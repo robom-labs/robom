@@ -1,0 +1,149 @@
+// 시·도별 달리기 좋은 곳. 시·도마다 정적 쪽 하나(/places/busan/). 찾기 결과는 /places/busan/#장소 로 들어온다.
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { IconExternal, IconMap } from "@/components/icons";
+import { KOREA_MAP_CREDIT } from "@/components/KoreaMap";
+import { AppShell } from "@/components/shell";
+import { A, Button, Card, PageHeader, SectionTitle } from "@/components/ui";
+import { naverMapUrl, PLACE_KINDS, PLACES_AS_OF, placesOf, type Place } from "@/data/places";
+import { SIDO, sidoBySlug, type Sido } from "@/data/regions";
+import { formatFullDay } from "@/lib/dates";
+import { pageMeta } from "@/lib/seo";
+import { SITE_ORIGIN } from "@/lib/site";
+import { KIND_COLOR, kindStyle } from "../kinds";
+import { RegionMap } from "./RegionMap";
+import "../places.css";
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return SIDO.map((sido) => ({ sido: sido.slug }));
+}
+
+type Params = { params: Promise<{ sido: string }> };
+
+/** 그 지역에 있는 종류를 많은 순서로. */
+function kindsOf(places: readonly Place[]) {
+  return PLACE_KINDS.map((kind) => ({ kind, items: places.filter((place) => place.kind === kind) }))
+    .filter((group) => group.items.length)
+    .sort((a, b) => b.items.length - a.items.length);
+}
+
+export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  const sido = sidoBySlug((await params).sido);
+  if (!sido) return {};
+  const places = placesOf(sido.name);
+  const names = places.slice(0, 3).map((place) => place.name).join(", ");
+  const kinds = kindsOf(places).slice(0, 3).map((group) => group.kind).join("·");
+  return pageMeta({
+    title: `${sido.name} 달리기 좋은 곳`,
+    description: `${sido.fullName}에서 달리기 좋은 곳 ${places.length}곳. ${names}${places.length > 3 ? " 등" : ""} ${kinds} 코스를 지도와 함께 볼 수 있어요.`,
+    path: `/places/${sido.slug}/`,
+  });
+}
+
+function structuredData(sido: Sido, places: readonly Place[]) {
+  const url = `${SITE_ORIGIN}/places/${sido.slug}/`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "ItemList",
+        "@id": `${url}#places`,
+        name: `${sido.name} 달리기 좋은 곳`,
+        numberOfItems: places.length,
+        itemListElement: places.map((place, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          item: {
+            "@type": "Place",
+            "@id": `${url}#${place.id}`,
+            name: place.name,
+            url: `${url}#${place.id}`,
+            address: { "@type": "PostalAddress", addressCountry: "KR", addressRegion: sido.fullName, addressLocality: place.city },
+            geo: { "@type": "GeoCoordinates", latitude: place.lat, longitude: place.lng },
+          },
+        })),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "장소", item: `${SITE_ORIGIN}/places/` },
+          { "@type": "ListItem", position: 2, name: sido.name, item: url },
+        ],
+      },
+    ],
+  };
+}
+
+function PlaceCard({ place, as: Heading }: { place: Place; as: "h2" | "h3" }) {
+  return (
+    <li className="pl-r-card" id={place.id}>
+      <Heading>{place.name}</Heading>
+      <p className="pl-card-meta">
+        <span className="pl-kind" style={kindStyle(place.kind)}>{place.kind}</span>
+        <span>{place.city}</span>
+        {place.course && <span>{place.course}</span>}
+      </p>
+      <A className="pl-r-link" href={naverMapUrl(place)} aria-label={`${place.name} 네이버 지도에서 보기`}>네이버 지도에서 보기<IconExternal size={15} /></A>
+    </li>
+  );
+}
+
+export default async function PlacesRegionPage({ params }: Params) {
+  const sido = sidoBySlug((await params).sido);
+  if (!sido) notFound();
+  const places = placesOf(sido.name);
+  const pins = places.map((place) => ({ id: place.id, lat: place.lat, lng: place.lng, label: place.name, caption: place.name, color: KIND_COLOR[place.kind] }));
+  const byKind = kindsOf(places);
+  // 곳이 적은 지역은 한 묶음으로, 많은 지역은 종류별로 나눈다(한 곳뿐인 종류는 "그 밖"으로 모은다).
+  const grouped = places.length > 6;
+  const groups = grouped
+    ? [
+        ...byKind.filter((group) => group.items.length > 1).map((group) => ({ title: group.kind, items: group.items })),
+        ...(byKind.some((group) => group.items.length === 1) ? [{ title: "그 밖", items: byKind.filter((group) => group.items.length === 1).flatMap((group) => group.items) }] : []),
+      ]
+    : [];
+  const others = SIDO.filter((item) => item.name !== sido.name);
+
+  return (
+    <AppShell active="places">
+      <PageHeader
+        breadcrumb={[{ label: "장소", href: "/places/" }, { label: sido.name }]}
+        title={<>{sido.name} 달리기 좋은 곳 <span className="pl-r-count"><b className="num">{places.length}</b>곳</span></>}
+        meta={byKind.map((group) => `${group.kind} ${group.items.length}`).join(" · ")}
+        action={<Button href="/places/"><IconMap size={18} />전국 지도에서 찾기</Button>}
+      />
+
+      <Card flush className="pl-r-map">
+        <RegionMap pins={pins} sido={sido.name} label={`${sido.name} 달리기 좋은 곳 지도. 장소 ${places.length}곳`} />
+      </Card>
+      {/* 휴대폰에서는 출처 글이 지도를 가리므로 지도 바로 아래에 적는다. */}
+      <p className="pl-note pl-r-credit">{KOREA_MAP_CREDIT}</p>
+
+      {grouped ? groups.map((group) => (
+        <section key={group.title} className="pl-r-group" aria-labelledby={`kind-${group.title}`}>
+          <SectionTitle id={`kind-${group.title}`}>{group.title} <span className="pl-r-n">{group.items.length}곳</span></SectionTitle>
+          <ul className="pl-r-grid">{group.items.map((place) => <PlaceCard key={place.id} place={place} as="h3" />)}</ul>
+        </section>
+      )) : (
+        <section className="pl-r-group" aria-label={`${sido.name} 장소 ${places.length}곳`}>
+          <ul className="pl-r-grid">{places.map((place) => <PlaceCard key={place.id} place={place} as="h2" />)}</ul>
+        </section>
+      )}
+
+      <p className="pl-note pl-r-note">자료 기준일 {formatFullDay(PLACES_AS_OF)} · 코스 길이는 대략이에요</p>
+
+      <nav className="pl-r-others" aria-labelledby="other-regions">
+        <SectionTitle id="other-regions">다른 지역</SectionTitle>
+        <ul>
+          {others.map((item) => (
+            <li key={item.slug}><A className="ui-chip" href={`/places/${item.slug}/`}>{item.name}<span className="pl-n">{placesOf(item.name).length}</span></A></li>
+          ))}
+        </ul>
+      </nav>
+
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData(sido, places)).replace(/</g, "\\u003c") }} />
+    </AppShell>
+  );
+}

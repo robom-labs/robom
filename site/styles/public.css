@@ -6,7 +6,8 @@
 .pub-nav { position: sticky; top: 0; z-index: 30; background: rgba(255, 249, 245, .94); box-shadow: 0 1px 0 var(--line); }
 @supports (backdrop-filter: blur(8px)) { .pub-nav { backdrop-filter: saturate(1.4) blur(10px); } }
 .pub-nav-in { display: flex; align-items: center; gap: 28px; max-width: 1240px; height: var(--top-h); margin: 0 auto; padding: 0 36px; }
-.pub-brand { display: flex; align-items: center; min-height: 44px; flex: none; }
+.pub-brand { display: flex; align-items: flex-end; gap: 8px; min-height: 44px; flex: none; }
+.pub-brand small { padding-bottom: 5px; color: var(--sub); font-size: 11.5px; font-weight: 700; white-space: nowrap; }
 .pub-links { display: flex; align-items: center; gap: 2px; }
 .pub-links a, .pub-login { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 12px; color: var(--sub); font-size: 15px; font-weight: 700; white-space: nowrap; }
 .pub-links a:hover, .pub-login:hover { background: var(--coral-hover); color: var(--navy); }
@@ -16,13 +17,13 @@
 .pub-menu { display: none; }
 
 /* ── 바닥글 ── */
-.pub-foot { background: var(--dark-2); color: #fff; }
-.pub-foot-in { display: grid; grid-template-columns: 1fr auto; gap: 18px 40px; align-items: start; max-width: 1240px; margin: 0 auto; padding: 44px 36px 36px; }
-.pub-foot-brand p { margin-top: 12px; color: var(--dark-sub); font-size: 14px; font-weight: 700; }
-.pub-foot-links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px 18px; max-width: 560px; }
-.pub-foot-links a { display: inline-flex; align-items: center; min-height: 36px; color: #dfe6f0; font-size: 14px; font-weight: 700; }
-.pub-foot-links a:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
-.pub-foot-meta { grid-column: 1 / -1; padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, .1); color: var(--dark-sub); font-size: 12.5px; font-weight: 700; }
+.pub-foot { border-top: 1px solid var(--line); }
+.pub-foot-in { display: grid; grid-template-columns: 1fr auto; gap: 10px 40px; align-items: center; max-width: 1240px; margin: 0 auto; padding: 32px 36px 36px; }
+.pub-foot-brand p { margin-top: 10px; color: var(--sub); font-size: 13px; font-weight: 700; }
+.pub-foot-links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px 22px; }
+.pub-foot-links a { display: inline-flex; align-items: center; min-height: 36px; color: #33455c; font-size: 14px; font-weight: 700; }
+.pub-foot-links a:hover { color: var(--coral-ink); text-decoration: underline; text-underline-offset: 3px; }
+.pub-foot-meta { grid-column: 1 / -1; color: var(--sub); font-size: 12.5px; font-weight: 700; text-align: right; }
 
 /* ── 안내 문서(약관·환불·계정 지우기 등) ── */
 .doc { max-width: 820px; margin: 0 auto; padding: 48px 36px 96px; }
@@ -93,10 +94,11 @@
 }
 @media (max-width: 767px) {
   .pub-nav-in { padding: 0 12px 0 16px; }
-  .pub-login { display: none; }
+  .pub-login, .pub-brand small { display: none; }
   .pub-get { min-height: 48px; }
   .pub-menu { width: 48px; height: 48px; }
-  .pub-foot-in { grid-template-columns: 1fr; padding: 36px 20px calc(28px + env(safe-area-inset-bottom, 0px)); }
+  .pub-foot-in { grid-template-columns: 1fr; padding: 28px 20px calc(28px + env(safe-area-inset-bottom, 0px)); }
+  .pub-foot-meta { text-align: left; }
   .pub-foot-links { justify-content: flex-start; }
   .pub-foot-links a { min-height: 48px; }
   .doc, .legal-page, .info-page, .install-page { padding: 32px 20px 64px; }

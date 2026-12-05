@@ -17,15 +17,6 @@ export const metadata: Metadata = {
   title: { default: `${SITE_NAME} | 달리는 모든 날의 러닝 코치`, template: `%s | ${SITE_NAME}` },
   description: DESCRIPTION,
   applicationName: SITE_NAME,
-  icons: {
-    icon: [
-      { url: "/favicon.ico", sizes: "any" },
-      { url: "/favicon-48.png", sizes: "48x48", type: "image/png" },
-      { url: "/favicon-96.png", sizes: "96x96", type: "image/png" },
-      { url: "/icons/robom.svg", type: "image/svg+xml" },
-    ],
-    apple: [{ url: "/icons/robom-180.png", sizes: "180x180", type: "image/png" }],
-  },
   openGraph: {
     title: SITE_TAGLINE,
     description: DESCRIPTION,
@@ -61,6 +52,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="ko">
       <head>
         {/* 글꼴은 같은 주소에서 직접 준다(외부 요청 없음). 숫자용 Barlow Condensed 는 첫 화면에 바로 쓰여 미리 받는다. */}
+        {/* 아이콘은 같은 주소 기준 경로로 직접 적는다(메타데이터로 주면 robom.kr 절대 주소가 되어 미리보기 환경에서 바깥 요청이 생긴다). */}
+        <link rel="icon" href="/favicon.ico" sizes="any" />
+        <link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png" />
+        <link rel="icon" href="/favicon-96.png" sizes="96x96" type="image/png" />
+        <link rel="icon" href="/icons/robom.svg" type="image/svg+xml" />
+        <link rel="apple-touch-icon" href="/icons/robom-180.png" sizes="180x180" />
         <link rel="preload" href="/fonts/barlow/barlow-condensed-700-italic.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         {/* eslint-disable-next-line @next/next/no-css-tags -- 글꼴 선언(76KB)은 빌드마다 이름이 바뀌지 않는 정적 파일로 두어 캐시를 오래 쓴다. */}
         <link rel="stylesheet" href="/fonts/fonts.css" />

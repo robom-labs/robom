@@ -1,0 +1,64 @@
+/* 대회 상세(/races/<id>/) 전용. 클래스는 .rd- 로 시작한다. */
+.rd-meta { display: inline-flex; align-items: center; gap: 5px; }
+.rd-meta svg { color: #e5482e; }
+.rd-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px 32px; align-items: center; margin-bottom: var(--gutter); padding: 28px 32px; border-radius: 28px; background: radial-gradient(420px 260px at 92% 20%, rgba(243, 95, 70, .22), transparent 70%), linear-gradient(150deg, #1b3150, var(--dark-2)); color: #fff; }
+.rd-hero-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.rd-reg { display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: 999px; background: #fff; }
+.rd-hero-date { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 16px; }
+.rd-hero-date svg { color: #ff8c73; flex: none; }
+.rd-hero-date b { font-size: 26px; font-weight: 900; letter-spacing: -.035em; }
+.rd-hero-date span { color: #dfe6f0; font-size: 15px; font-weight: 700; }
+.rd-hero-dists { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; color: #dfe6f0; font-size: 14px; font-weight: 700; }
+.rd-hero-side { display: grid; justify-items: end; gap: 14px; }
+.rd-dday { display: grid; justify-items: end; gap: 2px; }
+.rd-dday small { color: #ffd0c4; font-size: 13px; font-weight: 900; }
+.rd-dday .num { color: #ffb21a; font-size: 64px; }
+.rd-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+.rd-facts > div { padding: 16px 18px 16px 0; border-top: 1px solid var(--line-soft); min-width: 0; }
+.rd-facts > div:nth-child(-n + 3) { border-top: 0; padding-top: 4px; }
+.rd-facts dt { display: flex; align-items: center; gap: 7px; color: var(--sub); font-size: 13px; font-weight: 700; }
+.rd-facts dt svg { color: var(--coral-ink); }
+.rd-facts dd { margin-top: 6px; font-size: 16.5px; font-weight: 900; letter-spacing: -.02em; line-height: 1.4; }
+.rd-facts dd small { display: block; margin-top: 2px; color: var(--sub); font-size: 13px; font-weight: 700; letter-spacing: 0; }
+.rd-card-head { padding: 22px 24px 0; }
+.rd-empty { padding: 4px 24px 24px; color: var(--sub); font-weight: 700; }
+.ui-table td.r b.num small { margin-left: 2px; font-family: var(--font); font-style: normal; font-size: 13px; }
+.rd-map { height: 400px; }
+.rd-map > * { height: 100%; }
+.rd-map-note { padding: 12px 24px 18px; color: var(--sub); font-size: 13px; font-weight: 500; }
+.rd-steps { display: grid; gap: 0; margin-bottom: 16px; }
+.rd-steps li { position: relative; display: grid; gap: 1px; padding: 0 0 16px 26px; }
+.rd-steps li::before { content: ""; position: absolute; left: 4px; top: 6px; width: 11px; height: 11px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 2.5px var(--faint); }
+.rd-steps li[data-known]::before { background: var(--coral); box-shadow: none; }
+.rd-steps li:not(:last-child)::after { content: ""; position: absolute; left: 9px; top: 20px; bottom: 0; width: 1.5px; background: var(--line-2); }
+.rd-steps b { font-size: 13px; color: var(--sub); font-weight: 700; }
+.rd-steps span { font-size: 15px; font-weight: 900; }
+.rd-sources { display: grid; gap: 8px; }
+.rd-sources li { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.rd-sources a { min-width: 0; color: var(--coral-ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; display: inline-flex; align-items: center; min-height: 36px; }
+.rd-sources small { color: var(--sub); font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+.rd-note { display: flex; gap: 8px; margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--coral-tint); color: #5a2a1e; font-size: 13.5px; line-height: 1.55; }
+.rd-note svg { flex: none; margin-top: 2px; color: var(--coral-ink); }
+.rd-plan-text { margin: 8px 0 16px; color: #dfe6f0; font-size: 14px; }
+.rd-similar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gutter); }
+@media (max-width: 1199px) {
+  .rd-grid > .col-8, .rd-grid > .col-4 { grid-column: span 12; }
+  .rd-grid > .col-4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gutter); }
+  .rd-grid > .col-4 > :last-child { grid-column: 1 / -1; }
+  .rd-similar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+  .rd-hero { grid-template-columns: minmax(0, 1fr); padding: 22px 20px; border-radius: 22px; }
+  .rd-hero-date b { font-size: 21px; }
+  .rd-hero-side { justify-items: stretch; }
+  .rd-dday { justify-items: start; grid-template-columns: auto 1fr; align-items: baseline; gap: 10px; }
+  .rd-dday .num { font-size: 48px; }
+  .rd-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rd-facts > div:nth-child(3) { border-top: 1px solid var(--line-soft); padding-top: 16px; }
+  .rd-card-head { padding: 18px 18px 0; }
+  .rd-map { height: 260px; }
+  .rd-map-note, .rd-empty { padding-left: 18px; padding-right: 18px; }
+  .rd-grid > .col-4 { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .rd-similar { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .rd-sources a { min-height: 44px; }
+}
