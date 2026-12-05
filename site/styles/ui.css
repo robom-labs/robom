@@ -36,7 +36,7 @@ a.ui-card:hover, button.ui-card:hover, .ui-card--click:hover { box-shadow: var(-
 a.ui-card:active, button.ui-card:active { transform: translateY(1px); }
 .ui-card-title { font-size: 17px; font-weight: 900; letter-spacing: -.03em; }
 .ui-meta { color: var(--sub); font-size: 13px; font-weight: 700; }
-@media (max-width: 767px) { .ui-card { padding: 18px; border-radius: 20px; } }
+@media (max-width: 767px) { .ui-card { padding: 18px; border-radius: 20px; } .ui-card--flush { padding: 0; } .ui-crumb a { min-height: 44px; } }
 
 /* ── 버튼 ── */
 .ui-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: var(--r-btn); font-size: 15px; font-weight: 900; letter-spacing: -.02em; white-space: nowrap; cursor: pointer; transition: background .12s ease, box-shadow .12s ease, transform .08s ease; }

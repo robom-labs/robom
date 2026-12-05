@@ -12,7 +12,7 @@ export function Wordmark({ width = 150, variant = "coral", className, title = "ë
   const dot = variant === "white" ? "#f35f46" : "#ffd3c7";
   const label = title ? { role: "img" as const, "aria-label": title } : { "aria-hidden": true as const };
   return (
-    <svg className={className} width={width} height={Math.round((width * 104) / 292 * 10) / 10} viewBox="0 0 292 104" style={{ display: "block", overflow: "visible", flex: "none" }} focusable="false" {...label}>
+    <svg className={`wm${className ? ` ${className}` : ""}`} width={width} height={Math.round((width * 104) / 292 * 10) / 10} viewBox="0 0 292 104" focusable="false" {...label}>
       <g transform="translate(16 0) skewX(-9)" fill={ink}>
         <path d={LETTERS} />
         <rect x="156" y="46" width="96" height="9" rx="4.5" />
