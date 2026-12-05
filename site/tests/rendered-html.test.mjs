@@ -67,7 +67,13 @@ test("첫 화면은 실제 출시 상태와 4개 앱의 QR·설치 안내 링크
   assert.match(html, new RegExp(`<title>로봄 \\| ${liveNames} Google Play 출시<\\/title>`));
   assert.match(html, /이제 시작합니다/);
   assert.match(html, /Google Play 정식 출시/);
-  assert.match(html, /다음 앱도 곧 만나요/);
+  // 출시 준비 중인 앱이 없으면 '출시 예정' 섹션과 관련 문구를 렌더하지 않는다.
+  if (preparingApps.length > 0) {
+    assert.match(html, /다음 앱도 곧 만나요/);
+  } else {
+    assert.doesNotMatch(html, /다음 앱도 곧 만나요/);
+    assert.doesNotMatch(metadataOf(html).description, /출시 예정/);
+  }
   assert.match(html, /본문 바로가기/);
   assert.match(html, /data-build-sha="[^"]+"/);
 

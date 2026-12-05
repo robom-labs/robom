@@ -9,7 +9,7 @@ const liveApps = familyApps.filter((app) => app.status === "live");
 const preparingApps = familyApps.filter((app) => app.status === "preparing");
 const liveNames = liveApps.map((app) => app.name).join("·");
 const preparingNames = preparingApps.map((app) => app.name).join("·");
-const homepageDescription = `${liveNames}을 Google Play에서 만나보세요. ${preparingNames}도 2026년 8월 출시 예정입니다.`;
+const homepageDescription = `${liveNames}을 Google Play에서 만나보세요.${preparingNames ? ` ${preparingNames}도 2026년 8월 출시 예정입니다.` : ""}`;
 
 export const metadata: Metadata = {
   title: { absolute: `로봄 | ${liveNames} Google Play 출시` },
@@ -72,6 +72,8 @@ export default function Home() {
               </div>
             </section>
 
+            {/* 출시 준비 중인 앱이 없으면 빈 '출시 예정' 섹션을 그리지 않는다. */}
+            {preparingApps.length > 0 && (
             <section className="launch-section launch-section--preparing" aria-labelledby="preparing-apps-title">
               <header className="launch-section-head">
                 <p className="section-kicker">NEXT</p>
@@ -97,6 +99,7 @@ export default function Home() {
                 ))}
               </div>
             </section>
+            )}
           </div>
 
           <p className="trust-copy">설치 QR은 바뀌지 않는 robom.kr/get 주소를 사용합니다. 출시 예정 앱도 정식 출시 뒤 같은 QR에서 공식 스토어 설치로 연결됩니다.</p>
