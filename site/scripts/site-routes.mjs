@@ -1,0 +1,33 @@
+// 사이트의 모든 공개 경로를 한곳에서 만든다. 프리렌더·사이트맵·테스트·화면 캡처가 같은 목록을 쓴다.
+import { readFile } from "node:fs/promises";
+
+const siteRoot = new URL("..", import.meta.url);
+const readJson = async (path) => JSON.parse(await readFile(new URL(path, siteRoot), "utf8"));
+
+export const familyAppIds = (await readJson("public/family/apps.json")).apps.map((app) => app.id);
+export const raceIds = (await readJson("data/races.json")).races.map((race) => race.id);
+// 시·도 주소 이름은 data/regions.ts 의 slug 값을 그대로 읽는다(목록을 두 곳에 적지 않는다).
+export const sidoSlugs = [...(await readFile(new URL("data/regions.ts", siteRoot), "utf8")).matchAll(/slug: "([a-z]+)"/g)].map((match) => match[1]);
+
+/** 로봄 새 사이트의 쪽(끝에 / 를 붙인 주소가 실제 주소다). */
+export const publicRoutes = ["/", "/races/", "/places/", "/premium/", "/help/", "/refund/", "/account/delete/", "/login/"];
+export const raceRoutes = raceIds.map((id) => `/races/${id}/`);
+export const placeRoutes = sidoSlugs.map((slug) => `/places/${slug}/`);
+/** 회원 화면 미리 보기(예시 자료). 검색에는 올리지 않는다. */
+export const previewRoutes = ["/today/", "/log/", "/plan/", "/train/", "/meet/", "/me/", "/settings/"];
+/** 예전부터 있던 주소(다른 앱의 스토어 등록 정보가 가리킨다). 끝에 / 가 없는 주소를 canonical 로 유지한다. */
+export const legacyRoutes = [
+  ...familyAppIds.map((id) => `/get/${id}`),
+  "/support",
+  "/privacy",
+  ...familyAppIds.map((id) => `/privacy/${id}`),
+  "/terms",
+  "/licenses",
+];
+/** 검색에 올리지 않는 예전 주소. */
+export const legacyHiddenRoutes = ["/open-source", "/auth/callback"];
+
+/** 검색엔진에 알리는 주소(순서 고정). */
+export const sitemapRoutes = [...publicRoutes, ...placeRoutes, ...raceRoutes, ...legacyRoutes];
+/** 정적 파일로 만드는 모든 주소. */
+export const prerenderRoutes = [...publicRoutes, ...placeRoutes, ...raceRoutes, ...previewRoutes, ...legacyRoutes, ...legacyHiddenRoutes];
