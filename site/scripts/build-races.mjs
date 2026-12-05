@@ -69,6 +69,22 @@ const races = source.map((race) => {
   };
 });
 
+// 같은 대회가 두 번 들어온 경우(이름·시·도·날짜가 같음)는 칸이 더 많이 찬 쪽을 남기고 출처를 합친다.
+const filled = (race) => Object.values(race).filter((value) => value != null && !(Array.isArray(value) && !value.length)).length;
+const byKey = new Map();
+for (const race of races) {
+  const key = `${race.name.replace(/\s+/g, "")}|${race.sido}|${race.date ?? race.prevDate ?? ""}`;
+  const kept = byKey.get(key);
+  if (!kept) { byKey.set(key, race); continue; }
+  const [winner, loser] = filled(race) > filled(kept) ? [race, kept] : [kept, race];
+  for (const source of loser.sources) if (!winner.sources.some((item) => item.url === source.url)) winner.sources.push(source);
+  winner.checked = winner.sources.map((item) => item.checked).sort().at(-1);
+  byKey.set(key, winner);
+  console.warn(`같은 대회 합침: ${loser.id} → ${winner.id} (자료 공장 batches/_fixes.json 에서도 바로잡아 주세요)`);
+}
+races.length = 0;
+races.push(...byKey.values());
+
 // 날짜 있는 대회를 날짜순으로, 날짜 미정은 지난 대회 달 순으로 뒤에 둔다.
 races.sort((a, b) => {
   if (a.date && b.date) return a.date.localeCompare(b.date) || a.name.localeCompare(b.name, "ko");

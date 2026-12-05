@@ -74,19 +74,22 @@ export function toRow(race: Race): RaceRow {
 
 export const RACE_ROWS: readonly RaceRow[] = RACES.map(toRow);
 
-export type RegState = { key: "open" | "soon" | "closed" | "unknown"; label: string };
+export type RegState = { key: "open" | "soon" | "closed" | "unknown"; label: string; detail: string };
 
-/** 접수 상태를 말로 돌려준다(색만으로 알리지 않는다). */
+/** 접수 상태를 말로 돌려준다(색만으로 알리지 않는다). label 은 짧은 상태, detail 은 남은 날 같은 덧말. */
 export function registrationState(race: Pick<Race, "regOpen" | "regClose" | "date">, todayIso: string): RegState {
   const open = race.regOpen?.slice(0, 10);
   const close = race.regClose?.slice(0, 10);
-  if (race.date && daysUntil(race.date, todayIso) < 0) return { key: "closed", label: "끝난 대회" };
-  if (close && daysUntil(close, todayIso) < 0) return { key: "closed", label: "접수 마감" };
-  if (open && daysUntil(open, todayIso) > 0) return { key: "soon", label: `접수 전 · D-${daysUntil(open, todayIso)}` };
-  if (close) return { key: "open", label: `접수 중 · 마감 D-${daysUntil(close, todayIso)}` };
-  if (open) return { key: "open", label: "접수 중" };
-  return { key: "unknown", label: "접수 일정은 공식 사이트" };
+  if (race.date && daysUntil(race.date, todayIso) < 0) return { key: "closed", label: "끝난 대회", detail: "" };
+  if (close && daysUntil(close, todayIso) < 0) return { key: "closed", label: "접수 마감", detail: "" };
+  if (open && daysUntil(open, todayIso) > 0) return { key: "soon", label: "접수 전", detail: `시작 D-${daysUntil(open, todayIso)}` };
+  if (close) return { key: "open", label: "접수 중", detail: daysUntil(close, todayIso) === 0 ? "오늘 마감" : `마감 D-${daysUntil(close, todayIso)}` };
+  // 시작일만 알고 마감일을 모르면 지금 받는지 단정하지 않는다.
+  return { key: "unknown", label: "공식 사이트 확인", detail: "" };
 }
+
+/** "접수 중 · 마감 D-6" 처럼 한 줄로. */
+export const regText = (state: RegState) => (state.detail ? `${state.label} · ${state.detail}` : state.label);
 
 /** 오늘 이후 대회를 가까운 날 순으로. */
 export function upcomingRaces<T extends Pick<Race, "date">>(list: readonly T[], todayIso: string) {
