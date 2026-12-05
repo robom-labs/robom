@@ -1,0 +1,4 @@
+Noto Sans KR — Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'. SIL Open Font License 1.1.
+Barlow Condensed — Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow). SIL Open Font License 1.1.
+The 로봄 wordmark letters are outlined from Jua — Copyright 2018 Woowahan Brothers. SIL Open Font License 1.1 (no Jua font file is shipped).
+Files are the unmodified Google Fonts web subsets. Licence text: https://openfontlicense.org/open-font-license-official-text/
