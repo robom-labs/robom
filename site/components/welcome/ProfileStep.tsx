@@ -11,7 +11,7 @@ import { setRegion, useRegion } from "@/lib/region-store";
 import { useWelcome } from "./context";
 
 type NickState = "idle" | "checking" | "ok" | "taken" | "invalid" | "error";
-const NICK_RULE = "2~16자 · 한글, 영어, 숫자, 띄어쓰기, _ . 만";
+const NICK_RULE = "2~16자 · 한글 · 영어 · 숫자 · 띄어쓰기 · _ .";
 
 function suggestions(seed: string, city: string) {
   const base = city.replace(/(특별자치)?[시군구]$|읍$/, "") || "동네";
@@ -53,7 +53,7 @@ export function ProfileStep() {
   }, [typed, localNick, backend]);
 
   const ready = nick === "ok" && age === "ok" && Boolean(findRegion(regionKey));
-  const nickMsg = { idle: NICK_RULE, checking: "확인하는 중", ok: "쓸 수 있어요", taken: "이미 쓰는 이름이에요", invalid: NICK_RULE, error: "확인하지 못했어요. 잠시 뒤 다시 해 주세요" }[nick];
+  const nickMsg = { idle: NICK_RULE, checking: "확인 중", ok: "사용 가능", taken: "이미 쓰는 이름", invalid: NICK_RULE, error: "확인 실패 · 잠시 뒤 다시" }[nick];
 
   function pickRegion(key: string) {
     setRegionKey(key);
@@ -88,11 +88,11 @@ export function ProfileStep() {
   if (age === "too-young") {
     return (
       <section className="wc-step" aria-labelledby="wc-h">
-        <h1 id="wc-h">만 14세부터 가입할 수 있어요</h1>
-        <p className="wc-why">지금은 가입 없이 대회 달력과 달리기 장소를 볼 수 있어요. 받은 로그인 정보는 저장하지 않고 지워요.</p>
+        <h1 id="wc-h">만 14세부터 가입</h1>
+        <p className="wc-why">가입 없이 대회 · 장소 보기 · 로그인 정보 저장 안 함</p>
         <div className="wc-actions">
           <Button variant="primary" size="lg" disabled={status === "leaving"} onClick={() => void leave()}>{status === "leaving" ? "나가는 중" : "나가기"}</Button>
-          <button type="button" className="wc-link" onClick={() => { setBirthYear(""); setBirthdayPassed(null); }}>출생연도 다시 고르기</button>
+          <button type="button" className="wc-link" onClick={() => { setBirthYear(""); setBirthdayPassed(null); }}>출생연도 다시 선택</button>
         </div>
       </section>
     );
@@ -100,8 +100,8 @@ export function ProfileStep() {
 
   return (
     <section className="wc-step" aria-labelledby="wc-h">
-      <h1 id="wc-h">프로필을 만들어요</h1>
-      <p className="wc-why">닉네임은 모임·톡방에서 보여요. 동네는 날씨와 가까운 대회를 고르는 데 써요.</p>
+      <h1 id="wc-h">프로필 만들기</h1>
+      <p className="wc-why">닉네임 → 모임·톡방 · 동네 → 날씨·가까운 대회</p>
 
       <div className="wc-field">
         <div className="wc-field-head"><label htmlFor="wc-nick">닉네임</label><small>{NICK_RULE}</small></div>
@@ -112,7 +112,7 @@ export function ProfileStep() {
           {nick === "checking" && <span className="au-spin" aria-hidden="true" />}
         </div>
         <p className="wc-field-msg" id="wc-nick-msg" data-s={nick} aria-live="polite"><span>{nickMsg}</span><span className="num">{nickname.trim().length}/16</span></p>
-        <div className="wc-tips"><small>이건 어때요</small>{tips.map((tip) => <button key={tip} type="button" className="wc-chip" onClick={() => setNickname(tip)}>{tip}</button>)}</div>
+        <div className="wc-tips"><small>추천</small>{tips.map((tip) => <button key={tip} type="button" className="wc-chip" onClick={() => setNickname(tip)}>{tip}</button>)}</div>
       </div>
 
       <fieldset className="wc-field">
@@ -129,14 +129,14 @@ export function ProfileStep() {
       </fieldset>
 
       <div className="wc-field">
-        <div className="wc-field-head"><label htmlFor="wc-year">출생연도</label><small>나만 볼 수 있어요</small></div>
+        <div className="wc-field-head"><label htmlFor="wc-year">출생연도</label><small>나만 보기</small></div>
         <select id="wc-year" className="wc-select" value={birthYear} onChange={(event) => { setBirthYear(event.target.value ? Number(event.target.value) : ""); setBirthdayPassed(null); }}>
-          <option value="">고르기</option>
+          <option value="">선택</option>
           {years.map((year) => <option key={year} value={year}>{year}년</option>)}
         </select>
         {age === "ask-birthday" && (
           <div className="wc-bday" role="group" aria-labelledby="wc-bday-q">
-            <p id="wc-bday-q">올해 생일이 지났나요?</p>
+            <p id="wc-bday-q">올해 생일 지났나요?</p>
             <div>
               <button type="button" className="wc-chip" aria-pressed={birthdayPassed === true} onClick={() => setBirthdayPassed(true)}>예</button>
               <button type="button" className="wc-chip" aria-pressed={birthdayPassed === false} onClick={() => setBirthdayPassed(false)}>아니요</button>
@@ -145,13 +145,13 @@ export function ProfileStep() {
         )}
       </div>
 
-      {status === "error" && <p className="wc-err" role="alert">저장하지 못했어요. 다시 눌러 주세요.</p>}
+      {status === "error" && <p className="wc-err" role="alert">저장 실패 · 다시 시도</p>}
       <div className="wc-actions">
         <Button variant="primary" size="lg" disabled={!ready || status === "saving"} onClick={() => void submit()}>
           {status === "saving" ? <><span className="au-spin" aria-hidden="true" />저장 중</> : <>다음<IconArrowRight size={18} /></>}
         </Button>
       </div>
-      <p className="wc-fine">{REGIONS.length}개 시·군·구에서 골라요. 동네는 나중에 설정에서 바꿀 수 있어요.</p>
+      <p className="wc-fine">시·군·구 {REGIONS.length}곳 · 설정에서 변경</p>
     </section>
   );
 }

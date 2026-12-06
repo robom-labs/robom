@@ -29,8 +29,7 @@ export function CallbackView({ children }: { children: React.ReactNode }) {
   return (
     <section className="au-callback" aria-live="polite" aria-busy="true">
       <Wordmark width={132} />
-      <h1><span className="au-spin" aria-hidden="true" />로그인하는 중</h1>
-      <p>잠깐만 기다려 주세요</p>
+      <h1><span className="au-spin" aria-hidden="true" />로그인 중</h1>
     </section>
   );
 }

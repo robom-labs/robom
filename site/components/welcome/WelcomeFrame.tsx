@@ -31,17 +31,17 @@ export function PreviewCard() {
   const region = findRegion(draft.regionKey) ?? siteRegion;
   const nickname = draft.nickname || state?.nickname || "";
   const answers = draft.answers;
-  const goal = GOALS.find((item) => item.key === answers.goal);
+  const goals = GOALS.filter((item) => answers.goals.includes(item.key));
   const level = LEVELS.find((item) => item.key === answers.level);
   const done = step === "app";
   const rows = [
-    { k: "목표", v: goal ? `${goal.title} · ${goal.sub}` : null, icon: "M5 21V4m0 0h11l-2 4 2 4H5" },
-    { k: "지금 실력", v: level ? `${level.title} ${level.sub === "쉬지 않고" ? "달려요" : `· ${level.sub}`}` : null, icon: "M13 4.5a1.5 1.5 0 1 0 0-.01M9 20l2-5 3 2v4m-6-9 3-3 3 2 3 1" },
+    { k: "목표", v: goals.length ? goals.map((item) => item.title).join(" · ") : null, icon: "M5 21V4m0 0h11l-2 4 2 4H5" },
+    { k: "지금 실력", v: level ? `${level.title} · ${level.sub}` : null, icon: "M13 4.5a1.5 1.5 0 1 0 0-.01M9 20l2-5 3 2v4m-6-9 3-3 3 2 3 1" },
     { k: "달리는 날", v: answers.days.length >= 2 && stepIndex(step) >= 2 ? `${answers.days.map((day) => WEEKDAYS[day]).join("·")} · 주 ${answers.days.length}회` : null, icon: "M4.5 6.5h15v13h-15zM4.5 10.5h15M8.5 4v4M15.5 4v4" },
   ];
   return (
     <aside className="wc-preview" aria-label="미리 보기">
-      <p className="wc-preview-cap">미리 보기 <span><i aria-hidden="true" />{done ? "다 채웠어요" : "채워지는 중"}</span></p>
+      <p className="wc-preview-cap">미리 보기 <span><i aria-hidden="true" />{done ? "다 채움" : "채워지는 중"}</span></p>
       <div className="wc-pcard">
         <div className="wc-pcard-sky" aria-hidden="true">
           <svg viewBox="0 0 400 70" preserveAspectRatio="none"><path d="M0 70V52h18v-9h14v9h20V38h12v14h16v-6h22v6h14V30h10v-8h6v8h10v22h18v-12h16v12h24V44h18v8h14V34h12v18h22v-8h16v8h20V40h14v12h18v-6h20v24z" /></svg>
@@ -62,10 +62,10 @@ export function PreviewCard() {
         </ul>
         <div className="wc-pplan" data-on={done || undefined}>
           <small>휴대폰 앱</small>
-          {done ? <><b>같은 계정으로 이어져요</b><span>앱은 곧 나와요</span></> : <><span className="wc-sk" style={{ width: 150 }} /><span className="wc-sk" style={{ width: 100 }} /></>}
+          {done ? <><b>같은 계정</b><span>앱 준비 중</span></> : <><span className="wc-sk" style={{ width: 150 }} /><span className="wc-sk" style={{ width: 100 }} /></>}
         </div>
       </div>
-      {goal && <p className="wc-coach"><span aria-hidden="true">봄</span>{goal.feedback}</p>}
+      {goals.length > 0 && <p className="wc-coach"><span aria-hidden="true">봄</span>{goals.map((item) => item.use).join(" · ")}</p>}
     </aside>
   );
 }
@@ -89,7 +89,7 @@ export function WelcomeFrame({ children, side, wide = false }: { children: React
           <div className="wc-top-r">
             {saved && <span className="wc-saved" role="status"><IconCheck size={14} strokeWidth={2.6} />저장됨</span>}
             {optional && phase === "ready" && (
-              <button type="button" className="wc-skip" onClick={() => go(skipTo)}>나중에 할게요<IconChevronRight size={15} /></button>
+              <button type="button" className="wc-skip" onClick={() => go(skipTo)}>나중에<IconChevronRight size={15} /></button>
             )}
           </div>
         </div>
@@ -107,7 +107,7 @@ export function WelcomeFrame({ children, side, wide = false }: { children: React
           <div className="wc-hold">
             <span className="wc-hold-ic" aria-hidden="true"><IconLock size={22} /></span>
             <h1>로그인 준비 중</h1>
-            <p>로그인이 열리면 여기서 약관 · 프로필 · 질문 3개 · 휴대폰 순서로 1분 만에 시작해요.</p>
+            <p>약관 · 프로필 · 질문 3개 · 휴대폰 · 1분</p>
             <div className="wc-hold-go">
               <Button variant="primary" href="/today/">미리 보기 둘러보기</Button>
               <Button href="/races/">대회 보기</Button>
@@ -115,12 +115,12 @@ export function WelcomeFrame({ children, side, wide = false }: { children: React
           </div>
         ) : phase === "error" ? (
           <div className="wc-hold" role="alert">
-            <h1>잠깐 문제가 생겼어요</h1>
-            <p>내 가입 상태를 못 불러왔어요. 잠시 뒤 다시 열어 주세요.</p>
+            <h1>가입 상태 불러오기 실패</h1>
+            <p>잠시 뒤 다시 시도</p>
             <div className="wc-hold-go"><Button variant="primary" onClick={() => window.location.reload()}>다시 시도</Button></div>
           </div>
         ) : (
-          <div className="wc-hold" aria-busy="true"><span className="au-spin au-spin--lg" aria-hidden="true" /><p>확인하는 중</p></div>
+          <div className="wc-hold" aria-busy="true"><span className="au-spin au-spin--lg" aria-hidden="true" /><p>확인 중</p></div>
         )}
       </main>
     </div>

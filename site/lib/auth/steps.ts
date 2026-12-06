@@ -25,6 +25,8 @@ export type SignupState = {
   fresh: boolean;
   nickname?: string | null;
   regionLabel?: string | null;
+  /** 질문 3개 답 그대로(서버 welcome_quiz: goals[]·level·days[]). 화면에서 normalizeAnswers 로 읽는다. */
+  quiz?: unknown;
 };
 
 export const EMPTY_STATE: SignupState = { termsOk: false, profileOk: false, quizOk: false, planOk: false, appSeen: false, deletionPending: false, fresh: true };

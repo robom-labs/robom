@@ -18,7 +18,7 @@ export const RPC = {
 
 export const TABLE = { consents: "user_consents", profiles: "profiles", plans: "plans", deletionJobs: "deletion_jobs" } as const;
 
-type RawState = { terms_ok?: boolean; profile_ok?: boolean; quiz_ok?: boolean; plan_ok?: boolean; app_seen?: boolean; deletion_pending?: boolean; fresh?: boolean; nickname?: string | null; region_label?: string | null };
+type RawState = { quiz?: unknown; terms_ok?: boolean; profile_ok?: boolean; quiz_ok?: boolean; plan_ok?: boolean; app_seen?: boolean; deletion_pending?: boolean; fresh?: boolean; nickname?: string | null; region_label?: string | null };
 
 export function parseSignupState(raw: RawState | null | undefined): SignupState {
   if (!raw || typeof raw !== "object") return EMPTY_STATE;
@@ -32,6 +32,7 @@ export function parseSignupState(raw: RawState | null | undefined): SignupState 
     fresh: raw.fresh === true,
     nickname: raw.nickname ?? null,
     regionLabel: raw.region_label ?? null,
+    quiz: raw.quiz ?? null,
   };
 }
 
@@ -107,9 +108,10 @@ export async function completeSignup(backend: AuthBackend, input: SignupInput): 
   return { ok: false, reason: "error" };
 }
 
-/** 질문 3개 답(목표·지금 실력·요일). 앱이 같은 답으로 플랜을 만들 수 있게 서버 user_settings 에 둔다. */
-export async function saveQuizAnswers(backend: AuthBackend, answers: { goal: string | null; level: string | null; days: number[]; raceId?: string | null }): Promise<BackendError | null> {
-  const { error } = await backend.rpc(RPC.saveQuiz, { p_answers: { goal: answers.goal, level: answers.level, days: answers.days, race_id: answers.raceId ?? null } });
+/** 질문 3개 답(목표 1~3개·지금 실력·요일). 오늘 첫 방문·/plan/·앱이 읽도록 서버 user_settings.settings.welcome_quiz 에 둔다. */
+export type QuizPayload = { goals: string[]; level: string | null; days: number[]; raceId?: string | null };
+export async function saveQuizAnswers(backend: AuthBackend, answers: QuizPayload): Promise<BackendError | null> {
+  const { error } = await backend.rpc(RPC.saveQuiz, { p_answers: { goals: answers.goals, level: answers.level, days: answers.days, race_id: answers.raceId ?? null } });
   return error;
 }
 

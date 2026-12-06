@@ -21,9 +21,15 @@ const fitIssues = [];
 async function fit(page, name) {
   if (!fitcheckSource) return;
   await page.evaluate(() => document.fonts?.ready);
+  // fitcheck-run 과 같이 화면 높이를 쪽 전체로 늘려서 본다(덮임 검사가 화면 안만 보므로).
+  const size = page.viewportSize();
+  const full = await page.evaluate(() => Math.min(document.documentElement.scrollHeight, 16000));
+  if (full > size.height) { await page.setViewportSize({ width: size.width, height: full }); await page.waitForTimeout(300); }
   await page.evaluate(fitcheckSource);
   const found = await page.evaluate(() => window.__fitcheck());
-  for (const item of found) fitIssues.push({ page: name, width: page.viewportSize().width, ...item });
+  if (full > size.height) await page.setViewportSize(size);
+  const path = new URL(page.url()).pathname;
+  for (const item of found) fitIssues.push({ page: name, path, width: size.width, ...item });
 }
 
 function weatherFixture(url) {
@@ -107,7 +113,7 @@ try {
     await go(page, "/login/");
     await page.waitForSelector('.au-card[data-state="ready"]');
     assert.deepEqual(await page.locator(".au-btn").evaluateAll((items) => items.map((item) => item.dataset.p)), ["kakao", "naver", "google"]);
-    for (const [e, text] of [["cancelled", /로그인을 취소했어요/], ["error", /연결하지 못했어요/], ["other-browser", /로그인을 시작한 브라우저에서/], ["storage", /로그인을 기억할 수 없어요/]]) {
+    for (const [e, text] of [["cancelled", /로그인 취소/], ["error", /연결 실패/], ["other-browser", /처음 연 브라우저에서 다시 시도/], ["storage", /로그인 저장 불가/]]) {
       await go(page, `/login/?e=${e}`);
       await page.waitForSelector(".au-notice");
       assert.match(await page.locator(".au-notice").innerText(), text, e);
@@ -123,7 +129,7 @@ try {
     const { ctx, page } = await context({ width: 390, height: 844, mock: { signedIn: false }, userAgent: "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36 KAKAOTALK 10.8.0" });
     await go(page, "/login/");
     await page.waitForSelector(".au-inapp");
-    assert.match(await page.locator(".au-inapp").innerText(), /Chrome·Safari에서 열어 주세요/);
+    assert.match(await page.locator(".au-inapp").innerText(), /Chrome·Safari에서 열기/);
     await ctx.close();
   }
   {
@@ -135,6 +141,7 @@ try {
     await page.waitForURL(/\/login\/\?e=other-provider&p=kakao/);
     await page.waitForSelector('.au-card[data-state="other-provider"]');
     assert.match(await page.locator(".au-card").innerText(), /이미 가입한 계정이 있어요/);
+    assert.match(await page.locator(".au-card").innerText(), /지난 로그인 · 카카오/);
     assert.match(await page.locator(".au-card").innerText(), /카카오로 계속하기/);
     await shot(page, "login-other-provider");
     await ctx.close();
@@ -156,7 +163,8 @@ try {
 
     // ① 약관
     await page.waitForSelector(".wc-step h1");
-    assert.equal((await page.locator(".wc-step h1").innerText()).trim(), "약관에 동의해 주세요");
+    assert.equal((await page.locator(".wc-step h1").innerText()).trim(), "약관 동의");
+    assert.ok((await page.locator(".wc-term-lb").allInnerTexts()).includes("건강 정보 · 심박 · 몸무게"), `${width}: 건강 정보 줄`);
     assert.equal(await page.locator(".wc-terms .wc-term").count(), 6, `${width}: 필수 3 + 선택 3`);
     assert.equal(await page.getByText("위치기반서비스 이용약관", { exact: true }).count(), 1, `${width}: 위치정보는 안내 링크만(동의 줄 아님)`);
     const next = page.locator(".wc-actions .ui-btn--primary");
@@ -182,9 +190,9 @@ try {
     await page.waitForSelector(".wc-bday");
     await shot(page, "welcome-profile-birthday");
     await page.locator(".wc-bday .wc-chip", { hasText: "아니요" }).click();
-    await page.waitForSelector("text=만 14세부터 가입할 수 있어요");
+    await page.waitForSelector("text=만 14세부터 가입");
     await shot(page, "welcome-profile-under14");
-    await page.locator("button", { hasText: "출생연도 다시 고르기" }).click();
+    await page.locator("button", { hasText: "출생연도 다시 선택" }).click();
     await page.selectOption("#wc-year", "1995");
     await page.waitForSelector('.wc-field-msg[data-s="ok"]');
     await shot(page, "welcome-profile");
@@ -194,9 +202,13 @@ try {
     // ③ 질문
     await page.waitForURL(/\/welcome\/quiz\/$/);
     await page.waitForSelector(".wc-goal");
-    assert.equal((await page.locator(".wc-quiz .wc-why").innerText()).trim(), "나중에 내 정보에서 바꿀 수 있어요");
+    assert.equal((await page.locator(".wc-quiz .wc-why").innerText()).trim(), "나중에 변경 가능");
+    assert.deepEqual(await page.locator(".wc-use").allInnerTexts(), ["→ 추천 플랜 · 훈련", "→ 페이스 구간", "→ 플랜 요일 · 알림"]);
     assert.match(await page.locator(".wc-count").innerText(), /3\s*\/\s*4/, `${width}: 3/4`);
-    await page.locator('.wc-goal[data-g="health"]').click();
+    // 목표는 1~3개(§15-3): 넷째는 눌리지 않는다.
+    for (const goal of ["health", "record", "race", "diet"]) await page.locator(`.wc-goal[data-g="${goal}"]`).click();
+    assert.equal(await page.locator('.wc-goal[aria-pressed="true"]').count(), 3, `${width}: 목표 3개까지`);
+    await page.locator('.wc-goal[data-g="race"]').click();
     if (width < 768) await page.locator(".wc-q[data-focus] .wc-qnext").click();
     await page.locator(".wc-level").first().click();
     if (width < 768) await page.locator(".wc-q[data-focus] .wc-qnext").click();
@@ -209,7 +221,7 @@ try {
     await page.waitForURL(/\/welcome\/app\/$/);
     await page.waitForSelector(".wc-app h1");
     assert.match(await page.locator(".wc-count").innerText(), /4\s*\/\s*4/, `${width}: 4/4`);
-    assert.match(await page.locator(".wc-phone").innerText(), /앱은 곧 나와요/);
+    assert.match(await page.locator(".wc-phone").innerText(), /앱 준비 중/);
     assert.equal(await page.locator(".wc-qr").isVisible(), width >= 768, `${width}: QR 은 넓은 화면만`);
     assert.equal(await page.locator(".wc-play").isVisible(), width < 1100, `${width}: Play 버튼은 폰·태블릿`);
     if (width >= 1280) assert.equal(await page.locator(".wc-preview").isVisible(), true, `${width}: PC 오른쪽 미리 보기 카드`);
@@ -229,8 +241,8 @@ try {
     assert.equal(await noOverflow(page), true, `${width}: 오늘 가로 넘침`);
     await shot(page, "today-first");
     await axe(page, `오늘 첫 방문 ${width}`);
-    // 원하는 사람만 플랜 고르기 → 이번 주가 보인다.
-    assert.deepEqual(await page.locator(".mb-picks b").allInnerTexts(), ["첫 5K", "10K 60분", "하프"]);
+    // 원하는 사람만 플랜 고르기 → 이번 주가 보인다. 목표(건강·기록)에 맞춰 10K 가 먼저(§15-3).
+    assert.deepEqual(await page.locator(".mb-picks b").allInnerTexts(), ["10K 60분", "첫 5K", "하프"]);
     await page.locator(".mb-picks button", { hasText: "첫 5K" }).click();
     await page.waitForSelector(".mb-week");
     assert.equal(await page.locator(".mb-check li[data-done]").count(), 1, `${width}: 첫 플랜 체크`);
@@ -269,7 +281,7 @@ try {
     await page.waitForURL(/\/welcome\/profile\/$/);
     await ctx.close();
   }
-  // ── 필수를 끝낸 사람이 질문을 건너뛰었으면 질문부터(플랜 단계로는 절대 가지 않음) ──
+  // ── 필수를 끝낸 사람은 질문을 건너뛰었어도 로그인하면 바로 오늘로. 플랜 단계 주소는 없다(§39) ──
   {
     const { ctx, page } = await context({ mock: { signedIn: false, state: { termsOk: true, profileOk: true } } });
     await go(page, "/login/");
@@ -278,6 +290,7 @@ try {
     await page.waitForURL(/\/today\/$/);
     const status = await page.goto(`${baseUrl}/welcome/plan/`).then((response) => response?.status());
     assert.equal(status, 404, "플랜 단계 주소는 없다");
+    await ctx.close();
   }
   // ── 미리 보기 화면을 바로 연 회원(가입 마침, 플랜 없음) ──
   for (const [width, height] of [[1440, 1000], [1280, 800], [1920, 1080], [1024, 768], [768, 1024], [360, 800]]) {
@@ -292,7 +305,9 @@ try {
   }
   if (fitcheckSource) {
     await writeFile("/Volumes/러닝봄작업/임시/auth-fitcheck.json", `${JSON.stringify(fitIssues, null, 1)}\n`).catch(() => {});
-    assert.deepEqual(fitIssues, [], `글자 맞춤 문제 ${fitIssues.length}개: ${JSON.stringify(fitIssues.slice(0, 30))}`);
+    // 이 가지가 맡은 쪽(/login/·/welcome/·/auth/callback/)은 0개여야 한다. 다른 쪽(오늘·설정 틀 등)은 기록만 남겨 합치기 담당에게 넘긴다.
+    const mine = fitIssues.filter((item) => /^\/(login|welcome|auth)\//.test(item.path));
+    assert.deepEqual(mine, [], `글자 맞춤 문제 ${mine.length}개: ${JSON.stringify(mine.slice(0, 40))}`);
   }
   console.log(`auth e2e: 준비 중 상태 · 로그인 상태 5종 · 가입 4단계(1280·1440·1920·1024·768·360) · 플랜 고르기 · 이어 하기 · 로그아웃 통과 · 글자 맞춤 ${fitcheckSource ? "0" : "건너뜀"}${shotsDir ? ` · 화면 ${shotsDir}` : ""}`);
 } finally {

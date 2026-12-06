@@ -83,7 +83,7 @@ export function LoginPanel() {
       <div className="lg-card au-card" data-state="unconfigured">
         <Chip tone="coral"><IconLock size={13} />로그인 준비 중</Chip>
         <h1 id="lg-title">로봄 시작하기</h1>
-        <p className="au-sub">로그인 준비 중이에요. 지금은 가입 없이 둘러볼 수 있어요.</p>
+        <p className="au-sub">지금은 가입 없이 둘러보기</p>
         <div className="au-sso">
           {PROVIDERS.map((item) => (
             <button key={item.key} type="button" className="au-btn" data-p={item.key} aria-disabled="true" disabled>
@@ -107,7 +107,7 @@ export function LoginPanel() {
     return (
       <div className="lg-card au-card" data-state="other-provider">
         <h1 id="lg-title">이미 가입한 계정이 있어요</h1>
-        <p className="au-sub">이 브라우저에서는 {otherParam.name}(으)로 로그인했었어요. 전에 쓰던 방법으로 로그인하면 기록이 그대로 있어요.</p>
+        <p className="au-sub">이 브라우저의 지난 로그인 · {otherParam.name} · 기록 그대로</p>
         <div className="au-sso">
           <button type="button" className="au-btn" data-p={otherParam.key} data-busy={connecting === otherParam.key || undefined} onClick={() => void continueWith(otherParam)} disabled={Boolean(connecting)}>
             <span className="au-btn-mark"><ProviderMark provider={otherParam.key} /></span>
@@ -115,8 +115,8 @@ export function LoginPanel() {
             <span className="au-btn-end" />
           </button>
         </div>
-        <p className="au-alt"><A href="/welcome/terms/">이 계정으로 새로 시작하기</A></p>
-        <p className="au-foot">다른 로그인 방법 연결은 가입한 뒤 설정 › 계정에서 할 수 있어요</p>
+        <p className="au-alt"><A href="/welcome/terms/">이 계정으로 새로 시작</A></p>
+        <p className="au-foot">다른 로그인 방법 연결 · 설정 › 계정</p>
       </div>
     );
   }
@@ -125,17 +125,17 @@ export function LoginPanel() {
   return (
     <div className="lg-card au-card" data-state={connecting ? "connecting" : error ?? "ready"}>
       <h1 id="lg-title">로봄 시작하기</h1>
-      <p className="au-pill"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5" fill="none" stroke="currentColor" strokeWidth="2.2" /></svg>휴대폰 앱과 같은 계정이에요</p>
+      <p className="au-pill"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5" fill="none" stroke="currentColor" strokeWidth="2.2" /></svg>휴대폰 앱과 같은 계정</p>
 
-      {error === "cancelled" && <Notice tone="info" title={`${pendingInfo ? `${pendingInfo.name} ` : ""}로그인을 취소했어요`}>다른 방법으로도 시작할 수 있어요</Notice>}
+      {error === "cancelled" && <Notice tone="info" title={`${pendingInfo ? `${pendingInfo.name} ` : ""}로그인 취소`}>다른 방법도 가능</Notice>}
       {error === "error" && (
-        <Notice tone="error" title={`${pendingInfo ? `${pendingInfo.name}에 ` : ""}연결하지 못했어요`} action={pendingInfo ? <button type="button" className="au-retry" onClick={() => void start(pendingInfo)}>다시 시도</button> : undefined}>
-          잠깐 문제가 생겼어요. 잠시 뒤 다시 해 주세요 · <a href={mailto("로봄 로그인 문의")}>문의하기</a>
+        <Notice tone="error" title={`${pendingInfo ? `${pendingInfo.name} ` : ""}연결 실패`} action={pendingInfo ? <button type="button" className="au-retry" onClick={() => void start(pendingInfo)}>다시 시도</button> : undefined}>
+          잠시 뒤 다시 · <a href={mailto("로봄 로그인 문의")}>문의하기</a>
         </Notice>
       )}
-      {error === "other-browser" && <Notice tone="error" title="로그인을 시작한 브라우저에서 다시 눌러 주세요">다른 앱이나 브라우저로 넘어가면 로그인을 이어 갈 수 없어요</Notice>}
-      {error === "storage" && <Notice tone="error" title="이 브라우저에서는 로그인을 기억할 수 없어요">비공개 창이거나 사이트 저장이 꺼져 있어요. 보통 창에서 열어 주세요</Notice>}
-      {error === "deleted" && <Notice tone="error" title="탈퇴를 요청한 계정이에요">되돌리고 싶으면 <a href={mailto("로봄 계정 탈퇴 문의")}>문의하기</a>로 알려 주세요</Notice>}
+      {error === "other-browser" && <Notice tone="error" title="처음 연 브라우저에서 다시 시도">다른 앱·브라우저로 넘어가면 이어 가기 불가</Notice>}
+      {error === "storage" && <Notice tone="error" title="이 브라우저는 로그인 저장 불가">비공개 창 · 사이트 저장 꺼짐 · 보통 창에서 열기</Notice>}
+      {error === "deleted" && <Notice tone="error" title="탈퇴 요청한 계정">되돌리기 · <a href={mailto("로봄 계정 탈퇴 문의")}>문의하기</a></Notice>}
 
       <div className="au-sso" aria-busy={Boolean(connecting)}>
         {PROVIDERS.map((item) => {
@@ -147,7 +147,7 @@ export function LoginPanel() {
                 <span>{busy ? <><span className="au-spin" aria-hidden="true" />{item.name} 연결 중</> : item.label}</span>
                 <span className="au-btn-end">{lastProvider === item.key && !busy && <small className="au-recent">최근 사용</small>}</span>
               </button>
-              {item.key === "google" && inApp && <p className="au-inapp"><IconInfo size={14} />Google은 이 앱 안에서 로그인을 막아요. Chrome·Safari에서 열어 주세요</p>}
+              {item.key === "google" && inApp && <p className="au-inapp"><IconInfo size={14} />앱 안 브라우저는 Google 로그인 불가 · Chrome·Safari에서 열기</p>}
             </div>
           );
         })}
@@ -155,8 +155,8 @@ export function LoginPanel() {
       {connecting && (
         <p className="au-wait" role="status">{providerInfo(connecting)?.name} 창이 안 보이면 <button type="button" onClick={() => { const info = providerInfo(connecting); setConnecting(null); if (info) void start(info); }}>다시 열기</button><span aria-hidden="true">|</span><button type="button" onClick={() => setConnecting(null)}>취소</button></p>
       )}
-      <p className="au-foot">처음이면 가입, 이미 있으면 로그인돼요 · 이메일·비밀번호는 받지 않아요</p>
-      <p className="lg-legal"><A href="/terms/">이용약관</A><A href="/privacy/">개인정보 처리방침</A><A href="/today/">둘러보기만 할게요</A></p>
+      <p className="au-foot">처음이면 가입 · 있으면 로그인 · 비밀번호 없음</p>
+      <p className="lg-legal"><A href="/terms/">이용약관</A><A href="/privacy/">개인정보 처리방침</A><A href="/today/">둘러보기</A></p>
     </div>
   );
 }

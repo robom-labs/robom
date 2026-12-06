@@ -1,5 +1,5 @@
 "use client";
-// ④ 휴대폰에서도 같은 계정(보드 PcWelcome 마지막 단계, §39 로 4단계). 새 앱이 나오기 전이라 "앱은 곧 나와요" + 지금 Play 앱 설명. 날짜는 말하지 않는다.
+// ④ 휴대폰에서도 같은 계정(보드 PcWelcome 마지막 단계, §39 로 4단계). 새 앱이 나오기 전이라 "앱 준비 중" + 지금 Play 앱 설명. 날짜는 말하지 않는다.
 // PC = QR, 폰 = Play 버튼, 태블릿 = 둘 다. 이 단계는 본 것으로만 기록한다(mark_welcome_app_seen).
 /* eslint-disable @next/next/no-img-element -- 빌드 때 만든 고정 크기 QR SVG 라 이미지 런타임이 필요 없다. */
 import { useEffect } from "react";
@@ -22,7 +22,7 @@ export function AppStep() {
 
   return (
     <section className="wc-step wc-app" aria-labelledby="wc-h">
-      <h1 id="wc-h">휴대폰 앱도<br />같은 계정이에요</h1>
+      <h1 id="wc-h">휴대폰 앱도 같은 계정</h1>
       <div className="wc-me">
         <span className="wc-ava">{nickname.slice(0, 1)}</span>
         <span><b>{nickname}</b><small>{provider ? `${provider.name} 계정 · ` : ""}{region.label}</small></span>
@@ -32,23 +32,23 @@ export function AppStep() {
       <div className="wc-phone">
         <div className="wc-qr">
           <img src={INSTALL_QR_SRC} alt="로봄 앱 받는 곳 QR" width={132} height={132} />
-          <small>휴대폰으로 찍어 두세요</small>
+          <small>휴대폰으로 찍기</small>
         </div>
         <div className="wc-phone-copy">
-          <Chip tone="navy">앱은 곧 나와요</Chip>
-          <p>휴대폰 앱이 새로 나오면 이 계정으로 바로 로그인돼요. 지금 Google Play에 있는 앱은 대회 달력이라 로그인이 없어요.</p>
+          <Chip tone="navy">앱 준비 중</Chip>
+          <p>새 앱 출시 뒤 이 계정으로 바로 로그인 · 지금 Play 앱은 대회 달력(로그인 없음)</p>
           <ul>
             <li><IconCheck size={14} strokeWidth={2.6} />타이머로 달리기</li>
             <li><IconCheck size={14} strokeWidth={2.6} />목소리 코치</li>
             <li><IconCheck size={14} strokeWidth={2.6} />갤럭시 워치 · 가민 · 애플워치</li>
           </ul>
           <A className="ui-btn ui-btn--dark wc-play" href={PLAY_URL}><IconPlay size={15} fill="currentColor" stroke="none" />Google Play에서 보기</A>
-          <p className="wc-fine">아이폰 앱은 아직 없어요. 아이폰에서는 웹으로 써 주세요.</p>
+          <p className="wc-fine">아이폰 앱 없음 · 아이폰은 웹으로</p>
         </div>
       </div>
 
       <div className="wc-actions">
-        <Button variant="primary" size="lg" onClick={() => go(finishTarget())}>오늘 화면으로<IconArrowRight size={18} /></Button>
+        <Button variant="primary" size="lg" onClick={() => go(finishTarget())}>오늘 보기<IconArrowRight size={18} /></Button>
       </div>
     </section>
   );

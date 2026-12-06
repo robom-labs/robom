@@ -29,7 +29,7 @@
 .au-btn[aria-disabled="true"] { cursor: not-allowed; opacity: .55; filter: grayscale(.35); }
 .au-btn-mark { display: grid; place-items: center; width: 28px; height: 28px; }
 .au-btn-end { justify-self: end; display: inline-flex; color: inherit; }
-.au-recent { padding: 3px 8px; border-radius: 999px; background: rgba(29, 48, 71, .1); font-size: 11.5px; font-weight: 900; white-space: nowrap; }
+.au-recent { padding: 3px 8px; border-radius: 999px; background: rgba(29, 48, 71, .1); font-size: 12px; font-weight: 900; white-space: nowrap; }
 .au-btn[data-p="naver"] .au-recent { background: rgba(255, 255, 255, .45); }
 .au-inapp { display: flex; align-items: flex-start; gap: 6px; color: var(--sub); font-size: 12.5px; font-weight: 700; line-height: 1.5; }
 .au-inapp svg { flex: none; margin-top: 2px; }

@@ -185,8 +185,10 @@ test("RPC 이름은 adapter 한곳에 있고, 가입 저장은 complete_signup �
   const quizBackend = fakeBackend();
   const sent = [];
   quizBackend.rpc = async (name, args) => { sent.push([name, args]); return { data: true, error: null }; };
-  assert.equal(await data.saveQuizAnswers(quizBackend, { goal: "finish", level: "none", days: [1, 3, 5] }), null);
-  assert.deepEqual(sent, [["save_welcome_quiz", { p_answers: { goal: "finish", level: "none", days: [1, 3, 5], race_id: null } }]]);
+  assert.equal(await data.saveQuizAnswers(quizBackend, { goals: ["finish", "health"], level: "none", days: [1, 3, 5] }), null);
+  assert.deepEqual(sent, [["save_welcome_quiz", { p_answers: { goals: ["finish", "health"], level: "none", days: [1, 3, 5], race_id: null } }]]);
+  // 저장된 답은 get_signup_state 의 quiz 로 돌아와 오늘·/plan/ 이 읽는다.
+  assert.deepEqual(data.parseSignupState({ quiz: { goals: ["race"], level: "30min", days: [2, 4] } }).quiz, { goals: ["race"], level: "30min", days: [2, 4] });
 });
 
 test("동의 항목(§32): 웹 필수는 약관·개인정보·만 14세, 위치정보는 웹에서 묻지 않고, 건강 정보는 따로 선택", () => {
@@ -194,7 +196,8 @@ test("동의 항목(§32): 웹 필수는 약관·개인정보·만 14세, 위치
   assert.equal(consents.WEB_CONSENTS.some((item) => item.id === "LBS"), false);
   assert.ok(consents.CONSENTS.some((item) => item.id === "LBS" && !item.askOnWeb), "LBS 이름은 앱을 위해 남긴다");
   const health = consents.WEB_CONSENTS.find((item) => item.id === "HEALTH_DATA");
-  assert.ok(health && !health.required && /심박·몸무게/.test(health.label));
+  assert.ok(health && !health.required && health.label === "건강 정보 · 심박 · 몸무게");
+  assert.equal(consents.WEB_CONSENTS.find((item) => item.id === "MARKETING_PUSH").label, "소식 알림 · 대회 접수 · 새 기능");
   assert.equal(consents.LOCATION_TERMS_HREF, "/terms/location/");
   const ok = (type, action = "ACCEPTED", at = "2026-12-07T00:00:00Z", version = consents.CONSENT_VERSION) => ({ consent_type: type, consent_version: version, action, occurred_at: at });
   assert.deepEqual(consents.missingRequiredConsents([ok("TERMS"), ok("PRIVACY"), ok("AGE14")]), []);
@@ -224,26 +227,37 @@ test("공급자 버튼은 카카오 · 네이버 · Google 순서, 네이버는 
 test("오늘 첫 방문의 플랜 고르기 3개는 질문 답의 요일로 같은 플랜을 만든다", () => {
   const monday = new Date(Date.UTC(2026, 11, 7)); // 2026-12-07 월
   assert.deepEqual(plan.PLAN_PICKS.map((item) => item.title), ["첫 5K", "10K 60분", "하프"]);
-  const five = plan.buildPreviewPlan({ goal: "finish", level: "none", days: [1, 3, 5] }, monday, "5k");
+  const five = plan.buildPreviewPlan({ goals: ["finish"], level: "none", days: [1, 3, 5] }, monday, "5k");
   assert.equal(five.name, "첫 5K 완주");
   assert.equal(five.tier, "입문");
   assert.equal(five.weeks, 8);
   assert.deepEqual(five.week1.map((item) => item.date), ["2026-12-08", "2026-12-10", "2026-12-12"]);
   assert.match(five.week1[0].title, /^첫 달리기/);
   assert.equal(five.endOn, "2027-01-31");
-  assert.deepEqual(five.inputs, { goal: "finish", level: "none", days: [1, 3, 5], raceId: null, pick: "5k" });
-  assert.deepEqual(plan.buildPreviewPlan({ goal: "finish", level: "none", days: [5, 1, 3, 3] }, monday, "5k"), five, "같은 답이면 같은 플랜");
+  assert.deepEqual(five.inputs, { goals: ["finish"], level: "none", days: [1, 3, 5], raceId: null, pick: "5k" });
+  assert.deepEqual(plan.buildPreviewPlan({ goals: ["finish"], level: "none", days: [5, 1, 3, 3] }, monday, "5k"), five, "같은 답이면 같은 플랜");
   const ten = plan.buildPreviewPlan(plan.DEFAULT_ANSWERS, monday, "10k");
   assert.equal(ten.name, "10K 60분");
-  const half = plan.buildPreviewPlan({ goal: null, level: null, days: [0, 2, 4, 6] }, monday, "half");
+  const half = plan.buildPreviewPlan({ goals: [], level: null, days: [0, 2, 4, 6] }, monday, "half");
   assert.equal(half.name, "하프 완주");
   assert.equal(half.weeks, 12);
   assert.equal(half.week1.at(-1).workoutId, "long-run", "주 3번 이상이면 마지막 날은 롱런");
   assert.equal(half.week1[0].today, true);
   assert.ok(JSON.stringify(plan.planJson(half)).length < 40000, "plan_json 40KB 한도");
   assert.equal(plan.planJson(half).source, "web-today-pick");
-  assert.equal(plan.quizComplete({ goal: "health", level: "10min", days: [2] }), false);
-  assert.match(plan.daysFeedback([1, 3, 5]), /하루씩 쉬어/);
+  assert.equal(plan.quizComplete({ goals: ["health"], level: "10min", days: [2] }), false);
+  assert.equal(plan.quizComplete({ goals: ["health", "diet"], level: "10min", days: [2, 4] }), true);
+  assert.equal(plan.quizComplete({ goals: ["finish", "record", "health", "diet"], level: "10min", days: [2, 4] }), false, "목표는 3개까지");
+  assert.equal(plan.quizComplete({ goals: [], level: "10min", days: [2, 4] }), false, "목표는 1개 이상");
+  // 예전 초안(goal 하나)도 읽는다.
+  assert.deepEqual(plan.normalizeAnswers({ goal: "record", level: "30min", days: [3, 1, 9] }), { goals: ["record"], level: "30min", days: [1, 3], raceId: null });
+  assert.deepEqual(plan.normalizeAnswers({ goals: ["race", "race", "x", "diet", "health", "finish"], level: "pro" }).goals, ["race", "diet", "health"]);
+  // 목표가 플랜 고르기 순서를 정한다(§15-3).
+  assert.equal(plan.orderedPicks(["race"])[0].key, "half");
+  assert.equal(plan.orderedPicks(["health", "record"])[0].key, "10k");
+  assert.equal(plan.orderedPicks(["diet"])[0].key, "5k");
+  assert.deepEqual(plan.QUIZ_USES, ["→ 추천 플랜 · 훈련", "→ 페이스 구간", "→ 플랜 요일 · 알림"]);
+  assert.match(plan.daysFeedback([1, 3, 5]), /하루씩 쉼/);
   assert.match(plan.daysFeedback([1, 2, 5]), /이틀 연속/);
   assert.equal(plan.kstToday(new Date("2026-12-06T16:30:00Z")).toISOString().slice(0, 10), "2026-12-07", "한국 날짜 기준");
 });

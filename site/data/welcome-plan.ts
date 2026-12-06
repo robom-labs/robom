@@ -4,37 +4,61 @@
 // 질문 답은 plan_json.inputs 로 같이 저장해서, 앱이 같은 답으로 플랜을 다시 만들 수 있게 한다.
 
 export const GOALS = [
-  { key: "finish", title: "완주", sub: "끝까지 달리기", feedback: "완주, 가장 멋진 첫 목표예요" },
-  { key: "record", title: "기록", sub: "더 빠르게", feedback: "기록은 쉬운 날이 쌓여야 줄어요" },
-  { key: "health", title: "건강", sub: "꾸준히 몸 챙기기", feedback: "꾸준함이 제일 센 훈련이에요" },
-  { key: "diet", title: "다이어트", sub: "가볍게 빼기", feedback: "오래 걷고 뛰는 날을 늘려요" },
-  { key: "race", title: "대회", sub: "날짜 정하고 준비", feedback: "대회 날까지 거꾸로 짜 드려요" },
+  { key: "finish", title: "완주", sub: "끝까지 달리기", use: "첫 5K · 10K" },
+  { key: "record", title: "기록", sub: "더 빠르게", use: "기록 예측" },
+  { key: "health", title: "건강", sub: "꾸준히 몸 챙기기", use: "걷뛰기 · 심박 구간" },
+  { key: "diet", title: "다이어트", sub: "가볍게 빼기", use: "헬스 · 식단 연결" },
+  { key: "race", title: "대회", sub: "날짜 맞춰 준비", use: "대회 카드 먼저" },
 ] as const;
 export type GoalKey = (typeof GOALS)[number]["key"];
+/** 목표는 1~3개(MASTER_PLAN §15-3). */
+export const MAX_GOALS = 3;
 
 export const LEVELS = [
-  { key: "none", title: "거의 못 달려요", sub: "걷기부터", feedback: "걷기부터 시작해도 충분해요" },
-  { key: "10min", title: "10분쯤", sub: "쉬지 않고", feedback: "10분이면 출발선은 넘었어요" },
-  { key: "30min", title: "30분쯤", sub: "쉬지 않고", feedback: "30분이면 10K도 멀지 않아요" },
-  { key: "recent", title: "최근 기록", sub: "5K · 10K", feedback: "기록에 맞춰 페이스를 정해요" },
+  { key: "none", title: "처음", sub: "걷기부터", use: "걷뛰기부터" },
+  { key: "10min", title: "10분쯤", sub: "쉬지 않고", use: "입문 페이스" },
+  { key: "30min", title: "30분쯤", sub: "쉬지 않고", use: "초급 페이스" },
+  { key: "recent", title: "최근 기록", sub: "5K · 10K", use: "기록 기준 페이스" },
 ] as const;
 export type LevelKey = (typeof LEVELS)[number]["key"];
+
+/** 질문마다 "쓰는 곳" 칩(§15-3). */
+export const QUIZ_USES = ["→ 추천 플랜 · 훈련", "→ 페이스 구간", "→ 플랜 요일 · 알림"] as const;
 
 /** 월(0) ~ 일(6). */
 export const WEEKDAYS = ["월", "화", "수", "목", "금", "토", "일"] as const;
 
-export type QuizAnswers = { goal: GoalKey | null; level: LevelKey | null; days: number[]; raceId?: string | null; pick?: string };
-export const DEFAULT_ANSWERS: QuizAnswers = { goal: null, level: null, days: [1, 3, 5] };
+/** 질문 3개 답. 서버 user_settings.settings.welcome_quiz = { goals[], level, days[], race_id } 로 저장(오늘·플랜 화면이 읽음). */
+export type QuizAnswers = { goals: GoalKey[]; level: LevelKey | null; days: number[]; raceId?: string | null; pick?: string };
+export const DEFAULT_ANSWERS: QuizAnswers = { goals: [], level: null, days: [1, 3, 5] };
 
-export const quizComplete = (answers: QuizAnswers) => Boolean(answers.goal && answers.level && answers.days.length >= 2);
+export const quizComplete = (answers: QuizAnswers) => answers.goals.length >= 1 && answers.goals.length <= MAX_GOALS && Boolean(answers.level) && answers.days.length >= 2;
+
+/** 서버·예전 초안의 답을 지금 모양으로(예전 goal 하나 → goals 배열). */
+export function normalizeAnswers(raw: unknown): QuizAnswers {
+  const value = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const keys = GOALS.map((item) => item.key as string);
+  const list = Array.isArray(value.goals) ? value.goals : typeof value.goal === "string" ? [value.goal] : [];
+  const goals = [...new Set(list.filter((item): item is GoalKey => typeof item === "string" && keys.includes(item)))].slice(0, MAX_GOALS);
+  const level = LEVELS.some((item) => item.key === value.level) ? (value.level as LevelKey) : null;
+  const days = Array.isArray(value.days) ? [...new Set(value.days.filter((day): day is number => Number.isInteger(day) && day >= 0 && day <= 6))].sort((a, b) => a - b) : DEFAULT_ANSWERS.days;
+  const raceId = typeof value.raceId === "string" ? value.raceId : typeof value.race_id === "string" ? value.race_id : null;
+  return { goals, level, days, raceId };
+}
 
 export function daysFeedback(days: readonly number[]) {
   const rest = 7 - days.length;
-  if (days.length < 2) return "두 번 이상 골라 주세요";
-  if (days.length > 5) return "처음엔 주 5번까지가 안전해요";
+  if (days.length < 2) return "2일 이상 선택";
+  if (days.length > 5) return `주 ${days.length}회 · 처음엔 5회까지 권장`;
   const sorted = [...days].sort((a, b) => a - b);
   const backToBack = sorted.some((day, index) => index > 0 && day - sorted[index - 1] === 1) || (sorted.includes(0) && sorted.includes(6));
-  return backToBack ? `쉬는 날 ${rest}일 · 이틀 연속은 가볍게` : `쉬는 날 ${rest}일 · 하루씩 쉬어 딱 좋아요`;
+  return backToBack ? `주 ${days.length}회 · 쉬는 날 ${rest}일 · 이틀 연속은 가볍게` : `주 ${days.length}회 · 쉬는 날 ${rest}일 · 하루씩 쉼`;
+}
+
+/** 목표에 맞춘 "플랜 고르기 3개" 순서(§15-3): 대회 → 하프 먼저, 기록 → 10K 먼저, 그 밖 → 첫 5K 먼저. */
+export function orderedPicks(goals: readonly string[]) {
+  const first = goals.includes("race") ? "half" : goals.includes("record") ? "10k" : "5k";
+  return [...PLAN_PICKS].sort((a, b) => Number(b.key === first) - Number(a.key === first));
 }
 
 export type PlanSession = { day: number; date: string; title: string; minutes: number; detail: string; workoutId: string; today: boolean };
@@ -111,7 +135,7 @@ function shapeFor(goal: GoalKey, level: LevelKey): Shape {
 
 /** 답(+ 고른 플랜) → 첫 플랜. 같은 답이면 늘 같은 결과(날짜만 오늘 기준). */
 export function buildPreviewPlan(answers: QuizAnswers, today = kstToday(), pick?: PlanPick): PreviewPlan {
-  const goal = answers.goal ?? "finish";
+  const goal: GoalKey = answers.goals[0] ?? "finish";
   const level = answers.level ?? "none";
   const days = [...new Set(answers.days.filter((day) => day >= 0 && day <= 6))].sort((a, b) => a - b);
   const runDays = days.length >= 2 ? days.slice(0, 5) : [1, 3, 5];
@@ -132,14 +156,14 @@ export function buildPreviewPlan(answers: QuizAnswers, today = kstToday(), pick?
   const levelWord = LEVELS.find((item) => item.key === level)!.title;
   const dayWords = runDays.map((day) => WEEKDAYS[day]).join("·");
   const reasons: [string, string, string] = [
-    pick ? `'${shape.name}'을 골라서 ${shape.goalText}을 ${shape.weeks}주 뒤에 둬요` : `목표가 '${goalWord}'이라 ${shape.goalText}을 ${shape.weeks}주 뒤에 둬요`,
-    `지금 '${levelWord}'에서 시작해서 한 주에 조금씩만 늘려요`,
-    `${dayWords} 주 ${runDays.length}번, 사이사이 쉬는 날을 둬요`,
+    `${pick ? shape.name : `목표 ${goalWord}`} · ${shape.weeks}주 뒤 ${shape.goalText}`,
+    `지금 ${levelWord} · 한 주에 조금씩`,
+    `${dayWords} · 주 ${runDays.length}회`,
   ];
   const endOn = iso(new Date(today.getTime() + (shape.weeks * 7 - 1) * 86_400_000));
   return {
     name: shape.name, tier: shape.tier, weeks: shape.weeks, goalText: shape.goalText, reasons, week1, ladder: shape.ladder,
-    startOn: iso(today), endOn, engineVersion: PLAN_ENGINE_VERSION, inputs: { goal, level, days: runDays, raceId: answers.raceId ?? null, ...(pick ? { pick } : {}) },
+    startOn: iso(today), endOn, engineVersion: PLAN_ENGINE_VERSION, inputs: { goals: answers.goals.length ? answers.goals : [goal], level, days: runDays, raceId: answers.raceId ?? null, ...(pick ? { pick } : {}) },
   };
 }
 

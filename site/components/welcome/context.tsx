@@ -1,7 +1,7 @@
 "use client";
 // 가입 5단계가 같이 쓰는 것: 로그인 창구, 내 가입 상태, 질문 답 초안(브라우저), 다음 단계로 가기.
 import { createContext, useCallback, useContext, useEffect, useState, useSyncExternalStore } from "react";
-import { DEFAULT_ANSWERS, type QuizAnswers } from "@/data/welcome-plan";
+import { DEFAULT_ANSWERS, normalizeAnswers, type QuizAnswers } from "@/data/welcome-plan";
 import { getAuthBackend, getOnboardingStep, guardStep, nextStep, stepPath, welcomeDraftKey, type AuthBackend, type AuthUser, type SignupState, type WelcomeStep } from "@/lib/auth";
 import { NEXT_KEY } from "@/lib/auth/config";
 import { safeNext } from "@/lib/auth/steps";
@@ -44,7 +44,7 @@ function readDraft(userId: string | null): WelcomeDraft {
   let draft = EMPTY_DRAFT;
   try {
     const raw = window.localStorage.getItem(welcomeDraftKey(userId));
-    if (raw) { const parsed = JSON.parse(raw) as WelcomeDraft; draft = { ...EMPTY_DRAFT, ...parsed, answers: { ...DEFAULT_ANSWERS, ...parsed.answers } }; }
+    if (raw) { const parsed = JSON.parse(raw) as WelcomeDraft; draft = { ...EMPTY_DRAFT, ...parsed, answers: parsed.answers ? normalizeAnswers(parsed.answers) : DEFAULT_ANSWERS }; }
   } catch { /* 처음 */ }
   draftCache.set(userId, draft);
   return draft;

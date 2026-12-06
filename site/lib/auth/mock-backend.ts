@@ -31,7 +31,7 @@ function seedDb(seed: MockSeed): MockDb {
     profile: state.profileOk ? { nickname: seed.nickname ?? "새벽러너", region_code: "서울 마포구", region_label: seed.regionLabel ?? "서울 마포구", birth_year: 1995 } : null,
     plans: [],
     appSeen: state.appSeen ?? false,
-    quiz: state.quizOk ? { goal: "finish", level: "none", days: [1, 3, 5] } : null,
+    quiz: state.quizOk ? { goals: ["finish"], level: "none", days: [1, 3, 5] } : null,
     deletionPending: state.deletionPending ?? false,
     taken: seed.takenNicknames ?? ["러너", "피리"],
     oauthOutcome: seed.oauthOutcome ?? "ok",
@@ -104,7 +104,7 @@ export function createMockBackend(seed: MockSeed): AuthBackend {
           return ok({
             terms_ok: termsOk, profile_ok: Boolean(db.profile), quiz_ok: Boolean(db.quiz), plan_ok: db.plans.some((plan) => plan.status === "active"), app_seen: db.appSeen,
             deletion_pending: db.deletionPending, fresh: db.consents.length === 0 && !db.profile,
-            nickname: db.profile?.nickname ?? null, region_label: db.profile?.region_label ?? null,
+            nickname: db.profile?.nickname ?? null, region_label: db.profile?.region_label ?? null, quiz: db.quiz,
           } as T);
         }
         case "record_user_consent": {
@@ -123,7 +123,7 @@ export function createMockBackend(seed: MockSeed): AuthBackend {
           if (db.taken.includes(nickname)) return fail("이미 사용 중인 닉네임이에요.", "23505");
           const year = Number(args.p_birth_year);
           const boundary = new Date().getFullYear() - 14;
-          if (year > boundary || (year === boundary && args.p_birthday_passed !== true)) return fail("만 14세부터 가입할 수 있어요", "P0001");
+          if (year > boundary || (year === boundary && args.p_birthday_passed !== true)) return fail("만 14세부터 가입", "P0001");
           db.profile = { nickname, region_code: String(args.p_region_code), region_label: String(args.p_region_code), birth_year: year };
           write(db);
           return ok({ ok: true, nickname } as T);

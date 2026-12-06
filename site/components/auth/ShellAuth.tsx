@@ -36,7 +36,7 @@ export function PreviewBand() {
     <div className="sh-preview" role="note" aria-label="미리 보기 안내">
       <span className="ui-chip">미리 보기</span>
       {available ? (
-        <><span>로그인하면 내 자료로 바뀌어요</span><A href="/login/">시작하기</A></>
+        <><span>로그인하면 내 자료로</span><A href="/login/">시작하기</A></>
       ) : (
         <><span>새 앱이 나오면 내 기록으로 바뀌어요</span><AppLink>앱 받기</AppLink></>
       )}

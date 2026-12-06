@@ -9,7 +9,7 @@ import { IconArrowRight, IconCheck, IconLog, IconMe, IconMeet, IconPlan } from "
 import type { NavKey } from "@/components/shell/nav";
 import { AppLink } from "@/components/shell/OverlayButton";
 import { Button, Card, Chip, EmptyState, PageHeader, buttonClass } from "@/components/ui";
-import { DEFAULT_ANSWERS, PLAN_PICKS, WEEKDAYS, buildPreviewPlan, kstToday, planJson, type PlanPick } from "@/data/welcome-plan";
+import { DEFAULT_ANSWERS, WEEKDAYS, buildPreviewPlan, kstToday, normalizeAnswers, orderedPicks, planJson, type PlanPick } from "@/data/welcome-plan";
 import { getAuthBackend, saveFirstPlan, welcomeDraftKey, type MemberToday as MemberData } from "@/lib/auth";
 import { INSTALL_QR_SRC } from "@/lib/site";
 import { useMemberView } from "./member";
@@ -26,15 +26,18 @@ function kstIso() {
   return new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10);
 }
 
-/** L2 "플랜 고르기 3개"(§39): 원하는 사람만. 질문 3개 답(요일)이 있으면 그 요일로 짠다. */
-function PlanPicker({ userId }: { userId: string | null }) {
+/** L2 "플랜 고르기 3개"(§39): 원하는 사람만. 서버에 저장된 질문 답(목표 순서·요일)으로 짠다(§15-3). 없으면 이 브라우저 초안. */
+function PlanPicker({ userId, quiz }: { userId: string | null; quiz: unknown }) {
   const [busy, setBusy] = useState<PlanPick | null>(null);
   const [failed, setFailed] = useState(false);
+  const answers = (() => {
+    if (quiz) return normalizeAnswers(quiz);
+    try { const raw = userId && typeof window !== "undefined" ? window.localStorage.getItem(welcomeDraftKey(userId)) : null; if (raw) return normalizeAnswers(JSON.parse(raw).answers); } catch { /* 기본 요일 */ }
+    return DEFAULT_ANSWERS;
+  })();
   async function pick(key: PlanPick) {
     setBusy(key);
     setFailed(false);
-    let answers = DEFAULT_ANSWERS;
-    try { const raw = userId ? window.localStorage.getItem(welcomeDraftKey(userId)) : null; if (raw) answers = { ...DEFAULT_ANSWERS, ...(JSON.parse(raw).answers ?? {}) }; } catch { /* 기본 요일 */ }
     const plan = buildPreviewPlan(answers, kstToday(), key);
     const backend = await getAuthBackend();
     const error = backend ? await saveFirstPlan(backend, { title: plan.name, startOn: plan.startOn, endOn: plan.endOn, engineVersion: plan.engineVersion, plan: planJson(plan) }) : { message: "no backend" };
@@ -44,7 +47,7 @@ function PlanPicker({ userId }: { userId: string | null }) {
   return (
     <>
       <ul className="mb-picks" id="plan-pick">
-        {PLAN_PICKS.map((item) => (
+        {orderedPicks(answers.goals).map((item) => (
           <li key={item.key}>
             <button type="button" onClick={() => void pick(item.key)} disabled={Boolean(busy)} aria-busy={busy === item.key || undefined}>
               <b>{item.title}</b><small>{busy === item.key ? "만드는 중" : item.sub}</small>{busy === item.key ? <span className="au-spin" aria-hidden="true" /> : <IconArrowRight size={16} />}
@@ -52,7 +55,7 @@ function PlanPicker({ userId }: { userId: string | null }) {
           </li>
         ))}
       </ul>
-      {failed && <p className="wc-err" role="alert">저장하지 못했어요. 다시 골라 주세요.</p>}
+      {failed && <p className="wc-err" role="alert">저장 실패 · 다시 선택</p>}
     </>
   );
 }
@@ -76,7 +79,7 @@ export function MemberTodayView({ data }: { data: MemberData }) {
   return (
     <>
       <PageHeader title="오늘" />
-      <p className="mb-hello" role="status"><b>반가워요, {data.nickname ?? "러너"}님.</b> {data.regionLabel ? `내 동네 ${data.regionLabel} 기준이에요` : "동네를 고르면 그 동네 날씨로 보여 드려요"}</p>
+      <p className="mb-hello" role="status"><b>반가워요, {data.nickname ?? "러너"}님.</b> {data.regionLabel ? `내 동네 ${data.regionLabel} 기준` : "동네 고르면 그 동네 날씨로"}</p>
       <div className="grid mb-today">
         <div className="col-8 col-md-12 mb-stack">
           <Card as="section" className="mb-first" aria-labelledby="mb-first-h">
@@ -90,12 +93,12 @@ export function MemberTodayView({ data }: { data: MemberData }) {
               <>
                 <p className="mb-cap"><Chip tone="coral">처음 할 일</Chip>{data.plan ? data.plan.title : "플랜 없이도 괜찮아요"}</p>
                 <h2 id="mb-first-h">첫 달리기 20분 걷뛰기</h2>
-                <p className="mb-detail">걷기 5분 · 1분 뛰고 2분 걷기 × 3 · 걷기 6분. 말할 수 있는 속도면 충분해요.</p>
+                <p className="mb-detail">걷기 5분 · 1분 뛰고 2분 걷기 × 3 · 걷기 6분 · 말할 수 있는 속도</p>
               </>
             )}
             <div className="mb-actions">
               <AppLink className={buttonClass({ variant: "primary" })}>앱에서 {isToday || !data.plan ? "첫 달리기" : "달리기"}<IconArrowRight size={18} /></AppLink>
-              <small>달리기는 휴대폰 앱의 타이머·목소리 코치로 해요. 앱은 곧 나와요.</small>
+              <small>타이머 · 목소리 코치는 휴대폰 앱 · 앱 준비 중</small>
             </div>
           </Card>
           <Card as="section" aria-labelledby="mb-week-h">
@@ -114,13 +117,13 @@ export function MemberTodayView({ data }: { data: MemberData }) {
             ) : (
               <>
                 <h2 className="ui-card-title" id="mb-week-h">플랜 고르기 <small className="ui-meta">원하면 하나만</small></h2>
-                <PlanPicker userId={data.userId} />
+                <PlanPicker userId={data.userId} quiz={data.state.quiz} />
               </>
             )}
           </Card>
           <Card as="section" className="mb-badge" aria-labelledby="mb-badge-h">
             <span className="mb-badge-ic" aria-hidden="true"><IconCheck size={18} strokeWidth={2.6} /></span>
-            <div><h2 className="ui-card-title" id="mb-badge-h">첫 달리기 배지</h2><p className="mb-detail">1km만 달려도 받아요. 레벨과 기록은 첫 달리기 뒤에 채워져요.</p></div>
+            <div><h2 className="ui-card-title" id="mb-badge-h">첫 달리기 배지</h2><p className="mb-detail">1km만 달려도 받음 · 레벨·기록은 첫 달리기 뒤</p></div>
           </Card>
         </div>
         <div className="col-4 col-md-12 mb-stack">
@@ -139,7 +142,7 @@ export function MemberTodayView({ data }: { data: MemberData }) {
           <Card as="section" className="mb-phone" aria-labelledby="mb-phone-h">
             {/* eslint-disable-next-line @next/next/no-img-element -- 빌드 때 만든 고정 크기 QR SVG */}
             <img src={INSTALL_QR_SRC} alt="" width={72} height={72} />
-            <div><h2 className="ui-card-title" id="mb-phone-h">휴대폰 앱</h2><p className="mb-detail">같은 계정으로 이어져요. 앱은 곧 나와요.</p></div>
+            <div><h2 className="ui-card-title" id="mb-phone-h">휴대폰 앱</h2><p className="mb-detail">같은 계정 · 앱 준비 중</p></div>
           </Card>
         </div>
       </div>
@@ -155,10 +158,10 @@ function MemberEmpty({ page, data }: { page: NavKey; data: MemberData }) {
         <Card>
           {data.plan ? (
             <EmptyState icon={<IconPlan size={28} />} title={data.plan.title} action={<Button variant="primary" href="/today/">오늘 훈련 보기</Button>}>
-              {data.plan.startOn.replaceAll("-", ".")} ~ {data.plan.endOn.replaceAll("-", ".")} · 주간 계획 화면은 휴대폰 앱과 함께 이어져요
+              {data.plan.startOn.replaceAll("-", ".")} ~ {data.plan.endOn.replaceAll("-", ".")} · 주간 계획은 휴대폰 앱과 함께
             </EmptyState>
           ) : (
-            <EmptyState icon={<IconPlan size={28} />} title="아직 플랜이 없어요" action={<Button variant="primary" href="/today/#plan-pick">플랜 고르기</Button>}>첫 5K · 10K 60분 · 하프 중에서 원하면 하나 골라요</EmptyState>
+            <EmptyState icon={<IconPlan size={28} />} title="아직 플랜이 없어요" action={<Button variant="primary" href="/today/#plan-pick">플랜 고르기</Button>}>첫 5K · 10K 60분 · 하프 중 하나</EmptyState>
           )}
         </Card>
       </>
@@ -170,7 +173,7 @@ function MemberEmpty({ page, data }: { page: NavKey; data: MemberData }) {
         <PageHeader title="내 정보" />
         <Card>
           <EmptyState icon={<IconMe size={28} />} title={`${data.nickname ?? "러너"} · Lv. 1`} action={<Button variant="primary" href="/settings/">설정 · 계정</Button>}>
-            {data.regionLabel ? `${data.regionLabel} 러너 · ` : ""}레벨·배지·러닝 온도는 첫 달리기 뒤에 채워져요
+            {data.regionLabel ? `${data.regionLabel} 러너 · ` : ""}레벨·배지·러닝 온도는 첫 달리기 뒤
           </EmptyState>
         </Card>
       </>
@@ -180,14 +183,14 @@ function MemberEmpty({ page, data }: { page: NavKey; data: MemberData }) {
     return (
       <>
         <PageHeader title="모임" />
-        <Card><EmptyState icon={<IconMeet size={28} />} title="아직 들어간 모임이 없어요" action={<Button variant="primary" href="/places/">내 동네 달리기 장소 보기</Button>}>모임과 톡방은 휴대폰 앱과 함께 열려요</EmptyState></Card>
+        <Card><EmptyState icon={<IconMeet size={28} />} title="아직 들어간 모임이 없어요" action={<Button variant="primary" href="/places/">내 동네 달리기 장소 보기</Button>}>모임·톡방은 휴대폰 앱과 함께</EmptyState></Card>
       </>
     );
   }
   return (
     <>
       <PageHeader title="기록" />
-      <Card><EmptyState icon={<IconLog size={28} />} title="아직 기록이 없어요" action={<Button variant="primary" href="/today/">오늘 보기</Button>}>휴대폰 앱에서 달리면 기록이 여기 쌓여요</EmptyState></Card>
+      <Card><EmptyState icon={<IconLog size={28} />} title="아직 기록이 없어요" action={<Button variant="primary" href="/today/">오늘 보기</Button>}>앱으로 달린 기록이 여기에</EmptyState></Card>
     </>
   );
 }

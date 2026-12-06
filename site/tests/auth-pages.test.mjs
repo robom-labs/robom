@@ -60,7 +60,7 @@ test("가입 4단계 쪽(§39): 정적 HTML 은 확인 중 모습, 검색 제외
     assert.ok(!visible.includes(">내 플랜<"), `${path}: 진행 막대에 플랜 없음`);
     assert.equal((visible.match(/class="wc-bar"/g) ?? []).length, 4, `${path}: 4칸`);
     assert.doesNotMatch(visible, /href="\/welcome\/plan\//, `${path}: 플랜 단계 링크 없음`);
-    assert.match(visible, /확인하는 중/, `${path}: 브라우저가 로그인 상태를 확인하기 전 모습`);
+    assert.match(visible, /확인 중/, `${path}: 브라우저가 로그인 상태를 확인하기 전 모습`);
     for (const word of FORBIDDEN) assert.ok(!visible.includes(word), `${path}: ${word}`);
   }
   const sitemap = await readFile(new URL("../public/sitemap.xml", import.meta.url), "utf8");

@@ -114,7 +114,8 @@
 /* ③ 질문 */
 .wc-qcount { display: none; }
 .wc-q { margin-top: 26px; min-width: 0; border: 0; padding: 0; }
-.wc-q legend { display: flex; align-items: center; gap: 10px; float: left; width: 100%; font-size: 17px; font-weight: 900; letter-spacing: -.03em; }
+.wc-q legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; float: left; width: 100%; font-size: 17px; font-weight: 900; letter-spacing: -.03em; }
+.wc-use { margin-left: auto; padding: 3px 10px; border-radius: 999px; background: #f4f1ee; color: var(--sub); font-size: 12.5px; font-weight: 800; letter-spacing: 0; white-space: nowrap; }
 .wc-qn { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--navy); color: #fff; font-size: 12.5px; flex: none; }
 .wc-fb { clear: both; padding-top: 4px; color: var(--green-ink); font-size: 13px; font-weight: 800; }
 .wc-q > div { clear: both; }
@@ -128,6 +129,7 @@
 .wc-goal b { font-size: 18px; font-weight: 900; letter-spacing: -.03em; white-space: nowrap; }
 .wc-goal small { color: rgba(255, 255, 255, .9); font-size: 12px; font-weight: 700; white-space: nowrap; }
 .wc-goal[aria-pressed="true"] { outline: 3px solid var(--coral); outline-offset: 3px; }
+.wc-goal[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
 .wc-goal[aria-pressed="true"]::after { content: ""; position: absolute; top: 10px; left: 10px; width: 22px; height: 22px; border-radius: 50%; background: var(--coral) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4L18 8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 15px no-repeat; }
 .wc-races { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
 .wc-races small { width: 100%; color: var(--sub); font-size: 12.5px; font-weight: 700; }
@@ -185,7 +187,7 @@
 .wc-prows { display: grid; margin-top: 14px; border-top: 1px solid var(--line-soft); }
 .wc-prows li { display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 54px; border-bottom: 1px solid var(--line-soft); }
 .wc-prows li > span:last-child { display: grid; gap: 2px; }
-.wc-prows small { color: var(--sub); font-size: 11.5px; font-weight: 800; }
+.wc-prows small { color: var(--sub); font-size: 12px; font-weight: 800; }
 .wc-prows b { font-size: 14.5px; font-weight: 900; }
 .wc-prow-ic { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--coral-tint); color: var(--coral-ink); }
 .wc-pplan { display: grid; gap: 6px; margin-top: 14px; padding: 14px; border-radius: 16px; background: #faf6f3; box-shadow: inset 0 0 0 1px var(--line-2); }

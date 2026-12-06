@@ -21,7 +21,7 @@ export function AccountActions() {
     return (
       <Card as="section" className="mb-account" aria-labelledby="mb-acc-h">
         <h2 className="ui-card-title" id="mb-acc-h">탈퇴를 요청했어요</h2>
-        <p className="mb-detail">보통 15분 안에 서버에서 지워져요. 지운 자료는 되살릴 수 없어요. 프리미엄은 Google Play에서 따로 해지해 주세요.</p>
+        <p className="mb-detail">보통 15분 안 삭제 · 되살릴 수 없음 · 프리미엄은 Google Play에서 따로 해지</p>
         <Button href="/">첫 화면으로</Button>
       </Card>
     );
@@ -56,7 +56,7 @@ export function AccountActions() {
         <Button onClick={() => void out("local")} disabled={Boolean(busy)}>{busy === "local" ? "로그아웃 중" : "이 브라우저에서 로그아웃"}</Button>
         {confirm === "global" ? (
           <span className="mb-confirm" role="group" aria-label="모든 기기에서 로그아웃 확인">
-            <small>휴대폰 앱에서도 로그아웃돼요</small>
+            <small>휴대폰 앱도 로그아웃</small>
             <Button variant="dark" size="sm" onClick={() => void out("global")} disabled={Boolean(busy)}>모두 로그아웃</Button>
             <Button variant="quiet" size="sm" onClick={() => setConfirm(null)}>취소</Button>
           </span>
@@ -67,10 +67,10 @@ export function AccountActions() {
       <div className="mb-acc-del">
         {confirm === "delete" ? (
           <div className="mb-confirm mb-confirm--del" role="group" aria-label="계정 지우기 확인">
-            <p><b>정말 계정을 지울까요?</b> 프로필·플랜·기록·동의 기록이 보통 15분 안에 지워지고 되살릴 수 없어요.</p>
+            <p><b>정말 계정을 지울까요?</b> 프로필 · 플랜 · 기록 · 동의 기록 · 보통 15분 안 삭제 · 되살릴 수 없음</p>
             <Button variant="dark" onClick={() => void remove()} disabled={Boolean(busy)}>{busy === "delete" ? "요청하는 중" : "계정 지우기"}</Button>
             <Button variant="quiet" onClick={() => setConfirm(null)}>취소</Button>
-            {failed && <p className="wc-err" role="alert">요청하지 못했어요. 다시 누르거나 <a href={mailto("로봄 계정 지우기")}>메일로 알려 주세요</a>.</p>}
+            {failed && <p className="wc-err" role="alert">요청 실패 · 다시 시도 또는 <a href={mailto("로봄 계정 지우기")}>메일</a></p>}
           </div>
         ) : (
           <button type="button" className="mb-del" onClick={() => setConfirm("delete")}><IconTrash size={15} />계정 지우기</button>

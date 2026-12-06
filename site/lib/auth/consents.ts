@@ -26,10 +26,10 @@ export const CONSENT_VERSION = "2026-12-v1";
 export const CONSENTS: readonly ConsentItem[] = [
   { id: "TERMS", version: CONSENT_VERSION, required: true, askOnWeb: true, label: "이용약관", href: "/terms/" },
   { id: "PRIVACY", version: CONSENT_VERSION, required: true, askOnWeb: true, label: "개인정보 수집·이용", href: "/privacy/" },
-  { id: "AGE14", version: CONSENT_VERSION, required: true, askOnWeb: true, label: "만 14세 이상이에요" },
-  { id: "HEALTH_DATA", version: CONSENT_VERSION, required: false, askOnWeb: true, label: "건강 정보(심박·몸무게) 쓰기", note: "워치 심박과 몸무게로 훈련 강도를 맞춰요. 안 해도 달리기 기록은 그대로예요.", href: "/privacy/" },
-  { id: "MARKETING_PUSH", version: CONSENT_VERSION, required: false, askOnWeb: true, label: "마케팅 알림", note: "대회 접수 소식 · 새 기능" },
-  { id: "NIGHT_PUSH", version: CONSENT_VERSION, required: false, askOnWeb: true, label: "밤 9시~아침 8시 알림" },
+  { id: "AGE14", version: CONSENT_VERSION, required: true, askOnWeb: true, label: "만 14세 이상" },
+  { id: "HEALTH_DATA", version: CONSENT_VERSION, required: false, askOnWeb: true, label: "건강 정보 · 심박 · 몸무게", href: "/privacy/" },
+  { id: "MARKETING_PUSH", version: CONSENT_VERSION, required: false, askOnWeb: true, label: "소식 알림 · 대회 접수 · 새 기능" },
+  { id: "NIGHT_PUSH", version: CONSENT_VERSION, required: false, askOnWeb: true, label: "밤 알림 · 21시~08시" },
   // 앱 전용: 처음 GPS 기록할 때 앱이 묻는다. 웹 가입 화면에는 그리지 않는다.
   { id: "LBS", version: CONSENT_VERSION, required: false, askOnWeb: false, label: "위치기반서비스 이용약관", href: "/terms/location/" },
 ];
