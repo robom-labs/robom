@@ -27,13 +27,13 @@ export function AskForm() {
       </label>
       <label className="ui-field">
         <span className="ui-label hp-form-label">내용<span>{body.length} / {MAX}</span></span>
-        <textarea className="ui-textarea" value={body} maxLength={MAX} placeholder="어떤 화면에서 무슨 일이 있었는지 적어 주세요" onChange={(event) => setBody(event.target.value)} />
+        <textarea className="ui-textarea" value={body} maxLength={MAX} placeholder="어떤 화면 · 무슨 일" onChange={(event) => setBody(event.target.value)} />
       </label>
-      <p className="hp-form-note">비밀번호나 인증번호는 적지 마세요</p>
+      <p className="hp-form-note">비밀번호·인증번호는 빼고</p>
       <div className="hp-form-actions">
         <Button variant="dark" href={href} external={false}><IconMail size={18} />메일 앱 열기<IconExternal size={15} /></Button>
         <Button onClick={copy}>주소 복사</Button>
-        <span className="ui-meta">메일 앱이 열려요 · {SUPPORT_EMAIL}</span>
+        <span className="ui-meta">메일 앱으로 · {SUPPORT_EMAIL}</span>
       </div>
     </form>
   );

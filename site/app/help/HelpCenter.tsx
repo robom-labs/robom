@@ -37,7 +37,7 @@ export function HelpCenter() {
         <label className="ui-search hp-search-box">
           <span className="sr-only">질문 찾기</span>
           <IconSearch size={19} />
-          <input className="ui-input" type="search" value={query} placeholder="궁금한 것을 적어 보세요" autoComplete="off" enterKeyHint="search" onChange={(event) => setQuery(event.target.value)} />
+          <input className="ui-input" type="search" value={query} placeholder="궁금한 것 찾기" autoComplete="off" enterKeyHint="search" onChange={(event) => setQuery(event.target.value)} />
           {query && <button type="button" className="hp-clear" aria-label="찾는 말 지우기" title="지우기" onClick={() => setQuery("")}><IconClose size={16} /></button>}
         </label>
         <div className="hp-kws" role="group" aria-label="많이 찾는 말">
@@ -68,7 +68,7 @@ export function HelpCenter() {
             </div>
           ) : (
             <Card className="hp-none">
-              <p><b>‘{query.trim()}’에 맞는 질문이 없어요</b></p>
+              <p><b>‘{query.trim()}’ 맞는 질문 없음</b></p>
               <p className="ui-meta">이렇게 찾아볼까요</p>
               <div className="hp-kws">
                 {FAQ_KEYWORDS.map((word) => <FilterChip key={word} pressed={false} onClick={() => setQuery(word)}>{word}</FilterChip>)}
@@ -80,7 +80,7 @@ export function HelpCenter() {
             </Card>
           )}
           <Card className="hp-notfound">
-            <div><b>답을 못 찾았나요?</b><p className="ui-meta">평일 2일 안에 메일로 답해요</p></div>
+            <div><b>답을 못 찾았나요?</b><p className="ui-meta">메일 문의 · 평일 2일 안 답변</p></div>
             <div className="row">
               <Button href="/refund/">환불 요청</Button>
               <Button href="#ask">문의하기</Button>

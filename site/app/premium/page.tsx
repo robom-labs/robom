@@ -22,7 +22,7 @@ const num = (value: number) => value.toLocaleString("ko-KR");
 
 export const metadata: Metadata = pageMeta({
   title: PREMIUM_NAME,
-  description: `${PREMIUM_STATUS}. 지금은 돈을 받지 않아요. 오픈하면 연 ${won(yearly.price)} · 월 ${won(monthly.price)} · 평생 ${won(lifetime.price)}(첫 1,000명, 그 뒤 ${won(LIFETIME_LATER)}), ${REFUND_PROMISE}.`,
+  description: `${PREMIUM_STATUS}. 지금은 결제 없음. 오픈하면 연 ${won(yearly.price)} · 월 ${won(monthly.price)} · 평생 ${won(lifetime.price)}(첫 1,000명, 그 뒤 ${won(LIFETIME_LATER)}), ${REFUND_PROMISE}.`,
   path: "/premium/",
 });
 
@@ -30,26 +30,29 @@ export const metadata: Metadata = pageMeta({
 const TASTE_LEFT: { name: string; sub: string; left: number; total: number; unit: string }[] = [
   { name: "프리미엄 훈련", sub: "라이브러리에서 골라 열기", left: TASTE_LIMIT, total: TASTE_LIMIT, unit: "개" },
   { name: "대회 맞춤 플랜", sub: `예: ${previewRunner.myRace.name} ${previewRunner.myRace.distance}`, left: 1, total: 1, unit: "개" },
-  { name: "페이스 코칭·지난번의 나", sub: "달리는 중 목소리로", left: 5, total: 5, unit: "번" },
+  { name: "페이스 코칭·지난번의 나", sub: "달리는 중 목소리 코칭", left: 5, total: 5, unit: "번" },
   { name: "헬스 프로그램 더 열기", sub: "기본 6개 + 3개", left: 3, total: 3, unit: "개" },
 ];
 const TASTE_OPEN = ["달·해 분석 전체 기간", "대회 기록 예측 전부", "무리 신호·심박 구간", "코치 목소리 한결", "공유 카드 2종 더", "광고 없음"];
 
 const PROMISES: { strong: string; rest: string }[] = [
-  { strong: "돈을 받지 않아요.", rest: "카드나 결제 정보도 묻지 않아요." },
-  { strong: "저절로 결제되지 않아요.", rest: "정식 오픈 뒤에도 직접 고를 때만 결제돼요." },
-  { strong: "정해진 개수만큼", rest: "프리미엄 기능을 미리 써요." },
-  { strong: "사전 체험으로 연 것은 지우지 않고 잠가요.", rest: "프리미엄을 시작하면 그대로 이어 써요." },
-  { strong: "기록은 절대 잠그지 않아요.", rest: "사전 체험 때 만든 대회 플랜은 대회 날까지 볼 수 있어요." },
+  { strong: "돈 받지 않음", rest: "카드·결제 정보도 묻지 않음" },
+  { strong: "자동 결제 없음", rest: "정식 오픈 뒤에도 직접 고를 때만" },
+  { strong: "정해진 개수만큼", rest: "프리미엄 기능 사전 체험" },
+  { strong: "사전 체험으로 연 것은 지우지 않고 잠금", rest: "프리미엄 시작하면 그대로" },
+  { strong: "기록은 절대 잠그지 않아요", rest: "사전 체험 대회 플랜은 대회 날까지" },
 ];
+/** 15-6: 프리미엄은 하나. 크루방 운영·톡방 수를 혜택 한 줄로 더한다(15-5: 크루방 운영 무료 1개 · 프리미엄 2개). */
+const CREW_ROW = { label: "크루방 운영", free: "1개", taste: "1개", premium: "2개" };
+const TABLE_ROWS = TASTE_ROWS.flatMap((row) => (row.label === "톡방 참여" ? [row, CREW_ROW] : [row]));
 
 const FAQS: { q: string; a: string; link?: { href: string; label: string } }[] = [
-  { q: "지금 돈을 내야 하나요?", a: "아니요. 지금은 프리미엄 사전 체험 이벤트라 돈도 카드 정보도 받지 않아요. 사전 체험이 끝나도 저절로 결제되지 않아요." },
-  { q: "정식 오픈은 언제예요?", a: "곧 정식 오픈 예정이에요. 오픈 날은 아직 정해지지 않았어요. 정해지면 2주 전·3일 전에 알려 드려요." },
-  { q: "사전 체험이 끝나면 내 기록은 어떻게 되나요?", a: "기록, 레벨, 배지, 모임은 그대로 남아요. 사전 체험으로 연 기능만 잠기고, 프리미엄을 시작하면 그대로 다시 써요." },
-  { q: "웹에서 결제할 수 있나요?", a: "아니요. 결제는 새 로봄 앱에서 Google Play로 해요. 웹에서는 값과 혜택만 볼 수 있어요." },
-  { q: "환불은 어떻게 받나요?", a: `${REFUND_PROMISE}이에요. 월·연·평생 모두 같아요. 48시간 안에는 Google Play에서 바로, 그 뒤 7일까지는 ${SUPPORT_EMAIL} 으로 요청해요.`, link: { href: "/refund/", label: "환불 안내 보기" } },
-  { q: "평생은 언제까지 살 수 있나요?", a: `평생은 첫 1,000명까지 ${won(lifetime.price)}이고, 그 뒤에는 ${won(LIFETIME_LATER)}이에요. 한 번만 내고 자동 결제가 없어요.` },
+  { q: "지금 돈을 내야 하나요?", a: "아니요. 사전 체험 이벤트 기간 · 돈·카드 정보 받지 않음 · 끝나도 자동 결제 없음." },
+  { q: "정식 오픈은 언제예요?", a: "곧 정식 오픈 예정 · 오픈 날 미정 · 정해지면 2주 전·3일 전 알림." },
+  { q: "사전 체험이 끝나면 내 기록은?", a: "기록·레벨·배지·모임 그대로 · 사전 체험으로 연 기능만 잠금 · 프리미엄 시작하면 다시 열림." },
+  { q: "웹에서 결제하나요?", a: "아니요. 결제는 새 로봄 앱에서 Google Play로 · 웹은 값·혜택 보기만." },
+  { q: "환불은 어떻게 받나요?", a: `${REFUND_PROMISE} · 월·연·평생 같음 · 48시간 안 Google Play에서 바로 · 그 뒤 7일까지 ${SUPPORT_EMAIL}.`, link: { href: "/refund/", label: "환불 안내" } },
+  { q: "평생은 언제까지 사나요?", a: `첫 1,000명까지 ${won(lifetime.price)} · 그 뒤 ${won(LIFETIME_LATER)} · 한 번 결제 · 자동 결제 없음.` },
 ];
 
 function PriceCard({ item, lead }: { item: PremiumPlan; lead?: boolean }) {
@@ -79,7 +82,7 @@ export default function PremiumPage() {
       <OfflineBand />
       <PageHeader
         title={PREMIUM_NAME}
-        meta={<>{PREMIUM_STATUS}<span aria-hidden="true"> · </span>돈은 받지 않아요</>}
+        meta={<>{PREMIUM_STATUS}<span aria-hidden="true"> · </span>지금은 결제 없음</>}
         action={<NotifyToggle className={buttonClass({ variant: "primary", className: "pm-notify" })} />}
       />
 
@@ -92,7 +95,7 @@ export default function PremiumPage() {
           <h2 id="pm-hero-title">프리미엄 사전 체험 이벤트<em>곧 정식 오픈 예정</em></h2>
           <ul className="pm-trust">
             <li data-k><IconCheck size={16} />돈은 받지 않아요</li>
-            <li><IconCheck size={16} />저절로 결제되지 않아요</li>
+            <li><IconCheck size={16} />자동 결제 없음</li>
             <li><IconCheck size={16} />내 기록은 언제나 그대로</li>
           </ul>
           <p className="pm-line">오픈하면 <b>연 <span className="num">{num(yearly.price)}</span>원</b><span aria-hidden="true"> · </span><b>월 <span className="num">{num(monthly.price)}</span>원</b><span className="pm-line-s">{REFUND_PROMISE}</span></p>
@@ -114,8 +117,8 @@ export default function PremiumPage() {
           </ul>
           <p className="pm-left-open"><b>사전 체험 동안 열림</b>{TASTE_OPEN.join(" · ")}</p>
           <div className="pm-left-foot">
-            <NoticeButton className={buttonClass({ variant: "light", size: "sm" })} message="사전 체험은 새 로봄 앱에서 할 수 있어요">{tasteTryLabel(TASTE_LIMIT)}</NoticeButton>
-            <span>개수는 새 로봄 앱이 세요</span>
+            <NoticeButton className={buttonClass({ variant: "light", size: "sm" })} message="사전 체험은 새 로봄 앱에서">{tasteTryLabel(TASTE_LIMIT)}</NoticeButton>
+            <span>개수는 새 로봄 앱이 계산</span>
           </div>
         </section>
       </section>
@@ -132,7 +135,7 @@ export default function PremiumPage() {
                     <tr><th scope="col">기능</th><th scope="col">무료<small>정식 오픈 뒤</small></th><th scope="col" className="pm-tcol">사전 체험<small>지금</small></th><th scope="col">프리미엄<small>정식 오픈</small></th></tr>
                   </thead>
                   <tbody>
-                    {TASTE_ROWS.map((item) => (
+                    {TABLE_ROWS.map((item) => (
                       <tr key={item.label}>
                         <th scope="row">{item.label}</th>
                         <td data-none={item.free === "없음" || undefined}>{item.free}</td>
@@ -146,22 +149,22 @@ export default function PremiumPage() {
             </Card>
           </section>
           <Card className="col-4 col-md-12 pm-promise" as="aside" aria-labelledby="pm-promise">
-            <CardTitle id="pm-promise" as="h2">지금은 사전 체험 기간이에요</CardTitle>
+            <CardTitle id="pm-promise" as="h2">지금은 사전 체험 기간</CardTitle>
             <ul>
               {PROMISES.map((item) => <li key={item.strong}><IconCheck size={17} /><span><b>{item.strong}</b> {item.rest}</span></li>)}
-              <li><IconCheck size={17} /><span>오픈 날이 정해지면 <b>2주 전·3일 전</b>에 알려 드려요.</span></li>
+              <li><IconCheck size={17} /><span>오픈 날 정해지면 <b>2주 전·3일 전</b> 알림</span></li>
             </ul>
           </Card>
         </div>
 
         <section className="pm-sec pm-sec--price" aria-labelledby="pm-prices">
-          <SectionTitle id="pm-prices" action={<span className="ui-meta"><IconCheck size={14} />세 가지 모두 기능은 같아요</span>}>오픈하면 내는 값</SectionTitle>
+          <SectionTitle id="pm-prices" action={<span className="ui-meta"><IconCheck size={14} />세 가지 모두 같은 기능</span>}>오픈하면 내는 값</SectionTitle>
           <div className="pm-prices">
             <PriceCard item={yearly} lead />
             <PriceCard item={monthly} />
             <aside className="pm-refund" aria-labelledby="pm-refund">
               <span className="pm-refund-ic" aria-hidden="true"><IconRefund size={24} /></span>
-              <h3 id="pm-refund"><span className="num">7</span>일 안에 말하면<br />전액 환불해요</h3>
+              <h3 id="pm-refund"><span className="num">7</span>일 안<br />전액 환불</h3>
               <p>월 · 연 · 평생 모두 · 언제든 해지</p>
               <A className="pm-tlink" href="/refund/">환불 안내<IconChevronRight size={15} /></A>
             </aside>
@@ -174,12 +177,13 @@ export default function PremiumPage() {
               <span className="pm-badge-ic" aria-hidden="true"><IconPremium size={22} /></span>
               <div>
                 <CardTitle id="pm-badge" as="h3">창립 러너 배지 · 누가 받나요</CardTitle>
-                <p>정식 오픈 뒤 창립 기간에 결제한 러너 모두 · 월 · 연 · 평생 같아요</p>
+                <p>정식 오픈 뒤 창립 기간 결제 러너 모두 · 월 · 연 · 평생 같음</p>
               </div>
             </Card>
           </div>
+          <p className="pm-perk"><IconPremium size={17} /><b>프리미엄 혜택</b>크루방 운영 2개 · 톡방 10개</p>
           <div className="pm-app">
-            <p><IconPhone size={17} />결제는 웹이 아니라 새 로봄 앱에서 해요. 지금 Google Play에 있는 대회 달력 앱의 업데이트로 나와요.</p>
+            <p><IconPhone size={17} />결제는 새 로봄 앱에서 · Google Play 대회 달력 앱 업데이트로 출시</p>
             <OverlayButton overlay="phone" className={buttonClass({ variant: "secondary", size: "sm" })}>앱에서 프리미엄 보기</OverlayButton>
           </div>
         </section>

@@ -16,7 +16,7 @@ import { distanceKm, SIDO, type SidoName } from "@/data/regions";
 import { formatFullDay } from "@/lib/dates";
 import { useRegion } from "@/lib/region-store";
 import { mailto } from "@/lib/site";
-import { KIND_COLOR, kindStyle } from "./kinds";
+import { KIND_COLOR, KIND_GLYPH, KindIcon, KindLabel } from "./kinds";
 import { kmText, placeArea, PlaceDetail } from "./PlacePanel";
 import { useRegionChosen } from "./use-region-chosen";
 
@@ -88,7 +88,7 @@ export function PlacesBrowser() {
   const selected = list.find(({ place }) => place.id === selectedId) ?? null;
 
   const pins = useMemo<MapPin[]>(() => {
-    const one = ({ place }: Row): MapPin => ({ id: place.id, lat: place.lat, lng: place.lng, label: place.name, caption: place.name, color: KIND_COLOR[place.kind] });
+    const one = ({ place }: Row): MapPin => ({ id: place.id, lat: place.lat, lng: place.lng, label: place.name, caption: place.name, color: KIND_COLOR[place.kind], glyph: KIND_GLYPH[place.kind] });
     if (scope !== "전국") return list.map(one);
     const groups: MapPin[] = [];
     for (const sido of SIDO) {
@@ -141,7 +141,7 @@ export function PlacesBrowser() {
   const course = selected ? placeCourse(selected.place.id) : null;
   const lines = useMemo<MapLine[]>(() => (selected && course ? [{ id: selected.place.id, path: course.path }] : []), [selected, course]);
   const myKm = (km: number) => (chosen ? km : null);
-  const mapLabel = korea ? `전국 달리기 좋은 곳 지도. 시·도 ${pins.filter((pin) => pin.id.startsWith(GROUP_PREFIX)).length}곳에 장소 ${pool.length}곳` : `${scope} 달리기 좋은 곳 지도. 장소 ${list.length}곳`;
+  const mapLabel = korea ? `전국 좋은 장소 지도. 시·도 ${pins.filter((pin) => pin.id.startsWith(GROUP_PREFIX)).length}곳에 장소 ${pool.length}곳` : `${scope} 좋은 장소 지도. 장소 ${list.length}곳`;
   // 지도 가장자리는 출처 표시와 고른 장소 칸이 덮는다. 핀이 그 밑에 들어가지 않게 그만큼 비워 둔다(px).
   const mapPadding = useMemo(() => {
     if (!wide) return korea ? { bottom: 10 } : { top: 44, bottom: 30 };
@@ -156,11 +156,8 @@ export function PlacesBrowser() {
       <header className="pl-band">
         <div className="pl-head">
           <div>
-            <h1 id="page-title">장소</h1>
-            <p className="pl-head-meta">
-              달리기 좋은 곳 <b className="num">{PLACES.length}</b>곳
-              <span className="pl-head-home"><i aria-hidden="true" />{chosen ? <>내 동네 {region.label}</> : "내 동네를 고르면 가까운 곳부터 보여요"}</span>
-            </p>
+            <h1 id="page-title">좋은 장소</h1>
+            <p className="pl-head-meta">{chosen ? <>내 동네 <b>{region.label}</b></> : "동네 고르면 가까운 순"}</p>
           </div>
           <div className="pl-head-actions">
             <OverlayButton overlay="region" className="ui-btn ui-btn--secondary pl-head-btn"><IconPin size={18} />{chosen ? "동네 바꾸기" : "내 동네 고르기"}</OverlayButton>
@@ -192,7 +189,7 @@ export function PlacesBrowser() {
             <div className="pl-kinds" role="group" aria-label="종류">
               {PLACE_KINDS.filter((kind) => perKind.get(kind) || kinds.includes(kind)).map((kind) => (
                 <FilterChip key={kind} pressed={kinds.includes(kind)} onClick={() => toggleKind(kind)}>
-                  <i className="pl-dot" style={kindStyle(kind)} aria-hidden="true" />{kind}<span className="pl-n">{perKind.get(kind) ?? 0}</span>
+                  <KindIcon kind={kind} size={18} />{kind}<span className="pl-n">{perKind.get(kind) ?? 0}</span>
                 </FilterChip>
               ))}
               {filtered && <button type="button" className="pl-clear" onClick={clearFilters}><IconClose size={15} />필터 지우기</button>}
@@ -218,7 +215,7 @@ export function PlacesBrowser() {
                         <span className="pl-card-main">
                           <b className="pl-card-name">{place.name}</b>
                           <span className="pl-card-meta">
-                            <span className="pl-kind" style={kindStyle(place.kind)}>{place.kind}</span>
+                            <KindLabel kind={place.kind} />
                             <span>{placeArea(place)}</span>
                             {place.course && <span>{place.course}</span>}
                           </span>
@@ -232,11 +229,11 @@ export function PlacesBrowser() {
               </ul>
             ) : (
               <EmptyState icon={<IconPlaces size={28} />} title="조건 하나를 빼 볼까요?" action={widen && <Button onClick={widen.run}>{widen.label}</Button>}>
-                {scope} · {query.trim() ? `‘${query.trim()}’ ` : ""}맞는 곳이 없어요
+                {scope} · {query.trim() ? `‘${query.trim()}’ · ` : ""}맞는 곳 없음
               </EmptyState>
             )}
-            <p className="pl-note">자료 기준일 {formatFullDay(PLACES_AS_OF)} · 거리는 곧게 잰 대략 · 후기·별점은 아직 없어요</p>
-            <p className="pl-note"><a className="pl-tell" href={mailto("장소 알려 주기")}>빠진 곳이 있나요? 장소 알려 주기</a></p>
+            <p className="pl-note">자료 기준일 {formatFullDay(PLACES_AS_OF)} · 거리는 곧게 잰 대략 · 후기·별점 준비 중</p>
+            <p className="pl-note"><a className="pl-tell" href={mailto("장소 알려 주기")}>빠진 곳 알려 주기</a></p>
             {/* 휴대폰에서는 지도가 좁아 출처 글이 지도를 가리므로 여기(목록 아래)에 적고, 지도에는 이리로 오는 링크만 둔다. */}
             <p className="pl-note pl-credit" id="map-credit">{KOREA_MAP_CREDIT}</p>
           </div>

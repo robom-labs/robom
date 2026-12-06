@@ -1,8 +1,9 @@
 /* 장소 쪽(/places/ 지도+목록, /places/<시·도>/). 클래스는 .pl- 로 시작한다. */
 
 /* ── 종류 표시(색 점 + 말) ── */
-.pl-kind { display: inline-flex; align-items: center; gap: 5px; color: var(--navy); font-size: 12.5px; font-weight: 900; white-space: nowrap; }
-.pl-kind::before, .pl-dot { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--kc, var(--sub)); }
+.pl-kind { display: inline-flex; align-items: center; gap: 6px; color: var(--navy); font-size: 13px; font-weight: 900; white-space: nowrap; }
+.pl-kicon { display: inline-grid; place-items: center; flex: none; border-radius: 50%; background: var(--kc, var(--sub)); }
+.pl-kicon svg { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .pl-n { margin-left: 1px; font-family: var(--font-num); font-size: 14.5px; font-style: italic; font-weight: 700; line-height: 1; }
 .pl-note { color: var(--sub); font-size: 12.5px; font-weight: 500; }
 
@@ -14,10 +15,8 @@ main.sh-page--bleed:has(> .pl) { padding: 0; }
 .pl-head { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; margin-bottom: 14px; }
 .pl-head > div:first-child { display: flex; align-items: baseline; gap: 4px 16px; flex-wrap: wrap; min-width: 0; }
 .pl-head h1 { font-size: 30px; letter-spacing: -.04em; line-height: 1.25; }
-.pl-head-meta { display: flex; align-items: baseline; gap: 3px; flex-wrap: wrap; color: var(--sub); font-size: 13.5px; font-weight: 700; }
-.pl-head-meta .num { margin-left: 3px; color: var(--navy); font-size: 21px; }
-.pl-head-home { display: inline-flex; align-items: baseline; }
-.pl-head-meta i { align-self: center; width: 1.5px; height: 12px; margin: 0 10px; background: var(--line-2); }
+.pl-head-meta { color: var(--sub); font-size: 14px; font-weight: 700; }
+.pl-head-meta b { color: var(--navy); font-weight: 900; }
 .pl-head-actions { display: flex; gap: 8px; }
 .pl-regions { display: flex; gap: 6px; margin: -3px; padding: 3px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
 .pl-regions::-webkit-scrollbar { display: none; }
@@ -145,8 +144,7 @@ main.sh-page--bleed:has(> .pl) { padding: 0; }
   .pl-head { flex-wrap: nowrap; margin-bottom: 12px; }
   .pl-head > div:first-child { flex-direction: column; gap: 2px; }
   .pl-head h1 { font-size: 24px; }
-  .pl-head-meta .num { font-size: 18px; }
-  .pl-head-home, .pl-head-tell { display: none; }
+  .pl-head-tell { display: none; }
   .pl-head-btn { flex: none; padding: 0 14px; font-size: 14px; }
   .pl-regions { margin: -3px -16px; padding: 3px 16px; scroll-padding: 0 16px; }
   .pl-region { flex: 0 0 62px; }

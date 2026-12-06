@@ -40,11 +40,11 @@ export function NotifyToggle({ className }: { className?: string }) {
       data-on={on || undefined}
       onClick={() => {
         write(!on);
-        toast(on ? "알림 받기를 껐어요" : "이 브라우저에 기억했어요 · 실제 알림은 새 로봄 앱에서 켜요");
+        toast(on ? "알림 받기 끔" : "이 브라우저에 기억 · 실제 알림은 새 로봄 앱에서");
       }}
     >
       {on ? <IconCheck size={18} /> : <IconBell size={18} />}
-      {on ? "알림 받기로 했어요" : PREMIUM_NOTIFY}
+      {on ? "알림 받기 켬" : PREMIUM_NOTIFY}
     </button>
   );
 }

@@ -8,7 +8,7 @@ import { SUPPORT_EMAIL, mailto } from "@/lib/site";
 export async function copyAddress() {
   try {
     await navigator.clipboard.writeText(SUPPORT_EMAIL);
-    toast("주소를 복사했어요");
+    toast("주소 복사 완료");
     return true;
   } catch {
     toast(`복사하지 못했어요 · ${SUPPORT_EMAIL}`);
@@ -24,15 +24,15 @@ export function ContactButton() {
       <Button variant="primary" onClick={() => { setCopied(false); setOpen(true); }}><IconMail size={18} />문의하기</Button>
       <Modal open={open} onClose={() => setOpen(false)} title="문의하기" labelledBy="hp-contact-title">
         <div className="hp-contact">
-          <p className="hp-contact-lead">메일로 보내 주세요</p>
+          <p className="hp-contact-lead">메일 문의</p>
           <div className="hp-addr">
             <b>{SUPPORT_EMAIL}</b>
-            <Button size="sm" onClick={async () => setCopied(await copyAddress())}>{copied ? <><IconCheck size={16} />복사했어요</> : "주소 복사"}</Button>
+            <Button size="sm" onClick={async () => setCopied(await copyAddress())}>{copied ? <><IconCheck size={16} />복사 완료</> : "주소 복사"}</Button>
           </div>
           <ul className="hp-contact-points">
-            <li><IconClock size={16} />평일 2일 안에 답해요</li>
-            <li><IconCheck size={16} />어떤 화면에서 무슨 일이 있었는지 적어 주세요</li>
-            <li><IconCheck size={16} />비밀번호나 인증번호는 적지 마세요</li>
+            <li><IconClock size={16} />평일 2일 안 답변</li>
+            <li><IconCheck size={16} />어떤 화면 · 무슨 일</li>
+            <li><IconCheck size={16} />비밀번호·인증번호는 빼고</li>
           </ul>
           <div className="hp-contact-actions">
             <Button variant="dark" href={mailto("[로봄 문의]")} external={false}><IconMail size={18} />메일 앱 열기</Button>

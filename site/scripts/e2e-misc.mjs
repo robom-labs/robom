@@ -172,7 +172,7 @@ try {
     await open(page, "/places/");
     await context.setOffline(true);
     await page.locator(".st-offline").waitFor();
-    assert.match(await page.locator(".st-offline").innerText(), /인터넷이 끊겼어요[\s\S]*받은 내용이에요/);
+    assert.match(await page.locator(".st-offline").innerText(), /인터넷이 끊겼어요[\s\S]*받은 내용/);
     await context.setOffline(false);
     await page.locator(".st-offline").waitFor({ state: "detached" });
     await context.close();

@@ -113,8 +113,10 @@ const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (ch) => `&#${ch.ch
 
 function markerIcon(maps: NaverMaps, pin: MapPin, on: boolean): NaverIcon {
   const cluster = Boolean(pin.count && pin.count > 1);
-  const size = on ? 30 : cluster ? 28 : 16;
-  const content = `<div class="wmap-marker${on ? " wmap-marker--on" : ""}${cluster ? " wmap-marker--count" : ""}" title="${escapeHtml(pin.label)}"${pin.color && !on ? ` style="background:${escapeHtml(pin.color)}"` : ""}>${cluster && !on ? pin.count : ""}</div>`;
+  const glyph = !cluster && pin.glyph ? pin.glyph : "";
+  const size = on ? 30 : cluster ? 28 : glyph ? 24 : 16;
+  const inner = cluster && !on ? String(pin.count) : glyph ? `<svg viewBox="0 0 24 24" width="${on ? 18 : 15}" height="${on ? 18 : 15}" aria-hidden="true"><path d="${escapeHtml(glyph)}"/></svg>` : "";
+  const content = `<div class="wmap-marker${on ? " wmap-marker--on" : ""}${cluster ? " wmap-marker--count" : ""}${glyph ? " wmap-marker--glyph" : ""}" title="${escapeHtml(pin.label)}"${pin.color && !on ? ` style="background:${escapeHtml(pin.color)}"` : ""}>${inner}</div>`;
   return { content, anchor: new maps.Point(size / 2, size / 2) };
 }
 

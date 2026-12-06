@@ -8,6 +8,7 @@
 .kmap-caption { fill: #1d3047; font-weight: 700; stroke: #fff; stroke-linejoin: round; paint-order: stroke; pointer-events: none; }
 .kmap-caption[data-strong] { font-weight: 900; }
 .kmap-pin .kmap-dot { fill: var(--pin, #1d3047); stroke: #fff; stroke-width: 2; filter: drop-shadow(0 1px 1.5px rgba(29, 48, 71, .35)); transition: fill .12s ease; }
+.kmap-pin .kmap-glyph { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 .kmap-pin .kmap-hit { fill: transparent; stroke: none; }
 .kmap-pin text { fill: #fff; font-family: var(--font-num, "Arial Narrow", sans-serif); font-style: italic; font-weight: 700; pointer-events: none; }
 .kmap-pin[data-click] { cursor: pointer; }

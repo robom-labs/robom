@@ -61,7 +61,7 @@ export function OfflineBand() {
   return (
     <div className="st-offline" role="status">
       <IconWifiOff size={18} />
-      <p><b>인터넷이 끊겼어요</b>{LOADED_AT && <span>{clockText(LOADED_AT)}에 받은 내용이에요</span>}</p>
+      <p><b>인터넷이 끊겼어요</b>{LOADED_AT && <span>{clockText(LOADED_AT)}에 받은 내용</span>}</p>
       <button type="button" className="st-offline-btn" onClick={() => window.location.reload()}>다시 연결</button>
     </div>
   );
@@ -75,7 +75,7 @@ export function ErrorScreen({ onRetry }: { onRetry: () => void }) {
         <A href="/" aria-label="로봄 첫 화면"><Wordmark width={104} title={null} /></A>
         <span className="st-ic" aria-hidden="true"><IconInfo size={26} /></span>
         <h1 id="st-title">화면을 못 그렸어요</h1>
-        <p>잠깐 문제가 생겼어요 · 다시 시도해 주세요</p>
+        <p>잠깐 문제 발생 · 다시 시도</p>
         <div className="st-go">
           <button type="button" className="ui-btn ui-btn--primary" onClick={onRetry}>다시 시도</button>
           <A className="ui-btn ui-btn--secondary" href="/today/">오늘로 가기</A>

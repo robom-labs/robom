@@ -17,6 +17,8 @@ export type MapPin = {
   caption?: string;
   /** 점 색(CSS 색 값). 없으면 남색. */
   color?: string;
+  /** 점 안에 그릴 흰 선 그림(24칸 SVG path d). 있으면 점을 조금 크게 그린다(장소 종류 그림 등). */
+  glyph?: string;
 };
 /** 지도 위에 겹쳐 놓은 것(카드 등)이 가리는 자리(px). 핀이 그 밑으로 들어가지 않게 비워 둔다. */
 export type MapPadding = { top?: number; right?: number; bottom?: number; left?: number };
@@ -44,7 +46,8 @@ export const KOREA_MAP_CREDIT: string = map.credit;
 
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), Math.max(min, max));
 const isCluster = (pin: MapPin) => Boolean(pin.count && pin.count > 1);
-const pinRadius = (pin: MapPin) => (isCluster(pin) ? (pin.count! > 99 ? 14 : 12) : DOT_R);
+const GLYPH_R = 11;
+const pinRadius = (pin: MapPin) => (isCluster(pin) ? (pin.count! > 99 ? 14 : 12) : pin.glyph ? GLYPH_R : DOT_R);
 
 /** 글자 폭 어림(px). 한글은 한 칸, 숫자·영문은 반 칸 남짓. */
 function textWidth(text: string, size: number) {
@@ -285,6 +288,7 @@ export function KoreaMap({ pins, selectedId, onSelect, sido, fit = "korea", labe
             {onSelect && <circle r={16} className="kmap-hit" />}
             <circle r={pinRadius(item.pin)} className="kmap-dot" style={item.pin.color ? ({ ["--pin" as string]: item.pin.color } as CSSProperties) : undefined} />
             {isCluster(item.pin) && <text textAnchor="middle" dominantBaseline="central" y={0.5} fontSize={pinRadius(item.pin) > 12 ? 13 : 14}>{item.pin.count}</text>}
+            {!isCluster(item.pin) && item.pin.glyph && <path d={item.pin.glyph} className="kmap-glyph" transform="scale(0.62) translate(-12 -12)" />}
           </g>
         ))}
         {selected && (

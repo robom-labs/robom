@@ -11,7 +11,7 @@ import { placeCourse } from "@/data/places-courses";
 import { sidoByName, type Region } from "@/data/regions";
 import { formatFullDay } from "@/lib/dates";
 import { useWeather } from "@/lib/use-weather";
-import { kindStyle } from "./kinds";
+import { KindLabel } from "./kinds";
 import { naverRouteUrl } from "./naver-route";
 
 export function kmText(km: number) {
@@ -55,7 +55,7 @@ export function PlaceDetail({ place, km, onClose, variant }: { place: Place; km:
     return (
       <div className="pl-inline">
         <PlaceScore place={place} />
-        <p className="pl-soon"><b>후기</b>아직 없어요 · 로봄 앱에서 달린 사람이 남길 수 있어요</p>
+        <p className="pl-soon"><b>후기</b>아직 없음 · 로봄 앱에서 달린 러너만 작성</p>
         <div className="pl-inline-actions">
           {route}
           {slug && <A className="ui-btn ui-btn--quiet ui-btn--sm" href={`/places/${slug}/#${place.id}`}>{place.sido} 장소 모두<IconArrowRight size={15} /></A>}
@@ -69,7 +69,7 @@ export function PlaceDetail({ place, km, onClose, variant }: { place: Place; km:
       {/* 안에서 스크롤하는 칸은 키보드로도 닿게 한다(접근성: scrollable-region-focusable). */}
       <div className="pl-panel-scroll" tabIndex={0} role="group" aria-label={`${place.name} 자세히`}>
         <p className="pl-panel-top">
-          <span className="pl-kind" style={kindStyle(place.kind)}>{place.kind}</span>
+          <KindLabel kind={place.kind} />
           <span>{placeArea(place)}</span>
           {km !== null && <span>내 동네에서 <b className="num">{kmText(km)}</b>km</span>}
         </p>
@@ -83,7 +83,7 @@ export function PlaceDetail({ place, km, onClose, variant }: { place: Place; km:
         </dl>
         <section className="pl-reviews" aria-label="후기">
           <h3>후기</h3>
-          <p className="pl-soon"><b>아직 없어요</b>로봄 앱에서 이곳을 달린 사람이 남길 수 있어요. 지어낸 별점은 싣지 않아요.</p>
+          <p className="pl-soon"><b>아직 없음</b>로봄 앱에서 이곳을 달린 러너만 작성 · 지어낸 별점 없음</p>
         </section>
         {slug && <A className="pl-panel-link" href={`/places/${slug}/#${place.id}`}>{place.sido} 장소 모두 보기<IconArrowRight size={15} /></A>}
         <p className="pl-note">자료 기준일 {formatFullDay(PLACES_AS_OF)}</p>

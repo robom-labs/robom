@@ -9,7 +9,7 @@ import "./delete.css";
 
 export const metadata: Metadata = pageMeta({
   title: "계정 지우기",
-  description: "로봄 계정과 기록·플랜·모임 글·프로필을 지우는 방법이에요. 탈퇴하면 30일 보관 뒤 완전히 지우고, 법으로 정한 기록만 정해진 기간 동안 남겨요.",
+  description: "로봄 계정 지우기 안내 · 기록·플랜·모임 글·프로필 삭제 · 탈퇴 뒤 30일 보관 → 완전 삭제 · 법정 보관 기록만 기간 동안.",
   path: "/account/delete/",
 });
 
@@ -18,25 +18,25 @@ export default function AccountDeletePage() {
     <PublicLayout>
       <article className="doc">
         <h1>계정 지우기</h1>
-        <p className="doc-lead">로봄 계정과 그 안의 자료를 지우는 방법이에요.</p>
+        <p className="doc-lead">로봄 계정과 자료 지우는 방법</p>
         <p className="doc-date">2026년 12월 6일 기준 · 개발자 로봄</p>
         <div className="doc-note" role="note">
           <IconInfo size={20} />
-          <p><b>최종 문구는 검토 중이에요.</b> 새 로봄 앱이 나오기 전에 확정해서 이곳에 올려요.</p>
+          <p><b>최종 문구 검토 중</b> · 새 로봄 앱 출시 전 확정</p>
         </div>
         <div className="doc-note" role="note">
           <IconInfo size={20} />
-          <p><b>지금 앱에는 지울 계정이 없어요.</b> Google Play에 올라와 있는 앱(대회 달력 앱)은 회원 계정이 없어서, 서버에 저장된 내 자료도 없어요. 아래 내용은 새 로봄 앱에 계정이 생기면 적용돼요.</p>
+          <p><b>지금 앱에는 지울 계정 없음</b> · Google Play의 대회 달력 앱은 회원 계정·서버 저장 자료 없음 · 아래는 새 로봄 앱 계정부터 적용</p>
         </div>
 
         <section aria-labelledby="ad-how">
           <h2 id="ad-how">지우는 방법</h2>
           <ol className="steps">
-            <li><b>앱에서</b> — 설정 → 계정 → 탈퇴를 눌러요.</li>
-            <li><b>메일로</b> — <a href={mailto("계정 지우기")}>{SUPPORT_EMAIL}</a> 에 제목 “계정 지우기”로 보내요. 가입한 방법(카카오·네이버·Google)과 닉네임을 적어 주세요.</li>
-            <li><b>확인</b> — 평일 2일 안에 접수했다고 메일로 알려요.</li>
+            <li><b>앱에서</b> — 설정 › 계정 › 탈퇴</li>
+            <li><b>메일로</b> — <a href={mailto("계정 지우기")}>{SUPPORT_EMAIL}</a> · 제목 “계정 지우기” · 가입 방법(카카오·네이버·Google) · 닉네임</li>
+            <li><b>확인</b> — 평일 2일 안 접수 메일</li>
           </ol>
-          <p className="ad-quiet">비밀번호나 인증번호는 적지 마세요. 계정은 두고 기록만 지우고 싶을 때도 같은 메일로 알려 주세요.</p>
+          <p className="ad-quiet">비밀번호·인증번호는 빼고 · 기록만 지우기도 같은 메일로</p>
         </section>
 
         <section aria-labelledby="ad-what">
@@ -51,13 +51,19 @@ export default function AccountDeletePage() {
 
         <section aria-labelledby="ad-when">
           <h2 id="ad-when">지워지는 때</h2>
-          <p>탈퇴하면 30일 동안 보관한 뒤 완전히 지워요. 30일 안에 다시 로그인하면 되돌릴 수 있어요.</p>
-          <p>프리미엄 구독은 탈퇴와 따로 구글 플레이의 정기 결제에서 해지해야 해요.</p>
+          <ul className="dots">
+            <li>탈퇴 뒤 30일 보관 → 완전 삭제</li>
+            <li>30일 안 다시 로그인하면 되돌리기</li>
+            <li>프리미엄 구독 해지는 따로: 구글 플레이 › 정기 결제</li>
+          </ul>
         </section>
 
         <section aria-labelledby="ad-law">
           <h2 id="ad-law">법에 따라 남는 것</h2>
-          <p>결제·환불 기록처럼 법으로 보관 기간이 정해진 자료는 그 기간 동안만 따로 보관한 뒤 지워요. 예를 들어 전자상거래법은 결제 기록을 5년 동안 보관하도록 정하고 있어요.</p>
+          <ul className="dots">
+            <li>결제·환불 기록 등 법정 보관 자료만 그 기간 동안 따로 보관 뒤 삭제</li>
+            <li>예: 전자상거래법 결제 기록 5년</li>
+          </ul>
         </section>
 
         <div className="doc-actions">

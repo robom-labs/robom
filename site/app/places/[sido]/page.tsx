@@ -1,4 +1,4 @@
-// 시·도별 달리기 좋은 곳. 시·도마다 정적 쪽 하나(/places/busan/). 찾기 결과는 /places/busan/#장소 로 들어온다.
+// 시·도별 좋은 장소. 시·도마다 정적 쪽 하나(/places/busan/). 찾기 결과는 /places/busan/#장소 로 들어온다.
 // 맨 위 지역 바로가기: 전국 + 16개 시·도(행정 순서 고정, 같은 크기, 개수 작게). 후기·별점은 아직 없다고 적는다.
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -11,7 +11,7 @@ import { SIDO, SIDO_ALIASES, sidoBySlug, type Sido } from "@/data/regions";
 import { formatFullDay } from "@/lib/dates";
 import { pageMeta } from "@/lib/seo";
 import { SITE_ORIGIN } from "@/lib/site";
-import { KIND_COLOR, kindStyle } from "../kinds";
+import { KIND_COLOR, KIND_GLYPH, KindLabel } from "../kinds";
 import { RegionMap } from "./RegionMap";
 import "../places.css";
 
@@ -39,8 +39,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const names = places.slice(0, 3).map((place) => place.name).join(", ");
   const kinds = kindsOf(places).slice(0, 3).map((group) => group.kind).join("·");
   return pageMeta({
-    title: `${sido.name} 달리기 좋은 곳`,
-    description: `${sido.fullName}에서 달리기 좋은 곳 ${places.length}곳. ${names}${places.length > 3 ? " 등" : ""} ${kinds} 코스를 지도와 함께 볼 수 있어요.`,
+    title: `${sido.name} 좋은 장소`,
+    description: `${sido.fullName} 좋은 장소 ${places.length}곳. ${names}${places.length > 3 ? " 등" : ""} · ${kinds} 코스 · 네이버 지도.`,
     path: `/places/${sido.slug}/`,
     ...(slug !== sido.slug ? { index: false } : {}),
   });
@@ -54,7 +54,7 @@ function structuredData(sido: Sido, places: readonly Place[]) {
       {
         "@type": "ItemList",
         "@id": `${url}#places`,
-        name: `${sido.name} 달리기 좋은 곳`,
+        name: `${sido.name} 좋은 장소`,
         numberOfItems: places.length,
         itemListElement: places.map((place, index) => ({
           "@type": "ListItem",
@@ -85,7 +85,7 @@ function PlaceCard({ place, as: Heading }: { place: Place; as: "h2" | "h3" }) {
     <li className="pl-r-card" id={place.id}>
       <Heading>{place.name}</Heading>
       <p className="pl-card-meta">
-        <span className="pl-kind" style={kindStyle(place.kind)}>{place.kind}</span>
+        <KindLabel kind={place.kind} />
         <span>{place.city}</span>
         {place.course && <span>{place.course}</span>}
       </p>
@@ -98,7 +98,7 @@ export default async function PlacesRegionPage({ params }: Params) {
   const sido = sidoBySlug((await params).sido);
   if (!sido) notFound();
   const places = placesOf(sido.name);
-  const pins = places.map((place) => ({ id: place.id, lat: place.lat, lng: place.lng, label: place.name, caption: place.name, color: KIND_COLOR[place.kind] }));
+  const pins = places.map((place) => ({ id: place.id, lat: place.lat, lng: place.lng, label: place.name, caption: place.name, color: KIND_COLOR[place.kind], glyph: KIND_GLYPH[place.kind] }));
   const byKind = kindsOf(places);
   // 곳이 적은 지역은 한 묶음으로, 많은 지역은 종류별로 나눈다(한 곳뿐인 종류는 "그 밖"으로 모은다).
   const grouped = places.length > 6;
@@ -113,7 +113,7 @@ export default async function PlacesRegionPage({ params }: Params) {
     <AppShell active="places">
       <PageHeader
         breadcrumb={[{ label: "장소", href: "/places/" }, { label: sido.name }]}
-        title={<>{sido.name} 달리기 좋은 곳 <span className="pl-r-count"><b className="num">{places.length}</b>곳</span></>}
+        title={`${sido.name} 좋은 장소`}
         meta={byKind.map((group) => `${group.kind} ${group.items.length}`).join(" · ")}
         action={<Button href="/places/"><IconMap size={18} />전국 지도에서 찾기</Button>}
       />
@@ -131,7 +131,7 @@ export default async function PlacesRegionPage({ params }: Params) {
       </nav>
 
       <Card flush className="pl-r-map">
-        <RegionMap pins={pins} sido={sido.name} label={`${sido.name} 달리기 좋은 곳 지도. 장소 ${places.length}곳`} />
+        <RegionMap pins={pins} sido={sido.name} label={`${sido.name} 좋은 장소 지도. 장소 ${places.length}곳`} />
       </Card>
       {/* 휴대폰에서는 출처 글이 지도를 가리므로 지도 바로 아래에 적는다. */}
       <p className="pl-note pl-r-credit">{KOREA_MAP_CREDIT}</p>
@@ -147,7 +147,7 @@ export default async function PlacesRegionPage({ params }: Params) {
         </section>
       )}
 
-      <p className="pl-note pl-r-note">자료 기준일 {formatFullDay(PLACES_AS_OF)} · 코스 길이는 대략이에요 · 후기·별점은 아직 없어요</p>
+      <p className="pl-note pl-r-note">자료 기준일 {formatFullDay(PLACES_AS_OF)} · 코스 길이는 대략 · 후기·별점 준비 중</p>
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData(sido, places)).replace(/</g, "\\u003c") }} />
     </AppShell>

@@ -87,6 +87,9 @@
 .pm-life b .num { color: var(--coral-ink); font-size: 21px; }
 .pm-life small { color: var(--sub); font-size: 13px; font-weight: 700; }
 .pm-life-chip { flex: none; display: inline-flex; align-items: center; min-height: 28px; padding: 0 12px; border-radius: 999px; background: var(--coral-tint); color: var(--coral-ink); font-size: 12.5px; font-weight: 900; }
+.pm-perk { display: flex; align-items: center; gap: 8px; margin-top: 14px; padding: 12px 18px; border-radius: 16px; background: var(--coral-tint); color: var(--coral-ink); font-size: 14px; font-weight: 700; }
+.pm-perk b { margin-right: 4px; font-weight: 900; }
+.pm-perk svg { flex: none; }
 .pm-app { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; margin-top: 14px; padding: 12px 14px 12px 18px; border-radius: 16px; background: #f7f3ef; }
 .pm-app p { display: flex; align-items: center; gap: 8px; color: var(--sub); font-size: 13.5px; font-weight: 700; }
 .pm-app p svg { flex: none; color: var(--navy); }
