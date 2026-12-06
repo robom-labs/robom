@@ -105,7 +105,7 @@
 .wc-sido, .wc-sgg { display: flex; flex-wrap: wrap; gap: 6px; }
 .wc-sgg .wc-chip[aria-pressed="true"] { background: var(--coral-strong); }
 .wc-region-cap { display: flex; justify-content: space-between; margin: 14px 0 8px; padding-top: 12px; border-top: 1px solid var(--line-soft); font-size: 13px; font-weight: 900; }
-.wc-region-cap small { color: var(--sub); font-weight: 700; }
+.wc-region-cap small { color: var(--sub); font-size: 12.5px; font-weight: 700; }
 .wc-select { min-width: 220px; min-height: 50px; padding: 0 14px; border-radius: 14px; border: 0; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); color: var(--navy); font: inherit; font-size: 15.5px; font-weight: 800; }
 .wc-bday { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: #fff8e8; }
 .wc-bday p { font-size: 14px; font-weight: 900; }

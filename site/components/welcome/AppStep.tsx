@@ -36,7 +36,7 @@ export function AppStep() {
         </div>
         <div className="wc-phone-copy">
           <Chip tone="navy">앱 준비 중</Chip>
-          <p>새 앱 출시 뒤 이 계정으로 바로 로그인 · 지금 Play 앱은 대회 달력(로그인 없음)</p>
+          <p>새 앱 출시 뒤 이 계정으로 바로 로그인<br />지금 Play 앱 · 대회 달력 · 로그인 없음</p>
           <ul>
             <li><IconCheck size={14} strokeWidth={2.6} />타이머로 달리기</li>
             <li><IconCheck size={14} strokeWidth={2.6} />목소리 코치</li>

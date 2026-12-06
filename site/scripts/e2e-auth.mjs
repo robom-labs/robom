@@ -232,9 +232,8 @@ try {
 
     // 오늘 첫 방문
     await page.waitForURL(/\/today\/$/);
-    await page.waitForSelector(".mb-hello");
-    assert.match(await page.locator(".mb-hello").innerText(), /반가워요, 새벽러너님/);
-    assert.match(await page.locator(".mb-hello").innerText(), /인천 제물포구/);
+    await page.waitForFunction(() => /반가워요, 새벽러너님/.test(document.querySelector(".mb-hello")?.textContent ?? ""));
+    assert.match(await page.locator(".mb-hello").textContent(), /인천 제물포구/);
     assert.equal(await page.locator(".sh-preview").count(), 0, `${width}: 회원에게 미리 보기 띠 없음`);
     assert.equal(await page.locator(".mb-check li[data-done]").count(), 0, `${width}: 플랜은 아직 없음(가입에 플랜 단계 없음)`);
     assert.equal((await page.locator(".mb-first h2").innerText()).trim(), "첫 달리기 20분 걷뛰기");
