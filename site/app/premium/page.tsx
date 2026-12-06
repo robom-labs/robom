@@ -9,7 +9,7 @@ import { OfflineBand } from "@/components/states/States";
 import { A, Accordion, Card, CardTitle, PageHeader, SectionTitle, buttonClass } from "@/components/ui";
 import { previewRunner } from "@/data/preview-runner";
 import { pageMeta } from "@/lib/seo";
-import { PREMIUM_EVENT_CHIP, PREMIUM_NAME, PREMIUM_PLANS, PREMIUM_STATUS, REFUND_PROMISE, SUPPORT_EMAIL, TASTE_LIMIT, TASTE_ROWS, mailto, tasteTryLabel, won, type PremiumPlan } from "@/lib/site";
+import { PREMIUM_EVENT_CHIP, PREMIUM_NAME, PREMIUM_PERK_LINE, PREMIUM_PLANS, PREMIUM_STATUS, REFUND_PROMISE, SUPPORT_EMAIL, TASTE_LIMIT, TASTE_ROWS, mailto, tasteTryLabel, won, type PremiumPlan } from "@/lib/site";
 import { NotifyToggle } from "./NotifyToggle";
 import "./premium.css";
 
@@ -42,8 +42,8 @@ const PROMISES: { strong: string; rest: string }[] = [
   { strong: "사전 체험으로 연 것은 지우지 않고 잠금", rest: "프리미엄 시작하면 그대로" },
   { strong: "기록은 잠그지 않음", rest: "사전 체험 대회 플랜은 대회 날까지" },
 ];
-/** 15-6: 프리미엄은 하나. 크루방 운영·톡방 수를 혜택 한 줄로 더한다(15-5: 크루방 운영 무료 1개 · 프리미엄 2개). */
-const CREW_ROW = { label: "크루방 운영", free: "1개", taste: "1개", premium: "2개" };
+/** 15-6: 프리미엄은 하나. 혜택 한 줄 "톡방 30개 · 크루방 운영 5개"(15-5·15-20: 크루방 운영 무료 1개 · 프리미엄 5개). */
+const CREW_ROW = { label: "크루방 운영", free: "1개", taste: "1개", premium: "5개" };
 const TABLE_ROWS = TASTE_ROWS.flatMap((row) => (row.label === "톡방 참여" ? [row, CREW_ROW] : [row]));
 
 const FAQS: { q: string; a: string; link?: { href: string; label: string } }[] = [
@@ -183,7 +183,7 @@ export default function PremiumPage() {
               </div>
             </Card>
           </div>
-          <p className="pm-perk"><IconPremium size={17} /><b>프리미엄 혜택</b>크루방 운영 2개 · 톡방 10개</p>
+          <p className="pm-perk"><IconPremium size={17} /><b>프리미엄 혜택</b>{PREMIUM_PERK_LINE}</p>
           <div className="pm-app">
             <p><IconPhone size={17} />결제는 새 로봄 앱에서 · Google Play 대회 달력 앱 업데이트로 출시</p>
             <OverlayButton overlay="phone" className={buttonClass({ variant: "secondary", size: "sm" })}>앱에서 프리미엄 보기</OverlayButton>

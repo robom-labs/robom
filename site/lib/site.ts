@@ -36,6 +36,17 @@ export const PREMIUM_EVENT_CHIP = "사전 체험 중";
 export const PREMIUM_STATUS_SHORT = "곧 오픈";
 export const PREMIUM_NOTIFY = "오픈하면 알림 받기";
 export const PREMIUM_NOTIFY_MESSAGE = "알림은 새 로봄 앱에서 · 오픈 날 정해지면 2주 전·3일 전 알림";
+/** 정식 오픈 스위치(원격 설정 premium_open). 오픈 전 한도 창의 주 버튼은 "오픈하면 알림 받기", 오픈 뒤 "프리미엄 보기"(24판 §2-2·§15-20). */
+export const PREMIUM_OPEN = false;
+/**
+ * §15-20(12/6 밤 피리님 최종 "넉넉하게, 운영은 지킬 만큼"): 프리미엄(월·연·평생) 개수 한도. 무료는 조금 모자라게, 사전 체험은 무료 숫자.
+ * 서버 plan_limits.pass_limit 과 같은 값(서버가 null 을 주면 무제한). 톡방·운영 숫자는 data/meet-preview 의 ROOM_LIMIT_PREMIUM·RUN_LIMIT_PREMIUM 과 같음(시험이 확인).
+ */
+export const PREMIUM_LIMITS = { chatRooms: 30, crewRoomsOwned: 5, meetupsHosting: 7, activePlans: 5, raceAlerts: 30, savedWorkouts: 100, placeRequests: 5 } as const;
+/** 무료가 한도에 닿았을 때 한 줄: "프리미엄은 30개". */
+export const premiumHas = (count: number) => `프리미엄은 ${count}개`;
+/** 프리미엄 소개 혜택 줄(§15-6). */
+export const PREMIUM_PERK_LINE = `톡방 ${PREMIUM_LIMITS.chatRooms}개 · 크루방 운영 ${PREMIUM_LIMITS.crewRoomsOwned}개`;
 /** 사전 체험: 프리미엄 기능을 정해진 횟수만큼 써 보는 버튼. */
 export const TASTE_LIMIT = 3;
 export const tasteTryLabel = (left: number) => `사전 체험하기 (남은 ${left}/${TASTE_LIMIT})`;
@@ -53,9 +64,12 @@ export const TASTE_ROWS: readonly TasteRow[] = [
   { label: "무리 신호·심박 구간 분석", free: "없음", taste: "있음", premium: "있음" },
   { label: "프리미엄 훈련법", free: "기본 훈련만", taste: "프리미엄 훈련 3개 골라 열기", premium: "전부" },
   { label: "러너 헬스 프로그램", free: "기본 6개", taste: "기본 6개 + 3개", premium: "전부" },
-  { label: "내가 만든 훈련·루틴 저장", free: "3개씩", taste: "3개씩", premium: "무제한" },
-  { label: "대회 접수 알림", free: "3개", taste: "3개", premium: "무제한" },
-  { label: "톡방 참여", free: "3개", taste: "3개", premium: "10개" },
+  { label: "내가 만든 훈련·루틴 저장", free: "3개씩", taste: "3개씩", premium: "100개씩" },
+  { label: "대회 접수 알림", free: "3개", taste: "3개", premium: "30개" },
+  { label: "톡방 참여", free: "3개", taste: "3개", premium: "30개" },
+  { label: "동시에 여는 정모", free: "2개", taste: "2개", premium: "7개" },
+  { label: "진행 중 플랜", free: "1개", taste: "1개", premium: "5개" },
+  { label: "장소 추가 요청", free: "2개", taste: "2개", premium: "5개" },
   { label: "공유 카드 디자인", free: "기본 1종", taste: "기본 + 2종", premium: "전부" },
   { label: "앱 광고", free: "있음", taste: "없음", premium: "없음" },
 ];
