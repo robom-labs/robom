@@ -113,12 +113,12 @@ const ringSize = (item: LodItem) => (item.kind === "bubble" ? (item.count! > 99 
 const isGroup = (item: LodItem) => item.kind === "bubble" || item.kind === "cluster";
 
 /** 마커 HTML. 크기 0 상자 가운데(0,0)가 그 자리이고, 핀·이름표·편의 시설 점은 그 둘레에 놓는다(anchor 0,0). */
-function markerHtml(item: LodItem, on: boolean, name: boolean, dots: readonly AmenityId[]) {
+function markerHtml(item: LodItem, on: boolean, name: boolean, dots: readonly AmenityId[], caption = true) {
   if (isGroup(item)) {
     const d = ringSize(item);
     const ring = escapeHtml(ringGradient(item.mix ?? [{ color: item.color ?? "#1d3047", share: 1 }]));
-    const caption = item.kind === "bubble" && item.caption ? `<em style="top:${d / 2 + 3}px">${escapeHtml(item.caption)}</em>` : "";
-    return `<div class="wmap-o${item.kind === "bubble" ? " wmap-o--bubble" : ""}" title="${escapeHtml(item.label)}"><div class="wmap-ring" style="width:${d}px;height:${d}px;left:${-d / 2}px;top:${-d / 2}px;--ring:${ring}"><span>${item.count}</span></div>${caption}</div>`;
+    const under = caption && item.kind === "bubble" && item.caption ? `<em style="top:${d / 2 + 3}px">${escapeHtml(item.caption)}</em>` : "";
+    return `<div class="wmap-o${item.kind === "bubble" ? " wmap-o--bubble" : ""}" title="${escapeHtml(item.label)}"><div class="wmap-ring" style="width:${d}px;height:${d}px;left:${-d / 2}px;top:${-d / 2}px;--ring:${ring}"><span>${item.count}</span></div>${under}</div>`;
   }
   const s = pinSize(item, on);
   const glyph = item.glyph ? `<svg viewBox="0 0 24 24" width="${on ? 18 : 15}" height="${on ? 18 : 15}" aria-hidden="true"><path d="${escapeHtml(item.glyph)}"/></svg>` : "";
@@ -357,12 +357,26 @@ export function WebMap({
     } else if (!lod) {
       named = new Set(keep);
     }
+    // 시·도 동그라미 아래 이름: 다른 동그라미나 이름과 겹치면 숨긴다(숫자는 늘 보임, 이름은 마우스 올리면 title).
+    const circles: LabelBox[] = [];
+    const captionBoxes: LabelBox[] = [];
+    for (const item of items) {
+      if (!isGroup(item)) continue;
+      const [x, y] = worldPx(item.lat, item.lng, z);
+      const r = ringSize(item) / 2;
+      circles.push({ id: item.id, x0: x - r, y0: y - r, x1: x + r, y1: y + r });
+      if (item.kind === "bubble" && item.caption) {
+        const w = textWidth(item.caption, 12.5) + 12;
+        captionBoxes.push({ id: item.id, x0: x - w / 2, y0: y + r + 3, x1: x + w / 2, y1: y + r + 21, rank: item.count });
+      }
+    }
+    const captioned = placeLabels(captionBoxes, [], circles);
     const markers = markersRef.current;
     const seen = new Set<string>();
     for (const item of items) {
       const isOn = item.id === selectedId;
       const dots = features.amenities && item.amenities ? amenOn.filter((id) => item.amenities?.[id]) : [];
-      const html = markerHtml(item, isOn, named.has(item.id) && !isGroup(item), dots);
+      const html = markerHtml(item, isOn, named.has(item.id) && !isGroup(item), dots, captioned.has(item.id));
       const position = new maps.LatLng(item.lat, item.lng);
       const zIndex = isOn ? 300 : isGroup(item) ? 100 + Math.min(item.count ?? 0, 99) : named.has(item.id) ? 60 + (item.rank ?? 0) : 50;
       seen.add(item.id);
