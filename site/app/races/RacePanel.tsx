@@ -3,7 +3,7 @@
 // 페이지를 옮기지 않는다. 주 버튼(산호색)은 이 칸에만 하나: 접수 전 "접수 열리면 알림" · 접수 중 "공식 사이트에서 접수" · 끝남 "다음 대회 알림".
 import { useEffect, useRef } from "react";
 import { IconBell, IconCheck, IconChevronRight, IconClose, IconExternal, IconPin } from "@/components/icons";
-import { KoreaMap } from "@/components/KoreaMap";
+import { WebMap } from "@/components/WebMap";
 import { A, DistanceChip, buttonClass } from "@/components/ui";
 import type { RaceRow } from "@/data/races";
 import { daysUntil, formatDay } from "@/lib/dates";
@@ -14,7 +14,7 @@ export type PanelRace = RaceRow & { badge: Badge; km: number };
 
 const naverSearch = (race: RaceRow) => `https://map.naver.com/p/search/${encodeURIComponent(`${race.sido} ${race.city ?? ""} ${race.venue ?? race.name}`.replace(/\s+/g, " ").trim())}`;
 
-function Body({ race, today, idp, alertOn, onAlert, mine, onMine, onClose }: { race: PanelRace; today: string; idp: string; alertOn: boolean; onAlert: () => void; mine: boolean; onMine: () => void; onClose: () => void }) {
+function Body({ race, today, idp, alertOn, onAlert, mine, onMine, onClose, showMap = true }: { race: PanelRace; today: string; idp: string; alertOn: boolean; onAlert: () => void; mine: boolean; onMine: () => void; onClose: () => void; showMap?: boolean }) {
   const left = race.date ? daysUntil(race.date, today) : null;
   const fees = race.fee ? Object.entries(race.fee) : [];
   const url = race.registrationUrl ?? race.officialUrl;
@@ -33,9 +33,11 @@ function Body({ race, today, idp, alertOn, onAlert, mine, onMine, onClose }: { r
       </div>
       <h2 id={`${idp}-title`} className="rp-name">{race.name}</h2>
       <p className="rp-when">{race.date ? `${formatDay(race.date)}${race.startTime ? ` ${race.startTime} 출발` : ""}` : "날짜 공개 전"}</p>
-      <div className="rp-map">
-        <KoreaMap pins={[{ id: race.id, lat: race.lat, lng: race.lng, label: `${race.sido} ${race.city ?? ""}`.trim(), color: "var(--coral-strong)" }]} fit="korea" sido={race.sido} names={false} label={`출발 장소 ${race.sido} ${race.city ?? ""} 지도`} />
-      </div>
+      {showMap && (
+        <div className="rp-map">
+          <WebMap pins={[{ id: race.id, lat: race.lat, lng: race.lng, label: `${race.sido} ${race.city ?? ""}`.trim() }]} selectedId={race.id} fit="korea" sido={race.sido} names={false} label={`출발 장소 ${race.sido} ${race.city ?? ""} 지도`} />
+        </div>
+      )}
       <p className="rp-where"><IconPin size={15} /><span><b>{race.venue ?? "출발 장소 공개 전"}</b><small>{race.sido}{race.city ? ` ${race.city}` : ""} · 핀은 시·군·구 자리</small></span><A className="rp-naver" href={naverSearch(race)}>네이버 지도</A></p>
       <dl className="rp-dl">
         <div>
@@ -63,7 +65,7 @@ function Body({ race, today, idp, alertOn, onAlert, mine, onMine, onClose }: { r
   );
 }
 
-type Props = { race: PanelRace | null; today: string; alertOn: boolean; onAlert: () => void; mine: boolean; onMine: () => void; onClose: () => void };
+type Props = { race: PanelRace | null; today: string; alertOn: boolean; onAlert: () => void; mine: boolean; onMine: () => void; onClose: () => void; showMap?: boolean };
 
 /** PC 오른쪽 칸(≥1100). 아무것도 안 고르면 짧은 안내. */
 export function RacePanel(props: Props) {

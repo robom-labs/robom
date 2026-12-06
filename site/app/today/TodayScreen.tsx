@@ -5,11 +5,14 @@
 import { useState } from "react";
 import { IconCheck, IconChevronLeft, IconChevronRight, IconPhone } from "@/components/icons";
 import { UtilIcon } from "@/components/nav-icons";
+import { WebMap } from "@/components/WebMap";
 import { AppLink, NoticeButton, OverlayButton } from "@/components/shell";
 import { bandLabel, RainLegend, ScoreBand, ScoreGauge, SkyScene } from "@/components/sky/Sky";
 import { A, Chip, DistanceChip, LockedValue, PremiumChip, buttonClass, toast } from "@/components/ui";
 import { INDOOR, previewRunner, sessionsOf, type Session } from "@/data/preview-runner";
+import { PLACES, naverMapUrl } from "@/data/places";
 import { getRace } from "@/data/races";
+import { distanceKm, sidoByName, type Region } from "@/data/regions";
 import { daysUntil, weekday } from "@/lib/dates";
 import { useRegion } from "@/lib/region-store";
 import type { ScoredHour } from "@/lib/score";
@@ -148,6 +151,7 @@ export function TodayScreen() {
           <Upcoming />
           <PhoneCard />
         </div>
+        <NearCourses region={region} />
         <nav className="td-links" aria-label="바로가기">
           <A href="/log/">기록 분석 보기<IconChevronRight size={16} /></A>
           <A href="/races/">대회 달력 보기<IconChevronRight size={16} /></A>
@@ -425,6 +429,37 @@ function PhoneCard() {
         <ul><li><i />{previewRunner.phone} 연결됨</li><li><i />갤럭시 워치 연결됨</li></ul>
       </div>
       <OverlayButton overlay="phone" className={buttonClass({ variant: "secondary", size: "sm" })}>QR 크게</OverlayButton>
+    </section>
+  );
+}
+
+// ── 가까운 달리기 코스(진짜 장소 자료, 네이버 지도 · 열쇠가 없으면 그린 지도) ──
+function NearCourses({ region }: { region: Region }) {
+  const near = [...PLACES].map((place) => ({ place, km: distanceKm(region, place) })).sort((a, b) => a.km - b.km).slice(0, 3);
+  const [pickId, setPickId] = useState<string | null>(null);
+  const chosen = near.find((item) => item.place.id === pickId)?.place.id ?? near[0]?.place.id ?? null;
+  return (
+    <section className="ui-card td-near" aria-labelledby="td-near-title">
+      <div className="td-r-hd"><h2 id="td-near-title" className="ui-card-title">가까운 달리기 코스</h2><span className="ui-meta">{region.label}에서 가까운 순</span></div>
+      <div className="td-near-in">
+        <div className="td-near-map">
+          <WebMap pins={near.map(({ place }) => ({ id: place.id, lat: place.lat, lng: place.lng, label: place.name }))} selectedId={chosen} onSelect={setPickId} fit="pins" sido={region.sido} label={`${region.label} 근처 달리기 장소 ${near.length}곳 지도`} />
+        </div>
+        <ul className="td-near-list">
+          {near.map(({ place, km }) => {
+            const slug = sidoByName(place.sido)?.slug;
+            return (
+              <li key={place.id} data-on={place.id === chosen || undefined}>
+                <button type="button" aria-pressed={place.id === chosen} onClick={() => setPickId(place.id)}><b>{place.name}</b><small>{place.kind}{place.course ? ` · ${place.course}` : ""} · {km < 1 ? "1km 안" : `${km.toFixed(km < 10 ? 1 : 0)}km`}</small></button>
+                <span className="td-near-go">
+                  <A href={naverMapUrl(place)}>길찾기</A>
+                  {slug && <A href={`/places/${slug}/#${place.id}`}>장소 보기</A>}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     </section>
   );
 }

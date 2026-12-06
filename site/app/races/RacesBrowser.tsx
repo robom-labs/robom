@@ -3,7 +3,8 @@
 // 아래 목록이 그날로 바뀐다. 거르기 4가지(지역·종목·요일·접수)는 개수를 함께 보여 준다. 모두 브라우저 안에서만 움직인다.
 import { useMemo, useState, type MouseEvent } from "react";
 import { IconBell, IconCalendar, IconFlag, IconChevronDown, IconChevronLeft, IconChevronRight, IconClock, IconClose, IconMap, IconPin, IconPremium } from "@/components/icons";
-import { KoreaMap, type MapPin } from "@/components/KoreaMap";
+import { sidoLabelPoint } from "@/components/KoreaMap";
+import { WebMap, type MapPin } from "@/components/WebMap";
 import { A, Card, DistanceChip, Segmented, toast } from "@/components/ui";
 import { DISTANCE_GROUPS, ORGANIZER_CHECK_NOTE, type DistanceGroup, type RaceRow } from "@/data/races";
 import { distanceKm, SIDO_NAMES, type SidoName } from "@/data/regions";
@@ -153,15 +154,24 @@ export function RacesBrowser({ rows, asOf }: { rows: RaceRow[]; asOf: string }) 
   const monthOpen = inMonth.filter((race) => race.badge.key === "open" || race.badge.key === "closing").length;
   const monthClosing = inMonth.filter((race) => race.badge.key === "closing").length;
 
-  // 지도: 같은 시군구 대회를 핀 하나로.
-  const spotMap = new Map<string, MapPin>();
+  // 지도(네이버 지도, 열쇠가 없으면 그린 지도): 전국이면 시·도마다 묶음 핀(누르면 그 지역만),
+  // 시·도를 고르면 시·군·구마다 핀(대회 하나면 누르면 오른쪽 칸에 열림, 여럿이면 숫자 묶음).
+  const bySido = where === "all";
+  const spotMap = new Map<string, MapPin & { races: Item[] }>();
   for (const race of shown) {
-    const key = placeText(race);
-    const pin = spotMap.get(key) ?? { id: key, lat: race.lat, lng: race.lng, label: key, count: 0 };
-    pin.count = (pin.count ?? 0) + 1; pin.label = `${key} 대회 ${pin.count}개`;
+    const key = bySido ? race.sido : placeText(race);
+    const at = bySido ? sidoLabelPoint(race.sido) ?? race : race;
+    const pin = spotMap.get(key) ?? { id: `${bySido ? "sido" : "city"}:${key}`, lat: at.lat, lng: at.lng, label: key, count: 0, races: [] };
+    pin.races.push(race);
+    pin.count = pin.races.length; pin.label = `${key} 대회 ${pin.count}개`;
     spotMap.set(key, pin);
   }
-  const spots = [...spotMap.values()];
+  const spots = [...spotMap.values()].map(({ races, ...pin }) => (!bySido && races.length === 1 ? { ...pin, id: races[0].id, label: `${races[0].name} · ${pin.label.replace(/ 대회 1개$/, "")}` } : pin));
+  const onSpot = (id: string) => {
+    if (id.startsWith("sido:")) { setWhere(id.slice(5) as SidoName); return; }
+    const race = id.startsWith("city:") ? spotMap.get(id.slice(5))?.races[0] : items.find((item) => item.id === id);
+    if (race) pick(race);
+  };
 
   const listTitle = day ? dayLabel(day) : `${Number(month.slice(5))}월`;
   const nearLabel = `내 동네`;
@@ -226,8 +236,8 @@ export function RacesBrowser({ rows, asOf }: { rows: RaceRow[]; asOf: string }) 
           </Card>
         ) : (
           <Card as="section" flush className="rc-map" aria-label="대회 지도">
-            <div className="rc-map-box"><KoreaMap pins={spots} fit="korea" label={`${listTitle} 대회 지도. ${spots.length}곳에서 대회 ${shown.length}개`} /></div>
-            <p className="rc-map-note"><IconPin size={15} />핀은 {listTitle} 대회가 열리는 시·군·구 자리예요 · 자료 기준일 {formatDay(asOf)}</p>
+            <div className="rc-map-box"><WebMap pins={spots} selectedId={bySido ? null : panelRace?.id ?? null} onSelect={onSpot} fit={bySido ? "korea" : "pins"} sido={bySido ? null : where === "near" ? region.sido : where} label={`${listTitle} 대회 지도. ${spots.length}곳에서 대회 ${shown.length}개`} /></div>
+            <p className="rc-map-note"><IconPin size={15} />{bySido ? "숫자는 시·도마다 대회 수예요 · 누르면 그 지역만 봐요" : "핀은 대회가 열리는 시·군·구 자리예요 · 누르면 오른쪽에 열려요"} · 자료 기준일 {formatDay(asOf)}</p>
           </Card>
         )}
 
@@ -353,9 +363,9 @@ export function RacesBrowser({ rows, asOf }: { rows: RaceRow[]; asOf: string }) 
           {!shown.length && <p className="rc-none">맞는 대회가 없어요. {filtered ? "거르기를 지워 보세요." : "다른 달을 골라 보세요."}</p>}
         </div>
         </div>
-        <RacePanel race={panelRace} today={today} alertOn={panelRace ? alerts.includes(panelRace.id) : false} onAlert={() => panelRace && toggleAlert(panelRace)} mine={Boolean(panelRace && myRace === panelRace.id)} onMine={() => panelRace && toggleMine(panelRace)} onClose={() => setSel(null)} />
+        <RacePanel showMap={view === "calendar"} race={panelRace} today={today} alertOn={panelRace ? alerts.includes(panelRace.id) : false} onAlert={() => panelRace && toggleAlert(panelRace)} mine={Boolean(panelRace && myRace === panelRace.id)} onMine={() => panelRace && toggleMine(panelRace)} onClose={() => setSel(null)} />
         </div>
-        <RaceSheet open={sheet} race={picked} today={today} alertOn={picked ? alerts.includes(picked.id) : false} onAlert={() => picked && toggleAlert(picked)} mine={Boolean(picked && myRace === picked.id)} onMine={() => picked && toggleMine(picked)} onClose={() => setSheet(false)} />
+        <RaceSheet showMap={view === "calendar"} open={sheet} race={picked} today={today} alertOn={picked ? alerts.includes(picked.id) : false} onAlert={() => picked && toggleAlert(picked)} mine={Boolean(picked && myRace === picked.id)} onMine={() => picked && toggleMine(picked)} onClose={() => setSheet(false)} />
 
         <div className="rc-tba">
           <button type="button" className="rc-tba-btn" aria-expanded={showTba} aria-controls="rc-tba-list" onClick={() => setShowTba(!showTba)}>날짜 공개 전 대회 <b className="num">{tba.length}</b>개<IconChevronDown size={16} /></button>

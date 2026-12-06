@@ -246,6 +246,22 @@
 .td-phone li i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
 .td-phone .ui-btn { grid-column: 1 / -1; }
 
+/* 가까운 달리기 코스(전체 폭) */
+.td-near { grid-column: 1 / -1; }
+.td-near-in { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+.td-near-map { height: 260px; border-radius: 18px; overflow: hidden; }
+.td-near-map .wmap { min-height: 0; }
+.td-near-map .kmap { height: 100%; }
+.td-near-list { display: grid; gap: 8px; align-content: start; }
+.td-near-list li { display: grid; gap: 4px; padding: 8px 10px; border-radius: 14px; background: #fbf6f2; }
+.td-near-list li[data-on] { background: var(--coral-tint); box-shadow: inset 0 0 0 1.5px #f9b4a6; }
+.td-near-list button { display: grid; min-height: 44px; text-align: left; cursor: pointer; }
+.td-near-list b { font-size: 15px; font-weight: 900; }
+.td-near-list small { color: var(--sub); font-size: 12.5px; font-weight: 700; }
+.td-near-go { display: flex; gap: 6px; }
+.td-near-go a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); font-size: 13px; font-weight: 900; }
+.td-near-go a:hover { background: var(--hover); }
+
 /* 태블릿(768~1099): 오른쪽 칸이 없어지고 블록이 왼쪽 흐름 사이에 두 장씩 들어간다 */
 @media (max-width: 1099px) {
   .td-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
@@ -256,7 +272,8 @@
   .td-sum { order: 5; } .td-next { order: 6; }
   .td-phone { grid-column: 1 / -1; order: 7; grid-template-columns: 64px minmax(0, 1fr) auto; }
   .td-phone .ui-btn { grid-column: auto; }
-  .td-links { order: 8; }
+  .td-near { order: 8; }
+  .td-links { order: 9; }
 }
 
 /* 폰(<768): 한 줄. 훈련 → 옷차림 → 곧 받을 것 → 날씨 → 플랜 → 연속 주 → 바로가기. 휴대폰 카드는 뺀다. */
@@ -284,7 +301,9 @@
   .td-work-t { font-size: 32px; }
   .td-work-p .num { font-size: 28px; }
   .td-start { display: flex; }
-  .td-wear { order: 2; } .td-next { order: 3; } .td-wx { order: 4; } .td-plan { order: 5; } .td-sum { order: 6; } .td-links { order: 7; }
+  .td-wear { order: 2; } .td-next { order: 3; } .td-wx { order: 4; } .td-plan { order: 5; } .td-sum { order: 6; } .td-near { order: 7; } .td-links { order: 8; }
+  .td-near-in { grid-template-columns: minmax(0, 1fr); }
+  .td-near-map { height: 220px; }
   .td-phone { display: none; }
   .td-cal-row { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
   .td-cal-row > :first-child { display: none; }
