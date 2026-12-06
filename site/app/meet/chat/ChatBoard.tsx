@@ -24,7 +24,7 @@ import { LiveAppeal, LiveBirthday, LiveStatus, liveMeetSource, liveState, sancti
 import { SIDO } from "@/data/regions";
 import {
   blockUser, createCrewRoom, errorText, joinRoom, kickMember, leaveRoom, muteMember, pinNotice as pinRoomNotice, reportMessage, reportUser, scheduleRoomClose,
-  sendChat, sendSticker as sendServerSticker, setCoLeader, stickerServerId, transferLeader, KICK_REASONS, type LiveResult,
+  atLimit, limitText, sendChat, sendSticker as sendServerSticker, setCoLeader, stickerServerId, transferLeader, KICK_REASONS, type LiveResult,
 } from "@/lib/live";
 import { clockOf, toChatItems, type LiveRoomView } from "@/lib/live/view";
 import { PREMIUM_NOTIFY, PREMIUM_NOTIFY_MESSAGE } from "@/lib/site";
@@ -149,8 +149,9 @@ export function ChatBoard() {
   const weekMeets = new Set(myRooms.map((item) => item.meetId).filter(Boolean)).size;
   const nextMeet = room?.meetId ? findMeetAny(room.meetId) : undefined;
   const going = (id: string, base: number) => (live ? base : base + (joinedMeets.has(id) ? 1 : 0) - (PREVIEW_JOINED_MEETS.includes(id) ? 1 : 0));
-  const roomLimit = live?.eligibility?.limits.chatRooms.limit ?? ROOM_LIMIT;
-  const runLimit = live?.eligibility?.limits.crewRoomsOwned.limit ?? RUN_LIMIT;
+  // 한도 null = 무제한(프리미엄 §15-20). 숫자는 서버 값만 쓴다(미리 보기는 무료 한도).
+  const roomLimit: number | null = live?.eligibility ? live.eligibility.limits.chatRooms.limit : ROOM_LIMIT;
+  const runLimit: number | null = live?.eligibility ? live.eligibility.limits.crewRoomsOwned.limit : RUN_LIMIT;
   // 톡방 한도(3 · 프리미엄 10)는 크루방만 셈 — 공식 동네방은 안 셈(§15-16, 서버 join_room 과 같음, QA 12).
   const crewJoined = live ? live.eligibility?.limits.chatRooms.used ?? 0 : joinedRooms.filter((id) => !roomOf(id)?.official).length;
 
@@ -183,7 +184,7 @@ export function ChatBoard() {
     if (state === "sanction") { toast("제재 중 · 톡방 들어가기 막힘"); return; }
     // 한도는 크루방만 셈(공식 동네방은 안 셈, 서버와 같음).
     const countsLimit = live ? (roomOf(id) as LiveRoomView | undefined)?.kind === "crew" : !roomOf(id)?.official;
-    if (countsLimit && crewJoined >= roomLimit) { setLimitFor(id); return; }
+    if (countsLimit && atLimit(crewJoined, roomLimit)) { setLimitFor(id); return; }
     setRulesFor(id);
   };
   // 처음 들어갈 때 규칙 3줄에 동의해야 들어간다.
@@ -205,7 +206,7 @@ export function ChatBoard() {
   const createCrew = () => {
     const name = maskContacts(crewName.trim()).parts.map((part) => (part.t === "text" ? part.v : part.label)).join("").trim();
     if (live) {
-      if (!name || runCount >= runLimit || crewJoined >= roomLimit || busy) return;
+      if (!name || atLimit(runCount, runLimit) || atLimit(crewJoined, roomLimit) || busy) return;
       void act(() => createCrewRoom(live.db, { title: name, regionCode: live.me.regionKey, rulesAgreed: true }), (data) => `모집 중 1/${CREW_OPEN_AT}명 · ${data.title}`).then((data) => {
         if (!data) return;
         setCrewOpen(false);
@@ -342,9 +343,9 @@ export function ChatBoard() {
           })}
         </ul>
       ) : <p className="mc-none"><IcChat size={16} />들어간 톡방 없음</p>}
-      {crewJoined < roomLimit && (
+      {!atLimit(crewJoined, roomLimit) && (
         <button type="button" className="mc-slot" onClick={() => document.getElementById("mc-find")?.focus()}>
-          <span><IcPlus size={18} /></span><b>빈자리 {roomLimit - crewJoined}개</b><small>톡방 찾기</small>
+          <span><IcPlus size={18} /></span><b>{roomLimit === null ? "무제한" : `빈자리 ${roomLimit - crewJoined}개`}</b><small>톡방 찾기</small>
         </button>
       )}
 
@@ -718,7 +719,7 @@ export function ChatBoard() {
       <header className="ui-head mc-uihead">
         <div>
           <h1 id="page-title">톡방</h1>
-          <p className="ui-head-meta">톡방 참여 <b>{crewJoined}/{roomLimit}</b> · 운영 <b>{runCount}/{runLimit}</b> · 안 읽은 톡 <b>{unread}</b> · 이번 주 정모 <b>{weekMeets}</b></p>
+          <p className="ui-head-meta">톡방 참여 <b>{limitText(crewJoined, roomLimit)}</b> · 운영 <b>{limitText(runCount, runLimit)}</b> · 안 읽은 톡 <b>{unread}</b> · 이번 주 정모 <b>{weekMeets}</b></p>
           <p className="ui-head-meta mc-head-premium"><small>프리미엄 참여 {ROOM_LIMIT_PREMIUM} · 운영 {RUN_LIMIT_PREMIUM}</small></p>
         </div>
         <div className="ui-head-actions">
@@ -949,20 +950,20 @@ export function ChatBoard() {
             <li>만 19세 이상</li>
             <li>만든 사람 포함 {CREW_OPEN_AT}명이면 열림</li>
             <li>{CREW_RECRUIT_DAYS}일 안에 {CREW_OPEN_AT}명 미만이면 자동 닫힘</li>
-            <li>운영 {runLimit}개 · 프리미엄 {RUN_LIMIT_PREMIUM}개 · 지금 {runCount}개</li>
+            <li>{runLimit === null ? `운영 무제한 · 지금 ${runCount}개` : `운영 ${runLimit}개 · 프리미엄 ${RUN_LIMIT_PREMIUM}개 · 지금 ${runCount}개`}</li>
             <li>1:1 대화 없음 · {CREW_OPEN_AT}명 이상 방만</li>
             {live && <li>톡방 규칙 3줄 동의 포함</li>}
             {live && live.eligibility && !live.eligibility.canCreateRoom && live.eligibility.roomBlockers.length > 0 && <li>{live.eligibility.roomBlockers.map(errorText).join(" · ")}</li>}
           </ul>
-          {runCount >= runLimit ? <p className="mt-create-block">운영 {runLimit}개 다 씀 · 프리미엄 {RUN_LIMIT_PREMIUM}개</p>
-            : crewJoined >= roomLimit ? <p className="mt-create-block">톡방 참여 {roomLimit}개 다 참 · 방 하나 나가기</p> : null}
+          {atLimit(runCount, runLimit) ? <p className="mt-create-block">운영 {runLimit}개 다 씀 · 프리미엄 {RUN_LIMIT_PREMIUM}개</p>
+            : atLimit(crewJoined, roomLimit) ? <p className="mt-create-block">톡방 참여 {roomLimit}개 다 참 · 방 하나 나가기</p> : null}
           <label className="ui-field">
             <span className="ui-label">방 이름 <small>20자 · 연락처 자동 가림</small></span>
             <input className="ui-input" value={crewName} maxLength={20} onChange={(event) => setCrewName(event.target.value)} placeholder="예: 망원 토요 새벽런" />
           </label>
           <div className="mc-rep-acts">
             <button type="button" className={buttonClass({ size: "lg" })} onClick={() => setCrewOpen(false)}>취소</button>
-            <button type="button" className="ui-btn ui-btn--primary ui-btn--lg" onClick={createCrew} disabled={!crewName.trim() || runCount >= runLimit || crewJoined >= roomLimit || busy}>만들기 · 모집 시작</button>
+            <button type="button" className="ui-btn ui-btn--primary ui-btn--lg" onClick={createCrew} disabled={!crewName.trim() || atLimit(runCount, runLimit) || atLimit(crewJoined, roomLimit) || busy}>만들기 · 모집 시작</button>
           </div>
         </div>
       </Modal>

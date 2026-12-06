@@ -131,6 +131,13 @@ export async function saveQuiz(db: LiveDb, answers: QuizAnswers): Promise<LiveRe
 }
 
 // ── 모임 자격(19세·제재·한도·스위치) ──
+/** 서버 한도 값: null = 무제한(프리미엄 §15-20), 없으면(옛 서버) 무료 기본값. */
+const limitOf = (value: unknown, fallback: number): number | null => (value === null ? null : value === undefined || value === "" ? fallback : num(value, fallback));
+/** 한도에 닿았나(무제한이면 늘 아니오). */
+export const atLimit = (used: number, limit: number | null) => limit !== null && used >= limit;
+/** "2/3" · 무제한이면 "2 · 무제한". */
+export const limitText = (used: number, limit: number | null) => (limit === null ? `${used} · 무제한` : `${used}/${limit}`);
+
 export function parseEligibility(raw: Row | null): MeetEligibility {
   const limits = (raw?.limits ?? {}) as Row;
   const owned = (limits.crew_rooms_owned ?? {}) as Row;
@@ -149,7 +156,7 @@ export function parseEligibility(raw: Row | null): MeetEligibility {
     isPremium: raw?.is_premium === true,
     crewConditionsOn: raw?.crew_conditions_on === true,
     meetMinTempOn: raw?.meet_min_temp_on === true,
-    limits: { crewRoomsOwned: { used: num(owned.used), limit: num(owned.limit, 1) }, chatRooms: { used: num(rooms.used), limit: num(rooms.limit, 3) } },
+    limits: { crewRoomsOwned: { used: num(owned.used), limit: limitOf(owned.limit, 1) }, chatRooms: { used: num(rooms.used), limit: limitOf(rooms.limit, 3) } },
     canCreateRoom: raw?.can_create_room === true,
     roomBlockers: arr(raw?.room_blockers),
     canOpenMeetup: raw?.can_open_meetup === true,

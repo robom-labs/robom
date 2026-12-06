@@ -20,7 +20,8 @@ export type MeetEligibility = {
   isPremium: boolean;
   crewConditionsOn: boolean;
   meetMinTempOn: boolean;
-  limits: { crewRoomsOwned: { used: number; limit: number }; chatRooms: { used: number; limit: number } };
+  /** limit null = 무제한(프리미엄, MASTER_PLAN §15-20 · 서버 plan_limits.pass_limit null). */
+  limits: { crewRoomsOwned: { used: number; limit: number | null }; chatRooms: { used: number; limit: number | null } };
   canCreateRoom: boolean;
   roomBlockers: string[];
   canOpenMeetup: boolean;

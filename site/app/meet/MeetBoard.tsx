@@ -10,6 +10,7 @@ import {
 } from "@/components/meet/parts";
 import { LiveAppeal, LiveBirthday, LiveStatus, TempAppeal, liveMeetSource, sanctionInfo, type MeetSource, type WhyLine } from "@/components/meet/live-source";
 import { MeetStatus } from "@/components/meet/MeetStatus";
+import { atLimit } from "@/lib/live";
 import { useLiveMeet } from "@/components/meet/live";
 import { MeetCreate } from "@/components/meet/MeetCreate";
 import { Sheet } from "@/components/meet/Sheet";
@@ -307,7 +308,7 @@ export function MeetBoard() {
                 );
               })}
             </ul>
-            {(src.roomLimit.used ?? myRooms.length) < src.roomLimit.limit && <A href="/meet/chat/" className="mt-slot"><span><IcPlus size={18} /></span>빈자리 {src.roomLimit.limit - (src.roomLimit.used ?? myRooms.length)}개 · 톡방 찾기</A>}
+            {!atLimit(src.roomLimit.used ?? myRooms.length, src.roomLimit.limit) && <A href="/meet/chat/" className="mt-slot"><span><IcPlus size={18} /></span>{src.roomLimit.limit === null ? "톡방 찾기" : `빈자리 ${src.roomLimit.limit - (src.roomLimit.used ?? myRooms.length)}개 · 톡방 찾기`}</A>}
           </section>
 
           <section className="mt-me ui-card" aria-labelledby="mt-me-h">

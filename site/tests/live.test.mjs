@@ -573,3 +573,14 @@ test("지난 정모: 연 사람은 30시간 안 출석 확인, 출석 확인 뒤
   const none = fakeClient({ from: { meetup_members: { data: [], error: null } } });
   assert.deepEqual((await live.listRecentMeetups(none.db, ME, now)).data, []);
 });
+
+test("한도 null = 무제한(프리미엄 §15-20): 숫자를 지어내지 않고 무제한으로", () => {
+  const premium = live.parseEligibility({ limits: { crew_rooms_owned: { used: 4, limit: null }, chat_rooms: { used: 12, limit: null } } });
+  assert.deepEqual(premium.limits, { crewRoomsOwned: { used: 4, limit: null }, chatRooms: { used: 12, limit: null } });
+  assert.equal(live.atLimit(12, null), false);
+  assert.equal(live.atLimit(3, 3), true);
+  assert.equal(live.limitText(12, null), "12 · 무제한");
+  assert.equal(live.limitText(2, 3), "2/3");
+  const older = live.parseEligibility({ limits: { crew_rooms_owned: { used: 0 }, chat_rooms: { used: 1 } } });
+  assert.deepEqual([older.limits.crewRoomsOwned.limit, older.limits.chatRooms.limit], [1, 3], "한도 값이 없는 옛 서버는 무료 한도");
+});

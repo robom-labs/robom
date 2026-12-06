@@ -27,7 +27,8 @@ export type MeetSource = {
   findRoom: (id: string) => Room | undefined;
   /** 톡방 화면: 볼 수 있는 방 전체(내 방 먼저). */
   allRooms?: LiveRoomView[];
-  roomLimit: { used?: number; limit: number; run: number; runLimit: number };
+  /** limit · runLimit null = 무제한(프리미엄). */
+  roomLimit: { used?: number; limit: number | null; run: number; runLimit: number | null };
   joined: string[];
   /** 서버 상태에서 정한 화면(만 19세 미만 · 제재 중). 미리 보기는 없음(상태 고르기). */
   state?: PreviewState;
@@ -81,7 +82,7 @@ export function liveMeetSource(live: LiveMeetState, extraRunners: { nickname: st
     findMeet: (id) => meets.find((meet) => meet.id === id),
     findRoom: (id) => rooms.all.find((room) => room.id === id),
     allRooms: rooms.all,
-    roomLimit: { used: elig?.limits.chatRooms.used ?? rooms.mine.length, limit: elig?.limits.chatRooms.limit ?? 3, run: elig?.limits.crewRoomsOwned.used ?? 0, runLimit: elig?.limits.crewRoomsOwned.limit ?? 1 },
+    roomLimit: { used: elig?.limits.chatRooms.used ?? rooms.mine.length, limit: elig ? elig.limits.chatRooms.limit : 3, run: elig?.limits.crewRoomsOwned.used ?? 0, runLimit: elig ? elig.limits.crewRoomsOwned.limit : 1 },
     joined: live.meetups.filter((meetup) => meetup.mine === "going").map((meetup) => meetup.id),
     state: liveState(live),
     sanction: live.sanction,
