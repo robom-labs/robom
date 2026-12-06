@@ -25,11 +25,11 @@ function Items({ kind }: { kind: Exclude<DeviceKind, "robom"> }) {
   return (
     <div className="ins-its">
       <p className="ins-ith"><b>가져오는 항목</b><span className="ins-lgd"><i data-a="yes" aria-hidden="true" />있음<i data-a="no" aria-hidden="true" />없음</span></p>
-      <ul className="ins-ig">
+      <p className="ins-ig">
         {METRIC_ITEMS.map((item) => (
-          <li key={item.key} data-a={row[item.key]}><i role="img" aria-label={MARK[row[item.key]]} />{item.label}</li>
+          <span key={item.key} data-a={row[item.key]}><i role="img" aria-label={MARK[row[item.key]]} />{item.label}</span>
         ))}
-      </ul>
+      </p>
     </div>
   );
 }

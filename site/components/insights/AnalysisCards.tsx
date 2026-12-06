@@ -310,7 +310,7 @@ function FormCard({ ins }: { ins: Insights }) {
         {cad && <Row k="케이던스" v={<><b className="num">{Math.round(cad.value)}</b>spm · {word[cad.points]}</>} />}
         <Row k="지면 접촉 · 수직 진폭" v={<span className="ins-na">{NOT_GIVEN}</span>} />
       </ul>
-      {f.fix && <p className="ins-fix"><small>고칠 점 1개 · 갤럭시 기준</small><b>{f.fix.key === "cadence" && cad ? `케이던스 ${Math.round(cad.value)} → ${Math.round(cad.value) + 3} · 보폭 조금 줄이기` : f.fix.text}</b></p>}
+      {f.fix && <p className="ins-fix"><small>고칠 점 1개 · 갤럭시 기준</small><b>{f.fix.key === "cadence" && cad ? `케이던스 ${Math.round(cad.value)} → ${Math.round(cad.value) + 3}` : f.fix.text}</b></p>}
     </InsightCard>
   );
 }
@@ -370,7 +370,7 @@ function ThresholdCard({ ins }: { ins: Insights }) {
       <ul className="ins-rows">
         <Row k="역치 페이스" v={<><b className="num">{paceText(t.paceSec)}</b>/km</>} sub="±5초" />
         {t.hr && <Row k="역치 심박" v={<><b className="num">{t.hr}</b>bpm</>} sub="±3" />}
-        <Row k="템포 목표" v="5:25~5:35 · 역치보다 조금 느리게" />
+        <Row k="템포 목표" v={<b className="num">5:25~5:35</b>} sub="역치보다 조금 느리게" />
       </ul>
     </InsightCard>
   );
