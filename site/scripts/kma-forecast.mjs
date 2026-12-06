@@ -89,6 +89,13 @@ function mm(v) {
   const n = parseFloat(v.replace(/[^0-9.~]/g, "").split("~")[0]);
   return Number.isFinite(n) ? n : 0;
 }
+/** "적설없음", "1cm 미만", "1.0cm", "5.0cm 이상" → cm (기상청 SNO) */
+function cm(v) {
+  if (!v || v === "적설없음") return 0;
+  if (v.includes("미만")) return 0.5;
+  const n = parseFloat(v.replace(/[^0-9.~]/g, "").split("~")[0]);
+  return Number.isFinite(n) ? n : 0;
+}
 /** 해 뜨고 지는 시각(한국 시간, 시 단위 소수) — NOAA 근사식 */
 function sunHours(lat, lng, y, m, d) {
   const rad = Math.PI / 180;
@@ -112,12 +119,12 @@ function toHours(items, point) {
   for (const [key, v] of [...at.entries()].sort(([a], [b]) => a.localeCompare(b))) {
     if (v.TMP === undefined || v.REH === undefined || v.WSD === undefined) continue;
     const y = Number(key.slice(0, 4)), m = Number(key.slice(4, 6)), d = Number(key.slice(6, 8)), h = Number(key.slice(8, 10));
-    const temp = Number(v.TMP), humidity = Number(v.REH), wind = Number(v.WSD), rain = mm(v.PCP);
+    const temp = Number(v.TMP), humidity = Number(v.REH), wind = Number(v.WSD), rain = mm(v.PCP), snow = cm(v.SNO);
     const sun = sunHours(point.lat, point.lng, y, m, d);
     hours.push({
       time: `${key.slice(0, 4)}-${key.slice(4, 6)}-${key.slice(6, 8)}T${key.slice(8, 10)}:00`, hour: h,
       temp, feel: Math.round(feelsLike(temp, humidity, wind, m) * 10) / 10, humidity, dew: Math.round(dewPoint(temp, humidity) * 10) / 10,
-      pop: Number(v.POP ?? 0), rain, wind, uv: 0, code: wmo(Number(v.SKY ?? 1), Number(v.PTY ?? 0), rain), pm25: null,
+      pop: Number(v.POP ?? 0), rain, ...(snow > 0 ? { snow } : {}), wind, uv: 0, code: wmo(Number(v.SKY ?? 1), Number(v.PTY ?? 0), rain), pm25: null,
       light: h + 0.5 >= sun.rise && h + 0.5 <= sun.set,
     });
   }
