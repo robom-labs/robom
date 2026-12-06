@@ -129,12 +129,13 @@ try {
     await open(page, logRoutes[0]);
     if (wide) {
       // 그래프 위를 움직이면 지도 점·숫자가 따라간다
-      const before = await page.locator(".rd-map-now").innerText();
+      const before = await page.locator(".rd-map-now").evaluate((node) => node.textContent);
       const plot = page.locator('.rd-chart[data-k="pace"] .rd-plot');
+      await plot.scrollIntoViewIfNeeded();
       const box = await plot.boundingBox();
       await page.mouse.move(box.x + box.width * 0.9, box.y + box.height / 2);
-      await page.waitForFunction((prev) => document.querySelector(".rd-map-now")?.textContent !== prev, before.replace(/\s+/g, ""));
-      assert.notEqual(await page.locator(".rd-map-now").innerText(), before, `${width}: 따라가기`);
+      await page.waitForFunction((prev) => document.querySelector(".rd-map-now")?.textContent !== prev, before, { timeout: 5000 }).catch(() => {});
+      assert.notEqual(await page.locator(".rd-map-now").evaluate((node) => node.textContent), before, `${width}: 따라가기`);
       await page.locator('.rd-table tbody th button:has-text("1")').first().click();
       assert.match(await page.locator(".rd-map-now").innerText(), /0\.5/, `${width}: 1km 줄 → 지도`);
     }
