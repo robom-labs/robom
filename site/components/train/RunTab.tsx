@@ -78,7 +78,7 @@ function TodayStrip() {
             <li key={day.date} data-s={day.state}>
               <span className="tr-week-d">{day.state === "today" ? "오늘" : day.day}</span>
               <span className="tr-week-dot" aria-hidden="true" />
-              <span className="tr-week-t">{day.title.replace(/런 /, " ").replace(/(\d+)분/, "$1")}</span>
+              <span className="tr-week-t">{day.title.replace(/(이지|템포|회복)런/, "$1").replace(/(\d+)분$/, "$1")}</span>
               <span className="sr-only">{day.title} · {day.state === "done" ? "완료" : day.state === "today" ? "오늘" : day.state === "rest" ? "쉬는 날" : "예정"}</span>
             </li>
           ))}

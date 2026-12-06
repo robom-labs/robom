@@ -10,6 +10,9 @@ import { PREMIUM_NOTIFY, PREMIUM_NOTIFY_MESSAGE, PREMIUM_STATUS, TASTE_LIMIT, ta
 import { BigChart, MiniChart } from "./WorkoutChart";
 import { Dots, Heart, PurposeChip, ReasonIcon, fmt } from "./bits";
 
+/** 구간 시간: 10분 · 6분 15초 · 45초 */
+const stepTime = (sec: number) => (sec % 60 === 0 ? minutesLabel(sec / 60) : sec < 60 ? durationLabel(sec) : `${Math.floor(sec / 60)}분 ${sec % 60}초`);
+
 export type DetailProps = {
   workout: Workout;
   title: string;
@@ -68,8 +71,8 @@ export function WorkoutDetail(props: DetailProps) {
           {comp.rows.map((row, index) => (
             <li key={index}>
               <span className="tr-step-no" aria-hidden="true">{index + 1}</span>
-              <span className="tr-step-t"><b><i className={`tr-lvbg${row.level}`} aria-hidden="true" />{row.name}</b><small>{row.sub}</small></span>
-              <span className="tr-step-v">{row.rep && <em>{row.rep}</em>}<b className="num">{row.sec % 60 === 0 ? minutesLabel(row.sec / 60) : durationLabel(row.sec)}</b></span>
+              <span className="tr-step-t"><b><i className={`tr-lvbg${row.level}`} aria-hidden="true" />{row.name}</b>{locked && row.kind === "m" ? <small><span className="tr-blur-s" aria-hidden="true">{row.sub}</span><span className="sr-only">페이스는 프리미엄에서 볼 수 있어요</span></small> : <small>{row.sub}</small>}</span>
+              <span className="tr-step-v">{row.rep && <em>{row.rep}</em>}<b className="num">{stepTime(row.sec)}</b></span>
             </li>
           ))}
         </ol>
@@ -90,7 +93,7 @@ export function WorkoutDetail(props: DetailProps) {
           {comp.paces.map((row, index) => (
             <li key={index}>
               <small><i className={`tr-lvbg${row.level}`} aria-hidden="true" />{row.name}</small>
-              {locked && row.unit === "/km" ? <span className="tr-lockv"><span className="num tr-blur" aria-hidden="true">{row.value}</span><span className="sr-only">프리미엄에서 볼 수 있어요</span></span> : <b><span className="num">{row.value}</span>{row.unit && <span className="tr-u">{row.unit}</span>}</b>}
+              {locked && row.kind === "m" ? <span className="tr-lockv"><span className="num tr-blur" aria-hidden="true">{row.value}</span><span className="sr-only">프리미엄에서 볼 수 있어요</span></span> : <b><span className="num">{row.value}</span>{row.unit && <span className="tr-u">{row.unit}</span>}</b>}
             </li>
           ))}
         </ul>
