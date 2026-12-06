@@ -1,0 +1,536 @@
+{
+ "version": 1,
+ "note": "로봄 이모티콘 1단계 · 120px 보냄 · 64px 미리 보기 · 글자는 Jua(OFL)를 선으로 바꿈",
+ "sets": [
+  {
+   "set": "shoe",
+   "name": "러닝화 친구"
+  },
+  {
+   "set": "weather",
+   "name": "날씨 친구"
+  },
+  {
+   "set": "race",
+   "name": "대회 날"
+  },
+  {
+   "set": "meetup",
+   "name": "정모 인사"
+  }
+ ],
+ "stickers": [
+  {
+   "set": "shoe",
+   "setName": "러닝화 친구",
+   "file": "shoe/01.svg",
+   "label": "화이팅",
+   "hasText": true,
+   "bytes": 3289
+  },
+  {
+   "set": "shoe",
+   "setName": "러닝화 친구",
+   "file": "shoe/02.svg",
+   "label": "신남",
+   "hasText": false,
+   "bytes": 2445
+  },
+  {
+   "set": "shoe",
+   "setName": "러닝화 친구",
+   "file": "shoe/03.svg",
+   "label": "지침",
+   "hasText": false,
+   "bytes": 2166
+  },
+  {
+   "set": "shoe",
+   "setName": "러닝화 친구",
+   "file": "shoe/04.svg",
+   "label": "땀",
+   "hasText": false,
+   "bytes": 2449
+  },
+  {
+   "set": "shoe",
+   "setName": "러닝화 친구",
+   "file": "shoe/05.svg",
+   "label": "최고",
+   "hasText": true,
+   "bytes": 2887
+  },
+  {
+   "set": "shoe",
+   "setName": "러닝화 친구",
+   "file": "shoe/06.svg",
+   "label": "놀람",
+   "hasText": false,
+   "bytes": 1707
+  },
+  {
+   "set": "shoe",
+   "setName": "러닝화 친구",
+   "file": "shoe/07.svg",
+   "label": "졸림",
+   "hasText": false,
+   "bytes": 1849
+  },
+  {
+   "set": "shoe",
+   "setName": "러닝화 친구",
+   "file": "shoe/08.svg",
+   "label": "고마워",
+   "hasText": true,
+   "bytes": 2862
+  },
+  {
+   "set": "shoe",
+   "setName": "러닝화 친구",
+   "file": "shoe/09.svg",
+   "label": "미안",
+   "hasText": true,
+   "bytes": 2682
+  },
+  {
+   "set": "shoe",
+   "setName": "러닝화 친구",
+   "file": "shoe/10.svg",
+   "label": "축하",
+   "hasText": true,
+   "bytes": 3269
+  },
+  {
+   "set": "shoe",
+   "setName": "러닝화 친구",
+   "file": "shoe/11.svg",
+   "label": "출발",
+   "hasText": true,
+   "bytes": 2980
+  },
+  {
+   "set": "shoe",
+   "setName": "러닝화 친구",
+   "file": "shoe/12.svg",
+   "label": "기다려",
+   "hasText": true,
+   "bytes": 3239
+  },
+  {
+   "set": "shoe",
+   "setName": "러닝화 친구",
+   "file": "shoe/13.svg",
+   "label": "하트",
+   "hasText": false,
+   "bytes": 1965
+  },
+  {
+   "set": "shoe",
+   "setName": "러닝화 친구",
+   "file": "shoe/14.svg",
+   "label": "엄지",
+   "hasText": false,
+   "bytes": 2240
+  },
+  {
+   "set": "shoe",
+   "setName": "러닝화 친구",
+   "file": "shoe/15.svg",
+   "label": "아파",
+   "hasText": false,
+   "bytes": 2051
+  },
+  {
+   "set": "shoe",
+   "setName": "러닝화 친구",
+   "file": "shoe/16.svg",
+   "label": "쉬는 날",
+   "hasText": true,
+   "bytes": 2829
+  },
+  {
+   "set": "weather",
+   "setName": "날씨 친구",
+   "file": "weather/01.svg",
+   "label": "맑음 최고",
+   "hasText": true,
+   "bytes": 2696
+  },
+  {
+   "set": "weather",
+   "setName": "날씨 친구",
+   "file": "weather/02.svg",
+   "label": "비와도 런",
+   "hasText": true,
+   "bytes": 2949
+  },
+  {
+   "set": "weather",
+   "setName": "날씨 친구",
+   "file": "weather/03.svg",
+   "label": "너무 더워",
+   "hasText": true,
+   "bytes": 2581
+  },
+  {
+   "set": "weather",
+   "setName": "날씨 친구",
+   "file": "weather/04.svg",
+   "label": "꽁꽁",
+   "hasText": true,
+   "bytes": 2091
+  },
+  {
+   "set": "weather",
+   "setName": "날씨 친구",
+   "file": "weather/05.svg",
+   "label": "바람 조심",
+   "hasText": true,
+   "bytes": 2359
+  },
+  {
+   "set": "weather",
+   "setName": "날씨 친구",
+   "file": "weather/06.svg",
+   "label": "먼지 나쁨",
+   "hasText": true,
+   "bytes": 2277
+  },
+  {
+   "set": "weather",
+   "setName": "날씨 친구",
+   "file": "weather/07.svg",
+   "label": "새벽 런",
+   "hasText": true,
+   "bytes": 2187
+  },
+  {
+   "set": "weather",
+   "setName": "날씨 친구",
+   "file": "weather/08.svg",
+   "label": "밤 런",
+   "hasText": true,
+   "bytes": 2451
+  },
+  {
+   "set": "weather",
+   "setName": "날씨 친구",
+   "file": "weather/09.svg",
+   "label": "해 신남",
+   "hasText": false,
+   "bytes": 1393
+  },
+  {
+   "set": "weather",
+   "setName": "날씨 친구",
+   "file": "weather/10.svg",
+   "label": "비 와서 울음",
+   "hasText": false,
+   "bytes": 1643
+  },
+  {
+   "set": "weather",
+   "setName": "날씨 친구",
+   "file": "weather/11.svg",
+   "label": "눈 신남",
+   "hasText": false,
+   "bytes": 1645
+  },
+  {
+   "set": "weather",
+   "setName": "날씨 친구",
+   "file": "weather/12.svg",
+   "label": "바람 윙크",
+   "hasText": false,
+   "bytes": 933
+  },
+  {
+   "set": "weather",
+   "setName": "날씨 친구",
+   "file": "weather/13.svg",
+   "label": "먼지 콜록",
+   "hasText": false,
+   "bytes": 874
+  },
+  {
+   "set": "weather",
+   "setName": "날씨 친구",
+   "file": "weather/14.svg",
+   "label": "달 잠",
+   "hasText": false,
+   "bytes": 1108
+  },
+  {
+   "set": "weather",
+   "setName": "날씨 친구",
+   "file": "weather/15.svg",
+   "label": "구름 뒤 해",
+   "hasText": false,
+   "bytes": 1156
+  },
+  {
+   "set": "weather",
+   "setName": "날씨 친구",
+   "file": "weather/16.svg",
+   "label": "무지개",
+   "hasText": false,
+   "bytes": 1231
+  },
+  {
+   "set": "race",
+   "setName": "대회 날",
+   "file": "race/01.svg",
+   "label": "완주!",
+   "hasText": true,
+   "bytes": 2543
+  },
+  {
+   "set": "race",
+   "setName": "대회 날",
+   "file": "race/02.svg",
+   "label": "PB!",
+   "hasText": true,
+   "bytes": 2209
+  },
+  {
+   "set": "race",
+   "setName": "대회 날",
+   "file": "race/03.svg",
+   "label": "번호표!",
+   "hasText": true,
+   "bytes": 3035
+  },
+  {
+   "set": "race",
+   "setName": "대회 날",
+   "file": "race/04.svg",
+   "label": "물 마셔",
+   "hasText": true,
+   "bytes": 2323
+  },
+  {
+   "set": "race",
+   "setName": "대회 날",
+   "file": "race/05.svg",
+   "label": "결승선",
+   "hasText": true,
+   "bytes": 2418
+  },
+  {
+   "set": "race",
+   "setName": "대회 날",
+   "file": "race/06.svg",
+   "label": "1km 남음",
+   "hasText": true,
+   "bytes": 2751
+  },
+  {
+   "set": "race",
+   "setName": "대회 날",
+   "file": "race/07.svg",
+   "label": "메달 자랑",
+   "hasText": true,
+   "bytes": 2934
+  },
+  {
+   "set": "race",
+   "setName": "대회 날",
+   "file": "race/08.svg",
+   "label": "준비 완료",
+   "hasText": true,
+   "bytes": 3264
+  },
+  {
+   "set": "race",
+   "setName": "대회 날",
+   "file": "race/09.svg",
+   "label": "메달 사랑",
+   "hasText": false,
+   "bytes": 1194
+  },
+  {
+   "set": "race",
+   "setName": "대회 날",
+   "file": "race/10.svg",
+   "label": "트로피 반짝",
+   "hasText": false,
+   "bytes": 1765
+  },
+  {
+   "set": "race",
+   "setName": "대회 날",
+   "file": "race/11.svg",
+   "label": "시계 허둥지둥",
+   "hasText": false,
+   "bytes": 1747
+  },
+  {
+   "set": "race",
+   "setName": "대회 날",
+   "file": "race/12.svg",
+   "label": "물컵 건배",
+   "hasText": false,
+   "bytes": 2031
+  },
+  {
+   "set": "race",
+   "setName": "대회 날",
+   "file": "race/13.svg",
+   "label": "번호표 인사",
+   "hasText": false,
+   "bytes": 1758
+  },
+  {
+   "set": "race",
+   "setName": "대회 날",
+   "file": "race/14.svg",
+   "label": "결승 축하",
+   "hasText": false,
+   "bytes": 1887
+  },
+  {
+   "set": "race",
+   "setName": "대회 날",
+   "file": "race/15.svg",
+   "label": "트로피 감동",
+   "hasText": false,
+   "bytes": 1707
+  },
+  {
+   "set": "race",
+   "setName": "대회 날",
+   "file": "race/16.svg",
+   "label": "빈 컵 지침",
+   "hasText": false,
+   "bytes": 1401
+  },
+  {
+   "set": "meetup",
+   "setName": "정모 인사",
+   "file": "meetup/01.svg",
+   "label": "출석!",
+   "hasText": true,
+   "bytes": 2503
+  },
+  {
+   "set": "meetup",
+   "setName": "정모 인사",
+   "file": "meetup/02.svg",
+   "label": "늦어요",
+   "hasText": true,
+   "bytes": 2757
+  },
+  {
+   "set": "meetup",
+   "setName": "정모 인사",
+   "file": "meetup/03.svg",
+   "label": "도착",
+   "hasText": true,
+   "bytes": 2252
+  },
+  {
+   "set": "meetup",
+   "setName": "정모 인사",
+   "file": "meetup/04.svg",
+   "label": "먼저 가요",
+   "hasText": true,
+   "bytes": 2753
+  },
+  {
+   "set": "meetup",
+   "setName": "정모 인사",
+   "file": "meetup/05.svg",
+   "label": "수고!",
+   "hasText": true,
+   "bytes": 2214
+  },
+  {
+   "set": "meetup",
+   "setName": "정모 인사",
+   "file": "meetup/06.svg",
+   "label": "같이 뛰자",
+   "hasText": true,
+   "bytes": 3781
+  },
+  {
+   "set": "meetup",
+   "setName": "정모 인사",
+   "file": "meetup/07.svg",
+   "label": "어디예요?",
+   "hasText": true,
+   "bytes": 3090
+  },
+  {
+   "set": "meetup",
+   "setName": "정모 인사",
+   "file": "meetup/08.svg",
+   "label": "사진 찍자",
+   "hasText": true,
+   "bytes": 3333
+  },
+  {
+   "set": "meetup",
+   "setName": "정모 인사",
+   "file": "meetup/09.svg",
+   "label": "손 인사",
+   "hasText": false,
+   "bytes": 1567
+  },
+  {
+   "set": "meetup",
+   "setName": "정모 인사",
+   "file": "meetup/10.svg",
+   "label": "하이파이브",
+   "hasText": false,
+   "bytes": 2594
+  },
+  {
+   "set": "meetup",
+   "setName": "정모 인사",
+   "file": "meetup/11.svg",
+   "label": "크루 셋",
+   "hasText": false,
+   "bytes": 3327
+  },
+  {
+   "set": "meetup",
+   "setName": "정모 인사",
+   "file": "meetup/12.svg",
+   "label": "스트레칭",
+   "hasText": false,
+   "bytes": 1477
+  },
+  {
+   "set": "meetup",
+   "setName": "정모 인사",
+   "file": "meetup/13.svg",
+   "label": "물 챙기기",
+   "hasText": false,
+   "bytes": 1695
+  },
+  {
+   "set": "meetup",
+   "setName": "정모 인사",
+   "file": "meetup/14.svg",
+   "label": "꾸벅 인사",
+   "hasText": false,
+   "bytes": 1315
+  },
+  {
+   "set": "meetup",
+   "setName": "정모 인사",
+   "file": "meetup/15.svg",
+   "label": "박수",
+   "hasText": false,
+   "bytes": 1580
+  },
+  {
+   "set": "meetup",
+   "setName": "정모 인사",
+   "file": "meetup/16.svg",
+   "label": "녹초",
+   "hasText": false,
+   "bytes": 1262
+  }
+ ]
+}
