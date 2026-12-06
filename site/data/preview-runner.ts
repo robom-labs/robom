@@ -33,7 +33,7 @@ export const previewRunner = {
     { day: "일", date: "2026-12-06", title: "회복런 30분", state: "upcoming" },
   ] as const,
   /** 미리 보기 속 '내 대회'. 보드의 예시이며, 공식 날짜는 대회 자료(data/races.json)를 따른다. */
-  myRace: { raceId: "incheon-international-half-marathon", name: "2027 인천국제하프", date: "2027-03-07", dday: 92, goal: "1:55:00", forecast: "1:55:30" },
+  myRace: { raceId: "ahn-jung-geun-peace-marathon", name: "제15회 안중근 평화 마라톤", distance: "하프", date: "2027-03-07", startTime: "08:00", venue: "여의도한강공원 물빛광장", dday: 92, goal: "1:55:00", forecast: "1:55:30" },
   season: { name: "겨울", km: 26, goalKm: 200 },
   phone: "갤럭시 S24",
   limits: { customPlans: 1, savedWorkouts: 3, chatRooms: 3, raceAlerts: 3 },

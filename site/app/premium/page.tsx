@@ -280,7 +280,7 @@ export default function PremiumPage() {
                 <div data-me><DistanceChip label="하프" group="half" /><span className="num">{previewRunner.myRace.forecast}</span></div>
                 <div><DistanceChip label="풀" group="full" /><span className="num">4:01:00</span></div>
               </div>
-              <p className="pm-pred-note"><b>{previewRunner.myRace.name}</b><span>목표 {previewRunner.myRace.goal} · 30초 남았어요</span></p>
+              <p className="pm-pred-note"><b>{`${previewRunner.myRace.name} ${previewRunner.myRace.distance}`}</b><span>목표 {previewRunner.myRace.goal} · 30초 남았어요</span></p>
             </div>
             <h3 className="pm-feat-t">대회 기록 예측<small>5K · 10K · 하프 · 풀</small></h3>
           </Card>

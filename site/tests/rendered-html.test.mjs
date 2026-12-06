@@ -321,6 +321,17 @@ test("대회 자료와 대회 쪽은 공식 출처가 있는 진짜 대회만 �
   for (const label of ["지역", "종목", "요일", "접수"]) assert.match(visibleHtml(list), new RegExp(`role="group" aria-label="${label}"`), `거르기 ${label}`);
   for (const label of ["접수 전", "접수 중", "마감 임박", "마감", "끝남", "공식 사이트 확인"]) assert.match(visibleHtml(list), new RegExp(`class="rc-badge" data-k="[a-z]+">${label}<`), `배지 ${label}`);
   assert.match(visibleHtml(list), /날짜 공개 전 대회/);
+
+  // 미리 보기 속 피리의 내 대회는 진짜 대회 자료와 맞는다(제15회 안중근 평화 마라톤 하프, 3/7 08:00, 여의도한강공원 물빛광장).
+  const runner = await readFile(new URL("../data/preview-runner.ts", import.meta.url), "utf8");
+  const mine = races.find((race) => race.id === "ahn-jung-geun-peace-marathon");
+  assert.ok(runner.includes('raceId: "ahn-jung-geun-peace-marathon"') && !runner.includes("인천국제하프"), "내 대회 id");
+  assert.equal(mine.date, "2027-03-07");
+  assert.equal(mine.startTime, "08:00");
+  assert.equal(mine.venue, "여의도한강공원 물빛광장");
+  assert.ok(mine.distances.some((item) => item.group === "half"), "하프 종목");
+  for (const text of ['date: "2027-03-07"', 'startTime: "08:00"', 'venue: "여의도한강공원 물빛광장"', 'goal: "1:55:00"', 'distance: "하프"']) assert.ok(runner.includes(text), `내 대회 ${text}`);
+  assert.match(visibleHtml(await (await render("/premium/")).text()), /제15회 안중근 평화 마라톤 하프/);
   assert.equal(jsonLdNodes(list).filter((node) => node["@type"] === "ItemList").length, 1);
 
   // 날짜가 있는 대회 쪽은 Event 구조화 데이터를, 날짜 미정 대회는 지난 대회 날을 보여 준다.
