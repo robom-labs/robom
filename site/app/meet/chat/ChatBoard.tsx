@@ -146,12 +146,11 @@ export function ChatBoard() {
                 <button type="button" className="mc-roombtn" aria-current={item.id === activeId ? "true" : undefined} onClick={() => openRoom(item.id)}>
                   <RoomIcon room={item} />
                   <span className="mc-roombtn-t">
-                    <span className="mc-roombtn-top"><b>{item.name}</b><small>{last?.k === "msg" ? last.time : item.last.time}</small></span>
+                    <span className="mc-roombtn-top"><b>{item.name}</b><small>{last?.k === "msg" ? last.time : item.last.time}</small>{n > 0 && <span className="mt-badge" aria-label={`안 읽은 톡 ${n}`}>{n}</span>}</span>
                     <span className="mc-roombtn-meta"><span className="mc-type" data-type={item.type}>{item.type}</span>{item.area} · {item.members}명</span>
                     <span className="mc-roombtn-last">{last?.k === "msg" ? `나: ${plain(last.parts)}` : `${item.last.who}: ${item.last.text}`}</span>
-                    {next && <span className="mc-roombtn-next"><IcCal size={12} />다음 정모 {next.day}일 ({next.weekday}) {next.time}</span>}
+                    {next && <span className="mc-roombtn-next"><IcCal size={12} />정모 {next.day}일 ({next.weekday}) {next.time}</span>}
                   </span>
-                  {n > 0 && <span className="mt-badge" aria-label={`안 읽은 톡 ${n}`}>{n}</span>}
                 </button>
               </li>
             );
@@ -198,10 +197,13 @@ export function ChatBoard() {
 
   function otherRow(item: Room) {
     return (
-      <li key={item.id} className="mc-orow" data-on={item.id === activeId || undefined}>
-        <RoomIcon room={item} size={36} />
-        <span className="mc-orow-t"><b>{item.name}</b><small>{item.area} · {item.members}명</small></span>
-        <button type="button" className={buttonClass({ size: "sm" })} onClick={() => openRoom(item.id)} aria-label={`${item.name} 미리 보기`}>미리 보기</button>
+      <li key={item.id}>
+        <button type="button" className="mc-orow" data-on={item.id === activeId || undefined} aria-current={item.id === activeId ? "true" : undefined} onClick={() => openRoom(item.id)}>
+          <RoomIcon room={item} size={36} />
+          <span className="mc-orow-name">{item.name}</span>
+          <span className="mc-orow-go">미리 보기</span>
+          <small className="mc-orow-meta">{item.area} · {item.members}명</small>
+        </button>
       </li>
     );
   }

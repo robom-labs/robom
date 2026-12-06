@@ -159,7 +159,7 @@ try {
       // 방 정보 열기(1440 아래).
       if (width < 1440) {
         await page.locator(".mc-infobtn").click();
-        await page.waitForFunction(() => getComputedStyle(document.querySelector(".mc-info")).visibility === "visible");
+        await page.locator(".mc-info").waitFor({ state: "visible" });
         assert.equal(await vis(".mc-info"), true, `${width}: 정보 펼침`);
       }
       assert.equal(await page.locator(".mc-info .mc-rule-ic").count(), 3, `${width}: 규칙 3줄`);
@@ -194,11 +194,11 @@ try {
       if (phone && !(await vis(".mc-left"))) await page.locator(".mc-back").click();
       for (const name of ["안중근 하프 준비방", "상암 저녁 5K"]) {
         if (phone && !(await vis(".mc-left"))) await page.locator(".mc-back").click();
-        await page.locator(".mc-orow", { hasText: name }).locator("button").click();
+        await page.locator("button.mc-orow", { hasText: name }).click();
         await page.locator('.mc-join button:has-text("들어가기")').click();
       }
       if (phone) await page.locator(".mc-back").click();
-      await page.locator(".mc-orow", { hasText: "서울 러너 모임방" }).locator("button").click();
+      await page.locator("button.mc-orow", { hasText: "서울 러너 모임방" }).click();
       await page.locator('.mc-join button:has-text("들어가기")').click();
       const limit = page.locator("dialog.ui-modal[open]");
       assert.equal(await limit.locator("h2").innerText(), "톡방 3개가 다 찼어요", `${width}: 한도 창`);

@@ -4,7 +4,7 @@
 .mc-uihead { margin-bottom: 14px; align-items: center; }
 .mc-uihead .ui-head-meta b { color: var(--navy); }
 
-.mc { position: relative; display: grid; grid-template-columns: 280px minmax(0, 1fr) 320px; height: max(600px, calc(100dvh - var(--top-h) - 170px)); border-top: 1px solid var(--line); background: #fff; overflow: hidden; }
+.mc { position: relative; display: grid; grid-template-columns: 300px minmax(0, 1fr) 320px; height: max(600px, calc(100dvh - var(--top-h) - 170px)); border-top: 1px solid var(--line); background: #fff; overflow: hidden; }
 
 /* ── 왼쪽 방 목록 ── */
 .mc-left { display: flex; flex-direction: column; gap: 12px; padding: 16px 14px 20px; overflow-y: auto; background: var(--bg); border-right: 1px solid var(--line); scrollbar-width: thin; }
@@ -14,13 +14,14 @@
 .mc-roombtn:hover { background: var(--hover); }
 .mc-roombtn[aria-current="true"] { background: var(--coral-hover); box-shadow: inset 0 0 0 2px var(--coral); }
 .mc-roombtn-t { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
-.mc-roombtn-top { display: flex; justify-content: space-between; gap: 6px; }
+.mc-roombtn-top { display: flex; align-items: flex-start; gap: 6px; }
+.mc-roombtn-top small { margin-left: auto; }
 .mc-roombtn-top b { font-size: 14.5px; font-weight: 900; word-break: keep-all; overflow-wrap: anywhere; }
 .mc-roombtn-top small { font-size: 11.5px; color: var(--sub); font-weight: 700; flex: none; }
 .mc-roombtn-meta, .mc-roombtn-last { font-size: 12.5px; color: var(--sub); font-weight: 700; word-break: keep-all; overflow-wrap: anywhere; }
 .mc-roombtn-last { color: #4a5668; }
-.mc-roombtn-next { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; margin-top: 3px; padding: 3px 8px; border-radius: 8px; background: #fff; box-shadow: inset 0 0 0 1px var(--line-2); font-size: 11.5px; font-weight: 800; color: var(--coral-ink); max-width: 100%; word-break: keep-all; }
-.mc-roombtn .mt-badge { align-self: center; }
+.mc-roombtn-next { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; margin-top: 3px; padding: 3px 8px; border-radius: 8px; background: #fff; box-shadow: inset 0 0 0 1px var(--line-2); font-size: 11.5px; font-weight: 800; color: var(--coral-ink); max-width: 100%; white-space: nowrap; }
+.mc-roombtn .mt-badge { min-width: 20px; height: 20px; font-size: 11.5px; }
 .mc-type { display: inline-block; margin-right: 6px; padding: 1px 6px; border-radius: 6px; background: #e6eeff; color: #2456c9; font-size: 11.5px; font-weight: 900; }
 .mc-type[data-type="크루"] { background: var(--green-tint); color: var(--green-ink); }
 .mc-type[data-type="대회"] { background: #efe8ff; color: #5b34c7; }
@@ -39,12 +40,13 @@
 .mc-sec-head h3 { font-size: 14.5px; font-weight: 900; }
 .mc-sec-head small { font-size: 12px; color: var(--sub); font-weight: 700; }
 .mc-other { display: flex; flex-direction: column; gap: 2px; }
-.mc-orow { display: flex; align-items: center; gap: 10px; padding: 8px 6px; border-radius: 14px; }
+.mc-orow { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; grid-template-areas: "ic name go" "ic meta meta"; align-items: center; gap: 1px 10px; width: 100%; padding: 8px 8px; border-radius: 14px; text-align: left; }
+.mc-orow > .mc-ric { grid-area: ic; }
+.mc-orow:hover { background: #fff; }
 .mc-orow[data-on] { background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); }
-.mc-orow-t { display: flex; flex-direction: column; min-width: 0; flex: 1; }
-.mc-orow-t b { font-size: 13.5px; font-weight: 900; word-break: keep-all; overflow-wrap: anywhere; }
-.mc-orow-t small { font-size: 12px; color: var(--sub); font-weight: 700; word-break: keep-all; overflow-wrap: anywhere; }
-.mc-orow .ui-btn { min-height: 36px; padding: 0 10px; flex: none; }
+.mc-orow-name { grid-area: name; font-size: 13.5px; font-weight: 900; word-break: keep-all; }
+.mc-orow-meta { grid-area: meta; font-size: 12px; color: var(--sub); font-weight: 700; word-break: keep-all; }
+.mc-orow-go { grid-area: go; padding: 3px 9px; border-radius: 8px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); font-size: 12px; font-weight: 900; color: var(--navy); white-space: nowrap; }
 .mc-find { display: flex; align-items: center; gap: 6px; min-height: 42px; padding: 0 12px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); color: var(--sub); }
 .mc-find input { flex: 1; min-width: 0; min-height: 40px; border: 0; background: none; outline: none; font-size: 14px; color: var(--navy); }
 .mc-find:focus-within { box-shadow: inset 0 0 0 2px var(--coral); }
@@ -216,16 +218,17 @@
 
 /* 1440 아래: 방 정보 접고 "정보" 버튼(오른쪽에서 밀려 나옴) */
 @media (max-width: 1439px) {
-  .mc { grid-template-columns: 280px minmax(0, 1fr); }
+  .mc { grid-template-columns: 300px minmax(0, 1fr); }
   .mc-infobtn { display: inline-flex; }
-  .mc-info { position: absolute; z-index: 5; top: 0; right: 0; bottom: 0; width: 340px; max-width: 100%; box-shadow: var(--shadow-pop); visibility: hidden; transform: translateX(100%); transition: transform .18s ease, visibility .18s; }
-  .mc-info[data-open] { visibility: visible; transform: none; }
+  .mc-info { position: absolute; z-index: 5; top: 0; right: 0; bottom: 0; width: 340px; max-width: 100%; box-shadow: var(--shadow-pop); display: none; }
+  .mc-info[data-open] { display: flex; }
   .mc-info-head { display: flex; }
   .mc[data-info] .mc-scrim { display: block; position: absolute; inset: 0; z-index: 4; background: rgba(15, 26, 43, .25); }
 }
 /* 1100 아래: 2칸, 방 정보는 폭 60% 시트 */
+@media (max-width: 1279px) { .mc { grid-template-columns: 280px minmax(0, 1fr); } }
 @media (max-width: 1099px) {
-  .mc { grid-template-columns: 260px minmax(0, 1fr); }
+  .mc { grid-template-columns: 280px minmax(0, 1fr); }
   .mc-head { padding: 16px 20px 0; }
   .mc-info { width: max(60%, 340px); }
 }
