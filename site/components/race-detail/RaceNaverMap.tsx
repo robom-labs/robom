@@ -79,6 +79,18 @@ export function kmMarks(line: readonly (readonly [number, number])[], every: num
 const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
 const tag = (cls: string, text: string) => `<div class="rdm-tag ${cls}">${escapeHtml(text)}</div>`;
 
+/** 표시 하나의 실제 크기(px)를 재서 가운데를 그 자리에 맞춘다(넘쳐 보이지 않게). */
+function measure(html: string) {
+  const box = document.createElement("div");
+  box.style.cssText = "position:absolute;left:-9999px;top:0;visibility:hidden";
+  box.innerHTML = html;
+  document.body.append(box);
+  const node = box.firstElementChild as HTMLElement | null;
+  const size = node ? { w: node.offsetWidth, h: node.offsetHeight } : { w: 0, h: 0 };
+  box.remove();
+  return size;
+}
+
 type Props = {
   label: string;
   /** 지도를 못 쓸 때 보여 줄 SVG 지도. */
@@ -121,8 +133,7 @@ export function RaceNaverMap(props: Props) {
     const overlays: Overlay[] = [];
     let map: MapInstance;
     let alive = true;
-    // 표시는 CSS(.rdm-tag)로 가운데를 맞추므로 기준점은 왼쪽 위(0,0)다.
-    const icon = (content: string) => ({ content, anchor: new maps.Point(0, 0) });
+    const icon = (content: string) => { const { w, h } = measure(content); return { content, anchor: new maps.Point(w / 2, h / 2) }; };
     try {
       const first = current.mode === "course" ? current.course.line[0] : [current.center.lat, current.center.lng] as const;
       map = new maps.Map(canvas, { center: new maps.LatLng(first[0], first[1]), zoom: current.mode === "course" ? 13 : 12, scaleControl: false, zoomControl: false });

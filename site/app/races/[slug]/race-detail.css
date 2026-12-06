@@ -101,8 +101,8 @@
 .rd-elev-fill { fill: rgba(243, 95, 70, .12); }
 .rd-elev-line { fill: none; stroke: var(--coral); stroke-width: 2.5; }
 .rd-elev-axis { fill: var(--sub); font-size: 12px; font-weight: 700; }
-.rd-start-map { position: relative; height: 300px; border-radius: 18px; overflow: hidden; background: #eef3f7; }
-.rd-start-map > .rdm { height: 100%; }
+.rd-start-map { position: relative; }
+.rd-start-map > .rdm { height: 300px; border-radius: 18px; overflow: hidden; background: #eef3f7; }
 .rd-start-label { position: absolute; left: 14px; top: 14px; display: grid; gap: 1px; max-width: calc(100% - 28px); padding: 10px 14px; border-radius: 14px; background: #fff; box-shadow: var(--shadow-lift); }
 .rd-start-label span { color: var(--green-ink); font-size: 11.5px; font-weight: 900; }
 .rd-start-label b { font-size: 15px; font-weight: 900; letter-spacing: -.02em; overflow-wrap: anywhere; }
@@ -114,12 +114,12 @@
 
 /* 네이버 지도(코스 선·출발 장소). 못 쓰면 안의 SVG 대체 지도가 보인다. */
 .rdm { position: relative; height: 100%; }
-.rd-course-map .rdm { height: 320px; }
+.rd-course-map .rdm { height: 320px; overflow: hidden; }
 .rdm > svg, .rdm > .kmap { width: 100%; height: 100%; }
 /* 네이버 지도가 상자에 position: relative 를 넣으므로 크기를 직접 준다. */
 .rdm-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .rdm-canvas[hidden] { display: none; }
-.rdm-tag { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 24px; padding: 0 8px; border-radius: 999px; background: #fff; color: var(--navy); font: 900 12px/1 var(--font); white-space: nowrap; box-shadow: 0 2px 6px rgba(29, 48, 71, .25); transform: translate(-50%, -50%); }
+.rdm-tag { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 24px; padding: 0 8px; border-radius: 999px; background: #fff; color: var(--navy); font: 900 12px/1 var(--font); white-space: nowrap; box-shadow: 0 2px 6px rgba(29, 48, 71, .25); }
 .rdm-km { min-width: 24px; height: 24px; padding: 0 4px; border: 2px solid var(--coral); font-family: var(--font-num); font-style: italic; font-size: 13px; }
 .rdm-start { background: var(--green-ink); color: #fff; }
 .rdm-end { background: var(--navy); color: #fff; }
@@ -336,7 +336,7 @@
   .rd-facts-sparse .rd-facts-ic { display: inline-flex; }
   .rd-facts-sparse .ui-btn { width: 100%; }
   .rd-card-pad { padding: 18px 18px 0; }
-  .rd-start-map { height: 240px; }
+  .rd-start-map > .rdm { height: 240px; }
   .rd-course-actions .ui-btn { flex: 1 1 100%; }
   .rd-wx-grid { gap: 4px; }
   .rd-wx-cell { height: 30px; border-radius: 8px; }
