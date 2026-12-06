@@ -36,7 +36,7 @@ export async function checkRaceDetail({ page, width, open, noOverflow, axe, race
     const visibleCtas = page.locator(".rd-cta:visible");
     assert.equal(await visibleCtas.count(), 1, `${name}: 보이는 주 버튼 하나`);
     const cta = visibleCtas.first();
-    assert.equal(await cta.evaluate((node) => node.classList.contains(phone ? "rd-cta--dock" : "rd-cta--hero")), true, `${name}: 주 버튼 자리`);
+    assert.equal(await cta.evaluate((node, cls) => node.classList.contains(cls), phone ? "rd-cta--dock" : "rd-cta--hero"), true, `${name}: 주 버튼 자리`);
     assert.match(await cta.innerText(), new RegExp(want.label), `${name}: 주 버튼 말`);
     if (want.kind === "link") assert.equal(await cta.getAttribute("href"), want.href, `${name}: 접수는 공식 사이트로`);
     else {

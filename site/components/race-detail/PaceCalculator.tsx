@@ -81,7 +81,7 @@ export function PaceCalculator({ distances }: { distances: readonly PaceDistance
             <p><small>목표 기록</small><b className="num">{clock(goal)}</b></p>
             <p><small>평균 페이스</small><b className="num rd-pace-pace">{clock(pace)}<em>/km</em></b></p>
           </div>
-          <div className="rd-pace-table">
+          <div className="rd-pace-table" tabIndex={0} role="region" aria-label={`${dist.label} 구간별 통과 시각`}>
             <table className="ui-table">
               <caption className="sr-only">{dist.label} 목표 {clock(goal)} 구간별 통과 시각</caption>
               <thead><tr><th scope="col">구간</th><th scope="col" className="r">페이스</th><th scope="col" className="r">통과</th></tr></thead>
