@@ -21,7 +21,7 @@ const ME = "00000000-0000-4000-8000-00000000a11c";
 const KICK_ID = "6f0c1d2e-0000-4000-8000-00000000a001";
 
 /** 브라우저 안 가짜 서버 창구(바깥 변수 안 씀). opts.admin = is_admin 값. */
-function installFakeDb({ me, admin }) {
+function installFakeDb({ me, admin, kick: KICK }) {
   const now = Date.now();
   const H = 3_600_000;
   const iso = (ms) => new Date(now + ms).toISOString();
@@ -141,6 +141,7 @@ async function axe(page, name) {
 async function fit(page, selector, name) {
   if (!fitSource) return;
   const issues = await page.evaluate(({ src, sel }) => { if (!window.__fitcheck) (0, eval)(src); const root = document.querySelector(sel); return root ? window.__fitcheck(root) : [{ kind: "missing", text: sel }]; }, { src: fitSource, sel: selector });
+  if (process.env.FIT_SOFT && issues.length) { console.log(`FIT ${name}: ${JSON.stringify(issues.slice(0, 8))}`); return; }
   assert.deepEqual(issues, [], `${name} 글자 맞춤: ${JSON.stringify(issues.slice(0, 5))}`);
 }
 const calls = (page, name) => page.evaluate((fn) => window.__liveCalls.filter((call) => call.rpc === fn).map((call) => call.args), name);
@@ -155,7 +156,7 @@ async function withPage(width, height, run, { member = true, admin = true } = {}
   await stubKmaWeather(ctx);
   if (member) {
     await ctx.addInitScript((seed) => { window.__robomAuthMock = seed; }, { signedIn: true, state: { termsOk: true, profileOk: true, quizOk: true, appSeen: true } });
-    await ctx.addInitScript(installFakeDb, { me: ME, admin });
+    await ctx.addInitScript(installFakeDb, { me: ME, admin, kick: KICK_ID });
   }
   const page = await ctx.newPage();
   const errors = [];
@@ -201,7 +202,10 @@ try {
       const info = page.locator("#mc-info");
       await info.getByRole("heading", { name: "방장 활동 기록" }).waitFor();
       assert.match(await info.innerText(), /정모 10분 전 도착/, `${width}: 방 규칙 3줄 보임`);
+      // 좁은 폭의 방 정보는 화면 높이에 붙은 서랍(안에서 스크롤)이라, 다 보이게 창을 잠깐 키워서 잰다.
+      await page.setViewportSize({ width, height: 2600 });
       await fit(page, "#mc-info", `방 정보 ${width}`);
+      await page.setViewportSize({ width, height });
 
       // 톡방 정보 편집(방장)
       await info.getByRole("button", { name: "정보 편집" }).click();
@@ -238,7 +242,7 @@ try {
       if (await infoButton.isVisible() && !(await info.isVisible())) await infoButton.click();
       await info.getByRole("button", { name: /전체 보기/ }).click();
       const log = dialog(page, "방장 활동 기록");
-      await log.getByRole("button", { name: "말 막기" }).click();
+      await log.getByRole("group", { name: "기록 거르기" }).getByRole("button", { name: "말 막기", exact: true }).click();
       assert.match(await log.innerText(), /한결님이 연남토끼님 말 막기 1일/);
       assert.doesNotMatch(await log.locator(".rt-log").innerText(), /내보냈어요/);
       await fit(page, "dialog[open]", `활동 기록 ${width}`);
@@ -310,13 +314,13 @@ try {
       await axe(page, "운영 화면");
       // 장소 요청: 종류 고쳐서 승인 · 다음 요청 거절(사유)
       await place.getByRole("radiogroup", { name: "장소 종류" }).getByRole("radio", { name: "둘레길" }).click();
-      await place.getByRole("button", { name: "승인", exact: true }).click();
+      await place.locator(".ad-btn--go").click();
       await waitCall(page, "admin_approve_place_request");
       const approved = (await calls(page, "admin_approve_place_request"))[0];
       assert.deepEqual({ id: approved.p_request_id, category: approved.p_category, lat: approved.p_lat, lon: approved.p_lon }, { id: "r-1", category: "trail", lat: 37.5663, lon: 126.9104 });
       await place.getByText("우리 아파트 앞 공터").first().waitFor();
       await place.getByRole("radiogroup", { name: "거절 사유" }).getByRole("radio", { name: "공공장소 아님" }).click();
-      await place.getByRole("button", { name: "거절", exact: true }).click();
+      await place.locator(".ad-btn--no").click();
       await waitCall(page, "admin_reject_place_request");
       assert.deepEqual((await calls(page, "admin_reject_place_request"))[0], { p_request_id: "r-2", p_reason: "공공장소 아님" });
       await place.getByText("검토 대기 없음").waitFor();

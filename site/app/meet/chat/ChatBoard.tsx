@@ -730,7 +730,7 @@ export function ChatBoard() {
             roomId={room.id}
             db={live ? live.db : null}
             isManager={isLeader}
-            preview={live ? [] : previewLog(renderNow, leaderName(room), ME)}
+            preview={live ? [] : previewLog(leaderName(room), ME)}
             reloadKey={logReload}
             onReport={(line: RoomActionLine) => setReportAction({ id: line.id, sentence: actionSentence(line), when: stampWord(line.createdAt) })}
           />
@@ -1023,7 +1023,7 @@ export function ChatBoard() {
           onClose={() => setBansOpen(false)}
           roomId={room.id}
           db={live ? live.db : null}
-          preview={live ? [] : previewBans(renderNow)}
+          preview={live ? [] : previewBans()}
           onLifted={(ban) => { if (live) setLogReload((n) => n + 1); else addSys(room.id, `${ME}님이 ${ban.nickname}님 내보내기 해제`); }}
         />
       )}

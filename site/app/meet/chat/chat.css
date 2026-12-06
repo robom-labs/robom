@@ -325,7 +325,7 @@
 .rt-join-h b { font-size: 15px; font-weight: 900; }
 .rt-join-h small { font-size: 12.5px; font-weight: 700; color: var(--sub); }
 .rt-join-list { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.rt-join-list li { display: flex; align-items: center; gap: 9px; min-height: 38px; padding: 0 12px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); font-size: 14px; font-weight: 700; }
+.rt-join-list li { text-wrap: balance; display: flex; align-items: center; gap: 9px; min-height: 38px; padding: 0 12px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); font-size: 14px; font-weight: 700; }
 .rt-join-list--info { margin-bottom: 10px; }
 .rt-ban { display: flex; flex-direction: column; gap: 12px; }
 .rt-tblwrap { overflow-x: auto; }
@@ -336,7 +336,7 @@
 .rt-tbl tr[data-off] td { color: #6b7789; }
 .rt-tbl .rt-end { text-align: right; }
 .rt-rs { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 8px; background: var(--coral-tint); color: var(--coral-ink); font-size: 12px; font-weight: 900; }
-.rt-tbl tr[data-off] .rt-rs { background: #f1ece8; color: #6b7789; }
+.rt-tbl tr[data-off] .rt-rs { background: #f1ece8; color: #4d5b6f; }
 .rt-done { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 900; color: var(--green-ink); }
 .rt-empty { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 96px; margin: 0; color: var(--sub); font-size: 14px; font-weight: 700; }
 .rt-ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; padding: 12px 14px; border-radius: 14px; box-shadow: inset 0 0 0 1.5px #f6d9d1; }
@@ -351,7 +351,7 @@
 .rt-ic[data-k="m"] { background: #fff4d6; color: #8a5a00; }
 .rt-ic[data-k="l"] { background: #e3f7ec; color: var(--green-ink); }
 .rt-lt { min-width: 0; }
-.rt-lt b { display: block; font-size: 13.5px; font-weight: 900; letter-spacing: -.02em; line-height: 1.4; }
+.rt-lt b { display: block; font-size: 13.5px; font-weight: 900; letter-spacing: -.02em; line-height: 1.4; text-wrap: balance; }
 .rt-lt small { display: block; margin-top: 2px; font-size: 12px; font-weight: 700; color: var(--sub); line-height: 1.45; }
 .rt-lt em { font-style: normal; color: var(--coral-ink); font-weight: 900; }
 .rt-rep { display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 9px; border: 0; border-radius: 9px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); font: inherit; font-size: 12.5px; font-weight: 900; color: #44546a; white-space: nowrap; cursor: pointer; }
