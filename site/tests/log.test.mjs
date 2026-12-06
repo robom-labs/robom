@@ -96,7 +96,7 @@ test("기록 상세는 빵부스러기·200m 가린 지도·숫자·목표·1km�
     assert.equal(count(visible, "ui-btn--primary"), 2, `${path}: 코랄`);
     assert.equal(count(text, "공유 카드 만들기"), 2, `${path}: 공유 버튼`);
     // 잠긴 카드는 하나
-    assert.equal(count(visible, 'class="ui-card rd-deep"'), 1, `${path}: 프리미엄 카드`);
+    assert.equal(count(visible, 'class="ui-card lgd-deep"'), 1, `${path}: 프리미엄 카드`);
     // 오른쪽 칸 순서: 코치 → 날씨 → 신발 → 출처
     const order = ["코치 한마디", "그때 날씨", "신발", "기록 출처"].map((word) => text.indexOf(word));
     assert.ok(order.every((at, i) => at > 0 && (i === 0 || at > order[i - 1])), `${path}: 오른쪽 순서 ${order}`);

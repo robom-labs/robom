@@ -138,21 +138,21 @@ try {
     await open(page, logRoutes[0]);
     if (wide) {
       // 그래프 위를 움직이면 지도 점·숫자가 따라간다
-      const before = await page.locator(".rd-map-now").evaluate((node) => node.textContent);
-      const plot = page.locator('.rd-chart[data-k="pace"] .rd-plot');
+      const before = await page.locator(".lgd-map-now").evaluate((node) => node.textContent);
+      const plot = page.locator('.lgd-chart[data-k="pace"] .lgd-plot');
       await plot.scrollIntoViewIfNeeded();
       const box = await plot.boundingBox();
       await page.mouse.move(box.x + box.width * 0.9, box.y + box.height / 2);
-      await page.waitForFunction((prev) => document.querySelector(".rd-map-now")?.textContent !== prev, before, { timeout: 5000 }).catch(() => {});
-      assert.notEqual(await page.locator(".rd-map-now").evaluate((node) => node.textContent), before, `${width}: 따라가기`);
-      await page.locator('.rd-table tbody th button:has-text("1")').first().click();
-      assert.match(await page.locator(".rd-map-now").innerText(), /0\.5/, `${width}: 1km 줄 → 지도`);
+      await page.waitForFunction((prev) => document.querySelector(".lgd-map-now")?.textContent !== prev, before, { timeout: 5000 }).catch(() => {});
+      assert.notEqual(await page.locator(".lgd-map-now").evaluate((node) => node.textContent), before, `${width}: 따라가기`);
+      await page.locator('.lgd-table tbody th button:has-text("1")').first().click();
+      assert.match(await page.locator(".lgd-map-now").innerText(), /0\.5/, `${width}: 1km 줄 → 지도`);
     }
     step("공유 창");
     // 공유 카드 창
     await page.locator(".ui-btn--primary:visible").click();
     const dialog = page.locator("dialog[open]");
-    await dialog.locator("#rd-share-title").waitFor();
+    await dialog.locator("#lgd-share-title").waitFor();
     assert.equal(await dialog.locator(".ui-btn--primary").count(), 1, `${width}: 창의 코랄 하나`);
     await dialog.locator('button:has-text("평균 페이스")').click();
     assert.equal(await dialog.locator('button:has-text("평균 페이스")').getAttribute("aria-pressed"), "false");
