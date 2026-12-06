@@ -59,7 +59,7 @@ export function TempPill({ value, big = false, label = false }: { value: number;
 
 export function Avatar({ name, size = 32 }: { name: string; size?: number }) {
   const runner = runnerOf(name);
-  return <span className="mt-ava" style={{ width: size, height: size, background: runner.color, fontSize: Math.round(size * 0.42) }} aria-hidden="true">{runner.initial}</span>;
+  return <span className="mt-ava" style={{ width: size, height: size, background: runner.color, fontSize: Math.max(12, Math.round(size * 0.42)) }} aria-hidden="true">{runner.initial}</span>;
 }
 
 const WEEKEND = new Set(["토", "일"]);
@@ -133,8 +133,8 @@ export function MiniMap({ place, spot, height = 132 }: { place: Place; spot: str
         <circle cx="0" cy="-22" r="4.6" fill="#fff" />
       </g>
       <g transform="translate(12 112)">
-        <rect width={Math.min(200, 26 + spot.length * 12.5)} height="20" rx="10" fill="#fff" />
-        <text x="12" y="14" fontSize="11.5" fontWeight="800" fill="#1d3047">{spot}</text>
+        <rect width={Math.min(200, 28 + spot.length * 13.5)} height="20" rx="10" fill="#fff" />
+        <text x="12" y="14" fontSize="12.5" fontWeight="800" fill="#1d3047">{spot}</text>
       </g>
     </svg>
   );

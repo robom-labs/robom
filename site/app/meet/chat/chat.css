@@ -4,7 +4,7 @@
 .mc-uihead { margin-bottom: 14px; align-items: center; }
 .mc-uihead .ui-head-meta b { color: var(--navy); }
 
-.mc { position: relative; display: grid; grid-template-columns: 300px minmax(0, 1fr) 320px; height: max(600px, calc(100dvh - var(--top-h) - 170px)); border-top: 1px solid var(--line); background: #fff; overflow: hidden; }
+.mc { position: relative; display: grid; grid-template-columns: 300px minmax(0, 1fr) 320px; height: max(600px, calc(100dvh - var(--top-h) - 170px)); border-top: 1px solid var(--line); background: #fff; }
 
 /* ── 왼쪽 방 목록 ── */
 .mc-left { display: flex; flex-direction: column; gap: 12px; padding: 16px 14px 20px; overflow-y: auto; background: var(--bg); border-right: 1px solid var(--line); scrollbar-width: thin; }
@@ -17,12 +17,12 @@
 .mc-roombtn-top { display: flex; align-items: flex-start; gap: 6px; }
 .mc-roombtn-top small { margin-left: auto; }
 .mc-roombtn-top b { font-size: 14.5px; font-weight: 900; word-break: keep-all; overflow-wrap: anywhere; }
-.mc-roombtn-top small { font-size: 11.5px; color: var(--sub); font-weight: 700; flex: none; }
+.mc-roombtn-top small { font-size: 12px; color: var(--sub); font-weight: 700; flex: none; }
 .mc-roombtn-meta, .mc-roombtn-last { font-size: 12.5px; color: var(--sub); font-weight: 700; word-break: keep-all; overflow-wrap: anywhere; }
 .mc-roombtn-last { color: #4a5668; }
-.mc-roombtn-next { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; margin-top: 3px; padding: 3px 8px; border-radius: 8px; background: #fff; box-shadow: inset 0 0 0 1px var(--line-2); font-size: 11.5px; font-weight: 800; color: var(--coral-ink); max-width: 100%; white-space: nowrap; }
-.mc-roombtn .mt-badge { min-width: 20px; height: 20px; font-size: 11.5px; }
-.mc-type { display: inline-block; margin-right: 6px; padding: 1px 6px; border-radius: 6px; background: #e6eeff; color: #2456c9; font-size: 11.5px; font-weight: 900; }
+.mc-roombtn-next { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; margin-top: 3px; padding: 3px 8px; border-radius: 8px; background: #fff; box-shadow: inset 0 0 0 1px var(--line-2); font-size: 12px; font-weight: 800; color: var(--coral-ink); max-width: 100%; white-space: nowrap; }
+.mc-roombtn .mt-badge { min-width: 20px; height: 20px; font-size: 12px; }
+.mc-type { display: inline-block; margin-right: 6px; padding: 1px 6px; border-radius: 6px; background: #e6eeff; color: #2456c9; font-size: 12px; font-weight: 900; }
 .mc-type[data-type="크루"] { background: var(--green-tint); color: var(--green-ink); }
 .mc-type[data-type="대회"] { background: #efe8ff; color: #5b34c7; }
 .mc-type[data-type="지역"] { background: #fff3d6; color: #7a5200; }
@@ -62,7 +62,7 @@
 .mc-chat-t { min-width: 0; flex: 1; }
 .mc-chat-t h2 { font-size: 18px; font-weight: 900; letter-spacing: -.03em; word-break: keep-all; overflow-wrap: anywhere; }
 .mc-chat-t p { margin-top: 2px; font-size: 12.5px; font-weight: 700; color: var(--sub); }
-.mc-previewtag { margin-left: 8px; padding: 1px 7px; border-radius: 6px; background: #f4f1ee; color: var(--navy); font-size: 11.5px; font-weight: 900; }
+.mc-previewtag { margin-left: 8px; padding: 1px 7px; border-radius: 6px; background: #f4f1ee; color: var(--navy); font-size: 12px; font-weight: 900; }
 .mc-infobtn { display: none; }
 .mc-pin { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 16px 0; padding: 8px 8px 8px 14px; border-radius: 14px; background: #fff; box-shadow: var(--shadow); font-size: 13.5px; }
 .mc-pin-tag { display: inline-flex; align-items: center; gap: 4px; color: var(--coral-ink); font-weight: 900; font-size: 12.5px; flex: none; }
@@ -72,7 +72,8 @@
 .mc-pin-go b { color: var(--navy); }
 .mc-pin .ui-btn { flex: none; min-height: 38px; }
 
-.mc-log { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 14px; padding: 16px 18px 20px; scrollbar-width: thin; }
+.mc-log { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 16px 18px 20px; scrollbar-width: thin; }
+.mc-list { display: flex; flex-direction: column; gap: 14px; }
 .mc-log:focus-visible { outline-offset: -3px; }
 .mc-day { display: flex; align-items: center; gap: 12px; color: var(--sub); font-size: 12.5px; font-weight: 800; }
 .mc-day::before, .mc-day::after { content: ""; flex: 1; height: 1px; background: var(--line); }
@@ -82,10 +83,10 @@
 .mc-body { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; max-width: min(560px, 82%); }
 .mc-who { display: flex; align-items: center; gap: 6px; font-size: 13px; }
 .mc-who b { font-weight: 900; }
-.mc-host, .mc-me { padding: 1px 6px; border-radius: 6px; background: var(--navy); color: #fff; font-size: 11px; font-weight: 900; margin-left: 4px; }
+.mc-host, .mc-me { padding: 1px 6px; border-radius: 6px; background: var(--navy); color: #fff; font-size: 12px; font-weight: 900; margin-left: 4px; }
 .mc-me { background: var(--coral-tint); color: var(--coral-ink); }
 .mc-bubble { padding: 10px 14px; border-radius: 4px 18px 18px 18px; background: #f6f2ee; font-size: 15px; line-height: 1.55; overflow-wrap: anywhere; }
-.mc-time { font-size: 11.5px; color: var(--sub); font-weight: 700; }
+.mc-time { font-size: 12px; color: var(--sub); font-weight: 700; }
 .mc-mask { display: inline-flex; align-items: center; gap: 3px; margin: 0 2px; padding: 1px 7px; border-radius: 7px; background: #e9f0ff; color: var(--blue-ink); font-weight: 800; vertical-align: 1px; }
 .mc-mask .num { font-size: 15px; }
 .mc-note { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 800; color: var(--blue-ink); }

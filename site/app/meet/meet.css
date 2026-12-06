@@ -10,11 +10,11 @@
 
 /* ── 얼굴·날짜 칸 ── */
 .mt-ava { display: inline-grid; place-items: center; flex: none; border-radius: 50%; color: #fff; font-weight: 900; box-shadow: 0 0 0 2px #fff; }
-.mt-date { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; flex: none; width: 54px; height: 60px; border-radius: 14px; background: #4d5b6f; color: #fff; line-height: 1.1; }
+.mt-date { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; flex: none; width: 60px; height: 68px; border-radius: 14px; background: #4d5b6f; color: #fff; line-height: 1.1; }
 .mt-date[data-weekend] { background: var(--coral-strong); }
-.mt-date small { font-size: 10.5px; font-weight: 800; }
+.mt-date small { font-size: 12px; font-weight: 800; }
 .mt-date b { font-size: 26px; margin: 1px 0; }
-.mt-date--sm { width: 44px; height: 48px; border-radius: 12px; }
+.mt-date--sm { width: 50px; height: 54px; border-radius: 12px; }
 .mt-date--sm b { font-size: 21px; }
 
 /* ── 칩 ── */
@@ -24,7 +24,7 @@
 .mt-chip--pace { background: #eef3ff; box-shadow: none; color: var(--blue-ink); font-size: 14px; }
 .mt-chip--where { background: #eef3ff; box-shadow: none; color: var(--blue-ink); min-height: 22px; font-size: 12px; }
 .mt-rain { display: inline-flex; align-items: center; gap: 5px; min-height: 26px; padding: 0 9px; border-radius: 8px; background: #e8eef4; color: #34506e; font-size: 12.5px; font-weight: 800; white-space: nowrap; }
-.mt-rain small { font-weight: 700; color: #4d6580; }
+.mt-rain small { font-size: 12px; font-weight: 700; color: #4d6580; }
 .mt-badge { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--coral-strong); color: #fff; font-size: 12px; font-weight: 900; flex: none; }
 
 /* ── 참석 버튼: 흰 바탕 산호 테두리 / 참석함 초록 ── */

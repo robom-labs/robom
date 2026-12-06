@@ -59,7 +59,7 @@ export function ChatBoard() {
   const [leaveOpen, setLeaveOpen] = useState(false);
   const [limitFor, setLimitFor] = useState<string | null>(null);
 
-  const logRef = useRef<HTMLOListElement>(null);
+  const logRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const infoCloseRef = useRef<HTMLButtonElement>(null);
 
@@ -300,9 +300,9 @@ export function ChatBoard() {
         </div>
       )}
 
-      <ol className="mc-log" ref={logRef} role="log" aria-label={`${room.name} 대화`} tabIndex={0}>
-        {items.map(renderItem)}
-      </ol>
+      <div className="mc-log" ref={logRef} role="log" aria-label={`${room.name} 대화`} tabIndex={0}>
+        <ol className="mc-list">{items.map(renderItem)}</ol>
+      </div>
 
       {joined ? (
         <div className="mc-compose">
