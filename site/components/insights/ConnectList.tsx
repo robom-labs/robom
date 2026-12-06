@@ -73,7 +73,7 @@ export function ConnectList({ onQr }: { onQr: (title: string, where: string) => 
             actions = <><button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => toast("가민이 새 달리기를 보내 주면 자동으로 들어옴")}>지금 가져오기</button><button type="button" className="ui-btn ui-btn--quiet ui-btn--sm" onClick={stopGarmin}>연결 끊기</button></>;
           } else if (!GARMIN_CLIENT_ID) {
             status = "가민 승인 대기 · 오픈하면 알림";
-            actions = <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => toast("가민 연결이 열리면 알림")}>{PREMIUM_NOTIFY}</button>;
+            actions = <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => onQr("가민 연결 · 열리면 알림", "설정 › 기록·연결")}>{PREMIUM_NOTIFY}</button>;
           } else {
             status = "가민 로그인 · 새 달리기부터 자동";
             actions = <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={connectGarmin} disabled={garminBusy}>가민 연결</button>;

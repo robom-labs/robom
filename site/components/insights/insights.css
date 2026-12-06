@@ -314,6 +314,6 @@
 .ins-gcb p { color: var(--sub); font-size: 15px; font-weight: 700; }
 
 
-/* 내 정보 접힌 배치(태블릿·폰)에서 실력 카드 자리: 내 목표 바로 뒤 */
+/* 내 정보: 실력 카드는 오른쪽 시즌 아래(보드 PcMe). 접힌 배치(태블릿·폰)에서도 시즌 바로 뒤 */
 @media (max-width: 1099px) { .me-b-skill { order: 3; } }
-@media (max-width: 767px) { .me-b-skill { order: 4; } }
+@media (max-width: 767px) { .me-b-skill { order: 5; } }

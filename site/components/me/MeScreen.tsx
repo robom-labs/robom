@@ -290,7 +290,6 @@ export function MeScreen() {
         <div className="me-l">
           <div className="me-b me-b-next"><NextUp /></div>
           <div className="me-b me-b-goal"><GoalCard /></div>
-          <div className="me-b me-b-skill"><SkillCard /></div>
           <div className="me-b me-b-badges"><BadgeBoard /></div>
           <div className="me-b me-b-bests"><BestsCard /></div>
           <div className="me-pair">
@@ -300,6 +299,7 @@ export function MeScreen() {
         </div>
         <div className="me-r">
           <div className="me-b me-b-season"><SeasonCard /></div>
+          <div className="me-b me-b-skill"><SkillCard /></div>
           <div className="me-b me-b-detail"><BadgeDetail /></div>
           <div className="me-b me-b-shoes"><ShoesCard /></div>
           <div className="me-b me-b-devs"><DevicesCard /></div>
