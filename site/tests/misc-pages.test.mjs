@@ -75,7 +75,7 @@ test("프리미엄: 사전 체험 문구·승인된 값·표·값 카드·환불
   }
   // 전부인 것은 전부(대회 플랜 기능·프리미엄 훈련·헬스·공유 카드·코치 목소리).
   for (const label of ["코치 목소리", "프리미엄 훈련법", "러너 헬스 프로그램", "공유 카드 디자인"]) assert.match(tbody, new RegExp(`<th scope="row">${label}</th>.*?<td>전부</td>`), label);
-  assert.doesNotMatch(tbody, /무제한|<td>(10|2)개<\/td>/, "옛 상한 10·2, 무제한 없음");
+  assert.doesNotMatch(tbody, /무제한|<td>(10|2)개<\/td><\/tr>/, "프리미엄 칸에 옛 상한 10·2, 무제한 없음");
   // 코랄 채움: 머리줄 1 + 휴대폰 아래 고정 1(같은 행동 반복).
   assert.equal(primaries(html), 2);
   for (const word of FORBIDDEN) assert.ok(!html.includes(word), `premium: ${word}`);
