@@ -1,7 +1,7 @@
 "use client";
 // 첫 화면 히어로 오른쪽 "내 동네 러닝 점수" 카드(LAYOUT_MAP §15). 고른 동네의 진짜 예보로 비 한 줄·점수·좋은 시간 띠·옷차림 한마디를 보여 준다.
 // 그림은 오늘 화면과 같은 그린 하늘(사람 없음). 서울만 탑이 있고 다른 동네는 탑 없는 같은 꼴.
-import { DEFAULT_REGION_KEY } from "@/data/regions";
+import { NATION_KEY, REGION_EXAMPLES, isNation } from "@/data/regions";
 import { setRegion, useRegion } from "@/lib/region-store";
 import { GRADE, outfitList, rainLine, rangeLabel, seedOf, skyKind, skyWord, topWindows, windWord, pmWord } from "@/lib/today-model";
 import { useKoreaClock } from "@/lib/use-today";
@@ -12,8 +12,10 @@ import { UtilIcon } from "../nav-icons";
 import { openOverlay } from "../shell/overlay-bus";
 import { bandLabel, ScoreBand, ScoreGauge, SkyScene } from "../sky/Sky";
 import { A } from "../ui/A";
+import { RegionPick } from "../region/RegionPick";
 
-const QUICK = [DEFAULT_REGION_KEY, "부산 해운대구", "대구 수성구", "전남광주 북구", "제주 제주시"];
+// 고르기 칸: 지방 먼저 섞은 예시(§1-3), 서울은 맨 뒤. 안 골랐으면 맨 위가 "전국".
+const QUICK: string[] = [...REGION_EXAMPLES, "서울 마포구"];
 const OTHER = "__other__";
 
 export function HeroScore() {
@@ -21,6 +23,7 @@ export function HeroScore() {
   const weather = useWeather(region);
   const clock = useKoreaClock();
   const view = weather.status === "ready" ? weather.view : null;
+  const nation = isNation(region);
   const options = QUICK.includes(region.key) ? QUICK : [region.key, ...QUICK];
   const nowHour = view?.now.hour ?? 12;
   const rain = view ? rainLine(view.days, nowHour) : null;
@@ -30,8 +33,8 @@ export function HeroScore() {
   const wear = view ? outfitList(view.now, "fit").step.items.filter(([slot]) => slot !== "양말").map(([, item]) => item).slice(0, 4).join(" · ") : null;
 
   return (
-    <section className="ld-score sky" data-sky={view ? kind : "wait"} data-state={weather.status} aria-labelledby="score-title" aria-live="polite">
-      <SkyScene kind={kind} seed={seedOf(region.key)} tower={region.sido === "서울"} wide={false} />
+    <section className="ld-score sky" data-sky={view ? kind : "wait"} data-state={nation ? "pick" : weather.status} aria-labelledby="score-title" aria-live="polite">
+      <SkyScene kind={kind} seed={seedOf(region.key)} tower={!nation && region.sido === "서울"} wide={false} />
       <div className="ld-sc-head">
         <h2 id="score-title">내 동네, 지금 달리기 몇 점?</h2>
         <label className="ld-region">
@@ -39,12 +42,13 @@ export function HeroScore() {
           <span className="ld-region-box">
             <IconPin size={16} />
             <select className="ui-select" value={region.key} onChange={(event) => { if (event.target.value === OTHER) openOverlay("region"); else setRegion(event.target.value); }}>
-              {options.map((key) => <option key={key} value={key}>{key}</option>)}
+              {options.map((key) => <option key={key} value={key}>{key === NATION_KEY ? "전국 · 동네 고르기" : key}</option>)}
               <option value={OTHER}>다른 동네 고르기…</option>
             </select>
           </span>
         </label>
       </div>
+      {nation ? <RegionPick /> : <>
       <p className="ld-sc-rain" data-wet={rain?.wet || undefined}><UtilIcon name="rain" size={16} /><b>{rain ? rain.head : weather.status === "error" ? weatherFailText(weather, "비 소식을 못 불러왔어요") : "비 소식 보는 중"}</b>{rain && <small>{rain.tail}</small>}</p>
       <div className="ld-sc-now">
         <ScoreGauge score={view?.now.score ?? null} levelKey={view?.now.level.key ?? "rest"} id="ld-gauge" />
@@ -70,6 +74,7 @@ export function HeroScore() {
           <div className="ld-score-line"><b>{weatherFailText(weather, "지금은 날씨를 불러오지 못했어요")}</b>{!weather.pending && <button type="button" className="ui-btn ui-btn--secondary" onClick={weather.retry}>다시 시도</button>}</div>
         ) : <div className="ld-sc-wait" aria-hidden="true"><i /><i /><i /></div>}
       </div>
+      </>}
     </section>
   );
 }
