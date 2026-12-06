@@ -225,7 +225,7 @@ export function KoreaMap({ pins, selectedId, onSelect, sido, fit = "korea", labe
 
   const showNames = names ?? fit === "korea";
   // 글자는 px 크기로 적고 묶음째 줄인다(아주 작은 글자 크기를 그대로 쓰면 글자 사이가 어긋난다).
-  const nameSize = view.k ? clamp(9.5 * view.k, 9.5, 12.5) : fit === "korea" ? 9.5 : 12;
+  const nameSize = view.k ? clamp(9.5 * view.k, 12, 13) : 12; // 글자 12px 이상(§15-1)
   const selected = placed.find((item) => item.pin.id === selectedId);
   const hovered = hoverId && hoverId !== selectedId ? placed.find((item) => item.pin.id === hoverId) : undefined;
   const place = (item: { x: number; y: number }) => `translate(${item.x.toFixed(2)} ${item.y.toFixed(2)}) scale(${unit.toFixed(4)})`;

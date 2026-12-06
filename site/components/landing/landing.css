@@ -402,3 +402,9 @@
   .ld-score-line .ui-btn { width: 100%; min-height: 48px; }
   .ld-life { padding: 14px 16px; }
 }
+
+/* 옮긴 기기 그림: 휴대폰이 브라우저 글자를 덮지 않게 나란히 */
+.ld-dev-art .ld-hero-art { display: flex; align-items: flex-end; gap: 28px; padding: 0; }
+.ld-dev-art .ld-phone { position: relative; left: auto; bottom: auto; flex: none; order: -1; }
+.ld-dev-art .ld-browser { flex: 1; min-width: 0; }
+@media (max-width: 767px) { .ld-dev-art .ld-hero-art { display: block; } }
