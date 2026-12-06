@@ -170,6 +170,13 @@ export default function PremiumPage() {
               <p><b>창립 러너 평생 <span className="num">{num(lifetime.price)}</span>원</b><small>한 번만 결제 · 자동 결제 없음 · 첫 1,000명, 그 뒤 {won(LIFETIME_LATER)}</small></p>
               <span className="pm-life-chip">창립 러너 한정</span>
             </div>
+            <Card className="pm-badgecard" as="aside" aria-labelledby="pm-badge">
+              <span className="pm-badge-ic" aria-hidden="true"><IconPremium size={22} /></span>
+              <div>
+                <CardTitle id="pm-badge" as="h3">창립 러너 배지 · 누가 받나요</CardTitle>
+                <p>정식 오픈 뒤 창립 기간에 결제한 러너 모두 · 월 · 연 · 평생 같아요</p>
+              </div>
+            </Card>
           </div>
           <div className="pm-app">
             <p><IconPhone size={17} />결제는 웹이 아니라 새 로봄 앱에서 해요. 지금 Google Play에 있는 대회 달력 앱의 업데이트로 나와요.</p>
@@ -178,7 +185,7 @@ export default function PremiumPage() {
         </section>
 
         <div className="grid pm-sec pm-sec--open">
-          <section className="col-8 col-md-12 pm-open" aria-labelledby="pm-open">
+          <section className="col-12 pm-open" aria-labelledby="pm-open">
             <h2 id="pm-open" className="pm-open-t">정식 오픈하면</h2>
             <ol>
               <li><span className="num">1</span>앱에서 고르고 결제</li>
@@ -186,13 +193,6 @@ export default function PremiumPage() {
               <li><span className="num">3</span>사전 체험으로 연 것 그대로 다시 열림</li>
             </ol>
           </section>
-          <Card className="col-4 col-md-12 pm-badgecard" as="aside" aria-labelledby="pm-badge">
-            <span className="pm-badge-ic" aria-hidden="true"><IconPremium size={22} /></span>
-            <div>
-              <CardTitle id="pm-badge" as="h2">창립 러너 배지 · 누가 받나요</CardTitle>
-              <p>정식 오픈 뒤 창립 기간에 결제한 러너 모두 · 월 · 연 · 평생 같아요</p>
-            </div>
-          </Card>
         </div>
 
         <div className="grid pm-sec pm-sec--faq">

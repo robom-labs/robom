@@ -66,7 +66,8 @@ export function PlaceDetail({ place, km, onClose, variant }: { place: Place; km:
 
   return (
     <aside className="pl-panel" data-variant={variant} aria-labelledby={titleId}>
-      <div className="pl-panel-scroll">
+      {/* 안에서 스크롤하는 칸은 키보드로도 닿게 한다(접근성: scrollable-region-focusable). */}
+      <div className="pl-panel-scroll" tabIndex={0} role="group" aria-label={`${place.name} 자세히`}>
         <p className="pl-panel-top">
           <span className="pl-kind" style={kindStyle(place.kind)}>{place.kind}</span>
           <span>{placeArea(place)}</span>
