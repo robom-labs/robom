@@ -80,7 +80,7 @@ export const ERROR_TEXT: Record<string, string> = {
   INVALID_REGION: "지역 확인",
   ADMIN_REQUIRED: "운영자만",
   PLACE_REQUEST_NOT_FOUND: "없는 요청 · 이미 처리됨",
-  INVALID_COORD: "좌표 확인 · 위도 33~39 · 경도 124~132",
+  INVALID_COORD: "좌표 확인 · 국내 범위만",
   REASON_REQUIRED: "사유 필요",
   SEVERITY_REQUIRED: "확정 세기 선택",
   REPORT_TARGET_GONE: "대상 없음",
