@@ -10,6 +10,7 @@ import { AppLink, NoticeButton, OverlayButton } from "@/components/shell";
 import { bandLabel, RainLegend, ScoreBand, ScoreGauge, SkyScene, rainStep } from "@/components/sky/Sky";
 import { A, Chip, DistanceChip, LockedValue, PremiumChip, buttonClass, toast } from "@/components/ui";
 import { INDOOR, previewRunner, sessionsOf, type Session } from "@/data/preview-runner";
+import { ReadinessChip, ReadinessLine } from "@/components/insights/Today";
 import { PLACES, naverMapUrl } from "@/data/places";
 import { getRace } from "@/data/races";
 import { distanceKm, isNation, sidoByName, type Region } from "@/data/regions";
@@ -152,7 +153,7 @@ export function TodayScreen() {
       {/* T1 머리줄: 답 문장 + 보조 1 + 주 버튼 1 */}
       <header className="td-hd">
         <div>
-          <p className="td-dt"><span>{dateText}</span><A className="td-taste" href="/premium/" aria-label={`${PREMIUM_EVENT_CHIP}, 프리미엄 보기`}><i aria-hidden="true" />{PREMIUM_EVENT_CHIP}</A></p>
+          <p className="td-dt"><span>{dateText}</span><A className="td-taste" href="/premium/" aria-label={`${PREMIUM_EVENT_CHIP}, 프리미엄 보기`}><i aria-hidden="true" />{PREMIUM_EVENT_CHIP}</A>{!first && <ReadinessChip />}</p>
           <h1><em>{answer.em}</em>{answer.rest}</h1>
         </div>
         <div className="td-acts">
@@ -262,6 +263,7 @@ function Workout({ session, indoor, original, extra, best, body, setBody }: { se
           <div className="lb">{session.segs.map((seg) => <span key={seg.label} data-tone={seg.tone}>{seg.label}</span>)}</div>
         </div>
       )}
+      {!indoor && <ReadinessLine session={session} />}
       <p className="td-coach"><span className="av" aria-hidden="true">봄</span><span><small>코치의 한마디 · 봄</small>{session.coach}</span></p>
       {indoor && (
         <div className="td-moved"><span>원래 훈련 <b>{original.title}</b></span><NoticeButton className={buttonClass({ variant: "light", size: "sm" })} message={PREVIEW_NOTE}>내일로 옮기기</NoticeButton></div>

@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { IconCalendar, IconExternal, IconInfo, IconPin } from "@/components/icons";
 import { StartForecast } from "@/components/race-detail/forecast";
 import { PaceCalculator } from "@/components/race-detail/PaceCalculator";
+import { MyRaceForecast } from "@/components/insights/RaceForecast";
 import { paceDistances } from "@/components/race-detail/pace";
 import { AlertBox, CopyLinkButton, CtaDock, EndedNotice, OfficialLink, RaceBadge, RaceCta, RaceDday, RegTimeline, SimilarRaces, type LiveRace, type SimilarInput } from "@/components/race-detail/live";
 import { getRaceWeather } from "@/lib/weather/race-weather";
@@ -162,6 +163,7 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ slu
           <div className="rd-o-join">
             <section className="ui-card rd-card rd-join" aria-labelledby="rd-join-t">
               <SectionTitle id="rd-join-t">접수 · 알림</SectionTitle>
+              <MyRaceForecast raceId={race.id} />
               <RegTimeline race={live} />
               <AlertBox race={live} hasCourse={Boolean(course)} />
               {race.registrationUrl && (

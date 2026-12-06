@@ -35,8 +35,10 @@ export const legacyRoutes = [
 export const welcomeRoutes = ["/welcome/terms/", "/welcome/profile/", "/welcome/quiz/", "/welcome/app/"];
 /** 검색에 올리지 않는 예전 주소. */
 export const legacyHiddenRoutes = ["/open-source", "/auth/callback"];
+/** 기기 연결에서 돌아오는 곳(가민 OAuth). 검색·사이트맵에서 뺀다. */
+export const connectRoutes = ["/connect/garmin/callback/"];
 
 /** 검색엔진에 알리는 주소(순서 고정). */
 export const sitemapRoutes = [...publicRoutes, ...placeRoutes, ...raceRoutes, ...legacyRoutes];
 /** 정적 파일로 만드는 모든 주소. */
-export const prerenderRoutes = [...publicRoutes, ...placeRoutes, ...movedPlaceRoutes, ...raceRoutes, ...previewRoutes, ...logRoutes, ...welcomeRoutes, ...legacyRoutes, ...legacyHiddenRoutes];
+export const prerenderRoutes = [...publicRoutes, ...placeRoutes, ...movedPlaceRoutes, ...raceRoutes, ...previewRoutes, ...logRoutes, ...welcomeRoutes, ...connectRoutes, ...legacyRoutes, ...legacyHiddenRoutes];

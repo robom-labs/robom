@@ -120,6 +120,11 @@ try {
     await page.locator('.lg-head .ui-seg button:has-text("분석")').click();
     await page.locator(".lg-weeks").waitFor();
     assert.equal(await noOverflow(page), true, `${width}: 분석 가로 스크롤`);
+    // 워치·건강 분석(실력 예측 맨 위), 페이스 흐름은 "더 보기" 안(보드 PcHistory 분석)
+    assert.match(await page.locator(".ins-an .ins-card").first().innerText(), /실력 예측/);
+    await page.locator(".ins-more-btn").click();
+    assert.equal(await page.locator(".ins-more-btn").getAttribute("aria-expanded"), "true");
+    assert.equal(await noOverflow(page), true, `${width}: 분석 더 보기 가로 스크롤`);
     await page.locator('.lg-flow-dot[aria-label^="12.1 "]').click();
     assert.match(await page.locator(".lg-flow-tip").innerText(), /12\.1 이지런/);
     if (width === 390 || width === 1440) await axe(page, `/log/#analysis ${width}`);
