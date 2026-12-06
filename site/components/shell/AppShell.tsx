@@ -14,7 +14,8 @@ import { IconChevronRight, IconMenu } from "../icons";
 import { NavIcon, UtilIcon } from "../nav-icons";
 import { A } from "../ui/A";
 import { NAV_ALL, NAV_GROUPS, NAV_TABS, type NavItem, type NavKey } from "./nav";
-import { NoticeButton, OverlayButton, ShortcutHint } from "./OverlayButton";
+import { NotifyBell } from "./NotifyBell";
+import { OverlayButton, ShortcutHint } from "./OverlayButton";
 import { PreviewBanner } from "./PreviewBanner";
 import { RegionPill } from "./RegionPill";
 import { ShellOverlays } from "./ShellOverlays";
@@ -78,7 +79,7 @@ export function AppShell({ active, children, preview = false, bleed = false }: {
           </OverlayButton>
           <div className="sh-top-r">
             <RegionPill />
-            <NoticeButton className="sh-bell" message="알림은 새 로봄 앱에서" aria-label="알림" title="알림"><UtilIcon name="bell" size={19} /></NoticeButton>
+            <NotifyBell />
             <A className="sh-pm" href="/premium/" aria-label={`프리미엄 · ${PREMIUM_STATUS_SHORT}`}><NavIcon name="premium" on size={17} />프리미엄<span>{PREMIUM_STATUS_SHORT}</span></A>
             <OverlayButton overlay="more" className="sh-menu" aria-label={inMore ? "메뉴 열기 (지금 화면 포함)" : "메뉴 열기"} data-on={inMore || undefined}><IconMenu size={24} strokeWidth={2.2} /></OverlayButton>
           </div>
