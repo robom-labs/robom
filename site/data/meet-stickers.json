@@ -29,6 +29,26 @@
   {
    "set": "excuse",
    "name": "핑계 대장"
+  },
+  {
+   "set": "lace",
+   "name": "끈풀이"
+  },
+  {
+   "set": "watch",
+   "name": "워치 박사"
+  },
+  {
+   "set": "gel",
+   "name": "젤리 형제"
+  },
+  {
+   "set": "pigeon",
+   "name": "한강 비둘기"
+  },
+  {
+   "set": "roller",
+   "name": "폼롤러 씨"
   }
  ],
  "stickers": [
@@ -927,6 +947,646 @@
    "label": "이불 망토 출발",
    "hasText": false,
    "bytes": 1533
+  },
+  {
+   "set": "lace",
+   "setName": "끈풀이",
+   "file": "lace/01.svg",
+   "label": "또 풀림",
+   "hasText": true,
+   "bytes": 3616
+  },
+  {
+   "set": "lace",
+   "setName": "끈풀이",
+   "file": "lace/02.svg",
+   "label": "잠깐만 묶고",
+   "hasText": true,
+   "bytes": 3774
+  },
+  {
+   "set": "lace",
+   "setName": "끈풀이",
+   "file": "lace/03.svg",
+   "label": "넘어질 뻔",
+   "hasText": true,
+   "bytes": 3687
+  },
+  {
+   "set": "lace",
+   "setName": "끈풀이",
+   "file": "lace/04.svg",
+   "label": "이중 매듭!",
+   "hasText": true,
+   "bytes": 3686
+  },
+  {
+   "set": "lace",
+   "setName": "끈풀이",
+   "file": "lace/05.svg",
+   "label": "나 좀 묶어 줘",
+   "hasText": true,
+   "bytes": 3568
+  },
+  {
+   "set": "lace",
+   "setName": "끈풀이",
+   "file": "lace/06.svg",
+   "label": "밟았어?",
+   "hasText": true,
+   "bytes": 3691
+  },
+  {
+   "set": "lace",
+   "setName": "끈풀이",
+   "file": "lace/07.svg",
+   "label": "풀린 김에 쉼",
+   "hasText": true,
+   "bytes": 3831
+  },
+  {
+   "set": "lace",
+   "setName": "끈풀이",
+   "file": "lace/08.svg",
+   "label": "리본 완성",
+   "hasText": true,
+   "bytes": 3451
+  },
+  {
+   "set": "lace",
+   "setName": "끈풀이",
+   "file": "lace/09.svg",
+   "label": "꽉 묶었다",
+   "hasText": true,
+   "bytes": 3447
+  },
+  {
+   "set": "lace",
+   "setName": "끈풀이",
+   "file": "lace/10.svg",
+   "label": "대회 중 풀림",
+   "hasText": true,
+   "bytes": 3831
+  },
+  {
+   "set": "lace",
+   "setName": "끈풀이",
+   "file": "lace/11.svg",
+   "label": "매듭은 사랑",
+   "hasText": true,
+   "bytes": 3464
+  },
+  {
+   "set": "lace",
+   "setName": "끈풀이",
+   "file": "lace/12.svg",
+   "label": "꽈당",
+   "hasText": true,
+   "bytes": 3099
+  },
+  {
+   "set": "lace",
+   "setName": "끈풀이",
+   "file": "lace/13.svg",
+   "label": "꼬인 끈",
+   "hasText": false,
+   "bytes": 1682
+  },
+  {
+   "set": "lace",
+   "setName": "끈풀이",
+   "file": "lace/14.svg",
+   "label": "제 끈 밟음",
+   "hasText": false,
+   "bytes": 2395
+  },
+  {
+   "set": "lace",
+   "setName": "끈풀이",
+   "file": "lace/15.svg",
+   "label": "완벽한 리본",
+   "hasText": false,
+   "bytes": 2110
+  },
+  {
+   "set": "lace",
+   "setName": "끈풀이",
+   "file": "lace/16.svg",
+   "label": "끈 줄넘기",
+   "hasText": false,
+   "bytes": 1939
+  },
+  {
+   "set": "watch",
+   "setName": "워치 박사",
+   "file": "watch/01.svg",
+   "label": "심박 180!",
+   "hasText": true,
+   "bytes": 3028
+  },
+  {
+   "set": "watch",
+   "setName": "워치 박사",
+   "file": "watch/02.svg",
+   "label": "GPS 찾는 중",
+   "hasText": true,
+   "bytes": 3101
+  },
+  {
+   "set": "watch",
+   "setName": "워치 박사",
+   "file": "watch/03.svg",
+   "label": "1km 띠링!",
+   "hasText": true,
+   "bytes": 2376
+  },
+  {
+   "set": "watch",
+   "setName": "워치 박사",
+   "file": "watch/04.svg",
+   "label": "자동 일시정지",
+   "hasText": true,
+   "bytes": 2685
+  },
+  {
+   "set": "watch",
+   "setName": "워치 박사",
+   "file": "watch/05.svg",
+   "label": "저장 실패",
+   "hasText": true,
+   "bytes": 2501
+  },
+  {
+   "set": "watch",
+   "setName": "워치 박사",
+   "file": "watch/06.svg",
+   "label": "배터리 1%",
+   "hasText": true,
+   "bytes": 2547
+  },
+  {
+   "set": "watch",
+   "setName": "워치 박사",
+   "file": "watch/07.svg",
+   "label": "터널 진입",
+   "hasText": true,
+   "bytes": 2587
+  },
+  {
+   "set": "watch",
+   "setName": "워치 박사",
+   "file": "watch/08.svg",
+   "label": "0.01km 부족",
+   "hasText": true,
+   "bytes": 3100
+  },
+  {
+   "set": "watch",
+   "setName": "워치 박사",
+   "file": "watch/09.svg",
+   "label": "페이스 완벽",
+   "hasText": true,
+   "bytes": 3214
+  },
+  {
+   "set": "watch",
+   "setName": "워치 박사",
+   "file": "watch/10.svg",
+   "label": "목표 달성!",
+   "hasText": true,
+   "bytes": 2843
+  },
+  {
+   "set": "watch",
+   "setName": "워치 박사",
+   "file": "watch/11.svg",
+   "label": "랩 눌러!",
+   "hasText": true,
+   "bytes": 2430
+  },
+  {
+   "set": "watch",
+   "setName": "워치 박사",
+   "file": "watch/12.svg",
+   "label": "숫자 예쁨",
+   "hasText": true,
+   "bytes": 2838
+  },
+  {
+   "set": "watch",
+   "setName": "워치 박사",
+   "file": "watch/13.svg",
+   "label": "로딩 중",
+   "hasText": false,
+   "bytes": 1446
+  },
+  {
+   "set": "watch",
+   "setName": "워치 박사",
+   "file": "watch/14.svg",
+   "label": "오류",
+   "hasText": false,
+   "bytes": 1170
+  },
+  {
+   "set": "watch",
+   "setName": "워치 박사",
+   "file": "watch/15.svg",
+   "label": "100% 반짝",
+   "hasText": false,
+   "bytes": 1908
+  },
+  {
+   "set": "watch",
+   "setName": "워치 박사",
+   "file": "watch/16.svg",
+   "label": "꺼진 화면",
+   "hasText": false,
+   "bytes": 1026
+  },
+  {
+   "set": "gel",
+   "setName": "젤리 형제",
+   "file": "gel/01.svg",
+   "label": "당 충전!",
+   "hasText": true,
+   "bytes": 3174
+  },
+  {
+   "set": "gel",
+   "setName": "젤리 형제",
+   "file": "gel/02.svg",
+   "label": "30km 벽",
+   "hasText": true,
+   "bytes": 2610
+  },
+  {
+   "set": "gel",
+   "setName": "젤리 형제",
+   "file": "gel/03.svg",
+   "label": "젤 타임",
+   "hasText": true,
+   "bytes": 2922
+  },
+  {
+   "set": "gel",
+   "setName": "젤리 형제",
+   "file": "gel/04.svg",
+   "label": "끈적끈적",
+   "hasText": true,
+   "bytes": 2576
+  },
+  {
+   "set": "gel",
+   "setName": "젤리 형제",
+   "file": "gel/05.svg",
+   "label": "형 따라와",
+   "hasText": true,
+   "bytes": 3455
+  },
+  {
+   "set": "gel",
+   "setName": "젤리 형제",
+   "file": "gel/06.svg",
+   "label": "한 입에 쭉",
+   "hasText": true,
+   "bytes": 2590
+  },
+  {
+   "set": "gel",
+   "setName": "젤리 형제",
+   "file": "gel/07.svg",
+   "label": "응원 출동",
+   "hasText": true,
+   "bytes": 3452
+  },
+  {
+   "set": "gel",
+   "setName": "젤리 형제",
+   "file": "gel/08.svg",
+   "label": "벽 부수자",
+   "hasText": true,
+   "bytes": 2619
+  },
+  {
+   "set": "gel",
+   "setName": "젤리 형제",
+   "file": "gel/09.svg",
+   "label": "힘 솟음",
+   "hasText": true,
+   "bytes": 3174
+  },
+  {
+   "set": "gel",
+   "setName": "젤리 형제",
+   "file": "gel/10.svg",
+   "label": "반 왔다!",
+   "hasText": true,
+   "bytes": 2907
+  },
+  {
+   "set": "gel",
+   "setName": "젤리 형제",
+   "file": "gel/11.svg",
+   "label": "버텨!",
+   "hasText": true,
+   "bytes": 2286
+  },
+  {
+   "set": "gel",
+   "setName": "젤리 형제",
+   "file": "gel/12.svg",
+   "label": "마지막 한 봉",
+   "hasText": true,
+   "bytes": 3391
+  },
+  {
+   "set": "gel",
+   "setName": "젤리 형제",
+   "file": "gel/13.svg",
+   "label": "형제 포옹",
+   "hasText": false,
+   "bytes": 1696
+  },
+  {
+   "set": "gel",
+   "setName": "젤리 형제",
+   "file": "gel/14.svg",
+   "label": "꽉 짜낸 봉지",
+   "hasText": false,
+   "bytes": 1157
+  },
+  {
+   "set": "gel",
+   "setName": "젤리 형제",
+   "file": "gel/15.svg",
+   "label": "응원 폼폼",
+   "hasText": false,
+   "bytes": 2314
+  },
+  {
+   "set": "gel",
+   "setName": "젤리 형제",
+   "file": "gel/16.svg",
+   "label": "동생 무등",
+   "hasText": false,
+   "bytes": 2091
+  },
+  {
+   "set": "pigeon",
+   "setName": "한강 비둘기",
+   "file": "pigeon/01.svg",
+   "label": "오늘도 왔네",
+   "hasText": true,
+   "bytes": 2671
+  },
+  {
+   "set": "pigeon",
+   "setName": "한강 비둘기",
+   "file": "pigeon/02.svg",
+   "label": "구구 페이스",
+   "hasText": true,
+   "bytes": 2253
+  },
+  {
+   "set": "pigeon",
+   "setName": "한강 비둘기",
+   "file": "pigeon/03.svg",
+   "label": "비켜 줄게",
+   "hasText": true,
+   "bytes": 2290
+  },
+  {
+   "set": "pigeon",
+   "setName": "한강 비둘기",
+   "file": "pigeon/04.svg",
+   "label": "빵 있어?",
+   "hasText": true,
+   "bytes": 2808
+  },
+  {
+   "set": "pigeon",
+   "setName": "한강 비둘기",
+   "file": "pigeon/05.svg",
+   "label": "내가 더 빠름",
+   "hasText": true,
+   "bytes": 2586
+  },
+  {
+   "set": "pigeon",
+   "setName": "한강 비둘기",
+   "file": "pigeon/06.svg",
+   "label": "여긴 내 구역",
+   "hasText": true,
+   "bytes": 2572
+  },
+  {
+   "set": "pigeon",
+   "setName": "한강 비둘기",
+   "file": "pigeon/07.svg",
+   "label": "구경 중",
+   "hasText": true,
+   "bytes": 2367
+  },
+  {
+   "set": "pigeon",
+   "setName": "한강 비둘기",
+   "file": "pigeon/08.svg",
+   "label": "한강 출근",
+   "hasText": true,
+   "bytes": 2689
+  },
+  {
+   "set": "pigeon",
+   "setName": "한강 비둘기",
+   "file": "pigeon/09.svg",
+   "label": "또 너야?",
+   "hasText": true,
+   "bytes": 2398
+  },
+  {
+   "set": "pigeon",
+   "setName": "한강 비둘기",
+   "file": "pigeon/10.svg",
+   "label": "제법인데?",
+   "hasText": true,
+   "bytes": 2791
+  },
+  {
+   "set": "pigeon",
+   "setName": "한강 비둘기",
+   "file": "pigeon/11.svg",
+   "label": "흥",
+   "hasText": true,
+   "bytes": 1750
+  },
+  {
+   "set": "pigeon",
+   "setName": "한강 비둘기",
+   "file": "pigeon/12.svg",
+   "label": "날아서 감",
+   "hasText": true,
+   "bytes": 2219
+  },
+  {
+   "set": "pigeon",
+   "setName": "한강 비둘기",
+   "file": "pigeon/13.svg",
+   "label": "강변 순찰",
+   "hasText": false,
+   "bytes": 1264
+  },
+  {
+   "set": "pigeon",
+   "setName": "한강 비둘기",
+   "file": "pigeon/14.svg",
+   "label": "벤치 사장님",
+   "hasText": false,
+   "bytes": 1207
+  },
+  {
+   "set": "pigeon",
+   "setName": "한강 비둘기",
+   "file": "pigeon/15.svg",
+   "label": "가슴 쭉",
+   "hasText": false,
+   "bytes": 1184
+  },
+  {
+   "set": "pigeon",
+   "setName": "한강 비둘기",
+   "file": "pigeon/16.svg",
+   "label": "선글라스 사장",
+   "hasText": false,
+   "bytes": 1465
+  },
+  {
+   "set": "roller",
+   "setName": "폼롤러 씨",
+   "file": "roller/01.svg",
+   "label": "시원하지?",
+   "hasText": true,
+   "bytes": 3590
+  },
+  {
+   "set": "roller",
+   "setName": "폼롤러 씨",
+   "file": "roller/02.svg",
+   "label": "스트레칭?",
+   "hasText": true,
+   "bytes": 3311
+  },
+  {
+   "set": "roller",
+   "setName": "폼롤러 씨",
+   "file": "roller/03.svg",
+   "label": "많이 뭉쳤네",
+   "hasText": true,
+   "bytes": 3743
+  },
+  {
+   "set": "roller",
+   "setName": "폼롤러 씨",
+   "file": "roller/04.svg",
+   "label": "한 번 더~",
+   "hasText": true,
+   "bytes": 3143
+  },
+  {
+   "set": "roller",
+   "setName": "폼롤러 씨",
+   "file": "roller/05.svg",
+   "label": "회복도 훈련",
+   "hasText": true,
+   "bytes": 3599
+  },
+  {
+   "set": "roller",
+   "setName": "폼롤러 씨",
+   "file": "roller/06.svg",
+   "label": "살살 할게~",
+   "hasText": true,
+   "bytes": 3534
+  },
+  {
+   "set": "roller",
+   "setName": "폼롤러 씨",
+   "file": "roller/07.svg",
+   "label": "여기 맞지?",
+   "hasText": true,
+   "bytes": 3389
+  },
+  {
+   "set": "roller",
+   "setName": "폼롤러 씨",
+   "file": "roller/08.svg",
+   "label": "비명 금지",
+   "hasText": true,
+   "bytes": 3062
+  },
+  {
+   "set": "roller",
+   "setName": "폼롤러 씨",
+   "file": "roller/09.svg",
+   "label": "10분만 굴러",
+   "hasText": true,
+   "bytes": 3364
+  },
+  {
+   "set": "roller",
+   "setName": "폼롤러 씨",
+   "file": "roller/10.svg",
+   "label": "내일 고마울걸",
+   "hasText": true,
+   "bytes": 3690
+  },
+  {
+   "set": "roller",
+   "setName": "폼롤러 씨",
+   "file": "roller/11.svg",
+   "label": "착한 고통",
+   "hasText": true,
+   "bytes": 3367
+  },
+  {
+   "set": "roller",
+   "setName": "폼롤러 씨",
+   "file": "roller/12.svg",
+   "label": "웃으면서 굴러",
+   "hasText": true,
+   "bytes": 3601
+  },
+  {
+   "set": "roller",
+   "setName": "폼롤러 씨",
+   "file": "roller/13.svg",
+   "label": "종아리 굴리기",
+   "hasText": false,
+   "bytes": 2475
+  },
+  {
+   "set": "roller",
+   "setName": "폼롤러 씨",
+   "file": "roller/14.svg",
+   "label": "천사 미소",
+   "hasText": false,
+   "bytes": 2196
+  },
+  {
+   "set": "roller",
+   "setName": "폼롤러 씨",
+   "file": "roller/15.svg",
+   "label": "흐흐 미소",
+   "hasText": false,
+   "bytes": 2010
+  },
+  {
+   "set": "roller",
+   "setName": "폼롤러 씨",
+   "file": "roller/16.svg",
+   "label": "롤러도 지침",
+   "hasText": false,
+   "bytes": 1922
   }
  ]
 }
