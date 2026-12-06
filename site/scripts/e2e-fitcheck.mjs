@@ -9,7 +9,7 @@
 // 환경 값(빠른 확인용, 기본은 전부 검사):
 //   FITCHECK_WIDTHS=1440,360   폭만 고르기     FITCHECK_ROUTES=^/races/   쪽 주소 정규식
 //   FITCHECK_CONCURRENCY=3     동시에 여는 탭 수   FITCHECK_REPORT=<path>  JSON 보고서 위치
-//   FITCHECK_PORT=4211, BASE_URL, PW_EXECUTABLE_PATH, BROWSER=webkit
+//   FITCHECK_PORT=4211, FITCHECK_STATIC_DIR(다른 정적 결과 폴더), BASE_URL, PW_EXECUTABLE_PATH, BROWSER=webkit
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -17,7 +17,7 @@ import { chromium, webkit } from "playwright";
 import { startStaticServer } from "./serve-static.mjs";
 
 const siteRoot = fileURLToPath(new URL("..", import.meta.url));
-const staticDir = resolve(siteRoot, "dist", "static");
+const staticDir = resolve(process.env.FITCHECK_STATIC_DIR ?? resolve(siteRoot, "dist", "static"));
 const port = Number(process.env.FITCHECK_PORT ?? 4211);
 const baseUrl = (process.env.BASE_URL || `http://127.0.0.1:${port}`).replace(/\/$/, "");
 const reportPath = resolve(process.env.FITCHECK_REPORT ?? resolve(siteRoot, "screenshots", "fitcheck", "report.json"));
@@ -28,13 +28,18 @@ const widths = pickWidths ? ALL_WIDTHS.filter(([width]) => pickWidths.includes(w
 const routeFilter = process.env.FITCHECK_ROUTES ? new RegExp(process.env.FITCHECK_ROUTES) : null;
 
 // ── 허용 목록: 스크린샷으로 꾸밈용임을 확인한 것만 둔다(진짜 문제는 넣지 않는다). ──
-// 각 항목: kind(문제 종류), at(요소 경로 정규식), text(글자 정규식, 없으면 아무 글자), routes(쪽 정규식, 없으면 모든 쪽), why(이유).
+// 각 항목: kind(문제 종류), at(요소 경로 정규식 — overlap 은 두 요소 중 하나), text(글자 정규식, 없으면 아무 글자),
+// routes(쪽 정규식, 없으면 모든 쪽), why(이유).
 const ALLOW = [
-  // (비어 있음 — 꾸밈용 오탐이 확인되면 이유와 함께 더한다)
+  {
+    kind: "overlap", at: /nav\.sh-tabs/,
+    why: "휴대폰 아래 탭(position: fixed)은 본문 위에 떠 있다. 검사는 맨 위에서 재므로 탭 밑을 지나는 본문 글자와 겹쳐 보이지만,"
+      + " 본문은 .sh-main 의 padding-bottom(탭 높이)만큼 더 내려가 스크롤하면 다 보인다(styles/shell.css). 360 스크린샷으로 확인.",
+  },
 ];
 const allowed = (issue, route) => ALLOW.some((rule) => rule.kind === issue.kind
   && (!rule.routes || rule.routes.test(route))
-  && rule.at.test(issue.at)
+  && (rule.at.test(issue.at) || (issue.with !== undefined && rule.at.test(issue.with)))
   && (!rule.text || rule.text.test(issue.text ?? "")));
 
 // ── 브라우저 안 검사기(robom-site-work/tools/fitcheck.js 를 그대로 옮김). window.__fitcheck(root?) → 문제 목록 ──
@@ -159,7 +164,7 @@ async function settle(page, route) {
   return response;
 }
 
-const server = process.env.BASE_URL ? null : await startStaticServer({ port });
+const server = process.env.BASE_URL ? null : await startStaticServer({ port, root: staticDir });
 const browserType = process.env.BROWSER === "webkit" ? webkit : chromium;
 const browser = await browserType.launch(process.env.PW_EXECUTABLE_PATH ? { executablePath: process.env.PW_EXECUTABLE_PATH } : {});
 const routes = await builtRoutes();
