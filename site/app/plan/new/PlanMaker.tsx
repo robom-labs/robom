@@ -281,7 +281,7 @@ function Preview({ plan, form, onSave }: { plan: MadePlan; form: Form; onSave: (
 
       <div className="pn-all">
         <button type="button" className="pn-all-btn" aria-expanded={all} aria-controls="pn-all-list" onClick={() => setAll(!all)}><IconCalendar size={16} />{all ? "접기" : `${plan.weeks.length}주 모두 보기`}</button>
-        {all && <ol id="pn-all-list">
+        {all && <ol id="pn-all-list" tabIndex={0} aria-label={`${plan.weeks.length}주 모두`}>
           {plan.weeks.map((week) => (
             <li key={week.n}>
               <p className="pn-all-head"><b>{week.n}주차</b><span>{shortDate(week.start)} · {PHASE_NAME[week.phase]}{week.light ? " · 가벼운 주" : ""}</span><b className="num">{week.km}km</b></p>
