@@ -119,7 +119,7 @@ function ActivePlan() {
                 </ul>
               </div>
               <ol className="pl-phases" aria-label="단계">
-                {PHASES.map((phase) => <li key={phase.key} data-pl-phase={phase.key} style={{ flexGrow: phase.to - phase.from + 1 }}><b>{phase.name}</b> {phase.from}–{phase.to}주</li>)}
+                {PHASES.map((phase) => <li key={phase.key} data-pl-phase={phase.key} style={{ flexGrow: phase.to - phase.from + 1 }}><b>{phase.name}</b><span className="pl-ph-r"> {phase.from}–{phase.to}주</span></li>)}
               </ol>
               <div className={`pl-cal${allWeeks ? " is-open" : ""}${active === "gym" ? " is-gym" : ""}`}>
                 <table>
@@ -239,7 +239,7 @@ function DayCell({ week, day, session, from, selected, onPick }: { week: number;
     tone = KIND_TONE[session.kind];
     type = KIND_NAME[session.kind];
     amount = amountOf(session);
-    if (session.skip) { mark = <em className="pl-mk pl-mk--skip">건너뜀</em>; state = "건너뜀"; }
+    if (session.skip) { amount = ""; mark = <em className="pl-skipped">건너뜀</em>; state = "건너뜀"; }
     else if (session.done) { mark = <em className="pl-mk pl-mk--ok"><IconCheck size={10} strokeWidth={3} /></em>; state = "완료"; }
     else if (session.today) { mark = <em className="pl-mk pl-mk--today">오늘</em>; state = "오늘"; }
     else { state = session.moved ? "예정, 옮김" : "예정"; if (session.moved) mark = <em className="pl-mk pl-mk--moved">옮김</em>; }
