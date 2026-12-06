@@ -7,7 +7,7 @@ export const WEATHER_PROVIDER = { name: "Open-Meteo", url: "https://open-meteo.c
 export type WeatherPoint = { key: string; lat: number; lng: number };
 export type Weather = { key: string; fetchedAt: number; hours: HourWeather[] };
 
-const CACHE_PREFIX = "robom:weather:v1:";
+const CACHE_PREFIX = "robom:weather:v2:";
 const CACHE_MS = 30 * 60_000;
 const TIMEOUT_MS = 8_000;
 
@@ -38,13 +38,13 @@ type ForecastJson = {
 };
 type AirJson = { hourly: { time: string[]; pm2_5: (number | null)[] } };
 
-/** 고른 동네의 오늘·내일 시간별 날씨. 실패하면 예외를 던지고, 부르는 쪽이 "날씨를 불러오지 못했어요"를 보여 준다. */
+/** 고른 동네의 오늘·내일·모레 시간별 날씨. 실패하면 예외를 던지고, 부르는 쪽이 "날씨를 불러오지 못했어요"를 보여 준다. */
 export async function fetchWeather(point: WeatherPoint): Promise<Weather> {
   const cached = readCache(point.key);
   if (cached) return cached;
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), TIMEOUT_MS);
-  const place = `latitude=${point.lat.toFixed(3)}&longitude=${point.lng.toFixed(3)}&timezone=Asia%2FSeoul&forecast_days=2`;
+  const place = `latitude=${point.lat.toFixed(3)}&longitude=${point.lng.toFixed(3)}&timezone=Asia%2FSeoul&forecast_days=3`;
   try {
     const [forecast, air] = await Promise.all([
       getJson(`https://api.open-meteo.com/v1/forecast?${place}&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,dew_point_2m,precipitation_probability,precipitation,wind_speed_10m,uv_index,weather_code&daily=sunrise,sunset&wind_speed_unit=ms`, controller.signal) as Promise<ForecastJson>,

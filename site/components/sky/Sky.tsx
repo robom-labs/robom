@@ -1,0 +1,106 @@
+// 그린 하늘 + 러닝 점수 게이지 + 24시간 띠(24판 PcToday·Main 히어로). 오늘 화면과 첫 화면 점수 카드가 같이 쓴다.
+// 그림에는 사람이 없다(캐릭터는 옷차림 칸에만). 하늘 6가지는 진짜 날씨와 시각으로 고른다(lib/today-model skyKind).
+import type { CSSProperties } from "react";
+import type { ScoredHour } from "@/lib/score";
+import { GRADE, drawLand, mmStep, rangeLabel, windowWhy, type Run, type SkyKind } from "@/lib/today-model";
+import "./sky.css";
+
+export function SkyScene({ kind, seed, tower, wide = true }: { kind: SkyKind; seed: number; tower: boolean; wide?: boolean }) {
+  const W = wide ? 1120 : 560;
+  const land = drawLand(W, wide ? 342 : 230, wide ? 1.2 : 0.9, seed, tower);
+  return (
+    <div className="sky-scene" aria-hidden="true">
+      <div className="sky-sun" />
+      {kind === "night" && <div className="sky-stars" />}
+      <i className="sky-cl c1" /><i className="sky-cl c2" /><i className="sky-cl c3" />
+      <svg className="sky-land" viewBox={`0 0 ${W} ${wide ? 392 : 280}`} preserveAspectRatio="xMidYMax slice" focusable="false">
+        <path className="far" d={land.far} />
+        <path className="back" d={land.back} />
+        <path className="mid" d={land.city} />
+        <path className="win" d={land.win} />
+        <rect x="0" y={land.ry} width={W} height={land.rh} className="river" />
+        <path className="shine" d={land.shine} />
+        <path className="br" d={land.bridge} />
+        <path className="bank" d={land.bank} />
+        <path className="trail" d={land.trail} />
+      </svg>
+      <div className="sky-haze" />
+      {kind === "rain" && <><div className="sky-rainfx" /><div className="sky-rainfx b" /></>}
+      {kind === "snow" && Array.from({ length: 14 }, (_, index) => <i key={index} className="sky-flake" style={{ left: `${(index * 37) % 100}%`, animationDelay: `${-(index * 0.6)}s`, animationDuration: `${7 + (index % 4)}s` }} />)}
+    </div>
+  );
+}
+
+/** 반원 게이지(0~100). 큰 숫자는 안쪽에. score 가 없으면 빈 게이지. */
+export function ScoreGauge({ score, levelKey, id }: { score: number | null; levelKey: keyof typeof GRADE; id: string }) {
+  const g = GRADE[levelKey];
+  const cx = 170;
+  const cy = 176;
+  const R = 136;
+  const s = score ?? 0;
+  const th = Math.PI * (1 - s / 100);
+  let ticks = "";
+  for (let v = 0; v <= 100; v += 5) {
+    const a = Math.PI * (1 - v / 100);
+    const r0 = R + 13;
+    const r1 = R + (v % 25 === 0 ? 20 : 16);
+    ticks += `M${(cx + r0 * Math.cos(a)).toFixed(1)} ${(cy - r0 * Math.sin(a)).toFixed(1)}L${(cx + r1 * Math.cos(a)).toFixed(1)} ${(cy - r1 * Math.sin(a)).toFixed(1)}`;
+  }
+  return (
+    <div className="sky-gauge">
+      <svg viewBox="0 0 340 196" aria-hidden="true" focusable="false">
+        <defs><linearGradient id={id} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor={g.g0} /><stop offset="1" stopColor={g.c} /></linearGradient></defs>
+        <path className="tk" d={ticks} />
+        <path className="trk" d="M34 176A136 136 0 0 1 306 176" pathLength={100} />
+        {score != null && <path className="prg" d="M34 176A136 136 0 0 1 306 176" pathLength={100} stroke={`url(#${id})`} strokeDasharray={`${s} 100`} />}
+        {score != null && <circle cx={(cx + R * Math.cos(th)).toFixed(1)} cy={(cy - R * Math.sin(th)).toFixed(1)} r="12" fill="#fff" stroke={g.c} strokeWidth="5" />}
+      </svg>
+      <span className="sky-gz l">0</span><span className="sky-gz r">100</span>
+      <div className="sky-gin"><span className="k">지금 러닝 점수</span><span className="sc"><span className="num n">{score ?? "–"}</span><b>점</b></span></div>
+    </div>
+  );
+}
+
+const MARKS_WIDE: [number, string][] = [[0, "자정"], [3, "새벽 3시"], [6, "오전 6시"], [9, "오전 9시"], [12, "정오"], [15, "오후 3시"], [18, "오후 6시"], [21, "밤 9시"], [24, "자정"]];
+const MARKS_NARROW: [number, string][] = [[0, "자정"], [6, "오전 6시"], [12, "정오"], [18, "오후 6시"], [24, "자정"]];
+const pct = (value: number) => `${(value * 100).toFixed(3)}%`;
+const RAIN_H = [0, 4, 7, 11, 15];
+
+/** 24시간 띠: 점수 색 한 줄 + 비 막대 고정 5칸 한 줄, 좋은 시간 괄호와 이유, 지금 선. */
+export function ScoreBand({ day, now, best, label, narrow = false }: { day: ScoredHour[]; now: number | null; best: Run | null; label: string; narrow?: boolean }) {
+  const good = best && best.avg >= 70 ? best : null;
+  const gap = narrow ? 0.1 : 0.07;
+  const marks = (narrow ? MARKS_NARROW : MARKS_WIDE).filter(([hour]) => now == null || Math.abs(hour / 24 - now) > (hour % 24 === 0 ? gap + 0.04 : gap));
+  return (
+    <>
+      <div className="sky-band" role="img" aria-label={label}>
+        <span className="why" style={{ left: good ? pct((good.a + good.b) / 48) : "50%" }}>{good ? `${good.avg}점 · ${windowWhy(good)}` : "70점 넘는 시간 없어요"}</span>
+        {good && <span className="bk" style={{ left: pct(good.a / 24), width: `calc(${pct((good.b - good.a) / 24)} - 2px)` }} />}
+        {now != null && <span className="nw" style={{ left: pct(now) }} />}
+        <div className="srow">
+          {day.map((hour) => <i key={hour.time} style={{ background: GRADE[hour.level.key].c, opacity: good && hour.hour >= good.a && hour.hour < good.b ? 1 : 0.6 }} />)}
+        </div>
+        <div className="rrow">
+          {day.map((hour) => {
+            const step = mmStep(hour.rain);
+            const dash = !step && hour.pop >= 20;
+            const style: CSSProperties = { height: `${step ? RAIN_H[step] : dash ? 3 : 0}px`, opacity: hour.pop >= 60 ? 1 : hour.pop >= 40 ? 0.72 : 0.48 };
+            return <i key={hour.time} className={dash ? "dash" : undefined} style={style} />;
+          })}
+        </div>
+      </div>
+      <div className="sky-axis" aria-hidden="true">
+        {marks.map(([hour, text]) => <span key={hour} className={hour % 6 ? "minor" : undefined} style={{ left: pct(hour / 24), transform: hour === 0 ? "none" : hour === 24 ? "translateX(-100%)" : "translateX(-50%)" }}>{text}</span>)}
+        {now != null && <span className="nwl" style={{ left: pct(now), transform: "translateX(-50%)" }}>지금</span>}
+      </div>
+    </>
+  );
+}
+
+export function RainLegend() {
+  return (
+    <div className="sky-rleg" aria-hidden="true"><b>비</b>{["약함", "보통", "강함", "아주 강함"].map((word, index) => <span key={word}><i style={{ height: `${RAIN_H[index + 1]}px` }} />{word}</span>)}</div>
+  );
+}
+
+export const bandLabel = (best: Run | null, rainText: string) => `24시간 러닝 점수.${best ? ` 가장 좋은 때 ${rangeLabel(best.a, best.b)} ${best.avg}점.` : ""}${rainText ? ` ${rainText}.` : ""}`;
