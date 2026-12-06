@@ -16,9 +16,11 @@ export function inline(text: string): ReactNode[] {
   for (const match of text.matchAll(pattern)) {
     const at = match.index ?? 0;
     if (at > last) out.push(text.slice(last, at));
-    if (match[1] !== undefined) out.push(<b key={index}>{match[1]}</b>);
-    else if (match[2] !== undefined) out.push(<A key={index} href={match[3]}>{match[2]}</A>);
-    else out.push(<code key={index}>{match[4]}</code>);
+    // 14자 이하 짧은 말은 줄 끝에서 둘로 꺾이지 않게(글자 맞춤: 짧은 말 두 줄 금지)
+    const nw = (value: string) => (value.length <= 14 ? "lgl-nw" : undefined);
+    if (match[1] !== undefined) out.push(<b key={index} className={nw(match[1])}>{match[1]}</b>);
+    else if (match[2] !== undefined) out.push(<A key={index} href={match[3]} className={nw(match[2])}>{match[2]}</A>);
+    else out.push(<code key={index} className={nw(match[4])}>{match[4]}</code>);
     index += 1;
     last = at + match[0].length;
   }

@@ -20,14 +20,17 @@ ol.lgl-list { list-style: decimal; }
 .lgl-table td { padding: 10px 12px; border-bottom: 1px solid var(--line); color: #33455c; vertical-align: top; overflow-wrap: anywhere; }
 .lgl-table td:first-child { color: var(--navy); font-weight: 700; }
 .lgl-foot { margin-top: 36px; color: var(--sub); font-size: 13.5px; font-weight: 700; }
+/* 표는 모든 폭에서 줄마다 카드(칸 이름은 글 위 작은 글자): 넓은 화면에서도 여러 칸이 좁아져 짧은 말이 두 줄로 꺾이던 것(글자 맞춤 §15-1). */
+.lgl-table, .lgl-table tbody, .lgl-table tr, .lgl-table td { display: block; width: 100%; }
+.lgl-table caption { display: block; }
+.lgl-table thead { display: none; }
+.lgl-table tr { margin-top: 10px; padding: 12px 14px; border-radius: 14px; background: #fff; box-shadow: var(--shadow); }
+.lgl-table td { padding: 2px 0; border: 0; overflow-wrap: break-word; word-break: keep-all; }
+.lgl-table td::before { content: attr(data-label); display: block; color: var(--sub); font-size: 12px; font-weight: 800; }
+.lgl-table td:first-child::before { display: none; }
+.lgl-table td + td { margin-top: 6px; }
+/* 글 속 짧은 굵은 말·주소·코드(14자 이하)는 한 줄로(LegalDoc inline 이 lgl-nw 를 붙임), 함께 보기 링크도 한 줄 */
+.lgl .lgl-nw, .lgl-foot > span { white-space: nowrap; }
 @media (max-width: 767px) {
   .lgl-toc ol { grid-template-columns: 1fr; }
-  .lgl-table, .lgl-table tbody, .lgl-table tr, .lgl-table td { display: block; width: 100%; }
-  .lgl-table caption { display: block; }
-  .lgl-table thead { display: none; }
-  .lgl-table tr { margin-top: 10px; padding: 12px 14px; border-radius: 14px; background: #fff; box-shadow: var(--shadow); }
-  .lgl-table td { padding: 2px 0; border: 0; }
-  .lgl-table td::before { content: attr(data-label); display: block; color: var(--sub); font-size: 12px; font-weight: 800; }
-  .lgl-table td:first-child::before { display: none; }
-  .lgl-table td + td { margin-top: 6px; }
 }
