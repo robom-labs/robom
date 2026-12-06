@@ -99,8 +99,8 @@ export const meLevel = {
   xp: p.xp,
   toNextKm: 26,
   nextFrame: 30,
-  running: { tier: p.tier.running, best: `10K ${p.best10k}`, step: "6단계 중 3단계", toNext: `고급까지 ${p.tier.toNext.replace("고급까지 ", "")}` },
-  strength: { tier: p.tier.strength, tests: "측정 6가지", step: "6단계 중 3단계", measured: "11. 28 측정" },
+  running: { tier: p.tier.running, best: `10K ${p.best10k}`, step: "3 / 6단계", toNext: `고급까지 ${p.tier.toNext.replace("고급까지 ", "")}` },
+  strength: { tier: p.tier.strength, tests: "측정 6가지", step: "3 / 6단계", measured: "11. 28 측정" },
 };
 
 /** 겨울 시즌: 보드 숫자(12.2 / 200km). */
@@ -139,8 +139,8 @@ export const meShoes = [
 ] as const;
 
 export const meDevices = [
-  { kind: "phone", name: p.phone, sub: "로봄 앱 · 오늘 오전 8:12에 맞춤", state: "연결됨" },
-  { kind: "watch", name: "갤럭시 워치", sub: "헬스 커넥트 · 12월 3일 템포런 가져옴", state: "연결됨" },
+  { kind: "phone", name: p.phone, sub: "로봄 앱 · 오늘 8:12", state: "연결됨" },
+  { kind: "watch", name: "갤럭시 워치", sub: "헬스 커넥트 · 12월 3일", state: "연결됨" },
   { kind: "pc", name: "이 PC", sub: "웹 · 미리 보기", state: "지금 보는 중" },
 ] as const;
 

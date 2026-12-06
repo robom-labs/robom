@@ -31,7 +31,7 @@ export function BadgeBoard() {
           const items = BADGES.filter((badge) => badge.family === family.key);
           const got = items.filter((badge) => badge.date).length;
           return (
-            <div key={family.key} className="me-fam" style={{ "--fw": `${items.length * 88 + (items.length - 1) * 2}px` } as CSSProperties}>
+            <div key={family.key} className="me-fam" style={{ "--fw": `${items.length * 82 + (items.length - 1) * 2}px` } as CSSProperties}>
               <h3 className="me-fam-hd">{family.name} <span>{got} / {items.length}</span></h3>
               <ul className="me-fam-list">
                 {items.map((badge) => {
