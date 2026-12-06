@@ -18,7 +18,7 @@
 .tr-sec-head { display: flex; align-items: baseline; gap: 6px 14px; flex-wrap: wrap; margin: 26px 0 14px; }
 .tr-link { display: inline-flex; align-items: center; min-height: 40px; padding: 0 6px; color: var(--sub); font-size: 13.5px; font-weight: 900; }
 .tr-link:hover { color: var(--coral-ink); }
-.tr-btn-sub { margin-left: 2px; font-size: 12px; font-weight: 700; opacity: .85; }
+.tr-btn-sub { margin-left: 2px; font-size: 12px; font-weight: 700; }
 .tr-only-phone { display: none; }
 @media (max-width: 767px) { .tr-only-phone { display: inline-flex; } .tr-only-wide { display: none; } }
 
@@ -130,7 +130,7 @@
 .tr-fbody { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 28px; }
 .tr-frow { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 4px 0; }
 .tr-fk { width: 48px; flex: none; color: var(--navy); font-size: 13px; font-weight: 900; }
-.tr-frow .ui-chip small { font-size: 13px; opacity: .8; }
+.tr-frow .ui-chip small { font-size: 13px; }
 .tr-ftoggle { display: none; }
 .tr-resline { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; margin: 16px 0 12px; }
 .tr-resline .ui-seg { margin-left: auto; }
