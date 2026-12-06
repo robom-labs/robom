@@ -272,7 +272,8 @@ try {
     await stubWeather(context);
     const page = await context.newPage();
     await open(page, "/races/");
-    // Ctrl+K(맥은 ⌘K)로 찾기를 열고, 진짜 대회·장소·훈련에서 찾는다.
+    // Ctrl+K(맥은 ⌘K)로 찾기를 열고, 진짜 대회·장소·훈련에서 찾는다. 틀이 단축키를 듣기 시작한 뒤에 누른다.
+    await page.waitForSelector('html[data-shell-keys="ready"]', { state: "attached" });
     await page.keyboard.press("Control+k");
     const palette = page.locator("dialog.sh-palette");
     await palette.locator("input").waitFor({ state: "visible" });
