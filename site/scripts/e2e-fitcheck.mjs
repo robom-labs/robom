@@ -1,5 +1,6 @@
 // 글자 맞춤 검사(fitcheck, MASTER_PLAN §3-2 · §9-2). 정적 결과(dist/static)의 모든 쪽을 여러 폭에서 열어
-// 글자 잘림(clip) · 짧은 말 두 줄 꺾임(wrap) · 글자가 상자 밖(spill) · 글자끼리 겹침(overlap) · 깨진 그림(img)을 찾는다.
+// 글자 잘림(clip) · 짧은 말 두 줄 꺾임(wrap) · 글자가 상자 밖(spill) · 글자끼리 겹침(overlap) · 깨진 그림(img) ·
+// 12px 미만(small) · 다른 요소가 글자를 덮음(cover) · 쓸데없는 세 줄(lines) · 마지막 줄 한 낱말(orphan)을 찾는다.
 // 폭 순서: PC 1024 · 1280 · 1440 · 1920 먼저, 그다음 768 · 360. 하나라도 있으면 실패한다(아래 허용 목록만 뺀다).
 // 먼저 `npm run build && node scripts/prerender-static.mjs` 가 돌아 있어야 한다(`npm run test:e2e` 가 프리렌더를 함께 돌린다).
 //
@@ -9,6 +10,7 @@
 // 환경 값(빠른 확인용, 기본은 전부 검사):
 //   FITCHECK_WIDTHS=1440,360   폭만 고르기     FITCHECK_ROUTES=^/races/   쪽 주소 정규식
 //   FITCHECK_CONCURRENCY=3     동시에 여는 탭 수   FITCHECK_REPORT=<path>  JSON 보고서 위치
+//   FITCHECK_FOLD=1            창 높이를 늘리지 않고 첫 화면만(기본은 쪽 전체 높이)
 //   FITCHECK_PORT=4211, FITCHECK_STATIC_DIR(다른 정적 결과 폴더), BASE_URL, PW_EXECUTABLE_PATH, BROWSER=webkit
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, relative, resolve } from "node:path";
@@ -25,28 +27,32 @@ const concurrency = Math.max(1, Number(process.env.FITCHECK_CONCURRENCY ?? 3));
 const ALL_WIDTHS = [[1024, 768], [1280, 800], [1440, 900], [1920, 1080], [768, 1024], [360, 800]];
 const pickWidths = process.env.FITCHECK_WIDTHS?.split(",").map(Number);
 const widths = pickWidths ? ALL_WIDTHS.filter(([width]) => pickWidths.includes(width)) : ALL_WIDTHS;
+const fold = process.env.FITCHECK_FOLD === "1";
 const routeFilter = process.env.FITCHECK_ROUTES ? new RegExp(process.env.FITCHECK_ROUTES) : null;
 
 // ── 허용 목록: 스크린샷으로 꾸밈용임을 확인한 것만 둔다(진짜 문제는 넣지 않는다). ──
-// 각 항목: kind(문제 종류), at(요소 경로 정규식 — overlap 은 두 요소 중 하나), text(글자 정규식, 없으면 아무 글자),
+// 각 항목: kinds(문제 종류 목록), at(요소 경로 정규식 — overlap 은 두 요소 중 하나), text(글자 정규식, 없으면 아무 글자),
 // routes(쪽 정규식, 없으면 모든 쪽), why(이유).
 const ALLOW = [
   {
-    kind: "overlap", at: /nav\.sh-tabs/,
+    kinds: ["overlap", "cover"], at: /nav\.sh-tabs/,
     why: "휴대폰 아래 탭(position: fixed)은 본문 위에 떠 있다. 검사는 맨 위에서 재므로 탭 밑을 지나는 본문 글자와 겹쳐 보이지만,"
       + " 본문은 .sh-main 의 padding-bottom(탭 높이)만큼 더 내려가 스크롤하면 다 보인다(styles/shell.css). 360 스크린샷으로 확인.",
   },
 ];
-const allowed = (issue, route) => ALLOW.some((rule) => rule.kind === issue.kind
+const allowed = (issue, route) => ALLOW.some((rule) => rule.kinds.includes(issue.kind)
   && (!rule.routes || rule.routes.test(route))
   && (rule.at.test(issue.at) || (issue.with !== undefined && rule.at.test(issue.with)))
   && (!rule.text || rule.text.test(issue.text ?? "")));
 
-// ── 브라우저 안 검사기(robom-site-work/tools/fitcheck.js 를 그대로 옮김). window.__fitcheck(root?) → 문제 목록 ──
+// ── 브라우저 안 검사기(robom-site-work/tools/fitcheck.js 12/6 §15-1 판을 그대로 옮김). window.__fitcheck(root?) → 문제 목록 ──
+// 잡는 것: clip(잘림·줄임표) · wrap(짧은 말 두 줄) · spill(글자가 상자 밖) · overlap(글자끼리 겹침) · img(깨진 그림)
+//          small(12px 미만, svg 글자 포함) · cover(다른 요소가 글자를 덮음, 줄 가운데 elementFromPoint)
+//          lines(세 줄 이상인데 한 줄 적게 들어감) · orphan(40자 이하·3낱말 이상 글에서 한 낱말만 마지막 줄)
 function installFitcheck() {
   function vis(el) {
     const cs = getComputedStyle(el);
-    if (cs.display === "none" || cs.visibility === "hidden" || +cs.opacity === 0) return false;
+    if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) return false;
     const r = el.getBoundingClientRect();
     return r.width > 0 && r.height > 0;
   }
@@ -54,56 +60,69 @@ function installFitcheck() {
     const p = [];
     for (let e = el; e && e.nodeType === 1 && p.length < 4; e = e.parentElement) {
       let s = e.tagName.toLowerCase();
-      if (e.id) { s += "#" + e.id; p.unshift(s); break; }
-      if (e.classList.length) s += "." + [...e.classList].slice(0, 2).join(".");
+      if (e.id) { s += '#' + e.id; p.unshift(s); break; }
+      if (e.classList.length) s += '.' + [...e.classList].slice(0, 2).join('.');
       p.unshift(s);
     }
-    return p.join(">");
+    return p.join('>');
   }
   function ownText(el) {
-    let t = "";
+    let t = '';
     for (const n of el.childNodes) if (n.nodeType === 3) t += n.textContent;
-    return t.replace(/\s+/g, " ").trim();
+    return t.replace(/\s+/g, ' ').trim();
   }
   function lines(el) {
     const rg = document.createRange(); rg.selectNodeContents(el);
     const tops = [];
     for (const r of rg.getClientRects()) {
       if (r.width < 1) continue;
-      if (!tops.some((t) => Math.abs(t - r.top) < r.height * 0.5)) tops.push(r.top);
+      if (!tops.some(t => Math.abs(t - r.top) < r.height * 0.5)) tops.push(r.top);
     }
     return tops.length;
   }
   function boxOf(el) { // 배경·테두리가 있는 가장 가까운 조상 = 눈에 보이는 상자
     for (let e = el.parentElement; e && e !== document.body; e = e.parentElement) {
       const cs = getComputedStyle(e);
-      const bg = cs.backgroundColor, hasBg = bg && bg !== "transparent" && !/rgba\(.*,\s*0\)$/.test(bg);
-      const hasBd = parseFloat(cs.borderTopWidth) > 0 && cs.borderTopStyle !== "none";
-      if (hasBg || hasBd || cs.backgroundImage !== "none") return e;
+      const bg = cs.backgroundColor, hasBg = bg && bg !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(bg);
+      const hasBd = parseFloat(cs.borderTopWidth) > 0 && cs.borderTopStyle !== 'none';
+      if (hasBg || hasBd || cs.backgroundImage !== 'none') return e;
     }
     return null;
   }
   window.__fitcheck = function (root, opts) {
     root = root || document.body; opts = opts || {};
     const SHORT = opts.short || 14, out = [];
-    const all = [...root.querySelectorAll("*")].filter((el) => !["SCRIPT", "STYLE", "svg", "path", "TEMPLATE"].includes(el.tagName) && !el.closest("svg") && vis(el));
+    const all = [...root.querySelectorAll('*')].filter(el => !['SCRIPT', 'STYLE', 'svg', 'path', 'TEMPLATE'].includes(el.tagName) && !el.closest('svg') && vis(el));
     const texts = [];
     for (const el of all) {
       const cs = getComputedStyle(el);
       // clip: 잘림
-      const clipX = el.scrollWidth > el.clientWidth + 1 && (cs.overflowX !== "visible" || cs.textOverflow === "ellipsis");
-      const clipY = el.scrollHeight > el.clientHeight + 2 && cs.overflowY === "hidden" && el.clientHeight > 0;
+      const clipX = el.scrollWidth > el.clientWidth + 1 && (cs.overflowX !== 'visible' || cs.textOverflow === 'ellipsis');
+      const clipY = el.scrollHeight > el.clientHeight + 2 && cs.overflowY === 'hidden' && el.clientHeight > 0;
       const srOnly = el.clientWidth <= 2 && el.clientHeight <= 2; // 화면 읽기 전용(sr-only) 글자: 일부러 숨긴 것
       if ((clipX || clipY) && !srOnly && el.textContent.trim() && !/auto|scroll/.test(cs.overflowX + cs.overflowY))
-        out.push({ kind: "clip", at: path(el), text: el.textContent.trim().slice(0, 40), w: el.clientWidth, need: el.scrollWidth });
-      if (el.tagName === "IMG" && el.complete && el.naturalWidth === 0) out.push({ kind: "img", at: path(el), text: el.getAttribute("src") || "" });
+        out.push({ kind: 'clip', at: path(el), text: el.textContent.trim().slice(0, 40), w: el.clientWidth, need: el.scrollWidth });
+      if (el.tagName === 'IMG' && el.complete && el.naturalWidth === 0) out.push({ kind: 'img', at: path(el), text: el.getAttribute('src') || '' });
       const t = ownText(el);
       if (!t) continue;
       const r = el.getBoundingClientRect();
-      texts.push({ el, r, t });
+      // small: 12px보다 작은 글자 (MASTER_PLAN §3-2 글자 최소 12px)
+      { // 화면에 그려진 크기 = 글자 크기 × transform 배율
+        let xf = false; for (let e = el; e && e.nodeType === 1; e = e.parentElement) { const c = getComputedStyle(e); if ((c.transform && c.transform !== 'none') || (c.zoom && c.zoom !== '1' && c.zoom !== 'normal')) { xf = true; break; } }
+        const sc = xf && el.offsetWidth > 8 && Math.abs(r.width - el.offsetWidth) > 1.5 ? r.width / el.offsetWidth : 1, fpx = parseFloat(cs.fontSize) * (sc > 0.2 && sc < 5 ? sc : 1);
+        if (fpx < 11.95 && !srOnly) out.push({ kind: 'small', at: path(el), text: t.slice(0, 30) + ' (' + fpx.toFixed(1) + 'px)' });
+      }
+      // 줄마다 실제 글자 자리(여러 줄에 걸친 inline 글자의 큰 네모 대신)
+      const lr = [];
+      for (const n of el.childNodes) if (n.nodeType === 3 && n.textContent.trim()) { const g = document.createRange(); g.selectNodeContents(n); for (const q of g.getClientRects()) if (q.width >= 1) {
+        // 글자 네모(content area)가 줄 높이보다 크면 줄 높이만큼만 본다: 줄 간격이 촘촘한 두 줄 제목이 '겹침'으로 잡히지 않게
+        const lh = parseFloat(cs.lineHeight), ins = lh > 0 && q.height > lh ? (q.height - lh) / 2 : 0;
+        lr.push({ left: q.left, right: q.right, top: q.top + ins, bottom: q.bottom - ins });
+      } }
+      texts.push({ el, r, t, lr: lr.length ? lr : [r] });
       // wrap: 짧은 말이 두 줄
       const n = lines(el);
-      if (n > 1 && t.length <= SHORT && el.children.length === 0) out.push({ kind: "wrap", at: path(el), text: t, lines: n, w: Math.round(r.width) });
+      if (n > 1 && t.length <= SHORT && el.children.length === 0) out.push({ kind: 'wrap', at: path(el), text: t, lines: n, w: Math.round(r.width) });
       // spill: 글자가 상자 밖
       const b = boxOf(el);
       if (b) {
@@ -111,9 +130,18 @@ function installFitcheck() {
         if (r.right > br.right + 1 || r.left < br.left - 1 || r.bottom > br.bottom + 1) {
           const rg = document.createRange(); rg.selectNodeContents(el); const tr = rg.getBoundingClientRect();
           if (tr.right > br.right + 1 || tr.left < br.left - 1 || tr.bottom > br.bottom + 1)
-            out.push({ kind: "spill", at: path(el), text: t.slice(0, 40), box: path(b) });
+            out.push({ kind: 'spill', at: path(el), text: t.slice(0, 40), box: path(b) });
         }
       }
+    }
+    // svg 안 글자도 12px 이상 (화면에 그려진 크기 기준: viewBox 배율 반영)
+    for (const tx of root.querySelectorAll('svg text')) {
+      const tt = tx.textContent.trim(); if (!tt) continue;
+      const cs = getComputedStyle(tx); if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+      const bb = tx.getBoundingClientRect(); if (!bb.width) continue;
+      const m = tx.getScreenCTM(); const sc = m ? Math.hypot(m.a, m.b) : 1;
+      const px = parseFloat(cs.fontSize) * sc;
+      if (px < 11.95) out.push({ kind: 'small', at: path(tx), text: tt.slice(0, 30) + ' (svg ' + px.toFixed(1) + 'px)' });
     }
     // overlap: 서로 다른 글자 덩어리가 겹침 (조상·자손 관계 제외)
     texts.sort((a, b) => a.r.top - b.r.top);
@@ -123,13 +151,50 @@ function installFitcheck() {
         const B = texts[j];
         if (B.r.top >= A.r.bottom) break;
         if (A.el.contains(B.el) || B.el.contains(A.el)) continue;
-        const ix = Math.min(A.r.right, B.r.right) - Math.max(A.r.left, B.r.left);
-        const iy = Math.min(A.r.bottom, B.r.bottom) - Math.max(A.r.top, B.r.top);
-        if (ix > 3 && iy > 3) {
+        let hit = false;
+        for (const ra of A.lr) { for (const rb of B.lr) {
+          const ix = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left);
+          const iy = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
+          if (ix > 3 && iy > 3) { hit = true; break; }
+        } if (hit) break; }
+        if (hit) {
           const pa = getComputedStyle(A.el).position, pb = getComputedStyle(B.el).position;
-          out.push({ kind: "overlap", at: path(A.el), text: A.t.slice(0, 24) + " ⨯ " + B.t.slice(0, 24), with: path(B.el), pos: pa + "/" + pb });
+          out.push({ kind: 'overlap', at: path(A.el), text: A.t.slice(0, 24) + ' ⨯ ' + B.t.slice(0, 24), with: path(B.el), pos: pa + '/' + pb });
         }
       }
+    }
+
+    // cover: 그림·표·칸 같은 다른 것이 글자를 덮음 (글자 줄 가운데 점의 맨 위 요소로 판단) — §15-1
+    for (const T of texts) {
+      if (T.r.width <= 2 && T.r.height <= 2) continue; // 화면 읽기 전용 글자
+      for (const q of T.lr) {
+        const cx = (q.left + q.right) / 2, cy = (q.top + q.bottom) / 2;
+        if (cx < 0 || cy < 0 || cx > innerWidth - 1 || cy > innerHeight - 1) continue;
+        const hit = document.elementFromPoint(cx, cy);
+        if (!hit || hit === T.el || T.el.contains(hit) || hit.contains(T.el)) continue;
+        if (getComputedStyle(hit).opacity === '0') continue;
+        out.push({ kind: 'cover', at: path(T.el), text: T.t.slice(0, 30), with: path(hit) });
+        break;
+      }
+    }
+    // lines: 줄을 쓸데없이 더 씀 — 세 줄 이상인데 한 줄 적게 들어가는 폭 / orphan: 한 낱말만 마지막 줄 — §15-1
+    for (const T of texts) {
+      const el = T.el;
+      if (el.children.length) continue;
+      const rg = document.createRange(); rg.selectNodeContents(el);
+      const rows = [];
+      for (const q of rg.getClientRects()) { if (q.width < 1) continue; const r0 = rows.find(r => Math.abs(r.top - q.top) < q.height * 0.5); if (r0) r0.w += q.width; else rows.push({ top: q.top, w: q.width }); }
+      const n = rows.length; if (n < 2) continue;
+      const cs = getComputedStyle(el), box = /inline/.test(cs.display) && cs.display !== 'inline-block' && cs.display !== 'inline-flex' ? el.parentElement : el;
+      const bcs = getComputedStyle(box), avail = box.clientWidth - parseFloat(bcs.paddingLeft) - parseFloat(bcs.paddingRight);
+      if (avail < 40) continue;
+      const total = rows.reduce((a, r) => a + r.w, 0);
+      if (n >= 3 && total <= (n - 1) * avail * 0.9) out.push({ kind: 'lines', at: path(el), text: T.t.slice(0, 40), lines: n, w: Math.round(avail) });
+      rows.sort((a, b) => a.top - b.top);
+      const last = rows[rows.length - 1], words = T.t.split(' ').filter(Boolean);
+      const lastWords = (() => { const r2 = document.createRange(); let cnt = 0; for (const nd of el.childNodes) if (nd.nodeType === 3) { const tx = nd.textContent; for (let i = 0; i < tx.length; i++) { r2.setStart(nd, i); r2.setEnd(nd, i + 1); const rr = r2.getBoundingClientRect(); if (rr.width && Math.abs(rr.top - last.top) < rr.height * 0.5 && tx[i] === ' ') cnt++; } } return cnt; })();
+      if (T.t.length <= 40 && words.length >= 3 && lastWords === 0 && last.w < avail * 0.22 && !/\n/.test(el.innerText.trim()))
+        out.push({ kind: 'orphan', at: path(el), text: T.t.slice(0, 40), w: Math.round(avail) });
     }
     return out;
   };
@@ -154,13 +219,19 @@ async function builtRoutes() {
   return [...found, "/404.html"].filter((route) => !routeFilter || routeFilter.test(route));
 }
 
-async function settle(page, route) {
+async function settle(page, route, width, height) {
+  await page.setViewportSize({ width, height }); // 앞 쪽에서 늘린 높이를 되돌린 뒤 연다(100vh 칸이 커지지 않게)
   const response = await page.goto(`${baseUrl}${route}`, { waitUntil: "domcontentloaded", timeout: 60_000 });
   await page.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')].every((link) => link.sheet), null, { timeout: 30_000 });
   // React 가 붙은 뒤(하이드레이션) — 링크가 없는 쪽도 있어 시간 제한 안에서만 기다린다.
   await page.waitForFunction(() => { const link = document.querySelector("a[href]"); return !link || Object.keys(link).some((key) => key.startsWith("__react")); }, null, { timeout: 15_000 }).catch(() => {});
   await page.evaluate(() => document.fonts && document.fonts.ready);
   await page.waitForTimeout(400);
+  // 쪽 전체를 보도록 창 높이를 쪽 높이만큼 늘린다(도구의 fitcheck-run.mjs 와 같게, 최대 16000px). FITCHECK_FOLD=1 이면 첫 화면만.
+  if (!fold) {
+    const full = await page.evaluate(() => Math.min(document.documentElement.scrollHeight, 16_000));
+    if (full > height) { await page.setViewportSize({ width, height: full }); await page.waitForTimeout(400); }
+  }
   return response;
 }
 
@@ -187,7 +258,7 @@ try {
           const route = routes[next++];
           let issues;
           try {
-            await settle(page, route);
+            await settle(page, route, width, height);
             issues = await page.evaluate(() => window.__fitcheck());
           } catch (error) {
             issues = [{ kind: "error", at: route, text: String(error.message).split("\n")[0].slice(0, 120) }];
