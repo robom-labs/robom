@@ -4,7 +4,6 @@
 // - 로그인 + 가입 덜 마침: 빠진 단계로 보낸다.
 // - 로그인 + 가입 마침: 예시 자료(피리)를 숨기고 내 자료 또는 빈 상태·첫 방문 모습을 보여 준다. 예시 숫자는 회원에게 보이지 않는다.
 import { useEffect, useState } from "react";
-import { TodayScore } from "@/app/today/TodayScore";
 import { IconArrowRight, IconCheck, IconLog, IconMe, IconMeet, IconPlan } from "@/components/icons";
 import type { NavKey } from "@/components/shell/nav";
 import { AppLink } from "@/components/shell/OverlayButton";
@@ -12,6 +11,7 @@ import { Button, Card, Chip, EmptyState, PageHeader, buttonClass } from "@/compo
 import { DEFAULT_ANSWERS, WEEKDAYS, buildPreviewPlan, kstToday, normalizeAnswers, orderedPicks, planJson, type PlanPick } from "@/data/welcome-plan";
 import { getAuthBackend, saveFirstPlan, welcomeDraftKey, type MemberToday as MemberData } from "@/lib/auth";
 import { INSTALL_QR_SRC } from "@/lib/site";
+import { MemberTodayScore } from "./MemberTodayScore";
 import { useMemberView } from "./member";
 
 /** 회원이면 내 자료로 바꾸는 화면. 여기 없는 화면(훈련법·설정)은 원래 내용을 그대로 두고 미리 보기 띠만 사라진다. */
@@ -91,7 +91,7 @@ export function MemberTodayView({ data }: { data: MemberData }) {
               </>
             ) : (
               <>
-                <p className="mb-cap"><Chip tone="coral">처음 할 일</Chip>{data.plan ? data.plan.title : "플랜 없이도 괜찮아요"}</p>
+                <p className="mb-cap"><Chip tone="coral">처음 할 일</Chip>{data.plan ? data.plan.title : "플랜 없이 시작"}</p>
                 <h2 id="mb-first-h">첫 달리기 20분 걷뛰기</h2>
                 <p className="mb-detail">걷기 5분 · 1분 뛰고 2분 걷기 × 3 · 걷기 6분 · 말할 수 있는 속도</p>
               </>
@@ -127,7 +127,7 @@ export function MemberTodayView({ data }: { data: MemberData }) {
           </Card>
         </div>
         <div className="col-4 col-md-12 mb-stack">
-          <Card as="section"><TodayScore /></Card>
+          <Card as="section"><MemberTodayScore /></Card>
           <Card as="section" aria-labelledby="mb-check-h">
             <h2 className="ui-card-title" id="mb-check-h">처음 할 일 <small className="ui-meta">{checklist.filter((item) => item.done).length}/3</small></h2>
             <ul className="mb-check">
