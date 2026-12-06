@@ -4,7 +4,7 @@
 // 네이버 지도처럼 움직인다(MASTER_PLAN §15-19): 휠 확대(커서 자리 중심) · 끌어서 이동 · 두 번 눌러 확대 · 손가락 모으기 · +/− · 키보드,
 // 배율 6~19, 배율마다 보이는 것(components/map/lod.ts) — 시·도 동그라미 → 묶음 → 핀 → 이름표 → 코스 선 굵게·1km·편의 시설.
 // 핀과 글자는 px 크기로 그린 뒤 배율만큼 줄여(scale) 어느 배율에서도 같은 눈 크기(글자 12~14px)로 또렷하게 보인다.
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent } from "react";
 import map from "@/data/korea-map.json";
 import { AMENITIES, AMENITY_COLOR, AMENITY_GLYPH, type AmenityId } from "./map/glyphs";
 import {
@@ -106,6 +106,8 @@ export function KoreaMap({
   const svgRef = useRef<SVGSVGElement>(null);
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   const [hoverId, setHoverId] = useState<string | null>(null);
+  const [creditOpen, setCreditOpen] = useState(false);
+  const creditId = useId();
 
   useEffect(() => {
     const node = svgRef.current;
@@ -327,7 +329,7 @@ export function KoreaMap({
     const credit = figureRef.current?.querySelector<HTMLElement>(".kmap-credit");
     const visible = credit && credit.getClientRects().length > 0;
     figureRef.current?.style.setProperty("--kmap-credit-h", visible ? `${credit.offsetHeight + 8}px` : "0px");
-  }, [size]);
+  }, [size, creditOpen]);
 
   // 지도가 멈추면 자리·범위를 알린다(목록이 지도 안 장소로 따라 바뀌게, 주소에 저장).
   const onViewRef = useRef(onView);
@@ -527,6 +529,7 @@ export function KoreaMap({
   const drawnLines = (lines ?? []).filter((line) => line.path.length > 1);
   const lineWidth = features.thickLines ? 8 : 5;
   const amenityOn = features.amenities && Boolean(amenities?.length);
+  const compactCredit = Boolean(size && size.h < 260);
 
   return (
     <figure ref={figureRef} className={`kmap${className ? ` ${className}` : ""}`} data-zoom={size ? zoom.toFixed(2) : undefined} data-mode={size ? mode : undefined}>
@@ -640,7 +643,18 @@ export function KoreaMap({
         {selected && tag(selected, "on")}
         {hovered && tag(hovered, "hover")}
       </svg>
-      <figcaption className="kmap-credit">{KOREA_MAP_CREDIT}</figcaption>
+      {/* 출처는 꼭 적는다. 지도가 낮으면(260px 미만) 한 줄 + "ⓘ 출처" 로 접고, 누르면 전체 글을 펼친다. */}
+      {compactCredit ? (
+        <figcaption className="kmap-credit kmap-credit--compact" data-open={creditOpen || undefined}>
+          <span className="kmap-credit-full" id={creditId} hidden={!creditOpen}>{KOREA_MAP_CREDIT}</span>
+          <span className="kmap-credit-row">
+            {!creditOpen && <span>경계 통계청 SGIS · CC BY 4.0</span>}
+            <button type="button" className="kmap-credit-btn" aria-expanded={creditOpen} aria-controls={creditId} onClick={() => setCreditOpen((open) => !open)}>{creditOpen ? "접기" : "ⓘ 출처"}</button>
+          </span>
+        </figcaption>
+      ) : (
+        <figcaption className="kmap-credit">{KOREA_MAP_CREDIT}</figcaption>
+      )}
     </figure>
   );
 }

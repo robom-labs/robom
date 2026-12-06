@@ -39,3 +39,10 @@
 .kmap-amen path { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .kmap-km, .kmap-start, .kmap-line { pointer-events: none; }
 .kmap .mapux-scale--left { bottom: calc(max(var(--mx-bottom, 0px), var(--kmap-credit-h, 0px)) + 10px); }
+/* 낮은 지도(260px 미만): 출처를 한 줄 + "ⓘ 출처" 로 접는다(누르면 전체). */
+.kmap-credit--compact { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; padding: 2px 4px 2px 8px; }
+.kmap-credit-row { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.kmap-credit-full[hidden] { display: none; }
+.kmap-credit-btn { min-height: 24px; padding: 0 6px; border: 0; border-radius: 6px; background: transparent; color: #1d3047; font: 700 12px/1 var(--font); cursor: pointer; white-space: nowrap; }
+.kmap-credit-btn:hover { background: rgba(29, 48, 71, .08); }
+.kmap-credit-btn:focus-visible { outline: 2px solid #f35f46; outline-offset: 1px; }
