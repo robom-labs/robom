@@ -52,8 +52,8 @@ export type Meet = {
   tags: MeetTag[];
   /** 내 집에서 대략 거리(예시). 내 동네·가까운 곳에만. */
   away?: string;
-  /** 정모 시각 비 가능성이 '보통' 이상일 때만. */
-  rain?: { level: "보통" | "높음"; pct: number; when: string };
+  /** 정모 시각 예보(§15-18, 기상청 단기예보 POP %·1시간 PCP mm·SNO cm). 예보가 아직 없으면 비움. */
+  rain?: { pop: number; mm: number; snow?: number };
   /** 내가 방금 연 정모(모집 중). */
   recruiting?: boolean;
 };
@@ -70,18 +70,18 @@ export const HOME = { sido: "서울" as SidoName, city: "마포구", label: "서
 
 /** 내 동네(마포구) 이번 주 정모. */
 export const LOCAL_MEETS: Meet[] = [
-  { id: "mapo-sun-8k", title: "일요일 새벽 8K", month: 12, day: 6, weekday: "일", time: "07:00", placeId: "mangwon-hangang", spot: "망원나들목 앞", sido: "서울", city: "마포구", km: 8, paces: ["6:30"], host: "연남새벽", going: 9, cap: 15, room: "hapjeong-dawn", tags: ["주말"], away: "0.8km" },
-  { id: "mapo-thu-5k", title: "목요일 저녁 5K", month: 12, day: 10, weekday: "목", time: "20:00", placeId: "pyeonghwa-park", spot: "평화의공원 난지연못 앞", sido: "서울", city: "마포구", km: 5, paces: ["6:30", "7:00"], host: "상암바람", going: 7, cap: 12, room: "mapo-hangang", tags: ["평일 저녁"], away: "3.4km", rain: { level: "보통", pct: 60, when: "저녁 8시" } },
-  { id: "mapo-sat-10k", title: "토요일 한강 10K 정모", month: 12, day: 12, weekday: "토", time: "07:00", placeId: "mangwon-hangang", spot: "망원나들목 앞", sido: "서울", city: "마포구", km: 10, paces: ["5:30", "6:00", "6:30"], host: "망원달팽이", going: 12, cap: 20, room: "mapo-hangang", tags: ["주말"], away: "0.8km" },
-  { id: "mapo-sun-first5k", title: "경의선숲길 처음 5K", month: 12, day: 13, weekday: "일", time: "09:00", placeId: "gyeongui-forest", spot: "연남동 구간 입구", sido: "서울", city: "마포구", km: 5, paces: ["7:00", "7:30"], host: "도화동곰", going: 6, cap: 15, room: "mapo-hangang", tags: ["주말", "초보 환영"], away: "1.6km" },
+  { id: "mapo-sun-8k", title: "일요일 새벽 8K", month: 12, day: 6, weekday: "일", time: "07:00", placeId: "mangwon-hangang", spot: "망원나들목 앞", sido: "서울", city: "마포구", km: 8, paces: ["6:30"], host: "연남새벽", going: 9, cap: 15, room: "hapjeong-dawn", tags: ["주말"], away: "0.8km", rain: { pop: 10, mm: 0 } },
+  { id: "mapo-thu-5k", title: "목요일 저녁 5K", month: 12, day: 10, weekday: "목", time: "20:00", placeId: "pyeonghwa-park", spot: "평화의공원 난지연못 앞", sido: "서울", city: "마포구", km: 5, paces: ["6:30", "7:00"], host: "상암바람", going: 7, cap: 12, room: "mapo-hangang", tags: ["평일 저녁"], away: "3.4km", rain: { pop: 60, mm: 2 } },
+  { id: "mapo-sat-10k", title: "토요일 한강 10K 정모", month: 12, day: 12, weekday: "토", time: "07:00", placeId: "mangwon-hangang", spot: "망원나들목 앞", sido: "서울", city: "마포구", km: 10, paces: ["5:30", "6:00", "6:30"], host: "망원달팽이", going: 12, cap: 20, room: "mapo-hangang", tags: ["주말"], away: "0.8km", rain: { pop: 20, mm: 0 } },
+  { id: "mapo-sun-first5k", title: "경의선숲길 처음 5K", month: 12, day: 13, weekday: "일", time: "09:00", placeId: "gyeongui-forest", spot: "연남동 구간 입구", sido: "서울", city: "마포구", km: 5, paces: ["7:00", "7:30"], host: "도화동곰", going: 6, cap: 15, room: "mapo-hangang", tags: ["주말", "초보 환영"], away: "1.6km", rain: { pop: 30, mm: 0.4 } },
 ];
 
 /** 같은 시·도 다른 구. */
 export const NEAR_MEETS: Meet[] = [
-  { id: "ydp-sun-lsd", title: "일요일 LSD 15K", month: 12, day: 6, weekday: "일", time: "08:00", placeId: "yeouido-hangang", spot: "여의나루역 2번 출구 앞", sido: "서울", city: "영등포구", km: 15, paces: ["6:00", "6:30"], host: "여의도물개", going: 8, cap: 15, room: "", tags: ["주말"], away: "4.1km" },
-  { id: "dongjak-wed-6k", title: "수요일 퇴근 6K", month: 12, day: 9, weekday: "수", time: "19:30", placeId: "boramae-park", spot: "보라매공원 정문", sido: "서울", city: "동작구", km: 6, paces: ["6:00", "6:30"], host: "보라매토끼", going: 6, cap: 12, room: "", tags: ["평일 저녁"], away: "7.2km" },
-  { id: "eunpyeong-fri-5k", title: "불광천 금요일 5K", month: 12, day: 11, weekday: "금", time: "20:00", placeId: "bulgwangcheon", spot: "응암역 쪽 산책로", sido: "서울", city: "은평구", km: 5, paces: ["6:30"], host: "불광천러너", going: 5, cap: 10, room: "", tags: ["평일 저녁", "초보 환영"], away: "3.9km" },
-  { id: "seongdong-sun-first", title: "서울숲 처음 5K", month: 12, day: 13, weekday: "일", time: "09:00", placeId: "seoul-forest", spot: "서울숲 방문자센터 앞", sido: "서울", city: "성동구", km: 5, paces: ["7:00", "7:30"], host: "숲길산책", going: 14, cap: 25, room: "", tags: ["주말", "초보 환영"], away: "9.8km" },
+  { id: "ydp-sun-lsd", title: "일요일 LSD 15K", month: 12, day: 6, weekday: "일", time: "08:00", placeId: "yeouido-hangang", spot: "여의나루역 2번 출구 앞", sido: "서울", city: "영등포구", km: 15, paces: ["6:00", "6:30"], host: "여의도물개", going: 8, cap: 15, room: "", tags: ["주말"], away: "4.1km", rain: { pop: 10, mm: 0 } },
+  { id: "dongjak-wed-6k", title: "수요일 퇴근 6K", month: 12, day: 9, weekday: "수", time: "19:30", placeId: "boramae-park", spot: "보라매공원 정문", sido: "서울", city: "동작구", km: 6, paces: ["6:00", "6:30"], host: "보라매토끼", going: 6, cap: 12, room: "", tags: ["평일 저녁"], away: "7.2km", rain: { pop: 20, mm: 0 } },
+  { id: "eunpyeong-fri-5k", title: "불광천 금요일 5K", month: 12, day: 11, weekday: "금", time: "20:00", placeId: "bulgwangcheon", spot: "응암역 쪽 산책로", sido: "서울", city: "은평구", km: 5, paces: ["6:30"], host: "불광천러너", going: 5, cap: 10, room: "", tags: ["평일 저녁", "초보 환영"], away: "3.9km", rain: { pop: 10, mm: 0 } },
+  { id: "seongdong-sun-first", title: "서울숲 처음 5K", month: 12, day: 13, weekday: "일", time: "09:00", placeId: "seoul-forest", spot: "서울숲 방문자센터 앞", sido: "서울", city: "성동구", km: 5, paces: ["7:00", "7:30"], host: "숲길산책", going: 14, cap: 25, room: "", tags: ["주말", "초보 환영"], away: "9.8km", rain: { pop: 30, mm: 0.4 } },
 ];
 
 const nation = (id: string, title: string, day: number, weekday: Meet["weekday"], time: string, placeId: string, spot: string, sido: SidoName, city: string, km: number, going: number, cap: number, tags: MeetTag[]): Meet => ({
