@@ -1,7 +1,10 @@
 // 내 정보·설정 미리 보기에만 쓰는 예시 러너 "피리"의 더 자세한 자료. 디자인 보드 PcMe·PcSettings 와 같은 숫자다.
 // 진짜 회원 자료가 아니다. 화면에는 늘 "미리 보기" 띠가 함께 보인다. 공통 값(레벨·온도·내 대회)은 preview-runner 에서 읽는다.
+// 날짜는 이야기 날짜(12/6 기준)로 적었다. 화면은 meStory(clock)·StoryDate 로 진짜 오늘에 맞춰 민 날짜·거리(올해·시즌)를 쓴다.
 import { PREVIEW_HALF_FORECAST_SEC, previewRunner } from "./preview-runner";
-import { PREVIEW_SEASON, PREVIEW_WEEK } from "../lib/preview-story";
+import { DAILY_GYM, DAILY_KM, storyDayIndex } from "./log-daily";
+import { PREVIEW_WEEK, SEASON_FROM, SEASON_TO, previewSeason, previewYear } from "../lib/preview-story";
+import { dottedIso, isoPlus, storyDateText, type PreviewClock } from "../lib/preview-clock";
 
 export type BadgeFamilyKey = "first" | "race" | "distance" | "streak" | "explore" | "time" | "record" | "gym" | "together" | "season";
 
@@ -85,6 +88,88 @@ export const familyOf = (key: BadgeFamilyKey) => BADGE_FAMILIES.find((family) =>
 
 const p = previewRunner;
 
+// ── 미리 보기 시계로 민 값 ──
+const n = (value: number) => value.toLocaleString("ko-KR");
+/** "2026. 11. 8" 이야기 날짜 → 민 날짜 "2026. 11. 9" */
+export const shiftDotted = (clock: PreviewClock, text: string) => storyDateText(clock.at(dottedIso(text)), "dotted");
+/** 이야기 기록에서 [from, to) 진짜 날짜 동안 헬스 한 날 수. */
+function gymDays(clock: PreviewClock, from: string, to: string) {
+  const a = Math.max(0, storyDayIndex(isoPlus(from, -clock.offset)));
+  const b = Math.min(DAILY_GYM.length, storyDayIndex(isoPlus(to, -clock.offset)));
+  let count = 0;
+  for (let day = a; day < b; day += 1) if (DAILY_GYM[day] === "1") count += 1;
+  return count;
+}
+/** 이야기 기록에서 [from, to) 진짜 날짜 동안 가장 길게 달린 하루(km). */
+function longestDay(clock: PreviewClock, from: string, to: string) {
+  const a = Math.max(0, storyDayIndex(isoPlus(from, -clock.offset)));
+  const b = Math.min(DAILY_KM.length, storyDayIndex(isoPlus(to, -clock.offset)));
+  let best = 0;
+  for (let day = a; day < b; day += 1) best = Math.max(best, DAILY_KM[day]);
+  return best;
+}
+/** 시즌 목표를 넘은 날(진짜 날짜). 못 넘었으면 null. */
+function seasonReachedOn(clock: PreviewClock, goalKm: number, end: string) {
+  let km = 0;
+  for (let iso = SEASON_FROM; iso < end; iso = isoPlus(iso, 1)) {
+    const index = storyDayIndex(isoPlus(iso, -clock.offset));
+    km += index >= 0 && index < DAILY_KM.length ? DAILY_KM[index] : 0;
+    if (km >= goalKm) return iso;
+  }
+  return null;
+}
+const NEW_YEAR = "2027-01-01";
+
+/** 그날의 내 정보 값: 배지(받은 날·진행), 올해 결산, 누적 표, 시즌. 12/6 이면 적어 둔 값 그대로다. */
+export function meStory(clock: PreviewClock) {
+  const year = previewYear(clock);
+  const season = previewSeason(clock);
+  const yearHours = Math.round((year.km * meYear.hours) / 1284);
+  const yearRuns = year.runs;
+  const yearTimes = Math.round((meYear.top.times * yearRuns) / meYear.runs);
+  const trips = year.km / 400;
+  const yearCard = { year: year.year, km: year.km.toLocaleString("ko-KR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }), compare: trips >= 1 ? `서울→부산 ${Math.floor(trips)}번` : `서울→부산 ${Math.round(trips * 100)}%`, hours: yearHours, runs: yearRuns, top: { place: meYear.top.place, times: yearTimes }, goalKm: year.goalKm };
+  const yearLong = longestDay(clock, `${year.year}-01-01`, clock.today);
+  const totals: Record<string, { km: string; hours: string; runs: string; gym: string; long: string }> = {
+    [`${year.year}년`]: { km: n(Math.round(year.km)), hours: n(yearHours), runs: n(yearRuns), gym: n(gymDays(clock, `${year.year}-01-01`, clock.today)), long: yearLong.toFixed(1) },
+    전체: { ...meTotals.전체 },
+  };
+  const seasonEnd = clock.today > SEASON_TO ? isoPlus(SEASON_TO, 1) : clock.today;
+  const reachedOn = season.reached ? seasonReachedOn(clock, season.goalKm, seasonEnd) : null;
+  const newYearIndex = storyDayIndex(isoPlus(NEW_YEAR, -clock.offset));
+  const newYearRan = clock.today > NEW_YEAR && newYearIndex >= 0 && newYearIndex < DAILY_KM.length && DAILY_KM[newYearIndex] > 0;
+  const raceLeft = clock.daysUntil(p.myRace.date);
+  const badges: Badge[] = BADGES.map((badge) => {
+    if (badge.date) return { ...badge, date: shiftDotted(clock, badge.date) };
+    if (badge.id === "y_1300") {
+      return year.reached
+        ? { ...badge, how: `${year.year}년에 1,300km 달리기`, progress: undefined, date: storyDateText(clock.yesterday, "dotted") }
+        : { ...badge, how: `${year.year}년에 1,300km 달리기`, progress: { now: `${n(Math.round(year.km))} / ${n(year.goalKm)}km`, left: `${n(Math.round(year.left))}km 남음`, pct: Math.round((year.km / year.goalKm) * 100) } };
+    }
+    if (badge.id === "z_winter") {
+      if (reachedOn) return { ...badge, progress: undefined, date: storyDateText(reachedOn, "dotted") };
+      return { ...badge, progress: season.ended ? { now: `${season.km} / ${season.goalKm}km · 시즌 끝남`, left: "끝남", pct: Math.round((season.km / season.goalKm) * 100) } : { now: `${season.km} / ${season.goalKm}km · 2월 28일까지`, left: `${season.left.toFixed(1)}km 남음`, pct: Math.round((season.km / season.goalKm) * 100) } };
+    }
+    if (badge.id === "z_newyear") {
+      if (newYearRan) return { ...badge, progress: undefined, date: storyDateText(NEW_YEAR, "dotted") };
+      if (clock.today === NEW_YEAR) return { ...badge, progress: { now: "1월 1일 하루", left: "오늘", pct: 0 } };
+      if (clock.today > NEW_YEAR) return { ...badge, progress: { now: "1월 1일 하루", left: "지나감", pct: 0 } };
+    }
+    if (badge.id === "r_1" && raceLeft < 0) return { ...badge, progress: { now: "다음 대회", left: "대회 고르기", pct: 0 } };
+    return badge;
+  });
+  return {
+    badges,
+    badgesGot: badges.filter((badge) => badge.date).length,
+    year: yearCard,
+    totals,
+    season: { ...meSeason, km: season.km, ended: season.ended, reached: season.reached, left: season.left },
+    yearLeft: year.left,
+    yearKm: year.km,
+  };
+}
+export type MeStory = ReturnType<typeof meStory>;
+
 export const meProfile = {
   nickname: p.nickname,
   region: p.region,
@@ -101,13 +186,15 @@ export const meLevel = {
   toNextKm: 26,
   nextFrame: 30,
   running: { tier: p.tier.running, best: `10K ${p.best10k}`, step: "3 / 6단계", toNext: `고급까지 ${p.tier.toNext.replace("고급까지 ", "")}` },
-  strength: { tier: p.tier.strength, tests: "측정 6가지", step: "3 / 6단계", measured: "11. 28 측정" },
+  /** measuredOn: 이야기 날짜(화면은 "11. 28 측정"처럼 민 날짜). */
+  strength: { tier: p.tier.strength, tests: "측정 6가지", step: "3 / 6단계", measuredOn: "2026-11-28" },
 };
 
-/** 겨울 시즌: 달린 거리는 lib/preview-story 하나의 값(12.2 / 200km). */
-export const meSeason = { name: "겨울 시즌 1", range: "12. 1 ~ 2. 28", end: "2027-02-28", km: PREVIEW_SEASON.km, goalKm: PREVIEW_SEASON.goalKm, condition: "러닝 온도 30° 이상", rewards: ["겨울 눈꽃 배지", "칭호 “겨울 러너”", "눈꽃 배번"] };
+/** 겨울 시즌(진짜 날짜 12/1 ~ 2/28): 달린 거리는 lib/preview-story 의 previewSeason(clock)(12/6 이면 12.2 / 200km). */
+export const meSeason = { name: "겨울 시즌 1", range: "12. 1 ~ 2. 28", end: SEASON_TO, goalKm: p.season.goalKm, condition: "러닝 온도 30° 이상", rewards: ["겨울 눈꽃 배지", "칭호 “겨울 러너”", "눈꽃 배번"] };
 
-export const meYear = { year: 2026, km: "1,284.0", compare: "서울→부산 3번", hours: 136, runs: 186, top: { place: "망원한강공원", times: 73 }, goalKm: 1300 };
+/** 올해 결산(12/6 이야기: 2026년 1,284.0km · 136시간 · 186회 · 망원한강공원 73번). 해가 바뀌면 meStory(clock).year 가 새해부터 다시 센다. */
+export const meYear = { year: 2026, km: "1,284.0", compare: "서울→부산 3번", hours: 136, runs: 186, top: { place: "망원한강공원", times: 73 }, goalKm: p.year.goalKm };
 
 /** 내 목표: 하프 1:55:00. 시간은 초. */
 export const meGoal = { distance: "하프", km: 21.0975, target: 6900, now: PREVIEW_HALF_FORECAST_SEC, start: 7710, weekRuns: PREVIEW_WEEK.runsDone, weekGoalRuns: PREVIEW_WEEK.runsPlanned, weekGoalKm: PREVIEW_WEEK.kmPlanned };
@@ -141,7 +228,7 @@ export const meShoes = [
 
 export const meDevices = [
   { kind: "phone", name: p.phone, sub: "로봄 앱 · 오늘 8:12", state: "연결됨" },
-  { kind: "watch", name: "갤럭시 워치", sub: "헬스 커넥트 · 12월 3일", state: "연결됨" },
+  { kind: "watch", name: "갤럭시 워치", sub: "헬스 커넥트", storyDate: "2026-12-03", state: "연결됨" },
   { kind: "pc", name: "이 PC", sub: "웹 · 미리 보기", state: "지금 보는 중" },
 ] as const;
 
