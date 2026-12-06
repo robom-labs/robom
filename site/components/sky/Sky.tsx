@@ -75,7 +75,7 @@ const mmCell = (mm: number) => (mm <= 0 ? "" : mm < 1 ? "<1" : String(Math.round
 /** 24시간 띠: 점수 색 한 줄 + 비 막대 고정 5칸 한 줄, 좋은 시간 괄호와 이유, 지금 선. */
 export function ScoreBand({ day, now, best, label, narrow = false }: { day: ScoredHour[]; now: number | null; best: Run | null; label: string; narrow?: boolean }) {
   const good = best && best.avg >= 70 ? best : null;
-  const gap = narrow ? 0.1 : 0.07;
+  const gap = narrow ? 0.15 : 0.07; // 폰 띠(약 300px)에서 "지금" 알약과 옆 시각 글자가 겹치지 않을 거리
   const marks = (narrow ? MARKS_NARROW : MARKS_WIDE).filter(([hour]) => now == null || Math.abs(hour / 24 - now) > (hour % 24 === 0 ? gap + 0.04 : gap));
   return (
     <>

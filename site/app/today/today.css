@@ -319,10 +319,8 @@
   .td-hero-l { padding: 14px 14px 10px; gap: 8px; }
   .td-panel { padding: 14px 14px 12px; border-radius: 20px; }
   .td-vd { font-size: 19px; }
-  .td-rk3 { gap: 6px; }
-  .td-rk3 button { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; padding: 6px 10px; min-height: 56px; }
-  .td-rk3 .no { display: none; }
-  .td-rk3 b { font-size: 12px; white-space: normal; line-height: 1.25; }
+  .td-rk3 { grid-template-columns: minmax(0, 1fr); gap: 6px; } /* 폰: 세 칸이면 "낮 12시~오후 3시"가 두 줄 → 한 줄씩 세 줄 */
+  .td-rk3 button { min-height: 44px; }
   .td-rk3 .num { font-size: 20px; }
   .td-cols { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .td-cols > *, .td-col > * { grid-column: 1 / -1; }

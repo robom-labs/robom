@@ -2,7 +2,7 @@
 // 오늘 화면(24판 PcToday·Main + LAYOUT_MAP §1). 비 한 줄·하늘 히어로·24시간 띠·옷차림·날씨 자세히는 고른 동네의 진짜 예보이고,
 // 오늘 훈련·플랜·요약·곧 받을 것은 예시 러너 피리(미리 보기)다. 비가 오거나 2시간 안에 오면 실내 훈련으로 바뀐다.
 /* eslint-disable @next/next/no-img-element -- 빌드 때 만든 고정 크기 QR SVG 라 이미지 런타임이 필요 없다. */
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { IconCheck, IconChevronLeft, IconChevronRight, IconPhone } from "@/components/icons";
 import { UtilIcon } from "@/components/nav-icons";
 import { WebMap } from "@/components/WebMap";
@@ -33,6 +33,10 @@ const isoPlus = (iso: string, days: number) => new Date(Date.UTC(+iso.slice(0, 4
 const md = (iso: string) => `${+iso.slice(5, 7)}.${+iso.slice(8, 10)}`;
 const WEEK = ["월", "화", "수", "목", "금", "토", "일"] as const;
 const PREVIEW_NOTE = "미리 보기 · 새 앱에서 내 기록으로";
+// 폰 폭이면 24시간 띠 시각 글자를 줄인다(ScoreBand narrow).
+const PHONE = "(max-width: 767px)";
+const subscribePhone = (onChange: () => void) => { const list = window.matchMedia(PHONE); list.addEventListener("change", onChange); return () => list.removeEventListener("change", onChange); };
+const usePhone = () => useSyncExternalStore(subscribePhone, () => window.matchMedia(PHONE).matches, () => false);
 
 // ── 비 확률·양(§15-18, lib/weather/rain-text) ──
 const wetHour = (hour: ScoredHour) => hour.pop >= RAIN_POP_LINE || hour.rain > 0 || (hour.snow ?? 0) > 0;
@@ -77,6 +81,7 @@ export function TodayScreen() {
   const [body, setBody] = useState<string | null>(null);
   const alertIds = useRaceAlerts();
   const signup = useSignupGoals();
+  const phone = usePhone();
   const first = signup !== null;
 
   const view = weather.status === "ready" ? weather.view : null;
@@ -165,7 +170,7 @@ export function TodayScreen() {
             <>
               <p className="td-vd">{verdict(view.now, rain, best, top.tomorrow, nowHour)}</p>
               <div className="td-bh"><b>{top.tomorrow ? "내일 달리기 좋은 시간" : "오늘 달리기 좋은 시간"}</b><span>{source}</span></div>
-              <ScoreBand day={top.tomorrow ? view.days[1] : view.days[0]} now={top.tomorrow ? null : nowFrac} best={best} label={bandLabel(best, `${top3?.wet ? top3.head : "오늘 비 소식 없음"}. 시간마다 비 확률과 양`)} />
+              <ScoreBand narrow={phone} day={top.tomorrow ? view.days[1] : view.days[0]} now={top.tomorrow ? null : nowFrac} best={best} label={bandLabel(best, `${top3?.wet ? top3.head : "오늘 비 소식 없음"}. 시간마다 비 확률과 양`)} />
               <div className="td-pfoot">
                 <RainLegend />
                 <div className="td-rk3">
