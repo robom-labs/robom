@@ -1,246 +1,336 @@
 "use client";
-// 대회 찾기 화면: 왼쪽 필터 · 가운데 목록(표)/달력/지도 · 오른쪽 고른 대회 요약. 필터와 고른 대회는 상태로 바로 바뀐다.
+// 대회 찾기(24판, 보드 PcRaces·Races): 달력이 먼저다. 위 달력(날마다 대회 수 · 마감 임박 빨간 점)에서 날짜를 누르면
+// 아래 목록이 그날로 바뀐다. 거르기 4가지(지역·종목·요일·접수)는 개수를 함께 보여 준다. 모두 브라우저 안에서만 움직인다.
 import { useMemo, useState } from "react";
-import { IconCalendar, IconChevronRight, IconFilter, IconList, IconMap, IconPin } from "@/components/icons";
+import { IconBell, IconCalendar, IconChevronDown, IconChevronLeft, IconChevronRight, IconClock, IconClose, IconMap, IconPin, IconPremium } from "@/components/icons";
 import { KoreaMap, type MapPin } from "@/components/KoreaMap";
-import { RaceCard } from "@/components/RaceCard";
-import { A, Button, Card, DataTable, DistanceChip, FilterChip, PageHeader, Segmented, StateLabel, type Column } from "@/components/ui";
-import { DISTANCE_GROUPS, registrationState, regText, STATUS_LABEL, type DistanceGroup, type RaceRow, type RegState } from "@/data/races";
+import { A, Card, DistanceChip, Segmented, toast } from "@/components/ui";
+import { DISTANCE_GROUPS, ORGANIZER_CHECK_NOTE, type DistanceGroup, type RaceRow } from "@/data/races";
 import { distanceKm, SIDO_NAMES, type SidoName } from "@/data/regions";
-import { dayNumber, dday, daysUntil, formatDay, formatFullDay, monthKey, monthLabel, weekday } from "@/lib/dates";
+import { daysUntil, formatDay, formatShortDay, monthKey, monthLabel, weekday } from "@/lib/dates";
 import { useRegion } from "@/lib/region-store";
 import { won } from "@/lib/site";
 import { useToday } from "@/lib/use-today";
+import { BADGE_LEGEND, CLOSING_DAYS, closeText, raceBadge, REG_FILTERS, regLine, regMatches, type Badge, type RegFilter } from "./race-status";
 
-type View = "list" | "calendar" | "map";
-type Reg = "all" | RegState["key"];
-type Item = RaceRow & { reg: RegState; left: number | null; near: number };
+type View = "calendar" | "map";
+type Where = "all" | "near" | SidoName;
+type Days = "all" | "weekend" | "weekday";
+type Sort = "date" | "near";
+type Item = RaceRow & { badge: Badge; km: number; weekend: boolean };
 
+/** 무료 대회 접수 알림 개수(24판 §0). 웹은 미리 보기라 이 화면 안에서만 켜진다. */
+const ALERT_LIMIT = 3;
+const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
 const VIEWS = [
-  { value: "list", label: "목록", icon: <IconList size={16} /> },
   { value: "calendar", label: "달력", icon: <IconCalendar size={16} /> },
   { value: "map", label: "지도", icon: <IconMap size={16} /> },
 ] as const;
-const REG_OPTIONS: { key: Reg; label: string }[] = [
-  { key: "all", label: "전체" }, { key: "open", label: "접수 중" }, { key: "soon", label: "접수 전" }, { key: "closed", label: "접수 마감" }, { key: "unknown", label: "공식 사이트 확인" },
-];
+const SORTS = [{ value: "date", label: "날짜순" }, { value: "near", label: "가까운 순" }] as const;
+const DAYS: readonly { key: Days; label: string }[] = [{ key: "all", label: "모든 요일" }, { key: "weekend", label: "토·일" }, { key: "weekday", label: "평일" }];
+
+const addMonth = (key: string, step: number) => {
+  const [year, month] = key.split("-").map(Number);
+  const next = new Date(Date.UTC(year, month - 1 + step, 1));
+  return `${next.getUTCFullYear()}-${String(next.getUTCMonth() + 1).padStart(2, "0")}`;
+};
+const dayLabel = (iso: string) => `${Number(iso.slice(5, 7))}월 ${Number(iso.slice(8, 10))}일(${weekday(iso)})`;
+const placeText = (race: RaceRow) => `${race.sido}${race.city ? ` ${race.city}` : ""}`;
 
 function Dists({ race, max = 4 }: { race: RaceRow; max?: number }) {
-  if (!race.distances.length) return <span className="ui-meta">종목은 공식 사이트</span>;
+  if (!race.distances.length) return <span className="rc-none-chip">종목 공개 전</span>;
   return <span className="rc-dists">{race.distances.slice(0, max).map((item) => <DistanceChip key={item.label} label={item.label} group={item.group} />)}{race.distances.length > max && <span className="ui-meta">+{race.distances.length - max}</span>}</span>;
 }
 
-function QuickView({ race, today }: { race: Item; today: string }) {
+function BadgeView({ badge }: { badge: Badge }) {
+  return <span className="rc-badge" data-k={badge.key}>{badge.label}</span>;
+}
+
+function Bell({ race, on, onToggle }: { race: Item; on: boolean; onToggle: (race: Item) => void }) {
+  if (race.badge.key === "ended" || race.badge.key === "closed") return <span className="rc-bell-none" aria-hidden="true" />;
   return (
-    <Card as="aside" className="rc-quick" aria-label="고른 대회">
-      <p className="rc-quick-state">{race.date ? <StateLabel state={race.reg.key}>{regText(race.reg)}</StateLabel> : <span className="ui-chip">{STATUS_LABEL[race.status]}</span>}</p>
-      <h2>{race.name}</h2>
-      {race.date
-        ? <p className="rc-quick-dday"><b className="num">{dday(race.date, today)}</b><span>{formatFullDay(race.date)}</span></p>
-        : <p className="rc-quick-dday"><b>날짜 미정</b><span>{race.prevDate ? `지난 대회 ${formatFullDay(race.prevDate)}` : "공식 발표 전"}</span></p>}
-      <dl className="ui-dl">
-        <dt>장소</dt><dd>{race.sido}{race.city ? ` ${race.city}` : ""}{race.venue ? ` · ${race.venue}` : ""}</dd>
-        <dt>종목</dt><dd><Dists race={race} max={6} /></dd>
-        <dt>참가비</dt><dd>{race.feeFrom != null ? `${won(race.feeFrom)}부터` : "공식 사이트에서 확인"}</dd>
-        {race.regOpen && <><dt>접수 시작</dt><dd>{formatDay(race.regOpen)}</dd></>}
-        {race.regClose && <><dt>접수 마감</dt><dd>{formatDay(race.regClose)}</dd></>}
-      </dl>
-      <Button variant="primary" block href={`/races/${race.id}/`}>자세히 보기 <IconChevronRight size={16} /></Button>
-    </Card>
+    <button type="button" className="rc-bell" aria-pressed={on} onClick={() => onToggle(race)} aria-label={`${race.name} 접수 알림 미리 보기 ${on ? "끄기" : "켜기"}`} title="접수 알림(미리 보기)">
+      <IconBell size={17} />
+    </button>
   );
 }
 
 export function RacesBrowser({ rows, asOf }: { rows: RaceRow[]; asOf: string }) {
   const today = useToday();
   const region = useRegion();
-  const [view, setView] = useState<View>("list");
-  const [sido, setSido] = useState<SidoName | "all">("all");
+  const [view, setView] = useState<View>("calendar");
+  const [monthPick, setMonthPick] = useState<string | null>(null);
+  const [day, setDay] = useState<string | null>(null);
+  const [where, setWhere] = useState<Where>("all");
   const [groups, setGroups] = useState<DistanceGroup[]>([]);
-  const [reg, setReg] = useState<Reg>("all");
-  const [month, setMonth] = useState<string>("all");
-  const [withTba, setWithTba] = useState(false);
-  const [nearFirst, setNearFirst] = useState(false);
-  const [picked, setPicked] = useState<string | null>(null);
-  const [spot, setSpot] = useState<string | null>(null);
-  const [filterOpen, setFilterOpen] = useState(false);
+  const [days, setDays] = useState<Days>("all");
+  const [reg, setReg] = useState<RegFilter>("all");
+  const [sort, setSort] = useState<Sort>("date");
+  const [folded, setFolded] = useState(false);
+  const [showTba, setShowTba] = useState(false);
+  const [alerts, setAlerts] = useState<string[]>([]);
 
-  // 오늘 기준으로 지난 대회는 빼고, 접수 상태·남은 날·내 동네에서의 거리를 붙인다.
-  const items: Item[] = useMemo(() => rows
-    .filter((race) => !race.date || daysUntil(race.date, today) >= 0)
-    .map((race) => ({ ...race, reg: registrationState(race, today), left: race.date ? daysUntil(race.date, today) : null, near: distanceKm(region, race) })), [rows, today, region]);
+  const thisMonth = monthKey(today);
+  const month = monthPick ?? thisMonth;
 
-  const base = useMemo(() => items.filter((race) =>
-    (withTba || race.date)
-    && (sido === "all" || race.sido === sido)
-    && (!groups.length || race.distances.some((item) => groups.includes(item.group)))
-    && (reg === "all" || (race.date != null && race.reg.key === reg))), [items, withTba, sido, groups, reg]);
-  const months = useMemo(() => [...new Set(base.filter((race) => race.date).map((race) => monthKey(race.date!)))].sort(), [base]);
-  const shown = useMemo(() => {
-    const list = base.filter((race) => month === "all" || (race.date && monthKey(race.date) === month));
-    return nearFirst ? [...list].sort((a, b) => a.near - b.near) : list;
-  }, [base, month, nearFirst]);
+  const items: Item[] = useMemo(() => rows.map((race) => {
+    const wd = race.date ? weekday(race.date) : "";
+    return { ...race, badge: raceBadge(race, today), km: distanceKm(region, race), weekend: wd === "토" || wd === "일" };
+  }), [rows, today, region]);
+  const dated = useMemo(() => items.filter((race) => race.date), [items]);
+  const lastMonth = useMemo(() => dated.reduce((max, race) => (monthKey(race.date!) > max ? monthKey(race.date!) : max), thisMonth), [dated, thisMonth]);
 
-  const filtered = sido !== "all" || groups.length > 0 || reg !== "all" || month !== "all" || withTba || nearFirst;
-  const clear = () => { setSido("all"); setGroups([]); setReg("all"); setMonth("all"); setWithTba(false); setNearFirst(false); setSpot(null); };
-  const selected = shown.find((race) => race.id === picked) ?? shown[0] ?? null;
-  const count = (key: RegState["key"]) => items.filter((race) => race.date && race.reg.key === key).length;
+  // 거르기 조각. 개수를 셀 때는 그 거르기만 빼고 나머지를 건다.
+  const okWhere = (race: Item, value: Where = where) => value === "all" || (value === "near" ? race.sido === region.sido : race.sido === value);
+  const okGroups = (race: Item, value: DistanceGroup[] = groups) => !value.length || race.distances.some((item) => value.includes(item.group));
+  const okDays = (race: Item, value: Days = days) => value === "all" || (value === "weekend" ? race.weekend : !race.weekend);
+  const okReg = (race: Item, value: RegFilter = reg) => regMatches(race.badge, value);
+  const inMonth = dated.filter((race) => monthKey(race.date!) === month);
+  const scope = day ? inMonth.filter((race) => race.date === day) : inMonth;
+  const countBy = (pass: (race: Item) => boolean) => scope.filter(pass).length;
 
-  const columns: Column<Item>[] = [
-    { key: "date", label: "날짜", width: "84px", sort: (race) => (race.date ? dayNumber(race.date) : null), render: (race) => race.date
-      ? <span className="rc-date"><b className="num">{`${Number(race.date.slice(5, 7))}.${Number(race.date.slice(8, 10))}`}</b><small data-sat={weekday(race.date) === "토" || undefined}>{weekday(race.date)}</small><em>{dday(race.date, today)}</em></span>
-      : <span className="rc-date"><b>미정</b>{race.prevDate && <em>작년 {Number(race.prevDate.slice(5, 7))}월</em>}</span> },
-    { key: "name", label: "대회", sort: (race) => race.name, render: (race) => <span className="rc-name"><A href={`/races/${race.id}/`} onClick={(event) => event.stopPropagation()}>{race.name}</A><Dists race={race} /></span> },
-    { key: "sido", label: "지역", width: "72px", sort: (race) => race.sido, render: (race) => <span className="rc-where"><b>{race.sido}</b>{race.city && <small>{race.city}</small>}</span> },
-    { key: "reg", label: "접수 상태", width: "118px", sort: (race) => (race.regClose ? dayNumber(race.regClose) : race.regOpen ? dayNumber(race.regOpen) + 10000 : null), render: (race) => race.date ? <span className="rc-reg"><StateLabel state={race.reg.key}>{race.reg.label}</StateLabel>{race.reg.detail && <small>{race.reg.detail}</small>}</span> : <span className="ui-meta">날짜 발표 전</span> },
-    { key: "fee", label: "참가비", width: "96px", align: "right", sort: (race) => race.feeFrom, render: (race) => race.feeFrom != null ? <span className="rc-fee">{won(race.feeFrom)}~</span> : <span className="ui-meta">공식 사이트</span> },
-  ];
+  const calRaces = inMonth.filter((race) => okWhere(race) && okGroups(race) && okDays(race) && okReg(race));
+  const dayRaces = calRaces.filter((race) => !day || race.date === day);
+  const shown = sort === "near" ? [...dayRaces].sort((a, b) => a.km - b.km) : dayRaces;
+  const tba = items.filter((race) => !race.date && okWhere(race) && okGroups(race));
 
-  // 달력: 고른 달(없으면 첫 달)의 날짜 칸.
-  const calMonth = month !== "all" ? month : months[0] ?? monthKey(today);
-  const calRaces = base.filter((race) => race.date && monthKey(race.date) === calMonth);
-  const calCells = useMemo(() => {
-    const [year, mon] = calMonth.split("-").map(Number);
-    const first = (new Date(Date.UTC(year, mon - 1, 1)).getUTCDay() + 6) % 7; // 월요일 시작
-    const days = new Date(Date.UTC(year, mon, 0)).getUTCDate();
-    return [...Array<null>(first).fill(null), ...Array.from({ length: days }, (_, index) => index + 1)];
-  }, [calMonth]);
+  const filtered = where !== "all" || groups.length > 0 || days !== "all" || reg !== "all";
+  const clear = () => { setWhere("all"); setGroups([]); setDays("all"); setReg("all"); };
+  const goMonth = (next: string) => { setMonthPick(next === thisMonth ? null : next); setDay(null); };
 
-  // 지도: 같은 시군구 대회를 핀 하나로 묶는다.
-  const spots = useMemo(() => {
-    const map = new Map<string, { pin: MapPin; races: Item[] }>();
-    for (const race of shown) {
-      const key = `${race.sido} ${race.city ?? ""}`.trim();
-      const entry = map.get(key) ?? { pin: { id: key, lat: race.lat, lng: race.lng, label: key, count: 0 }, races: [] };
-      entry.races.push(race); entry.pin.count = entry.races.length; entry.pin.label = `${key} 대회 ${entry.races.length}개`;
-      map.set(key, entry);
-    }
-    return [...map.values()];
-  }, [shown]);
-  const spotRaces = spots.find((item) => item.pin.id === spot)?.races ?? shown;
+  const toggleAlert = (race: Item) => {
+    if (alerts.includes(race.id)) { setAlerts(alerts.filter((id) => id !== race.id)); toast(`${race.name} 알림을 껐어요`); return; }
+    if (alerts.length >= ALERT_LIMIT) { toast(`무료 알림은 ${ALERT_LIMIT}개까지예요 · 프리미엄은 무제한(곧 오픈)`); return; }
+    setAlerts([...alerts, race.id]);
+    toast(`알림 미리 보기 ${alerts.length + 1}/${ALERT_LIMIT} · 진짜 알림은 새 로봄 앱에서 와요`);
+  };
+
+  // 달력 칸(일요일 시작). 접으면 고른 날(없으면 오늘, 그것도 아니면 첫 대회 날)이 있는 한 주만.
+  const weeks = useMemo(() => {
+    const [year, mon] = month.split("-").map(Number);
+    const first = new Date(Date.UTC(year, mon - 1, 1)).getUTCDay();
+    const total = new Date(Date.UTC(year, mon, 0)).getUTCDate();
+    const cells = [...Array<string | null>(first).fill(null), ...Array.from({ length: total }, (_, index) => `${month}-${String(index + 1).padStart(2, "0")}`)];
+    while (cells.length % 7) cells.push(null);
+    return Array.from({ length: cells.length / 7 }, (_, index) => cells.slice(index * 7, index * 7 + 7));
+  }, [month]);
+  const focusDay = day ?? (monthKey(today) === month ? today : calRaces[0]?.date ?? `${month}-01`);
+  const focusWeek = Math.max(0, weeks.findIndex((week) => week.includes(focusDay)));
+
+  const byDay = new Map<string, Item[]>();
+  for (const race of calRaces) byDay.set(race.date!, [...(byDay.get(race.date!) ?? []), race]);
+  // 가까운 순이어도 날짜 묶음은 첫 대회가 나온 차례대로 둔다.
+  const dayMap = new Map<string, Item[]>();
+  for (const race of shown) dayMap.set(race.date!, [...(dayMap.get(race.date!) ?? []), race]);
+  const groupsByDay = [...dayMap.entries()];
+
+  const nearby = useMemo(() => dated.filter((race) => race.badge.key !== "ended").sort((a, b) => a.km - b.km || a.date!.localeCompare(b.date!)).slice(0, 3), [dated]);
+  const closing = useMemo(() => dated.filter((race) => race.badge.key === "closing").sort((a, b) => a.regClose!.localeCompare(b.regClose!)).slice(0, 4), [dated]);
+  const alertRaces = alerts.map((id) => items.find((race) => race.id === id)!).filter(Boolean);
+  const monthOpen = inMonth.filter((race) => race.badge.key === "open" || race.badge.key === "closing").length;
+  const monthClosing = inMonth.filter((race) => race.badge.key === "closing").length;
+
+  // 지도: 같은 시군구 대회를 핀 하나로.
+  const spotMap = new Map<string, MapPin>();
+  for (const race of shown) {
+    const key = placeText(race);
+    const pin = spotMap.get(key) ?? { id: key, lat: race.lat, lng: race.lng, label: key, count: 0 };
+    pin.count = (pin.count ?? 0) + 1; pin.label = `${key} 대회 ${pin.count}개`;
+    spotMap.set(key, pin);
+  }
+  const spots = [...spotMap.values()];
+
+  const listTitle = day ? dayLabel(day) : `${Number(month.slice(5))}월`;
+  const nearLabel = `내 동네`;
 
   return (
     <>
-      <PageHeader
-        title="대회"
-        meta={<span className="rc-summary"><span>접수 중 <b>{count("open")}</b></span><span>접수 전 <b>{count("soon")}</b></span><span>날짜 나온 대회 <b>{items.filter((race) => race.date).length}</b></span><span>자료 기준일 {formatDay(asOf)}</span></span>}
-        action={<Segmented label="보기 방식" options={VIEWS} value={view} onChange={(next) => setView(next)} />}
-      />
-      <div className="rc" data-view={view}>
-        <Card as="section" className="rc-filter" aria-label="필터" id="race-filter" data-open={filterOpen}>
-          <div className="rc-filter-head"><h2>필터</h2><button type="button" className="ui-btn ui-btn--quiet ui-btn--sm" onClick={clear} disabled={!filtered}>필터 지우기</button></div>
-          <details className="rc-fold" open>
-            <summary>지역{sido !== "all" && <em>{sido}</em>}</summary>
-            <div className="rc-chips rc-chips--grid" role="group" aria-label="지역">
-              <FilterChip pressed={sido === "all"} onClick={() => setSido("all")}>전체</FilterChip>
-              {SIDO_NAMES.map((name) => <FilterChip key={name} pressed={sido === name} onClick={() => setSido(name)}>{name}</FilterChip>)}
-            </div>
-            <label className="rc-check"><input type="checkbox" checked={nearFirst} onChange={(event) => setNearFirst(event.target.checked)} />내 동네({region.label})에서 가까운 순</label>
-          </details>
-          <details className="rc-fold" open>
-            <summary>거리{groups.length > 0 && <em>{groups.length}개</em>}</summary>
-            <div className="rc-chips" role="group" aria-label="거리">
-              {DISTANCE_GROUPS.map((group) => (
-                <button key={group.key} type="button" className="ui-dist rc-distbtn" data-g={group.key} aria-pressed={groups.includes(group.key)} onClick={() => setGroups((now) => (now.includes(group.key) ? now.filter((key) => key !== group.key) : [...now, group.key]))}>{group.label}</button>
-              ))}
-            </div>
-          </details>
-          <details className="rc-fold" open>
-            <summary>접수 상태{reg !== "all" && <em>{REG_OPTIONS.find((item) => item.key === reg)?.label}</em>}</summary>
-            <div className="rc-radios" role="group" aria-label="접수 상태">
-              {REG_OPTIONS.map((option) => (
-                <button key={option.key} type="button" aria-pressed={reg === option.key} onClick={() => setReg(option.key)}>
-                  <span>{option.label}</span><b className="num">{option.key === "all" ? items.filter((race) => race.date).length : count(option.key)}</b>
-                </button>
-              ))}
-            </div>
-          </details>
-          <details className="rc-fold" open>
-            <summary>달{month !== "all" && <em>{Number(month.slice(5))}월</em>}</summary>
-            <div className="rc-chips rc-chips--grid" role="group" aria-label="달">
-              <FilterChip pressed={month === "all"} onClick={() => setMonth("all")}>전체</FilterChip>
-              {months.map((key) => <FilterChip key={key} pressed={month === key} onClick={() => setMonth(key)}>{Number(key.slice(5))}월</FilterChip>)}
-            </div>
-          </details>
-          <label className="rc-check"><input type="checkbox" checked={withTba} onChange={(event) => setWithTba(event.target.checked)} />날짜 미정 대회도 보기 ({items.filter((race) => !race.date).length})</label>
-        </Card>
+      <header className="ui-head rc-head">
+        <div>
+          <h1 id="page-title">대회</h1>
+          <p className="ui-head-meta rc-summary"><span>{Number(month.slice(5))}월 <b>{inMonth.length}</b></span><span>접수 중 <b>{monthOpen}</b></span><span className="rc-sum-hot">마감 임박 <b>{monthClosing}</b></span></p>
+        </div>
+        <div className="ui-head-actions">
+          <span className="rc-alert-pill" aria-label={`알림 미리 보기 ${alerts.length}/${ALERT_LIMIT}`}><IconBell size={16} />알림 <b className="num">{alerts.length}</b>/{ALERT_LIMIT}<i aria-hidden="true">{Array.from({ length: ALERT_LIMIT }, (_, index) => <em key={index} data-on={index < alerts.length || undefined} />)}</i></span>
+          <Segmented label="보기 방식" options={VIEWS} value={view} onChange={setView} />
+        </div>
+      </header>
 
-        <div className="rc-main">
-          <div className="rc-count" role="status"><h2>대회 <b className="num">{shown.length}</b>개</h2><span className="row">{filtered && <button type="button" className="ui-btn ui-btn--quiet ui-btn--sm" onClick={clear}>필터 지우기</button>}<button type="button" className="ui-btn ui-btn--secondary ui-btn--sm rc-filter-toggle" aria-expanded={filterOpen} aria-controls="race-filter" onClick={() => setFilterOpen((now) => !now)}><IconFilter size={16} />필터{filtered ? " 켜짐" : ""}</button></span></div>
-
-          {view === "list" && (
-            <>
-              <Card flush className="rc-table">
-                <DataTable key={nearFirst ? "near" : "date"} caption="대회 목록" columns={columns} rows={shown} getKey={(race) => race.id} initialSort={nearFirst ? undefined : { key: "date", dir: "asc" }} selectedKey={selected?.id} onSelect={(race) => setPicked(race.id)} empty={<span className="rc-none">맞는 대회가 없어요. 필터를 지워 보세요.</span>} />
-              </Card>
-              <div className="rc-cards">
-                {shown.map((race) => <RaceCard key={race.id} race={race} today={today} />)}
-                {!shown.length && <p className="rc-none">맞는 대회가 없어요. 필터를 지워 보세요.</p>}
-              </div>
-            </>
-          )}
-
-          {view === "calendar" && (
-            <Card className="rc-cal">
-              <div className="rc-cal-months" role="group" aria-label="달 고르기">
-                {months.map((key) => (
-                  <button key={key} type="button" aria-pressed={key === calMonth} onClick={() => setMonth(key)}>
-                    <b>{Number(key.slice(5))}월</b><small>{base.filter((race) => race.date && monthKey(race.date) === key).length}개</small>
-                  </button>
-                ))}
-                {!months.length && <p className="rc-none">맞는 대회가 없어요. 필터를 지워 보세요.</p>}
-              </div>
-              <div className="rc-cal-body">
-                <div className="rc-cal-grid" aria-label={monthLabel(calMonth)}>
-                  {["월", "화", "수", "목", "금", "토", "일"].map((day) => <span key={day} className="rc-cal-wd" data-sun={day === "일" || undefined}>{day}</span>)}
-                  {calCells.map((day, index) => {
-                    if (!day) return <span key={`blank-${index}`} />;
-                    const iso = `${calMonth}-${String(day).padStart(2, "0")}`;
-                    const here = calRaces.filter((race) => race.date === iso);
-                    return (
-                      <span key={iso} className="rc-cal-day" data-has={here.length > 0 || undefined} data-today={iso === today || undefined}>
-                        <b>{day}</b>
-                        {here.slice(0, 2).map((race) => <button key={race.id} type="button" data-on={race.id === selected?.id || undefined} onClick={() => setPicked(race.id)} title={race.name}>{race.city?.replace(/[시군구]$/, "") ?? race.sido}</button>)}
-                        {here.length > 2 && <small>+{here.length - 2}</small>}
+      <div className="rc-top">
+        {view === "calendar" ? (
+          <Card as="section" className="rc-cal" aria-labelledby="rc-cal-title" data-folded={folded || undefined}>
+            <div className="rc-cal-head">
+              <button type="button" className="rc-cal-nav" onClick={() => goMonth(addMonth(month, -1))} disabled={month <= thisMonth} aria-label="지난달"><IconChevronLeft size={18} /></button>
+              <h2 id="rc-cal-title">{monthLabel(month)}</h2>
+              <button type="button" className="rc-cal-nav" onClick={() => goMonth(addMonth(month, 1))} disabled={month >= lastMonth} aria-label="다음 달"><IconChevronRight size={18} /></button>
+              <button type="button" className="rc-cal-this" onClick={() => goMonth(thisMonth)} disabled={month === thisMonth}>이번 달</button>
+              <p className="rc-legend" aria-hidden="true"><span className="lg-n"><b>3</b>대회 수</span><span className="lg-hot">접수 마감 임박</span><span className="lg-today">오늘</span></p>
+            </div>
+            <div className="rc-cal-grid" role="grid" aria-label={`${monthLabel(month)} 대회 달력`}>
+              <div className="rc-cal-week rc-cal-wds" role="row">{WEEK.map((name, index) => <span key={name} role="columnheader" data-wd={index}>{name}</span>)}</div>
+              {weeks.map((week, index) => (
+                <div key={index} className="rc-cal-week" role="row" data-hide={(folded && index !== focusWeek) || undefined}>
+                  {week.map((iso, col) => {
+                    if (!iso) return <span key={`b${col}`} className="rc-cal-day" data-blank role="gridcell" />;
+                    const here = byDay.get(iso) ?? [];
+                    const hot = here.some((race) => race.badge.key === "closing");
+                    const past = daysUntil(iso, today) < 0;
+                    const label = `${dayLabel(iso)} 대회 ${here.length}개${hot ? ", 마감 임박 있음" : ""}`;
+                    const inner = (
+                      <>
+                        <span className="rc-cal-num" data-wd={col}>{Number(iso.slice(8))}{hot && <i className="rc-hot" />}</span>
+                        {here.length > 0 && <b className="rc-cal-count num">{here.length}</b>}
+                        {here.length > 0 && <span className="rc-cal-names">{here.slice(0, 3).map((race) => <small key={race.id} data-hot={race.badge.key === "closing" || undefined}>{race.name.replace(/^\d{4}\s*/, "").replace(/^제\d+회\s*/, "")}</small>)}{here.length > 3 && <small className="more">+{here.length - 3}개</small>}</span>}
+                      </>
+                    );
+                    return here.length ? (
+                      <span key={iso} role="gridcell" className="rc-cal-day" data-has data-today={iso === today || undefined} data-past={past || undefined}>
+                        <button type="button" aria-pressed={day === iso} aria-label={label} onClick={() => setDay(day === iso ? null : iso)}>{inner}</button>
                       </span>
+                    ) : (
+                      <span key={iso} role="gridcell" className="rc-cal-day" data-today={iso === today || undefined} data-past={past || undefined} aria-label={label}>{inner}</span>
                     );
                   })}
                 </div>
-                <div className="rc-cal-list">
-                  <h3>{monthLabel(calMonth)} <small>대회 {calRaces.length}개</small></h3>
-                  {calRaces.map((race) => (
-                    <button key={race.id} type="button" className="rc-cal-item" aria-pressed={race.id === selected?.id} onClick={() => setPicked(race.id)}>
-                      <small>{formatDay(race.date!)} · {race.sido}{race.city ? ` ${race.city}` : ""}</small>
-                      <b>{race.name}</b>
-                      <span><Dists race={race} /><StateLabel state={race.reg.key}>{regText(race.reg)}</StateLabel></span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </Card>
-          )}
+              ))}
+            </div>
+            <div className="rc-cal-foot">
+              <p className="rc-asof">자료 기준일 {formatDay(asOf)}</p>
+              <button type="button" className="rc-fold" aria-expanded={!folded} onClick={() => setFolded(!folded)}>{folded ? "달 펼치기" : "주로 접기"}<IconChevronDown size={15} /></button>
+            </div>
+          </Card>
+        ) : (
+          <Card as="section" flush className="rc-map" aria-label="대회 지도">
+            <div className="rc-map-box"><KoreaMap pins={spots} fit="korea" label={`${listTitle} 대회 지도. ${spots.length}곳에서 대회 ${shown.length}개`} /></div>
+            <p className="rc-map-note"><IconPin size={15} />핀은 {listTitle} 대회가 열리는 시·군·구 자리예요 · 자료 기준일 {formatDay(asOf)}</p>
+          </Card>
+        )}
 
-          {view === "map" && (
-            <Card flush className="rc-map">
-              <div className="rc-map-box"><KoreaMap pins={spots.map((item) => item.pin)} selectedId={spot} onSelect={(id) => setSpot(id === spot ? null : id)} sido={sido === "all" ? null : sido} fit={sido === "all" ? "korea" : "pins"} label={`대회 지도. ${spots.length}곳에서 대회 ${shown.length}개`} /></div>
-              <div className="rc-map-list">
-                <div className="rc-map-head"><h3><IconPin size={16} />{spot ?? "전체"} <small>대회 {spotRaces.length}개</small></h3>{spot && <button type="button" className="ui-btn ui-btn--quiet ui-btn--sm" onClick={() => setSpot(null)}>전체 보기</button>}</div>
-                {spotRaces.slice(0, 40).map((race) => (
-                  <button key={race.id} type="button" className="rc-cal-item" aria-pressed={race.id === selected?.id} onClick={() => { setPicked(race.id); setSpot(`${race.sido} ${race.city ?? ""}`.trim()); }}>
-                    <small>{race.date ? formatDay(race.date) : "날짜 미정"} · {race.sido}{race.city ? ` ${race.city}` : ""}</small>
-                    <b>{race.name}</b>
-                    <span><Dists race={race} /></span>
-                  </button>
+        <aside className="rc-side" aria-label="곁들이는 정보">
+          <Card as="section" className="rc-sc" aria-labelledby="rc-near">
+            <h2 id="rc-near" className="rc-sc-t"><span className="ic"><IconPin size={16} /></span>내 동네 가까운 대회<small>{region.label}</small></h2>
+            <ul>{nearby.map((race) => (
+              <li key={race.id}><A href={`/races/${race.id}/`}><em className="num">{race.km < 1 ? "내 동네" : `${Math.round(race.km)}km`}</em><span><b>{race.name}</b><small>{formatShortDay(race.date!)} {weekday(race.date!)} · {placeText(race)}</small></span></A></li>
+            ))}</ul>
+          </Card>
+          <Card as="section" className="rc-sc" aria-labelledby="rc-closing">
+            <h2 id="rc-closing" className="rc-sc-t"><span className="ic"><IconClock size={16} /></span>접수 마감 임박<small>{CLOSING_DAYS}일 안</small></h2>
+            {closing.length ? <ul>{closing.map((race) => {
+              const left = daysUntil(race.regClose!.slice(0, 10), today);
+              return <li key={race.id}><A href={`/races/${race.id}/`}><em className="num rc-hotnum">{left === 0 ? "오늘" : `D-${left}`}</em><span><b>{race.name}</b><small>{closeText(race.regClose!)} 마감 · {placeText(race)}</small></span></A></li>;
+            })}</ul> : <p className="rc-sc-none">{CLOSING_DAYS}일 안에 마감하는 대회가 없어요</p>}
+          </Card>
+          <Card as="section" className="rc-sc rc-alerts" aria-labelledby="rc-alerts">
+            <h2 id="rc-alerts" className="rc-sc-t"><span className="ic"><IconBell size={16} /></span>내 알림<span className="ui-chip">미리 보기</span><b className="num rc-alert-n">{alerts.length}<small>/{ALERT_LIMIT}</small></b></h2>
+            <p className="rc-alert-bars" aria-hidden="true">{Array.from({ length: ALERT_LIMIT }, (_, index) => <i key={index} data-on={index < alerts.length || undefined} />)}</p>
+            <ul>
+              {alertRaces.map((race) => <li key={race.id}><span><b>{race.name}</b><small>{race.badge.label} · {placeText(race)}</small></span><button type="button" className="rc-bell" aria-pressed="true" onClick={() => toggleAlert(race)} aria-label={`${race.name} 알림 끄기`}><IconBell size={16} /></button></li>)}
+              {Array.from({ length: ALERT_LIMIT - alertRaces.length }, (_, index) => <li key={`e${index}`} className="rc-alert-empty">빈 자리</li>)}
+            </ul>
+            <A className="rc-alert-pm" href="/premium/"><IconPremium size={14} /><b>프리미엄</b>곧 오픈 · 알림 무제한<IconChevronRight size={14} /></A>
+          </Card>
+        </aside>
+      </div>
+
+      <Card as="section" className="rc-filters" aria-label="거르기">
+        <div className="rc-frow" role="group" aria-label="지역">
+          <span className="rc-flabel">지역</span>
+          <div className="rc-fchips rc-pc">
+            {(["all", "near", ...SIDO_NAMES] as Where[]).map((value) => {
+              const n = countBy((race) => okWhere(race, value) && okGroups(race) && okDays(race) && okReg(race));
+              const name = value === "all" ? "전국" : value === "near" ? nearLabel : value;
+              return <button key={value} type="button" className="rc-fchip" data-near={value === "near" || undefined} data-zero={!n || undefined} aria-pressed={where === value} onClick={() => setWhere(value)}>{name}<small className="num">{n}</small></button>;
+            })}
+          </div>
+          <select className="ui-select rc-phone" aria-label="지역 고르기" value={where} onChange={(event) => setWhere(event.target.value as Where)}>
+            {(["all", "near", ...SIDO_NAMES] as Where[]).map((value) => <option key={value} value={value}>{value === "all" ? "전국" : value === "near" ? `${nearLabel}(${region.sido})` : value} {countBy((race) => okWhere(race, value) && okGroups(race) && okDays(race) && okReg(race))}</option>)}
+          </select>
+        </div>
+        <div className="rc-frow" role="group" aria-label="종목">
+          <span className="rc-flabel">종목</span>
+          <div className="rc-fchips">
+            {DISTANCE_GROUPS.map((group) => {
+              const n = countBy((race) => okWhere(race) && okGroups(race, [group.key]) && okDays(race) && okReg(race));
+              return <button key={group.key} type="button" className="ui-dist rc-dchip" data-g={group.key} data-zero={!n || undefined} aria-pressed={groups.includes(group.key)} onClick={() => setGroups((now) => (now.includes(group.key) ? now.filter((key) => key !== group.key) : [...now, group.key]))}>{group.label}<small className="num">{n}</small></button>;
+            })}
+          </div>
+        </div>
+        <div className="rc-frow" role="group" aria-label="요일">
+          <span className="rc-flabel">요일</span>
+          <div className="rc-fseg">
+            {DAYS.map((option) => <button key={option.key} type="button" aria-pressed={days === option.key} onClick={() => setDays(option.key)}>{option.label}<small className="num">{countBy((race) => okWhere(race) && okGroups(race) && okDays(race, option.key) && okReg(race))}</small></button>)}
+          </div>
+        </div>
+        <div className="rc-frow" role="group" aria-label="접수">
+          <span className="rc-flabel">접수</span>
+          <div className="rc-fseg rc-pc-flex">
+            {REG_FILTERS.map((option) => <button key={option.key} type="button" aria-pressed={reg === option.key} onClick={() => setReg(option.key)}>{option.label}<small className="num">{countBy((race) => okWhere(race) && okGroups(race) && okDays(race) && okReg(race, option.key))}</small></button>)}
+          </div>
+          <select className="ui-select rc-phone" aria-label="접수 상태 고르기" value={reg} onChange={(event) => setReg(event.target.value as RegFilter)}>
+            {REG_FILTERS.map((option) => <option key={option.key} value={option.key}>{option.label} {countBy((race) => okWhere(race) && okGroups(race) && okDays(race) && okReg(race, option.key))}</option>)}
+          </select>
+          <button type="button" className="ui-btn ui-btn--quiet ui-btn--sm rc-clear" onClick={clear} disabled={!filtered}>거르기 지우기</button>
+        </div>
+      </Card>
+
+      <section className="rc-list" aria-labelledby="rc-list-title">
+        <div className="rc-count" role="status">
+          <h2 id="rc-list-title" className="ui-h2">{listTitle} 대회 <b className="num">{shown.length}</b>개</h2>
+          {day && <button type="button" className="rc-daychip" onClick={() => setDay(null)} aria-label={`${dayLabel(day)} 고른 것 지우기`}>{dayLabel(day)}<IconClose size={14} /></button>}
+          <span className="rc-count-r"><Segmented label="정렬" options={SORTS} value={sort} onChange={setSort} /></span>
+        </div>
+        <p className="rc-legend-row" aria-label="상태 표시">{BADGE_LEGEND.map((badge) => <BadgeView key={badge.key} badge={badge} />)}<span className="rc-badge" data-k="unknown">공식 사이트 확인</span><span className="rc-legend-note">마감일을 모르면</span></p>
+
+        <Card flush className="rc-table">
+          <table>
+            <caption className="sr-only">{listTitle} 대회 목록</caption>
+            <thead><tr><th scope="col">날짜</th><th scope="col">대회 · 종목</th><th scope="col">지역</th><th scope="col">접수 · 마감일</th><th scope="col">참가비</th><th scope="col"><span className="sr-only">접수 </span>알림</th></tr></thead>
+            {groupsByDay.map(([iso, list]) => (
+              <tbody key={iso}>
+                {list.map((race, index) => (
+                  <tr key={race.id} data-ended={race.badge.key === "ended" || undefined} data-date={iso}>
+                    {index === 0 ? <th scope="rowgroup" rowSpan={list.length} className="rc-td-date"><b className="num">{formatShortDay(iso)}</b><small data-wd={new Date(`${iso}T00:00:00Z`).getUTCDay()}>{weekday(iso)}</small>{iso === today && <em>오늘</em>}</th> : null}
+                    <td className="rc-td-name"><A href={`/races/${race.id}/`}>{race.name}</A><Dists race={race} />{race.organizerCheck && <small className="rc-check">{ORGANIZER_CHECK_NOTE}</small>}</td>
+                    <td className="rc-td-where"><b>{placeText(race)}</b><small>{race.sido === region.sido && race.km < 15 ? "내 동네" : `${region.city}에서 ${Math.round(race.km)}km`}</small></td>
+                    <td className="rc-td-reg"><BadgeView badge={race.badge} /><strong data-hot={race.badge.key === "closing" || undefined}>{regLine(race, race.badge)}</strong></td>
+                    <td className="rc-td-fee">{race.feeFrom != null ? `${won(race.feeFrom)}~` : <span className="ui-meta">공개 전</span>}</td>
+                    <td className="rc-td-bell"><Bell race={race} on={alerts.includes(race.id)} onToggle={toggleAlert} /></td>
+                  </tr>
                 ))}
-                {!spotRaces.length && <p className="rc-none">맞는 대회가 없어요. 필터를 지워 보세요.</p>}
-                <p className="rc-map-note">핀은 대회가 열리는 시·군·구 자리예요.</p>
-              </div>
-            </Card>
-          )}
+              </tbody>
+            ))}
+          </table>
+          {!shown.length && <p className="rc-none">맞는 대회가 없어요. {filtered ? "거르기를 지워 보세요." : "다른 달을 골라 보세요."}</p>}
+        </Card>
+
+        <div className="rc-cards">
+          {groupsByDay.map(([iso, list]) => (
+            <section key={iso} className="rc-dgroup" aria-label={`${dayLabel(iso)} 대회 ${list.length}개`}>
+              <h3><b className="num" data-wd={new Date(`${iso}T00:00:00Z`).getUTCDay()}>{Number(iso.slice(8))}</b>{Number(iso.slice(5, 7))}월 {weekday(iso)}요일{iso === today && <em>오늘</em>}<small>{list.length}개</small></h3>
+              {list.map((race) => (
+                <article key={race.id} className="rc-card" data-ended={race.badge.key === "ended" || undefined}>
+                  <A href={`/races/${race.id}/`} className="rc-card-link"><b>{race.name}</b></A>
+                  <p className="rc-card-meta"><BadgeView badge={race.badge} />{race.regClose && race.badge.key !== "ended" && <strong data-hot={race.badge.key === "closing" || undefined}>{regLine(race, race.badge)}</strong>}<span>{placeText(race)}</span></p>
+                  <p className="rc-card-foot"><Dists race={race} /><span className="rc-card-fee">{race.feeFrom != null ? `${won(race.feeFrom)}~` : "참가비 공개 전"}</span></p>
+                  {race.organizerCheck && <small className="rc-check">{ORGANIZER_CHECK_NOTE}</small>}
+                  <Bell race={race} on={alerts.includes(race.id)} onToggle={toggleAlert} />
+                </article>
+              ))}
+            </section>
+          ))}
+          {!shown.length && <p className="rc-none">맞는 대회가 없어요. {filtered ? "거르기를 지워 보세요." : "다른 달을 골라 보세요."}</p>}
         </div>
 
-        {selected ? <QuickView race={selected} today={today} /> : <Card as="aside" className="rc-quick" aria-label="고른 대회"><p className="rc-none">맞는 대회가 없어요.</p><Button variant="secondary" block onClick={clear}>필터 지우기</Button></Card>}
-      </div>
-      <p className="rc-foot">대회 날짜·참가비·접수 일정은 각 대회 공식 사이트에서 확인한 값이에요. 신청 전에 공식 사이트를 한 번 더 확인해 주세요. <A className="link" href="/help/">틀린 정보 알리기</A></p>
+        <div className="rc-tba">
+          <button type="button" className="rc-tba-btn" aria-expanded={showTba} aria-controls="rc-tba-list" onClick={() => setShowTba(!showTba)}>날짜 공개 전 대회 <b className="num">{tba.length}</b>개<IconChevronDown size={16} /></button>
+          {showTba && (
+            <ul id="rc-tba-list" className="rc-tba-list">
+              {tba.map((race) => <li key={race.id}><A href={`/races/${race.id}/`}><b>{race.name}</b><small>{placeText(race)}{race.prevDate ? ` · 지난 대회 ${Number(race.prevDate.slice(5, 7))}월` : ""}</small></A></li>)}
+            </ul>
+          )}
+        </div>
+        <p className="rc-foot">자료 기준일 {formatDay(asOf)} · 대회 날짜·참가비·접수 일정은 각 대회 공식 사이트에서 확인한 값이에요. 신청 전에 공식 사이트를 한 번 더 확인해 주세요. <A className="link" href="/help/">틀린 정보 알리기</A></p>
+      </section>
     </>
   );
 }

@@ -159,35 +159,62 @@ try {
       assert.equal((await side.locator('a[aria-current="page"]').innerText()).trim(), "대회", `${width}: 지금 메뉴`);
       assert.equal(await side.locator("nav a").count(), 11, `${width}: 메뉴 11개`);
     }
-    const total = Number(await page.locator(".rc-count .num").innerText());
-    assert.ok(total > 20, `${width}: 대회 수 ${total}`);
+    // 24판 대회: 달력이 먼저. 이번 달 대회 수 = 목록 줄 수.
+    const rowsSel = phone ? ".rc-cards .rc-card" : ".rc-table tbody tr";
+    const shownCount = async () => Number(await page.locator(".rc-count .num").innerText());
+    assert.equal(await page.locator(".rc-cal-grid").isVisible(), true, `${width}: 달력이 먼저`);
+    let total = await shownCount();
+    if (total === 0) { await page.locator('.rc-cal-nav[aria-label="다음 달"]').click(); total = await shownCount(); }
+    assert.ok(total > 0, `${width}: 이번 달 대회 ${total}`);
+    assert.equal(await page.locator(rowsSel).count(), total, `${width}: 목록 줄 수`);
+    assert.match(await page.locator(".rc-asof").innerText(), /자료 기준일/, `${width}: 자료 기준일`);
+    // 끝난 대회는 날짜만 보고 "끝남"(오늘보다 앞선 날만).
+    const todayIso = await page.evaluate(() => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10));
+    if (!phone) for (const iso of await page.locator('.rc-table tr:has(.rc-badge[data-k="ended"])').evaluateAll((rows) => rows.map((row) => row.dataset.date))) assert.ok(iso < todayIso, `${width}: 끝남은 지난 대회만 (${iso})`);
+    // 날짜 누르기 → 그날만, 칩으로 지우기.
+    const dayButton = page.locator(".rc-cal-day[data-has] > button").first();
+    const dayCount = Number(await dayButton.locator(".rc-cal-count").innerText());
+    await dayButton.click();
+    assert.equal(await shownCount(), dayCount, `${width}: 고른 날 대회 수`);
+    assert.equal(await page.locator(rowsSel).count(), dayCount, `${width}: 고른 날 목록`);
+    await page.locator(".rc-daychip").click();
+    assert.equal(await shownCount(), total, `${width}: 날짜 지우기`);
+    // 거르기: 접수 "마감 임박"과 지역 — 개수 표시와 목록이 맞고, 지우면 돌아온다.
     if (phone) {
-      assert.equal(await page.locator(".rc-cards .rcard").count(), total, `${width}: 대회 카드 수`);
-      await page.locator(".rc-filter-toggle").click();
+      const option = await page.locator('select[aria-label="지역 고르기"] option').evaluateAll((items) => items.map((item) => ({ value: item.value, n: Number(item.textContent.trim().split(" ").at(-1)) })).find((item) => item.value !== "all" && item.value !== "near" && item.n > 0));
+      await page.locator('select[aria-label="지역 고르기"]').selectOption(option.value);
+      assert.equal(await shownCount(), option.n, `${width}: 지역 ${option.value}`);
     } else {
-      assert.equal(await page.locator(".rc-table tbody tr").count(), total, `${width}: 대회 표 줄 수`);
+      const chip = page.locator('.rc-fchip:not([data-zero]):not([data-near])').nth(1);
+      const n = Number(await chip.locator("small").innerText());
+      const name = (await chip.innerText()).replace(/\d+$/, "").trim();
+      await chip.click();
+      assert.equal(await shownCount(), n, `${width}: 지역 ${name} 개수`);
+      for (const text of await page.locator(".rc-td-where b").allInnerTexts()) assert.ok(text.startsWith(name), `${width}: ${name} 대회만`);
     }
-    // 필터: 부산만 → 수가 줄고 모두 부산 → 지우면 돌아온다.
-    await page.locator('.rc-filter button.ui-chip:text-is("부산")').click();
-    const busan = Number(await page.locator(".rc-count .num").innerText());
-    assert.ok(busan > 0 && busan < total, `${width}: 부산 대회 ${busan}/${total}`);
-    const wheres = phone ? await page.locator(".rc-cards .rcard-main small").allInnerTexts() : await page.locator(".rc-table .rc-where b").allInnerTexts();
-    assert.ok(wheres.length === busan && wheres.every((text) => text.trim().startsWith("부산")), `${width}: 부산 대회만 보임`);
-    await page.locator('.rc-filter-head button:text-is("필터 지우기")').click();
-    assert.equal(Number(await page.locator(".rc-count .num").innerText()), total, `${width}: 필터 지우기`);
-    if (phone) await page.locator(".rc-filter-toggle").click();
-    if (!phone) {
-      // 머리글을 누르면 정렬된다(지역 가나다 순).
-      await page.locator('.rc-table th button:has-text("지역")').click();
-      assert.equal(await page.locator('.rc-table th[aria-sort="ascending"]').innerText().then((text) => text.trim()), "지역", `${width}: 정렬 표시`);
-      const sortedRegions = await page.locator(".rc-table .rc-where b").allInnerTexts();
-      assert.deepEqual(sortedRegions, [...sortedRegions].sort((a, b) => a.localeCompare(b, "ko")), `${width}: 지역 순 정렬`);
-      // 보기 전환: 달력 → 지도 → 목록.
-      await page.locator('.ui-seg button:has-text("달력")').click();
-      assert.equal(await page.locator(".rc-cal-grid").isVisible(), true, `${width}: 달력 보기`);
+    await page.locator(".rc-clear").click();
+    assert.equal(await shownCount(), total, `${width}: 거르기 지우기`);
+    // 접수 알림 미리 보기: 3개까지, 넷째는 한도 안내.
+    const bells = page.locator(`${phone ? ".rc-cards" : ".rc-table"} .rc-bell`);
+    if (await bells.count() >= 4) {
+      for (let index = 0; index < 4; index += 1) await bells.nth(index).click();
+      await page.waitForFunction(() => /3개까지/.test(document.querySelector(".ui-toasts")?.textContent ?? ""), null, { timeout: 5000 });
+      assert.match(await page.locator(".rc-alert-pill").innerText(), /3\s*\/3/, `${width}: 알림 3/3`);
+    }
+    // 날짜 공개 전 대회 링크.
+    const tbaButton = page.locator(".rc-tba-btn");
+    const tbaCount = Number(await tbaButton.locator("b").innerText());
+    await tbaButton.click();
+    assert.equal(await page.locator("#rc-tba-list li").count(), tbaCount, `${width}: 날짜 공개 전 대회`);
+    if (phone) {
+      // 휴대폰: 주로 접기 → 한 주만.
+      await page.locator(".rc-fold").click();
+      assert.equal(await page.locator(".rc-cal-week:not(.rc-cal-wds):visible").count(), 1, `${width}: 주로 접기`);
+      await page.locator(".rc-fold").click();
+    } else {
       await page.locator('.ui-seg button:has-text("지도")').click();
       assert.equal(await page.locator(".rc-map svg").first().isVisible(), true, `${width}: 지도 보기`);
-      await page.locator('.ui-seg button:has-text("목록")').click();
+      await page.locator('.ui-seg button:has-text("달력")').click();
     }
     if (width === 390 || width === 1440) await axe(page, `대회 ${width}`);
     await page.screenshot({ path: resolve(outputDir, `races-${width}x${height}.png`), fullPage: true });

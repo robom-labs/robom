@@ -316,6 +316,11 @@ test("대회 자료와 대회 쪽은 공식 출처가 있는 진짜 대회만 �
   const list = await (await render("/races/")).text();
   assert.match(visibleHtml(list), /<h1[^>]*>대회<\/h1>/);
   assert.match(visibleHtml(list), /자료 기준일/);
+  // 24판: 달력이 먼저(날마다 대회 수), 거르기 4가지, 상태 배지 5가지 + 공식 사이트 확인, 날짜 공개 전 대회 링크.
+  assert.match(visibleHtml(list), /class="rc-cal-grid"/);
+  for (const label of ["지역", "종목", "요일", "접수"]) assert.match(visibleHtml(list), new RegExp(`role="group" aria-label="${label}"`), `거르기 ${label}`);
+  for (const label of ["접수 전", "접수 중", "마감 임박", "마감", "끝남", "공식 사이트 확인"]) assert.match(visibleHtml(list), new RegExp(`class="rc-badge" data-k="[a-z]+">${label}<`), `배지 ${label}`);
+  assert.match(visibleHtml(list), /날짜 공개 전 대회/);
   assert.equal(jsonLdNodes(list).filter((node) => node["@type"] === "ItemList").length, 1);
 
   // 날짜가 있는 대회 쪽은 Event 구조화 데이터를, 날짜 미정 대회는 지난 대회 날을 보여 준다.

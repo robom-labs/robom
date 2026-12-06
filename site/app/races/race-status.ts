@@ -1,0 +1,59 @@
+// 대회 목록의 상태 표(배지 5가지 + 마감일을 모를 때 "공식 사이트 확인"). 날짜만 보고 정한다(브라우저에서는 오늘 기준).
+import type { RaceRow } from "@/data/races";
+import { daysUntil, formatShortDay, weekday } from "@/lib/dates";
+
+/** 마감 며칠 안을 "마감 임박"으로 보나(달력의 빨간 점도 같은 기준). */
+export const CLOSING_DAYS = 7;
+
+export type BadgeKey = "soon" | "open" | "closing" | "closed" | "ended" | "unknown";
+export type Badge = { key: BadgeKey; label: string };
+
+export const BADGE_LEGEND: readonly Badge[] = [
+  { key: "soon", label: "접수 전" },
+  { key: "open", label: "접수 중" },
+  { key: "closing", label: "마감 임박" },
+  { key: "closed", label: "마감" },
+  { key: "ended", label: "끝남" },
+];
+
+export function raceBadge(race: Pick<RaceRow, "date" | "regOpen" | "regClose">, today: string): Badge {
+  if (race.date && daysUntil(race.date, today) < 0) return { key: "ended", label: "끝남" };
+  const close = race.regClose?.slice(0, 10);
+  const open = race.regOpen?.slice(0, 10);
+  if (close && daysUntil(close, today) < 0) return { key: "closed", label: "마감" };
+  if (open && daysUntil(open, today) > 0) return { key: "soon", label: "접수 전" };
+  if (close) {
+    const left = daysUntil(close, today);
+    if (left === 0) return { key: "closing", label: "오늘 마감" };
+    if (left <= CLOSING_DAYS) return { key: "closing", label: `마감 임박 D-${left}` };
+    return { key: "open", label: "접수 중" };
+  }
+  // 시작일만 알거나 아무것도 모르면 지금 받는지 단정하지 않는다.
+  return { key: "unknown", label: "공식 사이트 확인" };
+}
+
+/** 접수 거르기 묶음: 마감에는 끝난 대회도 들어간다. "공식 사이트 확인"은 전체에서만 보인다. */
+export type RegFilter = "all" | "soon" | "open" | "closing" | "closed";
+export const REG_FILTERS: readonly { key: RegFilter; label: string }[] = [
+  { key: "all", label: "전체" }, { key: "soon", label: "접수 전" }, { key: "open", label: "접수 중" }, { key: "closing", label: "마감 임박" }, { key: "closed", label: "마감" },
+];
+export function regMatches(badge: Badge, filter: RegFilter) {
+  if (filter === "all") return true;
+  if (filter === "closed") return badge.key === "closed" || badge.key === "ended";
+  return badge.key === filter;
+}
+
+/** "2026-12-06T23:59:00+09:00" → "12.6(일) 23:59" (자정 0시는 시각을 뺀다). */
+export function closeText(iso: string) {
+  const day = iso.slice(0, 10);
+  const time = iso.length > 10 ? iso.slice(11, 16) : "";
+  return `${formatShortDay(day)}(${weekday(day)})${time && time !== "00:00" ? ` ${time}` : ""}`;
+}
+
+/** 접수·마감일 칸의 두 번째 줄. */
+export function regLine(race: Pick<RaceRow, "regOpen" | "regClose">, badge: Badge) {
+  if (badge.key === "ended") return "대회 끝";
+  if (race.regClose) return badge.key === "closed" ? `${closeText(race.regClose)} 마감됨` : `마감 ${closeText(race.regClose)}`;
+  if (race.regOpen) return `${closeText(race.regOpen)} 시작 · 마감일 미공개`;
+  return "마감일 미공개";
+}
