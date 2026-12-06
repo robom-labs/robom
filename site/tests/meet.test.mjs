@@ -47,7 +47,8 @@ test("모임: 미리 보기 틀, 내 동네 → 가까운 곳 → 전국, 산호
   assert.match(local, /class="mt-rain"/, "내 동네 정모 비 칩");
   assert.match(text, /저녁 8시 비 · 가능성 보통/);
   // 정모 날짜(§15-7): 큰 "토 오전 7:00" + 작은 "12월 12일 · 7일 뒤", 오늘·내일은 말로.
-  assert.match(text, /내일 오전 7:00 12월 6일 \(일\)/);
+  // QA 1: 미리 보기 오늘은 12월 6일(일) — 그날 정모는 "내일"이 아니라 "오늘".
+  assert.match(text, /오늘 오전 7:00 12월 6일 \(일\)/);
   assert.match(text, /목 저녁 8:00 12월 10일 · 5일 뒤/);
   assert.match(text, /토 오전 7:00 12월 12일 · 7일 뒤/);
   // 안전·조건(§15-5): 만 19세 이상, 정모 최소 3명·4~30명, 톡방 3개·운영 1개, 1:1 대화 없음, 미리 보기 화면 상태.
@@ -98,7 +99,7 @@ test("톡방: 3칸(방 목록 · 대화 · 방 정보), 주 버튼은 보내기 
   assert.match(visible, /<h1[^>]*>톡방<\/h1>/);
   assert.equal(count(visible, "<h1"), 1);
   assert.match(visible, /<a href="\/meet\/"[^>]*>모임<\/a>/, "돌아가는 길");
-  assert.match(text, /톡방 참여 2\/3 · 운영 0\/1 · 안 읽은 톡 4 · 이번 주 정모 2/);
+  assert.match(text, /톡방 참여 2\/3 · 운영 0\/1 · 안 읽은 톡 16 · 이번 주 정모 2/); // QA 5: 모임 머리줄과 같은 안 읽은 톡 수(처음엔 아무 방도 안 읽음)
   assert.match(text, /프리미엄 참여 10 · 운영 2/, "§15-5 한도 줄 아래 프리미엄");
 
   for (const cls of ["mc-left", "mc-chat", "mc-info"]) assert.match(visible, new RegExp(`class="${cls}"`), cls);

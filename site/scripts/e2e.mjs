@@ -101,7 +101,9 @@ try {
     const picks = await page.locator(".ld-score .rg-pick-chip").allInnerTexts();
     assert.equal(picks[0], "부산 해운대구", `${width}: 동네 고르기 첫 예시는 지방`);
     assert.ok(!picks.includes("서울 마포구"), `${width}: 서울 기본값 없음`);
-    await page.locator(".ld-score .rg-pick-chip", { hasText: "부산 해운대구" }).click();
+    // 키보드로 고른다(뒤의 키보드 focus 테두리 검사가 마우스 클릭 뒤 상태에 흔들리지 않게).
+    await page.locator(".ld-score .rg-pick-chip", { hasText: "부산 해운대구" }).focus();
+    await page.keyboard.press("Enter");
     // 24판: 히어로 오른쪽이 진짜 동네 점수 카드(게이지 + 24시간 띠)이고, 다가오는 대회가 기능 소개보다 위다.
     await page.waitForFunction(() => /^\d+$/.test(document.querySelector(".ld-hero .ld-score .sky-gin .num")?.textContent ?? ""));
     assert.equal(await page.locator(".ld-hero .ld-score .sky-band .srow i").count(), 24, `${width}: 시간별 점수 칸 24개`);
