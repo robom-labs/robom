@@ -36,7 +36,7 @@
 .pm-dots i[data-on] { background: #ff8468; }
 .pm-left-list p { min-width: 62px; text-align: right; color: #c9d4e3; font-size: 13px; font-weight: 700; white-space: nowrap; }
 .pm-left-list p .num { color: #fff; font-size: 22px; }
-.pm-left-list p small { display: inline; margin-left: 3px; font-size: 11.5px; }
+.pm-left-list p small { display: inline; margin-left: 3px; font-size: 12px; }
 .pm-left-open { margin-top: 6px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, .1); color: #aebbd0; font-size: 12px; font-weight: 700; line-height: 1.55; }
 .pm-left-open b { display: block; color: #fff; font-size: 12.5px; font-weight: 900; }
 .pm-left-foot { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; margin-top: 10px; color: #aebbd0; font-size: 12px; font-weight: 700; }
@@ -47,7 +47,7 @@
 .pm-taste table { width: 100%; min-width: 560px; border-collapse: separate; border-spacing: 0; font-size: 14px; }
 .pm-taste th, .pm-taste td { padding: 10px 10px; text-align: center; border-top: 1px solid var(--line-soft); line-height: 1.4; }
 .pm-taste thead th { border-top: 0; color: var(--sub); font-size: 13px; font-weight: 900; }
-.pm-taste thead th small { display: block; margin-top: 1px; color: var(--sub); font-size: 11.5px; font-weight: 700; }
+.pm-taste thead th small { display: block; margin-top: 1px; color: var(--sub); font-size: 12px; font-weight: 700; }
 .pm-taste th[scope="row"] { padding-left: 0; text-align: left; font-weight: 900; }
 .pm-taste thead th:first-child { padding-left: 0; text-align: left; }
 .pm-taste td { color: var(--sub); font-weight: 700; }

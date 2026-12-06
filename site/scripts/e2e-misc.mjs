@@ -133,7 +133,7 @@ try {
     const page = await context.newPage();
     await open(page, "/help/");
     await page.locator(".hp-kws button", { hasText: "워치" }).first().click();
-    assert.match(await page.locator(".hp-list-title").innerText(), /‘워치’ 질문 [1-9]/);
+    await page.waitForFunction(() => /‘워치’ 질문 [1-9]/.test(document.querySelector(".hp-list-title")?.textContent ?? ""));
     await page.locator(".hp-search-box input").fill("zzz없는말");
     await page.locator(".hp-none").waitFor();
     assert.match(await page.locator(".hp-none").innerText(), /이렇게 찾아볼까요/);
