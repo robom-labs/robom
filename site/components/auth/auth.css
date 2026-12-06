@@ -94,6 +94,7 @@ html[data-member="1"] .mb-preview[data-swap] { visibility: hidden; }
 .mb-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 14px; }
 .mb-week li { display: grid; justify-items: center; gap: 2px; padding: 10px 4px; border-radius: 14px; background: #faf6f3; font-size: 12.5px; font-weight: 800; color: var(--sub); }
 .mb-week li b { color: var(--navy); font-size: 14px; }
+.mb-week li small { font-size: 12.5px; }
 .mb-week li[data-run] { background: var(--coral-tint); color: var(--coral-ink); }
 .mb-week li[data-today] { box-shadow: inset 0 0 0 2px var(--coral); }
 .mb-picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
@@ -110,3 +111,4 @@ html[data-member="1"] .mb-preview[data-swap] { visibility: hidden; }
 .mb-phone img { padding: 4px; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 1px var(--line-2); flex: none; }
 @media (max-width: 767px) { .mb-picks { grid-template-columns: 1fr; } .mb-week { gap: 3px; } .mb-phone img { display: none; } }
 @media (prefers-reduced-motion: reduce) { .au-btn, .au-card .ui-btn, .mb-view .ui-btn { transition: none; } }
+.mb-account dd, .mb-detail, .au-sub, .au-foot { text-wrap: balance; }
