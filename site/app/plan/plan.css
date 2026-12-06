@@ -80,7 +80,7 @@
 .plan-day { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; width: 100%; min-height: 64px; padding: 6px 7px; border-radius: 12px; background: var(--hover); box-shadow: inset 0 0 0 1px var(--line-soft); color: var(--sub); font-size: 12px; font-weight: 700; text-align: left; line-height: 1.25; transition: box-shadow .12s ease; }
 .plan-day:hover { box-shadow: inset 0 0 0 1.5px #e3d5ca; }
 .plan-day-date { color: var(--sub); font-size: 12px; font-weight: 700; }
-.plan-dd-s { display: none; }
+.plan-dd-s, .plan-dd-w { display: none; }
 .plan-day-type { color: var(--tc, var(--sub)); font-size: 12.5px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .plan-day-amt { color: var(--navy); font-size: 15px; }
 .plan-day.t-e { --tc: var(--green-ink); background: #fff; }
@@ -293,11 +293,24 @@
   .plan-adj, .plan-pace, .plan-cal-card, .plan-race, .plan-daycard, .plan-chart { grid-column: auto; }
   .plan-phases { padding: 0; flex-wrap: wrap; }
   .plan-phases li { flex: 1 1 40%; }
-  /* 휴대폰: 달력은 칸 안에서 옆으로 밀어 본다(글자가 꺾이지 않게), 이번 주만 보이고 펼치기 */
-  .plan-cal { position: relative; overflow-x: auto; margin: 0 -18px; padding: 0 18px; scrollbar-width: thin; }
-  .plan-cal table { min-width: 620px; }
+  /* 휴대폰: 7칸 표는 글자가 안 들어가서(옆으로 밀면 칸 밖으로 넘침) 주마다 하루 한 줄 목록. 이번 주만 보이고 펼치기 */
+  .plan-cal table, .plan-cal tbody, .plan-cal td { display: block; width: auto; margin: 0; }
+  .plan-cal thead { display: none; } /* 요일은 칸마다(.plan-dd-w) */
+  .plan-cal tr { display: grid; gap: 4px; margin-bottom: 12px; }
+  .plan-cal tbody th.plan-wcol { display: flex; align-items: baseline; gap: 4px 10px; flex-wrap: wrap; width: auto; padding: 8px 12px; }
+  .plan-cal tbody th b, .plan-cal tbody th small, .plan-cal tbody th em { display: inline; }
+  .plan-cal .plan-wkm-phone { display: inline; margin-left: auto; font-size: 17px; }
+  .plan-cal td.plan-kcol { display: none; }
+  .plan-day { flex-direction: row; align-items: center; gap: 10px; min-height: 48px; padding: 8px 12px; }
+  .plan-day-date { flex: none; display: inline-flex; gap: 6px; min-width: 68px; }
+  .plan-dd-w { display: inline; color: var(--navy); font-weight: 900; }
+  .plan-dd-l { display: inline; }
+  .plan-dd-s { display: none; }
+  .plan-day-type { font-size: 14px; white-space: nowrap; }
+  .plan-day-amt { margin-left: auto; }
+  .plan-mk, .plan-day-gym, .plan-skipped { position: static; flex: none; }
   .plan-cal tr.is-fold { display: none; }
-  .plan-cal.is-open tr.is-fold { display: table-row; }
+  .plan-cal.is-open tr.is-fold { display: grid; }
   .plan-fold { display: inline-flex; }
   .plan-bars { gap: 4px; height: 180px; }
   .plan-bar-lab { font-size: 12px; }

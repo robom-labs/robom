@@ -2,12 +2,12 @@
 // 오늘 화면(24판 PcToday·Main + LAYOUT_MAP §1). 비 한 줄·하늘 히어로·24시간 띠·옷차림·날씨 자세히는 고른 동네의 진짜 예보이고,
 // 오늘 훈련·플랜·요약·곧 받을 것은 예시 러너 피리(미리 보기)다. 비가 오거나 2시간 안에 오면 실내 훈련으로 바뀐다.
 /* eslint-disable @next/next/no-img-element -- 빌드 때 만든 고정 크기 QR SVG 라 이미지 런타임이 필요 없다. */
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { IconCheck, IconChevronLeft, IconChevronRight, IconPhone } from "@/components/icons";
 import { UtilIcon } from "@/components/nav-icons";
 import { WebMap } from "@/components/WebMap";
 import { AppLink, NoticeButton, OverlayButton } from "@/components/shell";
-import { bandLabel, RainLegend, ScoreBand, ScoreGauge, SkyScene } from "@/components/sky/Sky";
+import { bandLabel, RainLegend, ScoreBand, ScoreGauge, SkyScene, rainStep } from "@/components/sky/Sky";
 import { A, Chip, DistanceChip, LockedValue, PremiumChip, buttonClass, toast } from "@/components/ui";
 import { INDOOR, previewRunner, sessionsOf, type Session } from "@/data/preview-runner";
 import { PLACES, naverMapUrl } from "@/data/places";
@@ -18,7 +18,7 @@ import { useRegion } from "@/lib/region-store";
 import type { ScoredHour } from "@/lib/score";
 import { INSTALL_QR_SRC, PREMIUM_EVENT_CHIP } from "@/lib/site";
 import {
-  GRADE, SENSES, chanceWord, clockLabel, hourLabel, mmStep, n12, outfitList, packHint, pmWord, rainLine, rangeLabel, seedOf, skyKind, skyWord, topWindows, windWord,
+  GRADE, SENSES, clockLabel, hourLabel, n12, outfitList, packHint, pmWord, rainLine, rangeLabel, seedOf, skyKind, skyWord, topWindows, windWord,
   type Run, type Sense,
 } from "@/lib/today-model";
 import { useRaceAlerts } from "@/lib/race-prefs";
@@ -26,12 +26,46 @@ import { useKoreaClock, useToday } from "@/lib/use-today";
 import { firstPlanPicks, useSignupGoals } from "./first-visit";
 import { useWeather, weatherFailText } from "@/lib/use-weather";
 import { WEATHER_PROVIDER } from "@/lib/weather";
+import { RAIN_POP_LINE, rainIntensity, rainShort, rainWindow } from "@/lib/weather/rain-text";
 
 const DAY_MS = 86_400_000;
 const isoPlus = (iso: string, days: number) => new Date(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) + days * DAY_MS).toISOString().slice(0, 10);
 const md = (iso: string) => `${+iso.slice(5, 7)}.${+iso.slice(8, 10)}`;
 const WEEK = ["월", "화", "수", "목", "금", "토", "일"] as const;
 const PREVIEW_NOTE = "미리 보기 · 새 앱에서 내 기록으로";
+// 폰 폭이면 24시간 띠 시각 글자를 줄인다(ScoreBand narrow).
+const PHONE = "(max-width: 767px)";
+const subscribePhone = (onChange: () => void) => { const list = window.matchMedia(PHONE); list.addEventListener("change", onChange); return () => list.removeEventListener("change", onChange); };
+const usePhone = () => useSyncExternalStore(subscribePhone, () => window.matchMedia(PHONE).matches, () => false);
+
+// ── 비 확률·양(§15-18, lib/weather/rain-text) ──
+const wetHour = (hour: ScoredHour) => hour.pop >= RAIN_POP_LINE || hour.rain > 0 || (hour.snow ?? 0) > 0;
+/** 처음 이어지는 비 시간대의 한 시간 최대 양(mm). rainWindow 와 같은 묶음. */
+function firstRunMax(hours: readonly ScoredHour[]) {
+  const first = hours.findIndex(wetHour);
+  if (first < 0) return 0;
+  let max = 0;
+  for (let index = first; index < hours.length && wetHour(hours[index]); index += 1) max = Math.max(max, hours[index].rain);
+  return max;
+}
+/** 위 비 한 줄: 굵게 "비 70% · 오후 3~6시 · 최대 5mm"(오늘 남은 시간), 작게 세기·내일. 비가 없으면 오늘 최고 확률. */
+function rainTop(days: ScoredHour[][], nowHour: number, now: boolean) {
+  const ahead = (days[0] ?? []).filter((hour) => hour.hour >= nowHour);
+  const today = rainWindow(ahead);
+  if (today) {
+    const word = rainIntensity(firstRunMax(ahead));
+    return { wet: true, head: today, tail: [now && "지금 내리는 중", word].filter(Boolean).join(" · ") };
+  }
+  const top = ahead.length ? Math.max(...ahead.map((hour) => Math.round(hour.pop))) : 0;
+  const later = days.slice(1).map((day, index) => ({ name: ["내일", "모레"][index], text: rainWindow(day) })).find((item) => item.text);
+  return { wet: false, head: "오늘 비 소식 없음", tail: [`최고 비 ${top}%`, later && `${later.name} ${later.text}`].filter(Boolean).join(" · ") };
+}
+/** " · "로 이은 말은 마디째로만 꺾이게(마지막 줄에 "35mm" 하나만 남지 않게). */
+function Parts({ text }: { text: string }) {
+  return <>{text.split(" · ").map((part, index) => <span key={index} className="td-part">{index > 0 && " · "}{part}</span>)}</>;
+}
+/** 칸 안의 "80% · 12mm"(앞의 비·눈은 칸 이름이 대신). */
+const rainCell = (hour: ScoredHour) => rainShort(hour.pop, hour.rain, hour.snow).replace(/^(비|눈) /, "");
 
 function Bell({ on }: { on?: boolean }) {
   return <svg width="17" height="17" viewBox="0 0 24 24" fill={on ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" /><path d="M10 20.5a2 2 0 0 0 4 0" fill="none" /></svg>;
@@ -47,12 +81,14 @@ export function TodayScreen() {
   const [body, setBody] = useState<string | null>(null);
   const alertIds = useRaceAlerts();
   const signup = useSignupGoals();
+  const phone = usePhone();
   const first = signup !== null;
 
   const view = weather.status === "ready" ? weather.view : null;
   const nowHour = view?.now.hour ?? clock?.hour ?? 12;
   const nowFrac = (nowHour + (clock ? clock.minute / 60 : 0.5)) / 24;
   const rain = view ? rainLine(view.days, nowHour) : null;
+  const top3 = view ? rainTop(view.days, nowHour, Boolean(rain?.now)) : null;
   const top = view ? topWindows(view.days, nowHour) : null;
   const best = top?.ranks[0] ?? null;
   const kind = view ? skyKind(view.now) : "wait";
@@ -89,11 +125,11 @@ export function TodayScreen() {
       ))}
 
       {/* T0 비 한 줄 */}
-      <div className="td-rain" data-wet={rain?.wet || undefined} role="status">
+      <div className="td-rain" data-wet={top3?.wet || undefined} role="status">
         <span className="td-rain-ic"><UtilIcon name="rain" size={20} /></span>
         <span className="td-rain-t">
-          <b>{rain ? rain.head : weather.status === "error" ? weatherFailText(weather, "날씨를 못 불러왔어요") : "비 소식 보는 중"}</b>
-          {rain && <small>{rain.tail}</small>}
+          <b>{top3 ? <Parts text={top3.head} /> : weather.status === "error" ? weatherFailText(weather, "날씨를 못 불러왔어요") : "비 소식 보는 중"}</b>
+          {top3?.tail && <small><Parts text={top3.tail} /></small>}
         </span>
         <span className="td-src">{source}</span>
         <button type="button" className="td-ralert" aria-pressed={rainAlert} onClick={() => { setRainAlert(!rainAlert); if (!rainAlert) toast("미리 보기 · 비 알림은 새 앱에서"); }}>
@@ -134,7 +170,7 @@ export function TodayScreen() {
             <>
               <p className="td-vd">{verdict(view.now, rain, best, top.tomorrow, nowHour)}</p>
               <div className="td-bh"><b>{top.tomorrow ? "내일 달리기 좋은 시간" : "오늘 달리기 좋은 시간"}</b><span>{source}</span></div>
-              <ScoreBand day={top.tomorrow ? view.days[1] : view.days[0]} now={top.tomorrow ? null : nowFrac} best={best} label={bandLabel(best, rain.wet ? rain.head : "")} />
+              <ScoreBand narrow={phone} day={top.tomorrow ? view.days[1] : view.days[0]} now={top.tomorrow ? null : nowFrac} best={best} label={bandLabel(best, `${top3?.wet ? top3.head : "오늘 비 소식 없음"}. 시간마다 비 확률과 양`)} />
               <div className="td-pfoot">
                 <RainLegend />
                 <div className="td-rk3">
@@ -202,7 +238,7 @@ function Workout({ session, indoor, original, extra, todayIso, best, body, setBo
       <div className="td-work-chips">
         <span className="on">오늘 · {+todayIso.slice(5, 7)}월 {+todayIso.slice(8, 10)}일 {weekday(todayIso)}</span>
         <span>{previewRunner.plan.name} · {previewRunner.plan.week}주차</span>
-        {indoor ? <span className="wet"><UtilIcon name="rain" size={14} />비 · 실내로 바꿨어요</span> : best && best.avg >= 70 && <span className="best">{rangeLabel(best.a, best.b)} <b className="num">{best.avg}</b>점</span>}
+        {indoor ? <span className="wet"><UtilIcon name="rain" size={14} />비 · 실내로 바꿈</span> : best && best.avg >= 70 && <span className="best">{rangeLabel(best.a, best.b)} <b className="num">{best.avg}</b>점</span>}
       </div>
       <h2 id="td-work-title" className="td-work-t">{session.title}</h2>
       {session.pace ? (
@@ -211,7 +247,7 @@ function Workout({ session, indoor, original, extra, todayIso, best, body, setBo
       {session.segs.length > 0 && (
         <div className="td-segs" aria-hidden="true">
           <div className="bar">{session.segs.map((seg) => <i key={seg.label} data-tone={seg.tone} style={{ flex: seg.min / total }} />)}</div>
-          <div className="lb">{session.segs.map((seg) => <span key={seg.label} style={{ flex: seg.min / total }}>{seg.label}</span>)}</div>
+          <div className="lb">{session.segs.map((seg) => <span key={seg.label} data-tone={seg.tone}>{seg.label}</span>)}</div>
         </div>
       )}
       <p className="td-coach"><span className="av" aria-hidden="true">봄</span><span><small>코치의 한마디 · 봄</small>{session.coach}</span></p>
@@ -374,7 +410,9 @@ function WeatherDetail({ days, nowHour, focus, source, todayIso, failed, failTex
   const selected = hourPick ?? (dayIndex === 0 ? focus : 9);
   const hour = day.find((item) => item.hour === selected) ?? day[0];
   const names = ["오늘", "내일", "모레"];
-  const wet = day.filter((item) => item.pop >= 40);
+  const dayWindow = rainWindow(day);
+  const wet = Boolean(dayWindow);
+  const dayRain = dayWindow ?? `비 소식 없음 · 최고 ${day.length ? Math.max(...day.map((item) => Math.round(item.pop))) : 0}%`;
   const move = (step: number) => setHourPick(Math.min(23, Math.max(0, selected + step)));
   return (
     <section className="ui-card td-wx" aria-labelledby="td-wx-title">
@@ -386,24 +424,24 @@ function WeatherDetail({ days, nowHour, focus, source, todayIso, failed, failTex
           </div>
           <div className="td-wx-sum">
             <button type="button" className="td-step" aria-label="이전 시간" onClick={() => move(-1)} disabled={selected <= 0}><IconChevronLeft size={18} /></button>
-            <p><b>{names[dayIndex]} {hourLabel(hour.hour)}</b><small>체감 {Math.round(hour.feel)}° · 비 {chanceWord(hour.pop)}</small></p>
+            <p><b>{names[dayIndex]} {hourLabel(hour.hour)}</b><small><Parts text={`체감 ${Math.round(hour.feel)}° · ${rainShort(hour.pop, hour.rain, hour.snow)}`} /></small></p>
             <span className="td-wx-score"><b className="num" style={{ color: GRADE[hour.level.key].fg }}>{hour.score}</b><Chip>{hour.level.word}</Chip></span>
             <button type="button" className="td-step" aria-label="다음 시간" onClick={() => move(1)} disabled={selected >= 23}><IconChevronRight size={18} /></button>
           </div>
-          <div className="td-hch" role="img" aria-label={`${names[dayIndex]} 시간별 러닝 점수와 비. ${wet.length ? `${rangeLabel(wet[0].hour, wet[wet.length - 1].hour + 1)} 비` : "비 소식 없음"}`}>
+          <div className="td-hch" role="img" aria-label={`${names[dayIndex]} 시간별 러닝 점수와 비. ${dayRain}`}>
             {day.map((item) => (
               <span key={item.time} className="td-hcol" data-sel={item.hour === hour.hour || undefined} data-past={(dayIndex === 0 && item.hour < nowHour) || undefined}>
                 <span className="up"><i style={{ height: `${Math.max(6, item.score * 0.72)}px`, background: GRADE[item.level.key].c }} /></span>
                 <span className="ax" />
-                <span className="dn"><i style={{ height: `${[0, 6, 12, 19, 26][mmStep(item.rain)] || (item.pop >= 20 ? 3 : 0)}px` }} data-dash={(!mmStep(item.rain) && item.pop >= 20) || undefined} /></span>
+                <span className="dn"><i style={{ height: `${[0, 6, 12, 19, 26][rainStep(item.rain)] || (item.pop >= 20 ? 3 : 0)}px` }} data-dash={(!rainStep(item.rain) && item.pop >= 20) || undefined} /></span>
               </span>
             ))}
-            {!wet.length && <span className="td-dry">비 소식 없음</span>}
           </div>
           <p className="td-hx" aria-hidden="true"><span>자정</span><span>오전 6시</span><span>정오</span><span>오후 6시</span><span>자정</span></p>
+          <p className="td-wxrain" data-wet={wet || undefined}><Parts text={dayRain} /></p>
           <dl className="td-fx4">
             <div><dt>체감</dt><dd>{Math.round(hour.feel)}° <small>기온 {Math.round(hour.temp)}°</small></dd></div>
-            <div data-wet={hour.pop >= 20 || undefined}><dt>비</dt><dd>{chanceWord(hour.pop)}{hour.rain > 0 ? ` · ${hour.rain.toFixed(1)}mm` : hour.pop >= 20 ? ` · ${hour.pop}%` : ""}</dd></div>
+            <div data-wet={hour.pop >= 20 || hour.rain > 0 || undefined}><dt>{(hour.snow ?? 0) > 0 ? "눈" : "비"}</dt><dd>{rainCell(hour)}{rainIntensity(hour.rain) && <small>{rainIntensity(hour.rain)}</small>}</dd></div>
             <div><dt>바람</dt><dd>{windWord(hour.wind)} <small>{hour.wind.toFixed(1)}m/s</small></dd></div>
             <div><dt>초미세먼지</dt><dd>{pmWord(hour.pm25) ?? "자료 없음"}</dd></div>
           </dl>
@@ -465,7 +503,7 @@ function NearCourses({ region }: { region: Region }) {
     <section className="ui-card td-near" aria-labelledby="td-near-title">
       <div className="td-r-hd"><h2 id="td-near-title" className="ui-card-title">가까운 달리기 코스</h2><span className="ui-meta">{region.label}에서 가까운 순</span></div>
       <div className="td-near-in">
-        <div className="td-near-map">
+        <div className="td-near-map" data-fitcheck-skip>
           <WebMap pins={near.map(({ place }) => ({ id: place.id, lat: place.lat, lng: place.lng, label: place.name }))} selectedId={chosen} onSelect={setPickId} fit="pins" sido={region.sido} label={`${region.label} 근처 달리기 장소 ${near.length}곳 지도`} />
         </div>
         <ul className="td-near-list">
@@ -500,7 +538,7 @@ function FirstRun({ todayIso, best }: { todayIso: string; best: Run | null }) {
       <p className="td-work-p"><span>걷기 · 달리기 섞기</span><b className="num">1분 + 2분</b><span>× 8번</span></p>
       <div className="td-segs" aria-hidden="true">
         <div className="bar"><i data-tone="warm" style={{ flex: 5 }} /><i data-tone="main" style={{ flex: 20 }} /><i data-tone="cool" style={{ flex: 5 }} /></div>
-        <div className="lb"><span style={{ flex: 5 }}>걷기 5분</span><span style={{ flex: 20 }}>걷뛰기 20분</span><span style={{ flex: 5 }}>걷기 5분</span></div>
+        <div className="lb"><span data-tone="warm">걷기 5분</span><span data-tone="main">걷뛰기 20분</span><span data-tone="cool">걷기 5분</span></div>
       </div>
       <p className="td-coach"><span className="av" aria-hidden="true">봄</span><span><small>코치의 한마디 · 봄</small>숨이 차면 걷기 · 끝까지 가는 게 목표</span></p>
       <AppLink className={buttonClass({ variant: "primary", size: "lg", block: true, className: "td-start" })}>앱에서 첫 달리기</AppLink>
