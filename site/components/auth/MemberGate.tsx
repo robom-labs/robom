@@ -4,7 +4,7 @@
 // - 로그인 + 가입 덜 마침: 빠진 단계로 보낸다.
 // - 로그인 + 가입 마침: 예시 자료(피리)를 숨기고 내 자료 또는 빈 상태·첫 방문 모습을 보여 준다. 예시 숫자는 회원에게 보이지 않는다.
 import { useEffect, useState } from "react";
-import { TodayScore } from "@/app/today/TodayScore";
+import { TodayScore } from "./TodayScore";
 import { IconArrowRight, IconCheck, IconLog, IconMe, IconMeet, IconPlan } from "@/components/icons";
 import type { NavKey } from "@/components/shell/nav";
 import { AppLink } from "@/components/shell/OverlayButton";
