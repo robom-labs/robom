@@ -45,7 +45,9 @@ test("모임: 미리 보기 틀, 내 동네 → 가까운 곳 → 전국, 산호
   const local = visible.slice(order[0], order[1]);
   assert.equal(count(local, 'class="mt-card"'), 4, "내 동네 정모 4개");
   assert.match(local, /class="mt-rain"/, "내 동네 정모 비 칩");
-  assert.match(text, /저녁 8시 비 · 가능성 보통/);
+  // 정모 시각 예보 칩(§15-18): 목요일 저녁(5일 뒤, 중기예보)은 확률만 + "양은 3일 전부터", 내일 새벽은 "비 10%"(회색).
+  assert.match(text, /비 60% 양은 3일 전부터/);
+  assert.match(local, /class="mt-fc"[^>]*>(?:<svg[\s\S]*?<\/svg>)?비 10%/);
   // 정모 날짜(§15-7): 큰 "토 오전 7:00" + 작은 "12월 12일 · 7일 뒤", 오늘·내일은 말로.
   assert.match(text, /내일 오전 7:00 12월 6일 \(일\)/);
   assert.match(text, /목 저녁 8:00 12월 10일 · 5일 뒤/);
