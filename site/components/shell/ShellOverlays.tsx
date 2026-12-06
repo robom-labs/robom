@@ -173,7 +173,7 @@ export function ShellOverlays({ active, variant = "app" }: { active?: NavKey; va
       <RegionPicker open={overlay === "region"} onClose={close} />
       <PhoneHandoff open={overlay === "phone"} onClose={close} />
       {variant === "app"
-        ? <MoreSheet open={overlay === "more"} onClose={close} active={active} title="메뉴" search items={[...moreItems, { key: "login", label: "로그인", href: "/login/" }]} />
+        ? <MoreSheet open={overlay === "more"} onClose={() => setOverlay((now) => (now === "more" ? null : now))} active={active} title="메뉴" search items={[...moreItems, { key: "login", label: "로그인", href: "/login/" }]} />
         : <MoreSheet open={overlay === "menu"} onClose={close} title="메뉴" items={PUBLIC_MENU} />}
       <Toaster />
     </>
