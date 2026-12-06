@@ -16,7 +16,12 @@
 .lgi-live-head button { display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border-radius: 999px; background: rgba(255, 255, 255, .12); color: #fff; font-size: 12.5px; font-weight: 900; white-space: nowrap; }
 .lgi-live-head button:hover { background: rgba(255, 255, 255, .22); }
 .lgi-live-say { margin-top: 2px; font-size: 17px; font-weight: 900; letter-spacing: -.03em; }
-.lgi-live dl { display: grid; grid-template-columns: 1fr .8fr 1.5fr; gap: 8px; margin-top: 14px; }
+.lgi-live dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+/* 뛰기 좋은 시간은 아래 한 줄 전체(점수 칸에 비 한 줄이 들어갈 자리, §15-18) */
+.lgi-live dl .lgi-live-best { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 0; }
+.lgi-live .lgi-live-best dd { min-height: 0; }
+.lgi-live dd.lgi-live-pop { min-height: 0; color: #c9d4e3; font-size: 12.5px; font-weight: 800; white-space: nowrap; }
+.lgi-live dd.lgi-live-pop[data-wet] { color: #9fc0ff; }
 .lgi-live dl div { display: grid; gap: 6px; align-content: space-between; min-height: 68px; padding: 11px 12px; border-radius: 14px; background: rgba(8, 16, 28, .5); }
 .lgi-live dt { color: #c9d4e3; font-size: 12px; font-weight: 700; }
 .lgi-live dd { display: flex; align-items: baseline; gap: 3px; min-height: 26px; }
@@ -84,3 +89,6 @@
   .lgi-card { padding: 24px 20px 16px; border-radius: 22px; }
   .lgi-card h1 { font-size: 26px; }
 }
+
+/* 안내 문장 끝 한 낱말이 혼자 떨어지지 않게(§15-1) */
+.lgi-card .au-notice p, .lgi-card .au-foot { text-wrap: pretty; }

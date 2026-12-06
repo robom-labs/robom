@@ -7,6 +7,7 @@ import { GRADE, outfitList, rainLine, rangeLabel, seedOf, skyKind, skyWord, topW
 import { useKoreaClock } from "@/lib/use-today";
 import { useWeather, weatherFailText } from "@/lib/use-weather";
 import { WEATHER_PROVIDER } from "@/lib/weather";
+import { RAIN_POP_LINE, rainShort } from "@/lib/weather/rain-text";
 import { IconArrowRight, IconPin } from "../icons";
 import { UtilIcon } from "../nav-icons";
 import { openOverlay } from "../shell/overlay-bus";
@@ -47,7 +48,10 @@ export function HeroScore() {
       </div>
       <p className="ld-sc-rain" data-wet={rain?.wet || undefined}><UtilIcon name="rain" size={16} /><b>{rain ? rain.head : weather.status === "error" ? weatherFailText(weather, "비 소식을 못 불러왔어요") : "비 소식 보는 중"}</b>{rain && <small>{rain.tail}</small>}</p>
       <div className="ld-sc-now">
-        <ScoreGauge score={view?.now.score ?? null} levelKey={view?.now.level.key ?? "rest"} id="ld-gauge" />
+        <div className="ld-sc-gauge">
+          <ScoreGauge score={view?.now.score ?? null} levelKey={view?.now.level.key ?? "rest"} id="ld-gauge" />
+          {view && <p className="ld-sc-pop" data-wet={view.now.pop >= RAIN_POP_LINE || view.now.rain > 0 || undefined}><UtilIcon name="rain" size={14} />{rainShort(view.now.pop, view.now.rain, view.now.snow)}</p>}
+        </div>
         <div className="ld-sc-side">
           {view ? (
             <>
@@ -61,7 +65,7 @@ export function HeroScore() {
       <div className="ld-sc-panel">
         {view && rain && top ? (
           <>
-            <p className="ld-sc-best"><b>{best ? `${top.tomorrow ? "내일 " : ""}${rangeLabel(best.a, best.b)}` : "–"}</b>{best && <span>가 제일 좋아요 · {best.avg}점</span>}</p>
+            <p className="ld-sc-best"><b>{best ? `${top.tomorrow ? "내일 " : ""}${rangeLabel(best.a, best.b)}` : "–"}</b>{best && <span>· 제일 좋은 때 · {best.avg}점</span>}</p>
             <ScoreBand day={top.tomorrow ? view.days[1] : view.days[0]} now={top.tomorrow ? null : (nowHour + (clock ? clock.minute / 60 : 0.5)) / 24} best={best} label={bandLabel(best, rain.wet ? rain.head : "")} narrow />
             <p className="ld-sc-wear"><b>옷차림</b>{wear}</p>
             <div className="ld-score-line"><A className="ui-btn ui-btn--secondary" href="/today/">내 동네 오늘 보기 <IconArrowRight size={16} /></A><span>날씨 <A href={WEATHER_PROVIDER.url}>{WEATHER_PROVIDER.name}</A></span></div>

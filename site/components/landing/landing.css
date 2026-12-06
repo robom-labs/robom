@@ -333,11 +333,10 @@
   .ld-art--map { padding: 0; height: 440px; }
   .ld-place { left: 12px; top: 12px; padding: 12px 14px; width: auto; max-width: calc(100% - 24px); }
   .ld-mock { padding: 14px; border-radius: 16px; }
-  .ld-plan-grid { grid-template-columns: 44px repeat(7, minmax(0, 1fr)); gap: 4px; }
-  .ld-cell { padding: 4px 2px 4px 7px; min-height: 46px; }
-  .ld-cell small { display: none; }
-  .ld-cell b { font-size: 12px; white-space: normal; overflow-wrap: anywhere; word-break: break-all; line-height: 1.2; }
-  .ld-plan-week small { display: none; }
+  /* 폰: 표를 돌려 요일 = 줄, 주 = 칸(칸 3개라 훈련 이름이 한 줄로 들어감, §3-2) */
+  .ld-plan-grid { grid-auto-flow: column; grid-template-columns: 22px repeat(3, minmax(0, 1fr)); grid-template-rows: auto repeat(7, minmax(46px, auto)); gap: 5px 6px; }
+  .ld-plan-day { align-self: center; }
+  .ld-plan-week { align-items: center; text-align: center; }
   .ld-predict > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ld-cal-months { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .ld-cal-months span:nth-child(n + 5) { display: none; }
@@ -364,6 +363,13 @@
 .ld-sc-rain[data-wet] { background: #eaf1ff; color: #1f4fb8; }
 .ld-sc-now { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 16px; }
 .ld-sc-now .sky-gauge { width: min(300px, 100%); }
+/* 점수 밑 비 한 줄(§15-18): "비 20% · 1mm 미만" · "비 10%" */
+.ld-sc-gauge { display: grid; justify-items: center; gap: 2px; width: 100%; min-width: 0; }
+/* 꾸밈 하늘(해·산)은 카드 밖으로 넓어지지 않게 그림 안에서 자름(카드 글자가 잘린 것처럼 잡히던 것) */
+.ld-score .sky-scene { overflow: hidden; }
+.ld-sc-pop { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; background: var(--chip); color: var(--chiptx); font-size: 12.5px; font-weight: 800; white-space: nowrap; }
+.ld-sc-pop svg { flex: none; color: #3f72e6; }
+.ld-sc-pop[data-wet] { background: #eaf1ff; color: #1f4fb8; }
 .ld-sc-side { display: grid; justify-items: start; gap: 8px; }
 .ld-sc-temp { display: flex; align-items: center; gap: 8px; color: var(--tx); }
 .ld-sc-temp .num { font-size: 40px; }
@@ -371,7 +377,7 @@
 .ld-sc-temp small { display: block; color: var(--tx2); font-size: 12.5px; font-weight: 700; }
 .ld-sc-air { color: var(--tx2); font-size: 13px; font-weight: 700; }
 .ld-sc-panel { padding: 14px 16px 12px; border-radius: 22px; background: var(--pn); color: var(--pntx); backdrop-filter: blur(16px) saturate(1.3); -webkit-backdrop-filter: blur(16px) saturate(1.3); box-shadow: 0 8px 22px rgba(29, 48, 71, .14); }
-.ld-sc-best { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 0; }
+.ld-sc-best { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 6px; }
 .ld-sc-best b { font-size: 21px; font-weight: 900; letter-spacing: -.04em; color: var(--coral-strong); }
 .sky[data-sky="rain"] .ld-sc-best b, .sky[data-sky="night"] .ld-sc-best b { color: #ffb39f; }
 .ld-sc-best span { font-size: 15px; font-weight: 900; }
@@ -398,6 +404,9 @@
   .ld-sc-side { justify-items: center; text-align: center; }
   .ld-score .ld-region, .ld-score .ld-region-box { width: 100%; }
   .ld-score-line .ui-btn { width: 100%; min-height: 48px; }
+  /* 좁은 띠: 좋은 시간 설명을 띠 위 한 줄로(좋은 시간이 끝쪽이면 글이 카드 밖으로 나가던 것) */
+  .ld-score .sky-band { padding-top: 2px; }
+  .ld-score .sky-band .why { position: static; display: block; margin-bottom: 3px; transform: none; text-align: center; }
   .ld-life { padding: 14px 16px; }
 }
 
@@ -405,4 +414,15 @@
 .ld-dev-art .ld-hero-art { display: flex; align-items: flex-end; gap: 28px; padding: 0; }
 .ld-dev-art .ld-phone { position: relative; left: auto; bottom: auto; flex: none; order: -1; }
 .ld-dev-art .ld-browser { flex: 1; min-width: 0; }
-@media (max-width: 767px) { .ld-dev-art .ld-hero-art { display: block; } }
+@media (max-width: 1099px) {
+  /* 태블릿: 휴대폰 위, 브라우저 아래(나란히 두면 브라우저 칸이 좁아 글자가 꺾이고 겹치던 것) */
+  .ld-dev-art .ld-hero-art { flex-direction: column; align-items: center; }
+  .ld-dev-art .ld-browser { flex: none; width: 100%; }
+  .ld-cta { grid-template-columns: 1fr; }
+  .ld-cta-actions { grid-auto-flow: column; justify-content: start; }
+}
+@media (max-width: 767px) {
+  .ld-dev-art .ld-hero-art { display: block; }
+  .ld-cta-actions { grid-auto-flow: row; justify-content: stretch; }
+}
+.ld-feature-body, .ld-cal-foot { text-wrap: pretty; }
