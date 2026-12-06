@@ -8,6 +8,7 @@
 }
 .tr-lv1 { fill: var(--tr-lv1); } .tr-lv2 { fill: var(--tr-lv2); } .tr-lv3 { fill: var(--tr-lv3); } .tr-lv4 { fill: var(--tr-lv4); } .tr-lv5 { fill: var(--tr-lv5); }
 .tr-lvbg1 { background: var(--tr-lv1); } .tr-lvbg2 { background: var(--tr-lv2); } .tr-lvbg3 { background: var(--tr-lv3); } .tr-lvbg4 { background: var(--tr-lv4); } .tr-lvbg5 { background: var(--tr-lv5); }
+.tr .ui-pchip { height: 22px; font-size: 12.5px; }
 .tr-small { color: var(--sub); font-size: 12.5px; font-weight: 700; }
 .tr-small b { color: var(--navy); font-size: 15px; }
 .tr .num { font-family: var(--font-num); font-style: italic; font-weight: 700; letter-spacing: 0; }
@@ -337,6 +338,8 @@
   .tr-gym, .tr-diet { grid-template-columns: minmax(0, 1fr); }
   .tr-move { position: static; }
   .tr-today { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 18px 20px; }
+  .tr-week { gap: 0; }
+  .tr-week-t { letter-spacing: -.03em; }
 }
 
 /* ── 휴대폰 (<768): 한 줄 ── */

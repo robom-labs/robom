@@ -31,7 +31,7 @@ export const LONG_RUN_DAY = {
 export const WEEK_FOCUS = previewRunner.week.map((day) => {
   const t = day.title;
   const focus = /헬스/.test(t) ? "단백질" : /롱런/.test(t) ? "탄수 많이" : /템포|인터벌|반복/.test(t) ? "탄수 더" : /회복/.test(t) ? "회복" : /쉼/.test(t) ? "평소" : "평소";
-  return { day: day.day, title: t, focus, today: day.state === "today" };
+  return { day: day.day, title: t, short: t.replace(/(이지|템포|회복)런/, "$1").replace(/(\d+)분$/, "$1"), focus, today: day.state === "today" };
 });
 
 // 회복 기준(체중 52kg). 단백질 1.2~1.6g/kg(지구력 운동 선수 권장 범위), 땀으로 1kg 빠지면 물 1~1.5L,

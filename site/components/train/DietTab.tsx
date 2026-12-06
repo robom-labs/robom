@@ -43,7 +43,7 @@ export function DietTab() {
           <ol className="tr-wflow">
             {WEEK_FOCUS.map((day) => (
               <li key={day.day} data-today={day.today || undefined}>
-                <b>{day.today ? "오늘" : day.day}</b><small>{day.title}</small><span data-f={day.focus}>{day.focus}</span>
+                <b>{day.today ? "오늘" : day.day}</b><small title={day.title}>{day.short}</small><span data-f={day.focus}>{day.focus}</span>
               </li>
             ))}
           </ol>

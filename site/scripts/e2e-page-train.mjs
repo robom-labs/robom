@@ -116,7 +116,9 @@ try {
     assert.equal(await page.locator(".tr-body[data-panel]").count(), 0, `${width}: 상세 칸 닫기`);
     await page.locator(".tr-card-hit").first().click();
     assert.equal(await page.locator(".tr-body[data-panel]").count(), 1, `${width}: 다시 열기`);
-    // 찾기 주소(#id)로 들어오면 그 훈련이 열린다.
+    // 찾기 주소(#id)로 들어오면 그 훈련이 열린다. 다른 쪽에서 들어오는 경우로 본다
+    // (같은 쪽 안에서 #만 바꾸는 이동은 틀의 라우터가 .rsc 를 계속 다시 받는 문제가 있어 따로 보고함).
+    await page.goto("about:blank");
     await open(page, "/train/#yasso-800");
     assert.equal(await panel.locator("h2").innerText(), "야소 800", `${width}: #id 로 열기`);
     if (width === 1440) {
