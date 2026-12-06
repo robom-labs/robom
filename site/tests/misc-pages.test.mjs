@@ -93,7 +93,7 @@ test("없는 주소: 찾기, 뒤로, 오늘로 가기(코랄), 대회", async ()
   assert.ok(html.includes("길을 잘못 들었어요"));
   assert.ok(html.includes("대회·장소·훈련 찾기"), "찾기");
   assert.ok(html.includes(">뒤로<"), "뒤로");
-  assert.match(html, /class="ui-btn ui-btn--primary ui-btn--lg" href="\/today\/"/);
+  assert.match(html, /<a href="\/today\/" class="ui-btn ui-btn--primary ui-btn--lg"/);
   assert.match(html, /href="\/races\/"/);
 });
 
