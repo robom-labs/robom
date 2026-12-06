@@ -174,7 +174,10 @@ try {
     // 날짜 누르기 → 그날만, 칩으로 지우기.
     const dayButton = page.locator(".rc-cal-day[data-has] > button").first();
     const dayCount = Number(await dayButton.locator(".rc-cal-count").innerText());
+    // 달력 단추에 React 가 붙은 뒤 누르고(하이드레이션 전 누름은 사라진다), 숫자가 바뀌기를 잠깐 기다린 뒤 같은 값을 확인한다.
+    await dayButton.evaluate((element) => new Promise((done) => { const ready = () => Object.keys(element).some((key) => key.startsWith("__react")); const tick = () => (ready() ? done() : setTimeout(tick, 50)); tick(); }));
     await dayButton.click();
+    await page.waitForFunction((n) => Number(document.querySelector(".rc-count .num")?.textContent) === n, dayCount, { timeout: 5_000 }).catch(() => {});
     assert.equal(await shownCount(), dayCount, `${width}: 고른 날 대회 수`);
     assert.equal(await page.locator(rowsSel).count(), dayCount, `${width}: 고른 날 목록`);
     await page.locator(".rc-daychip").click();
