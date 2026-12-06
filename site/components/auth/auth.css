@@ -17,7 +17,8 @@
 .au-btn { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr) 64px; align-items: center; justify-items: center; width: 100%; min-height: 54px; padding: 0 12px; border-radius: 12px; font-size: 16px; font-weight: 800; letter-spacing: -.02em; cursor: pointer; transition: filter .12s ease, opacity .12s ease; }
 .au-btn > span:nth-child(2) { display: inline-flex; align-items: center; }
 .au-btn[data-p="kakao"] { background: #fee500; color: rgba(0, 0, 0, .85); }
-.au-btn[data-p="naver"] { background: #03c75a; color: #fff; }
+/* 네이버 공식 초록·흰 N 은 그대로. 흰 글자는 대비 2.2:1 이라(WCAG AA 미달) 글자만 어둡게(약 6.7:1). */
+.au-btn[data-p="naver"] { background: #03c75a; color: rgba(0, 0, 0, .85); }
 .au-btn[data-p="google"] { background: #fff; color: #1f1f1f; box-shadow: inset 0 0 0 1px #747775; }
 .au-btn:hover:not(:disabled) { filter: brightness(.97); }
 .au-btn:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
@@ -27,12 +28,12 @@
 .au-btn-mark { display: grid; place-items: center; width: 28px; height: 28px; }
 .au-btn-end { justify-self: end; display: inline-flex; color: inherit; }
 .au-recent { padding: 3px 8px; border-radius: 999px; background: rgba(29, 48, 71, .1); font-size: 11.5px; font-weight: 900; white-space: nowrap; }
-.au-btn[data-p="naver"] .au-recent { background: rgba(255, 255, 255, .22); }
+.au-btn[data-p="naver"] .au-recent { background: rgba(255, 255, 255, .45); }
 .au-inapp { display: flex; align-items: flex-start; gap: 6px; color: var(--sub); font-size: 12.5px; font-weight: 700; line-height: 1.5; }
 .au-inapp svg { flex: none; margin-top: 2px; }
 .au-wait { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 16px; color: var(--sub); font-size: 13.5px; font-weight: 700; }
 .au-wait button { min-height: 44px; padding: 0 6px; color: var(--navy); font-weight: 900; text-decoration: underline; text-underline-offset: 3px; }
-.au-wait span { color: var(--line-2); }
+.au-wait span { color: var(--sub); }
 .au-foot { margin-top: 16px; color: var(--sub); font-size: 12.5px; font-weight: 600; line-height: 1.6; text-align: center; }
 .au-alt { margin-top: 14px; text-align: center; }
 .au-alt a { display: inline-flex; align-items: center; min-height: 44px; color: var(--navy); font-size: 14.5px; font-weight: 900; text-decoration: underline; text-underline-offset: 3px; }
@@ -84,3 +85,23 @@ html[data-member="1"] .mb-preview[data-swap] { visibility: hidden; }
 .mb-acc-del { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line-soft); }
 .mb-del { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: #a3301a; font-size: 14px; font-weight: 900; }
 .mb-del-more { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+/* 오늘 첫 방문 PC 칸(LAYOUT_MAP §1) */
+.mb-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 4px; }
+.mb-actions small { color: var(--sub); font-size: 12.5px; font-weight: 600; }
+.mb-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 14px; }
+.mb-week li { display: grid; justify-items: center; gap: 2px; padding: 10px 4px; border-radius: 14px; background: #faf6f3; font-size: 12.5px; font-weight: 800; color: var(--sub); }
+.mb-week li b { color: var(--navy); font-size: 14px; }
+.mb-week li[data-run] { background: var(--coral-tint); color: var(--coral-ink); }
+.mb-week li[data-today] { box-shadow: inset 0 0 0 2px var(--coral); }
+.mb-picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+.mb-picks a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 8px; min-height: 76px; padding: 14px; border-radius: 16px; background: #faf6f3; box-shadow: inset 0 0 0 1.5px var(--line-2); }
+.mb-picks a:hover { background: var(--coral-hover); }
+.mb-picks b { grid-column: 1; font-size: 16px; font-weight: 900; }
+.mb-picks small { grid-column: 1; color: var(--sub); font-size: 12.5px; font-weight: 700; }
+.mb-picks svg { grid-column: 2; grid-row: 1 / span 2; color: var(--coral-ink); }
+.mb-badge { display: flex; align-items: center; gap: 14px; }
+.mb-badge-ic { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #fff4d6; color: #8a5a00; flex: none; }
+.mb-phone { display: flex; align-items: center; gap: 14px; }
+.mb-phone img { padding: 4px; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 1px var(--line-2); flex: none; }
+@media (max-width: 767px) { .mb-picks { grid-template-columns: 1fr; } .mb-week { gap: 3px; } .mb-phone img { display: none; } }

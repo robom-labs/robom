@@ -2,7 +2,7 @@
 // ① 로그인 값이 없는 빌드(지금 시험 빌드): 로그인 준비 중 · 가입 단계 잠김 · 콜백 주소 지우기.
 // ② 가짜 창구(window.__robomAuthMock, 서버에 아무것도 안 보냄): 버튼 상태(취소·오류·다른 브라우저·앱 안 브라우저·다른 방법으로 가입된 계정)와
 //    카카오 → 약관 → 프로필 → 질문 → 플랜 → 휴대폰 → 오늘 첫 방문, 다시 온 사람 / → /today/, 로그아웃까지.
-// SHOTS=1 이면 390·834·1440 화면을 /Volumes/러닝봄작업/임시/site-shots-s4/auth/ (또는 SHOTS_DIR) 에 남긴다.
+// SHOTS=1 이면 PC 1280·1440·1920 과 834·390 화면을 /Volumes/러닝봄작업/임시/site-shots-s4/auth/ (또는 SHOTS_DIR) 에 남긴다.
 import assert from "node:assert/strict";
 import { mkdir, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -126,7 +126,7 @@ try {
   }
 
   // ── ② 가짜 창구: 가입 5단계 끝까지(390·834·1440) ──
-  for (const [width, height] of [[1440, 1000], [834, 1112], [390, 844]]) {
+  for (const [width, height] of [[1440, 1000], [1280, 800], [1920, 1080], [834, 1112], [390, 844]]) {
     const { ctx, page, errors } = await context({ width, height, mock: { signedIn: false, takenNicknames: ["러너", "피리"] } });
     await go(page, "/login/");
     await page.waitForSelector('.au-card[data-state="ready"]');
@@ -204,6 +204,7 @@ try {
     assert.match(await page.locator(".wc-phone").innerText(), /앱은 곧 나와요/);
     assert.equal(await page.locator(".wc-qr").isVisible(), width >= 768, `${width}: QR 은 넓은 화면만`);
     assert.equal(await page.locator(".wc-play").isVisible(), width < 1100, `${width}: Play 버튼은 폰·태블릿`);
+    if (width >= 1280) assert.equal(await page.locator(".wc-preview").isVisible(), true, `${width}: PC 오른쪽 미리 보기 카드`);
     await shot(page, "welcome-app");
     await axe(page, `휴대폰 ${width}`);
     await page.locator(".wc-actions .ui-btn--primary").click();
@@ -251,11 +252,12 @@ try {
     await ctx.close();
   }
   // ── 미리 보기 화면을 바로 연 회원(가입 마침, 플랜 없음) ──
-  for (const [width, height] of [[1440, 1000], [834, 1112], [390, 844]]) {
+  for (const [width, height] of [[1440, 1000], [1280, 800], [1920, 1080], [834, 1112], [390, 844]]) {
     const { ctx, page } = await context({ width, height, mock: { signedIn: true, provider: "naver", nickname: "주말러너", regionLabel: "전남광주 순천시", state: { termsOk: true, profileOk: true } } });
     await go(page, "/today/");
     await page.waitForSelector(".mb-first h2");
-    assert.equal((await page.locator(".mb-first h2").innerText()).trim(), "내 플랜 만들기 (1분)");
+    assert.equal((await page.locator(".mb-first h2").innerText()).trim(), "첫 달리기 20분 걷뛰기");
+    assert.equal(await page.locator(".mb-picks a").count(), 3, `${width}: 플랜 고르기 3개`);
     await shot(page, "today-first-noplan");
     await ctx.close();
   }
