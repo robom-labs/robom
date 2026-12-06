@@ -22,7 +22,7 @@ import {
   type Run, type Sense,
 } from "@/lib/today-model";
 import { useKoreaClock, useToday } from "@/lib/use-today";
-import { useWeather } from "@/lib/use-weather";
+import { useWeather, weatherFailText } from "@/lib/use-weather";
 import { WEATHER_PROVIDER } from "@/lib/weather";
 
 const DAY_MS = 86_400_000;
@@ -63,7 +63,7 @@ export function TodayScreen() {
   const bestHour = best ? (top!.tomorrow ? view!.days[1] : view!.days[0]).find((hour) => hour.hour === best.a) ?? view!.now : view?.now ?? null;
   const doing = main.kind === "rest" ? "오늘은 쉬는 날" : session.title;
   const answer = !view || !rain
-    ? { em: weather.status === "error" ? "날씨를 못 불러왔어요" : "오늘 날씨 보는 중", rest: "" }
+    ? { em: weather.status === "error" ? weatherFailText(weather, "날씨를 못 불러왔어요") : "오늘 날씨 보는 중", rest: "" }
     : indoor
       ? { em: rain.head, rest: `. 오늘은 ${INDOOR.title} 어때요` }
       : best
@@ -81,7 +81,7 @@ export function TodayScreen() {
       <div className="td-rain" data-wet={rain?.wet || undefined} role="status">
         <span className="td-rain-ic"><UtilIcon name="rain" size={20} /></span>
         <span className="td-rain-t">
-          <b>{rain ? rain.head : weather.status === "error" ? "날씨를 못 불러왔어요" : "비 소식 보는 중"}</b>
+          <b>{rain ? rain.head : weather.status === "error" ? weatherFailText(weather, "날씨를 못 불러왔어요") : "비 소식 보는 중"}</b>
           {rain && <small>{rain.tail}</small>}
         </span>
         <span className="td-src">{source}</span>
@@ -107,7 +107,7 @@ export function TodayScreen() {
         <SkyScene kind={kind === "wait" ? "day" : kind} seed={seedOf(region.key)} tower={region.sido === "서울"} />
         <div className="td-hero-l">
           <div className="td-hero-top">
-            <span className="sky-chip"><i style={{ background: view ? (kind === "rain" ? "#8fb3ff" : GRADE[view.now.level.key].c) : "#c3cbd6" }} />{view ? <>{clock ? clockLabel(clock.hour, clock.minute) : hourLabel(view.now.hour)}<s />{skyWord(view.now.code)}</> : "날씨 보는 중"}</span>
+            <span className="sky-chip"><i style={{ background: view ? (kind === "rain" ? "#8fb3ff" : GRADE[view.now.level.key].c) : "#c3cbd6" }} />{view ? <>{clock ? clockLabel(clock.hour, clock.minute) : hourLabel(view.now.hour)}<s />{skyWord(view.now.code)}</> : weather.status === "error" ? weatherFailText(weather, "날씨를 못 불러왔어요") : "날씨 보는 중"}</span>
             {view && <span className="sky-chip"><span>체감</span><span className="num">{Math.round(view.now.feel)}°</span><span>기온 {Math.round(view.now.temp)}°</span></span>}
           </div>
           <ScoreGauge score={view?.now.score ?? null} levelKey={view?.now.level.key ?? "rest"} id="td-gauge" />
@@ -116,7 +116,7 @@ export function TodayScreen() {
         </div>
         <div className="td-panel">
           {weather.status === "error" ? (
-            <div className="td-fail"><p><b>날씨를 못 불러왔어요</b><span>점수는 예보가 있어야 매겨요</span></p><button type="button" className={buttonClass({ variant: "secondary" })} onClick={weather.retry}>다시 시도</button></div>
+            <div className="td-fail"><p><b>{weatherFailText(weather, "날씨를 못 불러왔어요")}</b><span>점수는 예보가 있어야 매겨요</span></p>{!weather.pending && <button type="button" className={buttonClass({ variant: "secondary" })} onClick={weather.retry}>다시 시도</button>}</div>
           ) : view && rain && top ? (
             <>
               <p className="td-vd">{verdict(view.now, rain, best, top.tomorrow, nowHour)}</p>
@@ -147,7 +147,7 @@ export function TodayScreen() {
         </div>
         <div className="td-col">
           <Outfit view={view} best={best && !top?.tomorrow ? best : null} pick={pick} />
-          <WeatherDetail days={view?.days ?? null} nowHour={nowHour} focus={pick ?? best?.a ?? nowHour} source={source} todayIso={todayIso} failed={weather.status === "error"} />
+          <WeatherDetail days={view?.days ?? null} nowHour={nowHour} focus={pick ?? best?.a ?? nowHour} source={source} todayIso={todayIso} failed={weather.status === "error"} failText={weatherFailText(weather, "날씨를 못 불러왔어요")} />
           <Upcoming />
           <PhoneCard />
         </div>
@@ -344,7 +344,7 @@ function Outfit({ view, best, pick }: { view: { now: ScoredHour; days: ScoredHou
 }
 
 // ── R2 날씨 자세히 ──
-function WeatherDetail({ days, nowHour, focus, source, todayIso, failed }: { days: ScoredHour[][] | null; nowHour: number; focus: number; source: string; todayIso: string; failed: boolean }) {
+function WeatherDetail({ days, nowHour, focus, source, todayIso, failed, failText }: { days: ScoredHour[][] | null; nowHour: number; focus: number; source: string; todayIso: string; failed: boolean; failText: string }) {
   const [dayIndex, setDayIndex] = useState(0);
   const [hourPick, setHourPick] = useState<number | null>(null);
   const day = days?.[dayIndex] ?? [];
@@ -386,7 +386,7 @@ function WeatherDetail({ days, nowHour, focus, source, todayIso, failed }: { day
           </dl>
           <p className="td-asof">{source}</p>
         </>
-      ) : <div className="td-skel" aria-hidden={!failed}>{failed && <span>날씨를 못 불러왔어요</span>}</div>}
+      ) : <div className="td-skel" aria-hidden={!failed}>{failed && <span>{failText}</span>}</div>}
     </section>
   );
 }

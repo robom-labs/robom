@@ -1,14 +1,21 @@
 "use client";
 // 고른 동네의 날씨와 러닝 점수를 불러오는 훅. 실패하면 status "error" (화면은 조용한 안내와 "다시 시도"만 보여 준다).
+// 기상청 예보 파일이 아직 없으면 status "error" + pending: true → 화면은 "날씨 준비 중"(다시 시도 없음). 문구는 weatherFailText 로 고른다.
 import { useCallback, useEffect, useState } from "react";
 import type { Region } from "@/data/regions";
 import { todayView, type TodayView } from "./score";
-import { fetchWeather, koreaHourNow } from "./weather";
+import { WeatherUnavailableError, fetchWeather, koreaHourNow } from "./weather";
 
-export type WeatherState = ({ status: "loading" } | { status: "error" } | { status: "ready"; view: TodayView; fetchedAt: number }) & { retry: () => void };
+type Settled = { status: "error"; pending: boolean } | { status: "ready"; view: TodayView; fetchedAt: number };
+export type WeatherState = ({ status: "loading" } | Settled) & { retry: () => void };
+
+export const WEATHER_PENDING_TEXT = "날씨 준비 중";
+
+/** 실패 문구: 예보가 아직 준비 전이면 "날씨 준비 중", 그 밖의 실패면 넘겨준 문구. */
+export const weatherFailText = (state: WeatherState, failed: string) => (state.status === "error" && state.pending ? WEATHER_PENDING_TEXT : failed);
 
 export function useWeather(region: Region): WeatherState {
-  const [result, setResult] = useState<{ key: string; attempt: number; state: { status: "error" } | { status: "ready"; view: TodayView; fetchedAt: number } } | null>(null);
+  const [result, setResult] = useState<{ key: string; attempt: number; state: Settled } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const retry = useCallback(() => setAttempt((value) => value + 1), []);
 
@@ -18,9 +25,9 @@ export function useWeather(region: Region): WeatherState {
       .then((weather) => {
         if (!alive) return;
         const view = todayView(weather.hours, koreaHourNow());
-        setResult({ key: region.key, attempt, state: view ? { status: "ready", view, fetchedAt: weather.fetchedAt } : { status: "error" } });
+        setResult({ key: region.key, attempt, state: view ? { status: "ready", view, fetchedAt: weather.fetchedAt } : { status: "error", pending: false } });
       })
-      .catch(() => { if (alive) setResult({ key: region.key, attempt, state: { status: "error" } }); });
+      .catch((error: unknown) => { if (alive) setResult({ key: region.key, attempt, state: { status: "error", pending: error instanceof WeatherUnavailableError } }); });
     return () => { alive = false; };
   }, [region.key, region.lat, region.lng, attempt]);
 

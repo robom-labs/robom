@@ -5,7 +5,7 @@ import { DEFAULT_REGION_KEY } from "@/data/regions";
 import { setRegion, useRegion } from "@/lib/region-store";
 import { GRADE, outfitList, rainLine, rangeLabel, seedOf, skyKind, skyWord, topWindows, windWord, pmWord } from "@/lib/today-model";
 import { useKoreaClock } from "@/lib/use-today";
-import { useWeather } from "@/lib/use-weather";
+import { useWeather, weatherFailText } from "@/lib/use-weather";
 import { WEATHER_PROVIDER } from "@/lib/weather";
 import { IconArrowRight, IconPin } from "../icons";
 import { UtilIcon } from "../nav-icons";
@@ -45,7 +45,7 @@ export function HeroScore() {
           </span>
         </label>
       </div>
-      <p className="ld-sc-rain" data-wet={rain?.wet || undefined}><UtilIcon name="rain" size={16} /><b>{rain ? rain.head : weather.status === "error" ? "비 소식을 못 불러왔어요" : "비 소식 보는 중"}</b>{rain && <small>{rain.tail}</small>}</p>
+      <p className="ld-sc-rain" data-wet={rain?.wet || undefined}><UtilIcon name="rain" size={16} /><b>{rain ? rain.head : weather.status === "error" ? weatherFailText(weather, "비 소식을 못 불러왔어요") : "비 소식 보는 중"}</b>{rain && <small>{rain.tail}</small>}</p>
       <div className="ld-sc-now">
         <ScoreGauge score={view?.now.score ?? null} levelKey={view?.now.level.key ?? "rest"} id="ld-gauge" />
         <div className="ld-sc-side">
@@ -55,7 +55,7 @@ export function HeroScore() {
               <p className="ld-sc-temp"><b className="num">{Math.round(view.now.feel)}°</b><span>체감<small>기온 {Math.round(view.now.temp)}° · {skyWord(view.now.code)}</small></span></p>
               <p className="ld-sc-air">바람 {windWord(view.now.wind)}{pmWord(view.now.pm25) ? ` · 미세먼지 ${pmWord(view.now.pm25)}` : ""}</p>
             </>
-          ) : <p className="ld-sc-air">{weather.status === "error" ? "날씨를 못 불러왔어요" : "날씨 보는 중"}</p>}
+          ) : <p className="ld-sc-air">{weather.status === "error" ? weatherFailText(weather, "날씨를 못 불러왔어요") : "날씨 보는 중"}</p>}
         </div>
       </div>
       <div className="ld-sc-panel">
@@ -67,7 +67,7 @@ export function HeroScore() {
             <div className="ld-score-line"><A className="ui-btn ui-btn--secondary" href="/today/">내 동네 오늘 보기 <IconArrowRight size={16} /></A><span>날씨 <A href={WEATHER_PROVIDER.url}>{WEATHER_PROVIDER.name}</A></span></div>
           </>
         ) : weather.status === "error" ? (
-          <div className="ld-score-line"><b>지금은 날씨를 불러오지 못했어요</b><button type="button" className="ui-btn ui-btn--secondary" onClick={weather.retry}>다시 시도</button></div>
+          <div className="ld-score-line"><b>{weatherFailText(weather, "지금은 날씨를 불러오지 못했어요")}</b>{!weather.pending && <button type="button" className="ui-btn ui-btn--secondary" onClick={weather.retry}>다시 시도</button>}</div>
         ) : <div className="ld-sc-wait" aria-hidden="true"><i /><i /><i /></div>}
       </div>
     </section>
