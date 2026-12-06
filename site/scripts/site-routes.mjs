@@ -18,7 +18,7 @@ export const raceRoutes = raceIds.map((id) => `/races/${id}/`);
 export const placeRoutes = sidoSlugs.map((slug) => `/places/${slug}/`);
 export const movedPlaceRoutes = movedSidoSlugs.map((slug) => `/places/${slug}/`);
 /** 회원 화면 미리 보기(예시 자료). 검색에는 올리지 않는다. */
-export const previewRoutes = ["/today/", "/log/", "/plan/", "/train/", "/meet/", "/me/", "/settings/"];
+export const previewRoutes = ["/today/", "/log/", "/plan/", "/plan/new/", "/train/", "/meet/", "/me/", "/settings/"];
 /** 예전부터 있던 주소(다른 앱의 스토어 등록 정보가 가리킨다). 끝에 / 가 없는 주소를 canonical 로 유지한다. */
 export const legacyRoutes = [
   ...familyAppIds.map((id) => `/get/${id}`),
