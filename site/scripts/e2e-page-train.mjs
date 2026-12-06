@@ -8,6 +8,7 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium, webkit } from "playwright";
 import { startStaticServer } from "./serve-static.mjs";
+import { stubKmaWeather } from "./e2e-weather-stub.mjs";
 
 const externalBase = process.env.BASE_URL;
 const port = Number(process.env.E2E_TRAIN_PORT ?? 4197);
@@ -50,6 +51,7 @@ try {
   // ── PC 1440 ──
   for (const [width, height] of [[1440, 1000], [1280, 800]]) {
     const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: "reduce" });
+    await stubKmaWeather(context); // 윗줄 날씨 칩: 기상청 예보 파일(합친 뒤 404 콘솔 오류 막기)
     const page = await context.newPage();
     const errors = watchErrors(page);
     await open(page, "/train/");
@@ -155,6 +157,7 @@ try {
   // ── 태블릿·휴대폰: 시트 ──
   for (const [width, height] of [[834, 1112], [768, 1024], [390, 844], [360, 800]]) {
     const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: "reduce", hasTouch: width < 768 });
+    await stubKmaWeather(context); // 윗줄 날씨 칩: 기상청 예보 파일(합친 뒤 404 콘솔 오류 막기)
     const page = await context.newPage();
     const errors = watchErrors(page);
     await open(page, "/train/");
@@ -202,6 +205,7 @@ try {
   // ── 저장이 막힌 브라우저: 사전 체험은 이 화면 안에서만 기억하고 오류가 없다 ──
   {
     const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+    await stubKmaWeather(context); // 윗줄 날씨 칩: 기상청 예보 파일(합친 뒤 404 콘솔 오류 막기)
     await context.addInitScript(() => {
       Object.defineProperty(window, "localStorage", { get() { throw new DOMException("blocked", "SecurityError"); } });
     });
