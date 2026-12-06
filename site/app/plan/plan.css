@@ -101,7 +101,7 @@
 .plan-mk { position: absolute; top: 5px; right: 5px; display: inline-grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 900; }
 .plan-mk--ok { width: 15px; height: 15px; border-radius: 50%; background: var(--green-ink); color: #fff; }
 .plan-mk--today { height: 18px; padding: 0 6px; border-radius: 999px; background: var(--coral-strong); color: #fff; }
-.plan-skipped { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: 999px; background: #ece4dd; color: var(--sub); font-size: 12px; font-style: normal; font-weight: 900; }
+.plan-skipped { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px var(--line-2); color: var(--sub); font-size: 12px; font-style: normal; font-weight: 900; }
 .plan-mk--moved { color: var(--blue-ink); }
 .plan-day-gym { position: absolute; right: 5px; bottom: 5px; display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 5px; background: var(--blue-ink); color: #fff; font-size: 12px; font-weight: 900; }
 .plan-cal.is-gym .plan-day.t-gym { box-shadow: inset 0 0 0 1.5px var(--blue); }

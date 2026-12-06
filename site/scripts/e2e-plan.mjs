@@ -14,6 +14,8 @@ const axeSource = await readFile(new URL("../node_modules/axe-core/axe.min.js", 
 
 const noOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
 async function axe(page, name) {
+  // 칩·버튼 색 바뀜(0.12초 전환)이 끝난 뒤 잰다.
+  await page.waitForTimeout(400);
   await page.addScriptTag({ content: axeSource });
   const violations = await page.evaluate(async () => (await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa"] } })).violations.map(({ id, nodes }) => ({ id, targets: nodes.slice(0, 5).map((node) => node.target) })));
   assert.deepEqual(violations, [], `${name} 접근성 위반: ${JSON.stringify(violations)}`);
