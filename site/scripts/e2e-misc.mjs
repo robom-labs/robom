@@ -64,7 +64,7 @@ try {
     await panel.waitFor();
     assert.equal(await panel.locator(".ui-btn--primary").innerText(), "휴대폰으로 보내기");
     assert.match(await panel.locator('a:has-text("네이버 지도 길찾기")').getAttribute("href"), /^https:\/\/map\.naver\.com\//);
-    assert.match(await panel.innerText(), /후기[\s\S]*아직 없어요/);
+    assert.match(await panel.innerText(), /후기[\s\S]*아직 없음/);
     await page.waitForFunction(() => document.querySelector(".pl-panel .pl-score[data-level]"));
     const panelBox = await panel.boundingBox();
     const mapBox = await page.locator(".pl-map").boundingBox();
