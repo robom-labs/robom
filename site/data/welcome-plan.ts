@@ -1,6 +1,7 @@
-// 가입 ③ 질문 답으로 만드는 "내 첫 플랜" 미리 보기(R5 §4-2 ④).
+// 가입 ③ 질문 3개의 선택지와, 오늘 첫 방문 "플랜 고르기 3개"(첫 5K · 10K 60분 · 하프)로 만드는 첫 플랜(REVISION_v24 §39).
+// 가입 흐름에는 플랜 단계가 없다. 플랜은 오늘 화면에서 원하는 사람만 고른다.
 // 앱의 플랜 엔진(packages/core)이 나오기 전까지 쓰는 "입문 안전 플랜" 판이다. 사이트의 기본 훈련법(data/workouts.ts) 이름을 쓴다.
-// 답은 plan_json.inputs 로 같이 저장해서, 앱이 같은 답으로 플랜을 다시 만들 수 있게 한다.
+// 질문 답은 plan_json.inputs 로 같이 저장해서, 앱이 같은 답으로 플랜을 다시 만들 수 있게 한다.
 
 export const GOALS = [
   { key: "finish", title: "완주", sub: "끝까지 달리기", feedback: "완주, 가장 멋진 첫 목표예요" },
@@ -22,7 +23,7 @@ export type LevelKey = (typeof LEVELS)[number]["key"];
 /** 월(0) ~ 일(6). */
 export const WEEKDAYS = ["월", "화", "수", "목", "금", "토", "일"] as const;
 
-export type QuizAnswers = { goal: GoalKey | null; level: LevelKey | null; days: number[]; raceId?: string | null };
+export type QuizAnswers = { goal: GoalKey | null; level: LevelKey | null; days: number[]; raceId?: string | null; pick?: string };
 export const DEFAULT_ANSWERS: QuizAnswers = { goal: null, level: null, days: [1, 3, 5] };
 
 export const quizComplete = (answers: QuizAnswers) => Boolean(answers.goal && answers.level && answers.days.length >= 2);
@@ -63,7 +64,26 @@ export function kstToday(now = new Date()) {
 }
 const weekdayOf = (date: Date) => (date.getUTCDay() + 6) % 7;
 
+/** 오늘 첫 방문 L2 "플랜 고르기 3개". */
+export const PLAN_PICKS = [
+  { key: "5k", title: "첫 5K", sub: "걷뛰기부터 8주" },
+  { key: "10k", title: "10K 60분", sub: "30분 달리면 8주" },
+  { key: "half", title: "하프", sub: "10K 달리면 12주" },
+] as const;
+export type PlanPick = (typeof PLAN_PICKS)[number]["key"];
+
 type Shape = { name: string; tier: PreviewPlan["tier"]; weeks: number; goalText: string; base: { title: string; minutes: number; detail: string; workoutId: string }; long?: { title: string; minutes: number; detail: string; workoutId: string }; ladder: { week: number; text: string }[] };
+
+function shapeForPick(pick: PlanPick): Shape {
+  if (pick === "5k") return shapeFor("finish", "none");
+  if (pick === "10k") return { ...shapeFor("finish", "30min"), name: "10K 60분", goalText: "10K 60분 안에" };
+  return {
+    name: "하프 완주", tier: "중급", weeks: 12, goalText: "하프 21.1km 완주",
+    base: { title: "이지런", minutes: 40, detail: "말할 수 있는 속도로 · 끝나고 스트라이드 4번", workoutId: "easy-run" },
+    long: { title: "롱런", minutes: 70, detail: "한 주에서 가장 긴 달리기 · 천천히", workoutId: "long-run" },
+    ladder: [{ week: 1, text: "롱런 70분" }, { week: 6, text: "롱런 100분" }, { week: 12, text: "하프 완주" }],
+  };
+}
 
 function shapeFor(goal: GoalKey, level: LevelKey): Shape {
   if (level === "none") {
@@ -89,13 +109,13 @@ function shapeFor(goal: GoalKey, level: LevelKey): Shape {
   };
 }
 
-/** 답 → 미리 보기 플랜. 같은 답이면 늘 같은 결과(날짜만 오늘 기준). */
-export function buildPreviewPlan(answers: QuizAnswers, today = kstToday()): PreviewPlan {
+/** 답(+ 고른 플랜) → 첫 플랜. 같은 답이면 늘 같은 결과(날짜만 오늘 기준). */
+export function buildPreviewPlan(answers: QuizAnswers, today = kstToday(), pick?: PlanPick): PreviewPlan {
   const goal = answers.goal ?? "finish";
   const level = answers.level ?? "none";
   const days = [...new Set(answers.days.filter((day) => day >= 0 && day <= 6))].sort((a, b) => a - b);
   const runDays = days.length >= 2 ? days.slice(0, 5) : [1, 3, 5];
-  const shape = shapeFor(goal, level);
+  const shape = pick ? shapeForPick(pick) : shapeFor(goal, level);
 
   const week1: PlanSession[] = [];
   for (let offset = 0; offset < 7; offset += 1) {
@@ -112,18 +132,18 @@ export function buildPreviewPlan(answers: QuizAnswers, today = kstToday()): Prev
   const levelWord = LEVELS.find((item) => item.key === level)!.title;
   const dayWords = runDays.map((day) => WEEKDAYS[day]).join("·");
   const reasons: [string, string, string] = [
-    `목표가 '${goalWord}'이라 ${shape.goalText}을 ${shape.weeks}주 뒤에 둬요`,
+    pick ? `'${shape.name}'을 골라서 ${shape.goalText}을 ${shape.weeks}주 뒤에 둬요` : `목표가 '${goalWord}'이라 ${shape.goalText}을 ${shape.weeks}주 뒤에 둬요`,
     `지금 '${levelWord}'에서 시작해서 한 주에 조금씩만 늘려요`,
     `${dayWords} 주 ${runDays.length}번, 사이사이 쉬는 날을 둬요`,
   ];
   const endOn = iso(new Date(today.getTime() + (shape.weeks * 7 - 1) * 86_400_000));
   return {
     name: shape.name, tier: shape.tier, weeks: shape.weeks, goalText: shape.goalText, reasons, week1, ladder: shape.ladder,
-    startOn: iso(today), endOn, engineVersion: PLAN_ENGINE_VERSION, inputs: { goal, level, days: runDays, raceId: answers.raceId ?? null },
+    startOn: iso(today), endOn, engineVersion: PLAN_ENGINE_VERSION, inputs: { goal, level, days: runDays, raceId: answers.raceId ?? null, ...(pick ? { pick } : {}) },
   };
 }
 
 /** 서버 plans.plan_json 으로 보낼 모양(40KB 한도 안). */
 export function planJson(plan: PreviewPlan) {
-  return { inputs: plan.inputs, name: plan.name, tier: plan.tier, weeks: plan.weeks, goal: plan.goalText, week1: plan.week1.map(({ day, date, title, minutes, detail, workoutId }) => ({ day, date, title, minutes, detail, workoutId })), ladder: plan.ladder, source: "web-welcome" };
+  return { inputs: plan.inputs, name: plan.name, tier: plan.tier, weeks: plan.weeks, goal: plan.goalText, week1: plan.week1.map(({ day, date, title, minutes, detail, workoutId }) => ({ day, date, title, minutes, detail, workoutId })), ladder: plan.ladder, source: "web-today-pick" };
 }

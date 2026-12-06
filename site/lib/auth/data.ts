@@ -1,6 +1,6 @@
 // 서버 자료 창구(adapter). RPC·표 이름은 여기 한곳에만 적는다 — 이름이 바뀌면 이 표만 고친다.
-// 쓰기는 전부 RPC(R5 §2-2): record_user_consent(이미 운영에 있음), complete_signup·get_signup_state·save_first_plan·
-// mark_welcome_app_seen(v24_web_signup migration 으로 새로 생김), request_account_deletion(이미 있음).
+// 쓰기는 전부 RPC(R5 §2-2): record_user_consent(이미 운영에 있음), complete_signup·get_signup_state·save_welcome_quiz·
+// save_first_plan·mark_welcome_app_seen(v24_web_signup migration 으로 새로 생김), request_account_deletion(이미 있음).
 import type { AuthBackend, BackendError } from "./backend";
 import { missingRequiredConsents, type ConsentItem, type ConsentRow } from "./consents";
 import { EMPTY_STATE, firstOpenStep, type SignupState, type WelcomeStep } from "./steps";
@@ -10,6 +10,7 @@ export const RPC = {
   recordConsent: "record_user_consent",
   checkNickname: "check_nickname_available",
   completeSignup: "complete_signup",
+  saveQuiz: "save_welcome_quiz",
   saveFirstPlan: "save_first_plan",
   markAppSeen: "mark_welcome_app_seen",
   requestDeletion: "request_account_deletion",
@@ -17,13 +18,14 @@ export const RPC = {
 
 export const TABLE = { consents: "user_consents", profiles: "profiles", plans: "plans", deletionJobs: "deletion_jobs" } as const;
 
-type RawState = { terms_ok?: boolean; profile_ok?: boolean; plan_ok?: boolean; app_seen?: boolean; deletion_pending?: boolean; fresh?: boolean; nickname?: string | null; region_label?: string | null };
+type RawState = { terms_ok?: boolean; profile_ok?: boolean; quiz_ok?: boolean; plan_ok?: boolean; app_seen?: boolean; deletion_pending?: boolean; fresh?: boolean; nickname?: string | null; region_label?: string | null };
 
 export function parseSignupState(raw: RawState | null | undefined): SignupState {
   if (!raw || typeof raw !== "object") return EMPTY_STATE;
   return {
     termsOk: raw.terms_ok === true,
     profileOk: raw.profile_ok === true,
+    quizOk: raw.quiz_ok === true,
     planOk: raw.plan_ok === true,
     appSeen: raw.app_seen === true,
     deletionPending: raw.deletion_pending === true,
@@ -60,6 +62,7 @@ export async function getOnboardingStep(backend: AuthBackend): Promise<Onboardin
   const state: SignupState = {
     termsOk: missingRequiredConsents(rows).length === 0,
     profileOk: Boolean(profile?.nickname),
+    quizOk: false,
     planOk: false,
     appSeen: false,
     deletionPending: (jobs.data ?? []).some((job) => job.status === "REQUESTED" || job.status === "PROCESSING"),
@@ -104,6 +107,12 @@ export async function completeSignup(backend: AuthBackend, input: SignupInput): 
   return { ok: false, reason: "error" };
 }
 
+/** 질문 3개 답(목표·지금 실력·요일). 앱이 같은 답으로 플랜을 만들 수 있게 서버 user_settings 에 둔다. */
+export async function saveQuizAnswers(backend: AuthBackend, answers: { goal: string | null; level: string | null; days: number[]; raceId?: string | null }): Promise<BackendError | null> {
+  const { error } = await backend.rpc(RPC.saveQuiz, { p_answers: { goal: answers.goal, level: answers.level, days: answers.days, race_id: answers.raceId ?? null } });
+  return error;
+}
+
 export type FirstPlanPayload = { title: string; startOn: string; endOn: string; engineVersion: number; plan: unknown };
 export async function saveFirstPlan(backend: AuthBackend, payload: FirstPlanPayload): Promise<BackendError | null> {
   const { error } = await backend.rpc(RPC.saveFirstPlan, { p_title: payload.title, p_start_on: payload.startOn, p_end_on: payload.endOn, p_engine_version: payload.engineVersion, p_plan: payload.plan });
@@ -120,12 +129,14 @@ export async function requestDeletion(backend: AuthBackend): Promise<BackendErro
 }
 
 /** 오늘 화면에 쓸 내 자료. 없으면 빈 값(첫 방문 모습). 예시 숫자는 절대 넣지 않는다. */
-export type MemberToday = { nickname: string | null; regionLabel: string | null; plan: { title: string; startOn: string; endOn: string; plan: unknown } | null; state: SignupState };
+export type MemberToday = { userId: string | null; nickname: string | null; regionLabel: string | null; plan: { title: string; startOn: string; endOn: string; plan: unknown } | null; state: SignupState };
 export async function loadMemberToday(backend: AuthBackend): Promise<MemberToday> {
   const { state } = await getOnboardingStep(backend);
+  const user = await backend.getUser().catch(() => null);
   const plans = await backend.select<{ title: string; start_on: string; end_on: string; plan_json: unknown }>(TABLE.plans, "title,start_on,end_on,plan_json", { status: "active" });
   const row = plans.error ? null : (plans.data ?? [])[0] ?? null;
   return {
+    userId: user?.id ?? null,
     nickname: state.nickname ?? null,
     regionLabel: state.regionLabel ?? null,
     plan: row ? { title: row.title, startOn: row.start_on, endOn: row.end_on, plan: row.plan_json } : null,

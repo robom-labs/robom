@@ -4,4 +4,4 @@ export { getAuthBackend, authAvailable, type AuthBackend, type AuthUser, type Mo
 export { PROVIDERS, providerInfo, providerFromIdentity, type ProviderKey, type ProviderInfo } from "./providers";
 export { CONSENTS, WEB_CONSENTS, REQUIRED_CONSENTS, CONSENT_VERSION, LOCATION_TERMS_HREF, ageCheck, missingRequiredConsents, type ConsentItem, type ConsentId } from "./consents";
 export * from "./steps";
-export { RPC, getOnboardingStep, recordConsents, checkNickname, completeSignup, saveFirstPlan, markAppSeen, requestDeletion, loadMemberToday, parseSignupState, type MemberToday, type OnboardingResult } from "./data";
+export { RPC, getOnboardingStep, recordConsents, checkNickname, completeSignup, saveQuizAnswers, saveFirstPlan, markAppSeen, requestDeletion, loadMemberToday, parseSignupState, type MemberToday, type OnboardingResult } from "./data";

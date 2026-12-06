@@ -45,15 +45,19 @@ test("콜백 쪽은 검색에 올리지 않고 인증 값을 그리지 않는다
   assert.ok(callback.indexOf("exchangeCode(code)") < callback.indexOf("deps.scrub();\n    if (exchanged.error)"), "코드 교환 뒤에 주소를 지운다");
 });
 
-test("가입 5단계 쪽: 정적 HTML 은 확인 중 모습, 검색 제외, 사이트맵 제외", async () => {
-  assert.deepEqual(welcomeRoutes, ["/welcome/terms/", "/welcome/profile/", "/welcome/quiz/", "/welcome/plan/", "/welcome/app/"]);
+test("가입 4단계 쪽(§39): 정적 HTML 은 확인 중 모습, 검색 제외, 사이트맵 제외, 플랜 단계 없음", async () => {
+  assert.deepEqual(welcomeRoutes, ["/welcome/terms/", "/welcome/profile/", "/welcome/quiz/", "/welcome/app/"]);
+  assert.ok(!prerenderRoutes.includes("/welcome/plan/"), "플랜 단계 주소 없음");
   for (const path of welcomeRoutes) {
     assert.ok(prerenderRoutes.includes(path), `prerender ${path}`);
     assert.ok(!sitemapRoutes.includes(path), `sitemap 제외 ${path}`);
     const { html, visible } = await page(path);
     assert.match(html, /<meta name="robots" content="noindex, nofollow"/, path);
     assert.match(visible, /class="wc-progress"/, `${path}: 진행 막대`);
-    for (const label of ["약관", "프로필", "질문", "내 플랜", "휴대폰"]) assert.ok(visible.includes(`>${label}<`), `${path}: ${label}`);
+    for (const label of ["약관", "프로필", "질문", "휴대폰"]) assert.ok(visible.includes(`>${label}<`), `${path}: ${label}`);
+    assert.ok(!visible.includes(">내 플랜<"), `${path}: 진행 막대에 플랜 없음`);
+    assert.equal((visible.match(/class="wc-bar"/g) ?? []).length, 4, `${path}: 4칸`);
+    assert.doesNotMatch(visible, /href="\/welcome\/plan\//, `${path}: 플랜 단계 링크 없음`);
     assert.match(visible, /확인하는 중/, `${path}: 브라우저가 로그인 상태를 확인하기 전 모습`);
     for (const word of FORBIDDEN) assert.ok(!visible.includes(word), `${path}: ${word}`);
   }

@@ -13,6 +13,7 @@ type MockDb = {
   profile: { nickname: string; region_code: string; region_label: string; birth_year: number } | null;
   plans: { id: string; title: string; status: string; start_on: string; end_on: string; plan_json: unknown }[];
   appSeen: boolean;
+  quiz: unknown;
   deletionPending: boolean;
   taken: string[];
   oauthOutcome: NonNullable<MockSeed["oauthOutcome"]>;
@@ -30,6 +31,7 @@ function seedDb(seed: MockSeed): MockDb {
     profile: state.profileOk ? { nickname: seed.nickname ?? "새벽러너", region_code: "서울 마포구", region_label: seed.regionLabel ?? "서울 마포구", birth_year: 1995 } : null,
     plans: [],
     appSeen: state.appSeen ?? false,
+    quiz: state.quizOk ? { goal: "finish", level: "none", days: [1, 3, 5] } : null,
     deletionPending: state.deletionPending ?? false,
     taken: seed.takenNicknames ?? ["러너", "피리"],
     oauthOutcome: seed.oauthOutcome ?? "ok",
@@ -100,7 +102,7 @@ export function createMockBackend(seed: MockSeed): AuthBackend {
           const required = ["TERMS", "PRIVACY", "AGE14"];
           const termsOk = required.every((type) => db.consents.some((row) => row.consent_type === type && row.action === "ACCEPTED"));
           return ok({
-            terms_ok: termsOk, profile_ok: Boolean(db.profile), plan_ok: db.plans.some((plan) => plan.status === "active"), app_seen: db.appSeen,
+            terms_ok: termsOk, profile_ok: Boolean(db.profile), quiz_ok: Boolean(db.quiz), plan_ok: db.plans.some((plan) => plan.status === "active"), app_seen: db.appSeen,
             deletion_pending: db.deletionPending, fresh: db.consents.length === 0 && !db.profile,
             nickname: db.profile?.nickname ?? null, region_label: db.profile?.region_label ?? null,
           } as T);
@@ -131,6 +133,7 @@ export function createMockBackend(seed: MockSeed): AuthBackend {
           write(db);
           return ok(db.plans[0].id as T);
         }
+        case "save_welcome_quiz": db.quiz = args.p_answers; write(db); return ok(true as T);
         case "mark_welcome_app_seen": db.appSeen = true; write(db); return ok(true as T);
         case "request_account_deletion": db.deletionPending = true; write(db); return ok(crypto.randomUUID() as T);
         default: return fail(`unknown rpc ${name}`, "PGRST202");

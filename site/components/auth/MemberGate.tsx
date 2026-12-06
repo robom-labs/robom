@@ -3,14 +3,14 @@
 // - 손님·로그인 준비 중: 지금 미리 보기 그대로(children).
 // - 로그인 + 가입 덜 마침: 빠진 단계로 보낸다.
 // - 로그인 + 가입 마침: 예시 자료(피리)를 숨기고 내 자료 또는 빈 상태·첫 방문 모습을 보여 준다. 예시 숫자는 회원에게 보이지 않는다.
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { TodayScore } from "@/app/today/TodayScore";
 import { IconArrowRight, IconCheck, IconLog, IconMe, IconMeet, IconPlan } from "@/components/icons";
 import type { NavKey } from "@/components/shell/nav";
 import { AppLink } from "@/components/shell/OverlayButton";
 import { Button, Card, Chip, EmptyState, PageHeader, buttonClass } from "@/components/ui";
-import { WEEKDAYS } from "@/data/welcome-plan";
-import type { MemberToday as MemberData } from "@/lib/auth";
+import { DEFAULT_ANSWERS, PLAN_PICKS, WEEKDAYS, buildPreviewPlan, kstToday, planJson, type PlanPick } from "@/data/welcome-plan";
+import { getAuthBackend, saveFirstPlan, welcomeDraftKey, type MemberToday as MemberData } from "@/lib/auth";
 import { INSTALL_QR_SRC } from "@/lib/site";
 import { useMemberView } from "./member";
 
@@ -26,6 +26,37 @@ function kstIso() {
   return new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10);
 }
 
+/** L2 "플랜 고르기 3개"(§39): 원하는 사람만. 질문 3개 답(요일)이 있으면 그 요일로 짠다. */
+function PlanPicker({ userId }: { userId: string | null }) {
+  const [busy, setBusy] = useState<PlanPick | null>(null);
+  const [failed, setFailed] = useState(false);
+  async function pick(key: PlanPick) {
+    setBusy(key);
+    setFailed(false);
+    let answers = DEFAULT_ANSWERS;
+    try { const raw = userId ? window.localStorage.getItem(welcomeDraftKey(userId)) : null; if (raw) answers = { ...DEFAULT_ANSWERS, ...(JSON.parse(raw).answers ?? {}) }; } catch { /* 기본 요일 */ }
+    const plan = buildPreviewPlan(answers, kstToday(), key);
+    const backend = await getAuthBackend();
+    const error = backend ? await saveFirstPlan(backend, { title: plan.name, startOn: plan.startOn, endOn: plan.endOn, engineVersion: plan.engineVersion, plan: planJson(plan) }) : { message: "no backend" };
+    if (error) { setBusy(null); setFailed(true); return; }
+    window.location.reload();
+  }
+  return (
+    <>
+      <ul className="mb-picks" id="plan-pick">
+        {PLAN_PICKS.map((item) => (
+          <li key={item.key}>
+            <button type="button" onClick={() => void pick(item.key)} disabled={Boolean(busy)} aria-busy={busy === item.key || undefined}>
+              <b>{item.title}</b><small>{busy === item.key ? "만드는 중" : item.sub}</small>{busy === item.key ? <span className="au-spin" aria-hidden="true" /> : <IconArrowRight size={16} />}
+            </button>
+          </li>
+        ))}
+      </ul>
+      {failed && <p className="wc-err" role="alert">저장하지 못했어요. 다시 골라 주세요.</p>}
+    </>
+  );
+}
+
 /** 오늘 첫 방문(LAYOUT_MAP §1 "첫 방문" · 보드 PcTodayFirst). PC: 머리줄 → 왼쪽 2/3(L1 오늘 할 일 · L2 이번 주/플랜 고르기 · L3 첫 배지)
  *  + 오른쪽 1/3(러닝 점수 · 처음 할 일 · 휴대폰). 예시 숫자 없이 내 자료와 진짜 예보만 쓴다. */
 export function MemberTodayView({ data }: { data: MemberData }) {
@@ -38,7 +69,7 @@ export function MemberTodayView({ data }: { data: MemberData }) {
     return { date, day: (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7, session: sessions.find((item) => item.date === date) ?? null };
   });
   const checklist = [
-    { done: Boolean(data.plan), label: "첫 플랜 만들기", href: "/welcome/quiz/" },
+    { done: Boolean(data.plan), label: "첫 플랜 고르기", href: "#plan-pick" },
     { done: false, label: "휴대폰 앱에서 같은 계정으로 로그인", href: "/welcome/app/" },
     { done: false, label: "첫 달리기 기록", href: "/train/" },
   ];
@@ -82,12 +113,8 @@ export function MemberTodayView({ data }: { data: MemberData }) {
               </>
             ) : (
               <>
-                <h2 className="ui-card-title" id="mb-week-h">내 플랜 고르기 <small className="ui-meta">질문 3개 · 1분</small></h2>
-                <ul className="mb-picks">
-                  {[["첫 5K", "걷뛰기부터 8주"], ["10K 60분", "30분 달리면 8주"], ["하프", "대회 날짜에 맞춰"]].map(([title, sub]) => (
-                    <li key={title}><a href="/welcome/quiz/"><b>{title}</b><small>{sub}</small><IconArrowRight size={16} /></a></li>
-                  ))}
-                </ul>
+                <h2 className="ui-card-title" id="mb-week-h">플랜 고르기 <small className="ui-meta">원하면 하나만</small></h2>
+                <PlanPicker userId={data.userId} />
               </>
             )}
           </Card>
@@ -112,7 +139,7 @@ export function MemberTodayView({ data }: { data: MemberData }) {
           <Card as="section" className="mb-phone" aria-labelledby="mb-phone-h">
             {/* eslint-disable-next-line @next/next/no-img-element -- 빌드 때 만든 고정 크기 QR SVG */}
             <img src={INSTALL_QR_SRC} alt="" width={72} height={72} />
-            <div><h2 className="ui-card-title" id="mb-phone-h">휴대폰 앱도 같은 계정</h2><p className="mb-detail">앱은 곧 나와요. QR을 찍어 두세요.</p></div>
+            <div><h2 className="ui-card-title" id="mb-phone-h">휴대폰 앱</h2><p className="mb-detail">같은 계정으로 이어져요. 앱은 곧 나와요.</p></div>
           </Card>
         </div>
       </div>
@@ -131,7 +158,7 @@ function MemberEmpty({ page, data }: { page: NavKey; data: MemberData }) {
               {data.plan.startOn.replaceAll("-", ".")} ~ {data.plan.endOn.replaceAll("-", ".")} · 주간 계획 화면은 휴대폰 앱과 함께 이어져요
             </EmptyState>
           ) : (
-            <EmptyState icon={<IconPlan size={28} />} title="아직 플랜이 없어요" action={<Button variant="primary" href="/welcome/quiz/">내 플랜 만들기 (1분)</Button>}>질문 3개에 답하면 첫 플랜을 짜 드려요</EmptyState>
+            <EmptyState icon={<IconPlan size={28} />} title="아직 플랜이 없어요" action={<Button variant="primary" href="/today/#plan-pick">플랜 고르기</Button>}>첫 5K · 10K 60분 · 하프 중에서 원하면 하나 골라요</EmptyState>
           )}
         </Card>
       </>

@@ -1,9 +1,10 @@
 // 가입 단계와 갈 곳 정하기. 화면·네트워크 없이 계산만 해서 단위 시험으로 지킨다(R5 §4-1, §4-3).
+// REVISION_v24 §39: 가입은 4단계(약관 → 프로필 → 질문 3개 → 휴대폰). 첫 플랜은 오늘 첫 방문의 "플랜 고르기"에서 원하는 사람만.
 
-export const WELCOME_STEPS = ["terms", "profile", "quiz", "plan", "app"] as const;
+export const WELCOME_STEPS = ["terms", "profile", "quiz", "app"] as const;
 export type WelcomeStep = (typeof WELCOME_STEPS)[number];
 
-export const STEP_LABELS: Record<WelcomeStep, string> = { terms: "약관", profile: "프로필", quiz: "질문", plan: "내 플랜", app: "휴대폰" };
+export const STEP_LABELS: Record<WelcomeStep, string> = { terms: "약관", profile: "프로필", quiz: "질문", app: "휴대폰" };
 /** 꼭 해야 하는 단계. 나머지는 "나중에 할게요"로 건너뛸 수 있다. */
 export const REQUIRED_STEPS: readonly WelcomeStep[] = ["terms", "profile"];
 
@@ -14,6 +15,9 @@ export const stepIndex = (step: WelcomeStep) => WELCOME_STEPS.indexOf(step);
 export type SignupState = {
   termsOk: boolean;
   profileOk: boolean;
+  /** 질문 3개 답을 저장했나(건너뛰면 false 지만 다시 끌고 가지 않는다). */
+  quizOk: boolean;
+  /** 진행 중인 플랜이 있나(오늘 화면 체크리스트에만 쓴다). */
   planOk: boolean;
   appSeen: boolean;
   deletionPending: boolean;
@@ -23,9 +27,9 @@ export type SignupState = {
   regionLabel?: string | null;
 };
 
-export const EMPTY_STATE: SignupState = { termsOk: false, profileOk: false, planOk: false, appSeen: false, deletionPending: false, fresh: true };
+export const EMPTY_STATE: SignupState = { termsOk: false, profileOk: false, quizOk: false, planOk: false, appSeen: false, deletionPending: false, fresh: true };
 
-/** 필수 두 단계(약관·프로필)를 마치면 가입 완료로 본다. 질문·플랜·앱은 오늘 화면 체크리스트로만 다시 권한다. */
+/** 필수 두 단계(약관·프로필)를 마치면 가입 완료로 본다. 질문·휴대폰 안내는 오늘 화면 체크리스트로만 다시 권한다. */
 export const signupComplete = (state: SignupState) => state.termsOk && state.profileOk && !state.deletionPending;
 
 /** 빠진 필수 단계. 다 했으면 null. */
@@ -37,7 +41,7 @@ export function missingRequiredStep(state: SignupState): WelcomeStep | null {
 
 /** 이어서 할 첫 단계(선택 단계까지). 가입 흐름 안에서 "다음"이 어디인지 정할 때 쓴다. */
 export function firstOpenStep(state: SignupState): WelcomeStep | null {
-  return missingRequiredStep(state) ?? (!state.planOk ? "quiz" : !state.appSeen ? "app" : null);
+  return missingRequiredStep(state) ?? (!state.quizOk ? "quiz" : !state.appSeen ? "app" : null);
 }
 
 export function nextStep(step: WelcomeStep): WelcomeStep | null {
@@ -82,7 +86,7 @@ export function callbackDestination(state: SignupState, next?: string | null): D
  * 가입 단계 화면에 들어왔을 때 그대로 둘지, 다른 곳으로 보낼지.
  * - 앞의 필수 단계가 비었으면 그 단계로(약관 없이 프로필 못 감).
  * - 필수가 끝난 사람이 약관·프로필 화면을 다시 열면 다음 선택 단계로(두 번 묻지 않음).
- * - 선택 단계(질문·플랜·앱)는 언제든 열 수 있다.
+ * - 선택 단계(질문·휴대폰)는 언제든 열 수 있다.
  */
 export function guardStep(step: WelcomeStep, state: SignupState): WelcomeStep | "member" | null {
   if (state.deletionPending) return "member";

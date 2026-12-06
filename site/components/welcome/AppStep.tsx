@@ -1,5 +1,5 @@
 "use client";
-// ⑤ 휴대폰에서도 같은 계정(보드 PcWelcome 5). 새 앱이 나오기 전이라 "앱은 곧 나와요" + 지금 Play 앱 설명. 날짜는 말하지 않는다.
+// ④ 휴대폰에서도 같은 계정(보드 PcWelcome 마지막 단계, §39 로 4단계). 새 앱이 나오기 전이라 "앱은 곧 나와요" + 지금 Play 앱 설명. 날짜는 말하지 않는다.
 // PC = QR, 폰 = Play 버튼, 태블릿 = 둘 다. 이 단계는 본 것으로만 기록한다(mark_welcome_app_seen).
 /* eslint-disable @next/next/no-img-element -- 빌드 때 만든 고정 크기 QR SVG 라 이미지 런타임이 필요 없다. */
 import { useEffect } from "react";

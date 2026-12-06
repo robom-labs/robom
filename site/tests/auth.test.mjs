@@ -46,10 +46,15 @@ test("필수 단계는 약관 → 프로필 순서이고, 둘 다 끝나면 가�
   assert.equal(steps.signupComplete(S({ termsOk: true, profileOk: true })), true);
   assert.equal(steps.signupComplete(S({ termsOk: true, profileOk: true, deletionPending: true })), false);
   assert.equal(steps.firstOpenStep(S({ termsOk: true, profileOk: true })), "quiz");
-  assert.equal(steps.firstOpenStep(S({ termsOk: true, profileOk: true, planOk: true })), "app");
-  assert.equal(steps.firstOpenStep(S({ termsOk: true, profileOk: true, planOk: true, appSeen: true })), null);
-  assert.deepEqual([...steps.WELCOME_STEPS], ["terms", "profile", "quiz", "plan", "app"]);
-  assert.deepEqual(steps.WELCOME_STEPS.map((step) => steps.stepPath(step)), ["/welcome/terms/", "/welcome/profile/", "/welcome/quiz/", "/welcome/plan/", "/welcome/app/"]);
+  assert.equal(steps.firstOpenStep(S({ termsOk: true, profileOk: true, quizOk: true })), "app");
+  assert.equal(steps.firstOpenStep(S({ termsOk: true, profileOk: true, quizOk: true, appSeen: true })), null);
+  assert.equal(steps.firstOpenStep(S({ termsOk: true, profileOk: true, planOk: true })), "quiz", "플랜이 있어도 질문은 따로(플랜 단계 없음)");
+  // §39: 가입은 4단계, 플랜 단계 없음.
+  assert.deepEqual([...steps.WELCOME_STEPS], ["terms", "profile", "quiz", "app"]);
+  assert.deepEqual(steps.WELCOME_STEPS.map((step) => steps.stepPath(step)), ["/welcome/terms/", "/welcome/profile/", "/welcome/quiz/", "/welcome/app/"]);
+  assert.equal(steps.nextStep("quiz"), "app");
+  assert.equal(steps.prevStep("app"), "quiz");
+  assert.equal(steps.nextStep("app"), null);
 });
 
 test("로그인 직후 갈 곳: 새 사람은 빠진 단계, 다시 온 사람은 /today/ 또는 next, 탈퇴 대기는 안내", () => {
@@ -77,7 +82,7 @@ test("가입 단계 화면 문지기: 앞 단계를 건너뛰지 못하고, 끝�
   assert.equal(steps.guardStep("profile", S({ termsOk: true })), null);
   assert.equal(steps.guardStep("terms", S({ termsOk: true, profileOk: true })), "quiz");
   assert.equal(steps.guardStep("profile", S({ termsOk: true, profileOk: true })), "quiz");
-  for (const step of ["quiz", "plan", "app"]) assert.equal(steps.guardStep(step, S({ termsOk: true, profileOk: true, planOk: true, appSeen: true })), null, step);
+  for (const step of ["quiz", "app"]) assert.equal(steps.guardStep(step, S({ termsOk: true, profileOk: true, quizOk: true, appSeen: true })), null, step);
   assert.equal(steps.guardStep("terms", S({ profileOk: true })), null, "약관 판이 바뀐 회원은 약관 화면에 머문다");
   assert.equal(steps.guardStep("quiz", S({ deletionPending: true })), "member");
   assert.equal(steps.memberPageRedirect(S({ termsOk: true })), "/welcome/profile/");
@@ -141,7 +146,7 @@ test("콜백: 이 브라우저가 전에 다른 방법을 썼고 지금 빈 계�
 });
 
 test("getOnboardingStep: RPC 가 기준, 없으면 본인 표로, 그것도 안 되면 약관부터(건너뛰지 않음)", async () => {
-  const viaRpc = await data.getOnboardingStep(fakeBackend({ state: { terms_ok: true, profile_ok: true, plan_ok: false, nickname: "새벽러너", region_label: "서울 마포구" } }));
+  const viaRpc = await data.getOnboardingStep(fakeBackend({ state: { terms_ok: true, profile_ok: true, quiz_ok: false, plan_ok: false, nickname: "새벽러너", region_label: "서울 마포구" } }));
   assert.equal(viaRpc.source, "rpc");
   assert.equal(viaRpc.step, "quiz");
   assert.equal(viaRpc.state.nickname, "새벽러너");
@@ -160,7 +165,7 @@ test("getOnboardingStep: RPC 가 기준, 없으면 본인 표로, 그것도 안 
 test("RPC 이름은 adapter 한곳에 있고, 가입 저장은 complete_signup 으로 간다", async () => {
   assert.deepEqual(data.RPC, {
     signupState: "get_signup_state", recordConsent: "record_user_consent", checkNickname: "check_nickname_available",
-    completeSignup: "complete_signup", saveFirstPlan: "save_first_plan", markAppSeen: "mark_welcome_app_seen", requestDeletion: "request_account_deletion",
+    completeSignup: "complete_signup", saveQuiz: "save_welcome_quiz", saveFirstPlan: "save_first_plan", markAppSeen: "mark_welcome_app_seen", requestDeletion: "request_account_deletion",
   });
   const backend = fakeBackend();
   assert.deepEqual(await data.completeSignup(backend, { nickname: "새벽러너", birthYear: 1995, birthdayPassed: null, regionCode: "인천 제물포구" }), { ok: true });
@@ -176,6 +181,12 @@ test("RPC 이름은 adapter 한곳에 있고, 가입 저장은 complete_signup �
   await data.recordConsents(consentBackend, consents.WEB_CONSENTS.filter((item) => item.required));
   assert.deepEqual(recorded.map(([, args]) => args.next_consent_type), ["TERMS", "PRIVACY", "AGE14"]);
   assert.ok(recorded.every(([name, args]) => name === "record_user_consent" && args.next_consent_version === consents.CONSENT_VERSION && args.next_action === "ACCEPTED"));
+  // 질문 답은 save_welcome_quiz 로.
+  const quizBackend = fakeBackend();
+  const sent = [];
+  quizBackend.rpc = async (name, args) => { sent.push([name, args]); return { data: true, error: null }; };
+  assert.equal(await data.saveQuizAnswers(quizBackend, { goal: "finish", level: "none", days: [1, 3, 5] }), null);
+  assert.deepEqual(sent, [["save_welcome_quiz", { p_answers: { goal: "finish", level: "none", days: [1, 3, 5], race_id: null } }]]);
 });
 
 test("동의 항목(§32): 웹 필수는 약관·개인정보·만 14세, 위치정보는 웹에서 묻지 않고, 건강 정보는 따로 선택", () => {
@@ -210,24 +221,27 @@ test("공급자 버튼은 카카오 · 네이버 · Google 순서, 네이버는 
   assert.equal(providers.providerFromIdentity("github"), null);
 });
 
-test("첫 플랜 미리 보기는 답에서 나오고 같은 답이면 같은 플랜이다", () => {
+test("오늘 첫 방문의 플랜 고르기 3개는 질문 답의 요일로 같은 플랜을 만든다", () => {
   const monday = new Date(Date.UTC(2026, 11, 7)); // 2026-12-07 월
-  const none = plan.buildPreviewPlan({ goal: "finish", level: "none", days: [1, 3, 5] }, monday);
-  assert.equal(none.name, "첫 5K 완주");
-  assert.equal(none.tier, "입문");
-  assert.equal(none.weeks, 8);
-  assert.deepEqual(none.week1.map((item) => item.date), ["2026-12-08", "2026-12-10", "2026-12-12"]);
-  assert.match(none.week1[0].title, /^첫 달리기/);
-  assert.equal(none.endOn, "2027-01-31");
-  assert.deepEqual(none.inputs, { goal: "finish", level: "none", days: [1, 3, 5], raceId: null });
-  assert.deepEqual(plan.buildPreviewPlan({ goal: "finish", level: "none", days: [5, 1, 3, 3] }, monday), none);
-  const fast = plan.buildPreviewPlan({ goal: "record", level: "recent", days: [0, 2, 4, 6] }, monday);
-  assert.equal(fast.tier, "중급");
-  assert.equal(fast.weeks, 10);
-  assert.equal(fast.week1.at(-1).workoutId, "long-run", "주 3번 이상이면 마지막 날은 롱런");
-  assert.equal(fast.week1[0].today, true);
-  assert.ok(JSON.stringify(plan.planJson(fast)).length < 40000, "plan_json 40KB 한도");
-  assert.equal(plan.planJson(fast).source, "web-welcome");
+  assert.deepEqual(plan.PLAN_PICKS.map((item) => item.title), ["첫 5K", "10K 60분", "하프"]);
+  const five = plan.buildPreviewPlan({ goal: "finish", level: "none", days: [1, 3, 5] }, monday, "5k");
+  assert.equal(five.name, "첫 5K 완주");
+  assert.equal(five.tier, "입문");
+  assert.equal(five.weeks, 8);
+  assert.deepEqual(five.week1.map((item) => item.date), ["2026-12-08", "2026-12-10", "2026-12-12"]);
+  assert.match(five.week1[0].title, /^첫 달리기/);
+  assert.equal(five.endOn, "2027-01-31");
+  assert.deepEqual(five.inputs, { goal: "finish", level: "none", days: [1, 3, 5], raceId: null, pick: "5k" });
+  assert.deepEqual(plan.buildPreviewPlan({ goal: "finish", level: "none", days: [5, 1, 3, 3] }, monday, "5k"), five, "같은 답이면 같은 플랜");
+  const ten = plan.buildPreviewPlan(plan.DEFAULT_ANSWERS, monday, "10k");
+  assert.equal(ten.name, "10K 60분");
+  const half = plan.buildPreviewPlan({ goal: null, level: null, days: [0, 2, 4, 6] }, monday, "half");
+  assert.equal(half.name, "하프 완주");
+  assert.equal(half.weeks, 12);
+  assert.equal(half.week1.at(-1).workoutId, "long-run", "주 3번 이상이면 마지막 날은 롱런");
+  assert.equal(half.week1[0].today, true);
+  assert.ok(JSON.stringify(plan.planJson(half)).length < 40000, "plan_json 40KB 한도");
+  assert.equal(plan.planJson(half).source, "web-today-pick");
   assert.equal(plan.quizComplete({ goal: "health", level: "10min", days: [2] }), false);
   assert.match(plan.daysFeedback([1, 3, 5]), /하루씩 쉬어/);
   assert.match(plan.daysFeedback([1, 2, 5]), /이틀 연속/);

@@ -26,7 +26,7 @@ export type MockSeed = {
   signedIn?: boolean;
   userId?: string;
   provider?: ProviderKey;
-  state?: Partial<{ termsOk: boolean; profileOk: boolean; planOk: boolean; appSeen: boolean; deletionPending: boolean }>;
+  state?: Partial<{ termsOk: boolean; profileOk: boolean; quizOk: boolean; planOk: boolean; appSeen: boolean; deletionPending: boolean }>;
   nickname?: string;
   regionLabel?: string;
   takenNicknames?: string[];

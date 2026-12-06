@@ -4,7 +4,6 @@
 import type { WelcomeStep } from "@/lib/auth";
 import { AppStep } from "./AppStep";
 import { WelcomeProvider } from "./context";
-import { PlanStep } from "./PlanStep";
 import { ProfileStep } from "./ProfileStep";
 import { QuizStep, type QuizRace } from "./QuizStep";
 import { TermsStep } from "./TermsStep";
@@ -13,11 +12,10 @@ import { WelcomeFrame } from "./WelcomeFrame";
 export function WelcomeFlow({ step, races = [] }: { step: WelcomeStep; races?: QuizRace[] }) {
   return (
     <WelcomeProvider step={step}>
-      <WelcomeFrame wide={step === "quiz" || step === "plan"}>
+      <WelcomeFrame wide={step === "quiz"}>
         {step === "terms" && <TermsStep />}
         {step === "profile" && <ProfileStep />}
         {step === "quiz" && <QuizStep races={races} />}
-        {step === "plan" && <PlanStep />}
         {step === "app" && <AppStep />}
       </WelcomeFrame>
     </WelcomeProvider>

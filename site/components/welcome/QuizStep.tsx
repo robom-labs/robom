@@ -1,12 +1,13 @@
 "use client";
 // ③ 질문 3개(보드 PcWelcome 3): 목표 · 지금 실력 · 주 몇 번+요일. PC는 한 화면에 세 묶음, 폰은 한 문항씩(위에 1/3).
-// 고르는 즉시 브라우저 초안에 저장(robom:welcome-draft:v1:<user id>). 사진 대신 손으로 그린 그림을 쓴다.
+// 고르는 즉시 브라우저 초안에 저장(robom:welcome-draft:v1:<user id>), "다음"에서 서버(save_welcome_quiz)에 저장하고 휴대폰 안내로.
+// 플랜은 여기서 만들지 않는다(§39): 오늘 첫 방문의 "플랜 고르기"에서 원하는 사람만. 사진 대신 손으로 그린 그림을 쓴다.
 import { useState } from "react";
 import { IconArrowRight } from "@/components/icons";
 import { Button } from "@/components/ui";
 import { findRegion } from "@/data/regions";
 import { GOALS, LEVELS, WEEKDAYS, daysFeedback, quizComplete, type GoalKey, type LevelKey } from "@/data/welcome-plan";
-import { stepPath } from "@/lib/auth";
+import { saveQuizAnswers } from "@/lib/auth";
 import { useRegion } from "@/lib/region-store";
 import { useWelcome } from "./context";
 
@@ -32,7 +33,8 @@ function LevelRing({ index }: { index: number }) {
 }
 
 export function QuizStep({ races }: { races: QuizRace[] }) {
-  const { draft, setDraft, go } = useWelcome();
+  const { backend, draft, setDraft, goNext, markSaved } = useWelcome();
+  const [status, setStatus] = useState<"idle" | "saving" | "error">("idle");
   const answers = draft.answers;
   const siteRegion = useRegion();
   const region = findRegion(draft.regionKey) ?? siteRegion;
@@ -47,10 +49,19 @@ export function QuizStep({ races }: { races: QuizRace[] }) {
   const level = LEVELS.find((item) => item.key === answers.level);
   const complete = quizComplete(answers);
 
+  async function save() {
+    if (!backend || !complete) return;
+    setStatus("saving");
+    const error = await saveQuizAnswers(backend, answers);
+    if (error) return setStatus("error");
+    markSaved();
+    goNext("quiz");
+  }
+
   return (
     <section className="wc-step wc-quiz" aria-labelledby="wc-h">
       <h1 id="wc-h">세 가지만 알려 주세요</h1>
-      <p className="wc-why">답에 맞춰 무리 없는 첫 플랜을 짜요. 나중에 언제든 바꿀 수 있어요.</p>
+      <p className="wc-why">나중에 내 정보에서 바꿀 수 있어요</p>
       <p className="wc-qcount" aria-hidden="true"><b className="num">{focus + 1}</b>/3</p>
 
       <fieldset className="wc-q" data-focus={focus === 0 || undefined}>
@@ -103,8 +114,11 @@ export function QuizStep({ races }: { races: QuizRace[] }) {
         </div>
       </fieldset>
 
+      {status === "error" && <p className="wc-err" role="alert">저장하지 못했어요. 다시 눌러 주세요.</p>}
       <div className="wc-actions">
-        <Button variant="primary" size="lg" disabled={!complete} onClick={() => go(stepPath("plan"))}>내 플랜 보기<IconArrowRight size={18} /></Button>
+        <Button variant="primary" size="lg" disabled={!complete || status === "saving"} onClick={() => void save()}>
+          {status === "saving" ? <><span className="au-spin" aria-hidden="true" />저장 중</> : <>다음<IconArrowRight size={18} /></>}
+        </Button>
         {focus > 0 && <button type="button" className="wc-link wc-qprev" onClick={() => setFocus(focus - 1)}>이전 질문</button>}
       </div>
     </section>
