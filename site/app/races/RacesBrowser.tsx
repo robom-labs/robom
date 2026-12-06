@@ -11,7 +11,7 @@ import { distanceKm, SIDO_NAMES, type SidoName } from "@/data/regions";
 import { daysUntil, formatDay, formatShortDay, monthKey, monthLabel, weekday } from "@/lib/dates";
 import { setMyRace, setRaceAlerts, useMyRace, useRaceAlerts } from "@/lib/race-prefs";
 import { useRegion } from "@/lib/region-store";
-import { won } from "@/lib/site";
+import { PREMIUM_LIMITS, premiumHas, won } from "@/lib/site";
 import { useToday } from "@/lib/use-today";
 import { RacePanel, RaceSheet } from "./RacePanel";
 import { BADGE_LEGEND, CLOSING_DAYS, closeText, raceBadge, regLine, STATUS_GROUPS, statusMatches, type Badge, type StatusGroup } from "./race-status";
@@ -108,7 +108,7 @@ export function RacesBrowser({ rows, asOf }: { rows: RaceRow[]; asOf: string }) 
 
   const toggleAlert = (race: Item) => {
     if (alerts.includes(race.id)) { setRaceAlerts(alerts.filter((id) => id !== race.id)); toast(`알림 끔 · ${race.name}`); return; }
-    if (alerts.length >= ALERT_LIMIT) { toast(`무료 알림 ${ALERT_LIMIT}개까지 · 프리미엄 무제한(곧 오픈)`); return; }
+    if (alerts.length >= ALERT_LIMIT) { toast(`무료 알림 ${ALERT_LIMIT}개까지 · ${premiumHas(PREMIUM_LIMITS.raceAlerts)}(곧 오픈)`); return; }
     setRaceAlerts([...alerts, race.id]);
     toast(`알림 미리 보기 ${alerts.length + 1}/${ALERT_LIMIT} · 실제 알림은 새 앱에서`);
   };
@@ -268,7 +268,7 @@ export function RacesBrowser({ rows, asOf }: { rows: RaceRow[]; asOf: string }) 
               {alertRaces.map((race) => <li key={race.id}><span><b>{race.name}</b><small>{race.badge.label} · {placeText(race)}</small></span><button type="button" className="rc-bell" aria-pressed="true" onClick={() => toggleAlert(race)} aria-label={`${race.name} 알림 끄기`}><IconBell size={16} /></button></li>)}
               {Array.from({ length: ALERT_LIMIT - alertRaces.length }, (_, index) => <li key={`e${index}`} className="rc-alert-empty">빈 자리</li>)}
             </ul>
-            <A className="rc-alert-pm" href="/premium/"><IconPremium size={14} /><b>프리미엄</b>곧 오픈 · 알림 무제한<IconChevronRight size={14} /></A>
+            <A className="rc-alert-pm" href="/premium/"><IconPremium size={14} /><b>프리미엄</b>곧 오픈 · 알림 {PREMIUM_LIMITS.raceAlerts}개<IconChevronRight size={14} /></A>
           </Card>
           <Card as="section" className="rc-sc" aria-labelledby="rc-near">
             <h2 id="rc-near" className="rc-sc-t"><span className="ic"><IconPin size={16} /></span>내 동네 가까운 대회<small>{region.label}</small></h2>
