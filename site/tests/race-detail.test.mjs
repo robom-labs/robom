@@ -18,8 +18,8 @@ async function render(path) {
   );
 }
 
-// 하이드레이션 RSC 스크립트는 화면 글을 한 번 더 담으므로 ld+json 밖 스크립트는 지우고 본다.
-const visibleHtml = (html) => html.replace(/<script(?![^>]*type="application\/ld\+json")[^>]*>[\s\S]*?<\/script>/g, "");
+// 하이드레이션 RSC 스크립트는 화면 글을 한 번 더 담으므로 ld+json 밖 스크립트는 지우고 본다. 글 사이 React 표시(<!-- -->)도 뺀다.
+const visibleHtml = (html) => html.replace(/<script(?![^>]*type="application\/ld\+json")[^>]*>[\s\S]*?<\/script>/g, "").replaceAll("<!-- -->", "");
 const jsonLd = (html) => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap((match) => { const block = JSON.parse(match[1]); return block["@graph"] ?? [block]; });
 const count = (haystack, needle) => haystack.split(needle).length - 1;
 /** id 로 시작하는 <section> 하나를 잘라 낸다. */
@@ -60,7 +60,7 @@ test("대회 상세: 207개 모두 같은 틀로 그려지고 지어낸 숫자�
     // 후기 0개: 첫 후기, 별점 숫자 없음.
     const reviews = sectionOf(visible, "rd-reviews-t");
     assert.match(reviews, /첫 후기를 남겨 주세요/, race.id);
-    assert.doesNotMatch(reviews, /★|\d\.\d/, `${race.id}: 지어낸 별점 없음`);
+    assert.doesNotMatch(reviews.replace(/<svg[\s\S]*?<\/svg>/g, ""), /★|\d\.\d/, `${race.id}: 지어낸 별점 없음`);
     assert.doesNotMatch(JSON.stringify(jsonLd(html)), /aggregateRating|"review"/, `${race.id}: 구조화 데이터에 평점 없음`);
     // 코스 선이 없으면 출발 장소 지도 + 공식 코스도 + 코스 알림.
     const course = sectionOf(visible, "rd-course-t");
