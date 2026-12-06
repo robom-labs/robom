@@ -49,7 +49,7 @@ function PhotoSet({ move }: { move: Move }) {
         {pairs.map((pair, index) => (
           <li key={index}>
             <figure>
-              {photos ? <span className="tr-shot"><img src={photos[2].src} alt={`${move.name} 잘된 자세 · ${pair.good}`} width={240} height={240} loading="lazy" decoding="async" /></span> : <Placeholder label="잘된 자세" />}
+              {photos ? <span className="tr-shot"><img src={photos[index === 0 ? 2 : 1].src} alt={`${move.name} 잘된 자세 · ${pair.good}`} width={240} height={240} loading="lazy" decoding="async" /></span> : <Placeholder label="잘된 자세" />}
               <figcaption className="tr-good">잘된 자세 · {pair.good}</figcaption>
             </figure>
             <figure>

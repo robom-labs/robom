@@ -26,7 +26,7 @@ export function DietTab() {
           <ol className="tr-meals">
             {meals.map(({ meal, option, index }) => (
               <li key={meal.id} data-tone={meal.tone}>
-                <span className="tr-meal-at num">{meal.at}</span>
+                <span className="tr-meal-at"><small>오후</small><span className="num">{meal.at}</span></span>
                 <div className="tr-meal-body">
                   <p className="tr-meal-k"><b>{meal.name}</b><span>{meal.when}</span></p>
                   <p className="tr-meal-items">{option.items.join(" · ")}</p>

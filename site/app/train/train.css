@@ -284,7 +284,8 @@
 .tr-plain-steps { display: flex; flex-direction: column; gap: 6px; padding-left: 20px; list-style: decimal; font-size: 13.5px; line-height: 1.5; }
 .tr-meals { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
 .tr-meals li { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 14px; background: var(--bg); }
-.tr-meal-at { width: 52px; flex: none; color: var(--navy); font-size: 22px; }
+.tr-meal-at { display: flex; flex-direction: column; width: 52px; flex: none; color: var(--navy); font-size: 22px; line-height: 1.1; }
+.tr-meal-at small { color: var(--sub); font-size: 11px; font-weight: 700; }
 .tr-meal-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
 .tr-meal-k { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14.5px; }
 .tr-meal-k b { font-weight: 900; }
