@@ -7,8 +7,8 @@ import type { FamilyApp } from "./app-data";
 /** 다른 앱(야외봄·청약봄·러닝봄·자격증봄)의 글자 표식. 로봄 워드마크는 components/brand/Wordmark 를 쓴다. */
 export function Wordmark({ app }: { app: FamilyApp }) {
   return (
-    <span className={`wordmark ${app.tone}`}>
-      <span className="sr-only">{app.name}</span>
+    // 화면 읽기에는 앱 이름 하나(role=img + aria-label). 1px 화면 읽기 전용 글을 겹쳐 두지 않는다(글자 맞춤 검사에서 겹침).
+    <span className={`wordmark ${app.tone}`} role="img" aria-label={app.name}>
       <span aria-hidden="true">{app.prefix}</span>
       <img src={`/brand/bom-${app.id}.svg`} alt="" aria-hidden="true" width={200} height={120} />
     </span>

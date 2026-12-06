@@ -138,6 +138,10 @@
 .rd-wx-sum b { font-size: 17px; font-weight: 700; }
 .rd-wx-table { width: 100%; border-collapse: separate; border-spacing: 6px; margin: -6px; table-layout: fixed; }
 .rd-wx-table th:first-child { width: 64px; }
+/* 표 칸은 표 칸으로(위의 .rd-wx-h/.rd-wx-y display:flex 는 예전 격자용 — 표에서는 머리 시각이 세로로 쌓였다) */
+.rd-wx-table .rd-wx-h, .rd-wx-table .rd-wx-y { display: table-cell; vertical-align: middle; }
+.rd-wx-table .rd-wx-h { text-align: center; }
+.rd-wx-table .rd-wx-y { text-align: left; white-space: nowrap; }
 .rd-wx-y small { margin-left: 6px; font-family: var(--font); font-style: normal; font-size: 12px; font-weight: 700; color: var(--sub); white-space: nowrap; }
 .rd-wx-cell { height: 40px; border-radius: 10px; background: #f8f5f2; text-align: center; vertical-align: middle; }
 .rd-wx-cell b { display: block; font-size: 15px; font-weight: 700; line-height: 1.1; }
