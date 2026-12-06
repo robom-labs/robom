@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   BUBBLE_PREFIX, CLUSTER_PREFIX, LAYERS, MAX_ZOOM, MIN_ZOOM, clampZoom, clusterPins, colorMix, kmTicks, layerZoomTarget, lodItems,
-  mapMode, modeFeatures, parseViewQuery, placeLabels, ringGradient, scaleBar, viewQuery, wheelZoomDelta, worldPx, zoomToFit,
+  mapMode, modeFeatures, parseViewQuery, placeLabels, ringGradient, scaleBar, spreadCounts, viewQuery, wheelZoomDelta, worldPx, zoomToFit,
 } from "../components/map/lod.ts";
 
 const pin = (id, lat, lng, extra = {}) => ({ id, lat, lng, label: id, ...extra });
@@ -142,4 +142,20 @@ test("worldPx · zoomToFit · wheelZoomDelta", () => {
   assert.equal(wheelZoomDelta(-100, 0, false), 1);
   assert.ok(Math.abs(wheelZoomDelta(-6, 0, true) - 0.1) < 1e-9, "트랙패드 손가락 모으기는 잘게");
   assert.equal(wheelZoomDelta(-3, 1, false), 0.99);
+});
+
+test("spreadCounts: 겹치는 숫자 핀은 벌리고, 숫자 없는 핀은 그대로", () => {
+  const items = [pin("seoul", 37.56, 126.98, { count: 30 }), pin("incheon", 37.5, 126.9, { count: 9 }), pin("x", 37.53, 126.95)];
+  const out = spreadCounts(items, 7, () => 16);
+  const [a, b] = out.map((item) => worldPx(item.lat, item.lng, 7));
+  assert.ok(Math.hypot(a[0] - b[0], a[1] - b[1]) >= 34.9, "반지름 합 + 3px 이상 떨어짐");
+  assert.equal(out[2], items[2]);
+  // 이미 떨어진 핀은 움직이지 않음
+  const far = [pin("a", 37.5, 127, { count: 2 }), pin("b", 35.1, 129, { count: 3 })];
+  assert.ok(Math.abs(spreadCounts(far, 7, () => 16)[0].lat - 37.5) < 1e-9);
+});
+
+test("lodItems: 미리 센 숫자 핀(1 이어도)은 숫자 핀", () => {
+  const { items } = lodItems([pin("s", 37.5, 127, { count: 1 })], 7, { lod: false });
+  assert.equal(items[0].kind, "cluster");
 });
