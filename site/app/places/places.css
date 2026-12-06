@@ -118,6 +118,9 @@ main.sh-page--bleed:has(> .pl) { padding: 0; }
 .pl-map:has(.wmap[data-engine="naver"]) .pl-panel { bottom: 40px; }
 /* 그린 지도(네이버 지도를 못 불러올 때)의 출처 글은 지도 오른쪽 아래에 두 줄까지 — 고른 장소 칸이 그 글을 덮지 않게 칸 바닥을 그 위로 올린다. */
 .pl-map:has(.kmap-credit) .pl-panel { bottom: 54px; }
+/* 태블릿은 지도가 좁아 출처 글이 세 줄(880–1099) · 네 줄(768–879)까지 늘어난다. */
+@media (min-width: 768px) and (max-width: 1099px) { .pl-map:has(.kmap-credit) .pl-panel { bottom: 72px; } }
+@media (min-width: 768px) and (max-width: 879px) { .pl-map:has(.kmap-credit) .pl-panel { bottom: 88px; } }
 
 /* 넓은 화면: 장소 쪽은 화면 높이를 꽉 채우는 지도 앱(보드 PcPlaces). 목록은 왼쪽 칸 안에서 내려가고 지도·고른 장소 칸은 늘 화면 안.
    바닥글은 지도 아래로 밀려 닿지 않으므로 이 쪽에서만 빼고(약관·개인정보 링크는 고객센터·첫 화면에 있다), 지도 출처는 지도 위에 둔다. */
