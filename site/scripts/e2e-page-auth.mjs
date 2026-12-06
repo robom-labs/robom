@@ -234,12 +234,15 @@ try {
 
     // 오늘 첫 방문
     await page.waitForURL(/\/today\/$/);
-    await page.waitForFunction(() => /반가워요, 새벽러너님/.test(document.querySelector(".mb-hello")?.textContent ?? ""));
-    assert.match(await page.locator(".mb-hello").textContent(), /인천 제물포구/);
+    // §4-17: 오늘 화면 위 띠 그대로(비 한 줄 · 답 문장 · 큰 점수 · 24시간 띠), 동네는 가입 때 고른 곳.
+    await page.waitForFunction(() => window.localStorage.getItem("robom:region:v1") === "인천 제물포구");
+    await page.waitForSelector(".td-rain");
+    assert.doesNotMatch(await page.locator("main").innerText(), /같은 계정으로 로그인/, `${width}: 아직 못 하는 앱 로그인 할 일 없음`);
     assert.equal(await page.locator(".sh-preview").count(), 0, `${width}: 회원에게 미리 보기 띠 없음`);
     assert.equal(await page.locator(".mb-check li[data-done]").count(), 0, `${width}: 플랜은 아직 없음(가입에 플랜 단계 없음)`);
     await page.waitForFunction(() => document.querySelector(".mb-first h2")?.innerText.trim() === "첫 달리기 20분 걷뛰기");
-    await page.waitForFunction(() => /^\d+$/.test(document.querySelector(".mb-big .num")?.textContent ?? ""));
+    await page.waitForFunction(() => /^\d+$/.test(document.querySelector(".td-hero .sky-gin .num")?.textContent ?? ""));
+    assert.equal(await page.locator(".td-hero .sky-band").count(), 1, `${width}: 24시간 띠`);
     assert.equal(await noOverflow(page), true, `${width}: 오늘 가로 넘침`);
     await shot(page, "today-first");
     await axe(page, `오늘 첫 방문 ${width}`);
@@ -249,7 +252,7 @@ try {
     await page.waitForSelector(".mb-week");
     assert.equal(await page.locator(".mb-check li[data-done]").count(), 1, `${width}: 첫 플랜 체크`);
     assert.ok(await page.locator(".mb-week li[data-run]").count() >= 2, `${width}: 이번 주 달리는 날`);
-    await page.waitForFunction(() => /^\d+$/.test(document.querySelector(".mb-big .num")?.textContent ?? ""));
+    await page.waitForFunction(() => /^\d+$/.test(document.querySelector(".td-hero .sky-gin .num")?.textContent ?? ""));
     await shot(page, "today-first-plan");
     await axe(page, `오늘 플랜 고른 뒤 ${width}`);
 
@@ -301,7 +304,7 @@ try {
     await page.waitForSelector(".mb-first h2");
     await page.waitForFunction(() => document.querySelector(".mb-first h2")?.innerText.trim() === "첫 달리기 20분 걷뛰기");
     assert.equal(await page.locator(".mb-picks button").count(), 3, `${width}: 플랜 고르기 3개`);
-    await page.waitForFunction(() => /^\d+$/.test(document.querySelector(".mb-big .num")?.textContent ?? ""));
+    await page.waitForFunction(() => /^\d+$/.test(document.querySelector(".td-hero .sky-gin .num")?.textContent ?? ""));
     await shot(page, "today-first-noplan");
     await ctx.close();
   }

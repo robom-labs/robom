@@ -11,6 +11,7 @@ import { Button, Card, Chip, EmptyState, PageHeader, buttonClass } from "@/compo
 import { DEFAULT_ANSWERS, WEEKDAYS, buildPreviewPlan, kstToday, normalizeAnswers, orderedPicks, planJson, type PlanPick } from "@/data/welcome-plan";
 import { getAuthBackend, saveFirstPlan, welcomeDraftKey, type MemberToday as MemberData } from "@/lib/auth";
 import { INSTALL_QR_SRC } from "@/lib/site";
+import { adoptRegion } from "@/lib/region-store";
 import { useMemberView } from "./member";
 import { MemberTodaySlotsContext } from "./member-today-slots";
 
@@ -196,6 +197,8 @@ export function MemberGate({ page, children }: { page: NavKey; children: React.R
 
   useEffect(() => {
     if (view.status === "incomplete") window.location.replace(view.redirect);
+    // 이 브라우저에서 동네를 안 골랐으면 가입 때 고른 내 동네로(§1-3 "기본은 늘 내 동네").
+    if (view.status === "member") adoptRegion(view.data.regionLabel);
   }, [view]);
 
   if (view.status === "member" && page === "today") {

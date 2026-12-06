@@ -2,7 +2,7 @@
 // 고른 동네를 브라우저에 기억한다(localStorage). 날씨·러닝 점수, 대회 순서, 장소 기본 지역이 이 값을 따른다.
 // 아직 안 골랐으면 "전국"(NATION_REGION, §1-3 지방 먼저: 서울을 기본값으로 쓰지 않음) — 화면은 날씨 대신 "동네 고르기".
 import { useSyncExternalStore } from "react";
-import { NATION_KEY, NATION_REGION, findRegion, migrateRegionKey, type Region } from "@/data/regions";
+import { NATION_KEY, NATION_REGION, REGIONS, findRegion, migrateRegionKey, type Region } from "@/data/regions";
 
 const STORAGE_KEY = "robom:region:v1";
 const EVENT = "robom:region";
@@ -35,4 +35,13 @@ export function useRegion(): Region {
 /** 사람이 동네를 골랐는지(안 골랐으면 "전국"). */
 export function useRegionChosen() {
   return useRegion().key !== NATION_KEY;
+}
+
+/** 회원의 가입 동네(이름 "부산 해운대구" 또는 열쇠)를, 이 브라우저에서 아직 동네를 안 골랐을 때만 기본으로 쓴다. */
+export function adoptRegion(labelOrKey: string | null | undefined) {
+  if (!labelOrKey) return;
+  try { if (window.localStorage.getItem(STORAGE_KEY) !== null) return; } catch { /* 저장이 막혀 있으면 이번 화면에서만 */ }
+  if (memoryKey) return;
+  const region = REGIONS.find((item) => item.key === migrateRegionKey(labelOrKey) || item.label === labelOrKey);
+  if (region) setRegion(region.key);
 }
