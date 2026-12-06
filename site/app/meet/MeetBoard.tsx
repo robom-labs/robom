@@ -10,7 +10,7 @@ import {
 } from "@/components/meet/parts";
 import { LiveAppeal, LiveBirthday, LiveStatus, TempAppeal, liveMeetSource, sanctionInfo, type MeetSource, type WhyLine } from "@/components/meet/live-source";
 import { MeetStatus } from "@/components/meet/MeetStatus";
-import { atLimit } from "@/lib/live";
+import { atLimit, errorText } from "@/lib/live";
 import { useLiveMeet } from "@/components/meet/live";
 import { MeetCreate } from "@/components/meet/MeetCreate";
 import { Sheet } from "@/components/meet/Sheet";
@@ -106,6 +106,13 @@ export function MeetBoard() {
   const local = filter === "전체" ? allLocal : allLocal.filter((meet) => meet.tags.includes(filter));
   const openCreate = () => {
     if (state === "sanction") { toast("제재 중 · 정모 열기 막힘"); return; }
+    // 회원: 서버가 막은 이유(여는 정모 한도 · 정모 막힘 · 온도 등)를 한 줄로. 숫자는 서버 상태 값만.
+    const elig = live?.eligibility;
+    if (elig && !elig.canOpenMeetup) {
+      const hosting = elig.limits.meetupsHosting;
+      toast(elig.meetupBlockers.includes("MEETUP_HOST_LIMIT") && hosting.limit !== null ? `여는 정모 ${hosting.limit}개까지 · 지금 ${hosting.used}개` : elig.meetupBlockers.map(errorText).join(" · "));
+      return;
+    }
     setCreateOpen(true);
   };
   const otherSido = SIDO.filter((item) => item.name !== HOME.sido);
