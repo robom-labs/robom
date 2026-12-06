@@ -7,6 +7,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium, webkit } from "playwright";
+import { checkRaceDetail } from "./e2e-race-detail.mjs";
 import { startStaticServer } from "./serve-static.mjs";
 import { legacyHiddenRoutes, legacyRoutes, placeRoutes, previewRoutes, publicRoutes } from "./site-routes.mjs";
 
@@ -23,7 +24,6 @@ const preparingApps = familyApps.filter((app) => app.googlePlayStatus !== "live"
 const outbomApp = familyApps.find((app) => app.id === "outbom");
 assert.ok(outbomApp, "outbom registry metadata missing");
 const races = JSON.parse(await readFile(new URL("../data/races.json", import.meta.url), "utf8")).races;
-const datedRace = races.find((race) => race.date && race.fee) ?? races.find((race) => race.date);
 const viewports = [
   [320, 568], [360, 800], [375, 667], [390, 844], [412, 915], [430, 932], [768, 1024], [1024, 768], [1280, 800], [1440, 1000], [1920, 1080],
 ];
@@ -219,13 +219,8 @@ try {
     if (width === 390 || width === 1440) await axe(page, `대회 ${width}`);
     await page.screenshot({ path: resolve(outputDir, `races-${width}x${height}.png`), fullPage: true });
 
-    // ── 대회 상세 ──
-    await open(page, `/races/${datedRace.id}/`);
-    assert.equal(await page.locator("h1").innerText(), datedRace.name, `${width}: 대회 이름`);
-    assert.equal(await page.locator(".rd-hero-side a").getAttribute("href"), datedRace.registrationUrl ?? datedRace.officialUrl, `${width}: 접수는 공식 사이트로`);
-    assert.match(await page.locator(".ui-crumb").innerText(), /대회/, `${width}: 돌아가는 길`);
-    assert.equal(await noOverflow(page), true, `${width}: 대회 상세 가로 스크롤`);
-    if (width === 390) await axe(page, "대회 상세 390");
+    // ── 대회 상세: 쪽 전용 검사(scripts/e2e-race-detail.mjs) ──
+    await checkRaceDetail({ page, width, open, noOverflow, axe, races });
 
     // ── 장소 ──
     await open(page, "/places/");

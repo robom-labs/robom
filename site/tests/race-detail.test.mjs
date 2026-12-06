@@ -1,0 +1,139 @@
+// 대회 상세(/races/<id>/) 전용 렌더 검사: LAYOUT_MAP 7 · REVISION §4·§13–14 · R1 §7–8.
+// 207개 대회 모두 같은 틀로 그려지고, 없는 자료는 "공개 전"·다른 정보로 바뀌며, 지어낸 숫자(날씨·후기·별점)가 없는지 본다.
+// 먼저 `npm run build` 가 돌아 있어야 한다(`npm test` 가 함께 돌린다).
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+
+const workerUrl = new URL("../dist/server/index.js", import.meta.url);
+workerUrl.searchParams.set("test", `race-detail-${process.pid}-${Date.now()}`);
+const workerModule = import(workerUrl.href);
+
+async function render(path) {
+  const { default: worker } = await workerModule;
+  return worker.fetch(
+    new Request(`https://robom.kr${path.replace(/\/$/, "")}`, { headers: { accept: "text/html" } }),
+    { ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } },
+    { waitUntil() {}, passThroughOnException() {} },
+  );
+}
+
+// 하이드레이션 RSC 스크립트는 화면 글을 한 번 더 담으므로 ld+json 밖 스크립트는 지우고 본다. 글 사이 React 표시(<!-- -->)도 뺀다.
+const visibleHtml = (html) => html.replace(/<script(?![^>]*type="application\/ld\+json")[^>]*>[\s\S]*?<\/script>/g, "").replaceAll("<!-- -->", "");
+const jsonLd = (html) => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap((match) => { const block = JSON.parse(match[1]); return block["@graph"] ?? [block]; });
+const count = (haystack, needle) => haystack.split(needle).length - 1;
+/** id 로 시작하는 <section> 하나를 잘라 낸다. */
+function sectionOf(html, headingId) {
+  const at = html.indexOf(`id="${headingId}"`);
+  assert.ok(at > 0, `${headingId} 칸`);
+  const start = html.lastIndexOf("<section", at);
+  return html.slice(start, html.indexOf("</section>", at) + 10);
+}
+const daysUntil = (iso, today) => (Date.parse(`${iso.slice(0, 10)}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000;
+
+const { asOf, races } = JSON.parse(await readFile(new URL("../data/races.json", import.meta.url), "utf8"));
+const byId = new Map(races.map((race) => [race.id, race]));
+const amp = (url) => url.replaceAll("&", "&amp;");
+
+test("대회 상세: 207개 모두 같은 틀로 그려지고 지어낸 숫자가 없다", async () => {
+  assert.ok(races.length >= 200);
+  for (const race of races) {
+    const response = await render(`/races/${race.id}/`);
+    assert.equal(response.status, 200, race.id);
+    const html = await response.text();
+    const visible = visibleHtml(html);
+    assert.equal(count(visible, "<h1"), 1, `${race.id}: h1 하나`);
+    assert.match(visible, /aria-label="현재 위치"/, `${race.id}: 빵부스러기`);
+    assert.match(visible, /class="rd-badge" data-k="(today|closetoday|open|soon|ended|closed|unknown)"/, `${race.id}: 상태 배지`);
+    assert.match(visible, new RegExp(`자료 기준 \\d+월 \\d+일`), `${race.id}: 자료 기준일`);
+    assert.ok(visible.includes(`href="${amp(race.officialUrl)}"`), `${race.id}: 공식 사이트`);
+    // 산호색 주 버튼은 머리에 하나(휴대폰은 같은 버튼이 아래에 붙고 머리 것은 숨는다).
+    assert.equal(count(visible, "rd-cta--hero"), 1, `${race.id}: 머리 주 버튼`);
+    assert.equal(count(visible, "rd-cta--dock"), 1, `${race.id}: 휴대폰 주 버튼`);
+    assert.equal(count(visible, "ui-btn--primary"), 2, `${race.id}: 산호색은 주 버튼(머리·아래 같은 것)뿐`);
+    for (const id of ["rd-course-t", "rd-wx-t", "rd-fee-t", "rd-pace-t", "rd-reviews-t", "rd-join-t", "rd-way-t", "rd-phone-t", "rd-similar-t"]) assert.match(visible, new RegExp(`id="${id}"`), `${race.id}: ${id}`);
+    // 날씨는 아직 기상청 자료가 없으니 숫자를 보이지 않는다.
+    const wx = sectionOf(visible, "rd-wx-t");
+    assert.doesNotMatch(wx, /-?\d+(\.\d+)?\s*°|\d+(\.\d+)?\s*m\/s|비 \d년에/, `${race.id}: 날씨 숫자 없음`);
+    if (race.date || race.prevDate) assert.match(wx, /날씨 자료 준비 중/, `${race.id}: 날씨 준비 중`);
+    else assert.match(wx, /날짜 발표 뒤 지난 날씨 공개/, `${race.id}: 날짜 없으면 날씨 대신 한 줄`);
+    // 후기 0개: 첫 후기, 별점 숫자 없음.
+    const reviews = sectionOf(visible, "rd-reviews-t");
+    assert.match(reviews, /첫 후기를 남겨 주세요/, race.id);
+    assert.doesNotMatch(reviews.replace(/<svg[\s\S]*?<\/svg>/g, ""), /★|\d\.\d/, `${race.id}: 지어낸 별점 없음`);
+    assert.doesNotMatch(JSON.stringify(jsonLd(html)), /aggregateRating|"review"/, `${race.id}: 구조화 데이터에 평점 없음`);
+    // 코스 선이 없으면 출발 장소 지도 + 공식 코스도 + 코스 알림.
+    const course = sectionOf(visible, "rd-course-t");
+    assert.match(course, /공식 코스도 보기/, race.id);
+    assert.match(course, /코스 공개 알림/, race.id);
+    // 제한 시간은 주최 측 자료가 없으니 "공개 전".
+    assert.match(sectionOf(visible, "rd-fee-t"), /제한 시간[\s\S]*공개 전/, race.id);
+    // 가는 길: 장소가 있을 때만 네이버 지도 길찾기(장소 이름으로 찾기). 지도는 네이버만(§15) — 카카오맵 없음.
+    assert.doesNotMatch(visible, /kakao|카카오맵/, `${race.id}: 카카오맵 없음`);
+    const way = sectionOf(visible, "rd-way-t");
+    if (race.venue) {
+      const query = encodeURIComponent(`${race.city ?? race.sido} ${race.venue}`);
+      assert.ok(way.includes(`href="https://map.naver.com/p/search/${query}"`), `${race.id}: 네이버 지도`);
+      assert.match(way, /네이버 지도로 길찾기/, race.id);
+    } else {
+      assert.doesNotMatch(way, /map\.naver\.com/, `${race.id}: 장소 없으면 길찾기 없음`);
+      assert.match(way, /장소 공개 전/, race.id);
+    }
+    // §15-2 명사형: 화면 글(main)에 "~해 드려요·~할 수 있어요·~입니다" 문장이 없다.
+    const main = visible.slice(visible.indexOf("<main"), visible.indexOf("</main>"));
+    assert.doesNotMatch(main.replace(/<[^>]+>/g, " "), /드려요|드릴까요|수 있어요|있습니다|입니다/, `${race.id}: 명사형 문구`);
+    // 구조화 데이터와 SEO 는 그대로.
+    const nodes = jsonLd(html);
+    assert.equal(nodes.filter((node) => node["@type"] === "BreadcrumbList").length, 1, race.id);
+    assert.equal(nodes.filter((node) => node["@type"] === "SportsEvent").length, race.date ? 1 : 0, `${race.id}: Event`);
+    assert.match(html, new RegExp(`<link rel="canonical" href="https://robom.kr/races/${race.id}/"`), `${race.id}: canonical`);
+  }
+});
+
+test("대회 상세: 자료가 많은 대회(예시 A)는 핵심 6칸·참가비·접수 일정이 채워진다", async () => {
+  const race = byId.get("ahn-jung-geun-peace-marathon");
+  const visible = visibleHtml(await (await render(`/races/${race.id}/`)).text());
+  assert.match(visible, /<h1 id="page-title">제15회 안중근 평화 마라톤 대회<\/h1>/);
+  assert.match(visible, /2027년 3월 7일\(일\)/);
+  assert.match(visible, /오전 8시 출발/);
+  assert.match(visible, /여의도한강공원 물빛광장/);
+  assert.equal(count(visible.match(/<dl class="rd-facts">[\s\S]*?<\/dl>/)?.[0] ?? "", "<dt>"), 6, "핵심 6칸");
+  assert.match(visible, /class="rd-dday"/);
+  // 자료 기준일(12/5) 렌더: 마감 2/28 이 남았으니 접수 중 → "공식 사이트에서 접수"가 접수 페이지로.
+  assert.match(visible, new RegExp(`<a href="${race.registrationUrl}"[^>]*class="[^"]*rd-cta--hero"[^>]*>공식 사이트에서 접수`));
+  const fee = sectionOf(visible, "rd-fee-t");
+  assert.equal(count(fee, "50,000"), 3, "종목 3개 참가비");
+  assert.match(fee, /21\.1/);
+  assert.match(sectionOf(visible, "rd-join-t"), /접수 마감[\s\S]*2\.28\(일\) 23:59/);
+  assert.match(sectionOf(visible, "rd-pace-t"), /평균 페이스/);
+  assert.match(visible, /class="rd-similar"/);
+});
+
+test("대회 상세: 자료가 적은 지방 대회(예시 B)도 같은 틀, 빈 칸은 공개 전·다른 정보", async () => {
+  const geumsan = visibleHtml(await (await render("/races/geumsan-ginseng-wellbeing-marathon/")).text());
+  assert.match(geumsan, /금산인삼엑스포주차장/);
+  assert.match(geumsan, /날짜 예정|대회 날 · 예정/);
+  assert.match(sectionOf(geumsan, "rd-fee-t"), /공개 전/, "참가비 공개 전");
+  assert.match(sectionOf(geumsan, "rd-wx-t"), /예정 날짜 3월 13일\(토\) 기준/);
+  // 장소만 있고 정원·제한 시간·코스가 비면 핵심 칸은 "공개 전"으로 남는다(4칸 미만이면 6칸 그대로).
+  assert.match(geumsan, /주최 측 공개 전/);
+
+  // 날짜도 장소도 아직 없는 대회: 핵심 줄이 한 문장으로 바뀌고 날씨는 작년 대회날 기준.
+  const sparse = races.find((race) => !race.date && race.prevDate && !race.venue && !race.regOpen && !race.regClose && !race.capacity);
+  assert.ok(sparse, "날짜·장소 없는 대회");
+  const html = visibleHtml(await (await render(`/races/${sparse.id}/`)).text());
+  assert.match(html, /주최 측 자세한 안내 공개 전/);
+  assert.match(html, /날짜 발표 전/);
+  assert.match(sectionOf(html, "rd-wx-t"), /작년 대회날 \d+월 \d+일\(.\) 기준/);
+  assert.doesNotMatch(html, /class="rd-dday"/, "날짜가 없으면 D-day 없음");
+  assert.match(html, /날짜 나오면 알림/, "주 버튼: 날짜 나오면 알림");
+});
+
+test("대회 상세: 주 버튼은 상태를 따른다(접수 전·접수 중)", async () => {
+  // 정적 HTML 은 자료 기준일로 그린다. 끝난 대회("끝난 대회" 띠·"다음 대회 알림")는 브라우저의 오늘로 바뀌므로 e2e(scripts/e2e-race-detail.mjs)에서 본다.
+  const soon = races.find((race) => race.date && race.regOpen && daysUntil(race.regOpen, asOf) > 0);
+  assert.ok(soon, "접수 전 대회");
+  const html = visibleHtml(await (await render(`/races/${soon.id}/`)).text());
+  assert.match(html, /rd-cta--hero"[^>]*>(?:<svg[\s\S]*?<\/svg>)?접수 열리면 알림/, `${soon.id}: 접수 전`);
+  assert.match(sectionOf(html, "rd-join-t"), /접수 열리기 전날/, `${soon.id}: 알림 내용`);
+});
