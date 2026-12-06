@@ -2,7 +2,7 @@
 // 톡방(틀 C 전체 폭 3칸): 왼쪽 내 톡방(사전 체험 3개 한도) · 가운데 대화 · 오른쪽 방 정보(다음 정모·규칙·멤버 온도·알림·신고·나가기).
 // 1440 아래는 방 정보를 접고 "정보" 버튼, 1100 아래는 2칸, 768 아래는 방 목록 → 대화 화면.
 // 이 화면의 주 버튼은 "보내기" 하나. 다음 정모 띠의 "참석해요"는 흰 바탕 산호 테두리, 참석한 뒤에는 초록 "참석함 ✓".
-import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { NoticeButton, OverlayButton } from "@/components/shell/OverlayButton";
 import { A, Breadcrumb, Modal, Segmented, buttonClass, toast } from "@/components/ui";
 import {
@@ -42,7 +42,7 @@ function RoomIcon({ room, size = 40 }: { room: Room; size?: number }) {
 }
 
 function Parts({ parts }: { parts: Part[] }) {
-  return <>{parts.map((part, index) => (part.t === "text" ? <span key={index}>{part.v}</span> : <span key={index} className="mc-mask" title={`${MASK_NAMES[part.kind]} 가림`}><IcLock size={12} strokeWidth={2.3} /><span className={part.kind === "phone" ? "num" : undefined}>{part.label}</span></span>))}</>;
+  return <>{parts.map((part, index) => (part.t === "text" ? <Fragment key={index}>{part.v}</Fragment> : <span key={index} className="mc-mask" title={`${MASK_NAMES[part.kind]} 가림`}><IcLock size={12} strokeWidth={2.3} /><span className={part.kind === "phone" ? "num" : undefined}>{part.label}</span></span>))}</>;
 }
 
 export function ChatBoard() {

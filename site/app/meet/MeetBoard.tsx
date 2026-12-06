@@ -279,7 +279,7 @@ export function MeetBoard() {
                 </li>
               ))}
             </ul>
-            <p className="mt-why-rule">하루 최대 +0.6 · 같은 사람 칭찬 30일 1번 · 제재 중 안 오름</p>
+            <p className="mt-why-rule">하루 최대 +0.6 · 칭찬 30일 1번 · 제재 중 안 오름</p>
           </section>
 
           <section className="mt-rules ui-card" aria-labelledby="mt-rules-h">
