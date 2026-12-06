@@ -140,8 +140,8 @@ export function MiniMap({ place, spot, height = 132 }: { place: Place; spot: str
         <circle cx="0" cy="-22" r="4.6" fill="#fff" />
       </g>
       <g transform="translate(12 112)">
-        <rect width={Math.min(200, 28 + spot.length * 13.5)} height="20" rx="10" fill="#fff" />
-        <text x="12" y="14" fontSize="12.5" fontWeight="800" fill="#1d3047">{spot}</text>
+        <rect width={Math.min(200, 30 + spot.length * 14.5)} height="20" rx="10" fill="#fff" />
+        <text x="12" y="14" fontSize="13.5" fontWeight="800" fill="#1d3047">{spot}</text>
       </g>
     </svg>
   );

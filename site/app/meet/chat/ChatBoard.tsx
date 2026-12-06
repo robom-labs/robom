@@ -102,11 +102,12 @@ export function ChatBoard() {
   const nextMeet = room?.meetId ? findMeet(room.meetId) : undefined;
   const going = (id: string, base: number) => base + (joinedMeets.has(id) ? 1 : 0) - (PREVIEW_JOINED_MEETS.includes(id) ? 1 : 0);
 
-  // 새 말이 붙으면 대화 맨 아래로.
+  // 내가 새 말을 보내면 그 말이 보이게(처음 열 때는 위에서부터).
+  const sentCount = room ? (sent[room.id]?.length ?? 0) : 0;
   useEffect(() => {
-    const log = logRef.current;
-    if (log) log.scrollTop = log.scrollHeight;
-  }, [items.length, activeId]);
+    if (!sentCount) return;
+    logRef.current?.querySelector("li:last-child")?.scrollIntoView({ block: "nearest" });
+  }, [sentCount]);
   useEffect(() => { if (infoOpen) infoCloseRef.current?.focus(); }, [infoOpen]);
 
   const openRoom = (id: string) => {

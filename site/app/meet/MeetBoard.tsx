@@ -76,7 +76,7 @@ export function MeetBoard() {
     const host = runnerOf(meet.host);
     const on = meet.id === selectedId;
     return (
-      <article key={meet.id} className="mt-card" data-on={on || undefined}>
+      <article key={meet.id} className="mt-card" data-on={on || undefined} onClick={(event) => { if (!(event.target as HTMLElement).closest("a, button")) select(meet); }}>
         <div className="mt-card-top">
           <When meet={meet} />
           <h3><button type="button" className="mt-pickbtn" aria-pressed={on} onClick={() => select(meet)}>{meet.title}</button></h3>
@@ -105,7 +105,7 @@ export function MeetBoard() {
     const place = meetPlace(meet);
     const on = meet.id === selectedId;
     return (
-      <li key={meet.id} className="mt-row" data-on={on || undefined}>
+      <li key={meet.id} className="mt-row" data-on={on || undefined} onClick={(event) => { if (!(event.target as HTMLElement).closest("a, button")) select(meet); }}>
         <When meet={meet} className="mt-when mt-when--row" />
         <div className="mt-row-t">
           <p className="mt-row-name"><button type="button" className="mt-pickbtn" aria-pressed={on} onClick={() => select(meet)}>{meet.title}</button><span className="mt-chip mt-chip--where">{where}</span></p>

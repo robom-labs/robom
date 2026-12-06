@@ -4,10 +4,11 @@
 .mc-uihead { margin-bottom: 14px; align-items: center; }
 .mc-uihead .ui-head-meta b { color: var(--navy); }
 
-.mc { position: relative; display: grid; grid-template-columns: 300px minmax(0, 1fr) 320px; height: max(600px, calc(100dvh - var(--top-h) - 170px)); border-top: 1px solid var(--line); background: #fff; }
+/* 안쪽 스크롤 없이 쪽 전체가 내려간다(글자 맞춤 검사: 가려진 글 0). 입력창은 화면 아래에, 다음 정모 띠는 위에 붙는다. */
+.mc { position: relative; display: grid; grid-template-columns: 300px minmax(0, 1fr) 320px; min-height: calc(100dvh - var(--top-h) - 170px); border-top: 1px solid var(--line); background: #fff; }
 
 /* ── 왼쪽 방 목록 ── */
-.mc-left { display: flex; flex-direction: column; gap: 12px; padding: 16px 14px 20px; overflow-y: auto; background: var(--bg); border-right: 1px solid var(--line); scrollbar-width: thin; }
+.mc-left { display: flex; flex-direction: column; gap: 12px; padding: 16px 14px 20px; background: var(--bg); border-right: 1px solid var(--line); }
 .mc-left-head h2 { font-size: 17px; font-weight: 900; padding: 2px 4px; }
 .mc-mine { display: flex; flex-direction: column; gap: 6px; }
 .mc-roombtn { display: flex; gap: 10px; align-items: flex-start; width: 100%; padding: 12px 10px; border-radius: 16px; text-align: left; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); }
@@ -56,7 +57,7 @@
 .mc-none--col { flex-direction: column; align-items: flex-start; }
 
 /* ── 가운데 대화 ── */
-.mc-chat { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: #fff; }
+.mc-chat { display: flex; flex-direction: column; min-width: 0; background: #fff; }
 .mc-chat-head { display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--line); }
 .mc-back { display: none; place-items: center; width: 44px; height: 44px; margin-left: -8px; border-radius: 50%; color: var(--navy); flex: none; }
 .mc-chat-t { min-width: 0; flex: 1; }
@@ -64,7 +65,7 @@
 .mc-chat-t p { margin-top: 2px; font-size: 12.5px; font-weight: 700; color: var(--sub); }
 .mc-previewtag { margin-left: 8px; padding: 1px 7px; border-radius: 6px; background: #f4f1ee; color: var(--navy); font-size: 12px; font-weight: 900; }
 .mc-infobtn { display: none; }
-.mc-pin { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 16px 0; padding: 8px 8px 8px 14px; border-radius: 14px; background: #fff; box-shadow: var(--shadow); font-size: 13.5px; }
+.mc-pin { position: sticky; top: calc(var(--top-h) + 8px); z-index: 3; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 16px 0; padding: 8px 8px 8px 14px; border-radius: 14px; background: #fff; box-shadow: var(--shadow); font-size: 13.5px; }
 .mc-pin-tag { display: inline-flex; align-items: center; gap: 4px; color: var(--coral-ink); font-weight: 900; font-size: 12.5px; flex: none; }
 .mc-pin-t { flex: 1; min-width: 0; font-weight: 700; color: #4a5668; word-break: keep-all; overflow-wrap: anywhere; }
 .mc-pin-t b { color: var(--navy); font-weight: 900; }
@@ -72,7 +73,7 @@
 .mc-pin-go b { color: var(--navy); }
 .mc-pin .ui-btn { flex: none; min-height: 38px; }
 
-.mc-log { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 16px 18px 20px; scrollbar-width: thin; }
+.mc-log { flex: 1; padding: 16px 18px 20px; }
 .mc-list { display: flex; flex-direction: column; gap: 14px; }
 .mc-log:focus-visible { outline-offset: -3px; }
 .mc-day { display: flex; align-items: center; gap: 12px; color: var(--sub); font-size: 12.5px; font-weight: 800; }
@@ -117,7 +118,7 @@
 .mc-meetcard-foot { display: flex; align-items: center; gap: 10px; padding: 12px 14px 14px; font-size: 13px; color: var(--sub); font-weight: 700; }
 .mc-meetcard-foot b { color: var(--navy); }
 
-.mc-compose { display: flex; flex-direction: column; gap: 8px; padding: 10px 16px 14px; border-top: 1px solid var(--line); }
+.mc-compose { position: sticky; bottom: 0; z-index: 3; display: flex; flex-direction: column; gap: 8px; padding: 10px 16px 14px; border-top: 1px solid var(--line); background: #fff; }
 .mc-attach { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
 .mc-attach-btn { min-height: 34px; padding: 0 12px; border-radius: 10px; background: #f6f2ee; font-size: 13px; font-weight: 800; color: #4a5668; white-space: nowrap; }
 .mc-attach-btn:hover { color: var(--navy); background: var(--coral-hover); }
@@ -135,7 +136,7 @@
 .mc-join { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); font-weight: 700; }
 .mc-join b { color: var(--navy); }
 
-.mc-chat--empty { justify-content: center; overflow-y: auto; }
+.mc-chat--empty { justify-content: center; }
 .mc-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 32px 20px; text-align: center; color: var(--sub); }
 .mc-empty h2 { font-size: 20px; color: var(--navy); }
 .mc-empty > p { font-weight: 800; }
@@ -145,10 +146,10 @@
 .mc-empty-list small { font-size: 12.5px; font-weight: 700; }
 
 /* ── 오른쪽 방 정보 ── */
-.mc-info { display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--line); background: #fff; }
+.mc-info { display: flex; flex-direction: column; border-left: 1px solid var(--line); background: #fff; }
 .mc-info-head { display: none; align-items: center; justify-content: space-between; padding: 12px 10px 4px 18px; }
 .mc-info-head h2 { font-size: 17px; }
-.mc-info-body { flex: 1; overflow-y: auto; padding: 4px 18px 18px; scrollbar-width: thin; }
+.mc-info-body { flex: 1; padding: 4px 18px 18px; }
 .mc-isec { padding: 14px 0; border-bottom: 1px solid var(--line-soft); }
 .mc-isec--last { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; border-bottom: 0; }
 .mc-isec-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
@@ -221,10 +222,12 @@
 @media (max-width: 1439px) {
   .mc { grid-template-columns: 300px minmax(0, 1fr); }
   .mc-infobtn { display: inline-flex; }
-  .mc-info { position: absolute; z-index: 5; top: 0; right: 0; bottom: 0; width: 340px; max-width: 100%; box-shadow: var(--shadow-pop); display: none; }
+  /* 펼친 방 정보는 화면에 붙는 서랍(안에서 스크롤). */
+  .mc-info { position: fixed; z-index: 60; top: var(--top-h); right: 0; bottom: 0; width: 360px; max-width: 100%; box-shadow: var(--shadow-pop); display: none; }
+  .mc-info-body { overflow-y: auto; }
   .mc-info[data-open] { display: flex; }
   .mc-info-head { display: flex; }
-  .mc[data-info] .mc-scrim { display: block; position: absolute; inset: 0; z-index: 4; background: rgba(15, 26, 43, .25); }
+  .mc[data-info] .mc-scrim { display: block; position: fixed; inset: 0; z-index: 59; background: rgba(15, 26, 43, .25); }
 }
 /* 1100 아래: 2칸, 방 정보는 폭 60% 시트 */
 @media (max-width: 1279px) { .mc { grid-template-columns: 280px minmax(0, 1fr); } }
@@ -237,11 +240,12 @@
 @media (max-width: 767px) {
   .mc-head { padding: 14px 16px 0; }
   .mc-uihead .ui-head-actions { display: none; }
-  .mc { grid-template-columns: minmax(0, 1fr); height: auto; overflow: visible; }
+  .mc { grid-template-columns: minmax(0, 1fr); min-height: 0; }
   .mc[data-view="list"] .mc-chat { display: none; }
   .mc[data-view="chat"] .mc-left { display: none; }
   .mc-left { border-right: 0; padding: 14px 16px 24px; overflow: visible; }
-  .mc-chat { height: calc(100dvh - 128px); min-height: 460px; }
+  .mc-chat { min-height: calc(100dvh - 200px); }
+  .mc-compose { bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom, 0px)); }
   .mc-back { display: grid; }
   .mc-chat-head { padding: 8px 12px; }
   .mc-pin { margin: 8px 10px 0; }
