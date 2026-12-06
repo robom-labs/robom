@@ -92,3 +92,7 @@
 
 /* 안내 문장 끝 한 낱말이 혼자 떨어지지 않게(§15-1) */
 .lgi-card .au-notice p, .lgi-card .au-foot { text-wrap: pretty; }
+
+/* 뛰기 좋은 시간("오전 10시~오후 6시")은 한 줄 — 칸이 좁으면 이름 아래로 내려 쓴다(1024 꺾임, 시각 따라 auth e2e 흔들림) */
+.lgi-live dl .lgi-live-best { flex-wrap: wrap; row-gap: 4px; }
+.lgi-live .lgi-live-best dt, .lgi-live .lgi-live-best dd b { white-space: nowrap; }
