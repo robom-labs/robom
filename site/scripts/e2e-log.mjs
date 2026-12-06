@@ -12,7 +12,8 @@ const externalBase = process.env.BASE_URL;
 const port = Number(process.env.E2E_LOG_PORT ?? 4194);
 const baseUrl = (externalBase || `http://127.0.0.1:${port}`).replace(/\/$/, "");
 const axeSource = await readFile(new URL("../node_modules/axe-core/axe.min.js", import.meta.url), "utf8");
-const viewports = [[360, 800], [390, 844], [768, 1024], [834, 1112], [1280, 800], [1440, 1000], [1920, 1080]];
+const viewports = [[360, 800], [390, 844], [768, 1024], [834, 1112], [1280, 800], [1440, 1000], [1920, 1080]]
+  .filter(([width]) => !process.env.E2E_WIDTHS || process.env.E2E_WIDTHS.split(",").includes(String(width)));
 
 // 윗줄 날씨는 바깥 서비스라 정해 둔 예보로 답한다.
 function weatherFixture(url) {
@@ -56,18 +57,23 @@ try {
     page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
     page.on("pageerror", (error) => errors.push(error.message));
     const phone = width < 768;
+    const step = (name) => { if (process.env.E2E_VERBOSE) console.log(`  ${width}: ${name}`); };
     const wide = width >= 1100;
 
     // ── 기록 목록 ──
+    step("목록");
     assert.equal((await open(page, "/log/"))?.status(), 200);
     assert.equal(await page.locator("h1").count(), 1, `${width}: h1`);
     assert.equal(await page.locator(".sh-preview").isVisible(), true, `${width}: 미리 보기 띠`);
     assert.equal(await noOverflow(page), true, `${width}: /log/ 가로 스크롤`);
     // 올해 달린 거리: 막대를 누르면(또는 ←) 그달 달력·요약으로 바뀐다
     assert.equal(await page.locator(".lg-mbar").count(), 12, `${width}: 막대 12개`);
+    step("막대 10월");
+    await page.waitForFunction(() => { const bar = document.querySelector(".lg-mbar"); return Boolean(bar) && Object.keys(bar).some((key) => key.startsWith("__react")); });
     await page.locator('.lg-mbar[data-m="10"]').click();
     await page.waitForFunction(() => document.querySelector(".lg-cal h3")?.textContent === "10월 기록");
     assert.equal(await page.locator('.lg-mbar[data-m="10"]').getAttribute("aria-pressed"), "true");
+    step("← 9월");
     await page.keyboard.press("ArrowLeft");
     await page.waitForFunction(() => document.querySelector(".lg-cal h3")?.textContent === "9월 기록");
     await page.locator('.lg-mbar[data-m="12"]').click();
@@ -97,6 +103,7 @@ try {
       await sheet.waitFor({ state: "detached" }).catch(() => {});
       assert.equal(await page.locator("dialog.lg-sheet[open]").count(), 0, `${width}: 시트 닫기`);
     }
+    step("거르기");
     // 거르기: 헬스만 → 10개
     await page.locator('.lg-fgroup[aria-label="종류"] button:has-text("헬스")').click();
     await page.waitForFunction(() => document.querySelector("#lg-list-title b")?.textContent === "10");
@@ -106,6 +113,7 @@ try {
     assert.equal(await page.locator(".lg-conn li").count(), 3, `${width}: 연결 3줄`);
     assert.equal((await page.locator("body").innerText()).includes("파일 올리기"), false);
     if (width === 390 || width === 1440) await axe(page, `/log/ ${width}`);
+    step("분석");
     // 분석 탭
     await page.locator('.lg-head .ui-seg button:has-text("분석")').click();
     await page.locator(".lg-weeks").waitFor();
@@ -116,6 +124,7 @@ try {
     await page.locator('.lg-head .ui-seg button:has-text("목록")').click();
     await page.locator(".lg-list").waitFor();
 
+    step("상세");
     // ── 기록 상세 ──
     for (const path of logRoutes) {
       if (width !== 390 && width !== 1440 && path !== logRoutes[0]) continue;
@@ -139,6 +148,7 @@ try {
       await page.locator('.rd-table tbody th button:has-text("1")').first().click();
       assert.match(await page.locator(".rd-map-now").innerText(), /0\.5/, `${width}: 1km 줄 → 지도`);
     }
+    step("공유 창");
     // 공유 카드 창
     await page.locator(".ui-btn--primary:visible").click();
     const dialog = page.locator("dialog[open]");
