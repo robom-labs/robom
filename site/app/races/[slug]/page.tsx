@@ -8,7 +8,7 @@ import { paceDistances } from "@/components/race-detail/pace";
 import { AlertBox, CopyLinkButton, CtaDock, EndedNotice, OfficialLink, RaceBadge, RaceCta, RaceDday, RegTimeline, SimilarRaces, type LiveRace, type SimilarInput } from "@/components/race-detail/live";
 import { CourseSection, FeeSection, KeyFacts, PhoneSection, ReviewSection, SourcesSection, WaySection, WeatherSection, placeOf, startText } from "@/components/race-detail/sections";
 import { AppShell } from "@/components/shell";
-import { A, Breadcrumb, Chip, DistanceChip, SectionTitle } from "@/components/ui";
+import { A, Breadcrumb, DistanceChip, SectionTitle } from "@/components/ui";
 import { courseOf } from "@/data/race-detail-courses";
 import { getRace, ORGANIZER_CHECK_NOTE, RACES, RACES_AS_OF, toRow, type Race } from "@/data/races";
 import { locate } from "@/data/regions";
@@ -114,7 +114,7 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ slu
           <h1 id="page-title">{race.name}</h1>
           <div className="rd-hero-facts">
             {race.date ? (
-              <p><IconCalendar size={18} /><b>{formatFullDay(race.date)}</b>{race.status === "tentative" && <Chip tone="gold">예정</Chip>}<span>{race.startTime ? `${startText(race.startTime)} 출발` : "출발 시각 공개 전"}</span></p>
+              <p><IconCalendar size={18} /><b>{formatFullDay(race.date)}</b>{race.status === "tentative" && <span className="rd-hero-tent">예정</span>}<span>{race.startTime ? `${startText(race.startTime)} 출발` : "출발 시각 공개 전"}</span></p>
             ) : (
               <p><IconCalendar size={18} /><b>{race.year}년 날짜는 아직 안 나왔어요</b>{race.prevDate && <span>작년엔 {formatDay(race.prevDate)}</span>}</p>
             )}
