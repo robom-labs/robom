@@ -205,7 +205,6 @@ export function RacesBrowser({ rows, asOf }: { rows: RaceRow[]; asOf: string }) 
               <h2 id="rc-cal-title">{monthLabel(month)}</h2>
               <button type="button" className="rc-cal-nav" onClick={() => goMonth(addMonth(month, 1))} disabled={month >= lastMonth} aria-label="다음 달"><IconChevronRight size={18} /></button>
               <button type="button" className="rc-cal-this" onClick={() => goMonth(thisMonth)} disabled={month === thisMonth}>이번 달</button>
-              <p className="rc-legend" aria-hidden="true"><span className="lg-n"><b>3</b>대회 수</span><span className="lg-dot" data-k="today">오늘 열림</span><span className="lg-dot" data-k="open">접수 중</span><span className="lg-dot" data-k="soon">접수 예정</span><span className="lg-dot" data-k="closing">마감 임박</span><span className="lg-dot" data-k="ended">끝</span><span className="lg-today">오늘</span></p>
             </div>
             <div className="rc-cal-grid" role="grid" aria-label={`${monthLabel(month)} 대회 달력`}>
               <div className="rc-cal-week rc-cal-wds" role="row">{WEEK.map((name, index) => <span key={name} role="columnheader" data-wd={index}>{name}</span>)}</div>
@@ -236,6 +235,7 @@ export function RacesBrowser({ rows, asOf }: { rows: RaceRow[]; asOf: string }) 
               ))}
             </div>
             <div className="rc-cal-foot">
+              <p className="rc-legend" aria-hidden="true"><span className="lg-n"><b>3</b>대회 수</span><span className="lg-dot" data-k="today">오늘 열림</span><span className="lg-dot" data-k="open">접수 중</span><span className="lg-dot" data-k="soon">접수 예정</span><span className="lg-dot" data-k="closing">마감 임박</span><span className="lg-dot" data-k="ended">끝</span><span className="lg-today">오늘</span></p>
               <p className="rc-asof">자료 기준일 {formatDay(asOf)}</p>
               <button type="button" className="rc-fold" aria-expanded={!folded} onClick={() => setFolded(!folded)}>{folded ? "달 펼치기" : "주로 접기"}<IconChevronDown size={15} /></button>
             </div>
