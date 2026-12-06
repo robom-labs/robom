@@ -1,0 +1,154 @@
+// 기록(/log/)·기록 상세(/log/<id>/) 를 실제 배포물(dist/static)에서 브라우저로 확인한다.
+// 폭마다 가로 넘침·h1·미리 보기 띠·접근성(axe)·콘솔 오류를 보고, 탭·거르기·줄 고르기·시트·그래프 따라가기·공유 카드 창을 눌러 본다.
+// 먼저 `npm run build && node scripts/prerender-static.mjs` 가 돌아 있어야 한다(`npm run test:e2e` 가 함께 돌린다).
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { chromium, webkit } from "playwright";
+import { startStaticServer } from "./serve-static.mjs";
+import { logRoutes } from "./site-routes.mjs";
+
+const browserType = process.env.BROWSER === "webkit" ? webkit : chromium;
+const externalBase = process.env.BASE_URL;
+const port = Number(process.env.E2E_LOG_PORT ?? 4194);
+const baseUrl = (externalBase || `http://127.0.0.1:${port}`).replace(/\/$/, "");
+const axeSource = await readFile(new URL("../node_modules/axe-core/axe.min.js", import.meta.url), "utf8");
+const viewports = [[360, 800], [390, 844], [768, 1024], [834, 1112], [1280, 800], [1440, 1000], [1920, 1080]];
+
+// 윗줄 날씨는 바깥 서비스라 정해 둔 예보로 답한다.
+function weatherFixture(url) {
+  const base = new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10);
+  const next = new Date(Date.now() + 33 * 3_600_000).toISOString().slice(0, 10);
+  const time = [base, next].flatMap((day) => Array.from({ length: 24 }, (_, hour) => `${day}T${String(hour).padStart(2, "0")}:00`));
+  const fill = (make) => time.map((_, index) => make(index % 24));
+  if (url.includes("air-quality")) return { hourly: { time, pm2_5: fill(() => 12) } };
+  return {
+    hourly: {
+      time, temperature_2m: fill(() => 5), apparent_temperature: fill(() => 3), relative_humidity_2m: fill(() => 55), dew_point_2m: fill(() => -3),
+      precipitation_probability: fill(() => 0), precipitation: fill(() => 0), wind_speed_10m: fill(() => 2), uv_index: fill(() => 1), weather_code: fill(() => 1),
+    },
+    daily: { sunrise: [`${base}T07:30`, `${next}T07:31`], sunset: [`${base}T17:15`, `${next}T17:15`] },
+  };
+}
+
+const noOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
+async function axe(page, name) {
+  await page.addScriptTag({ content: axeSource });
+  const violations = await page.evaluate(async () => (await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa"] } })).violations.map(({ id, nodes }) => ({ id, targets: nodes.slice(0, 5).map((node) => node.target) })));
+  assert.deepEqual(violations, [], `${name} 접근성 위반: ${JSON.stringify(violations)}`);
+}
+async function open(page, path) {
+  const response = await page.goto(`${baseUrl}${path}`, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')].every((link) => link.sheet));
+  await page.waitForFunction(() => { const link = document.querySelector("a[href]"); return Boolean(link) && Object.keys(link).some((key) => key.startsWith("__react")); });
+  return response;
+}
+
+const server = externalBase ? null : await startStaticServer({ port });
+const browser = await browserType.launch(process.env.PW_EXECUTABLE_PATH ? { executablePath: process.env.PW_EXECUTABLE_PATH } : {});
+try {
+  for (const [width, height] of viewports) {
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: "reduce" });
+    // 네이버 지도 열쇠를 넣고 빌드했더라도 시험은 바깥 지도 없이(그린 지도로) 본다.
+    await context.route(/oapi\.map\.naver\.com/, (route) => route.fulfill({ status: 200, contentType: "text/javascript", body: "" }));
+    await context.route(/open-meteo\.com/, (route) => route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(weatherFixture(route.request().url())) }));
+    const page = await context.newPage();
+    const errors = [];
+    page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
+    page.on("pageerror", (error) => errors.push(error.message));
+    const phone = width < 768;
+    const wide = width >= 1100;
+
+    // ── 기록 목록 ──
+    assert.equal((await open(page, "/log/"))?.status(), 200);
+    assert.equal(await page.locator("h1").count(), 1, `${width}: h1`);
+    assert.equal(await page.locator(".sh-preview").isVisible(), true, `${width}: 미리 보기 띠`);
+    assert.equal(await noOverflow(page), true, `${width}: /log/ 가로 스크롤`);
+    const heat = page.locator(phone ? ".lg-heat-12 svg" : width < 1100 ? ".lg-heat-26 svg" : ".lg-heat-53 svg");
+    assert.equal(await heat.isVisible(), true, `${width}: 히트맵`);
+    const heatBox = await heat.boundingBox();
+    if (wide) assert.ok(heatBox && heatBox.height <= 160, `${width}: 히트맵 높이 ${heatBox?.height}`);
+    const coralVisible = await page.locator(".ui-btn--primary:visible").count();
+    assert.ok(coralVisible <= 1, `${width}: 코랄 ${coralVisible}개`);
+    if (wide) {
+      // 표 머리는 첫 화면 안쪽, 오른쪽 칸은 따라온다
+      const pane = page.locator(".lg-pane-slot .lg-pane");
+      assert.equal(await pane.isVisible(), true, `${width}: 고른 기록 칸`);
+      await page.locator(".lg-table tbody tr:has-text('롱런')").first().click();
+      assert.match(await pane.locator(".lg-pane-title").innerText(), /롱런/, `${width}: 줄 고르기`);
+      assert.equal(await pane.locator(".ui-btn--primary").getAttribute("href"), "/log/2026-11-28-long/");
+      await page.locator('.lg-table th button:has-text("거리")').click();
+      assert.equal(await page.locator('.lg-table th[aria-sort="descending"]').innerText().then((t) => t.trim()), "거리", `${width}: 거리 정렬`);
+      assert.equal(await page.locator(".lg-week").count(), 0, `${width}: 정렬하면 주 묶음 없음`);
+    } else {
+      // 좁은 화면: 줄(카드)을 누르면 시트가 열리고 "자세히 보기"가 있다
+      const opener = phone ? page.locator(".lg-card").first() : page.locator(".lg-table tbody tr[data-click]").first();
+      await opener.click();
+      const sheet = page.locator("dialog.lg-sheet[open]");
+      await sheet.waitFor({ state: "visible" });
+      assert.equal(await sheet.locator('a:has-text("자세히 보기")').getAttribute("href"), "/log/2026-12-03-tempo/", `${width}: 시트 자세히 보기`);
+      assert.equal(await noOverflow(page), true, `${width}: 시트 가로 스크롤`);
+      if (width === 390) await axe(page, `/log/ 시트 ${width}`);
+      await sheet.locator('button[aria-label="닫기"]').click();
+      await sheet.waitFor({ state: "detached" }).catch(() => {});
+      assert.equal(await page.locator("dialog.lg-sheet[open]").count(), 0, `${width}: 시트 닫기`);
+    }
+    // 거르기: 헬스만 → 10개
+    await page.locator('.lg-fgroup[aria-label="종류"] button:has-text("헬스")').click();
+    await page.waitForFunction(() => document.querySelector("#lg-list-title b")?.textContent === "10");
+    await page.locator('.lg-filters button:has-text("필터 지우기")').click();
+    await page.waitForFunction(() => document.querySelector("#lg-list-title b")?.textContent === "27");
+    // 연결 3줄, 파일 올리기 없음
+    assert.equal(await page.locator(".lg-conn li").count(), 3, `${width}: 연결 3줄`);
+    assert.equal((await page.locator("body").innerText()).includes("파일 올리기"), false);
+    if (width === 390 || width === 1440) await axe(page, `/log/ ${width}`);
+    // 분석 탭
+    await page.locator('.lg-head .ui-seg button:has-text("분석")').click();
+    await page.locator(".lg-weeks").waitFor();
+    assert.equal(await noOverflow(page), true, `${width}: 분석 가로 스크롤`);
+    await page.locator('.lg-flow-dot[aria-label^="12.1 "]').click();
+    assert.match(await page.locator(".lg-flow-tip").innerText(), /12\.1 이지런/);
+    if (width === 390 || width === 1440) await axe(page, `/log/#analysis ${width}`);
+    await page.locator('.lg-head .ui-seg button:has-text("목록")').click();
+    await page.locator(".lg-list").waitFor();
+
+    // ── 기록 상세 ──
+    for (const path of logRoutes) {
+      if (width !== 390 && width !== 1440 && path !== logRoutes[0]) continue;
+      assert.equal((await open(page, path))?.status(), 200, `${width}: ${path}`);
+      assert.equal(await page.locator("h1").count(), 1, `${width}: ${path} h1`);
+      assert.equal(await page.locator(".sh-preview").isVisible(), true, `${width}: ${path} 띠`);
+      assert.equal(await noOverflow(page), true, `${width}: ${path} 가로 스크롤`);
+      assert.equal(await page.locator(".ui-btn--primary:visible").count(), 1, `${width}: ${path} 코랄 하나`);
+      if (path === logRoutes[0] || width === 1440) await axe(page, `${path} ${width}`);
+    }
+    await open(page, logRoutes[0]);
+    if (wide) {
+      // 그래프 위를 움직이면 지도 점·숫자가 따라간다
+      const before = await page.locator(".rd-map-now").innerText();
+      const plot = page.locator('.rd-chart[data-k="pace"] .rd-plot');
+      const box = await plot.boundingBox();
+      await page.mouse.move(box.x + box.width * 0.9, box.y + box.height / 2);
+      await page.waitForFunction((prev) => document.querySelector(".rd-map-now")?.textContent !== prev, before.replace(/\s+/g, ""));
+      assert.notEqual(await page.locator(".rd-map-now").innerText(), before, `${width}: 따라가기`);
+      await page.locator('.rd-table tbody th button:has-text("1")').first().click();
+      assert.match(await page.locator(".rd-map-now").innerText(), /0\.5/, `${width}: 1km 줄 → 지도`);
+    }
+    // 공유 카드 창
+    await page.locator(".ui-btn--primary:visible").click();
+    const dialog = page.locator("dialog[open]");
+    await dialog.locator("#rd-share-title").waitFor();
+    assert.equal(await dialog.locator(".ui-btn--primary").count(), 1, `${width}: 창의 코랄 하나`);
+    await dialog.locator('button:has-text("평균 페이스")').click();
+    assert.equal(await dialog.locator('button:has-text("평균 페이스")').getAttribute("aria-pressed"), "false");
+    if (width === 390 || width === 1440) await axe(page, `공유 창 ${width}`);
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => !document.querySelector("dialog[open]"));
+
+    assert.deepEqual(errors, [], `${width}: 콘솔 오류`);
+    await context.close();
+  }
+  console.log(`log e2e: ${viewports.length} viewports · /log/ + ${logRoutes.length} 상세 · overflow 0 · axe 0 · console error 0`);
+} finally {
+  await browser.close();
+  server?.close();
+}
