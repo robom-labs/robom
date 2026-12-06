@@ -3,7 +3,8 @@
 // 무료는 최근 4주 분석(24판 §0 표), 그보다 앞 주는 흐린 값 + "프리미엄" 칩으로 그 자리에 둔다.
 import { useState } from "react";
 import { IconChevronRight } from "@/components/icons";
-import { A, LockedValue, PremiumChip } from "@/components/ui";
+import type { ReactNode } from "react";
+import { A, PremiumChip } from "@/components/ui";
 import { DAILY_KM, LOG_RUNS, RUN_TYPES, SHOES, TODAY_DAY, clock, dayOf, monthDayOf, shortDate, toSec, weekdayOf, type RunType } from "@/data/log";
 import { previewRunner } from "@/data/preview-runner";
 
@@ -30,9 +31,14 @@ const X0 = dayOf("2026-11-02");
 const X_SPAN = 34;
 const P_FAST = 295;
 const P_SLOW = 445;
-const px = (day: number) => 3 + (80 * (day - X0)) / X_SPAN;
-const py = (sec: number) => ((sec - P_FAST) / (P_SLOW - P_FAST)) * 100;
+const px = (day: number) => 12 + (74 * (day - X0)) / X_SPAN;
+const py = (sec: number) => 6 + ((sec - P_FAST) / (P_SLOW - P_FAST)) * 82;
 const TYPE_ORDER: RunType[] = ["easy", "tempo", "long", "recovery", "test"];
+
+/** 흐린 값 + "프리미엄" 칩(화면 읽기에는 한 마디로 읽힌다). */
+function Locked({ children }: { children: ReactNode }) {
+  return <span className="ui-locked" role="img" aria-label="프리미엄에서 볼 수 있어요"><span className="ui-locked-value">{children}</span><PremiumChip /></span>;
+}
 
 export function LogAnalysis({ selectedId, onSelect }: { selectedId: string; onSelect: (id: string) => void }) {
   const [weekIndex, setWeekIndex] = useState(WEEKS - 1);
@@ -56,11 +62,9 @@ export function LogAnalysis({ selectedId, onSelect }: { selectedId: string; onSe
             const label = w.now ? "이번 주" : md(w.monday);
             if (w.locked) {
               return (
-                <div key={w.index} className="lg-wcol" data-locked>
-                  <span className="lg-wval" aria-hidden="true">{w.km.toFixed(1)}</span>
+                <div key={w.index} className="lg-wcol" data-locked role="img" aria-label={`${label} 주 거리는 프리미엄에서 볼 수 있어요`}>
                   <span className="lg-wbar" style={{ height }} />
-                  <span className="lg-wlabel">{label}</span>
-                  <span className="sr-only">{label} 주 거리는 프리미엄에서 볼 수 있어요</span>
+                  <span className="lg-wlabel" aria-hidden="true">{label}</span>
                 </div>
               );
             }
@@ -92,9 +96,9 @@ export function LogAnalysis({ selectedId, onSelect }: { selectedId: string; onSe
         </div>
         <ul>
           <li><span className="ui-dist" data-g="10k">10K</span><span className="lg-pred-v"><b className="num">{previewRunner.best10k}</b><small>{previewRunner.paces.race10k}/km · 11월 20일</small></span><span className="ui-chip ui-chip--green">잰 기록</span></li>
-          <li><span className="ui-dist" data-g="5k">5K</span><span className="lg-pred-v"><LockedValue>25:08</LockedValue></span></li>
-          <li><span className="ui-dist" data-g="half">하프</span><span className="lg-pred-v"><LockedValue>{previewRunner.myRace.forecast}</LockedValue></span></li>
-          <li><span className="ui-dist" data-g="full">풀</span><span className="lg-pred-v"><LockedValue>4:02:40</LockedValue></span></li>
+          <li><span className="ui-dist" data-g="5k">5K</span><span className="lg-pred-v"><Locked>25:08</Locked></span></li>
+          <li><span className="ui-dist" data-g="half">하프</span><span className="lg-pred-v"><Locked>{previewRunner.myRace.forecast}</Locked></span></li>
+          <li><span className="ui-dist" data-g="full">풀</span><span className="lg-pred-v"><Locked>4:02:40</Locked></span></li>
         </ul>
         <p className="lg-pred-foot"><span>내 대회 · {previewRunner.myRace.name} {previewRunner.myRace.distance}</span><A href="/premium/">프리미엄 보기<IconChevronRight size={14} /></A></p>
       </section>

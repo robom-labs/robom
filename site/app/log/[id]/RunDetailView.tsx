@@ -342,8 +342,8 @@ function ZonesCard({ d, tab, setTab }: { d: RunDetail; tab: "hr" | "cad"; setTab
               <polygon points={`0,100 ${cad.perMinute.map((v, i) => `${((i / Math.max(1, cad.perMinute.length - 1)) * CW).toFixed(1)},${(100 - ((v - cadLo) / (cadHi - cadLo)) * 100).toFixed(1)}`).join(" ")} ${CW},100`} className="rd-area" data-k="cad" />
               <polyline points={cad.perMinute.map((v, i) => `${((i / Math.max(1, cad.perMinute.length - 1)) * CW).toFixed(1)},${(100 - ((v - cadLo) / (cadHi - cadLo)) * 100).toFixed(1)}`).join(" ")} className="rd-line" data-k="cad" vectorEffect="non-scaling-stroke" />
             </svg>
-            <div className="rd-xaxis">{[0, 10, 20, 30, 40, 50, 60, 70, 80].filter((m) => m <= cad.perMinute.length).map((m) => <span key={m} style={{ left: `${(m / Math.max(1, cad.perMinute.length - 1)) * 100}%` }}>{m === 0 ? "0" : `${m}분`}</span>)}</div>
           </div>
+          <div className="rd-xaxis" aria-hidden="true">{[0, 10, 20, 30, 40, 50, 60, 70, 80].filter((m) => m < cad.perMinute.length - 3).map((m) => <span key={m} style={{ left: `${(m / Math.max(1, cad.perMinute.length - 1)) * 100}%` }}>{m === 0 ? "0" : `${m}분`}</span>)}</div>
         </div>
       )}
     </section>

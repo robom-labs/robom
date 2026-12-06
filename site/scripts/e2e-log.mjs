@@ -63,10 +63,15 @@ try {
     assert.equal(await page.locator("h1").count(), 1, `${width}: h1`);
     assert.equal(await page.locator(".sh-preview").isVisible(), true, `${width}: 미리 보기 띠`);
     assert.equal(await noOverflow(page), true, `${width}: /log/ 가로 스크롤`);
-    const heat = page.locator(phone ? ".lg-heat-12 svg" : width < 1100 ? ".lg-heat-26 svg" : ".lg-heat-53 svg");
-    assert.equal(await heat.isVisible(), true, `${width}: 히트맵`);
-    const heatBox = await heat.boundingBox();
-    if (wide) assert.ok(heatBox && heatBox.height <= 160, `${width}: 히트맵 높이 ${heatBox?.height}`);
+    // 올해 달린 거리: 막대를 누르면(또는 ←) 그달 달력·요약으로 바뀐다
+    assert.equal(await page.locator(".lg-mbar").count(), 12, `${width}: 막대 12개`);
+    await page.locator('.lg-mbar[data-m="10"]').click();
+    await page.waitForFunction(() => document.querySelector(".lg-cal h3")?.textContent === "10월 기록");
+    assert.equal(await page.locator('.lg-mbar[data-m="10"]').getAttribute("aria-pressed"), "true");
+    await page.keyboard.press("ArrowLeft");
+    await page.waitForFunction(() => document.querySelector(".lg-cal h3")?.textContent === "9월 기록");
+    await page.locator('.lg-mbar[data-m="12"]').click();
+    await page.waitForFunction(() => document.querySelector(".lg-cal h3")?.textContent === "12월 기록");
     const coralVisible = await page.locator(".ui-btn--primary:visible").count();
     assert.ok(coralVisible <= 1, `${width}: 코랄 ${coralVisible}개`);
     if (wide) {

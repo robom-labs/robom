@@ -7,6 +7,8 @@ import LOG_ROUTE_DATA from "./log-routes.json";
 /** 이 자료 속 '오늘'(preview-runner 의 오늘과 같다). */
 export const LOG_TODAY = "2026-12-05";
 export const LOG_YEAR = 2026;
+/** 피리의 올해 목표 거리(오늘 화면 "곧 받을 것"과 같은 이야기). 없으면 null. */
+export const LOG_YEAR_GOAL_KM: number | null = 1300;
 
 export type RunType = "easy" | "tempo" | "long" | "recovery" | "test";
 /** 기록이 어디서 왔는지: 워치만 · 로봄(휴대폰)만 · 둘을 하나로 합침. */

@@ -112,7 +112,7 @@ export function RunMap({
     try {
       map = new maps.Map(canvas, mini
         ? { center: new maps.LatLng(37.55, 126.91), zoom: 14, draggable: false, pinchZoom: false, scrollWheel: false, keyboardShortcuts: false, disableDoubleClickZoom: true, disableTwoFingerTapZoom: true, zoomControl: false, mapDataControl: false, scaleControl: false }
-        : { center: new maps.LatLng(37.55, 126.91), zoom: 14, scrollWheel: false, zoomControl: true, zoomControlOptions: { position: maps.Position?.RIGHT_CENTER ?? 6 }, mapDataControl: false, scaleControl: true });
+        : { center: new maps.LatLng(37.55, 126.91), zoom: 14, scrollWheel: false, zoomControl: true, zoomControlOptions: { position: maps.Position?.RIGHT_CENTER ?? 6 }, mapDataControl: false, scaleControl: false });
     } catch {
       queueMicrotask(() => setBroken(true));
       return;
@@ -146,10 +146,13 @@ export function RunMap({
       overlays.push(new maps.Marker({ position: L(start), map, zIndex: 50, clickable: false, icon: { content: mini ? html("lgn-dot", "", ' data-k="start"') : html("lgn-end lgn-end--below", "출발", ' data-k="start"'), anchor: mini ? new maps.Point(7, 7) : new maps.Point(24, -8) } }));
       overlays.push(new maps.Marker({ position: L(end), map, zIndex: 51, clickable: false, icon: { content: mini ? html("lgn-dot", "", ' data-k="end"') : html("lgn-end", "도착", ' data-k="end"'), anchor: mini ? new maps.Point(7, 7) : new maps.Point(24, 34) } }));
       kmRefs.current = [];
+      // 갔다 오기 길은 가는 길·오는 길 km 표시가 같은 자리에 겹친다 → 가는 길은 왼쪽 위, 오는 길은 오른쪽 아래로 조금 비켜 놓는다.
+      const outAndBack = haversine(path[0], path[path.length - 1]) < 80;
       for (let k = 1; k < km - HIDE_KM; k += 1) {
         const index = splits ? splits.findIndex((s) => Math.abs(s.to - k) < 1e-6) : -1;
-        const size = mini ? 16 : 24;
-        const marker = new maps.Marker({ position: L(geo.at(k)), map, zIndex: 40 + k, clickable: !mini && index >= 0, title: `${k}km`, icon: { content: html(mini ? "lgn-km lgn-km--mini" : "lgn-km", String(k)), anchor: new maps.Point(size / 2, size / 2) } });
+        const size = mini ? 18 : 24;
+        const shift = outAndBack ? (k <= km / 2 ? 1 : -1) * (mini ? 10 : 13) : 0;
+        const marker = new maps.Marker({ position: L(geo.at(k)), map, zIndex: 40 + k, clickable: !mini && index >= 0, title: `${k}km`, icon: { content: html(mini ? "lgn-km lgn-km--mini" : "lgn-km", String(k)), anchor: new maps.Point(size / 2 + shift, size / 2 + shift) } });
         if (!mini && index >= 0) maps.Event.addListener(marker, "click", () => pickRef.current?.(index));
         kmRefs.current.push(marker);
         overlays.push(marker);

@@ -19,7 +19,8 @@ async function render(routePath) {
 }
 const visibleHtml = (html) => html.replace(/<script(?![^>]*type="application\/ld\+json")[^>]*>[\s\S]*?<\/script>/g, "");
 const count = (haystack, needle) => haystack.split(needle).length - 1;
-const textOf = (html) => visibleHtml(html).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+// React 가 글자 사이에 넣는 <!-- --> 표시는 빈칸 없이 지운다.
+const textOf = (html) => visibleHtml(html).replace(/<!--[\s\S]*?-->/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
 
 test("기록 상세 주소는 예시 러너의 최근 기록 8개이고, 프리렌더에는 있고 사이트맵에는 없다", async () => {
   assert.deepEqual(logRoutes, [
@@ -47,9 +48,16 @@ test("기록 목록은 미리 보기 띠·요약·히트맵·거르기·표·연
   assert.equal(count(visible, "<h1"), 1);
   // 위 띠: 12월 12.2km · 2회 · 6:09, 올해 1,284km · 186회(보드 이야기와 같은 숫자)
   for (const value of ["12월 거리", "12.2", "107.4", "12월 달린 횟수", "12월 평균 페이스", "6:09", "2026 누적", "1,284", "186회"]) assert.ok(text.includes(value), `요약 ${value}`);
-  // 1년 히트맵(53주) + 태블릿 26주 + 휴대폰 12주
-  assert.equal(count(visible, 'class="lg-heat-svg"'), 3);
-  assert.ok(count(visible, 'class="lg-cell') >= 339, "히트맵 칸");
+  // 올해 달린 거리: 한 해 네모 격자 대신 12달 막대(진짜 버튼) + 이번 달 달력 + 그달 요약(24판 §40)
+  assert.doesNotMatch(visible, /lg-heat|lg-cell/, "53주 격자 없음");
+  assert.match(text, /올해 달린 거리/);
+  assert.equal(count(visible, 'class="lg-mbar"'), 12, "막대 12개");
+  assert.equal(count(visible, 'aria-pressed="true" aria-label="12월'), 1, "이번 달 막대가 골라져 있다");
+  assert.match(text, /12월 기록/);
+  assert.match(text, /12월 · 달린 날 2일 · 헬스 1일/);
+  assert.match(text, /지난달 같은 때보다/);
+  assert.match(visible, /href="\/log\/2026-12-03-tempo\/"[^>]*class="lg-cal-day"|class="lg-cal-day"[^>]*href="\/log\/2026-12-03-tempo\/"/, "달린 날은 그날 기록으로");
+  assert.ok(!/#5b8dff|var\(--blue\)/.test(await readFile(new URL("../components/log/YearCard.tsx", import.meta.url), "utf8")), "올해 카드에 파란색 없음");
   // 거르기: 종류·거리·기간·기기(워치·로봄), 파일 칩 없음
   for (const label of ["종류", "거리", "기간", "기기", "5km 아래", "10km 이상", "최근 5주", "워치", "로봄"]) assert.ok(text.includes(label), `거르기 ${label}`);
   assert.match(text, /기록 27 개/);
@@ -62,7 +70,7 @@ test("기록 목록은 미리 보기 띠·요약·히트맵·거르기·표·연
   assert.equal(count(visible, "ui-btn--primary"), 1);
   assert.match(visible, /href="\/log\/2026-12-03-tempo\/"[^>]*>자세히 보기/);
   assert.match(text, /지금 가져오기/);
-  assert.doesNotMatch(text, /기록 가져오기/);
+  assert.doesNotMatch(text, /기록 가져오기(?!·)/, "머리줄 코랄 \"기록 가져오기\" 없음");
   for (const banned of ["가오픈", "맛보기", "곧 열려요", "무료 체험"]) assert.ok(!text.includes(banned), banned);
 });
 

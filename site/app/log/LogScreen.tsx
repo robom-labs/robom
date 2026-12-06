@@ -5,9 +5,9 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { IconChevronDown, IconChevronRight, IconClose, IconDownload, IconSortArrow } from "@/components/icons";
 import { Connections } from "@/components/log/Connections";
-import { HeatLegend, Heatmap, dayText } from "@/components/log/Heatmap";
 import { IconGym, IconRobom, IconWatch } from "@/components/log/LogIcons";
 import { RunMap } from "@/components/log/RunMap";
+import { YearCard } from "@/components/log/YearCard";
 import { OverlayButton } from "@/components/shell";
 import { A, Chip, Segmented, buttonClass, toast } from "@/components/ui";
 import {
@@ -94,7 +94,6 @@ export function LogScreen() {
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
   const [sort, setSort] = useState<{ key: SortKey; dir: "asc" | "desc" }>({ key: "date", dir: "desc" });
   const [sel, setSel] = useState<string>("r1");
-  const [heatDay, setHeatDay] = useState<number | null>(null);
   const [more, setMore] = useState(false);
   const [sheet, setSheet] = useState(false);
   const sheetRef = useRef<HTMLDialogElement>(null);
@@ -124,13 +123,7 @@ export function LogScreen() {
 
   const pick = (id: string) => {
     setSel(id);
-    setHeatDay(null);
     if (window.matchMedia("(max-width: 1099px)").matches) setSheet(true);
-  };
-  const pickDay = (day: number) => {
-    setHeatDay(day);
-    const entry = LOG_ENTRIES.filter((e) => dayOf(e.date) === day).sort((a, b) => order(b) - order(a))[0];
-    if (entry && rows.includes(entry)) setSel(entry.id);
   };
   const setFilter = (key: keyof Filters, value: string) => { setFilters({ ...filters, [key]: value }); setMore(false); };
   const sortBy = (key: SortKey) => setSort(sort.key === key ? { key, dir: sort.dir === "asc" ? "desc" : "asc" } : { key, dir: key === "pace" || key === "name" ? "asc" : "desc" });
@@ -155,9 +148,6 @@ export function LogScreen() {
     if (gyms) parts.push(`헬스 ${gyms}회`);
     return { name: WEEK_NAMES[(THIS_MONDAY - monday) / 7] ?? "", range: `${am}.${ad} – ${bm}.${bd}`, sum: parts.join(" · ") };
   };
-  const heatSelected = heatDay ?? (selected ? dayOf(selected.date) : null);
-  const heatText = heatSelected == null ? "날짜를 눌러 보세요" : heatDay == null && selected ? dayText(heatSelected, isRun(selected) ? `${selected.name} ${selected.km.toFixed(1)}km` : selected.name) : dayText(heatSelected);
-
   const s = LOG_SUMMARY;
   return (
     <div className="lg">
@@ -172,24 +162,18 @@ export function LogScreen() {
         </div>
       </header>
 
-      {/* T2·T3 이번 달 요약 + 1년 히트맵 */}
-      <section className="ui-card lg-top" aria-label="12월 요약과 1년 기록">
+      {/* T2 이번 달 요약 */}
+      <section className="ui-card lg-top" aria-label="12월 요약">
         <dl className="lg-stats">
           <div><dt>12월 거리</dt><dd><b className="num">{s.month.km.toFixed(1)}</b><small>km</small></dd><dd className="lg-stat-cmp">11월 {s.prev.km.toFixed(1)}km</dd></div>
           <div><dt>12월 달린 횟수</dt><dd><b className="num">{s.month.runs}</b><small>회</small></dd><dd className="lg-stat-cmp">헬스 {s.month.gyms}회 · {s.month.time}</dd></div>
           <div><dt>12월 평균 페이스</dt><dd><b className="num">{s.month.pace}</b><small>/km</small></dd><dd className="lg-stat-cmp">11월 {s.prev.pace}</dd></div>
           <div><dt>2026 누적</dt><dd><b className="num">{Math.round(s.year.km).toLocaleString("ko-KR")}</b><small>km</small></dd><dd className="lg-stat-cmp">{s.year.runs}회 · {s.year.hours}시간</dd></div>
         </dl>
-        <div className="lg-heat">
-          <div className="lg-heat-53"><Heatmap weeks={53} selectedDay={heatSelected} onPick={pickDay} /></div>
-          <div className="lg-heat-26"><Heatmap weeks={26} selectedDay={heatSelected} onPick={pickDay} /></div>
-          <div className="lg-heat-12"><Heatmap weeks={12} selectedDay={heatSelected} onPick={pickDay} /></div>
-          <div className="lg-heat-foot">
-            <HeatLegend />
-            <span className="lg-heat-pick" aria-live="polite"><i aria-hidden="true" />{heatText}</span>
-          </div>
-        </div>
       </section>
+
+      {/* T3 올해 달린 거리: 12달 막대 + 고른 달 달력(24판 §40) */}
+      <YearCard onPickRun={(id) => { if (tab === "stats") setTabHash("list"); setFilters(DEFAULT_FILTERS); setMore(true); pick(id); }} />
 
       {tab === "stats" ? <LogAnalysis selectedId={selected && isRun(selected) ? selected.id : "r1"} onSelect={(id) => setSel(id)} /> : (
         <>
