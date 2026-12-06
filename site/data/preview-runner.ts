@@ -1,5 +1,7 @@
 // 미리 보기용 러너 "피리"의 이야기. 디자인 보드와 같은 숫자를 쓴다. 진짜 회원 자료가 아니다.
 // 새 앱이 나오면 이 파일 대신 로그인한 사람의 자료를 읽는다. 화면에는 늘 "미리 보기" 띠를 함께 보여 준다.
+// 날짜는 lib/preview-clock(미리 보기 하나의 시계), 이번 주 숫자·시즌·D-day 는 lib/preview-story 하나에서 계산한다.
+import { PREVIEW_DAY, PREVIEW_TODAY, previewDaysUntil } from "../lib/preview-clock";
 export const PREVIEW_NOTICE = "미리 보기 · 새 앱이 나오면 내 기록으로 바뀌어요";
 
 export const previewRunner = {
@@ -12,8 +14,8 @@ export const previewRunner = {
   tier: { running: "중급", strength: "중급", toNext: "고급까지 2:10" },
   best10k: "52:10",
   paces: { easy: "6:20~6:50", tempo: "5:25~5:35", interval1k: "4:45", half: "5:27", race10k: "5:13" },
-  /** 보드의 '오늘'. 미리 보기 화면의 날짜 글자는 이 값을 쓴다. */
-  today: { date: "2026-12-05", weekday: "토", clock: "오후 2:10", temp: 6, feel: 3, score: 74, bestWindow: "오후 4~6시", bestScore: 87 },
+  /** 미리 보기 속 '오늘'(lib/preview-clock). 미리 보기 화면의 날짜 글자는 이 값을 쓴다. */
+  today: { date: PREVIEW_TODAY, weekday: PREVIEW_DAY.weekday, clock: "오후 2:10", temp: 6, feel: 3, score: 74, bestWindow: "오후 4~6시", bestScore: 87 },
   plan: {
     name: "10K 50분 깨기",
     week: 4,
@@ -23,25 +25,30 @@ export const previewRunner = {
     todaySession: { name: "롱런", minutes: 90, pace: "6:20~6:50" },
   },
   strengthProgram: { name: "러너 엉덩이 6주", week: 3, weeks: 6, perWeek: 2 },
+  /** 이번 주(4주차). 토요일 롱런을 오늘(일)로 옮기고 회복런은 건너뜀(data/plan 의 PAST_MOVES·PAST_SKIPS 와 같은 이야기). */
   week: [
     { day: "월", date: "2026-11-30", title: "헬스 A", state: "done" },
     { day: "화", date: "2026-12-01", title: "이지런 40분", state: "done" },
-    { day: "수", date: "2026-12-02", title: "헬스 B", state: "done" },
+    { day: "수", date: "2026-12-02", title: "쉼", state: "rest" },
     { day: "목", date: "2026-12-03", title: "템포런 35분", state: "done" },
     { day: "금", date: "2026-12-04", title: "쉼", state: "rest" },
-    { day: "토", date: "2026-12-05", title: "롱런 90분", state: "today" },
-    { day: "일", date: "2026-12-06", title: "회복런 30분", state: "upcoming" },
+    { day: "토", date: "2026-12-05", title: "옮김", state: "rest" },
+    { day: "일", date: "2026-12-06", title: "롱런 90분", state: "today" },
   ] as const,
   /** 미리 보기 속 '내 대회'. 보드의 예시이며, 공식 날짜는 대회 자료(data/races.json)를 따른다. */
-  myRace: { raceId: "ahn-jung-geun-peace-marathon", name: "제15회 안중근 평화 마라톤", distance: "하프", date: "2027-03-07", startTime: "08:00", venue: "여의도한강공원 물빛광장", dday: 92, goal: "1:55:00", forecast: "1:55:30" },
-  season: { name: "겨울", km: 26, goalKm: 200 },
+  myRace: { raceId: "ahn-jung-geun-peace-marathon", name: "제15회 안중근 평화 마라톤", distance: "하프", date: "2027-03-07", startTime: "08:00", venue: "여의도한강공원 물빛광장", dday: previewDaysUntil("2027-03-07"), goal: "1:55:00", forecast: "1:55:30" },
+  /** 겨울 시즌 이름·목표. 달린 거리는 lib/preview-story 의 PREVIEW_SEASON(플랜 기록에서 계산, 12.2km). */
+  season: { name: "겨울", goalKm: 200 },
   year: { km: 1284, goalKm: 1300 },
   /** 미리 보기 속 대회 접수 알림(3개 한도 중). 진짜 대회 id. */
-  raceAlerts: ["ahn-jung-geun-peace-marathon"] as readonly string[],
+  raceAlerts: ["ahn-jung-geun-peace-marathon", "chuncheon-soyanggang-marathon"] as readonly string[],
+  /** 미리 보기 속 들어가 있는 톡방(3개 한도 중 2개). 모임·톡방·설정이 같은 값(data/meet-preview 가 다시 내보냄). */
+  chatRooms: ["mapo-hangang", "hapjeong-dawn"] as readonly string[],
   streakWeeks: 6,
-  /** 오늘 화면 미리 보기: 요일마다 할 일(이번 주 4주차 · 다음 주 5주차). 진짜 오늘 요일에 맞춰 보여 준다. */
+  /** 오늘 화면 미리 보기: 요일마다 할 일(이번 주 4주차 · 다음 주 5주차). 미리 보기 시계의 요일에 맞춰 보여 준다.
+   *  이번 주 토요일 롱런은 일요일(오늘)로 옮김("moved"), 회복런은 건너뜀. */
   plan2: {
-    thisWeek: ["gymA", "easy+gymB", "rest", "tempo", "rest", "long", "recovery"],
+    thisWeek: ["gymA", "easy+gymB", "rest", "tempo", "rest", "moved", "long"],
     nextWeek: ["gymA", "easy+gymB", "rest", "interval", "rest", "long*", "recovery"],
   },
   phone: "갤럭시 S24",
@@ -50,7 +57,7 @@ export const previewRunner = {
 
 export type PreviewRunner = typeof previewRunner;
 
-export type SessionKind = "long" | "easy" | "tempo" | "interval" | "recovery" | "gymA" | "gymB" | "rest";
+export type SessionKind = "long" | "easy" | "tempo" | "interval" | "recovery" | "gymA" | "gymB" | "rest" | "moved";
 export type Session = {
   kind: SessionKind;
   title: string;
@@ -76,6 +83,8 @@ export const SESSIONS: Record<SessionKind, Session> = {
   gymA: { kind: "gymA", title: "헬스 A 25분", short: "헬스 A\n25분", run: false, minutes: 25, segs: [{ label: "준비 5분", min: 5, tone: "warm" }, { label: "엉덩이·다리 15분", min: 15, tone: "gym" }, { label: "스트레칭 5분", min: 5, tone: "cool" }], coach: "러너 엉덩이 6주 · 3주차예요. 무게보다 바른 자세가 먼저예요.", tail: "단백질 한 끼 · 달리기 쉬는 날" },
   gymB: { kind: "gymB", title: "헬스 B 25분", short: "헬스 B\n25분", run: false, minutes: 25, segs: [{ label: "준비 5분", min: 5, tone: "warm" }, { label: "코어 15분", min: 15, tone: "gym" }, { label: "스트레칭 5분", min: 5, tone: "cool" }], coach: "코어가 단단하면 오래 달려도 자세가 안 무너져요.", tail: "단백질 한 끼" },
   rest: { kind: "rest", title: "쉬는 날", short: "쉼", run: false, minutes: 0, segs: [], coach: "쉬는 것도 훈련이에요. 가볍게 걷거나 스트레칭만 해요.", tail: "물 넉넉히 · 일찍 자기" },
+  /** 훈련을 다른 날로 옮긴 날(쉬는 날처럼 보이고 칸에는 "옮김"). */
+  moved: { kind: "rest", title: "롱런 옮김", short: "옮김", run: false, minutes: 0, segs: [], coach: "롱런은 다음 날로 옮김.", tail: "물 넉넉히 · 일찍 자기" },
 };
 
 /** 비 오는 날 바꿔 주는 실내 훈련. */

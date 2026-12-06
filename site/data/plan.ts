@@ -2,11 +2,14 @@
 // 진짜 회원 자료가 아니다. 새 앱이 나오면 로그인한 사람의 플랜으로 바뀐다. 이름·주차·내 대회는 preview-runner 를 따른다.
 import type { GoalKey } from "./plan-maker";
 import { previewRunner } from "./preview-runner";
+import { PREVIEW_DAY, PREVIEW_TODAY } from "../lib/preview-clock";
 
 export const DAY_NAMES = ["월", "화", "수", "목", "금", "토", "일"] as const;
 
-/** 미리 보기의 오늘(보드와 같은 12월 5일 토요일). 날짜에 따라 화면이 흔들리지 않게 고정한다. */
-export const PLAN_TODAY = previewRunner.today.date;
+/** 미리 보기의 오늘(lib/preview-clock 하나의 시계, 12월 6일 일요일). 날짜에 따라 화면이 흔들리지 않게 고정한다. */
+export const PLAN_TODAY = PREVIEW_TODAY;
+/** 오늘의 요일 번호(월 = 0). */
+export const PLAN_TODAY_DAY = PREVIEW_DAY.dow;
 /** 1주차 월요일. */
 export const PLAN_START = "2026-11-09";
 export const PLAN_WEEKS = previewRunner.plan.weeks;
@@ -54,9 +57,10 @@ const ROWS: Row[][] = [
 export const SESSIONS: readonly PlanSession[] = ROWS.flatMap((rows, index) => rows.map(([day, kind, min, km, extra]) => ({ week: index + 1, day, kind, min, km, ...extra })));
 export const sessionKey = (session: Pick<PlanSession, "week" | "day">) => `${session.week}-${session.day}`;
 
-/** 이미 지나간 일: 2주차는 목요일 10K 측정을 금요일에, 토요일 롱런을 일요일에 달렸고 회복런은 건너뛰었다. */
-export const PAST_MOVES: Readonly<Record<string, number>> = { "2-3": 4, "2-5": 6, "2-6": 5 };
-export const PAST_SKIPS: readonly string[] = ["2-6"];
+/** 이미 정한 일: 2주차는 목요일 10K 측정을 금요일에, 토요일 롱런을 일요일에 달렸고 회복런은 건너뛰었다.
+ *  4주차(이번 주)도 토요일 롱런을 오늘(일)로 옮기고 회복런은 건너뜀. */
+export const PAST_MOVES: Readonly<Record<string, number>> = { "2-3": 4, "2-5": 6, "2-6": 5, "4-5": 6, "4-6": 5 };
+export const PAST_SKIPS: readonly string[] = ["2-6", "4-6"];
 
 export type Phase = { key: "base" | "speed" | "race" | "taper"; name: string; from: number; to: number };
 export const PHASES: readonly Phase[] = [
