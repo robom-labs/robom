@@ -4,7 +4,6 @@
 import { useEffect, useState } from "react";
 import { A } from "@/components/ui";
 import { GARMIN_CALLBACK_PATH, exchangeGarminCode, readGarminCallback } from "@/lib/insights/connect";
-import "./insights.css";
 
 type View = "checking" | "done" | "denied" | "expired" | "pending";
 const TEXT: Record<View, [string, string]> = {
@@ -32,9 +31,9 @@ export function GarminCallback() {
   }, []);
   const [title, sub] = TEXT[view];
   return (
-    <section className="ui-card ins-gcb" aria-live="polite">
-      <h1 id="page-title">{title}</h1>
-      <p>{sub}</p>
+    <section className="ui-card" aria-live="polite" style={{ display: "grid", justifyItems: "start", gap: 12, maxWidth: 560, margin: "40px auto", padding: 32 }}>
+      <h1 id="page-title" style={{ fontSize: 26, fontWeight: 900 }}>{title}</h1>
+      <p className="ui-meta" style={{ fontSize: 15 }}>{sub}</p>
       <A className="ui-btn ui-btn--secondary" href="/settings/#connect">기록·연결 설정</A>
     </section>
   );

@@ -7,7 +7,6 @@ import { toast } from "@/components/ui";
 import { openInsightTaste } from "./state";
 import { useUnlocked } from "./Premium";
 import { useInsights } from "./state";
-import "./insights.css";
 
 const TONE: Record<ReadinessLevel, string> = { 좋음: "good", 보통: "mid", "쉬어 가기": "low" };
 

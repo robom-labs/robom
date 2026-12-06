@@ -4,7 +4,6 @@ import { clockText, paceText, rangeText } from "@/lib/insights/format";
 import { roundFor } from "@/lib/insights/predict";
 import { LockedBody, PremiumState } from "./Premium";
 import { useInsights, useInsightsSource } from "./state";
-import "./insights.css";
 
 export function MyRaceForecast({ raceId }: { raceId: string }) {
   const src = useInsightsSource();

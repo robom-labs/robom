@@ -16,7 +16,6 @@ import type { Insights } from "@/lib/insights/build";
 import { InsightCard, LockedBody, PremiumState } from "./Premium";
 import { Meter, RangeBar, Spark } from "./charts";
 import { useInsights, useInsightsSource } from "./state";
-import "./insights.css";
 
 export const md = (iso: string) => `${+iso.slice(5, 7)}월 ${+iso.slice(8, 10)}일`;
 const dot = (iso: string) => `${+iso.slice(5, 7)}.${+iso.slice(8, 10)}`;

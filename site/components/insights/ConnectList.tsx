@@ -10,7 +10,6 @@ import { GARMIN_CLIENT_ID, disconnectGarmin, lastSyncText, startGarminConnect } 
 import type { DeviceKind, DeviceLink } from "@/lib/insights/types";
 import { PREMIUM_NOTIFY } from "@/lib/site";
 import { useInsightsSource } from "./state";
-import "./insights.css";
 
 const ICONS: Record<Exclude<DeviceKind, "robom">, string> = {
   galaxy: "M8 6.5h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM9 6.5l.8-3.5h4.4l.8 3.5M9 17.5l.8 3.5h4.4l.8-3.5M12 10v2.3l1.4 1",

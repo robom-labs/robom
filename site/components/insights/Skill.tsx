@@ -6,7 +6,6 @@ import { clockText, rangeText } from "@/lib/insights/format";
 import { roundFor } from "@/lib/insights/predict";
 import { LockedBody, PremiumState } from "./Premium";
 import { useInsights } from "./state";
-import "./insights.css";
 
 const GROUP = { "5k": "5k", "10k": "10k", half: "half", full: "full" } as const;
 

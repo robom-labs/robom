@@ -13,7 +13,6 @@ import type { RunMetrics } from "@/lib/insights/types";
 import { LockedBody, PremiumState } from "./Premium";
 import { Spark } from "./charts";
 import { useInsights, useInsightsSource } from "./state";
-import "./insights.css";
 
 const KIND_FIX_SUB = "보폭은 그대로 · 발은 몸 바로 아래";
 

@@ -2,6 +2,8 @@
 // 지금은 예시 러너 피리의 미리 보기 자료만 계산한다. 로그인한 사람의 자료는 s4-live 의 자료 층이
 // InsightsSource 를 채워 setInsightsSource() 로 넘기면 같은 화면이 그 자료로 다시 그려진다.
 import { useSyncExternalStore } from "react";
+// 분석 화면 모양은 이 모듈 하나에서만 부른다(여러 곳에서 부르면 CSS 만 든 빈 조각이 생겨 빌드가 없는 파일을 가리킨다).
+import "./insights.css";
 import { insightsPreview } from "@/data/insights-preview";
 import { buildInsights, type Insights } from "@/lib/insights/build";
 import type { InsightsSource } from "@/lib/insights/types";
