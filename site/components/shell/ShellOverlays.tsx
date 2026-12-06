@@ -8,6 +8,7 @@ import type { SearchItem } from "@/data/search-index";
 import { setRegion, useRegion } from "@/lib/region-store";
 import { INSTALL_QR_SRC, INSTALL_URL, PLAY_URL } from "@/lib/site";
 import { IconExternal, IconPhone, IconPlaces, IconRaces, IconSearch, IconTrain } from "../icons";
+import { NavIcon } from "../nav-icons";
 import { A } from "../ui/A";
 import { Modal } from "../ui/Modal";
 import { toast, Toaster } from "../ui/Toast";
@@ -163,7 +164,7 @@ export function ShellOverlays({ active, variant = "app" }: { active?: NavKey; va
   }, []);
 
   const close = () => setOverlay(null);
-  const moreItems = NAV_ALL.filter((item) => !NAV_TABS.includes(item.key)).map((item) => ({ key: item.key, label: item.label, href: item.href, icon: <item.Icon size={20} /> }));
+  const moreItems = NAV_ALL.filter((item) => !NAV_TABS.includes(item.key)).map((item) => ({ key: item.key, label: item.label, href: item.href, icon: <NavIcon name={item.icon} on={item.key === active} size={22} /> }));
 
   return (
     <>

@@ -1,27 +1,23 @@
-// 메뉴 한곳 정의. 왼쪽 메뉴·아이콘 줄·아래 탭·더보기가 모두 이 목록을 쓴다(순서와 아이콘은 보드 PcSide 와 같다).
-import type { ComponentType } from "react";
-import { IconHelp, IconLog, IconMe, IconMeet, IconPlaces, IconPlan, IconPremium, IconRaces, IconSettings, IconToday, IconTrain, type IconProps } from "../icons";
+// 메뉴 한곳 정의. 왼쪽 메뉴·아이콘 줄·아래 탭·더보기가 모두 이 목록을 쓴다(묶음·순서·아이콘은 24판 보드 PcSide·TabBar 와 같다).
+import type { NavIconName } from "../nav-icons";
 
 export type NavKey = "today" | "log" | "train" | "plan" | "races" | "places" | "meet" | "me" | "premium" | "help" | "settings";
-export type NavItem = { key: NavKey; label: string; href: string; Icon: ComponentType<IconProps> };
+export type NavItem = { key: NavKey; label: string; href: string; icon: NavIconName };
+export type NavGroup = { label: string; items: readonly NavItem[] };
 
-export const NAV_MAIN: readonly NavItem[] = [
-  { key: "today", label: "오늘", href: "/today/", Icon: IconToday },
-  { key: "log", label: "기록", href: "/log/", Icon: IconLog },
-  { key: "train", label: "훈련", href: "/train/", Icon: IconTrain },
-  { key: "plan", label: "플랜", href: "/plan/", Icon: IconPlan },
-  { key: "races", label: "대회", href: "/races/", Icon: IconRaces },
-  { key: "places", label: "장소", href: "/places/", Icon: IconPlaces },
-  { key: "meet", label: "모임", href: "/meet/", Icon: IconMeet },
+const item = (key: NavKey, label: string, href: string): NavItem => ({ key, label, href, icon: key });
+
+/** 왼쪽 메뉴 묶음: 달리기 / 대회·사람 / 나. */
+export const NAV_GROUPS: readonly NavGroup[] = [
+  { label: "달리기", items: [item("today", "오늘", "/today/"), item("log", "기록", "/log/"), item("train", "훈련", "/train/"), item("plan", "플랜", "/plan/")] },
+  { label: "대회·사람", items: [item("races", "대회", "/races/"), item("places", "장소", "/places/"), item("meet", "모임", "/meet/")] },
+  { label: "나", items: [item("me", "내 정보", "/me/"), item("premium", "프리미엄", "/premium/"), item("help", "고객센터", "/help/"), item("settings", "설정", "/settings/")] },
 ];
 
-export const NAV_SUB: readonly NavItem[] = [
-  { key: "me", label: "내 정보", href: "/me/", Icon: IconMe },
-  { key: "premium", label: "프리미엄", href: "/premium/", Icon: IconPremium },
-  { key: "help", label: "고객센터", href: "/help/", Icon: IconHelp },
-  { key: "settings", label: "설정", href: "/settings/", Icon: IconSettings },
-];
+export const NAV_ALL: readonly NavItem[] = NAV_GROUPS.flatMap((group) => group.items);
+/** 예전 이름(앞 두 묶음 / 나). */
+export const NAV_MAIN: readonly NavItem[] = NAV_GROUPS.slice(0, 2).flatMap((group) => group.items);
+export const NAV_SUB: readonly NavItem[] = NAV_GROUPS[2].items;
 
-/** 휴대폰 아래 탭 5개(앱과 같은 순서). 나머지는 "더보기"에 둔다. */
+/** 휴대폰 아래 탭 5개(앱과 같은 순서: 오늘·대회·훈련·플랜·모임). 나머지는 "더보기"에 둔다. */
 export const NAV_TABS: readonly NavKey[] = ["today", "races", "train", "plan", "meet"];
-export const NAV_ALL: readonly NavItem[] = [...NAV_MAIN, ...NAV_SUB];

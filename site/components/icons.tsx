@@ -1,5 +1,6 @@
-// 선 아이콘 모음(1.8px, 둥근 끝). 메뉴 아이콘은 디자인 보드 PcSide·PcTop 과 같은 그림이다. 이모지는 쓰지 않는다.
+// 선 아이콘 모음(둥근 끝). 메뉴·윗줄 아이콘은 24판 한 벌(nav-icons.tsx)과 같은 그림이다. 이모지는 쓰지 않는다.
 import type { ReactNode, SVGProps } from "react";
+import { NavIcon, UtilIcon, type NavIconName, type UtilIconName } from "./nav-icons";
 
 export type IconProps = Omit<SVGProps<SVGSVGElement>, "children"> & { size?: number };
 
@@ -13,24 +14,34 @@ function make(children: ReactNode) {
   };
 }
 
-// ── 메뉴(PcSide) ──
-export const IconToday = make(<><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" /></>);
-export const IconLog = make(<><path d="M4 19.5h16" /><rect x="5.5" y="11" width="3" height="6" rx="1" /><rect x="10.5" y="6" width="3" height="11" rx="1" /><rect x="15.5" y="9" width="3" height="8" rx="1" /></>);
-export const IconTrain = make(<><circle cx="12" cy="13" r="7.5" /><path d="M12 13V8.8M9.5 2.8h5M18.2 6.6l1.5-1.5" /></>);
-export const IconPlan = make(<><rect x="3.5" y="5" width="17" height="15.5" rx="3" /><path d="M3.5 10h17M8 3v4M16 3v4M8 14.5l2.4 2.4 4.6-4.6" /></>);
-export const IconRaces = make(<path d="M6 21V4M6 4.5c3-1.6 5 1.6 8 0s4-.6 4-.6v8.6s-1 -1-4 .6-5-1.6-8 0" />);
-export const IconPlaces = make(<><path d="M12 21.5s7-6.2 7-11.5a7 7 0 1 0-14 0c0 5.3 7 11.5 7 11.5z" /><circle cx="12" cy="10" r="2.6" /></>);
-export const IconMeet = make(<><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 3.8V16H6.5A2.5 2.5 0 0 1 4 13.5z" /><path d="M8.5 9h7M8.5 12h4.5" /></>);
-export const IconMe = make(<><circle cx="12" cy="8.5" r="4" /><path d="M4.5 20.5c.8-4 3.8-6 7.5-6s6.7 2 7.5 6" /></>);
-export const IconPremium = make(<path d="M12 3.2l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.5l6-.8z" />);
-export const IconHelp = make(<><circle cx="12" cy="12" r="9" /><path d="M9.4 9.3a2.7 2.7 0 1 1 3.9 2.4c-.8.5-1.3 1-1.3 2M12 17.2v.1" /></>);
-export const IconSettings = make(<><circle cx="12" cy="12" r="3.2" /><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.5-2-3.5-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.6 7.6 0 0 0 7 6.5l-2.4-1-2 3.5 2 1.5a7.6 7.6 0 0 0 0 3l-2 1.5 2 3.5 2.4-1a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.4 1 2-3.5z" /></>);
-
-// ── 윗줄(PcTop) ──
-export const IconSearch = make(<><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></>);
-export const IconBell = make(<><path d="M6 16.5V11a6 6 0 1 1 12 0v5.5l1.5 2h-15z" /><path d="M10 20.5a2.2 2.2 0 0 0 4 0" /></>);
-export const IconPin = IconPlaces;
-export const IconStar = IconPremium;
+// ── 메뉴·윗줄: 24판 한 벌(components/nav-icons.tsx)을 그대로 쓴다. 쪽 안에서는 꺼진(선) 그림이다. ──
+function fromNav(name: NavIconName) {
+  return function Icon({ size = 20, strokeWidth, className }: IconProps) {
+    return <NavIcon name={name} size={size} strokeWidth={typeof strokeWidth === "number" ? strokeWidth : 1.75} className={className} />;
+  };
+}
+function fromUtil(name: UtilIconName) {
+  return function Icon({ size = 20, strokeWidth, className }: IconProps) {
+    return <UtilIcon name={name} size={size} strokeWidth={typeof strokeWidth === "number" ? strokeWidth : 1.75} className={className} />;
+  };
+}
+export const IconToday = fromNav("today");
+export const IconLog = fromNav("log");
+export const IconTrain = fromNav("train");
+export const IconPlan = fromNav("plan");
+export const IconRaces = fromNav("races");
+export const IconPlaces = fromNav("places");
+export const IconMeet = fromNav("meet");
+export const IconMe = fromNav("me");
+export const IconPremium = fromNav("premium");
+export const IconHelp = fromNav("help");
+export const IconSettings = fromNav("settings");
+export const IconSearch = fromUtil("search");
+export const IconBell = fromUtil("bell");
+export const IconPin = fromUtil("pin");
+export const IconRain = fromUtil("rain");
+export const IconSun = fromUtil("sun");
+export const IconStar = make(<path d="M12 3.2l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.5l6-.8z" />);
 
 // ── 그 밖 ──
 export const IconClose = make(<path d="M6 6l12 12M18 6L6 18" />);

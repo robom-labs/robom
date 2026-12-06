@@ -132,3 +132,15 @@ export function reasonChips(hour: ScoredHour) {
   const words = [hour.capWhy, ...hour.cuts.map((item) => item.why)].filter(Boolean).map((why) => SHORT_WHY[why] ?? why);
   return [...new Set(words)].slice(0, 3);
 }
+
+/** 비가 오는 시간인지(점수 규칙과 같은 기준: 비 0.3mm 이상이거나 확률 60% 이상). */
+export const isWet = (hour: Pick<HourWeather, "rain" | "pop">) => hour.rain >= 0.3 || hour.pop >= 60;
+
+/** 지금부터 오늘 안에 비가 오는 첫 때. 비 소식이 없으면 null. 윗줄의 비 칩이 쓴다. */
+export function rainAhead(view: TodayView) {
+  const hit = view.hours.find((hour) => hour.hour >= view.now.hour && isWet(hour));
+  if (!hit) return null;
+  const now = hit.hour === view.now.hour;
+  const clock = `${hit.hour < 12 ? "오전" : "오후"} ${hit.hour % 12 || 12}시`;
+  return { hour: hit.hour, pop: hit.pop, now, short: now ? "지금 비" : `비 ${clock}부터`, tiny: now ? "지금 비" : `${hit.hour % 12 || 12}시 비`, spoken: now ? `지금 비가 와요(확률 ${hit.pop}%)` : `${clock}부터 비 소식(확률 ${hit.pop}%)` };
+}

@@ -1,22 +1,24 @@
-// 앱 틀: 왼쪽 메뉴(≥1200) · 아이콘 줄(768–1199) · 아래 탭(<768) + 윗줄 + 본문.
+// 앱 틀: 왼쪽 메뉴(≥1200) · 아이콘 줄(768–1199) · 아래 탭(<768) + 윗줄 + 본문. 24판 보드 PcSide·PcTop·TabBar 를 따른다.
 // 쓰는 법: <AppShell active="races">…</AppShell>   회원 화면(미리 보기)은 preview 를 켠다.
 /* eslint-disable @next/next/no-img-element -- 빌드 때 만든 고정 크기 QR SVG 라 이미지 런타임이 필요 없다. */
 import type { ReactNode } from "react";
 import { SITE_BUILD_SHA, SITE_VERSION } from "@/app/app-data";
-import { INSTALL_QR_SRC, SUPPORT_EMAIL } from "@/lib/site";
+import { INSTALL_QR_SRC, PREMIUM_STATUS_SHORT, SUPPORT_EMAIL } from "@/lib/site";
 import { Wordmark } from "../brand/Wordmark";
-import { IconBell, IconMe, IconMore, IconPhone, IconPremium, IconSearch } from "../icons";
+import { IconChevronRight, IconMore } from "../icons";
+import { NavIcon, UtilIcon } from "../nav-icons";
 import { A } from "../ui/A";
-import { NAV_ALL, NAV_MAIN, NAV_SUB, NAV_TABS, type NavItem, type NavKey } from "./nav";
+import { NAV_ALL, NAV_GROUPS, NAV_TABS, type NavItem, type NavKey } from "./nav";
 import { NoticeButton, OverlayButton, ShortcutHint } from "./OverlayButton";
 import { PreviewBanner } from "./PreviewBanner";
 import { RegionPill } from "./RegionPill";
 import { ShellOverlays } from "./ShellOverlays";
 
 function NavLink({ item, active }: { item: NavItem; active: NavKey }) {
+  const on = item.key === active;
   return (
-    <A className="sh-it" href={item.href} aria-current={item.key === active ? "page" : undefined}>
-      <item.Icon size={20} /><span>{item.label}</span>
+    <A className="sh-it" href={item.href} aria-current={on ? "page" : undefined}>
+      <span className="sh-ic"><NavIcon name={item.icon} on={on} size={22} /></span><span className="sh-lb">{item.label}</span>
     </A>
   );
 }
@@ -45,35 +47,37 @@ export function AppShell({ active, children, preview = false, bleed = false }: {
           <Wordmark className="wm-rail" width={58} title={null} />
           <small>러닝 코치</small>
         </A>
-        <nav className="sh-nav" aria-label="주 메뉴">
-          {NAV_MAIN.map((item) => <NavLink key={item.key} item={item} active={active} />)}
-        </nav>
-        <div className="sh-sep" />
-        <nav className="sh-nav" aria-label="내 정보와 도움말">
-          {NAV_SUB.map((item) => <NavLink key={item.key} item={item} active={active} />)}
-        </nav>
-        <div className="sh-grow" />
-        <OverlayButton overlay="phone" className="sh-phone" aria-label="휴대폰에서 달리기: QR 보기">
-          <img src={INSTALL_QR_SRC} alt="" width={54} height={54} />
-          <IconPhone size={20} />
-          <span className="sh-phone-text"><b className="long">휴대폰에서 달리기</b><b className="short">휴대폰</b><small>타이머·목소리 코치는 앱에서</small></span>
-        </OverlayButton>
-        <A className="sh-who" href="/login/">
-          <span className="sh-who-ava"><IconMe size={20} /></span>
-          <span><b>로그인</b><small>새 앱과 함께 열려요</small></span>
-        </A>
+        <div className="sh-scroll">
+          {NAV_GROUPS.map((group) => (
+            <nav key={group.label} className="sh-grp" aria-label={group.label}>
+              <div className="sh-cap" aria-hidden="true">{group.label}</div>
+              {group.items.map((item) => <NavLink key={item.key} item={item} active={active} />)}
+            </nav>
+          ))}
+        </div>
+        <div className="sh-sfoot">
+          <OverlayButton overlay="phone" className="sh-phone" aria-label="휴대폰에서 달리기: QR 보기">
+            <span className="sh-qr"><img src={INSTALL_QR_SRC} alt="" width={46} height={46} /></span>
+            <span className="sh-phone-ic"><UtilIcon name="phone" size={22} /></span>
+            <span className="sh-phone-text"><b className="long">휴대폰에서 달리기</b><b className="short">휴대폰</b><small>타이머·목소리 코치</small><em>QR로 앱 열기<IconChevronRight size={13} strokeWidth={2.4} /></em></span>
+          </OverlayButton>
+          <A className="sh-who" href="/login/">
+            <span className="sh-who-ava"><NavIcon name="me" size={22} /></span>
+            <span className="sh-who-t"><b>로그인</b><small>새 앱과 함께 열려요</small></span>
+          </A>
+        </div>
       </aside>
 
       <div className="sh-main">
         <header className="sh-top">
           <A className="sh-top-brand" href="/" aria-label="로봄 첫 화면"><Wordmark width={84} title={null} /></A>
           <OverlayButton overlay="search" className="sh-find" aria-label="대회·장소·훈련 찾기" aria-keyshortcuts="Meta+K Control+K">
-            <IconSearch size={18} /><span>대회·장소·훈련 찾기</span><ShortcutHint />
+            <UtilIcon name="search" size={18} /><span>대회·장소·훈련 찾기</span><ShortcutHint />
           </OverlayButton>
           <div className="sh-top-r">
             <RegionPill />
-            <NoticeButton className="ui-iconbtn sh-bell" message="알림은 새 로봄 앱에서 받을 수 있어요" aria-label="알림" title="알림"><IconBell size={19} /></NoticeButton>
-            <A className="sh-pm" href="/premium/"><IconPremium size={16} />프리미엄 보기</A>
+            <NoticeButton className="sh-bell" message="알림은 새 로봄 앱에서 받을 수 있어요" aria-label="알림" title="알림"><UtilIcon name="bell" size={19} /></NoticeButton>
+            <A className="sh-pm" href="/premium/" aria-label={`프리미엄 · ${PREMIUM_STATUS_SHORT}`}><NavIcon name="premium" on size={17} />프리미엄<span>{PREMIUM_STATUS_SHORT}</span></A>
           </div>
         </header>
         {preview && <PreviewBanner />}
@@ -82,10 +86,11 @@ export function AppShell({ active, children, preview = false, bleed = false }: {
       </div>
 
       <nav className="sh-tabs" aria-label="아래 메뉴">
-        {tabs.map((item) => (
-          <A key={item.key} href={item.href} aria-current={item.key === active ? "page" : undefined}><item.Icon size={22} />{item.label}</A>
-        ))}
-        <OverlayButton overlay="more" aria-label={inMore ? "더보기 (지금 화면 포함)" : "더보기"} style={inMore ? { color: "var(--coral-ink)", fontWeight: 900 } : undefined}><IconMore size={22} />더보기</OverlayButton>
+        {tabs.map((item) => {
+          const on = item.key === active;
+          return <A key={item.key} href={item.href} aria-current={on ? "page" : undefined}><span className="sh-tab-ic"><NavIcon name={item.icon} on={on} size={28} strokeWidth={2} /></span><span className="sh-tab-lb">{item.label}</span></A>;
+        })}
+        <OverlayButton overlay="more" aria-label={inMore ? "더보기 (지금 화면 포함)" : "더보기"} data-on={inMore || undefined}><span className="sh-tab-ic"><IconMore size={28} strokeWidth={2.4} /></span><span className="sh-tab-lb">더보기</span></OverlayButton>
       </nav>
       <ShellOverlays active={active} />
     </div>

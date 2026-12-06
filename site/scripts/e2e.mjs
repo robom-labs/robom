@@ -102,7 +102,7 @@ try {
     assert.equal(await storeButton.getAttribute("href"), "https://play.google.com/store/apps/details?id=kr.robom.runningbom", `${width}: 스토어 주소`);
     const storeBox = await storeButton.boundingBox();
     assert.ok(storeBox && storeBox.height >= 48 && storeBox.y < Math.max(height, 620), `${width}: 스토어 버튼이 첫 화면 안에 있고 48px 이상`);
-    // 러닝 점수 맛보기는 고른 동네의 예보로 숫자를 채운다.
+    // 러닝 점수 미리 보기는 고른 동네의 예보로 숫자를 채운다.
     await page.waitForFunction(() => /^\d+$/.test(document.querySelector(".ld-score-num .num")?.textContent ?? ""));
     assert.equal(await page.locator(".ld-bars .ld-bar").count(), 24, `${width}: 시간별 점수 막대 24개`);
     assert.equal(await page.locator(".ld-races .rcard").count(), 6, `${width}: 다가오는 대회 6개`);
@@ -139,7 +139,19 @@ try {
       assert.equal(await tabItems.count(), 6, `${width}: 아래 탭 5개 + 더보기`);
       for (let index = 0; index < 6; index += 1) { const box = await tabItems.nth(index).boundingBox(); assert.ok(box && box.width >= 48 && box.height >= 48, `${width}: 아래 탭 ${index + 1} 터치 영역`); }
       assert.equal(await tabs.evaluate((element) => getComputedStyle(element).position), "fixed", `${width}: 아래 탭 고정`);
-      assert.equal(await tabs.locator('a[aria-current="page"]').innerText(), "대회", `${width}: 지금 탭`);
+      assert.equal((await tabs.locator('a[aria-current="page"]').innerText()).trim(), "대회", `${width}: 지금 탭`);
+      // 24판 §15: 아이콘 28px, 이름 12px 이상·굵게(꺼짐 600 #4a5668 / 켜짐 800 #c4361c).
+      const tabLook = await tabs.evaluate((element) => [...element.querySelectorAll("a, button")].map((item) => {
+        const label = getComputedStyle(item.querySelector(".sh-tab-lb"));
+        const icon = item.querySelector("svg").getBoundingClientRect();
+        return { on: item.getAttribute("aria-current") === "page", size: parseFloat(label.fontSize), weight: Number(label.fontWeight), color: label.color, icon: Math.round(icon.width) };
+      }));
+      for (const look of tabLook) {
+        assert.equal(look.icon, 28, `${width}: 탭 아이콘 28px`);
+        assert.ok(look.size >= 12, `${width}: 탭 글자 ${look.size}px`);
+        assert.equal(look.weight, look.on ? 800 : 600, `${width}: 탭 글자 굵기`);
+        assert.equal(look.color, look.on ? "rgb(196, 54, 28)" : "rgb(74, 86, 104)", `${width}: 탭 글자 색`);
+      }
     } else {
       const sideBox = await side.boundingBox();
       assert.equal(sideBox?.width, rail ? 76 : 248, `${width}: ${rail ? "아이콘 줄 76px" : "왼쪽 메뉴 248px"}`);
