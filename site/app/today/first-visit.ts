@@ -1,6 +1,9 @@
 "use client";
-// 처음 오늘: 가입 때 고른 목표(§15-3, 여러 개)로 플랜 고르기 3개 순서를 정한다. 가입 초안(robom:welcome-draft:v1:<id>)이 없으면 null(미리 보기 러너).
+// 처음 오늘: 가입 때 고른 목표(§15-3, 여러 개)로 플랜 고르기 3개 순서를 정한다.
+// 로그인한 회원은 서버에 저장된 답(get_signup_state 의 quiz.goals), 아니면 가입 초안(robom:welcome-draft:v1:<id>, answers.goals[]).
+// 둘 다 없으면 null(미리 보기 러너).
 import { useSyncExternalStore } from "react";
+import { useMemberView } from "@/components/auth/member";
 
 const PREFIX = "robom:welcome-draft:v1:";
 const noop = () => () => {};
@@ -21,7 +24,13 @@ function readGoals(): string {
 
 /** 가입 목표 목록(고른 차례). 가입 초안이 없으면 null. */
 export function useSignupGoals(): string[] | null {
+  const view = useMemberView();
   const raw = useSyncExternalStore(noop, readGoals, () => "");
+  if (view.status === "member") {
+    const quiz = view.data.state.quiz as { goals?: unknown; goal?: unknown } | null | undefined;
+    const goals = Array.isArray(quiz?.goals) ? quiz.goals : typeof quiz?.goal === "string" ? [quiz.goal] : null;
+    if (goals) return goals.filter((goal): goal is string => typeof goal === "string");
+  }
   return raw ? (JSON.parse(raw) as string[]) : null;
 }
 

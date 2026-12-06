@@ -1,8 +1,10 @@
 "use client";
 // 내 목표 저장소. 미리 보기(로그인 전)는 이 브라우저(localStorage)에 서버와 같은 모양으로 둔다.
 // 로그인이 합쳐지면 setGoalBackend 로 s4-auth 의 읽기(state.quiz)·쓰기(saveQuizAnswers → save_welcome_quiz)를 끼운다.
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { normalizeGoals, PREVIEW_ANSWERS, toServerShape, type GoalAnswers } from "@/data/me-goals";
+import { getAuthBackend, getOnboardingStep, saveQuizAnswers } from "@/lib/auth";
+import { useSession } from "@/lib/auth/session";
 
 export const GOALS_STORAGE_KEY = "robom:me-goals:v1";
 const EVENT = "robom:me-goals";
@@ -53,4 +55,27 @@ export async function saveGoals(answers: GoalAnswers): Promise<boolean> {
   const ok = await backend.save(toServerShape(answers)).catch(() => false);
   if (ok) { current = answers; notify(); }
   return ok;
+}
+
+/** 로그인한 회원: 가입 때 저장한 답(서버 welcome_quiz = get_signup_state 의 quiz)을 읽고, 고치면 save_welcome_quiz 로 저장(s4-auth). */
+export const authGoalBackend: GoalBackend = {
+  load: async () => {
+    const auth = await getAuthBackend();
+    if (!auth) return null;
+    return (await getOnboardingStep(auth)).state.quiz ?? null;
+  },
+  save: async (payload) => {
+    const auth = await getAuthBackend();
+    if (!auth) return false;
+    return !(await saveQuizAnswers(auth, { goals: payload.goals, level: payload.level, days: payload.days, raceId: payload.race_id }));
+  },
+};
+
+/** 로그인 상태에 맞춰 저장소를 고른다: 회원은 서버, 손님(미리 보기)은 이 브라우저. 내 목표 화면이 한 번 부른다. */
+export function useGoalBackendForSession() {
+  const status = useSession().status;
+  useEffect(() => {
+    if (status === "signed-in") setGoalBackend(authGoalBackend);
+    else if (status === "signed-out" || status === "unconfigured") { if (backend !== localBackend) setGoalBackend(localBackend); }
+  }, [status]);
 }
