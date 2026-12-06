@@ -123,7 +123,7 @@
 .sh-palette-item small { display: block; color: var(--sub); font-size: 12.5px; font-weight: 700; }
 .sh-palette-empty { padding: 28px 16px 32px; text-align: center; color: var(--sub); font-weight: 700; }
 .sh-palette-hint { display: flex; gap: 14px; padding: 10px 20px; border-top: 1px solid var(--line); color: var(--sub); font-size: 12px; font-weight: 700; }
-.sh-palette-hint kbd { padding: 1px 6px; border-radius: 6px; background: #f6f1ed; font-family: inherit; font-size: 11.5px; }
+.sh-palette-hint kbd { padding: 1px 6px; border-radius: 6px; background: #f6f1ed; font-family: inherit; font-size: 12px; }
 
 /* ── 동네 고르기 ── */
 .sh-region-sido { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; }

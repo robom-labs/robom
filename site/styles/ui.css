@@ -75,8 +75,8 @@ button.ui-chip[aria-pressed="true"], a.ui-chip[aria-current] { background: var(-
 .ui-dist[data-g="full"], .ui-dist[data-g="ultra"] { --c: var(--d-full); --ink: var(--d-full-ink); }
 .ui-dist[data-g="trail"] { --c: var(--d-trail); --ink: var(--d-trail-ink); }
 .ui-dist[data-g="etc"] { --c: var(--d-etc); --ink: var(--d-etc-ink); }
-.ui-pchip { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 999px; background: var(--coral-tint); color: var(--coral-ink); font-size: 11.5px; font-weight: 900; white-space: nowrap; }
-.ui-locked { display: inline-flex; align-items: center; gap: 8px; }
+.ui-pchip { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 999px; background: var(--coral-tint); color: var(--coral-ink); font-size: 12px; font-weight: 900; white-space: nowrap; }
+.ui-locked { position: relative; display: inline-flex; align-items: center; gap: 8px; }
 .ui-locked-value { filter: blur(6px); user-select: none; pointer-events: none; }
 .ui-state { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 900; white-space: nowrap; color: var(--sub); }
 .ui-state::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
@@ -139,6 +139,7 @@ button.ui-chip[aria-pressed="true"], a.ui-chip[aria-current] { background: var(-
 .ui-acc summary:hover { background: var(--hover); }
 .ui-acc summary svg { flex: none; color: var(--sub); transition: transform .15s ease; }
 .ui-acc[open] summary svg { transform: rotate(180deg); }
+.ui-acc:not([open]) > .ui-acc-body { display: none; }
 .ui-acc-body { padding: 0 20px 18px; color: var(--sub); font-size: 15px; line-height: 1.7; max-width: 76ch; }
 .ui-acc-body a { color: var(--coral-ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 

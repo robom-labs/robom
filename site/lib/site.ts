@@ -35,7 +35,7 @@ export const PREMIUM_STATUS = "프리미엄 사전 체험 이벤트 · 곧 정�
 export const PREMIUM_EVENT_CHIP = "사전 체험 중";
 export const PREMIUM_STATUS_SHORT = "곧 오픈";
 export const PREMIUM_NOTIFY = "오픈하면 알림 받기";
-export const PREMIUM_NOTIFY_MESSAGE = "알림은 새 로봄 앱에서 켜요. 오픈 날이 정해지면 2주 전·3일 전에 알려 드려요";
+export const PREMIUM_NOTIFY_MESSAGE = "알림은 새 로봄 앱에서 · 오픈 날 정해지면 2주 전·3일 전 알림";
 /** 사전 체험: 프리미엄 기능을 정해진 횟수만큼 써 보는 버튼. */
 export const TASTE_LIMIT = 3;
 export const tasteTryLabel = (left: number) => `사전 체험하기 (남은 ${left}/${TASTE_LIMIT})`;

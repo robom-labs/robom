@@ -21,7 +21,9 @@ import {
   GRADE, SENSES, chanceWord, clockLabel, hourLabel, mmStep, n12, outfitList, packHint, pmWord, rainLine, rangeLabel, seedOf, skyKind, skyWord, topWindows, windWord,
   type Run, type Sense,
 } from "@/lib/today-model";
+import { useRaceAlerts } from "@/lib/race-prefs";
 import { useKoreaClock, useToday } from "@/lib/use-today";
+import { firstPlanPicks, useSignupGoals } from "./first-visit";
 import { useWeather, weatherFailText } from "@/lib/use-weather";
 import { WEATHER_PROVIDER } from "@/lib/weather";
 
@@ -29,7 +31,7 @@ const DAY_MS = 86_400_000;
 const isoPlus = (iso: string, days: number) => new Date(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) + days * DAY_MS).toISOString().slice(0, 10);
 const md = (iso: string) => `${+iso.slice(5, 7)}.${+iso.slice(8, 10)}`;
 const WEEK = ["월", "화", "수", "목", "금", "토", "일"] as const;
-const PREVIEW_NOTE = "미리 보기예요 · 새 로봄 앱이 나오면 내 기록으로 바뀌어요";
+const PREVIEW_NOTE = "미리 보기 · 새 앱에서 내 기록으로";
 
 function Bell({ on }: { on?: boolean }) {
   return <svg width="17" height="17" viewBox="0 0 24 24" fill={on ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" /><path d="M10 20.5a2 2 0 0 0 4 0" fill="none" /></svg>;
@@ -43,6 +45,9 @@ export function TodayScreen() {
   const [rainAlert, setRainAlert] = useState(false);
   const [pick, setPick] = useState<number | null>(null);
   const [body, setBody] = useState<string | null>(null);
+  const alertIds = useRaceAlerts();
+  const signup = useSignupGoals();
+  const first = signup !== null;
 
   const view = weather.status === "ready" ? weather.view : null;
   const nowHour = view?.now.hour ?? clock?.hour ?? 12;
@@ -61,7 +66,9 @@ export function TodayScreen() {
   const session: Session = indoor ? INDOOR : main;
 
   const bestHour = best ? (top!.tomorrow ? view!.days[1] : view!.days[0]).find((hour) => hour.hour === best.a) ?? view!.now : view?.now ?? null;
-  const doing = main.kind === "rest" ? "오늘은 쉬는 날" : session.title;
+  const doing = first ? "첫 달리기 30분" : main.kind === "rest" ? "오늘은 쉬는 날" : session.title;
+  // §15-10: 알림 건 대회(이 브라우저 + 미리 보기 자료)가 오늘 접수 마감이면 위 띠에 한 줄.
+  const closingToday = [...new Set([...alertIds, ...previewRunner.raceAlerts])].map((id) => getRace(id)).filter((race) => race && race.regClose?.slice(0, 10) === todayIso && (!race.date || race.date >= todayIso));
   const answer = !view || !rain
     ? { em: weather.status === "error" ? weatherFailText(weather, "날씨를 못 불러왔어요") : "오늘 날씨 보는 중", rest: "" }
     : indoor
@@ -77,6 +84,10 @@ export function TodayScreen() {
 
   return (
     <div className="td">
+      {closingToday.map((race) => race && (
+        <p key={race.id} className="td-urgent" role="status"><b>오늘 접수 마감</b><A href={`/races/${race.id}/`}>{race.name}</A><span>{race.regClose && race.regClose.length > 10 ? `${race.regClose.slice(11, 16)}까지` : "오늘까지"}</span><A className="td-urgent-go" href={race.registrationUrl ?? race.officialUrl}>공식 사이트</A></p>
+      ))}
+
       {/* T0 비 한 줄 */}
       <div className="td-rain" data-wet={rain?.wet || undefined} role="status">
         <span className="td-rain-ic"><UtilIcon name="rain" size={20} /></span>
@@ -85,7 +96,7 @@ export function TodayScreen() {
           {rain && <small>{rain.tail}</small>}
         </span>
         <span className="td-src">{source}</span>
-        <button type="button" className="td-ralert" aria-pressed={rainAlert} onClick={() => { setRainAlert(!rainAlert); if (!rainAlert) toast("미리 보기예요 · 비 알림은 새 앱에서 받아요"); }}>
+        <button type="button" className="td-ralert" aria-pressed={rainAlert} onClick={() => { setRainAlert(!rainAlert); if (!rainAlert) toast("미리 보기 · 비 알림은 새 앱에서"); }}>
           <Bell on={rainAlert} />달리기 전 비 알림
         </button>
       </div>
@@ -97,8 +108,10 @@ export function TodayScreen() {
           <h1><em>{answer.em}</em>{answer.rest}</h1>
         </div>
         <div className="td-acts">
-          {alertHour != null && !indoor && <NoticeButton className={buttonClass({ variant: "secondary" })} message="알림은 새 로봄 앱에서 받을 수 있어요"><Bell />{hourLabel(alertHour)} 알림 받기</NoticeButton>}
-          <OverlayButton overlay="phone" className={buttonClass({ variant: "primary" })}><IconPhone size={18} />{indoor ? "실내 훈련 보내기" : "휴대폰으로 보내기"}</OverlayButton>
+          {alertHour != null && !indoor && <NoticeButton className={buttonClass({ variant: "secondary" })} message="알림은 새 로봄 앱에서"><Bell />{hourLabel(alertHour)} 알림 받기</NoticeButton>}
+          {first
+            ? <AppLink className={buttonClass({ variant: "primary" })}><IconPhone size={18} />앱에서 첫 달리기</AppLink>
+            : <OverlayButton overlay="phone" className={buttonClass({ variant: "primary" })}><IconPhone size={18} />{indoor ? "실내 훈련 보내기" : "휴대폰으로 보내기"}</OverlayButton>}
         </div>
       </header>
 
@@ -116,7 +129,7 @@ export function TodayScreen() {
         </div>
         <div className="td-panel">
           {weather.status === "error" ? (
-            <div className="td-fail"><p><b>{weatherFailText(weather, "날씨를 못 불러왔어요")}</b><span>점수는 예보가 있어야 매겨요</span></p>{!weather.pending && <button type="button" className={buttonClass({ variant: "secondary" })} onClick={weather.retry}>다시 시도</button>}</div>
+            <div className="td-fail"><p><b>{weatherFailText(weather, "날씨를 못 불러왔어요")}</b><span>예보 없이 점수 없음</span></p>{!weather.pending && <button type="button" className={buttonClass({ variant: "secondary" })} onClick={weather.retry}>다시 시도</button>}</div>
           ) : view && rain && top ? (
             <>
               <p className="td-vd">{verdict(view.now, rain, best, top.tomorrow, nowHour)}</p>
@@ -141,14 +154,24 @@ export function TodayScreen() {
 
       <div className="td-cols">
         <div className="td-col">
-          <Workout session={session} indoor={indoor} original={main} extra={todays.slice(1)} todayIso={todayIso} best={best && !top?.tomorrow ? best : null} body={body} setBody={setBody} />
-          <WeekPlan monday={monday} dow={dow} todayIso={todayIso} />
-          <WeekSummary dow={dow} />
+          {first ? (
+            <>
+              <FirstRun todayIso={todayIso} best={best && !top?.tomorrow ? best : null} />
+              <PlanPicks goals={signup} />
+              <FirstBadge />
+            </>
+          ) : (
+            <>
+              <Workout session={session} indoor={indoor} original={main} extra={todays.slice(1)} todayIso={todayIso} best={best && !top?.tomorrow ? best : null} body={body} setBody={setBody} />
+              <WeekPlan monday={monday} dow={dow} todayIso={todayIso} />
+              <WeekSummary dow={dow} />
+            </>
+          )}
         </div>
         <div className="td-col">
           <Outfit view={view} best={best && !top?.tomorrow ? best : null} pick={pick} />
           <WeatherDetail days={view?.days ?? null} nowHour={nowHour} focus={pick ?? best?.a ?? nowHour} source={source} todayIso={todayIso} failed={weather.status === "error"} failText={weatherFailText(weather, "날씨를 못 불러왔어요")} />
-          <Upcoming />
+          {!first && <Upcoming />}
           <PhoneCard />
         </div>
         <NearCourses region={region} />
@@ -460,6 +483,52 @@ function NearCourses({ region }: { region: Region }) {
           })}
         </ul>
       </div>
+    </section>
+  );
+}
+
+// ── 처음 오늘(가입 뒤 기록·플랜 없음, LAYOUT_MAP §1 상태) ──
+function FirstRun({ todayIso, best }: { todayIso: string; best: Run | null }) {
+  return (
+    <section className="td-work" aria-labelledby="td-first-title">
+      <div className="td-work-chips">
+        <span className="on">오늘 · {+todayIso.slice(5, 7)}월 {+todayIso.slice(8, 10)}일 {weekday(todayIso)}</span>
+        <span>첫 달리기</span>
+        {best && best.avg >= 70 && <span className="best">{rangeLabel(best.a, best.b)} <b className="num">{best.avg}</b>점</span>}
+      </div>
+      <h2 id="td-first-title" className="td-work-t">첫 달리기 30분</h2>
+      <p className="td-work-p"><span>걷기 · 달리기 섞기</span><b className="num">1분 + 2분</b><span>× 8번</span></p>
+      <div className="td-segs" aria-hidden="true">
+        <div className="bar"><i data-tone="warm" style={{ flex: 5 }} /><i data-tone="main" style={{ flex: 20 }} /><i data-tone="cool" style={{ flex: 5 }} /></div>
+        <div className="lb"><span style={{ flex: 5 }}>걷기 5분</span><span style={{ flex: 20 }}>걷뛰기 20분</span><span style={{ flex: 5 }}>걷기 5분</span></div>
+      </div>
+      <p className="td-coach"><span className="av" aria-hidden="true">봄</span><span><small>코치의 한마디 · 봄</small>숨이 차면 걷기 · 끝까지 가는 게 목표</span></p>
+      <AppLink className={buttonClass({ variant: "primary", size: "lg", block: true, className: "td-start" })}>앱에서 첫 달리기</AppLink>
+    </section>
+  );
+}
+
+function PlanPicks({ goals }: { goals: string[] | null }) {
+  const picks = firstPlanPicks(goals ?? []);
+  return (
+    <section className="ui-card td-picks" aria-labelledby="td-picks-title">
+      <div className="td-r-hd"><h2 id="td-picks-title" className="ui-card-title">플랜 고르기</h2><span className="ui-meta">{goals && goals.length ? "가입 때 고른 목표 순" : "처음 추천"}</span></div>
+      <ul>
+        {picks.map((pick) => (
+          <li key={pick.key}>
+            <A href="/plan/"><b>{pick.title}</b><small>{pick.sub}</small>{pick.tag && <Chip tone="coral">{pick.tag}</Chip>}<IconChevronRight size={16} /></A>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function FirstBadge() {
+  return (
+    <section className="ui-card td-firstbadge" aria-labelledby="td-badge-title">
+      <span className="td-badge">1km</span>
+      <div><h2 id="td-badge-title" className="ui-card-title">첫 달리기 배지</h2><p className="ui-meta">1km부터</p></div>
     </section>
   );
 }

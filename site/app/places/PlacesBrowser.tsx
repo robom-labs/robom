@@ -27,6 +27,10 @@ type Row = { place: Place; km: number };
 
 const SORTS = [{ value: "near", label: "내 동네 먼저" }, { value: "name", label: "이름 순" }] as const;
 const GROUP_PREFIX = "sido:";
+/** 전국 보기 묶음 핀: 가까이 붙은 시·도(서울·인천·경기, 대전·세종)는 숫자 동그라미가 겹치지 않게 조금 벌린다(위도, 경도 도). */
+const CLUSTER_NUDGE: Partial<Record<SidoName, readonly [number, number]>> = {
+  서울: [0.1, 0.02], 인천: [0, -0.2], 경기: [-0.18, 0.2], 세종: [0.12, -0.1], 대전: [-0.1, 0.1],
+};
 const noopSubscribe = () => () => {};
 
 /** 브라우저에서 하이드레이션이 끝났는지(서버 렌더와 첫 렌더는 false). */
@@ -98,7 +102,8 @@ export function PlacesBrowser() {
     for (const sido of SIDO) {
       const count = perSido.get(sido.name) ?? 0;
       const point = sidoLabelPoint(sido.name) ?? sido;
-      if (count) groups.push({ id: `${GROUP_PREFIX}${sido.name}`, lat: point.lat, lng: point.lng, label: `${sido.name} ${count}곳`, count, caption: sido.name });
+      const [dLat, dLng] = CLUSTER_NUDGE[sido.name] ?? [0, 0];
+      if (count) groups.push({ id: `${GROUP_PREFIX}${sido.name}`, lat: point.lat + dLat, lng: point.lng + dLng, label: `${sido.name} ${count}곳`, count, caption: sido.name });
     }
     return selected ? [...groups, one(selected)] : groups;
   }, [scope, list, perSido, selected]);
@@ -237,10 +242,12 @@ export function PlacesBrowser() {
                 {scope} · {query.trim() ? `‘${query.trim()}’ · ` : ""}맞는 곳 없음
               </EmptyState>
             )}
-            <p className="pl-note">자료 기준일 {formatFullDay(PLACES_AS_OF)} · 거리는 곧게 잰 대략 · 후기·별점 준비 중</p>
-            <p className="pl-note"><a className="pl-tell" href={mailto("장소 알려 주기")}>빠진 곳 알려 주기</a></p>
-            {/* 휴대폰에서는 지도가 좁아 출처 글이 지도를 가리므로 여기(목록 아래)에 적고, 지도에는 이리로 오는 링크만 둔다. */}
-            <p className="pl-note pl-credit" id="map-credit">{KOREA_MAP_CREDIT}</p>
+            <div className="pl-foot">
+              <p className="pl-note">자료 기준일 {formatFullDay(PLACES_AS_OF)} · 거리는 곧게 잰 대략 · 후기·별점 준비 중</p>
+              <p className="pl-note"><a className="pl-tell" href={mailto("장소 알려 주기")}>빠진 곳 알려 주기</a></p>
+              {/* 휴대폰에서는 지도가 좁아 출처 글이 지도를 가리므로 여기(목록 아래)에 적고, 지도에는 이리로 오는 링크만 둔다. */}
+              <p className="pl-note pl-credit" id="map-credit">{KOREA_MAP_CREDIT}</p>
+            </div>
           </div>
         </section>
 

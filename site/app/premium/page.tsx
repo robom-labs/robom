@@ -40,7 +40,7 @@ const PROMISES: { strong: string; rest: string }[] = [
   { strong: "자동 결제 없음", rest: "정식 오픈 뒤에도 직접 고를 때만" },
   { strong: "정해진 개수만큼", rest: "프리미엄 기능 사전 체험" },
   { strong: "사전 체험으로 연 것은 지우지 않고 잠금", rest: "프리미엄 시작하면 그대로" },
-  { strong: "기록은 절대 잠그지 않아요", rest: "사전 체험 대회 플랜은 대회 날까지" },
+  { strong: "기록은 잠그지 않음", rest: "사전 체험 대회 플랜은 대회 날까지" },
 ];
 /** 15-6: 프리미엄은 하나. 크루방 운영·톡방 수를 혜택 한 줄로 더한다(15-5: 크루방 운영 무료 1개 · 프리미엄 2개). */
 const CREW_ROW = { label: "크루방 운영", free: "1개", taste: "1개", premium: "2개" };
@@ -94,7 +94,7 @@ export default function PremiumPage() {
           <p className="pm-eb"><i aria-hidden="true" />{PREMIUM_EVENT_CHIP}</p>
           <h2 id="pm-hero-title">프리미엄 사전 체험 이벤트<em>곧 정식 오픈 예정</em></h2>
           <ul className="pm-trust">
-            <li data-k><IconCheck size={16} />돈은 받지 않아요</li>
+            <li data-k><IconCheck size={16} />웹 결제 없음 · 앱에서 결제</li>
             <li><IconCheck size={16} />자동 결제 없음</li>
             <li><IconCheck size={16} />내 기록은 언제나 그대로</li>
           </ul>

@@ -17,6 +17,18 @@
   {
    "set": "meetup",
    "name": "정모 인사"
+  },
+  {
+   "set": "sweaty",
+   "name": "땀범벅 러너"
+  },
+  {
+   "set": "react",
+   "name": "리액션 왕"
+  },
+  {
+   "set": "excuse",
+   "name": "핑계 대장"
   }
  ],
  "stickers": [
@@ -531,6 +543,390 @@
    "label": "녹초",
    "hasText": false,
    "bytes": 1262
+  },
+  {
+   "set": "sweaty",
+   "setName": "땀범벅 러너",
+   "file": "sweaty/01.svg",
+   "label": "다리 파업 중",
+   "hasText": true,
+   "bytes": 3749
+  },
+  {
+   "set": "sweaty",
+   "setName": "땀범벅 러너",
+   "file": "sweaty/02.svg",
+   "label": "숨 쉬는 중...",
+   "hasText": true,
+   "bytes": 3374
+  },
+  {
+   "set": "sweaty",
+   "setName": "땀범벅 러너",
+   "file": "sweaty/03.svg",
+   "label": "이게 회복런?",
+   "hasText": true,
+   "bytes": 3960
+  },
+  {
+   "set": "sweaty",
+   "setName": "땀범벅 러너",
+   "file": "sweaty/04.svg",
+   "label": "또 신발 삼",
+   "hasText": true,
+   "bytes": 3653
+  },
+  {
+   "set": "sweaty",
+   "setName": "땀범벅 러너",
+   "file": "sweaty/05.svg",
+   "label": "기록은 거들 뿐",
+   "hasText": true,
+   "bytes": 3681
+  },
+  {
+   "set": "sweaty",
+   "setName": "땀범벅 러너",
+   "file": "sweaty/06.svg",
+   "label": "물 어디",
+   "hasText": true,
+   "bytes": 3539
+  },
+  {
+   "set": "sweaty",
+   "setName": "땀범벅 러너",
+   "file": "sweaty/07.svg",
+   "label": "인증샷 필수",
+   "hasText": true,
+   "bytes": 3836
+  },
+  {
+   "set": "sweaty",
+   "setName": "땀범벅 러너",
+   "file": "sweaty/08.svg",
+   "label": "포기 금지",
+   "hasText": true,
+   "bytes": 3827
+  },
+  {
+   "set": "sweaty",
+   "setName": "땀범벅 러너",
+   "file": "sweaty/09.svg",
+   "label": "오늘도 런?",
+   "hasText": true,
+   "bytes": 3460
+  },
+  {
+   "set": "sweaty",
+   "setName": "땀범벅 러너",
+   "file": "sweaty/10.svg",
+   "label": "페이스 실화?",
+   "hasText": true,
+   "bytes": 3841
+  },
+  {
+   "set": "sweaty",
+   "setName": "땀범벅 러너",
+   "file": "sweaty/11.svg",
+   "label": "내리막 최고",
+   "hasText": true,
+   "bytes": 3628
+  },
+  {
+   "set": "sweaty",
+   "setName": "땀범벅 러너",
+   "file": "sweaty/12.svg",
+   "label": "오르막 싫어",
+   "hasText": true,
+   "bytes": 3784
+  },
+  {
+   "set": "sweaty",
+   "setName": "땀범벅 러너",
+   "file": "sweaty/13.svg",
+   "label": "녹아내림",
+   "hasText": false,
+   "bytes": 1492
+  },
+  {
+   "set": "sweaty",
+   "setName": "땀범벅 러너",
+   "file": "sweaty/14.svg",
+   "label": "혀 휘날리며 질주",
+   "hasText": false,
+   "bytes": 2618
+  },
+  {
+   "set": "sweaty",
+   "setName": "땀범벅 러너",
+   "file": "sweaty/15.svg",
+   "label": "물 붓기",
+   "hasText": false,
+   "bytes": 2698
+  },
+  {
+   "set": "sweaty",
+   "setName": "땀범벅 러너",
+   "file": "sweaty/16.svg",
+   "label": "대자로 뻗음",
+   "hasText": false,
+   "bytes": 1943
+  },
+  {
+   "set": "react",
+   "setName": "리액션 왕",
+   "file": "react/01.svg",
+   "label": "가보자고",
+   "hasText": true,
+   "bytes": 2481
+  },
+  {
+   "set": "react",
+   "setName": "리액션 왕",
+   "file": "react/02.svg",
+   "label": "실화?",
+   "hasText": true,
+   "bytes": 2129
+  },
+  {
+   "set": "react",
+   "setName": "리액션 왕",
+   "file": "react/03.svg",
+   "label": "인정",
+   "hasText": true,
+   "bytes": 2162
+  },
+  {
+   "set": "react",
+   "setName": "리액션 왕",
+   "file": "react/04.svg",
+   "label": "레전드",
+   "hasText": true,
+   "bytes": 2484
+  },
+  {
+   "set": "react",
+   "setName": "리액션 왕",
+   "file": "react/05.svg",
+   "label": "ㅋㅋㅋ",
+   "hasText": true,
+   "bytes": 1649
+  },
+  {
+   "set": "react",
+   "setName": "리액션 왕",
+   "file": "react/06.svg",
+   "label": "헐",
+   "hasText": true,
+   "bytes": 1561
+  },
+  {
+   "set": "react",
+   "setName": "리액션 왕",
+   "file": "react/07.svg",
+   "label": "현타",
+   "hasText": true,
+   "bytes": 1597
+  },
+  {
+   "set": "react",
+   "setName": "리액션 왕",
+   "file": "react/08.svg",
+   "label": "갓생",
+   "hasText": true,
+   "bytes": 2103
+  },
+  {
+   "set": "react",
+   "setName": "리액션 왕",
+   "file": "react/09.svg",
+   "label": "대박",
+   "hasText": true,
+   "bytes": 2146
+  },
+  {
+   "set": "react",
+   "setName": "리액션 왕",
+   "file": "react/10.svg",
+   "label": "오케이",
+   "hasText": true,
+   "bytes": 2237
+  },
+  {
+   "set": "react",
+   "setName": "리액션 왕",
+   "file": "react/11.svg",
+   "label": "감동",
+   "hasText": true,
+   "bytes": 2337
+  },
+  {
+   "set": "react",
+   "setName": "리액션 왕",
+   "file": "react/12.svg",
+   "label": "뭐야",
+   "hasText": true,
+   "bytes": 1763
+  },
+  {
+   "set": "react",
+   "setName": "리액션 왕",
+   "file": "react/13.svg",
+   "label": "턱 빠짐",
+   "hasText": false,
+   "bytes": 836
+  },
+  {
+   "set": "react",
+   "setName": "리액션 왕",
+   "file": "react/14.svg",
+   "label": "데굴데굴 웃음",
+   "hasText": false,
+   "bytes": 1462
+  },
+  {
+   "set": "react",
+   "setName": "리액션 왕",
+   "file": "react/15.svg",
+   "label": "반짝 감탄",
+   "hasText": false,
+   "bytes": 1530
+  },
+  {
+   "set": "react",
+   "setName": "리액션 왕",
+   "file": "react/16.svg",
+   "label": "멍",
+   "hasText": false,
+   "bytes": 613
+  },
+  {
+   "set": "excuse",
+   "setName": "핑계 대장",
+   "file": "excuse/01.svg",
+   "label": "비 와서 쉼",
+   "hasText": true,
+   "bytes": 3009
+  },
+  {
+   "set": "excuse",
+   "setName": "핑계 대장",
+   "file": "excuse/02.svg",
+   "label": "이불 런",
+   "hasText": true,
+   "bytes": 2598
+  },
+  {
+   "set": "excuse",
+   "setName": "핑계 대장",
+   "file": "excuse/03.svg",
+   "label": "내일부터!",
+   "hasText": true,
+   "bytes": 2956
+  },
+  {
+   "set": "excuse",
+   "setName": "핑계 대장",
+   "file": "excuse/04.svg",
+   "label": "다리가 퇴근함",
+   "hasText": true,
+   "bytes": 3124
+  },
+  {
+   "set": "excuse",
+   "setName": "핑계 대장",
+   "file": "excuse/05.svg",
+   "label": "알람 안 울림",
+   "hasText": true,
+   "bytes": 3348
+  },
+  {
+   "set": "excuse",
+   "setName": "핑계 대장",
+   "file": "excuse/06.svg",
+   "label": "날씨 탓",
+   "hasText": true,
+   "bytes": 2931
+  },
+  {
+   "set": "excuse",
+   "setName": "핑계 대장",
+   "file": "excuse/07.svg",
+   "label": "치킨이 부름",
+   "hasText": true,
+   "bytes": 3276
+  },
+  {
+   "set": "excuse",
+   "setName": "핑계 대장",
+   "file": "excuse/08.svg",
+   "label": "5분만 더",
+   "hasText": true,
+   "bytes": 2676
+  },
+  {
+   "set": "excuse",
+   "setName": "핑계 대장",
+   "file": "excuse/09.svg",
+   "label": "이불 밖 위험",
+   "hasText": true,
+   "bytes": 3042
+  },
+  {
+   "set": "excuse",
+   "setName": "핑계 대장",
+   "file": "excuse/10.svg",
+   "label": "마음은 완주",
+   "hasText": true,
+   "bytes": 3091
+  },
+  {
+   "set": "excuse",
+   "setName": "핑계 대장",
+   "file": "excuse/11.svg",
+   "label": "몸풀기 중",
+   "hasText": true,
+   "bytes": 2786
+  },
+  {
+   "set": "excuse",
+   "setName": "핑계 대장",
+   "file": "excuse/12.svg",
+   "label": "그래도 나감",
+   "hasText": true,
+   "bytes": 3236
+  },
+  {
+   "set": "excuse",
+   "setName": "핑계 대장",
+   "file": "excuse/13.svg",
+   "label": "굴러가는 이불",
+   "hasText": false,
+   "bytes": 1257
+  },
+  {
+   "set": "excuse",
+   "setName": "핑계 대장",
+   "file": "excuse/14.svg",
+   "label": "이불 속 쿨쿨",
+   "hasText": false,
+   "bytes": 1439
+  },
+  {
+   "set": "excuse",
+   "setName": "핑계 대장",
+   "file": "excuse/15.svg",
+   "label": "눈만 빼꼼",
+   "hasText": false,
+   "bytes": 944
+  },
+  {
+   "set": "excuse",
+   "setName": "핑계 대장",
+   "file": "excuse/16.svg",
+   "label": "이불 망토 출발",
+   "hasText": false,
+   "bytes": 1533
   }
  ]
 }

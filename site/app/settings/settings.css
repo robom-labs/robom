@@ -1,7 +1,6 @@
 /* 설정(.st-). 24판 PcSettings + LAYOUT_MAP §13 틀 D: 왼쪽 목차 약 260px + 오른쪽 내용. 태블릿은 목차가 위 가로 탭, 휴대폰은 목차 화면 → 내용 화면. */
 .st small, .st .ui-meta, .st p { text-wrap: pretty; }
 .st-head { margin-bottom: 20px; }
-.st .ui-pchip { font-size: 12px; }
 .st-layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: var(--gutter); align-items: start; }
 
 /* 목차 */

@@ -302,7 +302,7 @@
 /* 러닝 이모티콘(§15-14) */
 .mt-sticker { display: block; flex: none; }
 .mt-picker { align-self: flex-start; max-width: 100%; display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2), var(--shadow); }
-.mt-picker-tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.mt-picker-tabs { display: flex; flex-wrap: wrap; gap: 4px; } /* 7세트: 좁으면 두 줄로 */
 .mt-picker-tabs button { flex: none; min-height: 34px; padding: 0 12px; border-radius: 10px; font-size: 13px; font-weight: 800; color: var(--sub); white-space: nowrap; }
 .mt-picker-tabs button[aria-selected="true"] { background: var(--navy); color: #fff; }
 .mt-picker-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 88px)); gap: 6px; }

@@ -269,6 +269,11 @@ test("이모티콘 목록 · 사이트 이모티콘 ↔ 서버 id", async () => 
   const sql = stickers.stickerSeedSql([{ set: "shoe", n: 1, label: "화이팅" }, { set: "race", n: 2, label: null }]);
   assert.match(sql, /\('shoe-01', 'shoe-friends', 'stickers\/shoe\/01\.svg', '화이팅', 1, 'ACTIVE'\)/);
   assert.match(sql, /update public\.sticker_sets set status = 'ACTIVE' where id in \('shoe-friends', 'race-day'\)/);
+  assert.deepEqual(stickers.stickerFromServerId("excuse-16"), { set: "excuse", n: 16 });
+  const newSet = stickers.stickerSeedSql([{ set: "sweaty", n: 1, label: "땀범벅" }]);
+  assert.match(newSet, /insert into public\.sticker_sets\(id, title, sort_order, stage, status\) values\n  \('sweaty-runner', '땀범벅 러너', 9, 1, 'HIDDEN'\)\non conflict \(id\) do nothing;/);
+  assert.match(newSet, /\('sweaty-01', 'sweaty-runner', 'stickers\/sweaty\/01\.svg', '땀범벅', 1, 'ACTIVE'\)/);
+  assert.doesNotMatch(sql, /insert into public\.sticker_sets/, "migration 에 있는 세트는 세트 줄을 다시 넣지 않음");
 });
 
 // ── 정모 ──

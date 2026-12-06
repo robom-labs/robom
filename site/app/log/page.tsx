@@ -1,13 +1,13 @@
-// 기록 미리 보기 자리. 다음 작업에서 진짜 화면으로 바뀐다.
+// 기록(24판 PcHistory·History, LAYOUT_MAP §2). 예시 러너 피리의 기록으로 보여 주는 미리 보기다.
 import type { Metadata } from "next";
-import { IconLog } from "@/components/icons";
 import { AppShell } from "@/components/shell";
-import { Button, Card, EmptyState, PageHeader } from "@/components/ui";
 import { pageMeta } from "@/lib/seo";
+import { LogScreen } from "./LogScreen";
+import "./log.css";
 
 export const metadata: Metadata = pageMeta({
   title: "기록",
-  description: "달린 기록, 연간 히트맵, 페이스·심박 분석을 큰 화면으로 보는 로봄 기록 화면이에요. 지금은 준비 중이에요.",
+  description: "이번 달 거리 · 올해 달마다 달린 거리와 달력 · 주마다 묶은 달리기 기록 · 1km 구간 · 페이스 흐름 분석. 로봄 기록 화면 미리 보기.",
   path: "/log/",
   index: false,
 });
@@ -15,12 +15,7 @@ export const metadata: Metadata = pageMeta({
 export default function LogPage() {
   return (
     <AppShell active="log" preview>
-      <PageHeader title="기록" />
-      <Card>
-        <EmptyState icon={<IconLog size={28} />} title="준비 중" action={<Button variant="primary" href="/places/">달리기 장소 보기</Button>}>
-          달린 기록과 분석 화면을 만들고 있어요
-        </EmptyState>
-      </Card>
+      <LogScreen />
     </AppShell>
   );
 }

@@ -4,9 +4,10 @@
 import { useState } from "react";
 import { Modal, toast } from "@/components/ui";
 import { GOAL_OPTIONS, GOAL_USES, LEVEL_OPTIONS, MAX_DAYS, MAX_GOALS, MIN_DAYS, WEEKDAYS, daysLabel, goalsLabel, goalsValid, levelLabel, sameGoals, type GoalAnswers, type GoalKey } from "@/data/me-goals";
-import { saveGoals, useGoals } from "./goal-store";
+import { saveGoals, useGoalBackendForSession, useGoals } from "./goal-store";
 
 export function MyGoals() {
+  useGoalBackendForSession();
   const answers = useGoals();
   const [draft, setDraft] = useState<GoalAnswers | null>(null);
   const [state, setState] = useState<"idle" | "saving" | "error">("idle");

@@ -1,12 +1,13 @@
 "use client";
-// (s4-auth 에서 옮김: s4-int 의 오늘 화면이 바뀌어 app/today/TodayScore 가 없어짐) 고른 동네의 진짜 러닝 점수(지금·뛰기 좋은 시간·옷차림). 예시 러너 자료가 아니라 실제 예보로 계산한다.
+// 회원 첫 오늘(MemberGate) 안의 고른 동네 진짜 러닝 점수(지금·뛰기 좋은 시간·옷차림). 예시 러너 자료가 아니라 실제 예보로 계산한다.
+// (예전 app/today/TodayScore.tsx 를 24판 오늘이 지운 뒤 회원 화면 쪽으로 옮김. 모양은 auth.css 의 mb-score.)
 import { OverlayButton } from "@/components/shell";
 import { Chip, buttonClass } from "@/components/ui";
 import { useRegion } from "@/lib/region-store";
 import { bestWindow, outfitFor, reasonChips } from "@/lib/score";
-import { useWeather } from "@/lib/use-weather";
+import { useWeather, weatherFailText } from "@/lib/use-weather";
 
-export function TodayScore() {
+export function MemberTodayScore() {
   const region = useRegion();
   const weather = useWeather(region);
   const view = weather.status === "ready" ? weather.view : null;
@@ -28,7 +29,7 @@ export function TodayScore() {
           {reasonChips(now).length > 0 && <p className="row mb-why">{reasonChips(now).map((word) => <Chip key={word} tone="line">{word}</Chip>)}</p>}
         </>
       ) : (
-        <p className="mb-wait">{weather.status === "error" ? "날씨를 못 불러왔어요. 잠시 뒤 새로 고침해 주세요." : "날씨 보는 중"}</p>
+        <p className="mb-wait">{weather.status === "error" ? weatherFailText(weather, "날씨를 못 불러왔어요 · 잠시 뒤 새로 고침") : "날씨 보는 중"}</p>
       )}
     </div>
   );

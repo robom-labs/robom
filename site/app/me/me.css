@@ -144,7 +144,6 @@
 .me-fam-hd { margin-bottom: 6px; font-size: 13.5px; font-weight: 900; }
 .me-fam-hd span { margin-left: 4px; color: var(--sub); font-weight: 700; }
 .me-fam-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(82px, 1fr)); gap: 2px; }
-.me .ui-pchip { font-size: 12px; }
 .me-badge { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; min-height: 108px; padding: 6px 0; border-radius: 14px; text-align: center; cursor: pointer; transition: background .12s ease, opacity .12s ease; }
 .me-badge:hover { background: var(--hover); }
 .me-badge[aria-pressed="true"] { background: var(--coral-tint); box-shadow: inset 0 0 0 2px var(--coral); }

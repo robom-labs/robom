@@ -161,7 +161,9 @@ export function ShellOverlays({ active, variant = "app" }: { active?: NavKey; va
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") { event.preventDefault(); setOverlay((now) => (now === "search" ? null : "search")); }
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    // 단축키를 듣기 시작했다는 표시(e2e 가 이것을 보고 Ctrl+K 를 누른다 — 하이드레이션 전에 눌러 놓치지 않게).
+    document.documentElement.dataset.shellKeys = "ready";
+    return () => { window.removeEventListener("keydown", onKey); delete document.documentElement.dataset.shellKeys; };
   }, []);
 
   const close = () => setOverlay(null);

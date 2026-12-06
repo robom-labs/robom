@@ -239,7 +239,7 @@ test("공개 검색 경로는 고유 title·description·canonical과 경로 목
 });
 
 test("회원 화면은 미리 보기 띠와 함께 틀 안에서 열리고 검색에 올리지 않는다", async () => {
-  assert.deepEqual(previewRoutes, ["/today/", "/log/", "/plan/", "/train/", "/meet/", "/meet/chat/", "/me/", "/settings/"]);
+  assert.deepEqual(previewRoutes, ["/today/", "/log/", "/plan/", "/plan/new/", "/train/", "/meet/", "/meet/chat/", "/me/", "/settings/"]);
   const titles = new Set();
   for (const path of previewRoutes) {
     const response = await render(path);
@@ -424,7 +424,7 @@ test("프리미엄·고객센터·환불·계정 지우기 쪽은 값과 환불 
   for (const text of ["로봄 프리미엄", "11,900", "59,900", "99,000", "129,000", "결제 후 7일 안 전액 환불", "앱에서 프리미엄 보기"]) assert.ok(premium.includes(text), `premium: ${text}`);
   for (const forbidden of ["무료 체험", "7일 무료", "카드 번호"]) assert.ok(!premium.includes(forbidden), `premium: ${forbidden}`);
   // 정식 오픈 날은 아직 모른다(24판 §15, 12/6 피리님 말: 프리미엄 사전 체험 이벤트). 날짜·D-day·제안 중인 값은 보이지 않는다.
-  for (const text of ["프리미엄 사전 체험 이벤트 · 곧 정식 오픈 예정", "사전 체험 중", "사전 체험 · 남은 개수", "사전 체험하기 (남은 3/3)", "오픈하면 알림 받기", "정식 오픈 뒤", "5번 달리기까지", "프리미엄 훈련 3개 골라 열기", "기록은 절대 잠그지 않아요"]) assert.ok(premium.includes(text), `premium: ${text}`);
+  for (const text of ["프리미엄 사전 체험 이벤트 · 곧 정식 오픈 예정", "사전 체험 중", "사전 체험 · 남은 개수", "사전 체험하기 (남은 3/3)", "오픈하면 알림 받기", "정식 오픈 뒤", "5번 달리기까지", "프리미엄 훈련 3개 골라 열기", "기록은 잠그지 않음"]) assert.ok(premium.includes(text), `premium: ${text}`);
   const home = visibleHtml(await (await render("/")).text());
   assert.ok(home.includes("프리미엄 사전 체험 이벤트 · 곧 정식 오픈 예정") && home.includes("사전 체험 중"), "home: premium status");
   for (const [name, html] of [["premium", premium], ["home", home], ["help", visibleHtml(await (await render("/help/")).text())]]) {

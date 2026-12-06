@@ -17,6 +17,7 @@ export const metadata: Metadata = pageMeta({
 export default function SettingsPage() {
   return (
     <AppShell active="settings" preview>
+      {/* 로그인한 회원에게만 계정 칸(로그인 방법·로그아웃·탈퇴). 손님(미리 보기)에게는 그리지 않는다. */}
       <AccountActions />
       <SettingsScreen />
     </AppShell>

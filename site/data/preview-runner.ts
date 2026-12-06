@@ -36,6 +36,8 @@ export const previewRunner = {
   myRace: { raceId: "ahn-jung-geun-peace-marathon", name: "제15회 안중근 평화 마라톤", distance: "하프", date: "2027-03-07", startTime: "08:00", venue: "여의도한강공원 물빛광장", dday: 92, goal: "1:55:00", forecast: "1:55:30" },
   season: { name: "겨울", km: 26, goalKm: 200 },
   year: { km: 1284, goalKm: 1300 },
+  /** 미리 보기 속 대회 접수 알림(3개 한도 중). 진짜 대회 id. */
+  raceAlerts: ["ahn-jung-geun-peace-marathon"] as readonly string[],
   streakWeeks: 6,
   /** 오늘 화면 미리 보기: 요일마다 할 일(이번 주 4주차 · 다음 주 5주차). 진짜 오늘 요일에 맞춰 보여 준다. */
   plan2: {

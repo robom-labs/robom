@@ -113,7 +113,7 @@ html[data-member="1"] .mb-preview[data-swap] { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .au-btn, .au-card .ui-btn, .mb-view .ui-btn { transition: none; } }
 .mb-account dd, .mb-detail, .au-sub, .au-foot { text-wrap: balance; }
 
-/* 회원 오늘 첫 방문의 러닝 점수 칸(s4-auth TodayScore, 옛 .td- 이름을 .mb- 로). */
+/* 회원 첫 오늘의 진짜 러닝 점수(MemberTodayScore) */
 .mb-score-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .mb-big { display: flex; align-items: baseline; gap: 4px; margin: 18px 0 16px; color: var(--green-ink); }
 .mb-big[data-lv="ok"] { color: #8a5a00; }
