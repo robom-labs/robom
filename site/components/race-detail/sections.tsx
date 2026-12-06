@@ -248,7 +248,7 @@ export function FeeSection({ race }: { race: Race }) {
       </div>
       <div className="ui-table-wrap">
         <table className="ui-table rd-fee-table">
-          <caption className="sr-only">{race.name} 종목별 거리·참가비·제한 시간</caption>
+          <caption className="sr-only">종목별 거리·참가비·제한 시간</caption>
           <thead><tr><th scope="col">종목</th><th scope="col" className="r">거리</th><th scope="col" className="r">참가비</th><th scope="col" className="r">제한 시간</th></tr></thead>
           <tbody>
             {race.distances.length ? race.distances.map((item) => {
