@@ -77,6 +77,67 @@ try {
     await context.close();
   }
 
+  // ── 장소 사진(§15-21): 목록 왼쪽 작은 사진, 고른 장소 칸의 큰 사진 1/n·화살표, 출처 한 줄, 네이버 지도 사진·리뷰 버튼 ──
+  {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: "reduce" });
+    await stubWeather(context);
+    const page = await context.newPage();
+    page.on("console", (message) => { if (message.type() === "error") errors.push(`places photos 1440: ${message.text()}`); });
+    await open(page, "/places/");
+    const search = page.locator('.pl-tools input[type="search"]');
+    await search.fill("이촌한강공원");
+    const card = page.locator(".pl-card", { hasText: "이촌한강공원" }).first();
+    await card.waitFor();
+    const thumb = card.locator("img.pl-thumb");
+    assert.equal(await thumb.getAttribute("alt"), "이촌한강공원 사진");
+    assert.equal(await thumb.getAttribute("loading"), "lazy");
+    assert.equal(await thumb.getAttribute("width"), "76");
+    await page.waitForFunction(() => { const img = document.querySelector(".pl-card img.pl-thumb"); return img && img.complete && img.naturalWidth > 0; });
+    assert.ok(await thumb.isVisible(), "목록 작은 사진 보임");
+    await card.click();
+    const panel = page.locator(".pl-panel");
+    await panel.waitFor();
+    const big = panel.locator(".pl-gal-frame img");
+    const count = panel.locator(".pl-gal-count");
+    assert.equal((await count.innerText()).replace(/\s+/g, " ").trim(), "1 / 3");
+    assert.match(await big.getAttribute("src"), /\/places\/photos\/ichon-hangang-1\.webp$/);
+    assert.ok(await big.getAttribute("width") && await big.getAttribute("height"), "큰 사진 너비·높이");
+    await page.waitForFunction(() => { const img = document.querySelector(".pl-panel .pl-gal-frame img"); return img && img.complete && img.naturalWidth > 0; });
+    const frame = await panel.locator(".pl-gal-frame").boundingBox();
+    assert.ok(frame && Math.abs(frame.width / frame.height - 1.6) < 0.02, `큰 사진 16:10: ${frame?.width}x${frame?.height}`);
+    await panel.getByRole("button", { name: "다음 사진" }).click();
+    assert.equal((await count.innerText()).replace(/\s+/g, " ").trim(), "2 / 3");
+    assert.match(await big.getAttribute("src"), /ichon-hangang-2\.webp$/);
+    await panel.getByRole("button", { name: "이전 사진" }).click();
+    await panel.getByRole("button", { name: "이전 사진" }).click();
+    assert.equal((await count.innerText()).replace(/\s+/g, " ").trim(), "3 / 3", "처음에서 이전 = 마지막");
+    const credit = panel.locator(".pl-gal-credit");
+    assert.ok(await credit.isVisible(), "출처 한 줄 보임");
+    assert.match(await credit.innerText(), /^사진 © .+ · CC BY-SA 2\.0 · 위키미디어 공용$/);
+    assert.match(await credit.getAttribute("href"), /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
+    assert.ok(parseFloat(await credit.evaluate((node) => getComputedStyle(node).fontSize)) >= 12, "출처 글자 12px 이상");
+    const naver = panel.locator("a.pl-naver");
+    assert.equal(await naver.innerText(), "네이버 지도에서 사진·리뷰 보기");
+    assert.equal(await naver.getAttribute("href"), `https://map.naver.com/p/search/${encodeURIComponent("이촌한강공원")}`);
+    assert.equal(await naver.getAttribute("target"), "_blank");
+    assert.match(await naver.getAttribute("rel"), /noopener/);
+    const creditBox = await credit.boundingBox();
+    const naverBox = await naver.boundingBox();
+    assert.ok(creditBox && naverBox && frame && creditBox.y >= frame.y + frame.height - 1 && naverBox.y >= creditBox.y + creditBox.height - 1, "사진 → 출처 → 네이버 버튼 순서");
+    await axe(page, "장소 사진 1440");
+    // 사진 없는 곳: 같은 자리에 종류 그림 + 네이버 버튼, 출처·화살표 없음.
+    await panel.locator(".pl-panel-close").click();
+    await search.fill("반포한강공원");
+    await page.locator(".pl-card", { hasText: "반포한강공원" }).first().click();
+    await panel.waitFor();
+    assert.equal(await panel.locator(".pl-gal-frame img").count(), 0);
+    assert.ok(await panel.locator(".pl-gal-frame .pl-kart").isVisible(), "종류 그림");
+    assert.equal(await panel.locator(".pl-gal-credit, .pl-gal-arrow, .pl-gal-count").count(), 0);
+    assert.equal(await panel.locator("a.pl-naver").getAttribute("href"), `https://map.naver.com/p/search/${encodeURIComponent("반포한강공원")}`);
+    assert.ok(await page.locator(".pl-card", { hasText: "반포한강공원" }).first().locator(".pl-thumb--kind").isVisible(), "목록에도 종류 그림");
+    await context.close();
+  }
+
   // ── 장소: 태블릿(지도 아래에서 올라온 칸) · 휴대폰(카드 안에 펼침, 휴대폰으로 보내기 없음) ──
   for (const [width, height] of [[834, 1112], [390, 844]]) {
     const context = await browser.newContext({ viewport: { width, height }, reducedMotion: "reduce" });

@@ -414,7 +414,7 @@ test("장소 자료와 장소 쪽은 16개 시·도 모두의 진짜 장소를 �
     const response = await render(path);
     assert.equal(response.status, 200, path);
     const html = await response.text();
-    assert.match(visibleHtml(html), /네이버 지도에서 보기/, path);
+    assert.match(visibleHtml(html), /네이버 지도에서 사진·리뷰 보기/, path); // §15-21: 장소마다 네이버 지도 사진·리뷰로 가는 링크
     assert.equal(jsonLdNodes(html).filter((node) => node["@type"] === "ItemList").length, 1, path);
   }
   const busan = visibleHtml(await (await render("/places/busan/")).text());
