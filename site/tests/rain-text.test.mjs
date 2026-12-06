@@ -50,3 +50,12 @@ test("대회 지난 날씨: 해마다 비 합·한 시간 최대(getRaceWeather)
   const [id, race] = Object.entries(doc.races).find(([, item]) => item.years.some((year) => year.h.some((cell) => (cell[2] ?? 0) > 0)));
   assert.ok(id && race.years[0].h[0].length === 5);
 });
+
+test("rainForDay: 4~10일 뒤(중기예보)는 확률만 + '양은 3일 전부터', 3일 안은 양까지", async () => {
+  const { rainForDay, MID_TERM_NOTE } = await import("../lib/weather/rain-text.ts");
+  assert.deepEqual(rainForDay(60, null, 6), { text: "비 60%", note: MID_TERM_NOTE });
+  assert.deepEqual(rainForDay(60, 2, 4), { text: "비 60%", note: "양은 3일 전부터" });
+  assert.deepEqual(rainForDay(60, 2, 3), { text: "비 60% · 2mm", note: null });
+  assert.deepEqual(rainForDay(20, 0, 0), { text: "비 20%", note: null });
+  assert.deepEqual(rainForDay(70, null, 8, 1), { text: "눈 70%", note: "양은 3일 전부터" });
+});

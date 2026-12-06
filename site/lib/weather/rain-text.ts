@@ -61,3 +61,16 @@ export function rainIntensity(mm: number): RainIntensity | null {
   if (mm < 30) return "강한 비";
   return "매우 강한 비";
 }
+
+/** 단기예보(3일 안)만 양이 있다. 4~10일 뒤(중기예보)는 확률만 보이고 작은 안내를 단다. */
+export const MID_TERM_FROM_DAYS = 4;
+export const MID_TERM_NOTE = "양은 3일 전부터";
+
+/**
+ * 며칠 뒤 날씨 한 줄(대회 상세·대회 목록·정모): 3일 안이면 rainShort("비 60% · 2mm"),
+ * 4~10일 뒤(기상청 중기예보, mm 없음)면 확률만 "비 60%" + note "양은 3일 전부터".
+ */
+export function rainForDay(pop: number, mm: number | null, daysAhead: number, snowCm?: number | null): { text: string; note: string | null } {
+  if (daysAhead >= MID_TERM_FROM_DAYS || mm == null) return { text: `${snowCm && snowCm > 0 ? "눈" : "비"} ${Math.round(pop)}%`, note: MID_TERM_NOTE };
+  return { text: rainShort(pop, mm, snowCm), note: null };
+}

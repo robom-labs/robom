@@ -151,5 +151,7 @@ export function rainAhead(view: TodayView) {
   if (!hit) return null;
   const now = hit.hour === view.now.hour;
   const clock = `${hit.hour < 12 ? "오전" : "오후"} ${hit.hour % 12 || 12}시`;
-  return { hour: hit.hour, pop: hit.pop, now, short: now ? "지금 비" : `비 ${clock}부터`, tiny: now ? "지금 비" : `${hit.hour % 12 || 12}시 비`, spoken: now ? `지금 비가 와요(확률 ${hit.pop}%)` : `${clock}부터 비 소식(확률 ${hit.pop}%)` };
+  // 윗줄 칩(§15-18): "비 80% · 3시부터" / "비 80% · 지금"
+  const withPop = `비 ${Math.round(hit.pop)}% · ${now ? "지금" : `${hit.hour % 12 || 12}시부터`}`;
+  return { hour: hit.hour, pop: hit.pop, now, withPop, short: now ? "지금 비" : `비 ${clock}부터`, tiny: now ? "지금 비" : `${hit.hour % 12 || 12}시 비`, spoken: now ? `지금 비가 와요(확률 ${hit.pop}%)` : `${clock}부터 비 소식(확률 ${hit.pop}%)` };
 }

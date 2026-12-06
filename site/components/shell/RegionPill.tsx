@@ -22,8 +22,8 @@ export function RegionPill() {
       <i className="d1" />
       {now ? (
         <>
-          <span className="wx-tp" data-wet={Boolean(rain)}><UtilIcon name={rain ? "rain" : "sun"} size={17} />{Math.round(now.temp)}°<em>체감 {Math.round(now.feel)}°</em></span>
-          {rain && <><i className="d3" /><span className="wx-rain"><UtilIcon name="rain" size={15} /><span className="wx-rain-l">{rain.short}</span><span className="wx-rain-s">{rain.tiny}</span></span></>}
+          <span className="wx-tp" data-wet={Boolean(rain)}><UtilIcon name={rain ? "rain" : "sun"} size={17} />{Math.round(now.temp)}°<em>체감 {Math.round(now.feel)}°{rain ? "" : ` · 비 ${Math.round(now.pop)}%`}</em></span>
+          {rain && <><i className="d3" /><span className="wx-rain"><UtilIcon name="rain" size={15} /><span className="wx-rain-l">{rain.withPop}</span><span className="wx-rain-s">{rain.tiny}</span></span></>}
           <span className="sc" data-lv={now.level.key}><small>러닝 점수</small><b>{now.score}</b>점</span>
         </>
       ) : (
