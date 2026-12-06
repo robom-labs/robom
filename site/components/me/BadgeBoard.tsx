@@ -1,6 +1,6 @@
 "use client";
 // L3 배지 모음: 묶음별 배지 그림. 누르면 오른쪽 "고른 배지" 칸이 바뀐다. 휴대폰은 처음에 두 묶음만 보이고 "모두 보기"로 편다.
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { BADGE_FAMILIES, BADGES, BADGES_GOT, BADGES_TOTAL } from "@/data/me-preview";
 import { BadgeArt } from "./BadgeArt";
 import { selectBadge, useSelectedBadge } from "./badge-store";
@@ -31,9 +31,9 @@ export function BadgeBoard() {
           const items = BADGES.filter((badge) => badge.family === family.key);
           const got = items.filter((badge) => badge.date).length;
           return (
-            <div key={family.key} className="me-fam" style={{ gridColumn: `span ${family.span}` }}>
+            <div key={family.key} className="me-fam" style={{ "--fw": `${items.length * 88 + (items.length - 1) * 2}px` } as CSSProperties}>
               <h3 className="me-fam-hd">{family.name} <span>{got} / {items.length}</span></h3>
-              <ul className="me-fam-list" style={{ gridTemplateColumns: `repeat(${family.span}, minmax(0, 1fr))` }}>
+              <ul className="me-fam-list">
                 {items.map((badge) => {
                   const dim = (filter === "got" && !badge.date) || (filter === "todo" && Boolean(badge.date));
                   return (
@@ -46,7 +46,7 @@ export function BadgeBoard() {
                         aria-label={`${badge.name} · ${badge.date ? `${badge.date} 받음` : `아직 · ${badge.progress?.left ?? ""}`}`}
                         onClick={() => selectBadge(badge.id, true)}
                       >
-                        <BadgeArt badge={badge} size={52} />
+                        <BadgeArt badge={badge} size={60} />
                         <b>{badge.name}</b>
                         {badge.date ? <small>{badge.date}</small> : <small className="left">{badge.progress?.left}</small>}
                       </button>

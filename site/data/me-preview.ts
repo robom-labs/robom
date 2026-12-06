@@ -58,7 +58,7 @@ export const BADGES: readonly Badge[] = [
   { id: "s_26", family: "streak", name: "26주 연속", how: "주 3회 이상, 26주 이어서", progress: { now: "6 / 26주", left: "20주 남음", pct: 23 }, mark: "26주", xp: 200, title: "반년 개근" },
   { id: "s_52", family: "streak", name: "52주 연속", how: "주 3회 이상, 52주 이어서", progress: { now: "6 / 52주", left: "46주 남음", pct: 12 }, mark: "52주", xp: 300, title: "일 년 개근" },
   { id: "e_10", family: "explore", name: "새 코스 10곳", how: "서로 다른 코스 10곳 달리기", date: "2026. 9. 21", mark: "10", xp: 50, title: "코스 탐험가" },
-  { id: "e_5", family: "explore", name: "다른 시·도 5곳", how: "시·도 5곳에서 달리기", progress: { now: "서울·경기·부산·대전 4곳", left: "1곳 남음", pct: 80 }, mark: "5", xp: 100, title: "전국 러너", go: { href: "/places/", label: "다른 지역 코스 보기" } },
+  { id: "e_5", family: "explore", name: "시·도 5곳", how: "시·도 5곳에서 달리기", progress: { now: "서울·경기·부산·대전 4곳", left: "1곳 남음", pct: 80 }, mark: "5", xp: 100, title: "전국 러너", go: { href: "/places/", label: "다른 지역 코스 보기" } },
   { id: "e_bridge", family: "explore", name: "한강 다리 모두", how: "한강 다리를 모두 지나기", progress: { now: "12 / 31개", left: "19개 남음", pct: 39 }, mark: "31", xp: 200, title: "한강 정복자" },
   { id: "t_dawn", family: "time", name: "새벽 러너", how: "오전 6시 전에 20번 달리기", date: "2026. 11. 8", mark: "6AM", xp: 80, title: "새벽 러너" },
   { id: "t_night", family: "time", name: "밤 러너", how: "밤 9시 넘어 20번 달리기", date: "2026. 7. 3", mark: "9PM", xp: 80, title: "밤 러너" },
@@ -74,7 +74,7 @@ export const BADGES: readonly Badge[] = [
   { id: "c_cheer", family: "together", name: "응원 100번", how: "다른 러너에게 응원 100번", date: "2026. 10. 3", mark: "100", xp: 50, title: "응원 대장" },
   { id: "z_blossom", family: "season", name: "벚꽃 러닝", how: "2026 벚꽃 필 때 5번 달리기", date: "2026. 4. 5", mark: "봄", xp: 80, title: "벚꽃 러너" },
   { id: "z_winter", family: "season", name: "겨울 눈꽃", how: "겨울 시즌에 200km 달리기", progress: { now: "12.2 / 200km · 2월 28일까지", left: "187.8km 남음", pct: 6 }, mark: "200", xp: 150, title: "겨울 러너" },
-  { id: "z_newyear", family: "season", name: "새해 첫 달리기", how: "2027년 1월 1일에 달리기", progress: { now: "1월 1일 하루", left: "1월 1일에 열려요", pct: 0 }, mark: "1.1", xp: 50, title: "새해 첫 러너" },
+  { id: "z_newyear", family: "season", name: "새해 첫 달리기", how: "2027년 1월 1일에 달리기", progress: { now: "1월 1일 하루", left: "1월 1일", pct: 0 }, mark: "1.1", xp: 50, title: "새해 첫 러너" },
 ];
 
 export const BADGES_GOT = BADGES.filter((badge) => badge.date).length;
@@ -145,10 +145,10 @@ export const meDevices = [
 ] as const;
 
 /** 모임에서 보이는 나: 러닝 온도는 여기서만 작게(24판 §7). */
-export const meSocial = { temperature: p.temperature, word: "따뜻해요", recent: "+0.8°", praise: [
-  { text: "시간 약속을 잘 지켜요", n: 4 },
-  { text: "답을 친절하게 해 줘요", n: 3 },
-  { text: "페이스를 잘 맞춰 줘요", n: 2 },
+export const meSocial = { temperature: p.temperature, word: "따뜻함", recent: "+0.8°", praise: [
+  { text: "약속 시간 지킴", n: 4 },
+  { text: "친절한 답", n: 3 },
+  { text: "페이스 맞춤", n: 2 },
 ] };
 
 export const mePrivacy = [
@@ -172,7 +172,7 @@ export const LEVEL_TIERS = [
 export const XP_RULES = [
   { what: "러닝 1km", note: "", xp: "+10" },
   { what: "헬스 10분", note: "하루 60분까지", xp: "+10" },
-  { what: "주간 목표 달성", note: "", xp: "+100" },
+  { what: "플랜 지키기", note: "한 주 목표", xp: "+100" },
   { what: "연속 주", note: "최대 +100", xp: "+10씩" },
   { what: "대회 완주", note: "", xp: "+500" },
   { what: "실력 측정", note: "한 달 1번", xp: "+50" },

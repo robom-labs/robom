@@ -57,6 +57,23 @@ try {
     assert.match(await page.locator(".me-bd").innerText(), /2025\. 4\. 19 받음/);
     await page.locator(".me-nx").nth(1).click();
     await page.waitForFunction(() => document.querySelector(".me-bd-name")?.textContent === "올해 1,300km");
+    // 내 목표 바꾸기(§15-3): 목표 1~3개 · 실력 · 요일, 서버와 같은 모양으로 저장.
+    await page.locator(".me-mg-edit").click();
+    const goalDialog = page.locator("dialog[open]");
+    await goalDialog.waitFor();
+    assert.equal(await goalDialog.locator(".ui-btn--primary").isDisabled(), true, "바꾼 것 없으면 저장 꺼짐");
+    await goalDialog.locator('.me-mg-opt:has-text("건강")').click();
+    assert.equal(await goalDialog.locator('.me-mg-opt:has-text("완주")').isDisabled(), true, "목표는 3개까지");
+    await goalDialog.locator('.me-mg-day:text-is("일")').click();
+    await goalDialog.locator('.me-mg-day:text-is("월")').click();
+    await axe(page, "/me/ 내 목표 창");
+    await goalDialog.locator(".ui-btn--primary").click();
+    await page.waitForFunction(() => !document.querySelector("dialog[open]"));
+    const savedGoals = JSON.parse(await page.evaluate(() => localStorage.getItem("robom:me-goals:v1")));
+    assert.deepEqual(savedGoals, { goals: ["record", "health", "race"], level: "recent", days: [0, 1, 3, 5], race_id: "ahn-jung-geun-peace-marathon" });
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.waitForFunction(() => /기록 · 건강 · 대회/.test(document.querySelector(".me-mg")?.textContent ?? ""));
+    assert.match(await page.locator(".me-mg").innerText(), /주 4회 · 월화목토/);
     assert.equal(await page.locator("#me-level-road").evaluate((node) => node.open), false, "레벨 길 접힘");
     await page.locator("#me-level-road summary").click();
     assert.equal(await page.locator(".me-ladder li").count(), 7);
@@ -94,7 +111,7 @@ try {
     await page.locator('#st-display button:text-is("마일")').click();
     await page.locator('#st-display button:text-is("일요일")').click();
     await page.locator("#st-display .st-save").click();
-    await page.waitForFunction(() => /저장했어요/.test(document.querySelector(".ui-toasts")?.textContent ?? ""));
+    await page.waitForFunction(() => /저장 완료/.test(document.querySelector(".ui-toasts")?.textContent ?? ""));
     const stored = JSON.parse(await page.evaluate(() => localStorage.getItem("robom:display:v1")));
     assert.equal(stored.unit, "mile");
     assert.equal(stored.weekStart, "sun");
@@ -122,7 +139,7 @@ try {
     await page.locator("#st-display").waitFor({ state: "visible" });
     await page.locator('#st-display button:text-is("시속")').click();
     await page.locator("#st-display .st-save").click();
-    await page.waitForFunction(() => /저장을 막아/.test(document.querySelector(".ui-toasts")?.textContent ?? ""));
+    await page.waitForFunction(() => /저장 막힘/.test(document.querySelector(".ui-toasts")?.textContent ?? ""));
     assert.equal(await page.locator('#st-display button:text-is("시속")').getAttribute("aria-pressed"), "true");
     assert.equal(await page.locator(".st-err").isVisible(), true, "저장 실패 한 줄");
     assert.deepEqual(errors, [], "저장 막힘 콘솔 오류");
