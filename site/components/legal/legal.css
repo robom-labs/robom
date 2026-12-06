@@ -31,6 +31,8 @@ ol.lgl-list { list-style: decimal; }
 .lgl-table td + td { margin-top: 6px; }
 /* 글 속 짧은 굵은 말·주소·코드(14자 이하)는 한 줄로(LegalDoc inline 이 lgl-nw 를 붙임), 함께 보기 링크도 한 줄 */
 .lgl .lgl-nw, .lgl-foot > span { white-space: nowrap; }
+/* 15자 넘는 굵은 말은 한 덩어리로 줄을 고르게(마지막 줄 한 낱말·쓸데없는 세 줄 막기) */
+.lgl :is(p, li) > b:not(.lgl-nw) { display: inline-block; max-width: 100%; text-wrap: balance; }
 @media (max-width: 767px) {
   .lgl-toc ol { grid-template-columns: 1fr; }
 }
