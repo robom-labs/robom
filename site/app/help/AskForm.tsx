@@ -2,26 +2,20 @@
 // 문의하기: 종류와 내용을 고르면 내 메일 앱이 그 내용으로 열린다. 이 화면은 서버로 아무것도 보내지 않는다.
 import { useState } from "react";
 import { IconExternal, IconMail } from "@/components/icons";
-import { Button, toast } from "@/components/ui";
+import { Button } from "@/components/ui";
 import { SUPPORT_EMAIL, mailto } from "@/lib/site";
+import { copyAddress } from "./ContactButton";
 
 // 메일 주소 줄(mailto)은 길이에 한계가 있어 짧게 받는다. 긴 이야기는 열린 메일에서 이어 쓴다.
 const MAX = 400;
-const KINDS = ["앱·로그인", "대회·장소 정보", "프리미엄·결제", "환불", "계정·개인정보", "그 밖의 문의"];
+const KINDS = ["계정·로그인", "기록·기기 연결", "훈련·플랜", "프리미엄·결제", "환불", "대회·장소 정보", "모임·신고", "그 밖의 문의"];
 
 export function AskForm() {
   const [kind, setKind] = useState(KINDS[0]);
   const [body, setBody] = useState("");
   const href = `${mailto(`[로봄 문의] ${kind}`)}${body.trim() ? `&body=${encodeURIComponent(body.trim())}` : ""}`;
 
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(SUPPORT_EMAIL);
-      toast("주소를 복사했어요");
-    } catch {
-      toast(`복사하지 못했어요 · ${SUPPORT_EMAIL}`);
-    }
-  };
+  const copy = () => { void copyAddress(); };
 
   return (
     <form className="hp-form" onSubmit={(event) => { event.preventDefault(); window.location.href = href; }}>

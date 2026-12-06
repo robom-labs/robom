@@ -71,3 +71,22 @@
   .hp-form-actions .ui-btn { flex: 1 1 auto; }
   .hp-form-actions .ui-meta { flex-basis: 100%; }
 }
+
+/* 펼침 답 목록 · 답을 못 찾았나요 · 문의하기 창 */
+.hp-list { display: grid; }
+.hp-ans-link { display: inline-flex; align-items: center; min-height: 32px; margin-left: 2px; color: var(--coral-ink); font-weight: 900; }
+.hp-none .hp-kws { margin-top: -6px; }
+.hp-notfound { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; margin-top: 14px; }
+.hp-notfound b { font-size: 16px; font-weight: 900; }
+.hp-contact { display: grid; gap: 14px; }
+.hp-contact-lead { color: var(--sub); font-size: 14px; font-weight: 700; }
+.hp-addr { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 14px 14px 14px 18px; border-radius: 16px; background: #faf3ee; }
+.hp-addr b { font-size: 18px; font-weight: 900; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.hp-contact-points { display: grid; gap: 8px; }
+.hp-contact-points li { display: flex; align-items: center; gap: 8px; color: var(--navy); font-size: 14px; font-weight: 700; }
+.hp-contact-points svg { flex: none; color: var(--green-ink); }
+.hp-contact-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+@media (max-width: 1199px) { .hp-ans-link, .hp-addr .ui-btn { min-height: 44px; } }
+@media (max-width: 767px) {
+  .hp-notfound .row, .hp-notfound .row .ui-btn, .hp-contact-actions .ui-btn { flex: 1 1 auto; }
+}

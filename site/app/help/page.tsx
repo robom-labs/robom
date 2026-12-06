@@ -1,27 +1,30 @@
-// 고객센터: 자주 묻는 질문 찾기, 메일로 문의하기, 환불 안내 요약.
+// 고객센터(LAYOUT_MAP 14, 틀 D 목차 + 내용): 머리줄(메일·답하는 때·코랄 "문의하기") → 넓은 찾기 + 많이 찾는 말 → 왼쪽 분류 · 오른쪽 펼침 답 → 문의하기 · 환불 안내.
 import type { Metadata } from "next";
 import { IconCheck, IconChevronRight, IconClock, IconMail, IconRefund } from "@/components/icons";
 import { AppShell } from "@/components/shell";
-import { A, Button, Card, CardTitle, PageHeader } from "@/components/ui";
+import { OfflineBand } from "@/components/states/OfflineBand";
+import { A, Card, CardTitle, PageHeader } from "@/components/ui";
 import { pageMeta } from "@/lib/seo";
 import { REFUND_PROMISE, SUPPORT_EMAIL } from "@/lib/site";
 import { AskForm } from "./AskForm";
+import { ContactButton } from "./ContactButton";
 import { HelpCenter } from "./HelpCenter";
 import "./help.css";
 
 export const metadata: Metadata = pageMeta({
   title: "고객센터",
-  description: "로봄 앱 출시, 로그인, 대회·장소, 프리미엄 결제와 환불까지 자주 묻는 질문을 찾아보고 메일로 문의하세요. 평일 2일 안에 답해요.",
+  description: "로봄 앱 출시, 계정, 워치 연결, 플랜, 프리미엄 결제와 환불, 대회·장소, 모임까지 자주 묻는 질문을 찾아보고 메일로 문의하세요. 평일 2일 안에 답해요.",
   path: "/help/",
 });
 
 export default function HelpPage() {
   return (
     <AppShell active="help">
+      <OfflineBand />
       <PageHeader
         title="고객센터"
         meta={<>{SUPPORT_EMAIL} · 평일 2일 안에 답해요</>}
-        action={<Button variant="primary" href="#ask"><IconMail size={18} />문의하기</Button>}
+        action={<ContactButton />}
       />
       <HelpCenter />
 

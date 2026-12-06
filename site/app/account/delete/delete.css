@@ -1,5 +1,6 @@
 /* 계정 지우기 안내 쪽(.ad-). 문서 모양은 styles/public.css 의 .doc 을 쓴다. */
 .doc-note b { font-weight: 900; }
+.doc .doc-note + .doc-note { margin-top: 10px; }
 .doc ol.steps li b { color: var(--navy); font-weight: 900; }
 .doc section > p.ad-quiet { margin-top: 12px; color: var(--sub); font-size: 13.5px; font-weight: 700; }
 .ad-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }

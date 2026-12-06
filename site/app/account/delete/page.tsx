@@ -22,6 +22,10 @@ export default function AccountDeletePage() {
         <p className="doc-date">2026년 12월 6일 기준 · 개발자 로봄</p>
         <div className="doc-note" role="note">
           <IconInfo size={20} />
+          <p><b>최종 문구는 검토 중이에요.</b> 새 로봄 앱이 나오기 전에 확정해서 이곳에 올려요.</p>
+        </div>
+        <div className="doc-note" role="note">
+          <IconInfo size={20} />
           <p><b>지금 앱에는 지울 계정이 없어요.</b> Google Play에 올라와 있는 앱(대회 달력 앱)은 회원 계정이 없어서, 서버에 저장된 내 자료도 없어요. 아래 내용은 새 로봄 앱에 계정이 생기면 적용돼요.</p>
         </div>
 
