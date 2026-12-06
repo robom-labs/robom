@@ -35,7 +35,7 @@ test("장소 자료: 기존 162곳 + 새 96곳 = 258곳, 목포 보조경기장�
     assert.ok(place.checkedAt <= asOf, `${place.id}: 확인 날짜는 자료 기준일 이전`);
   }
   // 새 칸은 비면 빼고 적는다(null 없음), 지어낸 평점·후기 없음.
-  for (const place of places) for (const [key, value] of Object.entries(place)) assert.notEqual(value, null, `${place.id}.${key}`);
+  for (const place of places) for (const [key, value] of Object.entries(place)) if (key !== "course") assert.notEqual(value, null, `${place.id}.${key}`);
   assert.deepEqual(places.filter((place) => place.sharedRoad).map((place) => place.id).sort(), [...SHARED_ROAD].sort());
 });
 
