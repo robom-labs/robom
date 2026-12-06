@@ -264,7 +264,7 @@ function WeekPlan({ monday, dow, todayIso }: { monday: string; dow: number; toda
           <DistanceChip label={mine.distance} group="half" />
           <span className="nm"><small>내 대회 · {race.sido} {race.venue ?? mine.venue}</small><b>{race.name.replace(/^제\d+회\s*/, "").replace(/\s*대회$/, "")} {mine.distance} · {+mine.date.slice(5, 7)}월 {+mine.date.slice(8, 10)}일 {weekday(mine.date)}</b></span>
           <span className="gl"><small>목표</small><b className="num">{mine.goal}</b></span>
-          <span className="gl"><small>지금 예상</small><LockedValue>{mine.forecast}</LockedValue></span>
+          <span className="gl gl-pred"><small>지금 예상</small><LockedValue>{mine.forecast}</LockedValue></span>
           <span className="dd num">{left > 0 ? `D-${left}` : left === 0 ? "D-DAY" : "끝남"}</span>
         </A>
       )}
