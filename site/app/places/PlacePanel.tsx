@@ -1,5 +1,5 @@
 "use client";
-// 고른 장소 칸(LAYOUT_MAP 8 오른쪽): 지금 러닝 점수(그 장소 좌표의 진짜 예보, 아래 작은 줄에 비 확률·양 §15-18), 코스·지역, 후기(아직 없음), 휴대폰으로 보내기·네이버 지도 길찾기.
+// 고른 장소 칸(LAYOUT_MAP 8 오른쪽): 장소 사진(16:10 · 1/n · 출처 · 네이버 지도에서 사진·리뷰 보기, §15-21), 지금 러닝 점수(그 장소 좌표의 진짜 예보, 아래 작은 줄에 비 확률·양 §15-18), 코스·지역, 후기(아직 없음), 휴대폰으로 보내기·네이버 지도 길찾기.
 // 넓은 화면은 지도 위 오른쪽에 뜬 칸, 태블릿은 지도 아래에서 올라온 칸, 휴대폰은 목록 카드 안에 펼친다(휴대폰으로 보내기는 뺀다).
 import { useMemo, useState } from "react";
 import { IconArrowRight, IconClose, IconExternal, IconPhone, IconRoute } from "@/components/icons";
@@ -14,6 +14,7 @@ import { useWeather } from "@/lib/use-weather";
 import { rainShort } from "@/lib/weather/rain-text";
 import { KindLabel } from "./kinds";
 import { naverRouteUrl } from "./naver-route";
+import { PlaceGallery } from "./PlacePhotos";
 
 export function kmText(km: number) {
   return km < 10 ? km.toFixed(1) : String(Math.round(km));
@@ -59,6 +60,7 @@ export function PlaceDetail({ place, km, onClose, variant }: { place: Place; km:
   if (variant === "inline") {
     return (
       <div className="pl-inline">
+        <PlaceGallery place={place} />
         <PlaceScore place={place} />
         {place.hours && <p className="pl-soon"><b>개방 시간</b>{place.hours}</p>}
         <p className="pl-soon"><b>후기</b>아직 없음 · 로봄 앱에서 달린 러너만 작성</p>
@@ -80,6 +82,7 @@ export function PlaceDetail({ place, km, onClose, variant }: { place: Place; km:
           {km !== null && <span>내 동네에서 <b className="num">{kmText(km)}</b>km</span>}
         </p>
         <h2 id={titleId}>{place.name}</h2>
+        <PlaceGallery place={place} />
         <PlaceScore place={place} />
         {/* 종류·지역·내 동네 거리는 맨 윗줄에 이미 있어 여기서 되풀이하지 않는다(실내 기간이 있을 때만 종류 칸). 칸이 낮은 화면에서도 칸 안에 다 보이게. */}
         {(place.course || place.indoorSeason || place.fee || place.hours || place.sharedRoad) && (
