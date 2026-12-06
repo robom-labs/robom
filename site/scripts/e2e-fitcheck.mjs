@@ -45,7 +45,7 @@ const allowed = (issue, route) => ALLOW.some((rule) => rule.kinds.includes(issue
   && (rule.at.test(issue.at) || (issue.with !== undefined && rule.at.test(issue.with)))
   && (!rule.text || rule.text.test(issue.text ?? "")));
 
-// ── 브라우저 안 검사기(robom-site-work/tools/fitcheck.js 12/6 §15-1 판을 그대로 옮김). window.__fitcheck(root?) → 문제 목록 ──
+// ── 브라우저 안 검사기(robom-site-work/tools/fitcheck.js 12/6 §15-1 판을 그대로 옮김, cover 는 fixed·sticky 띠 제외). window.__fitcheck(root?) → 문제 목록 ──
 // 잡는 것: clip(잘림·줄임표) · wrap(짧은 말 두 줄) · spill(글자가 상자 밖) · overlap(글자끼리 겹침) · img(깨진 그림)
 //          small(12px 미만, svg 글자 포함) · cover(다른 요소가 글자를 덮음, 줄 가운데 elementFromPoint)
 //          lines(세 줄 이상인데 한 줄 적게 들어감) · orphan(40자 이하·3낱말 이상 글에서 한 낱말만 마지막 줄)
@@ -170,9 +170,15 @@ function installFitcheck() {
       for (const q of T.lr) {
         const cx = (q.left + q.right) / 2, cy = (q.top + q.bottom) / 2;
         if (cx < 0 || cy < 0 || cx > innerWidth - 1 || cy > innerHeight - 1) continue;
+        // pointer-events:none 글자는 elementFromPoint에 안 잡히므로 잠깐 켜고 본다
+        const pe = T.el.style.pointerEvents; T.el.style.pointerEvents = 'auto';
         const hit = document.elementFromPoint(cx, cy);
+        T.el.style.pointerEvents = pe;
         if (!hit || hit === T.el || T.el.contains(hit) || hit.contains(T.el)) continue;
         if (getComputedStyle(hit).opacity === '0') continue;
+        // 고정·붙는 띠(아래 탭 줄·위 머리줄)는 스크롤하면 비키므로 덮음으로 세지 않음(검사는 화면을 페이지 전체 높이로 늘려서 함)
+        let fx = false; for (let e = hit; e && e.nodeType === 1; e = e.parentElement) { const ps = getComputedStyle(e).position; if (ps === 'fixed' || ps === 'sticky') { fx = true; break; } }
+        if (fx) continue;
         out.push({ kind: 'cover', at: path(T.el), text: T.t.slice(0, 30), with: path(hit) });
         break;
       }
