@@ -78,11 +78,10 @@
 .tr-rec, .tr-card { position: relative; display: flex; flex-direction: column; gap: 9px; min-width: 0; padding: 16px 18px 14px; border-radius: 20px; background: var(--card); box-shadow: var(--shadow); transition: box-shadow .15s ease; }
 .tr-rec:hover, .tr-card:hover { box-shadow: var(--shadow-lift); }
 .tr-rec[data-on], .tr-card[data-on] { box-shadow: inset 0 0 0 2px var(--coral), var(--shadow-lift); }
-.tr-card-hit { position: absolute; inset: 0; z-index: 0; border-radius: inherit; cursor: pointer; }
-.tr-card-hit:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
-.tr-rec > :not(.tr-card-hit), .tr-card > :not(.tr-card-hit) { position: relative; z-index: 1; pointer-events: none; }
-.tr-rec button:not(.tr-card-hit), .tr-card button:not(.tr-card-hit) { pointer-events: auto; }
-.tr-card-foot { pointer-events: none; }
+.tr-rec, .tr-card { cursor: pointer; }
+.tr-card-pick { padding: 0; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; }
+.tr-card-pick:hover { color: var(--coral-ink); }
+.tr-card-pick:focus-visible { outline: 3px solid var(--coral); outline-offset: 3px; border-radius: 6px; }
 .tr-why-line { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 12px; background: var(--coral-tint); color: var(--coral-ink); font-size: 13px; font-weight: 900; line-height: 1.35; }
 .tr-why-line svg { flex: none; }
 .tr-rec-title { display: flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 900; letter-spacing: -.03em; }
@@ -280,7 +279,8 @@
 .tr-pairs { display: flex; flex-direction: column; gap: 10px; }
 .tr-pairs li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
 .tr-pairs figure { display: flex; flex-direction: column; gap: 4px; margin: 0; min-width: 0; }
-.tr-pairs figcaption { font-size: 12.5px; font-weight: 900; line-height: 1.35; }
+.tr-pairs figcaption { font-size: 12.5px; font-weight: 900; line-height: 1.35; word-break: keep-all; }
+.tr-pairs figcaption b { display: block; }
 .tr-good { color: var(--green-ink); }
 .tr-bad { color: var(--coral-ink); }
 .tr-move-dl { font-size: 13.5px; }

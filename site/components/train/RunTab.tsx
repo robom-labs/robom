@@ -1,7 +1,7 @@
 "use client";
 // 훈련 › 러닝 (LAYOUT_MAP §4, 보드 PcTrain·Train): 오늘 띠 → 지금 나에게 맞는 훈련 3 → 거르기 줄 → 카드 2열 + 오른쪽 상세 칸.
 // 태블릿·휴대폰에서는 카드를 누르면 같은 설명이 시트로 올라온다. 모두 브라우저 안에서만 움직인다(미리 보기).
-import { useMemo, useState } from "react";
+import { useMemo, useState, type MouseEvent } from "react";
 import { IconChevronDown, IconClock, IconClose, IconFilter, IconLock, IconPhone, IconPin, IconSearch } from "@/components/icons";
 import { AppLink, NoticeButton, OverlayButton } from "@/components/shell";
 import { A, buttonClass, Segmented, toast } from "@/components/ui";
@@ -123,6 +123,11 @@ export function RunTab({ hash }: { hash: string }) {
     }
   };
   const closeSheet = () => { sheetEl()?.close(); };
+  /** 카드 아무 곳이나 눌러도 고른다(안쪽 버튼은 제 일을 한다). 키보드는 제목 버튼으로. */
+  const onCardClick = (event: MouseEvent<HTMLLIElement>, key: string) => {
+    if ((event.target as HTMLElement).closest("button, a")) return;
+    pick(key);
+  };
   const tryTaste = (w: Workout) => {
     if (openTaste(w.id)) toast(`${w.name} · 사전 체험으로 열림 · 남은 ${Math.max(0, tasteLeft - 1)}/${TASTE_LIMIT}`);
     else toast(`사전 체험 ${TASTE_LIMIT}개를 다 썼어요 · ${PREMIUM_NOTIFY}`);
@@ -205,15 +210,14 @@ export function RunTab({ hash }: { hash: string }) {
     const on = selected.key === opts.key;
     const title = opts.title ?? w.name;
     return (
-      <li key={opts.key} id={opts.key} className="tr-card" data-on={on || undefined} data-locked={locked || undefined}>
-        <button type="button" className="tr-card-hit" onClick={() => pick(opts.key)} aria-label={`${title} 설명 보기`} aria-current={on ? "true" : undefined} />
+      <li key={opts.key} id={opts.key} className="tr-card" data-on={on || undefined} data-locked={locked || undefined} onClick={(event) => onCardClick(event, opts.key)}>
         <div className="tr-chips">
           <PurposeChip purpose={w.purpose} />
           {!opts.sub && ri >= 0 && <span className="tr-recno">추천 {ri + 1}</span>}
           {opts.sub && <span className="tr-src">{opts.sub}</span>}
           {w.premium && (locked ? <span className="tr-prem tr-push"><IconLock size={12} strokeWidth={2.4} />프리미엄</span> : <span className="tr-tasted tr-push">사전 체험으로 열림</span>)}
         </div>
-        <h3 className="tr-card-title">{title}</h3>
+        <h3 className="tr-card-title"><button type="button" className="tr-card-pick" onClick={() => pick(opts.key)} aria-current={on ? "true" : undefined}>{title}</button></h3>
         <p className="tr-card-desc">{opts.title ? `${w.name} · ${w.desc}` : w.desc}</p>
         <p className="tr-meta"><span className="tr-meta-it"><Dots effort={w.effort} />{EFFORT_LABEL[w.effort]}</span><span className="tr-meta-it"><IconClock size={14} />{minutesLabel(minutes)}</span><span className="tr-meta-it"><IconPin size={14} />{PLACES[w.place]}</span></p>
         <MiniChart comp={comp} />
@@ -249,10 +253,9 @@ export function RunTab({ hash }: { hash: string }) {
             const locked = lockedOf(w);
             const on = selected.key === w.id;
             return (
-              <li key={rec.id} className="tr-rec" data-on={on || undefined}>
-                <button type="button" className="tr-card-hit" onClick={() => pick(w.id)} aria-label={`추천 ${index + 1} ${w.name} 설명 보기`} aria-current={on ? "true" : undefined} />
+              <li key={rec.id} className="tr-rec" data-on={on || undefined} onClick={(event) => onCardClick(event, w.id)}>
                 <p className="tr-why-line"><ReasonIcon kind={rec.icon} />{rec.reason}</p>
-                <h3 className="tr-rec-title"><span className="num" aria-hidden="true">{index + 1}</span>{w.name}{w.premium && locked && <span className="tr-prem tr-push"><IconLock size={12} strokeWidth={2.4} />프리미엄</span>}</h3>
+                <h3 className="tr-rec-title"><span className="num" aria-hidden="true">{index + 1}</span><button type="button" className="tr-card-pick" onClick={() => pick(w.id)} aria-current={on ? "true" : undefined}>{w.name}</button>{w.premium && locked && <span className="tr-prem tr-push"><IconLock size={12} strokeWidth={2.4} />프리미엄</span>}</h3>
                 <p className="tr-card-desc">{w.desc}</p>
                 <p className="tr-meta"><PurposeChip purpose={w.purpose} /><span className="tr-meta-it"><Dots effort={w.effort} />{EFFORT_LABEL[w.effort]}</span><span className="tr-meta-it"><IconClock size={14} />{minutesLabel(w.minutes)}</span><span className="tr-meta-it"><IconPin size={14} />{PLACES[w.place]}</span></p>
                 <MiniChart comp={comp} />

@@ -50,11 +50,11 @@ function PhotoSet({ move }: { move: Move }) {
           <li key={index}>
             <figure>
               {photos ? <span className="tr-shot"><img src={photos[index === 0 ? 2 : 1].src} alt={`${move.name} 잘된 자세 · ${pair.good}`} width={240} height={240} loading="lazy" decoding="async" /></span> : <Placeholder label="잘된 자세" />}
-              <figcaption className="tr-good">잘된 자세 · {pair.good}</figcaption>
+              <figcaption className="tr-good"><b>잘된 자세</b>{pair.good}</figcaption>
             </figure>
             <figure>
               <Placeholder label={`실수 · ${pair.bad}`} />
-              <figcaption className="tr-bad">실수 · {pair.bad}</figcaption>
+              <figcaption className="tr-bad"><b>실수</b>{pair.bad}</figcaption>
             </figure>
           </li>
         ))}

@@ -27,7 +27,7 @@ async function axe(page, name) {
 async function open(page, path) {
   const response = await page.goto(`${baseUrl}${path}`, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')].every((link) => link.sheet));
-  await page.waitForFunction(() => { const button = document.querySelector(".tr-card-hit"); return Boolean(button) && Object.keys(button).some((key) => key.startsWith("__react")); });
+  await page.waitForFunction(() => { const button = document.querySelector(".tr-card-pick"); return Boolean(button) && Object.keys(button).some((key) => key.startsWith("__react")); });
   return response;
 }
 const shownCount = async (page) => Number(await page.locator(".tr-count .num").innerText());
@@ -66,7 +66,7 @@ try {
     assert.equal(await panel.locator("h2").innerText(), "1km 반복", `${width}: 기본은 추천 1번`);
     assert.deepEqual(await visiblePrimary(page), ["휴대폰으로 보내기"], `${width}: 보이는 코랄 주 버튼 1개`);
     // 카드 누르기 → 상세 칸 바뀜 + 주소 #id
-    await page.locator('.tr-card:has(h3:text-is("템포런")) .tr-card-hit').click();
+    await page.locator('.tr-card:has(h3:text-is("템포런")) .tr-card-pick').click();
     assert.equal(await panel.locator("h2").innerText(), "템포런", `${width}: 고른 훈련`);
     assert.doesNotMatch(page.url(), /\.rsc/, `${width}: 고르기는 쪽 이동이 아니다`);
     // 시간 조절은 구간 표를 다시 계산한다.
@@ -114,7 +114,7 @@ try {
     // 상세 칸 ✕ 닫기 → 목록이 넓어진다
     await panel.locator('button[aria-label="설명 닫기"]').click();
     assert.equal(await page.locator(".tr-body[data-panel]").count(), 0, `${width}: 상세 칸 닫기`);
-    await page.locator(".tr-card-hit").first().click();
+    await page.locator(".tr-card-pick").first().click();
     assert.equal(await page.locator(".tr-body[data-panel]").count(), 1, `${width}: 다시 열기`);
     // 찾기 주소(#id)로 들어오면 그 훈련이 열린다. 다른 쪽에서 들어오는 경우로 본다
     // (같은 쪽 안에서 #만 바꾸는 이동은 틀의 라우터가 .rsc 를 계속 다시 받는 문제가 있어 따로 보고함).
@@ -170,7 +170,7 @@ try {
       for (const box of await page.locator(".tr-frow .ui-chip").evaluateAll((els) => els.slice(0, 6).map((el) => el.getBoundingClientRect().height))) assert.ok(box >= 44, `${width}: 칩 높이 ${box}`);
       await page.locator(".tr-ftoggle").click();
     }
-    await page.locator(".tr-card-hit").nth(2).click();
+    await page.locator(".tr-card-pick").nth(2).click();
     const sheet = page.locator("dialog.tr-sheet[open]");
     await sheet.waitFor();
     const title = await sheet.locator("h2").innerText();
