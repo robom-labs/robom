@@ -169,3 +169,6 @@
   .pm-dock { position: sticky; bottom: calc(var(--tabs-h) + 10px); z-index: 6; display: block; margin: 24px -4px 0; filter: drop-shadow(0 6px 16px rgba(29, 48, 71, .18)); }
   .pm-dock .ui-btn { min-height: 52px; }
 }
+
+/* 닫힌 답은 그리지 않는다(글자 겹침 검사). */
+.pm-sec--faq .ui-acc:not([open]) > .ui-acc-body { display: none; }
