@@ -361,3 +361,7 @@
 .td-picks .ui-chip { grid-row: 1 / span 2; grid-column: 2; }
 .td-picks svg { grid-row: 1 / span 2; grid-column: 3; color: var(--sub); }
 .td-firstbadge { display: flex; align-items: center; gap: 14px; }
+
+/* 글자 맞춤(합치기 뒤): "곧 받을 것" 제목은 한 줄(768), 가까운 코스 설명은 두 줄을 고르게(360 마지막 줄 한 낱말) */
+.td-next li p > b { white-space: nowrap; }
+.td-near-list small { text-wrap: balance; }

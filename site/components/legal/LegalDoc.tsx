@@ -28,14 +28,14 @@ export function inline(text: string): ReactNode[] {
 
 function Block({ block }: { block: LegalBlock }) {
   if (block.kind === "p") return <p>{inline(block.text)}</p>;
-  if (block.kind === "note") return <p className="lgd-note">{inline(block.text)}</p>;
+  if (block.kind === "note") return <p className="lgl-note">{inline(block.text)}</p>;
   if (block.kind === "list") {
     const items = block.items.map((item, i) => <li key={i}>{inline(item)}</li>);
-    return block.ordered ? <ol className="lgd-list">{items}</ol> : <ul className="lgd-list">{items}</ul>;
+    return block.ordered ? <ol className="lgl-list">{items}</ol> : <ul className="lgl-list">{items}</ul>;
   }
   const { head, rows } = block.table;
   return (
-    <table className="lgd-table" data-cols={head.length}>
+    <table className="lgl-table" data-cols={head.length}>
       <caption>{block.caption}</caption>
       <thead>
         <tr>{head.map((cell) => <th key={cell} scope="col">{cell}</th>)}</tr>
@@ -56,12 +56,12 @@ function Block({ block }: { block: LegalBlock }) {
 export function LegalDoc({ doc, related }: { doc: LegalDocument; related: readonly { href: string; label: string }[] }) {
   return (
     <PublicLayout>
-      <article className="doc lgd" aria-labelledby="lgd-title">
+      <article className="doc lgl" aria-labelledby="lgl-title">
         <p className="eyebrow"><span aria-hidden="true" /> {doc.eyebrow}</p>
-        <h1 id="lgd-title">{doc.title}</h1>
+        <h1 id="lgl-title">{doc.title}</h1>
         <p className="doc-lead">{doc.lead}</p>
         <p className="doc-date">{`시행일 ${doc.effective} · 판 ${doc.version}`}</p>
-        <nav className="lgd-toc" aria-label="차례">
+        <nav className="lgl-toc" aria-label="차례">
           <ol>
             {doc.sections.map((section) => (
               <li key={section.id}><a href={`#${section.id}`}>{section.title}</a></li>
@@ -74,7 +74,7 @@ export function LegalDoc({ doc, related }: { doc: LegalDocument; related: readon
             {section.blocks.map((block, i) => <Block key={i} block={block} />)}
           </section>
         ))}
-        <p className="lgd-foot">함께 보기: {related.map((item, i) => (
+        <p className="lgl-foot">함께 보기: {related.map((item, i) => (
           <span key={item.href}>{i > 0 && " · "}<A href={item.href}>{item.label}</A></span>
         ))}</p>
       </article>

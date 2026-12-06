@@ -301,3 +301,6 @@
   .lgd-share { grid-template-columns: 1fr; }
   .lgd-card-prev { min-height: 0; }
 }
+
+/* 워치만 잰 기록의 케이던스 칸: "이 기기는 안 줌" 한 줄 */
+.lgd-nums .lgd-na { white-space: nowrap; color: var(--sub); font-size: 13px; font-weight: 700; }

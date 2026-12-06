@@ -1,33 +1,33 @@
-/* 법률 문서(.lgd-). 문서 바탕은 styles/public.css 의 .doc. 글자는 모두 12px 이상(§15-1). */
-.lgd { text-wrap: pretty; }
-.lgd > .eyebrow { margin-bottom: 12px; }
-.lgd-toc { margin-top: 24px; padding: 16px 20px; border-radius: 16px; background: #fff; box-shadow: var(--shadow); }
-.lgd-toc ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 20px; }
-.lgd-toc a { display: flex; align-items: center; min-height: 40px; color: var(--navy); font-size: 14px; font-weight: 700; text-decoration: none; }
-.lgd-toc a:hover { color: var(--coral-ink); text-decoration: underline; text-underline-offset: 3px; }
-.lgd section { scroll-margin-top: 88px; }
-.lgd section > p { margin-top: 10px; }
-.lgd section > h2 + p, .lgd section > h2 + .lgd-list, .lgd section > h2 + .lgd-table { margin-top: 0; }
-.lgd-list { display: grid; gap: 6px; margin-top: 10px; padding-left: 20px; list-style: disc; }
-ol.lgd-list { list-style: decimal; }
-.lgd-list li { color: #33455c; font-size: 15px; line-height: 1.75; max-width: 70ch; }
-.lgd-list li::marker { color: var(--coral); }
-.lgd-note { padding: 12px 16px; border-radius: 12px; background: var(--coral-tint); color: #5a2a1e; font-size: 14px; line-height: 1.65; }
-.lgd code { padding: 0 4px; border-radius: 6px; background: #f4f1ee; font-size: 13.5px; }
-.lgd-table { width: 100%; margin-top: 14px; border-collapse: collapse; font-size: 14px; line-height: 1.6; }
-.lgd-table caption { padding-bottom: 8px; color: var(--navy); font-size: 15px; font-weight: 900; text-align: left; }
-.lgd-table th { padding: 10px 12px; background: #f6f1ed; color: var(--sub); font-size: 13px; font-weight: 800; text-align: left; vertical-align: bottom; }
-.lgd-table td { padding: 10px 12px; border-bottom: 1px solid var(--line); color: #33455c; vertical-align: top; overflow-wrap: anywhere; }
-.lgd-table td:first-child { color: var(--navy); font-weight: 700; }
-.lgd-foot { margin-top: 36px; color: var(--sub); font-size: 13.5px; font-weight: 700; }
+/* 법률 문서(.lgl-). 문서 바탕은 styles/public.css 의 .doc. 글자는 모두 12px 이상(§15-1). */
+.lgl { text-wrap: pretty; }
+.lgl > .eyebrow { margin-bottom: 12px; }
+.lgl-toc { margin-top: 24px; padding: 16px 20px; border-radius: 16px; background: #fff; box-shadow: var(--shadow); }
+.lgl-toc ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 20px; }
+.lgl-toc a { display: flex; align-items: center; min-height: 40px; color: var(--navy); font-size: 14px; font-weight: 700; text-decoration: none; }
+.lgl-toc a:hover { color: var(--coral-ink); text-decoration: underline; text-underline-offset: 3px; }
+.lgl section { scroll-margin-top: 88px; }
+.lgl section > p { margin-top: 10px; }
+.lgl section > h2 + p, .lgl section > h2 + .lgl-list, .lgl section > h2 + .lgl-table { margin-top: 0; }
+.lgl-list { display: grid; gap: 6px; margin-top: 10px; padding-left: 20px; list-style: disc; }
+ol.lgl-list { list-style: decimal; }
+.lgl-list li { color: #33455c; font-size: 15px; line-height: 1.75; max-width: 70ch; }
+.lgl-list li::marker { color: var(--coral); }
+.lgl-note { padding: 12px 16px; border-radius: 12px; background: var(--coral-tint); color: #5a2a1e; font-size: 14px; line-height: 1.65; }
+.lgl code { padding: 0 4px; border-radius: 6px; background: #f4f1ee; font-size: 13.5px; }
+.lgl-table { width: 100%; margin-top: 14px; border-collapse: collapse; font-size: 14px; line-height: 1.6; }
+.lgl-table caption { padding-bottom: 8px; color: var(--navy); font-size: 15px; font-weight: 900; text-align: left; }
+.lgl-table th { padding: 10px 12px; background: #f6f1ed; color: var(--sub); font-size: 13px; font-weight: 800; text-align: left; vertical-align: bottom; }
+.lgl-table td { padding: 10px 12px; border-bottom: 1px solid var(--line); color: #33455c; vertical-align: top; overflow-wrap: anywhere; }
+.lgl-table td:first-child { color: var(--navy); font-weight: 700; }
+.lgl-foot { margin-top: 36px; color: var(--sub); font-size: 13.5px; font-weight: 700; }
 @media (max-width: 767px) {
-  .lgd-toc ol { grid-template-columns: 1fr; }
-  .lgd-table, .lgd-table tbody, .lgd-table tr, .lgd-table td { display: block; width: 100%; }
-  .lgd-table caption { display: block; }
-  .lgd-table thead { display: none; }
-  .lgd-table tr { margin-top: 10px; padding: 12px 14px; border-radius: 14px; background: #fff; box-shadow: var(--shadow); }
-  .lgd-table td { padding: 2px 0; border: 0; }
-  .lgd-table td::before { content: attr(data-label); display: block; color: var(--sub); font-size: 12px; font-weight: 800; }
-  .lgd-table td:first-child::before { display: none; }
-  .lgd-table td + td { margin-top: 6px; }
+  .lgl-toc ol { grid-template-columns: 1fr; }
+  .lgl-table, .lgl-table tbody, .lgl-table tr, .lgl-table td { display: block; width: 100%; }
+  .lgl-table caption { display: block; }
+  .lgl-table thead { display: none; }
+  .lgl-table tr { margin-top: 10px; padding: 12px 14px; border-radius: 14px; background: #fff; box-shadow: var(--shadow); }
+  .lgl-table td { padding: 2px 0; border: 0; }
+  .lgl-table td::before { content: attr(data-label); display: block; color: var(--sub); font-size: 12px; font-weight: 800; }
+  .lgl-table td:first-child::before { display: none; }
+  .lgl-table td + td { margin-top: 6px; }
 }
