@@ -65,7 +65,7 @@ export function HeroArt() {
                 <div className="ld-plan-prog"><i style={{ width: "36%" }} /></div>
                 <div className="ld-b-week">
                   {me.week.map((day) => (
-                    <span key={day.day} data-state={day.state}><small>{day.day}</small><b>{day.title.split(" ")[0]}</b></span>
+                    <span key={day.day} data-state={day.state}><small>{day.day}</small><b>{day.title.split(" ")[0].replace(/^(이지|템포|회복)런$/, "$1")}</b></span>
                   ))}
                 </div>
               </div>
@@ -73,7 +73,7 @@ export function HeroArt() {
                 <small>지금 러닝 점수</small>
                 <p><b className="num">{me.today.score}</b>점 <span className="ui-chip ui-chip--green">좋음</span></p>
                 <div className="ld-mini-bars">{DAY_SCORES.map((score, index) => <i key={index} data-lv={lv(score)} style={{ height: `${score}%` }} />)}</div>
-                <em>{me.today.bestWindow} · 최고 {me.today.bestScore}점</em>
+                <em>{me.today.bestWindow}<br />최고 {me.today.bestScore}점</em>
               </div>
               <div className="ld-b-card"><small>주간 거리</small><p><b className="num">12.2</b> km</p><div className="ld-mini-bars ld-mini-bars--week">{WEEK_BARS.map((height, index) => <i key={index} style={{ height: `${height}%` }} />)}</div></div>
               <div className="ld-b-card"><small>페이스 흐름</small><p><b className="num">6:40</b> /km</p><svg viewBox="0 0 120 36" className="ld-spark"><path d="M2 30L26 26 50 22 74 17 98 13 118 8" /></svg></div>

@@ -26,12 +26,11 @@ export function PremiumChip() {
   return <span className="ui-pchip">프리미엄</span>;
 }
 
-/** 무료 회원에게 가려 보이는 값: 흐린 값 + "프리미엄" 칩. 화면 읽기에는 "프리미엄에서 볼 수 있어요"로 읽힌다. */
-export function LockedValue({ children, label = "프리미엄에서 볼 수 있어요" }: { children: ReactNode; label?: string }) {
+/** 무료 회원에게 가려 보이는 값: 흐린 값 + "프리미엄" 칩. 화면 읽기에는 "프리미엄 전용 값"으로 읽힌다. */
+export function LockedValue({ children, label = "프리미엄 전용 값" }: { children: ReactNode; label?: string }) {
   return (
-    <span className="ui-locked">
+    <span className="ui-locked" role="img" aria-label={label}>
       <span className="ui-locked-value" aria-hidden="true">{children}</span>
-      <span className="sr-only">{label}</span>
       <PremiumChip />
     </span>
   );

@@ -384,6 +384,6 @@
 .rc-legend .lg-dot[data-k="closing"]::before { background: var(--coral); }
 @media (max-width: 767px) { .rc-status { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px 14px; padding: 2px 16px; scrollbar-width: none; } .rc-legend .lg-dot { display: none; } }
 .rc-cal-foot .rc-legend { margin-left: 0; flex-wrap: wrap; gap: 6px 12px; }
-.rc-cal-foot .rc-legend span { white-space: nowrap; }
+.rc-cal-foot .rc-legend span { flex: none; white-space: nowrap; }
 .rc-cal-foot { flex-wrap: wrap; }
 .rc-cal-foot .rc-legend { flex: 1 1 100%; }

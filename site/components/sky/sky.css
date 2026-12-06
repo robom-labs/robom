@@ -62,8 +62,8 @@
 .sky-gz.l { left: 7%; } .sky-gz.r { right: 4%; }
 .sky-gin { position: absolute; left: 20%; right: 20%; top: 31%; display: flex; flex-direction: column; align-items: center; }
 .sky-gin .k { font-size: 13px; font-weight: 700; color: var(--tx2); letter-spacing: -.02em; }
-.sky-gin .sc { display: flex; align-items: flex-end; gap: 3px; margin-top: 18px; }
-.sky-gin .n { font-size: 104px; line-height: .82; letter-spacing: -.03em; color: var(--tx); }
+.sky-gin .sc { display: flex; align-items: flex-end; gap: 3px; margin-top: 2px; }
+.sky-gin .n { font-size: 104px; line-height: 1; letter-spacing: -.03em; color: var(--tx); }
 .sky-gin .sc b { font-size: 22px; font-weight: 900; margin-bottom: 5px; }
 .sky-grade { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 13px 0 11px; border-radius: 999px; font-size: 15px; font-weight: 900; white-space: nowrap; box-shadow: 0 2px 8px rgba(29, 48, 71, .1); }
 .sky-grade i { width: 7px; height: 7px; border-radius: 50%; }
