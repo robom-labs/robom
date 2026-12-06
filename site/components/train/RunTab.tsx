@@ -129,7 +129,7 @@ export function RunTab({ hash }: { hash: string }) {
   };
   const tryTaste = (w: Workout) => {
     if (openTaste(w.id)) toast(`${w.name} · 사전 체험으로 열림 · 남은 ${Math.max(0, tasteLeft - 1)}/${TASTE_LIMIT}`);
-    else toast(`사전 체험 ${TASTE_LIMIT}개를 다 썼어요 · ${PREMIUM_NOTIFY}`);
+    else toast(`사전 체험 ${TASTE_LIMIT}개 모두 사용 · ${PREMIUM_NOTIFY}`);
   };
   const toggleLike = (w: Workout) => setLiked((now) => ({ ...now, [w.id]: !now[w.id] }));
   const toggleSave = (w: Workout, title: string) => setSaved((now) => {
@@ -327,7 +327,7 @@ export function RunTab({ hash }: { hash: string }) {
         ) : (
           <div className="tr-resline tr-mine-head">
             <p className="tr-count">내가 만든 훈련 <b className="num">{myMade}/{MY_MADE_LIMIT}</b> · 담은 훈련 <b className="num">{savedCount}</b>개</p>
-            <NoticeButton className={buttonClass({ variant: "secondary", size: "sm" })} message={`내가 만든 훈련 ${MY_MADE_LIMIT}개까지 · 새 훈련은 앱에서`}>새 훈련 만들기 <small className="tr-btn-sub">{myMade}/{MY_MADE_LIMIT} 다 썼어요</small></NoticeButton>
+            <NoticeButton className={buttonClass({ variant: "secondary", size: "sm" })} message={`내가 만든 훈련 ${MY_MADE_LIMIT}개까지 · 새 훈련은 앱에서`}>새 훈련 만들기 <small className="tr-btn-sub">{myMade}/{MY_MADE_LIMIT} 모두 사용</small></NoticeButton>
           </div>
         )}
 

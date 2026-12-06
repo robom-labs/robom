@@ -139,7 +139,7 @@ export function WorkoutDetail(props: DetailProps) {
         ) : (
           <OverlayButton overlay="phone" className={buttonClass({ variant: "primary", size: "lg", block: true })}><IconPhone size={18} />휴대폰으로 보내기</OverlayButton>
         )}
-        <p className="tr-detail-note">{locked ? (tasteLeft > 0 ? `${PREMIUM_STATUS} · 프리미엄 훈련 ${TASTE_LIMIT}개` : `사전 체험 ${TASTE_LIMIT}개를 다 썼어요`) : "타이머·목소리 코치: 앱"}</p>
+        <p className="tr-detail-note">{locked ? (tasteLeft > 0 ? `${PREMIUM_STATUS} · 프리미엄 훈련 ${TASTE_LIMIT}개` : `사전 체험 ${TASTE_LIMIT}개 모두 사용`) : "타이머·목소리 코치: 앱"}</p>
       </div>
     </div>
   );
