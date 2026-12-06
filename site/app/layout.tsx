@@ -1,102 +1,67 @@
-// 로봄 브랜드 사이트의 전역 메타데이터와 문서 구조를 설정한다.
+// 로봄(robom.kr) 전역 문서 구조·글꼴·기본 메타데이터를 정한다.
 import type { Metadata, Viewport } from "next";
-import { familyApps } from "./app-data";
+import { SITE_NAME, SITE_ORIGIN, SITE_TAGLINE, SUPPORT_EMAIL } from "@/lib/site";
 import { PwaCleanup } from "./PwaRegistration";
 import "./globals.css";
 
-const liveAppNames = familyApps.filter((app) => app.status === "live").map((app) => app.name).join("·");
-const preparingAppNames = familyApps.filter((app) => app.status === "preparing").map((app) => app.name).join("·");
-const releaseDescription = `${liveAppNames}을 Google Play에서 만나보세요.${preparingAppNames ? ` ${preparingAppNames}도 2026년 8월 출시 예정입니다.` : ""}`;
+const DESCRIPTION = "오늘 뛰기 좋은 시간, 내 목표에 맞춘 플랜, 전국 마라톤 대회와 달리기 좋은 장소까지. 휴대폰·태블릿·PC 어디서나 같은 기록으로 달려요.";
 
-// 모바일에서 브라우저 UI까지 패밀리 배경색으로 맞추고 하단 탭바가 기기 안전 영역을 존중하게 한다.
+// 브라우저 UI 색을 사이트 바탕색과 맞추고, 아래 탭이 기기 안전 영역을 지키게 한다.
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fff8ef" },
-    { media: "(prefers-color-scheme: dark)", color: "#fff8ef" },
-  ],
+  themeColor: "#fff9f5",
   viewportFit: "cover",
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://robom.kr"),
-  title: {
-    default: `로봄 | ${liveAppNames} Google Play 출시`,
-    template: "%s | 로봄",
-  },
-  description: releaseDescription,
-  icons: {
-    icon: [
-      { url: "/favicon.ico", sizes: "any" },
-      { url: "/favicon-48.png", sizes: "48x48", type: "image/png" },
-      { url: "/favicon-96.png", sizes: "96x96", type: "image/png" },
-      { url: "/icons/robom.svg", type: "image/svg+xml" },
-    ],
-    apple: [{ url: "/icons/robom-180.png", sizes: "180x180", type: "image/png" }],
-  },
+  metadataBase: new URL(SITE_ORIGIN),
+  title: { default: `${SITE_NAME} | 달리는 모든 날의 러닝 코치`, template: `%s | ${SITE_NAME}` },
+  description: DESCRIPTION,
+  applicationName: SITE_NAME,
   openGraph: {
-    title: `로봄 | ${liveAppNames} Google Play 출시`,
-    description: "날씨, 청약, 러닝 대회, 자격증 시험을 한곳에서 확인하고 로봄 패밀리 앱으로 바로 이동하세요.",
-    siteName: "로봄",
-    url: "https://robom.kr/",
+    title: SITE_TAGLINE,
+    description: DESCRIPTION,
+    siteName: SITE_NAME,
+    url: "/",
     locale: "ko_KR",
     type: "website",
-    images: [
-      {
-        url: "/og.png",
-        width: 1200,
-        height: 630,
-        alt: "따뜻한 색의 타이밍 신호로 표현한 로봄 알림 앱 스튜디오",
-      },
-    ],
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "로봄 · 러닝 코치" }],
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "로봄 | 날씨·청약·러닝·자격증",
-    description: releaseDescription,
-    images: ["/og.png"],
-  },
+  twitter: { card: "summary_large_image", title: SITE_TAGLINE, description: DESCRIPTION, images: ["/og.png"] },
   verification: {
     google: "vI5PGnioYNAnrbUh_jGdkKLstO-SAypw3ftvVMWW1T4",
-    other: {
-      "naver-site-verification": "b035d46dc4cc69df1255fa027ad8e939179f8150",
-    },
+    other: { "naver-site-verification": "b035d46dc4cc69df1255fa027ad8e939179f8150" },
   },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: { index: true, follow: true },
-  },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true } },
+  formatDetection: { telephone: false },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+const organization = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": `${SITE_ORIGIN}/#organization`,
+  name: SITE_NAME,
+  alternateName: "ROBOM",
+  url: `${SITE_ORIGIN}/`,
+  email: SUPPORT_EMAIL,
+  logo: { "@type": "ImageObject", url: `${SITE_ORIGIN}/icons/robom-512.png`, width: 512, height: 512 },
+  description: SITE_TAGLINE,
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="ko">
       <head>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "Organization",
-              "@id": "https://robom.kr/#organization",
-              name: "로봄",
-              alternateName: "ROBOM",
-              url: "https://robom.kr/",
-              email: "hello.robom@gmail.com",
-              logo: {
-                "@type": "ImageObject",
-                url: "https://robom.kr/icons/robom-512.png",
-                width: 512,
-                height: 512,
-              },
-              description: `${liveAppNames}을 정식 출시하고 ${preparingAppNames || "다음 앱"}을 준비하는 생활 타이밍 앱 패밀리`,
-            }),
-          }}
-        />
+        {/* 글꼴은 같은 주소에서 직접 준다(외부 요청 없음). 숫자용 Barlow Condensed 는 첫 화면에 바로 쓰여 미리 받는다. */}
+        {/* 아이콘은 같은 주소 기준 경로로 직접 적는다(메타데이터로 주면 robom.kr 절대 주소가 되어 미리보기 환경에서 바깥 요청이 생긴다). */}
+        <link rel="icon" href="/favicon.ico" sizes="any" />
+        <link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png" />
+        <link rel="icon" href="/favicon-96.png" sizes="96x96" type="image/png" />
+        <link rel="icon" href="/icons/robom.svg" type="image/svg+xml" />
+        <link rel="apple-touch-icon" href="/icons/robom-180.png" sizes="180x180" />
+        <link rel="preload" href="/fonts/barlow/barlow-condensed-700-italic.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        {/* eslint-disable-next-line @next/next/no-css-tags -- 글꼴 선언(76KB)은 빌드마다 이름이 바뀌지 않는 정적 파일로 두어 캐시를 오래 쓴다. */}
+        <link rel="stylesheet" href="/fonts/fonts.css" />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organization) }} />
       </head>
       <body>
         <a className="skip-link" href="#main">본문 바로가기</a>

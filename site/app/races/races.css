@@ -1,0 +1,128 @@
+/* 대회(/races/) 전용. 클래스는 .rc- 로 시작한다. ≥1200: 필터 220 | 목록 | 요약 320. */
+.rc-summary { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.rc-summary b { color: var(--navy); font-weight: 900; }
+.rc-summary span:first-child b { color: var(--green-ink); }
+.rc { display: grid; grid-template-columns: 204px minmax(0, 1fr) 300px; gap: var(--gutter); align-items: start; }
+.rc-main { min-width: 0; }
+.rc-filter { padding: 18px 16px; }
+.rc-filter-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.rc-filter-head h2 { font-size: 17px; }
+.rc-fold { padding: 12px 0; border-top: 1px solid var(--line-soft); }
+.rc-fold summary { display: flex; align-items: center; justify-content: space-between; min-height: 32px; color: var(--sub); font-size: 13px; font-weight: 700; list-style: none; cursor: default; pointer-events: none; }
+.rc-fold summary::-webkit-details-marker { display: none; }
+.rc-fold summary em { color: var(--coral-ink); font-weight: 900; }
+.rc-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.rc-chips--grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.rc-chips .ui-chip { justify-content: center; padding: 0 6px; }
+.rc-distbtn { min-height: 36px; padding: 0 13px; font-size: 13.5px; cursor: pointer; }
+.rc-distbtn[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.rc-radios { display: grid; gap: 2px; }
+.rc-radios button { display: flex; align-items: center; justify-content: space-between; min-height: 38px; padding: 0 10px; border-radius: 11px; color: var(--sub); font-size: 14px; font-weight: 700; cursor: pointer; }
+.rc-radios button:hover { background: var(--hover); color: var(--navy); }
+.rc-radios button[aria-pressed="true"] { background: var(--coral-tint); color: var(--coral-ink); font-weight: 900; }
+.rc-radios .num { font-size: 17px; }
+.rc-check { display: flex; align-items: center; gap: 9px; min-height: 40px; margin-top: 8px; color: #33455c; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+.rc-check input { width: 18px; height: 18px; accent-color: var(--coral-strong); flex: none; }
+.rc-filter > .rc-check { padding-top: 12px; border-top: 1px solid var(--line-soft); min-height: 52px; }
+.rc-count { display: flex; align-items: center; justify-content: space-between; min-height: 40px; margin-bottom: 10px; }
+.rc-count h2 { font-size: 18px; }
+.rc-count .num { color: var(--coral-ink); font-size: 24px; }
+.rc-filter-toggle { display: none; }
+.rc-none { padding: 28px 12px; color: var(--sub); font-weight: 700; text-align: center; }
+.rc-cards { display: none; }
+.rc-date { display: grid; grid-template-columns: auto auto 1fr; align-items: baseline; gap: 0 4px; white-space: nowrap; }
+.rc-date b { font-size: 15px; font-weight: 900; }
+.rc-date .num { font-size: 21px; }
+.rc-date small { color: var(--coral-ink); font-size: 12px; font-weight: 900; }
+.rc-date small[data-sat] { color: var(--blue-ink); }
+.rc-date em { grid-column: 1 / -1; color: var(--sub); font-size: 12px; font-weight: 700; }
+.rc-name { display: grid; gap: 5px; padding: 6px 0; }
+.rc-name a { font-size: 15.5px; font-weight: 900; letter-spacing: -.02em; line-height: 1.35; }
+.rc-name a:hover { color: var(--coral-ink); text-decoration: underline; text-underline-offset: 3px; }
+.rc-dists { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.rc-where { display: grid; line-height: 1.35; }
+.rc-where b { font-weight: 900; }
+.rc-where small { color: var(--sub); font-size: 12px; font-weight: 700; }
+.rc-fee { font-weight: 900; white-space: nowrap; }
+.rc-reg { display: grid; gap: 1px; }
+.rc-reg small { padding-left: 14px; color: var(--sub); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.rc-table .ui-table { table-layout: fixed; }
+.rc-table .ui-table th, .rc-table .ui-table td { padding-left: 8px; padding-right: 8px; }
+.rc-table .ui-meta { font-size: 12.5px; }
+.rc-table .ui-table th:first-child, .rc-table .ui-table td:first-child { padding-left: 18px; }
+.rc-table .ui-table th:last-child, .rc-table .ui-table td:last-child { padding-right: 18px; }
+.rc-quick { position: sticky; top: calc(var(--top-h) + 20px); display: grid; gap: 14px; }
+.rc-quick h2 { font-size: 21px; line-height: 1.3; }
+.rc-quick-dday { display: grid; gap: 2px; }
+.rc-quick-dday b { font-size: 22px; font-weight: 900; }
+.rc-quick-dday .num { font-size: 44px; color: var(--coral-ink); }
+.rc-quick-dday span { color: var(--sub); font-size: 14px; font-weight: 700; }
+.rc-quick .ui-dl { padding: 14px 0; border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); }
+.rc-foot { margin-top: 18px; color: var(--sub); font-size: 13px; line-height: 1.6; max-width: 76ch; }
+
+/* 달력 */
+.rc-cal-months { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+.rc-cal-months button { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1 0 66px; min-height: 52px; border-radius: 14px; background: #f8f4f0; line-height: 1.3; cursor: pointer; }
+.rc-cal-months button:hover { background: #f1e9e2; }
+.rc-cal-months b { font-size: 14.5px; font-weight: 900; }
+.rc-cal-months small { color: var(--sub); font-size: 12px; font-weight: 700; }
+.rc-cal-months button[aria-pressed="true"] { background: var(--navy); color: #fff; }
+.rc-cal-months button[aria-pressed="true"] small { color: #c9d4e3; }
+.rc-cal-body { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 22px; margin-top: 18px; align-items: start; }
+.rc-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.rc-cal-wd { padding: 4px 0; color: var(--sub); font-size: 12px; font-weight: 700; text-align: center; }
+.rc-cal-wd[data-sun] { color: var(--coral-ink); }
+.rc-cal-day { display: flex; flex-direction: column; align-items: stretch; gap: 2px; min-height: 62px; padding: 5px 4px; border-radius: 10px; background: #faf6f2; min-width: 0; }
+.rc-cal-day > b { color: var(--sub); font-size: 12px; font-weight: 700; text-align: center; }
+.rc-cal-day[data-has] { background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); }
+.rc-cal-day[data-has] > b { color: var(--navy); font-weight: 900; }
+.rc-cal-day[data-today] { box-shadow: inset 0 0 0 2px var(--navy); }
+.rc-cal-day button { min-height: 20px; padding: 0 2px; border-radius: 6px; background: var(--coral-tint); color: var(--coral-ink); font-size: 12px; font-weight: 900; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; cursor: pointer; }
+.rc-cal-day button[data-on] { background: var(--coral-strong); color: #fff; }
+.rc-cal-day small { color: var(--sub); font-size: 12px; font-weight: 700; text-align: center; }
+.rc-cal-list { display: grid; gap: 8px; }
+.rc-cal-list h3, .rc-map-head h3 { display: flex; align-items: center; gap: 6px; font-size: 16px; }
+.rc-cal-list h3 small, .rc-map-head h3 small { color: var(--sub); font-size: 12.5px; font-weight: 700; }
+.rc-cal-item { display: grid; gap: 4px; width: 100%; padding: 12px 14px; border-radius: 14px; background: #faf7f4; text-align: left; cursor: pointer; }
+.rc-cal-item:hover { background: #f4eee8; }
+.rc-cal-item[aria-pressed="true"] { background: #fff; box-shadow: inset 0 0 0 2px var(--navy); }
+.rc-cal-item small { color: var(--sub); font-size: 12.5px; font-weight: 700; }
+.rc-cal-item b { font-size: 15px; font-weight: 900; letter-spacing: -.02em; line-height: 1.35; }
+.rc-cal-item > span { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+
+/* 지도 */
+.rc-map { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+.rc-map-box { height: 620px; min-width: 0; }
+.rc-map-box .kmap { height: 100%; }
+.rc-map-list { display: grid; gap: 8px; align-content: start; max-height: 620px; padding: 18px; overflow-y: auto; }
+.rc-map-head { display: flex; align-items: center; justify-content: space-between; min-height: 36px; }
+.rc-map-note { color: var(--sub); font-size: 12.5px; font-weight: 500; }
+
+@media (max-width: 1439px) and (min-width: 1200px) { .rc { grid-template-columns: 196px minmax(0, 1fr) 280px; } .rc-table .ui-table th:nth-child(5), .rc-table .ui-table td:nth-child(5) { display: none; } }
+@media (max-width: 1199px) {
+  .rc { grid-template-columns: minmax(0, 1fr); }
+  .rc-quick { display: none; }
+  .rc-filter { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; }
+  .rc-filter-head, .rc-filter > .rc-check { grid-column: 1 / -1; }
+  .rc-chips--grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .rc-table tr[data-click] { cursor: default; }
+  .rc-table .ui-table tr[aria-current="true"] { background: none; }
+}
+@media (max-width: 767px) {
+  .rc-filter { grid-template-columns: minmax(0, 1fr); padding: 14px; }
+  .rc-filter[data-open="false"] { display: none; }
+  .rc-filter-toggle { display: inline-flex; min-height: 44px; }
+  .rc-count { flex-wrap: wrap; gap: 8px; }
+  .rc-chips--grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .rc-chips .ui-chip, .rc-distbtn { min-height: 44px; }
+  .rc-radios button, .rc-check { min-height: 48px; }
+  .rc-table { display: none; }
+  .rc-cards { display: grid; gap: 12px; }
+  .rc-cal { padding: 14px; }
+  .rc-cal-body { grid-template-columns: minmax(0, 1fr); }
+  .rc-cal-day { min-height: 54px; padding: 4px 2px; }
+  .rc-cal-day button { min-height: 24px; font-size: 12px; }
+  .rc-map { grid-template-columns: minmax(0, 1fr); }
+  .rc-map-box { height: 400px; }
+  .rc-map-list { max-height: none; padding: 14px; }
+}

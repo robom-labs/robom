@@ -1,4 +1,4 @@
-# robom 패밀리 허브를 생성물 검증·정적 프리렌더·운영 smoke와 함께 GitHub Pages에 배포한다.
+# 로봄 사이트(robom.kr)를 생성물 검증·정적 프리렌더·운영 smoke와 함께 GitHub Pages에 배포한다.
 name: Deploy robom site to Pages
 
 on:
@@ -45,9 +45,10 @@ jobs:
         run: NEXT_PUBLIC_BUILD_SHA=${GITHUB_SHA} npm test
       - name: Chromium·WebKit 설치
         run: npx playwright install --with-deps chromium webkit
-      - name: 모바일·설치 E2E Chromium
+      # test:e2e 는 dist/static 을 프리렌더한 뒤 그 정적 결과(실제 배포물)를 브라우저로 검증한다.
+      - name: 모바일·태블릿·PC E2E Chromium
         run: NEXT_PUBLIC_BUILD_SHA=${GITHUB_SHA} npm run test:e2e
-      - name: 모바일·설치 E2E WebKit
+      - name: 모바일·태블릿·PC E2E WebKit
         run: NEXT_PUBLIC_BUILD_SHA=${GITHUB_SHA} BROWSER=webkit npm run test:e2e
       - name: GitHub Pages 정적 프리렌더
         run: GITHUB_SHA=${GITHUB_SHA} node scripts/prerender-static.mjs
@@ -97,37 +98,73 @@ jobs:
           LIVE_COUNT="$(wc -w <<<"${LIVE_IDS}" | tr -d ' ')"
           test "${EXPECTED_COUNT}" -eq 4
 
+          FIRST_RACE_ID="$(node -e 'const fs=require("fs"); process.stdout.write(JSON.parse(fs.readFileSync("site/data/races.json", "utf8")).races[0].id)')"
+          APP_ADS_EXPECTED="$(tr -d '\r\n' < site/public/app-ads.txt)"
+
           for attempt in 1 2 3 4 5 6; do
-            HOME="$(curl -fsS --max-time 25 "${BASE}" || true)"
+            HOME_HTML="$(curl -fsS --max-time 25 "${BASE}" || true)"
             HTTP_CODE="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 25 "${BASE}" || true)"
             FINAL_URL="$(curl -sS -o /dev/null -w '%{url_effective}' --max-time 25 "${BASE}" || true)"
             APPS_STATUS="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 25 "${BASE}apps/" || true)"
+            MISSING_STATUS="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 25 "${BASE}zzz-no-such-page/" || true)"
             CERTIFICATE="$(openssl s_client -connect robom.kr:443 -servername robom.kr </dev/null 2>/dev/null | openssl x509 -noout -ext subjectAltName 2>/dev/null || true)"
-            SOFTWARE_APPLICATION_COUNT="$(grep -o '"@type":"SoftwareApplication"' <<<"${HOME}" | wc -l | tr -d ' ')"
+            # 다른 앱 안내(QR·설치 주소·출시 상태)는 첫 화면이 아니라 /support/ 맨 아래에 있다.
+            SUPPORT_HTML="$(curl -fsS --max-time 25 "${BASE}support/" || true)"
+            SOFTWARE_APPLICATION_COUNT="$(grep -o '"@type":"SoftwareApplication"' <<<"${SUPPORT_HTML}" | wc -l | tr -d ' ')"
+            HOME_SOFTWARE_APPLICATION_COUNT="$(grep -o '"@type":"SoftwareApplication"' <<<"${HOME_HTML}" | wc -l | tr -d ' ')"
+            APP_ADS="$(curl -fsS --max-time 25 "${BASE}app-ads.txt" | tr -d '\r\n' || true)"
+            SITEMAP="$(curl -fsS --max-time 25 "${BASE}sitemap.xml" || true)"
 
             ok=true
             test "${HTTP_CODE}" = "200" || ok=false
             test "${FINAL_URL}" = "${BASE}" || ok=false
             test "${APPS_STATUS}" = "404" || ok=false
+            test "${MISSING_STATUS}" = "404" || ok=false
+
+            # 첫 화면은 로봄(러닝 코치) 랜딩이고, 다른 앱은 보여 주지 않는다.
+            grep -q "<title>로봄 | 달리는 모든 날의 러닝 코치</title>" <<<"${HOME_HTML}" || ok=false
+            grep -q "달리는 모든 날의" <<<"${HOME_HTML}" || ok=false
+            grep -q "play.google.com/store/apps/details?id=kr.robom.runningbom" <<<"${HOME_HTML}" || ok=false
+            grep -q "내 동네, 지금 달리기 몇 점" <<<"${HOME_HTML}" || ok=false
+            grep -q "결제 후 7일 안 전액 환불" <<<"${HOME_HTML}" || ok=false
+            grep -q '"@type":"WebSite"' <<<"${HOME_HTML}" || ok=false
+            grep -q 'lang="ko"' <<<"${HOME_HTML}" || ok=false
+            grep -q "${GITHUB_SHA::7}" <<<"${HOME_HTML}" || ok=false
+            test "${HOME_SOFTWARE_APPLICATION_COUNT}" -eq 0 || ok=false
+            grep -Eq "야외봄|청약봄|자격증봄" <<<"${HOME_HTML}" && ok=false
+            grep -q "무료 체험" <<<"${HOME_HTML}" && ok=false
+            grep -Eqi 'rel=[^>]*manifest' <<<"${HOME_HTML}" && ok=false
+            grep -q "serviceWorker.register" <<<"${HOME_HTML}" && ok=false
+            grep -q "DNS:robom.kr" <<<"${CERTIFICATE}" || ok=false
+
+            # 새 사이트 쪽과 검색·광고 확인 파일.
+            for path in races/ "races/${FIRST_RACE_ID}/" places/ places/busan/ premium/ help/ refund/ account/delete/ login/ today/ log/ plan/ train/ meet/ me/ settings/ privacy/ terms/ licenses/ robots.txt; do
+              PAGE_STATUS="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 25 "${BASE}${path}" || true)"
+              test "${PAGE_STATUS}" = "200" || ok=false
+            done
+            test "${APP_ADS}" = "${APP_ADS_EXPECTED}" || ok=false
+            grep -q "<loc>https://robom.kr/races/</loc>" <<<"${SITEMAP}" || ok=false
+            grep -q "<loc>https://robom.kr/races/${FIRST_RACE_ID}/</loc>" <<<"${SITEMAP}" || ok=false
+
+            # 다른 앱의 출시 상태·QR·설치 주소(/support/ 와 앱별 설치 쪽).
+            grep -q "다른 앱 안내" <<<"${SUPPORT_HTML}" || ok=false
             if test "${LIVE_COUNT}" -gt 0; then
-              grep -q "정식 출시" <<<"${HOME}" || ok=false
-              grep -q "Google Play에서 설치 가능" <<<"${HOME}" || ok=false
+              grep -q "정식 출시" <<<"${SUPPORT_HTML}" || ok=false
+              grep -q "Google Play에서 설치 가능" <<<"${SUPPORT_HTML}" || ok=false
             fi
             if test "${LIVE_COUNT}" -lt "${EXPECTED_COUNT}"; then
-              grep -q "출시 준비 중" <<<"${HOME}" || ok=false
-              grep -q "2026년 8월 출시 예정" <<<"${HOME}" || ok=false
+              grep -q "출시 준비 중" <<<"${SUPPORT_HTML}" || ok=false
+              grep -q "2026년 8월 출시 예정" <<<"${SUPPORT_HTML}" || ok=false
             fi
-            grep -q "${GITHUB_SHA::7}" <<<"${HOME}" || ok=false
-            grep -q "DNS:robom.kr" <<<"${CERTIFICATE}" || ok=false
             test "${SOFTWARE_APPLICATION_COUNT}" -eq "${LIVE_COUNT}" || ok=false
-            grep -Eqi 'rel=[^>]*manifest' <<<"${HOME}" && ok=false
-            grep -q "serviceWorker.register" <<<"${HOME}" && ok=false
 
             for id in ${EXPECTED_IDS}; do
               INSTALL="$(curl -fsS --max-time 25 "${BASE}get/${id}/" || true)"
               QR="$(curl -fsS --max-time 25 "${BASE}install/qr/${id}.svg" || true)"
-              grep -q "install/qr/${id}.svg" <<<"${HOME}" || ok=false
-              grep -q "robom.kr/get/${id}" <<<"${HOME}" || ok=false
+              PRIVACY_STATUS="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 25 "${BASE}privacy/${id}/" || true)"
+              grep -q "install/qr/${id}.svg" <<<"${SUPPORT_HTML}" || ok=false
+              grep -q "robom.kr/get/${id}" <<<"${SUPPORT_HTML}" || ok=false
+              test "${PRIVACY_STATUS}" = "200" || ok=false
               if [[ " ${LIVE_IDS} " == *" ${id} "* ]]; then
                 grep -q "정식 출시" <<<"${INSTALL}" || ok=false
                 grep -q "Google Play에서 설치" <<<"${INSTALL}" || ok=false

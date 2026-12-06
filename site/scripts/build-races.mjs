@@ -1,0 +1,103 @@
+// 대회 자료 공장(race-factory)의 races-2027.json을 사이트용 data/races.json 한 파일로 바꾼다.
+// 사용: node scripts/build-races.mjs <races-2027.json 경로>   (CI에서는 돌리지 않는다. 결과 JSON을 커밋한다.)
+// 규칙: 공식 페이지로 확인한 사실만 옮긴다. verify 메모 글은 사이트로 보내지 않고 needsCheck 표시만 남긴다.
+import { readFile, writeFile } from "node:fs/promises";
+
+const sourcePath = process.argv[2];
+if (!sourcePath) {
+  console.error("사용: node scripts/build-races.mjs <races-2027.json 경로>");
+  process.exit(1);
+}
+
+const SIDO = ["서울", "부산", "대구", "인천", "광주", "대전", "울산", "세종", "경기", "강원", "충북", "충남", "전북", "전남", "경북", "경남", "제주"];
+const STATUS = { 확정: "confirmed", 예정: "tentative", 미정: "tba" };
+
+/** 종목 글자를 화면용 이름과 묶음 열쇠로 바꾼다. */
+function distance(raw) {
+  const text = String(raw).trim();
+  if (text === "풀") return { label: "풀", group: "full", km: 42.195 };
+  if (text === "하프") return { label: "하프", group: "half", km: 21.0975 };
+  const trail = text.match(/^트레일\s*([\d.]+)K$/i);
+  if (trail) return { label: `트레일 ${trail[1]}K`, group: "trail", km: Number(trail[1]) };
+  const road = text.match(/^([\d.]+)K$/i);
+  if (road) {
+    const km = Number(road[1]);
+    const group = km === 5 ? "5k" : km === 10 ? "10k" : km > 42.2 ? "ultra" : "etc";
+    return { label: `${road[1]}K`, group, km };
+  }
+  return { label: text, group: "etc", km: null };
+}
+
+const source = JSON.parse(await readFile(sourcePath, "utf8"));
+const seen = new Set();
+const races = source.map((race) => {
+  if (!/^[a-z0-9-]+$/.test(race.id)) throw new Error(`id 형식 오류: ${race.id}`);
+  if (seen.has(race.id)) throw new Error(`id 중복: ${race.id}`);
+  seen.add(race.id);
+  if (!SIDO.includes(race.sido)) throw new Error(`${race.id}: 시·도 ${race.sido}`);
+  if (!STATUS[race.status]) throw new Error(`${race.id}: 상태 ${race.status}`);
+  if (!race.official_url) throw new Error(`${race.id}: 공식 주소 없음`);
+  const trailRace = race.type === "트레일";
+  const distances = (race.distances ?? []).map(distance).sort((a, b) => (b.km ?? 0) - (a.km ?? 0));
+  const fee = race.fee && typeof race.fee === "object"
+    ? Object.fromEntries(Object.entries(race.fee).filter(([, won]) => Number.isFinite(won)).map(([key, won]) => [distance(key).label, won]))
+    : null;
+  const checked = race.sources.map((item) => item.checked).sort().at(-1);
+  return {
+    id: race.id,
+    name: race.name,
+    year: race.year,
+    date: race.date ?? null,
+    startTime: race.start_time ?? null,
+    sido: race.sido,
+    city: race.city ?? null,
+    venue: race.venue ?? null,
+    kind: trailRace ? "trail" : "road",
+    distances: distances.map(({ label, group }) => ({ label, group: trailRace ? "trail" : group })),
+    regOpen: race.registration?.open ?? null,
+    regClose: race.registration?.close ?? null,
+    fee: fee && Object.keys(fee).length ? fee : null,
+    capacity: Number.isInteger(race.capacity) ? race.capacity : null,
+    organizer: race.organizer ?? null,
+    officialUrl: race.official_url,
+    registrationUrl: race.registration_url ?? null,
+    status: STATUS[race.status],
+    prevDate: race.prev_edition?.date ?? null,
+    needsCheck: Boolean(race.verify),
+    checked,
+    sources: race.sources.map(({ url, checked: day }) => ({ url, checked: day })),
+  };
+});
+
+// 같은 대회가 두 번 들어온 경우(이름·시·도·날짜가 같음)는 칸이 더 많이 찬 쪽을 남기고 출처를 합친다.
+const filled = (race) => Object.values(race).filter((value) => value != null && !(Array.isArray(value) && !value.length)).length;
+const byKey = new Map();
+for (const race of races) {
+  const key = `${race.name.replace(/\s+/g, "")}|${race.sido}|${race.date ?? race.prevDate ?? ""}`;
+  const kept = byKey.get(key);
+  if (!kept) { byKey.set(key, race); continue; }
+  const [winner, loser] = filled(race) > filled(kept) ? [race, kept] : [kept, race];
+  for (const source of loser.sources) if (!winner.sources.some((item) => item.url === source.url)) winner.sources.push(source);
+  winner.checked = winner.sources.map((item) => item.checked).sort().at(-1);
+  byKey.set(key, winner);
+  console.warn(`같은 대회 합침: ${loser.id} → ${winner.id} (자료 공장 batches/_fixes.json 에서도 바로잡아 주세요)`);
+}
+races.length = 0;
+races.push(...byKey.values());
+
+// 날짜 있는 대회를 날짜순으로, 날짜 미정은 지난 대회 달 순으로 뒤에 둔다.
+races.sort((a, b) => {
+  if (a.date && b.date) return a.date.localeCompare(b.date) || a.name.localeCompare(b.name, "ko");
+  if (a.date) return -1;
+  if (b.date) return 1;
+  return (a.prevDate ?? "9999").slice(5).localeCompare((b.prevDate ?? "9999").slice(5)) || a.name.localeCompare(b.name, "ko");
+});
+
+const asOf = races.map((race) => race.checked).sort().at(-1);
+const output = { asOf, count: races.length, races };
+await writeFile(new URL("../data/races.json", import.meta.url), `${JSON.stringify(output)}\n`);
+console.log(`data/races.json · ${races.length}개 · 자료 기준일 ${asOf} · 날짜 있는 대회 ${races.filter((race) => race.date).length}개`);
+
+// 브라우저가 가볍게 읽는 곁가지 파일: 기준일(서버 렌더의 '오늘')과 찾기용 목록.
+await writeFile(new URL("../data/races-meta.json", import.meta.url), `${JSON.stringify({ asOf, count: races.length })}\n`);
+await writeFile(new URL("../data/races-search.json", import.meta.url), `${JSON.stringify(races.map((race) => [race.id, race.name, race.sido, race.city, race.date]))}\n`);

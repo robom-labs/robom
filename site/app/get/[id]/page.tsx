@@ -1,8 +1,8 @@
 // 앱별 출시 상태에 따라 스토어 설치 또는 출시 준비 안내를 제공한다.
 /* eslint-disable @next/next/no-img-element -- 빌드 타임 QR SVG는 고정 크기이며 이미지 런타임을 싣지 않는다. */
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { A } from "@/components/ui";
 import { AppGlyph, PageShell, Wordmark } from "../../components";
 import { familyApps, getFamilyApp } from "../../app-data";
 import { installLandingStructuredData } from "../../structured-data";
@@ -50,7 +50,7 @@ export default async function InstallLanding({ params }: { params: Promise<{ id:
                 <p className="store-status">공식 Google Play 설치 페이지로 이동합니다.</p>
               </div>
             ) : (
-              <Link className="button primary" href="/" prefetch={false}>로봄 홈으로 <span aria-hidden="true">→</span></Link>
+              <A className="button primary" href="/">로봄 홈으로 <span aria-hidden="true">→</span></A>
             )}
           </div>
           <aside className="qr-card" aria-label={`${app.name} 설치 QR`}>

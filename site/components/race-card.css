@@ -1,0 +1,15 @@
+/* 대회 카드(RaceCard) */
+.rcard { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px 16px; padding: 18px; border-radius: 22px; align-content: start; }
+.rcard-date { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 58px; min-height: 68px; border-radius: 16px; background: #faf3ee; color: var(--coral-ink); line-height: 1.15; }
+.rcard-date small { color: var(--sub); font-size: 12px; font-weight: 700; }
+.rcard-date .num { font-size: 30px; }
+.rcard-date[data-sat] { color: var(--blue-ink); }
+.rcard-date--tba { background: #f4f1ee; color: var(--sub); }
+.rcard-date--tba b { font-size: 15px; font-weight: 900; }
+.rcard-main { display: flex; flex-direction: column; justify-content: center; gap: 5px; min-width: 0; }
+.rcard-main b { font-size: 17px; font-weight: 900; letter-spacing: -.03em; line-height: 1.35; }
+.rcard-main small { display: flex; align-items: flex-start; gap: 5px; color: var(--sub); font-size: 13px; font-weight: 700; line-height: 1.45; }
+.rcard-main small svg { color: #e5482e; flex: none; margin-top: 2px; }
+.rcard-foot { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line-soft); }
+.rcard-dists { display: flex; flex-wrap: wrap; gap: 5px; }
+@media (max-width: 767px) { .rcard { border-radius: 20px; } }
