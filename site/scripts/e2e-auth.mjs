@@ -1,0 +1,266 @@
+// 로그인·가입을 실제 배포 결과(dist/static)에서 브라우저로 확인한다(R5 §6-1).
+// ① 로그인 값이 없는 빌드(지금 시험 빌드): 로그인 준비 중 · 가입 단계 잠김 · 콜백 주소 지우기.
+// ② 가짜 창구(window.__robomAuthMock, 서버에 아무것도 안 보냄): 버튼 상태(취소·오류·다른 브라우저·앱 안 브라우저·다른 방법으로 가입된 계정)와
+//    카카오 → 약관 → 프로필 → 질문 → 플랜 → 휴대폰 → 오늘 첫 방문, 다시 온 사람 / → /today/, 로그아웃까지.
+// SHOTS=1 이면 390·834·1440 화면을 /Volumes/러닝봄작업/임시/site-shots-s4/auth/ (또는 SHOTS_DIR) 에 남긴다.
+import assert from "node:assert/strict";
+import { mkdir, readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { chromium } from "playwright";
+import { startStaticServer } from "./serve-static.mjs";
+
+const port = Number(process.env.E2E_AUTH_PORT ?? 4194);
+const externalBase = process.env.BASE_URL;
+const baseUrl = (externalBase || `http://127.0.0.1:${port}`).replace(/\/$/, "");
+const shotsDir = process.env.SHOTS ? (process.env.SHOTS_DIR ?? "/Volumes/러닝봄작업/임시/site-shots-s4/auth") : null;
+const axeSource = await readFile(new URL("../node_modules/axe-core/axe.min.js", import.meta.url), "utf8");
+
+function weatherFixture(url) {
+  const base = new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10);
+  const next = new Date(Date.now() + 33 * 3_600_000).toISOString().slice(0, 10);
+  const time = [base, next].flatMap((day) => Array.from({ length: 24 }, (_, hour) => `${day}T${String(hour).padStart(2, "0")}:00`));
+  const fill = (make) => time.map((_, index) => make(index % 24));
+  if (url.includes("air-quality")) return { hourly: { time, pm2_5: fill(() => 12) } };
+  return {
+    hourly: {
+      time, temperature_2m: fill((hour) => 4 + Math.round(6 * Math.sin(((hour - 8) / 24) * Math.PI * 2))), apparent_temperature: fill((hour) => 2 + Math.round(6 * Math.sin(((hour - 8) / 24) * Math.PI * 2))),
+      relative_humidity_2m: fill(() => 55), dew_point_2m: fill(() => -3), precipitation_probability: fill(() => 0), precipitation: fill(() => 0), wind_speed_10m: fill(() => 2), uv_index: fill(() => 1), weather_code: fill(() => 1),
+    },
+    daily: { sunrise: [`${base}T07:30`, `${next}T07:31`], sunset: [`${base}T17:15`, `${next}T17:15`] },
+  };
+}
+
+const server = externalBase ? null : await startStaticServer({ port });
+const browser = await chromium.launch(process.env.PW_EXECUTABLE_PATH ? { executablePath: process.env.PW_EXECUTABLE_PATH } : {});
+if (shotsDir) await mkdir(shotsDir, { recursive: true });
+
+async function context({ width = 1440, height = 1000, mock = null, userAgent } = {}) {
+  const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: "reduce", ...(userAgent ? { userAgent } : {}) });
+  await ctx.route(/open-meteo\.com/, (route) => route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(weatherFixture(route.request().url())) }));
+  if (mock) await ctx.addInitScript((seed) => { window.__robomAuthMock = seed; }, mock);
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
+  // 로그인·가입 쪽은 바깥 주소를 부르지 않는다(날씨만 예외, 시험에서는 가짜로 답함). Supabase 도 가짜라 나가는 요청이 없어야 한다.
+  page.on("request", (request) => { const url = request.url(); if (/^https?:/.test(url) && !url.startsWith(baseUrl) && !/open-meteo\.com/.test(url) && request.resourceType() !== "document") errors.push(`external request: ${url}`); });
+  return { ctx, page, errors };
+}
+const noOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
+async function axe(page, name) {
+  await page.addScriptTag({ content: axeSource });
+  const violations = await page.evaluate(async () => (await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa"] } })).violations.map(({ id, nodes }) => ({ id, targets: nodes.slice(0, 4).map((node) => node.target) })));
+  assert.deepEqual(violations, [], `${name} 접근성 위반: ${JSON.stringify(violations)}`);
+}
+async function shot(page, name) {
+  if (!shotsDir) return;
+  const width = page.viewportSize().width;
+  await page.waitForTimeout(150);
+  await page.screenshot({ path: resolve(shotsDir, `${name}-${width}.png`), fullPage: true });
+}
+async function go(page, path) {
+  await page.goto(`${baseUrl}${path}`, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')].every((link) => link.sheet));
+}
+
+try {
+  // ── ① 로그인 값이 없는 빌드 ──
+  for (const width of [390, 1440]) {
+    const { ctx, page, errors } = await context({ width, height: width < 768 ? 844 : 1000 });
+    await go(page, "/login/");
+    await page.waitForSelector('.au-card[data-state="unconfigured"]');
+    assert.equal(await page.locator(".au-btn[disabled]").count(), 3, `${width}: 잠긴 버튼 3개`);
+    assert.match(await page.locator(".au-card").innerText(), /로그인 준비 중/);
+    assert.equal(await noOverflow(page), true, `${width}: 로그인 가로 넘침`);
+    await axe(page, `로그인 준비 중 ${width}`);
+    await go(page, "/welcome/terms/");
+    await page.waitForSelector(".wc-hold h1");
+    assert.equal((await page.locator(".wc-hold h1").innerText()).trim(), "로그인 준비 중", `${width}: 가입 단계 잠김`);
+    await axe(page, `가입 단계 잠김 ${width}`);
+    await go(page, "/auth/callback/?code=must-not-render&state=x");
+    await page.waitForFunction(() => location.search === "");
+    assert.equal((await page.locator("body").innerText()).includes("must-not-render"), false);
+    await go(page, "/today/");
+    await page.waitForSelector(".sh-preview");
+    assert.match(await page.locator(".sh-preview").innerText(), /새 앱이 나오면 내 기록으로 바뀌어요/);
+    assert.deepEqual(errors, [], `${width}: 콘솔 오류`);
+    await ctx.close();
+  }
+
+  // ── ② 가짜 창구: 로그인 화면 상태 ──
+  {
+    const { ctx, page, errors } = await context({ mock: { signedIn: false } });
+    await go(page, "/login/");
+    await page.waitForSelector('.au-card[data-state="ready"]');
+    assert.deepEqual(await page.locator(".au-btn").evaluateAll((items) => items.map((item) => item.dataset.p)), ["kakao", "naver", "google"]);
+    for (const [e, text] of [["cancelled", /로그인을 취소했어요/], ["error", /연결하지 못했어요/], ["other-browser", /로그인을 시작한 브라우저에서/], ["storage", /로그인을 기억할 수 없어요/]]) {
+      await go(page, `/login/?e=${e}`);
+      await page.waitForSelector(".au-notice");
+      assert.match(await page.locator(".au-notice").innerText(), text, e);
+    }
+    await go(page, "/login/?e=cancelled");
+    await page.waitForSelector(".au-notice");
+    await axe(page, "로그인 취소 상태");
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await context({ width: 390, height: 844, mock: { signedIn: false }, userAgent: "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36 KAKAOTALK 10.8.0" });
+    await go(page, "/login/");
+    await page.waitForSelector(".au-inapp");
+    assert.match(await page.locator(".au-inapp").innerText(), /Chrome·Safari에서 열어 주세요/);
+    await ctx.close();
+  }
+  {
+    // 다른 방법으로 가입된 계정: 이 브라우저는 카카오를 썼는데 Google 로 빈 계정이 생김.
+    const { ctx, page } = await context({ mock: { signedIn: false } });
+    await go(page, "/login/");
+    await page.evaluate(() => localStorage.setItem("robom:last-provider", "kakao"));
+    await page.locator('.au-btn[data-p="google"]').click();
+    await page.waitForURL(/\/login\/\?e=other-provider&p=kakao/);
+    await page.waitForSelector('.au-card[data-state="other-provider"]');
+    assert.match(await page.locator(".au-card").innerText(), /이미 가입한 계정이 있어요/);
+    assert.match(await page.locator(".au-card").innerText(), /카카오로 계속하기/);
+    await shot(page, "login-other-provider");
+    await ctx.close();
+  }
+
+  // ── ② 가짜 창구: 가입 5단계 끝까지(390·834·1440) ──
+  for (const [width, height] of [[1440, 1000], [834, 1112], [390, 844]]) {
+    const { ctx, page, errors } = await context({ width, height, mock: { signedIn: false, takenNicknames: ["러너", "피리"] } });
+    await go(page, "/login/");
+    await page.waitForSelector('.au-card[data-state="ready"]');
+    await shot(page, "login");
+    await page.locator('.au-btn[data-p="kakao"]').click();
+    await page.waitForSelector('.au-card[data-state="connecting"]');
+    assert.match(await page.locator('.au-btn[data-p="kakao"]').innerText(), /카카오 연결 중/);
+    assert.equal(await page.locator('.au-btn[data-p="naver"]').isDisabled(), true, `${width}: 연결 중 다른 버튼 잠금`);
+    await shot(page, "login-connecting");
+    await page.waitForURL(/\/welcome\/terms\/$/);
+    assert.equal(new URL(page.url()).search, "", `${width}: 콜백 주소가 지워짐`);
+
+    // ① 약관
+    await page.waitForSelector(".wc-step h1");
+    assert.equal((await page.locator(".wc-step h1").innerText()).trim(), "약관에 동의해 주세요");
+    assert.equal(await page.locator(".wc-terms .wc-term").count(), 6, `${width}: 필수 3 + 선택 3`);
+    assert.equal(await page.getByText("위치기반서비스 이용약관", { exact: true }).count(), 1, `${width}: 위치정보는 안내 링크만(동의 줄 아님)`);
+    const next = page.locator(".wc-actions .ui-btn--primary");
+    assert.equal(await next.isDisabled(), true, `${width}: 필수 전엔 잠김`);
+    await shot(page, "welcome-terms");
+    await page.locator(".wc-term").first().locator(".wc-term-more").click();
+    await page.locator(".wc-all").click();
+    assert.equal(await next.isDisabled(), false);
+    await axe(page, `약관 ${width}`);
+    await next.click();
+
+    // ② 프로필
+    await page.waitForURL(/\/welcome\/profile\/$/);
+    await page.waitForSelector("#wc-nick");
+    await page.fill("#wc-nick", "피리");
+    await page.waitForSelector('.wc-field-msg[data-s="taken"]');
+    await page.fill("#wc-nick", "새벽러너");
+    await page.waitForSelector('.wc-field-msg[data-s="ok"]');
+    await page.locator(".wc-sido .wc-chip", { hasText: "인천" }).click();
+    await page.locator(".wc-sgg .wc-chip", { hasText: "제물포구" }).click();
+    const boundary = new Date().getFullYear() - 14;
+    await page.selectOption("#wc-year", String(boundary));
+    await page.waitForSelector(".wc-bday");
+    await shot(page, "welcome-profile-birthday");
+    await page.locator(".wc-bday .wc-chip", { hasText: "아니요" }).click();
+    await page.waitForSelector("text=만 14세부터 가입할 수 있어요");
+    await shot(page, "welcome-profile-under14");
+    await page.locator("button", { hasText: "출생연도 다시 고르기" }).click();
+    await page.selectOption("#wc-year", "1995");
+    await page.waitForSelector('.wc-field-msg[data-s="ok"]');
+    await shot(page, "welcome-profile");
+    await axe(page, `프로필 ${width}`);
+    await page.locator(".wc-actions .ui-btn--primary").click();
+
+    // ③ 질문
+    await page.waitForURL(/\/welcome\/quiz\/$/);
+    await page.waitForSelector(".wc-goal");
+    await page.locator('.wc-goal[data-g="finish"]').click();
+    if (width < 768) await page.locator(".wc-q[data-focus] .wc-qnext").click();
+    await page.locator(".wc-level").first().click();
+    if (width < 768) await page.locator(".wc-q[data-focus] .wc-qnext").click();
+    assert.match(await page.locator(".wc-q:has(.wc-days) .wc-fb").innerText(), /쉬는 날/);
+    await shot(page, "welcome-quiz");
+    await axe(page, `질문 ${width}`);
+    await page.locator(".wc-actions .ui-btn--primary").click();
+
+    // ④ 플랜
+    await page.waitForURL(/\/welcome\/plan\/$/);
+    await page.waitForSelector(".wc-plan-hero h2");
+    assert.equal((await page.locator(".wc-plan-hero h2").innerText()).trim(), "첫 5K 완주");
+    assert.ok(await page.locator(".wc-week1 li").count() >= 2, `${width}: 1주차`);
+    assert.equal(await page.locator(".wc-reasons li").count(), 3);
+    await shot(page, "welcome-plan");
+    await axe(page, `플랜 ${width}`);
+    await page.locator(".wc-actions .ui-btn--primary").click();
+
+    // ⑤ 휴대폰
+    await page.waitForURL(/\/welcome\/app\/$/);
+    await page.waitForSelector(".wc-app h1");
+    assert.match(await page.locator(".wc-phone").innerText(), /앱은 곧 나와요/);
+    assert.equal(await page.locator(".wc-qr").isVisible(), width >= 768, `${width}: QR 은 넓은 화면만`);
+    assert.equal(await page.locator(".wc-play").isVisible(), width < 1100, `${width}: Play 버튼은 폰·태블릿`);
+    await shot(page, "welcome-app");
+    await axe(page, `휴대폰 ${width}`);
+    await page.locator(".wc-actions .ui-btn--primary").click();
+
+    // 오늘 첫 방문
+    await page.waitForURL(/\/today\/$/);
+    await page.waitForSelector(".mb-hello");
+    assert.match(await page.locator(".mb-hello").innerText(), /반가워요, 새벽러너님/);
+    assert.match(await page.locator(".mb-hello").innerText(), /인천 제물포구/);
+    assert.equal(await page.locator(".sh-preview").count(), 0, `${width}: 회원에게 미리 보기 띠 없음`);
+    assert.equal(await page.locator(".mb-check li[data-done]").count(), 1, `${width}: 첫 플랜 체크`);
+    await page.waitForFunction(() => /^\d+$/.test(document.querySelector(".td-big .num")?.textContent ?? ""));
+    assert.equal(await noOverflow(page), true, `${width}: 오늘 가로 넘침`);
+    await shot(page, "today-first");
+    await axe(page, `오늘 첫 방문 ${width}`);
+
+    // 다시 온 사람: / → /today/, /login/ → /today/ (그리기 전에 주소가 바뀌므로 goto 가 끊겨도 된다)
+    await page.goto(`${baseUrl}/`).catch(() => {});
+    await page.waitForURL(/\/today\/$/);
+    await page.goto(`${baseUrl}/login/`).catch(() => {});
+    await page.waitForURL(/\/today\/$/);
+    // 다른 회원 화면은 예시 자료 대신 빈 상태
+    await go(page, "/log/");
+    await page.waitForSelector(".mb-view");
+    assert.match(await page.locator(".mb-view").innerText(), /아직 기록이 없어요/);
+    // 설정 › 계정 → 로그아웃 → 손님
+    await go(page, "/settings/");
+    await page.waitForSelector(".mb-account");
+    await shot(page, "settings-account");
+    await page.locator(".mb-account button", { hasText: "이 브라우저에서 로그아웃" }).click();
+    await page.waitForURL(`${baseUrl}/`);
+    await page.waitForSelector(".ld-hero");
+    assert.equal(await page.evaluate(() => localStorage.getItem("robom-auth")), null, `${width}: 세션 표시 지움`);
+    assert.deepEqual(errors, [], `${width}: 콘솔 오류`);
+    await ctx.close();
+  }
+
+  // ── 가입 중간에 나갔다 오면 빠진 단계부터 ──
+  {
+    const { ctx, page } = await context({ mock: { signedIn: true, state: { termsOk: true } } });
+    await page.goto(`${baseUrl}/today/`).catch(() => {});
+    await page.waitForURL(/\/welcome\/profile\/$/);
+    await page.goto(`${baseUrl}/welcome/plan/`).catch(() => {});
+    await page.waitForURL(/\/welcome\/profile\/$/);
+    await ctx.close();
+  }
+  // ── 미리 보기 화면을 바로 연 회원(가입 마침, 플랜 없음) ──
+  for (const [width, height] of [[1440, 1000], [834, 1112], [390, 844]]) {
+    const { ctx, page } = await context({ width, height, mock: { signedIn: true, provider: "naver", nickname: "주말러너", regionLabel: "전남광주 순천시", state: { termsOk: true, profileOk: true } } });
+    await go(page, "/today/");
+    await page.waitForSelector(".mb-first h2");
+    assert.equal((await page.locator(".mb-first h2").innerText()).trim(), "내 플랜 만들기 (1분)");
+    await shot(page, "today-first-noplan");
+    await ctx.close();
+  }
+  console.log(`auth e2e: 준비 중 상태 · 로그인 상태 5종 · 가입 5단계(390·834·1440) · 이어 하기 · 로그아웃 통과${shotsDir ? ` · 화면 ${shotsDir}` : ""}`);
+} finally {
+  await browser.close();
+  server?.close();
+}
