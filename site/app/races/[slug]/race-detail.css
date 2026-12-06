@@ -48,7 +48,7 @@
 .rd-badge[data-k="closed"]::before, .rd-badge[data-k="ended"]::before { background: none; box-shadow: inset 0 0 0 1.8px currentColor; }
 .rd-badge[data-k="ended"] { background: #e6e9ee; color: #4d5b6f; }
 .rd-badge[data-k="unknown"] { background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); color: #4d5b6f; }
-.rd-badge--sm { min-height: 22px; padding: 0 8px; font-size: 11.5px; }
+.rd-badge--sm { min-height: 22px; padding: 0 8px; font-size: 12px; }
 
 /* ── 자료 기준일 · 출처 ── */
 .rd-source { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin: 12px 0 var(--gutter); padding: 10px 16px; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); color: var(--sub); font-size: 13px; font-weight: 500; }
@@ -95,7 +95,7 @@
 .rd-course-start { fill: var(--green); stroke: #fff; stroke-width: 3; }
 .rd-course-end { fill: var(--navy); stroke: #fff; stroke-width: 3; }
 .rd-course-tag { position: absolute; left: 12px; top: 12px; padding: 4px 10px; border-radius: 999px; background: #fff; color: var(--navy); font-size: 12px; font-weight: 900; box-shadow: var(--shadow); }
-.rd-course-credit { display: block; padding: 8px 12px; color: var(--sub); font-size: 11.5px; font-weight: 500; text-align: right; }
+.rd-course-credit { display: block; padding: 8px 12px; color: var(--sub); font-size: 12px; font-weight: 500; text-align: right; }
 .rd-elev { margin-top: 16px; }
 .rd-elev figcaption { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin-bottom: 6px; }
 .rd-elev figcaption b { font-size: 14.5px; font-weight: 900; }
@@ -107,7 +107,7 @@
 .rd-start-map { position: relative; }
 .rd-start-map > .rdm { height: 300px; border-radius: 18px; overflow: hidden; background: #eef3f7; }
 .rd-start-label { position: absolute; left: 14px; top: 14px; display: grid; gap: 1px; max-width: calc(100% - 28px); padding: 10px 14px; border-radius: 14px; background: #fff; box-shadow: var(--shadow-lift); }
-.rd-start-label span { color: var(--green-ink); font-size: 11.5px; font-weight: 900; }
+.rd-start-label span { color: var(--green-ink); font-size: 12px; font-weight: 900; }
 .rd-start-label b { font-size: 15px; font-weight: 900; letter-spacing: -.02em; overflow-wrap: anywhere; }
 .rd-start-label small { color: var(--sub); font-size: 12px; font-weight: 700; }
 .rd-start-note { margin-top: 8px; color: var(--sub); font-size: 12.5px; font-weight: 500; }
@@ -126,7 +126,7 @@
 .rdm-km { min-width: 24px; height: 24px; padding: 0 4px; border: 2px solid var(--coral); font-family: var(--font-num); font-style: italic; font-size: 13px; }
 .rdm-start { background: var(--green-ink); color: #fff; }
 .rdm-end { background: var(--navy); color: #fff; }
-.rdm-water { height: 22px; background: var(--blue-ink); color: #fff; font-size: 11.5px; }
+.rdm-water { height: 22px; background: var(--blue-ink); color: #fff; font-size: 12px; }
 
 /* ── 지난 5년 같은 날 날씨(준비 중) ── */
 .rd-wx-basis { margin: -4px 0 12px; color: var(--sub); font-size: 13px; font-weight: 700; }
@@ -155,7 +155,8 @@
 .rd-fee-chips .num { font-size: 17px; }
 .rd-fee-table td.r { white-space: nowrap; }
 .rd-fee-table td.r b.num small { margin-left: 2px; font-family: var(--font); font-style: normal; font-size: 13px; }
-.rd-fee-goods { display: flex; align-items: center; gap: 10px; min-height: 52px; margin: 8px 16px 16px; padding: 0 14px; border-radius: 14px; background: #f8f5f2; font-size: 14px; }
+.rd-fee-goods { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 10px; min-height: 52px; margin: 8px 16px 16px; padding: 8px 14px; border-radius: 14px; background: #f8f5f2; font-size: 14px; }
+.rd-fee-goods b, .rd-fee-goods span { white-space: nowrap; }
 .rd-fee-goods b { font-weight: 900; }
 .rd-fee-goods span { flex: 1; color: var(--sub); font-size: 13px; font-weight: 700; }
 .rd-fee-goods:hover { background: var(--coral-hover); }
@@ -180,7 +181,7 @@
 .rd-pace-result .num { font-size: 34px; line-height: 1; }
 .rd-pace-pace { color: var(--coral-ink); }
 .rd-pace-pace em { margin-left: 3px; font-family: var(--font); font-style: normal; font-size: 13px; color: var(--sub); }
-.rd-pace-table { max-height: 300px; overflow: auto; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--line); }
+.rd-pace-table { border-radius: 14px; box-shadow: inset 0 0 0 1px var(--line); }
 .rd-pace-table .ui-table td .num { font-size: 16px; }
 .rd-pace-empty { padding: 16px; border-radius: 14px; background: #f8f5f2; color: var(--sub); font-weight: 700; text-align: center; }
 
@@ -223,11 +224,11 @@
 .rd-alert-foot i { display: inline-flex; gap: 3px; margin-left: 4px; }
 .rd-alert-foot em { width: 7px; height: 7px; border-radius: 50%; background: #d7dde5; }
 .rd-alert-foot em[data-on] { background: var(--coral); }
-.rd-alert-foot small { margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: #fff; font-size: 11.5px; font-weight: 800; }
+.rd-alert-foot small { margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: #fff; font-size: 12px; font-weight: 800; }
 .rd-alert-pm { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; color: var(--coral-ink); font-weight: 900; }
 .rd-join-link { display: flex; align-items: center; gap: 10px; min-height: 52px; margin-top: 12px; padding: 0 14px; border-radius: 14px; box-shadow: inset 0 0 0 1.5px var(--line-2); font-size: 14px; }
 .rd-join-link b { font-weight: 900; }
-.rd-join-link span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--sub); font-size: 12.5px; font-weight: 700; }
+.rd-join-link span { flex: 1; min-width: 0; overflow-wrap: anywhere; color: var(--sub); font-size: 12.5px; font-weight: 700; }
 .rd-join-link:hover { background: var(--hover); }
 
 /* ── 가는 길 ── */
@@ -263,12 +264,12 @@
 .rd-sim-date { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: none; width: 50px; min-height: 52px; border-radius: 14px; background: #faf3ee; color: var(--coral-ink); }
 .rd-sim-date[data-sat] { color: var(--blue-ink); background: #eef3fd; }
 .rd-sim-date .num { font-size: 20px; }
-.rd-sim-date small { color: var(--sub); font-size: 11.5px; font-weight: 700; }
+.rd-sim-date small { color: var(--sub); font-size: 12px; font-weight: 700; }
 .rd-sim-main { display: grid; gap: 3px; min-width: 0; }
 .rd-sim-main > b { font-size: 14.5px; font-weight: 900; letter-spacing: -.02em; line-height: 1.35; }
 .rd-sim-main > small { color: var(--sub); font-size: 12.5px; font-weight: 700; }
 .rd-sim-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 2px; }
-.rd-sim-foot .ui-dist { min-height: 22px; font-size: 11.5px; }
+.rd-sim-foot .ui-dist { min-height: 22px; font-size: 12px; }
 .rd-similar-all { margin-top: 8px; }
 .rd-similar-empty { padding: 8px 0; }
 
@@ -306,6 +307,9 @@
   .rd-o-similar { order: 10; }
   .rd-layout [class^="rd-o-"] > .ui-card { height: 100%; }
   .rd-similar { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
+  /* 두 장씩 놓이면 참가비 표가 좁아서 거리 칸을 뺀다(종목 이름에 거리가 들어 있다). */
+  .rd-fee-table th:nth-child(2), .rd-fee-table td:nth-child(2) { display: none; }
+  .rd-fee-table th { white-space: nowrap; }
   .rd-similar li + li { border-top: 0; }
   .rd-similar li { border-bottom: 1px solid var(--line-soft); }
   .rd-phone { flex-wrap: wrap; }
@@ -317,11 +321,11 @@
   .rd-hero { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 20px 18px 20px; border-radius: 22px; }
   .rd-hero h1 { font-size: 25px; }
   .rd-hero-facts { flex-direction: column; gap: 6px; }
-  .rd-hero-side { position: absolute; right: 18px; top: 16px; }
+  .rd-hero-side { justify-items: start; }
   .rd-hero-actions { display: none; }
-  .rd-hero-state { padding-right: 96px; }
+  .rd-dday { grid-auto-flow: column; align-items: baseline; justify-items: start; gap: 8px; }
   .rd-dday .num { font-size: 40px; }
-  .rd-dday small { font-size: 11.5px; }
+  .rd-dday small { font-size: 12px; }
   .rd-source { align-items: flex-start; }
   .rd-layout { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .rd-layout .rd-o-fee, .rd-layout .rd-o-way, .rd-layout .rd-o-review { grid-column: 1 / -1; }
