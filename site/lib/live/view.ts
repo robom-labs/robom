@@ -164,7 +164,7 @@ export function toChatItems(messages: LiveMessage[], names: Map<string, string>,
   for (const message of messages) {
     const who = names.get(message.senderId) ?? "러너";
     const sticker = stickerFromServerId(message.stickerId);
-    if (sticker) entries.push({ at: message.createdAt, item: { k: "sticker", id: message.id, who, set: sticker.set, n: sticker.n, time: clockOf(message.createdAt) } });
+    if (sticker) entries.push({ at: message.createdAt, item: { k: "sticker", id: message.id, who, set: sticker.set as Extract<ChatItem, { k: "sticker" }>["set"], n: sticker.n, time: clockOf(message.createdAt) } });
     else {
       const masks = message.masked ? maskKindsOf(message.maskKinds) : [];
       entries.push({ at: message.createdAt, item: { k: "msg", id: message.id, who, parts: message.masked ? serverMaskParts(message.body, message.maskKinds) : [{ t: "text", v: message.body }], time: clockOf(message.createdAt), masks: masks.length ? masks : undefined } });
