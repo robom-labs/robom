@@ -1,0 +1,191 @@
+// 플랜 화면 미리 보기 자료: 예시 러너 피리의 "10K 50분 깨기" 10주 플랜(디자인 보드 PcPlan 과 같은 숫자).
+// 진짜 회원 자료가 아니다. 새 앱이 나오면 로그인한 사람의 플랜으로 바뀐다. 이름·주차·내 대회는 preview-runner 를 따른다.
+import { previewRunner } from "./preview-runner";
+
+export const DAY_NAMES = ["월", "화", "수", "목", "금", "토", "일"] as const;
+
+/** 미리 보기의 오늘(보드와 같은 12월 5일 토요일). 날짜에 따라 화면이 흔들리지 않게 고정한다. */
+export const PLAN_TODAY = previewRunner.today.date;
+/** 1주차 월요일. */
+export const PLAN_START = "2026-11-09";
+export const PLAN_WEEKS = previewRunner.plan.weeks;
+export const PLAN_NOW_WEEK = previewRunner.plan.week;
+
+export type RunKind = "easy" | "long" | "rec" | "jog" | "tempo" | "rp" | "int" | "test";
+export type Reps = { d: number; n: number; off: number; p: number };
+/** 달린 기록(기록 화면과 같은 숫자): 시간·페이스·심박(없으면 0). */
+export type RunRecord = { time: string; pace: string; hr: number };
+
+export type PlanSession = {
+  /** 주 번호(1부터)와 원래 요일(0 = 월). */
+  week: number;
+  day: number;
+  kind: RunKind;
+  min: number;
+  km: number;
+  reps?: Reps;
+  record?: RunRecord;
+  /** 10K 측정에서 잰 기록. */
+  result?: string;
+  /** 매주 자동 조정이 내놓은 줄인 시간(프리미엄). */
+  adjust?: number;
+};
+
+const I1: Reps = { d: 1000, n: 5, off: 150, p: 285 };
+const I8: Reps = { d: 800, n: 6, off: 120, p: 280 };
+type Row = [day: number, kind: RunKind, min: number, km: number, extra?: Partial<PlanSession>];
+const rec = (time: string, pace: string, hr = 0): Partial<PlanSession> => ({ record: { time, pace, hr } });
+
+// 주마다 [요일, 종류, 분, km]. km 는 피리 페이스(편하게 6:27 · 템포 5:30 · 인터벌 4:45 · 목표 5:00)로 계산한 값.
+const ROWS: Row[][] = [
+  [[1, "easy", 40, 6.0, rec("40:30", "6:45", 136)], [3, "tempo", 30, 5.0, rec("28:20", "5:40", 155)], [5, "long", 70, 11.0, rec("1:13:42", "6:42", 139)], [6, "rec", 30, 4.0, rec("28:08", "7:02")]],
+  [[1, "easy", 40, 6.0, rec("40:12", "6:42")], [3, "test", 67, 10.0, { result: "52:10", ...rec("52:10", "5:13") }], [5, "long", 75, 11.6, rec("1:17:40", "6:42", 141)], [6, "rec", 30, 4.2]],
+  [[1, "easy", 40, 6.0, rec("40:20", "6:43")], [3, "tempo", 30, 5.4, rec("30:14", "5:36", 157)], [5, "long", 85, 12.9, rec("1:25:08", "6:36", 142)], [6, "rec", 30, 4.3, rec("30:06", "7:00")]],
+  [[1, "easy", 40, 6.0, rec("40:05", "6:41", 138)], [3, "tempo", 35, 6.2, rec("35:02", "5:39", 156)], [5, "long", 90, 13.8], [6, "rec", 30, 4.2]],
+  [[1, "easy", 40, 6.0], [3, "int", 50, 8.8, { reps: I1 }], [5, "long", 90, 13.8, { adjust: 80 }], [6, "rec", 30, 4.2]],
+  [[1, "easy", 40, 6.0], [3, "int", 50, 8.8, { reps: I8 }], [5, "long", 85, 13.0], [6, "rec", 25, 3.5]],
+  [[1, "easy", 45, 6.8], [3, "rp", 40, 7.3], [5, "long", 90, 13.8], [6, "rec", 35, 4.9]],
+  [[1, "easy", 40, 6.0], [3, "rp", 40, 7.3], [5, "long", 80, 12.3], [6, "rec", 30, 4.2]],
+  [[1, "easy", 45, 6.8], [3, "tempo", 25, 4.2], [5, "long", 60, 9.2], [6, "rec", 35, 4.9]],
+  [[1, "easy", 20, 3.1], [3, "jog", 15, 2.0], [5, "jog", 15, 2.0], [6, "test", 65, 10.0]],
+];
+
+export const SESSIONS: readonly PlanSession[] = ROWS.flatMap((rows, index) => rows.map(([day, kind, min, km, extra]) => ({ week: index + 1, day, kind, min, km, ...extra })));
+export const sessionKey = (session: Pick<PlanSession, "week" | "day">) => `${session.week}-${session.day}`;
+
+/** 이미 지나간 일: 2주차는 목요일 10K 측정을 금요일에, 토요일 롱런을 일요일에 달렸고 회복런은 건너뛰었다. */
+export const PAST_MOVES: Readonly<Record<string, number>> = { "2-3": 4, "2-5": 6, "2-6": 5 };
+export const PAST_SKIPS: readonly string[] = ["2-6"];
+
+export type Phase = { key: "base" | "speed" | "race" | "taper"; name: string; from: number; to: number };
+export const PHASES: readonly Phase[] = [
+  { key: "base", name: "바탕", from: 1, to: 4 },
+  { key: "speed", name: "스피드", from: 5, to: 6 },
+  { key: "race", name: "대회 연습", from: 7, to: 8 },
+  { key: "taper", name: "줄이기", from: 9, to: 10 },
+];
+export const phaseOf = (week: number) => PHASES.find((phase) => week >= phase.from && week <= phase.to)!;
+
+/** 주마다 핵심 훈련 한 줄. */
+export const WEEK_KEY = ["", "템포런 30분 · 롱런 70분", "10K 기록 측정 · 롱런 75분", "템포런 30분 · 롱런 85분", "템포런 35분 · 롱런 90분", "인터벌 1km × 5 · 롱런 90분", "800m × 6 · 롱런 85분", "대회 페이스 40분 · 롱런 90분", "대회 페이스 40분 · 롱런 80분", "템포런 25분 · 롱런 60분", "가볍게 3번 · 10K 기록 측정"];
+
+/** 같이 하는 헬스(러너 엉덩이 6주): 2~7주차 월 A · 화 B. */
+export const gymAt = (week: number, day: number) => (week >= 2 && week <= 7 && day <= 1 ? (day === 0 ? "A" : "B") : "");
+export const GYM_MOVES: Record<"A" | "B", readonly [string, string, string][]> = {
+  A: [["고블릿 스쿼트", "허벅지 앞", "3×10"], ["한 발 브리지", "큰 엉덩이", "3×10"], ["코펜하겐 플랭크", "안쪽 허벅지", "3×20초"], ["데드버그", "코어", "3×8"]],
+  B: [["루마니안 데드리프트", "허벅지 뒤", "3×10"], ["클램쉘", "옆 엉덩이", "3×15"], ["한 발 카프레이즈", "종아리", "3×12"], ["사이드 플랭크", "코어", "3×30초"]],
+};
+export const gymStage = (week: number) => { const n = week - 1; return n <= 2 ? "적응" : n <= 4 ? "힘" : "파워"; };
+
+export const KIND_NAME: Record<RunKind, string> = { easy: "이지런", rec: "회복런", long: "롱런", jog: "조깅", tempo: "템포런", rp: "페이스런", int: "인터벌", test: "10K 측정" };
+/** 달력 칸 색 묶음: e 편하게 · h 조금 힘들게 · i 힘들게 · g 기록 재기. */
+export const KIND_TONE: Record<RunKind, "e" | "h" | "i" | "g"> = { easy: "e", rec: "e", long: "e", jog: "e", tempo: "h", rp: "h", int: "i", test: "g" };
+export const KIND_FEEL: Record<RunKind, [string, string]> = { easy: ["편하게", "6:20~6:50"], long: ["편하게", "6:20~6:50"], rec: ["아주 편하게", "7:06"], jog: ["아주 편하게", "7:20"], tempo: ["템포", "5:25~5:35"], rp: ["목표 속도", "5:00"], int: ["빠르게", ""], test: ["목표", "5:00"] };
+export const KIND_HR: Record<RunKind, number> = { easy: 128, rec: 121, long: 134, jog: 118, tempo: 158, rp: 162, int: 171, test: 176 };
+
+export const COACH: Record<RunKind, string> = {
+  easy: "오늘은 다리를 쉬게 하는 날이에요. 느릴수록 잘하는 거예요.",
+  rec: "쉬는 것도 훈련이에요. 숨이 편한 만큼만 가요.",
+  long: "이번 주 가장 긴 날이에요. 말할 수 있는 속도로, 오래 버티는 힘을 쌓아요.",
+  jog: "대회 주예요. 다리만 깨우고 힘은 아껴 둬요.",
+  tempo: "10K 50분의 열쇠예요. 버틸 만한 빠르기를 오래 끌고 가요.",
+  rp: "목표 속도 5:00을 몸에 익히는 날이에요. 첫 1km는 여유 있게 가요.",
+  int: "숨이 턱까지 차는 날이에요. 횟수보다 고른 속도가 먼저예요.",
+  test: "10주를 확인하는 날이에요. 첫 1km를 5:05로 참으면 50분이 깨져요.",
+};
+
+export const mmss = (seconds: number) => { const value = Math.round(seconds); return `${Math.floor(value / 60)}:${String(value % 60).padStart(2, "0")}`; };
+const repLabel = (reps: Reps) => (reps.d >= 1000 ? `${reps.d / 1000}km` : `${reps.d}m`);
+
+/** 달력 칸의 짧은 양("90분", "1km×5", "52:10"). */
+export function amountOf(session: PlanSession) {
+  if (session.kind === "int" && session.reps) return `${repLabel(session.reps)}×${session.reps.n}`;
+  if (session.kind === "test") return session.result ?? "49:59";
+  return `${session.min}분`;
+}
+
+/** 훈련 이름 전체("인터벌 1km × 5", "대회 페이스런 40분"). */
+export function titleOf(session: PlanSession) {
+  if (session.kind === "int" && session.reps) return `인터벌 ${repLabel(session.reps)} × ${session.reps.n}`;
+  if (session.kind === "test") return "10K 기록 측정";
+  if (session.kind === "rp") return `대회 페이스런 ${session.min}분`;
+  return `${KIND_NAME[session.kind]} ${session.min}분`;
+}
+
+export type SegTone = "warm" | "easy" | "hard" | "off" | "cool";
+export type Segment = { tone: SegTone; name: string; sub: string; seconds: number; rep?: string };
+
+/** 훈련 구성: 준비·본 훈련·마무리 조각(막대와 줄에 같이 쓴다). */
+export function segmentsOf(session: PlanSession): { bar: { tone: SegTone; seconds: number }[]; rows: Segment[] } {
+  const bar: { tone: SegTone; seconds: number }[] = [];
+  const rows: Segment[] = [];
+  const add = (tone: SegTone, name: string, sub: string, seconds: number) => { bar.push({ tone, seconds }); rows.push({ tone, name, sub, seconds }); };
+  const { kind, min } = session;
+  if (kind === "easy" || kind === "long" || kind === "rec" || kind === "jog") {
+    const band = kind === "rec" ? "7:06" : kind === "jog" ? "7:20" : "6:20~6:50";
+    const warm = min >= 25 ? 5 : 0;
+    const cool = min >= 30 ? 5 : 0;
+    if (warm) add("warm", "천천히 시작", "7:00/km", warm * 60);
+    add("easy", KIND_NAME[kind], `${kind === "rec" || kind === "jog" ? "아주 편하게" : "편하게"} · ${band}/km`, (min - warm - cool) * 60);
+    if (cool) add("cool", "천천히 마무리", "7:20/km", cool * 60);
+  } else if (kind === "tempo" || kind === "rp") {
+    const warm = min < 30 ? 5 : 10;
+    add("warm", "워밍업 조깅", "6:30/km", warm * 60);
+    add("hard", kind === "tempo" ? "템포" : "대회 페이스", `꾸준히 · ${kind === "tempo" ? "5:25~5:35" : "5:00"}/km`, (min - warm - 5) * 60);
+    add("cool", "쿨다운 조깅", "6:50/km", 300);
+  } else if (kind === "int" && session.reps) {
+    const reps = session.reps;
+    const on = Math.round((reps.d * reps.p) / 1000);
+    const used = reps.n * on + (reps.n - 1) * reps.off;
+    add("warm", "워밍업 조깅", "6:30/km", 600);
+    for (let index = 0; index < reps.n; index += 1) { bar.push({ tone: "hard", seconds: on }); if (index < reps.n - 1) bar.push({ tone: "off", seconds: reps.off }); }
+    rows.push({ tone: "hard", name: `${repLabel(reps)} + 회복 ${mmss(reps.off)}`, sub: `${mmss(reps.p)}/km · 한 번 ${mmss(on)}`, seconds: used, rep: `× ${reps.n}` });
+    add("cool", "쿨다운 조깅", "6:50/km", min * 60 - 600 - used);
+  } else if (kind === "test") {
+    add("warm", "워밍업 조깅", "가볍게 빠르게 4번", 600);
+    add("hard", "10km 기록 재기", session.result ? `기록 ${session.result} · 5:13/km` : "목표 49:59 · 5:00/km", session.result ? 3130 : 3000);
+    add("cool", "쿨다운 걷기", "천천히", 300);
+  }
+  return { bar, rows };
+}
+
+/** 오른쪽 위 진행 중 플랜 카드(최대 3장). */
+export const ACTIVE_PLANS = {
+  run: { key: "run", tag: "10K", tagGroup: "10k", kind: "기록 깨기 · 중급", name: previewRunner.plan.name, meta: `로봄 기본 · 화·목·토·일 · 11/9 → 1/17`, goal: "목표 49:59" },
+  race: { key: "race", tag: "하프", tagGroup: "half", kind: "대회 맞춤", name: "안중근 하프 준비", start: "2027-01-18", weeks: 7 },
+  gym: { key: "gym", tag: "헬스", kind: "초급–중급", name: previewRunner.strengthProgram.name, meta: "주 2회 · 월 A · 화 B · 25분", done: 6, total: 12 },
+} as const;
+export type ActiveKey = keyof typeof ACTIVE_PLANS;
+
+/** 내 페이스(1km · 10K 52:10 기준). 11/20 측정 뒤 새로 맞춘 값과 줄어든 초. */
+export const MY_PACES = [
+  { key: "easy", name: "편하게", value: previewRunner.paces.easy, delta: "−10초", tone: "green" },
+  { key: "tempo", name: "템포", value: previewRunner.paces.tempo, delta: "−8초", tone: "coral" },
+  { key: "int", name: "인터벌", value: previewRunner.paces.interval1k, delta: "−7초", tone: "purple" },
+  { key: "goal", name: "목표", value: "5:00", delta: "10K", tone: "gold" },
+] as const;
+
+/** 아래 "플랜 고르기" 갤러리: [이름, 주, 주 횟수, 등급 최소, 등급 최대]. 등급 0 입문 ~ 5 선수급. */
+export const LEVELS = ["입문", "초급", "중급", "고급", "마스터즈", "선수급"] as const;
+export const MY_LEVEL = 2;
+export type GalleryGroup = "5K" | "10K" | "하프" | "풀" | "평소";
+export type GalleryPlan = { group: GalleryGroup; name: string; weeks: number; perWeek: number; min: number; max: number };
+const G = (group: GalleryGroup, rows: [string, number, number, number, number][]) => rows.map(([name, weeks, perWeek, min, max]) => ({ group, name, weeks, perWeek, min, max }));
+export const GALLERY: readonly GalleryPlan[] = [
+  ...G("5K", [["처음 30분 달리기", 6, 3, 0, 0], ["5K 첫 완주", 8, 3, 0, 1], ["5K 30분 깨기", 8, 3, 1, 1], ["5K 25분 깨기", 8, 4, 2, 2], ["5K 22분 깨기", 8, 4, 3, 3], ["5K 20분 깨기", 8, 5, 3, 4], ["5K 18분 깨기", 10, 5, 4, 4]]),
+  ...G("10K", [["10K 첫 완주", 8, 3, 1, 1], ["10K 60분 깨기", 10, 3, 1, 1], ["10K 55분 깨기", 10, 4, 2, 2], ["10K 50분 깨기", 10, 4, 2, 2], ["10K 45분 깨기", 10, 4, 3, 3], ["10K 42분 깨기", 10, 5, 3, 3], ["10K 40분 깨기", 12, 5, 4, 4], ["10K 36분 깨기", 12, 6, 4, 5]]),
+  ...G("하프", [["하프 첫 완주", 12, 3, 1, 1], ["하프 2:15 깨기", 12, 4, 1, 2], ["하프 2시간 깨기", 12, 4, 2, 2], ["하프 1:55 깨기", 13, 4, 2, 2], ["하프 1:45 깨기", 12, 5, 3, 3], ["하프 1:35 깨기", 14, 5, 3, 4], ["하프 1:30 깨기", 14, 5, 4, 4], ["하프 1:20 깨기", 14, 6, 5, 5]]),
+  ...G("풀", [["풀 첫 완주", 16, 4, 2, 2], ["풀 서브 4:30", 16, 4, 2, 2], ["풀 서브 4", 16, 5, 2, 3], ["풀 서브 3:45", 16, 5, 3, 3], ["풀 서브 3:30", 18, 5, 3, 3], ["풀 서브 3:15", 18, 6, 4, 4], ["풀 서브 3", 18, 6, 4, 4], ["풀 2:45 깨기", 18, 6, 5, 5]]),
+  ...G("평소", [["다시 시작하기", 4, 3, 0, 5], ["겨울 기초 체력", 6, 3, 0, 5], ["평소 체력 유지", 4, 3, 0, 5], ["대회 뒤 회복", 2, 3, 0, 5], ["체중 관리 러닝", 8, 4, 0, 2], ["트레일 입문", 6, 3, 2, 5]]),
+];
+export type GymPlan = { name: string; weeks: number; perWeek: number; minutes: number; min: number; max: number; free: boolean };
+const GYM_ROWS: [string, number, number, number, number, number][] = [
+  ["러너 엉덩이 6주", 6, 2, 25, 2, 2], ["처음 헬스 3주", 3, 2, 20, 0, 1], ["무릎 지키기 루틴", 4, 2, 20, 0, 2], ["러너 종아리 강화", 4, 3, 15, 0, 2], ["달린 뒤 스트레칭 8분", 2, 7, 8, 0, 5], ["고관절 풀기 매일 10분", 2, 7, 10, 0, 5],
+  ["기구로 러너 하체 6주", 6, 2, 35, 2, 3], ["하프 스쿼트 4×4 8주", 8, 2, 30, 3, 4], ["아킬레스 지키기 12주", 12, 7, 10, 1, 3], ["발바닥 힘 기르기 4주", 4, 5, 8, 0, 2], ["코어 안정 6주", 6, 2, 20, 1, 3], ["맥길 빅3 매일 10분", 4, 7, 10, 0, 2], ["등·자세 6주", 6, 2, 25, 2, 4],
+  ["점프 기초 4주", 4, 2, 15, 2, 3], ["러너 플라이오 6주", 6, 2, 20, 3, 5], ["옆 엉덩이 지키기 4주", 4, 3, 15, 0, 3], ["정강이 통증 예방 4주", 4, 3, 15, 0, 2], ["하프 대비 근지구력 8주", 8, 2, 30, 2, 3], ["풀 대비 하체 힘 10주", 10, 2, 35, 3, 4], ["대회 전 유지 2주", 2, 2, 15, 0, 5],
+];
+/** 헬스 프로그램: 기본 6개는 무료, 나머지는 프리미엄(사전 체험으로 3개). */
+export const GYM_GALLERY: readonly GymPlan[] = GYM_ROWS.map(([name, weeks, perWeek, minutes, min, max], index) => ({ name, weeks, perWeek, minutes, min, max, free: index < 6 }));
+export const RECOMMENDED = ["5K 첫 완주", "10K 60분 깨기", "10K 50분 깨기", "하프 2시간 깨기", "하프 1:55 깨기", "풀 첫 완주", "풀 서브 4"] as const;
+
+export const levelRange = (min: number, max: number) => (min === 0 && max === 5 ? "모든 등급" : min === max ? LEVELS[min] : `${LEVELS[min]}–${LEVELS[max]}`);
