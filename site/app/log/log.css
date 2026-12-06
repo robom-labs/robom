@@ -55,9 +55,9 @@
 .lg-cal-grid { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .lg-cal-wd { height: 26px; color: var(--sub); font-size: 12px; font-weight: 700; text-align: center; }
 .lg-cal-cell { height: 40px; padding: 0; text-align: center; vertical-align: middle; }
-.lg-cal-day { position: relative; display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: #6b7686; font-size: 13px; font-weight: 700; font-family: var(--font); }
+.lg-cal-day { position: relative; display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: var(--sub); font-size: 13px; font-weight: 700; font-family: var(--font); }
 .lg-cal-day .lg-cal-d { font-weight: inherit; }
-.lg-cal-day[data-s="future"] { color: #a3acb8; }
+.lg-cal-day[data-s="future"] { color: #6b7686; font-weight: 500; }
 .lg-cal-day[data-s="run"] { background: var(--coral); color: #fff; font-weight: 900; }
 a.lg-cal-day[data-s="run"]:hover, button.lg-cal-day[data-s="run"]:hover { background: var(--coral-strong); }
 button.lg-cal-day, a.lg-cal-day { cursor: pointer; }
