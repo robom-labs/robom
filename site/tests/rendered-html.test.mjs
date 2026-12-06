@@ -569,7 +569,9 @@ test("Pages 프리렌더에는 새 사이트 쪽·대회·장소·설치·정책
   assert.match(script, /CNAME/);
   assert.match(script, /nojekyll/);
   assert.match(script, /sw\.js/);
-  assert.match(script, /history\.replaceState\(null,"",location\.pathname\)/);
+  // 콜백 쪽 인증 query 는 프리렌더가 미리 지우지 않는다(R5 §1-5): 코드를 세션으로 바꾼 뒤 CallbackView 가 지운다.
+  assert.doesNotMatch(script, /history\.replaceState/);
+  assert.match(await readFile(new URL("../components/auth/CallbackView.tsx", import.meta.url), "utf8"), /scrubAuthQuery/);
 });
 
 test("분석 adapter는 기본 OFF이며 금지 필드와 비밀을 scrub한다", async () => {

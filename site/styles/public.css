@@ -19,7 +19,7 @@
 /* ── 바닥글 ── */
 .pub-foot { border-top: 1px solid var(--line); }
 .pub-foot-in { display: grid; grid-template-columns: 1fr auto; gap: 10px 40px; align-items: center; max-width: 1240px; margin: 0 auto; padding: 32px 36px 36px; }
-.pub-foot-brand p { margin-top: 10px; color: var(--sub); font-size: 13px; font-weight: 700; }
+.pub-foot-brand p { margin-top: 10px; color: var(--sub); font-size: 13px; font-weight: 700; white-space: nowrap; }
 .pub-foot-links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px 22px; }
 .pub-foot-links a { display: inline-flex; align-items: center; min-height: 36px; color: #33455c; font-size: 14px; font-weight: 700; }
 .pub-foot-links a:hover { color: var(--coral-ink); text-decoration: underline; text-underline-offset: 3px; }

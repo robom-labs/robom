@@ -220,7 +220,7 @@
   .wc-step h1 { font-size: 27px; }
   .wc-actions .ui-btn--lg { width: 100%; min-width: 0; }
   .wc-term-note, .wc-term-body { margin-left: 0; }
-  .wc-term-lb { white-space: normal; }
+  .wc-term-lb { white-space: normal; text-wrap: balance; }
   .wc-select { width: 100%; }
   .wc-goals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .wc-goal { min-height: 104px; }
@@ -243,3 +243,4 @@
 
 /* 움직임 줄이기: 버튼 색 바뀜을 바로(잠김 → 눌림 사이 회색·코랄 중간색이 보이지 않게) */
 @media (prefers-reduced-motion: reduce) { .wc .ui-btn, .wc-chip, .wc-goal, .wc-level, .wc-day { transition: none; } }
+.wc-why, .wc-fine, .wc-loc span, .wc-phone-copy p { text-wrap: balance; }
