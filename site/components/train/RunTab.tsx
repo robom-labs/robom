@@ -77,9 +77,8 @@ function TodayStrip() {
           {week.map((day) => (
             <li key={day.date} data-s={day.state}>
               <span className="tr-week-d">{day.state === "today" ? "오늘" : day.day}</span>
-              <span className="tr-week-dot" aria-hidden="true" />
-              <span className="tr-week-t">{day.title.replace(/(이지|템포|회복)런/, "$1").replace(/(\d+)분$/, "$1")}</span>
-              <span className="sr-only">{day.title} · {day.state === "done" ? "완료" : day.state === "today" ? "오늘" : day.state === "rest" ? "쉬는 날" : "예정"}</span>
+              <span className="tr-week-dot" role="img" aria-label={day.state === "done" ? "완료" : day.state === "today" ? "오늘" : day.state === "rest" ? "쉬는 날" : "예정"} />
+              <span className="tr-week-t" title={day.title}>{day.title.replace(/(이지|템포|회복)런/, "$1").replace(/(\d+)분$/, "$1")}</span>
             </li>
           ))}
         </ol>
@@ -280,8 +279,7 @@ export function RunTab({ hash }: { hash: string }) {
           {list === "all" && (
             <label className="ui-search tr-q">
               <IconSearch size={17} />
-              <span className="sr-only">훈련 찾기</span>
-              <input className="ui-input" type="search" placeholder="훈련 찾기" value={query} onChange={(event) => { setQuery(event.target.value); setMore(false); }} />
+              <input className="ui-input" type="search" placeholder="훈련 찾기" aria-label="훈련 찾기" value={query} onChange={(event) => { setQuery(event.target.value); setMore(false); }} />
             </label>
           )}
         </div>

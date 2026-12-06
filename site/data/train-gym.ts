@@ -48,7 +48,7 @@ export const MOVES: readonly Move[] = [
 
   {
     id: "squat", name: "스쿼트", part: "thigh", main: "허벅지 앞 · 대퇴사두근", helper: "큰 엉덩이", tool: "맨몸", level: 1, reps: "12회", photos: true,
-    cue: "엉덩이를 뒤로 빼며 앉기 · 발바닥 전체로 밀며 일어서기", forRun: "착지 충격 · 내리막",
+    cue: "엉덩이 뒤로 빼며 앉기 · 발바닥으로 밀며 일어서기", forRun: "착지 충격 · 내리막",
     steps: ["발은 어깨너비, 발끝은 살짝 바깥으로", "엉덩이를 뒤로 빼며 앉기 시작", "허벅지가 바닥과 나란할 때까지 내려가기", "발바닥 전체로 밀고 엉덩이를 조이며 일어서기"],
     pairs: [{ good: "무릎은 발끝 방향으로", bad: "무릎이 안쪽으로 모임" }, { good: "가슴 펴고 등은 곧게", bad: "허리가 둥글게 말림" }],
   },
@@ -106,7 +106,7 @@ export const PROGRAM = {
 export const PROGRAMS: readonly { name: string; meta: string; level: string; part: string; tag?: string }[] = [
   { name: "러너 엉덩이 6주", meta: "6주 · 주 2회 · 25분", level: "초급–중급", part: "엉덩이", tag: "진행 중" },
   { name: "처음 헬스 3주", meta: "3주 · 주 2회 · 20분", level: "입문–초급", part: "온몸" },
-  { name: "무릎 지키기 루틴", meta: "4주 · 주 2회 · 20분", level: "입문–중급", part: "허벅지·엉덩이" },
+  { name: "무릎 지키기 루틴", meta: "4주 · 주 2회 · 20분", level: "입문–중급", part: "무릎 주변" },
   { name: "러너 종아리 강화", meta: "4주 · 주 3회 · 15분", level: "입문–중급", part: "종아리·발" },
   { name: "달린 뒤 스트레칭 8분", meta: "매일 · 8분", level: "모든 단계", part: "다리 전체" },
   { name: "고관절 풀기 매일 10분", meta: "매일 · 10분", level: "모든 단계", part: "엉덩이 앞" },

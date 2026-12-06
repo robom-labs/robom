@@ -1,7 +1,6 @@
 "use client";
 // 훈련 › 식단 (보드 PcTrain 식단·Diet, 간단하게): 롱런 날 하루 먹을 것 → 이번 주 흐름 · 오른쪽에 회복 기준과 대회 전 탄수 채우기(프리미엄).
 import { useState } from "react";
-import { LockedValue } from "@/components/ui";
 import { CARB_LOAD, DIET_WEIGHT_KG, LONG_RUN_DAY, RECOVERY_BASICS, WEEK_FOCUS } from "@/data/train-diet";
 import { previewRunner } from "@/data/preview-runner";
 
@@ -61,7 +60,7 @@ export function DietTab() {
           <div className="tr-dsec-head"><h2 id="tr-cl-title" className="tr-h">대회 3일 전부터 탄수 채우기</h2><span className="ui-pchip">프리미엄</span></div>
           <p className="tr-small">{race.name} {race.distance} · 내 몸무게에 맞춘 양</p>
           <ul className="tr-carb">
-            {CARB_LOAD.map((item) => <li key={item.label}><b>{item.label}</b><span>{item.note}</span><LockedValue>{`탄수 ${item.grams}g`}</LockedValue></li>)}
+            {CARB_LOAD.map((item) => <li key={item.label}><b>{item.label}</b><span>{item.note}</span><span className="tr-blur-s tr-carb-v" aria-hidden="true">{`탄수 ${item.grams}g`}</span></li>)}
           </ul>
         </section>
       </aside>

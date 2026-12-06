@@ -71,7 +71,7 @@ export function WorkoutDetail(props: DetailProps) {
           {comp.rows.map((row, index) => (
             <li key={index}>
               <span className="tr-step-no" aria-hidden="true">{index + 1}</span>
-              <span className="tr-step-t"><b><i className={`tr-lvbg${row.level}`} aria-hidden="true" />{row.name}</b>{locked && row.kind === "m" ? <small><span className="tr-blur-s" aria-hidden="true">{row.sub}</span><span className="sr-only">페이스: 프리미엄</span></small> : <small>{row.sub}</small>}</span>
+              <span className="tr-step-t"><b><i className={`tr-lvbg${row.level}`} aria-hidden="true" />{row.name}</b>{locked && row.kind === "m" ? <small><span className="tr-blur-s" aria-hidden="true">{row.sub}</span></small> : <small>{row.sub}</small>}</span>
               <span className="tr-step-v">{row.rep && <em>{row.rep}</em>}<b className="num">{stepTime(row.sec)}</b></span>
             </li>
           ))}
@@ -93,7 +93,7 @@ export function WorkoutDetail(props: DetailProps) {
           {comp.paces.map((row, index) => (
             <li key={index}>
               <small><i className={`tr-lvbg${row.level}`} aria-hidden="true" />{row.name}</small>
-              {locked && row.kind === "m" ? <span className="tr-lockv"><span className="num tr-blur" aria-hidden="true">{row.value}</span><span className="sr-only">프리미엄</span></span> : <b><span className="num">{row.value}</span>{row.unit && <span className="tr-u">{row.unit}</span>}</b>}
+              {locked && row.kind === "m" ? <span className="tr-lockv"><span className="num tr-blur" aria-hidden="true">{row.value}</span></span> : <b><span className="num">{row.value}</span>{row.unit && <span className="tr-u">{row.unit}</span>}</b>}
             </li>
           ))}
         </ul>

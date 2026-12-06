@@ -66,7 +66,7 @@ try {
     assert.equal(await panel.locator("h2").innerText(), "1km 반복", `${width}: 기본은 추천 1번`);
     assert.deepEqual(await visiblePrimary(page), ["휴대폰으로 보내기"], `${width}: 보이는 코랄 주 버튼 1개`);
     // 카드 누르기 → 상세 칸 바뀜 + 주소 #id
-    await page.locator('.tr-card:has(h3:text-is("템포런")) .tr-card-pick').click();
+    await page.locator('.tr-card:has(.tr-card-pick:text-is("템포런")) .tr-card-pick').click();
     assert.equal(await panel.locator("h2").innerText(), "템포런", `${width}: 고른 훈련`);
     assert.doesNotMatch(page.url(), /\.rsc/, `${width}: 고르기는 쪽 이동이 아니다`);
     // 시간 조절은 구간 표를 다시 계산한다.
@@ -103,7 +103,7 @@ try {
     await lockedCard.locator(".tr-taste").click();
     await page.waitForFunction(() => /남은 2\/3/.test(document.querySelector(".tr-taste-band")?.textContent ?? ""));
     assert.deepEqual(JSON.parse(await page.evaluate(() => localStorage.getItem("robom:train:taste:v1"))).length, 1);
-    assert.equal(await page.locator(`.tr-card:has(h3:text-is("${lockedName}"))`).getAttribute("data-locked"), null, `${width}: 연 훈련은 잠김 풀림`);
+    assert.equal(await page.locator(`.tr-card:has(.tr-card-pick:text-is("${lockedName}"))`).getAttribute("data-locked"), null, `${width}: 연 훈련은 잠김 풀림`);
     await page.reload({ waitUntil: "domcontentloaded" });
     await page.waitForFunction(() => /남은 2\/3/.test(document.querySelector(".tr-taste-band")?.textContent ?? ""));
     // 내 훈련 탭

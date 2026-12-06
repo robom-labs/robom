@@ -9,6 +9,8 @@
 .tr-lv1 { fill: var(--tr-lv1); } .tr-lv2 { fill: var(--tr-lv2); } .tr-lv3 { fill: var(--tr-lv3); } .tr-lv4 { fill: var(--tr-lv4); } .tr-lv5 { fill: var(--tr-lv5); }
 .tr-lvbg1 { background: var(--tr-lv1); } .tr-lvbg2 { background: var(--tr-lv2); } .tr-lvbg3 { background: var(--tr-lv3); } .tr-lvbg4 { background: var(--tr-lv4); } .tr-lvbg5 { background: var(--tr-lv5); }
 .tr .ui-pchip { height: 22px; font-size: 12.5px; }
+.tr p, .tr li, .tr small, .tr figcaption, .tr h2, .tr h3 { text-wrap: pretty; word-break: keep-all; }
+.tr-carb-v { margin-left: auto; font-weight: 900; }
 .tr-small { color: var(--sub); font-size: 12.5px; font-weight: 700; }
 .tr-small b { color: var(--navy); font-size: 15px; }
 .tr .num { font-family: var(--font-num); font-style: italic; font-weight: 700; letter-spacing: 0; }
