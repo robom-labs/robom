@@ -30,6 +30,8 @@ type NaverWindow = Window & { naver?: { maps?: Maps }; navermap_authFailure?: ()
 
 let loading: Promise<Maps> | null = null;
 let refused = false;
+/** 열쇠 인증 실패는 스크립트가 온 뒤에 알려질 수도 있어서, 이미 떠 있는 지도에도 알린다. */
+const refusedListeners = new Set<() => void>();
 
 /** 네이버 지도 스크립트(주소 찾기 포함)를 한 번만 싣는다. 실패하면 reject → SVG 대체 지도로 남는다. */
 function loadNaver(): Promise<Maps> {
@@ -41,7 +43,7 @@ function loadNaver(): Promise<Maps> {
     const script = document.createElement("script");
     const fail = () => { loading = null; script.remove(); reject(new Error("naver map unavailable")); };
     const timer = window.setTimeout(fail, 12_000);
-    win.navermap_authFailure = () => { refused = true; window.clearTimeout(timer); fail(); };
+    win.navermap_authFailure = () => { refused = true; window.clearTimeout(timer); fail(); refusedListeners.forEach((listener) => listener()); };
     script.src = `${NAVER_SRC}?ncpKeyId=${encodeURIComponent(NAVER_KEY_ID)}&submodules=geocoder`;
     script.async = true;
     script.onload = () => { window.clearTimeout(timer); const maps = win.naver?.maps; if (maps) resolve(maps); else fail(); };
@@ -100,13 +102,15 @@ export function RaceNaverMap(props: Props) {
     const node = rootRef.current;
     if (!NAVER_KEY_ID || !node || typeof IntersectionObserver === "undefined") return;
     let alive = true;
+    const onRefused = () => { if (alive) setBroken(true); };
+    refusedListeners.add(onRefused);
     const observer = new IntersectionObserver((entries) => {
       if (!entries.some((entry) => entry.isIntersecting)) return;
       observer.disconnect();
       loadNaver().then((loaded) => { if (alive) setMaps(loaded); }).catch(() => { if (alive) setBroken(true); });
     }, { rootMargin: "160px" });
     observer.observe(node);
-    return () => { alive = false; observer.disconnect(); };
+    return () => { alive = false; refusedListeners.delete(onRefused); observer.disconnect(); };
   }, []);
 
   // 2) 지도를 만들고 코스 선 또는 출발 장소 마커를 놓는다.
@@ -121,7 +125,7 @@ export function RaceNaverMap(props: Props) {
     const icon = (content: string) => ({ content, anchor: new maps.Point(0, 0) });
     try {
       const first = current.mode === "course" ? current.course.line[0] : [current.center.lat, current.center.lng] as const;
-      map = new maps.Map(canvas, { center: new maps.LatLng(first[0], first[1]), zoom: current.mode === "course" ? 13 : 12, scaleControl: false, zoomControl: true });
+      map = new maps.Map(canvas, { center: new maps.LatLng(first[0], first[1]), zoom: current.mode === "course" ? 13 : 12, scaleControl: false, zoomControl: false });
     } catch {
       queueMicrotask(() => setBroken(true));
       return;
