@@ -259,3 +259,44 @@
 
 /* 글자 맞춤: 낱말 단위로만 꺾는다. */
 .mc-page { word-break: keep-all; overflow-wrap: anywhere; }
+
+/* 24판 §15-5: 모집 중·연락처 경고·읽기만·크루방 조건 */
+.mc-recruit { display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: 6px; background: #fff3d6; color: #7a5200; font-size: 12px; font-weight: 900; white-space: nowrap; }
+.mc-roombtn-t .mc-recruit { margin: 2px 0 0; align-self: flex-start; }
+.mc-warn { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 10px; background: #e9f0ff; color: var(--blue-ink); font-size: 13px; font-weight: 800; }
+.mc-readonly { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; color: var(--sub); }
+.mc-compose .mt-sanction { margin: 0; }
+.mc-recruit-big { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 14px; background: #fff8e8; }
+.mc-recruit-big b { font-size: 16px; color: #7a5200; }
+.mc-recruit-big small { font-size: 13px; font-weight: 700; color: #6b5a33; }
+.mc-left-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mc-conds { display: flex; flex-direction: column; gap: 6px; }
+.mc-conds li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 12px; box-shadow: inset 0 0 0 1.5px var(--line-2); font-size: 14px; }
+.mc-conds small { font-size: 12.5px; font-weight: 800; color: var(--sub); }
+.mc-cond-ic { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #fdecea; color: #a5281a; }
+.mc-conds li[data-ok] .mc-cond-ic { background: var(--green-tint); color: var(--green-ink); }
+.mc-crew-rules { display: flex; flex-direction: column; gap: 4px; padding-left: 18px; list-style: disc; font-size: 13.5px; font-weight: 700; color: #4a5668; }
+.mc-lockwrap { padding: 24px 28px 48px; }
+.mc-uihead .ui-head-actions { align-items: center; }
+
+/* 방 알림 한 줄 · 공지 고정 · 방 닫기 예고 · 방장 도구(§15-13) */
+.mc-sys { display: flex; justify-content: center; }
+.mc-sys > span { padding: 5px 12px; border-radius: 999px; background: #f4f1ee; font-size: 12.5px; font-weight: 800; color: #4a5668; text-align: center; }
+.mc-sys small { font-size: 12px; color: var(--coral-ink); }
+.mc-notice, .mc-closing { display: flex; align-items: center; gap: 10px; margin: 8px 16px 0; padding: 8px 10px 8px 14px; border-radius: 14px; font-size: 13.5px; }
+.mc-notice { background: #fff8e8; }
+.mc-notice-tag { display: inline-flex; align-items: center; gap: 4px; flex: none; font-size: 12.5px; font-weight: 900; color: #7a5200; }
+.mc-notice-t { flex: 1; min-width: 0; font-weight: 700; color: #4a5668; }
+.mc-notice-t b { color: var(--navy); }
+.mc-closing { background: #fdecea; color: #8a2216; font-weight: 700; }
+.mc-closing span { flex: 1; }
+.mc-emo { display: grid; place-items: center; width: 50px; height: 50px; flex: none; border-radius: 14px; background: #f6f2ee; color: var(--navy); }
+.mc-emo[aria-expanded="true"] { background: var(--navy); color: #fff; }
+.mc-manage { min-height: 32px; padding: 0 10px; border-radius: 9px; box-shadow: inset 0 0 0 1.5px var(--line-2); font-size: 12.5px; font-weight: 900; color: var(--navy); flex: none; }
+.mc-isec-meta { font-size: 12px; font-weight: 800; color: var(--sub); }
+.mc-leadlist { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+.mc-leadlist li { display: flex; flex-direction: column; font-size: 13px; }
+.mc-leadlist b { font-weight: 900; }
+.mc-leadlist span { font-size: 12.5px; font-weight: 700; color: var(--sub); }
+.mc-manage-menu { display: flex; flex-direction: column; gap: 8px; }
+.mc-msg .mt-sticker { margin-top: 2px; }

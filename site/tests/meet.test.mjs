@@ -45,7 +45,17 @@ test("모임: 미리 보기 틀, 내 동네 → 가까운 곳 → 전국, 산호
   const local = visible.slice(order[0], order[1]);
   assert.equal(count(local, 'class="mt-card"'), 4, "내 동네 정모 4개");
   assert.match(local, /class="mt-rain"/, "내 동네 정모 비 칩");
-  assert.match(text, /오후 8시 비 · 가능성 보통/);
+  assert.match(text, /저녁 8시 비 · 가능성 보통/);
+  // 정모 날짜(§15-7): 큰 "토 오전 7:00" + 작은 "12월 12일 · 7일 뒤", 오늘·내일은 말로.
+  assert.match(text, /내일 오전 7:00 12월 6일 \(일\)/);
+  assert.match(text, /목 저녁 8:00 12월 10일 · 5일 뒤/);
+  assert.match(text, /토 오전 7:00 12월 12일 · 7일 뒤/);
+  // 안전·조건(§15-5): 만 19세 이상, 정모 최소 3명·4~30명, 톡방 3개·운영 1개, 1:1 대화 없음, 미리 보기 화면 상태.
+  // 처음 기간에는 정모 열기 온도 조건 없음(meet.create_min_temp 꺼짐).
+  assert.doesNotMatch(text, /러닝 온도 38° · 최소/);
+  // 러닝 온도(§15-12): 원장으로 계산한 38.2°, 색 구간 한 단어, 왜 바뀌었나.
+  for (const line of ["따뜻 구간 · 38.0~41.9°", "왜 바뀌었나", "하루 최대 +0.6 · 같은 사람 칭찬 30일 1번 · 제재 중 안 오름"]) assert.ok(text.includes(line), line);
+  for (const line of ["만 19세 이상", "최소 3명 · 4~30명", "네이버 지도 공공장소 · 05:00~22:00", "3개 · 프리미엄 10개", "1개 · 프리미엄 2개", "없음 · 3명 이상 방만", "미리 보기 화면"]) assert.ok(text.includes(line), line);
 
   // 산호 채움은 고른 정모의 "참석해요" 하나. 목록은 테두리 "참석", 참석한 정모는 "참석함".
   assert.equal(count(visible, "ui-btn--primary"), 1, "산호 주 버튼 1개");
@@ -68,7 +78,8 @@ test("모임: 미리 보기 틀, 내 동네 → 가까운 곳 → 전국, 산호
   assert.match(visible, /data-zero="true"[^>]*>충남/, "0개 지역도 흐리게 보인다");
 
   // 내 톡방 한도·모임에서 보이는 나(온도 크게, 36.5° 시작).
-  assert.match(text, /사전 체험 톡방 3개 2 개 참여/);
+  assert.match(text, /사전 체험 톡방 참여 2 \/ 3개/);
+  assert.match(text, /운영 0 \/ 1개/);
   assert.match(text, /빈자리 1개 · 톡방 찾기/);
   assert.match(text, /러닝 온도 38\.2°/);
   assert.match(text, /처음 36\.5°/);
@@ -102,13 +113,19 @@ test("톡방: 3칸(방 목록 · 대화 · 방 정보), 주 버튼은 보내기 
   assert.match(text, /정모 공지/);
   assert.match(text, /거른 말이 있어 가렸어요/);
   assert.match(text, /010-\*\*\*\*-\*\*\*\*/);
-  assert.match(text, /전화번호 가림/);
+  assert.match(text, /연락처 가림 · 전화번호/);
+  assert.match(text, /링크 가림/);
+  assert.match(text, /연락처 가림 · 링크/);
   assert.doesNotMatch(visible, /01[016789]-?\d{3,4}-?\d{4}/, "전화번호 그대로 나오지 않음");
   assert.match(visible, /<input id="mc-input"/);
 
   // 왼쪽: 한도, 추천 톡방, 다른 지역(행정 순서).
-  assert.match(text, /사전 체험 톡방 3개 2 개 참여/);
+  assert.match(text, /사전 체험 톡방 참여 2 \/ 3개/);
   assert.match(text, /추천 톡방/);
+  // 공식 방 "로봄 ○○ 러너"에는 공식 배지, 크루방 만들기 버튼, 1:1 대화 버튼은 없다.
+  assert.match(visible, /로봄 마포 러너<span class="mt-official">공식<\/span>/);
+  assert.match(text, /크루방 만들기/);
+  assert.doesNotMatch(text, /1:1 대화하기|개인 메시지|DM 보내기/);
   const sidoGroup = visible.slice(visible.indexOf('aria-label="시·도 고르기"'));
   const chips = [...sidoGroup.slice(0, sidoGroup.indexOf("</div>")).matchAll(/>([가-힣]+)(?:<!-- -->)? <small>/g)].map((match) => match[1]);
   assert.deepEqual(chips, ADMIN_ORDER);

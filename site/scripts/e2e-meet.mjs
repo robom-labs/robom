@@ -90,12 +90,30 @@ try {
         assert.equal(await page.locator("dialog.mt-sheet[open]").count(), 0, `${width}: 시트 닫기`);
         assert.equal(await thursday.locator(".mt-att--on").count(), 1, `${width}: 카드도 참석함`);
       }
+      if (width === 1440) {
+        // 정모 열기: 2주 날짜 타일 · 시각 칩 · 05~22시 · 인원 4~30 → 모집 중 카드.
+        await page.locator('.ui-head-actions button:has-text("정모 열기")').click();
+        const create = page.locator("dialog.ui-modal[open]");
+        assert.equal(await create.locator(".mt-tile").count(), 14, "날짜 타일 2주");
+        await create.locator('input[type="time"]').fill("23:00");
+        assert.equal(await create.locator(".ui-btn--primary").isDisabled(), true, "22시 넘으면 못 엶");
+        await create.locator('input[type="time"]').fill("");
+        await create.locator('.mt-chiprow button:has-text("저녁 7")').click();
+        await create.locator('.mt-tile[aria-label="12월 9일 수요일"]').click();
+        await create.locator('button[aria-label="인원 줄이기"]').click({ clickCount: 10 });
+        assert.match(await create.locator(".mt-stepper").innerText(), /4명/, "인원 최소 4");
+        assert.match(await create.locator(".mt-create-sum").innerText(), /수 저녁 7:00\s*12월 9일 · 4일 뒤/);
+        await axe(page, "정모 열기 1440");
+        await create.locator(".ui-btn--primary").click();
+        assert.match(await page.locator(".mt-l1 .mt-card").first().innerText(), /모집 중 1\/4/, "새 정모 모집 중");
+        assert.equal(await page.locator(".mt-pick .mt-pick-title").innerText().then((t) => t.length > 0), true);
+      }
       // 목록 카드의 참석은 흰 바탕 산호 테두리.
       const outline = page.locator(".mt-card", { hasText: "경의선숲길 처음 5K" }).locator(".mt-att");
       assert.equal(await outline.evaluate((el) => getComputedStyle(el).backgroundColor), "rgb(255, 255, 255)", `${width}: 목록 참석은 흰 바탕`);
       // 거르기와 0개 지역.
       await page.locator('.mt-filters button:has-text("초보 환영")').click();
-      assert.equal(await page.locator(".mt-l1 .mt-card").count(), 1, `${width}: 초보 환영 거르기`);
+      assert.equal(await page.locator(".mt-l1 .mt-card").count(), width === 1440 ? 2 : 1, `${width}: 초보 환영 거르기`);
       await page.locator('.mt-l3 .mt-fchip:has-text("충남")').click();
       assert.match(await page.locator(".mt-l3 .mt-empty").innerText(), /충남 정모는 아직 0개예요/);
       await page.locator('.mt-l3 .mt-fchip:has-text("제주")').click();
@@ -131,6 +149,18 @@ try {
       assert.deepEqual(await visiblePrimaries(page), ["보내기"], `${width}: 산호 주 버튼은 보내기 하나`);
       assert.equal(await page.locator(".mc-pin .mt-att").evaluate((el) => getComputedStyle(el).backgroundColor), "rgb(255, 255, 255)", `${width}: 다음 정모 띠 참석은 테두리`);
       assert.match(await page.locator(".mc-head").innerText(), /사전 체험 3개 · 2개 참여/);
+      if (width >= 1280) {
+        // 미리 보기 화면 상태: 제재 중이면 입력·들어가기·만들기 막힘, 만 19세 미만이면 잠김.
+        const states = page.locator('[aria-label="미리 보기 화면 상태"]');
+        await states.locator('button:has-text("제재 중")').click();
+        assert.equal(await page.locator("#mc-input").count(), 0, `${width}: 제재 중 입력 막힘`);
+        assert.match(await page.locator(".mc-compose .mt-sanction").innerText(), /글쓰기 3일 정지/);
+        assert.equal(await page.locator('.mc-left-head button:has-text("크루방 만들기")').isDisabled(), true);
+        await states.locator('button:has-text("만 19세 미만")').click();
+        assert.equal(await page.locator(".mt-lock h2").innerText(), "만 19세부터");
+        if (width === 1440) await axe(page, "톡방 잠김 1440");
+        await states.locator('button:has-text("보통")').click();
+      }
 
       // 나쁜 말은 보낼 수 없다.
       const input = page.locator("#mc-input");
@@ -148,8 +178,47 @@ try {
       const mine = page.locator(".mc-msg--mine").last();
       assert.match(await mine.innerText(), /010-\*\*\*\*-\*\*\*\*/);
       assert.doesNotMatch(await mine.innerText(), /2345|6789/);
-      assert.match(await mine.innerText(), /전화번호 가림/);
+      assert.match(await mine.innerText(), /연락처 가림 · 전화번호/);
+      assert.match(await page.locator(".mc-warn").innerText(), /연락처는 톡방 안에서만 · 전화번호 가림/);
+      // 이메일·오픈채팅 링크도 가린다.
+      await input.fill("메일 run.club@example.com 이나 open.kakao.com/o/abc123 으로");
+      await input.press("Enter");
+      await page.waitForFunction(() => /이메일 가림/.test(document.querySelector(".mc-msg--mine:last-of-type")?.textContent ?? ""));
+      assert.doesNotMatch(await page.locator(".mc-msg--mine").last().innerText(), /example|kakao|abc123/);
+      assert.match(await page.locator(".mc-warn").innerText(), /이메일·링크 가림/);
       assert.equal(await input.inputValue(), "", `${width}: 보낸 뒤 입력창 비움`);
+      if (width === 1440) {
+        // 러닝 이모티콘: 세트 탭 · 4×4 · 120px, 연속 3개까지.
+        await page.locator(".mc-emo").click();
+        const picker = page.locator(".mt-picker");
+        assert.equal(await picker.locator('[role="tab"]').count(), 5, "최근 + 4세트");
+        assert.equal(await picker.locator(".mt-picker-grid button").count(), 16, "4×4");
+        await axe(page, "이모티콘 판 1440");
+        for (let index = 0; index < 3; index += 1) await picker.locator(".mt-picker-grid button").nth(index).click();
+        assert.equal(await page.locator(".mc-msg--mine .mt-sticker").count(), 3);
+        assert.equal(Math.round((await page.locator(".mc-msg--mine .mt-sticker").last().boundingBox()).width), 120, "보낸 이모티콘 120px");
+        assert.match(await picker.locator(".mt-picker-note").innerText(), /연속 3개까지/);
+        assert.equal(await picker.locator(".mt-picker-grid button").first().isDisabled(), true);
+        await page.locator(".mc-emo").click();
+        // 방장 도구(합정 새벽 크루 · 피리가 방장): 공지 고정 · 내보내기(사유 필수) · 말 막기 → 방 알림 한 줄.
+        await page.locator(".mc-roombtn", { hasText: "합정 새벽 크루" }).click();
+        const other = page.locator(".mc-msg:not(.mc-msg--mine)", { hasText: "국물" });
+        await other.hover();
+        await other.locator('button[aria-label="공지 고정"]').click();
+        assert.match(await page.locator(".mc-notice").innerText(), /따뜻한 국물/);
+        await page.locator('.mc-members button[aria-label="성산거북 관리"]').click();
+        const manage = page.locator("dialog.ui-modal[open]");
+        await manage.locator('button:has-text("내보내기")').click();
+        assert.equal(await manage.locator(".ui-btn--primary").isDisabled(), true, "사유 고르기 전 내보내기 막힘");
+        await manage.locator(".mc-reason", { hasText: "광고" }).click();
+        await manage.locator('.ui-btn--primary:has-text("내보내기")').click();
+        assert.match(await page.locator(".mc-sys").last().innerText(), /피리님이 성산거북님을 내보냈어요 · 사유 광고 · 방장만 보임/);
+        assert.equal(await page.locator('.mc-members button[aria-label="성산거북 관리"]').count(), 0);
+        await page.locator('.mc-members button[aria-label="도화동곰 관리"]').click();
+        await page.locator('dialog.ui-modal[open] button:has-text("말 막기 1시간")').click();
+        assert.match(await page.locator(".mc-sys").last().innerText(), /도화동곰님 말 막기 1시간/);
+        await page.locator(".mc-roombtn", { hasText: "마포 한강 러너" }).click();
+      }
       // 거른 말 보기.
       const filtered = page.locator(".mc-bubble--filtered");
       assert.match(await filtered.innerText(), /거른 말이 있어 가렸어요/);
@@ -190,15 +259,27 @@ try {
       assert.match(await page.locator(".mc-head").innerText(), /1개 참여/);
       assert.equal(await noOverflow(page), true, `${width}: 톡방 가로 스크롤(누른 뒤)`);
 
-      // 추천 방 둘 들어가면 한도 창.
+      // 크루방 만들기: 조건 5줄 → 모집 중 1/3명(운영 1개).
       if (phone && !(await vis(".mc-left"))) await page.locator(".mc-back").click();
-      for (const name of ["안중근 하프 준비방", "상암 저녁 5K"]) {
-        if (phone && !(await vis(".mc-left"))) await page.locator(".mc-back").click();
-        await page.locator("button.mc-orow", { hasText: name }).click();
-        await page.locator('.mc-join button:has-text("들어가기")').click();
-      }
+      await page.locator('.mc-left-head button:has-text("크루방 만들기")').click();
+      const crew = page.locator("dialog.ui-modal[open]");
+      // 처음 기간: 만들기 조건 없음(crew.create_conditions 꺼짐), 안전 규칙만.
+      assert.equal(await crew.locator(".mc-conds").count(), 0, `${width}: 크루방 만들기 조건 꺼짐`);
+      assert.match(await crew.locator(".mc-crew-rules").innerText(), /만 19세 이상[\s\S]*3명이면 열림[\s\S]*1:1 대화 없음/);
+      await crew.locator("input").fill("망원 토요 새벽런");
+      await crew.locator('.ui-btn--primary').click();
+      assert.match(await page.locator(".mc-compose--recruit").innerText(), /모집 중 1\/3명/, `${width}: 모집 중`);
+      assert.match(await page.locator(".mt-limit-run").innerText(), /운영 1 \/ 1개/);
+      // 추천 방 하나 들어가면(규칙 동의) 3개가 차고, 하나 더는 한도 창.
       if (phone) await page.locator(".mc-back").click();
-      await page.locator("button.mc-orow", { hasText: "서울 러너 모임방" }).click();
+      await page.locator("button.mc-orow", { hasText: "안중근 하프 준비방" }).click();
+      await page.locator('.mc-join button:has-text("들어가기")').click();
+      const rules = page.locator("dialog.ui-modal[open]");
+      assert.equal(await rules.locator("h2").innerText(), "톡방 규칙 3줄", `${width}: 처음 들어갈 때 규칙`);
+      await rules.locator('button:has-text("동의하고 들어가기")').click();
+      assert.equal(await page.locator("#mc-input").count(), 1, `${width}: 들어간 뒤 입력창`);
+      if (phone) await page.locator(".mc-back").click();
+      await page.locator("button.mc-orow", { hasText: "로봄 서울 러너" }).click();
       await page.locator('.mc-join button:has-text("들어가기")').click();
       const limit = page.locator("dialog.ui-modal[open]");
       assert.equal(await limit.locator("h2").innerText(), "톡방 3개가 다 찼어요", `${width}: 한도 창`);

@@ -15,7 +15,7 @@
     "generate:favicon": "node scripts/generate-brand-favicons.mjs",
     "sitemap:generate": "node scripts/generate-sitemap.mjs",
     "sitemap:check": "node scripts/generate-sitemap.mjs --check",
-    "test": "npm run build && node --test tests/rendered-html.test.mjs tests/meet.test.mjs",
+    "test": "npm run build && node --test tests/rendered-html.test.mjs tests/meet.test.mjs && node --experimental-strip-types --test tests/meet-mask.test.mjs tests/meet-temp.test.mjs",
     "prerender": "node scripts/prerender-static.mjs",
     "test:e2e": "node scripts/prerender-static.mjs && node scripts/e2e.mjs && node scripts/e2e-meet.mjs",
     "screenshots": "node scripts/screenshots.mjs",

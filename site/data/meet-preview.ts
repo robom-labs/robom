@@ -1,16 +1,13 @@
 // 모임·톡방 미리 보기 예시 자료. 사람·방·정모·말은 모두 지어낸 예시이고(진짜 회원이 아니다), 장소만 진짜 공공 장소(data/places.json)다.
 // 화면에는 늘 "미리 보기" 띠를 함께 보여 준다. 새 앱이 나오면 이 파일 대신 서버 자료를 읽는다.
 import { PLACES, type Place } from "./places";
-import type { SidoName } from "./regions";
+import type { MaskKind, MaskPart } from "./meet-mask";
+import type { StickerSetId } from "./meet-stickers";
+import { SIDO, type SidoName } from "./regions";
 
 /** 러닝 온도는 모두 36.5°에서 시작한다. */
 export const TEMP_START = 36.5;
-/** 정모 열기 · 톡방 만들기 · 믿음 러너 표시가 열리는 온도. */
-export const TEMP_UNLOCKS = [
-  { at: 38, label: "정모 열기" },
-  { at: 40, label: "톡방 만들기" },
-  { at: 42, label: "믿음 러너 표시" },
-] as const;
+
 
 export type Runner = { name: string; initial: string; color: string; temp: number; area: string; meets: number };
 
@@ -39,6 +36,7 @@ export type Meet = {
   month: number;
   day: number;
   weekday: "월" | "화" | "수" | "목" | "금" | "토" | "일";
+  /** 모이는 시각(24시간 "07:00"). 화면에는 whenOf 로 "토 오전 7:00" 처럼 보여 준다. 05:00~22:00 만. */
   time: string;
   placeId: string;
   /** 모이는 곳(장소 안 자세한 자리). */
@@ -56,6 +54,8 @@ export type Meet = {
   away?: string;
   /** 정모 시각 비 가능성이 '보통' 이상일 때만. */
   rain?: { level: "보통" | "높음"; pct: number; when: string };
+  /** 내가 방금 연 정모(모집 중). */
+  recruiting?: boolean;
 };
 
 const placeOf = (id: string): Place => {
@@ -70,18 +70,18 @@ export const HOME = { sido: "서울" as SidoName, city: "마포구", label: "서
 
 /** 내 동네(마포구) 이번 주 정모. */
 export const LOCAL_MEETS: Meet[] = [
-  { id: "mapo-sun-8k", title: "일요일 새벽 8K", month: 12, day: 6, weekday: "일", time: "오전 7:00", placeId: "mangwon-hangang", spot: "망원나들목 앞", sido: "서울", city: "마포구", km: 8, paces: ["6:30"], host: "연남새벽", going: 9, cap: 15, room: "hapjeong-dawn", tags: ["주말"], away: "0.8km" },
-  { id: "mapo-thu-5k", title: "목요일 저녁 5K", month: 12, day: 10, weekday: "목", time: "오후 8:00", placeId: "pyeonghwa-park", spot: "평화의공원 난지연못 앞", sido: "서울", city: "마포구", km: 5, paces: ["6:30", "7:00"], host: "상암바람", going: 7, cap: 12, room: "mapo-hangang", tags: ["평일 저녁"], away: "3.4km", rain: { level: "보통", pct: 60, when: "오후 8시" } },
-  { id: "mapo-sat-10k", title: "토요일 한강 10K 정모", month: 12, day: 12, weekday: "토", time: "오전 7:00", placeId: "mangwon-hangang", spot: "망원나들목 앞", sido: "서울", city: "마포구", km: 10, paces: ["5:30", "6:00", "6:30"], host: "망원달팽이", going: 12, cap: 20, room: "mapo-hangang", tags: ["주말"], away: "0.8km" },
-  { id: "mapo-sun-first5k", title: "경의선숲길 처음 5K", month: 12, day: 13, weekday: "일", time: "오전 9:00", placeId: "gyeongui-forest", spot: "연남동 구간 입구", sido: "서울", city: "마포구", km: 5, paces: ["7:00", "7:30"], host: "도화동곰", going: 6, cap: 15, room: "mapo-hangang", tags: ["주말", "초보 환영"], away: "1.6km" },
+  { id: "mapo-sun-8k", title: "일요일 새벽 8K", month: 12, day: 6, weekday: "일", time: "07:00", placeId: "mangwon-hangang", spot: "망원나들목 앞", sido: "서울", city: "마포구", km: 8, paces: ["6:30"], host: "연남새벽", going: 9, cap: 15, room: "hapjeong-dawn", tags: ["주말"], away: "0.8km" },
+  { id: "mapo-thu-5k", title: "목요일 저녁 5K", month: 12, day: 10, weekday: "목", time: "20:00", placeId: "pyeonghwa-park", spot: "평화의공원 난지연못 앞", sido: "서울", city: "마포구", km: 5, paces: ["6:30", "7:00"], host: "상암바람", going: 7, cap: 12, room: "mapo-hangang", tags: ["평일 저녁"], away: "3.4km", rain: { level: "보통", pct: 60, when: "저녁 8시" } },
+  { id: "mapo-sat-10k", title: "토요일 한강 10K 정모", month: 12, day: 12, weekday: "토", time: "07:00", placeId: "mangwon-hangang", spot: "망원나들목 앞", sido: "서울", city: "마포구", km: 10, paces: ["5:30", "6:00", "6:30"], host: "망원달팽이", going: 12, cap: 20, room: "mapo-hangang", tags: ["주말"], away: "0.8km" },
+  { id: "mapo-sun-first5k", title: "경의선숲길 처음 5K", month: 12, day: 13, weekday: "일", time: "09:00", placeId: "gyeongui-forest", spot: "연남동 구간 입구", sido: "서울", city: "마포구", km: 5, paces: ["7:00", "7:30"], host: "도화동곰", going: 6, cap: 15, room: "mapo-hangang", tags: ["주말", "초보 환영"], away: "1.6km" },
 ];
 
 /** 같은 시·도 다른 구. */
 export const NEAR_MEETS: Meet[] = [
-  { id: "ydp-sun-lsd", title: "일요일 LSD 15K", month: 12, day: 6, weekday: "일", time: "오전 8:00", placeId: "yeouido-hangang", spot: "여의나루역 2번 출구 앞", sido: "서울", city: "영등포구", km: 15, paces: ["6:00", "6:30"], host: "여의도물개", going: 8, cap: 15, room: "", tags: ["주말"], away: "4.1km" },
-  { id: "dongjak-wed-6k", title: "수요일 퇴근 6K", month: 12, day: 9, weekday: "수", time: "오후 7:30", placeId: "boramae-park", spot: "보라매공원 정문", sido: "서울", city: "동작구", km: 6, paces: ["6:00", "6:30"], host: "보라매토끼", going: 6, cap: 12, room: "", tags: ["평일 저녁"], away: "7.2km" },
-  { id: "eunpyeong-fri-5k", title: "불광천 금요일 5K", month: 12, day: 11, weekday: "금", time: "오후 8:00", placeId: "bulgwangcheon", spot: "응암역 쪽 산책로", sido: "서울", city: "은평구", km: 5, paces: ["6:30"], host: "불광천러너", going: 5, cap: 10, room: "", tags: ["평일 저녁", "초보 환영"], away: "3.9km" },
-  { id: "seongdong-sun-first", title: "서울숲 처음 5K", month: 12, day: 13, weekday: "일", time: "오전 9:00", placeId: "seoul-forest", spot: "서울숲 방문자센터 앞", sido: "서울", city: "성동구", km: 5, paces: ["7:00", "7:30"], host: "숲길산책", going: 14, cap: 25, room: "", tags: ["주말", "초보 환영"], away: "9.8km" },
+  { id: "ydp-sun-lsd", title: "일요일 LSD 15K", month: 12, day: 6, weekday: "일", time: "08:00", placeId: "yeouido-hangang", spot: "여의나루역 2번 출구 앞", sido: "서울", city: "영등포구", km: 15, paces: ["6:00", "6:30"], host: "여의도물개", going: 8, cap: 15, room: "", tags: ["주말"], away: "4.1km" },
+  { id: "dongjak-wed-6k", title: "수요일 퇴근 6K", month: 12, day: 9, weekday: "수", time: "19:30", placeId: "boramae-park", spot: "보라매공원 정문", sido: "서울", city: "동작구", km: 6, paces: ["6:00", "6:30"], host: "보라매토끼", going: 6, cap: 12, room: "", tags: ["평일 저녁"], away: "7.2km" },
+  { id: "eunpyeong-fri-5k", title: "불광천 금요일 5K", month: 12, day: 11, weekday: "금", time: "20:00", placeId: "bulgwangcheon", spot: "응암역 쪽 산책로", sido: "서울", city: "은평구", km: 5, paces: ["6:30"], host: "불광천러너", going: 5, cap: 10, room: "", tags: ["평일 저녁", "초보 환영"], away: "3.9km" },
+  { id: "seongdong-sun-first", title: "서울숲 처음 5K", month: 12, day: 13, weekday: "일", time: "09:00", placeId: "seoul-forest", spot: "서울숲 방문자센터 앞", sido: "서울", city: "성동구", km: 5, paces: ["7:00", "7:30"], host: "숲길산책", going: 14, cap: 25, room: "", tags: ["주말", "초보 환영"], away: "9.8km" },
 ];
 
 const nation = (id: string, title: string, day: number, weekday: Meet["weekday"], time: string, placeId: string, spot: string, sido: SidoName, city: string, km: number, going: number, cap: number, tags: MeetTag[]): Meet => ({
@@ -90,25 +90,25 @@ const nation = (id: string, title: string, day: number, weekday: Meet["weekday"]
 
 /** 서울 밖 정모(행정 순서로 보여 준다). 충남은 일부러 0개 — 빈 지역도 숨기지 않는다. */
 export const NATION_MEETS: Meet[] = [
-  nation("busan-gwangalli", "광안리 새벽 8K", 6, "일", "오전 6:30", "gwangalli-beach", "만남의 광장 앞", "부산", "수영구", 8, 9, 15, ["주말"]),
-  nation("busan-oncheon", "온천천 수요일 6K", 9, "수", "오후 7:30", "oncheoncheon", "온천장역 쪽 산책로", "부산", "동래구", 6, 6, 12, ["평일 저녁"]),
-  nation("daegu-sincheon", "신천 둔치 저녁 7K", 9, "수", "오후 7:30", "sincheon", "수성교 아래", "대구", "수성구", 7, 7, 12, ["평일 저녁"]),
-  nation("daegu-suseongmot", "수성못 두 바퀴", 12, "토", "오전 7:00", "suseongmot", "상화동산 앞", "대구", "수성구", 4, 10, 15, ["주말", "초보 환영"]),
-  nation("incheon-songdo", "송도 센트럴파크 5K", 12, "토", "오전 8:00", "songdo-central-park", "센트럴파크역 4번 출구", "인천", "연수구", 5, 11, 20, ["주말", "초보 환영"]),
-  nation("daejeon-gapcheon", "갑천 LSD 18K", 12, "토", "오전 7:30", "gapcheon", "엑스포다리 아래", "대전", "유성구", 18, 11, 16, ["주말"]),
-  nation("ulsan-taehwa", "태화강 국가정원 7K", 13, "일", "오전 8:00", "taehwagang", "십리대숲 입구", "울산", "중구", 7, 8, 15, ["주말"]),
-  nation("sejong-lake", "세종호수공원 저녁 5K", 10, "목", "오후 7:30", "sejong-lake", "수상무대 앞", "세종", "세종시", 5, 9, 15, ["평일 저녁", "초보 환영"]),
-  nation("goyang-ilsan", "일산호수공원 10K", 13, "일", "오전 7:30", "ilsan-lake", "한울광장 앞", "경기", "고양시", 10, 13, 20, ["주말"]),
-  nation("chuncheon-uiam", "의암호 10K", 13, "일", "오전 8:00", "uiamho", "공지천 조각공원 입구", "강원", "춘천시", 10, 10, 20, ["주말"]),
-  nation("cheongju-musim", "무심천 목요일 6K", 10, "목", "오후 8:00", "musimcheon", "꽃다리 아래", "충북", "청주시", 6, 5, 10, ["평일 저녁"]),
-  nation("jeonju-jeonjucheon", "전주천 새벽 8K", 13, "일", "오전 7:00", "jeonjucheon", "남천교 아래", "전북", "전주시", 8, 6, 12, ["주말"]),
-  nation("jeonju-deokjin", "덕진공원 한 바퀴", 9, "수", "오후 8:00", "deokjin-park", "연못 둘레길 입구", "전북", "전주시", 3, 7, 12, ["평일 저녁", "초보 환영"]),
-  nation("gwangju-pungam", "풍암호수 두 바퀴", 10, "목", "오후 7:30", "pungam-lake", "호수 산책로 입구", "전남광주", "서구", 5, 8, 15, ["평일 저녁"]),
-  nation("gwangju-yeongsan", "영산강 LSD 15K", 13, "일", "오전 7:30", "yeongsangang-gwangju", "자전거길 쉼터", "전남광주", "광산구", 15, 6, 12, ["주말"]),
-  nation("gyeongju-bomun", "보문호 한 바퀴 8K", 12, "토", "오전 8:00", "bomunho", "물너울교 앞", "경북", "경주시", 8, 9, 15, ["주말"]),
-  nation("changwon-yongji", "용지호수 저녁 5K", 11, "금", "오후 7:30", "yongji-lake", "호수 분수 앞", "경남", "창원시", 5, 7, 12, ["평일 저녁", "초보 환영"]),
-  nation("jeju-aewol", "애월 해안 6K", 13, "일", "오전 7:00", "aewol-coast", "한담해안산책로 입구", "제주", "제주시", 6, 6, 10, ["주말"]),
-  nation("jeju-sarabong", "사라봉 언덕 반복", 10, "목", "오후 7:00", "sarabong", "사라봉공원 주차장", "제주", "제주시", 5, 4, 10, ["평일 저녁"]),
+  nation("busan-gwangalli", "광안리 새벽 8K", 6, "일", "06:30", "gwangalli-beach", "만남의 광장 앞", "부산", "수영구", 8, 9, 15, ["주말"]),
+  nation("busan-oncheon", "온천천 수요일 6K", 9, "수", "19:30", "oncheoncheon", "온천장역 쪽 산책로", "부산", "동래구", 6, 6, 12, ["평일 저녁"]),
+  nation("daegu-sincheon", "신천 둔치 저녁 7K", 9, "수", "19:30", "sincheon", "수성교 아래", "대구", "수성구", 7, 7, 12, ["평일 저녁"]),
+  nation("daegu-suseongmot", "수성못 두 바퀴", 12, "토", "07:00", "suseongmot", "상화동산 앞", "대구", "수성구", 4, 10, 15, ["주말", "초보 환영"]),
+  nation("incheon-songdo", "송도 센트럴파크 5K", 12, "토", "08:00", "songdo-central-park", "센트럴파크역 4번 출구", "인천", "연수구", 5, 11, 20, ["주말", "초보 환영"]),
+  nation("daejeon-gapcheon", "갑천 LSD 18K", 12, "토", "07:30", "gapcheon", "엑스포다리 아래", "대전", "유성구", 18, 11, 16, ["주말"]),
+  nation("ulsan-taehwa", "태화강 국가정원 7K", 13, "일", "08:00", "taehwagang", "십리대숲 입구", "울산", "중구", 7, 8, 15, ["주말"]),
+  nation("sejong-lake", "세종호수공원 저녁 5K", 10, "목", "19:30", "sejong-lake", "수상무대 앞", "세종", "세종시", 5, 9, 15, ["평일 저녁", "초보 환영"]),
+  nation("goyang-ilsan", "일산호수공원 10K", 13, "일", "07:30", "ilsan-lake", "한울광장 앞", "경기", "고양시", 10, 13, 20, ["주말"]),
+  nation("chuncheon-uiam", "의암호 10K", 13, "일", "08:00", "uiamho", "공지천 조각공원 입구", "강원", "춘천시", 10, 10, 20, ["주말"]),
+  nation("cheongju-musim", "무심천 목요일 6K", 10, "목", "20:00", "musimcheon", "꽃다리 아래", "충북", "청주시", 6, 5, 10, ["평일 저녁"]),
+  nation("jeonju-jeonjucheon", "전주천 새벽 8K", 13, "일", "07:00", "jeonjucheon", "남천교 아래", "전북", "전주시", 8, 6, 12, ["주말"]),
+  nation("jeonju-deokjin", "덕진공원 한 바퀴", 9, "수", "20:00", "deokjin-park", "연못 둘레길 입구", "전북", "전주시", 3, 7, 12, ["평일 저녁", "초보 환영"]),
+  nation("gwangju-pungam", "풍암호수 두 바퀴", 10, "목", "19:30", "pungam-lake", "호수 산책로 입구", "전남광주", "서구", 5, 8, 15, ["평일 저녁"]),
+  nation("gwangju-yeongsan", "영산강 LSD 15K", 13, "일", "07:30", "yeongsangang-gwangju", "자전거길 쉼터", "전남광주", "광산구", 15, 6, 12, ["주말"]),
+  nation("gyeongju-bomun", "보문호 한 바퀴 8K", 12, "토", "08:00", "bomunho", "물너울교 앞", "경북", "경주시", 8, 9, 15, ["주말"]),
+  nation("changwon-yongji", "용지호수 저녁 5K", 11, "금", "19:30", "yongji-lake", "호수 분수 앞", "경남", "창원시", 5, 7, 12, ["평일 저녁", "초보 환영"]),
+  nation("jeju-aewol", "애월 해안 6K", 13, "일", "07:00", "aewol-coast", "한담해안산책로 입구", "제주", "제주시", 6, 6, 10, ["주말"]),
+  nation("jeju-sarabong", "사라봉 언덕 반복", 10, "목", "19:00", "sarabong", "사라봉공원 주차장", "제주", "제주시", 5, 4, 10, ["평일 저녁"]),
 ];
 
 export const ALL_MEETS: Meet[] = [...LOCAL_MEETS, ...NEAR_MEETS, ...NATION_MEETS];
@@ -116,6 +116,47 @@ export const findMeet = (id: string) => ALL_MEETS.find((meet) => meet.id === id)
 /** 미리 보기 속 피리가 이미 참석한 정모. */
 export const PREVIEW_JOINED_MEETS = ["mapo-sun-8k"];
 export const DEFAULT_MEET = "mapo-sat-10k";
+
+/** 미리 보기 속 오늘(보드와 같은 12월 5일 토요일). */
+export const PREVIEW_TODAY = { month: 12, day: 5, weekday: "토" as const };
+
+/** "07:00" → "오전 7:00", "13:30" → "오후 1:30", "19:30" → "저녁 7:30". */
+export function clockWord(hhmm: string) {
+  const [hour, minute] = hhmm.split(":").map(Number);
+  const word = hour < 12 ? "오전" : hour < 17 ? "오후" : "저녁";
+  return `${word} ${hour % 12 || 12}:${String(minute).padStart(2, "0")}`;
+}
+
+/** 정모 날짜 보기(24판 §15-7): 큰 글씨 "토 오전 7:00"(오늘·내일은 "오늘 저녁 7:30"), 작은 글씨 "12월 14일 · 3일 뒤". */
+export function whenOf(meet: Pick<Meet, "month" | "day" | "weekday" | "time">) {
+  const diff = (meet.month - PREVIEW_TODAY.month) * 31 + meet.day - PREVIEW_TODAY.day;
+  const time = clockWord(meet.time);
+  const big = diff === 0 ? `오늘 ${time}` : diff === 1 ? `내일 ${time}` : `${meet.weekday} ${time}`;
+  const small = diff <= 1 ? `${meet.month}월 ${meet.day}일 (${meet.weekday})` : `${meet.month}월 ${meet.day}일 · ${diff}일 뒤`;
+  return { big, small, diff };
+}
+
+/** 정모 열기 규칙(24판 §15-5). */
+export const MEET_RULES = { minPeople: 3, capMin: 4, capMax: 30, cancelBeforeHours: 2, openFrom: "05:00", openTo: "22:00", tempToOpen: 38 } as const;
+/** 정모 열기에서 고르는 공공장소(네이버 지도 장소 핀, 내 동네 가까운 곳). 집·건물 안·숙소는 고를 수 없다. */
+export const MEET_PLACE_CHOICES = [
+  { placeId: "mangwon-hangang", spot: "망원나들목 앞" },
+  { placeId: "nanji-hangang", spot: "난지 캠핑장 입구" },
+  { placeId: "pyeonghwa-park", spot: "평화의공원 난지연못 앞" },
+  { placeId: "haneul-park", spot: "하늘공원 입구" },
+  { placeId: "gyeongui-forest", spot: "연남동 구간 입구" },
+  { placeId: "hongjecheon", spot: "홍제천 산책로 입구" },
+  { placeId: "yanghwa-hangang", spot: "양화한강공원 선유도역 쪽" },
+] as const;
+export const DISTANCE_CHOICES = [3, 5, 7, 10] as const;
+export const PACE_CHOICES = ["5:30", "6:00", "6:30", "7:00", "7:30"] as const;
+export const TIME_CHOICES = [{ label: "오전 6", value: "06:00" }, { label: "오전 7", value: "07:00" }, { label: "오전 8", value: "08:00" }, { label: "저녁 7", value: "19:00" }, { label: "저녁 8", value: "20:00" }] as const;
+const WEEK = ["일", "월", "화", "수", "목", "금", "토"] as const;
+/** 2주 날짜 타일(미리 보기 속 오늘부터 14일). 12월 5일은 토요일. */
+export const DATE_TILES = Array.from({ length: 14 }, (_, index) => {
+  const day = PREVIEW_TODAY.day + index;
+  return { month: 12, day, weekday: WEEK[(6 + index) % 7], label: index === 0 ? "오늘" : index === 1 ? "내일" : WEEK[(6 + index) % 7] };
+});
 
 /** 피드 예시 글. */
 export const FEED = [
@@ -139,15 +180,19 @@ export type Room = {
   last: { who: string; text: string; time: string };
   unread: number;
   sido: SidoName;
+  /** 운영팀이 미리 연 "로봄 ○○ 러너" 공식 방(조건 없이 들어감, 만 19세 이상). */
+  official?: boolean;
+  /** 부방장(최대 2명, 방장이 지정). */
+  coLeaders?: string[];
 };
 
 export const ROOMS: Room[] = [
-  { id: "mapo-hangang", name: "마포 한강 러너", type: "동네", area: "서울 마포구", members: 212, host: "망원달팽이", meetId: "mapo-sat-10k", last: { who: "연남새벽", text: "늦으면 문자 주세요", time: "오후 2:07" }, unread: 12, sido: "서울" },
-  { id: "hapjeong-dawn", name: "합정 새벽 크루", type: "크루", area: "서울 마포구", members: 21, host: "연남새벽", meetId: "mapo-sun-8k", last: { who: "성산거북", text: "내일 장갑 꼭 챙길게요", time: "오후 1:59" }, unread: 4, sido: "서울" },
+  { id: "mapo-hangang", name: "마포 한강 러너", type: "크루", area: "서울 마포구", members: 46, host: "망원달팽이", meetId: "mapo-sat-10k", last: { who: "연남새벽", text: "늦으면 문자 주세요", time: "오후 2:07" }, unread: 12, sido: "서울" },
+  { id: "hapjeong-dawn", name: "합정 새벽 크루", type: "크루", area: "서울 마포구", members: 21, host: "피리", coLeaders: ["연남새벽"], meetId: "mapo-sun-8k", last: { who: "성산거북", text: "내일 장갑 꼭 챙길게요", time: "오후 1:59" }, unread: 4, sido: "서울" },
   // 추천(내 동네)
   { id: "ahn-half", name: "안중근 하프 준비방", type: "대회", area: "내 대회 · 3월 7일", members: 64, host: "여의도물개", last: { who: "여의도물개", text: "이번 주 롱런은 다들 몇 km 하세요?", time: "오전 11:20" }, unread: 0, sido: "서울" },
-  { id: "sangam-evening", name: "상암 저녁 5K", type: "동네", area: "서울 마포구", members: 38, host: "상암바람", last: { who: "상암바람", text: "월드컵공원 둘레 불이 밝아졌어요", time: "어제" }, unread: 0, sido: "서울" },
-  { id: "seoul-all", name: "서울 러너 모임방", type: "지역", area: "서울 전체", members: 540, host: "숲길산책", last: { who: "숲길산책", text: "이번 주 서울 정모 모아 봤어요", time: "오전 9:05" }, unread: 0, sido: "서울" },
+  { id: "robom-mapo", name: "로봄 마포 러너", type: "동네", area: "서울 마포구", members: 318, host: "로봄 운영팀", last: { who: "상암바람", text: "월드컵공원 둘레 불이 밝아졌어요", time: "어제" }, unread: 0, sido: "서울", official: true },
+  { id: "robom-seoul", name: "로봄 서울 러너", type: "지역", area: "서울 전체", members: 540, host: "로봄 운영팀", last: { who: "숲길산책", text: "이번 주 서울 정모 모아 봤어요", time: "오전 9:05" }, unread: 0, sido: "서울", official: true },
   // 다른 지역
   { id: "busan-gwangalli-room", name: "광안리 새벽 러너", type: "동네", area: "부산 수영구", members: 47, host: "광안새벽", last: { who: "광안새벽", text: "내일 해 뜨는 시간 7시 20분이에요", time: "오전 10:12" }, unread: 0, sido: "부산" },
   { id: "busan-oncheon-room", name: "온천천 저녁 런", type: "동네", area: "부산 동래구", members: 29, host: "온천천물결", last: { who: "온천천물결", text: "수요일 7시 반에 봬요", time: "어제" }, unread: 0, sido: "부산" },
@@ -166,31 +211,58 @@ export const ROOMS: Room[] = [
   { id: "jeju-room", name: "애월 해안 러너", type: "동네", area: "제주 제주시", members: 28, host: "애월노을", last: { who: "애월노을", text: "바닷바람 세니 바람막이 꼭이요", time: "오전 8:05" }, unread: 0, sido: "제주" },
 ];
 
+// 시·도마다 운영팀이 미리 연 공식 방(서울은 위에). 조건 없이 들어감.
+for (const sido of SIDO) {
+  if (sido.name === "서울") continue;
+  ROOMS.push({ id: `robom-${sido.slug}`, name: `로봄 ${sido.name} 러너`, type: "지역", area: `${sido.name} 전체`, members: 0, host: "로봄 운영팀", last: { who: "로봄 운영팀", text: `${sido.name} 정모·대회 소식 모음`, time: "어제" }, unread: 0, sido: sido.name, official: true });
+}
+
 export const findRoom = (id: string) => ROOMS.find((room) => room.id === id);
 /** 미리 보기 속 피리가 들어가 있는 방(사전 체험 3개 중 2개). */
 export const PREVIEW_JOINED_ROOMS = ["mapo-hangang", "hapjeong-dawn"];
-export const RECOMMENDED_ROOMS = ["ahn-half", "sangam-evening", "seoul-all"];
+export const RECOMMENDED_ROOMS = ["robom-mapo", "ahn-half", "robom-seoul"];
 /** 톡방 참여 한도(사전 체험 3개, 프리미엄 10개). */
 export const ROOM_LIMIT = 3;
 export const ROOM_LIMIT_PREMIUM = 10;
+/** 한 사람이 운영하는 크루방(무료 1개, 프리미엄 2개). */
+export const RUN_LIMIT = 1;
+export const RUN_LIMIT_PREMIUM = 2;
+/** 크루방: 만든 사람 포함 3명이면 열림, 7일 안에 못 채우면 자동으로 닫힘. */
+export const CREW_OPEN_AT = 3;
+export const CREW_RECRUIT_DAYS = 7;
+
+/** 크루방 만들기 조건(24판 §15-5)과 미리 보기 속 피리의 상태. 레벨 값은 사람 옆에 쓰지 않는다. */
+export const CREW_CONDITIONS = [
+  { label: "가입 14일", now: "가입 45일", ok: true },
+  { label: "Lv.5 또는 기록 10번", now: "기록 38번", ok: true },
+  { label: "러닝 온도 37.0°", now: "38.2°", ok: true },
+  { label: "90일 제재 없음", now: "제재 없음", ok: true },
+  { label: "만 19세 이상", now: "확인됨", ok: true },
+] as const;
+
+/** 제재 중 화면(미리 보기): 글쓰기·들어가기·만들기·정모 열기 막힘. */
+export const SANCTION_PREVIEW = { stage: "글쓰기 3일 정지", left: "2일 7시간", reason: "욕설·비하", until: "12월 7일 (월) 오후 9:12까지" } as const;
 
 /** 톡방 규칙 3줄. */
 export const ROOM_RULES = [
-  { icon: "heart", title: "서로 존중해요", text: "나쁜 말은 보낼 수 없어요. 신고 3명이면 가려져요" },
-  { icon: "lock", title: "개인정보는 지켜요", text: "전화번호는 자동으로 가려요" },
-  { icon: "calendar", title: "정모 약속은 지켜요", text: "말없이 빠지면 러닝 온도 −1.0°" },
+  { icon: "heart", title: "서로 존중", text: "나쁜 말 전송 막힘 · 신고 3명이면 가림" },
+  { icon: "lock", title: "연락처는 톡방 안에서만", text: "전화번호·이메일·계좌·아이디·링크 자동 가림" },
+  { icon: "calendar", title: "정모 약속 지키기", text: "노쇼 러닝 온도 −1.0°" },
 ] as const;
 
 /** 신고 사유 6가지(폰 신고 화면과 같다). */
 export const REPORT_REASONS = ["욕설·비하", "성적인 말·사진", "광고·도배", "개인정보 노출", "사기·판매", "기타"] as const;
 
 // ── 대화 ──
-export type Part = { t: "text"; v: string } | { t: "phone" };
+export type Part = MaskPart;
 export type ChatItem =
   | { k: "date"; id: string; text: string }
-  | { k: "msg"; id: string; who: string; parts: Part[]; time: string; likes?: number; masked?: boolean; reply?: { who: string; text: string } }
+  | { k: "msg"; id: string; who: string; parts: Part[]; time: string; likes?: number; masks?: MaskKind[]; reply?: { who: string; text: string } }
   | { k: "filtered"; id: string; who: string; shown: string; time: string }
-  | { k: "meet"; id: string; who: string; meetId: string; time: string };
+  | { k: "meet"; id: string; who: string; meetId: string; time: string }
+  | { k: "sticker"; id: string; who: string; set: StickerSetId; n: number; time: string }
+  /** 방 알림 한 줄(내보내기·말 막기·방장 넘기기·방 닫기 예고). leaderNote 는 방장·운영자만 보는 이유. */
+  | { k: "sys"; id: string; text: string; leaderNote?: string };
 
 const say = (id: string, who: string, text: string, time: string, likes?: number): ChatItem => ({ k: "msg", id, who, parts: [{ t: "text", v: text }], time, likes });
 
@@ -205,7 +277,8 @@ export const CHATS: Record<string, ChatItem[]> = {
     say("m5", "상암바람", "예보로는 잔잔한 편이래요. 체감은 영하라 장갑은 챙기세요", "오후 1:43", 6),
     { k: "filtered", id: "m6", who: "서교발걸음", shown: "아 오늘 바람 ** 차갑네요 ㅎㅎ", time: "오후 1:58" },
     { k: "msg", id: "m7", who: "피리", parts: [{ t: "text", v: "저 6:00 조예요! 토요일에 봬요" }], time: "오후 2:02" },
-    { k: "msg", id: "m8", who: "연남새벽", parts: [{ t: "text", v: "처음 오시는 분, 늦으면 " }, { t: "phone" }, { t: "text", v: " 로 문자 주세요" }], time: "오후 2:07", masked: true },
+    { k: "msg", id: "m8", who: "연남새벽", parts: [{ t: "text", v: "처음 오시는 분, 늦으면 " }, { t: "mask", kind: "phone", label: "010-****-****" }, { t: "text", v: " 로 문자 주세요" }], time: "오후 2:07", masks: ["phone"] },
+    { k: "msg", id: "m9", who: "새벽첫걸음", parts: [{ t: "text", v: "따로 모이실 분은 " }, { t: "mask", kind: "link", label: "링크 가림" }, { t: "text", v: " 오픈채팅으로 와요" }], time: "오후 2:11", masks: ["link"] },
   ],
   "hapjeong-dawn": [
     { k: "date", id: "d1", text: "오늘 · 12월 5일 토요일" },
@@ -213,17 +286,18 @@ export const CHATS: Record<string, ChatItem[]> = {
     say("h2", "도화동곰", "내일 7시 정각 출발 맞죠? 6시 50분까지 갈게요", "오전 10:41"),
     say("h3", "연남새벽", "네, 망원나들목 앞이에요. 끝나고 따뜻한 국물 먹으러 가요", "오전 10:45", 5),
     say("h4", "성산거북", "내일 장갑 꼭 챙길게요", "오후 1:59"),
+    { k: "sticker", id: "h5", who: "도화동곰", set: "meet", n: 2, time: "오후 2:01" },
   ],
   "ahn-half": [
     { k: "date", id: "d1", text: "오늘 · 12월 5일 토요일" },
     say("a1", "여의도물개", "이번 주 롱런은 다들 몇 km 하세요?", "오전 11:20"),
     say("a2", "보라매토끼", "저는 18km요. 마지막 3km만 대회 페이스로 올려 보려고요", "오전 11:26", 3),
   ],
-  "sangam-evening": [
+  "robom-mapo": [
     { k: "date", id: "d1", text: "12월 4일 금요일" },
     say("s1", "상암바람", "월드컵공원 둘레 불이 밝아졌어요. 저녁에 뛰기 훨씬 편해요", "오후 8:50", 2),
   ],
-  "seoul-all": [
+  "robom-seoul": [
     { k: "date", id: "d1", text: "오늘 · 12월 5일 토요일" },
     say("e1", "숲길산책", "이번 주 서울 정모 모아 봤어요. 처음 5K 정모가 두 곳이에요", "오전 9:05", 7),
   ],
@@ -237,7 +311,7 @@ export function chatOf(room: Room): ChatItem[] {
 /** 멤버 목록 예시(앞의 몇 명만). */
 export const ROOM_MEMBERS: Record<string, string[]> = {
   "mapo-hangang": ["망원달팽이", "연남새벽", "합정페이서", "피리", "성산거북"],
-  "hapjeong-dawn": ["연남새벽", "도화동곰", "피리", "성산거북"],
+  "hapjeong-dawn": ["피리", "연남새벽", "도화동곰", "성산거북", "서교발걸음"],
 };
 
 /** 미리 보기 속 '지금 시각'(보드와 같은 12월 5일 토요일 오후). 보낸 말 시각은 진짜 시계를 쓴다. */
@@ -250,20 +324,4 @@ export const BLOCKED_WORDS = ["ㅅㅂ", "ㅆㅂ", "시발", "씨발", "병신", 
 export function findBlocked(text: string): string | null {
   const squeezed = text.replace(/[\s.\-_,!~*·]/g, "");
   return BLOCKED_WORDS.find((word) => squeezed.includes(word)) ?? null;
-}
-
-const PHONE = /(?:\+?82[-\s.]?)?0\d{1,2}[-\s.)]?\d{3,4}[-\s.]?\d{4}/g;
-
-/** 전화번호를 자동으로 가린다. 가린 게 있으면 masked = true. */
-export function maskPhones(text: string): { parts: Part[]; masked: boolean } {
-  const parts: Part[] = [];
-  let last = 0;
-  for (const match of text.matchAll(PHONE)) {
-    const at = match.index ?? 0;
-    if (at > last) parts.push({ t: "text", v: text.slice(last, at) });
-    parts.push({ t: "phone" });
-    last = at + match[0].length;
-  }
-  if (last < text.length) parts.push({ t: "text", v: text.slice(last) });
-  return { parts, masked: parts.some((part) => part.t === "phone") };
 }

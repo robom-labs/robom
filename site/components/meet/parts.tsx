@@ -2,7 +2,8 @@
 // 러닝 온도는 모임·톡방(사람을 만나는 곳)에서만 보이고, 레벨과 나란히 두지 않는다(24판 §7).
 import type { ReactNode, SVGProps } from "react";
 import type { Place } from "@/data/places";
-import { ROOM_LIMIT, RUNNERS, type Meet, type Runner } from "@/data/meet-preview";
+import { tempBand } from "@/data/meet-temp";
+import { ROOM_LIMIT, RUN_LIMIT, RUNNERS, SANCTION_PREVIEW, whenOf, type Meet, type Runner } from "@/data/meet-preview";
 
 type P = Omit<SVGProps<SVGSVGElement>, "children"> & { size?: number };
 function make(children: ReactNode) {
@@ -38,6 +39,7 @@ export const IcLock = make(<><rect x="5" y="10.5" width="14" height="10" rx="2.5
 export const IcPhone = make(<><rect x="7" y="2.8" width="10" height="18.4" rx="2.4" /><path d="M11 18h2" /></>);
 export const IcMap = make(<><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6z" /><path d="M9 4v14M15 6v14" /></>);
 export const IcRoute = make(<><circle cx="6" cy="18" r="2.3" /><circle cx="18" cy="6" r="2.3" /><path d="M8.3 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.7" /></>);
+export const IcSmile = make(<><circle cx="12" cy="12" r="8.5" /><path d="M8.5 14c.9 1.4 2.1 2 3.5 2s2.6-.6 3.5-2" /><path d="M9 9.5v.5M15 9.5v.5" /></>);
 export const IcSearch = make(<><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></>);
 
 /** 이름으로 예시 러너를 찾는다. 목록에 없으면 처음 온도(36.5°)의 러너로 본다. */
@@ -45,14 +47,15 @@ export function runnerOf(name: string): Runner {
   return RUNNERS[name] ?? { name, initial: name.slice(0, 1), color: "#5c6b80", temp: 37.0, area: "", meets: 0 };
 }
 
-/** 러닝 온도 알약(주황 온도계). 이름과 같은 줄에 두되, 레벨 옆에는 두지 않는다. */
-export function TempPill({ value, big = false, label = false }: { value: number; big?: boolean; label?: boolean }) {
+/** 러닝 온도 알약(24판 §15-12): 소수점 한 자리 + 색 구간 + 한 단어(조심·보통·따뜻·뜨거움). 레벨 옆에는 두지 않는다. */
+export function TempPill({ value, big = false, label = false, word = true }: { value: number; big?: boolean; label?: boolean; word?: boolean }) {
+  const band = tempBand(value);
   return (
-    <span className={`mt-temp${big ? " mt-temp--big" : ""}`} title="러닝 온도">
+    <span className={`mt-temp${big ? " mt-temp--big" : ""}`} data-band={band.band} role="img" aria-label={`러닝 온도 ${value.toFixed(1)}도 ${band.word}`}>
       <IcThermo size={big ? 18 : 13} strokeWidth={2.2} />
-      {label && <span className="mt-temp-lb">러닝 온도</span>}
-      <span className="sr-only">러닝 온도 </span>
-      <b className="num">{value.toFixed(1)}°</b>
+      {label && <span className="mt-temp-lb" aria-hidden="true">러닝 온도</span>}
+      <b className="num" aria-hidden="true">{value.toFixed(1)}°</b>
+      {word && <span className="mt-temp-word" aria-hidden="true">{band.word}</span>}
     </span>
   );
 }
@@ -75,7 +78,11 @@ export function DateBlock({ meet, small = false }: { meet: Pick<Meet, "month" | 
   );
 }
 
-export const meetWhen = (meet: Pick<Meet, "month" | "day" | "weekday" | "time">) => `${meet.month}월 ${meet.day}일 (${meet.weekday}) ${meet.time}`;
+/** 정모 날짜(24판 §15-7): 큰 글씨 "토 오전 7:00" / 작은 글씨 "12월 14일 · 3일 뒤". */
+export function When({ meet, className = "mt-when" }: { meet: Pick<Meet, "month" | "day" | "weekday" | "time">; className?: string }) {
+  const when = whenOf(meet);
+  return <span className={className}><b>{when.big}</b><small>{when.small}</small></span>;
+}
 
 /** 참석 버튼. 고른 정모 칸에서만 산호 채움(primary), 다른 곳은 흰 바탕 산호 테두리. 참석한 뒤에는 어디서나 초록 "참석함 ✓". */
 export function AttendButton({ joined, onClick, primary = false, size = "sm", label = "참석", block = false, name }: { joined: boolean; onClick: () => void; primary?: boolean; size?: "sm" | "md" | "lg"; label?: string; block?: boolean; name: string }) {
@@ -140,15 +147,49 @@ export function MiniMap({ place, spot, height = 132 }: { place: Place; spot: str
   );
 }
 
-/** 톡방 한도 막대: 사전 체험 3개 중 몇 개 참여. */
-export function RoomLimit({ used }: { used: number }) {
+/** 톡방 한도 막대: 사전 체험 톡방 3개 중 몇 개 참여 + 운영 중인 크루방(1개). */
+export function RoomLimit({ used, run }: { used: number; run?: number }) {
   return (
     <div className="mt-limit">
       <span className="mt-limit-tag">사전 체험</span>
-      <span>톡방 {ROOM_LIMIT}개</span>
-      <span className="mt-limit-n"><b>{used}</b>개 참여</span>
+      <span>톡방 참여</span>
+      <span className="mt-limit-n"><b>{used}</b> / {ROOM_LIMIT}개</span>
       <span className="mt-limit-bar" aria-hidden="true">{Array.from({ length: ROOM_LIMIT }, (_, index) => <i key={index} data-on={index < used || undefined} />)}</span>
+      {run !== undefined && <span className="mt-limit-run">운영 <b>{run}</b> / {RUN_LIMIT}개 · 프리미엄 참여 10 · 운영 2</span>}
     </div>
   );
 }
 
+export type PreviewState = "normal" | "sanction" | "teen";
+export const PREVIEW_STATES = [
+  { value: "normal" as const, label: "보통" },
+  { value: "sanction" as const, label: "제재 중" },
+  { value: "teen" as const, label: "만 19세 미만" },
+];
+
+/** 만 14~18세: 모임 잠김. */
+export function AgeLock() {
+  return (
+    <section className="mt-lock ui-card" aria-labelledby="mt-lock-h">
+      <span className="mt-lock-ic"><IcLock size={28} /></span>
+      <h2 id="mt-lock-h">만 19세부터</h2>
+      <p>정모 · 크루방 · 톡방 모두 만 19세 이상</p>
+      <p className="mt-lock-sub">달리기 기록 · 훈련 · 대회는 그대로</p>
+    </section>
+  );
+}
+
+/** 제재 중: 글쓰기·톡방 들어가기·만들기·정모 열기 막힘. */
+export function SanctionBar({ appealed, onAppeal }: { appealed: boolean; onAppeal: () => void }) {
+  return (
+    <div className="mt-sanction" role="status">
+      <IcShield size={20} />
+      <span className="mt-sanction-t"><b>{SANCTION_PREVIEW.stage} · {SANCTION_PREVIEW.left} 남음</b><small>{SANCTION_PREVIEW.until} · {SANCTION_PREVIEW.reason} 신고 확정 · 글쓰기·들어가기·만들기·정모 열기 막힘</small></span>
+      <button type="button" className="ui-btn ui-btn--sm ui-btn--secondary" onClick={onAppeal} disabled={appealed}>{appealed ? "이의 신청함" : "이의 신청 · 1번"}</button>
+    </div>
+  );
+}
+
+export function OfficialBadge() {
+  return <span className="mt-official">공식</span>;
+}
