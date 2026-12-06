@@ -21,6 +21,11 @@ import { StickerArt, StickerPicker } from "@/components/meet/Sticker";
 import { SpotMap } from "@/components/meet/SpotMap";
 import { SIDO } from "@/data/regions";
 import { PREMIUM_NOTIFY, PREMIUM_NOTIFY_MESSAGE } from "@/lib/site";
+import { PREVIEW_TODAY, isoPlus } from "@/lib/preview-clock";
+
+/** 방 닫기 예고: 미리 보기 오늘(lib/preview-clock)부터 7일 뒤. */
+const CLOSE_ON = isoPlus(PREVIEW_TODAY, 7);
+const CLOSE_DAY = `${+CLOSE_ON.slice(5, 7)}월 ${+CLOSE_ON.slice(8, 10)}일`;
 
 const ME = "피리";
 const APP_ONLY = "새 앱 준비 중";
@@ -50,7 +55,8 @@ export function ChatBoard() {
   const [activeId, setActiveId] = useState<string | null>(PREVIEW_JOINED_ROOMS[0]);
   const [view, setView] = useState<"list" | "chat">("list");
   const [infoOpen, setInfoOpen] = useState(false);
-  const [readRooms, setReadRooms] = useState<Set<string>>(() => new Set([PREVIEW_JOINED_ROOMS[0]]));
+  // 처음엔 아무 방도 읽지 않은 상태(모임 머리줄과 같은 안 읽은 톡 수). 방을 누르면 읽음.
+  const [readRooms, setReadRooms] = useState<Set<string>>(() => new Set());
   const [sent, setSent] = useState<Record<string, ChatItem[]>>({});
   const [draft, setDraft] = useState("");
   const [reply, setReply] = useState<{ who: string; text: string } | null>(null);
@@ -405,7 +411,7 @@ export function ChatBoard() {
         <div className="mc-notice"><span className="mc-notice-tag"><IcPin size={14} />공지</span><span className="mc-notice-t"><b>{roomNotice.who}</b> · {roomNotice.text}</span>{isLeader && <button type="button" className={buttonClass({ size: "sm", variant: "quiet" })} onClick={() => { setNotice((prev) => ({ ...prev, [room.id]: undefined })); addSys(room.id, `${ME}님이 공지 고정을 풀었어요`); }}>고정 풀기</button>}</div>
       )}
       {closing[room.id] && (
-        <div className="mc-closing" role="status"><IcLock size={15} /><span><b>방 닫기 예고 · 7일 뒤 12월 12일</b> · 그때까지 대화 가능</span>{myRole === "방장" && <button type="button" className={buttonClass({ size: "sm" })} onClick={() => { setClosing((prev) => ({ ...prev, [room.id]: false })); addSys(room.id, "방 닫기 예고 취소"); }}>예고 취소</button>}</div>
+        <div className="mc-closing" role="status"><IcLock size={15} /><span><b>방 닫기 예고 · 7일 뒤 {CLOSE_DAY}</b> · 그때까지 대화 가능</span>{myRole === "방장" && <button type="button" className={buttonClass({ size: "sm" })} onClick={() => { setClosing((prev) => ({ ...prev, [room.id]: false })); addSys(room.id, "방 닫기 예고 취소"); }}>예고 취소</button>}</div>
       )}
       <div className="mc-log" ref={logRef} role="log" aria-label={`${room.name} 대화`} tabIndex={0}>
         <ol className="mc-list">{items.map(renderItem)}</ol>
@@ -733,12 +739,12 @@ export function ChatBoard() {
       <Modal open={closeAsk} onClose={() => setCloseAsk(false)} title="방 닫기 · 7일 예고" labelledBy="mc-close-title">
         <ul className="mc-leave">
           <li>멤버에게 7일 전 알림</li>
-          <li>7일 뒤 12월 12일 닫힘 · 대화 보관 없음</li>
+          <li>7일 뒤 {CLOSE_DAY} 닫힘 · 대화 보관 없음</li>
           <li>그 전까지 예고 취소 가능</li>
         </ul>
         <div className="mc-rep-acts">
           <button type="button" className={buttonClass({ size: "lg" })} onClick={() => setCloseAsk(false)}>취소</button>
-          <button type="button" className="ui-btn ui-btn--primary ui-btn--lg" onClick={() => { if (room) { setClosing((prev) => ({ ...prev, [room.id]: true })); addSys(room.id, "방 닫기 예고 · 7일 뒤 12월 12일"); } setCloseAsk(false); }}>예고하기</button>
+          <button type="button" className="ui-btn ui-btn--primary ui-btn--lg" onClick={() => { if (room) { setClosing((prev) => ({ ...prev, [room.id]: true })); addSys(room.id, `방 닫기 예고 · 7일 뒤 ${CLOSE_DAY}`); } setCloseAsk(false); }}>예고하기</button>
         </div>
       </Modal>
 

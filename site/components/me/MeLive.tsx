@@ -5,17 +5,18 @@ import { A, DistanceChip } from "@/components/ui";
 import { IconChevronRight } from "@/components/icons";
 import { badgeById, meGoal, meLevel, meProfile, meSeason, meStreak, meTotals, meYear, hms, paceOf, type TotalsKey } from "@/data/me-preview";
 import { previewRunner } from "@/data/preview-runner";
-import { daysUntil, formatDay } from "@/lib/dates";
-import { useToday } from "@/lib/use-today";
+import { formatDay } from "@/lib/dates";
+import { previewDaysUntil } from "@/lib/preview-clock";
+import { PREVIEW_WEEK } from "@/lib/preview-story";
 import { BadgeArt } from "./BadgeArt";
 import { selectBadge } from "./badge-store";
 import { MyGoals } from "./MyGoals";
 
 const n = (value: number) => value.toLocaleString("ko-KR");
 
+/** 내 정보는 미리 보기 피리의 이야기라 D-day 도 미리 보기 하나의 시계(lib/preview-clock)를 쓴다. */
 export function DDay({ date }: { date: string }) {
-  const today = useToday();
-  const left = daysUntil(date, today);
+  const left = previewDaysUntil(date);
   if (left < 0) return <span className="me-dd">끝남</span>;
   return <span className="me-dd">{left === 0 ? "D-DAY" : <>D-<b className="num">{left}</b></>}</span>;
 }
@@ -113,7 +114,7 @@ export function GoalCard() {
       <div className="me-goal-wk">
         <span className="ui-label">이번 주</span>
         <span className="me-dots" aria-hidden="true">{Array.from({ length: g.weekGoalRuns }, (_, index) => <i key={index} data-on={index < g.weekRuns || undefined} />)}</span>
-        <span className="me-goal-wk-t"><b>{g.weekRuns} / {g.weekGoalRuns}회</b> · 주 {g.weekGoalKm}km 목표</span>
+        <span className="me-goal-wk-t"><b>달리기 {g.weekRuns}/{g.weekGoalRuns}회</b> · {PREVIEW_WEEK.kmDone.toFixed(1)}/{g.weekGoalKm}km</span>
         <A className="ui-btn ui-btn--secondary ui-btn--sm" href="/plan/">오늘 롱런 90분<IconChevronRight size={15} /></A>
       </div>
     </section>

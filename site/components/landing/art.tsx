@@ -1,5 +1,7 @@
 // 첫 화면의 그림들: 앱 화면을 HTML·SVG로 그린 예시(사진·외부 이미지 없음). 숫자는 예시 러너 "피리"의 이야기다.
 import { previewRunner as me } from "@/data/preview-runner";
+import { PREVIEW_TODAY, longDayLabel } from "@/lib/preview-clock";
+import { PREVIEW_RACE_LEFT, PREVIEW_WEEK } from "@/lib/preview-story";
 import { Wordmark } from "../brand/Wordmark";
 import { IconCheck, IconLog, IconPhone, IconToday } from "../icons";
 import { DistanceChip, PremiumChip } from "../ui/Chip";
@@ -20,14 +22,14 @@ function PlanCell({ title, sub, tone, done, today }: { title: string; sub?: stri
 
 const PLAN_ROWS: { label: string; note: string; now?: boolean; cells: [string, string, string?][] }[] = [
   { label: "3주차", note: "지난주", cells: [["헬스 A", "25분", "blue"], ["이지런", "40분", "green"], ["쉼", ""], ["템포런", "30분", "coral"], ["쉼", ""], ["롱런", "80분", "violet"], ["회복런", "30분", "green"]] },
-  { label: "4주차", note: "이번 주", now: true, cells: [["헬스 A", "25분", "blue"], ["이지런", "40분", "green"], ["쉼", ""], ["템포런", "35분", "coral"], ["쉼", ""], ["롱런", "90분", "violet"], ["회복런", "30분", "green"]] },
+  { label: "4주차", note: "이번 주", now: true, cells: [["헬스 A", "25분", "blue"], ["이지런", "40분", "green"], ["쉼", ""], ["템포런", "35분", "coral"], ["쉼", ""], ["쉼", ""], ["롱런", "90분", "violet"]] },
   { label: "5주차", note: "다음 주", cells: [["헬스 A", "25분", "blue"], ["이지런", "40분", "green"], ["쉼", ""], ["인터벌", "1km×5", "coral"], ["쉼", ""], ["롱런", "80분", "violet"], ["회복런", "30분", "green"]] },
 ];
 
 export function PlanGrid({ rows = PLAN_ROWS }: { rows?: typeof PLAN_ROWS }) {
   return (
     <div className="ld-plan" role="img" aria-label={`예시 화면: ${me.plan.name} 플랜의 주간 계획표. ${me.plan.weeks}주 중 ${me.plan.week}주차, 오늘은 롱런 90분`}>
-      <div className="ld-plan-head"><b>{me.plan.name}</b><span className="ui-chip">{me.plan.weeks}주 중 {me.plan.week}주차</span><span className="ld-plan-km"><b className="num">12.2</b> / 30km</span></div>
+      <div className="ld-plan-head"><b>{me.plan.name}</b><span className="ui-chip">{me.plan.weeks}주 중 {me.plan.week}주차</span><span className="ld-plan-km"><b className="num">{PREVIEW_WEEK.kmDone.toFixed(1)}</b> / {PREVIEW_WEEK.kmPlanned}km</span></div>
       <div className="ld-plan-prog"><i style={{ width: "36%" }} /></div>
       <div className="ld-plan-grid">
         <span />{["월", "화", "수", "목", "금", "토", "일"].map((day) => <span key={day} className="ld-plan-day">{day}</span>)}
@@ -35,7 +37,7 @@ export function PlanGrid({ rows = PLAN_ROWS }: { rows?: typeof PLAN_ROWS }) {
           <span key={row.label} style={{ display: "contents" }}>
             <span className="ld-plan-week" data-now={row.now || undefined}><b>{row.label}</b><small>{row.note}</small></span>
             {row.cells.map(([title, sub, tone], index) => (
-              <PlanCell key={index} title={title} sub={sub} tone={tone} done={rowIndex === 0 || (row.now && index < 4)} today={row.now && index === 5} />
+              <PlanCell key={index} title={title} sub={sub} tone={tone} done={rowIndex === 0 || (row.now && index < 4)} today={row.now && index === 6} />
             ))}
           </span>
         ))}
@@ -57,11 +59,11 @@ export function HeroArt() {
             <span><IconLog size={13} />기록</span>
           </div>
           <div className="ld-browser-main">
-            <p className="ld-b-date">12월 5일 토요일 · 오후 2:10 · {me.region}</p>
+            <p className="ld-b-date">{longDayLabel(PREVIEW_TODAY)} · 오후 2:10 · {me.region}</p>
             <p className="ld-b-line"><em>오후 4시</em>가 제일 좋아요. 롱런 90분, 장갑 챙겨요</p>
             <div className="ld-b-grid">
               <div className="ld-b-card ld-b-plan">
-                <p><b>{me.plan.name}</b><span className="ui-chip">{me.plan.weeks}주 중 {me.plan.week}주차</span><span className="ld-plan-km"><b className="num">12.2</b> / 30km</span></p>
+                <p><b>{me.plan.name}</b><span className="ui-chip">{me.plan.weeks}주 중 {me.plan.week}주차</span><span className="ld-plan-km"><b className="num">{PREVIEW_WEEK.kmDone.toFixed(1)}</b> / {PREVIEW_WEEK.kmPlanned}km</span></p>
                 <div className="ld-plan-prog"><i style={{ width: "36%" }} /></div>
                 <div className="ld-b-week">
                   {me.week.map((day) => (
@@ -75,9 +77,9 @@ export function HeroArt() {
                 <div className="ld-mini-bars">{DAY_SCORES.map((score, index) => <i key={index} data-lv={lv(score)} style={{ height: `${score}%` }} />)}</div>
                 <em>{me.today.bestWindow}<br />최고 {me.today.bestScore}점</em>
               </div>
-              <div className="ld-b-card"><small>주간 거리</small><p><b className="num">12.2</b> km</p><div className="ld-mini-bars ld-mini-bars--week">{WEEK_BARS.map((height, index) => <i key={index} style={{ height: `${height}%` }} />)}</div></div>
+              <div className="ld-b-card"><small>주간 거리</small><p><b className="num">{PREVIEW_WEEK.kmDone.toFixed(1)}</b> km</p><div className="ld-mini-bars ld-mini-bars--week">{WEEK_BARS.map((height, index) => <i key={index} style={{ height: `${height}%` }} />)}</div></div>
               <div className="ld-b-card"><small>페이스 흐름</small><p><b className="num">6:40</b> /km</p><svg viewBox="0 0 120 36" className="ld-spark"><path d="M2 30L26 26 50 22 74 17 98 13 118 8" /></svg></div>
-              <div className="ld-b-card ld-b-race"><small>내 대회</small><p><b className="num">D-{me.myRace.dday}</b></p><em>{me.myRace.name}<br />목표 {me.myRace.goal}</em></div>
+              <div className="ld-b-card ld-b-race"><small>내 대회</small><p><b className="num">D-{PREVIEW_RACE_LEFT}</b></p><em>{me.myRace.name}<br />목표 {me.myRace.goal}</em></div>
               <div className="ld-b-card ld-b-recent"><small>최근 기록</small><span>12.3 목</span><b>템포런 35분</b><span><b className="num">6.2</b> km</span><b className="num">35:02</b><b className="num">5:39</b></div>
             </div>
           </div>
@@ -85,7 +87,7 @@ export function HeroArt() {
       </div>
       <div className="ld-phone" aria-hidden="true">
         <span className="ld-phone-cam" />
-        <p className="ld-phone-top">{me.plan.name} · {me.plan.week}주차 토<b>롱런 90분</b></p>
+        <p className="ld-phone-top">{me.plan.name} · {me.plan.week}주차 {me.today.weekday}<b>롱런 90분</b></p>
         <div className="ld-ring">
           <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" className="ld-ring-bg" /><circle cx="60" cy="60" r="52" className="ld-ring-on" pathLength={100} strokeDasharray="52 100" transform="rotate(-90 60 60)" /></svg>
           <div><small>롱런 · 8km째</small><b className="num">46:38</b><em>남은 43:22</em></div>

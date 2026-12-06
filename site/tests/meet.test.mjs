@@ -107,8 +107,9 @@ test("톡방: 3칸(방 목록 · 대화 · 방 정보), 주 버튼은 보내기 
 
   // 가운데: 날짜 구분, 다음 정모 고정 띠(테두리 참석해요), 정모 카드, 거른 말, 전화번호 가림, 입력창.
   assert.ok(count(visible, 'class="mc-day"') >= 2, "날짜 구분");
+  // 미리 보기 시계(12월 6일 일요일) 기준: 그저께 · 어제.
   assert.match(text, /12월 4일 금요일/);
-  assert.match(text, /오늘 · 12월 5일 토요일/);
+  assert.match(text, /어제 · 12월 5일 토요일/);
   assert.match(visible, /class="mc-pin"/);
   assert.match(visible, /class="ui-btn ui-btn--sm mt-att"[^>]*>참석해요</);
   assert.match(text, /정모 공지/);
