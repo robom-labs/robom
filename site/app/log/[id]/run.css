@@ -290,7 +290,10 @@
   .lgd-target-nums b { font-size: 32px; }
   .lgd-table th, .lgd-table td { padding: 0 5px; }
   .lgd-bar { width: 26%; }
-  .lgd-zlist li { grid-template-columns: 64px minmax(0, 1fr) 52px 36px; gap: 6px; padding: 0 6px; }
+  .lgd-zlist li { grid-template-columns: 64px minmax(0, 1fr) 62px 36px; gap: 6px; padding: 0 6px; }
+  .lgd-zlist .num { white-space: nowrap; }
+  /* 아래 고정 "공유 카드 만들기"가 쪽 맨 아래 바닥글을 덮지 않게 바닥글 밑을 버튼 높이만큼 비운다 */
+  .sh-main:has(.lgd-fab) .sh-foot { padding-bottom: 72px; }
   .lgd-big2 dd b { font-size: 32px; }
   .lgd-bottom { flex-direction: column; align-items: stretch; }
   .lgd-fab { display: block; position: fixed; left: 16px; right: 16px; bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom, 0px) + 10px); z-index: 25; }
