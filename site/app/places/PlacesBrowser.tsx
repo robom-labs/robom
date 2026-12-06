@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { IconChevronLeft, IconClose, IconMail, IconPin, IconPlaces, IconSearch } from "@/components/icons";
 import { OverlayButton } from "@/components/shell";
-import { OfflineBand } from "@/components/states/OfflineBand";
+import { OfflineBand } from "@/components/states/States";
 import { Button, EmptyState, FilterChip, Segmented } from "@/components/ui";
 import { KOREA_MAP_CREDIT, sidoLabelPoint } from "@/components/KoreaMap";
 import { WebMap, type MapFocus, type MapLine, type MapPin } from "@/components/WebMap";

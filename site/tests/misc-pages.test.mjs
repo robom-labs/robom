@@ -100,7 +100,7 @@ test("없는 주소: 찾기, 뒤로, 오늘로 가기(코랄), 대회", async ()
 test("상태 부품: 오류 쪽·인터넷 끊김 띠가 있고, 서비스워커는 여전히 스스로 지운다(오프라인 쪽 없음)", async () => {
   const error = await readFile(new URL("../app/error.tsx", import.meta.url), "utf8");
   assert.match(error, /다시 시도/);
-  const band = await readFile(new URL("../components/states/OfflineBand.tsx", import.meta.url), "utf8");
+  const band = await readFile(new URL("../components/states/States.tsx", import.meta.url), "utf8");
   assert.match(band, /인터넷이 끊겼어요/);
   const sw = await readFile(new URL("../public/sw.js", import.meta.url), "utf8");
   assert.match(sw, /registration\.unregister\(\)/, "PWA 캐시가 없어 오프라인 쪽을 따로 두지 않는다");

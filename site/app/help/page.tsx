@@ -2,7 +2,7 @@
 import type { Metadata } from "next";
 import { IconCheck, IconChevronRight, IconClock, IconMail, IconRefund } from "@/components/icons";
 import { AppShell } from "@/components/shell";
-import { OfflineBand } from "@/components/states/OfflineBand";
+import { OfflineBand } from "@/components/states/States";
 import { A, Card, CardTitle, PageHeader } from "@/components/ui";
 import { pageMeta } from "@/lib/seo";
 import { REFUND_PROMISE, SUPPORT_EMAIL } from "@/lib/site";

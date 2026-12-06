@@ -5,7 +5,7 @@
 import type { Metadata } from "next";
 import { IconCheck, IconChevronRight, IconHelp, IconMail, IconPhone, IconPremium, IconRefund } from "@/components/icons";
 import { AppShell, NoticeButton, OverlayButton } from "@/components/shell";
-import { OfflineBand } from "@/components/states/OfflineBand";
+import { OfflineBand } from "@/components/states/States";
 import { A, Accordion, Card, CardTitle, PageHeader, SectionTitle, buttonClass } from "@/components/ui";
 import { previewRunner } from "@/data/preview-runner";
 import { pageMeta } from "@/lib/seo";

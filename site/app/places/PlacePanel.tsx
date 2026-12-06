@@ -4,7 +4,7 @@
 import { useMemo, useState } from "react";
 import { IconArrowRight, IconClose, IconExternal, IconPhone, IconRoute } from "@/components/icons";
 import { OverlayButton } from "@/components/shell";
-import { ErrorCard } from "@/components/states/StateCard";
+import { ErrorCard } from "@/components/states/States";
 import { A } from "@/components/ui";
 import { PLACES_AS_OF, type Place } from "@/data/places";
 import { placeCourse } from "@/data/places-courses";
