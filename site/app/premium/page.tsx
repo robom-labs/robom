@@ -7,7 +7,7 @@ import { AppShell, NoticeButton, OverlayButton } from "@/components/shell";
 import { A, Accordion, Card, CardTitle, Chip, DistanceChip, PageHeader, SectionTitle, buttonClass } from "@/components/ui";
 import { previewRunner } from "@/data/preview-runner";
 import { pageMeta } from "@/lib/seo";
-import { INSTALL_QR_SRC, INSTALL_URL, PREMIUM_NAME, PREMIUM_NOTIFY, PREMIUM_NOTIFY_MESSAGE, PREMIUM_PLANS, PREMIUM_STATUS, REFUND_PROMISE, SUPPORT_EMAIL, TASTE_LIMIT, TASTE_ROWS, mailto, tasteTryLabel, won, type PremiumPlan } from "@/lib/site";
+import { INSTALL_QR_SRC, INSTALL_URL, PREMIUM_NAME, PREMIUM_NOTIFY, PREMIUM_NOTIFY_MESSAGE, PREMIUM_EVENT_CHIP, PREMIUM_PLANS, PREMIUM_STATUS, REFUND_PROMISE, SUPPORT_EMAIL, TASTE_LIMIT, TASTE_ROWS, mailto, tasteTryLabel, won, type PremiumPlan } from "@/lib/site";
 import "./premium.css";
 
 export const metadata: Metadata = pageMeta({
@@ -55,8 +55,8 @@ const BENEFIT_COUNT = GROUPS.slice(0, 4).reduce((sum, group) => sum + group.rows
 const BOTH_FREE = ["오늘 점수·옷차림", "기록·워치 연동", "레벨·배지", "신발 관리", "모임·톡방·장소", "목소리 거리·시간 안내", "기본 플랜 1개"];
 
 const FAQS: { q: string; a: string; link?: { href: string; label: string } }[] = [
-  { q: "프리미엄은 언제 오픈해요?", a: "곧 오픈 예정이에요. 오픈 날은 아직 정해지지 않았어요. 지금은 가오픈 기간이라 가오픈 혜택으로 프리미엄 기능 일부를 정해진 개수 안에서 미리 써 볼 수 있어요. 오픈 날이 정해지면 2주 전·3일 전에 알려 드려요." },
-  { q: "가오픈이 끝나면 어떻게 되나요?", a: "가오픈 혜택으로 연 것은 지우지 않고 잠가요. 기록은 잠그지 않고, 프리미엄을 시작하면 그대로 다시 써요. 가오픈 혜택은 카드나 돈을 받지 않아요." },
+  { q: "프리미엄은 언제 정식 오픈해요?", a: "곧 정식 오픈 예정이에요. 오픈 날은 아직 정해지지 않았어요. 지금은 프리미엄 사전 체험 이벤트 중이라 프리미엄 기능 일부를 정해진 개수 안에서 사전 체험할 수 있어요. 오픈 날이 정해지면 2주 전·3일 전에 알려 드려요." },
+  { q: "사전 체험 이벤트가 끝나면 어떻게 되나요?", a: "사전 체험으로 연 것은 지우지 않고 잠가요. 기록은 잠그지 않고, 프리미엄을 시작하면 그대로 다시 써요. 사전 체험은 카드나 돈을 받지 않아요." },
   { q: "웹에서 바로 결제할 수 있나요?", a: "아니요. 결제는 로봄 앱에서만 해요. 웹에서는 값과 혜택을 볼 수 있어요." },
   { q: "지금 바로 시작할 수 있나요?", a: "아직이에요. 새 로봄 앱이 Google Play에 나오면 앱에서 시작할 수 있어요. 지금 올라와 있는 앱은 대회 달력 앱이고, 새 로봄은 그 앱의 업데이트로 나와요." },
   { q: "환불은 어떻게 받나요?", a: `결제 후 7일 안에는 월·연·평생 모두 전액 환불해요. 48시간 안에는 구글 플레이에서 바로 받을 수 있고, 그 뒤에는 ${SUPPORT_EMAIL} 으로 접수해요. 환불되면 프리미엄은 자동으로 꺼져요.`, link: { href: "/refund/", label: "환불 안내 보기" } },
@@ -147,7 +147,8 @@ export default function PremiumPage() {
           {[70, 130, 200, 280, 370].map((radius) => <ellipse key={radius} cx="400" cy="190" rx={radius * 1.25} ry={radius * 0.62} />)}
         </svg>
         <div className="pm-hero-copy">
-          <p className="pm-eb"><span><IconPremium size={14} />혜택 {BENEFIT_COUNT}가지</span><span className="pm-eb-state">{PREMIUM_STATUS}</span></p>
+          <p className="pm-eb"><span className="pm-eb-chip"><i aria-hidden="true" />{PREMIUM_EVENT_CHIP}</span><span><IconPremium size={14} />혜택 {BENEFIT_COUNT}가지</span></p>
+          <p className="pm-eb-state">{PREMIUM_STATUS}</p>
           <h2>대회 날짜에 맞춰<br /><em>매주 바뀌는 내 플랜</em></h2>
           <nav className="pm-gnav" aria-label="혜택 묶음">
             {GROUPS.slice(0, 4).map((group) => <a key={group.id} href={`#${group.id}`}><span className="num">{group.rows.length}</span>{group.name}</a>)}
@@ -176,13 +177,13 @@ export default function PremiumPage() {
       </section>
 
       <section className="pm-sec" aria-labelledby="pm-taste">
-        <SectionTitle id="pm-taste" action={<span className="ui-meta">개수는 서버가 세요 · 카드나 돈을 받지 않아요</span>}>가오픈 혜택</SectionTitle>
+        <SectionTitle id="pm-taste" action={<span className="ui-meta">개수는 서버가 세요 · 카드나 돈을 받지 않아요</span>}>사전 체험 · 남은 개수</SectionTitle>
         <Card className="pm-taste" flush>
-          <div className="pm-taste-scroll" tabIndex={0} role="region" aria-label="가오픈 혜택 표 (옆으로 밀어 보기)">
+          <div className="pm-taste-scroll" tabIndex={0} role="region" aria-label="사전 체험 개수 표">
             <table>
-              <caption className="sr-only">가오픈 기간에 열리는 개수: 무료(오픈 뒤), 가오픈, 프리미엄 비교</caption>
+              <caption className="sr-only">사전 체험 이벤트 동안 열리는 개수: 무료(정식 오픈 뒤), 사전 체험, 프리미엄 비교</caption>
               <thead>
-                <tr><th scope="col">기능</th><th scope="col">무료<small>오픈 뒤</small></th><th scope="col" className="pm-tcol">가오픈</th><th scope="col">프리미엄</th></tr>
+                <tr><th scope="col">기능</th><th scope="col">무료<small>정식 오픈 뒤</small></th><th scope="col" className="pm-tcol">사전 체험</th><th scope="col">프리미엄</th></tr>
               </thead>
               <tbody>
                 {TASTE_ROWS.map((item) => (
@@ -197,7 +198,7 @@ export default function PremiumPage() {
             </table>
           </div>
           <ul className="pm-taste-notes">
-            <li><IconCheck size={16} />가오픈 혜택으로 연 것은 지우지 않고 잠가요</li>
+            <li><IconCheck size={16} />사전 체험으로 연 것은 지우지 않고 잠가요</li>
             <li><IconCheck size={16} />기록은 절대 잠그지 않아요</li>
             <li><IconBell size={16} />오픈 날이 정해지면 2주 전·3일 전에 알려 드려요</li>
           </ul>
@@ -254,7 +255,7 @@ export default function PremiumPage() {
       </div>
 
       <section className="pm-sec" aria-labelledby="pm-change">
-        <SectionTitle id="pm-change" action={<span className="row"><Chip>예시 화면</Chip><NoticeButton className={buttonClass({ variant: "secondary", size: "sm" })} message="가오픈 혜택은 새 로봄 앱에서 미리 써 볼 수 있어요">{tasteTryLabel(TASTE_LIMIT)}</NoticeButton><a className="pm-tlink" href="#g1">{BENEFIT_COUNT}가지 모두 보기</a></span>}>프리미엄으로 달라지는 것</SectionTitle>
+        <SectionTitle id="pm-change" action={<span className="row"><Chip>예시 화면</Chip><NoticeButton className={buttonClass({ variant: "secondary", size: "sm" })} message="사전 체험은 새 로봄 앱에서 할 수 있어요">{tasteTryLabel(TASTE_LIMIT)}</NoticeButton><a className="pm-tlink" href="#g1">{BENEFIT_COUNT}가지 모두 보기</a></span>}>프리미엄으로 달라지는 것</SectionTitle>
         <div className="grid">
           <Card className="col-7 col-md-12 pm-feat" flush as="article">
             <div className="pm-vis pm-vis--plan" aria-hidden="true">

@@ -10,7 +10,9 @@
 .pm-rings ellipse { fill: none; stroke: rgba(255, 255, 255, .07); stroke-width: 1; }
 .pm-eb { display: flex; flex-wrap: wrap; gap: 8px; }
 .pm-eb span { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 12px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28); font-size: 13px; font-weight: 900; }
-.pm-eb .pm-eb-state { background: rgba(255, 255, 255, .12); box-shadow: none; color: #ffd9cf; }
+.pm-eb .pm-eb-chip { background: var(--coral-strong); box-shadow: none; color: #fff; }
+.pm-eb .pm-eb-chip i { width: 7px; height: 7px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgba(255, 255, 255, .35); }
+.pm-eb-state { margin-top: 14px; color: #ffd9cf; font-size: 15px; font-weight: 900; letter-spacing: -.02em; }
 .pm-hero h2 { margin-top: 20px; font-size: 42px; line-height: 1.22; letter-spacing: -.045em; }
 .pm-hero h2 em { color: #ff8468; }
 .pm-gnav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
@@ -260,7 +262,7 @@
   .pm-app-qr .ui-qr { width: 132px; }
 }
 
-/* ── 가오픈 혜택(24판 §0 표, 날짜 없음) ── */
+/* ── 사전 체험 · 남은 개수(24판 §0 표, 날짜 없음) ── */
 .pm-taste thead th small { display: block; margin-top: 1px; color: var(--sub); font-size: 11.5px; font-weight: 700; }
 .ui-card.pm-taste { padding: 8px 0 0; }
 .pm-taste-scroll { overflow-x: auto; padding: 0 24px; }

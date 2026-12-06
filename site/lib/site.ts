@@ -30,16 +30,17 @@ export const PREMIUM_PLANS: readonly PremiumPlan[] = [
 
 export const won = (value: number) => `${value.toLocaleString("ko-KR")}원`;
 
-/** 지금은 가오픈 기간. 프리미엄 오픈 날은 아직 정해지지 않았다. 날짜·D-day·"몇 월 오픈"은 쓰지 않는다(24판 §15, 12/6 피리님 말: 가오픈). */
-export const PREMIUM_STATUS = "프리미엄 곧 오픈 예정 · 지금은 가오픈 기간";
+/** 지금은 "프리미엄 사전 체험 이벤트" 기간. 정식 오픈 날은 아직 정해지지 않았다. 날짜·D-day·"몇 월 오픈"은 쓰지 않는다(24판 §15, 12/6 피리님 말). */
+export const PREMIUM_STATUS = "프리미엄 사전 체험 이벤트 · 곧 정식 오픈 예정";
+export const PREMIUM_EVENT_CHIP = "사전 체험 중";
 export const PREMIUM_STATUS_SHORT = "곧 오픈";
 export const PREMIUM_NOTIFY = "오픈하면 알림 받기";
 export const PREMIUM_NOTIFY_MESSAGE = "알림은 새 로봄 앱에서 켜요. 오픈 날이 정해지면 2주 전·3일 전에 알려 드려요";
-/** 가오픈 혜택: 프리미엄 기능을 정해진 횟수만큼 미리 써 보는 버튼. */
+/** 사전 체험: 프리미엄 기능을 정해진 횟수만큼 써 보는 버튼. */
 export const TASTE_LIMIT = 3;
-export const tasteTryLabel = (left: number) => `미리 써 보기 (남은 ${left}/${TASTE_LIMIT})`;
+export const tasteTryLabel = (left: number) => `사전 체험하기 (남은 ${left}/${TASTE_LIMIT})`;
 
-/** 가오픈 혜택: 가오픈 기간에 모두에게 열리는 개수(24판 §0 표). 무료 칸은 오픈 뒤 기준. 서버가 개수를 센다. 날짜는 적지 않는다. */
+/** 사전 체험 · 남은 개수: 이벤트 기간에 모두에게 열리는 개수(24판 §0 표). 무료 칸은 정식 오픈 뒤 기준. 서버가 개수를 센다. 날짜는 적지 않는다. */
 export type TasteRow = { label: string; free: string; taste: string; premium: string };
 export const TASTE_ROWS: readonly TasteRow[] = [
   { label: "달린 기록·기록 목록·상세", free: "전부", taste: "전부", premium: "전부" },
