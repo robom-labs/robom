@@ -122,8 +122,7 @@ function DisplayPreview({ prefs }: { prefs: DisplayPrefs }) {
   );
 }
 
-/** account: 로그인한 회원의 계정 칸(components/auth/AccountActions). 손님이면 아무것도 그리지 않는다. "계정" 칸 맨 위에 둔다. */
-export function SettingsScreen({ account }: { account?: ReactNode } = {}) {
+export function SettingsScreen() {
   const hash = useSyncExternalStore(subscribeHash, readHash, () => "");
   const active = (hash || "notify") as SectionKey;
   const [qr, setQr] = useState<QrTarget>(null);
@@ -181,10 +180,10 @@ export function SettingsScreen({ account }: { account?: ReactNode } = {}) {
             <Group title="달리기">
               <Row title="달리기 전 비 알림" sub="정한 시각 2시간 전 · 비 가능성 '보통' 이상"><State on /></Row>
               <Row title="오늘 훈련 알림" sub="훈련 날 오전 7:00"><State on /></Row>
-              <Row title="대회 접수 알림" sub={`하루 전 · 10분 전 · ${previewRunner.raceAlerts.length} / ${limits.raceAlerts}개 사용 중`}><State on /></Row>
+              <Row title="대회 접수 알림" sub={`하루 전 · 10분 전 · ${2} / ${limits.raceAlerts}개 사용 중`}><State on /></Row>
             </Group>
             <Group title="모임">
-              <Row title="톡방·정모" sub={`참여 중인 톡방 ${previewRunner.chatRooms.length} / ${limits.chatRooms}개 · 정모 하루 전`}><State on /></Row>
+              <Row title="톡방·정모" sub={`참여 중인 톡방 ${limits.chatRooms}개 · 정모 하루 전`}><State on /></Row>
             </Group>
             <Group title="로봄 소식">
               <Row title="프리미엄 오픈 알림" sub="오픈 날이 정해지면 2주 전 · 3일 전"><State on /></Row>
@@ -246,7 +245,6 @@ export function SettingsScreen({ account }: { account?: ReactNode } = {}) {
 
           {/* 3 계정 */}
           <Panel k="account" active={active} title="계정" head={<button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => openQr("앱에서 프로필 고치기", "내 정보 › 프로필 고치기")}>앱에서 고치기</button>}>
-            {account}
             <Group title="로그인">
               <Row title="로그인 방법" sub="2024. 9. 7 가입"><span className="st-val">카카오</span></Row>
               <Row title="회원 번호"><span className="st-val">앱에서 확인</span></Row>
@@ -371,7 +369,7 @@ export function SettingsScreen({ account }: { account?: ReactNode } = {}) {
           <Panel k="leave" active={active} title="로그아웃·탈퇴">
             <ul className="st-rows">
               <Row title="이 브라우저에서 로그아웃" sub="미리 보기 · 로그인 전"><button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" disabled>로그아웃</button></Row>
-              <Row title="탈퇴" sub="보통 15분 안 삭제 · 되살리기 없음" tone="danger"><button type="button" className="ui-btn ui-btn--secondary ui-btn--sm st-danger" onClick={() => setLeaveOpen(true)}>탈퇴 안내</button></Row>
+              <Row title="탈퇴" sub="보통 15분 안 삭제 · 되돌리기 없음" tone="danger"><button type="button" className="ui-btn ui-btn--secondary ui-btn--sm st-danger" onClick={() => setLeaveOpen(true)}>탈퇴 안내</button></Row>
             </ul>
           </Panel>
         </div>
