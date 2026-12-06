@@ -56,6 +56,10 @@ function rainTop(days: ScoredHour[][], nowHour: number, now: boolean) {
   const later = days.slice(1).map((day, index) => ({ name: ["내일", "모레"][index], text: rainWindow(day) })).find((item) => item.text);
   return { wet: false, head: "오늘 비 소식 없음", tail: [`최고 비 ${top}%`, later && `${later.name} ${later.text}`].filter(Boolean).join(" · ") };
 }
+/** " · "로 이은 말은 마디째로만 꺾이게(마지막 줄에 "35mm" 하나만 남지 않게). */
+function Parts({ text }: { text: string }) {
+  return <>{text.split(" · ").map((part, index) => <span key={index} className="td-part">{index > 0 && " · "}{part}</span>)}</>;
+}
 /** 칸 안의 "80% · 12mm"(앞의 비·눈은 칸 이름이 대신). */
 const rainCell = (hour: ScoredHour) => rainShort(hour.pop, hour.rain, hour.snow).replace(/^(비|눈) /, "");
 
@@ -119,8 +123,8 @@ export function TodayScreen() {
       <div className="td-rain" data-wet={top3?.wet || undefined} role="status">
         <span className="td-rain-ic"><UtilIcon name="rain" size={20} /></span>
         <span className="td-rain-t">
-          <b>{top3 ? top3.head : weather.status === "error" ? weatherFailText(weather, "날씨를 못 불러왔어요") : "비 소식 보는 중"}</b>
-          {top3?.tail && <small>{top3.tail}</small>}
+          <b>{top3 ? <Parts text={top3.head} /> : weather.status === "error" ? weatherFailText(weather, "날씨를 못 불러왔어요") : "비 소식 보는 중"}</b>
+          {top3?.tail && <small><Parts text={top3.tail} /></small>}
         </span>
         <span className="td-src">{source}</span>
         <button type="button" className="td-ralert" aria-pressed={rainAlert} onClick={() => { setRainAlert(!rainAlert); if (!rainAlert) toast("미리 보기 · 비 알림은 새 앱에서"); }}>
@@ -415,7 +419,7 @@ function WeatherDetail({ days, nowHour, focus, source, todayIso, failed, failTex
           </div>
           <div className="td-wx-sum">
             <button type="button" className="td-step" aria-label="이전 시간" onClick={() => move(-1)} disabled={selected <= 0}><IconChevronLeft size={18} /></button>
-            <p><b>{names[dayIndex]} {hourLabel(hour.hour)}</b><small>체감 {Math.round(hour.feel)}° · {rainShort(hour.pop, hour.rain, hour.snow)}</small></p>
+            <p><b>{names[dayIndex]} {hourLabel(hour.hour)}</b><small><Parts text={`체감 ${Math.round(hour.feel)}° · ${rainShort(hour.pop, hour.rain, hour.snow)}`} /></small></p>
             <span className="td-wx-score"><b className="num" style={{ color: GRADE[hour.level.key].fg }}>{hour.score}</b><Chip>{hour.level.word}</Chip></span>
             <button type="button" className="td-step" aria-label="다음 시간" onClick={() => move(1)} disabled={selected >= 23}><IconChevronRight size={18} /></button>
           </div>
@@ -429,7 +433,7 @@ function WeatherDetail({ days, nowHour, focus, source, todayIso, failed, failTex
             ))}
           </div>
           <p className="td-hx" aria-hidden="true"><span>자정</span><span>오전 6시</span><span>정오</span><span>오후 6시</span><span>자정</span></p>
-          <p className="td-wxrain" data-wet={wet || undefined}>{dayRain}</p>
+          <p className="td-wxrain" data-wet={wet || undefined}><Parts text={dayRain} /></p>
           <dl className="td-fx4">
             <div><dt>체감</dt><dd>{Math.round(hour.feel)}° <small>기온 {Math.round(hour.temp)}°</small></dd></div>
             <div data-wet={hour.pop >= 20 || hour.rain > 0 || undefined}><dt>{(hour.snow ?? 0) > 0 ? "눈" : "비"}</dt><dd>{rainCell(hour)}{rainIntensity(hour.rain) && <small>{rainIntensity(hour.rain)}</small>}</dd></div>

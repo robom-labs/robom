@@ -226,6 +226,7 @@
 .td-fx4 div[data-wet] dd { color: #1f4fb8; }
 .td-fx4 small { color: var(--sub); font-size: 12px; font-weight: 700; }
 .td-fx4 div[data-wet] small { display: block; color: #1f4fb8; }
+.td-part { white-space: nowrap; }
 .td-wxrain { margin-top: 8px; padding: 7px 10px; border-radius: 10px; background: #fbf6f2; color: var(--sub); font-size: 13px; font-weight: 900; letter-spacing: -.02em; }
 .td-wxrain[data-wet] { background: #eaf1ff; color: #1f4fb8; }
 .td-asof { margin-top: 10px; color: var(--sub); font-size: 12px; font-weight: 700; text-align: right; }
