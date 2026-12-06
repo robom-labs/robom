@@ -6,12 +6,12 @@ import { IconExternal, IconMap } from "@/components/icons";
 import { KOREA_MAP_CREDIT } from "@/components/KoreaMap";
 import { AppShell } from "@/components/shell";
 import { A, Button, Card, PageHeader, SectionTitle } from "@/components/ui";
-import { naverMapUrl, PLACE_KINDS, PLACES, PLACES_AS_OF, placesOf, type Place } from "@/data/places";
+import { naverMapUrl, PLACE_KINDS, PLACES, PLACES_AS_OF, placesOf, placesOn, type Place } from "@/data/places";
 import { SIDO, SIDO_ALIASES, sidoBySlug, type Sido } from "@/data/regions";
-import { formatFullDay } from "@/lib/dates";
+import { formatFullDay, todayInKorea } from "@/lib/dates";
 import { pageMeta } from "@/lib/seo";
 import { SITE_ORIGIN } from "@/lib/site";
-import { KIND_COLOR, KIND_GLYPH, KindLabel } from "../kinds";
+import { KIND_COLOR, KIND_GLYPH, KindLabel, PlaceCardExtras } from "../kinds";
 import { RegionMap } from "./RegionMap";
 import "../places.css";
 
@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const slug = (await params).sido;
   const sido = sidoBySlug(slug);
   if (!sido) return {};
-  const places = placesOf(sido.name);
+  const places = placesOn(todayInKorea(), placesOf(sido.name)); // 철 따라 실내인 곳은 굽는 날 기준(매일 다시 굽기)
   const names = places.slice(0, 3).map((place) => place.name).join(", ");
   const kinds = kindsOf(places).slice(0, 3).map((group) => group.kind).join("·");
   return pageMeta({
@@ -88,6 +88,7 @@ function PlaceCard({ place, as: Heading }: { place: Place; as: "h2" | "h3" }) {
         <KindLabel kind={place.kind} />
         <span>{place.city}</span>
         {place.course && <span>{place.course}</span>}
+        <PlaceCardExtras place={place} />
       </p>
       <A className="pl-r-link" href={naverMapUrl(place)} aria-label={`${place.name} 네이버 지도에서 보기`}>네이버 지도에서 보기<IconExternal size={15} /></A>
     </li>
@@ -97,7 +98,7 @@ function PlaceCard({ place, as: Heading }: { place: Place; as: "h2" | "h3" }) {
 export default async function PlacesRegionPage({ params }: Params) {
   const sido = sidoBySlug((await params).sido);
   if (!sido) notFound();
-  const places = placesOf(sido.name);
+  const places = placesOn(todayInKorea(), placesOf(sido.name)); // 철 따라 실내인 곳은 굽는 날 기준(매일 다시 굽기)
   const pins = places.map((place) => ({ id: place.id, lat: place.lat, lng: place.lng, label: place.name, caption: place.name, color: KIND_COLOR[place.kind], glyph: KIND_GLYPH[place.kind] }));
   const byKind = kindsOf(places);
   // 곳이 적은 지역은 한 묶음으로, 많은 지역은 종류별로 나눈다(한 곳뿐인 종류는 "그 밖"으로 모은다).

@@ -10,13 +10,14 @@ import { OfflineBand } from "@/components/states/States";
 import { Button, EmptyState, FilterChip, Segmented } from "@/components/ui";
 import { KOREA_MAP_CREDIT, sidoLabelPoint } from "@/components/KoreaMap";
 import { WebMap, type MapFocus, type MapLine, type MapPin } from "@/components/WebMap";
-import { PLACE_KINDS, PLACES, PLACES_AS_OF, type Place, type PlaceKind } from "@/data/places";
+import { PLACE_KINDS, PLACES_AS_OF, placesOn, type Place, type PlaceKind } from "@/data/places";
 import { placeCourse } from "@/data/places-courses";
 import { distanceKm, SIDO, type SidoName } from "@/data/regions";
 import { formatFullDay } from "@/lib/dates";
 import { useRegion } from "@/lib/region-store";
+import { useToday } from "@/lib/use-today";
 import { mailto } from "@/lib/site";
-import { KIND_COLOR, KIND_GLYPH, KindIcon, KindLabel } from "./kinds";
+import { KIND_COLOR, KIND_GLYPH, KindIcon, KindLabel, PlaceCardExtras } from "./kinds";
 import { kmText, placeArea, PlaceDetail } from "./PlacePanel";
 import { useRegionChosen } from "./use-region-chosen";
 
@@ -65,7 +66,10 @@ export function PlacesBrowser() {
   const scope: Scope = picked ?? (hydrated && chosen ? region.sido : "전국");
   const sort: Sort = chosen ? sortPick ?? "near" : "name";
 
-  const rows = useMemo<Row[]>(() => PLACES.map((place) => ({ place, km: distanceKm(region, place) })), [region]);
+  // 철 따라 실내인 곳(겨울 비닐하우스 트랙)은 오늘 날짜로 종류를 정한다(서버 렌더는 자료 기준일).
+  const today = useToday();
+  const places = useMemo(() => placesOn(today), [today]);
+  const rows = useMemo<Row[]>(() => places.map((place) => ({ place, km: distanceKm(region, place) })), [places, region]);
   const needle = squash(query);
   const searched = useMemo(() => (needle ? rows.filter(({ place }) => squash(`${place.name}${place.sido}${place.city}${place.kind}`).includes(needle)) : rows), [rows, needle]);
   // 종류까지 거른 것(지역은 아직 안 거름): 지역 칩과 묶음 핀의 숫자에 쓴다.
@@ -218,6 +222,7 @@ export function PlacesBrowser() {
                             <KindLabel kind={place.kind} />
                             <span>{placeArea(place)}</span>
                             {place.course && <span>{place.course}</span>}
+                            <PlaceCardExtras place={place} />
                           </span>
                         </span>
                         {chosen && <span className="pl-km"><b className="num">{kmText(km)}</b>km</span>}

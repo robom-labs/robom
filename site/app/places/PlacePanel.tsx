@@ -6,7 +6,7 @@ import { IconArrowRight, IconClose, IconExternal, IconPhone, IconRoute } from "@
 import { OverlayButton } from "@/components/shell";
 import { ErrorCard } from "@/components/states/States";
 import { A } from "@/components/ui";
-import { PLACES_AS_OF, type Place } from "@/data/places";
+import { placeCheckedAt, type Place } from "@/data/places";
 import { placeCourse } from "@/data/places-courses";
 import { sidoByName, type Region } from "@/data/regions";
 import { formatFullDay } from "@/lib/dates";
@@ -55,6 +55,7 @@ export function PlaceDetail({ place, km, onClose, variant }: { place: Place; km:
     return (
       <div className="pl-inline">
         <PlaceScore place={place} />
+        {place.hours && <p className="pl-soon"><b>개방 시간</b>{place.hours}</p>}
         <p className="pl-soon"><b>후기</b>아직 없음 · 로봄 앱에서 달린 러너만 작성</p>
         <div className="pl-inline-actions">
           {route}
@@ -77,7 +78,10 @@ export function PlaceDetail({ place, km, onClose, variant }: { place: Place; km:
         <PlaceScore place={place} />
         <dl className="pl-facts">
           {place.course && <div><dt>코스</dt><dd>{place.course}{placeCourse(place.id) ? " · 지도에 선" : ""}</dd></div>}
-          <div><dt>종류</dt><dd>{place.kind}</dd></div>
+          <div><dt>종류</dt><dd>{place.kind}{place.indoorSeason ? ` · 실내 ${formatFullDay(place.indoorSeason.from)}~${formatFullDay(place.indoorSeason.to)}` : ""}</dd></div>
+          {place.fee && <div><dt>요금</dt><dd>{place.fee}</dd></div>}
+          {place.hours && <div><dt>개방 시간</dt><dd>{place.hours}</dd></div>}
+          {place.sharedRoad && <div><dt>조심</dt><dd className="pl-warn">차와 같이 쓰는 길</dd></div>}
           <div><dt>지역</dt><dd>{placeArea(place)}</dd></div>
           {km !== null && <div><dt>내 동네에서</dt><dd><span className="num">{kmText(km)}</span>km · 곧게 잰 거리</dd></div>}
         </dl>
@@ -86,7 +90,7 @@ export function PlaceDetail({ place, km, onClose, variant }: { place: Place; km:
           <p className="pl-soon"><b>아직 없음</b>로봄 앱에서 이곳을 달린 러너만 작성 · 지어낸 별점 없음</p>
         </section>
         {slug && <A className="pl-panel-link" href={`/places/${slug}/#${place.id}`}>{place.sido} 장소 모두 보기<IconArrowRight size={15} /></A>}
-        <p className="pl-note">자료 기준일 {formatFullDay(PLACES_AS_OF)}</p>
+        <p className="pl-note">자료 기준일 {formatFullDay(placeCheckedAt(place))}{place.sourceUrl && <> · <A href={place.sourceUrl}>공식 안내<IconExternal size={13} /></A></>}</p>
       </div>
       <div className="pl-panel-actions">
         <OverlayButton overlay="phone" className="ui-btn ui-btn--primary ui-btn--block"><IconPhone size={18} />휴대폰으로 보내기</OverlayButton>

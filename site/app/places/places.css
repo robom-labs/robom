@@ -210,3 +210,9 @@ main.sh-page--bleed:has(> .pl) { padding: 0; }
 }
 
 .pl, .pl-r-group { text-wrap: pretty; }
+
+/* 요금 · 차와 같이 쓰는 길 경고 · 따로 확인한 곳의 자료 기준일(장소 더 찾기 96곳, MASTER_PLAN §15-17) */
+.pl-card-meta .pl-fee { color: var(--navy); }
+.pl-warn { display: inline-flex; align-items: center; min-height: 22px; padding: 0 8px; border-radius: 999px; background: var(--coral-tint); color: var(--coral-ink); font-weight: 900; white-space: nowrap; }
+.pl-facts dd.pl-warn { display: inline-flex; }
+.pl-card-meta .pl-asof { font-weight: 500; white-space: nowrap; }

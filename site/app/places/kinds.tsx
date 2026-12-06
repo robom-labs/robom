@@ -1,7 +1,8 @@
 // 장소 종류마다 다른 색과 그림(MASTER_PLAN §15-8: 강변·공원·호수·언덕·트랙이 한눈에 구분되게). 목록 표시·종류 칩·지도 핀이 같은 색·그림을 쓴다.
 // 그림은 24칸 선 그림(path d) 하나씩. 지도 핀 안에는 흰 선으로, 목록에서는 종류 색 동그라미 안에 그린다.
 import type { CSSProperties } from "react";
-import type { PlaceKind } from "@/data/places";
+import type { Place, PlaceKind } from "@/data/places";
+import { formatFullDay } from "@/lib/dates";
 
 export const KIND_COLOR: Record<PlaceKind, string> = {
   강변: "var(--blue)",
@@ -12,9 +13,10 @@ export const KIND_COLOR: Record<PlaceKind, string> = {
   둘레길: "var(--d-trail)",
   언덕: "var(--d-trail-ink)",
   운동장: "var(--navy)",
+  실내: "var(--blue-ink)",
 };
 
-/** 종류 그림(24칸). 강변 = 물결 두 줄, 호수 = 둥근 물과 잔물결, 공원 = 나무, 해변 = 해와 물결, 숲길 = 나무 두 그루, 둘레길 = 한 바퀴 화살표, 언덕 = 봉우리, 운동장 = 트랙. */
+/** 종류 그림(24칸). 강변 = 물결 두 줄, 호수 = 둥근 물과 잔물결, 공원 = 나무, 해변 = 해와 물결, 숲길 = 나무 두 그루, 둘레길 = 한 바퀴 화살표, 언덕 = 봉우리, 운동장 = 트랙, 실내 = 지붕 아래 트랙. */
 export const KIND_GLYPH: Record<PlaceKind, string> = {
   강변: "M3 9.5c2-2 3.5-2 5.5 0s3.5 2 5.5 0 3.5-2 5.5 0M3 15.5c2-2 3.5-2 5.5 0s3.5 2 5.5 0 3.5-2 5.5 0",
   호수: "M3.5 13c0-3.3 3.8-5.5 8.5-5.5s8.5 2.2 8.5 5.5-3.8 5.5-8.5 5.5-8.5-2.2-8.5-5.5zM8.5 13h7",
@@ -24,6 +26,7 @@ export const KIND_GLYPH: Record<PlaceKind, string> = {
   둘레길: "M18.5 12a6.5 6.5 0 1 1-2-4.7M18.5 4v4h-4",
   언덕: "M2.5 19l6.5-10 3.5 5 2.5-3 6.5 8z",
   운동장: "M8 5.5h8a6.5 6.5 0 0 1 0 13H8a6.5 6.5 0 0 1 0-13zM8.5 9.5h7a2.5 2.5 0 0 1 0 5h-7a2.5 2.5 0 0 1 0-5z",
+  실내: "M2.5 10.5L12 4l9.5 6.5M8.5 12.5h7a3.5 3.5 0 0 1 0 7h-7a3.5 3.5 0 0 1 0-7z",
 };
 
 /** 종류 색을 CSS 변수(--kc)로 넘긴다. */
@@ -43,4 +46,16 @@ export function KindIcon({ kind, size = 20 }: { kind: PlaceKind; size?: number }
 /** 종류 표시: 그림 + 이름. */
 export function KindLabel({ kind }: { kind: PlaceKind }) {
   return <span className="pl-kind"><KindIcon kind={kind} size={18} />{kind}</span>;
+}
+
+/** 카드에 붙는 줄: 요금 · 차와 같이 쓰는 길 경고 · (따로 확인한 곳은) 자료 기준일. 목록 카드와 시·도 쪽 카드가 같이 쓴다. */
+export function PlaceCardExtras({ place }: { place: Place }) {
+  if (!place.fee && !place.sharedRoad && !place.checkedAt) return null;
+  return (
+    <>
+      {place.fee && <span className="pl-fee">요금 {place.fee}</span>}
+      {place.sharedRoad && <span className="pl-warn">차와 같이 쓰는 길 · 조심</span>}
+      {place.checkedAt && <span className="pl-asof">자료 기준일 {formatFullDay(place.checkedAt)}</span>}
+    </>
+  );
 }
