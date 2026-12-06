@@ -479,6 +479,9 @@ export function KoreaMap({
   const showNames = (names ?? fit === "korea") && !(lod && mode === "sido" && items.some((item) => item.kind === "bubble")) && zoom < 13;
   // 글자는 px 크기로 적고 묶음째 줄인다(아주 작은 글자 크기를 그대로 쓰면 글자 사이가 어긋난다).
   const nameSize = view.k ? clamp(9.5 * view.k, 12, 14) : 12; // 글자 12px 이상(§15-1)
+  // 땅 위 시·도 이름은 숫자 핀·고른 핀이 그 자리를 덮으면 적지 않는다(핀이 글자를 가리지 않게).
+  const nameCovered = (point: readonly number[]) => placed.some((item) => (isCount(item.pin) || item.pin.id === selectedId)
+    && Math.abs(item.x - point[0]) < (pinRadius(item.pin) + textWidth("경기", nameSize) / 2 + 2) * unit && Math.abs(item.y - point[1]) < (pinRadius(item.pin) + 9) * unit);
   const selected = placed.find((item) => item.pin.id === selectedId);
   const hovered = hoverId && hoverId !== selectedId ? placed.find((item) => item.pin.id === hoverId) : undefined;
   const place = (item: { x: number; y: number }) => `translate(${item.x.toFixed(3)} ${item.y.toFixed(3)}) scale(${unit.toFixed(6)})`;
@@ -538,7 +541,7 @@ export function KoreaMap({
         {map.sido.map((shape) => (
           <path key={shape.name} d={shape.d} className="kmap-land" data-on={shape.name === sido || undefined} strokeWidth={0.9 * unit} />
         ))}
-        {showNames && map.sido.filter((shape) => fit === "korea" || shape.name !== sido).map((shape) => (
+        {showNames && map.sido.filter((shape) => (fit === "korea" || shape.name !== sido) && !nameCovered(shape.label)).map((shape) => (
           <g key={shape.name} transform={place({ x: shape.label[0], y: shape.label[1] })} aria-hidden="true">
             <text className="kmap-name" fontSize={Number(nameSize.toFixed(2))} textAnchor="middle" dominantBaseline="central">{shape.name}</text>
           </g>
