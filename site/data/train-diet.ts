@@ -30,7 +30,7 @@ export const LONG_RUN_DAY = {
 /** 이번 주 식단 흐름: 플랜의 훈련에 맞춰 무엇을 챙길지. */
 export const WEEK_FOCUS = previewRunner.week.map((day) => {
   const t = day.title;
-  const focus = /헬스/.test(t) ? "단백질" : /롱런/.test(t) ? "탄수 많이" : /템포|인터벌|반복/.test(t) ? "탄수 조금 더" : /회복/.test(t) ? "회복" : /쉼/.test(t) ? "평소" : "평소";
+  const focus = /헬스/.test(t) ? "단백질" : /롱런/.test(t) ? "탄수 많이" : /템포|인터벌|반복/.test(t) ? "탄수 더" : /회복/.test(t) ? "회복" : /쉼/.test(t) ? "평소" : "평소";
   return { day: day.day, title: t, focus, today: day.state === "today" };
 });
 
