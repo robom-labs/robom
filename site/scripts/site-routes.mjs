@@ -28,10 +28,12 @@ export const legacyRoutes = [
   "/terms",
   "/licenses",
 ];
+/** 가입 단계(로그인 뒤 처음 한 번). 검색에 올리지 않고 사이트맵에도 넣지 않는다(R5 §4-1). */
+export const welcomeRoutes = ["/welcome/terms/", "/welcome/profile/", "/welcome/quiz/", "/welcome/plan/", "/welcome/app/"];
 /** 검색에 올리지 않는 예전 주소. */
 export const legacyHiddenRoutes = ["/open-source", "/auth/callback"];
 
 /** 검색엔진에 알리는 주소(순서 고정). */
 export const sitemapRoutes = [...publicRoutes, ...placeRoutes, ...raceRoutes, ...legacyRoutes];
 /** 정적 파일로 만드는 모든 주소. */
-export const prerenderRoutes = [...publicRoutes, ...placeRoutes, ...movedPlaceRoutes, ...raceRoutes, ...previewRoutes, ...legacyRoutes, ...legacyHiddenRoutes];
+export const prerenderRoutes = [...publicRoutes, ...placeRoutes, ...movedPlaceRoutes, ...raceRoutes, ...previewRoutes, ...welcomeRoutes, ...legacyRoutes, ...legacyHiddenRoutes];

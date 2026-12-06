@@ -1,0 +1,11 @@
+// /welcome/plan/ — 가입 단계(R5 §4-2). 화면은 components/welcome 에 있다.
+import { WelcomeFlow } from "@/components/welcome/WelcomeFlow";
+import { welcomeMeta } from "@/components/welcome/meta";
+import "@/components/auth/auth.css";
+import "@/components/welcome/welcome.css";
+
+export const metadata = welcomeMeta("plan");
+
+export default function WelcomePlanPage() {
+  return <WelcomeFlow step="plan" />;
+}
