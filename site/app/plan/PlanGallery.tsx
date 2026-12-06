@@ -1,9 +1,10 @@
 "use client";
 // 아래 "플랜 고르기": 목표별 갤러리(추천·5K·10K·하프·풀·평소·헬스). 고르면 맞춤 플랜 만들기에 그 값이 채워진다.
 import { useState } from "react";
-import { A, Chip, DistanceChip, PremiumChip, SectionTitle, buttonClass } from "@/components/ui";
-import { formatTime } from "@/data/plan-maker";
-import { GALLERY, GYM_GALLERY, MY_LEVEL, RECOMMENDED, levelRange, type GalleryGroup, type GalleryPlan, type GymPlan } from "@/data/plan";
+import { A, Chip, DistanceChip, SectionTitle, buttonClass } from "@/components/ui";
+import { DAY_SETS, formatTime, goalTitles, type GoalKey } from "@/data/plan-maker";
+import { GALLERY, GYM_GALLERY, MY_LEVEL, PREVIEW_ANSWERS, levelRange, recommendFor, type GalleryGroup, type GalleryPlan, type GymPlan } from "@/data/plan";
+import { PlanPremiumChip } from "./Locked";
 
 type Filter = "rec" | GalleryGroup | "헬스";
 const GROUPS: readonly GalleryGroup[] = ["5K", "10K", "하프", "풀", "평소"];
@@ -35,19 +36,22 @@ function goalOf(name: string): number | null {
   return null;
 }
 
-function makerHref(plan: GalleryPlan) {
+/** 맞춤 플랜 만들기로 넘기는 값: 거리·목표 기록·기간·가입 목표·요일(주 횟수가 같으면 가입 요일, 아니면 기본 묶음)·등급. */
+export function makerHref(plan: GalleryPlan) {
   const dist = plan.group === "평소" ? "10K" : plan.group;
   const seconds = plan.group === "평소" ? null : goalOf(plan.name);
   const goal = seconds === null ? "none" : formatTime(seconds);
-  const level = Math.min(3, Math.max(0, plan.min));
-  const params = new URLSearchParams({ dist, goal, mode: "period", weeks: String(plan.weeks), days: String(Math.min(6, Math.max(3, plan.perWeek))), level: String(level) });
+  const level = Math.min(3, Math.max(0, Math.max(plan.min, Math.min(plan.max, PREVIEW_ANSWERS.level))));
+  const count = Math.min(6, Math.max(3, plan.perWeek));
+  const weekdays = PREVIEW_ANSWERS.weekdays.length === count ? PREVIEW_ANSWERS.weekdays : DAY_SETS[count];
+  const params = new URLSearchParams({ dist, goal, mode: "period", weeks: String(plan.weeks), days: weekdays.join(","), level: String(level), goals: PREVIEW_ANSWERS.goals.join(",") });
   return `/plan/new/?${params.toString()}`;
 }
 
 export function PlanGallery({ current }: { current: string | null }) {
   const [filter, setFilter] = useState<Filter>("rec");
   const filters: { key: Filter; label: string; count: number }[] = [
-    { key: "rec", label: "추천", count: RECOMMENDED.length + 1 },
+    { key: "rec", label: "추천", count: 8 },
     ...GROUPS.map((group) => ({ key: group as Filter, label: group, count: GALLERY.filter((plan) => plan.group === group).length })),
     { key: "헬스", label: "헬스", count: GYM_GALLERY.length },
   ];
@@ -55,27 +59,33 @@ export function PlanGallery({ current }: { current: string | null }) {
   const fit = (min: number, max: number) => MY_LEVEL >= min && MY_LEVEL <= max;
   let runs: GalleryPlan[] = [];
   let gyms: GymPlan[] = [];
-  if (filter === "rec") { runs = RECOMMENDED.map((name) => GALLERY.find((plan) => plan.name === name)!); gyms = [GYM_GALLERY[0]]; }
+  const reasons = new Map<string, GoalKey | null>();
+  if (filter === "rec") {
+    const rec = recommendFor(PREVIEW_ANSWERS.goals, PREVIEW_ANSWERS.level, PREVIEW_ANSWERS.weekdays.length);
+    rec.runs.forEach((item) => reasons.set(item.plan.name, item.goal));
+    runs = rec.runs.map((item) => item.plan);
+    gyms = [rec.gym];
+  }
   else if (filter === "헬스") gyms = [...GYM_GALLERY];
   else { const list = GALLERY.filter((plan) => plan.group === filter); runs = [...list.filter((plan) => plan.name === current || fit(plan.min, plan.max)), ...list.filter((plan) => plan.name !== current && !fit(plan.min, plan.max))]; }
 
   return (
     <section className="pl-gallery" aria-labelledby="pl-gallery-title">
-      <SectionTitle id="pl-gallery-title" action={<span className="ui-meta">{filter === "rec" ? "추천 8 · 내 등급 먼저" : "내 등급 먼저"}</span>}>플랜 고르기 <span className="pl-count num">{total}</span></SectionTitle>
+      <SectionTitle id="pl-gallery-title" action={<span className="ui-meta">{filter === "rec" ? `목표 ${goalTitles(PREVIEW_ANSWERS.goals)} · 주 ${PREVIEW_ANSWERS.weekdays.length}회 먼저` : "내 등급 먼저"}</span>}>플랜 고르기 <span className="pl-count num">{total}</span></SectionTitle>
       <div className="pl-gfilters" role="group" aria-label="목표">
         {filters.map((item) => <button key={item.key} type="button" className="ui-chip" aria-pressed={filter === item.key} onClick={() => setFilter(item.key)}>{item.label} <span className="num">{item.count}</span></button>)}
       </div>
       <ul className="pl-gcards">
         {runs.map((plan) => {
           const mine = plan.name === current;
-          const goal = plan.name === "하프 1:55 깨기";
+          const reason = reasons.get(plan.name);
           return (
             <li key={plan.name} className="ui-card pl-gcard">
               <div className="pl-g-tags">
                 <DistanceChip label={plan.group} group={DIST_GROUP[plan.group]} />
                 {mine && <Chip tone="green">진행 중</Chip>}
-                {!mine && fit(plan.min, plan.max) && <Chip tone="blue">내 등급</Chip>}
-                {goal && current && <Chip tone="gold">내 목표</Chip>}
+                {!mine && reason && <Chip tone="gold">{goalTitles([reason])}</Chip>}
+                {!mine && !reason && fit(plan.min, plan.max) && <Chip tone="blue">내 등급</Chip>}
               </div>
               <h3>{plan.name}</h3>
               <p className="ui-meta">{plan.weeks}주 · 주 {plan.perWeek}회 · {levelRange(plan.min, plan.max)}</p>
@@ -89,7 +99,7 @@ export function PlanGallery({ current }: { current: string | null }) {
             <div className="pl-g-tags">
               <Chip tone="green">헬스</Chip>
               {plan.name === "러너 엉덩이 6주" && current ? <Chip tone="green">진행 중</Chip> : fit(plan.min, plan.max) && <Chip tone="blue">내 등급</Chip>}
-              {!plan.free && <PremiumChip />}
+              {!plan.free && <PlanPremiumChip />}
             </div>
             <h3>{plan.name}</h3>
             <p className="ui-meta">{plan.weeks}주 · {plan.perWeek === 7 ? "매일" : `주 ${plan.perWeek}회`} · {plan.minutes}분 · {levelRange(plan.min, plan.max)}</p>

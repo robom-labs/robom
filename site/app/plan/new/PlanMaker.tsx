@@ -3,58 +3,71 @@
 // 저장은 미리 보기: 무료 맞춤 플랜은 1개라 "지금 플랜과 바꾸기" 창을 띄우고, 실제 저장은 새 앱에서 한다.
 import { useId, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { IconCalendar, IconCheck, IconInfo } from "@/components/icons";
-import { A, Button, Card, Chip, LockedValue, Modal, PageHeader, toast } from "@/components/ui";
-import { DAY_NAMES } from "@/data/plan";
+import { A, Button, Card, Chip, Modal, PageHeader, toast } from "@/components/ui";
+import { DAY_NAMES, PREVIEW_ANSWERS } from "@/data/plan";
 import {
-  DISTS, DIST_KM, GOAL_RANGE, LEVEL_BASIS_10K, MAKER_LEVELS, PHASE_NAME, WEEK_RANGE,
-  addDays, formatPace, formatTime, makePlan, nextMonday, parseTime, shortDate, type Dist, type MadePlan, type MakerInput,
+  DAY_SETS, GOALS, DISTS, DIST_KM, GOAL_RANGE, LEVEL_BASIS_10K, MAKER_LEVELS, PHASE_NAME, WEEK_RANGE,
+  addDays, formatPace, formatTime, goalTitles, makePlan, nextMonday, parseTime, shortDate, type Dist, type GoalKey, type MadePlan, type MakerInput,
 } from "@/data/plan-maker";
 import { previewRunner } from "@/data/preview-runner";
 import { daysUntil, formatDay } from "@/lib/dates";
 import { useToday } from "@/lib/use-today";
+import { PlanLocked } from "../Locked";
 
 export type RacePick = { id: string; name: string; date: string; place: string };
 
 type Form = {
   dist: Dist;
-  record: boolean;
+  /** 가입 목표(1~3개). 기록이 있으면 목표 기록 칸, 대회가 있으면 대회 날짜에 맞추기가 처음 값. */
+  goals: GoalKey[];
   goal: string;
   mode: "race" | "period";
   raceDate: string;
   weeks: number;
-  days: 3 | 4 | 5 | 6;
-  longDay: 5 | 6;
+  /** 달리는 요일(0 = 월), 3~6개. 가입 질문 Q3. */
+  weekdays: number[];
   level: 0 | 1 | 2 | 3;
   recent: string;
 };
 
-/** 보드와 같은 처음 값: 피리의 하프 1:55, 안중근 평화 마라톤 3/7, 주 4번, 중급 · 10K 52:10. */
-const DEFAULT: Form = { dist: "하프", record: true, goal: previewRunner.myRace.goal, mode: "race", raceDate: previewRunner.myRace.date, weeks: 12, days: 4, longDay: 5, level: 2, recent: previewRunner.best10k };
+/** 처음 값 = 예시 러너의 가입 답(목표 기록·대회, 화·목·토·일, 중급 · 10K 52:10)과 내 대회(안중근 하프 3/7 · 1:55:00). */
+const DEFAULT: Form = { dist: "하프", goals: [...PREVIEW_ANSWERS.goals], goal: previewRunner.myRace.goal, mode: PREVIEW_ANSWERS.goals.includes("race") ? "race" : "period", raceDate: previewRunner.myRace.date, weeks: 12, weekdays: [...PREVIEW_ANSWERS.weekdays], level: 2, recent: previewRunner.best10k };
 const DEFAULT_GOAL: Record<Dist, string> = { "5K": "24:59", "10K": "49:59", 하프: "1:55:00", 풀: "3:59:59" };
 const PERIODS = [8, 10, 12, 16, 20];
 
 const noop = () => () => {};
 const useSearch = () => useSyncExternalStore(noop, () => window.location.search, () => "");
 
-/** 갤러리에서 넘어온 값(?dist=10K&goal=49:59&mode=period&weeks=10&days=4&level=2). */
+const GOAL_KEYS = GOALS.map((item) => item.key) as readonly GoalKey[];
+function parseDays(text: string | null) {
+  if (!text) return null;
+  const list = [...new Set(text.split(",").map(Number).filter((day) => Number.isInteger(day) && day >= 0 && day <= 6))].sort((a, b) => a - b);
+  if (list.length === 1 && text.length === 1 && DAY_SETS[list[0]]) return [...DAY_SETS[list[0]]];
+  return list.length >= 3 && list.length <= 6 ? list : null;
+}
+
+/** 갤러리에서 넘어온 값(?dist=10K&goal=49:59&mode=period&weeks=10&days=1,3,5,6&level=2&goals=record,race). */
 function fromQuery(search: string): Form {
   if (!search) return DEFAULT;
   const q = new URLSearchParams(search);
   const dist = (DISTS as readonly string[]).includes(q.get("dist") ?? "") ? (q.get("dist") as Dist) : DEFAULT.dist;
   const goal = q.get("goal");
-  const days = Number(q.get("days"));
+  const weekdays = parseDays(q.get("days"));
+  const asked = (q.get("goals") ?? "").split(",").filter((key): key is GoalKey => GOAL_KEYS.includes(key as GoalKey)).slice(0, 3);
+  const base = asked.length ? asked : DEFAULT.goals;
+  const goals = goal === "none" ? base.filter((key) => key !== "record") : base.includes("record") || !goal ? base : [...base.slice(0, 2), "record" as const];
   const level = Number(q.get("level"));
   const weeks = Number(q.get("weeks"));
   const date = q.get("date");
   return {
     ...DEFAULT,
     dist,
-    record: goal !== "none",
+    goals: goals.length ? goals : ["finish"],
     goal: goal && goal !== "none" && parseTime(goal) ? goal : dist === DEFAULT.dist ? DEFAULT.goal : DEFAULT_GOAL[dist],
     mode: q.get("mode") === "period" ? "period" : date ? "race" : dist === DEFAULT.dist ? DEFAULT.mode : "period",
     raceDate: date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : DEFAULT.raceDate,
     weeks: weeks >= 2 && weeks <= 24 ? weeks : WEEK_RANGE[dist].from + 2,
-    days: ([3, 4, 5, 6] as const).find((value) => value === days) ?? DEFAULT.days,
+    weekdays: weekdays ?? DEFAULT.weekdays,
     level: ([0, 1, 2, 3] as const).find((value) => value === level) ?? DEFAULT.level,
     recent: q.has("level") && level !== 2 ? "" : DEFAULT.recent,
   };
@@ -70,13 +83,25 @@ export function PlanMaker({ races }: { races: Record<Dist, RacePick[]> }) {
   const [saving, setSaving] = useState(false);
   const ids = { goal: useId(), recent: useId(), date: useId() };
 
-  const goalSeconds = form.record ? parseTime(form.goal) : null;
+  const record = form.goals.includes("record");
+  const goalSeconds = record ? parseTime(form.goal) : null;
   const recentSeconds = form.recent.trim() ? parseTime(form.recent) : null;
   const recentBad = !!form.recent.trim() && (!recentSeconds || recentSeconds < 25 * 60 || recentSeconds > 120 * 60);
-  const goalBad = form.record && !goalSeconds;
-  const input: MakerInput = { dist: form.dist, goal: goalSeconds, mode: form.mode, raceDate: form.raceDate || null, weeks: form.weeks, days: form.days, longDay: form.longDay, level: form.level, recent10k: recentBad ? null : recentSeconds, today };
+  const goalBad = record && !goalSeconds;
+  const input: MakerInput = { dist: form.dist, goal: goalSeconds, mode: form.mode, raceDate: form.raceDate || null, weeks: form.weeks, weekdays: form.weekdays, goals: form.goals, level: form.level, recent10k: recentBad ? null : recentSeconds, today };
   // 짜는 데 1ms도 안 걸려서 값이 바뀔 때마다 그냥 다시 짠다.
-  const result = goalBad ? { ok: false as const, error: "목표 기록을 1:55:00처럼 넣어 주세요" } : makePlan(input);
+  const result = goalBad ? { ok: false as const, error: "목표 기록 예: 1:55:00" } : makePlan(input);
+  const toggleGoal = (key: GoalKey) => {
+    const on = form.goals.includes(key);
+    if (on && form.goals.length === 1) return;
+    const goals = on ? form.goals.filter((item) => item !== key) : [...form.goals, key];
+    set({ goals, ...(key === "race" ? { mode: on ? "period" : "race" } : {}) });
+  };
+  const toggleDay = (day: number) => {
+    const on = form.weekdays.includes(day);
+    set({ weekdays: on ? form.weekdays.filter((item) => item !== day) : [...form.weekdays, day].sort((a, b) => a - b) });
+  };
+  const longDay = form.weekdays.includes(5) ? 5 : form.weekdays.includes(6) ? 6 : form.weekdays[form.weekdays.length - 1];
 
   const range = GOAL_RANGE[form.dist];
   const step = (sign: 1 | -1) => {
@@ -114,22 +139,24 @@ export function PlanMaker({ races }: { races: Record<Dist, RacePick[]> }) {
             </div>
           </Field>
 
-          <Field label="목표">
+          <Field label="목표" sub={`${form.goals.length}/3 · 가입 답`}>
             <div className="pn-chips">
-              <Opt chip on={!form.record} onClick={() => set({ record: false })}>완주</Opt>
-              <Opt chip on={form.record} onClick={() => set({ record: true })}>기록</Opt>
+              {GOALS.map((item) => {
+                const on = form.goals.includes(item.key);
+                return <button key={item.key} type="button" className="ui-chip" aria-pressed={on} disabled={(!on && form.goals.length >= 3) || (on && form.goals.length === 1)} onClick={() => toggleGoal(item.key)}>{item.title}</button>;
+              })}
             </div>
           </Field>
 
-          {form.record && (
+          {record && (
             <Field label="목표 기록" htmlFor={ids.goal} sub={goalSeconds ? `1km ${formatPace(goalSeconds / DIST_KM[form.dist])}` : undefined}>
               <div className="pn-goal">
                 <button type="button" className="pn-step" aria-label="목표 기록 당기기" onClick={() => step(-1)}>−</button>
                 <input id={ids.goal} className="ui-input pn-goal-input num" inputMode="numeric" autoComplete="off" value={form.goal} aria-invalid={goalBad} aria-describedby={`${ids.goal}-now`} onChange={(event) => set({ goal: event.target.value })} />
                 <button type="button" className="pn-step" aria-label="목표 기록 늦추기" onClick={() => step(1)}>+</button>
-                <span className="pn-now" id={`${ids.goal}-now`}>지금 예상 {form.dist === "10K" ? <b className="num">{formatTime(basis)}</b> : <LockedValue>{formatTime(basis)}</LockedValue>}</span>
+                <span className="pn-now" id={`${ids.goal}-now`}>지금 예상 {form.dist === "10K" ? <b className="num">{formatTime(basis)}</b> : <PlanLocked>{formatTime(basis)}</PlanLocked>}</span>
               </div>
-              {goalBad && <p className="pn-err" role="alert">1:55:00이나 49:59처럼 넣어 주세요</p>}
+              {goalBad && <p className="pn-err" role="alert">예: 1:55:00 · 49:59</p>}
             </Field>
           )}
 
@@ -158,12 +185,13 @@ export function PlanMaker({ races }: { races: Record<Dist, RacePick[]> }) {
             </Field>
           )}
 
-          <Field label="일주일에">
-            <div className="pn-chips">{([3, 4, 5, 6] as const).map((days) => <Opt chip key={days} on={form.days === days} onClick={() => set({ days })}>{days}번</Opt>)}</div>
-          </Field>
-
-          <Field label="롱런 요일">
-            <div className="pn-chips">{([5, 6] as const).map((day) => <Opt chip key={day} on={form.longDay === day} onClick={() => set({ longDay: day })}>{DAY_NAMES[day]}요일</Opt>)}</div>
+          <Field label="요일" sub={`주 ${form.weekdays.length}번 · 롱런 ${DAY_NAMES[longDay]}`}>
+            <div className="pn-days">
+              {DAY_NAMES.map((name, day) => {
+                const on = form.weekdays.includes(day);
+                return <button key={name} type="button" className="pn-day" aria-pressed={on} aria-label={`${name}요일`} disabled={(on && form.weekdays.length <= 3) || (!on && form.weekdays.length >= 6)} onClick={() => toggleDay(day)}>{name}</button>;
+              })}
+            </div>
           </Field>
 
           <Field label="지금 실력" htmlFor={ids.recent}>
@@ -173,7 +201,7 @@ export function PlanMaker({ races }: { races: Record<Dist, RacePick[]> }) {
               <input id={ids.recent} className="ui-input num" inputMode="numeric" autoComplete="off" placeholder={formatTime(LEVEL_BASIS_10K[form.level])} value={form.recent} aria-invalid={recentBad} onChange={(event) => set({ recent: event.target.value })} />
               <span className="ui-meta">{form.recent.trim() && !recentBad ? "이 기록으로 계산" : `비우면 ${MAKER_LEVELS[form.level]} 기준 ${formatTime(LEVEL_BASIS_10K[form.level])}`}</span>
             </div>
-            {recentBad && <p className="pn-err" role="alert">25:00~2:00:00 사이로 넣어 주세요</p>}
+            {recentBad && <p className="pn-err" role="alert">25:00~2:00:00 사이</p>}
             {result.ok && <p className="pn-paces"><span data-t="easy">편하게 <b className="num">{result.paces.easy}</b></span><span data-t="tempo">템포 <b className="num">{result.paces.tempo}</b></span><span data-t="int">인터벌 <b className="num">{result.paces.interval}</b></span></p>}
           </Field>
         </Card>
@@ -182,24 +210,24 @@ export function PlanMaker({ races }: { races: Record<Dist, RacePick[]> }) {
           {result.ok ? <Preview plan={result} form={form} onSave={() => setSaving(true)} /> : (
             <Card tone="dark" as="section" className="pn-preview" aria-labelledby="pn-prev-title">
               <p className="pn-kicker">미리 보기</p>
-              <h2 id="pn-prev-title" className="pn-prev-name">아직 못 짰어요</h2>
+              <h2 id="pn-prev-title" className="pn-prev-name">플랜 짜기 전</h2>
               <p className="pn-error" role="status"><IconInfo size={18} />{result.error}</p>
             </Card>
           )}
         </div>
       </div>
 
-      <Modal open={saving} onClose={() => setSaving(false)} title="지금 플랜과 바꿀까요?">
+      <Modal open={saving} onClose={() => setSaving(false)} title="지금 플랜과 바꾸기">
         {result.ok && (
           <div className="pn-swap">
-            <p className="ui-meta">무료 맞춤 플랜은 1개예요</p>
+            <p className="ui-meta">무료 맞춤 플랜 1개</p>
             <ul>
               <li><small>지금</small><b>{previewRunner.plan.name}</b><span className="ui-meta">{previewRunner.plan.week}/{previewRunner.plan.weeks}주</span></li>
               <li><small>새 플랜</small><b>{result.name}</b><span className="ui-meta">{result.weeks.length}주 · {shortDate(result.start)} 시작</span></li>
             </ul>
             <div className="pn-swap-acts">
               <Button onClick={() => setSaving(false)}>그대로 두기</Button>
-              <Button variant="primary" onClick={() => { setSaving(false); toast("미리 보기예요 · 새 로봄 앱에서 저장돼요"); }}>지금 플랜과 바꾸기</Button>
+              <Button variant="primary" onClick={() => { setSaving(false); toast("미리 보기 · 저장은 새 로봄 앱에서"); }}>지금 플랜과 바꾸기</Button>
             </div>
             <p className="pn-swap-more"><A href="/premium/">프리미엄은 플랜 여러 개</A></p>
           </div>
@@ -233,7 +261,7 @@ function Preview({ plan, form, onSave }: { plan: MadePlan; form: Form; onSave: (
       <p className="pn-kicker">미리 보기</p>
       <h2 id="pn-prev-title" className="pn-prev-name">{plan.name}</h2>
       <ul className="pn-tags">
-        <li>주 {plan.perWeek}회</li><li>{days}</li><li>{MAKER_LEVELS[form.level]} · 10K {formatTime(plan.paces.basis)}</li><li>로봄 기본</li>
+        <li>목표 {goalTitles(form.goals)}</li><li>주 {plan.perWeek}회 · {days}</li><li>{MAKER_LEVELS[form.level]} · 10K {formatTime(plan.paces.basis)}</li><li>로봄 기본</li>
       </ul>
       <dl className="pn-stats">
         <div><dt>기간</dt><dd><b className="num">{plan.weeks.length}</b>주</dd></div>
@@ -268,7 +296,7 @@ function Preview({ plan, form, onSave }: { plan: MadePlan; form: Form; onSave: (
         <Button variant="light" href="/premium/">프리미엄 보기</Button>
         <Button variant="primary" onClick={onSave}><IconCheck size={18} />저장하기</Button>
       </div>
-      <p className="pn-foot">미리 보기 · 새 앱이 나오면 저장돼요</p>
+      <p className="pn-foot">미리 보기 · 저장은 새 앱에서</p>
     </Card>
   );
 }

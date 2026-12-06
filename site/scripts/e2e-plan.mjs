@@ -63,7 +63,7 @@ try {
     // 날 바꾸기: 금요일로 → 달력과 오른쪽이 따라간다.
     await page.locator('.pl-acts button:has-text("날 바꾸기")').click();
     await page.locator("#pl-move button").nth(4).click();
-    assert.match(await toastText(page), /금요일로 옮겼어요/);
+    assert.match(await toastText(page), /금요일로 옮김/);
     assert.match(await page.locator(".pl-day-date-h").innerText(), /12월 11일 금/);
     assert.match(await page.locator(".pl-cal tbody tr").nth(4).locator("td button").nth(4).innerText(), /인터벌/);
     // 건너뛰기 → 건너뜀, 다시 넣기.
@@ -112,7 +112,8 @@ try {
     await page.locator('.pn-opt:has-text("기간으로 만들기")').click();
     await page.locator('.pn-chips .ui-chip:has-text("8주")').click();
     assert.equal(await page.locator(".pn-bars > span").count(), 8, `${width}: 8주 막대`);
-    await page.locator('.pn-chips .ui-chip:has-text("5번")').click();
+    // 요일: 월요일을 더하면 주 5번.
+    await page.locator('.pn-day[aria-label="월요일"]').click();
     assert.match(await page.locator(".pn-tags").innerText(), /주 5회/);
     const goal = page.locator(".pn-goal-input");
     await goal.fill("45:00");
@@ -127,11 +128,13 @@ try {
     const today = new Date(Date.now() + 9 * 3_600_000);
     const soon = new Date(today.getTime() + 14 * 86_400_000).toISOString().slice(0, 10);
     await page.locator('input[type="date"]').fill(soon);
-    assert.match(await page.locator(".pn-error").innerText(), /짧아요/);
+    assert.match(await page.locator(".pn-error").innerText(), /이상 필요/);
     await page.locator(".pn-races button").first().click();
     assert.equal(await page.locator(".pn-error").count(), 0, `${width}: 대회 고르면 다시 짬`);
-    // 완주 목표 · 입문.
-    await page.locator('.pn-chips .ui-chip:has-text("완주")').click();
+    // 목표 여러 개: 완주 더하고 기록·대회 빼기 → 완주 · 입문.
+    await page.locator('.pn-chips .ui-chip:text-is("완주")').click();
+    await page.locator('.pn-chips .ui-chip:text-is("기록")').click();
+    await page.locator('.pn-chips .ui-chip:text-is("대회")').click();
     await page.locator('.pn-chips .ui-chip:has-text("입문")').click();
     assert.equal(await name.innerText(), "10K 완주");
     // 모든 주 보기.
@@ -140,9 +143,9 @@ try {
     // 저장: 무료 1/1 → "지금 플랜과 바꾸기" 창 → 미리 보기 토스트.
     await page.locator('.pn-acts button:has-text("저장하기")').click();
     const dialog = page.locator("dialog[open]");
-    assert.match(await dialog.locator("h2").innerText(), /지금 플랜과 바꿀까요/);
+    assert.match(await dialog.locator("h2").innerText(), /지금 플랜과 바꾸기/);
     await dialog.locator('button:has-text("지금 플랜과 바꾸기")').click();
-    assert.match(await toastText(page), /미리 보기예요/);
+    assert.match(await toastText(page), /저장은 새 로봄 앱에서/);
     assert.equal(await noOverflow(page), true, `${width}: /plan/new 가로 스크롤`);
     if (width !== 834) await axe(page, `/plan/new ${width}`);
 

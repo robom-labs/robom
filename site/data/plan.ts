@@ -1,5 +1,6 @@
 // 플랜 화면 미리 보기 자료: 예시 러너 피리의 "10K 50분 깨기" 10주 플랜(디자인 보드 PcPlan 과 같은 숫자).
 // 진짜 회원 자료가 아니다. 새 앱이 나오면 로그인한 사람의 플랜으로 바뀐다. 이름·주차·내 대회는 preview-runner 를 따른다.
+import type { GoalKey } from "./plan-maker";
 import { previewRunner } from "./preview-runner";
 
 export const DAY_NAMES = ["월", "화", "수", "목", "금", "토", "일"] as const;
@@ -84,14 +85,14 @@ export const KIND_FEEL: Record<RunKind, [string, string]> = { easy: ["편하게"
 export const KIND_HR: Record<RunKind, number> = { easy: 128, rec: 121, long: 134, jog: 118, tempo: 158, rp: 162, int: 171, test: 176 };
 
 export const COACH: Record<RunKind, string> = {
-  easy: "오늘은 다리를 쉬게 하는 날이에요. 느릴수록 잘하는 거예요.",
-  rec: "쉬는 것도 훈련이에요. 숨이 편한 만큼만 가요.",
-  long: "이번 주 가장 긴 날이에요. 말할 수 있는 속도로, 오래 버티는 힘을 쌓아요.",
-  jog: "대회 주예요. 다리만 깨우고 힘은 아껴 둬요.",
-  tempo: "10K 50분의 열쇠예요. 버틸 만한 빠르기를 오래 끌고 가요.",
-  rp: "목표 속도 5:00을 몸에 익히는 날이에요. 첫 1km는 여유 있게 가요.",
-  int: "숨이 턱까지 차는 날이에요. 횟수보다 고른 속도가 먼저예요.",
-  test: "10주를 확인하는 날이에요. 첫 1km를 5:05로 참으면 50분이 깨져요.",
+  easy: "느릴수록 잘하는 날 · 다리 쉬기",
+  rec: "숨이 편한 만큼만 · 쉬는 것도 훈련",
+  long: "이번 주 가장 긴 날 · 말할 수 있는 속도로 오래",
+  jog: "대회 주 · 다리만 깨우고 힘은 아끼기",
+  tempo: "10K 50분의 열쇠 · 버틸 만한 빠르기로 오래",
+  rp: "목표 속도 5:00 익히기 · 첫 1km는 여유 있게",
+  int: "숨이 턱까지 · 횟수보다 고른 속도",
+  test: "10주 확인 · 첫 1km 5:05로 참으면 50분 깨기",
 };
 
 export const mmss = (seconds: number) => { const value = Math.round(seconds); return `${Math.floor(value / 60)}:${String(value % 60).padStart(2, "0")}`; };
@@ -187,5 +188,35 @@ const GYM_ROWS: [string, number, number, number, number, number][] = [
 /** 헬스 프로그램: 기본 6개는 무료, 나머지는 프리미엄(사전 체험으로 3개). */
 export const GYM_GALLERY: readonly GymPlan[] = GYM_ROWS.map(([name, weeks, perWeek, minutes, min, max], index) => ({ name, weeks, perWeek, minutes, min, max, free: index < 6 }));
 export const RECOMMENDED = ["5K 첫 완주", "10K 60분 깨기", "10K 50분 깨기", "하프 2시간 깨기", "하프 1:55 깨기", "풀 첫 완주", "풀 서브 4"] as const;
+
+/** 예시 러너의 가입 답(질문 3개, MASTER_PLAN §15-3): 목표 기록·대회 · 실력 중급(10K 52:10) · 화·목·토·일. 미리 보기 값. */
+export const PREVIEW_ANSWERS: { goals: GoalKey[]; level: number; weekdays: number[] } = { goals: ["record", "race"], level: MY_LEVEL, weekdays: [1, 3, 5, 6] };
+
+const hasTime = (name: string) => /\d+:\d+|\d+분 깨기|\d+시간 깨기|서브 \d/.test(name);
+const fits = (plan: GalleryPlan, level: number) => level >= plan.min && level <= plan.max;
+const MY_RACE_GROUP: GalleryGroup = previewRunner.myRace.distance === "하프" ? "하프" : previewRunner.myRace.distance === "풀" ? "풀" : "10K";
+
+/** 목표별 추천: 고른 목표 순서대로 맞는 플랜을 모으고(같은 주 횟수 먼저), 모자라면 기본 추천으로 채운다. */
+export function recommendFor(goals: readonly GoalKey[], level: number, perWeek: number) {
+  const byWeek = (list: GalleryPlan[]) => [...list].sort((a, b) => Math.abs(a.perWeek - perWeek) - Math.abs(b.perWeek - perWeek));
+  const match: Record<GoalKey, (plan: GalleryPlan) => boolean> = {
+    race: (plan) => plan.group === MY_RACE_GROUP && fits(plan, level),
+    record: (plan) => plan.group !== "평소" && hasTime(plan.name) && fits(plan, level),
+    finish: (plan) => /완주/.test(plan.name) && plan.min <= level,
+    health: (plan) => plan.group === "평소" && !/체중|트레일|회복/.test(plan.name),
+    diet: (plan) => /체중/.test(plan.name),
+  };
+  const picked: { plan: GalleryPlan; goal: GoalKey | null }[] = [];
+  const add = (plan: GalleryPlan, goal: GoalKey | null) => { if (picked.length < 7 && !picked.some((item) => item.plan === plan)) picked.push({ plan, goal }); };
+  for (const goal of goals) {
+    const list = byWeek(GALLERY.filter(match[goal]));
+    // 대회: 내 대회 목표 기록과 같은 플랜을 맨 앞에.
+    if (goal === "race") list.sort((a, b) => Number(b.name.includes(previewRunner.myRace.goal.slice(0, 4))) - Number(a.name.includes(previewRunner.myRace.goal.slice(0, 4))));
+    list.slice(0, goals.length === 1 ? 7 : 4).forEach((plan) => add(plan, goal));
+  }
+  for (const name of RECOMMENDED) add(GALLERY.find((plan) => plan.name === name)!, null);
+  const gym = goals.includes("diet") ? GYM_GALLERY.find((plan) => plan.name === "러너 엉덩이 6주")! : GYM_GALLERY[0];
+  return { runs: picked, gym };
+}
 
 export const levelRange = (min: number, max: number) => (min === 0 && max === 5 ? "모든 등급" : min === max ? LEVELS[min] : `${LEVELS[min]}–${LEVELS[max]}`);
