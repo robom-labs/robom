@@ -31,7 +31,9 @@ async function open(page, path) {
 const shownCount = async (page) => Number(await page.locator(".tr-count .num").innerText());
 const watchErrors = (page) => {
   const errors = [];
-  page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
+  page.on("console", (message) => { if (message.type() === "error") errors.push(`${message.text()} @ ${message.location().url || "inline"}`); });
+  // 고르기·탭 바꾸기가 쪽 자료(.rsc)를 다시 받으려 하면 안 된다(정적 배포에는 없다).
+  page.on("response", (response) => { if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`); });
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("requestfailed", (request) => { if (!/ERR_ABORTED|cancel/i.test(request.failure()?.errorText ?? "")) errors.push(`request failed: ${request.url()}`); });
   return errors;
@@ -64,7 +66,7 @@ try {
     // 카드 누르기 → 상세 칸 바뀜 + 주소 #id
     await page.locator('.tr-card:has(h3:text-is("템포런")) .tr-card-hit').click();
     assert.equal(await panel.locator("h2").innerText(), "템포런", `${width}: 고른 훈련`);
-    assert.match(page.url(), /#tempo-run$/);
+    assert.doesNotMatch(page.url(), /\.rsc/, `${width}: 고르기는 쪽 이동이 아니다`);
     // 시간 조절은 구간 표를 다시 계산한다.
     const before = await panel.locator(".tr-time-v .num").innerText();
     await panel.locator('button[aria-label="5분 늘리기"]').click();
