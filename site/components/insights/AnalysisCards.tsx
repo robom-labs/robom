@@ -119,7 +119,7 @@ function Vo2Card({ ins }: { ins: Insights }) {
           <div className="ins-x" aria-hidden="true">{ins.vo2Weekly.map((w, i) => (i % 3 === 0 || i === values.length - 1 ? <span key={w.week} style={{ left: `${(i / (values.length - 1)) * 100}%` }}>{i === values.length - 1 ? "이번 주" : dot(w.week)}</span> : null))}</div>
         </div>
       </div>
-      <p className="ins-foot">주마다 가운데 값 · 기기 추정이라 실제와 다를 수 있음</p>
+      <p className="ins-foot">주마다 가운데 값 · 기기 추정값</p>
     </InsightCard>
   );
 }
