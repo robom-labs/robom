@@ -93,3 +93,5 @@
 
 /* 닫힌 답은 그리지 않는다(브라우저가 닫힌 <details> 안을 자리만 남겨 두면 글자 겹침 검사에 잡힌다). */
 .hp-faq .ui-acc:not([open]) > .ui-acc-body { display: none; }
+
+.hp-faq, .hp-more { text-wrap: pretty; }

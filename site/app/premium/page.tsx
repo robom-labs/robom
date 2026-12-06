@@ -28,10 +28,10 @@ export const metadata: Metadata = pageMeta({
 
 /** 사전 체험 · 남은 개수(히어로 오른쪽). 웹에는 계정이 없어 처음 개수 그대로 보인다. 개수는 새 앱이 센다. */
 const TASTE_LEFT: { name: string; sub: string; left: number; total: number; unit: string }[] = [
-  { name: "프리미엄 훈련", sub: "라이브러리에서 골라 열기", left: TASTE_LIMIT, total: TASTE_LIMIT, unit: "개" },
-  { name: "대회 맞춤 플랜", sub: `예: ${previewRunner.myRace.name} ${previewRunner.myRace.distance}`, left: 1, total: 1, unit: "개" },
-  { name: "페이스 코칭·지난번의 나", sub: "달리는 중 목소리 코칭", left: 5, total: 5, unit: "번" },
-  { name: "헬스 프로그램 더 열기", sub: "기본 6개 + 3개", left: 3, total: 3, unit: "개" },
+  { name: "프리미엄 훈련", sub: "골라 열기", left: TASTE_LIMIT, total: TASTE_LIMIT, unit: "개" },
+  { name: "대회 맞춤 플랜", sub: `${previewRunner.myRace.name} ${previewRunner.myRace.distance}`, left: 1, total: 1, unit: "개" },
+  { name: "페이스 코칭", sub: "지난번의 나 포함", left: 5, total: 5, unit: "번" },
+  { name: "헬스 프로그램", sub: "기본 6 + 3개", left: 3, total: 3, unit: "개" },
 ];
 const TASTE_OPEN = ["달·해 분석 전체 기간", "대회 기록 예측 전부", "무리 신호·심박 구간", "코치 목소리 한결", "공유 카드 2종 더", "광고 없음"];
 
@@ -110,8 +110,10 @@ export default function PremiumPage() {
             {TASTE_LEFT.map((item) => (
               <li key={item.name}>
                 <div><b>{item.name}</b><small>{item.sub}</small></div>
-                <span className="pm-dots" aria-hidden="true">{Array.from({ length: item.total }, (_, index) => <i key={index} data-on={index < item.left || undefined} />)}</span>
-                <p><span className="num">{item.left}</span>/{item.total}<small>{item.unit} 남음</small></p>
+                <div className="pm-left-n">
+                  <span className="pm-dots" aria-hidden="true">{Array.from({ length: item.total }, (_, index) => <i key={index} data-on={index < item.left || undefined} />)}</span>
+                  <p><span className="num">{item.left}</span>/{item.total}<small>{item.unit} 남음</small></p>
+                </div>
               </li>
             ))}
           </ul>

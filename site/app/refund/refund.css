@@ -12,3 +12,5 @@
   .doc-actions .ui-btn { flex: 1 1 auto; }
   .doc-actions .ui-btn--primary { flex-basis: 100%; }
 }
+
+.doc { text-wrap: pretty; }

@@ -3,7 +3,7 @@
 .nf-box { display: grid; justify-items: center; width: min(600px, 100%); padding: 40px 32px 34px; border-radius: 28px; background: #fff; box-shadow: var(--shadow); text-align: center; }
 .nf-art { position: relative; width: min(360px, 100%); }
 .nf-art .num { display: block; color: var(--navy); font-size: 140px; letter-spacing: -.01em; line-height: .95; }
-.nf-art svg { position: absolute; inset: 8% -4% auto; width: 108%; height: 84%; overflow: visible; }
+.nf-art svg { pointer-events: none; position: absolute; inset: 8% -4% auto; width: 108%; height: 84%; overflow: visible; }
 .nf-art path { fill: none; stroke: var(--coral); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 7 9; vector-effect: non-scaling-stroke; }
 .nf-art circle { fill: var(--coral); }
 .nf-box h1 { margin-top: 18px; font-size: 30px; letter-spacing: -.04em; }
@@ -22,3 +22,5 @@
   .nf-go { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
   .nf-go .ui-btn--primary { grid-column: 1 / -1; order: -1; }
 }
+
+.nf-box { text-wrap: pretty; }

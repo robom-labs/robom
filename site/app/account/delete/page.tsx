@@ -54,7 +54,8 @@ export default function AccountDeletePage() {
           <ul className="dots">
             <li>탈퇴 뒤 30일 보관 → 완전 삭제</li>
             <li>30일 안 다시 로그인하면 되돌리기</li>
-            <li>프리미엄 구독 해지는 따로: 구글 플레이 › 정기 결제</li>
+            <li>프리미엄 구독 해지는 따로</li>
+            <li>해지: 구글 플레이 › 정기 결제</li>
           </ul>
         </section>
 

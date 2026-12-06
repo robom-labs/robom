@@ -35,7 +35,8 @@ export default function RefundPage() {
           <ul className="dots">
             <li>프리미엄 월 · 연 · 평생 같은 기준</li>
             <li>평생 환불은 창립 러너 번호 반납</li>
-            <li>환불되면 프리미엄 꺼짐 · 기록·레벨·배지 그대로</li>
+            <li>환불되면 프리미엄 꺼짐</li>
+            <li>기록·레벨·배지는 그대로</li>
           </ul>
         </section>
 
@@ -54,7 +55,8 @@ export default function RefundPage() {
           <ul className="dots">
             <li>환불 없음 · 해지하면 다음 결제만 멈춤</li>
             <li>낸 기간 끝까지 프리미엄 그대로</li>
-            <li>해지: 구글 플레이 › 정기 결제 · 평생은 자동 결제 없음</li>
+            <li>해지: 구글 플레이 › 정기 결제</li>
+            <li>평생은 자동 결제 없음</li>
           </ul>
         </section>
 

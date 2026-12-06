@@ -114,8 +114,14 @@ main.sh-page--bleed:has(> .pl) { padding: 0; }
 
 .pl-map:has(.wmap[data-engine="naver"]) .pl-panel { bottom: 40px; }
 
+/* 넓은 화면: 목록은 쪽과 함께 내려가고, 지도는 화면 높이로 붙어 따라온다(목록 칸 안 따로 스크롤 없음 → 잘린 글자 없음). */
 @media (min-width: 768px) {
-  .pl { height: calc(100vh - var(--top-h)); height: calc(100dvh - var(--top-h)); min-height: 640px; }
+  .pl-body { align-items: start; }
+  .pl-pane { min-height: calc(100dvh - var(--top-h)); }
+  .pl-item { scroll-margin-top: calc(var(--top-h) + 180px); }
+  .pl-tools { position: sticky; top: var(--top-h); z-index: 3; background: var(--bg); }
+  .pl-scroll { overflow: visible; }
+  .pl-map { position: sticky; top: var(--top-h); height: calc(100vh - var(--top-h)); height: calc(100dvh - var(--top-h)); min-height: 560px; }
 }
 @media (prefers-reduced-motion: no-preference) { .pl-scroll { scroll-behavior: smooth; } }
 
@@ -202,3 +208,5 @@ main.sh-page--bleed:has(> .pl) { padding: 0; }
   .pl-head-btn { padding: 0 12px; }
   .pl-head-btn svg { display: none; }
 }
+
+.pl, .pl-r-group { text-wrap: pretty; }

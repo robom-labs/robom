@@ -11,3 +11,5 @@
   .ad-list { grid-template-columns: 1fr; }
   .doc-actions .ui-btn { width: 100%; }
 }
+
+.doc { text-wrap: pretty; }

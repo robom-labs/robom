@@ -40,7 +40,7 @@ export default function HelpPage() {
         <Card className="col-5 col-md-12 hp-refund" as="section" id="refund" aria-labelledby="hp-refund">
           <div className="hp-card-head">
             <span className="hp-ic hp-ic--green" aria-hidden="true"><IconRefund size={22} /></span>
-            <div><CardTitle id="hp-refund" as="h2">환불 안내</CardTitle><p className="ui-meta">{REFUND_PROMISE} · 월·연·평생 모두</p></div>
+            <div><CardTitle id="hp-refund" as="h2">환불 안내</CardTitle><p className="ui-meta">{REFUND_PROMISE} · 월·연·평생</p></div>
           </div>
           <ol className="hp-steps">
             <li><b>48시간 안</b><span>Google Play 주문 내역에서 바로</span></li>
