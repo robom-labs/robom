@@ -28,26 +28,20 @@ const viewports = [
   [320, 568], [360, 800], [375, 667], [390, 844], [412, 915], [430, 932], [768, 1024], [1024, 768], [1280, 800], [1440, 1000], [1920, 1080],
 ];
 
-// 날씨는 바깥 서비스라 시험에서는 정해 둔 예보로 답한다(성공 화면), 따로 실패 화면도 본다.
-function weatherFixture(url) {
+// 날씨는 빌드 때 받은 기상청 예보 파일(/weather-data/kma/<nx>-<ny>.json)을 읽는다. 시험에서는 정해 둔 예보로 답한다(성공 화면), 따로 실패·준비 중 화면도 본다.
+const KMA_FILE = /\/weather-data\/kma\/\d+-\d+\.json$/;
+function weatherFixture() {
   const base = new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10);
   const next = new Date(Date.now() + 33 * 3_600_000).toISOString().slice(0, 10);
-  const time = [base, next].flatMap((day) => Array.from({ length: 24 }, (_, hour) => `${day}T${String(hour).padStart(2, "0")}:00`));
-  const fill = (make) => time.map((_, index) => make(index % 24));
-  if (url.includes("air-quality")) return { hourly: { time, pm2_5: fill(() => 12) } };
-  return {
-    hourly: {
-      time,
-      temperature_2m: fill((hour) => 4 + Math.round(6 * Math.sin(((hour - 8) / 24) * Math.PI * 2))),
-      apparent_temperature: fill((hour) => 2 + Math.round(6 * Math.sin(((hour - 8) / 24) * Math.PI * 2))),
-      relative_humidity_2m: fill(() => 55), dew_point_2m: fill(() => -3), precipitation_probability: fill(() => 0), precipitation: fill(() => 0),
-      wind_speed_10m: fill(() => 2), uv_index: fill(() => 1), weather_code: fill(() => 1),
-    },
-    daily: { sunrise: [`${base}T07:30`, `${next}T07:31`], sunset: [`${base}T17:15`, `${next}T17:15`] },
-  };
+  const wave = (hour) => Math.round(6 * Math.sin(((hour - 8) / 24) * Math.PI * 2));
+  const hours = [base, next].flatMap((day) => Array.from({ length: 24 }, (_, hour) => ({
+    time: `${day}T${String(hour).padStart(2, "0")}:00`, hour, temp: 4 + wave(hour), feel: 2 + wave(hour), humidity: 55, dew: -3,
+    pop: 0, rain: 0, wind: 2, uv: 1, code: 1, pm25: 12, light: hour >= 8 && hour <= 17,
+  })));
+  return { v: 1, provider: "kma", base: `${base}T05:00+09:00`, fetchedAt: Date.now(), grid: { nx: 60, ny: 127 }, hours };
 }
 async function stubWeather(context) {
-  await context.route(/open-meteo\.com/, (route) => route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(weatherFixture(route.request().url())) }));
+  await context.route(KMA_FILE, (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(weatherFixture()) }));
 }
 
 const noOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
@@ -83,8 +77,8 @@ try {
     // 다음 쪽으로 넘어가면서 브라우저가 스스로 끊은 미리 받기(취소)는 실패가 아니다. 404·연결 실패 같은 진짜 실패만 모은다.
     const cancelled = (request) => /ERR_ABORTED|cancell?ed|NS_BINDING_ABORTED/i.test(request.failure()?.errorText ?? "");
     page.on("requestfailed", (request) => { if (!isExternal(request.url()) && !cancelled(request)) errors.push(`request failed: ${request.url()} · ${request.failure()?.errorText ?? "unknown"}`); });
-    // 사이트는 바깥 주소(글꼴·아이콘·분석)를 스스로 부르지 않는다. 날씨 제공처만 예외다.
-    page.on("request", (request) => { const url = request.url(); if (/^https?:/.test(url) && !url.startsWith(baseUrl) && !/open-meteo\.com/.test(url) && request.resourceType() !== "document") errors.push(`external request: ${url}`); });
+    // 사이트는 바깥 주소(글꼴·아이콘·분석·날씨)를 스스로 부르지 않는다. 날씨도 빌드 때 받은 같은 사이트의 파일이다(운영에서는 Open-Meteo 를 부르지 않는다).
+    page.on("request", (request) => { const url = request.url(); if (/^https?:/.test(url) && !url.startsWith(baseUrl) && request.resourceType() !== "document") errors.push(`external request: ${url}`); });
     await page.addInitScript(() => {
       window.__robomVitals = { lcp: 0, cls: 0, inp: 0 };
       try { new PerformanceObserver((list) => { const entries = list.getEntries(); window.__robomVitals.lcp = entries.at(-1)?.startTime ?? 0; }).observe({ type: "largest-contentful-paint", buffered: true }); } catch { /* 미지원 */ }
@@ -341,7 +335,7 @@ try {
   // ── 날씨를 못 받아도 화면은 조용히 안내만 한다 ──
   {
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
-    await context.route(/open-meteo\.com/, (route) => route.fulfill({ status: 503, body: "" }));
+    await context.route(KMA_FILE, (route) => route.fulfill({ status: 503, body: "" }));
     const page = await context.newPage();
     const pageErrors = [];
     page.on("pageerror", (error) => pageErrors.push(error.message));
@@ -351,6 +345,28 @@ try {
     await open(page, "/races/");
     await page.waitForFunction(() => document.querySelector(".sh-wx")?.textContent?.includes("날씨를 못 불러왔어요"));
     assert.deepEqual(pageErrors, [], "날씨 실패 때 화면 오류 없음");
+    await context.close();
+  }
+
+  // ── 기상청 예보 파일이 아직 없으면(404) "날씨 준비 중", 운영 빌드는 Open-Meteo 로 대신하지 않는다 ──
+  {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
+    await context.route(KMA_FILE, (route) => route.fulfill({ status: 404, body: "" }));
+    const page = await context.newPage();
+    const pageErrors = [];
+    const fallbackCalls = [];
+    page.on("pageerror", (error) => pageErrors.push(error.message));
+    page.on("request", (request) => { if (/open-meteo\.com/.test(request.url())) fallbackCalls.push(request.url()); });
+    await open(page, "/");
+    await page.waitForFunction(() => document.querySelector(".ld-score-line")?.textContent?.includes("날씨 준비 중"));
+    assert.equal(await page.locator(".ld-score-line button").count(), 0, "준비 중에는 다시 시도 버튼 없음");
+    await open(page, "/today/");
+    await page.waitForFunction(() => document.querySelector(".td-fail")?.textContent?.includes("날씨 준비 중"));
+    assert.equal(await page.locator(".td-fail button").count(), 0, "오늘: 준비 중에는 다시 시도 버튼 없음");
+    await open(page, "/races/");
+    await page.waitForFunction(() => document.querySelector(".sh-wx")?.textContent?.includes("날씨 준비 중"));
+    assert.deepEqual(fallbackCalls, [], "운영 빌드는 Open-Meteo 를 부르지 않는다");
+    assert.deepEqual(pageErrors, [], "날씨 준비 중 때 화면 오류 없음");
     await context.close();
   }
 

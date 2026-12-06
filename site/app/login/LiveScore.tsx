@@ -3,13 +3,13 @@
 import { OverlayButton } from "@/components/shell";
 import { useRegion } from "@/lib/region-store";
 import { bestWindow } from "@/lib/score";
-import { useWeather } from "@/lib/use-weather";
+import { useWeather, weatherFailText } from "@/lib/use-weather";
 
 export function LiveScore() {
   const region = useRegion();
   const weather = useWeather(region);
   const view = weather.status === "ready" ? weather.view : null;
-  const state = weather.status === "error" ? "날씨를 못 불러왔어요" : view ? `${view.now.level.word} · ${view.now.level.say}` : "날씨 보는 중";
+  const state = weather.status === "error" ? weatherFailText(weather, "날씨를 못 불러왔어요") : view ? `${view.now.level.word} · ${view.now.level.say}` : "날씨 보는 중";
   return (
     <div className="lg-live" aria-live="polite" aria-busy={weather.status === "loading"}>
       <p className="lg-live-head">

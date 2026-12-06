@@ -3,7 +3,7 @@
 // 오늘 안에 비가 오면 파란 비 칩("비 오후 3시부터")을 함께 보여 준다.
 import { useRegion } from "@/lib/region-store";
 import { rainAhead } from "@/lib/score";
-import { useWeather } from "@/lib/use-weather";
+import { useWeather, weatherFailText } from "@/lib/use-weather";
 import { UtilIcon } from "../nav-icons";
 import { openOverlay } from "./overlay-bus";
 
@@ -27,7 +27,7 @@ export function RegionPill() {
           <span className="sc" data-lv={now.level.key}><small>러닝 점수</small><b>{now.score}</b>점</span>
         </>
       ) : (
-        <em>{weather.status === "error" ? "날씨를 못 불러왔어요" : "날씨 보는 중"}</em>
+        <em>{weather.status === "error" ? weatherFailText(weather, "날씨를 못 불러왔어요") : "날씨 보는 중"}</em>
       )}
     </button>
   );

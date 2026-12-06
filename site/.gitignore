@@ -43,3 +43,6 @@ next-env.d.ts
 /robom-*.png
 /.openai-artifacts/
 /tmp/
+
+# 빌드 때 받는 기상청 예보(scripts/kma-forecast.mjs) — 저장소에 넣지 않는다
+/public/weather-data/
