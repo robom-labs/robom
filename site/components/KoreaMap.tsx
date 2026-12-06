@@ -322,6 +322,12 @@ export function KoreaMap({
   }, [interactive, wheel, controls, hasHome, zoomBy, panBy, setUser]);
   useEffect(() => { uxRef.current?.setInset({ top: padTop, right: padRight, bottom: padBottom, left: padLeft }); }, [padTop, padRight, padBottom, padLeft]);
   useEffect(() => { uxRef.current?.refresh(); }, [view]);
+  // 축척 막대는 아래 출처 글 위에(출처 글 높이는 폭 따라 1~2줄).
+  useEffect(() => {
+    const credit = figureRef.current?.querySelector<HTMLElement>(".kmap-credit");
+    const visible = credit && credit.getClientRects().length > 0;
+    figureRef.current?.style.setProperty("--kmap-credit-h", visible ? `${credit.offsetHeight + 8}px` : "0px");
+  }, [size]);
 
   // 지도가 멈추면 자리·범위를 알린다(목록이 지도 안 장소로 따라 바뀌게, 주소에 저장).
   const onViewRef = useRef(onView);

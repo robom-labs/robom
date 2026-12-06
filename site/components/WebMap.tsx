@@ -463,8 +463,12 @@ export function WebMap({
   const jumpTo = useCallback((id: LayerId, viewNow: MapView) => {
     const want = layerZoomTarget(id, viewNow.zoom);
     if (want === null) return;
-    const pin = pins.find((item) => item.id === selectedId);
-    const center = pin ?? viewNow;
+    // 가운데: 고른 장소, 없으면 지금 가운데에서 가장 가까운 장소(빈 산·바다로 당기지 않게).
+    const near = pins.filter((item) => !item.count).reduce<MapPin | null>((best, item) => {
+      const d = (item.lat - viewNow.lat) ** 2 + ((item.lng - viewNow.lng) * 0.8) ** 2;
+      return !best || d < (best.lat - viewNow.lat) ** 2 + ((best.lng - viewNow.lng) * 0.8) ** 2 ? item : best;
+    }, null);
+    const center = pins.find((item) => item.id === selectedId) ?? near ?? viewNow;
     setJump({ base: latestRef.current.baseKey, frame: { key: `layer:${id}:${Date.now()}`, view: { lat: center.lat, lng: center.lng, zoom: want } } });
   }, [pins, selectedId]);
   // 지도가 아직 멈추지 않아 자리를 모를 때 누르면, 멈춘 뒤에 당긴다.

@@ -253,7 +253,7 @@ export function PlacesBrowser() {
               </ul>
             ) : (
               <EmptyState icon={<IconPlaces size={28} />} title="조건 하나를 빼 볼까요?" action={widen && <Button onClick={widen.run}>{widen.label}</Button>}>
-                {scope} · {query.trim() ? `‘${query.trim()}’ · ` : ""}맞는 곳 없음
+                {mapState ? "지도 안" : scope} · {query.trim() ? `‘${query.trim()}’ · ` : ""}맞는 곳 없음
               </EmptyState>
             )}
             <div className="pl-foot">
