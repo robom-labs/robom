@@ -107,7 +107,7 @@ export function TodayScreen() {
         <SkyScene kind={kind === "wait" ? "day" : kind} seed={seedOf(region.key)} tower={region.sido === "서울"} />
         <div className="td-hero-l">
           <div className="td-hero-top">
-            <span className="sky-chip"><i style={{ background: view ? (kind === "rain" ? "#8fb3ff" : GRADE[view.now.level.key].c) : "#c3cbd6" }} />{view ? <>{clock ? clockLabel(clock.hour, clock.minute) : hourLabel(view.now.hour)}<s />{skyWord(view.now.code)}</> : "날씨 보는 중"}</span>
+            <span className="sky-chip"><i style={{ background: view ? (kind === "rain" ? "#8fb3ff" : GRADE[view.now.level.key].c) : "#c3cbd6" }} />{view ? <>{clock ? clockLabel(clock.hour, clock.minute) : hourLabel(view.now.hour)}<s />{skyWord(view.now.code)}</> : weather.status === "error" ? weatherFailText(weather, "날씨를 못 불러왔어요") : "날씨 보는 중"}</span>
             {view && <span className="sky-chip"><span>체감</span><span className="num">{Math.round(view.now.feel)}°</span><span>기온 {Math.round(view.now.temp)}°</span></span>}
           </div>
           <ScoreGauge score={view?.now.score ?? null} levelKey={view?.now.level.key ?? "rest"} id="td-gauge" />

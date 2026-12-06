@@ -362,6 +362,7 @@ try {
     assert.equal(await page.locator(".ld-score-line button").count(), 0, "준비 중에는 다시 시도 버튼 없음");
     await open(page, "/today/");
     await page.waitForFunction(() => document.querySelector(".td-fail")?.textContent?.includes("날씨 준비 중"));
+    assert.doesNotMatch(await page.locator(".sky-chip").first().innerText(), /보는 중/, "오늘: 준비 중인데 '보는 중'으로 남지 않는다");
     assert.equal(await page.locator(".td-fail button").count(), 0, "오늘: 준비 중에는 다시 시도 버튼 없음");
     await open(page, "/races/");
     await page.waitForFunction(() => document.querySelector(".sh-wx")?.textContent?.includes("날씨 준비 중"));
