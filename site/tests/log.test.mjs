@@ -44,7 +44,7 @@ test("기록 목록은 미리 보기 띠·요약·히트맵·거르기·표·연
   const text = textOf(html);
   assert.match(html, /<meta name="robots" content="noindex, follow"/);
   assert.match(visible, /class="sh-preview"/);
-  assert.match(text, /새 앱이 나오면 내 기록으로 바뀌어요/);
+  assert.match(text, /새 앱 출시 뒤 내 기록으로 전환/);
   assert.equal(count(visible, "<h1"), 1);
   // 위 띠: 12월 12.2km · 2회 · 6:09, 올해 1,284km · 186회(보드 이야기와 같은 숫자)
   for (const value of ["12월 거리", "12.2", "107.4", "12월 달린 횟수", "12월 평균 페이스", "6:09", "2026 누적", "1,284", "186회"]) assert.ok(text.includes(value), `요약 ${value}`);

@@ -104,7 +104,7 @@ try {
     assert.equal((await page.locator("body").innerText()).includes("must-not-render"), false);
     await go(page, "/today/");
     await page.waitForSelector(".sh-preview");
-    assert.match(await page.locator(".sh-preview").innerText(), /새 앱이 나오면 내 기록으로 바뀌어요/);
+    assert.match(await page.locator(".sh-preview").innerText(), /새 앱 출시 뒤 내 기록으로 전환/);
     assert.deepEqual(errors, [], `${width}: 콘솔 오류`);
     await ctx.close();
   }

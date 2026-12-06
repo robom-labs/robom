@@ -29,7 +29,7 @@ test("모임: 미리 보기 틀, 내 동네 → 가까운 곳 → 전국, 산호
   const text = textOf(html);
   assert.match(html, /<meta name="robots" content="noindex, follow"/);
   assert.match(visible, /class="sh-preview"/);
-  assert.match(text, /새 앱이 나오면 내 기록으로 바뀌어요/);
+  assert.match(text, /새 앱 출시 뒤 내 기록으로 전환/);
   assert.match(visible, /<h1[^>]*>모임<\/h1>/);
   assert.equal(count(visible, "<h1"), 1);
   assert.match(text, /서울 마포구 · 이번 주 내 동네 정모 4 · 내 톡방 2 · 안 읽은 톡 16/);

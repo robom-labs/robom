@@ -42,7 +42,7 @@ for (const path of ["/me/", "/settings/"]) {
   test(`${path} 미리 보기 띠·문구 규칙`, async () => {
     const { html, visible, main } = await page(path);
     assert.match(visible, /class="sh-preview"/);
-    assert.match(visible, /새 앱이 나오면 내 기록으로 바뀌어요/);
+    assert.match(visible, /새 앱 출시 뒤 내 기록으로 전환/);
     assert.match(html, /<meta name="robots" content="noindex, follow"/);
     for (const banned of ["가오픈", "맛보기", "곧 열려요", "무료 체험", "파일 올리기", "1월 오픈"]) assert.ok(!main.includes(banned), `${path}: "${banned}"`);
     assert.equal(count(main, "<h1"), 1, `${path}: h1 하나`);

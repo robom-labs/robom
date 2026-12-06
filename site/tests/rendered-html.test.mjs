@@ -247,7 +247,7 @@ test("회원 화면은 미리 보기 띠와 함께 틀 안에서 열리고 검�
     const html = await response.text();
     const visible = visibleHtml(html);
     assert.match(visible, /class="sh-preview"/, `${path}: 미리 보기 띠`);
-    assert.match(visible, /새 앱이 나오면 내 기록으로 바뀌어요/, path);
+    assert.match(visible, /새 앱 출시 뒤 내 기록으로 전환/, path);
     assert.match(visible, /class="sh-side"/, `${path}: 왼쪽 메뉴`);
     assert.match(visible, /class="sh-tabs"/, `${path}: 아래 탭`);
     assert.equal(countOccurrences(visible, 'aria-current="page"') >= 1, true, `${path}: 지금 메뉴 표시`);
