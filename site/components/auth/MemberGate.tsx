@@ -1,0 +1,135 @@
+"use client";
+// 회원 화면 문지기(R5 §4-7). AppShell 이 미리 보기 화면을 이걸로 감싼다.
+// - 손님·로그인 준비 중: 지금 미리 보기 그대로(children).
+// - 로그인 + 가입 덜 마침: 빠진 단계로 보낸다.
+// - 로그인 + 가입 마침: 예시 자료(피리)를 숨기고 내 자료 또는 빈 상태·첫 방문 모습을 보여 준다. 예시 숫자는 회원에게 보이지 않는다.
+import { useEffect } from "react";
+import { TodayScore } from "@/app/today/TodayScore";
+import { IconArrowRight, IconCheck, IconLog, IconMe, IconMeet, IconPlan } from "@/components/icons";
+import type { NavKey } from "@/components/shell/nav";
+import { Button, Card, Chip, EmptyState, PageHeader } from "@/components/ui";
+import { WEEKDAYS } from "@/data/welcome-plan";
+import type { MemberToday as MemberData } from "@/lib/auth";
+import { useMemberView } from "./member";
+
+/** 회원이면 내 자료로 바꾸는 화면. 여기 없는 화면(훈련법·설정)은 원래 내용을 그대로 두고 미리 보기 띠만 사라진다. */
+const SWAP: readonly NavKey[] = ["today", "log", "plan", "me", "meet"];
+
+type Session = { date: string; day: number; title: string; minutes: number; detail: string };
+function sessionsOf(data: MemberData): Session[] {
+  const plan = data.plan?.plan as { week1?: Session[] } | undefined;
+  return Array.isArray(plan?.week1) ? plan!.week1 : [];
+}
+function kstIso() {
+  return new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10);
+}
+
+export function MemberTodayView({ data }: { data: MemberData }) {
+  const sessions = sessionsOf(data);
+  const today = kstIso();
+  const next = sessions.find((item) => item.date >= today) ?? null;
+  const isToday = next?.date === today;
+  const checklist = [
+    { done: Boolean(data.plan), label: "첫 플랜 만들기", href: "/welcome/quiz/" },
+    { done: false, label: "휴대폰 앱에서 같은 계정으로 로그인", href: "/welcome/app/" },
+    { done: false, label: "첫 달리기 기록", href: "/train/" },
+  ];
+  return (
+    <>
+      <PageHeader title="오늘" />
+      <p className="mb-hello" role="status"><b>반가워요, {data.nickname ?? "러너"}님.</b> {data.regionLabel ? `내 동네 ${data.regionLabel} 기준이에요` : "동네를 고르면 그 동네 날씨로 보여 드려요"}</p>
+      <div className="grid">
+        <div className="col-7 col-md-12 mb-stack">
+          <Card as="section" className="mb-first" aria-labelledby="mb-first-h">
+            {data.plan ? (
+              <>
+                <p className="mb-cap"><Chip tone="coral">{isToday ? "오늘" : next ? `${WEEKDAYS[next.day]}요일` : "이번 주"}</Chip>{data.plan.title}</p>
+                <h2 id="mb-first-h">{next ? next.title : "이번 주 훈련을 다 했어요"}</h2>
+                {next && <p className="mb-detail"><b className="num">{next.minutes}</b>분 · {next.detail}</p>}
+                <p className="mb-note">달리기는 휴대폰 앱의 타이머·목소리 코치로 해요. 앱은 곧 나와요.</p>
+              </>
+            ) : (
+              <>
+                <p className="mb-cap"><Chip tone="coral">처음 할 일</Chip></p>
+                <h2 id="mb-first-h">내 플랜 만들기 (1분)</h2>
+                <p className="mb-detail">질문 3개에 답하면 무리 없는 첫 플랜을 짜 드려요.</p>
+                <Button variant="primary" href="/welcome/quiz/">내 플랜 만들기<IconArrowRight size={18} /></Button>
+              </>
+            )}
+          </Card>
+          <Card as="section" aria-labelledby="mb-check-h">
+            <h2 className="ui-card-title" id="mb-check-h">처음 할 일 <small className="ui-meta">{checklist.filter((item) => item.done).length}/3</small></h2>
+            <ul className="mb-check">
+              {checklist.map((item) => (
+                <li key={item.label} data-done={item.done || undefined}>
+                  <span className="mb-tick" aria-hidden="true">{item.done && <IconCheck size={13} strokeWidth={3} />}</span>
+                  {item.done ? <span>{item.label}<span className="sr-only"> · 했어요</span></span> : <a href={item.href}>{item.label}</a>}
+                </li>
+              ))}
+            </ul>
+          </Card>
+        </div>
+        <Card className="col-5 col-md-12" as="section"><TodayScore /></Card>
+      </div>
+    </>
+  );
+}
+
+function MemberEmpty({ page, data }: { page: NavKey; data: MemberData }) {
+  if (page === "plan") {
+    return (
+      <>
+        <PageHeader title="플랜" />
+        <Card>
+          {data.plan ? (
+            <EmptyState icon={<IconPlan size={28} />} title={data.plan.title} action={<Button variant="primary" href="/today/">오늘 훈련 보기</Button>}>
+              {data.plan.startOn.replaceAll("-", ".")} ~ {data.plan.endOn.replaceAll("-", ".")} · 주간 계획 화면은 휴대폰 앱과 함께 이어져요
+            </EmptyState>
+          ) : (
+            <EmptyState icon={<IconPlan size={28} />} title="아직 플랜이 없어요" action={<Button variant="primary" href="/welcome/quiz/">내 플랜 만들기 (1분)</Button>}>질문 3개에 답하면 첫 플랜을 짜 드려요</EmptyState>
+          )}
+        </Card>
+      </>
+    );
+  }
+  if (page === "me") {
+    return (
+      <>
+        <PageHeader title="내 정보" />
+        <Card>
+          <EmptyState icon={<IconMe size={28} />} title={`${data.nickname ?? "러너"} · Lv. 1`} action={<Button variant="primary" href="/settings/">설정 · 계정</Button>}>
+            {data.regionLabel ? `${data.regionLabel} 러너 · ` : ""}레벨·배지·러닝 온도는 첫 달리기 뒤에 채워져요
+          </EmptyState>
+        </Card>
+      </>
+    );
+  }
+  if (page === "meet") {
+    return (
+      <>
+        <PageHeader title="모임" />
+        <Card><EmptyState icon={<IconMeet size={28} />} title="아직 들어간 모임이 없어요" action={<Button variant="primary" href="/places/">내 동네 달리기 장소 보기</Button>}>모임과 톡방은 휴대폰 앱과 함께 열려요</EmptyState></Card>
+      </>
+    );
+  }
+  return (
+    <>
+      <PageHeader title="기록" />
+      <Card><EmptyState icon={<IconLog size={28} />} title="아직 기록이 없어요" action={<Button variant="primary" href="/today/">오늘 보기</Button>}>휴대폰 앱에서 달리면 기록이 여기 쌓여요</EmptyState></Card>
+    </>
+  );
+}
+
+export function MemberGate({ page, children }: { page: NavKey; children: React.ReactNode }) {
+  const view = useMemberView();
+
+  useEffect(() => {
+    if (view.status === "incomplete") window.location.replace(view.redirect);
+  }, [view]);
+
+  if (view.status === "member" && SWAP.includes(page)) {
+    return <div className="mb-view" data-page={page}>{page === "today" ? <MemberTodayView data={view.data} /> : <MemberEmpty page={page} data={view.data} />}</div>;
+  }
+  // 손님 또는 확인 중: 미리 보기. 이 브라우저에 세션 표시가 있으면 확인이 끝날 때까지 예시 자료를 가린다(CSS .mb-preview).
+  return <div className="mb-preview" data-swap={SWAP.includes(page) || undefined}>{children}</div>;
+}
