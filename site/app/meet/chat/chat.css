@@ -3,6 +3,8 @@
 .mc-head { padding: 20px 28px 0; }
 .mc-uihead { margin-bottom: 14px; align-items: center; }
 .mc-uihead .ui-head-meta b { color: var(--navy); }
+.mc-uihead .mc-head-premium { margin-top: 2px; }
+.mc-uihead .mc-head-premium small { font-size: 12px; font-weight: 700; }
 
 /* 안쪽 스크롤 없이 쪽 전체가 내려간다(글자 맞춤 검사: 가려진 글 0). 입력창은 화면 아래에, 다음 정모 띠는 위에 붙는다. */
 .mc { position: relative; display: grid; grid-template-columns: 300px minmax(0, 1fr) 320px; min-height: calc(100dvh - var(--top-h) - 170px); border-top: 1px solid var(--line); background: #fff; }

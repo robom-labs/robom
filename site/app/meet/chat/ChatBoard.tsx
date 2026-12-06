@@ -580,7 +580,8 @@ export function ChatBoard() {
       <header className="ui-head mc-uihead">
         <div>
           <h1 id="page-title">톡방</h1>
-          <p className="ui-head-meta">사전 체험 {ROOM_LIMIT}개 · <b>{joinedRooms.length}개 참여</b> · 안 읽은 톡 <b>{unread}</b> · 이번 주 정모 <b>{weekMeets}</b></p>
+          <p className="ui-head-meta">톡방 참여 <b>{joinedRooms.length}/{ROOM_LIMIT}</b> · 운영 <b>{runCount}/{RUN_LIMIT}</b> · 안 읽은 톡 <b>{unread}</b> · 이번 주 정모 <b>{weekMeets}</b></p>
+          <p className="ui-head-meta mc-head-premium"><small>프리미엄 참여 {ROOM_LIMIT_PREMIUM} · 운영 {RUN_LIMIT_PREMIUM}</small></p>
         </div>
         <div className="ui-head-actions">
           <span className="mt-statebar mt-statebar--inline"><span>미리 보기 화면</span><Segmented label="미리 보기 화면 상태" value={state} onChange={(value) => { setState(value); setAppealed(false); }} options={PREVIEW_STATES} /></span>

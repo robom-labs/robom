@@ -98,7 +98,8 @@ test("톡방: 3칸(방 목록 · 대화 · 방 정보), 주 버튼은 보내기 
   assert.match(visible, /<h1[^>]*>톡방<\/h1>/);
   assert.equal(count(visible, "<h1"), 1);
   assert.match(visible, /<a href="\/meet\/"[^>]*>모임<\/a>/, "돌아가는 길");
-  assert.match(text, /사전 체험 3개 · 2개 참여 · 안 읽은 톡 4 · 이번 주 정모 2/);
+  assert.match(text, /톡방 참여 2\/3 · 운영 0\/1 · 안 읽은 톡 4 · 이번 주 정모 2/);
+  assert.match(text, /프리미엄 참여 10 · 운영 2/, "§15-5 한도 줄 아래 프리미엄");
 
   for (const cls of ["mc-left", "mc-chat", "mc-info"]) assert.match(visible, new RegExp(`class="${cls}"`), cls);
   assert.equal(count(visible, "ui-btn--primary"), 1, "산호 주 버튼 1개");
