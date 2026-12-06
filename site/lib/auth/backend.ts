@@ -1,0 +1,66 @@
+// 로그인 서버와 이야기하는 창구 하나. 진짜는 Supabase(supabase-backend.ts), 시험·화면 캡처는 가짜(mock-backend.ts).
+// 화면 코드는 이 모양만 알고, 어느 쪽이 붙었는지 모른다.
+import { AUTH_CONFIGURED } from "./config";
+import type { ProviderInfo, ProviderKey } from "./providers";
+
+export type AuthUser = { id: string; provider: ProviderKey | null };
+export type BackendError = { message: string; code?: string };
+export type Result<T> = { data: T | null; error: BackendError | null };
+
+export interface AuthBackend {
+  readonly kind: "supabase" | "mock";
+  getUser(): Promise<AuthUser | null>;
+  onChange(callback: () => void): () => void;
+  /** 공급자 화면으로 보낸다(브라우저가 떠남). 떠나지 못하면 error. */
+  signInWithOAuth(provider: ProviderInfo, redirectTo: string): Promise<{ error: BackendError | null }>;
+  /** /auth/callback/?code= 의 코드를 세션으로 바꾼다(PKCE). */
+  exchangeCode(code: string): Promise<{ error: BackendError | null }>;
+  signOut(scope: "local" | "global"): Promise<void>;
+  rpc<T>(name: string, args?: Record<string, unknown>): Promise<Result<T>>;
+  /** 내 줄만 읽기(RLS가 본인 것만 돌려준다). eq 는 열=값 조건. */
+  select<T>(table: string, columns: string, eq?: Record<string, string | boolean>): Promise<Result<T[]>>;
+}
+
+/** 시험·화면 캡처가 브라우저에 미리 심는 가짜 설정. 운영 빌드에서 이 값이 없으면 가짜는 불러오지도 않는다. */
+export type MockSeed = {
+  signedIn?: boolean;
+  userId?: string;
+  provider?: ProviderKey;
+  state?: Partial<{ termsOk: boolean; profileOk: boolean; quizOk: boolean; planOk: boolean; appSeen: boolean; deletionPending: boolean }>;
+  nickname?: string;
+  regionLabel?: string;
+  takenNicknames?: string[];
+  /** 다음 공급자 로그인을 실패·취소로 끝내기. */
+  oauthOutcome?: "ok" | "cancel" | "error";
+  /** RPC 를 실패시키기(빈 값이면 정상). */
+  failRpc?: string[];
+};
+
+declare global {
+  interface Window { __robomAuthMock?: MockSeed }
+}
+
+let cached: Promise<AuthBackend | null> | null = null;
+
+/** 붙은 창구. 로그인 값이 없는 빌드면 null(= 로그인 준비 중). */
+export function getAuthBackend(): Promise<AuthBackend | null> {
+  if (typeof window === "undefined") return Promise.resolve(null);
+  if (!cached) {
+    cached = (async () => {
+      if (window.__robomAuthMock) return (await import("./mock-backend")).createMockBackend(window.__robomAuthMock);
+      if (!AUTH_CONFIGURED) return null;
+      return (await import("./supabase-backend")).createSupabaseBackend();
+    })().catch(() => null);
+  }
+  return cached;
+}
+
+/** 지금 브라우저에 로그인 창구가 붙을 수 있나(가짜 포함). 첫 렌더 뒤에만 부른다. */
+export function authAvailable() {
+  return typeof window !== "undefined" && (AUTH_CONFIGURED || Boolean(window.__robomAuthMock));
+}
+
+/** 시험에서 창구를 새로 만들게 한다. */
+export function resetAuthBackendForTests() {
+  cached = null;
+}

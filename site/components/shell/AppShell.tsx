@@ -1,8 +1,13 @@
 // 앱 틀: 왼쪽 메뉴(≥1280) · 아이콘 줄(768–1279) · 아래 탭(<768) + 윗줄 + 본문. 24판 보드 PcSide·PcTop·TabBar 를 따른다.
 // 쓰는 법: <AppShell active="races">…</AppShell>   회원 화면(미리 보기)은 preview 를 켠다.
+// preview 화면은 MemberGate 가 감싼다: 손님은 미리 보기 그대로, 로그인한 회원은 내 자료·빈 상태(components/auth).
 /* eslint-disable @next/next/no-img-element -- 빌드 때 만든 고정 크기 QR SVG 라 이미지 런타임이 필요 없다. */
 import type { ReactNode } from "react";
 import { SITE_BUILD_SHA, SITE_VERSION } from "@/app/app-data";
+import "@/components/auth/auth.css";
+import { MemberGate } from "@/components/auth/MemberGate";
+import { MemberHint } from "@/components/auth/SessionHint";
+import { ShellAccount } from "@/components/auth/ShellAuth";
 import { INSTALL_QR_SRC, PREMIUM_STATUS_SHORT, SUPPORT_EMAIL } from "@/lib/site";
 import { Wordmark } from "../brand/Wordmark";
 import { IconChevronRight, IconMenu } from "../icons";
@@ -61,10 +66,7 @@ export function AppShell({ active, children, preview = false, bleed = false }: {
             <span className="sh-phone-ic"><UtilIcon name="phone" size={22} /></span>
             <span className="sh-phone-text"><b className="long">휴대폰에서 달리기</b><b className="short">휴대폰</b><small>타이머·목소리 코치</small><em>QR로 앱 열기<IconChevronRight size={13} strokeWidth={2.4} /></em></span>
           </OverlayButton>
-          <A className="sh-who" href="/login/">
-            <span className="sh-who-ava"><NavIcon name="me" size={22} /></span>
-            <span className="sh-who-t"><b>로그인</b><small>새 앱과 함께 열려요</small></span>
-          </A>
+          <ShellAccount />
         </div>
       </aside>
 
@@ -81,8 +83,9 @@ export function AppShell({ active, children, preview = false, bleed = false }: {
             <OverlayButton overlay="more" className="sh-menu" aria-label={inMore ? "메뉴 열기 (지금 화면 포함)" : "메뉴 열기"} data-on={inMore || undefined}><IconMenu size={24} strokeWidth={2.2} /></OverlayButton>
           </div>
         </header>
+        {preview && <MemberHint />}
         {preview && <PreviewBanner />}
-        <main id="main" className={`sh-page${bleed ? " sh-page--bleed" : ""}`}>{children}</main>
+        <main id="main" className={`sh-page${bleed ? " sh-page--bleed" : ""}`}>{preview ? <MemberGate page={active}>{children}</MemberGate> : children}</main>
         <LegalFooter />
       </div>
 

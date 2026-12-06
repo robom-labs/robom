@@ -256,9 +256,9 @@ test("회원 화면은 미리 보기 띠와 함께 틀 안에서 열리고 검�
     assert.ok(title && !titles.has(title), `${path}: 고유 title`);
     titles.add(title);
   }
-  // 로그인은 되는 척하지 않는다.
+  // 로그인은 되는 척하지 않는다. 빌드에 로그인 값이 없으면 "로그인 준비 중"(R5, tests/auth-pages.test.mjs 가 상태를 더 본다).
   const login = visibleHtml(await (await render("/login/")).text());
-  assert.match(login, /새 앱 출시와 함께 열려요/);
+  assert.match(login, /로그인 준비 중/);
   assert.doesNotMatch(login, /type="password"/);
   for (const provider of ["카카오로 시작하기", "네이버로 시작하기", "Google로 시작하기"]) assert.match(login, new RegExp(provider));
 });

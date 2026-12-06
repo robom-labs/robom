@@ -3,6 +3,7 @@
 import type { Metadata } from "next";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { IconArrowRight, IconCheck, IconChevronRight, IconMail, IconPin, IconPlay } from "@/components/icons";
+import { SignedInRedirect } from "@/components/auth/SessionHint";
 import { CoachArt, HeroArt, LogArt, PlanArt } from "@/components/landing/art";
 import "@/components/landing/landing.css";
 import { PlacesMini } from "@/components/landing/PlacesMini";
@@ -66,6 +67,7 @@ export default function Home() {
 
   return (
     <PublicLayout mainClassName="ld">
+      <SignedInRedirect to="/today/" />
       <section className="ld-hero" aria-labelledby="hero-title">
         <div className="ld-hero-in">
           <div className="ld-hero-copy">

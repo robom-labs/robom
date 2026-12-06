@@ -1,9 +1,10 @@
-// 로그인: 버튼은 보이지만 아직 열리지 않았다는 걸 그대로 알리고, 지금 볼 수 있는 곳으로 안내한다.
+// 로그인·가입 한 화면(R5 §4-2): 왼쪽은 브랜드와 지금 러닝 점수, 오른쪽은 카카오 · 네이버 · Google 버튼.
+// 빌드에 로그인 값이 없으면 버튼을 잠그고 "로그인 준비 중"을 그대로 알린다(LoginPanel).
 import type { Metadata } from "next";
 import { Wordmark } from "@/components/brand/Wordmark";
-import { IconArrowRight, IconLock } from "@/components/icons";
-import { NoticeButton, PublicLayout } from "@/components/shell";
-import { A, Button, Chip } from "@/components/ui";
+import { LoginPanel } from "@/components/auth/LoginPanel";
+import "@/components/auth/auth.css";
+import { PublicLayout } from "@/components/shell";
 import { PLACES } from "@/data/places";
 import { RACES } from "@/data/races";
 import { SIDO_NAMES } from "@/data/regions";
@@ -13,16 +14,10 @@ import "./login.css";
 
 export const metadata: Metadata = pageMeta({
   title: "로그인",
-  description: "로봄 로그인은 새 앱 출시와 함께 열려요. 지금은 가입 없이 전국 마라톤 대회와 달리기 장소, 회원 화면 미리 보기를 볼 수 있어요.",
+  description: "카카오·네이버·Google로 로봄을 시작해요. 휴대폰 앱과 같은 계정이고, 가입 없이도 전국 마라톤 대회와 달리기 장소를 볼 수 있어요.",
   path: "/login/",
 });
 
-const NOTICE = "로그인은 새 로봄 앱이 나오면 열려요";
-const PROVIDERS = [
-  { key: "kakao", mark: "K", label: "카카오로 시작하기" },
-  { key: "naver", mark: "N", label: "네이버로 시작하기" },
-  { key: "google", mark: "G", label: "Google로 시작하기" },
-];
 const PROOFS = [
   { value: RACES.length, unit: "개", label: "전국 마라톤 대회" },
   { value: PLACES.length, unit: "곳", label: "달리기 좋은 장소" },
@@ -48,25 +43,7 @@ export default function LoginPage() {
       </section>
 
       <section className="lg-side" aria-labelledby="lg-title">
-        <div className="lg-card">
-          <Chip tone="coral"><IconLock size={13} />새 앱 출시와 함께 열려요</Chip>
-          <h1 id="lg-title">로봄 시작하기</h1>
-          <div className="lg-sso">
-            {PROVIDERS.map((item) => (
-              <NoticeButton key={item.key} message={NOTICE} className="lg-sso-btn" aria-disabled="true">
-                <span className="lg-dot" data-p={item.key} aria-hidden="true">{item.mark}</span>
-                <span>{item.label}</span>
-                <IconLock size={16} />
-              </NoticeButton>
-            ))}
-          </div>
-          <p className="lg-or"><span>지금 볼 수 있는 곳</span></p>
-          <div className="lg-go">
-            <Button variant="primary" size="lg" href="/today/">미리 보기 둘러보기<IconArrowRight size={18} /></Button>
-            <Button size="lg" href="/races/">대회 보기</Button>
-          </div>
-          <p className="lg-legal"><A href="/terms/">이용약관</A><A href="/privacy/">개인정보 처리방침</A></p>
-        </div>
+        <LoginPanel />
       </section>
     </PublicLayout>
   );

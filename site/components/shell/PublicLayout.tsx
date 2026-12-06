@@ -1,6 +1,7 @@
 // 첫 화면·로그인·안내 문서용 틀: 왼쪽 메뉴 대신 윗줄 메뉴(워드마크 · 기능 · 대회 · 장소 · 프리미엄 · 고객센터 · 로그인 · 앱 받기).
 import type { ReactNode } from "react";
 import { SITE_BUILD_SHA, SITE_VERSION } from "@/app/app-data";
+import { PublicAccountLink } from "@/components/auth/ShellAuth";
 import { SUPPORT_EMAIL } from "@/lib/site";
 import { Wordmark } from "../brand/Wordmark";
 import { IconMore } from "../icons";
@@ -27,7 +28,7 @@ export function PublicNav({ current }: { current?: PublicNavKey }) {
           {LINKS.map((link) => <A key={link.key} href={link.href} aria-current={link.key === current ? "page" : undefined}>{link.label}</A>)}
         </nav>
         <div className="pub-nav-r">
-          <A className="pub-login" href="/login/" aria-current={current === "login" ? "page" : undefined}>로그인</A>
+          <PublicAccountLink current={current === "login"} />
           <AppLink className="ui-btn ui-btn--dark ui-btn--sm pub-get">앱 받기</AppLink>
           <OverlayButton overlay="menu" className="ui-iconbtn pub-menu" aria-label="메뉴 열기" title="메뉴"><IconMore size={20} /></OverlayButton>
         </div>
