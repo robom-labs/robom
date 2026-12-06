@@ -38,7 +38,7 @@ test("로그인 쪽: 카카오 · 네이버 · Google 순서, 로그인 준비 �
 test("콜백 쪽은 검색에 올리지 않고 인증 값을 그리지 않는다", async () => {
   const { html, visible } = await page("/auth/callback");
   assert.match(html, /<meta name="robots" content="noindex, nofollow"/);
-  assert.match(visible, /계정 없이도/);
+  assert.match(visible, /계정 없이 계속 이용/);
   const scrubber = await readFile(new URL("../app/auth/callback/auth-query-scrubber.tsx", import.meta.url), "utf8");
   assert.match(scrubber, /export function scrubAuthQuery/);
   const prerender = await readFile(new URL("../scripts/prerender-static.mjs", import.meta.url), "utf8");
