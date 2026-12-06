@@ -506,3 +506,59 @@ test("화면 변환: 정모 카드(한국 시각·주말·초보 환영·장소 
   assert.deepEqual(view.toTempLines([{ id: 1, delta: 0.2, reason: "meetup_attend", label: "정모 참석", note: null, dayKey: "2026-12-05", createdAt: "", appealable: false }])[0], { id: 1, date: "2026-12-05", label: "정모 참석", note: undefined, applied: 0.2, appealable: false });
   assert.equal(view.colorOf("연남새벽"), view.colorOf("연남새벽"));
 });
+
+test("소통 규칙 동의는 해 없는 한 번 더: 서버가 이미 남겼거나 실패해도 방 들어가기는 계속", async () => {
+  const { client, db } = fakeClient({ rpc: { record_user_consent: { data: null, error: { message: "account is not writable" } }, join_room: { data: { room_id: "o-seoul", status: "open", member_count: 4 }, error: null } } });
+  const joined = await live.joinRoom(db, "o-seoul", true);
+  assert.equal(joined.ok, true);
+  assert.deepEqual(client.calls.map((call) => call.rpc), ["record_user_consent", "join_room"]);
+  const crew = fakeClient({ rpc: { record_user_consent: { data: null, error: { message: "duplicate" } }, create_crew_room: { data: { room_id: "c-x", status: "recruiting" }, error: null } } });
+  assert.equal((await live.createCrewRoom(crew.db, { title: "망원 새벽런", rulesAgreed: true })).ok, true);
+});
+
+test("정모 장소: 로봄 장소 id(source_ref)로 서버 장소 찾기 · 없으면 null · 장소 추가 요청", async () => {
+  const { client, db } = fakeClient({
+    from: { meet_places: (q) => ({ data: q.filters.some(([, , value]) => value === "mangwon-hangang") ? [{ id: "p1", name: "망원한강공원", category: "riverside", lat: 37.55, lon: 126.9, region_code: "서울 마포구" }] : [], error: null }) },
+    rpc: { request_meet_place: { data: "req-1", error: null } },
+  });
+  assert.equal((await live.resolvePlace(db, "mangwon-hangang")).data.id, "p1");
+  assert.deepEqual(fromCalls(client, "meet_places")[0].filters, [["eq", "source", "robom"], ["eq", "source_ref", "mangwon-hangang"], ["eq", "status", "ACTIVE"]]);
+  assert.equal((await live.resolvePlace(db, "nowhere")).data, null);
+  assert.equal((await live.requestMeetPlace(db, { name: "a", regionCode: null })).error.text, "장소 이름 2~60자");
+  assert.deepEqual((await live.requestMeetPlace(db, { name: " 성미산 둘레길 ", regionCode: "서울 마포구", note: "입구 공영주차장 앞" })).data, { requestId: "req-1" });
+  assert.deepEqual(rpcCall(client, "request_meet_place").args, { p_name: "성미산 둘레길", p_region_code: "서울 마포구", p_note: "입구 공영주차장 앞", p_place_ref: null });
+});
+
+test("안 읽은 수: 방마다 마지막 읽은 뒤 남의 말(99까지), 읽은 적 없으면 전부", async () => {
+  const { client, db } = fakeClient({ from: { chat_messages: (q) => ({ data: Array.from({ length: q.filters.some(([, col]) => col === "created_at") ? 2 : 5 }, (_, i) => ({ id: `m${i}` })), error: null }) } });
+  const counts = await live.listUnreadCounts(db, ME, [{ id: "c-a", lastReadAt: "2026-12-06T00:00:00Z" }, { id: "c-b", lastReadAt: null }]);
+  assert.deepEqual([...counts], [["c-a", 2], ["c-b", 5]]);
+  const first = fromCalls(client, "chat_messages")[0];
+  assert.deepEqual(first.filters, [["eq", "room_id", "c-a"], ["eq", "status", "ACTIVE"], ["neq", "sender_id", ME], ["gt", "created_at", "2026-12-06T00:00:00Z"]]);
+  assert.equal(first.limit, 99);
+});
+
+test("지난 정모: 연 사람은 30시간 안 출석 확인, 출석 확인 뒤 72시간 안 함께 뛴 사람 칭찬(이미 칭찬한 사람 표시)", async () => {
+  const now = new Date("2026-12-06T12:00:00Z");
+  const C = "00000000-0000-4000-8000-0000000000c1";
+  const { db } = fakeClient({
+    from: {
+      meetup_members: (q) => (q.filters.some(([, col]) => col === "user_id")
+        ? { data: [{ meetup_id: "host1", status: "going" }, { meetup_id: "done1", status: "attended" }, { meetup_id: "later", status: "going" }], error: null }
+        : { data: q.filters[0][2] === "done1" ? [{ user_id: ME, is_host: false, status: "attended" }, { user_id: B, is_host: true, status: "attended" }, { user_id: C, is_host: false, status: "attended" }] : [{ user_id: ME, is_host: true, status: "going" }, { user_id: B, is_host: false, status: "going" }], error: null }),
+      meetups: { data: [
+        meetupRow("host1", { host_id: ME, starts_at: "2026-12-06T02:00:00Z" }),
+        meetupRow("done1", { status: "completed", starts_at: "2026-12-05T00:00:00Z", attendance_checked_at: "2026-12-05T03:00:00Z" }),
+        meetupRow("later", { starts_at: "2026-12-07T00:00:00Z" }),
+      ], error: null },
+      meet_places: { data: [], error: null },
+      profiles: { data: [], error: null },
+      meetup_praises: { data: [{ meetup_id: "done1", receiver_id: B }], error: null },
+    },
+  });
+  const result = await live.listRecentMeetups(db, ME, now);
+  assert.deepEqual(result.data.map((meetup) => [meetup.id, meetup.needsAttendance, meetup.canPraise]), [["host1", true, false], ["done1", false, true]]);
+  assert.deepEqual(result.data[1].praisedIds, [B]);
+  const none = fakeClient({ from: { meetup_members: { data: [], error: null } } });
+  assert.deepEqual((await live.listRecentMeetups(none.db, ME, now)).data, []);
+});

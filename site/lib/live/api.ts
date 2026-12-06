@@ -2,7 +2,7 @@
 // 서버 함수는 migration 두 개가 만든다: 20261207090000_v24_web_signup.sql · 20261207100000_v24_meet_safety.sql.
 // 쓰기는 모두 RPC(서버가 19세·3명·한도·가림·제재를 다시 확인). 직접 쓰는 표는 신고(chat_reports)·차단(blocks)뿐.
 // 함수마다 { ok, data } 또는 { ok:false, error:{ code, text } } — text 는 화면에 그대로 쓰는 명사형 한 줄.
-import type { DbError, DbResult, Filter, LiveDb } from "./db";
+import type { DbResult, Filter, LiveDb } from "./db";
 import { toLiveError, type LiveError } from "./errors";
 import type {
   CreateMeetupInput, KickReason, LiveMeetPlace, LiveMeetup, LiveMember, LiveMessage, LiveResult, LiveRoom, LiveSticker, MeetEligibility,
@@ -45,6 +45,8 @@ export const LIVE_RPC = {
   reportContent: "submit_report",
   appealSanction: "appeal_sanction",
   appealTemp: "appeal_temp_change",
+  /** 정모 장소 추가 요청(로봄 장소 목록에 없을 때). 서버 함수는 migration 담당이 더하는 중 — 이름·인자는 LIVE_WIRING_NOTES §9. */
+  requestPlace: "request_meet_place",
 } as const;
 
 export const LIVE_TABLE = {
@@ -60,6 +62,7 @@ export const LIVE_TABLE = {
   sanctions: "sanctions",
   appeals: "appeals",
   blocks: "blocks",
+  praises: "meetup_praises",
 } as const;
 
 /** 앱 0.23.8 부터 있던 "소통 이용 규칙" 동의(톡 보내기 트리거가 본다). 웹은 방 규칙 3줄 동의 때 같이 남긴다. */
@@ -219,16 +222,17 @@ export async function listMyRooms(db: LiveDb, userId: string): Promise<LiveResul
   };
 }
 
-/** 규칙 3줄 동의 → 앱과 같은 "소통 이용 규칙" 동의도 남긴다(이미 있으면 서버가 그대로 둔다). */
-async function agreeCommunityRules(db: LiveDb): Promise<DbError | null> {
-  const { error } = await db.rpc(LIVE_RPC.recordConsent, { next_consent_type: COMMUNITY_RULES.type, next_consent_version: COMMUNITY_RULES.version, next_action: "ACCEPTED" });
-  return error;
+/**
+ * 규칙 3줄 동의 → 앱과 같은 "소통 이용 규칙" 동의도 남긴다. 서버 join_room 도 같은 동의를 남기게 바뀌는 중(migration 고침)이라
+ * 여기서는 "한 번 더 남겨도 해 없음"으로만 쓴다: 이미 있으면 서버가 그대로 두고(on conflict), 실패해도 방 들어가기는 계속한다.
+ */
+async function agreeCommunityRules(db: LiveDb): Promise<void> {
+  await db.rpc(LIVE_RPC.recordConsent, { next_consent_type: COMMUNITY_RULES.type, next_consent_version: COMMUNITY_RULES.version, next_action: "ACCEPTED" });
 }
 
 export async function joinRoom(db: LiveDb, roomId: string, rulesAgreed: boolean): Promise<LiveResult<{ roomId: string; status: RoomStatus; memberCount: number | null; already: boolean }>> {
   if (!rulesAgreed) return fail({ code: "RULES_REQUIRED", text: "규칙 3줄 동의 필요" });
-  const consent = await agreeCommunityRules(db);
-  if (consent) return fail(toLiveError(consent)!);
+  await agreeCommunityRules(db);
   return done(await db.rpc<Row>(LIVE_RPC.joinRoom, { p_room_id: roomId, p_rules_agreed: true }), (raw) => ({
     roomId: String(raw?.room_id ?? roomId),
     status: (raw?.status as RoomStatus) ?? "open",
@@ -247,8 +251,7 @@ export async function createCrewRoom(db: LiveDb, input: CreateCrewInput): Promis
   if (title.length < 2 || title.length > 30) return invalid("방 이름 2~30자");
   if ((input.description ?? "").length > 300 || (input.rules ?? "").length > 300) return invalid("소개·규칙 300자까지");
   if (!input.rulesAgreed) return fail({ code: "RULES_REQUIRED", text: "규칙 3줄 동의 필요" });
-  const consent = await agreeCommunityRules(db);
-  if (consent) return fail(toLiveError(consent)!);
+  await agreeCommunityRules(db);
   return done(
     await db.rpc<Row>(LIVE_RPC.createCrewRoom, { p_title: title, p_description: input.description ?? "", p_rules: input.rules ?? "", p_region_code: input.regionCode ?? null, p_rules_agreed: true }),
     (raw) => ({ roomId: String(raw?.room_id), status: (raw?.status as RoomStatus) ?? "recruiting", recruitDeadline: str(raw?.recruit_deadline), title: String(raw?.title ?? title), masked: raw?.masked === true }),
@@ -583,4 +586,68 @@ export async function appealTempChange(db: LiveDb, ledgerId: number, body: strin
   const text = body.trim();
   if (text.length < 10 || text.length > 1000) return invalid("10자 이상 적기");
   return done(await db.rpc<string>(LIVE_RPC.appealTemp, { p_ledger_id: ledgerId, p_body: text }), (id) => ({ appealId: String(id) }));
+}
+
+// ── 정모 장소: 로봄 "좋은 장소" 목록(site/data/places.json)에서 고름(§16-2 결정) ──
+/** 정모 장소 줄은 서버가 places.json 에서 씨앗으로 넣는다(source 'robom', source_ref = 장소 id). 고른 장소의 서버 id 를 찾는다. 없으면 null. */
+export async function resolvePlace(db: LiveDb, placeRef: string): Promise<LiveResult<LiveMeetPlace | null>> {
+  return done(await db.query<Row>(LIVE_TABLE.meetPlaces, { select: "id,name,category,lat,lon,region_code", filters: [{ col: "source", op: "eq", value: "robom" }, { col: "source_ref", op: "eq", value: placeRef }, { col: "status", op: "eq", value: "ACTIVE" }], limit: 1 }), (rows) => ((rows ?? [])[0] ? toPlace(rows![0]) : null));
+}
+
+export type PlaceRequestInput = { name: string; regionCode: string | null; note?: string; placeRef?: string | null };
+/** 목록에 없는 장소 추가 요청(운영자가 공식 출처로 확인한 뒤 넣음). 이름 2~60자 · 메모 300자. 공공장소만 받는다. */
+export async function requestMeetPlace(db: LiveDb, input: PlaceRequestInput): Promise<LiveResult<{ requestId: string }>> {
+  const name = input.name.trim();
+  if (name.length < 2 || name.length > 60) return invalid("장소 이름 2~60자");
+  if ((input.note ?? "").length > 300) return invalid("메모 300자까지");
+  return done(await db.rpc<string>(LIVE_RPC.requestPlace, { p_name: name, p_region_code: input.regionCode, p_note: (input.note ?? "").trim(), p_place_ref: input.placeRef ?? null }), (id) => ({ requestId: String(id) }));
+}
+
+// ── 안 읽은 톡 수 ──
+/** 방마다 내가 마지막으로 읽은 뒤 남이 보낸 말 수(99까지). 방 10개까지 한 번에. */
+export async function listUnreadCounts(db: LiveDb, userId: string, rooms: Pick<MyRoom, "id" | "lastReadAt">[]): Promise<Map<string, number>> {
+  const counts = await Promise.all(rooms.slice(0, 10).map(async (room) => {
+    const filters: Filter[] = [{ col: "room_id", op: "eq", value: room.id }, { col: "status", op: "eq", value: "ACTIVE" }, { col: "sender_id", op: "neq", value: userId }];
+    if (room.lastReadAt) filters.push({ col: "created_at", op: "gt", value: room.lastReadAt });
+    const { data } = await db.query<Row>(LIVE_TABLE.messages, { select: "id", filters, limit: 99 });
+    return [room.id, (data ?? []).length] as const;
+  }));
+  return new Map(counts);
+}
+
+// ── 지난 정모: 출석 확인 · 칭찬 ──
+export type RecentMeetup = LiveMeetup & { members: MeetupMember[]; praisedIds: string[]; needsAttendance: boolean; canPraise: boolean };
+
+/**
+ * 내가 열었거나 간 지난 정모(4일 안). 연 사람은 출발 뒤 30시간 안이면 출석 확인, 출석 확인 뒤 72시간 안이면 함께 뛴 사람 칭찬.
+ * (서버 규칙과 같음: confirm_meetup_attendance · praise_runner)
+ */
+export async function listRecentMeetups(db: LiveDb, userId: string, now = new Date()): Promise<LiveResult<RecentMeetup[]>> {
+  const mine = await db.query<Row>(LIVE_TABLE.meetupMembers, { select: "meetup_id,status", filters: [{ col: "user_id", op: "eq", value: userId }, { col: "status", op: "in", value: ["going", "attended"] }], limit: 50 });
+  if (mine.error) return fail(toLiveError(mine.error)!);
+  const ids = (mine.data ?? []).map((row) => String(row.meetup_id));
+  if (ids.length === 0) return { ok: true, data: [] };
+  const from = new Date(now.getTime() - 4 * 86_400_000).toISOString();
+  const listed = await listMeetups(db, { userId, from, status: ["recruiting", "confirmed", "completed"], limit: 50 });
+  if (!listed.ok) return listed;
+  const past = listed.data.filter((meetup) => ids.includes(meetup.id) && Date.parse(meetup.startsAt) <= now.getTime());
+  const [members, praised] = await Promise.all([
+    Promise.all(past.map((meetup) => listMeetupMembers(db, meetup.id))),
+    past.length ? db.query<Row>(LIVE_TABLE.praises, { select: "meetup_id,receiver_id", filters: [{ col: "giver_id", op: "eq", value: userId }, { col: "meetup_id", op: "in", value: past.map((meetup) => meetup.id) }] }) : Promise.resolve({ data: [] as Row[], error: null }),
+  ]);
+  return {
+    ok: true,
+    data: past.map((meetup, index) => {
+      const list = members[index].ok ? members[index].data : [];
+      const checked = meetup.attendanceCheckedAt ? Date.parse(meetup.attendanceCheckedAt) : null;
+      const start = Date.parse(meetup.startsAt);
+      return {
+        ...meetup,
+        members: list,
+        praisedIds: (praised.data ?? []).filter((row) => String(row.meetup_id) === meetup.id).map((row) => String(row.receiver_id)),
+        needsAttendance: meetup.hostId === userId && meetup.status !== "completed" && !checked && now.getTime() <= start + 30 * 3_600_000,
+        canPraise: meetup.status === "completed" && checked !== null && now.getTime() <= checked + 72 * 3_600_000 && list.some((member) => member.userId === userId && member.status === "attended"),
+      };
+    }),
+  };
 }
