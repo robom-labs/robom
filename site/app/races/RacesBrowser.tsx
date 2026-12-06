@@ -7,7 +7,8 @@ import { sidoLabelPoint } from "@/components/KoreaMap";
 import { WebMap, type MapPin } from "@/components/WebMap";
 import { A, Card, DistanceChip, Segmented, toast } from "@/components/ui";
 import { DISTANCE_GROUPS, ORGANIZER_CHECK_NOTE, type DistanceGroup, type RaceRow } from "@/data/races";
-import { distanceKm, SIDO_NAMES, type SidoName } from "@/data/regions";
+import { distanceKm, isNation, SIDO_NAMES, type SidoName } from "@/data/regions";
+import { openOverlay } from "@/components/shell/overlay-bus";
 import { daysUntil, formatDay, formatShortDay, monthKey, monthLabel, weekday } from "@/lib/dates";
 import { setMyRace, setRaceAlerts, useMyRace, useRaceAlerts } from "@/lib/race-prefs";
 import { useRegion } from "@/lib/region-store";
@@ -61,6 +62,8 @@ function Bell({ race, on, onToggle }: { race: Item; on: boolean; onToggle: (race
 export function RacesBrowser({ rows, asOf }: { rows: RaceRow[]; asOf: string }) {
   const today = useToday();
   const region = useRegion();
+  // 동네를 안 골랐으면("전국", §1-3) "내 동네" 칩·거리 글을 쓰지 않고 동네 고르기를 권한다.
+  const nation = isNation(region);
   const [view, setView] = useState<View>("calendar");
   const [monthPick, setMonthPick] = useState<string | null>(null);
   const [day, setDay] = useState<string | null>(null);
@@ -90,12 +93,16 @@ export function RacesBrowser({ rows, asOf }: { rows: RaceRow[]; asOf: string }) 
   const okWhere = (race: Item, value: Where = where) => value === "all" || (value === "near" ? race.sido === region.sido : race.sido === value);
   const okGroups = (race: Item, value: DistanceGroup[] = groups) => !value.length || race.distances.some((item) => value.includes(item.group));
   const okDays = (race: Item, value: Days = days) => value === "all" || (value === "weekend" ? race.weekend : !race.weekend);
-  const okReg = (race: Item, value: StatusGroup = reg) => statusMatches(race, value, today);
+  // 달력에서 날을 고르면 그날 대회를 다 보여 준다(달력 칸 숫자 = 목록). 상태 칩은 날을 안 골랐을 때 목록에만 건다.
+  const regNow: StatusGroup = day ? "all" : reg;
+  const okReg = (race: Item, value: StatusGroup = regNow) => statusMatches(race, value, today);
   const inMonth = dated.filter((race) => monthKey(race.date!) === month);
   const scope = day ? inMonth.filter((race) => race.date === day) : inMonth;
   const countBy = (pass: (race: Item) => boolean) => scope.filter(pass).length;
 
-  const calRaces = inMonth.filter((race) => okWhere(race) && okGroups(race) && okDays(race) && okReg(race));
+  // 달력은 상태 거르기와 상관없이 그달 대회를 다 보여 주고 상태 색만 입힌다(§15-9). 목록만 상태 칩을 따른다.
+  const calAll = inMonth.filter((race) => okWhere(race) && okGroups(race) && okDays(race));
+  const calRaces = calAll.filter((race) => okReg(race));
   const dayRaces = calRaces.filter((race) => !day || race.date === day);
   const shown = sort === "near" ? [...dayRaces].sort((a, b) => a.km - b.km) : dayRaces;
   const tba = items.filter((race) => !race.date && okWhere(race) && okGroups(race));
@@ -126,7 +133,7 @@ export function RacesBrowser({ rows, asOf }: { rows: RaceRow[]; asOf: string }) 
   const focusWeek = Math.max(0, weeks.findIndex((week) => week.includes(focusDay)));
 
   const byDay = new Map<string, Item[]>();
-  for (const race of calRaces) byDay.set(race.date!, [...(byDay.get(race.date!) ?? []), race]);
+  for (const race of calAll) byDay.set(race.date!, [...(byDay.get(race.date!) ?? []), race]);
   // 가까운 순이어도 날짜 묶음은 첫 대회가 나온 차례대로 둔다. 그날 안에서는 접수할 수 있는 대회 먼저, 마감은 아래, 끝남은 맨 밑.
   const dayMap = new Map<string, Item[]>();
   for (const race of shown) dayMap.set(race.date!, [...(dayMap.get(race.date!) ?? []), race]);
@@ -151,10 +158,11 @@ export function RacesBrowser({ rows, asOf }: { rows: RaceRow[]; asOf: string }) 
   };
 
   const nearby = useMemo(() => dated.filter((race) => race.badge.key !== "ended").sort((a, b) => a.km - b.km || a.date!.localeCompare(b.date!)).slice(0, 3), [dated]);
-  const closing = useMemo(() => dated.filter((race) => race.badge.key === "closing").sort((a, b) => a.regClose!.localeCompare(b.regClose!)).slice(0, 4), [dated]);
+  // 머리줄 "마감 임박" 숫자와 오른쪽 "접수 마감 임박" 칸은 같은 목록(마감 7일 안, 대회 달과 상관없이).
+  const closing = useMemo(() => dated.filter((race) => race.badge.key === "closing").sort((a, b) => a.regClose!.localeCompare(b.regClose!)), [dated]);
   const alertRaces = alerts.map((id) => items.find((race) => race.id === id)!).filter(Boolean);
   const monthOpen = inMonth.filter((race) => race.badge.key === "open" || race.badge.key === "closing").length;
-  const monthClosing = inMonth.filter((race) => race.badge.key === "closing").length;
+  const monthClosing = closing.length;
 
   // 지도(네이버 지도, 열쇠가 없으면 그린 지도): 전국이면 시·도마다 묶음 핀(누르면 그 지역만),
   // 시·도를 고르면 시·군·구마다 핀(대회 하나면 누르면 오른쪽 칸에 열림, 여럿이면 숫자 묶음).
@@ -272,9 +280,9 @@ export function RacesBrowser({ rows, asOf }: { rows: RaceRow[]; asOf: string }) 
           </Card>
           <Card as="section" className="rc-sc" aria-labelledby="rc-near">
             <h2 id="rc-near" className="rc-sc-t"><span className="ic"><IconPin size={16} /></span>내 동네 가까운 대회<small>{region.label}</small></h2>
-            <ul>{nearby.map((race) => (
+            {nation ? <p className="rc-sc-none"><button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => openOverlay("region")}>내 동네 고르기</button></p> : <ul>{nearby.map((race) => (
               <li key={race.id}><A href={`/races/${race.id}/`}><em className="num">{race.km < 1 ? "내 동네" : `${Math.round(race.km)}km`}</em><span><b>{race.name}</b><small>{formatShortDay(race.date!)} {weekday(race.date!)} · {placeText(race)}</small></span></A></li>
-            ))}</ul>
+            ))}</ul>}
           </Card>
         </aside>
       </div>
@@ -283,14 +291,14 @@ export function RacesBrowser({ rows, asOf }: { rows: RaceRow[]; asOf: string }) 
         <div className="rc-frow" role="group" aria-label="지역">
           <span className="rc-flabel">지역</span>
           <div className="rc-fchips rc-pc">
-            {(["all", "near", ...SIDO_NAMES] as Where[]).map((value) => {
+            {(["all", ...(nation ? [] : ["near"]), ...SIDO_NAMES] as Where[]).map((value) => {
               const n = countBy((race) => okWhere(race, value) && okGroups(race) && okDays(race) && okReg(race));
               const name = value === "all" ? "전국" : value === "near" ? nearLabel : value;
               return <button key={value} type="button" className="rc-fchip" data-near={value === "near" || undefined} data-zero={!n || undefined} aria-pressed={where === value} onClick={() => setWhere(value)}>{name}<small className="num">{n}</small></button>;
             })}
           </div>
           <select className="ui-select rc-phone" aria-label="지역 고르기" value={where} onChange={(event) => setWhere(event.target.value as Where)}>
-            {(["all", "near", ...SIDO_NAMES] as Where[]).map((value) => <option key={value} value={value}>{value === "all" ? "전국" : value === "near" ? `${nearLabel}(${region.sido})` : value} {countBy((race) => okWhere(race, value) && okGroups(race) && okDays(race) && okReg(race))}</option>)}
+            {(["all", ...(nation ? [] : ["near"]), ...SIDO_NAMES] as Where[]).map((value) => <option key={value} value={value}>{value === "all" ? "전국" : value === "near" ? `${nearLabel}(${region.sido})` : value} {countBy((race) => okWhere(race, value) && okGroups(race) && okDays(race) && okReg(race))}</option>)}
           </select>
         </div>
         <div className="rc-frow" role="group" aria-label="종목">
@@ -315,7 +323,7 @@ export function RacesBrowser({ rows, asOf }: { rows: RaceRow[]; asOf: string }) 
         <div className="rc-status" role="group" aria-label="접수">
           {STATUS_GROUPS.map((group) => {
             const n = countBy((race) => okWhere(race) && okGroups(race) && okDays(race) && okReg(race, group.key));
-            return <button key={group.key} type="button" className="rc-schip" data-k={group.key} data-zero={!n || undefined} aria-pressed={reg === group.key} onClick={() => setReg(group.key)}><i aria-hidden="true" />{group.label}<small className="num">{n}</small></button>;
+            return <button key={group.key} type="button" className="rc-schip" data-k={group.key} data-zero={!n || undefined} aria-pressed={regNow === group.key} onClick={() => { setReg(group.key); setDay(null); }}><i aria-hidden="true" />{group.label}<small className="num">{n}</small></button>;
           })}
         </div>
         <div className="rc-count" role="status">
@@ -337,7 +345,7 @@ export function RacesBrowser({ rows, asOf }: { rows: RaceRow[]; asOf: string }) 
                   <tr key={race.id} data-ended={race.badge.key === "ended" || undefined} data-closed={race.badge.key === "closed" || undefined} data-date={iso} data-sel={panelRace?.id === race.id || undefined} onClick={rowClick(race)}>
                     {index === 0 ? <th scope="rowgroup" rowSpan={list.length} className="rc-td-date"><b className="num">{formatShortDay(iso)}</b><small data-wd={new Date(`${iso}T00:00:00Z`).getUTCDay()}>{weekday(iso)}</small>{iso === today && <em>오늘</em>}</th> : null}
                     <td className="rc-td-name"><a href={`/races/${race.id}/`} onClick={(event) => pick(race, event)} aria-controls="rc-panel">{race.name}</a><Dists race={race} />{race.organizerCheck && <small className="rc-check">{ORGANIZER_CHECK_NOTE}</small>}<small className="rc-td-place">{placeText(race)} · {race.sido === region.sido && race.km < 15 ? "내 동네" : `${Math.round(race.km)}km`}</small></td>
-                    <td className="rc-td-where"><b>{placeText(race)}</b><small>{race.sido === region.sido && race.km < 15 ? "내 동네" : `${region.city}에서 ${Math.round(race.km)}km`}</small></td>
+                    <td className="rc-td-where"><b>{placeText(race)}</b>{!nation && <small>{race.sido === region.sido && race.km < 15 ? "내 동네" : `${region.city}에서 ${Math.round(race.km)}km`}</small>}</td>
                     <td className="rc-td-reg"><BadgeView badge={race.badge} /><strong data-hot={race.badge.key === "closing" || undefined}>{regLine(race, race.badge)}</strong></td>
                     <td className="rc-td-bell"><Bell race={race} on={alerts.includes(race.id)} onToggle={toggleAlert} /></td>
                   </tr>

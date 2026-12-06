@@ -45,21 +45,30 @@ export async function checkRaceDetail({ page, width, open, noOverflow, axe, race
     assert.match(await cta.innerText(), new RegExp(want.label), `${name}: 주 버튼 말`);
     if (want.kind === "link") assert.equal(await cta.getAttribute("href"), want.href, `${name}: 접수는 공식 사이트로`);
     else {
+      // 미리 보기 손님은 피리의 알림 2개로 시작하므로, 처음 상태에서 바뀌는지를 본다.
+      const before = await cta.getAttribute("aria-pressed");
+      const after = before === "true" ? "false" : "true";
       await cta.click();
-      assert.equal(await cta.getAttribute("aria-pressed"), "true", `${name}: 알림 미리 보기 켜짐`);
-      assert.equal(await page.locator(".rd-switch").getAttribute("aria-checked"), "true", `${name}: 접수·알림 칸도 같이 켜짐`);
+      assert.equal(await cta.getAttribute("aria-pressed"), after, `${name}: 알림 미리 보기 바뀜`);
+      assert.equal(await page.locator(".rd-switch").getAttribute("aria-checked"), after, `${name}: 접수·알림 칸도 같이 바뀜`);
       await cta.click();
     }
     const box = await cta.boundingBox();
     assert.ok(box && box.height >= 48, `${name}: 주 버튼 터치 영역`);
     assert.equal(await page.locator(".rd-ended").count(), want.ended ? 1 : 0, `${name}: 끝난 대회 띠`);
 
-    // 알림 스위치(미리 보기)는 켜고 끌 수 있다.
+    // 알림 스위치(미리 보기)는 켜고 끌 수 있다. 피리의 내 대회(안중근 하프)는 미리 보기에서 알림이 켜진 채 시작(QA 6).
     const sw = page.locator(".rd-switch");
+    const piri = race.id === "ahn-jung-geun-peace-marathon";
+    if (piri) {
+      await page.waitForFunction(() => document.querySelector(".rd-switch")?.getAttribute("aria-checked") === "true", null, { timeout: 5000 });
+      assert.match(await page.locator(".rd-alert-foot").innerText(), /2\s*\/3/, `${name}: 무료 알림 2/3`);
+      assert.match(await page.locator(".rd-alert-mine").innerText(), /내 대회 · D-/, `${name}: 내 대회 표시`);
+    }
     await sw.click();
-    assert.equal(await sw.getAttribute("aria-checked"), "true", `${name}: 알림 켜기`);
+    assert.equal(await sw.getAttribute("aria-checked"), piri ? "false" : "true", `${name}: 알림 바꾸기`);
     await sw.click();
-    assert.equal(await sw.getAttribute("aria-checked"), "false", `${name}: 알림 끄기`);
+    assert.equal(await sw.getAttribute("aria-checked"), piri ? "true" : "false", `${name}: 알림 되돌리기`);
 
     // 페이스 계산기: 목표를 바꾸면 평균 페이스와 구간 통과 시각이 바뀐다.
     const pace = page.locator(".rd-pace");
