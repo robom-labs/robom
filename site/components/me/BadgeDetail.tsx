@@ -2,12 +2,15 @@
 // R2 고른 배지: 배지 그림 · 받는 법 · 받은 날(또는 남은 것) · XP · 칭호 · 같은 묶음. 대표 배지 바꾸기는 앱에서 한다.
 import type { CSSProperties } from "react";
 import { A, toast } from "@/components/ui";
-import { BADGES, badgeById, familyOf, meProfile } from "@/data/me-preview";
+import { familyOf, meProfile } from "@/data/me-preview";
 import { BadgeArt } from "./BadgeArt";
+import { useMeStory } from "./MeLive";
 import { selectBadge, useSelectedBadge } from "./badge-store";
 
 export function BadgeDetail() {
   const id = useSelectedBadge();
+  const BADGES = useMeStory().badges;
+  const badgeById = (key: string | null) => BADGES.find((item) => item.id === key);
   const badge = badgeById(id) ?? badgeById(meProfile.titleBadge)!;
   const family = familyOf(badge.family);
   const sibs = BADGES.filter((item) => item.family === badge.family);

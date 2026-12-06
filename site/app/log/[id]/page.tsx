@@ -2,7 +2,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AppShell } from "@/components/shell";
-import { DETAIL_SLUGS, dayOf, getRunDetail, monthDayOf } from "@/data/log";
+import { DETAIL_SLUGS, getRunDetail } from "@/data/log";
 import { pageMeta } from "@/lib/seo";
 import { RunDetailView } from "./RunDetailView";
 import "../log.css";
@@ -18,10 +18,10 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const detail = getRunDetail((await params).id);
   if (!detail) return {};
   const r = detail.run;
-  const [m, d] = monthDayOf(dayOf(r.date));
+  // 날짜는 미리 보기 시계로 브라우저에서 미는 값이라 머리글(정적)에는 넣지 않는다.
   return pageMeta({
-    title: `${m}월 ${d}일 ${r.name} · 기록`,
-    description: `${m}월 ${d}일 ${r.place}에서 달린 ${r.name} ${r.km.toFixed(2)}km, ${r.time} · 평균 ${r.pace}/km 기록 미리 보기 · 달린 길 지도 · 1km 구간 · 페이스·심박·고도 그래프.`,
+    title: `${r.name} ${r.km.toFixed(1)}km · 기록`,
+    description: `${r.place}에서 달린 ${r.name} ${r.km.toFixed(2)}km, ${r.time} · 평균 ${r.pace}/km 기록 미리 보기 · 달린 길 지도 · 1km 구간 · 페이스·심박·고도 그래프.`,
     path: `/log/${detail.slug}/`,
     index: false,
   });

@@ -16,42 +16,50 @@ import { MeetCreate } from "@/components/meet/MeetCreate";
 import { Sheet } from "@/components/meet/Sheet";
 import { SpotMap } from "@/components/meet/SpotMap";
 import {
-  DEFAULT_MEET, FEED, HOME, PREVIEW_UNREAD, LOCAL_MEETS, MEET_RULES, NATION_MEETS, NEAR_MEETS, PREVIEW_JOINED_MEETS, PREVIEW_JOINED_ROOMS, ROOM_LIMIT, ROOM_LIMIT_PREMIUM,
-  RUN_LIMIT, RUN_LIMIT_PREMIUM, findMeet, findRoom, meetPlace, whenOf, type Meet, type MeetTag,
+  DEFAULT_MEET, HOME, PREVIEW_UNREAD, MEET_RULES, PREVIEW_JOINED_MEETS, PREVIEW_JOINED_ROOMS, ROOM_LIMIT, ROOM_LIMIT_PREMIUM,
+  RUN_LIMIT, RUN_LIMIT_PREMIUM, meetPlace, meetPreview, whenOf, type Meet, type MeetTag,
 } from "@/data/meet-preview";
 import { naverMapUrl } from "@/data/places";
 import { PREVIEW_LEDGER, TEMP_LABELS, TEMP_START, computeTemp, tempBand } from "@/data/meet-temp";
 import { flagOn } from "@/data/meet-config";
 import { SIDO } from "@/data/regions";
 import { RAIN_POP_LINE, rainForDay, rainIntensity } from "@/lib/weather/rain-text";
-import { PREVIEW_TODAY } from "@/lib/preview-clock";
+import { PREVIEW_ANCHOR, type PreviewClock } from "@/lib/preview-clock";
+import { usePreviewClock } from "@/lib/use-preview-clock";
 
 const ME = runnerOf("피리");
-/** 피리의 러닝 온도는 원장에서 계산한다(미리 보기 하나의 시계, lib/preview-clock). */
-const LEDGER = computeTemp(PREVIEW_LEDGER, { today: PREVIEW_TODAY });
+/** 피리의 러닝 온도는 원장에서 계산한다(이야기 날짜 12/6 기준 — 화면의 날짜만 미리 보기 시계로 민다). */
+const LEDGER = computeTemp(PREVIEW_LEDGER, { today: PREVIEW_ANCHOR });
 const BAND_RANGE = { blue: "~35.9°", green: "36.0~37.9°", orange: "38.0~41.9°", coral: "42.0°~" } as const;
 const FILTERS: ("전체" | MeetTag)[] = ["전체", "주말", "평일 저녁", "초보 환영"];
 const NOTIFY_APP = "알림: 새 앱 준비 중";
-const myRooms = PREVIEW_JOINED_ROOMS.map((id) => findRoom(id)!);
 const unreadTotal = PREVIEW_UNREAD;
 
-/** 미리 보기 자료(손님). 로그인 회원은 liveMeetSource 가 같은 모양으로 서버 자료를 준다. */
-const PREVIEW: MeetSource = {
-  live: false,
-  home: HOME,
-  local: LOCAL_MEETS,
-  near: NEAR_MEETS,
-  nation: NATION_MEETS,
-  defaultId: DEFAULT_MEET,
-  myRooms,
-  unread: unreadTotal,
-  me: { name: ME.name, area: ME.area, meets: ME.meets, temp: LEDGER.value },
-  why: LEDGER.lines.slice(-5).reverse().map((line, index) => ({ key: `${line.date}-${index}`, date: line.date, label: TEMP_LABELS[line.kind], note: line.note, applied: line.applied })),
-  findMeet,
-  findRoom,
-  roomLimit: { limit: ROOM_LIMIT, runLimit: RUN_LIMIT, run: 0 },
-  joined: PREVIEW_JOINED_MEETS,
-};
+/** 미리 보기 자료(손님). 로그인 회원은 liveMeetSource 가 같은 모양으로 서버 자료를 준다. 날짜는 미리 보기 시계로 민 값(meetPreview). */
+const PREVIEW_CACHE = new Map<number, MeetSource>();
+function previewSource(clock: PreviewClock): MeetSource {
+  const hit = PREVIEW_CACHE.get(clock.offset);
+  if (hit) return hit;
+  const view = meetPreview(clock);
+  const source: MeetSource = {
+    live: false,
+    home: HOME,
+    local: view.LOCAL_MEETS,
+    near: view.NEAR_MEETS,
+    nation: view.NATION_MEETS,
+    defaultId: DEFAULT_MEET,
+    myRooms: PREVIEW_JOINED_ROOMS.map((id) => view.findRoom(id)!),
+    unread: unreadTotal,
+    me: { name: ME.name, area: ME.area, meets: ME.meets, temp: LEDGER.value },
+    why: LEDGER.lines.slice(-5).reverse().map((line, index) => ({ key: `${line.date}-${index}`, date: clock.at(line.date), label: TEMP_LABELS[line.kind], note: line.note, applied: line.applied })),
+    findMeet: view.findMeet,
+    findRoom: view.findRoom,
+    roomLimit: { limit: ROOM_LIMIT, runLimit: RUN_LIMIT, run: 0 },
+    joined: PREVIEW_JOINED_MEETS,
+  };
+  PREVIEW_CACHE.set(clock.offset, source);
+  return source;
+}
 
 function useJoin(src: MeetSource) {
   const live = useLiveMeet();
@@ -80,7 +88,8 @@ function useJoin(src: MeetSource) {
 
 export function MeetBoard() {
   const live = useLiveMeet();
-  const src = live ? liveMeetSource(live) : PREVIEW;
+  const clock = usePreviewClock();
+  const src = live ? liveMeetSource(live) : previewSource(clock);
   const { home: HOME, local: LOCAL_MEETS, near: NEAR_MEETS, nation: NATION_MEETS, findMeet, findRoom, myRooms, unread: unreadTotal } = src;
   const [tab, setTab] = useState<"meet" | "feed">("meet");
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("전체");
@@ -223,7 +232,7 @@ export function MeetBoard() {
           <Segmented label="미리 보기 화면 상태" value={state} onChange={(value) => { setState(value); setAppealed(false); }} options={PREVIEW_STATES} />
         </div>
       )}
-      {state === "sanction" && <SanctionBar appealed={appealed} info={live ? sanctionInfo(live) : undefined} onAppeal={() => { if (live) { setAppealOpen(true); return; } setAppealed(true); toast("이의 신청 · 7일 안 결과 알림"); }} />}
+      {state === "sanction" && <SanctionBar appealed={appealed} info={live ? sanctionInfo(live) : meetPreview(clock).SANCTION_PREVIEW} onAppeal={() => { if (live) { setAppealOpen(true); return; } setAppealed(true); toast("이의 신청 · 7일 안 결과 알림"); }} />}
       {live && <LiveAppeal live={live} open={appealOpen} onClose={() => setAppealOpen(false)} />}
       {live && <TempAppeal db={live.db} line={tempAppeal?.ledgerId ? { ledgerId: tempAppeal.ledgerId, label: tempAppeal.label, date: tempAppeal.date, applied: tempAppeal.applied } : null} onClose={() => setTempAppeal(null)} onDone={live.refresh} />}
       {state === "teen" ? <AgeLock>{live && <LiveBirthday live={live} />}</AgeLock> : <>
@@ -403,6 +412,7 @@ function TempMeter({ value }: { value: number }) {
 
 function FeedList() {
   const [cheered, setCheered] = useState<Set<string>>(() => new Set());
+  const { FEED } = meetPreview(usePreviewClock());
   return (
     <ul className="mt-feedlist">
       {FEED.map((post) => {

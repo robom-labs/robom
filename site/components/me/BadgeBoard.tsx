@@ -1,18 +1,20 @@
 "use client";
 // L3 배지 모음: 묶음별 배지 그림. 누르면 오른쪽 "고른 배지" 칸이 바뀐다. 휴대폰은 처음에 두 묶음만 보이고 "모두 보기"로 편다.
 import { useState, type CSSProperties } from "react";
-import { BADGE_FAMILIES, BADGES, BADGES_GOT, BADGES_TOTAL } from "@/data/me-preview";
+import { BADGE_FAMILIES, BADGES_TOTAL } from "@/data/me-preview";
 import { BadgeArt } from "./BadgeArt";
+import { useMeStory } from "./MeLive";
 import { selectBadge, useSelectedBadge } from "./badge-store";
 
 type Filter = "all" | "got" | "todo";
-const FILTERS: { key: Filter; label: string; n: number }[] = [
-  { key: "all", label: "전체", n: BADGES_TOTAL },
-  { key: "got", label: "받은 것", n: BADGES_GOT },
-  { key: "todo", label: "아직", n: BADGES_TOTAL - BADGES_GOT },
-];
-
 export function BadgeBoard() {
+  // 받은 날·진행은 미리 보기 시계로 민 값(시즌·새해 배지는 날짜에 따라 받을 수 있다).
+  const { badges: BADGES, badgesGot: BADGES_GOT } = useMeStory();
+  const FILTERS: { key: Filter; label: string; n: number }[] = [
+    { key: "all", label: "전체", n: BADGES_TOTAL },
+    { key: "got", label: "받은 것", n: BADGES_GOT },
+    { key: "todo", label: "아직", n: BADGES_TOTAL - BADGES_GOT },
+  ];
   const selected = useSelectedBadge();
   const [filter, setFilter] = useState<Filter>("all");
   const [all, setAll] = useState(false);

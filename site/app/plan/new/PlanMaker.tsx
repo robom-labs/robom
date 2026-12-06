@@ -4,7 +4,8 @@
 import { useId, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { IconCalendar, IconCheck, IconInfo } from "@/components/icons";
 import { A, Button, Card, Chip, LockedValue, Modal, PageHeader, toast } from "@/components/ui";
-import { DAY_NAMES, PREVIEW_ANSWERS } from "@/data/plan";
+import { DAY_NAMES, PREVIEW_ANSWERS, previewAnswers } from "@/data/plan";
+import { usePreviewClock } from "@/lib/use-preview-clock";
 import {
   DAY_SETS, GOALS, DISTS, DIST_KM, GOAL_RANGE, LEVEL_BASIS_10K, MAKER_LEVELS, PHASE_NAME, WEEK_RANGE,
   addDays, formatPace, formatTime, goalTitles, makePlan, nextMonday, parseTime, shortDate, type Dist, type GoalKey, type MadePlan, type MakerInput,
@@ -45,9 +46,11 @@ function parseDays(text: string | null) {
   return list.length >= 3 && list.length <= 6 ? list : null;
 }
 
-/** 갤러리에서 넘어온 값(?dist=10K&goal=49:59&mode=period&weeks=10&days=1,3,5,6&level=2&goals=record,race). */
-function fromQuery(search: string): Form {
-  if (!search) return DEFAULT;
+/** 갤러리에서 넘어온 값(?dist=10K&goal=49:59&mode=period&weeks=10&days=1,3,5,6&level=2&goals=record,race).
+ *  처음 요일은 예시 러너의 가입 요일을 미리 보기 시계로 민 것(answerDays). */
+function fromQuery(search: string, answerDays: readonly number[]): Form {
+  const start: Form = { ...DEFAULT, weekdays: [...answerDays] };
+  if (!search) return start;
   const q = new URLSearchParams(search);
   const dist = (DISTS as readonly string[]).includes(q.get("dist") ?? "") ? (q.get("dist") as Dist) : DEFAULT.dist;
   const goal = q.get("goal");
@@ -59,14 +62,14 @@ function fromQuery(search: string): Form {
   const weeks = Number(q.get("weeks"));
   const date = q.get("date");
   return {
-    ...DEFAULT,
+    ...start,
     dist,
     goals: goals.length ? goals : ["finish"],
     goal: goal && goal !== "none" && parseTime(goal) ? goal : dist === DEFAULT.dist ? DEFAULT.goal : DEFAULT_GOAL[dist],
     mode: q.get("mode") === "period" ? "period" : date ? "race" : dist === DEFAULT.dist ? DEFAULT.mode : "period",
     raceDate: date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : DEFAULT.raceDate,
     weeks: weeks >= 2 && weeks <= 24 ? weeks : WEEK_RANGE[dist].from + 2,
-    weekdays: weekdays ?? DEFAULT.weekdays,
+    weekdays: weekdays ?? start.weekdays,
     level: ([0, 1, 2, 3] as const).find((value) => value === level) ?? DEFAULT.level,
     recent: q.has("level") && level !== 2 ? "" : DEFAULT.recent,
   };
@@ -75,7 +78,8 @@ function fromQuery(search: string): Form {
 export function PlanMaker({ races }: { races: Record<Dist, RacePick[]> }) {
   const today = useToday();
   const search = useSearch();
-  const initial = useMemo(() => fromQuery(search), [search]);
+  const answerKey = previewAnswers(usePreviewClock()).weekdays.join(",");
+  const initial = useMemo(() => fromQuery(search, answerKey.split(",").map(Number)), [search, answerKey]);
   const [edited, setEdited] = useState<Form | null>(null);
   const form = edited ?? initial;
   const set = (patch: Partial<Form>) => setEdited({ ...form, ...patch });

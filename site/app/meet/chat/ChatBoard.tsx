@@ -11,8 +11,8 @@ import {
   naverDirectionsUrl, runnerOf, type PreviewState,
 } from "@/components/meet/parts";
 import {
-  PREVIEW_JOINED_MEETS, PREVIEW_JOINED_ROOMS, RECOMMENDED_ROOMS, REPORT_REASONS, ROOM_LIMIT, ROOM_LIMIT_PREMIUM, ROOM_MEMBERS, ROOM_RULES, ROOMS, HOME,
-  CREW_CONDITIONS, CREW_OPEN_AT, CREW_RECRUIT_DAYS, RUN_LIMIT, RUN_LIMIT_PREMIUM, chatOf, findBlocked, findMeet, findRoom, meetPlace, whenOf, type ChatItem, type Part, type Room,
+  PREVIEW_JOINED_MEETS, PREVIEW_JOINED_ROOMS, RECOMMENDED_ROOMS, REPORT_REASONS, ROOM_LIMIT, ROOM_LIMIT_PREMIUM, ROOM_MEMBERS, ROOM_RULES, HOME,
+  CREW_CONDITIONS, CREW_OPEN_AT, CREW_RECRUIT_DAYS, RUN_LIMIT, RUN_LIMIT_PREMIUM, findBlocked, meetPlace, meetPreview, whenOf, type ChatItem, type Part, type Room,
 } from "@/data/meet-preview";
 import { MASK_NAMES, maskContacts, maskWarning, type MaskKind } from "@/data/meet-mask";
 import { flagOn } from "@/data/meet-config";
@@ -30,11 +30,8 @@ import {
 } from "@/lib/live";
 import { clockOf, toChatItems, type LiveRoomView } from "@/lib/live/view";
 import { PREMIUM_NOTIFY, PREMIUM_NOTIFY_MESSAGE, PREMIUM_OPEN } from "@/lib/site";
-import { PREVIEW_TODAY, isoPlus } from "@/lib/preview-clock";
-
-/** 방 닫기 예고: 미리 보기 오늘(lib/preview-clock)부터 7일 뒤. */
-const CLOSE_ON = isoPlus(PREVIEW_TODAY, 7);
-const CLOSE_DAY = `${+CLOSE_ON.slice(5, 7)}월 ${+CLOSE_ON.slice(8, 10)}일`;
+import { isoPlus } from "@/lib/preview-clock";
+import { usePreviewClock } from "@/lib/use-preview-clock";
 
 const PREVIEW_ME = "피리";
 const APP_ONLY = "새 앱 준비 중";
@@ -67,6 +64,13 @@ function roomFromQuery() {
 
 export function ChatBoard() {
   const live = useLiveMeet();
+  // 미리 보기 톡방: 날짜 줄·정모·요일 말은 미리 보기 시계(lib/preview-clock)로 진짜 오늘에 맞춰 민 값.
+  const pc = usePreviewClock();
+  const mp = meetPreview(pc);
+  const { chatOf, findMeet, findRoom, ROOMS } = mp;
+  /** 방 닫기 예고: 미리 보기 오늘부터 7일 뒤. */
+  const CLOSE_ON = isoPlus(pc.today, 7);
+  const CLOSE_DAY = `${+CLOSE_ON.slice(5, 7)}월 ${+CLOSE_ON.slice(8, 10)}일`;
   const [joinedPreview, setJoinedRooms] = useState<string[]>(PREVIEW_JOINED_ROOMS);
   const [pickedId, setActiveId] = useState<string | null>(() => (live ? roomFromQuery() : PREVIEW_JOINED_ROOMS[0]));
   // 회원: 고른 방이 없으면 내 첫 방.
@@ -559,7 +563,7 @@ export function ChatBoard() {
       </div>
 
       {joined && state === "sanction" ? (
-        <div className="mc-compose"><SanctionBar appealed={appealed} info={live ? sanctionInfo(live) : undefined} onAppeal={() => { if (live) { setAppealOpen(true); return; } setAppealed(true); toast("이의 신청 · 7일 안 결과 알림"); }} /><p className="mc-readonly"><IcLock size={15} />읽기만 가능</p></div>
+        <div className="mc-compose"><SanctionBar appealed={appealed} info={live ? sanctionInfo(live) : mp.SANCTION_PREVIEW} onAppeal={() => { if (live) { setAppealOpen(true); return; } setAppealed(true); toast("이의 신청 · 7일 안 결과 알림"); }} /><p className="mc-readonly"><IcLock size={15} />읽기만 가능</p></div>
       ) : joined && iAmMuted ? (
         <div className="mc-compose"><p className="mc-readonly"><IcLock size={15} />말 막기 중 · 읽기만 가능</p></div>
       ) : joined && room.recruiting ? (
@@ -736,7 +740,7 @@ export function ChatBoard() {
             roomId={room.id}
             db={live ? live.db : null}
             isManager={isLeader}
-            preview={live ? [] : previewLog(leaderName(room), ME)}
+            preview={live ? [] : previewLog(leaderName(room), ME, pc.offset)}
             reloadKey={logReload}
             onReport={(line: RoomActionLine) => setReportAction({ id: line.id, sentence: actionSentence(line), when: stampWord(line.createdAt) })}
           />
@@ -1024,12 +1028,12 @@ export function ChatBoard() {
       )}
       {room && (
         <BanListModal
-          key={`bans-${room.id}`}
+          key={`bans-${room.id}-${pc.offset}`}
           open={bansOpen}
           onClose={() => setBansOpen(false)}
           roomId={room.id}
           db={live ? live.db : null}
-          preview={live ? [] : previewBans()}
+          preview={live ? [] : previewBans(pc.offset)}
           onLifted={(ban) => { if (live) setLogReload((n) => n + 1); else addSys(room.id, `${ME}님이 ${ban.nickname}님 내보내기 해제`); }}
         />
       )}
