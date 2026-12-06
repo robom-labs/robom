@@ -592,3 +592,45 @@ test("저장소에 지도·날씨 열쇠나 개인 정보가 들어 있지 않�
   const map = await readFile(new URL("../components/WebMap.tsx", import.meta.url), "utf8");
   assert.match(map, /NEXT_PUBLIC_NAVER_MAP_KEY_ID/);
 });
+
+test("날씨: 운영은 기상청(빌드 때 받은 파일)만 읽고, Open-Meteo·공공데이터 열쇠는 브라우저 묶음에 없다", async () => {
+  const weather = await readFile(new URL("../lib/weather.ts", import.meta.url), "utf8");
+  assert.match(weather, /WEATHER_DEV_FALLBACK = process\.env\.NODE_ENV !== "production" && process\.env\.NEXT_PUBLIC_WEATHER_DEV_FALLBACK === "open-meteo"/);
+  assert.doesNotMatch(weather, /open-meteo\.com/);
+  const kma = await readFile(new URL("../lib/weather/kma.ts", import.meta.url), "utf8");
+  assert.doesNotMatch(kma, /apis\.data\.go\.kr|serviceKey|DATA_GO_KR/);
+  const { readdir } = await import("node:fs/promises");
+  const assetsDir = new URL("../dist/client/assets/", import.meta.url);
+  const scripts = (await readdir(assetsDir)).filter((name) => name.endsWith(".js"));
+  assert.ok(scripts.length > 0, "브라우저 묶음이 있다");
+  for (const name of scripts) {
+    const source = await readFile(new URL(name, assetsDir), "utf8");
+    assert.doesNotMatch(source, /open-meteo\.com/, `${name}: 운영 묶음에 Open-Meteo 주소가 없다`);
+    assert.doesNotMatch(source, /apis\.data\.go\.kr|serviceKey=|DATA_GO_KR_SERVICE_KEY/, `${name}: 공공데이터 열쇠·주소가 없다`);
+  }
+});
+
+test("대회 지난 5년 같은 날 날씨: 기상청 자료, 대회 id 와 맞고, 어제까지의 관측만 쓴다", async () => {
+  const doc = JSON.parse(await readFile(new URL("../data/race-weather.json", import.meta.url), "utf8"));
+  const races = JSON.parse(await readFile(new URL("../data/races.json", import.meta.url), "utf8")).races;
+  const byId = new Map(races.map((race) => [race.id, race]));
+  assert.equal(doc.credit, "기상청 자료");
+  assert.equal(doc.licence, "공공누리 제1유형");
+  const ids = Object.keys(doc.races);
+  assert.ok(ids.length >= 150, `날씨가 있는 대회 ${ids.length}개`);
+  for (const id of ids) {
+    const race = byId.get(id);
+    assert.ok(race, `${id}: races.json 에 있는 대회`);
+    const w = doc.races[id];
+    assert.ok(race.date || race.prevDate, `${id}: 날짜나 작년 날짜가 있다`);
+    assert.equal(w.md, (race[w.basis] ?? "").slice(5, 10), `${id}: 본 월-일이 대회 날짜와 같다`);
+    assert.ok(w.years.length >= 4 && w.years.length <= 5, `${id}: 4~5년`);
+    assert.equal(w.sum.n, w.years.length);
+    assert.ok(w.sum.rainYears >= 0 && w.sum.rainYears <= w.years.length);
+    for (const year of w.years) {
+      assert.ok(year.d < doc.generated, `${id}: ${year.d} 는 자료 만든 날 전`);
+      assert.equal(year.h.length, 6, `${id}: 출발 -1시간 ~ +4시간 6칸`);
+    }
+  }
+  for (const race of races) if (!race.date && !race.prevDate) assert.equal(doc.races[race.id], undefined, `${race.id}: 날짜가 없으면 날씨 없음`);
+});
