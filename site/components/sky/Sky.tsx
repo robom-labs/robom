@@ -69,7 +69,7 @@ const RAIN_H = [0, 4, 7, 11, 15];
 /** 24시간 띠: 점수 색 한 줄 + 비 막대 고정 5칸 한 줄, 좋은 시간 괄호와 이유, 지금 선. */
 export function ScoreBand({ day, now, best, label, narrow = false }: { day: ScoredHour[]; now: number | null; best: Run | null; label: string; narrow?: boolean }) {
   const good = best && best.avg >= 70 ? best : null;
-  const gap = narrow ? 0.1 : 0.07;
+  const gap = narrow ? 0.14 : 0.07; // 좁은 띠: "지금" 글이 옆 시각 표시를 덮지 않게(360)
   const marks = (narrow ? MARKS_NARROW : MARKS_WIDE).filter(([hour]) => now == null || Math.abs(hour / 24 - now) > (hour % 24 === 0 ? gap + 0.04 : gap));
   return (
     <>
