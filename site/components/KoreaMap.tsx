@@ -1,60 +1,63 @@
 "use client";
 // 그려서 보여 주는 한국 지도(시·도 경계 SVG + 좌표 핀). 지도 열쇠가 없거나 봇·자바스크립트 없는 환경에서도 보인다.
 // 경계 출처는 data/korea-map.json 의 credit(통계청 SGIS → vuski/admdongkor, CC BY 4.0)이며 지도 아래에 늘 표시한다.
-// 브라우저에서는 지도 상자의 실제 크기를 재서 핀·글자를 늘 같은 눈 크기(px)로 그리고, 상자 비율에 맞춰 화면을 채운다.
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+// 네이버 지도처럼 움직인다(MASTER_PLAN §15-19): 휠 확대(커서 자리 중심) · 끌어서 이동 · 두 번 눌러 확대 · 손가락 모으기 · +/− · 키보드,
+// 배율 6~19, 배율마다 보이는 것(components/map/lod.ts) — 시·도 동그라미 → 묶음 → 핀 → 이름표 → 코스 선 굵게·1km·편의 시설.
+// 핀과 글자는 px 크기로 그린 뒤 배율만큼 줄여(scale) 어느 배율에서도 같은 눈 크기(글자 12~14px)로 또렷하게 보인다.
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent } from "react";
 import map from "@/data/korea-map.json";
+import { AMENITIES, AMENITY_COLOR, AMENITY_GLYPH, type AmenityId } from "./map/glyphs";
+import {
+  MAX_ZOOM, MIN_ZOOM, kmTicks, lodItems, mapMode, modeFeatures, textWidth,
+  type LodItem, type MapBounds, type MapFrame, type MapLine, type MapPin, type MapView,
+} from "./map/lod";
+import { attachMapUX, type WheelMode } from "./map/ux";
 import "./korea-map.css";
 
-export type MapPin = {
-  id: string;
-  lat: number;
-  lng: number;
-  label: string;
-  /** 2 이상이면 숫자가 적힌 묶음 핀으로 그린다. */
-  count?: number;
-  /** 핀 아래에 적어 둘 짧은 이름. 자리가 있을 때만 그린다. */
-  caption?: string;
-  /** 점 색(CSS 색 값). 없으면 남색. */
-  color?: string;
-  /** 점 안에 그릴 흰 선 그림(24칸 SVG path d). 있으면 점을 조금 크게 그린다(장소 종류 그림 등). */
-  glyph?: string;
-};
+export type { MapFrame, MapLine, MapPin, MapView } from "./map/lod";
 /** 지도 위에 겹쳐 놓은 것(카드 등)이 가리는 자리(px). 핀이 그 밑으로 들어가지 않게 비워 둔다. */
 export type MapPadding = { top?: number; right?: number; bottom?: number; left?: number };
+/** 지도가 멈췄을 때 알려 주는 자리와 보이는 범위. */
+export type MapViewState = { view: MapView; bounds: MapBounds };
 
 const { kx, ox, ky, oy } = map.projection;
 const [BOX_W, BOX_H] = map.box;
 /** 땅이 그려진 범위(지도 틀 좌표). */
 const LAND = { x0: 20, y0: 10, x1: 380, y1: 510 };
-/** 가장 가까이 당겨 볼 때의 배율(px/칸). 1칸은 약 1.2km — 시·도 경계만 있는 지도라 더 당기면 빈 화면이 된다. */
-const MAX_ZOOM = 16;
 const DOT_R = 6.5;
+/** 지도 틀 1칸 = 1px 일 때의 네이버 배율. 배율 = log2(k) + Z0. */
+const Z0 = Math.log2((kx * 360) / 256);
+const kOfZoom = (zoom: number) => 2 ** (zoom - Z0);
+const zoomOfK = (k: number) => Math.log2(k) + Z0;
+/** 범위에 맞출 때 가장 가까이(한 점만 있어도 동네가 보이게). */
+const FIT_MAX_ZOOM = 14;
 
 /** 위도·경도를 지도 틀(400×520) 좌표로 바꾼다. */
 export function project(lat: number, lng: number): [number, number] {
   return [lng * kx + ox, lat * ky + oy];
 }
+const unproject = (x: number, y: number) => ({ lat: (y - oy) / ky, lng: (x - ox) / kx });
 
 /** 시·도 이름표 자리의 위도·경도(시·도마다 핀 하나를 놓을 때 쓴다). */
 export function sidoLabelPoint(name: string): { lat: number; lng: number } | null {
   const shape = map.sido.find((item) => item.name === name);
-  return shape ? { lat: (shape.label[1] - oy) / ky, lng: (shape.label[0] - ox) / kx } : null;
+  return shape ? unproject(shape.label[0], shape.label[1]) : null;
+}
+/** 전국 배율 시·도 동그라미 자리: 이름표 자리에서 가까이 붙은 시·도(서울·인천·경기, 대전·세종)는 조금 벌린다(위도, 경도 도). */
+const BUBBLE_NUDGE: Record<string, readonly [number, number]> = { 서울: [0.1, 0.02], 인천: [0, -0.2], 경기: [-0.18, 0.2], 세종: [0.12, -0.1], 대전: [-0.1, 0.1] };
+export function sidoBubblePoint(name: string) {
+  const point = sidoLabelPoint(name);
+  if (!point) return null;
+  const [dLat, dLng] = BUBBLE_NUDGE[name] ?? [0, 0];
+  return { lat: point.lat + dLat, lng: point.lng + dLng };
 }
 
 export const KOREA_MAP_CREDIT: string = map.credit;
 
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), Math.max(min, max));
-const isCluster = (pin: MapPin) => Boolean(pin.count && pin.count > 1);
+const isCount = (pin: MapPin) => Boolean(pin.count);
 const GLYPH_R = 11;
-const pinRadius = (pin: MapPin) => (isCluster(pin) ? (pin.count! > 99 ? 14 : 12) : pin.glyph ? GLYPH_R : DOT_R);
-
-/** 글자 폭 어림(px). 한글은 한 칸, 숫자·영문은 반 칸 남짓. */
-function textWidth(text: string, size: number) {
-  let em = 0;
-  for (const ch of text) em += ch === " " ? 0.3 : ch.charCodeAt(0) > 0x2e7f ? 0.97 : /[()·.,]/.test(ch) ? 0.36 : 0.6;
-  return em * size;
-}
+const pinRadius = (pin: LodItem) => (pin.kind === "bubble" ? (pin.count! > 99 ? 19 : 17) : isCount(pin) ? (pin.count! > 99 ? 14 : 12) : pin.glyph ? GLYPH_R : DOT_R);
 
 type Box = { x0: number; y0: number; x1: number; y1: number };
 /** 보여 줄 범위(viewBox). k 는 배율(px/칸)이고, 상자 크기를 재기 전(서버 렌더)에는 null 이다. */
@@ -62,21 +65,44 @@ type View = { x: number; y: number; w: number; h: number; k: number | null };
 const sameView = (a: View, b: View) => Math.abs(a.x - b.x) < 0.05 && Math.abs(a.y - b.y) < 0.05 && Math.abs(a.w - b.w) < 0.05;
 const MOVE_MS = 340;
 const overlaps = (a: Box, b: Box) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
+const DRAG_PX = 4;
 
-export function KoreaMap({ pins, selectedId, onSelect, sido, fit = "korea", label, className, names, padding }: {
+/** 그린 지도의 움직임 상태: 가야 할 곳(target)과 가는 중(from·now), 사람이 옮긴 자리(user). */
+type Motion = { target: View; sizeKey: string; frameKey: string; from: View | null; now: View | null; user: View | null };
+
+export function KoreaMap({
+  pins, selectedId, onSelect, sido, fit = "korea", label, className, names, padding, frame, lod = false, wheel = "cooperative",
+  lines, amenities, onView, onHome, controls = "full", interactive = true,
+}: {
   pins: readonly MapPin[];
   selectedId?: string | null;
   onSelect?: (id: string) => void;
   /** 강조할 시·도 이름(예: "부산"). */
   sido?: string | null;
-  /** "korea" 전국, "pins" 핀이 모인 곳으로 당겨 보기 */
+  /** "korea" 전국, "pins" 핀이 모인 곳으로 당겨 보기(frame 이 없을 때). */
   fit?: "korea" | "pins";
   label: string;
   className?: string;
   /** 시·도 이름을 지도에 적을지. 기본은 전국 보기에서만 적는다. */
   names?: boolean;
   padding?: MapPadding;
+  /** 어디를 보일지(key 가 바뀔 때만 옮긴다). 없으면 fit 으로 정한다. */
+  frame?: MapFrame;
+  /** 배율별 보기(시·도 동그라미 → 묶음 → 핀 → 이름표). */
+  lod?: boolean;
+  wheel?: WheelMode;
+  /** 코스 선(가까이 가면 굵게 + 1km). */
+  lines?: readonly MapLine[];
+  /** 켜 둔 편의 시설 층(17배율부터 핀 옆 점). */
+  amenities?: readonly AmenityId[];
+  onView?: (state: MapViewState) => void;
+  /** 있으면 "전국 보기" 단추를 두고, 누르면 전국으로 돌아간 뒤 부른다. */
+  onHome?: () => void;
+  controls?: "full" | "zoom" | "none";
+  /** false 면 움직이지 않는 그림(아주 작은 미리 보기). */
+  interactive?: boolean;
 }) {
+  const figureRef = useRef<HTMLElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   const [hoverId, setHoverId] = useState<string | null>(null);
@@ -93,48 +119,94 @@ export function KoreaMap({ pins, selectedId, onSelect, sido, fit = "korea", labe
     return () => observer.disconnect();
   }, []);
 
-  const points = useMemo(() => pins.map((pin) => ({ pin, xy: project(pin.lat, pin.lng) })), [pins]);
   const padTop = padding?.top ?? 0;
   const padRight = padding?.right ?? 0;
   const padBottom = padding?.bottom ?? 0;
   const padLeft = padding?.left ?? 0;
 
-  // 가야 할 범위. 지역을 바꾸거나 겹침 카드가 뜨면 이 값이 바뀌고, 화면은 아래에서 부드럽게 따라간다.
+  // 어디를 보일지: frame 이 없으면 fit 으로(핀이 바뀌면 다시 맞춘다 — 예전과 같은 동작).
+  const fitPoints = useMemo(() => pins.map((pin) => project(pin.lat, pin.lng)), [pins]);
+  const autoKey = fit === "pins" ? `pins:${pins.map((pin) => pin.id).join(",")}` : "korea";
+  const frameKey = frame?.key ?? autoKey;
+  const frameRef = useRef(frame);
+  frameRef.current = frame;
+  const fitRef = useRef({ fit, fitPoints });
+  fitRef.current = { fit, fitPoints };
+
+  // 가야 할 범위(viewBox). frame key·상자 크기·덮는 칸(padding)이 바뀔 때만 다시 센다.
   const target = useMemo<View>(() => {
-    const located = fit === "pins" && points.length > 0;
-    let target: Box = LAND;
-    if (located) {
-      const xs = points.map((point) => point.xy[0]);
-      const ys = points.map((point) => point.xy[1]);
-      target = { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
+    const current = frameRef.current;
+    const { fit: fitNow, fitPoints: points } = fitRef.current;
+    let box: Box | null = null;
+    let center: [number, number] | null = null;
+    let kWant: number | null = null;
+    let kCap = 8;
+    if (current?.view) {
+      center = project(current.view.lat, current.view.lng);
+      kWant = kOfZoom(clamp(current.view.zoom, MIN_ZOOM, MAX_ZOOM));
+    } else if (current?.bounds) {
+      const [s, w, n, e] = current.bounds;
+      const [x0, y1] = project(s, w);
+      const [x1, y0] = project(n, e);
+      box = { x0, y0, x1, y1 };
+      kCap = kOfZoom(current.maxZoom ?? FIT_MAX_ZOOM);
+    } else if (!current?.korea && fitNow === "pins" && points.length) {
+      const xs = points.map((point) => point[0]);
+      const ys = points.map((point) => point[1]);
+      box = { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
+      kCap = 16;
     }
-    const cx = (target.x0 + target.x1) / 2;
-    const cy = (target.y0 + target.y1) / 2;
+    const located = Boolean(box || center);
+    if (!box && !center) box = LAND;
+    if (center) box = { x0: center[0], y0: center[1], x1: center[0], y1: center[1] };
+    const b = box!;
+    const cx = (b.x0 + b.x1) / 2;
+    const cy = (b.y0 + b.y1) / 2;
     if (!size) {
       if (!located) return { x: 0, y: 0, w: BOX_W, h: BOX_H, k: null };
       // 너무 좁게 당기지 않고(최소 약 40km), 흔한 화면 비율(4:3)에 맞춘다.
-      let w = Math.max(target.x1 - target.x0 + 28, 44);
-      let h = Math.max(target.y1 - target.y0 + 28, 33);
+      let w = kWant ? Math.max(640 / kWant, 44) : Math.max(b.x1 - b.x0 + 28, 44);
+      let h = kWant ? (w * 3) / 4 : Math.max(b.y1 - b.y0 + 28, 33);
       if (w / h < 4 / 3) w = (h * 4) / 3; else h = (w * 3) / 4;
       return { x: cx - w / 2, y: cy - h / 2, w, h, k: null };
     }
     const edge = located ? 30 : 12;
     const roomW = Math.max(size.w - padLeft - padRight - edge * 2, 80);
     const roomH = Math.max(size.h - padTop - padBottom - edge * 2, 80);
-    const k = Math.min(roomW / Math.max(target.x1 - target.x0, 1), roomH / Math.max(target.y1 - target.y0, 1), located ? MAX_ZOOM : 8);
+    const k = kWant ?? Math.min(roomW / Math.max(b.x1 - b.x0, 1), roomH / Math.max(b.y1 - b.y0, 1), kCap);
     const w = size.w / k;
     const h = size.h / k;
     return { x: cx - (padLeft - padRight) / (2 * k) - w / 2, y: cy - (padTop - padBottom) / (2 * k) - h / 2, w, h, k };
-  }, [fit, points, size, padTop, padRight, padBottom, padLeft]);
+    // frameKey 로 frame·fit 이 바뀐 때를 안다(frame 객체가 새로 만들어져도 key 가 같으면 다시 맞추지 않는다).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [frameKey, size, padTop, padRight, padBottom, padLeft]);
+
+  // 가장 멀리 볼 수 있는 배율 = 전국이 꽉 차게 보이는 배율(그보다 멀리 가면 바다·이웃 나라만 넓어진다).
+  const kMin = useMemo(() => {
+    if (!size) return kOfZoom(MIN_ZOOM);
+    // 덮는 칸(padding)을 비우고 맞춘 처음 자리가 그보다 멀면 거기까지.
+    return Math.min((size.w - 24) / (LAND.x1 - LAND.x0), (size.h - 24) / (LAND.y1 - LAND.y0), target.k ?? Infinity);
+  }, [size, target.k]);
+  const kMax = kOfZoom(MAX_ZOOM);
 
   // 범위가 바뀌면 지금 보이는 곳에서 새 범위로 부드럽게 옮긴다(상자 크기가 바뀐 때와 첫 측정은 바로 맞춘다).
+  // 사람이 옮긴 자리(user)는 frame key 가 바뀔 때까지 지킨다(상자 크기가 바뀌면 같은 가운데·배율로 다시 잰다).
   const sizeKey = size ? `${Math.round(size.w)}x${Math.round(size.h)}` : "";
-  const [motion, setMotion] = useState<{ target: View; sizeKey: string; from: View | null; now: View | null }>({ target, sizeKey, from: null, now: null });
+  const [motion, setMotion] = useState<Motion>({ target, sizeKey, frameKey, from: null, now: null, user: null });
   let current = motion;
-  if (motion.target !== target || motion.sizeKey !== sizeKey) {
-    const shown = motion.now ?? motion.target;
-    const smooth = motion.sizeKey === sizeKey && Boolean(target.k && shown.k) && !sameView(shown, target);
-    current = { target, sizeKey, from: smooth ? shown : null, now: smooth ? shown : null };
+  if (motion.target !== target || motion.sizeKey !== sizeKey || motion.frameKey !== frameKey) {
+    const shown = motion.user ?? motion.now ?? motion.target;
+    if (motion.frameKey === frameKey && motion.user && size && motion.user.k) {
+      const { user } = motion;
+      const cx = user.x + user.w / 2;
+      const cy = user.y + user.h / 2;
+      const w = size.w / user.k!;
+      const h = size.h / user.k!;
+      current = { target, sizeKey, frameKey, from: null, now: null, user: { x: cx - w / 2, y: cy - h / 2, w, h, k: user.k } };
+    } else {
+      const smooth = motion.sizeKey === sizeKey && Boolean(target.k && shown.k) && !sameView(shown, target);
+      current = { target, sizeKey, frameKey, from: smooth ? shown : null, now: smooth ? shown : null, user: null };
+    }
     setMotion(current);
   }
   const from = current.from;
@@ -142,7 +214,7 @@ export function KoreaMap({ pins, selectedId, onSelect, sido, fit = "korea", labe
     if (!from) return;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const started = performance.now();
-    let frame = requestAnimationFrame(function step(now: number) {
+    let frameId = requestAnimationFrame(function step(now: number) {
       const t = still ? 1 : Math.min((now - started) / MOVE_MS, 1);
       if (t >= 1) { setMotion((prev) => (prev.target === target ? { ...prev, from: null, now: null } : prev)); return; }
       const eased = 1 - (1 - t) ** 3;
@@ -151,29 +223,204 @@ export function KoreaMap({ pins, selectedId, onSelect, sido, fit = "korea", labe
       const left = Math.abs(ratio - 1) < 0.002 ? 1 - eased : (from.w * ratio ** eased - target.w) / (from.w - target.w);
       const w = target.w + (from.w - target.w) * left;
       const view: View = { x: target.x + (from.x - target.x) * left, y: target.y + (from.y - target.y) * left, w, h: target.h + (from.h - target.h) * left, k: target.k && from.k ? (target.k * target.w) / w : target.k };
-      setMotion((prev) => (prev.target === target ? { ...prev, now: view } : prev));
-      frame = requestAnimationFrame(step);
+      setMotion((prev) => (prev.target === target && !prev.user ? { ...prev, now: view } : prev));
+      frameId = requestAnimationFrame(step);
     });
-    return () => cancelAnimationFrame(frame);
+    return () => cancelAnimationFrame(frameId);
   }, [from, target]);
-  const view = current.now ?? target;
-  const moving = Boolean(current.now);
+  const view = current.user ?? current.now ?? target;
+  const moving = !current.user && Boolean(current.now);
 
   // 화면 1px 이 지도 몇 칸인지. 핀과 글자는 px 로 그린 뒤 이 값으로 줄여 늘 같은 크기로 보이게 한다.
   const unit = view.k ? 1 / view.k : view.w / 400;
+  // 크기를 재기 전(서버 렌더)에는 600px 폭으로 어림한다.
+  const zoom = zoomOfK(view.k ?? 600 / view.w);
+  const mode = mapMode(zoom);
+  const features = modeFeatures(mode);
+  const bounds = useMemo<MapBounds | null>(() => {
+    if (!view.k) return null;
+    const nw = unproject(view.x, view.y);
+    const se = unproject(view.x + view.w, view.y + view.h);
+    return [se.lat, nw.lng, nw.lat, se.lng];
+  }, [view.x, view.y, view.w, view.k, view.h]);
+
+  // ── 사람이 움직이기: 배율 바꾸기·옮기기(지도 엔진) ──
+  const liveRef = useRef({ view, size, kMin });
+  useEffect(() => { liveRef.current = { view, size, kMin }; });
+  const setUser = useCallback((next: View) => {
+    const keep = (v: View): View => {
+      // 땅에서 너무 멀리 가지 않게 가운데를 땅 범위(+ 여유) 안에 둔다.
+      const cx = clamp(v.x + v.w / 2, LAND.x0 - 40, LAND.x1 + 40);
+      const cy = clamp(v.y + v.h / 2, LAND.y0 - 40, LAND.y1 + 40);
+      return { ...v, x: cx - v.w / 2, y: cy - v.h / 2 };
+    };
+    const kept = keep(next);
+    liveRef.current = { ...liveRef.current, view: kept };
+    setMotion((prev) => ({ ...prev, from: null, now: null, user: kept }));
+  }, []);
+  const zoomBy = useCallback((delta: number, at?: { x: number; y: number }) => {
+    const { view: v, size: s, kMin: lo } = liveRef.current;
+    if (!v.k || !s) return;
+    const k1 = clamp(v.k * 2 ** delta, lo, kMax);
+    if (Math.abs(k1 - v.k) < 1e-9) return;
+    const ax = at?.x ?? s.w / 2;
+    const ay = at?.y ?? s.h / 2;
+    const mx = v.x + ax / v.k;
+    const my = v.y + ay / v.k;
+    setUser({ x: mx - ax / k1, y: my - ay / k1, w: s.w / k1, h: s.h / k1, k: k1 });
+  }, [kMax, setUser]);
+  const panBy = useCallback((dx: number, dy: number) => {
+    const { view: v } = liveRef.current;
+    if (!v.k) return;
+    setUser({ ...v, x: v.x + dx / v.k, y: v.y + dy / v.k });
+  }, [setUser]);
+  /** 범위가 다 보이게 옮긴다(묶음·시·도 동그라미를 누를 때). */
+  const showBounds = useCallback((points: readonly { lat: number; lng: number }[]) => {
+    const { size: s } = liveRef.current;
+    if (!s || !points.length) return;
+    const xy = points.map((point) => project(point.lat, point.lng));
+    const xs = xy.map((p) => p[0]);
+    const ys = xy.map((p) => p[1]);
+    const roomW = Math.max(s.w - padLeft - padRight - 120, 80);
+    const roomH = Math.max(s.h - padTop - padBottom - 120, 80);
+    const k = clamp(Math.min(roomW / Math.max(Math.max(...xs) - Math.min(...xs), 0.01), roomH / Math.max(Math.max(...ys) - Math.min(...ys), 0.01)), liveRef.current.kMin, kOfZoom(16));
+    const cx = (Math.min(...xs) + Math.max(...xs)) / 2 - (padLeft - padRight) / (2 * k);
+    const cy = (Math.min(...ys) + Math.max(...ys)) / 2 - (padTop - padBottom) / (2 * k);
+    setUser({ x: cx - s.w / k / 2, y: cy - s.h / k / 2, w: s.w / k, h: s.h / k, k });
+  }, [padTop, padRight, padBottom, padLeft, setUser]);
+
+  // 단추·휠·키보드(공통 지도 움직임, components/map/ux.ts)
+  const onHomeRef = useRef(onHome);
+  useEffect(() => { onHomeRef.current = onHome; });
+  const hasHome = Boolean(onHome);
+  const uxRef = useRef<ReturnType<typeof attachMapUX> | null>(null);
+  useEffect(() => {
+    const host = figureRef.current;
+    if (!host || !interactive) return;
+    const ux = attachMapUX(host, {
+      getView() {
+        const { view: v } = liveRef.current;
+        if (!v.k) return null;
+        return { ...unproject(v.x + v.w / 2, v.y + v.h / 2), zoom: zoomOfK(v.k) };
+      },
+      zoomBy,
+      panBy,
+      home: hasHome ? () => {
+        const { size: s } = liveRef.current;
+        if (s) {
+          const k = Math.min((s.w - 24) / (LAND.x1 - LAND.x0), (s.h - 24) / (LAND.y1 - LAND.y0), 8);
+          setUser({ x: (LAND.x0 + LAND.x1) / 2 - s.w / k / 2, y: (LAND.y0 + LAND.y1) / 2 - s.h / k / 2, w: s.w / k, h: s.h / k, k });
+        }
+        onHomeRef.current?.();
+      } : undefined,
+      minZoom: () => zoomOfK(liveRef.current.kMin),
+    }, { wheel, controls, scaleAt: "left" });
+    uxRef.current = ux;
+    return () => { ux.destroy(); uxRef.current = null; };
+  }, [interactive, wheel, controls, hasHome, zoomBy, panBy, setUser]);
+  useEffect(() => { uxRef.current?.setInset({ top: padTop, right: padRight, bottom: padBottom, left: padLeft }); }, [padTop, padRight, padBottom, padLeft]);
+  useEffect(() => { uxRef.current?.refresh(); }, [view]);
+
+  // 지도가 멈추면 자리·범위를 알린다(목록이 지도 안 장소로 따라 바뀌게, 주소에 저장).
+  const onViewRef = useRef(onView);
+  useEffect(() => { onViewRef.current = onView; });
+  useEffect(() => {
+    if (moving || !view.k || !bounds) return;
+    const timer = window.setTimeout(() => {
+      onViewRef.current?.({ view: { ...unproject(view.x + view.w / 2, view.y + view.h / 2), zoom: zoomOfK(view.k!) }, bounds });
+    }, 140);
+    return () => window.clearTimeout(timer);
+  }, [moving, view, bounds]);
+
+  // 고른 핀이 화면 밖(또는 덮는 칸 밑)이면 그리로 옮긴다(목록에서 골랐을 때).
+  const selectedPin = pins.find((pin) => pin.id === selectedId) ?? null;
+  const selLat = selectedPin?.lat;
+  const selLng = selectedPin?.lng;
+  useEffect(() => {
+    const { view: v, size: s } = liveRef.current;
+    if (selLat === undefined || selLng === undefined || !v.k || !s) return;
+    const [px, py] = project(selLat, selLng);
+    const sx = (px - v.x) * v.k;
+    const sy = (py - v.y) * v.k;
+    if (sx >= padLeft + 24 && sx <= s.w - padRight - 24 && sy >= padTop + 40 && sy <= s.h - padBottom - 24) return;
+    const k = v.k;
+    const cx = px - (padLeft - padRight) / (2 * k);
+    const cy = py - (padTop - padBottom) / (2 * k);
+    setUser({ ...v, x: cx - v.w / 2, y: cy - v.h / 2 });
+  }, [selLat, selLng, padTop, padRight, padBottom, padLeft, setUser]);
+
+  // ── 끌기·손가락 모으기·두 번 눌러 확대 ──
+  const pointers = useRef(new Map<number, { x: number; y: number; sx: number; sy: number }>());
+  const dragRef = useRef<{ moved: boolean; pinch: number | null }>({ moved: false, pinch: null });
+  const suppressClick = useRef(false);
+  const local = (event: { clientX: number; clientY: number }) => {
+    const rect = svgRef.current?.getBoundingClientRect();
+    return rect ? { x: event.clientX - rect.left, y: event.clientY - rect.top } : { x: 0, y: 0 };
+  };
+  const onPointerDown = (event: PointerEvent<SVGSVGElement>) => {
+    if (!interactive || (event.pointerType === "mouse" && event.button !== 0)) return;
+    const at = local(event);
+    pointers.current.set(event.pointerId, { ...at, sx: at.x, sy: at.y });
+    if (pointers.current.size === 1) dragRef.current = { moved: false, pinch: null };
+    if (pointers.current.size === 2) {
+      const [a, b] = [...pointers.current.values()];
+      dragRef.current.pinch = Math.hypot(a.x - b.x, a.y - b.y);
+      dragRef.current.moved = true;
+    }
+  };
+  const onPointerMove = (event: PointerEvent<SVGSVGElement>) => {
+    const point = pointers.current.get(event.pointerId);
+    if (!point) return;
+    const at = local(event);
+    if (pointers.current.size >= 2 && dragRef.current.pinch) {
+      point.x = at.x; point.y = at.y;
+      const [a, b] = [...pointers.current.values()];
+      const dist = Math.hypot(a.x - b.x, a.y - b.y);
+      if (dist > 0) zoomBy(Math.log2(dist / dragRef.current.pinch), { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+      dragRef.current.pinch = dist;
+      return;
+    }
+    if (!dragRef.current.moved && Math.hypot(at.x - point.sx, at.y - point.sy) < DRAG_PX) return;
+    if (!dragRef.current.moved) {
+      dragRef.current.moved = true;
+      try { svgRef.current?.setPointerCapture(event.pointerId); } catch { /* 이미 놓음 */ }
+    }
+    panBy(point.x - at.x, point.y - at.y);
+    point.x = at.x; point.y = at.y;
+  };
+  const onPointerEnd = (event: PointerEvent<SVGSVGElement>) => {
+    if (!pointers.current.delete(event.pointerId)) return;
+    if (pointers.current.size < 2) dragRef.current.pinch = null;
+    if (dragRef.current.moved && pointers.current.size === 0) {
+      suppressClick.current = true;
+      window.setTimeout(() => { suppressClick.current = false; }, 0);
+    }
+  };
+  const onClickCapture = (event: ReactMouseEvent) => { if (suppressClick.current) { event.stopPropagation(); event.preventDefault(); } };
+  const onDoubleClick = (event: ReactMouseEvent<SVGSVGElement>) => {
+    if (!interactive) return;
+    event.preventDefault();
+    zoomBy(event.shiftKey ? -1 : 1, local(event));
+  };
+
+  // ── 배율에 맞춰 보일 것(components/map/lod.ts) ──
+  const lodResult = useMemo(() => lodItems(pins, zoom, { lod, keep: selectedId, bounds: size ? bounds : null, pointOf: sidoBubblePoint }),
+    [pins, zoom, lod, selectedId, bounds, size]);
+  const groups = lodResult.groups;
+  const items = lodResult.items;
 
   // 묶음 핀끼리 겹치면 조금씩 밀어 낸다(수도권·충청권처럼 시·도가 붙어 있는 곳).
   const placed = useMemo(() => {
     const k = view.k;
-    const items = points.map((point) => ({ ...point, x: point.xy[0], y: point.xy[1] }));
-    if (!k) return items;
-    const groups = items.filter((item) => isCluster(item.pin));
+    const list = items.map((item) => { const [x, y] = project(item.lat, item.lng); return { pin: item, x, y }; });
+    if (!k) return list;
+    const counted = list.filter((item) => isCount(item.pin));
     for (let round = 0; round < 16; round += 1) {
       let moved = false;
-      for (let i = 0; i < groups.length; i += 1) {
-        for (let j = i + 1; j < groups.length; j += 1) {
-          const a = groups[i];
-          const b = groups[j];
+      for (let i = 0; i < counted.length; i += 1) {
+        for (let j = i + 1; j < counted.length; j += 1) {
+          const a = counted[i];
+          const b = counted[j];
           const need = (pinRadius(a.pin) + pinRadius(b.pin) + 3) / k;
           const dx = b.x - a.x;
           const dy = b.y - a.y;
@@ -187,14 +434,16 @@ export function KoreaMap({ pins, selectedId, onSelect, sido, fit = "korea", labe
       }
       if (!moved) break;
     }
-    return items;
-  }, [points, view.k]);
+    return list;
+  }, [items, view.k]);
 
-  // 핀 아래 이름은 서로, 또 다른 핀과 겹치지 않는 것만 적는다(큰 묶음 먼저).
+  // 핀 아래 이름: 서로, 또 다른 핀과 겹치지 않는 것만 적는다(시·도 동그라미·큰 묶음 → 중요한 장소 순).
+  // 배율별 보기(lod)에서 장소 하나하나의 이름은 15배율부터(그 전에는 고른 것·마우스 올린 것만 이름표).
   const captions = useMemo(() => {
     const k = view.k;
+    const wants = (item: (typeof placed)[number]) => Boolean(item.pin.caption) && item.pin.id !== selectedId && (!lod || isCount(item.pin) || features.names === "all");
     // 크기를 재기 전(서버 렌더·자바스크립트 없는 환경)에는 묶음 핀 이름만 핀 아래에 적는다.
-    if (!k || !size) return placed.filter((item) => item.pin.caption && isCluster(item.pin) && item.pin.id !== selectedId).map((item) => ({ id: item.pin.id, x: item.x, y: item.y + (pinRadius(item.pin) + 10) * unit, text: item.pin.caption!, anchor: "middle" as const, strong: true }));
+    if (!k || !size) return placed.filter((item) => wants(item) && isCount(item.pin)).map((item) => ({ id: item.pin.id, x: item.x, y: item.y + (pinRadius(item.pin) + 10) * unit, text: item.pin.caption!, anchor: "middle" as const, strong: true }));
     if (moving) return [];
     const toScreen = (item: { x: number; y: number }) => [(item.x - view.x) * k, (item.y - view.y) * k] as const;
     const taken: Box[] = placed.map((item) => {
@@ -203,7 +452,7 @@ export function KoreaMap({ pins, selectedId, onSelect, sido, fit = "korea", labe
       return { x0: sx - r, y0: sy - r, x1: sx + r, y1: sy + r };
     });
     const out: { id: string; x: number; y: number; text: string; anchor: "middle" | "start" | "end"; strong: boolean }[] = [];
-    const order = placed.filter((item) => item.pin.caption && item.pin.id !== selectedId).sort((a, b) => (b.pin.count ?? 1) - (a.pin.count ?? 1));
+    const order = placed.filter(wants).sort((a, b) => (b.pin.count ?? 1) - (a.pin.count ?? 1) || (b.pin.rank ?? 0) - (a.pin.rank ?? 0));
     const maxX = size.w - padRight - 2;
     const maxY = size.h - padBottom - 2;
     for (const item of order) {
@@ -218,20 +467,21 @@ export function KoreaMap({ pins, selectedId, onSelect, sido, fit = "korea", labe
         { box: { x0: sx - r - 5 - width, y0: sy - 8, x1: sx - r - 3, y1: sy + 8 }, anchor: "end" as const, tx: sx - r - 5, ty: sy },
         { box: { x0: sx - width / 2, y0: sy - r - 18, x1: sx + width / 2, y1: sy - r - 3 }, anchor: "middle" as const, tx: sx, ty: sy - r - 10 },
       ];
-      const spot = spots.find(({ box }) => box.x0 >= 2 && box.y0 >= 2 && box.x1 <= maxX && box.y1 <= maxY && !taken.some((other) => overlaps(box, other)));
+      const spot = spots.find(({ box }) => box.x0 >= padLeft + 2 && box.y0 >= padTop + 2 && box.x1 <= maxX && box.y1 <= maxY && !taken.some((other) => overlaps(box, other)));
       if (!spot) continue;
       taken.push(spot.box);
-      out.push({ id: item.pin.id, x: view.x + spot.tx / k, y: view.y + spot.ty / k, text, anchor: spot.anchor, strong: isCluster(item.pin) });
+      out.push({ id: item.pin.id, x: view.x + spot.tx / k, y: view.y + spot.ty / k, text, anchor: spot.anchor, strong: isCount(item.pin) });
     }
     return out;
-  }, [placed, view, size, selectedId, moving, padRight, padBottom, unit]);
+  }, [placed, view, size, selectedId, moving, padTop, padRight, padBottom, padLeft, unit, lod, features.names]);
 
-  const showNames = names ?? fit === "korea";
+  // 시·도 동그라미가 보일 때는 땅 위 시·도 이름을 따로 적지 않는다(동그라미 아래에 적는다). 가까이 가면(13배율~) 시·도 이름은 뺀다.
+  const showNames = (names ?? fit === "korea") && !(lod && mode === "sido" && items.some((item) => item.kind === "bubble")) && zoom < 13;
   // 글자는 px 크기로 적고 묶음째 줄인다(아주 작은 글자 크기를 그대로 쓰면 글자 사이가 어긋난다).
-  const nameSize = view.k ? clamp(9.5 * view.k, 12, 13) : 12; // 글자 12px 이상(§15-1)
+  const nameSize = view.k ? clamp(9.5 * view.k, 12, 14) : 12; // 글자 12px 이상(§15-1)
   const selected = placed.find((item) => item.pin.id === selectedId);
   const hovered = hoverId && hoverId !== selectedId ? placed.find((item) => item.pin.id === hoverId) : undefined;
-  const place = (item: { x: number; y: number }) => `translate(${item.x.toFixed(2)} ${item.y.toFixed(2)}) scale(${unit.toFixed(4)})`;
+  const place = (item: { x: number; y: number }) => `translate(${item.x.toFixed(3)} ${item.y.toFixed(3)}) scale(${unit.toFixed(6)})`;
 
   /** 핀 위에 뜨는 이름표. 지도 밖으로 나가지 않게 좌우로 밀고, 위에 자리가 없으면 아래에 둔다. */
   function tag(item: (typeof placed)[number], tone: "on" | "hover") {
@@ -255,11 +505,36 @@ export function KoreaMap({ pins, selectedId, onSelect, sido, fit = "korea", labe
   }
 
   const enter = (id: string) => (event: PointerEvent) => { if (event.pointerType === "mouse") setHoverId(id); };
+  const pick = (item: LodItem) => {
+    const group = groups.get(item.id);
+    if (group) { showBounds(group); return; }
+    onSelect?.(item.id);
+  };
+  const clickable = (item: LodItem) => Boolean(groups.get(item.id) || onSelect);
+
+  // 코스 선: 굵기는 배율 따라(17~ 굵게), 1km 표시와 출발점은 가까이에서.
+  const drawnLines = (lines ?? []).filter((line) => line.path.length > 1);
+  const lineWidth = features.thickLines ? 8 : 5;
+  const amenityOn = features.amenities && Boolean(amenities?.length);
 
   return (
-    <figure className={`kmap${className ? ` ${className}` : ""}`}>
-      <svg ref={svgRef} viewBox={`${view.x.toFixed(1)} ${view.y.toFixed(1)} ${view.w.toFixed(1)} ${view.h.toFixed(1)}`} role="img" aria-label={label} preserveAspectRatio="xMidYMid meet">
-        <rect x={view.x - 400} y={view.y - 400} width={view.w + 800} height={view.h + 800} className="kmap-sea" />
+    <figure ref={figureRef} className={`kmap${className ? ` ${className}` : ""}`} data-zoom={size ? zoom.toFixed(2) : undefined} data-mode={size ? mode : undefined}>
+      <svg
+        ref={svgRef}
+        viewBox={`${view.x.toFixed(3)} ${view.y.toFixed(3)} ${view.w.toFixed(3)} ${view.h.toFixed(3)}`}
+        role="img"
+        aria-label={label}
+        preserveAspectRatio="xMidYMid meet"
+        tabIndex={interactive ? 0 : undefined}
+        data-wheel={interactive ? wheel : undefined}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerEnd}
+        onPointerCancel={onPointerEnd}
+        onClickCapture={onClickCapture}
+        onDoubleClick={onDoubleClick}
+      >
+        <rect x={view.x - view.w} y={view.y - view.h} width={view.w * 3} height={view.h * 3} className="kmap-sea" />
         {map.sido.map((shape) => (
           <path key={shape.name} d={shape.d} className="kmap-land" data-on={shape.name === sido || undefined} strokeWidth={0.9 * unit} />
         ))}
@@ -268,29 +543,82 @@ export function KoreaMap({ pins, selectedId, onSelect, sido, fit = "korea", labe
             <text className="kmap-name" fontSize={Number(nameSize.toFixed(2))} textAnchor="middle" dominantBaseline="central">{shape.name}</text>
           </g>
         ))}
+        {drawnLines.map((line) => {
+          const d = line.path.map(([lat, lng], index) => { const [x, y] = project(lat, lng); return `${index ? "L" : "M"}${x.toFixed(4)} ${y.toFixed(4)}`; }).join("");
+          return (
+            <g key={line.id} className="kmap-line" aria-hidden="true">
+              <path d={d} className="kmap-line-case" strokeWidth={(lineWidth + 4) * unit} />
+              <path d={d} className="kmap-line-main" strokeWidth={lineWidth * unit} style={line.color ? { stroke: line.color } : undefined} />
+            </g>
+          );
+        })}
+        {features.kmTicks && drawnLines.flatMap((line) => kmTicks(line.path).map((mark) => {
+          const [x, y] = project(mark.at[0], mark.at[1]);
+          return (
+            <g key={`${line.id}-${mark.km}`} className="kmap-km" transform={place({ x, y })} aria-hidden="true">
+              <circle r={12} />
+              <text textAnchor="middle" dominantBaseline="central" y={0.5} fontSize={13}>{mark.km}</text>
+            </g>
+          );
+        }))}
+        {features.start && drawnLines.map((line) => {
+          const [x, y] = project(line.path[0][0], line.path[0][1]);
+          return (
+            <g key={`${line.id}-start`} className="kmap-start" transform={place({ x, y })} aria-hidden="true">
+              <rect x={-20} y={-30} width={40} height={22} rx={11} />
+              <text textAnchor="middle" dominantBaseline="central" y={-19} fontSize={12}>출발</text>
+              <circle r={5} />
+            </g>
+          );
+        })}
         {captions.map((caption) => (
           <g key={caption.id} transform={place(caption)} aria-hidden="true">
             <text className="kmap-caption" data-strong={caption.strong || undefined} fontSize={12} strokeWidth={3} textAnchor={caption.anchor} dominantBaseline="central">{caption.text}</text>
           </g>
         ))}
-        {placed.filter((item) => item.pin.id !== selectedId).map((item) => (
-          <g
-            key={item.pin.id}
-            className="kmap-pin"
-            transform={place(item)}
-            onClick={onSelect ? () => onSelect(item.pin.id) : undefined}
-            onPointerEnter={enter(item.pin.id)}
-            onPointerLeave={() => setHoverId((prev) => (prev === item.pin.id ? null : prev))}
-            data-click={onSelect ? "" : undefined}
-            data-hover={hoverId === item.pin.id || undefined}
-          >
-            {!size && <title>{item.pin.label}</title>}
-            {onSelect && <circle r={16} className="kmap-hit" />}
-            <circle r={pinRadius(item.pin)} className="kmap-dot" style={item.pin.color ? ({ ["--pin" as string]: item.pin.color } as CSSProperties) : undefined} />
-            {isCluster(item.pin) && <text textAnchor="middle" dominantBaseline="central" y={0.5} fontSize={pinRadius(item.pin) > 12 ? 13 : 14}>{item.pin.count}</text>}
-            {!isCluster(item.pin) && item.pin.glyph && <path d={item.pin.glyph} className="kmap-glyph" transform="scale(0.62) translate(-12 -12)" />}
-          </g>
-        ))}
+        {placed.filter((item) => item.pin.id !== selectedId).map((item) => {
+          const r = pinRadius(item.pin);
+          const counted = isCount(item.pin);
+          const mix = item.pin.mix && item.pin.mix.length ? item.pin.mix : null;
+          const ring = 2 * Math.PI * (r - 1.5);
+          let at = 0;
+          return (
+            <g
+              key={item.pin.id}
+              className="kmap-pin"
+              data-kind={item.pin.kind}
+              transform={place(item)}
+              onClick={clickable(item.pin) ? () => pick(item.pin) : undefined}
+              onPointerEnter={enter(item.pin.id)}
+              onPointerLeave={() => setHoverId((prev) => (prev === item.pin.id ? null : prev))}
+              data-click={clickable(item.pin) ? "" : undefined}
+              data-hover={hoverId === item.pin.id || undefined}
+            >
+              {!size && <title>{item.pin.label}</title>}
+              {clickable(item.pin) && <circle r={Math.max(16, r + 3)} className="kmap-hit" />}
+              <circle r={r} className="kmap-dot" style={!counted && item.pin.color ? ({ ["--pin" as string]: item.pin.color } as CSSProperties) : undefined} />
+              {/* 묶음 테두리: 종류 비율 색 */}
+              {counted && mix && mix.map(({ color, share }) => {
+                const len = share * ring;
+                const offset = at;
+                at += len;
+                return <circle key={color} r={r - 1.5} className="kmap-ring" style={{ stroke: color }} strokeDasharray={`${len.toFixed(2)} ${(ring - len).toFixed(2)}`} strokeDashoffset={(-offset).toFixed(2)} transform="rotate(-90)" />;
+              })}
+              {counted && <text textAnchor="middle" dominantBaseline="central" y={0.5} fontSize={item.pin.kind === "bubble" ? 15 : r > 12 ? 13 : 14}>{item.pin.count}</text>}
+              {!counted && item.pin.glyph && <path d={item.pin.glyph} className="kmap-glyph" transform="scale(0.62) translate(-12 -12)" />}
+              {amenityOn && !counted && item.pin.amenities && (
+                <g className="kmap-amen" transform={`translate(${r + 4} ${-r})`}>
+                  {AMENITIES.filter((id) => amenities!.includes(id) && item.pin.amenities?.[id]).map((id, index) => (
+                    <g key={id} transform={`translate(${index * 20} 0)`}>
+                      <circle r={9} cx={9} cy={9} style={{ fill: AMENITY_COLOR[id] }} />
+                      <path d={AMENITY_GLYPH[id]} transform="translate(2.5 2.5) scale(0.54)" />
+                    </g>
+                  ))}
+                </g>
+              )}
+            </g>
+          );
+        })}
         {selected && (
           <g className="kmap-pin kmap-pin--on" transform={place(selected)}>
             {!size && <title>{selected.pin.label}</title>}

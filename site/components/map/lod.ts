@@ -15,7 +15,7 @@ export type MapPin = {
   lat: number;
   lng: number;
   label: string;
-  /** 2 이상이면 숫자가 적힌 묶음 핀으로 그린다(부르는 쪽이 미리 묶은 것). */
+  /** 있으면(1 이어도) 숫자가 적힌 묶음 핀으로 그린다(부르는 쪽이 미리 센 것, 예: 시·도별 대회 수). */
   count?: number;
   /** 핀 아래에 적어 둘 짧은 이름. 자리가 있을 때만 그린다. */
   caption?: string;
@@ -35,6 +35,13 @@ export type MapPin = {
 export type MapBounds = readonly [number, number, number, number];
 /** 지도 자리: 가운데와 배율. */
 export type MapView = { lat: number; lng: number; zoom: number };
+/** 지도에 그릴 선(코스 등). path 는 [위도, 경도] 순서. */
+export type MapLine = { id: string; path: readonly (readonly [number, number])[]; color?: string };
+/**
+ * 지도를 어디로 보낼지. key 가 바뀔 때만 옮긴다(그 사이 사람이 끌고 당긴 자리는 지키고, 걸러도 다시 맞추지 않는다).
+ * korea: 전국, bounds: 이 범위가 다 보이게(maxZoom 까지만 당김), view: 이 가운데·배율.
+ */
+export type MapFrame = { key: string; korea?: boolean; bounds?: MapBounds; view?: MapView; maxZoom?: number };
 
 export const MIN_ZOOM = 6;
 export const MAX_ZOOM = 19;
@@ -167,7 +174,7 @@ export function clusterPins(pins: readonly MapPin[], zoom: number, keep?: string
   const cells = new Map<string, MapPin[]>();
   const items: LodItem[] = [];
   for (const pin of pins) {
-    if (pin.count || pin.id === keep) { items.push({ ...pin, kind: pin.count && pin.count > 1 ? "cluster" : "pin" }); continue; }
+    if (pin.count || pin.id === keep) { items.push({ ...pin, kind: pin.count ? "cluster" : "pin" }); continue; }
     const [x, y] = worldPx(pin.lat, pin.lng, z);
     const key = `${z}:${Math.floor(x / CLUSTER_CELL_PX)}:${Math.floor(y / CLUSTER_CELL_PX)}`;
     const list = cells.get(key);
@@ -190,7 +197,7 @@ export function sidoBubbles(pins: readonly MapPin[], pointOf: (group: string) =>
   const byGroup = new Map<string, MapPin[]>();
   const items: LodItem[] = [];
   for (const pin of pins) {
-    if (pin.id === keep || !pin.group || pin.count) { items.push({ ...pin, kind: pin.count && pin.count > 1 ? "cluster" : "pin" }); continue; }
+    if (pin.id === keep || !pin.group || pin.count) { items.push({ ...pin, kind: pin.count ? "cluster" : "pin" }); continue; }
     const list = byGroup.get(pin.group);
     if (list) list.push(pin); else byGroup.set(pin.group, [pin]);
   }
@@ -213,12 +220,45 @@ export function lodItems(pins: readonly MapPin[], zoom: number, options: { lod: 
   const { lod, keep, bounds, pointOf } = options;
   const mode = mapMode(zoom);
   let out: { items: LodItem[]; groups: Map<string, MapPin[]> };
-  if (!lod) out = { items: pins.map((pin) => ({ ...pin, kind: pin.count && pin.count > 1 ? "cluster" : "pin" })), groups: new Map() };
+  if (!lod) out = { items: pins.map((pin) => ({ ...pin, kind: pin.count ? "cluster" : "pin" })), groups: new Map() };
   else if (mode === "sido" && pointOf && pins.some((pin) => pin.group)) out = sidoBubbles(pins, pointOf, keep);
   else if (mode === "sido" || mode === "cluster") out = clusterPins(pins, zoom, keep);
-  else out = { items: pins.map((pin) => ({ ...pin, kind: pin.count && pin.count > 1 ? "cluster" : "pin" })), groups: new Map() };
+  else out = { items: pins.map((pin) => ({ ...pin, kind: pin.count ? "cluster" : "pin" })), groups: new Map() };
   if (bounds) out.items = out.items.filter((item) => item.id === keep || inBounds(item, bounds, 0.2));
   return { mode, ...out };
+}
+
+/** 숫자 핀끼리 화면에서 겹치면 조금씩 벌린다(메르카토르 px, 그 배율 기준). 자리만 바꾼 새 목록을 돌려준다. */
+export function spreadCounts<T extends { lat: number; lng: number; count?: number }>(items: readonly T[], zoom: number, radius: (item: T) => number): T[] {
+  const size = TILE * 2 ** zoom;
+  const out = items.map((item) => { const [x, y] = worldPx(item.lat, item.lng, zoom); return { item, x, y }; });
+  const counted = out.filter((entry) => entry.item.count);
+  for (let round = 0; round < 16; round += 1) {
+    let moved = false;
+    for (let i = 0; i < counted.length; i += 1) {
+      for (let j = i + 1; j < counted.length; j += 1) {
+        const a = counted[i];
+        const b = counted[j];
+        const need = radius(a.item) + radius(b.item) + 3;
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const gap = Math.hypot(dx, dy) || 0.01;
+        if (gap >= need) continue;
+        const push = (need - gap) / 2;
+        a.x -= (dx / gap) * push; a.y -= (dy / gap) * push;
+        b.x += (dx / gap) * push; b.y += (dy / gap) * push;
+        moved = true;
+      }
+    }
+    if (!moved) break;
+  }
+  return out.map(({ item, x, y }) => {
+    if (!item.count) return item;
+    const lng = (x / size) * 360 - 180;
+    const n = Math.PI - (2 * Math.PI * y) / size;
+    const lat = (180 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+    return { ...item, lat, lng };
+  });
 }
 
 // ── 이름표 겹침 숨기기 ──
