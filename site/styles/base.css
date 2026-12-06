@@ -28,3 +28,5 @@ table { border-collapse: collapse; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+/* 닫힌 <details> 안 내용은 그리지 않는다(브라우저는 이미 숨기지만 상자 자리가 남아 글자 맞춤 검사·화면 읽기에서 겹쳐 보였다). */
+details:not([open]) > :not(summary) { display: none; }

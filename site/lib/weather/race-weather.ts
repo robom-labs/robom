@@ -19,6 +19,10 @@ export type RaceWeatherYear = {
   sky: RaceWeatherSky | null;
   /** 출발 -1시간 ~ +4시간 강수 합(mm) */
   rain: number;
+  /** 같은 값(합, mm) — 이름으로 뜻이 보이게(§15-18 "비 양") */
+  rainSum: number;
+  /** 그 6칸 중 한 시간 최대 강수(mm) */
+  rainMax: number;
   /** 출발 -1시간부터 +4시간까지 6칸 */
   hours: RaceWeatherHour[];
 };
@@ -48,6 +52,8 @@ export type RaceWeather = {
     tempMax: number | null;
     /** 그 시간에 비(눈) 온 해 수 */
     rainYears: number;
+    /** 해마다 한 시간 최대 강수 중 가장 큰 값(mm) */
+    rainMax: number;
     /** 평균 바람(m/s) */
     windAvg: number | null;
     /** 평균 습도(%) */
@@ -77,6 +83,8 @@ export function getRaceWeather(id: string): RaceWeather | null {
   if (hit) return hit;
   const r = Object.prototype.hasOwnProperty.call(doc.races, id) ? doc.races[id] : undefined;
   if (!r) return null;
+  const years = r.years;
+  const rainMaxOf = (y: RawRace["years"][number]) => Math.max(0, ...y.h.map((cell) => cell[2] ?? 0));
   const weather: RaceWeather = {
     station: { id: r.stn, name: r.stnName, km: r.km, far: r.far },
     place: r.place,
@@ -84,14 +92,16 @@ export function getRaceWeather(id: string): RaceWeather | null {
     monthDay: r.md,
     start: r.start,
     startAssumed: r.startAssumed,
-    years: r.years.map((y) => ({
+    years: years.map((y) => ({
       year: y.y,
       date: y.d,
       sky: y.sky,
       rain: y.rain ?? 0,
+      rainSum: y.rain ?? 0,
+      rainMax: rainMaxOf(y),
       hours: y.h.map(([hour, temp, rain, wind, humidity]) => ({ hour: hour ?? 0, temp, rain, wind, humidity })),
     })),
-    summary: { years: r.sum.n, tempAvg: r.sum.tAvg, tempStart: r.sum.tStart, tempMin: r.sum.tMin, tempMax: r.sum.tMax, rainYears: r.sum.rainYears, windAvg: r.sum.windAvg, humidityAvg: r.sum.hmAvg },
+    summary: { years: r.sum.n, tempAvg: r.sum.tAvg, tempStart: r.sum.tStart, tempMin: r.sum.tMin, tempMax: r.sum.tMax, rainYears: r.sum.rainYears, rainMax: Math.max(0, ...years.map(rainMaxOf)), windAvg: r.sum.windAvg, humidityAvg: r.sum.hmAvg },
   };
   cache.set(id, weather);
   return weather;
