@@ -8,3 +8,6 @@
 .rg-pick-chip:hover { box-shadow: inset 0 0 0 1.5px var(--navy); }
 .rg-pick-chip:focus-visible { outline: 3px solid var(--focus, #3f72e6); outline-offset: 2px; }
 .rg-pick-more { color: var(--sub); }
+/* 동네 고르기 자리에서는 날씨가 없으니 해 그림을 두지 않는다(좁은 폭에서 해가 카드 밖으로 나가 잘림으로 잡히던 것). */
+.sky:has(.rg-pick) .sky-sun { display: none; }
+@media (max-width: 420px) { .rg-pick-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rg-pick-chip { padding: 0 8px; } }
