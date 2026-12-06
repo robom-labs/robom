@@ -285,7 +285,7 @@ export function ReviewSection() {
       <SectionTitle id="rd-reviews-t" action={<span className="rd-head-meta">로봄으로 달린 러너만</span>}>로봄 러너 후기</SectionTitle>
       <div className="rd-review-empty">
         <span className="rd-review-ic" aria-hidden="true"><IconStar size={24} /></span>
-        <b>첫 후기를 남겨 주세요</b>
+        <b>아직 후기 없음</b>
         <small>그날 기록 있으면 &apos;완주 확인&apos; · 후기 5개부터 평균 별점</small>
       </div>
     </section>

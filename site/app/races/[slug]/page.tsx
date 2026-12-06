@@ -29,7 +29,7 @@ const where = (race: Race) => [race.sido, race.city, race.venue].filter(Boolean)
 const distanceText = (race: Race) => race.distances.map((item) => item.label).join("·");
 
 function describe(race: Race) {
-  const when = race.date ? `${formatFullDay(race.date)}${race.startTime ? ` ${race.startTime} 출발` : ""}` : `${race.year}년 날짜는 아직 안 나왔어요${race.prevDate ? `(지난 대회 ${formatFullDay(race.prevDate)})` : ""}`;
+  const when = race.date ? `${formatFullDay(race.date)}${race.startTime ? ` ${race.startTime} 출발` : ""}` : `${race.year}년 날짜 미정${race.prevDate ? `(지난 대회 ${formatFullDay(race.prevDate)})` : ""}`;
   const parts = [`${race.name} · ${when} · ${where(race)}`];
   if (race.distances.length) parts.push(`종목 ${distanceText(race)}`);
   if (race.fee) parts.push(`참가비 ${won(Math.min(...Object.values(race.fee)))}부터`);

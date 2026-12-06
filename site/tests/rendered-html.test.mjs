@@ -363,7 +363,7 @@ test("대회 자료와 대회 쪽은 공식 출처가 있는 진짜 대회만 �
       if (race.fee) assert.equal(events[0].offers.length, Object.keys(race.fee).length, `${race.id}: 참가비`);
     } else {
       assert.equal(events.length, 0, `${race.id}: 날짜 미정은 Event 없음`);
-      assert.match(visible, /날짜는 아직 안 나왔어요/, race.id);
+      assert.match(visible, /날짜 미정/, race.id);
     }
     assert.doesNotMatch(JSON.stringify(nodes), /aggregateRating|"review"/, `${race.id}: 지어낸 평점 없음`);
   }

@@ -81,7 +81,7 @@ export async function checkRaceDetail({ page, width, open, noOverflow, axe, race
     // 지난 5년 같은 날 날씨: 기상청 자료가 있는 대회만 표(해마다 한 줄), 없으면 칸 없음. 후기는 첫 후기.
     if (hasWeather(race.id)) assert.ok((await page.locator(".rd-wx-table tbody tr").count()) >= 4, `${name}: 지난 날씨 표`);
     else assert.equal(await page.locator(".rd-wx").count(), 0, `${name}: 날씨 자료 없으면 칸 없음`);
-    assert.match(await page.locator(".rd-reviews").innerText(), /첫 후기를 남겨 주세요/, `${name}: 후기 0`);
+    assert.match(await page.locator(".rd-reviews").innerText(), /아직 후기 없음/, `${name}: 후기 0`);
     assert.equal(await page.locator(".rd-phone").isVisible(), !phone, `${name}: 휴대폰으로 보내기는 넓은 화면에서만`);
 
     assert.equal(await noOverflow(page), true, `${name}: 가로 스크롤`);

@@ -71,7 +71,7 @@ test("대회 상세: 207개 모두 같은 틀로 그려지고 지어낸 숫자�
     } else assert.doesNotMatch(visible, /id="rd-wx-t"/, `${race.id}: 날씨 자료가 없으면 칸 없음`);
     // 후기 0개: 첫 후기, 별점 숫자 없음.
     const reviews = sectionOf(visible, "rd-reviews-t");
-    assert.match(reviews, /첫 후기를 남겨 주세요/, race.id);
+    assert.match(reviews, /아직 후기 없음/, race.id);
     assert.doesNotMatch(reviews.replace(/<svg[\s\S]*?<\/svg>/g, ""), /★|\d\.\d/, `${race.id}: 지어낸 별점 없음`);
     assert.doesNotMatch(JSON.stringify(jsonLd(html)), /aggregateRating|"review"/, `${race.id}: 구조화 데이터에 평점 없음`);
     // 코스 선이 없으면 출발 장소 지도 + 공식 코스도 + 코스 알림.
