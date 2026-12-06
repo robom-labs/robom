@@ -4,7 +4,7 @@
 import { useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { IconCalendar, IconCheck, IconChevronRight, IconPhone, IconPlan } from "@/components/icons";
 import { AppLink, NoticeButton, OverlayButton } from "@/components/shell";
-import { A, Button, Card, Chip, DistanceChip, PageHeader, buttonClass, toast } from "@/components/ui";
+import { A, Button, Card, Chip, DistanceChip, LockedValue, PageHeader, PremiumChip, buttonClass, toast } from "@/components/ui";
 import {
   ACTIVE_PLANS, COACH, PREVIEW_ANSWERS, recommendFor, DAY_NAMES, GYM_MOVES, KIND_FEEL, KIND_NAME, KIND_HR, KIND_TONE, MY_PACES, PAST_MOVES, PAST_SKIPS, PHASES, PLAN_NOW_WEEK, PLAN_START, PLAN_TODAY, PLAN_WEEKS, SESSIONS, WEEK_KEY,
   amountOf, gymAt, gymStage, mmss, phaseOf, segmentsOf, sessionKey, titleOf, type ActiveKey, type PlanSession,
@@ -14,7 +14,6 @@ import { previewRunner } from "@/data/preview-runner";
 import { daysUntil, formatDay } from "@/lib/dates";
 import { TASTE_LIMIT, tasteTryLabel } from "@/lib/site";
 import { PlanGallery, makerHref } from "./PlanGallery";
-import { PlanLocked, PlanPremiumChip } from "./Locked";
 
 const TASTE_MESSAGE = "사전 체험은 새 로봄 앱에서";
 const PREVIEW_MOVE = "미리 보기 · 이 화면에서만 바뀜";
@@ -197,10 +196,10 @@ function ActiveCard({ planKey, active, onPick }: { planKey: ActiveKey; active: A
     const race = previewRunner.myRace;
     return (
       <button {...common}>
-        <span className="plan-pc-top"><DistanceChip label={plan.tag} group={plan.tagGroup} /><span className="plan-pc-kind">{plan.kind}</span><PlanPremiumChip /><span className="plan-pc-when">{shortDate(plan.start)} 시작</span></span>
+        <span className="plan-pc-top"><DistanceChip label={plan.tag} group={plan.tagGroup} /><span className="plan-pc-kind">{plan.kind}</span><PremiumChip /><span className="plan-pc-when">{shortDate(plan.start)} 시작</span></span>
         <span className="plan-pc-mid"><span><b className="plan-pc-name">{plan.name}</b><small>{race.name} · {formatDay(race.date)} · {plan.weeks}주</small></span><span className="plan-pc-dday"><b className="num">D-{daysUntil(race.date, PLAN_TODAY)}</b><small>대회까지</small></span></span>
         <span className="plan-pc-bar plan-pc-bar--line" aria-hidden="true" />
-        <span className="plan-pc-foot"><span>목표 <b>{race.goal}</b> · 지금 예상 <PlanLocked>{race.forecast}</PlanLocked></span></span>
+        <span className="plan-pc-foot"><span>목표 <b>{race.goal}</b> · 지금 예상 <LockedValue>{race.forecast}</LockedValue></span></span>
       </button>
     );
   }
@@ -349,7 +348,7 @@ function DayCard({ sel, session, placed, onMove, onSkip }: { sel: Sel; session?:
             <ul>
               {seg.rows.map((row) => <li key={row.name} data-pl-seg={row.tone}><span><b>{row.name}</b><small>{row.sub}</small></span><span className="num">{row.rep && <em>{row.rep}</em>}{Math.round(row.seconds / 60)}분</span></li>)}
             </ul>
-            {session.adjust && !session.skip && <p className="plan-sug">조정 제안 · {session.min} → <PlanLocked>{session.adjust}분</PlanLocked></p>}
+            {session.adjust && !session.skip && <p className="plan-sug">조정 제안 · {session.min} → <LockedValue>{session.adjust}분</LockedValue></p>}
             {session.kind !== "int" && session.kind !== "test" && <p className="sr-only">예상 심박 {KIND_HR[session.kind]}</p>}
           </div>
         )}
@@ -429,10 +428,10 @@ function DayCard({ sel, session, placed, onMove, onSkip }: { sel: Sel; session?:
 function AutoAdjust() {
   return (
     <Card as="section" className="plan-adj" aria-labelledby="plan-adj-title">
-      <div className="plan-card-head"><h2 className="ui-card-title" id="plan-adj-title">매주 자동 조정</h2><PlanPremiumChip /></div>
+      <div className="plan-card-head"><h2 className="ui-card-title" id="plan-adj-title">매주 자동 조정</h2><PremiumChip /></div>
       <ul className="plan-adj-list">
-        <li><span className="plan-adj-ic" aria-hidden="true"><IconCalendar size={18} /></span><span><b>다음 주 가볍게</b><small>힘듦 2번 · 11/28 롱런 · 12/3 템포</small></span><PlanLocked chip={false}>90 → 80분</PlanLocked></li>
-        <li><span className="plan-adj-ic" aria-hidden="true"><IconChevronRight size={18} /></span><span><b>놓친 훈련 옮김</b><small>같은 주 빈 날로</small></span><PlanLocked chip={false}>토 → 일</PlanLocked></li>
+        <li><span className="plan-adj-ic" aria-hidden="true"><IconCalendar size={18} /></span><span><b>다음 주 가볍게</b><small>힘듦 2번 · 11/28 롱런 · 12/3 템포</small></span><LockedValue chip={false}>90 → 80분</LockedValue></li>
+        <li><span className="plan-adj-ic" aria-hidden="true"><IconChevronRight size={18} /></span><span><b>놓친 훈련 옮김</b><small>같은 주 빈 날로</small></span><LockedValue chip={false}>토 → 일</LockedValue></li>
       </ul>
       <dl className="plan-adj-cmp">
         <div><dt>무료</dt><dd>날 바꾸기 · 건너뛰기</dd></div>
@@ -466,7 +465,7 @@ function RacePlanCard() {
     <Card as="section" className="plan-race" aria-labelledby="plan-race-title">
       <div className="plan-card-head">
         <h2 className="ui-card-title" id="plan-race-title">{ACTIVE_PLANS.race.name} <small>{shortDate(plan.start)}–{shortDate(plan.end)} · {plan.weeks.length}주 · 주 {plan.perWeek}회</small></h2>
-        <PlanPremiumChip />
+        <PremiumChip />
       </div>
       <p className="plan-race-lead">{race.name} {race.distance} · {formatDay(race.date)} {race.startTime} · {race.venue}</p>
       <ol className="plan-race-weeks">
@@ -475,12 +474,12 @@ function RacePlanCard() {
             <span className="plan-rw-n"><b>{week.n}주</b><small>{shortDate(week.start)}</small></span>
             <span className="plan-rw-bar" aria-hidden="true"><i style={{ width: `${Math.round((week.km / max) * 100)}%` }} /></span>
             <span className="plan-rw-km num">{Math.round(week.km)}km</span>
-            <span className="plan-rw-key"><PlanLocked>{week.key || "편하게"}</PlanLocked></span>
+            <span className="plan-rw-key"><LockedValue>{week.key || "편하게"}</LockedValue></span>
           </li>
         ))}
       </ol>
       <div className="plan-race-foot">
-        <span>목표 <b className="num">{race.goal}</b> · 지금 예상 <PlanLocked>{race.forecast}</PlanLocked></span>
+        <span>목표 <b className="num">{race.goal}</b> · 지금 예상 <LockedValue>{race.forecast}</LockedValue></span>
         <NoticeButton className={buttonClass({ variant: "secondary" })} message={TASTE_MESSAGE}>{tasteTryLabel(TASTE_LIMIT)}</NoticeButton>
       </div>
     </Card>

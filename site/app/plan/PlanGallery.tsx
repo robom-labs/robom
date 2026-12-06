@@ -1,10 +1,9 @@
 "use client";
 // 아래 "플랜 고르기": 목표별 갤러리(추천·5K·10K·하프·풀·평소·헬스). 고르면 맞춤 플랜 만들기에 그 값이 채워진다.
 import { useState } from "react";
-import { A, Chip, DistanceChip, SectionTitle, buttonClass } from "@/components/ui";
+import { A, Chip, DistanceChip, PremiumChip, SectionTitle, buttonClass } from "@/components/ui";
 import { DAY_SETS, formatTime, goalTitles, type GoalKey } from "@/data/plan-maker";
 import { GALLERY, GYM_GALLERY, MY_LEVEL, PREVIEW_ANSWERS, levelRange, recommendFor, type GalleryGroup, type GalleryPlan, type GymPlan } from "@/data/plan";
-import { PlanPremiumChip } from "./Locked";
 
 type Filter = "rec" | GalleryGroup | "헬스";
 const GROUPS: readonly GalleryGroup[] = ["5K", "10K", "하프", "풀", "평소"];
@@ -99,7 +98,7 @@ export function PlanGallery({ current }: { current: string | null }) {
             <div className="plan-g-tags">
               <Chip tone="green">헬스</Chip>
               {plan.name === "러너 엉덩이 6주" && current ? <Chip tone="green">진행 중</Chip> : fit(plan.min, plan.max) && <Chip tone="blue">내 등급</Chip>}
-              {!plan.free && <PlanPremiumChip />}
+              {!plan.free && <PremiumChip />}
             </div>
             <h3>{plan.name}</h3>
             <p className="ui-meta">{plan.weeks}주 · {plan.perWeek === 7 ? "매일" : `주 ${plan.perWeek}회`} · {plan.minutes}분 · {levelRange(plan.min, plan.max)}</p>

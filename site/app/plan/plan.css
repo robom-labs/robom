@@ -7,9 +7,6 @@
 [data-pl-phase="taper"] { --pc: var(--gold); --pi: #7a5200; }
 
 .plan-cards, .plan-main, .plan-gallery, .plan-empty, .pn-layout, .pn-swap { word-break: keep-all; overflow-wrap: anywhere; }
-.plan-pchip { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; background: var(--coral-tint); color: var(--coral-ink); font-size: 12px; font-weight: 900; white-space: nowrap; }
-.plan-locked { display: inline-flex; align-items: center; gap: 8px; }
-.plan-locked-value { filter: blur(6px); user-select: none; pointer-events: none; }
 /* 한 낱말만 다음 줄로 떨어지지 않게, 짧은 부제는 두 줄을 고르게 */
 .plan-cards, .plan-main, .plan-gallery, .plan-empty, .pn-layout { text-wrap: pretty; }
 .plan-pc-mid small, .pn-opt small, .plan-card-head small, .plan-adj-list small { text-wrap: balance; }
@@ -189,7 +186,7 @@
 .plan-adj-ic { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: #e9f0ff; color: var(--blue-ink); }
 .plan-adj-list b { display: block; font-size: 14px; }
 .plan-adj-list small { display: block; color: var(--sub); font-size: 12px; font-weight: 700; }
-.plan-adj-list .plan-locked { font-weight: 900; }
+.plan-adj-list .ui-locked { font-weight: 900; }
 .plan-adj-cmp { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; margin: 14px 0 12px; border-radius: 14px; overflow: hidden; background: var(--line-soft); }
 .plan-adj-cmp div { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 10px 12px; background: #fff; }
 .plan-adj-cmp div:last-child { background: var(--coral-tint); }

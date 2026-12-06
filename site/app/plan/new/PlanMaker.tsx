@@ -3,7 +3,7 @@
 // 저장은 미리 보기: 무료 맞춤 플랜은 1개라 "지금 플랜과 바꾸기" 창을 띄우고, 실제 저장은 새 앱에서 한다.
 import { useId, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { IconCalendar, IconCheck, IconInfo } from "@/components/icons";
-import { A, Button, Card, Chip, Modal, PageHeader, toast } from "@/components/ui";
+import { A, Button, Card, Chip, LockedValue, Modal, PageHeader, toast } from "@/components/ui";
 import { DAY_NAMES, PREVIEW_ANSWERS } from "@/data/plan";
 import {
   DAY_SETS, GOALS, DISTS, DIST_KM, GOAL_RANGE, LEVEL_BASIS_10K, MAKER_LEVELS, PHASE_NAME, WEEK_RANGE,
@@ -12,7 +12,6 @@ import {
 import { previewRunner } from "@/data/preview-runner";
 import { daysUntil, formatDay } from "@/lib/dates";
 import { useToday } from "@/lib/use-today";
-import { PlanLocked } from "../Locked";
 
 export type RacePick = { id: string; name: string; date: string; place: string };
 
@@ -154,7 +153,7 @@ export function PlanMaker({ races }: { races: Record<Dist, RacePick[]> }) {
                 <button type="button" className="pn-step" aria-label="목표 기록 당기기" onClick={() => step(-1)}>−</button>
                 <input id={ids.goal} className="ui-input pn-goal-input num" inputMode="numeric" autoComplete="off" value={form.goal} aria-invalid={goalBad} aria-describedby={`${ids.goal}-now`} onChange={(event) => set({ goal: event.target.value })} />
                 <button type="button" className="pn-step" aria-label="목표 기록 늦추기" onClick={() => step(1)}>+</button>
-                <span className="pn-now" id={`${ids.goal}-now`}>지금 예상 {form.dist === "10K" ? <b className="num">{formatTime(basis)}</b> : <PlanLocked>{formatTime(basis)}</PlanLocked>}</span>
+                <span className="pn-now" id={`${ids.goal}-now`}>지금 예상 {form.dist === "10K" ? <b className="num">{formatTime(basis)}</b> : <LockedValue>{formatTime(basis)}</LockedValue>}</span>
               </div>
               {goalBad && <p className="pn-err" role="alert">예: 1:55:00 · 49:59</p>}
             </Field>

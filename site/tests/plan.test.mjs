@@ -74,7 +74,7 @@ test("/plan 은 위 띠·10주 달력·주간 거리·고른 날·자동 조정�
   // 매주 자동 조정(프리미엄 잠금 + 사전 체험하기), 내 페이스.
   assert.match(visible, /매주 자동 조정/);
   assert.match(visible, /사전 체험하기 \(남은 3\/3\)/);
-  assert.ok(count(visible, 'class="plan-locked"') >= 3, "잠긴 값");
+  assert.ok(count(visible, 'class="ui-locked"') >= 3, "잠긴 값");
   assert.match(visible, /내 페이스/);
   for (const pace of ["6:20~6:50", "5:25~5:35", "4:45", "5:00"]) assert.ok(visible.includes(pace), pace);
   // 플랜 고르기: 57개, 추천 8장.
