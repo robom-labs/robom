@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
 import test from "node:test";
 import { parseRegistry } from "../../ops/scripts/lib/registry.mjs";
-import { legacyHiddenRoutes, legacyRoutes, placeRoutes, prerenderRoutes, previewRoutes, publicRoutes, raceRoutes, sidoSlugs, sitemapRoutes } from "../scripts/site-routes.mjs";
+import { legacyHiddenRoutes, legacyRoutes, movedPlaceRoutes, placeRoutes, prerenderRoutes, previewRoutes, publicRoutes, raceRoutes, sidoSlugs, sitemapRoutes } from "../scripts/site-routes.mjs";
 
 const ACTIVE_IDS = ["outbom", "homebom", "runningbom", "certbom"];
 
@@ -291,7 +291,26 @@ test("대회 자료와 대회 쪽은 공식 출처가 있는 진짜 대회만 �
     assert.ok(!("verify" in race), `${race.id}: 확인 메모는 사이트로 보내지 않는다`);
     if (race.date) sidos.add(race.sido);
   }
-  assert.equal(sidos.size, 17, "날짜가 나온 대회가 17개 시·도 모두에 있다");
+  // 2026-07-01 광주+전남 → 전남광주 통합으로 시·도는 16개다.
+  assert.equal(sidos.size, 16, "날짜가 나온 대회가 16개 시·도 모두에 있다");
+  assert.ok(!races.some((race) => race.sido === "광주" || race.sido === "전남"), "예전 시·도 이름 없음");
+
+  // 자료 점검(2026-12-06) 바로잡기: current 가 같을 때만 적용, mara1080 근거 줄(고흥·영광)은 적용하지 않는다.
+  const byId = new Map(races.map((race) => [race.id, race]));
+  assert.deepEqual(byId.get("jeonbuk-31-marathon").distances.map((item) => item.label), ["31K", "하프", "10K", "5K"]);
+  assert.deepEqual(byId.get("jeonbuk-31-marathon").fee, { "31K": 60000, "하프": 55000, "10K": 50000, "5K": 45000 });
+  assert.deepEqual(byId.get("busan-geumjeongsanseong-trail-run").distances.map((item) => item.label), ["트레일 18K", "트레일 12K"]);
+  assert.equal(byId.get("jecheon-uirimji-naked-marathon").startTime, "11:00");
+  assert.equal(byId.get("geumsan-ginseng-wellbeing-marathon").startTime, "09:00");
+  assert.equal(byId.get("season-end-marathon-incheon").city, "서해구");
+  for (const id of ["goheung-nuriho-marathon", "yeonggwang-gwangpung-marathon"]) {
+    assert.deepEqual(byId.get(id).distances, [], `${id}: mara1080 근거는 쓰지 않음`);
+    assert.ok(!byId.get(id).sources.some((source) => source.url.includes("mara1080")), `${id}: mara1080 출처 없음`);
+  }
+  const organizerCheck = races.filter((race) => race.organizerCheck).map((race) => race.id).sort();
+  assert.deepEqual(organizerCheck, ["busan-hoedongho-trail-run", "busan-yeongdo-taejongdae-trail-run", "daegu-bungeoppang-trail-run", "gyeongju-tongpo-trail-run", "seoul-buramsan-trail-run"]);
+  const tongpo = visibleHtml(await (await render("/races/gyeongju-tongpo-trail-run/")).text());
+  assert.match(tongpo, /주최 측 확인 필요/);
   assert.deepEqual(raceRoutes, races.map((race) => `/races/${race.id}/`));
 
   const list = await (await render("/races/")).text();
@@ -326,18 +345,41 @@ test("대회 자료와 대회 쪽은 공식 출처가 있는 진짜 대회만 �
   }
 });
 
-test("장소 자료와 장소 쪽은 17개 시·도 모두의 진짜 장소를 좌표와 함께 담는다", async () => {
+test("장소 자료와 장소 쪽은 16개 시·도 모두의 진짜 장소를 좌표와 함께 담는다", async () => {
   const { places, count } = JSON.parse(await readFile(new URL("../data/places.json", import.meta.url), "utf8"));
   assert.equal(places.length, count);
   assert.equal(new Set(places.map((place) => place.id)).size, count);
-  assert.equal(sidoSlugs.length, 17);
+  assert.equal(sidoSlugs.length, 16);
+  assert.ok(sidoSlugs.includes("jeonnam-gwangju") && !sidoSlugs.includes("gwangju") && !sidoSlugs.includes("jeonnam"));
+  const placeById = new Map(places.map((place) => [place.id, place]));
+  assert.deepEqual([placeById.get("masan-marine-park").lat, placeById.get("masan-marine-park").lng], [35.186, 128.564]);
+  assert.equal(placeById.get("wonju-stadium").lng, 127.943);
+  assert.deepEqual([placeById.get("nammaeji").lat, placeById.get("nammaeji").lng], [35.828, 128.745]);
+  assert.deepEqual([placeById.get("seonam-lake").lat, placeById.get("seonam-lake").lng], [35.517, 129.327]);
+  assert.equal(placeById.get("cheongna-lake").city, "서해구");
+  assert.equal(placeById.get("wolmi-park").city, "제물포구");
+  // 인천 새 구와 전남광주(광주 5개 구 + 전남 시·군). 사라진 구는 목록에 없다.
+  const regionsSource = await readFile(new URL("../data/regions.ts", import.meta.url), "utf8");
+  const incheon = regionsSource.match(/ 인천: "([^"]+)"/)[1].split("|").map((item) => item.split(" ")[0]);
+  for (const name of ["제물포구", "영종구", "서해구", "검단구"]) assert.ok(incheon.includes(name), `인천 ${name}`);
+  for (const name of ["중구", "동구", "서구"]) assert.ok(!incheon.includes(name), `인천 ${name} 없음`);
+  const jg = regionsSource.match(/ 전남광주: "([^"]+)"/)[1].split("|").map((item) => item.split(" ")[0]);
+  for (const name of ["동구", "서구", "남구", "북구", "광산구", "목포시", "여수시", "순천시", "신안군"]) assert.ok(jg.includes(name), `전남광주 ${name}`);
+  // 예전 시·도 주소는 남기되 새 주소를 canonical 로, 검색에서는 뺀다.
+  assert.deepEqual(movedPlaceRoutes, ["/places/gwangju/", "/places/jeonnam/"]);
+  for (const path of movedPlaceRoutes) {
+    const html = await (await render(path)).text();
+    assert.equal(metadataOf(html).canonical, "https://robom.kr/places/jeonnam-gwangju/", path);
+    assert.match(html, /<meta name="robots" content="noindex, follow"/, path);
+    assert.ok(!sitemapRoutes.includes(path) && prerenderRoutes.includes(path), path);
+  }
   const bySido = new Map();
   for (const place of places) {
     assert.ok(place.lat > 33 && place.lat < 38.7 && place.lng > 124.5 && place.lng < 131, `${place.id}: 좌표`);
     assert.ok(!("rating" in place) && !("reviews" in place), `${place.id}: 지어낸 후기 숫자 없음`);
     bySido.set(place.sido, (bySido.get(place.sido) ?? 0) + 1);
   }
-  assert.equal(bySido.size, 17);
+  assert.equal(bySido.size, 16);
   for (const [sido, total] of bySido) assert.ok(total >= 3, `${sido}: 장소 ${total}곳`);
 
   assert.match(visibleHtml(await (await render("/places/")).text()), /<h1/);

@@ -1,7 +1,7 @@
 "use client";
 // 고른 동네를 브라우저에 기억한다(localStorage). 날씨·러닝 점수, 대회 순서, 장소 기본 지역이 이 값을 따른다.
 import { useSyncExternalStore } from "react";
-import { DEFAULT_REGION_KEY, findRegion, type Region } from "@/data/regions";
+import { DEFAULT_REGION_KEY, findRegion, migrateRegionKey, type Region } from "@/data/regions";
 
 const STORAGE_KEY = "robom:region:v1";
 const EVENT = "robom:region";
@@ -28,5 +28,5 @@ let memoryKey: string | null = null;
 
 export function useRegion(): Region {
   const key = useSyncExternalStore(subscribe, () => memoryKey ?? readKey(), () => DEFAULT_REGION_KEY);
-  return findRegion(key) ?? findRegion(DEFAULT_REGION_KEY)!;
+  return findRegion(migrateRegionKey(key)) ?? findRegion(DEFAULT_REGION_KEY)!;
 }

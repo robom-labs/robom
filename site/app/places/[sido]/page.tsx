@@ -6,7 +6,7 @@ import { KOREA_MAP_CREDIT } from "@/components/KoreaMap";
 import { AppShell } from "@/components/shell";
 import { A, Button, Card, PageHeader, SectionTitle } from "@/components/ui";
 import { naverMapUrl, PLACE_KINDS, PLACES_AS_OF, placesOf, type Place } from "@/data/places";
-import { SIDO, sidoBySlug, type Sido } from "@/data/regions";
+import { SIDO, SIDO_ALIASES, sidoBySlug, type Sido } from "@/data/regions";
 import { formatFullDay } from "@/lib/dates";
 import { pageMeta } from "@/lib/seo";
 import { SITE_ORIGIN } from "@/lib/site";
@@ -17,7 +17,8 @@ import "../places.css";
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return SIDO.map((sido) => ({ sido: sido.slug }));
+  // 행정구역이 바뀌기 전 주소(/places/gwangju/ 등)도 같은 내용으로 만들고, canonical 은 새 주소로 둔다.
+  return [...SIDO.map((sido) => sido.slug), ...Object.keys(SIDO_ALIASES)].map((slug) => ({ sido: slug }));
 }
 
 type Params = { params: Promise<{ sido: string }> };
@@ -30,7 +31,8 @@ function kindsOf(places: readonly Place[]) {
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const sido = sidoBySlug((await params).sido);
+  const slug = (await params).sido;
+  const sido = sidoBySlug(slug);
   if (!sido) return {};
   const places = placesOf(sido.name);
   const names = places.slice(0, 3).map((place) => place.name).join(", ");
@@ -39,6 +41,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     title: `${sido.name} 달리기 좋은 곳`,
     description: `${sido.fullName}에서 달리기 좋은 곳 ${places.length}곳. ${names}${places.length > 3 ? " 등" : ""} ${kinds} 코스를 지도와 함께 볼 수 있어요.`,
     path: `/places/${sido.slug}/`,
+    ...(slug !== sido.slug ? { index: false } : {}),
   });
 }
 

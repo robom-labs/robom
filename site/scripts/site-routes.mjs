@@ -7,12 +7,16 @@ const readJson = async (path) => JSON.parse(await readFile(new URL(path, siteRoo
 export const familyAppIds = (await readJson("public/family/apps.json")).apps.map((app) => app.id);
 export const raceIds = (await readJson("data/races.json")).races.map((race) => race.id);
 // 시·도 주소 이름은 data/regions.ts 의 slug 값을 그대로 읽는다(목록을 두 곳에 적지 않는다).
-export const sidoSlugs = [...(await readFile(new URL("data/regions.ts", siteRoot), "utf8")).matchAll(/slug: "([a-z]+)"/g)].map((match) => match[1]);
+const regionsSource = await readFile(new URL("data/regions.ts", siteRoot), "utf8");
+export const sidoSlugs = [...regionsSource.matchAll(/slug: "([a-z-]+)"/g)].map((match) => match[1]);
+/** 행정구역이 바뀌기 전의 시·도 주소(SIDO_ALIASES). 정적 쪽은 만들되 canonical 은 새 주소, 사이트맵에는 넣지 않는다. */
+export const movedSidoSlugs = [...(regionsSource.match(/SIDO_ALIASES[^{]*\{([^}]*)\}/)?.[1] ?? "").matchAll(/([a-z-]+):/g)].map((match) => match[1]);
 
 /** 로봄 새 사이트의 쪽(끝에 / 를 붙인 주소가 실제 주소다). */
 export const publicRoutes = ["/", "/races/", "/places/", "/premium/", "/help/", "/refund/", "/account/delete/", "/login/"];
 export const raceRoutes = raceIds.map((id) => `/races/${id}/`);
 export const placeRoutes = sidoSlugs.map((slug) => `/places/${slug}/`);
+export const movedPlaceRoutes = movedSidoSlugs.map((slug) => `/places/${slug}/`);
 /** 회원 화면 미리 보기(예시 자료). 검색에는 올리지 않는다. */
 export const previewRoutes = ["/today/", "/log/", "/plan/", "/train/", "/meet/", "/me/", "/settings/"];
 /** 예전부터 있던 주소(다른 앱의 스토어 등록 정보가 가리킨다). 끝에 / 가 없는 주소를 canonical 로 유지한다. */
@@ -30,4 +34,4 @@ export const legacyHiddenRoutes = ["/open-source", "/auth/callback"];
 /** 검색엔진에 알리는 주소(순서 고정). */
 export const sitemapRoutes = [...publicRoutes, ...placeRoutes, ...raceRoutes, ...legacyRoutes];
 /** 정적 파일로 만드는 모든 주소. */
-export const prerenderRoutes = [...publicRoutes, ...placeRoutes, ...raceRoutes, ...previewRoutes, ...legacyRoutes, ...legacyHiddenRoutes];
+export const prerenderRoutes = [...publicRoutes, ...placeRoutes, ...movedPlaceRoutes, ...raceRoutes, ...previewRoutes, ...legacyRoutes, ...legacyHiddenRoutes];

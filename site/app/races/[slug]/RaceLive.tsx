@@ -10,7 +10,7 @@ import { useToday } from "@/lib/use-today";
 export function RaceDday({ date }: { date: string }) {
   const today = useToday();
   const past = daysUntil(date, today) < 0;
-  return <p className="rd-dday"><small>{past ? "끝난 대회" : "대회까지"}</small><b className="num">{dday(date, today)}</b></p>;
+  return <p className="rd-dday"><small>{past ? "끝남" : "대회까지"}</small><b className="num">{dday(date, today)}</b></p>;
 }
 
 export function RaceRegState({ race }: { race: Pick<RaceRow, "regOpen" | "regClose" | "date"> }) {

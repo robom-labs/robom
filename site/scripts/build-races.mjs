@@ -9,6 +9,9 @@ if (!sourcePath) {
   process.exit(1);
 }
 
+import { applyRaceCorrections, loadCorrections } from "./data-corrections.mjs";
+
+// 원본(자료 공장)은 예전 시·도 이름(광주·전남)을 쓴다. 사이트 이름(전남광주)으로는 data-corrections 가 바꾼다.
 const SIDO = ["서울", "부산", "대구", "인천", "광주", "대전", "울산", "세종", "경기", "강원", "충북", "충남", "전북", "전남", "경북", "경남", "제주"];
 const STATUS = { 확정: "confirmed", 예정: "tentative", 미정: "tba" };
 
@@ -84,6 +87,9 @@ for (const race of races) {
 }
 races.length = 0;
 races.push(...byKey.values());
+
+// 자료 점검에서 근거와 함께 찾은 바로잡기·행정구역 변경(data/corrections/*.json).
+console.log(`바로잡기 ${applyRaceCorrections(races, await loadCorrections())}칸`);
 
 // 날짜 있는 대회를 날짜순으로, 날짜 미정은 지난 대회 달 순으로 뒤에 둔다.
 races.sort((a, b) => {

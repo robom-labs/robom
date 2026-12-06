@@ -29,12 +29,14 @@ export type Race = {
   prevDate: string | null;
   /** 공식 페이지에서 다 확인하지 못한 칸이 있다는 표시. */
   needsCheck: boolean;
+  /** 자료 점검 때 공식 요강을 다시 열지 못한 대회(주최 측 확인 필요). data/corrections/notes.json */
+  organizerCheck?: boolean;
   checked: string;
   sources: { url: string; checked: string }[];
 };
 
 /** 목록·찾기에 쓰는 가벼운 모양(브라우저로 보내는 양을 줄인다). */
-export type RaceRow = Pick<Race, "id" | "name" | "date" | "sido" | "city" | "venue" | "kind" | "distances" | "regOpen" | "regClose" | "status" | "prevDate"> & {
+export type RaceRow = Pick<Race, "id" | "name" | "date" | "sido" | "city" | "venue" | "kind" | "distances" | "regOpen" | "regClose" | "status" | "prevDate" | "organizerCheck"> & {
   feeFrom: number | null;
   lat: number;
   lng: number;
@@ -67,7 +69,7 @@ export function toRow(race: Race): RaceRow {
   const spot = locate(race.sido, race.city);
   return {
     id: race.id, name: race.name, date: race.date, sido: race.sido, city: race.city, venue: race.venue, kind: race.kind,
-    distances: race.distances, regOpen: race.regOpen, regClose: race.regClose, status: race.status, prevDate: race.prevDate,
+    distances: race.distances, regOpen: race.regOpen, regClose: race.regClose, status: race.status, prevDate: race.prevDate, organizerCheck: race.organizerCheck ?? false,
     feeFrom: fees.length ? Math.min(...fees) : null, lat: spot.lat, lng: spot.lng,
   };
 }
@@ -80,7 +82,8 @@ export type RegState = { key: "open" | "soon" | "closed" | "unknown"; label: str
 export function registrationState(race: Pick<Race, "regOpen" | "regClose" | "date">, todayIso: string): RegState {
   const open = race.regOpen?.slice(0, 10);
   const close = race.regClose?.slice(0, 10);
-  if (race.date && daysUntil(race.date, todayIso) < 0) return { key: "closed", label: "끝난 대회", detail: "" };
+  // 대회 날이 지나면 날짜만 보고 저절로 "끝남".
+  if (race.date && daysUntil(race.date, todayIso) < 0) return { key: "closed", label: "끝남", detail: "" };
   if (close && daysUntil(close, todayIso) < 0) return { key: "closed", label: "접수 마감", detail: "" };
   if (open && daysUntil(open, todayIso) > 0) return { key: "soon", label: "접수 전", detail: `시작 D-${daysUntil(open, todayIso)}` };
   if (close) return { key: "open", label: "접수 중", detail: daysUntil(close, todayIso) === 0 ? "오늘 마감" : `마감 D-${daysUntil(close, todayIso)}` };
@@ -89,6 +92,9 @@ export function registrationState(race: Pick<Race, "regOpen" | "regClose" | "dat
 }
 
 /** "접수 중 · 마감 D-6" 처럼 한 줄로. */
+/** 주최 측 확인 필요 표시 글. */
+export const ORGANIZER_CHECK_NOTE = "주최 측 확인 필요";
+
 export const regText = (state: RegState) => (state.detail ? `${state.label} · ${state.detail}` : state.label);
 
 /** 오늘 이후 대회를 가까운 날 순으로. */

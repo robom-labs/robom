@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { IconCalendar, IconClock, IconExternal, IconInfo, IconMe, IconPin, IconRaces, IconRoute } from "@/components/icons";
 import { AppShell } from "@/components/shell";
 import { A, Button, Card, Chip, DistanceChip, PageHeader, SectionTitle } from "@/components/ui";
-import { getRace, RACES, STATUS_LABEL, toRow, type Race } from "@/data/races";
+import { getRace, ORGANIZER_CHECK_NOTE, RACES, STATUS_LABEL, toRow, type Race } from "@/data/races";
 import { locate } from "@/data/regions";
 import { formatDateTime, formatDay, formatFullDay } from "@/lib/dates";
 import { pageMeta } from "@/lib/seo";
@@ -171,6 +171,7 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ slu
             <ul className="rd-sources">
               {sources.map((source) => <li key={source.host}><A href={source.url}>{source.host}</A><small>{formatDay(source.checked)} 확인</small></li>)}
             </ul>
+            {race.organizerCheck && <p className="rd-note" data-kind="organizer"><IconInfo size={16} /><b>{ORGANIZER_CHECK_NOTE}</b> 공식 요강을 다시 열어 보지 못했어요. 날짜와 종목은 주최 측에 꼭 확인해 주세요.</p>}
             {race.needsCheck && <p className="rd-note"><IconInfo size={16} />아직 공식 사이트에서 확인하지 못한 칸이 있어요. 신청 전에 공식 사이트를 꼭 확인해 주세요.</p>}
           </Card>
 
