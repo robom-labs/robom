@@ -1,13 +1,15 @@
-// 훈련 미리 보기 자리. 다음 작업에서 진짜 화면으로 바뀐다.
+// 훈련(24판 PcTrain·Train, LAYOUT_MAP §4): 러닝 훈련법 40가지 · 헬스 · 식단. 훈련법은 누구나 보는 공개 지식,
+// 오늘 플랜·내 훈련·예시 페이스는 예시 러너 피리(미리 보기)다.
 import type { Metadata } from "next";
-import { IconTrain } from "@/components/icons";
 import { AppShell } from "@/components/shell";
-import { Button, Card, EmptyState, PageHeader } from "@/components/ui";
+import { TrainScreen } from "@/components/train/TrainScreen";
+import { WORKOUT_LIBRARY } from "@/data/train-library";
 import { pageMeta } from "@/lib/seo";
+import "./train.css";
 
 export const metadata: Metadata = pageMeta({
   title: "훈련",
-  description: "이지런부터 인터벌까지, 러닝 훈련법과 헬스·식단을 모아 보는 로봄 훈련 화면이에요. 지금은 준비 중이에요.",
+  description: `이지런·템포런·야소 800·크루즈 인터벌까지 러닝 훈련법 ${WORKOUT_LIBRARY.length}가지를 목적·시간·난이도·장소로 골라 구조 그림과 예시 페이스로 보여 주는 로봄 훈련 화면이에요. 러너 헬스와 롱런 날 식단도 함께 있어요.`,
   path: "/train/",
   index: false,
 });
@@ -15,12 +17,7 @@ export const metadata: Metadata = pageMeta({
 export default function TrainPage() {
   return (
     <AppShell active="train" preview>
-      <PageHeader title="훈련" />
-      <Card>
-        <EmptyState icon={<IconTrain size={28} />} title="준비 중" action={<Button variant="primary" href="/places/">달리기 장소 보기</Button>}>
-          훈련법 라이브러리를 만들고 있어요
-        </EmptyState>
-      </Card>
+      <TrainScreen />
     </AppShell>
   );
 }
