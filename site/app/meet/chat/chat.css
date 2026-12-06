@@ -15,11 +15,11 @@
 .mc-roombtn[aria-current="true"] { background: var(--coral-hover); box-shadow: inset 0 0 0 2px var(--coral); }
 .mc-roombtn-t { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
 .mc-roombtn-top { display: flex; justify-content: space-between; gap: 6px; }
-.mc-roombtn-top b { font-size: 14.5px; font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mc-roombtn-top b { font-size: 14.5px; font-weight: 900; word-break: keep-all; overflow-wrap: anywhere; }
 .mc-roombtn-top small { font-size: 11.5px; color: var(--sub); font-weight: 700; flex: none; }
-.mc-roombtn-meta, .mc-roombtn-last { font-size: 12.5px; color: var(--sub); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mc-roombtn-meta, .mc-roombtn-last { font-size: 12.5px; color: var(--sub); font-weight: 700; word-break: keep-all; overflow-wrap: anywhere; }
 .mc-roombtn-last { color: #4a5668; }
-.mc-roombtn-next { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; margin-top: 3px; padding: 3px 8px; border-radius: 8px; background: #fff; box-shadow: inset 0 0 0 1px var(--line-2); font-size: 11.5px; font-weight: 800; color: var(--coral-ink); max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.mc-roombtn-next { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; margin-top: 3px; padding: 3px 8px; border-radius: 8px; background: #fff; box-shadow: inset 0 0 0 1px var(--line-2); font-size: 11.5px; font-weight: 800; color: var(--coral-ink); max-width: 100%; word-break: keep-all; }
 .mc-roombtn .mt-badge { align-self: center; }
 .mc-type { display: inline-block; margin-right: 6px; padding: 1px 6px; border-radius: 6px; background: #e6eeff; color: #2456c9; font-size: 11.5px; font-weight: 900; }
 .mc-type[data-type="크루"] { background: var(--green-tint); color: var(--green-ink); }
@@ -42,8 +42,8 @@
 .mc-orow { display: flex; align-items: center; gap: 10px; padding: 8px 6px; border-radius: 14px; }
 .mc-orow[data-on] { background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); }
 .mc-orow-t { display: flex; flex-direction: column; min-width: 0; flex: 1; }
-.mc-orow-t b { font-size: 13.5px; font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mc-orow-t small { font-size: 12px; color: var(--sub); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mc-orow-t b { font-size: 13.5px; font-weight: 900; word-break: keep-all; overflow-wrap: anywhere; }
+.mc-orow-t small { font-size: 12px; color: var(--sub); font-weight: 700; word-break: keep-all; overflow-wrap: anywhere; }
 .mc-orow .ui-btn { min-height: 36px; padding: 0 10px; flex: none; }
 .mc-find { display: flex; align-items: center; gap: 6px; min-height: 42px; padding: 0 12px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); color: var(--sub); }
 .mc-find input { flex: 1; min-width: 0; min-height: 40px; border: 0; background: none; outline: none; font-size: 14px; color: var(--navy); }
@@ -58,13 +58,13 @@
 .mc-chat-head { display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--line); }
 .mc-back { display: none; place-items: center; width: 44px; height: 44px; margin-left: -8px; border-radius: 50%; color: var(--navy); flex: none; }
 .mc-chat-t { min-width: 0; flex: 1; }
-.mc-chat-t h2 { font-size: 18px; font-weight: 900; letter-spacing: -.03em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mc-chat-t h2 { font-size: 18px; font-weight: 900; letter-spacing: -.03em; word-break: keep-all; overflow-wrap: anywhere; }
 .mc-chat-t p { margin-top: 2px; font-size: 12.5px; font-weight: 700; color: var(--sub); }
 .mc-previewtag { margin-left: 8px; padding: 1px 7px; border-radius: 6px; background: #f4f1ee; color: var(--navy); font-size: 11.5px; font-weight: 900; }
 .mc-infobtn { display: none; }
 .mc-pin { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 16px 0; padding: 8px 8px 8px 14px; border-radius: 14px; background: #fff; box-shadow: var(--shadow); font-size: 13.5px; }
 .mc-pin-tag { display: inline-flex; align-items: center; gap: 4px; color: var(--coral-ink); font-weight: 900; font-size: 12.5px; flex: none; }
-.mc-pin-t { flex: 1; min-width: 0; font-weight: 700; color: #4a5668; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mc-pin-t { flex: 1; min-width: 0; font-weight: 700; color: #4a5668; word-break: keep-all; overflow-wrap: anywhere; }
 .mc-pin-t b { color: var(--navy); font-weight: 900; }
 .mc-pin-go { font-size: 12.5px; font-weight: 700; color: var(--sub); flex: none; }
 .mc-pin-go b { color: var(--navy); }
@@ -121,7 +121,7 @@
 .mc-blocked { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 12px; background: #fdecea; color: #a5281a; font-size: 13.5px; font-weight: 900; }
 .mc-blocked s { margin-left: auto; padding: 1px 8px; border-radius: 6px; background: #fff; color: #a5281a; }
 .mc-replying { display: flex; align-items: center; gap: 6px; padding: 4px 4px 4px 12px; border-radius: 10px; background: #f6f2ee; font-size: 13px; color: var(--sub); font-weight: 700; }
-.mc-replying span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mc-replying span { flex: 1; min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
 .mc-replying b { color: var(--navy); }
 .mc-replying button { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; flex: none; }
 .mc-form { display: flex; gap: 8px; }
@@ -252,3 +252,6 @@
   .mc[data-info] .mc-scrim { position: fixed; }
 }
 @media (prefers-reduced-motion: reduce) { .mc-info, .mc-switch, .mc-switch i, .mc-acts { transition: none; } }
+
+/* 글자 맞춤: 낱말 단위로만 꺾는다. */
+.mc-page { word-break: keep-all; overflow-wrap: anywhere; }

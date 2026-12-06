@@ -146,7 +146,7 @@
 .mt-room-ic[data-type="크루"] { background: linear-gradient(140deg, #35cf8a, #0e8f55); }
 .mt-room-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
 .mt-room-t b { font-size: 14.5px; font-weight: 900; }
-.mt-room-t small { font-size: 12.5px; font-weight: 700; color: var(--sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mt-room-t small { font-size: 12.5px; font-weight: 700; color: var(--sub); word-break: keep-all; overflow-wrap: anywhere; }
 .mt-room-next { display: inline-flex; align-items: center; gap: 4px; color: var(--coral-ink) !important; }
 .mt-slot { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 14px; border-radius: 14px; border: 1.5px dashed #e3d5ca; font-size: 13.5px; font-weight: 900; color: var(--navy); }
 .mt-slot span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--coral-tint); color: var(--coral-ink); }
@@ -213,3 +213,6 @@
 }
 @media (max-width: 380px) { .mt-card-foot { flex-direction: column; align-items: stretch; } .mt-card-acts { justify-content: flex-end; } }
 @media (prefers-reduced-motion: reduce) { .mt-card, .mt-row { transition: none; } }
+
+/* 글자 맞춤: 낱말 단위로만 꺾는다. */
+.mt-layout, .mt-sheet, .mt-tabs { word-break: keep-all; overflow-wrap: anywhere; }
