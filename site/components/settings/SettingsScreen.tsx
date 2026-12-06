@@ -95,7 +95,8 @@ const InApp = () => <span className="ui-chip">앱에서 변경</span>;
 
 // ── 기록·연결: 연결 3줄(24판 §6)은 components/insights/ConnectList(기기마다 연결 흐름·가져오는 항목). 코랄 없음. ──
 
-const HR_MAX = 188;
+/** 최대 심박: 사이트 한 식 — 타나카 208 − 0.7 × 나이(피리 1994년생 → 186, lib/insights/zones tanakaMaxHr). 앱에서 직접 바꿀 수 있음. */
+const HR_MAX = 186;
 const ZONES = [["1구간", 0.5, 0.6, "#9fb0c8"], ["2구간", 0.6, 0.7, "#5b8dff"], ["3구간", 0.7, 0.8, "#1fbf75"], ["4구간", 0.8, 0.9, "#ffb21a"], ["5구간", 0.9, 1, "#f35f46"]] as const;
 
 function DisplayPreview({ prefs }: { prefs: DisplayPrefs }) {
