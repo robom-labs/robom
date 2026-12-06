@@ -7,6 +7,7 @@
 // 로그인한 사람은 s4-live 의 자료 층이 같은 모양(InsightsSource)을 채운다.
 import { DAILY_KM, LOG_RUNS, SHOES, dayOf, getRunDetail, splitsOf, toSec, type RunEntry, type RunType } from "./log";
 import { previewRunner } from "./preview-runner";
+import { isoPlus } from "../lib/preview-clock";
 import type { DailyHealth, DeviceKind, InsightsSource, RunKind, RunMetrics } from "@/lib/insights/types";
 import { dayNumber, isoOfDay, weekdayIndex } from "@/lib/insights/stats";
 
@@ -155,3 +156,23 @@ export const insightsPreview: InsightsSource = {
     { id: "carbon", name: SHOES.carbon.name, startKm: SHOES.carbon.now - shoeKm("carbon"), retireKm: SHOES.carbon.max },
   ],
 };
+
+/** 미리 보기 시계로 민 분석 자료: 날짜(달린 날·하루 자료·잰 기록·기기 마지막 가져온 때·오늘)를 offset 날수만큼 민다.
+ *  내 대회 날짜(goal.date)는 진짜 날짜라 그대로 — D-day 가 진짜 오늘에서 줄어든다. offset 0 이면 insightsPreview 그대로. */
+const SHIFTED = new Map<number, InsightsSource>();
+const DATE_HEAD = /^\d{4}-\d{2}-\d{2}/;
+function shiftDates<T>(value: T, offset: number): T {
+  if (typeof value === "string") return (DATE_HEAD.test(value) ? `${isoPlus(value.slice(0, 10), offset)}${value.slice(10)}` : value) as T;
+  if (Array.isArray(value)) return value.map((item) => shiftDates(item, offset)) as T;
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, shiftDates(item, offset)])) as T;
+  return value;
+}
+export function insightsPreviewFor(offset: number): InsightsSource {
+  if (!offset) return insightsPreview;
+  let shifted = SHIFTED.get(offset);
+  if (!shifted) {
+    shifted = { ...shiftDates(insightsPreview, offset), goal: insightsPreview.goal };
+    SHIFTED.set(offset, shifted);
+  }
+  return shifted;
+}

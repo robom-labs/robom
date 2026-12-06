@@ -211,3 +211,18 @@ test("내 정보: 12/6 은 적어 둔 배지·결산 그대로, 날이 가면 �
   assert.equal(spring.badges.find((badge) => badge.id === "r_1").progress.now, "다음 대회");
   assert.equal(Object.keys(spring.totals)[0], "2027년");
 });
+
+test("분석(워치·건강) 자료도 같은 날수만큼 민다 — 내 대회 날짜만 진짜 날짜 그대로", async () => {
+  const { insightsPreview, insightsPreviewFor } = await import("../data/insights-preview.ts");
+  const { buildInsights } = await import("../lib/insights/build.ts");
+  assert.equal(insightsPreviewFor(0), insightsPreview);
+  const mon = insightsPreviewFor(previewClock("2026-12-07").offset);
+  assert.equal(mon.today, "2026-12-06");
+  assert.equal(mon.goal.date, RACE);
+  assert.equal(mon.runs.length, insightsPreview.runs.length);
+  assert.equal(mon.runs.at(-1).date, previewClock("2026-12-07").at(insightsPreview.runs.at(-1).date));
+  assert.equal(mon.devices[0].lastSync, "2026-12-06T14:00:00+09:00");
+  assert.deepEqual(mon.results.map((r) => r.date), ["2026-09-13", "2026-10-19", "2026-11-21"]);
+  const late = insightsPreviewFor(previewClock("2027-01-10").offset);
+  assert.ok(buildInsights(late), "해를 넘겨 민 자료로도 분석을 만든다");
+});
