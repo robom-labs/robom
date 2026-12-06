@@ -18,6 +18,7 @@ export function createSupabaseBackend(): AuthBackend {
 
   return {
     kind: "supabase",
+    client,
     async getUser(): Promise<AuthUser | null> {
       // getSession 은 저장된 값만 보고, 만료된 열쇠는 자동 갱신한다. 화면을 정하는 데는 이것으로 충분하고,
       // 실제 자료는 서버가 RLS 로 다시 확인한다.

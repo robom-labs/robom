@@ -8,6 +8,10 @@ import {
   AgeLock, AttendButton, Avatar, GoingBar, IcCal, IcChat, IcPin, IcPlus, IcRoute, IcThumb, IcUmbrella, IcUsers, PREVIEW_STATES, RoomLimit, SanctionBar, TempPill, When,
   naverDirectionsUrl, runnerOf, type PreviewState,
 } from "@/components/meet/parts";
+import { LiveAppeal, LiveBirthday, LiveStatus, TempAppeal, liveMeetSource, sanctionInfo, type MeetSource, type WhyLine } from "@/components/meet/live-source";
+import { MeetStatus } from "@/components/meet/MeetStatus";
+import { atLimit, errorText } from "@/lib/live";
+import { useLiveMeet } from "@/components/meet/live";
 import { MeetCreate } from "@/components/meet/MeetCreate";
 import { Sheet } from "@/components/meet/Sheet";
 import { SpotMap } from "@/components/meet/SpotMap";
@@ -30,8 +34,37 @@ const NOTIFY_APP = "알림: 새 앱 준비 중";
 const myRooms = PREVIEW_JOINED_ROOMS.map((id) => findRoom(id)!);
 const unreadTotal = PREVIEW_UNREAD;
 
-function useJoin() {
+/** 미리 보기 자료(손님). 로그인 회원은 liveMeetSource 가 같은 모양으로 서버 자료를 준다. */
+const PREVIEW: MeetSource = {
+  live: false,
+  home: HOME,
+  local: LOCAL_MEETS,
+  near: NEAR_MEETS,
+  nation: NATION_MEETS,
+  defaultId: DEFAULT_MEET,
+  myRooms,
+  unread: unreadTotal,
+  me: { name: ME.name, area: ME.area, meets: ME.meets, temp: LEDGER.value },
+  why: LEDGER.lines.slice(-5).reverse().map((line, index) => ({ key: `${line.date}-${index}`, date: line.date, label: TEMP_LABELS[line.kind], note: line.note, applied: line.applied })),
+  findMeet,
+  findRoom,
+  roomLimit: { limit: ROOM_LIMIT, runLimit: RUN_LIMIT, run: 0 },
+  joined: PREVIEW_JOINED_MEETS,
+};
+
+function useJoin(src: MeetSource) {
+  const live = useLiveMeet();
   const [joined, setJoined] = useState<Set<string>>(() => new Set(PREVIEW_JOINED_MEETS));
+  const [busy, setBusy] = useState<string | null>(null);
+  if (src.live && live) {
+    const mine = new Set(src.joined);
+    const toggle = (meet: Meet) => {
+      if (busy) return;
+      setBusy(meet.id);
+      void src.toggleJoin!(meet, mine.has(meet.id)).finally(() => setBusy(null));
+    };
+    return { joined: mine, toggle, going: (meet: Meet) => meet.going };
+  }
   const toggle = (meet: Meet) => {
     setJoined((prev) => {
       const next = new Set(prev);
@@ -45,17 +78,25 @@ function useJoin() {
 }
 
 export function MeetBoard() {
+  const live = useLiveMeet();
+  const src = live ? liveMeetSource(live) : PREVIEW;
+  const { home: HOME, local: LOCAL_MEETS, near: NEAR_MEETS, nation: NATION_MEETS, findMeet, findRoom, myRooms, unread: unreadTotal } = src;
   const [tab, setTab] = useState<"meet" | "feed">("meet");
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("전체");
   const [sido, setSido] = useState<string>("전체");
-  const [selectedId, setSelectedId] = useState(DEFAULT_MEET);
+  const [picked, setSelectedId] = useState<string | null>(null);
+  const selectedId = picked ?? src.defaultId;
   const [sheetOpen, setSheetOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [created, setCreated] = useState<Meet[]>([]);
-  const [state, setState] = useState<PreviewState>("normal");
-  const [appealed, setAppealed] = useState(false);
-  const { joined, toggle, going } = useJoin();
-  const selected = created.find((meet) => meet.id === selectedId) ?? findMeet(selectedId)!;
+  const [previewState, setState] = useState<PreviewState>("normal");
+  const state: PreviewState = src.state ?? previewState;
+  const [appealedPreview, setAppealed] = useState(false);
+  const appealed = src.live ? Boolean(src.sanction?.appealed) : appealedPreview;
+  const [appealOpen, setAppealOpen] = useState(false);
+  const [tempAppeal, setTempAppeal] = useState<WhyLine | null>(null);
+  const { joined, toggle, going } = useJoin(src);
+  const selected = created.find((meet) => meet.id === selectedId) ?? (selectedId ? findMeet(selectedId) : undefined);
   const allLocal = [...created, ...LOCAL_MEETS];
 
   const select = (meet: Meet) => {
@@ -66,6 +107,13 @@ export function MeetBoard() {
   const local = filter === "전체" ? allLocal : allLocal.filter((meet) => meet.tags.includes(filter));
   const openCreate = () => {
     if (state === "sanction") { toast("제재 중 · 정모 열기 막힘"); return; }
+    // 회원: 서버가 막은 이유(여는 정모 한도 · 정모 막힘 · 온도 등)를 한 줄로. 숫자는 서버 상태 값만.
+    const elig = live?.eligibility;
+    if (elig && !elig.canOpenMeetup) {
+      const hosting = elig.limits.meetupsHosting;
+      toast(elig.meetupBlockers.includes("MEETUP_HOST_LIMIT") && hosting.limit !== null ? `여는 정모 ${hosting.limit}개까지 · 지금 ${hosting.used}개` : elig.meetupBlockers.map(errorText).join(" · "));
+      return;
+    }
     setCreateOpen(true);
   };
   const otherSido = SIDO.filter((item) => item.name !== HOME.sido);
@@ -119,6 +167,7 @@ export function MeetBoard() {
   };
 
   const pick = (inSheet: boolean) => {
+    if (!selected) return <p className="mt-empty">{src.live ? "정모 0개 · 정모 열기로 시작" : "정모 0개"}</p>;
     const place = meetPlace(selected);
     const host = runnerOf(selected.host || "");
     const room = findRoom(selected.room);
@@ -160,19 +209,23 @@ export function MeetBoard() {
         meta={<>{HOME.label} · 이번 주 내 동네 정모 <b>{allLocal.length}</b> · 내 톡방 <b>{myRooms.length}</b> · 안 읽은 톡 <b>{unreadTotal}</b></>}
         action={
           <>
-            <NoticeButton className={buttonClass({})} message="미리 보기 · 서울 마포구 예시"><IcPin size={16} />{HOME.label}</NoticeButton>
+            <NoticeButton className={buttonClass({})} message={src.live ? "내 동네 · 내 정보에서 변경" : "미리 보기 · 서울 마포구 예시"}><IcPin size={16} />{HOME.label}</NoticeButton>
             <button type="button" className={buttonClass({})} onClick={openCreate} disabled={state !== "normal"}><IcCal size={16} />정모 열기</button>
             <NoticeButton className={buttonClass({})} message="글쓰기: 새 앱 준비 중"><IcPlus size={16} />글쓰기</NoticeButton>
           </>
         }
       />
 
-      <div className="mt-statebar">
-        <span>미리 보기 화면</span>
-        <Segmented label="미리 보기 화면 상태" value={state} onChange={(value) => { setState(value); setAppealed(false); }} options={PREVIEW_STATES} />
-      </div>
-      {state === "sanction" && <SanctionBar appealed={appealed} onAppeal={() => { setAppealed(true); toast("이의 신청 · 7일 안 결과 알림"); }} />}
-      {state === "teen" ? <AgeLock /> : <>
+      {live ? <LiveStatus live={live} /> : (
+        <div className="mt-statebar">
+          <span>미리 보기 화면</span>
+          <Segmented label="미리 보기 화면 상태" value={state} onChange={(value) => { setState(value); setAppealed(false); }} options={PREVIEW_STATES} />
+        </div>
+      )}
+      {state === "sanction" && <SanctionBar appealed={appealed} info={live ? sanctionInfo(live) : undefined} onAppeal={() => { if (live) { setAppealOpen(true); return; } setAppealed(true); toast("이의 신청 · 7일 안 결과 알림"); }} />}
+      {live && <LiveAppeal live={live} open={appealOpen} onClose={() => setAppealOpen(false)} />}
+      {live && <TempAppeal db={live.db} line={tempAppeal?.ledgerId ? { ledgerId: tempAppeal.ledgerId, label: tempAppeal.label, date: tempAppeal.date, applied: tempAppeal.applied } : null} onClose={() => setTempAppeal(null)} onDone={live.refresh} />}
+      {state === "teen" ? <AgeLock>{live && <LiveBirthday live={live} />}</AgeLock> : <>
       <nav className="mt-tabs" aria-label="모임 보기">
         <button type="button" aria-current={tab === "meet" ? "page" : undefined} onClick={() => setTab("meet")}>정모 <small>{allLocal.length}</small></button>
         <button type="button" aria-current={tab === "feed" ? "page" : undefined} onClick={() => setTab("feed")}>피드</button>
@@ -198,7 +251,7 @@ export function MeetBoard() {
                   <div className="mt-cards">{local.map(card)}</div>
                 ) : (
                   <div className="mt-empty">
-                    <p>이번 주 마포구 {filter} 정모 0개</p>
+                    <p>이번 주 {HOME.city || HOME.label} {filter === "전체" ? "" : `${filter} `}정모 0개</p>
                     <button type="button" className={buttonClass({ size: "sm" })} onClick={() => setFilter("전체")}>전체 보기</button>
                   </div>
                 )}
@@ -231,30 +284,30 @@ export function MeetBoard() {
           ) : (
             <section className="mt-feed" aria-labelledby="mt-feed-h">
               <div className="ui-section-head"><h2 className="ui-h2" id="mt-feed-h">피드 <small className="mt-h2-meta">{HOME.label} 러너</small></h2></div>
-              <FeedList />
+              {src.live ? <div className="mt-empty"><p>피드 · 새 앱과 함께</p></div> : <FeedList />}
             </section>
           )}
         </div>
 
         <aside className="mt-side" aria-label="고른 정모와 내 톡방">
           <section className="mt-pick ui-card" aria-labelledby="mt-pick-h">
-            <div className="mt-side-head"><h2 id="mt-pick-h">고른 정모</h2><span className="mt-side-tag">{selected.sido} {selected.city}</span></div>
+            <div className="mt-side-head"><h2 id="mt-pick-h">고른 정모</h2>{selected && <span className="mt-side-tag">{selected.sido} {selected.city}</span>}</div>
             {pick(false)}
           </section>
 
           <section className="mt-rooms ui-card" aria-labelledby="mt-rooms-h">
             <div className="mt-side-head"><h2 id="mt-rooms-h">내 톡방</h2><A className="mt-more" href="/meet/chat/">톡방 열기</A></div>
-            <RoomLimit used={myRooms.length} run={0} />
+            <RoomLimit used={src.roomLimit.used ?? myRooms.length} run={src.roomLimit.run} limit={src.roomLimit.limit} runLimit={src.roomLimit.runLimit} />
             <ul className="mt-roomlist">
               {myRooms.map((room) => {
                 const next = room.meetId ? findMeet(room.meetId) : undefined;
                 return (
                   <li key={room.id}>
-                    <A href="/meet/chat/" className="mt-roomlink">
+                    <A href={src.live ? `/meet/chat/?room=${encodeURIComponent(room.id)}` : "/meet/chat/"} className="mt-roomlink">
                       <span className="mt-room-ic" data-type={room.type}>{room.type === "크루" ? <IcUsers size={20} /> : <IcPin size={20} />}</span>
                       <span className="mt-room-t">
                         <b>{room.name}</b>
-                        <small>{room.last.who}: {room.last.text}</small>
+                        <small>{room.last.who ? `${room.last.who}: ` : ""}{room.last.text}</small>
                         {next && <small className="mt-room-next"><IcCal size={12} />다음 정모 {whenOf(next).big}</small>}
                       </span>
                       {room.unread > 0 && <span className="mt-badge" aria-label={`안 읽은 톡 ${room.unread}`}>{room.unread}</span>}
@@ -263,19 +316,20 @@ export function MeetBoard() {
                 );
               })}
             </ul>
-            {myRooms.length < ROOM_LIMIT && <A href="/meet/chat/" className="mt-slot"><span><IcPlus size={18} /></span>빈자리 {ROOM_LIMIT - myRooms.length}개 · 톡방 찾기</A>}
+            {!atLimit(src.roomLimit.used ?? myRooms.length, src.roomLimit.limit) && <A href="/meet/chat/" className="mt-slot"><span><IcPlus size={18} /></span>{src.roomLimit.limit === null ? "톡방 찾기" : `빈자리 ${src.roomLimit.limit - (src.roomLimit.used ?? myRooms.length)}개 · 톡방 찾기`}</A>}
           </section>
 
           <section className="mt-me ui-card" aria-labelledby="mt-me-h">
             <div className="mt-side-head"><h2 id="mt-me-h">모임에서 보이는 나</h2></div>
-            <div className="mt-me-who"><Avatar name="피리" size={44} /><span><b>{ME.name}</b><small>{ME.area} · 정모 {ME.meets}번</small></span></div>
-            <TempMeter value={LEDGER.value} />
+            <div className="mt-me-who"><Avatar name={src.me.name} size={44} /><span><b>{src.me.name}</b><small>{src.me.area}{src.me.meets !== null ? ` · 정모 ${src.me.meets}번` : ""}</small></span></div>
+            <TempMeter value={src.me.temp} />
             <h3 className="mt-why-h">왜 바뀌었나</h3>
+            {src.why.length === 0 && <p className="mt-why-rule">변화 없음 · 처음 {TEMP_START}°</p>}
             <ul className="mt-why">
-              {LEDGER.lines.slice(-5).reverse().map((line, index) => (
-                <li key={`${line.date}-${index}`} data-dir={line.applied > 0 ? "up" : line.applied < 0 ? "down" : "zero"}>
+              {src.why.map((line) => (
+                <li key={line.key} data-dir={line.applied > 0 ? "up" : line.applied < 0 ? "down" : "zero"}>
                   <span className="mt-why-d">{Number(line.date.slice(5, 7))}월 {Number(line.date.slice(8, 10))}일</span>
-                  <span className="mt-why-t">{TEMP_LABELS[line.kind]}{line.note && <small>{line.note}</small>}</span>
+                  <span className="mt-why-t">{line.label}{line.note && <small>{line.note}</small>}{line.appealable && <button type="button" className="mt-why-ap" onClick={() => setTempAppeal(line)}>이의 신청</button>}</span>
                   <b className="num">{line.applied > 0 ? "+" : line.applied < 0 ? "−" : "±"}{Math.abs(line.applied).toFixed(1)}</b>
                 </li>
               ))}
@@ -287,7 +341,7 @@ export function MeetBoard() {
             <div className="mt-side-head"><h2 id="mt-rules-h">모임 규칙</h2></div>
             <ul className="mt-rulelist">
               <li><b>만 19세 이상</b><span>정모 · 크루방 · 톡방</span></li>
-              <li><b>정모 열기</b><span>{flagOn("meet.create_min_temp") ? `러닝 온도 ${MEET_RULES.tempToOpen}° · ` : ""}최소 {MEET_RULES.minPeople}명 · {MEET_RULES.capMin}~{MEET_RULES.capMax}명</span></li>
+              <li><b>정모 열기</b><span>{(live ? live.eligibility?.meetMinTempOn : flagOn("meet.create_min_temp")) ? `러닝 온도 ${MEET_RULES.tempToOpen}° · ` : ""}최소 {MEET_RULES.minPeople}명 · {MEET_RULES.capMin}~{MEET_RULES.capMax}명</span></li>
               <li><b>모이는 곳</b><span>네이버 지도 공공장소 · {MEET_RULES.openFrom}~{MEET_RULES.openTo}</span></li>
               <li><b>톡방 참여</b><span>{ROOM_LIMIT}개 · 프리미엄 {ROOM_LIMIT_PREMIUM}개</span></li>
               <li><b>크루방 운영</b><span>{RUN_LIMIT}개 · 프리미엄 {RUN_LIMIT_PREMIUM}개</span></li>
@@ -297,9 +351,18 @@ export function MeetBoard() {
         </aside>
       </div>
 
+      {live && <MeetStatus live={live} />}
+
       </>}
 
-      <MeetCreate open={createOpen} onClose={() => setCreateOpen(false)} temp={ME.temp} onCreate={(meet) => {
+      <MeetCreate open={createOpen} onClose={() => setCreateOpen(false)} temp={src.me.temp} live={live ?? undefined} onCreate={(meet) => {
+        if (src.live) {
+          setSelectedId(meet.id);
+          setFilter("전체");
+          setCreateOpen(false);
+          toast(`정모 열림 · 모집 중 1/${meet.cap} · ${MEET_RULES.minPeople}명부터 진행`);
+          return;
+        }
         setCreated((prev) => [meet, ...prev]);
         setSelectedId(meet.id);
         setFilter("전체");
@@ -314,7 +377,7 @@ export function MeetBoard() {
         footer={
           <>
             <Button href="/meet/chat/" size="lg"><IcChat size={17} />톡방</Button>
-            <AttendButton joined={joined.has(selected.id)} onClick={() => toggle(selected)} primary size="lg" label="참석해요" name={selected.title} block />
+            {selected && <AttendButton joined={joined.has(selected.id)} onClick={() => toggle(selected)} primary size="lg" label="참석해요" name={selected.title} block />}
           </>
         }
       >

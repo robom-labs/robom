@@ -8,10 +8,13 @@ import { IconArrowRight, IconCheck, IconLog, IconMe, IconMeet, IconPlan } from "
 import type { NavKey } from "@/components/shell/nav";
 import { AppLink } from "@/components/shell/OverlayButton";
 import { Button, Card, Chip, EmptyState, PageHeader, buttonClass } from "@/components/ui";
-import { DEFAULT_ANSWERS, WEEKDAYS, buildPreviewPlan, kstToday, normalizeAnswers, orderedPicks, planJson, type PlanPick } from "@/data/welcome-plan";
+import { DEFAULT_ANSWERS, GOALS, WEEKDAYS, buildPreviewPlan, kstToday, normalizeAnswers, orderedPicks, planJson, type PlanPick } from "@/data/welcome-plan";
 import { getAuthBackend, saveFirstPlan, welcomeDraftKey, type MemberToday as MemberData } from "@/lib/auth";
 import { INSTALL_QR_SRC } from "@/lib/site";
 import { adoptRegion } from "@/lib/region-store";
+import { LiveMeetProvider, useLiveDb } from "@/components/meet/live";
+import { MemberGoals } from "./MemberGoals";
+import { MemberTemp } from "./MemberTemp";
 import { useMemberView } from "./member";
 import { MemberTodaySlotsContext } from "./member-today-slots";
 
@@ -65,6 +68,9 @@ function PlanPicker({ userId, quiz }: { userId: string | null; quiz: unknown }) 
  *  왼쪽(L1 오늘 할 일 · L2 이번 주/플랜 고르기 · L3 첫 배지)과 오른쪽 아래(처음 할 일 · 휴대폰)만 여기서. 예시 숫자 없이 내 자료와 진짜 예보만. */
 function memberTodaySlots(data: MemberData) {
   const sessions = sessionsOf(data);
+  // 가입 질문 답(§15-3): 목표 · 주 몇 번 · 요일을 첫 방문에 한 줄로(플랜 고르기 순서도 이 답으로 정해진다).
+  const quiz = data.state.quiz ? normalizeAnswers(data.state.quiz) : null;
+  const goals = quiz && quiz.goals.length ? [GOALS.filter((item) => quiz.goals.includes(item.key)).map((item) => item.title).join(" · "), quiz.days.length ? `주 ${quiz.days.length}회 ${quiz.days.map((day) => WEEKDAYS[day]).join("")}` : ""].filter(Boolean).join(" · ") : null;
   const today = kstIso();
   const next = sessions.find((item) => item.date >= today) ?? null;
   const isToday = next?.date === today;
@@ -79,6 +85,7 @@ function memberTodaySlots(data: MemberData) {
   ];
   const left = (
         <>
+          {goals && <p className="mb-goalline">내 목표 <b>{goals}</b><a href="/me/">바꾸기</a></p>}
           <Card as="section" className="mb-first" aria-labelledby="mb-first-h">
             {data.plan && next ? (
               <>
@@ -173,6 +180,8 @@ function MemberEmpty({ page, data }: { page: NavKey; data: MemberData }) {
             {data.regionLabel ? `${data.regionLabel} 러너 · ` : ""}레벨·배지·러닝 온도는 첫 달리기 뒤
           </EmptyState>
         </Card>
+        <MemberGoals />
+        <MemberTemp />
       </>
     );
   }
@@ -194,6 +203,7 @@ function MemberEmpty({ page, data }: { page: NavKey; data: MemberData }) {
 
 export function MemberGate({ page, children }: { page: NavKey; children: React.ReactNode }) {
   const view = useMemberView();
+  const liveDb = useLiveDb();
 
   useEffect(() => {
     if (view.status === "incomplete") window.location.replace(view.redirect);
@@ -204,6 +214,17 @@ export function MemberGate({ page, children }: { page: NavKey; children: React.R
   if (view.status === "member" && page === "today") {
     // 오늘은 화면 틀(위 띠·오른쪽 옷차림·날씨)을 그대로 두고 회원 칸만 넣는다(§4-17).
     return <div key="member" className="mb-view" data-page={page}><MemberTodaySlotsContext.Provider value={memberTodaySlots(view.data)}>{children}</MemberTodaySlotsContext.Provider></div>;
+  }
+  // 16단계: 서버 값이 있는 빌드의 회원은 모임·톡방을 진짜 자료로(같은 화면, 미리 보기 띠·예시 자료 없음).
+  if (view.status === "member" && page === "meet" && liveDb && view.data.userId) {
+    return (
+      <div key="member-live" className="mb-view mb-live" data-page={page}>
+        <LiveMeetProvider db={liveDb} user={{ id: view.data.userId, nickname: view.data.nickname, regionLabel: view.data.regionLabel }}>{children}</LiveMeetProvider>
+      </div>
+    );
+  }
+  if (view.status === "member" && page === "meet" && liveDb === undefined) {
+    return <div key="member-wait" className="mb-view" data-page={page}><PageHeader title="모임" /><p className="mb-hello" role="status">불러오는 중</p></div>;
   }
   if (view.status === "member" && SWAP.includes(page)) {
     return <div key="member" className="mb-view" data-page={page}><MemberEmpty page={page} data={view.data} /></div>;

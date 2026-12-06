@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CARB_LOAD, DIET_WEIGHT_KG, LONG_RUN_DAY, RECOVERY_BASICS, WEEK_FOCUS } from "@/data/train-diet";
 import { previewRunner } from "@/data/preview-runner";
+import { useMemberView } from "@/components/auth/member";
 
 export function DietTab() {
   const [alt, setAlt] = useState<Record<string, number>>({});
@@ -13,6 +14,7 @@ export function DietTab() {
   const kcal = meals.reduce((sum, item) => sum + item.option.kcal, 0);
   const carbKcal = meals.reduce((sum, item) => sum + (item.option.kcal * item.option.carb) / 100, 0);
   const race = previewRunner.myRace;
+  const member = useMemberView().status === "member";
 
   return (
     <div className="tr-diet">
@@ -58,7 +60,7 @@ export function DietTab() {
         </section>
         <section className="ui-card" aria-labelledby="tr-cl-title">
           <div className="tr-dsec-head"><h2 id="tr-cl-title" className="tr-h">대회 3일 전부터 탄수 채우기</h2><span className="ui-pchip">프리미엄</span></div>
-          <p className="tr-small">{race.name} {race.distance} · 내 몸무게에 맞춘 양</p>
+          <p className="tr-small">{member ? "내 대회 · 내 몸무게에 맞춘 양" : `${race.name} ${race.distance} · 내 몸무게에 맞춘 양`}</p>
           <ul className="tr-carb">
             {CARB_LOAD.map((item) => <li key={item.label}><b>{item.label}</b><span>{item.note}</span><span className="tr-blur-s tr-carb-v" aria-hidden="true">{`탄수 ${item.grams}g`}</span></li>)}
           </ul>

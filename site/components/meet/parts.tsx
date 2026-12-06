@@ -42,8 +42,15 @@ export const IcRoute = make(<><circle cx="6" cy="18" r="2.3" /><circle cx="18" c
 export const IcSmile = make(<><circle cx="12" cy="12" r="8.5" /><path d="M8.5 14c.9 1.4 2.1 2 3.5 2s2.6-.6 3.5-2" /><path d="M9 9.5v.5M15 9.5v.5" /></>);
 export const IcSearch = make(<><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></>);
 
+/** 진짜 자료(로그인 회원) 화면에서는 서버 닉네임·온도 목록을 쓴다(components/meet/live.tsx). 미리 보기에서는 비어 있다. */
+let liveRunners: Map<string, Runner> | null = null;
+export function setLiveRunners(map: Map<string, Runner> | null) {
+  liveRunners = map;
+}
+
 /** 이름으로 예시 러너를 찾는다. 목록에 없으면 처음 온도(36.5°)의 러너로 본다. */
 export function runnerOf(name: string): Runner {
+  if (liveRunners) return liveRunners.get(name) ?? { name, initial: name.slice(0, 1), color: "#5c6b80", temp: 36.5, area: "", meets: 0 };
   return RUNNERS[name] ?? { name, initial: name.slice(0, 1), color: "#5c6b80", temp: 37.0, area: "", meets: 0 };
 }
 
@@ -79,7 +86,7 @@ export function DateBlock({ meet, small = false }: { meet: Pick<Meet, "month" | 
 }
 
 /** 정모 날짜(24판 §15-7): 큰 글씨 "토 오전 7:00" / 작은 글씨 "12월 14일 · 3일 뒤". */
-export function When({ meet, className = "mt-when" }: { meet: Pick<Meet, "month" | "day" | "weekday" | "time">; className?: string }) {
+export function When({ meet, className = "mt-when" }: { meet: Pick<Meet, "month" | "day" | "weekday" | "time"> & { diff?: number }; className?: string }) {
   const when = whenOf(meet);
   return <span className={className}><b>{when.big}</b><small>{when.small}</small></span>;
 }
@@ -148,14 +155,15 @@ export function MiniMap({ place, spot, height = 132 }: { place: Place; spot: str
 }
 
 /** 톡방 한도 막대: 사전 체험 톡방 3개 중 몇 개 참여 + 운영 중인 크루방(1개). */
-export function RoomLimit({ used, run }: { used: number; run?: number }) {
+export function RoomLimit({ used, run, limit = ROOM_LIMIT, runLimit = RUN_LIMIT }: { used: number; run?: number; limit?: number | null; runLimit?: number | null }) {
+  // limit null = 무제한(프리미엄, §15-20): 막대 없이 "무제한".
   return (
     <div className="mt-limit">
-      <span className="mt-limit-tag">사전 체험</span>
+      <span className="mt-limit-tag">{limit === null ? "프리미엄" : "사전 체험"}</span>
       <span>톡방 참여</span>
-      <span className="mt-limit-n"><b>{used}</b> / {ROOM_LIMIT}개</span>
-      <span className="mt-limit-bar" aria-hidden="true">{Array.from({ length: ROOM_LIMIT }, (_, index) => <i key={index} data-on={index < used || undefined} />)}</span>
-      {run !== undefined && <span className="mt-limit-run">운영 <b>{run}</b> / {RUN_LIMIT}개 · 프리미엄 참여 10 · 운영 2</span>}
+      <span className="mt-limit-n">{limit === null ? <><b>{used}</b>개 · 무제한</> : <><b>{used}</b> / {limit}개</>}</span>
+      {limit !== null && <span className="mt-limit-bar" aria-hidden="true">{Array.from({ length: limit }, (_, index) => <i key={index} data-on={index < used || undefined} />)}</span>}
+      {run !== undefined && <span className="mt-limit-run">운영 <b>{run}</b>{runLimit === null ? "개 · 무제한" : ` / ${runLimit}개 · 프리미엄 참여 10 · 운영 2`}</span>}
     </div>
   );
 }
@@ -168,23 +176,24 @@ export const PREVIEW_STATES = [
 ];
 
 /** 만 14~18세: 모임 잠김. */
-export function AgeLock() {
+export function AgeLock({ children }: { children?: ReactNode }) {
   return (
     <section className="mt-lock ui-card" aria-labelledby="mt-lock-h">
       <span className="mt-lock-ic"><IcLock size={28} /></span>
       <h2 id="mt-lock-h">만 19세부터</h2>
       <p>정모 · 크루방 · 톡방 모두 만 19세 이상</p>
       <p className="mt-lock-sub">달리기 기록 · 훈련 · 대회는 그대로</p>
+      {children}
     </section>
   );
 }
 
 /** 제재 중: 글쓰기·톡방 들어가기·만들기·정모 열기 막힘. */
-export function SanctionBar({ appealed, onAppeal }: { appealed: boolean; onAppeal: () => void }) {
+export function SanctionBar({ appealed, onAppeal, info = SANCTION_PREVIEW }: { appealed: boolean; onAppeal: () => void; info?: { stage: string; left: string; until: string; reason: string } }) {
   return (
     <div className="mt-sanction" role="status">
       <IcShield size={20} />
-      <span className="mt-sanction-t"><b>{SANCTION_PREVIEW.stage} · {SANCTION_PREVIEW.left} 남음</b><small>{SANCTION_PREVIEW.until} · {SANCTION_PREVIEW.reason} 신고 확정 · 글쓰기·들어가기·만들기·정모 열기 막힘</small></span>
+      <span className="mt-sanction-t"><b>{info.stage}{info.left ? ` · ${info.left} 남음` : ""}</b><small>{info.until} · {info.reason} 신고 확정 · 글쓰기·들어가기·만들기·정모 열기 막힘</small></span>
       <button type="button" className="ui-btn ui-btn--sm ui-btn--secondary" onClick={onAppeal} disabled={appealed}>{appealed ? "이의 신청함" : "이의 신청 · 1번"}</button>
     </div>
   );

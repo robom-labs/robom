@@ -319,3 +319,34 @@
 @media (max-width: 767px) { .mc-msg .mt-sticker { width: 140px; height: 140px; } }
 .mt-picker-note { padding: 6px 10px; border-radius: 10px; background: #fff3d6; color: #7a5200; font-size: 13px; font-weight: 800; }
 .mt-picker-empty { padding: 18px 6px; font-size: 13px; font-weight: 800; color: var(--sub); }
+
+/* ── 로그인 회원(진짜 자료) ── 정모 상태(보드 PcMeet "정모 상태"): 출석 확인 · 모집 중 · 함께 뛴 사람 칭찬 */
+.mt-sts { margin-top: 40px; }
+.mt-stg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 14px; }
+.mt-stc { display: flex; flex-direction: column; padding: 18px; }
+.mt-stc--wide { grid-column: 1 / -1; }
+.mt-sn { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 900; letter-spacing: -.02em; }
+.mt-sn i { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; background: var(--navy); color: #fff; font-style: normal; font-size: 13px; font-weight: 900; }
+.mt-stx { margin-top: 4px; padding-left: 32px; font-size: 12.5px; font-weight: 700; color: var(--sub); }
+.mt-bx { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-top: 14px; padding: 14px; border-radius: 16px; background: #fffaf7; box-shadow: inset 0 0 0 1px #f4ece6; }
+.mt-sttl { font-size: 14px; font-weight: 900; }
+.mt-prl { align-self: stretch; display: flex; flex-direction: column; }
+.mt-prr { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 48px; padding: 6px 0; border-top: 1px solid #f4ece6; }
+.mt-prr:first-child { border-top: 0; }
+.mt-pn { flex: none; min-width: 72px; font-size: 14px; font-weight: 900; white-space: nowrap; }
+.mt-pchs { flex: 1 1 260px; display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.mt-pch { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border: 0; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1.5px #efe6df; font-size: 12.5px; font-weight: 700; color: var(--navy); white-space: nowrap; cursor: pointer; }
+.mt-pch:hover:not(:disabled) { background: #fff6f1; }
+.mt-pch[aria-pressed="true"] { background: #fff0ec; box-shadow: inset 0 0 0 1.5px var(--coral); color: var(--coral-ink); font-weight: 900; }
+.mt-pch:disabled:not([aria-pressed="true"]) { color: #4c5a6e; cursor: default; }
+.mt-pplus { flex: none; min-width: 52px; text-align: right; font-size: 17px; color: #0a6a3c; white-space: nowrap; }
+.mt-pplus[data-off] { color: #4c5a6e; font-size: 13px; }
+.mt-pnote { font-size: 12px; font-weight: 700; color: var(--sub); }
+.mt-why-ap { margin-left: 6px; padding: 0; border: 0; background: none; color: var(--coral-ink); font-size: 12px; font-weight: 900; text-decoration: underline; cursor: pointer; }
+@media (max-width: 1099px) { .mt-stg { grid-template-columns: 1fr; } }
+
+/* 정모 열기 · 로봄 장소 고르기와 장소 추가 요청(회원) */
+.mt-place-more { width: auto; max-width: 220px; }
+.mt-req { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 10px; }
+.mt-req-done { font-size: 13px; font-weight: 900; color: #0a6a3c; }
+.mt-req-form { align-self: stretch; display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px; background: #fffaf7; box-shadow: inset 0 0 0 1px #f4ece6; }

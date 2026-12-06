@@ -7,7 +7,6 @@ import { IconCheck, IconChevronRight, IconHelp, IconMail, IconPhone, IconPremium
 import { AppShell, NoticeButton, OverlayButton } from "@/components/shell";
 import { OfflineBand } from "@/components/states/States";
 import { A, Accordion, Card, CardTitle, PageHeader, SectionTitle, buttonClass } from "@/components/ui";
-import { previewRunner } from "@/data/preview-runner";
 import { pageMeta } from "@/lib/seo";
 import { PREMIUM_EVENT_CHIP, PREMIUM_NAME, PREMIUM_PLANS, PREMIUM_STATUS, REFUND_PROMISE, SUPPORT_EMAIL, TASTE_LIMIT, TASTE_ROWS, mailto, tasteTryLabel, won, type PremiumPlan } from "@/lib/site";
 import { NotifyToggle } from "./NotifyToggle";
@@ -29,7 +28,8 @@ export const metadata: Metadata = pageMeta({
 /** 사전 체험 · 남은 개수(히어로 오른쪽). 웹에는 계정이 없어 처음 개수 그대로 보인다. 개수는 새 앱이 센다. */
 const TASTE_LEFT: { name: string; sub: string; left: number; total: number; unit: string }[] = [
   { name: "프리미엄 훈련", sub: "골라 열기", left: TASTE_LIMIT, total: TASTE_LIMIT, unit: "개" },
-  { name: "대회 맞춤 플랜", sub: `${previewRunner.myRace.name} ${previewRunner.myRace.distance}`, left: 1, total: 1, unit: "개" },
+  // 처음 개수 그대로라 누구 것도 아님 — 예시 러너의 대회 이름을 쓰지 않는다(로그인한 사람에게 내 대회처럼 보임, QA 2).
+  { name: "대회 맞춤 플랜", sub: "내 대회 하나 · 대회 날까지", left: 1, total: 1, unit: "개" },
   { name: "페이스 코칭", sub: "지난번의 나 포함", left: 5, total: 5, unit: "번" },
   { name: "헬스 프로그램", sub: "기본 6 + 3개", left: 3, total: 3, unit: "개" },
 ];
