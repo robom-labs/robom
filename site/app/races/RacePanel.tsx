@@ -60,7 +60,7 @@ function Body({ race, today, idp, alertOn, onAlert, mine, onMine, onClose, showM
           <A className={buttonClass({ variant: "secondary", size: "sm" })} href={`/races/${race.id}/`}>상세 보기<IconChevronRight size={15} /></A>
         </div>
       </div>
-      <p className="rp-note">공식 사이트에서 확인한 값이에요 · 신청 전에 한 번 더 확인해 주세요</p>
+      <p className="rp-note">공식 사이트 기준 · 신청 전 다시 확인</p>
     </>
   );
 }
@@ -71,7 +71,7 @@ type Props = { race: PanelRace | null; today: string; alertOn: boolean; onAlert:
 export function RacePanel(props: Props) {
   return (
     <aside className="rp-panel" aria-label="고른 대회" id="rc-panel">
-      {props.race ? <Body {...props} race={props.race} idp="rp" /> : <p className="rp-empty"><b>대회를 누르면</b>여기에서 바로 봐요</p>}
+      {props.race ? <Body {...props} race={props.race} idp="rp" /> : <p className="rp-empty"><b>고른 대회</b>목록에서 대회를 누르면 여기에 상세</p>}
     </aside>
   );
 }

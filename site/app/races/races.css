@@ -351,3 +351,35 @@
 @media (max-width: 1023px) { .rc-cal-dots { display: none; } }
 .rc-legend .lg-open::before, .rc-legend .lg-soon::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
 .rc-legend .lg-soon::before { background: var(--blue); }
+
+/* §15-9 상태 묶음 칩 · 오늘 열리는 대회 띠 · 같은 상태 색(오늘 남색 · 접수 중 초록 · 예정 파랑 · 마감 임박 산호 · 끝 회색) */
+.rc-status { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.rc-schip { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 14px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); color: var(--navy); font-size: 14px; font-weight: 900; white-space: nowrap; cursor: pointer; }
+.rc-schip i { width: 8px; height: 8px; border-radius: 50%; background: #9aa7b8; }
+.rc-schip small { color: var(--sub); font-size: 13px; font-weight: 700; }
+.rc-schip[data-k="today"] i { background: var(--navy); }
+.rc-schip[data-k="open"] i { background: var(--green); }
+.rc-schip[data-k="soon"] i { background: var(--blue); }
+.rc-schip[data-k="todayClose"] { background: var(--coral-tint); box-shadow: inset 0 0 0 1.5px #f9b4a6; color: var(--coral-ink); }
+.rc-schip[data-k="todayClose"] i { background: var(--coral-strong); }
+.rc-schip[data-k="todayClose"] small { color: var(--coral-ink); }
+.rc-schip[data-k="all"] i { display: none; }
+.rc-schip[data-zero] { color: var(--sub); font-weight: 700; }
+.rc-schip:hover { background: var(--hover); }
+.rc-schip[aria-pressed="true"] { background: var(--navy); color: #fff; box-shadow: none; }
+.rc-schip[aria-pressed="true"] small { color: #c9d4e3; }
+.rc-schip[data-k="todayClose"][aria-pressed="true"] { background: var(--coral-strong); color: #fff; }
+.rc-schip[data-k="todayClose"][aria-pressed="true"] small { color: #fff; }
+.rc-schip[aria-pressed="true"] i { box-shadow: 0 0 0 2px #fff; }
+.rc-todayband { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; margin: -8px 0 16px; padding: 10px 16px; border-radius: 16px; background: var(--navy); color: #fff; font-size: 14px; }
+.rc-todayband b { font-weight: 900; }
+.rc-todayband a { display: inline-flex; align-items: baseline; gap: 6px; min-height: 32px; align-items: center; font-weight: 900; text-decoration: underline; text-underline-offset: 3px; }
+.rc-todayband a small { color: #c9d4e3; font-size: 12.5px; font-weight: 700; text-decoration: none; }
+.rc-todayband button { min-height: 32px; padding: 0 10px; border-radius: 999px; background: rgba(255, 255, 255, .14); color: #fff; font-weight: 900; cursor: pointer; }
+.rc-cal-dots i[data-k="today"] { background: var(--navy); }
+.rc-legend .lg-dot::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #cfd6df; }
+.rc-legend .lg-dot[data-k="today"]::before { background: var(--navy); }
+.rc-legend .lg-dot[data-k="open"]::before { background: var(--green); }
+.rc-legend .lg-dot[data-k="soon"]::before { background: var(--blue); }
+.rc-legend .lg-dot[data-k="closing"]::before { background: var(--coral); }
+@media (max-width: 767px) { .rc-status { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px 14px; padding: 2px 16px; scrollbar-width: none; } .rc-legend .lg-dot { display: none; } }

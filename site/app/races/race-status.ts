@@ -57,3 +57,20 @@ export function regLine(race: Pick<RaceRow, "regOpen" | "regClose">, badge: Badg
   if (race.regOpen) return `${closeText(race.regOpen)} 시작 · 마감일 미공개`;
   return "마감일 미공개";
 }
+
+/** 24판 §15-9 상태 묶음(목록 위 칩). 처음엔 "접수 중". "전체"는 공식 사이트 확인·마감(대회 전)까지 다 보여 준다. */
+export type StatusGroup = "today" | "todayClose" | "open" | "soon" | "ended" | "all";
+export const STATUS_GROUPS: readonly { key: StatusGroup; label: string }[] = [
+  { key: "today", label: "오늘 열리는 대회" }, { key: "todayClose", label: "오늘 접수 마감" }, { key: "open", label: "접수 중" },
+  { key: "soon", label: "접수 예정" }, { key: "ended", label: "끝난 대회" }, { key: "all", label: "전체" },
+];
+export function statusMatches(race: Pick<RaceRow, "date" | "regClose"> & { badge: Badge }, group: StatusGroup, today: string) {
+  switch (group) {
+    case "today": return race.date === today;
+    case "todayClose": return race.regClose?.slice(0, 10) === today && race.badge.key !== "ended";
+    case "open": return race.badge.key === "open" || race.badge.key === "closing";
+    case "soon": return race.badge.key === "soon";
+    case "ended": return race.badge.key === "ended";
+    default: return true;
+  }
+}
