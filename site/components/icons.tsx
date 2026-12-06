@@ -44,6 +44,7 @@ export const IconSun = fromUtil("sun");
 export const IconStar = make(<path d="M12 3.2l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.5l6-.8z" />);
 
 // ── 그 밖 ──
+export const IconFlag = make(<path d="M5.5 21V4M5.5 4.5h11.5l-2.5 4 2.5 4H5.5" />);
 export const IconClose = make(<path d="M6 6l12 12M18 6L6 18" />);
 export const IconChevronDown = make(<path d="M6 9l6 6 6-6" />);
 export const IconChevronRight = make(<path d="M9 6l6 6-6 6" />);

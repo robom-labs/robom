@@ -1,16 +1,18 @@
 "use client";
 // 대회 찾기(24판, 보드 PcRaces·Races): 달력이 먼저다. 위 달력(날마다 대회 수 · 마감 임박 빨간 점)에서 날짜를 누르면
 // 아래 목록이 그날로 바뀐다. 거르기 4가지(지역·종목·요일·접수)는 개수를 함께 보여 준다. 모두 브라우저 안에서만 움직인다.
-import { useMemo, useState } from "react";
-import { IconBell, IconCalendar, IconChevronDown, IconChevronLeft, IconChevronRight, IconClock, IconClose, IconMap, IconPin, IconPremium } from "@/components/icons";
+import { useMemo, useState, type MouseEvent } from "react";
+import { IconBell, IconCalendar, IconFlag, IconChevronDown, IconChevronLeft, IconChevronRight, IconClock, IconClose, IconMap, IconPin, IconPremium } from "@/components/icons";
 import { KoreaMap, type MapPin } from "@/components/KoreaMap";
 import { A, Card, DistanceChip, Segmented, toast } from "@/components/ui";
 import { DISTANCE_GROUPS, ORGANIZER_CHECK_NOTE, type DistanceGroup, type RaceRow } from "@/data/races";
 import { distanceKm, SIDO_NAMES, type SidoName } from "@/data/regions";
 import { daysUntil, formatDay, formatShortDay, monthKey, monthLabel, weekday } from "@/lib/dates";
+import { setMyRace, setRaceAlerts, useMyRace, useRaceAlerts } from "@/lib/race-prefs";
 import { useRegion } from "@/lib/region-store";
 import { won } from "@/lib/site";
 import { useToday } from "@/lib/use-today";
+import { RacePanel, RaceSheet } from "./RacePanel";
 import { BADGE_LEGEND, CLOSING_DAYS, closeText, raceBadge, REG_FILTERS, regLine, regMatches, type Badge, type RegFilter } from "./race-status";
 
 type View = "calendar" | "map";
@@ -19,7 +21,7 @@ type Days = "all" | "weekend" | "weekday";
 type Sort = "date" | "near";
 type Item = RaceRow & { badge: Badge; km: number; weekend: boolean };
 
-/** 무료 대회 접수 알림 개수(24판 §0). 웹은 미리 보기라 이 화면 안에서만 켜진다. */
+/** 무료 대회 접수 알림 개수(24판 §0). 웹은 미리 보기: 이 브라우저에만 기억하고, 진짜 알림은 새 앱에서 온다. */
 const ALERT_LIMIT = 3;
 const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
 const VIEWS = [
@@ -68,7 +70,10 @@ export function RacesBrowser({ rows, asOf }: { rows: RaceRow[]; asOf: string }) 
   const [sort, setSort] = useState<Sort>("date");
   const [folded, setFolded] = useState(false);
   const [showTba, setShowTba] = useState(false);
-  const [alerts, setAlerts] = useState<string[]>([]);
+  const alerts = useRaceAlerts();
+  const myRace = useMyRace();
+  const [sel, setSel] = useState<string | null>(null);
+  const [sheet, setSheet] = useState(false);
 
   const thisMonth = monthKey(today);
   const month = monthPick ?? thisMonth;
@@ -99,9 +104,9 @@ export function RacesBrowser({ rows, asOf }: { rows: RaceRow[]; asOf: string }) 
   const goMonth = (next: string) => { setMonthPick(next === thisMonth ? null : next); setDay(null); };
 
   const toggleAlert = (race: Item) => {
-    if (alerts.includes(race.id)) { setAlerts(alerts.filter((id) => id !== race.id)); toast(`${race.name} 알림을 껐어요`); return; }
+    if (alerts.includes(race.id)) { setRaceAlerts(alerts.filter((id) => id !== race.id)); toast(`${race.name} 알림을 껐어요`); return; }
     if (alerts.length >= ALERT_LIMIT) { toast(`무료 알림은 ${ALERT_LIMIT}개까지예요 · 프리미엄은 무제한(곧 오픈)`); return; }
-    setAlerts([...alerts, race.id]);
+    setRaceAlerts([...alerts, race.id]);
     toast(`알림 미리 보기 ${alerts.length + 1}/${ALERT_LIMIT} · 진짜 알림은 새 로봄 앱에서 와요`);
   };
 
@@ -119,10 +124,28 @@ export function RacesBrowser({ rows, asOf }: { rows: RaceRow[]; asOf: string }) 
 
   const byDay = new Map<string, Item[]>();
   for (const race of calRaces) byDay.set(race.date!, [...(byDay.get(race.date!) ?? []), race]);
-  // 가까운 순이어도 날짜 묶음은 첫 대회가 나온 차례대로 둔다.
+  // 가까운 순이어도 날짜 묶음은 첫 대회가 나온 차례대로 둔다. 그날 안에서는 접수할 수 있는 대회 먼저, 마감은 아래, 끝남은 맨 밑.
   const dayMap = new Map<string, Item[]>();
   for (const race of shown) dayMap.set(race.date!, [...(dayMap.get(race.date!) ?? []), race]);
-  const groupsByDay = [...dayMap.entries()];
+  const sink = (race: Item) => (race.badge.key === "ended" ? 2 : race.badge.key === "closed" ? 1 : 0);
+  const groupsByDay = [...dayMap.entries()].map(([iso, list]) => [iso, [...list].sort((a, b) => sink(a) - sink(b))] as const);
+
+  // 고른 대회: PC 오른쪽 칸은 고른 것(없으면 목록의 첫 접수 가능 대회), 태블릿·폰은 누를 때만 시트.
+  const picked = (sel ? items.find((race) => race.id === sel) : null) ?? null;
+  const panelRace = picked ?? groupsByDay.flatMap(([, list]) => list).find((race) => sink(race) === 0) ?? null;
+  const mine = myRace ? items.find((race) => race.id === myRace) ?? null : null;
+  const pick = (race: Item, event?: MouseEvent) => {
+    if (event && (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0)) return;
+    event?.preventDefault();
+    setSel(race.id);
+    if (!window.matchMedia("(min-width: 1100px)").matches) setSheet(true);
+  };
+  const rowClick = (race: Item) => (event: MouseEvent) => { if ((event.target as HTMLElement).closest("a, button")) return; pick(race); };
+  const toggleMine = (race: Item) => {
+    if (myRace === race.id) { setMyRace(""); toast("내 대회를 지웠어요"); return; }
+    setMyRace(race.id);
+    toast(`내 대회로 정했어요 · ${race.name}`);
+  };
 
   const nearby = useMemo(() => dated.filter((race) => race.badge.key !== "ended").sort((a, b) => a.km - b.km || a.date!.localeCompare(b.date!)).slice(0, 3), [dated]);
   const closing = useMemo(() => dated.filter((race) => race.badge.key === "closing").sort((a, b) => a.regClose!.localeCompare(b.regClose!)).slice(0, 4), [dated]);
@@ -151,6 +174,8 @@ export function RacesBrowser({ rows, asOf }: { rows: RaceRow[]; asOf: string }) 
           <p className="ui-head-meta rc-summary"><span>{Number(month.slice(5))}월 <b>{inMonth.length}</b></span><span>접수 중 <b>{monthOpen}</b></span><span className="rc-sum-hot">마감 임박 <b>{monthClosing}</b></span></p>
         </div>
         <div className="ui-head-actions">
+          {mine?.date ? <A className="rc-mine-chip" href={`/races/${mine.id}/`}>내 대회 <b className="num">{daysUntil(mine.date, today) > 0 ? `D-${daysUntil(mine.date, today)}` : daysUntil(mine.date, today) === 0 ? "D-DAY" : "끝남"}</b></A>
+            : <button type="button" className="ui-btn ui-btn--secondary rc-mine-btn" onClick={() => toast("목록에서 대회를 누르고 '내 대회로 정하기'를 눌러요")}>내 대회 정하기</button>}
           <span className="rc-alert-pill" aria-label={`알림 미리 보기 ${alerts.length}/${ALERT_LIMIT}`}><IconBell size={16} />알림 <b className="num">{alerts.length}</b>/{ALERT_LIMIT}<i aria-hidden="true">{Array.from({ length: ALERT_LIMIT }, (_, index) => <em key={index} data-on={index < alerts.length || undefined} />)}</i></span>
           <Segmented label="보기 방식" options={VIEWS} value={view} onChange={setView} />
         </div>
@@ -207,11 +232,11 @@ export function RacesBrowser({ rows, asOf }: { rows: RaceRow[]; asOf: string }) 
         )}
 
         <aside className="rc-side" aria-label="곁들이는 정보">
-          <Card as="section" className="rc-sc" aria-labelledby="rc-near">
-            <h2 id="rc-near" className="rc-sc-t"><span className="ic"><IconPin size={16} /></span>내 동네 가까운 대회<small>{region.label}</small></h2>
-            <ul>{nearby.map((race) => (
-              <li key={race.id}><A href={`/races/${race.id}/`}><em className="num">{race.km < 1 ? "내 동네" : `${Math.round(race.km)}km`}</em><span><b>{race.name}</b><small>{formatShortDay(race.date!)} {weekday(race.date!)} · {placeText(race)}</small></span></A></li>
-            ))}</ul>
+          <Card as="section" className="rc-sc rc-minec" aria-labelledby="rc-mine">
+            <h2 id="rc-mine" className="rc-sc-t"><span className="ic"><IconFlag size={16} /></span>내 대회</h2>
+            {mine ? (
+              <A className="rc-mine-row" href={`/races/${mine.id}/`}><em className="num">{mine.date ? (daysUntil(mine.date, today) >= 0 ? `D-${daysUntil(mine.date, today)}` : "끝남") : "미정"}</em><span><b>{mine.name}</b><small>{mine.date ? `${formatShortDay(mine.date)} ${weekday(mine.date)}` : "날짜 공개 전"} · {placeText(mine)}</small></span></A>
+            ) : <p className="rc-sc-none">아직 없어요 · 대회를 누르고 &lsquo;내 대회로&rsquo;</p>}
           </Card>
           <Card as="section" className="rc-sc" aria-labelledby="rc-closing">
             <h2 id="rc-closing" className="rc-sc-t"><span className="ic"><IconClock size={16} /></span>접수 마감 임박<small>{CLOSING_DAYS}일 안</small></h2>
@@ -228,6 +253,12 @@ export function RacesBrowser({ rows, asOf }: { rows: RaceRow[]; asOf: string }) 
               {Array.from({ length: ALERT_LIMIT - alertRaces.length }, (_, index) => <li key={`e${index}`} className="rc-alert-empty">빈 자리</li>)}
             </ul>
             <A className="rc-alert-pm" href="/premium/"><IconPremium size={14} /><b>프리미엄</b>곧 오픈 · 알림 무제한<IconChevronRight size={14} /></A>
+          </Card>
+          <Card as="section" className="rc-sc" aria-labelledby="rc-near">
+            <h2 id="rc-near" className="rc-sc-t"><span className="ic"><IconPin size={16} /></span>내 동네 가까운 대회<small>{region.label}</small></h2>
+            <ul>{nearby.map((race) => (
+              <li key={race.id}><A href={`/races/${race.id}/`}><em className="num">{race.km < 1 ? "내 동네" : `${Math.round(race.km)}km`}</em><span><b>{race.name}</b><small>{formatShortDay(race.date!)} {weekday(race.date!)} · {placeText(race)}</small></span></A></li>
+            ))}</ul>
           </Card>
         </aside>
       </div>
@@ -281,19 +312,20 @@ export function RacesBrowser({ rows, asOf }: { rows: RaceRow[]; asOf: string }) 
         </div>
         <p className="rc-legend-row" aria-label="상태 표시">{BADGE_LEGEND.map((badge) => <BadgeView key={badge.key} badge={badge} />)}<span className="rc-badge" data-k="unknown">공식 사이트 확인</span><span className="rc-legend-note">마감일을 모르면</span></p>
 
+        <div className="rc-body">
+        <div className="rc-main">
         <Card flush className="rc-table">
           <table>
             <caption className="sr-only">{listTitle} 대회 목록</caption>
-            <thead><tr><th scope="col">날짜</th><th scope="col">대회 · 종목</th><th scope="col">지역</th><th scope="col">접수 · 마감일</th><th scope="col">참가비</th><th scope="col"><span className="sr-only">접수 </span>알림</th></tr></thead>
+            <thead><tr><th scope="col">날짜</th><th scope="col">대회 · 종목</th><th scope="col">지역</th><th scope="col">접수 · 마감일</th><th scope="col"><span className="sr-only">접수 </span>알림</th></tr></thead>
             {groupsByDay.map(([iso, list]) => (
               <tbody key={iso}>
                 {list.map((race, index) => (
-                  <tr key={race.id} data-ended={race.badge.key === "ended" || undefined} data-date={iso}>
+                  <tr key={race.id} data-ended={race.badge.key === "ended" || undefined} data-closed={race.badge.key === "closed" || undefined} data-date={iso} data-sel={panelRace?.id === race.id || undefined} onClick={rowClick(race)}>
                     {index === 0 ? <th scope="rowgroup" rowSpan={list.length} className="rc-td-date"><b className="num">{formatShortDay(iso)}</b><small data-wd={new Date(`${iso}T00:00:00Z`).getUTCDay()}>{weekday(iso)}</small>{iso === today && <em>오늘</em>}</th> : null}
-                    <td className="rc-td-name"><A href={`/races/${race.id}/`}>{race.name}</A><Dists race={race} />{race.organizerCheck && <small className="rc-check">{ORGANIZER_CHECK_NOTE}</small>}</td>
+                    <td className="rc-td-name"><a href={`/races/${race.id}/`} onClick={(event) => pick(race, event)} aria-controls="rc-panel">{race.name}</a><Dists race={race} />{race.organizerCheck && <small className="rc-check">{ORGANIZER_CHECK_NOTE}</small>}</td>
                     <td className="rc-td-where"><b>{placeText(race)}</b><small>{race.sido === region.sido && race.km < 15 ? "내 동네" : `${region.city}에서 ${Math.round(race.km)}km`}</small></td>
                     <td className="rc-td-reg"><BadgeView badge={race.badge} /><strong data-hot={race.badge.key === "closing" || undefined}>{regLine(race, race.badge)}</strong></td>
-                    <td className="rc-td-fee">{race.feeFrom != null ? `${won(race.feeFrom)}~` : <span className="ui-meta">공개 전</span>}</td>
                     <td className="rc-td-bell"><Bell race={race} on={alerts.includes(race.id)} onToggle={toggleAlert} /></td>
                   </tr>
                 ))}
@@ -308,8 +340,8 @@ export function RacesBrowser({ rows, asOf }: { rows: RaceRow[]; asOf: string }) 
             <section key={iso} className="rc-dgroup" aria-label={`${dayLabel(iso)} 대회 ${list.length}개`}>
               <h3><b className="num" data-wd={new Date(`${iso}T00:00:00Z`).getUTCDay()}>{Number(iso.slice(8))}</b>{Number(iso.slice(5, 7))}월 {weekday(iso)}요일{iso === today && <em>오늘</em>}<small>{list.length}개</small></h3>
               {list.map((race) => (
-                <article key={race.id} className="rc-card" data-ended={race.badge.key === "ended" || undefined}>
-                  <A href={`/races/${race.id}/`} className="rc-card-link"><b>{race.name}</b></A>
+                <article key={race.id} className="rc-card" data-ended={race.badge.key === "ended" || undefined} data-closed={race.badge.key === "closed" || undefined}>
+                  <a href={`/races/${race.id}/`} className="rc-card-link" onClick={(event) => pick(race, event)}><b>{race.name}</b></a>
                   <p className="rc-card-meta"><BadgeView badge={race.badge} />{race.regClose && race.badge.key !== "ended" && <strong data-hot={race.badge.key === "closing" || undefined}>{regLine(race, race.badge)}</strong>}<span>{placeText(race)}</span></p>
                   <p className="rc-card-foot"><Dists race={race} /><span className="rc-card-fee">{race.feeFrom != null ? `${won(race.feeFrom)}~` : "참가비 공개 전"}</span></p>
                   {race.organizerCheck && <small className="rc-check">{ORGANIZER_CHECK_NOTE}</small>}
@@ -320,6 +352,10 @@ export function RacesBrowser({ rows, asOf }: { rows: RaceRow[]; asOf: string }) 
           ))}
           {!shown.length && <p className="rc-none">맞는 대회가 없어요. {filtered ? "거르기를 지워 보세요." : "다른 달을 골라 보세요."}</p>}
         </div>
+        </div>
+        <RacePanel race={panelRace} today={today} alertOn={panelRace ? alerts.includes(panelRace.id) : false} onAlert={() => panelRace && toggleAlert(panelRace)} mine={Boolean(panelRace && myRace === panelRace.id)} onMine={() => panelRace && toggleMine(panelRace)} onClose={() => setSel(null)} />
+        </div>
+        <RaceSheet open={sheet} race={picked} today={today} alertOn={picked ? alerts.includes(picked.id) : false} onAlert={() => picked && toggleAlert(picked)} mine={Boolean(picked && myRace === picked.id)} onMine={() => picked && toggleMine(picked)} onClose={() => setSheet(false)} />
 
         <div className="rc-tba">
           <button type="button" className="rc-tba-btn" aria-expanded={showTba} aria-controls="rc-tba-list" onClick={() => setShowTba(!showTba)}>날짜 공개 전 대회 <b className="num">{tba.length}</b>개<IconChevronDown size={16} /></button>
