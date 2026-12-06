@@ -61,7 +61,7 @@ test("프리미엄: 사전 체험 문구·승인된 값·표·값 카드·환불
   assert.equal(count(html, 'class="pm-price"'), 2, "연·월 카드 2장");
   assert.equal(count(html, 'class="pm-life"'), 1, "평생 띠 1개");
   // 표 15줄, 머리 무료 / 사전 체험 / 프리미엄.
-  const table = html.slice(html.indexOf('class="pm-taste"'));
+  const table = html.slice(html.indexOf('pm-taste-scroll'));
   assert.equal(count(table.slice(0, table.indexOf("</table>")), '<th scope="row">'), 15);
   // 코랄 채움: 머리줄 1 + 휴대폰 아래 고정 1(같은 행동 반복).
   assert.equal(primaries(html), 2);
