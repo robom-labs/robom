@@ -87,7 +87,7 @@ try {
     await page.locator('#st-display button:text-is("마일")').click();
     await page.locator('#st-display button:text-is("24시간")').click();
     assert.equal(await page.locator(".ui-btn--primary:visible").count(), 1, "바꾸면 코랄 저장 하나");
-    assert.match(await page.locator(".st-pv").innerText(), /6\.21[\s\S]*mi[\s\S]*07:12/);
+    assert.match(await page.locator(".st-pv").innerText(), /07:12[\s\S]*6\.21[\s\S]*mi/);
     await page.locator('#st-display button:text-is("km")').click();
     await page.locator('#st-display button:text-is("오전·오후")').click();
     assert.equal(await page.locator("#st-display .st-save").count(), 0, "되돌려 같아지면 저장 버튼 사라짐");

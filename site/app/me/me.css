@@ -99,7 +99,7 @@
 .me-goal-3 dd { color: var(--sub); font-size: 12.5px; font-weight: 700; }
 .me-goal-3 .num { color: var(--navy); font-size: 24px; }
 .me-goal-wk { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid var(--line-soft); }
-.me-goal-wk-t { flex: 1; color: var(--sub); font-size: 13.5px; font-weight: 700; }
+.me-goal-wk-t { flex: 1 1 150px; color: var(--sub); font-size: 13.5px; font-weight: 700; }
 .me-goal-wk-t b { color: var(--navy); }
 .me-dots { display: inline-flex; gap: 4px; }
 .me-dots i { width: 22px; height: 8px; border-radius: 4px; background: #e6ddd5; }
@@ -150,7 +150,7 @@
 /* L4 최고 기록 */
 .me-bests-wrap { margin: 0 -24px -22px; }
 .me-bests-t { width: 100%; font-size: 14px; }
-.me-bests-t th, .me-bests-t td { padding: 10px 12px; border-bottom: 1px solid var(--line-soft); text-align: left; vertical-align: middle; }
+.me-bests-t th, .me-bests-t td { padding: 7px 12px; border-bottom: 1px solid var(--line-soft); text-align: left; vertical-align: middle; }
 .me-bests-t thead th { color: var(--sub); font-size: 12px; font-weight: 700; white-space: nowrap; }
 .me-bests-t th:first-child { padding-left: 24px; }
 .me-bests-t td:last-child, .me-bests-t th:last-child { padding-right: 24px; }
@@ -178,6 +178,21 @@
 .me-streak-bars i { display: block; width: 100%; border-radius: 6px 6px 3px 3px; background: var(--coral); }
 .me-streak-bars li[data-s="rest"] i { background: #e6ddd5; }
 .me-streak-bars li[data-s="now"] i { background: repeating-linear-gradient(135deg, #ffd0c3 0 4px, #ffe6de 4px 8px); box-shadow: inset 0 0 0 1.5px var(--coral); }
+
+/* 넓은 화면: 누적·연속 주와 올해 결산은 왼쪽 칸 안에서 나란히(높이 줄이기) */
+@media (min-width: 1100px) {
+  .me-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gutter); align-items: stretch; }
+  .me-pair .me-tot { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 12px; }
+  .me-pair .me-tot .num { font-size: 24px; }
+  .me-pair .me-streak { flex-direction: column; align-items: stretch; gap: 12px; margin-top: 14px; padding-top: 12px; }
+  .me-pair .me-streak-bars { grid-template-columns: repeat(8, minmax(0, 1fr)); height: 56px; }
+  .me-pair .me-streak-n .num { font-size: 36px; }
+  .me-pair .me-year { display: flex; flex-direction: column; }
+  .me-pair .me-year-big .num { font-size: 48px; }
+  .me-pair .me-year-big em { margin-left: 0; flex-basis: 100%; }
+  .me-pair .me-year-3 { grid-template-columns: 1fr 1fr; margin-top: auto; padding-top: 14px; }
+  .me-pair .me-year-3 > div:last-child { grid-column: 1 / -1; }
+}
 
 /* L5 올해 결산 */
 .me-year { position: relative; overflow: hidden; }
@@ -286,7 +301,7 @@
 @media (max-width: 1099px) {
   .me-top { grid-template-columns: 1fr; }
   .me-body { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
-  .me-l, .me-r { display: contents; }
+  .me-l, .me-r, .me-pair { display: contents; }
   .me-b-next { order: 1; grid-column: 1 / -1; }
   .me-b-goal { order: 2; }
   .me-b-season { order: 3; }
@@ -343,6 +358,7 @@
   .me-bd-acts .row { justify-content: center; }
   .me-goal-big { font-size: 46px; }
   .me-goal-3 .num { font-size: 20px; }
+  .me-goal-wk .ui-btn { width: 100%; }
   .me-tot { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .me-streak { flex-direction: column; align-items: stretch; }
   .me-streak-bars { grid-template-columns: repeat(8, minmax(0, 1fr)); }

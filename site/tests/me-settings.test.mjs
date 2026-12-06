@@ -87,7 +87,7 @@ test("/me/ 는 위 띠·왼쪽 2/3·오른쪽 1/3·아래 묶음과 보드 숫�
 
 test("/me/ 레벨과 러닝 온도는 한 줄에 나란히 있지 않다(24판 §7)", async () => {
   const { main } = await page("/me/");
-  assert.equal(count(main, "38.2°"), 1, "러닝 온도는 한 번만");
+  assert.equal(count(text(main), "38.2°"), 1, "러닝 온도는 한 번만");
   const social = block(main, '<section class="ui-card me-social"');
   assert.match(social, /class="me-temp"/, "온도는 작은 알약");
   assert.doesNotMatch(text(social), /Lv\.|레벨/, "모임에서 보이는 나 안에 레벨 없음");
