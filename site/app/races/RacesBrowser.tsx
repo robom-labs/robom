@@ -168,7 +168,8 @@ export function RacesBrowser({ rows, asOf }: { rows: RaceRow[]; asOf: string }) 
     pin.count = pin.races.length; pin.label = `${key} 대회 ${pin.count}개`;
     spotMap.set(key, pin);
   }
-  const spots = [...spotMap.values()].map(({ races, ...pin }) => (!bySido && races.length === 1 ? { ...pin, id: races[0].id, label: `${races[0].name} · ${pin.label.replace(/ 대회 1개$/, "")}` } : pin));
+  // 시·도별 핀은 대회가 하나여도 숫자(범례 "숫자 = 시·도별 대회 수"), 시·군·구 핀은 대회 하나면 숫자 없는 핀.
+  const spots = [...spotMap.values()].map(({ races, ...pin }) => (!bySido && races.length === 1 ? { ...pin, count: undefined, id: races[0].id, label: `${races[0].name} · ${pin.label.replace(/ 대회 1개$/, "")}` } : pin));
   const onSpot = (id: string) => {
     if (id.startsWith("sido:")) { setWhere(id.slice(5) as SidoName); return; }
     const race = id.startsWith("city:") ? spotMap.get(id.slice(5))?.races[0] : items.find((item) => item.id === id);

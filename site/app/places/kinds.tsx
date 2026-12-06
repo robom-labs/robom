@@ -29,6 +29,27 @@ export const KIND_GLYPH: Record<PlaceKind, string> = {
   실내: "M2.5 10.5L12 4l9.5 6.5M8.5 12.5h7a3.5 3.5 0 0 1 0 7h-7a3.5 3.5 0 0 1 0-7z",
 };
 
+/**
+ * 왼쪽 종류 칩(§15-19): 트랙 · 강변·바다 · 공원 · 호수 · 언덕 · 숲길 · 실내. 자료의 종류 9가지를 칩 7개로 묶는다
+ * (해변은 강변·바다, 둘레길은 숲길, 운동장은 트랙). 칩·지도 핀·목록 표시가 같은 색·그림(icon 종류의 것)을 쓴다.
+ * 실내(겨울 비닐하우스 트랙)는 운영 기간 안에만 실내로 셈(placesOn).
+ */
+export const KIND_FILTERS = [
+  { id: "트랙", kinds: ["운동장"], icon: "운동장" },
+  { id: "강변·바다", kinds: ["강변", "해변"], icon: "강변" },
+  { id: "공원", kinds: ["공원"], icon: "공원" },
+  { id: "호수", kinds: ["호수"], icon: "호수" },
+  { id: "언덕", kinds: ["언덕"], icon: "언덕" },
+  { id: "숲길", kinds: ["숲길", "둘레길"], icon: "숲길" },
+  { id: "실내", kinds: ["실내"], icon: "실내" },
+] as const satisfies readonly { id: string; kinds: readonly PlaceKind[]; icon: PlaceKind }[];
+export type KindFilterId = (typeof KIND_FILTERS)[number]["id"];
+const FILTER_OF = new Map<PlaceKind, (typeof KIND_FILTERS)[number]>(KIND_FILTERS.flatMap((filter) => filter.kinds.map((kind) => [kind, filter] as const)));
+/** 그 종류가 들어가는 칩. */
+export function kindFilter(kind: PlaceKind) { return FILTER_OF.get(kind) ?? KIND_FILTERS[0]; }
+/** 칩·핀에 쓰는 색·그림의 종류(같은 칩이면 같은 그림). */
+export const kindIconOf = (kind: PlaceKind): PlaceKind => kindFilter(kind).icon;
+
 /** 종류 색을 CSS 변수(--kc)로 넘긴다. */
 export function kindStyle(kind: PlaceKind): CSSProperties {
   return { ["--kc" as string]: KIND_COLOR[kind] } as CSSProperties;
@@ -45,7 +66,7 @@ export function KindIcon({ kind, size = 20 }: { kind: PlaceKind; size?: number }
 
 /** 종류 표시: 그림 + 이름. */
 export function KindLabel({ kind }: { kind: PlaceKind }) {
-  return <span className="pl-kind"><KindIcon kind={kind} size={18} />{kind}</span>;
+  return <span className="pl-kind"><KindIcon kind={kindIconOf(kind)} size={18} />{kind}</span>;
 }
 
 /** 카드에 붙는 줄: 요금 · 차와 같이 쓰는 길 경고 · (따로 확인한 곳은) 자료 기준일. 목록 카드와 시·도 쪽 카드가 같이 쓴다. */

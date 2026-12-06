@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { RaceCourse } from "@/data/race-detail-courses";
 // 네이버 지도 스크립트는 사이트 전체에서 한 곳(WebMap)이 싣는다(주소 찾기 geocoder 포함). 인증 실패도 같은 곳에서 듣는다.
 import { NAVER_KEY_ID, loadNaver as loadNaverShared, refusedListeners } from "@/components/WebMap";
+import { attachNaverUX } from "@/components/map/ux";
 
 // ── 이 쪽에서 쓰는 네이버 지도 JS v3 부분만 적은 타입 ──
 type LatLng = { readonly __latlng?: never };
@@ -116,6 +117,8 @@ export function RaceNaverMap(props: Props) {
       queueMicrotask(() => setBroken(true));
       return;
     }
+    // 공통 움직임(§15-19): +/−·축척, 긴 쪽 안의 지도라 휠은 쪽 스크롤(⌘/Ctrl+휠·누른 뒤 확대), 키보드.
+    const ux = rootRef.current ? attachNaverUX(maps, map, rootRef.current, { wheel: "cooperative" }) : null;
     if (current.mode === "course") {
       const { course } = current;
       const path = course.line.map(([lat, lng]) => new maps.LatLng(lat, lng));
@@ -158,6 +161,7 @@ export function RaceNaverMap(props: Props) {
     }
     return () => {
       alive = false;
+      ux?.destroy();
       overlays.forEach((overlay) => overlay.setMap(null));
       map.destroy();
     };

@@ -35,7 +35,7 @@ function Body({ race, today, idp, alertOn, onAlert, mine, onMine, onClose, showM
       <p className="rp-when">{race.date ? `${formatDay(race.date)}${race.startTime ? ` ${race.startTime} 출발` : ""}` : "날짜 공개 전"}</p>
       {showMap && (
         <div className="rp-map">
-          <WebMap pins={[{ id: race.id, lat: race.lat, lng: race.lng, label: `${race.sido} ${race.city ?? ""}`.trim() }]} selectedId={race.id} fit="korea" sido={race.sido} names={false} label={`출발 장소 ${race.sido} ${race.city ?? ""} 지도`} />
+          <WebMap pins={[{ id: race.id, lat: race.lat, lng: race.lng, label: `${race.sido} ${race.city ?? ""}`.trim() }]} selectedId={race.id} focus={{ lat: race.lat, lng: race.lng, zoom: 10 }} sido={race.sido} names={false} label={`출발 장소 ${race.sido} ${race.city ?? ""} 지도`} />
         </div>
       )}
       <p className="rp-where"><IconPin size={15} /><span><b>{race.venue ?? "출발 장소 공개 전"}</b><small>{race.sido}{race.city ? ` ${race.city}` : ""} · 핀은 시·군·구 자리</small></span><A className="rp-naver" href={naverSearch(race)}>네이버 지도</A></p>

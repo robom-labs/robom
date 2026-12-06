@@ -4,6 +4,7 @@
 // 네이버 지도는 지도 상자가 화면에 들어왔을 때 한 번만 부른다(WebMap 과 같은 스크립트·같은 인증 실패 처리).
 import { useEffect, useRef, useState } from "react";
 import { NAVER_KEY_ID, loadNaver, refusedListeners } from "@/components/WebMap";
+import { attachNaverUX } from "@/components/map/ux";
 import type { RunEntry, Split } from "@/data/log";
 import { HIDE_KM, RouteMap, type RouteBand } from "./RouteMap";
 
@@ -118,6 +119,8 @@ export function RunMap({
       return;
     }
     mapRef.current = map;
+    // 공통 움직임(§15-19): 큰 지도만 +/−·축척, 휠은 쪽 스크롤(⌘/Ctrl+휠·누른 뒤 확대), 키보드. 작은 미리 보기는 움직이지 않는다.
+    const ux = !mini && rootRef.current ? attachNaverUX(maps, map, rootRef.current, { wheel: "cooperative" }) : null;
     const L = (p: LatLng) => new maps.LatLng(p[0], p[1]);
 
     if (!path) {
@@ -169,6 +172,7 @@ export function RunMap({
       map.fitBounds(new maps.LatLngBounds(new maps.LatLng(Math.min(...lats), Math.min(...lngs)), new maps.LatLng(Math.max(...lats), Math.max(...lngs))), mini ? { top: 40, right: 18, bottom: 22, left: 18 } : { top: 64, right: 56, bottom: 72, left: 36 });
     }
     return () => {
+      ux?.destroy();
       overlays.forEach((overlay) => overlay.setMap(null));
       activeRef.current = [];
       cursorRef.current = null;
