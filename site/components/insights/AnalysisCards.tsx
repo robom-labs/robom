@@ -408,7 +408,7 @@ export function InsightsAnalysis({ weeks, shoes, flow, hrLock }: { weeks: ReactN
       <div className="ins-slot" data-span={4}>{shoes}</div>
       <div className="ins-more" data-span={12}>
         <button type="button" className="ins-more-btn" aria-expanded={more} aria-controls="ins-more-body" onClick={() => setMore(!more)}>
-          <b>{more ? "접기" : "분석 8개 더 보기"}</b><span>{MORE_LIST}</span><IconChevronRight size={16} className="ins-more-ic" />
+          <b>{more ? "접기" : "분석 더 보기"}</b><span>{MORE_LIST}</span><IconChevronRight size={16} className="ins-more-ic" />
         </button>
       </div>
       <div id="ins-more-body" className="ins-more-body" hidden={!more}>
