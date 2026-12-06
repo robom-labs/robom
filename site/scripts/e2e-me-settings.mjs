@@ -23,7 +23,11 @@ async function open(page, path) {
   await page.waitForFunction(() => { const link = document.querySelector("a[href]"); return Boolean(link) && Object.keys(link).some((key) => key.startsWith("__react")); });
 }
 const noOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
-const stubWeather = (context) => context.route(/open-meteo\.com/, (route) => route.fulfill({ status: 503, body: "" }));
+// 날씨는 이 시험의 대상이 아니라 실패(503)로 답한다. 운영 제공처는 빌드 때 받은 기상청 파일(/weather-data/kma/<nx>-<ny>.json), 예전 Open-Meteo 도 막아 둔다.
+const stubWeather = async (context) => {
+  await context.route(/\/weather-data\/kma\/\d+-\d+\.json$/, (route) => route.fulfill({ status: 503, body: "" }));
+  await context.route(/open-meteo\.com/, (route) => route.fulfill({ status: 503, body: "" }));
+};
 function watchErrors(page) {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
