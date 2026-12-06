@@ -143,6 +143,12 @@
 .sh-handoff-addr { display: inline-block; margin-top: 8px; padding: 4px 10px; border-radius: 8px; background: #f6f1ed; font-size: 13px; font-weight: 900; }
 @media (max-width: 520px) { .sh-handoff { grid-template-columns: 1fr; justify-items: center; text-align: center; } }
 
+/* 태블릿·좁은 PC(768–1199): 비 칩이 뜨면 짧은 말("3시 비")만, 체감은 빼고, 동네 이름은 줄이지 않는다(1024 에서 잘리고 넘치던 것). */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .sh-wx .wx-place { flex: none; overflow: visible; text-overflow: clip; }
+  .sh-wx[data-rain="true"] .wx-tp em, .sh-wx[data-rain="true"] .wx-rain-l { display: none; }
+  .sh-wx[data-rain="true"] .wx-rain-s { display: inline; }
+}
 /* 보통 PC(1200–1439) 윗줄에 비 칩이 함께 뜨면 칸이 모자라다: 찾기 칸을 줄이고, 체감 기온은 비 칩에 자리를 준다(동네 이름은 잘리지 않게). */
 @media (min-width: 1200px) and (max-width: 1439px) {
   .sh-find { flex-basis: 260px; width: 260px; }
