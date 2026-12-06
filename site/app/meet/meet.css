@@ -223,7 +223,7 @@
 @media (prefers-reduced-motion: reduce) { .mt-card, .mt-row { transition: none; } }
 
 /* 글자 맞춤: 낱말 단위로만 꺾는다. */
-.mt-layout, .mt-sheet, .mt-tabs { word-break: keep-all; overflow-wrap: anywhere; }
+.mt-layout, .mt-sheet, .mt-tabs, .mt-create, .mt-sanction, .mt-lock { word-break: keep-all; overflow-wrap: anywhere; text-wrap: pretty; } /* pretty: 마지막 줄 한 낱말 막기 */
 
 /* 24판 §15-5 안전·조건 */
 .mt-chip--recruit { background: #fff3d6; box-shadow: none; color: #7a5200; }

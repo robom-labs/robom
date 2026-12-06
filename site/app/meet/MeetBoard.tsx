@@ -349,7 +349,7 @@ function FeedList() {
             <p className="mt-feed-text">{post.text}</p>
             <p className="mt-feed-stat"><span><b className="num">{post.km}</b> km</span><span><b className="num">{post.pace}</b> /km</span></p>
             <button type="button" className={buttonClass({ size: "sm" })} aria-pressed={on} onClick={() => setCheered((prev) => { const next = new Set(prev); if (on) next.delete(post.id); else next.add(post.id); return next; })}>
-              <IcThumb size={15} />{on ? "응원했어요" : "응원하기"} <b>{post.cheers + (on ? 1 : 0)}</b>
+              <IcThumb size={15} />{on ? "응원함" : "응원하기"} <b>{post.cheers + (on ? 1 : 0)}</b>
             </button>
           </li>
         );
