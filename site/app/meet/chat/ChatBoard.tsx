@@ -327,7 +327,7 @@ export function ChatBoard() {
               aria-invalid={blocked ? true : undefined}
               aria-describedby={blocked ? "mc-blocked" : undefined}
             />
-            <button type="submit" className="ui-btn ui-btn--primary mc-send" disabled={!draft.trim() || Boolean(blocked)}><IcSend size={17} />보내기</button>
+            <button type="submit" className="ui-btn ui-btn--primary mc-send" disabled={Boolean(blocked)}><IcSend size={17} />보내기</button>
           </form>
         </div>
       ) : (

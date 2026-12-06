@@ -107,9 +107,9 @@
 .mc-meetcard { width: min(400px, 100%); border-radius: 18px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2), var(--shadow); overflow: hidden; }
 .mc-meetcard-tag { display: flex; align-items: center; gap: 5px; padding: 8px 14px; background: var(--coral-tint); color: var(--coral-ink); font-size: 12.5px; font-weight: 900; }
 .mc-meetcard-top { display: flex; gap: 12px; align-items: center; padding: 14px 14px 8px; }
-.mc-meetcard-top span { display: flex; flex-direction: column; min-width: 0; }
-.mc-meetcard-top b { font-size: 16px; font-weight: 900; }
-.mc-meetcard-top small { font-size: 12.5px; color: var(--sub); font-weight: 700; }
+.mc-meetcard-top > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.mc-meetcard-top > span:last-child b { font-size: 16px; font-weight: 900; }
+.mc-meetcard-top > span:last-child small { font-size: 12.5px; color: var(--sub); font-weight: 700; }
 .mc-meetcard-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 14px; font-size: 12.5px; color: var(--sub); font-weight: 700; }
 .mc-meetcard-foot { display: flex; align-items: center; gap: 10px; padding: 12px 14px 14px; font-size: 13px; color: var(--sub); font-weight: 700; }
 .mc-meetcard-foot b { color: var(--navy); }
@@ -151,9 +151,9 @@
 .mc-isec-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
 .mc-isec-head h3 { font-size: 15px; font-weight: 900; }
 .mc-iroom { display: flex; align-items: center; gap: 10px; }
-.mc-iroom span, .mc-imeet span, .mc-iplace { display: flex; flex-direction: column; min-width: 0; }
-.mc-iroom b, .mc-imeet b, .mc-iplace b { font-size: 15px; font-weight: 900; }
-.mc-iroom small, .mc-imeet small, .mc-iplace small { font-size: 12.5px; color: var(--sub); font-weight: 700; }
+.mc-iroom > span:last-child, .mc-imeet > span:last-child, .mc-iplace { display: flex; flex-direction: column; min-width: 0; }
+.mc-iroom > span:last-child b, .mc-imeet > span:last-child b, .mc-iplace b { font-size: 15px; font-weight: 900; }
+.mc-iroom > span:last-child small, .mc-imeet > span:last-child small, .mc-iplace small { font-size: 12.5px; color: var(--sub); font-weight: 700; }
 .mc-imeet { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
 .mc-iplace { margin: 10px 0 8px; }
 .mc-iacts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 12px; }
@@ -183,7 +183,7 @@
 /* ── 신고·나가기·한도 창 ── */
 .mc-rep { display: flex; flex-direction: column; gap: 14px; }
 .mc-rep-target { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 16px; background: var(--bg); }
-.mc-rep-target span { display: flex; flex-direction: column; }
+.mc-rep-target > span:last-child { display: flex; flex-direction: column; }
 .mc-rep-target small { font-size: 12.5px; color: var(--sub); font-weight: 700; }
 .mc-reasons { display: flex; flex-direction: column; gap: 8px; border: 0; padding: 0; margin: 0; }
 .mc-reasons legend { font-size: 19px; font-weight: 900; margin-bottom: 10px; }
