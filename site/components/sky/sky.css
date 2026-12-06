@@ -74,7 +74,10 @@
 .sky-band { position: relative; padding-top: 20px; margin-top: 8px; container-type: inline-size; }
 .sky-band .srow, .sky-band .rrow, .sky-band .prow, .sky-band .mrow { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 2px; }
 /* 시간마다 비 확률(%, 막대 위)·비 양(mm, 막대 아래) — §15-18 */
-.sky-band .prow, .sky-band .mrow { height: 15px; margin-top: 3px; font-size: 12px; font-weight: 700; line-height: 15px; color: var(--pnsub); text-align: center; letter-spacing: -.05em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* 숫자는 두 줄로 엇갈려(짝수 시간 윗줄 · 홀수 시간 아랫줄) 옆 시간 숫자와 붙지 않게 — 칸이 좁아도 시간마다 다 보인다 */
+.sky-band .prow, .sky-band .mrow { grid-template-rows: 14px 14px; row-gap: 0; margin-top: 3px; font-size: 12px; font-weight: 700; line-height: 14px; color: var(--pnsub); text-align: center; letter-spacing: -.03em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sky-band .prow span:nth-child(odd), .sky-band .mrow span:nth-child(odd) { grid-row: 1; }
+.sky-band .prow span:nth-child(even), .sky-band .mrow span:nth-child(even) { grid-row: 2; }
 .sky-band .prow span[data-hi] { color: var(--rtx, #1f4fb8); font-weight: 900; }
 .sky-band .mrow { margin-top: 2px; color: var(--rtx, #1f4fb8); font-weight: 900; }
 .sky-band .srow i { display: block; height: 30px; border-radius: 6px; }
@@ -98,9 +101,4 @@
   .sky-band .srow i:first-child { border-radius: 7px 4px 4px 7px; } .sky-band .srow i:last-child { border-radius: 4px 7px 7px 4px; }
   .sky-band .bk { height: 28px; }
   .sky-band .srow, .sky-band .rrow, .sky-band .prow, .sky-band .mrow { gap: 1.5px; }
-}
-/* 칸이 좁으면(띠 440px 밑, 칸 16px 밑 = 폰) 숫자는 두 시간마다(0·2·4…시) — 옆 칸 숫자와 붙지 않게 */
-@container (max-width: 440px) {
-  .sky-band .prow span:nth-child(even), .sky-band .mrow span:nth-child(even) { display: none; }
-  .sky-band .prow span:nth-child(odd), .sky-band .mrow span:nth-child(odd) { grid-column: span 2; text-align: left; padding-left: 1px; }
 }

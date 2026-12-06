@@ -27,14 +27,14 @@
 .td-acts { display: flex; gap: 10px; flex-wrap: wrap; flex: none; }
 
 /* T2 히어로 */
-.td-hero { container-type: inline-size; display: grid; grid-template-columns: 1fr; min-height: 392px; margin-bottom: 22px; border-radius: 28px; box-shadow: 0 1px 2px rgba(29, 48, 71, .06), 0 16px 36px rgba(29, 48, 71, .16); }
+/* 히어로 칸 나누기: @container 는 .td-hero 자신을 못 꾸며서, 두 칸일 때 패널이 들어가는 암묵 칸 폭을 여기서 정한다(없으면 패널 글자 폭만큼 자라 왼쪽이 330 밑으로 줄었음) */
+.td-hero { container-type: inline-size; display: grid; grid-template-columns: minmax(min(330px, 100%), 1fr); grid-auto-columns: minmax(0, 646px); min-height: 392px; margin-bottom: 22px; border-radius: 28px; box-shadow: 0 1px 2px rgba(29, 48, 71, .06), 0 16px 36px rgba(29, 48, 71, .16); }
 .td-hero-l { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 22px 22px 18px; min-width: 0; }
 .td-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; flex-wrap: wrap; margin-bottom: 4px; }
 .td-hero-l .sky-gauge { width: min(340px, 100%); }
 .td-panel { margin: 0 10px 10px; padding: 18px 20px 16px; border-radius: 24px; background: var(--pn); color: var(--pntx); backdrop-filter: blur(16px) saturate(1.3); -webkit-backdrop-filter: blur(16px) saturate(1.3); box-shadow: 0 8px 22px rgba(29, 48, 71, .14), inset 0 0 0 1px rgba(255, 255, 255, .35); min-width: 0; }
 @container (min-width: 880px) {
   .td-hero > .td-hero-l, .td-hero > .td-panel { grid-row: 1; }
-  .td-hero { grid-template-columns: minmax(330px, 1fr) minmax(0, 646px); }
   .td-hero-l { padding: 22px 24px 20px; justify-content: flex-start; }
   .td-panel { margin: 22px 22px 22px 0; padding: 20px 24px 18px; }
 }
@@ -55,6 +55,13 @@
 .td-rk3 .no[data-i="2"] { background: #f6e0cc; color: #7a4a1e; }
 .td-rk3 b { flex: 1; min-width: 0; font-size: 14px; font-weight: 900; letter-spacing: -.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .td-rk3 .num { font-size: 24px; }
+/* PC·태블릿: 등수·점수 한 줄, 시간은 아래 한 줄 전체 폭("오전 11시~오후 1시"가 잘리지 않게) */
+@media (min-width: 768px) {
+  .td-rk3 button { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 2px 8px; padding: 8px 12px 8px 8px; }
+  .td-rk3 .no { width: 30px; height: 24px; border-radius: 8px; }
+  .td-rk3 .num { justify-self: end; line-height: 1; }
+  .td-rk3 b { grid-row: 2; grid-column: 1 / -1; overflow: visible; text-overflow: clip; padding-left: 2px; }
+}
 .sky[data-sky="rain"] .td-rk3 button[aria-pressed="false"] .num, .sky[data-sky="night"] .td-rk3 button[aria-pressed="false"] .num { color: #fff !important; }
 .td-wait { display: grid; gap: 12px; padding: 6px 0; }
 .td-wait i { display: block; height: 30px; border-radius: 10px; background: rgba(29, 48, 71, .07); }
@@ -330,8 +337,9 @@
   .td-cal-row { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
   .td-cal-row > :first-child { display: none; }
   .td-cal-row[data-next] { display: none; }
-  .td-cell { min-height: 74px; padding: 3px; border-radius: 10px; }
-  .td-ss { padding: 5px 3px 6px 5px; }
+  .td-cal { margin-inline: -8px; } /* 폰: "이지런"·"헬스 A"(31px)가 한 줄에 들어가게 칸을 조금 넓힘 */
+  .td-cell { min-height: 74px; padding: 2px; border-radius: 10px; }
+  .td-ss { padding: 5px 1px 6px 4px; }
   .td-ss b { font-size: 12px; letter-spacing: -.06em; }
   .td-ss small { display: none; }
   .td-now, .td-adj { padding: 0 4px; }

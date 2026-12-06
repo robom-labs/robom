@@ -87,7 +87,7 @@ export function ScoreBand({ day, now, best, label, narrow = false }: { day: Scor
           {day.map((hour) => <i key={hour.time} style={{ background: GRADE[hour.level.key].c, opacity: good && hour.hour >= good.a && hour.hour < good.b ? 1 : 0.6 }} />)}
         </div>
         <div className="prow">
-          {day.map((hour) => <span key={hour.time} data-hi={hour.pop >= 40 || undefined}>{Math.round(hour.pop)}</span>)}
+          {day.map((hour, index) => <span key={hour.time} style={{ gridColumn: index + 1 }} data-hi={hour.pop >= 40 || undefined}>{Math.round(hour.pop)}</span>)}
         </div>
         <div className="rrow">
           {day.map((hour) => {
@@ -98,7 +98,7 @@ export function ScoreBand({ day, now, best, label, narrow = false }: { day: Scor
           })}
         </div>
         <div className="mrow">
-          {day.map((hour) => <span key={hour.time}>{mmCell(hour.rain)}</span>)}
+          {day.map((hour, index) => <span key={hour.time} style={{ gridColumn: index + 1 }}>{mmCell(hour.rain)}</span>)}
         </div>
       </div>
       <div className="sky-axis" aria-hidden="true">
