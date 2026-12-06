@@ -103,8 +103,11 @@ try {
     const storeBox = await storeButton.boundingBox();
     assert.ok(storeBox && storeBox.height >= 48 && storeBox.y < Math.max(height, 620), `${width}: 스토어 버튼이 첫 화면 안에 있고 48px 이상`);
     // 러닝 점수 미리 보기는 고른 동네의 예보로 숫자를 채운다.
-    await page.waitForFunction(() => /^\d+$/.test(document.querySelector(".ld-score-num .num")?.textContent ?? ""));
-    assert.equal(await page.locator(".ld-bars .ld-bar").count(), 24, `${width}: 시간별 점수 막대 24개`);
+    // 24판: 히어로 오른쪽이 진짜 동네 점수 카드(게이지 + 24시간 띠)이고, 다가오는 대회가 기능 소개보다 위다.
+    await page.waitForFunction(() => /^\d+$/.test(document.querySelector(".ld-hero .ld-score .sky-gin .num")?.textContent ?? ""));
+    assert.equal(await page.locator(".ld-hero .ld-score .sky-band .srow i").count(), 24, `${width}: 시간별 점수 칸 24개`);
+    assert.equal(await page.locator(".ld-hero .ld-score .sky-band .rrow i").count(), 24, `${width}: 시간별 비 막대 24개`);
+    assert.ok(await page.evaluate(() => { const y = (sel) => document.querySelector(sel).getBoundingClientRect().top; return y("#races-title") < y("#features-title"); }), `${width}: 대회가 기능 위`);
     assert.equal(await page.locator(".ld-races .rcard").count(), 6, `${width}: 다가오는 대회 6개`);
     assert.equal(await page.locator(".ld-feature").count(), 5, `${width}: 기능 5가지`);
     assert.equal(await page.locator('a[href*="/get/outbom"], a[href*="/get/homebom"], a[href*="/get/certbom"]').count(), 0, `${width}: 첫 화면에 다른 앱 링크 없음`);

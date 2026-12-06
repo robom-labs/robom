@@ -82,6 +82,12 @@ test("첫 화면은 로봄 러닝 코치 랜딩이며 다른 앱을 보여 주�
   assert.match(visible, /새 앱 준비 중/);
   // 구역: 러닝 점수 미리 보기, 기능 5가지, 기기 3종, 다가오는 대회 6개, 프리미엄 3가지 값, 자주 묻는 질문 5개.
   assert.match(visible, /내 동네, 지금 달리기 몇 점\?/);
+  // 24판 첫 화면: 히어로 오른쪽이 동네 점수 카드, 다가오는 대회가 기능 소개 위, 프리미엄은 연·월 두 장 + 창립 러너 평생 띠.
+  const heroEnd = visible.indexOf("</section>", visible.indexOf('class="ld-hero"'));
+  assert.ok(visible.indexOf('id="score-title"') > 0 && visible.indexOf('id="score-title"') < heroEnd, "점수 카드는 히어로 안");
+  assert.ok(visible.indexOf('id="races-title"') < visible.indexOf('id="features-title"'), "대회가 기능 위");
+  assert.equal(countOccurrences(visible, 'class="ld-plan-card"'), 2, "값 카드 2장(연·월)");
+  assert.equal(countOccurrences(visible, 'class="ld-life"'), 1, "창립 러너 평생 띠");
   assert.equal(countOccurrences(visible, 'class="ld-feature"'), 5);
   assert.match(visible, /휴대폰·태블릿·PC 어디서나 같은 기록/);
   assert.equal(countOccurrences(visible, 'class="ui-card rcard"'), 6);
