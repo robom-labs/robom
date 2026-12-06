@@ -90,7 +90,7 @@ export async function checkNickname(backend: AuthBackend, nickname: string): Pro
 }
 
 export type SignupInput = { nickname: string; birthYear: number; birthdayPassed: boolean | null; regionCode: string; avatarColor?: string };
-export type SignupResult = { ok: true } | { ok: false; reason: "taken" | "too-young" | "invalid" | "error" };
+export type SignupResult = { ok: true } | { ok: false; reason: "taken" | "too-young" | "birth-locked" | "invalid" | "error" };
 
 export async function completeSignup(backend: AuthBackend, input: SignupInput): Promise<SignupResult> {
   const { error } = await backend.rpc(RPC.completeSignup, {
@@ -102,6 +102,8 @@ export async function completeSignup(backend: AuthBackend, input: SignupInput): 
     p_install_id: "web",
   });
   if (!error) return { ok: true };
+  // 출생연도는 한 번만 저장(v24_meet_safety 의 lock_birth_year 트리거·set_birth_year_once). 바꾸려 하면 BIRTH_YEAR_LOCKED.
+  if (/BIRTH_YEAR_LOCKED/.test(`${error.code ?? ""} ${error.message}`)) return { ok: false, reason: "birth-locked" };
   if (error.code === "23505" || /사용 중|taken|duplicate/.test(error.message)) return { ok: false, reason: "taken" };
   if (/14세|too young|age/.test(error.message)) return { ok: false, reason: "too-young" };
   if (/닉네임|nickname|invalid/.test(error.message)) return { ok: false, reason: "invalid" };

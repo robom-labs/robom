@@ -14,6 +14,7 @@ type MockDb = {
   plans: { id: string; title: string; status: string; start_on: string; end_on: string; plan_json: unknown }[];
   appSeen: boolean;
   quiz: unknown;
+  lockedBirthYear?: number;
   deletionPending: boolean;
   taken: string[];
   oauthOutcome: NonNullable<MockSeed["oauthOutcome"]>;
@@ -122,6 +123,7 @@ export function createMockBackend(seed: MockSeed): AuthBackend {
           const nickname = String(args.p_nickname ?? "");
           if (db.taken.includes(nickname)) return fail("이미 사용 중인 닉네임이에요.", "23505");
           const year = Number(args.p_birth_year);
+          if (db.lockedBirthYear && db.lockedBirthYear !== year) return fail("출생연도 변경 · 고객센터", "BIRTH_YEAR_LOCKED");
           const boundary = new Date().getFullYear() - 14;
           if (year > boundary || (year === boundary && args.p_birthday_passed !== true)) return fail("만 14세부터 가입", "P0001");
           db.profile = { nickname, region_code: String(args.p_region_code), region_label: String(args.p_region_code), birth_year: year };

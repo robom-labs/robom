@@ -31,7 +31,7 @@ export function ProfileStep() {
   const [sido, setSido] = useState<SidoName>(region.sido);
   const [birthYear, setBirthYear] = useState<number | "">("");
   const [birthdayPassed, setBirthdayPassed] = useState<boolean | null>(null);
-  const [status, setStatus] = useState<"idle" | "saving" | "error" | "leaving">("idle");
+  const [status, setStatus] = useState<"idle" | "saving" | "error" | "birth-locked" | "leaving">("idle");
   const timer = useRef<number | null>(null);
   const tips = useMemo(() => suggestions(user?.id ?? "robom", region.city), [user?.id, region.city]);
   const age = birthYear === "" ? null : ageCheck(birthYear, thisYear, birthdayPassed);
@@ -74,6 +74,7 @@ export function ProfileStep() {
     }
     if (result.reason === "taken") { setRemote({ value: nickname.trim(), state: "taken" }); setStatus("idle"); return; }
     if (result.reason === "too-young") { setBirthdayPassed(false); setStatus("idle"); return; }
+    if (result.reason === "birth-locked") { setStatus("birth-locked"); return; }
     setStatus("error");
   }
 
@@ -134,6 +135,7 @@ export function ProfileStep() {
           <option value="">선택</option>
           {years.map((year) => <option key={year} value={year}>{year}년</option>)}
         </select>
+        {status === "birth-locked" && <p className="wc-err" role="alert">출생연도 변경 불가 · 고객센터 문의</p>}
         {age === "ask-birthday" && (
           <div className="wc-bday" role="group" aria-labelledby="wc-bday-q">
             <p id="wc-bday-q">올해 생일 지났나요?</p>

@@ -206,8 +206,9 @@ try {
     assert.deepEqual(await page.locator(".wc-use").allInnerTexts(), ["→ 추천 플랜 · 훈련", "→ 페이스 구간", "→ 플랜 요일 · 알림"]);
     assert.match(await page.locator(".wc-count").innerText(), /3\s*\/\s*4/, `${width}: 3/4`);
     // 목표는 1~3개(§15-3): 넷째는 눌리지 않는다.
-    for (const goal of ["health", "record", "race", "diet"]) await page.locator(`.wc-goal[data-g="${goal}"]`).click();
+    for (const goal of ["health", "record", "race"]) await page.locator(`.wc-goal[data-g="${goal}"]`).click();
     assert.equal(await page.locator('.wc-goal[aria-pressed="true"]').count(), 3, `${width}: 목표 3개까지`);
+    assert.equal(await page.locator('.wc-goal[data-g="diet"]').getAttribute("aria-disabled"), "true", `${width}: 넷째 목표는 잠김`);
     await page.locator('.wc-goal[data-g="race"]').click();
     if (width < 768) await page.locator(".wc-q[data-focus] .wc-qnext").click();
     await page.locator(".wc-level").first().click();
@@ -311,6 +312,7 @@ try {
   }
   console.log(`auth e2e: 준비 중 상태 · 로그인 상태 5종 · 가입 4단계(1280·1440·1920·1024·768·360) · 플랜 고르기 · 이어 하기 · 로그아웃 통과 · 글자 맞춤 ${fitcheckSource ? "0" : "건너뜀"}${shotsDir ? ` · 화면 ${shotsDir}` : ""}`);
 } finally {
+  if (fitcheckSource) await writeFile("/Volumes/러닝봄작업/임시/auth-fitcheck.json", `${JSON.stringify(fitIssues, null, 1)}\n`).catch(() => {});
   await browser.close();
   server?.close();
 }

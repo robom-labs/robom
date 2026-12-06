@@ -174,6 +174,11 @@ test("RPC 이름은 adapter 한곳에 있고, 가입 저장은 complete_signup �
   assert.deepEqual(taken, { ok: false, reason: "taken" });
   const young = await data.completeSignup(fakeBackend({ rpcError: { message: "만 14세부터 가입할 수 있어요", code: "P0001" } }), { nickname: "x", birthYear: 2012, birthdayPassed: false, regionCode: "서울 마포구" });
   assert.deepEqual(young, { ok: false, reason: "too-young" });
+  // 출생연도는 한 번만(v24_meet_safety): 서버가 BIRTH_YEAR_LOCKED 로 거절하면 화면은 "출생연도 변경 불가 · 고객센터 문의".
+  const locked = await data.completeSignup(fakeBackend({ rpcError: { message: "출생연도 변경 · 고객센터", code: "BIRTH_YEAR_LOCKED" } }), { nickname: "x", birthYear: 1991, birthdayPassed: null, regionCode: "서울 마포구" });
+  assert.deepEqual(locked, { ok: false, reason: "birth-locked" });
+  const lockedByMessage = await data.completeSignup(fakeBackend({ rpcError: { message: "BIRTH_YEAR_LOCKED: 출생연도 변경 · 고객센터", code: "P0001" } }), { nickname: "x", birthYear: 1991, birthdayPassed: null, regionCode: "서울 마포구" });
+  assert.deepEqual(lockedByMessage, { ok: false, reason: "birth-locked" });
   // 동의: 켠 줄만, 판과 함께.
   const consentBackend = fakeBackend();
   const recorded = [];
