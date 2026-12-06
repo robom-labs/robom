@@ -4,6 +4,11 @@
 import { PREVIEW_DAY, PREVIEW_TODAY, previewDaysUntil } from "../lib/preview-clock";
 export const PREVIEW_NOTICE = "미리 보기 · 새 앱이 나오면 내 기록으로 바뀌어요";
 
+/** 하프 기록 예측(분석 화면 lib/insights 의 예측과 같은 값, 하프는 1분 단위로 맞춤). 모든 화면이 이 값 하나를 쓴다.
+ *  tests/insights.test.mjs 가 buildInsights(insightsPreview) 예측과 같은지 본다. */
+export const PREVIEW_HALF_FORECAST_SEC = 6960;
+export const PREVIEW_HALF_FORECAST = "1:56:00";
+
 export const previewRunner = {
   nickname: "피리",
   region: "서울 마포구",
@@ -36,7 +41,7 @@ export const previewRunner = {
     { day: "일", date: "2026-12-06", title: "롱런 90분", state: "today" },
   ] as const,
   /** 미리 보기 속 '내 대회'. 보드의 예시이며, 공식 날짜는 대회 자료(data/races.json)를 따른다. */
-  myRace: { raceId: "ahn-jung-geun-peace-marathon", name: "제15회 안중근 평화 마라톤", distance: "하프", date: "2027-03-07", startTime: "08:00", venue: "여의도한강공원 물빛광장", dday: previewDaysUntil("2027-03-07"), goal: "1:55:00", forecast: "1:55:30" },
+  myRace: { raceId: "ahn-jung-geun-peace-marathon", name: "제15회 안중근 평화 마라톤", distance: "하프", date: "2027-03-07", startTime: "08:00", venue: "여의도한강공원 물빛광장", dday: previewDaysUntil("2027-03-07"), goal: "1:55:00", forecast: PREVIEW_HALF_FORECAST },
   /** 겨울 시즌 이름·목표. 달린 거리는 lib/preview-story 의 PREVIEW_SEASON(플랜 기록에서 계산, 12.2km). */
   season: { name: "겨울", goalKm: 200 },
   year: { km: 1284, goalKm: 1300 },

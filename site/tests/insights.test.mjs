@@ -328,3 +328,14 @@ test("가민 연결 PKCE: RFC 7636 예시 값, 허락 주소, 돌아온 state �
   const src = await (await import("node:fs/promises")).readFile(new URL("../lib/insights/connect.ts", import.meta.url), "utf8");
   assert.doesNotMatch(src, /client_secret\s*[:=]\s*["'][^"']+["']/i, "비밀 값 없음");
 });
+
+test("하프 예측은 한 곳: preview-runner 의 예측 = 분석(buildInsights) 예측(하프 1분 단위)", async () => {
+  const { buildInsights } = await import("../lib/insights/build.ts");
+  const { insightsPreview } = await import("../data/insights-preview.ts");
+  const { PREVIEW_HALF_FORECAST, PREVIEW_HALF_FORECAST_SEC, previewRunner } = await import("../data/preview-runner.ts");
+  const half = buildInsights(insightsPreview).predictions.find((p) => p.key === "half").prediction;
+  assert.equal(P.roundFor(21097.5, half.center), PREVIEW_HALF_FORECAST_SEC);
+  assert.equal(previewRunner.myRace.forecast, PREVIEW_HALF_FORECAST);
+  const s = PREVIEW_HALF_FORECAST_SEC;
+  assert.equal(PREVIEW_HALF_FORECAST, `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`);
+});

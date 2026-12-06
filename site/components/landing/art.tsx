@@ -1,5 +1,5 @@
 // 첫 화면의 그림들: 앱 화면을 HTML·SVG로 그린 예시(사진·외부 이미지 없음). 숫자는 예시 러너 "피리"의 이야기다.
-import { previewRunner as me } from "@/data/preview-runner";
+import { PREVIEW_HALF_FORECAST, previewRunner as me } from "@/data/preview-runner";
 import { PREVIEW_TODAY, longDayLabel } from "@/lib/preview-clock";
 import { PREVIEW_RACE_LEFT, PREVIEW_WEEK } from "@/lib/preview-story";
 import { Wordmark } from "../brand/Wordmark";
@@ -151,7 +151,7 @@ export function LogArt() {
         <div>
           <span><DistanceChip label="5K" group="5k" /><PremiumChip /><b className="num ui-locked-value" aria-hidden="true">25:04</b></span>
           <span data-on><DistanceChip label="10K" group="10k" /><small>내 기록</small><b className="num">{me.best10k}</b></span>
-          <span><DistanceChip label="하프" group="half" /><PremiumChip /><b className="num ui-locked-value" aria-hidden="true">1:55:30</b></span>
+          <span><DistanceChip label="하프" group="half" /><PremiumChip /><b className="num ui-locked-value" aria-hidden="true">{PREVIEW_HALF_FORECAST}</b></span>
           <span><DistanceChip label="풀" group="full" /><PremiumChip /><b className="num ui-locked-value" aria-hidden="true">4:07:20</b></span>
         </div>
       </div>

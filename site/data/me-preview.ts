@@ -1,6 +1,6 @@
 // 내 정보·설정 미리 보기에만 쓰는 예시 러너 "피리"의 더 자세한 자료. 디자인 보드 PcMe·PcSettings 와 같은 숫자다.
 // 진짜 회원 자료가 아니다. 화면에는 늘 "미리 보기" 띠가 함께 보인다. 공통 값(레벨·온도·내 대회)은 preview-runner 에서 읽는다.
-import { previewRunner } from "./preview-runner";
+import { PREVIEW_HALF_FORECAST_SEC, previewRunner } from "./preview-runner";
 import { PREVIEW_SEASON, PREVIEW_WEEK } from "../lib/preview-story";
 
 export type BadgeFamilyKey = "first" | "race" | "distance" | "streak" | "explore" | "time" | "record" | "gym" | "together" | "season";
@@ -110,7 +110,7 @@ export const meSeason = { name: "겨울 시즌 1", range: "12. 1 ~ 2. 28", end: 
 export const meYear = { year: 2026, km: "1,284.0", compare: "서울→부산 3번", hours: 136, runs: 186, top: { place: "망원한강공원", times: 73 }, goalKm: 1300 };
 
 /** 내 목표: 하프 1:55:00. 시간은 초. */
-export const meGoal = { distance: "하프", km: 21.0975, target: 6900, now: 6930, start: 7710, weekRuns: PREVIEW_WEEK.runsDone, weekGoalRuns: PREVIEW_WEEK.runsPlanned, weekGoalKm: PREVIEW_WEEK.kmPlanned };
+export const meGoal = { distance: "하프", km: 21.0975, target: 6900, now: PREVIEW_HALF_FORECAST_SEC, start: 7710, weekRuns: PREVIEW_WEEK.runsDone, weekGoalRuns: PREVIEW_WEEK.runsPlanned, weekGoalKm: PREVIEW_WEEK.kmPlanned };
 
 export type BestRow = { event: string; group: "1k" | "5k" | "10k" | "half" | "full" | "long"; time?: string; pace?: string; better?: string; date?: string; where?: string; unit?: string };
 export const meBests: readonly BestRow[] = [
