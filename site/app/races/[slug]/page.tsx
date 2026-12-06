@@ -122,7 +122,7 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ slu
             )}
             <p><IconPin size={18} /><b>{race.venue ?? "장소 공개 전"}</b>{race.venue && <span>{placeOf(race)}</span>}</p>
           </div>
-          <StartForecast race={{ date: race.date, startTime: race.startTime, lat: spot.lat, lng: spot.lng }} className="rd-hero-fc" />
+          <StartForecast race={{ date: race.date, startTime: race.startTime, lat: spot.lat, lng: spot.lng, sido: race.sido, city: race.city }} className="rd-hero-fc" />
           <p className="rd-hero-dists">
             {race.distances.map((item) => <DistanceChip key={item.label} label={item.label} group={item.group} />)}
             {!race.distances.length && <span>종목 공개 전</span>}

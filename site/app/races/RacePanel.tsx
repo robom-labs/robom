@@ -34,7 +34,7 @@ function Body({ race, today, idp, alertOn, onAlert, mine, onMine, onClose, showM
       </div>
       <h2 id={`${idp}-title`} className="rp-name">{race.name}</h2>
       <p className="rp-when">{race.date ? `${formatDay(race.date)}${race.startTime ? ` ${race.startTime} 출발` : ""}` : "날짜 공개 전"}</p>
-      <StartForecast race={{ date: race.date, startTime: race.startTime, lat: race.lat, lng: race.lng }} className="rp-fc" />
+      <StartForecast race={{ date: race.date, startTime: race.startTime, lat: race.lat, lng: race.lng, sido: race.sido, city: race.city }} className="rp-fc" />
       {showMap && (
         <div className="rp-map">
           <WebMap pins={[{ id: race.id, lat: race.lat, lng: race.lng, label: `${race.sido} ${race.city ?? ""}`.trim() }]} selectedId={race.id} fit="korea" sido={race.sido} names={false} label={`출발 장소 ${race.sido} ${race.city ?? ""} 지도`} />

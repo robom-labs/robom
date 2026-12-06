@@ -402,6 +402,7 @@
 .rp-fc > * { white-space: nowrap; }
 .rp-fc svg { flex: none; color: var(--blue-ink); }
 .rp-fc .fc-label { color: var(--navy); font-weight: 900; }
+.fc-note { font-size: 12px; font-weight: 600; white-space: nowrap; } /* 중기예보 "양은 3일 전부터" (대회 목록 칸·대회 상세 머리 같이) */
 .rp-fc .fc-value { margin-left: auto; color: var(--navy); font-size: 14px; font-weight: 900; }
 .rp-fc[data-state="loading"] .fc-value, .rp-fc[data-state="none"] .fc-value, .rp-fc[data-state="later"] .fc-value { color: var(--sub); font-size: 13px; font-weight: 700; }
 /* 휴대폰 바닥 안내: "틀린 정보 알리기" 링크는 한 덩어리 */

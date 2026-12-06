@@ -59,3 +59,17 @@ test("rainForDay: 4~10일 뒤(중기예보)는 확률만 + '양은 3일 전부�
   assert.deepEqual(rainForDay(20, 0, 0), { text: "비 20%", note: null });
   assert.deepEqual(rainForDay(70, null, 8, 1), { text: "눈 70%", note: "양은 3일 전부터" });
 });
+
+test("중기예보 구역·하루 확률(lib/weather/kma-mid.ts)", async () => {
+  const { midRegId, midPopOn, isKmaMidFile } = await import("../lib/weather/kma-mid.ts");
+  assert.equal(midRegId("서울"), "11B00000");
+  assert.equal(midRegId("강원", "강릉시"), "11D20000");
+  assert.equal(midRegId("강원", "춘천시"), "11D10000");
+  assert.equal(midRegId("세종"), "11C20000");
+  assert.equal(midRegId("전남광주", "목포시"), "11F20000");
+  assert.equal(midRegId("제주"), "11G00000");
+  const file = { v: 1, provider: "kma-mid", regId: "11B00000", tmFc: "202612061800", fetchedAt: 1, days: [{ date: "2026-12-11", pop: 30 }, { date: "2026-12-12", pop: 60 }] };
+  assert.ok(isKmaMidFile(file));
+  assert.equal(midPopOn(file, "2026-12-12"), 60);
+  assert.equal(midPopOn(file, "2026-12-20"), null);
+});

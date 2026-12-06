@@ -172,5 +172,64 @@ await Promise.all(Array.from({ length: CONCURRENCY }, worker));
 await writeFile(resolve(outDir, "index.json"), JSON.stringify({ v: 1, base: latest, generatedAt: Date.now(), grids: ok, credit: "기상청 자료" }));
 console.log(`kma-forecast: 격자 ${grids.size}개 중 ${ok}개 저장, 호출 약 ${calls}번, 실패 ${failed.length}개 → ${outDir}`);
 for (const line of failed.slice(0, 10)) console.log(`  실패: ${line}`);
+
+// ── 중기예보(육상): 4~10일 뒤 하루 비 올 확률(양 없음) → public/weather-data/kma-mid/<regId>.json ──
+// 공공데이터포털 "기상청_중기예보 조회서비스"(15059468, 같은 열쇠). 하루 두 번(06·18시) 발표, 구역 10개 = 호출 10번.
+// 화면은 4~10일 뒤 "비 60%" + "양은 3일 전부터"(lib/weather/kma-mid.ts · rain-text.ts rainForDay).
+const MID_API = "https://apis.data.go.kr/1360000/MidFcstInfoService/getMidLandFcst";
+const MID_REGIONS = ["11B00000", "11D10000", "11D20000", "11C20000", "11C10000", "11F20000", "11F10000", "11H10000", "11H20000", "11G00000"];
+const midDir = resolve(outDir, "..", "kma-mid");
+/** 가장 최근 중기 발표 시각(06·18시, 발표 뒤 30분 여유) */
+function latestMid(now = kstNow()) {
+  const t = new Date(now.getTime() - 30 * 60_000);
+  const h = t.getUTCHours();
+  if (h >= 18) return `${ymd(t)}1800`;
+  if (h >= 6) return `${ymd(t)}0600`;
+  return `${ymd(new Date(t.getTime() - 24 * 3_600_000))}1800`;
+}
+const addDays = (yyyymmdd, n) => { const d = new Date(Date.UTC(+yyyymmdd.slice(0, 4), +yyyymmdd.slice(4, 6) - 1, +yyyymmdd.slice(6, 8) + n)); return d.toISOString().slice(0, 10); };
+async function callMid(regId, tmFc) {
+  const q = new URLSearchParams({ serviceKey: KEY, pageNo: "1", numOfRows: "10", dataType: "JSON", regId, tmFc });
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    calls += 1;
+    try {
+      const response = await fetch(`${MID_API}?${q}`, { signal: AbortSignal.timeout(30_000) });
+      const json = JSON.parse(await response.text());
+      const code = json.response?.header?.resultCode;
+      if (code !== "00") throw new Error(`resultCode ${code} ${json.response?.header?.resultMsg ?? ""}`);
+      return json.response.body.items.item[0] ?? null;
+    } catch (error) {
+      if (attempt === 3) throw new Error(`mid ${regId} ${tmFc}: ${String(error?.message ?? error).replace(/serviceKey=[^&\s]+/g, "serviceKey=***").slice(0, 120)}`);
+      await new Promise((r) => setTimeout(r, 1500 * attempt));
+    }
+  }
+  return null;
+}
+/** rnSt4Am·rnSt4Pm … rnSt7Pm(오전·오후) · rnSt8 … rnSt10(하루) → 날짜마다 높은 쪽 확률 */
+export function midDays(item, tmFc) {
+  const days = [];
+  for (let n = 3; n <= 10; n += 1) {
+    const values = [item[`rnSt${n}Am`], item[`rnSt${n}Pm`], item[`rnSt${n}`]].filter((v) => v !== undefined && v !== null && v !== "").map(Number).filter(Number.isFinite);
+    if (values.length) days.push({ date: addDays(tmFc.slice(0, 8), n), pop: Math.max(...values) });
+  }
+  return days;
+}
+await mkdir(midDir, { recursive: true });
+for (const file of await readdir(midDir)) if (file.endsWith(".json")) await rm(resolve(midDir, file));
+const tmFc = latestMid();
+let midOk = 0;
+for (const regId of MID_REGIONS) {
+  try {
+    const item = await callMid(regId, tmFc);
+    const days = item ? midDays(item, tmFc) : [];
+    if (!days.length) throw new Error(`mid ${regId}: 빈 예보`);
+    await writeFile(resolve(midDir, `${regId}.json`), JSON.stringify({ v: 1, provider: "kma-mid", regId, tmFc, fetchedAt: Date.now(), days }));
+    midOk += 1;
+  } catch (error) {
+    failed.push(String(error?.message ?? error).replace(/serviceKey=[^&\s]+/g, "serviceKey=***"));
+  }
+}
+console.log(`kma-forecast: 중기예보 구역 ${MID_REGIONS.length}개 중 ${midOk}개 저장(발표 ${tmFc}) → ${midDir}`);
+for (const line of failed.filter((item) => item.startsWith("mid ")).slice(0, 5)) console.log(`  실패: ${line}`);
 // 절반 넘게 실패하면 빌드를 멈춘다(지난 배포가 그대로 남는다).
 if (ok < grids.size / 2) process.exit(1);

@@ -1,18 +1,20 @@
 "use client";
 // 출발 시각 예보 한 줄(MASTER_PLAN §15-18): 대회 10일 전부터 "비 40% · 1mm 미만 · 3°". 대회 상세 머리와 대회 목록 오른쪽 칸이 같이 쓴다.
-// 자료는 빌드 때 받은 기상청 단기예보 정적 파일(lib/weather/kma). 단기예보는 약 3일 뒤까지라 그 전에는 "대회 3일 전부터"로 둔다.
+// 자료는 빌드 때 받은 기상청 정적 파일: 3일 안은 단기예보(lib/weather/kma, "비 40% · 1mm 미만"),
+// 4~10일 뒤는 중기예보(lib/weather/kma-mid, 양 없음 → "비 60%" + 작은 "양은 3일 전부터", rainForDay). 둘 다 없으면 "대회 3일 전부터".
 import { useEffect, useState } from "react";
 import { IconRain } from "@/components/icons";
 import { daysUntil } from "@/lib/dates";
 import { fetchKmaForecast, type KmaForecastFile } from "@/lib/weather/kma";
-import { rainShort } from "@/lib/weather/rain-text";
+import { fetchKmaMid, midPopOn, midRegId } from "@/lib/weather/kma-mid";
+import { rainForDay } from "@/lib/weather/rain-text";
 import { useToday } from "@/lib/use-today";
 
 /** 대회 며칠 전부터 예보 줄을 보이나. */
 export const FORECAST_DAYS = 10;
 
-type Where = { date: string | null; startTime?: string | null; lat: number; lng: number };
-type Forecast = { state: "loading" } | { state: "ready"; text: string } | { state: "later" } | { state: "none" };
+type Where = { date: string | null; startTime?: string | null; lat: number; lng: number; sido?: string | null; city?: string | null };
+type Forecast = { state: "loading" } | { state: "ready"; text: string; note?: string | null } | { state: "later" } | { state: "none" };
 
 // 같은 격자 파일은 한 번만 받는다(목록에서 대회를 바꿔 골라도).
 const files = new Map<string, Promise<KmaForecastFile | null>>();
@@ -31,19 +33,30 @@ function useStartForecast(race: Where): { on: boolean; hour: number; forecast: F
   const on = left >= 0 && left <= FORECAST_DAYS;
   const hour = startHour(race.startTime);
   const [result, setResult] = useState<{ key: string; forecast: Forecast } | null>(null);
-  const key = `${race.date}|${hour}|${race.lat}|${race.lng}`;
+  const key = `${race.date}|${hour}|${race.lat}|${race.lng}|${race.sido ?? ""}|${race.city ?? ""}`;
   useEffect(() => {
     if (!on || !race.date) return;
     let live = true;
     const at = `${race.date}T${String(hour).padStart(2, "0")}:00`;
-    forecastFile(race.lat, race.lng).then((file) => {
+    const regId = race.sido ? midRegId(race.sido, race.city) : null;
+    const date = race.date;
+    void (async () => {
+      const file = await forecastFile(race.lat, race.lng);
+      const cell = file?.hours.find((item) => item.time === at);
+      if (cell) {
+        const line = rainForDay(cell.pop, cell.rain, left, cell.snow);
+        if (live) setResult({ key, forecast: { state: "ready", text: `${line.text} · ${Math.round(cell.temp)}°`, note: line.note } });
+        return;
+      }
+      // 단기예보 밖(4~10일 뒤): 중기예보 하루 확률만
+      const mid = regId ? await fetchKmaMid(regId) : null;
+      const pop = mid ? midPopOn(mid, date) : null;
       if (!live) return;
-      if (!file) { setResult({ key, forecast: { state: "none" } }); return; }
-      const cell = file.hours.find((item) => item.time === at);
-      setResult({ key, forecast: cell ? { state: "ready", text: `${rainShort(cell.pop, cell.rain, cell.snow)} · ${Math.round(cell.temp)}°` } : { state: "later" } });
-    });
+      if (pop != null) { const line = rainForDay(pop, null, left); setResult({ key, forecast: { state: "ready", text: line.text, note: line.note } }); return; }
+      setResult({ key, forecast: file || mid ? { state: "later" } : { state: "none" } });
+    })();
     return () => { live = false; };
-  }, [on, key, race.date, race.lat, race.lng, hour]);
+  }, [on, key, race.date, race.lat, race.lng, race.sido, race.city, hour, left]);
   return { on, hour, forecast: result?.key === key ? result.forecast : { state: "loading" } };
 }
 
@@ -58,6 +71,7 @@ export function StartForecast({ race, className }: { race: Where; className?: st
       <span className="fc-label">출발 시각 예보</span>
       <span className="fc-hour">{hourName(hour)}{race.startTime ? "" : " 가정"}</span>
       <b className="fc-value">{value}</b>
+      {forecast.state === "ready" && forecast.note && <small className="fc-note">{forecast.note}</small>}
     </p>
   );
 }
