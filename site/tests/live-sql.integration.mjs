@@ -21,6 +21,8 @@ const live = await import("../lib/live/api.ts");
 const view = await import("../lib/live/view.ts");
 const stickers = await import("../lib/live/stickers.ts");
 const auth = await import("../lib/auth/data.ts");
+const admin = await import("../lib/live/admin.ts");
+const notify = await import("../lib/live/notify.ts");
 const { REQUIRED_CONSENTS } = await import("../lib/auth/consents.ts");
 
 // 서버가 회원 손잡이(member_handles)를 id 앞 19자로 만들므로 사람마다 앞부분이 달라야 한다(진짜 id 는 무작위).
@@ -141,11 +143,13 @@ test("lib/live + lib/auth 를 진짜 SQL(두 migration 적용)에", { skip: read
     await pg.exec(readFileSync(`${V24}/20261207100000_v24_meet_safety.sql`, "utf8"));
     // 정모 장소 씨앗(로봄 "좋은 장소" → meet_places, source 'robom' + 사이트 장소 id). 있으면 올림.
     if (existsSync(`${V24}/20261207100500_v24_meet_places_seed.sql`)) await pg.exec(readFileSync(`${V24}/20261207100500_v24_meet_places_seed.sql`, "utf8"));
+    // 모임 운영(알림 · 방장 화면 · 운영 화면 서버 함수)
+    if (existsSync(`${V24}/20261207110000_v24_meet_admin.sql`)) await pg.exec(readFileSync(`${V24}/20261207110000_v24_meet_admin.sql`, "utf8"));
     for (const row of (await pg.query("select p.proname, p.proretset, t.typname from pg_proc p join pg_type t on t.oid = p.prorettype where p.pronamespace = 'public'::regnamespace")).rows) {
       meta.set(row.proname, { retset: row.proretset, type: row.typname });
     }
     // 이 사이트가 부르는 서버 이름이 모두 있어야 한다(이름이 바뀌면 여기서 먼저 깨짐).
-    for (const name of [...Object.values(live.LIVE_RPC), ...Object.values(auth.RPC)]) assert.ok(meta.has(name), `서버 함수 없음: ${name}`);
+    for (const name of [...Object.values(live.LIVE_RPC), ...Object.values(auth.RPC), ...Object.values(admin.ADMIN_RPC)]) assert.ok(meta.has(name), `서버 함수 없음: ${name}`);
   });
 
   await t.test("가입(lib/auth 그대로): 동의 → 프로필 → 질문 3개 · 출생연도는 한 번만", async () => {
@@ -426,6 +430,83 @@ test("lib/live + lib/auth 를 진짜 SQL(두 migration 적용)에", { skip: read
     ok(await live.appealSanction(dbFor(D), sanction.id, "제가 쓴 말은 욕설이 아니었어요. 다시 봐 주세요"), "D 제재 이의 신청");
     no(await live.appealSanction(dbFor(D), sanction.id, "한 번 더 이의 신청을 해 봐요"), "APPEAL_ALREADY_USED", "두 번째");
     assert.equal(ok(await live.getMySanction(dbFor(D), D), "D 제재 다시").appealed, true);
+  });
+
+  await t.test("알림 · 방장 화면 · 운영 화면(v24_meet_admin)", async () => {
+    // 알림: 내보냄(행동 id 붙음) · 제재 · 읽음
+    const notes = ok(await live.listNotifications(dbFor(D), { limit: 50 }), "D 알림");
+    const kickNote = notes.find((item) => item.kind === "room_kicked");
+    assert.ok(kickNote && typeof kickNote.payload.action_id === "string", "내보냄 알림에 행동 id");
+    assert.equal(notify.notificationView(kickNote).href, `/meet/chat/?report=${kickNote.payload.action_id}`);
+    assert.ok(notes.some((item) => item.kind === "sanction"), "제재 알림");
+    const unread = ok(await live.countUnreadNotifications(dbFor(D)), "D 안 읽음");
+    assert.ok(unread >= 2);
+    assert.equal(ok(await live.markNotificationsRead(dbFor(D), [notes[0].id]), "하나 읽음"), 1);
+    assert.equal(ok(await live.countUnreadNotifications(dbFor(D)), "D 안 읽음 다시"), unread - 1);
+    ok(await live.markAllNotificationsRead(dbFor(D)), "모두 읽음");
+    assert.equal(ok(await live.countUnreadNotifications(dbFor(D)), "D 안 읽음 0"), 0);
+    assert.ok(ok(await live.listNotifications(dbFor(C)), "C 알림").some((item) => item.kind === "room_leader_changed"), "방장 넘겨받음 알림");
+    // 톡방 정보 편집: 방장(C)만 · 연락처 서버 가림 · 규칙 3줄 · 페이스 조
+    const settings = { title: "망원 토요 새벽런", description: "토요일 7시 · 문의 010-2222-3333", regionCode: "서울 마포구", paceLabel: "6:30", rules: ["정모 10분 전 도착", "페이스 조 지키기"] };
+    no(await live.updateRoomSettings(dbFor(B), room, settings), "ROOM_LEADER_REQUIRED", "멤버가 편집");
+    no(await live.updateRoomSettings(dbFor(C), room, { ...settings, rules: ["1", "2", "3", "4"] }), "INVALID_INPUT", "규칙 4줄");
+    const saved = ok(await live.updateRoomSettings(dbFor(C), room, settings), "C 편집");
+    assert.equal(saved.masked, true);
+    assert.ok(saved.changed.includes("규칙") && saved.changed.includes("페이스 조"), saved.changed.join(","));
+    const mine = ok(await live.listMyRooms(dbFor(B), B), "B 방").find((item) => item.id === room);
+    assert.equal(mine.paceLabel, "6:30");
+    assert.deepEqual(live.ruleLines(mine.rules), settings.rules);
+    assert.doesNotMatch(mine.description, /2222-3333/);
+    // 내보낸 사람 목록(방장·부방장만): D 는 풀린 줄로 보임
+    const bans = ok(await live.listRoomBans(dbFor(C), room), "C 내보낸 사람");
+    const dBan = bans.find((ban) => ban.userId === D);
+    assert.equal(dBan.reason, "ad");
+    assert.ok(dBan.liftedAt, "풀린 줄");
+    assert.equal(dBan.bannedBy, "시험방장");
+    no(await live.listRoomBans(dbFor(B), room), "ROOM_MANAGER_REQUIRED", "멤버는 목록 못 봄");
+    // 방장 활동 기록: 멤버 모두 · 사유는 방장만 · 신고한 줄은 "신고함"
+    const logB = ok(await live.getRoomActionLog(dbFor(B), room), "B 기록");
+    const kickB = logB.find((line) => line.action === "kick");
+    assert.equal(kickB.reason, null);
+    assert.equal(kickB.reportable, true);
+    assert.equal(ok(await live.getRoomActionLog(dbFor(D), room), "D 기록").find((line) => line.id === kickB.id).reported, true);
+    assert.equal(ok(await live.getRoomActionLog(dbFor(C), room), "C 기록").find((line) => line.id === kickB.id).reason, "ad");
+    assert.match(logB.find((line) => line.action === "edit_info").detail ?? "", /규칙/);
+    // 운영 화면: 관리자만
+    assert.equal(await admin.checkAdmin(dbFor(B)), false);
+    assert.equal(await admin.checkAdmin(dbFor(X)), true);
+    no(await admin.listPlaceRequests(dbFor(B)), "ADMIN_REQUIRED", "멤버가 장소 요청 목록");
+    const requests = ok(await admin.listPlaceRequests(dbFor(X)), "장소 요청 목록");
+    assert.ok(requests.length >= 2);
+    const placeId = ok(await admin.approvePlaceRequest(dbFor(X), requests[0].id, { name: "성미산 둘레길 입구", category: "trail", lat: 37.5671, lon: 126.9112 }), "승인").placeId;
+    assert.deepEqual((await pg.query("select name, lat, lon, source from public.meet_places where id = $1", [placeId])).rows[0], { name: "성미산 둘레길 입구", lat: 37.5671, lon: 126.9112, source: "request" });
+    no(await admin.rejectPlaceRequest(dbFor(X), requests[1].id, " "), "REASON_REQUIRED", "사유 없는 거절");
+    ok(await admin.rejectPlaceRequest(dbFor(X), requests[1].id, "공공장소 아님"), "거절");
+    const results = ok(await live.listNotifications(dbFor(requests[1].userId)), "요청한 사람 알림").filter((item) => item.kind === "place_request_result");
+    assert.ok(results.some((item) => item.payload.reason === "공공장소 아님"), "거절 사유 알림");
+    const reports = ok(await admin.listReports(dbFor(X)), "신고함");
+    const chatReport = reports.find((row) => row.targetType === "CHAT" && row.targetId === maskedId);
+    assert.equal(chatReport.reportCount, 3);
+    assert.ok(reports.some((row) => row.targetType === "ROOM_ACTION" && row.priority === 5), "방장 행동 신고(우선 5)");
+    assert.ok(reports.some((row) => row.targetType === "PROFILE" && row.targetId === B), "사람 신고");
+    ok(await admin.decideReport(dbFor(X), { targetType: "CHAT", targetId: maskedId, confirm: false, note: "문맥상 괜찮음" }), "기각");
+    assert.equal(ok(await live.listMessages(dbFor(C), room), "기각 뒤").some((message) => message.id === maskedId), true, "기각 → 말 되살림");
+    no(await admin.decideReport(dbFor(X), { targetType: "PROFILE", targetId: B, confirm: true }), "SEVERITY_REQUIRED", "세기 없는 확정");
+    const decided = ok(await admin.decideReport(dbFor(X), { targetType: "PROFILE", targetId: B, confirm: true, severity: "light" }), "사람 신고 확정");
+    assert.equal(decided.decision, "ACTIONED");
+    assert.equal(ok(await admin.listReports(dbFor(X)), "신고함 다시").some((row) => row.targetId === B || row.targetId === maskedId), false, "결정한 것은 빠짐");
+    const sanctions = ok(await admin.listSanctions(dbFor(X)), "제재 목록");
+    assert.equal(sanctions.find((row) => row.userId === D).appealStatus, "OPEN");
+    const limits = ok(await admin.listPlanLimits(dbFor(X)), "한도");
+    assert.equal(limits.find((row) => row.key === "chat_rooms").pass, 30);
+    no(await admin.setPlanLimit(dbFor(B), "race_alerts", 3, 40), "ADMIN_REQUIRED", "멤버가 한도");
+    ok(await admin.setPlanLimit(dbFor(X), "race_alerts", 3, null), "알림 한도 무제한");
+    assert.equal(ok(await admin.listPlanLimits(dbFor(X)), "한도 다시").find((row) => row.key === "race_alerts").pass, null);
+    ok(await admin.setPlanLimit(dbFor(X), "race_alerts", 3, 30), "되돌림");
+    assert.deepEqual(ok(await admin.listMeetFlags(dbFor(X)), "스위치"), { "crew.create_conditions": false, "meet.create_min_temp": false, "meet.legacy_rooms_enforce": false });
+    ok(await admin.setMeetFlag(dbFor(X), "meet.create_min_temp", true), "스위치 켬");
+    assert.equal(ok(await admin.listMeetFlags(dbFor(X)), "스위치 다시")["meet.create_min_temp"], true);
+    ok(await admin.setMeetFlag(dbFor(X), "meet.create_min_temp", false), "스위치 끔");
   });
 
   await t.test("나가기: 방장이 나가면 다음 사람에게 넘어감 · 남은 사람 3명 밑이면 대화 멈춤", async () => {

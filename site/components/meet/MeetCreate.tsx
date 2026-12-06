@@ -2,7 +2,7 @@
 // 정모 열기(24판 §15-5·§15-7): 거점(네이버 지도 공공장소 핀) · 거리 칩 · 페이스 조 · 2주 날짜 타일 · 시각 칩 · 인원 · 초보 환영.
 // 최소 3명(만든 사람 포함), 출발 2시간 전까지 3명 미만이면 자동 취소. 인원 4~30명. 모이는 시각 05:00~22:00. 러닝 온도 38°부터.
 // 로그인 회원(live): 거점은 로봄 "좋은 장소"(data/places.json, 서버 meet_places 씨앗과 같은 id)에서 고름 — 네이버 장소 검색 없음(§16-2).
-// 목록에 없으면 "장소 추가 요청"(request_meet_place, 운영자 확인 뒤 알림). 지도 표시는 네이버 지도 그대로.
+// 목록에 없으면 "장소 추가 요청"(request_meet_place, 운영자 확인 뒤 알림) — 지도에서 핀을 움직여 자리를 고름(PinPicker). 지도 표시는 네이버 지도 그대로.
 const CHIP_MAX = 8;
 import { useState } from "react";
 import { Modal, buttonClass } from "@/components/ui";
@@ -17,6 +17,7 @@ import { SIDO, findRegion } from "@/data/regions";
 import { createMeetup, errorText, limitText, requestMeetPlace, resolvePlace } from "@/lib/live";
 import type { LiveMeetState } from "./live";
 import { SpotMap } from "./SpotMap";
+import { PinPicker, type LatLng } from "./PinPicker";
 
 const placeById = (id: string) => PLACES.find((place) => place.id === id)!;
 const WEEK = ["일", "월", "화", "수", "목", "금", "토"] as const;
@@ -59,13 +60,17 @@ export function MeetCreate({ open, onClose, onCreate, temp, live }: { open: bool
     : MEET_PLACE_CHOICES.map((item) => ({ placeId: item.placeId, spot: item.spot, place: placeById(item.placeId) }));
   const home = live ? findRegion(live.me.regionKey) ?? null : null;
   const homeCenter = home ? { lat: home.lat, lng: home.lng } : live ? SIDO.find((item) => item.name === live.me.sido) ?? null : null;
+  // 핀: 처음엔 내 동네 가운데, 지도를 움직여 맞춘 자리를 보낸다(보드 PcMeet 4).
+  const [pin, setPin] = useState<LatLng | null>(null);
+  const reqPin = pin ?? (homeCenter ? { lat: homeCenter.lat, lng: homeCenter.lng } : null);
   const sendRequest = async () => {
-    if (!live || !homeCenter) return;
+    if (!live || !reqPin) return;
     setReqState({ busy: true, done: false, error: "" });
-    const result = await requestMeetPlace(live.db, { name: req.name, kind: req.kind, lat: homeCenter.lat, lon: homeCenter.lng, regionCode: home?.key ?? null, note: req.note, sourceUrl: req.url || null });
+    const result = await requestMeetPlace(live.db, { name: req.name, kind: req.kind, lat: reqPin.lat, lon: reqPin.lng, regionCode: home?.key ?? null, note: req.note, sourceUrl: req.url || null });
     if (!result.ok) { setReqState({ busy: false, done: false, error: result.error.text }); return; }
     setReqState({ busy: false, done: true, error: "" });
     setReq({ name: "", kind: "공원", note: "", url: "" });
+    setPin(null);
     setReqOpen(false);
   };
   const [liveTiles] = useState(() => (live ? realTiles() : null));
@@ -140,13 +145,14 @@ export function MeetCreate({ open, onClose, onCreate, temp, live }: { open: bool
               ) : (
                 <div className="mt-req-form" role="group" aria-labelledby="mt-req-h">
                   <p className="mt-legend" id="mt-req-h">장소 추가 요청 <small>공공장소만 · 운영팀 확인 뒤 알림</small></p>
+                  {reqPin && <PinPicker value={reqPin} onChange={setPin} label="요청할 장소 핀" />}
                   <label className="ui-field"><span className="ui-label">장소 이름 <small>2~60자</small></span><input className="ui-input" value={req.name} maxLength={60} onChange={(event) => setReq({ ...req, name: event.target.value })} placeholder="예: 성미산 둘레길" /></label>
                   <div className="mt-chiprow" role="radiogroup" aria-label="장소 종류">
                     {PLACE_KINDS.map((kind) => <button key={kind} type="button" role="radio" aria-checked={req.kind === kind} className="mt-fchip" onClick={() => setReq({ ...req, kind })}>{kind}</button>)}
                   </div>
                   <label className="ui-field"><span className="ui-label">어디쯤 <small>선택 · 300자 · 연락처·주소 없이</small></span><input className="ui-input" value={req.note} maxLength={300} onChange={(event) => setReq({ ...req, note: event.target.value })} placeholder="예: 정문 앞 광장" /></label>
-                  <label className="ui-field"><span className="ui-label">지도 링크 <small>선택 · https · 네이버 지도 장소 주소</small></span><input className="ui-input" type="url" inputMode="url" value={req.url} maxLength={500} onChange={(event) => setReq({ ...req, url: event.target.value })} placeholder="https://map.naver.com/…" /></label>
-                  <p className="mt-create-rule">위치 · {home?.label ?? live.me.sido} 가운데 · 지도 링크 있으면 정확{live.eligibility ? ` · 검토 대기 ${limitText(live.eligibility.limits.placeRequestsPending.used, live.eligibility.limits.placeRequestsPending.limit)}` : ""}</p>
+                  <label className="ui-field"><span className="ui-label">지도 링크 <small>선택 · https</small></span><input className="ui-input" type="url" inputMode="url" value={req.url} maxLength={500} onChange={(event) => setReq({ ...req, url: event.target.value })} placeholder="https://map.naver.com/…" /></label>
+                  <p className="mt-create-rule">핀 위치로 보냄{live.eligibility ? ` · 검토 대기 ${limitText(live.eligibility.limits.placeRequestsPending.used, live.eligibility.limits.placeRequestsPending.limit)}` : ""}</p>
                   {reqState.error && <p className="mt-create-block" role="alert">{reqState.error}</p>}
                   <span className="row">
                     <button type="button" className={buttonClass({ size: "sm" })} onClick={() => { setReqOpen(false); setReqState({ busy: false, done: false, error: "" }); }}>닫기</button>

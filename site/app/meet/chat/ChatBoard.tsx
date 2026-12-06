@@ -18,13 +18,15 @@ import { MASK_NAMES, maskContacts, maskWarning, type MaskKind } from "@/data/mee
 import { flagOn } from "@/data/meet-config";
 import { STICKER_SIZE, STICKER_STREAK_MAX, findSticker, type Sticker as StickerItem, type StickerSetId } from "@/data/meet-stickers";
 import { StickerArt, StickerPicker } from "@/components/meet/Sticker";
+import { ActionLog, BanListModal, ReportActionModal, RoomSettingsModal, actionSentence, previewBans, previewLog, stampWord, type RoomSettingsValue } from "@/components/meet/RoomTools";
 import { SpotMap } from "@/components/meet/SpotMap";
 import { useLiveMeet, useLiveRoom } from "@/components/meet/live";
+import { useQueryParam } from "@/components/auth/hooks";
 import { LiveAppeal, LiveBirthday, LiveStatus, liveMeetSource, liveState, sanctionInfo } from "@/components/meet/live-source";
 import { SIDO } from "@/data/regions";
 import {
   blockUser, createCrewRoom, errorText, joinRoom, kickMember, leaveRoom, muteMember, pinNotice as pinRoomNotice, reportMessage, reportUser, scheduleRoomClose,
-  atLimit, limitText, sendChat, sendSticker as sendServerSticker, setCoLeader, stickerServerId, transferLeader, KICK_REASONS, type LiveResult,
+  atLimit, limitText, sendChat, sendSticker as sendServerSticker, setCoLeader, stickerServerId, transferLeader, KICK_REASONS, ruleLines, type LiveResult, type RoomActionLine,
 } from "@/lib/live";
 import { clockOf, toChatItems, type LiveRoomView } from "@/lib/live/view";
 import { PREMIUM_NOTIFY, PREMIUM_NOTIFY_MESSAGE, PREMIUM_OPEN } from "@/lib/site";
@@ -107,6 +109,16 @@ export function ChatBoard() {
   const [closing, setClosing] = useState<Record<string, boolean>>({});
   const [manage, setManage] = useState<{ name: string; step: "menu" | "kick" | "pass"; reason: string } | null>(null);
   const [closeAsk, setCloseAsk] = useState(false);
+  // 방장 화면(톡방 정보 편집 · 내보낸 사람 · 활동 기록 · 방장 행동 신고)
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [bansOpen, setBansOpen] = useState(false);
+  const [logReload, setLogReload] = useState(0);
+  const [reportPicked, setReportAction] = useState<{ id: string; sentence: string; when: string } | null>(null);
+  // 알림 "톡방에서 내보내짐" → ?report=<행동 id> 로 오면 방장 행동 신고 창을 바로 연다(멤버가 아니어도 신고 가능, 서버 report_room_action).
+  const reportParam = useQueryParam("report");
+  const [reportUrlDone, setReportUrlDone] = useState(false);
+  const reportAction = reportPicked ?? (reportParam && !reportUrlDone && /^[0-9a-f-]{36}$/.test(reportParam) ? { id: reportParam, sentence: "톡방에서 내보내짐", when: "부당하면 신고 · 운영팀 검토" } : null);
+  const [previewEdits, setPreviewEdits] = useState<Record<string, RoomSettingsValue>>({});
   // ── 자료: 미리 보기(예시) 또는 서버(로그인 회원). 화면은 같다. ──
   const ME = live ? live.me.nickname : PREVIEW_ME;
   const joinedRooms = live ? live.myRooms.map((item) => item.id) : joinedPreview;
@@ -627,6 +639,14 @@ export function ChatBoard() {
     const until = roomData.members.find((member) => member.nickname === name)?.mutedUntil;
     return until && Date.parse(until) > renderNow ? `말 막기 · ${clockOf(until)}까지` : null;
   };
+  // 방 소개·규칙 3줄·페이스 조(서버 chat_rooms · 미리 보기는 이 화면에서 고친 값)
+  const rawRoom = live && room ? [...live.myRooms, ...live.rooms].find((item) => item.id === room.id) ?? null : null;
+  const previewEdit = room ? previewEdits[room.id] : undefined;
+  const roomRules = rawRoom ? ruleLines(rawRoom.rules) : previewEdit?.rules ?? [];
+  const roomPace = rawRoom ? rawRoom.paceLabel : previewEdit?.paceLabel ?? null;
+  const settingsInitial: RoomSettingsValue | null = room ? (rawRoom
+    ? { title: rawRoom.title, description: rawRoom.description, regionCode: rawRoom.regionCode, paceLabel: rawRoom.paceLabel, rules: ruleLines(rawRoom.rules) }
+    : previewEdit ?? { title: room.name, description: "", regionCode: room.area.includes(" ") ? room.area : null, paceLabel: null, rules: [] }) : null;
   const info = room && (
     <aside className="mc-info" id="mc-info" data-open={infoOpen || undefined} aria-labelledby="mc-info-h" onKeyDown={onInfoKey}>
       <div className="mc-info-head">
@@ -653,7 +673,8 @@ export function ChatBoard() {
         )}
 
         <section className="mc-isec" aria-labelledby="mc-i-rules">
-          <div className="mc-isec-head"><h3 id="mc-i-rules">톡방 규칙</h3></div>
+          <div className="mc-isec-head"><h3 id="mc-i-rules">톡방 규칙</h3>{roomPace && <small className="mc-isec-meta num">페이스 {roomPace}</small>}</div>
+          {roomRules.length > 0 && <ol className="rt-join-list rt-join-list--info" aria-label="이 방 규칙">{roomRules.map((rule, index) => <li key={index}><span className="rt-n" aria-hidden="true">{index + 1}</span>{rule}</li>)}</ol>}
           <ul className="mc-rules">
             {ROOM_RULES.map((rule) => (
               <li key={rule.title}>
@@ -701,13 +722,24 @@ export function ChatBoard() {
               <li><b>내보내기 · 말 막기</b><span>멤버 “관리” · 사유 필수</span></li>
               <li><b>부방장</b><span>{coOf(room).length ? coOf(room).join(" · ") : "없음"} · 최대 2명</span></li>
             </ul>
-            {myRole === "방장" && (
-              <div className="mc-iacts">
-                <NoticeButton className={buttonClass({ size: "sm" })} message="방 소개·규칙 바꾸기: 새 앱 준비 중">소개·규칙</NoticeButton>
-                <button type="button" className={buttonClass({ size: "sm" })} onClick={() => setCloseAsk(true)} disabled={roomClosing}>방 닫기</button>
-              </div>
-            )}
+            <div className="mc-iacts">
+              <button type="button" className={buttonClass({ size: "sm" })} onClick={() => setBansOpen(true)}>내보낸 사람</button>
+              {myRole === "방장" && <button type="button" className={buttonClass({ size: "sm" })} onClick={() => setSettingsOpen(true)}>정보 편집</button>}
+              {myRole === "방장" && <button type="button" className={buttonClass({ size: "sm" })} onClick={() => setCloseAsk(true)} disabled={roomClosing}>방 닫기</button>}
+            </div>
           </section>
+        )}
+
+        {joined && (
+          <ActionLog
+            key={room.id}
+            roomId={room.id}
+            db={live ? live.db : null}
+            isManager={isLeader}
+            preview={live ? [] : previewLog(leaderName(room), ME)}
+            reloadKey={logReload}
+            onReport={(line: RoomActionLine) => setReportAction({ id: line.id, sentence: actionSentence(line), when: stampWord(line.createdAt) })}
+          />
         )}
 
         <section className="mc-isec mc-isec--last" aria-label="신고와 나가기">
@@ -929,6 +961,7 @@ export function ChatBoard() {
         {rulesFor && (
           <div className="mc-rep">
             <p className="mc-limit-to"><b>{roomOf(rulesFor)?.name}</b>{roomOf(rulesFor)?.official ? " · 공식" : ""}</p>
+            {(() => { const target = live ? [...live.myRooms, ...live.rooms].find((item) => item.id === rulesFor) : null; const lines = target ? ruleLines(target.rules) : previewEdits[rulesFor]?.rules ?? []; return lines.length > 0 ? <ol className="rt-join-list" aria-label="이 방 규칙">{lines.map((rule, index) => <li key={index}><span className="rt-n" aria-hidden="true">{index + 1}</span>{rule}</li>)}</ol> : null; })()}
             <ul className="mc-rules">
               {ROOM_RULES.map((rule) => (
                 <li key={rule.title}>
@@ -975,6 +1008,32 @@ export function ChatBoard() {
       </Modal>
 
       {reportModal}
+      {room && settingsInitial && (
+        <RoomSettingsModal
+          open={settingsOpen}
+          onClose={() => setSettingsOpen(false)}
+          roomId={room.id}
+          initial={settingsInitial}
+          db={live ? live.db : null}
+          onSaved={(value, changed) => {
+            if (live) { void Promise.all([live.refresh(), roomData.reload()]); setLogReload((n) => n + 1); return; }
+            setPreviewEdits((prev) => ({ ...prev, [room.id]: value }));
+            if (changed.length) addSys(room.id, `${ME}님이 방 정보를 바꿨어요`, changed.join(" · "));
+          }}
+        />
+      )}
+      {room && (
+        <BanListModal
+          key={`bans-${room.id}`}
+          open={bansOpen}
+          onClose={() => setBansOpen(false)}
+          roomId={room.id}
+          db={live ? live.db : null}
+          preview={live ? [] : previewBans()}
+          onLifted={(ban) => { if (live) setLogReload((n) => n + 1); else addSys(room.id, `${ME}님이 ${ban.nickname}님 내보내기 해제`); }}
+        />
+      )}
+      <ReportActionModal target={reportAction} onClose={() => { setReportAction(null); setReportUrlDone(true); }} db={live ? live.db : null} onDone={() => setLogReload((n) => n + 1)} />
       {live && <LiveAppeal live={live} open={appealOpen} onClose={() => setAppealOpen(false)} />}
 
       <Modal open={leaveOpen} onClose={() => setLeaveOpen(false)} title={room ? `${room.name}에서 나갈까요?` : "나가기"} labelledBy="mc-leave-title">

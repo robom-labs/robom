@@ -7,7 +7,7 @@ import { toLiveError, type LiveError } from "./errors";
 import type {
   CreateMeetupInput, KickReason, LiveMeetPlace, LiveMeetup, LiveMember, LiveMessage, LiveResult, LiveRoom, LiveSticker, MeetEligibility,
   MeetupMember, MeetupStatus, MuteDuration, MyMeetupStatus, MyRoom, MySanction, PraiseCategory, QuizAnswers, RoomActionReportReason, RoomEvent,
-  RoomKind, RoomRole, RoomStatus, SentMessage, TempLine,
+  RoomKind, RoomRole, RoomStatus, SentMessage, TempLine, LiveNotification, RoomActionLine, RoomBan, RoomSettingsInput,
 } from "./types";
 
 /** 서버 이름 한곳. */
@@ -47,6 +47,14 @@ export const LIVE_RPC = {
   appealTemp: "appeal_temp_change",
   /** 정모 장소 추가 요청(로봄 장소 목록에 없을 때). */
   requestPlace: "request_meet_place",
+  // v24_meet_admin
+  notifications: "list_my_notifications",
+  unreadNotifications: "count_my_unread_notifications",
+  readNotifications: "mark_meet_notifications_read",
+  readAllNotifications: "mark_all_meet_notifications_read",
+  roomSettings: "update_room_settings",
+  roomBans: "list_room_bans",
+  roomActionLog: "get_room_action_log",
 } as const;
 
 export const LIVE_TABLE = {
@@ -184,7 +192,7 @@ export async function setBirthYearOnce(db: LiveDb, birthYear: number, birthdayPa
 }
 
 // ── 방 ──
-const ROOM_COLUMNS = "id,title,kind,is_official,status,owner_id,sido,region_code,description,rules,member_count,recruit_deadline,close_at,pinned_message_id,created_at";
+const ROOM_COLUMNS = "id,title,kind,is_official,status,owner_id,sido,region_code,description,rules,member_count,recruit_deadline,close_at,pinned_message_id,created_at,pace_label";
 
 export function toRoom(row: Row): LiveRoom {
   return {
@@ -203,6 +211,7 @@ export function toRoom(row: Row): LiveRoom {
     closeAt: str(row.close_at),
     pinnedMessageId: str(row.pinned_message_id),
     createdAt: str(row.created_at),
+    paceLabel: str(row.pace_label),
   };
 }
 
@@ -673,4 +682,58 @@ export async function listRecentMeetups(db: LiveDb, userId: string, now = new Da
       };
     }),
   };
+}
+
+// ── 알림(v24_meet_admin list_my_notifications · 새 것이 위) ──
+export async function listNotifications(db: LiveDb, options: { limit?: number; before?: number } = {}): Promise<LiveResult<LiveNotification[]>> {
+  return done(await db.rpc<Row[]>(LIVE_RPC.notifications, { p_limit: options.limit ?? 30, p_before: options.before ?? null }), (rows) =>
+    (rows ?? []).map((row) => ({ id: num(row.id), kind: String(row.kind), refId: str(row.ref_id), payload: (row.payload && typeof row.payload === "object" ? row.payload : {}) as Record<string, unknown>, createdAt: String(row.created_at), readAt: str(row.read_at) })));
+}
+export async function countUnreadNotifications(db: LiveDb): Promise<LiveResult<number>> {
+  return done(await db.rpc<number>(LIVE_RPC.unreadNotifications), (n) => num(n));
+}
+export async function markNotificationsRead(db: LiveDb, ids: number[]): Promise<LiveResult<number>> {
+  if (ids.length === 0) return { ok: true, data: 0 };
+  return done(await db.rpc<number>(LIVE_RPC.readNotifications, { p_ids: ids }), (n) => num(n));
+}
+export async function markAllNotificationsRead(db: LiveDb): Promise<LiveResult<number>> {
+  return done(await db.rpc<number>(LIVE_RPC.readAllNotifications), (n) => num(n));
+}
+
+// ── 방장: 톡방 정보 편집 · 내보낸 사람 · 활동 기록 ──
+export const ROOM_RULE_MAX = 40;
+export const ROOM_RULE_LINES = 3;
+/** 서버 update_room_settings 와 같은 검사(이름 2~30 · 소개 300 · 페이스 꼴 · 규칙 3줄 · 줄마다 40자). */
+export function roomSettingsProblem(input: RoomSettingsInput): string | null {
+  const title = input.title.trim();
+  if (title.length < 2 || title.length > 30) return "방 이름 2~30자";
+  if (input.description.length > 300) return "소개 300자까지";
+  if (input.paceLabel && !/^[3-9]:[0-5][0-9]$/.test(input.paceLabel)) return "페이스 확인";
+  const rules = input.rules.map((rule) => rule.trim()).filter(Boolean);
+  if (rules.length > ROOM_RULE_LINES) return `규칙 ${ROOM_RULE_LINES}줄까지`;
+  if (rules.some((rule) => rule.length > ROOM_RULE_MAX || rule.includes("\n"))) return `규칙 줄마다 ${ROOM_RULE_MAX}자`;
+  return null;
+}
+export async function updateRoomSettings(db: LiveDb, roomId: string, input: RoomSettingsInput): Promise<LiveResult<{ changed: string[]; masked: boolean; maskKinds: string[] }>> {
+  const problem = roomSettingsProblem(input);
+  if (problem) return invalid(problem);
+  return done(
+    await db.rpc<Row>(LIVE_RPC.roomSettings, {
+      p_room_id: roomId, p_title: input.title.trim(), p_description: input.description, p_region_code: input.regionCode,
+      p_pace_label: input.paceLabel || null, p_rules: input.rules.map((rule) => rule.trim()).filter(Boolean),
+    }),
+    (raw) => ({ changed: arr(raw?.changed), masked: raw?.masked === true, maskKinds: arr(raw?.mask_kinds) }),
+  );
+}
+/** 방 규칙(서버 rules 한 칸, 줄바꿈으로 나눔) → 줄 목록. */
+export const ruleLines = (rules: string | null | undefined) => (rules ?? "").split("\n").map((line) => line.trim()).filter(Boolean).slice(0, ROOM_RULE_LINES);
+
+export async function listRoomBans(db: LiveDb, roomId: string): Promise<LiveResult<RoomBan[]>> {
+  return done(await db.rpc<Row[]>(LIVE_RPC.roomBans, { p_room_id: roomId }), (rows) =>
+    (rows ?? []).map((row) => ({ userId: String(row.user_id), nickname: String(row.nickname ?? "러너"), reason: (row.reason as KickReason) ?? "other", bannedBy: str(row.banned_by_nickname), bannedByRole: String(row.banned_by_role ?? "former"), createdAt: String(row.created_at), liftedAt: str(row.lifted_at), liftedBy: str(row.lifted_by_nickname) })));
+}
+
+export async function getRoomActionLog(db: LiveDb, roomId: string, options: { limit?: number; before?: string } = {}): Promise<LiveResult<RoomActionLine[]>> {
+  return done(await db.rpc<Row[]>(LIVE_RPC.roomActionLog, { p_room_id: roomId, p_limit: options.limit ?? 50, p_before: options.before ?? null }), (rows) =>
+    (rows ?? []).map((row) => ({ id: String(row.id), action: String(row.action), actorNickname: str(row.actor_nickname), actorRole: String(row.actor_role ?? "former"), targetNickname: str(row.target_nickname), reason: str(row.reason), detail: str(row.detail), createdAt: String(row.created_at), reportable: row.reportable === true, reported: row.reported === true })));
 }

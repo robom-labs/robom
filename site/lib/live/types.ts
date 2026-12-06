@@ -55,6 +55,8 @@ export type LiveRoom = {
   closeAt: string | null;
   pinnedMessageId: string | null;
   createdAt: string | null;
+  /** 방장이 고른 페이스 조("6:30"), 없으면 null(v24_meet_admin). */
+  paceLabel: string | null;
 };
 export type MyRoom = LiveRoom & { role: RoomRole; mutedUntil: string | null; lastReadAt: string | null };
 
@@ -126,3 +128,21 @@ export type KickReason = "rule_violation" | "ad" | "contact_request" | "other";
 export type MuteDuration = "1h" | "1d" | "off";
 export type PraiseCategory = "on_time" | "pace" | "kind" | "guide" | "beginner_care";
 export type RoomActionReportReason = "abuse" | "unfair_kick" | "harassment" | "other";
+
+// ── v24_meet_admin: 알림 · 방장 화면 ──
+export type NotificationKind =
+  | "meetup_confirmed" | "meetup_cancelled" | "room_opened" | "room_paused" | "room_closed" | "room_close_notice" | "room_kicked" | "room_muted"
+  | "room_leader_changed" | "sanction" | "meetup_join_ban" | "appeal_result" | "place_request_result"
+  | "meetup_reminder" | "room_member_joined" | "room_recruit_expiring" | "meetup_at_risk";
+export type LiveNotification = { id: number; kind: NotificationKind | string; refId: string | null; payload: Record<string, unknown>; createdAt: string; readAt: string | null };
+
+export type RoomSettingsInput = { title: string; description: string; regionCode: string | null; paceLabel: string | null; rules: string[] };
+export type RoomBan = { userId: string; nickname: string; reason: KickReason; bannedBy: string | null; bannedByRole: string; createdAt: string; liftedAt: string | null; liftedBy: string | null };
+export type RoomActionLine = {
+  id: string; action: string; actorNickname: string | null; actorRole: string; targetNickname: string | null;
+  /** 사유(방장·부방장·운영자에게만). */
+  reason: string | null;
+  /** 말 막기 길이 · 바꾼 칸 이름 · 닫힌 이유(모두에게). */
+  detail: string | null;
+  createdAt: string; reportable: boolean; reported: boolean;
+};
