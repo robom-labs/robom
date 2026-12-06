@@ -254,7 +254,7 @@ function DayCell({ week, day, session, from, selected, onPick }: { week: number;
   return (
     <td>
       <button type="button" className={cls} aria-pressed={selected} aria-label={`${date} ${DAY_NAMES[day]}요일 ${type} ${amount}${session && gym ? ` · 헬스 ${gym}` : ""}, ${state}`} onClick={onPick}>
-        <span className="plan-day-date"><span className="plan-dd-l">{date}</span><span className="plan-dd-s" aria-hidden="true">{Number(date.split("/")[1])}</span></span>
+        <span className="plan-day-date"><span className="plan-dd-w" aria-hidden="true">{DAY_NAMES[day]}</span><span className="plan-dd-l">{date}</span><span className="plan-dd-s" aria-hidden="true">{Number(date.split("/")[1])}</span></span>
         <span className="plan-day-type">{type}</span>
         {amount && <span className="plan-day-amt num">{amount}</span>}
         {session && gym && <span className="plan-day-gym" title={`헬스 ${gym} 25분`}>{gym}</span>}
