@@ -1,5 +1,8 @@
 /* 대회 상세(/races/<id>/) 전용. 클래스는 .rd- 로 시작한다. 배치는 LAYOUT_MAP 7(PC 왼쪽 2/3 + 오른쪽 360/320px, 태블릿 두 장씩, 휴대폰 한 줄). */
 
+/* 글은 낱말 단위로만 꺾는다(아주 긴 낱말만 칸 안에서 꺾임). */
+.rd-hero, .rd-source, .rd-layout, .rd-sources { word-break: keep-all; }
+
 /* ── 위: 빵부스러기 + 주소 복사 ── */
 .rd-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .rd-top .ui-crumb { margin-bottom: 0; min-width: 0; }
@@ -77,7 +80,7 @@
 .rd-facts dt { display: contents; color: var(--sub); font-size: 12.5px; font-weight: 700; }
 .rd-facts-ic { grid-row: span 2; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 12px; background: #fff4ec; color: var(--coral-ink); }
 .rd-facts > div[data-empty] .rd-facts-ic { background: #f3f0ed; color: #8794a6; }
-.rd-facts dd { grid-column: 2; margin-top: 4px; font-size: 16.5px; font-weight: 900; letter-spacing: -.025em; line-height: 1.4; overflow-wrap: anywhere; }
+.rd-facts dd { grid-column: 2; margin-top: 4px; font-size: 16.5px; font-weight: 900; letter-spacing: -.025em; line-height: 1.4; overflow-wrap: break-word; }
 .rd-facts dd small { display: block; margin-top: 2px; color: var(--sub); font-size: 12.5px; font-weight: 700; letter-spacing: 0; }
 .rd-facts-sparse { display: flex; align-items: center; gap: 14px; padding: 18px 22px; }
 .rd-facts-sparse p { flex: 1; display: grid; gap: 3px; min-width: 0; }
