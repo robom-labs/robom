@@ -221,12 +221,12 @@ export const findRoom = (id: string) => ROOMS.find((room) => room.id === id);
 /** 미리 보기 속 피리가 들어가 있는 방(사전 체험 3개 중 2개). */
 export const PREVIEW_JOINED_ROOMS = ["mapo-hangang", "hapjeong-dawn"];
 export const RECOMMENDED_ROOMS = ["robom-mapo", "ahn-half", "robom-seoul"];
-/** 톡방 참여 한도(사전 체험 3개, 프리미엄 10개). */
+/** 톡방 참여 한도(무료·사전 체험 3개, 프리미엄 30개 — §15-20, 서버 plan_limits chat_rooms 3/30). */
 export const ROOM_LIMIT = 3;
-export const ROOM_LIMIT_PREMIUM = 10;
-/** 한 사람이 운영하는 크루방(무료 1개, 프리미엄 2개). */
+export const ROOM_LIMIT_PREMIUM = 30;
+/** 한 사람이 운영하는 크루방(무료 1개, 프리미엄 5개 — 서버 crew_rooms_owned 1/5). */
 export const RUN_LIMIT = 1;
-export const RUN_LIMIT_PREMIUM = 2;
+export const RUN_LIMIT_PREMIUM = 5;
 /** 크루방: 만든 사람 포함 3명이면 열림, 7일 안에 못 채우면 자동으로 닫힘. */
 export const CREW_OPEN_AT = 3;
 export const CREW_RECRUIT_DAYS = 7;
