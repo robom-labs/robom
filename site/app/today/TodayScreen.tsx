@@ -223,7 +223,7 @@ function Workout({ session, indoor, original, extra, best, body, setBody }: { se
       {session.segs.length > 0 && (
         <div className="td-segs" aria-hidden="true">
           <div className="bar">{session.segs.map((seg) => <i key={seg.label} data-tone={seg.tone} style={{ flex: seg.min / total }} />)}</div>
-          <div className="lb">{session.segs.map((seg) => <span key={seg.label} style={{ flex: seg.min / total }}>{seg.label}</span>)}</div>
+          <div className="lb">{session.segs.map((seg) => <span key={seg.label}>{seg.label}</span>)}</div>
         </div>
       )}
       <p className="td-coach"><span className="av" aria-hidden="true">봄</span><span><small>코치의 한마디 · 봄</small>{session.coach}</span></p>
@@ -509,7 +509,7 @@ function FirstRun({ todayIso, best }: { todayIso: string; best: Run | null }) {
       <p className="td-work-p"><span>1분 뛰고 2분 걷기</span><b className="num">× 3</b><span>· 말할 수 있는 속도</span></p>
       <div className="td-segs" aria-hidden="true">
         <div className="bar"><i data-tone="warm" style={{ flex: 5 }} /><i data-tone="main" style={{ flex: 9 }} /><i data-tone="cool" style={{ flex: 6 }} /></div>
-        <div className="lb"><span style={{ flex: 5 }}>걷기 5분</span><span style={{ flex: 9 }}>걷뛰기 9분</span><span style={{ flex: 6 }}>걷기 6분</span></div>
+        <div className="lb"><span>걷기 5분</span><span>걷뛰기 9분</span><span>걷기 6분</span></div>
       </div>
       <p className="td-coach"><span className="av" aria-hidden="true">봄</span><span><small>코치의 한마디 · 봄</small>숨이 차면 걷기 · 끝까지 가는 게 목표</span></p>
       <AppLink className={buttonClass({ variant: "primary", size: "lg", block: true, className: "td-start" })}>앱에서 첫 달리기</AppLink>

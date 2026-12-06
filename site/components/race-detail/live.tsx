@@ -184,11 +184,11 @@ export function AlertBox({ race, hasCourse }: { race: LiveRace; hasCourse: boole
       <div className="rd-alert-head">
         <IconBell size={18} />
         <b id="rd-alert-label">이 대회 알림</b>
-        {mine && <span className="ui-chip ui-chip--coral rd-alert-mine">내 대회{race.date ? ` · ${dday(race.date, today)}` : ""}</span>}
         <button type="button" role="switch" aria-checked={on} aria-labelledby="rd-alert-label" className="rd-switch" onClick={toggle}>
           <span className="sr-only">{on ? "켜짐" : "꺼짐"}</span>
         </button>
       </div>
+      {mine && <p className="rd-alert-mine"><span className="ui-chip ui-chip--coral">내 대회{race.date ? ` · ${dday(race.date, today)}` : ""}</span></p>}
       <ul className="rd-alert-list">
         {what.slice(0, 4).map((item) => <li key={`${item.when ?? ""}${item.text}`}>{item.when && <b>{item.when}</b>}{item.text}</li>)}
       </ul>

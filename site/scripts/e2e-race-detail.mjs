@@ -32,6 +32,8 @@ export async function checkRaceDetail({ page, width, open, noOverflow, axe, race
 
   for (const race of [...new Set(targets)]) {
     await open(page, `/races/${race.id}/`);
+    // 앞 시험(대회 목록 알림 3/3)이 남긴 저장을 지우고 미리 보기 손님의 처음 상태(피리 알림 2개)에서 본다.
+    await page.evaluate(() => { window.localStorage.removeItem("robom:race-alerts:v1"); window.dispatchEvent(new Event("robom:race-prefs")); });
     const name = `${width} ${race.id}`;
     assert.equal(await page.locator("h1").innerText(), race.name, `${name}: 대회 이름`);
     assert.match(await page.locator(".ui-crumb").innerText(), /대회/, `${name}: 돌아가는 길`);

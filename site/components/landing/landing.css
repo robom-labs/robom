@@ -406,3 +406,6 @@
 .ld-dev-art .ld-phone { position: relative; left: auto; bottom: auto; flex: none; order: -1; }
 .ld-dev-art .ld-browser { flex: 1; min-width: 0; }
 @media (max-width: 767px) { .ld-dev-art .ld-hero-art { display: block; } }
+/* 동네를 안 고른 처음 온 사람(전국): 점수 대신 동네 고르기 — 그린 하늘 구름이 카드 밖으로 나가지 않게 높이를 둔다. */
+.ld-score[data-state="pick"] { min-height: 380px; }
+.ld-score[data-state="pick"] .rg-pick { margin-top: auto; margin-bottom: auto; }
