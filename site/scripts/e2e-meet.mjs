@@ -115,7 +115,7 @@ try {
       await page.locator('.mt-filters button:has-text("초보 환영")').click();
       assert.equal(await page.locator(".mt-l1 .mt-card").count(), width === 1440 ? 2 : 1, `${width}: 초보 환영 거르기`);
       await page.locator('.mt-l3 .mt-fchip:has-text("충남")').click();
-      assert.match(await page.locator(".mt-l3 .mt-empty").innerText(), /충남 정모는 아직 0개예요/);
+      assert.match(await page.locator(".mt-l3 .mt-empty").innerText(), /충남 정모 0개/);
       await page.locator('.mt-l3 .mt-fchip:has-text("제주")').click();
       assert.equal(await page.locator(".mt-l3 .mt-row").count(), 2, `${width}: 제주 정모`);
       // 피드 탭.
