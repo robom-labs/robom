@@ -1,13 +1,13 @@
-// 설정 미리 보기 자리. 다음 작업에서 진짜 화면으로 바뀐다.
+// 설정(24판 PcSettings·Settings·DeviceConnect, LAYOUT_MAP §13). 처음 열리는 칸은 알림. 표시 설정만 이 브라우저에 진짜로 저장된다.
 import type { Metadata } from "next";
-import { IconSettings } from "@/components/icons";
+import { SettingsScreen } from "@/components/settings/SettingsScreen";
 import { AppShell } from "@/components/shell";
-import { Button, Card, EmptyState, PageHeader } from "@/components/ui";
 import { pageMeta } from "@/lib/seo";
+import "./settings.css";
 
 export const metadata: Metadata = pageMeta({
   title: "설정",
-  description: "단위, 시작 요일 같은 표시 설정과 계정·알림을 고르는 로봄 설정 화면이에요. 지금은 준비 중이에요.",
+  description: "알림, 갤럭시 워치·삼성 헬스·가민·애플워치 연결, 계정과 공개 범위, 단위·시작 요일 같은 표시 설정을 고르는 로봄 설정 화면이에요. 표시 설정은 이 브라우저에 저장돼요.",
   path: "/settings/",
   index: false,
 });
@@ -15,12 +15,7 @@ export const metadata: Metadata = pageMeta({
 export default function SettingsPage() {
   return (
     <AppShell active="settings" preview>
-      <PageHeader title="설정" />
-      <Card>
-        <EmptyState icon={<IconSettings size={28} />} title="준비 중" action={<Button variant="primary" href="/help/">고객센터 보기</Button>}>
-          표시 설정 화면을 만들고 있어요
-        </EmptyState>
-      </Card>
+      <SettingsScreen />
     </AppShell>
   );
 }

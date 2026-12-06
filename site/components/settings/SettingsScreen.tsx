@@ -1,0 +1,393 @@
+"use client";
+// 설정(24판 PcSettings·Settings·DeviceConnect, LAYOUT_MAP §13). 틀 D: 왼쪽 목차(자주 쓰는 순, 처음은 알림) + 오른쪽 내용.
+// 태블릿은 목차가 위 가로 탭, 휴대폰은 목차 화면 → 누르면 내용 화면. 주소 끝(#connect 등)으로 칸을 바로 열 수 있다.
+// 웹에서 진짜로 바뀌는 것은 "표시"(이 브라우저에 저장)와 날씨 동네뿐이다. 나머지는 예시 러너의 상태를 보여 주고, 바꾸기는 앱(QR)으로 넘긴다.
+import { useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { SITE_VERSION } from "@/app/app-data";
+import { AppLink, OverlayButton } from "@/components/shell/OverlayButton";
+import { A, Modal, toast } from "@/components/ui";
+import { IconCheck, IconChevronLeft, IconChevronRight, IconExternal } from "@/components/icons";
+import { previewRunner } from "@/data/preview-runner";
+import { useRegion } from "@/lib/region-store";
+import { PREMIUM_EVENT_CHIP, PREMIUM_PLANS, PREMIUM_STATUS, REFUND_PROMISE, SUPPORT_EMAIL, mailto } from "@/lib/site";
+import { AppQrModal, type QrTarget } from "./AppQrModal";
+import { DEFAULT_DISPLAY, DISPLAY_OPTIONS, samePrefs, saveDisplayPrefs, useDisplayPrefs, type DisplayPrefs } from "./display-prefs";
+
+export const SECTIONS = [
+  { key: "notify", label: "알림", icon: "M6 16.5V11a6 6 0 1 1 12 0v5.5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0" },
+  { key: "connect", label: "기록·연결", icon: "M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM9.5 6.5l.7-4h3.6l.7 4M9.5 17.5l.7 4h3.6l.7-4M12 9.5V12l1.7 1.2" },
+  { key: "account", label: "계정", icon: "M12 12.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c.8-4 3.8-6 7.5-6s6.7 2 7.5 6" },
+  { key: "privacy", label: "개인정보·공개 범위", icon: "M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6zM9 12l2 2 4-4" },
+  { key: "display", label: "표시", icon: "M4 6.5h10M18 6.5h2M4 12h3M11 12h9M4 17.5h8M16 17.5h4M16 4.5v4M9 10v4M14 15.5v4" },
+  { key: "premium", label: "프리미엄·결제", icon: "M12 3.2l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.5l6-.8z" },
+  { key: "export", label: "데이터 내보내기", icon: "M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14" },
+  { key: "help", label: "고객센터·약관", icon: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.4 9.3a2.7 2.7 0 1 1 3.9 2.4c-.8.5-1.3 1-1.3 2M12 17.2v.1" },
+  { key: "leave", label: "로그아웃·탈퇴", icon: "M14 4.5h4.5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H14M10 8l-4 4 4 4M6 12h9.5" },
+] as const;
+export type SectionKey = (typeof SECTIONS)[number]["key"];
+const KEYS = SECTIONS.map((section) => section.key) as readonly string[];
+const HASH_EVENT = "robom:settings-hash";
+
+// ── 주소 끝(#notify)이 지금 칸. 비어 있으면 넓은 화면은 알림, 휴대폰은 목차 화면. ──
+function readHash() {
+  const key = decodeURIComponent(window.location.hash.slice(1));
+  return KEYS.includes(key) ? key : "";
+}
+function subscribeHash(onChange: () => void) {
+  window.addEventListener("hashchange", onChange);
+  window.addEventListener("popstate", onChange);
+  window.addEventListener(HASH_EVENT, onChange);
+  return () => { window.removeEventListener("hashchange", onChange); window.removeEventListener("popstate", onChange); window.removeEventListener(HASH_EVENT, onChange); };
+}
+function goSection(key: SectionKey | "") {
+  const url = key ? `#${key}` : window.location.pathname + window.location.search;
+  window.history.pushState(null, "", url);
+  window.dispatchEvent(new Event(HASH_EVENT));
+  if (!window.matchMedia("(min-width: 768px)").matches) window.scrollTo({ top: 0 });
+  window.requestAnimationFrame(() => document.getElementById(key ? `st-${key}-title` : "st-toc-title")?.focus({ preventScroll: true }));
+}
+
+function Icon({ d, size = 20 }: { d: string; size?: number }) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d={d} /></svg>;
+}
+
+function State({ on, children }: { on: boolean; children?: ReactNode }) {
+  return <span className={on ? "ui-chip ui-chip--green" : "ui-chip"}>{children ?? (on ? "켜짐" : "꺼짐")}</span>;
+}
+
+function Row({ title, sub, children, tone }: { title: ReactNode; sub?: ReactNode; children?: ReactNode; tone?: "danger" }) {
+  return (
+    <li className="st-row" data-tone={tone}>
+      <div className="st-row-t"><b>{title}</b>{sub && <small>{sub}</small>}</div>
+      {children && <div className="st-row-v">{children}</div>}
+    </li>
+  );
+}
+
+function Panel({ k, active, title, head, children }: { k: SectionKey; active: SectionKey; title: string; head?: ReactNode; children: ReactNode }) {
+  return (
+    <section className="ui-card st-panel" id={`st-${k}`} aria-labelledby={`st-${k}-title`} hidden={k !== active}>
+      <button type="button" className="st-back" onClick={() => goSection("")}><IconChevronLeft size={18} />설정</button>
+      <div className="st-panel-hd">
+        <h2 className="ui-h2" id={`st-${k}-title`} tabIndex={-1}>{title}</h2>
+        {head && <div className="st-panel-acts">{head}</div>}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function Group({ title, children, aside }: { title: string; children: ReactNode; aside?: ReactNode }) {
+  return (
+    <div className="st-group">
+      <div className="st-group-hd"><h3>{title}</h3>{aside}</div>
+      <ul className="st-rows">{children}</ul>
+    </div>
+  );
+}
+
+const InApp = () => <span className="ui-chip">앱에서 바꿔요</span>;
+
+// ── 기록·연결: 연결 3줄(24판 §6). 웹은 연결이 안 되므로 "앱에서 연결하기"(QR) 보조 버튼, 코랄 없음. ──
+const CONNECTIONS = [
+  { key: "galaxy", name: "갤럭시 워치 · 삼성 헬스", via: "헬스 커넥트", on: true, line: "12월 3일 템포런 35분 가져옴", icon: "M8 6.5h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM9 6.5l.8-3.5h4.4l.8 3.5M9 17.5l.8 3.5h4.4l.8-3.5M12 10v2.3l1.4 1" },
+  { key: "garmin", name: "가민", via: "가민 커넥트", on: false, line: "지도·심박·케이던스·구간까지 와요", icon: "M12 20a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15zM12 8.5V12.5l2.5 1.5M9.5 2.5h5" },
+  { key: "apple", name: "애플워치", via: "아이폰 앱", on: false, line: "아이폰 앱이 나오면 연결돼요", icon: "M8.5 7h7a2.5 2.5 0 0 1 2.5 2.5v5A2.5 2.5 0 0 1 15.5 17h-7A2.5 2.5 0 0 1 6 14.5v-5A2.5 2.5 0 0 1 8.5 7zM9.5 7l.6-3.5h3.8l.6 3.5M9.5 17l.6 3.5h3.8l.6-3.5" },
+] as const;
+
+const HR_MAX = 188;
+const ZONES = [["1구간", 0.5, 0.6, "#9fb0c8"], ["2구간", 0.6, 0.7, "#5b8dff"], ["3구간", 0.7, 0.8, "#1fbf75"], ["4구간", 0.8, 0.9, "#ffb21a"], ["5구간", 0.9, 1, "#f35f46"]] as const;
+
+function DisplayPreview({ prefs }: { prefs: DisplayPrefs }) {
+  const mile = prefs.unit === "mile";
+  const speed = prefs.pace === "speed";
+  const dist = mile ? "6.21" : "10.00";
+  const pace = speed ? (mile ? "7.1" : "11.5") : mile ? "8:24" : "5:13";
+  const paceUnit = speed ? (mile ? "mph" : "km/h") : mile ? "/mi" : "/km";
+  const days = prefs.weekStart === "mon" ? ["월", "화", "수", "목", "금", "토", "일"] : ["일", "월", "화", "수", "목", "금", "토"];
+  const start = prefs.clock === "24h" ? "07:12" : "오전 7:12";
+  const outfit = DISPLAY_OPTIONS.outfit.options.find((option) => option.value === prefs.outfit)!.label;
+  const coach = DISPLAY_OPTIONS.coach.options.find((option) => option.value === prefs.coach)!.label;
+  return (
+    <figure className="st-pv" aria-label="표시 미리 보기">
+      <figcaption><span className="ui-chip">미리 보기</span>11월 20일 금 {start} · 10K 기록 측정</figcaption>
+      <div className="st-pv-nums">
+        <span><b className="num">{dist}</b>{mile ? "mi" : "km"}</span>
+        <span><b className="num">52:10</b>시간</span>
+        <span><b className="num">{pace}</b>{paceUnit}</span>
+      </div>
+      <ol className="st-pv-week" aria-label="한 주">{days.map((day) => <li key={day} data-today={day === "토" || undefined}>{day}</li>)}</ol>
+      <p className="st-pv-outfit">옷차림 · {coach} · {outfit}</p>
+    </figure>
+  );
+}
+
+export function SettingsScreen() {
+  const hash = useSyncExternalStore(subscribeHash, readHash, () => "");
+  const active = (hash || "notify") as SectionKey;
+  const [qr, setQr] = useState<QrTarget>(null);
+  const [leaveOpen, setLeaveOpen] = useState(false);
+  const region = useRegion();
+
+  // 표시: 저장된 값 + 고치는 중인 값. 바꾼 것이 있을 때만 코랄 "저장"이 보인다.
+  const saved = useDisplayPrefs();
+  const [draft, setDraft] = useState<DisplayPrefs | null>(null);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const current = draft ?? saved;
+  const dirty = draft !== null && !samePrefs(draft, saved);
+  const pick = <K extends keyof DisplayPrefs>(key: K, value: DisplayPrefs[K]) => { setDraft({ ...current, [key]: value }); setSaveFailed(false); };
+  const save = () => {
+    const ok = saveDisplayPrefs(current);
+    setDraft(null);
+    setSaveFailed(!ok);
+    toast(ok ? "저장했어요" : "이 브라우저는 저장을 막아 두었어요 · 이번 화면에서만 바뀌어요");
+  };
+  const zones = useMemo(() => ZONES.map(([name, lo, hi, color], index) => ({ name, color, range: index === 0 ? `~${Math.round(HR_MAX * hi)}` : index === 4 ? `${Math.round(HR_MAX * lo)}~` : `${Math.round(HR_MAX * lo)}~${Math.round(HR_MAX * hi)}` })), []);
+
+  const openQr = (title: string, where: string) => setQr({ title, where });
+  const limits = previewRunner.limits;
+
+  return (
+    <div className="st" data-view={hash ? "content" : "list"}>
+      <header className="ui-head st-head">
+        <div><h1 id="page-title">설정</h1><p className="ui-head-meta">알림 · 기록 연결 · 계정 · 표시</p></div>
+      </header>
+
+      <div className="st-layout">
+        <nav className="ui-card st-toc" aria-labelledby="st-toc-title">
+          <h2 className="sr-only" id="st-toc-title" tabIndex={-1}>설정 목차</h2>
+          <ul>
+            {SECTIONS.map((section) => (
+              <li key={section.key} data-tone={section.key === "leave" ? "danger" : undefined}>
+                <a
+                  href={`#${section.key}`}
+                  aria-current={section.key === active ? "true" : undefined}
+                  onClick={(event) => { if (event.metaKey || event.ctrlKey || event.shiftKey) return; event.preventDefault(); goSection(section.key); }}
+                >
+                  <Icon d={section.icon} />
+                  <span>{section.label}</span>
+                  <IconChevronRight size={16} className="st-toc-go" />
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p className="st-toc-foot"><span>미리 보기 · 예시 러너 {previewRunner.nickname}</span><span>로봄 웹 v{SITE_VERSION}</span></p>
+        </nav>
+
+        <div className="st-content">
+          {/* 1 알림 */}
+          <Panel k="notify" active={active} title="알림" head={<><InApp /><button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => openQr("앱에서 알림 정하기", "설정 › 알림")}>앱에서 알림 정하기</button></>}>
+            <Group title="달리기">
+              <Row title="달리기 전 비 알림" sub="정한 시각 2시간 전 · 비 가능성 '보통' 이상"><State on /></Row>
+              <Row title="오늘 훈련 알림" sub="훈련 날 오전 7:00"><State on /></Row>
+              <Row title="대회 접수 알림" sub={`하루 전 · 10분 전 · ${2} / ${limits.raceAlerts}개 사용 중`}><State on /></Row>
+            </Group>
+            <Group title="모임">
+              <Row title="톡방·정모" sub={`참여 중인 톡방 ${limits.chatRooms}개 · 정모 하루 전`}><State on /></Row>
+            </Group>
+            <Group title="로봄 소식">
+              <Row title="프리미엄 오픈 알림" sub="오픈 날이 정해지면 2주 전 · 3일 전"><State on /></Row>
+              <Row title="소식·혜택" sub="선택 · 새 기능과 할인"><State on={false} /></Row>
+              <Row title="방해 금지 시간" sub="이 시간엔 소리 없이 모아 둬요"><span className="st-val">밤 10시 ~ 아침 7시</span></Row>
+            </Group>
+          </Panel>
+
+          {/* 2 기록·연결 */}
+          <Panel k="connect" active={active} title="기록·연결">
+            <Group title="워치·건강 앱" aside={<span className="ui-meta">1곳 연결됨</span>}>
+              {CONNECTIONS.map((item) => (
+                <li key={item.key} className="st-conn" data-on={item.on || undefined}>
+                  <span className="st-conn-ic"><Icon d={item.icon} size={22} /></span>
+                  <div className="st-row-t">
+                    <b>{item.name}</b>
+                    <small><State on={item.on}>{item.on ? <><IconCheck size={14} />연결됨</> : "연결 안 됨"}</State><span>{item.via} · {item.line}</span></small>
+                  </div>
+                  <div className="st-row-v">
+                    {item.key === "apple"
+                      ? <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => toast("아이폰 앱 소식은 새 로봄 앱과 robom.kr에서 알려 드려요")}>아이폰 앱 나오면 알림 받기</button>
+                      : <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => openQr(`${item.name} 연결`, "설정 › 기록·연결")}>앱에서 연결하기</button>}
+                  </div>
+                </li>
+              ))}
+            </Group>
+            <div className="st-group">
+              <div className="st-group-hd"><h3>오늘 들어온 기록</h3><span className="ui-meta">갤럭시 워치 + 로봄 하나로 합쳤어요</span></div>
+              <div className="st-merged">
+                <svg className="st-merged-map" viewBox="0 0 160 96" aria-hidden="true" focusable="false">
+                  <rect width="160" height="96" rx="14" fill="#eef3f6" />
+                  <path d="M0 62 C40 54 70 70 160 50" stroke="#cfe0ec" strokeWidth="14" fill="none" />
+                  <path d="M0 30h160M52 0v96M118 0v96" stroke="#fff" strokeWidth="5" />
+                  <path d="M22 64 C46 58 70 70 98 62 S136 50 140 58 C132 70 96 74 70 72 S34 70 22 64z" fill="none" stroke="#f35f46" strokeWidth="3.5" strokeLinejoin="round" />
+                  <circle cx="22" cy="64" r="4.5" fill="#1fbf75" stroke="#fff" strokeWidth="2" />
+                </svg>
+                <div className="st-merged-t">
+                  <b>템포런 35분</b>
+                  <small>12월 3일 오후 7:12 · 망원한강공원</small>
+                  <p className="st-merged-n"><span><b className="num">6.21</b>km</span><span><b className="num">35:02</b></span><span><b className="num">5:39</b>/km</span><span><b className="num">156</b>심박</span></p>
+                  <p className="st-merged-src"><span><i style={{ background: "var(--blue)" }} />갤럭시 워치 · 거리·심박·시간</span><span><i style={{ background: "var(--coral)" }} />로봄 · 달린 길·구간·목표 페이스</span></p>
+                  <A className="st-link" href="/log/">기록 보기<IconChevronRight size={15} /></A>
+                </div>
+              </div>
+            </div>
+            <Group title="가져오기" aside={<InApp />}>
+              <Row title="자동으로 가져오기"><State on /></Row>
+              <Row title="겹치는 기록 하나로 합치기" sub="갤럭시 워치 + 로봄"><State on /></Row>
+            </Group>
+            <Group title="내 몸" aside={<InApp />}>
+              <Row title="키"><span className="st-val"><b className="num">162</b>cm</span></Row>
+              <Row title="몸무게"><span className="st-val"><b className="num">52</b>kg</span></Row>
+              <li className="st-row st-row--col">
+                <div className="st-row-t"><b>심박 구간</b><small>최대 {HR_MAX} · 나이로 자동</small></div>
+                <ol className="st-zones">{zones.map((zone) => <li key={zone.name}><i style={{ background: zone.color }} /><b>{zone.name}</b><span className="num">{zone.range}</span></li>)}</ol>
+              </li>
+            </Group>
+          </Panel>
+
+          {/* 3 계정 */}
+          <Panel k="account" active={active} title="계정" head={<button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => openQr("앱에서 프로필 고치기", "내 정보 › 프로필 고치기")}>앱에서 고치기</button>}>
+            <Group title="로그인">
+              <Row title="로그인 방법" sub="2024. 9. 7 가입"><span className="st-val">카카오</span></Row>
+              <Row title="회원 번호"><span className="st-val">앱에서 보여요</span></Row>
+            </Group>
+            <Group title="프로필" aside={<InApp />}>
+              <Row title="닉네임"><span className="st-val">{previewRunner.nickname}</span></Row>
+              <Row title="알림 받는 메일"><span className="st-val">카카오 계정 메일</span></Row>
+              <Row title="내 동네"><span className="st-val">{previewRunner.region}</span></Row>
+              <Row title="출생연도"><span className="st-val">1994년</span></Row>
+            </Group>
+            <Group title="로그인한 기기">
+              <Row title={`${previewRunner.phone} · 로봄 앱`} sub="오늘 오전 8:12"><span className="ui-chip">앱</span></Row>
+              <Row title="이 브라우저" sub="미리 보기 · 로그인 전"><span className="ui-chip">지금 보는 중</span></Row>
+            </Group>
+          </Panel>
+
+          {/* 4 개인정보·공개 범위 */}
+          <Panel k="privacy" active={active} title="개인정보·공개 범위" head={<InApp />}>
+            <Group title="공개 범위">
+              <Row title="기록 공개 범위" sub="전체 · 친구 · 나만"><span className="st-val">친구</span></Row>
+              <Row title="1:1 톡 받기"><span className="st-val">친구만</span></Row>
+              <Row title="집 주변 가리기" sub="출발·도착 둘레 300m"><State on /></Row>
+            </Group>
+            <Group title="프로필에 보이는 것">
+              <Row title="레벨·러닝 온도"><State on /></Row>
+              <Row title="배지"><State on /></Row>
+              <Row title="달린 길 지도"><State on /></Row>
+            </Group>
+            <Group title="모임">
+              <Row title="차단한 러너"><span className="st-val">없음</span></Row>
+              <Row title="이용 제한"><span className="st-val">없음</span></Row>
+            </Group>
+            <p className="st-links"><A className="st-link" href="/privacy/">개인정보 처리방침<IconChevronRight size={15} /></A></p>
+          </Panel>
+
+          {/* 5 표시 — 이 브라우저에 진짜로 저장 */}
+          <Panel
+            k="display"
+            active={active}
+            title="표시"
+            head={dirty
+              ? <><button type="button" className="ui-btn ui-btn--quiet ui-btn--sm" onClick={() => { setDraft(null); setSaveFailed(false); }}>되돌리기</button><button type="button" className="ui-btn ui-btn--primary st-save" onClick={save}>저장</button></>
+              : <span className="ui-chip ui-chip--green st-saved"><IconCheck size={14} />이 브라우저에 저장됨</span>}
+          >
+            {saveFailed && <p className="st-err" role="alert">저장하지 못했어요 <button type="button" className="st-link" onClick={save}>다시</button></p>}
+            <DisplayPreview prefs={current} />
+            <ul className="st-rows">
+              {(Object.keys(DISPLAY_OPTIONS) as (keyof DisplayPrefs)[]).map((key) => {
+                const field = DISPLAY_OPTIONS[key];
+                return (
+                  <li key={key} className="st-row">
+                    <div className="st-row-t"><b id={`st-d-${key}`}>{field.label}</b></div>
+                    <div className="st-row-v">
+                      <div className="ui-seg" role="group" aria-labelledby={`st-d-${key}`}>
+                        {field.options.map((option) => (
+                          <button key={option.value} type="button" aria-pressed={current[key] === option.value} onClick={() => pick(key, option.value as never)}>{option.label}</button>
+                        ))}
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+              <Row title="날씨 동네" sub="러닝 점수·대회 순서·장소"><span className="st-val">{region.label}</span><OverlayButton overlay="region" className="ui-btn ui-btn--secondary ui-btn--sm">바꾸기</OverlayButton></Row>
+            </ul>
+            {!samePrefs(current, DEFAULT_DISPLAY) && !dirty && <p className="st-links"><button type="button" className="st-link" onClick={() => setDraft({ ...DEFAULT_DISPLAY })}>처음 값으로</button></p>}
+          </Panel>
+
+          {/* 6 프리미엄·결제 */}
+          <Panel k="premium" active={active} title="프리미엄·결제" head={<span className="ui-chip ui-chip--coral">{REFUND_PROMISE}</span>}>
+            <div className="st-prem">
+              <div>
+                <p className="row"><b className="st-prem-name">무료 회원</b><span className="ui-pchip">{PREMIUM_EVENT_CHIP}</span></p>
+                <p className="ui-meta">{PREMIUM_STATUS}</p>
+              </div>
+              <AppLink className="ui-btn ui-btn--secondary">앱에서 프리미엄 보기</AppLink>
+            </div>
+            <ul className="st-plans">
+              {PREMIUM_PLANS.map((plan) => (
+                <li key={plan.id} data-plan={plan.id}>
+                  <b>{plan.name}</b>
+                  <p><span className="num">{plan.price.toLocaleString("ko-KR")}</span>원 · {plan.period}</p>
+                  <small>{plan.note}</small>
+                </li>
+              ))}
+            </ul>
+            <Group title="결제">
+              <Row title="구독"><span className="st-val">없음</span></Row>
+              <Row title="구독 관리" sub="결제·해지는 구글 플레이에서"><a className="st-link" href="https://play.google.com/store/account/subscriptions" target="_blank" rel="noopener noreferrer">구글 플레이 열기<IconExternal size={14} /></a></Row>
+              <Row title="결제 내역"><span className="st-val">없음</span></Row>
+            </Group>
+            <p className="st-links"><A className="st-link" href="/premium/">프리미엄 자세히<IconChevronRight size={15} /></A><A className="st-link" href="/refund/">환불 안내<IconChevronRight size={15} /></A></p>
+          </Panel>
+
+          {/* 7 데이터 내보내기 */}
+          <Panel k="export" active={active} title="데이터 내보내기" head={<button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => openQr("앱에서 내 기록 내려받기", "설정 › 데이터 내보내기")}>앱에서 내보내기</button>}>
+            <Group title="담을 것">
+              <Row title="달리기 기록" sub="달린 길·시간·심박 · GPX 묶음 또는 CSV"><span className="st-val">352개</span></Row>
+              <Row title="헬스 기록" sub="CSV"><span className="st-val">119개</span></Row>
+              <Row title="프로필·배지" sub="JSON"><span className="st-val">1개</span></Row>
+            </Group>
+            <Group title="받는 법">
+              <Row title="메일 링크" sub="링크는 7일 동안 열려요"><span className="st-val">카카오 계정 메일</span></Row>
+            </Group>
+            <p className="st-links"><A className="st-link" href="/account/delete/">계정 지우기 안내<IconChevronRight size={15} /></A></p>
+          </Panel>
+
+          {/* 8 고객센터·약관 */}
+          <Panel k="help" active={active} title="고객센터·약관">
+            <Group title="고객센터" aside={<span className="ui-meta">평일 2일 안 답변</span>}>
+              <Row title="자주 묻는 질문" sub="기록·연결·결제"><A className="st-link" href="/help/">보기<IconChevronRight size={15} /></A></Row>
+              <Row title="문의하기" sub={SUPPORT_EMAIL}><a className="st-link" href={mailto(`설정 문의 · 웹 v${SITE_VERSION}`)}>메일 쓰기<IconChevronRight size={15} /></a></Row>
+              <Row title="환불 안내와 요청" sub={REFUND_PROMISE}><A className="st-link" href="/refund/">보기<IconChevronRight size={15} /></A></Row>
+            </Group>
+            <Group title="약관·정책">
+              <Row title="이용약관"><A className="st-link" href="/terms/">보기<IconChevronRight size={15} /></A></Row>
+              <Row title="개인정보 처리방침"><A className="st-link" href="/privacy/">보기<IconChevronRight size={15} /></A></Row>
+              <Row title="오픈소스 라이선스"><A className="st-link" href="/licenses/">보기<IconChevronRight size={15} /></A></Row>
+            </Group>
+          </Panel>
+
+          {/* 9 로그아웃·탈퇴 */}
+          <Panel k="leave" active={active} title="로그아웃·탈퇴">
+            <ul className="st-rows">
+              <Row title="이 브라우저에서 로그아웃" sub="미리 보기 · 로그인 전"><button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" disabled>로그아웃</button></Row>
+              <Row title="탈퇴" sub="30일 보관한 뒤 모두 지워요" tone="danger"><button type="button" className="ui-btn ui-btn--secondary ui-btn--sm st-danger" onClick={() => setLeaveOpen(true)}>탈퇴 안내</button></Row>
+            </ul>
+          </Panel>
+        </div>
+      </div>
+
+      <AppQrModal target={qr} onClose={() => setQr(null)} />
+      <Modal open={leaveOpen} onClose={() => setLeaveOpen(false)} title="탈퇴하면" labelledBy="st-leave-title">
+        <ol className="st-leave">
+          <li><b>신청한 날</b><span>로그인이 멈춰요</span></li>
+          <li><b>30일 보관</b><span>다시 로그인하면 그대로 돌아와요</span></li>
+          <li data-tone="danger"><b>완전 삭제</b><span>기록·레벨·배지 모두 · 되돌릴 수 없어요</span></li>
+        </ol>
+        <p className="ui-meta st-leave-note">프리미엄 구독은 구글 플레이에서 따로 해지해요</p>
+        <div className="st-leave-acts">
+          <button type="button" className="ui-btn ui-btn--secondary" onClick={() => { setLeaveOpen(false); goSection("export"); }}>먼저 기록 내려받기</button>
+          <A className="ui-btn ui-btn--dark" href="/account/delete/">계정 지우기 안내</A>
+        </div>
+      </Modal>
+    </div>
+  );
+}
