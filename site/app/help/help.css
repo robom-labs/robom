@@ -56,7 +56,8 @@
   .hp-kws button.ui-chip { min-height: 44px; }
   .hp-clear { width: 44px; height: 44px; right: 3px; }
   .hp-faq { grid-template-columns: 1fr; gap: 16px; }
-  .hp-cats { position: static; display: flex; gap: 8px; margin: 0 -24px; padding: 2px 24px; border-radius: 0; background: none; box-shadow: none; overflow-x: auto; scrollbar-width: none; }
+  /* 태블릿·작은 PC: 분류 9개를 두 줄로 감아 모두 보이게(옆으로 밀면 고른 칩 앞쪽이 왼쪽 레일 밑으로 들어간다). 휴대폰만 옆으로 민다. */
+  .hp-cats { position: static; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 2px 0; border-radius: 0; background: none; box-shadow: none; scrollbar-width: none; }
   .hp-cats::-webkit-scrollbar { display: none; }
   .hp-cat { flex: none; gap: 7px; min-height: 44px; padding: 0 15px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); font-size: 14px; }
   .hp-cat[aria-pressed="true"] { background: var(--navy); color: #fff; box-shadow: none; }
@@ -66,7 +67,7 @@
 @media (max-width: 767px) {
   .hp-search { padding: 10px; }
   .hp-search-box { flex-basis: 100%; max-width: none; }
-  .hp-cats { margin: 0 -16px; padding: 2px 16px; }
+  .hp-cats { flex-wrap: nowrap; margin: 0 -16px; padding: 2px 16px; overflow-x: auto; }
   .hp-more { margin-top: 32px; }
   .hp-form-actions .ui-btn { flex: 1 1 auto; }
   .hp-form-actions .ui-meta { flex-basis: 100%; }

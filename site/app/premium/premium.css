@@ -180,6 +180,18 @@
 @media (max-width: 767px) {
   .pm-left-head { flex-wrap: wrap; }
   .pm-prices { grid-template-columns: 1fr; }
-  .pm-taste table { min-width: 520px; }
-  .pm-taste th[scope="row"] { width: auto; }
+}
+
+/* 휴대폰 비교 표: 옆으로 미는 520px 표 대신 줄마다 "기능 이름" 한 줄 + 아래 세 칸(무료 · 사전 체험 · 프리미엄).
+   글자가 카드 밖으로 나가지 않고, 칸마다 두 줄 안에 들어간다(§15-1). */
+@media (max-width: 767px) {
+  .pm-taste-scroll { overflow: visible; padding: 0 16px; }
+  .pm-taste table, .pm-taste thead, .pm-taste tbody { display: block; width: 100%; min-width: 0; font-size: 13px; }
+  .pm-taste tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 4px; border-top: 1px solid var(--line-soft); }
+  .pm-taste thead tr { border-top: 0; }
+  .pm-taste th, .pm-taste td { border-top: 0; padding: 6px 4px; }
+  .pm-taste th[scope="row"], .pm-taste thead th:first-child { grid-column: 1 / -1; width: auto; padding: 12px 0 2px; text-align: left; }
+  .pm-taste thead th:first-child { padding-top: 6px; }
+  .pm-taste td { padding-bottom: 12px; }
+  .pm-taste .pm-tcol, .pm-taste thead .pm-tcol, .pm-taste tbody tr:last-child .pm-tcol { width: auto; border-radius: 10px; }
 }
