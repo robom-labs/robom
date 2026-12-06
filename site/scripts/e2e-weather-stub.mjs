@@ -13,7 +13,15 @@ export function kmaFixture() {
   return { v: 1, provider: "kma", base: `${base}T05:00+09:00`, fetchedAt: Date.now(), grid: { nx: 60, ny: 127 }, hours };
 }
 
-/** 브라우저 묶음(context)의 기상청 예보 파일 요청에 정해 둔 예보로 답한다. */
+// 중기예보(4~10일 뒤 하루 비 확률, /weather-data/kma-mid/<regId>.json)도 정해 둔 값으로 답한다.
+export const KMA_MID_FILE = /\/weather-data\/kma-mid\/(\w+)\.json$/;
+export function midFixture(url) {
+  const regId = url.match(KMA_MID_FILE)?.[1] ?? "11B00000";
+  const day = (n) => new Date(Date.now() + 9 * 3_600_000 + n * 86_400_000).toISOString().slice(0, 10);
+  return { v: 1, provider: "kma-mid", regId, tmFc: `${day(0).replaceAll("-", "")}0600`, fetchedAt: Date.now(), days: [3, 4, 5, 6, 7, 8, 9, 10].map((n) => ({ date: day(n), pop: 60 })) };
+}
+/** 브라우저 묶음(context)의 기상청 예보 파일(단기·중기) 요청에 정해 둔 예보로 답한다. */
 export async function stubKmaWeather(context) {
   await context.route(KMA_FILE, (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(kmaFixture()) }));
+  await context.route(KMA_MID_FILE, (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(midFixture(route.request().url())) }));
 }
