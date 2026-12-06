@@ -13,7 +13,7 @@ export const sidoSlugs = [...regionsSource.matchAll(/slug: "([a-z-]+)"/g)].map((
 export const movedSidoSlugs = [...(regionsSource.match(/SIDO_ALIASES[^{]*\{([^}]*)\}/)?.[1] ?? "").matchAll(/([a-z-]+):/g)].map((match) => match[1]);
 
 /** 로봄 새 사이트의 쪽(끝에 / 를 붙인 주소가 실제 주소다). */
-export const publicRoutes = ["/", "/races/", "/places/", "/premium/", "/help/", "/refund/", "/account/delete/", "/login/"];
+export const publicRoutes = ["/", "/races/", "/places/", "/premium/", "/help/", "/refund/", "/account/delete/", "/login/", "/terms/location/"];
 export const raceRoutes = raceIds.map((id) => `/races/${id}/`);
 export const placeRoutes = sidoSlugs.map((slug) => `/places/${slug}/`);
 export const movedPlaceRoutes = movedSidoSlugs.map((slug) => `/places/${slug}/`);

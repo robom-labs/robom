@@ -435,9 +435,10 @@ test("프리미엄·고객센터·환불·계정 지우기 쪽은 값과 환불 
   assert.match(help, /hello\.robom@gmail\.com/);
   assert.match(help, /href="\/refund\/"/);
   const refund = visibleHtml(await (await render("/refund/")).text());
-  for (const text of ["7일", "전액 환불", "48시간", "검토 중"]) assert.ok(refund.includes(text), `refund: ${text}`);
+  for (const text of ["7일", "전액 환불", "3영업일"]) assert.ok(refund.includes(text), `refund: ${text}`);
+  assert.ok(!refund.includes("48시간"), "refund: 확인 안 된 48시간 약속 없음");
   const remove = visibleHtml(await (await render("/account/delete/")).text());
-  for (const text of ["계정 지우기", "30일", "hello.robom@gmail.com"]) assert.ok(remove.includes(text), `account/delete: ${text}`);
+  for (const text of ["계정 지우기", "15분", "hello.robom@gmail.com"]) assert.ok(remove.includes(text), `account/delete: ${text}`);
 });
 
 test("네이버 소유확인과 검색엔진 접근 계약은 빌드 결과에 남는다", async () => {

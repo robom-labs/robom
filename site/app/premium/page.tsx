@@ -51,7 +51,7 @@ const FAQS: { q: string; a: string; link?: { href: string; label: string } }[] =
   { q: "정식 오픈은 언제예요?", a: "곧 정식 오픈 예정 · 오픈 날 미정 · 정해지면 2주 전·3일 전 알림." },
   { q: "사전 체험이 끝나면 내 기록은?", a: "기록·레벨·배지·모임 그대로 · 사전 체험으로 연 기능만 잠금 · 프리미엄 시작하면 다시 열림." },
   { q: "웹에서 결제하나요?", a: "아니요. 결제는 새 로봄 앱에서 Google Play로 · 웹은 값·혜택 보기만." },
-  { q: "환불은 어떻게 받나요?", a: `${REFUND_PROMISE} · 월·연·평생 같음 · 48시간 안 Google Play에서 바로 · 그 뒤 7일까지 ${SUPPORT_EMAIL}.`, link: { href: "/refund/", label: "환불 안내" } },
+  { q: "환불은 어떻게 받나요?", a: `${REFUND_PROMISE} · 월·연·평생 같음 · Google Play 또는 ${SUPPORT_EMAIL} · 요청 받은 날부터 3영업일 안 처리.`, link: { href: "/refund/", label: "환불 안내" } },
   { q: "평생은 언제까지 사나요?", a: `첫 1,000명까지 ${won(lifetime.price)} · 그 뒤 ${won(LIFETIME_LATER)} · 한 번 결제 · 자동 결제 없음.` },
 ];
 
