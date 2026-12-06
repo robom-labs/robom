@@ -26,6 +26,7 @@ type NMaps = {
   Polyline: new (options: { map: NMap; path: NLatLng[]; strokeColor: string; strokeWeight: number; strokeOpacity?: number; strokeLineCap?: string; strokeLineJoin?: string; zIndex?: number; clickable?: boolean }) => NPolyline;
   Marker: new (options: { position: NLatLng; map: NMap; icon?: NIcon; zIndex?: number; clickable?: boolean; title?: string }) => NMarker;
   Event: { addListener(target: NMarker, type: string, listener: () => void): unknown };
+  Position?: Record<string, number>;
 };
 
 const TONE_COLOR: Record<RouteBand["tone"], string> = { run: "#f35f46", main: "#f35f46", warm: "#5b8dff", cool: "#5b8dff" };
@@ -111,7 +112,7 @@ export function RunMap({
     try {
       map = new maps.Map(canvas, mini
         ? { center: new maps.LatLng(37.55, 126.91), zoom: 14, draggable: false, pinchZoom: false, scrollWheel: false, keyboardShortcuts: false, disableDoubleClickZoom: true, disableTwoFingerTapZoom: true, zoomControl: false, mapDataControl: false, scaleControl: false }
-        : { center: new maps.LatLng(37.55, 126.91), zoom: 14, scrollWheel: false, zoomControl: true, zoomControlOptions: { position: 6 }, mapDataControl: false, scaleControl: true });
+        : { center: new maps.LatLng(37.55, 126.91), zoom: 14, scrollWheel: false, zoomControl: true, zoomControlOptions: { position: maps.Position?.RIGHT_CENTER ?? 6 }, mapDataControl: false, scaleControl: true });
     } catch {
       queueMicrotask(() => setBroken(true));
       return;
@@ -142,7 +143,7 @@ export function RunMap({
       overlays.push(...activeRef.current);
       const start = geo.at(HIDE_KM);
       const end = geo.at(km - HIDE_KM);
-      overlays.push(new maps.Marker({ position: L(start), map, zIndex: 50, clickable: false, icon: { content: mini ? html("lgn-dot", "", ' data-k="start"') : html("lgn-end", "출발", ' data-k="start"'), anchor: mini ? new maps.Point(7, 7) : new maps.Point(24, 34) } }));
+      overlays.push(new maps.Marker({ position: L(start), map, zIndex: 50, clickable: false, icon: { content: mini ? html("lgn-dot", "", ' data-k="start"') : html("lgn-end lgn-end--below", "출발", ' data-k="start"'), anchor: mini ? new maps.Point(7, 7) : new maps.Point(24, -8) } }));
       overlays.push(new maps.Marker({ position: L(end), map, zIndex: 51, clickable: false, icon: { content: mini ? html("lgn-dot", "", ' data-k="end"') : html("lgn-end", "도착", ' data-k="end"'), anchor: mini ? new maps.Point(7, 7) : new maps.Point(24, 34) } }));
       kmRefs.current = [];
       for (let k = 1; k < km - HIDE_KM; k += 1) {
@@ -160,8 +161,7 @@ export function RunMap({
       }
       const lats = visible.map((p) => p[0]);
       const lngs = visible.map((p) => p[1]);
-      const pad = mini ? 22 : 48;
-      map.fitBounds(new maps.LatLngBounds(new maps.LatLng(Math.min(...lats), Math.min(...lngs)), new maps.LatLng(Math.max(...lats), Math.max(...lngs))), { top: pad + (mini ? 24 : 40), right: pad, bottom: pad + (mini ? 0 : 50), left: pad });
+      map.fitBounds(new maps.LatLngBounds(new maps.LatLng(Math.min(...lats), Math.min(...lngs)), new maps.LatLng(Math.max(...lats), Math.max(...lngs))), mini ? { top: 40, right: 18, bottom: 22, left: 18 } : { top: 64, right: 56, bottom: 72, left: 36 });
     }
     return () => {
       overlays.forEach((overlay) => overlay.setMap(null));

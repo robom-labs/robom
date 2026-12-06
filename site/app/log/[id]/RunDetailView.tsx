@@ -77,7 +77,7 @@ export function RunDetailView({ detail: d }: { detail: RunDetail }) {
           <RunMap run={r} path={d.path} km={r.km} label={`${r.place} ${r.km.toFixed(2)}km 달린 길. 출발·도착 200m는 가렸어요`} bands={bands} splits={d.splits} activeSplit={activeSplit} cursorKm={cursorKm} onPickSplit={pickSplit} />
           {d.target && (
             <ul className="rd-map-key" aria-label="길 색">
-              <li><i data-t="warm" />워밍업·쿨다운</li>
+              {d.target.phases.some((p) => p.tone !== "main") && <li><i data-t="warm" />워밍업·쿨다운</li>}
               <li><i data-t="main" />{d.target.phases.find((p) => p.tone === "main")?.label}</li>
             </ul>
           )}
@@ -228,14 +228,14 @@ function SplitsCard({ d, cursor, setCursor, activeSplit, pickSplit }: { d: RunDe
       <div className="rd-split-grid">
         <table className="rd-table">
           <caption className="sr-only">1km마다 페이스·심박·케이던스·고도. 줄을 누르면 그래프와 지도가 그 구간으로 가요</caption>
-          <thead><tr><th scope="col">구간</th><th scope="col" className="rd-bar-h">{target ? <span>목표</span> : null}</th><th scope="col" className="r">페이스</th>{hr && <th scope="col" className="r">심박</th>}<th scope="col" className="r">케이던스</th><th scope="col" className="r">고도</th></tr></thead>
+          <thead><tr><th scope="col">구간</th><th scope="col" className="rd-bar-h">빠르기</th><th scope="col" className="r">페이스</th>{hr && <th scope="col" className="r">심박</th>}<th scope="col" className="r">케이던스</th><th scope="col" className="r">고도</th></tr></thead>
           <tbody>
             {d.splits.map((s, i) => {
               const tone = phaseOf(d, (s.from + s.to) / 2);
               return (
                 <tr key={s.label} aria-current={i === activeSplit ? "true" : undefined}>
                   <th scope="row"><button type="button" onClick={() => pickSplit(i)} aria-pressed={i === activeSplit}><b className="num">{s.label}</b>{s.to - s.from > 0.99 && <small>km</small>}</button></th>
-                  <td className="rd-bar"><span data-t={tone} style={{ width: barW(s) }} />{target && <i className="rd-bar-target" aria-hidden="true" />}</td>
+                  <td className="rd-bar"><span data-t={tone} style={{ width: barW(s) }} /></td>
                   <td className="r"><b className="num" data-best={s.pace === best || undefined}>{clock(s.pace)}</b></td>
                   {hr && <td className="r num">{s.hr}</td>}
                   <td className="r num">{s.cad}</td>
@@ -295,7 +295,7 @@ function SplitsCard({ d, cursor, setCursor, activeSplit, pickSplit }: { d: RunDe
         </div>
       </div>
       <ul className="rd-split-keys">
-        {target && <><li><i data-t="warm" />워밍업·쿨다운</li><li><i data-t="main" />{target.phases.find((p) => p.tone === "main")?.label}</li><li><i data-t="target" />목표 {target.range}</li></>}
+        {target && <>{target.phases.some((p) => p.tone !== "main") && <li><i data-t="warm" />워밍업·쿨다운</li>}<li><i data-t="main" />{target.phases.find((p) => p.tone === "main")?.label}</li><li><i data-t="target" />목표 {target.range}</li></>}
         <li><i data-t="best" />가장 빠른 km</li>
       </ul>
     </section>
@@ -325,8 +325,7 @@ function ZonesCard({ d, tab, setTab }: { d: RunDetail; tab: "hr" | "cad"; setTab
             {HR_ZONES.map((zone, z) => (
               <li key={zone.name} data-on={z === mainZone || undefined}>
                 <b><i style={{ background: ZONE_COLORS[z] }} />{zone.name}</b>
-                <span className="ui-meta">{zone.range}</span>
-                {z === mainZone && mainLabel && <span className="ui-chip ui-chip--gold">{mainLabel}</span>}
+                <span className="ui-meta">{zone.range}{z === mainZone && mainLabel && <span className="ui-chip ui-chip--gold">{mainLabel}</span>}</span>
                 <b className="num r">{clock(d.zones![z])}</b>
                 <span className="ui-meta r">{Math.round((d.zones![z] / total) * 100)}%</span>
               </li>

@@ -2,7 +2,7 @@
 import { DAILY_GYM, DAILY_KM, TODAY_DAY, dateLabel, monthDayOf } from "@/data/log";
 
 const CELL_W = 14;
-const CELL_H = 12;
+const CELL_H = 10;
 const GAP = 3;
 const LEFT = 22;
 const TOP = 16;
@@ -54,7 +54,7 @@ export function Heatmap({ weeks, selectedDay, onPick }: { weeks: number; selecte
         if (day != null) onPick(Number(day));
       }}
     >
-      {months.map((m) => <text key={`${m.text}${m.x}`} x={m.x} y={10} className="lg-heat-m">{m.text}</text>)}
+      {months.map((m) => <text key={`${m.text}${m.x}`} x={m.x + 26 > width ? width : m.x} y={10} textAnchor={m.x + 26 > width ? "end" : undefined} className="lg-heat-m">{m.text}</text>)}
       {Object.entries(ROW_LABELS).map(([row, text]) => <text key={row} x={0} y={TOP + Number(row) * (CELL_H + GAP) + CELL_H - 2} className="lg-heat-d">{text}</text>)}
       {cols.map((monday, c) => Array.from({ length: 7 }, (_, d) => {
         const day = monday + d;

@@ -410,6 +410,11 @@ function buildDetail(r: RunEntry): RunDetail {
   const splits = buildSplits(r, init);
   const total = toSec(r.time);
   const series = buildSeries(r, splits);
+  // 정해 둔 심박 구간(템포런)은 5구간(169 위) 시간이 그래프에도 보이게, 템포 끝 무렵 약 0.2km 를 170 위로 올린다.
+  if (init?.zones && series.hr && init.zones[4] > 0) {
+    const peakTo = (init.target?.warm ?? 0) + (init.target?.main ?? 0);
+    series.hr = series.hr.map((h, i) => (series.km[i] > peakTo - 0.2 && series.km[i] <= peakTo ? 170 + Math.round(2 * Math.sin((series.km[i] - peakTo) * 30) ** 2) : h));
+  }
   const minutes = Math.ceil(total / 60);
   const rand = seeded(dayOf(r.date) * 31 + 7);
   const perMinute = Array.from({ length: minutes }, (_, i) => {

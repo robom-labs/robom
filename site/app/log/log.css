@@ -344,10 +344,11 @@ button.lg-wcol[aria-pressed="true"] { background: #fbf3ee; box-shadow: inset 0 0
 /* ── 네이버 지도(달린 길) ── 열쇠가 없거나 못 부르면 위 그린 지도(.lgm)가 그대로 보인다 */
 .lgn { position: absolute; inset: 0; overflow: hidden; background: #f6efe8; isolation: isolate; }
 .lgn .lgm { position: absolute; inset: 0; width: 100%; height: 100%; }
-.lgn-canvas { position: absolute; inset: 0; }
+.lgn-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .lgn-canvas[hidden] { display: none; }
 .lgn-end { display: grid; place-items: center; width: 48px; height: 26px; border-radius: 13px; background: #1d3047; color: #fff; font: 900 12px/1 "Noto Sans KR", sans-serif; box-shadow: 0 2px 6px rgba(29, 48, 71, .3); position: relative; }
 .lgn-end[data-k="start"] { background: #0a6a3c; }
+.lgn-end--below::after { top: -8px; bottom: auto !important; }
 .lgn-end::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 2px; height: 8px; margin-left: -1px; background: inherit; }
 .lgn-dot { box-sizing: border-box; width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 3px solid #1d3047; }
 .lgn-dot[data-k="start"] { border-color: #1fbf75; }
