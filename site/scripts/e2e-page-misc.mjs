@@ -99,6 +99,7 @@ try {
   // ── 프리미엄: 알림 받기 미리 보기(브라우저에만 기억), 휴대폰 아래 고정 ──
   for (const [width, height] of [[1440, 1000], [390, 844]]) {
     const context = await browser.newContext({ viewport: { width, height }, reducedMotion: "reduce" });
+    await stubWeather(context); // 윗줄 날씨 칩: 기상청 예보 파일(s4-weather 합친 뒤 없으면 404 콘솔 오류)
     const page = await context.newPage();
     page.on("console", (message) => { if (message.type() === "error") errors.push(`premium ${width}: ${message.text()}`); });
     await open(page, "/premium/");
