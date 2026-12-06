@@ -1,8 +1,9 @@
-// 없는 주소(404). 막다른 길이 되지 않게 첫 화면·대회·장소로 가는 길을 둔다.
+// 없는 주소(404, 보드 PcStates 8). 막다른 길이 되지 않게 찾기, 뒤로, 오늘·대회, 그 밖의 자주 가는 곳을 둔다.
 import type { Metadata } from "next";
-import { IconPlaces, IconRaces } from "@/components/icons";
-import { PublicLayout } from "@/components/shell";
-import { Button } from "@/components/ui";
+import { IconHelp, IconPlaces, IconRaces, IconSearch, IconToday, IconTrain } from "@/components/icons";
+import { OverlayButton, PublicLayout } from "@/components/shell";
+import { BackButton } from "@/components/states/BackButton";
+import { A, Button, buttonClass } from "@/components/ui";
 import { SITE_NAME } from "@/lib/site";
 import { NotFoundTitle } from "./NotFoundTitle";
 import "./not-found.css";
@@ -11,9 +12,15 @@ const TITLE = "찾는 쪽이 없어요";
 
 export const metadata: Metadata = {
   title: TITLE,
-  description: "주소가 바뀌었거나 없는 화면이에요. 로봄 첫 화면, 대회, 장소로 이동할 수 있어요.",
+  description: "주소가 바뀌었거나 없는 화면이에요. 찾기로 대회·장소·훈련을 찾거나 오늘, 대회로 이동할 수 있어요.",
   robots: { index: false, follow: true },
 };
+
+const MORE = [
+  { href: "/places/", label: "장소", icon: <IconPlaces size={16} /> },
+  { href: "/train/", label: "훈련", icon: <IconTrain size={16} /> },
+  { href: "/help/", label: "고객센터", icon: <IconHelp size={16} /> },
+];
 
 export default function NotFound() {
   return (
@@ -29,11 +36,18 @@ export default function NotFound() {
         </div>
         <h1 id="nf-title">길을 잘못 들었어요</h1>
         <p>주소가 바뀌었거나 없는 화면이에요</p>
+        <OverlayButton overlay="search" className="nf-search" aria-label="대회·장소·훈련 찾기">
+          <IconSearch size={19} /><span>대회·장소·훈련 찾기</span>
+        </OverlayButton>
         <div className="nf-go">
-          <Button variant="primary" size="lg" href="/">첫 화면</Button>
+          <BackButton className={buttonClass({ variant: "secondary", size: "lg" })} />
+          <Button variant="primary" size="lg" href="/today/"><IconToday size={18} />오늘로 가기</Button>
           <Button size="lg" href="/races/"><IconRaces size={18} />대회</Button>
-          <Button size="lg" href="/places/"><IconPlaces size={18} />장소</Button>
         </div>
+        <nav className="nf-more" aria-label="자주 가는 곳">
+          {MORE.map((item) => <A key={item.href} className="ui-chip" href={item.href}>{item.icon}{item.label}</A>)}
+          <A className="ui-chip" href="/">첫 화면</A>
+        </nav>
       </section>
     </PublicLayout>
   );
