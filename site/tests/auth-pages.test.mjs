@@ -41,6 +41,8 @@ test("콜백 쪽은 검색에 올리지 않고 인증 값을 그리지 않는다
   assert.match(visible, /계정 없이도/);
   const scrubber = await readFile(new URL("../app/auth/callback/auth-query-scrubber.tsx", import.meta.url), "utf8");
   assert.match(scrubber, /export function scrubAuthQuery/);
+  const prerender = await readFile(new URL("../scripts/prerender-static.mjs", import.meta.url), "utf8");
+  assert.doesNotMatch(prerender, /history\.replaceState/, "정적 쪽이 코드를 읽기 전에 주소를 지우면 로그인이 안 된다");
   const callback = await readFile(new URL("../lib/auth/callback.ts", import.meta.url), "utf8");
   assert.ok(callback.indexOf("exchangeCode(code)") < callback.indexOf("deps.scrub();\n    if (exchanged.error)"), "코드 교환 뒤에 주소를 지운다");
 });
