@@ -151,7 +151,8 @@ export function ChatBoard() {
   const going = (id: string, base: number) => (live ? base : base + (joinedMeets.has(id) ? 1 : 0) - (PREVIEW_JOINED_MEETS.includes(id) ? 1 : 0));
   const roomLimit = live?.eligibility?.limits.chatRooms.limit ?? ROOM_LIMIT;
   const runLimit = live?.eligibility?.limits.crewRoomsOwned.limit ?? RUN_LIMIT;
-  const crewJoined = live ? live.eligibility?.limits.chatRooms.used ?? 0 : joinedRooms.length;
+  // 톡방 한도(3 · 프리미엄 10)는 크루방만 셈 — 공식 동네방은 안 셈(§15-16, 서버 join_room 과 같음, QA 12).
+  const crewJoined = live ? live.eligibility?.limits.chatRooms.used ?? 0 : joinedRooms.filter((id) => !roomOf(id)?.official).length;
 
 
   // 내가 새 말을 보내면 그 말이 보이게(처음 열 때는 위에서부터).
@@ -181,7 +182,7 @@ export function ChatBoard() {
     if (joinedRooms.includes(id)) return;
     if (state === "sanction") { toast("제재 중 · 톡방 들어가기 막힘"); return; }
     // 한도는 크루방만 셈(공식 동네방은 안 셈, 서버와 같음).
-    const countsLimit = !live || (roomOf(id) as LiveRoomView | undefined)?.kind === "crew";
+    const countsLimit = live ? (roomOf(id) as LiveRoomView | undefined)?.kind === "crew" : !roomOf(id)?.official;
     if (countsLimit && crewJoined >= roomLimit) { setLimitFor(id); return; }
     setRulesFor(id);
   };
@@ -213,7 +214,7 @@ export function ChatBoard() {
       });
       return;
     }
-    if (!name || runCount >= RUN_LIMIT || joinedRooms.length >= ROOM_LIMIT) return;
+    if (!name || runCount >= RUN_LIMIT || crewJoined >= ROOM_LIMIT) return;
     const crew: MyRoom = { id: `my-crew-${Date.now()}`, name, type: "크루", area: HOME.label, members: 1, host: ME, last: { who: ME, text: "크루방 만듦", time: clock() }, unread: 0, sido: HOME.sido, recruiting: true };
     setMyCrews((prev) => [...prev, crew]);
     setJoinedRooms((prev) => [...prev, crew.id]);
@@ -988,7 +989,7 @@ export function ChatBoard() {
             <p className="mc-limit-pm">사전 체험 {roomLimit}개 · 프리미엄 {ROOM_LIMIT_PREMIUM}개 · 곧 정식 오픈 예정</p>
             <p className="mc-limit-sub">방 하나 나가기</p>
             <ul className="mc-limit-rooms">
-              {myRooms.filter((item) => !live || (item as LiveRoomView).kind === "crew").map((item) => (
+              {myRooms.filter((item) => (live ? (item as LiveRoomView).kind === "crew" : !item.official)).map((item) => (
                 <li key={item.id}>
                   <RoomIcon room={item} size={32} /><b>{item.name}</b>
                   <button type="button" className={buttonClass({ size: "sm" })} onClick={() => {

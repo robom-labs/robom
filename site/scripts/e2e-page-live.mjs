@@ -135,11 +135,11 @@ const calls = (page, name) => page.evaluate((fn) => window.__liveCalls.filter((c
 const server = externalBase ? null : await startStaticServer({ port });
 const browser = await chromium.launch(process.env.PW_EXECUTABLE_PATH ? { executablePath: process.env.PW_EXECUTABLE_PATH } : {});
 
-async function withMember(width, height, run) {
+async function withMember(width, height, run, seed = {}) {
   const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: "reduce" });
   await ctx.route(/open-meteo\.com/, (route) => route.fulfill({ status: 503, body: "" }));
   await stubKmaWeather(ctx);
-  await ctx.addInitScript((seed) => { window.__robomAuthMock = seed; }, { signedIn: true, state: { termsOk: true, profileOk: true, quizOk: true, appSeen: true } });
+  await ctx.addInitScript((seed) => { window.__robomAuthMock = seed; }, { signedIn: true, state: { termsOk: true, profileOk: true, quizOk: true, appSeen: true }, ...seed });
   await ctx.addInitScript(installFakeLiveDb, ME);
   const page = await ctx.newPage();
   const errors = [];
@@ -240,6 +240,39 @@ try {
       await axe(page, `회원 톡방 ${width}`);
     });
   }
+
+  // ── 내 동네가 부산 해운대구인 회원(QA 9): 머리줄·정모 열기 장소·추천 톡방이 내 동네 기준 ──
+  await withMember(1280, 900, async (page) => {
+    await open(page, "/meet/", ".mb-live .mt-l1");
+    assert.match(await page.locator(".ui-head-meta").first().innerText(), /부산 해운대구/, "머리줄 내 동네");
+    assert.doesNotMatch(await page.locator(".mt-l1").innerText(), /일요일 새벽 8K/, "마포 정모는 내 동네 칸에 없음");
+    await page.getByRole("button", { name: "정모 열기" }).first().click();
+    const create = page.locator("dialog[open]", { hasText: "정모 열기" });
+    await create.waitFor();
+    const chips = await create.getByRole("radiogroup", { name: "거점" }).locator(".mt-fchip").allInnerTexts();
+    assert.deepEqual(chips.slice(0, 3).sort(), ["동백섬", "수영강", "해운대 해변"].sort(), `해운대구 장소 먼저: ${chips}`);
+    assert.ok(!chips.includes("망원한강공원"), "마포 장소 없음");
+    await page.keyboard.press("Escape");
+    await open(page, "/meet/chat/", ".mb-live .mc-left");
+    assert.doesNotMatch(await page.locator("#mc-rec").locator("..").innerText().catch(() => ""), /서울 마포구/, "추천 톡방 머리 내 동네");
+    assert.match(await page.locator(".mc-sec-head", { hasText: "다른 지역 톡방" }).innerText(), /부산 밖/);
+  }, { regionLabel: "부산 해운대구" });
+
+  // ── 회원에게 예시 러너(피리) 자료가 내 것처럼 보이지 않음(QA 2): 훈련 · 프리미엄 · 설정 ──
+  await withMember(1440, 1000, async (page) => {
+    await open(page, "/train/", "text=첫 달리기 20분 걷뛰기");
+    const train = await page.locator("main").innerText();
+    assert.match(train, /첫 달리기 20분 걷뛰기/, "훈련: 처음 시작 모습");
+    assert.doesNotMatch(train, /Lv\.23|10K 50분 깨기|4\/10주|피리/, "훈련: 예시 러너 값 없음");
+    assert.match(await page.locator(".tr-libtabs").innerText(), /내 훈련 0/);
+    await open(page, "/premium/", "#pm-left-title");
+    assert.doesNotMatch(await page.locator("main").innerText(), /안중근/, "프리미엄: 예시 러너 대회 없음");
+    await open(page, "/settings/#account", "#st-account");
+    await page.waitForFunction(() => /새벽러너/.test(document.querySelector("#st-account")?.textContent ?? ""));
+    const settings = await page.locator(".st").innerText();
+    assert.doesNotMatch(settings, /예시 러너|피리|1994년/, "설정: 예시 러너 값 없음");
+    await axe(page, "회원 설정 계정");
+  });
 
   // ── 내 정보: 내 목표 · 모임에서 보이는 나 ──
   await withMember(1440, 1000, async (page) => {
