@@ -125,7 +125,7 @@
 .wc-goal[data-g="health"] { background: linear-gradient(160deg, #2f7a55, #154a32); }
 .wc-goal[data-g="diet"] { background: linear-gradient(160deg, #6a5bd0, #352a7d); }
 .wc-goal[data-g="race"] { background: linear-gradient(160deg, #a0703c, #573818); }
-.wc-goal svg { position: absolute; top: 10px; right: 6px; width: 64px; height: 48px; fill: none; stroke: rgba(255, 255, 255, .55); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.wc-goal svg { position: absolute; top: 10px; right: 6px; width: 64px; height: 48px; pointer-events: none; fill: none; stroke: rgba(255, 255, 255, .55); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .wc-goal b { font-size: 18px; font-weight: 900; letter-spacing: -.03em; white-space: nowrap; }
 .wc-goal small { color: rgba(255, 255, 255, .9); font-size: 12px; font-weight: 700; white-space: nowrap; }
 .wc-goal[aria-pressed="true"] { outline: 3px solid var(--coral); outline-offset: 3px; }
@@ -172,7 +172,7 @@
 .wc-preview-cap span { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px var(--line-2); font-size: 12px; font-weight: 800; }
 .wc-preview-cap i { width: 7px; height: 7px; border-radius: 50%; background: var(--coral); }
 .wc-pcard { position: relative; margin-top: 10px; padding: 0 20px 18px; border-radius: 26px; background: #fff; box-shadow: var(--shadow-lift); overflow: hidden; }
-.wc-pcard-sky { height: 120px; margin: 0 -20px; background: linear-gradient(180deg, #8fb4e3, #cfe0f3 70%, #f2e6da); display: flex; align-items: flex-end; }
+.wc-pcard-sky { pointer-events: none; height: 120px; margin: 0 -20px; background: linear-gradient(180deg, #8fb4e3, #cfe0f3 70%, #f2e6da); display: flex; align-items: flex-end; }
 .wc-pcard-sky svg { width: 100%; height: 50px; fill: #9db2cc; }
 .wc-pcard-town { position: absolute; top: 16px; left: 16px; display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: var(--navy); font-size: 13px; font-weight: 900; }
 .wc-pcard-town svg { color: var(--coral); }
@@ -214,7 +214,6 @@
   .wc-brand { display: none; }
   .wc-progress { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
   .wc-lb { display: none; }
-  .wc-progress li[data-s="now"] .wc-lb { display: block; position: absolute; left: -9999px; }
   .wc-top-r { min-width: 0; gap: 8px; }
   .wc-saved { display: none; }
   .wc-main { padding: 24px 16px 56px; }
@@ -241,3 +240,6 @@
   .wc-me { grid-template-columns: 48px minmax(0, 1fr); }
   .wc-me .ui-chip { grid-column: 1 / -1; justify-self: start; }
 }
+
+/* 움직임 줄이기: 버튼 색 바뀜을 바로(잠김 → 눌림 사이 회색·코랄 중간색이 보이지 않게) */
+@media (prefers-reduced-motion: reduce) { .wc .ui-btn, .wc-chip, .wc-goal, .wc-level, .wc-day { transition: none; } }

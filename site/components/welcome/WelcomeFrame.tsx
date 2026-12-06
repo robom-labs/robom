@@ -44,7 +44,7 @@ export function PreviewCard() {
       <p className="wc-preview-cap">미리 보기 <span><i aria-hidden="true" />{done ? "다 채움" : "채워지는 중"}</span></p>
       <div className="wc-pcard">
         <div className="wc-pcard-sky" aria-hidden="true">
-          <svg viewBox="0 0 400 70" preserveAspectRatio="none"><path d="M0 70V52h18v-9h14v9h20V38h12v14h16v-6h22v6h14V30h10v-8h6v8h10v22h18v-12h16v12h24V44h18v8h14V34h12v18h22v-8h16v8h20V40h14v12h18v-6h20v24z" /></svg>
+          <svg viewBox="0 0 400 70" preserveAspectRatio="none"><path d="M0 70V52h18v-9h14v9h20V38h12v14h16v-6h22v6h14V30h10v-8h6v8h10v22h18v-12h16v12h24V44h18v8h14V34h12v18h22v-8h16v8h20V40h14v12h18v-6h66v24z" /></svg>
         </div>
         <p className="wc-pcard-town"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.1 7-11.5A7 7 0 0 0 5 9.5C5 14.9 12 21 12 21z" fill="none" stroke="currentColor" strokeWidth="2.2" /><circle cx="12" cy="9.5" r="2.3" fill="currentColor" /></svg>{region.label}</p>
         <div className="wc-pcard-who">
