@@ -208,7 +208,9 @@ export function recommendFor(goals: readonly GoalKey[], level: number, perWeek: 
   };
   const picked: { plan: GalleryPlan; goal: GoalKey | null }[] = [];
   const add = (plan: GalleryPlan, goal: GoalKey | null) => { if (picked.length < 7 && !picked.some((item) => item.plan === plan)) picked.push({ plan, goal }); };
-  for (const goal of goals) {
+  // 대회를 고르면 대회 플랜이 맨 위(§15-3), 나머지는 고른 순서.
+  const ordered = [...goals].sort((a, b) => Number(b === "race") - Number(a === "race"));
+  for (const goal of ordered) {
     const list = byWeek(GALLERY.filter(match[goal]));
     // 대회: 내 대회 목표 기록과 같은 플랜을 맨 앞에.
     if (goal === "race") list.sort((a, b) => Number(b.name.includes(previewRunner.myRace.goal.slice(0, 4))) - Number(a.name.includes(previewRunner.myRace.goal.slice(0, 4))));
