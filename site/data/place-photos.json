@@ -1,0 +1,2371 @@
+{
+ "source": "위키미디어 공용(Wikimedia Commons)",
+ "checkedAt": "2026-12-07",
+ "photos": {
+  "yeouido-hangang": [
+   {
+    "src": "/places/photos/yeouido-hangang-1.webp",
+    "w": 800,
+    "h": 524,
+    "author": "kallerna",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Yeouido_Hangang_Park_from_Mapo_Bridge_1.jpg",
+    "title": "Yeouido Hangang Park from Mapo Bridge 1.jpg",
+    "thumb": "/places/photos/yeouido-hangang-t.webp"
+   }
+  ],
+  "ttukseom-hangang": [
+   {
+    "src": "/places/photos/ttukseom-hangang-1.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Wikihyo",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:20260416_%EB%9A%9D%EC%84%AC_%ED%95%9C%EA%B0%95_%EA%B3%B5%EC%9B%90_%ED%92%8D%EA%B2%BD_03.jpg",
+    "title": "20260416 뚝섬 한강 공원 풍경 03.jpg",
+    "thumb": "/places/photos/ttukseom-hangang-t.webp"
+   },
+   {
+    "src": "/places/photos/ttukseom-hangang-2.webp",
+    "w": 800,
+    "h": 533,
+    "author": "Real rism",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:NIght_view_at_Ttukseom_Hangang_Park.jpg",
+    "title": "NIght view at Ttukseom Hangang Park.jpg"
+   }
+  ],
+  "mangwon-hangang": [
+   {
+    "src": "/places/photos/mangwon-hangang-1.webp",
+    "w": 800,
+    "h": 599,
+    "author": "Brit in Seoul",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Mangwon_Hangang_Park.png",
+    "title": "Mangwon Hangang Park.png",
+    "thumb": "/places/photos/mangwon-hangang-t.webp"
+   }
+  ],
+  "ichon-hangang": [
+   {
+    "src": "/places/photos/ichon-hangang-1.webp",
+    "w": 800,
+    "h": 497,
+    "author": "Korea.net (대한민국 정부)",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Korea_Ichon_Hangang_Park_20140912_03_(15213656755).jpg",
+    "title": "Korea Ichon Hangang Park 20140912 03 (15213656755).jpg",
+    "thumb": "/places/photos/ichon-hangang-t.webp"
+   },
+   {
+    "src": "/places/photos/ichon-hangang-2.webp",
+    "w": 800,
+    "h": 354,
+    "author": "Korea.net (대한민국 정부)",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Korea_Ichon_Hangang_Park_20140912_06_(15213258662).jpg",
+    "title": "Korea Ichon Hangang Park 20140912 06 (15213258662).jpg"
+   },
+   {
+    "src": "/places/photos/ichon-hangang-3.webp",
+    "w": 800,
+    "h": 434,
+    "author": "Korea.net (대한민국 정부)",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Korea_Ichon_Hangang_Park_20140912_07_(15210590851).jpg",
+    "title": "Korea Ichon Hangang Park 20140912 07 (15210590851).jpg"
+   }
+  ],
+  "jamwon-hangang": [
+   {
+    "src": "/places/photos/jamwon-hangang-1.webp",
+    "w": 800,
+    "h": 450,
+    "author": "Aspere",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%9E%A0%EC%9B%90%ED%95%9C%EA%B0%95%EA%B3%B5%EC%9B%90_05.jpg",
+    "title": "잠원한강공원 05.jpg",
+    "thumb": "/places/photos/jamwon-hangang-t.webp"
+   },
+   {
+    "src": "/places/photos/jamwon-hangang-2.webp",
+    "w": 800,
+    "h": 450,
+    "author": "Aspere",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%9E%A0%EC%9B%90%ED%95%9C%EA%B0%95%EA%B3%B5%EC%9B%90_01.jpg",
+    "title": "잠원한강공원 01.jpg"
+   },
+   {
+    "src": "/places/photos/jamwon-hangang-3.webp",
+    "w": 800,
+    "h": 450,
+    "author": "Aspere",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%9E%A0%EC%9B%90%ED%95%9C%EA%B0%95%EA%B3%B5%EC%9B%90_02.jpg",
+    "title": "잠원한강공원 02.jpg"
+   },
+   {
+    "src": "/places/photos/jamwon-hangang-4.webp",
+    "w": 800,
+    "h": 450,
+    "author": "Aspere",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%9E%A0%EC%9B%90%ED%95%9C%EA%B0%95%EA%B3%B5%EC%9B%90_04.jpg",
+    "title": "잠원한강공원 04.jpg"
+   }
+  ],
+  "gangseo-hangang": [
+   {
+    "src": "/places/photos/gangseo-hangang-1.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Cho's",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Gangseo_Wetland_Ecological_Park_Near_Bangwha_Bridge_-_panoramio.jpg",
+    "title": "Gangseo Wetland Ecological Park Near Bangwha Bridge - panoramio.jpg",
+    "thumb": "/places/photos/gangseo-hangang-t.webp"
+   }
+  ],
+  "yanghwa-hangang": [
+   {
+    "src": "/places/photos/yanghwa-hangang-1.webp",
+    "w": 800,
+    "h": 532,
+    "author": "골뱅이",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Tree_and_Snow_(%EB%82%98%EB%AC%B4%EC%99%80_%EB%88%88)_-_panoramio.jpg",
+    "title": "Tree and Snow (나무와 눈) - panoramio.jpg",
+    "thumb": "/places/photos/yanghwa-hangang-t.webp"
+   },
+   {
+    "src": "/places/photos/yanghwa-hangang-2.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Glabb",
+    "license": "Public Domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/Commons:Public_domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Yanghwa_Bridge1.jpg",
+    "title": "Yanghwa Bridge1.jpg"
+   }
+  ],
+  "olympic-park": [
+   {
+    "src": "/places/photos/olympic-park-1.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Teemeah",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Seoul_Olympic_Park_2017_3.jpg",
+    "title": "Seoul Olympic Park 2017 3.jpg",
+    "thumb": "/places/photos/olympic-park-t.webp"
+   },
+   {
+    "src": "/places/photos/olympic-park-2.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Teemeah",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Seoul_Olympic_Park_2017.jpg",
+    "title": "Seoul Olympic Park 2017.jpg"
+   },
+   {
+    "src": "/places/photos/olympic-park-3.webp",
+    "w": 800,
+    "h": 600,
+    "author": "nagyman",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Seoul-Olympic.Park-04.jpg",
+    "title": "Seoul-Olympic.Park-04.jpg"
+   },
+   {
+    "src": "/places/photos/olympic-park-4.webp",
+    "w": 800,
+    "h": 600,
+    "author": "InSapphoWeTrust",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Olympic_Park_%EC%98%AC%EB%A6%BC%ED%94%BD%EA%B3%B5%EC%9B%90_(5477801431).jpg",
+    "title": "Olympic Park 올림픽공원 (5477801431).jpg"
+   }
+  ],
+  "seoul-forest": [
+   {
+    "src": "/places/photos/seoul-forest-1.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Enigma7seven",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Seoulforest_001.jpg",
+    "title": "Seoulforest 001.jpg",
+    "thumb": "/places/photos/seoul-forest-t.webp"
+   },
+   {
+    "src": "/places/photos/seoul-forest-2.webp",
+    "w": 800,
+    "h": 600,
+    "author": "CartoonChess",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Seoul_Forest_boardwalk_with_tables.jpg",
+    "title": "Seoul Forest boardwalk with tables.jpg"
+   }
+  ],
+  "seokchon-lake": [
+   {
+    "src": "/places/photos/seokchon-lake-1.webp",
+    "w": 800,
+    "h": 450,
+    "author": "Seongrae Kim",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%84%9D%EC%B4%8C%ED%98%B8%EC%88%98_-_panoramio_(4).jpg",
+    "title": "석촌호수 - panoramio (4).jpg",
+    "thumb": "/places/photos/seokchon-lake-t.webp"
+   },
+   {
+    "src": "/places/photos/seokchon-lake-2.webp",
+    "w": 800,
+    "h": 450,
+    "author": "Jocelyndurrey",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%84%9D%EC%B4%8C_%ED%98%B8%EC%88%98%EA%B3%B5%EC%9B%90_%EA%B8%B8_(5).jpg",
+    "title": "석촌 호수공원 길 (5).jpg"
+   },
+   {
+    "src": "/places/photos/seokchon-lake-3.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Striker9498",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:20250409_%EC%84%9D%EC%B4%8C%ED%98%B8%EC%88%98%EA%B3%B5%EC%9B%90_1.jpg",
+    "title": "20250409 석촌호수공원 1.jpg"
+   }
+  ],
+  "haneul-park": [
+   {
+    "src": "/places/photos/haneul-park-1.webp",
+    "w": 800,
+    "h": 600,
+    "author": "U2em",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Haneul_Park_Seoul_12.jpg",
+    "title": "Haneul Park Seoul 12.jpg",
+    "thumb": "/places/photos/haneul-park-t.webp"
+   }
+  ],
+  "pyeonghwa-park": [
+   {
+    "src": "/places/photos/pyeonghwa-park-1.webp",
+    "w": 800,
+    "h": 451,
+    "author": "Jocelyndurrey",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:%ED%8F%89%ED%99%94%EC%9D%98%EA%B3%B5%EC%9B%90_(5).JPG",
+    "title": "평화의공원 (5).JPG",
+    "thumb": "/places/photos/pyeonghwa-park-t.webp"
+   },
+   {
+    "src": "/places/photos/pyeonghwa-park-2.webp",
+    "w": 800,
+    "h": 451,
+    "author": "Jocelyndurrey",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:%ED%8F%89%ED%99%94%EC%9D%98%EA%B3%B5%EC%9B%90_(2).JPG",
+    "title": "평화의공원 (2).JPG"
+   }
+  ],
+  "bulgwangcheon": [
+   {
+    "src": "/places/photos/bulgwangcheon-1.webp",
+    "w": 800,
+    "h": 533,
+    "author": "Mobius6",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Bulgwangcheon_20230403_003.jpg",
+    "title": "Bulgwangcheon 20230403 003.jpg",
+    "thumb": "/places/photos/bulgwangcheon-t.webp"
+   },
+   {
+    "src": "/places/photos/bulgwangcheon-2.webp",
+    "w": 800,
+    "h": 533,
+    "author": "Mobius6",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Bulgwangcheon_20230403_005.jpg",
+    "title": "Bulgwangcheon 20230403 005.jpg"
+   },
+   {
+    "src": "/places/photos/bulgwangcheon-3.webp",
+    "w": 800,
+    "h": 533,
+    "author": "Mobius6",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Bulgwangcheon_20230403_001.jpg",
+    "title": "Bulgwangcheon 20230403 001.jpg"
+   }
+  ],
+  "hongjecheon": [
+   {
+    "src": "/places/photos/hongjecheon-1.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Huntsmanleader",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Hongjecheon_Artificial_Waterfall_2023-10-31.jpg",
+    "title": "Hongjecheon Artificial Waterfall 2023-10-31.jpg",
+    "thumb": "/places/photos/hongjecheon-t.webp"
+   },
+   {
+    "src": "/places/photos/hongjecheon-2.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Huntsmanleader",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Hongjecheon_Artificial_Falls_Frozen.jpg",
+    "title": "Hongjecheon Artificial Falls Frozen.jpg"
+   }
+  ],
+  "yangjaecheon": [
+   {
+    "src": "/places/photos/yangjaecheon-1.webp",
+    "w": 800,
+    "h": 491,
+    "author": "Jeon Han / Korea.net",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Yangjaecheon_Stream_Dukbang-gil_path_2016_05.jpg",
+    "title": "Yangjaecheon Stream Dukbang-gil path 2016 05.jpg",
+    "thumb": "/places/photos/yangjaecheon-t.webp"
+   }
+  ],
+  "cheonggyecheon": [
+   {
+    "src": "/places/photos/cheonggyecheon-1.webp",
+    "w": 800,
+    "h": 600,
+    "author": "madmarv00",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Korea-Seoul-Cheonggyecheon-01.jpg",
+    "title": "Korea-Seoul-Cheonggyecheon-01.jpg",
+    "thumb": "/places/photos/cheonggyecheon-t.webp"
+   },
+   {
+    "src": "/places/photos/cheonggyecheon-2.webp",
+    "w": 800,
+    "h": 533,
+    "author": "우한길(HK Woo)",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%B2%AD%EA%B3%84%EC%B2%9C_%EC%82%B0%EC%B1%85%EB%A1%9C_-_panoramio.jpg",
+    "title": "청계천 산책로 - panoramio.jpg"
+   },
+   {
+    "src": "/places/photos/cheonggyecheon-3.webp",
+    "w": 800,
+    "h": 600,
+    "author": "w00kie",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Seoul-Cheonggyecheon-05.jpg",
+    "title": "Seoul-Cheonggyecheon-05.jpg"
+   },
+   {
+    "src": "/places/photos/cheonggyecheon-4.webp",
+    "w": 800,
+    "h": 600,
+    "author": "螺钉",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Cheonggyecheon.jpg",
+    "title": "Cheonggyecheon.jpg"
+   }
+  ],
+  "dream-forest": [
+   {
+    "src": "/places/photos/dream-forest-1.webp",
+    "w": 800,
+    "h": 234,
+    "author": "Seongbin Im",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Dream_Forest_Park.jpg",
+    "title": "Dream Forest Park.jpg",
+    "thumb": "/places/photos/dream-forest-t.webp"
+   }
+  ],
+  "boramae-park": [
+   {
+    "src": "/places/photos/boramae-park-1.webp",
+    "w": 800,
+    "h": 450,
+    "author": "Striker9498",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:20250528_%EB%B3%B4%EB%9D%BC%EB%A7%A4%EA%B3%B5%EC%9B%90_4.jpg",
+    "title": "20250528 보라매공원 4.jpg",
+    "thumb": "/places/photos/boramae-park-t.webp"
+   },
+   {
+    "src": "/places/photos/boramae-park-2.webp",
+    "w": 800,
+    "h": 450,
+    "author": "Striker9498",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:20250528_%EB%B3%B4%EB%9D%BC%EB%A7%A4%EA%B3%B5%EC%9B%90.jpg",
+    "title": "20250528 보라매공원.jpg"
+   }
+  ],
+  "children-grand-park": [
+   {
+    "src": "/places/photos/children-grand-park-1.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Peachy1234",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Cherry_Blossoms_along_path.jpg",
+    "title": "Cherry Blossoms along path.jpg",
+    "thumb": "/places/photos/children-grand-park-t.webp"
+   },
+   {
+    "src": "/places/photos/children-grand-park-2.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Peachy1234",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Main_gate_of_Children%E2%80%99s_Grand_park.jpg",
+    "title": "Main gate of Children’s Grand park.jpg"
+   }
+  ],
+  "gwangalli-beach": [
+   {
+    "src": "/places/photos/gwangalli-beach-1.webp",
+    "w": 800,
+    "h": 533,
+    "author": "Chelsea Hicks",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Gwangalli_Beach.jpg",
+    "title": "Gwangalli Beach.jpg",
+    "thumb": "/places/photos/gwangalli-beach-t.webp"
+   },
+   {
+    "src": "/places/photos/gwangalli-beach-2.webp",
+    "w": 800,
+    "h": 451,
+    "author": "Masterhatch",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Gwangalli_Beach_and_Gwangan_Bridge_Busan.jpg",
+    "title": "Gwangalli Beach and Gwangan Bridge Busan.jpg"
+   }
+  ],
+  "haeundae-beach": [
+   {
+    "src": "/places/photos/haeundae-beach-1.webp",
+    "w": 800,
+    "h": 509,
+    "author": "Brit in Seoul",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Haeundae_Beach_May_2024.jpg",
+    "title": "Haeundae Beach May 2024.jpg",
+    "thumb": "/places/photos/haeundae-beach-t.webp"
+   },
+   {
+    "src": "/places/photos/haeundae-beach-2.webp",
+    "w": 800,
+    "h": 462,
+    "author": "StephNurnberg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Haeundae_Beach_in_Busan.jpg",
+    "title": "Haeundae Beach in Busan.jpg"
+   }
+  ],
+  "dongbaekseom": [
+   {
+    "src": "/places/photos/dongbaekseom-1.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Brit in Seoul",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Dongbaekseom_island,_Busan.jpg",
+    "title": "Dongbaekseom island, Busan.jpg",
+    "thumb": "/places/photos/dongbaekseom-t.webp"
+   },
+   {
+    "src": "/places/photos/dongbaekseom-2.webp",
+    "w": 800,
+    "h": 600,
+    "author": "michiel1972",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:View_from_Dongbaek_island_-_panoramio.jpg",
+    "title": "View from Dongbaek island - panoramio.jpg"
+   }
+  ],
+  "oncheoncheon": [
+   {
+    "src": "/places/photos/oncheoncheon-1.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Choi2451",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Oncheon-cheon,_Busan_in_Spring.jpg",
+    "title": "Oncheon-cheon, Busan in Spring.jpg",
+    "thumb": "/places/photos/oncheoncheon-t.webp"
+   }
+  ],
+  "suyeonggang": [
+   {
+    "src": "/places/photos/suyeonggang-1.webp",
+    "w": 800,
+    "h": 340,
+    "author": "Prime number",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Centum_City,_Busan,_2014-12-28.jpg",
+    "title": "Centum City, Busan, 2014-12-28.jpg",
+    "thumb": "/places/photos/suyeonggang-t.webp"
+   },
+   {
+    "src": "/places/photos/suyeonggang-2.webp",
+    "w": 800,
+    "h": 533,
+    "author": "Jirka Matousek",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Apartments_along_the_Suyeong_River.jpg",
+    "title": "Apartments along the Suyeong River.jpg"
+   }
+  ],
+  "dadaepo-beach": [
+   {
+    "src": "/places/photos/dadaepo-beach-1.webp",
+    "w": 800,
+    "h": 623,
+    "author": "Justin Holzworth",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Dadaepo_Beach_1.jpg",
+    "title": "Dadaepo Beach 1.jpg",
+    "thumb": "/places/photos/dadaepo-beach-t.webp"
+   },
+   {
+    "src": "/places/photos/dadaepo-beach-2.webp",
+    "w": 800,
+    "h": 533,
+    "author": "Y.c.jang",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD_%EB%B6%80%EC%82%B0_%EB%8B%A4%EB%8C%80%ED%8F%AC_%ED%95%B4%EB%B3%80_Dadaepo_beach.Busan.South_korea_1.jpg",
+    "title": "대한민국 부산 다대포 해변 Dadaepo beach.Busan.South korea 1.jpg"
+   },
+   {
+    "src": "/places/photos/dadaepo-beach-3.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Ken Eckert",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Dadaepo_Beach,_Busan,_Korea.jpg",
+    "title": "Dadaepo Beach, Busan, Korea.jpg"
+   },
+   {
+    "src": "/places/photos/dadaepo-beach-4.webp",
+    "w": 800,
+    "h": 450,
+    "author": "Y.c.jang",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD_%EB%B6%80%EC%82%B0_%EB%8B%A4%EB%8C%80%ED%8F%AC_%ED%95%B4%EB%B3%80_Dadaepo_beach.Busan.South_korea_2.jpg",
+    "title": "대한민국 부산 다대포 해변 Dadaepo beach.Busan.South korea 2.jpg"
+   }
+  ],
+  "igidae": [
+   {
+    "src": "/places/photos/igidae-1.webp",
+    "w": 800,
+    "h": 597,
+    "author": "dom brassey draws comics",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Igidae_Coastal_Trail.jpg",
+    "title": "Igidae Coastal Trail.jpg",
+    "thumb": "/places/photos/igidae-t.webp"
+   },
+   {
+    "src": "/places/photos/igidae-2.webp",
+    "w": 800,
+    "h": 597,
+    "author": "dom brassey draws comics",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:View_of_Haeundae_from_Igidae_Coastal_Trail.jpg",
+    "title": "View of Haeundae from Igidae Coastal Trail.jpg"
+   }
+  ],
+  "sincheon": [
+   {
+    "src": "/places/photos/sincheon-1.webp",
+    "w": 800,
+    "h": 531,
+    "author": "Martin Pueschel Eastberliner",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Korea_Deagu_Sincheon_River_and_Expressway.JPG",
+    "title": "Korea Deagu Sincheon River and Expressway.JPG",
+    "thumb": "/places/photos/sincheon-t.webp"
+   }
+  ],
+  "suseongmot": [
+   {
+    "src": "/places/photos/suseongmot-1.webp",
+    "w": 800,
+    "h": 450,
+    "author": "Choi2451",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Suseong_Lake_Trail_on_April_7th,_2017.jpg",
+    "title": "Suseong Lake Trail on April 7th, 2017.jpg",
+    "thumb": "/places/photos/suseongmot-t.webp"
+   },
+   {
+    "src": "/places/photos/suseongmot-2.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Chanilim714",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%88%98%EC%84%B1%EB%AA%BB_%EC%98%A4%EB%A6%AC%EB%96%BC_Taegu_Korea_-_panoramio.jpg",
+    "title": "수성못 오리떼 Taegu Korea - panoramio.jpg"
+   }
+  ],
+  "duryu-park": [
+   {
+    "src": "/places/photos/duryu-park-1.webp",
+    "w": 800,
+    "h": 534,
+    "author": "대구광역시",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:%EB%91%90%EB%A5%98%EA%B3%B5%EC%9B%90.jpg",
+    "title": "두류공원.jpg",
+    "thumb": "/places/photos/duryu-park-t.webp"
+   },
+   {
+    "src": "/places/photos/duryu-park-2.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Namoroka",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Daegu_Duryu_Park_Seongdang-mot_2.JPG",
+    "title": "Daegu Duryu Park Seongdang-mot 2.JPG"
+   }
+  ],
+  "daegu-stadium": [
+   {
+    "src": "/places/photos/daegu-stadium-1.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Haena96",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Daegu_Stadium_exterior.jpg",
+    "title": "Daegu Stadium exterior.jpg",
+    "thumb": "/places/photos/daegu-stadium-t.webp"
+   },
+   {
+    "src": "/places/photos/daegu-stadium-2.webp",
+    "w": 800,
+    "h": 600,
+    "author": "기여자",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:%EB%8C%80%EA%B5%AC%EC%8A%A4%ED%83%80%EB%94%94%EC%9B%80.jpg",
+    "title": "대구스타디움.jpg"
+   }
+  ],
+  "songdo-central-park": [
+   {
+    "src": "/places/photos/songdo-central-park-1.webp",
+    "w": 800,
+    "h": 378,
+    "author": "José Carioca",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Songdo_Central_Park_in_2021.jpg",
+    "title": "Songdo Central Park in 2021.jpg",
+    "thumb": "/places/photos/songdo-central-park-t.webp"
+   },
+   {
+    "src": "/places/photos/songdo-central-park-2.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Db9023",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Songdo_Central_Park.JPG",
+    "title": "Songdo Central Park.JPG"
+   }
+  ],
+  "ara-waterway": [
+   {
+    "src": "/places/photos/ara-waterway-1.webp",
+    "w": 800,
+    "h": 450,
+    "author": "pkh409",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Part_of_Ara_waterway.jpg",
+    "title": "Part of Ara waterway.jpg",
+    "thumb": "/places/photos/ara-waterway-t.webp"
+   },
+   {
+    "src": "/places/photos/ara-waterway-2.webp",
+    "w": 800,
+    "h": 450,
+    "author": "pkh409",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Gyeongin_Ara_Waterway_with_Gyulhyeon_bridge.jpg",
+    "title": "Gyeongin Ara Waterway with Gyulhyeon bridge.jpg"
+   }
+  ],
+  "incheon-grand-park": [
+   {
+    "src": "/places/photos/incheon-grand-park-1.webp",
+    "w": 800,
+    "h": 450,
+    "author": "Narubaru7",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%9D%B8%EC%B2%9C%EB%8C%80%EA%B3%B5%EC%9B%90_2025_%EC%A1%B0%EA%B2%BD.jpg",
+    "title": "인천대공원 2025 조경.jpg",
+    "thumb": "/places/photos/incheon-grand-park-t.webp"
+   }
+  ],
+  "seunggicheon": [
+   {
+    "src": "/places/photos/seunggicheon-1.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Narubaru7",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%8A%B9%EA%B8%B0%EC%B2%9C%EC%9D%98_%EC%97%AC%EB%A6%84_2024.jpg",
+    "title": "승기천의 여름 2024.jpg",
+    "thumb": "/places/photos/seunggicheon-t.webp"
+   }
+  ],
+  "munhak-stadium": [
+   {
+    "src": "/places/photos/munhak-stadium-1.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Narubaru7",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:SSG_%EB%9E%9C%EB%8D%94%EC%8A%A4_%EB%AC%B8%ED%95%99%EA%B2%BD%EA%B8%B0%EC%9E%A5_%EB%AC%B8%ED%95%99%EC%8A%A4%ED%83%80%EB%94%94%EC%9B%80_%EC%A0%84%EA%B2%BD_2024.jpg",
+    "title": "SSG 랜더스 문학경기장 문학스타디움 전경 2024.jpg",
+    "thumb": "/places/photos/munhak-stadium-t.webp"
+   },
+   {
+    "src": "/places/photos/munhak-stadium-2.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Narubaru7",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:SSG_%EB%9E%9C%EB%8D%94%EC%8A%A4_%EB%AC%B8%ED%95%99%EA%B2%BD%EA%B8%B0%EC%9E%A5_%EB%AC%B8%ED%95%99%EC%8A%A4%ED%83%80%EB%94%94%EC%9B%80_2024.jpg",
+    "title": "SSG 랜더스 문학경기장 문학스타디움 2024.jpg"
+   }
+  ],
+  "gwangjucheon": [
+   {
+    "src": "/places/photos/gwangjucheon-1.webp",
+    "w": 800,
+    "h": 373,
+    "author": "NZ 토끼들",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:2025%EB%85%84_%EA%B4%91%EC%A3%BC%EC%B2%9C.jpg",
+    "title": "2025년 광주천.jpg",
+    "thumb": "/places/photos/gwangjucheon-t.webp"
+   }
+  ],
+  "gwangju-worldcup": [
+   {
+    "src": "/places/photos/gwangju-worldcup-1.webp",
+    "w": 800,
+    "h": 600,
+    "author": "이강철",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:%EA%B4%91%EC%A3%BC%EC%9B%94%EB%93%9C%EC%BB%B5%EA%B2%BD%EA%B8%B0%EC%9E%A5_%EB%B6%81%EC%AA%BD%EA%B4%91%EC%9E%A5.jpg",
+    "title": "광주월드컵경기장 북쪽광장.jpg",
+    "thumb": "/places/photos/gwangju-worldcup-t.webp"
+   }
+  ],
+  "gapcheon": [
+   {
+    "src": "/places/photos/gapcheon-1.webp",
+    "w": 800,
+    "h": 535,
+    "author": "Yoo Chung",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Hiking_path_along_Gapcheon_in_Daejeon.jpg",
+    "title": "Hiking path along Gapcheon in Daejeon.jpg",
+    "thumb": "/places/photos/gapcheon-t.webp"
+   }
+  ],
+  "yurim-park": [
+   {
+    "src": "/places/photos/yurim-park-1.webp",
+    "w": 800,
+    "h": 327,
+    "author": "UniCon",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%9C%A0%EB%A6%BC%EA%B3%B5%EC%9B%90_%ED%99%94%ED%9B%BC%EC%9B%90.jpg",
+    "title": "유림공원 화훼원.jpg",
+    "thumb": "/places/photos/yurim-park-t.webp"
+   },
+   {
+    "src": "/places/photos/yurim-park-2.webp",
+    "w": 800,
+    "h": 327,
+    "author": "UniCon",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%9C%A0%EB%A6%BC%EA%B3%B5%EC%9B%90_%EB%B0%98%EB%8F%84%EC%A7%802.jpg",
+    "title": "유림공원 반도지2.jpg"
+   }
+  ],
+  "hanbat-arboretum": [
+   {
+    "src": "/places/photos/hanbat-arboretum-1.webp",
+    "w": 800,
+    "h": 389,
+    "author": "Ryuch",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:White_pine_at_Eest_Garden_of_Hanbat_Arboretum.jpg",
+    "title": "White pine at Eest Garden of Hanbat Arboretum.jpg",
+    "thumb": "/places/photos/hanbat-arboretum-t.webp"
+   },
+   {
+    "src": "/places/photos/hanbat-arboretum-2.webp",
+    "w": 800,
+    "h": 533,
+    "author": "람다람쥐",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Hanbat_Treegarden_West_Lake.JPG",
+    "title": "Hanbat Treegarden West Lake.JPG"
+   }
+  ],
+  "daejeon-worldcup": [
+   {
+    "src": "/places/photos/daejeon-worldcup-1.webp",
+    "w": 800,
+    "h": 450,
+    "author": "Llzz77",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:20160114_150300_HDR.jpg",
+    "title": "20160114 150300 HDR.jpg",
+    "thumb": "/places/photos/daejeon-worldcup-t.webp"
+   }
+  ],
+  "yudeungcheon": [
+   {
+    "src": "/places/photos/yudeungcheon-1.webp",
+    "w": 800,
+    "h": 600,
+    "author": "ilkyu95",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Yu-Deung_Chun_(Stream)_-_panoramio.jpg",
+    "title": "Yu-Deung Chun (Stream) - panoramio.jpg",
+    "thumb": "/places/photos/yudeungcheon-t.webp"
+   }
+  ],
+  "taehwagang": [
+   {
+    "src": "/places/photos/taehwagang-1.webp",
+    "w": 800,
+    "h": 533,
+    "author": "Mobius6",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Taehwagang_National_Garden_20221125_001.jpg",
+    "title": "Taehwagang National Garden 20221125 001.jpg",
+    "thumb": "/places/photos/taehwagang-t.webp"
+   },
+   {
+    "src": "/places/photos/taehwagang-2.webp",
+    "w": 800,
+    "h": 533,
+    "author": "Mobius6",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Taehwagang_National_Garden_20221125_004.jpg",
+    "title": "Taehwagang National Garden 20221125 004.jpg"
+   }
+  ],
+  "seonam-lake": [
+   {
+    "src": "/places/photos/seonam-lake-1.webp",
+    "w": 800,
+    "h": 533,
+    "author": "Rystheguy",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Seonam_Lake_Park,_Ulsan.jpg",
+    "title": "Seonam Lake Park, Ulsan.jpg",
+    "thumb": "/places/photos/seonam-lake-t.webp"
+   },
+   {
+    "src": "/places/photos/seonam-lake-2.webp",
+    "w": 800,
+    "h": 533,
+    "author": "Rystheguy",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Whale_at_Seonam_Lake_Park,_Ulsan.jpg",
+    "title": "Whale at Seonam Lake Park, Ulsan.jpg"
+   },
+   {
+    "src": "/places/photos/seonam-lake-3.webp",
+    "w": 800,
+    "h": 538,
+    "author": "Rystheguy",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Lotus_pond_at_Seonam_Lake_Park,_Ulsan.jpg",
+    "title": "Lotus pond at Seonam Lake Park, Ulsan.jpg"
+   }
+  ],
+  "daewangam": [
+   {
+    "src": "/places/photos/daewangam-1.webp",
+    "w": 800,
+    "h": 461,
+    "author": "Shinfull",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Daewangam_Park.jpg",
+    "title": "Daewangam Park.jpg",
+    "thumb": "/places/photos/daewangam-t.webp"
+   },
+   {
+    "src": "/places/photos/daewangam-2.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Choi2451",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Daewangam_Park_on_August_17th,_2018.jpg",
+    "title": "Daewangam Park on August 17th, 2018.jpg"
+   }
+  ],
+  "munsu-stadium": [
+   {
+    "src": "/places/photos/munsu-stadium-1.webp",
+    "w": 800,
+    "h": 538,
+    "author": "Korece",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Ulsan_Munsu_Stadium.jpg",
+    "title": "Ulsan Munsu Stadium.jpg",
+    "thumb": "/places/photos/munsu-stadium-t.webp"
+   }
+  ],
+  "sejong-lake": [
+   {
+    "src": "/places/photos/sejong-lake-1.webp",
+    "w": 800,
+    "h": 533,
+    "author": "*Youngjin",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Sejong_lake_park_190609_01.jpg",
+    "title": "Sejong lake park 190609 01.jpg",
+    "thumb": "/places/photos/sejong-lake-t.webp"
+   },
+   {
+    "src": "/places/photos/sejong-lake-2.webp",
+    "w": 800,
+    "h": 533,
+    "author": "*Youngjin",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Sejong_lake_park_190609_02.jpg",
+    "title": "Sejong lake park 190609 02.jpg"
+   },
+   {
+    "src": "/places/photos/sejong-lake-3.webp",
+    "w": 800,
+    "h": 450,
+    "author": "*Youngjin",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Sejong_lake_park_190609_03.jpg",
+    "title": "Sejong lake park 190609 03.jpg"
+   }
+  ],
+  "ilsan-lake": [
+   {
+    "src": "/places/photos/ilsan-lake-1.webp",
+    "w": 800,
+    "h": 534,
+    "author": "travel oriented",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Goyang_Lake_Park.jpg",
+    "title": "Goyang Lake Park.jpg",
+    "thumb": "/places/photos/ilsan-lake-t.webp"
+   }
+  ],
+  "gwanggyo-lake": [
+   {
+    "src": "/places/photos/gwanggyo-lake-1.webp",
+    "w": 800,
+    "h": 450,
+    "author": "Jocelyndurrey",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:%EA%B4%91%EA%B5%90%ED%98%B8%EC%88%98%EA%B3%B5%EC%9B%90_(3).jpg",
+    "title": "광교호수공원 (3).jpg",
+    "thumb": "/places/photos/gwanggyo-lake-t.webp"
+   },
+   {
+    "src": "/places/photos/gwanggyo-lake-2.webp",
+    "w": 800,
+    "h": 450,
+    "author": "Jocelyndurrey",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:%EA%B4%91%EA%B5%90%ED%98%B8%EC%88%98%EA%B3%B5%EC%9B%90_(1).jpg",
+    "title": "광교호수공원 (1).jpg"
+   },
+   {
+    "src": "/places/photos/gwanggyo-lake-3.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Moonhayun",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:%EA%B4%91%EA%B5%90%ED%98%B8%EC%88%98%EA%B3%B5%EC%9B%90.jpg",
+    "title": "광교호수공원.jpg"
+   }
+  ],
+  "hwaseong-fortress": [
+   {
+    "src": "/places/photos/hwaseong-fortress-1.webp",
+    "w": 800,
+    "h": 533,
+    "author": "Pip1024",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Seobukgakru_of_Suwon_Hwaseong.jpg",
+    "title": "Seobukgakru of Suwon Hwaseong.jpg",
+    "thumb": "/places/photos/hwaseong-fortress-t.webp"
+   },
+   {
+    "src": "/places/photos/hwaseong-fortress-2.webp",
+    "w": 800,
+    "h": 533,
+    "author": "Bernard Gagnon",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Hwaseong_Fortress_02.jpg",
+    "title": "Hwaseong Fortress 02.jpg"
+   }
+  ],
+  "bundang-tancheon": [
+   {
+    "src": "/places/photos/bundang-tancheon-1.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Jpbarrass",
+    "license": "Public Domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/Commons:Public_domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Tancheon_-_07_-_Looking_north_from_Bundang%27s_Seoul_University_Hospital.jpg",
+    "title": "Tancheon - 07 - Looking north from Bundang's Seoul University Hospital.jpg",
+    "thumb": "/places/photos/bundang-tancheon-t.webp"
+   }
+  ],
+  "yuldong-park": [
+   {
+    "src": "/places/photos/yuldong-park-1.webp",
+    "w": 800,
+    "h": 450,
+    "author": "Seongrae Kim",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%9C%A8%EB%8F%99_%EA%B3%B5%EC%9B%90_%ED%98%B8%EC%88%98_-_panoramio.jpg",
+    "title": "율동 공원 호수 - panoramio.jpg",
+    "thumb": "/places/photos/yuldong-park-t.webp"
+   }
+  ],
+  "bundang-central-park": [
+   {
+    "src": "/places/photos/bundang-central-park-1.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Jfranklee",
+    "license": "Public Domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/Commons:Public_domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Bundang_Central_Park.JPG",
+    "title": "Bundang Central Park.JPG",
+    "thumb": "/places/photos/bundang-central-park-t.webp"
+   },
+   {
+    "src": "/places/photos/bundang-central-park-2.webp",
+    "w": 800,
+    "h": 450,
+    "author": "Jocelyndurrey",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%A4%91%EC%95%99%EA%B3%B5%EC%9B%90_%ED%98%B8%EC%88%98_(3).jpg",
+    "title": "중앙공원 호수 (3).jpg"
+   }
+  ],
+  "misa-regatta": [
+   {
+    "src": "/places/photos/misa-regatta-1.webp",
+    "w": 800,
+    "h": 450,
+    "author": "Jocelyndurrey",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:%EB%AF%B8%EC%82%AC%EB%A6%AC_%EC%A1%B0%EC%A0%95%EA%B2%BD%EA%B8%B0%EC%9E%A5_%EA%B0%80%EC%9D%84_%EC%A0%84%EA%B2%BD_(1).jpg",
+    "title": "미사리 조정경기장 가을 전경 (1).jpg",
+    "thumb": "/places/photos/misa-regatta-t.webp"
+   },
+   {
+    "src": "/places/photos/misa-regatta-2.webp",
+    "w": 800,
+    "h": 450,
+    "author": "Jocelyndurrey",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:%EB%AF%B8%EC%82%AC%EB%A6%AC_%EC%A1%B0%EC%A0%95%EA%B2%BD%EA%B8%B0%EC%9E%A5_%EA%B0%80%EC%9D%84_%EC%A0%84%EA%B2%BD_(2).jpg",
+    "title": "미사리 조정경기장 가을 전경 (2).jpg"
+   }
+  ],
+  "dongtan-lake": [
+   {
+    "src": "/places/photos/dongtan-lake-1.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Masterhatch",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Dongtan_Lake_Park,_Hwaseong.jpg",
+    "title": "Dongtan Lake Park, Hwaseong.jpg",
+    "thumb": "/places/photos/dongtan-lake-t.webp"
+   }
+  ],
+  "unjeong-lake": [
+   {
+    "src": "/places/photos/unjeong-lake-1.webp",
+    "w": 800,
+    "h": 450,
+    "author": "Shene81",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Unjeong_Lake_Park.jpg",
+    "title": "Unjeong Lake Park.jpg",
+    "thumb": "/places/photos/unjeong-lake-t.webp"
+   }
+  ],
+  "seoul-grand-park-lake": [
+   {
+    "src": "/places/photos/seoul-grand-park-lake-1.webp",
+    "w": 800,
+    "h": 533,
+    "author": "최광모",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:2014%EB%85%84_8%EC%9B%94_31%EC%9D%BC_%EA%B2%BD%EA%B8%B0%EB%8F%84_%EA%B3%BC%EC%B2%9C%EC%8B%9C_%EC%84%9C%EC%9A%B8%EB%8C%80%EA%B3%B5%EC%9B%90_%EC%A0%80%EC%88%98%EC%A7%80.jpg",
+    "title": "2014년 8월 31일 경기도 과천시 서울대공원 저수지.jpg",
+    "thumb": "/places/photos/seoul-grand-park-lake-t.webp"
+   }
+  ],
+  "ansan-lake": [
+   {
+    "src": "/places/photos/ansan-lake-1.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Piotrus",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Ansan_Lake_Park_Spring_2015_02.JPG",
+    "title": "Ansan Lake Park Spring 2015 02.JPG",
+    "thumb": "/places/photos/ansan-lake-t.webp"
+   },
+   {
+    "src": "/places/photos/ansan-lake-2.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Jeong seolah",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Ansan_lake_park.jpg",
+    "title": "Ansan lake park.jpg"
+   },
+   {
+    "src": "/places/photos/ansan-lake-3.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Piotrus",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Ansan_Lake_Park_Spring_2015_14.JPG",
+    "title": "Ansan Lake Park Spring 2015 14.JPG"
+   }
+  ],
+  "giheung-lake": [
+   {
+    "src": "/places/photos/giheung-lake-1.webp",
+    "w": 800,
+    "h": 389,
+    "author": "칼빈500",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:%EA%B8%B0%ED%9D%A5%ED%98%B8%EC%88%98_%EB%AC%BC%EC%9C%84%EC%9D%98_%EB%8B%A4%EB%A6%AC.jpg",
+    "title": "기흥호수 물위의 다리.jpg",
+    "thumb": "/places/photos/giheung-lake-t.webp"
+   },
+   {
+    "src": "/places/photos/giheung-lake-2.webp",
+    "w": 800,
+    "h": 450,
+    "author": "칼빈500",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:%EA%B8%B0%ED%9D%A5%ED%98%B8%EC%88%98.jpg",
+    "title": "기흥호수.jpg"
+   },
+   {
+    "src": "/places/photos/giheung-lake-3.webp",
+    "w": 800,
+    "h": 533,
+    "author": "칼빈500",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:%EA%B8%B0%ED%9D%A5%ED%98%B8%EC%88%98(amj).jpg",
+    "title": "기흥호수(amj).jpg"
+   }
+  ],
+  "uiamho": [
+   {
+    "src": "/places/photos/uiamho-1.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Sadopaul",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%9D%98%EC%95%94%ED%98%B8_%EC%8A%A4%EC%B9%B4%EC%9D%B4%EC%9B%8C%ED%81%AC_%EB%82%A8%EC%AA%BD%EC%97%90%EC%84%9C_%EB%B0%94%EB%9D%BC%EB%B3%B8_%EB%AA%A8%EC%8A%B5.jpg",
+    "title": "의암호 스카이워크 남쪽에서 바라본 모습.jpg",
+    "thumb": "/places/photos/uiamho-t.webp"
+   },
+   {
+    "src": "/places/photos/uiamho-2.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Sadopaul",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%9D%98%EC%95%94%ED%98%B8_%EC%8A%A4%EC%B9%B4%EC%9D%B4%EC%9B%8C%ED%81%AC_%EB%B6%81%EC%AA%BD_%EB%8D%B0%ED%81%AC%EC%97%90%EC%84%9C_%EB%B0%94%EB%9D%BC%EB%B3%B8_%EC%9D%98%EC%95%94%ED%98%B8.jpg",
+    "title": "의암호 스카이워크 북쪽 데크에서 바라본 의암호.jpg"
+   }
+  ],
+  "soyanggang": [
+   {
+    "src": "/places/photos/soyanggang-1.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Youngjin",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Soyang_River_Sky_Walk_01.jpg",
+    "title": "Soyang River Sky Walk 01.jpg",
+    "thumb": "/places/photos/soyanggang-t.webp"
+   },
+   {
+    "src": "/places/photos/soyanggang-2.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Youngjin",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Soyang_River_Sky_Walk_03.jpg",
+    "title": "Soyang River Sky Walk 03.jpg"
+   }
+  ],
+  "gyeongpoho": [
+   {
+    "src": "/places/photos/gyeongpoho-1.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Christophe95",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Gyeongpo_Lake_1.jpg",
+    "title": "Gyeongpo Lake 1.jpg",
+    "thumb": "/places/photos/gyeongpoho-t.webp"
+   },
+   {
+    "src": "/places/photos/gyeongpoho-2.webp",
+    "w": 800,
+    "h": 542,
+    "author": "Christophe95",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Gyeongpo_Lake_2.jpg",
+    "title": "Gyeongpo Lake 2.jpg"
+   },
+   {
+    "src": "/places/photos/gyeongpoho-3.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Christophe95",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Stream_debouching_into_Gyeongpo_Lake.jpg",
+    "title": "Stream debouching into Gyeongpo Lake.jpg"
+   }
+  ],
+  "gangneung-namdaecheon": [
+   {
+    "src": "/places/photos/gangneung-namdaecheon-1.webp",
+    "w": 800,
+    "h": 600,
+    "author": "최광모 (Choe Kwangmo)",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:%EA%B0%95%EB%A6%89%EC%8B%9C_%EB%82%A8%EB%8C%80%EC%B2%9C_2016-08-21_14.25.26.jpg",
+    "title": "강릉시 남대천 2016-08-21 14.25.26.jpg",
+    "thumb": "/places/photos/gangneung-namdaecheon-t.webp"
+   },
+   {
+    "src": "/places/photos/gangneung-namdaecheon-2.webp",
+    "w": 800,
+    "h": 500,
+    "author": "Basile Morin",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Namdae_stream_water_reflection_of_colorful_clouds_from_Wolhwagyo_bridge_in_Gangneung_South_Korea.jpg",
+    "title": "Namdae stream water reflection of colorful clouds from Wolhwagyo bridge in Gangneung South Korea.jpg"
+   }
+  ],
+  "wonjucheon": [
+   {
+    "src": "/places/photos/wonjucheon-1.webp",
+    "w": 800,
+    "h": 450,
+    "author": "Aspere",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:231226_%EC%9B%90%EC%A3%BC%EA%B5%90_%EC%9B%90%EC%A3%BC%EC%B2%9C.jpg",
+    "title": "231226 원주교 원주천.jpg",
+    "thumb": "/places/photos/wonjucheon-t.webp"
+   }
+  ],
+  "wonju-stadium": [
+   {
+    "src": "/places/photos/wonju-stadium-1.webp",
+    "w": 800,
+    "h": 450,
+    "author": "Aspere",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:231226_%EC%9B%90%EC%A3%BC%EC%A2%85%ED%95%A9%EC%9A%B4%EB%8F%99%EC%9E%A5.jpg",
+    "title": "231226 원주종합운동장.jpg",
+    "thumb": "/places/photos/wonju-stadium-t.webp"
+   }
+  ],
+  "yeongnangho": [
+   {
+    "src": "/places/photos/yeongnangho-1.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Grapesurgeon",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%98%81%EB%9E%91%ED%98%B8_02.jpg",
+    "title": "영랑호 02.jpg",
+    "thumb": "/places/photos/yeongnangho-t.webp"
+   },
+   {
+    "src": "/places/photos/yeongnangho-2.webp",
+    "w": 800,
+    "h": 536,
+    "author": "Christophe95",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Yeongnangho.jpg",
+    "title": "Yeongnangho.jpg"
+   },
+   {
+    "src": "/places/photos/yeongnangho-3.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Grapesurgeon",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%98%81%EB%9E%91%ED%98%B8_03.jpg",
+    "title": "영랑호 03.jpg"
+   }
+  ],
+  "cheongchoho": [
+   {
+    "src": "/places/photos/cheongchoho-1.webp",
+    "w": 800,
+    "h": 533,
+    "author": "Buckodoc",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Sokcho,_Pavillon_am_Cheongchoho.jpg",
+    "title": "Sokcho, Pavillon am Cheongchoho.jpg",
+    "thumb": "/places/photos/cheongchoho-t.webp"
+   },
+   {
+    "src": "/places/photos/cheongchoho-2.webp",
+    "w": 800,
+    "h": 450,
+    "author": "Dr. Thomas Liptak",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Sokcho,_Cheongchoho_Lake_(Joyang-dong).jpg",
+    "title": "Sokcho, Cheongchoho Lake (Joyang-dong).jpg"
+   }
+  ],
+  "musimcheon": [
+   {
+    "src": "/places/photos/musimcheon-1.webp",
+    "w": 800,
+    "h": 450,
+    "author": "Neoalpha",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Musim_River.jpg",
+    "title": "Musim River.jpg",
+    "thumb": "/places/photos/musimcheon-t.webp"
+   }
+  ],
+  "cheongju-stadium": [
+   {
+    "src": "/places/photos/cheongju-stadium-1.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Haena96",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Cheongju_Stadium_exterior.jpg",
+    "title": "Cheongju Stadium exterior.jpg",
+    "thumb": "/places/photos/cheongju-stadium-t.webp"
+   }
+  ],
+  "uirimji": [
+   {
+    "src": "/places/photos/uirimji-1.webp",
+    "w": 800,
+    "h": 447,
+    "author": "류금열",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%9D%98%EB%A6%BC%EC%A7%80%EC%97%90%EC%84%9C_%EB%B3%B8_%EC%9A%B0%EB%A5%B5%EC%82%B0%EC%9D%98_%EC%A0%84%EA%B2%BD.jpg",
+    "title": "의림지에서 본 우륵산의 전경.jpg",
+    "thumb": "/places/photos/uirimji-t.webp"
+   },
+   {
+    "src": "/places/photos/uirimji-2.webp",
+    "w": 800,
+    "h": 600,
+    "author": "류금열",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%9D%98%EB%A6%BC%EC%A7%80_%EC%A0%9C%EB%B0%A9_%EC%A0%84%EA%B2%BD.jpg",
+    "title": "의림지 제방 전경.jpg"
+   }
+  ],
+  "cheonan-stadium": [
+   {
+    "src": "/places/photos/cheonan-stadium-1.webp",
+    "w": 800,
+    "h": 600,
+    "author": "hyolee2",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Cheonan_Stadium_2.JPG",
+    "title": "Cheonan Stadium 2.JPG",
+    "thumb": "/places/photos/cheonan-stadium-t.webp"
+   }
+  ],
+  "sinjeongho": [
+   {
+    "src": "/places/photos/sinjeongho-1.webp",
+    "w": 800,
+    "h": 533,
+    "author": "Bongsun",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%95%84%EC%82%B0_%EC%8B%A0%EC%A0%95%ED%98%B8_%EA%B0%80%EC%9D%84.jpg",
+    "title": "아산 신정호 가을.jpg",
+    "thumb": "/places/photos/sinjeongho-t.webp"
+   }
+  ],
+  "seosan-lake": [
+   {
+    "src": "/places/photos/seosan-lake-1.webp",
+    "w": 800,
+    "h": 450,
+    "author": "Lauman.P.1992",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Seosan_Lake_Park.jpg",
+    "title": "Seosan Lake Park.jpg",
+    "thumb": "/places/photos/seosan-lake-t.webp"
+   }
+  ],
+  "daecheon-beach": [
+   {
+    "src": "/places/photos/daecheon-beach-1.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Ken Eckert",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Daecheon_Beach,_Korea.jpg",
+    "title": "Daecheon Beach, Korea.jpg",
+    "thumb": "/places/photos/daecheon-beach-t.webp"
+   },
+   {
+    "src": "/places/photos/daecheon-beach-2.webp",
+    "w": 800,
+    "h": 534,
+    "author": "Stinkie Pinkie",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Korea-Boreyong-Daecheon_Beach-03.jpg",
+    "title": "Korea-Boreyong-Daecheon Beach-03.jpg"
+   }
+  ],
+  "jeonjucheon": [
+   {
+    "src": "/places/photos/jeonjucheon-1.webp",
+    "w": 800,
+    "h": 533,
+    "author": "Mobius6",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:JeonjuCheon_20230408_002.jpg",
+    "title": "JeonjuCheon 20230408 002.jpg",
+    "thumb": "/places/photos/jeonjucheon-t.webp"
+   }
+  ],
+  "deokjin-park": [
+   {
+    "src": "/places/photos/deokjin-park-1.webp",
+    "w": 800,
+    "h": 533,
+    "author": "Songk1122",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:%EB%8D%95%EC%A7%84%EA%B3%B5%EC%9B%90.JPG",
+    "title": "덕진공원.JPG",
+    "thumb": "/places/photos/deokjin-park-t.webp"
+   },
+   {
+    "src": "/places/photos/deokjin-park-2.webp",
+    "w": 800,
+    "h": 460,
+    "author": "올리브 가지",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Deokjin_park.jpg",
+    "title": "Deokjin park.jpg"
+   },
+   {
+    "src": "/places/photos/deokjin-park-3.webp",
+    "w": 800,
+    "h": 533,
+    "author": "LandAndTree",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Deokjin_Park_Yeonhwajeong_Library_20250224_(01).jpg",
+    "title": "Deokjin Park Yeonhwajeong Library 20250224 (01).jpg"
+   }
+  ],
+  "jeonju-worldcup": [
+   {
+    "src": "/places/photos/jeonju-worldcup-1.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Haena96",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Jeonju_World_Cup_stadium_exterior.jpg",
+    "title": "Jeonju World Cup stadium exterior.jpg",
+    "thumb": "/places/photos/jeonju-worldcup-t.webp"
+   }
+  ],
+  "eunpa-lake": [
+   {
+    "src": "/places/photos/eunpa-lake-1.webp",
+    "w": 800,
+    "h": 533,
+    "author": "AveryHooper",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Eunpa_Lake_Park_Bridge.jpg",
+    "title": "Eunpa Lake Park Bridge.jpg",
+    "thumb": "/places/photos/eunpa-lake-t.webp"
+   },
+   {
+    "src": "/places/photos/eunpa-lake-2.webp",
+    "w": 800,
+    "h": 533,
+    "author": "AveryHooper",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Reflections_at_Eunpa_Lake_Park.jpg",
+    "title": "Reflections at Eunpa Lake Park.jpg"
+   },
+   {
+    "src": "/places/photos/eunpa-lake-3.webp",
+    "w": 800,
+    "h": 533,
+    "author": "AveryHooper",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Flowers_by_the_Lake_at_Eunpa_Lake_Park.jpg",
+    "title": "Flowers by the Lake at Eunpa Lake Park.jpg"
+   }
+  ],
+  "yocheon": [
+   {
+    "src": "/places/photos/yocheon-1.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Shamus7792003",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Along_the_Yocheon_River_(2010).JPG",
+    "title": "Along the Yocheon River (2010).JPG",
+    "thumb": "/places/photos/yocheon-t.webp"
+   }
+  ],
+  "jeongeupcheon": [
+   {
+    "src": "/places/photos/jeongeupcheon-1.webp",
+    "w": 800,
+    "h": 450,
+    "author": "단이와풍이",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%A0%95%EC%9D%8D%EC%B2%9C_%EB%B2%9A%EA%BD%83.jpg",
+    "title": "정읍천 벚꽃.jpg",
+    "thumb": "/places/photos/jeongeupcheon-t.webp"
+   },
+   {
+    "src": "/places/photos/jeongeupcheon-2.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Jpbarrass",
+    "license": "Public Domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/Commons:Public_domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Looking_downstream_along_the_Jeongeupcheon_from_Chosangyo_-_2009-02-04.JPG",
+    "title": "Looking downstream along the Jeongeupcheon from Chosangyo - 2009-02-04.JPG"
+   }
+  ],
+  "ungcheon-park": [
+   {
+    "src": "/places/photos/ungcheon-park-1.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Toobigtokale",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Ungcheon_Beach_Park_01.jpg",
+    "title": "Ungcheon Beach Park 01.jpg",
+    "thumb": "/places/photos/ungcheon-park-t.webp"
+   }
+  ],
+  "pyeonghwa-plaza": [
+   {
+    "src": "/places/photos/pyeonghwa-plaza-1.webp",
+    "w": 800,
+    "h": 450,
+    "author": "Mar del Este",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Mokpo_South_Korea_Peace_Plaza_coast_side.jpg",
+    "title": "Mokpo South Korea Peace Plaza coast side.jpg",
+    "thumb": "/places/photos/pyeonghwa-plaza-t.webp"
+   }
+  ],
+  "gwanbangjerim": [
+   {
+    "src": "/places/photos/gwanbangjerim-1.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Dalgial",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:%EA%B4%80%EB%B0%A9%EC%A0%9C%EB%A6%BC.JPG",
+    "title": "관방제림.JPG",
+    "thumb": "/places/photos/gwanbangjerim-t.webp"
+   }
+  ],
+  "bomunho": [
+   {
+    "src": "/places/photos/bomunho-1.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Grete Howard",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Korea-Gyeongju-Bomun_Lake_in_autumn-02.jpg",
+    "title": "Korea-Gyeongju-Bomun Lake in autumn-02.jpg",
+    "thumb": "/places/photos/bomunho-t.webp"
+   },
+   {
+    "src": "/places/photos/bomunho-2.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Grete Howard",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Korea-Gyeongju-Bomun_Lake_in_autumn-01.jpg",
+    "title": "Korea-Gyeongju-Bomun Lake in autumn-01.jpg"
+   }
+  ],
+  "yeongildae-beach": [
+   {
+    "src": "/places/photos/yeongildae-beach-1.webp",
+    "w": 800,
+    "h": 601,
+    "author": "pictures Jettcom",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:January_Pohang_Korea_-_Master_Asia_Photography_2015_Yapan_Sea_-_panoramio_(3).jpg",
+    "title": "January Pohang Korea - Master Asia Photography 2015 Yapan Sea - panoramio (3).jpg",
+    "thumb": "/places/photos/yeongildae-beach-t.webp"
+   },
+   {
+    "src": "/places/photos/yeongildae-beach-2.webp",
+    "w": 800,
+    "h": 601,
+    "author": "pictures Jettcom",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:January_Pohang_Korea_-_Master_Asia_Photography_2015_Yapan_Sea_-_panoramio_(6).jpg",
+    "title": "January Pohang Korea - Master Asia Photography 2015 Yapan Sea - panoramio (6).jpg"
+   },
+   {
+    "src": "/places/photos/yeongildae-beach-3.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Choi2451",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Yeongildae_Beach_at_night_on_March_2nd,_2019.jpg",
+    "title": "Yeongildae Beach at night on March 2nd, 2019.jpg"
+   }
+  ],
+  "gimcheon-sports-town": [
+   {
+    "src": "/places/photos/gimcheon-sports-town-1.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Haena96",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Gimcheon_Stadium_interior.jpg",
+    "title": "Gimcheon Stadium interior.jpg",
+    "thumb": "/places/photos/gimcheon-sports-town-t.webp"
+   }
+  ],
+  "jinju-namgang": [
+   {
+    "src": "/places/photos/jinju-namgang-1.webp",
+    "w": 800,
+    "h": 467,
+    "author": "Bernard Gagnon",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:View_of_Jinju_01.jpg",
+    "title": "View of Jinju 01.jpg",
+    "thumb": "/places/photos/jinju-namgang-t.webp"
+   },
+   {
+    "src": "/places/photos/jinju-namgang-2.webp",
+    "w": 800,
+    "h": 479,
+    "author": "Bernard Gagnon",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:View_of_Jinju_02.jpg",
+    "title": "View of Jinju 02.jpg"
+   }
+  ],
+  "yeonji-park": [
+   {
+    "src": "/places/photos/yeonji-park-1.webp",
+    "w": 800,
+    "h": 533,
+    "author": "Minseong Kim",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Yeonji_Park,_Gimhae,_Gyeongsangnam-do.jpg",
+    "title": "Yeonji Park, Gimhae, Gyeongsangnam-do.jpg",
+    "thumb": "/places/photos/yeonji-park-t.webp"
+   }
+  ],
+  "haebancheon": [
+   {
+    "src": "/places/photos/haebancheon-1.webp",
+    "w": 800,
+    "h": 451,
+    "author": "Amk236236",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Gimhae_Ecological_Waters.jpg",
+    "title": "Gimhae Ecological Waters.jpg",
+    "thumb": "/places/photos/haebancheon-t.webp"
+   },
+   {
+    "src": "/places/photos/haebancheon-2.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Prime number",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Haebancheon,_Gimhae,_2015-01-04.jpg",
+    "title": "Haebancheon, Gimhae, 2015-01-04.jpg"
+   }
+  ],
+  "yi-sunsin-park": [
+   {
+    "src": "/places/photos/yi-sunsin-park-1.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Grampus",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Yi_Sun-Sin_Park_02.JPG",
+    "title": "Yi Sun-Sin Park 02.JPG",
+    "thumb": "/places/photos/yi-sunsin-park-t.webp"
+   },
+   {
+    "src": "/places/photos/yi-sunsin-park-2.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Grampus",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Yi_Sun-Sin_Park_01.JPG",
+    "title": "Yi Sun-Sin Park 01.JPG"
+   }
+  ],
+  "miryanggang": [
+   {
+    "src": "/places/photos/miryanggang-1.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Visviva",
+    "license": "Public Domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/Commons:Public_domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Miryang_river_island.jpg",
+    "title": "Miryang river island.jpg",
+    "thumb": "/places/photos/miryanggang-t.webp"
+   },
+   {
+    "src": "/places/photos/miryanggang-2.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Visviva",
+    "license": "Public Domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/Commons:Public_domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Miryang_river_ampitheater.jpg",
+    "title": "Miryang river ampitheater.jpg"
+   }
+  ],
+  "jeju-stadium": [
+   {
+    "src": "/places/photos/jeju-stadium-1.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Waka77",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Jeju_Sports_Complex_1.JPG",
+    "title": "Jeju Sports Complex 1.JPG",
+    "thumb": "/places/photos/jeju-stadium-t.webp"
+   }
+  ],
+  "seogwipo-worldcup": [
+   {
+    "src": "/places/photos/seogwipo-worldcup-1.webp",
+    "w": 800,
+    "h": 512,
+    "author": "Dan820526",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Jejuwcstadium.jpg",
+    "title": "Jejuwcstadium.jpg",
+    "thumb": "/places/photos/seogwipo-worldcup-t.webp"
+   }
+  ],
+  "olle-7": [
+   {
+    "src": "/places/photos/olle-7-1.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Sgroey",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Oedolgae_jeju_korea_7.jpg",
+    "title": "Oedolgae jeju korea 7.jpg",
+    "thumb": "/places/photos/olle-7-t.webp"
+   }
+  ],
+  "hamdeok-beach": [
+   {
+    "src": "/places/photos/hamdeok-beach-1.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Hong Da Hyeon",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Hamdeok_Beach.jpg",
+    "title": "Hamdeok Beach.jpg",
+    "thumb": "/places/photos/hamdeok-beach-t.webp"
+   },
+   {
+    "src": "/places/photos/hamdeok-beach-2.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Thddbwnd",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Jeju_Hamdeok_Beach_2.jpg",
+    "title": "Jeju Hamdeok Beach 2.jpg"
+   },
+   {
+    "src": "/places/photos/hamdeok-beach-3.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Thddbwnd",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Jeju_Hamdeok_Beach.jpg",
+    "title": "Jeju Hamdeok Beach.jpg"
+   }
+  ],
+  "sohn-kee-chung-park-track": [
+   {
+    "src": "/places/photos/sohn-kee-chung-park-track-1.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Seefooddiet",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Sohn_Kee-chung_Park_01.jpg",
+    "title": "Sohn Kee-chung Park 01.jpg",
+    "thumb": "/places/photos/sohn-kee-chung-park-track-t.webp"
+   }
+  ],
+  "daejeo-eco-park": [
+   {
+    "src": "/places/photos/daejeo-eco-park-1.webp",
+    "w": 800,
+    "h": 533,
+    "author": "Appleysj",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Daejeo_Ecological_Park.jpg",
+    "title": "Daejeo Ecological Park.jpg",
+    "thumb": "/places/photos/daejeo-eco-park-t.webp"
+   }
+  ],
+  "busan-childrens-grand-park": [
+   {
+    "src": "/places/photos/busan-childrens-grand-park-1.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Tmd5488",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%84%B1%EC%A7%80%EA%B3%A1%EC%A7%80.jpg",
+    "title": "성지곡지.jpg",
+    "thumb": "/places/photos/busan-childrens-grand-park-t.webp"
+   }
+  ],
+  "hwangnyeongsan": [
+   {
+    "src": "/places/photos/hwangnyeongsan-1.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Dionitius Jonathan",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Cherry_Blossoms_Path_on_Hwangnyeongsan_Mountain_(%ED%99%A9%EB%A0%B9%EC%82%B0).jpg",
+    "title": "Cherry Blossoms Path on Hwangnyeongsan Mountain (황령산).jpg",
+    "thumb": "/places/photos/hwangnyeongsan-t.webp"
+   }
+  ],
+  "gudeok-stadium-track": [
+   {
+    "src": "/places/photos/gudeok-stadium-track-1.webp",
+    "w": 800,
+    "h": 600,
+    "author": "WAKA77",
+    "license": "Public Domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/Commons:Public_domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Gudeok_Stadium_3.JPG",
+    "title": "Gudeok Stadium 3.JPG",
+    "thumb": "/places/photos/gudeok-stadium-track-t.webp"
+   },
+   {
+    "src": "/places/photos/gudeok-stadium-track-2.webp",
+    "w": 800,
+    "h": 600,
+    "author": "WAKA77",
+    "license": "Public Domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/Commons:Public_domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Gudeok_Stadium_2.JPG",
+    "title": "Gudeok Stadium 2.JPG"
+   }
+  ],
+  "bongmu-park-dansanji": [
+   {
+    "src": "/places/photos/bongmu-park-dansanji-1.webp",
+    "w": 800,
+    "h": 374,
+    "author": "Daegu City Official",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:%EB%B4%89%EB%AC%B4%EA%B3%B5%EC%9B%90.jpg",
+    "title": "봉무공원.jpg",
+    "thumb": "/places/photos/bongmu-park-dansanji-t.webp"
+   }
+  ],
+  "gyeyangsan-fortress-trail": [
+   {
+    "src": "/places/photos/gyeyangsan-fortress-trail-1.webp",
+    "w": 800,
+    "h": 450,
+    "author": "Jjw",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:20260607_Gyeyang_Sanseong_01.jpg",
+    "title": "20260607 Gyeyang Sanseong 01.jpg",
+    "thumb": "/places/photos/gyeyangsan-fortress-trail-t.webp"
+   },
+   {
+    "src": "/places/photos/gyeyangsan-fortress-trail-2.webp",
+    "w": 800,
+    "h": 450,
+    "author": "Jjw",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:20260607_Gyeyang_Sanseong_22.jpg",
+    "title": "20260607 Gyeyang Sanseong 22.jpg"
+   },
+   {
+    "src": "/places/photos/gyeyangsan-fortress-trail-3.webp",
+    "w": 800,
+    "h": 450,
+    "author": "Jjw",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:20260607_Gyeyang_Sanseong_25.jpg",
+    "title": "20260607 Gyeyang Sanseong 25.jpg"
+   }
+  ],
+  "wolpyeong-park": [
+   {
+    "src": "/places/photos/wolpyeong-park-1.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Ryuch",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Streams_in_Wolpyeong_Park.JPG",
+    "title": "Streams in Wolpyeong Park.JPG",
+    "thumb": "/places/photos/wolpyeong-park-t.webp"
+   }
+  ],
+  "jangtaesan-recreation-forest": [
+   {
+    "src": "/places/photos/jangtaesan-recreation-forest-1.webp",
+    "w": 800,
+    "h": 450,
+    "author": "김광인",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%9E%A5%ED%83%9C%EC%82%B0_%EB%A9%94%ED%83%80%EC%84%B8%EC%BD%B0%EC%9D%B4%EC%96%B4%EA%B8%B8.png",
+    "title": "장태산 메타세콰이어길.png",
+    "thumb": "/places/photos/jangtaesan-recreation-forest-t.webp"
+   }
+  ],
+  "namhansanseong-trail": [
+   {
+    "src": "/places/photos/namhansanseong-trail-1.webp",
+    "w": 800,
+    "h": 534,
+    "author": "메탈(bae6607)",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Namhansanseong_branchwall.jpg",
+    "title": "Namhansanseong branchwall.jpg",
+    "thumb": "/places/photos/namhansanseong-trail-t.webp"
+   },
+   {
+    "src": "/places/photos/namhansanseong-trail-2.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Arne Hückelheim",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Namhanssanseong.JPG",
+    "title": "Namhanssanseong.JPG"
+   }
+  ],
+  "manseok-park": [
+   {
+    "src": "/places/photos/manseok-park-1.webp",
+    "w": 800,
+    "h": 600,
+    "author": "kepper",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:%EB%A7%8C%EC%84%9D%EA%B3%B5%EC%9B%90_%ED%95%9C_%EB%B0%94%ED%80%B4_(2020.09.20)_03.jpg",
+    "title": "만석공원 한 바퀴 (2020.09.20) 03.jpg",
+    "thumb": "/places/photos/manseok-park-t.webp"
+   },
+   {
+    "src": "/places/photos/manseok-park-2.webp",
+    "w": 800,
+    "h": 600,
+    "author": "kepper",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:%EB%A7%8C%EC%84%9D%EA%B3%B5%EC%9B%90_%ED%95%9C_%EB%B0%94%ED%80%B4_(2020.09.20)_02.jpg",
+    "title": "만석공원 한 바퀴 (2020.09.20) 02.jpg"
+   }
+  ],
+  "anyang-stadium-track": [
+   {
+    "src": "/places/photos/anyang-stadium-track-1.webp",
+    "w": 800,
+    "h": 450,
+    "author": "고려",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Anyang_Stadium.jpg",
+    "title": "Anyang Stadium.jpg",
+    "thumb": "/places/photos/anyang-stadium-track-t.webp"
+   }
+  ],
+  "wangsong-lake": [
+   {
+    "src": "/places/photos/wangsong-lake-1.webp",
+    "w": 800,
+    "h": 378,
+    "author": "Aspere",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:230814_%EC%99%95%EC%86%A1%ED%98%B8%EC%88%98_3.jpg",
+    "title": "230814 왕송호수 3.jpg",
+    "thumb": "/places/photos/wangsong-lake-t.webp"
+   },
+   {
+    "src": "/places/photos/wangsong-lake-2.webp",
+    "w": 800,
+    "h": 379,
+    "author": "Aspere",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:230814_%EC%99%95%EC%86%A1%ED%98%B8%EC%88%98_2.jpg",
+    "title": "230814 왕송호수 2.jpg"
+   }
+  ],
+  "gangneung-stadium-track": [
+   {
+    "src": "/places/photos/gangneung-stadium-track-1.webp",
+    "w": 800,
+    "h": 449,
+    "author": "Arne Müseler / arne-mueseler.com",
+    "license": "CC BY-SA 3.0 de",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/",
+    "page": "https://commons.wikimedia.org/wiki/File:Gangneung_Stadium.jpg",
+    "title": "Gangneung Stadium.jpg",
+    "thumb": "/places/photos/gangneung-stadium-track-t.webp"
+   },
+   {
+    "src": "/places/photos/gangneung-stadium-track-2.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Haena96",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Gangneung_Stadium_from_away_end.jpg",
+    "title": "Gangneung Stadium from away end.jpg"
+   },
+   {
+    "src": "/places/photos/gangneung-stadium-track-3.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Slfsp3645",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Gangneung_Stadium2.jpg",
+    "title": "Gangneung Stadium2.jpg"
+   }
+  ],
+  "wonju-maeji-lake-trail": [
+   {
+    "src": "/places/photos/wonju-maeji-lake-trail-1.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Choi Kwang-mo",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:2020-08-17_things_places_in_south_korea_IMG_0589.jpg",
+    "title": "2020-08-17 things places in south korea IMG 0589.jpg",
+    "thumb": "/places/photos/wonju-maeji-lake-trail-t.webp"
+   }
+  ],
+  "wolmyeong-park": [
+   {
+    "src": "/places/photos/wolmyeong-park-1.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Kimhs5400",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Wolmyeongparktw.jpg",
+    "title": "Wolmyeongparktw.jpg",
+    "thumb": "/places/photos/wolmyeong-park-t.webp"
+   }
+  ],
+  "suwan-lake-park": [
+   {
+    "src": "/places/photos/suwan-lake-park-1.webp",
+    "w": 800,
+    "h": 597,
+    "author": "이명민",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:%EA%B4%91%EC%A3%BC_%EA%B4%91%EC%82%B0%EA%B5%AC_%EC%88%98%EC%99%84%EB%8F%99_%ED%98%B8%EC%88%98%EA%B3%B5%EC%9B%90_-_panoramio_-_%EC%9D%B4%EB%AA%85%EB%AF%BC_(Collapsar_NM._L%E2%80%A6.jpg",
+    "title": "광주 광산구 수완동 호수공원 - panoramio - 이명민 (Collapsar NM. L….jpg",
+    "thumb": "/places/photos/suwan-lake-park-t.webp"
+   },
+   {
+    "src": "/places/photos/suwan-lake-park-2.webp",
+    "w": 800,
+    "h": 597,
+    "author": "이명민",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:%EA%B4%91%EC%A3%BC_%EA%B4%91%EC%82%B0%EA%B5%AC_%EC%88%98%EC%99%84%EB%8F%99_%ED%98%B8%EC%88%98%EA%B3%B5%EC%9B%90_-_panoramio.jpg",
+    "title": "광주 광산구 수완동 호수공원 - panoramio.jpg"
+   }
+  ],
+  "hwanho-park": [
+   {
+    "src": "/places/photos/hwanho-park-1.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Bykim2012",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:%ED%8F%AC%ED%95%AD_%EC%8A%A4%ED%8E%98%EC%9D%B4%EC%8A%A4%EC%9B%8C%ED%81%AC%EB%A5%BC_%EC%98%86%EC%97%90%EC%84%9C_%EC%98%AC%EB%A0%A4%EB%8B%A4_%EB%B3%B8_%EB%AA%A8%EC%8A%B5.jpg",
+    "title": "포항 스페이스워크를 옆에서 올려다 본 모습.jpg",
+    "thumb": "/places/photos/hwanho-park-t.webp"
+   }
+  ],
+  "yangsan-stadium-track": [
+   {
+    "src": "/places/photos/yangsan-stadium-track-1.webp",
+    "w": 800,
+    "h": 533,
+    "author": "Nt",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Yangsan_Stadium_5.jpg",
+    "title": "Yangsan Stadium 5.jpg",
+    "thumb": "/places/photos/yangsan-stadium-track-t.webp"
+   },
+   {
+    "src": "/places/photos/yangsan-stadium-track-2.webp",
+    "w": 800,
+    "h": 533,
+    "author": "Nt",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Yangsan_Stadium_4.jpg",
+    "title": "Yangsan Stadium 4.jpg"
+   }
+  ],
+  "sammaebong-park": [
+   {
+    "src": "/places/photos/sammaebong-park-1.webp",
+    "w": 800,
+    "h": 600,
+    "author": "Grapesurgeon",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Sammaebong_05.jpg",
+    "title": "Sammaebong 05.jpg",
+    "thumb": "/places/photos/sammaebong-park-t.webp"
+   }
+  ]
+ }
+}
