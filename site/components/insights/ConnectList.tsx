@@ -27,7 +27,7 @@ function Items({ kind }: { kind: Exclude<DeviceKind, "robom"> }) {
       <p className="ins-ith"><b>가져오는 항목</b><span className="ins-lgd"><i data-a="yes" aria-hidden="true" />있음<i data-a="no" aria-hidden="true" />없음</span></p>
       <ul className="ins-ig">
         {METRIC_ITEMS.map((item) => (
-          <li key={item.key} data-a={row[item.key]}><i aria-hidden="true" />{item.label}<span className="sr-only"> · {MARK[row[item.key]]}</span></li>
+          <li key={item.key} data-a={row[item.key]}><i role="img" aria-label={MARK[row[item.key]]} />{item.label}</li>
         ))}
       </ul>
     </div>
@@ -84,7 +84,7 @@ export function ConnectList({ onQr }: { onQr: (title: string, where: string) => 
           actions = <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => toast("아이폰 앱 준비 중")}>아이폰 앱 나오면 알림 받기</button>;
         }
         return (
-          <li key={kind} className="st-conn ins-conn" data-on={on || undefined}>
+          <li key={kind} className="st-conn" data-ins="conn" data-on={on || undefined}>
             <span className="st-conn-ic"><Icon d={ICONS[kind]} /></span>
             <div className="st-row-t">
               <b>{DEVICE_NAMES[kind]}</b>

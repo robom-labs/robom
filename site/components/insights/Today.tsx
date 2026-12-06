@@ -34,13 +34,12 @@ export function ReadinessLine({ session }: { session: { kind: string; title: str
   const parts = r.parts.map((p) => (p.key === "sleep" ? `잠 ${Math.floor(p.value / 60)}시간 ${Math.round(p.value % 60)}분` : p.key === "hr" ? `${r.hrKind} ${Math.round(p.value)}` : `HRV ${Math.round(p.value)}`)).join(" · ");
   const tryIt = () => { if (openInsightTaste("readiness")) toast(`사전 체험 1번 사용 · 남은 ${Math.max(0, left - 1)}/${TASTE_LIMIT}`); };
   return (
-    <div className="ins-rdl" data-tone={open ? TONE[r.level] : undefined}>
+    <div className="ins-rdl" data-tone={open ? TONE[r.level] : undefined} role={open ? undefined : "group"} aria-label={open ? undefined : "오늘 준비도 · 프리미엄 전용"}>
       {open ? (
         <p><b>{text}</b><small>{parts} · {r.basis}</small></p>
       ) : (
         <>
           <p aria-hidden="true" className="ins-blur"><b>{text}</b></p>
-          <span className="sr-only">오늘 준비도 · 프리미엄 전용</span>
           {left > 0 ? <button type="button" className="ui-btn ui-btn--light ui-btn--sm" onClick={tryIt}>준비도 · 사전 체험하기 (남은 {left}/{TASTE_LIMIT})</button> : <span className="ui-pchip">프리미엄</span>}
         </>
       )}

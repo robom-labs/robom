@@ -5,7 +5,7 @@
 // 케이던스·고도·달린 길은 로봄 앱(휴대폰)으로 함께 달린 기록에만 있다. HRV·안정 시 심박·러닝 다이내믹스·파워는 없다.
 // 하루 자료는 수면 시간과 잠잘 때 가장 낮은 심박, VO2max(워치로 달린 날), 산소포화도, 체중.
 // 로그인한 사람은 s4-live 의 자료 층이 같은 모양(InsightsSource)을 채운다.
-import { DAILY_KM, LOG_RUNS, SHOES, dayOf, splitsOf, toSec, type RunEntry, type RunType } from "./log";
+import { DAILY_KM, LOG_RUNS, SHOES, dayOf, getRunDetail, splitsOf, toSec, type RunEntry, type RunType } from "./log";
 import { previewRunner } from "./preview-runner";
 import type { DailyHealth, DeviceKind, InsightsSource, RunKind, RunMetrics } from "@/lib/insights/types";
 import { dayNumber, isoOfDay, weekdayIndex } from "@/lib/insights/stats";
@@ -43,7 +43,7 @@ function fromLog(r: RunEntry): RunMetrics {
   const splits = splitsOf(r);
   return {
     id: r.id, date: r.date, kind: KIND_OF[r.type], km: r.km, sec: toSec(r.time), device: DEVICE_OF[r.src], shoe: r.shoe,
-    hrAvg: r.hr, hrMax: r.hr == null ? null : Math.max(...splits.map((s) => s.hr ?? 0), r.hr + 8),
+    hrAvg: r.hr, hrMax: r.hr == null ? null : (r.detail ? getRunDetail(r.detail)?.hrMax : null) ?? Math.max(...splits.map((s) => s.hr ?? 0), r.hr + 8),
     cadence: phone ? r.cad : null, cadenceSource: phone ? "robom" : null, strideM: phone ? +((1000 / (toSec(r.time) / r.km)) * 60 / r.cad).toFixed(2) : null,
     gctMs: null, vertOscCm: null, vertRatio: null, balanceL: null, powerW: null,
     elevGainM: phone ? r.elev : null, ...weatherOf(r.date), effect: null,

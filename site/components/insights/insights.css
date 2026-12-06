@@ -3,8 +3,8 @@
 /* ── 잠금 ── */
 .ins-locked { position: relative; }
 .ins-blur { filter: blur(6px); user-select: none; pointer-events: none; }
-.ins-unlock { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; }
-.ins-unlock .ui-btn { box-shadow: var(--shadow-pop); white-space: nowrap; }
+.ins-unlock { display: flex; justify-content: center; margin-top: 10px; }
+.ins-unlock .ui-btn { white-space: nowrap; }
 .ins-tasting { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 999px; background: var(--green-tint); color: var(--green-ink); font-size: 12px; font-weight: 900; white-space: nowrap; }
 .ins-free { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 999px; background: var(--green-tint); color: var(--green-ink); font-size: 12px; font-weight: 900; white-space: nowrap; }
 .ins-card .ui-card-title, .ins-sub { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
@@ -223,7 +223,7 @@
 .ins-cp-rows .ins-row-v { white-space: nowrap; color: var(--sub); font-size: 13px; }
 .ins-cp-go { margin-top: auto; padding: 12px 14px; border-radius: 16px; background: #faf5f1; }
 .ins-cp-spark { position: relative; height: 44px; }
-.ins-cp-go .ins-unlock { place-items: center end; }
+.ins-cp-go .ins-unlock { margin-top: 6px; }
 
 /* 그래프 더 보기 */
 .ins-mt { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
@@ -257,13 +257,14 @@
 .ins-rd b { font-weight: 900; }
 .ins-rd small { color: var(--sub); font-size: 12px; font-weight: 700; }
 .ins-rd .ui-locked { gap: 6px; }
-.ins-rdl { position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; min-height: 48px; margin-top: 12px; padding: 8px 14px; border-radius: 14px; background: #faf5f1; }
-.ins-rdl[data-tone="mid"] { background: #fff6e0; }
-.ins-rdl[data-tone="low"] { background: var(--coral-tint); }
-.ins-rdl[data-tone="good"] { background: var(--green-tint); }
+.ins-rdl { position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; width: max-content; max-width: 100%; min-height: 48px; margin-top: 14px; padding: 8px 14px 8px 12px; border-radius: 14px; background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); color: inherit; }
+.ins-rdl::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; background: #c3cbd6; }
+.ins-rdl[data-tone="good"]::before { background: var(--green); }
+.ins-rdl[data-tone="mid"]::before { background: var(--gold); }
+.ins-rdl[data-tone="low"]::before { background: var(--coral); }
 .ins-rdl p { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .ins-rdl p b { font-size: 14px; font-weight: 900; word-break: keep-all; }
-.ins-rdl p small { color: var(--sub); font-size: 12.5px; font-weight: 700; word-break: keep-all; }
+.ins-rdl p small { opacity: .8; font-size: 12.5px; font-weight: 700; word-break: keep-all; }
 .ins-rdl .ins-blur { flex: 1 1 auto; }
 .ins-rdl .ui-btn { white-space: nowrap; }
 
@@ -288,9 +289,9 @@
 .ins-myrace { margin: 12px 0 4px; }
 
 /* ── 설정: 기기 줄 · 가져오는 항목 ── */
-.ins-conn { align-items: flex-start; }
-.ins-conn .st-row-v { padding-top: 4px; }
-.ins-conn .st-row-t > small { flex-wrap: wrap; }
+.st-conn[data-ins="conn"] { align-items: flex-start; }
+.st-conn[data-ins="conn"] .st-row-v { padding-top: 4px; }
+.st-conn[data-ins="conn"] .st-row-t > small { flex-wrap: wrap; }
 .ins-conn-via { color: var(--sub); font-size: 12.5px !important; }
 .ins-its { margin-top: 10px; padding: 12px 14px; border-radius: 16px; background: #faf7f4; }
 .ins-ith { display: flex; align-items: center; justify-content: space-between; gap: 12px; }

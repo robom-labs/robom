@@ -103,8 +103,12 @@ function CardioCard({ run }: { run: RunMetrics }) {
         <small>기기 추정 · 이 달리기 뒤</small>
       </div>
       <ul className="ins-rows ins-cp-rows">
-        <li className="ins-row"><span className="ins-row-k">평균 심박</span><span className="ins-row-v">{run.hrAvg != null ? <><b className="num">{run.hrAvg}</b>bpm</> : <span className="ins-na">{NOT_GIVEN}</span>}</span></li>
-        <li className="ins-row"><span className="ins-row-k">최고 심박</span><span className="ins-row-v">{run.hrMax != null ? <><b className="num">{run.hrMax}</b>bpm</> : <span className="ins-na">{NOT_GIVEN}</span>}</span></li>
+        {run.hrAvg != null ? (
+          <>
+            <li className="ins-row"><span className="ins-row-k">평균 심박</span><span className="ins-row-v"><b className="num">{run.hrAvg}</b>bpm</span></li>
+            {run.hrMax != null && <li className="ins-row"><span className="ins-row-k">최고 심박</span><span className="ins-row-v"><b className="num">{run.hrMax}</b>bpm</span></li>}
+          </>
+        ) : <li className="ins-row"><span className="ins-row-k">심박</span><span className="ins-row-v"><span className="ins-na">워치 없이 달림</span></span></li>}
         <li className="ins-row"><span className="ins-row-k">안정 시 심박</span><span className="ins-row-v">{night?.restingHr != null ? <><b className="num">{night.restingHr}</b>bpm</> : <span className="ins-na">{NOT_GIVEN}</span>}</span></li>
         {night?.restingHr == null && night?.sleepHrLow != null && <li className="ins-row"><span className="ins-row-k">잠잘 때 최저 심박<small>갤럭시 기준</small></span><span className="ins-row-v"><b className="num">{night.sleepHrLow}</b>bpm</span></li>}
       </ul>

@@ -25,10 +25,9 @@ export function LockedBody({ id, children, label, className }: { id: string; chi
     if (openInsightTaste(id)) toast(`사전 체험 1번 사용 · 남은 ${Math.max(0, left - 1)}/${TASTE_LIMIT}`);
   };
   return (
-    <div className={["ins-locked", className].filter(Boolean).join(" ")}>
+    <div className={["ins-locked", className].filter(Boolean).join(" ")} role="group" aria-label={`${label} · 프리미엄 전용`}>
       <div className="ins-blur" aria-hidden="true" inert>{children}</div>
       <p className="ins-unlock">
-        <span className="sr-only">{label} · 프리미엄 전용</span>
         {left > 0
           ? <button type="button" className="ui-btn ui-btn--light ui-btn--sm" onClick={tryIt}>{tasteTryLabel(left)}</button>
           : <button type="button" className="ui-btn ui-btn--light ui-btn--sm" onClick={() => toast("사전 체험 3개를 다 썼어요")}>{PREMIUM_NOTIFY}</button>}

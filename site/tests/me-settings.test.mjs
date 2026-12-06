@@ -130,7 +130,10 @@ test("/settings/ 는 목차(알림 먼저)·연결 3줄·표시 저장을 갖춘
   assert.equal(rows.length, 3, "연결 3줄");
   assert.deepEqual(rows.map((row) => text(row).match(/(갤럭시 워치 · 삼성 헬스|가민|애플워치)/)[1]), ["갤럭시 워치 · 삼성 헬스", "가민", "애플워치"]);
   for (const row of rows) assert.equal(count(row, "<button"), 1, "줄마다 버튼 하나");
-  assert.equal(count(connect, ">앱에서 연결하기</button>"), 2);
+  // 기기마다 연결 흐름(MASTER_PLAN §17-6): 갤럭시는 연결됨 · 지금 가져오기, 가민은 승인 대기 · 오픈하면 알림, 줄마다 가져오는 항목
+  assert.equal(count(connect, ">지금 가져오기</button>"), 1);
+  assert.equal(count(connect, ">오픈하면 알림 받기</button>"), 1);
+  assert.equal(count(text(connect), "가져오는 항목"), 3);
   assert.equal(count(connect, ">아이폰 앱 나오면 알림 받기</button>"), 1);
   for (const other of ["스트라바", "코로스", "순토", "폴라", "픽셀 워치"]) assert.ok(!connect.includes(other), other);
   assert.ok(!connect.includes("ui-btn--primary"), "연결 칸은 코랄 없음");
