@@ -53,7 +53,7 @@
 .sky-chip .num { font-size: 20px; line-height: 1; }
 
 /* 게이지 */
-.sky-gauge { position: relative; width: 340px; max-width: 100%; aspect-ratio: 340 / 196; }
+.sky-gauge { position: relative; width: 340px; max-width: 100%; aspect-ratio: 340 / 196; container-type: inline-size; }
 .sky-gauge svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .sky-gauge .trk { fill: none; stroke: var(--trk); stroke-width: 13; stroke-linecap: round; }
 .sky-gauge .prg { fill: none; stroke-width: 13; stroke-linecap: round; }
@@ -63,7 +63,7 @@
 .sky-gin { position: absolute; left: 20%; right: 20%; top: 31%; display: flex; flex-direction: column; align-items: center; }
 .sky-gin .k { font-size: 13px; font-weight: 700; color: var(--tx2); letter-spacing: -.02em; }
 .sky-gin .sc { display: flex; align-items: flex-end; gap: 3px; margin-top: 2px; }
-.sky-gin .n { font-size: 104px; line-height: 1; letter-spacing: -.03em; color: var(--tx); }
+.sky-gin .n { font-size: clamp(64px, 30cqw, 104px); line-height: 1; letter-spacing: -.03em; color: var(--tx); }
 .sky-gin .sc b { font-size: 22px; font-weight: 900; margin-bottom: 5px; }
 .sky-grade { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 13px 0 11px; border-radius: 999px; font-size: 15px; font-weight: 900; white-space: nowrap; box-shadow: 0 2px 8px rgba(29, 48, 71, .1); }
 .sky-grade i { width: 7px; height: 7px; border-radius: 50%; }

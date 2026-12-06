@@ -364,7 +364,6 @@
 .ld-sc-rain[data-wet] { background: #eaf1ff; color: #1f4fb8; }
 .ld-sc-now { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 16px; }
 .ld-sc-now .sky-gauge { width: min(300px, 100%); }
-.ld-sc-now .sky-gin .n { font-size: 96px; }
 .ld-sc-side { display: grid; justify-items: start; gap: 8px; }
 .ld-sc-temp { display: flex; align-items: center; gap: 8px; color: var(--tx); }
 .ld-sc-temp .num { font-size: 40px; }
@@ -397,7 +396,6 @@
   .ld-score { padding: 16px 14px 12px; border-radius: 24px; }
   .ld-sc-now { grid-template-columns: 1fr; justify-items: center; }
   .ld-sc-side { justify-items: center; text-align: center; }
-  .ld-sc-now .sky-gin .n { font-size: 84px; }
   .ld-score .ld-region, .ld-score .ld-region-box { width: 100%; }
   .ld-score-line .ui-btn { width: 100%; min-height: 48px; }
   .ld-life { padding: 14px 16px; }

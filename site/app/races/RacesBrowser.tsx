@@ -235,7 +235,7 @@ export function RacesBrowser({ rows, asOf }: { rows: RaceRow[]; asOf: string }) 
               ))}
             </div>
             <div className="rc-cal-foot">
-              <p className="rc-legend" aria-hidden="true"><span className="lg-n"><b>3</b>대회 수</span><span className="lg-dot" data-k="today">오늘 열림</span><span className="lg-dot" data-k="open">접수 중</span><span className="lg-dot" data-k="soon">접수 예정</span><span className="lg-dot" data-k="closing">마감 임박</span><span className="lg-dot" data-k="ended">끝</span><span className="lg-today">오늘</span></p>
+              <p className="rc-legend" aria-hidden="true"><span className="lg-n"><b>3</b>대회 수</span><span className="rc-lgd" data-k="today">오늘 열림</span><span className="rc-lgd" data-k="open">접수 중</span><span className="rc-lgd" data-k="soon">접수 예정</span><span className="rc-lgd" data-k="closing">마감 임박</span><span className="rc-lgd" data-k="ended">끝</span><span className="lg-today">오늘</span></p>
               <p className="rc-asof">자료 기준일 {formatDay(asOf)}</p>
               <button type="button" className="rc-fold" aria-expanded={!folded} onClick={() => setFolded(!folded)}>{folded ? "달 펼치기" : "주로 접기"}<IconChevronDown size={15} /></button>
             </div>
