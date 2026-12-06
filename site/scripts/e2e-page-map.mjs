@@ -28,12 +28,12 @@ async function axe(page, name) {
 async function open(page, path) {
   const response = await page.goto(`${baseUrl}${path}`, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')].every((link) => link.sheet));
-  await page.waitForFunction(() => { const button = document.querySelector("main button"); return Boolean(button) && Object.keys(button).some((key) => key.startsWith("__react")); });
+  await page.waitForFunction(() => { const node = document.querySelector("main button, main a[href]"); return Boolean(node) && Object.keys(node).some((key) => key.startsWith("__react")); });
   return response;
 }
 const zoomOf = (page, scope = ".pl-map") => page.locator(`${scope} .kmap`).getAttribute("data-zoom").then(Number);
 const modeOf = (page, scope = ".pl-map") => page.locator(`${scope} .kmap`).getAttribute("data-mode");
-const viewBox = (page, scope = ".pl-map") => page.locator(`${scope} .kmap svg`).getAttribute("viewBox");
+const viewBox = (page, scope = ".pl-map") => page.locator(`${scope} .kmap > svg`).getAttribute("viewBox");
 /** 배율이 바뀔 때까지(지도 움직임은 다음 그림에서 보인다). */
 async function zoomChanged(page, before, scope = ".pl-map", dir = 1) {
   await page.waitForFunction(([sel, z, d]) => { const now = Number(document.querySelector(`${sel} .kmap`)?.getAttribute("data-zoom")); return d > 0 ? now > z + 0.3 : now < z - 0.3; }, [scope, before, dir], { timeout: 5000 });
@@ -72,7 +72,7 @@ try {
     assert.deepEqual(await page.locator(".pl-kinds .ui-chip").evaluateAll((chips) => chips.map((chip) => chip.childNodes[1]?.textContent?.trim())), ["트랙", "강변·바다", "공원", "호수", "언덕", "숲길", "실내"]);
 
     // 휠: 커서 자리(서울 쪽)를 중심으로 당김
-    const box = await page.locator(".pl-map .kmap svg").boundingBox();
+    const box = await page.locator(".pl-map .kmap > svg").boundingBox();
     const seoul = await page.locator('.pl-map .kmap-pin[data-kind="bubble"]').first().boundingBox();
     await page.mouse.move(seoul.x + seoul.width / 2, seoul.y + seoul.height / 2);
     const scrollBefore = await page.evaluate(() => window.scrollY);
@@ -103,19 +103,23 @@ try {
     const z4 = await zoomChanged(page, z3);
     await page.locator('.pl-map .mapux-btn[aria-label="축소"]').click();
     const z5 = await zoomChanged(page, z4, ".pl-map", -1);
-    await page.locator(".pl-map .kmap svg").focus();
+    await page.locator(".pl-map .kmap > svg").focus();
     await page.keyboard.press("+");
     const z6 = await zoomChanged(page, z5);
     const vb6 = await viewBox(page);
     await page.keyboard.press("ArrowRight");
-    await page.waitForFunction(([v]) => document.querySelector(".pl-map .kmap svg")?.getAttribute("viewBox") !== v, [vb6]);
-    assert.ok(z6 >= 13, `가까이(${z6})`);
+    await page.waitForFunction(([v]) => document.querySelector(".pl-map .kmap > svg")?.getAttribute("viewBox") !== v, [vb6]);
+    // 두 번 더 휠 → 동네 배율(13~)
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    for (let i = 0; i < 2; i += 1) { await page.mouse.wheel(0, -100); await page.waitForTimeout(60); }
+    const z7 = await zoomChanged(page, z6);
+    assert.ok(z7 >= 13, `가까이(${z7})`);
     assert.ok(["pins", "labels"].includes(await modeOf(page)), "13배율~: 핀 하나하나");
 
     // 목록이 지도 안으로 따라 바뀜, 주소에 자리 저장
     await page.waitForFunction((n) => Number(document.querySelector(".pl-count .num")?.textContent) < n, all);
-    await page.waitForFunction(() => /[?&]c=[\d.]+,[\d.]+&z=[\d.]+/.test(window.location.search));
     const saved = await zoomOf(page);
+    await page.waitForFunction((z) => { const m = /[?&]c=[\d.]+,[\d.]+&z=([\d.]+)/.exec(window.location.search); return Boolean(m) && Math.abs(Number(m[1]) - z) < 0.1; }, saved);
     await page.screenshot({ path: resolve(outputDir, "places-zoomed-1440.png") });
     await page.reload({ waitUntil: "domcontentloaded" });
     await page.waitForFunction((z) => Math.abs(Number(document.querySelector(".pl-map .kmap")?.getAttribute("data-zoom")) - z) < 0.3, saved, { timeout: 8000 });
@@ -152,7 +156,7 @@ try {
     await page.locator(scope).scrollIntoViewIfNeeded();
     await page.waitForSelector(`${scope} .kmap[data-zoom]`);
     await page.evaluate(() => window.scrollBy(0, -200));
-    const box = await page.locator(`${scope} .kmap svg`).boundingBox();
+    const box = await page.locator(`${scope} .kmap > svg`).boundingBox();
     const z0 = await zoomOf(page, scope);
     const y0 = await page.evaluate(() => window.scrollY);
     await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.5);
@@ -163,7 +167,7 @@ try {
     assert.equal(await zoomOf(page, scope), z0, "그냥 휠은 지도를 당기지 않음");
     await page.waitForFunction((sel) => !document.querySelector(`${sel} .mapux-hint`)?.hasAttribute("data-on"), scope, { timeout: 3000 });
     // Ctrl+휠(맥이 아닌 브라우저 기준) → 확대, 쪽은 그대로
-    const box2 = await page.locator(`${scope} .kmap svg`).boundingBox();
+    const box2 = await page.locator(`${scope} .kmap > svg`).boundingBox();
     await page.mouse.move(box2.x + box2.width * 0.6, box2.y + box2.height * 0.5);
     const y1 = await page.evaluate(() => window.scrollY);
     await page.keyboard.down("Control");

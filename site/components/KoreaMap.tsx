@@ -176,6 +176,8 @@ export function KoreaMap({
     const k = kWant ?? Math.min(roomW / Math.max(b.x1 - b.x0, 1), roomH / Math.max(b.y1 - b.y0, 1), kCap);
     const w = size.w / k;
     const h = size.h / k;
+    // 정한 자리(view)는 상자 가운데 그대로(주소에 저장한 자리가 새로고침마다 밀리지 않게), 범위 맞추기는 덮는 칸을 비켜서.
+    if (kWant) return { x: cx - w / 2, y: cy - h / 2, w, h, k };
     return { x: cx - (padLeft - padRight) / (2 * k) - w / 2, y: cy - (padTop - padBottom) / (2 * k) - h / 2, w, h, k };
     // frameKey 로 frame·fit 이 바뀐 때를 안다(frame 객체가 새로 만들어져도 key 가 같으면 다시 맞추지 않는다).
     // eslint-disable-next-line react-hooks/exhaustive-deps

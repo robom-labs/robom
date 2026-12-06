@@ -302,11 +302,9 @@ export function WebMap({
     const current = frameRef.current;
     const pad = padRef.current;
     if (current.view) {
+      // 정한 자리는 지도 가운데 그대로(주소에 저장한 자리가 새로고침마다 밀리지 않게).
       map.setZoom(current.view.zoom);
       map.setCenter(new maps.LatLng(current.view.lat, current.view.lng));
-      const dx = (pad.padRight - pad.padLeft) / 2;
-      const dy = (pad.padBottom - pad.padTop) / 2;
-      if (dx || dy) map.panBy(new maps.Point(dx, dy));
       return;
     }
     if (current.korea || !current.bounds) { if (rootRef.current) showKorea(maps, map, rootRef.current, pad); return; }
@@ -459,17 +457,30 @@ export function WebMap({
   }, [maps, mapReady, mapType]);
 
   // ── 지도에 더 보기: 누르면 켜고, 멀리서 누르면 그 층이 보이는 배율까지 당긴다 ──
-  const viewNow = state?.view ?? null;
-  const toggleLayer = useCallback((id: LayerId) => {
-    const turningOn = !on.includes(id);
-    setOn((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
-    if (!turningOn || !viewNow) return;
+  // 누른 때의 최신 자리·frame 을 쓴다(지도가 막 움직인 직후에 눌러도 맞게).
+  const latestRef = useRef({ state, baseKey: baseFrame.key });
+  useEffect(() => { latestRef.current = { state, baseKey: baseFrame.key }; });
+  const jumpTo = useCallback((id: LayerId, viewNow: MapView) => {
     const want = layerZoomTarget(id, viewNow.zoom);
     if (want === null) return;
     const pin = pins.find((item) => item.id === selectedId);
     const center = pin ?? viewNow;
-    setJump({ base: baseFrame.key, frame: { key: `layer:${id}:${Date.now()}`, view: { lat: center.lat, lng: center.lng, zoom: want } } });
-  }, [on, viewNow, pins, selectedId, baseFrame.key]);
+    setJump({ base: latestRef.current.baseKey, frame: { key: `layer:${id}:${Date.now()}`, view: { lat: center.lat, lng: center.lng, zoom: want } } });
+  }, [pins, selectedId]);
+  // 지도가 아직 멈추지 않아 자리를 모를 때 누르면, 멈춘 뒤에 당긴다.
+  const [pendingLayer, setPendingLayer] = useState<LayerId | null>(null);
+  const toggleLayer = useCallback((id: LayerId) => {
+    const turningOn = !on.includes(id);
+    setOn((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
+    if (!turningOn) return;
+    const viewNow = latestRef.current.state?.view;
+    if (viewNow) jumpTo(id, viewNow); else setPendingLayer(id);
+  }, [on, jumpTo]);
+  useEffect(() => {
+    if (!pendingLayer || !state) return;
+    jumpTo(pendingLayer, state.view);
+    setPendingLayer(null);
+  }, [pendingLayer, state, jumpTo]);
 
   const onDrawnView = useCallback((next: MapViewState) => { setState(next); onViewRef.current?.(next); }, []);
 
