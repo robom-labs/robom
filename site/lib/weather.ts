@@ -4,7 +4,6 @@
 // Open-Meteo 는 개발용 대체로만 남긴다: NEXT_PUBLIC_WEATHER_DEV_FALLBACK=open-meteo 이고 운영 빌드가 아닐 때만 쓴다(무료판은 비상업용).
 import type { HourWeather } from "./score";
 import { KMA_PROVIDER, WeatherUnavailableError, fetchKmaForecast } from "./weather/kma";
-import { OPEN_METEO_PROVIDER, fetchOpenMeteoHours } from "./weather/open-meteo";
 
 export { WeatherUnavailableError } from "./weather/kma";
 
@@ -13,6 +12,8 @@ export const WEATHER_PROVIDER = KMA_PROVIDER;
 
 /** 개발 서버에서만 켜지는 Open-Meteo 대체. 운영 빌드(NODE_ENV=production)에서는 항상 꺼진다. */
 export const WEATHER_DEV_FALLBACK = process.env.NODE_ENV !== "production" && process.env.NEXT_PUBLIC_WEATHER_DEV_FALLBACK === "open-meteo";
+// 운영 빌드에서는 조건이 false 로 접혀 import() 자체가 빠진다 → 브라우저 묶음에 Open-Meteo 코드·주소가 들어가지 않는다.
+const loadDevFallback = WEATHER_DEV_FALLBACK ? () => import("./weather/open-meteo") : null;
 
 export type WeatherProvider = { name: string; credit: string; url: string; licence: string };
 export type WeatherPoint = { key: string; lat: number; lng: number };
@@ -57,7 +58,8 @@ export async function fetchWeather(point: WeatherPoint): Promise<Weather> {
       // 기상청 파일은 빌드 때 받은 것이라, 받은 시각은 파일의 시각을 쓴다(화면의 "○시 ○분 받음").
       weather = { key: point.key, fetchedAt: file.fetchedAt, hours: file.hours, provider: KMA_PROVIDER };
     } catch (error) {
-      if (!(error instanceof WeatherUnavailableError) || !WEATHER_DEV_FALLBACK) throw error;
+      if (!(error instanceof WeatherUnavailableError) || !loadDevFallback) throw error;
+      const { OPEN_METEO_PROVIDER, fetchOpenMeteoHours } = await loadDevFallback();
       const hours = await fetchOpenMeteoHours(point.lat, point.lng, getJson, controller.signal);
       weather = { key: point.key, fetchedAt: Date.now(), hours, provider: OPEN_METEO_PROVIDER };
     }
