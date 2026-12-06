@@ -217,7 +217,7 @@ function WeekPlan({ monday, dow, todayIso }: { monday: string; dow: number; toda
   const left = daysUntil(mine.date, todayIso);
   const weeks = [
     { label: "이번 주", sub: `${previewRunner.plan.week}주차`, codes: previewRunner.plan2.thisWeek, start: monday },
-    { label: "다음 주", sub: `${previewRunner.plan.week + 1}주차 · 가볍게`, codes: previewRunner.plan2.nextWeek, start: isoPlus(monday, 7) },
+    { label: "다음 주", sub: `${previewRunner.plan.week + 1}주차\n가볍게`, codes: previewRunner.plan2.nextWeek, start: isoPlus(monday, 7) },
   ];
   const doneKm = previewRunner.plan2.thisWeek.slice(0, dow).flatMap((code) => sessionsOf(code).list).reduce((sum, item) => sum + (item.km ?? 0), 0);
   const runsDone = previewRunner.plan2.thisWeek.slice(0, dow).filter((code) => sessionsOf(code).list.some((item) => item.kind !== "rest")).length;
@@ -238,7 +238,7 @@ function WeekPlan({ monday, dow, todayIso }: { monday: string; dow: number; toda
         </div>
         {weeks.map((week, wi) => (
           <div key={week.label} className="td-cal-row" role="row" data-next={wi === 1 || undefined}>
-            <span className="td-cal-wk" role="rowheader"><b>{week.label}</b><small>{week.sub}</small><small>{md(week.start)}~{md(isoPlus(week.start, 6))}</small></span>
+            <span className="td-cal-wk" role="rowheader"><b>{week.label}</b>{week.sub.split("\n").map((line) => <small key={line}>{line}</small>)}<small>{md(week.start)}~{md(isoPlus(week.start, 6))}</small></span>
             {week.codes.map((code, index) => {
               const { adjust, list } = sessionsOf(code);
               const state = wi === 0 ? (index < dow ? "done" : index === dow ? "today" : "plan") : "plan";
@@ -252,7 +252,7 @@ function WeekPlan({ monday, dow, todayIso }: { monday: string; dow: number; toda
                     </span>
                   ))}
                   {state === "today" && <em className="td-now">오늘</em>}
-                  {adjust && <em className="td-adj">조정 제안</em>}
+                  {adjust && <em className="td-adj" title="조정 제안">조정<span className="sr-only"> 제안</span></em>}
                 </span>
               );
             })}

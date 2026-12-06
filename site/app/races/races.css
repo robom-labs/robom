@@ -338,3 +338,16 @@
   .rc-td-bell { width: 56px; }
 }
 @media (max-width: 1099px) { .rc-body { grid-template-columns: minmax(0, 1fr); } }
+
+/* 달력 칸: 이름이 잘리지 않게 이름 대신 대회마다 점 하나(상태 색). 이름은 바로 아래 목록에 다 있다. */
+.rc-cal-num { align-self: flex-start; width: max-content; }
+.rc-cal-dots { display: flex; flex-wrap: wrap; gap: 4px; margin-top: auto; padding-top: 6px; }
+.rc-cal-dots i { width: 8px; height: 8px; border-radius: 50%; background: #9aa7b8; }
+.rc-cal-dots i[data-k="open"] { background: var(--green); }
+.rc-cal-dots i[data-k="closing"] { background: var(--coral); }
+.rc-cal-dots i[data-k="soon"] { background: var(--blue); }
+.rc-cal-dots i[data-k="ended"], .rc-cal-dots i[data-k="closed"] { background: #cfd6df; }
+.rp-map .kmap { min-height: 0; }
+@media (max-width: 1023px) { .rc-cal-dots { display: none; } }
+.rc-legend .lg-open::before, .rc-legend .lg-soon::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+.rc-legend .lg-soon::before { background: var(--blue); }

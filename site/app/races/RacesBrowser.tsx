@@ -199,7 +199,7 @@ export function RacesBrowser({ rows, asOf }: { rows: RaceRow[]; asOf: string }) 
               <h2 id="rc-cal-title">{monthLabel(month)}</h2>
               <button type="button" className="rc-cal-nav" onClick={() => goMonth(addMonth(month, 1))} disabled={month >= lastMonth} aria-label="다음 달"><IconChevronRight size={18} /></button>
               <button type="button" className="rc-cal-this" onClick={() => goMonth(thisMonth)} disabled={month === thisMonth}>이번 달</button>
-              <p className="rc-legend" aria-hidden="true"><span className="lg-n"><b>3</b>대회 수</span><span className="lg-hot">접수 마감 임박</span><span className="lg-today">오늘</span></p>
+              <p className="rc-legend" aria-hidden="true"><span className="lg-n"><b>3</b>대회 수</span><span className="lg-open">접수 중</span><span className="lg-soon">접수 전</span><span className="lg-hot">마감 임박</span><span className="lg-today">오늘</span></p>
             </div>
             <div className="rc-cal-grid" role="grid" aria-label={`${monthLabel(month)} 대회 달력`}>
               <div className="rc-cal-week rc-cal-wds" role="row">{WEEK.map((name, index) => <span key={name} role="columnheader" data-wd={index}>{name}</span>)}</div>
@@ -215,7 +215,7 @@ export function RacesBrowser({ rows, asOf }: { rows: RaceRow[]; asOf: string }) 
                       <>
                         <span className="rc-cal-num" data-wd={col}>{Number(iso.slice(8))}{hot && <i className="rc-hot" />}</span>
                         {here.length > 0 && <b className="rc-cal-count num">{here.length}</b>}
-                        {here.length > 0 && <span className="rc-cal-names">{here.slice(0, 3).map((race) => <small key={race.id} data-hot={race.badge.key === "closing" || undefined}>{race.name.replace(/^\d{4}\s*/, "").replace(/^제\d+회\s*/, "")}</small>)}{here.length > 3 && <small className="more">+{here.length - 3}개</small>}</span>}
+                        {here.length > 0 && <span className="rc-cal-dots" aria-hidden="true" title={here.map((race) => race.name).join("\n")}>{here.slice(0, 6).map((race) => <i key={race.id} data-k={race.badge.key} />)}</span>}
                       </>
                     );
                     return here.length ? (
