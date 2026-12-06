@@ -52,8 +52,9 @@ function LevelCard() {
           <small>다음 테두리<br /><b>Lv.{meLevel.nextFrame}</b> · {meLevel.nextFrame - level}레벨 남음</small>
         </div>
       </div>
-      <div className="row-between me-lv-xp"><span className="ui-meta">Lv.{level + 1}까지 <b>{n(xp.next - xp.now)} XP</b> · {meLevel.toNextKm}km 달리면 올라요</span><span><b className="num">{n(xp.now)}</b> / {n(xp.next)} XP</span></div>
+      <div className="row-between me-lv-xp"><span className="ui-meta">Lv.{level + 1}까지 <b>{n(xp.next - xp.now)} XP</b> · {meLevel.toNextKm}km 남음</span><span><b className="num">{n(xp.now)}</b> / {n(xp.next)} XP</span></div>
       <div className="me-bar me-bar--xp" role="img" aria-label={`XP ${n(xp.now)} / ${n(xp.next)}`}><i style={{ width: `${pct}%` }} /></div>
+      <p className="me-lv-how"><span>XP</span>달리기 · 플랜 지키기 · 배지</p>
       <div className="me-skill">
         <div>
           <small className="ui-label">러닝 실력</small>
@@ -95,7 +96,7 @@ function BestsCard() {
                     <td data-l="언제 · 어디서"><b className="me-bt-date">{row.date}</b><small className="ui-meta">{row.where}</small></td>
                   </>
                 ) : (
-                  <td colSpan={4} className="me-bt-none"><span className="muted">아직 없어요</span> <A className="me-more" href="/train/">풀 완주 훈련 보기<IconChevronRight size={15} /></A></td>
+                  <td colSpan={4} className="me-bt-none"><span className="muted">기록 없음</span> <A className="me-more" href="/train/">풀 완주 훈련 보기<IconChevronRight size={15} /></A></td>
                 )}
               </tr>
             ))}
@@ -118,7 +119,7 @@ function YearCard() {
           <p className="me-year-cap">1월 1일 ~ 오늘</p>
           <h2 className="ui-card-title" id="me-year-title">{meYear.year} 올해 결산</h2>
         </div>
-        <NoticeButton className="ui-btn ui-btn--light ui-btn--sm" message="공유 카드는 새 로봄 앱에서 만들어요">공유 카드 만들기</NoticeButton>
+        <NoticeButton className="ui-btn ui-btn--light ui-btn--sm" message="공유 카드 · 앱에서">공유 카드 만들기</NoticeButton>
       </div>
       <p className="me-year-big"><b className="num">{meYear.km}</b><span>km</span><em>{meYear.compare}</em></p>
       <dl className="me-year-3">
@@ -154,7 +155,7 @@ function ShoesCard() {
               <div className="me-shoe-t">
                 <p className="row-between"><b>{shoe.name}</b><span><b className="num">{shoe.km}</b> / {shoe.max}km</span></p>
                 <div className="me-bar me-bar--shoe"><i style={{ width: `${Math.max(3, pct)}%` }} /></div>
-                <p className="ui-meta">{hot && <span className="me-shoe-hot">바꿀 때가 됐어요</span>}{shoe.use} · {shoe.max - shoe.km}km 더 달릴 수 있어요</p>
+                <p className="ui-meta">{hot && <span className="me-shoe-hot">교체 시기</span>}{shoe.use} · {shoe.max - shoe.km}km 남음</p>
               </div>
             </li>
           );
@@ -178,7 +179,7 @@ function DeviceIcon({ kind }: { kind: "phone" | "watch" | "pc" }) {
 function DevicesCard() {
   return (
     <section className="ui-card me-devs" aria-labelledby="me-devs-title">
-      <div className="me-card-hd"><h2 className="ui-card-title" id="me-devs-title">연결된 기기</h2><span className="ui-meta">기록은 한곳에 모여요</span></div>
+      <div className="me-card-hd"><h2 className="ui-card-title" id="me-devs-title">연결된 기기</h2><span className="ui-meta">기록 한곳에</span></div>
       <ul className="me-dev-list">
         {meDevices.map((device) => (
           <li key={device.name}>
@@ -188,7 +189,7 @@ function DevicesCard() {
           </li>
         ))}
       </ul>
-      <p className="me-foot-line"><span className="ui-meta">새 기기 연결은 앱에서 해요</span><A className="me-more" href="/settings/#connect">기록·연결 설정<IconChevronRight size={15} /></A></p>
+      <p className="me-foot-line"><span className="ui-meta">새 기기 연결 · 앱에서</span><A className="me-more" href="/settings/#connect">기록·연결 설정<IconChevronRight size={15} /></A></p>
     </section>
   );
 }
@@ -200,9 +201,9 @@ function SocialCard() {
       <div className="me-social-who">
         <span className="me-social-ava" aria-hidden="true">{meProfile.nickname.slice(0, 1)}</span>
         <b>{meProfile.nickname}</b>
-        <span className="me-temp" title="러닝 온도"><span className="sr-only">러닝 온도 </span>{meSocial.temperature}°<span aria-hidden="true">·</span>{meSocial.word}</span>
+        <span className="me-temp"><small>러닝 온도</small>{meSocial.temperature}°</span>
       </div>
-      <p className="ui-meta">정모·톡방·러너 프로필에서 보여요 · 최근 30일 {meSocial.recent}</p>
+      <p className="ui-meta">정모·톡방·러너 프로필 · 최근 30일 {meSocial.recent}</p>
       <h3 className="me-sub">받은 칭찬</h3>
       <ul className="me-praise">
         {meSocial.praise.map((item) => <li key={item.text}><span>{item.text}</span><b className="num">{item.n}</b></li>)}
@@ -228,7 +229,7 @@ function LevelRoad() {
   return (
     <details className="ui-card me-road" id="me-level-road">
       <summary>
-        <span className="me-road-t"><b>레벨 길 · XP 얻는 법</b><small>달린 만큼 쌓여요 · 내려가지 않아요</small></span>
+        <span className="me-road-t"><b>레벨 길 · XP 얻는 법</b><small>달리기 · 플랜 지키기 · 배지 · 내려가지 않음</small></span>
         <IconChevronDown size={20} />
       </summary>
       <div className="me-road-body">

@@ -47,6 +47,8 @@ for (const path of ["/me/", "/settings/"]) {
     for (const banned of ["가오픈", "맛보기", "곧 열려요", "무료 체험", "파일 올리기", "1월 오픈"]) assert.ok(!main.includes(banned), `${path}: "${banned}"`);
     assert.equal(count(main, "<h1"), 1, `${path}: h1 하나`);
     assert.doesNotMatch(main, /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u, `${path}: 이모지 아이콘 없음`);
+    // §15-2 명사형: 늘인 설명 문장 없음.
+    for (const sentence of [/입니다/, /할 수 있어요/, /수 있습니다/, /해 드려요/, /알려 드려요/]) assert.doesNotMatch(text(main), sentence, `${path}: ${sentence}`);
   });
 }
 
@@ -60,7 +62,7 @@ test("/me/ 는 위 띠·왼쪽 2/3·오른쪽 1/3·아래 묶음과 보드 숫�
   const prof = text(block(main, '<section class="ui-card me-prof"'));
   for (const word of ["피리", "사전 체험", "새벽 러너", "서울 마포구", "함께한 지 2년 3개월", "대표 배지", "2,416", "352", "18", "/ 38"]) assert.ok(prof.includes(word), `프로필: ${word}`);
   const lv = text(block(main, '<section class="ui-card me-lv"'));
-  for (const word of ["Lv.", "23", "2,340", "/ 2,600 XP", "260 XP", "26km 달리면 올라요", "러닝 실력", "헬스 실력"]) assert.ok(lv.includes(word), `레벨: ${word}`);
+  for (const word of ["Lv.", "23", "2,340", "/ 2,600 XP", "260 XP", "26km 남음", "달리기 · 플랜 지키기 · 배지", "러닝 실력", "헬스 실력"]) assert.ok(lv.includes(word), `레벨: ${word}`);
   // 왼쪽·오른쪽 칸과 순서.
   const left = block(main, '<div class="me-l"');
   const right = block(main, '<div class="me-r"');
@@ -70,7 +72,7 @@ test("/me/ 는 위 띠·왼쪽 2/3·오른쪽 1/3·아래 묶음과 보드 숫�
   const l = text(left);
   for (const word of ["곧 받을 것", "Lv.24", "올해 1,300km", "겨울 200km", "내 목표", "안중근 평화 마라톤", "1:55:00", "배지 모음", "내 최고 기록", "52:10", "누적·연속 주", "주 연속", "올해 결산", "1,284.0"]) assert.ok(l.includes(word), `왼쪽: ${word}`);
   const r = text(right);
-  for (const word of ["겨울 시즌 1", "12.2", "/ 200km", "고른 배지", "새벽 러너", "신발", "588", "/ 600km", "바꿀 때가 됐어요", "연결된 기기", "갤럭시 워치", "모임에서 보이는 나", "38.2°", "공개 범위", "집 주변 300m 가리기"]) assert.ok(r.includes(word), `오른쪽: ${word}`);
+  for (const word of ["겨울 시즌 1", "12.2", "/ 200km", "고른 배지", "새벽 러너", "신발", "588", "/ 600km", "교체 시기", "연결된 기기", "갤럭시 워치", "모임에서 보이는 나", "38.2°", "공개 범위", "집 주변 300m 가리기"]) assert.ok(r.includes(word), `오른쪽: ${word}`);
   // 배지 18/38: SVG 그림 38개(손으로 그린 SVG, 이미지 파일 없음).
   const badges = block(main, '<section class="ui-card me-badges"');
   assert.equal(count(badges, 'class="me-badge"'), 38, "배지 38개");
@@ -83,6 +85,21 @@ test("/me/ 는 위 띠·왼쪽 2/3·오른쪽 1/3·아래 묶음과 보드 숫�
   assert.ok(text(road).includes("XP 얻는 법"));
   assert.ok(main.indexOf("me-road") > main.indexOf('class="me-r"'), "레벨 길은 맨 아래");
   assert.ok(all.includes("내 대회") && all.includes("저장한 장소") && all.includes("계정·설정"), "바로가기");
+});
+
+test("/me/ 내 목표는 가입 질문과 같은 답(목표 1~3개·실력·요일)을 보여 주고 바꾸기가 있다(§15-3)", async () => {
+  const { main } = await page("/me/");
+  const goal = text(block(main, '<section class="ui-card me-goal"'));
+  for (const word of ["목표", "기록 · 대회", "지금 실력", "최근 기록", "달리는 날", "주 4회 · 화목토일", "목표 바꾸기"]) assert.ok(goal.includes(word), `내 목표: ${word}`);
+  const meGoals = await import("../data/me-goals.ts").catch(() => null);
+  if (meGoals) {
+    // 가입(s4-auth data/welcome-plan.ts)과 같은 열쇠.
+    assert.deepEqual(meGoals.GOAL_OPTIONS.map((item) => item.key), ["finish", "record", "health", "diet", "race"]);
+    assert.deepEqual(meGoals.LEVEL_OPTIONS.map((item) => item.key), ["none", "10min", "30min", "recent"]);
+    assert.equal(meGoals.MAX_GOALS, 3);
+    assert.deepEqual(meGoals.toServerShape(meGoals.PREVIEW_ANSWERS), { goals: ["record", "race"], level: "recent", days: [1, 3, 5, 6], race_id: "ahn-jung-geun-peace-marathon" });
+    assert.deepEqual(meGoals.normalizeGoals({ goal: "diet", level: "10min", days: [6, 0, 9] }).goals, ["diet"], "예전 goal 하나도 읽음");
+  }
 });
 
 test("/me/ 레벨과 러닝 온도는 한 줄에 나란히 있지 않다(24판 §7)", async () => {
@@ -125,5 +142,6 @@ test("/settings/ 는 목차(알림 먼저)·연결 3줄·표시 저장을 갖춘
   const premium = text(block(main, '<section class="ui-card st-panel" id="st-premium"'));
   for (const word of ["11,900", "59,900", "99,000", "첫 1,000명 · 그 뒤 129,000원", "결제 후 7일 안 전액 환불", "앱에서 프리미엄 보기", "사전 체험 중"]) assert.ok(premium.includes(word), `프리미엄: ${word}`);
   const leave = text(block(main, '<section class="ui-card st-panel" id="st-leave"'));
-  assert.ok(leave.includes("30일 보관"), "탈퇴 30일 보관");
+  assert.ok(leave.includes("보통 15분 안 삭제"), "탈퇴는 약 15분(MASTER_PLAN §4-13)");
+  assert.ok(!leave.includes("30일 보관"), "옛 30일 보관 문구 없음");
 });

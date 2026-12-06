@@ -86,13 +86,13 @@ function Group({ title, children, aside }: { title: string; children: ReactNode;
   );
 }
 
-const InApp = () => <span className="ui-chip">앱에서 바꿔요</span>;
+const InApp = () => <span className="ui-chip">앱에서 변경</span>;
 
 // ── 기록·연결: 연결 3줄(24판 §6). 웹은 연결이 안 되므로 "앱에서 연결하기"(QR) 보조 버튼, 코랄 없음. ──
 const CONNECTIONS = [
   { key: "galaxy", name: "갤럭시 워치 · 삼성 헬스", via: "헬스 커넥트", on: true, line: "12월 3일 템포런 35분 가져옴", icon: "M8 6.5h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM9 6.5l.8-3.5h4.4l.8 3.5M9 17.5l.8 3.5h4.4l.8-3.5M12 10v2.3l1.4 1" },
-  { key: "garmin", name: "가민", via: "가민 커넥트", on: false, line: "지도·심박·케이던스·구간까지 와요", icon: "M12 20a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15zM12 8.5V12.5l2.5 1.5M9.5 2.5h5" },
-  { key: "apple", name: "애플워치", via: "아이폰 앱", on: false, line: "아이폰 앱이 나오면 연결돼요", icon: "M8.5 7h7a2.5 2.5 0 0 1 2.5 2.5v5A2.5 2.5 0 0 1 15.5 17h-7A2.5 2.5 0 0 1 6 14.5v-5A2.5 2.5 0 0 1 8.5 7zM9.5 7l.6-3.5h3.8l.6 3.5M9.5 17l.6 3.5h3.8l.6-3.5" },
+  { key: "garmin", name: "가민", via: "가민 커넥트", on: false, line: "지도·심박·케이던스·구간", icon: "M12 20a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15zM12 8.5V12.5l2.5 1.5M9.5 2.5h5" },
+  { key: "apple", name: "애플워치", via: "아이폰 앱", on: false, line: "아이폰 앱 준비 중", icon: "M8.5 7h7a2.5 2.5 0 0 1 2.5 2.5v5A2.5 2.5 0 0 1 15.5 17h-7A2.5 2.5 0 0 1 6 14.5v-5A2.5 2.5 0 0 1 8.5 7zM9.5 7l.6-3.5h3.8l.6 3.5M9.5 17l.6 3.5h3.8l.6-3.5" },
 ] as const;
 
 const HR_MAX = 188;
@@ -140,7 +140,7 @@ export function SettingsScreen() {
     const ok = saveDisplayPrefs(current);
     setDraft(null);
     setSaveFailed(!ok);
-    toast(ok ? "저장했어요" : "이 브라우저는 저장을 막아 두었어요 · 이번 화면에서만 바뀌어요");
+    toast(ok ? "저장 완료" : "저장 막힘 · 이번 화면만 적용");
   };
   const zones = useMemo(() => ZONES.map(([name, lo, hi, color], index) => ({ name, color, range: index === 0 ? `~${Math.round(HR_MAX * hi)}` : index === 4 ? `${Math.round(HR_MAX * lo)}~` : `${Math.round(HR_MAX * lo)}~${Math.round(HR_MAX * hi)}` })), []);
 
@@ -188,7 +188,7 @@ export function SettingsScreen() {
             <Group title="로봄 소식">
               <Row title="프리미엄 오픈 알림" sub="오픈 날이 정해지면 2주 전 · 3일 전"><State on /></Row>
               <Row title="소식·혜택" sub="선택 · 새 기능과 할인"><State on={false} /></Row>
-              <Row title="방해 금지 시간" sub="이 시간엔 소리 없이 모아 둬요"><span className="st-val">밤 10시 ~ 아침 7시</span></Row>
+              <Row title="방해 금지 시간" sub="소리 없이 모아 두기"><span className="st-val">밤 10시 ~ 아침 7시</span></Row>
             </Group>
           </Panel>
 
@@ -204,14 +204,14 @@ export function SettingsScreen() {
                   </div>
                   <div className="st-row-v">
                     {item.key === "apple"
-                      ? <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => toast("아이폰 앱 소식은 새 로봄 앱과 robom.kr에서 알려 드려요")}>아이폰 앱 나오면 알림 받기</button>
+                      ? <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => toast("아이폰 앱 준비 중")}>아이폰 앱 나오면 알림 받기</button>
                       : <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => openQr(`${item.name} 연결`, "설정 › 기록·연결")}>앱에서 연결하기</button>}
                   </div>
                 </li>
               ))}
             </Group>
             <div className="st-group">
-              <div className="st-group-hd"><h3>오늘 들어온 기록</h3><span className="ui-meta">갤럭시 워치 + 로봄 하나로 합쳤어요</span></div>
+              <div className="st-group-hd"><h3>오늘 들어온 기록</h3><span className="ui-meta">갤럭시 워치 + 로봄 합침</span></div>
               <div className="st-merged">
                 <svg className="st-merged-map" viewBox="0 0 160 96" aria-hidden="true" focusable="false">
                   <rect width="160" height="96" rx="14" fill="#eef3f6" />
@@ -247,7 +247,7 @@ export function SettingsScreen() {
           <Panel k="account" active={active} title="계정" head={<button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => openQr("앱에서 프로필 고치기", "내 정보 › 프로필 고치기")}>앱에서 고치기</button>}>
             <Group title="로그인">
               <Row title="로그인 방법" sub="2024. 9. 7 가입"><span className="st-val">카카오</span></Row>
-              <Row title="회원 번호"><span className="st-val">앱에서 보여요</span></Row>
+              <Row title="회원 번호"><span className="st-val">앱에서 확인</span></Row>
             </Group>
             <Group title="프로필" aside={<InApp />}>
               <Row title="닉네임"><span className="st-val">{previewRunner.nickname}</span></Row>
@@ -346,7 +346,7 @@ export function SettingsScreen() {
               <Row title="프로필·배지" sub="JSON"><span className="st-val">1개</span></Row>
             </Group>
             <Group title="받는 법">
-              <Row title="메일 링크" sub="링크는 7일 동안 열려요"><span className="st-val">카카오 계정 메일</span></Row>
+              <Row title="메일 링크" sub="링크 7일 유지"><span className="st-val">카카오 계정 메일</span></Row>
             </Group>
             <p className="st-links"><A className="st-link" href="/account/delete/">계정 지우기 안내<IconChevronRight size={15} /></A></p>
           </Panel>
@@ -369,7 +369,7 @@ export function SettingsScreen() {
           <Panel k="leave" active={active} title="로그아웃·탈퇴">
             <ul className="st-rows">
               <Row title="이 브라우저에서 로그아웃" sub="미리 보기 · 로그인 전"><button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" disabled>로그아웃</button></Row>
-              <Row title="탈퇴" sub="30일 보관한 뒤 모두 지워요" tone="danger"><button type="button" className="ui-btn ui-btn--secondary ui-btn--sm st-danger" onClick={() => setLeaveOpen(true)}>탈퇴 안내</button></Row>
+              <Row title="탈퇴" sub="보통 15분 안 삭제 · 되돌리기 없음" tone="danger"><button type="button" className="ui-btn ui-btn--secondary ui-btn--sm st-danger" onClick={() => setLeaveOpen(true)}>탈퇴 안내</button></Row>
             </ul>
           </Panel>
         </div>
@@ -378,11 +378,11 @@ export function SettingsScreen() {
       <AppQrModal target={qr} onClose={() => setQr(null)} />
       <Modal open={leaveOpen} onClose={() => setLeaveOpen(false)} title="탈퇴하면" labelledBy="st-leave-title">
         <ol className="st-leave">
-          <li><b>신청한 날</b><span>로그인이 멈춰요</span></li>
-          <li><b>30일 보관</b><span>다시 로그인하면 그대로 돌아와요</span></li>
-          <li data-tone="danger"><b>완전 삭제</b><span>기록·레벨·배지 모두 · 되돌릴 수 없어요</span></li>
+          <li><b>탈퇴 요청</b><span>로그인 바로 중지</span></li>
+          <li data-tone="danger"><b>보통 15분 안에 삭제</b><span>기록·레벨·배지 모두 · 되돌리기 없음</span></li>
+          <li><b>남는 것</b><span>로그인 기록 3개월 · 백업 최대 30일 · 결제 기록 5년</span></li>
         </ol>
-        <p className="ui-meta st-leave-note">프리미엄 구독은 구글 플레이에서 따로 해지해요</p>
+        <p className="ui-meta st-leave-note">보통 15분 안에 지워져요 · 되돌릴 수 없어요</p>
         <div className="st-leave-acts">
           <button type="button" className="ui-btn ui-btn--secondary" onClick={() => { setLeaveOpen(false); goSection("export"); }}>먼저 기록 내려받기</button>
           <A className="ui-btn ui-btn--dark" href="/account/delete/">계정 지우기 안내</A>

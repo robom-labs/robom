@@ -1,5 +1,7 @@
 /* 설정(.st-). 24판 PcSettings + LAYOUT_MAP §13 틀 D: 왼쪽 목차 약 260px + 오른쪽 내용. 태블릿은 목차가 위 가로 탭, 휴대폰은 목차 화면 → 내용 화면. */
+.st small, .st .ui-meta, .st p { text-wrap: pretty; }
 .st-head { margin-bottom: 20px; }
+.st .ui-pchip { font-size: 12px; }
 .st-layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: var(--gutter); align-items: start; }
 
 /* 목차 */
@@ -30,7 +32,8 @@
 .st-rows { display: flex; flex-direction: column; }
 .st-row, .st-conn { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; min-height: 60px; padding: 10px 0; border-bottom: 1px solid var(--line-soft); }
 .st-rows > li:last-child { border-bottom: 0; }
-.st-row-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.st-row-t { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.st-row-t > b { white-space: nowrap; }
 .st-row-t > b { font-size: 15px; font-weight: 900; letter-spacing: -.02em; }
 .st-row-t > small { display: flex; align-items: center; gap: 4px 8px; flex-wrap: wrap; color: var(--sub); font-size: 13px; font-weight: 700; }
 .st-row-v { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
@@ -111,10 +114,11 @@
 /* ── 태블릿·작은 PC(768–1099): 목차가 위 가로 탭 ── */
 @media (max-width: 1099px) {
   .st-layout { grid-template-columns: minmax(0, 1fr); }
-  .st-toc { position: static; padding: 6px; overflow-x: auto; scrollbar-width: none; }
-  .st-toc ul { flex-direction: row; gap: 4px; width: max-content; }
+  .st-toc { position: static; padding: 6px; }
+  .st-toc ul { flex-direction: row; flex-wrap: wrap; gap: 4px; }
   .st-toc li[data-tone="danger"] { margin: 0; padding: 0 0 0 6px; border-top: 0; border-left: 1px solid var(--line-soft); }
   .st-toc a { min-height: 44px; padding: 0 12px; gap: 8px; font-size: 14px; white-space: nowrap; }
+  .st-toc a span { flex: none; }
   .st-toc a svg:first-child { width: 18px; height: 18px; }
   .st-toc-foot { display: none; }
 }

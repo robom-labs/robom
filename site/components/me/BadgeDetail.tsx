@@ -27,7 +27,7 @@ export function BadgeDetail() {
       ) : (
         <div className="me-bd-prog">
           <div className="row-between"><span>{badge.progress?.now}</span><b>{badge.progress?.left}</b></div>
-          <div className="me-bar" role="img" aria-label={`${badge.progress?.pct ?? 0}% 왔어요`}><i style={{ width: `${Math.max(3, badge.progress?.pct ?? 0)}%`, background: family.hue }} /></div>
+          <div className="me-bar" role="img" aria-label={`${badge.progress?.pct ?? 0}% 진행`}><i style={{ width: `${Math.max(3, badge.progress?.pct ?? 0)}%`, background: family.hue }} /></div>
         </div>
       )}
       <dl className="me-bd-dl">
@@ -49,11 +49,11 @@ export function BadgeDetail() {
       <div className="me-bd-acts">
         {earned && (isRep || isTitle) && (
           <p className="row">
-            {isRep && <span className="ui-chip ui-chip--coral">대표 배지예요</span>}
-            {isTitle && <span className="ui-chip ui-chip--navy">지금 칭호예요</span>}
+            {isRep && <span className="ui-chip ui-chip--coral">대표 배지</span>}
+            {isTitle && <span className="ui-chip ui-chip--navy">지금 칭호</span>}
           </p>
         )}
-        {earned && !isRep && <button type="button" className="ui-btn ui-btn--secondary ui-btn--block" onClick={() => toast("대표 배지와 칭호는 새 로봄 앱에서 바꿔요")}>대표 배지로 걸기</button>}
+        {earned && !isRep && <button type="button" className="ui-btn ui-btn--secondary ui-btn--block" onClick={() => toast("대표 배지·칭호 변경 · 앱에서")}>대표 배지로 걸기</button>}
         {!earned && badge.go && <A className="ui-btn ui-btn--secondary ui-btn--block" href={badge.go.href}>{badge.go.label}</A>}
       </div>
     </section>

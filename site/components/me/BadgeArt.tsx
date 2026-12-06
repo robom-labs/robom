@@ -46,7 +46,9 @@ export function BadgeArt({ badge, size = 56, earned }: { badge: Badge; size?: nu
   const shape = SHAPE[badge.family];
   const got = earned ?? Boolean(badge.date);
   const hue = got ? family.hue : "#d3dbe5";
-  const fs = badge.mark.length <= 2 ? 15 : badge.mark.length === 3 ? 13 : badge.mark.length === 4 ? 11.5 : 10;
+  // 그림 안 글자는 화면에서 12px 이상일 때만 그린다(작은 배지는 이름이 옆에 있어 꾸밈만).
+  const fs = badge.mark.length <= 2 ? 16 : badge.mark.length === 3 ? 14 : 13;
+  const showMark = (fs * size) / 64 >= 12;
   return (
     <svg className="me-art" width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" focusable="false" data-got={got || undefined}>
       {shape === "medal" && (
@@ -59,7 +61,7 @@ export function BadgeArt({ badge, size = 56, earned }: { badge: Badge; size?: nu
       <path d={outline(shape, 3.2)} fill="none" stroke="#fff" strokeOpacity={got ? 0.55 : 0.9} strokeWidth="1.4" strokeDasharray={got ? undefined : "2.5 2.5"} />
       <circle cx="32" cy="30" r="15.5" fill="#fff" fillOpacity={got ? 0.95 : 1} />
       {got && <path d="M18 19 A17 17 0 0 1 30 12" fill="none" stroke="#fff" strokeOpacity=".5" strokeWidth="2.4" strokeLinecap="round" />}
-      <text x="32" y={30 + fs * 0.36} textAnchor="middle" fontFamily="'Barlow Condensed','Arial Narrow','Noto Sans KR',sans-serif" fontStyle="italic" fontWeight="700" fontSize={fs} fill={got ? family.ink : "#7d8a9c"}>{badge.mark}</text>
+      {showMark && <text x="32" y={30 + fs * 0.36} textAnchor="middle" fontFamily="'Barlow Condensed','Arial Narrow','Noto Sans KR',sans-serif" fontStyle="italic" fontWeight="700" fontSize={fs} fill={got ? family.ink : "#7d8a9c"}>{badge.mark}</text>}
     </svg>
   );
 }

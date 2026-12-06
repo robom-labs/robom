@@ -9,6 +9,7 @@ import { daysUntil, formatDay } from "@/lib/dates";
 import { useToday } from "@/lib/use-today";
 import { BadgeArt } from "./BadgeArt";
 import { selectBadge } from "./badge-store";
+import { MyGoals } from "./MyGoals";
 
 const n = (value: number) => value.toLocaleString("ko-KR");
 
@@ -37,7 +38,7 @@ export function NextUp() {
   const yearLeft = meYear.goalKm - 1284;
   const seasonLeft = (meSeason.goalKm - meSeason.km).toFixed(1);
   const items = [
-    { key: "level", mark: <span className="me-nx-lv num">{meLevel.level + 1}</span>, cap: "다음 레벨", title: `Lv.${meLevel.level + 1}`, left: `${n(xpLeft)} XP 남음`, pct: (meLevel.xp.now / meLevel.xp.next) * 100, foot: `${meLevel.toNextKm}km 달리면 올라요`, href: "#me-level-road" },
+    { key: "level", mark: <span className="me-nx-lv num">{meLevel.level + 1}</span>, cap: "다음 레벨", title: `Lv.${meLevel.level + 1}`, left: `${n(xpLeft)} XP 남음`, pct: (meLevel.xp.now / meLevel.xp.next) * 100, foot: `다음 레벨까지 ${meLevel.toNextKm}km`, href: "#me-level-road" },
     { key: "y_1300", mark: <span className="me-nx-ic" aria-hidden="true">1.3K</span>, cap: "가장 가까운 배지", title: "올해 1,300km", left: `${yearLeft}km 남음`, pct: (1284 / 1300) * 100, foot: "1,284 / 1,300km", badge: "y_1300" },
     { key: "z_winter", mark: <span className="me-nx-ic me-nx-ic--season" aria-hidden="true">200</span>, cap: "시즌 목표", title: "겨울 200km", left: `${seasonLeft}km 남음`, pct: (meSeason.km / meSeason.goalKm) * 100, foot: `${meSeason.km} / ${meSeason.goalKm}km · 2월 28일까지`, badge: "z_winter" },
   ];
@@ -82,6 +83,7 @@ export function GoalCard() {
         <h2 className="ui-card-title" id="me-goal-title">내 목표</h2>
         <A className="me-more" href="/plan/">플랜 보기<IconChevronRight size={15} /></A>
       </div>
+      <MyGoals />
       <div className="me-goal-race">
         <div>
           <p className="row"><DistanceChip label={race.distance} group="half" /><A className="me-goal-name" href={`/races/${race.raceId}/`}>{race.name}</A></p>
@@ -100,7 +102,7 @@ export function GoalCard() {
         </div>
       </div>
       <div className="me-goal-track">
-        <div className="me-bar me-bar--goal" role="img" aria-label={`목표까지 ${pct}% 왔어요`}><i style={{ width: `${pct}%` }} /></div>
+        <div className="me-bar me-bar--goal" role="img" aria-label={`목표까지 ${pct}%`}><i style={{ width: `${pct}%` }} /></div>
         <div className="row-between ui-meta"><span>시작 {hms(g.start)}</span><span>{pct}%</span><span>목표 {hms(g.target)}</span></div>
       </div>
       <dl className="me-goal-3">
@@ -127,7 +129,7 @@ export function SeasonCard() {
       <p className="ui-meta">{s.range} · {s.goalKm}km 달리면 보상</p>
       <div className="row-between me-season-km"><span>달린 만큼</span><span><b className="num">{s.km}</b> / {s.goalKm}km</span></div>
       <div className="me-bar me-bar--blue"><i style={{ width: `${Math.max(3, (s.km / s.goalKm) * 100)}%` }} /></div>
-      <p className="me-season-cond"><span>조건 · {s.condition}</span><span className="ui-chip ui-chip--green">채웠어요</span></p>
+      <p className="me-season-cond"><span>조건 · {s.condition}</span><span className="ui-chip ui-chip--green">충족</span></p>
       <h3 className="me-sub">시즌 보상</h3>
       <ul className="me-season-rw">
         {s.rewards.map((reward, index) => (
@@ -171,14 +173,13 @@ export function TotalsCard() {
           <p className="me-streak-n"><b className="num">{st.weeks}</b>주 연속</p>
           <p className="ui-meta">이번 주 {st.thisWeek.runs} / {st.thisWeek.goal} · 8주 연속 배지까지 {st.toBadge}주</p>
         </div>
-        <ol className="me-streak-bars" aria-label="최근 8주">
+        <div className="me-streak-bars" role="img" aria-label={`최근 8주 달린 횟수: ${st.bars.map((bar) => `${bar.runs}회`).join(", ")}`}>
           {st.bars.map((bar, index) => (
-            <li key={index} data-s={bar.state}>
+            <span key={index} data-s={bar.state}>
               <i style={{ height: `${Math.max(16, (bar.runs / 4) * 100)}%` }} />
-              <span className="sr-only">{index === st.bars.length - 1 ? "이번 주" : `${st.bars.length - 1 - index}주 전`} {bar.runs}회</span>
-            </li>
+            </span>
           ))}
-        </ol>
+        </div>
       </div>
     </section>
   );
