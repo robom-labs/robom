@@ -310,7 +310,8 @@ export const CHATS: Record<string, ChatItem[]> = {
 
 /** 다른 지역 방은 마지막 말 하나로 대화를 보여 준다. */
 export function chatOf(room: Room): ChatItem[] {
-  return CHATS[room.id] ?? [{ k: "date", id: "d1", text: chatDayLabel(CLOCK_TODAY) }, say("x1", room.last.who, room.last.text, room.last.time)];
+  const yesterday = room.last.time === "어제";
+  return CHATS[room.id] ?? [{ k: "date", id: "d1", text: chatDayLabel(isoPlus(CLOCK_TODAY, yesterday ? -1 : 0)) }, say("x1", room.last.who, room.last.text, room.last.time)];
 }
 
 /** 멤버 목록 예시(앞의 몇 명만). */
