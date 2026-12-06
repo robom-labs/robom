@@ -34,7 +34,7 @@ function phaseOf(d: RunDetail, km: number): RouteBand["tone"] {
 export function RunDetailView({ detail: d }: { detail: RunDetail }) {
   const r = d.run;
   const [cursor, setCursor] = useState(() => d.series.km.findIndex((km) => km >= Math.min(3.5, r.km / 2)));
-  const [zoneTab, setZoneTab] = useState<"hr" | "cad">(d.zones ? "hr" : "cad");
+  const [zoneTab, setZoneTab] = useState<"hr" | "cad">(d.zones || !d.cadence ? "hr" : "cad");
   const [share, setShare] = useState(false);
 
   const cursorKm = d.series.km[cursor];
@@ -100,7 +100,7 @@ export function RunDetailView({ detail: d }: { detail: RunDetail }) {
             <div><dt>시간</dt><dd className="num">{r.time}</dd></div>
             <div><dt>평균 페이스</dt><dd><span className="num">{r.pace}</span><small>/km</small></dd></div>
             {r.hr != null && <div><dt>평균 심박</dt><dd><span className="num">{r.hr}</span><small>bpm</small></dd></div>}
-            <div><dt>케이던스</dt><dd><span className="num">{r.cad}</span><small>spm</small></dd></div>
+            <div><dt>케이던스</dt>{r.cad != null ? <dd><span className="num">{r.cad}</span><small>spm</small></dd> : <dd className="lgd-na">이 기기는 안 줌</dd>}</div>
             <div><dt>오르막</dt><dd><span className="num">{r.elev}</span><small>m</small></dd></div>
             <div><dt>소모</dt><dd><span className="num">{d.kcal}</span><small>kcal</small></dd></div>
           </dl>
@@ -115,7 +115,7 @@ export function RunDetailView({ detail: d }: { detail: RunDetail }) {
         <div className="lgd-left">
           {d.target ? <TargetCard d={d} /> : null}
           <SplitsCard d={d} cursor={cursor} setCursor={setCursor} activeSplit={activeSplit} pickSplit={pickSplit} />
-          <ZonesCard d={d} tab={zoneTab} setTab={setZoneTab} />
+          {(d.zones || d.cadence) && <ZonesCard d={d} tab={zoneTab} setTab={setZoneTab} />}
           <DeeperCard d={d} />
         </div>
         <div className="lgd-right">
@@ -242,7 +242,7 @@ function SplitsCard({ d, cursor, setCursor, activeSplit, pickSplit }: { d: RunDe
                   <td className="lgd-bar"><span data-t={tone} style={{ width: barW(s) }} /></td>
                   <td className="r"><b className="num" data-best={s.pace === best || undefined}>{clock(s.pace)}</b></td>
                   {hr && <td className="r num">{s.hr}</td>}
-                  <td className="r num">{s.cad}</td>
+                  <td className="r num">{s.cad ?? "–"}</td>
                   <td className="r num">{s.elev > 0 ? "+" : s.elev < 0 ? "−" : ""}{Math.abs(s.elev)}<small>m</small></td>
                 </tr>
               );
@@ -318,15 +318,15 @@ function ZonesCard({ d, tab, setTab }: { d: RunDetail; tab: "hr" | "cad"; setTab
   const r = d.run;
   const total = toSec(r.time);
   const cad = d.cadence;
-  const cadLo = Math.min(...cad.perMinute) - 4;
-  const cadHi = Math.max(...cad.perMinute) + 3;
+  const cadLo = cad ? Math.min(...cad.perMinute) - 4 : 0;
+  const cadHi = cad ? Math.max(...cad.perMinute) + 3 : 1;
   const mainZone = d.zones ? d.zones.indexOf(Math.max(...d.zones)) : -1;
   const mainLabel = d.target?.phases.find((p) => p.tone === "main")?.label;
   return (
     <section className="ui-card lgd-zones" aria-labelledby="lgd-zones-title">
       <div className="lgd-card-head">
-        <h2 id="lgd-zones-title" className="ui-card-title">{d.zones ? "심박 구간 · 케이던스" : "케이던스"}</h2>
-        {d.zones ? <Segmented label="보기" value={tab} onChange={setTab} options={[{ value: "hr", label: "심박 구간" }, { value: "cad", label: "케이던스" }]} /> : <span className="ui-meta">로봄 · 휴대폰</span>}
+        <h2 id="lgd-zones-title" className="ui-card-title">{d.zones && cad ? "심박 구간 · 케이던스" : d.zones ? "심박 구간" : "케이던스"}</h2>
+        {d.zones && cad ? <Segmented label="보기" value={tab} onChange={setTab} options={[{ value: "hr", label: "심박 구간" }, { value: "cad", label: "케이던스" }]} /> : <span className="ui-meta">{cad ? "로봄 · 휴대폰" : "케이던스 · 이 기기는 안 줌"}</span>}
       </div>
       {tab === "hr" && d.zones ? (
         <div>
@@ -343,7 +343,7 @@ function ZonesCard({ d, tab, setTab }: { d: RunDetail; tab: "hr" | "cad"; setTab
             ))}
           </ul>
         </div>
-      ) : (
+      ) : cad ? (
         <div>
           <dl className="lgd-big2 lgd-big3"><div><dt>평균</dt><dd><b className="num">{cad.avg}</b><small>spm</small></dd></div><div><dt>최고</dt><dd><b className="num">{cad.max}</b><small>spm</small></dd></div><div><dt>보폭</dt><dd><b className="num">{cad.stride.toFixed(2)}</b><small>m</small></dd></div></dl>
           <div className="lgd-cad" role="img" aria-label={`분마다 케이던스, 평균 ${cad.avg}, 최고 ${cad.max}`}>
@@ -356,7 +356,7 @@ function ZonesCard({ d, tab, setTab }: { d: RunDetail; tab: "hr" | "cad"; setTab
           </div>
           <div className="lgd-xaxis" aria-hidden="true">{[0, 10, 20, 30, 40, 50, 60, 70, 80].filter((m) => m < cad.perMinute.length - 3).map((m) => <span key={m} style={{ left: `${(m / Math.max(1, cad.perMinute.length - 1)) * 100}%` }}>{m === 0 ? "0" : `${m}분`}</span>)}</div>
         </div>
-      )}
+      ) : null}
     </section>
   );
 }
@@ -397,7 +397,7 @@ function CoachCard({ d }: { d: RunDetail }) {
         <div><dt>가장 빠른 km</dt><dd><b className="num">{clock(d.coach.fastest.pace)}</b><small>{d.coach.fastest.label}</small></dd></div>
         {d.coach.mainHr != null
           ? <div><dt>{d.coach.mainLabel}</dt><dd><b className="num">{d.coach.mainHr}</b><small>bpm</small></dd></div>
-          : <div><dt>평균 케이던스</dt><dd><b className="num">{d.cadence.avg}</b><small>spm</small></dd></div>}
+          : <div><dt>평균 케이던스</dt><dd>{d.cadence ? <><b className="num">{d.cadence.avg}</b><small>spm</small></> : "이 기기는 안 줌"}</dd></div>}
       </dl>
       {next.name && (
         <A className="lgd-next" href={next.today ? "/today/" : "/plan/"}>

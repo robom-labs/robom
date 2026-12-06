@@ -163,14 +163,14 @@ export function ChartToggles({ runId }: { runId: string }) {
 }
 
 /** 켠 줄의 그래프(페이스·심박 그래프 아래). 구간마다 값, 고른 위치 세로선은 같이 따라간다. */
-export function ExtraCharts({ runId, km, splits, cursorKm }: { runId: string; km: number; splits: readonly { from: number; to: number; cad: number }[]; cursorKm: number }) {
+export function ExtraCharts({ runId, km, splits, cursorKm }: { runId: string; km: number; splits: readonly { from: number; to: number; cad: number | null }[]; cursorKm: number }) {
   const run = useRun(runId);
   const on = useLines();
-  if (!run || !on.cad || run.cadence == null) return null;
-  const cads = splits.map((s) => s.cad);
+  if (!run || !on.cad || run.cadence == null || splits.some((s) => s.cad == null)) return null;
+  const cads = splits.map((s) => s.cad ?? 0);
   const lo = Math.min(...cads) - 3;
   const hi = Math.max(...cads) + 3;
-  const pts = splits.map((s) => `${(((s.from + s.to) / 2 / km) * 600).toFixed(1)},${(100 - ((s.cad - lo) / (hi - lo)) * 100).toFixed(1)}`).join(" ");
+  const pts = splits.map((s) => `${(((s.from + s.to) / 2 / km) * 600).toFixed(1)},${(100 - (((s.cad ?? lo) - lo) / (hi - lo)) * 100).toFixed(1)}`).join(" ");
   const at = splits.find((s) => cursorKm <= s.to + 1e-9) ?? splits[splits.length - 1];
   return (
     <div className="lgd-chart ins-xchart" data-k="cad">

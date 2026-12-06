@@ -44,7 +44,7 @@ function fromLog(r: RunEntry): RunMetrics {
   return {
     id: r.id, date: r.date, kind: KIND_OF[r.type], km: r.km, sec: toSec(r.time), device: DEVICE_OF[r.src], shoe: r.shoe,
     hrAvg: r.hr, hrMax: r.hr == null ? null : (r.detail ? getRunDetail(r.detail)?.hrMax : null) ?? Math.max(...splits.map((s) => s.hr ?? 0), r.hr + 8),
-    cadence: phone ? r.cad : null, cadenceSource: phone ? "robom" : null, strideM: phone ? +((1000 / (toSec(r.time) / r.km)) * 60 / r.cad).toFixed(2) : null,
+    cadence: phone ? r.cad : null, cadenceSource: phone && r.cad != null ? "robom" : null, strideM: phone && r.cad != null ? +((1000 / (toSec(r.time) / r.km)) * 60 / r.cad).toFixed(2) : null,
     gctMs: null, vertOscCm: null, vertRatio: null, balanceL: null, powerW: null,
     elevGainM: phone ? r.elev : null, ...weatherOf(r.date), effect: null,
     splits: splits.map((s) => ({ sec: s.sec, elev: phone ? s.elev : 0 })),

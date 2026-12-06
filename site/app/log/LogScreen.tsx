@@ -340,7 +340,7 @@ function Pane({ entry, inSheet = false }: { entry: LogEntry; inSheet?: boolean }
         <dl className="lg-pane-3">
           <div><dt>시간</dt><dd className="num">{r.time}</dd></div>
           <div><dt>페이스</dt><dd><span className="num">{r.pace}</span><small>/km</small></dd></div>
-          {r.hr ? <div><dt>심박</dt><dd><span className="num">{r.hr}</span><small>bpm</small></dd></div> : <div><dt>케이던스</dt><dd><span className="num">{r.cad}</span><small>spm</small></dd></div>}
+          {r.hr ? <div><dt>심박</dt><dd><span className="num">{r.hr}</span><small>bpm</small></dd></div> : <div><dt>케이던스</dt><dd>{r.cad != null ? <><span className="num">{r.cad}</span><small>spm</small></> : "이 기기는 안 줌"}</dd></div>}
         </dl>
         <div className="lg-bars" role="img" aria-label={`1km마다 페이스. 가장 빠른 km ${fastest.label}km ${clock(fastest.pace)}`}>
           <div className="lg-bars-row">
@@ -352,7 +352,7 @@ function Pane({ entry, inSheet = false }: { entry: LogEntry; inSheet?: boolean }
         </div>
         <dl className="lg-pane-3 lg-pane-3--sub">
           <div><dt>오르막</dt><dd><span className="num">+{r.elev}</span><small>m</small></dd></div>
-          {r.hr ? <div><dt>케이던스</dt><dd><span className="num">{r.cad}</span><small>spm</small></dd></div> : <div><dt>기록</dt><dd>로봄만</dd></div>}
+          {r.hr ? <div><dt>케이던스</dt><dd>{r.cad != null ? <><span className="num">{r.cad}</span><small>spm</small></> : "이 기기는 안 줌"}</dd></div> : <div><dt>기록</dt><dd>로봄만</dd></div>}
           <div><dt>체감</dt><dd className="num">{r.feel}</dd></div>
         </dl>
         <p className="lg-pane-src"><SourceIcons src={r.src} /><span>{SRC_TEXT[r.src]}</span>{r.src === "merged" && <Chip tone="green">합쳐진 기록</Chip>}</p>

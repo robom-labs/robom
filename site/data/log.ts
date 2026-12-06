@@ -33,7 +33,8 @@ export type RunEntry = {
   hr: number | null;
   /** 오르막(m) */
   elev: number;
-  cad: number;
+  /** 케이던스(spm). 워치만 잰 기록은 기기가 주지 않아 null(§17-8). */
+  cad: number | null;
   src: Source;
   place: string;
   scene: SceneId;
@@ -67,7 +68,8 @@ const EXC = [["플랭크", "3 × 40초"], ["데드버그", "3 × 10"], ["버드�
 const EXL = [["스쿼트", "3 × 10"], ["스텝업", "3 × 10"], ["카프 레이즈", "3 × 15"]] as const;
 
 type RunInit = Omit<RunEntry, "kind" | "shoe"> & { shoe?: ShoeId };
-const run = (init: RunInit): RunEntry => ({ kind: "run", shoe: "daily", ...init });
+// 워치(갤럭시·가민·애플)만 잰 기록은 케이던스를 가져오지 않는다(§17-8) → null, 화면은 "이 기기는 안 줌".
+const run = (init: RunInit): RunEntry => ({ kind: "run", shoe: "daily", ...init, cad: init.src === "watch" ? null : init.cad });
 const gym = (id: string, date: string, name: string, minutes: number, program: string, exercises: GymEntry["exercises"], start: string): GymEntry => ({ kind: "gym", id, date, name, minutes, program, exercises, start });
 
 /** 최근 5주(11월 2일 주 ~ 이번 주) 기록. 새것이 먼저. */
@@ -156,7 +158,7 @@ export const LOG_SUMMARY = {
 export const LOG_SYNC = { device: "갤럭시 워치", at: "오늘 오후 2:00 가져옴" };
 
 // ── 1km 구간 ──
-export type Split = { label: string; from: number; to: number; sec: number; pace: number; hr: number | null; cad: number; elev: number };
+export type Split = { label: string; from: number; to: number; sec: number; pace: number; hr: number | null; cad: number | null; elev: number };
 
 type DetailInit = {
   title: string;
@@ -319,7 +321,7 @@ function buildSplits(r: RunEntry, init?: DetailInit): Split[] {
       label: len >= 0.999 ? String(i + 1) : len.toFixed(2),
       from, to, sec, pace: sec / len,
       hr: init?.hr?.[i] ?? null,
-      cad: init?.cad[i] ?? r.cad,
+      cad: r.cad == null ? null : init?.cad[i] ?? r.cad,
       elev: init?.elev[i] ?? 0,
     };
     from = to;
@@ -335,13 +337,13 @@ export const SHOES: Record<ShoeId, { name: string; since: string; max: number; n
   carbon: { name: "대회용 카본화", since: "2026년 10월부터", max: 400, now: 142 },
 };
 
-/** 심박 구간(피리의 최대 심박 기준) */
+/** 심박 구간: 최대 심박의 60·70·80·90%. 최대는 사이트 한 식 타나카 208 − 0.7 × 나이 = 186(설정과 같음). */
 export const HR_ZONES = [
-  { name: "1구간", range: "113 아래", lo: 0, hi: 113 },
-  { name: "2구간", range: "113~132", lo: 113, hi: 132 },
-  { name: "3구간", range: "132~150", lo: 132, hi: 150 },
-  { name: "4구간", range: "150~169", lo: 150, hi: 169 },
-  { name: "5구간", range: "169 위", lo: 169, hi: 999 },
+  { name: "1구간", range: "112 아래", lo: 0, hi: 112 },
+  { name: "2구간", range: "112~130", lo: 112, hi: 130 },
+  { name: "3구간", range: "130~149", lo: 130, hi: 149 },
+  { name: "4구간", range: "149~167", lo: 149, hi: 167 },
+  { name: "5구간", range: "167 위", lo: 167, hi: 999 },
 ] as const;
 
 export type Phase = { label: string; tone: "warm" | "main" | "cool"; km: number; sec: number };
@@ -355,7 +357,8 @@ export type RunDetail = {
   splits: Split[];
   /** 50m 마다의 값(지도 점·그래프가 같이 쓴다) */
   series: { km: number[]; pace: number[]; hr: number[] | null; elev: number[] };
-  cadence: { avg: number; max: number; stride: number; perMinute: number[] };
+  /** 워치만 잰 기록은 null(이 기기는 안 줌) */
+  cadence: { avg: number; max: number; stride: number; perMinute: number[] } | null;
   hrMax: number | null;
   zones: number[] | null;
   target: { label: string; range: string; low: number; high: number; actual: number; phases: Phase[] } | null;
@@ -420,13 +423,13 @@ function buildDetail(r: RunEntry): RunDetail {
   }
   const minutes = Math.ceil(total / 60);
   const rand = seeded(dayOf(r.date) * 31 + 7);
-  const perMinute = Array.from({ length: minutes }, (_, i) => {
+  const cad = r.cad;
+  const perMinute = cad == null ? [] : Array.from({ length: minutes }, (_, i) => {
     const x = Math.min(r.km, ((i + 0.5) * 60) / (total / r.km));
     const s = splits.find((q) => x <= q.to + 1e-9) ?? splits[splits.length - 1];
-    return Math.round(s.cad + (rand() - 0.5) * 4 - (i < 2 ? 6 - i * 3 : 0));
+    return Math.round((s.cad ?? cad) + (rand() - 0.5) * 4 - (i < 2 ? 6 - i * 3 : 0));
   });
-  const cadMax = Math.max(...perMinute);
-  const stride = +((1000 / (total / r.km)) * 60 / r.cad).toFixed(2);
+  const cadence = cad == null ? null : { avg: cad, max: Math.max(...perMinute), stride: +((1000 / (total / r.km)) * 60 / cad).toFixed(2), perMinute };
 
   let zones: number[] | null = null;
   if (series.hr) {
@@ -478,7 +481,7 @@ function buildDetail(r: RunEntry): RunDetail {
     chip: init?.chip ?? { text: "자유 달리기", tone: "line" },
     splits,
     series,
-    cadence: { avg: r.cad, max: cadMax, stride, perMinute },
+    cadence,
     hrMax: series.hr ? Math.max(...series.hr) : null,
     zones,
     target,
