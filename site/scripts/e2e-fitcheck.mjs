@@ -17,6 +17,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium, webkit } from "playwright";
 import { startStaticServer } from "./serve-static.mjs";
+import { pinPreviewDay } from "./e2e-preview-day.mjs";
 
 const siteRoot = fileURLToPath(new URL("..", import.meta.url));
 const staticDir = resolve(process.env.FITCHECK_STATIC_DIR ?? resolve(siteRoot, "dist", "static"));
@@ -244,6 +245,7 @@ async function settle(page, route, width, height) {
 const server = process.env.BASE_URL ? null : await startStaticServer({ port, root: staticDir });
 const browserType = process.env.BROWSER === "webkit" ? webkit : chromium;
 const browser = await browserType.launch(process.env.PW_EXECUTABLE_PATH ? { executablePath: process.env.PW_EXECUTABLE_PATH } : {});
+pinPreviewDay(browser);
 const routes = await builtRoutes();
 const report = { widths: widths.map(([w]) => w), routes: routes.length, results: [] };
 let failures = 0;

@@ -9,6 +9,7 @@ import { resolve } from "node:path";
 import { chromium } from "playwright";
 import { startStaticServer } from "./serve-static.mjs";
 import { stubKmaWeather } from "./e2e-weather-stub.mjs";
+import { pinPreviewDay } from "./e2e-preview-day.mjs";
 
 const port = Number(process.env.E2E_AUTH_PORT ?? 4194);
 const externalBase = process.env.BASE_URL;
@@ -50,6 +51,7 @@ function weatherFixture(url) {
 
 const server = externalBase ? null : await startStaticServer({ port });
 const browser = await chromium.launch(process.env.PW_EXECUTABLE_PATH ? { executablePath: process.env.PW_EXECUTABLE_PATH } : {});
+pinPreviewDay(browser);
 if (shotsDir) await mkdir(shotsDir, { recursive: true });
 
 async function context({ width = 1440, height = 1000, mock = null, userAgent } = {}) {

@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { chromium, webkit } from "playwright";
 import { startStaticServer } from "./serve-static.mjs";
 import { stubKmaWeather } from "./e2e-weather-stub.mjs";
+import { pinPreviewDay } from "./e2e-preview-day.mjs";
 
 const externalBase = process.env.BASE_URL;
 const port = Number(process.env.E2E_TRAIN_PORT ?? 4197);
@@ -46,6 +47,7 @@ const server = externalBase ? null : await startStaticServer({ port });
 await mkdir(outputDir, { recursive: true });
 const browserName = process.env.BROWSER === "webkit" ? "webkit" : "chromium";
 const browser = await (browserName === "webkit" ? webkit : chromium).launch(process.env.PW_EXECUTABLE_PATH ? { executablePath: process.env.PW_EXECUTABLE_PATH } : {});
+pinPreviewDay(browser);
 
 try {
   // ── PC 1440 ──
