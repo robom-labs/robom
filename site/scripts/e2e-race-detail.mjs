@@ -5,9 +5,10 @@ import assert from "node:assert/strict";
 const koreaToday = () => new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10);
 const daysUntil = (iso, today) => (Date.parse(`${iso.slice(0, 10)}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000;
 
-/** 대회 목록과 같은 상태 규칙(app/races/race-status.ts raceBadge)으로 지금 보여야 할 주 버튼 종류를 정한다. */
+/** 대회 목록과 같은 상태 규칙(race-status.ts raceBadge + 오늘 열림)으로 지금 보여야 할 주 버튼 종류를 정한다. */
 function expectedCta(race, today) {
   if (race.date && daysUntil(race.date, today) < 0) return { kind: "alert", label: "다음 대회 알림", ended: true };
+  if (race.date && daysUntil(race.date, today) === 0) return { kind: "link", label: "공식 사이트 보기", href: race.officialUrl };
   const close = race.regClose?.slice(0, 10);
   const open = race.regOpen?.slice(0, 10);
   if (close && daysUntil(close, today) < 0) return { kind: "alert", label: "다음 대회 알림" };

@@ -26,20 +26,38 @@ function useAlertOn() {
 function toggleAlert(name: string) {
   alertOn = !alertOn;
   alertListeners.forEach((listener) => listener());
-  toast(alertOn ? `${name} 알림 미리 보기 1/${ALERT_LIMIT} · 진짜 알림은 새 로봄 앱에서 와요` : `${name} 알림을 껐어요`);
+  toast(alertOn ? `${name} 알림 미리 보기 1/${ALERT_LIMIT} · 실제 알림은 새 로봄 앱` : `${name} 알림 끔`);
 }
 
-function useBadge(race: Pick<LiveRace, "date" | "regOpen" | "regClose">): Badge {
-  return raceBadge(race, useToday());
+/** 대회 목록의 상태 묶음(MASTER_PLAN §15-9)과 같은 말·색: 오늘 열림 · 오늘 마감 · 접수 중 · 접수 예정 · 끝남.
+ *  묶음 밖의 두 가지(접수는 끝났지만 대회 전 = "접수 마감", 접수일을 모름 = "공식 사이트 확인")도 같은 모양으로 보여 준다. */
+export type StatusKey = "today" | "closetoday" | "open" | "soon" | "ended" | "closed" | "unknown";
+export type Status = { key: StatusKey; label: string; badge: Badge };
+
+export function statusOf(race: Pick<LiveRace, "date" | "regOpen" | "regClose">, today: string): Status {
+  const badge = raceBadge(race, today);
+  if (race.date && daysUntil(race.date, today) === 0) return { key: "today", label: "오늘 열림", badge };
+  switch (badge.key) {
+    case "closing": return badge.label === "오늘 마감" ? { key: "closetoday", label: "오늘 마감", badge } : { key: "open", label: "접수 중", badge };
+    case "open": return { key: "open", label: "접수 중", badge };
+    case "soon": return { key: "soon", label: "접수 예정", badge };
+    case "ended": return { key: "ended", label: "끝남", badge };
+    case "closed": return { key: "closed", label: "접수 마감", badge };
+    default: return { key: "unknown", label: "공식 사이트 확인", badge };
+  }
 }
 
-/** 상태 배지 + 접수 한 줄("1.18(월) 시작 · 마감일 미공개"). 색과 말을 함께 쓴다. */
+function useStatus(race: Pick<LiveRace, "date" | "regOpen" | "regClose">): Status {
+  return statusOf(race, useToday());
+}
+
+/** 상태 칩 + 접수 한 줄("1.18(월) 시작 · 마감일 미공개"). 색과 말을 함께 쓴다. */
 export function RaceBadge({ race }: { race: LiveRace }) {
-  const badge = useBadge(race);
+  const status = useStatus(race);
   return (
     <>
-      <span className="rd-badge" data-k={badge.key}>{badge.label}</span>
-      {badge.key !== "ended" && (race.regOpen || race.regClose) && <span className="rd-badge-line">{regLine(race, badge)}</span>}
+      <span className="rd-badge" data-k={status.key}>{status.label}</span>
+      {status.key !== "ended" && status.key !== "today" && (race.regOpen || race.regClose) && <span className="rd-badge-line">{regLine(race, status.badge)}</span>}
     </>
   );
 }
@@ -58,12 +76,13 @@ export function RaceDday({ race }: { race: LiveRace }) {
 type Cta = { kind: "link"; label: string; href: string } | { kind: "alert"; label: string };
 
 /** 주 버튼은 상태를 따른다(LAYOUT_MAP 0-4·7): 접수 전 "접수 열리면 알림" · 접수 중 "공식 사이트에서 접수" · 끝남 "다음 대회 알림". 자리는 같다. */
-function ctaOf(race: LiveRace, badge: Badge): Cta {
+function ctaOf(race: LiveRace, status: Status): Cta {
   const join = race.registrationUrl ?? race.officialUrl;
-  switch (badge.key) {
+  switch (status.key) {
+    case "today": return { kind: "link", label: "공식 사이트 보기", href: race.officialUrl };
     case "soon": return { kind: "alert", label: "접수 열리면 알림" };
     case "open":
-    case "closing": return { kind: "link", label: "공식 사이트에서 접수", href: join };
+    case "closetoday": return { kind: "link", label: "공식 사이트에서 접수", href: join };
     case "closed":
     case "ended": return { kind: "alert", label: "다음 대회 알림" };
     default: return race.date ? { kind: "link", label: "공식 사이트에서 확인", href: join } : { kind: "alert", label: "날짜 나오면 알림" };
@@ -72,7 +91,7 @@ function ctaOf(race: LiveRace, badge: Badge): Cta {
 
 /** 산호색 주 버튼(화면마다 하나). place="dock" 은 휴대폰 아래에 붙는 같은 버튼이다(넓은 화면에서는 숨김). */
 export function RaceCta({ race, place }: { race: LiveRace; place: "hero" | "dock" }) {
-  const cta = ctaOf(race, useBadge(race));
+  const cta = ctaOf(race, useStatus(race));
   const on = useAlertOn();
   const className = `ui-btn ui-btn--primary ui-btn--lg rd-cta rd-cta--${place}`;
   if (cta.kind === "link") return <A className={className} href={cta.href} data-cta="link">{cta.label}<IconExternal size={17} /></A>;
@@ -85,7 +104,7 @@ export function RaceCta({ race, place }: { race: LiveRace; place: "hero" | "dock
 
 /** 머리의 "공식 사이트" 보조 버튼. 주 버튼이 이미 같은 주소로 가면 두지 않는다. */
 export function OfficialLink({ race }: { race: LiveRace }) {
-  const cta = ctaOf(race, useBadge(race));
+  const cta = ctaOf(race, useStatus(race));
   if (cta.kind === "link" && cta.href === race.officialUrl) return null;
   return <A className="ui-btn ui-btn--dark rd-official" href={race.officialUrl}>공식 사이트<IconExternal size={16} /></A>;
 }
@@ -97,11 +116,11 @@ export function CtaDock({ race }: { race: LiveRace }) {
 
 /** 끝난 대회: 머리 위 한 줄. */
 export function EndedNotice({ race }: { race: LiveRace }) {
-  const badge = useBadge(race);
-  if (badge.key !== "ended") return null;
+  const status = useStatus(race);
+  if (status.key !== "ended") return null;
   return (
     <p className="rd-ended" role="status">
-      <b>끝난 대회</b><span>다음 일정이 나오면 알려 드릴까요?</span>
+      <b>끝난 대회</b><span>다음 일정 나오면 알림</span>
     </p>
   );
 }
@@ -142,23 +161,20 @@ export function RegTimeline({ race }: { race: LiveRace }) {
 export function AlertBox({ race, hasCourse }: { race: LiveRace; hasCourse: boolean }) {
   const today = useToday();
   const on = useAlertOn();
-  const badge = useBadge(race);
-  const ended = badge.key === "ended";
-  const what: { when: string; text: string }[] = [];
-  if (ended) what.push({ when: "다음 대회", text: "날짜가 나오면" });
+  const status = useStatus(race);
+  const ended = status.key === "ended";
+  const what: { when?: string; text: string }[] = [];
+  if (ended) what.push({ text: "다음 대회 날짜 공개" });
   else {
     const open = race.regOpen?.slice(0, 10);
     const close = race.regClose?.slice(0, 10);
-    if (!race.date) what.push({ when: "날짜", text: "확정되면" });
-    if (open && daysUntil(open, today) > 1) {
-      const eve = new Date(Date.UTC(Number(open.slice(0, 4)), Number(open.slice(5, 7)) - 1, Number(open.slice(8, 10)) - 1)).toISOString().slice(0, 10);
-      what.push({ when: `${Number(eve.slice(5, 7))}.${Number(eve.slice(8, 10))}(${weekday(eve)})`, text: "접수 열리기 전날" });
-    }
-    if (close && daysUntil(close, today) > 3) {
-      const before = new Date(Date.UTC(Number(close.slice(0, 4)), Number(close.slice(5, 7)) - 1, Number(close.slice(8, 10)) - 3)).toISOString().slice(0, 10);
-      what.push({ when: `${Number(before.slice(5, 7))}.${Number(before.slice(8, 10))}(${weekday(before)})`, text: "마감 3일 전" });
-    } else if (!close && badge.key !== "closed") what.push({ when: "마감일", text: "나오면" });
-    if (!hasCourse) what.push({ when: "코스", text: "공개되면" });
+    const shift = (iso: string, days: number) => new Date(Date.UTC(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10)) + days)).toISOString().slice(0, 10);
+    const short = (iso: string) => `${Number(iso.slice(5, 7))}.${Number(iso.slice(8, 10))}(${weekday(iso)})`;
+    if (!race.date) what.push({ text: "날짜 확정" });
+    if (open && daysUntil(open, today) > 1) what.push({ when: short(shift(open, -1)), text: "접수 열리기 전날" });
+    if (close && daysUntil(close, today) > 3) what.push({ when: short(shift(close, -3)), text: "마감 3일 전" });
+    else if (!close && status.key !== "closed") what.push({ text: "마감일 공개" });
+    if (!hasCourse) what.push({ text: "코스 공개" });
     if (race.date && daysUntil(race.date, today) > 7) what.push({ when: "D-7", text: "대회 주 준비 카드" });
   }
   return (
@@ -171,7 +187,7 @@ export function AlertBox({ race, hasCourse }: { race: LiveRace; hasCourse: boole
         </button>
       </div>
       <ul className="rd-alert-list">
-        {what.slice(0, 4).map((item) => <li key={item.when + item.text}><b>{item.when}</b>{item.text}</li>)}
+        {what.slice(0, 4).map((item) => <li key={`${item.when ?? ""}${item.text}`}>{item.when && <b>{item.when}</b>}{item.text}</li>)}
       </ul>
       <p className="rd-alert-foot">
         <span aria-label={`무료 알림 ${on ? 1 : 0}/${ALERT_LIMIT} · 미리 보기`}>무료 알림 <b className="num">{on ? 1 : 0}</b>/{ALERT_LIMIT}<i aria-hidden="true">{Array.from({ length: ALERT_LIMIT }, (_, index) => <em key={index} data-on={(on && index === 0) || undefined} />)}</i><small>미리 보기</small></span>
@@ -181,12 +197,12 @@ export function AlertBox({ race, hasCourse }: { race: LiveRace; hasCourse: boole
   );
 }
 
-/** 코스 칸의 "코스 공개되면 알려 드려요"(같은 알림을 켠다). */
+/** 코스 칸의 "코스 공개 알림"(같은 알림을 켠다). */
 export function CourseAlertButton({ race }: { race: LiveRace }) {
   const on = useAlertOn();
   return (
     <button type="button" className="ui-btn ui-btn--secondary rd-course-bell" aria-pressed={on} onClick={() => toggleAlert(race.name)}>
-      {on ? <IconCheck size={17} /> : <IconBell size={17} />}{on ? "코스 공개되면 알려 드려요 · 켜짐" : "코스 공개되면 알려 드려요"}
+      {on ? <IconCheck size={17} /> : <IconBell size={17} />}{on ? "코스 공개 알림 켜짐" : "코스 공개 알림"}
     </button>
   );
 }
@@ -218,11 +234,11 @@ export function SimilarRaces({ rows, groups, month }: { rows: readonly SimilarIn
     if (!picked.includes(race)) picked.push(race);
   }
   picked.sort((a, b) => (a.date! < b.date! ? -1 : 1));
-  if (!picked.length) return <p className="ui-meta rd-similar-empty">다가오는 비슷한 대회가 아직 없어요.</p>;
+  if (!picked.length) return <p className="ui-meta rd-similar-empty">다가오는 비슷한 대회 없음</p>;
   return (
     <ul className="rd-similar">
       {picked.map((race) => {
-        const badge = raceBadge(race, today);
+        const status = statusOf(race, today);
         return (
           <li key={race.id}>
             <A href={`/races/${race.id}/`} className="rd-sim">
@@ -234,7 +250,7 @@ export function SimilarRaces({ rows, groups, month }: { rows: readonly SimilarIn
                 <small>{race.sido}{race.city ? ` ${race.city}` : ""}</small>
                 <span className="rd-sim-foot">
                   {race.distances.slice(0, 3).map((item) => <DistanceChip key={item.label} label={item.label} group={item.group} />)}
-                  <span className="rd-badge rd-badge--sm" data-k={badge.key}>{badge.label}</span>
+                  <span className="rd-badge rd-badge--sm" data-k={status.key}>{status.label}</span>
                 </span>
               </span>
             </A>
@@ -251,7 +267,7 @@ export function CopyLinkButton({ className, children }: { className?: string; ch
       type="button"
       className={className}
       onClick={() => {
-        navigator.clipboard?.writeText(window.location.href).then(() => toast("주소를 복사했어요"), () => toast("주소를 복사하지 못했어요. 주소창에서 복사해 주세요"));
+        navigator.clipboard?.writeText(window.location.href).then(() => toast("주소 복사됨"), () => toast("주소 복사 실패 · 주소창에서 복사"));
       }}
     >
       {children}

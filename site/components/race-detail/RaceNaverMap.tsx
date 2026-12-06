@@ -197,7 +197,7 @@ export function RaceNaverMap(props: Props) {
       </div>
       {props.mode === "start" && (
         <p className="rd-start-note">
-          {found ? `핀은 네이버 지도에서 찾은 ${props.venueName} 자리예요 · 모이는 곳은 공식 안내를 따라 주세요` : `핀은 ${props.placeLabel} 자리예요${props.venueName ? " · 정확한 모이는 곳은 공식 안내를 따라 주세요" : ""}`}
+          {found ? `핀: 네이버 지도 검색 위치 · 모이는 곳은 공식 안내 기준` : `핀: ${props.placeLabel} 중심${props.venueName ? " · 모이는 곳은 공식 안내 기준" : ""}`}
         </p>
       )}
     </>

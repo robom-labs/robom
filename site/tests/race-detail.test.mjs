@@ -44,7 +44,7 @@ test("대회 상세: 207개 모두 같은 틀로 그려지고 지어낸 숫자�
     const visible = visibleHtml(html);
     assert.equal(count(visible, "<h1"), 1, `${race.id}: h1 하나`);
     assert.match(visible, /aria-label="현재 위치"/, `${race.id}: 빵부스러기`);
-    assert.match(visible, /class="rd-badge" data-k="(soon|open|closing|closed|ended|unknown)"/, `${race.id}: 상태 배지`);
+    assert.match(visible, /class="rd-badge" data-k="(today|closetoday|open|soon|ended|closed|unknown)"/, `${race.id}: 상태 배지`);
     assert.match(visible, new RegExp(`자료 기준 \\d+월 \\d+일`), `${race.id}: 자료 기준일`);
     assert.ok(visible.includes(`href="${amp(race.officialUrl)}"`), `${race.id}: 공식 사이트`);
     // 산호색 주 버튼은 머리에 하나(휴대폰은 같은 버튼이 아래에 붙고 머리 것은 숨는다).
@@ -56,7 +56,7 @@ test("대회 상세: 207개 모두 같은 틀로 그려지고 지어낸 숫자�
     const wx = sectionOf(visible, "rd-wx-t");
     assert.doesNotMatch(wx, /-?\d+(\.\d+)?\s*°|\d+(\.\d+)?\s*m\/s|비 \d년에/, `${race.id}: 날씨 숫자 없음`);
     if (race.date || race.prevDate) assert.match(wx, /날씨 자료 준비 중/, `${race.id}: 날씨 준비 중`);
-    else assert.match(wx, /날짜가 나오면 지난 날씨를 보여 드려요/, `${race.id}: 날짜 없으면 날씨 대신 한 줄`);
+    else assert.match(wx, /날짜 발표 뒤 지난 날씨 공개/, `${race.id}: 날짜 없으면 날씨 대신 한 줄`);
     // 후기 0개: 첫 후기, 별점 숫자 없음.
     const reviews = sectionOf(visible, "rd-reviews-t");
     assert.match(reviews, /첫 후기를 남겨 주세요/, race.id);
@@ -65,19 +65,23 @@ test("대회 상세: 207개 모두 같은 틀로 그려지고 지어낸 숫자�
     // 코스 선이 없으면 출발 장소 지도 + 공식 코스도 + 코스 알림.
     const course = sectionOf(visible, "rd-course-t");
     assert.match(course, /공식 코스도 보기/, race.id);
-    assert.match(course, /코스 공개되면 알려 드려요/, race.id);
+    assert.match(course, /코스 공개 알림/, race.id);
     // 제한 시간은 주최 측 자료가 없으니 "공개 전".
     assert.match(sectionOf(visible, "rd-fee-t"), /제한 시간[\s\S]*공개 전/, race.id);
-    // 가는 길: 장소가 있을 때만 네이버 지도·카카오맵 길찾기(장소 이름으로 찾기).
+    // 가는 길: 장소가 있을 때만 네이버 지도 길찾기(장소 이름으로 찾기). 지도는 네이버만(§15) — 카카오맵 없음.
+    assert.doesNotMatch(visible, /kakao|카카오맵/, `${race.id}: 카카오맵 없음`);
     const way = sectionOf(visible, "rd-way-t");
     if (race.venue) {
       const query = encodeURIComponent(`${race.city ?? race.sido} ${race.venue}`);
       assert.ok(way.includes(`href="https://map.naver.com/p/search/${query}"`), `${race.id}: 네이버 지도`);
-      assert.ok(way.includes(`href="https://map.kakao.com/?q=${query}"`), `${race.id}: 카카오맵`);
+      assert.match(way, /네이버 지도로 길찾기/, race.id);
     } else {
-      assert.doesNotMatch(way, /map\.naver\.com|map\.kakao\.com/, `${race.id}: 장소 없으면 길찾기 없음`);
+      assert.doesNotMatch(way, /map\.naver\.com/, `${race.id}: 장소 없으면 길찾기 없음`);
       assert.match(way, /장소 공개 전/, race.id);
     }
+    // §15-2 명사형: 화면 글(main)에 "~해 드려요·~할 수 있어요·~입니다" 문장이 없다.
+    const main = visible.slice(visible.indexOf("<main"), visible.indexOf("</main>"));
+    assert.doesNotMatch(main.replace(/<[^>]+>/g, " "), /드려요|드릴까요|수 있어요|있습니다|입니다/, `${race.id}: 명사형 문구`);
     // 구조화 데이터와 SEO 는 그대로.
     const nodes = jsonLd(html);
     assert.equal(nodes.filter((node) => node["@type"] === "BreadcrumbList").length, 1, race.id);
@@ -118,8 +122,8 @@ test("대회 상세: 자료가 적은 지방 대회(예시 B)도 같은 틀, 빈
   const sparse = races.find((race) => !race.date && race.prevDate && !race.venue && !race.regOpen && !race.regClose && !race.capacity);
   assert.ok(sparse, "날짜·장소 없는 대회");
   const html = visibleHtml(await (await render(`/races/${sparse.id}/`)).text());
-  assert.match(html, /아직 주최 측이 자세한 안내를 내지 않았어요/);
-  assert.match(html, /날짜는 아직 안 나왔어요/);
+  assert.match(html, /주최 측 자세한 안내 공개 전/);
+  assert.match(html, /날짜 발표 전/);
   assert.match(sectionOf(html, "rd-wx-t"), /작년 대회날 \d+월 \d+일\(.\) 기준/);
   assert.doesNotMatch(html, /class="rd-dday"/, "날짜가 없으면 D-day 없음");
   assert.match(html, /날짜 나오면 알림/, "주 버튼: 날짜 나오면 알림");

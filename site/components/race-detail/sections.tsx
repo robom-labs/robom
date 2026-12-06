@@ -70,7 +70,7 @@ export function KeyFacts({ race, course, asOf }: { race: Race; course: RaceCours
     return (
       <section className="ui-card rd-facts-card rd-facts-sparse" aria-label="핵심 정보">
         <span className="rd-facts-ic" aria-hidden="true"><IconInfo size={20} /></span>
-        <p><b>아직 주최 측이 자세한 안내를 내지 않았어요</b><small>확인한 날 {formatDay(asOf)} · {placeOf(race)}{race.prevDate && !race.date ? ` · 작년엔 ${formatDay(race.prevDate)}` : ""}</small></p>
+        <p><b>주최 측 자세한 안내 공개 전</b><small>확인한 날 {formatDay(asOf)} · {placeOf(race)}{race.prevDate && !race.date ? ` · 작년엔 ${formatDay(race.prevDate)}` : ""}</small></p>
         <A className="ui-btn ui-btn--secondary ui-btn--sm" href={race.officialUrl}>공식 사이트<IconExternal size={15} /></A>
       </section>
     );
@@ -120,7 +120,7 @@ function CourseView({ course }: { course: RaceCourse }) {
     const line = xy.map(([x, y], index) => `${index ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join(" ");
     chart = (
       <figure className="rd-elev">
-        <figcaption><b>오르막 그래프</b><small>오르막 다 합쳐 +{totalClimb(elevation)}m · 가장 높은 곳 {Math.round(Math.max(...heights))}m · 위성 지형 자료라 다리·터널에서 달라요</small></figcaption>
+        <figcaption><b>오르막 그래프</b><small>오르막 다 합쳐 +{totalClimb(elevation)}m · 가장 높은 곳 {Math.round(Math.max(...heights))}m · 위성 지형 자료 · 다리·터널 오차</small></figcaption>
         <svg viewBox={`0 0 ${CW} ${CH}`} role="img" aria-label={`오르막 그래프: 가장 낮은 곳 ${Math.round(low)}m, 가장 높은 곳 ${Math.round(Math.max(...heights))}m`}>
           <path d={`${line} L${xy.at(-1)![0]} ${CH - 22} L${xy[0][0]} ${CH - 22} Z`} className="rd-elev-fill" />
           <path d={line} className="rd-elev-line" />
@@ -175,7 +175,7 @@ export function CourseSection({ race, live, course, pinLat, pinLng, exact }: { r
             <A className="ui-btn ui-btn--secondary" href={race.officialUrl}><IconMap size={17} />공식 코스도 보기<IconExternal size={15} /></A>
             <CourseAlertButton race={live} />
           </div>
-          <p className="ui-meta rd-course-later">오르막 그래프 · 급수대는 코스 선이 생기면 보여요</p>
+          <p className="ui-meta rd-course-later">오르막 그래프 · 급수대: 코스 선 준비 뒤</p>
         </>
       )}
     </section>
@@ -210,15 +210,15 @@ export function WeatherSection({ race }: { race: Race }) {
             <div className="rd-wx-state" role="status">
               <span className="rd-wx-ic" aria-hidden="true"><IconRain size={22} /></span>
               <b>날씨 자료 준비 중</b>
-              <small>기상청 관측 자료를 정리하고 있어요 · 숫자는 자료가 들어오면 보여요</small>
+              <small>기상청 관측 자료 정리 중</small>
             </div>
           </div>
-          <p className="rd-wx-foot">출발 때 기온 · 비 온 해 · 바람을 {years[0]}~{years.at(-1)}년 같은 날로 보여 드려요 <span>기상청 · 공공누리 제1유형</span></p>
+          <p className="rd-wx-foot">출발 때 기온 · 비 온 해 · 바람 · {years[0]}~{years.at(-1)}년 같은 날 <span>기상청 · 공공누리 제1유형</span></p>
         </>
       ) : (
         <div className="rd-wx-none">
           <span className="rd-wx-ic" aria-hidden="true"><IconCalendar size={22} /></span>
-          <p><b>날짜가 나오면 지난 날씨를 보여 드려요</b><small>기상청 자료</small></p>
+          <p><b>날짜 발표 뒤 지난 날씨 공개</b><small>기상청 자료</small></p>
         </div>
       )}
     </section>
@@ -267,11 +267,11 @@ export function FeeSection({ race }: { race: Race }) {
 export function ReviewSection() {
   return (
     <section className="ui-card rd-card rd-reviews" aria-labelledby="rd-reviews-t">
-      <SectionTitle id="rd-reviews-t" action={<span className="rd-head-meta">로봄으로 달린 사람만 써요</span>}>로봄 러너 후기</SectionTitle>
+      <SectionTitle id="rd-reviews-t" action={<span className="rd-head-meta">로봄으로 달린 러너만</span>}>로봄 러너 후기</SectionTitle>
       <div className="rd-review-empty">
         <span className="rd-review-ic" aria-hidden="true"><IconStar size={24} /></span>
         <b>첫 후기를 남겨 주세요</b>
-        <small>그날 기록이 있으면 &apos;완주 확인&apos; 표시가 붙어요 · 후기 5개부터 평균 별점</small>
+        <small>그날 기록 있으면 &apos;완주 확인&apos; · 후기 5개부터 평균 별점</small>
       </div>
     </section>
   );
@@ -279,7 +279,6 @@ export function ReviewSection() {
 
 // ── R2 가는 길 ──
 const naverSearch = (query: string) => `https://map.naver.com/p/search/${encodeURIComponent(query)}`;
-const kakaoSearch = (query: string) => `https://map.kakao.com/?q=${encodeURIComponent(query)}`;
 
 export function WaySection({ race }: { race: Race }) {
   const query = race.venue ? `${race.city ?? race.sido} ${race.venue}` : null;
@@ -293,7 +292,6 @@ export function WaySection({ race }: { race: Race }) {
       {query ? (
         <div className="rd-way-links">
           <A className="rd-way-btn" data-map="naver" href={naverSearch(query)}><IconMap size={17} />네이버 지도로 길찾기<IconExternal size={14} /></A>
-          <A className="rd-way-btn" data-map="kakao" href={kakaoSearch(query)}><IconMap size={17} />카카오맵으로 길찾기<IconExternal size={14} /></A>
         </div>
       ) : null}
       <A className="rd-way-more" href={race.officialUrl}><b>주차 · 짐 보관</b><span>공식 안내에서 보기</span><IconExternal size={14} /></A>
@@ -306,7 +304,7 @@ export function PhoneSection() {
   return (
     <section className="ui-card rd-card rd-phone" aria-labelledby="rd-phone-t">
       <span className="rd-phone-ic" aria-hidden="true"><IconPhone size={20} /></span>
-      <p><b id="rd-phone-t">휴대폰으로 보내기</b><small>목표 페이스 · 구간 알림은 대회 날 휴대폰에서</small></p>
+      <p><b id="rd-phone-t">휴대폰으로 보내기</b><small>목표 페이스 · 구간 알림</small></p>
       <OverlayButton overlay="phone" className="ui-btn ui-btn--secondary ui-btn--sm">QR 열기</OverlayButton>
     </section>
   );
@@ -330,10 +328,10 @@ export function SourcesSection({ race }: { race: Race }) {
         <ul>
           {sources.map((source) => <li key={source.host}><A href={source.url}>{source.host}</A><small>{formatDay(source.checked)} 확인</small></li>)}
         </ul>
-        {race.organizerCheck && <p className="rd-note"><IconInfo size={16} /><span><b>{ORGANIZER_CHECK_NOTE}</b> · 공식 요강을 다시 열어 보지 못했어요. 날짜와 종목은 주최 측에 꼭 확인해 주세요.</span></p>}
-        {race.needsCheck && !race.organizerCheck && <p className="rd-note"><IconInfo size={16} /><span>아직 공식 사이트에서 확인하지 못한 칸이 있어요. 신청 전에 공식 사이트를 꼭 확인해 주세요.</span></p>}
+        {race.organizerCheck && <p className="rd-note"><IconInfo size={16} /><span><b>{ORGANIZER_CHECK_NOTE}</b> · 공식 요강 재확인 전 · 날짜·종목은 주최 측 확인</span></p>}
+        {race.needsCheck && !race.organizerCheck && <p className="rd-note"><IconInfo size={16} /><span>공식 사이트 미확인 칸 있음 · 신청 전 공식 사이트 확인</span></p>}
       </div>
-      <p className="rd-fix"><span>날짜·장소·참가비가 공식 안내와 다른가요?</span><A className="ui-btn ui-btn--quiet ui-btn--sm" href={mail}>자료 정정 요청</A></p>
+      <p className="rd-fix"><span>공식 안내와 다른 정보</span><A className="ui-btn ui-btn--quiet ui-btn--sm" href={mail}>자료 정정 요청</A></p>
     </section>
   );
 }

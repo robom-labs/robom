@@ -98,7 +98,7 @@ export function PaceCalculator({ distances }: { distances: readonly PaceDistance
           </div>
         </>
       ) : (
-        <p className="rd-pace-empty">목표 기록을 넣어 주세요</p>
+        <p className="rd-pace-empty">목표 기록 입력</p>
       )}
     </div>
   );

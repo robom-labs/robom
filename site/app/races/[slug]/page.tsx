@@ -116,7 +116,7 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ slu
             {race.date ? (
               <p><IconCalendar size={18} /><b>{formatFullDay(race.date)}</b>{race.status === "tentative" && <span className="rd-hero-tent">예정</span>}<span>{race.startTime ? `${startText(race.startTime)} 출발` : "출발 시각 공개 전"}</span></p>
             ) : (
-              <p><IconCalendar size={18} /><b>{race.year}년 날짜는 아직 안 나왔어요</b>{race.prevDate && <span>작년엔 {formatDay(race.prevDate)}</span>}</p>
+              <p><IconCalendar size={18} /><b>{race.year}년 날짜 발표 전</b>{race.prevDate && <span>작년엔 {formatDay(race.prevDate)}</span>}</p>
             )}
             <p><IconPin size={18} /><b>{race.venue ?? "장소 공개 전"}</b>{race.venue && <span>{placeOf(race)}</span>}</p>
           </div>
@@ -137,7 +137,7 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ slu
 
       <p className="rd-source">
         <IconInfo size={15} />
-        <span><b>자료 기준 {formatDay(race.checked)}</b> · 공식 페이지에서 확인 · {race.status === "tentative" ? "날짜는 예정이라 바뀔 수 있어요" : "바뀔 수 있어요"}{race.organizerCheck && <> · <b className="rd-source-warn">{ORGANIZER_CHECK_NOTE}</b></>}</span>
+        <span><b>자료 기준 {formatDay(race.checked)}</b> · 공식 페이지 기준 · {race.status === "tentative" ? "날짜 예정 · 변경 가능" : "변경 가능"}{race.organizerCheck && <> · <b className="rd-source-warn">{ORGANIZER_CHECK_NOTE}</b></>}</span>
         <A className="rd-source-link" href={race.officialUrl}>공식 사이트 보기<IconExternal size={14} /></A>
       </p>
 
