@@ -19,6 +19,9 @@ export const placeRoutes = sidoSlugs.map((slug) => `/places/${slug}/`);
 export const movedPlaceRoutes = movedSidoSlugs.map((slug) => `/places/${slug}/`);
 /** 회원 화면 미리 보기(예시 자료). 검색에는 올리지 않는다. */
 export const previewRoutes = ["/today/", "/log/", "/plan/", "/plan/new/", "/train/", "/meet/", "/meet/chat/", "/me/", "/settings/"];
+/** 기록 상세 미리 보기(예시 러너의 최근 기록). data/log.ts 의 detail 값을 그대로 읽는다. 검색에는 올리지 않는다. */
+const logSource = await readFile(new URL("data/log.ts", siteRoot), "utf8");
+export const logRoutes = [...logSource.matchAll(/detail: "([a-z0-9-]+)"/g)].map((match) => `/log/${match[1]}/`);
 /** 예전부터 있던 주소(다른 앱의 스토어 등록 정보가 가리킨다). 끝에 / 가 없는 주소를 canonical 로 유지한다. */
 export const legacyRoutes = [
   ...familyAppIds.map((id) => `/get/${id}`),
@@ -36,4 +39,4 @@ export const legacyHiddenRoutes = ["/open-source", "/auth/callback"];
 /** 검색엔진에 알리는 주소(순서 고정). */
 export const sitemapRoutes = [...publicRoutes, ...placeRoutes, ...raceRoutes, ...legacyRoutes];
 /** 정적 파일로 만드는 모든 주소. */
-export const prerenderRoutes = [...publicRoutes, ...placeRoutes, ...movedPlaceRoutes, ...raceRoutes, ...previewRoutes, ...welcomeRoutes, ...legacyRoutes, ...legacyHiddenRoutes];
+export const prerenderRoutes = [...publicRoutes, ...placeRoutes, ...movedPlaceRoutes, ...raceRoutes, ...previewRoutes, ...logRoutes, ...welcomeRoutes, ...legacyRoutes, ...legacyHiddenRoutes];

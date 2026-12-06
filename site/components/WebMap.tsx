@@ -85,7 +85,8 @@ declare global {
 let naverLoading: Promise<NaverMaps> | null = null;
 /** 열쇠 인증이 실패했는지. 실패하면 이 방문에서는 다시 부르지 않고, 떠 있는 지도도 그린 지도로 돌린다. */
 let naverRefused = false;
-const refusedListeners = new Set<() => void>();
+/** 열쇠 인증 실패를 듣는 곳(네이버 지도를 쓰는 부품 모두 같은 하나: WebMap·RaceNaverMap·SpotMap·기록 지도). */
+export const refusedListeners = new Set<() => void>();
 /** 열쇠 인증 실패를 듣는다(다른 지도 부품이 그린 지도로 돌아갈 때). 돌려준 함수로 그만 듣는다. */
 export function onNaverRefused(listener: () => void) { refusedListeners.add(listener); return () => { refusedListeners.delete(listener); }; }
 
@@ -100,7 +101,8 @@ export function loadNaver(): Promise<NaverMaps> {
     const timer = window.setTimeout(fail, 12_000);
     // 인증 실패는 스크립트가 온 뒤에 알려질 수도 있어서, 이미 만든 지도에도 알린다.
     window.navermap_authFailure = () => { naverRefused = true; window.clearTimeout(timer); fail(); refusedListeners.forEach((listener) => listener()); };
-    script.src = `${NAVER_SRC}?ncpKeyId=${encodeURIComponent(NAVER_KEY_ID)}`;
+    // 주소 찾기(geocoder)도 함께: 대회 상세가 출발 장소 이름으로 자리를 찾는다. 사이트 전체에서 이 로더 하나만 쓴다.
+    script.src = `${NAVER_SRC}?ncpKeyId=${encodeURIComponent(NAVER_KEY_ID)}&submodules=geocoder`;
     script.async = true;
     script.onload = () => {
       window.clearTimeout(timer);
