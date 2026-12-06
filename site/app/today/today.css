@@ -255,7 +255,10 @@
   .td-wx-sum p b { font-size: 15px; }
   .td-myrace { grid-template-columns: auto minmax(0, 1fr) auto auto; }
   .td-myrace .gl-pred { display: none; }
+  .td-cal-row { grid-template-columns: 58px repeat(7, minmax(0, 1fr)); gap: 5px; }
+  .td-ss { padding: 6px 4px 7px 7px; }
 }
+@media (min-width: 768px) { .td-ss b, .td-ss small { white-space: nowrap; } }
 
 /* 가까운 달리기 코스(전체 폭) */
 .td-near { grid-column: 1 / -1; }
