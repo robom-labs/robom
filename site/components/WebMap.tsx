@@ -222,6 +222,9 @@ export function WebMap({
   const frame = jump && jump.base === baseFrame.key ? jump.frame : baseFrame;
 
   // 1) 열쇠가 있을 때만, 지도 상자가 화면에 들어오면 네이버 지도 스크립트를 부른다.
+  // 지도 여백(고른 장소 칸 자리). 지도를 만드는 효과보다 먼저 두어야 그 안에서 읽을 수 있다(react-hooks 규칙).
+  const padRef = useRef({ padTop, padRight, padBottom, padLeft });
+  useEffect(() => { padRef.current = { padTop, padRight, padBottom, padLeft }; });
   useEffect(() => {
     const node = rootRef.current;
     if (!NAVER_KEY_ID || !node || typeof IntersectionObserver === "undefined") return;
@@ -298,8 +301,6 @@ export function WebMap({
   // 3) frame key 가 바뀌면 그 자리로 옮긴다(걸러도·칸이 열려도 다시 맞추지 않는다).
   const frameRef = useRef(frame);
   useEffect(() => { frameRef.current = frame; });
-  const padRef = useRef({ padTop, padRight, padBottom, padLeft });
-  useEffect(() => { padRef.current = { padTop, padRight, padBottom, padLeft }; });
   useEffect(() => {
     const map = mapReady;
     if (!maps || !map) return;
@@ -504,8 +505,9 @@ export function WebMap({
   }, [on, jumpTo]);
   useEffect(() => {
     if (!pendingLayer || !state) return;
-    jumpTo(pendingLayer, state.view);
-    setPendingLayer(null);
+    // 효과 안에서 바로 상태를 바꾸지 않고 다음 차례에(연쇄 렌더 막기, react-hooks 규칙)
+    const timer = window.setTimeout(() => { jumpTo(pendingLayer, state.view); setPendingLayer(null); }, 0);
+    return () => window.clearTimeout(timer);
   }, [pendingLayer, state, jumpTo]);
 
   const onDrawnView = useCallback((next: MapViewState) => { setState(next); onViewRef.current?.(next); }, []);
