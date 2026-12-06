@@ -1,9 +1,10 @@
 "use client";
 // 기록 › 분석 탭(24판 PcHistory 분석 보기, LAYOUT_MAP §2 아래): 주간 거리 · 기록 예측(잰 거리 1개 무료) · 페이스 흐름 · 신발 누적 · 심박 구간 분석(프리미엄).
 // 무료는 최근 4주 분석(24판 §0 표), 그보다 앞 주는 흐린 값 + "프리미엄" 칩으로 그 자리에 둔다.
+// 워치·건강 분석(실력 예측·목표·추세·자세 등, MASTER_PLAN §17)은 components/insights 가 배치하고, 이 파일의 칸은 자리만 넘긴다.
 import { useState } from "react";
 import { IconChevronRight } from "@/components/icons";
-import type { ReactNode } from "react";
+import { InsightsAnalysis, ShoeSignalLine } from "@/components/insights/AnalysisCards";
 import { A, PremiumChip } from "@/components/ui";
 import { DAILY_KM, LOG_RUNS, RUN_TYPES, SHOES, TODAY_DAY, clock, dayOf, monthDayOf, shortDate, toSec, weekdayOf, type RunType } from "@/data/log";
 import { previewRunner } from "@/data/preview-runner";
@@ -35,11 +36,6 @@ const px = (day: number) => 12 + (74 * (day - X0)) / X_SPAN;
 const py = (sec: number) => 6 + ((sec - P_FAST) / (P_SLOW - P_FAST)) * 82;
 const TYPE_ORDER: RunType[] = ["easy", "tempo", "long", "recovery", "test"];
 
-/** 흐린 값 + "프리미엄" 칩(화면 읽기에는 한 마디로 읽힌다). */
-function Locked({ children }: { children: ReactNode }) {
-  return <span className="ui-locked" role="img" aria-label="프리미엄 전용"><span className="ui-locked-value">{children}</span><PremiumChip /></span>;
-}
-
 export function LogAnalysis({ selectedId, onSelect }: { selectedId: string; onSelect: (id: string) => void }) {
   const [weekIndex, setWeekIndex] = useState(WEEKS - 1);
   const week = WEEK_LIST[weekIndex];
@@ -47,8 +43,8 @@ export function LogAnalysis({ selectedId, onSelect }: { selectedId: string; onSe
   const sel = runs.find((r) => r.id === selectedId) ?? runs[0];
 
   return (
-    <div className="lg-an">
-      {/* 주간 거리 */}
+    <InsightsAnalysis
+      weeks={
       <section className="ui-card lg-weeks" aria-labelledby="lg-weeks-title">
         <div className="lg-card-head">
           <h2 id="lg-weeks-title" className="ui-card-title">주간 거리</h2>
@@ -87,23 +83,8 @@ export function LogAnalysis({ selectedId, onSelect }: { selectedId: string; onSe
           {week.now && <span>이번 주 계획 <b className="num">{PLAN_KM}km</b></span>}
         </p>
       </section>
-
-      {/* 기록 예측: 잰 거리 1개 무료 */}
-      <section className="ui-card lg-pred" aria-labelledby="lg-pred-title">
-        <div className="lg-card-head">
-          <h2 id="lg-pred-title" className="ui-card-title">기록 예측</h2>
-          <span className="ui-meta">지금 실력으로</span>
-        </div>
-        <ul>
-          <li><span className="ui-dist" data-g="10k">10K</span><span className="lg-pred-v"><b className="num">{previewRunner.best10k}</b><small>{previewRunner.paces.race10k}/km · 11월 20일</small></span><span className="ui-chip ui-chip--green">잰 기록</span></li>
-          <li><span className="ui-dist" data-g="5k">5K</span><span className="lg-pred-v"><Locked>25:08</Locked></span></li>
-          <li><span className="ui-dist" data-g="half">하프</span><span className="lg-pred-v"><Locked>{previewRunner.myRace.forecast}</Locked></span></li>
-          <li><span className="ui-dist" data-g="full">풀</span><span className="lg-pred-v"><Locked>4:02:40</Locked></span></li>
-        </ul>
-        <p className="lg-pred-foot"><span>내 대회 · {previewRunner.myRace.name} {previewRunner.myRace.distance}</span><A href="/premium/">프리미엄 보기<IconChevronRight size={14} /></A></p>
-      </section>
-
-      {/* 페이스 흐름 */}
+      }
+      flow={
       <section className="ui-card lg-flow" aria-labelledby="lg-flow-title">
         <div className="lg-card-head">
           <h2 id="lg-flow-title" className="ui-card-title">페이스 흐름</h2>
@@ -139,8 +120,8 @@ export function LogAnalysis({ selectedId, onSelect }: { selectedId: string; onSe
           {[0, 7, 14, 21, 28].map((d) => <span key={d} className="lg-flow-x" style={{ left: `${px(X0 + d)}%` }}>{md(X0 + d)}</span>)}
         </div>
       </section>
-
-      {/* 신발 */}
+      }
+      shoes={
       <section className="ui-card lg-shoes" aria-labelledby="lg-shoes-title">
         <div className="lg-card-head">
           <h2 id="lg-shoes-title" className="ui-card-title">신발 누적 거리</h2>
@@ -160,10 +141,11 @@ export function LogAnalysis({ selectedId, onSelect }: { selectedId: string; onSe
             );
           })}
         </ul>
+        <ShoeSignalLine />
         <p className="lg-shoes-foot"><span>바꿀 때 알림 켜짐</span><span>신발 추가는 앱에서</span></p>
       </section>
-
-      {/* 심박 구간 분석(프리미엄) */}
+      }
+      hrLock={
       <section className="ui-card lg-hrlock" aria-labelledby="lg-hrlock-title">
         <div className="lg-hrlock-art" aria-hidden="true">
           {[[14, 30, 34, 18, 4], [10, 34, 30, 22, 4], [12, 28, 36, 20, 4], [8, 32, 36, 21, 3]].map((row, i) => (
@@ -180,6 +162,7 @@ export function LogAnalysis({ selectedId, onSelect }: { selectedId: string; onSe
           <A className="lg-link" href="/premium/">프리미엄 보기<IconChevronRight size={14} /></A>
         </div>
       </section>
-    </div>
+      }
+    />
   );
 }

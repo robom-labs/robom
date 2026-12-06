@@ -11,6 +11,7 @@ import { previewRunner } from "@/data/preview-runner";
 import { useRegion } from "@/lib/region-store";
 import { PREMIUM_EVENT_CHIP, PREMIUM_PLANS, PREMIUM_STATUS, REFUND_PROMISE, SUPPORT_EMAIL, mailto } from "@/lib/site";
 import { AppQrModal, type QrTarget } from "./AppQrModal";
+import { ConnectList } from "@/components/insights/ConnectList";
 import { DEFAULT_DISPLAY, DISPLAY_OPTIONS, samePrefs, saveDisplayPrefs, useDisplayPrefs, type DisplayPrefs } from "./display-prefs";
 
 export const SECTIONS = [
@@ -88,12 +89,7 @@ function Group({ title, children, aside }: { title: string; children: ReactNode;
 
 const InApp = () => <span className="ui-chip">앱에서 변경</span>;
 
-// ── 기록·연결: 연결 3줄(24판 §6). 웹은 연결이 안 되므로 "앱에서 연결하기"(QR) 보조 버튼, 코랄 없음. ──
-const CONNECTIONS = [
-  { key: "galaxy", name: "갤럭시 워치 · 삼성 헬스", via: "헬스 커넥트", on: true, line: "12월 3일 템포런 35분 가져옴", icon: "M8 6.5h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM9 6.5l.8-3.5h4.4l.8 3.5M9 17.5l.8 3.5h4.4l.8-3.5M12 10v2.3l1.4 1" },
-  { key: "garmin", name: "가민", via: "가민 커넥트", on: false, line: "지도·심박·케이던스·구간", icon: "M12 20a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15zM12 8.5V12.5l2.5 1.5M9.5 2.5h5" },
-  { key: "apple", name: "애플워치", via: "아이폰 앱", on: false, line: "아이폰 앱 준비 중", icon: "M8.5 7h7a2.5 2.5 0 0 1 2.5 2.5v5A2.5 2.5 0 0 1 15.5 17h-7A2.5 2.5 0 0 1 6 14.5v-5A2.5 2.5 0 0 1 8.5 7zM9.5 7l.6-3.5h3.8l.6 3.5M9.5 17l.6 3.5h3.8l.6-3.5" },
-] as const;
+// ── 기록·연결: 연결 3줄(24판 §6)은 components/insights/ConnectList(기기마다 연결 흐름·가져오는 항목). 코랄 없음. ──
 
 const HR_MAX = 188;
 const ZONES = [["1구간", 0.5, 0.6, "#9fb0c8"], ["2구간", 0.6, 0.7, "#5b8dff"], ["3구간", 0.7, 0.8, "#1fbf75"], ["4구간", 0.8, 0.9, "#ffb21a"], ["5구간", 0.9, 1, "#f35f46"]] as const;
@@ -195,20 +191,8 @@ export function SettingsScreen() {
           {/* 2 기록·연결 */}
           <Panel k="connect" active={active} title="기록·연결">
             <Group title="워치·건강 앱" aside={<span className="ui-meta">1곳 연결됨</span>}>
-              {CONNECTIONS.map((item) => (
-                <li key={item.key} className="st-conn" data-on={item.on || undefined}>
-                  <span className="st-conn-ic"><Icon d={item.icon} size={22} /></span>
-                  <div className="st-row-t">
-                    <b>{item.name}</b>
-                    <small><State on={item.on}>{item.on ? <><IconCheck size={14} />연결됨</> : "연결 안 됨"}</State><span>{item.via} · {item.line}</span></small>
-                  </div>
-                  <div className="st-row-v">
-                    {item.key === "apple"
-                      ? <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => toast("아이폰 앱 준비 중")}>아이폰 앱 나오면 알림 받기</button>
-                      : <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => openQr(`${item.name} 연결`, "설정 › 기록·연결")}>앱에서 연결하기</button>}
-                  </div>
-                </li>
-              ))}
+              {/* 기기마다 연결 흐름 + 가져오는 항목(components/insights, MASTER_PLAN §17-6) */}
+              <ConnectList onQr={openQr} />
             </Group>
             <div className="st-group">
               <div className="st-group-hd"><h3>오늘 들어온 기록</h3><span className="ui-meta">갤럭시 워치 + 로봄 합침</span></div>

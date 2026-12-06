@@ -12,6 +12,7 @@ import { openOverlay } from "@/components/shell/overlay-bus";
 import { A, Chip, Modal, PremiumChip, Segmented, buttonClass, toast } from "@/components/ui";
 import { HR_ZONES, RUN_TYPES, SHOES, clock, dayOf, fullDate, monthDayOf, toSec, weekdayOf, WEEKDAYS, type RunDetail, type Split } from "@/data/log";
 import { previewRunner } from "@/data/preview-runner";
+import { ChartToggles, ExtraCharts, RunWatchCards } from "@/components/insights/RunWatch";
 
 /** 피리의 연속 주(오늘 화면과 같은 이야기) */
 const STREAK_WEEKS = 6;
@@ -106,6 +107,9 @@ export function RunDetailView({ detail: d }: { detail: RunDetail }) {
           <p className="lgd-xp"><b className="num">+{d.xp} XP</b><span>{r.km.toFixed(1)}km</span><A href="/me/" className="lgd-lv">Lv.{previewRunner.level}<IconChevronRight size={14} /></A></p>
         </section>
       </div>
+
+      {/* 워치 자료: 달리기 자세 · 자세 점수 · 심폐(components/insights) */}
+      <RunWatchCards runId={r.id} />
 
       <div className="lgd-cols">
         <div className="lgd-left">
@@ -245,6 +249,7 @@ function SplitsCard({ d, cursor, setCursor, activeSplit, pickSplit }: { d: RunDe
             })}
           </tbody>
         </table>
+        <ChartToggles runId={r.id} />
         <div className="lgd-charts" onPointerMove={move} onPointerDown={move} role="img" aria-label={`페이스·${hr ? "심박·" : ""}고도 그래프. 평균 페이스 ${r.pace}${r.hr ? `, 평균 심박 ${r.hr}` : ""}, 오르막 ${r.elev}m`}>
           <div className="lgd-chart" data-k="pace">
             <p><b>페이스</b><span>평균 <b className="num">{r.pace}</b></span></p>
@@ -284,6 +289,7 @@ function SplitsCard({ d, cursor, setCursor, activeSplit, pickSplit }: { d: RunDe
               </div>
             </div>
           )}
+          <ExtraCharts runId={r.id} km={r.km} splits={d.splits} cursorKm={km[cursor]} />
           <div className="lgd-chart lgd-chart--short" data-k="elev">
             <p><b>고도</b><span>오르막 <b className="num">{r.elev}m</b></span></p>
             <div className="lgd-plot">

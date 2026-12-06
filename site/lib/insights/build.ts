@@ -114,7 +114,7 @@ export function buildInsights(src: InsightsSource) {
   const heatPoints = coolEf ? runs.filter((r) => r.hrAvg != null && r.tempC != null && r.dewC != null).map((r) => {
     const expected = coolEf * r.hrAvg!; // 서늘한 날이면 이 심박에서 낼 속도
     const actual = (r.km * 1000) / (r.sec / 60);
-    return { sum: heatSum(r.tempC!, r.dewC!), slowPct: ((expected - actual) / expected) * 100 };
+    return { sum: heatSum(r.tempC!, r.dewC!), slowPct: ((expected - actual) / expected) * 100, week: daysBetween(runs[0].date, r.date) / 7 };
   }) : [];
   const heat = personalHeat(heatPoints);
   // 효율 추세는 더운 날을 내 몸 기준으로 되돌려 본다(9월 더위 때문에 좋아진 것처럼 보이지 않게).

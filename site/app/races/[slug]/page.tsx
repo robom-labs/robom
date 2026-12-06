@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { IconCalendar, IconExternal, IconInfo, IconPin } from "@/components/icons";
 import { PaceCalculator } from "@/components/race-detail/PaceCalculator";
+import { MyRaceForecast } from "@/components/insights/RaceForecast";
 import { paceDistances } from "@/components/race-detail/pace";
 import { AlertBox, CopyLinkButton, CtaDock, EndedNotice, OfficialLink, RaceBadge, RaceCta, RaceDday, RegTimeline, SimilarRaces, type LiveRace, type SimilarInput } from "@/components/race-detail/live";
 import { getRaceWeather } from "@/lib/weather/race-weather";
@@ -151,6 +152,7 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ slu
           <div className="rd-o-pace">
             <section className="ui-card rd-card" aria-labelledby="rd-pace-t">
               <SectionTitle id="rd-pace-t" action={<span className="rd-head-meta">고른 페이스</span>}>목표 · 구간 페이스</SectionTitle>
+              <MyRaceForecast raceId={race.id} />
               <PaceCalculator distances={paceDistances(race.distances)} />
             </section>
           </div>

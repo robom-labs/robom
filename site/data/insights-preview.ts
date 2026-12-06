@@ -59,7 +59,7 @@ function generated(iso: string, km: number): RunMetrics {
   const half = iso === "2026-10-18";
   const kind: RunKind = half ? "race" : km >= 9.5 ? "long" : km < 5 ? "recovery" : wd === 3 ? "tempo" : "easy";
   const w = weatherOf(iso);
-  const heat = Math.max(0, w.tempC + w.dewC - 22) * 0.004; // 더운 날 느려짐(내 몸)
+  const heat = Math.max(0, w.tempC + w.dewC - 22) * 0.002; // 더운 날 느려짐(내 몸)
   const fit = 1 - day * 0.0004; // 12주 동안 조금씩 빨라짐
   const base = { easy: 412, long: 406, recovery: 432, tempo: 344, interval: 330, test: 318, race: 365 }[kind];
   const pace = half ? 7710 / 21.0975 : Math.round(base * fit * (1 + heat) + (rand() - 0.5) * 6);

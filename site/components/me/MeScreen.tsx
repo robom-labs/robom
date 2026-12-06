@@ -11,6 +11,7 @@ import { BadgeBoard } from "./BadgeBoard";
 import { BadgeDetail } from "./BadgeDetail";
 import { LevelFrame } from "./LevelFrame";
 import { DDay, GoalCard, NextUp, RepBadges, SeasonCard, TotalsCard } from "./MeLive";
+import { SkillCard } from "@/components/insights/Skill";
 
 const n = (value: number) => value.toLocaleString("ko-KR");
 const DIST_GROUP: Record<BestRow["group"], "5k" | "10k" | "half" | "full" | "etc"> = { "1k": "etc", "5k": "5k", "10k": "10k", half: "half", full: "full", long: "etc" };
@@ -289,6 +290,7 @@ export function MeScreen() {
         <div className="me-l">
           <div className="me-b me-b-next"><NextUp /></div>
           <div className="me-b me-b-goal"><GoalCard /></div>
+          <div className="me-b me-b-skill"><SkillCard /></div>
           <div className="me-b me-b-badges"><BadgeBoard /></div>
           <div className="me-b me-b-bests"><BestsCard /></div>
           <div className="me-pair">
