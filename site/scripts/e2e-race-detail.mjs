@@ -1,6 +1,7 @@
 // 대회 상세(/races/<id>/) 전용 브라우저 검사. scripts/e2e.mjs 가 화면 폭마다 부른다.
 // 머리·주 버튼(상태 따라, 휴대폰은 아래에 붙음)·페이스 계산기·알림 미리 보기·끝난 대회 띠·가로 넘침·접근성을 본다.
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 
 const koreaToday = () => new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10);
 const daysUntil = (iso, today) => (Date.parse(`${iso.slice(0, 10)}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000;
@@ -16,6 +17,9 @@ function expectedCta(race, today) {
   if (close) return { kind: "link", label: "공식 사이트에서 접수", href: race.registrationUrl ?? race.officialUrl };
   return race.date ? { kind: "link", label: "공식 사이트에서 확인", href: race.registrationUrl ?? race.officialUrl } : { kind: "alert", label: "날짜 나오면 알림" };
 }
+
+const raceWeatherIds = new Set(Object.keys(JSON.parse(await readFile(new URL("../data/race-weather.json", import.meta.url), "utf8")).races));
+const hasWeather = (id) => raceWeatherIds.has(id);
 
 export async function checkRaceDetail({ page, width, open, noOverflow, axe, races }) {
   const phone = width < 768;
@@ -74,8 +78,9 @@ export async function checkRaceDetail({ page, width, open, noOverflow, axe, race
     await pace.locator('input[type="number"]').nth(0).fill("1");
     assert.ok((await pace.locator("tbody tr").count()) >= 1, `${name}: 구간 표`);
 
-    // 지어낸 날씨 숫자 없이 "준비 중"(날짜가 있거나 작년 날짜가 있을 때), 후기는 첫 후기.
-    if (race.date || race.prevDate) assert.equal(await page.locator(".rd-wx-state").isVisible(), true, `${name}: 날씨 준비 중`);
+    // 지난 5년 같은 날 날씨: 기상청 자료가 있는 대회만 표(해마다 한 줄), 없으면 칸 없음. 후기는 첫 후기.
+    if (hasWeather(race.id)) assert.ok((await page.locator(".rd-wx-table tbody tr").count()) >= 4, `${name}: 지난 날씨 표`);
+    else assert.equal(await page.locator(".rd-wx").count(), 0, `${name}: 날씨 자료 없으면 칸 없음`);
     assert.match(await page.locator(".rd-reviews").innerText(), /첫 후기를 남겨 주세요/, `${name}: 후기 0`);
     assert.equal(await page.locator(".rd-phone").isVisible(), !phone, `${name}: 휴대폰으로 보내기는 넓은 화면에서만`);
 

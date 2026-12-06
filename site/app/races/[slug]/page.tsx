@@ -6,6 +6,7 @@ import { IconCalendar, IconExternal, IconInfo, IconPin } from "@/components/icon
 import { PaceCalculator } from "@/components/race-detail/PaceCalculator";
 import { paceDistances } from "@/components/race-detail/pace";
 import { AlertBox, CopyLinkButton, CtaDock, EndedNotice, OfficialLink, RaceBadge, RaceCta, RaceDday, RegTimeline, SimilarRaces, type LiveRace, type SimilarInput } from "@/components/race-detail/live";
+import { getRaceWeather } from "@/lib/weather/race-weather";
 import { CourseSection, FeeSection, KeyFacts, PhoneSection, ReviewSection, SourcesSection, WaySection, WeatherSection, placeOf, startText } from "@/components/race-detail/sections";
 import { AppShell } from "@/components/shell";
 import { A, Breadcrumb, DistanceChip, SectionTitle } from "@/components/ui";
@@ -145,7 +146,7 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ slu
         <div className="rd-main">
           <div className="rd-o-facts"><KeyFacts race={race} course={course} asOf={race.checked} /></div>
           <div className="rd-o-course"><CourseSection race={race} live={live} course={course} pinLat={spot.lat} pinLng={spot.lng} exact={spot.exact} /></div>
-          <div className="rd-o-wx"><WeatherSection race={race} /></div>
+          {getRaceWeather(race.id) && <div className="rd-o-wx"><WeatherSection race={race} /></div>}
           <div className="rd-o-fee"><FeeSection race={race} /></div>
           <div className="rd-o-pace">
             <section className="ui-card rd-card" aria-labelledby="rd-pace-t">

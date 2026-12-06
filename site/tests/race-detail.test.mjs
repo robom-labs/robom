@@ -32,6 +32,7 @@ function sectionOf(html, headingId) {
 const daysUntil = (iso, today) => (Date.parse(`${iso.slice(0, 10)}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000;
 
 const { asOf, races } = JSON.parse(await readFile(new URL("../data/races.json", import.meta.url), "utf8"));
+const raceWeather = JSON.parse(await readFile(new URL("../data/race-weather.json", import.meta.url), "utf8"));
 const byId = new Map(races.map((race) => [race.id, race]));
 const amp = (url) => url.replaceAll("&", "&amp;");
 
@@ -51,12 +52,19 @@ test("대회 상세: 207개 모두 같은 틀로 그려지고 지어낸 숫자�
     assert.equal(count(visible, "rd-cta--hero"), 1, `${race.id}: 머리 주 버튼`);
     assert.equal(count(visible, "rd-cta--dock"), 1, `${race.id}: 휴대폰 주 버튼`);
     assert.equal(count(visible, "ui-btn--primary"), 2, `${race.id}: 산호색은 주 버튼(머리·아래 같은 것)뿐`);
-    for (const id of ["rd-course-t", "rd-wx-t", "rd-fee-t", "rd-pace-t", "rd-reviews-t", "rd-join-t", "rd-way-t", "rd-phone-t", "rd-similar-t"]) assert.match(visible, new RegExp(`id="${id}"`), `${race.id}: ${id}`);
-    // 날씨는 아직 기상청 자료가 없으니 숫자를 보이지 않는다.
-    const wx = sectionOf(visible, "rd-wx-t");
-    assert.doesNotMatch(wx, /-?\d+(\.\d+)?\s*°|\d+(\.\d+)?\s*m\/s|비 \d년에/, `${race.id}: 날씨 숫자 없음`);
-    if (race.date || race.prevDate) assert.match(wx, /날씨 자료 준비 중/, `${race.id}: 날씨 준비 중`);
-    else assert.match(wx, /날짜 발표 뒤 지난 날씨 공개/, `${race.id}: 날짜 없으면 날씨 대신 한 줄`);
+    for (const id of ["rd-course-t", "rd-fee-t", "rd-pace-t", "rd-reviews-t", "rd-join-t", "rd-way-t", "rd-phone-t", "rd-similar-t"]) assert.match(visible, new RegExp(`id="${id}"`), `${race.id}: ${id}`);
+    // 지난 5년 같은 날 날씨: 기상청 관측 자료(data/race-weather.json)가 있는 대회만, 숫자는 그 자료 그대로. 없으면 칸을 숨긴다(지어낸 숫자 없음).
+    const weather = raceWeather.races[race.id];
+    if (weather) {
+      const wx = sectionOf(visible, "rd-wx-t");
+      if (weather.sum.tStart != null) assert.ok(wx.includes(`출발 때 평균 <b class="num">${Math.round(weather.sum.tStart)}°</b>`), `${race.id}: 출발 때 평균 기온`);
+      assert.ok(wx.includes(`비·눈 온 해 <b class="num">${weather.sum.rainYears}</b>/${weather.sum.n}`), `${race.id}: 비 온 해`);
+      assert.ok(wx.includes(`${weather.stnName} 관측소`), `${race.id}: 관측소`);
+      assert.match(wx, /기상청 자료 · 공공누리 제1유형/, `${race.id}: 출처`);
+      assert.equal(count(wx, '<th scope="row" class="rd-wx-y">'), weather.years.length, `${race.id}: 해마다 한 줄`);
+      if (weather.basis === "prevDate") assert.match(wx, /작년 대회날 [^<]* 기준/, `${race.id}: 작년 대회날 기준`);
+      assert.equal(wx.includes("관측소가 멀어 실제와 다를 수 있음"), weather.far, `${race.id}: 먼 관측소 안내`);
+    } else assert.doesNotMatch(visible, /id="rd-wx-t"/, `${race.id}: 날씨 자료가 없으면 칸 없음`);
     // 후기 0개: 첫 후기, 별점 숫자 없음.
     const reviews = sectionOf(visible, "rd-reviews-t");
     assert.match(reviews, /첫 후기를 남겨 주세요/, race.id);

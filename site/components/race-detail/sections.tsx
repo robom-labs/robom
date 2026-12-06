@@ -1,11 +1,12 @@
 // 대회 상세의 칸들(서버에서 그린다). 자료가 진짜로 있는 것만 보여 주고, 없는 칸은 "공개 전"이나 다른 정보로 바꾼다(R1 §7·§8).
 import type { ReactNode } from "react";
-import { IconCalendar, IconClock, IconExternal, IconInfo, IconList, IconMap, IconMe, IconPhone, IconPin, IconRain, IconRoute, IconStar } from "@/components/icons";
+import { IconCalendar, IconClock, IconExternal, IconInfo, IconList, IconMap, IconMe, IconPhone, IconPin, IconRoute, IconStar } from "@/components/icons";
 import { OverlayButton } from "@/components/shell";
 import { A, DistanceChip, SectionTitle } from "@/components/ui";
 import { COURSE_SOURCE_LABEL, totalClimb, type RaceCourse } from "@/data/race-detail-courses";
 import { ORGANIZER_CHECK_NOTE, type Race } from "@/data/races";
 import { formatDay } from "@/lib/dates";
+import { getRaceWeather, RACE_WEATHER_CREDIT } from "@/lib/weather/race-weather";
 import { SUPPORT_EMAIL } from "@/lib/site";
 import { kmOf } from "./pace";
 import { CourseAlertButton, type LiveRace } from "./live";
@@ -182,45 +183,54 @@ export function CourseSection({ race, live, course, pinLat, pinLng, exact }: { r
   );
 }
 
-// ── L2 지난 5년 같은 날 날씨: 기상청 자료를 받기 전이라 숫자 없이 "준비 중" ──
+// ── L2 지난 5년 같은 날 날씨: 기상청 ASOS 관측(s4-weather, data/race-weather.json → getRaceWeather). 서버에서만 읽고, 자료가 없으면 칸을 숨긴다 ──
+const md = (monthDay: string) => `${Number(monthDay.slice(0, 2))}월 ${Number(monthDay.slice(3))}일`;
+const deg = (value: number | null) => (value == null ? "–" : `${Math.round(value)}°`);
+
 export function WeatherSection({ race }: { race: Race }) {
-  const base = race.date ?? race.prevDate;
-  const startHour = race.startTime ? Number(race.startTime.slice(0, 2)) : null;
-  const hours = startHour != null ? Array.from({ length: 6 }, (_, index) => startHour - 2 + index).filter((hour) => hour >= 0 && hour < 24) : [7, 8, 9, 10, 11, 12];
-  const firstYear = race.year - 5;
-  const years = Array.from({ length: 5 }, (_, index) => firstYear + index);
-  const basis = race.date ? `${race.status === "tentative" ? "예정 날짜 " : ""}${formatDay(race.date)} 기준` : race.prevDate ? `작년 대회날 ${formatDay(race.prevDate)} 기준` : null;
+  const weather = getRaceWeather(race.id);
+  if (!weather) return null;
+  const { summary, years } = weather;
+  const startHour = Number(weather.start.slice(0, 2));
+  const hours = years[0]?.hours.map((cell) => cell.hour) ?? [];
+  // basis "date" = 올해 날짜(예정이면 그렇게 적음), "prevDate" = 작년 대회날 기준.
+  const basis = weather.basis === "prevDate"
+    ? `작년 대회날 ${race.prevDate ? formatDay(race.prevDate) : md(weather.monthDay)} 기준`
+    : `${race.status === "tentative" ? "예정 날짜 " : ""}${race.date ? formatDay(race.date) : md(weather.monthDay)} 기준`;
   return (
     <section className="ui-card rd-card rd-wx" aria-labelledby="rd-wx-t">
-      <SectionTitle id="rd-wx-t" action={<span className="rd-head-meta">기상청 자료</span>}>지난 5년 같은 날 날씨</SectionTitle>
-      {base ? (
-        <>
-          <p className="rd-wx-basis">{basis} · {startHour != null ? `출발 ${startText(race.startTime!)} 앞뒤` : "출발 시각 공개 전 · 오전 7~12시"}</p>
-          <div className="rd-wx-box">
-            <div className="rd-wx-grid" aria-hidden="true" style={{ gridTemplateColumns: `52px repeat(${hours.length}, minmax(0, 1fr))` }}>
-              <span />
-              {hours.map((hour) => <span key={hour} className="rd-wx-h" data-start={hour === startHour || undefined}>{hour}시</span>)}
-              {years.map((year) => (
-                <span key={year} style={{ display: "contents" }}>
-                  <span className="rd-wx-y">{year}</span>
-                  {hours.map((hour) => <span key={hour} className="rd-wx-cell" data-start={hour === startHour || undefined} />)}
-                </span>
-              ))}
-            </div>
-            <div className="rd-wx-state" role="status">
-              <span className="rd-wx-ic" aria-hidden="true"><IconRain size={22} /></span>
-              <b>날씨 자료 준비 중</b>
-              <small>기상청 관측 자료 정리 중</small>
-            </div>
-          </div>
-          <p className="rd-wx-foot">출발 때 기온 · 비 온 해 · 바람 · {years[0]}~{years.at(-1)}년 같은 날 <span>기상청 · 공공누리 제1유형</span></p>
-        </>
-      ) : (
-        <div className="rd-wx-none">
-          <span className="rd-wx-ic" aria-hidden="true"><IconCalendar size={22} /></span>
-          <p><b>날짜 발표 뒤 지난 날씨 공개</b><small>기상청 자료</small></p>
-        </div>
-      )}
+      <SectionTitle id="rd-wx-t" action={<span className="rd-head-meta">{RACE_WEATHER_CREDIT.text}</span>}>지난 5년 같은 날 날씨</SectionTitle>
+      <p className="rd-wx-basis">{basis} · 출발 {startText(weather.start)}{weather.startAssumed ? " 가정(출발 시각 미정)" : ""} 앞뒤 · {weather.station.name} 관측소 {Math.round(weather.station.km)}km</p>
+      <p className="rd-wx-sum">
+        <span>출발 때 평균 <b className="num">{deg(summary.tempStart)}</b></span>
+        <span>최저 <b className="num">{deg(summary.tempMin)}</b> · 최고 <b className="num">{deg(summary.tempMax)}</b></span>
+        <span>비·눈 온 해 <b className="num">{summary.rainYears}</b>/{summary.years}</span>
+        {summary.windAvg != null && <span>바람 <b className="num">{summary.windAvg.toFixed(1)}</b>m/s</span>}
+        {summary.humidityAvg != null && <span>습도 <b className="num">{Math.round(summary.humidityAvg)}</b>%</span>}
+      </p>
+      <div className="rd-wx-box">
+        <table className="rd-wx-table">
+          <caption className="sr-only">해마다 출발 앞뒤 시간별 기온(°C)과 비(mm)</caption>
+          <thead>
+            <tr><th scope="col"><span className="sr-only">해</span></th>{hours.map((hour) => <th key={hour} scope="col" className="rd-wx-h" data-start={hour === startHour || undefined}>{hour}시</th>)}</tr>
+          </thead>
+          <tbody>
+            {years.map((year) => (
+              <tr key={year.year}>
+                <th scope="row" className="rd-wx-y">{year.year}{year.sky && <small>{year.sky}</small>}</th>
+                {year.hours.map((cell) => (
+                  <td key={cell.hour} className="rd-wx-cell" data-start={cell.hour === startHour || undefined} data-wet={(cell.rain ?? 0) > 0 || undefined}>
+                    <b className="num">{deg(cell.temp)}</b>
+                    {(cell.rain ?? 0) > 0 && <small className="num">{cell.rain}mm</small>}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {weather.station.far && <p className="rd-wx-far">관측소가 멀어 실제와 다를 수 있음</p>}
+      <p className="rd-wx-foot">{years.at(-1)?.year}~{years[0]?.year}년 같은 날 · 출발 1시간 전부터 4시간 뒤 <A href={RACE_WEATHER_CREDIT.url}>{RACE_WEATHER_CREDIT.text} · {RACE_WEATHER_CREDIT.licence}</A></p>
     </section>
   );
 }
