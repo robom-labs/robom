@@ -1,0 +1,125 @@
+// 모임(/meet/)·톡방(/meet/chat/) 렌더 결과 계약: 미리 보기 띠, 배치(내 동네 → 가까운 곳 → 전국), 행정 순서 시·도, 산호 주 버튼 1개,
+// 러닝 온도는 모임·톡방에서만(레벨과 나란히 두지 않음), 톡방 3칸 구성과 거른 말·전화번호 가림.
+import assert from "node:assert/strict";
+import test from "node:test";
+
+const workerUrl = new URL("../dist/server/index.js", import.meta.url);
+workerUrl.searchParams.set("test", `meet-${process.pid}-${Date.now()}`);
+const workerModule = import(workerUrl.href);
+
+async function render(path) {
+  const { default: worker } = await workerModule;
+  return worker.fetch(
+    new Request(`https://robom.kr${path.replace(/\/$/, "")}`, { headers: { accept: "text/html" } }),
+    { ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } },
+    { waitUntil() {}, passThroughOnException() {} },
+  );
+}
+const visibleHtml = (html) => html.replace(/<script(?![^>]*type="application\/ld\+json")[^>]*>[\s\S]*?<\/script>/g, "");
+const textOf = (html) => visibleHtml(html).replace(/<!-- -->/g, "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ");
+const count = (haystack, needle) => haystack.split(needle).length - 1;
+const ADMIN_ORDER = ["부산", "대구", "인천", "대전", "울산", "세종", "경기", "강원", "충북", "충남", "전북", "전남광주", "경북", "경남", "제주"];
+const FORBIDDEN = ["맛보기", "가오픈", "무료 체험", "곧 열려요", "Lv."];
+
+test("모임: 미리 보기 틀, 내 동네 → 가까운 곳 → 전국, 산호 '참석해요' 하나", async () => {
+  const response = await render("/meet/");
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  const visible = visibleHtml(html);
+  const text = textOf(html);
+  assert.match(html, /<meta name="robots" content="noindex, follow"/);
+  assert.match(visible, /class="sh-preview"/);
+  assert.match(text, /새 앱이 나오면 내 기록으로 바뀌어요/);
+  assert.match(visible, /<h1[^>]*>모임<\/h1>/);
+  assert.equal(count(visible, "<h1"), 1);
+  assert.match(text, /서울 마포구 · 이번 주 내 동네 정모 4 · 내 톡방 2 · 안 읽은 톡 16/);
+
+  // 탭 4개.
+  const tabs = visible.slice(visible.indexOf('class="mt-tabs"'), visible.indexOf("</nav>", visible.indexOf('class="mt-tabs"')));
+  for (const label of ["정모", "피드", "톡방", "장소"]) assert.ok(tabs.includes(label), `탭 ${label}`);
+  assert.match(tabs, /href="\/meet\/chat\/"/);
+
+  // 배치 순서와 비 칩.
+  const order = ["mt-local", "mt-near", "mt-nation"].map((id) => visible.indexOf(`id="${id}"`));
+  assert.ok(order.every((at) => at > 0) && order[0] < order[1] && order[1] < order[2], `순서 ${order}`);
+  const local = visible.slice(order[0], order[1]);
+  assert.equal(count(local, 'class="mt-card"'), 4, "내 동네 정모 4개");
+  assert.match(local, /class="mt-rain"/, "내 동네 정모 비 칩");
+  assert.match(text, /오후 8시 비 · 가능성 보통/);
+
+  // 산호 채움은 고른 정모의 "참석해요" 하나. 목록은 테두리 "참석", 참석한 정모는 "참석함".
+  assert.equal(count(visible, "ui-btn--primary"), 1, "산호 주 버튼 1개");
+  assert.match(visible, /ui-btn--primary"[^>]*>참석해요</);
+  assert.ok(count(visible, "mt-att\"") >= 8, "흰 바탕 산호 테두리 참석");
+  assert.match(visible, /mt-att mt-att--on/);
+  assert.match(text, /참석함/);
+
+  // 고른 정모: 진짜 장소 지도·연 사람 온도.
+  const pick = visible.slice(visible.indexOf('id="mt-pick-h"'), visible.indexOf('id="mt-rooms-h"'));
+  assert.match(pick, /role="img" aria-label="망원한강공원 망원나들목 앞 위치 그림 지도 \(위도 37\.555, 경도 126\.896\)"/);
+  assert.match(pick, /href="https:\/\/map\.naver\.com\/p\/search\//);
+  assert.match(pick, /class="mt-temp"/);
+
+  // 전국 시·도 칩은 행정 순서(내 시·도 서울 밖), 지방 방이 있다.
+  const sidoGroup = visible.slice(visible.indexOf('aria-label="시·도 고르기"'));
+  const chips = [...sidoGroup.slice(0, sidoGroup.indexOf("</div>")).matchAll(/>([가-힣]+)(?:<!-- -->)? <small>/g)].map((match) => match[1]);
+  assert.deepEqual(chips, ["전체", ...ADMIN_ORDER]);
+  for (const where of ["부산 수영구", "대구 수성구", "전남광주 서구", "전북 전주시", "대전 유성구", "제주 제주시", "강원 춘천시"]) assert.ok(text.includes(where), `지방 정모 ${where}`);
+  assert.match(visible, /data-zero="true"[^>]*>충남/, "0개 지역도 흐리게 보인다");
+
+  // 내 톡방 한도·모임에서 보이는 나(온도 크게, 36.5° 시작).
+  assert.match(text, /사전 체험 톡방 3개 2 개 참여/);
+  assert.match(text, /빈자리 1개 · 톡방 찾기/);
+  assert.match(text, /러닝 온도 38\.2°/);
+  assert.match(text, /처음 36\.5°/);
+  for (const word of FORBIDDEN) assert.ok(!text.includes(word), `금지 말 ${word}`);
+});
+
+test("톡방: 3칸(방 목록 · 대화 · 방 정보), 주 버튼은 보내기 하나", async () => {
+  const response = await render("/meet/chat/");
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  const visible = visibleHtml(html);
+  const text = textOf(html);
+  assert.match(html, /<meta name="robots" content="noindex, follow"/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/robom\.kr\/meet\/chat\/"/);
+  assert.match(visible, /class="sh-preview"/);
+  assert.match(visible, /<h1[^>]*>톡방<\/h1>/);
+  assert.equal(count(visible, "<h1"), 1);
+  assert.match(visible, /<a href="\/meet\/"[^>]*>모임<\/a>/, "돌아가는 길");
+  assert.match(text, /사전 체험 3개 · 2개 참여 · 안 읽은 톡 4 · 이번 주 정모 2/);
+
+  for (const cls of ["mc-left", "mc-chat", "mc-info"]) assert.match(visible, new RegExp(`class="${cls}"`), cls);
+  assert.equal(count(visible, "ui-btn--primary"), 1, "산호 주 버튼 1개");
+  assert.match(visible, /ui-btn--primary mc-send"[^>]*>.*?보내기</);
+
+  // 가운데: 날짜 구분, 다음 정모 고정 띠(테두리 참석해요), 정모 카드, 거른 말, 전화번호 가림, 입력창.
+  assert.ok(count(visible, 'class="mc-day"') >= 2, "날짜 구분");
+  assert.match(text, /12월 4일 금요일/);
+  assert.match(text, /오늘 · 12월 5일 토요일/);
+  assert.match(visible, /class="mc-pin"/);
+  assert.match(visible, /class="ui-btn ui-btn--sm mt-att"[^>]*>참석해요</);
+  assert.match(text, /정모 공지/);
+  assert.match(text, /거른 말이 있어 가렸어요/);
+  assert.match(text, /010-\*\*\*\*-\*\*\*\*/);
+  assert.match(text, /전화번호 가림/);
+  assert.doesNotMatch(visible, /01[016789]-?\d{3,4}-?\d{4}/, "전화번호 그대로 나오지 않음");
+  assert.match(visible, /<input id="mc-input"/);
+
+  // 왼쪽: 한도, 추천 톡방, 다른 지역(행정 순서).
+  assert.match(text, /사전 체험 톡방 3개 2 개 참여/);
+  assert.match(text, /추천 톡방/);
+  const sidoGroup = visible.slice(visible.indexOf('aria-label="시·도 고르기"'));
+  const chips = [...sidoGroup.slice(0, sidoGroup.indexOf("</div>")).matchAll(/>([가-힣]+)(?:<!-- -->)? <small>/g)].map((match) => match[1]);
+  assert.deepEqual(chips, ADMIN_ORDER);
+
+  // 오른쪽: 다음 정모 지도, 규칙 3줄, 멤버 온도, 알림 스위치, 신고·나가기.
+  const info = visible.slice(visible.indexOf('class="mc-info"'));
+  assert.match(info, /role="img" aria-label="망원한강공원/);
+  assert.equal(count(info, 'class="mc-rule-ic"'), 3);
+  assert.ok(count(info, 'class="mt-temp"') >= 4, "멤버 러닝 온도");
+  assert.equal(count(info, 'role="switch"'), 2);
+  assert.match(info, /신고하기/);
+  assert.match(info, /나가기/);
+  for (const word of [...FORBIDDEN, "ㅅㅂ", "씨발"]) assert.ok(!text.includes(word), `금지 말 ${word}`);
+});

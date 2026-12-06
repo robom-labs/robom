@@ -233,7 +233,7 @@ test("공개 검색 경로는 고유 title·description·canonical과 경로 목
 });
 
 test("회원 화면은 미리 보기 띠와 함께 틀 안에서 열리고 검색에 올리지 않는다", async () => {
-  assert.deepEqual(previewRoutes, ["/today/", "/log/", "/plan/", "/train/", "/meet/", "/me/", "/settings/"]);
+  assert.deepEqual(previewRoutes, ["/today/", "/log/", "/plan/", "/train/", "/meet/", "/meet/chat/", "/me/", "/settings/"]);
   const titles = new Set();
   for (const path of previewRoutes) {
     const response = await render(path);
