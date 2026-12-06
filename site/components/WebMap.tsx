@@ -8,7 +8,7 @@ import "./web-map.css";
 
 export type { MapPadding, MapPin } from "./KoreaMap";
 
-const NAVER_KEY_ID = process.env.NEXT_PUBLIC_NAVER_MAP_KEY_ID ?? "";
+export const NAVER_KEY_ID = process.env.NEXT_PUBLIC_NAVER_MAP_KEY_ID ?? "";
 const NAVER_SRC = "https://oapi.map.naver.com/openapi/v3/maps.js";
 
 // ── 네이버 지도 JS v3 에서 쓰는 부분만 적은 타입 ──
@@ -42,10 +42,10 @@ declare global {
 let naverLoading: Promise<NaverMaps> | null = null;
 /** 열쇠 인증이 실패했는지. 실패하면 이 방문에서는 다시 부르지 않고, 떠 있는 지도도 그린 지도로 돌린다. */
 let naverRefused = false;
-const refusedListeners = new Set<() => void>();
+export const refusedListeners = new Set<() => void>();
 
 /** 네이버 지도 스크립트를 한 번만 싣는다. 실패하면 reject → 그린 지도로 남는다. */
-function loadNaver(): Promise<NaverMaps> {
+export function loadNaver(): Promise<NaverMaps> {
   if (naverRefused) return Promise.reject(new Error("naver map refused"));
   if (window.naver?.maps) return Promise.resolve(window.naver.maps);
   if (naverLoading) return naverLoading;
