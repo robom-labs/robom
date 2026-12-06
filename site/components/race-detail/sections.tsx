@@ -1,5 +1,5 @@
 // 대회 상세의 칸들(서버에서 그린다). 자료가 진짜로 있는 것만 보여 주고, 없는 칸은 "공개 전"이나 다른 정보로 바꾼다(R1 §7·§8).
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { IconCalendar, IconClock, IconExternal, IconInfo, IconList, IconMap, IconMe, IconPhone, IconPin, IconRoute, IconStar } from "@/components/icons";
 import { OverlayButton } from "@/components/shell";
 import { A, DistanceChip, SectionTitle } from "@/components/ui";
@@ -71,7 +71,7 @@ export function KeyFacts({ race, course, asOf }: { race: Race; course: RaceCours
     return (
       <section className="ui-card rd-facts-card rd-facts-sparse" aria-label="핵심 정보">
         <span className="rd-facts-ic" aria-hidden="true"><IconInfo size={20} /></span>
-        <p><b>주최 측 자세한 안내 공개 전</b><small>확인한 날 {formatDay(asOf)} · {placeOf(race)}{race.prevDate && !race.date ? ` · 작년엔 ${formatDay(race.prevDate)}` : ""}</small></p>
+        <p><b>주최 측 자세한 안내 공개 전</b><small>{[`확인한 날 ${formatDay(asOf)}`, placeOf(race), ...(race.prevDate && !race.date ? [`작년엔 ${formatDay(race.prevDate)}`] : [])].map((part, index, all) => <Fragment key={part}>{index > 0 && " "}<span className="rd-part">{part}{index < all.length - 1 && " ·"}</span></Fragment>)}</small></p>
         <A className="ui-btn ui-btn--secondary ui-btn--sm" href={race.officialUrl}>공식 사이트<IconExternal size={15} /></A>
       </section>
     );

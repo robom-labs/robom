@@ -401,6 +401,7 @@
 @media (max-width: 1023px) {
   .rd-hero { grid-template-columns: minmax(0, 1fr); }
   .rd-hero-side { grid-auto-flow: column; justify-content: space-between; align-items: end; justify-items: start; }
+  .rd-dday { justify-items: start; }
 }
 @media (max-width: 767px) {
   .rd-hero-side { grid-auto-flow: row; }
@@ -411,3 +412,4 @@
   .rd-wx-rain { height: 38px; border-radius: 8px; }
   .rd-wx-rain b { font-size: 13.5px; }
 }
+.rd-part, .rd-source .rd-source-warn { white-space: nowrap; }
