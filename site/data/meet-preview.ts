@@ -286,7 +286,7 @@ export const CHATS: Record<string, ChatItem[]> = {
     say("h2", "도화동곰", "내일 7시 정각 출발 맞죠? 6시 50분까지 갈게요", "오전 10:41"),
     say("h3", "연남새벽", "네, 망원나들목 앞이에요. 끝나고 따뜻한 국물 먹으러 가요", "오전 10:45", 5),
     say("h4", "성산거북", "내일 장갑 꼭 챙길게요", "오후 1:59"),
-    { k: "sticker", id: "h5", who: "도화동곰", set: "meet", n: 2, time: "오후 2:01" },
+    { k: "sticker", id: "h5", who: "도화동곰", set: "meetup", n: 1, time: "오후 2:01" },
   ],
   "ahn-half": [
     { k: "date", id: "d1", text: "오늘 · 12월 5일 토요일" },
