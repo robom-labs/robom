@@ -1,5 +1,5 @@
 "use client";
-// 고른 장소 칸(LAYOUT_MAP 8 오른쪽): 지금 러닝 점수(그 장소 좌표의 진짜 예보), 코스·지역, 후기(아직 없음), 휴대폰으로 보내기·네이버 지도 길찾기.
+// 고른 장소 칸(LAYOUT_MAP 8 오른쪽): 지금 러닝 점수(그 장소 좌표의 진짜 예보, 아래 작은 줄에 비 확률·양 §15-18), 코스·지역, 후기(아직 없음), 휴대폰으로 보내기·네이버 지도 길찾기.
 // 넓은 화면은 지도 위 오른쪽에 뜬 칸, 태블릿은 지도 아래에서 올라온 칸, 휴대폰은 목록 카드 안에 펼친다(휴대폰으로 보내기는 뺀다).
 import { useMemo, useState } from "react";
 import { IconArrowRight, IconClose, IconExternal, IconPhone, IconRoute } from "@/components/icons";
@@ -11,6 +11,7 @@ import { placeCourse } from "@/data/places-courses";
 import { sidoByName, type Region } from "@/data/regions";
 import { formatFullDay } from "@/lib/dates";
 import { useWeather } from "@/lib/use-weather";
+import { rainShort } from "@/lib/weather/rain-text";
 import { KindLabel } from "./kinds";
 import { naverRouteUrl } from "./naver-route";
 
@@ -37,7 +38,11 @@ function PlaceScore({ place }: { place: Place }) {
   return (
     <div className="pl-score" data-level={now.level.key}>
       <b className="pl-score-n num">{now.score}</b>
-      <span className="pl-score-t">지금 러닝 점수 <strong>{now.level.word}</strong><small>체감 {Math.round(now.feel)}° · {now.level.say}</small></span>
+      <span className="pl-score-t">
+        <span>지금 러닝 점수 <strong>{now.level.word}</strong></span>
+        <small>체감 {Math.round(now.feel)}° · {now.level.say}</small>
+        <small className="pl-score-rain">{rainShort(now.pop, now.rain, now.snow)}</small>
+      </span>
     </div>
   );
 }
@@ -76,15 +81,16 @@ export function PlaceDetail({ place, km, onClose, variant }: { place: Place; km:
         </p>
         <h2 id={titleId}>{place.name}</h2>
         <PlaceScore place={place} />
-        <dl className="pl-facts">
-          {place.course && <div><dt>코스</dt><dd>{place.course}{placeCourse(place.id) ? " · 지도에 선" : ""}</dd></div>}
-          <div><dt>종류</dt><dd>{place.kind}{place.indoorSeason ? ` · 실내 ${formatFullDay(place.indoorSeason.from)}~${formatFullDay(place.indoorSeason.to)}` : ""}</dd></div>
-          {place.fee && <div><dt>요금</dt><dd>{place.fee}</dd></div>}
-          {place.hours && <div><dt>개방 시간</dt><dd>{place.hours}</dd></div>}
-          {place.sharedRoad && <div><dt>조심</dt><dd className="pl-warn">차와 같이 쓰는 길</dd></div>}
-          <div><dt>지역</dt><dd>{placeArea(place)}</dd></div>
-          {km !== null && <div><dt>내 동네에서</dt><dd><span className="num">{kmText(km)}</span>km · 곧게 잰 거리</dd></div>}
-        </dl>
+        {/* 종류·지역·내 동네 거리는 맨 윗줄에 이미 있어 여기서 되풀이하지 않는다(실내 기간이 있을 때만 종류 칸). 칸이 낮은 화면에서도 칸 안에 다 보이게. */}
+        {(place.course || place.indoorSeason || place.fee || place.hours || place.sharedRoad) && (
+          <dl className="pl-facts">
+            {place.course && <div><dt>코스</dt><dd>{place.course}{placeCourse(place.id) ? " · 지도에 선" : ""}</dd></div>}
+            {place.indoorSeason && <div><dt>종류</dt><dd>{place.kind} · 실내 {formatFullDay(place.indoorSeason.from)}~{formatFullDay(place.indoorSeason.to)}</dd></div>}
+            {place.fee && <div><dt>요금</dt><dd>{place.fee}</dd></div>}
+            {place.hours && <div><dt>개방 시간</dt><dd>{place.hours}</dd></div>}
+            {place.sharedRoad && <div><dt>조심</dt><dd className="pl-warn">차와 같이 쓰는 길</dd></div>}
+          </dl>
+        )}
         <section className="pl-reviews" aria-label="후기">
           <h3>후기</h3>
           <p className="pl-soon"><b>아직 없음</b>로봄 앱에서 이곳을 달린 러너만 작성 · 지어낸 별점 없음</p>

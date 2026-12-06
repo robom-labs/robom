@@ -89,9 +89,10 @@ main.sh-page--bleed:has(> .pl) { padding: 0; }
 .pl-score[data-level="ok"] { --sc: var(--gold); }
 .pl-score[data-level="hard"], .pl-score[data-level="rest"] { --sc: #9fb0c8; }
 .pl-score-t { display: grid; gap: 1px; color: var(--navy); font-size: 14px; font-weight: 700; }
-.pl-score-t strong { margin-left: 4px; font-weight: 900; }
+.pl-score-t strong { margin-left: 2px; font-weight: 900; }
 .pl-score[data-level="best"] strong, .pl-score[data-level="good"] strong { color: var(--green-ink); }
 .pl-score-t small { color: var(--sub); font-size: 12.5px; font-weight: 700; }
+.pl-score-t .pl-score-rain { color: var(--navy); }
 .pl-score[data-state="loading"] .pl-score-n { box-shadow: none; background: #efe7e0; }
 .pl-score[data-state="loading"] i { flex: 1 1 auto; height: 14px; max-width: 160px; border-radius: 8px; background: #efe7e0; }
 
@@ -100,6 +101,7 @@ main.sh-page--bleed:has(> .pl) { padding: 0; }
 .pl-facts > div { display: grid; gap: 2px; padding: 10px 14px; border-top: 1px solid var(--line-soft); }
 .pl-facts > div:nth-child(-n + 2) { border-top: 0; }
 .pl-facts > div:nth-child(2n) { border-left: 1px solid var(--line-soft); }
+.pl-facts > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .pl-facts dt { color: var(--sub); font-size: 12px; font-weight: 700; }
 .pl-facts dd { color: var(--navy); font-size: 14.5px; font-weight: 900; letter-spacing: -.02em; }
 .pl-facts .num { font-size: 17px; }
@@ -114,6 +116,8 @@ main.sh-page--bleed:has(> .pl) { padding: 0; }
 .pl-inline-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
 .pl-map:has(.wmap[data-engine="naver"]) .pl-panel { bottom: 40px; }
+/* 그린 지도(네이버 지도를 못 불러올 때)의 출처 글은 지도 오른쪽 아래에 두 줄까지 — 고른 장소 칸이 그 글을 덮지 않게 칸 바닥을 그 위로 올린다. */
+.pl-map:has(.kmap-credit) .pl-panel { bottom: 54px; }
 
 /* 넓은 화면: 장소 쪽은 화면 높이를 꽉 채우는 지도 앱(보드 PcPlaces). 목록은 왼쪽 칸 안에서 내려가고 지도·고른 장소 칸은 늘 화면 안.
    바닥글은 지도 아래로 밀려 닿지 않으므로 이 쪽에서만 빼고(약관·개인정보 링크는 고객센터·첫 화면에 있다), 지도 출처는 지도 위에 둔다. */
@@ -131,10 +135,11 @@ main.sh-page--bleed:has(> .pl) { padding: 0; }
   .pl-scroll { padding: 4px 14px 20px 24px; }
   .pl-region { flex-basis: 58px; }
   .pl-head-btn, .pl-kinds .ui-chip, .pl-clear, .pl-near, .pl-bar .ui-seg button, .pl-map-top .ui-btn, .pl-inline .ui-btn, .pl-panel .ui-btn { min-height: 44px; }
-  .pl-panel[data-variant="sheet"] { top: auto; left: 16px; right: 16px; bottom: 16px; width: auto; max-height: min(300px, calc(100% - 72px)); }
+  .pl-panel[data-variant="sheet"] { top: auto; left: 16px; right: 16px; bottom: 16px; width: auto; max-height: min(440px, calc(100% - 140px)); }
   .pl-panel[data-variant="sheet"] .pl-panel-scroll { gap: 10px; padding: 14px 18px 10px; }
   .pl-panel[data-variant="sheet"] .pl-facts, .pl-panel[data-variant="sheet"] .pl-panel-link, .pl-panel[data-variant="sheet"] .pl-note { display: none; }
-  .pl-panel[data-variant="sheet"] .pl-panel-actions { grid-template-columns: 1fr 1fr; padding: 10px 18px 14px; }
+  /* 단추 두 개는 칸이 넓으면 나란히, 좁으면(768 언저리) 쌓는다: 나란히 두면 "네이버 지도 길찾기"가 칸 밖으로 밀린다. */
+  .pl-panel[data-variant="sheet"] .pl-panel-actions { grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); padding: 10px 18px 14px; }
   .pl-panel-close { width: 44px; height: 44px; top: 6px; right: 6px; }
 }
 
