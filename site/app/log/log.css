@@ -235,7 +235,9 @@ button.lg-wcol[aria-pressed="true"] { background: #fbf3ee; box-shadow: inset 0 0
 .lg-flow-line[data-t="tempo"] { stroke: var(--coral); }
 .lg-flow-line[data-t="long"] { stroke: var(--blue); }
 .lg-flow-line[data-t="recovery"] { stroke: var(--faint); }
-.lg-flow-dot { position: absolute; display: grid; place-items: center; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; z-index: 2; }
+.lg-flow-dot { position: absolute; display: grid; place-items: center; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; z-index: 3; }
+/* 고른 점은 크게 보이지만 옆 점을 누르는 것을 막지 않게 아래에 둔다 */
+.lg-flow-dot[aria-pressed="true"] { z-index: 2; }
 .lg-flow-dot i { width: 12px; height: 12px; border-radius: 50%; background: var(--navy); box-shadow: 0 0 0 2px #fff; }
 .lg-flow-dot[data-t="tempo"] i { background: var(--coral); }
 .lg-flow-dot[data-t="long"] i { background: var(--blue); }
