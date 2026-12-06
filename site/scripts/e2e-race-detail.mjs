@@ -1,0 +1,84 @@
+// 대회 상세(/races/<id>/) 전용 브라우저 검사. scripts/e2e.mjs 가 화면 폭마다 부른다.
+// 머리·주 버튼(상태 따라, 휴대폰은 아래에 붙음)·페이스 계산기·알림 미리 보기·끝난 대회 띠·가로 넘침·접근성을 본다.
+import assert from "node:assert/strict";
+
+const koreaToday = () => new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10);
+const daysUntil = (iso, today) => (Date.parse(`${iso.slice(0, 10)}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000;
+
+/** 대회 목록과 같은 상태 규칙(app/races/race-status.ts raceBadge)으로 지금 보여야 할 주 버튼 종류를 정한다. */
+function expectedCta(race, today) {
+  if (race.date && daysUntil(race.date, today) < 0) return { kind: "alert", label: "다음 대회 알림", ended: true };
+  const close = race.regClose?.slice(0, 10);
+  const open = race.regOpen?.slice(0, 10);
+  if (close && daysUntil(close, today) < 0) return { kind: "alert", label: "다음 대회 알림" };
+  if (open && daysUntil(open, today) > 0) return { kind: "alert", label: "접수 열리면 알림" };
+  if (close) return { kind: "link", label: "공식 사이트에서 접수", href: race.registrationUrl ?? race.officialUrl };
+  return race.date ? { kind: "link", label: "공식 사이트에서 확인", href: race.registrationUrl ?? race.officialUrl } : { kind: "alert", label: "날짜 나오면 알림" };
+}
+
+export async function checkRaceDetail({ page, width, open, noOverflow, axe, races }) {
+  const phone = width < 768;
+  const today = koreaToday();
+  // 날짜가 있는 대회 하나(참가비까지 있으면 그것), 자료가 많은 대회, 자료가 적은 대회.
+  const dated = races.find((race) => race.date && race.fee) ?? races.find((race) => race.date);
+  const rich = races.find((race) => race.id === "ahn-jung-geun-peace-marathon") ?? dated;
+  const sparse = races.find((race) => !race.date && race.prevDate && !race.venue && !race.regOpen && !race.regClose && !race.capacity) ?? races.find((race) => !race.date);
+  const targets = width === 390 || width === 1440 ? [dated, rich, sparse] : [dated];
+
+  for (const race of [...new Set(targets)]) {
+    await open(page, `/races/${race.id}/`);
+    const name = `${width} ${race.id}`;
+    assert.equal(await page.locator("h1").innerText(), race.name, `${name}: 대회 이름`);
+    assert.match(await page.locator(".ui-crumb").innerText(), /대회/, `${name}: 돌아가는 길`);
+
+    // 주 버튼: 화면마다 하나만 보인다(휴대폰은 아래에 붙은 것, 넓은 화면은 머리의 것).
+    const want = expectedCta(race, today);
+    const visibleCtas = page.locator(".rd-cta:visible");
+    assert.equal(await visibleCtas.count(), 1, `${name}: 보이는 주 버튼 하나`);
+    const cta = visibleCtas.first();
+    assert.equal(await cta.evaluate((node) => node.classList.contains(phone ? "rd-cta--dock" : "rd-cta--hero")), true, `${name}: 주 버튼 자리`);
+    assert.match(await cta.innerText(), new RegExp(want.label), `${name}: 주 버튼 말`);
+    if (want.kind === "link") assert.equal(await cta.getAttribute("href"), want.href, `${name}: 접수는 공식 사이트로`);
+    else {
+      await cta.click();
+      assert.equal(await cta.getAttribute("aria-pressed"), "true", `${name}: 알림 미리 보기 켜짐`);
+      assert.equal(await page.locator(".rd-switch").getAttribute("aria-checked"), "true", `${name}: 접수·알림 칸도 같이 켜짐`);
+      await cta.click();
+    }
+    const box = await cta.boundingBox();
+    assert.ok(box && box.height >= 48, `${name}: 주 버튼 터치 영역`);
+    assert.equal(await page.locator(".rd-ended").count(), want.ended ? 1 : 0, `${name}: 끝난 대회 띠`);
+
+    // 알림 스위치(미리 보기)는 켜고 끌 수 있다.
+    const sw = page.locator(".rd-switch");
+    await sw.click();
+    assert.equal(await sw.getAttribute("aria-checked"), "true", `${name}: 알림 켜기`);
+    await sw.click();
+    assert.equal(await sw.getAttribute("aria-checked"), "false", `${name}: 알림 끄기`);
+
+    // 페이스 계산기: 목표를 바꾸면 평균 페이스와 구간 통과 시각이 바뀐다.
+    const pace = page.locator(".rd-pace");
+    await pace.scrollIntoViewIfNeeded();
+    const presets = pace.locator(".rd-pace-chip");
+    await presets.first().click();
+    const firstPace = await pace.locator(".rd-pace-pace").innerText();
+    await presets.last().click();
+    const lastPace = await pace.locator(".rd-pace-pace").innerText();
+    assert.notEqual(firstPace, lastPace, `${name}: 목표를 바꾸면 페이스가 바뀜`);
+    const minutes = pace.locator('input[type="number"]').nth(1);
+    await minutes.fill("0");
+    await pace.locator('input[type="number"]').nth(0).fill("0");
+    await pace.locator('input[type="number"]').nth(2).fill("0");
+    assert.equal(await pace.locator(".rd-pace-empty").isVisible(), true, `${name}: 0이면 목표를 넣어 달라는 말`);
+    await pace.locator('input[type="number"]').nth(0).fill("1");
+    assert.ok((await pace.locator("tbody tr").count()) >= 1, `${name}: 구간 표`);
+
+    // 지어낸 날씨 숫자 없이 "준비 중"(날짜가 있거나 작년 날짜가 있을 때), 후기는 첫 후기.
+    if (race.date || race.prevDate) assert.equal(await page.locator(".rd-wx-state").isVisible(), true, `${name}: 날씨 준비 중`);
+    assert.match(await page.locator(".rd-reviews").innerText(), /첫 후기를 남겨 주세요/, `${name}: 후기 0`);
+    assert.equal(await page.locator(".rd-phone").isVisible(), !phone, `${name}: 휴대폰으로 보내기는 넓은 화면에서만`);
+
+    assert.equal(await noOverflow(page), true, `${name}: 가로 스크롤`);
+    if (width === 390 || width === 1440) await axe(page, `대회 상세 ${name}`);
+  }
+}
