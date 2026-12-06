@@ -261,7 +261,8 @@ export function WebMap({ pins, selectedId, onSelect, sido, fit = "korea", label,
   return (
     <div ref={rootRef} className={`wmap${className ? ` ${className}` : ""}`} data-engine={useNaver ? "naver" : "drawn"}>
       {!useNaver && <KoreaMap pins={pins} selectedId={selectedId} onSelect={onSelect} sido={sido} fit={fit} label={label} names={names} padding={padding} />}
-      {NAVER_KEY_ID && !broken && <div ref={canvasRef} className="wmap-canvas" role="region" aria-label={label} hidden={!useNaver} />}
+      {/* data-fitcheck-skip: 네이버 지도 안(타일·출처 링크)은 우리가 고칠 수 없어 글자 맞춤 검사에서 뺀다 */}
+      {NAVER_KEY_ID && !broken && <div ref={canvasRef} className="wmap-canvas" role="region" data-fitcheck-skip aria-label={label} hidden={!useNaver} />}
     </div>
   );
 }

@@ -193,7 +193,7 @@ export function RaceNaverMap(props: Props) {
     <>
       <div ref={rootRef} className="rdm" data-engine={naver ? "naver" : "drawn"}>
         {!naver && props.fallback}
-        {NAVER_KEY_ID && !broken && <div ref={canvasRef} className="rdm-canvas" role="region" aria-label={props.label} hidden={!naver} />}
+        {NAVER_KEY_ID && !broken && <div ref={canvasRef} className="rdm-canvas" role="region" data-fitcheck-skip aria-label={props.label} hidden={!naver} />}
       </div>
       {props.mode === "start" && (
         <p className="rd-start-note">

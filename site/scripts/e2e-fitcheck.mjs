@@ -45,7 +45,7 @@ const allowed = (issue, route) => ALLOW.some((rule) => rule.kinds.includes(issue
   && (rule.at.test(issue.at) || (issue.with !== undefined && rule.at.test(issue.with)))
   && (!rule.text || rule.text.test(issue.text ?? "")));
 
-// ── 브라우저 안 검사기(robom-site-work/tools/fitcheck.js 12/6 §15-1 판을 그대로 옮김, cover 는 fixed·sticky 띠 제외). window.__fitcheck(root?) → 문제 목록 ──
+// ── 브라우저 안 검사기(robom-site-work/tools/fitcheck.js 12/6 §15-1 판을 그대로 옮김, cover 는 fixed·sticky 띠 제외, [data-fitcheck-skip] 안(네이버 지도)은 뺌). window.__fitcheck(root?) → 문제 목록 ──
 // 잡는 것: clip(잘림·줄임표) · wrap(짧은 말 두 줄) · spill(글자가 상자 밖) · overlap(글자끼리 겹침) · img(깨진 그림)
 //          small(12px 미만, svg 글자 포함) · cover(다른 요소가 글자를 덮음, 줄 가운데 elementFromPoint)
 //          lines(세 줄 이상인데 한 줄 적게 들어감) · orphan(40자 이하·3낱말 이상 글에서 한 낱말만 마지막 줄)
@@ -92,7 +92,7 @@ function installFitcheck() {
   window.__fitcheck = function (root, opts) {
     root = root || document.body; opts = opts || {};
     const SHORT = opts.short || 14, out = [];
-    const all = [...root.querySelectorAll('*')].filter(el => !['SCRIPT', 'STYLE', 'svg', 'path', 'TEMPLATE'].includes(el.tagName) && !el.closest('svg') && vis(el));
+    const all = [...root.querySelectorAll('*')].filter(el => !['SCRIPT', 'STYLE', 'svg', 'path', 'TEMPLATE'].includes(el.tagName) && !el.closest('svg') && !el.closest('[data-fitcheck-skip]') && vis(el)); // data-fitcheck-skip: 네이버 지도처럼 남의 위젯 속(우리가 못 고침)
     const texts = [];
     for (const el of all) {
       const cs = getComputedStyle(el);
