@@ -47,6 +47,17 @@ function weatherFixture(url) {
   };
 }
 
+function kmaFixture() {
+  const base = new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10);
+  const next = new Date(Date.now() + 33 * 3_600_000).toISOString().slice(0, 10);
+  const wave = (hour) => Math.round(6 * Math.sin(((hour - 8) / 24) * Math.PI * 2));
+  const hours = [base, next].flatMap((day) => Array.from({ length: 24 }, (_, hour) => ({
+    time: `${day}T${String(hour).padStart(2, "0")}:00`, hour, temp: 4 + wave(hour), feel: 2 + wave(hour), humidity: 55, dew: -3,
+    pop: 0, rain: 0, wind: 2, uv: 1, code: 1, pm25: 12, light: hour >= 8 && hour <= 17,
+  })));
+  return { v: 1, provider: "kma", base: `${base}T05:00+09:00`, fetchedAt: Date.now(), grid: { nx: 60, ny: 127 }, hours };
+}
+
 const server = externalBase ? null : await startStaticServer({ port });
 const browser = await chromium.launch(process.env.PW_EXECUTABLE_PATH ? { executablePath: process.env.PW_EXECUTABLE_PATH } : {});
 if (shotsDir) await mkdir(shotsDir, { recursive: true });
@@ -54,6 +65,8 @@ if (shotsDir) await mkdir(shotsDir, { recursive: true });
 async function context({ width = 1440, height = 1000, mock = null, userAgent } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: "reduce", ...(userAgent ? { userAgent } : {}) });
   await ctx.route(/open-meteo\.com/, (route) => route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(weatherFixture(route.request().url())) }));
+  // s4-int 의 오늘 화면은 빌드 때 받은 기상청 예보 파일(/weather-data/kma/<nx>-<ny>.json)을 읽는다 — scripts/e2e.mjs 와 같은 정해 둔 예보로 답한다.
+  await ctx.route(/\/weather-data\/kma\/\d+-\d+\.json$/, (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(kmaFixture()) }));
   if (mock) await ctx.addInitScript((seed) => { window.__robomAuthMock = seed; }, mock);
   const page = await ctx.newPage();
   const errors = [];

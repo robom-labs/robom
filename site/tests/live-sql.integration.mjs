@@ -23,7 +23,8 @@ const stickers = await import("../lib/live/stickers.ts");
 const auth = await import("../lib/auth/data.ts");
 const { REQUIRED_CONSENTS } = await import("../lib/auth/consents.ts");
 
-const id = (tail) => `00000000-0000-4000-8000-0000000000${tail}`;
+// 서버가 회원 손잡이(member_handles)를 id 앞 19자로 만들므로 사람마다 앞부분이 달라야 한다(진짜 id 는 무작위).
+const id = (tail) => `${tail.repeat(4)}-0000-4000-8000-0000000000${tail}`;
 const A = id("a1"), B = id("b1"), C = id("c1"), D = id("d1"), T = id("e1"), Y = id("f2"), X = id("f9");
 const YEAR = Number(new Intl.DateTimeFormat("en", { timeZone: "Asia/Seoul", year: "numeric" }).format(new Date()));
 
@@ -356,8 +357,9 @@ test("lib/live + lib/auth 를 진짜 SQL(두 migration 적용)에", { skip: read
 
   await t.test("신고: 서로 다른 3명이 신고하면 그 말이 가려짐 · 사람 신고 · 차단", async () => {
     no(await live.reportMessage(dbFor(B), B, maskedId, "욕설·비하"), "NOT_ALLOWED", "내 말 신고(서버 정책이 막음)");
-    for (const uid of [A, C, D]) ok(await live.reportMessage(dbFor(uid), uid, maskedId, "개인정보 노출", "번호 요구"), `신고 ${uid.slice(-2)}`);
+    ok(await live.reportMessage(dbFor(A), A, maskedId, "개인정보 노출", "번호 요구"), "신고 A");
     no(await live.reportMessage(dbFor(A), A, maskedId, "개인정보 노출"), "REPORT_ALREADY_OPEN", "같은 사람 두 번");
+    for (const uid of [C, D]) ok(await live.reportMessage(dbFor(uid), uid, maskedId, "개인정보 노출", "번호 요구"), `신고 ${uid.slice(-2)}`);
     assert.equal(ok(await live.listMessages(dbFor(C), room), "가린 뒤").some((message) => message.id === maskedId), false, "3명 신고 → 자동 가림");
     assert.ok(ok(await live.reportUser(dbFor(C), B, "사기·판매", "입금 요구"), "사람 신고").reportId);
     ok(await live.blockUser(dbFor(D), D, B), "D 가 B 차단");
