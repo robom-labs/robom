@@ -17,7 +17,7 @@
     "sitemap:check": "node scripts/generate-sitemap.mjs --check",
     "test": "npm run build && node --test tests/*.test.mjs",
     "prerender": "node scripts/prerender-static.mjs",
-    "test:e2e": "node scripts/prerender-static.mjs && node scripts/e2e.mjs && node scripts/e2e-me-settings.mjs && node scripts/e2e-misc.mjs && node scripts/e2e-fitcheck.mjs",
+    "test:e2e": "node scripts/prerender-static.mjs && node scripts/e2e.mjs && for f in scripts/e2e-page-*.mjs; do node \"$f\" || exit 1; done && node scripts/e2e-fitcheck.mjs",
     "test:fitcheck": "node scripts/e2e-fitcheck.mjs",
     "screenshots": "node scripts/screenshots.mjs",
     "data:races": "node scripts/build-races.mjs",
