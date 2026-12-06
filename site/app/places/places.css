@@ -65,8 +65,6 @@ main.sh-page--bleed:has(> .pl) { padding: 0; }
 /* 지도 */
 .pl-map { position: relative; min-width: 0; min-height: 0; background: #dcebf7; }
 .pl-map .wmap { position: absolute; inset: 0; }
-.pl-map-top { position: absolute; top: 14px; left: 14px; z-index: 2; display: flex; gap: 8px; }
-.pl-map-top .ui-btn { box-shadow: inset 0 0 0 1.5px var(--line-2), 0 2px 8px rgba(29, 48, 71, .12); }
 .pl-credit, .pl-credit-link, .pl-r-credit { display: none; }
 
 /* ── 고른 장소 칸: 지도 위 오른쪽에 뜬 칸(높이는 지도 안, 안에서 스크롤, ✕로 닫음) ── */
@@ -137,7 +135,7 @@ main.sh-page--bleed:has(> .pl) { padding: 0; }
   .pl-tools { padding: 14px 14px 10px 24px; }
   .pl-scroll { padding: 4px 14px 20px 24px; }
   .pl-region { flex-basis: 58px; }
-  .pl-head-btn, .pl-kinds .ui-chip, .pl-clear, .pl-near, .pl-bar .ui-seg button, .pl-map-top .ui-btn, .pl-inline .ui-btn, .pl-panel .ui-btn { min-height: 44px; }
+  .pl-head-btn, .pl-kinds .ui-chip, .pl-clear, .pl-near, .pl-bar .ui-seg button, .pl-inline .ui-btn, .pl-panel .ui-btn { min-height: 44px; }
   .pl-panel[data-variant="sheet"] { top: auto; left: 16px; right: 16px; bottom: 16px; width: auto; max-height: min(440px, calc(100% - 140px)); }
   .pl-panel[data-variant="sheet"] .pl-panel-scroll { gap: 10px; padding: 14px 18px 10px; }
   .pl-panel[data-variant="sheet"] .pl-facts, .pl-panel[data-variant="sheet"] .pl-panel-link, .pl-panel[data-variant="sheet"] .pl-note { display: none; }
@@ -168,7 +166,6 @@ main.sh-page--bleed:has(> .pl) { padding: 0; }
   .pl-credit-link { position: absolute; right: 8px; bottom: 8px; z-index: 2; display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border-radius: 999px; background: rgba(255, 255, 255, .9); color: var(--sub); font-size: 12px; font-weight: 700; }
   .pl-credit-link::after { content: ""; position: absolute; inset: -10px -6px -8px; }
   .pl-body:has(.wmap[data-engine="naver"]) :is(.pl-credit, .pl-credit-link) { display: none; }
-  .pl-map-top { top: 10px; left: 10px; }
   .pl-tools { padding: 14px 16px 8px; }
   .pl-kinds { flex-wrap: nowrap; margin: -3px -16px; padding: 3px 16px; overflow-x: auto; scrollbar-width: none; }
   .pl-kinds::-webkit-scrollbar { display: none; }
