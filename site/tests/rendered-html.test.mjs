@@ -263,7 +263,7 @@ test("회원 화면은 미리 보기 띠와 함께 틀 안에서 열리고 검�
   for (const provider of ["카카오로 시작하기", "네이버로 시작하기", "Google로 시작하기"]) assert.match(login, new RegExp(provider));
 });
 
-test("앱 틀은 묶음 3개의 메뉴 11개·찾기·동네·아래 탭 5개와 더보기를 제공한다", async () => {
+test("앱 틀은 묶음 3개의 메뉴 11개·찾기·동네·아래 탭 5개(가운데 훈련)와 윗줄 메뉴 버튼을 제공한다", async () => {
   const visible = visibleHtml(await (await render("/races/")).text());
   const side = visible.slice(visible.indexOf('<aside class="sh-side"'), visible.indexOf("</aside>"));
   const order = [...side.matchAll(/<a href="([^"]+)" class="sh-it"/g)].map((match) => match[1]);
@@ -271,13 +271,15 @@ test("앱 틀은 묶음 3개의 메뉴 11개·찾기·동네·아래 탭 5개와
   assert.match(side, /<a href="\/races\/" class="sh-it" aria-current="page"/);
   const tabs = visible.slice(visible.indexOf('<nav class="sh-tabs"'));
   assert.deepEqual([...tabs.slice(0, tabs.indexOf("</nav>")).matchAll(/<a href="([^"]+)"/g)].map((match) => match[1]), ["/today/", "/races/", "/train/", "/plan/", "/meet/"]);
-  assert.match(tabs, /더보기/);
+  assert.doesNotMatch(tabs.slice(0, tabs.indexOf("</nav>")), /더보기/, "아래 탭에 더보기 없음");
+  assert.match(tabs.slice(0, tabs.indexOf("</nav>")), /<a href="\/train\/" data-center="true"/, "가운데 훈련 버튼");
+  assert.match(visible, /class="sh-menu" aria-label="메뉴 열기"/, "윗줄 메뉴 버튼");
   assert.match(visible, /aria-label="대회·장소·훈련 찾기"/);
   assert.match(visible, /class="sh-wx"/);
   // 24판: 묶음 제목 3개(달리기 / 대회·사람 / 나), 윗줄 프리미엄은 "곧 오픈", 아래 탭 아이콘 28px.
   assert.deepEqual([...side.matchAll(/<nav class="sh-grp" aria-label="([^"]+)"/g)].map((match) => match[1]), ["달리기", "대회·사람", "나"]);
   assert.match(visible, /<a href="\/premium\/" class="sh-pm" aria-label="프리미엄 · 곧 오픈"/);
-  assert.equal(countOccurrences(tabs.slice(0, tabs.indexOf("</nav>")), 'width="28" height="28"'), 6, "아래 탭 아이콘 28px");
+  assert.equal(countOccurrences(tabs.slice(0, tabs.indexOf("</nav>")), 'width="28" height="28"'), 5, "아래 탭 아이콘 28px");
   assert.doesNotMatch(visible, /class="sh-preview"/, "공개 쪽에는 미리 보기 띠가 없다");
 });
 

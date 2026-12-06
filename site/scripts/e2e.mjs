@@ -139,8 +139,11 @@ try {
     if (phone) {
       assert.equal(await side.isVisible(), false, `${width}: 휴대폰에서는 왼쪽 메뉴 숨김`);
       const tabItems = tabs.locator("a, button");
-      assert.equal(await tabItems.count(), 6, `${width}: 아래 탭 5개 + 더보기`);
-      for (let index = 0; index < 6; index += 1) { const box = await tabItems.nth(index).boundingBox(); assert.ok(box && box.width >= 48 && box.height >= 48, `${width}: 아래 탭 ${index + 1} 터치 영역`); }
+      assert.equal(await tabItems.count(), 5, `${width}: 아래 탭 5개(가운데 훈련)`);
+      assert.equal(await tabItems.nth(2).getAttribute("href"), "/train/", `${width}: 가운데 탭은 훈련`);
+      const menuBox = await page.locator(".sh-menu").boundingBox();
+      assert.ok(menuBox && menuBox.width >= 48 && menuBox.height >= 48, `${width}: 윗줄 메뉴 버튼 터치 영역`);
+      for (let index = 0; index < 5; index += 1) { const box = await tabItems.nth(index).boundingBox(); assert.ok(box && box.width >= 48 && box.height >= 48, `${width}: 아래 탭 ${index + 1} 터치 영역`); }
       assert.equal(await tabs.evaluate((element) => getComputedStyle(element).position), "fixed", `${width}: 아래 탭 고정`);
       assert.equal((await tabs.locator('a[aria-current="page"]').innerText()).trim(), "대회", `${width}: 지금 탭`);
       // 24판 §15: 아이콘 28px, 이름 12px 이상·굵게(꺼짐 600 #4a5668 / 켜짐 800 #c4361c).
@@ -321,10 +324,13 @@ try {
     await stubWeather(context);
     const page = await context.newPage();
     await open(page, "/places/");
-    await page.locator('.sh-tabs button:has-text("더보기")').click();
+    assert.equal(await page.locator(".sh-tabs").getByText("더보기").count(), 0, "아래 탭에 더보기 없음");
+    await page.locator(".sh-menu").click();
     const more = page.locator("dialog[open]");
-    assert.equal(await more.locator('a[aria-current="page"]').innerText().then((text) => text.trim()), "장소", "더보기에서 지금 쪽 표시");
-    for (const label of ["기록", "내 정보", "프리미엄", "고객센터", "설정"]) assert.equal(await more.locator(`a:has-text("${label}")`).count() >= 1, true, `더보기: ${label}`);
+    assert.equal(await more.locator('a[aria-current="page"]').innerText().then((text) => text.trim()), "장소", "메뉴에서 지금 쪽 표시");
+    for (const label of ["기록", "장소", "내 정보", "프리미엄", "고객센터", "설정"]) assert.equal(await more.locator(`a:has-text("${label}")`).count() >= 1, true, `메뉴: ${label}`);
+    await more.locator(".sh-more-find").click();
+    await page.locator("dialog.sh-palette input").waitFor({ state: "visible" });
     await page.keyboard.press("Escape");
     await open(page, "/");
     await page.locator(".pub-menu").click();
