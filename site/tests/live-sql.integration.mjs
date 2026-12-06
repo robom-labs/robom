@@ -265,7 +265,7 @@ test("lib/live + lib/auth 를 진짜 SQL(두 migration 적용)에", { skip: read
     assert.ok(list.every((item) => item.label), "모든 이모티콘에 이름(같은 말 5분 막기에 서로 안 걸리게)");
     for (const n of [1, 2, 3]) ok(await live.sendSticker(dbFor(B), room, stickers.stickerServerId("meetup", n)), `B 이모티콘 ${n}`);
     assert.equal(no(await live.sendSticker(dbFor(B), room, "meetup-04"), "STICKER_LIMIT", "4번째").text, "이모티콘 연속 3개까지");
-    no(await live.sendSticker(dbFor(B), room, "shoe-01"), "STICKER_NOT_AVAILABLE", "없는 세트");
+    no(await live.sendSticker(dbFor(B), room, "nope-01"), "STICKER_NOT_AVAILABLE", "없는 이모티콘");
     ok(await live.sendChat(dbFor(B), room, "말 한 줄 뒤에는 다시"), "B 말");
     ok(await live.sendSticker(dbFor(B), room, "meetup-04"), "다시 이모티콘");
     const items = view.toChatItems(ok(await live.listMessages(dbFor(A), room), "대화"), new Map([[B, "시험멤버B"]]));

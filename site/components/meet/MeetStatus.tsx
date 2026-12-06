@@ -12,7 +12,7 @@ import type { LiveMeetState } from "./live";
 
 type Mark = "attended" | "no_show";
 
-function AttendanceCard({ live, meetup }: { live: LiveMeetState; meetup: RecentMeetup }) {
+function AttendanceCard({ live, meetup, n }: { live: LiveMeetState; meetup: RecentMeetup; n: number }) {
   const others = meetup.members.filter((member) => !member.isHost && member.status === "going");
   const [marks, setMarks] = useState<Record<string, Mark>>({});
   const [busy, setBusy] = useState(false);
@@ -29,7 +29,7 @@ function AttendanceCard({ live, meetup }: { live: LiveMeetState; meetup: RecentM
   };
   return (
     <div className="ui-card mt-stc" data-kind="attend">
-      <p className="mt-sn"><i>1</i>정모 끝 · 출석 확인</p>
+      <p className="mt-sn"><i>{n}</i>정모 끝 · 출석 확인</p>
       <p className="mt-stx">{meetup.title} · {when.small} · 출발 뒤 30시간 안 한 번</p>
       <div className="mt-bx">
         {others.length === 0 ? <p className="mt-pnote">참석자 없음 · 저장하면 정모 끝</p> : (
@@ -53,7 +53,7 @@ function AttendanceCard({ live, meetup }: { live: LiveMeetState; meetup: RecentM
   );
 }
 
-function PraiseCard({ live, meetups }: { live: LiveMeetState; meetups: RecentMeetup[] }) {
+function PraiseCard({ live, meetups, n }: { live: LiveMeetState; meetups: RecentMeetup[]; n: number }) {
   const people = meetups.flatMap((meetup) => meetup.members.filter((member) => member.userId !== live.me.id && member.status === "attended").map((member) => ({ meetup, member })));
   const [temps, setTemps] = useState<Map<string, number>>(new Map());
   const [picked, setPicked] = useState<Record<string, { key: PraiseCategory; counted: boolean }>>({});
@@ -77,7 +77,7 @@ function PraiseCard({ live, meetups }: { live: LiveMeetState; meetups: RecentMee
   const first = meetups[0];
   return (
     <div className="ui-card mt-stc mt-stc--wide" data-kind="praise">
-      <p className="mt-sn"><i>{meetups.length ? 2 : 1}</i>정모 끝 · 함께 뛴 사람 칭찬</p>
+      <p className="mt-sn"><i>{n}</i>정모 끝 · 함께 뛴 사람 칭찬</p>
       <p className="mt-stx">{first.title} · {whenOf(toMeetView(first)).small} · 한 사람에 1번</p>
       <div className="mt-bx">
         <ul className="mt-prl">
@@ -104,11 +104,11 @@ function PraiseCard({ live, meetups }: { live: LiveMeetState; meetups: RecentMee
   );
 }
 
-function RecruitCard({ meetup }: { meetup: LiveMeetState["meetups"][number] }) {
+function RecruitCard({ meetup, n }: { meetup: LiveMeetState["meetups"][number]; n: number }) {
   const when = whenOf(toMeetView(meetup));
   return (
     <div className="ui-card mt-stc" data-kind="recruit">
-      <p className="mt-sn"><i>·</i>모집 중 정모</p>
+      <p className="mt-sn"><i>{n}</i>모집 중 정모</p>
       <p className="mt-stx">출발 2시간 전까지 3명 안 되면 자동 취소</p>
       <div className="mt-bx">
         <p className="mt-when mt-when--row"><b>{when.big}</b><small>{when.small}</small></p>
@@ -129,9 +129,9 @@ export function MeetStatus({ live }: { live: LiveMeetState }) {
     <section className="mt-sts" aria-labelledby="mt-sts-h">
       <h2 className="ui-h2" id="mt-sts-h">정모 상태</h2>
       <div className="mt-stg">
-        {attendance.map((meetup) => <AttendanceCard key={meetup.id} live={live} meetup={meetup} />)}
-        {recruiting.map((meetup) => <RecruitCard key={meetup.id} meetup={meetup} />)}
-        {praise.length > 0 && <PraiseCard live={live} meetups={praise} />}
+        {attendance.map((meetup, index) => <AttendanceCard key={meetup.id} live={live} meetup={meetup} n={index + 1} />)}
+        {recruiting.map((meetup, index) => <RecruitCard key={meetup.id} meetup={meetup} n={attendance.length + index + 1} />)}
+        {praise.length > 0 && <PraiseCard live={live} meetups={praise} n={attendance.length + recruiting.length + 1} />}
       </div>
     </section>
   );
