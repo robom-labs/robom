@@ -92,7 +92,7 @@ try {
       try { new PerformanceObserver((list) => { for (const entry of list.getEntries()) window.__robomVitals.inp = Math.max(window.__robomVitals.inp, entry.duration ?? 0); }).observe({ type: "event", buffered: true, durationThreshold: 16 }); } catch { /* 미지원 */ }
     });
     const phone = width < 768;
-    const rail = width >= 768 && width < 1200;
+    const rail = width >= 768 && width < 1280; // 1200–1279도 76px 레일(MASTER_PLAN §3-1)
 
     // ── 첫 화면 ──
     await open(page, "/");
