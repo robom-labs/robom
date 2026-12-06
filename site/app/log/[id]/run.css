@@ -9,7 +9,7 @@
 
 /* 지도 + 숫자 */
 .rd-top { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 0; border-radius: var(--r-card); overflow: hidden; box-shadow: var(--shadow); background: #fff; }
-.rd-map { position: relative; min-height: 400px; aspect-ratio: 760 / 440; background: #f6efe8; }
+.rd-map { position: relative; min-width: 0; min-height: 420px; overflow: hidden; background: #f6efe8; }
 .rd-map .lgn { position: absolute; inset: 0; }
 .rd-map-key { position: absolute; left: 14px; top: 14px; display: flex; gap: 12px; padding: 6px 12px; border-radius: 999px; background: #fff; box-shadow: var(--shadow); font-size: 12px; font-weight: 900; }
 .rd-map-key li { display: inline-flex; align-items: center; gap: 6px; }
@@ -163,7 +163,7 @@
 /* 오른쪽 칸 */
 .rd-coach-h { display: flex; align-items: center; gap: 8px; color: var(--coral-ink); font-size: 13.5px; }
 .rd-coach-h span { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--coral); color: #fff; font-size: 12px; }
-.rd-coach-t { margin: 12px 0 14px; font-size: 16px; font-weight: 900; line-height: 1.55; letter-spacing: -.03em; }
+.rd-coach-t { text-wrap: pretty; margin: 12px 0 14px; font-size: 16px; font-weight: 900; line-height: 1.55; letter-spacing: -.03em; }
 .rd-coach-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .rd-coach-2 > div { padding: 10px 12px; border-radius: 14px; background: #fbf6f2; }
 .rd-coach-2 dt { color: var(--sub); font-size: 12px; font-weight: 700; }
@@ -254,7 +254,7 @@
 /* 태블릿: 지도 전체 폭 → 숫자 2줄 → L1 → 코치 → L2 → L3 → [날씨 | 신발] → L4 → 출처 */
 @media (max-width: 1099px) {
   .rd-top { grid-template-columns: 1fr; }
-  .rd-map { min-height: 0; }
+  .rd-map { min-height: 0; aspect-ratio: 16 / 9; }
   .rd-nums { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
   .rd-nums-km { flex: none; }
   .rd-nums dl { flex: 1; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-top: 0; border-top: 0; }

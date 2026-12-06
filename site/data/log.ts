@@ -185,7 +185,7 @@ const DETAILS: Record<string, DetailInit> = {
     target: { label: "템포 20분", low: 325, high: 335, warm: 2.0, main: 3.63 },
     chip: { text: "계획대로", tone: "green" },
     weather: { temp: 3, wind: "북서 3m/s", humidity: 52, sky: "맑음", score: 68, pm: "좋음" },
-    coach: "템포 20분을 목표 안에서 고르게 달렸어요. 마지막 1km도 처지지 않았어요.",
+    coach: "템포 20분, 목표 안에서 고르게. 마지막 1km까지 그대로.",
     next: { date: "2026-12-05", name: "롱런 90분", today: true },
     robom: { km: 6.18, time: "35:06", pace: "5:41" },
     zones: [40, 190, 582, 1218, 72],

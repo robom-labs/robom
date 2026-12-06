@@ -15,7 +15,7 @@ import { previewRunner } from "@/data/preview-runner";
 
 /** 피리의 연속 주(오늘 화면과 같은 이야기) */
 const STREAK_WEEKS = 6;
-const PREVIEW_NOTE = "미리 보기예요 · 새 로봄 앱에서 할 수 있어요";
+const PREVIEW_NOTE = "미리 보기 · 새 앱에서 가능";
 const ZONE_COLORS = ["#c3cedd", "var(--blue)", "var(--green)", "var(--gold)", "var(--coral)"];
 const naverSearch = (query: string) => `https://map.naver.com/p/search/${encodeURIComponent(query)}`;
 const md = (iso: string) => { const [m, d] = monthDayOf(dayOf(iso)); return `${m}월 ${d}일 ${WEEKDAYS[weekdayOf(dayOf(iso))]}`; };
@@ -74,7 +74,7 @@ export function RunDetailView({ detail: d }: { detail: RunDetail }) {
       {/* 위 띠: 지도 2/3 + 핵심 숫자 1/3 */}
       <div className="rd-top">
         <section className="rd-map" aria-label="달린 길">
-          <RunMap run={r} path={d.path} km={r.km} label={`${r.place} ${r.km.toFixed(2)}km 달린 길. 출발·도착 200m는 가렸어요`} bands={bands} splits={d.splits} activeSplit={activeSplit} cursorKm={cursorKm} onPickSplit={pickSplit} />
+          <RunMap run={r} path={d.path} km={r.km} label={`${r.place} ${r.km.toFixed(2)}km 달린 길 · 출발·도착 200m 가림`} bands={bands} splits={d.splits} activeSplit={activeSplit} cursorKm={cursorKm} onPickSplit={pickSplit} />
           {d.target && (
             <ul className="rd-map-key" aria-label="길 색">
               {d.target.phases.some((p) => p.tone !== "main") && <li><i data-t="warm" />워밍업·쿨다운</li>}
@@ -227,7 +227,7 @@ function SplitsCard({ d, cursor, setCursor, activeSplit, pickSplit }: { d: RunDe
       </div>
       <div className="rd-split-grid">
         <table className="rd-table">
-          <caption className="sr-only">1km마다 페이스·심박·케이던스·고도. 줄을 누르면 그래프와 지도가 그 구간으로 가요</caption>
+          <caption className="sr-only">1km마다 페이스·심박·케이던스·고도</caption>
           <thead><tr><th scope="col">구간</th><th scope="col" className="rd-bar-h">빠르기</th><th scope="col" className="r">페이스</th>{hr && <th scope="col" className="r">심박</th>}<th scope="col" className="r">케이던스</th><th scope="col" className="r">고도</th></tr></thead>
           <tbody>
             {d.splits.map((s, i) => {
@@ -249,7 +249,12 @@ function SplitsCard({ d, cursor, setCursor, activeSplit, pickSplit }: { d: RunDe
           <div className="rd-chart" data-k="pace">
             <p><b>페이스</b><span>평균 <b className="num">{r.pace}</b></span></p>
             <div className="rd-plot">
-              {target && <span className="rd-tband" style={{ top: `${((target.low - paceLo) / (paceHi - paceLo)) * 100}%`, height: `${((target.high - target.low) / (paceHi - paceLo)) * 100}%` }} />}
+              {target && (() => {
+                // 목표 범위가 그래프 밖으로 나가면 그래프 안쪽까지만 칠한다.
+                const top = Math.max(0, Math.min(100, ((target.low - paceLo) / (paceHi - paceLo)) * 100));
+                const bottom = Math.max(0, Math.min(100, ((target.high - paceLo) / (paceHi - paceLo)) * 100));
+                return bottom > top ? <span className="rd-tband" style={{ top: `${top}%`, height: `${bottom - top}%` }} /> : null;
+              })()}
               {active && <span className="rd-kband" style={{ left: x(active.from), width: `calc(${x(active.to)} - ${x(active.from)})` }} />}
               <svg viewBox={`0 0 ${CW} 100`} preserveAspectRatio="none" aria-hidden="true">
                 <line x1="0" x2={CW} y1={((avgPace - paceLo) / (paceHi - paceLo)) * 100} y2={((avgPace - paceLo) / (paceHi - paceLo)) * 100} className="rd-avg" vectorEffect="non-scaling-stroke" />
@@ -425,7 +430,7 @@ function ShoeCard({ d }: { d: RunDetail }) {
       <div className="rd-card-head"><h2 id="rd-shoe-title" className="ui-card-title">신발</h2><span className="ui-meta">이번 달리기 +{s.add.toFixed(1)}km</span></div>
       <p className="rd-shoe-name"><b>{s.name}</b><small>{s.since} · 러닝 {s.runs}회</small></p>
       <div className="rd-shoe-bar" data-alert={alert || undefined}><span style={{ width: `${Math.min(100, (s.after / s.max) * 100).toFixed(1)}%` }} /></div>
-      <p className="row-between rd-shoe-km"><span><b className="num">{s.after}</b> / {s.max}km</span>{alert ? <span className="rd-alert">바꿀 때가 됐어요</span> : <span className="ui-meta">{s.max - s.after}km 남음</span>}</p>
+      <p className="row-between rd-shoe-km"><span><b className="num">{s.after}</b> / {s.max}km</span>{alert ? <span className="rd-alert">교체 시기</span> : <span className="ui-meta">{s.max - s.after}km 남음</span>}</p>
       <p className="row-between rd-shoe-other"><span className="ui-meta">다른 신발 <b>{other.name}</b></span><span className="ui-meta"><b className="num">{other.now}</b> / {other.max}km</span></p>
     </section>
   );
@@ -442,7 +447,7 @@ function SourceCard({ d }: { d: RunDetail }) {
   const name = { watch: "갤럭시 워치", robom: "로봄" } as const;
   return (
     <section className="ui-card rd-source" aria-labelledby="rd-source-title">
-      <div className="rd-card-head"><h2 id="rd-source-title" className="ui-card-title">기록 출처</h2>{merged ? <Chip tone="green">하나로 합쳤어요</Chip> : <Chip>{r.src === "watch" ? "워치 기록" : "로봄 기록"}</Chip>}</div>
+      <div className="rd-card-head"><h2 id="rd-source-title" className="ui-card-title">기록 출처</h2>{merged ? <Chip tone="green">합친 기록</Chip> : <Chip>{r.src === "watch" ? "워치 기록" : "로봄 기록"}</Chip>}</div>
       {merged && d.robom && (
         <div className="rd-src2">
           <div data-s="watch"><p><IconWatch size={16} /><b>갤럭시 워치</b><small>헬스 커넥트</small></p><span><b className="num">{r.km.toFixed(2)}</b>km · {r.time} · {r.pace}/km</span></div>
@@ -509,7 +514,7 @@ function ShareModal({ d, open, onClose }: { d: RunDetail; open: boolean; onClose
             <button type="button" className="ui-chip" aria-pressed={show.pace} onClick={() => flip("pace")}>평균 페이스</button>
             <button type="button" className="ui-chip" aria-pressed={show.date} onClick={() => flip("date")}>날짜</button>
           </div>
-          <p className="rd-share-note">출발·도착 200m는 카드에도 그리지 않아요</p>
+          <p className="rd-share-note">출발·도착 200m 가림</p>
           <div className="rd-share-acts">
             <button type="button" className={buttonClass({ variant: "primary" })} onClick={send}>휴대폰으로 보내기</button>
             <button type="button" className={buttonClass({ variant: "secondary" })} onClick={() => toast(PREVIEW_NOTE)}>링크 복사</button>

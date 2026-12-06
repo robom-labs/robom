@@ -45,7 +45,8 @@ export function RouteMap({
   const end = pointAt(points, acc, b);
   const active = activeSplit != null && splits?.[activeSplit] ? sliceRoute(points, acc, Math.max(a, splits[activeSplit].from / km), Math.min(b, splits[activeSplit].to / km)) : [];
   const cursor = cursorKm != null ? mapPoint(scene, cursorKm, km) : null;
-  const pins = !mini && splits ? splits.filter((split) => split.to - split.from > 0.99 && split.to < km - HIDE_KM) : [];
+  // 갔다 오기 길이라 끝 가까운 km 은 출발·도착 표시와 같은 자리 → 뺀다.
+  const pins = !mini && splits ? splits.filter((split) => split.to - split.from > 0.99 && Math.min(split.to, km - split.to) >= HIDE_KM + 0.35) : [];
 
   return (
     <svg className={`lgm${mini ? " lgm--mini" : ""}`} viewBox={`0 0 ${MAP_W} ${MAP_H}`} preserveAspectRatio="xMidYMid slice" role="img" aria-label={label}>

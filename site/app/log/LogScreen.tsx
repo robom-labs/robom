@@ -17,7 +17,7 @@ import {
 import { INSTALL_QR_SRC } from "@/lib/site";
 import { LogAnalysis } from "./LogAnalysis";
 
-const PREVIEW_NOTE = "미리 보기예요 · 기록은 새 로봄 앱이 가져와요";
+const PREVIEW_NOTE = "미리 보기 · 기록 가져오기는 새 앱에서";
 const LIMIT = 15;
 
 type Tab = "list" | "stats";
@@ -205,7 +205,7 @@ export function LogScreen() {
                 <>
                   <div className="ui-table-wrap lg-table-wrap">
                     <table className="ui-table lg-table">
-                      <caption className="sr-only">최근 5주 기록. 줄을 누르면 오른쪽에 미리 보기가 열려요</caption>
+                      <caption className="sr-only">최근 5주 기록</caption>
                       <thead>
                         <tr>
                           {(Object.keys(SORT_NAMES) as SortKey[]).map((key) => (
@@ -358,7 +358,7 @@ function Pane({ entry, inSheet = false }: { entry: LogEntry; inSheet?: boolean }
         <p className="lg-pane-src"><SourceIcons src={r.src} /><span>{SRC_TEXT[r.src]}</span>{r.src === "merged" && <Chip tone="green">합쳐진 기록</Chip>}</p>
         {r.detail
           ? <A className={buttonClass({ variant: "primary", block: true })} href={`/log/${r.detail}/`}>자세히 보기<IconChevronRight size={17} /></A>
-          : <button type="button" className={buttonClass({ variant: "primary", block: true })} onClick={() => toast("미리 보기는 최근 기록 8개만 자세히 볼 수 있어요")}>자세히 보기<IconChevronRight size={17} /></button>}
+          : <button type="button" className={buttonClass({ variant: "primary", block: true })} onClick={() => toast("미리 보기 · 최근 기록 8개만 상세")}>자세히 보기<IconChevronRight size={17} /></button>}
       </div>
     </Wrap>
   );

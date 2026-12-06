@@ -69,7 +69,7 @@ export function YearCard({ onPickRun }: { onPickRun: (id: string) => void }) {
         <h2 id="lg-year-title">올해 달린 거리</h2>
         <p><span className="lg-year-y">{LOG_YEAR}</span><span>합계 <b className="num">{Math.round(YEAR_KM).toLocaleString("ko-KR")}</b>km</span></p>
       </div>
-      <div className="lg-bars12" ref={barsRef} role="group" aria-label="달마다 달린 거리. 막대를 누르면 그달 달력이 열려요">
+      <div className="lg-bars12" ref={barsRef} role="group" aria-label="달마다 달린 거리">
         {MONTH_GOAL && <div className="lg-goal" style={{ bottom: `calc(var(--lab) + var(--bar) * ${(MONTH_GOAL / MAX_KM).toFixed(4)})` }} aria-hidden="true" />}
         {MONTH_GOAL && <span className="lg-goal-lab" style={{ bottom: `calc(var(--lab) + var(--bar) * ${(MONTH_GOAL / MAX_KM).toFixed(4)} + 3px)` }} aria-hidden="true"><span className="long">월 </span>목표 {MONTH_GOAL}<span className="long">km</span></span>}
         {MONTHS.map((m) => (
@@ -100,7 +100,7 @@ export function YearCard({ onPickRun }: { onPickRun: (id: string) => void }) {
         <div className="lg-cal">
           <h3>{month}월 기록</h3>
           <table className="lg-cal-grid">
-            <caption className="sr-only">{month}월 달력. 달린 날을 누르면 그날 기록으로 가요</caption>
+            <caption className="sr-only">{month}월 달력</caption>
             <thead><tr>{WEEKDAYS.map((w) => <th key={w} scope="col" className="lg-cal-wd">{w}</th>)}</tr></thead>
             <tbody>
               {Array.from({ length: Math.ceil(cells.length / 7) }, (_, row) => (

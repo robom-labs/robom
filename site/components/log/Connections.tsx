@@ -16,7 +16,7 @@ export function Connections({ compact = false }: { compact?: boolean }) {
       <ul>
         <li>
           <span className="lg-conn-ic" data-k="galaxy"><IconWatch size={20} /></span>
-          <span className="lg-conn-t"><b>갤럭시 워치 · 삼성 헬스</b><small>헬스 커넥트로 가져와요</small></span>
+          <span className="lg-conn-t"><b>갤럭시 워치 · 삼성 헬스</b><small>헬스 커넥트</small></span>
           <Chip tone="green">연결됨</Chip>
         </li>
         <li>

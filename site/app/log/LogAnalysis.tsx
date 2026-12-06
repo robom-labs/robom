@@ -37,7 +37,7 @@ const TYPE_ORDER: RunType[] = ["easy", "tempo", "long", "recovery", "test"];
 
 /** 흐린 값 + "프리미엄" 칩(화면 읽기에는 한 마디로 읽힌다). */
 function Locked({ children }: { children: ReactNode }) {
-  return <span className="ui-locked" role="img" aria-label="프리미엄에서 볼 수 있어요"><span className="ui-locked-value">{children}</span><PremiumChip /></span>;
+  return <span className="ui-locked" role="img" aria-label="프리미엄 전용"><span className="ui-locked-value">{children}</span><PremiumChip /></span>;
 }
 
 export function LogAnalysis({ selectedId, onSelect }: { selectedId: string; onSelect: (id: string) => void }) {
@@ -62,7 +62,7 @@ export function LogAnalysis({ selectedId, onSelect }: { selectedId: string; onSe
             const label = w.now ? "이번 주" : md(w.monday);
             if (w.locked) {
               return (
-                <div key={w.index} className="lg-wcol" data-locked role="img" aria-label={`${label} 주 거리는 프리미엄에서 볼 수 있어요`}>
+                <div key={w.index} className="lg-wcol" data-locked role="img" aria-label={`${label} 주 거리 · 프리미엄 전용`}>
                   <span className="lg-wbar" style={{ height }} />
                   <span className="lg-wlabel" aria-hidden="true">{label}</span>
                 </div>
@@ -153,7 +153,7 @@ export function LogAnalysis({ selectedId, onSelect }: { selectedId: string; onSe
             const alert = ratio > 0.95;
             return (
               <li key={id}>
-                <div className="row-between"><b>{shoe.name}</b>{alert ? <span className="lg-shoe-alert">바꿀 때가 됐어요</span> : <span className="ui-meta">{shoe.since}</span>}</div>
+                <div className="row-between"><b>{shoe.name}</b>{alert ? <span className="lg-shoe-alert">교체 시기</span> : <span className="ui-meta">{shoe.since}</span>}</div>
                 <div className="lg-shoe-bar" data-alert={alert || undefined}><span style={{ width: `${Math.min(100, ratio * 100).toFixed(1)}%` }} /></div>
                 <div className="row-between"><span><b className="num">{shoe.now}</b> / {shoe.max}km</span><span className="ui-meta">{shoe.max - shoe.now}km 남음</span></div>
               </li>

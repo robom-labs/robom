@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const [m, d] = monthDayOf(dayOf(r.date));
   return pageMeta({
     title: `${m}월 ${d}일 ${r.name} · 기록`,
-    description: `${m}월 ${d}일 ${r.place}에서 달린 ${r.name} ${r.km.toFixed(2)}km, ${r.time} · 평균 ${r.pace}/km 기록 미리 보기예요. 달린 길 지도, 1km 구간, 페이스·심박·고도 그래프를 봐요.`,
+    description: `${m}월 ${d}일 ${r.place}에서 달린 ${r.name} ${r.km.toFixed(2)}km, ${r.time} · 평균 ${r.pace}/km 기록 미리 보기 · 달린 길 지도 · 1km 구간 · 페이스·심박·고도 그래프.`,
     path: `/log/${detail.slug}/`,
     index: false,
   });

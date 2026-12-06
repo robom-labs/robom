@@ -149,6 +149,8 @@ export function RunMap({
       // 갔다 오기 길은 가는 길·오는 길 km 표시가 같은 자리에 겹친다 → 가는 길은 왼쪽 위, 오는 길은 오른쪽 아래로 조금 비켜 놓는다.
       const outAndBack = haversine(path[0], path[path.length - 1]) < 80;
       for (let k = 1; k < km - HIDE_KM; k += 1) {
+        // 출발·도착 표시와 겹치는 km 표시는 뺀다(갔다 오기 길은 끝 가까운 km 이 출발 자리와 같다).
+        if (km - k < HIDE_KM + 0.35 || (outAndBack && Math.min(k, km - k) < HIDE_KM + 0.35)) continue;
         const index = splits ? splits.findIndex((s) => Math.abs(s.to - k) < 1e-6) : -1;
         const size = mini ? 18 : 24;
         const shift = outAndBack ? (k <= km / 2 ? 1 : -1) * (mini ? 10 : 13) : 0;

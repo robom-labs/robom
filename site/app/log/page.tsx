@@ -7,7 +7,7 @@ import "./log.css";
 
 export const metadata: Metadata = pageMeta({
   title: "기록",
-  description: "이번 달 거리와 1년 히트맵, 주마다 묶은 달리기 기록, 1km 구간과 페이스 흐름 분석을 큰 화면으로 보는 로봄 기록 화면 미리 보기예요.",
+  description: "이번 달 거리 · 올해 달마다 달린 거리와 달력 · 주마다 묶은 달리기 기록 · 1km 구간 · 페이스 흐름 분석. 로봄 기록 화면 미리 보기.",
   path: "/log/",
   index: false,
 });

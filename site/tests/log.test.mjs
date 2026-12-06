@@ -110,7 +110,7 @@ test("기록 상세는 빵부스러기·200m 가린 지도·숫자·목표·1km�
   // 기록 출처: 달린 길은 로봄(휴대폰 GPS), 거리·페이스·심박은 워치
   assert.match(tempo, /거리 · 페이스 · 심박 갤럭시 워치/);
   assert.match(tempo, /달린 길 · 휴대폰 GPS 로봄/);
-  assert.match(tempo, /하나로 합쳤어요/);
+  assert.match(tempo, /합친 기록/);
   // 심박 구간 합 = 기록 시간(35:02 = 0:40 + 3:10 + 9:42 + 20:18 + 1:12)
   for (const zone of ["0:40", "3:10", "9:42", "20:18", "1:12"]) assert.ok(tempo.includes(zone), `심박 구간 ${zone}`);
 

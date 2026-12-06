@@ -14,14 +14,14 @@
 /* ── 요약 + 히트맵 ── */
 .lg-top { padding: 20px 24px; }
 .lg-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.lg-stats > div { display: grid; grid-template-columns: auto 1fr; align-items: end; gap: 6px 10px; padding: 0 20px; min-width: 0; }
+.lg-stats > div { display: flex; flex-direction: column; gap: 4px; padding: 0 20px; min-width: 0; }
 .lg-stats > div:first-child { padding-left: 0; }
 .lg-stats > div + div { border-left: 1px solid var(--line-soft); }
-.lg-stats dt { grid-column: 1 / -1; color: var(--sub); font-size: 12.5px; font-weight: 700; }
+.lg-stats dt { color: var(--sub); font-size: 12.5px; font-weight: 700; }
 .lg-stats dd { display: flex; align-items: baseline; gap: 3px; white-space: nowrap; }
 .lg-stats dd b { font-size: 40px; }
 .lg-stats dd small { font-size: 14px; font-weight: 900; }
-.lg-stats .lg-stat-cmp { justify-content: flex-end; color: var(--sub); font-size: 12px; font-weight: 700; padding-bottom: 4px; }
+.lg-stats .lg-stat-cmp { color: var(--sub); font-size: 12px; font-weight: 700; }
 
 /* ── 올해 달린 거리(12달 막대 + 고른 달 달력) ── 코랄 3단계 + 남색만 */
 .lg-year { padding: 22px 24px 24px; }
@@ -201,7 +201,7 @@ button.lg-cal-day, a.lg-cal-day { cursor: pointer; }
 .lg-wcol { position: relative; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-end; gap: 4px; min-width: 0; height: 100%; padding: 0 2px; border-radius: 12px; text-align: center; }
 button.lg-wcol:hover { background: var(--hover); }
 button.lg-wcol[aria-pressed="true"] { background: #fbf3ee; box-shadow: inset 0 0 0 1.5px var(--line-2); }
-.lg-wval { font-size: 15px; color: var(--navy); }
+.lg-wval { position: relative; z-index: 1; font-size: 15px; color: var(--navy); }
 .lg-wcol[data-locked] .lg-wval { filter: blur(4px); }
 .lg-wbar { display: block; border-radius: 8px 8px 3px 3px; background: #a9b8d0; }
 .lg-wcol[data-locked] .lg-wbar { background: #dde3ed; filter: blur(1px); }
@@ -227,7 +227,7 @@ button.lg-wcol[aria-pressed="true"] { background: #fbf3ee; box-shadow: inset 0 0
 .lg-flow-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .lg-flow-band { position: absolute; left: 0; right: 0; background: rgba(243, 95, 70, .09); }
 .lg-flow-band[data-k="easy"] { background: rgba(29, 48, 71, .06); }
-.lg-flow-band span { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); color: var(--coral-ink); font-size: 12px; font-weight: 900; }
+.lg-flow-band span { position: absolute; z-index: 2; right: 8px; top: 50%; transform: translateY(-50%); color: var(--coral-ink); font-size: 12px; font-weight: 900; }
 .lg-flow-band[data-k="easy"] span { color: var(--sub); }
 .lg-flow-y { position: absolute; left: 6px; z-index: 1; transform: translateY(-50%); padding: 0 4px; border-radius: 6px; background: rgba(253, 250, 247, .9); color: var(--sub); font-size: 12px; font-weight: 700; line-height: 16px; }
 .lg-flow-x { position: absolute; bottom: 4px; transform: translateX(-50%); color: var(--sub); font-size: 12px; font-weight: 700; line-height: 16px; }
@@ -342,10 +342,9 @@ button.lg-wcol[aria-pressed="true"] { background: #fbf3ee; box-shadow: inset 0 0
   .lg-titlebar h1 { font-size: 24px; }
   .lg-sync-at { display: none; }
   .lg-top { padding: 18px; }
-  .lg-stats > div { padding: 0 0 0 14px; grid-template-columns: 1fr; }
+  .lg-stats > div { padding: 0 0 0 14px; }
   .lg-stats > div:nth-child(odd) { padding-left: 0; border-left: 0; }
   .lg-stats dd b { font-size: 32px; }
-  .lg-stats .lg-stat-cmp { justify-content: flex-start; padding: 0; }
   .lg-year { padding: 18px; }
   .lg-bars12 { --bar: 88px; --lab: 22px; gap: 2px; height: calc(var(--bar) + var(--lab)); }
   .lg-mbar-km, .lg-goal-lab, .lg-mbar-tip { display: none; }
