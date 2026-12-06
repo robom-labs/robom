@@ -165,7 +165,7 @@ export default function Home() {
           ))}
           <div className="ld-refund">
             <p><b>{REFUND_PROMISE}</b><span>월·연·평생 모두</span></p>
-            <span className="ui-meta">결제는 앱에서 해요 · 열리면 앱에서 알려요</span>
+            <span className="ui-meta">결제는 앱에서 해요 · 오픈하면 앱에서 알려요</span>
             <A className="ui-btn ui-btn--dark" href="/premium/">혜택 16가지 보기 <IconArrowRight size={16} /></A>
           </div>
         </div>

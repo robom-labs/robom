@@ -80,7 +80,7 @@ test("첫 화면은 로봄 러닝 코치 랜딩이며 다른 앱을 보여 주�
   assert.match(visible, /href="https:\/\/play\.google\.com\/store\/apps\/details\?id=kr\.robom\.runningbom"/);
   assert.match(visible, /Google Play에서 받기/);
   assert.match(visible, /새 앱 준비 중/);
-  // 구역: 러닝 점수 맛보기, 기능 5가지, 기기 3종, 다가오는 대회 6개, 프리미엄 3가지 값, 자주 묻는 질문 5개.
+  // 구역: 러닝 점수 미리 보기, 기능 5가지, 기기 3종, 다가오는 대회 6개, 프리미엄 3가지 값, 자주 묻는 질문 5개.
   assert.match(visible, /내 동네, 지금 달리기 몇 점\?/);
   assert.equal(countOccurrences(visible, 'class="ld-feature"'), 5);
   assert.match(visible, /휴대폰·태블릿·PC 어디서나 같은 기록/);
@@ -354,12 +354,12 @@ test("프리미엄·고객센터·환불·계정 지우기 쪽은 값과 환불 
   const premium = visibleHtml(await (await render("/premium/")).text());
   for (const text of ["로봄 프리미엄", "11,900", "59,900", "99,000", "129,000", "결제 후 7일 안 전액 환불", "앱에서 프리미엄 보기"]) assert.ok(premium.includes(text), `premium: ${text}`);
   for (const forbidden of ["무료 체험", "7일 무료", "카드 번호"]) assert.ok(!premium.includes(forbidden), `premium: ${forbidden}`);
-  // 여는 날은 아직 모른다(24판 §15): "곧 열려요 · 맛보기"만 쓰고 날짜·D-day·제안 중인 값은 보이지 않는다.
-  for (const text of ["프리미엄 곧 열려요 · 지금은 맛보기", "열리면 알림 받기", "지금은 맛보기", "5번 달리기까지", "프리미엄 훈련 3개 골라 열기", "기록은 절대 잠그지 않아요"]) assert.ok(premium.includes(text), `premium: ${text}`);
+  // 오픈 날은 아직 모른다(24판 §15, 12/6 말 바꿈: 가오픈): "곧 오픈 예정 · 가오픈"만 쓰고 날짜·D-day·제안 중인 값은 보이지 않는다.
+  for (const text of ["프리미엄 곧 오픈 예정 · 지금은 가오픈 기간", "오픈하면 알림 받기", "가오픈 혜택", "미리 써 보기 (남은 3/3)", "오픈 뒤", "5번 달리기까지", "프리미엄 훈련 3개 골라 열기", "기록은 절대 잠그지 않아요"]) assert.ok(premium.includes(text), `premium: ${text}`);
   const home = visibleHtml(await (await render("/")).text());
-  assert.ok(home.includes("프리미엄 곧 열려요 · 지금은 맛보기"), "home: premium status");
+  assert.ok(home.includes("프리미엄 곧 오픈 예정 · 지금은 가오픈 기간"), "home: premium status");
   for (const [name, html] of [["premium", premium], ["home", home], ["help", visibleHtml(await (await render("/help/")).text())]]) {
-    for (const forbidden of ["1월 오픈", "1월 1일", "12월 31일", "1월 31일", "12월은 맛보기", "월 9,900원", "9,900원/월"]) assert.ok(!html.includes(forbidden), `${name}: ${forbidden}`);
+    for (const forbidden of ["1월 오픈", "1월 1일", "12월 31일", "1월 31일", "12월은 맛보기", "맛보기", "곧 열려요", "열리면 알림", "월 9,900원", "9,900원/월"]) assert.ok(!html.includes(forbidden), `${name}: ${forbidden}`);
     assert.doesNotMatch(html, /프리미엄[^<]{0,12}D-\d/, `${name}: premium D-day`);
   }
   const help = visibleHtml(await (await render("/help/")).text());

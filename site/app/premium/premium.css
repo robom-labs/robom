@@ -260,7 +260,8 @@
   .pm-app-qr .ui-qr { width: 132px; }
 }
 
-/* ── 지금은 맛보기(24판 §0 표, 날짜 없음) ── */
+/* ── 가오픈 혜택(24판 §0 표, 날짜 없음) ── */
+.pm-taste thead th small { display: block; margin-top: 1px; color: var(--sub); font-size: 11.5px; font-weight: 700; }
 .ui-card.pm-taste { padding: 8px 0 0; }
 .pm-taste-scroll { overflow-x: auto; padding: 0 24px; }
 .pm-taste table { width: 100%; min-width: 560px; border-collapse: separate; border-spacing: 0; font-size: 14px; }
