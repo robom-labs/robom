@@ -71,7 +71,9 @@ try {
         assert.deepEqual(await visiblePrimaries(page), ["참석해요"], `${width}: 산호 주 버튼은 참석해요 하나`);
         await thursday.locator(".mt-pickbtn").click();
         assert.equal(await page.locator(".mt-pick .mt-pick-title").innerText(), "목요일 저녁 5K", `${width}: 고른 정모 바뀜`);
-        assert.match(await page.locator(".mt-pick .mt-rain").innerText(), /^비 60% · 2mm$/); // §15-18 정모 시각 예보 칩(코랄)
+        // §15-18 정모 시각 예보 칩(코랄): 목요일 정모는 5일 뒤(중기예보) → 확률만 + "양은 3일 전부터"
+        assert.equal(await page.locator(".mt-pick .mt-rain").evaluate((chip) => chip.firstChild?.nextSibling?.textContent ?? ""), "비 60%");
+        assert.equal(await page.locator(".mt-pick .mt-rain .mt-rain-note").innerText(), "양은 3일 전부터");
         await page.locator(".mt-pick .ui-btn--primary").click();
         assert.equal((await page.locator(".mt-pick .mt-att--on").innerText()).trim(), "참석함", `${width}: 고른 칸 참석함`);
         assert.equal(await thursday.locator(".mt-att--on").count(), 1, `${width}: 카드도 참석함`);

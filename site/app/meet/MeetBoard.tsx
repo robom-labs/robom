@@ -19,7 +19,7 @@ import { naverMapUrl } from "@/data/places";
 import { PREVIEW_LEDGER, TEMP_LABELS, TEMP_START, computeTemp, tempBand } from "@/data/meet-temp";
 import { flagOn } from "@/data/meet-config";
 import { SIDO } from "@/data/regions";
-import { RAIN_POP_LINE, rainIntensity, rainShort } from "@/lib/weather/rain-text";
+import { RAIN_POP_LINE, rainForDay, rainIntensity } from "@/lib/weather/rain-text";
 
 const ME = runnerOf("피리");
 /** 피리의 러닝 온도는 원장에서 계산한다(미리 보기 속 오늘 12월 5일). */
@@ -88,7 +88,7 @@ export function MeetBoard() {
           {room && <span className="mt-chip mt-chip--room">{room.name}</span>}
           {meet.away && <span className="mt-chip">{meet.away}</span>}
           {meet.paces.map((pace) => <span key={pace} className="mt-chip mt-chip--pace num">{pace}</span>)}
-          {meet.rain && <RainChip rain={meet.rain} />}
+          {meet.rain && <RainChip rain={meet.rain} daysAhead={whenOf(meet).diff} />}
         </div>
         <div className="mt-host"><Avatar name={host.name} size={26} /><span>연 사람 <b>{host.name}</b></span><TempPill value={host.temp} />{meet.tags.includes("초보 환영") && <span className="mt-chip mt-chip--easy">초보 환영</span>}</div>
         <div className="mt-card-foot">
@@ -141,7 +141,7 @@ export function MeetBoard() {
           {selected.host && <><dt>연 사람</dt><dd className="mt-dd-host">{host.name} <TempPill value={host.temp} /></dd></>}
           {room && <><dt>톡방</dt><dd>{room.name}</dd></>}
           <dt>참석</dt><dd>{going(selected)} / {selected.cap}명<small>최소 {MEET_RULES.minPeople}명 · 출발 {MEET_RULES.cancelBeforeHours}시간 전 미달이면 자동 취소</small></dd>
-          {selected.rain && <><dt>날씨</dt><dd className="mt-dd-rain"><RainChip rain={selected.rain} /><small>정모 시각 기상청 예보{rainIntensity(selected.rain.mm) ? ` · ${rainIntensity(selected.rain.mm)}` : ""}</small></dd></>}
+          {selected.rain && <><dt>날씨</dt><dd className="mt-dd-rain"><RainChip rain={selected.rain} daysAhead={whenOf(selected).diff} /><small>정모 시각 기상청 예보{rainIntensity(selected.rain.mm) ? ` · ${rainIntensity(selected.rain.mm)}` : ""}</small></dd></>}
         </dl>
         {!inSheet && (
           <div className="mt-pick-acts">
@@ -359,8 +359,10 @@ function FeedList() {
   );
 }
 
-/** 정모 시각 예보 칩(§15-18): 비 확률이 RAIN_POP_LINE 이상이면 코랄 "비 60% · 2mm"(.mt-rain), 아니면 회색 "비 10%"(.mt-fc). */
-function RainChip({ rain }: { rain: NonNullable<Meet["rain"]> }) {
+/** 정모 시각 예보 칩(§15-18): 비 확률이 RAIN_POP_LINE 이상이면 코랄(.mt-rain), 아니면 회색(.mt-fc).
+ *  3일 안은 "비 60% · 2mm", 4일 뒤부터(중기예보, 양 없음)는 "비 60%" + 작은 "양은 3일 전부터"(rainForDay). */
+function RainChip({ rain, daysAhead }: { rain: NonNullable<Meet["rain"]>; daysAhead: number }) {
   const wet = rain.pop >= RAIN_POP_LINE;
-  return <span className={wet ? "mt-rain" : "mt-fc"}><IcUmbrella size={14} />{rainShort(rain.pop, rain.mm, rain.snow)}</span>;
+  const line = rainForDay(rain.pop, rain.mm, daysAhead, rain.snow);
+  return <span className={wet ? "mt-rain" : "mt-fc"}><IcUmbrella size={14} />{line.text}{line.note && <small className="mt-rain-note">{line.note}</small>}</span>;
 }

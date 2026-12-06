@@ -26,6 +26,7 @@
 /* 정모 시각 예보 칩(§15-18): 비 확률 RAIN_POP_LINE 이상은 코랄 .mt-rain, 아니면 회색 .mt-fc. 글은 rainShort("비 60% · 2mm" · "비 10%"). */
 .mt-rain, .mt-fc { display: inline-flex; align-items: center; gap: 5px; min-height: 26px; padding: 0 9px; border-radius: 8px; font-size: 12.5px; font-weight: 800; white-space: nowrap; }
 .mt-rain { background: var(--coral-tint); color: var(--coral-ink); }
+.mt-rain-note { margin-left: 4px; font-size: 12px; font-weight: 600; }
 .mt-fc { background: #f1efed; color: #4a5668; }
 .mt-badge { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--coral-strong); color: #fff; font-size: 12px; font-weight: 900; flex: none; }
 
