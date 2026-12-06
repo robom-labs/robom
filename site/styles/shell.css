@@ -198,6 +198,7 @@
   .sh-wx .wx-rain-l { display: none; }
   .sh-wx .wx-rain-s { display: inline; }
   .sh-wx .wx-place { max-width: 84px; }
+  .sh-wx .wx-sido { display: none; }
   .sh-pm, .sh-bell { display: none; }
   .sh-page { padding: 18px 16px 40px; }
   .sh-page--bleed { padding: 0; }
