@@ -28,9 +28,10 @@ export const STICKER_SETS: { id: StickerSetId; name: string; color: string; item
 export const findSticker = (set: StickerSetId, n: number) => STICKER_SETS.find((item) => item.id === set)?.items.find((item) => item.n === n);
 /** 연속으로 보낼 수 있는 이모티콘 수(도배 막기). */
 export const STICKER_STREAK_MAX = 3;
-/** 보낼 때 크기 · 고르는 판 미리 보기 크기. */
-export const STICKER_SIZE = 120;
-export const STICKER_THUMB = 64;
+/** 크기(24판 §15-14): 보낸 이모티콘 PC 160px · 휴대폰 140px(CSS), 고르는 판 칸 88px(4×4), 최근 줄 72px. */
+export const STICKER_SIZE = 160;
+export const STICKER_CELL = 88;
+export const STICKER_RECENT = 72;
 /** 그림 파일이 준비되면 true 로 바꾸고 public/stickers/<set>/<nn>.svg 를 쓴다. */
 export const STICKER_FILES_READY = true;
 export const stickerSrc = (sticker: Pick<Sticker, "set" | "n">) => `/stickers/${sticker.set}/${String(sticker.n).padStart(2, "0")}.svg`;

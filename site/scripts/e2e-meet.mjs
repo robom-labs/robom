@@ -191,12 +191,15 @@ try {
         // 러닝 이모티콘: 세트 탭 · 4×4 · 120px, 연속 3개까지.
         await page.locator(".mc-emo").click();
         const picker = page.locator(".mt-picker");
-        assert.equal(await picker.locator('[role="tab"]').count(), 5, "최근 + 4세트");
+        assert.deepEqual(await picker.locator('[role="tab"]').allInnerTexts(), ["러닝화 친구", "날씨 친구", "대회 날", "정모 인사"], "세트 탭 4개");
+        assert.equal(Math.round((await picker.locator(".mt-picker-grid button").first().boundingBox()).width), 88, "판 칸 88px");
         assert.equal(await picker.locator(".mt-picker-grid button").count(), 16, "4×4");
         await axe(page, "이모티콘 판 1440");
         for (let index = 0; index < 3; index += 1) await picker.locator(".mt-picker-grid button").nth(index).click();
         assert.equal(await page.locator(".mc-msg--mine .mt-sticker").count(), 3);
-        assert.equal(Math.round((await page.locator(".mc-msg--mine .mt-sticker").last().boundingBox()).width), 120, "보낸 이모티콘 120px");
+        assert.equal(Math.round((await page.locator(".mc-msg--mine .mt-sticker").last().boundingBox()).width), 160, "보낸 이모티콘 PC 160px");
+        assert.equal(Math.round((await picker.locator(".mt-picker-recent-row button").first().boundingBox()).width), 72, "최근 줄 72px");
+        assert.equal(await page.locator(".mc-msg--mine img.mt-sticker").last().getAttribute("alt") !== "", true, "이모티콘 alt");
         assert.match(await picker.locator(".mt-picker-note").innerText(), /연속 3개까지/);
         assert.equal(await picker.locator(".mt-picker-grid button").first().isDisabled(), true);
         await page.locator(".mc-emo").click();

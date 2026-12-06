@@ -1,7 +1,7 @@
 "use client";
 // 러닝 이모티콘 한 장과 고르는 판(세트 탭 · 4×4 · 최근). 그림 파일이 오기 전에는 로봄 색의 자리표시 그림을 그린다.
 import { useState } from "react";
-import { STICKER_FILES_READY, STICKER_SETS, STICKER_THUMB, findSticker, stickerSrc, type Sticker as StickerItem, type StickerGlyph, type StickerSetId } from "@/data/meet-stickers";
+import { STICKER_CELL, STICKER_FILES_READY, STICKER_RECENT, STICKER_SETS, findSticker, stickerSrc, type Sticker as StickerItem, type StickerGlyph, type StickerSetId } from "@/data/meet-stickers";
 
 function Glyph({ glyph }: { glyph: StickerGlyph }) {
   const s = { fill: "none", stroke: "#1d3047", strokeWidth: 4, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
@@ -48,26 +48,31 @@ export function StickerArt({ sticker, size, withText = true }: { sticker: Sticke
   );
 }
 
-/** 입력창 옆 이모티콘 고르는 판: 세트 탭 + 최근 · 4×4. */
+/** 입력창 옆 이모티콘 고르는 판: 최근 줄(72px) · 세트 탭 · 4×4 판(칸 88px). */
 export function StickerPicker({ recent, onPick, onClose, blockedNote }: { recent: { set: StickerSetId; n: number }[]; onPick: (sticker: StickerItem) => void; onClose: () => void; blockedNote?: string }) {
-  const [tab, setTab] = useState<"recent" | StickerSetId>(recent.length ? "recent" : "shoe");
-  const items = tab === "recent" ? recent.map((item) => findSticker(item.set, item.n)).filter((item): item is StickerItem => Boolean(item)) : STICKER_SETS.find((set) => set.id === tab)!.items;
+  const [tab, setTab] = useState<StickerSetId>("shoe");
+  const recentItems = recent.map((item) => findSticker(item.set, item.n)).filter((item): item is StickerItem => Boolean(item));
+  const current = STICKER_SETS.find((set) => set.id === tab)!;
+  const cell = (item: StickerItem, size: number) => (
+    <button key={`${item.set}-${item.n}`} type="button" onClick={() => onPick(item)} aria-label={`${item.name} 보내기`} disabled={Boolean(blockedNote)}>
+      <StickerArt sticker={item} size={size} withText={false} />
+    </button>
+  );
   return (
     <div className="mt-picker" role="dialog" aria-label="이모티콘" onKeyDown={(event) => { if (event.key === "Escape") onClose(); }}>
+      {blockedNote && <p className="mt-picker-note" role="status">{blockedNote}</p>}
+      {recentItems.length > 0 && (
+        <div className="mt-picker-recent" role="group" aria-label="최근">
+          <span className="mt-picker-recent-lb">최근</span>
+          <div className="mt-picker-recent-row">{recentItems.map((item) => cell(item, STICKER_RECENT - 12))}</div>
+        </div>
+      )}
       <div className="mt-picker-tabs" role="tablist" aria-label="이모티콘 세트">
-        <button type="button" role="tab" aria-selected={tab === "recent"} onClick={() => setTab("recent")}>최근</button>
         {STICKER_SETS.map((set) => <button key={set.id} type="button" role="tab" aria-selected={tab === set.id} onClick={() => setTab(set.id)}>{set.name}</button>)}
       </div>
-      {blockedNote && <p className="mt-picker-note" role="status">{blockedNote}</p>}
-      {items.length ? (
-        <div className="mt-picker-grid" role="tabpanel" aria-label={tab === "recent" ? "최근" : STICKER_SETS.find((set) => set.id === tab)?.name}>
-          {items.map((item) => (
-            <button key={`${item.set}-${item.n}`} type="button" onClick={() => onPick(item)} aria-label={`${item.name} 보내기`} disabled={Boolean(blockedNote)}>
-              <StickerArt sticker={item} size={STICKER_THUMB} withText={false} />
-            </button>
-          ))}
-        </div>
-      ) : <p className="mt-picker-empty">최근 쓴 이모티콘 없음</p>}
+      <div className="mt-picker-grid" role="tabpanel" aria-label={current.name}>
+        {current.items.map((item) => cell(item, STICKER_CELL - 12))}
+      </div>
     </div>
   );
 }
