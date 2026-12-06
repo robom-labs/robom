@@ -43,51 +43,51 @@ try {
     assert.equal((await open(page, "/plan/"))?.status(), 200);
     assert.equal(await page.locator("h1").innerText(), "플랜");
     assert.equal(await noOverflow(page), true, `${width}: /plan 가로 스크롤`);
-    assert.equal(await page.locator(".pl-pcard").count(), 3, `${width}: 진행 중 플랜 카드`);
-    const send = page.locator(phone ? ".pl-send-phone" : ".pl-send-wide");
+    assert.equal(await page.locator(".plan-pcard").count(), 3, `${width}: 진행 중 플랜 카드`);
+    const send = page.locator(phone ? ".plan-send-phone" : ".plan-send-wide");
     assert.equal(await send.isVisible(), true, `${width}: 보내기 버튼`);
     assert.equal(await page.locator(".ui-btn--primary:visible").count(), 1, `${width}: 보이는 코랄 버튼 하나`);
     const box = await send.boundingBox();
     assert.ok(box && box.height >= 44, `${width}: 보내기 버튼 높이`);
     // 휴대폰은 이번 주만 보이고 펼치면 10주.
     if (phone) {
-      assert.equal(await page.locator(".pl-cal tbody tr:visible").count(), 1, `${width}: 이번 주만`);
-      await page.locator(".pl-fold").click();
+      assert.equal(await page.locator(".plan-cal tbody tr:visible").count(), 1, `${width}: 이번 주만`);
+      await page.locator(".plan-fold").click();
     }
-    assert.equal(await page.locator(".pl-cal tbody tr:visible").count(), 10, `${width}: 10주 달력`);
+    assert.equal(await page.locator(".plan-cal tbody tr:visible").count(), 10, `${width}: 10주 달력`);
     // 5주차 목요일(인터벌)을 고르면 오른쪽이 그 날로 바뀐다.
-    const cell = page.locator(".pl-cal tbody tr").nth(4).locator("td button").nth(3);
+    const cell = page.locator(".plan-cal tbody tr").nth(4).locator("td button").nth(3);
     await cell.click();
-    assert.equal(await page.locator(".pl-day-title").innerText(), "인터벌 1km × 5", `${width}: 고른 날`);
-    assert.match(await page.locator(".pl-day-date-h").innerText(), /12월 10일 목 · 5주차/);
+    assert.equal(await page.locator(".plan-day-title").innerText(), "인터벌 1km × 5", `${width}: 고른 날`);
+    assert.match(await page.locator(".plan-day-date-h").innerText(), /12월 10일 목 · 5주차/);
     // 날 바꾸기: 금요일로 → 달력과 오른쪽이 따라간다.
-    await page.locator('.pl-acts button:has-text("날 바꾸기")').click();
-    await page.locator("#pl-move button").nth(4).click();
+    await page.locator('.plan-acts button:has-text("날 바꾸기")').click();
+    await page.locator("#plan-move button").nth(4).click();
     assert.match(await toastText(page), /금요일로 옮김/);
-    assert.match(await page.locator(".pl-day-date-h").innerText(), /12월 11일 금/);
-    assert.match(await page.locator(".pl-cal tbody tr").nth(4).locator("td button").nth(4).innerText(), /인터벌/);
+    assert.match(await page.locator(".plan-day-date-h").innerText(), /12월 11일 금/);
+    assert.match(await page.locator(".plan-cal tbody tr").nth(4).locator("td button").nth(4).innerText(), /인터벌/);
     // 건너뛰기 → 건너뜀, 다시 넣기.
-    await page.locator('.pl-acts button:has-text("건너뛰기")').click();
-    assert.equal(await page.locator(".pl-st").innerText(), "건너뜀");
-    await page.locator('.pl-acts button:has-text("다시 넣기")').click();
-    assert.notEqual(await page.locator(".pl-st").innerText(), "건너뜀");
+    await page.locator('.plan-acts button:has-text("건너뛰기")').click();
+    assert.equal(await page.locator(".plan-st").innerText(), "건너뜀");
+    await page.locator('.plan-acts button:has-text("다시 넣기")').click();
+    assert.notEqual(await page.locator(".plan-st").innerText(), "건너뜀");
     // 지난 날은 기록을 보여 준다(1주차 화요일 이지런).
-    await page.locator(".pl-cal tbody tr").nth(0).locator("td button").nth(1).click();
-    assert.equal(await page.locator(".pl-rec").isVisible(), true, `${width}: 지난 기록`);
-    assert.equal(await page.locator(".pl-acts").count(), 0, `${width}: 지난 날은 바꾸기 없음`);
+    await page.locator(".plan-cal tbody tr").nth(0).locator("td button").nth(1).click();
+    assert.equal(await page.locator(".plan-rec").isVisible(), true, `${width}: 지난 기록`);
+    assert.equal(await page.locator(".plan-acts").count(), 0, `${width}: 지난 날은 바꾸기 없음`);
     // 주간 거리: 7주차를 고르면 그 주 한 줄.
-    await page.locator(".pl-bar").nth(6).click();
-    assert.match(await page.locator(".pl-chart-pick").innerText(), /7주차 · 대회 연습/);
+    await page.locator(".plan-bar").nth(6).click();
+    assert.match(await page.locator(".plan-chart-pick").innerText(), /7주차 · 대회 연습/);
     // 진행 중 플랜 카드: 대회 맞춤 → 7주 개요(잠금), 헬스 → 다음 헬스 날.
-    await page.locator(".pl-pcard").nth(1).click();
-    assert.equal(await page.locator(".pl-race-weeks li").count(), 7, `${width}: 대회 맞춤 7주`);
-    await page.locator(".pl-pcard").nth(2).click();
-    assert.match(await page.locator(".pl-day-title").innerText(), /헬스 A/);
+    await page.locator(".plan-pcard").nth(1).click();
+    assert.equal(await page.locator(".plan-race-weeks li").count(), 7, `${width}: 대회 맞춤 7주`);
+    await page.locator(".plan-pcard").nth(2).click();
+    assert.match(await page.locator(".plan-day-title").innerText(), /헬스 A/);
     // 플랜 고르기: 하프 8개, 헬스 20개.
-    await page.locator('.pl-gfilters button:has-text("하프")').click();
-    assert.equal(await page.locator(".pl-gcard").count(), 8);
-    await page.locator('.pl-gfilters button:has-text("헬스")').click();
-    assert.equal(await page.locator(".pl-gcard").count(), 20);
+    await page.locator('.plan-gfilters button:has-text("하프")').click();
+    assert.equal(await page.locator(".plan-gcard").count(), 8);
+    await page.locator('.plan-gfilters button:has-text("헬스")').click();
+    assert.equal(await page.locator(".plan-gcard").count(), 20);
     assert.equal(await noOverflow(page), true, `${width}: /plan 누른 뒤 가로 스크롤`);
     if (width !== 834) await axe(page, `/plan ${width}`);
 
@@ -96,8 +96,8 @@ try {
     assert.match(await page.locator(".ui-head-meta").innerText(), /아직 플랜이 없어요/);
     assert.equal(await page.locator(".ui-btn--primary:visible").count(), 1, `${width}: 플랜 없음 코랄 하나`);
     assert.equal(await page.locator('.ui-head .ui-btn--primary').innerText(), "맞춤 플랜 만들기");
-    assert.equal(await page.locator(".pl-quick a").count(), 3);
-    assert.equal(await page.locator(".pl-cal").count(), 0);
+    assert.equal(await page.locator(".plan-quick a").count(), 3);
+    assert.equal(await page.locator(".plan-cal").count(), 0);
     assert.equal(await noOverflow(page), true, `${width}: 플랜 없음 가로 스크롤`);
     if (width === 390) await axe(page, "/plan 플랜 없음 390");
 

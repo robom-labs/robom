@@ -48,38 +48,38 @@ test("/plan 은 위 띠·10주 달력·주간 거리·고른 날·자동 조정�
   assert.match(visible, /무료 맞춤 플랜 <b class="num">1\/1<\/b>/);
   assert.match(visible, /<a href="\/plan\/new\/" class="ui-btn ui-btn--secondary">맞춤 플랜 만들기<\/a>/);
   // 진행 중 플랜 카드 3장: 10K 50분 깨기 4/10 · 안중근 하프 준비(대회 맞춤, 프리미엄) · 러너 엉덩이 6주 3/6.
-  assert.equal(count(visible, "pl-pcard"), 3);
+  assert.equal(count(visible, "plan-pcard"), 3);
   assert.match(visible, /안중근 하프 준비/);
   assert.match(visible, /제15회 안중근 평화 마라톤 · 3월 7일\(일\)/);
   assert.match(visible, /D-92/);
   assert.match(visible, /목표 <b>1:55:00<\/b>/);
   assert.match(visible, /러너 엉덩이 6주/);
   // 10주 달력: 10줄 × 7칸, 오늘 한 칸, 주 합계 km(지난주는 달린 거리), 단계 4개.
-  assert.equal(count(visible, 'class="pl-day '), 70);
+  assert.equal(count(visible, 'class="plan-day '), 70);
   assert.equal(count(visible, "is-today"), 1);
   for (const km of ["26.0", "27.6", "28.6", "12.2"]) assert.match(visible, new RegExp(`<span class="num">${km.replace(".", "\\.")}</span>`), `주 합계 ${km}`);
   for (const phase of ["바탕", "스피드", "대회 연습", "줄이기"]) assert.match(visible, new RegExp(`<b>${phase}</b>`), phase);
   assert.match(visible, /13번 달림 · 94\.4km/);
   // 주간 거리 막대 10개, 고른 주(4주차) 한 줄.
-  assert.equal(count(visible, '<button type="button" class="pl-bar'), 10);
+  assert.equal(count(visible, '<button type="button" class="plan-bar'), 10);
   assert.match(visible, /4주차 · 바탕/);
   // 고른 날 = 오늘(12월 5일 토 · 롱런 90분) · 날 바꾸기 · 건너뛰기 · 코랄 "휴대폰으로 보내기".
   assert.match(visible, /12월 5일 토 · 4주차/);
-  assert.match(visible, /<h3 class="pl-day-title">롱런 90분<\/h3>/);
+  assert.match(visible, /<h3 class="plan-day-title">롱런 90분<\/h3>/);
   assert.match(visible, />날 바꾸기</);
   assert.match(visible, />건너뛰기</);
-  assert.match(visible, /class="pl-send-wide ui-btn ui-btn--primary ui-btn--block"[^>]*>.*휴대폰으로 보내기/);
+  assert.match(visible, /class="plan-send-wide ui-btn ui-btn--primary ui-btn--block"[^>]*>.*휴대폰으로 보내기/);
   // 코랄 주 버튼은 하나(넓은 화면 "휴대폰으로 보내기" · 휴대폰 "앱에서 시작하기"는 같은 자리를 크기별로 나눠 쓴다).
   assert.equal(count(visible, "ui-btn--primary"), 2);
   // 매주 자동 조정(프리미엄 잠금 + 사전 체험하기), 내 페이스.
   assert.match(visible, /매주 자동 조정/);
   assert.match(visible, /사전 체험하기 \(남은 3\/3\)/);
-  assert.ok(count(visible, 'class="pl-locked"') >= 3, "잠긴 값");
+  assert.ok(count(visible, 'class="plan-locked"') >= 3, "잠긴 값");
   assert.match(visible, /내 페이스/);
   for (const pace of ["6:20~6:50", "5:25~5:35", "4:45", "5:00"]) assert.ok(visible.includes(pace), pace);
   // 플랜 고르기: 57개, 추천 8장.
-  assert.match(visible, /플랜 고르기 <span class="pl-count num">57<\/span>/);
-  assert.equal(count(visible, "ui-card pl-gcard\""), 8);
+  assert.match(visible, /플랜 고르기 <span class="plan-count num">57<\/span>/);
+  assert.equal(count(visible, "ui-card plan-gcard\""), 8);
   assert.match(visible, /href="\/plan\/new\/\?dist=%ED%95%98%ED%94%84&amp;goal=1%3A54%3A59/);
   assert.match(visible, /href="\/plan\/\?view=empty"/);
   // 추천은 가입 목표(기록·대회)와 주 4회 순서: 내 대회 하프 1:55 깨기가 맨 앞.
@@ -88,7 +88,7 @@ test("/plan 은 위 띠·10주 달력·주간 거리·고른 날·자동 조정�
   assert.match(visible, /goals=record%2Crace/);
   for (const sentence of ["해 드려요", "할 수 있어요", "입니다"]) assert.ok(!visible.includes(sentence), sentence);
   // 순서: 카드 → 달력 → 주간 거리 → 고른 날 → 자동 조정 → 내 페이스 → 플랜 고르기.
-  const order = ["pl-cards", "pl-cal-card", "pl-chart", "pl-daycard", "pl-adj", "pl-pace", "pl-gallery"].map((name) => visible.indexOf(name));
+  const order = ["plan-cards", "plan-cal-card", "plan-chart", "plan-daycard", "plan-adj", "plan-pace", "plan-gallery"].map((name) => visible.indexOf(name));
   assert.deepEqual([...order].sort((a, b) => a - b), order, `순서 ${order}`);
 });
 

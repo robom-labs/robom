@@ -70,18 +70,18 @@ export function PlanGallery({ current }: { current: string | null }) {
   else { const list = GALLERY.filter((plan) => plan.group === filter); runs = [...list.filter((plan) => plan.name === current || fit(plan.min, plan.max)), ...list.filter((plan) => plan.name !== current && !fit(plan.min, plan.max))]; }
 
   return (
-    <section className="pl-gallery" aria-labelledby="pl-gallery-title">
-      <SectionTitle id="pl-gallery-title" action={<span className="ui-meta">{filter === "rec" ? `목표 ${goalTitles(PREVIEW_ANSWERS.goals)} · 주 ${PREVIEW_ANSWERS.weekdays.length}회 먼저` : "내 등급 먼저"}</span>}>플랜 고르기 <span className="pl-count num">{total}</span></SectionTitle>
-      <div className="pl-gfilters" role="group" aria-label="목표">
+    <section className="plan-gallery" aria-labelledby="plan-gallery-title">
+      <SectionTitle id="plan-gallery-title" action={<span className="ui-meta">{filter === "rec" ? `목표 ${goalTitles(PREVIEW_ANSWERS.goals)} · 주 ${PREVIEW_ANSWERS.weekdays.length}회 먼저` : "내 등급 먼저"}</span>}>플랜 고르기 <span className="plan-count num">{total}</span></SectionTitle>
+      <div className="plan-gfilters" role="group" aria-label="목표">
         {filters.map((item) => <button key={item.key} type="button" className="ui-chip" aria-pressed={filter === item.key} onClick={() => setFilter(item.key)}>{item.label} <span className="num">{item.count}</span></button>)}
       </div>
-      <ul className="pl-gcards">
+      <ul className="plan-gcards">
         {runs.map((plan) => {
           const mine = plan.name === current;
           const reason = reasons.get(plan.name);
           return (
-            <li key={plan.name} className="ui-card pl-gcard">
-              <div className="pl-g-tags">
+            <li key={plan.name} className="ui-card plan-gcard">
+              <div className="plan-g-tags">
                 <DistanceChip label={plan.group} group={DIST_GROUP[plan.group]} />
                 {mine && <Chip tone="green">진행 중</Chip>}
                 {!mine && reason && <Chip tone="gold">{goalTitles([reason])}</Chip>}
@@ -89,21 +89,21 @@ export function PlanGallery({ current }: { current: string | null }) {
               </div>
               <h3>{plan.name}</h3>
               <p className="ui-meta">{plan.weeks}주 · 주 {plan.perWeek}회 · {levelRange(plan.min, plan.max)}</p>
-              <span className="pl-spark" data-g={DIST_GROUP[plan.group]} aria-hidden="true">{shape(plan.weeks, plan.perWeek, plan.group).map((h, i, all) => <i key={i} className={i >= all.length - 2 ? "is-taper" : ""} style={{ height: `${h}%` }} />)}</span>
-              {mine ? <A className={buttonClass({ variant: "secondary", block: true })} href="#pl-cal">달력 보기</A> : <A className={buttonClass({ variant: "secondary", block: true })} href={makerHref(plan)}>이 플랜으로 만들기</A>}
+              <span className="plan-spark" data-g={DIST_GROUP[plan.group]} aria-hidden="true">{shape(plan.weeks, plan.perWeek, plan.group).map((h, i, all) => <i key={i} className={i >= all.length - 2 ? "is-taper" : ""} style={{ height: `${h}%` }} />)}</span>
+              {mine ? <A className={buttonClass({ variant: "secondary", block: true })} href="#plan-cal">달력 보기</A> : <A className={buttonClass({ variant: "secondary", block: true })} href={makerHref(plan)}>이 플랜으로 만들기</A>}
             </li>
           );
         })}
         {gyms.map((plan) => (
-          <li key={plan.name} className="ui-card pl-gcard">
-            <div className="pl-g-tags">
+          <li key={plan.name} className="ui-card plan-gcard">
+            <div className="plan-g-tags">
               <Chip tone="green">헬스</Chip>
               {plan.name === "러너 엉덩이 6주" && current ? <Chip tone="green">진행 중</Chip> : fit(plan.min, plan.max) && <Chip tone="blue">내 등급</Chip>}
               {!plan.free && <PlanPremiumChip />}
             </div>
             <h3>{plan.name}</h3>
             <p className="ui-meta">{plan.weeks}주 · {plan.perWeek === 7 ? "매일" : `주 ${plan.perWeek}회`} · {plan.minutes}분 · {levelRange(plan.min, plan.max)}</p>
-            <span className="pl-gsteps" aria-label="단계">{(plan.weeks >= 6 ? ["적응", "힘", "파워"] : plan.weeks >= 3 ? ["적응", "힘"] : ["매일 조금씩"]).map((step) => <span key={step}>{step}</span>)}</span>
+            <span className="plan-gsteps" aria-label="단계">{(plan.weeks >= 6 ? ["적응", "힘", "파워"] : plan.weeks >= 3 ? ["적응", "힘"] : ["매일 조금씩"]).map((step) => <span key={step}>{step}</span>)}</span>
             {plan.free ? <A className={buttonClass({ variant: "secondary", block: true })} href="/train/">훈련에서 보기</A> : <A className={buttonClass({ variant: "secondary", block: true })} href="/premium/">프리미엄 보기</A>}
           </li>
         ))}

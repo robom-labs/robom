@@ -96,37 +96,37 @@ function ActivePlan() {
       <PageHeader
         title="플랜"
         meta={headMeta}
-        action={<><span className="pl-quota">무료 맞춤 플랜 <b className="num">1/1</b></span><Button href="/plan/new/">맞춤 플랜 만들기</Button></>}
+        action={<><span className="plan-quota">무료 맞춤 플랜 <b className="num">1/1</b></span><Button href="/plan/new/">맞춤 플랜 만들기</Button></>}
       />
 
-      <div className="pl-cards" role="group" aria-label="진행 중 플랜">
+      <div className="plan-cards" role="group" aria-label="진행 중 플랜">
         <ActiveCard planKey="run" active={active} onPick={pickPlan} />
         <ActiveCard planKey="race" active={active} onPick={pickPlan} />
         <ActiveCard planKey="gym" active={active} onPick={pickPlan} />
       </div>
 
-      <div className="pl-main">
-        <div className="pl-left">
-          <p className="pl-weekline"><b>{weekLine}</b><span className="num">{fix(weekSum(PLAN_NOW_WEEK, (item) => item.done))}</span>/{Math.round(weekSum(PLAN_NOW_WEEK, (item) => !item.skip))}km</p>
+      <div className="plan-main">
+        <div className="plan-left">
+          <p className="plan-weekline"><b>{weekLine}</b><span className="num">{fix(weekSum(PLAN_NOW_WEEK, (item) => item.done))}</span>/{Math.round(weekSum(PLAN_NOW_WEEK, (item) => !item.skip))}km</p>
           {active === "race" ? <RacePlanCard /> : (
-            <Card as="section" className="pl-cal-card" id="pl-cal" aria-labelledby="pl-cal-title">
-              <div className="pl-card-head">
-                <h2 className="ui-card-title" id="pl-cal-title">{PLAN_WEEKS}주 달력 <small>{shortDate(PLAN_START)}–{shortDate(dateOf(PLAN_WEEKS, 6))} · 주 {previewRunner.plan.perWeek}회{active === "gym" ? " · 헬스 보기" : ""}</small></h2>
-                <ul className="pl-legend" aria-label="표시">
-                  <li><span className="pl-lg pl-lg--done" aria-hidden="true"><IconCheck size={10} strokeWidth={3} /></span>완료</li>
-                  <li><span className="pl-lg pl-lg--today" aria-hidden="true" />오늘</li>
-                  <li><span className="pl-lg" aria-hidden="true" />예정</li>
-                  <li><span className="pl-lg pl-lg--gym" aria-hidden="true">A</span>헬스</li>
+            <Card as="section" className="plan-cal-card" id="plan-cal" aria-labelledby="plan-cal-title">
+              <div className="plan-card-head">
+                <h2 className="ui-card-title" id="plan-cal-title">{PLAN_WEEKS}주 달력 <small>{shortDate(PLAN_START)}–{shortDate(dateOf(PLAN_WEEKS, 6))} · 주 {previewRunner.plan.perWeek}회{active === "gym" ? " · 헬스 보기" : ""}</small></h2>
+                <ul className="plan-legend" aria-label="표시">
+                  <li><span className="plan-lg plan-lg--done" aria-hidden="true"><IconCheck size={10} strokeWidth={3} /></span>완료</li>
+                  <li><span className="plan-lg plan-lg--today" aria-hidden="true" />오늘</li>
+                  <li><span className="plan-lg" aria-hidden="true" />예정</li>
+                  <li><span className="plan-lg plan-lg--gym" aria-hidden="true">A</span>헬스</li>
                 </ul>
               </div>
-              <ol className="pl-phases" aria-label="단계">
-                {PHASES.map((phase) => <li key={phase.key} data-pl-phase={phase.key} style={{ flexGrow: phase.to - phase.from + 1 }}><b>{phase.name}</b><span className="pl-ph-r"> {phase.from}–{phase.to}주</span></li>)}
+              <ol className="plan-phases" aria-label="단계">
+                {PHASES.map((phase) => <li key={phase.key} data-pl-phase={phase.key} style={{ flexGrow: phase.to - phase.from + 1 }}><b>{phase.name}</b><span className="plan-ph-r"> {phase.from}–{phase.to}주</span></li>)}
               </ol>
-              <div className={`pl-cal${allWeeks ? " is-open" : ""}${active === "gym" ? " is-gym" : ""}`}>
+              <div className={`plan-cal${allWeeks ? " is-open" : ""}${active === "gym" ? " is-gym" : ""}`}>
                 <table>
                   <caption className="sr-only">{previewRunner.plan.name} {PLAN_WEEKS}주 달력</caption>
                   <thead>
-                    <tr><th scope="col" className="pl-wcol"><span className="sr-only">주</span></th>{DAY_NAMES.map((name) => <th key={name} scope="col">{name}</th>)}<th scope="col" className="pl-kcol">km</th></tr>
+                    <tr><th scope="col" className="plan-wcol"><span className="sr-only">주</span></th>{DAY_NAMES.map((name) => <th key={name} scope="col">{name}</th>)}<th scope="col" className="plan-kcol">km</th></tr>
                   </thead>
                   <tbody>
                     {Array.from({ length: PLAN_WEEKS }, (_, index) => index + 1).map((week) => {
@@ -137,12 +137,12 @@ function ActivePlan() {
                       const phase = phaseOf(week);
                       return (
                         <tr key={week} data-pl-phase={phase.key} className={[now && "is-now", sel.week === week && "is-sel", week !== sel.week && week !== PLAN_NOW_WEEK && "is-fold"].filter(Boolean).join(" ")}>
-                          <th scope="row" className="pl-wcol">
+                          <th scope="row" className="plan-wcol">
                             <b>{week}주</b><small>{WEEK_RANGE(week)}</small>{now && <em>지금</em>}
-                            <span className="pl-wkm-phone num">{now || past ? fix(ran) : Math.round(target)}km</span>
+                            <span className="plan-wkm-phone num">{now || past ? fix(ran) : Math.round(target)}km</span>
                           </th>
                           {DAY_NAMES.map((name, day) => <DayCell key={name} week={week} day={day} session={at(week, day)} from={placed.find((item) => item.week === week && item.day === day && item.moved)} selected={sel.week === week && sel.day === day} onPick={() => select(week, day)} />)}
-                          <td className="pl-kcol">
+                          <td className="plan-kcol">
                             <span className="num">{now || past ? fix(ran) : Math.round(target)}</span>
                             <small className={past ? "is-ok" : ""}>{now ? `/ ${Math.round(target)}` : past ? "달림" : "목표"}</small>
                           </td>
@@ -152,8 +152,8 @@ function ActivePlan() {
                   </tbody>
                 </table>
               </div>
-              <button type="button" className={`pl-fold ${buttonClass({ variant: "secondary", size: "sm", block: true })}`} aria-expanded={allWeeks} onClick={() => setAllWeeks(!allWeeks)}>{allWeeks ? "이번 주만 보기" : `${PLAN_WEEKS}주 모두 펼치기`}</button>
-              <div className="pl-cal-foot">
+              <button type="button" className={`plan-fold ${buttonClass({ variant: "secondary", size: "sm", block: true })}`} aria-expanded={allWeeks} onClick={() => setAllWeeks(!allWeeks)}>{allWeeks ? "이번 주만 보기" : `${PLAN_WEEKS}주 모두 펼치기`}</button>
+              <div className="plan-cal-foot">
                 <ul className="row" aria-label="플랜 규칙">
                   {["하루 1개", `주 ${previewRunner.plan.perWeek}번`, "센 날 전날엔 하체 헬스 쉼"].map((rule) => <li key={rule}><Chip tone="green"><IconCheck size={13} strokeWidth={2.6} />{rule}</Chip></li>)}
                 </ul>
@@ -165,7 +165,7 @@ function ActivePlan() {
           <WeeklyChart placed={placed} week={chartWeek} onPick={(week) => setChartWeek(week)} />
         </div>
 
-        <div className="pl-right">
+        <div className="plan-right">
           <DayCard key={`${sel.week}-${sel.day}`} sel={sel} session={at(sel.week, sel.day)} placed={placed} onMove={move} onSkip={toggleSkip} />
           <AutoAdjust />
           <MyPaces />
@@ -173,22 +173,22 @@ function ActivePlan() {
       </div>
 
       <PlanGallery current={previewRunner.plan.name} />
-      <p className="pl-statelink"><A href="/plan/?view=empty">플랜이 없을 때 화면 보기</A></p>
+      <p className="plan-statelink"><A href="/plan/?view=empty">플랜이 없을 때 화면 보기</A></p>
     </>
   );
 }
 
 function ActiveCard({ planKey, active, onPick }: { planKey: ActiveKey; active: ActiveKey; onPick: (key: ActiveKey) => void }) {
   const on = active === planKey;
-  const common = { type: "button" as const, className: `ui-card pl-pcard${on ? " is-on" : ""}`, "aria-pressed": on, onClick: () => onPick(planKey) };
+  const common = { type: "button" as const, className: `ui-card plan-pcard${on ? " is-on" : ""}`, "aria-pressed": on, onClick: () => onPick(planKey) };
   if (planKey === "run") {
     const plan = ACTIVE_PLANS.run;
     return (
       <button {...common}>
-        <span className="pl-pc-top"><DistanceChip label={plan.tag} group={plan.tagGroup} /><span className="pl-pc-kind">{plan.kind}</span><Chip tone="green">진행 중</Chip></span>
-        <span className="pl-pc-mid"><span><b className="pl-pc-name">{plan.name}</b><small>{plan.meta}</small></span><Ring now={PLAN_NOW_WEEK} total={PLAN_WEEKS} tone="blue" /></span>
-        <span className="pl-pc-bar" aria-hidden="true">{Array.from({ length: PLAN_WEEKS }, (_, i) => <i key={i} data-pl-phase={phaseOf(i + 1).key} className={i + 1 < PLAN_NOW_WEEK ? "is-done" : i + 1 === PLAN_NOW_WEEK ? "is-now" : ""} />)}</span>
-        <span className="pl-pc-foot"><span>오늘 · <b>토 {previewRunner.plan.todaySession.name} {previewRunner.plan.todaySession.minutes}분</b></span><b>{plan.goal}</b></span>
+        <span className="plan-pc-top"><DistanceChip label={plan.tag} group={plan.tagGroup} /><span className="plan-pc-kind">{plan.kind}</span><Chip tone="green">진행 중</Chip></span>
+        <span className="plan-pc-mid"><span><b className="plan-pc-name">{plan.name}</b><small>{plan.meta}</small></span><Ring now={PLAN_NOW_WEEK} total={PLAN_WEEKS} tone="blue" /></span>
+        <span className="plan-pc-bar" aria-hidden="true">{Array.from({ length: PLAN_WEEKS }, (_, i) => <i key={i} data-pl-phase={phaseOf(i + 1).key} className={i + 1 < PLAN_NOW_WEEK ? "is-done" : i + 1 === PLAN_NOW_WEEK ? "is-now" : ""} />)}</span>
+        <span className="plan-pc-foot"><span>오늘 · <b>토 {previewRunner.plan.todaySession.name} {previewRunner.plan.todaySession.minutes}분</b></span><b>{plan.goal}</b></span>
       </button>
     );
   }
@@ -197,20 +197,20 @@ function ActiveCard({ planKey, active, onPick }: { planKey: ActiveKey; active: A
     const race = previewRunner.myRace;
     return (
       <button {...common}>
-        <span className="pl-pc-top"><DistanceChip label={plan.tag} group={plan.tagGroup} /><span className="pl-pc-kind">{plan.kind}</span><PlanPremiumChip /><span className="pl-pc-when">{shortDate(plan.start)} 시작</span></span>
-        <span className="pl-pc-mid"><span><b className="pl-pc-name">{plan.name}</b><small>{race.name} · {formatDay(race.date)} · {plan.weeks}주</small></span><span className="pl-pc-dday"><b className="num">D-{daysUntil(race.date, PLAN_TODAY)}</b><small>대회까지</small></span></span>
-        <span className="pl-pc-bar pl-pc-bar--line" aria-hidden="true" />
-        <span className="pl-pc-foot"><span>목표 <b>{race.goal}</b> · 지금 예상 <PlanLocked>{race.forecast}</PlanLocked></span></span>
+        <span className="plan-pc-top"><DistanceChip label={plan.tag} group={plan.tagGroup} /><span className="plan-pc-kind">{plan.kind}</span><PlanPremiumChip /><span className="plan-pc-when">{shortDate(plan.start)} 시작</span></span>
+        <span className="plan-pc-mid"><span><b className="plan-pc-name">{plan.name}</b><small>{race.name} · {formatDay(race.date)} · {plan.weeks}주</small></span><span className="plan-pc-dday"><b className="num">D-{daysUntil(race.date, PLAN_TODAY)}</b><small>대회까지</small></span></span>
+        <span className="plan-pc-bar plan-pc-bar--line" aria-hidden="true" />
+        <span className="plan-pc-foot"><span>목표 <b>{race.goal}</b> · 지금 예상 <PlanLocked>{race.forecast}</PlanLocked></span></span>
       </button>
     );
   }
   const plan = ACTIVE_PLANS.gym;
   return (
     <button {...common}>
-      <span className="pl-pc-top"><Chip tone="green">{plan.tag}</Chip><span className="pl-pc-kind">{plan.kind}</span><Chip tone="green">진행 중</Chip></span>
-      <span className="pl-pc-mid"><span><b className="pl-pc-name">{plan.name}</b><small>{plan.meta} · {plan.done}/{plan.total}번</small></span><Ring now={previewRunner.strengthProgram.week} total={previewRunner.strengthProgram.weeks} tone="green" /></span>
-      <span className="pl-pc-bar pl-pc-bar--gym" aria-hidden="true">{Array.from({ length: previewRunner.strengthProgram.weeks }, (_, i) => <i key={i} className={i + 1 < previewRunner.strengthProgram.week ? "is-done" : i + 1 === previewRunner.strengthProgram.week ? "is-now" : ""} />)}</span>
-      <span className="pl-pc-foot"><span>다음 · <b>월 {shortDate(dateOf(PLAN_NOW_WEEK + 1, 0))} A {gymStage(PLAN_NOW_WEEK + 1)}</b></span></span>
+      <span className="plan-pc-top"><Chip tone="green">{plan.tag}</Chip><span className="plan-pc-kind">{plan.kind}</span><Chip tone="green">진행 중</Chip></span>
+      <span className="plan-pc-mid"><span><b className="plan-pc-name">{plan.name}</b><small>{plan.meta} · {plan.done}/{plan.total}번</small></span><Ring now={previewRunner.strengthProgram.week} total={previewRunner.strengthProgram.weeks} tone="green" /></span>
+      <span className="plan-pc-bar plan-pc-bar--gym" aria-hidden="true">{Array.from({ length: previewRunner.strengthProgram.weeks }, (_, i) => <i key={i} className={i + 1 < previewRunner.strengthProgram.week ? "is-done" : i + 1 === previewRunner.strengthProgram.week ? "is-now" : ""} />)}</span>
+      <span className="plan-pc-foot"><span>다음 · <b>월 {shortDate(dateOf(PLAN_NOW_WEEK + 1, 0))} A {gymStage(PLAN_NOW_WEEK + 1)}</b></span></span>
     </button>
   );
 }
@@ -219,8 +219,8 @@ function Ring({ now, total, tone }: { now: number; total: number; tone: "blue" |
   const r = 20;
   const c = 2 * Math.PI * r;
   return (
-    <span className="pl-ring" data-tone={tone}>
-      <svg viewBox="0 0 48 48" width="52" height="52" aria-hidden="true"><circle cx="24" cy="24" r={r} className="pl-ring-bg" /><circle cx="24" cy="24" r={r} className="pl-ring-fg" strokeDasharray={`${(c * now) / total} ${c}`} transform="rotate(-90 24 24)" /></svg>
+    <span className="plan-ring" data-tone={tone}>
+      <svg viewBox="0 0 48 48" width="52" height="52" aria-hidden="true"><circle cx="24" cy="24" r={r} className="plan-ring-bg" /><circle cx="24" cy="24" r={r} className="plan-ring-fg" strokeDasharray={`${(c * now) / total} ${c}`} transform="rotate(-90 24 24)" /></svg>
       <b className="num">{now}/{total}</b>
     </span>
   );
@@ -240,25 +240,25 @@ function DayCell({ week, day, session, from, selected, onPick }: { week: number;
     tone = KIND_TONE[session.kind];
     type = KIND_NAME[session.kind];
     amount = amountOf(session);
-    if (session.skip) { amount = ""; mark = <em className="pl-skipped">건너뜀</em>; state = "건너뜀"; }
-    else if (session.done) { mark = <em className="pl-mk pl-mk--ok"><IconCheck size={10} strokeWidth={3} /></em>; state = "완료"; }
-    else if (session.today) { mark = <em className="pl-mk pl-mk--today">오늘</em>; state = "오늘"; }
-    else { state = session.moved ? "예정, 옮김" : "예정"; if (session.moved) mark = <em className="pl-mk pl-mk--moved">옮김</em>; }
+    if (session.skip) { amount = ""; mark = <em className="plan-skipped">건너뜀</em>; state = "건너뜀"; }
+    else if (session.done) { mark = <em className="plan-mk plan-mk--ok"><IconCheck size={10} strokeWidth={3} /></em>; state = "완료"; }
+    else if (session.today) { mark = <em className="plan-mk plan-mk--today">오늘</em>; state = "오늘"; }
+    else { state = session.moved ? "예정, 옮김" : "예정"; if (session.moved) mark = <em className="plan-mk plan-mk--moved">옮김</em>; }
   } else if (gym) {
     tone = "gym";
     type = `헬스 ${gym}`;
     amount = "25분";
     state = gymDone ? "완료" : i === TODAY_INDEX ? "오늘" : "예정";
-    if (gymDone) mark = <em className="pl-mk pl-mk--ok"><IconCheck size={10} strokeWidth={3} /></em>;
+    if (gymDone) mark = <em className="plan-mk plan-mk--ok"><IconCheck size={10} strokeWidth={3} /></em>;
   }
-  const cls = ["pl-day", `t-${tone}`, session?.done || gymDone ? "is-done" : "", session?.skip ? "is-skip" : "", session?.today ? "is-today" : "", gym ? "has-gym" : ""].filter(Boolean).join(" ");
+  const cls = ["plan-day", `t-${tone}`, session?.done || gymDone ? "is-done" : "", session?.skip ? "is-skip" : "", session?.today ? "is-today" : "", gym ? "has-gym" : ""].filter(Boolean).join(" ");
   return (
     <td>
       <button type="button" className={cls} aria-pressed={selected} aria-label={`${date} ${DAY_NAMES[day]}요일 ${type} ${amount}${session && gym ? ` · 헬스 ${gym}` : ""}, ${state}`} onClick={onPick}>
-        <span className="pl-day-date"><span className="pl-dd-l">{date}</span><span className="pl-dd-s" aria-hidden="true">{Number(date.split("/")[1])}</span></span>
-        <span className="pl-day-type">{type}</span>
-        {amount && <span className="pl-day-amt num">{amount}</span>}
-        {session && gym && <span className="pl-day-gym" title={`헬스 ${gym} 25분`}>{gym}</span>}
+        <span className="plan-day-date"><span className="plan-dd-l">{date}</span><span className="plan-dd-s" aria-hidden="true">{Number(date.split("/")[1])}</span></span>
+        <span className="plan-day-type">{type}</span>
+        {amount && <span className="plan-day-amt num">{amount}</span>}
+        {session && gym && <span className="plan-day-gym" title={`헬스 ${gym} 25분`}>{gym}</span>}
         {mark}
       </button>
     </td>
@@ -276,27 +276,27 @@ function WeeklyChart({ placed, week, onPick }: { placed: Placed[]; week: number;
   const picked = weeks[week - 1];
   const phase = phaseOf(week);
   return (
-    <Card as="section" className="pl-chart" aria-labelledby="pl-chart-title">
-      <div className="pl-card-head">
-        <h2 className="ui-card-title" id="pl-chart-title">주간 거리 목표 <small>한 주 +10% 안</small></h2>
-        <ul className="pl-legend" aria-label="표시"><li><span className="pl-lg pl-lg--ran" aria-hidden="true" />달린 거리</li><li><span className="pl-lg pl-lg--tgt" aria-hidden="true" />목표</li></ul>
+    <Card as="section" className="plan-chart" aria-labelledby="plan-chart-title">
+      <div className="plan-card-head">
+        <h2 className="ui-card-title" id="plan-chart-title">주간 거리 목표 <small>한 주 +10% 안</small></h2>
+        <ul className="plan-legend" aria-label="표시"><li><span className="plan-lg plan-lg--ran" aria-hidden="true" />달린 거리</li><li><span className="plan-lg plan-lg--tgt" aria-hidden="true" />목표</li></ul>
       </div>
-      <p className="pl-chart-pick" aria-live="polite">
+      <p className="plan-chart-pick" aria-live="polite">
         <b>{week}주차 · {phase.name}</b>
         <span>{WEEK_RANGE(week)} · {WEEK_KEY[week]}</span>
         <span>목표 <b className="num">{fix(picked.target)}</b>km · 달림 <b className="num">{week > PLAN_NOW_WEEK ? "–" : fix(picked.ran)}</b>{week > PLAN_NOW_WEEK ? "" : "km"}</span>
       </p>
-      <div className="pl-bars" role="group" aria-label="주 고르기">
+      <div className="plan-bars" role="group" aria-label="주 고르기">
         {weeks.map((item) => {
           const p = phaseOf(item.n).key;
           const label = item.n === PLAN_NOW_WEEK ? `${fix(item.ran)}/${Math.round(item.target)}` : item.n < PLAN_NOW_WEEK ? fix(item.ran) : String(Math.round(item.target));
           return (
-            <button key={item.n} type="button" className={`pl-bar${item.n === PLAN_NOW_WEEK ? " is-now" : ""}`} data-pl-phase={p} aria-pressed={week === item.n} aria-label={`${item.n}주: 목표 ${Math.round(item.target)}km, 달린 거리 ${fix(item.ran)}km`} onClick={() => onPick(item.n)}>
-              <span className="pl-bar-lab num">{label}</span>
-              <span className="pl-bar-col" style={{ height: `${Math.round((item.target / max) * 100)}%` }}>
-                <span className="pl-bar-ran" style={{ height: `${item.target ? Math.round((item.ran / item.target) * 100) : 0}%` }} />
+            <button key={item.n} type="button" className={`plan-bar${item.n === PLAN_NOW_WEEK ? " is-now" : ""}`} data-pl-phase={p} aria-pressed={week === item.n} aria-label={`${item.n}주: 목표 ${Math.round(item.target)}km, 달린 거리 ${fix(item.ran)}km`} onClick={() => onPick(item.n)}>
+              <span className="plan-bar-lab num">{label}</span>
+              <span className="plan-bar-col" style={{ height: `${Math.round((item.target / max) * 100)}%` }}>
+                <span className="plan-bar-ran" style={{ height: `${item.target ? Math.round((item.ran / item.target) * 100) : 0}%` }} />
               </span>
-              <span className="pl-bar-x">{item.n}주</span>
+              <span className="plan-bar-x">{item.n}주</span>
             </button>
           );
         })}
@@ -313,9 +313,9 @@ function DayCard({ sel, session, placed, onMove, onSkip }: { sel: Sel; session?:
   const head = `${Number(date.slice(5, 7))}월 ${Number(date.slice(8, 10))}일 ${DAY_NAMES[sel.day]} · ${sel.week}주차`;
   const send = (
     <>
-      <OverlayButton overlay="phone" className={`pl-send-wide ${buttonClass({ variant: "primary", block: true })}`}><IconPhone size={18} />휴대폰으로 보내기</OverlayButton>
-      <AppLink className={`pl-send-phone ${buttonClass({ variant: "primary", block: true })}`}><IconPhone size={18} />앱에서 시작하기</AppLink>
-      <p className="pl-send-note">타이머·목소리 코치는 앱에서</p>
+      <OverlayButton overlay="phone" className={`plan-send-wide ${buttonClass({ variant: "primary", block: true })}`}><IconPhone size={18} />휴대폰으로 보내기</OverlayButton>
+      <AppLink className={`plan-send-phone ${buttonClass({ variant: "primary", block: true })}`}><IconPhone size={18} />앱에서 시작하기</AppLink>
+      <p className="plan-send-note">타이머·목소리 코치는 앱에서</p>
     </>
   );
 
@@ -332,37 +332,37 @@ function DayCard({ sel, session, placed, onMove, onSkip }: { sel: Sel; session?:
     const canAct = !session.done && i >= TODAY_INDEX;
     body = (
       <>
-        <h3 className="pl-day-title">{titleOf(session)}</h3>
-        <p className="pl-day-sub">{feel} <b className="num">{pace}</b>/km · 약 <b className="num">{session.km.toFixed(1)}</b>km</p>
-        <div className="pl-coach"><span className="pl-coach-ava" aria-hidden="true">봄</span><p><small>코치의 한마디 · 봄</small>{coach}</p></div>
+        <h3 className="plan-day-title">{titleOf(session)}</h3>
+        <p className="plan-day-sub">{feel} <b className="num">{pace}</b>/km · 약 <b className="num">{session.km.toFixed(1)}</b>km</p>
+        <div className="plan-coach"><span className="plan-coach-ava" aria-hidden="true">봄</span><p><small>코치의 한마디 · 봄</small>{coach}</p></div>
         {session.done && session.record ? (
-          <dl className="pl-rec">
+          <dl className="plan-rec">
             <div><dt>거리</dt><dd className="num">{session.km.toFixed(1)}</dd></div>
             <div><dt>시간</dt><dd className="num">{session.record.time}</dd></div>
             <div><dt>페이스</dt><dd className="num">{session.record.pace}</dd></div>
             <div><dt>심박</dt><dd className="num">{session.record.hr || "–"}</dd></div>
           </dl>
         ) : (
-          <div className="pl-seg">
-            <div className="pl-seg-head"><span>구성</span><span>{session.kind === "test" ? "준비·마무리 포함" : "모두"} <b className="num">{session.min}</b>분</span></div>
-            <div className="pl-seg-bar" aria-hidden="true">{seg.bar.map((part, n) => <i key={n} data-pl-seg={part.tone} style={{ flexGrow: part.seconds / total }} />)}</div>
+          <div className="plan-seg">
+            <div className="plan-seg-head"><span>구성</span><span>{session.kind === "test" ? "준비·마무리 포함" : "모두"} <b className="num">{session.min}</b>분</span></div>
+            <div className="plan-seg-bar" aria-hidden="true">{seg.bar.map((part, n) => <i key={n} data-pl-seg={part.tone} style={{ flexGrow: part.seconds / total }} />)}</div>
             <ul>
               {seg.rows.map((row) => <li key={row.name} data-pl-seg={row.tone}><span><b>{row.name}</b><small>{row.sub}</small></span><span className="num">{row.rep && <em>{row.rep}</em>}{Math.round(row.seconds / 60)}분</span></li>)}
             </ul>
-            {session.adjust && !session.skip && <p className="pl-sug">조정 제안 · {session.min} → <PlanLocked>{session.adjust}분</PlanLocked></p>}
+            {session.adjust && !session.skip && <p className="plan-sug">조정 제안 · {session.min} → <PlanLocked>{session.adjust}분</PlanLocked></p>}
             {session.kind !== "int" && session.kind !== "test" && <p className="sr-only">예상 심박 {KIND_HR[session.kind]}</p>}
           </div>
         )}
-        {gym && <p className="pl-also"><span className="pl-day-gym" aria-hidden="true">{gym}</span>달린 뒤 헬스 {gym} · 25분</p>}
+        {gym && <p className="plan-also"><span className="plan-day-gym" aria-hidden="true">{gym}</span>달린 뒤 헬스 {gym} · 25분</p>}
         {session.done && <Button href="/log/" block>기록 보기</Button>}
         {canAct && (
           <>
-            <div className="pl-acts">
-              {!session.skip && <button type="button" className={buttonClass({ variant: "secondary" })} aria-expanded={menu} aria-controls="pl-move" onClick={() => setMenu(!menu)}>날 바꾸기</button>}
+            <div className="plan-acts">
+              {!session.skip && <button type="button" className={buttonClass({ variant: "secondary" })} aria-expanded={menu} aria-controls="plan-move" onClick={() => setMenu(!menu)}>날 바꾸기</button>}
               <button type="button" className={buttonClass({ variant: "secondary" })} aria-pressed={session.skip} onClick={() => { setMenu(false); onSkip(session); }}>{session.skip ? "다시 넣기" : "건너뛰기"}</button>
             </div>
             {menu && !session.skip && (
-              <div className="pl-move" id="pl-move">
+              <div className="plan-move" id="plan-move">
                 <p>옮길 날</p>
                 <ul>
                   {DAY_NAMES.map((name, day) => {
@@ -394,10 +394,10 @@ function DayCard({ sel, session, placed, onMove, onSkip }: { sel: Sel; session?:
     const stage = gymStage(sel.week);
     body = (
       <>
-        <h3 className="pl-day-title">헬스 {gym} · {stage} 25분</h3>
-        <p className="pl-day-sub">{previewRunner.strengthProgram.name} · {sel.week - 1}주차 · {stage} 단계</p>
-        <div className="pl-coach"><span className="pl-coach-ava" aria-hidden="true">봄</span><p><small>코치의 한마디 · 봄</small>{done ? "엉덩이 힘 = 후반 자세 지키기" : "러닝이 가벼운 날 · 하체 힘 채우기"}</p></div>
-        <ul className="pl-gym">{GYM_MOVES[gym as "A" | "B"].map(([name, part, reps]) => <li key={name}><span><b>{name}</b><small>{part}</small></span><span className="num">{reps}</span></li>)}</ul>
+        <h3 className="plan-day-title">헬스 {gym} · {stage} 25분</h3>
+        <p className="plan-day-sub">{previewRunner.strengthProgram.name} · {sel.week - 1}주차 · {stage} 단계</p>
+        <div className="plan-coach"><span className="plan-coach-ava" aria-hidden="true">봄</span><p><small>코치의 한마디 · 봄</small>{done ? "엉덩이 힘 = 후반 자세 지키기" : "러닝이 가벼운 날 · 하체 힘 채우기"}</p></div>
+        <ul className="plan-gym">{GYM_MOVES[gym as "A" | "B"].map(([name, part, reps]) => <li key={name}><span><b>{name}</b><small>{part}</small></span><span className="num">{reps}</span></li>)}</ul>
         <Button href="/train/" block>훈련에서 보기</Button>
         {!done && send}
       </>
@@ -407,11 +407,11 @@ function DayCard({ sel, session, placed, onMove, onSkip }: { sel: Sel; session?:
     const movable = i >= TODAY_INDEX ? placed.filter((item) => item.week === sel.week && !item.done && !item.skip && idx(item.week, item.at) >= TODAY_INDEX) : [];
     body = (
       <>
-        <h3 className="pl-day-title">쉬는 날</h3>
-        <p className="pl-day-sub">가벼운 걷기나 스트레칭</p>
-        <div className="pl-coach"><span className="pl-coach-ava" aria-hidden="true">봄</span><p><small>코치의 한마디 · 봄</small>{movable.length ? "쉬는 날도 훈련 · 이 날로 옮기기 가능" : "쉬는 날도 훈련"}</p></div>
+        <h3 className="plan-day-title">쉬는 날</h3>
+        <p className="plan-day-sub">가벼운 걷기나 스트레칭</p>
+        <div className="plan-coach"><span className="plan-coach-ava" aria-hidden="true">봄</span><p><small>코치의 한마디 · 봄</small>{movable.length ? "쉬는 날도 훈련 · 이 날로 옮기기 가능" : "쉬는 날도 훈련"}</p></div>
         {movable.length > 0 && (
-          <ul className="pl-here">
+          <ul className="plan-here">
             {movable.map((item) => <li key={item.key}><span><b>{titleOf(item)}</b><small>{DAY_NAMES[item.at]} {shortDate(dateOf(item.week, item.at))}</small></span><button type="button" className={buttonClass({ variant: "secondary", size: "sm" })} onClick={() => onMove(item, sel.day)}>이 날로 옮기기</button></li>)}
           </ul>
         )}
@@ -419,8 +419,8 @@ function DayCard({ sel, session, placed, onMove, onSkip }: { sel: Sel; session?:
     );
   }
   return (
-    <Card as="section" className="pl-daycard" aria-labelledby="pl-day-head">
-      <div className="pl-day-head"><h2 id="pl-day-head" className="pl-day-date-h">{head}</h2><span className="pl-st" data-s={status[1]}>{status[0]}</span></div>
+    <Card as="section" className="plan-daycard" aria-labelledby="plan-day-head">
+      <div className="plan-day-head"><h2 id="plan-day-head" className="plan-day-date-h">{head}</h2><span className="plan-st" data-s={status[1]}>{status[0]}</span></div>
       {body}
     </Card>
   );
@@ -428,30 +428,30 @@ function DayCard({ sel, session, placed, onMove, onSkip }: { sel: Sel; session?:
 
 function AutoAdjust() {
   return (
-    <Card as="section" className="pl-adj" aria-labelledby="pl-adj-title">
-      <div className="pl-card-head"><h2 className="ui-card-title" id="pl-adj-title">매주 자동 조정</h2><PlanPremiumChip /></div>
-      <ul className="pl-adj-list">
-        <li><span className="pl-adj-ic" aria-hidden="true"><IconCalendar size={18} /></span><span><b>다음 주 가볍게</b><small>힘듦 2번 · 11/28 롱런 · 12/3 템포</small></span><PlanLocked chip={false}>90 → 80분</PlanLocked></li>
-        <li><span className="pl-adj-ic" aria-hidden="true"><IconChevronRight size={18} /></span><span><b>놓친 훈련 옮김</b><small>같은 주 빈 날로</small></span><PlanLocked chip={false}>토 → 일</PlanLocked></li>
+    <Card as="section" className="plan-adj" aria-labelledby="plan-adj-title">
+      <div className="plan-card-head"><h2 className="ui-card-title" id="plan-adj-title">매주 자동 조정</h2><PlanPremiumChip /></div>
+      <ul className="plan-adj-list">
+        <li><span className="plan-adj-ic" aria-hidden="true"><IconCalendar size={18} /></span><span><b>다음 주 가볍게</b><small>힘듦 2번 · 11/28 롱런 · 12/3 템포</small></span><PlanLocked chip={false}>90 → 80분</PlanLocked></li>
+        <li><span className="plan-adj-ic" aria-hidden="true"><IconChevronRight size={18} /></span><span><b>놓친 훈련 옮김</b><small>같은 주 빈 날로</small></span><PlanLocked chip={false}>토 → 일</PlanLocked></li>
       </ul>
-      <dl className="pl-adj-cmp">
+      <dl className="plan-adj-cmp">
         <div><dt>무료</dt><dd>날 바꾸기 · 건너뛰기</dd></div>
         <div><dt>프리미엄</dt><dd>알아서 조정 · 대회 맞춤</dd></div>
       </dl>
       <NoticeButton className={buttonClass({ variant: "secondary", block: true })} message={TASTE_MESSAGE}>{tasteTryLabel(TASTE_LIMIT)}</NoticeButton>
-      <A className="pl-adj-more" href="/premium/">프리미엄 보기 <IconChevronRight size={14} /></A>
+      <A className="plan-adj-more" href="/premium/">프리미엄 보기 <IconChevronRight size={14} /></A>
     </Card>
   );
 }
 
 function MyPaces() {
   return (
-    <Card as="section" className="pl-pace" aria-labelledby="pl-pace-title">
-      <div className="pl-card-head"><h2 className="ui-card-title" id="pl-pace-title">내 페이스 <small>1km · 10K {previewRunner.best10k} 기준</small></h2></div>
+    <Card as="section" className="plan-pace" aria-labelledby="plan-pace-title">
+      <div className="plan-card-head"><h2 className="ui-card-title" id="plan-pace-title">내 페이스 <small>1km · 10K {previewRunner.best10k} 기준</small></h2></div>
       <ul>
-        {MY_PACES.map((pace) => <li key={pace.key} data-tone={pace.tone}><span className="pl-pace-name">{pace.name}</span><b className="num">{pace.value}</b><span className="pl-pace-d">{pace.delta}</span></li>)}
+        {MY_PACES.map((pace) => <li key={pace.key} data-tone={pace.tone}><span className="plan-pace-name">{pace.name}</span><b className="num">{pace.value}</b><span className="plan-pace-d">{pace.delta}</span></li>)}
       </ul>
-      <p className="pl-pace-note"><IconPlan size={18} /><span><b>기록 향상 · 페이스 새로 맞춤</b><small>11/20 · 10K 53:30 → {previewRunner.best10k}</small></span></p>
+      <p className="plan-pace-note"><IconPlan size={18} /><span><b>기록 향상 · 페이스 새로 맞춤</b><small>11/20 · 10K 53:30 → {previewRunner.best10k}</small></span></p>
     </Card>
   );
 }
@@ -463,23 +463,23 @@ function RacePlanCard() {
   if (!plan.ok) return null;
   const max = Math.max(...plan.weeks.map((week) => week.km));
   return (
-    <Card as="section" className="pl-race" aria-labelledby="pl-race-title">
-      <div className="pl-card-head">
-        <h2 className="ui-card-title" id="pl-race-title">{ACTIVE_PLANS.race.name} <small>{shortDate(plan.start)}–{shortDate(plan.end)} · {plan.weeks.length}주 · 주 {plan.perWeek}회</small></h2>
+    <Card as="section" className="plan-race" aria-labelledby="plan-race-title">
+      <div className="plan-card-head">
+        <h2 className="ui-card-title" id="plan-race-title">{ACTIVE_PLANS.race.name} <small>{shortDate(plan.start)}–{shortDate(plan.end)} · {plan.weeks.length}주 · 주 {plan.perWeek}회</small></h2>
         <PlanPremiumChip />
       </div>
-      <p className="pl-race-lead">{race.name} {race.distance} · {formatDay(race.date)} {race.startTime} · {race.venue}</p>
-      <ol className="pl-race-weeks">
+      <p className="plan-race-lead">{race.name} {race.distance} · {formatDay(race.date)} {race.startTime} · {race.venue}</p>
+      <ol className="plan-race-weeks">
         {plan.weeks.map((week) => (
           <li key={week.n} data-pl-phase={week.phase}>
-            <span className="pl-rw-n"><b>{week.n}주</b><small>{shortDate(week.start)}</small></span>
-            <span className="pl-rw-bar" aria-hidden="true"><i style={{ width: `${Math.round((week.km / max) * 100)}%` }} /></span>
-            <span className="pl-rw-km num">{Math.round(week.km)}km</span>
-            <span className="pl-rw-key"><PlanLocked>{week.key || "편하게"}</PlanLocked></span>
+            <span className="plan-rw-n"><b>{week.n}주</b><small>{shortDate(week.start)}</small></span>
+            <span className="plan-rw-bar" aria-hidden="true"><i style={{ width: `${Math.round((week.km / max) * 100)}%` }} /></span>
+            <span className="plan-rw-km num">{Math.round(week.km)}km</span>
+            <span className="plan-rw-key"><PlanLocked>{week.key || "편하게"}</PlanLocked></span>
           </li>
         ))}
       </ol>
-      <div className="pl-race-foot">
+      <div className="plan-race-foot">
         <span>목표 <b className="num">{race.goal}</b> · 지금 예상 <PlanLocked>{race.forecast}</PlanLocked></span>
         <NoticeButton className={buttonClass({ variant: "secondary" })} message={TASTE_MESSAGE}>{tasteTryLabel(TASTE_LIMIT)}</NoticeButton>
       </div>
@@ -493,19 +493,19 @@ const QUICK = recommendFor(PREVIEW_ANSWERS.goals, PREVIEW_ANSWERS.level, PREVIEW
 function EmptyPlan() {
   return (
     <>
-      <PageHeader title="플랜" meta="아직 플랜이 없어요" action={<><span className="pl-quota">무료 맞춤 플랜 <b className="num">0/1</b></span><Button variant="primary" href="/plan/new/">맞춤 플랜 만들기</Button></>} />
-      <Card as="section" className="pl-empty" aria-labelledby="pl-empty-title">
+      <PageHeader title="플랜" meta="아직 플랜이 없어요" action={<><span className="plan-quota">무료 맞춤 플랜 <b className="num">0/1</b></span><Button variant="primary" href="/plan/new/">맞춤 플랜 만들기</Button></>} />
+      <Card as="section" className="plan-empty" aria-labelledby="plan-empty-title">
         <span className="ui-empty-icon" aria-hidden="true"><IconPlan size={28} /></span>
         <div>
-          <h2 id="pl-empty-title">아직 플랜이 없어요</h2>
+          <h2 id="plan-empty-title">아직 플랜이 없어요</h2>
           <p>목표 {goalTitles(PREVIEW_ANSWERS.goals)} · 주 {PREVIEW_ANSWERS.weekdays.length}회 추천</p>
         </div>
-        <ul className="pl-quick">
-          {QUICK.map((item) => <li key={item.label}><A className="pl-quick-btn" href={item.href}><b>{item.label}</b><small>{item.sub}</small><IconChevronRight size={16} /></A></li>)}
+        <ul className="plan-quick">
+          {QUICK.map((item) => <li key={item.label}><A className="plan-quick-btn" href={item.href}><b>{item.label}</b><small>{item.sub}</small><IconChevronRight size={16} /></A></li>)}
         </ul>
       </Card>
       <PlanGallery current={null} />
-      <p className="pl-statelink"><A href="/plan/">피리의 플랜 보기</A></p>
+      <p className="plan-statelink"><A href="/plan/">피리의 플랜 보기</A></p>
     </>
   );
 }

@@ -3,13 +3,13 @@
 import type { ReactNode } from "react";
 
 export function PlanPremiumChip() {
-  return <span className="pl-pchip">프리미엄</span>;
+  return <span className="plan-pchip">프리미엄</span>;
 }
 
 export function PlanLocked({ children, chip = true }: { children: ReactNode; chip?: boolean }) {
   return (
-    <span className="pl-locked">
-      <span className="pl-locked-value" aria-hidden="true">{children}</span>
+    <span className="plan-locked">
+      <span className="plan-locked-value" aria-hidden="true">{children}</span>
       {chip && <PlanPremiumChip />}
     </span>
   );
