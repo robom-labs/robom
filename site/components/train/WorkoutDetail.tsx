@@ -65,13 +65,13 @@ export function WorkoutDetail(props: DetailProps) {
       <p className="tr-who"><b>이런 분께</b>{workout.who}</p>
 
       <section className="tr-dsec" aria-labelledby={`${headingId}-how`}>
-        <div className="tr-dsec-head"><h3 id={`${headingId}-how`}>어떻게 해요</h3><span className="tr-small">예상 <b className="num">{comp.km.toFixed(1)}</b>km</span></div>
+        <div className="tr-dsec-head"><h3 id={`${headingId}-how`}>하는 법</h3><span className="tr-small">예상 <b className="num">{comp.km.toFixed(1)}</b>km</span></div>
         <BigChart comp={comp} minutes={minutes} label={chartLabel} />
         <ol className="tr-steps">
           {comp.rows.map((row, index) => (
             <li key={index}>
               <span className="tr-step-no" aria-hidden="true">{index + 1}</span>
-              <span className="tr-step-t"><b><i className={`tr-lvbg${row.level}`} aria-hidden="true" />{row.name}</b>{locked && row.kind === "m" ? <small><span className="tr-blur-s" aria-hidden="true">{row.sub}</span><span className="sr-only">페이스는 프리미엄에서 볼 수 있어요</span></small> : <small>{row.sub}</small>}</span>
+              <span className="tr-step-t"><b><i className={`tr-lvbg${row.level}`} aria-hidden="true" />{row.name}</b>{locked && row.kind === "m" ? <small><span className="tr-blur-s" aria-hidden="true">{row.sub}</span><span className="sr-only">페이스: 프리미엄</span></small> : <small>{row.sub}</small>}</span>
               <span className="tr-step-v">{row.rep && <em>{row.rep}</em>}<b className="num">{stepTime(row.sec)}</b></span>
             </li>
           ))}
@@ -93,7 +93,7 @@ export function WorkoutDetail(props: DetailProps) {
           {comp.paces.map((row, index) => (
             <li key={index}>
               <small><i className={`tr-lvbg${row.level}`} aria-hidden="true" />{row.name}</small>
-              {locked && row.kind === "m" ? <span className="tr-lockv"><span className="num tr-blur" aria-hidden="true">{row.value}</span><span className="sr-only">프리미엄에서 볼 수 있어요</span></span> : <b><span className="num">{row.value}</span>{row.unit && <span className="tr-u">{row.unit}</span>}</b>}
+              {locked && row.kind === "m" ? <span className="tr-lockv"><span className="num tr-blur" aria-hidden="true">{row.value}</span><span className="sr-only">프리미엄</span></span> : <b><span className="num">{row.value}</span>{row.unit && <span className="tr-u">{row.unit}</span>}</b>}
             </li>
           ))}
         </ul>
@@ -101,11 +101,11 @@ export function WorkoutDetail(props: DetailProps) {
 
       <div className="tr-advice">
         <section aria-labelledby={`${headingId}-why`}>
-          <h3 id={`${headingId}-why`}>왜 좋아요</h3>
+          <h3 id={`${headingId}-why`}>좋은 점</h3>
           <ul>{advice.why.map((text) => <li key={text}><IconCheck size={16} strokeWidth={2.4} />{text}</li>)}</ul>
         </section>
         <section aria-labelledby={`${headingId}-warn`}>
-          <h3 id={`${headingId}-warn`}>주의해요</h3>
+          <h3 id={`${headingId}-warn`}>주의할 점</h3>
           <ul className="tr-warn">{advice.warn.map((text) => <li key={text}><IconInfo size={16} />{text}</li>)}</ul>
         </section>
       </div>
@@ -130,7 +130,7 @@ export function WorkoutDetail(props: DetailProps) {
       <div className="tr-detail-acts">
         <div className="tr-detail-row">
           <button type="button" className="tr-like" aria-pressed={liked} onClick={onLike} aria-label={`좋아요 ${fmt(likes)} · 미리 보기 숫자`}><Heart on={liked} />좋아요 <span className="num">{fmt(likes)}</span></button>
-          <button type="button" className="tr-save" aria-pressed={saved} onClick={onSave}>{saved ? <IconCheck size={16} strokeWidth={2.4} /> : <IconStar size={16} />}{saved ? "담았어요" : "내 훈련에 담기"}</button>
+          <button type="button" className="tr-save" aria-pressed={saved} onClick={onSave}>{saved ? <IconCheck size={16} strokeWidth={2.4} /> : <IconStar size={16} />}{saved ? "담음" : "내 훈련에 담기"}</button>
         </div>
         {locked ? (
           tasteLeft > 0
@@ -139,7 +139,7 @@ export function WorkoutDetail(props: DetailProps) {
         ) : (
           <OverlayButton overlay="phone" className={buttonClass({ variant: "primary", size: "lg", block: true })}><IconPhone size={18} />휴대폰으로 보내기</OverlayButton>
         )}
-        <p className="tr-detail-note">{locked ? (tasteLeft > 0 ? `${PREMIUM_STATUS} · 프리미엄 훈련 ${TASTE_LIMIT}개까지` : `사전 체험 ${TASTE_LIMIT}개를 다 썼어요`) : "타이머·목소리 코치는 앱에서"}</p>
+        <p className="tr-detail-note">{locked ? (tasteLeft > 0 ? `${PREMIUM_STATUS} · 프리미엄 훈련 ${TASTE_LIMIT}개` : `사전 체험 ${TASTE_LIMIT}개를 다 썼어요`) : "타이머·목소리 코치: 앱"}</p>
       </div>
     </div>
   );

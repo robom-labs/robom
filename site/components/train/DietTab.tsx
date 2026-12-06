@@ -39,7 +39,7 @@ export function DietTab() {
         </section>
 
         <section className="ui-card" aria-labelledby="tr-wf-title">
-          <div className="tr-dsec-head"><h2 id="tr-wf-title" className="tr-h">이번 주 식단 흐름</h2><span className="tr-small">플랜에 맞춰요</span></div>
+          <div className="tr-dsec-head"><h2 id="tr-wf-title" className="tr-h">이번 주 식단 흐름</h2><span className="tr-small">플랜 기준</span></div>
           <ol className="tr-wflow">
             {WEEK_FOCUS.map((day) => (
               <li key={day.day} data-today={day.today || undefined}>

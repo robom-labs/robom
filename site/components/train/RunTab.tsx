@@ -11,7 +11,7 @@ import {
   EFFORT_LABEL, MY_MADE_LIMIT, MY_WORKOUTS, PLACES, PURPOSE_ORDER, PURPOSES, WORKOUT_LIBRARY, effortDots, recommendationsFor, workoutById,
   type MyWorkout, type Place, type Purpose, type Workout,
 } from "@/data/train-library";
-import { PREMIUM_STATUS, PREMIUM_STATUS_SHORT, TASTE_LIMIT, tasteTryLabel } from "@/lib/site";
+import { PREMIUM_NOTIFY, PREMIUM_STATUS, PREMIUM_STATUS_SHORT, TASTE_LIMIT, tasteTryLabel } from "@/lib/site";
 import { Dots, Heart, PurposeChip, ReasonIcon, fmt } from "./bits";
 import { openTaste, setHash, useTaste } from "./stores";
 import { MiniChart, PlanBar } from "./WorkoutChart";
@@ -124,13 +124,13 @@ export function RunTab({ hash }: { hash: string }) {
   };
   const closeSheet = () => { sheetEl()?.close(); };
   const tryTaste = (w: Workout) => {
-    if (openTaste(w.id)) toast(`${w.name} · 사전 체험으로 열었어요 · 남은 ${Math.max(0, tasteLeft - 1)}/${TASTE_LIMIT}`);
-    else toast(`사전 체험 ${TASTE_LIMIT}개를 다 썼어요 · 오픈하면 알려 드려요`);
+    if (openTaste(w.id)) toast(`${w.name} · 사전 체험으로 열림 · 남은 ${Math.max(0, tasteLeft - 1)}/${TASTE_LIMIT}`);
+    else toast(`사전 체험 ${TASTE_LIMIT}개를 다 썼어요 · ${PREMIUM_NOTIFY}`);
   };
   const toggleLike = (w: Workout) => setLiked((now) => ({ ...now, [w.id]: !now[w.id] }));
   const toggleSave = (w: Workout, title: string) => setSaved((now) => {
     const on = !now[w.id];
-    toast(on ? `${title} · 내 훈련에 담았어요` : `${title} · 내 훈련에서 뺐어요`);
+    toast(on ? `${title} · 내 훈련에 담음` : `${title} · 내 훈련에서 뺌`);
     return { ...now, [w.id]: on };
   });
 
@@ -326,7 +326,7 @@ export function RunTab({ hash }: { hash: string }) {
         ) : (
           <div className="tr-resline tr-mine-head">
             <p className="tr-count">내가 만든 훈련 <b className="num">{myMade}/{MY_MADE_LIMIT}</b> · 담은 훈련 <b className="num">{savedCount}</b>개</p>
-            <NoticeButton className={buttonClass({ variant: "secondary", size: "sm" })} message={`내가 만든 훈련은 ${MY_MADE_LIMIT}개까지예요 · 새 훈련 만들기는 앱에서`}>새 훈련 만들기 <small className="tr-btn-sub">{myMade}/{MY_MADE_LIMIT} 다 썼어요</small></NoticeButton>
+            <NoticeButton className={buttonClass({ variant: "secondary", size: "sm" })} message={`내가 만든 훈련 ${MY_MADE_LIMIT}개까지 · 새 훈련은 앱에서`}>새 훈련 만들기 <small className="tr-btn-sub">{myMade}/{MY_MADE_LIMIT} 다 썼어요</small></NoticeButton>
           </div>
         )}
 
@@ -357,7 +357,7 @@ export function RunTab({ hash }: { hash: string }) {
           </div>
           <aside className="tr-panel" aria-label="고른 훈련 설명">
             {panelOpen ? detailFor(selected, "tr-detail-title", () => setPanelOpen(false)) : (
-              <div className="tr-panel-closed"><p>훈련을 누르면 여기에 설명이 나와요</p><button type="button" className={buttonClass({ variant: "secondary", size: "sm" })} onClick={() => setPanelOpen(true)}>{selected.my?.title ?? selected.workout.name} 다시 보기</button></div>
+              <div className="tr-panel-closed"><p>훈련을 누르면 여기에 설명</p><button type="button" className={buttonClass({ variant: "secondary", size: "sm" })} onClick={() => setPanelOpen(true)}>{selected.my?.title ?? selected.workout.name} 다시 보기</button></div>
             )}
           </aside>
         </div>

@@ -111,7 +111,7 @@ export function GymTab() {
                 </li>
               ))}
             </ul>
-          ) : <p className="tr-empty-line">이 도구로 하는 동작이 없어요 <button type="button" className="tr-clear" onClick={() => setTool("all")}>도구 전체 보기</button></p>}
+          ) : <p className="tr-empty-line">이 도구로 하는 동작 없음 <button type="button" className="tr-clear" onClick={() => setTool("all")}>도구 전체 보기</button></p>}
         </section>
 
         <section className="ui-card tr-prog" aria-labelledby="tr-prog-title">
@@ -144,9 +144,9 @@ export function GymTab() {
           </>
         )}
         <div className="tr-detail-acts">
-          <button type="button" className="tr-save" aria-pressed={Boolean(added[move.id])} onClick={() => { const on = !added[move.id]; setAdded({ ...added, [move.id]: on }); toast(on ? `${move.name} · 오늘의 헬스에 넣었어요` : `${move.name} · 오늘의 헬스에서 뺐어요`); }}>{added[move.id] ? "넣었어요" : "오늘의 헬스에 넣기"}</button>
+          <button type="button" className="tr-save" aria-pressed={Boolean(added[move.id])} onClick={() => { const on = !added[move.id]; setAdded({ ...added, [move.id]: on }); toast(on ? `${move.name} · 오늘의 헬스에 넣음` : `${move.name} · 오늘의 헬스에서 뺌`); }}>{added[move.id] ? "넣음" : "오늘의 헬스에 넣기"}</button>
           <OverlayButton overlay="phone" className={buttonClass({ variant: "primary", size: "lg", block: true })}><IconPhone size={18} />휴대폰으로 보내기</OverlayButton>
-          <p className="tr-detail-note">따라 하기 타이머는 앱에서</p>
+          <p className="tr-detail-note">따라 하기 타이머: 앱</p>
         </div>
       </aside>
     </div>

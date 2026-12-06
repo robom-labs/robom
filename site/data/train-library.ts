@@ -69,7 +69,7 @@ export const WORKOUT_LIBRARY: readonly Workout[] = [
   { id: "repeat-1k", name: "1km 반복", purpose: "speed", place: "track", effort: 3, minutes: 50, min: 45, max: 65, desc: "5K 목표 속도로 1km씩", who: "10K 기록을 줄이고 싶은 분", likes: 1904, shape: { kind: "reps", z: "I", d: 1000, off: 150, n: 6 } },
   { id: "repeat-800", name: "800m 반복", purpose: "speed", place: "track", effort: 3, minutes: 45, min: 40, max: 60, desc: "트랙 두 바퀴씩 고른 속도로", who: "5K·10K 속도 감각을 익힐 분", likes: 1532, shape: { kind: "reps", z: "I", d: 800, off: 120, n: 8, zm: 0.983 } },
   { id: "repeat-400", name: "400m 반복", purpose: "speed", place: "track", effort: 3, minutes: 40, min: 35, max: 50, desc: "트랙 한 바퀴 빠르게, 쉬고 다시", who: "트랙이 가까운 중급 러너", likes: 1418, shape: { kind: "reps", z: "R", d: 400, off: 90, n: 12 } },
-  { id: "yasso-800", name: "야소 800", purpose: "speed", place: "track", effort: 3, minutes: 55, min: 50, max: 80, desc: "800m 뛰고 같은 시간만큼 조깅, 4번에서 10번까지 늘려 가요", who: "풀코스 목표 기록을 가늠할 분", by: "바트 야소", likes: 1766, shape: { kind: "reps", z: "I", d: 800, off: "same", n: 10 } },
+  { id: "yasso-800", name: "야소 800", purpose: "speed", place: "track", effort: 3, minutes: 55, min: 50, max: 80, desc: "800m 뛰고 같은 시간만큼 조깅 · 4번에서 10번까지", who: "풀코스 목표 기록을 가늠할 분", by: "바트 야소", likes: 1766, shape: { kind: "reps", z: "I", d: 800, off: "same", n: 10 } },
   { id: "repeat-200", name: "200m 반복", purpose: "speed", place: "track", effort: 3, minutes: 35, min: 30, max: 45, desc: "200m 빠르게, 200m 천천히 조깅", who: "다리가 느려졌다고 느끼는 분", likes: 688, shape: { kind: "reps", z: "F", d: 200, off: 90, n: 12 } },
   { id: "repeat-1600", name: "1600m 반복", purpose: "speed", place: "track", effort: 3, minutes: 60, min: 50, max: 75, desc: "1.6km씩 10K 속도로", who: "10K 후반에 처지는 분", premium: true, likes: 842, shape: { kind: "reps", z: "CV", d: 1600, off: 180, n: 4 } },
   { id: "pyramid", name: "피라미드 인터벌", purpose: "speed", place: "any", effort: 3, minutes: 45, min: 40, max: 55, desc: "1·2·3·2·1분, 올렸다 내리기", who: "인터벌이 지루하게 느껴지는 분", premium: true, likes: 1120, shape: { kind: "seq", z: "I", seq: [60, 120, 180, 120, 60], rest: 0.5, rep: 2, label: "1-2-3-2-1분" } },
@@ -123,23 +123,23 @@ export const FEEL: Record<string, [number, string]> = {
 };
 
 type Advice = { why: string[]; warn: string[] };
-/** 왜 좋아요 · 주의해요 (훈련 종류별) */
+/** 좋은 점 · 주의할 점 (훈련 종류별) */
 export const ADVICE: Record<string, Advice> = {
-  easy: { why: ["심장이 튼튼해져 같은 속도가 점점 편해져요", "다리 근육·힘줄이 다치지 않고 거리에 익숙해져요", "힘든 훈련 사이에 회복할 틈을 줘요"], warn: ["숨이 차면 이지런이 아니에요, 속도를 내려요", "시계보다 ‘말할 수 있나’를 믿어요"] },
-  long: { why: ["오래 달리는 힘이 가장 크게 늘어요", "몸이 지방을 연료로 쓰는 법을 배워요", "10K 후반에도 자세가 덜 무너져요"], warn: ["첫 30분은 답답할 만큼 천천히 가요", "45분이 넘으면 물을 꼭 마셔요", "다음 날은 회복런이나 쉬기예요"] },
-  rec: { why: ["피가 돌아 뭉친 다리가 빨리 풀려요", "다음 훈련 날 몸이 가벼워요", "주간 거리를 무리 없이 채워요"], warn: ["평소보다 1km에 30초 넘게 느려도 괜찮아요", "숨이 차면 바로 걷기로 바꿔요"] },
-  runwalk: { why: ["숨이 덜 차서 더 오래 움직여요", "다리 충격을 나눠 다칠 일이 줄어요", "쉬다 돌아올 때 안전한 첫걸음이에요"], warn: ["걷는 1분을 건너뛰지 않아요", "아픈 곳이 있으면 걷기를 늘려요"] },
-  stride: { why: ["빠른 발놀림을 잊지 않게 해요", "힘을 덜 쓰고 빨리 달리는 자세가 남아요", "피로는 거의 쌓이지 않아요"], warn: ["전력 질주가 아니라 80% 힘이에요", "몸이 데워진 뒤, 이지런 끝에만 해요"] },
-  hillspr: { why: ["헬스처럼 다리 힘이 늘어요", "무릎을 높이 드는 자세가 저절로 나와요", "평지 전력보다 다칠 위험이 적어요"], warn: ["내려올 때는 반드시 걸어요", "종아리·아킬레스가 당기면 그날은 그만"] },
-  steady: { why: ["숨이 차기 시작하는 선이 높아져요", "같은 속도를 더 오래 버텨요", "10K 기록에 가장 바로 이어져요"], warn: ["목표보다 빨라지면 다음 날까지 지쳐요", "일주일에 한 번이면 충분해요"] },
-  reps: { why: ["숨 쉬는 힘(최대 산소 섭취량)이 커져요", "빠른 속도가 몸에 익어 대회 속도가 쉬워져요", "쉬는 구간 덕에 빠른 거리를 많이 쌓아요"], warn: ["첫 반복을 가장 느리게 가요", "자세가 무너지면 남은 개수는 버려요", "다음 날은 쉬거나 회복런이에요"] },
-  threshold: { why: ["숨이 차기 시작하는 선이 높아져요", "끊어 달려서 역치 속도를 더 오래 쌓아요", "하프·10K 후반이 강해져요"], warn: ["빨리 가고 싶어도 정한 속도를 지켜요", "쉬는 1분을 줄이지 않아요"] },
-  hill: { why: ["오르막에 쓰는 엉덩이·종아리 힘이 늘어요", "평지에서 보폭이 시원해져요", "무릎 충격은 평지보다 적어요"], warn: ["내리막은 걷거나 아주 천천히 가요", "무릎이 아프면 바로 멈춰요"] },
-  seq: { why: ["길이가 바뀌어도 속도를 지키는 감각이 생겨요", "짧게 나뉘어 지루하지 않아요", "숨 쉬는 힘이 커져요"], warn: ["짧은 구간에서 달려들지 않아요", "쉬는 시간을 줄이지 않아요"] },
-  tabata: { why: ["짧은 시간에 심장을 크게 깨워요", "바쁜 날에도 흐름을 이어 줘요", "막판 스퍼트 힘이 생겨요"], warn: ["워밍업 없이 하지 않아요", "일주일에 한 번까지만 해요"] },
-  tt: { why: ["지금 실력에 맞춰 모든 페이스를 다시 정해요", "플랜이 너무 쉽거나 어렵지 않게 맞춰요", "달라진 실력을 숫자로 봐요"], warn: ["몸이 무거운 날엔 미뤄요", "첫 1km는 목표보다 5초 느리게 가요"] },
-  steps: { why: ["지친 몸으로 속도를 올리는 법을 배워요", "처음에 너무 빨리 나가는 버릇을 고쳐요", "대회 후반이 강해져요"], warn: ["첫 구간에서 욕심내지 않아요", "마지막 구간만 빨라요"] },
-  mix: { why: ["빠른 구간을 지루하지 않게 섞어요", "대회 중 속도 변화에 익숙해져요", "시계 없이 몸의 느낌을 익혀요"], warn: ["빠른 구간은 10K 속도면 충분해요", "차·사람 많은 길은 피해요"] },
+  easy: { why: ["같은 속도가 점점 편해짐", "근육·힘줄이 거리에 천천히 적응", "힘든 훈련 사이 회복"], warn: ["숨이 차면 속도 낮추기", "시계보다 ‘대화 가능’ 기준"] },
+  long: { why: ["오래 달리는 힘이 가장 크게 늚", "지방을 연료로 쓰는 몸", "10K 후반 자세 유지"], warn: ["첫 30분은 답답할 만큼 천천히", "45분 넘으면 물 꼭 마시기", "다음 날은 회복런 또는 쉬기"] },
+  rec: { why: ["뭉친 다리가 빨리 풀림", "다음 훈련 날 가벼운 몸", "주간 거리를 무리 없이 채움"], warn: ["평소보다 1km에 30초 넘게 느려도 괜찮음", "숨이 차면 바로 걷기"] },
+  runwalk: { why: ["숨이 덜 차서 더 오래 움직임", "다리 충격을 나눠 부상 위험 줄임", "쉬다 돌아올 때 안전한 첫걸음"], warn: ["걷는 1분 건너뛰지 않기", "아픈 곳이 있으면 걷기 늘리기"] },
+  stride: { why: ["빠른 발놀림 유지", "힘을 덜 쓰는 빠른 자세", "피로는 거의 없음"], warn: ["전력 질주 말고 80% 힘", "몸이 데워진 뒤, 이지런 끝에만"] },
+  hillspr: { why: ["헬스처럼 다리 힘이 늚", "무릎을 높이 드는 자세", "평지 전력보다 낮은 부상 위험"], warn: ["내려올 때는 반드시 걷기", "종아리·아킬레스가 당기면 그날은 그만"] },
+  steady: { why: ["숨이 차기 시작하는 선이 높아짐", "같은 속도를 더 오래 버팀", "10K 기록에 가장 바로 이어짐"], warn: ["목표보다 빨라지면 다음 날까지 피로", "일주일에 한 번이면 충분"] },
+  reps: { why: ["숨 쉬는 힘(최대 산소 섭취량) 향상", "빠른 속도에 익숙해져 대회 속도가 쉬워짐", "쉬는 구간 덕에 빠른 거리를 많이 쌓음"], warn: ["첫 반복을 가장 느리게", "자세가 무너지면 남은 개수는 버리기", "다음 날은 쉬기 또는 회복런"] },
+  threshold: { why: ["숨이 차기 시작하는 선이 높아짐", "끊어 달려 역치 속도를 더 오래 쌓음", "하프·10K 후반이 강해짐"], warn: ["빨리 가고 싶어도 정한 속도 지키기", "쉬는 1분 줄이지 않기"] },
+  hill: { why: ["오르막에 쓰는 엉덩이·종아리 힘", "평지에서 시원한 보폭", "평지보다 적은 무릎 충격"], warn: ["내리막은 걷거나 아주 천천히", "무릎이 아프면 바로 멈춤"] },
+  seq: { why: ["길이가 바뀌어도 속도를 지키는 감각", "짧게 나뉘어 지루하지 않음", "숨 쉬는 힘 향상"], warn: ["짧은 구간에서 달려들지 않기", "쉬는 시간 줄이지 않기"] },
+  tabata: { why: ["짧은 시간에 심장을 크게 깨움", "바쁜 날에도 흐름 유지", "막판 스퍼트 힘"], warn: ["워밍업 없이 하지 않기", "일주일에 한 번까지"] },
+  tt: { why: ["지금 실력에 맞춘 페이스 다시 정하기", "너무 쉽거나 어렵지 않은 플랜", "달라진 실력을 숫자로 확인"], warn: ["몸이 무거운 날엔 미루기", "첫 1km는 목표보다 5초 느리게"] },
+  steps: { why: ["지친 몸으로 속도를 올리는 연습", "처음에 너무 빨리 나가는 버릇 고치기", "대회 후반이 강해짐"], warn: ["첫 구간에서 욕심내지 않기", "마지막 구간만 빠르게"] },
+  mix: { why: ["빠른 구간을 지루하지 않게 섞음", "대회 중 속도 변화에 익숙해짐", "시계 없이 몸의 느낌 익히기"], warn: ["빠른 구간은 10K 속도면 충분", "차·사람 많은 길은 피하기"] },
 };
 
 export function adviceOf(workout: Workout): Advice {
@@ -158,21 +158,37 @@ const mmss = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.round(sec %
 const toSec = (text: string) => text.split(":").reduce((total, part) => total * 60 + Number(part), 0);
 
 export type Recommendation = { id: string; reason: string; icon: "plan" | "feel" | "goal" };
+/** 가입 질문 Q1 목표(여러 개, MASTER_PLAN §15-3). 예시 러너에 아직 없으면 플랜·기록 기준으로만 고른다. */
+export type Goal = "완주" | "기록" | "건강" | "다이어트" | "대회";
 
-export function recommendationsFor(runner = previewRunner): Recommendation[] {
+/** 지금 나에게 맞는 훈련 3개. 고른 목표 순서대로 먼저, 나머지는 이번 주 플랜·기록에서. */
+export function recommendationsFor(runner = previewRunner, goals: readonly Goal[] = ((runner as { goals?: readonly Goal[] }).goals ?? [])): Recommendation[] {
   const week = runner.week;
   const hasSpeed = week.some((day) => SPEED_WORDS.some((word) => day.title.includes(word)));
   const today = week.find((day) => day.state === "today");
-  const next = week.find((day) => day.state === "upcoming");
   // 10K 목표(플랜 이름의 "50분")와 지금 10K 기록의 1km 차이
   const goalMin = Number(/(\d+)분/.exec(runner.plan.name)?.[1] ?? 0);
   const bestSec = toSec(runner.best10k);
   const gapPerKm = goalMin ? Math.round((bestSec - goalMin * 60) / 10) : 0;
-  return [
-    { id: "repeat-1k", icon: "plan", reason: hasSpeed ? "이번 주에 속도 훈련을 한 번 더 넣어 볼까요" : "이번 주 플랜에 속도 훈련이 비어 있어요" },
-    { id: "recovery-run", icon: "feel", reason: today && next ? `오늘 ${today.title} 뒤엔 가볍게 풀어 줘요` : "힘든 훈련 다음 날엔 가볍게 풀어 줘요" },
-    { id: "race-pace-run", icon: "goal", reason: gapPerKm > 0 ? `10K ${goalMin}분까지 1km에 ${gapPerKm}초 남았어요` : `10K ${runner.best10k} 속도를 몸에 익혀요` },
+  const gapText = gapPerKm > 0 ? `10K ${goalMin}분까지 1km당 ${gapPerKm}초` : `10K ${runner.best10k} 속도 익히기`;
+  const byGoal: Record<Goal, Recommendation> = {
+    대회: { id: "race-pace-run", icon: "goal", reason: `목표 대회 · ${runner.myRace.distance} ${runner.myRace.goal}` },
+    기록: { id: "repeat-1k", icon: "goal", reason: `목표 기록 · ${gapText}` },
+    완주: { id: "long-run", icon: "goal", reason: "목표 완주 · 오래 달리는 힘" },
+    건강: { id: "run-walk", icon: "goal", reason: "목표 건강 · 편한 심박으로 꾸준히" },
+    다이어트: { id: "easy-run", icon: "goal", reason: "목표 다이어트 · 길고 편하게 + 헬스" },
+  };
+  const fromPlan: Recommendation[] = [
+    { id: "repeat-1k", icon: "plan", reason: hasSpeed ? "이번 주 속도 훈련 한 번 더" : "이번 주 플랜에 속도 훈련 없음" },
+    { id: "recovery-run", icon: "feel", reason: today ? `오늘 ${today.title} · 내일은 가볍게` : "힘든 훈련 다음 날은 가볍게" },
+    { id: "race-pace-run", icon: "goal", reason: gapText },
   ];
+  const picked: Recommendation[] = [];
+  for (const rec of [...goals.slice(0, 3).map((goal) => byGoal[goal]), ...fromPlan]) {
+    if (rec && !picked.some((item) => item.id === rec.id)) picked.push(rec);
+    if (picked.length === 3) break;
+  }
+  return picked;
 }
 
 /** 10K 기록에서 나온 1km 속도(예시 페이스 표 머리) */

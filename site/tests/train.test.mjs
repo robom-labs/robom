@@ -54,7 +54,7 @@ test("훈련 쪽: 미리 보기 틀, 오늘 띠, 추천 3개, 거르기 줄, 카
   // 지금 나에게 맞는 훈련 3: 이유는 예시 러너 자료에서 나온 문장.
   assert.match(visible, /지금 나에게 맞는 훈련/);
   assert.equal(count(visible, 'class="tr-rec"'), 3, "추천 3개");
-  assert.match(visible, /10K 50분까지 1km에 13초 남았어요/, "10K 52:10 → 50분 목표 차이");
+  assert.match(visible, /10K 50분까지 1km당 13초/, "10K 52:10 → 50분 목표 차이");
   // 거르기 줄: 목적·시간·난이도·장소, 정렬 3개, 결과 수.
   for (const label of ["목적", "시간", "난이도", "장소"]) assert.match(visible, new RegExp(`role="group" aria-label="${label}"`), `거르기 ${label}`);
   for (const label of ["추천순", "좋아요 많은 순", "짧은 순"]) assert.ok(visible.includes(label), `정렬 ${label}`);
