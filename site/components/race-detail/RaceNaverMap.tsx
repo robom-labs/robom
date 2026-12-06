@@ -5,9 +5,8 @@
 // 지도 상자가 화면에 들어왔을 때만 스크립트를 부른다(사용량 아끼기). 열쇠는 빌드 환경 변수(NEXT_PUBLIC_NAVER_MAP_KEY_ID)로만 받는다.
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { RaceCourse } from "@/data/race-detail-courses";
-
-const NAVER_KEY_ID = process.env.NEXT_PUBLIC_NAVER_MAP_KEY_ID ?? "";
-const NAVER_SRC = "https://oapi.map.naver.com/openapi/v3/maps.js";
+// 네이버 지도 스크립트는 사이트 전체에서 한 곳(WebMap)이 싣는다(주소 찾기 geocoder 포함). 인증 실패도 같은 곳에서 듣는다.
+import { NAVER_KEY_ID, loadNaver as loadNaverShared, refusedListeners } from "@/components/WebMap";
 
 // ── 이 쪽에서 쓰는 네이버 지도 JS v3 부분만 적은 타입 ──
 type LatLng = { readonly __latlng?: never };
@@ -26,32 +25,8 @@ type Maps = {
     geocode(options: { query: string }, callback: (status: unknown, response: { v2?: { addresses?: { x: string; y: string }[] } }) => void): void;
   };
 };
-type NaverWindow = Window & { naver?: { maps?: Maps }; navermap_authFailure?: () => void };
-
-let loading: Promise<Maps> | null = null;
-let refused = false;
-/** 열쇠 인증 실패는 스크립트가 온 뒤에 알려질 수도 있어서, 이미 떠 있는 지도에도 알린다. */
-const refusedListeners = new Set<() => void>();
-
-/** 네이버 지도 스크립트(주소 찾기 포함)를 한 번만 싣는다. 실패하면 reject → SVG 대체 지도로 남는다. */
-function loadNaver(): Promise<Maps> {
-  const win = window as NaverWindow;
-  if (refused) return Promise.reject(new Error("naver map refused"));
-  if (win.naver?.maps) return Promise.resolve(win.naver.maps);
-  if (loading) return loading;
-  loading = new Promise<Maps>((resolve, reject) => {
-    const script = document.createElement("script");
-    const fail = () => { loading = null; script.remove(); reject(new Error("naver map unavailable")); };
-    const timer = window.setTimeout(fail, 12_000);
-    win.navermap_authFailure = () => { refused = true; window.clearTimeout(timer); fail(); refusedListeners.forEach((listener) => listener()); };
-    script.src = `${NAVER_SRC}?ncpKeyId=${encodeURIComponent(NAVER_KEY_ID)}&submodules=geocoder`;
-    script.async = true;
-    script.onload = () => { window.clearTimeout(timer); const maps = win.naver?.maps; if (maps) resolve(maps); else fail(); };
-    script.onerror = () => { window.clearTimeout(timer); fail(); };
-    document.head.append(script);
-  });
-  return loading;
-}
+/** 이 쪽이 쓰는 모양으로 본 공용 로더(WebMap.loadNaver). */
+const loadNaver = () => loadNaverShared() as unknown as Promise<Maps>;
 
 const DEG = Math.PI / 180;
 function meters(a: readonly [number, number], b: readonly [number, number]) {
