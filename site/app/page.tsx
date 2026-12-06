@@ -24,19 +24,19 @@ const DESCRIPTION = "오늘 뛰기 좋은 시간, 내게 맞는 훈련, 전국 �
 export const metadata: Metadata = pageMeta({ title: "로봄 | 달리는 모든 날의 러닝 코치", description: DESCRIPTION, path: "/", absoluteTitle: true });
 
 const FAQ: { q: string; a: string }[] = [
-  { q: "로봄은 무료예요?", a: "네. 오늘 러닝 점수와 옷차림, 달리기 기록, 워치 연동, 대회·장소·모임은 끝까지 무료예요. 로봄 프리미엄은 매주 바뀌는 맞춤 플랜, 페이스 코칭, 기록 예측 같은 코치 기능이에요." },
-  { q: "PC에서도 다 쓸 수 있어요?", a: "대회 달력과 장소 지도는 지금 바로 쓸 수 있어요. 기록·플랜 같은 회원 화면은 새 로봄 앱이 나오면 같은 계정으로 열려요. 지금은 예시 기록으로 미리 볼 수 있어요." },
-  { q: "새 로봄 앱은 언제 나와요?", a: "지금 준비하고 있어요. Google Play에는 대회 달력 앱이 먼저 올라와 있고, 새 로봄은 그 앱의 업데이트로 나와요. 지금 받아 두면 업데이트로 만날 수 있어요." },
-  { q: "서울이 아니어도 쓸 만해요?", a: `네. 대회 ${RACES.length}개와 달리기 장소 ${PLACES.length}곳을 ${SIDO.length}개 시·도 전부에서 모았어요. 동네를 고르면 그 동네 날씨와 가까운 대회부터 보여 드려요.` },
-  { q: "프리미엄은 환불돼요?", a: `${REFUND_PROMISE}돼요. 월·연·평생 모두 같아요. 결제는 앱에서만 하고, 웹에서는 값을 받지 않아요.` },
+  { q: "로봄은 무료예요?", a: "네. 오늘 러닝 점수·옷차림, 달리기 기록, 워치 연동, 대회·장소·모임은 끝까지 무료. 로봄 프리미엄 = 매주 바뀌는 맞춤 플랜 · 페이스 코칭 · 기록 예측." },
+  { q: "PC에서도 다 쓸 수 있어요?", a: "대회 달력 · 장소 지도는 지금 바로. 기록·플랜 같은 회원 화면은 새 로봄 앱과 같은 계정으로 열림 · 지금은 예시 기록 미리 보기." },
+  { q: "새 로봄 앱은 언제 나와요?", a: "준비 중. Google Play의 대회 달력 앱이 업데이트로 새 로봄이 됨 · 지금 받아 두면 업데이트로." },
+  { q: "서울이 아니어도 쓸 만해요?", a: `네. 대회 ${RACES.length}개 · 달리기 장소 ${PLACES.length}곳, ${SIDO.length}개 시·도 전부. 동네를 고르면 그 동네 날씨와 가까운 대회부터.` },
+  { q: "프리미엄은 환불돼요?", a: `${REFUND_PROMISE} · 월·연·평생 모두 같음. 결제는 앱에서만, 웹 결제 없음.` },
 ];
 
 const FEATURES = [
-  { n: "01", kicker: "오늘 코치", title: ["언제 뛸지, 뭘 입을지", "아침마다 한 줄로"], body: "내 동네 날씨와 미세먼지로 러닝 점수를 매겨요. 제일 좋은 시간, 옷차림, 오늘 할 훈련까지 알려 줘요.", points: ["시간대별 러닝 점수", "체감 온도에 맞춘 옷차림", "오늘 몸 상태에 맞춰 바뀌는 훈련"] },
-  { n: "02", kicker: "맞춤 플랜", title: ["달린 만큼", "스스로 바뀌는 플랜"], body: "목표와 대회 날짜를 정하면 주간 계획이 나와요. 달린 기록을 보고 다음 주가 가벼워지거나 세져요.", points: ["첫 5K부터 풀코스 서브4까지", "못 뛴 날은 알아서 옮겨요", `훈련법 ${WORKOUT_LIBRARY.length}가지를 내 페이스로`] },
-  { n: "03", kicker: "기록 분석", title: ["폰으로 뛰든 워치로 뛰든", "기록은 한곳에"], body: "워치 기록과 로봄 타이머 기록이 모두 모여요. 겹치는 기록은 하나로 합쳐요.", points: ["주간 거리와 페이스 흐름", "1년 달리기를 한눈에", "5K·10K·하프·풀 기록 예측"] },
-  { n: "04", kicker: "전국 대회 달력", title: ["전국 마라톤 대회", "접수 날짜까지"], body: "접수 시작과 마감을 날짜로 보여 줘요. 내 동네에서 가까운 대회가 먼저 나와요.", points: [`공식 사이트로 확인한 대회 ${RACES.length}개`, "종목별 참가비와 접수 일정", "도로·트레일, 5K부터 울트라까지"] },
-  { n: "05", kicker: "달리기 장소 지도", title: ["우리 동네", "달리기 좋은 곳"], body: "강변, 공원, 호수, 바닷길, 운동장. 전국의 달리기 좋은 곳을 지도에서 봐요.", points: [`전국 ${SIDO.length}개 시·도`, `진짜 장소 ${PLACES.length}곳`, "네이버 지도로 바로 길 찾기"] },
+  { n: "01", kicker: "오늘 코치", title: ["언제 뛸지, 뭘 입을지", "아침마다 한 줄로"], body: "내 동네 날씨·미세먼지로 매기는 러닝 점수 · 제일 좋은 시간 · 옷차림 · 오늘 훈련", points: ["시간대별 러닝 점수", "체감 온도에 맞춘 옷차림", "오늘 몸 상태에 맞춰 바뀌는 훈련"] },
+  { n: "02", kicker: "맞춤 플랜", title: ["달린 만큼", "스스로 바뀌는 플랜"], body: "목표 · 대회 날짜로 짜는 주간 계획 · 달린 기록 따라 다음 주 조정", points: ["첫 5K부터 풀코스 서브4까지", "못 뛴 날은 알아서 옮겨요", `훈련법 ${WORKOUT_LIBRARY.length}가지를 내 페이스로`] },
+  { n: "03", kicker: "기록 분석", title: ["폰으로 뛰든 워치로 뛰든", "기록은 한곳에"], body: "워치 · 로봄 타이머 기록을 한곳에 · 겹치는 기록은 하나로", points: ["주간 거리와 페이스 흐름", "1년 달리기를 한눈에", "5K·10K·하프·풀 기록 예측"] },
+  { n: "04", kicker: "전국 대회 달력", title: ["전국 마라톤 대회", "접수 날짜까지"], body: "접수 시작·마감 날짜 · 내 동네 가까운 대회 먼저", points: [`공식 사이트로 확인한 대회 ${RACES.length}개`, "종목별 참가비와 접수 일정", "도로·트레일, 5K부터 울트라까지"] },
+  { n: "05", kicker: "달리기 장소 지도", title: ["우리 동네", "달리기 좋은 곳"], body: "강변 · 공원 · 호수 · 바닷길 · 운동장 — 전국 좋은 장소를 지도에서", points: [`전국 ${SIDO.length}개 시·도`, `진짜 장소 ${PLACES.length}곳`, "네이버 지도로 바로 길 찾기"] },
 ] as const;
 
 function Feature({ index, children }: { index: number; children: React.ReactNode }) {
@@ -76,7 +76,7 @@ export default function Home() {
               <A className="ui-btn ui-btn--primary ui-btn--lg" href={PLAY_URL}><IconPlay size={16} fill="currentColor" stroke="none" />Google Play에서 받기</A>
               <A className="ui-btn ui-btn--secondary ui-btn--lg" href="/today/">웹에서 둘러보기 <IconArrowRight size={18} /></A>
             </div>
-            <p className="ld-hero-status"><Chip tone="navy">새 앱 준비 중</Chip>지금은 대회 달력 앱이에요. 새 로봄은 업데이트로 나와요.</p>
+            <p className="ld-hero-status"><Chip tone="navy">새 앱 준비 중</Chip>지금은 대회 달력 앱 · 새 로봄은 업데이트로</p>
             <ul className="ld-hero-points">
               <li><IconCheck size={15} strokeWidth={2.6} />달리기 기록·대회·장소는 끝까지 무료</li>
               <li><IconCheck size={15} strokeWidth={2.6} />대회 달력·장소 지도는 가입 없이 바로</li>
@@ -144,7 +144,7 @@ export default function Home() {
           <p className="ld-kicker">로봄 프리미엄</p>
           <p className="ld-pm-state"><b><i aria-hidden="true" />{PREMIUM_EVENT_CHIP}</b>{PREMIUM_STATUS}</p>
           <h2 id="premium-title">대회 날짜에 맞춰<br />매주 바뀌는 내 플랜</h2>
-          <p>달리고 기록하는 일은 끝까지 무료예요.<br />프리미엄은 코치가 나를 봐 주는 기능이에요.</p>
+          <p>달리기 · 기록 · 대회 · 장소는 끝까지 무료<br />프리미엄 = 나를 보는 코치 기능</p>
           <div className="ld-free">
             <p><b>무료</b><span><b className="num">0</b> 원</span></p>
             <ul><li><IconCheck size={14} strokeWidth={2.6} />오늘 점수·옷차림</li><li><IconCheck size={14} strokeWidth={2.6} />기록·워치 연동</li><li><IconCheck size={14} strokeWidth={2.6} />대회·장소·모임</li><li><IconCheck size={14} strokeWidth={2.6} />기본 플랜 1개</li></ul>

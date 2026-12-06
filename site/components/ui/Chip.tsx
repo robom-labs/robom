@@ -26,12 +26,11 @@ export function PremiumChip() {
   return <span className="ui-pchip">프리미엄</span>;
 }
 
-/** 무료 회원에게 가려 보이는 값: 흐린 값 + "프리미엄" 칩(12px). 흐린 값은 읽지 않고 칩 글자 "프리미엄"만 읽는다.
- *  (화면 읽기 전용 글을 1px 상자에 겹쳐 두지 않는다 — 글 자리가 옆 글자 위로 넘쳐 글자 맞춤 검사에서 겹침으로 잡혔다.)
+/** 무료 회원에게 가려 보이는 값: 흐린 값 + "프리미엄" 칩(12px). 화면 읽기에는 "프리미엄 전용 값"으로 읽힌다(겹치는 화면 읽기 전용 글 없이).
  *  chip={false}: 같은 줄에 이미 칩이 있을 때 흐린 값만. */
-export function LockedValue({ children, chip = true }: { children: ReactNode; chip?: boolean }) {
+export function LockedValue({ children, label = "프리미엄 전용 값", chip = true }: { children: ReactNode; label?: string; chip?: boolean }) {
   return (
-    <span className="ui-locked">
+    <span className="ui-locked" role="img" aria-label={label}>
       <span className="ui-locked-value" aria-hidden="true">{children}</span>
       {chip && <PremiumChip />}
     </span>
