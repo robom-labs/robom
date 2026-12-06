@@ -70,3 +70,13 @@ test("장소 카드: 요금, 따로 확인한 곳의 자료 기준일, 차와 �
   for (const slug of ["seoul", "busan", "sejong", "gyeonggi", "jeonbuk"]) warnings += (await page(`/places/${slug}/`)).split("차와 같이 쓰는 길 · 조심").length - 1;
   assert.equal(warnings, 3);
 });
+
+test("편의 시설: 공식 출처·확인 날짜가 있는 장소만, 있다고 확인한 것만(화장실 14 · 급수대 2 · 조명 10)", () => {
+  const withAmenity = places.filter((place) => place.amenities);
+  for (const place of withAmenity) {
+    assert.ok(place.sourceUrl && place.checkedAt, `${place.id}: 출처·확인 날짜`);
+    for (const value of Object.values(place.amenities)) assert.equal(value, true, `${place.id}: 있다고 확인한 것만`);
+  }
+  const count = (key) => places.filter((place) => place.amenities?.[key]).length;
+  assert.deepEqual([count("toilet"), count("water"), count("light")], [14, 2, 10]);
+});

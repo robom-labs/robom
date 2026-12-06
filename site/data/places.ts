@@ -28,6 +28,8 @@ export type Place = {
   checkedAt?: string;
   /** 확인한 공식 안내 주소. */
   sourceUrl?: string;
+  /** 공식 안내에서 확인한 편의 시설만(화장실·급수대·야간 조명). 모르면 없음 — 지어내지 않는다. 지도 "지도에 더 보기" 층이 쓴다. */
+  amenities?: { toilet?: boolean; water?: boolean; light?: boolean };
 };
 
 const data = raw as { asOf: string; count: number; places: Place[] };

@@ -101,7 +101,7 @@ export function PlacesBrowser() {
   // 지도에는 거른 장소 전부(지도가 배율에 맞춰 시·도 동그라미·묶음·핀으로 보인다). 핀 색·그림 = 종류 칩 색·그림.
   const pins = useMemo<MapPin[]>(() => pool.map(({ place }) => ({
     id: place.id, lat: place.lat, lng: place.lng, label: place.name, caption: place.name, group: place.sido, rank: place.course ? 1 : 0,
-    color: KIND_COLOR[kindIconOf(place.kind)], glyph: KIND_GLYPH[kindIconOf(place.kind)],
+    color: KIND_COLOR[kindIconOf(place.kind)], glyph: KIND_GLYPH[kindIconOf(place.kind)], amenities: place.amenities,
   })), [pool]);
 
   const filtered = Boolean(needle) || kinds.length > 0;
