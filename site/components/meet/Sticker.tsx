@@ -68,7 +68,16 @@ export function StickerPicker({ recent, onPick, onClose, blockedNote }: { recent
         </div>
       )}
       <div className="mt-picker-tabs" role="tablist" aria-label="이모티콘 세트">
-        {STICKER_SETS.map((set) => <button key={set.id} type="button" role="tab" aria-selected={tab === set.id} onClick={() => setTab(set.id)}>{set.name}</button>)}
+        {/* 보드 PcChat: 세트마다 첫 이모티콘 작은 그림(28px), 고른 탭만 이름을 옆에. 12세트라 가로로 밀어 본다. */}
+        {STICKER_SETS.map((set) => {
+          const on = tab === set.id;
+          return (
+            <button key={set.id} type="button" role="tab" aria-selected={on} aria-label={set.name} title={set.name} onClick={() => setTab(set.id)}>
+              {set.items[0] && <StickerArt sticker={set.items[0]} size={28} withText={false} />}
+              {on && <span>{set.name}</span>}
+            </button>
+          );
+        })}
       </div>
       <div className="mt-picker-grid" role="tabpanel" aria-label={current.name}>
         {current.items.map((item) => cell(item, STICKER_CELL - 12))}

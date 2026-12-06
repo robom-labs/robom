@@ -26,23 +26,23 @@ const PROOFS = [
 
 export default function LoginPage() {
   return (
-    <PublicLayout current="login" mainClassName="lg">
-      <section className="lg-brand" aria-label="로봄">
-        <svg className="lg-rings" viewBox="0 0 640 760" preserveAspectRatio="xMinYMax slice" aria-hidden="true">
+    <PublicLayout current="login" mainClassName="lgi">
+      <section className="lgi-brand" aria-label="로봄">
+        <svg className="lgi-rings" viewBox="0 0 640 760" preserveAspectRatio="xMinYMax slice" aria-hidden="true">
           {[150, 250, 360, 480].map((radius) => <ellipse key={radius} cx="300" cy="700" rx={radius * 1.3} ry={radius * 0.72} />)}
         </svg>
-        <div className="lg-mark"><Wordmark width={132} variant="white" /><span>러닝 코치</span></div>
-        <p className="lg-tag">달리는 모든 날의<br />러닝 코치, <em>로봄</em></p>
-        <p className="lg-lead">오늘 뛰기 좋은 시간, 내게 맞는 훈련,<br />전국 마라톤 대회까지 한곳에서.</p>
+        <div className="lgi-mark"><Wordmark width={132} variant="white" /><span>러닝 코치</span></div>
+        <p className="lgi-tag">달리는 모든 날의<br />러닝 코치, <em>로봄</em></p>
+        <p className="lgi-lead">오늘 뛰기 좋은 시간, 내게 맞는 훈련,<br />전국 마라톤 대회까지 한곳에서.</p>
         <LiveScore />
-        <ul className="lg-proofs">
+        <ul className="lgi-proofs">
           {PROOFS.map((item) => (
             <li key={item.label}><p><span className="num">{item.value}</span><b>{item.unit}</b></p><span>{item.label}</span></li>
           ))}
         </ul>
       </section>
 
-      <section className="lg-side" aria-labelledby="lg-title">
+      <section className="lgi-side" aria-labelledby="lgi-title">
         <LoginPanel />
       </section>
     </PublicLayout>

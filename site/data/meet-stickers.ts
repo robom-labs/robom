@@ -1,17 +1,17 @@
-// 러닝 이모티콘(톡방 전용, 24판 §15-14). 7세트 × 16개 = 112개. 그림은 public/stickers/<set>/<nn>.svg
+// 러닝 이모티콘(톡방 전용, 24판 §15-14). 12세트 × 16개 = 192개. 그림은 public/stickers/<set>/<nn>.svg
 // (디자인 보드 stickers/index.json 에서 옮김, 글자는 선으로 바뀐 SVG). 파일이 없을 때를 위해 자리표시 그림도 남겨 둔다.
 import raw from "./meet-stickers.json";
 
 export type StickerGlyph = "shoe" | "sun" | "cloud" | "rain" | "snow" | "wind" | "dust" | "bib" | "medal" | "flag" | "cup" | "wave" | "clock" | "pin" | "heart" | "check" | "star" | "run";
 export type Sticker = { set: StickerSetId; n: number; glyph: StickerGlyph; text?: string; name: string };
-export type StickerSetId = "shoe" | "weather" | "race" | "meetup" | "sweaty" | "react" | "excuse";
+export type StickerSetId = "shoe" | "weather" | "race" | "meetup" | "sweaty" | "react" | "excuse" | "lace" | "watch" | "gel" | "pigeon" | "roller";
 
 type IndexFile = { sets: { set: StickerSetId; name: string }[]; stickers: { set: StickerSetId; file: string; label: string; hasText: boolean }[] };
 const index = raw as IndexFile;
-const GLYPH: Record<StickerSetId, StickerGlyph> = { shoe: "shoe", weather: "sun", race: "medal", meetup: "wave", sweaty: "run", react: "heart", excuse: "clock" };
-const COLOR: Record<StickerSetId, string> = { shoe: "#f35f46", weather: "#5b8dff", race: "#8b5cf6", meetup: "#1fbf75", sweaty: "#ffb21a", react: "#ff6b9a", excuse: "#a0703c" };
+const GLYPH: Record<StickerSetId, StickerGlyph> = { shoe: "shoe", weather: "sun", race: "medal", meetup: "wave", sweaty: "run", react: "heart", excuse: "clock", lace: "shoe", watch: "clock", gel: "cup", pigeon: "wave", roller: "run" };
+const COLOR: Record<StickerSetId, string> = { shoe: "#f35f46", weather: "#5b8dff", race: "#8b5cf6", meetup: "#1fbf75", sweaty: "#ffb21a", react: "#ff6b9a", excuse: "#a0703c", lace: "#5c6b80", watch: "#2c5bd6", gel: "#0a6a3c", pigeon: "#7a5226", roller: "#6a3fd0" };
 
-/** 세트 탭: 러닝화 친구 · 날씨 친구 · 대회 날 · 정모 인사 · 땀범벅 러너 · 리액션 왕 · 핑계 대장. 순서·이름·그림 이름(alt)은 index.json 그대로. */
+/** 세트 탭 12개(러닝화 친구 … 폼롤러 씨). 순서·이름(탭 제목)·그림 이름(alt)은 index.json 그대로. */
 export const STICKER_SETS: { id: StickerSetId; name: string; color: string; items: Sticker[] }[] = index.sets.map(({ set, name }) => ({
   id: set,
   name,

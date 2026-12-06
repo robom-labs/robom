@@ -193,7 +193,12 @@ try {
         // 러닝 이모티콘: 세트 탭 · 4×4 · 120px, 연속 3개까지.
         await page.locator(".mc-emo").click();
         const picker = page.locator(".mt-picker");
-        assert.deepEqual(await picker.locator('[role="tab"]').allInnerTexts(), ["러닝화 친구", "날씨 친구", "대회 날", "정모 인사"], "세트 탭 4개");
+        // 세트 탭 12개(작은 그림, 고른 탭만 이름 — 보드 PcChat). 이름은 data/meet-stickers.json 그대로.
+        const setNames = JSON.parse(await readFile(new URL("../data/meet-stickers.json", import.meta.url), "utf8")).sets.map((set) => set.name);
+        assert.equal(setNames.length, 12, "세트 12개");
+        assert.deepEqual(await picker.locator('[role="tab"]').evaluateAll((tabs) => tabs.map((tab) => tab.getAttribute("aria-label"))), setNames, "세트 탭 이름");
+        assert.equal((await picker.locator('[role="tab"][aria-selected="true"]').innerText()).trim(), setNames[0], "고른 탭만 이름");
+        assert.equal(await picker.locator('[role="tab"][aria-selected="false"] span').count(), 0, "안 고른 탭은 그림만");
         assert.equal(Math.round((await picker.locator(".mt-picker-grid button").first().boundingBox()).width), 88, "판 칸 88px");
         assert.equal(await picker.locator(".mt-picker-grid button").count(), 16, "4×4");
         await axe(page, "이모티콘 판 1440");
