@@ -4,7 +4,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   getLiveDb, getMeetEligibility, getMyTempHistory, getMySanction, listMeetPlaces, listMeetups, listMessages, listMyRooms, listRoomMembers, listRooms,
-  getRoomEvents, subscribeRoomMessages, touchRoom, type LiveDb, type LiveMeetPlace, type LiveMeetup, type LiveMember, type LiveMessage, type LiveRoom,
+  getRoomEvents, listRecentMeetups, listUnreadCounts, subscribeRoomMessages, touchRoom, type RecentMeetup, type LiveDb, type LiveMeetPlace, type LiveMeetup, type LiveMember, type LiveMessage, type LiveRoom,
   type MeetEligibility, type MyRoom, type MySanction, type RoomEvent, type TempLine,
 } from "@/lib/live";
 import { splitRegion } from "@/lib/live/view";
@@ -23,6 +23,10 @@ export type LiveMeetState = {
   meetups: LiveMeetup[];
   places: LiveMeetPlace[];
   tempLines: TempLine[];
+  /** 방 id → 안 읽은 톡 수(내 방만). */
+  unread: Map<string, number>;
+  /** 지난 정모(출석 확인 · 칭찬). */
+  recent: RecentMeetup[];
   refresh: () => Promise<void>;
 };
 
@@ -45,10 +49,10 @@ export function LiveMeetProvider({ db, user, children }: { db: LiveDb; user: { i
     const region = user.regionLabel ? splitRegion(user.regionLabel) : null;
     return { id: user.id, nickname: user.nickname ?? "러너", regionKey: user.regionLabel, sido: region?.sido ?? "서울", city: region?.city ?? "", label: user.regionLabel ?? "동네 미정" };
   }, [user.id, user.nickname, user.regionLabel]);
-  const [state, setState] = useState<Omit<LiveMeetState, "db" | "me" | "refresh">>({ status: "loading", error: null, eligibility: null, sanction: null, rooms: [], myRooms: [], meetups: [], places: [], tempLines: [] });
+  const [state, setState] = useState<Omit<LiveMeetState, "db" | "me" | "refresh">>({ status: "loading", error: null, eligibility: null, sanction: null, rooms: [], myRooms: [], meetups: [], places: [], tempLines: [], unread: new Map(), recent: [] });
 
   const fetchAll = useCallback(async (): Promise<Omit<LiveMeetState, "db" | "me" | "refresh"> | { status: "error"; error: string }> => {
-    const [eligibility, myRooms, rooms, meetups, places, temps, sanction] = await Promise.all([
+    const [eligibility, myRooms, rooms, meetups, places, temps, sanction, recent] = await Promise.all([
       getMeetEligibility(db),
       listMyRooms(db, me.id),
       listRooms(db),
@@ -56,7 +60,9 @@ export function LiveMeetProvider({ db, user, children }: { db: LiveDb; user: { i
       listMeetPlaces(db, { regionCode: me.regionKey, limit: 100 }),
       getMyTempHistory(db, { limit: 20 }),
       getMySanction(db, me.id),
+      listRecentMeetups(db, me.id),
     ]);
+    const unread = myRooms.ok ? await listUnreadCounts(db, me.id, myRooms.data) : new Map<string, number>();
     if (!eligibility.ok) return { status: "error", error: eligibility.error.text };
     return {
       status: "ready",
@@ -69,6 +75,8 @@ export function LiveMeetProvider({ db, user, children }: { db: LiveDb; user: { i
       meetups: meetups.ok ? meetups.data : [],
       places: places.ok ? places.data : [],
       tempLines: temps.ok ? temps.data : [],
+      unread,
+      recent: recent.ok ? recent.data : [],
     };
   }, [db, me.id, me.regionKey]);
   const apply = useCallback((next: Awaited<ReturnType<typeof fetchAll>>) => {

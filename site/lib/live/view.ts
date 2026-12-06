@@ -34,8 +34,10 @@ export function clockOf(iso: string) {
 }
 
 /** 서버 장소 종류 → 사이트 장소 종류(그린 지도 바탕). */
-const CATEGORY_KIND: Record<string, PlaceKind> = { park: "공원", riverside: "강변", track: "운동장", lake: "호수", trail: "숲길", station_exit: "공원", plaza: "공원" };
-export const CATEGORY_LABEL: Record<string, string> = { park: "공원", riverside: "강변", track: "트랙·운동장", lake: "호수", trail: "둘레길·산책로", station_exit: "역 출구", plaza: "광장" };
+const CATEGORY_KIND: Record<string, PlaceKind> = { park: "공원", riverside: "강변", track: "운동장", lake: "호수", trail: "숲길", hill: "언덕", beach: "해변", indoor: "실내", station_exit: "공원", plaza: "공원" };
+export const CATEGORY_LABEL: Record<string, string> = { park: "공원", riverside: "강변", track: "트랙·운동장", lake: "호수", trail: "둘레길·산책로", hill: "언덕", beach: "해변", indoor: "실내", station_exit: "역 출구", plaza: "광장" };
+/** 서버 장소 종류 → 사이트 장소 종류(그린 지도 바탕 · 칩 그림). 모르는 종류는 공원. */
+export const placeKindOf = (category: string): PlaceKind => CATEGORY_KIND[category] ?? "공원";
 
 export function splitRegion(code: string | null | undefined): { sido: SidoName; city: string } {
   const [sido, ...rest] = (code ?? "").split(" ");

@@ -8,7 +8,8 @@ import {
   AgeLock, AttendButton, Avatar, GoingBar, IcCal, IcChat, IcPin, IcPlus, IcRoute, IcThumb, IcUmbrella, IcUsers, PREVIEW_STATES, RoomLimit, SanctionBar, TempPill, When,
   naverDirectionsUrl, runnerOf, type PreviewState,
 } from "@/components/meet/parts";
-import { LiveAppeal, LiveBirthday, LiveStatus, liveMeetSource, sanctionInfo, type MeetSource } from "@/components/meet/live-source";
+import { LiveAppeal, LiveBirthday, LiveStatus, TempAppeal, liveMeetSource, sanctionInfo, type MeetSource, type WhyLine } from "@/components/meet/live-source";
+import { MeetStatus } from "@/components/meet/MeetStatus";
 import { useLiveMeet } from "@/components/meet/live";
 import { MeetCreate } from "@/components/meet/MeetCreate";
 import { Sheet } from "@/components/meet/Sheet";
@@ -91,6 +92,7 @@ export function MeetBoard() {
   const [appealedPreview, setAppealed] = useState(false);
   const appealed = src.live ? Boolean(src.sanction?.appealed) : appealedPreview;
   const [appealOpen, setAppealOpen] = useState(false);
+  const [tempAppeal, setTempAppeal] = useState<WhyLine | null>(null);
   const { joined, toggle, going } = useJoin(src);
   const selected = created.find((meet) => meet.id === selectedId) ?? (selectedId ? findMeet(selectedId) : undefined);
   const allLocal = [...created, ...LOCAL_MEETS];
@@ -213,6 +215,7 @@ export function MeetBoard() {
       )}
       {state === "sanction" && <SanctionBar appealed={appealed} info={live ? sanctionInfo(live) : undefined} onAppeal={() => { if (live) { setAppealOpen(true); return; } setAppealed(true); toast("이의 신청 · 7일 안 결과 알림"); }} />}
       {live && <LiveAppeal live={live} open={appealOpen} onClose={() => setAppealOpen(false)} />}
+      {live && <TempAppeal db={live.db} line={tempAppeal?.ledgerId ? { ledgerId: tempAppeal.ledgerId, label: tempAppeal.label, date: tempAppeal.date, applied: tempAppeal.applied } : null} onClose={() => setTempAppeal(null)} onDone={live.refresh} />}
       {state === "teen" ? <AgeLock>{live && <LiveBirthday live={live} />}</AgeLock> : <>
       <nav className="mt-tabs" aria-label="모임 보기">
         <button type="button" aria-current={tab === "meet" ? "page" : undefined} onClick={() => setTab("meet")}>정모 <small>{allLocal.length}</small></button>
@@ -317,7 +320,7 @@ export function MeetBoard() {
               {src.why.map((line) => (
                 <li key={line.key} data-dir={line.applied > 0 ? "up" : line.applied < 0 ? "down" : "zero"}>
                   <span className="mt-why-d">{Number(line.date.slice(5, 7))}월 {Number(line.date.slice(8, 10))}일</span>
-                  <span className="mt-why-t">{line.label}{line.note && <small>{line.note}</small>}</span>
+                  <span className="mt-why-t">{line.label}{line.note && <small>{line.note}</small>}{line.appealable && <button type="button" className="mt-why-ap" onClick={() => setTempAppeal(line)}>이의 신청</button>}</span>
                   <b className="num">{line.applied > 0 ? "+" : line.applied < 0 ? "−" : "±"}{Math.abs(line.applied).toFixed(1)}</b>
                 </li>
               ))}
@@ -338,6 +341,8 @@ export function MeetBoard() {
           </section>
         </aside>
       </div>
+
+      {live && <MeetStatus live={live} />}
 
       </>}
 

@@ -13,6 +13,7 @@ import { getAuthBackend, saveFirstPlan, welcomeDraftKey, type MemberToday as Mem
 import { INSTALL_QR_SRC } from "@/lib/site";
 import { LiveMeetProvider, useLiveDb } from "@/components/meet/live";
 import { MemberGoals } from "./MemberGoals";
+import { MemberTemp } from "./MemberTemp";
 import { MemberTodayScore } from "./MemberTodayScore";
 import { useMemberView } from "./member";
 
@@ -183,6 +184,7 @@ function MemberEmpty({ page, data }: { page: NavKey; data: MemberData }) {
           </EmptyState>
         </Card>
         <MemberGoals />
+        <MemberTemp />
       </>
     );
   }

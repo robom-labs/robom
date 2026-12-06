@@ -139,6 +139,8 @@ test("lib/live + lib/auth 를 진짜 SQL(두 migration 적용)에", { skip: read
     }
     await pg.exec(readFileSync(`${V24}/20261207090000_v24_web_signup.sql`, "utf8"));
     await pg.exec(readFileSync(`${V24}/20261207100000_v24_meet_safety.sql`, "utf8"));
+    // 정모 장소 씨앗(로봄 "좋은 장소" → meet_places, source 'robom' + 사이트 장소 id). 있으면 올림.
+    if (existsSync(`${V24}/20261207100500_v24_meet_places_seed.sql`)) await pg.exec(readFileSync(`${V24}/20261207100500_v24_meet_places_seed.sql`, "utf8"));
     for (const row of (await pg.query("select p.proname, p.proretset, t.typname from pg_proc p join pg_type t on t.oid = p.prorettype where p.pronamespace = 'public'::regnamespace")).rows) {
       meta.set(row.proname, { retset: row.proretset, type: row.typname });
     }
@@ -243,7 +245,12 @@ test("lib/live + lib/auth 를 진짜 SQL(두 migration 적용)에", { skip: read
     assert.deepEqual(ok(await live.listMessages(dbFor(Y), room), "Y(멤버 아님) 대화"), [], "멤버 아니면 0줄");
     const email = ok(await live.sendChat(dbFor(C), room, "메일은 runner@example.com 이에요"), "C 이메일");
     assert.deepEqual(email.maskKinds, ["email"]);
+    // 안 읽은 수: A 는 아직 안 읽음(B 번호 말 + C 이메일 말), C 는 읽음 표시 뒤 0
+    const aRooms = ok(await live.listMyRooms(dbFor(A), A), "A 방");
+    assert.equal((await live.listUnreadCounts(dbFor(A), A, aRooms)).get(room), 2, "A: 남이 보낸 2개");
     ok(await live.touchRoom(dbFor(C), room), "읽음");
+    const cRooms = ok(await live.listMyRooms(dbFor(C), C), "C 방");
+    assert.equal((await live.listUnreadCounts(dbFor(C), C, cRooms)).get(room), 0, "C: 읽은 뒤 0");
     await ageMessages();
   });
 
@@ -264,9 +271,16 @@ test("lib/live + lib/auth 를 진짜 SQL(두 migration 적용)에", { skip: read
 
   let meetup;
   await t.test("러닝 온도: 정모 열기 → 참석 → 출석 확인(+0.2 · 연 사람 +0.3 · 노쇼 −1.0) → 칭찬(+0.1, 한 번) → 이의 신청 1번", async () => {
-    await pg.query("insert into public.meet_places(id, source, source_ref, name, category, lat, lon, region_code, verified_by) values ('00000000-0000-4000-8000-00000000aa01', 'admin', 'live-park', '시험 망원공원', 'park', 37.55, 126.9, '서울 마포구', 'admin')");
-    const places = ok(await live.listMeetPlaces(dbFor(A), { regionCode: "서울 마포구" }), "장소");
-    assert.equal(places[0].name, "시험 망원공원");
+    // 정모 열기 장소 = 사이트 장소 목록의 id 로 서버 장소 찾기(씨앗 파일이 없으면 같은 모양으로 한 곳 넣음).
+    if (!existsSync(`${V24}/20261207100500_v24_meet_places_seed.sql`)) {
+      await pg.query("insert into public.meet_places(source, source_ref, name, category, lat, lon, region_code, verified_by) values ('robom', 'mangwon-hangang', '망원한강공원', 'riverside', 37.5546, 126.8956, '서울 마포구', 'admin')");
+    }
+    const found = ok(await live.resolvePlace(dbFor(A), "mangwon-hangang"), "망원한강공원 찾기");
+    assert.equal(found.name, "망원한강공원");
+    assert.equal(view.placeKindOf(found.category), "강변");
+    assert.equal(ok(await live.resolvePlace(dbFor(A), "no-such-place"), "없는 장소"), null);
+    assert.ok(ok(await live.listMeetPlaces(dbFor(A), { regionCode: "서울 마포구" }), "마포구 장소").some((place) => place.name === "망원한강공원"));
+    const places = [found];
     const tomorrow10 = new Date(Date.UTC(...(() => { const k = new Date(Date.now() + 9 * 3_600_000 + 86_400_000); return [k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate(), 1, 0]; })())).toISOString(); // 한국 내일 10:00
     no(await live.createMeetup(dbFor(T), { placeId: places[0].id, startsAt: tomorrow10, capacity: 10, title: "십대 정모" }), "MEET_AGE_REQUIRED", "T 정모");
     const made = ok(await live.createMeetup(dbFor(A), { placeId: places[0].id, startsAt: tomorrow10, capacity: 10, title: "토요일 한강 8K", distanceM: 8000, paceLabel: "6:30", beginnerWelcome: true }), "A 정모");
@@ -278,14 +292,18 @@ test("lib/live + lib/auth 를 진짜 SQL(두 migration 적용)에", { skip: read
     assert.equal(listed[0].mine, "going");
     assert.equal(listed[0].hostNickname, "시험방장");
     assert.equal(listed[0].goingCount, 4);
-    assert.equal(listed[0].place.name, "시험 망원공원");
-    assert.equal(view.toMeetView(listed[0]).livePlace.kind, "공원");
+    assert.equal(listed[0].place.name, "망원한강공원");
+    assert.equal(view.toMeetView(listed[0]).livePlace.kind, "강변");
     assert.equal(ok(await live.listMeetups(dbFor(B), { sido: "서울" }), "B 서울 정모").length, 1, "시·도 거르기(like '서울 %')");
     assert.deepEqual(ok(await live.listMeetups(dbFor(T), { regionCode: "서울 마포구" }), "T 정모 목록"), [], "만 19세 미만은 정모 목록 0");
     no(await live.leaveMeetup(dbFor(A), meetup), "HOST_USE_CANCEL", "연 사람 참석 취소");
     no(await live.confirmAttendance(dbFor(A), meetup, [B, C], [D]), "ATTENDANCE_TOO_EARLY", "출발 전 출석 확인");
+    assert.deepEqual(ok(await live.listRecentMeetups(dbFor(A), A), "출발 전 지난 정모"), [], "출발 전에는 출석 확인 칸 없음");
     await pg.exec(`alter table public.meetups disable trigger meetups_validate; update public.meetups set starts_at = now() - interval '2 hours' where id = '${meetup}'; alter table public.meetups enable trigger meetups_validate;`);
     no(await live.confirmAttendance(dbFor(A), meetup, [B], []), "ATTENDANCE_INCOMPLETE", "빠진 사람");
+    const toCheck = ok(await live.listRecentMeetups(dbFor(A), A), "A 지난 정모");
+    assert.deepEqual(toCheck.map((item) => [item.id, item.needsAttendance, item.canPraise]), [[meetup, true, false]], "연 사람: 출석 확인 칸");
+    assert.deepEqual(toCheck[0].members.filter((member) => !member.isHost && member.status === "going").map((member) => member.nickname).sort(), ["시험멤버B", "시험멤버C", "시험멤버D"]);
     const checked = ok(await live.confirmAttendance(dbFor(A), meetup, [B, C], [D]), "출석 확인");
     assert.deepEqual(checked, { attended: 3, noShow: 1, tempCounted: true });
     const members = ok(await live.listMeetupMembers(dbFor(B), meetup), "정모 멤버");
@@ -294,9 +312,13 @@ test("lib/live + lib/auth 를 진짜 SQL(두 migration 적용)에", { skip: read
     assert.deepEqual([A, B, C, D].map((uid) => temps.get(uid)), [36.8, 36.7, 36.7, 35.5]);
     const history = ok(await live.getMyTempHistory(dbFor(B)), "B 원장");
     assert.deepEqual(history.map((line) => [line.label, line.delta, line.appealable]), [["정모 참석", 0.2, false]]);
-    // 칭찬
+    // 칭찬(함께 뛴 사람 칸)
+    const toPraise = ok(await live.listRecentMeetups(dbFor(B), B), "B 지난 정모");
+    assert.deepEqual(toPraise.map((item) => [item.id, item.needsAttendance, item.canPraise]), [[meetup, false, true]]);
+    assert.deepEqual(toPraise[0].praisedIds, []);
     assert.equal(ok(await live.praiseRunner(dbFor(B), meetup, C, ["kind", "pace"]), "B→C 칭찬").tempCounted, true);
     no(await live.praiseRunner(dbFor(B), meetup, C, ["guide"]), "ALREADY_PRAISED", "B→C 또");
+    assert.deepEqual(ok(await live.listRecentMeetups(dbFor(B), B), "B 칭찬 뒤").at(0).praisedIds, [C], "칭찬한 사람은 칸에서 잠김");
     no(await live.praiseRunner(dbFor(B), meetup, D, ["kind"]), "PRAISE_NOT_ALLOWED", "노쇼한 사람 칭찬");
     assert.equal(ok(await live.getRunningTemps(dbFor(B), [C]), "C 온도").get(C), 36.8);
     // 노쇼 이의 신청 1번
@@ -353,6 +375,18 @@ test("lib/live + lib/auth 를 진짜 SQL(두 migration 적용)에", { skip: read
     assert.ok(Date.parse(closing.closeAt) > Date.now() + 6 * 86_400_000);
     assert.equal(ok(await live.scheduleRoomClose(dbFor(C), room, true), "예고 취소").closeAt, null);
     await ageMessages();
+  });
+
+  await t.test("장소 추가 요청: 공공장소 종류 · 연락처 안 됨 · 열린 요청 3개까지 · 19세 미만 막힘", async (st) => {
+    if (!meta.has("request_meet_place")) return st.skip("request_meet_place 없음(migration 전)");
+    const base = { kind: "둘레길", lat: 37.567, lon: 126.91, regionCode: "서울 마포구", note: "입구 광장" };
+    no(await live.requestMeetPlace(dbFor(T), { ...base, name: "십대 요청" }), "MEET_AGE_REQUIRED", "T 요청");
+    no(await live.requestMeetPlace(dbFor(B), { ...base, name: "성미산 둘레길", note: "010-1234-5678 로 연락" }), "PLACE_REQUEST_CONTACT", "연락처 메모");
+    for (const name of ["성미산 둘레길", "와우산 언덕길", "매봉산 산책로"]) ok(await live.requestMeetPlace(dbFor(B), { ...base, name }), `요청 ${name}`);
+    assert.equal(no(await live.requestMeetPlace(dbFor(B), { ...base, name: "네 번째 장소" }), "PLACE_REQUEST_LIMIT", "열린 요청 4번째").text, "장소 요청 한도 · 열린 3개 · 하루 5개");
+    ok(await live.requestMeetPlace(dbFor(C), { ...base, kind: "언덕", name: "노고산 언덕", sourceUrl: "https://map.naver.com/p/entry/place/1" }), "C 언덕 요청(지도 링크)");
+    const rows = (await pg.query("select name, category, status from public.meet_place_requests order by created_at")).rows;
+    assert.deepEqual(rows.map((row) => [row.name, row.category, row.status]), [["성미산 둘레길", "trail", "PENDING"], ["와우산 언덕길", "trail", "PENDING"], ["매봉산 산책로", "trail", "PENDING"], ["노고산 언덕", "hill", "PENDING"]]);
   });
 
   await t.test("신고: 서로 다른 3명이 신고하면 그 말이 가려짐 · 사람 신고 · 차단", async () => {

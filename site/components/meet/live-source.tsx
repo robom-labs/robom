@@ -4,13 +4,13 @@
 import { useState } from "react";
 import { Modal, buttonClass, toast } from "@/components/ui";
 import type { Meet, Room } from "@/data/meet-preview";
-import { appealSanction, confirmMeetBirthday, joinMeetup, leaveMeetup, setBirthYearOnce } from "@/lib/live";
+import { appealSanction, appealTempChange, confirmMeetBirthday, joinMeetup, leaveMeetup, setBirthYearOnce, type LiveDb } from "@/lib/live";
 import { colorOf, toMeetView, toRoomView, toTempLines, type LiveMeet, type LiveRoomView } from "@/lib/live/view";
 import type { Runner } from "@/data/meet-preview";
 import { setLiveRunners, type PreviewState } from "./parts";
 import type { LiveMeetState } from "./live";
 
-export type WhyLine = { key: string; date: string; label: string; note?: string; applied: number };
+export type WhyLine = { key: string; date: string; label: string; note?: string; applied: number; ledgerId?: number; appealable?: boolean };
 
 export type MeetSource = {
   live: boolean;
@@ -48,7 +48,7 @@ export function liveState(live: LiveMeetState): PreviewState {
 
 export function liveRoomViews(live: LiveMeetState, meets: LiveMeet[]): { mine: LiveRoomView[]; all: LiveRoomView[] } {
   const nextIn = (roomId: string) => meets.find((meet) => meet.room === roomId)?.id;
-  const mine = live.myRooms.map((room) => toRoomView(room, { meetId: nextIn(room.id), leaderName: room.role === "leader" ? live.me.nickname : null }));
+  const mine = live.myRooms.map((room) => toRoomView(room, { meetId: nextIn(room.id), leaderName: room.role === "leader" ? live.me.nickname : null, unread: live.unread.get(room.id) ?? 0 }));
   const mineIds = new Set(mine.map((room) => room.id));
   const others = live.rooms.filter((room) => !mineIds.has(room.id)).map((room) => toRoomView(room, { meetId: nextIn(room.id), leaderName: room.ownerId === live.me.id ? live.me.nickname : null }));
   return { mine, all: [...mine, ...others] };
@@ -75,9 +75,9 @@ export function liveMeetSource(live: LiveMeetState, extraRunners: { nickname: st
     nation,
     defaultId: local[0]?.id ?? near[0]?.id ?? nation[0]?.id ?? null,
     myRooms: rooms.mine,
-    unread: 0,
+    unread: rooms.mine.reduce((sum, room) => sum + room.unread, 0),
     me: { name: live.me.nickname, area: live.me.label, meets: null, temp: elig?.temp ?? 36.5 },
-    why: toTempLines(live.tempLines).slice(0, 5).map((line) => ({ key: String(line.id), date: line.date, label: line.label, note: line.note, applied: line.applied })),
+    why: toTempLines(live.tempLines).slice(0, 5).map((line) => ({ key: String(line.id), date: line.date, label: line.label, note: line.note, applied: line.applied, ledgerId: line.id, appealable: line.appealable })),
     findMeet: (id) => meets.find((meet) => meet.id === id),
     findRoom: (id) => rooms.all.find((room) => room.id === id),
     allRooms: rooms.all,
@@ -198,6 +198,40 @@ export function LiveAppeal({ live, open, onClose }: { live: LiveMeetState; open:
           <button type="button" className="ui-btn ui-btn--primary ui-btn--lg" disabled={busy || body.trim().length < 10} onClick={() => void submit()}>{busy ? "보내는 중" : "보내기"}</button>
         </div>
       </div>
+    </Modal>
+  );
+}
+
+/** 러닝 온도 내림 이의 신청(내리는 줄마다 1번, 10자 이상). 모임 "왜 바뀌었나"와 내 정보에서 같이 쓴다. */
+export function TempAppeal({ db, line, onClose, onDone }: { db: LiveDb; line: { ledgerId: number; label: string; date: string; applied: number } | null; onClose: () => void; onDone: () => void | Promise<void> }) {
+  const [body, setBody] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const submit = async () => {
+    if (!line) return;
+    setBusy(true);
+    const result = await appealTempChange(db, line.ledgerId, body);
+    setBusy(false);
+    if (!result.ok) { setError(result.error.text); return; }
+    toast("이의 신청 · 7일 안 결과 알림");
+    setBody("");
+    onClose();
+    await onDone();
+  };
+  return (
+    <Modal open={Boolean(line)} onClose={onClose} title="온도 이의 신청 · 1번" labelledBy="mt-tappeal-title">
+      {line && (
+        <div className="mc-rep">
+          <p className="mc-limit-to"><b>{line.label}</b> · {Number(line.date.slice(5, 7))}월 {Number(line.date.slice(8, 10))}일 · <span className="num">−{Math.abs(line.applied).toFixed(1)}°</span></p>
+          <label className="ui-label" htmlFor="mt-tappeal-body">이유 · 10자 이상 <small>{body.length}/1000</small></label>
+          <textarea id="mt-tappeal-body" className="ui-textarea" rows={4} maxLength={1000} value={body} onChange={(event) => { setBody(event.target.value); setError(""); }} />
+          {error && <p className="mt-create-block" role="alert">{error}</p>}
+          <div className="mc-rep-acts">
+            <button type="button" className={buttonClass({ size: "lg" })} onClick={onClose}>취소</button>
+            <button type="button" className="ui-btn ui-btn--primary ui-btn--lg" disabled={busy || body.trim().length < 10} onClick={() => void submit()}>{busy ? "보내는 중" : "보내기"}</button>
+          </div>
+        </div>
+      )}
     </Modal>
   );
 }

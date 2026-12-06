@@ -524,9 +524,20 @@ test("정모 장소: 로봄 장소 id(source_ref)로 서버 장소 찾기 · 없
   assert.equal((await live.resolvePlace(db, "mangwon-hangang")).data.id, "p1");
   assert.deepEqual(fromCalls(client, "meet_places")[0].filters, [["eq", "source", "robom"], ["eq", "source_ref", "mangwon-hangang"], ["eq", "status", "ACTIVE"]]);
   assert.equal((await live.resolvePlace(db, "nowhere")).data, null);
-  assert.equal((await live.requestMeetPlace(db, { name: "a", regionCode: null })).error.text, "장소 이름 2~60자");
-  assert.deepEqual((await live.requestMeetPlace(db, { name: " 성미산 둘레길 ", regionCode: "서울 마포구", note: "입구 공영주차장 앞" })).data, { requestId: "req-1" });
-  assert.deepEqual(rpcCall(client, "request_meet_place").args, { p_name: "성미산 둘레길", p_region_code: "서울 마포구", p_note: "입구 공영주차장 앞", p_place_ref: null });
+  const base = { name: " 성미산 둘레길 ", kind: "둘레길", lat: 37.567, lon: 126.91, regionCode: "서울 마포구", note: "입구 공영주차장 앞" };
+  assert.equal((await live.requestMeetPlace(db, { ...base, name: "a" })).error.text, "장소 이름 2~60자");
+  assert.equal((await live.requestMeetPlace(db, { ...base, kind: "아파트" })).error.code, "PLACE_CATEGORY_NOT_ALLOWED");
+  assert.equal((await live.requestMeetPlace(db, { ...base, sourceUrl: "http://map.naver.com/x" })).error.text, "지도 링크 https 만");
+  assert.equal((await live.requestMeetPlace(db, { ...base, lat: 10 })).error.text, "위치 확인");
+  assert.equal(client.calls.filter((call) => call.rpc).length, 0, "검사에서 막히면 서버를 안 부름");
+  assert.deepEqual((await live.requestMeetPlace(db, { ...base, sourceUrl: "https://map.naver.com/p/entry/place/123" })).data, { requestId: "req-1" });
+  assert.deepEqual(rpcCall(client, "request_meet_place").args, { p_name: "성미산 둘레길", p_category: "trail", p_lat: 37.567, p_lon: 126.91, p_region_code: "서울 마포구", p_note: "입구 공영주차장 앞", p_source_url: "https://map.naver.com/p/entry/place/123" });
+  for (const [kind, category] of [["언덕", "hill"], ["해변", "beach"], ["실내", "indoor"]]) assert.equal(live.PLACE_KIND_CATEGORY[kind], category);
+  const contact = fakeClient({ rpc: { request_meet_place: serverFail("PLACE_REQUEST_CONTACT", "연락처·링크·주소 없이") } });
+  assert.equal((await live.requestMeetPlace(contact.db, base)).error.text, "연락처·링크·주소 없이");
+  const limit = fakeClient({ rpc: { request_meet_place: serverFail("PLACE_REQUEST_LIMIT", "장소 요청 한도") } });
+  assert.equal((await live.requestMeetPlace(limit.db, base)).error.text, "장소 요청 한도 · 열린 3개 · 하루 5개");
+  assert.deepEqual(["hill", "beach", "indoor"].map(view.placeKindOf), ["언덕", "해변", "실내"]);
 });
 
 test("안 읽은 수: 방마다 마지막 읽은 뒤 남의 말(99까지), 읽은 적 없으면 전부", async () => {

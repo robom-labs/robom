@@ -45,7 +45,7 @@ export const LIVE_RPC = {
   reportContent: "submit_report",
   appealSanction: "appeal_sanction",
   appealTemp: "appeal_temp_change",
-  /** 정모 장소 추가 요청(로봄 장소 목록에 없을 때). 서버 함수는 migration 담당이 더하는 중 — 이름·인자는 LIVE_WIRING_NOTES §9. */
+  /** 정모 장소 추가 요청(로봄 장소 목록에 없을 때). */
   requestPlace: "request_meet_place",
 } as const;
 
@@ -594,13 +594,25 @@ export async function resolvePlace(db: LiveDb, placeRef: string): Promise<LiveRe
   return done(await db.query<Row>(LIVE_TABLE.meetPlaces, { select: "id,name,category,lat,lon,region_code", filters: [{ col: "source", op: "eq", value: "robom" }, { col: "source_ref", op: "eq", value: placeRef }, { col: "status", op: "eq", value: "ACTIVE" }], limit: 1 }), (rows) => ((rows ?? [])[0] ? toPlace(rows![0]) : null));
 }
 
-export type PlaceRequestInput = { name: string; regionCode: string | null; note?: string; placeRef?: string | null };
-/** 목록에 없는 장소 추가 요청(운영자가 공식 출처로 확인한 뒤 넣음). 이름 2~60자 · 메모 300자. 공공장소만 받는다. */
+/** 사이트 장소 종류 → 서버 정모 장소 종류(meet_place_categories, 씨앗 gen_meet_places_seed.mjs 와 같은 짝). */
+export const PLACE_KIND_CATEGORY: Record<string, string> = { 강변: "riverside", 공원: "park", 호수: "lake", 운동장: "track", 둘레길: "trail", 숲길: "trail", 언덕: "hill", 해변: "beach", 실내: "indoor" };
+
+export type PlaceRequestInput = { name: string; kind: string; lat: number; lon: number; regionCode: string | null; note?: string; sourceUrl?: string | null };
+/**
+ * 목록에 없는 공공장소 추가 요청(운영자가 확인 뒤 정모 장소로 넣음 · 결과는 알림). 서버 request_meet_place:
+ * 이름 2~60자 · 메모 300자 · 연락처·링크·주소 안 됨 · 열린 요청 3개 · 하루 5개. 지도 링크는 https 만.
+ */
 export async function requestMeetPlace(db: LiveDb, input: PlaceRequestInput): Promise<LiveResult<{ requestId: string }>> {
   const name = input.name.trim();
+  const note = (input.note ?? "").trim();
+  const url = (input.sourceUrl ?? "").trim();
   if (name.length < 2 || name.length > 60) return invalid("장소 이름 2~60자");
-  if ((input.note ?? "").length > 300) return invalid("메모 300자까지");
-  return done(await db.rpc<string>(LIVE_RPC.requestPlace, { p_name: name, p_region_code: input.regionCode, p_note: (input.note ?? "").trim(), p_place_ref: input.placeRef ?? null }), (id) => ({ requestId: String(id) }));
+  if (note.length > 300) return invalid("메모 300자까지");
+  const category = PLACE_KIND_CATEGORY[input.kind];
+  if (!category) return fail({ code: "PLACE_CATEGORY_NOT_ALLOWED", text: "공공장소 종류만" });
+  if (url && !/^https:\/\/[^/@\s]+([/?#]\S*)?$/.test(url)) return invalid("지도 링크 https 만");
+  if (!(input.lat >= 33 && input.lat <= 39 && input.lon >= 124 && input.lon <= 132)) return invalid("위치 확인");
+  return done(await db.rpc<string>(LIVE_RPC.requestPlace, { p_name: name, p_category: category, p_lat: input.lat, p_lon: input.lon, p_region_code: input.regionCode, p_note: note, p_source_url: url || null }), (id) => ({ requestId: String(id) }));
 }
 
 // ── 안 읽은 톡 수 ──

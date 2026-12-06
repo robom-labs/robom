@@ -128,3 +128,29 @@ html[data-member="1"] .mb-preview[data-swap] { visibility: hidden; }
 .mb-goalline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin: -6px 0 16px; color: var(--sub); font-size: 14px; font-weight: 700; }
 .mb-goalline b { color: var(--ink); }
 .mb-goalline a { color: var(--coral-ink); font-size: 13px; }
+.mb-temp-now { margin: 10px 0 4px; }
+.mb-why { display: inline-flex; align-items: center; min-height: 36px; padding: 0; border: 0; background: none; color: #a8500a; font-size: 13px; font-weight: 900; cursor: pointer; }
+.mb-whyl { margin: 4px 0 8px; padding: 4px 12px; border-radius: 12px; background: #fffaf4; list-style: none; }
+.mb-whyl li { display: flex; align-items: center; gap: 10px; min-height: 36px; border-top: 1px solid #f6ebdf; font-size: 13px; font-weight: 700; color: #4c5a6e; }
+.mb-whyl li:first-child { border-top: 0; }
+.mb-whyl li > span { flex: 1 1 auto; min-width: 0; }
+.mb-whyl b { flex: none; font-size: 16px; }
+.mb-whyl b[data-dir="up"] { color: #0a6a3c; }
+.mb-whyl b[data-dir="down"] { color: #c2321a; }
+.mb-why-ap { flex: none; min-height: 32px; padding: 0 8px; border: 0; background: none; color: var(--coral-ink); font-size: 12px; font-weight: 900; text-decoration: underline; cursor: pointer; }
+/* 러닝 온도 알약(모임 화면 meet.css 와 같은 모양 · 내 정보 회원 칸에서 씀) */
+.mb-temp .mt-temp { display: inline-flex; align-items: center; gap: 3px; min-height: 22px; padding: 0 8px 0 6px; border-radius: 999px; background: #fff1e2; color: #a2420a; font-size: 12.5px; white-space: nowrap; flex: none; }
+.mb-temp .mt-temp .num { font-size: 14px; }
+.mb-temp .mt-temp svg { color: #e8710e; }
+.mb-temp .mt-temp--big { gap: 8px; min-height: 0; padding: 0; background: none; font-size: 15px; font-weight: 900; color: #8f3a07; }
+.mb-temp .mt-temp--big .num { font-size: 38px; color: #c2560c; }
+.mb-temp .mt-temp-lb { margin-right: auto; }
+.mb-temp .mt-temp[data-band="blue"] { background: #e9f0ff; color: #234a9e; }
+.mb-temp .mt-temp[data-band="blue"] svg { color: #2c5bd6; }
+.mb-temp .mt-temp[data-band="green"] { background: var(--green-tint); color: var(--green-ink); }
+.mb-temp .mt-temp[data-band="green"] svg { color: #12985a; }
+.mb-temp .mt-temp[data-band="coral"] { background: var(--coral-tint); color: var(--coral-ink); }
+.mb-temp .mt-temp[data-band="coral"] svg { color: var(--coral-strong); }
+.mb-temp .mt-temp-word { margin-left: 3px; font-size: 12px; font-weight: 900; }
+.mb-temp .mt-temp--big[data-band] { background: none; }
+.mb-temp .mt-temp--big .mt-temp-word { font-size: 14px; }
