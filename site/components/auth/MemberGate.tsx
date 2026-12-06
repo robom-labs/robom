@@ -11,11 +11,12 @@ import { Button, Card, Chip, EmptyState, PageHeader, buttonClass } from "@/compo
 import { DEFAULT_ANSWERS, GOALS, WEEKDAYS, buildPreviewPlan, kstToday, normalizeAnswers, orderedPicks, planJson, type PlanPick } from "@/data/welcome-plan";
 import { getAuthBackend, saveFirstPlan, welcomeDraftKey, type MemberToday as MemberData } from "@/lib/auth";
 import { INSTALL_QR_SRC } from "@/lib/site";
+import { adoptRegion } from "@/lib/region-store";
 import { LiveMeetProvider, useLiveDb } from "@/components/meet/live";
 import { MemberGoals } from "./MemberGoals";
 import { MemberTemp } from "./MemberTemp";
-import { MemberTodayScore } from "./MemberTodayScore";
 import { useMemberView } from "./member";
+import { MemberTodaySlotsContext } from "./member-today-slots";
 
 /** 회원이면 내 자료로 바꾸는 화면. 여기 없는 화면(훈련법·설정)은 원래 내용을 그대로 두고 미리 보기 띠만 사라진다. */
 const SWAP: readonly NavKey[] = ["today", "log", "plan", "me", "meet"];
@@ -63,9 +64,9 @@ function PlanPicker({ userId, quiz }: { userId: string | null; quiz: unknown }) 
   );
 }
 
-/** 오늘 첫 방문(LAYOUT_MAP §1 "첫 방문" · 보드 PcTodayFirst). PC: 머리줄 → 왼쪽 2/3(L1 오늘 할 일 · L2 이번 주/플랜 고르기 · L3 첫 배지)
- *  + 오른쪽 1/3(러닝 점수 · 처음 할 일 · 휴대폰). 예시 숫자 없이 내 자료와 진짜 예보만 쓴다. */
-export function MemberTodayView({ data }: { data: MemberData }) {
+/** 오늘 첫 방문(§4-17 · 보드 PcTodayFirst). 위 띠(비 한 줄 · 답 문장 · 큰 점수 · 24시간 띠)는 오늘 화면 그대로(TodayScreen),
+ *  왼쪽(L1 오늘 할 일 · L2 이번 주/플랜 고르기 · L3 첫 배지)과 오른쪽 아래(처음 할 일 · 휴대폰)만 여기서. 예시 숫자 없이 내 자료와 진짜 예보만. */
+function memberTodaySlots(data: MemberData) {
   const sessions = sessionsOf(data);
   // 가입 질문 답(§15-3): 목표 · 주 몇 번 · 요일을 첫 방문에 한 줄로(플랜 고르기 순서도 이 답으로 정해진다).
   const quiz = data.state.quiz ? normalizeAnswers(data.state.quiz) : null;
@@ -77,18 +78,14 @@ export function MemberTodayView({ data }: { data: MemberData }) {
     const date = new Date(Date.parse(`${today}T00:00:00Z`) + offset * 86_400_000).toISOString().slice(0, 10);
     return { date, day: (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7, session: sessions.find((item) => item.date === date) ?? null };
   });
+  // 앱 로그인은 앱이 나온 뒤에 할 수 있어 처음 할 일에서 뺐다(휴대폰 카드에 "앱 준비 중").
   const checklist = [
     { done: Boolean(data.plan), label: "첫 플랜 고르기", href: "#plan-pick" },
-    { done: false, label: "휴대폰 앱에서 같은 계정으로 로그인", href: "/welcome/app/" },
     { done: false, label: "첫 달리기 기록", href: "/train/" },
   ];
-  return (
-    <>
-      <PageHeader title="오늘" />
-      <p className="mb-hello" role="status"><b>반가워요, {data.nickname ?? "러너"}님.</b> {data.regionLabel ? `내 동네 ${data.regionLabel} 기준` : "동네 고르면 그 동네 날씨로"}</p>
-      {goals && <p className="mb-goalline">내 목표 <b>{goals}</b><a href="/me/">바꾸기</a></p>}
-      <div className="grid mb-today">
-        <div className="col-8 col-md-12 mb-stack">
+  const left = (
+        <>
+          {goals && <p className="mb-goalline">내 목표 <b>{goals}</b><a href="/me/">바꾸기</a></p>}
           <Card as="section" className="mb-first" aria-labelledby="mb-first-h">
             {data.plan && next ? (
               <>
@@ -104,7 +101,7 @@ export function MemberTodayView({ data }: { data: MemberData }) {
               </>
             )}
             <div className="mb-actions">
-              <AppLink className={buttonClass({ variant: "primary" })}>앱에서 {isToday || !data.plan ? "첫 달리기" : "달리기"}<IconArrowRight size={18} /></AppLink>
+              <AppLink className={buttonClass({ variant: "secondary" })}>앱에서 {isToday || !data.plan ? "첫 달리기" : "달리기"}<IconArrowRight size={18} /></AppLink>
               <small>타이머 · 목소리 코치는 휴대폰 앱 · 앱 준비 중</small>
             </div>
           </Card>
@@ -132,11 +129,12 @@ export function MemberTodayView({ data }: { data: MemberData }) {
             <span className="mb-badge-ic" aria-hidden="true"><IconCheck size={18} strokeWidth={2.6} /></span>
             <div><h2 className="ui-card-title" id="mb-badge-h">첫 달리기 배지</h2><p className="mb-detail">1km만 달려도 받음 · 레벨·기록은 첫 달리기 뒤</p></div>
           </Card>
-        </div>
-        <div className="col-4 col-md-12 mb-stack">
-          <Card as="section"><MemberTodayScore /></Card>
+        </>
+  );
+  const right = (
+        <>
           <Card as="section" aria-labelledby="mb-check-h">
-            <h2 className="ui-card-title" id="mb-check-h">처음 할 일 <small className="ui-meta">{checklist.filter((item) => item.done).length}/3</small></h2>
+            <h2 className="ui-card-title" id="mb-check-h">처음 할 일 <small className="ui-meta">{checklist.filter((item) => item.done).length}/{checklist.length}</small></h2>
             <ul className="mb-check">
               {checklist.map((item) => (
                 <li key={item.label} data-done={item.done || undefined}>
@@ -151,10 +149,9 @@ export function MemberTodayView({ data }: { data: MemberData }) {
             <img src={INSTALL_QR_SRC} alt="" width={72} height={72} />
             <div><h2 className="ui-card-title" id="mb-phone-h">휴대폰 앱</h2><p className="mb-detail">같은 계정 · 앱 준비 중</p></div>
           </Card>
-        </div>
-      </div>
-    </>
+        </>
   );
+  return { left, right };
 }
 
 function MemberEmpty({ page, data }: { page: NavKey; data: MemberData }) {
@@ -210,8 +207,14 @@ export function MemberGate({ page, children }: { page: NavKey; children: React.R
 
   useEffect(() => {
     if (view.status === "incomplete") window.location.replace(view.redirect);
+    // 이 브라우저에서 동네를 안 골랐으면 가입 때 고른 내 동네로(§1-3 "기본은 늘 내 동네").
+    if (view.status === "member") adoptRegion(view.data.regionLabel);
   }, [view]);
 
+  if (view.status === "member" && page === "today") {
+    // 오늘은 화면 틀(위 띠·오른쪽 옷차림·날씨)을 그대로 두고 회원 칸만 넣는다(§4-17).
+    return <div key="member" className="mb-view" data-page={page}><MemberTodaySlotsContext.Provider value={memberTodaySlots(view.data)}>{children}</MemberTodaySlotsContext.Provider></div>;
+  }
   // 16단계: 서버 값이 있는 빌드의 회원은 모임·톡방을 진짜 자료로(같은 화면, 미리 보기 띠·예시 자료 없음).
   if (view.status === "member" && page === "meet" && liveDb && view.data.userId) {
     return (
@@ -224,7 +227,7 @@ export function MemberGate({ page, children }: { page: NavKey; children: React.R
     return <div key="member-wait" className="mb-view" data-page={page}><PageHeader title="모임" /><p className="mb-hello" role="status">불러오는 중</p></div>;
   }
   if (view.status === "member" && SWAP.includes(page)) {
-    return <div key="member" className="mb-view" data-page={page}>{page === "today" ? <MemberTodayView data={view.data} /> : <MemberEmpty page={page} data={view.data} />}</div>;
+    return <div key="member" className="mb-view" data-page={page}><MemberEmpty page={page} data={view.data} /></div>;
   }
   // 손님 또는 확인 중: 미리 보기. 이 브라우저에 세션 표시가 있으면 확인이 끝날 때까지 예시 자료를 가린다(CSS .mb-preview).
   return <div key="preview" className="mb-preview" data-swap={SWAP.includes(page) || undefined}>{children}</div>;

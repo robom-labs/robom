@@ -97,13 +97,18 @@ test("고객센터: 찾기·많이 찾는 말·분류·문의하기(메일 주�
   assert.doesNotMatch(faq, /프리미엄 10개|프리미엄 2개|무제한/);
   assert.equal(primaries(html), 1, "코랄 문의하기 하나");
   for (const word of FORBIDDEN) assert.ok(!html.includes(word), `help: ${word}`);
+  // 환불 카드: §2-1 "48시간" 길 없음, 7일 · 3영업일만.
+  assert.ok(!html.includes("48시간"), "help: 48시간 문구 없음");
+  assert.ok(html.includes("결제 후 7일 안") && html.includes("3영업일 안 처리"), "help: 7일 전액 · 3영업일");
 });
 
-test("환불·계정 지우기: 짧은 안내 + 최종 문구 검토 중", async () => {
+test("환불·계정 지우기: 약관·처리방침과 같은 숫자(7일 전액 · 3영업일 · 보통 15분 안 삭제)", async () => {
   const refund = await page("/refund/");
-  for (const text of ["7일", "전액 환불", "최종 문구 검토 중"]) assert.ok(refund.includes(text), `refund: ${text}`);
+  for (const text of ["7일", "전액 환불", "3영업일 안", "지금 결제 없음"]) assert.ok(refund.includes(text), `refund: ${text}`);
+  for (const old of ["48시간", "최종 문구 검토 중"]) assert.ok(!refund.includes(old), `refund 옛 말: ${old}`);
   const remove = await page("/account/delete/");
-  for (const text of ["계정 지우기", "최종 문구 검토 중", "30일", "hello.robom@gmail.com"]) assert.ok(remove.includes(text), `account/delete: ${text}`);
+  for (const text of ["계정 지우기", "보통 15분 안 삭제", "되살리기 없음", 'href="/settings/"', "hello.robom@gmail.com"]) assert.ok(remove.includes(text), `account/delete: ${text}`);
+  for (const old of ["30일 보관", "되돌리기", "최종 문구 검토 중"]) assert.ok(!remove.includes(old), `account/delete 옛 말: ${old}`);
 });
 
 test("없는 주소: 찾기, 뒤로, 오늘로 가기(코랄), 대회", async () => {

@@ -6,7 +6,7 @@ import { IconCalendar, IconCheck, IconChevronRight, IconPhone, IconPlan } from "
 import { AppLink, NoticeButton, OverlayButton } from "@/components/shell";
 import { A, Button, Card, Chip, DistanceChip, LockedValue, PageHeader, PremiumChip, buttonClass, toast } from "@/components/ui";
 import {
-  ACTIVE_PLANS, COACH, PREVIEW_ANSWERS, recommendFor, DAY_NAMES, GYM_MOVES, KIND_FEEL, KIND_NAME, KIND_HR, KIND_TONE, MY_PACES, PAST_MOVES, PAST_SKIPS, PHASES, PLAN_NOW_WEEK, PLAN_START, PLAN_TODAY, PLAN_WEEKS, SESSIONS, WEEK_KEY,
+  ACTIVE_PLANS, COACH, PREVIEW_ANSWERS, recommendFor, DAY_NAMES, GYM_MOVES, KIND_FEEL, KIND_NAME, KIND_HR, KIND_TONE, MY_PACES, PAST_MOVES, PAST_SKIPS, PHASES, PLAN_NOW_WEEK, PLAN_START, PLAN_TODAY, PLAN_TODAY_DAY, PLAN_WEEKS, SESSIONS, WEEK_KEY,
   amountOf, gymAt, gymStage, mmss, phaseOf, segmentsOf, sessionKey, titleOf, type ActiveKey, type PlanSession,
 } from "@/data/plan";
 import { addDays, goalTitles, makePlan, shortDate } from "@/data/plan-maker";
@@ -52,7 +52,7 @@ export function PlanScreen() {
 
 function ActivePlan() {
   const [active, setActive] = useState<ActiveKey>("run");
-  const [sel, setSel] = useState<Sel>({ week: PLAN_NOW_WEEK, day: 5 });
+  const [sel, setSel] = useState<Sel>({ week: PLAN_NOW_WEEK, day: PLAN_TODAY_DAY });
   const [chartWeek, setChartWeek] = useState<number>(PLAN_NOW_WEEK);
   const [moves, setMoves] = useState<Record<string, number>>({});
   const [skips, setSkips] = useState<ReadonlySet<string>>(() => new Set(PAST_SKIPS));
@@ -60,7 +60,7 @@ function ActivePlan() {
 
   const placed = useMemo(() => place(moves, skips), [moves, skips]);
   const at = (week: number, day: number) => placed.find((item) => item.week === week && item.at === day);
-  const todaySession = at(PLAN_NOW_WEEK, 5);
+  const todaySession = at(PLAN_NOW_WEEK, PLAN_TODAY_DAY);
   const doneList = placed.filter((item) => item.done);
   const weekSum = (week: number, keep: (item: Placed) => boolean) => placed.filter((item) => item.week === week && keep(item)).reduce((sum, item) => sum + item.km, 0);
 
@@ -68,7 +68,7 @@ function ActivePlan() {
   const pickPlan = (key: ActiveKey) => {
     setActive(key);
     if (key === "gym") select(PLAN_NOW_WEEK + 1, 0);
-    if (key === "run") select(PLAN_NOW_WEEK, 5);
+    if (key === "run") select(PLAN_NOW_WEEK, PLAN_TODAY_DAY);
   };
   const move = (session: Placed, day: number) => {
     const other = at(session.week, day);
@@ -187,7 +187,7 @@ function ActiveCard({ planKey, active, onPick }: { planKey: ActiveKey; active: A
         <span className="plan-pc-top"><DistanceChip label={plan.tag} group={plan.tagGroup} /><span className="plan-pc-kind">{plan.kind}</span><Chip tone="green">진행 중</Chip></span>
         <span className="plan-pc-mid"><span><b className="plan-pc-name">{plan.name}</b><small>{plan.meta}</small></span><Ring now={PLAN_NOW_WEEK} total={PLAN_WEEKS} tone="blue" /></span>
         <span className="plan-pc-bar" aria-hidden="true">{Array.from({ length: PLAN_WEEKS }, (_, i) => <i key={i} data-pl-phase={phaseOf(i + 1).key} className={i + 1 < PLAN_NOW_WEEK ? "is-done" : i + 1 === PLAN_NOW_WEEK ? "is-now" : ""} />)}</span>
-        <span className="plan-pc-foot"><span>오늘 · <b>토 {previewRunner.plan.todaySession.name} {previewRunner.plan.todaySession.minutes}분</b></span><b>{plan.goal}</b></span>
+        <span className="plan-pc-foot"><span>오늘 · <b>{DAY_NAMES[PLAN_TODAY_DAY]} {previewRunner.plan.todaySession.name} {previewRunner.plan.todaySession.minutes}분</b></span><b>{plan.goal}</b></span>
       </button>
     );
   }

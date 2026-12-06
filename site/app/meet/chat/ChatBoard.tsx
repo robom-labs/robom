@@ -28,6 +28,11 @@ import {
 } from "@/lib/live";
 import { clockOf, toChatItems, type LiveRoomView } from "@/lib/live/view";
 import { PREMIUM_NOTIFY, PREMIUM_NOTIFY_MESSAGE, PREMIUM_OPEN } from "@/lib/site";
+import { PREVIEW_TODAY, isoPlus } from "@/lib/preview-clock";
+
+/** 방 닫기 예고: 미리 보기 오늘(lib/preview-clock)부터 7일 뒤. */
+const CLOSE_ON = isoPlus(PREVIEW_TODAY, 7);
+const CLOSE_DAY = `${+CLOSE_ON.slice(5, 7)}월 ${+CLOSE_ON.slice(8, 10)}일`;
 
 const PREVIEW_ME = "피리";
 const APP_ONLY = "새 앱 준비 중";
@@ -67,7 +72,8 @@ export function ChatBoard() {
   const [renderNow] = useState(() => Date.now());
   const [view, setView] = useState<"list" | "chat">("list");
   const [infoOpen, setInfoOpen] = useState(false);
-  const [readRooms, setReadRooms] = useState<Set<string>>(() => new Set([PREVIEW_JOINED_ROOMS[0]]));
+  // 처음엔 아무 방도 읽지 않은 상태(모임 머리줄과 같은 안 읽은 톡 수). 방을 누르면 읽음.
+  const [readRooms, setReadRooms] = useState<Set<string>>(() => new Set());
   const [sent, setSent] = useState<Record<string, ChatItem[]>>({});
   const [draft, setDraft] = useState("");
   const [reply, setReply] = useState<{ who: string; text: string } | null>(null);
@@ -409,7 +415,7 @@ export function ChatBoard() {
   const iAmMuted = live ? Boolean(myMember?.mutedUntil && Date.parse(myMember.mutedUntil) > renderNow) : room ? Boolean(muted[`${room.id}:${ME}`]) : false;
   const roomClosing = live ? Boolean(liveRoom?.closeAt) : room ? Boolean(closing[room.id]) : false;
   const dayWord = (at: number) => { const kst = new Date(at + 9 * 3_600_000); return `${kst.getUTCMonth() + 1}월 ${kst.getUTCDate()}일`; };
-  const closeDay = liveRoom?.closeAt ? dayWord(Date.parse(liveRoom.closeAt)) : "12월 12일";
+  const closeDay = liveRoom?.closeAt ? dayWord(Date.parse(liveRoom.closeAt)) : CLOSE_DAY;
 
   const renderItem = (item: ChatItem) => {
     if (item.k === "date") return <li key={item.id} className="mc-day"><span>{item.text}</span></li>;
@@ -910,12 +916,12 @@ export function ChatBoard() {
       <Modal open={closeAsk} onClose={() => setCloseAsk(false)} title="방 닫기 · 7일 예고" labelledBy="mc-close-title">
         <ul className="mc-leave">
           <li>멤버에게 7일 전 알림</li>
-          <li>7일 뒤 {live ? dayWord(renderNow + 7 * 86_400_000) : "12월 12일"} 닫힘 · 대화 보관 없음</li>
+          <li>7일 뒤 {live ? dayWord(renderNow + 7 * 86_400_000) : CLOSE_DAY} 닫힘 · 대화 보관 없음</li>
           <li>그 전까지 예고 취소 가능</li>
         </ul>
         <div className="mc-rep-acts">
           <button type="button" className={buttonClass({ size: "lg" })} onClick={() => setCloseAsk(false)}>취소</button>
-          <button type="button" className="ui-btn ui-btn--primary ui-btn--lg" onClick={() => { if (live && room) { void act(() => scheduleRoomClose(live.db, room.id), () => "방 닫기 예고 · 7일 뒤"); setCloseAsk(false); return; } if (room) { setClosing((prev) => ({ ...prev, [room.id]: true })); addSys(room.id, "방 닫기 예고 · 7일 뒤 12월 12일"); } setCloseAsk(false); }}>예고하기</button>
+          <button type="button" className="ui-btn ui-btn--primary ui-btn--lg" onClick={() => { if (live && room) { void act(() => scheduleRoomClose(live.db, room.id), () => "방 닫기 예고 · 7일 뒤"); setCloseAsk(false); return; } if (room) { setClosing((prev) => ({ ...prev, [room.id]: true })); addSys(room.id, `방 닫기 예고 · 7일 뒤 ${CLOSE_DAY}`); } setCloseAsk(false); }}>예고하기</button>
         </div>
       </Modal>
 

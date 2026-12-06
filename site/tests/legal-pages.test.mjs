@@ -1,0 +1,82 @@
+// 개인정보 처리방침 · 이용약관 · 위치기반서비스 이용약관(2판)의 렌더 결과와 약속 숫자를 검증한다.
+// 글은 data/legal.ts 하나(변호사 검토 초안 legal-drafts 와 같은 자료). 먼저 `npm run build` 가 돌아 있어야 한다.
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+import { LEGAL_DOCS, LEGAL_EMAIL, LEGAL_NUMBERS, LEGAL_VERSION, LOCATION_TERMS, PRIVACY, TERMS } from "../data/legal.ts";
+
+const workerPath = (path) => (path === "/" ? "/" : path.replace(/\/$/, ""));
+const workerUrl = new URL("../dist/server/index.js", import.meta.url);
+workerUrl.searchParams.set("test", `legal-${process.pid}-${Date.now()}`);
+const workerModule = import(workerUrl.href);
+
+async function render(routePath) {
+  const { default: worker } = await workerModule;
+  return worker.fetch(
+    new Request(`https://robom.kr${workerPath(routePath)}`, { headers: { accept: "text/html" } }),
+    { ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } },
+    { waitUntil() {}, passThroughOnException() {} },
+  );
+}
+const visible = (html) => html.replace(/<script(?![^>]*type="application\/ld\+json")[^>]*>[\s\S]*?<\/script>/g, "").replace(/<!-- -->/g, "");
+const page = async (path) => {
+  const response = await render(path);
+  assert.equal(response.status, 200, path);
+  return visible(await response.text());
+};
+
+test("법률 문서의 판·메일은 가입 동의(lib/auth/consents.ts)·사이트 값(lib/site.ts)과 같다", async () => {
+  const consents = await readFile(new URL("../lib/auth/consents.ts", import.meta.url), "utf8");
+  assert.match(consents, new RegExp(`CONSENT_VERSION = "${LEGAL_VERSION}"`));
+  const site = await readFile(new URL("../lib/site.ts", import.meta.url), "utf8");
+  assert.match(site, new RegExp(`SUPPORT_EMAIL = "${LEGAL_EMAIL.replace(/\./g, "\\.")}"`));
+  assert.match(consents, /LOCATION_TERMS_HREF = "\/terms\/location\/"/);
+  assert.equal(LOCATION_TERMS.path, "/terms/location/");
+  for (const doc of LEGAL_DOCS) {
+    const ids = doc.sections.map((section) => section.id);
+    assert.equal(new Set(ids).size, ids.length, `${doc.title}: 절 id 겹침 없음`);
+  }
+});
+
+test("개인정보 처리방침: 가입·탈퇴 15분·만 14세·모임 만 19세·연락처 가림 90일·기상청·네이버 지도", async () => {
+  const html = await page("/privacy/");
+  assert.match(html, /<h1[^>]*>개인정보처리방침<\/h1>/);
+  for (const text of [
+    "카카오", "네이버", "Google", `보통 ${LEGAL_NUMBERS.deleteMinutes}분 안`, `만 ${LEGAL_NUMBERS.signupAge}세 미만은 가입 불가`,
+    `만 ${LEGAL_NUMBERS.meetAge}세 이상만`, "자동으로 가려짐", `${LEGAL_NUMBERS.maskedOriginalDays}일 뒤 자동 삭제`, "운영자만",
+    "기상청 단기예보", "네이버 지도", "Supabase", "국외 이전", "robom-auth", "기기 위치 안 씀", "사람이 판단", `판 ${LEGAL_VERSION}`,
+    'href="/terms/location/"',
+  ]) assert.ok(html.includes(text), `privacy: ${text}`);
+  for (const old of ["회원가입, 로그인, 결제, 위치 추적, 광고 추적 기능이 없습니다", "sb-…-auth-token", "Open-Meteo에 직접"]) assert.ok(!html.includes(old), `privacy 옛 말: ${old}`);
+  // 변호사 검토 메모는 화면에 나오지 않는다(초안에만).
+  for (const section of PRIVACY.sections) for (const line of section.review ?? []) assert.ok(!html.includes(line), `review 메모 노출: ${line.slice(0, 20)}`);
+});
+
+test("이용약관: 1:1 없음 · 3명 · 러닝 온도 · 방장 · 제재 사다리 · 이의 신청 · 이모티콘 · 환불 7일/3영업일", async () => {
+  const html = await page("/terms/");
+  assert.match(html, /<h1[^>]*>이용약관<\/h1>/);
+  for (const text of [
+    "1:1 대화(개인 메시지·2명 방)는 없음", "만 19세 이상만", "3명", "7일 안", "36.5°에서 시작", "−1.0", "+0.2", "+0.6",
+    "공지 고정 1개", "사유 필수", "○○님이 내보냈어요", "경고", "영구", "최근 180일", "한 건마다 1번", "줄마다 1번",
+    "연속 3개까지", "로봄 이모티콘·캐릭터의 권리는 로봄에 있음", "05:00~22:00", "공공장소만",
+    "7일 안", "전액", "3영업일 안", "기상청", "네이버 지도", "만 14세 미만은 가입 불가",
+  ]) assert.ok(html.includes(text), `terms: ${text}`);
+  assert.ok(!html.includes("48시간"), "terms: 48시간 약속 없음");
+  for (const section of TERMS.sections) for (const line of section.review ?? []) assert.ok(!html.includes(line), `review 메모 노출: ${line.slice(0, 20)}`);
+});
+
+test("위치기반서비스 이용약관: 새 주소, 웹은 위치 안 씀, 앱 첫 기록 때 따로 동의, 검색 허용", async () => {
+  const response = await render("/terms/location/");
+  assert.equal(response.status, 200);
+  const raw = await response.text();
+  const html = visible(raw);
+  assert.match(html, /<h1[^>]*>위치기반서비스 이용약관<\/h1>/);
+  for (const text of ["웹(robom.kr)은 기기 위치를 쓰지 않음", "웹 가입에서 받지 않고", "따로 한 줄로 동의", "제공하지 않음", "6개월", "일시 중지"]) assert.ok(html.includes(text), `location: ${text}`);
+  assert.match(raw, /<link rel="canonical" href="https:\/\/robom\.kr\/terms\/location\/"/);
+  const { sitemapRoutes, prerenderRoutes } = await import("../scripts/site-routes.mjs");
+  assert.ok(sitemapRoutes.includes("/terms/location/") && prerenderRoutes.includes("/terms/location/"));
+});
+
+test("가입 화면 링크(약관·처리방침·위치 약관)가 모두 열린다", async () => {
+  for (const path of ["/terms/", "/privacy/", "/terms/location/"]) assert.equal((await render(path)).status, 200, path);
+});

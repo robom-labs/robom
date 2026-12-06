@@ -5,6 +5,7 @@ import { useMemo, useState, type MouseEvent } from "react";
 import { IconChevronDown, IconClock, IconClose, IconFilter, IconLock, IconPhone, IconPin, IconSearch } from "@/components/icons";
 import { AppLink, NoticeButton, OverlayButton } from "@/components/shell";
 import { A, buttonClass, Segmented, toast } from "@/components/ui";
+import { PREVIEW_WEEK_RUNS } from "@/lib/preview-story";
 import { previewRunner } from "@/data/preview-runner";
 import { useMemberView } from "@/components/auth/member";
 import { compose, minutesLabel } from "@/data/train-compose";
@@ -81,8 +82,6 @@ function TodayStrip() {
   const long = workoutById("long-run")!;
   const comp = compose(long, session.minutes);
   const week = previewRunner.week;
-  const planned = week.filter((day) => day.state !== "rest");
-  const done = week.filter((day) => day.state === "done").length;
   const [, month, date] = previewRunner.today.date.split("-").map(Number);
   return (
     <section className="tr-today" aria-labelledby="tr-today-title">
@@ -93,12 +92,12 @@ function TodayStrip() {
         <PlanBar comp={comp} />
       </div>
       <div className="tr-today-week">
-        <p className="tr-today-wk"><b>이번 주</b><span>{done}/{planned.length} 완료</span></p>
+        <p className="tr-today-wk"><b>이번 주</b><span>{PREVIEW_WEEK_RUNS}</span></p>
         <ol className="tr-week">
           {week.map((day) => (
             <li key={day.date} data-s={day.state}>
               <span className="tr-week-d">{day.state === "today" ? "오늘" : day.day}</span>
-              <span className="tr-week-dot" role="img" aria-label={day.state === "done" ? "완료" : day.state === "today" ? "오늘" : day.state === "rest" ? "쉬는 날" : "예정"} />
+              <span className="tr-week-dot" role="img" aria-label={day.state === "done" ? "완료" : day.state === "today" ? "오늘" : day.state === "rest" ? (day.title === "옮김" ? "옮김" : "쉬는 날") : "예정"} />
               <span className="tr-week-t" title={day.title}>{day.title.replace(/(이지|템포|회복)런/, "$1").replace(/(\d+)분$/, "$1")}</span>
             </li>
           ))}

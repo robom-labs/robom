@@ -34,6 +34,17 @@ function readCache(key: string): Weather | null {
   }
 }
 
+/** 오래되어 쓰지 않는 캐시라도, 마지막으로 받은 예보의 시각(fetchedAt). 못 받을 때 "마지막 자료 14:00" 에 쓴다. 없으면 null. */
+export function lastWeatherAt(key: string): number | null {
+  try {
+    const saved = window.sessionStorage.getItem(CACHE_PREFIX + key);
+    const at = saved ? (JSON.parse(saved) as { fetchedAt?: unknown }).fetchedAt : null;
+    return typeof at === "number" && Number.isFinite(at) ? at : null;
+  } catch {
+    return null;
+  }
+}
+
 function writeCache(weather: Weather) {
   // 기상청 파일의 fetchedAt 은 빌드 때 시각이라, 캐시가 신선한지는 브라우저가 저장한 시각(savedAt)으로 본다.
   try { window.sessionStorage.setItem(CACHE_PREFIX + weather.key, JSON.stringify({ ...weather, savedAt: Date.now() })); } catch { /* 저장 공간이 막혀 있어도 화면은 그대로 쓴다 */ }

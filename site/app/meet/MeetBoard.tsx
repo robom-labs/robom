@@ -16,7 +16,7 @@ import { MeetCreate } from "@/components/meet/MeetCreate";
 import { Sheet } from "@/components/meet/Sheet";
 import { SpotMap } from "@/components/meet/SpotMap";
 import {
-  DEFAULT_MEET, FEED, HOME, LOCAL_MEETS, MEET_RULES, NATION_MEETS, NEAR_MEETS, PREVIEW_JOINED_MEETS, PREVIEW_JOINED_ROOMS, ROOM_LIMIT, ROOM_LIMIT_PREMIUM,
+  DEFAULT_MEET, FEED, HOME, PREVIEW_UNREAD, LOCAL_MEETS, MEET_RULES, NATION_MEETS, NEAR_MEETS, PREVIEW_JOINED_MEETS, PREVIEW_JOINED_ROOMS, ROOM_LIMIT, ROOM_LIMIT_PREMIUM,
   RUN_LIMIT, RUN_LIMIT_PREMIUM, findMeet, findRoom, meetPlace, whenOf, type Meet, type MeetTag,
 } from "@/data/meet-preview";
 import { naverMapUrl } from "@/data/places";
@@ -24,15 +24,16 @@ import { PREVIEW_LEDGER, TEMP_LABELS, TEMP_START, computeTemp, tempBand } from "
 import { flagOn } from "@/data/meet-config";
 import { SIDO } from "@/data/regions";
 import { RAIN_POP_LINE, rainForDay, rainIntensity } from "@/lib/weather/rain-text";
+import { PREVIEW_TODAY } from "@/lib/preview-clock";
 
 const ME = runnerOf("피리");
-/** 피리의 러닝 온도는 원장에서 계산한다(미리 보기 속 오늘 12월 5일). */
-const LEDGER = computeTemp(PREVIEW_LEDGER, { today: "2026-12-05" });
+/** 피리의 러닝 온도는 원장에서 계산한다(미리 보기 하나의 시계, lib/preview-clock). */
+const LEDGER = computeTemp(PREVIEW_LEDGER, { today: PREVIEW_TODAY });
 const BAND_RANGE = { blue: "~35.9°", green: "36.0~37.9°", orange: "38.0~41.9°", coral: "42.0°~" } as const;
 const FILTERS: ("전체" | MeetTag)[] = ["전체", "주말", "평일 저녁", "초보 환영"];
 const NOTIFY_APP = "알림: 새 앱 준비 중";
 const myRooms = PREVIEW_JOINED_ROOMS.map((id) => findRoom(id)!);
-const unreadTotal = myRooms.reduce((sum, room) => sum + room.unread, 0);
+const unreadTotal = PREVIEW_UNREAD;
 
 /** 미리 보기 자료(손님). 로그인 회원은 liveMeetSource 가 같은 모양으로 서버 자료를 준다. */
 const PREVIEW: MeetSource = {

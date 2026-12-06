@@ -51,7 +51,7 @@ test("/plan 은 위 띠·10주 달력·주간 거리·고른 날·자동 조정�
   assert.equal(count(visible, "plan-pcard"), 3);
   assert.match(visible, /안중근 하프 준비/);
   assert.match(visible, /제15회 안중근 평화 마라톤 · 3월 7일\(일\)/);
-  assert.match(visible, /D-92/);
+  assert.match(visible, /D-91/);
   assert.match(visible, /목표 <b>1:55:00<\/b>/);
   assert.match(visible, /러너 엉덩이 6주/);
   // 10주 달력: 10줄 × 7칸, 오늘 한 칸, 주 합계 km(지난주는 달린 거리), 단계 4개.
@@ -63,8 +63,8 @@ test("/plan 은 위 띠·10주 달력·주간 거리·고른 날·자동 조정�
   // 주간 거리 막대 10개, 고른 주(4주차) 한 줄.
   assert.equal(count(visible, '<button type="button" class="plan-bar'), 10);
   assert.match(visible, /4주차 · 바탕/);
-  // 고른 날 = 오늘(12월 5일 토 · 롱런 90분) · 날 바꾸기 · 건너뛰기 · 코랄 "휴대폰으로 보내기".
-  assert.match(visible, /12월 5일 토 · 4주차/);
+  // 고른 날 = 오늘(12월 6일 일 · 토요일에서 옮긴 롱런 90분) · 날 바꾸기 · 건너뛰기 · 코랄 "휴대폰으로 보내기".
+  assert.match(visible, /12월 6일 일 · 4주차/);
   assert.match(visible, /<h3 class="plan-day-title">롱런 90분<\/h3>/);
   assert.match(visible, />날 바꾸기</);
   assert.match(visible, />건너뛰기</);
@@ -94,9 +94,14 @@ test("/plan 은 위 띠·10주 달력·주간 거리·고른 날·자동 조정�
 
 test("미리 보기 속 플랜 이야기는 예시 러너 자료와 같다", async () => {
   const runner = await readFile(new URL("../data/preview-runner.ts", import.meta.url), "utf8");
-  for (const text of ['name: "10K 50분 깨기"', "week: 4", "weeks: 10", 'goal: "1:55:00"', 'date: "2027-03-07"', 'date: "2026-12-05"']) assert.ok(runner.includes(text), text);
+  for (const text of ['name: "10K 50분 깨기"', "week: 4", "weeks: 10", 'goal: "1:55:00"', 'date: "2027-03-07"', "date: PREVIEW_TODAY"]) assert.ok(runner.includes(text), text);
+  // QA 1: 미리 보기의 오늘은 lib/preview-clock 하나(12월 6일 일요일). 플랜·예시 러너·기록이 모두 그 값을 읽는다.
+  const clock = await readFile(new URL("../lib/preview-clock.ts", import.meta.url), "utf8");
+  assert.match(clock, /PREVIEW_TODAY = "2026-12-06"/);
   const plan = await readFile(new URL("../data/plan.ts", import.meta.url), "utf8");
-  assert.match(plan, /PLAN_TODAY = previewRunner\.today\.date/);
+  assert.match(plan, /PLAN_TODAY = PREVIEW_TODAY/);
+  const log = await readFile(new URL("../data/log.ts", import.meta.url), "utf8");
+  assert.match(log, /LOG_TODAY = PREVIEW_TODAY/);
   assert.match(plan, /PLAN_NOW_WEEK = previewRunner\.plan\.week/);
 });
 

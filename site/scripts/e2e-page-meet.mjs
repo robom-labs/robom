@@ -106,7 +106,7 @@ try {
         await create.locator('.mt-tile[aria-label="12월 9일 수요일"]').click();
         await create.locator('button[aria-label="인원 줄이기"]').click({ clickCount: 10 });
         assert.match(await create.locator(".mt-stepper").innerText(), /4명/, "인원 최소 4");
-        assert.match(await create.locator(".mt-create-sum").innerText(), /수 저녁 7:00\s*12월 9일 · 4일 뒤/);
+        assert.match(await create.locator(".mt-create-sum").innerText(), /수 저녁 7:00\s*12월 9일 · 3일 뒤/);
         await axe(page, "정모 열기 1440");
         await create.locator(".ui-btn--primary").click();
         assert.match(await page.locator(".mt-l1 .mt-card").first().innerText(), /모집 중 1\/4/, "새 정모 모집 중");

@@ -45,13 +45,14 @@ test("모임: 미리 보기 틀, 내 동네 → 가까운 곳 → 전국, 산호
   const local = visible.slice(order[0], order[1]);
   assert.equal(count(local, 'class="mt-card"'), 4, "내 동네 정모 4개");
   assert.match(local, /class="mt-rain"/, "내 동네 정모 비 칩");
-  // 정모 시각 예보 칩(§15-18): 목요일 저녁(5일 뒤, 중기예보)은 확률만 + "양은 3일 전부터", 내일 새벽은 "비 10%"(회색).
+  // 정모 시각 예보 칩(§15-18): 목요일 저녁(4일 뒤, 중기예보)은 확률만 + "양은 3일 전부터", 오늘 새벽은 "비 10%"(회색).
   assert.match(text, /비 60% 양은 3일 전부터/);
   assert.match(local, /class="mt-fc"[^>]*>(?:<svg[\s\S]*?<\/svg>)?비 10%/);
-  // 정모 날짜(§15-7): 큰 "토 오전 7:00" + 작은 "12월 12일 · 7일 뒤", 오늘·내일은 말로.
-  assert.match(text, /내일 오전 7:00 12월 6일 \(일\)/);
-  assert.match(text, /목 저녁 8:00 12월 10일 · 5일 뒤/);
-  assert.match(text, /토 오전 7:00 12월 12일 · 7일 뒤/);
+  // 정모 날짜(§15-7): 큰 "토 오전 7:00" + 작은 "12월 12일 · 6일 뒤"(미리 보기 오늘 12월 6일), 오늘·내일은 말로.
+  // QA 1: 미리 보기 오늘은 12월 6일(일) — 그날 정모는 "내일"이 아니라 "오늘".
+  assert.match(text, /오늘 오전 7:00 12월 6일 \(일\)/);
+  assert.match(text, /목 저녁 8:00 12월 10일 · 4일 뒤/);
+  assert.match(text, /토 오전 7:00 12월 12일 · 6일 뒤/);
   // 안전·조건(§15-5): 만 19세 이상, 정모 최소 3명·4~30명, 톡방 3개·운영 1개, 1:1 대화 없음, 미리 보기 화면 상태.
   // 처음 기간에는 정모 열기 온도 조건 없음(meet.create_min_temp 꺼짐).
   assert.doesNotMatch(text, /러닝 온도 38° · 최소/);
@@ -100,7 +101,7 @@ test("톡방: 3칸(방 목록 · 대화 · 방 정보), 주 버튼은 보내기 
   assert.match(visible, /<h1[^>]*>톡방<\/h1>/);
   assert.equal(count(visible, "<h1"), 1);
   assert.match(visible, /<a href="\/meet\/"[^>]*>모임<\/a>/, "돌아가는 길");
-  assert.match(text, /톡방 참여 2\/3 · 운영 0\/1 · 안 읽은 톡 4 · 이번 주 정모 2/);
+  assert.match(text, /톡방 참여 2\/3 · 운영 0\/1 · 안 읽은 톡 16 · 이번 주 정모 2/); // QA 5: 모임 머리줄과 같은 안 읽은 톡 수(처음엔 아무 방도 안 읽음)
   assert.match(text, /프리미엄 참여 30 · 운영 5/, "§15-20 한도 줄 아래 프리미엄 30·5");
   // 옛 프리미엄 상한(참여 10 · 운영 2)은 어디에도 없음.
   assert.doesNotMatch(text, /프리미엄 (참여 )?10\b|운영 2\b|프리미엄 2개|프리미엄 10개/);
@@ -111,8 +112,9 @@ test("톡방: 3칸(방 목록 · 대화 · 방 정보), 주 버튼은 보내기 
 
   // 가운데: 날짜 구분, 다음 정모 고정 띠(테두리 참석해요), 정모 카드, 거른 말, 전화번호 가림, 입력창.
   assert.ok(count(visible, 'class="mc-day"') >= 2, "날짜 구분");
+  // 미리 보기 시계(12월 6일 일요일) 기준: 그저께 · 어제.
   assert.match(text, /12월 4일 금요일/);
-  assert.match(text, /오늘 · 12월 5일 토요일/);
+  assert.match(text, /어제 · 12월 5일 토요일/);
   assert.match(visible, /class="mc-pin"/);
   assert.match(visible, /class="ui-btn ui-btn--sm mt-att"[^>]*>참석해요</);
   assert.match(text, /정모 공지/);

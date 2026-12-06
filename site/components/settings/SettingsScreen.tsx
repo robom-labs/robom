@@ -187,10 +187,10 @@ export function SettingsScreen() {
             <Group title="달리기">
               <Row title="달리기 전 비 알림" sub="정한 시각 2시간 전 · 비 가능성 '보통' 이상"><State on /></Row>
               <Row title="오늘 훈련 알림" sub="훈련 날 오전 7:00"><State on /></Row>
-              <Row title="대회 접수 알림" sub={member ? "하루 전 · 10분 전 · 대회는 앱에서 고르기" : `하루 전 · 10분 전 · ${2} / ${limits.raceAlerts}개 사용 중`}><State on /></Row>
+              <Row title="대회 접수 알림" sub={member ? "하루 전 · 10분 전 · 대회는 앱에서 고르기" : `하루 전 · 10분 전 · ${previewRunner.raceAlerts.length} / ${limits.raceAlerts}개 사용 중`}><State on /></Row>
             </Group>
             <Group title="모임">
-              <Row title="톡방·정모" sub={member ? "새 톡 · 정모 하루 전" : `참여 중인 톡방 ${limits.chatRooms}개 · 정모 하루 전`}><State on /></Row>
+              <Row title="톡방·정모" sub={member ? "새 톡 · 정모 하루 전" : `참여 중인 톡방 ${previewRunner.chatRooms.length} / ${limits.chatRooms}개 · 정모 하루 전`}><State on /></Row>
             </Group>
             <Group title="로봄 소식">
               <Row title="프리미엄 오픈 알림" sub="오픈 날이 정해지면 2주 전 · 3일 전"><State on /></Row>
@@ -376,7 +376,7 @@ export function SettingsScreen() {
           <Panel k="leave" active={active} title="로그아웃·탈퇴">
             {member ? <AccountActions /> : <ul className="st-rows">
               <Row title="이 브라우저에서 로그아웃" sub="미리 보기 · 로그인 전"><button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" disabled>로그아웃</button></Row>
-              <Row title="탈퇴" sub="보통 15분 안 삭제 · 되돌리기 없음" tone="danger"><button type="button" className="ui-btn ui-btn--secondary ui-btn--sm st-danger" onClick={() => setLeaveOpen(true)}>탈퇴 안내</button></Row>
+              <Row title="탈퇴" sub="보통 15분 안 삭제 · 되살리기 없음" tone="danger"><button type="button" className="ui-btn ui-btn--secondary ui-btn--sm st-danger" onClick={() => setLeaveOpen(true)}>탈퇴 안내</button></Row>
             </ul>}
           </Panel>
         </div>
@@ -386,10 +386,10 @@ export function SettingsScreen() {
       <Modal open={leaveOpen} onClose={() => setLeaveOpen(false)} title="탈퇴하면" labelledBy="st-leave-title">
         <ol className="st-leave">
           <li><b>탈퇴 요청</b><span>로그인 바로 중지</span></li>
-          <li data-tone="danger"><b>보통 15분 안에 삭제</b><span>기록·레벨·배지 모두 · 되돌리기 없음</span></li>
+          <li data-tone="danger"><b>보통 15분 안에 삭제</b><span>기록·레벨·배지 모두 · 되살리기 없음</span></li>
           <li><b>남는 것</b><span>로그인 기록 3개월 · 백업 최대 30일 · 결제 기록 5년</span></li>
         </ol>
-        <p className="ui-meta st-leave-note">보통 15분 안에 지워져요 · 되돌릴 수 없어요</p>
+        <p className="ui-meta st-leave-note">보통 15분 안 삭제 · 되살리기 없음</p>
         <div className="st-leave-acts">
           <button type="button" className="ui-btn ui-btn--secondary" onClick={() => { setLeaveOpen(false); goSection("export"); }}>먼저 기록 내려받기</button>
           <A className="ui-btn ui-btn--dark" href="/account/delete/">계정 지우기 안내</A>

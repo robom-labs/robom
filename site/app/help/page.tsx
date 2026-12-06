@@ -43,8 +43,8 @@ export default function HelpPage() {
             <div><CardTitle id="hp-refund" as="h2">환불 안내</CardTitle><p className="ui-meta">{REFUND_PROMISE} · 월·연·평생</p></div>
           </div>
           <ol className="hp-steps">
-            <li><b>48시간 안</b><span>Google Play 주문 내역에서 바로</span></li>
-            <li><b>7일 안</b><span>메일로 접수 → 확인 → 환불 완료</span></li>
+            <li><b>결제 후 7일 안</b><span>요청하면 전액 환불 · 3영업일 안 처리</span></li>
+            <li><b>메일 또는 Google Play</b><span>Google이 거절해도 7일 안이면 로봄이 환불</span></li>
             <li data-off><b>7일 뒤</b><span>환불 없음 · 다음 결제만 멈춤</span></li>
           </ol>
           <ul className="hp-points">

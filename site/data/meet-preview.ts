@@ -4,6 +4,9 @@ import { PLACES, type Place } from "./places";
 import type { MaskKind, MaskPart } from "./meet-mask";
 import type { StickerSetId } from "./meet-stickers";
 import { SIDO, type SidoName } from "./regions";
+import { previewRunner } from "./preview-runner";
+import { PREVIEW_DAY, PREVIEW_TODAY as CLOCK_TODAY, chatDayLabel, isoPlus, previewDaysUntil } from "../lib/preview-clock";
+import { weekday as weekdayOf } from "../lib/dates";
 
 /** 러닝 온도는 모두 36.5°에서 시작한다. */
 export const TEMP_START = 36.5;
@@ -32,7 +35,7 @@ export type MeetTag = "주말" | "평일 저녁" | "초보 환영";
 export type Meet = {
   id: string;
   title: string;
-  /** 예시 날짜(미리 보기 속 오늘은 12월 5일 토요일). */
+  /** 예시 날짜(미리 보기 속 오늘은 lib/preview-clock, 12월 6일 일요일). */
   month: number;
   day: number;
   weekday: "월" | "화" | "수" | "목" | "금" | "토" | "일";
@@ -118,8 +121,8 @@ export const findMeet = (id: string) => ALL_MEETS.find((meet) => meet.id === id)
 export const PREVIEW_JOINED_MEETS = ["mapo-sun-8k"];
 export const DEFAULT_MEET = "mapo-sat-10k";
 
-/** 미리 보기 속 오늘(보드와 같은 12월 5일 토요일). */
-export const PREVIEW_TODAY = { month: 12, day: 5, weekday: "토" as const };
+/** 미리 보기 속 오늘(lib/preview-clock 하나의 시계, 12월 6일 일요일). */
+export const PREVIEW_TODAY = { month: PREVIEW_DAY.month, day: PREVIEW_DAY.day, weekday: PREVIEW_DAY.weekday };
 
 /** "07:00" → "오전 7:00", "13:30" → "오후 1:30", "19:30" → "저녁 7:30". */
 export function clockWord(hhmm: string) {
@@ -130,8 +133,8 @@ export function clockWord(hhmm: string) {
 
 /** 정모 날짜 보기(24판 §15-7): 큰 글씨 "토 오전 7:00"(오늘·내일은 "오늘 저녁 7:30"), 작은 글씨 "12월 14일 · 3일 뒤". */
 export function whenOf(meet: Pick<Meet, "month" | "day" | "weekday" | "time"> & { diff?: number }) {
-  // 서버 정모는 진짜 오늘에서 며칠 뒤인지(diff)를 들고 온다. 미리 보기는 미리 보기 속 오늘(12월 5일) 기준.
-  const diff = meet.diff ?? (meet.month - PREVIEW_TODAY.month) * 31 + meet.day - PREVIEW_TODAY.day;
+  // 서버 정모는 진짜 오늘에서 며칠 뒤인지(diff)를 들고 온다. 미리 보기는 미리 보기 하나의 시계(lib/preview-clock, 12월 6일) 기준.
+  const diff = meet.diff ?? previewDaysUntil(`${CLOCK_TODAY.slice(0, 4)}-${String(meet.month).padStart(2, "0")}-${String(meet.day).padStart(2, "0")}`);
   const time = clockWord(meet.time);
   const big = diff === 0 ? `오늘 ${time}` : diff === 1 ? `내일 ${time}` : `${meet.weekday} ${time}`;
   const small = diff <= 1 ? `${meet.month}월 ${meet.day}일 (${meet.weekday})` : `${meet.month}월 ${meet.day}일 · ${diff}일 뒤`;
@@ -153,11 +156,11 @@ export const MEET_PLACE_CHOICES = [
 export const DISTANCE_CHOICES = [3, 5, 7, 10] as const;
 export const PACE_CHOICES = ["5:30", "6:00", "6:30", "7:00", "7:30"] as const;
 export const TIME_CHOICES = [{ label: "오전 6", value: "06:00" }, { label: "오전 7", value: "07:00" }, { label: "오전 8", value: "08:00" }, { label: "저녁 7", value: "19:00" }, { label: "저녁 8", value: "20:00" }] as const;
-const WEEK = ["일", "월", "화", "수", "목", "금", "토"] as const;
-/** 2주 날짜 타일(미리 보기 속 오늘부터 14일). 12월 5일은 토요일. */
+/** 2주 날짜 타일(미리 보기 속 오늘부터 14일, lib/preview-clock). */
 export const DATE_TILES = Array.from({ length: 14 }, (_, index) => {
-  const day = PREVIEW_TODAY.day + index;
-  return { month: 12, day, weekday: WEEK[(6 + index) % 7], label: index === 0 ? "오늘" : index === 1 ? "내일" : WEEK[(6 + index) % 7] };
+  const iso = isoPlus(CLOCK_TODAY, index);
+  const wd = weekdayOf(iso) as Meet["weekday"];
+  return { month: +iso.slice(5, 7), day: +iso.slice(8, 10), weekday: wd, label: index === 0 ? "오늘" : index === 1 ? "내일" : wd };
 });
 
 /** 피드 예시 글. */
@@ -189,12 +192,12 @@ export type Room = {
 };
 
 export const ROOMS: Room[] = [
-  { id: "mapo-hangang", name: "마포 한강 러너", type: "크루", area: "서울 마포구", members: 46, host: "망원달팽이", meetId: "mapo-sat-10k", last: { who: "연남새벽", text: "늦으면 문자 주세요", time: "오후 2:07" }, unread: 12, sido: "서울" },
-  { id: "hapjeong-dawn", name: "합정 새벽 크루", type: "크루", area: "서울 마포구", members: 21, host: "피리", coLeaders: ["연남새벽"], meetId: "mapo-sun-8k", last: { who: "성산거북", text: "내일 장갑 꼭 챙길게요", time: "오후 1:59" }, unread: 4, sido: "서울" },
+  { id: "mapo-hangang", name: "마포 한강 러너", type: "크루", area: "서울 마포구", members: 46, host: "망원달팽이", meetId: "mapo-sat-10k", last: { who: "연남새벽", text: "늦으면 문자 주세요", time: "어제" }, unread: 12, sido: "서울" },
+  { id: "hapjeong-dawn", name: "합정 새벽 크루", type: "크루", area: "서울 마포구", members: 21, host: "피리", coLeaders: ["연남새벽"], meetId: "mapo-sun-8k", last: { who: "성산거북", text: "내일 장갑 꼭 챙길게요", time: "어제" }, unread: 4, sido: "서울" },
   // 추천(내 동네)
-  { id: "ahn-half", name: "안중근 하프 준비방", type: "대회", area: "내 대회 · 3월 7일", members: 64, host: "여의도물개", last: { who: "여의도물개", text: "이번 주 롱런은 다들 몇 km 하세요?", time: "오전 11:20" }, unread: 0, sido: "서울" },
+  { id: "ahn-half", name: "안중근 하프 준비방", type: "대회", area: "내 대회 · 3월 7일", members: 64, host: "여의도물개", last: { who: "여의도물개", text: "이번 주 롱런은 다들 몇 km 하세요?", time: "어제" }, unread: 0, sido: "서울" },
   { id: "robom-mapo", name: "로봄 마포 러너", type: "동네", area: "서울 마포구", members: 318, host: "로봄 운영팀", last: { who: "상암바람", text: "월드컵공원 둘레 불이 밝아졌어요", time: "어제" }, unread: 0, sido: "서울", official: true },
-  { id: "robom-seoul", name: "로봄 서울 러너", type: "지역", area: "서울 전체", members: 540, host: "로봄 운영팀", last: { who: "숲길산책", text: "이번 주 서울 정모 모아 봤어요", time: "오전 9:05" }, unread: 0, sido: "서울", official: true },
+  { id: "robom-seoul", name: "로봄 서울 러너", type: "지역", area: "서울 전체", members: 540, host: "로봄 운영팀", last: { who: "숲길산책", text: "이번 주 서울 정모 모아 봤어요", time: "어제" }, unread: 0, sido: "서울", official: true },
   // 다른 지역
   { id: "busan-gwangalli-room", name: "광안리 새벽 러너", type: "동네", area: "부산 수영구", members: 47, host: "광안새벽", last: { who: "광안새벽", text: "내일 해 뜨는 시간 7시 20분이에요", time: "오전 10:12" }, unread: 0, sido: "부산" },
   { id: "busan-oncheon-room", name: "온천천 저녁 런", type: "동네", area: "부산 동래구", members: 29, host: "온천천물결", last: { who: "온천천물결", text: "수요일 7시 반에 봬요", time: "어제" }, unread: 0, sido: "부산" },
@@ -220,8 +223,10 @@ for (const sido of SIDO) {
 }
 
 export const findRoom = (id: string) => ROOMS.find((room) => room.id === id);
-/** 미리 보기 속 피리가 들어가 있는 방(사전 체험 3개 중 2개). */
-export const PREVIEW_JOINED_ROOMS = ["mapo-hangang", "hapjeong-dawn"];
+/** 미리 보기 속 피리가 들어가 있는 방(사전 체험 3개 중 2개, data/preview-runner 하나의 값). */
+export const PREVIEW_JOINED_ROOMS: string[] = [...previewRunner.chatRooms];
+/** 안 읽은 톡(들어가 있는 방 합). 모임 머리줄과 톡방 머리줄이 같은 값으로 시작한다. */
+export const PREVIEW_UNREAD = PREVIEW_JOINED_ROOMS.reduce((sum, id) => sum + (ROOMS.find((room) => room.id === id)?.unread ?? 0), 0);
 export const RECOMMENDED_ROOMS = ["robom-mapo", "ahn-half", "robom-seoul"];
 /** 톡방 참여 한도(무료·사전 체험 3개, 프리미엄 30개 — §15-20, 서버 plan_limits chat_rooms 3/30). */
 export const ROOM_LIMIT = 3;
@@ -243,7 +248,7 @@ export const CREW_CONDITIONS = [
 ] as const;
 
 /** 제재 중 화면(미리 보기): 글쓰기·들어가기·만들기·정모 열기 막힘. */
-export const SANCTION_PREVIEW = { stage: "글쓰기 3일 정지", left: "2일 7시간", reason: "욕설·비하", until: "12월 7일 (월) 오후 9:12까지" } as const;
+export const SANCTION_PREVIEW = { stage: "글쓰기 3일 정지", left: "1일 7시간", reason: "욕설·비하", until: "12월 7일 (월) 오후 9:12까지" } as const;
 
 /** 톡방 규칙 3줄. */
 export const ROOM_RULES = [
@@ -270,11 +275,11 @@ const say = (id: string, who: string, text: string, time: string, likes?: number
 
 export const CHATS: Record<string, ChatItem[]> = {
   "mapo-hangang": [
-    { k: "date", id: "d1", text: "12월 4일 금요일" },
+    { k: "date", id: "d1", text: chatDayLabel(isoPlus(CLOCK_TODAY, -2)) },
     { k: "meet", id: "m1", who: "망원달팽이", meetId: "mapo-sat-10k", time: "오후 9:02" },
     say("m2", "합정페이서", "이번엔 6:00 조로 가 볼게요. 지난번엔 6:30이었는데 몸이 좀 올라왔어요", "오후 9:10", 4),
     say("m3", "망원달팽이", "좋아요! 6:00 조는 제가 앞에서 끌게요", "오후 9:14"),
-    { k: "date", id: "d2", text: "오늘 · 12월 5일 토요일" },
+    { k: "date", id: "d2", text: chatDayLabel(isoPlus(CLOCK_TODAY, -1)) },
     say("m4", "성산거북", "내일 아침 한강 바람 많이 불까요?", "오후 1:42"),
     say("m5", "상암바람", "예보로는 잔잔한 편이래요. 체감은 영하라 장갑은 챙기세요", "오후 1:43", 6),
     { k: "filtered", id: "m6", who: "서교발걸음", shown: "아 오늘 바람 ** 차갑네요 ㅎㅎ", time: "오후 1:58" },
@@ -283,7 +288,7 @@ export const CHATS: Record<string, ChatItem[]> = {
     { k: "msg", id: "m9", who: "새벽첫걸음", parts: [{ t: "text", v: "따로 모이실 분은 " }, { t: "mask", kind: "link", label: "링크 가림" }, { t: "text", v: " 오픈채팅으로 와요" }], time: "오후 2:11", masks: ["link"] },
   ],
   "hapjeong-dawn": [
-    { k: "date", id: "d1", text: "오늘 · 12월 5일 토요일" },
+    { k: "date", id: "d1", text: chatDayLabel(isoPlus(CLOCK_TODAY, -1)) },
     { k: "meet", id: "h1", who: "연남새벽", meetId: "mapo-sun-8k", time: "오전 10:30" },
     say("h2", "도화동곰", "내일 7시 정각 출발 맞죠? 6시 50분까지 갈게요", "오전 10:41"),
     say("h3", "연남새벽", "네, 망원나들목 앞이에요. 끝나고 따뜻한 국물 먹으러 가요", "오전 10:45", 5),
@@ -291,23 +296,24 @@ export const CHATS: Record<string, ChatItem[]> = {
     { k: "sticker", id: "h5", who: "도화동곰", set: "meetup", n: 1, time: "오후 2:01" },
   ],
   "ahn-half": [
-    { k: "date", id: "d1", text: "오늘 · 12월 5일 토요일" },
+    { k: "date", id: "d1", text: chatDayLabel(isoPlus(CLOCK_TODAY, -1)) },
     say("a1", "여의도물개", "이번 주 롱런은 다들 몇 km 하세요?", "오전 11:20"),
     say("a2", "보라매토끼", "저는 18km요. 마지막 3km만 대회 페이스로 올려 보려고요", "오전 11:26", 3),
   ],
   "robom-mapo": [
-    { k: "date", id: "d1", text: "12월 4일 금요일" },
+    { k: "date", id: "d1", text: chatDayLabel(isoPlus(CLOCK_TODAY, -1)) },
     say("s1", "상암바람", "월드컵공원 둘레 불이 밝아졌어요. 저녁에 뛰기 훨씬 편해요", "오후 8:50", 2),
   ],
   "robom-seoul": [
-    { k: "date", id: "d1", text: "오늘 · 12월 5일 토요일" },
+    { k: "date", id: "d1", text: chatDayLabel(isoPlus(CLOCK_TODAY, -1)) },
     say("e1", "숲길산책", "이번 주 서울 정모 모아 봤어요. 처음 5K 정모가 두 곳이에요", "오전 9:05", 7),
   ],
 };
 
 /** 다른 지역 방은 마지막 말 하나로 대화를 보여 준다. */
 export function chatOf(room: Room): ChatItem[] {
-  return CHATS[room.id] ?? [{ k: "date", id: "d1", text: "오늘 · 12월 5일 토요일" }, say("x1", room.last.who, room.last.text, room.last.time)];
+  const yesterday = room.last.time === "어제";
+  return CHATS[room.id] ?? [{ k: "date", id: "d1", text: chatDayLabel(isoPlus(CLOCK_TODAY, yesterday ? -1 : 0)) }, say("x1", room.last.who, room.last.text, room.last.time)];
 }
 
 /** 멤버 목록 예시(앞의 몇 명만). */
@@ -316,8 +322,8 @@ export const ROOM_MEMBERS: Record<string, string[]> = {
   "hapjeong-dawn": ["피리", "연남새벽", "도화동곰", "성산거북", "서교발걸음"],
 };
 
-/** 미리 보기 속 '지금 시각'(보드와 같은 12월 5일 토요일 오후). 보낸 말 시각은 진짜 시계를 쓴다. */
-export const PREVIEW_TODAY_LABEL = "오늘 · 12월 5일 토요일";
+/** 미리 보기 속 오늘 줄(lib/preview-clock, "오늘 · 12월 6일 일요일"). 보낸 말 시각은 진짜 시계를 쓴다. */
+export const PREVIEW_TODAY_LABEL = chatDayLabel(CLOCK_TODAY);
 
 // ── 말 거르기 ──
 /** 보낼 수 없는 말(작은 목록). 띄어쓰기·점을 끼워 넣어도 찾는다. */

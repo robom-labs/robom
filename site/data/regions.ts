@@ -53,7 +53,15 @@ export const REGIONS: readonly Region[] = SIDO_NAMES.flatMap((sido) =>
   }),
 );
 
-export const DEFAULT_REGION_KEY = "서울 마포구";
+/** 동네를 아직 안 고른 사람(로그인 전 처음 온 사람)은 "전국"(§1-3: 서울을 기본값으로 쓰지 않음).
+ *  좌표는 나라 가운데쯤이고 날씨는 부르지 않는다(화면은 "동네 고르기"). sido 는 칸 채우기용(행정 순서 첫째). */
+export const NATION_KEY = "전국";
+export const NATION_REGION: Region = { key: NATION_KEY, sido: "서울", city: "전국", label: "전국", lat: 36.35, lng: 127.85 };
+export const isNation = (region: Pick<Region, "key">) => region.key === NATION_KEY;
+/** 동네 고르기 예시(지방 먼저 섞기, §1-3·§4-15). */
+export const REGION_EXAMPLES = ["부산 해운대구", "대구 수성구", "전남광주 북구", "대전 유성구", "제주 애월읍", "강원 춘천시"] as const;
+/** 예전 이름(옛 기본값 자리). 이제 "전국". */
+export const DEFAULT_REGION_KEY = NATION_KEY;
 
 /** 예전 시·도 주소(바뀌기 전 /places/<slug>/). 같은 내용을 보여 주고 canonical 은 새 주소로 둔다. */
 export const SIDO_ALIASES: Record<string, string> = { gwangju: "jeonnam-gwangju", jeonnam: "jeonnam-gwangju" };

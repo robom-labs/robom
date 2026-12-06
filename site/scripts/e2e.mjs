@@ -104,7 +104,14 @@ try {
     assert.equal(await storeButton.getAttribute("href"), "https://play.google.com/store/apps/details?id=kr.robom.runningbom", `${width}: 스토어 주소`);
     const storeBox = await storeButton.boundingBox();
     assert.ok(storeBox && storeBox.height >= 48 && storeBox.y < Math.max(height, 620), `${width}: 스토어 버튼이 첫 화면 안에 있고 48px 이상`);
-    // 러닝 점수 미리 보기는 고른 동네의 예보로 숫자를 채운다.
+    // §1-3: 처음 온 사람은 서울이 아니라 "전국" + 동네 고르기(지방 예시 먼저). 고르면 그 동네 예보로 숫자를 채운다.
+    await page.waitForFunction(() => document.querySelector(".ld-score")?.getAttribute("data-state") === "pick");
+    const picks = await page.locator(".ld-score .rg-pick-chip").allInnerTexts();
+    assert.equal(picks[0], "부산 해운대구", `${width}: 동네 고르기 첫 예시는 지방`);
+    assert.ok(!picks.includes("서울 마포구"), `${width}: 서울 기본값 없음`);
+    // 키보드로 고른다(뒤의 키보드 focus 테두리 검사가 마우스 클릭 뒤 상태에 흔들리지 않게).
+    await page.locator(".ld-score .rg-pick-chip", { hasText: "부산 해운대구" }).focus();
+    await page.keyboard.press("Enter");
     // 24판: 히어로 오른쪽이 진짜 동네 점수 카드(게이지 + 24시간 띠)이고, 다가오는 대회가 기능 소개보다 위다.
     await page.waitForFunction(() => /^\d+$/.test(document.querySelector(".ld-hero .ld-score .sky-gin .num")?.textContent ?? ""));
     assert.equal(await page.locator(".ld-hero .ld-score .sky-band .srow i").count(), 24, `${width}: 시간별 점수 칸 24개`);
@@ -342,6 +349,7 @@ try {
   // ── 날씨를 못 받아도 화면은 조용히 안내만 한다 ──
   {
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
+    await context.addInitScript(() => { try { window.localStorage.setItem("robom:region:v1", "서울 마포구"); } catch { /* 없음 */ } });
     await context.route(KMA_FILE, (route) => route.fulfill({ status: 503, body: "" }));
     const page = await context.newPage();
     const pageErrors = [];
@@ -349,8 +357,15 @@ try {
     await open(page, "/");
     await page.waitForFunction(() => document.querySelector(".ld-score")?.getAttribute("data-state") === "error");
     assert.match(await page.locator(".ld-score-line").innerText(), /날씨를 불러오지 못했어요/);
+    // 오늘(§4-1·§4-18): 안내는 히어로 칸 한 곳만 — 큰 "–점"·같은 문장 되풀이 없음, 윗줄 칩은 동네 이름만(QA 14).
+    await open(page, "/today/");
+    await page.waitForFunction(() => document.querySelector(".td-fail")?.textContent?.includes("날씨를 못 불러왔어요"));
+    assert.equal((await page.locator("body").innerText()).split("날씨를 못 불러왔어요").length - 1, 1, "오늘: 실패 안내 한 번");
+    assert.equal(await page.locator(".td-hero .sky-gauge").count(), 0, "오늘: 점수 없이 게이지 숨김");
+    assert.equal(await page.locator(".td-rain").count(), 0, "오늘: 비 한 줄 대신 히어로 안내");
     await open(page, "/races/");
-    await page.waitForFunction(() => document.querySelector(".sh-wx")?.textContent?.includes("날씨를 못 불러왔어요"));
+    await page.waitForFunction(() => document.querySelector(".sh-wx .wx-place")?.textContent === "서울 마포구");
+    assert.doesNotMatch(await page.locator(".sh-wx").innerText(), /못 불러왔어요/, "윗줄 칩은 실패 문장을 되풀이하지 않음");
     assert.deepEqual(pageErrors, [], "날씨 실패 때 화면 오류 없음");
     await context.close();
   }
@@ -358,6 +373,7 @@ try {
   // ── 기상청 예보 파일이 아직 없으면(404) "날씨 준비 중", 운영 빌드는 Open-Meteo 로 대신하지 않는다 ──
   {
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
+    await context.addInitScript(() => { try { window.localStorage.setItem("robom:region:v1", "서울 마포구"); } catch { /* 없음 */ } });
     await context.route(KMA_FILE, (route) => route.fulfill({ status: 404, body: "" }));
     const page = await context.newPage();
     const pageErrors = [];
