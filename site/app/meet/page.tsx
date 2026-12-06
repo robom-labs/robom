@@ -1,13 +1,13 @@
-// 모임 미리 보기 자리. 다음 작업에서 진짜 화면으로 바뀐다.
+// 모임: 이번 주 내 동네에서 같이 뛸 정모를 찾는다(미리 보기 · 예시 러너 피리, 서울 마포구). 장소만 진짜 공공 장소다.
 import type { Metadata } from "next";
-import { IconMeet } from "@/components/icons";
 import { AppShell } from "@/components/shell";
-import { Button, Card, EmptyState, PageHeader } from "@/components/ui";
 import { pageMeta } from "@/lib/seo";
+import { MeetBoard } from "./MeetBoard";
+import "./meet.css";
 
 export const metadata: Metadata = pageMeta({
-  title: "모임",
-  description: "동네 러너와 톡방, 정모 일정을 함께 보는 로봄 모임 화면이에요. 지금은 준비 중이에요.",
+  title: "모임 · 동네 정모",
+  description: "내 동네 정모를 먼저, 가까운 구와 전국 시·도 정모를 이어서 보고 참석을 정하는 로봄 모임 화면 미리 보기예요.",
   path: "/meet/",
   index: false,
 });
@@ -15,12 +15,7 @@ export const metadata: Metadata = pageMeta({
 export default function MeetPage() {
   return (
     <AppShell active="meet" preview>
-      <PageHeader title="모임" />
-      <Card>
-        <EmptyState icon={<IconMeet size={28} />} title="준비 중" action={<Button variant="primary" href="/races/">대회 보기</Button>}>
-          톡방과 정모 화면을 만들고 있어요
-        </EmptyState>
-      </Card>
+      <MeetBoard />
     </AppShell>
   );
 }
