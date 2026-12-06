@@ -143,6 +143,13 @@
 .sh-handoff-addr { display: inline-block; margin-top: 8px; padding: 4px 10px; border-radius: 8px; background: #f6f1ed; font-size: 13px; font-weight: 900; }
 @media (max-width: 520px) { .sh-handoff { grid-template-columns: 1fr; justify-items: center; text-align: center; } }
 
+/* 보통 PC(1200–1439) 윗줄에 비 칩이 함께 뜨면 칸이 모자라다: 찾기 칸을 줄이고, 체감 기온은 비 칩에 자리를 준다(동네 이름은 잘리지 않게). */
+@media (min-width: 1200px) and (max-width: 1439px) {
+  .sh-find { flex-basis: 260px; width: 260px; }
+  .sh-wx[data-rain="true"] .wx-tp em { display: none; }
+  .sh-wx .wx-place { overflow: visible; text-overflow: clip; }
+}
+
 /* ── 768–1279: 아이콘 줄(76px, 아이콘 + 12px 이름, 켜짐 = 알약). 1200–1279(좁은 PC·배율 125~175%)도 같은 레일 ── */
 @media (max-width: 1279px) {
   .sh-main { margin-left: var(--rail-w); }
