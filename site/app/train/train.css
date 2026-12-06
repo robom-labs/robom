@@ -99,7 +99,9 @@
 .tr-mini { position: relative; padding-top: 4px; }
 .tr-mini[data-brk] { padding-top: 18px; }
 .tr-bars { display: block; overflow: visible; }
-.tr-brk { position: absolute; top: 6px; height: 8px; border: 1.5px solid var(--navy); border-bottom: 0; border-radius: 3px 3px 0 0; }
+/* 괄호 선은 ::before 로 그린다: 반복 구간이 "× 4" 글자보다 좁아도 글자는 괄호 위에 떠 있는 표시일 뿐, 괄호 상자 안 글자가 아니다 */
+.tr-brk { position: absolute; top: 6px; height: 8px; }
+.tr-brk::before { content: ""; position: absolute; inset: 0; border: 1.5px solid var(--navy); border-bottom: 0; border-radius: 3px 3px 0 0; }
 .tr-brk b { position: absolute; left: 50%; top: -8px; transform: translateX(-50%); padding: 0 4px; background: var(--card); color: var(--navy); font-size: 12.5px; font-weight: 900; line-height: 1.2; white-space: nowrap; }
 .tr-big { margin: 0; padding: 14px 14px 10px; border-radius: 16px; background: var(--bg); }
 .tr-big-plot { position: relative; padding-top: 22px; }
