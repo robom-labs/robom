@@ -31,6 +31,23 @@ export function getLiveDb(): Promise<LiveDb | null> {
   return cached;
 }
 
+/**
+ * RPC 만 쓰는 화면(내 목표)용 창구: 진짜 창구가 있으면 그것, 없으면 로그인 창구(가짜 포함)의 rpc 를 그대로 쓴다.
+ * 표 읽기·Realtime 은 없다(빈 값).
+ */
+export async function getRpcDb(): Promise<LiveDb | null> {
+  const db = await getLiveDb();
+  if (db) return db;
+  const backend = await getAuthBackend();
+  if (!backend) return null;
+  return {
+    rpc: (fn, args) => backend.rpc(fn, args),
+    query: async () => ({ data: [], error: null }),
+    insert: async () => ({ data: null, error: { message: "NOT_CONFIGURED" } }),
+    listen: () => () => {},
+  };
+}
+
 export function resetLiveDbForTests() {
   cached = null;
 }

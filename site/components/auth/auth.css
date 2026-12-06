@@ -122,3 +122,4 @@ html[data-member="1"] .mb-preview[data-swap] { visibility: hidden; }
 .mb-why { margin-top: 16px; }
 .mb-wait { display: grid; place-items: center; min-height: 190px; color: var(--sub); font-size: 14.5px; font-weight: 700; text-align: center; }
 @media (max-width: 1199px) { .mb-score-head .ui-btn { min-height: 44px; } }
+.mb-goals { margin-top: 16px; }

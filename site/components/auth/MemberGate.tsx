@@ -12,6 +12,8 @@ import { Button, Card, Chip, EmptyState, PageHeader, buttonClass } from "@/compo
 import { DEFAULT_ANSWERS, WEEKDAYS, buildPreviewPlan, kstToday, normalizeAnswers, orderedPicks, planJson, type PlanPick } from "@/data/welcome-plan";
 import { getAuthBackend, saveFirstPlan, welcomeDraftKey, type MemberToday as MemberData } from "@/lib/auth";
 import { INSTALL_QR_SRC } from "@/lib/site";
+import { LiveMeetProvider, useLiveDb } from "@/components/meet/live";
+import { MemberGoals } from "./MemberGoals";
 import { useMemberView } from "./member";
 
 /** 회원이면 내 자료로 바꾸는 화면. 여기 없는 화면(훈련법·설정)은 원래 내용을 그대로 두고 미리 보기 띠만 사라진다. */
@@ -176,6 +178,7 @@ function MemberEmpty({ page, data }: { page: NavKey; data: MemberData }) {
             {data.regionLabel ? `${data.regionLabel} 러너 · ` : ""}레벨·배지·러닝 온도는 첫 달리기 뒤
           </EmptyState>
         </Card>
+        <MemberGoals quiz={data.state.quiz} />
       </>
     );
   }
@@ -197,11 +200,23 @@ function MemberEmpty({ page, data }: { page: NavKey; data: MemberData }) {
 
 export function MemberGate({ page, children }: { page: NavKey; children: React.ReactNode }) {
   const view = useMemberView();
+  const liveDb = useLiveDb();
 
   useEffect(() => {
     if (view.status === "incomplete") window.location.replace(view.redirect);
   }, [view]);
 
+  // 16단계: 서버 값이 있는 빌드의 회원은 모임·톡방을 진짜 자료로(같은 화면, 미리 보기 띠·예시 자료 없음).
+  if (view.status === "member" && page === "meet" && liveDb && view.data.userId) {
+    return (
+      <div key="member-live" className="mb-view mb-live" data-page={page}>
+        <LiveMeetProvider db={liveDb} user={{ id: view.data.userId, nickname: view.data.nickname, regionLabel: view.data.regionLabel }}>{children}</LiveMeetProvider>
+      </div>
+    );
+  }
+  if (view.status === "member" && page === "meet" && liveDb === undefined) {
+    return <div key="member-wait" className="mb-view" data-page={page}><PageHeader title="모임" /><p className="mb-hello" role="status">불러오는 중</p></div>;
+  }
   if (view.status === "member" && SWAP.includes(page)) {
     return <div key="member" className="mb-view" data-page={page}>{page === "today" ? <MemberTodayView data={view.data} /> : <MemberEmpty page={page} data={view.data} />}</div>;
   }

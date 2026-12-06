@@ -63,7 +63,8 @@ const placeOf = (id: string): Place => {
   if (!place) throw new Error(`없는 장소: ${id}`);
   return place;
 };
-export const meetPlace = (meet: Pick<Meet, "placeId">) => placeOf(meet.placeId);
+/** 서버 정모(로그인 회원)는 장소를 직접 들고 온다(livePlace, lib/live/view.ts). */
+export const meetPlace = (meet: Pick<Meet, "placeId"> & { livePlace?: Place }) => meet.livePlace ?? placeOf(meet.placeId);
 
 /** 미리 보기 주인공의 동네. */
 export const HOME = { sido: "서울" as SidoName, city: "마포구", label: "서울 마포구" };
@@ -128,8 +129,9 @@ export function clockWord(hhmm: string) {
 }
 
 /** 정모 날짜 보기(24판 §15-7): 큰 글씨 "토 오전 7:00"(오늘·내일은 "오늘 저녁 7:30"), 작은 글씨 "12월 14일 · 3일 뒤". */
-export function whenOf(meet: Pick<Meet, "month" | "day" | "weekday" | "time">) {
-  const diff = (meet.month - PREVIEW_TODAY.month) * 31 + meet.day - PREVIEW_TODAY.day;
+export function whenOf(meet: Pick<Meet, "month" | "day" | "weekday" | "time"> & { diff?: number }) {
+  // 서버 정모는 진짜 오늘에서 며칠 뒤인지(diff)를 들고 온다. 미리 보기는 미리 보기 속 오늘(12월 5일) 기준.
+  const diff = meet.diff ?? (meet.month - PREVIEW_TODAY.month) * 31 + meet.day - PREVIEW_TODAY.day;
   const time = clockWord(meet.time);
   const big = diff === 0 ? `오늘 ${time}` : diff === 1 ? `내일 ${time}` : `${meet.weekday} ${time}`;
   const small = diff <= 1 ? `${meet.month}월 ${meet.day}일 (${meet.weekday})` : `${meet.month}월 ${meet.day}일 · ${diff}일 뒤`;

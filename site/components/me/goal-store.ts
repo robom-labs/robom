@@ -12,6 +12,8 @@ export type GoalBackend = {
   load: () => Promise<unknown>;
   /** 서버 모양 { goals, level, days, race_id } 를 저장. 성공이면 true. */
   save: (payload: ReturnType<typeof toServerShape>) => Promise<boolean>;
+  /** 서버에 답이 없을 때 보일 값(로그인 회원은 빈 답 — 예시 러너 답을 보이지 않는다). */
+  empty?: GoalAnswers;
 };
 
 const localBackend: GoalBackend = {
@@ -39,13 +41,13 @@ function subscribe(onChange: () => void) {
   window.addEventListener(EVENT, onChange);
   if (!current && !loading) {
     loading = true;
-    backend.load().then((raw) => { current = normalizeGoals(raw); loading = false; notify(); }).catch(() => { loading = false; });
+    backend.load().then((raw) => { current = normalizeGoals(raw, backend.empty ?? PREVIEW_ANSWERS); loading = false; notify(); }).catch(() => { loading = false; });
   }
   return () => window.removeEventListener(EVENT, onChange);
 }
 
 export function useGoals(): GoalAnswers {
-  return useSyncExternalStore(subscribe, () => current ?? PREVIEW_ANSWERS, () => PREVIEW_ANSWERS);
+  return useSyncExternalStore(subscribe, () => current ?? backend.empty ?? PREVIEW_ANSWERS, () => PREVIEW_ANSWERS);
 }
 
 /** 저장. 실패하면 false(화면은 앞의 값 그대로). */
