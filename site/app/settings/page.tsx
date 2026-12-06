@@ -1,6 +1,8 @@
 // 설정(24판 PcSettings·Settings·DeviceConnect, LAYOUT_MAP §13). 처음 열리는 칸은 알림. 표시 설정만 이 브라우저에 진짜로 저장된다.
 import type { Metadata } from "next";
 import { SettingsScreen } from "@/components/settings/SettingsScreen";
+import { AccountActions } from "@/components/auth/AccountActions";
+import "@/components/auth/auth.css";
 import { AppShell } from "@/components/shell";
 import { pageMeta } from "@/lib/seo";
 import "./settings.css";
@@ -15,6 +17,8 @@ export const metadata: Metadata = pageMeta({
 export default function SettingsPage() {
   return (
     <AppShell active="settings" preview>
+      {/* 로그인한 회원에게만 계정 칸(로그인 방법·로그아웃·탈퇴). 손님(미리 보기)에게는 그리지 않는다. */}
+      <AccountActions />
       <SettingsScreen />
     </AppShell>
   );

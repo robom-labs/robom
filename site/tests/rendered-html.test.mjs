@@ -256,9 +256,9 @@ test("회원 화면은 미리 보기 띠와 함께 틀 안에서 열리고 검�
     assert.ok(title && !titles.has(title), `${path}: 고유 title`);
     titles.add(title);
   }
-  // 로그인은 되는 척하지 않는다.
+  // 로그인은 되는 척하지 않는다. 빌드에 로그인 값이 없으면 "로그인 준비 중"(R5, tests/auth-pages.test.mjs 가 상태를 더 본다).
   const login = visibleHtml(await (await render("/login/")).text());
-  assert.match(login, /새 앱 출시와 함께 열려요/);
+  assert.match(login, /로그인 준비 중/);
   assert.doesNotMatch(login, /type="password"/);
   for (const provider of ["카카오로 시작하기", "네이버로 시작하기", "Google로 시작하기"]) assert.match(login, new RegExp(provider));
 });
@@ -569,7 +569,9 @@ test("Pages 프리렌더에는 새 사이트 쪽·대회·장소·설치·정책
   assert.match(script, /CNAME/);
   assert.match(script, /nojekyll/);
   assert.match(script, /sw\.js/);
-  assert.match(script, /history\.replaceState\(null,"",location\.pathname\)/);
+  // 콜백 쪽 인증 query 는 프리렌더가 미리 지우지 않는다(R5 §1-5): 코드를 세션으로 바꾼 뒤 CallbackView 가 지운다.
+  assert.doesNotMatch(script, /history\.replaceState/);
+  assert.match(await readFile(new URL("../components/auth/CallbackView.tsx", import.meta.url), "utf8"), /scrubAuthQuery/);
 });
 
 test("분석 adapter는 기본 OFF이며 금지 필드와 비밀을 scrub한다", async () => {

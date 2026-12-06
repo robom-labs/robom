@@ -44,10 +44,8 @@ for (const path of routes) {
   if (response.status !== 200) throw new Error(`prerender failed for ${path}: HTTP ${response.status}`);
   let html = await response.text();
 
-  // 정적 Pages 배포에서도 인증 query 값을 읽지 않고 주소 표시줄에서 즉시 제거한다.
-  if (path === "/auth/callback") {
-    html = html.replace("</head>", '<script>if(location.search||location.hash)history.replaceState(null,"",location.pathname);</script></head>');
-  }
+  // /auth/callback 의 인증 query 는 여기서 미리 지우지 않는다(R5 §1-5): 브라우저가 코드를 세션으로 바꾼 "다음에"
+  // components/auth/CallbackView 가 지운다. 로그인 값이 없는 빌드에서는 같은 부품이 읽지 않고 곧바로 지운다.
   check(path, html);
 
   const outputDir = path === "/" ? staticDir : resolve(staticDir, path.replace(/^\/|\/$/g, ""));
