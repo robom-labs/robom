@@ -1,0 +1,129 @@
+// 내 정보(/me/)·설정(/settings/) 렌더 결과 계약. LAYOUT_MAP §11·§13, REVISION_v24 §6(연결 3줄)·§7(레벨과 러닝 온도 나란히 두지 않기).
+// 먼저 `npm run build` 가 돌아 있어야 한다(`npm test` 가 빌드한 뒤 tests/*.test.mjs 를 돌린다).
+import assert from "node:assert/strict";
+import test from "node:test";
+
+const workerUrl = new URL("../dist/server/index.js", import.meta.url);
+workerUrl.searchParams.set("test", `me-${process.pid}-${Date.now()}`);
+const workerModule = import(workerUrl.href);
+
+async function page(path) {
+  const { default: worker } = await workerModule;
+  const response = await worker.fetch(
+    new Request(`https://robom.kr${path.replace(/\/$/, "")}`, { headers: { accept: "text/html" } }),
+    { ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } },
+    { waitUntil() {}, passThroughOnException() {} },
+  );
+  assert.equal(response.status, 200, path);
+  const html = await response.text();
+  const visible = html.replace(/<script(?![^>]*type="application\/ld\+json")[^>]*>[\s\S]*?<\/script>/g, "");
+  const main = visible.slice(visible.indexOf('<main id="main"'), visible.indexOf("</main>"));
+  return { html, visible, main };
+}
+
+const count = (haystack, needle) => haystack.split(needle).length - 1;
+/** 여는 태그부터 짝이 맞는 닫는 태그까지(같은 이름 태그 중첩을 센다). */
+function block(html, startMarker) {
+  const start = html.indexOf(startMarker);
+  assert.ok(start >= 0, `없음: ${startMarker}`);
+  const tag = html.slice(start + 1).match(/^[a-z]+/)[0];
+  const re = new RegExp(`<${tag}[\\s>]|</${tag}>`, "g");
+  re.lastIndex = start + 1;
+  let depth = 1;
+  for (let match = re.exec(html); match; match = re.exec(html)) {
+    depth += match[0].startsWith("</") ? -1 : 1;
+    if (depth === 0) return html.slice(start, re.lastIndex);
+  }
+  throw new Error(`닫는 태그 없음: ${startMarker}`);
+}
+const text = (html) => html.replace(/<!--[\s\S]*?-->/g, "").replace(/<[^>]+>/g, " ").replace(/&#x27;|&#39;/g, "'").replace(/\s+/g, " ");
+
+for (const path of ["/me/", "/settings/"]) {
+  test(`${path} 미리 보기 띠·문구 규칙`, async () => {
+    const { html, visible, main } = await page(path);
+    assert.match(visible, /class="sh-preview"/);
+    assert.match(visible, /새 앱이 나오면 내 기록으로 바뀌어요/);
+    assert.match(html, /<meta name="robots" content="noindex, follow"/);
+    for (const banned of ["가오픈", "맛보기", "곧 열려요", "무료 체험", "파일 올리기", "1월 오픈"]) assert.ok(!main.includes(banned), `${path}: "${banned}"`);
+    assert.equal(count(main, "<h1"), 1, `${path}: h1 하나`);
+    assert.doesNotMatch(main, /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u, `${path}: 이모지 아이콘 없음`);
+  });
+}
+
+test("/me/ 는 위 띠·왼쪽 2/3·오른쪽 1/3·아래 묶음과 보드 숫자를 담는다", async () => {
+  const { main } = await page("/me/");
+  const all = text(main);
+  // 주 버튼은 하나("프로필 고치기"), 보조 "설정".
+  assert.equal(count(main, "ui-btn--primary"), 1, "코랄 주 버튼 하나");
+  assert.match(main, /class="ui-btn ui-btn--primary"[^>]*>프로필 고치기/);
+  // 위 띠: 프로필(레벨 테·대표 배지·동네·누적 3개) + 레벨 카드.
+  const prof = text(block(main, '<section class="ui-card me-prof"'));
+  for (const word of ["피리", "사전 체험", "새벽 러너", "서울 마포구", "함께한 지 2년 3개월", "대표 배지", "2,416", "352", "18", "/ 38"]) assert.ok(prof.includes(word), `프로필: ${word}`);
+  const lv = text(block(main, '<section class="ui-card me-lv"'));
+  for (const word of ["Lv.", "23", "2,340", "/ 2,600 XP", "260 XP", "26km 달리면 올라요", "러닝 실력", "헬스 실력"]) assert.ok(lv.includes(word), `레벨: ${word}`);
+  // 왼쪽·오른쪽 칸과 순서.
+  const left = block(main, '<div class="me-l"');
+  const right = block(main, '<div class="me-r"');
+  const order = (html, keys) => keys.map((key) => html.indexOf(`me-b-${key}`)).every((at, index, list) => at >= 0 && (index === 0 || at > list[index - 1]));
+  assert.ok(order(left, ["next", "goal", "badges", "bests", "totals", "year"]), "왼쪽 L1~L5 순서");
+  assert.ok(order(right, ["season", "detail", "shoes", "devs", "social", "priv"]), "오른쪽 R1~R6 순서");
+  const l = text(left);
+  for (const word of ["곧 받을 것", "Lv.24", "올해 1,300km", "겨울 200km", "내 목표", "안중근 평화 마라톤", "1:55:00", "배지 모음", "내 최고 기록", "52:10", "누적·연속 주", "주 연속", "올해 결산", "1,284.0"]) assert.ok(l.includes(word), `왼쪽: ${word}`);
+  const r = text(right);
+  for (const word of ["겨울 시즌 1", "12.2", "/ 200km", "고른 배지", "새벽 러너", "신발", "588", "/ 600km", "바꿀 때가 됐어요", "연결된 기기", "갤럭시 워치", "모임에서 보이는 나", "38.2°", "공개 범위", "집 주변 300m 가리기"]) assert.ok(r.includes(word), `오른쪽: ${word}`);
+  // 배지 18/38: SVG 그림 38개(손으로 그린 SVG, 이미지 파일 없음).
+  const badges = block(main, '<section class="ui-card me-badges"');
+  assert.equal(count(badges, 'class="me-badge"'), 38, "배지 38개");
+  assert.equal(count(badges, 'class="me-art"'), 38, "배지 SVG 38개");
+  assert.equal(count(badges, "data-got=\"true\""), 18, "받은 배지 18개");
+  assert.doesNotMatch(badges, /<img/);
+  // 아래: 레벨 길은 접혀 있다.
+  const road = block(main, '<details class="ui-card me-road"');
+  assert.doesNotMatch(road.slice(0, road.indexOf(">")), /\sopen/);
+  assert.ok(text(road).includes("XP 얻는 법"));
+  assert.ok(main.indexOf("me-road") > main.indexOf('class="me-r"'), "레벨 길은 맨 아래");
+  assert.ok(all.includes("내 대회") && all.includes("저장한 장소") && all.includes("계정·설정"), "바로가기");
+});
+
+test("/me/ 레벨과 러닝 온도는 한 줄에 나란히 있지 않다(24판 §7)", async () => {
+  const { main } = await page("/me/");
+  assert.equal(count(text(main), "38.2°"), 1, "러닝 온도는 한 번만");
+  const social = block(main, '<section class="ui-card me-social"');
+  assert.match(social, /class="me-temp"/, "온도는 작은 알약");
+  assert.doesNotMatch(text(social), /Lv\.|레벨/, "모임에서 보이는 나 안에 레벨 없음");
+  for (const marker of ['<section class="ui-card me-prof"', '<section class="ui-card me-lv"', '<div class="me-l"']) assert.doesNotMatch(text(block(main, marker)), /°/, `${marker}: 온도 없음`);
+});
+
+test("/settings/ 는 목차(알림 먼저)·연결 3줄·표시 저장을 갖춘다", async () => {
+  const { main } = await page("/settings/");
+  const toc = block(main, '<nav class="ui-card st-toc"');
+  const labels = [...toc.matchAll(/<a href="#([a-z]+)"[^>]*>[\s\S]*?<span>([^<]+)<\/span>/g)].map((match) => [match[1], match[2]]);
+  assert.deepEqual(labels.map(([, label]) => label), ["알림", "기록·연결", "계정", "개인정보·공개 범위", "표시", "프리미엄·결제", "데이터 내보내기", "고객센터·약관", "로그아웃·탈퇴"]);
+  assert.match(toc, /<a href="#notify" aria-current="true"/, "처음 열린 칸은 알림");
+  // 칸은 모두 그려 두고 지금 칸만 보인다(알림).
+  for (const key of ["notify", "connect", "account", "privacy", "display", "premium", "export", "help", "leave"]) {
+    const panel = block(main, `<section class="ui-card st-panel" id="st-${key}"`);
+    const opening = panel.slice(0, panel.indexOf(">"));
+    if (key === "notify") assert.doesNotMatch(opening, /hidden/, "알림 칸 보임");
+    else assert.match(opening, /hidden/, `${key} 칸 숨김`);
+  }
+  // 기록·연결: 갤럭시 워치·삼성 헬스 / 가민 / 애플워치 3줄, 줄마다 버튼 하나, 그 밖의 워치 없음.
+  const connect = block(main, '<section class="ui-card st-panel" id="st-connect"');
+  const rows = [...connect.matchAll(/<li class="st-conn"[\s\S]*?<\/li>/g)].map((match) => match[0]);
+  assert.equal(rows.length, 3, "연결 3줄");
+  assert.deepEqual(rows.map((row) => text(row).match(/(갤럭시 워치 · 삼성 헬스|가민|애플워치)/)[1]), ["갤럭시 워치 · 삼성 헬스", "가민", "애플워치"]);
+  for (const row of rows) assert.equal(count(row, "<button"), 1, "줄마다 버튼 하나");
+  assert.equal(count(connect, ">앱에서 연결하기</button>"), 2);
+  assert.equal(count(connect, ">아이폰 앱 나오면 알림 받기</button>"), 1);
+  for (const other of ["스트라바", "코로스", "순토", "폴라", "픽셀 워치"]) assert.ok(!connect.includes(other), other);
+  assert.ok(!connect.includes("ui-btn--primary"), "연결 칸은 코랄 없음");
+  // 처음 그린 화면에는 바꾼 것이 없으니 코랄 저장 버튼이 없다.
+  assert.equal(count(main, "ui-btn--primary"), 0, "바꾼 것 없을 때 코랄 0개");
+  const display = text(block(main, '<section class="ui-card st-panel" id="st-display"'));
+  for (const word of ["거리 단위", "페이스 표시", "주 시작 요일", "시간 표시", "이 브라우저에 저장됨", "날씨 동네"]) assert.ok(display.includes(word), `표시: ${word}`);
+  // 값은 지금 승인된 값.
+  const premium = text(block(main, '<section class="ui-card st-panel" id="st-premium"'));
+  for (const word of ["11,900", "59,900", "99,000", "첫 1,000명 · 그 뒤 129,000원", "결제 후 7일 안 전액 환불", "앱에서 프리미엄 보기", "사전 체험 중"]) assert.ok(premium.includes(word), `프리미엄: ${word}`);
+  const leave = text(block(main, '<section class="ui-card st-panel" id="st-leave"'));
+  assert.ok(leave.includes("30일 보관"), "탈퇴 30일 보관");
+});

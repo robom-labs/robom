@@ -1,0 +1,185 @@
+"use client";
+// 내 정보에서 브라우저에서 움직이는 작은 칸들: 곧 받을 것(배지 고르기), 내 목표·시즌의 D-day(진짜 오늘 기준), 누적 2026년/전체 바꾸기.
+import { useState } from "react";
+import { A, DistanceChip } from "@/components/ui";
+import { IconChevronRight } from "@/components/icons";
+import { badgeById, meGoal, meLevel, meProfile, meSeason, meStreak, meTotals, meYear, hms, paceOf, type TotalsKey } from "@/data/me-preview";
+import { previewRunner } from "@/data/preview-runner";
+import { daysUntil, formatDay } from "@/lib/dates";
+import { useToday } from "@/lib/use-today";
+import { BadgeArt } from "./BadgeArt";
+import { selectBadge } from "./badge-store";
+
+const n = (value: number) => value.toLocaleString("ko-KR");
+
+export function DDay({ date }: { date: string }) {
+  const today = useToday();
+  const left = daysUntil(date, today);
+  if (left < 0) return <span className="me-dd">끝남</span>;
+  return <span className="me-dd">{left === 0 ? "D-DAY" : <>D-<b className="num">{left}</b></>}</span>;
+}
+
+// ── 프로필 대표 배지 3개: 누르면 고른 배지 칸에 보인다 ──
+export function RepBadges() {
+  return (
+    <ul className="me-rep-list">
+      {meProfile.reps.map((id) => {
+        const badge = badgeById(id)!;
+        return <li key={id}><button type="button" aria-label={`대표 배지 ${badge.name} 보기`} onClick={() => selectBadge(id, true)}><BadgeArt badge={badge} size={34} /></button></li>;
+      })}
+    </ul>
+  );
+}
+
+// ── L1 곧 받을 것 ──
+export function NextUp() {
+  const xpLeft = meLevel.xp.next - meLevel.xp.now;
+  const yearLeft = meYear.goalKm - 1284;
+  const seasonLeft = (meSeason.goalKm - meSeason.km).toFixed(1);
+  const items = [
+    { key: "level", mark: <span className="me-nx-lv num">{meLevel.level + 1}</span>, cap: "다음 레벨", title: `Lv.${meLevel.level + 1}`, left: `${n(xpLeft)} XP 남음`, pct: (meLevel.xp.now / meLevel.xp.next) * 100, foot: `${meLevel.toNextKm}km 달리면 올라요`, href: "#me-level-road" },
+    { key: "y_1300", mark: <span className="me-nx-ic" aria-hidden="true">1.3K</span>, cap: "가장 가까운 배지", title: "올해 1,300km", left: `${yearLeft}km 남음`, pct: (1284 / 1300) * 100, foot: "1,284 / 1,300km", badge: "y_1300" },
+    { key: "z_winter", mark: <span className="me-nx-ic me-nx-ic--season" aria-hidden="true">200</span>, cap: "시즌 목표", title: "겨울 200km", left: `${seasonLeft}km 남음`, pct: (meSeason.km / meSeason.goalKm) * 100, foot: `${meSeason.km} / ${meSeason.goalKm}km · 2월 28일까지`, badge: "z_winter" },
+  ];
+  return (
+    <section className="me-next" aria-labelledby="me-next-title">
+      <h2 className="ui-h2 me-sec-title" id="me-next-title">곧 받을 것</h2>
+      <ul className="me-next-list">
+        {items.map((item) => {
+          const body = (
+            <>
+              {item.mark}
+              <span className="me-nx-t">
+                <small>{item.cap}</small>
+                <span className="row-between"><b>{item.title}</b><em>{item.left}</em></span>
+                <span className="me-bar"><i style={{ width: `${Math.max(3, item.pct)}%` }} /></span>
+                <small>{item.foot}</small>
+              </span>
+            </>
+          );
+          return (
+            <li key={item.key}>
+              {item.badge
+                ? <button type="button" className="ui-card me-nx" onClick={() => selectBadge(item.badge!, true)}>{body}</button>
+                : <a className="ui-card me-nx" href={item.href} onClick={() => { const road = document.getElementById("me-level-road") as HTMLDetailsElement | null; if (road) road.open = true; }}>{body}</a>}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+// ── L2 내 목표 ──
+export function GoalCard() {
+  const race = previewRunner.myRace;
+  const g = meGoal;
+  const pct = Math.round(((g.start - g.now) / (g.start - g.target)) * 100);
+  const gap = g.now - g.target;
+  return (
+    <section className="ui-card me-goal" aria-labelledby="me-goal-title">
+      <div className="me-card-hd">
+        <h2 className="ui-card-title" id="me-goal-title">내 목표</h2>
+        <A className="me-more" href="/plan/">플랜 보기<IconChevronRight size={15} /></A>
+      </div>
+      <div className="me-goal-race">
+        <div>
+          <p className="row"><DistanceChip label={race.distance} group="half" /><A className="me-goal-name" href={`/races/${race.raceId}/`}>{race.name}</A></p>
+          <p className="ui-meta">{formatDay(race.date)} {race.startTime} · {race.venue}</p>
+        </div>
+        <DDay date={race.date} />
+      </div>
+      <div className="me-goal-mid">
+        <div>
+          <small className="ui-label">목표</small>
+          <b className="num me-goal-big">{hms(g.target)}</b>
+        </div>
+        <div className="me-goal-now">
+          <small className="ui-label">지금 예상 <span className="ui-pchip">사전 체험</span></small>
+          <b className="num">{hms(g.now)}</b>
+        </div>
+      </div>
+      <div className="me-goal-track">
+        <div className="me-bar me-bar--goal" role="img" aria-label={`목표까지 ${pct}% 왔어요`}><i style={{ width: `${pct}%` }} /></div>
+        <div className="row-between ui-meta"><span>시작 {hms(g.start)}</span><span>{pct}%</span><span>목표 {hms(g.target)}</span></div>
+      </div>
+      <dl className="me-goal-3">
+        <div><dt>목표 페이스</dt><dd><b className="num">{paceOf(g.target, g.km)}</b>/km</dd></div>
+        <div><dt>지금 페이스</dt><dd><b className="num">{paceOf(g.now, g.km)}</b>/km</dd></div>
+        <div><dt>남은 차이</dt><dd><b className="num">{hms(gap)}</b></dd></div>
+      </dl>
+      <div className="me-goal-wk">
+        <span className="ui-label">이번 주</span>
+        <span className="me-dots" aria-hidden="true">{Array.from({ length: g.weekGoalRuns }, (_, index) => <i key={index} data-on={index < g.weekRuns || undefined} />)}</span>
+        <span className="me-goal-wk-t"><b>{g.weekRuns} / {g.weekGoalRuns}회</b> · 주 {g.weekGoalKm}km 목표</span>
+        <A className="ui-btn ui-btn--secondary ui-btn--sm" href="/plan/">오늘 롱런 90분<IconChevronRight size={15} /></A>
+      </div>
+    </section>
+  );
+}
+
+// ── R1 시즌 ──
+export function SeasonCard() {
+  const s = meSeason;
+  return (
+    <section className="ui-card me-season" aria-labelledby="me-season-title">
+      <div className="me-card-hd"><h2 className="ui-card-title" id="me-season-title">{s.name}</h2><DDay date={s.end} /></div>
+      <p className="ui-meta">{s.range} · {s.goalKm}km 달리면 보상</p>
+      <div className="row-between me-season-km"><span>달린 만큼</span><span><b className="num">{s.km}</b> / {s.goalKm}km</span></div>
+      <div className="me-bar me-bar--blue"><i style={{ width: `${Math.max(3, (s.km / s.goalKm) * 100)}%` }} /></div>
+      <p className="me-season-cond"><span>조건 · {s.condition}</span><span className="ui-chip ui-chip--green">채웠어요</span></p>
+      <h3 className="me-sub">시즌 보상</h3>
+      <ul className="me-season-rw">
+        {s.rewards.map((reward, index) => (
+          <li key={reward}>
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              {index === 0 && <><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9" /><path d="M10 4.5l2 1.5 2-1.5M10 19.5l2-1.5 2 1.5" /></>}
+              {index === 1 && <><path d="M5 5.5h14v9.5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z" /><path d="M8.5 9.5h7M8.5 12.5h5" /></>}
+              {index === 2 && <><rect x="4" y="5" width="16" height="13" rx="2.5" /><path d="M8 9.5h8M10 13h4" /><path d="M6.5 5V3.5M17.5 5V3.5" /></>}
+            </svg>
+            <span>{reward}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+// ── L4b 누적·연속 주 ──
+export function TotalsCard() {
+  const [key, setKey] = useState<TotalsKey>("2026년");
+  const t = meTotals[key];
+  const st = meStreak;
+  return (
+    <section className="ui-card me-totals" aria-labelledby="me-totals-title">
+      <div className="me-card-hd">
+        <h2 className="ui-card-title" id="me-totals-title">누적·연속 주</h2>
+        <div className="ui-seg" role="group" aria-label="누적 기간">
+          {(Object.keys(meTotals) as TotalsKey[]).map((item) => <button key={item} type="button" aria-pressed={item === key} onClick={() => setKey(item)}>{item}</button>)}
+        </div>
+      </div>
+      <dl className="me-tot">
+        <div><dt>거리</dt><dd><b className="num">{t.km}</b>km</dd></div>
+        <div><dt>시간</dt><dd><b className="num">{t.hours}</b>시간</dd></div>
+        <div><dt>횟수</dt><dd><b className="num">{t.runs}</b>번</dd></div>
+        <div><dt>헬스</dt><dd><b className="num">{t.gym}</b>번</dd></div>
+        <div><dt>가장 길게</dt><dd><b className="num">{t.long}</b>km</dd></div>
+      </dl>
+      <div className="me-streak">
+        <div>
+          <small className="ui-label">주 3회 이상</small>
+          <p className="me-streak-n"><b className="num">{st.weeks}</b>주 연속</p>
+          <p className="ui-meta">이번 주 {st.thisWeek.runs} / {st.thisWeek.goal} · 8주 연속 배지까지 {st.toBadge}주</p>
+        </div>
+        <ol className="me-streak-bars" aria-label="최근 8주">
+          {st.bars.map((bar, index) => (
+            <li key={index} data-s={bar.state}>
+              <i style={{ height: `${Math.max(16, (bar.runs / 4) * 100)}%` }} />
+              <span className="sr-only">{index === st.bars.length - 1 ? "이번 주" : `${st.bars.length - 1 - index}주 전`} {bar.runs}회</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}

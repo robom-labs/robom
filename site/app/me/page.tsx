@@ -1,13 +1,13 @@
-// 내 정보 미리 보기 자리. 다음 작업에서 진짜 화면으로 바뀐다.
+// 내 정보(24판 PcMe·Me·MyLevel, LAYOUT_MAP §11). 예시 러너 피리의 미리 보기. 레벨이 주인공, 러닝 온도는 "모임에서 보이는 나" 안에 작게.
 import type { Metadata } from "next";
-import { IconMe } from "@/components/icons";
+import { MeScreen } from "@/components/me/MeScreen";
 import { AppShell } from "@/components/shell";
-import { Button, Card, EmptyState, PageHeader } from "@/components/ui";
 import { pageMeta } from "@/lib/seo";
+import "./me.css";
 
 export const metadata: Metadata = pageMeta({
   title: "내 정보",
-  description: "레벨, 러닝 온도, 배지, 신발을 한곳에서 보는 로봄 내 정보 화면이에요. 지금은 준비 중이에요.",
+  description: "레벨과 다음 레벨까지 남은 XP, 곧 받을 배지, 대회 목표, 배지 38개 모음, 최고 기록과 올해 결산, 신발·연결된 기기를 한 화면에서 보는 로봄 내 정보예요.",
   path: "/me/",
   index: false,
 });
@@ -15,12 +15,7 @@ export const metadata: Metadata = pageMeta({
 export default function MePage() {
   return (
     <AppShell active="me" preview>
-      <PageHeader title="내 정보" />
-      <Card>
-        <EmptyState icon={<IconMe size={28} />} title="준비 중" action={<Button variant="primary" href="/races/">대회 보기</Button>}>
-          레벨·배지·신발 화면을 만들고 있어요
-        </EmptyState>
-      </Card>
+      <MeScreen />
     </AppShell>
   );
 }
