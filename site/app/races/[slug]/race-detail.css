@@ -377,3 +377,39 @@
   /* 좁은 화면: "준비 중" 상자는 표 위에 덮지 않고 표 아래에 둔다 */
   .rd-wx-state { position: static; transform: none; width: auto; margin-top: 10px; box-shadow: inset 0 0 0 1px var(--line); }
 }
+
+/* ── 출발 시각 예보(§15-18, 대회 10일 전부터) ── */
+.rd-hero-fc { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin-top: 12px; padding: 6px 12px; border-radius: 12px; background: rgba(255, 255, 255, .1); color: #dfe6f0; font-size: 13.5px; font-weight: 700; }
+.rd-hero-fc > * { white-space: nowrap; }
+.rd-hero-fc svg { flex: none; color: #9cc3ff; }
+.rd-hero-fc .fc-label { color: #fff; font-weight: 900; }
+.rd-hero-fc .fc-value { color: #fff; font-size: 14.5px; font-weight: 900; }
+.rd-hero-fc[data-state="loading"] .fc-value, .rd-hero-fc[data-state="none"] .fc-value, .rd-hero-fc[data-state="later"] .fc-value { color: #dfe6f0; font-size: 13.5px; font-weight: 700; }
+
+/* ── 지난 5년 표: 해마다 비 합(mm) 칸 ── */
+.rd-wx-table .rd-wx-rainh { color: var(--blue-ink); font-weight: 900; white-space: nowrap; }
+.rd-wx-rain { height: 40px; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); text-align: center; vertical-align: middle; }
+.rd-wx-rain b { font-size: 15px; font-weight: 700; color: var(--sub); }
+.rd-wx-rain[data-wet] { background: #eaf0fb; box-shadow: none; }
+.rd-wx-rain[data-wet] b { color: var(--blue-ink); }
+
+/* ── 글자 맞춤(12/6 fit-C) ── */
+/* 빵부스러기의 대회 이름은 줄임표로 자르지 않고 낱말 단위로 꺾는다. */
+.rd-top { align-items: flex-start; }
+.rd-top .ui-crumb [aria-current] { overflow: visible; text-overflow: clip; white-space: normal; word-break: keep-all; text-wrap: balance; }
+/* 태블릿: 머리 카드는 한 줄 흐름(제목이 D-day·버튼 옆에서 좁아지지 않게), D-day와 버튼은 아래 한 줄 */
+@media (max-width: 1023px) {
+  .rd-hero { grid-template-columns: minmax(0, 1fr); }
+  .rd-hero-side { grid-auto-flow: column; justify-content: space-between; align-items: end; justify-items: start; }
+  .rd-dday { justify-items: start; }
+}
+@media (max-width: 767px) {
+  .rd-hero-side { grid-auto-flow: row; }
+  .rd-hero h1 { font-size: 22px; }
+  /* 종목이 많으면 페이스 종목 고르기를 두 줄로(가로로 숨지 않게) */
+  .rd-pace-seg { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); overflow: visible; }
+  .rd-pace-seg button { justify-content: center; padding: 0 10px; }
+  .rd-wx-rain { height: 38px; border-radius: 8px; }
+  .rd-wx-rain b { font-size: 13.5px; }
+}
+.rd-part, .rd-source .rd-source-warn { white-space: nowrap; }

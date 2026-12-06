@@ -314,7 +314,7 @@
   .rc-alerts ul { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .rc-alerts li.rc-alert-empty { margin-top: 6px; }
 }
-@media (max-width: 1099px) {
+@media (max-width: 1023px) {
   .rc-body { grid-template-columns: minmax(0, 1fr); }
   .rp-panel { display: none; }
 }
@@ -324,7 +324,7 @@
   .ui-card.rc-minec { padding: 10px 14px 6px; }
   .rc-minec .rc-sc-t { margin-bottom: 0; font-size: 14.5px; }
 }
-@media (min-width: 1100px) { .rp-sheet { display: none; } }
+@media (min-width: 1024px) { .rp-sheet { display: none; } }
 .rp-map .wmap { min-height: 0; }
 
 /* 보통 PC(1100~1439): 오른쪽 칸 320px, 지역 열은 대회 이름 아래 한 줄로 접어 이름 칸을 넓힌다 */
@@ -337,7 +337,8 @@
   .rc-td-reg { width: 172px; }
   .rc-td-bell { width: 56px; }
 }
-@media (max-width: 1099px) { .rc-body { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1199px) { .rc-body { grid-template-columns: minmax(0, 1fr) 300px; } }
+@media (max-width: 1023px) { .rc-body { grid-template-columns: minmax(0, 1fr); } }
 
 /* 달력 칸: 이름이 잘리지 않게 이름 대신 대회마다 점 하나(상태 색). 이름은 바로 아래 목록에 다 있다. */
 .rc-cal-num { align-self: flex-start; width: max-content; }
@@ -388,3 +389,21 @@
 .rc-cal-foot { flex-wrap: wrap; }
 .rc-cal-foot .rc-legend { flex: 1 1 100%; }
 .rc-todayband a small { white-space: nowrap; }
+
+/* 글자 맞춤(12/6 fit-C): PC(1024 이상)는 모든 폭에서 오른쪽 상세 칸, 지역 열은 이름 아래 한 줄로 접어 이름 칸을 넓힌다
+   (긴 대회 이름이 세 줄·한 낱말 줄로 꺾이지 않게). 이름은 균형 있게 꺾고, "A · B" 줄은 " · " 자리에서만 꺾는다. */
+.rc-td-where, .rc-table thead th:nth-child(3) { display: none; }
+.rc-td-place { display: block; }
+.rc-td-name a, .rc-tba-list b, .rc-sc li b, .rp-name, .rc-card-link b { word-break: keep-all; text-wrap: balance; }
+.rc-part { white-space: nowrap; }
+.rp-where small + small { margin-top: 1px; }
+/* 출발 시각 예보(§15-18): 대회 10일 안이면 오른쪽 칸·시트에 한 줄 */
+.rp-fc { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 8px; margin-top: 8px; padding: 8px 12px; border-radius: 12px; background: #eef3fb; color: var(--sub); font-size: 13px; font-weight: 700; }
+.rp-fc > * { white-space: nowrap; }
+.rp-fc svg { flex: none; color: var(--blue-ink); }
+.rp-fc .fc-label { color: var(--navy); font-weight: 900; }
+.rp-fc .fc-value { margin-left: auto; color: var(--navy); font-size: 14px; font-weight: 900; }
+.rp-fc[data-state="loading"] .fc-value, .rp-fc[data-state="none"] .fc-value, .rp-fc[data-state="later"] .fc-value { color: var(--sub); font-size: 13px; font-weight: 700; }
+/* 휴대폰 바닥 안내: "틀린 정보 알리기" 링크는 한 덩어리 */
+.rc-foot a { white-space: nowrap; }
+@media (max-width: 767px) { .rc-fseg button { flex: 1 1 auto; white-space: nowrap; } }

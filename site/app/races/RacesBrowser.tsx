@@ -1,7 +1,7 @@
 "use client";
 // 대회 찾기(24판, 보드 PcRaces·Races): 달력이 먼저다. 위 달력(날마다 대회 수 · 마감 임박 빨간 점)에서 날짜를 누르면
 // 아래 목록이 그날로 바뀐다. 거르기 4가지(지역·종목·요일·접수)는 개수를 함께 보여 준다. 모두 브라우저 안에서만 움직인다.
-import { useMemo, useState, type MouseEvent } from "react";
+import { Fragment, useMemo, useState, type MouseEvent } from "react";
 import { IconBell, IconCalendar, IconFlag, IconChevronDown, IconChevronLeft, IconChevronRight, IconClock, IconClose, IconMap, IconPin, IconPremium } from "@/components/icons";
 import { sidoLabelPoint } from "@/components/KoreaMap";
 import { WebMap, type MapPin } from "@/components/WebMap";
@@ -43,6 +43,12 @@ const placeText = (race: RaceRow) => `${race.sido}${race.city ? ` ${race.city}` 
 function Dists({ race, max = 4 }: { race: RaceRow; max?: number }) {
   if (!race.distances.length) return <span className="rc-none-chip">종목 공개 전</span>;
   return <span className="rc-dists">{race.distances.slice(0, max).map((item) => <DistanceChip key={item.label} label={item.label} group={item.group} />)}{race.distances.length > max && <span className="ui-meta">+{race.distances.length - max}</span>}</span>;
+}
+
+/** "A · B" 글을 조각마다 한 덩어리로(조각 안에서는 꺾지 않음) → 꺾이면 " · " 자리에서만. */
+function Parts({ text }: { text: string }) {
+  const parts = text.split(" · ");
+  return <>{parts.map((part, index) => <Fragment key={index}>{index > 0 && " "}<span className="rc-part">{part}{index < parts.length - 1 && " ·"}</span></Fragment>)}</>;
 }
 
 function BadgeView({ badge }: { badge: Badge }) {
@@ -141,7 +147,7 @@ export function RacesBrowser({ rows, asOf }: { rows: RaceRow[]; asOf: string }) 
     if (event && (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0)) return;
     event?.preventDefault();
     setSel(race.id);
-    if (!window.matchMedia("(min-width: 1100px)").matches) setSheet(true);
+    if (!window.matchMedia("(min-width: 1024px)").matches) setSheet(true);
   };
   const rowClick = (race: Item) => (event: MouseEvent) => { if ((event.target as HTMLElement).closest("a, button")) return; pick(race); };
   const toggleMine = (race: Item) => {
@@ -338,7 +344,7 @@ export function RacesBrowser({ rows, asOf }: { rows: RaceRow[]; asOf: string }) 
                     {index === 0 ? <th scope="rowgroup" rowSpan={list.length} className="rc-td-date"><b className="num">{formatShortDay(iso)}</b><small data-wd={new Date(`${iso}T00:00:00Z`).getUTCDay()}>{weekday(iso)}</small>{iso === today && <em>오늘</em>}</th> : null}
                     <td className="rc-td-name"><a href={`/races/${race.id}/`} onClick={(event) => pick(race, event)} aria-controls="rc-panel">{race.name}</a><Dists race={race} />{race.organizerCheck && <small className="rc-check">{ORGANIZER_CHECK_NOTE}</small>}<small className="rc-td-place">{placeText(race)} · {race.sido === region.sido && race.km < 15 ? "내 동네" : `${Math.round(race.km)}km`}</small></td>
                     <td className="rc-td-where"><b>{placeText(race)}</b><small>{race.sido === region.sido && race.km < 15 ? "내 동네" : `${region.city}에서 ${Math.round(race.km)}km`}</small></td>
-                    <td className="rc-td-reg"><BadgeView badge={race.badge} /><strong data-hot={race.badge.key === "closing" || undefined}>{regLine(race, race.badge)}</strong></td>
+                    <td className="rc-td-reg"><BadgeView badge={race.badge} /><strong data-hot={race.badge.key === "closing" || undefined}><Parts text={regLine(race, race.badge)} /></strong></td>
                     <td className="rc-td-bell"><Bell race={race} on={alerts.includes(race.id)} onToggle={toggleAlert} /></td>
                   </tr>
                 ))}
@@ -355,7 +361,7 @@ export function RacesBrowser({ rows, asOf }: { rows: RaceRow[]; asOf: string }) 
               {list.map((race) => (
                 <article key={race.id} className="rc-card" data-ended={race.badge.key === "ended" || undefined} data-closed={race.badge.key === "closed" || undefined}>
                   <a href={`/races/${race.id}/`} className="rc-card-link" onClick={(event) => pick(race, event)}><b>{race.name}</b></a>
-                  <p className="rc-card-meta"><BadgeView badge={race.badge} />{race.regClose && race.badge.key !== "ended" && <strong data-hot={race.badge.key === "closing" || undefined}>{regLine(race, race.badge)}</strong>}<span>{placeText(race)}</span></p>
+                  <p className="rc-card-meta"><BadgeView badge={race.badge} />{race.regClose && race.badge.key !== "ended" && <strong data-hot={race.badge.key === "closing" || undefined}><Parts text={regLine(race, race.badge)} /></strong>}<span>{placeText(race)}</span></p>
                   <p className="rc-card-foot"><Dists race={race} /><span className="rc-card-fee">{race.feeFrom != null ? `${won(race.feeFrom)}~` : "참가비 공개 전"}</span></p>
                   {race.organizerCheck && <small className="rc-check">{ORGANIZER_CHECK_NOTE}</small>}
                   <Bell race={race} on={alerts.includes(race.id)} onToggle={toggleAlert} />

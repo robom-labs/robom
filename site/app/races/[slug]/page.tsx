@@ -3,6 +3,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { IconCalendar, IconExternal, IconInfo, IconPin } from "@/components/icons";
+import { StartForecast } from "@/components/race-detail/forecast";
 import { PaceCalculator } from "@/components/race-detail/PaceCalculator";
 import { paceDistances } from "@/components/race-detail/pace";
 import { AlertBox, CopyLinkButton, CtaDock, EndedNotice, OfficialLink, RaceBadge, RaceCta, RaceDday, RegTimeline, SimilarRaces, type LiveRace, type SimilarInput } from "@/components/race-detail/live";
@@ -121,6 +122,7 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ slu
             )}
             <p><IconPin size={18} /><b>{race.venue ?? "장소 공개 전"}</b>{race.venue && <span>{placeOf(race)}</span>}</p>
           </div>
+          <StartForecast race={{ date: race.date, startTime: race.startTime, lat: spot.lat, lng: spot.lng }} className="rd-hero-fc" />
           <p className="rd-hero-dists">
             {race.distances.map((item) => <DistanceChip key={item.label} label={item.label} group={item.group} />)}
             {!race.distances.length && <span>종목 공개 전</span>}
