@@ -47,6 +47,8 @@ const organization = {
   description: SITE_TAGLINE,
 };
 
+const HASH_NAV_GUARD = `(function(){var k=function(){return location.pathname+location.search};var c=k();["pushState","replaceState"].forEach(function(m){var o=history[m];history[m]=function(){var r=o.apply(this,arguments);c=k();return r}});addEventListener("popstate",function(e){var n=k();if(n===c){e.stopImmediatePropagation();var id=decodeURIComponent(location.hash.slice(1));var el=id&&document.getElementById(id);if(el)el.scrollIntoView()}c=n},true)})();`;
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="ko">
@@ -62,6 +64,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {/* eslint-disable-next-line @next/next/no-css-tags -- 글꼴 선언(76KB)은 빌드마다 이름이 바뀌지 않는 정적 파일로 두어 캐시를 오래 쓴다. */}
         <link rel="stylesheet" href="/fonts/fonts.css" />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organization) }} />
+        {/* 같은 쪽 안에서 주소의 # 만 바뀌면(건너뛰기 링크·#장소 링크·뒤로) 앱 라우터가 <쪽>.rsc 를 다시 받으려다 정적 배포에서 404 를 되풀이한다.
+            라우터보다 먼저(이 줄은 모듈 스크립트보다 앞서 돈다) popstate 를 잡아 # 만 바뀐 때는 라우터에 넘기지 않고 그 자리로 스크롤만 한다. */}
+        <script dangerouslySetInnerHTML={{ __html: HASH_NAV_GUARD }} />
       </head>
       <body>
         <a className="skip-link" href="#main">본문 바로가기</a>
