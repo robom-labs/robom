@@ -85,6 +85,9 @@ test("고객센터: 찾기·많이 찾는 말·분류·문의하기(메일 주�
   for (const text of ["1:1 대화가 있나요?", "만 19세 이상", "3명 모이면 열림", "자동 가림", "경고 → 1일 → 3일 → 7일 → 30일 → 영구"]) assert.ok(faq.includes(text), `모임 안전: ${text}`);
   assert.equal(primaries(html), 1, "코랄 문의하기 하나");
   for (const word of FORBIDDEN) assert.ok(!html.includes(word), `help: ${word}`);
+  // 환불 카드: §2-1 "48시간" 길 없음, 7일 · 3영업일만.
+  assert.ok(!html.includes("48시간"), "help: 48시간 문구 없음");
+  assert.ok(html.includes("결제 후 7일 안") && html.includes("3영업일 안 처리"), "help: 7일 전액 · 3영업일");
 });
 
 test("환불·계정 지우기: 약관·처리방침과 같은 숫자(7일 전액 · 3영업일 · 보통 15분 안 삭제)", async () => {
