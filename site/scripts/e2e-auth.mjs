@@ -236,7 +236,7 @@ try {
     assert.match(await page.locator(".mb-hello").textContent(), /인천 제물포구/);
     assert.equal(await page.locator(".sh-preview").count(), 0, `${width}: 회원에게 미리 보기 띠 없음`);
     assert.equal(await page.locator(".mb-check li[data-done]").count(), 0, `${width}: 플랜은 아직 없음(가입에 플랜 단계 없음)`);
-    assert.equal((await page.locator(".mb-first h2").innerText()).trim(), "첫 달리기 20분 걷뛰기");
+    await page.waitForFunction(() => document.querySelector(".mb-first h2")?.innerText.trim() === "첫 달리기 20분 걷뛰기");
     await page.waitForFunction(() => /^\d+$/.test(document.querySelector(".td-big .num")?.textContent ?? ""));
     assert.equal(await noOverflow(page), true, `${width}: 오늘 가로 넘침`);
     await shot(page, "today-first");
@@ -297,7 +297,7 @@ try {
     const { ctx, page } = await context({ width, height, mock: { signedIn: true, provider: "naver", nickname: "주말러너", regionLabel: "전남광주 순천시", state: { termsOk: true, profileOk: true } } });
     await go(page, "/today/");
     await page.waitForSelector(".mb-first h2");
-    assert.equal((await page.locator(".mb-first h2").innerText()).trim(), "첫 달리기 20분 걷뛰기");
+    await page.waitForFunction(() => document.querySelector(".mb-first h2")?.innerText.trim() === "첫 달리기 20분 걷뛰기");
     assert.equal(await page.locator(".mb-picks button").count(), 3, `${width}: 플랜 고르기 3개`);
     await page.waitForFunction(() => /^\d+$/.test(document.querySelector(".td-big .num")?.textContent ?? ""));
     await shot(page, "today-first-noplan");

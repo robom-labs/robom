@@ -203,8 +203,8 @@ export function MemberGate({ page, children }: { page: NavKey; children: React.R
   }, [view]);
 
   if (view.status === "member" && SWAP.includes(page)) {
-    return <div className="mb-view" data-page={page}>{page === "today" ? <MemberTodayView data={view.data} /> : <MemberEmpty page={page} data={view.data} />}</div>;
+    return <div key="member" className="mb-view" data-page={page}>{page === "today" ? <MemberTodayView data={view.data} /> : <MemberEmpty page={page} data={view.data} />}</div>;
   }
   // 손님 또는 확인 중: 미리 보기. 이 브라우저에 세션 표시가 있으면 확인이 끝날 때까지 예시 자료를 가린다(CSS .mb-preview).
-  return <div className="mb-preview" data-swap={SWAP.includes(page) || undefined}>{children}</div>;
+  return <div key="preview" className="mb-preview" data-swap={SWAP.includes(page) || undefined}>{children}</div>;
 }
