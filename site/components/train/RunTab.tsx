@@ -11,7 +11,7 @@ import {
   EFFORT_LABEL, MY_MADE_LIMIT, MY_WORKOUTS, PLACES, PURPOSE_ORDER, PURPOSES, WORKOUT_LIBRARY, effortDots, recommendationsFor, workoutById,
   type MyWorkout, type Place, type Purpose, type Workout,
 } from "@/data/train-library";
-import { PREMIUM_NOTIFY, PREMIUM_STATUS, PREMIUM_STATUS_SHORT, TASTE_LIMIT, tasteTryLabel } from "@/lib/site";
+import { PREMIUM_LIMITS, PREMIUM_NOTIFY, PREMIUM_STATUS, PREMIUM_STATUS_SHORT, TASTE_LIMIT, premiumHas, tasteTryLabel } from "@/lib/site";
 import { Dots, Heart, PurposeChip, ReasonIcon, fmt } from "./bits";
 import { openTaste, setHash, useTaste } from "./stores";
 import { MiniChart, PlanBar } from "./WorkoutChart";
@@ -327,7 +327,7 @@ export function RunTab({ hash }: { hash: string }) {
         ) : (
           <div className="tr-resline tr-mine-head">
             <p className="tr-count">내가 만든 훈련 <b className="num">{myMade}/{MY_MADE_LIMIT}</b> · 담은 훈련 <b className="num">{savedCount}</b>개</p>
-            <NoticeButton className={buttonClass({ variant: "secondary", size: "sm" })} message={`내가 만든 훈련 ${MY_MADE_LIMIT}개까지 · 새 훈련은 앱에서`}>새 훈련 만들기 <small className="tr-btn-sub">{myMade}/{MY_MADE_LIMIT} 모두 사용</small></NoticeButton>
+            <NoticeButton className={buttonClass({ variant: "secondary", size: "sm" })} message={`내가 만든 훈련 무료 ${MY_MADE_LIMIT}개까지 · ${premiumHas(PREMIUM_LIMITS.savedWorkouts)} · 새 훈련은 앱에서`}>새 훈련 만들기 <small className="tr-btn-sub">{myMade}/{MY_MADE_LIMIT} 모두 사용</small></NoticeButton>
           </div>
         )}
 

@@ -56,7 +56,7 @@ test("시·도별 장소 쪽: 맨 위 지역 바로가기(전국 + 16), 지금 �
 
 test("프리미엄: 사전 체험 문구·승인된 값·표·값 카드·환불·코랄 하나", async () => {
   const html = await page("/premium/");
-  for (const text of ["프리미엄 사전 체험 이벤트 · 곧 정식 오픈 예정", "웹 결제 없음 · 앱에서 결제", "오픈하면 알림 받기", "사전 체험 · 남은 개수", "무료 · 사전 체험 · 프리미엄", "정식 오픈 뒤", "오픈하면 내는 값", "세 가지 모두 같은 기능", "크루방 운영 2개 · 톡방 10개", "창립 러너 평생", "첫 1,000명, 그 뒤 129,000원", "전액 환불", "앱에서 프리미엄 보기", "자주 묻는 질문"]) assert.ok(html.includes(text), `premium: ${text}`);
+  for (const text of ["프리미엄 사전 체험 이벤트 · 곧 정식 오픈 예정", "웹 결제 없음 · 앱에서 결제", "오픈하면 알림 받기", "사전 체험 · 남은 개수", "무료 · 사전 체험 · 프리미엄", "정식 오픈 뒤", "오픈하면 내는 값", "세 가지 모두 같은 기능", "<b>프리미엄 혜택</b>톡방 30개 · 크루방 운영 5개", "창립 러너 평생", "첫 1,000명, 그 뒤 129,000원", "전액 환불", "앱에서 프리미엄 보기", "자주 묻는 질문"]) assert.ok(html.includes(text), `premium: ${text}`);
   // 히어로 값 한 줄: 연·월.
   assert.match(html, /오픈하면 <b>연 <span class="num">59,900<\/span>원<\/b>/);
   assert.match(html, /월 <span class="num">11,900<\/span>원/);
@@ -64,10 +64,18 @@ test("프리미엄: 사전 체험 문구·승인된 값·표·값 카드·환불
   // 연·월은 같은 카드 모양(같은 클래스), 평생은 얇은 띠.
   assert.equal(count(html, 'class="pm-price"'), 2, "연·월 카드 2장");
   assert.equal(count(html, 'class="pm-life"'), 1, "평생 띠 1개");
-  // 표 15줄, 머리 무료 / 사전 체험 / 프리미엄.
+  // 표 19줄(24판 한도표), 머리 무료 / 사전 체험 / 프리미엄.
   const table = html.slice(html.indexOf('pm-taste-scroll'));
-  assert.equal(count(table.slice(0, table.indexOf("</table>")), '<th scope="row">'), 16);
-  assert.match(table, /<th scope="row">크루방 운영<\/th><td>1개<\/td><td class="pm-tcol">1개<\/td><td>2개<\/td>/);
+  const tbody = table.slice(0, table.indexOf("</table>"));
+  assert.equal(count(tbody, '<th scope="row">'), 19);
+  // §15-20 프리미엄 한도: 무료(= 사전 체험) → 프리미엄 숫자.
+  for (const [label, free, premium] of [["톡방 참여", "3개", "30개"], ["크루방 운영", "1개", "5개"], ["동시에 여는 정모", "2개", "7개"], ["진행 중 플랜", "1개", "5개"],
+    ["장소 추가 요청", "2개", "5개"], ["대회 접수 알림", "3개", "30개"], ["내가 만든 훈련·루틴 저장", "3개씩", "100개씩"]]) {
+    assert.match(tbody, new RegExp(`<th scope="row">${label}</th><td>${free}</td><td class="pm-tcol">${free}</td><td>${premium}</td>`), label);
+  }
+  // 전부인 것은 전부(대회 플랜 기능·프리미엄 훈련·헬스·공유 카드·코치 목소리).
+  for (const label of ["코치 목소리", "프리미엄 훈련법", "러너 헬스 프로그램", "공유 카드 디자인"]) assert.match(tbody, new RegExp(`<th scope="row">${label}</th>.*?<td>전부</td>`), label);
+  assert.doesNotMatch(tbody, /무제한|<td>(10|2)개<\/td><\/tr>/, "프리미엄 칸에 옛 상한 10·2, 무제한 없음");
   // 코랄 채움: 머리줄 1 + 휴대폰 아래 고정 1(같은 행동 반복).
   assert.equal(primaries(html), 2);
   for (const word of FORBIDDEN) assert.ok(!html.includes(word), `premium: ${word}`);
@@ -83,6 +91,10 @@ test("고객센터: 찾기·많이 찾는 말·분류·문의하기(메일 주�
   // 모임 안전(§15-5) 질문이 모임·신고 분류에 있다.
   const faq = await readFile(new URL("../app/help/faq.ts", import.meta.url), "utf8");
   for (const text of ["1:1 대화가 있나요?", "만 19세 이상", "3명 모이면 열림", "자동 가림", "경고 → 1일 → 3일 → 7일 → 30일 → 영구"]) assert.ok(faq.includes(text), `모임 안전: ${text}`);
+  // §15-20: 톡방 무료 3 · 프리미엄 30, 크루방 운영 무료 1 · 프리미엄 5, 대회 알림 프리미엄 30.
+  assert.ok(faq.includes("들어가는 톡방: 무료 3개 · 프리미엄 30개 · 운영하는 크루방: 무료 1개 · 프리미엄 5개."), "톡방·크루방 한도");
+  assert.ok(faq.includes("무료 3개 · 프리미엄 30개 · 웹은"), "대회 알림 한도");
+  assert.doesNotMatch(faq, /프리미엄 10개|프리미엄 2개|무제한/);
   assert.equal(primaries(html), 1, "코랄 문의하기 하나");
   for (const word of FORBIDDEN) assert.ok(!html.includes(word), `help: ${word}`);
 });

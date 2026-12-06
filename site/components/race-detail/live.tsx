@@ -6,6 +6,7 @@ import { useSyncExternalStore } from "react";
 import { closeText, raceBadge, regLine, type Badge } from "@/app/races/race-status";
 import { IconBell, IconCheck, IconExternal, IconPremium } from "@/components/icons";
 import { A, DistanceChip, toast } from "@/components/ui";
+import { PREMIUM_LIMITS } from "@/lib/site";
 import type { DistanceGroup, Race, RaceRow } from "@/data/races";
 import { daysUntil, dday, formatDay, weekday } from "@/lib/dates";
 import { useToday } from "@/lib/use-today";
@@ -191,7 +192,7 @@ export function AlertBox({ race, hasCourse }: { race: LiveRace; hasCourse: boole
       </ul>
       <p className="rd-alert-foot">
         <span aria-label={`무료 알림 ${on ? 1 : 0}/${ALERT_LIMIT} · 미리 보기`}>무료 알림 <b className="num">{on ? 1 : 0}</b>/{ALERT_LIMIT}<i aria-hidden="true">{Array.from({ length: ALERT_LIMIT }, (_, index) => <em key={index} data-on={(on && index === 0) || undefined} />)}</i><small>미리 보기</small></span>
-        <A className="rd-alert-pm" href="/premium/"><IconPremium size={14} />프리미엄 무제한</A>
+        <A className="rd-alert-pm" href="/premium/"><IconPremium size={14} />프리미엄 {PREMIUM_LIMITS.raceAlerts}개</A>
       </p>
     </div>
   );

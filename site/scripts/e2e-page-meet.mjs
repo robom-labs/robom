@@ -281,7 +281,7 @@ try {
       await crew.locator("input").fill("망원 토요 새벽런");
       await crew.locator('.ui-btn--primary').click();
       assert.match(await page.locator(".mc-compose--recruit").innerText(), /모집 중 1\/3명/, `${width}: 모집 중`);
-      assert.match(await page.locator(".mt-limit-run").innerText(), /운영 1 \/ 1개/);
+      assert.match(await page.locator(".mt-limit-run").innerText(), /운영 1 \/ 1개 · 프리미엄 참여 30 · 운영 5/);
       // 추천 방 하나 들어가면(규칙 동의) 3개가 차고, 하나 더는 한도 창.
       if (phone) await page.locator(".mc-back").click();
       await page.locator("button.mc-orow", { hasText: "안중근 하프 준비방" }).click();
@@ -295,6 +295,9 @@ try {
       await page.locator('.mc-join button:has-text("들어가기")').click();
       const limit = page.locator("dialog.ui-modal[open]");
       assert.equal(await limit.locator("h2").innerText(), "톡방 3개가 다 찼어요", `${width}: 한도 창`);
+      // §15-20: 무료가 한도에 닿으면 "톡방 3/3 · 프리미엄은 30개" · 오픈 전 주 버튼은 "오픈하면 알림 받기".
+      assert.match(await limit.locator(".mc-limit-pm").innerText(), /톡방 3\/3 · 프리미엄은 30개/, `${width}: 한도 창 프리미엄 30`);
+      assert.equal(await limit.locator(".ui-btn--primary").innerText(), "오픈하면 알림 받기", `${width}: 오픈 전 주 버튼`);
       await limit.locator('button[aria-label="닫기"]').click();
       await page.screenshot({ path: resolve(outputDir, `chat-${width}.png`), fullPage: false });
     });

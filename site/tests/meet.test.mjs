@@ -57,7 +57,7 @@ test("모임: 미리 보기 틀, 내 동네 → 가까운 곳 → 전국, 산호
   assert.doesNotMatch(text, /러닝 온도 38° · 최소/);
   // 러닝 온도(§15-12): 원장으로 계산한 38.2°, 색 구간 한 단어, 왜 바뀌었나.
   for (const line of ["따뜻 구간 · 38.0~41.9°", "왜 바뀌었나", "하루 최대 +0.6 · 칭찬 30일 1번 · 제재 중 안 오름"]) assert.ok(text.includes(line), line);
-  for (const line of ["만 19세 이상", "최소 3명 · 4~30명", "네이버 지도 공공장소 · 05:00~22:00", "3개 · 프리미엄 10개", "1개 · 프리미엄 2개", "없음 · 3명 이상 방만", "미리 보기 화면"]) assert.ok(text.includes(line), line);
+  for (const line of ["만 19세 이상", "최소 3명 · 4~30명", "네이버 지도 공공장소 · 05:00~22:00", "3개 · 프리미엄 30개", "1개 · 프리미엄 5개", "없음 · 3명 이상 방만", "미리 보기 화면"]) assert.ok(text.includes(line), line);
 
   // 산호 채움은 고른 정모의 "참석해요" 하나. 목록은 테두리 "참석", 참석한 정모는 "참석함".
   assert.equal(count(visible, "ui-btn--primary"), 1, "산호 주 버튼 1개");
@@ -101,7 +101,9 @@ test("톡방: 3칸(방 목록 · 대화 · 방 정보), 주 버튼은 보내기 
   assert.equal(count(visible, "<h1"), 1);
   assert.match(visible, /<a href="\/meet\/"[^>]*>모임<\/a>/, "돌아가는 길");
   assert.match(text, /톡방 참여 2\/3 · 운영 0\/1 · 안 읽은 톡 4 · 이번 주 정모 2/);
-  assert.match(text, /프리미엄 참여 10 · 운영 2/, "§15-5 한도 줄 아래 프리미엄");
+  assert.match(text, /프리미엄 참여 30 · 운영 5/, "§15-20 한도 줄 아래 프리미엄 30·5");
+  // 옛 프리미엄 상한(참여 10 · 운영 2)은 어디에도 없음.
+  assert.doesNotMatch(text, /프리미엄 (참여 )?10\b|운영 2\b|프리미엄 2개|프리미엄 10개/);
 
   for (const cls of ["mc-left", "mc-chat", "mc-info"]) assert.match(visible, new RegExp(`class="${cls}"`), cls);
   assert.equal(count(visible, "ui-btn--primary"), 1, "산호 주 버튼 1개");

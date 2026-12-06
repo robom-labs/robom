@@ -20,7 +20,7 @@ import { STICKER_SIZE, STICKER_STREAK_MAX, findSticker, type Sticker as StickerI
 import { StickerArt, StickerPicker } from "@/components/meet/Sticker";
 import { SpotMap } from "@/components/meet/SpotMap";
 import { SIDO } from "@/data/regions";
-import { PREMIUM_NOTIFY, PREMIUM_NOTIFY_MESSAGE } from "@/lib/site";
+import { PREMIUM_NOTIFY, PREMIUM_NOTIFY_MESSAGE, PREMIUM_OPEN, premiumHas } from "@/lib/site";
 
 const ME = "피리";
 const APP_ONLY = "새 앱 준비 중";
@@ -807,7 +807,7 @@ export function ChatBoard() {
         {limitRoom && (
           <div className="mc-rep">
             <p className="mc-limit-to">들어가려는 방 <b>{limitRoom.name}</b> · {limitRoom.area}</p>
-            <p className="mc-limit-pm">사전 체험 {ROOM_LIMIT}개 · 프리미엄 {ROOM_LIMIT_PREMIUM}개 · 곧 정식 오픈 예정</p>
+            <p className="mc-limit-pm">톡방 {ROOM_LIMIT}/{ROOM_LIMIT} · {premiumHas(ROOM_LIMIT_PREMIUM)}{PREMIUM_OPEN ? "" : " · 곧 정식 오픈 예정"}</p>
             <p className="mc-limit-sub">방 하나 나가기</p>
             <ul className="mc-limit-rooms">
               {myRooms.map((item) => (
@@ -822,7 +822,9 @@ export function ChatBoard() {
                 </li>
               ))}
             </ul>
-            <button type="button" className="ui-btn ui-btn--primary ui-btn--block ui-btn--lg" onClick={() => { toast(PREMIUM_NOTIFY_MESSAGE, 4200); setLimitFor(null); }}>{PREMIUM_NOTIFY}</button>
+            {PREMIUM_OPEN
+              ? <A className="ui-btn ui-btn--primary ui-btn--block ui-btn--lg" href="/premium/">프리미엄 보기</A>
+              : <button type="button" className="ui-btn ui-btn--primary ui-btn--block ui-btn--lg" onClick={() => { toast(PREMIUM_NOTIFY_MESSAGE, 4200); setLimitFor(null); }}>{PREMIUM_NOTIFY}</button>}
           </div>
         )}
       </Modal>
