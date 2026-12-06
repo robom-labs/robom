@@ -75,13 +75,13 @@ function setTabHash(tab: Tab) {
 }
 
 export function SourceIcons({ src }: { src: RunEntry["src"] | "gym" }) {
-  if (src === "gym" || src === "robom") return <span className="lg-src" data-s="robom" title="로봄"><IconRobom size={15} /><span className="sr-only">로봄</span></span>;
-  if (src === "watch") return <span className="lg-src" data-s="watch" title="갤럭시 워치"><IconWatch size={15} /><span className="sr-only">갤럭시 워치</span></span>;
+  // 화면 읽기 이름은 role=img + aria-label 로(1px 숨은 글자가 옆 글자와 겹쳐 잡히지 않게)
+  if (src === "gym" || src === "robom") return <span className="lg-src" data-s="robom" title="로봄" role="img" aria-label="로봄"><IconRobom size={15} /></span>;
+  if (src === "watch") return <span className="lg-src" data-s="watch" title="갤럭시 워치" role="img" aria-label="갤럭시 워치"><IconWatch size={15} /></span>;
   return (
-    <span className="lg-srcs" title="갤럭시 워치 + 로봄">
+    <span className="lg-srcs" title="갤럭시 워치 + 로봄" role="img" aria-label="갤럭시 워치 + 로봄">
       <span className="lg-src" data-s="watch"><IconWatch size={15} /></span>
       <span className="lg-src" data-s="robom"><IconRobom size={15} /></span>
-      <span className="sr-only">갤럭시 워치 + 로봄</span>
     </span>
   );
 }
