@@ -8,12 +8,13 @@
 }
 .sky[data-sky="morn"] { --s0: #8db3e3; --s1: #f3c6ad; --s2: #ffe6cf; --far: #cdbcc6; --mid: #b29fb4; --rv1: #f6d5c2; --br: #9a7f95; --g1: #efe4d6; --cl: .6; }
 .sky[data-sky="cloud"] { --s0: #93a3b7; --s1: #c0cad6; --s2: #e3e7eb; --far: #aeb8c5; --mid: #97a3b3; --rv1: #d0d8e1; --br: #8995a6; --g1: #e7e7e2; --sun: .18; --cl: 1; --trk: rgba(255, 255, 255, .5); --hz: rgba(236, 239, 242, .55); }
+.sky[data-sky="rain"], .sky[data-sky="night"] { --rtx: #b9ceff; }
 .sky[data-sky="rain"] { --s0: #3e4d63; --s1: #61728a; --s2: #8e9bad; --far: #56657a; --mid: #45546a; --win: .5; --rv1: #5d6d84; --br: #7d8ca2; --g1: #56647a; --pl: #9fb0c8; --tx: #fff; --tx2: rgba(255, 255, 255, .9); --chip: rgba(14, 24, 42, .45); --chiptx: #fff; --trk: rgba(255, 255, 255, .2); --tk: rgba(255, 255, 255, .32); --pn: rgba(15, 26, 44, .78); --pntx: #fff; --pnsub: #c9d4e3; --pnline: rgba(255, 255, 255, .14); --bk: #fff; --sun: 0; --cl: .42; --hz: rgba(120, 136, 158, .5); --rbar: #8fb0ff; }
 .sky[data-sky="snow"] { --s0: #a9b6c7; --s1: #cdd6e0; --s2: #eef1f4; --far: #bcc7d4; --mid: #a5b2c2; --rv1: #d8e0e9; --br: #93a1b3; --g1: #fbfcfd; --pl: #c9d4e0; --sun: .25; --cl: .8; --hz: rgba(236, 239, 242, .55); }
 .sky[data-sky="night"] { --s0: #0a1430; --s1: #172a52; --s2: #30426f; --far: #1e2d50; --mid: #15233f; --win: .95; --rv1: #1b2b4d; --br: #3f5583; --g1: #1a2743; --pl: #55678f; --tx: #fff; --tx2: rgba(255, 255, 255, .88); --chip: rgba(255, 255, 255, .14); --chiptx: #fff; --trk: rgba(255, 255, 255, .16); --tk: rgba(255, 255, 255, .3); --pn: rgba(13, 22, 42, .8); --pntx: #fff; --pnsub: #c9d4e3; --pnline: rgba(255, 255, 255, .14); --bk: #fff; --cl: .1; --hz: rgba(30, 46, 82, .55); --rbar: #8fb0ff; }
 .sky[data-sky="wait"] { --s0: #c9d3de; --s1: #dde3ea; --s2: #eef0f2; --far: #cfd7e0; --mid: #c2ccd7; --rv1: #dfe5eb; --br: #b5c0cc; --g1: #eceae4; --sun: 0; --cl: .5; }
 
-.sky-scene { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.sky-scene { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; } /* 해·구름이 히어로 밖으로 나가 스크롤 넓이를 늘리지 않게 */
 .sky-sun { position: absolute; left: 30%; top: -110px; width: 360px; height: 360px; border-radius: 50%; opacity: var(--sun); background: radial-gradient(closest-side, rgba(255, 252, 232, 1) 0 9%, rgba(255, 240, 190, .8) 12%, rgba(255, 232, 170, .32) 34%, rgba(255, 232, 170, 0) 70%); animation: sky-glow 8s ease-in-out infinite alternate; }
 .sky[data-sky="morn"] .sky-sun { left: -70px; top: 150px; width: 280px; height: 280px; background: radial-gradient(closest-side, rgba(255, 246, 222, 1) 0 9%, rgba(255, 206, 150, .85) 13%, rgba(255, 170, 120, .35) 36%, rgba(255, 170, 120, 0) 70%); }
 .sky[data-sky="night"] .sky-sun { left: 32%; top: 30px; width: 130px; height: 130px; background: radial-gradient(closest-side, #f6f2dc 0 22%, rgba(246, 242, 220, .18) 25%, rgba(246, 242, 220, 0) 70%); animation: none; }
@@ -70,15 +71,19 @@
 .sky-air { font-size: 13.5px; font-weight: 700; color: var(--tx2); letter-spacing: -.02em; text-align: center; }
 
 /* 24시간 띠 */
-.sky-band { position: relative; padding-top: 20px; margin-top: 8px; }
-.sky-band .srow, .sky-band .rrow { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 2px; }
+.sky-band { position: relative; padding-top: 20px; margin-top: 8px; container-type: inline-size; }
+.sky-band .srow, .sky-band .rrow, .sky-band .prow, .sky-band .mrow { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 2px; }
+/* 시간마다 비 확률(%, 막대 위)·비 양(mm, 막대 아래) — §15-18 */
+.sky-band .prow, .sky-band .mrow { height: 15px; margin-top: 3px; font-size: 12px; font-weight: 700; line-height: 15px; color: var(--pnsub); text-align: center; letter-spacing: -.05em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sky-band .prow span[data-hi] { color: var(--rtx, #1f4fb8); font-weight: 900; }
+.sky-band .mrow { margin-top: 2px; color: var(--rtx, #1f4fb8); font-weight: 900; }
 .sky-band .srow i { display: block; height: 30px; border-radius: 6px; }
 .sky-band .rrow { height: 18px; margin-top: 3px; align-items: end; background: linear-gradient(var(--pnline), var(--pnline)) left bottom / 100% 1px no-repeat; }
 .sky-band .rrow i { display: block; border-radius: 2px 2px 1px 1px; background: var(--rbar); }
 .sky-band .rrow i.dash { background: none; box-sizing: border-box; border: 1.3px dashed var(--rbar); border-bottom: 0; }
 .sky-band .why { position: absolute; top: 0; transform: translateX(-50%); font-size: 12px; font-weight: 900; color: var(--pntx); white-space: nowrap; letter-spacing: -.02em; }
 .sky-band .bk { position: absolute; top: 18px; height: 34px; margin-left: -3px; padding-right: 6px; box-sizing: content-box; border-radius: 9px; box-shadow: 0 0 0 2px var(--bk); pointer-events: none; }
-.sky-band .nw { position: absolute; top: 18px; bottom: 0; width: 0; border-left: 2px solid var(--bk); z-index: 2; pointer-events: none; }
+.sky-band .nw { position: absolute; top: 18px; height: 34px; width: 0; border-left: 2px solid var(--bk); z-index: 2; pointer-events: none; }
 .sky-axis { position: relative; height: 18px; margin-top: 5px; font-size: 12px; font-weight: 700; color: var(--pnsub); }
 .sky-axis > span { position: absolute; top: 0; white-space: nowrap; }
 .sky-axis .nwl { top: -1px; padding: 0 7px; border-radius: 999px; background: var(--bk); color: #fff; font-weight: 900; line-height: 18px; }
@@ -92,5 +97,10 @@
   .sky-band .srow i { height: 24px; border-radius: 4px; }
   .sky-band .srow i:first-child { border-radius: 7px 4px 4px 7px; } .sky-band .srow i:last-child { border-radius: 4px 7px 7px 4px; }
   .sky-band .bk { height: 28px; }
-  .sky-band .srow, .sky-band .rrow { gap: 1.5px; }
+  .sky-band .srow, .sky-band .rrow, .sky-band .prow, .sky-band .mrow { gap: 1.5px; }
+}
+/* 칸이 좁으면(띠 440px 밑, 칸 16px 밑 = 폰) 숫자는 두 시간마다(0·2·4…시) — 옆 칸 숫자와 붙지 않게 */
+@container (max-width: 440px) {
+  .sky-band .prow span:nth-child(even), .sky-band .mrow span:nth-child(even) { display: none; }
+  .sky-band .prow span:nth-child(odd), .sky-band .mrow span:nth-child(odd) { grid-column: span 2; text-align: left; padding-left: 1px; }
 }

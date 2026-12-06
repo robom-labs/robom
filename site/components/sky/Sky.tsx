@@ -2,7 +2,8 @@
 // 그림에는 사람이 없다(캐릭터는 옷차림 칸에만). 하늘 6가지는 진짜 날씨와 시각으로 고른다(lib/today-model skyKind).
 import type { CSSProperties } from "react";
 import type { ScoredHour } from "@/lib/score";
-import { GRADE, drawLand, mmStep, rangeLabel, windowWhy, type Run, type SkyKind } from "@/lib/today-model";
+import { GRADE, drawLand, rangeLabel, windowWhy, type Run, type SkyKind } from "@/lib/today-model";
+import { rainIntensity, type RainIntensity } from "@/lib/weather/rain-text";
 import "./sky.css";
 
 export function SkyScene({ kind, seed, tower, wide = true }: { kind: SkyKind; seed: number; tower: boolean; wide?: boolean }) {
@@ -65,6 +66,11 @@ const MARKS_WIDE: [number, string][] = [[0, "자정"], [3, "새벽 3시"], [6, "
 const MARKS_NARROW: [number, string][] = [[0, "자정"], [6, "오전 6시"], [12, "정오"], [18, "오후 6시"], [24, "자정"]];
 const pct = (value: number) => `${(value * 100).toFixed(3)}%`;
 const RAIN_H = [0, 4, 7, 11, 15];
+const STEPS: readonly RainIntensity[] = ["약한 비", "보통 비", "강한 비", "매우 강한 비"];
+/** 비 막대 눈금 0~4: 기상청 세기 4단계(lib/weather/rain-text rainIntensity)와 같게. */
+export const rainStep = (mm: number) => { const word = rainIntensity(mm); return word ? STEPS.indexOf(word) + 1 : 0; };
+/** 띠 아래 칸 숫자(mm): 1 미만은 "<1", 아니면 반올림. 비가 없으면 빈칸. */
+const mmCell = (mm: number) => (mm <= 0 ? "" : mm < 1 ? "<1" : String(Math.round(mm)));
 
 /** 24시간 띠: 점수 색 한 줄 + 비 막대 고정 5칸 한 줄, 좋은 시간 괄호와 이유, 지금 선. */
 export function ScoreBand({ day, now, best, label, narrow = false }: { day: ScoredHour[]; now: number | null; best: Run | null; label: string; narrow?: boolean }) {
@@ -74,19 +80,25 @@ export function ScoreBand({ day, now, best, label, narrow = false }: { day: Scor
   return (
     <>
       <div className="sky-band" role="img" aria-label={label}>
-        <span className="why" style={{ left: good ? pct((good.a + good.b) / 48) : "50%" }}>{good ? `${good.avg}점 · ${windowWhy(good)}` : "70점 넘는 시간 없어요"}</span>
+        <span className="why" style={whyAt(good)}>{good ? `${good.avg}점 · ${windowWhy(good)}` : "70점 넘는 시간 없음"}</span>
         {good && <span className="bk" style={{ left: pct(good.a / 24), width: `calc(${pct((good.b - good.a) / 24)} - 2px)` }} />}
         {now != null && <span className="nw" style={{ left: pct(now) }} />}
         <div className="srow">
           {day.map((hour) => <i key={hour.time} style={{ background: GRADE[hour.level.key].c, opacity: good && hour.hour >= good.a && hour.hour < good.b ? 1 : 0.6 }} />)}
         </div>
+        <div className="prow">
+          {day.map((hour) => <span key={hour.time} data-hi={hour.pop >= 40 || undefined}>{Math.round(hour.pop)}</span>)}
+        </div>
         <div className="rrow">
           {day.map((hour) => {
-            const step = mmStep(hour.rain);
+            const step = rainStep(hour.rain);
             const dash = !step && hour.pop >= 20;
             const style: CSSProperties = { height: `${step ? RAIN_H[step] : dash ? 3 : 0}px`, opacity: hour.pop >= 60 ? 1 : hour.pop >= 40 ? 0.72 : 0.48 };
             return <i key={hour.time} className={dash ? "dash" : undefined} style={style} />;
           })}
+        </div>
+        <div className="mrow">
+          {day.map((hour) => <span key={hour.time}>{mmCell(hour.rain)}</span>)}
         </div>
       </div>
       <div className="sky-axis" aria-hidden="true">
@@ -99,8 +111,17 @@ export function ScoreBand({ day, now, best, label, narrow = false }: { day: Scor
 
 export function RainLegend() {
   return (
-    <div className="sky-rleg" aria-hidden="true"><b>비</b>{["약함", "보통", "강함", "아주 강함"].map((word, index) => <span key={word}><i style={{ height: `${RAIN_H[index + 1]}px` }} />{word}</span>)}</div>
+    <div className="sky-rleg" aria-hidden="true"><b>비</b><span>위 % · 아래 mm</span>{["약한", "보통", "강한", "매우 강한"].map((word, index) => <span key={word}><i style={{ height: `${RAIN_H[index + 1]}px` }} />{word}</span>)}</div>
   );
+}
+
+/** 좋은 시간 이유 글자: 가운데에 두되, 띠 양 끝 근처면 끝에 맞춰 밖으로 넘치지 않게. */
+function whyAt(good: Run | null): CSSProperties {
+  if (!good) return { left: "50%" };
+  const mid = (good.a + good.b) / 48;
+  if (mid < 0.3) return { left: pct(Math.max(0, good.a / 24)), transform: "none" };
+  if (mid > 0.7) return { left: pct(good.b / 24), transform: "translateX(-100%)" };
+  return { left: pct(mid) };
 }
 
 export const bandLabel = (best: Run | null, rainText: string) => `24시간 러닝 점수.${best ? ` 가장 좋은 때 ${rangeLabel(best.a, best.b)} ${best.avg}점.` : ""}${rainText ? ` ${rainText}.` : ""}`;
