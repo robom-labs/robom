@@ -258,7 +258,11 @@ test("lib/live + lib/auth 를 진짜 SQL(두 migration 적용)에", { skip: read
     const seed = [1, 2, 3, 4].map((n) => ({ set: "meetup", n, label: ["안녕", "출발!", "도착", "수고"][n - 1] }));
     await pg.exec(stickers.stickerSeedSql(seed));
     const list = ok(await live.listStickers(dbFor(B)), "이모티콘 목록");
-    assert.deepEqual(list.map((item) => item.id), ["meetup-01", "meetup-02", "meetup-03", "meetup-04"]);
+    // 사이트 이모티콘(data/meet-stickers.json) 하나하나가 서버에 같은 id 로 있어야 보낼 수 있다(migration 씨앗 192개).
+    const siteIds = JSON.parse(readFileSync(new URL("../data/meet-stickers.json", import.meta.url), "utf8")).stickers.map((item) => stickers.stickerServerId(item.set, Number(item.file.split("/")[1].slice(0, 2))));
+    const serverIds = new Set(list.map((item) => item.id));
+    assert.deepEqual(siteIds.filter((sid) => !serverIds.has(sid)), [], "서버에 없는 사이트 이모티콘");
+    assert.ok(list.every((item) => item.label), "모든 이모티콘에 이름(같은 말 5분 막기에 서로 안 걸리게)");
     for (const n of [1, 2, 3]) ok(await live.sendSticker(dbFor(B), room, stickers.stickerServerId("meetup", n)), `B 이모티콘 ${n}`);
     assert.equal(no(await live.sendSticker(dbFor(B), room, "meetup-04"), "STICKER_LIMIT", "4번째").text, "이모티콘 연속 3개까지");
     no(await live.sendSticker(dbFor(B), room, "shoe-01"), "STICKER_NOT_AVAILABLE", "없는 세트");
