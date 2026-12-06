@@ -225,9 +225,9 @@ function ReportCard({ ins }: { ins: Insights }) {
       </div>
       <div className="ins-rep">
         <dl className="ins-rep-sum">
-          <div><dt>거리</dt><dd><b className="num">{r.km.toFixed(1)}</b>km</dd>{prevKm != null && <small>{prev}월 {prevKm.toFixed(1)}km</small>}</div>
-          <div><dt>시간</dt><dd><b className="num">{hours}:{String(mins).padStart(2, "0")}</b>시간</dd>{r.paceSec && <small>평균 {paceText(r.paceSec)}/km</small>}</div>
-          <div><dt>달린 날</dt><dd><b className="num">{r.runs}</b>일</dd>{r.longest && <small>가장 긴 {r.longest.km.toFixed(1)}km</small>}</div>
+          <div><dt>거리</dt><dd><span><b className="num">{r.km.toFixed(1)}</b>km</span>{prevKm != null && <small>{prev}월 {prevKm.toFixed(1)}km</small>}</dd></div>
+          <div><dt>시간</dt><dd><span><b className="num">{hours}:{String(mins).padStart(2, "0")}</b>시간</span>{r.paceSec && <small>평균 {paceText(r.paceSec)}/km</small>}</dd></div>
+          <div><dt>달린 날</dt><dd><span><b className="num">{r.runs}</b>일</span>{r.longest && <small>가장 긴 {r.longest.km.toFixed(1)}km</small>}</dd></div>
           <div className="w2"><dt>가장 좋았던 날</dt><dd className="ins-rep-best">{pr ? <><b>{md(pr.date)} · {pr.label} {clockText(pr.sec)}</b><small>개인 기록 갱신</small></> : r.best ? <><b>{md(r.best.date)} · {KIND_NAME[r.best.kind]} {r.best.km.toFixed(1)}km</b><small>같은 심박 가장 빠름</small></> : "—"}</dd></div>
         </dl>
         <div className="ins-rep-more">
