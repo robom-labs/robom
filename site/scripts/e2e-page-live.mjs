@@ -264,7 +264,7 @@ try {
     const train = await page.locator("main").innerText();
     assert.match(train, /첫 달리기 20분 걷뛰기/, "훈련: 처음 시작 모습");
     assert.doesNotMatch(train, /Lv\.23|10K 50분 깨기|4\/10주|피리/, "훈련: 예시 러너 값 없음");
-    assert.match(await page.locator(".tr-libtabs").innerText(), /내 훈련 0/);
+    assert.match(await page.locator(".tr-libtabs").innerText(), /내 훈련\s*0/);
     await open(page, "/premium/", "#pm-left-title");
     assert.doesNotMatch(await page.locator("main").innerText(), /안중근/, "프리미엄: 예시 러너 대회 없음");
     await open(page, "/settings/#account", "#st-account");
