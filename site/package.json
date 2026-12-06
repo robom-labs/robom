@@ -15,9 +15,9 @@
     "generate:favicon": "node scripts/generate-brand-favicons.mjs",
     "sitemap:generate": "node scripts/generate-sitemap.mjs",
     "sitemap:check": "node scripts/generate-sitemap.mjs --check",
-    "test": "npm run build && node --test tests/rendered-html.test.mjs",
+    "test": "npm run build && node --test tests/*.test.mjs",
     "prerender": "node scripts/prerender-static.mjs",
-    "test:e2e": "node scripts/prerender-static.mjs && node scripts/e2e.mjs",
+    "test:e2e": "node scripts/prerender-static.mjs && node scripts/e2e.mjs && node scripts/e2e-auth.mjs",
     "screenshots": "node scripts/screenshots.mjs",
     "data:races": "node scripts/build-races.mjs",
     "test:a11y:production": "node scripts/a11y-production.mjs",
@@ -26,6 +26,7 @@
     "audit:prod": "node ../ops/scripts/family/audit-production.mjs"
   },
   "dependencies": {
+    "@supabase/supabase-js": "2.119.2",
     "next": "16.4.5",
     "react": "19.2.6",
     "react-dom": "19.2.6"
