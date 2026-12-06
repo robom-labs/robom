@@ -135,7 +135,7 @@ try {
     await page.locator('.pn-chips .ui-chip:has-text("입문")').click();
     assert.equal(await name.innerText(), "10K 완주");
     // 모든 주 보기.
-    await page.locator(".pn-all summary").click();
+    await page.locator(".pn-all-btn").click();
     assert.ok(await page.locator(".pn-all ol > li").count() >= 6, `${width}: 모든 주`);
     // 저장: 무료 1/1 → "지금 플랜과 바꾸기" 창 → 미리 보기 토스트.
     await page.locator('.pn-acts button:has-text("저장하기")').click();

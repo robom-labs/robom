@@ -220,7 +220,7 @@ function Ring({ now, total, tone }: { now: number; total: number; tone: "blue" |
   return (
     <span className="pl-ring" data-tone={tone}>
       <svg viewBox="0 0 48 48" width="52" height="52" aria-hidden="true"><circle cx="24" cy="24" r={r} className="pl-ring-bg" /><circle cx="24" cy="24" r={r} className="pl-ring-fg" strokeDasharray={`${(c * now) / total} ${c}`} transform="rotate(-90 24 24)" /></svg>
-      <b className="num">{now}/{total}</b><span className="sr-only">주차</span>
+      <b className="num">{now}/{total}</b>
     </span>
   );
 }
@@ -253,13 +253,12 @@ function DayCell({ week, day, session, from, selected, onPick }: { week: number;
   const cls = ["pl-day", `t-${tone}`, session?.done || gymDone ? "is-done" : "", session?.skip ? "is-skip" : "", session?.today ? "is-today" : "", gym ? "has-gym" : ""].filter(Boolean).join(" ");
   return (
     <td>
-      <button type="button" className={cls} aria-pressed={selected} onClick={onPick}>
-        <span className="pl-day-date"><span className="pl-dd-l">{date}</span><span className="pl-dd-s" aria-hidden="true">{Number(date.split("/")[1])}</span><span className="sr-only"> {DAY_NAMES[day]}요일</span></span>
+      <button type="button" className={cls} aria-pressed={selected} aria-label={`${date} ${DAY_NAMES[day]}요일 ${type} ${amount}${session && gym ? ` · 헬스 ${gym}` : ""}, ${state}`} onClick={onPick}>
+        <span className="pl-day-date"><span className="pl-dd-l">{date}</span><span className="pl-dd-s" aria-hidden="true">{Number(date.split("/")[1])}</span></span>
         <span className="pl-day-type">{type}</span>
         {amount && <span className="pl-day-amt num">{amount}</span>}
-        {session && gym && <span className="pl-day-gym" title={`헬스 ${gym} 25분`}>{gym}<span className="sr-only"> 헬스도 있음</span></span>}
+        {session && gym && <span className="pl-day-gym" title={`헬스 ${gym} 25분`}>{gym}</span>}
         {mark}
-        <span className="sr-only">, {state}</span>
       </button>
     </td>
   );
@@ -291,12 +290,12 @@ function WeeklyChart({ placed, week, onPick }: { placed: Placed[]; week: number;
           const p = phaseOf(item.n).key;
           const label = item.n === PLAN_NOW_WEEK ? `${fix(item.ran)}/${Math.round(item.target)}` : item.n < PLAN_NOW_WEEK ? fix(item.ran) : String(Math.round(item.target));
           return (
-            <button key={item.n} type="button" className={`pl-bar${item.n === PLAN_NOW_WEEK ? " is-now" : ""}`} data-pl-phase={p} aria-pressed={week === item.n} onClick={() => onPick(item.n)}>
+            <button key={item.n} type="button" className={`pl-bar${item.n === PLAN_NOW_WEEK ? " is-now" : ""}`} data-pl-phase={p} aria-pressed={week === item.n} aria-label={`${item.n}주: 목표 ${Math.round(item.target)}km, 달린 거리 ${fix(item.ran)}km`} onClick={() => onPick(item.n)}>
               <span className="pl-bar-lab num">{label}</span>
               <span className="pl-bar-col" style={{ height: `${Math.round((item.target / max) * 100)}%` }}>
                 <span className="pl-bar-ran" style={{ height: `${item.target ? Math.round((item.ran / item.target) * 100) : 0}%` }} />
               </span>
-              <span className="pl-bar-x">{item.n}주<span className="sr-only">: 목표 {Math.round(item.target)}km, 달린 거리 {fix(item.ran)}km</span></span>
+              <span className="pl-bar-x">{item.n}주</span>
             </button>
           );
         })}

@@ -224,6 +224,7 @@ function Opt({ on, onClick, chip, children }: { on: boolean; onClick: () => void
 }
 
 function Preview({ plan, form, onSave }: { plan: MadePlan; form: Form; onSave: () => void }) {
+  const [all, setAll] = useState(false);
   const max = Math.max(...plan.weeks.map((week) => week.km));
   const first = plan.weeks[0];
   const days = [...new Set(plan.weeks[0].sessions.map((item) => item.day))].sort((a, b) => a - b).map((day) => DAY_NAMES[day]).join("·");
@@ -250,17 +251,17 @@ function Preview({ plan, form, onSave }: { plan: MadePlan; form: Form; onSave: (
       <div className="pn-wk-head"><h3>1주차</h3><span>{shortDate(first.start)} – {shortDate(addDays(first.start, 6))}</span></div>
       <ul className="pn-sessions">{first.sessions.map((item) => <SessionRow key={item.date} item={item} />)}</ul>
 
-      <details className="pn-all">
-        <summary><IconCalendar size={16} />{plan.weeks.length}주 모두 보기</summary>
-        <ol>
+      <div className="pn-all">
+        <button type="button" className="pn-all-btn" aria-expanded={all} aria-controls="pn-all-list" onClick={() => setAll(!all)}><IconCalendar size={16} />{all ? "접기" : `${plan.weeks.length}주 모두 보기`}</button>
+        {all && <ol id="pn-all-list">
           {plan.weeks.map((week) => (
             <li key={week.n}>
               <p className="pn-all-head"><b>{week.n}주차</b><span>{shortDate(week.start)} · {PHASE_NAME[week.phase]}{week.light ? " · 가벼운 주" : ""}</span><b className="num">{week.km}km</b></p>
               <ul className="pn-sessions pn-sessions--sm">{week.sessions.map((item) => <SessionRow key={item.date} item={item} />)}</ul>
             </li>
           ))}
-        </ol>
-      </details>
+        </ol>}
+      </div>
 
       <p className="pn-quota"><span>무료 맞춤 플랜 <b className="num">1/1</b></span><span>{previewRunner.plan.name} 사용 중</span></p>
       <div className="pn-acts">
