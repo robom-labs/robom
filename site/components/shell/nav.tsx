@@ -19,5 +19,5 @@ export const NAV_ALL: readonly NavItem[] = NAV_GROUPS.flatMap((group) => group.i
 export const NAV_MAIN: readonly NavItem[] = NAV_GROUPS.slice(0, 2).flatMap((group) => group.items);
 export const NAV_SUB: readonly NavItem[] = NAV_GROUPS[2].items;
 
-/** 휴대폰 아래 탭 5개(앱과 같은 순서: 오늘·대회·훈련·플랜·모임). 나머지는 "더보기"에 둔다. */
+/** 휴대폰 아래 탭 5개(앱과 같은 순서: 오늘·대회·[훈련 = 가운데 솟은 버튼]·플랜·모임). 나머지는 윗줄 메뉴 버튼의 시트에 둔다. */
 export const NAV_TABS: readonly NavKey[] = ["today", "races", "train", "plan", "meet"];

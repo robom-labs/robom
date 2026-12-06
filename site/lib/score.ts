@@ -75,6 +75,8 @@ export type TodayView = {
   bestIsTomorrow: boolean;
   /** 오늘 0~23시 */
   hours: ScoredHour[];
+  /** 오늘·내일·모레(받은 만큼) 하루씩 0~23시 */
+  days: ScoredHour[][];
 };
 
 /** 시간별 날씨에서 지금·가장 좋은 때·오늘 흐름을 뽑는다. nowIso 는 한국 시간 "YYYY-MM-DDTHH". */
@@ -89,7 +91,9 @@ export function todayView(all: HourWeather[], nowIso: string): TodayView | null 
   const tomorrow = scored.filter((hour) => hour.time.slice(0, 10) > day && hour.hour >= 5 && hour.hour <= 22).slice(0, 18);
   const pool = rest.length ? rest : tomorrow.length ? tomorrow : [now];
   const best = pool.reduce((a, b) => (b.score > a.score ? b : a), pool[0]);
-  return { now, best, bestIsTomorrow: !rest.length && tomorrow.length > 0, hours: today.length ? today : scored.slice(0, 24) };
+  const dayKeys = [...new Set(scored.map((hour) => hour.time.slice(0, 10)))].filter((key) => key >= day).slice(0, 3);
+  const days = dayKeys.map((key) => scored.filter((hour) => hour.time.slice(0, 10) === key));
+  return { now, best, bestIsTomorrow: !rest.length && tomorrow.length > 0, hours: today.length ? today : scored.slice(0, 24), days: days.length ? days : [scored.slice(0, 24)] };
 }
 
 /** 가장 좋은 때를 "오후 4~6시"처럼 묶어 말한다(점수가 best와 5점 안쪽으로 이어지는 시간). */
@@ -136,9 +140,12 @@ export function reasonChips(hour: ScoredHour) {
 /** 비가 오는 시간인지(점수 규칙과 같은 기준: 비 0.3mm 이상이거나 확률 60% 이상). */
 export const isWet = (hour: Pick<HourWeather, "rain" | "pop">) => hour.rain >= 0.3 || hour.pop >= 60;
 
+/** 비 소식으로 알리는 시간: 기상청 가능성 '보통' 이상(확률 40% 이상). 지금 시각만은 실제 비(0.3mm 이상)도 본다. 비 한 줄·윗줄 칩·비 알림이 같은 기준을 쓴다. */
+export const isRainy = (hour: Pick<HourWeather, "rain" | "pop">, isNow = false) => hour.pop >= 40 || (isNow && hour.rain >= 0.3);
+
 /** 지금부터 오늘 안에 비가 오는 첫 때. 비 소식이 없으면 null. 윗줄의 비 칩이 쓴다. */
 export function rainAhead(view: TodayView) {
-  const hit = view.hours.find((hour) => hour.hour >= view.now.hour && isWet(hour));
+  const hit = view.hours.find((hour) => hour.hour >= view.now.hour && isRainy(hour, hour.hour === view.now.hour));
   if (!hit) return null;
   const now = hit.hour === view.now.hour;
   const clock = `${hit.hour < 12 ? "오전" : "오후"} ${hit.hour % 12 || 12}시`;

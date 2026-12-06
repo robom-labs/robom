@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { SITE_BUILD_SHA, SITE_VERSION } from "@/app/app-data";
 import { INSTALL_QR_SRC, PREMIUM_STATUS_SHORT, SUPPORT_EMAIL } from "@/lib/site";
 import { Wordmark } from "../brand/Wordmark";
-import { IconChevronRight, IconMore } from "../icons";
+import { IconChevronRight, IconMenu } from "../icons";
 import { NavIcon, UtilIcon } from "../nav-icons";
 import { A } from "../ui/A";
 import { NAV_ALL, NAV_GROUPS, NAV_TABS, type NavItem, type NavKey } from "./nav";
@@ -78,6 +78,7 @@ export function AppShell({ active, children, preview = false, bleed = false }: {
             <RegionPill />
             <NoticeButton className="sh-bell" message="알림은 새 로봄 앱에서 받을 수 있어요" aria-label="알림" title="알림"><UtilIcon name="bell" size={19} /></NoticeButton>
             <A className="sh-pm" href="/premium/" aria-label={`프리미엄 · ${PREMIUM_STATUS_SHORT}`}><NavIcon name="premium" on size={17} />프리미엄<span>{PREMIUM_STATUS_SHORT}</span></A>
+            <OverlayButton overlay="more" className="sh-menu" aria-label={inMore ? "메뉴 열기 (지금 화면 포함)" : "메뉴 열기"} data-on={inMore || undefined}><IconMenu size={24} strokeWidth={2.2} /></OverlayButton>
           </div>
         </header>
         {preview && <PreviewBanner />}
@@ -88,9 +89,8 @@ export function AppShell({ active, children, preview = false, bleed = false }: {
       <nav className="sh-tabs" aria-label="아래 메뉴">
         {tabs.map((item) => {
           const on = item.key === active;
-          return <A key={item.key} href={item.href} aria-current={on ? "page" : undefined}><span className="sh-tab-ic"><NavIcon name={item.icon} on={on} size={28} strokeWidth={2} /></span><span className="sh-tab-lb">{item.label}</span></A>;
+          return <A key={item.key} href={item.href} aria-current={on ? "page" : undefined} data-center={item.key === "train" || undefined}><span className="sh-tab-ic"><NavIcon name={item.icon} on={on || item.key === "train"} size={28} strokeWidth={2} /></span><span className="sh-tab-lb">{item.label}</span></A>;
         })}
-        <OverlayButton overlay="more" aria-label={inMore ? "더보기 (지금 화면 포함)" : "더보기"} data-on={inMore || undefined}><span className="sh-tab-ic"><IconMore size={28} strokeWidth={2.4} /></span><span className="sh-tab-lb">더보기</span></OverlayButton>
       </nav>
       <ShellOverlays active={active} />
     </div>

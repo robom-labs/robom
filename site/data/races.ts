@@ -36,7 +36,7 @@ export type Race = {
 };
 
 /** 목록·찾기에 쓰는 가벼운 모양(브라우저로 보내는 양을 줄인다). */
-export type RaceRow = Pick<Race, "id" | "name" | "date" | "sido" | "city" | "venue" | "kind" | "distances" | "regOpen" | "regClose" | "status" | "prevDate" | "organizerCheck"> & {
+export type RaceRow = Pick<Race, "id" | "name" | "date" | "startTime" | "sido" | "city" | "venue" | "kind" | "distances" | "regOpen" | "regClose" | "fee" | "officialUrl" | "registrationUrl" | "status" | "prevDate" | "organizerCheck"> & {
   feeFrom: number | null;
   lat: number;
   lng: number;
@@ -68,8 +68,9 @@ export function toRow(race: Race): RaceRow {
   const fees = race.fee ? Object.values(race.fee) : [];
   const spot = locate(race.sido, race.city);
   return {
-    id: race.id, name: race.name, date: race.date, sido: race.sido, city: race.city, venue: race.venue, kind: race.kind,
-    distances: race.distances, regOpen: race.regOpen, regClose: race.regClose, status: race.status, prevDate: race.prevDate, organizerCheck: race.organizerCheck ?? false,
+    id: race.id, name: race.name, date: race.date, startTime: race.startTime, sido: race.sido, city: race.city, venue: race.venue, kind: race.kind,
+    distances: race.distances, regOpen: race.regOpen, regClose: race.regClose, fee: race.fee, officialUrl: race.officialUrl, registrationUrl: race.registrationUrl,
+    status: race.status, prevDate: race.prevDate, organizerCheck: race.organizerCheck ?? false,
     feeFrom: fees.length ? Math.min(...fees) : null, lat: spot.lat, lng: spot.lng,
   };
 }

@@ -8,12 +8,12 @@ import type { SearchItem } from "@/data/search-index";
 import { setRegion, useRegion } from "@/lib/region-store";
 import { INSTALL_QR_SRC, INSTALL_URL, PLAY_URL } from "@/lib/site";
 import { IconExternal, IconPhone, IconPlaces, IconRaces, IconSearch, IconTrain } from "../icons";
-import { NavIcon } from "../nav-icons";
+import { NavIcon, UtilIcon } from "../nav-icons";
 import { A } from "../ui/A";
 import { Modal } from "../ui/Modal";
 import { toast, Toaster } from "../ui/Toast";
 import { NAV_ALL, NAV_TABS, type NavKey } from "./nav";
-import { onOverlay, type OverlayName } from "./overlay-bus";
+import { onOverlay, openOverlay, type OverlayName } from "./overlay-bus";
 
 type SearchModule = typeof import("@/data/search-index");
 
@@ -131,9 +131,10 @@ export function PhoneHandoff({ open, onClose }: { open: boolean; onClose: () => 
   );
 }
 
-function MoreSheet({ open, onClose, active, title, items }: { open: boolean; onClose: () => void; active?: NavKey; title: string; items: { key: string; label: string; href: string; icon?: React.ReactNode }[] }) {
+function MoreSheet({ open, onClose, active, title, items, search }: { open: boolean; onClose: () => void; active?: NavKey; title: string; items: { key: string; label: string; href: string; icon?: React.ReactNode }[]; search?: boolean }) {
   return (
     <Modal open={open} onClose={onClose} title={title} labelledBy="more-title">
+      {search && <button type="button" className="sh-more-find" onClick={() => openOverlay("search")}><UtilIcon name="search" size={18} />대회·장소·훈련 찾기</button>}
       <nav className="sh-more-list" aria-label={title}>
         {items.map((item) => <a key={item.key} href={item.href} aria-current={item.key === active ? "page" : undefined}>{item.icon}{item.label}</a>)}
         <a href={PLAY_URL} target="_blank" rel="noopener noreferrer"><IconPhone size={20} />앱 받기</a>
@@ -172,7 +173,7 @@ export function ShellOverlays({ active, variant = "app" }: { active?: NavKey; va
       <RegionPicker open={overlay === "region"} onClose={close} />
       <PhoneHandoff open={overlay === "phone"} onClose={close} />
       {variant === "app"
-        ? <MoreSheet open={overlay === "more"} onClose={close} active={active} title="더보기" items={[...moreItems, { key: "login", label: "로그인", href: "/login/" }]} />
+        ? <MoreSheet open={overlay === "more"} onClose={() => setOverlay((now) => (now === "more" ? null : now))} active={active} title="메뉴" search items={[...moreItems, { key: "login", label: "로그인", href: "/login/" }]} />
         : <MoreSheet open={overlay === "menu"} onClose={close} title="메뉴" items={PUBLIC_MENU} />}
       <Toaster />
     </>

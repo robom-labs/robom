@@ -90,7 +90,7 @@ export function HeroArt() {
           <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" className="ld-ring-bg" /><circle cx="60" cy="60" r="52" className="ld-ring-on" pathLength={100} strokeDasharray="52 100" transform="rotate(-90 60 60)" /></svg>
           <div><small>롱런 · 8km째</small><b className="num">46:38</b><em>남은 43:22</em></div>
         </div>
-        <p className="ld-phone-pace"><b className="num">6:40</b><span>이번 km<small>목표 6:20~6:50</small></span><i>딱 좋아요</i></p>
+        <p className="ld-phone-pace"><b className="num">6:40</b><span>이번 km · 딱 좋아요<small>목표 6:20~6:50</small></span></p>
         <p className="ld-phone-say">7km 지났어요 · 46분 30초</p>
         <span className="ld-phone-btn"><i /><i /></span>
       </div>

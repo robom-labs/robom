@@ -18,7 +18,7 @@ export function RegionPill() {
     : `${region.label}. 동네 바꾸기`;
   return (
     <button type="button" className="sh-wx" data-ready={Boolean(now)} data-rain={Boolean(rain)} onClick={() => openOverlay("region")} aria-label={spoken} title="동네 바꾸기">
-      <span className="wx-loc"><UtilIcon name="pin" size={16} /><span className="wx-place">{region.label}</span></span>
+      <span className="wx-loc"><UtilIcon name="pin" size={16} /><span className="wx-place">{region.city !== region.label ? <><span className="wx-sido">{region.label.slice(0, region.label.length - region.city.length)}</span>{region.city}</> : region.label}</span></span>
       <i className="d1" />
       {now ? (
         <>

@@ -3,10 +3,10 @@
 import type { Metadata } from "next";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { IconArrowRight, IconCheck, IconChevronRight, IconMail, IconPin, IconPlay } from "@/components/icons";
-import { CoachArt, DeviceTrio, HeroArt, LogArt, PlanArt } from "@/components/landing/art";
+import { CoachArt, HeroArt, LogArt, PlanArt } from "@/components/landing/art";
 import "@/components/landing/landing.css";
 import { PlacesMini } from "@/components/landing/PlacesMini";
-import { ScoreTeaser } from "@/components/landing/ScoreTeaser";
+import { HeroScore } from "@/components/landing/HeroScore";
 import { UpcomingRaces } from "@/components/landing/UpcomingRaces";
 import { AppLink, PublicLayout } from "@/components/shell";
 import { A, Accordion, Chip, DistanceChip } from "@/components/ui";
@@ -62,6 +62,7 @@ export default function Home() {
   const nextThree = soon.filter((race, index, list) => list.findIndex((item) => item.sido === race.sido) === index).slice(0, 3);
   const placeCounts = SIDO.map((sido) => ({ sido: sido.name, slug: sido.slug, count: placesOf(sido.name).length }));
   const sample = PLACES.find((place) => place.id === "gwangalli-beach") ?? PLACES[0];
+  const [monthly, yearly, lifetime] = (["monthly", "yearly", "lifetime"] as const).map((id) => PREMIUM_PLANS.find((plan) => plan.id === id)!);
 
   return (
     <PublicLayout mainClassName="ld">
@@ -81,11 +82,17 @@ export default function Home() {
               <li><IconCheck size={15} strokeWidth={2.6} />대회 달력·장소 지도는 가입 없이 바로</li>
             </ul>
           </div>
-          <HeroArt />
+          <HeroScore />
         </div>
       </section>
 
-      <ScoreTeaser />
+      <section className="ld-sec" aria-labelledby="races-title">
+        <div className="ld-sec-head ld-sec-head--row">
+          <div><p className="ld-kicker">전국 대회</p><h2 id="races-title">다가오는 대회</h2></div>
+          <A className="ld-more" href="/races/">전국 대회 달력 보기 <IconChevronRight size={18} /></A>
+        </div>
+        <UpcomingRaces rows={upcoming.slice(0, 40)} />
+      </section>
 
       <section className="ld-sec ld-features" id="features" aria-labelledby="features-title">
         <h2 id="features-title" className="sr-only">로봄이 하는 일 5가지</h2>
@@ -127,17 +134,9 @@ export default function Home() {
         <div className="ld-dark">
           <p className="ld-kicker">계정 하나로</p>
           <h2 id="devices-title">휴대폰·태블릿·PC 어디서나 같은 기록</h2>
-          <DeviceTrio />
-          <p className="ld-sources"><b>기록이 들어오는 곳</b><span>로봄 타이머</span><span>헬스 커넥트</span><span>워치</span><span>FIT·GPX 파일</span></p>
+          <div className="ld-dev-art"><HeroArt /></div>
+          <p className="ld-sources"><b>연결</b><span>갤럭시 워치 · 삼성 헬스</span><span>가민</span><span>애플워치</span></p>
         </div>
-      </section>
-
-      <section className="ld-sec" aria-labelledby="races-title">
-        <div className="ld-sec-head ld-sec-head--row">
-          <div><p className="ld-kicker">전국 대회</p><h2 id="races-title">다가오는 대회</h2></div>
-          <A className="ld-more" href="/races/">전국 대회 달력 보기 <IconChevronRight size={18} /></A>
-        </div>
-        <UpcomingRaces rows={upcoming.slice(0, 40)} />
       </section>
 
       <section className="ld-sec ld-premium" aria-labelledby="premium-title">
@@ -152,19 +151,24 @@ export default function Home() {
           </div>
         </div>
         <div className="ld-plans">
-          {PREMIUM_PLANS.map((plan) => (
+          {[yearly, monthly].map((plan) => (
             <div key={plan.id} className="ld-plan-card" data-plan={plan.id}>
               {plan.badge && <span className="ld-plan-badge">{plan.badge}</span>}
               <h3>{plan.name}</h3>
-              <p className="ld-price"><b className="num">{plan.price.toLocaleString("ko-KR")}</b><span>원 / {plan.id === "monthly" ? "월" : plan.id === "yearly" ? "연" : "한 번만"}</span></p>
-              <p className="ld-price-note">{plan.note}</p>
+              <p className="ld-price"><b className="num">{plan.price.toLocaleString("ko-KR")}</b><span>원 / {plan.id === "monthly" ? "월" : "연"}</span></p>
+              <p className="ld-price-note">{plan.id === "yearly" ? `월로 치면 약 ${won(Math.round(plan.price / 12 / 10) * 10)} · 한 해 ${won(monthly.price * 12 - plan.price)} 아껴요` : "한 달만 해 보기"}</p>
               <ul>
-                {(plan.id === "monthly" ? ["매주 바뀌는 맞춤 플랜", "달리는 중 페이스 코칭", "대회 기록 예측·무리 신호"] : plan.id === "yearly" ? ["혜택 16가지 전부", "연말 “나의 1년” 리포트", `한 해 ${won(11900 * 12 - 59900)} 아껴요`] : ["창립 러너 번호와 회원 카드", "앞으로 나올 기능 전부", "값이 올라도 그대로"]).map((item) => <li key={item}><IconCheck size={14} strokeWidth={2.6} />{item}</li>)}
+                {(plan.id === "monthly" ? ["매주 바뀌는 맞춤 플랜", "달리는 중 페이스 코칭", "대회 기록 예측·무리 신호"] : ["혜택 16가지 전부", "연말 “나의 1년” 리포트", "창립 기간엔 창립 러너 배지"]).map((item) => <li key={item}><IconCheck size={14} strokeWidth={2.6} />{item}</li>)}
               </ul>
             </div>
           ))}
+          <div className="ld-life">
+            <span className="ld-life-badge">{lifetime.badge}</span>
+            <p><b>{lifetime.name}</b><span>{lifetime.note}</span></p>
+            <p className="ld-life-price"><b className="num">{lifetime.price.toLocaleString("ko-KR")}</b>원 · 한 번만</p>
+          </div>
           <div className="ld-refund">
-            <p><b>{REFUND_PROMISE}</b><span>월·연·평생 모두</span></p>
+            <p><b>{REFUND_PROMISE}</b><span>세 가지 모두 기능은 같아요</span></p>
             <span className="ui-meta">결제는 앱에서 해요 · 오픈하면 앱에서 알려요</span>
             <A className="ui-btn ui-btn--dark" href="/premium/">혜택 16가지 보기 <IconArrowRight size={16} /></A>
           </div>

@@ -82,6 +82,12 @@ test("첫 화면은 로봄 러닝 코치 랜딩이며 다른 앱을 보여 주�
   assert.match(visible, /새 앱 준비 중/);
   // 구역: 러닝 점수 미리 보기, 기능 5가지, 기기 3종, 다가오는 대회 6개, 프리미엄 3가지 값, 자주 묻는 질문 5개.
   assert.match(visible, /내 동네, 지금 달리기 몇 점\?/);
+  // 24판 첫 화면: 히어로 오른쪽이 동네 점수 카드, 다가오는 대회가 기능 소개 위, 프리미엄은 연·월 두 장 + 창립 러너 평생 띠.
+  const heroEnd = visible.indexOf("</section>", visible.indexOf('class="ld-hero"'));
+  assert.ok(visible.indexOf('id="score-title"') > 0 && visible.indexOf('id="score-title"') < heroEnd, "점수 카드는 히어로 안");
+  assert.ok(visible.indexOf('id="races-title"') < visible.indexOf('id="features-title"'), "대회가 기능 위");
+  assert.equal(countOccurrences(visible, 'class="ld-plan-card"'), 2, "값 카드 2장(연·월)");
+  assert.equal(countOccurrences(visible, 'class="ld-life"'), 1, "창립 러너 평생 띠");
   assert.equal(countOccurrences(visible, 'class="ld-feature"'), 5);
   assert.match(visible, /휴대폰·태블릿·PC 어디서나 같은 기록/);
   assert.equal(countOccurrences(visible, 'class="ui-card rcard"'), 6);
@@ -257,7 +263,7 @@ test("회원 화면은 미리 보기 띠와 함께 틀 안에서 열리고 검�
   for (const provider of ["카카오로 시작하기", "네이버로 시작하기", "Google로 시작하기"]) assert.match(login, new RegExp(provider));
 });
 
-test("앱 틀은 묶음 3개의 메뉴 11개·찾기·동네·아래 탭 5개와 더보기를 제공한다", async () => {
+test("앱 틀은 묶음 3개의 메뉴 11개·찾기·동네·아래 탭 5개(가운데 훈련)와 윗줄 메뉴 버튼을 제공한다", async () => {
   const visible = visibleHtml(await (await render("/races/")).text());
   const side = visible.slice(visible.indexOf('<aside class="sh-side"'), visible.indexOf("</aside>"));
   const order = [...side.matchAll(/<a href="([^"]+)" class="sh-it"/g)].map((match) => match[1]);
@@ -265,13 +271,15 @@ test("앱 틀은 묶음 3개의 메뉴 11개·찾기·동네·아래 탭 5개와
   assert.match(side, /<a href="\/races\/" class="sh-it" aria-current="page"/);
   const tabs = visible.slice(visible.indexOf('<nav class="sh-tabs"'));
   assert.deepEqual([...tabs.slice(0, tabs.indexOf("</nav>")).matchAll(/<a href="([^"]+)"/g)].map((match) => match[1]), ["/today/", "/races/", "/train/", "/plan/", "/meet/"]);
-  assert.match(tabs, /더보기/);
+  assert.doesNotMatch(tabs.slice(0, tabs.indexOf("</nav>")), /더보기/, "아래 탭에 더보기 없음");
+  assert.match(tabs.slice(0, tabs.indexOf("</nav>")), /<a href="\/train\/" data-center="true"/, "가운데 훈련 버튼");
+  assert.match(visible, /class="sh-menu" aria-label="메뉴 열기"/, "윗줄 메뉴 버튼");
   assert.match(visible, /aria-label="대회·장소·훈련 찾기"/);
   assert.match(visible, /class="sh-wx"/);
   // 24판: 묶음 제목 3개(달리기 / 대회·사람 / 나), 윗줄 프리미엄은 "곧 오픈", 아래 탭 아이콘 28px.
   assert.deepEqual([...side.matchAll(/<nav class="sh-grp" aria-label="([^"]+)"/g)].map((match) => match[1]), ["달리기", "대회·사람", "나"]);
   assert.match(visible, /<a href="\/premium\/" class="sh-pm" aria-label="프리미엄 · 곧 오픈"/);
-  assert.equal(countOccurrences(tabs.slice(0, tabs.indexOf("</nav>")), 'width="28" height="28"'), 6, "아래 탭 아이콘 28px");
+  assert.equal(countOccurrences(tabs.slice(0, tabs.indexOf("</nav>")), 'width="28" height="28"'), 5, "아래 탭 아이콘 28px");
   assert.doesNotMatch(visible, /class="sh-preview"/, "공개 쪽에는 미리 보기 띠가 없다");
 });
 
