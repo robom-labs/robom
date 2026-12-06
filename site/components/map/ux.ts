@@ -219,7 +219,7 @@ export function attachNaverUX(maps: unknown, map: unknown, host: HTMLElement, op
   let minZoom = MIN_ZOOM;
   const fitMin = () => {
     const rect = host.getBoundingClientRect();
-    minZoom = rect.width > 40 && rect.height > 40 ? Math.max(MIN_ZOOM, Math.floor(zoomToFit(KOREA_BOUNDS, rect.width - 16, rect.height - 16))) : MIN_ZOOM;
+    minZoom = rect.width > 40 && rect.height > 40 ? Math.max(MIN_ZOOM, Math.round(zoomToFit(KOREA_BOUNDS, rect.width - 16, rect.height - 16)) - (rect.height < 360 ? 1 : 0)) : MIN_ZOOM;
     try { nmap.setOptions?.({ minZoom }); } catch { /* 그대로 */ }
     if (nmap.getZoom() < minZoom) nmap.setZoom(minZoom);
   };

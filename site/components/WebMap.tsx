@@ -16,7 +16,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import { KoreaMap, sidoBubblePoint, type MapPadding, type MapViewState } from "./KoreaMap";
 import { AMENITIES, AMENITY_GLYPH, AMENITY_LABEL, type AmenityId } from "./map/glyphs";
 import {
-  BUBBLE_PREFIX, KOREA_BOUNDS, LAYERS, MAP_TYPES, boundsOf, spreadCounts, kmTicks, layerZoomTarget, lodItems, mapMode, modeFeatures, placeLabels, ringGradient, textWidth, worldPx,
+  BUBBLE_PREFIX, KOREA_BOUNDS, LAYERS, MAP_TYPES, boundsOf, spreadCounts, zoomToFit, kmTicks, layerZoomTarget, lodItems, mapMode, modeFeatures, placeLabels, ringGradient, textWidth, worldPx,
   type LabelBox, type LayerId, type LodItem, type MapBounds, type MapFrame, type MapLine, type MapPin, type MapTypeId, type MapView,
 } from "./map/lod";
 import { attachNaverUX, type WheelMode } from "./map/ux";
@@ -126,6 +126,20 @@ function markerHtml(item: LodItem, on: boolean, name: boolean, dots: readonly Am
   const amen = dots.length ? `<span class="wmap-dots" style="left:${s / 2 + 3}px;top:${-s / 2}px">${dots.map((id) => `<i class="${id}" title="${AMENITY_LABEL[id]}"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="${AMENITY_GLYPH[id]}"/></svg></i>`).join("")}</span>` : "";
   const bg = item.color && !on ? ` style="background:${escapeHtml(item.color)};width:${s}px;height:${s}px;left:${-s / 2}px;top:${-s / 2}px"` : ` style="width:${s}px;height:${s}px;left:${-s / 2}px;top:${-s / 2}px"`;
   return `<div class="wmap-o${on ? " wmap-o--on" : ""}" title="${escapeHtml(item.label)}"><div class="wmap-marker${on ? " wmap-marker--on" : ""}${glyph ? " wmap-marker--glyph" : ""}"${bg}>${glyph}</div>${label}${amen}</div>`;
+}
+
+/**
+ * 전국 보기: 네이버 지도 배율은 정수라 fitBounds 는 한 단계 멀리(중국·일본까지) 잡힐 때가 많다 →
+ * 전국이 맞는 배율을 반올림해(가장자리가 조금 잘려도 한반도가 크게) 한국 가운데에 둔다. 덮는 칸(padding)만큼 비켜 둔다.
+ */
+function showKorea(maps: NaverMaps, map: NaverMapInstance, host: HTMLElement, pad: { padTop: number; padRight: number; padBottom: number; padLeft: number }) {
+  const rect = host.getBoundingClientRect();
+  const zoom = Math.max(6, Math.round(zoomToFit(KOREA_BOUNDS, rect.width - pad.padLeft - pad.padRight - 8, rect.height - pad.padTop - pad.padBottom - 8)));
+  map.setZoom(zoom);
+  map.setCenter(new maps.LatLng((KOREA_BOUNDS[0] + KOREA_BOUNDS[2]) / 2, (KOREA_BOUNDS[1] + KOREA_BOUNDS[3]) / 2));
+  const dx = (pad.padRight - pad.padLeft) / 2;
+  const dy = (pad.padBottom - pad.padTop) / 2;
+  if (dx || dy) map.panBy(new maps.Point(dx, dy));
 }
 
 const LAYER_COLOR: Record<LayerId, string> = { course: "#f35f46", bike: "#1fbf75", toilet: "#5c6b80", water: "#2c5bd6", light: "#a06b00" };
@@ -245,10 +259,7 @@ export function WebMap({
     const ux = attachNaverUX(maps, map, host, {
       wheel,
       inset: {},
-      home: hasHome ? () => {
-        map.fitBounds(new maps.LatLngBounds(new maps.LatLng(KOREA_BOUNDS[0], KOREA_BOUNDS[1]), new maps.LatLng(KOREA_BOUNDS[2], KOREA_BOUNDS[3])), { top: 8, right: 8, bottom: 8, left: 8 });
-        onHomeRef.current?.();
-      } : undefined,
+      home: hasHome ? () => { showKorea(maps, map, host, padRef.current); onHomeRef.current?.(); } : undefined,
     });
     uxRef.current = ux;
     // 지도가 멈출 때마다 배율·범위를 기억한다(화면 안 핀만 다시 그림, 목록·주소 갱신).
@@ -298,8 +309,9 @@ export function WebMap({
       if (dx || dy) map.panBy(new maps.Point(dx, dy));
       return;
     }
-    const [s, w, n, e] = current.bounds ?? KOREA_BOUNDS;
-    const edge = current.korea ? 8 : 40;
+    if (current.korea || !current.bounds) { if (rootRef.current) showKorea(maps, map, rootRef.current, pad); return; }
+    const [s, w, n, e] = current.bounds;
+    const edge = 40;
     map.fitBounds(new maps.LatLngBounds(new maps.LatLng(s, w), new maps.LatLng(n, e)), { top: pad.padTop + edge, right: pad.padRight + edge, bottom: pad.padBottom + edge, left: pad.padLeft + edge });
     if (!current.korea && current.maxZoom && map.getZoom() > current.maxZoom) map.setZoom(current.maxZoom);
   }, [maps, mapReady, frame.key]);
