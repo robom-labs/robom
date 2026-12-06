@@ -82,7 +82,7 @@ export function liveMeetSource(live: LiveMeetState, extraRunners: { nickname: st
     findMeet: (id) => meets.find((meet) => meet.id === id),
     findRoom: (id) => rooms.all.find((room) => room.id === id),
     allRooms: rooms.all,
-    roomLimit: { used: elig?.limits.chatRooms.used ?? rooms.mine.length, limit: elig ? elig.limits.chatRooms.limit : 3, run: elig?.limits.crewRoomsOwned.used ?? 0, runLimit: elig ? elig.limits.crewRoomsOwned.limit : 1 },
+    roomLimit: { used: elig?.limits.chatRooms.used ?? rooms.mine.length, limit: elig ? elig.limits.chatRooms.limit : null, run: elig?.limits.crewRoomsOwned.used ?? 0, runLimit: elig ? elig.limits.crewRoomsOwned.limit : null },
     joined: live.meetups.filter((meetup) => meetup.mine === "going").map((meetup) => meetup.id),
     state: liveState(live),
     sanction: live.sanction,

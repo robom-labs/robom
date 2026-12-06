@@ -21,7 +21,14 @@ export type MeetEligibility = {
   crewConditionsOn: boolean;
   meetMinTempOn: boolean;
   /** limit null = 무제한(프리미엄, MASTER_PLAN §15-20 · 서버 plan_limits.pass_limit null). */
-  limits: { crewRoomsOwned: { used: number; limit: number | null }; chatRooms: { used: number; limit: number | null } };
+  limits: {
+    crewRoomsOwned: { used: number; limit: number | null };
+    chatRooms: { used: number; limit: number | null };
+    /** 동시에 여는 정모(모집 중·확정, 시작 전). */
+    meetupsHosting: { used: number; limit: number | null };
+    /** 장소 추가 요청 검토 대기. */
+    placeRequestsPending: { used: number; limit: number | null };
+  };
   canCreateRoom: boolean;
   roomBlockers: string[];
   canOpenMeetup: boolean;

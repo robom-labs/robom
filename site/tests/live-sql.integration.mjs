@@ -194,7 +194,8 @@ test("lib/live + lib/auth 를 진짜 SQL(두 migration 적용)에", { skip: read
     assert.equal(ok(await live.confirmMeetBirthday(edge, true), "Y 지남").meetAgeOk, true);
     const adult = ok(await live.getMeetEligibility(dbFor(A)), "A 자격");
     assert.equal(adult.meetAgeOk && adult.canCreateRoom && adult.canOpenMeetup, true);
-    assert.deepEqual(adult.limits.chatRooms, { used: 0, limit: 3 });
+    const freeRooms = (await pg.query("select free_limit from public.plan_limits where key = 'chat_rooms'")).rows[0].free_limit;
+    assert.deepEqual(adult.limits.chatRooms, { used: 0, limit: freeRooms }, "무료 톡방 한도 = 서버 plan_limits");
     assert.ok(ok(await live.listRooms(dbFor(A), { sido: "서울" }), "A 서울 방").some((room) => room.id === "o-seoul" && room.isOfficial));
   });
 
@@ -381,16 +382,22 @@ test("lib/live + lib/auth 를 진짜 SQL(두 migration 적용)에", { skip: read
     await ageMessages();
   });
 
-  await t.test("장소 추가 요청: 공공장소 종류 · 연락처 안 됨 · 열린 요청 3개까지 · 19세 미만 막힘", async (st) => {
+  await t.test("장소 추가 요청: 공공장소 종류 · 연락처 안 됨 · 검토 대기 한도(서버 값) · 19세 미만 막힘", async (st) => {
     if (!meta.has("request_meet_place")) return st.skip("request_meet_place 없음(migration 전)");
     const base = { kind: "둘레길", lat: 37.567, lon: 126.91, regionCode: "서울 마포구", note: "입구 광장" };
     no(await live.requestMeetPlace(dbFor(T), { ...base, name: "십대 요청" }), "MEET_AGE_REQUIRED", "T 요청");
     no(await live.requestMeetPlace(dbFor(B), { ...base, name: "성미산 둘레길", note: "010-1234-5678 로 연락" }), "PLACE_REQUEST_CONTACT", "연락처 메모");
-    for (const name of ["성미산 둘레길", "와우산 언덕길", "매봉산 산책로"]) ok(await live.requestMeetPlace(dbFor(B), { ...base, name }), `요청 ${name}`);
-    assert.equal(no(await live.requestMeetPlace(dbFor(B), { ...base, name: "네 번째 장소" }), "PLACE_REQUEST_LIMIT", "열린 요청 4번째").text, "장소 요청 한도 · 열린 3개 · 하루 5개");
+    // 검토 대기 한도는 서버 상태 JSON 에서 읽는다(무료 2 · 프리미엄 5, §15-20 — 숫자를 시험에 박지 않음).
+    const pending = ok(await live.getMeetEligibility(dbFor(B)), "B 자격").limits.placeRequestsPending;
+    assert.equal(pending.used, 0);
+    assert.ok(Number.isInteger(pending.limit) && pending.limit >= 1, `검토 대기 한도 ${pending.limit}`);
+    const names = ["성미산 둘레길", "와우산 언덕길", "매봉산 산책로", "노을 언덕", "하늘 산책로"].slice(0, pending.limit);
+    for (const name of names) ok(await live.requestMeetPlace(dbFor(B), { ...base, name }), `요청 ${name}`);
+    assert.equal(ok(await live.getMeetEligibility(dbFor(B)), "B 자격 다시").limits.placeRequestsPending.used, pending.limit);
+    assert.equal(no(await live.requestMeetPlace(dbFor(B), { ...base, name: "한도 넘는 장소" }), "PLACE_REQUEST_LIMIT", "검토 대기 한도 넘음").text, "장소 요청 한도");
     ok(await live.requestMeetPlace(dbFor(C), { ...base, kind: "언덕", name: "노고산 언덕", sourceUrl: "https://map.naver.com/p/entry/place/1" }), "C 언덕 요청(지도 링크)");
     const rows = (await pg.query("select name, category, status from public.meet_place_requests order by created_at")).rows;
-    assert.deepEqual(rows.map((row) => [row.name, row.category, row.status]), [["성미산 둘레길", "trail", "PENDING"], ["와우산 언덕길", "trail", "PENDING"], ["매봉산 산책로", "trail", "PENDING"], ["노고산 언덕", "hill", "PENDING"]]);
+    assert.deepEqual(rows.map((row) => [row.name, row.category, row.status]), [...names.map((name) => [name, "trail", "PENDING"]), ["노고산 언덕", "hill", "PENDING"]]);
   });
 
   await t.test("신고: 서로 다른 3명이 신고하면 그 말이 가려짐 · 사람 신고 · 차단", async () => {

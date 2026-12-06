@@ -14,7 +14,7 @@ import { maskContacts } from "@/data/meet-mask";
 import { flagOn } from "@/data/meet-config";
 import { PLACE_KINDS, type Place } from "@/data/places";
 import { SIDO, findRegion } from "@/data/regions";
-import { createMeetup, errorText, requestMeetPlace, resolvePlace } from "@/lib/live";
+import { createMeetup, errorText, limitText, requestMeetPlace, resolvePlace } from "@/lib/live";
 import type { LiveMeetState } from "./live";
 import { SpotMap } from "./SpotMap";
 
@@ -146,7 +146,7 @@ export function MeetCreate({ open, onClose, onCreate, temp, live }: { open: bool
                   </div>
                   <label className="ui-field"><span className="ui-label">어디쯤 <small>선택 · 300자 · 연락처·주소 없이</small></span><input className="ui-input" value={req.note} maxLength={300} onChange={(event) => setReq({ ...req, note: event.target.value })} placeholder="예: 정문 앞 광장" /></label>
                   <label className="ui-field"><span className="ui-label">지도 링크 <small>선택 · https · 네이버 지도 장소 주소</small></span><input className="ui-input" type="url" inputMode="url" value={req.url} maxLength={500} onChange={(event) => setReq({ ...req, url: event.target.value })} placeholder="https://map.naver.com/…" /></label>
-                  <p className="mt-create-rule">위치 · {home?.label ?? live.me.sido} 가운데 · 지도 링크 있으면 정확 · 열린 요청 3개 · 하루 5개</p>
+                  <p className="mt-create-rule">위치 · {home?.label ?? live.me.sido} 가운데 · 지도 링크 있으면 정확{live.eligibility ? ` · 검토 대기 ${limitText(live.eligibility.limits.placeRequestsPending.used, live.eligibility.limits.placeRequestsPending.limit)}` : ""}</p>
                   {reqState.error && <p className="mt-create-block" role="alert">{reqState.error}</p>}
                   <span className="row">
                     <button type="button" className={buttonClass({ size: "sm" })} onClick={() => { setReqOpen(false); setReqState({ busy: false, done: false, error: "" }); }}>닫기</button>

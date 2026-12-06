@@ -131,8 +131,12 @@ export async function saveQuiz(db: LiveDb, answers: QuizAnswers): Promise<LiveRe
 }
 
 // ── 모임 자격(19세·제재·한도·스위치) ──
-/** 서버 한도 값: null = 무제한(프리미엄 §15-20), 없으면(옛 서버) 무료 기본값. */
-const limitOf = (value: unknown, fallback: number): number | null => (value === null ? null : value === undefined || value === "" ? fallback : num(value, fallback));
+/**
+ * 서버 한도 값(get_meet_eligibility · plan_limits, §15-20): 숫자는 서버가 준 것만 쓴다. null = 무제한(운영이 비웠을 때).
+ * 칸이 아예 없으면(그 칸을 모르는 옛 서버) 화면이 막지 않도록 무제한으로 보고, 막는 것은 서버 RPC 가 한다.
+ */
+const limitOf = (value: unknown): number | null => (value === null || value === undefined || value === "" || Number.isNaN(Number(value)) ? null : Number(value));
+const usageOf = (raw: unknown) => { const row = (raw ?? {}) as Row; return { used: num(row.used), limit: limitOf(row.limit) }; };
 /** 한도에 닿았나(무제한이면 늘 아니오). */
 export const atLimit = (used: number, limit: number | null) => limit !== null && used >= limit;
 /** "2/3" · 무제한이면 "2 · 무제한". */
@@ -140,8 +144,8 @@ export const limitText = (used: number, limit: number | null) => (limit === null
 
 export function parseEligibility(raw: Row | null): MeetEligibility {
   const limits = (raw?.limits ?? {}) as Row;
-  const owned = (limits.crew_rooms_owned ?? {}) as Row;
-  const rooms = (limits.chat_rooms ?? {}) as Row;
+  const owned = limits.crew_rooms_owned;
+  const rooms = limits.chat_rooms;
   return {
     meetAgeOk: raw?.meet_age_ok === true,
     birthYearSet: raw?.birth_year_set === true,
@@ -156,7 +160,7 @@ export function parseEligibility(raw: Row | null): MeetEligibility {
     isPremium: raw?.is_premium === true,
     crewConditionsOn: raw?.crew_conditions_on === true,
     meetMinTempOn: raw?.meet_min_temp_on === true,
-    limits: { crewRoomsOwned: { used: num(owned.used), limit: limitOf(owned.limit, 1) }, chatRooms: { used: num(rooms.used), limit: limitOf(rooms.limit, 3) } },
+    limits: { crewRoomsOwned: usageOf(owned), chatRooms: usageOf(rooms), meetupsHosting: usageOf(limits.meetups_hosting), placeRequestsPending: usageOf(limits.place_requests_pending) },
     canCreateRoom: raw?.can_create_room === true,
     roomBlockers: arr(raw?.room_blockers),
     canOpenMeetup: raw?.can_open_meetup === true,
@@ -607,7 +611,7 @@ export const PLACE_KIND_CATEGORY: Record<string, string> = { 강변: "riverside"
 export type PlaceRequestInput = { name: string; kind: string; lat: number; lon: number; regionCode: string | null; note?: string; sourceUrl?: string | null };
 /**
  * 목록에 없는 공공장소 추가 요청(운영자가 확인 뒤 정모 장소로 넣음 · 결과는 알림). 서버 request_meet_place:
- * 이름 2~60자 · 메모 300자 · 연락처·링크·주소 안 됨 · 열린 요청 3개 · 하루 5개. 지도 링크는 https 만.
+ * 이름 2~60자 · 메모 300자 · 연락처·링크·주소 안 됨 · 검토 대기 한도(서버 plan_limits) · 하루 5개(도배 막기). 지도 링크는 https 만.
  */
 export async function requestMeetPlace(db: LiveDb, input: PlaceRequestInput): Promise<LiveResult<{ requestId: string }>> {
   const name = input.name.trim();

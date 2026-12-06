@@ -114,9 +114,9 @@ test("모임 자격: get_meet_eligibility 를 화면 모양으로(19세·제재�
   assert.equal(result.data.meetAgeOk, false);
   assert.equal(result.data.needsBirthdayCheck, true);
   assert.equal(result.data.temp, 36.5);
-  assert.deepEqual(result.data.limits.chatRooms, { used: 2, limit: 3 });
+  assert.deepEqual(result.data.limits.chatRooms, { used: 2, limit: 3 }, "서버가 준 숫자 그대로");
   assert.deepEqual(result.data.roomBlockers, ["MEET_AGE_REQUIRED"]);
-  assert.equal(live.parseEligibility(null).limits.chatRooms.limit, 3, "빈 답이면 무료 한도");
+  assert.equal(live.parseEligibility(null).limits.chatRooms.limit, null, "한도 칸이 없으면 화면은 막지 않음(서버가 막음)");
 });
 
 test("생일 확인 · 출생연도 한 번: 인자 이름과 BIRTH_YEAR_LOCKED", async () => {
@@ -536,7 +536,7 @@ test("정모 장소: 로봄 장소 id(source_ref)로 서버 장소 찾기 · 없
   const contact = fakeClient({ rpc: { request_meet_place: serverFail("PLACE_REQUEST_CONTACT", "연락처·링크·주소 없이") } });
   assert.equal((await live.requestMeetPlace(contact.db, base)).error.text, "연락처·링크·주소 없이");
   const limit = fakeClient({ rpc: { request_meet_place: serverFail("PLACE_REQUEST_LIMIT", "장소 요청 한도") } });
-  assert.equal((await live.requestMeetPlace(limit.db, base)).error.text, "장소 요청 한도 · 열린 3개 · 하루 5개");
+  assert.equal((await live.requestMeetPlace(limit.db, base)).error.text, "장소 요청 한도");
   assert.deepEqual(["hill", "beach", "indoor"].map(view.placeKindOf), ["언덕", "해변", "실내"]);
 });
 
@@ -576,11 +576,13 @@ test("지난 정모: 연 사람은 30시간 안 출석 확인, 출석 확인 뒤
 
 test("한도 null = 무제한(프리미엄 §15-20): 숫자를 지어내지 않고 무제한으로", () => {
   const premium = live.parseEligibility({ limits: { crew_rooms_owned: { used: 4, limit: null }, chat_rooms: { used: 12, limit: null } } });
-  assert.deepEqual(premium.limits, { crewRoomsOwned: { used: 4, limit: null }, chatRooms: { used: 12, limit: null } });
+  assert.deepEqual([premium.limits.crewRoomsOwned, premium.limits.chatRooms], [{ used: 4, limit: null }, { used: 12, limit: null }]);
   assert.equal(live.atLimit(12, null), false);
   assert.equal(live.atLimit(3, 3), true);
   assert.equal(live.limitText(12, null), "12 · 무제한");
   assert.equal(live.limitText(2, 3), "2/3");
-  const older = live.parseEligibility({ limits: { crew_rooms_owned: { used: 0 }, chat_rooms: { used: 1 } } });
-  assert.deepEqual([older.limits.crewRoomsOwned.limit, older.limits.chatRooms.limit], [1, 3], "한도 값이 없는 옛 서버는 무료 한도");
+  const paid = live.parseEligibility({ limits: { crew_rooms_owned: { used: 2, limit: 5 }, chat_rooms: { used: 12, limit: 30 }, meetups_hosting: { used: 1, limit: 7 }, place_requests_pending: { used: 0, limit: 5 } } });
+  assert.deepEqual(paid.limits, { crewRoomsOwned: { used: 2, limit: 5 }, chatRooms: { used: 12, limit: 30 }, meetupsHosting: { used: 1, limit: 7 }, placeRequestsPending: { used: 0, limit: 5 } }, "숫자는 서버 것만");
+  assert.equal(live.parseEligibility({ limits: { chat_rooms: { used: 1 } } }).limits.chatRooms.limit, null, "한도 칸 없으면 지어내지 않음");
+  assert.equal(toLiveError({ message: "MEETUP_HOST_LIMIT", code: "P0001", hint: "여는 정모 7개까지" }).text, "여는 정모 7개까지", "한도 숫자는 서버 hint");
 });

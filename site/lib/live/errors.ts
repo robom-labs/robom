@@ -42,7 +42,7 @@ export const ERROR_TEXT: Record<string, string> = {
   MEETUP_NOT_OPEN: "참석 마감",
   MEETUP_NOT_FOUND: "없는 정모",
   MEETUP_REJOIN_BLOCKED: "늦은 취소 뒤 다시 참석 불가",
-  MEETUP_HOST_LIMIT: "여는 정모 3개까지",
+  MEETUP_HOST_LIMIT: "여는 정모 한도",
   MEETUP_NOT_ACTIVE: "끝난 정모",
   HOST_USE_CANCEL: "연 사람은 정모 취소로",
   NOT_HOST: "연 사람만",
@@ -70,7 +70,7 @@ export const ERROR_TEXT: Record<string, string> = {
   NOT_APPEALABLE: "이의 신청 불가",
   PLACE_CATEGORY_NOT_ALLOWED: "공공장소 종류만",
   PLACE_REQUEST_CONTACT: "연락처·링크·주소 없이",
-  PLACE_REQUEST_LIMIT: "장소 요청 한도 · 열린 3개 · 하루 5개",
+  PLACE_REQUEST_LIMIT: "장소 요청 한도",
   PLACE_NOT_READY: "정모 장소 준비 중 · 추가 요청",
   RATE_LIMITED: "잠시 뒤 다시",
   DUPLICATE_MESSAGE: "같은 말 반복 불가",
@@ -83,7 +83,7 @@ export const ERROR_TEXT: Record<string, string> = {
 };
 
 /** 서버 hint 에 날짜·온도처럼 그때그때 다른 값이 들어 있는 코드. */
-const HINT_FIRST = new Set(["SANCTIONED", "MUTED", "MEETUP_JOIN_BANNED", "TEMP_TOO_LOW", "ROOM_NOT_OPEN"]);
+const HINT_FIRST = new Set(["SANCTIONED", "MUTED", "MEETUP_JOIN_BANNED", "TEMP_TOO_LOW", "ROOM_NOT_OPEN", "MEETUP_HOST_LIMIT"]);
 
 /** 옛 함수가 던지는 한국어 문장·영어 문장 → 코드. */
 const SENTENCE_CODES: [RegExp, string][] = [
