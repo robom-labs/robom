@@ -11,12 +11,12 @@ export function LiveScore() {
   const view = weather.status === "ready" ? weather.view : null;
   const state = weather.status === "error" ? weatherFailText(weather, "날씨를 못 불러왔어요") : view ? `${view.now.level.word} · ${view.now.level.say}` : "날씨 보는 중";
   return (
-    <div className="lg-live" aria-live="polite" aria-busy={weather.status === "loading"}>
-      <p className="lg-live-head">
+    <div className="lgi-live" aria-live="polite" aria-busy={weather.status === "loading"}>
+      <p className="lgi-live-head">
         <span>지금 러닝 점수 · <b>{region.label}</b></span>
         <OverlayButton overlay="region">동네 바꾸기</OverlayButton>
       </p>
-      <p className="lg-live-say">{state}</p>
+      <p className="lgi-live-say">{state}</p>
       <dl>
         <div><dt>러닝 점수</dt><dd><span className="num">{view ? view.now.score : "–"}</span>{view && <small>점</small>}</dd></div>
         <div><dt>체감</dt><dd><span className="num">{view ? `${Math.round(view.now.feel)}°` : "–"}</span></dd></div>

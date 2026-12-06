@@ -39,7 +39,7 @@
 .au-foot { margin-top: 16px; color: var(--sub); font-size: 12.5px; font-weight: 600; line-height: 1.6; text-align: center; }
 .au-alt { margin-top: 14px; text-align: center; }
 .au-alt a { display: inline-flex; align-items: center; min-height: 44px; color: var(--navy); font-size: 14.5px; font-weight: 900; text-decoration: underline; text-underline-offset: 3px; }
-.au-card .lg-legal a:last-child { color: var(--navy); }
+.au-card .lgi-legal a:last-child { color: var(--navy); }
 
 /* 상태 한 줄(취소 = 회색, 오류 = 빨강). 고치는 버튼 하나. */
 .au-notice { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; align-items: center; gap: 10px; margin-top: 18px; padding: 14px 14px; border-radius: 14px; background: #f4f1ee; }
