@@ -237,10 +237,12 @@ export function PlacesBrowser() {
                 {scope} · {query.trim() ? `‘${query.trim()}’ · ` : ""}맞는 곳 없음
               </EmptyState>
             )}
-            <p className="pl-note">자료 기준일 {formatFullDay(PLACES_AS_OF)} · 거리는 곧게 잰 대략 · 후기·별점 준비 중</p>
-            <p className="pl-note"><a className="pl-tell" href={mailto("장소 알려 주기")}>빠진 곳 알려 주기</a></p>
-            {/* 휴대폰에서는 지도가 좁아 출처 글이 지도를 가리므로 여기(목록 아래)에 적고, 지도에는 이리로 오는 링크만 둔다. */}
-            <p className="pl-note pl-credit" id="map-credit">{KOREA_MAP_CREDIT}</p>
+            <div className="pl-foot">
+              <p className="pl-note">자료 기준일 {formatFullDay(PLACES_AS_OF)} · 거리는 곧게 잰 대략 · 후기·별점 준비 중</p>
+              <p className="pl-note"><a className="pl-tell" href={mailto("장소 알려 주기")}>빠진 곳 알려 주기</a></p>
+              {/* 휴대폰에서는 지도가 좁아 출처 글이 지도를 가리므로 여기(목록 아래)에 적고, 지도에는 이리로 오는 링크만 둔다. */}
+              <p className="pl-note pl-credit" id="map-credit">{KOREA_MAP_CREDIT}</p>
+            </div>
           </div>
         </section>
 

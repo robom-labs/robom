@@ -25,6 +25,7 @@ type NaverMapInstance = {
   setZoom(zoom: number): void;
   getZoom(): number;
   panTo(center: NaverLatLng): void;
+  panBy(offset: NaverPoint): void;
   destroy(): void;
 };
 type NaverPolyline = { setMap(map: NaverMapInstance | null): void };
@@ -241,13 +242,16 @@ export function WebMap({ pins, selectedId, onSelect, sido, fit = "korea", label,
     }
   }, [maps, broken, pins, cluster, zoom, selectedId, padTop, padRight, padBottom, padLeft]);
 
-  // 5) 핀을 고르면(목록에서 골라도) 그 핀이 보이게 지도를 옮긴다.
+  // 5) 핀을 고르면(목록에서 골라도) 그 핀이 보이게 지도를 옮긴다. 겹쳐 놓은 칸(padding)이 가리지 않는 쪽 가운데로.
   useEffect(() => {
     const map = mapRef.current;
     const pin = pins.find((item) => item.id === selectedId);
     if (!maps || !map || broken || !pin || pin.count) return;
-    map.panTo(new maps.LatLng(pin.lat, pin.lng));
-  }, [maps, broken, pins, selectedId]);
+    map.setCenter(new maps.LatLng(pin.lat, pin.lng));
+    const dx = (padRight - padLeft) / 2;
+    const dy = (padBottom - padTop) / 2;
+    if (dx || dy) map.panBy(new maps.Point(dx, dy));
+  }, [maps, broken, pins, selectedId, padTop, padRight, padBottom, padLeft]);
 
   // 6) 선(코스)을 그린다.
   useEffect(() => {

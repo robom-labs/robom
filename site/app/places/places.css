@@ -57,8 +57,8 @@ main.sh-page--bleed:has(> .pl) { padding: 0; }
 .pl-km { flex: none; display: flex; align-items: baseline; gap: 1px; color: var(--sub); font-size: 12.5px; font-weight: 700; }
 .pl-km .num { color: var(--navy); font-size: 21px; }
 .pl-pane .ui-empty { padding: 40px 16px; }
-.pl-scroll .pl-note { margin-top: 14px; padding: 0 2px; }
-.pl-scroll .pl-note + .pl-note { margin-top: 6px; }
+.pl-foot { margin-top: 14px; padding: 4px 2px; background: var(--bg); }
+.pl-foot .pl-note + .pl-note { margin-top: 6px; }
 .pl-tell { display: inline-flex; align-items: center; min-height: 44px; color: var(--coral-ink); font-weight: 900; }
 .pl-tell:hover { text-decoration: underline; text-underline-offset: 3px; }
 
@@ -115,14 +115,11 @@ main.sh-page--bleed:has(> .pl) { padding: 0; }
 
 .pl-map:has(.wmap[data-engine="naver"]) .pl-panel { bottom: 40px; }
 
-/* 넓은 화면: 목록은 쪽과 함께 내려가고, 지도는 화면 높이로 붙어 따라온다(목록 칸 안 따로 스크롤 없음 → 잘린 글자 없음). */
+/* 넓은 화면: 장소 쪽은 화면 높이를 꽉 채우는 지도 앱(보드 PcPlaces). 목록은 왼쪽 칸 안에서 내려가고 지도·고른 장소 칸은 늘 화면 안.
+   바닥글은 지도 아래로 밀려 닿지 않으므로 이 쪽에서만 빼고(약관·개인정보 링크는 고객센터·첫 화면에 있다), 지도 출처는 지도 위에 둔다. */
 @media (min-width: 768px) {
-  .pl-body { align-items: start; }
-  .pl-pane { min-height: calc(100dvh - var(--top-h)); }
-  .pl-item { scroll-margin-top: calc(var(--top-h) + 180px); }
-  .pl-tools { position: sticky; top: var(--top-h); z-index: 3; background: var(--bg); }
-  .pl-scroll { overflow: visible; }
-  .pl-map { position: sticky; top: var(--top-h); height: calc(100vh - var(--top-h)); height: calc(100dvh - var(--top-h)); min-height: 560px; }
+  .pl { height: calc(100vh - var(--top-h)); height: calc(100dvh - var(--top-h)); min-height: 620px; }
+  .sh-main:has(> main > .pl) > .sh-foot { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) { .pl-scroll { scroll-behavior: smooth; } }
 
