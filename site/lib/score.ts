@@ -11,6 +11,8 @@ export type HourWeather = {
   pop: number;
   /** 강수량(mm/h) */
   rain: number;
+  /** 적설(cm/h, 기상청 SNO). 없거나 모르면 비어 있음 */
+  snow?: number;
   /** 바람(m/s) */
   wind: number;
   uv: number;
