@@ -1,0 +1,198 @@
+// 지도(MASTER_PLAN §15-19)를 정적 결과(dist/static)에서 브라우저로 확인한다. 지도 열쇠 없는 빌드라 그린 지도(KoreaMap)로 본다.
+// - 장소(/places/, 휠 바로 확대): 휠로 배율이 바뀜(커서 자리 중심), 끌면 옮겨짐, 두 번 눌러 확대, +/− 단추, 키보드 +/−·화살표,
+//   배율별 보기(시·도 동그라미 → 묶음 → 핀), 목록이 "지도 안 n곳"으로 따라 바뀜, 주소에 자리 저장 → 새로고침해도 같은 자리,
+//   종류 칩 7개(칩 그림 = 핀 그림), "지도에 더 보기" 층·지도 모양 단추가 눌림(멀리서 누른 층은 그 배율까지 당김).
+// - 첫 화면(/) 장소 지도(긴 쪽 안의 작은 지도, 휠 양보): 그냥 휠은 쪽이 스크롤되고 안내가 뜸, ⌘/Ctrl+휠은 확대, 지도를 누른 뒤에는 휠로 확대.
+// 먼저 `npm run build && node scripts/prerender-static.mjs` 가 돌아 있어야 한다(`npm run test:e2e` 가 함께 돌린다).
+import assert from "node:assert/strict";
+import { mkdir, readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium, webkit } from "playwright";
+import { startStaticServer } from "./serve-static.mjs";
+import { stubKmaWeather } from "./e2e-weather-stub.mjs";
+
+const browserName = process.env.BROWSER === "webkit" ? "webkit" : "chromium";
+const browserType = browserName === "webkit" ? webkit : chromium;
+const outputDir = fileURLToPath(new URL(`../screenshots/map/${browserName}/`, import.meta.url));
+const externalBase = process.env.BASE_URL;
+const port = Number(process.env.E2E_MAP_PORT ?? 4196);
+const baseUrl = (externalBase || `http://127.0.0.1:${port}`).replace(/\/$/, "");
+const axeSource = await readFile(new URL("../node_modules/axe-core/axe.min.js", import.meta.url), "utf8");
+
+async function axe(page, name) {
+  await page.addScriptTag({ content: axeSource });
+  const violations = await page.evaluate(async () => (await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa"] } })).violations.map(({ id, nodes }) => ({ id, targets: nodes.slice(0, 5).map((node) => node.target) })));
+  assert.deepEqual(violations, [], `${name} 접근성 위반: ${JSON.stringify(violations)}`);
+}
+async function open(page, path) {
+  const response = await page.goto(`${baseUrl}${path}`, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')].every((link) => link.sheet));
+  await page.waitForFunction(() => { const node = document.querySelector("main button, main a[href]"); return Boolean(node) && Object.keys(node).some((key) => key.startsWith("__react")); });
+  return response;
+}
+const zoomOf = (page, scope = ".pl-map") => page.locator(`${scope} .kmap`).getAttribute("data-zoom").then(Number);
+const modeOf = (page, scope = ".pl-map") => page.locator(`${scope} .kmap`).getAttribute("data-mode");
+const viewBox = (page, scope = ".pl-map") => page.locator(`${scope} .kmap > svg`).getAttribute("viewBox");
+/** 배율이 바뀔 때까지(지도 움직임은 다음 그림에서 보인다). */
+async function zoomChanged(page, before, scope = ".pl-map", dir = 1) {
+  await page.waitForFunction(([sel, z, d]) => { const now = Number(document.querySelector(`${sel} .kmap`)?.getAttribute("data-zoom")); return d > 0 ? now > z + 0.3 : now < z - 0.3; }, [scope, before, dir], { timeout: 5000 });
+  return zoomOf(page, scope);
+}
+
+const server = externalBase ? null : await startStaticServer({ port });
+await mkdir(outputDir, { recursive: true });
+const browser = await browserType.launch(process.env.PW_EXECUTABLE_PATH ? { executablePath: process.env.PW_EXECUTABLE_PATH } : {});
+
+async function withPage(width, height, run) {
+  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: "reduce" });
+  await context.route(/open-meteo\.com/, (route) => route.fulfill({ status: 503, body: "" }));
+  await stubKmaWeather(context);
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => { if (message.type() === "error" && !/open-meteo|503/.test(message.text())) errors.push(message.text()); });
+  try { await run(page); } finally { await context.close(); }
+  assert.deepEqual(errors, [], `${width}: 콘솔 오류`);
+}
+
+try {
+  // ── 장소: 휠 바로 확대 · 끌기 · 두 번 눌러 · 단추 · 키보드 · 배율별 보기 · 목록 따라 바뀜 · 주소 저장 ──
+  await withPage(1440, 900, async (page) => {
+    await open(page, "/places/");
+    await page.waitForSelector(".pl-map .kmap[data-zoom]");
+    await page.waitForFunction(() => /지도 안/.test(document.querySelector(".pl-count")?.textContent ?? ""));
+    const z0 = await zoomOf(page);
+    assert.ok(z0 >= 6 && z0 <= 8.5, `처음은 전국 배율(${z0})`);
+    assert.equal(await modeOf(page), "sido", "전국: 시·도 동그라미");
+    assert.ok(await page.locator('.pl-map .kmap-pin[data-kind="bubble"]').count() >= 10, "시·도 동그라미 + 수");
+    const all = Number(await page.locator(".pl-count .num").innerText());
+
+    // 종류 칩 7개, 칩 그림 = 핀 그림(같은 색 변수)
+    assert.deepEqual(await page.locator(".pl-kinds .ui-chip").evaluateAll((chips) => chips.map((chip) => chip.childNodes[1]?.textContent?.trim())), ["트랙", "강변·바다", "공원", "호수", "언덕", "숲길", "실내"]);
+
+    // 휠: 커서 자리(서울 쪽)를 중심으로 당김
+    const box = await page.locator(".pl-map .kmap > svg").boundingBox();
+    const seoul = await page.locator('.pl-map .kmap-pin[data-kind="bubble"]').first().boundingBox();
+    await page.mouse.move(seoul.x + seoul.width / 2, seoul.y + seoul.height / 2);
+    const scrollBefore = await page.evaluate(() => window.scrollY);
+    for (let i = 0; i < 3; i += 1) { await page.mouse.wheel(0, -100); await page.waitForTimeout(60); }
+    const z1 = await zoomChanged(page, z0);
+    assert.ok(z1 >= z0 + 2.5, `휠 3번 = 약 3단계(${z0} → ${z1})`);
+    assert.equal(await page.evaluate(() => window.scrollY), scrollBefore, "지도가 주인공인 화면: 휠이 쪽을 스크롤하지 않음");
+    assert.equal(await modeOf(page), "cluster", "9~12배율: 묶음");
+    assert.ok(await page.locator('.pl-map .kmap-pin[data-kind="cluster"] .kmap-ring').count() >= 1, "묶음 테두리 = 종류 비율 색");
+
+    // 끌기: 보이는 범위가 옮겨진다
+    const vb1 = await viewBox(page);
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 - 120, box.y + box.height / 2 - 60, { steps: 6 });
+    await page.mouse.up();
+    const vb2 = await viewBox(page);
+    assert.notEqual(vb2, vb1, "끌어서 이동");
+    const [x1, y1] = vb1.split(" ").map(Number);
+    const [x2, y2] = vb2.split(" ").map(Number);
+    assert.ok(x2 > x1 && y2 > y1, "끈 방향 반대로 지도가 따라옴");
+
+    // 두 번 눌러 확대, +/− 단추, 키보드
+    const z2 = await zoomOf(page);
+    await page.mouse.dblclick(box.x + box.width / 2, box.y + box.height / 2);
+    const z3 = await zoomChanged(page, z2);
+    await page.locator('.pl-map .mapux-btn[aria-label="확대"]').click();
+    const z4 = await zoomChanged(page, z3);
+    await page.locator('.pl-map .mapux-btn[aria-label="축소"]').click();
+    const z5 = await zoomChanged(page, z4, ".pl-map", -1);
+    await page.locator(".pl-map .kmap > svg").focus();
+    await page.keyboard.press("+");
+    const z6 = await zoomChanged(page, z5);
+    const vb6 = await viewBox(page);
+    await page.keyboard.press("ArrowRight");
+    await page.waitForFunction(([v]) => document.querySelector(".pl-map .kmap > svg")?.getAttribute("viewBox") !== v, [vb6]);
+    // 두 번 더 휠 → 동네 배율(13~)
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    for (let i = 0; i < 2; i += 1) { await page.mouse.wheel(0, -100); await page.waitForTimeout(60); }
+    const z7 = await zoomChanged(page, z6);
+    assert.ok(z7 >= 13, `가까이(${z7})`);
+    assert.ok(["pins", "labels"].includes(await modeOf(page)), "13배율~: 핀 하나하나");
+
+    // 목록이 지도 안으로 따라 바뀜, 주소에 자리 저장
+    await page.waitForFunction((n) => Number(document.querySelector(".pl-count .num")?.textContent) < n, all);
+    const saved = await zoomOf(page);
+    await page.waitForFunction((z) => { const m = /[?&]c=[\d.]+,[\d.]+&z=([\d.]+)/.exec(window.location.search); return Boolean(m) && Math.abs(Number(m[1]) - z) < 0.1; }, saved);
+    await page.screenshot({ path: resolve(outputDir, "places-zoomed-1440.png") });
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.waitForFunction((z) => Math.abs(Number(document.querySelector(".pl-map .kmap")?.getAttribute("data-zoom")) - z) < 0.3, saved, { timeout: 8000 });
+
+    // 지도에 더 보기: 층·지도 모양 단추가 눌림. 멀리서 누른 층은 보이는 배율까지 당김.
+    await page.locator(".pl-map .mapux-home").click();
+    await zoomChanged(page, saved, ".pl-map", -1);
+    const toggle = page.locator(".mapux-layers-toggle");
+    await toggle.click();
+    assert.equal(await toggle.getAttribute("aria-expanded"), "true");
+    assert.deepEqual(await page.locator(".mapux-layer").allInnerTexts(), ["코스 선", "자전거길", "화장실", "급수대", "야간 조명"]);
+    const toilet = page.locator('.mapux-layer[data-layer="toilet"]');
+    await toilet.click();
+    assert.equal(await toilet.getAttribute("aria-pressed"), "true", "화장실 켬");
+    await page.waitForFunction(() => Number(document.querySelector(".pl-map .kmap")?.getAttribute("data-zoom")) >= 16.9, null, { timeout: 5000 });
+    assert.equal(await modeOf(page), "course", "17배율: 코스 위");
+    await toilet.click();
+    assert.equal(await toilet.getAttribute("aria-pressed"), "false", "화장실 끔");
+    const bike = page.locator('.mapux-layer[data-layer="bike"]');
+    await bike.click();
+    assert.equal(await bike.getAttribute("aria-pressed"), "true", "자전거길 켬");
+    for (const type of ["terrain", "satellite", "normal"]) {
+      await page.locator(`.mapux-type[data-type="${type}"]`).click();
+      assert.equal(await page.locator(`.mapux-type[data-type="${type}"]`).getAttribute("aria-pressed"), "true", `지도 모양 ${type}`);
+    }
+    await page.screenshot({ path: resolve(outputDir, "places-layers-1440.png") });
+    await axe(page, "장소 지도 1440");
+  });
+
+  // ── 첫 화면 장소 지도: 휠 양보(쪽 스크롤 + 안내), ⌘/Ctrl+휠 확대, 누른 뒤 휠 확대 ──
+  await withPage(1440, 900, async (page) => {
+    await open(page, "/");
+    const scope = ".ld-art--map";
+    await page.locator(scope).scrollIntoViewIfNeeded();
+    await page.waitForSelector(`${scope} .kmap[data-zoom]`);
+    await page.evaluate(() => window.scrollBy(0, -200));
+    const box = await page.locator(`${scope} .kmap > svg`).boundingBox();
+    const z0 = await zoomOf(page, scope);
+    const y0 = await page.evaluate(() => window.scrollY);
+    await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.5);
+    await page.mouse.wheel(0, 200);
+    await page.waitForFunction((y) => window.scrollY > y, y0);
+    await page.waitForSelector(`${scope} .mapux-hint[data-on]`, { state: "attached" });
+    assert.match(await page.locator(`${scope} .mapux-hint`).innerText(), /^(⌘|Ctrl) \+ 스크롤로 확대$/, "안내 글");
+    assert.equal(await zoomOf(page, scope), z0, "그냥 휠은 지도를 당기지 않음");
+    await page.waitForFunction((sel) => !document.querySelector(`${sel} .mapux-hint`)?.hasAttribute("data-on"), scope, { timeout: 3000 });
+    // Ctrl+휠(맥이 아닌 브라우저 기준) → 확대, 쪽은 그대로
+    const box2 = await page.locator(`${scope} .kmap > svg`).boundingBox();
+    await page.mouse.move(box2.x + box2.width * 0.6, box2.y + box2.height * 0.5);
+    const y1 = await page.evaluate(() => window.scrollY);
+    await page.keyboard.down("Control");
+    await page.mouse.wheel(0, -100);
+    await page.keyboard.up("Control");
+    const z1 = await zoomChanged(page, z0, scope);
+    assert.equal(await page.evaluate(() => window.scrollY), y1, "Ctrl+휠은 쪽을 스크롤하지 않음");
+    // 지도를 한 번 누른 뒤에는 그냥 휠로 확대(포인터가 지도를 떠날 때까지)
+    await page.mouse.click(box2.x + 30, box2.y + box2.height - 40);
+    await page.mouse.wheel(0, -100);
+    await zoomChanged(page, z1, scope);
+    assert.equal(await page.evaluate(() => window.scrollY), y1, "누른 뒤 휠은 지도 확대");
+    await page.screenshot({ path: resolve(outputDir, "home-map-1440.png") });
+  });
+
+  // ── 휴대폰: 깨지지 않음(가로 넘침 없음, 단추 보임) ──
+  await withPage(390, 844, async (page) => {
+    await open(page, "/places/");
+    await page.waitForSelector(".pl-map .kmap[data-zoom]");
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true, "390 가로 넘침");
+    assert.equal(await page.locator('.pl-map .mapux-btn[aria-label="확대"]').isVisible(), true, "390 확대 단추");
+    assert.equal(await page.locator(".mapux-layers-toggle").isVisible(), true, "390 지도에 더 보기");
+  });
+  console.log("e2e-page-map: 장소 지도(휠·끌기·두 번·단추·키보드·배율별·목록·주소·층) · 첫 화면 지도(휠 양보·Ctrl+휠·누른 뒤) 통과");
+} finally {
+  await browser.close();
+  server?.close();
+}

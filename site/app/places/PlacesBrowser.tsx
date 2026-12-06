@@ -2,22 +2,24 @@
 // 장소 찾기(LAYOUT_MAP 8, 틀 C 전체 폭): 위 띠(머리줄 + 지역 바로가기) → 왼쪽 목록 칸 400px(검색·종류 칩·개수·정렬·카드) + 가운데 지도 + 지도 위 오른쪽에 뜬 고른 장소 칸 360px.
 // 처음 그릴 때(서버·봇)와 동네를 안 고른 사람은 전국에서 시작한다. 동네를 골랐으면 그 시·도가 기본이고 가까운 순이다.
 // 후기·별점·편의 시설은 확인된 자료가 없어 싣지 않는다(고른 장소 칸에 "후기 · 아직 없어요").
-// 지도는 네이버 지도 JS v3(WebMap: 마커·묶음·내 동네 가운데·코스 선). 열쇠가 없거나 못 불러오면 그린 지도(SVG)로 대신한다.
+// 지도는 네이버 지도 JS v3(WebMap: 휠 바로 확대·배율별 보기·지도에 더 보기, §15-19). 열쇠가 없거나 못 불러오면 그린 지도(SVG)로 대신한다.
+// 목록은 지도 안 장소만("지도 안 n곳") 따라 바뀌고, 지도 자리(가운데·배율)는 주소(?c=위도,경도&z=배율)에 남아 새로고침·공유해도 같은 자리.
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { IconChevronLeft, IconClose, IconMail, IconPin, IconPlaces, IconSearch } from "@/components/icons";
+import { IconClose, IconMail, IconPin, IconPlaces, IconSearch } from "@/components/icons";
 import { OverlayButton } from "@/components/shell";
 import { OfflineBand } from "@/components/states/States";
 import { Button, EmptyState, FilterChip, Segmented } from "@/components/ui";
-import { KOREA_MAP_CREDIT, sidoLabelPoint } from "@/components/KoreaMap";
-import { WebMap, type MapFocus, type MapLine, type MapPin } from "@/components/WebMap";
-import { PLACE_KINDS, PLACES_AS_OF, placesOn, type Place, type PlaceKind } from "@/data/places";
+import { KOREA_MAP_CREDIT } from "@/components/KoreaMap";
+import { WebMap, type MapFrame, type MapLine, type MapPin, type MapViewState } from "@/components/WebMap";
+import { boundsOf, inBounds, parseViewQuery, viewQuery } from "@/components/map/lod";
+import { PLACES_AS_OF, placesOn, type Place } from "@/data/places";
 import { placeCourse } from "@/data/places-courses";
 import { distanceKm, SIDO, type SidoName } from "@/data/regions";
 import { formatFullDay } from "@/lib/dates";
 import { useRegion } from "@/lib/region-store";
 import { useToday } from "@/lib/use-today";
 import { mailto } from "@/lib/site";
-import { KIND_COLOR, KIND_GLYPH, KindIcon, KindLabel, PlaceCardExtras } from "./kinds";
+import { KIND_COLOR, KIND_FILTERS, KIND_GLYPH, KindIcon, KindLabel, PlaceCardExtras, kindFilter, kindIconOf, type KindFilterId } from "./kinds";
 import { kmText, placeArea, PlaceDetail } from "./PlacePanel";
 import { useRegionChosen } from "./use-region-chosen";
 
@@ -26,11 +28,6 @@ type Sort = "near" | "name";
 type Row = { place: Place; km: number };
 
 const SORTS = [{ value: "near", label: "내 동네 먼저" }, { value: "name", label: "이름 순" }] as const;
-const GROUP_PREFIX = "sido:";
-/** 전국 보기 묶음 핀: 가까이 붙은 시·도(서울·인천·경기, 대전·세종)는 숫자 동그라미가 겹치지 않게 조금 벌린다(위도, 경도 도). */
-const CLUSTER_NUDGE: Partial<Record<SidoName, readonly [number, number]>> = {
-  서울: [0.1, 0.02], 인천: [0, -0.2], 경기: [-0.18, 0.2], 세종: [0.12, -0.1], 대전: [-0.1, 0.1],
-};
 const noopSubscribe = () => () => {};
 
 /** 브라우저에서 하이드레이션이 끝났는지(서버 렌더와 첫 렌더는 false). */
@@ -61,7 +58,14 @@ export function PlacesBrowser() {
   const desk = useMedia("(min-width: 1200px)");
   const [picked, setPicked] = useState<Scope | null>(null);
   const [query, setQuery] = useState("");
-  const [kinds, setKinds] = useState<readonly PlaceKind[]>([]);
+  const [kinds, setKinds] = useState<readonly KindFilterId[]>([]);
+  // 지역 칩을 누를 때마다 늘림(같은 칩을 다시 눌러도 지도가 그 지역으로 돌아가게).
+  const [pickN, setPickN] = useState(0);
+  // 지도가 멈췄을 때의 자리·범위(목록이 지도 안 장소로 따라 바뀜).
+  const [mapState, setMapState] = useState<MapViewState | null>(null);
+  // 주소의 ?c=&z=: 들어올 때 한 번 읽고(그 뒤로는 지도가 고쳐 씀), 하이드레이션이 끝난 뒤에 쓴다(서버 렌더와 같게).
+  const [initialSearch] = useState(() => (typeof window === "undefined" ? "" : window.location.search));
+  const urlView = useMemo(() => (hydrated ? parseViewQuery(initialSearch) : null), [hydrated, initialSearch]);
   const [sortPick, setSort] = useState<Sort | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const cardRefs = useRef(new Map<string, HTMLLIElement>());
@@ -77,53 +81,57 @@ export function PlacesBrowser() {
   const needle = squash(query);
   const searched = useMemo(() => (needle ? rows.filter(({ place }) => squash(`${place.name}${place.sido}${place.city}${place.kind}`).includes(needle)) : rows), [rows, needle]);
   // 종류까지 거른 것(지역은 아직 안 거름): 지역 칩과 묶음 핀의 숫자에 쓴다.
-  const pool = useMemo(() => (kinds.length ? searched.filter(({ place }) => kinds.includes(place.kind)) : searched), [searched, kinds]);
+  const pool = useMemo(() => (kinds.length ? searched.filter(({ place }) => kinds.includes(kindFilter(place.kind).id)) : searched), [searched, kinds]);
+  // 지도 안(지도가 한 번 멈춘 뒤부터). 그 전(서버 렌더·첫 렌더)에는 고른 지역 안.
+  const inMap = useCallback(({ place }: Row) => (mapState ? inBounds(place, mapState.bounds) : scope === "전국" || place.sido === scope), [mapState, scope]);
   const perSido = useMemo(() => {
     const counts = new Map<string, number>();
     for (const { place } of pool) counts.set(place.sido, (counts.get(place.sido) ?? 0) + 1);
     return counts;
   }, [pool]);
-  // 종류 칩의 숫자: 지금 지역·검색 안에서 종류마다 몇 곳인지.
+  // 종류 칩의 숫자: 지금 지도 안·검색 안에서 칩마다 몇 곳인지.
   const perKind = useMemo(() => {
-    const counts = new Map<PlaceKind, number>();
-    for (const { place } of searched) if (scope === "전국" || place.sido === scope) counts.set(place.kind, (counts.get(place.kind) ?? 0) + 1);
+    const counts = new Map<KindFilterId, number>();
+    for (const row of searched) if (inMap(row)) { const id = kindFilter(row.place.kind).id; counts.set(id, (counts.get(id) ?? 0) + 1); }
     return counts;
-  }, [searched, scope]);
-  const list = useMemo(() => {
-    const inScope = scope === "전국" ? pool : pool.filter(({ place }) => place.sido === scope);
-    return [...inScope].sort((a, b) => (sort === "near" ? a.km - b.km : 0) || a.place.name.localeCompare(b.place.name, "ko"));
-  }, [pool, scope, sort]);
-  const selected = list.find(({ place }) => place.id === selectedId) ?? null;
+  }, [searched, inMap]);
+  const list = useMemo(() => [...pool.filter(inMap)].sort((a, b) => (sort === "near" ? a.km - b.km : 0) || a.place.name.localeCompare(b.place.name, "ko")), [pool, inMap, sort]);
+  const selected = pool.find(({ place }) => place.id === selectedId) ?? null;
 
-  const pins = useMemo<MapPin[]>(() => {
-    const one = ({ place }: Row): MapPin => ({ id: place.id, lat: place.lat, lng: place.lng, label: place.name, caption: place.name, color: KIND_COLOR[place.kind], glyph: KIND_GLYPH[place.kind] });
-    if (scope !== "전국") return list.map(one);
-    const groups: MapPin[] = [];
-    for (const sido of SIDO) {
-      const count = perSido.get(sido.name) ?? 0;
-      const point = sidoLabelPoint(sido.name) ?? sido;
-      const [dLat, dLng] = CLUSTER_NUDGE[sido.name] ?? [0, 0];
-      if (count) groups.push({ id: `${GROUP_PREFIX}${sido.name}`, lat: point.lat + dLat, lng: point.lng + dLng, label: `${sido.name} ${count}곳`, count, caption: sido.name });
-    }
-    return selected ? [...groups, one(selected)] : groups;
-  }, [scope, list, perSido, selected]);
+  // 지도에는 거른 장소 전부(지도가 배율에 맞춰 시·도 동그라미·묶음·핀으로 보인다). 핀 색·그림 = 종류 칩 색·그림.
+  const pins = useMemo<MapPin[]>(() => pool.map(({ place }) => ({
+    id: place.id, lat: place.lat, lng: place.lng, label: place.name, caption: place.name, group: place.sido, rank: place.course ? 1 : 0,
+    color: KIND_COLOR[kindIconOf(place.kind)], glyph: KIND_GLYPH[kindIconOf(place.kind)],
+  })), [pool]);
 
   const filtered = Boolean(needle) || kinds.length > 0;
   const clearFilters = () => { setQuery(""); setKinds([]); };
   const chooseScope = useCallback((next: Scope) => {
     setPicked(next);
+    setPickN((n) => n + 1);
     setSelectedId(null);
     // 휴대폰에서는 지도가 쪽 위에 있으니 지역을 바꾸면 위로 올라가 지도부터 보이게 한다.
     if (!window.matchMedia("(min-width: 768px)").matches) window.scrollTo({ top: 0 });
   }, []);
-  const toggleKind = (kind: PlaceKind) => setKinds((prev) => (prev.includes(kind) ? prev.filter((item) => item !== kind) : [...prev, kind]));
+  const toggleKind = (kind: KindFilterId) => setKinds((prev) => (prev.includes(kind) ? prev.filter((item) => item !== kind) : [...prev, kind]));
 
   const selectFromMap = useCallback((id: string) => {
-    if (id.startsWith(GROUP_PREFIX)) { chooseScope(id.slice(GROUP_PREFIX.length) as SidoName); return; }
     setSelectedId(id);
     // 지도에서 고르면 목록의 그 카드가 보이게 한다.
     requestAnimationFrame(() => cardRefs.current.get(id)?.scrollIntoView({ block: "nearest" }));
-  }, [chooseScope]);
+  }, []);
+
+  // 지도가 멈추면: 목록을 지도 안으로, 주소에 자리 저장(새로고침·공유해도 같은 자리).
+  const urlTimer = useRef(0);
+  const onMapView = useCallback((next: MapViewState) => {
+    setMapState(next);
+    window.clearTimeout(urlTimer.current);
+    urlTimer.current = window.setTimeout(() => {
+      const url = `${window.location.pathname}?${viewQuery(next.view)}${window.location.hash}`;
+      if (url !== `${window.location.pathname}${window.location.search}${window.location.hash}`) window.history.replaceState(window.history.state, "", url);
+    }, 250);
+  }, []);
+  useEffect(() => () => window.clearTimeout(urlTimer.current), []);
 
   // 고른 지역 칩이 가로로 넘쳐 안 보이면 그 칩까지만 옆으로 민다(쪽은 움직이지 않는다).
   useEffect(() => {
@@ -137,26 +145,32 @@ export function PlacesBrowser() {
   // 0-9 결과 0개: 결과를 가장 많이 늘리는 조건 하나를 버튼으로.
   const widen = (() => {
     if (list.length) return null;
-    if (kinds.length && scope !== "전국") return { label: "종류 거르기 빼기", run: () => setKinds([]) };
-    if (scope !== "전국" && pool.length) return { label: `전국에서 ${pool.length}곳 보기`, run: () => chooseScope("전국") };
+    if (kinds.length && searched.some(inMap)) return { label: "종류 거르기 빼기", run: () => setKinds([]) };
+    if (pool.length) return { label: `전국에서 ${pool.length}곳 보기`, run: () => chooseScope("전국") };
     if (filtered) return { label: "필터 지우기", run: clearFilters };
     return { label: "전국 보기", run: () => chooseScope("전국") };
   })();
 
   const korea = scope === "전국";
   const open = Boolean(selected) && wide;
-  // 네이버 지도는 내 동네를 가운데로 시작한다(동네를 고르고, 그 시·도를 보고 있을 때). 그린 지도는 시·도에 맞춰 보인다.
-  const focus = useMemo<MapFocus | null>(() => (chosen && scope === region.sido ? { lat: region.lat, lng: region.lng, zoom: 12 } : null), [chosen, scope, region]);
-  const course = selected ? placeCourse(selected.place.id) : null;
-  const lines = useMemo<MapLine[]>(() => (selected && course ? [{ id: selected.place.id, path: course.path }] : []), [selected, course]);
+  // 지도 자리: 고른 지역(칩) → 주소에 저장된 자리 → 내 동네 가운데(배율 12) → 전국. key 가 바뀔 때만 지도가 옮겨 간다.
+  const frame = useMemo<MapFrame>(() => {
+    if (picked === "전국") return { key: `korea:${pickN}`, korea: true };
+    if (picked) return { key: `sido:${picked}:${pickN}`, bounds: boundsOf(places.filter((place) => place.sido === picked)) ?? undefined, maxZoom: 13 };
+    if (urlView) return { key: "url", view: urlView };
+    if (hydrated && chosen) return { key: `near:${region.lat},${region.lng}`, view: { lat: region.lat, lng: region.lng, zoom: 12 } };
+    return { key: "korea", korea: true };
+  }, [picked, pickN, places, urlView, hydrated, chosen, region]);
+  // 코스 선: 고른 장소의 선은 늘, "코스 선" 층을 켜면 다른 장소 선도(확인한 선만 싣는다).
+  const lines = useMemo<MapLine[]>(() => pool.flatMap(({ place }) => { const course = placeCourse(place.id); return course ? [{ id: place.id, path: course.path }] : []; }), [pool]);
   const myKm = (km: number) => (chosen ? km : null);
-  const mapLabel = korea ? `전국 좋은 장소 지도. 시·도 ${pins.filter((pin) => pin.id.startsWith(GROUP_PREFIX)).length}곳에 장소 ${pool.length}곳` : `${scope} 좋은 장소 지도. 장소 ${list.length}곳`;
+  const mapLabel = `좋은 장소 지도. 지도 안 ${list.length}곳, 전체 ${pool.length}곳. 휠로 확대, 끌어서 이동`;
   // 지도 가장자리는 출처 표시와 고른 장소 칸이 덮는다. 핀이 그 밑에 들어가지 않게 그만큼 비워 둔다(px).
   const mapPadding = useMemo(() => {
     if (!wide) return korea ? { bottom: 10 } : { top: 44, bottom: 30 };
     const credit = desk ? 30 : 46;
-    if (desk) return { top: korea ? 0 : 44, right: open ? 392 : 0, bottom: credit };
-    return { top: korea ? 0 : 44, bottom: open ? 300 : credit };
+    if (desk) return { top: korea ? 0 : 56, right: open ? 392 : 0, bottom: credit };
+    return { top: korea ? 0 : 56, bottom: open ? 300 : credit };
   }, [wide, desk, korea, open]);
 
   return (
@@ -196,16 +210,16 @@ export function PlacesBrowser() {
               <input className="ui-input" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="장소·동네 검색" aria-label="장소·동네 검색" enterKeyHint="search" autoComplete="off" />
             </div>
             <div className="pl-kinds" role="group" aria-label="종류">
-              {PLACE_KINDS.filter((kind) => perKind.get(kind) || kinds.includes(kind)).map((kind) => (
-                <FilterChip key={kind} pressed={kinds.includes(kind)} onClick={() => toggleKind(kind)}>
-                  <KindIcon kind={kind} size={18} />{kind}<span className="pl-n">{perKind.get(kind) ?? 0}</span>
+              {KIND_FILTERS.map((filter) => (
+                <FilterChip key={filter.id} pressed={kinds.includes(filter.id)} onClick={() => toggleKind(filter.id)}>
+                  <KindIcon kind={filter.icon} size={18} />{filter.id}<span className="pl-n">{perKind.get(filter.id) ?? 0}</span>
                 </FilterChip>
               ))}
               {filtered && <button type="button" className="pl-clear" onClick={clearFilters}><IconClose size={15} />필터 지우기</button>}
             </div>
             <div className="pl-bar">
               <p className="pl-count" role="status">
-                <b className="num">{list.length}</b>곳<span>{scope}{filtered ? " · 거른 결과" : ""}</span>
+                {mapState ? <>지도 안 <b className="num">{list.length}</b>곳</> : <><b className="num">{list.length}</b>곳</>}<span>{mapState ? "" : scope}{filtered ? `${mapState ? "" : " · "}거른 결과` : ""}</span>
               </p>
               {chosen
                 ? <Segmented label="정렬" options={SORTS} value={sort} onChange={setSort} />
@@ -239,7 +253,7 @@ export function PlacesBrowser() {
               </ul>
             ) : (
               <EmptyState icon={<IconPlaces size={28} />} title="조건 하나를 빼 볼까요?" action={widen && <Button onClick={widen.run}>{widen.label}</Button>}>
-                {scope} · {query.trim() ? `‘${query.trim()}’ · ` : ""}맞는 곳 없음
+                {mapState ? "지도 안" : scope} · {query.trim() ? `‘${query.trim()}’ · ` : ""}맞는 곳 없음
               </EmptyState>
             )}
             <div className="pl-foot">
@@ -252,13 +266,8 @@ export function PlacesBrowser() {
         </section>
 
         <section className="pl-map" aria-label="지도">
-          <WebMap pins={pins} selectedId={selected?.place.id ?? null} onSelect={selectFromMap} sido={korea ? null : scope} fit={korea ? "korea" : "pins"} names={!korea} padding={mapPadding} label={mapLabel} cluster={!korea} focus={focus} lines={lines} />
+          <WebMap pins={pins} selectedId={selected?.place.id ?? null} onSelect={selectFromMap} sido={korea ? null : scope} names padding={mapPadding} label={mapLabel} lod wheel="direct" layers frame={frame} onView={onMapView} onHome={() => chooseScope("전국")} lines={lines} />
           <a className="pl-credit-link" href="#map-credit">지도 출처</a>
-          {!korea && (
-            <div className="pl-map-top">
-              <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => chooseScope("전국")}><IconChevronLeft size={15} />전국 보기</button>
-            </div>
-          )}
           {selected && wide && <PlaceDetail key={selected.place.id} place={selected.place} km={myKm(selected.km)} onClose={() => setSelectedId(null)} variant={desk ? "panel" : "sheet"} />}
         </section>
       </div>

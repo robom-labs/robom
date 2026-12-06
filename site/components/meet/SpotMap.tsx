@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Place } from "@/data/places";
 import { NAVER_KEY_ID, loadNaver, onNaverRefused, type NaverMaps } from "../WebMap";
+import { attachNaverUX } from "../map/ux";
 import { MiniMap } from "./parts";
 
 type NaverMapLike = { setCenter(center: unknown): void; destroy(): void };
@@ -38,13 +39,17 @@ export function SpotMap({ place, spot, height = 150 }: { place: Place; spot: str
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!maps || !canvas || broken) return;
+    let ux: ReturnType<typeof attachNaverUX> | null = null;
     try {
       mapRef.current = new maps.Map(canvas, { center: new maps.LatLng(place.lat, place.lng), zoom: 15, minZoom: 8, scaleControl: false, zoomControl: false, mapDataControl: false });
+      // 공통 움직임(§15-19): 작은 지도라 +/− 만, 휠은 쪽 스크롤(⌘/Ctrl+휠·누른 뒤 확대).
+      if (rootRef.current) ux = attachNaverUX(maps, mapRef.current, rootRef.current, { wheel: "cooperative", controls: "zoom" });
     } catch {
       queueMicrotask(() => setBroken(true));
       return;
     }
     return () => {
+      ux?.destroy();
       markerRef.current?.setMap(null);
       markerRef.current = null;
       mapRef.current?.destroy();
