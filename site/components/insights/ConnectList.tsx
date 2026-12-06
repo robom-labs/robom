@@ -22,16 +22,15 @@ const MARK: Record<Availability, string> = { yes: "있음", calc: "로봄 계산
 
 function Items({ kind }: { kind: Exclude<DeviceKind, "robom"> }) {
   const row = DEVICE_ITEMS[kind];
-  const given = METRIC_ITEMS.filter((item) => row[item.key] !== "no").length;
   return (
-    <details className="ins-items">
-      <summary><span>가져오는 항목</span><b className="num">{given}</b><span>/ {METRIC_ITEMS.length}</span></summary>
-      <ul>
+    <div className="ins-its">
+      <p className="ins-ith"><b>가져오는 항목</b><span className="ins-lgd"><i data-a="yes" aria-hidden="true" />있음<i data-a="no" aria-hidden="true" />없음</span></p>
+      <ul className="ins-ig">
         {METRIC_ITEMS.map((item) => (
-          <li key={item.key} data-a={row[item.key]}><span>{item.label}</span><em>{MARK[row[item.key]]}</em></li>
+          <li key={item.key} data-a={row[item.key]}><i aria-hidden="true" />{item.label}<span className="sr-only"> · {MARK[row[item.key]]}</span></li>
         ))}
       </ul>
-    </details>
+    </div>
   );
 }
 

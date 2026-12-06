@@ -152,7 +152,6 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ slu
           <div className="rd-o-pace">
             <section className="ui-card rd-card" aria-labelledby="rd-pace-t">
               <SectionTitle id="rd-pace-t" action={<span className="rd-head-meta">고른 페이스</span>}>목표 · 구간 페이스</SectionTitle>
-              <MyRaceForecast raceId={race.id} />
               <PaceCalculator distances={paceDistances(race.distances)} />
             </section>
           </div>
@@ -162,6 +161,7 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ slu
           <div className="rd-o-join">
             <section className="ui-card rd-card rd-join" aria-labelledby="rd-join-t">
               <SectionTitle id="rd-join-t">접수 · 알림</SectionTitle>
+              <MyRaceForecast raceId={race.id} />
               <RegTimeline race={live} />
               <AlertBox race={live} hasCourse={Boolean(course)} />
               {race.registrationUrl && (

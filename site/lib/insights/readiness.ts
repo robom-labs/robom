@@ -62,7 +62,7 @@ export function readinessAdvice(level: ReadinessLevel, session: { kind: string; 
   if (level === "좋음") return `계획대로 ${session.title}`;
   if (level === "보통") {
     if (hard) return `${session.title.split(" ")[0]} 대신 이지런 추천`;
-    if (session.kind === "long") return `${session.title} → ${Math.round((session.minutes * 0.8) / 5) * 5}분으로 줄이기 추천`;
+    if (session.kind === "long") return `${session.title} 대신 ${Math.round((session.minutes * 2) / 3 / 5) * 5}분 추천`;
     return `${session.title} 그대로 · 더 천천히`;
   }
   return "쉬거나 20~30분 아주 가볍게";

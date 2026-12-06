@@ -154,7 +154,7 @@ test("F7 준비도: 갤럭시는 수면 + 잠잘 때 심박(갤럭시 기준), H
   const mixed = [...rmssd.slice(0, 28), { ...rmssd[28], hrvMs: 30, hrvMethod: "sdnn" }];
   assert.ok(!R.readiness(mixed).parts.some((p) => p.key === "hrv"));
   assert.equal(R.readinessAdvice("보통", { kind: "tempo", title: "템포런 35분", minutes: 35 }), "템포런 대신 이지런 추천");
-  assert.equal(R.readinessAdvice("보통", { kind: "long", title: "롱런 90분", minutes: 90 }), "롱런 90분 → 70분으로 줄이기 추천");
+  assert.equal(R.readinessAdvice("보통", { kind: "long", title: "롱런 90분", minutes: 90 }), "롱런 90분 대신 60분 추천");
   assert.equal(R.readinessAdvice("쉬어 가기", { kind: "easy", title: "이지런 40분", minutes: 40 }), "쉬거나 20~30분 아주 가볍게");
 });
 
@@ -307,4 +307,24 @@ test("미리 보기 피리: 10K 52:10 · 주 약 28km · VO2max 47~48 · 갤럭�
   assert.equal(FMT.clockText(i.prs.find((p) => p.key === "half").sec), "2:08:30");
   assert.equal(i.shoes.find((x) => x.id === "daily").totalKm.toFixed(0), "588");
   assert.equal(i.shoes.find((x) => x.id === "daily").signal, "곧 교체 시기");
+});
+
+test("가민 연결 PKCE: RFC 7636 예시 값, 허락 주소, 돌아온 state 확인(10분·같은 state), 비밀 없음", async () => {
+  const C = await import("../lib/insights/connect.ts");
+  assert.equal(await C.s256Challenge("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"), "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM");
+  const v = C.randomVerifier();
+  assert.match(v, /^[A-Za-z0-9\-._~]{64}$/);
+  const url = new URL(C.garminAuthorizeUrl({ clientId: "abc", redirectUri: "https://robom.kr/connect/garmin/callback/", challenge: "xyz", state: "s1" }));
+  assert.equal(url.origin + url.pathname, "https://connect.garmin.com/oauth2Confirm");
+  assert.deepEqual(Object.fromEntries(url.searchParams), { client_id: "abc", response_type: "code", code_challenge: "xyz", code_challenge_method: "S256", redirect_uri: "https://robom.kr/connect/garmin/callback/", state: "s1" });
+  const store = (rec) => { let raw = rec ? JSON.stringify(rec) : null; return { getItem: () => raw, removeItem: () => { raw = null; } }; };
+  const rec = { verifier: "v".repeat(64), state: "s1", createdAt: 1_000_000 };
+  assert.deepEqual(C.readGarminCallback("?code=c1&state=s1", store(rec), 1_000_000 + 60_000), { ok: true, code: "c1", verifier: rec.verifier });
+  assert.equal(C.readGarminCallback("?code=c1&state=bad", store(rec), 1_000_000).reason, "state");
+  assert.equal(C.readGarminCallback("?code=c1&state=s1", store(rec), 1_000_000 + 11 * 60_000).reason, "state", "10분 지남");
+  assert.equal(C.readGarminCallback("?error=access_denied", store(rec)).reason, "denied");
+  assert.deepEqual(await C.exchangeGarminCode({ code: "c", codeVerifier: "v", redirectUri: "r" }), { ok: false, reason: "not-implemented" });
+  assert.equal(C.lastSyncText("2026-12-05T14:50:00+09:00", new Date("2026-12-05T15:00:00+09:00")), "10분 전 가져옴");
+  const src = await (await import("node:fs/promises")).readFile(new URL("../lib/insights/connect.ts", import.meta.url), "utf8");
+  assert.doesNotMatch(src, /client_secret\s*[:=]\s*["'][^"']+["']/i, "비밀 값 없음");
 });

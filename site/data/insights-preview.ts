@@ -44,7 +44,7 @@ function fromLog(r: RunEntry): RunMetrics {
   return {
     id: r.id, date: r.date, kind: KIND_OF[r.type], km: r.km, sec: toSec(r.time), device: DEVICE_OF[r.src], shoe: r.shoe,
     hrAvg: r.hr, hrMax: r.hr == null ? null : Math.max(...splits.map((s) => s.hr ?? 0), r.hr + 8),
-    cadence: phone ? r.cad : null, strideM: phone ? +((1000 / (toSec(r.time) / r.km)) * 60 / r.cad).toFixed(2) : null,
+    cadence: phone ? r.cad : null, cadenceSource: phone ? "robom" : null, strideM: phone ? +((1000 / (toSec(r.time) / r.km)) * 60 / r.cad).toFixed(2) : null,
     gctMs: null, vertOscCm: null, vertRatio: null, balanceL: null, powerW: null,
     elevGainM: phone ? r.elev : null, ...weatherOf(r.date), effect: null,
     splits: splits.map((s) => ({ sec: s.sec, elev: phone ? s.elev : 0 })),
@@ -82,7 +82,7 @@ function generated(iso: string, km: number): RunMetrics {
   return {
     id: `g-${iso}`, date: iso, kind, km, sec, device: phone ? "robom" : "galaxy", shoe: kind === "tempo" || half ? "carbon" : "daily",
     hrAvg: hr, hrMax: hr == null ? null : hr + 10 + Math.round(rand() * 4),
-    cadence: cad, strideM: cad ? +((1000 / pace) * 60 / cad).toFixed(2) : null,
+    cadence: cad, cadenceSource: cad ? "robom" : null, strideM: cad ? +((1000 / pace) * 60 / cad).toFixed(2) : null,
     gctMs: null, vertOscCm: null, vertRatio: null, balanceL: null, powerW: null,
     elevGainM: phone ? Math.round(2 + rand() * 3) : null, ...w, effect: null, splits,
   };
@@ -110,8 +110,8 @@ function buildDays(runs: readonly RunMetrics[]): DailyHealth[] {
     const i = d - dayNumber(DAY_FROM);
     const rand = seeded(d * 3 + 1);
     const today = iso === INSIGHTS_TODAY;
-    // VO2max: 46.4 → 11월 20일 무렵 47.3 → 47.5. 워치로 달린 날만 새 값이 생긴다.
-    const vo2 = Math.min(47.6, 46.4 + i * 0.0125) + (rand() - 0.5) * 0.3;
+    // VO2max: 45.9(9월) → 47.6(12월). 워치로 달린 날만 새 값이 생긴다.
+    const vo2 = Math.min(47.6, 45.5 + i * 0.024) + (rand() - 0.5) * 0.3;
     out.push({
       date: iso,
       restingHr: null,

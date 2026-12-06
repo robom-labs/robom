@@ -32,15 +32,16 @@ function NaCell({ label }: { label: string }) {
 function FormNumbers({ run }: { run: RunMetrics }) {
   const watch = run.device !== "robom";
   const phoneCad = run.cadence != null;
+  const fromTimer = run.cadenceSource === "robom";
   const hasDyn = run.gctMs != null;
   return (
     <section className="ui-card ins-fm" aria-labelledby="ins-fm-t">
       <div className="ins-head">
         <h2 id="ins-fm-t" className="ui-card-title">달리기 자세</h2>
-        <span className="ui-meta">{watch ? SOURCE_NAMES[run.device] : SOURCE_NAMES.robom}{phoneCad && run.device === "galaxy" ? " + 로봄 휴대폰" : ""}</span>
+        <span className="ui-meta">{watch ? SOURCE_NAMES[run.device] : SOURCE_NAMES.robom}{fromTimer && run.device !== "robom" ? " + 로봄 타이머" : ""}</span>
       </div>
       <div className="ins-g8">
-        {phoneCad ? <Cell label="케이던스" value={run.cadence!} unit="spm" note="로봄 타이머 · 휴대폰" /> : <div className="ins-m ins-m--na"><span>케이던스</span><i>{NOT_GIVEN}</i></div>}
+        {phoneCad ? <Cell label="케이던스" value={run.cadence!} unit="spm" note={run.cadenceSource === "robom" ? "로봄 타이머" : SOURCE_NAMES[run.cadenceSource ?? run.device]} /> : <div className="ins-m ins-m--na"><span>케이던스</span><i>{NOT_GIVEN}</i></div>}
         {run.strideM != null ? <Cell label="보폭" value={run.strideM.toFixed(2)} unit="m" note="거리 ÷ 걸음" /> : <div className="ins-m ins-m--na"><span>보폭</span><i>{NOT_GIVEN}</i></div>}
         {hasDyn ? (
           <>

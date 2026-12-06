@@ -22,6 +22,8 @@ export type RunMetrics = {
   hrMax: number | null;
   /** 걸음/분 */
   cadence: number | null;
+  /** 케이던스를 잰 곳: robom = 로봄 타이머(휴대폰 걸음 센서), 기기 이름 = 그 기기. 화면에 출처로 보인다(MASTER_PLAN §17-8). */
+  cadenceSource: DeviceKind | null;
   /** 보폭(m) */
   strideM: number | null;
   /** 지면 접촉 시간(ms) */
