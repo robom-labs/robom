@@ -1,11 +1,12 @@
 // 시·도별 달리기 좋은 곳. 시·도마다 정적 쪽 하나(/places/busan/). 찾기 결과는 /places/busan/#장소 로 들어온다.
+// 맨 위 지역 바로가기: 전국 + 16개 시·도(행정 순서 고정, 같은 크기, 개수 작게). 후기·별점은 아직 없다고 적는다.
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { IconExternal, IconMap } from "@/components/icons";
 import { KOREA_MAP_CREDIT } from "@/components/KoreaMap";
 import { AppShell } from "@/components/shell";
 import { A, Button, Card, PageHeader, SectionTitle } from "@/components/ui";
-import { naverMapUrl, PLACE_KINDS, PLACES_AS_OF, placesOf, type Place } from "@/data/places";
+import { naverMapUrl, PLACE_KINDS, PLACES, PLACES_AS_OF, placesOf, type Place } from "@/data/places";
 import { SIDO, SIDO_ALIASES, sidoBySlug, type Sido } from "@/data/regions";
 import { formatFullDay } from "@/lib/dates";
 import { pageMeta } from "@/lib/seo";
@@ -107,7 +108,6 @@ export default async function PlacesRegionPage({ params }: Params) {
         ...(byKind.some((group) => group.items.length === 1) ? [{ title: "그 밖", items: byKind.filter((group) => group.items.length === 1).flatMap((group) => group.items) }] : []),
       ]
     : [];
-  const others = SIDO.filter((item) => item.name !== sido.name);
 
   return (
     <AppShell active="places">
@@ -117,6 +117,18 @@ export default async function PlacesRegionPage({ params }: Params) {
         meta={byKind.map((group) => `${group.kind} ${group.items.length}`).join(" · ")}
         action={<Button href="/places/"><IconMap size={18} />전국 지도에서 찾기</Button>}
       />
+
+      <nav className="pl-r-regions" aria-label="지역 바로가기">
+        <A className="pl-region" href="/places/"><b>전국</b><span className="num">{PLACES.length}</span></A>
+        {SIDO.map((item) => {
+          const count = placesOf(item.name).length;
+          return (
+            <A key={item.slug} className="pl-region" href={`/places/${item.slug}/`} aria-current={item.name === sido.name ? "page" : undefined} data-zero={count ? undefined : true}>
+              <b>{item.name}</b><span className="num">{count}</span>
+            </A>
+          );
+        })}
+      </nav>
 
       <Card flush className="pl-r-map">
         <RegionMap pins={pins} sido={sido.name} label={`${sido.name} 달리기 좋은 곳 지도. 장소 ${places.length}곳`} />
@@ -135,16 +147,7 @@ export default async function PlacesRegionPage({ params }: Params) {
         </section>
       )}
 
-      <p className="pl-note pl-r-note">자료 기준일 {formatFullDay(PLACES_AS_OF)} · 코스 길이는 대략이에요</p>
-
-      <nav className="pl-r-others" aria-labelledby="other-regions">
-        <SectionTitle id="other-regions">다른 지역</SectionTitle>
-        <ul>
-          {others.map((item) => (
-            <li key={item.slug}><A className="ui-chip" href={`/places/${item.slug}/`}>{item.name}<span className="pl-n">{placesOf(item.name).length}</span></A></li>
-          ))}
-        </ul>
-      </nav>
+      <p className="pl-note pl-r-note">자료 기준일 {formatFullDay(PLACES_AS_OF)} · 코스 길이는 대략이에요 · 후기·별점은 아직 없어요</p>
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData(sido, places)).replace(/</g, "\\u003c") }} />
     </AppShell>

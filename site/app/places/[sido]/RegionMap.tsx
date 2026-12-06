@@ -25,6 +25,7 @@ export function RegionMap({ pins, sido, label }: { pins: readonly MapPin[]; sido
       sido={sido}
       fit="pins"
       names
+      cluster
       padding={PADDING}
       label={label}
     />

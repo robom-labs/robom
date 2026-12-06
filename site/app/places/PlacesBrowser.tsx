@@ -1,17 +1,24 @@
 "use client";
-// 장소 찾기: 왼쪽 목록(검색·종류·정렬) + 오른쪽 지도. 전국 보기는 시·도마다 묶음 핀 하나, 시·도를 고르면 그 지역 핀을 모두 보여 준다.
-// 처음 그릴 때(서버·봇)는 전국, 브라우저에서는 고른 동네의 시·도가 기본이다. 후기·별점·편의 시설은 확인된 자료가 없어 싣지 않는다.
+// 장소 찾기(LAYOUT_MAP 8, 틀 C 전체 폭): 위 띠(머리줄 + 지역 바로가기) → 왼쪽 목록 칸 400px(검색·종류 칩·개수·정렬·카드) + 가운데 지도 + 지도 위 오른쪽에 뜬 고른 장소 칸 360px.
+// 처음 그릴 때(서버·봇)와 동네를 안 고른 사람은 전국에서 시작한다. 동네를 골랐으면 그 시·도가 기본이고 가까운 순이다.
+// 후기·별점·편의 시설은 확인된 자료가 없어 싣지 않는다(고른 장소 칸에 "후기 · 아직 없어요").
+// 지도는 네이버 지도 JS v3(WebMap: 마커·묶음·내 동네 가운데·코스 선). 열쇠가 없거나 못 불러오면 그린 지도(SVG)로 대신한다.
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { IconArrowRight, IconChevronLeft, IconClose, IconExternal, IconPin, IconPlaces, IconSearch } from "@/components/icons";
+import { IconChevronLeft, IconClose, IconMail, IconPin, IconPlaces, IconSearch } from "@/components/icons";
 import { OverlayButton } from "@/components/shell";
-import { A, Button, EmptyState, FilterChip, Segmented } from "@/components/ui";
+import { OfflineBand } from "@/components/states/OfflineBand";
+import { Button, EmptyState, FilterChip, Segmented } from "@/components/ui";
 import { KOREA_MAP_CREDIT, sidoLabelPoint } from "@/components/KoreaMap";
-import { WebMap, type MapPin } from "@/components/WebMap";
-import { naverMapUrl, PLACE_KINDS, PLACES, PLACES_AS_OF, type Place, type PlaceKind } from "@/data/places";
-import { distanceKm, SIDO, sidoByName, type SidoName } from "@/data/regions";
+import { WebMap, type MapFocus, type MapLine, type MapPin } from "@/components/WebMap";
+import { PLACE_KINDS, PLACES, PLACES_AS_OF, type Place, type PlaceKind } from "@/data/places";
+import { placeCourse } from "@/data/places-courses";
+import { distanceKm, SIDO, type SidoName } from "@/data/regions";
 import { formatFullDay } from "@/lib/dates";
 import { useRegion } from "@/lib/region-store";
+import { mailto } from "@/lib/site";
 import { KIND_COLOR, kindStyle } from "./kinds";
+import { kmText, placeArea, PlaceDetail } from "./PlacePanel";
+import { useRegionChosen } from "./use-region-chosen";
 
 type Scope = SidoName | "전국";
 type Sort = "near" | "name";
@@ -41,35 +48,22 @@ function useMedia(query: string) {
 
 const squash = (text: string) => text.replace(/\s+/g, "").toLowerCase();
 
-function kmText(km: number) {
-  if (km < 10) return km.toFixed(1);
-  return String(Math.round(km));
-}
-
-function PlaceFacts({ place }: { place: Place }) {
-  return (
-    <>
-      <span className="pl-kind" style={kindStyle(place.kind)}>{place.kind}</span>
-      <span>{place.sido === place.city.replace(/시$/, "") ? place.city : `${place.sido} ${place.city}`}</span>
-      {place.course && <span>{place.course}</span>}
-    </>
-  );
-}
-
 export function PlacesBrowser() {
   const region = useRegion();
+  const chosen = useRegionChosen();
   const hydrated = useHydrated();
   const wide = useMedia("(min-width: 768px)");
   const desk = useMedia("(min-width: 1200px)");
   const [picked, setPicked] = useState<Scope | null>(null);
   const [query, setQuery] = useState("");
   const [kinds, setKinds] = useState<readonly PlaceKind[]>([]);
-  const [sort, setSort] = useState<Sort>("near");
+  const [sortPick, setSort] = useState<Sort | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const cardRefs = useRef(new Map<string, HTMLLIElement>());
   const regionsRef = useRef<HTMLDivElement>(null);
 
-  const scope: Scope = picked ?? (hydrated ? region.sido : "전국");
+  const scope: Scope = picked ?? (hydrated && chosen ? region.sido : "전국");
+  const sort: Sort = chosen ? sortPick ?? "near" : "name";
 
   const rows = useMemo<Row[]>(() => PLACES.map((place) => ({ place, km: distanceKm(region, place) })), [region]);
   const needle = squash(query);
@@ -131,40 +125,60 @@ export function PlacesBrowser() {
     if (left < strip.scrollLeft || left + chip.offsetWidth > strip.scrollLeft + strip.clientWidth) strip.scrollLeft = Math.max(0, left - 16);
   }, [scope]);
 
-  const selectedSlug = selected ? sidoByName(selected.place.sido)?.slug : undefined;
-  const mapLabel = scope === "전국" ? `전국 달리기 좋은 곳 지도. 시·도 ${pins.filter((pin) => pin.id.startsWith(GROUP_PREFIX)).length}곳에 장소 ${pool.length}곳` : `${scope} 달리기 좋은 곳 지도. 장소 ${list.length}곳`;
-  // 지도 가장자리는 출처 표시와 고른 장소 카드가 덮는다. 핀이 그 밑에 들어가지 않게 그만큼 비워 둔다(px).
+  // 0-9 결과 0개: 결과를 가장 많이 늘리는 조건 하나를 버튼으로.
+  const widen = (() => {
+    if (list.length) return null;
+    if (kinds.length && scope !== "전국") return { label: "종류 거르기 빼기", run: () => setKinds([]) };
+    if (scope !== "전국" && pool.length) return { label: `전국에서 ${pool.length}곳 보기`, run: () => chooseScope("전국") };
+    if (filtered) return { label: "필터 지우기", run: clearFilters };
+    return { label: "전국 보기", run: () => chooseScope("전국") };
+  })();
+
   const korea = scope === "전국";
-  const open = Boolean(selected);
-  const barOver = !korea || !desk;
+  const open = Boolean(selected) && wide;
+  // 네이버 지도는 내 동네를 가운데로 시작한다(동네를 고르고, 그 시·도를 보고 있을 때). 그린 지도는 시·도에 맞춰 보인다.
+  const focus = useMemo<MapFocus | null>(() => (chosen && scope === region.sido ? { lat: region.lat, lng: region.lng, zoom: 12 } : null), [chosen, scope, region]);
+  const course = selected ? placeCourse(selected.place.id) : null;
+  const lines = useMemo<MapLine[]>(() => (selected && course ? [{ id: selected.place.id, path: course.path }] : []), [selected, course]);
+  const myKm = (km: number) => (chosen ? km : null);
+  const mapLabel = korea ? `전국 달리기 좋은 곳 지도. 시·도 ${pins.filter((pin) => pin.id.startsWith(GROUP_PREFIX)).length}곳에 장소 ${pool.length}곳` : `${scope} 달리기 좋은 곳 지도. 장소 ${list.length}곳`;
+  // 지도 가장자리는 출처 표시와 고른 장소 칸이 덮는다. 핀이 그 밑에 들어가지 않게 그만큼 비워 둔다(px).
   const mapPadding = useMemo(() => {
     if (!wide) return korea ? { bottom: 10 } : { top: 44, bottom: 30 };
     const credit = desk ? 30 : 46;
-    if (korea) return desk ? { right: open ? 364 : 0, bottom: credit } : { bottom: open ? 196 : credit };
-    return { top: 44, bottom: open ? (desk ? 136 : 196) : credit };
+    if (desk) return { top: korea ? 0 : 44, right: open ? 392 : 0, bottom: credit };
+    return { top: korea ? 0 : 44, bottom: open ? 300 : credit };
   }, [wide, desk, korea, open]);
 
   return (
-    <div className="pl" data-scope={korea ? "korea" : "region"}>
+    <div className="pl" data-scope={korea ? "korea" : "region"} data-open={open || undefined}>
+      <OfflineBand />
       <header className="pl-band">
         <div className="pl-head">
           <div>
-            <h1 id="page-title">달리기 좋은 곳</h1>
+            <h1 id="page-title">장소</h1>
             <p className="pl-head-meta">
-              장소 <b className="num">{PLACES.length}</b>곳<span className="pl-head-home"><i aria-hidden="true" />내 동네 {region.label}</span>
+              달리기 좋은 곳 <b className="num">{PLACES.length}</b>곳
+              <span className="pl-head-home"><i aria-hidden="true" />{chosen ? <>내 동네 {region.label}</> : "내 동네를 고르면 가까운 곳부터 보여요"}</span>
             </p>
           </div>
-          <OverlayButton overlay="region" className="ui-btn ui-btn--primary pl-head-btn"><IconPin size={18} />내 동네 고르기</OverlayButton>
+          <div className="pl-head-actions">
+            <OverlayButton overlay="region" className="ui-btn ui-btn--secondary pl-head-btn"><IconPin size={18} />{chosen ? "동네 바꾸기" : "내 동네 고르기"}</OverlayButton>
+            <a className="ui-btn ui-btn--secondary pl-head-btn pl-head-tell" href={mailto("장소 알려 주기")}><IconMail size={18} />장소 알려 주기</a>
+          </div>
         </div>
-        <div className="pl-regions" role="group" aria-label="지역" ref={regionsRef}>
+        <div className="pl-regions" role="group" aria-label="지역 바로가기" ref={regionsRef}>
           <button type="button" className="pl-region" aria-pressed={scope === "전국"} onClick={() => chooseScope("전국")}>
             <b>전국</b><span className="num">{pool.length}</span>
           </button>
-          {SIDO.map((sido) => (
-            <button key={sido.name} type="button" className="pl-region" aria-pressed={scope === sido.name} onClick={() => chooseScope(sido.name)}>
-              <b>{sido.name}</b><span className="num">{perSido.get(sido.name) ?? 0}</span>
-            </button>
-          ))}
+          {SIDO.map((sido) => {
+            const count = perSido.get(sido.name) ?? 0;
+            return (
+              <button key={sido.name} type="button" className="pl-region" data-zero={count ? undefined : true} aria-pressed={scope === sido.name} onClick={() => chooseScope(sido.name)}>
+                <b>{sido.name}</b><span className="num">{count}</span>
+              </button>
+            );
+          })}
         </div>
       </header>
 
@@ -185,67 +199,58 @@ export function PlacesBrowser() {
             </div>
             <div className="pl-bar">
               <p className="pl-count" role="status">
-                <span>{scope}</span><b className="num">{list.length}</b>곳
+                <b className="num">{list.length}</b>곳<span>{scope}{filtered ? " · 거른 결과" : ""}</span>
               </p>
-              <Segmented label="정렬" options={SORTS} value={sort} onChange={setSort} />
+              {chosen
+                ? <Segmented label="정렬" options={SORTS} value={sort} onChange={setSort} />
+                : <OverlayButton overlay="region" className="pl-near">가까운 순으로 보기</OverlayButton>}
             </div>
           </div>
 
           <div className="pl-scroll">
-          {list.length ? (
-            <ul className="pl-list">
-              {list.map(({ place, km }) => {
-                const on = place.id === selectedId;
-                const slug = sidoByName(place.sido)?.slug;
-                return (
-                  <li key={place.id} className="pl-item" data-on={on || undefined} ref={(node) => { if (node) cardRefs.current.set(place.id, node); else cardRefs.current.delete(place.id); }}>
-                    <button type="button" className="pl-card" aria-pressed={on} onClick={() => setSelectedId(on ? null : place.id)}>
-                      <span className="pl-card-main">
-                        <b className="pl-card-name">{place.name}</b>
-                        <span className="pl-card-meta"><PlaceFacts place={place} /></span>
-                      </span>
-                      <span className="pl-km"><b className="num">{kmText(km)}</b>km</span>
-                    </button>
-                    {on && (
-                      <div className="pl-more">
-                        <A className="ui-btn ui-btn--secondary ui-btn--sm" href={naverMapUrl(place)}>네이버 지도에서 보기<IconExternal size={15} /></A>
-                        {slug && <A className="ui-btn ui-btn--quiet ui-btn--sm" href={`/places/${slug}/#${place.id}`}>{place.sido} 장소 모두<IconArrowRight size={15} /></A>}
-                      </div>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          ) : (
-            <EmptyState icon={<IconPlaces size={28} />} title="맞는 곳이 없어요" action={filtered ? <Button onClick={clearFilters}>필터 지우기</Button> : <Button onClick={() => chooseScope("전국")}>전국 보기</Button>} />
-          )}
-          <p className="pl-note">자료 기준일 {formatFullDay(PLACES_AS_OF)} · 거리는 대략이에요</p>
-          {/* 휴대폰에서는 지도가 좁아 출처 글이 지도를 가리므로 여기(목록 아래)에 적고, 지도에는 이리로 오는 링크만 둔다. */}
-          <p className="pl-note pl-credit" id="map-credit">{KOREA_MAP_CREDIT}</p>
+            {list.length ? (
+              <ul className="pl-list">
+                {list.map(({ place, km }) => {
+                  const on = place.id === selectedId;
+                  return (
+                    <li key={place.id} className="pl-item" data-on={on || undefined} ref={(node) => { if (node) cardRefs.current.set(place.id, node); else cardRefs.current.delete(place.id); }}>
+                      <button type="button" className="pl-card" aria-pressed={on} onClick={() => setSelectedId(on ? null : place.id)}>
+                        <span className="pl-card-main">
+                          <b className="pl-card-name">{place.name}</b>
+                          <span className="pl-card-meta">
+                            <span className="pl-kind" style={kindStyle(place.kind)}>{place.kind}</span>
+                            <span>{placeArea(place)}</span>
+                            {place.course && <span>{place.course}</span>}
+                          </span>
+                        </span>
+                        {chosen && <span className="pl-km"><b className="num">{kmText(km)}</b>km</span>}
+                      </button>
+                      {on && !wide && <PlaceDetail place={place} km={myKm(km)} onClose={() => setSelectedId(null)} variant="inline" />}
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <EmptyState icon={<IconPlaces size={28} />} title="조건 하나를 빼 볼까요?" action={widen && <Button onClick={widen.run}>{widen.label}</Button>}>
+                {scope} · {query.trim() ? `‘${query.trim()}’ ` : ""}맞는 곳이 없어요
+              </EmptyState>
+            )}
+            <p className="pl-note">자료 기준일 {formatFullDay(PLACES_AS_OF)} · 거리는 곧게 잰 대략 · 후기·별점은 아직 없어요</p>
+            <p className="pl-note"><a className="pl-tell" href={mailto("장소 알려 주기")}>빠진 곳이 있나요? 장소 알려 주기</a></p>
+            {/* 휴대폰에서는 지도가 좁아 출처 글이 지도를 가리므로 여기(목록 아래)에 적고, 지도에는 이리로 오는 링크만 둔다. */}
+            <p className="pl-note pl-credit" id="map-credit">{KOREA_MAP_CREDIT}</p>
           </div>
         </section>
 
         <section className="pl-map" aria-label="지도">
-          <WebMap pins={pins} selectedId={selected?.place.id ?? null} onSelect={selectFromMap} sido={scope === "전국" ? null : scope} fit={scope === "전국" ? "korea" : "pins"} names={scope !== "전국"} padding={mapPadding} label={mapLabel} />
+          <WebMap pins={pins} selectedId={selected?.place.id ?? null} onSelect={selectFromMap} sido={korea ? null : scope} fit={korea ? "korea" : "pins"} names={!korea} padding={mapPadding} label={mapLabel} cluster={!korea} focus={focus} lines={lines} />
           <a className="pl-credit-link" href="#map-credit">지도 출처</a>
-          {scope !== "전국" && (
+          {!korea && (
             <div className="pl-map-top">
               <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => chooseScope("전국")}><IconChevronLeft size={15} />전국 보기</button>
             </div>
           )}
-          {selected && (
-            <aside className="pl-over" aria-label="고른 장소" data-wide={barOver || undefined}>
-              <div className="pl-over-main">
-                <h2>{selected.place.name}</h2>
-                <p className="pl-card-meta"><PlaceFacts place={selected.place} /><span>내 동네에서 약 {kmText(selected.km)}km</span></p>
-              </div>
-              <div className="pl-over-actions">
-                <A className="ui-btn ui-btn--secondary" href={naverMapUrl(selected.place)}>네이버 지도에서 보기<IconExternal size={16} /></A>
-                {selectedSlug && <A className="ui-btn ui-btn--quiet" href={`/places/${selectedSlug}/#${selected.place.id}`}>{selected.place.sido} 장소 모두<IconArrowRight size={16} /></A>}
-                <button type="button" className="pl-over-close" onClick={() => setSelectedId(null)} aria-label="고른 장소 닫기" title="닫기"><IconClose size={18} /></button>
-              </div>
-            </aside>
-          )}
+          {selected && wide && <PlaceDetail key={selected.place.id} place={selected.place} km={myKm(selected.km)} onClose={() => setSelectedId(null)} variant={desk ? "panel" : "sheet"} />}
         </section>
       </div>
     </div>

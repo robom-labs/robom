@@ -1,0 +1,97 @@
+"use client";
+// 고른 장소 칸(LAYOUT_MAP 8 오른쪽): 지금 러닝 점수(그 장소 좌표의 진짜 예보), 코스·지역, 후기(아직 없음), 휴대폰으로 보내기·네이버 지도 길찾기.
+// 넓은 화면은 지도 위 오른쪽에 뜬 칸, 태블릿은 지도 아래에서 올라온 칸, 휴대폰은 목록 카드 안에 펼친다(휴대폰으로 보내기는 뺀다).
+import { useMemo, useState } from "react";
+import { IconArrowRight, IconClose, IconExternal, IconPhone, IconRoute } from "@/components/icons";
+import { OverlayButton } from "@/components/shell";
+import { ErrorCard } from "@/components/states/StateCard";
+import { A } from "@/components/ui";
+import { PLACES_AS_OF, type Place } from "@/data/places";
+import { placeCourse } from "@/data/places-courses";
+import { sidoByName, type Region } from "@/data/regions";
+import { formatFullDay } from "@/lib/dates";
+import { useWeather } from "@/lib/use-weather";
+import { kindStyle } from "./kinds";
+import { naverRouteUrl } from "./naver-route";
+
+export function kmText(km: number) {
+  return km < 10 ? km.toFixed(1) : String(Math.round(km));
+}
+
+export function placeArea(place: Place) {
+  return place.sido === place.city.replace(/시$/, "") ? place.city : `${place.sido} ${place.city}`;
+}
+
+/** 그 장소 좌표의 지금 러닝 점수. 못 받으면 점수를 지어내지 않고 "다시 시도"만 둔다. */
+function PlaceScore({ place }: { place: Place }) {
+  const [attempt, setAttempt] = useState(0);
+  const spot = useMemo<Region>(() => ({ key: `place:${place.id}${attempt ? `:${attempt}` : ""}`, sido: place.sido, city: place.city, label: place.name, lat: place.lat, lng: place.lng }), [place, attempt]);
+  const weather = useWeather(spot);
+  if (weather.status === "error") {
+    return <ErrorCard compact title="날씨를 못 불러왔어요" action={<button type="button" className="ui-btn ui-btn--quiet ui-btn--sm" onClick={() => setAttempt((value) => value + 1)}>다시 시도</button>} />;
+  }
+  if (weather.status !== "ready") {
+    return <div className="pl-score" data-state="loading" role="status" aria-busy="true"><span className="pl-score-n" /><span className="sr-only">러닝 점수 불러오는 중</span><i /></div>;
+  }
+  const { now } = weather.view;
+  return (
+    <div className="pl-score" data-level={now.level.key}>
+      <b className="pl-score-n num">{now.score}</b>
+      <span className="pl-score-t">지금 러닝 점수 <strong>{now.level.word}</strong><small>체감 {Math.round(now.feel)}° · {now.level.say}</small></span>
+    </div>
+  );
+}
+
+export function PlaceDetail({ place, km, onClose, variant }: { place: Place; km: number | null; onClose: () => void; variant: "panel" | "sheet" | "inline" }) {
+  const slug = sidoByName(place.sido)?.slug;
+  const titleId = `pl-detail-${variant}`;
+  const route = (
+    <A className={`ui-btn ui-btn--secondary${variant === "inline" ? " ui-btn--sm" : " ui-btn--block"}`} href={naverRouteUrl(place)}>
+      <IconRoute size={17} />네이버 지도 길찾기<IconExternal size={15} />
+    </A>
+  );
+
+  if (variant === "inline") {
+    return (
+      <div className="pl-inline">
+        <PlaceScore place={place} />
+        <p className="pl-soon"><b>후기</b>아직 없어요 · 로봄 앱에서 달린 사람이 남길 수 있어요</p>
+        <div className="pl-inline-actions">
+          {route}
+          {slug && <A className="ui-btn ui-btn--quiet ui-btn--sm" href={`/places/${slug}/#${place.id}`}>{place.sido} 장소 모두<IconArrowRight size={15} /></A>}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <aside className="pl-panel" data-variant={variant} aria-labelledby={titleId}>
+      <div className="pl-panel-scroll">
+        <p className="pl-panel-top">
+          <span className="pl-kind" style={kindStyle(place.kind)}>{place.kind}</span>
+          <span>{placeArea(place)}</span>
+          {km !== null && <span>내 동네에서 <b className="num">{kmText(km)}</b>km</span>}
+        </p>
+        <h2 id={titleId}>{place.name}</h2>
+        <PlaceScore place={place} />
+        <dl className="pl-facts">
+          {place.course && <div><dt>코스</dt><dd>{place.course}{placeCourse(place.id) ? " · 지도에 선" : ""}</dd></div>}
+          <div><dt>종류</dt><dd>{place.kind}</dd></div>
+          <div><dt>지역</dt><dd>{placeArea(place)}</dd></div>
+          {km !== null && <div><dt>내 동네에서</dt><dd><span className="num">{kmText(km)}</span>km · 곧게 잰 거리</dd></div>}
+        </dl>
+        <section className="pl-reviews" aria-label="후기">
+          <h3>후기</h3>
+          <p className="pl-soon"><b>아직 없어요</b>로봄 앱에서 이곳을 달린 사람이 남길 수 있어요. 지어낸 별점은 싣지 않아요.</p>
+        </section>
+        {slug && <A className="pl-panel-link" href={`/places/${slug}/#${place.id}`}>{place.sido} 장소 모두 보기<IconArrowRight size={15} /></A>}
+        <p className="pl-note">자료 기준일 {formatFullDay(PLACES_AS_OF)}</p>
+      </div>
+      <div className="pl-panel-actions">
+        <OverlayButton overlay="phone" className="ui-btn ui-btn--primary ui-btn--block"><IconPhone size={18} />휴대폰으로 보내기</OverlayButton>
+        {route}
+      </div>
+      <button type="button" className="pl-panel-close" onClick={onClose} aria-label="고른 장소 닫기" title="닫기"><IconClose size={18} /></button>
+    </aside>
+  );
+}
