@@ -186,6 +186,10 @@ export function CourseSection({ race, live, course, pinLat, pinLng, exact }: { r
 // ── L2 지난 5년 같은 날 날씨: 기상청 ASOS 관측(s4-weather, data/race-weather.json → getRaceWeather). 서버에서만 읽고, 자료가 없으면 칸을 숨긴다 ──
 const md = (monthDay: string) => `${Number(monthDay.slice(0, 2))}월 ${Number(monthDay.slice(3))}일`;
 const deg = (value: number | null) => (value == null ? "–" : `${Math.round(value)}°`);
+/** 비 양(mm): 1 미만은 "1mm 미만"(기상청 표기, rain-text 와 같은 말), 그 위는 반올림. */
+const mmText = (value: number) => (value < 1 ? "1mm 미만" : `${Math.round(value)}mm`);
+/** 표 칸의 해마다 비 양: 없으면 "0", 1 미만은 소수 한 자리. 단위(mm)는 머리에. */
+const mmCell = (value: number) => (value <= 0 ? "0" : value < 1 ? value.toFixed(1) : String(Math.round(value)));
 
 export function WeatherSection({ race }: { race: Race }) {
   const weather = getRaceWeather(race.id);
@@ -204,15 +208,15 @@ export function WeatherSection({ race }: { race: Race }) {
       <p className="rd-wx-sum">
         <span>출발 때 평균 <b className="num">{deg(summary.tempStart)}</b></span>
         <span>최저 <b className="num">{deg(summary.tempMin)}</b> · 최고 <b className="num">{deg(summary.tempMax)}</b></span>
-        <span>비·눈 온 해 <b className="num">{summary.rainYears}</b>/{summary.years}</span>
+        <span>비 온 해 <b className="num">{summary.rainYears}</b>/{summary.years}{summary.rainMax > 0 && <> · 최대 <b className="num">{mmText(summary.rainMax)}</b></>}</span>
         {summary.windAvg != null && <span>바람 <b className="num">{summary.windAvg.toFixed(1)}</b>m/s</span>}
         {summary.humidityAvg != null && <span>습도 <b className="num">{Math.round(summary.humidityAvg)}</b>%</span>}
       </p>
       <div className="rd-wx-box">
         <table className="rd-wx-table">
-          <caption className="sr-only">해마다 출발 앞뒤 시간별 기온(°C)과 비(mm)</caption>
+          <caption className="sr-only">해마다 출발 앞뒤 시간별 기온(°C)과 비(mm), 해마다 비 합(mm)</caption>
           <thead>
-            <tr><th scope="col"><span className="sr-only">해</span></th>{hours.map((hour) => <th key={hour} scope="col" className="rd-wx-h" data-start={hour === startHour || undefined}>{hour}시</th>)}</tr>
+            <tr><th scope="col"><span className="sr-only">해</span></th>{hours.map((hour) => <th key={hour} scope="col" className="rd-wx-h" data-start={hour === startHour || undefined}>{hour}시</th>)}<th scope="col" className="rd-wx-h rd-wx-rainh">비 mm</th></tr>
           </thead>
           <tbody>
             {years.map((year) => (
@@ -221,16 +225,17 @@ export function WeatherSection({ race }: { race: Race }) {
                 {year.hours.map((cell) => (
                   <td key={cell.hour} className="rd-wx-cell" data-start={cell.hour === startHour || undefined} data-wet={(cell.rain ?? 0) > 0 || undefined}>
                     <b className="num">{deg(cell.temp)}</b>
-                    {(cell.rain ?? 0) > 0 && <small className="num">{cell.rain}mm</small>}
+                    {(cell.rain ?? 0) > 0 && <small className="num">{cell.rain}</small>}
                   </td>
                 ))}
+                <td className="rd-wx-rain" data-wet={year.rainSum > 0 || undefined}><b className="num">{mmCell(year.rainSum)}</b></td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
       {weather.station.far && <p className="rd-wx-far">관측소가 멀어 실제와 다를 수 있음</p>}
-      <p className="rd-wx-foot">{years.at(-1)?.year}~{years[0]?.year}년 같은 날 · 출발 1시간 전부터 4시간 뒤 <A href={RACE_WEATHER_CREDIT.url}>{RACE_WEATHER_CREDIT.text} · {RACE_WEATHER_CREDIT.licence}</A></p>
+      <p className="rd-wx-foot">{years.at(-1)?.year}~{years[0]?.year}년 같은 날 · 출발 1시간 전부터 4시간 뒤 · 파란 숫자 비(mm) <A href={RACE_WEATHER_CREDIT.url}>{RACE_WEATHER_CREDIT.text} · {RACE_WEATHER_CREDIT.licence}</A></p>
     </section>
   );
 }

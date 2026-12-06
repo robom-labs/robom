@@ -3,6 +3,7 @@
 // 페이지를 옮기지 않는다. 주 버튼(산호색)은 이 칸에만 하나: 접수 전 "접수 열리면 알림" · 접수 중 "공식 사이트에서 접수" · 끝남 "다음 대회 알림".
 import { useEffect, useRef } from "react";
 import { IconBell, IconCheck, IconChevronRight, IconClose, IconExternal, IconPin } from "@/components/icons";
+import { StartForecast } from "@/components/race-detail/forecast";
 import { WebMap } from "@/components/WebMap";
 import { A, DistanceChip, buttonClass } from "@/components/ui";
 import type { RaceRow } from "@/data/races";
@@ -23,7 +24,7 @@ function Body({ race, today, idp, alertOn, onAlert, mine, onMine, onClose, showM
     ? <A className={buttonClass({ variant: "primary", size: "lg", block: true })} href={url}>공식 사이트에서 접수<IconExternal size={16} /></A>
     : k === "unknown"
       ? <A className={buttonClass({ variant: "primary", size: "lg", block: true })} href={race.officialUrl}>공식 사이트에서 확인<IconExternal size={16} /></A>
-      : <button type="button" className={buttonClass({ variant: "primary", size: "lg", block: true })} aria-pressed={alertOn} onClick={onAlert}>{alertOn ? <IconCheck size={17} /> : <IconBell size={17} />}{k === "soon" ? (alertOn ? "접수 알림 켰어요" : "접수 열리면 알림") : (alertOn ? "다음 대회 알림 켰어요" : "다음 대회 알림")}</button>;
+      : <button type="button" className={buttonClass({ variant: "primary", size: "lg", block: true })} aria-pressed={alertOn} onClick={onAlert}>{alertOn ? <IconCheck size={17} /> : <IconBell size={17} />}{k === "soon" ? (alertOn ? "접수 알림 켜짐" : "접수 열리면 알림") : (alertOn ? "다음 대회 알림 켜짐" : "다음 대회 알림")}</button>;
   return (
     <>
       <div className="rp-head">
@@ -33,6 +34,7 @@ function Body({ race, today, idp, alertOn, onAlert, mine, onMine, onClose, showM
       </div>
       <h2 id={`${idp}-title`} className="rp-name">{race.name}</h2>
       <p className="rp-when">{race.date ? `${formatDay(race.date)}${race.startTime ? ` ${race.startTime} 출발` : ""}` : "날짜 공개 전"}</p>
+      <StartForecast race={{ date: race.date, startTime: race.startTime, lat: race.lat, lng: race.lng }} className="rp-fc" />
       {showMap && (
         <div className="rp-map">
           <WebMap pins={[{ id: race.id, lat: race.lat, lng: race.lng, label: `${race.sido} ${race.city ?? ""}`.trim() }]} selectedId={race.id} fit="korea" sido={race.sido} names={false} label={`출발 장소 ${race.sido} ${race.city ?? ""} 지도`} />

@@ -58,7 +58,11 @@ test("대회 상세: 207개 모두 같은 틀로 그려지고 지어낸 숫자�
     if (weather) {
       const wx = sectionOf(visible, "rd-wx-t");
       if (weather.sum.tStart != null) assert.ok(wx.includes(`출발 때 평균 <b class="num">${Math.round(weather.sum.tStart)}°</b>`), `${race.id}: 출발 때 평균 기온`);
-      assert.ok(wx.includes(`비·눈 온 해 <b class="num">${weather.sum.rainYears}</b>/${weather.sum.n}`), `${race.id}: 비 온 해`);
+      // §15-18: "비 온 해 2/5 · 최대 4mm" + 해마다 비 합(mm) 칸
+      assert.ok(wx.includes(`비 온 해 <b class="num">${weather.sum.rainYears}</b>/${weather.sum.n}`), `${race.id}: 비 온 해`);
+      assert.equal(count(wx, 'class="rd-wx-rain"'), weather.years.length, `${race.id}: 해마다 비 합 칸`);
+      const rainMax = Math.max(0, ...weather.years.flatMap((year) => year.h.map((cell) => cell[2] ?? 0)));
+      if (rainMax > 0) assert.ok(wx.includes(`최대 <b class="num">${rainMax < 1 ? "1mm 미만" : `${Math.round(rainMax)}mm`}</b>`), `${race.id}: 비 최대`);
       assert.ok(wx.includes(`${weather.stnName} 관측소`), `${race.id}: 관측소`);
       assert.match(wx, /기상청 자료 · 공공누리 제1유형/, `${race.id}: 출처`);
       assert.equal(count(wx, '<th scope="row" class="rd-wx-y">'), weather.years.length, `${race.id}: 해마다 한 줄`);

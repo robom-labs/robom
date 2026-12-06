@@ -397,3 +397,13 @@
 .rc-td-name a, .rc-tba-list b, .rc-sc li b, .rp-name, .rc-card-link b { word-break: keep-all; text-wrap: balance; }
 .rc-part { white-space: nowrap; }
 .rp-where small + small { margin-top: 1px; }
+/* 출발 시각 예보(§15-18): 대회 10일 안이면 오른쪽 칸·시트에 한 줄 */
+.rp-fc { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 8px; margin-top: 8px; padding: 8px 12px; border-radius: 12px; background: #eef3fb; color: var(--sub); font-size: 13px; font-weight: 700; }
+.rp-fc > * { white-space: nowrap; }
+.rp-fc svg { flex: none; color: var(--blue-ink); }
+.rp-fc .fc-label { color: var(--navy); font-weight: 900; }
+.rp-fc .fc-value { margin-left: auto; color: var(--navy); font-size: 14px; font-weight: 900; }
+.rp-fc[data-state="loading"] .fc-value, .rp-fc[data-state="none"] .fc-value, .rp-fc[data-state="later"] .fc-value { color: var(--sub); font-size: 13px; font-weight: 700; }
+/* 휴대폰 바닥 안내: "틀린 정보 알리기" 링크는 한 덩어리 */
+.rc-foot a { white-space: nowrap; }
+@media (max-width: 767px) { .rc-fseg button { flex: 1 1 auto; white-space: nowrap; } }
