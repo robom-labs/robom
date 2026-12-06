@@ -2,12 +2,12 @@
 /* eslint-disable @next/next/no-img-element -- 빌드 때 만든 고정 크기 QR SVG 라 이미지 런타임이 필요 없다. */
 import type { Metadata } from "next";
 import { Wordmark } from "@/components/brand/Wordmark";
-import { IconCheck, IconChevronRight, IconClock, IconHelp, IconInfo, IconMail, IconPhone, IconPremium, IconRefund } from "@/components/icons";
-import { AppShell, OverlayButton } from "@/components/shell";
+import { IconBell, IconCheck, IconChevronRight, IconClock, IconHelp, IconInfo, IconMail, IconPhone, IconPremium, IconRefund } from "@/components/icons";
+import { AppShell, NoticeButton, OverlayButton } from "@/components/shell";
 import { A, Accordion, Card, CardTitle, Chip, DistanceChip, PageHeader, SectionTitle, buttonClass } from "@/components/ui";
 import { previewRunner } from "@/data/preview-runner";
 import { pageMeta } from "@/lib/seo";
-import { INSTALL_QR_SRC, INSTALL_URL, PREMIUM_NAME, PREMIUM_PLANS, REFUND_PROMISE, SUPPORT_EMAIL, mailto, won, type PremiumPlan } from "@/lib/site";
+import { INSTALL_QR_SRC, INSTALL_URL, PREMIUM_NAME, PREMIUM_NOTIFY, PREMIUM_NOTIFY_MESSAGE, PREMIUM_PLANS, PREMIUM_STATUS, REFUND_PROMISE, SUPPORT_EMAIL, TASTE_ROWS, mailto, won, type PremiumPlan } from "@/lib/site";
 import "./premium.css";
 
 export const metadata: Metadata = pageMeta({
@@ -55,6 +55,8 @@ const BENEFIT_COUNT = GROUPS.slice(0, 4).reduce((sum, group) => sum + group.rows
 const BOTH_FREE = ["오늘 점수·옷차림", "기록·워치 연동", "레벨·배지", "신발 관리", "모임·톡방·장소", "목소리 거리·시간 안내", "기본 플랜 1개"];
 
 const FAQS: { q: string; a: string; link?: { href: string; label: string } }[] = [
+  { q: "프리미엄은 언제 열려요?", a: "여는 날은 아직 정해지지 않았어요. 그때까지는 맛보기라서 프리미엄 기능 일부를 정해진 개수 안에서 써 볼 수 있어요. 여는 날이 정해지면 2주 전·3일 전에 알려 드려요." },
+  { q: "맛보기가 끝나면 어떻게 되나요?", a: "맛보기로 연 것은 지우지 않고 잠가요. 기록은 잠그지 않고, 프리미엄을 열면 그대로 다시 써요. 맛보기는 카드나 돈을 받지 않아요." },
   { q: "웹에서 바로 결제할 수 있나요?", a: "아니요. 결제는 로봄 앱에서만 해요. 웹에서는 값과 혜택을 볼 수 있어요." },
   { q: "지금 바로 시작할 수 있나요?", a: "아직이에요. 새 로봄 앱이 Google Play에 나오면 앱에서 시작할 수 있어요. 지금 올라와 있는 앱은 대회 달력 앱이고, 새 로봄은 그 앱의 업데이트로 나와요." },
   { q: "환불은 어떻게 받나요?", a: `결제 후 7일 안에는 월·연·평생 모두 전액 환불해요. 48시간 안에는 구글 플레이에서 바로 받을 수 있고, 그 뒤에는 ${SUPPORT_EMAIL} 으로 접수해요. 환불되면 프리미엄은 자동으로 꺼져요.`, link: { href: "/refund/", label: "환불 안내 보기" } },
@@ -133,8 +135,11 @@ export default function PremiumPage() {
     <AppShell active="premium">
       <PageHeader
         title={PREMIUM_NAME}
-        meta="달리고 기록하는 일은 끝까지 무료예요"
-        action={<OverlayButton overlay="phone" className={buttonClass({ variant: "primary" })}><IconPhone size={18} />앱에서 프리미엄 보기</OverlayButton>}
+        meta={<>{PREMIUM_STATUS}<span aria-hidden="true"> · </span>달리고 기록하는 일은 끝까지 무료예요</>}
+        action={<>
+          <NoticeButton className={buttonClass({ variant: "secondary" })} message={PREMIUM_NOTIFY_MESSAGE}><IconBell size={18} />{PREMIUM_NOTIFY}</NoticeButton>
+          <OverlayButton overlay="phone" className={buttonClass({ variant: "primary" })}><IconPhone size={18} />앱에서 프리미엄 보기</OverlayButton>
+        </>}
       />
 
       <section className="pm-hero" aria-label={PREMIUM_NAME}>
@@ -142,7 +147,7 @@ export default function PremiumPage() {
           {[70, 130, 200, 280, 370].map((radius) => <ellipse key={radius} cx="400" cy="190" rx={radius * 1.25} ry={radius * 0.62} />)}
         </svg>
         <div className="pm-hero-copy">
-          <p className="pm-eb"><span><IconPremium size={14} />혜택 {BENEFIT_COUNT}가지</span><span className="pm-eb-state">새 앱 출시와 함께 열려요</span></p>
+          <p className="pm-eb"><span><IconPremium size={14} />혜택 {BENEFIT_COUNT}가지</span><span className="pm-eb-state">{PREMIUM_STATUS}</span></p>
           <h2>대회 날짜에 맞춰<br /><em>매주 바뀌는 내 플랜</em></h2>
           <nav className="pm-gnav" aria-label="혜택 묶음">
             {GROUPS.slice(0, 4).map((group) => <a key={group.id} href={`#${group.id}`}><span className="num">{group.rows.length}</span>{group.name}</a>)}
@@ -168,6 +173,35 @@ export default function PremiumPage() {
             </div>
           </div>
         </div>
+      </section>
+
+      <section className="pm-sec" aria-labelledby="pm-taste">
+        <SectionTitle id="pm-taste" action={<span className="ui-meta">개수는 서버가 세요 · 카드나 돈을 받지 않아요</span>}>지금은 맛보기</SectionTitle>
+        <Card className="pm-taste" flush>
+          <div className="pm-taste-scroll" tabIndex={0} role="region" aria-label="맛보기 표 (옆으로 밀어 보기)">
+            <table>
+              <caption className="sr-only">맛보기 동안 열리는 개수: 무료, 맛보기, 프리미엄 비교</caption>
+              <thead>
+                <tr><th scope="col">기능</th><th scope="col">무료</th><th scope="col" className="pm-tcol">맛보기</th><th scope="col">프리미엄</th></tr>
+              </thead>
+              <tbody>
+                {TASTE_ROWS.map((item) => (
+                  <tr key={item.label}>
+                    <th scope="row">{item.label}</th>
+                    <td data-none={item.free === "없음"}>{item.free}</td>
+                    <td className="pm-tcol">{item.taste}</td>
+                    <td>{item.premium}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <ul className="pm-taste-notes">
+            <li><IconCheck size={16} />맛보기로 연 것은 지우지 않고 잠가요</li>
+            <li><IconCheck size={16} />기록은 절대 잠그지 않아요</li>
+            <li><IconBell size={16} />여는 날이 정해지면 2주 전·3일 전에 알려 드려요</li>
+          </ul>
+        </Card>
       </section>
 
       <section className="pm-sec" aria-labelledby="pm-plans">

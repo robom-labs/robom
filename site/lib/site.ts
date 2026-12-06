@@ -30,6 +30,32 @@ export const PREMIUM_PLANS: readonly PremiumPlan[] = [
 
 export const won = (value: number) => `${value.toLocaleString("ko-KR")}원`;
 
+/** 프리미엄 여는 날은 아직 정해지지 않았다. 날짜·D-day·"몇 월 오픈"은 쓰지 않는다(24판 §15). */
+export const PREMIUM_STATUS = "프리미엄 곧 열려요 · 지금은 맛보기";
+export const PREMIUM_STATUS_SHORT = "곧 오픈";
+export const PREMIUM_NOTIFY = "열리면 알림 받기";
+export const PREMIUM_NOTIFY_MESSAGE = "알림은 새 로봄 앱에서 켜요. 여는 날이 정해지면 2주 전·3일 전에 알려 드려요";
+
+/** 맛보기 동안 모두에게 열리는 개수(24판 §0 표). 서버가 개수를 센다. 날짜는 적지 않는다. */
+export type TasteRow = { label: string; free: string; taste: string; premium: string };
+export const TASTE_ROWS: readonly TasteRow[] = [
+  { label: "달린 기록·기록 목록·상세", free: "전부", taste: "전부", premium: "전부" },
+  { label: "달·해 분석", free: "최근 4주", taste: "전체 기간", premium: "전체 기간" },
+  { label: "매주 바뀌는 맞춤 플랜", free: "1개", taste: "1개", premium: "매주 조정" },
+  { label: "대회 맞춤 플랜", free: "없음", taste: "1개", premium: "대회마다" },
+  { label: "달리는 중 페이스 코칭·지난번의 나와 달리기", free: "없음", taste: "5번 달리기까지", premium: "매번" },
+  { label: "코치 목소리", free: "봄 1명", taste: "봄·한결", premium: "전부" },
+  { label: "대회 기록 예측", free: "잰 거리 1개", taste: "전부", premium: "전부" },
+  { label: "무리 신호·심박 구간 분석", free: "없음", taste: "있음", premium: "있음" },
+  { label: "프리미엄 훈련법", free: "기본 훈련만", taste: "프리미엄 훈련 3개 골라 열기", premium: "전부" },
+  { label: "러너 헬스 프로그램", free: "기본 6개", taste: "기본 6개 + 3개", premium: "전부" },
+  { label: "내가 만든 훈련·루틴 저장", free: "3개씩", taste: "3개씩", premium: "무제한" },
+  { label: "대회 접수 알림", free: "3개", taste: "3개", premium: "무제한" },
+  { label: "톡방 참여", free: "3개", taste: "3개", premium: "10개" },
+  { label: "공유 카드 디자인", free: "기본 1종", taste: "기본 + 2종", premium: "전부" },
+  { label: "앱 광고", free: "있음", taste: "없음", premium: "없음" },
+];
+
 export function mailto(subject: string) {
   return `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}`;
 }

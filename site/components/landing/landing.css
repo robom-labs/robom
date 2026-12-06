@@ -290,8 +290,10 @@
 .ld-races { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 
 /* ── 프리미엄 ── */
+.ld-pm-state { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; margin: 4px 0 6px; padding: 0 14px 0 12px; border-radius: 999px; background: var(--coral-tint); box-shadow: inset 0 0 0 1px #ffd9cc; color: var(--coral-ink); font-size: 13.5px; font-weight: 900; }
+.ld-pm-state i { width: 7px; height: 7px; border-radius: 50%; background: var(--coral); box-shadow: 0 0 0 2px #ffd9cc; }
 .ld-premium { display: grid; grid-template-columns: minmax(0, 370px) minmax(0, 1fr); gap: 40px; align-items: start; }
-.ld-premium-copy > p:not(.ld-kicker) { margin-top: 14px; color: var(--sub); font-size: 16px; line-height: 1.65; }
+.ld-premium-copy > p:not(.ld-kicker):not(.ld-pm-state) { margin-top: 14px; color: var(--sub); font-size: 16px; line-height: 1.65; }
 .ld-free { margin-top: 26px; padding: 18px 20px; border-radius: 20px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); }
 .ld-free p { display: flex; align-items: baseline; justify-content: space-between; font-weight: 900; }
 .ld-free p .num { font-size: 26px; }

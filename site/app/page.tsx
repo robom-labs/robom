@@ -17,7 +17,7 @@ import { SIDO } from "@/data/regions";
 import { WORKOUTS } from "@/data/workouts";
 import { daysUntil, formatDay, monthKey } from "@/lib/dates";
 import { pageMeta } from "@/lib/seo";
-import { INSTALL_QR_SRC, INSTALL_URL, PLAY_URL, PREMIUM_PLANS, REFUND_PROMISE, SITE_ORIGIN, SITE_TAGLINE, SUPPORT_EMAIL, won } from "@/lib/site";
+import { INSTALL_QR_SRC, INSTALL_URL, PLAY_URL, PREMIUM_PLANS, PREMIUM_STATUS, REFUND_PROMISE, SITE_ORIGIN, SITE_TAGLINE, SUPPORT_EMAIL, won } from "@/lib/site";
 
 const DESCRIPTION = "오늘 뛰기 좋은 시간, 내게 맞는 훈련, 전국 마라톤 대회와 달리기 좋은 장소까지 한곳에서. 휴대폰·태블릿·PC 어디서나 같은 기록으로 달려요.";
 
@@ -143,6 +143,7 @@ export default function Home() {
       <section className="ld-sec ld-premium" aria-labelledby="premium-title">
         <div className="ld-premium-copy">
           <p className="ld-kicker">로봄 프리미엄</p>
+          <p className="ld-pm-state"><i aria-hidden="true" />{PREMIUM_STATUS}</p>
           <h2 id="premium-title">대회 날짜에 맞춰<br />매주 바뀌는 내 플랜</h2>
           <p>달리고 기록하는 일은 끝까지 무료예요.<br />프리미엄은 코치가 나를 봐 주는 기능이에요.</p>
           <div className="ld-free">
@@ -164,7 +165,7 @@ export default function Home() {
           ))}
           <div className="ld-refund">
             <p><b>{REFUND_PROMISE}</b><span>월·연·평생 모두</span></p>
-            <span className="ui-meta">결제는 앱에서 해요</span>
+            <span className="ui-meta">결제는 앱에서 해요 · 열리면 앱에서 알려요</span>
             <A className="ui-btn ui-btn--dark" href="/premium/">혜택 16가지 보기 <IconArrowRight size={16} /></A>
           </div>
         </div>
