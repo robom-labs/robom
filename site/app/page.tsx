@@ -14,7 +14,7 @@ import koreaMap from "@/data/korea-map.json";
 import { PLACES, placesOf } from "@/data/places";
 import { RACE_ROWS, RACES, RACES_AS_OF, upcomingRaces } from "@/data/races";
 import { SIDO } from "@/data/regions";
-import { WORKOUTS } from "@/data/workouts";
+import { WORKOUT_LIBRARY } from "@/data/train-library";
 import { daysUntil, formatDay, monthKey } from "@/lib/dates";
 import { pageMeta } from "@/lib/seo";
 import { INSTALL_QR_SRC, INSTALL_URL, PLAY_URL, PREMIUM_EVENT_CHIP, PREMIUM_PLANS, PREMIUM_STATUS, REFUND_PROMISE, SITE_ORIGIN, SITE_TAGLINE, SUPPORT_EMAIL, won } from "@/lib/site";
@@ -33,7 +33,7 @@ const FAQ: { q: string; a: string }[] = [
 
 const FEATURES = [
   { n: "01", kicker: "오늘 코치", title: ["언제 뛸지, 뭘 입을지", "아침마다 한 줄로"], body: "내 동네 날씨와 미세먼지로 러닝 점수를 매겨요. 제일 좋은 시간, 옷차림, 오늘 할 훈련까지 알려 줘요.", points: ["시간대별 러닝 점수", "체감 온도에 맞춘 옷차림", "오늘 몸 상태에 맞춰 바뀌는 훈련"] },
-  { n: "02", kicker: "맞춤 플랜", title: ["달린 만큼", "스스로 바뀌는 플랜"], body: "목표와 대회 날짜를 정하면 주간 계획이 나와요. 달린 기록을 보고 다음 주가 가벼워지거나 세져요.", points: ["첫 5K부터 풀코스 서브4까지", "못 뛴 날은 알아서 옮겨요", `훈련법 ${WORKOUTS.length}가지를 내 페이스로`] },
+  { n: "02", kicker: "맞춤 플랜", title: ["달린 만큼", "스스로 바뀌는 플랜"], body: "목표와 대회 날짜를 정하면 주간 계획이 나와요. 달린 기록을 보고 다음 주가 가벼워지거나 세져요.", points: ["첫 5K부터 풀코스 서브4까지", "못 뛴 날은 알아서 옮겨요", `훈련법 ${WORKOUT_LIBRARY.length}가지를 내 페이스로`] },
   { n: "03", kicker: "기록 분석", title: ["폰으로 뛰든 워치로 뛰든", "기록은 한곳에"], body: "워치 기록과 로봄 타이머 기록이 모두 모여요. 겹치는 기록은 하나로 합쳐요.", points: ["주간 거리와 페이스 흐름", "1년 달리기를 한눈에", "5K·10K·하프·풀 기록 예측"] },
   { n: "04", kicker: "전국 대회 달력", title: ["전국 마라톤 대회", "접수 날짜까지"], body: "접수 시작과 마감을 날짜로 보여 줘요. 내 동네에서 가까운 대회가 먼저 나와요.", points: [`공식 사이트로 확인한 대회 ${RACES.length}개`, "종목별 참가비와 접수 일정", "도로·트레일, 5K부터 울트라까지"] },
   { n: "05", kicker: "달리기 장소 지도", title: ["우리 동네", "달리기 좋은 곳"], body: "강변, 공원, 호수, 바닷길, 운동장. 전국의 달리기 좋은 곳을 지도에서 봐요.", points: [`전국 ${SIDO.length}개 시·도`, `진짜 장소 ${PLACES.length}곳`, "네이버 지도로 바로 길 찾기"] },

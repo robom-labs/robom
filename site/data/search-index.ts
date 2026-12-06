@@ -2,7 +2,7 @@
 import placesRaw from "./places.json";
 import racesRaw from "./races-search.json";
 import { SIDO } from "./regions";
-import { WORKOUTS } from "./workouts";
+import { PURPOSES, WORKOUT_LIBRARY } from "./train-library";
 
 export type SearchKind = "race" | "place" | "workout";
 export type SearchItem = { kind: SearchKind; title: string; sub: string; href: string; text: string };
@@ -20,8 +20,9 @@ const places: SearchItem[] = (placesRaw as { places: { id: string; name: string;
   href: `/places/${slugOf.get(place.sido)}/#${place.id}`, text: norm(`${place.name}${place.sido}${place.city}${place.kind}`),
 }));
 
-const workouts: SearchItem[] = WORKOUTS.map((workout) => ({
-  kind: "workout", title: workout.name, sub: `${workout.group} · ${workout.gist}`, href: `/train/#${workout.id}`, text: norm(`${workout.name}${workout.group}`),
+// 훈련은 /train/ 이 쓰는 훈련법 라이브러리(data/train-library.ts) 그대로.
+const workouts: SearchItem[] = WORKOUT_LIBRARY.map((workout) => ({
+  kind: "workout", title: workout.name, sub: `${PURPOSES[workout.purpose]} · ${workout.desc}`, href: `/train/#${workout.id}`, text: norm(`${workout.name}${PURPOSES[workout.purpose]}`),
 }));
 
 export const SEARCH_KIND_LABEL: Record<SearchKind, string> = { race: "대회", place: "장소", workout: "훈련" };
