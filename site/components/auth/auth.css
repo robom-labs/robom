@@ -125,3 +125,6 @@ html[data-member="1"] .mb-preview[data-swap] { visibility: hidden; }
 .mb-wait { display: grid; place-items: center; min-height: 190px; color: var(--sub); font-size: 14.5px; font-weight: 700; text-align: center; }
 @media (max-width: 1199px) { .mb-score-head .ui-btn { min-height: 44px; } }
 .mb-goals { margin-top: 16px; }
+.mb-goalline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin: -6px 0 16px; color: var(--sub); font-size: 14px; font-weight: 700; }
+.mb-goalline b { color: var(--ink); }
+.mb-goalline a { color: var(--coral-ink); font-size: 13px; }

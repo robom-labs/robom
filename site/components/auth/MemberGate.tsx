@@ -9,7 +9,7 @@ import { IconArrowRight, IconCheck, IconLog, IconMe, IconMeet, IconPlan } from "
 import type { NavKey } from "@/components/shell/nav";
 import { AppLink } from "@/components/shell/OverlayButton";
 import { Button, Card, Chip, EmptyState, PageHeader, buttonClass } from "@/components/ui";
-import { DEFAULT_ANSWERS, WEEKDAYS, buildPreviewPlan, kstToday, normalizeAnswers, orderedPicks, planJson, type PlanPick } from "@/data/welcome-plan";
+import { DEFAULT_ANSWERS, GOALS, WEEKDAYS, buildPreviewPlan, kstToday, normalizeAnswers, orderedPicks, planJson, type PlanPick } from "@/data/welcome-plan";
 import { getAuthBackend, saveFirstPlan, welcomeDraftKey, type MemberToday as MemberData } from "@/lib/auth";
 import { INSTALL_QR_SRC } from "@/lib/site";
 import { LiveMeetProvider, useLiveDb } from "@/components/meet/live";
@@ -66,6 +66,9 @@ function PlanPicker({ userId, quiz }: { userId: string | null; quiz: unknown }) 
  *  + 오른쪽 1/3(러닝 점수 · 처음 할 일 · 휴대폰). 예시 숫자 없이 내 자료와 진짜 예보만 쓴다. */
 export function MemberTodayView({ data }: { data: MemberData }) {
   const sessions = sessionsOf(data);
+  // 가입 질문 답(§15-3): 목표 · 주 몇 번 · 요일을 첫 방문에 한 줄로(플랜 고르기 순서도 이 답으로 정해진다).
+  const quiz = data.state.quiz ? normalizeAnswers(data.state.quiz) : null;
+  const goals = quiz && quiz.goals.length ? [GOALS.filter((item) => quiz.goals.includes(item.key)).map((item) => item.title).join(" · "), quiz.days.length ? `주 ${quiz.days.length}회 ${quiz.days.map((day) => WEEKDAYS[day]).join("")}` : ""].filter(Boolean).join(" · ") : null;
   const today = kstIso();
   const next = sessions.find((item) => item.date >= today) ?? null;
   const isToday = next?.date === today;
@@ -82,6 +85,7 @@ export function MemberTodayView({ data }: { data: MemberData }) {
     <>
       <PageHeader title="오늘" />
       <p className="mb-hello" role="status"><b>반가워요, {data.nickname ?? "러너"}님.</b> {data.regionLabel ? `내 동네 ${data.regionLabel} 기준` : "동네 고르면 그 동네 날씨로"}</p>
+      {goals && <p className="mb-goalline">내 목표 <b>{goals}</b><a href="/me/">바꾸기</a></p>}
       <div className="grid mb-today">
         <div className="col-8 col-md-12 mb-stack">
           <Card as="section" className="mb-first" aria-labelledby="mb-first-h">
