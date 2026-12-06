@@ -55,7 +55,7 @@ export function NextUp() {
                 <small>{item.cap}</small>
                 <span className="row-between"><b>{item.title}</b><em>{item.left}</em></span>
                 <span className="me-bar"><i style={{ width: `${Math.max(3, item.pct)}%` }} /></span>
-                <small>{item.foot}</small>
+                <small>{item.foot.split(" · ").map((part, i) => <span key={part}>{i ? " · " : ""}<span className="nowrap">{part}</span></span>)}</small>
               </span>
             </>
           );

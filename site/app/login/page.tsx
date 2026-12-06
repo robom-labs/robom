@@ -20,7 +20,7 @@ export const metadata: Metadata = pageMeta({
 
 const PROOFS = [
   { value: RACES.length, unit: "개", label: "전국 마라톤 대회" },
-  { value: PLACES.length, unit: "곳", label: "달리기 좋은 장소" },
+  { value: PLACES.length, unit: "곳", label: "전국 좋은 장소" },
   { value: SIDO_NAMES.length, unit: "개 시·도", label: "지방까지 빠짐없이" },
 ];
 
