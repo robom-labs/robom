@@ -34,7 +34,7 @@ const FAQ: { q: string; a: string }[] = [
 
 const FEATURES = [
   { n: "01", kicker: "오늘 코치", title: ["언제 뛸지, 뭘 입을지", "아침마다 한 줄로"], body: "내 동네 날씨·미세먼지로 매기는 러닝 점수 · 제일 좋은 시간 · 옷차림 · 오늘 훈련", points: ["시간대별 러닝 점수", "체감 온도에 맞춘 옷차림", "오늘 몸 상태에 맞춰 바뀌는 훈련"] },
-  { n: "02", kicker: "맞춤 플랜", title: ["달린 만큼", "스스로 바뀌는 플랜"], body: "목표 · 대회 날짜로 짜는 주간 계획 · 달린 기록 따라 다음 주 조정", points: ["첫 5K부터 풀코스 서브4까지", "못 뛴 날은 알아서 옮겨요", `훈련법 ${WORKOUT_LIBRARY.length}가지를 내 페이스로`] },
+  { n: "02", kicker: "맞춤 플랜", title: ["달린 만큼", "스스로 바뀌는 플랜"], body: "목표 · 대회 날짜로 짜는 주간 계획 · 달린 기록 따라 다음 주 조정", points: ["첫 5K부터 풀코스 서브4까지", "못 뛴 날은 자동으로 옮김", `훈련법 ${WORKOUT_LIBRARY.length}가지를 내 페이스로`] },
   { n: "03", kicker: "기록 분석", title: ["폰으로 뛰든 워치로 뛰든", "기록은 한곳에"], body: "워치 · 로봄 타이머 기록을 한곳에 · 겹치는 기록은 하나로", points: ["주간 거리와 페이스 흐름", "1년 달리기를 한눈에", "5K·10K·하프·풀 기록 예측"] },
   { n: "04", kicker: "전국 대회 달력", title: ["전국 마라톤 대회", "접수 날짜까지"], body: "접수 시작·마감 날짜 · 내 동네 가까운 대회 먼저", points: [`공식 사이트로 확인한 대회 ${RACES.length}개`, "종목별 참가비와 접수 일정", "도로·트레일, 5K부터 울트라까지"] },
   { n: "05", kicker: "달리기 장소 지도", title: ["우리 동네", "달리기 좋은 곳"], body: "강변 · 공원 · 호수 · 바닷길 · 운동장 — 전국 좋은 장소를 지도에서", points: [`전국 ${SIDO.length}개 시·도`, `진짜 장소 ${PLACES.length}곳`, "네이버 지도로 바로 길 찾기"] },
@@ -158,7 +158,7 @@ export default function Home() {
               {plan.badge && <span className="ld-plan-badge">{plan.badge}</span>}
               <h3>{plan.name}</h3>
               <p className="ld-price"><b className="num">{plan.price.toLocaleString("ko-KR")}</b><span>원 / {plan.id === "monthly" ? "월" : "연"}</span></p>
-              <p className="ld-price-note">{plan.id === "yearly" ? `월로 치면 약 ${won(Math.round(plan.price / 12 / 10) * 10)} · 한 해 ${won(monthly.price * 12 - plan.price)} 아껴요` : "한 달만 해 보기"}</p>
+              <p className="ld-price-note">{plan.id === "yearly" ? `월 약 ${won(Math.round(plan.price / 12 / 10) * 10)} · 한 해 ${won(monthly.price * 12 - plan.price)} 절약` : "한 달만 해 보기"}</p>
               <ul>
                 {(plan.id === "monthly" ? ["매주 바뀌는 맞춤 플랜", "달리는 중 페이스 코칭", "대회 기록 예측·무리 신호"] : ["혜택 16가지 전부", "연말 “나의 1년” 리포트", "창립 기간엔 창립 러너 배지"]).map((item) => <li key={item}><IconCheck size={14} strokeWidth={2.6} />{item}</li>)}
               </ul>
@@ -170,8 +170,8 @@ export default function Home() {
             <p className="ld-life-price"><b className="num">{lifetime.price.toLocaleString("ko-KR")}</b>원 · 한 번만</p>
           </div>
           <div className="ld-refund">
-            <p><b>{REFUND_PROMISE}</b><span>세 가지 모두 기능은 같아요</span></p>
-            <span className="ui-meta">결제는 앱에서 해요 · 오픈하면 앱에서 알려요</span>
+            <p><b>{REFUND_PROMISE}</b><span>세 가지 모두 같은 기능</span></p>
+            <span className="ui-meta">결제는 앱에서 · 오픈 소식도 앱에서</span>
             <A className="ui-btn ui-btn--dark" href="/premium/">혜택 16가지 보기 <IconArrowRight size={16} /></A>
           </div>
         </div>

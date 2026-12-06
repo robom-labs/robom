@@ -4,6 +4,7 @@ import { OverlayButton } from "@/components/shell";
 import { useRegion } from "@/lib/region-store";
 import { bestWindow } from "@/lib/score";
 import { useWeather, weatherFailText } from "@/lib/use-weather";
+import { RAIN_POP_LINE, rainShort } from "@/lib/weather/rain-text";
 
 export function LiveScore() {
   const region = useRegion();
@@ -18,9 +19,13 @@ export function LiveScore() {
       </p>
       <p className="lgi-live-say">{state}</p>
       <dl>
-        <div><dt>러닝 점수</dt><dd><span className="num">{view ? view.now.score : "–"}</span>{view && <small>점</small>}</dd></div>
+        <div>
+          <dt>러닝 점수</dt>
+          <dd><span className="num">{view ? view.now.score : "–"}</span>{view && <small>점</small>}</dd>
+          {view && <dd className="lgi-live-pop" data-wet={view.now.pop >= RAIN_POP_LINE || view.now.rain > 0 || undefined}>{rainShort(view.now.pop, view.now.rain, view.now.snow)}</dd>}
+        </div>
         <div><dt>체감</dt><dd><span className="num">{view ? `${Math.round(view.now.feel)}°` : "–"}</span></dd></div>
-        <div><dt>뛰기 좋은 시간</dt><dd><b>{view ? bestWindow(view) : "–"}</b></dd></div>
+        <div className="lgi-live-best"><dt>뛰기 좋은 시간</dt><dd><b>{view ? bestWindow(view) : "–"}</b></dd></div>
       </dl>
     </div>
   );

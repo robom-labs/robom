@@ -17,11 +17,11 @@ export default function AuthCallbackPage() {
       <CallbackView>
         <section className="legal-page auth-callback-page">
           <p className="eyebrow"><span aria-hidden="true" /> GUEST FIRST</p>
-          <h1>계정 없이도<br />계속 사용할 수 있어요.</h1>
-          <p className="info-lead">로그인 준비 중이거나 연결 요청이 끝나지 않았어요. 이 화면은 인증 코드·토큰·이메일을 표시하거나 저장하지 않아요.</p>
+          <h1>로그인 연결 전<br />계정 없이 계속 이용</h1>
+          <p className="info-lead">로그인 준비 중 · 또는 연결 요청 미완료. 인증 코드·토큰·이메일은 표시·저장 안 함.</p>
           <div className="policy-actions">
-            <A className="button primary" href="/">로봄 첫 화면으로 돌아가기</A>
-            <A className="button secondary" href="/support/">계정 연결 도움 받기</A>
+            <A className="button primary" href="/">로봄 첫 화면</A>
+            <A className="button secondary" href="/support/">계정 연결 도움말</A>
           </div>
         </section>
       </CallbackView>
