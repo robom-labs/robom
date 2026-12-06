@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const r = detail.run;
   // 날짜는 미리 보기 시계로 브라우저에서 미는 값이라 머리글(정적)에는 넣지 않는다.
   return pageMeta({
-    title: `${r.name} ${r.km.toFixed(1)}km · 기록`,
+    title: `${r.name} ${r.km.toFixed(1)}km ${r.time} · 기록`,
     description: `${r.place}에서 달린 ${r.name} ${r.km.toFixed(2)}km, ${r.time} · 평균 ${r.pace}/km 기록 미리 보기 · 달린 길 지도 · 1km 구간 · 페이스·심박·고도 그래프.`,
     path: `/log/${detail.slug}/`,
     index: false,
