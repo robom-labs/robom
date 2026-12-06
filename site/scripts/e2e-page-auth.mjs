@@ -262,9 +262,10 @@ try {
     await go(page, "/log/");
     await page.waitForSelector(".mb-view");
     assert.match(await page.locator(".mb-view").innerText(), /아직 기록이 없어요/);
-    // 설정 › 계정 → 로그아웃 → 손님
-    await go(page, "/settings/");
-    await page.waitForSelector(".mb-account");
+    // 설정 › 로그아웃·탈퇴 칸(계정 카드가 제목 위가 아니라 이 칸 안, QA 13) → 로그아웃 → 손님
+    await go(page, "/settings/#leave");
+    await page.waitForSelector("#st-leave .mb-account", { state: "visible" });
+    assert.doesNotMatch(await page.locator(".st").innerText(), /예시 러너|2 \/ 3개 사용 중|참여 중인 톡방 3개/, `${width}: 회원 설정에 예시 러너 값 없음`);
     await shot(page, "settings-account");
     await page.locator(".mb-account button", { hasText: "이 브라우저에서 로그아웃" }).click();
     await page.waitForURL(`${baseUrl}/`);

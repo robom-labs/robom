@@ -339,7 +339,10 @@ test("대회 자료와 대회 쪽은 공식 출처가 있는 진짜 대회만 �
   assert.equal(mine.venue, "여의도한강공원 물빛광장");
   assert.ok(mine.distances.some((item) => item.group === "half"), "하프 종목");
   for (const text of ['date: "2027-03-07"', 'startTime: "08:00"', 'venue: "여의도한강공원 물빛광장"', 'goal: "1:55:00"', 'distance: "하프"']) assert.ok(runner.includes(text), `내 대회 ${text}`);
-  assert.match(visibleHtml(await (await render("/premium/")).text()), /제15회 안중근 평화 마라톤 하프/);
+  // 프리미엄 남은 개수는 누구 것도 아님 → 예시 러너 대회 이름을 쓰지 않는다(로그인한 사람에게 내 대회처럼 보임, QA 2).
+  const premiumHtml = visibleHtml(await (await render("/premium/")).text());
+  assert.doesNotMatch(premiumHtml, /안중근 평화 마라톤/);
+  assert.match(premiumHtml, /대회 맞춤 플랜/);
   assert.equal(jsonLdNodes(list).filter((node) => node["@type"] === "ItemList").length, 1);
 
   // 날짜가 있는 대회 쪽은 Event 구조화 데이터를, 날짜 미정 대회는 지난 대회 날을 보여 준다.

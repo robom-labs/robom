@@ -8,6 +8,10 @@ import { AppLink, OverlayButton } from "@/components/shell/OverlayButton";
 import { A, Modal, toast } from "@/components/ui";
 import { IconCheck, IconChevronLeft, IconChevronRight, IconExternal } from "@/components/icons";
 import { previewRunner } from "@/data/preview-runner";
+import { AccountActions } from "@/components/auth/AccountActions";
+import { useMemberView } from "@/components/auth/member";
+import { providerInfo } from "@/lib/auth";
+import { useSession } from "@/lib/auth/session";
 import { useRegion } from "@/lib/region-store";
 import { PREMIUM_EVENT_CHIP, PREMIUM_PLANS, PREMIUM_STATUS, REFUND_PROMISE, SUPPORT_EMAIL, mailto } from "@/lib/site";
 import { AppQrModal, type QrTarget } from "./AppQrModal";
@@ -146,7 +150,10 @@ export function SettingsScreen() {
 
   const openQr = (title: string, where: string) => setQr({ title, where });
   const limits = previewRunner.limits;
-
+  // 로그인한 회원: 예시 러너(피리) 값 대신 내 값(닉네임·동네·로그인 방법), 모르는 값은 "앱에서" — 예시 숫자를 내 것처럼 보이지 않게(QA 2 · 13).
+  const view = useMemberView();
+  const member = view.status === "member" ? view.data : null;
+  const provider = providerInfo(useSession().user?.provider)?.name ?? "소셜";
   return (
     <div className="st" data-view={hash ? "content" : "list"}>
       <header className="ui-head st-head">
@@ -171,7 +178,7 @@ export function SettingsScreen() {
               </li>
             ))}
           </ul>
-          <p className="st-toc-foot"><span>미리 보기 · 예시 러너 {previewRunner.nickname}</span><span>로봄 웹 v{SITE_VERSION}</span></p>
+          <p className="st-toc-foot"><span>{member ? `${member.nickname ?? "러너"} · 로그인` : `미리 보기 · 예시 러너 ${previewRunner.nickname}`}</span><span>로봄 웹 v{SITE_VERSION}</span></p>
         </nav>
 
         <div className="st-content">
@@ -180,10 +187,10 @@ export function SettingsScreen() {
             <Group title="달리기">
               <Row title="달리기 전 비 알림" sub="정한 시각 2시간 전 · 비 가능성 '보통' 이상"><State on /></Row>
               <Row title="오늘 훈련 알림" sub="훈련 날 오전 7:00"><State on /></Row>
-              <Row title="대회 접수 알림" sub={`하루 전 · 10분 전 · ${2} / ${limits.raceAlerts}개 사용 중`}><State on /></Row>
+              <Row title="대회 접수 알림" sub={member ? "하루 전 · 10분 전 · 대회는 앱에서 고르기" : `하루 전 · 10분 전 · ${2} / ${limits.raceAlerts}개 사용 중`}><State on /></Row>
             </Group>
             <Group title="모임">
-              <Row title="톡방·정모" sub={`참여 중인 톡방 ${limits.chatRooms}개 · 정모 하루 전`}><State on /></Row>
+              <Row title="톡방·정모" sub={member ? "새 톡 · 정모 하루 전" : `참여 중인 톡방 ${limits.chatRooms}개 · 정모 하루 전`}><State on /></Row>
             </Group>
             <Group title="로봄 소식">
               <Row title="프리미엄 오픈 알림" sub="오픈 날이 정해지면 2주 전 · 3일 전"><State on /></Row>
@@ -246,18 +253,18 @@ export function SettingsScreen() {
           {/* 3 계정 */}
           <Panel k="account" active={active} title="계정" head={<button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => openQr("앱에서 프로필 고치기", "내 정보 › 프로필 고치기")}>앱에서 고치기</button>}>
             <Group title="로그인">
-              <Row title="로그인 방법" sub="2024. 9. 7 가입"><span className="st-val">카카오</span></Row>
+              <Row title="로그인 방법" sub={member ? "휴대폰 앱과 같은 계정" : "2024. 9. 7 가입"}><span className="st-val">{member ? provider : "카카오"}</span></Row>
               <Row title="회원 번호"><span className="st-val">앱에서 확인</span></Row>
             </Group>
             <Group title="프로필" aside={<InApp />}>
-              <Row title="닉네임"><span className="st-val">{previewRunner.nickname}</span></Row>
+              <Row title="닉네임"><span className="st-val">{member ? member.nickname ?? "러너" : previewRunner.nickname}</span></Row>
               <Row title="알림 받는 메일"><span className="st-val">카카오 계정 메일</span></Row>
-              <Row title="내 동네"><span className="st-val">{previewRunner.region}</span></Row>
-              <Row title="출생연도"><span className="st-val">1994년</span></Row>
+              <Row title="내 동네"><span className="st-val">{member ? member.regionLabel ?? "선택 전" : previewRunner.region}</span></Row>
+              <Row title="출생연도"><span className="st-val">{member ? "가입 때 입력 · 변경 불가" : "1994년"}</span></Row>
             </Group>
             <Group title="로그인한 기기">
-              <Row title={`${previewRunner.phone} · 로봄 앱`} sub="오늘 오전 8:12"><span className="ui-chip">앱</span></Row>
-              <Row title="이 브라우저" sub="미리 보기 · 로그인 전"><span className="ui-chip">지금 보는 중</span></Row>
+              {!member && <Row title={`${previewRunner.phone} · 로봄 앱`} sub="오늘 오전 8:12"><span className="ui-chip">앱</span></Row>}
+              <Row title="이 브라우저" sub={member ? "로그인됨" : "미리 보기 · 로그인 전"}><span className="ui-chip">지금 보는 중</span></Row>
             </Group>
           </Panel>
 
@@ -367,10 +374,10 @@ export function SettingsScreen() {
 
           {/* 9 로그아웃·탈퇴 */}
           <Panel k="leave" active={active} title="로그아웃·탈퇴">
-            <ul className="st-rows">
+            {member ? <AccountActions /> : <ul className="st-rows">
               <Row title="이 브라우저에서 로그아웃" sub="미리 보기 · 로그인 전"><button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" disabled>로그아웃</button></Row>
               <Row title="탈퇴" sub="보통 15분 안 삭제 · 되돌리기 없음" tone="danger"><button type="button" className="ui-btn ui-btn--secondary ui-btn--sm st-danger" onClick={() => setLeaveOpen(true)}>탈퇴 안내</button></Row>
-            </ul>
+            </ul>}
           </Panel>
         </div>
       </div>

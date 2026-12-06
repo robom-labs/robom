@@ -4,6 +4,7 @@
 import { IconCheck, IconClock, IconClose, IconInfo, IconLock, IconPhone, IconPin, IconStar } from "@/components/icons";
 import { NoticeButton, OverlayButton } from "@/components/shell";
 import { buttonClass } from "@/components/ui";
+import { useMemberView } from "@/components/auth/member";
 import { compose, durationLabel, minutesLabel, quickMinutes } from "@/data/train-compose";
 import { EFFORT_LABEL, FEEL, PLACES, adviceOf, runnerBasis, type Recommendation, type Workout } from "@/data/train-library";
 import { PREMIUM_NOTIFY, PREMIUM_NOTIFY_MESSAGE, PREMIUM_STATUS, TASTE_LIMIT, tasteTryLabel } from "@/lib/site";
@@ -37,6 +38,8 @@ export type DetailProps = {
 export function WorkoutDetail(props: DetailProps) {
   const { workout, title, minutes, setMinutes, rec, locked, tasted, tasteLeft, onTaste, likes, liked, onLike, saved, onSave, similar, onPick, headingId, onClose } = props;
   const comp = compose(workout, minutes);
+  // 로그인한 회원에게는 예시 러너 이름을 내 것처럼 쓰지 않는다(QA 2). 페이스 숫자는 예시 기준 그대로.
+  const member = useMemberView().status === "member";
   const feel = FEEL[comp.mainZone] ?? FEEL.E;
   const advice = adviceOf(workout);
   const quick = quickMinutes(workout);
@@ -88,7 +91,7 @@ export function WorkoutDetail(props: DetailProps) {
       </section>
 
       <section className="tr-dsec" aria-labelledby={`${headingId}-pace`}>
-        <div className="tr-dsec-head"><h3 id={`${headingId}-pace`}>피리의 예시 페이스</h3><span className="tr-small">{runnerBasis()}</span></div>
+        <div className="tr-dsec-head"><h3 id={`${headingId}-pace`}>{member ? "예시 페이스" : "피리의 예시 페이스"}</h3><span className="tr-small">{member ? "10K 52분 러너 기준 · 내 기록은 첫 달리기 뒤" : runnerBasis()}</span></div>
         <ul className="tr-paces">
           {comp.paces.map((row, index) => (
             <li key={index}>

@@ -6,6 +6,7 @@ import { IconChevronDown, IconClock, IconClose, IconFilter, IconLock, IconPhone,
 import { AppLink, NoticeButton, OverlayButton } from "@/components/shell";
 import { A, buttonClass, Segmented, toast } from "@/components/ui";
 import { previewRunner } from "@/data/preview-runner";
+import { useMemberView } from "@/components/auth/member";
 import { compose, minutesLabel } from "@/data/train-compose";
 import {
   EFFORT_LABEL, MY_MADE_LIMIT, MY_WORKOUTS, PLACES, PURPOSE_ORDER, PURPOSES, WORKOUT_LIBRARY, effortDots, recommendationsFor, workoutById,
@@ -53,6 +54,26 @@ function resolve(key: string): Resolved | null {
   if (my) { const w = workoutById(my.base); return w ? { key, workout: w, my } : null; }
   const w = workoutById(key);
   return w ? { key, workout: w, my: null } : null;
+}
+
+/** 로그인한 회원(QA 2): 예시 러너(피리)의 플랜·주간 대신 처음 시작 모습 — /today/ 첫 방문과 같은 "20분 걷뛰기". */
+function MemberTodayStrip() {
+  return (
+    <section className="tr-today" aria-labelledby="tr-today-title">
+      <div className="tr-today-main">
+        <p className="tr-today-kick"><span className="tr-today-chip"><i aria-hidden="true" />처음 할 일</span><span>플랜 없이 시작</span></p>
+        <h2 id="tr-today-title" className="tr-today-title">첫 달리기 20분 걷뛰기</h2>
+        <p className="tr-today-pace">걷기 5분 · 1분 뛰고 2분 걷기 × 3 · 걷기 6분 · 말할 수 있는 속도</p>
+      </div>
+      <div className="tr-today-week">
+        <p className="tr-today-wk"><b>이번 주</b><span>플랜 고르면 요일별 훈련</span></p>
+        <div className="tr-today-acts">
+          <AppLink className={buttonClass({ variant: "primary" })}>앱에서 첫 달리기</AppLink>
+          <A className="tr-link" href="/today/#plan-pick">플랜 고르기</A>
+        </div>
+      </div>
+    </section>
+  );
 }
 
 function TodayStrip() {
@@ -103,6 +124,11 @@ export function RunTab({ hash }: { hash: string }) {
   const [more, setMore] = useState(false);
   const [liked, setLiked] = useState<Record<string, boolean>>({});
   const [saved, setSaved] = useState<Record<string, boolean>>({ "tempo-run": true, "yasso-800": true });
+  // 로그인한 회원은 예시 러너가 담은 훈련·만든 훈련 대신 내 것(처음엔 0개). 서버에 내 훈련 표가 생기기 전까지 이 화면 안에서만.
+  const member = useMemberView().status === "member";
+  const [savedMember, setSavedMember] = useState<Record<string, boolean>>({});
+  const savedNow = member ? savedMember : saved;
+  const myList = member ? [] : MY_WORKOUTS;
   const [panelOpen, setPanelOpen] = useState(true);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [sheetKey, setSheetKey] = useState<string | null>(null);
@@ -132,7 +158,7 @@ export function RunTab({ hash }: { hash: string }) {
     else toast(`사전 체험 ${TASTE_LIMIT}개 모두 사용 · ${PREMIUM_NOTIFY}`);
   };
   const toggleLike = (w: Workout) => setLiked((now) => ({ ...now, [w.id]: !now[w.id] }));
-  const toggleSave = (w: Workout, title: string) => setSaved((now) => {
+  const toggleSave = (w: Workout, title: string) => (member ? setSavedMember : setSaved)((now) => {
     const on = !now[w.id];
     toast(on ? `${title} · 내 훈련에 담음` : `${title} · 내 훈련에서 뺌`);
     return { ...now, [w.id]: on };
@@ -191,7 +217,7 @@ export function RunTab({ hash }: { hash: string }) {
         likes={likesOf(w)}
         liked={Boolean(liked[w.id])}
         onLike={() => toggleLike(w)}
-        saved={Boolean(saved[w.id])}
+        saved={Boolean(savedNow[w.id])}
         onSave={() => toggleSave(w, r.my?.title ?? w.name)}
         similar={similarOf(w)}
         onPick={(id) => pick(id)}
@@ -233,17 +259,17 @@ export function RunTab({ hash }: { hash: string }) {
 
   // 시트 안에서 비슷한 훈련을 누르면 pick 이 sheetKey 를 바꿔 시트 내용도 바뀐다.
   const sheetShown = sheetKey ? resolve(sheetKey) : null;
-  const myMade = MY_WORKOUTS.filter((item) => item.source === "made").length;
-  const savedCount = Object.values(saved).filter(Boolean).length;
+  const myMade = myList.filter((item) => item.source === "made").length;
+  const savedCount = Object.values(savedNow).filter(Boolean).length;
 
   return (
     <>
-      <TodayStrip />
+      {member ? <MemberTodayStrip /> : <TodayStrip />}
 
       <section className="tr-recs" aria-labelledby="tr-recs-title">
         <div className="tr-sec-head">
           <h2 className="ui-h2" id="tr-recs-title">지금 나에게 맞는 훈련</h2>
-          <span className="tr-small">Lv.{previewRunner.level} · {previewRunner.plan.name} {previewRunner.plan.week}/{previewRunner.plan.weeks}주 · 이번 주 플랜 기준</span>
+          <span className="tr-small">{member ? "처음 시작 기준 · 플랜 고르면 맞춤" : `Lv.${previewRunner.level} · ${previewRunner.plan.name} ${previewRunner.plan.week}/${previewRunner.plan.weeks}주 · 이번 주 플랜 기준`}</span>
         </div>
         <ol className="tr-rec-list">
           {RECS.map((rec, index) => {
@@ -273,7 +299,7 @@ export function RunTab({ hash }: { hash: string }) {
           <h2 className="ui-h2" id="tr-lib-title">훈련법</h2>
           <div className="ui-seg tr-libtabs" role="group" aria-label="훈련 목록">
             <button type="button" aria-pressed={list === "all"} onClick={() => { setList("all"); setMore(false); }}>전체 훈련 <span className="num">{WORKOUT_LIBRARY.length}</span></button>
-            <button type="button" aria-pressed={list === "mine"} onClick={() => setList("mine")}>내 훈련 <span className="num">{MY_WORKOUTS.length}</span></button>
+            <button type="button" aria-pressed={list === "mine"} onClick={() => setList("mine")}>내 훈련 <span className="num">{myList.length}</span></button>
           </div>
           <p className="tr-taste-band"><IconLock size={14} strokeWidth={2.2} /><span>{PREMIUM_STATUS}</span><b>남은 {tasteLeft}/{TASTE_LIMIT}</b></p>
           {list === "all" && (
@@ -343,8 +369,8 @@ export function RunTab({ hash }: { hash: string }) {
                 </div>
               )
             ) : (
-              <ul className="tr-cards">
-                {MY_WORKOUTS.map((my) => {
+              myList.length === 0 ? <div className="tr-empty"><p><b>내 훈련 0개</b></p><p>훈련 카드 담기 · 앱에서 만들기</p></div> : <ul className="tr-cards">
+                {myList.map((my) => {
                   const w = workoutById(my.base)!;
                   return card(w, { key: my.id, title: my.title, minutes: my.minutes, sub: `${my.source === "made" ? "내가 만듦" : "담은 훈련"} · ${my.count}번 · 최근 ${my.last}` });
                 })}
@@ -365,9 +391,9 @@ export function RunTab({ hash }: { hash: string }) {
       </section>
 
       <section className="tr-also" aria-label="훈련 날 같이 챙길 것">
-        <span className="tr-also-k">{previewRunner.plan.todaySession.name} 날 같이 챙겨요</span>
-        <A className="tr-also-it" href="#gym" onClick={(event) => { event.preventDefault(); setHash("gym"); window.scrollTo({ top: 0 }); }}><b>헬스</b>옆 엉덩이 30분 · 롱런 뒤 가볍게</A>
-        <A className="tr-also-it" href="#diet" onClick={(event) => { event.preventDefault(); setHash("diet"); window.scrollTo({ top: 0 }); }}><b>식단</b>롱런 뒤 30분 안 간식</A>
+        <span className="tr-also-k">{member ? "첫 달리기" : previewRunner.plan.todaySession.name} 날 같이 챙겨요</span>
+        <A className="tr-also-it" href="#gym" onClick={(event) => { event.preventDefault(); setHash("gym"); window.scrollTo({ top: 0 }); }}><b>헬스</b>{member ? "하체 기본 · 달리기 없는 날" : "옆 엉덩이 30분 · 롱런 뒤 가볍게"}</A>
+        <A className="tr-also-it" href="#diet" onClick={(event) => { event.preventDefault(); setHash("diet"); window.scrollTo({ top: 0 }); }}><b>식단</b>{member ? "달리기 1시간 전 가볍게" : "롱런 뒤 30분 안 간식"}</A>
       </section>
 
       <dialog id="tr-sheet" className="tr-sheet" aria-labelledby="tr-sheet-title" onClose={() => setSheetKey(null)} onClick={(event) => { if (event.target === event.currentTarget) closeSheet(); }}>

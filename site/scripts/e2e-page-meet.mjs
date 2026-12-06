@@ -290,8 +290,17 @@ try {
       assert.equal(await rules.locator("h2").innerText(), "톡방 규칙 3줄", `${width}: 처음 들어갈 때 규칙`);
       await rules.locator('button:has-text("동의하고 들어가기")').click();
       assert.equal(await page.locator("#mc-input").count(), 1, `${width}: 들어간 뒤 입력창`);
+      // 공식 동네방은 한도에 안 셈(§15-16, QA 12): 3개가 찬 뒤에도 규칙 동의만으로 들어감.
       if (phone) await page.locator(".mc-back").click();
       await page.locator("button.mc-orow", { hasText: "로봄 서울 러너" }).click();
+      await page.locator('.mc-join button:has-text("들어가기")').click();
+      const official = page.locator("dialog.ui-modal[open]");
+      assert.equal(await official.locator("h2").innerText(), "톡방 규칙 3줄", `${width}: 공식방은 한도 창 없이 규칙`);
+      await official.locator('button:has-text("동의하고 들어가기")').click();
+      assert.equal(await page.locator("#mc-input").count(), 1, `${width}: 공식방 들어감`);
+      // 공식방이 아닌 방 하나 더는 한도 창.
+      if (phone) await page.locator(".mc-back").click();
+      await page.locator("button.mc-orow", { hasText: "광안리 새벽 러너" }).click();
       await page.locator('.mc-join button:has-text("들어가기")').click();
       const limit = page.locator("dialog.ui-modal[open]");
       assert.equal(await limit.locator("h2").innerText(), "톡방 3개가 다 찼어요", `${width}: 한도 창`);

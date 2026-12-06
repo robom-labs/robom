@@ -19,6 +19,8 @@ export interface AuthBackend {
   rpc<T>(name: string, args?: Record<string, unknown>): Promise<Result<T>>;
   /** 내 줄만 읽기(RLS가 본인 것만 돌려준다). eq 는 열=값 조건. */
   select<T>(table: string, columns: string, eq?: Record<string, string | boolean>): Promise<Result<T[]>>;
+  /** 진짜 창구만: 같은 세션의 Supabase 클라이언트(모임·톡방 자료·Realtime, lib/live). 가짜 창구에는 없다. */
+  readonly client?: unknown;
 }
 
 /** 시험·화면 캡처가 브라우저에 미리 심는 가짜 설정. 운영 빌드에서 이 값이 없으면 가짜는 불러오지도 않는다. */

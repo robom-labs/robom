@@ -41,9 +41,9 @@ export function MyGoals() {
     <>
       <div className="me-mg">
         <dl>
-          <div><dt>목표</dt><dd>{goalsLabel(answers.goals)}</dd></div>
-          <div><dt>지금 실력</dt><dd>{levelLabel(answers.level)}</dd></div>
-          <div><dt>달리는 날</dt><dd>{daysLabel(answers.days)}</dd></div>
+          <div><dt>목표</dt><dd>{goalsLabel(answers.goals) || "선택 전"}</dd></div>
+          <div><dt>지금 실력</dt><dd>{levelLabel(answers.level) || "선택 전"}</dd></div>
+          <div><dt>달리는 날</dt><dd>{answers.days.length ? daysLabel(answers.days) : "선택 전"}</dd></div>
         </dl>
         <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm me-mg-edit" onClick={() => setOpen(true)} aria-haspopup="dialog">목표 바꾸기</button>
       </div>
