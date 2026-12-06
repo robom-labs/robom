@@ -74,6 +74,8 @@ try {
         assert.equal((await page.locator(".mt-pick .mt-att--on").innerText()).trim(), "참석함", `${width}: 고른 칸 참석함`);
         assert.equal(await thursday.locator(".mt-att--on").count(), 1, `${width}: 카드도 참석함`);
         assert.match(await thursday.locator(".mt-going").innerText(), /참석 8 \/ 12명/, `${width}: 참석 수 하나 늘어남`);
+        // 버튼 색은 짧게 바뀌므로(transition) 다 바뀔 때까지 기다린다.
+        await page.waitForFunction(() => getComputedStyle(document.querySelector(".mt-pick .mt-att--on")).backgroundColor === "rgb(220, 246, 231)", null, { timeout: 3000 }).catch(() => {});
         assert.equal(await page.locator(".mt-pick .mt-att--on").evaluate((el) => getComputedStyle(el).backgroundColor), "rgb(220, 246, 231)", `${width}: 참석함은 초록`);
       } else {
         assert.deepEqual(await visiblePrimaries(page), [], `${width}: 시트를 열기 전 산호 버튼 없음`);
