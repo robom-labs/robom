@@ -239,6 +239,8 @@ export function WebMap({
 
   // 2) 스크립트가 오면 지도를 만든다. 네이버 로고·저작권 표시는 끄지 않는다. 공통 움직임(단추·휠·키보드)을 붙인다.
   const uxRef = useRef<ReturnType<typeof attachNaverUX> | null>(null);
+  /** 지금 자리·범위를 알린다(네이버 지도는 처음 코드로 옮긴 뒤에는 idle 을 안 낼 때가 있어 직접 부른다). */
+  const reportRef = useRef<(() => void) | null>(null);
   const hasHome = Boolean(onHome);
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -259,7 +261,7 @@ export function WebMap({
     const ux = attachNaverUX(maps, map, host, {
       wheel,
       inset: {},
-      home: hasHome ? () => { showKorea(maps, map, host, padRef.current); onHomeRef.current?.(); } : undefined,
+      home: hasHome ? () => { showKorea(maps, map, host, padRef.current); onHomeRef.current?.(); window.setTimeout(() => reportRef.current?.(), 400); } : undefined,
     });
     uxRef.current = ux;
     // 지도가 멈출 때마다 배율·범위를 기억한다(화면 안 핀만 다시 그림, 목록·주소 갱신).
@@ -276,9 +278,11 @@ export function WebMap({
       onViewRef.current?.(next);
     };
     idle = maps.Event.addListener(map, "idle", report);
+    reportRef.current = report;
     setMapReady(map);
     return () => {
       if (idle) maps.Event.removeListener(idle);
+      reportRef.current = null;
       ux.destroy();
       uxRef.current = null;
       markers.forEach(({ marker }) => marker.setMap(null));
@@ -301,17 +305,20 @@ export function WebMap({
     if (!maps || !map) return;
     const current = frameRef.current;
     const pad = padRef.current;
+    // 옮긴 뒤 자리·범위를 알린다(목록·주소·배율별 보기가 바로 따라오게).
+    const timer = window.setTimeout(() => reportRef.current?.(), 350);
     if (current.view) {
       // 정한 자리는 지도 가운데 그대로(주소에 저장한 자리가 새로고침마다 밀리지 않게).
       map.setZoom(current.view.zoom);
       map.setCenter(new maps.LatLng(current.view.lat, current.view.lng));
-      return;
+      return () => window.clearTimeout(timer);
     }
-    if (current.korea || !current.bounds) { if (rootRef.current) showKorea(maps, map, rootRef.current, pad); return; }
+    if (current.korea || !current.bounds) { if (rootRef.current) showKorea(maps, map, rootRef.current, pad); return () => window.clearTimeout(timer); }
     const [s, w, n, e] = current.bounds;
     const edge = 40;
     map.fitBounds(new maps.LatLngBounds(new maps.LatLng(s, w), new maps.LatLng(n, e)), { top: pad.padTop + edge, right: pad.padRight + edge, bottom: pad.padBottom + edge, left: pad.padLeft + edge });
     if (!current.korea && current.maxZoom && map.getZoom() > current.maxZoom) map.setZoom(current.maxZoom);
+    return () => window.clearTimeout(timer);
   }, [maps, mapReady, frame.key]);
 
   // 4) 마커: 배율별 보기 → 화면 안 것만 → 이름표 겹침 숨김 → 바뀐 것만 고쳐 쓰고(setIcon) 남는 마커는 모아 두었다 다시 쓴다.
@@ -385,6 +392,7 @@ export function WebMap({
           map.fitBounds(new maps.LatLngBounds(new maps.LatLng(b[0], b[1]), new maps.LatLng(b[2], b[3])), { top: pad.padTop + 60, right: pad.padRight + 60, bottom: pad.padBottom + 60, left: pad.padLeft + 60 });
           // 시·도 동그라미는 적어도 묶음이 풀리는 배율까지(9), 묶음은 한 단계 더 가까이.
           if (id.startsWith(BUBBLE_PREFIX) && map.getZoom() < 9) map.setZoom(9);
+          window.setTimeout(() => reportRef.current?.(), 400);
         });
         maps.Event.addListener(made, "mouseover", () => { const id = markerIdRef.current.get(made); if (id) setHoverId(id); });
         maps.Event.addListener(made, "mouseout", () => { const id = markerIdRef.current.get(made); setHoverId((prev) => (prev === id ? null : prev)); });

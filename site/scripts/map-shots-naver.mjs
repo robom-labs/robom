@@ -9,6 +9,8 @@ await mkdir(out, { recursive: true });
 const browser = await chromium.launch(process.env.PW_EXECUTABLE_PATH ? { executablePath: process.env.PW_EXECUTABLE_PATH } : {});
 const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
 const page = await context.newPage();
+page.on("pageerror", (error) => console.error("pageerror:", error.message));
+page.on("console", (message) => { if (message.type() === "error" || message.type() === "warning") console.error(`console ${message.type()}:`, message.text().slice(0, 300)); });
 // 여의도 한강공원 둘레(장소가 모인 곳)
 const at = process.env.MAP_AT ?? "37.5285,126.9330";
 const results = [];
