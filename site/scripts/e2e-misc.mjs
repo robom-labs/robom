@@ -1,0 +1,181 @@
+// 장소·프리미엄·고객센터·없는 주소·인터넷 끊김을 실제 정적 결과(dist/static)에서 브라우저로 눌러 본다(s4-misc 담당 쪽 전용).
+// 먼저 `npm run build && node scripts/prerender-static.mjs` 가 돌아 있어야 한다(`npm run test:e2e` 가 함께 돌린다).
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { chromium } from "playwright";
+import { startStaticServer } from "./serve-static.mjs";
+
+const externalBase = process.env.BASE_URL;
+const port = Number(process.env.E2E_MISC_PORT ?? 4194);
+const baseUrl = (externalBase || `http://127.0.0.1:${port}`).replace(/\/$/, "");
+const axeSource = await readFile(new URL("../node_modules/axe-core/axe.min.js", import.meta.url), "utf8");
+
+// 날씨는 빌드 때 받은 기상청 예보 파일(/weather-data/kma/<nx>-<ny>.json)을 읽는다(s4-weather). 시험에서는 정해 둔 예보로 답한다(scripts/e2e.mjs 와 같은 모양).
+const KMA_FILE = /\/weather-data\/kma\/\d+-\d+\.json$/;
+function weatherFixture() {
+  const base = new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10);
+  const next = new Date(Date.now() + 33 * 3_600_000).toISOString().slice(0, 10);
+  const hours = [base, next].flatMap((day) => Array.from({ length: 24 }, (_, hour) => ({
+    time: `${day}T${String(hour).padStart(2, "0")}:00`, hour, temp: 8, feel: 6, humidity: 55, dew: -3,
+    pop: 0, rain: 0, wind: 2, uv: 1, code: 1, pm25: 12, light: hour >= 8 && hour <= 17,
+  })));
+  return { v: 1, provider: "kma", base: `${base}T05:00+09:00`, fetchedAt: Date.now(), grid: { nx: 60, ny: 127 }, hours };
+}
+async function stubWeather(context) {
+  await context.route(KMA_FILE, (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(weatherFixture()) }));
+}
+const noOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
+async function axe(page, name) {
+  await page.addScriptTag({ content: axeSource });
+  const violations = await page.evaluate(async () => (await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa"] } })).violations.map(({ id, nodes }) => ({ id, targets: nodes.slice(0, 5).map((node) => node.target) })));
+  assert.deepEqual(violations, [], `${name} 접근성 위반: ${JSON.stringify(violations)}`);
+}
+async function open(page, path) {
+  const response = await page.goto(`${baseUrl}${path}`, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')].every((link) => link.sheet));
+  await page.waitForFunction(() => { const link = document.querySelector("a[href]"); return Boolean(link) && Object.keys(link).some((key) => key.startsWith("__react")); });
+  return response;
+}
+/** 화면에 보이는 산호색 채움 버튼 수. */
+const visiblePrimaries = (page) => page.evaluate(() => [...document.querySelectorAll(".ui-btn--primary")].filter((node) => { const box = node.getBoundingClientRect(); return box.width > 0 && box.height > 0 && getComputedStyle(node).visibility !== "hidden"; }).length);
+
+const server = externalBase ? null : await startStaticServer({ port });
+const browser = await chromium.launch(process.env.PW_EXECUTABLE_PATH ? { executablePath: process.env.PW_EXECUTABLE_PATH } : {});
+const errors = [];
+
+try {
+  // ── 장소: 넓은 PC(목록 칸 + 지도 + 오른쪽에 뜬 고른 장소 칸) ──
+  {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: "reduce" });
+    await stubWeather(context);
+    const page = await context.newPage();
+    page.on("console", (message) => { if (message.type() === "error") errors.push(`places 1440: ${message.text()}`); });
+    await open(page, "/places/");
+    assert.equal(await page.locator('.pl-region[aria-pressed="true"] b').innerText(), "전국", "동네 고르기 전에는 전국");
+    const paneBox = await page.locator(".pl-pane").boundingBox();
+    assert.ok(paneBox && Math.abs(paneBox.width - 400) <= 2, `목록 칸 400px: ${paneBox?.width}`);
+    await page.locator(".pl-card").first().click();
+    const panel = page.locator(".pl-panel");
+    await panel.waitFor();
+    assert.equal(await panel.locator(".ui-btn--primary").innerText(), "휴대폰으로 보내기");
+    assert.match(await panel.locator('a:has-text("네이버 지도 길찾기")').getAttribute("href"), /^https:\/\/map\.naver\.com\//);
+    assert.match(await panel.innerText(), /후기[\s\S]*아직 없어요/);
+    await page.waitForFunction(() => document.querySelector(".pl-panel .pl-score[data-level]"));
+    const panelBox = await panel.boundingBox();
+    const mapBox = await page.locator(".pl-map").boundingBox();
+    assert.ok(panelBox && mapBox && panelBox.width <= 362 && panelBox.x + panelBox.width <= mapBox.x + mapBox.width && panelBox.y + panelBox.height <= mapBox.y + mapBox.height + 1, "고른 장소 칸은 지도 안 오른쪽");
+    assert.equal(await visiblePrimaries(page), 1, "코랄 하나");
+    await axe(page, "장소 1440 고른 장소");
+    await panel.locator(".pl-panel-close").click();
+    assert.equal(await page.locator(".pl-panel").count(), 0, "✕로 닫기");
+    // 동네를 고르면 그 시·도에서 가까운 순으로 시작한다.
+    await page.evaluate(() => window.localStorage.setItem("robom:region:v1", "부산 해운대구"));
+    await open(page, "/places/");
+    await page.waitForFunction(() => document.querySelector('.pl-region[aria-pressed="true"] b')?.textContent === "부산");
+    assert.ok(await page.locator(".pl-km").first().isVisible(), "가까운 순 거리");
+    assert.equal(await noOverflow(page), true, "장소 1440 가로 스크롤");
+    await context.close();
+  }
+
+  // ── 장소: 태블릿(지도 아래에서 올라온 칸) · 휴대폰(카드 안에 펼침, 휴대폰으로 보내기 없음) ──
+  for (const [width, height] of [[834, 1112], [390, 844]]) {
+    const context = await browser.newContext({ viewport: { width, height }, reducedMotion: "reduce" });
+    await stubWeather(context);
+    const page = await context.newPage();
+    await open(page, "/places/");
+    await page.locator(".pl-card").first().click();
+    if (width >= 768) {
+      await page.locator('.pl-panel[data-variant="sheet"]').waitFor();
+    } else {
+      await page.locator(".pl-inline").waitFor();
+      assert.equal(await page.locator('.pl-inline :text("휴대폰으로 보내기")').count(), 0, "휴대폰에서는 휴대폰으로 보내기 없음");
+      assert.equal(await page.locator('.pl-inline a:has-text("네이버 지도 길찾기")').count(), 1);
+    }
+    assert.equal(await noOverflow(page), true, `장소 ${width} 가로 스크롤`);
+    await axe(page, `장소 ${width} 고른 장소`);
+    await context.close();
+  }
+
+  // ── 프리미엄: 알림 받기 미리 보기(브라우저에만 기억), 휴대폰 아래 고정 ──
+  for (const [width, height] of [[1440, 1000], [390, 844]]) {
+    const context = await browser.newContext({ viewport: { width, height }, reducedMotion: "reduce" });
+    const page = await context.newPage();
+    page.on("console", (message) => { if (message.type() === "error") errors.push(`premium ${width}: ${message.text()}`); });
+    await open(page, "/premium/");
+    assert.equal(await visiblePrimaries(page), 1, `프리미엄 ${width}: 보이는 코랄 하나`);
+    const toggle = page.locator(".pm-notify:visible").first();
+    assert.equal(await toggle.getAttribute("aria-pressed"), "false");
+    await toggle.click();
+    assert.equal(await toggle.getAttribute("aria-pressed"), "true");
+    assert.equal(await page.evaluate(() => window.localStorage.getItem("robom:premium-notify:v1")), "1");
+    await open(page, "/premium/");
+    await page.waitForFunction(() => document.querySelector(".pm-notify:not([hidden])")?.getAttribute("aria-pressed") === "true");
+    if (width < 768) {
+      const dock = await page.locator(".pm-dock").boundingBox();
+      assert.ok(dock && dock.y + dock.height <= height, "휴대폰 아래 고정 버튼이 화면 안");
+    }
+    // 값 한 줄은 첫 화면 안.
+    const line = await page.locator(".pm-line").boundingBox();
+    assert.ok(line && line.y < (width < 768 ? 900 : 900), `값 한 줄 위치 ${line?.y}`);
+    assert.equal(await noOverflow(page), true, `프리미엄 ${width} 가로 스크롤`);
+    await axe(page, `프리미엄 ${width}`);
+    await context.close();
+  }
+
+  // ── 고객센터: 찾기 0개 → 이렇게 찾아볼까요, 문의하기 창(메일 주소 + 복사) ──
+  {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
+    const page = await context.newPage();
+    await open(page, "/help/");
+    await page.locator(".hp-kws button", { hasText: "워치" }).first().click();
+    await page.waitForFunction(() => /‘워치’ 질문 [1-9]/.test(document.querySelector(".hp-list-title")?.textContent ?? ""));
+    await page.locator(".hp-search-box input").fill("zzz없는말");
+    await page.locator(".hp-none").waitFor();
+    assert.match(await page.locator(".hp-none").innerText(), /이렇게 찾아볼까요/);
+    await page.locator('.ui-head-actions button:has-text("문의하기")').click();
+    const dialog = page.locator("dialog[open]");
+    await dialog.waitFor();
+    assert.match(await dialog.innerText(), /hello\.robom@gmail\.com/);
+    assert.equal(await dialog.locator('button:has-text("주소 복사")').count(), 1);
+    await axe(page, "고객센터 문의하기 창");
+    await dialog.locator('button[aria-label="닫기"]').click();
+    assert.equal(await noOverflow(page), true);
+    await context.close();
+  }
+
+  // ── 없는 주소: 찾기 버튼이 진짜 찾기를 연다 ──
+  if (!externalBase || process.env.E2E_CHECK_404 === "1") {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const page = await context.newPage();
+    const response = await page.goto(`${baseUrl}/zzz-misc-nope/`, { waitUntil: "domcontentloaded" });
+    assert.equal(response?.status(), 404);
+    await page.waitForFunction(() => { const link = document.querySelector("a[href]"); return Boolean(link) && Object.keys(link).some((key) => key.startsWith("__react")); });
+    assert.equal(await page.locator('main a[href="/today/"]').isVisible(), true, "오늘로 가기");
+    await page.locator(".nf-search").click();
+    await page.locator("dialog.sh-palette input").waitFor({ state: "visible" });
+    await page.keyboard.press("Escape");
+    assert.equal(await noOverflow(page), true);
+    await axe(page, "404 390");
+    await context.close();
+  }
+
+  // ── 인터넷 끊김: 위 막대 아래 띠, 다시 연결되면 사라짐 ──
+  {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    await stubWeather(context);
+    const page = await context.newPage();
+    await open(page, "/places/");
+    await context.setOffline(true);
+    await page.locator(".st-offline").waitFor();
+    assert.match(await page.locator(".st-offline").innerText(), /인터넷이 끊겼어요[\s\S]*받은 내용/);
+    await context.setOffline(false);
+    await page.locator(".st-offline").waitFor({ state: "detached" });
+    await context.close();
+  }
+
+  assert.deepEqual(errors, [], "console errors");
+  console.log("misc e2e: 장소(1440·834·390) · 프리미엄(1440·390) · 고객센터 · 404 · 인터넷 끊김 — 통과");
+} finally {
+  await browser.close();
+  server?.close();
+}

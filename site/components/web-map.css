@@ -7,3 +7,6 @@
 .wmap-marker:hover { background: #d93d22; }
 .wmap-marker--count { display: grid; place-items: center; width: 28px; height: 28px; color: #fff; font-family: var(--font-num, "Arial Narrow", sans-serif); font-size: 14px; font-style: italic; font-weight: 700; line-height: 1; }
 .wmap-marker--on { width: 30px; height: 30px; border-width: 3px; background: #f35f46; box-shadow: 0 0 0 4px rgba(243, 95, 70, .25), 0 2px 8px rgba(29, 48, 71, .35); }
+.wmap-marker--glyph { display: grid; place-items: center; width: 24px; height: 24px; }
+.wmap-marker--glyph.wmap-marker--on { width: 30px; height: 30px; }
+.wmap-marker svg { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }

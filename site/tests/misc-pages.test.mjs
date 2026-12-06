@@ -1,0 +1,124 @@
+// 장소·프리미엄·고객센터·환불·계정 지우기·없는 주소 쪽의 렌더 결과를 검증한다(s4-misc 담당 쪽 전용 시험).
+// 먼저 `npm run build` 가 돌아 있어야 한다(`npm test` 가 빌드를 함께 돌린다).
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+
+const workerPath = (path) => (path === "/" ? "/" : path.replace(/\/$/, ""));
+const workerUrl = new URL("../dist/server/index.js", import.meta.url);
+workerUrl.searchParams.set("test", `misc-${process.pid}-${Date.now()}`);
+const workerModule = import(workerUrl.href);
+
+async function render(routePath) {
+  const { default: worker } = await workerModule;
+  return worker.fetch(
+    new Request(`https://robom.kr${workerPath(routePath)}`, { headers: { accept: "text/html" } }),
+    { ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } },
+    { waitUntil() {}, passThroughOnException() {} },
+  );
+}
+const visibleHtml = (html) => html.replace(/<script(?![^>]*type="application\/ld\+json")[^>]*>[\s\S]*?<\/script>/g, "");
+const page = async (path) => visibleHtml(await (await render(path)).text());
+const count = (html, needle) => html.split(needle).length - 1;
+/** 산호색 주 버튼(채움) 수. 휴대폰 아래 고정 버튼은 같은 행동의 반복이라 따로 센다. */
+const primaries = (html) => count(html, "ui-btn--primary");
+
+const SIDO_ORDER = ["서울", "부산", "대구", "인천", "대전", "울산", "세종", "경기", "강원", "충북", "충남", "전북", "전남광주", "경북", "경남", "제주"];
+/** 명사형 말투(§15-2): 늘인 설명 문장 금지. */
+const WORDY = [/입니다/, /할 수 있어요/, /볼 수 있어요/, /해 드려요/, /알려 드려요/];
+const FORBIDDEN = ["1월 오픈", "1월 1일", "12월 31일", "1월 31일", "맛보기", "가오픈", "곧 열려요", "열리면 알림", "무료 체험", "7일 무료", "월 9,900원"];
+
+test("장소: 지역 바로가기는 전국 + 16개 시·도 행정 순서, 코랄 버튼 없이 시작, 후기는 아직 없다고 적는다", async () => {
+  const html = await page("/places/");
+  assert.match(html, /<h1[^>]*>좋은 장소<\/h1>/);
+  assert.ok(!html.includes("달리기 좋은 곳"), "옛 제목 없음");
+  const strip = html.slice(html.indexOf('aria-label="지역 바로가기"'));
+  const names = [...strip.matchAll(/<button[^>]*class="pl-region"[^>]*><b>([^<]+)<\/b>/g)].map((match) => match[1]).slice(0, 17);
+  assert.deepEqual(names, ["전국", ...SIDO_ORDER]);
+  assert.ok(html.includes("후기·별점 준비 중"), "후기 없음 표시");
+  // 동네를 고르기 전(서버 렌더)에는 서울을 기본값으로 쓰지 않는다: 전국에서 시작하고 거리 숫자를 찍지 않는다.
+  assert.match(html, /aria-pressed="true"[^>]*><b>전국<\/b>/);
+  assert.equal(count(html, 'class="pl-km"'), 0, "동네 고르기 전 거리 없음");
+  assert.equal(primaries(html), 0, "고른 장소 칸 전에는 코랄 없음");
+  assert.ok(!/별점 \d|후기 \d+개|★/.test(html), "지어낸 별점·후기 수 없음");
+});
+
+test("시·도별 장소 쪽: 맨 위 지역 바로가기(전국 + 16), 지금 지역 표시, 후기 없음", async () => {
+  const html = await page("/places/busan/");
+  const strip = html.slice(html.indexOf('aria-label="지역 바로가기"'));
+  const names = [...strip.matchAll(/class="pl-region"[^>]*><b>([^<]+)<\/b>/g)].map((match) => match[1]).slice(0, 17);
+  assert.deepEqual(names, ["전국", ...SIDO_ORDER]);
+  assert.match(strip, /href="\/places\/busan\/"[^>]*aria-current="page"/);
+  assert.ok(html.includes("후기·별점 준비 중"));
+  assert.match(html, /<h1[^>]*>부산 좋은 장소<\/h1>/);
+  assert.match(html, /href="\/places\/jeonnam-gwangju\/"/);
+});
+
+test("프리미엄: 사전 체험 문구·승인된 값·표·값 카드·환불·코랄 하나", async () => {
+  const html = await page("/premium/");
+  for (const text of ["프리미엄 사전 체험 이벤트 · 곧 정식 오픈 예정", "돈은 받지 않아요", "오픈하면 알림 받기", "사전 체험 · 남은 개수", "무료 · 사전 체험 · 프리미엄", "정식 오픈 뒤", "오픈하면 내는 값", "세 가지 모두 같은 기능", "크루방 운영 2개 · 톡방 10개", "창립 러너 평생", "첫 1,000명, 그 뒤 129,000원", "전액 환불", "앱에서 프리미엄 보기", "자주 묻는 질문"]) assert.ok(html.includes(text), `premium: ${text}`);
+  // 히어로 값 한 줄: 연·월.
+  assert.match(html, /오픈하면 <b>연 <span class="num">59,900<\/span>원<\/b>/);
+  assert.match(html, /월 <span class="num">11,900<\/span>원/);
+  assert.match(html, /<span class="num">99,000<\/span>원/);
+  // 연·월은 같은 카드 모양(같은 클래스), 평생은 얇은 띠.
+  assert.equal(count(html, 'class="pm-price"'), 2, "연·월 카드 2장");
+  assert.equal(count(html, 'class="pm-life"'), 1, "평생 띠 1개");
+  // 표 15줄, 머리 무료 / 사전 체험 / 프리미엄.
+  const table = html.slice(html.indexOf('pm-taste-scroll'));
+  assert.equal(count(table.slice(0, table.indexOf("</table>")), '<th scope="row">'), 16);
+  assert.match(table, /<th scope="row">크루방 운영<\/th><td>1개<\/td><td class="pm-tcol">1개<\/td><td>2개<\/td>/);
+  // 코랄 채움: 머리줄 1 + 휴대폰 아래 고정 1(같은 행동 반복).
+  assert.equal(primaries(html), 2);
+  for (const word of FORBIDDEN) assert.ok(!html.includes(word), `premium: ${word}`);
+  assert.doesNotMatch(html, /D-\d/);
+});
+
+test("고객센터: 찾기·많이 찾는 말·분류·문의하기(메일 주소), 코랄 하나", async () => {
+  const html = await page("/help/");
+  for (const word of ["환불", "워치", "해지", "플랜", "톡방", "탈퇴"]) assert.match(html, new RegExp(`aria-pressed="false"[^>]*>${word}<`), `많이 찾는 말 ${word}`);
+  for (const cat of ["많이 찾는", "전체", "계정·로그인", "기록·기기 연결", "훈련·플랜", "프리미엄·결제", "환불", "대회·장소", "모임·신고"]) assert.ok(html.includes(`<span>${cat}</span>`), `분류 ${cat}`);
+  assert.ok(html.includes("hello.robom@gmail.com"));
+  assert.ok(html.includes("답을 못 찾았나요?"));
+  // 모임 안전(§15-5) 질문이 모임·신고 분류에 있다.
+  const faq = await readFile(new URL("../app/help/faq.ts", import.meta.url), "utf8");
+  for (const text of ["1:1 대화가 있나요?", "만 19세 이상", "3명 모이면 열림", "자동 가림", "경고 → 1일 → 3일 → 7일 → 30일 → 영구"]) assert.ok(faq.includes(text), `모임 안전: ${text}`);
+  assert.equal(primaries(html), 1, "코랄 문의하기 하나");
+  for (const word of FORBIDDEN) assert.ok(!html.includes(word), `help: ${word}`);
+});
+
+test("환불·계정 지우기: 짧은 안내 + 최종 문구 검토 중", async () => {
+  const refund = await page("/refund/");
+  for (const text of ["7일", "전액 환불", "최종 문구 검토 중"]) assert.ok(refund.includes(text), `refund: ${text}`);
+  const remove = await page("/account/delete/");
+  for (const text of ["계정 지우기", "최종 문구 검토 중", "30일", "hello.robom@gmail.com"]) assert.ok(remove.includes(text), `account/delete: ${text}`);
+});
+
+test("없는 주소: 찾기, 뒤로, 오늘로 가기(코랄), 대회", async () => {
+  const response = await render("/zzz-misc-nope");
+  assert.equal(response.status, 404);
+  const html = visibleHtml(await response.text());
+  assert.ok(html.includes("길을 잘못 들었어요"));
+  assert.ok(html.includes("대회·장소·훈련 찾기"), "찾기");
+  assert.ok(html.includes(">뒤로<"), "뒤로");
+  assert.match(html, /<a href="\/today\/" class="ui-btn ui-btn--primary ui-btn--lg"/);
+  assert.match(html, /href="\/races\/"/);
+});
+
+test("명사형 말투: 담당 쪽에 늘인 설명 문장이 없다", async () => {
+  for (const path of ["/places/", "/places/busan/", "/premium/", "/help/", "/refund/", "/account/delete/"]) {
+    const full = await page(path);
+    // 틀(메뉴·바닥글)은 다른 담당 몫이라 본문(main)만 본다.
+    const html = full.slice(full.indexOf("<main"), full.indexOf("</main>")).replace(/<[^>]+>/g, " ");
+    for (const pattern of WORDY) assert.doesNotMatch(html, pattern, `${path}: ${pattern}`);
+  }
+});
+
+test("상태 부품: 오류 쪽·인터넷 끊김 띠가 있고, 서비스워커는 여전히 스스로 지운다(오프라인 쪽 없음)", async () => {
+  const error = await readFile(new URL("../app/error.tsx", import.meta.url), "utf8");
+  assert.match(error, /다시 시도/);
+  const band = await readFile(new URL("../components/states/States.tsx", import.meta.url), "utf8");
+  assert.match(band, /인터넷이 끊겼어요/);
+  const sw = await readFile(new URL("../public/sw.js", import.meta.url), "utf8");
+  assert.match(sw, /registration\.unregister\(\)/, "PWA 캐시가 없어 오프라인 쪽을 따로 두지 않는다");
+});
