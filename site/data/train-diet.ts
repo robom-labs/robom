@@ -1,6 +1,7 @@
 // 훈련 › 식단 탭 자료(보드 PcTrain 식단·Diet). 미리 보기 러너 피리의 롱런 날 하루.
 // 열량은 흔한 1인분 기준 어림값이라 "약"을 붙여 보여 준다. 회복 기준은 체중에서 계산한다(아래 출처 주석).
-import { previewRunner } from "./preview-runner";
+import { previewRunner, previewWeek } from "./preview-runner";
+import type { PreviewClock } from "../lib/preview-clock";
 
 /** 미리 보기 러너의 체중(보드 예시 "52kg 기준"). */
 export const DIET_WEIGHT_KG = 52;
@@ -27,8 +28,8 @@ export const LONG_RUN_DAY = {
   ] as Meal[],
 };
 
-/** 이번 주 식단 흐름: 플랜의 훈련에 맞춰 무엇을 챙길지. */
-export const WEEK_FOCUS = previewRunner.week.map((day) => {
+/** 이번 주 식단 흐름: 플랜의 훈련에 맞춰 무엇을 챙길지. 요일 이름은 미리 보기 시계로 민 날짜(previewWeek). */
+export const weekFocus = (clock: PreviewClock) => previewWeek(clock).map((day) => {
   const t = day.title;
   const focus = /헬스/.test(t) ? "단백질" : /롱런/.test(t) ? "탄수 많이" : /템포|인터벌|반복/.test(t) ? "탄수 더" : /회복/.test(t) ? "회복" : /쉼/.test(t) ? "평소" : "평소";
   return { day: day.day, title: t, short: t.replace(/(이지|템포|회복)런/, "$1").replace(/(\d+)분$/, "$1"), focus, today: day.state === "today" };

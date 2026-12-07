@@ -3,12 +3,16 @@
 // 가입 질문과 같은 답을 쓴다(data/me-goals.ts). 창 안 주 버튼은 "저장" 하나.
 import { useState } from "react";
 import { Modal, toast } from "@/components/ui";
-import { GOAL_OPTIONS, GOAL_USES, LEVEL_OPTIONS, MAX_DAYS, MAX_GOALS, MIN_DAYS, WEEKDAYS, daysLabel, goalsLabel, goalsValid, levelLabel, sameGoals, type GoalAnswers, type GoalKey } from "@/data/me-goals";
+import { GOAL_OPTIONS, GOAL_USES, LEVEL_OPTIONS, MAX_DAYS, MAX_GOALS, MIN_DAYS, PREVIEW_ANSWERS, WEEKDAYS, daysLabel, goalsLabel, goalsValid, levelLabel, sameGoals, type GoalAnswers, type GoalKey } from "@/data/me-goals";
+import { usePreviewClock } from "@/lib/use-preview-clock";
 import { saveGoals, useGoalBackendForSession, useGoals } from "./goal-store";
 
 export function MyGoals() {
   useGoalBackendForSession();
-  const answers = useGoals();
+  // 저장한 답이 없으면 예시 러너의 가입 답 — 요일은 미리 보기 시계로 민 요일(플랜 달력과 같은 요일).
+  const stored = useGoals();
+  const shift = usePreviewClock().offset % 7;
+  const answers = stored === PREVIEW_ANSWERS && shift ? { ...stored, days: stored.days.map((day) => (day + shift) % 7).sort((a, b) => a - b) } : stored;
   const [draft, setDraft] = useState<GoalAnswers | null>(null);
   const [state, setState] = useState<"idle" | "saving" | "error">("idle");
   const [open, setOpen] = useState(false);

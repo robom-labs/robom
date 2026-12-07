@@ -4,7 +4,8 @@
 import { useSyncExternalStore } from "react";
 // 분석 화면 모양은 이 모듈 하나에서만 부른다(여러 곳에서 부르면 CSS 만 든 빈 조각이 생겨 빌드가 없는 파일을 가리킨다).
 import "./insights.css";
-import { insightsPreview } from "@/data/insights-preview";
+import { insightsPreview, insightsPreviewFor } from "@/data/insights-preview";
+import { usePreviewClock } from "@/lib/use-preview-clock";
 import { buildInsights, type Insights } from "@/lib/insights/build";
 import type { InsightsSource } from "@/lib/insights/types";
 import { TASTE_LIMIT } from "@/lib/site";
@@ -29,11 +30,23 @@ function subscribeSource(onChange: () => void) {
   window.addEventListener(SOURCE_EVENT, onChange);
   return () => window.removeEventListener(SOURCE_EVENT, onChange);
 }
+// 예시 러너 자료면 날짜를 미리 보기 시계(lib/preview-clock)로 민다(서버 렌더·첫 하이드레이션은 이야기 날짜 그대로).
+const shiftedBuilt = new Map<number, Insights>();
+function previewBuilt(offset: number) {
+  let hit = shiftedBuilt.get(offset);
+  if (!hit) { hit = buildInsights(insightsPreviewFor(offset)); shiftedBuilt.set(offset, hit); }
+  return hit;
+}
 export function useInsights(): Insights {
-  return useSyncExternalStore(subscribeSource, snapshot, serverSnapshot);
+  const base = useSyncExternalStore(subscribeSource, snapshot, serverSnapshot);
+  const raw = useSyncExternalStore(subscribeSource, getInsightsSource, () => insightsPreview);
+  const offset = usePreviewClock().offset;
+  return raw === insightsPreview && offset ? previewBuilt(offset) : base;
 }
 export function useInsightsSource(): InsightsSource {
-  return useSyncExternalStore(subscribeSource, getInsightsSource, () => insightsPreview);
+  const raw = useSyncExternalStore(subscribeSource, getInsightsSource, () => insightsPreview);
+  const offset = usePreviewClock().offset;
+  return raw === insightsPreview ? insightsPreviewFor(offset) : raw;
 }
 
 // ── 사전 체험(분석 칸 3개까지, 이 브라우저에 기억) ──

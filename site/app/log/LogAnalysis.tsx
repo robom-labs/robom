@@ -6,7 +6,8 @@ import { useState } from "react";
 import { IconChevronRight } from "@/components/icons";
 import { InsightsAnalysis, ShoeSignalLine } from "@/components/insights/AnalysisCards";
 import { A, PremiumChip } from "@/components/ui";
-import { DAILY_KM, LOG_RUNS, RUN_TYPES, SHOES, TODAY_DAY, clock, dayOf, monthDayOf, shortDate, toSec, weekdayOf, type RunType } from "@/data/log";
+import { DAILY_KM, LOG_RUNS, RUN_TYPES, SHOES, TODAY_DAY, clock, dayOf, logView, toSec, weekdayOf, type RunType } from "@/data/log";
+import { usePreviewClock } from "@/lib/use-preview-clock";
 import { previewRunner } from "@/data/preview-runner";
 
 const FIRST_MONDAY = dayOf("2026-09-14");
@@ -25,7 +26,11 @@ const WEEK_LIST: Week[] = Array.from({ length: WEEKS }, (_, index) => {
   return { index, monday, km: days.reduce((s, v) => s + v, 0), runs: days.filter((v) => v > 0).length, sec: runs.reduce((s, r) => s + toSec(r.time), 0), locked: index < WEEKS - FREE_WEEKS, now: monday === THIS_MONDAY };
 });
 const AVG4 = WEEK_LIST.filter((w) => !w.locked && !w.now).reduce((s, w) => s + w.km, 0) / 4;
-const md = (day: number) => { const [m, d] = monthDayOf(day); return `${m}.${d}`; };
+// 주·점 자리는 이야기 날짜(플랜 주)로 계산하고, 글자만 미리 보기 시계로 민 날짜를 쓴다(useLabels).
+const useLabels = () => {
+  const L = logView(usePreviewClock());
+  return { md: (day: number) => { const [m, d] = L.monthDayOf(day); return `${m}.${d}`; }, shortDate: L.shortDate };
+};
 
 // 페이스 흐름: 11월 2일 주 ~ 오늘
 const X0 = dayOf("2026-11-02");
@@ -37,6 +42,7 @@ const py = (sec: number) => 6 + ((sec - P_FAST) / (P_SLOW - P_FAST)) * 82;
 const TYPE_ORDER: RunType[] = ["easy", "tempo", "long", "recovery", "test"];
 
 export function LogAnalysis({ selectedId, onSelect }: { selectedId: string; onSelect: (id: string) => void }) {
+  const { md, shortDate } = useLabels();
   const [weekIndex, setWeekIndex] = useState(WEEKS - 1);
   const week = WEEK_LIST[weekIndex];
   const runs = LOG_RUNS;

@@ -10,6 +10,7 @@ import { chromium, webkit } from "playwright";
 import { checkRaceDetail } from "./e2e-race-detail.mjs";
 import { startStaticServer } from "./serve-static.mjs";
 import { legacyHiddenRoutes, legacyRoutes, placeRoutes, previewRoutes, publicRoutes } from "./site-routes.mjs";
+import { pinPreviewDay } from "./e2e-preview-day.mjs";
 
 const browserName = process.env.BROWSER === "webkit" ? "webkit" : "chromium";
 const browserType = browserName === "webkit" ? webkit : chromium;
@@ -70,6 +71,7 @@ const server = externalBase ? null : await startStaticServer({ port });
 await mkdir(outputDir, { recursive: true });
 // 브라우저 리비전이 고정 설치본과 다른 샌드박스에서는 PW_EXECUTABLE_PATH로 실행 파일을 지정한다(CI는 미설정).
 const browser = await browserType.launch(process.env.PW_EXECUTABLE_PATH ? { executablePath: process.env.PW_EXECUTABLE_PATH } : {});
+pinPreviewDay(browser);
 const results = [];
 
 try {

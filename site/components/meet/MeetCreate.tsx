@@ -4,10 +4,11 @@
 // 로그인 회원(live): 거점은 로봄 "좋은 장소"(data/places.json, 서버 meet_places 씨앗과 같은 id)에서 고름 — 네이버 장소 검색 없음(§16-2).
 // 목록에 없으면 "장소 추가 요청"(request_meet_place, 운영자 확인 뒤 알림) — 지도에서 핀을 움직여 자리를 고름(PinPicker). 지도 표시는 네이버 지도 그대로.
 const CHIP_MAX = 8;
+import { usePreviewClock } from "@/lib/use-preview-clock";
 import { useState } from "react";
 import { Modal, buttonClass } from "@/components/ui";
 import {
-  DATE_TILES, DISTANCE_CHOICES, MEET_PLACE_CHOICES, MEET_RULES, PACE_CHOICES, TIME_CHOICES, clockWord, whenOf, type Meet,
+  DISTANCE_CHOICES, MEET_PLACE_CHOICES, MEET_RULES, PACE_CHOICES, TIME_CHOICES, clockWord, meetPreview, whenOf, type Meet,
 } from "@/data/meet-preview";
 import { PLACES } from "@/data/places";
 import { maskContacts } from "@/data/meet-mask";
@@ -74,7 +75,9 @@ export function MeetCreate({ open, onClose, onCreate, temp, live }: { open: bool
     setReqOpen(false);
   };
   const [liveTiles] = useState(() => (live ? realTiles() : null));
-  const tiles: Tile[] = liveTiles ?? DATE_TILES;
+  // 미리 보기 날짜 타일은 미리 보기 시계의 오늘부터 14일(meetPreview).
+  const previewTiles = meetPreview(usePreviewClock()).DATE_TILES;
+  const tiles: Tile[] = liveTiles ?? previewTiles;
   const choice = choices[Math.min(placeIdx, Math.max(0, choices.length - 1))];
   const place = choice?.place;
   const tile = tiles[dateIdx];

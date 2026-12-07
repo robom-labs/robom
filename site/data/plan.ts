@@ -1,17 +1,21 @@
 // 플랜 화면 미리 보기 자료: 예시 러너 피리의 "10K 50분 깨기" 10주 플랜(디자인 보드 PcPlan 과 같은 숫자).
 // 진짜 회원 자료가 아니다. 새 앱이 나오면 로그인한 사람의 플랜으로 바뀐다. 이름·주차·내 대회는 preview-runner 를 따른다.
-import type { GoalKey } from "./plan-maker";
+import { addDays, makePlan, nextMonday, weekdayIndex, type GoalKey, type PhaseKey } from "./plan-maker";
 import { previewRunner } from "./preview-runner";
-import { PREVIEW_DAY, PREVIEW_TODAY } from "../lib/preview-clock";
+import { PREVIEW_ANCHOR, type PreviewClock, type Weekday } from "../lib/preview-clock";
+import { daysUntil } from "../lib/dates";
 
+/** 진짜 요일 이름(월 = 0). 맞춤 플랜 만들기의 요일 고르기처럼 달력 요일에 쓴다. */
 export const DAY_NAMES = ["월", "화", "수", "목", "금", "토", "일"] as const;
 
-/** 미리 보기의 오늘(lib/preview-clock 하나의 시계, 12월 6일 일요일). 날짜에 따라 화면이 흔들리지 않게 고정한다. */
-export const PLAN_TODAY = PREVIEW_TODAY;
-/** 오늘의 요일 번호(월 = 0). */
-export const PLAN_TODAY_DAY = PREVIEW_DAY.dow;
-/** 1주차 월요일. */
+// 플랜 자료의 날짜는 이야기 날짜(lib/preview-clock 의 PREVIEW_ANCHOR = 12/6 기준)다. 주·칸 번호(4주차 7번째 날 = 오늘)는 날짜와 상관없이
+// 늘 같고, 화면의 날짜·요일 이름은 미리 보기 시계로 민다(planDayNames · planDate).
+/** 미리 보기의 오늘(이야기 날짜). */
+export const PLAN_TODAY = PREVIEW_ANCHOR;
+/** 1주차 첫날(이야기 날짜, 이야기 속 월요일). */
 export const PLAN_START = "2026-11-09";
+/** 오늘이 플랜 주의 몇 번째 날인지(0 = 주 첫날). 늘 6(주 마지막 날 롱런). */
+export const PLAN_TODAY_DAY = daysUntil(PLAN_TODAY, PLAN_START) % 7;
 export const PLAN_WEEKS = previewRunner.plan.weeks;
 export const PLAN_NOW_WEEK = previewRunner.plan.week;
 
@@ -154,10 +158,10 @@ export function segmentsOf(session: PlanSession): { bar: { tone: SegTone; second
   return { bar, rows };
 }
 
-/** 오른쪽 위 진행 중 플랜 카드(최대 3장). */
+/** 오른쪽 위 진행 중 플랜 카드(최대 3장). 날짜가 든 글(달리는 요일·기간)은 planRunMeta(clock), 대회 맞춤은 racePlanFor(clock). */
 export const ACTIVE_PLANS = {
-  run: { key: "run", tag: "10K", tagGroup: "10k", kind: "기록 깨기 · 중급", name: previewRunner.plan.name, meta: `로봄 기본 · 화·목·토·일 · 11/9 → 1/17`, goal: "목표 49:59" },
-  race: { key: "race", tag: "하프", tagGroup: "half", kind: "대회 맞춤", name: "안중근 하프 준비", start: "2027-01-18", weeks: 7 },
+  run: { key: "run", tag: "10K", tagGroup: "10k", kind: "기록 깨기 · 중급", name: previewRunner.plan.name, goal: "목표 49:59" },
+  race: { key: "race", tag: "하프", tagGroup: "half", kind: "대회 맞춤", name: "안중근 하프 준비" },
   gym: { key: "gym", tag: "헬스", kind: "초급–중급", name: previewRunner.strengthProgram.name, meta: "주 2회 · 월 A · 화 B · 25분", done: 6, total: 12 },
 } as const;
 export type ActiveKey = keyof typeof ACTIVE_PLANS;
@@ -193,8 +197,82 @@ const GYM_ROWS: [string, number, number, number, number, number][] = [
 export const GYM_GALLERY: readonly GymPlan[] = GYM_ROWS.map(([name, weeks, perWeek, minutes, min, max], index) => ({ name, weeks, perWeek, minutes, min, max, free: index < 6 }));
 export const RECOMMENDED = ["5K 첫 완주", "10K 60분 깨기", "10K 50분 깨기", "하프 2시간 깨기", "하프 1:55 깨기", "풀 첫 완주", "풀 서브 4"] as const;
 
-/** 예시 러너의 가입 답(질문 3개, MASTER_PLAN §15-3): 목표 기록·대회 · 실력 중급(10K 52:10) · 화·목·토·일. 미리 보기 값. */
+/** 예시 러너의 가입 답(질문 3개, MASTER_PLAN §15-3): 목표 기록·대회 · 실력 중급(10K 52:10) · 이야기 날짜로 화·목·토·일(플랜 주의 1·3·5·6번째 날).
+ *  화면의 요일은 previewAnswers(clock)으로 민다. */
 export const PREVIEW_ANSWERS: { goals: GoalKey[]; level: number; weekdays: number[] } = { goals: ["record", "race"], level: MY_LEVEL, weekdays: [1, 3, 5, 6] };
+
+// ── 미리 보기 시계로 민 날짜·요일 ──
+const shortMd = (iso: string) => `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}`;
+/** 플랜 주 칸(0 = 주 첫날)의 화면 요일 이름. 오늘이 12/6 이면 월~일, 12/7 이면 화~월. */
+export const planDayNames = (clock: PreviewClock): readonly Weekday[] => Array.from({ length: 7 }, (_, day) => clock.weekdayOf(addDays(PLAN_START, day)));
+/** 플랜 week 주 day 칸의 화면 날짜. */
+export const planDate = (clock: PreviewClock, week: number, day: number) => clock.at(addDays(PLAN_START, (week - 1) * 7 + day));
+/** 가입 답의 요일(월 = 0)을 화면 요일로 민 것. */
+export function previewAnswers(clock: PreviewClock) {
+  const shift = ((clock.offset % 7) + 7) % 7;
+  return { ...PREVIEW_ANSWERS, weekdays: PREVIEW_ANSWERS.weekdays.map((day) => (day + shift) % 7).sort((a, b) => a - b) };
+}
+/** "로봄 기본 · 화·목·토·일 · 11/9 → 1/17" */
+export function planRunMeta(clock: PreviewClock) {
+  const names = planDayNames(clock);
+  const days = PREVIEW_ANSWERS.weekdays.map((day) => names[day]).join("·");
+  return `로봄 기본 · ${days} · ${shortMd(planDate(clock, 1, 0))} → ${shortMd(planDate(clock, PLAN_WEEKS, 6))}`;
+}
+
+/** 하프 맞춤 플랜이 되는 가장 짧은 주(맞춤 플랜 만들기와 같은 규칙). */
+const RACE_MIN_WEEKS = 6;
+
+export type RacePrepWeek = { n: number; start: string; phase: PhaseKey; km: number; key: string };
+export type RacePrep = { start: string; end: string; perWeek: number; weeks: RacePrepWeek[] };
+
+/** 대회까지 6주보다 짧을 때의 짧은 플랜(날 세우기 → 줄이기). 끝에서 셈: 대회 주 · 1주 전 · 2주 전 … */
+const SHORT_WEEKS: readonly Omit<RacePrepWeek, "n" | "start">[] = [
+  { phase: "taper", km: 16, key: "가볍게 2번 · 대회 하프" },
+  { phase: "taper", km: 22, key: "대회 페이스 4km · 롱런 12km" },
+  { phase: "race", km: 28, key: "대회 페이스 6km · 롱런 15km" },
+  { phase: "race", km: 30, key: "템포런 25분 · 롱런 16km" },
+  { phase: "speed", km: 28, key: "인터벌 1km × 5 · 롱런 14km" },
+];
+function shortPrep(start: string, weeks: number, raceDate: string, perWeek: number): RacePrep {
+  return {
+    start,
+    end: raceDate,
+    perWeek,
+    weeks: Array.from({ length: weeks }, (_, index) => ({ n: index + 1, start: addDays(start, index * 7), ...SHORT_WEEKS[weeks - 1 - index] })),
+  };
+}
+
+/** 대회 맞춤(안중근 하프 준비). 대회 날짜는 진짜 날짜라 밀지 않는다.
+ *  · 10K 플랜이 끝난 다음 월요일부터 대회까지 6주 이상이면 그 플랜(mode "after10k", 12/6 = 1/18부터 7주).
+ *  · 아니면 "지금 바꾸면 N주 하프 플랜": 오는 월요일부터 대회까지(mode "now"). 6주 이상이면 맞춤 플랜 만들기와 같은 플랜,
+ *    6주 아래(1~5주)는 날 세우기·줄이기 짧은 플랜이라 대회 전까지 늘 플랜이 있다. 대회 주에는 그 주 월요일부터.
+ *  · 대회가 지나면 끝남(플랜 없음). 10K 플랜(오늘 = 4주차)은 그대로다. */
+export function racePlanFor(clock: PreviewClock) {
+  const race = previewRunner.myRace;
+  const left = clock.daysUntil(race.date);
+  const raceMonday = addDays(race.date, -weekdayIndex(race.date));
+  const weeksFrom = (start: string) => Math.max(0, Math.floor(daysUntil(raceMonday, start) / 7) + 1);
+  const weekdays = previewAnswers(clock).weekdays;
+  const made = (today: string) => {
+    const plan = makePlan({ dist: "하프", goal: 6900, mode: "race", raceDate: race.date, weeks: RACE_MIN_WEEKS, weekdays, goals: PREVIEW_ANSWERS.goals, level: 2, recent10k: 3130, today });
+    return plan.ok ? { start: plan.start, end: plan.end, perWeek: plan.perWeek, weeks: plan.weeks.map(({ n, start, phase, km, key }) => ({ n, start, phase, km, key })) } : null;
+  };
+  if (left < 0) return { mode: "ended" as const, label: "대회 끝남", start: race.date, weeks: 0, left, ended: true, plan: null };
+  const tenKEnd = planDate(clock, PLAN_WEEKS, 6);
+  const after = nextMonday(tenKEnd);
+  const afterWeeks = weeksFrom(after);
+  if (afterWeeks >= RACE_MIN_WEEKS) {
+    const plan = made(tenKEnd);
+    if (plan) return { mode: "after10k" as const, label: `10K 플랜 뒤 ${plan.weeks.length}주`, start: plan.start, weeks: plan.weeks.length, left, ended: false, plan };
+  }
+  // 지금 바꾸면: 오는 월요일(대회 주면 그 주 월요일)부터
+  const coming = nextMonday(clock.today);
+  const start = coming > raceMonday ? raceMonday : coming;
+  const weeks = Math.max(1, weeksFrom(start));
+  const plan = (weeks >= RACE_MIN_WEEKS ? made(clock.today) : null) ?? shortPrep(start, Math.min(weeks, SHORT_WEEKS.length), race.date, weekdays.length);
+  return { mode: "now" as const, label: `지금 바꾸면 ${plan.weeks.length}주 하프 플랜`, start: plan.start, weeks: plan.weeks.length, left, ended: false, plan };
+}
+export type RacePlan = ReturnType<typeof racePlanFor>;
 
 const hasTime = (name: string) => /\d+:\d+|\d+분 깨기|\d+시간 깨기|서브 \d/.test(name);
 const fits = (plan: GalleryPlan, level: number) => level >= plan.min && level <= plan.max;

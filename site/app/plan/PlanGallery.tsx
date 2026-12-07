@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { A, Chip, DistanceChip, PremiumChip, SectionTitle, buttonClass } from "@/components/ui";
 import { DAY_SETS, formatTime, goalTitles, type GoalKey } from "@/data/plan-maker";
-import { GALLERY, GYM_GALLERY, MY_LEVEL, PREVIEW_ANSWERS, levelRange, recommendFor, type GalleryGroup, type GalleryPlan, type GymPlan } from "@/data/plan";
+import { GALLERY, GYM_GALLERY, MY_LEVEL, PREVIEW_ANSWERS, levelRange, previewAnswers, recommendFor, type GalleryGroup, type GalleryPlan, type GymPlan } from "@/data/plan";
+import { usePreviewClock } from "@/lib/use-preview-clock";
 
 type Filter = "rec" | GalleryGroup | "헬스";
 const GROUPS: readonly GalleryGroup[] = ["5K", "10K", "하프", "풀", "평소"];
@@ -35,20 +36,22 @@ function goalOf(name: string): number | null {
   return null;
 }
 
-/** 맞춤 플랜 만들기로 넘기는 값: 거리·목표 기록·기간·가입 목표·요일(주 횟수가 같으면 가입 요일, 아니면 기본 묶음)·등급. */
-export function makerHref(plan: GalleryPlan) {
+/** 맞춤 플랜 만들기로 넘기는 값: 거리·목표 기록·기간·가입 목표·요일(주 횟수가 같으면 가입 요일, 아니면 기본 묶음)·등급.
+ *  가입 요일은 미리 보기 시계로 민 요일(previewAnswers)을 넘긴다. */
+export function makerHref(plan: GalleryPlan, answerDays: readonly number[] = PREVIEW_ANSWERS.weekdays) {
   const dist = plan.group === "평소" ? "10K" : plan.group;
   const seconds = plan.group === "평소" ? null : goalOf(plan.name);
   const goal = seconds === null ? "none" : formatTime(seconds);
   const level = Math.min(3, Math.max(0, Math.max(plan.min, Math.min(plan.max, PREVIEW_ANSWERS.level))));
   const count = Math.min(6, Math.max(3, plan.perWeek));
-  const weekdays = PREVIEW_ANSWERS.weekdays.length === count ? PREVIEW_ANSWERS.weekdays : DAY_SETS[count];
+  const weekdays = answerDays.length === count ? answerDays : DAY_SETS[count];
   const params = new URLSearchParams({ dist, goal, mode: "period", weeks: String(plan.weeks), days: weekdays.join(","), level: String(level), goals: PREVIEW_ANSWERS.goals.join(",") });
   return `/plan/new/?${params.toString()}`;
 }
 
 export function PlanGallery({ current }: { current: string | null }) {
   const [filter, setFilter] = useState<Filter>("rec");
+  const answerDays = previewAnswers(usePreviewClock()).weekdays;
   const filters: { key: Filter; label: string; count: number }[] = [
     { key: "rec", label: "추천", count: 8 },
     ...GROUPS.map((group) => ({ key: group as Filter, label: group, count: GALLERY.filter((plan) => plan.group === group).length })),
@@ -89,7 +92,7 @@ export function PlanGallery({ current }: { current: string | null }) {
               <h3>{plan.name}</h3>
               <p className="ui-meta">{plan.weeks}주 · 주 {plan.perWeek}회 · {levelRange(plan.min, plan.max)}</p>
               <span className="plan-spark" data-g={DIST_GROUP[plan.group]} aria-hidden="true">{shape(plan.weeks, plan.perWeek, plan.group).map((h, i, all) => <i key={i} className={i >= all.length - 2 ? "is-taper" : ""} style={{ height: `${h}%` }} />)}</span>
-              {mine ? <A className={buttonClass({ variant: "secondary", block: true })} href="#plan-cal">달력 보기</A> : <A className={buttonClass({ variant: "secondary", block: true })} href={makerHref(plan)}>이 플랜으로 만들기</A>}
+              {mine ? <A className={buttonClass({ variant: "secondary", block: true })} href="#plan-cal">달력 보기</A> : <A className={buttonClass({ variant: "secondary", block: true })} href={makerHref(plan, answerDays)}>이 플랜으로 만들기</A>}
             </li>
           );
         })}

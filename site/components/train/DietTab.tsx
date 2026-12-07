@@ -1,11 +1,13 @@
 "use client";
 // 훈련 › 식단 (보드 PcTrain 식단·Diet, 간단하게): 롱런 날 하루 먹을 것 → 이번 주 흐름 · 오른쪽에 회복 기준과 대회 전 탄수 채우기(프리미엄).
 import { useState } from "react";
-import { CARB_LOAD, DIET_WEIGHT_KG, LONG_RUN_DAY, RECOVERY_BASICS, WEEK_FOCUS } from "@/data/train-diet";
+import { CARB_LOAD, DIET_WEIGHT_KG, LONG_RUN_DAY, RECOVERY_BASICS, weekFocus } from "@/data/train-diet";
+import { usePreviewClock } from "@/lib/use-preview-clock";
 import { previewRunner } from "@/data/preview-runner";
 import { useMemberView } from "@/components/auth/member";
 
 export function DietTab() {
+  const clock = usePreviewClock();
   const [alt, setAlt] = useState<Record<string, number>>({});
   const meals = LONG_RUN_DAY.meals.map((meal) => {
     const index = (alt[meal.id] ?? 0) % meal.options.length;
@@ -42,7 +44,7 @@ export function DietTab() {
         <section className="ui-card" aria-labelledby="tr-wf-title">
           <div className="tr-dsec-head"><h2 id="tr-wf-title" className="tr-h">이번 주 식단 흐름</h2><span className="tr-small">플랜 기준</span></div>
           <ol className="tr-wflow">
-            {WEEK_FOCUS.map((day) => (
+            {weekFocus(clock).map((day) => (
               <li key={day.day} data-today={day.today || undefined}>
                 <b>{day.today ? "오늘" : day.day}</b><small title={day.title}>{day.short}</small><span data-f={day.focus}>{day.focus}</span>
               </li>

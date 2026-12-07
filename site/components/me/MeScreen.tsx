@@ -1,16 +1,17 @@
 // 내 정보(24판 PcMe·Me·MyLevel, LAYOUT_MAP §11). 틀 A: 위 띠(프로필 2/3 + 레벨 1/3) → 왼쪽 2/3(L1~L5) + 오른쪽 1/3(R1~R6) → 아래(레벨 길 접힘·바로가기).
 // 레벨은 위 띠 오른쪽 카드에서만 크게, 러닝 온도는 "모임에서 보이는 나" 안에서만 작게 — 둘을 한 줄에 나란히 두지 않는다(24판 §7).
-import { NoticeButton } from "@/components/shell/OverlayButton";
 import { A, Button, DistanceChip, PageHeader } from "@/components/ui";
 import { IconChevronDown, IconChevronRight, IconPhone, IconPin } from "@/components/icons";
-import { BADGES_GOT, BADGES_TOTAL, LEVEL_TIERS, XP_RULES, badgeById, meBests, meDevices, meLevel, mePrivacy, meProfile, meShoes, meSocial, meYear, type BestRow } from "@/data/me-preview";
+import { BADGES_TOTAL, LEVEL_TIERS, XP_RULES, badgeById, meBests, meDevices, meLevel, mePrivacy, meProfile, meShoes, meSocial, type BestRow } from "@/data/me-preview";
 import { previewRunner } from "@/data/preview-runner";
 import { PREMIUM_EVENT_CHIP } from "@/lib/site";
 import { BadgeArt } from "./BadgeArt";
 import { BadgeBoard } from "./BadgeBoard";
 import { BadgeDetail } from "./BadgeDetail";
 import { LevelFrame } from "./LevelFrame";
-import { DDay, GoalCard, NextUp, RepBadges, SeasonCard, TotalsCard } from "./MeLive";
+import { BadgesGot, DDay, GoalCard, NextUp, RepBadges, SeasonCard, TotalsCard, YearCard } from "./MeLive";
+import { StoryDate } from "@/components/ui/StoryDate";
+import { dottedIso } from "@/lib/preview-clock";
 import { SkillCard } from "@/components/insights/Skill";
 
 const n = (value: number) => value.toLocaleString("ko-KR");
@@ -32,7 +33,7 @@ function ProfileCard() {
       <dl className="me-prof-tot">
         <div><dt>누적 거리</dt><dd><b className="num">{meProfile.totals.km}</b>km</dd></div>
         <div><dt>달린 횟수</dt><dd><b className="num">{meProfile.totals.runs}</b>번</dd></div>
-        <div><dt>받은 배지</dt><dd><b className="num">{BADGES_GOT}</b>/ {BADGES_TOTAL}</dd></div>
+        <div><dt>받은 배지</dt><dd><b className="num"><BadgesGot /></b>/ {BADGES_TOTAL}</dd></div>
       </dl>
     </section>
   );
@@ -67,7 +68,7 @@ function LevelCard() {
           <small className="ui-label">헬스 실력</small>
           <p className="row-between"><b>{meLevel.strength.tier}</b><span className="ui-meta">{meLevel.strength.tests}</span></p>
           <span className="me-steps me-steps--gym" aria-hidden="true">{Array.from({ length: 6 }, (_, i) => <i key={i} data-on={i < 3 || undefined} />)}</span>
-          <small className="ui-meta">{meLevel.strength.step} · {meLevel.strength.measured}</small>
+          <small className="ui-meta">{meLevel.strength.step} · <StoryDate iso={meLevel.strength.measuredOn} format="mdot" /> 측정</small>
         </div>
       </div>
     </section>
@@ -94,7 +95,7 @@ function BestsCard() {
                     <td className="r me-bt-time" data-l="최고 기록"><b className="num">{row.time}</b>{row.unit && <small>{row.unit}</small>}</td>
                     <td className="r" data-l="페이스"><span className="num">{row.pace}</span><small>/km</small></td>
                     <td data-l="이전보다"><span className={row.better === "첫 기록" ? "me-bt-first" : "me-bt-up"}>{row.better}</span></td>
-                    <td data-l="언제 · 어디서"><b className="me-bt-date">{row.date}</b><small className="ui-meta">{row.where}</small></td>
+                    <td data-l="언제 · 어디서"><b className="me-bt-date">{row.date && <StoryDate iso={dottedIso(row.date)} format="dotted" />}</b><small className="ui-meta">{row.where}</small></td>
                   </>
                 ) : (
                   <td colSpan={4} className="me-bt-none"><span className="muted">기록 없음</span> <A className="me-more" href="/train/">풀 완주 훈련 보기<IconChevronRight size={15} /></A></td>
@@ -108,29 +109,6 @@ function BestsCard() {
   );
 }
 
-function YearCard() {
-  return (
-    <section className="ui-card ui-card--dark me-year" aria-labelledby="me-year-title">
-      <svg className="me-year-art" viewBox="0 0 400 140" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-        <path d="M0 140 V96 L30 96 L30 70 L52 70 L52 88 L80 88 L80 52 L96 44 L112 52 L112 92 L140 92 L140 76 L170 76 L170 98 L210 98 L210 60 L236 60 L236 84 L262 84 L262 40 L282 40 L282 90 L318 90 L318 70 L346 70 L346 100 L400 100 V140 Z" fill="#fff" fillOpacity=".05" />
-        <path d="M0 118 C80 104 140 128 210 112 S330 98 400 108" fill="none" stroke="#f35f46" strokeOpacity=".55" strokeWidth="3" strokeLinecap="round" />
-      </svg>
-      <div className="me-card-hd">
-        <div>
-          <p className="me-year-cap">1월 1일 ~ 오늘</p>
-          <h2 className="ui-card-title" id="me-year-title">{meYear.year} 올해 결산</h2>
-        </div>
-        <NoticeButton className="ui-btn ui-btn--light ui-btn--sm" message="공유 카드 · 앱에서">공유 카드 만들기</NoticeButton>
-      </div>
-      <p className="me-year-big"><b className="num">{meYear.km}</b><span>km</span><em>{meYear.compare}</em></p>
-      <dl className="me-year-3">
-        <div><dt>시간</dt><dd><b className="num">{meYear.hours}</b>시간</dd></div>
-        <div><dt>러닝</dt><dd><b className="num">{meYear.runs}</b>회</dd></div>
-        <div><dt>가장 많이</dt><dd><b>{meYear.top.place}</b> {meYear.top.times}번</dd></div>
-      </dl>
-    </section>
-  );
-}
 
 function ShoeArt() {
   return (
@@ -185,7 +163,7 @@ function DevicesCard() {
         {meDevices.map((device) => (
           <li key={device.name}>
             <span className="me-dev-ic"><DeviceIcon kind={device.kind} /></span>
-            <span className="me-dev-t"><b>{device.name}</b><small>{device.sub}</small></span>
+            <span className="me-dev-t"><b>{device.name}</b><small>{device.sub}{"storyDate" in device && <> · <StoryDate iso={device.storyDate} /></>}</small></span>
             <span className={device.state === "연결됨" ? "ui-chip ui-chip--green" : "ui-chip"}>{device.state}</span>
           </li>
         ))}
@@ -279,7 +257,7 @@ export function MeScreen() {
     <div className="me">
       <PageHeader
         title="내 정보"
-        meta={`Lv.${meLevel.level + 1}까지 ${n(meLevel.xp.next - meLevel.xp.now)} XP · 배지 ${BADGES_GOT} / ${BADGES_TOTAL}`}
+        meta={<>{`Lv.${meLevel.level + 1}까지 ${n(meLevel.xp.next - meLevel.xp.now)} XP · 배지 `}<BadgesGot />{` / ${BADGES_TOTAL}`}</>}
         action={<><Button href="/settings/">설정</Button><Button variant="primary" href="/settings/#account">프로필 고치기</Button></>}
       />
       <div className="me-top">

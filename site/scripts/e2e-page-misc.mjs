@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { chromium } from "playwright";
 import { startStaticServer } from "./serve-static.mjs";
+import { pinPreviewDay } from "./e2e-preview-day.mjs";
 
 const externalBase = process.env.BASE_URL;
 const port = Number(process.env.E2E_MISC_PORT ?? 4194);
@@ -41,6 +42,7 @@ const visiblePrimaries = (page) => page.evaluate(() => [...document.querySelecto
 
 const server = externalBase ? null : await startStaticServer({ port });
 const browser = await chromium.launch(process.env.PW_EXECUTABLE_PATH ? { executablePath: process.env.PW_EXECUTABLE_PATH } : {});
+pinPreviewDay(browser);
 const errors = [];
 
 try {

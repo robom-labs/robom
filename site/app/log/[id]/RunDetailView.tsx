@@ -10,7 +10,9 @@ import { RunMap } from "@/components/log/RunMap";
 import { SCENES } from "@/components/log/scenes";
 import { openOverlay } from "@/components/shell/overlay-bus";
 import { A, Chip, Modal, PremiumChip, Segmented, buttonClass, toast } from "@/components/ui";
-import { HR_ZONES, RUN_TYPES, SHOES, clock, dayOf, fullDate, monthDayOf, toSec, weekdayOf, WEEKDAYS, type RunDetail, type Split } from "@/data/log";
+import { HR_ZONES, RUN_TYPES, SHOES, clock, fullDate, shiftDetail, toSec, WEEKDAYS, type RunDetail, type Split } from "@/data/log";
+import { dowOf } from "@/lib/preview-clock";
+import { usePreviewClock } from "@/lib/use-preview-clock";
 import { previewRunner } from "@/data/preview-runner";
 import { ChartToggles, ExtraCharts, RunWatchCards } from "@/components/insights/RunWatch";
 
@@ -19,7 +21,7 @@ const STREAK_WEEKS = 6;
 const PREVIEW_NOTE = "미리 보기 · 새 앱에서 가능";
 const ZONE_COLORS = ["#c3cedd", "var(--blue)", "var(--green)", "var(--gold)", "var(--coral)"];
 const naverSearch = (query: string) => `https://map.naver.com/p/search/${encodeURIComponent(query)}`;
-const md = (iso: string) => { const [m, d] = monthDayOf(dayOf(iso)); return `${m}월 ${d}일 ${WEEKDAYS[weekdayOf(dayOf(iso))]}`; };
+const md = (iso: string) => `${+iso.slice(5, 7)}월 ${+iso.slice(8, 10)}일 ${WEEKDAYS[dowOf(iso)]}`;
 
 function phaseOf(d: RunDetail, km: number): RouteBand["tone"] {
   if (!d.target) return "run";
@@ -31,7 +33,10 @@ function phaseOf(d: RunDetail, km: number): RouteBand["tone"] {
   return "cool";
 }
 
-export function RunDetailView({ detail: d }: { detail: RunDetail }) {
+export function RunDetailView({ detail: storyDetail }: { detail: RunDetail }) {
+  // 정적 쪽은 이야기 날짜로 그려지고, 브라우저에서 미리 보기 시계로 날짜(달린 날·다음 훈련·앞뒤 기록)를 민다.
+  const pc = usePreviewClock();
+  const d = useMemo(() => shiftDetail(storyDetail, pc), [storyDetail, pc]);
   const r = d.run;
   const [cursor, setCursor] = useState(() => d.series.km.findIndex((km) => km >= Math.min(3.5, r.km / 2)));
   const [zoneTab, setZoneTab] = useState<"hr" | "cad">(d.zones || !d.cadence ? "hr" : "cad");
