@@ -199,12 +199,12 @@ function ActiveCard({ clock, planKey, active, onPick }: { clock: PreviewClock; p
   if (planKey === "race") {
     const plan = ACTIVE_PLANS.race;
     const race = previewRunner.myRace;
-    // 대회 날짜는 진짜 날짜: D-day 는 진짜로 줄고, 10K 플랜 뒤 남은 주도 함께 준다(racePlanFor).
+    // 대회 날짜는 진짜 날짜: D-day 는 진짜로 줄고, 플랜 주도 함께 준다(racePlanFor — 10K 뒤 / 지금 바꾸면).
     const prep = racePlanFor(clock);
     return (
       <button {...common}>
         <span className="plan-pc-top"><DistanceChip label={plan.tag} group={plan.tagGroup} /><span className="plan-pc-kind">{plan.kind}</span><PremiumChip /><span className="plan-pc-when">{prep.ended ? "대회 끝남" : `${shortDate(prep.start)} 시작`}</span></span>
-        <span className="plan-pc-mid"><span><b className="plan-pc-name">{plan.name}</b><small>{race.name} · {formatDay(race.date)}{prep.ended ? "" : ` · ${prep.weeks}주`}</small></span><span className="plan-pc-dday"><b className="num">{clock.dday(race.date)}</b><small>{prep.ended ? "지난 대회" : "대회까지"}</small></span></span>
+        <span className="plan-pc-mid"><span><b className="plan-pc-name">{plan.name}</b><small>{race.name} · {formatDay(race.date)}{prep.mode === "ended" ? "" : prep.mode === "now" ? ` · ${prep.label}` : ` · ${prep.weeks}주`}</small></span><span className="plan-pc-dday"><b className="num">{clock.dday(race.date)}</b><small>{prep.ended ? "지난 대회" : "대회까지"}</small></span></span>
         <span className="plan-pc-bar plan-pc-bar--line" aria-hidden="true" />
         <span className="plan-pc-foot"><span>목표 <b>{race.goal}</b> · 지금 예상 <LockedValue>{race.forecast}</LockedValue></span></span>
       </button>
@@ -466,8 +466,9 @@ function MyPaces({ clock }: { clock: PreviewClock }) {
   );
 }
 
-/** 안중근 하프 준비(대회 맞춤, 프리미엄): 10K 플랜이 끝난 다음 월요일부터 대회 날까지(12/6 이면 1/18부터 7주).
- *  주 거리만 보여 주고 훈련 내용은 잠근다. 6주보다 짧아지거나 대회가 지나면 플랜 대신 한 줄 안내. */
+/** 안중근 하프 준비(대회 맞춤, 프리미엄): 10K 플랜이 끝난 다음 월요일부터 대회 날까지(12/6 이면 1/18부터 7주),
+ *  그게 6주보다 짧으면 "지금 바꾸면 N주 하프 플랜"(오는 월요일부터, 1~5주는 날 세우기·줄이기). 주 거리만 보여 주고
+ *  훈련 내용은 잠근다. 대회가 지나면 한 줄 안내. */
 function RacePlanCard({ clock }: { clock: PreviewClock }) {
   const race = previewRunner.myRace;
   const prep = useMemo(() => racePlanFor(clock), [clock]);
@@ -479,7 +480,7 @@ function RacePlanCard({ clock }: { clock: PreviewClock }) {
           <h2 className="ui-card-title" id="plan-race-title">{ACTIVE_PLANS.race.name} <small>{race.name} · {formatDay(race.date)}</small></h2>
           <PremiumChip />
         </div>
-        <p className="plan-race-lead">{prep.ended ? `대회 끝남 · ${race.distance} 목표 ${race.goal}` : `10K 플랜이 끝나면 대회까지 ${prep.weeks}주 · ${race.distance} 맞춤 플랜은 ${prep.minWeeks}주부터`}</p>
+        <p className="plan-race-lead">{`대회 끝남 · ${race.distance} 목표 ${race.goal}`}</p>
       </Card>
     );
   }
@@ -487,7 +488,7 @@ function RacePlanCard({ clock }: { clock: PreviewClock }) {
   return (
     <Card as="section" className="plan-race" aria-labelledby="plan-race-title">
       <div className="plan-card-head">
-        <h2 className="ui-card-title" id="plan-race-title">{ACTIVE_PLANS.race.name} <small>{shortDate(plan.start)}–{shortDate(plan.end)} · {plan.weeks.length}주 · 주 {plan.perWeek}회</small></h2>
+        <h2 className="ui-card-title" id="plan-race-title">{ACTIVE_PLANS.race.name}{prep.mode === "now" && <> · {prep.label}</>} <small>{shortDate(plan.start)}–{shortDate(plan.end)} · {plan.weeks.length}주 · 주 {plan.perWeek}회</small></h2>
         <PremiumChip />
       </div>
       <p className="plan-race-lead">{race.name} {race.distance} · {formatDay(race.date)} {race.startTime} · {race.venue}</p>
