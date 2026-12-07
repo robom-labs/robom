@@ -11,7 +11,7 @@ import { SIDO, SIDO_ALIASES, sidoBySlug, type Sido } from "@/data/regions";
 import { formatFullDay, todayInKorea } from "@/lib/dates";
 import { pageMeta } from "@/lib/seo";
 import { SITE_ORIGIN } from "@/lib/site";
-import { KIND_COLOR, KIND_GLYPH, KindLabel, PlaceCardExtras, kindIconOf } from "../kinds";
+import { CourseText, KIND_COLOR, KIND_GLYPH, KindLabel, PlaceCardExtras, kindIconOf } from "../kinds";
 import { NaverPhotosLink, PlaceGallery } from "../PlacePhotos";
 import { RegionMap } from "./RegionMap";
 import "../places.css";
@@ -89,7 +89,7 @@ function PlaceCard({ place, as: Heading }: { place: Place; as: "h2" | "h3" }) {
       <p className="pl-card-meta">
         <KindLabel kind={place.kind} />
         <span>{place.city}</span>
-        {place.course && <span>{place.course}</span>}
+        {place.course && <CourseText text={place.course} />}
         <PlaceCardExtras place={place} />
       </p>
       <NaverPhotosLink place={place} className="pl-r-link" />

@@ -19,12 +19,15 @@
 .mapux-hint { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(15, 26, 43, .32); opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility 0s linear .2s; pointer-events: none; }
 .mapux-hint span { padding: 10px 16px; border-radius: 12px; background: rgba(15, 26, 43, .86); color: #fff; font: 900 15px/1.2 var(--font); white-space: nowrap; }
 .mapux-hint[data-on] { opacity: 1; visibility: visible; transition: opacity .2s ease; }
+/* 안내 글(span)의 보임도 직접 준다(물려받기에 맡기지 않음): WebKit 은 data-on 을 붙인 직후 span 에 hidden 을 한동안 남겨 글이 늦게 뜸 */
+.mapux-hint span { visibility: hidden; transition: visibility 0s linear .2s; }
+.mapux-hint[data-on] span { visibility: visible; transition: none; }
 @media (pointer: coarse) {
   .mapux-btn { width: 44px; height: 44px; }
   .mapux-home { min-height: 44px; }
   [data-layers] .mapux-zoom { top: calc(var(--mx-top, 0px) + 68px); }
 }
-@media (prefers-reduced-motion: reduce) { .mapux-hint, .mapux-hint[data-on] { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .mapux-hint, .mapux-hint[data-on], .mapux-hint span { transition: none; } }
 
 /* ── 지도에 더 보기(층·지도 모양) ── */
 .mapux-layers { position: absolute; z-index: 4; top: calc(var(--mx-top, 0px) + 12px); right: calc(var(--mx-right, 0px) + 12px); display: flex; flex-direction: column; align-items: flex-end; gap: 8px; font-family: var(--font); }

@@ -46,7 +46,7 @@
 .ui-card.pm-taste { padding: 8px 0 8px; }
 .pm-taste-scroll { overflow-x: auto; padding: 0 24px; }
 .pm-taste table { width: 100%; min-width: 560px; border-collapse: separate; border-spacing: 0; font-size: 14px; }
-.pm-taste th, .pm-taste td { padding: 10px 10px; text-align: center; border-top: 1px solid var(--line-soft); line-height: 1.4; }
+.pm-taste th, .pm-taste td { padding: 10px 10px; text-align: center; border-top: 1px solid var(--line-soft); line-height: 1.4; text-wrap: balance; } /* 표 칸은 줄을 고르게: WebKit 의 pretty 는 좁은 칸에서 두 줄 들어갈 글을 세 줄로 나눔 */
 .pm-taste thead th { border-top: 0; color: var(--sub); font-size: 13px; font-weight: 900; }
 .pm-taste thead th small { display: block; margin-top: 1px; color: var(--sub); font-size: 12px; font-weight: 700; }
 .pm-taste th[scope="row"] { padding-left: 0; text-align: left; font-weight: 900; }
@@ -61,6 +61,7 @@
 .pm-promise ul { display: grid; gap: 12px; margin-top: 12px; }
 .pm-promise li { display: grid; grid-template-columns: 17px minmax(0, 1fr); gap: 9px; color: var(--sub); font-size: 14px; font-weight: 500; line-height: 1.5; }
 .pm-promise li b { color: var(--navy); font-weight: 900; }
+.pm-promise li > span { text-wrap: wrap; } /* 앞머리 굵은 말 뒤에 글이 이어지는 줄: pretty 가 굵은 말 끝 낱말("잠금")만 다음 줄로 보내던 것(WebKit) */
 .pm-promise svg { margin-top: 3px; color: var(--green-ink); }
 
 /* ── L2 값: 연·월 같은 크기 + 7일 환불 옆 + 평생 얇은 띠 ── */
