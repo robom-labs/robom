@@ -1,0 +1,1845 @@
+{
+  "batch": "manual",
+  "races": [
+    {
+      "id": "pohang-steel-marathon",
+      "name": "2027 제11회 포항철강마라톤",
+      "year": 2027,
+      "date": "2027-03-20",
+      "start_time": "09:00",
+      "sido": "경북",
+      "city": "포항시",
+      "venue": "송도해수욕장 일원",
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": null,
+      "official_url": "http://phsteelrun.com/home/main.ubs",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://phsteelrun.com/home/main.ubs",
+          "checked": "2026-12-05",
+          "fields": [
+            "date",
+            "start_time",
+            "venue"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "종목·신청기간은 공식 페이지에 '추후 안내 예정'. 주최 표기 없음. https 주소는 인증서 오류라 http로 읽음"
+    },
+    {
+      "id": "jecheon-uirimji-naked-marathon",
+      "name": "제19회 제천 의림지 삼한초록길 알몸마라톤대회",
+      "year": 2027,
+      "date": "2027-01-10",
+      "start_time": null,
+      "sido": "충북",
+      "city": "제천시",
+      "venue": "의림지역사박물관",
+      "type": "로드",
+      "distances": [
+        "7K"
+      ],
+      "registration": {
+        "open": "2026-11-14T09:00:00+09:00",
+        "close": "2026-12-31T18:00:00+09:00"
+      },
+      "fee": {
+        "7K": 40000
+      },
+      "capacity": null,
+      "organizer": "제천시육상연맹",
+      "official_url": "http://jcaaf.com/theme/jcaaf/html/company/01.php",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://jcaaf.com/",
+          "checked": "2026-12-05",
+          "fields": [
+            "date",
+            "registration"
+          ]
+        },
+        {
+          "url": "http://jcaaf.com/theme/jcaaf/html/company/01.php",
+          "checked": "2026-12-05",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "registration",
+            "fee",
+            "capacity"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "출발 시각이 페이지마다 다름(첫 화면 11시, 요강 9시 집합) - 확인 필요"
+    },
+    {
+      "id": "daegu-new-year-naked-marathon",
+      "name": "제19회 전국새해알몸마라톤대회",
+      "year": 2027,
+      "date": "2027-01-03",
+      "start_time": "10:00",
+      "sido": "대구",
+      "city": "수성구",
+      "venue": "대구육상진흥센터 앞",
+      "type": "로드",
+      "distances": [
+        "10K",
+        "5K"
+      ],
+      "registration": {
+        "open": "2026-10-28T00:00:00+09:00",
+        "close": "2026-12-10T23:59:00+09:00"
+      },
+      "fee": {
+        "10K": 50000,
+        "5K": 40000
+      },
+      "capacity": 2000,
+      "organizer": "대구광역시육상연맹",
+      "official_url": "http://r.dgrunner.co.kr/run/9000.asp?T=1",
+      "registration_url": "http://r.dgrunner.co.kr/",
+      "sources": [
+        {
+          "url": "http://r.dgrunner.co.kr/run/9000.asp?T=1",
+          "checked": "2026-12-05",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "registration",
+            "fee",
+            "capacity",
+            "organizer"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "접수 시각 미표기(날짜만). 5K 학생부는 20,000원"
+    },
+    {
+      "id": "garden5-life-race",
+      "name": "제4회 가든파이브 라이프 레이스",
+      "year": 2026,
+      "date": "2026-12-05",
+      "start_time": "10:00",
+      "sido": "서울",
+      "city": "송파구",
+      "venue": "가든파이브 라이프 중앙광장",
+      "type": "로드",
+      "distances": [
+        "하프",
+        "10K",
+        "5K"
+      ],
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": {
+        "하프": 60000,
+        "10K": 55000,
+        "5K": 40000
+      },
+      "capacity": null,
+      "organizer": null,
+      "official_url": "http://irunman.kr/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://irunman.kr/",
+          "checked": "2026-12-05",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "fee"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "접수 기간·주최 표기 없음(추가 접수 공지만 있음). 마니아 할인가 별도"
+    },
+    {
+      "id": "jeongeup-hometown-donation-marathon",
+      "name": "제1회 정읍시 고향사랑기부마라톤대회",
+      "year": 2026,
+      "date": "2026-12-06",
+      "start_time": "10:00",
+      "sido": "전북",
+      "city": "정읍시",
+      "venue": "내장산 단풍생태공원",
+      "type": "로드",
+      "distances": [
+        "10K",
+        "5K"
+      ],
+      "registration": {
+        "open": null,
+        "close": "2026-11-20T23:59:00+09:00"
+      },
+      "fee": null,
+      "capacity": 700,
+      "organizer": null,
+      "official_url": "http://love.myrunup.kr/home/main.ubs",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://love.myrunup.kr/home/main.ubs",
+          "checked": "2026-12-05",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "registration",
+            "capacity"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "참가비가 주소에 따라 다름(정읍시민 30,000원, 시외는 고향사랑기부 100,000원). 마감 표기는 11/20 24:00"
+    },
+    {
+      "id": "hanyang-doseong-trail-run",
+      "name": "제3회 한양도성길 트레일런대회",
+      "year": 2027,
+      "date": "2027-04-18",
+      "start_time": "08:00",
+      "sido": "서울",
+      "city": "종로구",
+      "venue": "낙산공원 중앙광장",
+      "type": "트레일",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": "2027-04-10T17:00:00+09:00"
+      },
+      "fee": {
+        "전체": 33000
+      },
+      "capacity": 100,
+      "organizer": "명품트레일런",
+      "official_url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=343",
+      "registration_url": "http://mtrailrun.kr/",
+      "sources": [
+        {
+          "url": "http://mtrailrun.kr/",
+          "checked": "2026-12-05",
+          "fields": [
+            "date"
+          ]
+        },
+        {
+          "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=343",
+          "checked": "2026-12-05",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "registration",
+            "fee",
+            "capacity",
+            "organizer"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "거리 표기 없음(제한 5시간)"
+    },
+    {
+      "id": "gwanaksan-trail-run",
+      "name": "서울 관악산 트레일런",
+      "year": 2027,
+      "date": "2027-03-07",
+      "start_time": "08:00",
+      "sido": "서울",
+      "city": "관악구",
+      "venue": "낙성대공원 동상 앞",
+      "type": "트레일",
+      "distances": [
+        "트레일14K"
+      ],
+      "registration": {
+        "open": null,
+        "close": "2027-03-06T17:00:00+09:00"
+      },
+      "fee": {
+        "트레일14K": 30900
+      },
+      "capacity": 50,
+      "organizer": "명품트레일런",
+      "official_url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=341",
+      "registration_url": "http://mtrailrun.kr/",
+      "sources": [
+        {
+          "url": "http://mtrailrun.kr/",
+          "checked": "2026-12-05",
+          "fields": [
+            "date"
+          ]
+        },
+        {
+          "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=341",
+          "checked": "2026-12-05",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "registration",
+            "fee",
+            "capacity",
+            "organizer"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "참가자 20명 미만이면 취소될 수 있음"
+    },
+    {
+      "id": "busan-hoedongho-trail-run",
+      "name": "부산 회동호 트레일런",
+      "year": 2027,
+      "date": "2027-02-28",
+      "start_time": "08:00",
+      "sido": "부산",
+      "city": "금정구",
+      "venue": "회동동 선한청지기장로교회 앞 소공원",
+      "type": "트레일",
+      "distances": [
+        "트레일20K",
+        "트레일12K"
+      ],
+      "registration": {
+        "open": null,
+        "close": "2027-02-27T17:00:00+09:00"
+      },
+      "fee": {
+        "트레일20K": 29900,
+        "트레일12K": 29900
+      },
+      "capacity": 50,
+      "organizer": "명품트레일런",
+      "official_url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=340",
+      "registration_url": "http://mtrailrun.kr/",
+      "sources": [
+        {
+          "url": "http://mtrailrun.kr/",
+          "checked": "2026-12-05",
+          "fields": [
+            "date"
+          ]
+        },
+        {
+          "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=340",
+          "checked": "2026-12-05",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "registration",
+            "fee",
+            "capacity",
+            "organizer"
+          ]
+        }
+      ],
+      "status": "예정",
+      "verify": "대회 목록은 2/27, 요강은 2/28 - 날짜 확인 필요"
+    },
+    {
+      "id": "daegu-bungeoppang-trail-run",
+      "name": "대구 붕어빵 트레일런",
+      "year": 2027,
+      "date": "2027-02-14",
+      "start_time": "08:00",
+      "sido": "대구",
+      "city": "남구",
+      "venue": "구민체육공원 강당골 입구",
+      "type": "트레일",
+      "distances": [
+        "트레일22K",
+        "트레일10K"
+      ],
+      "registration": {
+        "open": null,
+        "close": "2027-02-13T17:00:00+09:00"
+      },
+      "fee": {
+        "트레일22K": 28000,
+        "트레일10K": 28000
+      },
+      "capacity": 50,
+      "organizer": "명품트레일런",
+      "official_url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=339",
+      "registration_url": "http://mtrailrun.kr/",
+      "sources": [
+        {
+          "url": "http://mtrailrun.kr/",
+          "checked": "2026-12-05",
+          "fields": [
+            "date"
+          ]
+        },
+        {
+          "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=339",
+          "checked": "2026-12-05",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "registration",
+            "fee",
+            "capacity",
+            "organizer"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "참가자 20명 미만이면 취소될 수 있음"
+    },
+    {
+      "id": "gwangju-mudeungsan-trail-mtr",
+      "name": "광주 무등산 트레일런 (명품트레일런)",
+      "year": 2027,
+      "date": "2027-01-17",
+      "start_time": "08:00",
+      "sido": "광주",
+      "city": "동구",
+      "venue": "무등산국립공원 증심사 버스종점 위",
+      "type": "트레일",
+      "distances": [
+        "트레일20K",
+        "트레일12K"
+      ],
+      "registration": {
+        "open": null,
+        "close": "2027-01-16T17:00:00+09:00"
+      },
+      "fee": {
+        "트레일20K": 31500,
+        "트레일12K": 31500
+      },
+      "capacity": 50,
+      "organizer": "명품트레일런",
+      "official_url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=338",
+      "registration_url": "http://mtrailrun.kr/",
+      "sources": [
+        {
+          "url": "http://mtrailrun.kr/",
+          "checked": "2026-12-05",
+          "fields": [
+            "date"
+          ]
+        },
+        {
+          "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=338",
+          "checked": "2026-12-05",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "registration",
+            "fee",
+            "capacity",
+            "organizer"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "참가자 20명 미만이면 취소될 수 있음"
+    },
+    {
+      "id": "seoul-buramsan-trail-run",
+      "name": "서울 불암산 트레일런",
+      "year": 2027,
+      "date": "2027-01-09",
+      "start_time": "09:00",
+      "sido": "서울",
+      "city": "노원구",
+      "venue": "불암산자연공원 관리사무소",
+      "type": "트레일",
+      "distances": [
+        "트레일12K"
+      ],
+      "registration": {
+        "open": null,
+        "close": "2027-01-08T17:00:00+09:00"
+      },
+      "fee": {
+        "트레일12K": 30500
+      },
+      "capacity": 50,
+      "organizer": "명품트레일런",
+      "official_url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=337",
+      "registration_url": "http://mtrailrun.kr/",
+      "sources": [
+        {
+          "url": "http://mtrailrun.kr/",
+          "checked": "2026-12-05",
+          "fields": [
+            "date"
+          ]
+        },
+        {
+          "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=337",
+          "checked": "2026-12-05",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "registration",
+            "fee",
+            "capacity",
+            "organizer"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "참가자 20명 미만이면 취소될 수 있음"
+    },
+    {
+      "id": "gyeongju-tongpo-trail-run",
+      "name": "경주 통포 트레일런",
+      "year": 2026,
+      "date": "2026-12-27",
+      "start_time": "09:00",
+      "sido": "경북",
+      "city": "경주시",
+      "venue": "경주남산 통일전 주차장",
+      "type": "트레일",
+      "distances": [
+        "트레일18K",
+        "트레일10K"
+      ],
+      "registration": {
+        "open": null,
+        "close": "2026-12-26T17:00:00+09:00"
+      },
+      "fee": {
+        "트레일18K": 29800,
+        "트레일10K": 29800
+      },
+      "capacity": 50,
+      "organizer": "명품트레일런",
+      "official_url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=336",
+      "registration_url": "http://mtrailrun.kr/",
+      "sources": [
+        {
+          "url": "http://mtrailrun.kr/",
+          "checked": "2026-12-05",
+          "fields": [
+            "date"
+          ]
+        },
+        {
+          "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=336",
+          "checked": "2026-12-05",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "registration",
+            "fee",
+            "capacity",
+            "organizer"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": null
+    },
+    {
+      "id": "busan-geumjeongsanseong-trail-run",
+      "name": "부산 금정산성 트레일런",
+      "year": 2026,
+      "date": "2026-12-13",
+      "start_time": "09:00",
+      "sido": "부산",
+      "city": "금정구",
+      "venue": "금정산성광장",
+      "type": "트레일",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": "2026-12-12T17:00:00+09:00"
+      },
+      "fee": {
+        "전체": 30100
+      },
+      "capacity": 50,
+      "organizer": "명품트레일런",
+      "official_url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=335",
+      "registration_url": "http://mtrailrun.kr/",
+      "sources": [
+        {
+          "url": "http://mtrailrun.kr/",
+          "checked": "2026-12-05",
+          "fields": [
+            "date"
+          ]
+        },
+        {
+          "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=335",
+          "checked": "2026-12-05",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "registration",
+            "fee",
+            "capacity",
+            "organizer"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "거리 표기 없음(제한 4시간 30분)"
+    },
+    {
+      "id": "daejeon-bomunsan-trail-run",
+      "name": "대전 보문산 트레일런",
+      "year": 2026,
+      "date": "2026-12-06",
+      "start_time": "09:00",
+      "sido": "대전",
+      "city": "중구",
+      "venue": "대전 오월드 주차장",
+      "type": "트레일",
+      "distances": [
+        "트레일15K",
+        "트레일10K"
+      ],
+      "registration": {
+        "open": null,
+        "close": "2026-12-05T17:00:00+09:00"
+      },
+      "fee": {
+        "트레일15K": 29900,
+        "트레일10K": 29900
+      },
+      "capacity": 50,
+      "organizer": "명품트레일런",
+      "official_url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=334",
+      "registration_url": "http://mtrailrun.kr/",
+      "sources": [
+        {
+          "url": "http://mtrailrun.kr/",
+          "checked": "2026-12-05",
+          "fields": [
+            "date"
+          ]
+        },
+        {
+          "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=334",
+          "checked": "2026-12-05",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "registration",
+            "fee",
+            "capacity",
+            "organizer"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "참가자 20명 미만이면 취소"
+    },
+    {
+      "id": "busan-yeongdo-taejongdae-trail-run",
+      "name": "부산 영도 태종대 트레일런",
+      "year": 2027,
+      "date": "2027-03-21",
+      "start_time": null,
+      "sido": "부산",
+      "city": "영도구",
+      "venue": null,
+      "type": "트레일",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "명품트레일런",
+      "official_url": "http://mtrailrun.kr/",
+      "registration_url": "http://mtrailrun.kr/",
+      "sources": [
+        {
+          "url": "http://mtrailrun.kr/",
+          "checked": "2026-12-05",
+          "fields": [
+            "date",
+            "organizer"
+          ]
+        }
+      ],
+      "status": "예정",
+      "verify": "주최 사이트 대회 목록에 2027-03-21로만 나옴. 요강 페이지는 2023년 내용이라 시간·장소·거리·참가비 미확인"
+    },
+    {
+      "id": "jma-new-year-winter-marathon",
+      "name": "2027 전마협 새해 동계 마라톤대회",
+      "year": 2027,
+      "date": "2027-01-10",
+      "start_time": "10:00",
+      "sido": "충남",
+      "city": "금산군",
+      "venue": "금산인삼엑스포주차장",
+      "type": "로드",
+      "distances": [
+        "하프",
+        "10K",
+        "5K"
+      ],
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "전국마라톤협회",
+      "official_url": "http://run1080.com/new/index.php?no=4094&mode=view&page=&sub=sub05_m01_c01",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://www.run1080.com/new/index.php?sub=sub01_m01_c01&syear=2027&smonth=",
+          "checked": "2026-12-05",
+          "fields": [
+            "date",
+            "venue",
+            "distances",
+            "organizer"
+          ]
+        },
+        {
+          "url": "http://run1080.com/new/index.php?no=4094&mode=view&page=&sub=sub05_m01_c01",
+          "checked": "2026-12-05",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "registration",
+            "fee",
+            "capacity"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "참가비·접수 기간은 접수 페이지(mara1080.com, 스크립트 전용)에서 못 읽음"
+    },
+    {
+      "id": "jeju-4full-marathon",
+      "name": "2027 제주 4Full 마라톤대회",
+      "year": 2027,
+      "date": "2027-01-22",
+      "start_time": null,
+      "sido": "제주",
+      "city": null,
+      "venue": "제주도",
+      "type": "로드",
+      "distances": [
+        "풀"
+      ],
+      "registration": {
+        "open": "2026-10-09T10:00:00+09:00",
+        "close": null
+      },
+      "fee": {
+        "풀": 55000
+      },
+      "capacity": 80,
+      "organizer": "전국마라톤협회",
+      "official_url": "http://run1080.com/new/index.php?no=4092&mode=view&page=&sub=sub05_m01_c01",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://www.run1080.com/new/index.php?sub=sub01_m01_c01&syear=2027&smonth=",
+          "checked": "2026-12-05",
+          "fields": [
+            "date",
+            "venue",
+            "distances",
+            "organizer"
+          ]
+        },
+        {
+          "url": "http://run1080.com/new/index.php?no=4092&mode=view&page=&sub=sub05_m01_c01",
+          "checked": "2026-12-05",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "registration",
+            "fee",
+            "capacity"
+          ]
+        }
+      ],
+      "status": "예정",
+      "verify": "1/22(금)~1/25(월) 나흘 동안 풀코스를 날마다 뜀. 공지 본문엔 일자가 3.1로 적혀 있어(오기로 보임) 확인 필요. 4Full 참가비 도민 220,000원·도민 외 700,000원"
+    },
+    {
+      "id": "jma-jeju-10k-marathon",
+      "name": "2027 전마협 제주 10km 마라톤",
+      "year": 2027,
+      "date": "2027-01-24",
+      "start_time": "09:00",
+      "sido": "제주",
+      "city": "서귀포시",
+      "venue": "서귀포 축구 공원",
+      "type": "로드",
+      "distances": [
+        "10K"
+      ],
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "전국마라톤협회",
+      "official_url": "http://run1080.com/new/index.php?no=4097&mode=view&page=&sub=sub05_m01_c01",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://www.run1080.com/new/index.php?sub=sub01_m01_c01&syear=2027&smonth=",
+          "checked": "2026-12-05",
+          "fields": [
+            "date",
+            "venue",
+            "distances",
+            "organizer"
+          ]
+        },
+        {
+          "url": "http://run1080.com/new/index.php?no=4097&mode=view&page=&sub=sub05_m01_c01",
+          "checked": "2026-12-05",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "registration",
+            "fee",
+            "capacity"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "참가비·접수 기간 미확인(접수 페이지 스크립트 전용)"
+    },
+    {
+      "id": "pyeongchang-daegwallyeong-naked-marathon",
+      "name": "2027 평창 대관령 알몸 마라톤대회",
+      "year": 2027,
+      "date": "2027-01-31",
+      "start_time": "10:30",
+      "sido": "강원",
+      "city": "평창군",
+      "venue": "대관령눈꽃축제장",
+      "type": "로드",
+      "distances": [
+        "10K",
+        "5K"
+      ],
+      "registration": {
+        "open": "2026-11-19T00:00:00+09:00",
+        "close": null
+      },
+      "fee": null,
+      "capacity": 5000,
+      "organizer": "대관령면체육회, 전국마라톤협회",
+      "official_url": "http://run1080.com/new/index.php?no=4102&mode=view&page=&sub=sub05_m01_c01",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://www.run1080.com/new/index.php?sub=sub01_m01_c01&syear=2027&smonth=",
+          "checked": "2026-12-05",
+          "fields": [
+            "date",
+            "venue",
+            "distances",
+            "organizer"
+          ]
+        },
+        {
+          "url": "http://run1080.com/new/index.php?no=4102&mode=view&page=&sub=sub05_m01_c01",
+          "checked": "2026-12-05",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "registration",
+            "fee",
+            "capacity"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "참가비 미확인. 접수 시작 시각 미표기"
+    },
+    {
+      "id": "goheung-nuriho-marathon",
+      "name": "2027 전마협 고흥 누리호 마라톤",
+      "year": 2027,
+      "date": "2027-02-13",
+      "start_time": "09:00",
+      "sido": "전남",
+      "city": "고흥군",
+      "venue": "고흥만 수변노을공원",
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": "2026-10-16T10:00:00+09:00",
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "전국마라톤협회",
+      "official_url": "http://run1080.com/new/index.php?no=4095&mode=view&page=&sub=sub05_m01_c01",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://www.run1080.com/new/index.php?sub=sub01_m01_c01&syear=2027&smonth=",
+          "checked": "2026-12-05",
+          "fields": [
+            "date",
+            "venue",
+            "distances",
+            "organizer"
+          ]
+        },
+        {
+          "url": "http://run1080.com/new/index.php?no=4095&mode=view&page=&sub=sub05_m01_c01",
+          "checked": "2026-12-05",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "registration",
+            "fee",
+            "capacity"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "종목이 일정표(5K·10K·하프)와 공지(5K·10K)에서 다름 - 확인 필요"
+    },
+    {
+      "id": "cheongju-musimcheon-today-sat",
+      "name": "2027 전마협 청주 무심천 투데이 마라톤대회(토)",
+      "year": 2027,
+      "date": "2027-02-20",
+      "start_time": null,
+      "sido": "충북",
+      "city": "청주시",
+      "venue": "청주 무심천 롤러스케이트장",
+      "type": "로드",
+      "distances": [
+        "하프",
+        "10K",
+        "5K"
+      ],
+      "registration": {
+        "open": "2026-09-17T00:00:00+09:00",
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "전국마라톤협회",
+      "official_url": "http://run1080.com/new/index.php?no=4088&mode=view&page=&sub=sub05_m01_c01",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://www.run1080.com/new/index.php?sub=sub01_m01_c01&syear=2027&smonth=",
+          "checked": "2026-12-05",
+          "fields": [
+            "date",
+            "venue",
+            "distances",
+            "organizer"
+          ]
+        },
+        {
+          "url": "http://run1080.com/new/index.php?no=4088&mode=view&page=&sub=sub05_m01_c01",
+          "checked": "2026-12-05",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "registration",
+            "fee",
+            "capacity"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "토·일 대회 합쳐 선착순 4,000명. 출발 시각·참가비 미확인"
+    },
+    {
+      "id": "cheongju-musimcheon-today-sun",
+      "name": "2027 전마협 청주 무심천 투데이 마라톤대회(일)",
+      "year": 2027,
+      "date": "2027-02-21",
+      "start_time": null,
+      "sido": "충북",
+      "city": "청주시",
+      "venue": "청주 무심천 롤러스케이트장",
+      "type": "로드",
+      "distances": [
+        "풀",
+        "하프",
+        "10K",
+        "5K"
+      ],
+      "registration": {
+        "open": "2026-09-17T00:00:00+09:00",
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "전국마라톤협회",
+      "official_url": "http://run1080.com/new/index.php?no=4088&mode=view&page=&sub=sub05_m01_c01",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://www.run1080.com/new/index.php?sub=sub01_m01_c01&syear=2027&smonth=",
+          "checked": "2026-12-05",
+          "fields": [
+            "date",
+            "venue",
+            "distances",
+            "organizer"
+          ]
+        },
+        {
+          "url": "http://run1080.com/new/index.php?no=4088&mode=view&page=&sub=sub05_m01_c01",
+          "checked": "2026-12-05",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "registration",
+            "fee",
+            "capacity"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "토·일 대회 합쳐 선착순 4,000명. 출발 시각·참가비 미확인"
+    },
+    {
+      "id": "cheongju-musimcheon-sunset-marathon",
+      "name": "2027 전마협 청주 무심천 노을 마라톤",
+      "year": 2027,
+      "date": "2027-02-20",
+      "start_time": "15:00",
+      "sido": "충북",
+      "city": "청주시",
+      "venue": "청주 무심천 롤러스케이트장",
+      "type": "로드",
+      "distances": [
+        "10K",
+        "5K"
+      ],
+      "registration": {
+        "open": "2026-10-22T00:00:00+09:00",
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "전국마라톤협회",
+      "official_url": "http://run1080.com/new/index.php?no=4096&mode=view&page=&sub=sub05_m01_c01",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://www.run1080.com/new/index.php?sub=sub01_m01_c01&syear=2027&smonth=",
+          "checked": "2026-12-05",
+          "fields": [
+            "date",
+            "venue",
+            "distances",
+            "organizer"
+          ]
+        },
+        {
+          "url": "http://run1080.com/new/index.php?no=4096&mode=view&page=&sub=sub05_m01_c01",
+          "checked": "2026-12-05",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "registration",
+            "fee",
+            "capacity"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "참가비 미확인"
+    },
+    {
+      "id": "mtn-31-marathon",
+      "name": "2027 머니투데이방송 삼일절 마라톤",
+      "year": 2027,
+      "date": "2027-03-01",
+      "start_time": null,
+      "sido": "서울",
+      "city": "광진구",
+      "venue": "뚝섬한강공원 수변무대",
+      "type": "로드",
+      "distances": [
+        "풀",
+        "하프",
+        "10K",
+        "5K"
+      ],
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "(주)머니투데이",
+      "official_url": "http://www.run1080.com/new/index.php?sub=sub01_m01_c01&syear=2027&smonth=",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://www.run1080.com/new/index.php?sub=sub01_m01_c01&syear=2027&smonth=",
+          "checked": "2026-12-05",
+          "fields": [
+            "date",
+            "venue",
+            "distances",
+            "organizer"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "전마협 일정표에만 확인. 출발 시각·참가비·접수 기간 미확인"
+    },
+    {
+      "id": "muju-firefly-half-marathon",
+      "name": "2027 무주 반딧불 하프 마라톤대회",
+      "year": 2027,
+      "date": "2027-03-07",
+      "start_time": "08:30",
+      "sido": "전북",
+      "city": "무주군",
+      "venue": "무주 등나무운동장",
+      "type": "로드",
+      "distances": [
+        "하프",
+        "10K",
+        "5K"
+      ],
+      "registration": {
+        "open": "2026-11-04T00:00:00+09:00",
+        "close": null
+      },
+      "fee": null,
+      "capacity": 4000,
+      "organizer": "무주군체육회",
+      "official_url": "http://run1080.com/new/index.php?no=4101&mode=view&page=&sub=sub05_m01_c01",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://www.run1080.com/new/index.php?sub=sub01_m01_c01&syear=2027&smonth=",
+          "checked": "2026-12-05",
+          "fields": [
+            "date",
+            "venue",
+            "distances",
+            "organizer"
+          ]
+        },
+        {
+          "url": "http://run1080.com/new/index.php?no=4101&mode=view&page=&sub=sub05_m01_c01",
+          "checked": "2026-12-05",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "registration",
+            "fee",
+            "capacity"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "참가비 미확인. 접수 시작 시각 미표기"
+    },
+    {
+      "id": "geumsan-ginseng-wellbeing-marathon",
+      "name": "2027 금산 인삼 웰빙 마라톤대회",
+      "year": 2027,
+      "date": "2027-03-13",
+      "start_time": null,
+      "sido": "충남",
+      "city": "금산군",
+      "venue": "금산인삼엑스포주차장",
+      "type": "로드",
+      "distances": [
+        "하프",
+        "10K",
+        "5K"
+      ],
+      "registration": {
+        "open": "2026-10-29T00:00:00+09:00",
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "금산군육상연맹",
+      "official_url": "http://run1080.com/new/index.php?no=4098&mode=view&page=&sub=sub05_m01_c01",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://www.run1080.com/new/index.php?sub=sub01_m01_c01&syear=2027&smonth=",
+          "checked": "2026-12-05",
+          "fields": [
+            "date",
+            "venue",
+            "distances",
+            "organizer"
+          ]
+        },
+        {
+          "url": "http://run1080.com/new/index.php?no=4098&mode=view&page=&sub=sub05_m01_c01",
+          "checked": "2026-12-05",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "registration",
+            "fee",
+            "capacity"
+          ]
+        }
+      ],
+      "status": "예정",
+      "verify": "일정표·공지 제목은 3/13(토), 공지 본문은 2/20 - 날짜·출발 시각 확인 필요"
+    },
+    {
+      "id": "icheon-dojagi-marathon",
+      "name": "제28회 이천 도자기 마라톤대회",
+      "year": 2027,
+      "date": "2027-03-14",
+      "start_time": "08:30",
+      "sido": "경기",
+      "city": "이천시",
+      "venue": "이천종합운동장",
+      "type": "로드",
+      "distances": [
+        "하프",
+        "10K",
+        "5K"
+      ],
+      "registration": {
+        "open": "2026-11-23T00:00:00+09:00",
+        "close": null
+      },
+      "fee": null,
+      "capacity": 6000,
+      "organizer": "이천시체육회",
+      "official_url": "http://run1080.com/new/index.php?no=4103&mode=view&page=&sub=sub05_m01_c01",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://www.run1080.com/new/index.php?sub=sub01_m01_c01&syear=2027&smonth=",
+          "checked": "2026-12-05",
+          "fields": [
+            "date",
+            "venue",
+            "distances",
+            "organizer"
+          ]
+        },
+        {
+          "url": "http://run1080.com/new/index.php?no=4103&mode=view&page=&sub=sub05_m01_c01",
+          "checked": "2026-12-05",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "registration",
+            "fee",
+            "capacity"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "공지 제목은 제27회, 본문은 제28회. 참가비 미확인"
+    },
+    {
+      "id": "yeonggwang-gwangpung-marathon",
+      "name": "제3회 영광 광풍 마라톤대회",
+      "year": 2027,
+      "date": "2027-03-28",
+      "start_time": "08:30",
+      "sido": "전남",
+      "city": "영광군",
+      "venue": "영광스포티움",
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "영광군민의날 추진위원회·집행위원회 (주관 전국마라톤협회)",
+      "official_url": "http://run1080.com/new/index.php?no=4089&mode=view&page=&sub=sub05_m01_c01",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://www.run1080.com/new/index.php?sub=sub01_m01_c01&syear=2027&smonth=",
+          "checked": "2026-12-05",
+          "fields": [
+            "date",
+            "venue",
+            "distances",
+            "organizer"
+          ]
+        },
+        {
+          "url": "http://run1080.com/new/index.php?no=4089&mode=view&page=&sub=sub05_m01_c01",
+          "checked": "2026-12-05",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "registration",
+            "fee",
+            "capacity"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "종목·참가비·접수 기간 미확인"
+    },
+    {
+      "id": "geumsan-year-end-invitational-marathon",
+      "name": "2026 금산 송년 무료 초청 마라톤 축제",
+      "year": 2026,
+      "date": "2026-12-19",
+      "start_time": "09:00",
+      "sido": "충남",
+      "city": "금산군",
+      "venue": "금산인삼엑스포주차장",
+      "type": "로드",
+      "distances": [
+        "풀",
+        "20K",
+        "10K",
+        "4K"
+      ],
+      "registration": {
+        "open": "2026-11-04T00:00:00+09:00",
+        "close": null
+      },
+      "fee": null,
+      "capacity": 1800,
+      "organizer": "전국마라톤협회, 금산육상연맹",
+      "official_url": "http://run1080.com/new/index.php?no=4104&mode=view&page=&sub=sub05_m01_c01",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://www.run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=12",
+          "checked": "2026-12-05",
+          "fields": [
+            "date",
+            "venue",
+            "distances",
+            "organizer"
+          ]
+        },
+        {
+          "url": "http://run1080.com/new/index.php?no=4104&mode=view&page=&sub=sub05_m01_c01",
+          "checked": "2026-12-05",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "registration",
+            "fee",
+            "capacity"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "무료 초청 대회(참가비 표기 없음)"
+    },
+    {
+      "id": "geumsan-gold-run-race",
+      "name": "2026 GOLD RUN RACE (금산)",
+      "year": 2026,
+      "date": "2026-12-05",
+      "start_time": null,
+      "sido": "충남",
+      "city": "금산군",
+      "venue": "금산세계인삼엑스포주차장",
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "전국마라톤협회",
+      "official_url": "http://www.run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=12",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://www.run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=12",
+          "checked": "2026-12-05",
+          "fields": [
+            "date",
+            "venue",
+            "organizer"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "전마협 일정표에만 확인. 종목·출발 시각·참가비 미확인"
+    },
+    {
+      "id": "yeongnam-ilbo-international-half",
+      "name": "영남일보 국제하프마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "대구",
+      "city": null,
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": null,
+      "official_url": "http://ynmarathon.kr/home/main.ubs",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://ynmarathon.kr/home/main.ubs",
+          "checked": "2026-12-05",
+          "fields": [
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트는 2026 대회(대구스타디움, 하프·10K·5K)만 안내",
+      "prev_edition": {
+        "date": "2026-04-12",
+        "url": "http://ynmarathon.kr/home/main.ubs"
+      }
+    },
+    {
+      "id": "bonghwa-songi-marathon",
+      "name": "봉화송이 전국마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "경북",
+      "city": "봉화군",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": null,
+      "official_url": "http://bonghwarun.kr/home/main.ubs",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://bonghwarun.kr/home/main.ubs",
+          "checked": "2026-12-05",
+          "fields": [
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트는 2026 대회만 안내",
+      "prev_edition": {
+        "date": "2026-09-06",
+        "url": "http://bonghwarun.kr/home/main.ubs"
+      }
+    },
+    {
+      "id": "haenam-ttangkkeut-marathon",
+      "name": "해남 땅끝 전국마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "전남",
+      "city": "해남군",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": null,
+      "official_url": "http://haenammarathon.co.kr/home/main.ubs",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://haenammarathon.co.kr/home/main.ubs",
+          "checked": "2026-12-05",
+          "fields": [
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트는 2026 대회만 안내",
+      "prev_edition": {
+        "date": "2026-11-08",
+        "url": "http://haenammarathon.co.kr/home/main.ubs"
+      }
+    },
+    {
+      "id": "yeongam-cherry-blossom-marathon",
+      "name": "왕인의 봄 영암벚꽃마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "전남",
+      "city": "영암군",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": null,
+      "official_url": "http://yeongammrathon.kr/home/main.ubs",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://yeongammrathon.kr/home/main.ubs",
+          "checked": "2026-12-05",
+          "fields": [
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트는 2026 대회만 안내",
+      "prev_edition": {
+        "date": "2026-04-04",
+        "url": "http://yeongammrathon.kr/home/main.ubs"
+      }
+    },
+    {
+      "id": "danyang-moonlight-race",
+      "name": "단양 달빛레이스",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "충북",
+      "city": "단양군",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": null,
+      "official_url": "http://danyangmarathon.kr/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://danyangmarathon.kr/",
+          "checked": "2026-12-05",
+          "fields": [
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트는 2026 대회만 안내",
+      "prev_edition": {
+        "date": "2026-08-29",
+        "url": "http://danyangmarathon.kr/"
+      }
+    },
+    {
+      "id": "cheonan-leebongju-marathon",
+      "name": "천안 이봉주 마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "충남",
+      "city": "천안시",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": null,
+      "official_url": "https://bjlee.casports.or.kr/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://bjlee.casports.or.kr/",
+          "checked": "2026-12-05",
+          "fields": [
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트는 2026 제5회 대회만 안내",
+      "prev_edition": {
+        "date": "2026-10-11",
+        "url": "https://bjlee.casports.or.kr/"
+      }
+    },
+    {
+      "id": "incheon-night-race",
+      "name": "INCHEON NIGHT RACE",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "인천",
+      "city": "중구",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": null,
+      "official_url": "http://icnr.kr/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://icnr.kr/",
+          "checked": "2026-12-05",
+          "fields": [
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트는 2026 대회만 안내",
+      "prev_edition": {
+        "date": "2026-10-31",
+        "url": "http://icnr.kr/"
+      }
+    },
+    {
+      "id": "pyeongtaek-port-marathon",
+      "name": "평택항마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "경기",
+      "city": "평택시",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": null,
+      "official_url": "https://ptportmarathon.com/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://ptportmarathon.com/",
+          "checked": "2026-12-05",
+          "fields": [
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트는 2026 대회만 안내",
+      "prev_edition": {
+        "date": "2026-10-11",
+        "url": "https://ptportmarathon.com/"
+      }
+    },
+    {
+      "id": "egg-marathon",
+      "name": "계란마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "인천",
+      "city": "서구",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": null,
+      "official_url": "https://egg-run.com/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://egg-run.com/",
+          "checked": "2026-12-05",
+          "fields": [
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트는 2026 대회만 안내",
+      "prev_edition": {
+        "date": "2026-09-12",
+        "url": "https://egg-run.com/"
+      }
+    },
+    {
+      "id": "hangang-cherry-blossom-marathon",
+      "name": "한강 벚꽃 마라톤",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "서울",
+      "city": "마포구",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": null,
+      "official_url": "http://springrun.kr/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://springrun.kr/",
+          "checked": "2026-12-05",
+          "fields": [
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트는 2026 제2회 대회만 안내",
+      "prev_edition": {
+        "date": "2026-03-29",
+        "url": "http://springrun.kr/"
+      }
+    },
+    {
+      "id": "jeju-international-tourism-marathon",
+      "name": "제주국제관광마라톤축제",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "제주",
+      "city": null,
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": null,
+      "official_url": "https://www.jejumarathon.com/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://www.jejumarathon.com/",
+          "checked": "2026-12-05",
+          "fields": [
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트는 2026 제30회 대회만 안내",
+      "prev_edition": {
+        "date": "2026-06-07",
+        "url": "https://www.jejumarathon.com/"
+      }
+    }
+  ],
+  "blocked": [],
+  "unconfirmed_names": []
+}

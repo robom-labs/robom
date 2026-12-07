@@ -1,0 +1,552 @@
+[
+  {
+    "host": "ysmarathon.kr",
+    "why": "raceplan 로그인(SSO) 리다이렉트 반복으로 내용 못 읽음",
+    "batch": "busan-ulsan-gyeongnam.json"
+  },
+  {
+    "host": "marathon.busan.com",
+    "why": "raceplan 로그인(SSO) 리다이렉트 반복",
+    "batch": "busan-ulsan-gyeongnam.json"
+  },
+  {
+    "host": "www.uaf.co.kr",
+    "why": "DNS 조회 실패(울산광역시육상연맹 울산마라톤 공식 주소)",
+    "batch": "busan-ulsan-gyeongnam.json"
+  },
+  {
+    "host": "run.ksilbo.co.kr",
+    "why": "403",
+    "batch": "busan-ulsan-gyeongnam.json"
+  },
+  {
+    "host": "beachultra.kr",
+    "why": "DNS 조회 실패",
+    "batch": "busan-ulsan-gyeongnam.json"
+  },
+  {
+    "host": "www.bsama.co.kr",
+    "why": "접속 거부(ECONNREFUSED, https 강제)",
+    "batch": "busan-ulsan-gyeongnam.json"
+  },
+  {
+    "host": "runfesta.co.kr",
+    "why": "인증서 불일치(raceplan 호스팅)로 접속 실패",
+    "batch": "busan-ulsan-gyeongnam.json"
+  },
+  {
+    "host": "bsrun.co.kr",
+    "why": "접속 거부(ECONNREFUSED)",
+    "batch": "busan-ulsan-gyeongnam.json"
+  },
+  {
+    "host": "xn--vk1b18fn4bb0ly5gwzsyxd0vg.kr",
+    "why": "인증서 만료",
+    "batch": "busan-ulsan-gyeongnam.json"
+  },
+  {
+    "host": "run.cwnu.ac.kr",
+    "why": "DNS 조회 실패",
+    "batch": "busan-ulsan-gyeongnam.json"
+  },
+  {
+    "host": "www.ndru200.co.kr",
+    "why": "접속 거부(ECONNREFUSED)",
+    "batch": "busan-ulsan-gyeongnam.json"
+  },
+  {
+    "host": "www.daegumarathon.com",
+    "why": "self-signed certificate (공식 정보는 daegumarathon.daegu.go.kr 에서 확인함)",
+    "batch": "daegu-gyeongbuk.json"
+  },
+  {
+    "host": "www.sobaekmarathon.go.kr",
+    "why": "redirect loop (영주소백산마라톤)",
+    "batch": "daegu-gyeongbuk.json"
+  },
+  {
+    "host": "www.admarathon.kr",
+    "why": "redirect loop (안동마라톤)",
+    "batch": "daegu-gyeongbuk.json"
+  },
+  {
+    "host": "csmarathon.co.kr",
+    "why": "redirect loop (청송사과 트레일런)",
+    "batch": "daegu-gyeongbuk.json"
+  },
+  {
+    "host": "ynmarathon.kr",
+    "why": "certificate host mismatch (영남일보 국제하프·혁신도시 마라톤)",
+    "batch": "daegu-gyeongbuk.json"
+  },
+  {
+    "host": "phsteelrun.com",
+    "why": "certificate host mismatch (포항철강마라톤)",
+    "batch": "daegu-gyeongbuk.json"
+  },
+  {
+    "host": "bonghwarun.kr",
+    "why": "certificate host mismatch (봉화송이 전국마라톤)",
+    "batch": "daegu-gyeongbuk.json"
+  },
+  {
+    "host": "www.runmp.kr",
+    "why": "self-signed certificate (영덕 해변 전국마라톤)",
+    "batch": "daegu-gyeongbuk.json"
+  },
+  {
+    "host": "www.ujrun.kr",
+    "why": "self-signed certificate (울진 금강송배 전국마라톤)",
+    "batch": "daegu-gyeongbuk.json"
+  },
+  {
+    "host": "koreatrail.net",
+    "why": "self-signed certificate (소백산 국망봉 트레일)",
+    "batch": "daegu-gyeongbuk.json"
+  },
+  {
+    "host": "r.dgrunner.co.kr",
+    "why": "https connection refused, http only (전국새해알몸마라톤)",
+    "batch": "daegu-gyeongbuk.json"
+  },
+  {
+    "host": "www.mtrailrun.kr",
+    "why": "https connection refused, http only (문경새재 트레일런)",
+    "batch": "daegu-gyeongbuk.json"
+  },
+  {
+    "host": "www.xn--bk1bo0gn4bnwmwqvbue1qa.kr",
+    "why": "https connection refused, http only (달서하프마라톤)",
+    "batch": "daegu-gyeongbuk.json"
+  },
+  {
+    "host": "www.mara1080.com",
+    "why": "JS-only page, no readable content (상주곶감 마라톤)",
+    "batch": "daegu-gyeongbuk.json"
+  },
+  {
+    "host": "xn--hq1bo4en6bw9cp5mzkpmgi.kr",
+    "why": "EUC-KR text unreadable (청도반시 전국마라톤)",
+    "batch": "daegu-gyeongbuk.json"
+  },
+  {
+    "host": "runin.kr",
+    "why": "403",
+    "batch": "gangwon-chungcheong.json"
+  },
+  {
+    "host": "www.chultra.kr",
+    "why": "https 연결 거부 (http 전용 사이트, 읽기 불가)",
+    "batch": "gangwon-chungcheong.json"
+  },
+  {
+    "host": "www.isunshintrail.com",
+    "why": "https 연결 거부 (http 전용 사이트, 읽기 불가)",
+    "batch": "gangwon-chungcheong.json"
+  },
+  {
+    "host": "mara1080.com",
+    "why": "전마협 대회 페이지가 스크립트로만 그려져 본문(날짜·요강)을 읽을 수 없음",
+    "batch": "gangwon-chungcheong.json"
+  },
+  {
+    "host": "dmzrun.kr",
+    "why": "login.raceplan.co.kr 로그인(SSO) 페이지로 돌려보냄",
+    "batch": "gangwon-chungcheong.json"
+  },
+  {
+    "host": "yrun.co.kr",
+    "why": "login.raceplan.co.kr 로그인(SSO) 페이지로 돌려보냄",
+    "batch": "gangwon-chungcheong.json"
+  },
+  {
+    "host": "runten.co.kr",
+    "why": "대회 목록이 스크립트로만 그려져 본문을 읽을 수 없음",
+    "batch": "gangwon-chungcheong.json"
+  },
+  {
+    "host": "jcaaf.com",
+    "why": "https 인증서 불일치로 접속 불가",
+    "batch": "gangwon-chungcheong.json"
+  },
+  {
+    "host": "dhultra.kr",
+    "why": "https 연결 거부 (http 전용 사이트, 읽기 불가)",
+    "batch": "gangwon-chungcheong.json"
+  },
+  {
+    "host": "www.tjrace.net",
+    "why": "대회 내용 대신 서버 내부 출력만 나옴 — 읽기 불가",
+    "batch": "gangwon-chungcheong.json"
+  },
+  {
+    "host": "order.doortoout.com",
+    "why": "본문이 스크립트로만 그려져 제목만 읽힘",
+    "batch": "gangwon-chungcheong.json"
+  },
+  {
+    "host": "wonju.raceplan.co.kr",
+    "why": "login.raceplan.co.kr 로그인(SSO) 페이지로 돌려보냄",
+    "batch": "gangwon-chungcheong.json"
+  },
+  {
+    "host": "bjlee.casports.or.kr",
+    "why": "https 인증서 확인 실패로 접속 불가",
+    "batch": "gangwon-chungcheong.json"
+  },
+  {
+    "host": "www.ifunrunkorea.co.kr",
+    "why": "https 인증서 불일치로 접속 불가",
+    "batch": "gangwon-chungcheong.json"
+  },
+  {
+    "host": "www.goodrunner.co.kr",
+    "why": "대회 내용이 스크립트로만 그려져 읽을 수 없음",
+    "batch": "gangwon-chungcheong.json"
+  },
+  {
+    "host": "www.nprace.co.kr",
+    "why": "https 인증서 불일치로 접속 불가",
+    "batch": "gangwon-chungcheong.json"
+  },
+  {
+    "host": "danyangmarathon.kr",
+    "why": "TLS 오류로 접속 불가",
+    "batch": "gangwon-chungcheong.json"
+  },
+  {
+    "host": "www.koreatrail.net",
+    "why": "자체 서명 인증서로 접속 불가",
+    "batch": "gangwon-chungcheong.json"
+  },
+  {
+    "host": "www.xn--zl2btbt11e53epxifrf.com",
+    "why": "도메인 조회 실패(홍천트레일런 공식 주소)",
+    "batch": "gangwon-chungcheong.json"
+  },
+  {
+    "host": "woozy-lint-81b.notion.site",
+    "why": "노션 페이지가 스크립트로만 그려져 본문을 읽을 수 없음(평창 대관령 알몸 마라톤 공식 안내)",
+    "batch": "gangwon-chungcheong.json"
+  },
+  {
+    "host": "www.runnerking.com",
+    "why": "대회별 요강이 글로 나오지 않음(금수산 트레일 등)",
+    "batch": "gangwon-chungcheong.json"
+  },
+  {
+    "host": "bbangtrailrun.co.kr",
+    "why": "호스팅 만료 안내만 나옴",
+    "batch": "gangwon-chungcheong.json"
+  },
+  {
+    "host": "www.ggimarathon.com",
+    "why": "리다이렉트 무한 반복으로 열리지 않음 (경기수원국제하프마라톤)",
+    "batch": "gyeonggi-incheon.json"
+  },
+  {
+    "host": "www.kgmarathon.co.kr",
+    "why": "리다이렉트 무한 반복으로 열리지 않음 (경기마라톤)",
+    "batch": "gyeonggi-incheon.json"
+  },
+  {
+    "host": "www.shmarathon.kr",
+    "why": "리다이렉트 무한 반복 (시흥시 전국하프마라톤)",
+    "batch": "gyeonggi-incheon.json"
+  },
+  {
+    "host": "sonkeechungrun.com",
+    "why": "로그인(SSO) 페이지로 리다이렉트 (손기정평화마라톤, 파주)",
+    "batch": "gyeonggi-incheon.json"
+  },
+  {
+    "host": "gcrun.co.kr",
+    "why": "리다이렉트 무한 반복 (과천마라톤)",
+    "batch": "gyeonggi-incheon.json"
+  },
+  {
+    "host": "charun.co.kr",
+    "why": "raceplan 로그인(SSO) 리다이렉트",
+    "batch": "gyeonggi-incheon.json"
+  },
+  {
+    "host": "www.ptportmarathon.com",
+    "why": "인증서 오류로 못 엶",
+    "batch": "gyeonggi-incheon.json"
+  },
+  {
+    "host": "egg-run.com",
+    "why": "인증서 오류로 못 엶",
+    "batch": "gyeonggi-incheon.json"
+  },
+  {
+    "host": "icnr.kr",
+    "why": "인증서 오류(self signed)",
+    "batch": "gyeonggi-incheon.json"
+  },
+  {
+    "host": "www.e-powermarathon.com",
+    "why": "접속 거부(ECONNREFUSED)",
+    "batch": "gyeonggi-incheon.json"
+  },
+  {
+    "host": "www.xn--q20bs0p1sfu9bvwfi4bzw1c.kr",
+    "why": "인증서 오류 (하남 벚꽃마라톤)",
+    "batch": "gyeonggi-incheon.json"
+  },
+  {
+    "host": "ysmarathon.co.kr",
+    "why": "ECONNRESET (연결 끊김)",
+    "batch": "honam.json"
+  },
+  {
+    "host": "31marathon.kr",
+    "why": "ECONNREFUSED (접속 불가)",
+    "batch": "honam.json"
+  },
+  {
+    "host": "mara1080.com",
+    "why": "전마협 대회 페이지가 자바스크립트 로딩 전용 - 본문 읽기 불가",
+    "batch": "honam.json"
+  },
+  {
+    "host": "gj100k.org",
+    "why": "https 접속 거부(http 전용)",
+    "batch": "honam.json"
+  },
+  {
+    "host": "haenammarathon.co.kr",
+    "why": "https 인증서 불일치(http 전용)",
+    "batch": "honam.json"
+  },
+  {
+    "host": "sc-marathon.kr",
+    "why": "ECONNRESET",
+    "batch": "honam.json"
+  },
+  {
+    "host": "gcrun.com",
+    "why": "https 인증서 오류",
+    "batch": "honam.json"
+  },
+  {
+    "host": "jeongnamjin.net",
+    "why": "https 접속 거부(http 전용, 마라톤세상 호스팅)",
+    "batch": "honam.json"
+  },
+  {
+    "host": "love.myrunup.kr",
+    "why": "https 인증서 불일치(http 전용)",
+    "batch": "honam.json"
+  },
+  {
+    "host": "najumbnmarathon.com",
+    "why": "https 인증서 불일치(http 전용)",
+    "batch": "honam.json"
+  },
+  {
+    "host": "xn--q20bn3kn1bd06bl9e.kr (호남마라톤)",
+    "why": "http 전용, 마라톤세상 호스팅(같은 서버 https 거부)",
+    "batch": "honam.json"
+  },
+  {
+    "host": "djrun.kr",
+    "why": "https:9015 열리나 글자 깨짐으로 날짜 판독 불가",
+    "batch": "honam.json"
+  },
+  {
+    "host": "bsmarathon.co.kr",
+    "why": "도메인 없음(ENOTFOUND)",
+    "batch": "honam.json"
+  },
+  {
+    "host": "mudolgil518.or.kr",
+    "why": "https 인증서 불일치(http 전용)",
+    "batch": "honam.json"
+  },
+  {
+    "host": "mbcrun.com",
+    "why": "ECONNRESET",
+    "batch": "honam.json"
+  },
+  {
+    "host": "scultra100.net",
+    "why": "https 자체서명 인증서",
+    "batch": "honam.json"
+  },
+  {
+    "host": "marathonworld.kr",
+    "why": "https 접속 거부(마라톤세상 서버 121.78.88.213 - 너릿재·호남·광주일보3.1·전남대5.18 등 공식 사이트 동일 서버)",
+    "batch": "honam.json"
+  },
+  {
+    "host": "geumsungsan.co.kr",
+    "why": "도메인 조회 실패(ENOTFOUND)",
+    "batch": "honam.json"
+  },
+  {
+    "host": "koreatrail.net",
+    "why": "https 자체서명 인증서",
+    "batch": "honam.json"
+  },
+  {
+    "host": "marathontest1.s3-website.ap-northeast-2.amazonaws.com (여수 일레븐브리지)",
+    "why": "http 전용",
+    "batch": "honam.json"
+  },
+  {
+    "host": "dhrun.kr",
+    "why": "https 접속 거부(마라톤세상 서버)",
+    "batch": "honam.json"
+  },
+  {
+    "host": "grrun.kr / ys1019.kr (participation/person 계열 접수 플랫폼)",
+    "why": "ECONNRESET",
+    "batch": "honam.json"
+  },
+  {
+    "host": "buanmarathon.kr",
+    "why": "https 접속 거부(마라톤세상 서버)",
+    "batch": "honam.json"
+  },
+  {
+    "host": "yeongammrathon.kr",
+    "why": "https 인증서 불일치(giverun 호스팅, http 전용)",
+    "batch": "honam.json"
+  },
+  {
+    "host": "greenstep.co.kr",
+    "why": "https 접속 거부(마라톤세상 서버)",
+    "batch": "honam.json"
+  },
+  {
+    "host": "jejumarathon.com",
+    "why": "TLS 인증서 오류로 열리지 않음 (제주국제관광마라톤축제 공식)",
+    "batch": "jeju-trail-ultra.json"
+  },
+  {
+    "host": "kumf.kr",
+    "why": "HTTPS 접속 거부(ECONNREFUSED), http 전용 사이트로 보임 (대한울트라마라톤연맹)",
+    "batch": "jeju-trail-ultra.json"
+  },
+  {
+    "host": "koreatrail.net",
+    "why": "자체 서명 인증서 오류로 열리지 않음 (한국산악마라톤연맹)",
+    "batch": "jeju-trail-ultra.json"
+  },
+  {
+    "host": "itra.run",
+    "why": "403",
+    "batch": "jeju-trail-ultra.json"
+  },
+  {
+    "host": "experience.torxtrail.com",
+    "why": "403",
+    "batch": "jeju-trail-ultra.json"
+  },
+  {
+    "host": "jaaf.kr",
+    "why": "자체 서명 인증서 오류 (제주육상연맹)",
+    "batch": "jeju-trail-ultra.json"
+  },
+  {
+    "host": "run1080.com",
+    "why": "HTTPS 접속 거부(ECONNREFUSED) (전국마라톤협회)",
+    "batch": "jeju-trail-ultra.json"
+  },
+  {
+    "host": "isunshintrail.com",
+    "why": "HTTPS 접속 거부(ECONNREFUSED), http 전용 (이순신트레일런)",
+    "batch": "jeju-trail-ultra.json"
+  },
+  {
+    "host": "chultra.kr",
+    "why": "HTTPS 접속 거부(ECONNREFUSED), http 전용 (천안삼거리 흥타령울트라)",
+    "batch": "jeju-trail-ultra.json"
+  },
+  {
+    "host": "mara1080.com",
+    "why": "본문이 스크립트로만 열려 내용 안 보임 (전국마라톤협회)",
+    "batch": "jeju-trail-ultra.json"
+  },
+  {
+    "host": "chocorun.kr",
+    "why": "접속 거부(ECONNREFUSED, https 연결 불가)",
+    "batch": "seoul.json"
+  },
+  {
+    "host": "xn--zl2bt5ndwfh3g20k.kr",
+    "why": "접속 거부(ECONNREFUSED, 새해일출런)",
+    "batch": "seoul.json"
+  },
+  {
+    "host": "koreatrail.net",
+    "why": "자체 서명 인증서로 열람 불가",
+    "batch": "seoul.json"
+  },
+  {
+    "host": "mara1080.com",
+    "why": "자바스크립트로만 내용 표시, 대회 정보 안 읽힘",
+    "batch": "seoul.json"
+  },
+  {
+    "host": "hangangmarathon.kr",
+    "why": "접속 거부(ECONNREFUSED, http 전용으로 보임)",
+    "batch": "seoul.json"
+  },
+  {
+    "host": "irunman.kr",
+    "why": "접속 거부(ECONNREFUSED)",
+    "batch": "seoul.json"
+  },
+  {
+    "host": "xn--js0bk9fwvdgzcd5e88r2kcx06a.kr",
+    "why": "접속 거부(ECONNREFUSED, 여의도 벚꽃 마라톤)",
+    "batch": "seoul.json"
+  },
+  {
+    "host": "marathon.hankyung.com",
+    "why": "403",
+    "batch": "seoul.json"
+  },
+  {
+    "host": "badamarathon.com",
+    "why": "인증서 이름 불일치로 열람 불가",
+    "batch": "seoul.json"
+  },
+  {
+    "host": "seoulmarathon.org",
+    "why": "도메인 조회 실패(서울 K-마라톤)",
+    "batch": "seoul.json"
+  },
+  {
+    "host": "nowonmarathon.com",
+    "why": "인증서 만료",
+    "batch": "seoul.json"
+  },
+  {
+    "host": "songparunsportal.com",
+    "why": "자체 서명 인증서",
+    "batch": "seoul.json"
+  },
+  {
+    "host": "springrun.kr",
+    "why": "연결 끊김(ECONNRESET)",
+    "batch": "seoul.json"
+  },
+  {
+    "host": "recyclerun.kr",
+    "why": "인증서 이름 불일치",
+    "batch": "seoul.json"
+  },
+  {
+    "host": "koreaopenrace.com",
+    "why": "TLS 프로토콜 미지원",
+    "batch": "seoul.json"
+  },
+  {
+    "host": "nobulrun.com",
+    "why": "본문이 프레임/스크립트라 내용 안 읽힘",
+    "batch": "seoul.json"
+  }
+]

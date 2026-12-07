@@ -1,0 +1,49 @@
+[
+  {
+    "id": "jangsu-trail-race-spring",
+    "set": {
+      "date": "2027-04-03",
+      "start_time": "07:00",
+      "verify": "행사는 4/2(금)~4/4(일). 70K·38K는 4/3 07:00, 20K는 4/3 11:00, 5K는 4/4 10:00, 키즈는 4/2 17:00 출발. 접수 마감일 표기 없음"
+    },
+    "why": "두 배치가 4/2(키즈 경기일)와 4/3(본 경기일)로 달랐음. rocknrun.kr/JTR 표로 확인",
+    "source": {
+      "url": "https://rocknrun.kr/JTR",
+      "checked": "2026-12-05",
+      "fields": [
+        "date",
+        "start_time",
+        "fee",
+        "registration"
+      ]
+    }
+  },
+  {
+    "id": "yonhap-hanam-trail-run",
+    "same_as": "yonhap-hanam-international-trail-run",
+    "why": "같은 대회가 두 배치에 다른 id로 들어감"
+  },
+  {
+    "id": "daegwallyeong-series-winter",
+    "same_as": "daegwallyeong-series-winter-haneul-ranch-trail",
+    "why": "같은 대회가 두 배치에 다른 id로 들어감"
+  },
+  {
+    "id": "daegu-marathon",
+    "set": {
+      "registration": {
+        "open": "2026-10-12T00:00:00+09:00",
+        "close": "2026-12-01T23:59:00+09:00"
+      },
+      "verify": "1차 접수: 풀 10.12~10.18, 10K·건강달리기 10.26~11.1, 단체 11.16~11.19(시각 미표기). 2차 접수: 풀 11.23 10:00~11.24 23:59, 10K·건강달리기 11.30 10:00~12.1 23:59. 결제 기간 별도. 이미 접수 기간 지남. 대구시 영문 페이지는 옛 값이 남아 있음"
+    },
+    "why": "공식 첫 화면에 2차 접수 일정이 있어 마감일을 고침",
+    "source": {
+      "url": "https://daegumarathon.daegu.go.kr/",
+      "checked": "2026-12-05",
+      "fields": [
+        "registration"
+      ]
+    }
+  }
+]
