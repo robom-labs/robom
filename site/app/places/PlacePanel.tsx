@@ -55,7 +55,18 @@ function CourseLine({ place }: { place: Place }) {
   return <p className="pl-course" data-loop={course.loop || undefined}><i aria-hidden="true" />코스 {courseText(course)}</p>;
 }
 
-export function PlaceDetail({ place, km, onClose, variant }: { place: Place; km: number | null; onClose: () => void; variant: "panel" | "sheet" | "inline" }) {
+/** 코스 선이 있을 때: 지도를 그 코스에 맞추기 · 지도만 화면 가득(§15-23). */
+function CourseActions({ place, onFitCourse, onBig }: { place: Place; onFitCourse?: () => void; onBig?: () => void }) {
+  if (!placeCourse(place.id) || !onFitCourse || !onBig) return null;
+  return (
+    <div className="pl-course-actions">
+      <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm pl-course-fit" onClick={onFitCourse}>코스 전체 보기</button>
+      <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm pl-course-big" aria-haspopup="dialog" onClick={onBig}>크게 보기</button>
+    </div>
+  );
+}
+
+export function PlaceDetail({ place, km, onClose, variant, onFitCourse, onBig }: { place: Place; km: number | null; onClose: () => void; variant: "panel" | "sheet" | "inline"; onFitCourse?: () => void; onBig?: () => void }) {
   const slug = sidoByName(place.sido)?.slug;
   const titleId = `pl-detail-${variant}`;
   const route = (
@@ -91,6 +102,7 @@ export function PlaceDetail({ place, km, onClose, variant }: { place: Place; km:
         </p>
         <h2 id={titleId}>{place.name}</h2>
         <CourseLine place={place} />
+        <CourseActions place={place} onFitCourse={onFitCourse} onBig={onBig} />
         <PlaceGallery place={place} />
         <PlaceScore place={place} />
         {/* 종류·지역·내 동네 거리는 맨 윗줄에 이미 있어 여기서 되풀이하지 않는다(실내 기간이 있을 때만 종류 칸). 칸이 낮은 화면에서도 칸 안에 다 보이게. */}

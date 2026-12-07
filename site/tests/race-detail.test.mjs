@@ -33,6 +33,7 @@ const daysUntil = (iso, today) => (Date.parse(`${iso.slice(0, 10)}T00:00:00Z`) -
 
 const { asOf, races } = JSON.parse(await readFile(new URL("../data/races.json", import.meta.url), "utf8"));
 const raceWeather = JSON.parse(await readFile(new URL("../data/race-weather.json", import.meta.url), "utf8"));
+const raceCourses = JSON.parse(await readFile(new URL("../data/race-courses.json", import.meta.url), "utf8"));
 const byId = new Map(races.map((race) => [race.id, race]));
 const amp = (url) => url.replaceAll("&", "&amp;");
 
@@ -74,10 +75,25 @@ test("대회 상세: 207개 모두 같은 틀로 그려지고 지어낸 숫자�
     assert.match(reviews, /아직 후기 없음/, race.id);
     assert.doesNotMatch(reviews.replace(/<svg[\s\S]*?<\/svg>/g, ""), /★|\d\.\d/, `${race.id}: 지어낸 별점 없음`);
     assert.doesNotMatch(JSON.stringify(jsonLd(html)), /aggregateRating|"review"/, `${race.id}: 구조화 데이터에 평점 없음`);
-    // 코스 선이 없으면 출발 장소 지도 + 공식 코스도 + 코스 알림.
+    // 코스 선이 없으면 출발 장소 지도 + 공식 코스도 + 코스 알림. 있으면(§15-23) 종목 버튼 + 가장 긴 코스(요약·출처 줄·구간 목록).
     const course = sectionOf(visible, "rd-course-t");
-    assert.match(course, /공식 코스도 보기/, race.id);
-    assert.match(course, /코스 공개 알림/, race.id);
+    const lines = raceCourses[race.id] ?? [];
+    if (!lines.length) {
+      assert.match(course, /공식 코스도 보기/, race.id);
+      assert.match(course, /코스 공개 알림/, race.id);
+      assert.equal(count(course, "rcx-tab-wait"), count(course, 'class="rcx-tab"'), `${race.id}: 코스 없으면 종목 버튼은 모두 코스 준비 중`);
+    } else {
+      const longest = [...lines].sort((a, b) => b.distanceKm - a.distanceKm)[0];
+      assert.equal(count(course, 'class="rcx-tab"'), new Set([...race.distances.map((d) => d.label), ...lines.map((l) => l.distanceLabel)]).size, `${race.id}: 종목마다 버튼`);
+      assert.equal(count(course, "rcx-tab-wait"), race.distances.filter((d) => !lines.some((l) => l.distanceLabel === d.label)).length, `${race.id}: 코스 없는 종목은 코스 준비 중`);
+      assert.ok(course.includes(`>${longest.summary}<`), `${race.id}: 가장 긴 코스 요약`);
+      assert.match(course, new RegExp(`${longest.source === "official_gpx" ? "주최 측 GPX" : "공식 코스도를 따라 그린 선"} ·[\\s\\S]*${longest.edition} 대회 기준 ·[\\s\\S]*12/7 확인`), `${race.id}: 출처 줄`);
+      if (longest.source !== "official_gpx") assert.match(course, /© OpenStreetMap 기여자/, `${race.id}: OSM 출처`);
+      assert.match(course, /코스 전체 보기/, race.id);
+      assert.match(course, /크게 보기/, race.id);
+      assert.match(course, /aria-label="구간 · 누르면 지도 이동"/, `${race.id}: 구간 목록`);
+      assert.doesNotMatch(course, /오르막 그래프/, `${race.id}: 높이 자료 없으면 그래프 없음`);
+    }
     // 제한 시간은 주최 측 자료가 없으니 "공개 전".
     assert.match(sectionOf(visible, "rd-fee-t"), /제한 시간[\s\S]*공개 전/, race.id);
     // 가는 길: 장소가 있을 때만 네이버 지도 길찾기(장소 이름으로 찾기). 지도는 네이버만(§15) — 카카오맵 없음.

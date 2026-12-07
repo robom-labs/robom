@@ -1,0 +1,78 @@
+/* 대회 상세 코스 지도(MASTER_PLAN §15-23): 종목 버튼 · 지도 단추 · 구간 목록 · 출처 · 크게 보기. 보드 PcRaceDetail·RaceDetail "코스" 칸과 같은 모양. */
+.rcx { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
+.rcx-tabs { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; padding: 2px; margin: -2px; }
+/* 휴대폰: 종목 버튼은 가로로 밀기(§15-23) */
+@media (max-width: 767px) { .rcx-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } }
+.rcx-tabs::-webkit-scrollbar { display: none; }
+.rcx-tab { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 15px; border: 0; border-radius: 12px; background: #fbf6f2; color: var(--navy); font: inherit; font-size: 14.5px; letter-spacing: -.02em; white-space: nowrap; cursor: pointer; box-shadow: inset 0 0 0 1.5px var(--line-2); }
+.rcx-tab b { font-weight: 900; }
+.rcx-tab:hover { background: var(--coral-tint); }
+.rcx-tab[aria-pressed="true"] { background: var(--navy); color: #fff; box-shadow: none; }
+.rcx-tab i { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; font-style: normal; font-size: 12px; font-weight: 900; }
+.rcx-tab-mine { background: #ffe3da; color: #b8321a; }
+.rcx-tab[aria-pressed="true"] .rcx-tab-mine { background: rgba(255, 255, 255, .16); color: #ffd9ce; }
+.rcx-tab[data-wait] { background: #f4f5f7; color: var(--sub); box-shadow: inset 0 0 0 1.5px #e7eaee; }
+.rcx-tab[data-wait] b { font-weight: 700; }
+.rcx-tab-wait { background: #e9ecf0; color: var(--sub); }
+.rcx-tab[data-wait][aria-pressed="true"] { background: #eef1f5; color: var(--navy); box-shadow: inset 0 0 0 2px #9aa7b8; }
+
+.rcx-sum { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 0; margin: 0; color: #44546a; font-size: 14.5px; font-weight: 700; line-height: 1.5; }
+.rcx-sum b { margin-right: 10px; color: var(--navy); font-weight: 900; }
+.rcx-sum span { white-space: nowrap; }
+.rcx-sum span + span::before { content: "·"; margin: 0 6px; color: #9aa7b8; }
+
+.rcx-map { position: relative; border-radius: 18px; overflow: hidden; background: #f6f3ef; }
+.rcx-map > .rcm { height: 360px; }
+.rcm { position: relative; height: 100%; }
+.rcm > .kmap { width: 100%; height: 100%; }
+.rcx-mapbtns { position: absolute; left: 12px; top: 12px; z-index: 6; display: flex; gap: 6px; }
+.rcx-mbtn { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 0; border-radius: 10px; background: #fff; color: var(--navy); font: inherit; font-size: 13px; font-weight: 900; white-space: nowrap; cursor: pointer; box-shadow: 0 1px 2px rgba(29, 48, 71, .1), 0 4px 12px rgba(29, 48, 71, .16); }
+.rcx-mbtn:hover { background: var(--coral-tint); }
+.rdm-here { background: var(--navy); color: #fff; box-shadow: 0 0 0 2px #fff; }
+.rdm-turn { background: var(--navy); color: #fff; }
+
+.rcx-src { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin: -4px 0 0; color: var(--sub); font-size: 12px; font-weight: 700; }
+.rcx-src span { white-space: nowrap; }
+.rcx-src-link { display: inline-flex; align-items: center; gap: 3px; margin-left: auto; color: var(--navy); font-weight: 900; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+
+.rcx-seg { display: flex; gap: 6px; margin: 0; padding: 2px; list-style: none; overflow-x: auto; scrollbar-width: none; }
+.rcx-seg::-webkit-scrollbar { display: none; }
+.rcx-seg li { flex: 1 0 auto; }
+.rcx-seg button { display: flex; align-items: baseline; justify-content: center; gap: 2px; width: 100%; min-width: 64px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: #fbf6f2; color: var(--navy); font: inherit; white-space: nowrap; cursor: pointer; }
+.rcx-seg button:hover { background: var(--coral-tint); }
+.rcx-seg .num { font-size: 19px; }
+.rcx-seg em { font-style: normal; font-size: 12px; font-weight: 700; color: var(--sub); }
+.rcx-seg small { margin-left: 4px; font-size: 12px; font-weight: 900; color: var(--sub); }
+.rcx-seg button[aria-pressed="true"] { background: var(--navy); color: #fff; }
+.rcx-seg button[aria-pressed="true"] em, .rcx-seg button[aria-pressed="true"] small { color: #c3cfe0; }
+.rcx-elev svg { touch-action: pan-y; cursor: crosshair; }
+.rcx-elev-ln { stroke: var(--navy); stroke-width: 1.5; }
+.rcx-elev-dot { fill: #fff; stroke: var(--navy); stroke-width: 3.5; }
+.rcx-wait { display: grid; gap: 12px; }
+.rcx-wait .rd-course-actions { margin-top: 2px; }
+
+/* 크게 보기: 화면 가득 */
+.rcx-dialog { position: fixed; inset: 0; z-index: 400; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; background: #fff; }
+.rcx-dialog-head { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 10px 16px 10px 20px; border-bottom: 1px solid var(--line); }
+.rcx-dialog-title { display: grid; min-width: 0; }
+.rcx-dialog-title small { color: var(--sub); font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rcx-dialog-title b { font-size: 17px; font-weight: 900; letter-spacing: -.03em; white-space: nowrap; }
+.rcx-dialog-head .rcx-tabs { flex: 0 1 auto; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.rcx-dialog-sp { flex: 1; }
+.rcx-close { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 10px 0 14px; border: 0; border-radius: 12px; background: var(--navy); color: #fff; font: inherit; font-size: 14px; font-weight: 900; white-space: nowrap; cursor: pointer; }
+.rcx-close kbd { display: inline-flex; align-items: center; height: 22px; padding: 0 7px; border-radius: 6px; background: rgba(255, 255, 255, .16); color: #dbe3ee; font: 700 12px/1 var(--font); }
+.rcx-dialog-map { position: relative; min-height: 0; background: #f6f3ef; }
+.rcx-dialog-map > .rcm { position: absolute; inset: 0; height: auto; }
+.rcx-dialog-foot { min-width: 0; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+
+@media (max-width: 767px) {
+  .rcx-map > .rcm { height: 300px; }
+  .rcx-mapbtns { left: 8px; top: 8px; }
+  .rcx-mbtn { min-height: 36px; padding: 0 10px; }
+  .rcx-src-link { margin-left: 0; }
+  .rcx-seg li { flex: none; }
+  .rcx-dialog-head { flex-wrap: wrap; gap: 8px; padding: 8px 12px; }
+  .rcx-dialog-title { flex: 1 1 auto; }
+  .rcx-dialog-sp { display: none; }
+  .rcx-dialog-head .rcx-tabs { order: 5; flex: 1 1 100%; }
+}

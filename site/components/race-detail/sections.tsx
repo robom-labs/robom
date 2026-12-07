@@ -3,14 +3,15 @@ import { Fragment, type ReactNode } from "react";
 import { IconCalendar, IconClock, IconExternal, IconInfo, IconList, IconMap, IconMe, IconPhone, IconPin, IconRoute, IconStar } from "@/components/icons";
 import { OverlayButton } from "@/components/shell";
 import { A, DistanceChip, SectionTitle } from "@/components/ui";
-import { COURSE_SOURCE_LABEL, totalClimb, type RaceCourse } from "@/data/race-detail-courses";
+import { totalClimb, type RaceCourse } from "@/data/race-detail-courses";
 import { ORGANIZER_CHECK_NOTE, type Race } from "@/data/races";
 import { formatDay } from "@/lib/dates";
 import { getRaceWeather, RACE_WEATHER_CREDIT } from "@/lib/weather/race-weather";
 import { SUPPORT_EMAIL } from "@/lib/site";
 import { kmOf } from "./pace";
-import { CourseAlertButton, type LiveRace } from "./live";
+import type { LiveRace } from "./live";
 import { RaceNaverMap } from "./RaceNaverMap";
+import { RaceCourseExplorer } from "./RaceCourseExplorer";
 import { KoreaMap } from "@/components/KoreaMap";
 
 /** "08:00" → "오전 8시", "13:30" → "오후 1시 30분" */
@@ -90,95 +91,38 @@ export function KeyFacts({ race, course, asOf }: { race: Race; course: RaceCours
   );
 }
 
-// ── L1 코스 ──
-function project(course: RaceCourse, width: number, height: number, pad: number) {
-  const lats = course.line.map(([lat]) => lat);
-  const lngs = course.line.map(([, lng]) => lng);
-  const midLat = (Math.min(...lats) + Math.max(...lats)) / 2;
-  const kx = Math.cos((midLat * Math.PI) / 180);
-  const x0 = Math.min(...lngs) * kx, x1 = Math.max(...lngs) * kx, y0 = Math.min(...lats), y1 = Math.max(...lats);
-  const scale = Math.min((width - pad * 2) / Math.max(x1 - x0, 1e-6), (height - pad * 2) / Math.max(y1 - y0, 1e-6));
-  const offX = (width - (x1 - x0) * scale) / 2;
-  const offY = (height - (y1 - y0) * scale) / 2;
-  return course.line.map(([lat, lng]) => [offX + (lng * kx - x0) * scale, offY + (y1 - lat) * scale] as const);
-}
-
-/** 코스 선(지난 대회 코스 기준)과 오르막 그래프. 선은 우리가 그린 SVG, 바탕은 그리지 않는다. */
-function CourseView({ course }: { course: RaceCourse }) {
-  const W = 640, H = 300;
-  const points = project(course, W, H, 28);
-  const path = points.map(([x, y], index) => `${index ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join(" ");
-  const start = points[0], end = points.at(-1)!;
-  const elevation = course.elevation;
-  let chart: ReactNode = null;
-  if (elevation && elevation.length > 1) {
-    const CW = 640, CH = 140, P = 28;
-    const heights = elevation.map(([, m]) => m);
-    const low = Math.min(...heights);
-    const top = Math.max(low + 50, Math.max(...heights)); // 세로는 최소 50m 폭(작은 오르막을 크게 부풀리지 않는다).
-    const km = elevation.at(-1)![0] || course.distanceKm;
-    const xy = elevation.map(([d, m]) => [P + (d / km) * (CW - P * 2), CH - 22 - ((m - low) / (top - low)) * (CH - 40)] as const);
-    const line = xy.map(([x, y], index) => `${index ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join(" ");
-    chart = (
-      <figure className="rd-elev">
-        <figcaption><b>오르막 그래프</b><small>오르막 다 합쳐 +{totalClimb(elevation)}m · 가장 높은 곳 {Math.round(Math.max(...heights))}m · 위성 지형 자료 · 다리·터널 오차</small></figcaption>
-        <svg viewBox={`0 0 ${CW} ${CH}`} role="img" aria-label={`오르막 그래프: 가장 낮은 곳 ${Math.round(low)}m, 가장 높은 곳 ${Math.round(Math.max(...heights))}m`}>
-          <path d={`${line} L${xy.at(-1)![0]} ${CH - 22} L${xy[0][0]} ${CH - 22} Z`} className="rd-elev-fill" />
-          <path d={line} className="rd-elev-line" />
-          <text x={P} y={CH - 6} className="rd-elev-axis">출발</text>
-          <text x={CW - P} y={CH - 6} textAnchor="end" className="rd-elev-axis">{course.distanceKm}km</text>
-        </svg>
-      </figure>
-    );
-  }
-  return (
+// ── L1 코스: 종목 버튼 · 코스 지도(네이버 지도 위 선) · 구간 · 출처(RaceCourseExplorer, MASTER_PLAN §15-23) ──
+export function CourseSection({ race, live, courses, pinLat, pinLng, exact }: { race: Race; live: LiveRace; courses: readonly RaceCourse[]; pinLat: number; pinLng: number; exact: boolean }) {
+  const longest = courses[0] ?? null;
+  const startMap = (
     <>
-      <div className="rd-course-map">
-        <span className="rd-course-tag">지난 대회 코스 기준 · {course.edition}</span>
+      <div className="rd-start-map">
         <RaceNaverMap
-          mode="course"
-          course={course}
-          label={`${course.distanceLabel} ${course.distanceKm}km 코스 지도`}
-          fallback={(
-            <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${course.distanceLabel} ${course.distanceKm}km 코스 선`}>
-              <path d={path} className="rd-course-line" />
-              <circle cx={start[0]} cy={start[1]} r="8" className="rd-course-start" />
-              <circle cx={end[0]} cy={end[1]} r="6" className="rd-course-end" />
-            </svg>
-          )}
+          mode="start"
+          center={{ lat: pinLat, lng: pinLng }}
+          venueQuery={race.venue ? `${placeOf(race)} ${race.venue}` : null}
+          venueName={race.venue}
+          placeLabel={exact ? placeOf(race) : race.sido}
+          label={`${race.venue ?? placeOf(race)} 출발 장소 지도`}
+          fallback={<KoreaMap pins={[{ id: race.id, lat: pinLat, lng: pinLng, label: placeOf(race), caption: race.city ?? race.sido }]} selectedId={race.id} sido={race.sido} fit="pins" label={`${placeOf(race)} 출발 장소 지도`} />}
         />
-        <small className="rd-course-credit">© NAVER · 코스 선 © OpenStreetMap 기여자(ODbL) · {COURSE_SOURCE_LABEL[course.source]} · {formatDay(course.checked)} 확인{course.water?.length ? ` · 급수대 ${course.water.length}곳` : " · 급수대 위치 공개 전"}</small>
+        <p className="rd-start-label"><span>출발 장소</span><b>{race.venue ?? "장소 공개 전"}</b><small>{placeOf(race)}</small></p>
       </div>
-      {chart}
+      {!courses.length && <p className="ui-meta rd-course-later">오르막 그래프 · 급수대: 코스 선 준비 뒤</p>}
     </>
   );
-}
-
-export function CourseSection({ race, live, course, pinLat, pinLng, exact }: { race: Race; live: LiveRace; course: RaceCourse | null; pinLat: number; pinLng: number; exact: boolean }) {
   return (
     <section className="ui-card rd-card rd-course" aria-labelledby="rd-course-t">
-      <SectionTitle id="rd-course-t" action={course ? <span className="rd-head-chips"><b className="num">{course.distanceKm}</b>km {course.distanceLabel}</span> : <Tbd>코스 공개 전</Tbd>}>코스</SectionTitle>
-      {course ? <CourseView course={course} /> : (
-        <>
-          <div className="rd-start-map">
-            <RaceNaverMap
-              mode="start"
-              center={{ lat: pinLat, lng: pinLng }}
-              venueQuery={race.venue ? `${placeOf(race)} ${race.venue}` : null}
-              venueName={race.venue}
-              placeLabel={exact ? placeOf(race) : race.sido}
-              label={`${race.venue ?? placeOf(race)} 출발 장소 지도`}
-              fallback={<KoreaMap pins={[{ id: race.id, lat: pinLat, lng: pinLng, label: placeOf(race), caption: race.city ?? race.sido }]} selectedId={race.id} sido={race.sido} fit="pins" label={`${placeOf(race)} 출발 장소 지도`} />}
-            />
-            <p className="rd-start-label"><span>출발 장소</span><b>{race.venue ?? "장소 공개 전"}</b><small>{placeOf(race)}</small></p>
-          </div>
-          <div className="rd-course-actions">
-            <A className="ui-btn ui-btn--secondary" href={race.officialUrl}><IconMap size={17} />공식 코스도 보기<IconExternal size={15} /></A>
-            <CourseAlertButton race={live} />
-          </div>
-          <p className="ui-meta rd-course-later">오르막 그래프 · 급수대: 코스 선 준비 뒤</p>
-        </>
-      )}
+      <SectionTitle id="rd-course-t" action={longest ? <span className="rd-head-meta">{longest.edition} 대회 기준</span> : <Tbd>코스 공개 전</Tbd>}>코스</SectionTitle>
+      <RaceCourseExplorer
+        raceId={race.id}
+        raceName={race.name}
+        officialUrl={race.officialUrl}
+        distances={race.distances}
+        courses={courses}
+        live={live}
+        startMap={startMap}
+      />
     </section>
   );
 }

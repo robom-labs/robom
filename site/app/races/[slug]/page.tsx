@@ -12,7 +12,7 @@ import { getRaceWeather } from "@/lib/weather/race-weather";
 import { CourseSection, FeeSection, KeyFacts, PhoneSection, ReviewSection, SourcesSection, WaySection, WeatherSection, placeOf, startText } from "@/components/race-detail/sections";
 import { AppShell } from "@/components/shell";
 import { A, Breadcrumb, DistanceChip, SectionTitle } from "@/components/ui";
-import { courseOf } from "@/data/race-detail-courses";
+import { courseOf, coursesOf } from "@/data/race-detail-courses";
 import { getRace, ORGANIZER_CHECK_NOTE, RACES, RACES_AS_OF, toRow, type Race } from "@/data/races";
 import { locate } from "@/data/regions";
 import { daysUntil, formatDay, formatFullDay } from "@/lib/dates";
@@ -98,6 +98,7 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ slu
   if (!race) notFound();
   const spot = locate(race.sido, race.city);
   const course = courseOf(race.id);
+  const courses = coursesOf(race.id);
   const live: LiveRace = { id: race.id, name: race.name, date: race.date, regOpen: race.regOpen, regClose: race.regClose, status: race.status, officialUrl: race.officialUrl, registrationUrl: race.registrationUrl };
   const organizer = race.organizer ? (race.organizer.startsWith("주최") ? race.organizer : `주최 ${race.organizer}`) : null;
   const month = Number((race.date ?? race.prevDate ?? "").slice(5, 7)) || null;
@@ -148,7 +149,7 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ slu
       <div className="rd-layout">
         <div className="rd-main">
           <div className="rd-o-facts"><KeyFacts race={race} course={course} asOf={race.checked} /></div>
-          <div className="rd-o-course"><CourseSection race={race} live={live} course={course} pinLat={spot.lat} pinLng={spot.lng} exact={spot.exact} /></div>
+          <div className="rd-o-course"><CourseSection race={race} live={live} courses={courses} pinLat={spot.lat} pinLng={spot.lng} exact={spot.exact} /></div>
           {getRaceWeather(race.id) && <div className="rd-o-wx"><WeatherSection race={race} /></div>}
           <div className="rd-o-fee"><FeeSection race={race} /></div>
           <div className="rd-o-pace">
