@@ -244,7 +244,7 @@ export function SettingsScreen() {
               <Row title="회원 번호"><span className="st-val">앱에서 확인</span></Row>
             </Group>
             {/* 닉네임은 웹에서도 바꿈(§15-24): 중복 확인 · 30일에 한 번 */}
-            <Group title="닉네임">
+            <Group title="웹에서 바꾸기">
               <NicknameChange key={member ? `m:${member.nickname ?? ""}` : "preview"} current={member ? member.nickname ?? "" : previewRunner.nickname} member={Boolean(member)} />
             </Group>
             <Group title="프로필" aside={<InApp />}>

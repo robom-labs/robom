@@ -183,10 +183,14 @@ try {
     // ② 프로필
     await page.waitForURL(/\/welcome\/profile\/$/);
     await page.waitForSelector("#wc-nick");
+    // 닉네임은 "중복 확인"을 눌러야 결과(§15-24) — 자세한 상태는 e2e-page-nickname.mjs
     await page.fill("#wc-nick", "피리");
-    await page.waitForSelector('.wc-field-msg[data-s="taken"]');
+    assert.equal(await page.locator('.nk-msg[data-s="idle"]').count(), 1, `${width}: 확인 전`);
+    await page.locator(".nk-check").click();
+    await page.waitForSelector('.nk-msg[data-s="taken"]');
     await page.fill("#wc-nick", "새벽러너");
-    await page.waitForSelector('.wc-field-msg[data-s="ok"]');
+    await page.press("#wc-nick", "Enter");
+    await page.waitForSelector('.nk-msg[data-s="ok"]');
     await page.locator(".wc-sido .wc-chip", { hasText: "인천" }).click();
     await page.locator(".wc-sgg .wc-chip", { hasText: "제물포구" }).click();
     const boundary = new Date().getFullYear() - 14;
@@ -198,7 +202,7 @@ try {
     await shot(page, "welcome-profile-under14");
     await page.locator("button", { hasText: "출생연도 다시 선택" }).click();
     await page.selectOption("#wc-year", "1995");
-    await page.waitForSelector('.wc-field-msg[data-s="ok"]');
+    await page.waitForSelector('.nk-msg[data-s="ok"]');
     await shot(page, "welcome-profile");
     await axe(page, `프로필 ${width}`);
     await page.locator(".wc-actions .ui-btn--primary").click();
