@@ -5,6 +5,19 @@
  "license": "공공누리 제1유형",
  "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
  "areaSource": "통계청 SGIS 행정동 경계 · vuski/admdongkor CC BY 4.0",
+ "facilitySource": "공공데이터포털 전국공중화장실표준데이터(자료 기준 2017~2020년)·전국주차장정보표준데이터(자료 기준 2026년) · 이용허락범위 제한 없음",
+ "facilityAsOf": {
+  "toilet": {
+   "from": "2017",
+   "to": "2020",
+   "downloaded": "2026-12-08"
+  },
+  "parking": {
+   "from": "2026",
+   "to": "2026",
+   "downloaded": "2026-12-08"
+  }
+ },
  "count": 258,
  "places": {
   "yeouido-hangang": {
@@ -20,7 +33,15 @@
    "parking": "가능 (1,782대)",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "서울 영등포구 여의동"
+   "area": "서울 영등포구 여의동",
+   "nearToilet": {
+    "name": "여의나루",
+    "meters": 260
+   },
+   "nearParking": {
+    "name": "여의서로",
+    "meters": 250
+   }
   },
   "banpo-hangang": {
    "found": true,
@@ -35,7 +56,15 @@
    "parking": "가능 (669대)",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "서울 서초구 반포2동"
+   "area": "서울 서초구 반포2동",
+   "nearToilet": {
+    "name": "올림픽대로 시설녹지 화장실",
+    "meters": 200
+   },
+   "nearParking": {
+    "name": "반포2동",
+    "meters": 640
+   }
   },
   "jamsil-hangang": {
    "found": true,
@@ -50,7 +79,15 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "서울 송파구 잠실2동"
+   "area": "서울 송파구 잠실2동",
+   "nearToilet": {
+    "name": "종합운동장119안전센터",
+    "meters": 570
+   },
+   "nearParking": {
+    "name": "봉상시길",
+    "meters": 820
+   }
   },
   "ttukseom-hangang": {
    "found": true,
@@ -65,7 +102,15 @@
    "parking": "가능 (674대)",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "서울 광진구 자양3동"
+   "area": "서울 광진구 자양3동",
+   "nearToilet": {
+    "name": "뚝섬유원지",
+    "meters": 280
+   },
+   "nearParking": {
+    "name": "자양4동 공영",
+    "meters": 970
+   }
   },
   "mangwon-hangang": {
    "found": true,
@@ -79,7 +124,11 @@
    "fee": "무료",
    "parking": "가능",
    "checked": "2026-12-07",
-   "area": "서울 마포구 망원1동"
+   "area": "서울 마포구 망원1동",
+   "nearToilet": {
+    "name": "망원유수지",
+    "meters": 450
+   }
   },
   "nanji-hangang": {
    "found": true,
@@ -109,7 +158,15 @@
    "parking": "가능 (371대)",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "서울 용산구 이촌1동"
+   "area": "서울 용산구 이촌1동",
+   "nearToilet": {
+    "name": "이촌",
+    "meters": 650
+   },
+   "nearParking": {
+    "name": "이촌로54길",
+    "meters": 400
+   }
   },
   "jamwon-hangang": {
    "found": true,
@@ -124,7 +181,15 @@
    "parking": "가능 (722대)",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "서울 서초구 잠원동"
+   "area": "서울 서초구 잠원동",
+   "nearToilet": {
+    "name": "잠원",
+    "meters": 770
+   },
+   "nearParking": {
+    "name": "잠원동 방음언덕형",
+    "meters": 640
+   }
   },
   "gwangnaru-hangang": {
    "found": true,
@@ -139,7 +204,15 @@
    "parking": "가능 (389대)",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "서울 강동구 천호2동"
+   "area": "서울 강동구 천호2동",
+   "nearToilet": {
+    "name": "암 사",
+    "meters": 530
+   },
+   "nearParking": {
+    "name": "천호유수지 공영주차장",
+    "meters": 500
+   }
   },
   "gangseo-hangang": {
    "found": true,
@@ -168,7 +241,15 @@
    "parking": "가능 (501대)",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "서울 영등포구 당산2동"
+   "area": "서울 영등포구 당산2동",
+   "nearToilet": {
+    "name": "당산",
+    "meters": 350
+   },
+   "nearParking": {
+    "name": "당산고가밑",
+    "meters": 610
+   }
   },
   "olympic-park": {
    "found": true,
@@ -183,7 +264,15 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "서울 송파구 오륜동"
+   "area": "서울 송파구 오륜동",
+   "nearToilet": {
+    "name": "송이공원 화장실",
+    "meters": 520
+   },
+   "nearParking": {
+    "name": "위례성길",
+    "meters": 660
+   }
   },
   "seoul-forest": {
    "found": true,
@@ -196,7 +285,11 @@
    "fee": "무료",
    "parking": "가능 (211대)",
    "checked": "2026-12-07",
-   "area": "서울 성동구 성수1가1동"
+   "area": "서울 성동구 성수1가1동",
+   "nearToilet": {
+    "name": "뚝섬유수지",
+    "meters": 530
+   }
   },
   "seokchon-lake": {
    "found": true,
@@ -210,7 +303,15 @@
    "fee": "무료",
    "parking": "가능",
    "checked": "2026-12-07",
-   "area": "서울 송파구 잠실3동"
+   "area": "서울 송파구 잠실3동",
+   "nearToilet": {
+    "name": "송파나루(동호휴게시설-2층)",
+    "meters": 160
+   },
+   "nearParking": {
+    "name": "잠실역",
+    "meters": 600
+   }
   },
   "namsan-north": {
    "found": false,
@@ -223,7 +324,15 @@
     "parking": "https://gil.seoul.go.kr/trail/view.do?key=2405200007&sc_trailSn=140&sc_trailSeCd=SE001",
     "toilet": "https://gil.seoul.go.kr/trail/view.do?key=2405200007&sc_trailSn=140&sc_trailSeCd=SE001"
    },
-   "area": "서울 중구 필동"
+   "area": "서울 중구 필동",
+   "nearToilet": {
+    "name": "명동",
+    "meters": 580
+   },
+   "nearParking": {
+    "name": "소파로케이블카앞",
+    "meters": 350
+   }
   },
   "bugak-skyway": {
    "found": false,
@@ -242,7 +351,11 @@
    "fee": "무료",
    "parking": "가능",
    "checked": "2026-12-07",
-   "area": "서울 마포구 상암동"
+   "area": "서울 마포구 상암동",
+   "nearToilet": {
+    "name": "마포창업복지관",
+    "meters": 760
+   }
   },
   "pyeonghwa-park": {
    "found": false,
@@ -255,7 +368,11 @@
     "parking": "https://parks.seoul.go.kr/park/detailView.do?key=2604070019&pIdx=6",
     "toilet": "https://parks.seoul.go.kr/park/detailView.do?key=2604070019&pIdx=6"
    },
-   "area": "서울 마포구 성산2동"
+   "area": "서울 마포구 성산2동",
+   "nearToilet": {
+    "name": "월드컵시범",
+    "meters": 430
+   }
   },
   "gyeongui-forest": {
    "found": true,
@@ -264,7 +381,15 @@
    "address": "서울특별시 마포구 연남동",
    "homepage": "https://www.mapo.go.kr/site/culture",
    "checked": "2026-12-07",
-   "area": "서울 마포구 연남동"
+   "area": "서울 마포구 연남동",
+   "nearToilet": {
+    "name": "동교어린이공원",
+    "meters": 50
+   },
+   "nearParking": {
+    "name": "연희맛로 공영",
+    "meters": 910
+   }
   },
   "bulgwangcheon": {
    "found": true,
@@ -279,7 +404,15 @@
    "parking": "불가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "서울 은평구 신사2동"
+   "area": "서울 은평구 신사2동",
+   "nearToilet": {
+    "name": "㈜에스지주유소",
+    "meters": 130
+   },
+   "nearParking": {
+    "name": "응암3동 공영주차장",
+    "meters": 400
+   }
   },
   "hongjecheon": {
    "found": false,
@@ -290,7 +423,15 @@
     "hours": "https://gil.seoul.go.kr/trail/view.do?key=2405200010&sc_trailSn=26&sc_trailSeCd=SE004",
     "parking": "https://gil.seoul.go.kr/trail/view.do?key=2405200010&sc_trailSn=26&sc_trailSeCd=SE004"
    },
-   "area": "서울 서대문구 홍은2동"
+   "area": "서울 서대문구 홍은2동",
+   "nearToilet": {
+    "name": "홍은1공중화장실",
+    "meters": 370
+   },
+   "nearParking": {
+    "name": "연희동 제1공영",
+    "meters": 390
+   }
   },
   "yangjaecheon": {
    "found": false,
@@ -303,7 +444,15 @@
     "parking": "https://gil.seoul.go.kr/trail/view.do?key=2405200010&sc_trailSn=176&sc_trailSeCd=SE004",
     "toilet": "https://gil.seoul.go.kr/trail/view.do?key=2405200010&sc_trailSn=176&sc_trailSeCd=SE004"
    },
-   "area": "서울 서초구 양재2동"
+   "area": "서울 서초구 양재2동",
+   "nearToilet": {
+    "name": "양재천근린공원",
+    "meters": 30
+   },
+   "nearParking": {
+    "name": "양재",
+    "meters": 290
+   }
   },
   "tancheon-seoul": {
    "found": false,
@@ -312,12 +461,24 @@
    "official": {
     "toilet": "https://www.songpa.go.kr/www/contents.do?key=3353"
    },
-   "area": "서울 송파구 잠실7동"
+   "area": "서울 송파구 잠실7동",
+   "nearToilet": {
+    "name": "프리마타마 쇼핑센터",
+    "meters": 440
+   },
+   "nearParking": {
+    "name": "일원동맛의거리",
+    "meters": 380
+   }
   },
   "jungnangcheon": {
    "found": false,
    "checked": "2026-12-07",
-   "area": "서울 성동구 사근동"
+   "area": "서울 성동구 사근동",
+   "nearToilet": {
+    "name": "한양대",
+    "meters": 140
+   }
   },
   "cheonggyecheon": {
    "found": true,
@@ -331,7 +492,15 @@
    "fee": "무료",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "서울 중구 을지로동"
+   "area": "서울 중구 을지로동",
+   "nearToilet": {
+    "name": "종로5가",
+    "meters": 340
+   },
+   "nearParking": {
+    "name": "청계5(북)",
+    "meters": 230
+   }
   },
   "anyangcheon": {
    "found": false,
@@ -340,7 +509,15 @@
    "official": {
     "toilet": "https://www.yangcheon.go.kr/site/yangcheon/05/10507050000002016081013.jsp"
    },
-   "area": "서울 양천구 목1동"
+   "area": "서울 양천구 목1동",
+   "nearToilet": {
+    "name": "오목교 출구",
+    "meters": 150
+   },
+   "nearParking": {
+    "name": "현대41타워 옆",
+    "meters": 320
+   }
   },
   "dream-forest": {
    "found": true,
@@ -355,7 +532,15 @@
    "parking": "가능 (386대)",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "서울 강북구 번3동"
+   "area": "서울 강북구 번3동",
+   "nearToilet": {
+    "name": "SK에너지(주) 드림랜드주유소",
+    "meters": 460
+   },
+   "nearParking": {
+    "name": "어울림소공원",
+    "meters": 470
+   }
   },
   "boramae-park": {
    "found": true,
@@ -370,7 +555,15 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "서울 동작구 신대방2동"
+   "area": "서울 동작구 신대방2동",
+   "nearToilet": {
+    "name": "보라매",
+    "meters": 770
+   },
+   "nearParking": {
+    "name": "보라매병원앞",
+    "meters": 370
+   }
   },
   "children-grand-park": {
    "found": true,
@@ -385,7 +578,15 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "서울 광진구 군자동"
+   "area": "서울 광진구 군자동",
+   "nearToilet": {
+    "name": "광진광장주차장",
+    "meters": 90
+   },
+   "nearParking": {
+    "name": "광진광장 공영",
+    "meters": 80
+   }
   },
   "gwangalli-beach": {
    "found": true,
@@ -400,7 +601,15 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "부산 수영구 광안2동"
+   "area": "부산 수영구 광안2동",
+   "nearToilet": {
+    "name": "광안리해수욕장 생활문화센터(지하) 공중화장실",
+    "meters": 60
+   },
+   "nearParking": {
+    "name": "광안리해수욕장 공영주차장",
+    "meters": 300
+   }
   },
   "haeundae-beach": {
    "found": true,
@@ -414,7 +623,15 @@
    "fee": "무료",
    "parking": "가능",
    "checked": "2026-12-07",
-   "area": "부산 해운대구 우1동"
+   "area": "부산 해운대구 우1동",
+   "nearToilet": {
+    "name": "해운대해수욕장1호",
+    "meters": 110
+   },
+   "nearParking": {
+    "name": "흥안인더스트리",
+    "meters": 170
+   }
   },
   "dongbaekseom": {
    "found": true,
@@ -429,7 +646,15 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "부산 해운대구 우1동"
+   "area": "부산 해운대구 우1동",
+   "nearToilet": {
+    "name": "동백공원산정",
+    "meters": 70
+   },
+   "nearParking": {
+    "name": "동백공원 공영주차장",
+    "meters": 140
+   }
   },
   "oncheoncheon": {
    "found": true,
@@ -444,7 +669,15 @@
    "parking": "불가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "부산 동래구 명륜동"
+   "area": "부산 동래구 명륜동",
+   "nearToilet": {
+    "name": "푸른주유소",
+    "meters": 540
+   },
+   "nearParking": {
+    "name": "동래시장공영주차장",
+    "meters": 560
+   }
   },
   "samnak-park": {
    "found": true,
@@ -458,7 +691,15 @@
    "fee": "무료",
    "parking": "가능",
    "checked": "2026-12-07",
-   "area": "부산 사상구 삼락동"
+   "area": "부산 사상구 삼락동",
+   "nearToilet": {
+    "name": "삼락생태공원(2-12)(게이트볼장(엄궁) 입구)",
+    "meters": 130
+   },
+   "nearParking": {
+    "name": "공영주차장(사상초등학교)",
+    "meters": 960
+   }
   },
   "suyeonggang": {
    "found": false,
@@ -467,7 +708,15 @@
    "official": {
     "toilet": "https://www.busan.go.kr/galmaetgil/tour0802"
    },
-   "area": "부산 해운대구 재송1동"
+   "area": "부산 해운대구 재송1동",
+   "nearToilet": {
+    "name": "수영강변로 공중화장실",
+    "meters": 450
+   },
+   "nearParking": {
+    "name": "상하이주차장",
+    "meters": 550
+   }
   },
   "busan-citizens-park": {
    "found": true,
@@ -482,7 +731,15 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "부산 부산진구 연지동"
+   "area": "부산 부산진구 연지동",
+   "nearToilet": {
+    "name": "성지초등학교",
+    "meters": 370
+   },
+   "nearParking": {
+    "name": "유원오피스텔 뒤",
+    "meters": 930
+   }
   },
   "dadaepo-beach": {
    "found": true,
@@ -496,7 +753,15 @@
    "fee": "무료",
    "parking": "불가능",
    "checked": "2026-12-07",
-   "area": "부산 사하구 다대1동"
+   "area": "부산 사하구 다대1동",
+   "nearToilet": {
+    "name": "몰운대주차장서측화장실",
+    "meters": 90
+   },
+   "nearParking": {
+    "name": "다대 중앙 공영주차장",
+    "meters": 110
+   }
   },
   "igidae": {
    "found": true,
@@ -505,7 +770,11 @@
    "address": "부산광역시 남구 용호동 산 25",
    "homepage": "https://www.busan.go.kr/park/parkinfo060202",
    "checked": "2026-12-07",
-   "area": "부산 남구 용호3동"
+   "area": "부산 남구 용호3동",
+   "nearParking": {
+    "name": "이기대제2공영주차장",
+    "meters": 340
+   }
   },
   "hwamyeong-park": {
    "found": true,
@@ -519,7 +788,15 @@
    "fee": "무료",
    "parking": "가능 · 요금 (무료)",
    "checked": "2026-12-07",
-   "area": "부산 북구 화명3동"
+   "area": "부산 북구 화명3동",
+   "nearToilet": {
+    "name": "화명생태공원(1-13)(경관팀사무실)",
+    "meters": 290
+   },
+   "nearParking": {
+    "name": "대동화명대교하부 공영주차장",
+    "meters": 520
+   }
   },
   "asiad-stadium": {
    "found": true,
@@ -528,7 +805,11 @@
    "address": "부산광역시 연제구 월드컵대로 344",
    "homepage": "https://www.busan.go.kr/index",
    "checked": "2026-12-07",
-   "area": "부산 연제구 거제2동"
+   "area": "부산 연제구 거제2동",
+   "nearToilet": {
+    "name": "온천천시민공원5백일홍",
+    "meters": 190
+   }
   },
   "sincheon": {
    "found": true,
@@ -542,7 +823,15 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "대구 남구 이천동"
+   "area": "대구 남구 이천동",
+   "nearToilet": {
+    "name": "케이케이(주) 유성주유소",
+    "meters": 100
+   },
+   "nearParking": {
+    "name": "2000배 행복마을 제3공영주차장",
+    "meters": 140
+   }
   },
   "suseongmot": {
    "found": true,
@@ -557,7 +846,15 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "대구 수성구 두산동"
+   "area": "대구 수성구 두산동",
+   "nearToilet": {
+    "name": "수성유원지(보트장쪽)",
+    "meters": 60
+   },
+   "nearParking": {
+    "name": "두산동 끝동공영주차장",
+    "meters": 590
+   }
   },
   "duryu-park": {
    "found": true,
@@ -572,7 +869,15 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "대구 달서구 성당동"
+   "area": "대구 달서구 성당동",
+   "nearToilet": {
+    "name": "대구광역시문화예술회관 공연동2층(우측)",
+    "meters": 400
+   },
+   "nearParking": {
+    "name": "성당동 2공영주차장",
+    "meters": 760
+   }
   },
   "geumhogang": {
    "found": false,
@@ -583,7 +888,15 @@
     "parking": "https://www.buk.daegu.kr/tour/index.do?menu_id=00001006",
     "toilet": "https://www.buk.daegu.kr/tour/index.do?menu_id=00001006"
    },
-   "area": "대구 북구 침산1동"
+   "area": "대구 북구 침산1동",
+   "nearToilet": {
+    "name": "에코주유소",
+    "meters": 100
+   },
+   "nearParking": {
+    "name": "오봉로인근",
+    "meters": 180
+   }
   },
   "daegu-stadium": {
    "found": true,
@@ -592,7 +905,11 @@
    "address": "대구 수성구 노변동 650",
    "homepage": "https://www.daegu.go.kr/index.do",
    "checked": "2026-12-07",
-   "area": "대구 수성구 고산2동"
+   "area": "대구 수성구 고산2동",
+   "nearToilet": {
+    "name": "대구스타디움 간이화장실(3)",
+    "meters": 110
+   }
   },
   "apsan": {
    "found": true,
@@ -600,7 +917,15 @@
    "title": "앞산자락길",
    "address": "대구광역시 남구 용두2길 43",
    "checked": "2026-12-07",
-   "area": "대구 남구 대명9동"
+   "area": "대구 남구 대명9동",
+   "nearToilet": {
+    "name": "낙동강승전기념관",
+    "meters": 420
+   },
+   "nearParking": {
+    "name": "앞산공원주차장",
+    "meters": 740
+   }
   },
   "songdo-central-park": {
    "found": true,
@@ -614,7 +939,15 @@
    "fee": "무료",
    "parking": "가능",
    "checked": "2026-12-07",
-   "area": "인천 연수구 송도2동"
+   "area": "인천 연수구 송도2동",
+   "nearToilet": {
+    "name": "센트럴파크(보트하우스 1)",
+    "meters": 50
+   },
+   "nearParking": {
+    "name": "제14공영주차장(송도)",
+    "meters": 600
+   }
   },
   "ara-waterway": {
    "found": true,
@@ -628,7 +961,15 @@
    "fee": "무료",
    "parking": "가능",
    "checked": "2026-12-07",
-   "area": "인천 계양구 계양1동"
+   "area": "인천 계양구 계양1동",
+   "nearToilet": {
+    "name": "계양역",
+    "meters": 290
+   },
+   "nearParking": {
+    "name": "인천교통공사 계양역 부설주차장",
+    "meters": 290
+   }
   },
   "incheon-grand-park": {
    "found": true,
@@ -643,7 +984,15 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "인천 남동구 장수서창동"
+   "area": "인천 남동구 장수서창동",
+   "nearToilet": {
+    "name": "인천대공원",
+    "meters": 940
+   },
+   "nearParking": {
+    "name": "장수1호",
+    "meters": 590
+   }
   },
   "cheongna-lake": {
    "found": true,
@@ -663,7 +1012,15 @@
   "seunggicheon": {
    "found": false,
    "checked": "2026-12-07",
-   "area": "인천 연수구 연수3동"
+   "area": "인천 연수구 연수3동",
+   "nearToilet": {
+    "name": "두리공원 화장실",
+    "meters": 250
+   },
+   "nearParking": {
+    "name": "두리공원주차장",
+    "meters": 250
+   }
   },
   "wolmi-park": {
    "found": true,
@@ -677,7 +1034,11 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "인천 제물포구 개항동"
+   "area": "인천 제물포구 개항동",
+   "nearParking": {
+    "name": "월미도제2 공영주차장",
+    "meters": 300
+   }
   },
   "munhak-stadium": {
    "found": false,
@@ -686,7 +1047,15 @@
    "official": {
     "address": "https://www.incheon.go.kr/health/HE050202"
    },
-   "area": "인천 미추홀구 문학동"
+   "area": "인천 미추홀구 문학동",
+   "nearToilet": {
+    "name": "문학경기장역",
+    "meters": 450
+   },
+   "nearParking": {
+    "name": "문학동제4노외주차장",
+    "meters": 670
+   }
   },
   "moonlight-park": {
    "found": false,
@@ -695,17 +1064,37 @@
    "official": {
     "address": "https://www.insiseol.or.kr/park/songdo/facility/moonlight.jsp"
    },
-   "area": "인천 연수구 송도2동"
+   "area": "인천 연수구 송도2동",
+   "nearToilet": {
+    "name": "달빛축제공원(공연장사이)",
+    "meters": 180
+   },
+   "nearParking": {
+    "name": "송도동 공영주차장",
+    "meters": 940
+   }
   },
   "gwangjucheon": {
    "found": false,
    "checked": "2026-12-07",
-   "area": "전남광주 동구 충장동"
+   "area": "전남광주 동구 충장동",
+   "nearToilet": {
+    "name": "남광주역",
+    "meters": 100
+   },
+   "nearParking": {
+    "name": "신광주차장",
+    "meters": 80
+   }
   },
   "yeongsangang-gwangju": {
    "found": false,
    "checked": "2026-12-07",
-   "area": "전남광주 북구 신용동"
+   "area": "전남광주 북구 신용동",
+   "nearToilet": {
+    "name": "영산강대상공원2",
+    "meters": 290
+   }
   },
   "pungam-lake": {
    "found": true,
@@ -719,7 +1108,15 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "전남광주 서구 풍암동"
+   "area": "전남광주 서구 풍암동",
+   "nearToilet": {
+    "name": "서구국민체육센터",
+    "meters": 270
+   },
+   "nearParking": {
+    "name": "어린이생태학습도서관 옥외주차장",
+    "meters": 350
+   }
   },
   "sangmu-park": {
    "found": true,
@@ -733,7 +1130,15 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "전남광주 서구 치평동"
+   "area": "전남광주 서구 치평동",
+   "nearToilet": {
+    "name": "치평어린이공원",
+    "meters": 200
+   },
+   "nearParking": {
+    "name": "치평동주민센터",
+    "meters": 260
+   }
   },
   "jungoe-park": {
    "found": true,
@@ -747,7 +1152,15 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "전남광주 북구 운암2동"
+   "area": "전남광주 북구 운암2동",
+   "nearToilet": {
+    "name": "시립미술관(팔각정)",
+    "meters": 250
+   },
+   "nearParking": {
+    "name": "운암동쌈지",
+    "meters": 610
+   }
   },
   "gwangju-worldcup": {
    "found": true,
@@ -756,7 +1169,15 @@
    "address": "전남광주통합특별시 서구 금화로 240",
    "homepage": "https://www.gwangjufc.com/fc/stadium.php",
    "checked": "2026-12-07",
-   "area": "전남광주 서구 풍암동"
+   "area": "전남광주 서구 풍암동",
+   "nearToilet": {
+    "name": "롯데아울렛 광주월드컵점",
+    "meters": 190
+   },
+   "nearParking": {
+    "name": "어린이생태학습도서관 옥외주차장",
+    "meters": 780
+   }
   },
   "mudeungsan-old-trail": {
    "found": false,
@@ -765,7 +1186,15 @@
    "official": {
     "hours": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198&parkId=120100"
    },
-   "area": "전남광주 북구 석곡동"
+   "area": "전남광주 북구 석곡동",
+   "nearToilet": {
+    "name": "지산유원지입구",
+    "meters": 480
+   },
+   "nearParking": {
+    "name": "밤실마을 공영주차장",
+    "meters": 810
+   }
   },
   "gapcheon": {
    "found": true,
@@ -778,7 +1207,15 @@
    "fee": "무료",
    "parking": "가능",
    "checked": "2026-12-07",
-   "area": "대전 유성구 신성동"
+   "area": "대전 유성구 신성동",
+   "nearToilet": {
+    "name": "무역전시관 앞",
+    "meters": 240
+   },
+   "nearParking": {
+    "name": "만년동서구보건소주변",
+    "meters": 930
+   }
   },
   "yurim-park": {
    "found": true,
@@ -793,7 +1230,15 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "대전 유성구 온천2동"
+   "area": "대전 유성구 온천2동",
+   "nearToilet": {
+    "name": "과학기술원 앞2(창고사용)",
+    "meters": 350
+   },
+   "nearParking": {
+    "name": "유림공원주차장",
+    "meters": 100
+   }
   },
   "hanbat-arboretum": {
    "found": true,
@@ -808,7 +1253,15 @@
    "parking": "가능 · 요금 (최초 3시간 무료 / 이후 15분 당 600원씩 추가 요금 발생)",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "대전 서구 만년동"
+   "area": "대전 서구 만년동",
+   "nearToilet": {
+    "name": "청사내 화장실",
+    "meters": 170
+   },
+   "nearParking": {
+    "name": "만년동서구보건소주변",
+    "meters": 630
+   }
   },
   "gyejoksan": {
    "found": true,
@@ -817,7 +1270,15 @@
    "address": "대전광역시 대덕구 장동",
    "homepage": "https://www.durunubi.kr",
    "checked": "2026-12-07",
-   "area": "대전 대덕구 회덕동"
+   "area": "대전 대덕구 회덕동",
+   "nearToilet": {
+    "name": "장동사무실 옆",
+    "meters": 480
+   },
+   "nearParking": {
+    "name": "장동욕골지구 공영주차장",
+    "meters": 630
+   }
   },
   "daejeon-worldcup": {
    "found": true,
@@ -826,7 +1287,11 @@
    "address": "대전광역시 유성구 월드컵대로 32",
    "homepage": "https://www.daejeon.go.kr/",
    "checked": "2026-12-07",
-   "area": "대전 유성구 노은1동"
+   "area": "대전 유성구 노은1동",
+   "nearParking": {
+    "name": "유성IC만남의광장",
+    "meters": 360
+   }
   },
   "yudeungcheon": {
    "found": false,
@@ -835,7 +1300,15 @@
    "official": {
     "toilet": "https://www.daejeon.go.kr/drh/DrhContentsHtmlView.do?menuSeq=2225"
    },
-   "area": "대전 중구 태평2동"
+   "area": "대전 중구 태평2동",
+   "nearToilet": {
+    "name": "강변공원",
+    "meters": 160
+   },
+   "nearParking": {
+    "name": "태평2동제4노상",
+    "meters": 120
+   }
   },
   "taehwagang": {
    "found": true,
@@ -850,7 +1323,15 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "울산 중구 태화동"
+   "area": "울산 중구 태화동",
+   "nearToilet": {
+    "name": "십리대밭축구장",
+    "meters": 760
+   },
+   "nearParking": {
+    "name": "태화강국가정원",
+    "meters": 360
+   }
   },
   "ulsan-grand-park": {
    "found": true,
@@ -864,7 +1345,15 @@
    "fee": "무료 · ※ 일부전시, 관람, 편의시설은 유료",
    "parking": "가능",
    "checked": "2026-12-07",
-   "area": "울산 남구 옥동"
+   "area": "울산 남구 옥동",
+   "nearToilet": {
+    "name": "가족문화센터 A동",
+    "meters": 670
+   },
+   "nearParking": {
+    "name": "동문주차장",
+    "meters": 880
+   }
   },
   "seonam-lake": {
    "found": true,
@@ -879,7 +1368,15 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "울산 남구 선암동"
+   "area": "울산 남구 선암동",
+   "nearToilet": {
+    "name": "선암호수공원 소공연장(c데크)",
+    "meters": 410
+   },
+   "nearParking": {
+    "name": "야음동",
+    "meters": 830
+   }
   },
   "daewangam": {
    "found": true,
@@ -893,7 +1390,15 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "울산 동구 일산동"
+   "area": "울산 동구 일산동",
+   "nearToilet": {
+    "name": "대왕암공원안쪽 화장실",
+    "meters": 30
+   },
+   "nearParking": {
+    "name": "대왕암",
+    "meters": 460
+   }
   },
   "munsu-stadium": {
    "found": false,
@@ -906,7 +1411,15 @@
     "parking": "https://www.uic.or.kr/munsu/football/football03.do",
     "toilet": "https://www.uic.or.kr/munsu/football/football03.do"
    },
-   "area": "울산 남구 옥동"
+   "area": "울산 남구 옥동",
+   "nearToilet": {
+    "name": "문수체육공원_문수테니스장",
+    "meters": 50
+   },
+   "nearParking": {
+    "name": "야구장",
+    "meters": 50
+   }
   },
   "sejong-lake": {
    "found": true,
@@ -921,7 +1434,11 @@
    "parking": "가능 (총 1,244대)",
    "toilet": "있음(남/녀 구분)",
    "checked": "2026-12-07",
-   "area": "세종 나성동"
+   "area": "세종 나성동",
+   "nearParking": {
+    "name": "어진동(C47)",
+    "meters": 450
+   }
   },
   "ieung-bridge": {
    "found": false,
@@ -938,7 +1455,11 @@
     "hours": "https://www.sejong.go.kr/prog/tursmCn/tour/sub05_01_03/view.do?cntno=27",
     "parking": "https://www.sejong.go.kr/prog/tursmCn/tour/sub05_01_03/view.do?cntno=27"
    },
-   "area": "세종 보람동"
+   "area": "세종 보람동",
+   "nearParking": {
+    "name": "보람동2 공영주차장",
+    "meters": 150
+   }
   },
   "sejong-central-park": {
    "found": true,
@@ -968,7 +1489,15 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "경기 고양시 일산동구 장항2동"
+   "area": "경기 고양시 일산동구 장항2동",
+   "nearToilet": {
+    "name": "중앙하이츠빌",
+    "meters": 380
+   },
+   "nearParking": {
+    "name": "호수공원 부설 3",
+    "meters": 410
+   }
   },
   "gwanggyo-lake": {
    "found": true,
@@ -983,7 +1512,15 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "경기 수원시 영통구 광교2동"
+   "area": "경기 수원시 영통구 광교2동",
+   "nearToilet": {
+    "name": "행복한들",
+    "meters": 250
+   },
+   "nearParking": {
+    "name": "행복한들",
+    "meters": 530
+   }
   },
   "hwaseong-fortress": {
    "found": true,
@@ -997,12 +1534,28 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "경기 수원시 팔달구 행궁동"
+   "area": "경기 수원시 팔달구 행궁동",
+   "nearToilet": {
+    "name": "장안문",
+    "meters": 140
+   },
+   "nearParking": {
+    "name": "장안동공영",
+    "meters": 60
+   }
   },
   "bundang-tancheon": {
    "found": false,
    "checked": "2026-12-07",
-   "area": "경기 성남시 분당구 수내1동"
+   "area": "경기 성남시 분당구 수내1동",
+   "nearToilet": {
+    "name": "코리아나빌딩",
+    "meters": 120
+   },
+   "nearParking": {
+    "name": "수내역환승공영주차장",
+    "meters": 240
+   }
   },
   "yuldong-park": {
    "found": true,
@@ -1016,7 +1569,15 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "경기 성남시 분당구 서현1동"
+   "area": "경기 성남시 분당구 서현1동",
+   "nearToilet": {
+    "name": "율동공원",
+    "meters": 170
+   },
+   "nearParking": {
+    "name": "분당동공원마을공영주차장",
+    "meters": 870
+   }
   },
   "bundang-central-park": {
    "found": false,
@@ -1027,7 +1588,15 @@
     "address": "https://www.seongnam.go.kr/tour/tu-pm030101/43",
     "parking": "https://www.seongnam.go.kr/tour/tu-pm030101/43"
    },
-   "area": "경기 성남시 분당구 분당동"
+   "area": "경기 성남시 분당구 분당동",
+   "nearToilet": {
+    "name": "분당동주민센터",
+    "meters": 100
+   },
+   "nearParking": {
+    "name": "수내제2공영주차장",
+    "meters": 400
+   }
   },
   "misa-regatta": {
    "found": true,
@@ -1036,7 +1605,11 @@
    "address": "경기도 하남시 미사대로 505",
    "homepage": "https://www.ksponco.or.kr",
    "checked": "2026-12-07",
-   "area": "경기 하남시 미사1동"
+   "area": "경기 하남시 미사1동",
+   "nearToilet": {
+    "name": "하남종합운동장 화장실(테니스장)",
+    "meters": 350
+   }
   },
   "dongtan-lake": {
    "found": true,
@@ -1050,7 +1623,11 @@
    "fee": "무료",
    "parking": "가능",
    "checked": "2026-12-07",
-   "area": "경기 화성시 동탄구 동탄6동"
+   "area": "경기 화성시 동탄구 동탄6동",
+   "nearParking": {
+    "name": "신리천 카페거리",
+    "meters": 480
+   }
   },
   "unjeong-lake": {
    "found": true,
@@ -1064,7 +1641,11 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "경기 파주시 운정1동"
+   "area": "경기 파주시 운정1동",
+   "nearParking": {
+    "name": "운정 1",
+    "meters": 690
+   }
   },
   "seoul-grand-park-lake": {
    "found": true,
@@ -1079,7 +1660,11 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "경기 과천시 문원동"
+   "area": "경기 과천시 문원동",
+   "nearParking": {
+    "name": "궁말마을 입구(경마공원역)",
+    "meters": 970
+   }
   },
   "haguicheon": {
    "found": false,
@@ -1088,12 +1673,28 @@
    "official": {
     "toilet": "https://www.anyang.go.kr/river/contents.do?key=1968"
    },
-   "area": "경기 안양시 동안구 부림동"
+   "area": "경기 안양시 동안구 부림동",
+   "nearToilet": {
+    "name": "평촌도서관",
+    "meters": 20
+   },
+   "nearParking": {
+    "name": "평촌지하 주차장",
+    "meters": 410
+   }
   },
   "uijeongbu-jungnangcheon": {
    "found": false,
    "checked": "2026-12-07",
-   "area": "경기 의정부시 의정부1동"
+   "area": "경기 의정부시 의정부1동",
+   "nearToilet": {
+    "name": "시민공원",
+    "meters": 340
+   },
+   "nearParking": {
+    "name": "의정부동 지하",
+    "meters": 240
+   }
   },
   "ansan-lake": {
    "found": true,
@@ -1108,7 +1709,15 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "경기 안산시 단원구 초지동"
+   "area": "경기 안산시 단원구 초지동",
+   "nearToilet": {
+    "name": "메디프라자",
+    "meters": 300
+   },
+   "nearParking": {
+    "name": "무료노상 1586호",
+    "meters": 340
+   }
   },
   "giheung-lake": {
    "found": true,
@@ -1121,7 +1730,11 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "경기 용인시 기흥구 기흥동"
+   "area": "경기 용인시 기흥구 기흥동",
+   "nearParking": {
+    "name": "공세동 공영",
+    "meters": 720
+   }
   },
   "sangdong-lake": {
    "found": true,
@@ -1136,7 +1749,15 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "경기 부천시 원미구 상2동"
+   "area": "경기 부천시 원미구 상2동",
+   "nearToilet": {
+    "name": "중동대우마이빌2",
+    "meters": 120
+   },
+   "nearParking": {
+    "name": "상2동행정복지센터",
+    "meters": 180
+   }
   },
   "sampae-hangang": {
    "found": false,
@@ -1149,7 +1770,11 @@
     "parking": "https://www.nyj.go.kr/www/contents.do?key=3178",
     "toilet": "https://www.nyj.go.kr/www/contents.do?key=3178"
    },
-   "area": "경기 남양주시 다산2동"
+   "area": "경기 남양주시 다산2동",
+   "nearToilet": {
+    "name": "(수석동)한강시민공원",
+    "meters": 390
+   }
   },
   "uiamho": {
    "found": true,
@@ -1163,12 +1788,28 @@
    "fee": "무료",
    "parking": "가능",
    "checked": "2026-12-07",
-   "area": "강원 춘천시 강남동"
+   "area": "강원 춘천시 강남동",
+   "nearToilet": {
+    "name": "의암공원",
+    "meters": 420
+   },
+   "nearParking": {
+    "name": "삼천지구",
+    "meters": 310
+   }
   },
   "soyanggang": {
    "found": false,
    "checked": "2026-12-07",
-   "area": "강원 춘천시 근화동"
+   "area": "강원 춘천시 근화동",
+   "nearToilet": {
+    "name": "소양강스카이워크",
+    "meters": 70
+   },
+   "nearParking": {
+    "name": "선거관리위원회",
+    "meters": 120
+   }
   },
   "gyeongpoho": {
    "found": true,
@@ -1182,7 +1823,15 @@
    "fee": "무료",
    "parking": "가능",
    "checked": "2026-12-07",
-   "area": "강원 강릉시 경포동"
+   "area": "강원 강릉시 경포동",
+   "nearToilet": {
+    "name": "경포호수광장",
+    "meters": 290
+   },
+   "nearParking": {
+    "name": "경포호수광장 주차장",
+    "meters": 610
+   }
   },
   "gangneung-namdaecheon": {
    "found": false,
@@ -1191,12 +1840,28 @@
    "official": {
     "parking": "https://www.gn.go.kr/www/contents.do?key=458"
    },
-   "area": "강원 강릉시 중앙동"
+   "area": "강원 강릉시 중앙동",
+   "nearToilet": {
+    "name": "구터미널주차장",
+    "meters": 680
+   },
+   "nearParking": {
+    "name": "중앙시장 제2공영주차장",
+    "meters": 70
+   }
   },
   "wonjucheon": {
    "found": false,
    "checked": "2026-12-07",
-   "area": "강원 원주시 원인동"
+   "area": "강원 원주시 원인동",
+   "nearToilet": {
+    "name": "원주문화원",
+    "meters": 80
+   },
+   "nearParking": {
+    "name": "수정유료주차장",
+    "meters": 270
+   }
   },
   "wonju-stadium": {
    "found": false,
@@ -1205,7 +1870,15 @@
    "official": {
     "address": "https://www.wonju.go.kr/www/contents.do?key=3598"
    },
-   "area": "강원 원주시 명륜1동"
+   "area": "강원 원주시 명륜1동",
+   "nearToilet": {
+    "name": "종합운동장(옥외스머프)",
+    "meters": 130
+   },
+   "nearParking": {
+    "name": "중앙근린공원1구역 주차장(원주문화원)",
+    "meters": 630
+   }
   },
   "yeongnangho": {
    "found": true,
@@ -1220,7 +1893,15 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "강원 속초시 영랑동"
+   "area": "강원 속초시 영랑동",
+   "nearToilet": {
+    "name": "영랑호 카누경기장",
+    "meters": 500
+   },
+   "nearParking": {
+    "name": "영랑호수공원(속초의료원) 노상주차장",
+    "meters": 640
+   }
   },
   "cheongchoho": {
    "found": true,
@@ -1235,12 +1916,28 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "강원 속초시 노학동"
+   "area": "강원 속초시 노학동",
+   "nearToilet": {
+    "name": "청초호유원지(북측)",
+    "meters": 330
+   },
+   "nearParking": {
+    "name": "엑스포 제4공영주차장",
+    "meters": 380
+   }
   },
   "musimcheon": {
    "found": false,
    "checked": "2026-12-07",
-   "area": "충북 청주시 서원구 사직2동"
+   "area": "충북 청주시 서원구 사직2동",
+   "nearToilet": {
+    "name": "무심천 롤러스케이트장",
+    "meters": 150
+   },
+   "nearParking": {
+    "name": "서문교밑(사직동114)",
+    "meters": 180
+   }
   },
   "cheongju-stadium": {
    "found": false,
@@ -1255,7 +1952,15 @@
     "fee": "https://www.cjuc.or.kr/home/sub?menukey=7211&code1=2",
     "hours": "https://www.cjuc.or.kr/home/sub?menukey=7211&code1=2"
    },
-   "area": "충북 청주시 서원구 사직1동"
+   "area": "충북 청주시 서원구 사직1동",
+   "nearToilet": {
+    "name": "체육관 외부화장실",
+    "meters": 360
+   },
+   "nearParking": {
+    "name": "사직시장 주차장",
+    "meters": 250
+   }
   },
   "ochang-lake": {
    "found": true,
@@ -1269,12 +1974,20 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "충북 청주시 청원구 오창읍"
+   "area": "충북 청주시 청원구 오창읍",
+   "nearToilet": {
+    "name": "오창호수공원(관리실)",
+    "meters": 350
+   }
   },
   "tangeumho": {
    "found": false,
    "checked": "2026-12-07",
-   "area": "충북 충주시 중앙탑면"
+   "area": "충북 충주시 중앙탑면",
+   "nearToilet": {
+    "name": "중앙알뜰주유소 화장실",
+    "meters": 960
+   }
   },
   "hoamji": {
    "found": true,
@@ -1289,7 +2002,11 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "충북 충주시 호암·직동"
+   "area": "충북 충주시 호암·직동",
+   "nearToilet": {
+    "name": "우륵당화장실",
+    "meters": 260
+   }
   },
   "uirimji": {
    "found": true,
@@ -1304,7 +2021,11 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "충북 제천시 의림지동"
+   "area": "충북 제천시 의림지동",
+   "nearToilet": {
+    "name": "낙원식당",
+    "meters": 270
+   }
   },
   "cheonhoji": {
    "found": true,
@@ -1318,7 +2039,15 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "충남 천안시 동남구 신안동"
+   "area": "충남 천안시 동남구 신안동",
+   "nearToilet": {
+    "name": "천호지",
+    "meters": 390
+   },
+   "nearParking": {
+    "name": "안서 제1공영주차장",
+    "meters": 590
+   }
   },
   "cheonan-stadium": {
    "found": false,
@@ -1329,7 +2058,15 @@
     "address": "https://www.cheonan.go.kr/eng/sub03_01.do",
     "hours": "https://www.cheonan.go.kr/eng/sub03_01.do"
    },
-   "area": "충남 천안시 서북구 백석동"
+   "area": "충남 천안시 서북구 백석동",
+   "nearToilet": {
+    "name": "천안종합운동장",
+    "meters": 60
+   },
+   "nearParking": {
+    "name": "천안시청주차장",
+    "meters": 330
+   }
   },
   "sinjeongho": {
    "found": true,
@@ -1343,7 +2080,11 @@
    "fee": "무료",
    "parking": "가능",
    "checked": "2026-12-07",
-   "area": "충남 아산시 온양4동"
+   "area": "충남 아산시 온양4동",
+   "nearParking": {
+    "name": "방축동 제3공영주차장",
+    "meters": 520
+   }
   },
   "gokgyocheon": {
    "found": true,
@@ -1357,7 +2098,11 @@
    "fee": "무료",
    "parking": "가능",
    "checked": "2026-12-07",
-   "area": "충남 아산시 온양6동"
+   "area": "충남 아산시 온양6동",
+   "nearParking": {
+    "name": "용화동 제4공영주차장",
+    "meters": 590
+   }
   },
   "gongju-geumgang": {
    "found": true,
@@ -1372,12 +2117,28 @@
    "parking": "가능 (소형200대 / 대형20대)",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "충남 공주시 웅진동"
+   "area": "충남 공주시 웅진동",
+   "nearToilet": {
+    "name": "웅진동 게이트볼장 공중화장실(2)",
+    "meters": 300
+   },
+   "nearParking": {
+    "name": "다목적광장 주차장",
+    "meters": 220
+   }
   },
   "seosan-lake": {
    "found": false,
    "checked": "2026-12-07",
-   "area": "충남 서산시 동문2동"
+   "area": "충남 서산시 동문2동",
+   "nearToilet": {
+    "name": "중앙호수공원",
+    "meters": 330
+   },
+   "nearParking": {
+    "name": "LG베스트샵뒤임시공영주차장",
+    "meters": 130
+   }
   },
   "hongye-park": {
    "found": true,
@@ -1391,7 +2152,15 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "충남 홍성군 홍북읍"
+   "area": "충남 홍성군 홍북읍",
+   "nearToilet": {
+    "name": "홍예공원?공중화장실",
+    "meters": 450
+   },
+   "nearParking": {
+    "name": "내포신도시 중심상업지역 임시공영주차장2",
+    "meters": 700
+   }
   },
   "tapjeongho": {
    "found": false,
@@ -1422,7 +2191,15 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "충남 보령시 대천5동"
+   "area": "충남 보령시 대천5동",
+   "nearToilet": {
+    "name": "머드체험관 공중화장실",
+    "meters": 190
+   },
+   "nearParking": {
+    "name": "대천해수욕장 제1주차장",
+    "meters": 420
+   }
   },
   "jeonjucheon": {
    "found": true,
@@ -1437,7 +2214,15 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "전북 전주시 완산구 풍남동"
+   "area": "전북 전주시 완산구 풍남동",
+   "nearToilet": {
+    "name": "남부시장(1동)",
+    "meters": 230
+   },
+   "nearParking": {
+    "name": "전주천",
+    "meters": 140
+   }
   },
   "deokjin-park": {
    "found": true,
@@ -1452,7 +2237,15 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "전북 전주시 덕진구 덕진동"
+   "area": "전북 전주시 덕진구 덕진동",
+   "nearToilet": {
+    "name": "덕진공원(관리동,휴게소,후문)",
+    "meters": 120
+   },
+   "nearParking": {
+    "name": "가련산",
+    "meters": 130
+   }
   },
   "jeonju-worldcup": {
    "found": true,
@@ -1461,12 +2254,24 @@
    "address": "전북특별자치도 전주시 덕진구 기린대로 1055",
    "homepage": "https://www.jjss.or.kr/",
    "checked": "2026-12-07",
-   "area": "전북 전주시 덕진구 조촌동"
+   "area": "전북 전주시 덕진구 조촌동",
+   "nearToilet": {
+    "name": "월드컵경기장(남동쪽방향)",
+    "meters": 50
+   }
   },
   "samcheon": {
    "found": false,
    "checked": "2026-12-07",
-   "area": "전북 전주시 완산구 효자3동"
+   "area": "전북 전주시 완산구 효자3동",
+   "nearToilet": {
+    "name": "풍남공원",
+    "meters": 100
+   },
+   "nearParking": {
+    "name": "신일강변 아파트 옆",
+    "meters": 160
+   }
   },
   "eunpa-lake": {
    "found": true,
@@ -1481,7 +2286,11 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "전북 군산시 나운3동"
+   "area": "전북 군산시 나운3동",
+   "nearParking": {
+    "name": "나운3",
+    "meters": 280
+   }
   },
   "iksan-central-park": {
    "found": true,
@@ -1499,17 +2308,37 @@
   "yocheon": {
    "found": false,
    "checked": "2026-12-07",
-   "area": "전북 남원시 죽항동"
+   "area": "전북 남원시 죽항동",
+   "nearParking": {
+    "name": "구 남신공업사 앞 주차장",
+    "meters": 190
+   }
   },
   "jeongeupcheon": {
    "found": false,
    "checked": "2026-12-07",
-   "area": "전북 정읍시 장명동"
+   "area": "전북 정읍시 장명동",
+   "nearToilet": {
+    "name": "시기공영주차장",
+    "meters": 330
+   },
+   "nearParking": {
+    "name": "동초교 앞 주차장",
+    "meters": 200
+   }
   },
   "suncheon-dongcheon": {
    "found": false,
    "checked": "2026-12-07",
-   "area": "전남광주 순천시 풍덕동"
+   "area": "전남광주 순천시 풍덕동",
+   "nearToilet": {
+    "name": "남부종합복지관",
+    "meters": 80
+   },
+   "nearParking": {
+    "name": "역전R 공영주차장",
+    "meters": 340
+   }
   },
   "ungcheon-park": {
    "found": true,
@@ -1524,7 +2353,15 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "전남광주 여수시 시전동"
+   "area": "전남광주 여수시 시전동",
+   "nearToilet": {
+    "name": "청소년 문화공원",
+    "meters": 330
+   },
+   "nearParking": {
+    "name": "웅천해변공원2",
+    "meters": 450
+   }
   },
   "yeosu-marine-park": {
    "found": true,
@@ -1535,7 +2372,15 @@
    "hours": "상시 10:00~18:00(입장마감 17:00)",
    "closed": "연중무휴",
    "checked": "2026-12-07",
-   "area": "전남광주 여수시 중앙동"
+   "area": "전남광주 여수시 중앙동",
+   "nearToilet": {
+    "name": "해양공원 A",
+    "meters": 210
+   },
+   "nearParking": {
+    "name": "이순신광장로(2)",
+    "meters": 270
+   }
   },
   "pyeonghwa-plaza": {
    "found": true,
@@ -1550,17 +2395,41 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "전남광주 목포시 신흥동"
+   "area": "전남광주 목포시 신흥동",
+   "nearToilet": {
+    "name": "평화광장1호매점",
+    "meters": 40
+   },
+   "nearParking": {
+    "name": "평화1공영",
+    "meters": 40
+   }
   },
   "naju-yeongsangang": {
    "found": false,
    "checked": "2026-12-07",
-   "area": "전남광주 나주시 금남동"
+   "area": "전남광주 나주시 금남동",
+   "nearToilet": {
+    "name": "LG소공원화장실",
+    "meters": 470
+   },
+   "nearParking": {
+    "name": "죽림동 도시재생 마을주차장",
+    "meters": 470
+   }
   },
   "gwangyang-seocheon": {
    "found": false,
    "checked": "2026-12-07",
-   "area": "전남광주 광양시 광양읍"
+   "area": "전남광주 광양시 광양읍",
+   "nearToilet": {
+    "name": "휴345 카페",
+    "meters": 40
+   },
+   "nearParking": {
+    "name": "읍내리 227-1",
+    "meters": 80
+   }
   },
   "gwanbangjerim": {
    "found": true,
@@ -1575,12 +2444,24 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "전남광주 담양군 담양읍"
+   "area": "전남광주 담양군 담양읍",
+   "nearToilet": {
+    "name": "총무정 옆",
+    "meters": 40
+   },
+   "nearParking": {
+    "name": "객사2지구공영주차장",
+    "meters": 350
+   }
   },
   "namak-park": {
    "found": false,
    "checked": "2026-12-07",
-   "area": "전남광주 무안군 삼향읍"
+   "area": "전남광주 무안군 삼향읍",
+   "nearToilet": {
+    "name": "대죽도근린공원",
+    "meters": 470
+   }
   },
   "bomunho": {
    "found": true,
@@ -1599,7 +2480,15 @@
   "gyeongju-hyeongsangang": {
    "found": false,
    "checked": "2026-12-07",
-   "area": "경북 경주시 성건동"
+   "area": "경북 경주시 성건동",
+   "nearToilet": {
+    "name": "장군묘입구주차장",
+    "meters": 280
+   },
+   "nearParking": {
+    "name": "현대병원앞",
+    "meters": 710
+   }
   },
   "yeongildae-beach": {
    "found": true,
@@ -1614,12 +2503,24 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "경북 포항시 북구 중앙동"
+   "area": "경북 포항시 북구 중앙동",
+   "nearToilet": {
+    "name": "북부해수욕장",
+    "meters": 10
+   },
+   "nearParking": {
+    "name": "북부해수욕장 공영주차장",
+    "meters": 290
+   }
   },
   "pohang-hyeongsangang": {
    "found": false,
    "checked": "2026-12-07",
-   "area": "경북 포항시 남구 상대동"
+   "area": "경북 포항시 남구 상대동",
+   "nearParking": {
+    "name": "상대동 노상34",
+    "meters": 360
+   }
   },
   "pohang-rail-forest": {
    "found": false,
@@ -1628,7 +2529,15 @@
    "official": {
     "address": "https://www.pohang.go.kr/phtour/wmap/tourInformation/view.do?tour_info_idx=112"
    },
-   "area": "경북 포항시 북구 용흥동"
+   "area": "경북 포항시 북구 용흥동",
+   "nearToilet": {
+    "name": "양학시장화장실",
+    "meters": 560
+   },
+   "nearParking": {
+    "name": "용흥동 노상5",
+    "meters": 320
+   }
   },
   "geumoji": {
    "found": false,
@@ -1639,7 +2548,15 @@
     "hours": "https://www.gumi.go.kr/tour/tourist/view.do?idx=3&mid=0101000000",
     "parking": "https://www.gumi.go.kr/tour/tourist/view.do?idx=3&mid=0101000000"
    },
-   "area": "경북 구미시 선주원남동"
+   "area": "경북 구미시 선주원남동",
+   "nearToilet": {
+    "name": "금오산도립공원 정상(약사암) 재래식 화장실",
+    "meters": 580
+   },
+   "nearParking": {
+    "name": "금오산제4주차장",
+    "meters": 540
+   }
   },
   "gumi-nakdonggang": {
    "found": true,
@@ -1653,22 +2570,46 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "경북 구미시 비산동"
+   "area": "경북 구미시 비산동",
+   "nearToilet": {
+    "name": "상하수도사업소 정수과 화장실",
+    "meters": 280
+   },
+   "nearParking": {
+    "name": "시민행복주차장(신기초등학교 인근)",
+    "meters": 190
+   }
   },
   "andong-nakdonggang": {
    "found": false,
    "checked": "2026-12-07",
-   "area": "경북 안동시 서구동"
+   "area": "경북 안동시 서구동",
+   "nearParking": {
+    "name": "평생학습관 앞쪽",
+    "meters": 50
+   }
   },
   "yeongju-seocheon": {
    "found": false,
    "checked": "2026-12-07",
-   "area": "경북 영주시 가흥2동"
+   "area": "경북 영주시 가흥2동",
+   "nearToilet": {
+    "name": "제민루(삼판서고택앞)",
+    "meters": 120
+   },
+   "nearParking": {
+    "name": "서천둔치 주차장",
+    "meters": 170
+   }
   },
   "gimcheon-sports-town": {
    "found": false,
    "checked": "2026-12-07",
-   "area": "경북 김천시 대신동"
+   "area": "경북 김천시 대신동",
+   "nearParking": {
+    "name": "구읍길",
+    "meters": 600
+   }
   },
   "nammaeji": {
    "found": true,
@@ -1681,7 +2622,11 @@
    "fee": "무료",
    "parking": "가능",
    "checked": "2026-12-07",
-   "area": "경북 경산시 동부동"
+   "area": "경북 경산시 동부동",
+   "nearParking": {
+    "name": "경산보건소옆 공영주차장",
+    "meters": 310
+   }
   },
   "yongji-lake": {
    "found": true,
@@ -1696,7 +2641,11 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "경남 창원시 성산구 용지동"
+   "area": "경남 창원시 성산구 용지동",
+   "nearParking": {
+    "name": "용지호수 앞 노상",
+    "meters": 230
+   }
   },
   "changwon-sports-park": {
    "found": false,
@@ -1709,7 +2658,11 @@
     "parking": "https://www.cwsisul.or.kr/_chsports/_sub01/sub01_09.html",
     "toilet": "https://www.cwsisul.or.kr/_chsports/_sub01/sub01_07.html"
    },
-   "area": "경남 창원시 의창구 팔룡동"
+   "area": "경남 창원시 의창구 팔룡동",
+   "nearParking": {
+    "name": "청금길 노상",
+    "meters": 520
+   }
   },
   "masan-marine-park": {
    "found": true,
@@ -1724,12 +2677,24 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "경남 창원시 마산합포구 문화동"
+   "area": "경남 창원시 마산합포구 문화동",
+   "nearParking": {
+    "name": "마산보건소 앞",
+    "meters": 370
+   }
   },
   "jinju-namgang": {
    "found": false,
    "checked": "2026-12-07",
-   "area": "경남 진주시 천전동"
+   "area": "경남 진주시 천전동",
+   "nearToilet": {
+    "name": "강남현장민원실",
+    "meters": 100
+   },
+   "nearParking": {
+    "name": "중안3주차장",
+    "meters": 450
+   }
   },
   "yeonji-park": {
    "found": true,
@@ -1744,12 +2709,20 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "경남 김해시 내외동"
+   "area": "경남 김해시 내외동",
+   "nearParking": {
+    "name": "연지공원 공영주차장",
+    "meters": 260
+   }
   },
   "haebancheon": {
    "found": false,
    "checked": "2026-12-07",
-   "area": "경남 김해시 회현동"
+   "area": "경남 김해시 회현동",
+   "nearParking": {
+    "name": "수릉원",
+    "meters": 200
+   }
   },
   "hwangsan-park": {
    "found": true,
@@ -1762,12 +2735,20 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "경남 양산시 물금읍"
+   "area": "경남 양산시 물금읍",
+   "nearParking": {
+    "name": "물금역 공영주차장",
+    "meters": 490
+   }
   },
   "yangsancheon": {
    "found": false,
    "checked": "2026-12-07",
-   "area": "경남 양산시 양주동"
+   "area": "경남 양산시 양주동",
+   "nearParking": {
+    "name": "양산역 공영주차장",
+    "meters": 210
+   }
   },
   "yi-sunsin-park": {
    "found": true,
@@ -1782,12 +2763,28 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "경남 통영시 정량동"
+   "area": "경남 통영시 정량동",
+   "nearToilet": {
+    "name": "이순신공원주차장",
+    "meters": 300
+   },
+   "nearParking": {
+    "name": "이순신공원주차장",
+    "meters": 280
+   }
   },
   "gohyeoncheon": {
    "found": false,
    "checked": "2026-12-07",
-   "area": "경남 거제시 고현동"
+   "area": "경남 거제시 고현동",
+   "nearToilet": {
+    "name": "웰빙공원",
+    "meters": 710
+   },
+   "nearParking": {
+    "name": "고현5",
+    "meters": 240
+   }
   },
   "miryanggang": {
    "found": true,
@@ -1802,7 +2799,11 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "경남 밀양시 삼문동"
+   "area": "경남 밀양시 삼문동",
+   "nearParking": {
+    "name": "내이둔치주차장",
+    "meters": 240
+   }
   },
   "aewol-coast": {
    "found": true,
@@ -1817,7 +2818,15 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "제주 제주시 애월읍"
+   "area": "제주 제주시 애월읍",
+   "nearToilet": {
+    "name": "한담공원",
+    "meters": 560
+   },
+   "nearParking": {
+    "name": "애월리 2060-2",
+    "meters": 610
+   }
   },
   "sarabong": {
    "found": true,
@@ -1832,7 +2841,15 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "제주 제주시 건입동"
+   "area": "제주 제주시 건입동",
+   "nearToilet": {
+    "name": "모충사",
+    "meters": 330
+   },
+   "nearParking": {
+    "name": "임항로 235, 사라봉1길 18",
+    "meters": 260
+   }
   },
   "yongdam-coast": {
    "found": true,
@@ -1846,7 +2863,15 @@
    "fee": "무료",
    "parking": "가능",
    "checked": "2026-12-07",
-   "area": "제주 제주시 용담2동"
+   "area": "제주 제주시 용담2동",
+   "nearToilet": {
+    "name": "용담공원(용두암주차장)",
+    "meters": 120
+   },
+   "nearParking": {
+    "name": "용두암",
+    "meters": 130
+   }
   },
   "jeju-stadium": {
    "found": false,
@@ -1855,12 +2880,28 @@
    "official": {
     "address": "https://bangjae.jeju.go.kr/ctrltower/state/ees.htm"
    },
-   "area": "제주 제주시 이도2동"
+   "area": "제주 제주시 이도2동",
+   "nearToilet": {
+    "name": "제주시청시민화장실",
+    "meters": 250
+   },
+   "nearParking": {
+    "name": "중앙로 217",
+    "meters": 150
+   }
   },
   "tapdong": {
    "found": false,
    "checked": "2026-12-07",
-   "area": "제주 제주시 삼도2동"
+   "area": "제주 제주시 삼도2동",
+   "nearToilet": {
+    "name": "탑동 제2공원(공연장앞)",
+    "meters": 20
+   },
+   "nearParking": {
+    "name": "탑동 제1",
+    "meters": 70
+   }
   },
   "halla-arboretum": {
    "found": true,
@@ -1875,7 +2916,11 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "제주 제주시 연동"
+   "area": "제주 제주시 연동",
+   "nearParking": {
+    "name": "연동 1528-7",
+    "meters": 870
+   }
   },
   "saryeoni": {
    "found": true,
@@ -1892,12 +2937,28 @@
    "title": "제주월드컵경기장",
    "address": "제주특별자치도 서귀포시 월드컵로 33",
    "checked": "2026-12-07",
-   "area": "제주 서귀포시 대륜동"
+   "area": "제주 서귀포시 대륜동",
+   "nearToilet": {
+    "name": "제주월드컵경기장 1층 화장실",
+    "meters": 40
+   },
+   "nearParking": {
+    "name": "월드컵경기장 공영주차장",
+    "meters": 190
+   }
   },
   "olle-7": {
    "found": false,
    "checked": "2026-12-07",
-   "area": "제주 서귀포시 천지동"
+   "area": "제주 서귀포시 천지동",
+   "nearToilet": {
+    "name": "삼매봉공원 화장실",
+    "meters": 300
+   },
+   "nearParking": {
+    "name": "외돌개 공영주차장",
+    "meters": 290
+   }
   },
   "hamdeok-beach": {
    "found": true,
@@ -1911,7 +2972,15 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "제주 제주시 조천읍"
+   "area": "제주 제주시 조천읍",
+   "nearToilet": {
+    "name": "서우봉해변관리사무소",
+    "meters": 110
+   },
+   "nearParking": {
+    "name": "함덕리 1002-83, 1004-5, 6",
+    "meters": 190
+   }
   },
   "gyeongchun-line-forest": {
    "found": true,
@@ -1920,7 +2989,15 @@
    "address": "서울특별시 노원구 하계동 107-2",
    "homepage": "https://gil.seoul.go.kr/",
    "checked": "2026-12-07",
-   "area": "서울 노원구 공릉2동"
+   "area": "서울 노원구 공릉2동",
+   "nearToilet": {
+    "name": "화랑대",
+    "meters": 70
+   },
+   "nearParking": {
+    "name": "봉화산역(남)",
+    "meters": 730
+   }
   },
   "ansan-jarakgil": {
    "found": true,
@@ -1935,12 +3012,28 @@
    "parking": "불가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "서울 서대문구 홍제1동"
+   "area": "서울 서대문구 홍제1동",
+   "nearToilet": {
+    "name": "현저공중화장실",
+    "meters": 250
+   },
+   "nearParking": {
+    "name": "신촌동 봉원고가 하부 공영",
+    "meters": 670
+   }
   },
   "anyangcheon-multisports-zone": {
    "found": false,
    "checked": "2026-12-07",
-   "area": "서울 양천구 목1동"
+   "area": "서울 양천구 목1동",
+   "nearToilet": {
+    "name": "목동인라인장",
+    "meters": 280
+   },
+   "nearParking": {
+    "name": "양평유수지 공영주차장",
+    "meters": 350
+   }
   },
   "inwangsan-jarakgil": {
    "found": true,
@@ -1953,7 +3046,15 @@
    "closed": "연중무휴",
    "fee": "무료",
    "checked": "2026-12-07",
-   "area": "서울 종로구 청운효자동"
+   "area": "서울 종로구 청운효자동",
+   "nearToilet": {
+    "name": "홍연2교 공중화장실",
+    "meters": 910
+   },
+   "nearParking": {
+    "name": "독립문문화공원 공영",
+    "meters": 990
+   }
   },
   "sohn-kee-chung-park-track": {
    "found": true,
@@ -1967,7 +3068,15 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "서울 중구 중림동"
+   "area": "서울 중구 중림동",
+   "nearToilet": {
+    "name": "만리배수지공원",
+    "meters": 390
+   },
+   "nearParking": {
+    "name": "손기정체육공원 공영주차장",
+    "meters": 100
+   }
   },
   "daejeo-eco-park": {
    "found": true,
@@ -1981,7 +3090,15 @@
    "fee": "무료",
    "parking": "가능",
    "checked": "2026-12-07",
-   "area": "부산 강서구 대저1동"
+   "area": "부산 강서구 대저1동",
+   "nearToilet": {
+    "name": "대저생태공원(1-8)(대저쪽 구포교 하부)",
+    "meters": 410
+   },
+   "nearParking": {
+    "name": "부자집주차장",
+    "meters": 540
+   }
   },
   "busan-childrens-grand-park": {
    "found": true,
@@ -1996,7 +3113,15 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "부산 부산진구 초읍동"
+   "area": "부산 부산진구 초읍동",
+   "nearToilet": {
+    "name": "초읍치안센터",
+    "meters": 590
+   },
+   "nearParking": {
+    "name": "초읍동 성지곡로",
+    "meters": 600
+   }
   },
   "hwangnyeongsan": {
    "found": true,
@@ -2010,7 +3135,15 @@
    "fee": "무료",
    "parking": "가능",
    "checked": "2026-12-07",
-   "area": "부산 부산진구 전포1동"
+   "area": "부산 부산진구 전포1동",
+   "nearToilet": {
+    "name": "황령산 레포츠 공원",
+    "meters": 590
+   },
+   "nearParking": {
+    "name": "황령산봉수대공영주차장",
+    "meters": 240
+   }
   },
   "gudeok-stadium-track": {
    "found": false,
@@ -2021,7 +3154,15 @@
     "address": "https://www.busan.go.kr/stadium/sfgdlocation",
     "parking": "https://www.busan.go.kr/stadium/sfgdlocation"
    },
-   "area": "부산 서구 서대신4동"
+   "area": "부산 서구 서대신4동",
+   "nearToilet": {
+    "name": "내원정사옆",
+    "meters": 570
+   },
+   "nearParking": {
+    "name": "시약로공영",
+    "meters": 250
+   }
   },
   "asiad-aux-stadium-track": {
    "found": true,
@@ -2030,7 +3171,15 @@
    "address": "부산광역시 연제구 월드컵대로 344",
    "homepage": "https://www.busan.go.kr/index",
    "checked": "2026-12-07",
-   "area": "부산 연제구 거제2동"
+   "area": "부산 연제구 거제2동",
+   "nearToilet": {
+    "name": "온천천시민공원5백일홍",
+    "meters": 110
+   },
+   "nearParking": {
+    "name": "초읍동 성지곡로",
+    "meters": 730
+   }
   },
   "taejongdae-loop-road": {
    "found": true,
@@ -2044,7 +3193,15 @@
    "fee": "무료",
    "parking": "가능",
    "checked": "2026-12-07",
-   "area": "부산 영도구 동삼2동"
+   "area": "부산 영도구 동삼2동",
+   "nearToilet": {
+    "name": "감지해변",
+    "meters": 890
+   },
+   "nearParking": {
+    "name": "태종대유원지부설주차장",
+    "meters": 650
+   }
   },
   "wolgwang-waterside-park": {
    "found": true,
@@ -2058,7 +3215,15 @@
    "fee": "무료",
    "parking": "가능",
    "checked": "2026-12-07",
-   "area": "대구 달서구 도원동"
+   "area": "대구 달서구 도원동",
+   "nearToilet": {
+    "name": "월광수변공원1 화장실",
+    "meters": 80
+   },
+   "nearParking": {
+    "name": "월광 1주차장",
+    "meters": 100
+   }
   },
   "okyeonji-songhae-park": {
    "found": true,
@@ -2080,7 +3245,15 @@
    "official": {
     "address": "https://www.dong.daegu.kr/reserve/soccer/intro.do?idx=1&mid=0202000000"
    },
-   "area": "대구 동구 안심1동"
+   "area": "대구 동구 안심1동",
+   "nearToilet": {
+    "name": "율하체육공원 축구장",
+    "meters": 50
+   },
+   "nearParking": {
+    "name": "율하2 공영주차장",
+    "meters": 360
+   }
   },
   "bongmu-park-dansanji": {
    "found": true,
@@ -2095,7 +3268,11 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "대구 동구 불로·봉무동"
+   "area": "대구 동구 불로·봉무동",
+   "nearToilet": {
+    "name": "봉무공원4",
+    "meters": 360
+   }
   },
   "ihyeon-park": {
    "found": true,
@@ -2110,12 +3287,28 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "대구 서구 상중이동"
+   "area": "대구 서구 상중이동",
+   "nearToilet": {
+    "name": "구민운동장",
+    "meters": 140
+   },
+   "nearParking": {
+    "name": "국채보상로39길인근 노상공영주차장",
+    "meters": 410
+   }
   },
   "beomeo-park-loop": {
    "found": false,
    "checked": "2026-12-07",
-   "area": "대구 수성구 황금1동"
+   "area": "대구 수성구 황금1동",
+   "nearToilet": {
+    "name": "범어궁도장",
+    "meters": 160
+   },
+   "nearParking": {
+    "name": "어린이세상역앞 공영주차장",
+    "meters": 630
+   }
   },
   "gyeyangsan-fortress-trail": {
    "found": true,
@@ -2130,7 +3323,15 @@
    "parking": "가능 (계양공원 내 주차장 이용)",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "인천 계양구 계산2동"
+   "area": "인천 계양구 계산2동",
+   "nearToilet": {
+    "name": "계산역",
+    "meters": 540
+   },
+   "nearParking": {
+    "name": "계양산",
+    "meters": 90
+   }
   },
   "seogot-park-track": {
    "found": true,
@@ -2144,7 +3345,15 @@
    "parking": "가능 · 요금 (무료)",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "인천 서해구 연희동"
+   "area": "인천 서해구 연희동",
+   "nearToilet": {
+    "name": "서구청",
+    "meters": 430
+   },
+   "nearParking": {
+    "name": "서구청1주차장(주차타워)",
+    "meters": 390
+   }
   },
   "songdo-long-beach-park": {
    "found": false,
@@ -2158,7 +3367,15 @@
   "cheongnyangsan-incheon": {
    "found": false,
    "checked": "2026-12-07",
-   "area": "인천 연수구 청학동"
+   "area": "인천 연수구 청학동",
+   "nearToilet": {
+    "name": "LF스퀘어",
+    "meters": 410
+   },
+   "nearParking": {
+    "name": "청학공영주차장(3)",
+    "meters": 520
+   }
   },
   "yeongjong-seaside-park": {
    "found": true,
@@ -2176,7 +3393,15 @@
   "geumgang-lohas-happy-road": {
    "found": false,
    "checked": "2026-12-07",
-   "area": "대전 대덕구 신탄진동"
+   "area": "대전 대덕구 신탄진동",
+   "nearToilet": {
+    "name": "금강로하스 대청공원(2) 공중화장실",
+    "meters": 190
+   },
+   "nearParking": {
+    "name": "벌말지구 주차장",
+    "meters": 620
+   }
   },
   "gapcheon-eco-lake-park": {
    "found": true,
@@ -2191,7 +3416,11 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "대전 서구 도안동"
+   "area": "대전 서구 도안동",
+   "nearParking": {
+    "name": "도안제2공한지무료주차장",
+    "meters": 560
+   }
   },
   "gwanjeo-sports-park-track": {
    "found": false,
@@ -2200,7 +3429,15 @@
    "official": {
     "address": "https://seogu.go.kr/prog/fclty/tour/sub03_03/02/view.do?fcltyNo=13"
    },
-   "area": "대전 서구 관저2동"
+   "area": "대전 서구 관저2동",
+   "nearToilet": {
+    "name": "신선암공원",
+    "meters": 550
+   },
+   "nearParking": {
+    "name": "관저제1공한지무료주차장",
+    "meters": 320
+   }
   },
   "wolpyeong-park": {
    "found": false,
@@ -2209,7 +3446,15 @@
    "official": {
     "address": "https://www.seogu.go.kr/prog/tursm/tour/sub02_06/03/view.do?tursmNo=24"
    },
-   "area": "대전 서구 월평1동"
+   "area": "대전 서구 월평1동",
+   "nearToilet": {
+    "name": "입의마을 앞",
+    "meters": 740
+   },
+   "nearParking": {
+    "name": "월평동 도시철도공사 주변",
+    "meters": 590
+   }
   },
   "jangtaesan-recreation-forest": {
    "found": true,
@@ -2222,7 +3467,11 @@
    "closed": "연중무휴",
    "parking": "가능 · 요금 (무료)",
    "checked": "2026-12-07",
-   "area": "대전 서구 기성동"
+   "area": "대전 서구 기성동",
+   "nearToilet": {
+    "name": "장승공원(이동식)",
+    "meters": 830
+   }
   },
   "bomunsan-haengbok-forest-road": {
    "found": true,
@@ -2236,7 +3485,15 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "대전 중구 대사동"
+   "area": "대전 중구 대사동",
+   "nearToilet": {
+    "name": "으뜸화장실",
+    "meters": 110
+   },
+   "nearParking": {
+    "name": "대사동제1노외",
+    "meters": 80
+   }
   },
   "solmaru-gil": {
    "found": true,
@@ -2245,7 +3502,15 @@
    "address": "울산광역시 남구 돋질로 233",
    "homepage": "https://www.ulsannamgu.go.kr/solmaru",
    "checked": "2026-12-07",
-   "area": "울산 남구 수암동"
+   "area": "울산 남구 수암동",
+   "nearToilet": {
+    "name": "선암호수공원 소공연장(c데크)",
+    "meters": 270
+   },
+   "nearParking": {
+    "name": "수암공영주차장",
+    "meters": 820
+   }
   },
   "ganjeolgot-sports-park": {
    "found": false,
@@ -2275,7 +3540,15 @@
     "parking": "https://www.uljusiseol.or.kr/portal/facility/facilityTab1.do?classId=SPORTS&itemId=T0000018",
     "toilet": "https://www.uljusiseol.or.kr/portal/facility/facilityTab1.do?classId=SPORTS&itemId=T0000018"
    },
-   "area": "울산 울주군 범서읍"
+   "area": "울산 울주군 범서읍",
+   "nearToilet": {
+    "name": "가온공원",
+    "meters": 240
+   },
+   "nearParking": {
+    "name": "범서 대동1리",
+    "meters": 370
+   }
   },
   "onyang-sports-park": {
    "found": false,
@@ -2312,7 +3585,15 @@
    "address": "울산광역시 중구 염포로 55",
    "homepage": "https://www.uic.or.kr/cs/",
    "checked": "2026-12-07",
-   "area": "울산 중구 병영1동"
+   "area": "울산 중구 병영1동",
+   "nearToilet": {
+    "name": "종합운동장- 서측옥외화장실",
+    "meters": 60
+   },
+   "nearParking": {
+    "name": "종합운동장 부설주차장",
+    "meters": 60
+   }
   },
   "gobok-nature-park": {
    "found": true,
@@ -2327,7 +3608,11 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "세종 연서면"
+   "area": "세종 연서면",
+   "nearParking": {
+    "name": "고복자연공원 방문자센터",
+    "meters": 20
+   }
   },
   "wonsusan-dulle-gil": {
    "found": false,
@@ -2348,7 +3633,11 @@
     "address": "https://www.sejong.go.kr/facility/sub02_0204.do",
     "toilet": "https://www.sejong.go.kr/facility/sub02_0204.do"
    },
-   "area": "세종 조치원읍"
+   "area": "세종 조치원읍",
+   "nearParking": {
+    "name": "죽림리6",
+    "meters": 310
+   }
   },
   "namhansanseong-trail": {
    "found": true,
@@ -2362,7 +3651,11 @@
    "fee": "무료",
    "parking": "가능",
    "checked": "2026-12-07",
-   "area": "경기 광주시 남한산성면"
+   "area": "경기 광주시 남한산성면",
+   "nearToilet": {
+    "name": "행궁 화장실",
+    "meters": 90
+   }
   },
   "namyangju-sports-center-track": {
    "found": false,
@@ -2375,7 +3668,15 @@
     "closed": "https://www.ncuc.or.kr/nyj/281",
     "parking": "https://www.ncuc.or.kr/nyj/281"
    },
-   "area": "경기 남양주시 양정동"
+   "area": "경기 남양주시 양정동",
+   "nearToilet": {
+    "name": "다산지금 어린이공원 5호",
+    "meters": 880
+   },
+   "nearParking": {
+    "name": "다산 노상제3",
+    "meters": 610
+   }
   },
   "manseok-park": {
    "found": true,
@@ -2384,7 +3685,15 @@
    "address": "경기도 수원시 장안구 정조로 1088",
    "hours": "24시간",
    "checked": "2026-12-07",
-   "area": "경기 수원시 장안구 송죽동"
+   "area": "경기 수원시 장안구 송죽동",
+   "nearToilet": {
+    "name": "만석공원",
+    "meters": 150
+   },
+   "nearParking": {
+    "name": "만석공원 제4",
+    "meters": 380
+   }
   },
   "ilwol-lake-park": {
    "found": true,
@@ -2399,7 +3708,11 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "경기 수원시 장안구 율천동"
+   "area": "경기 수원시 장안구 율천동",
+   "nearToilet": {
+    "name": "돌고래",
+    "meters": 310
+   }
   },
   "siheung-gaetgol-park": {
    "found": true,
@@ -2414,7 +3727,15 @@
    "parking": "가능(소형 300대 / 대형18대)",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "경기 시흥시 장곡동"
+   "area": "경기 시흥시 장곡동",
+   "nearToilet": {
+    "name": "갯골생태공원 해수체험장",
+    "meters": 290
+   },
+   "nearParking": {
+    "name": "장곡동 생태1",
+    "meters": 470
+   }
   },
   "anyang-stadium-track": {
    "found": true,
@@ -2423,7 +3744,15 @@
    "address": "경기도 안양시 동안구 평촌대로 389",
    "homepage": "https://www.auc.or.kr/aysc/main/view",
    "checked": "2026-12-07",
-   "area": "경기 안양시 동안구 비산3동"
+   "area": "경기 안양시 동안구 비산3동",
+   "nearToilet": {
+    "name": "비산3동주민센터",
+    "meters": 70
+   },
+   "nearParking": {
+    "name": "비산소공원 지하",
+    "meters": 340
+   }
   },
   "yongin-mir-sub-track": {
    "found": true,
@@ -2438,7 +3767,11 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "경기 용인시 처인구 삼가동"
+   "area": "경기 용인시 처인구 삼가동",
+   "nearParking": {
+    "name": "미르스타디움",
+    "meters": 20
+   }
   },
   "wangsong-lake": {
    "found": false,
@@ -2447,7 +3780,15 @@
    "official": {
     "address": "https://www.uiwang.go.kr/culture/UWTOURSEE0107"
    },
-   "area": "경기 의왕시 부곡동"
+   "area": "경기 의왕시 부곡동",
+   "nearToilet": {
+    "name": "평산빌딩",
+    "meters": 380
+   },
+   "nearParking": {
+    "name": "왕송호수 공영주차장",
+    "meters": 50
+   }
   },
   "gangneung-stadium-track": {
    "found": false,
@@ -2460,7 +3801,11 @@
     "parking": "https://www.gn.go.kr/gaf/contents.do?key=6244",
     "toilet": "https://www.gn.go.kr/gaf/contents.do?key=6244"
    },
-   "area": "강원 강릉시 교2동"
+   "area": "강원 강릉시 교2동",
+   "nearParking": {
+    "name": "종합운동장 주차장",
+    "meters": 30
+   }
   },
   "gangneung-hyangho": {
    "found": false,
@@ -2473,7 +3818,15 @@
     "closed": "https://www.gn.go.kr/tour/prog/lod/Sights/S0106/sub02_02_07/view.do?cid=163171&orderBy=C&pageIndex=1",
     "parking": "https://www.gn.go.kr/tour/prog/lod/Sights/S0106/sub02_02_07/view.do?cid=163171&orderBy=C&pageIndex=1"
    },
-   "area": "강원 강릉시 주문진읍"
+   "area": "강원 강릉시 주문진읍",
+   "nearToilet": {
+    "name": "주문진해변상가밑",
+    "meters": 530
+   },
+   "nearParking": {
+    "name": "주문진해수욕장 주차장",
+    "meters": 730
+   }
   },
   "goseong-gw-stadium-track": {
    "found": false,
@@ -2482,7 +3835,11 @@
    "official": {
     "address": "https://www.gwgs.go.kr/sports/sub01_0401.do"
    },
-   "area": "강원 고성군 간성읍"
+   "area": "강원 고성군 간성읍",
+   "nearParking": {
+    "name": "종합운동장 체육관 앞",
+    "meters": 110
+   }
   },
   "samcheok-rose-park": {
    "found": true,
@@ -2497,7 +3854,15 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "강원 삼척시 성내동"
+   "area": "강원 삼척시 성내동",
+   "nearToilet": {
+    "name": "동굴신비관 화장실",
+    "meters": 10
+   },
+   "nearParking": {
+    "name": "성내지구 제2주차장",
+    "meters": 630
+   }
   },
   "wonju-maeji-lake-trail": {
    "found": false,
@@ -2506,7 +3871,11 @@
    "official": {
     "address": "https://www.wonju.go.kr/tour/viewTnResrceDataT.do?resrceNo=4785&tc10=Y&sc1=20&rcpp=12&si1=80&key=5477"
    },
-   "area": "강원 원주시 흥업면"
+   "area": "강원 원주시 흥업면",
+   "nearToilet": {
+    "name": "흥업면무궁화공원",
+    "meters": 330
+   }
   },
   "untan-godo-hwajeolryeong": {
    "found": false,
@@ -2522,7 +3891,11 @@
     "parking": "https://www.goesan.go.kr/edu/contents.do?key=385",
     "toilet": "https://www.goesan.go.kr/edu/contents.do?key=385"
    },
-   "area": "충북 괴산군 괴산읍"
+   "area": "충북 괴산군 괴산읍",
+   "nearToilet": {
+    "name": "괴산문화체육센터 화장실",
+    "meters": 10
+   }
   },
   "jecheon-stadium-track": {
    "found": false,
@@ -2533,7 +3906,15 @@
     "address": "https://jcfmc.jecheon.go.kr/theme/jcfmc/html/center/07.php?now=203004",
     "parking": "https://jcfmc.jecheon.go.kr/theme/jcfmc/html/center/07.php?now=203004"
    },
-   "area": "충북 제천시 화산동"
+   "area": "충북 제천시 화산동",
+   "nearToilet": {
+    "name": "수도산공원",
+    "meters": 440
+   },
+   "nearParking": {
+    "name": "용두천7지구",
+    "meters": 840
+   }
   },
   "bogangcheon-poplar-forest": {
    "found": true,
@@ -2547,7 +3928,15 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "충북 증평군 증평읍"
+   "area": "충북 증평군 증평읍",
+   "nearToilet": {
+    "name": "증평군 군립도서관",
+    "meters": 220
+   },
+   "nearParking": {
+    "name": "노상주차장1",
+    "meters": 400
+   }
   },
   "munam-eco-park": {
    "found": true,
@@ -2561,7 +3950,15 @@
    "fee": "무료",
    "parking": "가능",
    "checked": "2026-12-07",
-   "area": "충북 청주시 흥덕구 강서2동"
+   "area": "충북 청주시 흥덕구 강서2동",
+   "nearToilet": {
+    "name": "문암생태공원",
+    "meters": 20
+   },
+   "nearParking": {
+    "name": "문암생태공원 주차장",
+    "meters": 20
+   }
   },
   "uamsan-dulle-gil": {
    "found": true,
@@ -2575,7 +3972,15 @@
    "fee": "무료",
    "parking": "가능",
    "checked": "2026-12-07",
-   "area": "충북 청주시 상당구 중앙동"
+   "area": "충북 청주시 상당구 중앙동",
+   "nearToilet": {
+    "name": "삼일공원",
+    "meters": 60
+   },
+   "nearParking": {
+    "name": "삼일공원주차장",
+    "meters": 60
+   }
   },
   "nonsan-civic-stadium": {
    "found": false,
@@ -2584,7 +3989,15 @@
    "official": {
     "closed": "https://www.nonsan.go.kr/public/html/sub02/020201.html"
    },
-   "area": "충남 논산시 취암동"
+   "area": "충남 논산시 취암동",
+   "nearToilet": {
+    "name": "공설운동장B(하)",
+    "meters": 160
+   },
+   "nearParking": {
+    "name": "지산1 노외주차장",
+    "meters": 570
+   }
   },
   "seosan-stadium-track": {
    "found": false,
@@ -2599,7 +4012,11 @@
     "parking": "https://www.seosan.go.kr/www/contents.do?key=2412",
     "toilet": "https://www.seosan.go.kr/www/contents.do?key=2412"
    },
-   "area": "충남 서산시 부춘동"
+   "area": "충남 서산시 부춘동",
+   "nearParking": {
+    "name": "화물유료공영주차장",
+    "meters": 550
+   }
   },
   "yedangho-slow-lake-road": {
    "found": true,
@@ -2613,7 +4030,11 @@
    "fee": "무료",
    "parking": "가능",
    "checked": "2026-12-07",
-   "area": "충남 예산군 응봉면"
+   "area": "충남 예산군 응봉면",
+   "nearToilet": {
+    "name": "예당관광지?관리사무실?앞",
+    "meters": 190
+   }
   },
   "yesan-stadium-track": {
    "found": false,
@@ -2622,7 +4043,11 @@
    "official": {
     "address": "https://www.yesan.go.kr/kor/sub06_07_06_01.do"
    },
-   "area": "충남 예산군 예산읍"
+   "area": "충남 예산군 예산읍",
+   "nearToilet": {
+    "name": "공설운동장?보조구장",
+    "meters": 240
+   }
   },
   "seongseong-lake-park": {
    "found": true,
@@ -2650,7 +4075,15 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "충남 천안시 동남구 청룡동"
+   "area": "충남 천안시 동남구 청룡동",
+   "nearToilet": {
+    "name": "삼거리공원",
+    "meters": 120
+   },
+   "nearParking": {
+    "name": "청당 제2공영주차장",
+    "meters": 1000
+   }
   },
   "taejosan-park": {
    "found": true,
@@ -2663,7 +4096,11 @@
    "closed": "연중무휴",
    "parking": "가능 (소형차 300대) · 요금 (경차 1,000원 / 승용, 소형화물 3,000원 / 버스,대형화물,캠핑카 5,000원)",
    "checked": "2026-12-07",
-   "area": "충남 천안시 동남구 원성1동"
+   "area": "충남 천안시 동남구 원성1동",
+   "nearToilet": {
+    "name": "태조산야영장",
+    "meters": 140
+   }
   },
   "wolmyeong-park": {
    "found": true,
@@ -2678,7 +4115,15 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "전북 군산시 해신동"
+   "area": "전북 군산시 해신동",
+   "nearToilet": {
+    "name": "공원",
+    "meters": 100
+   },
+   "nearParking": {
+    "name": "해신동 12",
+    "meters": 140
+   }
   },
   "cheongamsan-gunsan-lake": {
    "found": true,
@@ -2689,7 +4134,11 @@
    "homepage": "https://www.gunsan.go.kr/tour",
    "parking": "가능",
    "checked": "2026-12-07",
-   "area": "전북 군산시 회현면"
+   "area": "전북 군산시 회현면",
+   "nearParking": {
+    "name": "청암산 주차장",
+    "meters": 480
+   }
   },
   "gimje-civic-stadium": {
    "found": false,
@@ -2698,12 +4147,24 @@
    "official": {
     "address": "https://www.gimje.go.kr/index.gimje?menuCd=DOM_000000106011005000"
    },
-   "area": "전북 김제시 검산동"
+   "area": "전북 김제시 검산동",
+   "nearParking": {
+    "name": "요촌제9(장전6) 공영주차장",
+    "meters": 830
+   }
   },
   "geonjisan-masil-gil": {
    "found": false,
    "checked": "2026-12-07",
-   "area": "전북 전주시 덕진구 송천1동"
+   "area": "전북 전주시 덕진구 송천1동",
+   "nearToilet": {
+    "name": "한국소리문화전당(모악당)",
+    "meters": 700
+   },
+   "nearParking": {
+    "name": "동물원(호랑이)/ 동물원(기린)",
+    "meters": 800
+   }
   },
   "ajung-lake": {
    "found": true,
@@ -2718,7 +4179,15 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "전북 전주시 덕진구 우아2동"
+   "area": "전북 전주시 덕진구 우아2동",
+   "nearToilet": {
+    "name": "호동골공원",
+    "meters": 400
+   },
+   "nearParking": {
+    "name": "아중지구 부영아파트 옆",
+    "meters": 640
+   }
   },
   "wansan-park-chilbong": {
    "found": true,
@@ -2732,7 +4201,15 @@
    "fee": "무료",
    "parking": "가능",
    "checked": "2026-12-07",
-   "area": "전북 전주시 완산구 완산동"
+   "area": "전북 전주시 완산구 완산동",
+   "nearToilet": {
+    "name": "완산공원(아래)",
+    "meters": 280
+   },
+   "nearParking": {
+    "name": "서서학동 주민자치센터 뒤",
+    "meters": 620
+   }
   },
   "suwan-lake-park": {
    "found": true,
@@ -2745,7 +4222,11 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "전남광주 광산구 수완동"
+   "area": "전남광주 광산구 수완동",
+   "nearToilet": {
+    "name": "수완호수공원2",
+    "meters": 10
+   }
   },
   "bitgaram-lake-park": {
    "found": true,
@@ -2760,7 +4241,15 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "전남광주 나주시 빛가람동"
+   "area": "전남광주 나주시 빛가람동",
+   "nearToilet": {
+    "name": "빛가람 전망대 야외화장실(주차장)",
+    "meters": 10
+   },
+   "nearParking": {
+    "name": "빛가람호수공원주차장",
+    "meters": 520
+   }
   },
   "pureungil-park": {
    "found": true,
@@ -2769,7 +4258,11 @@
    "address": "전남광주 남구 주월동 434-2",
    "closed": "연중무휴",
    "checked": "2026-12-07",
-   "area": "전남광주 남구 백운2동"
+   "area": "전남광주 남구 백운2동",
+   "nearParking": {
+    "name": "백운2동 공영주차장",
+    "meters": 300
+   }
   },
   "yudalsan-dullegil": {
    "found": true,
@@ -2783,7 +4276,15 @@
    "fee": "무료",
    "parking": "가능 (기본 1시간 무료 이후 30분당 1,000원 / 일일 최대 3,000원)",
    "checked": "2026-12-07",
-   "area": "전남광주 목포시 목원동"
+   "area": "전남광주 목포시 목원동",
+   "nearToilet": {
+    "name": "어울림회관 1층",
+    "meters": 670
+   },
+   "nearParking": {
+    "name": "남교공영",
+    "meters": 480
+   }
   },
   "gwangjuho-lake-eco-park": {
    "found": true,
@@ -2798,7 +4299,11 @@
    "parking": "가능 · 요금 (무료)",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "전남광주 북구 석곡동"
+   "area": "전남광주 북구 석곡동",
+   "nearToilet": {
+    "name": "식영정",
+    "meters": 530
+   }
   },
   "uncheon-lake-park": {
    "found": true,
@@ -2812,7 +4317,15 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "전남광주 서구 상무2동"
+   "area": "전남광주 서구 상무2동",
+   "nearToilet": {
+    "name": "운천호수(여성친화적화장실)",
+    "meters": 10
+   },
+   "nearParking": {
+    "name": "쌍촌동 공영주차장",
+    "meters": 300
+   }
   },
   "mangma-stadium": {
    "found": false,
@@ -2823,7 +4336,11 @@
     "address": "https://m.yeosu.go.kr/www/sphere/culture/facility/stadium",
     "parking": "https://m.yeosu.go.kr/www/sphere/culture/facility/stadium"
    },
-   "area": "전남광주 여수시 시전동"
+   "area": "전남광주 여수시 시전동",
+   "nearToilet": {
+    "name": "신기4공원",
+    "meters": 710
+   }
   },
   "jangseong-yellow-city-stadium": {
    "found": false,
@@ -2836,7 +4353,15 @@
     "closed": "https://www.jangseong.go.kr/home/culture/stadium",
     "parking": "https://www.jangseong.go.kr/home/culture/stadium"
    },
-   "area": "전남광주 장성군 장성읍"
+   "area": "전남광주 장성군 장성읍",
+   "nearToilet": {
+    "name": "공설운동장 주차장 화장실",
+    "meters": 130
+   },
+   "nearParking": {
+    "name": "정원주차장",
+    "meters": 90
+   }
   },
   "hwangseong-park": {
    "found": true,
@@ -2850,7 +4375,11 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "경북 경주시 황성동"
+   "area": "경북 경주시 황성동",
+   "nearParking": {
+    "name": "황성 현대아파트 노상주차장",
+    "meters": 430
+   }
   },
   "sangju-civic-aux-track": {
    "found": false,
@@ -2859,7 +4388,11 @@
    "official": {
     "address": "https://www.sangju.go.kr/civicstadium/page/6011/5045.tc"
    },
-   "area": "경북 상주시 계림동"
+   "area": "경북 상주시 계림동",
+   "nearToilet": {
+    "name": "계림동 후천교",
+    "meters": 590
+   }
   },
   "andong-civic-stadium": {
    "found": false,
@@ -2868,7 +4401,11 @@
    "official": {
     "address": "https://www.andong.go.kr/portal/contents.do?mId=0612050000"
    },
-   "area": "경북 안동시 강남동"
+   "area": "경북 안동시 강남동",
+   "nearParking": {
+    "name": "낙동강둔치주차장-정하동",
+    "meters": 580
+   }
   },
   "yecheon-stadium": {
    "found": false,
@@ -2879,7 +4416,15 @@
     "parking": "https://www.ycg.kr/open.content/culture/athletic/stadium/",
     "toilet": "https://www.ycg.kr/open.content/culture/athletic/stadium/"
    },
-   "area": "경북 예천군 예천읍"
+   "area": "경북 예천군 예천읍",
+   "nearToilet": {
+    "name": "공설운동장북문공중화장실",
+    "meters": 70
+   },
+   "nearParking": {
+    "name": "한천주차장",
+    "meters": 210
+   }
   },
   "uljin-stadium-track": {
    "found": false,
@@ -2890,7 +4435,15 @@
     "address": "https://www.uljin.go.kr/index.uljin?menuCd=DOM_000000105009002001",
     "parking": "https://www.uljin.go.kr/index.uljin?menuCd=DOM_000000105009002001"
    },
-   "area": "경북 울진군 근남면"
+   "area": "경북 울진군 근남면",
+   "nearToilet": {
+    "name": "울진종합운동장야외",
+    "meters": 60
+   },
+   "nearParking": {
+    "name": "성류굴종합운동장 공영주차장",
+    "meters": 140
+   }
   },
   "hwanho-park": {
    "found": true,
@@ -2905,7 +4458,15 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "경북 포항시 북구 환여동"
+   "area": "경북 포항시 북구 환여동",
+   "nearToilet": {
+    "name": "체육공원",
+    "meters": 80
+   },
+   "nearParking": {
+    "name": "환호동 해변공원 공영주차장",
+    "meters": 320
+   }
   },
   "seochang-stadium-track": {
    "found": false,
@@ -2916,7 +4477,11 @@
     "address": "https://www.yssisul.or.kr/stms/ss/info",
     "toilet": "https://www.yssisul.or.kr/stms/ss/facilities"
    },
-   "area": "경남 양산시 서창동"
+   "area": "경남 양산시 서창동",
+   "nearParking": {
+    "name": "삼호동 제1공영주차장",
+    "meters": 720
+   }
   },
   "yangsan-stadium-track": {
    "found": false,
@@ -2929,7 +4494,11 @@
     "parking": "https://www.yssisul.or.kr/stms/sc/info",
     "toilet": "https://www.yssisul.or.kr/stms/sc/facilities"
    },
-   "area": "경남 양산시 양주동"
+   "area": "경남 양산시 양주동",
+   "nearParking": {
+    "name": "양산시노상제4공영주차장",
+    "meters": 280
+   }
   },
   "ungsang-sports-park-track": {
    "found": false,
@@ -2940,7 +4509,11 @@
     "address": "https://www.yssisul.or.kr/stms/uc/info",
     "toilet": "https://www.yssisul.or.kr/stms/uc/facilities"
    },
-   "area": "경남 양산시 평산동"
+   "area": "경남 양산시 평산동",
+   "nearParking": {
+    "name": "양산시노상웅상제14공영주차장",
+    "meters": 620
+   }
   },
   "jinyangho-park": {
    "found": true,
@@ -2954,7 +4527,11 @@
    "fee": "[어린이농촌테마체험관] 무료 [진양호동물원] 개인 어른 1,000원 · 개인 군인 · 청소년 800원 · 개인 어린이 500원 · 단체(30명이상) 어른 800원 · 단체(30명이상) 군인 · 청소년 600원 · 단체(30명이상) 어린이 400원",
    "parking": "가능",
    "checked": "2026-12-07",
-   "area": "경남 진주시 판문동"
+   "area": "경남 진주시 판문동",
+   "nearToilet": {
+    "name": "진양호주유소",
+    "meters": 240
+   }
   },
   "jehwangsan-365-stairs": {
    "found": true,
@@ -2968,7 +4545,11 @@
    "parking": "불가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "경남 창원시 진해구 충무동"
+   "area": "경남 창원시 진해구 충무동",
+   "nearParking": {
+    "name": "충무동 공영주차장",
+    "meters": 200
+   }
   },
   "jinhae-dream-road": {
    "found": true,
@@ -2998,12 +4579,28 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "경남 함양군 함양읍"
+   "area": "경남 함양군 함양읍",
+   "nearToilet": {
+    "name": "물레방아",
+    "meters": 530
+   },
+   "nearParking": {
+    "name": "산삼항노화산지유통센터주차장",
+    "meters": 220
+   }
   },
   "sammaebong-park": {
    "found": false,
    "checked": "2026-12-07",
-   "area": "제주 서귀포시 서홍동"
+   "area": "제주 서귀포시 서홍동",
+   "nearToilet": {
+    "name": "서홍동 생태놀이터 아이뜨락",
+    "meters": 270
+   },
+   "nearParking": {
+    "name": "세한교회 서측 공영주차장",
+    "meters": 330
+   }
   },
   "hamo-sports-park": {
    "found": true,
@@ -3016,7 +4613,15 @@
    "fee": "무료",
    "parking": "가능",
    "checked": "2026-12-07",
-   "area": "제주 서귀포시 대정읍"
+   "area": "제주 서귀포시 대정읍",
+   "nearToilet": {
+    "name": "하모체육공원",
+    "meters": 40
+   },
+   "nearParking": {
+    "name": "하모리 홍마트 북측 공영주차장",
+    "meters": 160
+   }
   },
   "byeoldobong": {
    "found": true,
@@ -3030,7 +4635,15 @@
    "fee": "무료",
    "parking": "가능",
    "checked": "2026-12-07",
-   "area": "제주 제주시 화북동"
+   "area": "제주 제주시 화북동",
+   "nearToilet": {
+    "name": "별도봉산책로",
+    "meters": 420
+   },
+   "nearParking": {
+    "name": "진서로 38, 진서로6길 3",
+    "meters": 960
+   }
   },
   "sinsan-park": {
    "found": true,
@@ -3044,7 +4657,15 @@
    "parking": "가능",
    "toilet": "있음",
    "checked": "2026-12-07",
-   "area": "제주 제주시 일도2동"
+   "area": "제주 제주시 일도2동",
+   "nearToilet": {
+    "name": "신산공원(동쪽, 입구쪽)",
+    "meters": 10
+   },
+   "nearParking": {
+    "name": "일도이동 338-7, 8",
+    "meters": 210
+   }
   },
   "halla-eco-forest": {
    "found": true,
