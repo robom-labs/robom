@@ -14,7 +14,7 @@ import { WebMap, type MapFrame, type MapLine, type MapPin, type MapViewState } f
 import { boundsOf, inBounds, parseViewQuery, viewQuery } from "@/components/map/lod";
 import { amenitiesOf } from "@/data/place-info";
 import { PLACES_AS_OF, placesOn, type Place } from "@/data/places";
-import { COURSE_CREDIT, courseText, placeCourse } from "@/data/places-courses";
+import { COURSE_CREDIT, DURUNUBI_CREDIT, courseText, placeCourse, placeCourseCard } from "@/data/places-courses";
 import { distanceKm, SIDO, type SidoName } from "@/data/regions";
 import { formatFullDay } from "@/lib/dates";
 import { useRegion } from "@/lib/region-store";
@@ -164,14 +164,17 @@ export function PlacesBrowser() {
   const frame = useMemo<MapFrame>(() => {
     const fitCourse = courseFit ? placeCourse(courseFit.id) : null;
     if (courseFit && fitCourse) return { key: `course:${courseFit.id}:${courseFit.n}`, bounds: boundsOf(fitCourse.path.map(([lat, lng]) => ({ lat, lng })), 0.0015) ?? undefined, maxZoom: 17 };
+    // 실내 트랙(선 없음): 건물 위치로 당긴다.
+    const indoor = courseFit ? places.find((place) => place.id === courseFit.id) : undefined;
+    if (courseFit && indoor) return { key: `course:${courseFit.id}:${courseFit.n}`, view: { lat: indoor.lat, lng: indoor.lng, zoom: 17 } };
     if (picked === "전국") return { key: `korea:${pickN}`, korea: true };
     if (picked) return { key: `sido:${picked}:${pickN}`, bounds: boundsOf(places.filter((place) => place.sido === picked)) ?? undefined, maxZoom: 13 };
     if (urlView) return { key: "url", view: urlView };
     if (hydrated && chosen) return { key: `near:${region.lat},${region.lng}`, view: { lat: region.lat, lng: region.lng, zoom: 12 } };
     return { key: "korea", korea: true };
   }, [courseFit, picked, pickN, places, urlView, hydrated, chosen, region]);
-  // 코스 선: 고른 장소의 선은 늘, "코스 선" 층을 켜면 15배율부터 다른 장소 선도(확인한 OSM 선만 싣는다). 그리는 동안 지도 출처 줄에 OSM 출처.
-  const lines = useMemo<MapLine[]>(() => pool.flatMap(({ place }) => { const course = placeCourse(place.id); return course ? [{ id: place.id, path: course.path, credit: COURSE_CREDIT }] : []; }), [pool]);
+  // 코스 선: 고른 장소의 선은 늘, "코스 선" 층을 켜면 15배율부터 다른 장소 선도(확인한 OSM·두루누비 선만 싣는다). 그리는 동안 지도 출처 줄에 그 선의 출처.
+  const lines = useMemo<MapLine[]>(() => pool.flatMap(({ place }) => { const course = placeCourse(place.id); return course ? [{ id: place.id, path: course.path, credit: course.credit }] : []; }), [pool]);
   const myKm = (km: number) => (chosen ? km : null);
   const mapLabel = `좋은 장소 지도. 지도 안 ${list.length}곳, 전체 ${pool.length}곳. 휠로 확대, 끌어서 이동`;
   // 지도 가장자리는 출처 표시와 고른 장소 칸이 덮는다. 핀이 그 밑에 들어가지 않게 그만큼 비워 둔다(px).
@@ -183,7 +186,8 @@ export function PlacesBrowser() {
   }, [wide, desk, korea, open]);
 
   const fitCourse = useCallback((id: string) => setCourseFit((prev) => ({ id, n: (prev?.n ?? 0) + 1 })), []);
-  const bigCourse = selected && big ? placeCourse(selected.place.id) : null;
+  // 크게 보기: 선이 있는 곳은 코스, 실내 트랙은 건물 위치(같은 막대).
+  const bigCourse = selected && big ? placeCourseCard(selected.place) : null;
   const closeBig = useCallback(() => {
     setBig(false);
     requestAnimationFrame(() => { window.dispatchEvent(new Event("resize")); document.querySelector<HTMLElement>(".pl-course-big")?.focus(); });
@@ -304,7 +308,7 @@ export function PlacesBrowser() {
               <p className="pl-note"><A className="pl-tell" href="/places/photo-credits/">사진·코스 선 출처</A></p>
               <p className="pl-note"><a className="pl-tell" href={mailto("장소 알려 주기")}>빠진 곳 알려 주기</a></p>
               {/* 휴대폰에서는 지도가 좁아 출처 글이 지도를 가리므로 여기(목록 아래)에 적고, 지도에는 이리로 오는 링크만 둔다. */}
-              <p className="pl-note pl-credit" id="map-credit">{COURSE_CREDIT}(ODbL) · {KOREA_MAP_CREDIT}</p>
+              <p className="pl-note pl-credit" id="map-credit">{COURSE_CREDIT}(ODbL) · {DURUNUBI_CREDIT} · {KOREA_MAP_CREDIT}</p>
             </div>
           </div>
         </section>
@@ -316,8 +320,8 @@ export function PlacesBrowser() {
           {bigCourse && selected && (
             <div className="pl-bigbar" ref={bigBarRef}>
               <b>{selected.place.name}</b>
-              <span className="pl-bigbar-km">코스 {courseText(bigCourse)}</span>
-              <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => fitCourse(selected.place.id)}>코스 전체 보기</button>
+              <span className="pl-bigbar-km">{bigCourse.kind === "line" ? `코스 ${courseText(bigCourse.course)}` : bigCourse.text}</span>
+              <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => fitCourse(selected.place.id)}>{bigCourse.kind === "line" ? "코스 전체 보기" : "건물 위치 보기"}</button>
               <button type="button" className="ui-btn ui-btn--sm pl-big-close" onClick={closeBig}><IconClose size={16} />닫기<kbd>Esc</kbd></button>
             </div>
           )}

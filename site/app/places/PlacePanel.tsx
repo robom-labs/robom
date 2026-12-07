@@ -1,5 +1,5 @@
 "use client";
-// 고른 장소 칸(LAYOUT_MAP 8 오른쪽): 장소 안내 7줄(모든 장소 같은 줄, 없으면 "공식 안내 없음"), 장소 사진(16:10 · 1/n · 출처 · 네이버 지도에서 사진·리뷰 보기, §15-21), 지금 러닝 점수(그 장소 좌표의 진짜 예보, 아래 작은 줄에 비 확률·양 §15-18), 지도에 그린 코스 선("코스 4.2km · 한 바퀴", 선이 있을 때만), 코스·지역, 후기(아직 없음), 휴대폰으로 보내기·네이버 지도 길찾기.
+// 고른 장소 칸(LAYOUT_MAP 8 오른쪽): 장소 안내 7줄(모든 장소 같은 줄, 없으면 "공식 안내 없음"), 장소 사진(16:10 · 1/n · 출처 · 네이버 지도에서 사진·리뷰 보기, §15-21), 지금 러닝 점수(그 장소 좌표의 진짜 예보, 아래 작은 줄에 비 확률·양 §15-18), 코스 칸(모든 장소 같은 모양: 지도 선 · "코스 4.2km · 한 바퀴" · 선 출처, 실내 트랙은 건물 위치), 코스·지역, 후기(아직 없음), 휴대폰으로 보내기·네이버 지도 길찾기.
 // 넓은 화면은 지도 위 오른쪽에 뜬 칸, 태블릿은 지도 아래에서 올라온 칸, 휴대폰은 목록 카드 안에 펼친다(휴대폰으로 보내기는 뺀다).
 import { useMemo, useState } from "react";
 import { IconArrowRight, IconClose, IconExternal, IconPhone, IconRoute } from "@/components/icons";
@@ -8,7 +8,7 @@ import { ErrorCard } from "@/components/states/States";
 import { A } from "@/components/ui";
 import { PLACE_INFO_CREDIT, PLACE_AREA_CREDIT, PLACE_FACILITY_CREDIT, placeFacts, placeInfo } from "@/data/place-info";
 import { placeCheckedAt, type Place } from "@/data/places";
-import { courseText, placeCourse } from "@/data/places-courses";
+import { courseSourceText, courseText, placeCourseCard } from "@/data/places-courses";
 import { sidoByName, type Region } from "@/data/regions";
 import { formatFullDay } from "@/lib/dates";
 import { useWeather } from "@/lib/use-weather";
@@ -49,21 +49,27 @@ function PlaceScore({ place }: { place: Place }) {
   );
 }
 
-/** 지도에 그린 코스 선이 있을 때만: "코스 4.2km · 한 바퀴"(편도 구간이면 "편도"). OSM 길로 만든 선이라 길이는 선 그대로. */
-function CourseLine({ place }: { place: Place }) {
-  const course = placeCourse(place.id);
-  if (!course) return null;
-  return <p className="pl-course" data-loop={course.loop || undefined}><i aria-hidden="true" />코스 {courseText(course)}</p>;
-}
-
-/** 코스 선이 있을 때: 지도를 그 코스에 맞추기 · 지도만 화면 가득(§15-23). */
-function CourseActions({ place, onFitCourse, onBig }: { place: Place; onFitCourse?: () => void; onBig?: () => void }) {
-  if (!placeCourse(place.id) || !onFitCourse || !onBig) return null;
+/**
+ * 코스 칸(모든 장소에 같은 모양): 지도 선과 같은 색 표시 + "코스 4.2km · 한 바퀴"(편도 구간이면 "편도"), 그 아래 달리는 법 · 선 출처,
+ * 넓은 화면은 "코스 전체 보기"·"크게 보기". 실내 트랙은 선 대신 "실내 트랙 · 한 바퀴 400m"와 건물 위치(같은 자리, 같은 단추).
+ */
+function CourseBox({ place, onFitCourse, onBig }: { place: Place; onFitCourse?: () => void; onBig?: () => void }) {
+  const card = placeCourseCard(place);
+  if (!card) return null;
+  const line = card.kind === "line" ? card.course : null;
   return (
-    <div className="pl-course-actions">
-      <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm pl-course-fit" onClick={onFitCourse}>코스 전체 보기</button>
-      <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm pl-course-big" aria-haspopup="dialog" onClick={onBig}>크게 보기</button>
-    </div>
+    <section className="pl-coursebox" aria-label="코스" data-kind={card.kind}>
+      {line
+        ? <p className="pl-course" data-loop={line.loop || undefined}><i aria-hidden="true" />코스 {courseText(line)}</p>
+        : <p className="pl-course" data-indoor=""><i aria-hidden="true" />{card.kind === "indoor" && card.text}</p>}
+      <p className="pl-course-src">{line ? courseSourceText(line) : card.kind === "indoor" && card.note}</p>
+      {onFitCourse && onBig && (
+        <div className="pl-course-actions">
+          <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm pl-course-fit" onClick={onFitCourse}>{line ? "코스 전체 보기" : "건물 위치 보기"}</button>
+          <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm pl-course-big" aria-haspopup="dialog" onClick={onBig}>크게 보기</button>
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -113,7 +119,7 @@ export function PlaceDetail({ place, km, onClose, variant, onFitCourse, onBig }:
     return (
       <div className="pl-inline">
         <PlaceGallery place={place} />
-        <CourseLine place={place} />
+        <CourseBox place={place} />
         <PlaceScore place={place} />
         <PlaceInfoList place={place} />
         <p className="pl-soon"><b>후기</b>아직 없음 · 로봄 앱에서 달린 러너만 작성</p>
@@ -135,8 +141,7 @@ export function PlaceDetail({ place, km, onClose, variant, onFitCourse, onBig }:
           {km !== null && <span>내 동네에서 <b className="num">{kmText(km)}</b>km</span>}
         </p>
         <h2 id={titleId}>{place.name}</h2>
-        <CourseLine place={place} />
-        <CourseActions place={place} onFitCourse={onFitCourse} onBig={onBig} />
+        <CourseBox place={place} onFitCourse={onFitCourse} onBig={onBig} />
         <PlaceGallery place={place} />
         <PlaceScore place={place} />
         {/* 종류·지역·내 동네 거리는 맨 윗줄에 이미 있어 여기서 되풀이하지 않는다(실내 기간이 있을 때만 종류 칸). 칸이 낮은 화면에서도 칸 안에 다 보이게. */}
