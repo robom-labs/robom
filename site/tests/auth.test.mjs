@@ -164,7 +164,7 @@ test("getOnboardingStep: RPC 가 기준, 없으면 본인 표로, 그것도 안 
 
 test("RPC 이름은 adapter 한곳에 있고, 가입 저장은 complete_signup 으로 간다", async () => {
   assert.deepEqual(data.RPC, {
-    signupState: "get_signup_state", recordConsent: "record_user_consent", checkNickname: "check_nickname_available",
+    signupState: "get_signup_state", recordConsent: "record_user_consent", checkNickname: "check_nickname_available", nicknameCheck: "nickname_check",
     completeSignup: "complete_signup", saveQuiz: "save_welcome_quiz", saveFirstPlan: "save_first_plan", markAppSeen: "mark_welcome_app_seen", requestDeletion: "request_account_deletion",
   });
   const backend = fakeBackend();

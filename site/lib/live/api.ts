@@ -3,7 +3,8 @@
 // 쓰기는 모두 RPC(서버가 19세·3명·한도·가림·제재를 다시 확인). 직접 쓰는 표는 신고(chat_reports)·차단(blocks)뿐.
 // 함수마다 { ok, data } 또는 { ok:false, error:{ code, text } } — text 는 화면에 그대로 쓰는 명사형 한 줄.
 import type { DbResult, Filter, LiveDb } from "./db";
-import { toLiveError, type LiveError } from "./errors";
+import { ERROR_TEXT, toLiveError, type LiveError } from "./errors";
+import { cleanNickname, nicknameRuleProblem, type NicknameVerdict } from "./nickname";
 import type {
   CreateMeetupInput, KickReason, LiveMeetPlace, LiveMeetup, LiveMember, LiveMessage, LiveResult, LiveRoom, LiveSticker, MeetEligibility,
   MeetupMember, MeetupStatus, MuteDuration, MyMeetupStatus, MyRoom, MySanction, PraiseCategory, QuizAnswers, RoomActionReportReason, RoomEvent,
@@ -55,6 +56,10 @@ export const LIVE_RPC = {
   roomSettings: "update_room_settings",
   roomBans: "list_room_bans",
   roomActionLog: "get_room_action_log",
+  // v24_nickname_unique(§15-24)
+  nicknameCheck: "nickname_check",
+  changeNickname: "change_nickname",
+  nicknameStatus: "get_nickname_status",
 } as const;
 
 export const LIVE_TABLE = {
@@ -87,6 +92,41 @@ const num = (value: unknown, fallback = 0) => (value === null || value === undef
 const str = (value: unknown) => (value === null || value === undefined ? null : String(value));
 const arr = (value: unknown): string[] => (Array.isArray(value) ? value.map(String) : []);
 type Row = Record<string, unknown>;
+
+// ── 닉네임 중복 확인 · 바꾸기(§15-24) ──
+// 가입 전(손님)도 부르므로 RPC 하나만 있으면 되는 창구(LiveDb 또는 lib/auth 의 AuthBackend)를 받는다.
+export type NicknameRpc = { rpc<T>(fn: string, args?: Record<string, unknown>): Promise<DbResult<T>> };
+
+/** 중복 확인 한 번. 서버는 {status} 하나만 준다(다른 회원 정보 없음). 화면 규칙에 걸리면 서버에 묻지 않는다. */
+export async function nicknameCheck(db: NicknameRpc, nickname: string): Promise<NicknameVerdict> {
+  const problem = nicknameRuleProblem(nickname);
+  if (problem) return problem;
+  const { data, error } = await db.rpc<Row>(LIVE_RPC.nicknameCheck, { p: cleanNickname(nickname) });
+  if (error) return toLiveError(error)?.code === "RATE_LIMITED" || /RATE_LIMITED/.test(error.message ?? "") ? "limited" : "error";
+  const status = str(data?.status);
+  return status === "ok" || status === "taken" || status === "invalid" || status === "banned" ? status : "error";
+}
+
+export type NicknameState = { nickname: string | null; canChange: boolean; nextChangeAt: string | null; lastChangedAt: string | null };
+export async function getNicknameStatus(db: NicknameRpc): Promise<LiveResult<NicknameState>> {
+  return done(await db.rpc<Row>(LIVE_RPC.nicknameStatus), (raw) => ({
+    nickname: str(raw?.nickname),
+    canChange: raw?.can_change === true,
+    nextChangeAt: str(raw?.next_change_at),
+    lastChangedAt: str(raw?.last_changed_at),
+  }));
+}
+
+/** 설정에서 바꾸기. 실패 코드: NICKNAME_TAKEN(남이 먼저) · NICKNAME_INVALID · NICKNAME_BANNED · NICKNAME_CHANGE_TOO_SOON(hint = 다음 날짜). */
+export async function changeNickname(db: NicknameRpc, nickname: string): Promise<LiveResult<{ nickname: string; counted: boolean; nextChangeAt: string | null }>> {
+  const problem = nicknameRuleProblem(nickname);
+  if (problem) return fail({ code: problem === "banned" ? "NICKNAME_BANNED" : "NICKNAME_INVALID", text: ERROR_TEXT[problem === "banned" ? "NICKNAME_BANNED" : "NICKNAME_INVALID"] });
+  return done(await db.rpc<Row>(LIVE_RPC.changeNickname, { p_nickname: cleanNickname(nickname) }), (raw) => ({
+    nickname: String(raw?.nickname ?? cleanNickname(nickname)),
+    counted: raw?.counted !== false,
+    nextChangeAt: str(raw?.next_change_at),
+  }));
+}
 
 // ── 가입 상태 · 내 목표(질문 3개) ──
 export const GOAL_KEYS = ["finish", "record", "health", "diet", "race"] as const;

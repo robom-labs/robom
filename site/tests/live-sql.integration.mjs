@@ -18,6 +18,7 @@ const STUBS = process.env.LIVE_SQL_STUBS ?? "/Volumes/러닝봄작업/임시/mee
 const ready = [`${PGLITE}/index.js`, CHAIN, `${V24}/20261207090000_v24_web_signup.sql`, `${V24}/20261207100000_v24_meet_safety.sql`, STUBS].every((path) => existsSync(path));
 
 const live = await import("../lib/live/api.ts");
+const nickRules = await import("../lib/live/nickname.ts");
 const view = await import("../lib/live/view.ts");
 const stickers = await import("../lib/live/stickers.ts");
 const auth = await import("../lib/auth/data.ts");
@@ -145,6 +146,8 @@ test("lib/live + lib/auth 를 진짜 SQL(두 migration 적용)에", { skip: read
     if (existsSync(`${V24}/20261207100500_v24_meet_places_seed.sql`)) await pg.exec(readFileSync(`${V24}/20261207100500_v24_meet_places_seed.sql`, "utf8"));
     // 모임 운영(알림 · 방장 화면 · 운영 화면 서버 함수)
     if (existsSync(`${V24}/20261207110000_v24_meet_admin.sql`)) await pg.exec(readFileSync(`${V24}/20261207110000_v24_meet_admin.sql`, "utf8"));
+    // 닉네임 중복 확인 · 30일 바꾸기(§15-24)
+    if (existsSync(`${V24}/20261207120000_v24_nickname_unique.sql`)) await pg.exec(readFileSync(`${V24}/20261207120000_v24_nickname_unique.sql`, "utf8"));
     for (const row of (await pg.query("select p.proname, p.proretset, t.typname from pg_proc p join pg_type t on t.oid = p.prorettype where p.pronamespace = 'public'::regnamespace")).rows) {
       meta.set(row.proname, { retset: row.proretset, type: row.typname });
     }
@@ -153,7 +156,7 @@ test("lib/live + lib/auth 를 진짜 SQL(두 migration 적용)에", { skip: read
   });
 
   await t.test("가입(lib/auth 그대로): 동의 → 프로필 → 질문 3개 · 출생연도는 한 번만", async () => {
-    const people = [[A, "시험방장", 1990], [B, "시험멤버B", 1991], [C, "시험멤버C", 1992], [D, "시험멤버D", 1993], [T, "시험십칠세", YEAR - 17], [Y, "시험경계해", YEAR - 19], [X, "시험관리자", 1985]];
+    const people = [[A, "시험방장", 1990], [B, "시험멤버B", 1991], [C, "시험멤버C", 1992], [D, "시험멤버D", 1993], [T, "시험십칠세", YEAR - 17], [Y, "시험경계해", YEAR - 19], [X, "시험지킴이", 1985]];
     for (const [uid, , , ] of people) {
       await pg.query("insert into auth.users(id, email, aud, role, created_at) values ($1, $2, 'authenticated', 'authenticated', now() - interval '30 days')", [uid, `live-${uid.slice(-2)}@example.invalid`]);
       await pg.query("insert into auth.identities(user_id, provider) values ($1, 'kakao')", [uid]);
@@ -517,6 +520,62 @@ test("lib/live + lib/auth 를 진짜 SQL(두 migration 적용)에", { skip: read
     const rest = ok(await live.listMyRooms(dbFor(A), A), "A 방");
     assert.equal(rest[0].status, "paused", "2명 = 대화 멈춤");
     no(await live.sendChat(dbFor(A), room, "둘만 남았어요"), "ROOM_NOT_OPEN", "2명 방");
+  });
+
+  await t.test("닉네임(§15-24): 중복 확인 · 저장 때 다시 확인 · 30일 바꾸기 · 금지어 목록이 사이트와 같음", async () => {
+    // 손님(가입 전) 창구: anon 역할, IP 머리말
+    const guest = {
+      async rpc(fn, args = {}) {
+        try {
+          const rows = await pg.transaction(async (tx) => {
+            await tx.query("select set_config('request.jwt.claims', '', true), set_config('request.jwt.claim.sub', '', true), set_config('request.headers', $1, true)", [JSON.stringify({ "cf-connecting-ip": "203.0.113.50" })]);
+            await tx.exec("set local role anon");
+            return (await tx.query(`select public.${ident(fn)}($1) as r`, [args.p])).rows;
+          });
+          return { data: plain(rows[0].r), error: null };
+        } catch (error) { return { data: null, error: toDbError(error) }; }
+      },
+    };
+    assert.equal(await live.nicknameCheck(guest, "시험멤버b"), "taken", "대소문자 다른 있는 이름");
+    assert.equal(await live.nicknameCheck(guest, " 시험방장 "), "taken", "앞뒤 빈칸");
+    assert.equal(await live.nicknameCheck(guest, "시험방장".normalize("NFD")), "taken", "NFD");
+    assert.equal(await live.nicknameCheck(guest, "새벽닉네임"), "ok");
+    assert.equal(await live.nicknameCheck(guest, "로봄지기"), "banned");
+    // 금지어: 사이트 목록 = 서버 목록(서로 빠진 말 없음)
+    const def = (await pg.query("select pg_get_functiondef('runningbom_private.nickname_banned(text)'::regprocedure) as d")).rows[0].d;
+    const serverWords = [...def.slice(def.indexOf("array["), def.indexOf("]) w")).matchAll(/'([^']+)'/g)].map((m) => m[1]);
+    assert.deepEqual([...serverWords].sort(), [...nickRules.NICKNAME_BANNED].sort(), "금지어 목록이 서버와 같음");
+    for (const word of nickRules.NICKNAME_BANNED) {
+      const probe = Array.from(word).length < 2 ? `가${word}` : word;
+      assert.equal((await pg.query("select runningbom_private.nickname_banned(runningbom_private.nickname_norm($1)) as b", [probe])).rows[0].b, true, probe);
+    }
+    // 속도 제한: 같은 IP 1분 20번(위에서 4번 물음)
+    let limited = 0;
+    for (let i = 0; i < 20; i += 1) if ((await live.nicknameCheck(guest, `속도닉${i}`)) === "limited") limited += 1;
+    assert.equal(limited, 4, "20번 넘으면 limited");
+    // 저장 때 다시 확인: 회원 E(새 사람) 가입 — 남이 쓰는 이름 → taken, 금지어 → banned
+    const E = id("e7");
+    await pg.query("insert into auth.users(id, email, aud, role, created_at) values ($1, 'live-e7@example.invalid', 'authenticated', 'authenticated', now())", [E]);
+    await pg.query("insert into auth.identities(user_id, provider) values ($1, 'kakao')", [E]);
+    assert.equal(await auth.recordConsents(authFor(E), REQUIRED_CONSENTS), null);
+    const input = { birthYear: 1990, birthdayPassed: null, regionCode: "서울 마포구" };
+    assert.deepEqual(await auth.completeSignup(authFor(E), { nickname: "시험멤버b", ...input }), { ok: false, reason: "taken" });
+    assert.deepEqual(await auth.completeSignup(authFor(E), { nickname: "공식러너", ...input }), { ok: false, reason: "banned" });
+    assert.deepEqual(await auth.completeSignup(authFor(E), { nickname: "피 리", ...input }), { ok: false, reason: "invalid" });
+    assert.deepEqual(await auth.completeSignup(authFor(E), { nickname: "새벽닉네임", ...input }), { ok: true });
+    // 설정에서 바꾸기: 30일에 1번 · 예전 이름 예약
+    assert.equal(ok(await live.getNicknameStatus(dbFor(E)), "E 상태").canChange, true);
+    no(await live.changeNickname(dbFor(E), "시험방장"), "NICKNAME_TAKEN", "남의 이름으로");
+    const changed = ok(await live.changeNickname(dbFor(E), "새벽닉둘"), "E 바꿈");
+    assert.equal(changed.nickname, "새벽닉둘");
+    assert.ok(changed.counted && changed.nextChangeAt);
+    const soon = no(await live.changeNickname(dbFor(E), "새벽닉셋"), "NICKNAME_CHANGE_TOO_SOON", "30일 안 다시");
+    assert.match(soon.hint ?? "", /^\d{4}-\d{2}-\d{2}$/, "hint = 다음 날짜");
+    const state = ok(await live.getNicknameStatus(dbFor(E)), "E 상태 다시");
+    assert.equal(state.canChange, false);
+    assert.ok(state.nextChangeAt);
+    assert.equal(await live.nicknameCheck(dbFor(A), "새벽닉네임"), "taken", "E 의 예전 이름은 30일 동안 남이 못 씀");
+    assert.equal(await live.nicknameCheck(dbFor(E), "새벽닉네임"), "ok", "본인에게는 ok");
   });
 
   await pg.close();

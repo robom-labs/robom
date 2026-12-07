@@ -9,6 +9,8 @@ export const RPC = {
   signupState: "get_signup_state",
   recordConsent: "record_user_consent",
   checkNickname: "check_nickname_available",
+  /** §15-24 중복 확인(v24_nickname_unique). 옛 check_nickname_available 는 앱 0.23.8 이 써서 남김. */
+  nicknameCheck: "nickname_check",
   completeSignup: "complete_signup",
   saveQuiz: "save_welcome_quiz",
   saveFirstPlan: "save_first_plan",
@@ -90,7 +92,8 @@ export async function checkNickname(backend: AuthBackend, nickname: string): Pro
 }
 
 export type SignupInput = { nickname: string; birthYear: number; birthdayPassed: boolean | null; regionCode: string; avatarColor?: string };
-export type SignupResult = { ok: true } | { ok: false; reason: "taken" | "too-young" | "birth-locked" | "invalid" | "error" };
+/** taken = 저장 때 남이 먼저 가져감(화면은 "방금 다른 분이 쓰기 시작했어요"). banned = 금지어. */
+export type SignupResult = { ok: true } | { ok: false; reason: "taken" | "too-young" | "birth-locked" | "invalid" | "banned" | "error" };
 
 export async function completeSignup(backend: AuthBackend, input: SignupInput): Promise<SignupResult> {
   const { error } = await backend.rpc(RPC.completeSignup, {
@@ -104,6 +107,9 @@ export async function completeSignup(backend: AuthBackend, input: SignupInput): 
   if (!error) return { ok: true };
   // 출생연도는 한 번만 저장(v24_meet_safety 의 lock_birth_year 트리거·set_birth_year_once). 바꾸려 하면 BIRTH_YEAR_LOCKED.
   if (/BIRTH_YEAR_LOCKED/.test(`${error.code ?? ""} ${error.message}`)) return { ok: false, reason: "birth-locked" };
+  // 닉네임(v24_nickname_unique): 저장 때 서버가 다시 확인한 결과
+  if (/NICKNAME_BANNED/.test(error.message)) return { ok: false, reason: "banned" };
+  if (/NICKNAME_INVALID/.test(error.message)) return { ok: false, reason: "invalid" };
   if (error.code === "23505" || /사용 중|taken|duplicate/.test(error.message)) return { ok: false, reason: "taken" };
   if (/14세|too young|age/.test(error.message)) return { ok: false, reason: "too-young" };
   if (/닉네임|nickname|invalid/.test(error.message)) return { ok: false, reason: "invalid" };

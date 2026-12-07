@@ -32,6 +32,8 @@ export type MockSeed = {
   nickname?: string;
   regionLabel?: string;
   takenNicknames?: string[];
+  /** 시험: 확인 때는 비었지만 저장(complete_signup) 때 남이 먼저 가져간 닉네임(§15-24 경쟁 흉내). */
+  raceNicknames?: string[];
   /** 다음 공급자 로그인을 실패·취소로 끝내기. */
   oauthOutcome?: "ok" | "cancel" | "error";
   /** RPC 를 실패시키기(빈 값이면 정상). */

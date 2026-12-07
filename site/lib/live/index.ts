@@ -1,5 +1,6 @@
 // 서버 자료 묶음(16단계). 화면 코드는 여기서 꺼내 쓴다.
 export * from "./api";
+export * from "./nickname";
 export * from "./types";
 export { toLiveError, errorText, ERROR_TEXT, type LiveError } from "./errors";
 export { liveDbFromClient, type LiveDb, type DbResult, type QuerySpec, type Filter } from "./db";

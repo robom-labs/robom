@@ -2,6 +2,7 @@
 // 서버에 아무것도 보내지 않고, 이 브라우저 localStorage 안에서만 가입 단계를 흉내 낸다.
 import type { AuthBackend, AuthUser, MockSeed, Result } from "./backend";
 import { SESSION_STORAGE_KEY } from "./config";
+import { PREVIEW_TAKEN_NICKNAMES, cleanNickname, nicknameRuleProblem, normalizeNickname } from "@/lib/live/nickname";
 
 const DB_KEY = "robom-auth-mock:v1";
 
@@ -15,10 +16,14 @@ type MockDb = {
   appSeen: boolean;
   quiz: unknown;
   lockedBirthYear?: number;
+  /** 마지막 닉네임 바꾼 때(30일 규칙 흉내). */
+  nickChangedAt?: string;
   deletionPending: boolean;
   taken: string[];
   oauthOutcome: NonNullable<MockSeed["oauthOutcome"]>;
   failRpc: string[];
+  /** 시험: 확인 때는 비었지만 저장 때 남이 먼저 가져간 이름(경쟁 흉내). */
+  raceNicknames?: string[];
 };
 
 function seedDb(seed: MockSeed): MockDb {
@@ -34,9 +39,10 @@ function seedDb(seed: MockSeed): MockDb {
     appSeen: state.appSeen ?? false,
     quiz: state.quizOk ? { goals: ["finish"], level: "none", days: [1, 3, 5] } : null,
     deletionPending: state.deletionPending ?? false,
-    taken: seed.takenNicknames ?? ["러너", "피리"],
+    taken: seed.takenNicknames ?? [...PREVIEW_TAKEN_NICKNAMES],
     oauthOutcome: seed.oauthOutcome ?? "ok",
     failRpc: seed.failRpc ?? [],
+    raceNicknames: seed.raceNicknames ?? [],
   };
 }
 
@@ -97,7 +103,8 @@ export function createMockBackend(seed: MockSeed): AuthBackend {
     async rpc<T>(name: string, args: Record<string, unknown> = {}): Promise<Result<T>> {
       const db = read();
       if (db.failRpc.includes(name)) return fail(`mock failure: ${name}`, "PGRST500");
-      if (!db.signedIn && name !== "check_nickname_available") return fail("authentication required", "42501");
+      if (!db.signedIn && name !== "check_nickname_available" && name !== "nickname_check") return fail("authentication required", "42501");
+      const taken = (value: string) => db.taken.some((item) => normalizeNickname(item) === normalizeNickname(value)) && !(db.profile && normalizeNickname(db.profile.nickname) === normalizeNickname(value));
       switch (name) {
         case "get_signup_state": {
           const required = ["TERMS", "PRIVACY", "AGE14"];
@@ -119,9 +126,34 @@ export function createMockBackend(seed: MockSeed): AuthBackend {
           const available = valid && !db.taken.some((name) => name.toLowerCase() === chosen.toLowerCase());
           return ok({ valid, available, nickname: chosen } as T);
         }
+        case "nickname_check": {
+          const value = String(args.p ?? "");
+          return ok({ status: nicknameRuleProblem(value) ?? (taken(value) ? "taken" : "ok") } as T);
+        }
+        case "get_nickname_status": {
+          const next = db.nickChangedAt ? new Date(Date.parse(db.nickChangedAt) + 30 * 86_400_000) : null;
+          const can = !next || next.getTime() <= Date.now();
+          return ok({ nickname: db.profile?.nickname ?? null, can_change: Boolean(db.profile) && can, next_change_at: can ? null : next!.toISOString(), last_changed_at: db.nickChangedAt ?? null } as T);
+        }
+        case "change_nickname": {
+          if (!db.profile) return fail("PROFILE_REQUIRED", "P0001");
+          const value = cleanNickname(String(args.p_nickname ?? ""));
+          const problem = nicknameRuleProblem(value);
+          if (problem) return fail(problem === "banned" ? "NICKNAME_BANNED" : "NICKNAME_INVALID", "P0001");
+          if (taken(value)) return fail("NICKNAME_TAKEN", "23505");
+          if (normalizeNickname(value) === normalizeNickname(db.profile.nickname)) { db.profile.nickname = value; write(db); return ok({ ok: true, nickname: value, counted: false, next_change_at: null } as T); }
+          if (db.nickChangedAt && Date.parse(db.nickChangedAt) + 30 * 86_400_000 > Date.now()) return fail("NICKNAME_CHANGE_TOO_SOON", "P0001");
+          db.taken.push(db.profile.nickname);   // 예전 닉네임 30일 예약 흉내
+          db.profile.nickname = value;
+          db.nickChangedAt = new Date().toISOString();
+          write(db);
+          return ok({ ok: true, nickname: value, counted: true, next_change_at: new Date(Date.now() + 30 * 86_400_000).toISOString() } as T);
+        }
         case "complete_signup": {
-          const nickname = String(args.p_nickname ?? "");
-          if (db.taken.includes(nickname)) return fail("이미 사용 중인 닉네임이에요.", "23505");
+          const nickname = cleanNickname(String(args.p_nickname ?? ""));
+          const problem = nicknameRuleProblem(nickname);
+          if (problem) return fail(problem === "banned" ? "NICKNAME_BANNED" : "NICKNAME_INVALID", "P0001");
+          if (taken(nickname) || db.raceNicknames?.some((item) => normalizeNickname(item) === normalizeNickname(nickname))) return fail("NICKNAME_TAKEN", "23505");
           const year = Number(args.p_birth_year);
           if (db.lockedBirthYear && db.lockedBirthYear !== year) return fail("출생연도 변경 · 고객센터", "BIRTH_YEAR_LOCKED");
           const boundary = new Date().getFullYear() - 14;
