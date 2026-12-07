@@ -1,6 +1,7 @@
 # 대회 자료 공장 (race-factory)
 
-러닝봄 사이트의 **예시 대회를 진짜 대회로 바꾸기 위한 자료**를 만드는 곳이에요.
+robom.kr 대회 목록(`site/data/races.json`)의 **원재료**를 만드는 곳이에요. 2026-12-08부터 저장소(`robom-labs/robom`) 안에 있어요.
+(외장 하드 `/Volumes/러닝봄작업/race-factory` 는 예전 사본이에요. 이제 고치는 곳은 여기예요.)
 2026년 12월 ~ 2027년 12월에 열리는 우리나라 달리기 대회(도로·트레일, 5km~풀코스·울트라)를 모았어요.
 첫 판은 2026-12-05에 만들었어요.
 
@@ -16,6 +17,15 @@
 
 봄 대회가 많은 건 지금이 12월이라서예요. 가을 큰 대회(춘천·JTBC·경주 등)는 보통 봄~여름에 날짜를 알려 줘서 지금은 "미정"이에요.
 
+## 저절로 도는 것 (사람 손 없이)
+
+| 무엇 | 언제 | 하는 일 |
+|---|---|---|
+| 사이트 다시 굽기 `.github/workflows/deploy-site-pages.yml` | 3시간마다 | 굽는 날을 '오늘'로 써요. 대회 날이 지나면 자료를 안 고쳐도 "끝남 · 다음 대회 날짜 발표 전"으로 바뀌고 다가오는 목록에서 빠져요. |
+| 공식 페이지 지킴이 `.github/workflows/race-watch.yml` (`factory/watch.mjs`) | 매일 06:40 | 공식 페이지를 규칙(해시·정규식)으로만 보고 바뀐 것·새 날짜 후보·죽은 페이지·끝난 대회를 이슈 **"대회 공식 페이지 변화"** 하나에 모아요. 대회 자료는 **절대** 고치지 않아요. |
+| 자료 정리(클라우드 AI) `ROUTINE.md` | 정해 둔 때 | 이슈와 `stale.py`의 대회를 공식 페이지에서 직접 확인해 `batches`를 고치고, 합치기·검사·사이트 파일 만들기·시험을 돌린 뒤 라벨 `data-auto` PR을 열어요. |
+| 자동 합치기 `.github/workflows/data-auto-merge.yml` | PR 검사가 끝날 때 | 라벨 `data-auto` PR이 대회 자료 파일만 바꿨고 필수 검사 4개가 모두 통과하면 합치고 사이트를 다시 구워요. |
+
 ## 안에 든 것
 
 | 파일·폴더 | 하는 일 |
@@ -28,6 +38,10 @@
 | `reports/unconfirmed.json` | 이름은 찾았지만 공식 페이지로 확인을 못 해서 **넣지 않은** 대회예요. |
 | `factory/` | 자료를 합치고 검사하는 작은 프로그램(스크립트)이에요. |
 | `factory/research-rules.md` | 자료를 모을 때 지키는 규칙과 칸 설명이에요(영어). |
+| `factory/watch.mjs` | 공식 페이지 지킴이(위 표). 상태·보고서는 `race-watch-state` 가지의 `reports/watch*.json`. |
+| `factory/courses.mjs` | 대회 칸의 `gpx_url`(주최 측 .gpx)을 코스 선으로 바꿔 `courses/gpx-lines.json`에 둬요. 사이트로는 `node site/scripts/import-race-courses.mjs --factory`. |
+| `ROUTINE.md` | 클라우드 AI가 정기적으로 읽고 따르는 정리 순서예요(영어). |
+| `detail/` | 대회 날 지난 5년 날씨(`past_weather.py`, 기상청 열쇠는 환경 변수로만). |
 
 ## 대회 한 개에 든 칸
 
@@ -43,6 +57,7 @@
 - `status`: 확정 / 예정 / 미정
 - `verify`: 확인 못 한 것, 페이지끼리 다른 것 같은 메모
 - `prev_edition`: 지난 대회 날짜(미정 대회에만)
+- 코스 칸(있을 때만, 공식 페이지에서 본 것만): `course_url`(공식 코스 안내), `gpx_url`(종목별 주최 측 .gpx 주소, `{"트레일20K": {"url": "…", "km": 18.5}}`처럼 실거리도), `venue_lat`·`venue_lng`(모이는 곳 좌표), `course_notes`(선이 없는 종목의 이유, 쉬운 말 10자 이상)
 
 빈칸(`null`)은 "공식 페이지에서 확인 못 했어요"라는 뜻이에요. 짐작으로 채우지 않았어요.
 
@@ -60,7 +75,7 @@
 맥 "터미널"에서 이 폴더로 들어가서 차례로 실행해요.
 
 ```
-cd /Volumes/러닝봄작업/race-factory
+cd <저장소>/race-factory
 
 # 1) 오래된 것 찾기: 확인한 지 14일 넘은 대회를 보여 줘요(미정이 먼저 나와요)
 python3 -I factory/stale.py --days 14
@@ -74,6 +89,13 @@ python3 -I factory/stale.py --days 14
 python3 -I factory/merge.py
 python3 -I factory/validate.py
 python3 -I factory/export_proto.py
+
+# 4) 사이트 파일 만들기 (저장소 site 폴더에서)
+cd ../site
+node scripts/build-races.mjs                    # 기본 원본: ../race-factory/races-2027.json
+node scripts/import-race-courses.mjs --factory  # 코스 칸·장소 좌표·종목별 이유를 사이트 코스 자료에 더함
+npm run sitemap:generate                        # 대회 순서·개수가 바뀌면 sitemap 도 새로
+npm test
 ```
 
 - `merge.py`: 여러 `batches` 파일을 하나(`races-2027.json`)로 합쳐요. 같은 대회가 두 번 있으면 더 잘 확인된 쪽을 남기고 출처는 합쳐요.
@@ -108,6 +130,6 @@ python3 -I -c "f='factory/validate.py';exec(compile(open(f,encoding='utf-8').rea
 
 ## 다음에 할 일
 
-1. 2주마다 `stale.py`로 미정 대회를 다시 확인해요(봄에 가을 대회 날짜가 많이 나와요).
+1. 2주마다 `stale.py`로 미정 대회를 다시 확인해요(봄에 가을 대회 날짜가 많이 나와요). 이제 `ROUTINE.md`(클라우드 AI)가 이 일을 해요.
 2. 검색 횟수가 바닥나서 못 찾은 지역 대회(특히 울산·대구·광주·세종)를 더 찾아요.
-3. `races-proto.js`를 시험판 사이트(`robom-site-next`)에 연결하는 건 따로 해요. 이 공장에서는 사이트 파일을 건드리지 않았어요.
+3. 사이트 연결은 끝났어요: `site/scripts/build-races.mjs` 가 `races-2027.json` 을 읽어요(`races-proto.js` 는 옛 시험판용이라 이제 안 써요).

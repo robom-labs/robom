@@ -1,0 +1,53 @@
+# 대회 자료 자동 PR(라벨 data-auto) 합치기: 필수 검사 4개(portfolio-structure·site·version-single-source·secret-scan)가
+# 모두 통과하고, 바뀐 파일이 대회 자료뿐(race-factory 자료 JSON · site/data 대회 JSON)일 때만 squash 로 합친다.
+# - 판단은 main 의 ops/scripts/data-auto-merge.mjs 가 한다. PR 의 코드는 내려받지도 실행하지도 않는다(pull_request_target 안전 규칙).
+# - 저장소 "allow auto-merge" 설정이 꺼져 있어도 된다: Guardrails 가 끝날 때마다(workflow_run) 이 워크플로가 다시 보고 직접 합친다.
+# - 합친 뒤 배포 워크플로를 바로 돌린다(GITHUB_TOKEN 으로 합친 push 는 배포를 저절로 깨우지 않는다).
+name: Data auto-merge
+
+on:
+  pull_request_target:
+    types: [opened, reopened, labeled, synchronize, ready_for_review]
+  workflow_run:
+    workflows: [Guardrails]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: "다시 볼 PR 번호"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data-auto-merge
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    if: >-
+      github.repository == 'robom-labs/robom' &&
+      (github.event_name != 'pull_request_target' || contains(github.event.pull_request.labels.*.name, 'data-auto')) &&
+      (github.event_name != 'workflow_run' || github.event.workflow_run.event == 'pull_request')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # PR 합치기
+      pull-requests: write # 까닭 댓글
+      checks: read # 필수 검사 결과 읽기
+      actions: write # 합친 뒤 배포 워크플로 실행
+    steps:
+      # main 만 받는다(PR 머리 코드는 받지 않는다).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+      - name: 조건 확인 뒤 합치기
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.inputs.pr }}
+        run: node ops/scripts/data-auto-merge.mjs
