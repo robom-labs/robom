@@ -199,7 +199,7 @@
 .ld-cal-list a { display: grid; gap: 4px; padding: 13px 16px; border-radius: 15px; background: #faf7f4; }
 .ld-cal-list a:hover { background: #fff; box-shadow: inset 0 0 0 2px var(--navy); }
 .ld-cal-list small { color: var(--sub); font-size: 12.5px; font-weight: 700; }
-.ld-cal-list b { font-size: 15.5px; font-weight: 900; letter-spacing: -.02em; }
+.ld-cal-list b { font-size: 15.5px; font-weight: 900; letter-spacing: -.02em; text-wrap: balance; }
 .ld-cal-list span { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; }
 .ld-cal-foot { margin-top: 12px; color: var(--sub); font-size: 12.5px; font-weight: 700; }
 .ld-art--map .kmap { height: 100%; }

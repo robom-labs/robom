@@ -2,17 +2,17 @@
 // 틀: 빵부스러기 → 머리 카드(상태·날짜·장소·종목·D-day·공식 사이트·주 버튼) → 자료 기준일·출처 → 왼쪽(핵심 6칸·코스·날씨·참가비·페이스·후기) + 오른쪽(접수·알림·가는 길·휴대폰·비슷한 대회).
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { IconCalendar, IconExternal, IconInfo, IconPin } from "@/components/icons";
+import { IconExternal, IconInfo, IconPin } from "@/components/icons";
 import { StartForecast } from "@/components/race-detail/forecast";
 import { PaceCalculator } from "@/components/race-detail/PaceCalculator";
 import { MyRaceForecast } from "@/components/insights/RaceForecast";
 import { paceDistances } from "@/components/race-detail/pace";
-import { AlertBox, CopyLinkButton, CtaDock, EndedNotice, OfficialLink, RaceBadge, RaceCta, RaceDday, RegTimeline, SimilarRaces, type LiveRace, type SimilarInput } from "@/components/race-detail/live";
+import { AlertBox, CopyLinkButton, CtaDock, EndedNotice, OfficialLink, RaceBadge, RaceCta, RaceDday, RaceHeroDate, RegTimeline, SimilarRaces, type LiveRace, type SimilarInput } from "@/components/race-detail/live";
 import { CourseSection, FeeSection, KeyFacts, PhoneSection, ReviewSection, SourcesSection, WaySection, WeatherSection, placeOf, startText } from "@/components/race-detail/sections";
 import { AppShell } from "@/components/shell";
 import { A, Breadcrumb, DistanceChip, SectionTitle } from "@/components/ui";
 import { courseOf, coursesOf } from "@/data/race-detail-courses";
-import { getRace, ORGANIZER_CHECK_NOTE, RACES, RACES_AS_OF, toRow, type Race } from "@/data/races";
+import { getRace, ORGANIZER_CHECK_NOTE, RACES, RACES_TODAY, toRow, type Race } from "@/data/races";
 import { locate } from "@/data/regions";
 import { daysUntil, formatDay, formatFullDay } from "@/lib/dates";
 import { pageMeta } from "@/lib/seo";
@@ -33,6 +33,8 @@ function describe(race: Race) {
   const parts = [`${race.name} · ${when} · ${where(race)}`];
   if (race.distances.length) parts.push(`종목 ${distanceText(race)}`);
   if (race.fee) parts.push(`참가비 ${won(Math.min(...Object.values(race.fee)))}부터`);
+  // 날짜가 지난 대회(빌드 날 기준): 다음 대회 날짜는 아직 모른다고 밝힌다. 3시간마다 다시 구워 저절로 바뀐다.
+  if (race.date && daysUntil(race.date, RACES_TODAY) < 0) parts.push("끝난 대회 · 다음 대회 날짜 발표 전");
   parts.push("접수 일정, 코스, 구간 페이스 계산과 공식 사이트 링크");
   return `${parts.join(". ")}.`;
 }
@@ -72,12 +74,12 @@ function structuredData(race: Race) {
   return { "@context": "https://schema.org", "@graph": [breadcrumb, event] };
 }
 
-/** 비슷한 대회 후보: 자료 기준일 뒤의 대회를 같은 종목·가까운 달 순으로 넉넉히 골라 브라우저로 보낸다(브라우저가 오늘 기준으로 거르고 지역을 섞는다). */
+/** 비슷한 대회 후보: 구운 날(RACES_TODAY) 뒤의 대회를 같은 종목·가까운 달 순으로 넉넉히 골라 브라우저로 보낸다(브라우저가 오늘 기준으로 거르고 지역을 섞는다). */
 function similarCandidates(race: Race): SimilarInput[] {
   const groups = new Set(race.distances.map((item) => item.group));
   const month = Number((race.date ?? race.prevDate ?? "").slice(5, 7)) || null;
   return RACES
-    .filter((item) => item.id !== race.id && item.date && daysUntil(item.date, RACES_AS_OF) >= 0)
+    .filter((item) => item.id !== race.id && item.date && daysUntil(item.date, RACES_TODAY) >= 0)
     .map((item) => {
       const m = Number(item.date!.slice(5, 7));
       const gap = month ? Math.min(Math.abs(m - month), 12 - Math.abs(m - month)) : 0;
@@ -117,11 +119,7 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ slu
           <p className="rd-hero-org">{placeOf(race)} · <span data-empty={race.organizer ? undefined : ""} title={race.organizer || undefined}>{organizer}</span></p>
           <h1 id="page-title">{race.name}</h1>
           <div className="rd-hero-facts">
-            {race.date ? (
-              <p><IconCalendar size={18} /><b>{formatFullDay(race.date)}</b>{race.status === "tentative" && <span className="rd-hero-tent">예정</span>}<span>{race.startTime ? `${startText(race.startTime)} 출발` : "출발 시각 공개 전"}</span></p>
-            ) : (
-              <p><IconCalendar size={18} /><b>{race.year}년 날짜 발표 전</b>{race.prevDate && <span>작년엔 {formatDay(race.prevDate)}</span>}</p>
-            )}
+            <RaceHeroDate race={live} year={race.year} prevDate={race.prevDate} start={race.startTime ? startText(race.startTime) : null} />
             <p><IconPin size={18} /><b>{race.venue ?? "장소 공개 전"}</b>{race.venue && <span>{placeOf(race)}</span>}</p>
           </div>
           <StartForecast race={{ date: race.date, startTime: race.startTime, lat: spot.lat, lng: spot.lng, sido: race.sido, city: race.city }} className="rd-hero-fc" />
@@ -140,7 +138,7 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ slu
         </div>
       </section>
 
-      <p className="rd-source">
+      <p className="rd-source" data-render-day={RACES_TODAY}>
         <IconInfo size={15} />
         <span><b>자료 기준 {formatDay(race.checked)}</b> · 공식 페이지 기준 · {race.status === "tentative" ? "날짜 예정 · 변경 가능" : "변경 가능"}{race.organizerCheck && <> · <b className="rd-source-warn">{ORGANIZER_CHECK_NOTE}</b></>}</span>
         <A className="rd-source-link" href={race.officialUrl}>공식 사이트 보기<IconExternal size={14} /></A>

@@ -34,6 +34,11 @@ const localBindingConfig = {
 };
 
 export default defineConfig(async () => {
+  // 정적 HTML 의 '오늘'(lib/render-day.ts): 굽는 날 한국 날짜를 서버·브라우저 묶음에 같은 글자로 넣는다.
+  // 3시간마다 다시 굽는 배포가 이 값으로 지난 대회를 '끝남'으로, 다가오는 목록에서 빼게 한다(자료 수정 없이).
+  // 시험에서 날을 고정하려면 NEXT_PUBLIC_BUILD_DAY=YYYY-MM-DD 를 주고 빌드한다.
+  process.env.NEXT_PUBLIC_BUILD_DAY ??= new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10);
+
   // Keep Wrangler and Miniflare state project-local. These are non-secret tool
   // settings; application environment belongs in ignored `.env*` files.
   process.env.WRANGLER_WRITE_LOGS ??= "false";

@@ -1,6 +1,7 @@
 // 대회 자료(진짜). 원본은 data/races.json 이고 scripts/build-races.mjs 로만 만든다. 대회를 손으로 지어내지 않는다.
 import raw from "./races.json";
 import { daysUntil } from "../lib/dates";
+import { RENDER_DAY } from "../lib/render-day";
 import { locate, type SidoName } from "./regions";
 
 export type DistanceGroup = "full" | "half" | "10k" | "5k" | "trail" | "ultra" | "etc";
@@ -45,8 +46,11 @@ export type RaceRow = Pick<Race, "id" | "name" | "date" | "startTime" | "sido" |
 const data = raw as { asOf: string; count: number; races: Race[] };
 
 export const RACES: readonly Race[] = data.races;
-/** 자료 기준일. 화면에 "자료 기준일"로 보여 주고, 서버 렌더의 '오늘'로도 쓴다. */
+/** 자료 기준일. 화면에 "자료 기준일"로 보여 준다. */
 export const RACES_AS_OF = data.asOf;
+/** 서버 렌더의 '오늘' = 이번 빌드가 구운 날(자료 기준일보다 이르지 않다). 3시간마다 다시 구우므로 자료를 고치지 않아도
+ *  지난 대회는 다가오는 목록에서 빠지고 '끝남'이 된다. 브라우저에서는 useToday 가 진짜 오늘로 다시 계산한다. */
+export const RACES_TODAY = RENDER_DAY;
 
 export const DISTANCE_GROUPS: readonly { key: DistanceGroup; label: string }[] = [
   { key: "full", label: "풀" },

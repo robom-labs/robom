@@ -179,9 +179,43 @@ test("대회 상세: 자료가 적은 지방 대회(예시 B)도 같은 틀, 빈
   assert.match(html, /날짜 나오면 알림/, "주 버튼: 날짜 나오면 알림");
 });
 
+/** 정적 HTML 이 그린 날(빌드 날과 자료 기준일 중 늦은 날, lib/render-day.ts). 대회 쪽의 data-render-day 에서 읽는다. */
+async function renderDay() {
+  const html = await (await render(`/races/${races[0].id}/`)).text();
+  const day = html.match(/data-render-day="(\d{4}-\d{2}-\d{2})"/)?.[1];
+  assert.ok(day, "data-render-day");
+  return day;
+}
+
+test("정적 HTML 의 오늘은 굽는 날이다(자료 기준일보다 이르지 않음) — 3시간마다 다시 구우면 자료 수정 없이 상태가 바뀐다", async () => {
+  const day = await renderDay();
+  assert.ok(day >= asOf, `${day} >= 자료 기준일 ${asOf}`);
+  const korea = new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10);
+  assert.ok(day <= (korea > asOf ? korea : asOf), "앞날로 굽지 않는다");
+  if (process.env.NEXT_PUBLIC_BUILD_DAY) assert.equal(day, process.env.NEXT_PUBLIC_BUILD_DAY > asOf ? process.env.NEXT_PUBLIC_BUILD_DAY : asOf);
+});
+
+test("대회 상세: 날짜가 지난 대회는 '끝남' · 다음 대회 날짜 발표 전(자료를 고치지 않아도)", async () => {
+  const day = await renderDay();
+  const past = races.filter((race) => race.date && daysUntil(race.date, day) < 0);
+  const ahead = races.find((race) => race.date && daysUntil(race.date, day) > 0);
+  for (const race of past.slice(0, 5)) {
+    const html = visibleHtml(await (await render(`/races/${race.id}/`)).text());
+    assert.match(html, /class="rd-badge" data-k="ended">끝남</, `${race.id}: 끝남`);
+    assert.match(html, /<p data-next="tba">[\s\S]*?다음 대회 날짜 발표 전[\s\S]*?지난 대회 \d{4}년/, `${race.id}: 다음 대회 날짜 발표 전`);
+    assert.match(html, /class="rd-ended"/, `${race.id}: 끝난 대회 띠`);
+    assert.doesNotMatch(html, /class="rd-dday"/, `${race.id}: D-day 없음`);
+  }
+  assert.ok(ahead, "다가오는 대회");
+  const html = visibleHtml(await (await render(`/races/${ahead.id}/`)).text());
+  assert.doesNotMatch(html, /data-next="tba"/, `${ahead.id}: 다가오는 대회는 날짜 그대로`);
+  assert.doesNotMatch(html, /class="rd-ended"/);
+});
+
 test("대회 상세: 주 버튼은 상태를 따른다(접수 전·접수 중)", async () => {
-  // 정적 HTML 은 자료 기준일로 그린다. 끝난 대회("끝난 대회" 띠·"다음 대회 알림")는 브라우저의 오늘로 바뀌므로 e2e(scripts/e2e-race-detail.mjs)에서 본다.
-  const soon = races.find((race) => race.date && race.regOpen && daysUntil(race.regOpen, asOf) > 0);
+  // 정적 HTML 은 굽는 날(data-render-day)로 그린다. 브라우저에서는 진짜 오늘로 다시 계산한다(e2e: scripts/e2e-race-detail.mjs).
+  const day = await renderDay();
+  const soon = races.find((race) => race.date && race.regOpen && daysUntil(race.regOpen, day) > 1);
   assert.ok(soon, "접수 전 대회");
   const html = visibleHtml(await (await render(`/races/${soon.id}/`)).text());
   assert.match(html, /rd-cta--hero"[^>]*>(?:<svg[\s\S]*?<\/svg>)?접수 열리면 알림/, `${soon.id}: 접수 전`);
