@@ -13,3 +13,5 @@
 .rcard-foot { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line-soft); }
 .rcard-dists { display: flex; flex-wrap: wrap; gap: 5px; }
 @media (max-width: 767px) { .rcard { border-radius: 20px; } }
+/* 폰(400 이하): 긴 대회 이름(한글 낱말 + 영어 이름)이 두 줄 안에 들도록 칸을 조금 넓히고 글자를 16px 로(fitcheck lines) */
+@media (max-width: 400px) { .rcard { padding: 16px; column-gap: 12px; } .rcard-main b { font-size: 16px; } }

@@ -246,7 +246,8 @@ export function WaySection({ race }: { race: Race }) {
       <SectionTitle id="rd-way-t">가는 길</SectionTitle>
       <div className="rd-way-row">
         <span className="rd-way-ic" aria-hidden="true"><IconPin size={18} /></span>
-        <p><small>모이는 곳</small><b>{race.venue ?? "장소 공개 전"}</b><span>{placeOf(race)}</span></p>
+        {/* 종목마다 모이는 곳이 다르면(" / " 로 이어 둔 값) 한 곳에 한 줄씩: 좁은 칸에서 낱말이 엉뚱하게 꺾이지 않게(fitcheck lines) */}
+        <p><small>모이는 곳</small>{(race.venue ?? "장소 공개 전").split(" / ").map((stop, i) => <b key={i}>{stop}</b>)}<span>{placeOf(race)}</span></p>
       </div>
       {query ? (
         <div className="rd-way-links">
