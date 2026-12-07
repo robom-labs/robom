@@ -1,6 +1,8 @@
 /* 대회 상세 코스 지도(MASTER_PLAN §15-23): 종목 버튼 · 지도 단추 · 구간 목록 · 출처 · 크게 보기. 보드 PcRaceDetail·RaceDetail "코스" 칸과 같은 모양. */
-.rcx { display: grid; gap: 12px; min-width: 0; }
-.rcx-tabs { display: flex; gap: 8px; min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 2px; margin: -2px; }
+.rcx { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
+.rcx-tabs { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; padding: 2px; margin: -2px; }
+/* 휴대폰: 종목 버튼은 가로로 밀기(§15-23) */
+@media (max-width: 767px) { .rcx-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } }
 .rcx-tabs::-webkit-scrollbar { display: none; }
 .rcx-tab { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 15px; border: 0; border-radius: 12px; background: #fbf6f2; color: var(--navy); font: inherit; font-size: 14.5px; letter-spacing: -.02em; white-space: nowrap; cursor: pointer; box-shadow: inset 0 0 0 1.5px var(--line-2); }
 .rcx-tab b { font-weight: 900; }
@@ -55,7 +57,7 @@
 .rcx-dialog-title { display: grid; min-width: 0; }
 .rcx-dialog-title small { color: var(--sub); font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rcx-dialog-title b { font-size: 17px; font-weight: 900; letter-spacing: -.03em; white-space: nowrap; }
-.rcx-dialog-head .rcx-tabs { flex: 0 1 auto; }
+.rcx-dialog-head .rcx-tabs { flex: 0 1 auto; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
 .rcx-dialog-sp { flex: 1; }
 .rcx-close { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 10px 0 14px; border: 0; border-radius: 12px; background: var(--navy); color: #fff; font: inherit; font-size: 14px; font-weight: 900; white-space: nowrap; cursor: pointer; }
 .rcx-close kbd { display: inline-flex; align-items: center; height: 22px; padding: 0 7px; border-radius: 6px; background: rgba(255, 255, 255, .16); color: #dbe3ee; font: 700 12px/1 var(--font); }
