@@ -36,7 +36,7 @@ export const LEGAL_EFFECTIVE = "2026년 【○】월 【○】일";
 /** 개인정보 보호책임자 · 위치정보관리책임자(대표). */
 export const LEGAL_OFFICER = "【대표 이름】";
 /** Supabase 운영 프로젝트 서버 위치(대시보드 Settings › General › Region). */
-export const LEGAL_DB_REGION = "【서버 위치 — 예: 대한민국 서울(AWS ap-northeast-2)】";
+export const LEGAL_DB_REGION = "대한민국 서울(AWS ap-northeast-2)";
 export const LEGAL_EMAIL = "hello.robom@gmail.com";
 
 /** 약속 숫자(사이트·서버·문서가 같아야 함, OPS M24). */
