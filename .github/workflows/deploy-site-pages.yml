@@ -169,8 +169,9 @@ jobs:
             CERTIFICATE="$(openssl s_client -connect robom.kr:443 -servername robom.kr </dev/null 2>/dev/null | openssl x509 -noout -ext subjectAltName 2>/dev/null || true)"
             # 다른 앱 안내(QR·설치 주소·출시 상태)는 첫 화면이 아니라 /support/ 맨 아래에 있다.
             SUPPORT_HTML="$(curl -fsS --max-time 25 "${BASE}support/" || true)"
-            SOFTWARE_APPLICATION_COUNT="$(grep -o '"@type":"SoftwareApplication"' <<<"${SUPPORT_HTML}" | wc -l | tr -d ' ')"
-            HOME_SOFTWARE_APPLICATION_COUNT="$(grep -o '"@type":"SoftwareApplication"' <<<"${HOME_HTML}" | wc -l | tr -d ' ')"
+            # 개수 세기: 하나도 없으면 grep 이 1 로 끝나 pipefail(-e)에 스크립트 전체가 바로 멈춤 → "|| true" 로 0 을 셈
+            SOFTWARE_APPLICATION_COUNT="$( (grep -o '"@type":"SoftwareApplication"' <<<"${SUPPORT_HTML}" || true) | wc -l | tr -d ' ')"
+            HOME_SOFTWARE_APPLICATION_COUNT="$( (grep -o '"@type":"SoftwareApplication"' <<<"${HOME_HTML}" || true) | wc -l | tr -d ' ')"
             APP_ADS="$(curl -fsS --max-time 25 "${BASE}app-ads.txt" | tr -d '\r\n' || true)"
             SITEMAP="$(curl -fsS --max-time 25 "${BASE}sitemap.xml" || true)"
 
