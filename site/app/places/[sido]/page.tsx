@@ -2,16 +2,17 @@
 // 맨 위 지역 바로가기: 전국 + 16개 시·도(행정 순서 고정, 같은 크기, 개수 작게). 후기·별점은 아직 없다고 적는다.
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { IconExternal, IconMap } from "@/components/icons";
+import { IconMap } from "@/components/icons";
 import { KOREA_MAP_CREDIT } from "@/components/KoreaMap";
 import { AppShell } from "@/components/shell";
 import { A, Button, Card, PageHeader, SectionTitle } from "@/components/ui";
-import { naverMapUrl, PLACE_KINDS, PLACES, PLACES_AS_OF, placesOf, placesOn, type Place } from "@/data/places";
+import { PLACE_KINDS, PLACES, PLACES_AS_OF, placesOf, placesOn, type Place } from "@/data/places";
 import { SIDO, SIDO_ALIASES, sidoBySlug, type Sido } from "@/data/regions";
 import { formatFullDay, todayInKorea } from "@/lib/dates";
 import { pageMeta } from "@/lib/seo";
 import { SITE_ORIGIN } from "@/lib/site";
 import { KIND_COLOR, KIND_GLYPH, KindLabel, PlaceCardExtras, kindIconOf } from "../kinds";
+import { NaverPhotosLink, PlaceGallery } from "../PlacePhotos";
 import { RegionMap } from "./RegionMap";
 import "../places.css";
 
@@ -83,6 +84,7 @@ function structuredData(sido: Sido, places: readonly Place[]) {
 function PlaceCard({ place, as: Heading }: { place: Place; as: "h2" | "h3" }) {
   return (
     <li className="pl-r-card" id={place.id}>
+      <PlaceGallery place={place} naver={false} />
       <Heading>{place.name}</Heading>
       <p className="pl-card-meta">
         <KindLabel kind={place.kind} />
@@ -90,7 +92,7 @@ function PlaceCard({ place, as: Heading }: { place: Place; as: "h2" | "h3" }) {
         {place.course && <span>{place.course}</span>}
         <PlaceCardExtras place={place} />
       </p>
-      <A className="pl-r-link" href={naverMapUrl(place)} aria-label={`${place.name} 네이버 지도에서 보기`}>네이버 지도에서 보기<IconExternal size={15} /></A>
+      <NaverPhotosLink place={place} className="pl-r-link" />
     </li>
   );
 }
@@ -148,7 +150,7 @@ export default async function PlacesRegionPage({ params }: Params) {
         </section>
       )}
 
-      <p className="pl-note pl-r-note">자료 기준일 {formatFullDay(PLACES_AS_OF)} · 코스 길이는 대략 · 후기·별점 준비 중</p>
+      <p className="pl-note pl-r-note">자료 기준일 {formatFullDay(PLACES_AS_OF)} · 코스 길이는 대략 · 후기·별점 준비 중 · <A href="/places/photo-credits/">사진 출처</A></p>
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData(sido, places)).replace(/</g, "\\u003c") }} />
     </AppShell>

@@ -8,7 +8,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { IconClose, IconMail, IconPin, IconPlaces, IconSearch } from "@/components/icons";
 import { OverlayButton } from "@/components/shell";
 import { OfflineBand } from "@/components/states/States";
-import { Button, EmptyState, FilterChip, Segmented } from "@/components/ui";
+import { A, Button, EmptyState, FilterChip, Segmented } from "@/components/ui";
 import { KOREA_MAP_CREDIT } from "@/components/KoreaMap";
 import { WebMap, type MapFrame, type MapLine, type MapPin, type MapViewState } from "@/components/WebMap";
 import { boundsOf, inBounds, parseViewQuery, viewQuery } from "@/components/map/lod";
@@ -21,6 +21,7 @@ import { useToday } from "@/lib/use-today";
 import { mailto } from "@/lib/site";
 import { KIND_COLOR, KIND_FILTERS, KIND_GLYPH, KindIcon, KindLabel, PlaceCardExtras, kindFilter, kindIconOf, type KindFilterId } from "./kinds";
 import { kmText, placeArea, PlaceDetail } from "./PlacePanel";
+import { PlaceThumb } from "./PlacePhotos";
 import { useRegionChosen } from "./use-region-chosen";
 
 type Scope = SidoName | "전국";
@@ -235,14 +236,19 @@ export function PlacesBrowser() {
                   return (
                     <li key={place.id} className="pl-item" data-on={on || undefined} ref={(node) => { if (node) cardRefs.current.set(place.id, node); else cardRefs.current.delete(place.id); }}>
                       <button type="button" className="pl-card" aria-pressed={on} onClick={() => setSelectedId(on ? null : place.id)}>
+                        <PlaceThumb place={place} />
                         <span className="pl-card-main">
                           <b className="pl-card-name">{place.name}</b>
                           <span className="pl-card-meta">
                             <KindLabel kind={place.kind} />
                             <span>{placeArea(place)}</span>
-                            {place.course && <span>{place.course}</span>}
-                            <PlaceCardExtras place={place} />
                           </span>
+                          {(place.course || place.fee || place.sharedRoad || place.checkedAt) && (
+                            <span className="pl-card-meta pl-card-more">
+                              {place.course && <span>{place.course}</span>}
+                              <PlaceCardExtras place={place} />
+                            </span>
+                          )}
                         </span>
                         {chosen && <span className="pl-km"><b className="num">{kmText(km)}</b>km</span>}
                       </button>
@@ -258,6 +264,7 @@ export function PlacesBrowser() {
             )}
             <div className="pl-foot">
               <p className="pl-note">자료 기준일 {formatFullDay(PLACES_AS_OF)} · 거리는 곧게 잰 대략 · 후기·별점 준비 중</p>
+              <p className="pl-note"><A className="pl-tell" href="/places/photo-credits/">사진 출처</A></p>
               <p className="pl-note"><a className="pl-tell" href={mailto("장소 알려 주기")}>빠진 곳 알려 주기</a></p>
               {/* 휴대폰에서는 지도가 좁아 출처 글이 지도를 가리므로 여기(목록 아래)에 적고, 지도에는 이리로 오는 링크만 둔다. */}
               <p className="pl-note pl-credit" id="map-credit">{KOREA_MAP_CREDIT}</p>

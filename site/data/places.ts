@@ -1,4 +1,5 @@
 // 달리기 좋은 장소(진짜 공공 장소만). 원본은 data/places.json. 후기·별점은 아직 없으므로 숫자를 지어내지 않는다.
+import photosRaw from "./place-photos.json";
 import raw from "./places.json";
 import type { SidoName } from "./regions";
 
@@ -63,4 +64,54 @@ export function placesOf(sido: SidoName) {
 /** 네이버 지도에서 이 장소를 여는 주소(열쇠 없이 되는 검색 주소). */
 export function naverMapUrl(place: Pick<Place, "name" | "sido">) {
   return `https://map.naver.com/p/search/${encodeURIComponent(`${place.sido} ${place.name}`)}`;
+}
+
+/**
+ * "네이버 지도에서 사진·리뷰 보기"(MASTER_PLAN §15-21): 네이버 사진은 복사해 오지 않고 그 장소 검색으로 바로 보낸다.
+ * 긁어 오기·네이버 사진 API 없음 — 그냥 링크.
+ */
+export function naverPhotosUrl(place: Pick<Place, "name">) {
+  return `https://map.naver.com/p/search/${encodeURIComponent(place.name)}`;
+}
+
+// ── 장소 사진(§15-21): 위키미디어 공용의 쓸 수 있는 사진만(CC0·퍼블릭 도메인·CC BY·CC BY-SA). 원본은 data/place-photos.json,
+// 파일은 public/places/photos/(가로 800px webp + 목록용 160px 정사각 썸네일). 사람이 한 장씩 보고 고름(robom-site-work/place-photos/CHECK_NOTES.md).
+// 사진이 없는 곳은 종류 그림 + 네이버 지도 버튼. 사진마다 지은이·라이선스·원본 주소를 같이 보여 준다(/places/photo-credits/).
+export const PHOTO_LICENSES = ["CC0 1.0", "Public Domain", "CC BY 2.0", "CC BY 3.0", "CC BY 4.0", "CC BY-SA 2.0", "CC BY-SA 3.0", "CC BY-SA 3.0 de", "CC BY-SA 4.0"] as const;
+export type PhotoLicense = (typeof PHOTO_LICENSES)[number];
+
+export type PlacePhoto = {
+  /** 사이트 안 주소(/places/photos/<장소>-<n>.webp). 남의 서버에 직접 걸지 않는다. */
+  src: string;
+  w: number;
+  h: number;
+  /** 목록 카드용 정사각 썸네일(첫 장에만). */
+  thumb?: string;
+  author: string;
+  license: PhotoLicense;
+  licenseUrl: string;
+  /** 위키미디어 공용 원본 쪽. */
+  page: string;
+  title: string;
+};
+
+const photoData = photosRaw as { source: string; checkedAt: string; photos: Record<string, PlacePhoto[]> };
+export const PLACE_PHOTOS: Readonly<Record<string, readonly PlacePhoto[]>> = photoData.photos;
+export const PLACE_PHOTOS_CHECKED_AT = photoData.checkedAt;
+const NO_PHOTOS: readonly PlacePhoto[] = [];
+
+/** 그 장소의 사진(첫 장 = 달리는 곳이 가장 넓게 보이는 사진). 없으면 빈 목록. */
+export function placePhotos(id: string): readonly PlacePhoto[] {
+  return PLACE_PHOTOS[id] ?? NO_PHOTOS;
+}
+
+/** 라이선스 표시 이름. */
+export function photoLicenseText(license: PhotoLicense) {
+  return license === "Public Domain" ? "퍼블릭 도메인" : license;
+}
+
+/** 사진 아래 출처 한 줄: "사진 © 지은이 · CC BY-SA 4.0 · 위키미디어 공용"(저작권을 내려놓은 CC0·퍼블릭 도메인은 © 없이). */
+export function photoCredit(photo: Pick<PlacePhoto, "author" | "license">) {
+  const free = photo.license === "CC0 1.0" || photo.license === "Public Domain";
+  return `사진 ${free ? "" : "© "}${photo.author} · ${photoLicenseText(photo.license)} · 위키미디어 공용`;
 }
