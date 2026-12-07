@@ -35,8 +35,8 @@ export type MapPin = {
 export type MapBounds = readonly [number, number, number, number];
 /** 지도 자리: 가운데와 배율. */
 export type MapView = { lat: number; lng: number; zoom: number };
-/** 지도에 그릴 선(코스 등). path 는 [위도, 경도] 순서. */
-export type MapLine = { id: string; path: readonly (readonly [number, number])[]; color?: string };
+/** 지도에 그릴 선(코스 등). path 는 [위도, 경도] 순서. credit: 선을 그릴 때 지도 출처 줄에 더할 글(예: OSM 자료 "코스 © OpenStreetMap 기여자"). */
+export type MapLine = { id: string; path: readonly (readonly [number, number])[]; color?: string; credit?: string };
 /**
  * 지도를 어디로 보낼지. key 가 바뀔 때만 옮긴다(그 사이 사람이 끌고 당긴 자리는 지키고, 걸러도 다시 맞추지 않는다).
  * korea: 전국, bounds: 이 범위가 다 보이게(maxZoom 까지만 당김), view: 이 가운데·배율.

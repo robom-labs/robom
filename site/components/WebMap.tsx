@@ -11,12 +11,13 @@
 //   고른 핀은 묶지 않는다. 화면 안 핀만 그리고(지도가 멈출 때 idle 마다), 마커는 다시 쓴다.
 // - layers: "지도에 더 보기" — 코스 선 · 자전거길(네이버 자전거 층) · 화장실 · 급수대 · 야간 조명, 지도 모양 일반·위성·지형.
 //   멀리서 누른 층은 회색으로 막지 않고 그 층이 보이는 배율까지 당긴다.
+// - lines: 코스 선. 선을 그리는 동안 선의 credit(OSM → "코스 © OpenStreetMap 기여자")을 지도 출처 줄에 적는다.
 // - frame: 어디를 보일지(key 가 바뀔 때만 옮긴다), onView: 지도가 멈추면 자리·범위(목록 따라 바꾸기·주소 저장).
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { KoreaMap, sidoBubblePoint, type MapPadding, type MapViewState } from "./KoreaMap";
 import { AMENITIES, AMENITY_GLYPH, AMENITY_LABEL, type AmenityId } from "./map/glyphs";
 import {
-  BUBBLE_PREFIX, KOREA_BOUNDS, LAYERS, MAP_TYPES, boundsOf, spreadCounts, zoomToFit, kmTicks, layerZoomTarget, lodItems, mapMode, modeFeatures, placeLabels, ringGradient, textWidth, worldPx,
+  BUBBLE_PREFIX, KOREA_BOUNDS, LAYERS, MAP_TYPES, boundsOf, meters, metersPerPx, spreadCounts, zoomToFit, kmTicks, layerZoomTarget, lodItems, mapMode, modeFeatures, placeLabels, ringGradient, textWidth, worldPx,
   type LabelBox, type LayerId, type LodItem, type MapBounds, type MapFrame, type MapLine, type MapPin, type MapTypeId, type MapView,
 } from "./map/lod";
 import { attachNaverUX, type WheelMode } from "./map/ux";
@@ -442,6 +443,10 @@ export function WebMap({
   }, [maps, mapReady, selectedId]);
 
   // 6) 선(코스): 고른 장소의 선은 늘, 나머지는 "코스 선" 층을 켜고 15배율부터. 17배율부터 굵게 + 1km 표시, 15배율부터 출발점.
+  const selectedPin = pins.find((item) => item.id === selectedId);
+  const selectedLat = selectedPin?.lat;
+  const selectedLng = selectedPin?.lng;
+  const selectedPoint = useMemo(() => (selectedLat === undefined || selectedLng === undefined ? null : { lat: selectedLat, lng: selectedLng }), [selectedLat, selectedLng]);
   const shownLines = useMemo(() => {
     const all = (lines ?? []).filter((line) => line.path.length > 1);
     if (!layers) return all;
@@ -450,17 +455,33 @@ export function WebMap({
   useEffect(() => {
     const map = mapReady;
     if (!maps || !map || !shownLines.length) return;
-    const weight = features.thickLines ? 8 : 5;
-    const drawn: { setMap(map: NaverMapInstance | null): void }[] = shownLines.flatMap((line) => [
-      new maps.Polyline({ map, path: line.path.map(([lat, lng]) => new maps.LatLng(lat, lng)), strokeColor: "#ffffff", strokeWeight: weight + 4, strokeOpacity: 0.9, strokeLineCap: "round", strokeLineJoin: "round", zIndex: 40, clickable: false }),
-      new maps.Polyline({ map, path: line.path.map(([lat, lng]) => new maps.LatLng(lat, lng)), strokeColor: line.color ?? "#f35f46", strokeWeight: weight, strokeOpacity: 1, strokeLineCap: "round", strokeLineJoin: "round", zIndex: 41, clickable: false }),
-    ]);
-    for (const line of shownLines) {
-      if (features.start) drawn.push(new maps.Marker({ map, position: new maps.LatLng(line.path[0][0], line.path[0][1]), clickable: false, zIndex: 45, icon: { content: `<div class="wmap-start">출발</div>`, anchor: new maps.Point(22, 34) } }));
-      if (features.kmTicks) for (const mark of kmTicks(line.path)) drawn.push(new maps.Marker({ map, position: new maps.LatLng(mark.at[0], mark.at[1]), clickable: false, zIndex: 44, title: `${mark.km}km`, icon: { content: `<div class="wmap-km">${mark.km}</div>`, anchor: new maps.Point(12, 12) } }));
+    // 선 모양은 보드 PcPlaces 그대로: 고른 장소 = 산호색 번짐(26%) + 흰 테두리 + 산호색 선, 다른 장소(코스 선 층) = 흰 테두리 + 옅은 산호색 가는 선.
+    // 네이버 지도 바탕(길·물·공원 색) 위에서 읽히도록 흰 테두리를 늘 깐다. 17배율부터 한 단계 굵게.
+    const deep = features.thickLines;
+    const drawn: { setMap(map: NaverMapInstance | null): void }[] = [];
+    // 다른 장소 선을 먼저, 고른 장소 선을 맨 위에.
+    const ordered = [...shownLines].sort((a, b) => Number(a.id === selectedId) - Number(b.id === selectedId));
+    for (const line of ordered) {
+      const path = line.path.map(([lat, lng]) => new maps.LatLng(lat, lng));
+      const color = line.color ?? "#f35f46";
+      const on = line.id === selectedId || !layers;
+      const stroke = (strokeColor: string, strokeWeight: number, strokeOpacity: number, zIndex: number) =>
+        new maps.Polyline({ map, path, strokeColor, strokeWeight, strokeOpacity, strokeLineCap: "round", strokeLineJoin: "round", zIndex, clickable: false });
+      if (on) {
+        const weight = deep ? 7 : 5;
+        drawn.push(stroke(color, weight + 12, 0.26, 40), stroke("#ffffff", weight + 4, 1, 41), stroke(color, weight, 1, 42));
+      } else {
+        const weight = deep ? 4 : 3;
+        drawn.push(stroke("#ffffff", weight + 3, 0.8, 36), stroke(color, weight, 0.7, 37));
+      }
+      // 출발 알약은 출발점 가운데에. 고른 핀 바로 밑이면(28px 안) 오른쪽으로 비켜 핀에 가리지 않게.
+      const pin = line.id === selectedId ? selectedPoint : null;
+      const under = pin && meters([pin.lat, pin.lng], line.path[0]) / metersPerPx(pin.lat, zoom) < 28;
+      if (features.start) drawn.push(new maps.Marker({ map, position: path[0], clickable: false, zIndex: on ? 46 : 45, icon: { content: `<div class="wmap-start">출발</div>`, anchor: new maps.Point(under ? -18 : 22, 12) } }));
+      if (features.kmTicks && on) for (const mark of kmTicks(line.path)) drawn.push(new maps.Marker({ map, position: new maps.LatLng(mark.at[0], mark.at[1]), clickable: false, zIndex: 44, title: `${mark.km}km`, icon: { content: `<div class="wmap-km">${mark.km}</div>`, anchor: new maps.Point(12, 12) } }));
     }
     return () => drawn.forEach((item) => item.setMap(null));
-  }, [maps, mapReady, shownLines, features.thickLines, features.start, features.kmTicks]);
+  }, [maps, mapReady, shownLines, selectedId, selectedPoint, zoom, layers, features.thickLines, features.start, features.kmTicks]);
 
   // 7) 자전거길(네이버 자전거 지도 층)과 지도 모양(일반·위성·지형).
   const bikeOn = on.includes("bike");
@@ -510,6 +531,9 @@ export function WebMap({
     return () => window.clearTimeout(timer);
   }, [pendingLayer, state, jumpTo]);
 
+  // 선을 그리고 있을 때만 그 선의 출처(OSM 코스 선 → "코스 © OpenStreetMap 기여자")를 지도 출처 줄에 더한다.
+  const lineCredits = useMemo(() => [...new Set(shownLines.flatMap((line) => (line.credit ? [line.credit] : [])))], [shownLines]);
+
   const onDrawnView = useCallback((next: MapViewState) => { setState(next); onViewRef.current?.(next); }, []);
 
   const useNaver = Boolean(maps) && !broken;
@@ -533,11 +557,13 @@ export function WebMap({
       {!useNaver && (
         <KoreaMap
           pins={pins} selectedId={selectedId} onSelect={onSelect} sido={sido} fit={fit} label={label} names={names} padding={padding}
-          frame={frame} lod={lod} wheel={wheel} lines={shownLines} amenities={amenOn} onView={onDrawnView} onHome={onHome}
+          frame={frame} lod={lod} wheel={wheel} lines={shownLines} amenities={amenOn} onView={onDrawnView} onHome={onHome} credits={lineCredits}
         />
       )}
       {/* data-fitcheck-skip: 네이버 지도 안(타일·출처 링크)은 우리가 고칠 수 없어 글자 맞춤 검사에서 뺀다. 우리 단추·지도에 더 보기는 이 밖에 둔다. */}
       {NAVER_KEY_ID && !broken && <div ref={canvasRef} className="wmap-canvas" role="region" data-fitcheck-skip aria-label={label} hidden={!useNaver} />}
+      {/* 네이버 지도 위 선 출처: 네이버 로고·저작권(왼쪽 아래) 반대편 오른쪽 아래 띠에, 우리 글이라 검사 대상(12px). 그린 지도는 KoreaMap 출처 줄에 붙인다. */}
+      {useNaver && lineCredits.length > 0 && <p className="wmap-credit">{lineCredits.join(" · ")}</p>}
       {layers && (
         <div className="mapux-layers">
           <button type="button" className="mapux-layers-toggle" aria-expanded={panelOpen} aria-controls="mapux-layers-panel" onClick={() => setPanelOpen((open) => !open)}>

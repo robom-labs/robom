@@ -32,9 +32,10 @@
 .kmap-line-main { fill: none; stroke: #f35f46; stroke-linecap: round; stroke-linejoin: round; }
 .kmap-km circle { fill: #fff; stroke: #f35f46; stroke-width: 2; }
 .kmap-km text { fill: #1d3047; font-family: var(--font-num, "Arial Narrow", sans-serif); font-style: italic; font-weight: 700; }
-.kmap-start rect { fill: #0a6a3c; }
-.kmap-start circle { fill: #0a6a3c; stroke: #fff; stroke-width: 2; }
-.kmap-start text { fill: #fff; font-weight: 900; }
+/* 고른 장소 선의 산호색 번짐, 출발 = 흰 알약 + 산호색 테두리(보드 PcPlaces, 네이버 지도 쪽 .wmap-start 와 같은 모양). */
+.kmap-line-halo { fill: none; stroke: #f35f46; stroke-linecap: round; stroke-linejoin: round; opacity: .26; }
+.kmap-start rect { fill: #fff; stroke: #f35f46; stroke-width: 2; filter: drop-shadow(0 2px 3px rgba(29, 48, 71, .3)); }
+.kmap-start text { fill: #b8321b; font-weight: 900; }
 .kmap-amen circle { stroke: #fff; stroke-width: 1.5; }
 .kmap-amen path { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .kmap-km, .kmap-start, .kmap-line { pointer-events: none; }
@@ -43,6 +44,8 @@
 .kmap-credit--compact { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; padding: 2px 4px 2px 8px; }
 .kmap-credit-row { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
 .kmap-credit-full[hidden] { display: none; }
+/* 코스 선을 그릴 때 앞에 붙는 선 출처(코스 © OpenStreetMap 기여자). */
+.kmap-credit-extra { color: #1d3047; font-weight: 700; }
 .kmap-credit-btn { min-height: 24px; padding: 0 6px; border: 0; border-radius: 6px; background: transparent; color: #1d3047; font: 700 12px/1 var(--font); cursor: pointer; white-space: nowrap; }
 .kmap-credit-btn:hover { background: rgba(29, 48, 71, .08); }
 .kmap-credit-btn:focus-visible { outline: 2px solid #f35f46; outline-offset: 1px; }
