@@ -255,7 +255,7 @@ main.sh-page--bleed:has(> .pl) { padding: 0; }
 .pl-tile-tag { position: absolute; top: 8px; left: 8px; display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: var(--coral-ink); font-size: 12.5px; font-weight: 800; white-space: nowrap; box-shadow: 0 1px 3px rgba(29, 48, 71, .08); }
 .pl-tile--course { background: var(--coral-hover) radial-gradient(circle, #f6dccf 1px, transparent 1.3px) 0 0 / 16px 16px; }
 .pl-tile-chip { position: absolute; left: 8px; bottom: 8px; display: inline-flex; align-items: center; min-height: 28px; padding: 0 12px; border-radius: 999px; background: var(--navy); color: #fff; font-size: 14px; font-weight: 700; white-space: nowrap; }
-.pl-tile-north { position: absolute; right: 10px; bottom: 10px; color: var(--sub); font-size: 11.5px; font-weight: 800; letter-spacing: .02em; }
+.pl-tile-north { position: absolute; right: 10px; bottom: 10px; color: var(--sub); font-size: 12px; font-weight: 800; letter-spacing: .02em; }
 .pl-cline { display: block; width: 100%; height: 100%; }
 .pl-cline-under { fill: none; stroke: #fff; stroke-linecap: round; stroke-linejoin: round; }
 .pl-cline-path { fill: none; stroke: var(--coral); stroke-linecap: round; stroke-linejoin: round; }
@@ -267,7 +267,7 @@ main.sh-page--bleed:has(> .pl) { padding: 0; }
 .pl-tile-icon { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #fff; }
 .pl-tile-facts { display: grid; gap: 4px; margin: 0; padding: 8px 12px; border-radius: 12px; background: rgba(255, 255, 255, .88); }
 .pl-tile-facts > div { display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: baseline; gap: 8px; min-width: 0; }
-.pl-tile-facts dt { color: var(--sub); font-size: 11.5px; font-weight: 700; }
+.pl-tile-facts dt { color: var(--sub); font-size: 12px; font-weight: 700; }
 .pl-tile-facts dd { margin: 0; color: var(--navy); font-size: 13.5px; font-weight: 800; line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere; }
 .pl-tile--where { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 8px; padding: 10px 56px; background: #f7f3ef; }
 .pl-where-text { display: grid; gap: 2px; margin: 0; color: var(--navy); }
