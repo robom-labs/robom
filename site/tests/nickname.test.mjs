@@ -85,6 +85,11 @@ test("nicknameCheck: 화면 규칙에 걸리면 서버에 안 묻고, 통과하�
   assert.equal(await live.nicknameCheck(fakeRpc({ nickname_check: { data: { status: "weird" }, error: null } }), "새벽피리"), "error");
   assert.equal(await live.nicknameCheck(fakeRpc({ nickname_check: { data: null, error: { message: "RATE_LIMITED", code: "P0001", hint: "잠깐 뒤 다시" } } }), "새벽피리"), "limited");
   assert.equal(await live.nicknameCheck(fakeRpc({ nickname_check: { data: null, error: { message: "Failed to fetch", code: "NETWORK" } } }), "새벽피리"), "error");
+  // 서버에 새 함수가 아직 없으면(PGRST202) 옛 check_nickname_available 로
+  const legacy = fakeRpc({ nickname_check: { data: null, error: { message: "Could not find the function", code: "PGRST202" } }, check_nickname_available: ({ next_nickname }) => ({ data: { valid: true, available: next_nickname !== "피리", nickname: next_nickname }, error: null }) });
+  assert.equal(await live.nicknameCheck(legacy, "피리"), "taken");
+  assert.equal(await live.nicknameCheck(legacy, "새벽피리"), "ok");
+  assert.deepEqual(legacy.calls.map((call) => call.fn), ["nickname_check", "check_nickname_available", "nickname_check", "check_nickname_available"]);
   // 서버가 규칙을 더 엄하게 보면 그 결과를 따른다
   assert.equal(await live.nicknameCheck(fakeRpc({ nickname_check: { data: { status: "banned" }, error: null } }), "새벽피리"), "banned");
 });

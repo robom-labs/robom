@@ -95,6 +95,8 @@ type Row = Record<string, unknown>;
 
 // ── 닉네임 중복 확인 · 바꾸기(§15-24) ──
 // 가입 전(손님)도 부르므로 RPC 하나만 있으면 되는 창구(LiveDb 또는 lib/auth 의 AuthBackend)를 받는다.
+/** 앱 0.23.8 부터 있던 겹침 확인(빈칸 허용 2~16자 규칙). 새 함수가 없을 때만 쓴다. */
+const LEGACY_NICKNAME_CHECK = "check_nickname_available";
 export type NicknameRpc = { rpc<T>(fn: string, args?: Record<string, unknown>): Promise<DbResult<T>> };
 
 /** 중복 확인 한 번. 서버는 {status} 하나만 준다(다른 회원 정보 없음). 화면 규칙에 걸리면 서버에 묻지 않는다. */
@@ -102,6 +104,12 @@ export async function nicknameCheck(db: NicknameRpc, nickname: string): Promise<
   const problem = nicknameRuleProblem(nickname);
   if (problem) return problem;
   const { data, error } = await db.rpc<Row>(LIVE_RPC.nicknameCheck, { p: cleanNickname(nickname) });
+  if (error?.code === "PGRST202") {
+    // 서버에 아직 v24_nickname_unique 가 없을 때(배포 순서가 어긋난 동안): 옛 겹침 확인으로(규칙·금지어는 위에서 이미 봄)
+    const old = await db.rpc<Row>(LEGACY_NICKNAME_CHECK, { next_nickname: cleanNickname(nickname) });
+    if (old.error || !old.data) return "error";
+    return old.data.valid === false ? "invalid" : old.data.available === true ? "ok" : "taken";
+  }
   if (error) return toLiveError(error)?.code === "RATE_LIMITED" || /RATE_LIMITED/.test(error.message ?? "") ? "limited" : "error";
   const status = str(data?.status);
   return status === "ok" || status === "taken" || status === "invalid" || status === "banned" ? status : "error";
