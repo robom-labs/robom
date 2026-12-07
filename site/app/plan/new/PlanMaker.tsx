@@ -5,14 +5,13 @@ import { useId, useMemo, useState, useSyncExternalStore, type ReactNode } from "
 import { IconCalendar, IconCheck, IconInfo } from "@/components/icons";
 import { A, Button, Card, Chip, LockedValue, Modal, PageHeader, toast } from "@/components/ui";
 import { DAY_NAMES, PREVIEW_ANSWERS, previewAnswers } from "@/data/plan";
-import { usePreviewClock } from "@/lib/use-preview-clock";
+import { usePreviewClock, usePreviewToday } from "@/lib/use-preview-clock";
 import {
   DAY_SETS, GOALS, DISTS, DIST_KM, GOAL_RANGE, LEVEL_BASIS_10K, MAKER_LEVELS, PHASE_NAME, WEEK_RANGE,
   addDays, formatPace, formatTime, goalTitles, makePlan, nextMonday, parseTime, shortDate, type Dist, type GoalKey, type MadePlan, type MakerInput,
 } from "@/data/plan-maker";
 import { previewRunner } from "@/data/preview-runner";
 import { daysUntil, formatDay } from "@/lib/dates";
-import { useToday } from "@/lib/use-today";
 
 export type RacePick = { id: string; name: string; date: string; place: string };
 
@@ -76,7 +75,9 @@ function fromQuery(search: string, answerDays: readonly number[]): Form {
 }
 
 export function PlanMaker({ races }: { races: Record<Dist, RacePick[]> }) {
-  const today = useToday();
+  // 미리 보기 화면이라 미리 보기 시계를 쓴다: 정적 HTML은 이야기 날(12/6, 다음 주 월요일 12/7 시작)로 늘 같게, 브라우저에서 진짜 오늘로.
+  // (자료 기준일·빌드 날을 따르면 자료가 갱신될 때마다 미리 보기가 흔들린다.)
+  const today = usePreviewToday();
   const search = useSearch();
   const answerKey = previewAnswers(usePreviewClock()).weekdays.join(",");
   const initial = useMemo(() => fromQuery(search, answerKey.split(",").map(Number)), [search, answerKey]);

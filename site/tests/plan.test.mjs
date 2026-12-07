@@ -115,7 +115,7 @@ test("/plan/new 은 고르기 폼과 미리 보기(하프 1:55 깨기 · 안중�
   assert.match(visible, /value="1:55:00"/);
   assert.match(visible, /value="2027-03-07"/);
   assert.match(visible, /제15회 안중근 평화 마라톤/);
-  // 서버 렌더는 자료 기준일(12/5) 기준: 12/7(월) 시작, 3/7 대회까지 13주, 바탕→스피드→대회 연습→줄이기.
+  // 서버 렌더는 미리 보기 시계(이야기 날 12/6) 기준: 12/7(월) 시작, 3/7 대회까지 13주, 바탕→스피드→대회 연습→줄이기.
   assert.match(visible, /<h2 id="pn-prev-title" class="pn-prev-name">하프 1:55 깨기<\/h2>/);
   assert.match(visible, /<b class="num">13<\/b>주/);
   assert.match(visible, /12\/7 → 3\/7/);

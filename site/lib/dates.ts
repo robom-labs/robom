@@ -62,3 +62,14 @@ export function monthKey(iso: string) {
 export function monthLabel(key: string) {
   return `${key.slice(0, 4)}년 ${Number(key.slice(5, 7))}월`;
 }
+
+/**
+ * 정적 HTML 을 그릴 '오늘'(서버 렌더와 첫 하이드레이션이 함께 쓰는 날).
+ * 빌드 때 정한 날(NEXT_PUBLIC_BUILD_DAY, vite.config.ts 가 굽는 날 한국 날짜로 넣는다)과 자료 기준일 중 늦은 날이다.
+ * 사이트는 3시간마다 다시 구워지므로, 대회 자료를 고치지 않아도 지난 대회는 정적 HTML 에서도 '끝남'이 되고 다가오는 목록에서 빠진다.
+ * 빌드 날이 없거나 모양이 틀리면 지금 한국 날짜(now)를 쓴다.
+ */
+export function pickRenderDay(buildDay: string | undefined, asOf: string, now: string = todayInKorea()) {
+  const day = buildDay && /^\d{4}-\d{2}-\d{2}$/.test(buildDay) ? buildDay : now;
+  return day > asOf ? day : asOf;
+}

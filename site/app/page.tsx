@@ -13,7 +13,7 @@ import { AppLink, PublicLayout } from "@/components/shell";
 import { A, Accordion, Chip, DistanceChip } from "@/components/ui";
 import koreaMap from "@/data/korea-map.json";
 import { PLACES, placesOf } from "@/data/places";
-import { RACE_ROWS, RACES, RACES_AS_OF, upcomingRaces } from "@/data/races";
+import { RACE_ROWS, RACES, RACES_AS_OF, RACES_TODAY, upcomingRaces } from "@/data/races";
 import { SIDO } from "@/data/regions";
 import { WORKOUT_LIBRARY } from "@/data/train-library";
 import { daysUntil, formatDay, monthKey } from "@/lib/dates";
@@ -56,10 +56,10 @@ function Feature({ index, children }: { index: number; children: React.ReactNode
 }
 
 export default function Home() {
-  const upcoming = upcomingRaces(RACE_ROWS, RACES_AS_OF);
+  const upcoming = upcomingRaces(RACE_ROWS, RACES_TODAY);
   const months = [...new Set(upcoming.map((race) => monthKey(race.date!)))].slice(0, 7).map((key) => ({ key, count: upcoming.filter((race) => monthKey(race.date!) === key).length }));
   // 구워 둔 HTML이 며칠 지나도 어색하지 않게, 기준일에서 한 주 뒤부터의 대회를 지역이 겹치지 않게 고른다.
-  const soon = upcoming.filter((race) => daysUntil(race.date!, RACES_AS_OF) >= 7 && race.distances.length > 0);
+  const soon = upcoming.filter((race) => daysUntil(race.date!, RACES_TODAY) >= 7 && race.distances.length > 0);
   const nextThree = soon.filter((race, index, list) => list.findIndex((item) => item.sido === race.sido) === index).slice(0, 3);
   const placeCounts = SIDO.map((sido) => ({ sido: sido.name, slug: sido.slug, count: placesOf(sido.name).length }));
   const sample = PLACES.find((place) => place.id === "gwangalli-beach") ?? PLACES[0];
