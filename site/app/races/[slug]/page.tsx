@@ -8,7 +8,6 @@ import { PaceCalculator } from "@/components/race-detail/PaceCalculator";
 import { MyRaceForecast } from "@/components/insights/RaceForecast";
 import { paceDistances } from "@/components/race-detail/pace";
 import { AlertBox, CopyLinkButton, CtaDock, EndedNotice, OfficialLink, RaceBadge, RaceCta, RaceDday, RegTimeline, SimilarRaces, type LiveRace, type SimilarInput } from "@/components/race-detail/live";
-import { getRaceWeather } from "@/lib/weather/race-weather";
 import { CourseSection, FeeSection, KeyFacts, PhoneSection, ReviewSection, SourcesSection, WaySection, WeatherSection, placeOf, startText } from "@/components/race-detail/sections";
 import { AppShell } from "@/components/shell";
 import { A, Breadcrumb, DistanceChip, SectionTitle } from "@/components/ui";
@@ -100,7 +99,8 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ slu
   const course = courseOf(race.id);
   const courses = coursesOf(race.id);
   const live: LiveRace = { id: race.id, name: race.name, date: race.date, regOpen: race.regOpen, regClose: race.regClose, status: race.status, officialUrl: race.officialUrl, registrationUrl: race.registrationUrl };
-  const organizer = race.organizer ? (race.organizer.startsWith("주최") ? race.organizer : `주최 ${race.organizer}`) : null;
+  // "주최 …"·"주관 …"처럼 맡은 일이 적혀 있으면 그대로, 이름만 있으면 "주최 " 를 붙인다. 모르면 모든 대회에 같은 "주최 공개 전".
+  const organizer = race.organizer ? (/^(주최|주관)/.test(race.organizer) ? race.organizer : `주최 ${race.organizer}`) : "주최 공개 전";
   const month = Number((race.date ?? race.prevDate ?? "").slice(5, 7)) || null;
 
   return (
@@ -114,7 +114,7 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ slu
       <section className="rd-hero" aria-labelledby="page-title">
         <div className="rd-hero-main">
           <p className="rd-hero-state"><RaceBadge race={live} /></p>
-          <p className="rd-hero-org">{placeOf(race)}{organizer && <> · {organizer}</>}</p>
+          <p className="rd-hero-org">{placeOf(race)} · <span data-empty={race.organizer ? undefined : ""}>{organizer}</span></p>
           <h1 id="page-title">{race.name}</h1>
           <div className="rd-hero-facts">
             {race.date ? (
@@ -150,7 +150,7 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ slu
         <div className="rd-main">
           <div className="rd-o-facts"><KeyFacts race={race} course={course} asOf={race.checked} /></div>
           <div className="rd-o-course"><CourseSection race={race} live={live} courses={courses} pinLat={spot.lat} pinLng={spot.lng} exact={spot.exact} /></div>
-          {getRaceWeather(race.id) && <div className="rd-o-wx"><WeatherSection race={race} /></div>}
+          <div className="rd-o-wx"><WeatherSection race={race} /></div>
           <div className="rd-o-fee"><FeeSection race={race} /></div>
           <div className="rd-o-pace">
             <section className="ui-card rd-card" aria-labelledby="rd-pace-t">
@@ -167,9 +167,10 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ slu
               <MyRaceForecast raceId={race.id} />
               <RegTimeline race={live} />
               <AlertBox race={live} hasCourse={Boolean(course)} />
-              {race.registrationUrl && (
-                <A className="rd-join-link" href={race.registrationUrl}><b>접수 페이지</b><span>{race.registrationUrl.replace(/^https?:\/\/(www\.)?/, "").split(/[/?]/)[0]}</span><IconExternal size={15} /></A>
-              )}
+              {/* 모든 대회에 같은 줄: 접수 페이지가 따로 있으면 그곳, 없으면 공식 사이트(접수 안내 공개 전). */}
+              {race.registrationUrl
+                ? <A className="rd-join-link" href={race.registrationUrl}><b>접수 페이지</b><span>{race.registrationUrl.replace(/^https?:\/\/(www\.)?/, "").split(/[/?]/)[0]}</span><IconExternal size={15} /></A>
+                : <A className="rd-join-link" data-empty="" href={race.officialUrl}><b>접수 페이지 공개 전</b><span>공식 사이트에서 확인</span><IconExternal size={15} /></A>}
             </section>
           </div>
           <div className="rd-o-way"><WaySection race={race} /></div>

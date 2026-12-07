@@ -53,8 +53,8 @@ test("대회 상세: 207개 모두 같은 틀로 그려지고 지어낸 숫자�
     assert.equal(count(visible, "rd-cta--hero"), 1, `${race.id}: 머리 주 버튼`);
     assert.equal(count(visible, "rd-cta--dock"), 1, `${race.id}: 휴대폰 주 버튼`);
     assert.equal(count(visible, "ui-btn--primary"), 2, `${race.id}: 산호색은 주 버튼(머리·아래 같은 것)뿐`);
-    for (const id of ["rd-course-t", "rd-fee-t", "rd-pace-t", "rd-reviews-t", "rd-join-t", "rd-way-t", "rd-phone-t", "rd-similar-t"]) assert.match(visible, new RegExp(`id="${id}"`), `${race.id}: ${id}`);
-    // 지난 5년 같은 날 날씨: 기상청 관측 자료(data/race-weather.json)가 있는 대회만, 숫자는 그 자료 그대로. 없으면 칸을 숨긴다(지어낸 숫자 없음).
+    for (const id of ["rd-course-t", "rd-wx-t", "rd-fee-t", "rd-pace-t", "rd-reviews-t", "rd-join-t", "rd-way-t", "rd-phone-t", "rd-similar-t"]) assert.match(visible, new RegExp(`id="${id}"`), `${race.id}: ${id}`);
+    // 지난 5년 같은 날 날씨: 숫자는 기상청 관측 자료(data/race-weather.json) 그대로. 자료가 없으면(날짜를 하나도 모름) 같은 칸에 "대회 날짜 발표 전"(지어낸 숫자 없음).
     const weather = raceWeather.races[race.id];
     if (weather) {
       const wx = sectionOf(visible, "rd-wx-t");
@@ -69,7 +69,18 @@ test("대회 상세: 207개 모두 같은 틀로 그려지고 지어낸 숫자�
       assert.equal(count(wx, '<th scope="row" class="rd-wx-y">'), weather.years.length, `${race.id}: 해마다 한 줄`);
       if (weather.basis === "prevDate") assert.match(wx, /작년 대회날 [^<]* 기준/, `${race.id}: 작년 대회날 기준`);
       assert.equal(wx.includes("관측소가 멀어 실제와 다를 수 있음"), weather.far, `${race.id}: 먼 관측소 안내`);
-    } else assert.doesNotMatch(visible, /id="rd-wx-t"/, `${race.id}: 날씨 자료가 없으면 칸 없음`);
+    } else {
+      assert.ok(!race.date && !race.prevDate, `${race.id}: 날짜를 아는 대회는 날씨 자료가 있어야 함`);
+      const wx = sectionOf(visible, "rd-wx-t");
+      assert.match(wx, /대회 날짜 발표 전/, `${race.id}: 날씨 칸 안내`);
+      assert.doesNotMatch(wx, /rd-wx-table|°/, `${race.id}: 지어낸 날씨 숫자 없음`);
+    }
+    // 모든 대회에 같은 줄: 핵심 6칸 · 주최 · 접수 페이지 · 길찾기 단추.
+    assert.equal(count(visible, '<dl class="rd-facts">'), 1, `${race.id}: 핵심 6칸 틀`);
+    assert.ok(visible.includes('class="rd-hero-org"'), `${race.id}: 주최 줄`);
+    if (!race.organizer) assert.match(visible, /주최 공개 전/, `${race.id}: 주최 모름`);
+    assert.equal(count(visible, 'class="rd-join-link"'), 1, `${race.id}: 접수 페이지 줄`);
+    assert.equal(count(visible, 'class="rd-way-btn"'), 1, `${race.id}: 길찾기 단추`);
     // 후기 0개: 첫 후기, 별점 숫자 없음.
     const reviews = sectionOf(visible, "rd-reviews-t");
     assert.match(reviews, /아직 후기 없음/, race.id);
@@ -146,11 +157,12 @@ test("대회 상세: 자료가 적은 지방 대회(예시 B)도 같은 틀, 빈
   // 장소만 있고 정원·제한 시간·코스가 비면 핵심 칸은 "공개 전"으로 남는다(4칸 미만이면 6칸 그대로).
   assert.match(geumsan, /주최 측 공개 전/);
 
-  // 날짜도 장소도 아직 없는 대회: 핵심 줄이 한 문장으로 바뀌고 날씨는 작년 대회날 기준.
+  // 날짜도 장소도 아직 없는 대회: 핵심 6칸은 다른 대회와 같은 틀(빈 칸은 "공개 전" 칩), 날씨는 작년 대회날 기준.
   const sparse = races.find((race) => !race.date && race.prevDate && !race.venue && !race.regOpen && !race.regClose && !race.capacity);
   assert.ok(sparse, "날짜·장소 없는 대회");
   const html = visibleHtml(await (await render(`/races/${sparse.id}/`)).text());
-  assert.match(html, /주최 측 자세한 안내 공개 전/);
+  assert.doesNotMatch(html, /rd-facts-sparse/, "한 문장으로 바꾸지 않음");
+  assert.equal(count(html, 'data-empty="true"') >= 3, true, "빈 칸은 같은 자리에 공개 전");
   assert.match(html, /날짜 발표 전/);
   assert.match(sectionOf(html, "rd-wx-t"), /작년 대회날 \d+월 \d+일\(.\) 기준/);
   assert.doesNotMatch(html, /class="rd-dday"/, "날짜가 없으면 D-day 없음");
