@@ -280,7 +280,7 @@ export function PlacesBrowser() {
                             <KindLabel kind={place.kind} />
                             <span>{placeArea(place)}</span>
                           </span>
-                          {(place.course || place.sharedRoad) && (
+                          {(place.course || place.fee || place.sharedRoad || place.checkedAt) && (
                             <span className="pl-card-meta pl-card-more">
                               {place.course && <span>{place.course}</span>}
                               <PlaceCardExtras place={place} />

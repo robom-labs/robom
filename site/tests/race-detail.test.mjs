@@ -115,7 +115,10 @@ test("대회 상세: 207개 모두 같은 틀로 그려지고 지어낸 숫자�
       assert.ok(way.includes(`href="https://map.naver.com/p/search/${query}"`), `${race.id}: 네이버 지도`);
       assert.match(way, /네이버 지도로 길찾기/, race.id);
     } else {
-      assert.doesNotMatch(way, /map\.naver\.com/, `${race.id}: 장소 없으면 길찾기 없음`);
+      // 장소가 아직 없으면 같은 자리의 단추가 시·군·구 지도로(길찾기라고 하지 않음).
+      assert.ok(way.includes(`href="https://map.naver.com/p/search/${encodeURIComponent([race.sido, race.city].filter(Boolean).join(" "))}"`), `${race.id}: 장소 없으면 지역 지도`);
+      assert.match(way, /네이버 지도로 지역 보기/, race.id);
+      assert.doesNotMatch(way, /네이버 지도로 길찾기/, `${race.id}: 장소 없으면 길찾기 없음`);
       assert.match(way, /장소 공개 전/, race.id);
     }
     // §15-2 명사형: 화면 글(main)에 "~해 드려요·~할 수 있어요·~입니다" 문장이 없다.

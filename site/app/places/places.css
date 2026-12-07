@@ -219,8 +219,10 @@ main.sh-page--bleed:has(> .pl) { padding: 0; }
 .pl, .pl-r-group { text-wrap: pretty; }
 
 /* 요금 · 차와 같이 쓰는 길 경고 · 따로 확인한 곳의 자료 기준일(장소 더 찾기 96곳, MASTER_PLAN §15-17) */
+.pl-card-meta .pl-fee { color: var(--navy); }
 .pl-warn { display: inline-flex; align-items: center; min-height: 22px; padding: 0 8px; border-radius: 999px; background: var(--coral-tint); color: var(--coral-ink); font-weight: 900; white-space: nowrap; }
 .pl-facts dd.pl-warn { display: inline-flex; }
+.pl-card-meta .pl-asof { font-weight: 500; white-space: nowrap; }
 
 /* ── 장소 사진(MASTER_PLAN §15-21, 보드 PcPlaces): 목록 카드 왼쪽 76px · 고른 장소 칸 위 16:10 · 출처 한 줄 · 네이버 지도 버튼 ── */
 .pl-card { padding-left: 12px; }
