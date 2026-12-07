@@ -6,6 +6,7 @@ import { IconMap } from "@/components/icons";
 import { KOREA_MAP_CREDIT } from "@/components/KoreaMap";
 import { AppShell } from "@/components/shell";
 import { A, Button, Card, PageHeader, SectionTitle } from "@/components/ui";
+import { amenitiesOf } from "@/data/place-info";
 import { PLACE_KINDS, PLACES, PLACES_AS_OF, placesOf, placesOn, type Place } from "@/data/places";
 import { SIDO, SIDO_ALIASES, sidoBySlug, type Sido } from "@/data/regions";
 import { formatFullDay, todayInKorea } from "@/lib/dates";
@@ -101,7 +102,7 @@ export default async function PlacesRegionPage({ params }: Params) {
   const sido = sidoBySlug((await params).sido);
   if (!sido) notFound();
   const places = placesOn(todayInKorea(), placesOf(sido.name)); // 철 따라 실내인 곳은 굽는 날 기준(매일 다시 굽기)
-  const pins = places.map((place) => ({ id: place.id, lat: place.lat, lng: place.lng, label: place.name, caption: place.name, color: KIND_COLOR[kindIconOf(place.kind)], glyph: KIND_GLYPH[kindIconOf(place.kind)], rank: place.course ? 1 : 0, amenities: place.amenities }));
+  const pins = places.map((place) => ({ id: place.id, lat: place.lat, lng: place.lng, label: place.name, caption: place.name, color: KIND_COLOR[kindIconOf(place.kind)], glyph: KIND_GLYPH[kindIconOf(place.kind)], rank: place.course ? 1 : 0, amenities: amenitiesOf(place) }));
   const byKind = kindsOf(places);
   // 곳이 적은 지역은 한 묶음으로, 많은 지역은 종류별로 나눈다(한 곳뿐인 종류는 "그 밖"으로 모은다).
   const grouped = places.length > 6;

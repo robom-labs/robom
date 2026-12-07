@@ -2,7 +2,7 @@
 // 바로잡기 목록은 data/corrections/*.json 이다. 규칙:
 //  - 칸의 지금 값이 목록의 current 와 같을 때만 correct 로 바꾼다. 이미 correct 면 그대로 둔다(여러 번 돌려도 같다).
 //  - 둘 다 아니면(원본이 바뀐 것) 멈춘다. 사람이 근거를 다시 봐야 한다.
-//  - 바꾼 대회에는 근거 주소를 출처(sources)에 더한다.
+//  - 바꾼 대회에는 근거 주소를 출처(sources)에 더한다. 줄에 checked(확인한 날)가 있으면 그 날을 출처 확인 날로 쓴다.
 //  - 행정구역: 광주·전남 → "전남광주"(2026-07-01 통합), 인천 새 구는 admin-areas.json 대로.
 // 사용: node scripts/data-corrections.mjs          (data/races.json · data/places.json 을 고쳐 쓴다)
 //       build-races.mjs 도 races.json 을 쓰기 전에 applyRaceCorrections 를 부른다.
@@ -46,8 +46,13 @@ export function applyRaceCorrections(races, { races: fixes, admin, notes }) {
   for (const item of fixes) {
     const race = byId.get(item.id);
     if (!race) throw new Error(`대회 ${item.id} 가 없어요`);
+    // 줄마다 확인한 날(checked)이 있으면 그 날, 없으면 첫 점검 날(2026-12-06).
+    const checked = item.checked ?? CHECKED;
+    // race.checked(대회 자료 기준일)는 건드리지 않는다: 그 최댓값이 races.json asOf(서버 렌더의 '오늘')가 된다.
     if (fix(race, item, "대회")) changed += 1;
-    if (!race.sources.some((source) => source.url === item.source_url)) race.sources.push({ url: item.source_url, checked: CHECKED });
+    const known = race.sources.find((source) => source.url === item.source_url);
+    if (!known) race.sources.push({ url: item.source_url, checked });
+    else if (checked > known.checked) known.checked = checked;
   }
   for (const item of admin.filter((entry) => entry.file === "races.json")) {
     const race = byId.get(item.id);

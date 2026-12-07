@@ -1,18 +1,16 @@
 // 대회 상세의 칸들(서버에서 그린다). 자료가 진짜로 있는 것만 보여 주고, 없는 칸은 "공개 전"이나 다른 정보로 바꾼다(R1 §7·§8).
-import { Fragment, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { IconCalendar, IconClock, IconExternal, IconInfo, IconList, IconMap, IconMe, IconPhone, IconPin, IconRoute, IconStar } from "@/components/icons";
 import { OverlayButton } from "@/components/shell";
 import { A, DistanceChip, SectionTitle } from "@/components/ui";
-import { totalClimb, type RaceCourse } from "@/data/race-detail-courses";
+import { totalClimb, venueOf, type RaceCourse } from "@/data/race-detail-courses";
 import { ORGANIZER_CHECK_NOTE, type Race } from "@/data/races";
 import { formatDay } from "@/lib/dates";
 import { getRaceWeather, RACE_WEATHER_CREDIT } from "@/lib/weather/race-weather";
 import { SUPPORT_EMAIL } from "@/lib/site";
 import { kmOf } from "./pace";
 import type { LiveRace } from "./live";
-import { RaceNaverMap } from "./RaceNaverMap";
-import { RaceCourseExplorer } from "./RaceCourseExplorer";
-import { KoreaMap } from "@/components/KoreaMap";
+import { RaceCourseExplorer, type VenueSpot } from "./RaceCourseExplorer";
 
 /** "08:00" → "오전 8시", "13:30" → "오후 1시 30분" */
 export function startText(time: string) {
@@ -65,18 +63,9 @@ export function keyFacts(race: Race, course: RaceCourse | null): Fact[] {
   ];
 }
 
-/** 핵심 6칸. 4칸 이상 비면 줄 전체를 한 문장으로 바꾼다(R1 §7). */
-export function KeyFacts({ race, course, asOf }: { race: Race; course: RaceCourse | null; asOf: string }) {
+/** 핵심 6칸. 모든 대회에 같은 6칸이 같은 차례로 나온다(빈 칸은 회색 "공개 전" 칩 · 칸이 사라지거나 한 문장으로 바뀌지 않는다). */
+export function KeyFacts({ race, course }: { race: Race; course: RaceCourse | null; asOf?: string }) {
   const facts = keyFacts(race, course);
-  if (facts.filter((fact) => fact.empty).length >= 4) {
-    return (
-      <section className="ui-card rd-facts-card rd-facts-sparse" aria-label="핵심 정보">
-        <span className="rd-facts-ic" aria-hidden="true"><IconInfo size={20} /></span>
-        <p><b>주최 측 자세한 안내 공개 전</b><small>{[`확인한 날 ${formatDay(asOf)}`, placeOf(race), ...(race.prevDate && !race.date ? [`작년엔 ${formatDay(race.prevDate)}`] : [])].map((part, index, all) => <Fragment key={part}>{index > 0 && " "}<span className="rd-part">{part}{index < all.length - 1 && " ·"}</span></Fragment>)}</small></p>
-        <A className="ui-btn ui-btn--secondary ui-btn--sm" href={race.officialUrl}>공식 사이트<IconExternal size={15} /></A>
-      </section>
-    );
-  }
   return (
     <section className="ui-card rd-facts-card" aria-label="핵심 정보">
       <dl className="rd-facts">
@@ -92,25 +81,18 @@ export function KeyFacts({ race, course, asOf }: { race: Race; course: RaceCours
 }
 
 // ── L1 코스: 종목 버튼 · 코스 지도(네이버 지도 위 선) · 구간 · 출처(RaceCourseExplorer, MASTER_PLAN §15-23) ──
+// 선이 없는 종목도 같은 틀(같은 크기 지도에 출발·도착 장소 핀). 장소 좌표는 data/race-venues.json(확인한 것),
+// 없으면 시·군·구 자리 + 네이버 주소 찾기(장소 이름).
 export function CourseSection({ race, live, courses, pinLat, pinLng, exact }: { race: Race; live: LiveRace; courses: readonly RaceCourse[]; pinLat: number; pinLng: number; exact: boolean }) {
   const longest = courses[0] ?? null;
-  const startMap = (
-    <>
-      <div className="rd-start-map">
-        <RaceNaverMap
-          mode="start"
-          center={{ lat: pinLat, lng: pinLng }}
-          venueQuery={race.venue ? `${placeOf(race)} ${race.venue}` : null}
-          venueName={race.venue}
-          placeLabel={exact ? placeOf(race) : race.sido}
-          label={`${race.venue ?? placeOf(race)} 출발 장소 지도`}
-          fallback={<KoreaMap pins={[{ id: race.id, lat: pinLat, lng: pinLng, label: placeOf(race), caption: race.city ?? race.sido }]} selectedId={race.id} sido={race.sido} fit="pins" label={`${placeOf(race)} 출발 장소 지도`} />}
-        />
-        <p className="rd-start-label"><span>출발 장소</span><b>{race.venue ?? "장소 공개 전"}</b><small>{placeOf(race)}</small></p>
-      </div>
-      {!courses.length && <p className="ui-meta rd-course-later">오르막 그래프 · 급수대: 코스 선 준비 뒤</p>}
-    </>
-  );
+  const known = venueOf(race.id);
+  const rough = { name: race.venue, lat: pinLat, lng: pinLng, exact: false, query: race.venue ? `${placeOf(race)} ${race.venue}` : null, placeLabel: exact ? placeOf(race) : race.sido, checked: null };
+  const venue: VenueSpot = {
+    ...(known?.name != null && known.lat != null && known.lng != null ? { name: known.name, lat: known.lat, lng: known.lng, exact: true, query: null, placeLabel: placeOf(race), checked: known.checked } : rough),
+    url: known?.url ?? race.officialUrl,
+    reason: known?.reason ?? null,
+    events: known?.events ?? {},
+  };
   return (
     <section className="ui-card rd-card rd-course" aria-labelledby="rd-course-t">
       <SectionTitle id="rd-course-t" action={longest ? <span className="rd-head-meta">{longest.edition} 대회 기준</span> : <Tbd>코스 공개 전</Tbd>}>코스</SectionTitle>
@@ -121,13 +103,14 @@ export function CourseSection({ race, live, courses, pinLat, pinLng, exact }: { 
         distances={race.distances}
         courses={courses}
         live={live}
-        startMap={startMap}
+        venue={venue}
       />
     </section>
   );
 }
 
-// ── L2 지난 5년 같은 날 날씨: 기상청 ASOS 관측(s4-weather, data/race-weather.json → getRaceWeather). 서버에서만 읽고, 자료가 없으면 칸을 숨긴다 ──
+// ── L2 지난 5년 같은 날 날씨: 기상청 ASOS 관측(s4-weather, data/race-weather.json → getRaceWeather). 서버에서만 읽는다.
+// 날짜(올해·작년)를 하나도 모르는 대회는 칸을 숨기지 않고 같은 머리 + "날짜 발표 뒤 보여 줌" 안내(모든 대회에 같은 칸) ──
 const md = (monthDay: string) => `${Number(monthDay.slice(0, 2))}월 ${Number(monthDay.slice(3))}일`;
 const deg = (value: number | null) => (value == null ? "–" : `${Math.round(value)}°`);
 /** 비 양(mm): 1 미만은 "1mm 미만"(기상청 표기, rain-text 와 같은 말), 그 위는 반올림. */
@@ -137,7 +120,18 @@ const mmCell = (value: number) => (value <= 0 ? "0" : value < 1 ? value.toFixed(
 
 export function WeatherSection({ race }: { race: Race }) {
   const weather = getRaceWeather(race.id);
-  if (!weather) return null;
+  if (!weather) {
+    return (
+      <section className="ui-card rd-card rd-wx" data-empty="" aria-labelledby="rd-wx-t">
+        <SectionTitle id="rd-wx-t" action={<span className="rd-head-meta">{RACE_WEATHER_CREDIT.text}</span>}>지난 5년 같은 날 날씨</SectionTitle>
+        <div className="rd-wx-empty">
+          <span className="rd-wx-empty-ic" aria-hidden="true"><IconCalendar size={22} /></span>
+          <p><b>대회 날짜 발표 전</b><small>날짜 나오면 그날 앞뒤 5년 날씨 표시</small></p>
+          <A className="ui-btn ui-btn--quiet ui-btn--sm" href={race.officialUrl}>공식 사이트<IconExternal size={14} /></A>
+        </div>
+      </section>
+    );
+  }
   const { summary, years } = weather;
   const startHour = Number(weather.start.slice(0, 2));
   const hours = years[0]?.hours.map((cell) => cell.hour) ?? [];
@@ -211,7 +205,15 @@ export function FeeSection({ race }: { race: Race }) {
                   <td className="r"><Tbd /></td>
                 </tr>
               );
-            }) : (
+            }) : race.fee ? Object.entries(race.fee).map(([label, won]) => (
+              // 종목은 모르고 참가비 하나만 나온 대회(예: "전체"): 그 값을 같은 줄 모양으로.
+              <tr key={label}>
+                <td><Tbd>종목 공개 전</Tbd></td>
+                <td className="r"><Tbd /></td>
+                <td className="r"><b className="num">{won.toLocaleString("ko-KR")}<small>원</small></b>{label !== "전체" && <small> {label}</small>}</td>
+                <td className="r"><Tbd /></td>
+              </tr>
+            )) : (
               <tr><td colSpan={4}><Tbd>종목 공개 전</Tbd></td></tr>
             )}
           </tbody>
@@ -249,11 +251,12 @@ export function WaySection({ race }: { race: Race }) {
         {/* 종목마다 모이는 곳이 다르면(" / " 로 이어 둔 값) 한 곳에 한 줄씩: 좁은 칸에서 낱말이 엉뚱하게 꺾이지 않게(fitcheck lines) */}
         <p><small>모이는 곳</small>{(race.venue ?? "장소 공개 전").split(" / ").map((stop, i) => <b key={i}>{stop}</b>)}<span>{placeOf(race)}</span></p>
       </div>
-      {query ? (
-        <div className="rd-way-links">
-          <A className="rd-way-btn" data-map="naver" href={naverSearch(query)}><IconMap size={17} />네이버 지도로 길찾기<IconExternal size={14} /></A>
-        </div>
-      ) : null}
+      {/* 모든 대회에 같은 단추: 장소가 나왔으면 그 장소, 아직이면 시·군·구(장소 발표 전). */}
+      <div className="rd-way-links">
+        {query
+          ? <A className="rd-way-btn" data-map="naver" href={naverSearch(query)}><IconMap size={17} />네이버 지도로 길찾기<IconExternal size={14} /></A>
+          : <A className="rd-way-btn" data-map="naver" data-area="" href={naverSearch(placeOf(race))}><IconMap size={17} />네이버 지도로 지역 보기<IconExternal size={14} /></A>}
+      </div>
       <A className="rd-way-more" href={race.officialUrl}><b>주차 · 짐 보관</b><span>공식 안내에서 보기</span><IconExternal size={14} /></A>
     </section>
   );

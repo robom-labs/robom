@@ -3,7 +3,7 @@
 // 그 카드 안에서만 알리고 화면 전체를 막지 않는다. 숫자 0, "-", "정보 없음"을 그대로 찍지 않는다.
 // CSS(states.css)는 이 파일 하나만 불러온다(여러 곳에서 CSS만 불러오면 빌드가 빈 조각을 만들어 정적 결과에서 404가 난다).
 import { useSyncExternalStore, type ReactNode } from "react";
-import { Wordmark } from "@/components/brand/Wordmark";
+import { RobomLogo } from "@/components/brand/RobomLogo";
 import { IconInfo, IconWifiOff } from "@/components/icons";
 import { A } from "@/components/ui";
 import { SUPPORT_EMAIL } from "@/lib/site";
@@ -72,7 +72,7 @@ export function ErrorScreen({ onRetry }: { onRetry: () => void }) {
   return (
     <main id="main" className="st-page">
       <section className="st-box" aria-labelledby="st-title">
-        <A href="/" aria-label="로봄 첫 화면"><Wordmark width={104} title={null} /></A>
+        <A href="/" aria-label="로봄 첫 화면"><RobomLogo width={104} title={null} /></A>
         <span className="st-ic" aria-hidden="true"><IconInfo size={26} /></span>
         <h1 id="st-title">화면을 못 그렸어요</h1>
         <p>잠깐 문제 발생 · 다시 시도</p>

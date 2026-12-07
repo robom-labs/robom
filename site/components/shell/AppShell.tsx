@@ -9,7 +9,7 @@ import { MemberGate } from "@/components/auth/MemberGate";
 import { MemberHint } from "@/components/auth/SessionHint";
 import { ShellAccount } from "@/components/auth/ShellAuth";
 import { INSTALL_QR_SRC, PREMIUM_STATUS_SHORT, SUPPORT_EMAIL } from "@/lib/site";
-import { Wordmark } from "../brand/Wordmark";
+import { RobomLogo, RobomMascot } from "../brand/RobomLogo";
 import { IconChevronRight, IconMenu } from "../icons";
 import { NavIcon, UtilIcon } from "../nav-icons";
 import { A } from "../ui/A";
@@ -49,8 +49,8 @@ export function AppShell({ active, children, preview = false, bleed = false }: {
     <div className="sh">
       <aside className="sh-side" aria-label="로봄 메뉴">
         <A className="sh-brand" href="/" aria-label="로봄 첫 화면">
-          <Wordmark className="wm-full" width={118} title={null} />
-          <Wordmark className="wm-rail" width={58} title={null} />
+          <RobomLogo className="wm-full" width={98} title={null} />
+          <RobomMascot className="wm-rail" height={40} />
           <small>러닝 코치</small>
         </A>
         <div className="sh-scroll">
@@ -73,7 +73,7 @@ export function AppShell({ active, children, preview = false, bleed = false }: {
 
       <div className="sh-main">
         <header className="sh-top">
-          <A className="sh-top-brand" href="/" aria-label="로봄 첫 화면"><Wordmark width={84} title={null} /></A>
+          <A className="sh-top-brand" href="/" aria-label="로봄 첫 화면"><RobomLogo width={66} mascot={26} title={null} /></A>
           <OverlayButton overlay="search" className="sh-find" aria-label="대회·장소·훈련 찾기" aria-keyshortcuts="Meta+K Control+K">
             <UtilIcon name="search" size={18} /><span>대회·장소·훈련 찾기</span><ShortcutHint />
           </OverlayButton>

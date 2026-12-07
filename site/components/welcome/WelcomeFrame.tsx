@@ -1,7 +1,7 @@
 "use client";
 // 가입 단계 틀(보드 PcWelcome): 윗줄 = 뒤로 · 로봄 · 4칸 진행 막대(이름) · 저장됨 · 나중에 할게요.
 // 본문 = 왼쪽 한 단계(폭 560px) + 오른쪽 "미리 보기 · 채워지는 중" 카드(PC만). 폰·태블릿은 한 줄.
-import { Wordmark } from "@/components/brand/Wordmark";
+import { RobomLogo } from "@/components/brand/RobomLogo";
 import { IconCheck, IconChevronLeft, IconChevronRight, IconLock } from "@/components/icons";
 import { A, Button } from "@/components/ui";
 import { GOALS, LEVELS, WEEKDAYS } from "@/data/welcome-plan";
@@ -84,7 +84,7 @@ export function WelcomeFrame({ children, side, wide = false }: { children: React
           {back && phase === "ready" ? (
             <A className="wc-back" href={stepPath(back)} aria-label={`이전 단계: ${STEP_LABELS[back]}`}><IconChevronLeft size={20} /></A>
           ) : <span className="wc-back-gap" aria-hidden="true" />}
-          <A className="wc-brand" href="/" aria-label="로봄 첫 화면"><Wordmark width={84} title={null} /></A>
+          <A className="wc-brand" href="/" aria-label="로봄 첫 화면"><RobomLogo width={74} mascot={30} title={null} /></A>
           <Progress />
           <div className="wc-top-r">
             {saved && <span className="wc-saved" role="status"><IconCheck size={14} strokeWidth={2.6} />저장됨</span>}

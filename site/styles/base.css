@@ -20,6 +20,9 @@ table { border-collapse: collapse; }
 .skip-link { position: fixed; top: 10px; left: 10px; z-index: 200; transform: translateY(-200%); border-radius: 12px; background: var(--navy); color: #fff; padding: 10px 16px; font-weight: 900; }
 .skip-link:focus { transform: translateY(0); }
 .wm { display: block; overflow: visible; flex: none; }
+/* 로봄 대표 문양(마스코트) + 워드마크 묶음. 마스코트는 언제나 세 사람 전체(MASTER_PLAN §20). */
+.rb-logo { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+.rb-mascot { display: block; flex: none; max-width: none; user-select: none; }
 .num { font-family: var(--font-num); font-style: italic; font-weight: 700; letter-spacing: 0; line-height: 1; }
 .prose { max-width: 70ch; font-size: 15px; line-height: 1.75; }
 .prose p + p { margin-top: 12px; }

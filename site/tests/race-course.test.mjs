@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { courseOptions, courseSlug, cumulativeKm, elevationAt, kmText, lineBounds, meters, nearestKm, parseRaceCourses, pickCourse, pointAtKm, segmentKms, turnaround } from "../lib/race-course.ts";
+import { courseCredit, courseOptions, courseSlug, cumulativeKm, elevationAt, kmText, lineBounds, meters, nearestKm, parseRaceCourses, parseRaceVenues, pickCourse, pointAtKm, segmentKms, turnaround } from "../lib/race-course.ts";
 
 const fixture = JSON.parse(await readFile(new URL("./fixtures/race-courses.fixture.json", import.meta.url), "utf8"));
 const near = (a, b, eps, msg) => assert.ok(Math.abs(a - b) <= eps, `${msg}: ${a} vs ${b}`);
@@ -32,11 +32,61 @@ test("진짜 자료(data/race-courses.json)도 같은 읽기로 모두 들어온
     for (const course of all[id]) {
       assert.ok(race.distances.some((d) => d.label === course.distanceLabel), `${id} ${course.distanceLabel}: races.json 종목 이름과 같음`);
       const km = cumulativeKm(course.line).at(-1);
-      // 공식 거리(트레일은 종목 이름과 다른 실거리)의 ±3% 안.
-      assert.ok(Math.abs(km - course.distanceKm) / course.distanceKm <= 0.03, `${id} ${course.distanceLabel}: 길이 ${km.toFixed(2)}km`);
-      assert.ok(course.officialCourseUrl?.startsWith("https://"), `${id}: 공식 코스 쪽 링크`);
+      // 공식 거리(트레일은 종목 이름과 다른 실거리)와 비교: 주최 측 GPX ±3%, 공식 코스 그림을 길 위에 경유점마다 따라 그린 선 ±5%(12/7 피리님 기준).
+      const tolerance = course.source === "official_gpx" ? 0.03 : 0.05;
+      assert.ok(Math.abs(km - course.distanceKm) / course.distanceKm <= tolerance, `${id} ${course.distanceLabel}: 길이 ${km.toFixed(2)}km`);
+      assert.ok(course.line.length < 1500, `${id} ${course.distanceLabel}: 점 1500개 미만`);
+      assert.ok(race.kind === "road" || course.source === "official_gpx", `${id}: 트레일은 주최 측 GPX 만`);
+      assert.match(course.officialCourseUrl ?? "", /^https?:\/\//, `${id}: 공식 코스 쪽 링크`);
     }
   }
+});
+
+test("출발·도착 장소 자료 읽기: 좌표·확인 날·종목 이유", () => {
+  const venues = parseRaceVenues({
+    _note: "무시",
+    a: { name: "평화광장", lat: 37.565, lng: 126.896, checked: "2026-12-07", url: "https://example.com/c", events: { "5K": { reason: "발표 전", url: "https://example.com/5" }, "10K": { reason: "" }, "36K": { reason: "다른 곳", name: "하도", lat: 33.51, lng: 126.9 } } },
+    b: { name: "바다", lat: 10, lng: 10, checked: "2026-12-07", reason: "장소 미발표" },
+    c: { name: "날 없음", lat: 37.5, lng: 127 },
+  });
+  assert.deepEqual(Object.keys(venues), ["a", "b"]);
+  assert.equal(venues.a.lat, 37.565);
+  assert.deepEqual(Object.keys(venues.a.events), ["5K", "36K"], "이유 없는 종목은 버림");
+  assert.equal(venues.a.events["36K"].name, "하도", "종목만 다른 출발 장소");
+  assert.equal(venues.b.lat, undefined, "한국 밖 좌표는 장소 없이");
+  assert.equal(venues.b.reason, "장소 미발표");
+  assert.deepEqual(parseRaceVenues(null), {});
+});
+
+test("공식 코스 기간(12/8~4/30) 대회: 모든 종목이 선 또는 출발·도착 장소(이유·공식 쪽)로 정해져 있다", async () => {
+  const courses = parseRaceCourses(JSON.parse(await readFile(new URL("../data/race-courses.json", import.meta.url), "utf8")));
+  const venues = parseRaceVenues(JSON.parse(await readFile(new URL("../data/race-venues.json", import.meta.url), "utf8")));
+  const races = JSON.parse(await readFile(new URL("../data/races.json", import.meta.url), "utf8")).races.filter((r) => r.date && r.date >= "2026-12-08" && r.date <= "2027-04-30");
+  assert.ok(races.length >= 55);
+  let lines = 0, spots = 0;
+  for (const race of races) {
+    const venue = venues[race.id];
+    assert.ok(venue, `${race.id}: 장소 자료`);
+    assert.match(venue.url ?? "", /^https?:\/\//, `${race.id}: 공식 쪽 링크`);
+    if (!race.distances.length) assert.ok(venue.reason, `${race.id}: 종목이 없으면 이유`);
+    for (const { label } of race.distances) {
+      const course = (courses[race.id] ?? []).find((c) => c.distanceLabel === label);
+      const note = venue.events[label];
+      assert.ok(Boolean(course) !== Boolean(note), `${race.id} ${label}: 선 또는 장소 하나만`);
+      if (course) { lines += 1; continue; }
+      spots += 1;
+      assert.ok(note.reason.length >= 10, `${race.id} ${label}: 쉬운 말 이유`);
+      // 장소 핀: 대회 장소 또는 그 종목만의 장소(주최 측이 장소를 발표하지 않은 대회만 없음 → 시·군·구 자리).
+      if (venue.lat == null && note.lat == null) assert.match(note.reason, /발표|정해지지|안내/, `${race.id}: 장소 미발표 이유`);
+    }
+  }
+  assert.equal(lines + spots, races.reduce((n, r) => n + r.distances.length, 0));
+});
+
+test("출처 줄: 따라 그린 선은 OSM 기여자, GPX 는 없음", () => {
+  const [half, ten] = parseRaceCourses(fixture)["fixture-race"];
+  assert.deepEqual(courseCredit(ten), ["공식 코스 그림을 따라 그린 선", "2027 대회 기준", "12/7 확인", "© OpenStreetMap 기여자"]);
+  assert.equal(courseCredit(half).includes("© OpenStreetMap 기여자"), false);
 });
 
 test("종목 주소 이름(?course=)", () => {

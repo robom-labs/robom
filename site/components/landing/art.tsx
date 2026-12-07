@@ -5,7 +5,7 @@ import { PREVIEW_HALF_FORECAST, previewRunner as me, previewWeek } from "@/data/
 import { PREVIEW_ANCHOR, isoPlus, longDayLabel, type PreviewClock } from "@/lib/preview-clock";
 import { PREVIEW_WEEK } from "@/lib/preview-story";
 import { usePreviewClock } from "@/lib/use-preview-clock";
-import { Wordmark } from "../brand/Wordmark";
+import { RobomLogo } from "../brand/RobomLogo";
 import { IconCheck, IconLog, IconPhone, IconToday } from "../icons";
 import { DistanceChip, PremiumChip } from "../ui/Chip";
 
@@ -66,7 +66,7 @@ export function HeroArt() {
         <div className="ld-browser-bar"><i /><i /><i /><span>robom.kr</span></div>
         <div className="ld-browser-body">
           <div className="ld-browser-side">
-            <Wordmark width={62} title={null} />
+            <RobomLogo width={52} mascot={20} title={null} />
             <span data-on><IconToday size={13} />오늘</span>
             <span><IconLog size={13} />기록</span>
           </div>

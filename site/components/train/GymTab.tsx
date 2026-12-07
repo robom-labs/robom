@@ -24,7 +24,7 @@ function PhotoSet({ move }: { move: Move }) {
   const [glow, setGlow] = useState(false);
   const photos = move.photos ? SQUAT_PHOTOS : null;
   const steps = photos ? photos.map((photo) => ({ name: photo.name, cue: photo.cue })) : [{ name: "시작 자세", cue: "" }, { name: "가장 힘든 순간", cue: "" }, { name: "돌아오기", cue: "" }];
-  const pairs = move.pairs ?? [{ good: "잘된 자세", bad: "실수 1" }, { good: "잘된 자세", bad: "실수 2" }];
+  const pairs = move.pairs;
   return (
     <div className="tr-photos">
       <div className="tr-dsec-head">
@@ -137,12 +137,8 @@ export function GymTab() {
           <dt>달릴 때</dt><dd>{move.forRun}</dd>
           <dt>기본</dt><dd>{move.reps} × 3세트 · 세트 사이 45초</dd>
         </dl>
-        {move.steps && (
-          <>
-            <h3 className="tr-h3">순서</h3>
-            <ol className="tr-plain-steps">{move.steps.map((text) => <li key={text}>{text}</li>)}</ol>
-          </>
-        )}
+        <h3 className="tr-h3">순서</h3>
+        <ol className="tr-plain-steps">{move.steps.map((text) => <li key={text}>{text}</li>)}</ol>
         <div className="tr-detail-acts">
           <button type="button" className="tr-save" aria-pressed={Boolean(added[move.id])} onClick={() => { const on = !added[move.id]; setAdded({ ...added, [move.id]: on }); toast(on ? `${move.name} · 오늘의 헬스에 넣음` : `${move.name} · 오늘의 헬스에서 뺌`); }}>{added[move.id] ? "넣음" : "오늘의 헬스에 넣기"}</button>
           <OverlayButton overlay="phone" className={buttonClass({ variant: "primary", size: "lg", block: true })}><IconPhone size={18} />휴대폰으로 보내기</OverlayButton>

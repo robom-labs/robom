@@ -1,7 +1,7 @@
 // 로그인·가입 한 화면(R5 §4-2): 왼쪽은 브랜드와 지금 러닝 점수, 오른쪽은 카카오 · 네이버 · Google 버튼.
 // 빌드에 로그인 값이 없으면 버튼을 잠그고 "로그인 준비 중"을 그대로 알린다(LoginPanel).
 import type { Metadata } from "next";
-import { Wordmark } from "@/components/brand/Wordmark";
+import { RobomLogo } from "@/components/brand/RobomLogo";
 import { LoginPanel } from "@/components/auth/LoginPanel";
 import "@/components/auth/auth.css";
 import { PublicLayout } from "@/components/shell";
@@ -31,7 +31,7 @@ export default function LoginPage() {
         <svg className="lgi-rings" viewBox="0 0 640 760" preserveAspectRatio="xMinYMax slice" aria-hidden="true">
           {[150, 250, 360, 480].map((radius) => <ellipse key={radius} cx="300" cy="700" rx={radius * 1.3} ry={radius * 0.72} />)}
         </svg>
-        <div className="lgi-mark"><Wordmark width={132} variant="white" /><span>러닝 코치</span></div>
+        <div className="lgi-mark"><RobomLogo width={124} variant="white" /><span>러닝 코치</span></div>
         <p className="lgi-tag">달리는 모든 날의<br />러닝 코치, <em>로봄</em></p>
         <p className="lgi-lead">오늘 뛰기 좋은 시간, 내게 맞는 훈련,<br />전국 마라톤 대회까지 한곳에서.</p>
         <LiveScore />
