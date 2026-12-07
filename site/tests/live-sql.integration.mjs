@@ -159,7 +159,7 @@ test("lib/live + lib/auth 를 진짜 SQL(두 migration 적용)에", { skip: read
     const people = [[A, "시험방장", 1990], [B, "시험멤버B", 1991], [C, "시험멤버C", 1992], [D, "시험멤버D", 1993], [T, "시험십칠세", YEAR - 17], [Y, "시험경계해", YEAR - 19], [X, "시험지킴이", 1985]];
     for (const [uid, , , ] of people) {
       await pg.query("insert into auth.users(id, email, aud, role, created_at) values ($1, $2, 'authenticated', 'authenticated', now() - interval '30 days')", [uid, `live-${uid.slice(-2)}@example.invalid`]);
-      await pg.query("insert into auth.identities(user_id, provider) values ($1, 'kakao')", [uid]);
+      await pg.query("insert into auth.identities(provider_id, user_id, identity_data, provider) values ($1::text, $1::uuid, jsonb_build_object('sub', $1::text), 'kakao')", [uid]);
     }
     for (const [uid, nickname, birthYear] of people) {
       const backend = authFor(uid);
@@ -556,7 +556,7 @@ test("lib/live + lib/auth 를 진짜 SQL(두 migration 적용)에", { skip: read
     // 저장 때 다시 확인: 회원 E(새 사람) 가입 — 남이 쓰는 이름 → taken, 금지어 → banned
     const E = id("e7");
     await pg.query("insert into auth.users(id, email, aud, role, created_at) values ($1, 'live-e7@example.invalid', 'authenticated', 'authenticated', now())", [E]);
-    await pg.query("insert into auth.identities(user_id, provider) values ($1, 'kakao')", [E]);
+    await pg.query("insert into auth.identities(provider_id, user_id, identity_data, provider) values ($1::text, $1::uuid, jsonb_build_object('sub', $1::text), 'kakao')", [E]);
     assert.equal(await auth.recordConsents(authFor(E), REQUIRED_CONSENTS), null);
     const input = { birthYear: 1990, birthdayPassed: null, regionCode: "서울 마포구" };
     assert.deepEqual(await auth.completeSignup(authFor(E), { nickname: "시험멤버b", ...input }), { ok: false, reason: "taken" });
