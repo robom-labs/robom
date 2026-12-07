@@ -1952,14 +1952,14 @@
     "sources": [
       {
         "url": "http://mtrailrun.kr/",
-        "checked": "2026-12-05",
+        "checked": "2026-12-08",
         "fields": [
           "date"
         ]
       },
       {
         "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=340",
-        "checked": "2026-12-05",
+        "checked": "2026-12-08",
         "fields": [
           "date",
           "start_time",
@@ -1970,10 +1970,17 @@
           "capacity",
           "organizer"
         ]
+      },
+      {
+        "url": "http://mtrailrun.kr/board/1020.asp?SFILENAME=9006&wno=386",
+        "checked": "2026-12-08",
+        "fields": [
+          "date"
+        ]
       }
     ],
     "status": "예정",
-    "verify": "대회 목록은 2/27, 요강은 2/28 - 날짜 확인 필요"
+    "verify": "날짜가 갈림: 대회일정 목록·GPS자료실 글은 2027-02-27(토), 대회요강은 2027-02-28 08:00(신청 마감 2/27 17시와 맞음) → 2/28 예정으로 둠. 주최 측 확인 필요(2026-12-08 다시 봄)"
   },
   {
     "id": "mtn-31-marathon",
@@ -2572,15 +2579,27 @@
     "sources": [
       {
         "url": "http://mtrailrun.kr/",
-        "checked": "2026-12-05",
+        "checked": "2026-12-08",
         "fields": [
           "date",
           "organizer"
         ]
+      },
+      {
+        "url": "http://mtrailrun.kr/board/1020.asp?SFILENAME=9006&wno=388",
+        "checked": "2026-12-08",
+        "fields": [
+          "date"
+        ]
       }
     ],
     "status": "예정",
-    "verify": "주최 사이트 대회 목록에 2027-03-21로만 나옴. 요강 페이지는 2023년 내용이라 시간·장소·거리·참가비 미확인"
+    "verify": "대회일정 목록 2027-03-21, GPS자료실에 '2027.3.21 부산 영도태종대트레일' 코스 파일(압축) 있음. 요강 쪽(wma=342) 본문은 아직 2023년 글(16km·10km, 08:00, 29,500원) — 사이트의 종목·참가비·시각은 그 글을 근거로 한 바로잡기(site/data/corrections)라 주최 측 확인 필요(2026-12-08 다시 봄)",
+    "course_url": "http://mtrailrun.kr/board/1020.asp?SFILENAME=9006&wno=388",
+    "course_notes": {
+      "트레일16K": "주최 측 코스 파일(압축) 확인 전 · 출발·도착 장소만",
+      "트레일10K": "주최 측 코스 파일(압축) 확인 전 · 출발·도착 장소만"
+    }
   },
   {
     "id": "kim-dae-jung-peace-marathon",
@@ -2867,7 +2886,7 @@
     "sources": [
       {
         "url": "http://www.run1080.com/new/index.php?sub=sub01_m01_c01&syear=2027&smonth=",
-        "checked": "2026-12-05",
+        "checked": "2026-12-08",
         "fields": [
           "date",
           "venue",
@@ -2877,7 +2896,7 @@
       },
       {
         "url": "http://run1080.com/new/index.php?no=4089&mode=view&page=&sub=sub05_m01_c01",
-        "checked": "2026-12-05",
+        "checked": "2026-12-08",
         "fields": [
           "date",
           "start_time",
@@ -2890,7 +2909,7 @@
       }
     ],
     "status": "확정",
-    "verify": "종목·참가비·접수 기간 미확인"
+    "verify": "전마협 공지·일정표(run1080)에는 일시·장소·주최·주관만 있고 종목·참가비·접수는 접수 사이트 요강에만 있음 — 그 사이트(mara1080.com)는 피리님 결정 전까지 쓰지 않아 종목 미등록(2026-12-08 다시 봄)"
   },
   {
     "id": "jangsu-trail-race-spring",
@@ -3115,14 +3134,18 @@
     "venue": "조선대학교 대운동장",
     "type": "트레일",
     "distances": [
-      "트레일50K"
+      "트레일50K",
+      "챌린지",
+      "힐링"
     ],
     "registration": {
       "open": "2026-12-04T12:00:00+09:00",
       "close": "2027-03-30T23:59:00+09:00"
     },
     "fee": {
-      "트레일50K": 150000
+      "트레일50K": 150000,
+      "챌린지": 120000,
+      "힐링": 90000
     },
     "capacity": 1000,
     "organizer": "CUK스포츠, 한국백혈병소아암협회, 화순체육회",
@@ -3131,30 +3154,36 @@
     "sources": [
       {
         "url": "https://www.cuk-sports.com/무등산-트레일런-개요",
-        "checked": "2026-12-05",
+        "checked": "2026-12-08",
         "fields": [
           "date",
-          "venue",
+          "distances",
+          "fee",
           "organizer",
-          "registration"
+          "registration",
+          "venue"
         ]
       },
       {
         "url": "https://mypb.info/competition/910",
-        "checked": "2026-12-05",
+        "checked": "2026-12-08",
         "fields": [
+          "capacity",
           "distances",
           "fee",
-          "capacity",
           "registration"
         ]
       }
     ],
     "status": "예정",
-    "verify": "공식 개요에 날짜 '예정' 표기, 코스·거리는 국립공원 협의 후 변경 가능. 마스터 50km(15만원)만 거리 확인 - 챌린지(12만원)·힐링(9만원) 거리 미표기. 출발 시각 미표기(행사 06:00~18:00; 메인 배너엔 06:00 출발 예정). 사전접수 12/4 12:00~12/27, 일반접수 12/4 16:00~3/30. 접수처 주최 표기는 'CUK 컴퍼니'. 2026(제3회) 대회 날짜는 공식 페이지에서 미확인.",
+    "verify": "공식 개요에 날짜 '예정' 표기, 코스·거리는 국립공원 협의 후 변경 가능. 코스 셋: 마스터 50km(15만원), 챌린지(12만원)·힐링(9만원)은 거리 미표기라 코스 이름으로 둠(2026-12-08 다시 봄). 출발 시각 미표기(행사 06:00~18:00). 사전접수 12/4 12:00~12/27, 일반접수 12/4 16:00~3/30. 접수처 주최 표기는 'CUK 컴퍼니'. 2026(제3회) 대회 날짜는 공식 페이지에서 미확인.",
     "prev_edition": {
       "date": null,
       "url": "https://www.cuk-sports.com/"
+    },
+    "course_notes": {
+      "챌린지": "주최 측 안내: 코스·거리 확정 뒤 공지 · GPX 미공개",
+      "힐링": "주최 측 안내: 코스·거리 확정 뒤 공지 · GPX 미공개"
     }
   },
   {
@@ -3182,14 +3211,14 @@
     "sources": [
       {
         "url": "http://mtrailrun.kr/",
-        "checked": "2026-12-05",
+        "checked": "2026-12-08",
         "fields": [
           "date"
         ]
       },
       {
         "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=343",
-        "checked": "2026-12-05",
+        "checked": "2026-12-08",
         "fields": [
           "date",
           "start_time",
@@ -3200,10 +3229,17 @@
           "capacity",
           "organizer"
         ]
+      },
+      {
+        "url": "http://mtrailrun.kr/board/1020.asp?SFILENAME=9006&wno=389",
+        "checked": "2026-12-08",
+        "fields": [
+          "date"
+        ]
       }
     ],
-    "status": "확정",
-    "verify": "거리 표기 없음(제한 5시간)"
+    "status": "예정",
+    "verify": "날짜가 갈림: 대회요강·대회일정 목록은 2027-04-18, GPS자료실 글 제목은 2027.4.4(첨부 없음) → 4/18 예정으로 둠(2026-12-08 다시 봄). 거리 표기 없음(제한 5시간)"
   },
   {
     "id": "dtrail-daedeok",
@@ -3457,6 +3493,55 @@
     "prev_edition": null
   },
   {
+    "id": "samsam-trail-run",
+    "name": "2027 삼삼트레일런",
+    "year": 2027,
+    "date": "2027-05-29",
+    "start_time": "07:00",
+    "sido": "경기",
+    "city": "의정부시",
+    "venue": null,
+    "type": "트레일",
+    "distances": [
+      "트레일36K",
+      "트레일16K"
+    ],
+    "registration": {
+      "open": null,
+      "close": null
+    },
+    "fee": {
+      "트레일36K": 120000,
+      "트레일16K": 80000
+    },
+    "capacity": null,
+    "organizer": null,
+    "official_url": "https://samsamis.com/47",
+    "registration_url": "https://samsamis.com/48",
+    "sources": [
+      {
+        "url": "https://samsamis.com/47",
+        "checked": "2026-12-08",
+        "fields": [
+          "name",
+          "distances"
+        ]
+      },
+      {
+        "url": "https://samsamis.com/48",
+        "checked": "2026-12-08",
+        "fields": [
+          "date",
+          "distances",
+          "fee",
+          "start_time"
+        ]
+      }
+    ],
+    "status": "확정",
+    "verify": "접수 페이지 상품 목록에 '2027 삼삼트레일런 2027.5.29.(토) 07:00'·의정부 36K 120,000원·16K 80,000원(개인전). 장소·접수 기간·정원은 요강 그림이라 못 읽음(상품 '판매대기'). 운영사 주식회사 삼삼이즈(2026-12-08 다시 봄)"
+  },
+  {
     "id": "yeongnam-alps-9-peaks-trail-race",
     "name": "영남알프스9봉 트레일 레이스 (YA9TR) 제2회",
     "year": 2027,
@@ -3589,51 +3674,6 @@
     ],
     "status": "미정",
     "verify": "공식 사이트에 '일정 추후 공지'로만 나옴. 정보 사이트는 2026-12-05(토) 09:00, 주최 천안시체육회·대전일보사로 적음 — 공식 확인 안 됨. 이미 지났을 수 있어 확인 필요"
-  },
-  {
-    "id": "samsam-trail-run",
-    "name": "2027 삼삼트레일런",
-    "year": 2027,
-    "date": null,
-    "start_time": null,
-    "sido": "경기",
-    "city": "의정부시",
-    "venue": null,
-    "type": "트레일",
-    "distances": [
-      "트레일36K",
-      "트레일16K"
-    ],
-    "registration": {
-      "open": null,
-      "close": null
-    },
-    "fee": {
-      "트레일36K": 120000
-    },
-    "capacity": null,
-    "organizer": null,
-    "official_url": "https://samsamis.com/47",
-    "registration_url": "https://samsamis.com/48",
-    "sources": [
-      {
-        "url": "https://samsamis.com/47",
-        "checked": "2026-12-05",
-        "fields": [
-          "name",
-          "distances"
-        ]
-      },
-      {
-        "url": "https://samsamis.com/48",
-        "checked": "2026-12-05",
-        "fields": [
-          "fee"
-        ]
-      }
-    ],
-    "status": "미정",
-    "verify": "2027 안내 페이지는 있으나 대회요강이 그림이라 날짜·장소 못 읽음. 거리는 GPX 파일 이름 기준(16K 참가비 미확인). 접수 상품 '판매대기'. 운영사 주식회사 삼삼이즈. 2026 대회는 5/30 의정부(집계 사이트 기준)"
   },
   {
     "id": "incheon-31-day-short-marathon",
@@ -7457,7 +7497,7 @@
     "sources": [
       {
         "url": "https://cjapplemarathon.com/sub/board/noti.asp?board_idx=1&board_mode=view&idx=8512",
-        "checked": "2026-12-05",
+        "checked": "2026-12-08",
         "fields": [
           "name",
           "year"

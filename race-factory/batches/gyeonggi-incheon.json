@@ -1201,8 +1201,8 @@
       "id": "samsam-trail-run",
       "name": "2027 삼삼트레일런",
       "year": 2027,
-      "date": null,
-      "start_time": null,
+      "date": "2027-05-29",
+      "start_time": "07:00",
       "sido": "경기",
       "city": "의정부시",
       "venue": null,
@@ -1216,7 +1216,8 @@
         "close": null
       },
       "fee": {
-        "트레일36K": 120000
+        "트레일36K": 120000,
+        "트레일16K": 80000
       },
       "capacity": null,
       "organizer": null,
@@ -1225,7 +1226,7 @@
       "sources": [
         {
           "url": "https://samsamis.com/47",
-          "checked": "2026-12-05",
+          "checked": "2026-12-08",
           "fields": [
             "name",
             "distances"
@@ -1233,14 +1234,17 @@
         },
         {
           "url": "https://samsamis.com/48",
-          "checked": "2026-12-05",
+          "checked": "2026-12-08",
           "fields": [
-            "fee"
+            "date",
+            "distances",
+            "fee",
+            "start_time"
           ]
         }
       ],
-      "status": "미정",
-      "verify": "2027 안내 페이지는 있으나 대회요강이 그림이라 날짜·장소 못 읽음. 거리는 GPX 파일 이름 기준(16K 참가비 미확인). 접수 상품 '판매대기'. 운영사 주식회사 삼삼이즈. 2026 대회는 5/30 의정부(집계 사이트 기준)"
+      "status": "확정",
+      "verify": "접수 페이지 상품 목록에 '2027 삼삼트레일런 2027.5.29.(토) 07:00'·의정부 36K 120,000원·16K 80,000원(개인전). 장소·접수 기간·정원은 요강 그림이라 못 읽음(상품 '판매대기'). 운영사 주식회사 삼삼이즈(2026-12-08 다시 봄)"
     }
   ],
   "blocked": [
