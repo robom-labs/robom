@@ -13,7 +13,7 @@ import { KOREA_MAP_CREDIT } from "@/components/KoreaMap";
 import { WebMap, type MapFrame, type MapLine, type MapPin, type MapViewState } from "@/components/WebMap";
 import { boundsOf, inBounds, parseViewQuery, viewQuery } from "@/components/map/lod";
 import { PLACES_AS_OF, placesOn, type Place } from "@/data/places";
-import { placeCourse } from "@/data/places-courses";
+import { COURSE_CREDIT, placeCourse } from "@/data/places-courses";
 import { distanceKm, SIDO, type SidoName } from "@/data/regions";
 import { formatFullDay } from "@/lib/dates";
 import { useRegion } from "@/lib/region-store";
@@ -162,8 +162,8 @@ export function PlacesBrowser() {
     if (hydrated && chosen) return { key: `near:${region.lat},${region.lng}`, view: { lat: region.lat, lng: region.lng, zoom: 12 } };
     return { key: "korea", korea: true };
   }, [picked, pickN, places, urlView, hydrated, chosen, region]);
-  // 코스 선: 고른 장소의 선은 늘, "코스 선" 층을 켜면 다른 장소 선도(확인한 선만 싣는다).
-  const lines = useMemo<MapLine[]>(() => pool.flatMap(({ place }) => { const course = placeCourse(place.id); return course ? [{ id: place.id, path: course.path }] : []; }), [pool]);
+  // 코스 선: 고른 장소의 선은 늘, "코스 선" 층을 켜면 15배율부터 다른 장소 선도(확인한 OSM 선만 싣는다). 그리는 동안 지도 출처 줄에 OSM 출처.
+  const lines = useMemo<MapLine[]>(() => pool.flatMap(({ place }) => { const course = placeCourse(place.id); return course ? [{ id: place.id, path: course.path, credit: COURSE_CREDIT }] : []; }), [pool]);
   const myKm = (km: number) => (chosen ? km : null);
   const mapLabel = `좋은 장소 지도. 지도 안 ${list.length}곳, 전체 ${pool.length}곳. 휠로 확대, 끌어서 이동`;
   // 지도 가장자리는 출처 표시와 고른 장소 칸이 덮는다. 핀이 그 밑에 들어가지 않게 그만큼 비워 둔다(px).
@@ -264,10 +264,10 @@ export function PlacesBrowser() {
             )}
             <div className="pl-foot">
               <p className="pl-note">자료 기준일 {formatFullDay(PLACES_AS_OF)} · 거리는 곧게 잰 대략 · 후기·별점 준비 중</p>
-              <p className="pl-note"><A className="pl-tell" href="/places/photo-credits/">사진 출처</A></p>
+              <p className="pl-note"><A className="pl-tell" href="/places/photo-credits/">사진·코스 선 출처</A></p>
               <p className="pl-note"><a className="pl-tell" href={mailto("장소 알려 주기")}>빠진 곳 알려 주기</a></p>
               {/* 휴대폰에서는 지도가 좁아 출처 글이 지도를 가리므로 여기(목록 아래)에 적고, 지도에는 이리로 오는 링크만 둔다. */}
-              <p className="pl-note pl-credit" id="map-credit">{KOREA_MAP_CREDIT}</p>
+              <p className="pl-note pl-credit" id="map-credit">{COURSE_CREDIT}(ODbL) · {KOREA_MAP_CREDIT}</p>
             </div>
           </div>
         </section>

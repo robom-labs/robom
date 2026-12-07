@@ -72,7 +72,7 @@ type Motion = { target: View; sizeKey: string; frameKey: string; from: View | nu
 
 export function KoreaMap({
   pins, selectedId, onSelect, sido, fit = "korea", label, className, names, padding, frame, lod = false, wheel = "cooperative",
-  lines, amenities, onView, onHome, controls = "full", interactive = true,
+  lines, amenities, onView, onHome, controls = "full", interactive = true, credits,
 }: {
   pins: readonly MapPin[];
   selectedId?: string | null;
@@ -101,6 +101,8 @@ export function KoreaMap({
   controls?: "full" | "zoom" | "none";
   /** false 면 움직이지 않는 그림(아주 작은 미리 보기). */
   interactive?: boolean;
+  /** 지도 출처 줄 앞에 더 적을 글(코스 선을 그렸을 때 "코스 © OpenStreetMap 기여자" 등). */
+  credits?: readonly string[];
 }) {
   const figureRef = useRef<HTMLElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
@@ -108,6 +110,7 @@ export function KoreaMap({
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [creditOpen, setCreditOpen] = useState(false);
   const creditId = useId();
+  const extraCredit = credits?.length ? [...new Set(credits)].join(" · ") : "";
 
   useEffect(() => {
     const node = svgRef.current;
@@ -329,7 +332,7 @@ export function KoreaMap({
     const credit = figureRef.current?.querySelector<HTMLElement>(".kmap-credit");
     const visible = credit && credit.getClientRects().length > 0;
     figureRef.current?.style.setProperty("--kmap-credit-h", visible ? `${credit.offsetHeight + 8}px` : "0px");
-  }, [size, creditOpen]);
+  }, [size, creditOpen, extraCredit]);
 
   // 지도가 멈추면 자리·범위를 알린다(목록이 지도 안 장소로 따라 바뀌게, 주소에 저장).
   const onViewRef = useRef(onView);
@@ -561,6 +564,7 @@ export function KoreaMap({
           const d = line.path.map(([lat, lng], index) => { const [x, y] = project(lat, lng); return `${index ? "L" : "M"}${x.toFixed(4)} ${y.toFixed(4)}`; }).join("");
           return (
             <g key={line.id} className="kmap-line" aria-hidden="true">
+              {line.id === selectedId && <path d={d} className="kmap-line-halo" strokeWidth={(lineWidth + 12) * unit} style={line.color ? { stroke: line.color } : undefined} />}
               <path d={d} className="kmap-line-case" strokeWidth={(lineWidth + 4) * unit} />
               <path d={d} className="kmap-line-main" strokeWidth={lineWidth * unit} style={line.color ? { stroke: line.color } : undefined} />
             </g>
@@ -577,11 +581,12 @@ export function KoreaMap({
         }))}
         {features.start && drawnLines.map((line) => {
           const [x, y] = project(line.path[0][0], line.path[0][1]);
+          // 출발점이 고른 핀 바로 밑이면(28px 안) 알약을 오른쪽으로 비켜 핀에 가리지 않게.
+          const dx = selected && line.id === selectedId && Math.hypot(selected.x - x, selected.y - y) / unit < 28 ? 40 : 0;
           return (
             <g key={`${line.id}-start`} className="kmap-start" transform={place({ x, y })} aria-hidden="true">
-              <rect x={-20} y={-30} width={40} height={22} rx={11} />
-              <text textAnchor="middle" dominantBaseline="central" y={-19} fontSize={12}>출발</text>
-              <circle r={5} />
+              <rect x={dx - 22} y={-12} width={44} height={24} rx={12} />
+              <text textAnchor="middle" dominantBaseline="central" x={dx} y={0.5} fontSize={12}>출발</text>
             </g>
           );
         })}
@@ -646,6 +651,7 @@ export function KoreaMap({
       {/* 출처는 꼭 적는다. 지도가 낮으면(260px 미만) 한 줄 + "ⓘ 출처" 로 접고, 누르면 전체 글을 펼친다. */}
       {compactCredit ? (
         <figcaption className="kmap-credit kmap-credit--compact" data-open={creditOpen || undefined}>
+          {extraCredit && <span className="kmap-credit-extra">{extraCredit}</span>}
           <span className="kmap-credit-full" id={creditId} hidden={!creditOpen}>{KOREA_MAP_CREDIT}</span>
           <span className="kmap-credit-row">
             {!creditOpen && <span>경계 통계청 SGIS · CC BY 4.0</span>}
@@ -653,7 +659,7 @@ export function KoreaMap({
           </span>
         </figcaption>
       ) : (
-        <figcaption className="kmap-credit">{KOREA_MAP_CREDIT}</figcaption>
+        <figcaption className="kmap-credit">{extraCredit && <span className="kmap-credit-extra">{extraCredit} · </span>}{KOREA_MAP_CREDIT}</figcaption>
       )}
     </figure>
   );

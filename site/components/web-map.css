@@ -19,3 +19,7 @@
 .wmap-dots .toilet { background: #5c6b80; }
 .wmap-dots .water { background: #2c5bd6; }
 .wmap-dots .light { background: #a06b00; }
+/* 네이버 지도 위 선 출처(코스 © OpenStreetMap 기여자): 오른쪽 아래 띠(네이버 로고·저작권은 왼쪽 아래). 고른 장소 칸(오른쪽)이 열리면 그 왼쪽으로. */
+.wmap-credit { position: absolute; right: calc(var(--mx-right, 0px) + 8px); bottom: 6px; z-index: 2; margin: 0; padding: 2px 8px; border-radius: 8px; background: rgba(255, 255, 255, .88); color: #4b5a6e; font: 600 12px/1.35 var(--font); white-space: nowrap; pointer-events: none; }
+/* 출처 띠가 있으면 축척 막대를 그 위로. */
+.wmap:has(> .wmap-credit) .mapux-scale--right { bottom: max(calc(var(--mx-bottom, 0px) + 10px), 34px); }
