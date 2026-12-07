@@ -270,7 +270,8 @@ try {
     await open(page, "/premium/", "#pm-left-title");
     assert.doesNotMatch(await page.locator("main").innerText(), /안중근/, "프리미엄: 예시 러너 대회 없음");
     await open(page, "/settings/#account", "#st-account");
-    await page.waitForFunction(() => /새벽러너/.test(document.querySelector("#st-account")?.textContent ?? ""));
+    // 닉네임은 이제 "웹에서 바꾸기" 칸(§15-24)의 입력값으로 보인다 → 그 칸이 내 닉네임인지 본다
+    await page.waitForFunction(() => document.querySelector("#st-account #st-nick")?.value === "새벽러너");
     const settings = await page.locator(".st").innerText();
     assert.doesNotMatch(settings, /예시 러너|피리|1994년/, "설정: 예시 러너 값 없음");
     await axe(page, "회원 설정 계정");
