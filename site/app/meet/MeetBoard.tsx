@@ -3,11 +3,12 @@
 // 산호 채움 "참석해요"는 고른 정모 칸에만. 목록 카드는 흰 바탕 산호 테두리 "참석", 참석한 뒤에는 초록 "참석함 ✓".
 import { useState } from "react";
 import { NoticeButton } from "@/components/shell/OverlayButton";
-import { A, Button, buttonClass, PageHeader, Segmented, toast } from "@/components/ui";
+import { A, Button, buttonClass, PageHeader, toast } from "@/components/ui";
 import {
-  AgeLock, AttendButton, Avatar, GoingBar, IcCal, IcChat, IcPin, IcPlus, IcRoute, IcThumb, IcUmbrella, IcUsers, PREVIEW_STATES, RoomLimit, SanctionBar, TempPill, When,
+  AgeLock, AttendButton, Avatar, GoingBar, IcCal, IcChat, IcPin, IcPlus, IcRoute, IcThumb, IcUmbrella, IcUsers, RoomLimit, SanctionBar, TempPill, When,
   naverDirectionsUrl, runnerOf, type PreviewState,
 } from "@/components/meet/parts";
+import { usePreviewStateParam } from "@/components/meet/preview-state";
 import { LiveAppeal, LiveBirthday, LiveStatus, TempAppeal, liveMeetSource, sanctionInfo, type MeetSource, type WhyLine } from "@/components/meet/live-source";
 import { MeetStatus } from "@/components/meet/MeetStatus";
 import { atLimit, errorText } from "@/lib/live";
@@ -99,7 +100,7 @@ export function MeetBoard() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [created, setCreated] = useState<Meet[]>([]);
-  const [previewState, setState] = useState<PreviewState>("normal");
+  const previewState = usePreviewStateParam();
   const state: PreviewState = src.state ?? previewState;
   const [appealedPreview, setAppealed] = useState(false);
   const appealed = src.live ? Boolean(src.sanction?.appealed) : appealedPreview;
@@ -226,12 +227,7 @@ export function MeetBoard() {
         }
       />
 
-      {live ? <LiveStatus live={live} /> : (
-        <div className="mt-statebar">
-          <span>미리 보기 화면</span>
-          <Segmented label="미리 보기 화면 상태" value={state} onChange={(value) => { setState(value); setAppealed(false); }} options={PREVIEW_STATES} />
-        </div>
-      )}
+      {live && <LiveStatus live={live} />}
       {state === "sanction" && <SanctionBar appealed={appealed} info={live ? sanctionInfo(live) : meetPreview(clock).SANCTION_PREVIEW} onAppeal={() => { if (live) { setAppealOpen(true); return; } setAppealed(true); toast("이의 신청 · 7일 안 결과 알림"); }} />}
       {live && <LiveAppeal live={live} open={appealOpen} onClose={() => setAppealOpen(false)} />}
       {live && <TempAppeal db={live.db} line={tempAppeal?.ledgerId ? { ledgerId: tempAppeal.ledgerId, label: tempAppeal.label, date: tempAppeal.date, applied: tempAppeal.applied } : null} onClose={() => setTempAppeal(null)} onDone={live.refresh} />}

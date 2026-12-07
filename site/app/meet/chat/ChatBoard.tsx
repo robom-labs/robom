@@ -4,12 +4,13 @@
 // 이 화면의 주 버튼은 "보내기" 하나. 다음 정모 띠의 "참석해요"는 흰 바탕 산호 테두리, 참석한 뒤에는 초록 "참석함 ✓".
 import { Fragment, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { NoticeButton, OverlayButton } from "@/components/shell/OverlayButton";
-import { A, Breadcrumb, Modal, Segmented, buttonClass, toast } from "@/components/ui";
+import { A, Breadcrumb, Modal, buttonClass, toast } from "@/components/ui";
 import {
   AttendButton, Avatar, GoingBar, IcBack, IcCal, IcChat, IcCheck, IcClose, IcExit, IcEyeOff, IcFlag, IcHeart, IcInfo, IcLock, IcMap, IcPhone,
-  IcPin, IcPlus, IcReply, IcRoute, IcSearch, IcSmile, IcSend, IcShield, IcThumb, IcUsers, OfficialBadge, PREVIEW_STATES, RoomLimit, SanctionBar, TempPill, When, AgeLock,
+  IcPin, IcPlus, IcReply, IcRoute, IcSearch, IcSmile, IcSend, IcShield, IcThumb, IcUsers, OfficialBadge, RoomLimit, SanctionBar, TempPill, When, AgeLock,
   naverDirectionsUrl, runnerOf, type PreviewState,
 } from "@/components/meet/parts";
+import { usePreviewStateParam } from "@/components/meet/preview-state";
 import {
   PREVIEW_JOINED_MEETS, PREVIEW_JOINED_ROOMS, RECOMMENDED_ROOMS, REPORT_REASONS, ROOM_LIMIT, ROOM_LIMIT_PREMIUM, ROOM_MEMBERS, ROOM_RULES, HOME,
   CREW_CONDITIONS, CREW_OPEN_AT, CREW_RECRUIT_DAYS, RUN_LIMIT, RUN_LIMIT_PREMIUM, findBlocked, meetPlace, meetPreview, whenOf, type ChatItem, type Part, type Room,
@@ -98,7 +99,7 @@ export function ChatBoard() {
   const [crewName, setCrewName] = useState("");
   const [myCrews, setMyCrews] = useState<MyRoom[]>([]);
   const [warn, setWarn] = useState("");
-  const [previewState, setState] = useState<PreviewState>("normal");
+  const previewState = usePreviewStateParam();
   const [appealedPreview, setAppealed] = useState(false);
   const [appealOpen, setAppealOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -765,7 +766,6 @@ export function ChatBoard() {
           <p className="ui-head-meta mc-head-premium"><small>프리미엄 참여 {ROOM_LIMIT_PREMIUM} · 운영 {RUN_LIMIT_PREMIUM}</small></p>
         </div>
         <div className="ui-head-actions">
-          {!live && <span className="mt-statebar mt-statebar--inline"><span>미리 보기 화면</span><Segmented label="미리 보기 화면 상태" value={state} onChange={(value) => { setState(value); setAppealed(false); }} options={PREVIEW_STATES} /></span>}
           <A className={buttonClass({})} href="/meet/"><IcCal size={16} />내 동네 정모</A>
         </div>
       </header>

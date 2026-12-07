@@ -156,16 +156,19 @@ try {
       assert.equal(await page.locator(".mc-pin .mt-att").evaluate((el) => getComputedStyle(el).backgroundColor), "rgb(255, 255, 255)", `${width}: 다음 정모 띠 참석은 테두리`);
       assert.match(await page.locator(".mc-head").innerText(), /톡방 참여 2\/3 · 운영 0\/1/);
       if (width >= 1280) {
-        // 미리 보기 화면 상태: 제재 중이면 입력·들어가기·만들기 막힘, 만 19세 미만이면 잠김.
-        const states = page.locator('[aria-label="미리 보기 화면 상태"]');
-        await states.locator('button:has-text("제재 중")').click();
+        // 미리 보기 화면 상태는 손님 화면에 고르는 칸 없이 주소로만(12/7 결정 A): 제재 중이면 입력·들어가기·만들기 막힘, 만 19세 미만이면 잠김.
+        assert.equal(await page.locator('[aria-label="미리 보기 화면 상태"]').count(), 0, `${width}: 상태 고르기 칸 없음`);
+        assert.doesNotMatch(await page.locator("main").innerText(), /미리 보기 화면/, `${width}: '미리 보기 화면' 글자 없음`);
+        await open(page, "/meet/chat/?state=sanction");
+        await page.waitForSelector(".mc-compose .mt-sanction");
         assert.equal(await page.locator("#mc-input").count(), 0, `${width}: 제재 중 입력 막힘`);
         assert.match(await page.locator(".mc-compose .mt-sanction").innerText(), /글쓰기 3일 정지/);
         assert.equal(await page.locator('.mc-left-head button:has-text("크루방 만들기")').isDisabled(), true);
-        await states.locator('button:has-text("만 19세 미만")').click();
+        await open(page, "/meet/chat/?state=teen");
+        await page.waitForSelector(".mt-lock h2");
         assert.equal(await page.locator(".mt-lock h2").innerText(), "만 19세부터");
         if (width === 1440) await axe(page, "톡방 잠김 1440");
-        await states.locator('button:has-text("보통")').click();
+        await open(page, "/meet/chat/");
       }
 
       // 나쁜 말은 보낼 수 없다.
