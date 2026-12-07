@@ -3,6 +3,7 @@
 // 막대는 진짜 버튼(←→ 로 옮기고 누르면 그달), 올리거나 초점이 가면 말풍선. 달린 날은 코랄 동그라미 한 가지 크기, 헬스는 남색 점, 오늘은 남색 테.
 // 색은 코랄 3단계 + 남색만(파란색 없음). 자료는 예시 러너 피리(미리 보기).
 import { useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { IconChevronLeft, IconChevronRight } from "@/components/icons";
 import { A } from "@/components/ui";
 import { LOG_YEAR_GOAL_KM, WEEKDAYS, clock, logView, toSec, type LogView } from "@/data/log";
 import { usePreviewClock } from "@/lib/use-preview-clock";
@@ -79,7 +80,12 @@ export function YearCard({ onPickRun }: { onPickRun: (id: string) => void }) {
     <section className="ui-card lg-year" aria-labelledby="lg-year-title">
       <div className="lg-year-head">
         <h2 id="lg-year-title">올해 달린 거리</h2>
-        <p><span className="lg-year-y">{LOG_YEAR}</span><span>합계 <b className="num">{Math.round(YEAR_KM).toLocaleString("ko-KR")}</b>km</span></p>
+        <p><span className="lg-year-nav">
+          {/* 해 바꾸기 ‹ 2026 ›(§4-2, 보드 PcHistory): 기록이 있는 해만 누름. 지금 자료는 올해뿐이라 둘 다 꺼 둠(보드와 같게). */}
+          <button type="button" className="lg-year-a" disabled aria-label={`${LOG_YEAR - 1}년 (기록 없음)`} title={`${LOG_YEAR - 1}년 기록 없음`}><IconChevronLeft size={16} /></button>
+          <span className="lg-year-y">{LOG_YEAR}</span>
+          <button type="button" className="lg-year-a" disabled aria-label={`${LOG_YEAR + 1}년 (아직 안 옴)`}><IconChevronRight size={16} /></button>
+        </span><span>합계 <b className="num">{Math.round(YEAR_KM).toLocaleString("ko-KR")}</b>km</span></p>
       </div>
       <div className="lg-bars12" ref={barsRef} role="group" aria-label="달마다 달린 거리">
         {MONTH_GOAL && <div className="lg-goal" style={{ bottom: `calc(var(--lab) + var(--bar) * ${(MONTH_GOAL / MAX_KM).toFixed(4)})` }} aria-hidden="true" />}
