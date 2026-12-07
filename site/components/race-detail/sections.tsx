@@ -3,16 +3,14 @@ import { Fragment, type ReactNode } from "react";
 import { IconCalendar, IconClock, IconExternal, IconInfo, IconList, IconMap, IconMe, IconPhone, IconPin, IconRoute, IconStar } from "@/components/icons";
 import { OverlayButton } from "@/components/shell";
 import { A, DistanceChip, SectionTitle } from "@/components/ui";
-import { totalClimb, type RaceCourse } from "@/data/race-detail-courses";
+import { totalClimb, venueOf, type RaceCourse } from "@/data/race-detail-courses";
 import { ORGANIZER_CHECK_NOTE, type Race } from "@/data/races";
 import { formatDay } from "@/lib/dates";
 import { getRaceWeather, RACE_WEATHER_CREDIT } from "@/lib/weather/race-weather";
 import { SUPPORT_EMAIL } from "@/lib/site";
 import { kmOf } from "./pace";
 import type { LiveRace } from "./live";
-import { RaceNaverMap } from "./RaceNaverMap";
-import { RaceCourseExplorer } from "./RaceCourseExplorer";
-import { KoreaMap } from "@/components/KoreaMap";
+import { RaceCourseExplorer, type VenueSpot } from "./RaceCourseExplorer";
 
 /** "08:00" → "오전 8시", "13:30" → "오후 1시 30분" */
 export function startText(time: string) {
@@ -92,25 +90,18 @@ export function KeyFacts({ race, course, asOf }: { race: Race; course: RaceCours
 }
 
 // ── L1 코스: 종목 버튼 · 코스 지도(네이버 지도 위 선) · 구간 · 출처(RaceCourseExplorer, MASTER_PLAN §15-23) ──
+// 선이 없는 종목도 같은 틀(같은 크기 지도에 출발·도착 장소 핀). 장소 좌표는 data/race-venues.json(확인한 것),
+// 없으면 시·군·구 자리 + 네이버 주소 찾기(장소 이름).
 export function CourseSection({ race, live, courses, pinLat, pinLng, exact }: { race: Race; live: LiveRace; courses: readonly RaceCourse[]; pinLat: number; pinLng: number; exact: boolean }) {
   const longest = courses[0] ?? null;
-  const startMap = (
-    <>
-      <div className="rd-start-map">
-        <RaceNaverMap
-          mode="start"
-          center={{ lat: pinLat, lng: pinLng }}
-          venueQuery={race.venue ? `${placeOf(race)} ${race.venue}` : null}
-          venueName={race.venue}
-          placeLabel={exact ? placeOf(race) : race.sido}
-          label={`${race.venue ?? placeOf(race)} 출발 장소 지도`}
-          fallback={<KoreaMap pins={[{ id: race.id, lat: pinLat, lng: pinLng, label: placeOf(race), caption: race.city ?? race.sido }]} selectedId={race.id} sido={race.sido} fit="pins" label={`${placeOf(race)} 출발 장소 지도`} />}
-        />
-        <p className="rd-start-label"><span>출발 장소</span><b>{race.venue ?? "장소 공개 전"}</b><small>{placeOf(race)}</small></p>
-      </div>
-      {!courses.length && <p className="ui-meta rd-course-later">오르막 그래프 · 급수대: 코스 선 준비 뒤</p>}
-    </>
-  );
+  const known = venueOf(race.id);
+  const rough = { name: race.venue, lat: pinLat, lng: pinLng, exact: false, query: race.venue ? `${placeOf(race)} ${race.venue}` : null, placeLabel: exact ? placeOf(race) : race.sido, checked: null };
+  const venue: VenueSpot = {
+    ...(known?.name != null && known.lat != null && known.lng != null ? { name: known.name, lat: known.lat, lng: known.lng, exact: true, query: null, placeLabel: placeOf(race), checked: known.checked } : rough),
+    url: known?.url ?? race.officialUrl,
+    reason: known?.reason ?? null,
+    events: known?.events ?? {},
+  };
   return (
     <section className="ui-card rd-card rd-course" aria-labelledby="rd-course-t">
       <SectionTitle id="rd-course-t" action={longest ? <span className="rd-head-meta">{longest.edition} 대회 기준</span> : <Tbd>코스 공개 전</Tbd>}>코스</SectionTitle>
@@ -121,7 +112,7 @@ export function CourseSection({ race, live, courses, pinLat, pinLng, exact }: { 
         distances={race.distances}
         courses={courses}
         live={live}
-        startMap={startMap}
+        venue={venue}
       />
     </section>
   );
