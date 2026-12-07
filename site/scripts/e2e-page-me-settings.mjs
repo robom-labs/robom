@@ -6,6 +6,7 @@ import { mkdir, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { chromium, webkit } from "playwright";
 import { startStaticServer } from "./serve-static.mjs";
+import { pinPreviewDay } from "./e2e-preview-day.mjs";
 
 const port = Number(process.env.E2E_PORT ?? 4197);
 const baseUrl = (process.env.BASE_URL || `http://127.0.0.1:${port}`).replace(/\/$/, "");
@@ -38,6 +39,7 @@ function watchErrors(page) {
 const server = process.env.BASE_URL ? null : await startStaticServer({ port });
 const browserType = process.env.BROWSER === "webkit" ? webkit : chromium;
 const browser = await browserType.launch(process.env.PW_EXECUTABLE_PATH ? { executablePath: process.env.PW_EXECUTABLE_PATH } : {});
+pinPreviewDay(browser);
 if (shotDir) await mkdir(shotDir, { recursive: true });
 
 try {

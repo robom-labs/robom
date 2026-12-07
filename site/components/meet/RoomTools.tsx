@@ -343,10 +343,10 @@ export function ReportActionModal({ target, onClose, db, onDone }: { target: { i
 }
 
 // ── 미리 보기 자료(손님 · 예시 러너 피리가 방장인 "합정 새벽 크루") ──
-// 시각은 미리 보기 속 "오늘"(12월 5일) 기준으로 고정 — 서버 렌더와 브라우저가 같은 글자를 그리게(지금 시각을 쓰지 않음).
+// 시각은 이야기 날짜(12월 5일 밤) 기준으로 고정하고 미리 보기 시계의 offset(날수)만큼 민다 — 지금 시각을 쓰지 않음.
 const PREVIEW_NOW = Date.parse("2026-12-05T12:00:00Z");
-export function previewBans(): RoomBan[] {
-  const now = PREVIEW_NOW;
+export function previewBans(offsetDays = 0): RoomBan[] {
+  const now = PREVIEW_NOW + offsetDays * 86_400_000;
   const iso = (days: number) => new Date(now - days * 86_400_000).toISOString();
   return [
     { userId: "pv-1", nickname: "러닝마켓", reason: "ad", bannedBy: "피리", bannedByRole: "leader", createdAt: iso(1), liftedAt: null, liftedBy: null },
@@ -354,8 +354,8 @@ export function previewBans(): RoomBan[] {
     { userId: "pv-3", nickname: "늦잠러너", reason: "rule_violation", bannedBy: "피리", bannedByRole: "leader", createdAt: iso(16), liftedAt: iso(5), liftedBy: "피리" },
   ];
 }
-export function previewLog(leader: string, me: string): RoomActionLine[] {
-  const now = PREVIEW_NOW;
+export function previewLog(leader: string, me: string, offsetDays = 0): RoomActionLine[] {
+  const now = PREVIEW_NOW + offsetDays * 86_400_000;
   const iso = (hours: number) => new Date(now - hours * 3_600_000).toISOString();
   const line = (id: string, action: string, actor: string, role: string, target: string | null, hours: number, extra: Partial<RoomActionLine> = {}): RoomActionLine =>
     ({ id, action, actorNickname: actor, actorRole: role, targetNickname: target, reason: null, detail: null, createdAt: iso(hours), reportable: actor !== me, reported: false, ...extra });

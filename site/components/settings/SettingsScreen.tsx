@@ -2,6 +2,7 @@
 // 설정(24판 PcSettings·Settings·DeviceConnect, LAYOUT_MAP §13). 틀 D: 왼쪽 목차(자주 쓰는 순, 처음은 알림) + 오른쪽 내용.
 // 태블릿은 목차가 위 가로 탭, 휴대폰은 목차 화면 → 누르면 내용 화면. 주소 끝(#connect 등)으로 칸을 바로 열 수 있다.
 // 웹에서 진짜로 바뀌는 것은 "표시"(이 브라우저에 저장)와 날씨 동네뿐이다. 나머지는 예시 러너의 상태를 보여 주고, 바꾸기는 앱(QR)으로 넘긴다.
+import { StoryDate } from "@/components/ui/StoryDate";
 import { useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { SITE_VERSION } from "@/app/app-data";
 import { AppLink, OverlayButton } from "@/components/shell/OverlayButton";
@@ -111,7 +112,7 @@ function DisplayPreview({ prefs }: { prefs: DisplayPrefs }) {
   const coach = DISPLAY_OPTIONS.coach.options.find((option) => option.value === prefs.coach)!.label;
   return (
     <figure className="st-pv" aria-label="표시 미리 보기">
-      <figcaption><span className="ui-chip">미리 보기</span>11월 20일 금 {start} · 10K 기록 측정</figcaption>
+      <figcaption><span className="ui-chip">미리 보기</span><StoryDate iso="2026-11-20" format="mdw" /> {start} · 10K 기록 측정</figcaption>
       <div className="st-pv-nums">
         <span><b className="num">{dist}</b>{mile ? "mi" : "km"}</span>
         <span><b className="num">52:10</b>시간</span>
@@ -214,7 +215,7 @@ export function SettingsScreen() {
                 </svg>
                 <div className="st-merged-t">
                   <b>템포런 35분</b>
-                  <small>12월 3일 오후 7:12 · 망원한강공원</small>
+                  <small><StoryDate iso="2026-12-03" /> 오후 7:12 · 망원한강공원</small>
                   <p className="st-merged-n"><span><b className="num">6.21</b>km</span><span><b className="num">35:02</b></span><span><b className="num">5:39</b>/km</span><span><b className="num">156</b>심박</span></p>
                   <p className="st-merged-src"><span><i style={{ background: "var(--blue)" }} />갤럭시 워치 · 거리·심박·시간</span><span><i style={{ background: "var(--coral)" }} />로봄 · 달린 길·구간·목표 페이스</span></p>
                   <A className="st-link" href="/log/">기록 보기<IconChevronRight size={15} /></A>

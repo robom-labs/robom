@@ -2,6 +2,7 @@
 // 기록(24판 PcHistory·History, LAYOUT_MAP §2). 틀 B: 머리줄(목록·분석) → 이번 달 요약 + 1년 히트맵 → 거르기 줄 → 기록 표 2/3 + 고른 기록 칸 1/3.
 // 자료는 예시 러너 피리(미리 보기). 코랄 주 버튼은 고른 기록 칸의 "자세히 보기" 하나뿐이다.
 /* eslint-disable @next/next/no-img-element -- 빌드 때 만든 고정 크기 QR SVG 라 이미지 런타임이 필요 없다. */
+import { usePreviewClock } from "@/lib/use-preview-clock";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { IconChevronDown, IconChevronRight, IconClose, IconDownload, IconSortArrow } from "@/components/icons";
 import { Connections } from "@/components/log/Connections";
@@ -11,7 +12,7 @@ import { YearCard } from "@/components/log/YearCard";
 import { OverlayButton } from "@/components/shell";
 import { A, Chip, Segmented, buttonClass, toast } from "@/components/ui";
 import {
-  LOG_ENTRIES, LOG_SUMMARY, LOG_SYNC, TODAY_DAY, WEEKDAYS, clock, dateLabel, dayOf, monthDayOf, routeOf, shortDate, splitsOf, toSec, weekdayOf,
+  LOG_ENTRIES, LOG_SYNC, TODAY_DAY, clock, dayOf, logView, routeOf, splitsOf, toSec, weekdayOf, type LogView,
   type GymEntry, type LogEntry, type RunEntry,
 } from "@/data/log";
 import { INSTALL_QR_SRC } from "@/lib/site";
@@ -27,7 +28,8 @@ const DEFAULT_FILTERS: Filters = { kind: "전체", dist: "전체", per: "최근 
 const FILTER_GROUPS: { label: string; key: keyof Filters; options: string[] }[] = [
   { label: "종류", key: "kind", options: ["전체", "러닝", "헬스"] },
   { label: "거리", key: "dist", options: ["전체", "5km 아래", "5~10km", "10km 이상"] },
-  { label: "기간", key: "per", options: ["최근 5주", "12월", "11월"] },
+  // 기간: 최근 5주 · 이번 달 · 지난달(달 이름은 미리 보기 시계로 민 달, 화면에서 채운다)
+  { label: "기간", key: "per", options: ["최근 5주", "이번 달", "지난달"] },
   { label: "기기", key: "dev", options: ["전체", "워치", "로봄"] },
 ];
 const SORT_NAMES: Record<SortKey, string> = { date: "날짜", name: "이름", km: "거리", time: "시간", pace: "페이스", hr: "심박", el: "고도" };
@@ -46,10 +48,14 @@ function sortValue(e: LogEntry, key: SortKey): number | string | null {
   if (key === "hr") return e.hr;
   return e.elev;
 }
-function passes(e: LogEntry, f: Filters) {
+/** 기간 칸 글자: "이번 달" → "12월", "지난달" → "11월"(민 달). */
+const perLabel = (L: LogView, option: string) => (option === "이번 달" ? `${L.summary.month.m}월` : option === "지난달" ? `${L.summary.prev.m}월` : option);
+function passes(L: LogView, e: LogEntry, f: Filters) {
   if (f.kind !== "전체" && (f.kind === "러닝") !== isRun(e)) return false;
-  if (f.per === "12월" && !e.date.startsWith("2026-12")) return false;
-  if (f.per === "11월" && !e.date.startsWith("2026-11")) return false;
+  // 달은 민 날짜로 본다(이야기 날짜 12/3 은 12/7 에 보면 12/4).
+  const month = L.monthKeyOf(e.date);
+  if (f.per === "이번 달" && month !== L.monthKey) return false;
+  if (f.per === "지난달" && month !== L.prevMonthKey) return false;
   if (f.dist !== "전체") {
     if (!isRun(e)) return false;
     if (f.dist === "5km 아래" && !(e.km < 5)) return false;
@@ -89,6 +95,8 @@ export function SourceIcons({ src }: { src: RunEntry["src"] | "gym" }) {
 export const SRC_TEXT: Record<RunEntry["src"], string> = { merged: "갤럭시 워치 + 로봄", watch: "갤럭시 워치 · 헬스 커넥트", robom: "로봄 · 갤럭시 S24" };
 
 export function LogScreen() {
+  // 날짜 글자·이번 달·올해는 미리 보기 하나의 시계(lib/preview-clock)로 민 값. 주 묶음은 이야기 주(플랜 주) 그대로.
+  const L = logView(usePreviewClock());
   const hash = useSyncExternalStore(subscribeHash, readHash, () => "");
   const tab: Tab = hash === "#analysis" ? "stats" : "list";
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
@@ -99,7 +107,7 @@ export function LogScreen() {
   const sheetRef = useRef<HTMLDialogElement>(null);
 
   const rows = useMemo(() => {
-    const list = LOG_ENTRIES.filter((e) => passes(e, filters));
+    const list = LOG_ENTRIES.filter((e) => passes(L, e, filters));
     return [...list].sort((a, b) => {
       const x = sortValue(a, sort.key);
       const y = sortValue(b, sort.key);
@@ -109,7 +117,7 @@ export function LogScreen() {
       const c = typeof x === "string" ? x.localeCompare(String(y), "ko") : x - (y as number);
       return (sort.dir === "asc" ? c : -c) || order(b) - order(a);
     });
-  }, [filters, sort]);
+  }, [L, filters, sort]);
   const filtered = (Object.keys(DEFAULT_FILTERS) as (keyof Filters)[]).some((key) => filters[key] !== DEFAULT_FILTERS[key]);
   const selected = rows.find((e) => e.id === sel) ?? rows[0] ?? null;
   const shown = more ? rows : rows.slice(0, LIMIT);
@@ -141,14 +149,14 @@ export function LogScreen() {
     const inWeek = rows.filter((e) => mondayOf(e) === monday);
     const runs = inWeek.filter(isRun);
     const gyms = inWeek.length - runs.length;
-    const [am, ad] = monthDayOf(monday);
-    const [bm, bd] = monthDayOf(monday + 6);
+    const [am, ad] = L.monthDayOf(monday);
+    const [bm, bd] = L.monthDayOf(monday + 6);
     const parts = [];
     if (runs.length) parts.push(`러닝 ${runs.length}회 · ${runs.reduce((s, r) => s + r.km, 0).toFixed(1)}km`);
     if (gyms) parts.push(`헬스 ${gyms}회`);
     return { name: WEEK_NAMES[(THIS_MONDAY - monday) / 7] ?? "", range: `${am}.${ad} – ${bm}.${bd}`, sum: parts.join(" · ") };
   };
-  const s = LOG_SUMMARY;
+  const s = L.summary;
   return (
     <div className="lg">
       <header className="ui-head lg-head">
@@ -163,17 +171,17 @@ export function LogScreen() {
       </header>
 
       {/* T2 이번 달 요약 */}
-      <section className="ui-card lg-top" aria-label="12월 요약">
+      <section className="ui-card lg-top" aria-label={`${s.month.m}월 요약`}>
         <dl className="lg-stats">
-          <div><dt>12월 거리</dt><dd><b className="num">{s.month.km.toFixed(1)}</b><small>km</small></dd><dd className="lg-stat-cmp">11월 {s.prev.km.toFixed(1)}km</dd></div>
-          <div><dt>12월 달린 횟수</dt><dd><b className="num">{s.month.runs}</b><small>회</small></dd><dd className="lg-stat-cmp">헬스 {s.month.gyms}회 · {s.month.time}</dd></div>
-          <div><dt>12월 평균 페이스</dt><dd><b className="num">{s.month.pace}</b><small>/km</small></dd><dd className="lg-stat-cmp">11월 {s.prev.pace}</dd></div>
-          <div><dt>2026 누적</dt><dd><b className="num">{Math.round(s.year.km).toLocaleString("ko-KR")}</b><small>km</small></dd><dd className="lg-stat-cmp">{s.year.runs}회 · {s.year.hours}시간</dd></div>
+          <div><dt>{s.month.m}월 거리</dt><dd><b className="num">{s.month.km.toFixed(1)}</b><small>km</small></dd><dd className="lg-stat-cmp">{s.prev.m}월 {s.prev.km.toFixed(1)}km</dd></div>
+          <div><dt>{s.month.m}월 달린 횟수</dt><dd><b className="num">{s.month.runs}</b><small>회</small></dd><dd className="lg-stat-cmp">헬스 {s.month.gyms}회 · {s.month.time}</dd></div>
+          <div><dt>{s.month.m}월 평균 페이스</dt><dd><b className="num">{s.month.pace}</b><small>/km</small></dd><dd className="lg-stat-cmp">{s.prev.m}월 {s.prev.pace}</dd></div>
+          <div><dt>{s.year.year} 누적</dt><dd><b className="num">{Math.round(s.year.km).toLocaleString("ko-KR")}</b><small>km</small></dd><dd className="lg-stat-cmp">{s.year.runs}회 · {s.year.hours}시간</dd></div>
         </dl>
       </section>
 
       {/* T3 올해 달린 거리: 12달 막대 + 고른 달 달력(24판 §40) */}
-      <YearCard onPickRun={(id) => { if (tab === "stats") setTabHash("list"); setFilters(DEFAULT_FILTERS); setMore(true); pick(id); }} />
+      <YearCard key={`${L.frame.year}-${L.summary.month.m}`} onPickRun={(id) => { if (tab === "stats") setTabHash("list"); setFilters(DEFAULT_FILTERS); setMore(true); pick(id); }} />
 
       {tab === "stats" ? <LogAnalysis selectedId={selected && isRun(selected) ? selected.id : "r1"} onSelect={(id) => setSel(id)} /> : (
         <>
@@ -183,7 +191,7 @@ export function LogScreen() {
               <div key={group.key} className="lg-fgroup" role="group" aria-label={group.label}>
                 <span aria-hidden="true">{group.label}</span>
                 <div className="ui-seg">
-                  {group.options.map((option) => <button key={option} type="button" aria-pressed={filters[group.key] === option} onClick={() => setFilter(group.key, option)}>{option}</button>)}
+                  {group.options.map((option) => <button key={option} type="button" aria-pressed={filters[group.key] === option} onClick={() => setFilter(group.key, option)}>{perLabel(L, option)}</button>)}
                 </div>
               </div>
             ))}
@@ -227,7 +235,7 @@ export function LogScreen() {
                           const on = selected?.id === e.id;
                           return (
                             <tr key={e.id} data-click aria-current={on ? "true" : undefined} onClick={() => pick(e.id)}>
-                              <td className="c-date"><b className="num">{shortDate(e.date)}</b> <small>{WEEKDAYS[weekdayOf(dayOf(e.date))]}</small></td>
+                              <td className="c-date"><b className="num">{L.shortDate(e.date)}</b> <small>{L.weekdayName(dayOf(e.date))}</small></td>
                               <td className="c-name">
                                 <button type="button" className="lg-rowbtn" aria-pressed={on} onClick={(event) => { event.stopPropagation(); pick(e.id); }}>
                                   <i className="lg-dot" data-t={run ? e.type : "gym"} aria-hidden="true" />{e.name}
@@ -260,7 +268,7 @@ export function LogScreen() {
                       return (
                         <li key={`c${e.id}`}>
                           <button type="button" className="lg-card" onClick={() => pick(e.id)} aria-haspopup="dialog">
-                            <span className="lg-card-day" data-run={run || undefined}><small>{WEEKDAYS[weekdayOf(day)]}</small><b className="num">{monthDayOf(day)[1]}</b></span>
+                            <span className="lg-card-day" data-run={run || undefined}><small>{L.weekdayName(day)}</small><b className="num">{L.monthDayOf(day)[1]}</b></span>
                             <span className="lg-card-main">
                               <b>{e.name}{run && e.best && <Chip tone="gold">최고 기록</Chip>}</b>
                               <span className="lg-card-src"><SourceIcons src={run ? e.src : "gym"} />{run ? (e.src === "merged" ? "워치 + 로봄" : e.src === "watch" ? "갤럭시 워치" : "로봄") : "로봄"}</span>
@@ -304,7 +312,7 @@ export function LogScreen() {
         {sheet && selected && (
           <>
             <div className="lg-sheet-head">
-              <h2 id="lg-sheet-title">{shortDate(selected.date)} {selected.name}</h2>
+              <h2 id="lg-sheet-title">{L.shortDate(selected.date)} {selected.name}</h2>
               <button type="button" className="ui-modal-close" onClick={() => setSheet(false)} aria-label="닫기" title="닫기"><IconClose size={20} /></button>
             </div>
             <Pane entry={selected} inSheet />
@@ -317,6 +325,7 @@ export function LogScreen() {
 
 /** 고른 기록 미리 보기(R1). 넓은 화면은 오른쪽 칸, 좁은 화면은 시트 안. */
 function Pane({ entry, inSheet = false }: { entry: LogEntry; inSheet?: boolean }) {
+  const L = logView(usePreviewClock());
   if (entry.kind === "gym") return <GymPane entry={entry} inSheet={inSheet} />;
   const r = entry;
   const splits = splitsOf(r);
@@ -334,7 +343,7 @@ function Pane({ entry, inSheet = false }: { entry: LogEntry; inSheet?: boolean }
         <span className="lg-place"><i aria-hidden="true" />{r.place}</span>
       </div>
       <div className="lg-pane-body">
-        <p className="ui-meta">{dateLabel(day)} · {r.start}</p>
+        <p className="ui-meta">{L.dateLabel(day)} · {r.start}</p>
         <h3 className="lg-pane-title">{r.name}{r.plan && <Chip tone="green">계획대로</Chip>}{r.best && <Chip tone="gold">최고 기록</Chip>}</h3>
         <p className="lg-pane-km"><b className="num">{r.km.toFixed(2)}</b><small>km</small></p>
         <dl className="lg-pane-3">
@@ -365,13 +374,14 @@ function Pane({ entry, inSheet = false }: { entry: LogEntry; inSheet?: boolean }
 }
 
 function GymPane({ entry, inSheet }: { entry: GymEntry; inSheet: boolean }) {
+  const L = logView(usePreviewClock());
   const day = dayOf(entry.date);
   const Wrap = inSheet ? "div" : "section";
   return (
     <Wrap className={inSheet ? "lg-pane lg-pane--sheet" : "ui-card lg-pane lg-pane--gym"} aria-label={inSheet ? undefined : "고른 기록"}>
       <div className="lg-pane-body">
         <span className="lg-gym-ic" aria-hidden="true"><IconGym size={26} /></span>
-        <p className="ui-meta">{dateLabel(day)} · {entry.start}</p>
+        <p className="ui-meta">{L.dateLabel(day)} · {entry.start}</p>
         <h3 className="lg-pane-title">{entry.name}</h3>
         <p className="ui-meta">{entry.program}</p>
         <p className="lg-pane-km"><b className="num">{entry.minutes}</b><small>분</small></p>

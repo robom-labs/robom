@@ -8,6 +8,7 @@ import { readFile } from "node:fs/promises";
 import { chromium } from "playwright";
 import { startStaticServer } from "./serve-static.mjs";
 import { stubKmaWeather } from "./e2e-weather-stub.mjs";
+import { pinPreviewDay } from "./e2e-preview-day.mjs";
 
 const externalBase = process.env.BASE_URL;
 const port = Number(process.env.E2E_LIVE_PORT ?? 4197);
@@ -134,6 +135,7 @@ const calls = (page, name) => page.evaluate((fn) => window.__liveCalls.filter((c
 
 const server = externalBase ? null : await startStaticServer({ port });
 const browser = await chromium.launch(process.env.PW_EXECUTABLE_PATH ? { executablePath: process.env.PW_EXECUTABLE_PATH } : {});
+pinPreviewDay(browser);
 
 async function withMember(width, height, run, seed = {}) {
   const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: "reduce" });

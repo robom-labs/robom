@@ -5,12 +5,14 @@ import assert from "node:assert/strict";
 import { chromium, webkit } from "playwright";
 import { startStaticServer } from "./serve-static.mjs";
 import { stubKmaWeather } from "./e2e-weather-stub.mjs";
+import { pinPreviewDay } from "./e2e-preview-day.mjs";
 
 const port = Number(process.env.E2E_HASH_PORT ?? 4198);
 const baseUrl = (process.env.BASE_URL || `http://127.0.0.1:${port}`).replace(/\/$/, "");
 const server = process.env.BASE_URL ? null : await startStaticServer({ port });
 const browserType = process.env.BROWSER === "webkit" ? webkit : chromium;
 const browser = await browserType.launch(process.env.PW_EXECUTABLE_PATH ? { executablePath: process.env.PW_EXECUTABLE_PATH } : {});
+pinPreviewDay(browser);
 
 async function hydrated(page) {
   await page.waitForFunction(() => { const link = document.querySelector("a[href]"); return Boolean(link) && Object.keys(link).some((key) => key.startsWith("__react")); });

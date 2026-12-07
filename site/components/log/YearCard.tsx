@@ -2,44 +2,56 @@
 // "올해 달린 거리"(24판 §40, MASTER_PLAN §4-2, 조사 R6): 12달 막대 + 고른 달 달력 + 그달 요약. 한 해 네모 격자(53주×7일)를 대신한다.
 // 막대는 진짜 버튼(←→ 로 옮기고 누르면 그달), 올리거나 초점이 가면 말풍선. 달린 날은 코랄 동그라미 한 가지 크기, 헬스는 남색 점, 오늘은 남색 테.
 // 색은 코랄 3단계 + 남색만(파란색 없음). 자료는 예시 러너 피리(미리 보기).
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { A } from "@/components/ui";
-import { DAILY_GYM, DAILY_KM, LOG_ENTRIES, LOG_YEAR, LOG_YEAR_GOAL_KM, TODAY_DAY, WEEKDAYS, clock, dayOf, monthDayOf, toSec, weekdayOf, type RunEntry } from "@/data/log";
+import { LOG_YEAR_GOAL_KM, WEEKDAYS, clock, logView, toSec, type LogView } from "@/data/log";
+import { usePreviewClock } from "@/lib/use-preview-clock";
 
-const CUM = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334, 365];
-const TODAY_MONTH = monthDayOf(TODAY_DAY)[0];
 /** 월 목표: 올해 목표 거리 ÷ 12(목표가 있을 때만 점선). */
 const MONTH_GOAL: number | null = LOG_YEAR_GOAL_KM ? Math.round(LOG_YEAR_GOAL_KM / 12) : null;
-const RUNS = LOG_ENTRIES.filter((e): e is RunEntry => e.kind === "run");
-
 type Month = { m: number; km: number; runs: number; gyms: number; sec: number; future: boolean };
-const MONTHS: Month[] = Array.from({ length: 12 }, (_, i) => {
-  const a = CUM[i];
-  const b = Math.min(CUM[i + 1], TODAY_DAY + 1);
-  const days = a <= TODAY_DAY ? DAILY_KM.slice(a, b) : [];
-  const timed = RUNS.filter((r) => monthDayOf(dayOf(r.date))[0] === i + 1);
-  const km = days.reduce((s, v) => s + v, 0);
-  return { m: i + 1, km, runs: days.filter((v) => v > 0).length, gyms: DAILY_GYM.slice(a, b).split("").filter((c) => c === "1").length, sec: timed.length === days.filter((v) => v > 0).length ? timed.reduce((s, r) => s + toSec(r.time), 0) : 0, future: a > TODAY_DAY };
-});
-const YEAR_KM = MONTHS.reduce((s, m) => s + m.km, 0);
-const MAX_KM = Math.max(...MONTHS.map((m) => m.km), MONTH_GOAL ?? 0);
 const kmText = (km: number) => km.toFixed(1);
-const tipOf = (m: Month) => [`${m.m}월`, `${kmText(m.km)}km`, `${m.runs}회`, m.sec && m.km ? `평균 ${clock(m.sec / m.km)}/km` : "", m.gyms ? `헬스 ${m.gyms}회` : ""].filter(Boolean).join(" · ");
 
-function compareText(m: Month) {
-  if (m.m === 1) return null;
-  const prev = MONTHS[m.m - 2];
-  if (m.m === TODAY_MONTH) {
-    // 이번 달: 지난달 같은 날까지와 견준다.
-    const upto = TODAY_DAY - CUM[m.m - 1];
-    const before = DAILY_KM.slice(CUM[m.m - 2], CUM[m.m - 2] + upto + 1).reduce((s, v) => s + v, 0);
-    const diff = m.km - before;
-    return { label: "지난달 같은 때보다", diff };
+/** 그날의 한 해(진짜 오늘의 해, 미리 보기 시계로 민 기록 — data/log 의 logView). */
+function yearModel(L: LogView) {
+  const { cum: CUM, dayOf, monthDayOf, weekdayOf } = L.frame;
+  const TODAY_DAY = L.todayDay;
+  const DAILY_KM = L.daily;
+  const DAILY_GYM = L.dailyGym;
+  const LOG_YEAR = L.frame.year;
+  const TODAY_MONTH = monthDayOf(TODAY_DAY)[0];
+  const RUNS = L.runs;
+
+  const MONTHS: Month[] = Array.from({ length: 12 }, (_, i) => {
+    const a = CUM[i];
+    const b = Math.min(CUM[i + 1], TODAY_DAY + 1);
+    const days = a <= TODAY_DAY ? DAILY_KM.slice(a, b) : [];
+    const timed = RUNS.filter((r) => monthDayOf(dayOf(r.date))[0] === i + 1);
+    const km = days.reduce((s, v) => s + v, 0);
+    return { m: i + 1, km, runs: days.filter((v) => v > 0).length, gyms: DAILY_GYM.slice(a, b).split("").filter((c) => c === "1").length, sec: timed.length === days.filter((v) => v > 0).length ? timed.reduce((s, r) => s + toSec(r.time), 0) : 0, future: a > TODAY_DAY };
+  });
+  const YEAR_KM = MONTHS.reduce((s, m) => s + m.km, 0);
+  const MAX_KM = Math.max(...MONTHS.map((m) => m.km), MONTH_GOAL ?? 0);
+  const tipOf = (m: Month) => [`${m.m}월`, `${kmText(m.km)}km`, `${m.runs}회`, m.sec && m.km ? `평균 ${clock(m.sec / m.km)}/km` : "", m.gyms ? `헬스 ${m.gyms}회` : ""].filter(Boolean).join(" · ");
+
+  function compareText(m: Month) {
+    if (m.m === 1) return null;
+    const prev = MONTHS[m.m - 2];
+    if (m.m === TODAY_MONTH) {
+      // 이번 달: 지난달 같은 날까지와 견준다.
+      const upto = TODAY_DAY - CUM[m.m - 1];
+      const before = DAILY_KM.slice(CUM[m.m - 2], CUM[m.m - 2] + upto + 1).reduce((s, v) => s + v, 0);
+      const diff = m.km - before;
+      return { label: "지난달 같은 때보다", diff };
+    }
+    return { label: `${prev.m}월보다`, diff: m.km - prev.km };
   }
-  return { label: `${prev.m}월보다`, diff: m.km - prev.km };
+  return { CUM, dayOf, monthDayOf, weekdayOf, TODAY_DAY, DAILY_KM, DAILY_GYM, LOG_YEAR, TODAY_MONTH, RUNS, MONTHS, YEAR_KM, MAX_KM, tipOf, compareText };
 }
 
 export function YearCard({ onPickRun }: { onPickRun: (id: string) => void }) {
+  const L = logView(usePreviewClock());
+  const { CUM, dayOf, weekdayOf, TODAY_DAY, DAILY_KM, DAILY_GYM, LOG_YEAR, TODAY_MONTH, RUNS, MONTHS, YEAR_KM, MAX_KM, tipOf, compareText } = useMemo(() => yearModel(L), [L]);
   const [month, setMonth] = useState(TODAY_MONTH);
   const barsRef = useRef<HTMLDivElement>(null);
   const sel = MONTHS[month - 1];

@@ -7,6 +7,7 @@ import { chromium, webkit } from "playwright";
 import { startStaticServer } from "./serve-static.mjs";
 import { stubKmaWeather } from "./e2e-weather-stub.mjs";
 import { logRoutes } from "./site-routes.mjs";
+import { pinPreviewDay } from "./e2e-preview-day.mjs";
 
 const browserType = process.env.BROWSER === "webkit" ? webkit : chromium;
 const externalBase = process.env.BASE_URL;
@@ -47,6 +48,7 @@ async function open(page, path) {
 
 const server = externalBase ? null : await startStaticServer({ port });
 const browser = await browserType.launch(process.env.PW_EXECUTABLE_PATH ? { executablePath: process.env.PW_EXECUTABLE_PATH } : {});
+pinPreviewDay(browser);
 try {
   for (const [width, height] of viewports) {
     const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: "reduce" });

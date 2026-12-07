@@ -16,8 +16,9 @@ import { getRace } from "@/data/races";
 import { distanceKm, isNation, sidoByName, type Region } from "@/data/regions";
 import { RegionPick } from "@/components/region/RegionPick";
 import { weekday } from "@/lib/dates";
-import { PREVIEW_DAY, PREVIEW_TODAY, shortDayLabel } from "@/lib/preview-clock";
-import { PREVIEW_RACE_LEFT, PREVIEW_SEASON, PREVIEW_WEEK, PREVIEW_WEEK_RUNS } from "@/lib/preview-story";
+import { PREVIEW_ANCHOR, dowOf, shortDayLabel } from "@/lib/preview-clock";
+import { PREVIEW_WEEK, PREVIEW_WEEK_RUNS, previewRaceLeft, previewSeason, previewYear } from "@/lib/preview-story";
+import { usePreviewClock } from "@/lib/use-preview-clock";
 import { useRegion } from "@/lib/region-store";
 import type { ScoredHour } from "@/lib/score";
 import { INSTALL_QR_SRC, PREMIUM_EVENT_CHIP } from "@/lib/site";
@@ -36,7 +37,8 @@ import { RAIN_POP_LINE, rainIntensity, rainShort, rainWindow } from "@/lib/weath
 const DAY_MS = 86_400_000;
 const isoPlus = (iso: string, days: number) => new Date(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) + days * DAY_MS).toISOString().slice(0, 10);
 const md = (iso: string) => `${+iso.slice(5, 7)}.${+iso.slice(8, 10)}`;
-const WEEK = ["월", "화", "수", "목", "금", "토", "일"] as const;
+/** 이번 주 7칸의 요일 이름(첫 칸 날짜부터). */
+const weekNames = (start: string) => Array.from({ length: 7 }, (_, index) => weekday(isoPlus(start, index)));
 const PREVIEW_NOTE = "미리 보기 · 새 앱에서 내 기록으로";
 // 폰 폭이면 24시간 띠 시각 글자를 줄인다(ScoreBand narrow).
 const PHONE = "(max-width: 767px)";
@@ -104,9 +106,11 @@ export function TodayScreen() {
   const best = top?.ranks[0] ?? null;
   const kind = view ? skyKind(view.now) : "wait";
 
-  // 예시 러너의 이번 주: 미리 보기 하나의 시계(lib/preview-clock)에 맞춰 놓는다. 날씨만 진짜 오늘.
-  const dow = PREVIEW_DAY.dow;
-  const monday = isoPlus(PREVIEW_TODAY, -dow);
+  // 예시 러너의 이번 주: 미리 보기 하나의 시계(lib/preview-clock). 칸 번호는 이야기(12/6, 이야기 속 월요일부터 7칸, 오늘 = 마지막 칸)대로,
+  // 날짜·요일 글자는 진짜 오늘에 맞춰 민다(오늘이 12/7 월요일이면 첫 칸은 12/1 화).
+  const pc = usePreviewClock();
+  const dow = dowOf(PREVIEW_ANCHOR);
+  const monday = pc.at(isoPlus(PREVIEW_ANCHOR, -dow));
   const todays = sessionsOf(previewRunner.plan2.thisWeek[dow]).list;
   const main = todays[0];
   const indoor = Boolean(rain?.wet && rain.soon && main.run);
@@ -213,7 +217,7 @@ export function TodayScreen() {
             <>
               <Workout session={session} indoor={indoor} original={main} extra={todays.slice(1)} best={best && !top?.tomorrow ? best : null} body={body} setBody={setBody} />
               <WeekPlan monday={monday} dow={dow} />
-              <WeekSummary dow={dow} />
+              <WeekSummary monday={monday} dow={dow} />
             </>
           )}
         </div>
@@ -246,10 +250,11 @@ function verdict(now: ScoredHour, rain: { wet: boolean; head: string }, best: Ru
 function Workout({ session, indoor, original, extra, best, body, setBody }: { session: Session; indoor: boolean; original: Session; extra: Session[]; best: Run | null; body: string | null; setBody: (value: string | null) => void }) {
   const rest = session.kind === "rest";
   const total = session.segs.reduce((sum, seg) => sum + seg.min, 0) || 1;
+  const pc = usePreviewClock();
   return (
     <section className="td-work" data-indoor={indoor || undefined} aria-labelledby="td-work-title">
       <div className="td-work-chips">
-        <span className="on">오늘 · {shortDayLabel(PREVIEW_TODAY)}</span>
+        <span className="on">오늘 · {shortDayLabel(pc.today)}</span>
         <span>{previewRunner.plan.name} · {previewRunner.plan.week}주차</span>
         {indoor ? <span className="wet"><UtilIcon name="rain" size={14} />비 · 실내로 바꿈</span> : best && best.avg >= 70 && <span className="best">{rangeLabel(best.a, best.b)} <b className="num">{best.avg}</b>점</span>}
       </div>
@@ -287,7 +292,9 @@ function Workout({ session, indoor, original, extra, best, body, setBody }: { se
 function WeekPlan({ monday, dow }: { monday: string; dow: number }) {
   const race = getRace(previewRunner.myRace.raceId);
   const mine = previewRunner.myRace;
-  const left = PREVIEW_RACE_LEFT;
+  // 대회 날짜는 진짜 날짜라 D-day 는 진짜 오늘에서 센다(12/6 D-91, 12/7 D-90 …, 지나면 끝남).
+  const left = previewRaceLeft(usePreviewClock());
+  const names = weekNames(monday);
   const weeks = [
     { label: "이번 주", sub: `${previewRunner.plan.week}주차`, codes: previewRunner.plan2.thisWeek, start: monday },
     { label: "다음 주", sub: `${previewRunner.plan.week + 1}주차\n가볍게`, codes: previewRunner.plan2.nextWeek, start: isoPlus(monday, 7) },
@@ -304,7 +311,7 @@ function WeekPlan({ monday, dow }: { monday: string; dow: number }) {
       <div className="td-cal" role="table" aria-label="이번 주와 다음 주 플랜">
         <div className="td-cal-row td-cal-head" role="row">
           <span role="columnheader"><span className="sr-only">주</span></span>
-          {WEEK.map((name, index) => <span key={name} role="columnheader" data-today={index === dow || undefined}>{name} <b>{+isoPlus(monday, index).slice(8, 10)}</b></span>)}
+          {names.map((name, index) => <span key={name} role="columnheader" data-today={index === dow || undefined}>{name} <b>{+isoPlus(monday, index).slice(8, 10)}</b></span>)}
         </div>
         {weeks.map((week, wi) => (
           <div key={week.label} className="td-cal-row" role="row" data-next={wi === 1 || undefined}>
@@ -347,7 +354,8 @@ function WeekPlan({ monday, dow }: { monday: string; dow: number }) {
 }
 
 // ── L3 이번 주 요약 ──
-function WeekSummary({ dow }: { dow: number }) {
+function WeekSummary({ monday, dow }: { monday: string; dow: number }) {
+  const names = weekNames(monday);
   const per = previewRunner.plan2.thisWeek.map((code) => sessionsOf(code).list.filter((item) => item.run));
   const km = per.map((list) => list.reduce((sum, item) => sum + (item.km ?? 0), 0));
   const doneRuns = PREVIEW_WEEK.runsDone;
@@ -370,9 +378,9 @@ function WeekSummary({ dow }: { dow: number }) {
       </dl>
       <div className="td-bars" role="img" aria-label={`이번 주 요일별 거리. 지금까지 ${doneKm.toFixed(1)}km`}>
         {km.map((value, index) => (
-          <span key={WEEK[index]} data-state={index < dow ? "done" : index === dow ? "today" : "plan"}>
+          <span key={names[index]} data-state={index < dow ? "done" : index === dow ? "today" : "plan"}>
             <i style={{ height: `${value ? Math.max(10, (value / max) * 100) : 4}%` }} data-zero={!value || undefined} />
-            <small>{WEEK[index]}</small>
+            <small>{names[index]}</small>
           </span>
         ))}
       </div>
@@ -466,10 +474,14 @@ function WeatherDetail({ days, nowHour, focus, source, todayIso, note }: { days:
 // ── R3 곧 받을 것 ──
 function Upcoming() {
   const p = previewRunner;
+  const pc = usePreviewClock();
+  // 올해·시즌 거리는 진짜 달력(올해 1월 1일부터, 겨울 시즌 12/1~2/28)에 민 이야기 기록을 더한 값(lib/preview-story).
+  const year = previewYear(pc);
+  const season = previewSeason(pc);
   const rows = [
-    { key: "year", badge: <span className="td-badge">1,300</span>, title: "올해 1,300km", left: `${p.year.goalKm - p.year.km}`, unit: "km 남음", now: p.year.km, goal: p.year.goalKm, foot: `${p.year.km.toLocaleString("ko-KR")} / ${p.year.goalKm.toLocaleString("ko-KR")}km` },
+    { key: "year", badge: <span className="td-badge">{year.goalKm.toLocaleString("ko-KR")}</span>, title: `올해 ${year.goalKm.toLocaleString("ko-KR")}km`, left: year.reached ? "" : `${Math.round(year.left)}`, unit: year.reached ? "달성" : "km 남음", now: Math.min(year.km, year.goalKm), goal: year.goalKm, foot: `${Math.round(year.km).toLocaleString("ko-KR")} / ${year.goalKm.toLocaleString("ko-KR")}km` },
     { key: "level", badge: <span className="td-badge lv">Lv.{p.level + 1}</span>, title: "다음 레벨", left: `${p.xp.next - p.xp.now}`, unit: "XP 남음", now: p.xp.now, goal: p.xp.next, foot: `${p.xp.now.toLocaleString("ko-KR")} / ${p.xp.next.toLocaleString("ko-KR")} XP` },
-    { key: "season", badge: <span className="td-badge ss">{PREVIEW_SEASON.name}</span>, title: `${PREVIEW_SEASON.name} 시즌 ${PREVIEW_SEASON.goalKm}km`, left: (PREVIEW_SEASON.goalKm - PREVIEW_SEASON.km).toFixed(1), unit: "km 남음", now: PREVIEW_SEASON.km, goal: PREVIEW_SEASON.goalKm, foot: `${PREVIEW_SEASON.km.toFixed(1)} / ${PREVIEW_SEASON.goalKm}km` },
+    { key: "season", badge: <span className="td-badge ss">{season.name}</span>, title: `${season.name} 시즌 ${season.goalKm}km`, left: season.reached ? "" : season.left.toFixed(1), unit: season.reached ? "달성" : season.ended ? "km 남기고 끝남" : "km 남음", now: Math.min(season.km, season.goalKm), goal: season.goalKm, foot: `${season.km.toFixed(1)} / ${season.goalKm}km` },
   ];
   return (
     <section className="ui-card td-next" aria-labelledby="td-next-title">

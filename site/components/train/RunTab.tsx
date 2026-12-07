@@ -6,7 +6,8 @@ import { IconChevronDown, IconClock, IconClose, IconFilter, IconLock, IconPhone,
 import { AppLink, NoticeButton, OverlayButton } from "@/components/shell";
 import { A, buttonClass, Segmented, toast } from "@/components/ui";
 import { PREVIEW_WEEK_RUNS } from "@/lib/preview-story";
-import { previewRunner } from "@/data/preview-runner";
+import { usePreviewClock } from "@/lib/use-preview-clock";
+import { previewRunner, previewWeek } from "@/data/preview-runner";
 import { useMemberView } from "@/components/auth/member";
 import { compose, minutesLabel } from "@/data/train-compose";
 import {
@@ -86,12 +87,14 @@ function TodayStrip() {
   const session = previewRunner.plan.todaySession;
   const long = workoutById("long-run")!;
   const comp = compose(long, session.minutes);
-  const week = previewRunner.week;
-  const [, month, date] = previewRunner.today.date.split("-").map(Number);
+  // 날짜·요일은 미리 보기 하나의 시계(lib/preview-clock)로 진짜 오늘에 맞춘다.
+  const clock = usePreviewClock();
+  const week = previewWeek(clock);
+  const { month, day: date, weekday } = clock.day;
   return (
     <section className="tr-today" aria-labelledby="tr-today-title">
       <div className="tr-today-main">
-        <p className="tr-today-kick"><span className="tr-today-chip"><i aria-hidden="true" />오늘 · {month}월 {date}일 {previewRunner.today.weekday}</span><span>{previewRunner.plan.name} · {previewRunner.plan.week}주차</span></p>
+        <p className="tr-today-kick"><span className="tr-today-chip"><i aria-hidden="true" />오늘 · {month}월 {date}일 {weekday}</span><span>{previewRunner.plan.name} · {previewRunner.plan.week}주차</span></p>
         <h2 id="tr-today-title" className="tr-today-title">{session.name} {session.minutes}분</h2>
         <p className="tr-today-pace">편하게 <b className="num">{session.pace}</b>/km · 약 <b className="num">{comp.km.toFixed(1)}</b>km</p>
         <PlanBar comp={comp} />

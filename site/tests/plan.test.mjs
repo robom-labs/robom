@@ -94,14 +94,15 @@ test("/plan 은 위 띠·10주 달력·주간 거리·고른 날·자동 조정�
 
 test("미리 보기 속 플랜 이야기는 예시 러너 자료와 같다", async () => {
   const runner = await readFile(new URL("../data/preview-runner.ts", import.meta.url), "utf8");
-  for (const text of ['name: "10K 50분 깨기"', "week: 4", "weeks: 10", 'goal: "1:55:00"', 'date: "2027-03-07"', "date: PREVIEW_TODAY"]) assert.ok(runner.includes(text), text);
-  // QA 1: 미리 보기의 오늘은 lib/preview-clock 하나(12월 6일 일요일). 플랜·예시 러너·기록이 모두 그 값을 읽는다.
+  for (const text of ['name: "10K 50분 깨기"', "week: 4", "weeks: 10", 'goal: "1:55:00"', 'date: "2027-03-07"', "storyDate: PREVIEW_ANCHOR"]) assert.ok(runner.includes(text), text);
+  // QA 1: 미리 보기의 오늘은 lib/preview-clock 하나. 이야기는 12월 6일 일요일(PREVIEW_ANCHOR)로 적고, 화면은 진짜 오늘로 민다
+  // (어느 날의 값인지는 tests/preview-clock.test.mjs 가 날짜를 넣어 본다). 플랜·예시 러너·기록이 모두 그 값을 읽는다.
   const clock = await readFile(new URL("../lib/preview-clock.ts", import.meta.url), "utf8");
-  assert.match(clock, /PREVIEW_TODAY = "2026-12-06"/);
+  assert.match(clock, /PREVIEW_ANCHOR = "2026-12-06"/);
   const plan = await readFile(new URL("../data/plan.ts", import.meta.url), "utf8");
-  assert.match(plan, /PLAN_TODAY = PREVIEW_TODAY/);
+  assert.match(plan, /PLAN_TODAY = PREVIEW_ANCHOR/);
   const log = await readFile(new URL("../data/log.ts", import.meta.url), "utf8");
-  assert.match(log, /LOG_TODAY = PREVIEW_TODAY/);
+  assert.match(log, /LOG_TODAY = PREVIEW_ANCHOR/);
   assert.match(plan, /PLAN_NOW_WEEK = previewRunner\.plan\.week/);
 });
 

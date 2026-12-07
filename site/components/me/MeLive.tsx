@@ -2,21 +2,30 @@
 // 내 정보에서 브라우저에서 움직이는 작은 칸들: 곧 받을 것(배지 고르기), 내 목표·시즌의 D-day(진짜 오늘 기준), 누적 2026년/전체 바꾸기.
 import { useState } from "react";
 import { A, DistanceChip } from "@/components/ui";
+import { NoticeButton } from "@/components/shell/OverlayButton";
 import { IconChevronRight } from "@/components/icons";
-import { badgeById, meGoal, meLevel, meProfile, meSeason, meStreak, meTotals, meYear, hms, paceOf, type TotalsKey } from "@/data/me-preview";
+import { badgeById, meGoal, meLevel, meProfile, meStory, meStreak, hms, paceOf } from "@/data/me-preview";
 import { previewRunner } from "@/data/preview-runner";
 import { formatDay } from "@/lib/dates";
-import { previewDaysUntil } from "@/lib/preview-clock";
 import { PREVIEW_WEEK } from "@/lib/preview-story";
+import { usePreviewClock } from "@/lib/use-preview-clock";
 import { BadgeArt } from "./BadgeArt";
 import { selectBadge } from "./badge-store";
 import { MyGoals } from "./MyGoals";
 
 const n = (value: number) => value.toLocaleString("ko-KR");
 
-/** 내 정보는 미리 보기 피리의 이야기라 D-day 도 미리 보기 하나의 시계(lib/preview-clock)를 쓴다. */
+/** 그날의 내 정보 값(배지·올해·누적·시즌) — 미리 보기 하나의 시계(lib/preview-clock)로 민 값. */
+export const useMeStory = () => meStory(usePreviewClock());
+
+/** 받은 배지 수(시즌·새해 배지는 날짜에 따라 늘 수 있다). */
+export function BadgesGot() {
+  return <>{useMeStory().badgesGot}</>;
+}
+
+/** D-day: 대회·시즌 끝 같은 진짜 날짜를 미리 보기 시계의 오늘(진짜 오늘)에서 센다. */
 export function DDay({ date }: { date: string }) {
-  const left = previewDaysUntil(date);
+  const left = usePreviewClock().daysUntil(date);
   if (left < 0) return <span className="me-dd">끝남</span>;
   return <span className="me-dd">{left === 0 ? "D-DAY" : <>D-<b className="num">{left}</b></>}</span>;
 }
@@ -36,12 +45,14 @@ export function RepBadges() {
 // ── L1 곧 받을 것 ──
 export function NextUp() {
   const xpLeft = meLevel.xp.next - meLevel.xp.now;
-  const yearLeft = meYear.goalKm - 1284;
-  const seasonLeft = (meSeason.goalKm - meSeason.km).toFixed(1);
+  const me = useMeStory();
+  const year = me.badges.find((badge) => badge.id === "y_1300")!;
+  const winter = me.badges.find((badge) => badge.id === "z_winter")!;
+  const meSeason = me.season;
   const items = [
     { key: "level", mark: <span className="me-nx-lv num">{meLevel.level + 1}</span>, cap: "다음 레벨", title: `Lv.${meLevel.level + 1}`, left: `${n(xpLeft)} XP 남음`, pct: (meLevel.xp.now / meLevel.xp.next) * 100, foot: `다음 레벨까지 ${meLevel.toNextKm}km`, href: "#me-level-road" },
-    { key: "y_1300", mark: <span className="me-nx-ic" aria-hidden="true">1.3K</span>, cap: "가장 가까운 배지", title: "올해 1,300km", left: `${yearLeft}km 남음`, pct: (1284 / 1300) * 100, foot: "1,284 / 1,300km", badge: "y_1300" },
-    { key: "z_winter", mark: <span className="me-nx-ic me-nx-ic--season" aria-hidden="true">200</span>, cap: "시즌 목표", title: "겨울 200km", left: `${seasonLeft}km 남음`, pct: (meSeason.km / meSeason.goalKm) * 100, foot: `${meSeason.km} / ${meSeason.goalKm}km · 2월 28일까지`, badge: "z_winter" },
+    { key: "y_1300", mark: <span className="me-nx-ic" aria-hidden="true">1.3K</span>, cap: "가장 가까운 배지", title: "올해 1,300km", left: year.date ? "받음" : year.progress!.left, pct: Math.min(100, (me.yearKm / 1300) * 100), foot: `${Math.round(me.yearKm).toLocaleString("ko-KR")} / 1,300km`, badge: "y_1300" },
+    { key: "z_winter", mark: <span className="me-nx-ic me-nx-ic--season" aria-hidden="true">200</span>, cap: "시즌 목표", title: "겨울 200km", left: winter.date ? "받음" : winter.progress!.left, pct: Math.min(100, (meSeason.km / meSeason.goalKm) * 100), foot: `${meSeason.km} / ${meSeason.goalKm}km · ${meSeason.ended ? "시즌 끝남" : "2월 28일까지"}`, badge: "z_winter" },
   ];
   return (
     <section className="me-next" aria-labelledby="me-next-title">
@@ -123,13 +134,13 @@ export function GoalCard() {
 
 // ── R1 시즌 ──
 export function SeasonCard() {
-  const s = meSeason;
+  const s = useMeStory().season;
   return (
     <section className="ui-card me-season" aria-labelledby="me-season-title">
       <div className="me-card-hd"><h2 className="ui-card-title" id="me-season-title">{s.name}</h2><DDay date={s.end} /></div>
       <p className="ui-meta">{s.range} · {s.goalKm}km 달리면 보상</p>
       <div className="row-between me-season-km"><span>달린 만큼</span><span><b className="num">{s.km}</b> / {s.goalKm}km</span></div>
-      <div className="me-bar me-bar--blue"><i style={{ width: `${Math.max(3, (s.km / s.goalKm) * 100)}%` }} /></div>
+      <div className="me-bar me-bar--blue"><i style={{ width: `${Math.min(100, Math.max(3, (s.km / s.goalKm) * 100))}%` }} /></div>
       <p className="me-season-cond"><span>조건 · {s.condition}</span><span className="ui-chip ui-chip--green">충족</span></p>
       <h3 className="me-sub">시즌 보상</h3>
       <ul className="me-season-rw">
@@ -150,15 +161,18 @@ export function SeasonCard() {
 
 // ── L4b 누적·연속 주 ──
 export function TotalsCard() {
-  const [key, setKey] = useState<TotalsKey>("2026년");
-  const t = meTotals[key];
+  const totals = useMeStory().totals;
+  const keys = Object.keys(totals);
+  const [all, setAll] = useState(false);
+  const key = all ? "전체" : keys.find((item) => item !== "전체")!;
+  const t = totals[key];
   const st = meStreak;
   return (
     <section className="ui-card me-totals" aria-labelledby="me-totals-title">
       <div className="me-card-hd">
         <h2 className="ui-card-title" id="me-totals-title">누적·연속 주</h2>
         <div className="ui-seg" role="group" aria-label="누적 기간">
-          {(Object.keys(meTotals) as TotalsKey[]).map((item) => <button key={item} type="button" aria-pressed={item === key} onClick={() => setKey(item)}>{item}</button>)}
+          {keys.map((item) => <button key={item} type="button" aria-pressed={item === key} onClick={() => setAll(item === "전체")}>{item}</button>)}
         </div>
       </div>
       <dl className="me-tot">
@@ -182,6 +196,32 @@ export function TotalsCard() {
           ))}
         </div>
       </div>
+    </section>
+  );
+}
+
+/** 올해 결산(1월 1일 ~ 어제): 해가 바뀌면 새해부터 다시 센다(meStory). */
+export function YearCard() {
+  const meYear = useMeStory().year;
+  return (
+    <section className="ui-card ui-card--dark me-year" aria-labelledby="me-year-title">
+      <svg className="me-year-art" viewBox="0 0 400 140" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <path d="M0 140 V96 L30 96 L30 70 L52 70 L52 88 L80 88 L80 52 L96 44 L112 52 L112 92 L140 92 L140 76 L170 76 L170 98 L210 98 L210 60 L236 60 L236 84 L262 84 L262 40 L282 40 L282 90 L318 90 L318 70 L346 70 L346 100 L400 100 V140 Z" fill="#fff" fillOpacity=".05" />
+        <path d="M0 118 C80 104 140 128 210 112 S330 98 400 108" fill="none" stroke="#f35f46" strokeOpacity=".55" strokeWidth="3" strokeLinecap="round" />
+      </svg>
+      <div className="me-card-hd">
+        <div>
+          <p className="me-year-cap">1월 1일 ~ 오늘</p>
+          <h2 className="ui-card-title" id="me-year-title">{meYear.year} 올해 결산</h2>
+        </div>
+        <NoticeButton className="ui-btn ui-btn--light ui-btn--sm" message="공유 카드 · 앱에서">공유 카드 만들기</NoticeButton>
+      </div>
+      <p className="me-year-big"><b className="num">{meYear.km}</b><span>km</span><em>{meYear.compare}</em></p>
+      <dl className="me-year-3">
+        <div><dt>시간</dt><dd><b className="num">{meYear.hours}</b>시간</dd></div>
+        <div><dt>러닝</dt><dd><b className="num">{meYear.runs}</b>회</dd></div>
+        <div><dt>가장 많이</dt><dd><b>{meYear.top.place}</b> {meYear.top.times}번</dd></div>
+      </dl>
     </section>
   );
 }

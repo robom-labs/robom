@@ -6,6 +6,7 @@ import { readFile } from "node:fs/promises";
 import { chromium, webkit } from "playwright";
 import { startStaticServer } from "./serve-static.mjs";
 import { stubKmaWeather } from "./e2e-weather-stub.mjs";
+import { pinPreviewDay } from "./e2e-preview-day.mjs";
 
 const browserType = process.env.BROWSER === "webkit" ? webkit : chromium;
 const externalBase = process.env.BASE_URL;
@@ -31,6 +32,7 @@ const toastText = (page) => page.waitForFunction(() => document.querySelector(".
 
 const server = externalBase ? null : await startStaticServer({ port });
 const browser = await browserType.launch(process.env.PW_EXECUTABLE_PATH ? { executablePath: process.env.PW_EXECUTABLE_PATH } : {});
+pinPreviewDay(browser);
 
 try {
   for (const [width, height] of [[390, 844], [834, 1112], [1440, 1000]]) {
