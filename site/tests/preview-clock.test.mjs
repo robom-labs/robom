@@ -73,25 +73,51 @@ test("어느 날 보아도 오늘은 롱런 90분 날이고 이번 주 숫자는
   assert.deepEqual(plan.previewAnswers(previewClock("2026-12-07")).weekdays, [0, 2, 4, 6]);
 });
 
-test("대회 맞춤 플랜은 10K 플랜 다음 월요일부터 대회 날까지 — 날이 갈수록 주가 줄고, 6주 아래면 안내, 대회 뒤엔 끝남", () => {
-  const first = plan.racePlanFor(previewClock());
-  assert.equal(first.start, "2027-01-18");
-  assert.equal(first.weeks, 7);
-  assert.ok(first.plan, "12/6: 7주 플랜");
-  assert.equal(first.plan.weeks.length, 7);
-  assert.equal(first.plan.end, RACE);
-  const next = plan.racePlanFor(previewClock("2026-12-07"));
-  assert.equal(next.start, "2027-01-25");
-  assert.equal(next.weeks, 6);
-  assert.ok(next.plan, "12/7: 6주 플랜");
-  const late = plan.racePlanFor(previewClock("2026-12-31"));
-  assert.equal(late.plan, null);
-  assert.equal(late.short, true);
-  assert.equal(late.ended, false);
-  for (const day of ["2027-03-06", "2027-03-07"]) assert.equal(plan.racePlanFor(previewClock(day)).ended, false, day);
-  const after = plan.racePlanFor(previewClock("2027-03-08"));
+test("대회 맞춤 플랜은 대회 날까지 늘 있다: 10K 뒤 6주 이상이면 그 플랜, 아니면 '지금 바꾸면 N주 하프 플랜'(1~5주는 짧은 플랜)", () => {
+  const at = (day) => plan.racePlanFor(previewClock(day));
+  const check = (prep, day) => {
+    assert.ok(prep.plan, `${day}: 플랜 있음`);
+    assert.equal(prep.plan.weeks.length, prep.weeks, day);
+    assert.equal(prep.plan.end, RACE, `${day}: 대회 날까지`);
+    assert.equal(prep.plan.start, prep.start, day);
+    assert.equal(prep.plan.weeks[0].start, prep.start, day);
+    assert.ok(prep.plan.weeks.at(-1).start <= RACE, `${day}: 마지막 주는 대회 주`);
+    assert.ok(prep.plan.weeks.every((week) => week.km > 0 && week.key), day);
+    // 마지막 주(대회 주)는 줄이기, 가장 많은 주보다 가볍다.
+    assert.equal(prep.plan.weeks.at(-1).phase, "taper", day);
+    assert.ok(prep.weeks === 1 || prep.plan.weeks.at(-1).km < Math.max(...prep.plan.weeks.map((week) => week.km)), day);
+  };
+  // 12/6: 10K 플랜(1/17 끝) 다음 월요일 1/18부터 7주.
+  const first = at("2026-12-06");
+  check(first, "12/6");
+  assert.deepEqual([first.mode, first.start, first.weeks, first.label], ["after10k", "2027-01-18", 7, "10K 플랜 뒤 7주"]);
+  // 12/14: 10K 플랜 뒤로는 5주뿐 → 오는 월요일(12/21)부터 11주.
+  const dec14 = at("2026-12-14");
+  check(dec14, "12/14");
+  assert.deepEqual([dec14.mode, dec14.start, dec14.weeks, dec14.label], ["now", "2026-12-21", 11, "지금 바꾸면 11주 하프 플랜"]);
+  // 1/20(수): 1/25부터 6주(맞춤 플랜 만들기와 같은 플랜).
+  const jan20 = at("2027-01-20");
+  check(jan20, "1/20");
+  assert.deepEqual([jan20.mode, jan20.start, jan20.weeks, jan20.label], ["now", "2027-01-25", 6, "지금 바꾸면 6주 하프 플랜"]);
+  // 2/20(토): 2/22부터 2주 — 날 세우기·줄이기 짧은 플랜.
+  const feb20 = at("2027-02-20");
+  check(feb20, "2/20");
+  assert.deepEqual([feb20.mode, feb20.start, feb20.weeks, feb20.label], ["now", "2027-02-22", 2, "지금 바꾸면 2주 하프 플랜"]);
+  assert.deepEqual(feb20.plan.weeks.map((week) => week.phase), ["taper", "taper"]);
+  // 3/6(토, D-1): 대회 주(3/1 월)부터 1주.
+  const mar6 = at("2027-03-06");
+  check(mar6, "3/6");
+  assert.deepEqual([mar6.mode, mar6.start, mar6.weeks, mar6.label], ["now", "2027-03-01", 1, "지금 바꾸면 1주 하프 플랜"]);
+  // 12/7 은 아직 10K 뒤 6주, 대회 날도 플랜(대회 주), 대회 뒤엔 끝남.
+  assert.deepEqual([at("2026-12-07").mode, at("2026-12-07").weeks], ["after10k", 6]);
+  check(at("2027-03-07"), "3/7");
+  const after = at("2027-03-08");
   assert.equal(after.ended, true);
   assert.equal(after.plan, null);
+  // 날마다 12/6 ~ 3/7 늘 플랜이 있다.
+  for (let offset = 0; offset <= 91; offset += 1) check(plan.racePlanFor(previewClock(new Date(Date.UTC(2026, 11, 6 + offset)).toISOString().slice(0, 10))), `+${offset}`);
+  // 10K 플랜 화면은 그대로(오늘 = 4주차 마지막 날).
+  assert.equal(plan.planDate(previewClock("2027-02-20"), plan.PLAN_NOW_WEEK, plan.PLAN_TODAY_DAY), "2027-02-20");
 });
 
 test("겨울 시즌(12/1~2/28)·올해 거리는 진짜 달력에 민 기록을 더한다: 시즌 동안 늘기만 하고, 끝나면 2/28까지로 자른다", () => {
@@ -212,17 +238,31 @@ test("내 정보: 12/6 은 적어 둔 배지·결산 그대로, 날이 가면 �
   assert.equal(Object.keys(spring.totals)[0], "2027년");
 });
 
-test("분석(워치·건강) 자료도 같은 날수만큼 민다 — 내 대회 날짜만 진짜 날짜 그대로", async () => {
-  const { insightsPreview, insightsPreviewFor } = await import("../data/insights-preview.ts");
+test("분석(워치·건강) 자료도 같은 시계: 오늘이 같고 내 대회 D-day 가 다른 화면과 같다", async () => {
+  const { insightsPreview, insightsPreviewFor, INSIGHTS_TODAY } = await import("../data/insights-preview.ts");
   const { buildInsights } = await import("../lib/insights/build.ts");
+  const { daysBetween } = await import("../lib/insights/stats.ts");
+  assert.equal(INSIGHTS_TODAY, PREVIEW_ANCHOR);
   assert.equal(insightsPreviewFor(0), insightsPreview);
+  for (const day of [...DAYS, "2027-01-10"]) {
+    const clock = previewClock(day);
+    const src = insightsPreviewFor(clock.offset);
+    assert.equal(src.today, clock.today, day);
+    assert.equal(src.goal.date, RACE, day);
+    const ins = buildInsights(src);
+    // 분석 화면의 D-day(AnalysisCards: daysBetween(ins.today, goal.date))와 오늘·플랜·내 정보의 D-day 가 같다.
+    assert.equal(daysBetween(ins.today, src.goal.date), story.previewRaceLeft(clock), day);
+  }
   const mon = insightsPreviewFor(previewClock("2026-12-07").offset);
-  assert.equal(mon.today, "2026-12-06");
-  assert.equal(mon.goal.date, RACE);
   assert.equal(mon.runs.length, insightsPreview.runs.length);
   assert.equal(mon.runs.at(-1).date, previewClock("2026-12-07").at(insightsPreview.runs.at(-1).date));
-  assert.equal(mon.devices[0].lastSync, "2026-12-06T14:00:00+09:00");
+  assert.equal(mon.devices[0].lastSync, "2026-12-07T14:00:00+09:00");
   assert.deepEqual(mon.results.map((r) => r.date), ["2026-09-13", "2026-10-19", "2026-11-21"]);
-  const late = insightsPreviewFor(previewClock("2027-01-10").offset);
-  assert.ok(buildInsights(late), "해를 넘겨 민 자료로도 분석을 만든다");
+});
+
+test("훈련 라이브러리의 저장한 날(\"9/26\")은 미리 보기 오늘(12/6 이후)보다 앞이다", async () => {
+  const source = await (await import("node:fs/promises")).readFile(new URL("../data/train-library.ts", import.meta.url), "utf8");
+  const days = [...source.matchAll(/last: "(\d+)\/(\d+)"/g)].map(([, m, d]) => `2026-${m.padStart(2, "0")}-${d.padStart(2, "0")}`);
+  assert.ok(days.length > 0);
+  for (const day of days) assert.ok(day < PREVIEW_ANCHOR, `${day} 는 저장한 지난날`);
 });

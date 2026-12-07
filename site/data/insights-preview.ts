@@ -1,4 +1,4 @@
-// 워치·건강 자료 분석(MASTER_PLAN §17)의 미리 보기 자료: 예시 러너 피리의 최근 12주(9월 14일 주 ~ 12월 5일).
+// 워치·건강 자료 분석(MASTER_PLAN §17)의 미리 보기 자료: 예시 러너 피리의 최근 12주(9월 14일 주 ~ 12월 6일 오늘).
 // 진짜 회원 자료가 아니다. 숫자는 기록 미리 보기(data/log.ts)와 같은 이야기에서 만든다:
 // 날마다 달린 거리(DAILY_KM)와 최근 기록(LOG_RUNS) 그대로, 10K 52:10(11월 20일), 첫 하프 2:08:30(10월 18일), 주 약 28km.
 // 기기: 갤럭시 워치 · 삼성 헬스를 헬스 커넥트로(출시 때 범위, research-v24/R7). 그래서 워치 기록은 거리·시간·심박·VO2max만 있고
@@ -7,11 +7,12 @@
 // 로그인한 사람은 s4-live 의 자료 층이 같은 모양(InsightsSource)을 채운다.
 import { DAILY_KM, LOG_RUNS, SHOES, dayOf, getRunDetail, splitsOf, toSec, type RunEntry, type RunType } from "./log";
 import { previewRunner } from "./preview-runner";
-import { isoPlus } from "../lib/preview-clock";
+import { PREVIEW_ANCHOR, isoPlus } from "../lib/preview-clock";
 import type { DailyHealth, DeviceKind, InsightsSource, RunKind, RunMetrics } from "@/lib/insights/types";
 import { dayNumber, isoOfDay, weekdayIndex } from "@/lib/insights/stats";
 
-export const INSIGHTS_TODAY = "2026-12-05";
+/** 분석의 오늘 = 미리 보기 하나의 시계의 오늘(이야기 날짜 12/6, 화면은 insightsPreviewFor 로 민다). D-day 가 다른 화면과 같다. */
+export const INSIGHTS_TODAY = PREVIEW_ANCHOR;
 const RUN_FROM = "2026-09-14";
 const DAY_FROM = "2026-09-07";
 
@@ -102,7 +103,7 @@ function buildRuns(): RunMetrics[] {
   return out;
 }
 
-/** 하루 자료: 수면(분)·잠잘 때 심박·VO2max(워치로 달린 날만)·산소포화도·체중. 오늘(12월 5일)은 잠이 짧아 준비도 "보통". */
+/** 하루 자료: 수면(분)·잠잘 때 심박·VO2max(워치로 달린 날만)·산소포화도·체중. 오늘(12월 6일)은 잠이 짧아 준비도 "보통". */
 function buildDays(runs: readonly RunMetrics[]): DailyHealth[] {
   const watchDays = new Set(runs.filter((r) => r.device === "galaxy").map((r) => r.date));
   const out: DailyHealth[] = [];
@@ -146,7 +147,7 @@ export const insightsPreview: InsightsSource = {
   ],
   goal: { raceId: previewRunner.myRace.raceId, name: previewRunner.myRace.name, label: previewRunner.myRace.distance, meters: 21097.5, date: previewRunner.myRace.date, goalSec: toSec(previewRunner.myRace.goal) },
   devices: [
-    { kind: "galaxy", state: "connected", lastSync: "2026-12-05T14:00:00+09:00", model: "갤럭시 워치" },
+    { kind: "galaxy", state: "connected", lastSync: "2026-12-06T14:00:00+09:00", model: "갤럭시 워치" },
     { kind: "garmin", state: "off", lastSync: null, model: null },
     { kind: "apple", state: "off", lastSync: null, model: null },
   ],
