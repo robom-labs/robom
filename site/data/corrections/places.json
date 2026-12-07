@@ -1,0 +1,51 @@
+[
+ {
+  "id": "masan-marine-park",
+  "field": "lat",
+  "current": 35.2,
+  "correct": 35.186,
+  "source_url": "https://nominatim.openstreetmap.org/search?q=3.15해양누리공원&format=json"
+ },
+ {
+  "id": "masan-marine-park",
+  "field": "lng",
+  "current": 128.575,
+  "correct": 128.564,
+  "source_url": "https://nominatim.openstreetmap.org/search?q=3.15해양누리공원&format=json"
+ },
+ {
+  "id": "wonju-stadium",
+  "field": "lng",
+  "current": 127.93,
+  "correct": 127.943,
+  "source_url": "https://en.wikipedia.org/wiki/Wonju_Stadium"
+ },
+ {
+  "id": "nammaeji",
+  "field": "lat",
+  "current": 35.82,
+  "correct": 35.828,
+  "source_url": "https://nominatim.openstreetmap.org/search?q=남매지&format=json"
+ },
+ {
+  "id": "nammaeji",
+  "field": "lng",
+  "current": 128.735,
+  "correct": 128.745,
+  "source_url": "https://nominatim.openstreetmap.org/search?q=남매지&format=json"
+ },
+ {
+  "id": "seonam-lake",
+  "field": "lat",
+  "current": 35.509,
+  "correct": 35.517,
+  "source_url": "https://ko.wikipedia.org/wiki/선암호수공원"
+ },
+ {
+  "id": "seonam-lake",
+  "field": "lng",
+  "current": 129.322,
+  "correct": 129.327,
+  "source_url": "https://ko.wikipedia.org/wiki/선암호수공원"
+ }
+]

@@ -1,0 +1,48 @@
+/* 로봄 디자인 토큰 (PC_BRIEF §3). 색·그림자·둥글기는 여기 값만 쓴다. */
+:root {
+  color-scheme: light;
+  --bg: #fff9f5;
+  --card: #fff;
+  --line: #f1e6de;
+  --line-2: #efe6df;
+  --line-soft: #f4ece6;
+  --hover: #fffaf7;
+  --navy: #1d3047;
+  --sub: #5c6b80;
+  /* 꾸밈·자리표시용. 읽어야 하는 글에는 쓰지 않는다(대비 부족). */
+  --faint: #9aa7b8;
+  --coral: #f35f46;
+  --coral-strong: #d93d22;
+  /* 연한 산호색 바탕 위 글자용(대비 AA). */
+  --coral-ink: #c2321a;
+  --coral-tint: #fff0ec;
+  --coral-hover: #fff6f1;
+  --gold: #ffb21a;
+  --green: #1fbf75;
+  --green-tint: #dcf6e7;
+  --green-ink: #0a6a3c;
+  --blue: #5b8dff;
+  --blue-ink: #2c5bd6;
+  --dark-1: #13243a;
+  --dark-2: #0f1a2b;
+  --dark-sub: #9fb0c8;
+  --d-5k: #1fbf75; --d-5k-ink: #0a6a3c;
+  --d-10k: #5b8dff; --d-10k-ink: #2c5bd6;
+  --d-half: #8b5cf6; --d-half-ink: #6a3fd0;
+  --d-full: #f35f46; --d-full-ink: #c2321a;
+  --d-trail: #a0703c; --d-trail-ink: #7a5226;
+  --d-etc: #5c6b80; --d-etc-ink: #4d5b6f;
+  --shadow: 0 1px 2px rgba(29, 48, 71, .05), 0 6px 18px rgba(29, 48, 71, .06);
+  --shadow-lift: 0 2px 4px rgba(29, 48, 71, .06), 0 12px 28px rgba(29, 48, 71, .10);
+  --shadow-pop: 0 8px 20px rgba(29, 48, 71, .10), 0 24px 60px rgba(29, 48, 71, .18);
+  --r-card: 24px;
+  --r-btn: 14px;
+  --r-input: 12px;
+  --side-w: 248px;
+  --rail-w: 76px;
+  --top-h: 68px;
+  --tabs-h: 64px;
+  --gutter: 20px;
+  --font: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-num: "Barlow Condensed", "Arial Narrow", "Noto Sans KR", sans-serif;
+}

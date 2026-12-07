@@ -1,0 +1,46 @@
+// 사이트의 모든 공개 경로를 한곳에서 만든다. 프리렌더·사이트맵·테스트·화면 캡처가 같은 목록을 쓴다.
+import { readFile } from "node:fs/promises";
+
+const siteRoot = new URL("..", import.meta.url);
+const readJson = async (path) => JSON.parse(await readFile(new URL(path, siteRoot), "utf8"));
+
+export const familyAppIds = (await readJson("public/family/apps.json")).apps.map((app) => app.id);
+export const raceIds = (await readJson("data/races.json")).races.map((race) => race.id);
+// 시·도 주소 이름은 data/regions.ts 의 slug 값을 그대로 읽는다(목록을 두 곳에 적지 않는다).
+const regionsSource = await readFile(new URL("data/regions.ts", siteRoot), "utf8");
+export const sidoSlugs = [...regionsSource.matchAll(/slug: "([a-z-]+)"/g)].map((match) => match[1]);
+/** 행정구역이 바뀌기 전의 시·도 주소(SIDO_ALIASES). 정적 쪽은 만들되 canonical 은 새 주소, 사이트맵에는 넣지 않는다. */
+export const movedSidoSlugs = [...(regionsSource.match(/SIDO_ALIASES[^{]*\{([^}]*)\}/)?.[1] ?? "").matchAll(/([a-z-]+):/g)].map((match) => match[1]);
+
+/** 로봄 새 사이트의 쪽(끝에 / 를 붙인 주소가 실제 주소다). */
+export const publicRoutes = ["/", "/races/", "/places/", "/places/photo-credits/", "/premium/", "/help/", "/refund/", "/account/delete/", "/login/", "/terms/location/"];
+export const raceRoutes = raceIds.map((id) => `/races/${id}/`);
+export const placeRoutes = sidoSlugs.map((slug) => `/places/${slug}/`);
+export const movedPlaceRoutes = movedSidoSlugs.map((slug) => `/places/${slug}/`);
+/** 회원 화면 미리 보기(예시 자료). 검색에는 올리지 않는다. */
+export const previewRoutes = ["/today/", "/log/", "/plan/", "/plan/new/", "/train/", "/meet/", "/meet/chat/", "/me/", "/settings/"];
+/** 기록 상세 미리 보기(예시 러너의 최근 기록). data/log.ts 의 detail 값을 그대로 읽는다. 검색에는 올리지 않는다. */
+const logSource = await readFile(new URL("data/log.ts", siteRoot), "utf8");
+export const logRoutes = [...logSource.matchAll(/detail: "([a-z0-9-]+)"/g)].map((match) => `/log/${match[1]}/`);
+/** 예전부터 있던 주소(다른 앱의 스토어 등록 정보가 가리킨다). 끝에 / 가 없는 주소를 canonical 로 유지한다. */
+export const legacyRoutes = [
+  ...familyAppIds.map((id) => `/get/${id}`),
+  "/support",
+  "/privacy",
+  ...familyAppIds.map((id) => `/privacy/${id}`),
+  "/terms",
+  "/licenses",
+];
+/** 가입 단계(로그인 뒤 처음 한 번). 검색에 올리지 않고 사이트맵에도 넣지 않는다(R5 §4-1). */
+export const welcomeRoutes = ["/welcome/terms/", "/welcome/profile/", "/welcome/quiz/", "/welcome/app/"];
+/** 운영 화면(숨은 주소 · 운영자만 · 사이트맵 없음). */
+export const adminRoutes = ["/admin/"];
+/** 검색에 올리지 않는 예전 주소. */
+export const legacyHiddenRoutes = ["/open-source", "/auth/callback"];
+/** 기기 연결에서 돌아오는 곳(가민 OAuth). 검색·사이트맵에서 뺀다. */
+export const connectRoutes = ["/connect/garmin/callback/"];
+
+/** 검색엔진에 알리는 주소(순서 고정). */
+export const sitemapRoutes = [...publicRoutes, ...placeRoutes, ...raceRoutes, ...legacyRoutes];
+/** 정적 파일로 만드는 모든 주소. */
+export const prerenderRoutes = [...publicRoutes, ...placeRoutes, ...movedPlaceRoutes, ...raceRoutes, ...previewRoutes, ...logRoutes, ...welcomeRoutes, ...connectRoutes, ...legacyRoutes, ...legacyHiddenRoutes, ...adminRoutes];

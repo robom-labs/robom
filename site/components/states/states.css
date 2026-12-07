@@ -1,0 +1,47 @@
+/* 상태 화면 공통(.st-): 못 불러옴 카드, 불러오는 중 상자, 인터넷 끊김 띠, 없는 주소·오류 쪽. */
+
+/* ── 못 불러옴: 그 카드 안에서만 ── */
+.st-card { display: flex; align-items: center; gap: 12px 14px; flex-wrap: wrap; padding: 16px 18px; border-radius: 18px; background: #f7f3ef; box-shadow: inset 0 0 0 1.5px var(--line-2); }
+.st-card[data-compact] { gap: 8px 10px; padding: 10px 12px 10px 14px; border-radius: 14px; }
+.st-ic { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 13px; background: #fff; color: var(--sub); }
+.st-card[data-compact] .st-ic { width: 32px; height: 32px; border-radius: 10px; }
+.st-card[data-tone="offline"] .st-ic { color: var(--blue-ink); }
+.st-text { flex: 1 1 160px; min-width: 0; display: grid; gap: 2px; }
+.st-text b { color: var(--navy); font-size: 15px; font-weight: 900; letter-spacing: -.02em; }
+.st-card[data-compact] .st-text b { font-size: 14px; }
+.st-text p { color: var(--sub); font-size: 13px; font-weight: 700; line-height: 1.45; }
+.st-act { flex: none; display: flex; gap: 6px; }
+
+/* ── 불러오는 중: 자리 먼저 ── */
+.st-skel { display: grid; align-content: start; gap: 10px; }
+.st-skel i { display: block; height: 14px; border-radius: 8px; background: #efe7e0; }
+.st-skel i:first-of-type { width: 46%; height: 18px; }
+.st-skel i:nth-of-type(2n) { width: 82%; }
+.st-skel i:nth-of-type(3n) { width: 64%; }
+@media (prefers-reduced-motion: no-preference) {
+  .st-skel i { animation: st-pulse 1.4s ease-in-out infinite; }
+  @keyframes st-pulse { 50% { opacity: .55; } }
+}
+
+/* ── 인터넷 끊김 띠: 위 막대 바로 아래, 전체 폭 ── */
+.st-offline { position: sticky; top: var(--top-h); z-index: 20; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 8px 6px 18px; background: var(--navy); color: #fff; }
+.st-offline svg { flex: none; color: #ffb9aa; }
+.st-offline p { flex: 1 1 auto; display: flex; align-items: baseline; gap: 2px 12px; flex-wrap: wrap; min-width: 0; font-size: 14px; }
+.st-offline b { font-weight: 900; }
+.st-offline span { color: #c9d3e0; font-size: 13px; font-weight: 700; }
+.st-offline-btn { flex: none; min-height: 44px; padding: 0 14px; border-radius: 12px; background: rgba(255, 255, 255, .12); color: #fff; font-size: 13.5px; font-weight: 900; cursor: pointer; }
+.st-offline-btn:hover { background: rgba(255, 255, 255, .2); }
+
+/* ── 화면을 그리다 멈춤(오류 쪽) ── */
+.st-page { display: grid; place-items: center; min-height: 100vh; min-height: 100dvh; padding: 32px 16px; background: var(--bg); }
+.st-box { display: grid; justify-items: center; gap: 10px; width: min(520px, 100%); padding: 40px 28px 34px; border-radius: 28px; background: #fff; box-shadow: var(--shadow); text-align: center; }
+.st-box .st-ic { width: 56px; height: 56px; border-radius: 18px; background: var(--coral-tint); color: var(--coral-ink); }
+.st-box h1 { margin-top: 8px; font-size: 26px; letter-spacing: -.04em; }
+.st-box > p { color: var(--sub); font-size: 15px; font-weight: 700; }
+.st-go { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
+.st-mail { margin-top: 18px; color: var(--sub); font-size: 13px; font-weight: 700; }
+@media (max-width: 767px) {
+  .st-offline { top: var(--top-h); padding-left: 14px; }
+  .st-box { padding: 32px 18px 26px; border-radius: 22px; }
+  .st-go { display: grid; grid-template-columns: 1fr; width: 100%; }
+}

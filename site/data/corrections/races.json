@@ -1,0 +1,102 @@
+[
+ {
+  "id": "busan-geumjeongsanseong-trail-run",
+  "field": "distances",
+  "current": [],
+  "correct": [
+   {
+    "label": "트레일 18K",
+    "group": "trail"
+   },
+   {
+    "label": "트레일 12K",
+    "group": "trail"
+   }
+  ],
+  "source_url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=335"
+ },
+ {
+  "id": "jecheon-uirimji-naked-marathon",
+  "field": "startTime",
+  "current": null,
+  "correct": "11:00",
+  "source_url": "http://jcaaf.com/theme/jcaaf/html/company/01.php"
+ },
+ {
+  "id": "geumsan-ginseng-wellbeing-marathon",
+  "field": "startTime",
+  "current": null,
+  "correct": "09:00",
+  "source_url": "http://run1080.com/new/index.php?no=4098&mode=view&page=&sub=sub05_m01_c01"
+ },
+ {
+  "id": "busan-geumjeongsanseong-trail-run",
+  "field": "fee",
+  "current": {
+   "전체": 30100
+  },
+  "correct": {
+   "트레일 18K": 30100,
+   "트레일 12K": 30100
+  },
+  "source_url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=335"
+ },
+ {
+  "id": "jeonbuk-31-marathon",
+  "field": "distances",
+  "current": [
+   {
+    "label": "30K",
+    "group": "etc"
+   },
+   {
+    "label": "하프",
+    "group": "half"
+   },
+   {
+    "label": "10K",
+    "group": "10k"
+   },
+   {
+    "label": "5K",
+    "group": "5k"
+   }
+  ],
+  "correct": [
+   {
+    "label": "31K",
+    "group": "etc"
+   },
+   {
+    "label": "하프",
+    "group": "half"
+   },
+   {
+    "label": "10K",
+    "group": "10k"
+   },
+   {
+    "label": "5K",
+    "group": "5k"
+   }
+  ],
+  "source_url": "https://jbrun31.com/"
+ },
+ {
+  "id": "jeonbuk-31-marathon",
+  "field": "fee",
+  "current": {
+   "30K": 60000,
+   "하프": 55000,
+   "10K": 50000,
+   "5K": 45000
+  },
+  "correct": {
+   "31K": 60000,
+   "하프": 55000,
+   "10K": 50000,
+   "5K": 45000
+  },
+  "source_url": "https://jbrun31.com/"
+ }
+]

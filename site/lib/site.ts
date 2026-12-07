@@ -1,0 +1,79 @@
+// 사이트 전체에서 쓰는 이름·주소·가격을 한곳에 둔다. 화면에 값을 직접 적지 않고 여기서 읽는다.
+export const SITE_ORIGIN = "https://robom.kr";
+export const SITE_NAME = "로봄";
+export const SITE_TAGLINE = "달리는 모든 날의 러닝 코치, 로봄";
+export const SUPPORT_EMAIL = "hello.robom@gmail.com";
+
+/** 지금 Google Play에 올라와 있는 앱(대회 달력 앱). 새 로봄은 같은 앱의 업데이트로 나온다. */
+export const PLAY_URL = "https://play.google.com/store/apps/details?id=kr.robom.runningbom";
+/** 바뀌지 않는 설치 주소와 그 주소를 담은 QR(빌드 때 만든 SVG). */
+export const INSTALL_URL = `${SITE_ORIGIN}/get/runningbom`;
+export const INSTALL_QR_SRC = "/install/qr/runningbom.svg";
+
+export const PREMIUM_NAME = "로봄 프리미엄";
+export const REFUND_PROMISE = "결제 후 7일 안 전액 환불";
+
+export type PremiumPlan = {
+  id: "monthly" | "yearly" | "lifetime";
+  name: string;
+  price: number;
+  period: string;
+  note: string;
+  badge?: string;
+};
+
+export const PREMIUM_PLANS: readonly PremiumPlan[] = [
+  { id: "monthly", name: "프리미엄 월", price: 11900, period: "매달", note: "혜택 16가지 전부" },
+  { id: "yearly", name: "프리미엄 연", price: 59900, period: "1년", note: "월로 5개월 값", badge: "추천" },
+  { id: "lifetime", name: "프리미엄 평생", price: 99000, period: "한 번만", note: "첫 1,000명 · 그 뒤 129,000원", badge: "창립 러너" },
+];
+
+export const won = (value: number) => `${value.toLocaleString("ko-KR")}원`;
+
+/** 지금은 "프리미엄 사전 체험 이벤트" 기간. 정식 오픈 날은 아직 정해지지 않았다. 날짜·D-day·"몇 월 오픈"은 쓰지 않는다(24판 §15, 12/6 피리님 말). */
+export const PREMIUM_STATUS = "프리미엄 사전 체험 이벤트 · 곧 정식 오픈 예정";
+export const PREMIUM_EVENT_CHIP = "사전 체험 중";
+export const PREMIUM_STATUS_SHORT = "곧 오픈";
+export const PREMIUM_NOTIFY = "오픈하면 알림 받기";
+export const PREMIUM_NOTIFY_MESSAGE = "알림은 새 로봄 앱에서 · 오픈 날 정해지면 2주 전·3일 전 알림";
+/** 정식 오픈 스위치(원격 설정 premium_open). 오픈 전 한도 창의 주 버튼은 "오픈하면 알림 받기", 오픈 뒤 "프리미엄 보기"(24판 §2-2·§15-20). */
+export const PREMIUM_OPEN = false;
+/**
+ * §15-20(12/6 밤 피리님 최종 "넉넉하게, 운영은 지킬 만큼"): 프리미엄(월·연·평생) 개수 한도. 무료는 조금 모자라게, 사전 체험은 무료 숫자.
+ * 서버 plan_limits.pass_limit 과 같은 값(서버가 null 을 주면 무제한). 톡방·운영 숫자는 data/meet-preview 의 ROOM_LIMIT_PREMIUM·RUN_LIMIT_PREMIUM 과 같음(시험이 확인).
+ */
+export const PREMIUM_LIMITS = { chatRooms: 30, crewRoomsOwned: 5, meetupsHosting: 7, activePlans: 5, raceAlerts: 30, savedWorkouts: 100, placeRequests: 5 } as const;
+/** 무료가 한도에 닿았을 때 한 줄: "프리미엄은 30개". */
+export const premiumHas = (count: number) => `프리미엄은 ${count}개`;
+/** 프리미엄 소개 혜택 줄(§15-6). */
+export const PREMIUM_PERK_LINE = `톡방 ${PREMIUM_LIMITS.chatRooms}개 · 크루방 운영 ${PREMIUM_LIMITS.crewRoomsOwned}개`;
+/** 사전 체험: 프리미엄 기능을 정해진 횟수만큼 써 보는 버튼. */
+export const TASTE_LIMIT = 3;
+export const tasteTryLabel = (left: number) => `사전 체험하기 (남은 ${left}/${TASTE_LIMIT})`;
+
+/** 사전 체험 · 남은 개수: 이벤트 기간에 모두에게 열리는 개수(24판 §0 표). 무료 칸은 정식 오픈 뒤 기준. 서버가 개수를 센다. 날짜는 적지 않는다. */
+export type TasteRow = { label: string; free: string; taste: string; premium: string };
+export const TASTE_ROWS: readonly TasteRow[] = [
+  { label: "달린 기록·기록 목록·상세", free: "전부", taste: "전부", premium: "전부" },
+  { label: "달·해 분석", free: "최근 4주", taste: "전체 기간", premium: "전체 기간" },
+  { label: "매주 바뀌는 맞춤 플랜", free: "1개", taste: "1개", premium: "매주 조정" },
+  { label: "대회 맞춤 플랜", free: "없음", taste: "1개", premium: "대회마다" },
+  { label: "달리는 중 페이스 코칭·지난번의 나와 달리기", free: "없음", taste: "5번 달리기까지", premium: "매번" },
+  { label: "코치 목소리", free: "봄 1명", taste: "봄·한결", premium: "전부" },
+  { label: "대회 기록 예측", free: "잰 거리 1개", taste: "전부", premium: "전부" },
+  { label: "무리 신호·심박 구간 분석", free: "없음", taste: "있음", premium: "있음" },
+  { label: "프리미엄 훈련법", free: "기본 훈련만", taste: "프리미엄 훈련 3개 골라 열기", premium: "전부" },
+  { label: "러너 헬스 프로그램", free: "기본 6개", taste: "기본 6개 + 3개", premium: "전부" },
+  { label: "내가 만든 훈련·루틴 저장", free: "3개씩", taste: "3개씩", premium: "100개씩" },
+  { label: "대회 접수 알림", free: "3개", taste: "3개", premium: "30개" },
+  { label: "톡방 참여", free: "3개", taste: "3개", premium: "30개" },
+  { label: "동시에 여는 정모", free: "2개", taste: "2개", premium: "7개" },
+  { label: "진행 중 플랜", free: "1개", taste: "1개", premium: "5개" },
+  { label: "장소 추가 요청", free: "2개", taste: "2개", premium: "5개" },
+  { label: "공유 카드 디자인", free: "기본 1종", taste: "기본 + 2종", premium: "전부" },
+  { label: "앱 광고", free: "있음", taste: "없음", premium: "없음" },
+];
+
+export function mailto(subject: string) {
+  return `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}`;
+}

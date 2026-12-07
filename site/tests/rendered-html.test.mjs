@@ -1,15 +1,23 @@
-// 출시·출시 예정 앱을 분리한 허브의 렌더 결과, registry 생성물, 접근성, 제거된 경로를 검증한다.
+// 로봄(러닝 코치) 사이트의 렌더 결과·대회/장소 자료·검색 메타데이터와, 예전부터 있던 설치·정책 주소의 계약을 검증한다.
 import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
 import test from "node:test";
 import { parseRegistry } from "../../ops/scripts/lib/registry.mjs";
+import { legacyHiddenRoutes, legacyRoutes, movedPlaceRoutes, placeRoutes, prerenderRoutes, previewRoutes, publicRoutes, raceRoutes, sidoSlugs, sitemapRoutes } from "../scripts/site-routes.mjs";
 
 const ACTIVE_IDS = ["outbom", "homebom", "runningbom", "certbom"];
 
-async function render(path = "/") {
-  const workerUrl = new URL("../dist/server/index.js", import.meta.url);
-  workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}-${path}`);
-  const { default: worker } = await import(workerUrl.href);
+// 워커는 끝에 / 가 없는 주소로 답한다(정적 배포에서는 <경로>/index.html 이 된다).
+const workerPath = (path) => (path === "/" ? "/" : path.replace(/\/$/, ""));
+
+// 대회 상세까지 250쪽 넘게 렌더하므로 워커는 한 번만 불러 쓴다.
+const workerUrl = new URL("../dist/server/index.js", import.meta.url);
+workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}`);
+const workerModule = import(workerUrl.href);
+
+async function render(routePath = "/") {
+  const path = workerPath(routePath);
+  const { default: worker } = await workerModule;
   return worker.fetch(
     new Request(`https://robom.kr${path}`, { headers: { accept: "text/html" } }),
     { ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } },
@@ -56,56 +64,54 @@ test("registry ID 집합은 정확히 4개 활성 앱이다", async () => {
   assert.deepEqual(apps.map(({ id }) => id), ACTIVE_IDS);
 });
 
-test("첫 화면은 실제 출시 상태와 4개 앱의 QR·설치 안내 링크를 제공한다", async () => {
-  const apps = await registryApps();
-  const liveApps = apps.filter((app) => app.google_play_status === "live");
-  const preparingApps = apps.filter((app) => app.google_play_status !== "live");
+test("첫 화면은 로봄 러닝 코치 랜딩이며 다른 앱을 보여 주지 않는다", async () => {
   const response = await render();
   assert.equal(response.status, 200);
   const html = await response.text();
-  const liveNames = liveApps.map((app) => app.name).join("·");
-  assert.match(html, new RegExp(`<title>로봄 \\| ${liveNames} Google Play 출시<\\/title>`));
-  assert.match(html, /이제 시작합니다/);
-  assert.match(html, /Google Play 정식 출시/);
-  // 출시 준비 중인 앱이 없으면 '출시 예정' 섹션과 관련 문구를 렌더하지 않는다.
-  if (preparingApps.length > 0) {
-    assert.match(html, /다음 앱도 곧 만나요/);
-  } else {
-    assert.doesNotMatch(html, /다음 앱도 곧 만나요/);
-    assert.doesNotMatch(metadataOf(html).description, /출시 예정/);
-  }
+  const visible = visibleHtml(html);
+  assert.match(html, /<html lang="ko"/);
+  assert.match(html, /<title>로봄 \| 달리는 모든 날의 러닝 코치<\/title>/);
+  assert.match(visible, /<h1[^>]*>달리는 모든 날의<br\/?>러닝 코치, <em>로봄<\/em><\/h1>/);
+  assert.equal(countOccurrences(visible, "<h1"), 1);
   assert.match(html, /본문 바로가기/);
   assert.match(html, /data-build-sha="[^"]+"/);
 
-  // 정확히 4개 QR과 registry 상태 수에 맞는 출시 문구를 제공한다.
-  const visible = visibleHtml(html);
-  assert.equal(countOccurrences(visible, 'src="/install/qr/'), 4);
-  assert.ok(countOccurrences(visible, "출시 준비 중") >= preparingApps.length);
-  assert.ok(countOccurrences(visible, "2026년 8월 출시 예정") >= preparingApps.length);
-  assert.ok(countOccurrences(visible, "정식 출시") >= liveApps.length);
-  assert.equal(countOccurrences(visible, "Google Play에서 설치 가능"), liveApps.length);
-  const expectedOrder = [...liveApps, ...preparingApps].map(({ id }) => id);
-  const renderedOrder = [...visible.matchAll(/data-app-id="([^"]+)"/g)].map((match) => match[1]);
-  assert.deepEqual(renderedOrder, expectedOrder);
+  // 스토어 버튼은 지금 Play 에 있는 앱으로 가고, 새 앱이 준비 중임을 솔직하게 적는다.
+  assert.match(visible, /href="https:\/\/play\.google\.com\/store\/apps\/details\?id=kr\.robom\.runningbom"/);
+  assert.match(visible, /Google Play에서 받기/);
+  assert.match(visible, /새 앱 준비 중/);
+  // 구역: 러닝 점수 미리 보기, 기능 5가지, 기기 3종, 다가오는 대회 6개, 프리미엄 3가지 값, 자주 묻는 질문 5개.
+  assert.match(visible, /내 동네, 지금 달리기 몇 점\?/);
+  // 24판 첫 화면: 히어로 오른쪽이 동네 점수 카드, 다가오는 대회가 기능 소개 위, 프리미엄은 연·월 두 장 + 창립 러너 평생 띠.
+  const heroEnd = visible.indexOf("</section>", visible.indexOf('class="ld-hero"'));
+  assert.ok(visible.indexOf('id="score-title"') > 0 && visible.indexOf('id="score-title"') < heroEnd, "점수 카드는 히어로 안");
+  assert.ok(visible.indexOf('id="races-title"') < visible.indexOf('id="features-title"'), "대회가 기능 위");
+  assert.equal(countOccurrences(visible, 'class="ld-plan-card"'), 2, "값 카드 2장(연·월)");
+  assert.equal(countOccurrences(visible, 'class="ld-life"'), 1, "창립 러너 평생 띠");
+  assert.equal(countOccurrences(visible, 'class="ld-feature"'), 5);
+  assert.match(visible, /휴대폰·태블릿·PC 어디서나 같은 기록/);
+  assert.equal(countOccurrences(visible, 'class="ui-card rcard"'), 6);
+  for (const price of ["11,900", "59,900", "99,000", "129,000원"]) assert.match(visible, new RegExp(price), price);
+  assert.match(visible, /결제 후 7일 안 전액 환불/);
+  assert.equal(countOccurrences(visible, '<details class="ui-acc"'), 5);
+  // 바닥글 안내 링크와 문의 주소.
+  for (const href of ["/terms/", "/privacy/", "/refund/", "/help/"]) assert.match(visible, new RegExp(`href="${href}"`), href);
+  assert.match(visible, /hello\.robom@gmail\.com/);
 
-  // 각 앱의 QR과 공식 주소 텍스트가 노출된다
-  for (const id of ACTIVE_IDS) {
-    assert.match(html, new RegExp(`/install/qr/${id}\\.svg`), id);
-    assert.match(html, new RegExp(`robom\\.kr/get/${id}`), id);
-  }
-
-  // 웹 진입·미리보기·설치 CTA·운영 중 문구는 모두 사라진다
-  for (const forbidden of ["미리보기", "설치·휴대폰 사용", "운영 중", "웹으로 열기", "홈 화면에 추가"]) {
-    assert.doesNotMatch(html, new RegExp(forbidden), forbidden);
-  }
-  // 앱 웹 경험으로 들어가는 링크(github.io / vercel webUrl)는 없다
+  // 다른 패밀리 앱은 첫 화면과 메뉴에 나오지 않는다(설치 QR은 로봄 앱 것 하나뿐).
+  for (const forbidden of ["야외봄", "청약봄", "자격증봄", "outbom", "homebom", "certbom"]) assert.doesNotMatch(visible, new RegExp(forbidden), forbidden);
+  assert.equal(countOccurrences(visible, 'src="/install/qr/'), 1);
+  assert.match(visible, /src="\/install\/qr\/runningbom\.svg"/);
+  // 무료 체험·카운트다운·웹 결제 문구는 쓰지 않는다.
+  for (const forbidden of ["무료 체험", "7일 무료", "지금 결제", "운영 중", "홈 화면에 추가"]) assert.doesNotMatch(visible, new RegExp(forbidden), forbidden);
   assert.doesNotMatch(html, /href="[^"]*(?:github\.io|vercel\.app)[^"]*"/);
 
   const nodes = jsonLdNodes(html);
   assert.equal(nodes.filter((node) => node["@type"] === "WebSite").length, 1);
   assert.equal(nodes.find((node) => node["@type"] === "Organization").name, "로봄");
-  assert.equal(nodes.filter((node) => node["@type"] === "ItemList").length, 1);
-  assert.equal(nodes.filter((node) => node["@type"] === "SoftwareApplication").length, liveApps.length);
+  assert.equal(nodes.filter((node) => node["@type"] === "FAQPage").length, 1);
+  assert.equal(nodes.find((node) => node["@type"] === "FAQPage").mainEntity.length, 5);
+  assert.equal(nodes.filter((node) => node["@type"] === "SoftwareApplication").length, 0);
 });
 
 test("미리보기(/apps) 경로는 완전히 제거되어 404다", async () => {
@@ -115,6 +121,13 @@ test("미리보기(/apps) 경로는 완전히 제거되어 404다", async () => 
   // 알 수 없는 id는 /get·/apps 모두 404
   assert.equal((await render("/get/zzznope")).status, 404, "get/zzznope");
   assert.equal((await render("/apps/zzznope")).status, 404, "apps/zzznope");
+  // 없는 대회·없는 지역·없는 쪽도 404이고, 404 쪽은 돌아갈 길을 준다.
+  assert.equal((await render("/races/zzznope")).status, 404, "races/zzznope");
+  assert.equal((await render("/places/zzznope")).status, 404, "places/zzznope");
+  const missing = await render("/zzznope");
+  assert.equal(missing.status, 404);
+  const missingHtml = visibleHtml(await missing.text());
+  for (const href of ['href="/"', 'href="/races/"', 'href="/places/"']) assert.ok(missingHtml.includes(href), `404 ${href}`);
 });
 
 test("설치 안내 페이지는 앱별 실제 스토어 상태를 제공한다", async () => {
@@ -134,7 +147,7 @@ test("설치 안내 페이지는 앱별 실제 스토어 상태를 제공한다"
       assert.match(html, /2026년 8월 출시 예정/);
       assert.match(html, /출시 뒤에도 이 주소와 QR에서 공식 설치 안내를 만날 수 있습니다/);
       assert.match(html, /로봄 홈으로/);
-      assert.doesNotMatch(html, /href="https:\/\/play\.google\.com/, `${id}: Google Play 설치 링크`);
+      assert.doesNotMatch(visibleHtml(html), /class="store-action"/, `${id}: Google Play 설치 버튼`);
     }
     // PWA·웹 사용·미리보기·자동 이동은 모두 제거
     for (const forbidden of ["Safari에서", "홈 화면에 추가", "화면 미리보기", "App Store", "웹으로"]) {
@@ -153,45 +166,282 @@ test("설치 안내 페이지는 앱별 실제 스토어 상태를 제공한다"
   }
 });
 
-test("공개 검색 경로는 고유 title·description·canonical과 registry 기반 sitemap을 유지한다", async () => {
+test("다른 앱 안내는 /support 맨 아래에서만 4개 앱의 QR·설치 주소·출시 상태를 제공한다", async () => {
   const apps = await registryApps();
-  const routes = [
-    ["/", "/"],
-    ...apps.map(({ id }) => [`/get/${id}`, `/get/${id}`]),
-    ["/support", "/support"],
-    ["/privacy", "/privacy"],
-    ...apps.map(({ id }) => [`/privacy/${id}`, `/privacy/${id}`]),
-    ["/terms", "/terms"],
-    ["/licenses", "/licenses"],
-  ];
-  const seenTitles = new Set();
-  const seenDescriptions = new Set();
-  for (const [path, canonicalPath] of routes) {
+  const liveApps = apps.filter((app) => app.google_play_status === "live");
+  const preparingApps = apps.filter((app) => app.google_play_status !== "live");
+  const html = await (await render("/support")).text();
+  const visible = visibleHtml(html);
+  assert.match(visible, /<summary>다른 앱 안내<\/summary>/);
+  // 정확히 4개 QR과 registry 상태 수에 맞는 출시 문구를 제공한다.
+  assert.equal(countOccurrences(visible, 'src="/install/qr/'), apps.length);
+  assert.ok(countOccurrences(visible, "출시 준비 중") >= preparingApps.length);
+  assert.ok(countOccurrences(visible, "2026년 8월 출시 예정") >= preparingApps.length);
+  assert.ok(countOccurrences(visible, "정식 출시") >= liveApps.length);
+  assert.equal(countOccurrences(visible, "Google Play에서 설치 가능"), liveApps.length);
+  const renderedOrder = [...visible.matchAll(/data-app-id="([^"]+)"/g)].map((match) => match[1]);
+  assert.deepEqual(renderedOrder, [...liveApps, ...preparingApps].map(({ id }) => id));
+  for (const id of ACTIVE_IDS) {
+    assert.match(visible, new RegExp(`/install/qr/${id}\\.svg`), id);
+    assert.match(visible, new RegExp(`robom\\.kr/get/${id}`), id);
+    assert.match(visible, new RegExp(`href="/get/${id}/"`), id);
+    assert.match(visible, new RegExp(`href="/privacy/${id}/"`), id);
+  }
+  for (const forbidden of ["미리보기", "설치·휴대폰 사용", "운영 중", "웹으로 열기", "홈 화면에 추가"]) assert.doesNotMatch(visible, new RegExp(forbidden), forbidden);
+  const nodes = jsonLdNodes(html);
+  assert.equal(nodes.filter((node) => node["@type"] === "ItemList").length, 1);
+  assert.equal(nodes.filter((node) => node["@type"] === "SoftwareApplication").length, liveApps.length);
+
+  // 다른 쪽(첫 화면·대회·장소·프리미엄·고객센터·로그인·미리 보기)에는 다른 앱 이름이 나오지 않는다.
+  for (const path of [...publicRoutes, ...previewRoutes, placeRoutes[0], raceRoutes[0]]) {
+    const page = visibleHtml(await (await render(path)).text());
+    for (const name of ["야외봄", "청약봄", "자격증봄"]) assert.ok(!page.includes(name), `${path}: ${name}`);
+  }
+});
+
+test("공개 검색 경로는 고유 title·description·canonical과 경로 목록 기반 sitemap을 유지한다", async () => {
+  assert.equal(new Set(sitemapRoutes).size, sitemapRoutes.length);
+  const seenTitles = new Map();
+  const seenDescriptions = new Map();
+  for (const path of sitemapRoutes) {
     const response = await render(path);
     assert.equal(response.status, 200, path);
     const html = await response.text();
     const meta = metadataOf(html);
+    assert.match(html, /<html lang="ko"/, `${path}: lang`);
     assert.ok(meta.title, `${path}: title`);
-    assert.ok(meta.description, `${path}: description`);
-    assert.equal(meta.canonical, `https://robom.kr${canonicalPath}`, `${path}: canonical`);
-    assert.ok(!seenTitles.has(meta.title), `${path}: duplicate title ${meta.title}`);
-    assert.ok(!seenDescriptions.has(meta.description), `${path}: duplicate description`);
-    seenTitles.add(meta.title);
-    seenDescriptions.add(meta.description);
+    assert.ok(meta.description && meta.description.length >= 30, `${path}: description`);
+    // 새 쪽의 대표 주소는 끝에 / 가 있고(정적 배포의 실제 주소), 예전 쪽은 기존 주소를 유지한다.
+    assert.equal(meta.canonical, `https://robom.kr${path}`, `${path}: canonical`);
+    assert.ok(!seenTitles.has(meta.title), `${path}: duplicate title "${meta.title}" (${seenTitles.get(meta.title)})`);
+    assert.ok(!seenDescriptions.has(meta.description), `${path}: duplicate description (${seenDescriptions.get(meta.description)})`);
+    seenTitles.set(meta.title, path);
+    seenDescriptions.set(meta.description, path);
+    assert.match(html, /<meta property="og:title" content="[^"]+"/, `${path}: og:title`);
+    assert.doesNotMatch(html, /<meta name="robots" content="noindex/, `${path}: sitemap 에 있는 쪽은 noindex 가 아니다`);
     // /apps 경로로의 내부 링크가 어디에도 남아있지 않다
     assert.doesNotMatch(html, /href="(?:https:\/\/robom\.kr)?\/apps\/[^"]*"/, `${path}: 내부 /apps 링크 잔존`);
   }
 
   const sitemap = await readFile(new URL("../public/sitemap.xml", import.meta.url), "utf8");
   const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-  assert.deepEqual(sitemapUrls, routes.map(([, canonicalPath]) => `https://robom.kr${canonicalPath}`));
+  assert.deepEqual(sitemapUrls, sitemapRoutes.map((path) => `https://robom.kr${path}`));
+  for (const path of ["/races/", "/places/", "/premium/", "/help/", "/refund/", "/account/delete/", "/login/", ...legacyRoutes]) assert.ok(sitemapUrls.includes(`https://robom.kr${path}`), `sitemap: ${path}`);
   assert.doesNotMatch(sitemap, /\/apps\//);
   assert.doesNotMatch(sitemap, /\/open-source|\/auth\/callback/);
+  for (const path of previewRoutes) assert.ok(!sitemapUrls.includes(`https://robom.kr${path}`), `sitemap 에 미리 보기 쪽 ${path}`);
 
   const openSourceMeta = metadataOf(await (await render("/open-source")).text());
   assert.equal(openSourceMeta.canonical, "https://robom.kr/licenses");
   const authHtml = await (await render("/auth/callback")).text();
   assert.match(authHtml, /<meta name="robots" content="noindex, nofollow"/);
+  assert.deepEqual(legacyHiddenRoutes, ["/open-source", "/auth/callback"]);
+});
+
+test("회원 화면은 미리 보기 띠와 함께 틀 안에서 열리고 검색에 올리지 않는다", async () => {
+  assert.deepEqual(previewRoutes, ["/today/", "/log/", "/plan/", "/plan/new/", "/train/", "/meet/", "/meet/chat/", "/me/", "/settings/"]);
+  const titles = new Set();
+  for (const path of previewRoutes) {
+    const response = await render(path);
+    assert.equal(response.status, 200, path);
+    const html = await response.text();
+    const visible = visibleHtml(html);
+    assert.match(visible, /class="sh-preview"/, `${path}: 미리 보기 띠`);
+    assert.match(visible, /새 앱 출시 뒤 내 기록으로 전환/, path);
+    assert.match(visible, /class="sh-side"/, `${path}: 왼쪽 메뉴`);
+    assert.match(visible, /class="sh-tabs"/, `${path}: 아래 탭`);
+    assert.equal(countOccurrences(visible, 'aria-current="page"') >= 1, true, `${path}: 지금 메뉴 표시`);
+    assert.match(html, /<meta name="robots" content="noindex, follow"/, `${path}: noindex`);
+    const { title } = metadataOf(html);
+    assert.ok(title && !titles.has(title), `${path}: 고유 title`);
+    titles.add(title);
+  }
+  // 로그인은 되는 척하지 않는다. 빌드에 로그인 값이 없으면 "로그인 준비 중"(R5, tests/auth-pages.test.mjs 가 상태를 더 본다).
+  const login = visibleHtml(await (await render("/login/")).text());
+  assert.match(login, /로그인 준비 중/);
+  assert.doesNotMatch(login, /type="password"/);
+  for (const provider of ["카카오로 시작하기", "네이버로 시작하기", "Google로 시작하기"]) assert.match(login, new RegExp(provider));
+});
+
+test("앱 틀은 묶음 3개의 메뉴 11개·찾기·동네·아래 탭 5개(가운데 훈련)와 윗줄 메뉴 버튼을 제공한다", async () => {
+  const visible = visibleHtml(await (await render("/races/")).text());
+  const side = visible.slice(visible.indexOf('<aside class="sh-side"'), visible.indexOf("</aside>"));
+  const order = [...side.matchAll(/<a href="([^"]+)" class="sh-it"/g)].map((match) => match[1]);
+  assert.deepEqual(order, ["/today/", "/log/", "/train/", "/plan/", "/races/", "/places/", "/meet/", "/me/", "/premium/", "/help/", "/settings/"]);
+  assert.match(side, /<a href="\/races\/" class="sh-it" aria-current="page"/);
+  const tabs = visible.slice(visible.indexOf('<nav class="sh-tabs"'));
+  assert.deepEqual([...tabs.slice(0, tabs.indexOf("</nav>")).matchAll(/<a href="([^"]+)"/g)].map((match) => match[1]), ["/today/", "/races/", "/train/", "/plan/", "/meet/"]);
+  assert.doesNotMatch(tabs.slice(0, tabs.indexOf("</nav>")), /더보기/, "아래 탭에 더보기 없음");
+  assert.match(tabs.slice(0, tabs.indexOf("</nav>")), /<a href="\/train\/" data-center="true"/, "가운데 훈련 버튼");
+  assert.match(visible, /class="sh-menu" aria-label="메뉴 열기"/, "윗줄 메뉴 버튼");
+  assert.match(visible, /aria-label="대회·장소·훈련 찾기"/);
+  assert.match(visible, /class="sh-wx"/);
+  // 24판: 묶음 제목 3개(달리기 / 대회·사람 / 나), 윗줄 프리미엄은 "곧 오픈", 아래 탭 아이콘 28px.
+  assert.deepEqual([...side.matchAll(/<nav class="sh-grp" aria-label="([^"]+)"/g)].map((match) => match[1]), ["달리기", "대회·사람", "나"]);
+  assert.match(visible, /<a href="\/premium\/" class="sh-pm" aria-label="프리미엄 · 곧 오픈"/);
+  assert.equal(countOccurrences(tabs.slice(0, tabs.indexOf("</nav>")), 'width="28" height="28"'), 5, "아래 탭 아이콘 28px");
+  assert.doesNotMatch(visible, /class="sh-preview"/, "공개 쪽에는 미리 보기 띠가 없다");
+});
+
+test("대회 자료와 대회 쪽은 공식 출처가 있는 진짜 대회만 담는다", async () => {
+  const { asOf, count, races } = JSON.parse(await readFile(new URL("../data/races.json", import.meta.url), "utf8"));
+  assert.match(asOf, /^\d{4}-\d{2}-\d{2}$/);
+  assert.equal(races.length, count);
+  assert.ok(count >= 200, `대회 ${count}개`);
+  assert.equal(new Set(races.map((race) => race.id)).size, count);
+  const sidos = new Set();
+  for (const race of races) {
+    assert.match(race.id, /^[a-z0-9-]+$/, race.id);
+    assert.match(race.officialUrl, /^https?:\/\//, `${race.id}: 공식 주소`);
+    assert.ok(race.sources.length >= 1 && race.sources.every((source) => /^https?:\/\//.test(source.url) && /^\d{4}-\d{2}-\d{2}$/.test(source.checked)), `${race.id}: 출처`);
+    if (race.date) assert.match(race.date, /^202[67]-\d{2}-\d{2}$/, `${race.id}: 날짜`);
+    else assert.equal(race.status, "tba", `${race.id}: 날짜 없는 대회는 미정`);
+    assert.ok(!("verify" in race), `${race.id}: 확인 메모는 사이트로 보내지 않는다`);
+    if (race.date) sidos.add(race.sido);
+  }
+  // 2026-07-01 광주+전남 → 전남광주 통합으로 시·도는 16개다.
+  assert.equal(sidos.size, 16, "날짜가 나온 대회가 16개 시·도 모두에 있다");
+  assert.ok(!races.some((race) => race.sido === "광주" || race.sido === "전남"), "예전 시·도 이름 없음");
+
+  // 자료 점검(2026-12-06) 바로잡기: current 가 같을 때만 적용, mara1080 근거 줄(고흥·영광)은 적용하지 않는다.
+  const byId = new Map(races.map((race) => [race.id, race]));
+  assert.deepEqual(byId.get("jeonbuk-31-marathon").distances.map((item) => item.label), ["31K", "하프", "10K", "5K"]);
+  assert.deepEqual(byId.get("jeonbuk-31-marathon").fee, { "31K": 60000, "하프": 55000, "10K": 50000, "5K": 45000 });
+  assert.deepEqual(byId.get("busan-geumjeongsanseong-trail-run").distances.map((item) => item.label), ["트레일 18K", "트레일 12K"]);
+  assert.equal(byId.get("jecheon-uirimji-naked-marathon").startTime, "11:00");
+  assert.equal(byId.get("geumsan-ginseng-wellbeing-marathon").startTime, "09:00");
+  assert.equal(byId.get("season-end-marathon-incheon").city, "서해구");
+  for (const id of ["goheung-nuriho-marathon", "yeonggwang-gwangpung-marathon"]) {
+    assert.deepEqual(byId.get(id).distances, [], `${id}: mara1080 근거는 쓰지 않음`);
+    assert.ok(!byId.get(id).sources.some((source) => source.url.includes("mara1080")), `${id}: mara1080 출처 없음`);
+  }
+  const organizerCheck = races.filter((race) => race.organizerCheck).map((race) => race.id).sort();
+  assert.deepEqual(organizerCheck, ["busan-hoedongho-trail-run", "busan-yeongdo-taejongdae-trail-run", "daegu-bungeoppang-trail-run", "gyeongju-tongpo-trail-run", "seoul-buramsan-trail-run"]);
+  const tongpo = visibleHtml(await (await render("/races/gyeongju-tongpo-trail-run/")).text());
+  assert.match(tongpo, /주최 측 확인 필요/);
+  assert.deepEqual(raceRoutes, races.map((race) => `/races/${race.id}/`));
+
+  const list = await (await render("/races/")).text();
+  assert.match(visibleHtml(list), /<h1[^>]*>대회<\/h1>/);
+  assert.match(visibleHtml(list), /자료 기준일/);
+  // 24판: 달력이 먼저(날마다 대회 수), 거르기 4가지, 상태 배지 5가지 + 공식 사이트 확인, 날짜 공개 전 대회 링크.
+  assert.match(visibleHtml(list), /class="rc-cal-grid"/);
+  for (const label of ["지역", "종목", "요일", "접수"]) assert.match(visibleHtml(list), new RegExp(`role="group" aria-label="${label}"`), `거르기 ${label}`);
+  for (const label of ["접수 전", "접수 중", "마감 임박", "마감", "끝남", "공식 사이트 확인"]) assert.match(visibleHtml(list), new RegExp(`class="rc-badge" data-k="[a-z]+">${label}<`), `배지 ${label}`);
+  assert.match(visibleHtml(list), /날짜 공개 전 대회/);
+
+  // 미리 보기 속 피리의 내 대회는 진짜 대회 자료와 맞는다(제15회 안중근 평화 마라톤 하프, 3/7 08:00, 여의도한강공원 물빛광장).
+  const runner = await readFile(new URL("../data/preview-runner.ts", import.meta.url), "utf8");
+  const mine = races.find((race) => race.id === "ahn-jung-geun-peace-marathon");
+  assert.ok(runner.includes('raceId: "ahn-jung-geun-peace-marathon"') && !runner.includes("인천국제하프"), "내 대회 id");
+  assert.equal(mine.date, "2027-03-07");
+  assert.equal(mine.startTime, "08:00");
+  assert.equal(mine.venue, "여의도한강공원 물빛광장");
+  assert.ok(mine.distances.some((item) => item.group === "half"), "하프 종목");
+  for (const text of ['date: "2027-03-07"', 'startTime: "08:00"', 'venue: "여의도한강공원 물빛광장"', 'goal: "1:55:00"', 'distance: "하프"']) assert.ok(runner.includes(text), `내 대회 ${text}`);
+  // 프리미엄 남은 개수는 누구 것도 아님 → 예시 러너 대회 이름을 쓰지 않는다(로그인한 사람에게 내 대회처럼 보임, QA 2).
+  const premiumHtml = visibleHtml(await (await render("/premium/")).text());
+  assert.doesNotMatch(premiumHtml, /안중근 평화 마라톤/);
+  assert.match(premiumHtml, /대회 맞춤 플랜/);
+  assert.equal(jsonLdNodes(list).filter((node) => node["@type"] === "ItemList").length, 1);
+
+  // 날짜가 있는 대회 쪽은 Event 구조화 데이터를, 날짜 미정 대회는 지난 대회 날을 보여 준다.
+  const dated = races.filter((race) => race.date);
+  const tba = races.filter((race) => !race.date && race.prevDate);
+  for (const race of [dated[0], dated.at(-1), dated.find((item) => item.fee), tba[0]]) {
+    const html = await (await render(`/races/${race.id}/`)).text();
+    const visible = visibleHtml(html);
+    assert.ok(visible.includes(`href="${race.officialUrl.replaceAll("&", "&amp;")}"`), `${race.id}: 공식 사이트 링크`);
+    assert.match(visible, /aria-label="현재 위치"/, `${race.id}: 돌아가는 길`);
+    assert.match(visible, /확인한 곳/, race.id);
+    const nodes = jsonLdNodes(html);
+    assert.equal(nodes.filter((node) => node["@type"] === "BreadcrumbList").length, 1, race.id);
+    const events = nodes.filter((node) => node["@type"] === "SportsEvent");
+    if (race.date) {
+      assert.equal(events.length, 1, race.id);
+      assert.equal(events[0].name, race.name);
+      assert.ok(events[0].startDate.startsWith(race.date), `${race.id}: startDate`);
+      assert.equal(events[0].location.address.addressRegion, race.sido);
+      assert.equal(events[0].sameAs, race.officialUrl);
+      if (race.fee) assert.equal(events[0].offers.length, Object.keys(race.fee).length, `${race.id}: 참가비`);
+    } else {
+      assert.equal(events.length, 0, `${race.id}: 날짜 미정은 Event 없음`);
+      assert.match(visible, /날짜 미정/, race.id);
+    }
+    assert.doesNotMatch(JSON.stringify(nodes), /aggregateRating|"review"/, `${race.id}: 지어낸 평점 없음`);
+  }
+});
+
+test("장소 자료와 장소 쪽은 16개 시·도 모두의 진짜 장소를 좌표와 함께 담는다", async () => {
+  const { places, count } = JSON.parse(await readFile(new URL("../data/places.json", import.meta.url), "utf8"));
+  assert.equal(places.length, count);
+  assert.equal(new Set(places.map((place) => place.id)).size, count);
+  assert.equal(sidoSlugs.length, 16);
+  assert.ok(sidoSlugs.includes("jeonnam-gwangju") && !sidoSlugs.includes("gwangju") && !sidoSlugs.includes("jeonnam"));
+  const placeById = new Map(places.map((place) => [place.id, place]));
+  assert.deepEqual([placeById.get("masan-marine-park").lat, placeById.get("masan-marine-park").lng], [35.186, 128.564]);
+  assert.equal(placeById.get("wonju-stadium").lng, 127.943);
+  assert.deepEqual([placeById.get("nammaeji").lat, placeById.get("nammaeji").lng], [35.828, 128.745]);
+  assert.deepEqual([placeById.get("seonam-lake").lat, placeById.get("seonam-lake").lng], [35.517, 129.327]);
+  assert.equal(placeById.get("cheongna-lake").city, "서해구");
+  assert.equal(placeById.get("wolmi-park").city, "제물포구");
+  // 인천 새 구와 전남광주(광주 5개 구 + 전남 시·군). 사라진 구는 목록에 없다.
+  const regionsSource = await readFile(new URL("../data/regions.ts", import.meta.url), "utf8");
+  const incheon = regionsSource.match(/ 인천: "([^"]+)"/)[1].split("|").map((item) => item.split(" ")[0]);
+  for (const name of ["제물포구", "영종구", "서해구", "검단구"]) assert.ok(incheon.includes(name), `인천 ${name}`);
+  for (const name of ["중구", "동구", "서구"]) assert.ok(!incheon.includes(name), `인천 ${name} 없음`);
+  const jg = regionsSource.match(/ 전남광주: "([^"]+)"/)[1].split("|").map((item) => item.split(" ")[0]);
+  for (const name of ["동구", "서구", "남구", "북구", "광산구", "목포시", "여수시", "순천시", "신안군"]) assert.ok(jg.includes(name), `전남광주 ${name}`);
+  // 예전 시·도 주소는 남기되 새 주소를 canonical 로, 검색에서는 뺀다.
+  assert.deepEqual(movedPlaceRoutes, ["/places/gwangju/", "/places/jeonnam/"]);
+  for (const path of movedPlaceRoutes) {
+    const html = await (await render(path)).text();
+    assert.equal(metadataOf(html).canonical, "https://robom.kr/places/jeonnam-gwangju/", path);
+    assert.match(html, /<meta name="robots" content="noindex, follow"/, path);
+    assert.ok(!sitemapRoutes.includes(path) && prerenderRoutes.includes(path), path);
+  }
+  const bySido = new Map();
+  for (const place of places) {
+    assert.ok(place.lat > 33 && place.lat < 38.7 && place.lng > 124.5 && place.lng < 131, `${place.id}: 좌표`);
+    assert.ok(!("rating" in place) && !("reviews" in place), `${place.id}: 지어낸 후기 숫자 없음`);
+    bySido.set(place.sido, (bySido.get(place.sido) ?? 0) + 1);
+  }
+  assert.equal(bySido.size, 16);
+  for (const [sido, total] of bySido) assert.ok(total >= 3, `${sido}: 장소 ${total}곳`);
+
+  assert.match(visibleHtml(await (await render("/places/")).text()), /<h1/);
+  for (const path of placeRoutes) {
+    const response = await render(path);
+    assert.equal(response.status, 200, path);
+    const html = await response.text();
+    assert.match(visibleHtml(html), /네이버 지도에서 사진·리뷰 보기/, path); // §15-21: 장소마다 네이버 지도 사진·리뷰로 가는 링크
+    assert.equal(jsonLdNodes(html).filter((node) => node["@type"] === "ItemList").length, 1, path);
+  }
+  const busan = visibleHtml(await (await render("/places/busan/")).text());
+  assert.match(busan, /id="gwangalli-beach"/);
+  assert.match(busan, /SGIS/, "지도 경계 출처 표시");
+});
+
+test("프리미엄·고객센터·환불·계정 지우기 쪽은 값과 환불 약속을 그대로 보여 준다", async () => {
+  const premium = visibleHtml(await (await render("/premium/")).text());
+  for (const text of ["로봄 프리미엄", "11,900", "59,900", "99,000", "129,000", "결제 후 7일 안 전액 환불", "앱에서 프리미엄 보기"]) assert.ok(premium.includes(text), `premium: ${text}`);
+  for (const forbidden of ["무료 체험", "7일 무료", "카드 번호"]) assert.ok(!premium.includes(forbidden), `premium: ${forbidden}`);
+  // 정식 오픈 날은 아직 모른다(24판 §15, 12/6 피리님 말: 프리미엄 사전 체험 이벤트). 날짜·D-day·제안 중인 값은 보이지 않는다.
+  for (const text of ["프리미엄 사전 체험 이벤트 · 곧 정식 오픈 예정", "사전 체험 중", "사전 체험 · 남은 개수", "사전 체험하기 (남은 3/3)", "오픈하면 알림 받기", "정식 오픈 뒤", "5번 달리기까지", "프리미엄 훈련 3개 골라 열기", "기록은 잠그지 않음"]) assert.ok(premium.includes(text), `premium: ${text}`);
+  const home = visibleHtml(await (await render("/")).text());
+  assert.ok(home.includes("프리미엄 사전 체험 이벤트 · 곧 정식 오픈 예정") && home.includes("사전 체험 중"), "home: premium status");
+  for (const [name, html] of [["premium", premium], ["home", home], ["help", visibleHtml(await (await render("/help/")).text())]]) {
+    for (const forbidden of ["1월 오픈", "1월 1일", "12월 31일", "1월 31일", "12월은 맛보기", "맛보기", "가오픈", "곧 열려요", "열리면 알림", "월 9,900원", "9,900원/월"]) assert.ok(!html.includes(forbidden), `${name}: ${forbidden}`);
+    assert.doesNotMatch(html, /프리미엄[^<]{0,12}D-\d/, `${name}: premium D-day`);
+  }
+  const help = visibleHtml(await (await render("/help/")).text());
+  assert.match(help, /hello\.robom@gmail\.com/);
+  assert.match(help, /href="\/refund\/"/);
+  const refund = visibleHtml(await (await render("/refund/")).text());
+  for (const text of ["7일", "전액 환불", "3영업일"]) assert.ok(refund.includes(text), `refund: ${text}`);
+  assert.ok(!refund.includes("48시간"), "refund: 확인 안 된 48시간 약속 없음");
+  const remove = visibleHtml(await (await render("/account/delete/")).text());
+  for (const text of ["계정 지우기", "15분", "hello.robom@gmail.com"]) assert.ok(remove.includes(text), `account/delete: ${text}`);
 });
 
 test("네이버 소유확인과 검색엔진 접근 계약은 빌드 결과에 남는다", async () => {
@@ -203,6 +453,8 @@ test("네이버 소유확인과 검색엔진 접근 계약은 빌드 결과에 �
   assert.match(robots, /User-agent: \*/);
   assert.match(robots, /Allow: \//);
   assert.match(robots, /Sitemap: https:\/\/robom\.kr\/sitemap\.xml/);
+  const appAds = await readFile(new URL("../public/app-ads.txt", import.meta.url), "utf8");
+  assert.equal(appAds.trim(), "google.com, pub-4482175489876829, DIRECT, f08c47fec0942fa0");
   const packageJson = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
   assert.match(packageJson.scripts["family:verify"], /sitemap:check/);
 });
@@ -213,7 +465,7 @@ test("지원·정책·라이선스 경로를 유지한다", async () => {
     ["/privacy/homebom", "청약봄 개인정보처리방침"], ["/privacy/runningbom", "러닝봄 개인정보처리방침"],
     ["/privacy/certbom", "자격증봄 개인정보처리방침"],
     ["/terms", "이용약관"], ["/licenses", "오픈소스 라이선스"], ["/open-source", "오픈소스 라이선스"],
-    ["/auth/callback", "계정 없이도"],
+    ["/auth/callback", "계정 없이 계속 이용"],
   ];
   for (const [path, copy] of routes) {
     const response = await render(path);
@@ -247,10 +499,10 @@ test("registry와 생성된 홈페이지 앱 메타데이터가 완전히 일치
   }
 });
 
-test("QR·워드마크·아이콘 자산과 모바일 접근성 계약이 존재하며 PWA 설치는 꺼져 있다", async () => {
+test("QR·글꼴·아이콘 자산과 모바일 접근성 계약이 존재하며 PWA 설치는 꺼져 있다", async () => {
   const apps = await registryApps();
-  const [css, packageJson, versionSource, serviceWorker, layoutSource, cleanupSource, favicon48, favicon96, faviconIco] = await Promise.all([
-    readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
+  const cssFiles = ["tokens", "base", "ui", "shell", "public"];
+  const [packageJson, versionSource, serviceWorker, layoutSource, cleanupSource, favicon48, favicon96, faviconIco, fontsCss, globals, ...cssParts] = await Promise.all([
     readFile(new URL("../package.json", import.meta.url), "utf8"),
     readFile(new URL("../../VERSION", import.meta.url), "utf8"),
     readFile(new URL("../public/sw.js", import.meta.url), "utf8"),
@@ -259,29 +511,44 @@ test("QR·워드마크·아이콘 자산과 모바일 접근성 계약이 존재
     readFile(new URL("../public/favicon-48.png", import.meta.url)),
     readFile(new URL("../public/favicon-96.png", import.meta.url)),
     readFile(new URL("../public/favicon.ico", import.meta.url)),
+    readFile(new URL("../public/fonts/fonts.css", import.meta.url), "utf8"),
+    readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
+    ...cssFiles.map((name) => readFile(new URL(`../styles/${name}.css`, import.meta.url), "utf8")),
   ]);
+  const css = cssParts.join("\n");
   await Promise.all([
     "../public/og.png", "../public/icons/robom-192.png", "../public/icons/robom-512.png", "../public/family/icons.svg",
     "../public/brand/bom-outbom.svg", "../public/brand/bom-homebom.svg", "../public/brand/bom-runningbom.svg",
-    "../public/brand/bom-certbom.svg",
+    "../public/brand/bom-certbom.svg", "../public/fonts/LICENSE.txt",
+    "../public/fonts/barlow/barlow-condensed-600-italic.woff2", "../public/fonts/barlow/barlow-condensed-700-italic.woff2",
     ...apps.flatMap(({ id }) => [`../public/install/qr/${id}.svg`, `../public/install/qr/${id}.png`]),
   ].map((path) => access(new URL(path, import.meta.url))));
+  for (const name of cssFiles) assert.match(globals, new RegExp(`styles/${name}\\.css`), `globals.css → ${name}.css`);
+  // 터치 영역·안전 영역·움직임 줄이기·초점 고리.
   assert.match(css, /min-height:\s*48px/);
   assert.match(css, /safe-area-inset-bottom/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
-  assert.match(css, /quick-install-grid/);
-  assert.match(css, /family-line-icon/);
+  assert.match(css, /:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--coral\)/);
+  // 디자인 토큰(PC_BRIEF §3)과 세 가지 틀 모양.
+  for (const token of ["--bg: #fff9f5", "--navy: #1d3047", "--sub: #5c6b80", "--coral: #f35f46", "--coral-strong: #d93d22", "--side-w: 248px", "--rail-w: 76px"]) assert.ok(css.includes(token), token);
+  assert.match(css, /@media \(max-width: 1199px\)/);
+  assert.match(css, /@media \(max-width: 767px\)/);
   assert.doesNotMatch(css, /\.ad-placeholder/);
+  // 글꼴은 같은 주소에서 직접 준다(외부 글꼴 요청 없음). 워드마크 글자는 윤곽선이라 Jua 글꼴을 싣지 않는다.
+  assert.match(fontsCss, /font-family:"Noto Sans KR"/);
+  assert.match(fontsCss, /font-family:"Barlow Condensed";font-style:italic;font-weight:700/);
+  assert.doesNotMatch(fontsCss, /https?:\/\//);
+  assert.doesNotMatch(`${fontsCss}${layoutSource}${css}`, /fonts\.googleapis\.com|fonts\.gstatic\.com|Jua/);
   const siteVersion = versionSource.trim();
   assert.equal(JSON.parse(packageJson).version, siteVersion);
   assert.match(packageJson, /"qrcode": "1\.5\.4"/);
-  // 허브 PWA OFF: manifest 링크가 없고, 서비스워커를 등록하지 않으며 기존 것을 정리만 한다.
+  // PWA OFF: manifest 링크가 없고, 서비스워커를 등록하지 않으며 기존 것을 정리만 한다.
   assert.doesNotMatch(layoutSource, /rel="manifest"/);
   assert.match(layoutSource, /PwaCleanup/);
   assert.doesNotMatch(cleanupSource, /serviceWorker\.register\b/);
   assert.match(cleanupSource, /unregister\(\)/);
   assert.match(cleanupSource, /robom-site-v/);
-  // sw.js는 스스로를 해제하고 허브 캐시만 비운다(self-destroying).
+  // sw.js는 스스로를 해제하고 예전 캐시만 비운다(self-destroying).
   assert.match(serviceWorker, /self\.registration\.unregister\(\)/);
   assert.match(serviceWorker, /robom-site-v/);
   assert.deepEqual(pngDimensions(favicon48), { width: 48, height: 48 });
@@ -289,17 +556,26 @@ test("QR·워드마크·아이콘 자산과 모바일 접근성 계약이 존재
   assert.equal(faviconIco.readUInt16LE(2), 1);
 });
 
-test("Pages 프리렌더에는 홈·설치·정책이 포함되고 미리보기 경로는 없다", async () => {
+test("Pages 프리렌더에는 새 사이트 쪽·대회·장소·설치·정책이 포함되고 미리보기(/apps) 경로는 없다", async () => {
   const script = await readFile(new URL("../scripts/prerender-static.mjs", import.meta.url), "utf8");
-  assert.match(script, /public\/family\/apps\.json/);
-  assert.match(script, /appIds\.map\(\(id\) => `\/get\/\$\{id\}`\)/);
-  assert.doesNotMatch(script, /\/apps\/\$\{id\}/);
-  assert.match(script, /replaceAll\('href="\//);
-  assert.match(script, /application\\\/ld\\\+json/);
+  const routesSource = await readFile(new URL("../scripts/site-routes.mjs", import.meta.url), "utf8");
+  assert.match(routesSource, /public\/family\/apps\.json/);
+  assert.match(routesSource, /familyAppIds\.map\(\(id\) => `\/get\/\$\{id\}`\)/);
+  assert.doesNotMatch(`${script}${routesSource}`, /\/apps\/\$\{id\}/);
+  assert.match(script, /prerenderRoutes/);
+  // 모든 공개·미리 보기·예전 주소가 프리렌더 목록에 있다.
+  for (const path of [...sitemapRoutes, ...previewRoutes, ...legacyHiddenRoutes]) assert.ok(prerenderRoutes.includes(path), `prerender: ${path}`);
+  assert.ok(prerenderRoutes.length >= 17 + 200 + 8 + 7 + 12);
+  // 브라우저에서 움직이는 부분이 있어 하이드레이션 스크립트를 유지하고, 없는 주소용 404.html 을 만든다.
+  assert.match(script, /하이드레이션 스크립트 없음/);
+  assert.doesNotMatch(script, /\.replace\(\/<script\(\?!/, "스크립트를 지우지 않는다");
+  assert.match(script, /404\.html/);
   assert.match(script, /CNAME/);
   assert.match(script, /nojekyll/);
   assert.match(script, /sw\.js/);
-  assert.match(script, /history\.replaceState\(null,"",location\.pathname\)/);
+  // 콜백 쪽 인증 query 는 프리렌더가 미리 지우지 않는다(R5 §1-5): 코드를 세션으로 바꾼 뒤 CallbackView 가 지운다.
+  assert.doesNotMatch(script, /history\.replaceState/);
+  assert.match(await readFile(new URL("../components/auth/CallbackView.tsx", import.meta.url), "utf8"), /scrubAuthQuery/);
 });
 
 test("분석 adapter는 기본 OFF이며 금지 필드와 비밀을 scrub한다", async () => {
@@ -308,4 +584,59 @@ test("분석 adapter는 기본 OFF이며 금지 필드와 비밀을 scrub한다"
   assert.match(source, /if \(!ENDPOINT \|\| !this\.consented\(\)\) return/);
   for (const forbidden of ["latitude", "longitude", "address", "token", "medicine", "hospital", "raw_query"]) assert.match(source, new RegExp(forbidden));
   assert.match(source, /credentials: "omit"/);
+});
+
+test("저장소에 지도·날씨 열쇠나 개인 정보가 들어 있지 않다", async () => {
+  const files = ["../lib/weather.ts", "../lib/site.ts", "../components/WebMap.tsx", "../app/layout.tsx"];
+  for (const file of files) {
+    const source = await readFile(new URL(file, import.meta.url), "utf8");
+    assert.doesNotMatch(source, /ncpKeyId=[A-Za-z0-9]{6,}|apikey=[A-Za-z0-9]{6,}|api_key\s*[:=]\s*["'][A-Za-z0-9]{8,}/i, file);
+  }
+  const weather = await readFile(new URL("../lib/weather.ts", import.meta.url), "utf8");
+  assert.match(weather, /sessionStorage/);
+  assert.match(weather, /credentials: "omit"/);
+  const map = await readFile(new URL("../components/WebMap.tsx", import.meta.url), "utf8");
+  assert.match(map, /NEXT_PUBLIC_NAVER_MAP_KEY_ID/);
+});
+
+test("날씨: 운영은 기상청(빌드 때 받은 파일)만 읽고, Open-Meteo·공공데이터 열쇠는 브라우저 묶음에 없다", async () => {
+  const weather = await readFile(new URL("../lib/weather.ts", import.meta.url), "utf8");
+  assert.match(weather, /WEATHER_DEV_FALLBACK = process\.env\.NODE_ENV !== "production" && process\.env\.NEXT_PUBLIC_WEATHER_DEV_FALLBACK === "open-meteo"/);
+  assert.doesNotMatch(weather, /open-meteo\.com/);
+  const kma = await readFile(new URL("../lib/weather/kma.ts", import.meta.url), "utf8");
+  assert.doesNotMatch(kma, /apis\.data\.go\.kr|serviceKey|DATA_GO_KR/);
+  const { readdir } = await import("node:fs/promises");
+  const assetsDir = new URL("../dist/client/assets/", import.meta.url);
+  const scripts = (await readdir(assetsDir)).filter((name) => name.endsWith(".js"));
+  assert.ok(scripts.length > 0, "브라우저 묶음이 있다");
+  for (const name of scripts) {
+    const source = await readFile(new URL(name, assetsDir), "utf8");
+    assert.doesNotMatch(source, /open-meteo\.com/, `${name}: 운영 묶음에 Open-Meteo 주소가 없다`);
+    assert.doesNotMatch(source, /apis\.data\.go\.kr|serviceKey=|DATA_GO_KR_SERVICE_KEY/, `${name}: 공공데이터 열쇠·주소가 없다`);
+  }
+});
+
+test("대회 지난 5년 같은 날 날씨: 기상청 자료, 대회 id 와 맞고, 어제까지의 관측만 쓴다", async () => {
+  const doc = JSON.parse(await readFile(new URL("../data/race-weather.json", import.meta.url), "utf8"));
+  const races = JSON.parse(await readFile(new URL("../data/races.json", import.meta.url), "utf8")).races;
+  const byId = new Map(races.map((race) => [race.id, race]));
+  assert.equal(doc.credit, "기상청 자료");
+  assert.equal(doc.licence, "공공누리 제1유형");
+  const ids = Object.keys(doc.races);
+  assert.ok(ids.length >= 150, `날씨가 있는 대회 ${ids.length}개`);
+  for (const id of ids) {
+    const race = byId.get(id);
+    assert.ok(race, `${id}: races.json 에 있는 대회`);
+    const w = doc.races[id];
+    assert.ok(race.date || race.prevDate, `${id}: 날짜나 작년 날짜가 있다`);
+    assert.equal(w.md, (race[w.basis] ?? "").slice(5, 10), `${id}: 본 월-일이 대회 날짜와 같다`);
+    assert.ok(w.years.length >= 4 && w.years.length <= 5, `${id}: 4~5년`);
+    assert.equal(w.sum.n, w.years.length);
+    assert.ok(w.sum.rainYears >= 0 && w.sum.rainYears <= w.years.length);
+    for (const year of w.years) {
+      assert.ok(year.d < doc.generated, `${id}: ${year.d} 는 자료 만든 날 전`);
+      assert.equal(year.h.length, 6, `${id}: 출발 -1시간 ~ +4시간 6칸`);
+    }
+  }
+  for (const race of races) if (!race.date && !race.prevDate) assert.equal(doc.races[race.id], undefined, `${race.id}: 날짜가 없으면 날씨 없음`);
 });

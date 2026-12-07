@@ -1,0 +1,26 @@
+[
+ {
+  "id": "cheongna-lake",
+  "file": "places.json",
+  "field": "city",
+  "current": "서구",
+  "correct": "서해구",
+  "source_url": "https://www.incheon.go.kr/IC01070107"
+ },
+ {
+  "id": "wolmi-park",
+  "file": "places.json",
+  "field": "city",
+  "current": "중구",
+  "correct": "제물포구",
+  "source_url": "https://www.incheon.go.kr/IC01070107"
+ },
+ {
+  "id": "season-end-marathon-incheon",
+  "file": "races.json",
+  "field": "city",
+  "current": "서구",
+  "correct": "서해구",
+  "source_url": "https://www.incheon.go.kr/IC01070107"
+ }
+]

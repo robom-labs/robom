@@ -1,145 +1,266 @@
-// 로봄 설치 허브의 지정 viewport·터치 영역·오버플로·QR·콘솔·웹 성능을 브라우저에서 검증한다.
+// 로봄 사이트를 실제로 배포되는 정적 결과(dist/static)에서 브라우저로 검증한다.
+// 지정 viewport(360·768·1280·1440·1920 포함)마다 틀 모양·터치 영역·가로 넘침·접근성(axe)·콘솔 오류를 보고,
+// 찾기(Ctrl/⌘+K)·동네 고르기·필터·QR 모달과 예전 설치 안내 쪽의 계약을 확인한다.
+// 먼저 `npm run build && node scripts/prerender-static.mjs` 가 돌아 있어야 한다(`npm run test:e2e` 가 프리렌더를 함께 돌린다).
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium, webkit } from "playwright";
+import { checkRaceDetail } from "./e2e-race-detail.mjs";
+import { startStaticServer } from "./serve-static.mjs";
+import { legacyHiddenRoutes, legacyRoutes, placeRoutes, previewRoutes, publicRoutes } from "./site-routes.mjs";
+import { pinPreviewDay } from "./e2e-preview-day.mjs";
 
 const browserName = process.env.BROWSER === "webkit" ? "webkit" : "chromium";
 const browserType = browserName === "webkit" ? webkit : chromium;
 const outputDir = fileURLToPath(new URL(`../screenshots/family-final/${browserName}/`, import.meta.url));
 const externalBase = process.env.BASE_URL;
-const baseUrl = externalBase || "http://127.0.0.1:4193";
+const port = Number(process.env.E2E_PORT ?? 4193);
+const baseUrl = (externalBase || `http://127.0.0.1:${port}`).replace(/\/$/, "");
 const axeSource = await readFile(new URL("../node_modules/axe-core/axe.min.js", import.meta.url), "utf8");
 const familyApps = JSON.parse(await readFile(new URL("../public/family/apps.json", import.meta.url), "utf8")).apps;
-const familyAppCount = familyApps.length;
 const liveApps = familyApps.filter((app) => app.googlePlayStatus === "live");
 const preparingApps = familyApps.filter((app) => app.googlePlayStatus !== "live");
 const outbomApp = familyApps.find((app) => app.id === "outbom");
 assert.ok(outbomApp, "outbom registry metadata missing");
+const races = JSON.parse(await readFile(new URL("../data/races.json", import.meta.url), "utf8")).races;
 const viewports = [
-  [320, 568], [360, 800], [375, 667], [390, 844], [412, 915], [430, 932], [768, 1024], [1024, 768], [1440, 1000],
+  [320, 568], [360, 800], [375, 667], [390, 844], [412, 915], [430, 932], [768, 1024], [1024, 768], [1280, 800], [1440, 1000], [1920, 1080],
 ];
-let server = null;
 
-async function waitForServer(url) {
-  for (let attempt = 0; attempt < 50; attempt += 1) {
-    try { if ((await fetch(url)).ok) return; } catch { /* 시작 대기 */ }
-    await new Promise((resolve) => setTimeout(resolve, 200));
-  }
-  throw new Error(`서버 시작 실패: ${url}`);
+// 날씨는 빌드 때 받은 기상청 예보 파일(/weather-data/kma/<nx>-<ny>.json)을 읽는다. 시험에서는 정해 둔 예보로 답한다(성공 화면), 따로 실패·준비 중 화면도 본다.
+const KMA_FILE = /\/weather-data\/kma\/\d+-\d+\.json$/;
+function weatherFixture() {
+  const base = new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10);
+  const next = new Date(Date.now() + 33 * 3_600_000).toISOString().slice(0, 10);
+  const wave = (hour) => Math.round(6 * Math.sin(((hour - 8) / 24) * Math.PI * 2));
+  const hours = [base, next].flatMap((day) => Array.from({ length: 24 }, (_, hour) => ({
+    time: `${day}T${String(hour).padStart(2, "0")}:00`, hour, temp: 4 + wave(hour), feel: 2 + wave(hour), humidity: 55, dew: -3,
+    pop: 0, rain: 0, wind: 2, uv: 1, code: 1, pm25: 12, light: hour >= 8 && hour <= 17,
+  })));
+  return { v: 1, provider: "kma", base: `${base}T05:00+09:00`, fetchedAt: Date.now(), grid: { nx: 60, ny: 127 }, hours };
+}
+// 중기예보(4~10일 뒤 하루 비 확률, /weather-data/kma-mid/<regId>.json)도 정해 둔 값으로 답한다.
+const KMA_MID_FILE = /\/weather-data\/kma-mid\/(\w+)\.json$/;
+function midFixture(url) {
+  const regId = url.match(KMA_MID_FILE)?.[1] ?? "11B00000";
+  const day = (n) => new Date(Date.now() + 9 * 3_600_000 + n * 86_400_000).toISOString().slice(0, 10);
+  return { v: 1, provider: "kma-mid", regId, tmFc: `${day(0).replaceAll("-", "")}0600`, fetchedAt: Date.now(), days: [3, 4, 5, 6, 7, 8, 9, 10].map((n) => ({ date: day(n), pop: 60 })) };
+}
+async function stubWeather(context) {
+  await context.route(KMA_FILE, (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(weatherFixture()) }));
+  await context.route(KMA_MID_FILE, (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(midFixture(route.request().url())) }));
 }
 
-if (!externalBase) {
-  server = spawn("npm", ["run", "start", "--", "--port", "4193"], {
-    cwd: new URL("..", import.meta.url),
-    detached: process.platform !== "win32",
-    stdio: "ignore",
-  });
-  server.unref();
-  await waitForServer(baseUrl);
+const noOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
+async function axe(page, name) {
+  await page.addScriptTag({ content: axeSource });
+  const violations = await page.evaluate(async () => (await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa"] } })).violations.map(({ id, impact, nodes }) => ({ id, impact, targets: nodes.slice(0, 5).map((node) => node.target) })));
+  assert.deepEqual(violations, [], `${name} 접근성 위반: ${JSON.stringify(violations)}`);
+}
+async function open(page, path) {
+  const response = await page.goto(`${baseUrl}${path}`, { waitUntil: "domcontentloaded" });
+  // CSS까지 반영된 뒤 위치·넘침을 재고, React 가 붙은 뒤(하이드레이션) 눌러 본다.
+  await page.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')].every((link) => link.sheet));
+  await page.waitForFunction(() => { const link = document.querySelector("a[href]"); return Boolean(link) && Object.keys(link).some((key) => key.startsWith("__react")); });
+  return response;
 }
 
+const server = externalBase ? null : await startStaticServer({ port });
 await mkdir(outputDir, { recursive: true });
 // 브라우저 리비전이 고정 설치본과 다른 샌드박스에서는 PW_EXECUTABLE_PATH로 실행 파일을 지정한다(CI는 미설정).
 const browser = await browserType.launch(process.env.PW_EXECUTABLE_PATH ? { executablePath: process.env.PW_EXECUTABLE_PATH } : {});
+pinPreviewDay(browser);
 const results = [];
 
 try {
   for (const [width, height] of viewports) {
     const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: "reduce" });
+    await stubWeather(context);
     const page = await context.newPage();
     const errors = [];
     // 외부망이 차단된 샌드박스에서는 로컬 origin 밖 자산 실패만 무시한다(E2E_OFFLINE=1, CI는 미설정이라 엄격 유지).
     const isExternal = (url) => process.env.E2E_OFFLINE === "1" && typeof url === "string" && /^https?:\/\//.test(url) && !url.startsWith(baseUrl);
     page.on("console", (message) => { if (message.type() === "error" && !isExternal(message.location().url) && !isExternal((message.text().match(/https?:\/\/\S+/) || [])[0])) errors.push(`${message.text()} @ ${message.location().url || "inline"}`); });
     page.on("pageerror", (error) => errors.push(error.message));
-    page.on("requestfailed", (request) => { if (!isExternal(request.url())) errors.push(`request failed: ${request.url()} · ${request.failure()?.errorText ?? "unknown"}`); });
+    // 다음 쪽으로 넘어가면서 브라우저가 스스로 끊은 미리 받기(취소)는 실패가 아니다. 404·연결 실패 같은 진짜 실패만 모은다.
+    const cancelled = (request) => /ERR_ABORTED|cancell?ed|NS_BINDING_ABORTED/i.test(request.failure()?.errorText ?? "");
+    page.on("requestfailed", (request) => { if (!isExternal(request.url()) && !cancelled(request)) errors.push(`request failed: ${request.url()} · ${request.failure()?.errorText ?? "unknown"}`); });
+    // 사이트는 바깥 주소(글꼴·아이콘·분석·날씨)를 스스로 부르지 않는다. 날씨도 빌드 때 받은 같은 사이트의 파일이다(운영에서는 Open-Meteo 를 부르지 않는다).
+    page.on("request", (request) => { const url = request.url(); if (/^https?:/.test(url) && !url.startsWith(baseUrl) && request.resourceType() !== "document") errors.push(`external request: ${url}`); });
     await page.addInitScript(() => {
       window.__robomVitals = { lcp: 0, cls: 0, inp: 0 };
       try { new PerformanceObserver((list) => { const entries = list.getEntries(); window.__robomVitals.lcp = entries.at(-1)?.startTime ?? 0; }).observe({ type: "largest-contentful-paint", buffered: true }); } catch { /* 미지원 */ }
       try { new PerformanceObserver((list) => { for (const entry of list.getEntries()) if (!entry.hadRecentInput) window.__robomVitals.cls += entry.value; }).observe({ type: "layout-shift", buffered: true }); } catch { /* 미지원 */ }
       try { new PerformanceObserver((list) => { for (const entry of list.getEntries()) window.__robomVitals.inp = Math.max(window.__robomVitals.inp, entry.duration ?? 0); }).observe({ type: "event", buffered: true, durationThreshold: 16 }); } catch { /* 미지원 */ }
     });
-    // 운영 Pages의 CSS까지 반영된 뒤 위치·오버플로를 측정해 캐시 전환 순간의 거짓 실패를 막는다.
-    await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
-    await page.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')].every((link) => link.sheet));
-    await page.locator(".quick-install-card").first().waitFor();
-    // QR 전용 허브: 카드마다 설치 QR 이미지와 바뀌지 않는 robom.kr/get 주소만 노출한다.
-    assert.equal(await page.locator(".quick-install-card").count(), familyAppCount, `${width}: 앱 카드 수`);
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true, `${width}: 가로 스크롤`);
-    const cardQr = page.locator(".quick-install-card img.prelaunch-qr");
-    assert.equal(await cardQr.count(), familyAppCount, `${width}: 카드 QR 이미지 수`);
-    const cardQrSources = await cardQr.evaluateAll((imgs) => imgs.map((img) => img.getAttribute("src")));
-    for (const src of cardQrSources) assert.match(src ?? "", /\/install\/qr\/[a-z]+\.svg/, `${width}: 카드 QR 주소 ${src}`);
-    // 각 카드가 안내하는 /get/<id> 설치 링크가 카드 자체와 푸터에 존재해야 한다.
-    const getLinks = page.locator('a[href*="/get/"]');
-    assert.ok(await getLinks.count() >= familyAppCount, `${width}: /get 설치 링크 노출`);
-    const appCards = page.locator(".quick-install-card");
-    const renderedOrder = await appCards.evaluateAll((cards) => cards.map((card) => card.getAttribute("data-app-id")));
-    assert.deepEqual(renderedOrder, [...liveApps, ...preparingApps].map(({ id }) => id), `${width}: 출시 상태 기반 카드 순서`);
-    const cardAddresses = await page.locator(".quick-install-card .install-address").allInnerTexts();
-    assert.equal(cardAddresses.length, familyAppCount, `${width}: 카드 설치 행동 수`);
-    if (width > 760) {
-      const stableAddresses = await page.locator(".quick-install-card :is(.card-stable-link, .card-stable-address)").allInnerTexts();
-      assert.equal(stableAddresses.length, familyAppCount, `${width}: 바뀌지 않는 설치 주소 수`);
-      // 데스크톱에서는 첫 카드의 QR가 첫 화면 가까이에 있어야 한다.
-      const firstAction = await cardQr.first().boundingBox();
-      assert.ok(firstAction && firstAction.y < Math.max(height, 620), `${width}: 첫 카드 설치 QR가 첫 화면 가까이에 있어야 함`);
-      results.push({ width, height, firstActionY: Math.round(firstAction.y) });
+    const phone = width < 768;
+    const rail = width >= 768 && width < 1280; // 1200–1279도 76px 레일(MASTER_PLAN §3-1)
+
+    // ── 첫 화면 ──
+    await open(page, "/");
+    assert.equal(await page.locator("h1").innerText().then((text) => text.replace(/\s+/g, " ")), "달리는 모든 날의 러닝 코치, 로봄", `${width}: 첫 화면 제목`);
+    assert.equal(await noOverflow(page), true, `${width}: 첫 화면 가로 스크롤`);
+    const storeButton = page.locator(".ld-hero-actions a").first();
+    assert.equal(await storeButton.getAttribute("href"), "https://play.google.com/store/apps/details?id=kr.robom.runningbom", `${width}: 스토어 주소`);
+    const storeBox = await storeButton.boundingBox();
+    assert.ok(storeBox && storeBox.height >= 48 && storeBox.y < Math.max(height, 620), `${width}: 스토어 버튼이 첫 화면 안에 있고 48px 이상`);
+    // §1-3: 처음 온 사람은 서울이 아니라 "전국" + 동네 고르기(지방 예시 먼저). 고르면 그 동네 예보로 숫자를 채운다.
+    await page.waitForFunction(() => document.querySelector(".ld-score")?.getAttribute("data-state") === "pick");
+    const picks = await page.locator(".ld-score .rg-pick-chip").allInnerTexts();
+    assert.equal(picks[0], "부산 해운대구", `${width}: 동네 고르기 첫 예시는 지방`);
+    assert.ok(!picks.includes("서울 마포구"), `${width}: 서울 기본값 없음`);
+    // 키보드로 고른다(뒤의 키보드 focus 테두리 검사가 마우스 클릭 뒤 상태에 흔들리지 않게).
+    await page.locator(".ld-score .rg-pick-chip", { hasText: "부산 해운대구" }).focus();
+    await page.keyboard.press("Enter");
+    // 24판: 히어로 오른쪽이 진짜 동네 점수 카드(게이지 + 24시간 띠)이고, 다가오는 대회가 기능 소개보다 위다.
+    await page.waitForFunction(() => /^\d+$/.test(document.querySelector(".ld-hero .ld-score .sky-gin .num")?.textContent ?? ""));
+    assert.equal(await page.locator(".ld-hero .ld-score .sky-band .srow i").count(), 24, `${width}: 시간별 점수 칸 24개`);
+    assert.equal(await page.locator(".ld-hero .ld-score .sky-band .rrow i").count(), 24, `${width}: 시간별 비 막대 24개`);
+    assert.ok(await page.evaluate(() => { const y = (sel) => document.querySelector(sel).getBoundingClientRect().top; return y("#races-title") < y("#features-title"); }), `${width}: 대회가 기능 위`);
+    assert.equal(await page.locator(".ld-races .rcard").count(), 6, `${width}: 다가오는 대회 6개`);
+    assert.equal(await page.locator(".ld-feature").count(), 5, `${width}: 기능 5가지`);
+    assert.equal(await page.locator('a[href*="/get/outbom"], a[href*="/get/homebom"], a[href*="/get/certbom"]').count(), 0, `${width}: 첫 화면에 다른 앱 링크 없음`);
+    // 화면 크기별 탐색 구조: 넓으면 윗줄 메뉴 5개, 좁으면 48px 메뉴 버튼.
+    if (width >= 1024) {
+      const links = page.locator(".pub-links a");
+      assert.equal(await links.count(), 5, `${width}: 윗줄 메뉴 수`);
+      for (let index = 0; index < 5; index += 1) { const box = await links.nth(index).boundingBox(); assert.ok(box && box.height >= 40, `${width}: 윗줄 메뉴 ${index + 1} 높이`); }
     } else {
-      // 같은 폰에서 QR을 스캔시키지 않고, 48px 카드 버튼으로 설치 안내를 연다.
-      const firstAction = await page.locator(".quick-install-card .install-address").first().boundingBox();
-      assert.ok(firstAction && firstAction.height >= 48 && firstAction.y < Math.max(height, 620), `${width}: 첫 카드 설치 안내 버튼`);
-      for (const [index, address] of cardAddresses.entries()) {
-        const app = familyApps.find(({ id }) => id === renderedOrder[index]);
-        assert.ok(app, `${width}: 카드 순서에 해당하는 앱 메타데이터`);
-        const expected = app.googlePlayStatus === "live" ? "Google Play 설치 열기" : "설치 안내 열기";
-        assert.ok(address.includes(expected), `${width}: 모바일 설치 안내 문구 ${app.id}`);
-      }
-      results.push({ width, height, firstActionY: Math.round(firstAction.y) });
+      const menuBox = await page.locator(".pub-menu").boundingBox();
+      assert.ok(menuBox && menuBox.width >= 42 && menuBox.height >= 42, `${width}: 메뉴 버튼 터치 영역`);
+      if (phone) assert.ok(menuBox.width >= 48 && menuBox.height >= 48, `${width}: 휴대폰 메뉴 버튼 48px`);
     }
-    // 화면 크기별 탐색 구조와 헤더 안 빠른 메뉴의 푸터 비가림 방지를 함께 검증한다.
-    const navLinks = page.locator(".mobile-tabbar a:visible");
-    if (width <= 760) {
-      assert.equal(await navLinks.count(), 4, `${width}: 하단 메뉴 수`);
-      for (let index = 0; index < await navLinks.count(); index += 1) {
-        const box = await navLinks.nth(index).boundingBox();
-        assert.ok(box && box.width >= 48 && box.height >= 48, `${width}: 하단 메뉴 ${index + 1} 터치 영역`);
-      }
-      await page.locator(".footer-meta").scrollIntoViewIfNeeded();
-      const [tabbarBox, footerMetaBox, navPosition] = await Promise.all([
-        page.locator(".mobile-tabbar").boundingBox(),
-        page.locator(".footer-meta").boundingBox(),
-        page.locator(".mobile-tabbar").evaluate((element) => getComputedStyle(element).position),
-      ]);
-      assert.equal(navPosition, "static", `${width}: 빠른 메뉴는 화면 하단에 고정하지 않음`);
-      assert.ok(tabbarBox && footerMetaBox && tabbarBox.y + tabbarBox.height <= footerMetaBox.y - 8, `${width}: 빠른 메뉴가 푸터 메타를 가리지 않음`);
-    } else {
-      const desktopNav = page.locator(".desktop-nav a");
-      assert.equal(await desktopNav.count(), 3, `${width}: 상단 메뉴 수`);
-      for (let index = 0; index < await desktopNav.count(); index += 1) {
-        const box = await desktopNav.nth(index).boundingBox();
-        assert.ok(box && box.width >= 48 && box.height >= 48, `${width}: 상단 메뉴 ${index + 1} 터치 영역`);
-      }
-    }
-    await page.locator('.quick-install-card[data-app-id="outbom"] .install-address').focus();
+    await storeButton.focus();
     assert.notEqual(await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle), "none", `${width}: 키보드 focus`);
-    if (width <= 760) {
-      const footerGroups = page.locator(".footer-disclosures details");
-      assert.equal(await footerGroups.count(), 3, `${width}: 접이식 푸터 그룹 수`);
-      await footerGroups.first().locator("summary").click();
-      assert.equal(await footerGroups.first().getAttribute("open"), "", `${width}: 푸터 그룹 펼치기`);
-    }
-    if (width === 390) {
-      await page.addScriptTag({ content: axeSource });
-      const violations = await page.evaluate(async () => (await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa"] } })).violations.map(({ id, impact, nodes }) => ({ id, impact, targets: nodes.map((node) => node.target) })));
-      assert.deepEqual(violations, [], `홈 접근성 위반: ${JSON.stringify(violations)}`);
-    }
+    // 자주 묻는 질문은 눌러서 펼친다.
+    const faq = page.locator(".ld-faq details").nth(1);
+    await faq.locator("summary").click();
+    assert.equal(await faq.getAttribute("open"), "", `${width}: 질문 펼치기`);
+    if (width === 390 || width === 1440) await axe(page, `첫 화면 ${width}`);
     await page.screenshot({ path: resolve(outputDir, `home-${width}x${height}.png`), fullPage: true });
-    await page.goto(`${baseUrl}/get/outbom`, { waitUntil: "domcontentloaded" });
-    // OutBom 설치 페이지는 registry의 실제 출시 상태와 공식 설치 주소를 따른다.
+    const homeVitals = await page.evaluate(() => window.__robomVitals);
+
+    // ── 대회(앱 틀) ──
+    await open(page, "/races/");
+    assert.equal(await noOverflow(page), true, `${width}: 대회 가로 스크롤`);
+    const side = page.locator(".sh-side");
+    const tabs = page.locator(".sh-tabs");
+    if (phone) {
+      assert.equal(await side.isVisible(), false, `${width}: 휴대폰에서는 왼쪽 메뉴 숨김`);
+      const tabItems = tabs.locator("a, button");
+      assert.equal(await tabItems.count(), 5, `${width}: 아래 탭 5개(가운데 훈련)`);
+      assert.equal(await tabItems.nth(2).getAttribute("href"), "/train/", `${width}: 가운데 탭은 훈련`);
+      const menuBox = await page.locator(".sh-menu").boundingBox();
+      assert.ok(menuBox && menuBox.width >= 48 && menuBox.height >= 48, `${width}: 윗줄 메뉴 버튼 터치 영역`);
+      for (let index = 0; index < 5; index += 1) { const box = await tabItems.nth(index).boundingBox(); assert.ok(box && box.width >= 48 && box.height >= 48, `${width}: 아래 탭 ${index + 1} 터치 영역`); }
+      assert.equal(await tabs.evaluate((element) => getComputedStyle(element).position), "fixed", `${width}: 아래 탭 고정`);
+      assert.equal((await tabs.locator('a[aria-current="page"]').innerText()).trim(), "대회", `${width}: 지금 탭`);
+      // 24판 §15: 아이콘 28px, 이름 12px 이상·굵게(꺼짐 600 #4a5668 / 켜짐 800 #c4361c).
+      const tabLook = await tabs.evaluate((element) => [...element.querySelectorAll("a, button")].map((item) => {
+        const label = getComputedStyle(item.querySelector(".sh-tab-lb"));
+        const icon = item.querySelector("svg").getBoundingClientRect();
+        return { on: item.getAttribute("aria-current") === "page", size: parseFloat(label.fontSize), weight: Number(label.fontWeight), color: label.color, icon: Math.round(icon.width) };
+      }));
+      for (const look of tabLook) {
+        assert.equal(look.icon, 28, `${width}: 탭 아이콘 28px`);
+        assert.ok(look.size >= 12, `${width}: 탭 글자 ${look.size}px`);
+        assert.equal(look.weight, look.on ? 800 : 600, `${width}: 탭 글자 굵기`);
+        assert.equal(look.color, look.on ? "rgb(196, 54, 28)" : "rgb(74, 86, 104)", `${width}: 탭 글자 색`);
+      }
+    } else {
+      const sideBox = await side.boundingBox();
+      assert.equal(sideBox?.width, rail ? 76 : 248, `${width}: ${rail ? "아이콘 줄 76px" : "왼쪽 메뉴 248px"}`);
+      assert.equal(await tabs.isVisible(), false, `${width}: 넓은 화면에서는 아래 탭 숨김`);
+      assert.equal((await side.locator('a[aria-current="page"]').innerText()).trim(), "대회", `${width}: 지금 메뉴`);
+      assert.equal(await side.locator("nav a").count(), 11, `${width}: 메뉴 11개`);
+    }
+    // 24판 대회: 달력이 먼저. 이번 달 대회 수 = 목록 줄 수.
+    const rowsSel = phone ? ".rc-cards .rc-card" : ".rc-table tbody tr";
+    const shownCount = async () => Number(await page.locator(".rc-count .num").innerText());
+    assert.equal(await page.locator(".rc-cal-grid").isVisible(), true, `${width}: 달력이 먼저`);
+    let total = await shownCount();
+    if (total === 0) { await page.locator('.rc-cal-nav[aria-label="다음 달"]').click(); total = await shownCount(); }
+    assert.ok(total > 0, `${width}: 이번 달 대회 ${total}`);
+    assert.equal(await page.locator(rowsSel).count(), total, `${width}: 목록 줄 수`);
+    assert.match(await page.locator(".rc-asof").innerText(), /자료 기준일/, `${width}: 자료 기준일`);
+    // 끝난 대회는 날짜만 보고 "끝남"(오늘보다 앞선 날만).
+    const todayIso = await page.evaluate(() => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10));
+    if (!phone) for (const iso of await page.locator('.rc-table tr:has(.rc-badge[data-k="ended"])').evaluateAll((rows) => rows.map((row) => row.dataset.date))) assert.ok(iso < todayIso, `${width}: 끝남은 지난 대회만 (${iso})`);
+    // 날짜 누르기 → 그날만, 칩으로 지우기.
+    const dayButton = page.locator(".rc-cal-day[data-has] > button").first();
+    const dayCount = Number(await dayButton.locator(".rc-cal-count").innerText());
+    // 달력 단추에 React 가 붙은 뒤 누르고(하이드레이션 전 누름은 사라진다), 숫자가 바뀌기를 잠깐 기다린 뒤 같은 값을 확인한다.
+    await dayButton.evaluate((element) => new Promise((done) => { const ready = () => Object.keys(element).some((key) => key.startsWith("__react")); const tick = () => (ready() ? done() : setTimeout(tick, 50)); tick(); }));
+    await dayButton.click();
+    await page.waitForFunction((n) => Number(document.querySelector(".rc-count .num")?.textContent) === n, dayCount, { timeout: 5_000 }).catch(() => {});
+    assert.equal(await shownCount(), dayCount, `${width}: 고른 날 대회 수`);
+    assert.equal(await page.locator(rowsSel).count(), dayCount, `${width}: 고른 날 목록`);
+    await page.locator(".rc-daychip").click();
+    assert.equal(await shownCount(), total, `${width}: 날짜 지우기`);
+    // 거르기: 접수 "마감 임박"과 지역 — 개수 표시와 목록이 맞고, 지우면 돌아온다.
+    if (phone) {
+      const option = await page.locator('select[aria-label="지역 고르기"] option').evaluateAll((items) => items.map((item) => ({ value: item.value, n: Number(item.textContent.trim().split(" ").at(-1)) })).find((item) => item.value !== "all" && item.value !== "near" && item.n > 0));
+      await page.locator('select[aria-label="지역 고르기"]').selectOption(option.value);
+      assert.equal(await shownCount(), option.n, `${width}: 지역 ${option.value}`);
+    } else {
+      const chip = page.locator('.rc-fchip:not([data-zero]):not([data-near])').nth(1);
+      const n = Number(await chip.locator("small").innerText());
+      const name = (await chip.innerText()).replace(/\d+$/, "").trim();
+      await chip.click();
+      assert.equal(await shownCount(), n, `${width}: 지역 ${name} 개수`);
+      for (const text of await page.locator(".rc-td-where b").allInnerTexts()) assert.ok(text.startsWith(name), `${width}: ${name} 대회만`);
+    }
+    await page.locator(".rc-clear").click();
+    assert.equal(await shownCount(), total, `${width}: 거르기 지우기`);
+    // 접수 알림 미리 보기: 3개까지, 넷째는 한도 안내.
+    const bells = page.locator(`${phone ? ".rc-cards" : ".rc-table"} .rc-bell`);
+    if (await bells.count() >= 4) {
+      for (let index = 0; index < 4; index += 1) await bells.nth(index).click();
+      await page.waitForFunction(() => /3개까지/.test(document.querySelector(".ui-toasts")?.textContent ?? ""), null, { timeout: 5000 });
+      assert.match(await page.locator(".rc-alert-pill").innerText(), /3\s*\/3/, `${width}: 알림 3/3`);
+    }
+    // 날짜 공개 전 대회 링크.
+    const tbaButton = page.locator(".rc-tba-btn");
+    const tbaCount = Number(await tbaButton.locator("b").innerText());
+    await tbaButton.click();
+    assert.equal(await page.locator("#rc-tba-list li").count(), tbaCount, `${width}: 날짜 공개 전 대회`);
+    if (phone) {
+      // 휴대폰: 주로 접기 → 한 주만.
+      await page.locator(".rc-fold").click();
+      assert.equal(await page.locator(".rc-cal-week:not(.rc-cal-wds):visible").count(), 1, `${width}: 주로 접기`);
+      await page.locator(".rc-fold").click();
+    } else {
+      await page.locator('.ui-seg button:has-text("지도")').click();
+      assert.equal(await page.locator(".rc-map svg").first().isVisible(), true, `${width}: 지도 보기`);
+      await page.locator('.ui-seg button:has-text("달력")').click();
+    }
+    if (width === 390 || width === 1440) await axe(page, `대회 ${width}`);
+    await page.screenshot({ path: resolve(outputDir, `races-${width}x${height}.png`), fullPage: true });
+
+    // ── 대회 상세: 쪽 전용 검사(scripts/e2e-race-detail.mjs) ──
+    await checkRaceDetail({ page, width, open, noOverflow, axe, races });
+
+    // ── 장소 ──
+    await open(page, "/places/");
+    assert.equal(await page.locator("svg[role='img']").first().isVisible(), true, `${width}: 장소 지도`);
+    assert.equal(await noOverflow(page), true, `${width}: 장소 가로 스크롤`);
+    if (width === 390 || width === 1440) await axe(page, `장소 ${width}`);
+    await page.screenshot({ path: resolve(outputDir, `places-${width}x${height}.png`), fullPage: true });
+
+    // ── 나머지 공개 쪽·미리 보기 쪽: 넘침과 접근성 ──
+    for (const path of [...publicRoutes.filter((item) => !["/", "/races/", "/places/"].includes(item)), placeRoutes[1], ...previewRoutes, "/support/", "/privacy/"]) {
+      const response = await open(page, path);
+      assert.equal(response?.status(), 200, `${width}: ${path} 응답`);
+      assert.equal(await noOverflow(page), true, `${width}: ${path} 가로 스크롤`);
+      assert.equal(await page.locator("h1").count(), 1, `${width}: ${path} h1 하나`);
+      if (previewRoutes.includes(path)) assert.equal(await page.locator(".sh-preview").isVisible(), true, `${width}: ${path} 미리 보기 띠`);
+      if (width === 390) await axe(page, `${path} 390`);
+    }
+
+    // ── 예전 설치 안내(/get/outbom): registry의 실제 출시 상태와 공식 설치 주소를 따른다 ──
+    await open(page, "/get/outbom/");
     assert.equal(await page.locator(".qr-card img").isVisible(), true, `${width}: QR 표시`);
     const installBody = await page.locator("body").innerText();
     assert.ok(installBody.includes("robom.kr/get/outbom"), `${width}: 설치 페이지 공식 주소`);
@@ -156,16 +277,132 @@ try {
       assert.equal(await page.locator(".store-action").count(), 0, `${width}: 스토어 버튼 없음`);
     }
     assert.equal(await page.locator(".manual-install-guide").count(), 0, `${width}: 수동 설치 안내 없음`);
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true, `${width}: 설치 페이지 가로 스크롤`);
-    if (width === 390) {
-      await page.addScriptTag({ content: axeSource });
-      const violations = await page.evaluate(async () => (await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa"] } })).violations.map(({ id, impact, nodes }) => ({ id, impact, targets: nodes.map((node) => node.target) })));
-      assert.deepEqual(violations, [], `설치 접근성 위반: ${JSON.stringify(violations)}`);
-    }
+    assert.equal(await noOverflow(page), true, `${width}: 설치 페이지 가로 스크롤`);
+    if (width === 390) await axe(page, "설치 390");
     await page.screenshot({ path: resolve(outputDir, `install-outbom-${width}x${height}.png`), fullPage: true });
+
     assert.deepEqual(errors, [], `${width}: console errors`);
-    const vitals = await page.evaluate(() => window.__robomVitals);
-    Object.assign(results.at(-1), vitals);
+    results.push({ width, height, storeButtonY: Math.round(storeBox.y), ...homeVitals });
+    await context.close();
+  }
+
+  // ── 찾기·동네 고르기·휴대폰에서 이어 하기(넓은 화면) ──
+  {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
+    await stubWeather(context);
+    const page = await context.newPage();
+    await open(page, "/races/");
+    // Ctrl+K(맥은 ⌘K)로 찾기를 열고, 진짜 대회·장소·훈련에서 찾는다. 틀이 단축키를 듣기 시작한 뒤에 누른다.
+    await page.waitForSelector('html[data-shell-keys="ready"]', { state: "attached" });
+    await page.keyboard.press("Control+k");
+    const palette = page.locator("dialog.sh-palette");
+    await palette.locator("input").waitFor({ state: "visible" });
+    await palette.locator("input").fill("부산");
+    await palette.locator(".sh-palette-item").first().waitFor();
+    const kinds = await palette.locator(".sh-palette-group").allInnerTexts();
+    assert.ok(kinds.includes("대회") && kinds.includes("장소"), `찾기 결과 묶음: ${kinds.join(",")}`);
+    await palette.locator("input").fill("템포런");
+    await palette.locator('.sh-palette-item:has-text("템포런")').waitFor();
+    await palette.locator("input").fill("광안리");
+    await palette.locator('.sh-palette-item:has-text("광안리")').waitFor();
+    await page.keyboard.press("Enter");
+    await page.waitForURL(/\/places\/busan\/#gwangalli-beach$/);
+    // 동네 고르기: 시·도 → 시군구. 윗줄 알약과 브라우저 저장에 남고, 새로 열어도 유지된다.
+    await open(page, "/races/");
+    await page.locator(".sh-wx").click();
+    const picker = page.locator("dialog[open]");
+    await picker.locator('.sh-region-sido button:text-is("부산")').click();
+    await picker.locator('.sh-region-city button:text-is("해운대구")').click();
+    await page.waitForFunction(() => document.querySelector(".sh-wx .wx-place")?.textContent === "부산 해운대구");
+    assert.equal(await page.evaluate(() => window.localStorage.getItem("robom:region:v1")), "부산 해운대구");
+    await page.waitForFunction(() => /\d+점/.test(document.querySelector(".sh-wx .sc")?.textContent ?? ""));
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.waitForFunction(() => document.querySelector(".sh-wx .wx-place")?.textContent === "부산 해운대구");
+    // 휴대폰에서 이어 하기: QR 모달이 열리고 ✕ 로 닫힌다.
+    await page.locator(".sh-phone").click();
+    const handoff = page.locator("dialog[open]");
+    assert.equal(await handoff.locator("img").getAttribute("src"), "/install/qr/runningbom.svg");
+    assert.equal(await handoff.locator("h2").innerText(), "휴대폰에서 이어 하기");
+    await handoff.locator('button[aria-label="닫기"]').click();
+    assert.equal(await page.locator("dialog[open]").count(), 0, "모달 닫기");
+    await context.close();
+  }
+
+  // ── 휴대폰: 더보기·메뉴 시트 ──
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+    await stubWeather(context);
+    const page = await context.newPage();
+    await open(page, "/places/");
+    assert.equal(await page.locator(".sh-tabs").getByText("더보기").count(), 0, "아래 탭에 더보기 없음");
+    await page.locator(".sh-menu").click();
+    const more = page.locator("dialog[open]");
+    assert.equal(await more.locator('a[aria-current="page"]').innerText().then((text) => text.trim()), "장소", "메뉴에서 지금 쪽 표시");
+    for (const label of ["기록", "장소", "내 정보", "프리미엄", "고객센터", "설정"]) assert.equal(await more.locator(`a:has-text("${label}")`).count() >= 1, true, `메뉴: ${label}`);
+    await more.locator(".sh-more-find").click();
+    await page.locator("dialog.sh-palette input").waitFor({ state: "visible" });
+    await page.keyboard.press("Escape");
+    await open(page, "/");
+    await page.locator(".pub-menu").click();
+    assert.equal(await page.locator('dialog[open] a[href="/races/"]').isVisible(), true, "첫 화면 메뉴 시트");
+    await context.close();
+  }
+
+  // ── 날씨를 못 받아도 화면은 조용히 안내만 한다 ──
+  {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
+    await context.addInitScript(() => { try { window.localStorage.setItem("robom:region:v1", "서울 마포구"); } catch { /* 없음 */ } });
+    await context.route(KMA_FILE, (route) => route.fulfill({ status: 503, body: "" }));
+    const page = await context.newPage();
+    const pageErrors = [];
+    page.on("pageerror", (error) => pageErrors.push(error.message));
+    await open(page, "/");
+    await page.waitForFunction(() => document.querySelector(".ld-score")?.getAttribute("data-state") === "error");
+    assert.match(await page.locator(".ld-score-line").innerText(), /날씨를 불러오지 못했어요/);
+    // 오늘(§4-1·§4-18): 안내는 히어로 칸 한 곳만 — 큰 "–점"·같은 문장 되풀이 없음, 윗줄 칩은 동네 이름만(QA 14).
+    await open(page, "/today/");
+    await page.waitForFunction(() => document.querySelector(".td-fail")?.textContent?.includes("날씨를 못 불러왔어요"));
+    assert.equal((await page.locator("body").innerText()).split("날씨를 못 불러왔어요").length - 1, 1, "오늘: 실패 안내 한 번");
+    assert.equal(await page.locator(".td-hero .sky-gauge").count(), 0, "오늘: 점수 없이 게이지 숨김");
+    assert.equal(await page.locator(".td-rain").count(), 0, "오늘: 비 한 줄 대신 히어로 안내");
+    await open(page, "/races/");
+    await page.waitForFunction(() => document.querySelector(".sh-wx .wx-place")?.textContent === "서울 마포구");
+    assert.doesNotMatch(await page.locator(".sh-wx").innerText(), /못 불러왔어요/, "윗줄 칩은 실패 문장을 되풀이하지 않음");
+    assert.deepEqual(pageErrors, [], "날씨 실패 때 화면 오류 없음");
+    await context.close();
+  }
+
+  // ── 기상청 예보 파일이 아직 없으면(404) "날씨 준비 중", 운영 빌드는 Open-Meteo 로 대신하지 않는다 ──
+  {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
+    await context.addInitScript(() => { try { window.localStorage.setItem("robom:region:v1", "서울 마포구"); } catch { /* 없음 */ } });
+    await context.route(KMA_FILE, (route) => route.fulfill({ status: 404, body: "" }));
+    const page = await context.newPage();
+    const pageErrors = [];
+    const fallbackCalls = [];
+    page.on("pageerror", (error) => pageErrors.push(error.message));
+    page.on("request", (request) => { if (/open-meteo\.com/.test(request.url())) fallbackCalls.push(request.url()); });
+    await open(page, "/");
+    await page.waitForFunction(() => document.querySelector(".ld-score-line")?.textContent?.includes("날씨 준비 중"));
+    assert.equal(await page.locator(".ld-score-line button").count(), 0, "준비 중에는 다시 시도 버튼 없음");
+    await open(page, "/today/");
+    await page.waitForFunction(() => document.querySelector(".td-fail")?.textContent?.includes("날씨 준비 중"));
+    assert.doesNotMatch(await page.locator(".sky-chip").first().innerText(), /보는 중/, "오늘: 준비 중인데 '보는 중'으로 남지 않는다");
+    assert.equal(await page.locator(".td-fail button").count(), 0, "오늘: 준비 중에는 다시 시도 버튼 없음");
+    await open(page, "/races/");
+    await page.waitForFunction(() => document.querySelector(".sh-wx")?.textContent?.includes("날씨 준비 중"));
+    assert.deepEqual(fallbackCalls, [], "운영 빌드는 Open-Meteo 를 부르지 않는다");
+    assert.deepEqual(pageErrors, [], "날씨 준비 중 때 화면 오류 없음");
+    await context.close();
+  }
+
+  // ── 없는 주소는 404 쪽 ──
+  if (!externalBase || process.env.E2E_CHECK_404 === "1") {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const page = await context.newPage();
+    const response = await page.goto(`${baseUrl}/zzznope/`, { waitUntil: "domcontentloaded" });
+    assert.equal(response?.status(), 404, "없는 주소 404");
+    assert.equal(await page.locator('main a[href="/races/"]').first().isVisible(), true, "404에서 대회로 가는 길");
     await context.close();
   }
 
@@ -173,7 +410,7 @@ try {
   for (const { id } of preparingApps) {
     const prelaunchContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const prelaunchPage = await prelaunchContext.newPage();
-    await prelaunchPage.goto(`${baseUrl}/get/${id}`, { waitUntil: "domcontentloaded" });
+    await prelaunchPage.goto(`${baseUrl}/get/${id}/`, { waitUntil: "domcontentloaded" });
     assert.equal(await prelaunchPage.locator(".qr-card img").isVisible(), true, `${id}: QR 표시`);
     assert.ok((await prelaunchPage.locator("body").innerText()).includes("출시 준비 중"), `${id}: 준비 중 안내`);
     assert.ok((await prelaunchPage.locator(".qr-card .install-address").innerText()).includes(`robom.kr/get/${id}`), `${id}: 공식 주소`);
@@ -182,10 +419,10 @@ try {
   }
 
   // 출시된 앱은 같은 안정 주소에서 공식 Google Play 설치 버튼을 제공한다.
-  for (const app of familyApps.filter((item) => item.googlePlayStatus === "live")) {
+  for (const app of liveApps) {
     const liveContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const livePage = await liveContext.newPage();
-    await livePage.goto(`${baseUrl}/get/${app.id}`, { waitUntil: "domcontentloaded" });
+    await livePage.goto(`${baseUrl}/get/${app.id}/`, { waitUntil: "domcontentloaded" });
     assert.equal(await livePage.locator(".qr-card img").isVisible(), true, `${app.id}: QR 표시`);
     assert.ok((await livePage.locator("body").innerText()).includes("정식 출시"), `${app.id}: 출시 안내`);
     const storeAction = livePage.locator(".store-action");
@@ -196,30 +433,51 @@ try {
     await liveContext.close();
   }
 
+  // /support 의 "다른 앱 안내"는 접혀 있다가 펼치면 앱마다 QR과 설치 주소를 보여 준다.
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const page = await context.newPage();
+    await page.goto(`${baseUrl}/support/`, { waitUntil: "domcontentloaded" });
+    assert.equal(await page.locator(".sp-family li").first().isVisible(), false, "다른 앱 안내는 접혀 있음");
+    await page.locator(".sp-family summary").click();
+    assert.equal(await page.locator(".sp-family li img").count(), familyApps.length, "다른 앱 QR 수");
+    assert.equal(await page.locator('.sp-family a[href^="/get/"]').count(), familyApps.length, "다른 앱 설치 주소 수");
+    await context.close();
+  }
+
+  // 예전부터 있던 주소(스토어 등록 정보·검색엔진·광고 확인이 가리킨다)는 실제 배포물에서도 그대로 열린다.
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    for (const path of [...legacyRoutes, ...legacyHiddenRoutes].map((item) => `${item}/`)) {
+      const response = await context.request.get(`${baseUrl}${path}`);
+      assert.equal(response.status(), 200, `예전 주소 ${path}`);
+      assert.match(await response.text(), /<h1/, `예전 주소 ${path} 본문`);
+    }
+    const appAds = await context.request.get(`${baseUrl}/app-ads.txt`);
+    assert.equal(appAds.status(), 200, "app-ads.txt");
+    assert.equal((await appAds.text()).trim(), (await readFile(new URL("../public/app-ads.txt", import.meta.url), "utf8")).trim(), "app-ads.txt 내용");
+    for (const path of ["/robots.txt", "/sitemap.xml", "/favicon.ico", "/install/qr/runningbom.svg"]) assert.equal((await context.request.get(`${baseUrl}${path}`)).status(), 200, path);
+    await context.close();
+  }
+
   const zoomContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await stubWeather(zoomContext);
   const zoomPage = await zoomContext.newPage();
-  await zoomPage.goto(baseUrl, { waitUntil: "networkidle" });
+  await zoomPage.goto(`${baseUrl}/`, { waitUntil: "networkidle" });
   await zoomPage.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
-  assert.equal(await zoomPage.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true, "200% 글자 확대 가로 스크롤");
+  assert.equal(await noOverflow(zoomPage), true, "200% 글자 확대 가로 스크롤");
   await zoomContext.close();
 
   const authContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const authPage = await authContext.newPage();
-  await authPage.goto(`${baseUrl}/auth/callback?code=must-not-render&state=must-not-render`, { waitUntil: "domcontentloaded" });
+  await authPage.goto(`${baseUrl}/auth/callback/?code=must-not-render&state=must-not-render`, { waitUntil: "domcontentloaded" });
   await authPage.waitForFunction(() => location.search === "");
   assert.equal((await authPage.locator("body").innerText()).includes("must-not-render"), false, "인증 query 화면 노출 금지");
   await authContext.close();
 
   await writeFile(resolve(outputDir, "metrics.json"), `${JSON.stringify(results, null, 2)}\n`);
-  console.log(`${browserName}: ${viewports.length} viewports · overflow 0 · touch 48px+ · console error 0`);
+  console.log(`${browserName}: ${viewports.length} viewports (${viewports.map(([width]) => width).join("·")}) · overflow 0 · touch 48px+ · axe 0 · console error 0`);
 } finally {
   await browser.close();
-  if (server?.pid) {
-    try {
-      if (process.platform === "win32") server.kill("SIGTERM");
-      else process.kill(-server.pid, "SIGTERM");
-    } catch {
-      server.kill("SIGTERM");
-    }
-  }
+  server?.close();
 }

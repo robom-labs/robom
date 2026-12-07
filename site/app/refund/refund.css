@@ -1,0 +1,16 @@
+/* 환불 안내 쪽(.rf-). 문서 모양은 styles/public.css 의 .doc 을 쓴다. */
+.rf-time { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 4px 0 18px; }
+.doc .rf-time li { display: grid; gap: 4px; align-content: start; max-width: none; padding: 16px 18px; border-radius: 16px; border-top: 5px solid var(--green); background: #fff; box-shadow: var(--shadow); color: var(--sub); font-size: 14px; font-weight: 700; line-height: 1.5; }
+.doc .rf-time li[data-s="2"] { border-top-color: #8fdcb6; }
+.doc .rf-time li[data-s="3"] { border-top-color: #cdd5e0; }
+.rf-time b { color: var(--navy); font-size: 16px; font-weight: 900; }
+.doc ol.steps li b { color: var(--navy); font-weight: 900; }
+.rf-foot { margin-top: 28px; color: var(--sub); font-size: 13.5px; font-weight: 700; }
+.doc-note b { font-weight: 900; }
+@media (max-width: 767px) {
+  .rf-time { grid-template-columns: 1fr; }
+  .doc-actions .ui-btn { flex: 1 1 auto; }
+  .doc-actions .ui-btn--primary { flex-basis: 100%; }
+}
+
+.doc { text-wrap: pretty; }

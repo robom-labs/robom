@@ -1,0 +1,192 @@
+// 대회 상세(LAYOUT_MAP 7 · REVISION §4·§13–14 · R1 §7–8): 공식 사이트로 확인한 사실만 보여 주고, 없는 칸은 "공개 전"이나 다른 정보로 바꾼다.
+// 틀: 빵부스러기 → 머리 카드(상태·날짜·장소·종목·D-day·공식 사이트·주 버튼) → 자료 기준일·출처 → 왼쪽(핵심 6칸·코스·날씨·참가비·페이스·후기) + 오른쪽(접수·알림·가는 길·휴대폰·비슷한 대회).
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { IconCalendar, IconExternal, IconInfo, IconPin } from "@/components/icons";
+import { StartForecast } from "@/components/race-detail/forecast";
+import { PaceCalculator } from "@/components/race-detail/PaceCalculator";
+import { MyRaceForecast } from "@/components/insights/RaceForecast";
+import { paceDistances } from "@/components/race-detail/pace";
+import { AlertBox, CopyLinkButton, CtaDock, EndedNotice, OfficialLink, RaceBadge, RaceCta, RaceDday, RegTimeline, SimilarRaces, type LiveRace, type SimilarInput } from "@/components/race-detail/live";
+import { getRaceWeather } from "@/lib/weather/race-weather";
+import { CourseSection, FeeSection, KeyFacts, PhoneSection, ReviewSection, SourcesSection, WaySection, WeatherSection, placeOf, startText } from "@/components/race-detail/sections";
+import { AppShell } from "@/components/shell";
+import { A, Breadcrumb, DistanceChip, SectionTitle } from "@/components/ui";
+import { courseOf, coursesOf } from "@/data/race-detail-courses";
+import { getRace, ORGANIZER_CHECK_NOTE, RACES, RACES_AS_OF, toRow, type Race } from "@/data/races";
+import { locate } from "@/data/regions";
+import { daysUntil, formatDay, formatFullDay } from "@/lib/dates";
+import { pageMeta } from "@/lib/seo";
+import { SITE_ORIGIN, won } from "@/lib/site";
+import "./race-detail.css";
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return RACES.map((race) => ({ slug: race.id }));
+}
+
+const where = (race: Race) => [race.sido, race.city, race.venue].filter(Boolean).join(" ");
+const distanceText = (race: Race) => race.distances.map((item) => item.label).join("·");
+
+function describe(race: Race) {
+  const when = race.date ? `${formatFullDay(race.date)}${race.startTime ? ` ${race.startTime} 출발` : ""}` : `${race.year}년 날짜 미정${race.prevDate ? `(지난 대회 ${formatFullDay(race.prevDate)})` : ""}`;
+  const parts = [`${race.name} · ${when} · ${where(race)}`];
+  if (race.distances.length) parts.push(`종목 ${distanceText(race)}`);
+  if (race.fee) parts.push(`참가비 ${won(Math.min(...Object.values(race.fee)))}부터`);
+  parts.push("접수 일정, 코스, 구간 페이스 계산과 공식 사이트 링크");
+  return `${parts.join(". ")}.`;
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const race = getRace((await params).slug);
+  if (!race) return {};
+  const title = race.date ? `${race.name} · ${formatDay(race.date)} ${race.sido}` : `${race.name} · ${race.sido} (날짜 미정)`;
+  return pageMeta({ title, description: describe(race), path: `/races/${race.id}/` });
+}
+
+function structuredData(race: Race) {
+  const url = `${SITE_ORIGIN}/races/${race.id}/`;
+  const breadcrumb = {
+    "@type": "BreadcrumbList", "@id": `${url}#breadcrumb`,
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "로봄", item: `${SITE_ORIGIN}/` },
+      { "@type": "ListItem", position: 2, name: "대회", item: `${SITE_ORIGIN}/races/` },
+      { "@type": "ListItem", position: 3, name: race.name, item: url },
+    ],
+  };
+  if (!race.date) return { "@context": "https://schema.org", "@graph": [breadcrumb] };
+  const event = {
+    "@type": "SportsEvent", "@id": `${url}#event`,
+    name: race.name,
+    sport: race.kind === "trail" ? "Trail running" : "Running",
+    startDate: race.startTime ? `${race.date}T${race.startTime}:00+09:00` : race.date,
+    eventStatus: "https://schema.org/EventScheduled",
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    url,
+    sameAs: race.officialUrl,
+    description: describe(race),
+    location: { "@type": "Place", name: race.venue ?? where(race), address: { "@type": "PostalAddress", addressCountry: "KR", addressRegion: race.sido, ...(race.city ? { addressLocality: race.city } : {}) } },
+    ...(race.organizer ? { organizer: { "@type": "Organization", name: race.organizer, url: race.officialUrl } } : {}),
+    ...(race.fee ? { offers: Object.entries(race.fee).map(([name, price]) => ({ "@type": "Offer", name, price, priceCurrency: "KRW", url: race.registrationUrl ?? race.officialUrl, ...(race.regOpen ? { validFrom: race.regOpen } : {}) })) } : {}),
+  };
+  return { "@context": "https://schema.org", "@graph": [breadcrumb, event] };
+}
+
+/** 비슷한 대회 후보: 자료 기준일 뒤의 대회를 같은 종목·가까운 달 순으로 넉넉히 골라 브라우저로 보낸다(브라우저가 오늘 기준으로 거르고 지역을 섞는다). */
+function similarCandidates(race: Race): SimilarInput[] {
+  const groups = new Set(race.distances.map((item) => item.group));
+  const month = Number((race.date ?? race.prevDate ?? "").slice(5, 7)) || null;
+  return RACES
+    .filter((item) => item.id !== race.id && item.date && daysUntil(item.date, RACES_AS_OF) >= 0)
+    .map((item) => {
+      const m = Number(item.date!.slice(5, 7));
+      const gap = month ? Math.min(Math.abs(m - month), 12 - Math.abs(m - month)) : 0;
+      const same = item.distances.some((distance) => groups.has(distance.group)) || item.kind === race.kind;
+      return { item, score: gap + (same ? 0 : 2) };
+    })
+    .sort((a, b) => a.score - b.score || (a.item.date! < b.item.date! ? -1 : 1))
+    .slice(0, 24)
+    .map(({ item }) => {
+      const row = toRow(item);
+      return { id: row.id, name: row.name, date: row.date, sido: row.sido, city: row.city, venue: row.venue, distances: row.distances, regOpen: row.regOpen, regClose: row.regClose };
+    });
+}
+
+export default async function RaceDetailPage({ params }: { params: Promise<{ slug: string }> }) {
+  const race = getRace((await params).slug);
+  if (!race) notFound();
+  const spot = locate(race.sido, race.city);
+  const course = courseOf(race.id);
+  const courses = coursesOf(race.id);
+  const live: LiveRace = { id: race.id, name: race.name, date: race.date, regOpen: race.regOpen, regClose: race.regClose, status: race.status, officialUrl: race.officialUrl, registrationUrl: race.registrationUrl };
+  const organizer = race.organizer ? (race.organizer.startsWith("주최") ? race.organizer : `주최 ${race.organizer}`) : null;
+  const month = Number((race.date ?? race.prevDate ?? "").slice(5, 7)) || null;
+
+  return (
+    <AppShell active="races">
+      <div className="rd-top">
+        <Breadcrumb items={[{ label: "대회", href: "/races/" }, { label: race.name }]} />
+        <CopyLinkButton className="ui-btn ui-btn--secondary ui-btn--sm rd-copy">주소 복사</CopyLinkButton>
+      </div>
+      <EndedNotice race={live} />
+
+      <section className="rd-hero" aria-labelledby="page-title">
+        <div className="rd-hero-main">
+          <p className="rd-hero-state"><RaceBadge race={live} /></p>
+          <p className="rd-hero-org">{placeOf(race)}{organizer && <> · {organizer}</>}</p>
+          <h1 id="page-title">{race.name}</h1>
+          <div className="rd-hero-facts">
+            {race.date ? (
+              <p><IconCalendar size={18} /><b>{formatFullDay(race.date)}</b>{race.status === "tentative" && <span className="rd-hero-tent">예정</span>}<span>{race.startTime ? `${startText(race.startTime)} 출발` : "출발 시각 공개 전"}</span></p>
+            ) : (
+              <p><IconCalendar size={18} /><b>{race.year}년 날짜 발표 전</b>{race.prevDate && <span>작년엔 {formatDay(race.prevDate)}</span>}</p>
+            )}
+            <p><IconPin size={18} /><b>{race.venue ?? "장소 공개 전"}</b>{race.venue && <span>{placeOf(race)}</span>}</p>
+          </div>
+          <StartForecast race={{ date: race.date, startTime: race.startTime, lat: spot.lat, lng: spot.lng, sido: race.sido, city: race.city }} className="rd-hero-fc" />
+          <p className="rd-hero-dists">
+            {race.distances.map((item) => <DistanceChip key={item.label} label={item.label} group={item.group} />)}
+            {!race.distances.length && <span>종목 공개 전</span>}
+            <span className="rd-hero-kind">{race.kind === "trail" ? "트레일" : "도로"}</span>
+          </p>
+        </div>
+        <div className="rd-hero-side">
+          <RaceDday race={live} />
+          <div className="rd-hero-actions">
+            <OfficialLink race={live} />
+            <RaceCta race={live} place="hero" />
+          </div>
+        </div>
+      </section>
+
+      <p className="rd-source">
+        <IconInfo size={15} />
+        <span><b className="rd-source-day">자료 기준 {formatDay(race.checked)}</b> · 공식 페이지 기준 · {race.status === "tentative" ? "날짜 예정 · 변경 가능" : "변경 가능"}{race.organizerCheck && <> · <b className="rd-source-warn">{ORGANIZER_CHECK_NOTE}</b></>}</span>
+        <A className="rd-source-link" href={race.officialUrl}>공식 사이트 보기<IconExternal size={14} /></A>
+      </p>
+
+      <div className="rd-layout">
+        <div className="rd-main">
+          <div className="rd-o-facts"><KeyFacts race={race} course={course} asOf={race.checked} /></div>
+          <div className="rd-o-course"><CourseSection race={race} live={live} courses={courses} pinLat={spot.lat} pinLng={spot.lng} exact={spot.exact} /></div>
+          {getRaceWeather(race.id) && <div className="rd-o-wx"><WeatherSection race={race} /></div>}
+          <div className="rd-o-fee"><FeeSection race={race} /></div>
+          <div className="rd-o-pace">
+            <section className="ui-card rd-card" aria-labelledby="rd-pace-t">
+              <SectionTitle id="rd-pace-t" action={<span className="rd-head-meta">고른 페이스</span>}>목표 · 구간 페이스</SectionTitle>
+              <PaceCalculator distances={paceDistances(race.distances)} />
+            </section>
+          </div>
+          <div className="rd-o-review"><ReviewSection /></div>
+        </div>
+        <aside className="rd-side" aria-label="접수와 가는 길">
+          <div className="rd-o-join">
+            <section className="ui-card rd-card rd-join" aria-labelledby="rd-join-t">
+              <SectionTitle id="rd-join-t">접수 · 알림</SectionTitle>
+              <MyRaceForecast raceId={race.id} />
+              <RegTimeline race={live} />
+              <AlertBox race={live} hasCourse={Boolean(course)} />
+              {race.registrationUrl && (
+                <A className="rd-join-link" href={race.registrationUrl}><b>접수 페이지</b><span>{race.registrationUrl.replace(/^https?:\/\/(www\.)?/, "").split(/[/?]/)[0]}</span><IconExternal size={15} /></A>
+              )}
+            </section>
+          </div>
+          <div className="rd-o-way"><WaySection race={race} /></div>
+          <div className="rd-o-phone"><PhoneSection /></div>
+          <div className="rd-o-similar">
+            <section className="ui-card rd-card" aria-labelledby="rd-similar-t">
+              <SectionTitle id="rd-similar-t">비슷한 대회</SectionTitle>
+              <SimilarRaces rows={similarCandidates(race)} groups={[...new Set(race.distances.map((item) => item.group))]} month={month} />
+              <A className="ui-btn ui-btn--quiet ui-btn--block rd-similar-all" href="/races/">전국 대회 달력 보기</A>
+            </section>
+          </div>
+        </aside>
+      </div>
+
+      <SourcesSection race={race} />
+      <CtaDock race={live} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData(race)) }} />
+    </AppShell>
+  );
+}

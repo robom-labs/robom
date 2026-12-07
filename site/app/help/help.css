@@ -1,0 +1,98 @@
+/* 고객센터 쪽(.hp-). */
+.hp-search { display: flex; align-items: center; gap: 12px 20px; flex-wrap: wrap; padding: 10px 14px 10px 10px; }
+.hp-search-box { flex: 1 1 320px; max-width: 540px; }
+.hp-search-box .ui-input { min-height: 50px; padding-right: 44px; border-radius: 14px; background: #faf3ee; box-shadow: none; font-size: 15.5px; }
+.hp-search-box .ui-input::-webkit-search-cancel-button { display: none; }
+.hp-clear { position: absolute; right: 6px; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; color: var(--sub); }
+.hp-clear:hover { background: #fff; color: var(--navy); }
+.hp-clear svg { position: static; color: inherit; }
+.hp-kws { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.hp-kws .ui-meta { margin-right: 2px; font-size: 12.5px; }
+
+.hp-faq { display: grid; grid-template-columns: 264px minmax(0, 1fr); gap: var(--gutter); align-items: start; margin-top: 24px; }
+.hp-cats { position: sticky; top: calc(var(--top-h) + 16px); display: grid; gap: 2px; padding: 10px; border-radius: var(--r-card); background: #fff; box-shadow: var(--shadow); }
+.hp-cat { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 0 14px; border-radius: 13px; color: var(--sub); font-size: 14.5px; font-weight: 700; text-align: left; transition: background .12s ease; }
+.hp-cat:hover { background: var(--hover); color: var(--navy); }
+.hp-cat .n { font-size: 12.5px; font-weight: 700; }
+.hp-cat[aria-pressed="true"] { background: var(--coral-tint); color: var(--coral-ink); font-weight: 900; }
+.hp-cat[data-sep] { position: relative; margin-top: 13px; }
+.hp-cat[data-sep]::before { content: ""; position: absolute; left: 12px; right: 12px; top: -7px; height: 1px; background: var(--line-soft); }
+.hp-list-title { display: flex; align-items: baseline; gap: 8px; min-height: 36px; margin-bottom: 10px; font-size: 18px; }
+.hp-list-title span { color: var(--sub); font-size: 13px; font-weight: 700; letter-spacing: -.01em; }
+.hp-cat-tag { display: inline-flex; align-items: center; min-height: 22px; margin-right: 8px; padding: 0 9px; border-radius: 999px; background: #f4f1ee; color: var(--sub); font-size: 12px; font-weight: 900; vertical-align: 1px; }
+.hp-none { display: grid; gap: 14px; justify-items: start; padding-top: 28px; padding-bottom: 28px; }
+.hp-none b { font-size: 16px; font-weight: 900; }
+
+.hp-more { margin-top: 44px; }
+.hp-more > .ui-card { scroll-margin-top: calc(var(--top-h) + 16px); }
+.hp-card-head { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+.hp-card-head h2 { font-size: 20px; }
+.hp-card-head .ui-meta { display: flex; align-items: center; gap: 5px; margin-top: 2px; }
+.hp-ic { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 16px; background: var(--coral-tint); color: var(--coral-ink); flex: none; }
+.hp-ic--green { background: var(--green-tint); color: var(--green-ink); }
+.hp-form { display: grid; gap: 14px; }
+.hp-form-label { display: flex; justify-content: space-between; }
+.hp-form-label span { font-weight: 500; }
+.hp-form .ui-textarea { min-height: 132px; }
+.hp-form-note { margin-top: -6px; color: var(--sub); font-size: 12.5px; font-weight: 700; }
+.hp-form-actions { display: flex; align-items: center; gap: 10px 12px; flex-wrap: wrap; margin-top: 2px; }
+.hp-refund { display: flex; flex-direction: column; }
+.hp-steps { display: grid; gap: 0; counter-reset: hp; }
+.hp-steps li { position: relative; display: grid; gap: 2px; padding: 0 0 20px 34px; }
+.hp-steps li:last-child { padding-bottom: 6px; }
+.hp-steps li::before { content: ""; position: absolute; left: 4px; top: 4px; width: 14px; height: 14px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px var(--green-tint); }
+.hp-steps li::after { content: ""; position: absolute; left: 10px; top: 24px; bottom: 0; width: 2px; background: var(--line-2); }
+.hp-steps li:last-child::after { display: none; }
+.hp-steps li[data-off]::before { background: #fff; box-shadow: inset 0 0 0 2.5px #b6c0cd; }
+.hp-steps b { font-size: 15px; font-weight: 900; }
+.hp-steps span { color: var(--sub); font-size: 13.5px; font-weight: 700; }
+.hp-points { display: grid; gap: 9px; margin-top: 14px; padding-top: 16px; border-top: 1px solid var(--line-soft); }
+.hp-points li { display: grid; grid-template-columns: 17px minmax(0, 1fr); gap: 9px; font-size: 14px; font-weight: 700; line-height: 1.45; }
+.hp-points svg { margin-top: 2px; color: var(--green-ink); }
+.hp-tlink { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; min-height: 44px; margin-top: auto; padding-top: 6px; color: var(--coral-ink); font-size: 14px; font-weight: 900; }
+.hp-tlink:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 1199px) {
+  .hp-kws button.ui-chip { min-height: 44px; }
+  .hp-clear { width: 44px; height: 44px; right: 3px; }
+  .hp-faq { grid-template-columns: 1fr; gap: 16px; }
+  /* 태블릿·작은 PC: 분류 9개를 두 줄로 감아 모두 보이게(옆으로 밀면 고른 칩 앞쪽이 왼쪽 레일 밑으로 들어간다). 휴대폰만 옆으로 민다. */
+  .hp-cats { position: static; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 2px 0; border-radius: 0; background: none; box-shadow: none; scrollbar-width: none; }
+  .hp-cats::-webkit-scrollbar { display: none; }
+  .hp-cat { flex: none; gap: 7px; min-height: 44px; padding: 0 15px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); font-size: 14px; }
+  .hp-cat[aria-pressed="true"] { background: var(--navy); color: #fff; box-shadow: none; }
+  .hp-cat[data-sep] { margin-top: 0; }
+  .hp-cat[data-sep]::before { display: none; }
+}
+@media (max-width: 767px) {
+  .hp-search { padding: 10px; }
+  .hp-search-box { flex-basis: 100%; max-width: none; }
+  .hp-cats { flex-wrap: nowrap; margin: 0 -16px; padding: 2px 16px; overflow-x: auto; }
+  .hp-more { margin-top: 32px; }
+  .hp-form-actions .ui-btn { flex: 1 1 auto; }
+  .hp-form-actions .ui-meta { flex-basis: 100%; }
+}
+
+/* 펼침 답 목록 · 답을 못 찾았나요 · 문의하기 창 */
+.hp-list { display: grid; }
+.hp-ans-link { display: inline-flex; align-items: center; min-height: 32px; margin-left: 2px; color: var(--coral-ink); font-weight: 900; }
+.hp-none .hp-kws { margin-top: -6px; }
+.hp-notfound { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; margin-top: 14px; }
+.hp-notfound b { font-size: 16px; font-weight: 900; }
+.hp-contact { display: grid; gap: 14px; }
+.hp-contact-lead { color: var(--sub); font-size: 14px; font-weight: 700; }
+.hp-addr { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 14px 14px 14px 18px; border-radius: 16px; background: #faf3ee; }
+.hp-addr b { font-size: 18px; font-weight: 900; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.hp-contact-points { display: grid; gap: 8px; }
+.hp-contact-points li { display: flex; align-items: center; gap: 8px; color: var(--navy); font-size: 14px; font-weight: 700; }
+.hp-contact-points svg { flex: none; color: var(--green-ink); }
+.hp-contact-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+@media (max-width: 1199px) { .hp-ans-link, .hp-addr .ui-btn { min-height: 44px; } }
+@media (max-width: 767px) {
+  .hp-notfound .row, .hp-notfound .row .ui-btn, .hp-contact-actions .ui-btn { flex: 1 1 auto; }
+}
+
+/* 닫힌 답은 그리지 않는다(브라우저가 닫힌 <details> 안을 자리만 남겨 두면 글자 겹침 검사에 잡힌다). */
+.hp-faq .ui-acc:not([open]) > .ui-acc-body { display: none; }
+
+.hp-faq, .hp-more { text-wrap: pretty; }

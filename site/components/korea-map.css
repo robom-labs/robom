@@ -1,0 +1,51 @@
+/* 그려서 보여 주는 한국 지도(KoreaMap). 땅 #f6efe8 · 바다 #dcebf7 · 경계 흰색 · 핀 남색 · 고른 핀 산호색. */
+.kmap { position: relative; margin: 0; width: 100%; height: 100%; min-height: 240px; display: flex; flex-direction: column; background: #dcebf7; overflow: hidden; }
+.kmap svg { display: block; flex: 1 1 auto; width: 100%; height: 100%; min-height: 0; max-width: none; }
+.kmap-sea { fill: #dcebf7; }
+.kmap-land { fill: #f6efe8; stroke: #fff; stroke-linejoin: round; }
+.kmap-land[data-on] { fill: #ffe3da; }
+.kmap-name { fill: #5c6b80; font-weight: 700; pointer-events: none; }
+.kmap-caption { fill: #1d3047; font-weight: 700; stroke: #fff; stroke-linejoin: round; paint-order: stroke; pointer-events: none; }
+.kmap-caption[data-strong] { font-weight: 900; }
+.kmap-pin .kmap-dot { fill: var(--pin, #1d3047); stroke: #fff; stroke-width: 2; filter: drop-shadow(0 1px 1.5px rgba(29, 48, 71, .35)); transition: fill .12s ease; }
+.kmap-pin .kmap-glyph { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.kmap-pin .kmap-hit { fill: transparent; stroke: none; }
+.kmap-pin text { fill: #fff; font-family: var(--font-num, "Arial Narrow", sans-serif); font-style: italic; font-weight: 700; pointer-events: none; }
+.kmap-pin[data-click] { cursor: pointer; }
+.kmap-pin[data-click]:hover .kmap-dot, .kmap-pin[data-hover] .kmap-dot { fill: #d93d22; }
+.kmap-pin--on path { fill: #f35f46; stroke: #fff; stroke-width: 2; }
+.kmap-pin--on .kmap-pin-dot { fill: #fff; stroke: none; }
+.kmap-tag { pointer-events: none; }
+.kmap-tag rect { fill: #fff; stroke: rgba(29, 48, 71, .14); stroke-width: 1; }
+.kmap-tag text { fill: #1d3047; font-weight: 900; }
+.kmap-tag--on rect { fill: #1d3047; stroke: #fff; stroke-width: 1.5; }
+.kmap-tag--on text { fill: #fff; }
+.kmap-credit { position: absolute; right: 8px; bottom: 8px; left: 8px; margin: 0; padding: 3px 8px; border-radius: 8px; background: rgba(255, 255, 255, .86); color: #5c6b80; font-size: 12px; font-weight: 500; line-height: 1.35; text-align: right; width: fit-content; margin-left: auto; max-width: calc(100% - 16px); }
+/* 움직이는 그린 지도(§15-19): 끌기 손 모양, 휠 바로 확대 지도는 손가락 이동도 지도가 받음, 양보 지도는 세로 손가락은 쪽 스크롤. */
+.kmap svg[data-wheel] { cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.kmap svg[data-wheel="direct"] { touch-action: none; }
+.kmap svg[data-wheel]:active { cursor: grabbing; }
+.kmap svg:focus-visible { outline: 3px solid #f35f46; outline-offset: -3px; }
+.kmap-pin[data-kind="bubble"] .kmap-dot, .kmap-pin[data-kind="cluster"] .kmap-dot { fill: #1d3047; }
+.kmap-pin .kmap-ring { fill: none; stroke-width: 3.5; pointer-events: none; }
+.kmap-line-case { fill: none; stroke: #fff; stroke-linecap: round; stroke-linejoin: round; opacity: .95; }
+.kmap-line-main { fill: none; stroke: #f35f46; stroke-linecap: round; stroke-linejoin: round; }
+.kmap-km circle { fill: #fff; stroke: #f35f46; stroke-width: 2; }
+.kmap-km text { fill: #1d3047; font-family: var(--font-num, "Arial Narrow", sans-serif); font-style: italic; font-weight: 700; }
+/* 고른 장소 선의 산호색 번짐, 출발 = 흰 알약 + 산호색 테두리(보드 PcPlaces, 네이버 지도 쪽 .wmap-start 와 같은 모양). */
+.kmap-line-halo { fill: none; stroke: #f35f46; stroke-linecap: round; stroke-linejoin: round; opacity: .26; }
+.kmap-start rect { fill: #fff; stroke: #f35f46; stroke-width: 2; filter: drop-shadow(0 2px 3px rgba(29, 48, 71, .3)); }
+.kmap-start text { fill: #b8321b; font-weight: 900; }
+.kmap-amen circle { stroke: #fff; stroke-width: 1.5; }
+.kmap-amen path { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.kmap-km, .kmap-start, .kmap-line { pointer-events: none; }
+.kmap .mapux-scale--left { bottom: calc(max(var(--mx-bottom, 0px), var(--kmap-credit-h, 0px)) + 10px); }
+/* 낮은 지도(260px 미만): 출처를 한 줄 + "ⓘ 출처" 로 접는다(누르면 전체). */
+.kmap-credit--compact { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; padding: 2px 4px 2px 8px; }
+.kmap-credit-row { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.kmap-credit-full[hidden] { display: none; }
+/* 코스 선을 그릴 때 앞에 붙는 선 출처(코스 © OpenStreetMap 기여자). */
+.kmap-credit-extra { color: #1d3047; font-weight: 700; }
+.kmap-credit-btn { min-height: 24px; padding: 0 6px; border: 0; border-radius: 6px; background: transparent; color: #1d3047; font: 700 12px/1 var(--font); cursor: pointer; white-space: nowrap; }
+.kmap-credit-btn:hover { background: rgba(29, 48, 71, .08); }
+.kmap-credit-btn:focus-visible { outline: 2px solid #f35f46; outline-offset: 1px; }

@@ -1,0 +1,10 @@
+{
+  "_note": "시험용 가짜 코스(tests 전용). 진짜 대회 자료가 아니다 — data/ 에 넣지 않는다.",
+  "fixture-race": [
+    {"raceId":"fixture-race","source":"traced_official_image","edition":2027,"checked":"2026-12-07","distanceLabel":"10K","distanceKm":10,"summary":"시험용 왕복","line":[[37.5,127.0],[37.5,127.0282],[37.5,127.0565],[37.5,127.0282],[37.5,127.0]],"elevation":[[0,10],[5,30],[10,10]],"waypoints":[[37.5,127.0]],"notes":"읽지 않는 칸"},
+    {"raceId":"fixture-race","source":"official_gpx","edition":2026,"checked":"2026-12-07","distanceLabel":"하프","distanceKm":21.0975,"summary":"시험용 긴 코스","line":[[37.5,127.0],[37.5,127.119],[37.5,127.0]],"gpxUrl":"https://example.com/a.gpx"},
+    {"raceId":"fixture-race","source":"made_up","edition":2027,"checked":"2026-12-07","distanceLabel":"5K","distanceKm":5,"summary":"모르는 출처","line":[[37.5,127.0],[37.5,127.01]]},
+    {"raceId":"fixture-race","source":"traced_official_image","edition":2027,"checked":"2026-12-07","distanceLabel":"3K","distanceKm":3,"summary":"점 하나","line":[[37.5,127.0]]},
+    {"raceId":"other-race","source":"traced_official_image","edition":2027,"checked":"2026-12-07","distanceLabel":"10K","distanceKm":10,"summary":"다른 대회 id","line":[[37.5,127.0],[37.5,127.1]]}
+  ]
+}

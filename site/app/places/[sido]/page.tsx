@@ -1,0 +1,158 @@
+// 시·도별 좋은 장소. 시·도마다 정적 쪽 하나(/places/busan/). 찾기 결과는 /places/busan/#장소 로 들어온다.
+// 맨 위 지역 바로가기: 전국 + 16개 시·도(행정 순서 고정, 같은 크기, 개수 작게). 후기·별점은 아직 없다고 적는다.
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { IconMap } from "@/components/icons";
+import { KOREA_MAP_CREDIT } from "@/components/KoreaMap";
+import { AppShell } from "@/components/shell";
+import { A, Button, Card, PageHeader, SectionTitle } from "@/components/ui";
+import { PLACE_KINDS, PLACES, PLACES_AS_OF, placesOf, placesOn, type Place } from "@/data/places";
+import { SIDO, SIDO_ALIASES, sidoBySlug, type Sido } from "@/data/regions";
+import { formatFullDay, todayInKorea } from "@/lib/dates";
+import { pageMeta } from "@/lib/seo";
+import { SITE_ORIGIN } from "@/lib/site";
+import { CourseText, KIND_COLOR, KIND_GLYPH, KindLabel, PlaceCardExtras, kindIconOf } from "../kinds";
+import { NaverPhotosLink, PlaceGallery } from "../PlacePhotos";
+import { RegionMap } from "./RegionMap";
+import "../places.css";
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  // 행정구역이 바뀌기 전 주소(/places/gwangju/ 등)도 같은 내용으로 만들고, canonical 은 새 주소로 둔다.
+  return [...SIDO.map((sido) => sido.slug), ...Object.keys(SIDO_ALIASES)].map((slug) => ({ sido: slug }));
+}
+
+type Params = { params: Promise<{ sido: string }> };
+
+/** 그 지역에 있는 종류를 많은 순서로. */
+function kindsOf(places: readonly Place[]) {
+  return PLACE_KINDS.map((kind) => ({ kind, items: places.filter((place) => place.kind === kind) }))
+    .filter((group) => group.items.length)
+    .sort((a, b) => b.items.length - a.items.length);
+}
+
+export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  const slug = (await params).sido;
+  const sido = sidoBySlug(slug);
+  if (!sido) return {};
+  const places = placesOn(todayInKorea(), placesOf(sido.name)); // 철 따라 실내인 곳은 굽는 날 기준(매일 다시 굽기)
+  const names = places.slice(0, 3).map((place) => place.name).join(", ");
+  const kinds = kindsOf(places).slice(0, 3).map((group) => group.kind).join("·");
+  return pageMeta({
+    title: `${sido.name} 좋은 장소`,
+    description: `${sido.fullName} 좋은 장소 ${places.length}곳. ${names}${places.length > 3 ? " 등" : ""} · ${kinds} 코스 · 네이버 지도.`,
+    path: `/places/${sido.slug}/`,
+    ...(slug !== sido.slug ? { index: false } : {}),
+  });
+}
+
+function structuredData(sido: Sido, places: readonly Place[]) {
+  const url = `${SITE_ORIGIN}/places/${sido.slug}/`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "ItemList",
+        "@id": `${url}#places`,
+        name: `${sido.name} 좋은 장소`,
+        numberOfItems: places.length,
+        itemListElement: places.map((place, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          item: {
+            "@type": "Place",
+            "@id": `${url}#${place.id}`,
+            name: place.name,
+            url: `${url}#${place.id}`,
+            address: { "@type": "PostalAddress", addressCountry: "KR", addressRegion: sido.fullName, addressLocality: place.city },
+            geo: { "@type": "GeoCoordinates", latitude: place.lat, longitude: place.lng },
+          },
+        })),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "장소", item: `${SITE_ORIGIN}/places/` },
+          { "@type": "ListItem", position: 2, name: sido.name, item: url },
+        ],
+      },
+    ],
+  };
+}
+
+function PlaceCard({ place, as: Heading }: { place: Place; as: "h2" | "h3" }) {
+  return (
+    <li className="pl-r-card" id={place.id}>
+      <PlaceGallery place={place} naver={false} />
+      <Heading>{place.name}</Heading>
+      <p className="pl-card-meta">
+        <KindLabel kind={place.kind} />
+        <span>{place.city}</span>
+        {place.course && <CourseText text={place.course} />}
+        <PlaceCardExtras place={place} />
+      </p>
+      <NaverPhotosLink place={place} className="pl-r-link" />
+    </li>
+  );
+}
+
+export default async function PlacesRegionPage({ params }: Params) {
+  const sido = sidoBySlug((await params).sido);
+  if (!sido) notFound();
+  const places = placesOn(todayInKorea(), placesOf(sido.name)); // 철 따라 실내인 곳은 굽는 날 기준(매일 다시 굽기)
+  const pins = places.map((place) => ({ id: place.id, lat: place.lat, lng: place.lng, label: place.name, caption: place.name, color: KIND_COLOR[kindIconOf(place.kind)], glyph: KIND_GLYPH[kindIconOf(place.kind)], rank: place.course ? 1 : 0, amenities: place.amenities }));
+  const byKind = kindsOf(places);
+  // 곳이 적은 지역은 한 묶음으로, 많은 지역은 종류별로 나눈다(한 곳뿐인 종류는 "그 밖"으로 모은다).
+  const grouped = places.length > 6;
+  const groups = grouped
+    ? [
+        ...byKind.filter((group) => group.items.length > 1).map((group) => ({ title: group.kind, items: group.items })),
+        ...(byKind.some((group) => group.items.length === 1) ? [{ title: "그 밖", items: byKind.filter((group) => group.items.length === 1).flatMap((group) => group.items) }] : []),
+      ]
+    : [];
+
+  return (
+    <AppShell active="places">
+      <PageHeader
+        breadcrumb={[{ label: "장소", href: "/places/" }, { label: sido.name }]}
+        title={`${sido.name} 좋은 장소`}
+        meta={byKind.map((group) => `${group.kind} ${group.items.length}`).join(" · ")}
+        action={<Button href="/places/"><IconMap size={18} />전국 지도에서 찾기</Button>}
+      />
+
+      <nav className="pl-r-regions" aria-label="지역 바로가기">
+        <A className="pl-region" href="/places/"><b>전국</b><span className="num">{PLACES.length}</span></A>
+        {SIDO.map((item) => {
+          const count = placesOf(item.name).length;
+          return (
+            <A key={item.slug} className="pl-region" href={`/places/${item.slug}/`} aria-current={item.name === sido.name ? "page" : undefined} data-zero={count ? undefined : true}>
+              <b>{item.name}</b><span className="num">{count}</span>
+            </A>
+          );
+        })}
+      </nav>
+
+      <Card flush className="pl-r-map">
+        <RegionMap pins={pins} sido={sido.name} label={`${sido.name} 좋은 장소 지도. 장소 ${places.length}곳`} />
+      </Card>
+      {/* 휴대폰에서는 출처 글이 지도를 가리므로 지도 바로 아래에 적는다. */}
+      <p className="pl-note pl-r-credit">{KOREA_MAP_CREDIT}</p>
+
+      {grouped ? groups.map((group) => (
+        <section key={group.title} className="pl-r-group" aria-labelledby={`kind-${group.title}`}>
+          <SectionTitle id={`kind-${group.title}`}>{group.title} <span className="pl-r-n">{group.items.length}곳</span></SectionTitle>
+          <ul className="pl-r-grid">{group.items.map((place) => <PlaceCard key={place.id} place={place} as="h3" />)}</ul>
+        </section>
+      )) : (
+        <section className="pl-r-group" aria-label={`${sido.name} 장소 ${places.length}곳`}>
+          <ul className="pl-r-grid">{places.map((place) => <PlaceCard key={place.id} place={place} as="h2" />)}</ul>
+        </section>
+      )}
+
+      <p className="pl-note pl-r-note">자료 기준일 {formatFullDay(PLACES_AS_OF)} · 코스 길이는 대략 · 후기·별점 준비 중 · <A href="/places/photo-credits/">사진 출처</A></p>
+
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData(sido, places)).replace(/</g, "\\u003c") }} />
+    </AppShell>
+  );
+}
