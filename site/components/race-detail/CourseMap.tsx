@@ -21,6 +21,7 @@ type NMap = {
   setZoom(zoom: number, effect?: boolean): void;
   getZoom(): number;
   morph?(coord: NLatLng, zoom?: number): void;
+  setSize?(size: unknown): void;
   destroy(): void;
 };
 type NOverlay = { setMap(map: NMap | null): void; setPosition?(position: NLatLng): void; setIcon?(icon: { content: string; anchor: unknown }): void };
@@ -29,6 +30,7 @@ type NMaps = {
   LatLng: new (lat: number, lng: number) => NLatLng;
   LatLngBounds: new (sw: NLatLng, ne: NLatLng) => NBounds;
   Point: new (x: number, y: number) => unknown;
+  Size?: new (width: number, height: number) => unknown;
   Marker: new (options: { position: NLatLng; map: NMap | null; title?: string; icon?: { content: string; anchor: unknown }; zIndex?: number; clickable?: boolean }) => NOverlay;
   Polyline: new (options: { map: NMap; path: NLatLng[]; strokeColor: string; strokeWeight: number; strokeOpacity?: number; strokeLineCap?: string; strokeLineJoin?: string; zIndex?: number; clickable?: boolean }) => NOverlay;
   Event: { addListener(target: unknown, type: string, listener: (event?: { coord?: NLatLng }) => void): unknown; removeListener(listener: unknown): void };
@@ -120,6 +122,11 @@ export function CourseMap({ course, label, wheel, hoverKm, onHoverKm, command, c
       return;
     }
     const ux = attachNaverUX(maps, map, root, { wheel });
+    // 지도 상자 크기를 네이버 지도에 알려 준다(스타일이 늦게 붙거나 크게 보기에서 크기가 바뀌면, 모른 채로는 선이 상자 일부에서 잘려 그려진다).
+    const fitSize = () => { const rect = canvas.getBoundingClientRect(); if (rect.width > 0 && rect.height > 0 && maps.Size) { try { map.setSize?.(new maps.Size(rect.width, rect.height)); } catch { /* 옛 스크립트 */ } } };
+    fitSize();
+    const sizer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(fitSize);
+    sizer?.observe(canvas);
     const icon = (content: string) => { const { w, h } = measure(content); return { content, anchor: new maps.Point(w / 2, h / 2) }; };
     let overlays: NOverlay[] = [];
     let ticks: NOverlay[] = [];
@@ -190,15 +197,18 @@ export function CourseMap({ course, label, wheel, hoverKm, onHoverKm, command, c
       maps.Event.addListener(map, "mousemove", onMove),
       maps.Event.addListener(map, "mouseout", () => live.current.onHoverKm(null)),
     ];
+    // 인증 실패(401) 뒤에는 네이버 스크립트 안쪽이 비어 지우기가 던질 수 있다 → 하나씩 감싸 그린 지도로 조용히 돌아간다.
+    const quiet = (run: () => void) => { try { run(); } catch { /* 이미 망가진 지도 */ } };
     return () => {
       cancelAnimationFrame(raf);
-      listeners.forEach((listener) => maps.Event.removeListener(listener));
-      ux.destroy();
-      overlays.forEach((item) => item.setMap(null));
-      ticks.forEach((item) => item.setMap(null));
-      state.here?.setMap(null);
+      sizer?.disconnect();
+      listeners.forEach((listener) => quiet(() => maps.Event.removeListener(listener)));
+      quiet(() => ux.destroy());
+      overlays.forEach((item) => quiet(() => item.setMap(null)));
+      ticks.forEach((item) => quiet(() => item.setMap(null)));
+      quiet(() => state.here?.setMap(null));
       nref.current = null;
-      map.destroy();
+      quiet(() => map.destroy());
     };
   }, [maps, broken, wheel]);
 

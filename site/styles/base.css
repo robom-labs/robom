@@ -10,6 +10,8 @@ a, button, summary, select, input, textarea, label { touch-action: manipulation;
 button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
 button { border: 0; background: none; padding: 0; cursor: pointer; }
 img, svg { max-width: 100%; }
+/* 네이버 지도 상자 안(타일·선 그림)은 지도가 크기를 정한다 — 100% 상한이 걸리면 확대(15배율~) 때 코스 선이 줄어 엉뚱한 자리에 그려진다. */
+[data-fitcheck-skip] img, [data-fitcheck-skip] svg { max-width: none; }
 em, i { font-style: normal; }
 table { border-collapse: collapse; }
 :focus-visible { outline: 2px solid var(--coral); outline-offset: 2px; border-radius: 6px; }
