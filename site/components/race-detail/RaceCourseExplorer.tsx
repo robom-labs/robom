@@ -1,13 +1,14 @@
 "use client";
 // 대회 상세 "코스" 칸(MASTER_PLAN §15-23): 종목 버튼 → 그 종목 코스 지도. 주소에 ?course=half 를 남겨 공유·새로고침해도 같은 종목.
-// 기본 종목: 주소 → 내 종목(내 대회로 고른 종목) → 코스가 있는 가장 긴 종목. 코스가 없는 종목은 흐린 버튼 + "코스 준비 중",
-// 누르면 출발 장소 지도 + "공식 코스도 보기" + "코스 공개되면 알림".
+// 기본 종목: 주소 → 내 종목(내 대회로 고른 종목) → 코스가 있는 가장 긴 종목.
+// 코스 선이 없는 종목(공식 코스 발표 전·그림이 대략적·트레일 GPX 없음)도 같은 틀: 같은 크기 지도에 출발·도착 장소 핀,
+// 같은 단추(장소 보기·크게 보기), 출처 줄 자리에 이유 + 공식 쪽, 구간 목록 자리에 "공식 코스도 보기"·"코스 공개 알림". 선은 지어내지 않는다.
 // 지도: 끌기·⌘/Ctrl+휠·손가락 모으기·+/−, "코스 전체 보기", "크게 보기"(화면 가득, 휠 바로 확대, Esc로 닫기, 초점 가둠).
 // 지도 아래: 구간 목록(누르면 그 지점으로), 높이 그래프(있을 때만, 손을 올리면 지도에 같은 점), 한 줄 요약, 출처.
 import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { courseCredit, totalClimb, type RaceCourse } from "@/data/race-detail-courses";
-import { courseOptions, kmText, pickCourse, segmentKms, elevationAt } from "@/lib/race-course";
+import type { RaceCourse, VenueNote } from "@/data/race-detail-courses";
+import { courseCredit, courseOptions, kmText, pickCourse, segmentKms, elevationAt, totalClimb } from "@/lib/race-course";
 import { useMyRaceDistance } from "@/lib/race-prefs";
 import { A } from "@/components/ui";
 import { CourseMap, useCourseGeometry, type CourseMapAction, type CourseMapCommand } from "./CourseMap";
@@ -22,6 +23,58 @@ const IC_BIG = "M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7";
 const IC_CLOSE = "M6 6l12 12M18 6L6 18";
 const IC_EXT = "M14 4.5h5.5V10M19.5 4.5l-8 8M18 14v4.5a1 1 0 0 1-1 1H5.5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1H10";
 const IC_MAP = "M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4zM9 4v14M15 6v14";
+const IC_PIN = "M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z";
+
+/** 코스 선이 없는 종목의 출발·도착 장소(서버에서 정함). exact: 공식 안내의 장소를 좌표로 확인함(아니면 시·군·구 자리 + 주소 찾기). */
+export type VenueSpot = {
+  name: string | null;
+  lat: number;
+  lng: number;
+  exact: boolean;
+  /** 네이버 주소 찾기 말(좌표가 대략일 때만). */
+  query: string | null;
+  /** "서울 마포구" — 대략 핀의 글자. */
+  placeLabel: string;
+  /** 좌표를 확인한 날(exact 일 때). */
+  checked: string | null;
+  /** 링크할 공식 쪽(코스 안내 또는 공식 사이트). */
+  url: string;
+  /** 대회 전체 이유(종목이 없을 때 등). */
+  reason: string | null;
+  /** 종목마다 이유·출발 장소. */
+  events: Readonly<Record<string, VenueNote>>;
+};
+export const VENUE_HEADLINE = "공식 코스 발표 전 · 출발·도착 장소";
+const DEFAULT_REASON = "주최 측 코스 발표 전";
+
+/** 장소 핀 하나를 코스 지도에 넘길 모양(선 길이 0). 종목·자리가 같으면 같은 것을 돌려준다. */
+function venueCourse(raceId: string, label: string, lat: number, lng: number): RaceCourse {
+  return { raceId, source: "traced_official_image", edition: 0, checked: "", distanceLabel: label, distanceKm: 0, summary: "", line: [[lat, lng], [lat, lng]] };
+}
+
+/** 종목 하나의 장소 보기 값: 이유·핀 자리·핀 글자·출처 줄. */
+function venueView(raceId: string, label: string, spot: VenueSpot) {
+  const own = spot.events[label];
+  const lat = own?.lat ?? spot.lat, lng = own?.lng ?? spot.lng;
+  const name = own?.name ?? spot.name;
+  const exact = Boolean(own?.lat) || spot.exact;
+  const credit: string[] = [];
+  if (exact) {
+    credit.push("출발·도착 장소 핀");
+    if (spot.checked) { const [, m, d] = spot.checked.split("-").map(Number); credit.push(`${m}/${d} 확인`); }
+    credit.push("© OpenStreetMap 기여자");
+  } else credit.push(`핀: ${spot.placeLabel} 중심 · 모이는 곳은 공식 안내 기준`);
+  return {
+    course: venueCourse(raceId, label, lat, lng),
+    // 핀 글자는 짧게(괄호 설명은 요약 줄에만).
+    pin: name ? name.replace(/\s*\(.*\)\s*$/, "") || name : "출발·도착",
+    name,
+    query: exact ? null : spot.query,
+    reason: own?.reason ?? spot.reason ?? DEFAULT_REASON,
+    url: own?.url ?? spot.url,
+    credit,
+  };
+}
 
 type Props = {
   raceId: string;
@@ -30,8 +83,8 @@ type Props = {
   distances: readonly { label: string }[];
   courses: readonly RaceCourse[];
   live: LiveRace;
-  /** 코스가 없는 종목을 골랐을 때의 출발 장소 지도(서버에서 만든 것). */
-  startMap: ReactNode;
+  /** 코스 선이 없는 종목(또는 종목이 없는 대회)에서 보여 줄 출발·도착 장소. */
+  venue: VenueSpot;
 };
 
 /** 종목 버튼 글자: 하프·풀은 거리까지("하프 21.1km"). */
@@ -46,7 +99,7 @@ function useUrlCourse() {
   return useSyncExternalStore(onPop, () => new URLSearchParams(window.location.search).get("course"), () => null);
 }
 
-export function RaceCourseExplorer({ raceId, raceName, officialUrl, distances, courses, live, startMap }: Props) {
+export function RaceCourseExplorer({ raceId, raceName, officialUrl, distances, courses, live, venue }: Props) {
   const options = useMemo(() => courseOptions(distances, courses), [distances, courses]);
   const mine = useMyRaceDistance(raceId);
   const query = useUrlCourse();
@@ -54,6 +107,8 @@ export function RaceCourseExplorer({ raceId, raceName, officialUrl, distances, c
   const auto = pickCourse(options, { query, mine });
   const current = options.find((item) => item.slug === picked) ?? auto;
   const course = current?.course ?? null;
+  const spotLabel = current?.label ?? "코스";
+  const spot = useMemo(() => (course ? null : venueView(raceId, spotLabel, venue)), [course, raceId, spotLabel, venue]);
   const [hoverKm, setHoverKm] = useState<number | null>(null);
   const [command, setCommand] = useState<CourseMapCommand | null>(null);
   const [big, setBig] = useState(false);
@@ -76,7 +131,7 @@ export function RaceCourseExplorer({ raceId, raceName, officialUrl, distances, c
         <button key={item.slug} type="button" className="rcx-tab" data-slug={item.slug} data-wait={item.course ? undefined : ""} aria-pressed={item.slug === current?.slug} onClick={() => choose(item.slug)}>
           <b>{tabText(item.label, item.course)}</b>
           {mine === item.label && <i className="rcx-tab-mine">내 종목</i>}
-          {!item.course && <i className="rcx-tab-wait">코스 준비 중</i>}
+          {!item.course && <i className="rcx-tab-wait">장소만</i>}
         </button>
       ))}
     </div>
@@ -97,19 +152,22 @@ export function RaceCourseExplorer({ raceId, raceName, officialUrl, distances, c
           onBig={() => setBig(true)}
           bigOpener={bigOpener}
         />
-      ) : (
-        <div className="rcx-wait">
-          <p className="rcx-sum"><b>{current ? `${current.label} 코스 준비 중` : "코스 공개 전"}</b><span>출발 장소만 표시</span></p>
-          {startMap}
-          <div className="rd-course-actions">
-            <A className="ui-btn ui-btn--secondary" href={officialUrl}>{svgIcon(IC_MAP, 17)}공식 코스도 보기{svgIcon(IC_EXT, 15)}</A>
-            <CourseAlertButton race={live} />
-          </div>
-        </div>
+      ) : spot && (
+        <VenueBody
+          spot={spot}
+          label={spotLabel}
+          raceName={raceName}
+          live={live}
+          command={command}
+          send={send}
+          onBig={() => setBig(true)}
+          bigOpener={bigOpener}
+        />
       )}
-      {big && course && (
+      {big && (course || spot) && (
         <BigCourse
-          course={course}
+          course={course ?? spot!.course}
+          venue={course ? null : spot}
           raceName={raceName}
           tabs={options.length > 1 ? tabs : null}
           hoverKm={hoverKm}
@@ -214,9 +272,39 @@ function CourseBody({ course, raceName, officialUrl, hoverKm, setHoverKm, comman
   );
 }
 
+const noHover = () => {};
+
+/** 코스 선이 없는 종목: 코스와 같은 틀(요약 줄 · 같은 크기 지도 + 단추 · 출처 줄 · 아래 줄)에 장소 핀만. */
+function VenueBody({ spot, label, raceName, live, command, send, onBig, bigOpener }: {
+  spot: ReturnType<typeof venueView>; label: string; raceName: string; live: LiveRace;
+  command: CourseMapCommand | null; send: (cmd: CourseMapAction) => void; onBig: () => void; bigOpener: React.RefObject<HTMLButtonElement | null>;
+}) {
+  return (
+    <div className="rcx-wait" data-venue="">
+      <p className="rcx-sum"><b>{VENUE_HEADLINE}</b>{spot.name && <span>{spot.name}</span>}</p>
+      <div className="rcx-map">
+        <CourseMap course={spot.course} venue={{ label: spot.pin, query: spot.query }} label={`${raceName} ${label} 출발·도착 장소 지도`} wheel="cooperative" hoverKm={null} onHoverKm={noHover} command={command} />
+        <div className="rcx-mapbtns">
+          <button type="button" className="rcx-mbtn rcx-fit" onClick={() => send({ kind: "fit" })}>{svgIcon(IC_PIN, 15)}장소 보기</button>
+          <button ref={bigOpener} type="button" className="rcx-mbtn rcx-big" aria-haspopup="dialog" onClick={onBig}>{svgIcon(IC_BIG, 15)}크게 보기</button>
+        </div>
+      </div>
+      <p className="rcx-src">
+        {spot.credit.map((part, index, all) => <Fragment key={part}><span>{part}{index < all.length - 1 && " ·"}</span>{" "}</Fragment>)}
+        <A className="rcx-src-link" href={spot.url}>공식 페이지{svgIcon(IC_EXT, 13)}</A>
+      </p>
+      <p className="rcx-why">{spot.reason}</p>
+      <div className="rd-course-actions">
+        <A className="ui-btn ui-btn--secondary" href={spot.url}>{svgIcon(IC_MAP, 17)}공식 코스도 보기{svgIcon(IC_EXT, 15)}</A>
+        <CourseAlertButton race={live} />
+      </div>
+    </div>
+  );
+}
+
 /** 크게 보기: 화면 가득 지도(휠 바로 확대). Esc·닫기로 닫고, 초점은 안에서만 돈다. */
-function BigCourse({ course, raceName, tabs, hoverKm, setHoverKm, onClose }: {
-  course: RaceCourse; raceName: string; tabs: ReactNode; hoverKm: number | null; setHoverKm: (km: number | null) => void; onClose: () => void;
+function BigCourse({ course, venue, raceName, tabs, hoverKm, setHoverKm, onClose }: {
+  course: RaceCourse; venue: ReturnType<typeof venueView> | null; raceName: string; tabs: ReactNode; hoverKm: number | null; setHoverKm: (km: number | null) => void; onClose: () => void;
 }) {
   const geo = useCourseGeometry(course);
   const titleId = useId();
@@ -244,19 +332,23 @@ function BigCourse({ course, raceName, tabs, hoverKm, setHoverKm, onClose }: {
   return createPortal(
     <div className="rcx-dialog" role="dialog" aria-modal="true" aria-labelledby={titleId} ref={boxRef} onKeyDown={onKey}>
       <div className="rcx-dialog-head">
-        <div className="rcx-dialog-title"><small>{raceName}</small><b id={titleId}>{tabText(course.distanceLabel, course)} 코스</b></div>
+        <div className="rcx-dialog-title"><small>{raceName}</small><b id={titleId}>{venue ? `${course.distanceLabel === "코스" ? "" : `${course.distanceLabel} `}출발·도착 장소` : `${tabText(course.distanceLabel, course)} 코스`}</b></div>
         {tabs}
         <span className="rcx-dialog-sp" />
         <button ref={closeRef} type="button" className="rcx-close" onClick={onClose}>{svgIcon(IC_CLOSE, 16)}닫기<kbd>Esc</kbd></button>
       </div>
       <div className="rcx-dialog-map">
-        <CourseMap course={course} label={`${raceName} ${course.distanceLabel} 코스 큰 지도`} wheel="direct" hoverKm={hoverKm} onHoverKm={setHoverKm} command={command} />
+        <CourseMap course={course} venue={venue ? { label: venue.pin, query: venue.query } : undefined} label={`${raceName} ${course.distanceLabel} ${venue ? "출발·도착 장소" : "코스"} 큰 지도`} wheel="direct" hoverKm={venue ? null : hoverKm} onHoverKm={venue ? noHover : setHoverKm} command={command} />
         <div className="rcx-mapbtns">
-          <button type="button" className="rcx-mbtn rcx-fit" onClick={() => send({ kind: "fit" })}>{svgIcon(IC_FIT, 15)}코스 전체 보기</button>
+          <button type="button" className="rcx-mbtn rcx-fit" onClick={() => send({ kind: "fit" })}>{venue ? <>{svgIcon(IC_PIN, 15)}장소 보기</> : <>{svgIcon(IC_FIT, 15)}코스 전체 보기</>}</button>
         </div>
       </div>
       <div className="rcx-dialog-foot">
-        <Segments course={course} total={geo.total} hoverKm={hoverKm} onPick={(km) => { setHoverKm(Math.round(km * 10) / 10); send({ kind: "focus", km }); }} />
+        {venue ? (
+          <p className="rcx-sum rcx-dialog-venue"><b>{VENUE_HEADLINE}</b>{venue.name && <span>{venue.name}</span>}</p>
+        ) : (
+          <Segments course={course} total={geo.total} hoverKm={hoverKm} onPick={(km) => { setHoverKm(Math.round(km * 10) / 10); send({ kind: "focus", km }); }} />
+        )}
       </div>
     </div>,
     document.body,

@@ -86,22 +86,29 @@ test("대회 상세: 207개 모두 같은 틀로 그려지고 지어낸 숫자�
     assert.match(reviews, /아직 후기 없음/, race.id);
     assert.doesNotMatch(reviews.replace(/<svg[\s\S]*?<\/svg>/g, ""), /★|\d\.\d/, `${race.id}: 지어낸 별점 없음`);
     assert.doesNotMatch(JSON.stringify(jsonLd(html)), /aggregateRating|"review"/, `${race.id}: 구조화 데이터에 평점 없음`);
-    // 코스 선이 없으면 출발 장소 지도 + 공식 코스도 + 코스 알림. 있으면(§15-23) 종목 버튼 + 가장 긴 코스(요약·출처 줄·구간 목록).
+    // 코스(§15-23): 선이 있든 없든 같은 틀 — 종목마다 버튼, 같은 지도 상자(.rcx-map)·크게 보기, 출처 줄.
+    // 선이 없는 종목(가장 긴 코스가 없으면 첫 종목)은 "공식 코스 발표 전 · 출발·도착 장소" + 이유 + 공식 코스도 + 코스 알림(선은 지어내지 않음).
     const course = sectionOf(visible, "rd-course-t");
     const lines = raceCourses[race.id] ?? [];
+    assert.equal(count(course, 'class="rcx-map"'), 1, `${race.id}: 지도 상자 하나`);
+    assert.match(course, /크게 보기/, race.id);
+    assert.match(course, /class="rcx-src"/, `${race.id}: 출처 줄`);
+    assert.equal(count(course, 'class="rcx-tab"'), race.distances.length > 1 || lines.length > 1 ? new Set([...race.distances.map((d) => d.label), ...lines.map((l) => l.distanceLabel)]).size : 0, `${race.id}: 종목마다 버튼`);
+    assert.equal(count(course, "rcx-tab-wait"), race.distances.length > 1 ? race.distances.filter((d) => !lines.some((l) => l.distanceLabel === d.label)).length : 0, `${race.id}: 선 없는 종목은 "장소만"`);
     if (!lines.length) {
+      assert.match(course, /공식 코스 발표 전 · 출발·도착 장소/, race.id);
+      assert.match(course, /class="rcx-why"/, `${race.id}: 선이 없는 까닭`);
+      assert.match(course, /장소 보기/, race.id);
       assert.match(course, /공식 코스도 보기/, race.id);
       assert.match(course, /코스 공개 알림/, race.id);
-      assert.equal(count(course, "rcx-tab-wait"), count(course, 'class="rcx-tab"'), `${race.id}: 코스 없으면 종목 버튼은 모두 코스 준비 중`);
+      assert.doesNotMatch(course, /aria-label="구간 · 누르면 지도 이동"/, `${race.id}: 선 없으면 구간 목록 없음`);
     } else {
       const longest = [...lines].sort((a, b) => b.distanceKm - a.distanceKm)[0];
-      assert.equal(count(course, 'class="rcx-tab"'), new Set([...race.distances.map((d) => d.label), ...lines.map((l) => l.distanceLabel)]).size, `${race.id}: 종목마다 버튼`);
-      assert.equal(count(course, "rcx-tab-wait"), race.distances.filter((d) => !lines.some((l) => l.distanceLabel === d.label)).length, `${race.id}: 코스 없는 종목은 코스 준비 중`);
       assert.ok(course.includes(`>${longest.summary}<`), `${race.id}: 가장 긴 코스 요약`);
-      assert.match(course, new RegExp(`${longest.source === "official_gpx" ? "주최 측 GPX" : "공식 코스도를 따라 그린 선"} ·[\\s\\S]*${longest.edition} 대회 기준 ·[\\s\\S]*12/7 확인`), `${race.id}: 출처 줄`);
+      const label = { official_gpx: "주최 측 GPX", traced_official_image: "공식 코스 그림을 따라 그린 선", traced_prev_edition: "지난 대회 코스를 따라 그린 선" }[longest.source];
+      assert.match(course, new RegExp(`${label} ·[\\s\\S]*${longest.edition} 대회 기준 ·[\\s\\S]*12/7 확인`), `${race.id}: 출처 줄`);
       if (longest.source !== "official_gpx") assert.match(course, /© OpenStreetMap 기여자/, `${race.id}: OSM 출처`);
       assert.match(course, /코스 전체 보기/, race.id);
-      assert.match(course, /크게 보기/, race.id);
       assert.match(course, /aria-label="구간 · 누르면 지도 이동"/, `${race.id}: 구간 목록`);
       assert.doesNotMatch(course, /오르막 그래프/, `${race.id}: 높이 자료 없으면 그래프 없음`);
     }

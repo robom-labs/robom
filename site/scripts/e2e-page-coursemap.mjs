@@ -3,7 +3,8 @@
 // - 종목 버튼을 바꾸면 선이 바뀌고 주소에 ?course= 가 남음, 새로 열어도 그 종목(복원)
 // - +/− 로 당긴 뒤 "코스 전체 보기" → 처음 배율로, 구간 목록 km 누르면 그 지점으로 당겨 점·km 표시
 // - 선 위에 마우스 → km 표시(그린 지도), "크게 보기" → 화면 가득(휠 바로 확대·초점 가둠·Esc 로 닫힘·초점 돌아옴)
-// - 코스 없는 종목(희망드림 32K) → 출발 장소 지도 + 공식 코스도 + 코스 공개 알림. 390·1440 axe 0, 가로 넘침 0, 콘솔 오류 0.
+// - 선이 없는 종목(김대중 평화 마라톤 5K) → 같은 틀: 같은 지도 상자에 출발·도착 장소 핀, 장소 보기·크게 보기, 이유 + 공식 코스도 + 코스 공개 알림.
+//   종목이 하나도 없는 대회(고흥)도 같은 틀. 390·1440 axe 0, 가로 넘침 0, 콘솔 오류 0.
 // - 장소 상세(일산호수공원): 코스 전체 보기 → 선 전체가 보이게, 크게 보기 → 지도만 화면 가득(Esc·초점 가둠·초점 돌아옴).
 // 먼저 `npm run build && node scripts/prerender-static.mjs` 가 돌아 있어야 한다(`npm run test:e2e` 가 함께 돌린다).
 import assert from "node:assert/strict";
@@ -23,7 +24,8 @@ const port = Number(process.env.E2E_COURSE_PORT ?? 4197);
 const baseUrl = (externalBase || `http://127.0.0.1:${port}`).replace(/\/$/, "");
 const axeSource = await readFile(new URL("../node_modules/axe-core/axe.min.js", import.meta.url), "utf8");
 const RACE = "/races/ahn-jung-geun-peace-marathon/";
-const SPARSE = "/races/hopedream-winter-marathon/";
+const SPARSE = "/races/kim-dae-jung-peace-marathon/";
+const NO_EVENTS = "/races/goheung-nuriho-marathon/";
 // 장소 코스 시험 장소: 일산호수공원(한 바퀴 선이 있는 곳, data/places-courses.json).
 const PLACE = JSON.parse(await readFile(new URL("../data/places.json", import.meta.url), "utf8")).places.find((place) => place.id === "ilsan-lake");
 
@@ -111,7 +113,7 @@ try {
     if (engine === "drawn") assert.notEqual(await drawnPath(), d0, "선 모양이 바뀜");
     assert.match(page.url(), /[?&]course=10k(&|$)/, "주소에 ?course=10k");
     assert.match((await section.locator(".rcx-sum").textContent()).replace(/\s+/g, " "), /반환 4\.\dkm/, "한 줄 요약에 반환점");
-    assert.match((await section.locator(".rcx-src").textContent()).replace(/\s+/g, " "), /공식 코스도를 따라 그린 선 · 2027 대회 기준 · 12\/7 확인 · © OpenStreetMap 기여자/, "출처 줄");
+    assert.match((await section.locator(".rcx-src").textContent()).replace(/\s+/g, " "), /공식 코스 그림을 따라 그린 선 · 2027 대회 기준 · 12\/7 확인 · © OpenStreetMap 기여자/, "출처 줄");
 
     // 당긴 뒤 코스 전체 보기 → 처음 배율로
     const z0 = await settled(page, ".rcx-map");
@@ -184,19 +186,35 @@ try {
     await ready(page, ".rcx-map");
     assert.match(await page.locator(mapOf(".rcx-map")).getAttribute("data-line"), /^5K:/, "?course=5k → 5K 코스");
 
-    // 코스 없는 종목: 흐린 버튼 → 출발 장소 지도 + 공식 코스도 + 알림
+    // 선이 없는 종목: 같은 버튼(작은 "장소만") → 같은 지도 상자에 출발·도착 장소 핀 + 이유 + 공식 코스도 + 알림
     await open(page, SPARSE);
     const sparse = page.locator(".rd-course");
     await sparse.scrollIntoViewIfNeeded();
-    await page.waitForFunction(() => document.querySelector('.rcx-tab[data-slug="10k"]')?.getAttribute("aria-pressed") === "true");
-    assert.equal(await sparse.locator(".rcx-tab[data-wait]").count(), 2, "32K·하프: 코스 준비 중");
-    await sparse.locator('.rcx-tab[data-slug="32k"]').click();
-    assert.match(page.url(), /[?&]course=32k(&|$)/);
+    await page.waitForFunction(() => document.querySelector('.rcx-tab[data-slug="half"]')?.getAttribute("aria-pressed") === "true");
+    assert.equal(await sparse.locator(".rcx-tab[data-wait]").count(), 1, "5K: 장소만");
+    const mapBox = await sparse.locator(".rcx-map").boundingBox();
+    await sparse.locator('.rcx-tab[data-slug="5k"]').click();
+    assert.match(page.url(), /[?&]course=5k(&|$)/);
     await sparse.locator(".rcx-wait").waitFor();
-    assert.match(await sparse.locator(".rcx-wait").innerText(), /32K 코스 준비 중[\s\S]*공식 코스도 보기[\s\S]*코스 공개 알림/);
-    assert.equal(await sparse.locator(".rcx-wait .rd-start-map").count(), 1, "출발 장소 지도");
-    await page.screenshot({ path: resolve(outputDir, `course-wait-1440-${engine}.png`) });
-    await axe(page, "코스 준비 중 1440");
+    assert.match(await sparse.locator(".rcx-wait").innerText(), /공식 코스 발표 전 · 출발·도착 장소[\s\S]*뚝섬[\s\S]*공식 코스도 보기[\s\S]*코스 공개 알림/);
+    await ready(page, ".rcx-wait .rcx-map");
+    assert.match(await page.locator(mapOf(".rcx-wait .rcx-map")).getAttribute("data-line"), /^5K:venue$/, "장소 핀 지도");
+    const venueBox = await sparse.locator(".rcx-map").boundingBox();
+    assert.ok(Math.abs(venueBox.height - mapBox.height) < 2 && Math.abs(venueBox.width - mapBox.width) < 2, "선 있는 종목과 같은 지도 크기");
+    await page.screenshot({ path: resolve(outputDir, `course-venue-1440-${engine}.png`) });
+    await axe(page, "장소 핀 1440");
+    // 장소 크게 보기: 화면 가득, Esc 로 닫힘
+    await sparse.locator(".rcx-big").click();
+    await page.locator(".rcx-dialog").waitFor();
+    await ready(page, ".rcx-dialog");
+    assert.match(await page.locator(".rcx-dialog-title b").innerText(), /5K 출발·도착 장소/);
+    await page.keyboard.press("Escape");
+    await page.locator(".rcx-dialog").waitFor({ state: "detached" });
+    // 종목이 없는 대회도 같은 틀
+    await open(page, NO_EVENTS);
+    await page.locator(".rd-course .rcx-wait").scrollIntoViewIfNeeded();
+    assert.match(await page.locator(".rd-course .rcx-wait").innerText(), /공식 코스 발표 전 · 출발·도착 장소/);
+    assert.equal(await page.locator(".rd-course .rcx-map").count(), 1, "종목 없어도 지도 상자");
     assert.equal(await noOverflow(page), true, "1440 가로 넘침");
   });
 
