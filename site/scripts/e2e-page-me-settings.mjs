@@ -7,7 +7,6 @@ import { resolve } from "node:path";
 import { chromium, webkit } from "playwright";
 import { startStaticServer } from "./serve-static.mjs";
 import { pinPreviewDay } from "./e2e-preview-day.mjs";
-import { abortedByLeaving } from "./e2e-nav-abort.mjs";
 
 const port = Number(process.env.E2E_PORT ?? 4197);
 const baseUrl = (process.env.BASE_URL || `http://127.0.0.1:${port}`).replace(/\/$/, "");
@@ -33,7 +32,7 @@ const stubWeather = async (context) => {
 function watchErrors(page) {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  page.on("console", (message) => { if (message.type() === "error" && !abortedByLeaving(page, message) && !/open-meteo|503/.test(message.text())) errors.push(message.text()); });
+  page.on("console", (message) => { if (message.type() === "error" && !/open-meteo|503/.test(message.text())) errors.push(message.text()); });
   return errors;
 }
 

@@ -7,7 +7,6 @@ import { chromium, webkit } from "playwright";
 import { startStaticServer } from "./serve-static.mjs";
 import { stubKmaWeather } from "./e2e-weather-stub.mjs";
 import { pinPreviewDay } from "./e2e-preview-day.mjs";
-import { abortedByLeaving } from "./e2e-nav-abort.mjs";
 
 const browserType = process.env.BROWSER === "webkit" ? webkit : chromium;
 const externalBase = process.env.BASE_URL;
@@ -42,7 +41,7 @@ try {
     await stubKmaWeather(context); // 윗줄 날씨 칩: 기상청 예보 파일(s4-weather 합친 뒤)
     const page = await context.newPage();
     const errors = [];
-    page.on("console", (message) => { if (message.type() === "error" && !abortedByLeaving(page, message) && !/open-meteo|503/.test(message.text())) errors.push(message.text()); });
+    page.on("console", (message) => { if (message.type() === "error" && !/open-meteo|503/.test(message.text())) errors.push(message.text()); });
     page.on("pageerror", (error) => errors.push(error.message));
     const phone = width < 768;
 

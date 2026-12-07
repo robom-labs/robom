@@ -8,7 +8,6 @@ import { startStaticServer } from "./serve-static.mjs";
 import { stubKmaWeather } from "./e2e-weather-stub.mjs";
 import { logRoutes } from "./site-routes.mjs";
 import { pinPreviewDay } from "./e2e-preview-day.mjs";
-import { abortedByLeaving } from "./e2e-nav-abort.mjs";
 
 const browserType = process.env.BROWSER === "webkit" ? webkit : chromium;
 const externalBase = process.env.BASE_URL;
@@ -59,7 +58,7 @@ try {
     await stubKmaWeather(context); // 윗줄 날씨 칩: 기상청 예보 파일(s4-weather 합친 뒤)
     const page = await context.newPage();
     const errors = [];
-    page.on("console", (message) => { if (message.type() === "error" && !abortedByLeaving(page, message)) errors.push(message.text()); });
+    page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
     page.on("pageerror", (error) => errors.push(error.message));
     const phone = width < 768;
     const step = (name) => { if (process.env.E2E_VERBOSE) console.log(`  ${width}: ${name}`); };
