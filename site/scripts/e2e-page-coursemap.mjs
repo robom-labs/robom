@@ -14,6 +14,7 @@ import { chromium, webkit } from "playwright";
 import { startStaticServer } from "./serve-static.mjs";
 import { stubKmaWeather } from "./e2e-weather-stub.mjs";
 import { pinPreviewDay } from "./e2e-preview-day.mjs";
+import { abortedByLeaving } from "./e2e-nav-abort.mjs";
 
 const browserName = process.env.BROWSER === "webkit" ? "webkit" : "chromium";
 const browserType = browserName === "webkit" ? webkit : chromium;
@@ -29,8 +30,8 @@ const PLACE = JSON.parse(await readFile(new URL("../data/places.json", import.me
 
 async function axe(page, name) {
   await page.addScriptTag({ content: axeSource });
-  const violations = await page.evaluate(async () => (await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa"] } })).violations.map(({ id, nodes }) => ({ id, targets: nodes.slice(0, 5).map((node) => node.target) })));
-  assert.deepEqual(violations, [], `${name} 접근성 위반: ${JSON.stringify(violations)}`);
+  const violations = await page.evaluate(async () => (await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa"] } })).violations.map(({ id, nodes }) => ({ id, targets: nodes.slice(0, 5).map((node) => node.target), why: nodes.slice(0, 3).map((node) => node.any.map((check) => check.message).join(" | ")) })));
+  assert.deepEqual(violations.map(({ id, targets }) => ({ id, targets })), [], `${name} 접근성 위반: ${JSON.stringify(violations)}`); // why: 대비 값(글자·배경 색) 등 axe 설명 — 실패할 때 원인을 바로 보게
 }
 async function open(page, path) {
   const response = await page.goto(`${baseUrl}${path}`, { waitUntil: "domcontentloaded" });
@@ -82,7 +83,7 @@ async function withPage(width, height, run) {
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  page.on("console", (message) => { if (message.type() === "error" && !/open-meteo|503/.test(message.text())) errors.push(message.text()); });
+  page.on("console", (message) => { if (message.type() === "error" && !abortedByLeaving(page, message) && !/open-meteo|503/.test(message.text())) errors.push(message.text()); });
   try { await run(page); } finally { await context.close(); }
   assert.deepEqual(errors, [], `${width}: 콘솔 오류`);
 }
@@ -193,6 +194,7 @@ try {
     await sparse.locator('.rcx-tab[data-slug="32k"]').click();
     assert.match(page.url(), /[?&]course=32k(&|$)/);
     await sparse.locator(".rcx-wait").waitFor();
+    await page.waitForFunction(() => document.querySelector('.rd-course .rcx-tab[data-slug="10k"]')?.getAttribute("aria-pressed") === "false"); // 고른 종목은 하나: 10K 는 눌림이 풀린 뒤 잼
     assert.match(await sparse.locator(".rcx-wait").innerText(), /32K 코스 준비 중[\s\S]*공식 코스도 보기[\s\S]*코스 공개 알림/);
     assert.equal(await sparse.locator(".rcx-wait .rd-start-map").count(), 1, "출발 장소 지도");
     await page.screenshot({ path: resolve(outputDir, `course-wait-1440-${engine}.png`) });

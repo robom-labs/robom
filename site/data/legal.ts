@@ -32,7 +32,7 @@ const table = (caption: string, head: readonly string[], rows: readonly (readonl
 /** 동의 판. lib/auth/consents.ts CONSENT_VERSION · 서버 consent_requirements 와 같은 값. */
 export const LEGAL_VERSION = "2026-12-v1";
 /** 시행일 = 웹 가입을 여는 날(배포 날). */
-export const LEGAL_EFFECTIVE = "2026년 12월 7일";
+export const LEGAL_EFFECTIVE = "2026년 12월 8일";
 /** 개인정보 보호책임자 · 위치정보관리책임자(대표). */
 export const LEGAL_OFFICER = "이연주";
 /** Supabase 운영 프로젝트 서버 위치(대시보드 Settings › General › Region). */

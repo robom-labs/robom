@@ -10,6 +10,7 @@ import { chromium, webkit } from "playwright";
 import { startStaticServer } from "./serve-static.mjs";
 import { stubKmaWeather } from "./e2e-weather-stub.mjs";
 import { pinPreviewDay } from "./e2e-preview-day.mjs";
+import { abortedByLeaving } from "./e2e-nav-abort.mjs";
 
 const externalBase = process.env.BASE_URL;
 const port = Number(process.env.E2E_TRAIN_PORT ?? 4197);
@@ -35,7 +36,7 @@ async function open(page, path) {
 const shownCount = async (page) => Number(await page.locator(".tr-count .num").innerText());
 const watchErrors = (page) => {
   const errors = [];
-  page.on("console", (message) => { if (message.type() === "error") errors.push(`${message.text()} @ ${message.location().url || "inline"}`); });
+  page.on("console", (message) => { if (message.type() === "error" && !abortedByLeaving(page, message)) errors.push(`${message.text()} @ ${message.location().url || "inline"}`); });
   // 고르기·탭 바꾸기가 쪽 자료(.rsc)를 다시 받으려 하면 안 된다(정적 배포에는 없다).
   page.on("response", (response) => { if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`); });
   page.on("pageerror", (error) => errors.push(error.message));

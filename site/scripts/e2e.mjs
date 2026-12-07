@@ -11,6 +11,7 @@ import { checkRaceDetail } from "./e2e-race-detail.mjs";
 import { startStaticServer } from "./serve-static.mjs";
 import { legacyHiddenRoutes, legacyRoutes, placeRoutes, previewRoutes, publicRoutes } from "./site-routes.mjs";
 import { pinPreviewDay } from "./e2e-preview-day.mjs";
+import { abortedByLeaving } from "./e2e-nav-abort.mjs";
 
 const browserName = process.env.BROWSER === "webkit" ? "webkit" : "chromium";
 const browserType = browserName === "webkit" ? webkit : chromium;
@@ -82,7 +83,7 @@ try {
     const errors = [];
     // 외부망이 차단된 샌드박스에서는 로컬 origin 밖 자산 실패만 무시한다(E2E_OFFLINE=1, CI는 미설정이라 엄격 유지).
     const isExternal = (url) => process.env.E2E_OFFLINE === "1" && typeof url === "string" && /^https?:\/\//.test(url) && !url.startsWith(baseUrl);
-    page.on("console", (message) => { if (message.type() === "error" && !isExternal(message.location().url) && !isExternal((message.text().match(/https?:\/\/\S+/) || [])[0])) errors.push(`${message.text()} @ ${message.location().url || "inline"}`); });
+    page.on("console", (message) => { if (message.type() === "error" && !abortedByLeaving(page, message) && !isExternal(message.location().url) && !isExternal((message.text().match(/https?:\/\/\S+/) || [])[0])) errors.push(`${message.text()} @ ${message.location().url || "inline"}`); });
     page.on("pageerror", (error) => errors.push(error.message));
     // 다음 쪽으로 넘어가면서 브라우저가 스스로 끊은 미리 받기(취소)는 실패가 아니다. 404·연결 실패 같은 진짜 실패만 모은다.
     const cancelled = (request) => /ERR_ABORTED|cancell?ed|NS_BINDING_ABORTED/i.test(request.failure()?.errorText ?? "");
