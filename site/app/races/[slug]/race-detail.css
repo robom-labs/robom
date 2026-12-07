@@ -58,6 +58,7 @@
 .rd-source > svg { flex: none; color: var(--sub); }
 .rd-source > span { flex: 1; min-width: 0; }
 .rd-source b { color: var(--navy); font-weight: 900; }
+.rd-source .rd-source-day { white-space: nowrap; } /* "자료 기준 12월 5일(토)" 은 한 덩어리: WebKit 의 text-wrap: pretty 가 "(토)" 만 아래로 내리던 것 */
 .rd-source .rd-source-warn { color: var(--coral-ink); }
 .rd-source-link { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; color: var(--navy); font-weight: 900; white-space: nowrap; }
 .rd-source-link:hover { color: var(--coral-ink); }

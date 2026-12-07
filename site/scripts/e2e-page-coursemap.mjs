@@ -31,8 +31,8 @@ const PLACE = JSON.parse(await readFile(new URL("../data/places.json", import.me
 
 async function axe(page, name) {
   await page.addScriptTag({ content: axeSource });
-  const violations = await page.evaluate(async () => (await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa"] } })).violations.map(({ id, nodes }) => ({ id, targets: nodes.slice(0, 5).map((node) => node.target) })));
-  assert.deepEqual(violations, [], `${name} 접근성 위반: ${JSON.stringify(violations)}`);
+  const violations = await page.evaluate(async () => (await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa"] } })).violations.map(({ id, nodes }) => ({ id, targets: nodes.slice(0, 5).map((node) => node.target), why: nodes.slice(0, 3).map((node) => node.any.map((check) => check.message).join(" | ")) })));
+  assert.deepEqual(violations.map(({ id, targets }) => ({ id, targets })), [], `${name} 접근성 위반: ${JSON.stringify(violations)}`); // why: 대비 값(글자·배경 색) 등 axe 설명 — 실패할 때 원인을 바로 보게
 }
 async function open(page, path) {
   const response = await page.goto(`${baseUrl}${path}`, { waitUntil: "domcontentloaded" });
@@ -196,6 +196,7 @@ try {
     await sparse.locator('.rcx-tab[data-slug="5k"]').click();
     assert.match(page.url(), /[?&]course=5k(&|$)/);
     await sparse.locator(".rcx-wait").waitFor();
+    await page.waitForFunction(() => document.querySelector('.rd-course .rcx-tab[data-slug="half"]')?.getAttribute("aria-pressed") === "false"); // 고른 종목은 하나: 하프는 눌림이 풀린 뒤 잼(WebKit)
     assert.match(await sparse.locator(".rcx-wait").innerText(), /공식 코스 발표 전 · 출발·도착 장소[\s\S]*뚝섬[\s\S]*공식 코스도 보기[\s\S]*코스 공개 알림/);
     await ready(page, ".rcx-wait .rcx-map");
     assert.match(await page.locator(mapOf(".rcx-wait .rcx-map")).getAttribute("data-line"), /^5K:venue$/, "장소 핀 지도");

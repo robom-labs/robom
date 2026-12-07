@@ -1,7 +1,7 @@
 // 법률 문서 한 쪽(개인정보 처리방침 · 이용약관 · 위치기반서비스 이용약관). 글은 data/legal.ts 에서 읽는다.
 // 표는 넓은 화면에서는 표, 767px 아래에서는 줄마다 카드(칸 이름을 앞에 붙임)로 바뀌어 옆으로 넘치지 않는다.
 // 변호사 검토 메모(review)는 화면에 그리지 않는다 — 초안(legal-drafts)에만 나온다.
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { PublicLayout } from "@/components/shell";
 import { A } from "@/components/ui";
 import type { LegalBlock, LegalDocument } from "@/data/legal";
@@ -76,8 +76,9 @@ export function LegalDoc({ doc, related }: { doc: LegalDocument; related: readon
             {section.blocks.map((block, i) => <Block key={i} block={block} />)}
           </section>
         ))}
+        {/* 줄 바꿀 자리(빈칸)는 한 줄로 묶은 span 밖에: 안에 두면 WebKit(사파리)이 그 앞에서 못 꺾어 좁은 폭에서 가로로 넘침 */}
         <p className="lgl-foot">함께 보기: {related.map((item, i) => (
-          <span key={item.href}>{i > 0 && " · "}<A href={item.href}>{item.label}</A></span>
+          <Fragment key={item.href}>{i > 0 && " "}<span>{i > 0 && "· "}<A href={item.href}>{item.label}</A></span></Fragment>
         ))}</p>
       </article>
     </PublicLayout>

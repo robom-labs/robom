@@ -20,7 +20,7 @@ import { formatFullDay } from "@/lib/dates";
 import { useRegion } from "@/lib/region-store";
 import { useToday } from "@/lib/use-today";
 import { mailto } from "@/lib/site";
-import { KIND_COLOR, KIND_FILTERS, KIND_GLYPH, KindIcon, KindLabel, PlaceCardExtras, kindFilter, kindIconOf, type KindFilterId } from "./kinds";
+import { CourseText, KIND_COLOR, KIND_FILTERS, KIND_GLYPH, KindIcon, KindLabel, PlaceCardExtras, kindFilter, kindIconOf, type KindFilterId } from "./kinds";
 import { kmText, placeArea, PlaceDetail } from "./PlacePanel";
 import { PlaceThumb } from "./PlacePhotos";
 import { useRegionChosen } from "./use-region-chosen";
@@ -286,7 +286,7 @@ export function PlacesBrowser() {
                           </span>
                           {(place.course || place.fee || place.sharedRoad || place.checkedAt) && (
                             <span className="pl-card-meta pl-card-more">
-                              {place.course && <span>{place.course}</span>}
+                              {place.course && <CourseText text={place.course} />}
                               <PlaceCardExtras place={place} />
                             </span>
                           )}

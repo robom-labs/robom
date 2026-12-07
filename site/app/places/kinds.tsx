@@ -1,6 +1,6 @@
 // 장소 종류마다 다른 색과 그림(MASTER_PLAN §15-8: 강변·공원·호수·언덕·트랙이 한눈에 구분되게). 목록 표시·종류 칩·지도 핀이 같은 색·그림을 쓴다.
 // 그림은 24칸 선 그림(path d) 하나씩. 지도 핀 안에는 흰 선으로, 목록에서는 종류 색 동그라미 안에 그린다.
-import type { CSSProperties } from "react";
+import { Fragment, type CSSProperties } from "react";
 import type { Place, PlaceKind } from "@/data/places";
 import { formatFullDay } from "@/lib/dates";
 
@@ -67,6 +67,13 @@ export function KindIcon({ kind, size = 20 }: { kind: PlaceKind; size?: number }
 /** 종류 표시: 그림 + 이름. */
 export function KindLabel({ kind }: { kind: PlaceKind }) {
   return <span className="pl-kind"><KindIcon kind={kindIconOf(kind)} size={18} />{kind}</span>;
+}
+
+/** 코스 설명: "~"(구간 잇기) 뒤에서 줄을 바꿀 수 있게(<wbr>). 한글 붙여 쓰기(keep-all)에서는 "(선암호수공원~신선산~…)" 이
+ *  한 낱말이 되어 좁은 카드에서 한 줄을 거의 다 쓰고 끝만 셋째 줄로 넘어가던 것(WebKit fitcheck lines). */
+export function CourseText({ text }: { text: string }) {
+  const parts = text.split("~");
+  return <span>{parts.map((part, i) => (i < parts.length - 1 ? <Fragment key={i}>{part}~<wbr /></Fragment> : <Fragment key={i}>{part}</Fragment>))}</span>;
 }
 
 /** 카드에 붙는 줄: 요금 · 차와 같이 쓰는 길 경고 · (따로 확인한 곳은) 자료 기준일. 목록 카드와 시·도 쪽 카드가 같이 쓴다. */

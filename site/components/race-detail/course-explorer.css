@@ -14,6 +14,10 @@
 /* 코스 선이 없는 종목도 같은 버튼(흐리게 하지 않음) — 작은 "장소만" 표시만 다르다. */
 .rcx-tab-wait { background: #eef1f5; color: var(--sub); }
 .rcx-tab[aria-pressed="true"] .rcx-tab-wait { background: rgba(255, 255, 255, .16); color: #dbe3ee; }
+/* 이름 글자(b)의 색은 상태마다 직접 준다(물려받기에 맡기지 않음): WebKit(사파리)이 눌림이 풀린 단추의 b 에
+   흰 글자를 그대로 남겨 밝은 바탕에 안 보이던 것(Guardrails webkit axe 대비 1.07 — 글자 #fff · 바탕 #fbf6f2) */
+.rcx-tab b { color: var(--navy); }
+.rcx-tab[aria-pressed="true"] b { color: #fff; }
 
 .rcx-sum { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 0; margin: 0; color: #44546a; font-size: 14.5px; font-weight: 700; line-height: 1.5; }
 .rcx-sum b { margin-right: 10px; color: var(--navy); font-weight: 900; }
