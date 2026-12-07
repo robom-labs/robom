@@ -135,7 +135,7 @@ export function WeatherSection({ race }: { race: Race }) {
         <SectionTitle id="rd-wx-t" action={<span className="rd-head-meta">{RACE_WEATHER_CREDIT.text}</span>}>지난 5년 같은 날 날씨</SectionTitle>
         <div className="rd-wx-empty">
           <span className="rd-wx-empty-ic" aria-hidden="true"><IconCalendar size={22} /></span>
-          <p><b>대회 날짜 발표 전</b><small>날짜가 나오면 그날 앞뒤 5년 날씨를 보여 드려요</small></p>
+          <p><b>대회 날짜 발표 전</b><small>날짜 나오면 그날 앞뒤 5년 날씨 표시</small></p>
           <A className="ui-btn ui-btn--quiet ui-btn--sm" href={race.officialUrl}>공식 사이트<IconExternal size={14} /></A>
         </div>
       </section>
