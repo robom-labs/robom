@@ -191,7 +191,7 @@ export const meLevel = {
 };
 
 /** 겨울 시즌(진짜 날짜 12/1 ~ 2/28): 달린 거리는 lib/preview-story 의 previewSeason(clock)(12/6 이면 12.2 / 200km). */
-export const meSeason = { name: "겨울 시즌 1", range: "12. 1 ~ 2. 28", end: SEASON_TO, goalKm: p.season.goalKm, condition: "러닝 온도 30° 이상", rewards: ["겨울 눈꽃 배지", "칭호 “겨울 러너”", "눈꽃 배번"] };
+export const meSeason = { name: "겨울 시즌 1", range: "12. 1 ~ 2. 28", end: SEASON_TO, goalKm: p.season.goalKm, rewards: ["겨울 눈꽃 배지", "칭호 “겨울 러너”", "눈꽃 배번"] };
 
 /** 올해 결산(12/6 이야기: 2026년 1,284.0km · 136시간 · 186회 · 망원한강공원 73번). 해가 바뀌면 meStory(clock).year 가 새해부터 다시 센다. */
 export const meYear = { year: 2026, km: "1,284.0", compare: "서울→부산 3번", hours: 136, runs: 186, top: { place: "망원한강공원", times: 73 }, goalKm: p.year.goalKm };

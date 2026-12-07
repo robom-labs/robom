@@ -141,7 +141,6 @@ export function SeasonCard() {
       <p className="ui-meta">{s.range} · {s.goalKm}km 달리면 보상</p>
       <div className="row-between me-season-km"><span>달린 만큼</span><span><b className="num">{s.km}</b> / {s.goalKm}km</span></div>
       <div className="me-bar me-bar--blue"><i style={{ width: `${Math.min(100, Math.max(3, (s.km / s.goalKm) * 100))}%` }} /></div>
-      <p className="me-season-cond"><span>조건 · {s.condition}</span><span className="ui-chip ui-chip--green">충족</span></p>
       <h3 className="me-sub">시즌 보상</h3>
       <ul className="me-season-rw">
         {s.rewards.map((reward, index) => (

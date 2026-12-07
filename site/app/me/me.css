@@ -245,7 +245,6 @@
 .me-season .me-card-hd { margin-bottom: 0; }
 .me-season-km { margin-top: 8px; font-size: 13.5px; font-weight: 700; color: var(--sub); }
 .me-season-km .num { color: var(--blue-ink); font-size: 26px; }
-.me-season-cond { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; color: var(--sub); font-size: 13px; font-weight: 700; }
 .me-season .me-sub { margin: 6px 0 2px; }
 .me-season-rw { display: flex; flex-direction: column; gap: 6px; }
 .me-season-rw li { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 12px; border-radius: 14px; background: #f3f8fd; color: #1f6699; font-size: 13.5px; font-weight: 900; }
