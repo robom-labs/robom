@@ -106,7 +106,8 @@ test("대회 상세: 207개 모두 같은 틀로 그려지고 지어낸 숫자�
       const longest = [...lines].sort((a, b) => b.distanceKm - a.distanceKm)[0];
       assert.ok(course.includes(`>${longest.summary}<`), `${race.id}: 가장 긴 코스 요약`);
       const label = { official_gpx: "주최 측 GPX", traced_official_image: "공식 코스 그림을 따라 그린 선", traced_prev_edition: "지난 대회 코스를 따라 그린 선" }[longest.source];
-      assert.match(course, new RegExp(`${label} ·[\\s\\S]*${longest.edition} 대회 기준 ·[\\s\\S]*12/7 확인`), `${race.id}: 출처 줄`);
+      const [, checkedMonth, checkedDay] = longest.checked.split("-").map(Number);
+      assert.match(course, new RegExp(`${label} ·[\\s\\S]*${longest.edition} 대회 기준 ·[\\s\\S]*${checkedMonth}/${checkedDay} 확인`), `${race.id}: 출처 줄`);
       if (longest.source !== "official_gpx") assert.match(course, /© OpenStreetMap 기여자/, `${race.id}: OSM 출처`);
       assert.match(course, /코스 전체 보기/, race.id);
       assert.match(course, /aria-label="구간 · 누르면 지도 이동"/, `${race.id}: 구간 목록`);
