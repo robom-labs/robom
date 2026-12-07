@@ -153,6 +153,31 @@ try {
     assert.equal(await panel.locator("a.pl-naver").getAttribute("href"), `https://map.naver.com/p/search/${encodeURIComponent("반포한강공원")}`);
     assert.ok(await page.locator(".pl-card", { hasText: "반포한강공원" }).first().locator("img.pl-thumb").isVisible(), "목록에도 사진");
     await axe(page, "장소 사진 반포 1440");
+    // 진짜 사진이 없는 곳(안동시민운동장)도 같은 모양 3장: 로봄이 그린 코스 그림 → 장소 한눈에 → 어디쯤(그림이라고 적음).
+    await panel.locator(".pl-panel-close").click();
+    await search.fill("안동시민운동장");
+    const zeroCard = page.locator(".pl-card", { hasText: "안동시민운동장" }).first();
+    assert.ok(await zeroCard.locator(".pl-thumb--course svg").isVisible(), "목록 작은 그림 = 코스 그림");
+    await zeroCard.click();
+    await panel.waitFor();
+    const zero = panel.locator(".pl-gal");
+    assert.equal(await zero.getAttribute("data-kinds"), "course,info,where");
+    assert.equal((await zero.locator(".pl-gal-count").innerText()).replace(/\s+/g, " ").trim(), "그림 1 / 3");
+    assert.equal(await zero.locator(".pl-gal-strip button.pl-gal-pick").count(), 3);
+    assert.ok(await zero.locator(".pl-tile--course .pl-cline-path").isVisible(), "코스 선");
+    assert.equal(await zero.locator(".pl-tile-tag").innerText(), "코스 그림");
+    assert.match(await zero.locator(".pl-tile-chip").innerText(), /^코스 \d+(\.\d)?(km|m) · (한 바퀴|편도)$/);
+    assert.match(await zero.locator(".pl-gal-credit").innerText(), /^로봄이 그린 코스 그림 · 지도 자료 (OpenStreetMap|두루누비\(한국관광공사\))$/);
+    const zeroFrame = await zero.locator(".pl-gal-frame").boundingBox();
+    assert.ok(zeroFrame && Math.abs(zeroFrame.width / zeroFrame.height - 1.6) < 0.02, "그림도 16:10");
+    await zero.getByRole("button", { name: "장소 한눈에 (2)" }).click();
+    assert.equal(await zero.locator(".pl-tile-tag").innerText(), "장소 한눈에");
+    assert.match(await zero.locator(".pl-tile--info").innerText(), /안동시민운동장[\s\S]*종류[\s\S]*운동장[\s\S]*지역[\s\S]*코스/);
+    assert.match(await zero.locator(".pl-gal-credit").innerText(), /사진 아님/);
+    await zero.locator('.pl-gal-arrow[data-dir="next"]').click();
+    assert.equal(await zero.locator(".pl-tile-tag").innerText(), "어디쯤");
+    assert.ok(await zero.locator(".pl-gal-frame .pl-where-pin").isVisible(), "어디쯤 핀");
+    await axe(page, "장소 그림 안동 1440");
     await context.close();
   }
 
@@ -179,6 +204,23 @@ try {
     assert.ok(pick && pick.height >= 40, `장소 ${width}: 작은 사진 누르기 쉬운 크기 ${pick?.height}`);
     assert.equal(await noOverflow(page), true, `장소 ${width} 가로 스크롤`);
     await axe(page, `장소 ${width} 고른 장소`);
+    if (width < 768) {
+      // 휴대폰: 진짜 사진이 없는 곳도 같은 16:10 틀 · 3장 · 그림 안 글자가 틀 밖으로 나가지 않음.
+      await page.locator('.pl-tools input[type="search"]').fill("안동시민운동장");
+      await page.locator(".pl-card", { hasText: "안동시민운동장" }).first().click();
+      const zero = page.locator(".pl-inline .pl-gal");
+      await zero.waitFor();
+      assert.equal(await zero.getAttribute("data-slides"), "3");
+      for (const name of ["코스 그림 (1)", "장소 한눈에 (2)", "어디쯤 (3)"]) {
+        await zero.getByRole("button", { name }).click();
+        const fits = await zero.locator(".pl-gal-frame").evaluate((frame) => [...frame.querySelectorAll(".pl-tile *")].every((node) => {
+          const a = node.getBoundingClientRect(); const b = frame.getBoundingClientRect();
+          return a.width === 0 || (a.left >= b.left - 1 && a.right <= b.right + 1 && a.top >= b.top - 1 && a.bottom <= b.bottom + 1);
+        }));
+        assert.ok(fits, `휴대폰 ${name}: 틀 안`);
+      }
+      await axe(page, "장소 그림 390");
+    }
     await context.close();
   }
 

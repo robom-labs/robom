@@ -1,5 +1,6 @@
 // 장소 사진(MASTER_PLAN §15-21): 목표는 258곳 모두 사진 3~4장. 아직 쓸 수 있는 사진을 못 찾은 곳은 SHORT 에 적어 둔다
-// (REPORT.md 의 '3장 못 채운 곳'과 같은 목록). 사진을 채우면 SHORT 에서 빼야 시험이 통과한다 — 목록이 늘어나면 안 된다. data/place-photos.json 의 사진마다 파일(큰 사진·작은 사진)이 있고,
+// (REPORT.md 의 '3장 못 채운 곳'과 같은 목록). 사진을 채우면 SHORT 에서 빼야 시험이 통과한다 — 목록이 늘어나면 안 된다.
+// 화면은 모든 곳이 3~4장: 진짜 사진이 먼저, 모자란 자리는 로봄이 그린 그림(코스 그림 → 장소 한눈에 → 어디쯤, data/place-slides.ts). data/place-photos.json 의 사진마다 파일(큰 사진·작은 사진)이 있고,
 // 라이선스가 허용 목록 안이며(출처마다 맞는 라이선스), 지은이·원본 주소가 있다. 공공누리 제3유형은 자르지 않고 보인다(fit: contain).
 // 그리고 사진 출처 쪽(/places/photo-credits/)이 사진 전부의 지은이·라이선스·원본을 보여 준다(CC BY·BY-SA 출처 표시).
 // 먼저 `npm run build` 가 돌아 있어야 한다(`npm test` 가 빌드를 함께 돌린다).
@@ -100,4 +101,37 @@ test("시·도 장소 쪽: 모든 곳에 큰 사진 · 작은 사진 줄 · 출�
   assert.match(html, /사진 한국관광공사 · 공공누리 제1유형/);
   assert.match(html, /loading="lazy"/);
   assert.match(html, /href="\/places\/photo-credits\/"/);
+});
+
+test("모든 장소: 큰 그림 3~4장 · 진짜 사진이 먼저 · 모자란 자리만 로봄이 그린 그림(코스 그림 → 장소 한눈에 → 어디쯤)", async () => {
+  const { SIDO } = await import("../data/regions.ts");
+  const slugs = SIDO.map((sido) => sido.slug);
+  assert.ok(slugs && slugs.length >= 16, "시·도 목록");
+  const seen = new Map();
+  for (const slug of slugs) {
+    const html = await page(`/places/${slug}/`);
+    for (const m of html.matchAll(/<li class="pl-r-card" id="([^"]+)"><div class="pl-gal" data-photos="(\d+)" data-slides="(\d+)" data-kinds="([^"]+)"/g)) {
+      seen.set(m[1], { photos: Number(m[2]), slides: Number(m[3]), kinds: m[4].split(","), html });
+    }
+  }
+  const courses = JSON.parse(await readFile(new URL("../data/places-courses.json", import.meta.url), "utf8")).courses;
+  let tiles = 0;
+  for (const place of places) {
+    const got = seen.get(place.id);
+    assert.ok(got, `${place.id}: 시·도 쪽에 장소 칸`);
+    const real = Math.min((photos[place.id] ?? []).length, 4);
+    assert.ok(got.slides >= 3 && got.slides <= 4, `${place.id}: 큰 그림 ${got.slides}장(3~4장이어야)`);
+    assert.equal(got.slides, got.kinds.length, `${place.id}: 장 수`);
+    assert.equal(got.photos, real, `${place.id}: 진짜 사진 ${real}장`);
+    assert.deepEqual(got.kinds.slice(0, real), Array(real).fill("photo"), `${place.id}: 진짜 사진이 먼저`);
+    const fill = got.kinds.slice(real);
+    if (real >= 3) assert.equal(fill.length, 0, `${place.id}: 사진이 3장 이상이면 그림 없음`);
+    const want = [...(courses[place.id] ? ["course"] : []), "info", "where"].slice(0, Math.max(0, 3 - real));
+    assert.deepEqual(fill, want, `${place.id}: 그림 차례`);
+    if (fill.length) tiles++;
+    if (real === 0 && fill[0] === "course") {
+      assert.match(got.html, new RegExp(`id="${place.id}"[\\s\\S]*?코스 그림[\\s\\S]*?로봄이 그린 코스 그림 · 지도 자료 (OpenStreetMap|두루누비\\(한국관광공사\\))`), `${place.id}: 코스 그림 표 · 출처 줄`);
+    }
+  }
+  assert.ok(tiles <= SHORT.size, `그림을 쓰는 곳 ${tiles}곳(사진이 모자란 곳만)`);
 });
