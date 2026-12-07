@@ -110,6 +110,12 @@ test("장소 안내 칸: 일대·가까운 곳 손질", async () => {
   assert.equal(nearestOf(toilets, 37.70, 126.93), null, "1km 밖은 비움");
   const api = facilityPoints([{ prkplceNm: "여의나루 공영주차장", latitude: "37.527", longitude: "126.932" }], "parking");
   assert.equal(api[0].name, "여의나루 공영주차장");
+  // 출처 글에 자료 기준(해 범위)이 붙는다. CSV 안에 원래 깨진 글자가 있어도 UTF-8 은 UTF-8 로 읽는다.
+  const { yearRange, facilitySourceText } = await import("../scripts/fill-place-info.mjs");
+  const dated = facilityPoints(parseCsv("화장실명,위도,경도,데이터기준일자\n가,37.5,127.0,2019-05-01\n나  다,37.6,127.0,2020-01-02\n"), "toilet");
+  assert.equal(dated[1].name, "나 다", "띄어쓰기 겹침은 하나로");
+  assert.deepEqual(yearRange(dated), { from: "2019", to: "2020" });
+  assert.equal(facilitySourceText({ toilet: { from: "2019", to: "2020" }, parking: { from: "2026", to: "2026" } }), "공공데이터포털 전국공중화장실표준데이터(자료 기준 2019~2020년)·전국주차장정보표준데이터(자료 기준 2026년) · 이용허락범위 제한 없음");
   const tour = { found: true, hours: "상시 개방", checked: "2026-12-07" };
   const rows = [{ id: "x", field: "hours", value: "06:00~22:00", source_url: "https://a.go.kr" }, { id: "x", field: "fee", value: "무료", source_url: "https://a.go.kr" }];
   assert.deepEqual(applyOfficial(tour, rows), { found: true, hours: "상시 개방", fee: "무료", official: { fee: "https://a.go.kr" }, checked: "2026-12-07" }, "TourAPI 값이 먼저");
