@@ -1,0 +1,2464 @@
+{
+ "asOf": "2026-12-07",
+ "source": "한국관광공사 TourAPI",
+ "sourceUrl": "https://api.visitkorea.or.kr/",
+ "license": "공공누리 제1유형",
+ "licenseUrl": "https://www.kogl.or.kr/info/licenseType1.do",
+ "count": 258,
+ "places": {
+  "yeouido-hangang": {
+   "found": true,
+   "contentId": "1059479",
+   "title": "여의도한강공원",
+   "address": "서울특별시 영등포구 여의동로 330",
+   "tel": "02-3780-0561~6",
+   "homepage": "https://hangang.seoul.go.kr",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능 (1,782대)",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "banpo-hangang": {
+   "found": true,
+   "contentId": "970138",
+   "title": "반포한강공원",
+   "address": "서울특별시 서초구 신반포로11길 40",
+   "tel": "02-3780-0541~4",
+   "homepage": "http://hangang.seoul.go.kr",
+   "hours": "상시 개방",
+   "closed": "연중 무휴",
+   "fee": "무료",
+   "parking": "가능 (669대)",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "jamsil-hangang": {
+   "found": true,
+   "contentId": "970460",
+   "title": "잠실한강공원",
+   "address": "서울특별시 송파구 한가람로 65",
+   "tel": "미래한강본부 잠실안내센터 02-3780-0511~4",
+   "homepage": "https://hangang.seoul.go.kr",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "ttukseom-hangang": {
+   "found": true,
+   "contentId": "1030763",
+   "title": "뚝섬한강공원",
+   "address": "서울특별시 광진구 강변북로 2273",
+   "tel": "02-3780-0521~4",
+   "homepage": "http://hangang.seoul.go.kr",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능 (674대)",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "mangwon-hangang": {
+   "found": true,
+   "contentId": "1059638",
+   "title": "망원한강공원",
+   "address": "서울특별시 마포구 마포나루길 467",
+   "tel": "02-3780-0601",
+   "homepage": "https://hangang.seoul.go.kr/",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-07"
+  },
+  "nanji-hangang": {
+   "found": true,
+   "contentId": "127859",
+   "title": "난지한강공원",
+   "address": "서울특별시 마포구 한강난지로 162",
+   "tel": "02-3780-0611~3",
+   "homepage": "http://hangang.seoul.go.kr",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능 (618대)",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "ichon-hangang": {
+   "found": true,
+   "contentId": "970636",
+   "title": "이촌한강공원",
+   "address": "서울특별시 용산구 이촌로72길 62",
+   "tel": "02-3780-0551~4",
+   "homepage": "https://hangang.seoul.go.kr",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능 (371대)",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "jamwon-hangang": {
+   "found": true,
+   "contentId": "970342",
+   "title": "잠원한강공원",
+   "address": "서울특별시 서초구 잠원로 221-124",
+   "tel": "02-3780-0531~3",
+   "homepage": "https://hangang.seoul.go.kr/",
+   "hours": "상시 개방",
+   "closed": "연중 무휴",
+   "fee": "무료",
+   "parking": "가능 (722대)",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "gwangnaru-hangang": {
+   "found": true,
+   "contentId": "250252",
+   "title": "광나루한강공원",
+   "address": "서울특별시 강동구 선사로 83-106 (암사동) 83-106",
+   "tel": "02-3780-0501~4",
+   "homepage": "https://hangang.seoul.go.kr/",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능 (389대)",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "gangseo-hangang": {
+   "found": true,
+   "contentId": "2733968",
+   "title": "강서한강공원",
+   "address": "서울특별시 강서구 양천로27길 279-23",
+   "tel": "02-3780-0621~3",
+   "homepage": "http://hangang.seoul.go.kr/",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-07"
+  },
+  "yanghwa-hangang": {
+   "found": true,
+   "contentId": "1059877",
+   "title": "양화한강공원",
+   "address": "서울특별시 영등포구 노들로 221",
+   "tel": "02-3780-0581~3",
+   "homepage": "http://hangang.seoul.go.kr",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능 (501대)",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "olympic-park": {
+   "found": true,
+   "contentId": "126532",
+   "title": "올림픽공원",
+   "address": "서울특별시 송파구 올림픽로 424",
+   "tel": "02-410-1114",
+   "homepage": "https://www.ksponco.or.kr/olympicpark",
+   "hours": "[도보/자전거] 05:00~22:00 (광장지역 24:00) [차량] 06:00~22:00 · ※ 심야 행사 시에는 출입문 개방 조정",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "seoul-forest": {
+   "found": true,
+   "contentId": "128611",
+   "title": "서울숲",
+   "address": "서울특별시 성동구 뚝섬로 273",
+   "tel": "02-460-2905~6",
+   "hours": "상시 개방 · ※ 시설별 이용시간 상이하므로 홈페이지 참조",
+   "closed": "연중무휴 · ※ 시설별 쉬는날 상이하므로 홈페이지 참조",
+   "fee": "무료",
+   "parking": "가능 (211대)",
+   "checked": "2026-12-07"
+  },
+  "seokchon-lake": {
+   "found": true,
+   "contentId": "754052",
+   "title": "석촌호수",
+   "address": "서울특별시 송파구 잠실동",
+   "tel": "서울 송파구청 공원녹지과 02-2147-3380",
+   "homepage": "https://www.songpa.go.kr/culture",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-07"
+  },
+  "namsan-north": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "bugak-skyway": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "haneul-park": {
+   "found": true,
+   "contentId": "2654607",
+   "title": "하늘공원",
+   "address": "서울특별시 마포구 하늘공원로 95",
+   "tel": "월드컵공원 02-300-5500",
+   "homepage": "http://parks.seoul.go.k",
+   "hours": "05:00~20:30",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-07"
+  },
+  "pyeonghwa-park": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "gyeongui-forest": {
+   "found": true,
+   "contentId": "2553819",
+   "title": "경의선숲길",
+   "address": "서울특별시 마포구 연남동",
+   "homepage": "https://www.mapo.go.kr/site/culture",
+   "checked": "2026-12-07"
+  },
+  "bulgwangcheon": {
+   "found": true,
+   "contentId": "3385992",
+   "title": "불광천",
+   "address": "서울특별시 은평구 증산로 478",
+   "tel": "은평구청 치수과 02-351-7982",
+   "homepage": "https://korean.visitseoul.net",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "불가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "hongjecheon": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "yangjaecheon": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "tancheon-seoul": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "jungnangcheon": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "cheonggyecheon": {
+   "found": true,
+   "contentId": "129507",
+   "title": "청계천",
+   "address": "서울특별시 종로구 창신동",
+   "tel": "서울시설공단 02-2290-6114",
+   "homepage": "https://www.sisul.or.kr/",
+   "hours": "상시 개방 · ※ 우천 시, 안전상의 이유로 출입통제될 수 있음",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "anyangcheon": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "dream-forest": {
+   "found": true,
+   "contentId": "822384",
+   "title": "북서울꿈의숲",
+   "address": "서울특별시 강북구 월계로 173",
+   "tel": "02-2289-4000",
+   "homepage": "https://parks.seoul.go.kr",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능 (386대)",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "boramae-park": {
+   "found": true,
+   "contentId": "127940",
+   "title": "보라매공원",
+   "address": "서울특별시 동작구 여의대방로20길 33",
+   "tel": "02-2181-1114",
+   "homepage": "http://parks.seoul.go.kr/",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "children-grand-park": {
+   "found": true,
+   "contentId": "126490",
+   "title": "서울어린이대공원",
+   "address": "서울특별시 광진구 능동로 216",
+   "tel": "02-450-9311",
+   "homepage": "https://www.sisul.or.kr",
+   "hours": "[공원] 05:00~22:00 [동물원] 10:00~17:00 [놀이동산] 평일 10:00~18:30- 주말 10:00~19:30",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "gwangalli-beach": {
+   "found": true,
+   "contentId": "126078",
+   "title": "광안리해수욕장",
+   "address": "부산광역시 수영구 광안해변로 219",
+   "tel": "051-622-4251",
+   "homepage": "http://www.suyeong.go.kr",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "haeundae-beach": {
+   "found": true,
+   "contentId": "126081",
+   "title": "해운대해수욕장",
+   "address": "부산광역시 해운대구 해운대해변로 264",
+   "tel": "해운대관광안내소 051-749-5700",
+   "homepage": "https://www.haeundae.go.kr/tour",
+   "hours": "매년 6월~9월 09:00~18:00",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-07"
+  },
+  "dongbaekseom": {
+   "found": true,
+   "contentId": "987810",
+   "title": "해운대 동백섬",
+   "address": "부산광역시 해운대구 동백로 67 (우동) 일대",
+   "tel": "늘푸른과 051-749-7621",
+   "homepage": "https://www.haeundae.go.kr",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "oncheoncheon": {
+   "found": true,
+   "contentId": "2789280",
+   "title": "온천천시민공원",
+   "address": "부산광역시 연제구 온천천남로 39",
+   "tel": "부산 연제구청 공원녹지과 051-665-4980",
+   "homepage": "https://www.yeonje.go.kr/tour",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "불가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "samnak-park": {
+   "found": true,
+   "contentId": "1338947",
+   "title": "삼락생태공원",
+   "address": "부산 사상구 삼락동 29-46",
+   "tel": "051-303-0048",
+   "homepage": "https://www.busan.go.kr/nakdong",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-07"
+  },
+  "suyeonggang": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "busan-citizens-park": {
+   "found": true,
+   "contentId": "2663341",
+   "title": "부산시민공원",
+   "address": "부산광역시 부산진구 시민공원로 73",
+   "tel": "051-850-6000",
+   "homepage": "http://citizenpark.or.kr/",
+   "hours": "05:00~24:00",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "dadaepo-beach": {
+   "found": true,
+   "contentId": "126079",
+   "title": "다대포해수욕장",
+   "address": "부산광역시 사하구 몰운대1길 14",
+   "tel": "051-220-4912",
+   "homepage": "https://www.visitbusan.net/",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "불가능",
+   "checked": "2026-12-07"
+  },
+  "igidae": {
+   "found": true,
+   "contentId": "3008212",
+   "title": "이기대해안산책로",
+   "address": "부산광역시 남구 용호동 산 25",
+   "homepage": "https://www.busan.go.kr/park/parkinfo060202",
+   "checked": "2026-12-07"
+  },
+  "hwamyeong-park": {
+   "found": true,
+   "contentId": "2487931",
+   "title": "화명생태공원",
+   "address": "부산광역시 북구 생태공원길 125",
+   "tel": "화명생태공원관리사무소 051-364-4127",
+   "homepage": "https://www.busan.go.kr/nakdong/hwamyungpark01",
+   "hours": "06:00~21:00",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능 · 요금 (무료)",
+   "checked": "2026-12-07"
+  },
+  "asiad-stadium": {
+   "found": true,
+   "contentId": "131715",
+   "title": "부산 아시아드주경기장",
+   "address": "부산광역시 연제구 월드컵대로 344",
+   "homepage": "https://www.busan.go.kr/index",
+   "checked": "2026-12-07"
+  },
+  "sincheon": {
+   "found": true,
+   "contentId": "4038968",
+   "title": "신천",
+   "address": "대구광역시 중구 대봉1동",
+   "tel": "053-605-8101",
+   "homepage": "https://tour.daegu.go.kr/",
+   "hours": "상시 개방",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "suseongmot": {
+   "found": true,
+   "contentId": "1115613",
+   "title": "수성못 유원지",
+   "address": "대구광역시 수성구 두산동 512",
+   "tel": "수성유원지 053-666-2863 · 수성못 관광안내소 053-761-0645",
+   "homepage": "https://www.suseong.kr/tour/",
+   "hours": "상시 개방 · ※ 시설별 운영시간 상이하므로 홈페이지 참조",
+   "closed": "연중무휴 · ※ 시설별 운영일자 상이하므로 홈페이지 참조",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "duryu-park": {
+   "found": true,
+   "contentId": "126131",
+   "title": "대구두류공원",
+   "address": "대구광역시 달서구 두류공원로 161",
+   "tel": "053-803-7470",
+   "homepage": "https://www.daegu.go.kr/env",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "geumhogang": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "daegu-stadium": {
+   "found": true,
+   "contentId": "131714",
+   "title": "대구스타디움",
+   "address": "대구 수성구 노변동 650",
+   "homepage": "https://www.daegu.go.kr/index.do",
+   "checked": "2026-12-07"
+  },
+  "apsan": {
+   "found": true,
+   "contentId": "2366115",
+   "title": "앞산자락길",
+   "address": "대구광역시 남구 용두2길 43",
+   "checked": "2026-12-07"
+  },
+  "songdo-central-park": {
+   "found": true,
+   "contentId": "2465107",
+   "title": "송도 센트럴파크",
+   "address": "인천광역시 연수구 컨벤시아대로 160",
+   "tel": "인천시설공단 송도공원사업단 032-456-2860",
+   "homepage": "https://www.insiseol.or.kr/park",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-07"
+  },
+  "ara-waterway": {
+   "found": true,
+   "contentId": "2009089",
+   "title": "경인 아라뱃길",
+   "address": "인천광역시 검단구 정서진1로 41",
+   "tel": "아라뱃길 종합안내센터 1899-3650",
+   "homepage": "https://www.seo.incheon.kr",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-07"
+  },
+  "incheon-grand-park": {
+   "found": true,
+   "contentId": "128027",
+   "title": "인천대공원",
+   "address": "인천광역시 남동구 무네미로 236",
+   "tel": "032-440-5815",
+   "homepage": "https://www.incheon.go.kr",
+   "hours": "- 하절기 05:00~23:00- 동절기 05:00~22:00",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "cheongna-lake": {
+   "found": true,
+   "contentId": "2465152",
+   "title": "청라호수공원",
+   "address": "인천광역시 서해구 크리스탈로 59",
+   "tel": "032-456-2749",
+   "homepage": "https://www.insiseol.or.kr/park/cheongna/",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "seunggicheon": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "wolmi-park": {
+   "found": true,
+   "contentId": "879086",
+   "title": "월미공원",
+   "address": "인천광역시 제물포구 월미로 131-31 (북성동1가)",
+   "tel": "032-765-4133",
+   "hours": "[하절기(3월~10월)] 05:00 ~ 23:00 [동절기(11월~2월)] 05:00 ~ 22:00 · ※ 입장 마감 폐장 1시간 전",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "munhak-stadium": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "moonlight-park": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "gwangjucheon": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "yeongsangang-gwangju": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "pungam-lake": {
+   "found": true,
+   "contentId": "1622215",
+   "title": "풍암호수",
+   "address": "전남광주통합특별시 서구 월드컵서로 71-3 (풍암동) 460",
+   "tel": "062-360-7225",
+   "homepage": "http://tour.gwangju.go.kr",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "sangmu-park": {
+   "found": true,
+   "contentId": "1622203",
+   "title": "상무시민공원",
+   "address": "전남광주통합특별시 서구 상무공원로 101",
+   "tel": "062-360-7850",
+   "homepage": "https://tour.gwangju.go.kr",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "jungoe-park": {
+   "found": true,
+   "contentId": "126324",
+   "title": "중외공원",
+   "address": "전남광주통합특별시 북구 하서로 50",
+   "tel": "062-613-7100",
+   "homepage": "https://tour.gwangju.go.kr/",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "gwangju-worldcup": {
+   "found": true,
+   "contentId": "131721",
+   "title": "광주월드컵경기장",
+   "address": "전남광주통합특별시 서구 금화로 240",
+   "homepage": "https://www.gwangjufc.com/fc/stadium.php",
+   "checked": "2026-12-07"
+  },
+  "mudeungsan-old-trail": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "gapcheon": {
+   "found": true,
+   "contentId": "1623750",
+   "title": "갑천",
+   "address": "대전광역시 유성구 구성동",
+   "tel": "문화관광체육과 042-611-2127",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-07"
+  },
+  "yurim-park": {
+   "found": true,
+   "contentId": "2674960",
+   "title": "유림공원",
+   "address": "대전광역시 유성구 어은로 27",
+   "tel": "042-824-4581",
+   "homepage": "https://daejeontour.co.kr/",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "hanbat-arboretum": {
+   "found": true,
+   "contentId": "741658",
+   "title": "한밭수목원",
+   "address": "대전광역시 서구 둔산대로 169",
+   "tel": "042-270-8452~3",
+   "homepage": "https://www.daejeon.go.kr",
+   "hours": "[4월~10월(하절기)] 동원 05:00~21:00 (입장 마감 20:00) · 서원 05:00~21:00 (입장 마감 20:00) · 열대식물원 09:00~18:00 (입장 마감 17:30) [11월~3월(동절기)] 동원 07:00~19:00 (입장 마감 18:00) · 서원 07:00~19:00 (입장 마감 18:00) · 열대식물원 09:00~18:00 (입장 마감 17:30)",
+   "closed": "[동원, 열대식물원] 매주 월요일 [서원] 매주 화요일",
+   "fee": "무료",
+   "parking": "가능 · 요금 (최초 3시간 무료 / 이후 15분 당 600원씩 추가 요금 발생)",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "gyejoksan": {
+   "found": true,
+   "contentId": "1720749",
+   "title": "계족산 황톳길",
+   "address": "대전광역시 대덕구 장동",
+   "homepage": "https://www.durunubi.kr",
+   "checked": "2026-12-07"
+  },
+  "daejeon-worldcup": {
+   "found": true,
+   "contentId": "131720",
+   "title": "대전월드컵경기장",
+   "address": "대전광역시 유성구 월드컵대로 32",
+   "homepage": "https://www.daejeon.go.kr/",
+   "checked": "2026-12-07"
+  },
+  "yudeungcheon": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "taehwagang": {
+   "found": true,
+   "contentId": "128202",
+   "title": "태화강 국가정원",
+   "address": "울산광역시 중구 샛강남길 5",
+   "tel": "052-229-3147~8",
+   "homepage": "https://www.ulsan.go.kr/s/garden",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "ulsan-grand-park": {
+   "found": true,
+   "contentId": "127644",
+   "title": "울산대공원",
+   "address": "울산광역시 남구 대공원로 94",
+   "tel": "052-271-8816~20",
+   "homepage": "http://www.uic.or.kr/ulsanpark/",
+   "hours": "05:00~23:00 · ※ 일몰 이후 안전사고 예방을 위해 자전거 출입 제한",
+   "closed": "매주 월요일 휴무 · ※ 성수기(6~9월) 탄력적 운영",
+   "fee": "무료 · ※ 일부전시, 관람, 편의시설은 유료",
+   "parking": "가능",
+   "checked": "2026-12-07"
+  },
+  "seonam-lake": {
+   "found": true,
+   "contentId": "1824216",
+   "title": "선암호수공원",
+   "address": "울산광역시 남구 선암호수길 104",
+   "tel": "052-226-4851~4",
+   "homepage": "https://www.ulsannamgu.go.kr",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "daewangam": {
+   "found": true,
+   "contentId": "127515",
+   "title": "대왕암공원",
+   "address": "울산광역시 동구 등대로 95",
+   "tel": "052-209-3738",
+   "homepage": "https://daewangam.donggu.ulsan.kr/",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "munsu-stadium": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "sejong-lake": {
+   "found": true,
+   "contentId": "1946955",
+   "title": "세종호수공원",
+   "address": "세종특별자치시 다솜로 216",
+   "tel": "044-850-4370",
+   "homepage": "https://www.sjfmc.or.kr/sjpark.do",
+   "hours": "05:00~23:00",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능 (총 1,244대)",
+   "toilet": "있음(남/녀 구분)",
+   "checked": "2026-12-07"
+  },
+  "ieung-bridge": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "sejong-central-park": {
+   "found": true,
+   "contentId": "2758042",
+   "title": "세종중앙공원",
+   "address": "세종특별자치시 중앙공원로 60",
+   "tel": "044-850-4370",
+   "homepage": "https://www.sjfmc.or.kr/sjpark/",
+   "hours": "05:00~23:00",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "ilsan-lake": {
+   "found": true,
+   "contentId": "127197",
+   "title": "일산호수공원",
+   "address": "경기도 고양시 일산동구 호수로 595",
+   "tel": "031-8075-4347",
+   "homepage": "http://www.goyang.go.kr/park",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "gwanggyo-lake": {
+   "found": true,
+   "contentId": "2662855",
+   "title": "광교호수공원",
+   "address": "경기도 수원시 영통구 광교호수로 165",
+   "tel": "070-8800-2460",
+   "homepage": "http://www.gglakepark.or.kr",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "hwaseong-fortress": {
+   "found": true,
+   "contentId": "4067984",
+   "title": "수원화성 성곽길",
+   "address": "경기도 수원시 팔달구 정조로 776-2 (팔달로3가)",
+   "tel": "수원문화재단 031-290-3600",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "bundang-tancheon": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "yuldong-park": {
+   "found": true,
+   "contentId": "128040",
+   "title": "율동공원",
+   "address": "경기도 성남시 분당구 문정로 72",
+   "tel": "율동공원 관리사무소 031-729-4387",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "bundang-central-park": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "misa-regatta": {
+   "found": true,
+   "contentId": "282240",
+   "title": "미사경정공원",
+   "address": "경기도 하남시 미사대로 505",
+   "homepage": "https://www.ksponco.or.kr",
+   "checked": "2026-12-07"
+  },
+  "dongtan-lake": {
+   "found": true,
+   "contentId": "2654624",
+   "title": "동탄호수공원",
+   "address": "경기도 화성시 동탄구 동탄대로8길 6",
+   "tel": "화성시 공원관리과 031-5189-6232, 6632",
+   "homepage": "https://hspark.hscity.go.kr/",
+   "hours": "상시 개방",
+   "closed": "매주 월,화 시설물 점검으로 미운영",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-07"
+  },
+  "unjeong-lake": {
+   "found": true,
+   "contentId": "2738713",
+   "title": "운정호수공원",
+   "address": "경기도 파주시 경의로 1151",
+   "tel": "031-946-2125",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "seoul-grand-park-lake": {
+   "found": true,
+   "contentId": "126712",
+   "title": "서울대공원",
+   "address": "경기도 과천시 대공원광장로 102",
+   "tel": "02-500-7335",
+   "homepage": "http://grandpark.seoul.go.kr",
+   "hours": "[3월~4월/9월~10월] 09:00~18:00 (입장 마감 17:00) [5월~8월] 09:00~19:00 (입장 마감 18:00) [11월~2월] 09:00~17:00 (입장 마감 16:00) [전시온실] 10:00~17:00 (입장 마감 16:30)",
+   "closed": "연중무휴",
+   "fee": "[동물원] 어른 5,000원 · 청소년 3,000원 · 어린이 2,000원 [테마가든] 어른 2,000원 · 청소년 1,500원 · 어린이 1,000원 · ※ 무료 : 만 5세 이하 / 만 65세 이상 / 장애인 / 국가유공자",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "haguicheon": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "uijeongbu-jungnangcheon": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "ansan-lake": {
+   "found": true,
+   "contentId": "2761624",
+   "title": "안산호수공원",
+   "address": "경기도 안산시 상록구 사동 1509",
+   "tel": "안산시 공원과 031-481-2470",
+   "homepage": "https://www.ansan.go.kr/tourinfo/",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "giheung-lake": {
+   "found": true,
+   "contentId": "2734942",
+   "title": "기흥호수공원",
+   "address": "경기도 용인시 기흥구 동탄기흥로 923",
+   "tel": "용인시 공원조성과 031-6193-9002",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "sangdong-lake": {
+   "found": true,
+   "contentId": "756618",
+   "title": "상동호수공원",
+   "address": "경기도 부천시 원미구 길주로 16",
+   "tel": "032-324-2019",
+   "homepage": "http://www.sdlakepark2019.com",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "sampae-hangang": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "uiamho": {
+   "found": true,
+   "contentId": "131036",
+   "title": "의암호",
+   "address": "강원특별자치도 춘천시 삼천동",
+   "tel": "033-250-4312",
+   "homepage": "https://www.chuncheon.go.kr/tour/",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-07"
+  },
+  "soyanggang": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "gyeongpoho": {
+   "found": true,
+   "contentId": "127975",
+   "title": "경포호(철새도래지)",
+   "address": "강원특별자치도 강릉시 저동",
+   "tel": "경포여행자센터 033-640-4531",
+   "homepage": "https://visitgangneung.net",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-07"
+  },
+  "gangneung-namdaecheon": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "wonjucheon": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "wonju-stadium": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "yeongnangho": {
+   "found": true,
+   "contentId": "127565",
+   "title": "영랑호",
+   "address": "강원특별자치도 속초시 영랑호반길 140",
+   "tel": "속초시 종합관광안내소 033-639-2690",
+   "homepage": "https://www.sokcho.go.kr/ct/tour",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "cheongchoho": {
+   "found": true,
+   "contentId": "125750",
+   "title": "청초호",
+   "address": "강원 속초시 청호동",
+   "tel": "속초시청 관광과 033-639-2770",
+   "homepage": "http://chungchoho.co.kr/",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "musimcheon": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "cheongju-stadium": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "ochang-lake": {
+   "found": true,
+   "contentId": "2766534",
+   "title": "오창호수공원",
+   "address": "충청북도 청주시 청원구 오창읍 오창공원로 311",
+   "tel": "043-201-8632",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "tangeumho": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "hoamji": {
+   "found": true,
+   "contentId": "125871",
+   "title": "호암지",
+   "address": "충청북도 충주시 호암동",
+   "tel": "043-850-5163",
+   "homepage": "https://www.chungju.go.kr/tour/index.do",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "uirimji": {
+   "found": true,
+   "contentId": "127804",
+   "title": "제천 의림지와 제림",
+   "address": "충청북도 제천시 의림지로 33",
+   "tel": "043-651-7101",
+   "homepage": "https://tour.jecheon.go.kr/",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "cheonhoji": {
+   "found": true,
+   "contentId": "1916338",
+   "title": "천호지 · 단대호수",
+   "address": "충청남도 천안시 동남구 단대로 119",
+   "tel": "천안시종합터미널관광안내소 041-569-0041",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "cheonan-stadium": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "sinjeongho": {
+   "found": true,
+   "contentId": "125867",
+   "title": "신정호관광지",
+   "address": "충청남도 아산시 신정로 616",
+   "tel": "아산시청 정원조성과 정원관리팀 041-540-2518",
+   "homepage": "https://www.asan.go.kr/sinjungho",
+   "hours": "[공원] 상시 개방 [피크닉장] 1회차 11:00~15:00- 클린타임 15:00~17:00-2회차 17:00~20:50",
+   "closed": "[공원] 연중무휴 [피크닉장] 매주 월요일 (단, 월요일이 공휴일인 경우 정상 운영하며, 화요일 휴장)",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-07"
+  },
+  "gokgyocheon": {
+   "found": true,
+   "contentId": "2606725",
+   "title": "곡교천 은행나무길",
+   "address": "충청남도 아산시 염치읍 송곡리",
+   "tel": "아산시 콜센터 1422-42",
+   "homepage": "https://tour.asan.go.kr/",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-07"
+  },
+  "gongju-geumgang": {
+   "found": true,
+   "contentId": "2756156",
+   "title": "금강신관공원",
+   "address": "충청남도 공주시 금벽로 368",
+   "tel": "공주시 관광안내소 041-856-7700",
+   "homepage": "https://tour.chungnam.go.kr/",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능 (소형200대 / 대형20대)",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "seosan-lake": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "hongye-park": {
+   "found": true,
+   "contentId": "2912698",
+   "title": "홍예공원",
+   "address": "충청남도 홍성군 홍예공원로 38",
+   "tel": "혁신도시정책과 041-635-3390",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "tapjeongho": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "daecheon-beach": {
+   "found": true,
+   "contentId": "127866",
+   "title": "대천해수욕장",
+   "address": "충청남도 보령시 머드로 123",
+   "tel": "대천관광협회 041-933-7051",
+   "homepage": "http://daecheonbeach.kr/",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "jeonjucheon": {
+   "found": true,
+   "contentId": "3056623",
+   "title": "전주천",
+   "address": "전북특별자치도 전주시 덕진구 추천로 217-5 (팔복동1가)",
+   "tel": "전주종합관광안내소 0507-1494-1363",
+   "homepage": "https://tour.jeonju.go.kr",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "deokjin-park": {
+   "found": true,
+   "contentId": "126320",
+   "title": "덕진공원",
+   "address": "전북특별자치도 전주시 덕진구 권삼득로 390",
+   "tel": "063-281-8661",
+   "homepage": "https://www.jjss.or.kr",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "jeonju-worldcup": {
+   "found": true,
+   "contentId": "131722",
+   "title": "전주월드컵경기장",
+   "address": "전북특별자치도 전주시 덕진구 기린대로 1055",
+   "homepage": "https://www.jjss.or.kr/",
+   "checked": "2026-12-07"
+  },
+  "samcheon": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "eunpa-lake": {
+   "found": true,
+   "contentId": "126322",
+   "title": "은파호수공원",
+   "address": "전북특별자치도 군산시 은파순환길 9",
+   "tel": "군산시 은파공원관리소 063-454-4896",
+   "homepage": "https://www.gunsan.go.kr/tour/",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "iksan-central-park": {
+   "found": true,
+   "contentId": "3056221",
+   "title": "중앙체육공원",
+   "address": "전북특별자치도 익산시 하나로 322",
+   "tel": "063-859-4616",
+   "homepage": "https://www.iksan.go.kr/reserve/",
+   "hours": "- 하절기 06:00~22:00- 동절기 06:00~21:00",
+   "closed": "연중무휴",
+   "parking": "가능",
+   "checked": "2026-12-07"
+  },
+  "yocheon": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "jeongeupcheon": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "suncheon-dongcheon": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "ungcheon-park": {
+   "found": true,
+   "contentId": "2514627",
+   "title": "웅천친수공원",
+   "address": "전남광주통합특별시 여수시 예울마루로 37-40",
+   "tel": "061-690-2342",
+   "homepage": "https://www.yeosu.go.kr/tour/",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "yeosu-marine-park": {
+   "found": true,
+   "contentId": "3351475",
+   "title": "여수해양공원",
+   "address": "전남광주통합특별시 여수시 이순신광장로 188-1",
+   "homepage": "http://www.yeosu.go.kr",
+   "hours": "상시 10:00~18:00(입장마감 17:00)",
+   "closed": "연중무휴",
+   "checked": "2026-12-07"
+  },
+  "pyeonghwa-plaza": {
+   "found": true,
+   "contentId": "2663184",
+   "title": "목포평화광장",
+   "address": "전남광주통합특별시 목포시 평화로 82",
+   "tel": "061-270-8430",
+   "homepage": "https://www.mokpo.go.kr/",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "naju-yeongsangang": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "gwangyang-seocheon": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "gwanbangjerim": {
+   "found": true,
+   "contentId": "128981",
+   "title": "관방제림",
+   "address": "전남광주통합특별시 담양군 담양읍 남사리 일원",
+   "tel": "담양군청 관광과 061-380-3150~3 / 3157",
+   "homepage": "https://www.damyang.go.kr/tour/index.damyang",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "namak-park": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "bomunho": {
+   "found": true,
+   "contentId": "126134",
+   "title": "보문호",
+   "address": "경상북도 경주시 신평동",
+   "tel": "보문관광단지 054-745-7601",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "gyeongju-hyeongsangang": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "yeongildae-beach": {
+   "found": true,
+   "contentId": "127698",
+   "title": "영일대해수욕장",
+   "address": "경상북도 포항시 북구 두호동 685-1",
+   "tel": "포항시 북구청 해양산업과 054-270-2778",
+   "homepage": "https://www.pohang.go.kr/phtour",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "pohang-hyeongsangang": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "pohang-rail-forest": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "geumoji": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "gumi-nakdonggang": {
+   "found": true,
+   "contentId": "3035970",
+   "title": "구미낙동강체육공원",
+   "address": "경상북도 구미시 낙동제방길 200",
+   "tel": "구미시 도시건설국 하천과 054-480-5384",
+   "homepage": "https://www.gumi.go.kr/life",
+   "hours": "상시개방",
+   "closed": "연중무휴",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "andong-nakdonggang": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "yeongju-seocheon": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "gimcheon-sports-town": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "nammaeji": {
+   "found": true,
+   "contentId": "2780010",
+   "title": "남매지",
+   "address": "경상북도 경산시 계양동",
+   "tel": "경산시청 문화관광과 053-810-5363",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-07"
+  },
+  "yongji-lake": {
+   "found": true,
+   "contentId": "2656383",
+   "title": "용지호수공원",
+   "address": "경상남도 창원시 의창구 용지로169번길 26",
+   "tel": "055-212-4501",
+   "homepage": "https://www.changwon.go.kr/tour/index.do?tourProgramNo=112&page.pageNo=1&menuCode=001_003000000000&search.searchKeyword=%EC%9A%A9%EC%A7%80%ED%98%B8%EC%88%98%EA%B3%B5%EC%9B%90",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "changwon-sports-park": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "masan-marine-park": {
+   "found": true,
+   "contentId": "2864150",
+   "title": "3 · 15 해양누리공원",
+   "address": "경상남도 창원시 마산합포구 문화동3길 23 (월남동1가)",
+   "tel": "창원시청 해양레저과 055-225-6921",
+   "homepage": "https://www.changwon.go.kr/tour",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "jinju-namgang": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "yeonji-park": {
+   "found": true,
+   "contentId": "2779065",
+   "title": "연지공원",
+   "address": "경상남도 김해시 금관대로1368번길 7",
+   "tel": "055-350-6311",
+   "homepage": "https://www.gimhae.go.kr",
+   "hours": "상시 개방 · ※ 분수시간 : 3월~10월까지 11:00~19:00 (20분씩 / 매주 목요일 제외) · ※ 음악분수 : 20:00~20:40 (단, 우천시 가동 중단)",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "haebancheon": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "hwangsan-park": {
+   "found": true,
+   "contentId": "2784326",
+   "title": "황산공원",
+   "address": "경상남도 양산시 물금읍 낙동강자전거길 2546",
+   "tel": "055-392-2823",
+   "hours": "시설별로 상이함",
+   "closed": "연중무휴",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "yangsancheon": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "yi-sunsin-park": {
+   "found": true,
+   "contentId": "584970",
+   "title": "통영 이순신공원",
+   "address": "경상남도 통영시 정량동 688-1",
+   "tel": "관리사무실 055-642-4737",
+   "homepage": "https://www.utour.go.kr",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "gohyeoncheon": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "miryanggang": {
+   "found": true,
+   "contentId": "2865799",
+   "title": "밀양강둔치",
+   "address": "경남 밀양시 삼문동 1-1",
+   "tel": "밀양종합관광안내소 055-356-1355",
+   "homepage": "https://www.miryang.go.kr",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "aewol-coast": {
+   "found": true,
+   "contentId": "2791501",
+   "title": "애월해안도로",
+   "address": "제주특별자치도 제주시 애월읍 구엄리",
+   "tel": "제주관광안내센터 064-740-6000",
+   "homepage": "https://www.visitjeju.net/kr",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "sarabong": {
+   "found": true,
+   "contentId": "1069144",
+   "title": "사라봉",
+   "address": "제주특별자치도 제주시 사라봉동길 61",
+   "tel": "제주시 관광정보센터 064-740-6000",
+   "homepage": "https://www.visitjeju.net/kr/",
+   "hours": "상시 개방 · ※ 방문 전 통제 구역 확인 등 전화 문의 요망",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "yongdam-coast": {
+   "found": true,
+   "contentId": "2738705",
+   "title": "용담해안도로",
+   "address": "제주특별자치도 제주시 서해안로 687-8",
+   "tel": "제주관광정보센터 064-740-6000",
+   "homepage": "https://www.visitjeju.net",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-07"
+  },
+  "jeju-stadium": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "tapdong": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "halla-arboretum": {
+   "found": true,
+   "contentId": "127514",
+   "title": "한라수목원",
+   "address": "제주특별자치도 제주시 수목원길 72",
+   "tel": "064-710-7575",
+   "homepage": "https://www.jeju.go.kr/sumokwon/",
+   "hours": "[야외전시원 및 산책로] 상시 개방 [야외 산책로] 09:00~23:00 [실내시설] 3월~11월 09:00~18:00- 12월~2월 09:00~17:00",
+   "closed": "[야외전시원 및 산책로]연중무휴 [실내시설]설 · 추석 당일",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "saryeoni": {
+   "found": true,
+   "contentId": "2414827",
+   "title": "사려니숲길",
+   "address": "제주특별자치도 서귀포시 표선면 가시리 붉은오름 입구",
+   "homepage": "https://www.visitjeju.net",
+   "checked": "2026-12-07"
+  },
+  "seogwipo-worldcup": {
+   "found": true,
+   "contentId": "131717",
+   "title": "제주월드컵경기장",
+   "address": "제주특별자치도 서귀포시 월드컵로 33",
+   "checked": "2026-12-07"
+  },
+  "olle-7": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "hamdeok-beach": {
+   "found": true,
+   "contentId": "126451",
+   "title": "함덕해수욕장 (함덕 서우봉 해변)",
+   "address": "제주특별자치도 제주시 조천읍 조함해안로 519-10",
+   "tel": "064-728-3989",
+   "homepage": "http://www.visitjeju.net/",
+   "hours": "상시 개방 · ※ 해수욕장 개장기간에는 변동 가능성 있음",
+   "closed": "연중무휴",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "gyeongchun-line-forest": {
+   "found": true,
+   "contentId": "2704696",
+   "title": "경춘선숲길",
+   "address": "서울특별시 노원구 하계동 107-2",
+   "homepage": "https://gil.seoul.go.kr/",
+   "checked": "2026-12-07"
+  },
+  "ansan-jarakgil": {
+   "found": true,
+   "contentId": "2661502",
+   "title": "서대문 안산(안산자락길)",
+   "address": "서울특별시 서대문구 봉원사길 75-66",
+   "tel": "안산공원관리사무소 02-3140-8383",
+   "homepage": "https://www.sdm.go.kr/culture/",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "불가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "anyangcheon-multisports-zone": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "inwangsan-jarakgil": {
+   "found": true,
+   "contentId": "126479",
+   "title": "인왕산",
+   "address": "서울특별시 종로구 옥인동",
+   "tel": "종로구청 도시녹지과 02-2148-2835",
+   "homepage": "https://korean.visitseoul.net",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "checked": "2026-12-07"
+  },
+  "sohn-kee-chung-park-track": {
+   "found": true,
+   "contentId": "3056155",
+   "title": "손기정체육공원",
+   "address": "서울특별시 중구 손기정로 101-4 (만리동2가) 손기정공원",
+   "tel": "서울중구청 공원녹지과 02-3396-5854",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "daejeo-eco-park": {
+   "found": true,
+   "contentId": "2487925",
+   "title": "대저생태공원",
+   "address": "부산광역시 강서구 공항로 1246",
+   "tel": "051-971-6011",
+   "homepage": "https://www.busan.go.kr/nakdong/",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-07"
+  },
+  "busan-childrens-grand-park": {
+   "found": true,
+   "contentId": "126119",
+   "title": "부산 어린이대공원",
+   "address": "부산광역시 부산진구 새싹로 295",
+   "tel": "051-860-7848",
+   "homepage": "https://bschildpark.bisco.or.kr/bschildpark/",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "hwangnyeongsan": {
+   "found": true,
+   "contentId": "128290",
+   "title": "황령산",
+   "address": "부산광역시 남구 황령산로 391-39",
+   "tel": "0507-1481-1425",
+   "homepage": "https://www.visitbusan.net",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-07"
+  },
+  "gudeok-stadium-track": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "asiad-aux-stadium-track": {
+   "found": true,
+   "contentId": "131715",
+   "title": "부산 아시아드주경기장",
+   "address": "부산광역시 연제구 월드컵대로 344",
+   "homepage": "https://www.busan.go.kr/index",
+   "checked": "2026-12-07"
+  },
+  "taejongdae-loop-road": {
+   "found": true,
+   "contentId": "126658",
+   "title": "태종대",
+   "address": "부산광역시 영도구 전망로 24",
+   "tel": "051-405-8745",
+   "homepage": "https://www.bisco.or.kr/taejongdae/",
+   "hours": "[하절기(3월~10월)]04:00~24:00 [동절기(11월~2월)]05:00~24:00",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-07"
+  },
+  "wolgwang-waterside-park": {
+   "found": true,
+   "contentId": "2674947",
+   "title": "월광수변공원",
+   "address": "대구광역시 달서구 도원동 952-1",
+   "tel": "053-667-3636",
+   "homepage": "https://tour.daegu.go.kr/index.do",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-07"
+  },
+  "okyeonji-songhae-park": {
+   "found": true,
+   "contentId": "2606236",
+   "title": "옥연지 송해공원",
+   "address": "대구 달성군 옥포읍 기세리 306",
+   "tel": "053-668-2705",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-07"
+  },
+  "parkchuyoung-field-track": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "bongmu-park-dansanji": {
+   "found": true,
+   "contentId": "2704108",
+   "title": "봉무공원",
+   "address": "대구광역시 동구 팔공로50길 66",
+   "tel": "053-662-3545",
+   "homepage": "https://tour.daegu.go.kr",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "ihyeon-park": {
+   "found": true,
+   "contentId": "2744481",
+   "title": "이현공원",
+   "address": "대구광역시 서구 당산로 403",
+   "tel": "대구 서구청 도시공원과 053-663-2861",
+   "homepage": "https://www.dgs.go.kr/tour",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "beomeo-park-loop": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "gyeyangsan-fortress-trail": {
+   "found": true,
+   "contentId": "1113230",
+   "title": "계양산",
+   "address": "인천광역시 계양구 목상동 산 57-1",
+   "tel": "032-450-4903",
+   "homepage": "https://www.gyeyang.go.kr",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능 (계양공원 내 주차장 이용)",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "seogot-park-track": {
+   "found": true,
+   "contentId": "2767590",
+   "title": "서곶근린공원",
+   "address": "인천광역시 서해구 심곡로 151",
+   "tel": "인천서구청 공원녹지과 032-560-4493",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능 · 요금 (무료)",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "songdo-long-beach-park": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "cheongnyangsan-incheon": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "yeongjong-seaside-park": {
+   "found": true,
+   "contentId": "2993378",
+   "title": "씨사이드파크",
+   "address": "인천광역시 영종구 하늘달빛로2번길 6 씨사이드파크 관리사무실",
+   "tel": "032-456-2972~5",
+   "homepage": "https://www.insiseol.or.kr/main/",
+   "hours": "※ 시설별 상이하므로 홈페이지 참고",
+   "closed": "연중무휴",
+   "parking": "가능",
+   "checked": "2026-12-07"
+  },
+  "geumgang-lohas-happy-road": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "gapcheon-eco-lake-park": {
+   "found": true,
+   "contentId": "3588718",
+   "title": "갑천 생태호수공원",
+   "address": "대전광역시 서구 도안동 380",
+   "tel": "갑천 생태호수공원 종합안내소 042-543-0301 · 대전 공원관리사업소 공원관리과 042-270-7202",
+   "homepage": "https://www.daejeon.go.kr/glPark/index.do",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "gwanjeo-sports-park-track": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "wolpyeong-park": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "jangtaesan-recreation-forest": {
+   "found": true,
+   "contentId": "129438",
+   "title": "장태산자연휴양림",
+   "address": "대전광역시 서구 장안로 461",
+   "tel": "시설문의 042-270-7885 · 숲속의집 안내센터 042-583-0094",
+   "homepage": "https://www.jangtaesan.or.kr:454/index.asp",
+   "hours": "[숲속어드벤처/출렁다리] 3월~6월/9월~10월 09:00~18:00- 7월~8월 09:00~19:00- 11월~2월 09:00~17:00 [숙박시설] 입실 15:00- 퇴실 11:00",
+   "closed": "연중무휴",
+   "parking": "가능 · 요금 (무료)",
+   "checked": "2026-12-07"
+  },
+  "bomunsan-haengbok-forest-road": {
+   "found": true,
+   "contentId": "127542",
+   "title": "보문산 행복 숲 둘레길",
+   "address": "대전광역시 중구 대사동 192-7",
+   "tel": "보문산숲치유센터 042-270-7878공원관리사무소 042-581-3516",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "solmaru-gil": {
+   "found": true,
+   "contentId": "1824411",
+   "title": "솔마루길",
+   "address": "울산광역시 남구 돋질로 233",
+   "homepage": "https://www.ulsannamgu.go.kr/solmaru",
+   "checked": "2026-12-07"
+  },
+  "ganjeolgot-sports-park": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "beomseo-sports-park": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "onyang-sports-park": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "hwarang-sports-park": {
+   "found": true,
+   "contentId": "3045252",
+   "title": "화랑체육공원",
+   "address": "울산광역시 울주군 두서면 서하리 100 화랑체육공원",
+   "tel": "052-229-9895",
+   "hours": "[하계(3월~10월)] 조기 05:00~09:00- 주간 09:00~19:00- 야간 19:00~23:00 [동계(11월~2월)] 조기 06:00~09:00- 주간 09:00~18:00- 야간 18:00~23:00",
+   "closed": "연중무휴",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "ulsan-sports-complex-aux-track": {
+   "found": true,
+   "contentId": "1624467",
+   "title": "울산종합운동장",
+   "address": "울산광역시 중구 염포로 55",
+   "homepage": "https://www.uic.or.kr/cs/",
+   "checked": "2026-12-07"
+  },
+  "gobok-nature-park": {
+   "found": true,
+   "contentId": "125875",
+   "title": "고복자연공원",
+   "address": "세종특별자치시 연서면 도신고복로 586",
+   "tel": "세종특별자치시청 환경정책과 044-300-4252",
+   "homepage": "https://www.sejong.go.kr/tour",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "wonsusan-dulle-gil": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "jeonwolsan-dulle-gil": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "jochiwon-sports-park-track": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "namhansanseong-trail": {
+   "found": true,
+   "contentId": "3007368",
+   "title": "남한산성 탐방로",
+   "address": "경기도 광주시 남한산성면 산성리",
+   "tel": "031-8008-5155",
+   "homepage": "https://www.gg.go.kr/namhansansung-2",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-07"
+  },
+  "namyangju-sports-center-track": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "manseok-park": {
+   "found": true,
+   "contentId": "3351831",
+   "title": "만석공원",
+   "address": "경기도 수원시 장안구 정조로 1088",
+   "hours": "24시간",
+   "checked": "2026-12-07"
+  },
+  "ilwol-lake-park": {
+   "found": true,
+   "contentId": "3081125",
+   "title": "일월호수공원",
+   "address": "경기도 수원시 장안구 일월천로 77",
+   "tel": "공원녹지사업소 031-369-2380",
+   "homepage": "https://www.suwon.go.kr/",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "siheung-gaetgol-park": {
+   "found": true,
+   "contentId": "756625",
+   "title": "시흥 갯골생태공원",
+   "address": "경기도 시흥시 동서로 287",
+   "tel": "031-488-6900",
+   "homepage": "https://www.shsi.or.kr/",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능(소형 300대 / 대형18대)",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "anyang-stadium-track": {
+   "found": true,
+   "contentId": "1859317",
+   "title": "안양종합운동장",
+   "address": "경기도 안양시 동안구 평촌대로 389",
+   "homepage": "https://www.auc.or.kr/aysc/main/view",
+   "checked": "2026-12-07"
+  },
+  "yongin-mir-sub-track": {
+   "found": true,
+   "contentId": "2732218",
+   "title": "용인미르스타디움(용인시민체육공원)",
+   "address": "경기도 용인시 처인구 동백죽전대로 61",
+   "tel": "031-329-8600",
+   "homepage": "https://www.yuc.co.kr/",
+   "hours": "09:00~18:00",
+   "closed": "1월 1일 / 설 · 추석 연휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "wangsong-lake": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "gangneung-stadium-track": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "gangneung-hyangho": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "goseong-gw-stadium-track": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "samcheok-rose-park": {
+   "found": true,
+   "contentId": "2613673",
+   "title": "삼척장미공원",
+   "address": "강원특별자치도 삼척시 오십천로 586 삼척장미공원",
+   "tel": "삼척시청 관광정책과 033-570-4065~7",
+   "homepage": "https://www.samcheok.go.kr/tour/",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "wonju-maeji-lake-trail": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "untan-godo-hwajeolryeong": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "goesan-stadium-track": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "jecheon-stadium-track": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "bogangcheon-poplar-forest": {
+   "found": true,
+   "contentId": "2407325",
+   "title": "보강천미루나무숲",
+   "address": "충청북도 증평군 증평읍 송산리 649-45",
+   "tel": "증평군 축산산림과 공원녹지팀 043-835-3481",
+   "homepage": "https://tour.jp.go.kr/kor.do",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "munam-eco-park": {
+   "found": true,
+   "contentId": "2714557",
+   "title": "문암생태공원",
+   "address": "충청북도 청주시 흥덕구 문암동 122-2",
+   "tel": "043-201-0732",
+   "homepage": "http://munam.cheongju.go.kr",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-07"
+  },
+  "uamsan-dulle-gil": {
+   "found": true,
+   "contentId": "125825",
+   "title": "우암산",
+   "address": "충청북도 청주시 청원구 우암동",
+   "tel": "043-200-2834",
+   "homepage": "https://www.cheongju.go.kr/ktour",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-07"
+  },
+  "nonsan-civic-stadium": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "seosan-stadium-track": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "yedangho-slow-lake-road": {
+   "found": true,
+   "contentId": "2659551",
+   "title": "느린호수길",
+   "address": "충청남도 예산군 응봉면",
+   "tel": "041-339-8282~5",
+   "homepage": "https://www.yesan.go.kr/bridge/",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-07"
+  },
+  "yesan-stadium-track": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "seongseong-lake-park": {
+   "found": true,
+   "contentId": "2824534",
+   "title": "성성호수공원",
+   "address": "충청남도 천안시 서북구 성성2길 95",
+   "tel": "천안시청 환경정책과 041-521-5412",
+   "homepage": "https://www.cheonan.go.kr",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "cheonan-samgeori-park": {
+   "found": true,
+   "contentId": "126922",
+   "title": "천안삼거리공원",
+   "address": "충청남도 천안시 동남구 충절로 410",
+   "tel": "천안종합터미널 관광안내소 041-569-0041",
+   "homepage": "https://www.cheonan.go.kr",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "taejosan-park": {
+   "found": true,
+   "contentId": "3067406",
+   "title": "태조산 공원",
+   "address": "충청남도 천안시 동남구 태조산길 261",
+   "tel": "041-529-5117",
+   "homepage": "https://www.foresttrip.go.kr/indvz/main.do?hmpgId=ID08030004",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "parking": "가능 (소형차 300대) · 요금 (경차 1,000원 / 승용, 소형화물 3,000원 / 버스,대형화물,캠핑카 5,000원)",
+   "checked": "2026-12-07"
+  },
+  "wolmyeong-park": {
+   "found": true,
+   "contentId": "1597942",
+   "title": "월명공원",
+   "address": "전북특별자치도 군산시 월명공원1길 26",
+   "tel": "군산시청 산림녹지과 063-454-3337",
+   "homepage": "https://www.gunsan.go.kr/tour",
+   "hours": "상시 개방",
+   "closed": "연중휴무",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "cheongamsan-gunsan-lake": {
+   "found": true,
+   "contentId": "2606116",
+   "title": "군산호수 둘레길",
+   "address": "전북특별자치도 군산시 옥산면 옥산신성길 50",
+   "tel": "군산 관광안내소 063-453-4986",
+   "homepage": "https://www.gunsan.go.kr/tour",
+   "parking": "가능",
+   "checked": "2026-12-07"
+  },
+  "gimje-civic-stadium": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "geonjisan-masil-gil": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "ajung-lake": {
+   "found": true,
+   "contentId": "2750859",
+   "title": "아중호수",
+   "address": "전북특별자치도 전주시 덕진구 아중호수길 131 (우아동1가)",
+   "tel": "전주시청 도시정비과 063-281-5325",
+   "homepage": "https://tour.jeonju.go.kr/",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "wansan-park-chilbong": {
+   "found": true,
+   "contentId": "126627",
+   "title": "완산공원",
+   "address": "전북특별자치도 전주시 완산구 동완산동 612",
+   "tel": "063-220-5438",
+   "homepage": "https://tour.jeonju.go.kr",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-07"
+  },
+  "suwan-lake-park": {
+   "found": true,
+   "contentId": "2822573",
+   "title": "광주 수완호수공원",
+   "address": "전남광주통합특별시 광산구 장신로82번길 57 공원관리사무소",
+   "tel": "광주광역시 광산구청 공원녹지과 062-960-8705",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "bitgaram-lake-park": {
+   "found": true,
+   "contentId": "2737308",
+   "title": "빛가람 호수공원",
+   "address": "전남광주통합특별시 나주시 호수로 77",
+   "tel": "나주시청 빛가람시설관리과 061-339-2613빛가람전망대 061-339-2711~2714",
+   "homepage": "https://www.naju.go.kr",
+   "hours": "[빛가람 호수공원] 상시 개방 [빛가람전망대] 09:00~21:00",
+   "closed": "[빛가람 호수공원] 연중무휴 [빛가람전망대] 매주 월요일(단, 월요일이 공휴일인 경우 그 다음 첫 번째 평일)",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "pureungil-park": {
+   "found": true,
+   "contentId": "4167611",
+   "title": "푸른길공원",
+   "address": "전남광주 남구 주월동 434-2",
+   "closed": "연중무휴",
+   "checked": "2026-12-07"
+  },
+  "yudalsan-dullegil": {
+   "found": true,
+   "contentId": "126257",
+   "title": "유달산",
+   "address": "전남광주통합특별시 목포시 죽교동 산27-3",
+   "tel": "061-270-8411",
+   "homepage": "https://www.mokpo.go.kr/tour",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능 (기본 1시간 무료 이후 30분당 1,000원 / 일일 최대 3,000원)",
+   "checked": "2026-12-07"
+  },
+  "gwangjuho-lake-eco-park": {
+   "found": true,
+   "contentId": "129443",
+   "title": "광주호 호수생태원",
+   "address": "전남광주통합특별시 북구 충효동 905",
+   "tel": "062-613-7891",
+   "homepage": "http://bukgu.gwangju.kr/culture/",
+   "hours": "09:00~18:00",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능 · 요금 (무료)",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "uncheon-lake-park": {
+   "found": true,
+   "contentId": "1621652",
+   "title": "운천저수지",
+   "address": "전남광주통합특별시 서구 운천로 165 (쌍촌동) 일대",
+   "tel": "광주광역시 서구 공원조성팀 062-360-7990",
+   "homepage": "https://tour.gwangju.go.kr",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "mangma-stadium": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "jangseong-yellow-city-stadium": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "hwangseong-park": {
+   "found": true,
+   "contentId": "127619",
+   "title": "황성공원",
+   "address": "경상북도 경주시 황성동",
+   "tel": "경주시청 도시공원과 054-779-8774",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "sangju-civic-aux-track": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "andong-civic-stadium": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "yecheon-stadium": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "uljin-stadium-track": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "hwanho-park": {
+   "found": true,
+   "contentId": "129142",
+   "title": "환호공원",
+   "address": "경상북도 포항시 북구 환호공원길 30",
+   "tel": "054-270-8282",
+   "homepage": "https://www.pohang.go.kr",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "seochang-stadium-track": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "yangsan-stadium-track": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "ungsang-sports-park-track": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "jinyangho-park": {
+   "found": true,
+   "contentId": "128672",
+   "title": "진양호공원",
+   "address": "경상남도 진주시 남강로1번길 96-6",
+   "tel": "055-749-5961",
+   "homepage": "https://www.jinju.go.kr/park/",
+   "hours": "[어린이농촌테마체험관] 10:00~17:00 (매 정시간 50분씩 총 6회 운영) · ※ 한 회회차만 이용 가능(재입장 불가) [진양호동물원] 하절기(3월~10월) 09:00~18:00 (입장마감 17:00) · 동절기(11월~2월) 09:00~17:00 (입장마감 16:00)",
+   "closed": "[어린이농촌테마체험관]매주 화요일 / 1월 1일 / 설 · 추석 연휴 [진양호동물원] 매주 화요일(단, 화요일이 법정공휴일인 경우 그 다음날 휴관)",
+   "fee": "[어린이농촌테마체험관] 무료 [진양호동물원] 개인 어른 1,000원 · 개인 군인 · 청소년 800원 · 개인 어린이 500원 · 단체(30명이상) 어른 800원 · 단체(30명이상) 군인 · 청소년 600원 · 단체(30명이상) 어린이 400원",
+   "parking": "가능",
+   "checked": "2026-12-07"
+  },
+  "jehwangsan-365-stairs": {
+   "found": true,
+   "contentId": "126139",
+   "title": "제황산공원",
+   "address": "경상남도 창원시 진해구 중원동로 52",
+   "tel": "055-548-2114",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "불가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "jinhae-dream-road": {
+   "found": true,
+   "contentId": "2674993",
+   "title": "진해드림로드",
+   "address": "경상남도 창원시 진해구 장복산길 56-42",
+   "tel": "창원시청 관광과 055-225-3707",
+   "homepage": "https://www.changwon.go.kr",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "불가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "hamyang-sangnim-park": {
+   "found": true,
+   "contentId": "126861",
+   "title": "상림공원",
+   "address": "경남 함양군 함양읍 교산리 1073-1",
+   "tel": "055-960-5756",
+   "homepage": "https://www.hygn.go.kr/tour",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "sammaebong-park": {
+   "found": false,
+   "checked": "2026-12-07"
+  },
+  "hamo-sports-park": {
+   "found": true,
+   "contentId": "3031541",
+   "title": "하모체육공원",
+   "address": "제주특별자치도 서귀포시 대정읍 하모리 2139-3",
+   "tel": "064-760-4016",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-07"
+  },
+  "byeoldobong": {
+   "found": true,
+   "contentId": "1069292",
+   "title": "별도봉",
+   "address": "제주특별자치도 제주시 선반로 화북일동",
+   "tel": "064-728-3605",
+   "homepage": "http://www.visitjeju.net/",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-07"
+  },
+  "sinsan-park": {
+   "found": true,
+   "contentId": "2414812",
+   "title": "신산공원",
+   "address": "제주특별자치도 제주시 신산로 92-12",
+   "tel": "제주시 공원녹지과 064-728-3601~4",
+   "homepage": "http://www.visitjeju.net/",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  },
+  "halla-eco-forest": {
+   "found": true,
+   "contentId": "802844",
+   "title": "한라생태숲",
+   "address": "제주특별자치도 제주시 516로 2596",
+   "tel": "064-710-8688",
+   "homepage": "https://www.jeju.go.kr/hallaecoforest",
+   "hours": "[하절기(3~10월)] 09:00~18:00 (입장 마감 17:00) [동절기(11~2월)] 09:00~17:00 (입장 마감 16:00)",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-07"
+  }
+ }
+}

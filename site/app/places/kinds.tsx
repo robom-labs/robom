@@ -2,7 +2,6 @@
 // 그림은 24칸 선 그림(path d) 하나씩. 지도 핀 안에는 흰 선으로, 목록에서는 종류 색 동그라미 안에 그린다.
 import type { CSSProperties } from "react";
 import type { Place, PlaceKind } from "@/data/places";
-import { formatFullDay } from "@/lib/dates";
 
 export const KIND_COLOR: Record<PlaceKind, string> = {
   강변: "var(--blue)",
@@ -69,14 +68,11 @@ export function KindLabel({ kind }: { kind: PlaceKind }) {
   return <span className="pl-kind"><KindIcon kind={kindIconOf(kind)} size={18} />{kind}</span>;
 }
 
-/** 카드에 붙는 줄: 요금 · 차와 같이 쓰는 길 경고 · (따로 확인한 곳은) 자료 기준일. 목록 카드와 시·도 쪽 카드가 같이 쓴다. */
+/**
+ * 카드에 붙는 줄: 차와 같이 쓰는 길 경고(안전 표시라 그런 곳에만). 목록 카드와 시·도 쪽 카드가 같이 쓴다.
+ * 요금·자료 기준일은 일부 장소에만 있어 카드마다 모양이 달라지므로 카드에서 빼고, 모든 장소에 같은 줄로 나오는 고른 장소 칸(장소 안내)에 둔다.
+ */
 export function PlaceCardExtras({ place }: { place: Place }) {
-  if (!place.fee && !place.sharedRoad && !place.checkedAt) return null;
-  return (
-    <>
-      {place.fee && <span className="pl-fee">요금 {place.fee}</span>}
-      {place.sharedRoad && <span className="pl-warn">차와 같이 쓰는 길 · 조심</span>}
-      {place.checkedAt && <span className="pl-asof">자료 기준일 {formatFullDay(place.checkedAt)}</span>}
-    </>
-  );
+  if (!place.sharedRoad) return null;
+  return <span className="pl-warn">차와 같이 쓰는 길 · 조심</span>;
 }

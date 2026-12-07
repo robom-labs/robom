@@ -12,6 +12,7 @@ import { A, Button, EmptyState, FilterChip, Segmented } from "@/components/ui";
 import { KOREA_MAP_CREDIT } from "@/components/KoreaMap";
 import { WebMap, type MapFrame, type MapLine, type MapPin, type MapViewState } from "@/components/WebMap";
 import { boundsOf, inBounds, parseViewQuery, viewQuery } from "@/components/map/lod";
+import { amenitiesOf } from "@/data/place-info";
 import { PLACES_AS_OF, placesOn, type Place } from "@/data/places";
 import { COURSE_CREDIT, courseText, placeCourse } from "@/data/places-courses";
 import { distanceKm, SIDO, type SidoName } from "@/data/regions";
@@ -106,7 +107,7 @@ export function PlacesBrowser() {
   // 지도에는 거른 장소 전부(지도가 배율에 맞춰 시·도 동그라미·묶음·핀으로 보인다). 핀 색·그림 = 종류 칩 색·그림.
   const pins = useMemo<MapPin[]>(() => pool.map(({ place }) => ({
     id: place.id, lat: place.lat, lng: place.lng, label: place.name, caption: place.name, group: place.sido, rank: place.course ? 1 : 0,
-    color: KIND_COLOR[kindIconOf(place.kind)], glyph: KIND_GLYPH[kindIconOf(place.kind)], amenities: place.amenities,
+    color: KIND_COLOR[kindIconOf(place.kind)], glyph: KIND_GLYPH[kindIconOf(place.kind)], amenities: amenitiesOf(place),
   })), [pool]);
 
   const filtered = Boolean(needle) || kinds.length > 0;
@@ -279,7 +280,7 @@ export function PlacesBrowser() {
                             <KindLabel kind={place.kind} />
                             <span>{placeArea(place)}</span>
                           </span>
-                          {(place.course || place.fee || place.sharedRoad || place.checkedAt) && (
+                          {(place.course || place.sharedRoad) && (
                             <span className="pl-card-meta pl-card-more">
                               {place.course && <span>{place.course}</span>}
                               <PlaceCardExtras place={place} />
