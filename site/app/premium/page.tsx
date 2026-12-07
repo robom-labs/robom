@@ -56,14 +56,13 @@ const FAQS: { q: string; a: string; link?: { href: string; label: string } }[] =
 ];
 
 function PriceCard({ item, lead }: { item: PremiumPlan; lead?: boolean }) {
-  const yearlyMonth = Math.floor(yearly.price / 120) * 10;
   return (
     <article className="pm-price" data-lead={lead || undefined} aria-labelledby={`pm-price-${item.id}`}>
       <h3 id={`pm-price-${item.id}`}>{item.id === "yearly" ? "1년" : "1달"}{item.badge && <span className="pm-badge">{item.badge}</span>}</h3>
       <p className="pm-amount"><span className="num">{num(item.price)}</span><b>원</b><i>{item.id === "yearly" ? "1년" : "1달"}</i></p>
       {item.id === "yearly" ? (
         <>
-          <p className="pm-price-k">월 {num(yearlyMonth)}원꼴 · 월로 5개월 값</p>
+          <p className="pm-price-k">월로 5개월 값</p>
           <p className="pm-price-s">해마다 자동 결제 · 언제든 해지</p>
         </>
       ) : (

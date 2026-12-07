@@ -18,7 +18,7 @@ import { SIDO } from "@/data/regions";
 import { WORKOUT_LIBRARY } from "@/data/train-library";
 import { daysUntil, formatDay, monthKey } from "@/lib/dates";
 import { pageMeta } from "@/lib/seo";
-import { INSTALL_QR_SRC, INSTALL_URL, PLAY_URL, PREMIUM_EVENT_CHIP, PREMIUM_PLANS, PREMIUM_STATUS, REFUND_PROMISE, SITE_ORIGIN, SITE_TAGLINE, SUPPORT_EMAIL, won } from "@/lib/site";
+import { INSTALL_QR_SRC, INSTALL_URL, PLAY_URL, PREMIUM_EVENT_CHIP, PREMIUM_PLANS, PREMIUM_STATUS, REFUND_PROMISE, SITE_ORIGIN, SITE_TAGLINE, SUPPORT_EMAIL } from "@/lib/site";
 
 const DESCRIPTION = "오늘 뛰기 좋은 시간, 내게 맞는 훈련, 전국 마라톤 대회와 달리기 좋은 장소까지 한곳에서. 휴대폰·태블릿·PC 어디서나 같은 기록으로 달려요.";
 
@@ -128,7 +128,8 @@ export default function Home() {
               <small><IconPin size={14} />{sample.sido} {sample.city} · {sample.kind}</small>
             </A>
           </div>
-          <p className="ld-map-credit">{koreaMap.credit}</p>
+          {/* 소개 그림이라 그린 지도 그대로(12/7 결정 C). 진짜 지도는 장소 화면의 네이버 지도. */}
+          <p className="ld-map-credit"><span className="ld-map-tag">그림</span>{koreaMap.credit}</p>
         </Feature>
       </section>
 
@@ -158,7 +159,7 @@ export default function Home() {
               {plan.badge && <span className="ld-plan-badge">{plan.badge}</span>}
               <h3>{plan.name}</h3>
               <p className="ld-price"><b className="num">{plan.price.toLocaleString("ko-KR")}</b><span>원 / {plan.id === "monthly" ? "월" : "연"}</span></p>
-              <p className="ld-price-note">{plan.id === "yearly" ? `월 약 ${won(Math.round(plan.price / 12 / 10) * 10)} · 한 해 ${won(monthly.price * 12 - plan.price)} 절약` : "한 달만 해 보기"}</p>
+              <p className="ld-price-note">{plan.id === "yearly" ? "월로 5개월 값" : "한 달만 해 보기"}</p>
               <ul>
                 {(plan.id === "monthly" ? ["매주 바뀌는 맞춤 플랜", "달리는 중 페이스 코칭", "대회 기록 예측·무리 신호"] : ["혜택 16가지 전부", "연말 “나의 1년” 리포트", "창립 기간엔 창립 러너 배지"]).map((item) => <li key={item}><IconCheck size={14} strokeWidth={2.6} />{item}</li>)}
               </ul>

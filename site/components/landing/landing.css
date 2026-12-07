@@ -205,6 +205,7 @@
 .ld-art--map .kmap { height: 100%; }
 .ld-art--map .kmap-credit { display: none; }
 .ld-map-credit { margin-top: 8px; color: var(--sub); font-size: 12px; font-weight: 500; line-height: 1.5; }
+.ld-map-tag { display: inline-block; margin-right: 6px; padding: 0 6px; border-radius: 6px; background: #f1ece7; color: var(--navy); font-weight: 900; }
 .ld-place { position: absolute; left: 20px; top: 20px; display: grid; gap: 4px; width: min(260px, calc(100% - 40px)); }
 .ld-place:hover { box-shadow: var(--shadow-lift); }
 .ld-place b { font-size: 17px; font-weight: 900; }
