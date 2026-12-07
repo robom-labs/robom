@@ -234,8 +234,9 @@ try {
     assert.equal(await visiblePrimaries(page), 1, `프리미엄 ${width}: 보이는 코랄 하나`);
     const toggle = page.locator(".pm-notify:visible").first();
     assert.equal(await toggle.getAttribute("aria-pressed"), "false");
+    await page.waitForLoadState("networkidle"); // 화면 코드가 다 붙은 뒤에 누른다(바쁜 기계에서 붙기 전에 눌러 아무 일도 없던 것)
     await toggle.click();
-    assert.equal(await toggle.getAttribute("aria-pressed"), "true");
+    await page.waitForFunction(() => document.querySelector(".pm-notify:not([hidden])")?.getAttribute("aria-pressed") === "true", null, { timeout: 5000 });
     assert.equal(await page.evaluate(() => window.localStorage.getItem("robom:premium-notify:v1")), "1");
     await open(page, "/premium/");
     await page.waitForFunction(() => document.querySelector(".pm-notify:not([hidden])")?.getAttribute("aria-pressed") === "true");
