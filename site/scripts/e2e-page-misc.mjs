@@ -79,7 +79,7 @@ try {
     await context.close();
   }
 
-  // ── 장소 사진(§15-21): 목록 왼쪽 작은 사진, 고른 장소 칸의 큰 사진 1/n·화살표, 출처 한 줄, 네이버 지도 사진·리뷰 버튼 ──
+  // ── 장소 사진(§15-21): 258곳 모두 같은 모양 — 목록 왼쪽 작은 사진, 고른 장소 칸의 큰 사진 1/n·화살표·작은 사진 줄, 출처 한 줄, 네이버 지도 사진·리뷰 버튼 ──
   {
     const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: "reduce" });
     await stubWeather(context);
@@ -101,18 +101,31 @@ try {
     await panel.waitFor();
     const big = panel.locator(".pl-gal-frame img");
     const count = panel.locator(".pl-gal-count");
-    assert.equal((await count.innerText()).replace(/\s+/g, " ").trim(), "사진 1 / 3");
+    assert.equal((await count.innerText()).replace(/\s+/g, " ").trim(), "사진 1 / 4");
     assert.match(await big.getAttribute("src"), /\/places\/photos\/ichon-hangang-1\.webp$/);
     assert.ok(await big.getAttribute("width") && await big.getAttribute("height"), "큰 사진 너비·높이");
     await page.waitForFunction(() => { const img = document.querySelector(".pl-panel .pl-gal-frame img"); return img && img.complete && img.naturalWidth > 0; });
     const frame = await panel.locator(".pl-gal-frame").boundingBox();
     assert.ok(frame && Math.abs(frame.width / frame.height - 1.6) < 0.02, `큰 사진 16:10: ${frame?.width}x${frame?.height}`);
     await panel.getByRole("button", { name: "다음 사진" }).click();
-    assert.equal((await count.innerText()).replace(/\s+/g, " ").trim(), "사진 2 / 3");
+    assert.equal((await count.innerText()).replace(/\s+/g, " ").trim(), "사진 2 / 4");
     assert.match(await big.getAttribute("src"), /ichon-hangang-2\.webp$/);
     await panel.getByRole("button", { name: "이전 사진" }).click();
     await panel.getByRole("button", { name: "이전 사진" }).click();
-    assert.equal((await count.innerText()).replace(/\s+/g, " ").trim(), "사진 3 / 3", "처음에서 이전 = 마지막");
+    assert.equal((await count.innerText()).replace(/\s+/g, " ").trim(), "사진 4 / 4", "처음에서 이전 = 마지막");
+    // 작은 사진 줄: 4장 모두 · 지금 사진이 눌린 상태 · 누르면 그 사진(한국관광공사 사진은 공공누리 출처 줄).
+    const strip = panel.locator(".pl-gal-strip");
+    assert.equal(await strip.getAttribute("aria-label"), "이촌한강공원 사진 고르기");
+    assert.equal(await strip.locator("button.pl-gal-pick").count(), 4, "작은 사진 4장");
+    assert.equal(await strip.getByRole("button", { name: "사진 4" }).getAttribute("aria-pressed"), "true");
+    const stripBox = await strip.boundingBox();
+    assert.ok(stripBox && frame && stripBox.y >= frame.y + frame.height - 1 && Math.abs(stripBox.width - frame.width) < 2, "작은 사진 줄 = 큰 사진 바로 아래 같은 폭");
+    assert.match(await big.getAttribute("src"), /ichon-hangang-4\.webp$/);
+    assert.match(await panel.locator(".pl-gal-credit").innerText(), /^사진 한국관광공사 · 공공누리 제1유형$/);
+    assert.match(await panel.locator(".pl-gal-credit").getAttribute("href"), /^https:\/\/tong\.visitkorea\.or\.kr\//);
+    await strip.getByRole("button", { name: "사진 1" }).click();
+    assert.equal((await count.innerText()).replace(/\s+/g, " ").trim(), "사진 1 / 4", "작은 사진을 누르면 그 사진");
+    assert.equal(await strip.getByRole("button", { name: "사진 1" }).getAttribute("aria-pressed"), "true");
     const credit = panel.locator(".pl-gal-credit");
     assert.ok(await credit.isVisible(), "출처 한 줄 보임");
     assert.match(await credit.innerText(), /^사진 © .+ · CC BY-SA 2\.0 · 위키미디어 공용$/);
@@ -127,16 +140,19 @@ try {
     const naverBox = await naver.boundingBox();
     assert.ok(creditBox && naverBox && frame && creditBox.y >= frame.y + frame.height - 1 && naverBox.y >= creditBox.y + creditBox.height - 1, "사진 → 출처 → 네이버 버튼 순서");
     await axe(page, "장소 사진 1440");
-    // 사진 없는 곳: 같은 자리에 종류 그림 + 네이버 버튼, 출처·화살표 없음.
+    // 예전에 사진이 없던 곳(반포한강공원)도 같은 모양: 큰 사진 · 1/n · 작은 사진 줄 · 출처 한 줄 · 네이버 버튼(종류 그림 없음).
     await panel.locator(".pl-panel-close").click();
     await search.fill("반포한강공원");
     await page.locator(".pl-card", { hasText: "반포한강공원" }).first().click();
     await panel.waitFor();
-    assert.equal(await panel.locator(".pl-gal-frame img").count(), 0);
-    assert.ok(await panel.locator(".pl-gal-frame .pl-kart").isVisible(), "종류 그림");
-    assert.equal(await panel.locator(".pl-gal-credit, .pl-gal-arrow, .pl-gal-count").count(), 0);
+    assert.match(await panel.locator(".pl-gal-frame img").getAttribute("src"), /banpo-hangang-1\.webp$/);
+    assert.equal(await panel.locator(".pl-gal-frame .pl-kart").count(), 0, "종류 그림 없음");
+    assert.equal((await panel.locator(".pl-gal-count").innerText()).replace(/\s+/g, " ").trim(), "사진 1 / 4");
+    assert.equal(await panel.locator(".pl-gal-strip button.pl-gal-pick").count(), 4);
+    assert.match(await panel.locator(".pl-gal-credit").innerText(), /^사진 한국관광공사 · 공공누리 제1유형$/);
     assert.equal(await panel.locator("a.pl-naver").getAttribute("href"), `https://map.naver.com/p/search/${encodeURIComponent("반포한강공원")}`);
-    assert.ok(await page.locator(".pl-card", { hasText: "반포한강공원" }).first().locator(".pl-thumb--kind").isVisible(), "목록에도 종류 그림");
+    assert.ok(await page.locator(".pl-card", { hasText: "반포한강공원" }).first().locator("img.pl-thumb").isVisible(), "목록에도 사진");
+    await axe(page, "장소 사진 반포 1440");
     await context.close();
   }
 
@@ -154,6 +170,13 @@ try {
       assert.equal(await page.locator('.pl-inline :text("휴대폰으로 보내기")').count(), 0, "휴대폰에서는 휴대폰으로 보내기 없음");
       assert.equal(await page.locator('.pl-inline a:has-text("네이버 지도 길찾기")').count(), 1);
     }
+    // 휴대폰·태블릿도 같은 사진 모양: 큰 사진 + 작은 사진 줄(3장 이상) + 출처 한 줄.
+    const gallery = page.locator(width >= 768 ? '.pl-panel[data-variant="sheet"] .pl-gal' : ".pl-inline .pl-gal");
+    assert.ok(await gallery.locator(".pl-gal-frame img").isVisible(), `장소 ${width}: 큰 사진`);
+    assert.ok(await gallery.locator(".pl-gal-strip button.pl-gal-pick").count() >= 3, `장소 ${width}: 작은 사진 줄`);
+    assert.ok(await gallery.locator(".pl-gal-credit").isVisible(), `장소 ${width}: 출처 한 줄`);
+    const pick = await gallery.locator(".pl-gal-pick").first().boundingBox();
+    assert.ok(pick && pick.height >= 40, `장소 ${width}: 작은 사진 누르기 쉬운 크기 ${pick?.height}`);
     assert.equal(await noOverflow(page), true, `장소 ${width} 가로 스크롤`);
     await axe(page, `장소 ${width} 고른 장소`);
     await context.close();

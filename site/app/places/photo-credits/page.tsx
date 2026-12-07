@@ -1,12 +1,13 @@
 // 장소 사진 출처(MASTER_PLAN §15-21): 사이트에 띄우는 장소 사진 전부의 지은이·라이선스·원본. CC BY·CC BY-SA 사진의 출처 표시를 한곳에서 찾게 한다.
 // 지도 위 코스 선의 출처도 여기에(맨 위 "코스 선" 칸): OpenStreetMap 자료(ODbL 1.0)로 이은 선 · © OpenStreetMap 기여자. 원본은 data/places-courses.json.
-// 사진은 위키미디어 공용 것만(CC0·퍼블릭 도메인·CC BY·CC BY-SA). 크기만 줄인 사본(가로 800px)을 사이트에 둔다. 원본은 data/place-photos.json.
+// 사진은 라이선스가 분명한 것만: 위키미디어 공용 · Flickr(CC0·퍼블릭 도메인·CC BY·CC BY-SA), 한국관광공사(공공누리 제1유형·제3유형).
+// 크기만 줄인 사본(가로 800px)을 사이트에 둔다(자르지 않음). 원본 기록은 data/place-photos.json.
 import type { Metadata } from "next";
 import { IconExternal } from "@/components/icons";
 import { AppShell } from "@/components/shell";
 import { A, PageHeader, SectionTitle } from "@/components/ui";
 import { PLACE_COURSES, PLACE_COURSES_AS_OF, PLACE_COURSE_LICENSE_URL } from "@/data/places-courses";
-import { PLACE_PHOTOS, PLACE_PHOTOS_CHECKED_AT, PLACES, photoLicenseText, placePhotos } from "@/data/places";
+import { PHOTO_SOURCE_NAME, PLACE_PHOTOS, PLACE_PHOTOS_CHECKED_AT, PLACES, photoLicenseText, placePhotos, type PlacePhoto } from "@/data/places";
 import { SIDO } from "@/data/regions";
 import { formatFullDay } from "@/lib/dates";
 import { pageMeta } from "@/lib/seo";
@@ -15,10 +16,12 @@ import "../places.css";
 const withPhotos = PLACES.filter((place) => placePhotos(place.id).length);
 const photoCount = Object.values(PLACE_PHOTOS).reduce((sum, list) => sum + list.length, 0);
 const courseCount = Object.keys(PLACE_COURSES).length;
+const sourceCounts = Object.values(PLACE_PHOTOS).flat().reduce<Record<string, number>>((counts, photo) => ({ ...counts, [photo.source]: (counts[photo.source] ?? 0) + 1 }), {});
+const sourceSummary = (Object.keys(PHOTO_SOURCE_NAME) as PlacePhoto["source"][]).filter((source) => sourceCounts[source]).map((source) => `${PHOTO_SOURCE_NAME[source]} ${sourceCounts[source]}`).join(" · ");
 
 export const metadata: Metadata = pageMeta({
   title: "장소 사진 출처",
-  description: `좋은 장소 사진 ${photoCount}장(${withPhotos.length}곳)의 지은이 · 라이선스 · 위키미디어 공용 원본. CC0 · 퍼블릭 도메인 · CC BY · CC BY-SA. 지도 코스 선 ${courseCount}곳은 © OpenStreetMap 기여자(ODbL).`,
+  description: `좋은 장소 사진 ${photoCount}장(${withPhotos.length}곳)의 지은이 · 라이선스 · 원본. 위키미디어 공용 · 한국관광공사(공공누리) · Flickr. 지도 코스 선 ${courseCount}곳은 © OpenStreetMap 기여자(ODbL).`,
   path: "/places/photo-credits/",
 });
 
@@ -29,11 +32,12 @@ export default function PhotoCreditsPage() {
       <PageHeader
         breadcrumb={[{ label: "장소", href: "/places/" }, { label: "사진 출처" }]}
         title="장소 사진 출처"
-        meta={<>사진 <b className="num">{photoCount}</b>장 · {withPhotos.length}곳 · 위키미디어 공용</>}
+        meta={<>사진 <b className="num">{photoCount}</b>장 · {withPhotos.length}곳 · {sourceSummary}</>}
       />
       <div className="pc-intro">
-        <p>사진마다 지은이 · 라이선스 · 원본. 사이트에는 크기만 줄인 사본(가로 800px).</p>
-        <p>CC BY · CC BY-SA는 출처 표시 조건 · CC BY-SA의 같은 조건 공유는 사진 파일에만 · 네이버 지도 사진은 가져오지 않음.</p>
+        <p>사진마다 지은이 · 라이선스 · 원본. 사이트에는 자르지 않고 크기만 줄인 사본(가로 800px).</p>
+        <p>CC BY · CC BY-SA는 출처 표시 조건 · CC BY-SA의 같은 조건 공유는 사진 파일에만 · 한국관광공사 사진은 공공누리(제1유형 출처 표시, 제3유형 출처 표시·변경 금지).</p>
+        <p>네이버 · 카카오 · 구글 지도 사진은 가져오지 않음.</p>
         <p className="pl-note">확인한 날 {formatFullDay(PLACE_PHOTOS_CHECKED_AT)}</p>
       </div>
       <section className="pc-group" id="courses" aria-labelledby="pc-courses">
@@ -56,8 +60,9 @@ export default function PhotoCreditsPage() {
                     <li key={photo.src}>
                       <span className="pc-n num">{index + 1}</span>
                       <span className="pc-author">{photo.author}</span>
+                      {photo.author !== PHOTO_SOURCE_NAME[photo.source] && <span className="pc-from">{PHOTO_SOURCE_NAME[photo.source]}</span>}
                       <A className="pc-lic" href={photo.licenseUrl}>{photoLicenseText(photo.license)}</A>
-                      <A className="pc-src" href={photo.page} aria-label={`${place.name} 사진 ${index + 1} 위키미디어 공용 원본`}>원본<IconExternal size={13} /></A>
+                      <A className="pc-src" href={photo.page} aria-label={`${place.name} 사진 ${index + 1} ${PHOTO_SOURCE_NAME[photo.source]} 원본`}>원본<IconExternal size={13} /></A>
                     </li>
                   ))}
                 </ol>
