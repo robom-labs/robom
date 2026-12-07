@@ -63,3 +63,19 @@ export function useMyRace(): string {
 export function setMyRace(id: string) {
   write(MINE_KEY, id);
 }
+
+const MINE_DISTANCE_KEY = "robom:my-race-distance:v1";
+
+/** 내 대회에서 고른 종목(예: "하프"). 그 대회가 내 대회가 아니면 null. 고른 적 없는 손님은 피리의 종목(안중근 하프). */
+export function useMyRaceDistance(raceId: string): string | null {
+  const mine = useMyRace();
+  const raw = useKey(MINE_DISTANCE_KEY);
+  const guest = usePreviewGuest();
+  if (mine !== raceId) return null;
+  if (raw) { const [id, label] = raw.split("|"); if (id === raceId && label) return label; }
+  return guest && raceId === previewRunner.myRace.raceId ? previewRunner.myRace.distance : null;
+}
+
+export function setMyRaceDistance(raceId: string, label: string) {
+  write(MINE_DISTANCE_KEY, `${raceId}|${label}`);
+}
