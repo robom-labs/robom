@@ -19,15 +19,16 @@ export function LiveScore() {
         <OverlayButton overlay="region">{isNation(region) ? "동네 고르기" : "동네 바꾸기"}</OverlayButton>
       </p>
       <p className="lgi-live-say">{state}</p>
-      <dl>
+      {/* 동네를 안 골랐거나 날씨를 못 받으면 "–" 칸 셋 대신 위 한 줄만(§4-18: "-" 안 찍음). 받는 중엔 빈칸. */}
+      {!isNation(region) && weather.status !== "error" && <dl>
         <div>
           <dt>러닝 점수</dt>
-          <dd><span className="num">{view ? view.now.score : "–"}</span>{view && <small>점</small>}</dd>
+          <dd><span className="num">{view ? view.now.score : ""}</span>{view && <small>점</small>}</dd>
           {view && <dd className="lgi-live-pop" data-wet={view.now.pop >= RAIN_POP_LINE || view.now.rain > 0 || undefined}>{rainShort(view.now.pop, view.now.rain, view.now.snow)}</dd>}
         </div>
-        <div><dt>체감</dt><dd><span className="num">{view ? `${Math.round(view.now.feel)}°` : "–"}</span></dd></div>
-        <div className="lgi-live-best"><dt>뛰기 좋은 시간</dt><dd><b>{view ? bestWindow(view) : "–"}</b></dd></div>
-      </dl>
+        <div><dt>체감</dt><dd><span className="num">{view ? `${Math.round(view.now.feel)}°` : ""}</span></dd></div>
+        <div className="lgi-live-best"><dt>뛰기 좋은 시간</dt><dd><b>{view ? bestWindow(view) : ""}</b></dd></div>
+      </dl>}
     </div>
   );
 }

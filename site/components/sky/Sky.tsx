@@ -69,7 +69,7 @@ const RAIN_H = [0, 4, 7, 11, 15];
 const STEPS: readonly RainIntensity[] = ["약한 비", "보통 비", "강한 비", "매우 강한 비"];
 /** 비 막대 눈금 0~4: 기상청 세기 4단계(lib/weather/rain-text rainIntensity)와 같게. */
 export const rainStep = (mm: number) => { const word = rainIntensity(mm); return word ? STEPS.indexOf(word) + 1 : 0; };
-/** 띠 아래 칸 숫자(mm): 1 미만은 "<1", 아니면 반올림. 비가 없으면 빈칸. */
+/** 띠 아래 칸 숫자(mm): 1 미만은 "<1", 아니면 반올림. 비가 없으면 빈칸(위 % 줄도 0%는 빈칸 — §4-18 숫자 0 안 찍음). */
 const mmCell = (mm: number) => (mm <= 0 ? "" : mm < 1 ? "<1" : String(Math.round(mm)));
 
 /** 24시간 띠: 점수 색 한 줄 + 비 막대 고정 5칸 한 줄, 좋은 시간 괄호와 이유, 지금 선. */
@@ -87,7 +87,7 @@ export function ScoreBand({ day, now, best, label, narrow = false }: { day: Scor
           {day.map((hour) => <i key={hour.time} style={{ background: GRADE[hour.level.key].c, opacity: good && hour.hour >= good.a && hour.hour < good.b ? 1 : 0.6 }} />)}
         </div>
         <div className="prow">
-          {day.map((hour, index) => <span key={hour.time} style={{ gridColumn: index + 1 }} data-hi={hour.pop >= 40 || undefined}>{Math.round(hour.pop)}</span>)}
+          {day.map((hour, index) => <span key={hour.time} style={{ gridColumn: index + 1 }} data-hi={hour.pop >= 40 || undefined}>{Math.round(hour.pop) || ""}</span>)}
         </div>
         <div className="rrow">
           {day.map((hour) => {

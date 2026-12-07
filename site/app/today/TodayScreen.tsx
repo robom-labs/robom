@@ -222,8 +222,8 @@ export function TodayScreen() {
           )}
         </div>
         <div className="td-col">
-          <Outfit view={view} best={best && !top?.tomorrow ? best : null} pick={pick} />
-          <WeatherDetail days={view?.days ?? null} nowHour={nowHour} focus={pick ?? best?.a ?? nowHour} source={source} todayIso={todayIso} />
+          <Outfit view={view} best={best && !top?.tomorrow ? best : null} pick={pick} note={nation ? "동네 고르면 옷차림" : failed ? "예보 받으면 옷차림" : null} />
+          <WeatherDetail days={view?.days ?? null} nowHour={nowHour} focus={pick ?? best?.a ?? nowHour} source={source} todayIso={todayIso} note={nation ? "동네 고르면 시간별 날씨" : failed ? "예보 받으면 시간별 날씨" : null} />
           {!first && <Upcoming />}
           {member ? member.right : <PhoneCard />}
         </div>
@@ -389,7 +389,7 @@ function WeekSummary({ monday, dow }: { monday: string; dow: number }) {
 }
 
 // ── R1 옷차림 ──
-function Outfit({ view, best, pick }: { view: { now: ScoredHour; days: ScoredHour[][] } | null; best: Run | null; pick: number | null }) {
+function Outfit({ view, best, pick, note }: { view: { now: ScoredHour; days: ScoredHour[][] } | null; best: Run | null; pick: number | null; note: string | null }) {
   const [sense, setSense] = useState<Sense>("fit");
   const [at, setAt] = useState<number | null>(null);
   const today = view?.days[0] ?? [];
@@ -416,13 +416,13 @@ function Outfit({ view, best, pick }: { view: { now: ScoredHour; days: ScoredHou
             {SENSES.map((item) => <button key={item.key} type="button" aria-pressed={sense === item.key} onClick={() => setSense(item.key)}>{item.label}</button>)}
           </div>
         </>
-      ) : <div className="td-skel" aria-hidden="true" />}
+      ) : note ? <p className="td-skel">{note}</p> : <div className="td-skel" aria-hidden="true" />}
     </section>
   );
 }
 
 // ── R2 날씨 자세히 ──
-function WeatherDetail({ days, nowHour, focus, source, todayIso }: { days: ScoredHour[][] | null; nowHour: number; focus: number; source: string; todayIso: string }) {
+function WeatherDetail({ days, nowHour, focus, source, todayIso, note }: { days: ScoredHour[][] | null; nowHour: number; focus: number; source: string; todayIso: string; note: string | null }) {
   const [dayIndex, setDayIndex] = useState(0);
   const [hourPick, setHourPick] = useState<number | null>(null);
   const day = days?.[dayIndex] ?? [];
@@ -466,7 +466,7 @@ function WeatherDetail({ days, nowHour, focus, source, todayIso }: { days: Score
           </dl>
           <p className="td-asof">{source}</p>
         </>
-      ) : <div className="td-skel" aria-hidden="true" />}
+      ) : note ? <p className="td-skel">{note}</p> : <div className="td-skel" aria-hidden="true" />}
     </section>
   );
 }
@@ -534,7 +534,7 @@ function NearCourses({ region }: { region: Region }) {
             const slug = sidoByName(place.sido)?.slug;
             return (
               <li key={place.id} data-on={place.id === chosen || undefined}>
-                <button type="button" aria-pressed={place.id === chosen} onClick={() => setPickId(place.id)}><b>{place.name}</b><small>{place.kind}{place.course ? ` · ${place.course}` : ""} · {km < 1 ? "1km 안" : `${km.toFixed(km < 10 ? 1 : 0)}km`}</small></button>
+                <button type="button" aria-pressed={place.id === chosen} onClick={() => setPickId(place.id)}><b>{place.name}</b><small>{place.kind}{place.course ? ` · ${place.course}` : ""} · {isNation(region) ? place.sido : km < 1 ? "1km 안" : `${km.toFixed(km < 10 ? 1 : 0)}km`}</small></button>
                 <span className="td-near-go">
                   <A href={naverMapUrl(place)}>길찾기</A>
                   {slug && <A href={`/places/${slug}/#${place.id}`}>장소 보기</A>}

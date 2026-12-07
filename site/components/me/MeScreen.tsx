@@ -62,13 +62,13 @@ function LevelCard() {
           <small className="ui-label">러닝 실력</small>
           <p className="row-between"><b>{meLevel.running.tier}</b><span className="ui-meta">{meLevel.running.best}</span></p>
           <span className="me-steps" aria-hidden="true">{Array.from({ length: 6 }, (_, i) => <i key={i} data-on={i < 3 || undefined} />)}</span>
-          <small className="ui-meta">{meLevel.running.step} · {meLevel.running.toNext}</small>
+          <small className="ui-meta"><span className="nowrap">{meLevel.running.step}</span> · <span className="nowrap">{meLevel.running.toNext}</span></small>
         </div>
         <div>
           <small className="ui-label">헬스 실력</small>
           <p className="row-between"><b>{meLevel.strength.tier}</b><span className="ui-meta">{meLevel.strength.tests}</span></p>
           <span className="me-steps me-steps--gym" aria-hidden="true">{Array.from({ length: 6 }, (_, i) => <i key={i} data-on={i < 3 || undefined} />)}</span>
-          <small className="ui-meta">{meLevel.strength.step} · <StoryDate iso={meLevel.strength.measuredOn} format="mdot" /> 측정</small>
+          <small className="ui-meta"><span className="nowrap">{meLevel.strength.step}</span> · <span className="nowrap"><StoryDate iso={meLevel.strength.measuredOn} format="mdot" /> 측정</span></small>
         </div>
       </div>
     </section>

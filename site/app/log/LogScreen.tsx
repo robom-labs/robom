@@ -243,11 +243,11 @@ export function LogScreen() {
                                 {run && e.src === "merged" && <Chip tone="green">합쳐짐</Chip>}
                                 {run && e.best && <Chip tone="gold">최고 기록</Chip>}
                               </td>
-                              <td className="r c-km">{run ? <><b className="num">{e.km.toFixed(1)}</b><small>km</small></> : <span className="lg-na">–</span>}</td>
+                              <td className="r c-km">{run ? <><b className="num">{e.km.toFixed(1)}</b><small>km</small></> : <span className="sr-only">없음</span>}</td>
                               <td className="r c-time"><b className="num">{run ? e.time : e.minutes}</b>{!run && <small>분</small>}</td>
-                              <td className="r c-pace">{run ? <b className="num">{e.pace}</b> : <span className="lg-na">–</span>}</td>
-                              <td className="r c-hr">{run && e.hr ? <b className="num">{e.hr}</b> : <span className="lg-na">–</span>}</td>
-                              <td className="r c-el">{run ? <><b className="num">+{e.elev}</b><small>m</small></> : <span className="lg-na">–</span>}</td>
+                              <td className="r c-pace">{run ? <b className="num">{e.pace}</b> : <span className="sr-only">없음</span>}</td>
+                              <td className="r c-hr">{run && e.hr ? <b className="num">{e.hr}</b> : <span className="sr-only">없음</span>}</td>
+                              <td className="r c-el">{run ? <><b className="num">+{e.elev}</b><small>m</small></> : <span className="sr-only">없음</span>}</td>
                               <td className="c-src"><SourceIcons src={run ? e.src : "gym"} /></td>
                             </tr>
                           );

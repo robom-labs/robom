@@ -247,7 +247,7 @@ function SplitsCard({ d, cursor, setCursor, activeSplit, pickSplit }: { d: RunDe
                   <td className="lgd-bar"><span data-t={tone} style={{ width: barW(s) }} /></td>
                   <td className="r"><b className="num" data-best={s.pace === best || undefined}>{clock(s.pace)}</b></td>
                   {hr && <td className="r num">{s.hr}</td>}
-                  <td className="r num">{s.cad ?? "–"}</td>
+                  <td className="r num" aria-label={s.cad == null ? "없음" : undefined}>{s.cad ?? ""}</td>
                   <td className="r num">{s.elev > 0 ? "+" : s.elev < 0 ? "−" : ""}{Math.abs(s.elev)}<small>m</small></td>
                 </tr>
               );

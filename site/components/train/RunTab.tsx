@@ -26,7 +26,12 @@ type Filters = { purpose: "all" | Purpose; time: TimeKey; effort: "all" | 1 | 2 
 const NO_FILTER: Filters = { purpose: "all", time: "all", effort: "all", place: "all" };
 const LIMIT = 18;
 const RECS = recommendationsFor();
-const DEFAULT_ID = RECS[0].id;
+/** 로그인한 회원(아직 플랜·기록 없음): 예시 러너(피리)의 플랜에서 나온 이유 대신 처음 시작 기준 3개. */
+const MEMBER_RECS: typeof RECS = [
+  { id: "run-walk", icon: "goal", reason: "처음 시작 · 걷기와 달리기 번갈아" },
+  { id: "easy-run", icon: "feel", reason: "말할 수 있는 속도 · 꾸준히" },
+  { id: "long-run", icon: "plan", reason: "주 1번 · 오래 달리는 힘" },
+];
 const SORTS = [{ value: "rec", label: "추천순" }, { value: "like", label: "좋아요 많은 순" }, { value: "short", label: "짧은 순" }] as const;
 const TIMES: readonly { key: TimeKey; label: string; ok: (m: number) => boolean }[] = [
   { key: "all", label: "전체", ok: () => true },
@@ -38,8 +43,8 @@ const TIMES: readonly { key: TimeKey; label: string; ok: (m: number) => boolean 
 const FILTER_NAMES: Record<keyof Filters, string> = { purpose: "목적", time: "시간", effort: "난이도", place: "장소" };
 /** 추천순: 추천 3개 → 지구력·속도 먼저(10K 플랜), 보통 난이도, 좋아요 미리 보기 숫자 */
 const PURPOSE_WEIGHT: Record<Purpose, number> = { endu: 3, speed: 2.6, rec: 2, base: 1.6, hill: 1.3 };
-const fit = (w: Workout) => {
-  const ri = RECS.findIndex((rec) => rec.id === w.id);
+const fit = (w: Workout, recs: typeof RECS) => {
+  const ri = recs.findIndex((rec) => rec.id === w.id);
   if (ri >= 0) return 100 - ri;
   return PURPOSE_WEIGHT[w.purpose] + (w.effort === 2 ? 0.4 : 0) - (w.effort === 3 && w.purpose !== "speed" ? 0.6 : 0) + w.likes / 5000;
 };
@@ -131,11 +136,12 @@ export function RunTab({ hash }: { hash: string }) {
   const [savedMember, setSavedMember] = useState<Record<string, boolean>>({});
   const savedNow = member ? savedMember : saved;
   const myList = member ? [] : MY_WORKOUTS;
+  const recs = member ? MEMBER_RECS : RECS;
   const [panelOpen, setPanelOpen] = useState(true);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [sheetKey, setSheetKey] = useState<string | null>(null);
 
-  const selected = resolve(hash) ?? resolve(DEFAULT_ID)!;
+  const selected = resolve(hash) ?? resolve(recs[0].id)!;
   const minutesOf = (r: Resolved) => minutesFor[r.key] ?? r.my?.minutes ?? r.workout.minutes;
   const likesOf = (w: Workout) => w.likes + (liked[w.id] ? 1 : 0);
   const lockedOf = (w: Workout) => Boolean(w.premium) && !taste.includes(w.id);
@@ -173,9 +179,9 @@ export function RunTab({ hash }: { hash: string }) {
     const sorted = [...base];
     if (sort === "like") sorted.sort((a, b) => b.likes - a.likes);
     else if (sort === "short") sorted.sort((a, b) => a.minutes - b.minutes || b.likes - a.likes);
-    else sorted.sort((a, b) => fit(b) - fit(a));
+    else sorted.sort((a, b) => fit(b, recs) - fit(a, recs));
     return sorted;
-  }, [words, filters, sort]);
+  }, [words, filters, sort, recs]);
   const filtered = filters.purpose !== "all" || filters.time !== "all" || filters.effort !== "all" || filters.place !== "all" || Boolean(words);
   const hashIndex = pool.findIndex((w) => w.id === hash);
   const showAll = more || hashIndex >= LIMIT;
@@ -204,14 +210,14 @@ export function RunTab({ hash }: { hash: string }) {
 
   const detailFor = (r: Resolved, headingId: string, onClose?: () => void) => {
     const w = r.workout;
-    const ri = RECS.findIndex((rec) => rec.id === w.id);
+    const ri = recs.findIndex((rec) => rec.id === w.id);
     return (
       <WorkoutDetail
         workout={w}
         title={r.my?.title ?? w.name}
         minutes={minutesOf(r)}
         setMinutes={(value) => setMinutesFor((now) => ({ ...now, [r.key]: value }))}
-        rec={!r.my && ri >= 0 ? { no: ri + 1, rec: RECS[ri] } : null}
+        rec={!r.my && ri >= 0 ? { no: ri + 1, rec: recs[ri] } : null}
         locked={lockedOf(w)}
         tasted={Boolean(w.premium) && taste.includes(w.id)}
         tasteLeft={tasteLeft}
@@ -232,7 +238,7 @@ export function RunTab({ hash }: { hash: string }) {
   const card = (w: Workout, opts: { title?: string; key: string; minutes?: number; sub?: string }) => {
     const minutes = opts.minutes ?? w.minutes;
     const comp = compose(w, minutes);
-    const ri = RECS.findIndex((rec) => rec.id === w.id);
+    const ri = recs.findIndex((rec) => rec.id === w.id);
     const locked = lockedOf(w);
     const on = selected.key === opts.key;
     const title = opts.title ?? w.name;
@@ -274,7 +280,7 @@ export function RunTab({ hash }: { hash: string }) {
           <span className="tr-small">{member ? "처음 시작 기준 · 플랜 고르면 맞춤" : `Lv.${previewRunner.level} · ${previewRunner.plan.name} ${previewRunner.plan.week}/${previewRunner.plan.weeks}주 · 이번 주 플랜 기준`}</span>
         </div>
         <ol className="tr-rec-list">
-          {RECS.map((rec, index) => {
+          {recs.map((rec, index) => {
             const w = workoutById(rec.id)!;
             const comp = compose(w);
             const locked = lockedOf(w);
