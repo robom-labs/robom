@@ -1,0 +1,807 @@
+[
+ {
+  "id": "andong-civic-stadium",
+  "field": "address",
+  "value": "경북 안동시 운동장길 53",
+  "source_url": "https://www.andong.go.kr/portal/contents.do?mId=0612050000",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "anyangcheon",
+  "field": "toilet",
+  "value": "있음 (양천구 둔치)",
+  "source_url": "https://www.yangcheon.go.kr/site/yangcheon/05/10507050000002016081013.jsp",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "beomseo-sports-park",
+  "field": "address",
+  "value": "울산 울주군 범서읍 천상중앙길 34",
+  "source_url": "https://www.uljusiseol.or.kr/portal/facility/facilityTab1.do?classId=SPORTS&itemId=T0000018",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "beomseo-sports-park",
+  "field": "closed",
+  "value": "없음 (연중 개방)",
+  "source_url": "https://www.uljusiseol.or.kr/portal/facility/facilityTab1.do?classId=SPORTS&itemId=T0000018",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "beomseo-sports-park",
+  "field": "parking",
+  "value": "104면",
+  "source_url": "https://www.uljusiseol.or.kr/portal/facility/facilityTab1.do?classId=SPORTS&itemId=T0000018",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "beomseo-sports-park",
+  "field": "toilet",
+  "value": "있음",
+  "source_url": "https://www.uljusiseol.or.kr/portal/facility/facilityTab1.do?classId=SPORTS&itemId=T0000018",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "bundang-central-park",
+  "field": "address",
+  "value": "경기도 성남시 분당구 성남대로 550",
+  "source_url": "https://www.seongnam.go.kr/tour/tu-pm030101/43",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "bundang-central-park",
+  "field": "parking",
+  "value": "주차 가능",
+  "source_url": "https://www.seongnam.go.kr/tour/tu-pm030101/43",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "changwon-sports-park",
+  "field": "address",
+  "value": "경상남도 창원시 성산구 원이대로 450",
+  "source_url": "https://www.cwsisul.or.kr/_chsports/_sub04/sub04_01.html",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "changwon-sports-park",
+  "field": "parking",
+  "value": "부설주차장 (시설 이용자)",
+  "source_url": "https://www.cwsisul.or.kr/_chsports/_sub01/sub01_09.html",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "changwon-sports-park",
+  "field": "toilet",
+  "value": "실내외 19곳",
+  "source_url": "https://www.cwsisul.or.kr/_chsports/_sub01/sub01_07.html",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "cheonan-stadium",
+  "field": "address",
+  "value": "충남 천안시 서북구 번영로 208",
+  "source_url": "https://www.cheonan.go.kr/eng/sub03_01.do",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "cheonan-stadium",
+  "field": "hours",
+  "value": "09:00~22:00",
+  "source_url": "https://www.cheonan.go.kr/eng/sub03_01.do",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "cheongju-stadium",
+  "field": "address",
+  "value": "충북 청주시 서원구 사직대로 229",
+  "source_url": "https://www.cjuc.or.kr/home/sub?menukey=7211",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "cheongju-stadium",
+  "field": "closed",
+  "value": "연중무휴 (대관 때 제외)",
+  "source_url": "https://www.cjuc.or.kr/home/sub?menukey=7211&code1=2",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "cheongju-stadium",
+  "field": "fee",
+  "value": "무료",
+  "source_url": "https://www.cjuc.or.kr/home/sub?menukey=7211&code1=2",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "cheongju-stadium",
+  "field": "hours",
+  "value": "평일 09:00~22:00 · 주말 09:00~18:00",
+  "source_url": "https://www.cjuc.or.kr/home/sub?menukey=7211&code1=2",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "gangneung-hyangho",
+  "field": "address",
+  "value": "강원도 강릉시 주문진읍 향호리 8-37",
+  "source_url": "https://www.gn.go.kr/tour/prog/lod/Sights/S0106/sub02_02_07/view.do?cid=163171&orderBy=C&pageIndex=1",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "gangneung-hyangho",
+  "field": "closed",
+  "value": "없음 (상시 이용)",
+  "source_url": "https://www.gn.go.kr/tour/prog/lod/Sights/S0106/sub02_02_07/view.do?cid=163171&orderBy=C&pageIndex=1",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "gangneung-hyangho",
+  "field": "parking",
+  "value": "무료 주차",
+  "source_url": "https://www.gn.go.kr/tour/prog/lod/Sights/S0106/sub02_02_07/view.do?cid=163171&orderBy=C&pageIndex=1",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "gangneung-namdaecheon",
+  "field": "parking",
+  "value": "남대천 고수부지 주차장 188면",
+  "source_url": "https://www.gn.go.kr/www/contents.do?key=458",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "gangneung-stadium-track",
+  "field": "address",
+  "value": "강원특별자치도 강릉시 종합운동장길 69",
+  "source_url": "https://www.gn.go.kr/gaf/contents.do?key=6244",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "gangneung-stadium-track",
+  "field": "parking",
+  "value": "800대",
+  "source_url": "https://www.gn.go.kr/gaf/contents.do?key=6244",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "gangneung-stadium-track",
+  "field": "toilet",
+  "value": "있음",
+  "source_url": "https://www.gn.go.kr/gaf/contents.do?key=6244",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "ganjeolgot-sports-park",
+  "field": "address",
+  "value": "울산광역시 울주군 서생면 노석골길 96",
+  "source_url": "https://www.uljusiseol.or.kr/portal/facility/facilityTab1.do?classId=SPORTS&itemId=T0000014",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "ganjeolgot-sports-park",
+  "field": "closed",
+  "value": "없음 (연중 개방)",
+  "source_url": "https://www.uljusiseol.or.kr/portal/facility/facilityTab1.do?classId=SPORTS&itemId=T0000014",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "ganjeolgot-sports-park",
+  "field": "parking",
+  "value": "228면",
+  "source_url": "https://www.uljusiseol.or.kr/portal/facility/facilityTab1.do?classId=SPORTS&itemId=T0000014",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "ganjeolgot-sports-park",
+  "field": "toilet",
+  "value": "있음",
+  "source_url": "https://www.uljusiseol.or.kr/portal/facility/facilityTab1.do?classId=SPORTS&itemId=T0000014",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "geumhogang",
+  "field": "parking",
+  "value": "전용 주차장 없음",
+  "source_url": "https://www.buk.daegu.kr/tour/index.do?menu_id=00001006",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "geumhogang",
+  "field": "toilet",
+  "value": "있음",
+  "source_url": "https://www.buk.daegu.kr/tour/index.do?menu_id=00001006",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "geumoji",
+  "field": "hours",
+  "value": "상시 개방",
+  "source_url": "https://www.gumi.go.kr/tour/tourist/view.do?idx=3&mid=0101000000",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "geumoji",
+  "field": "parking",
+  "value": "금오산 공영주차장 (250m)",
+  "source_url": "https://www.gumi.go.kr/tour/tourist/view.do?idx=3&mid=0101000000",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "gimje-civic-stadium",
+  "field": "address",
+  "value": "전북특별자치도 김제시 도작로 220",
+  "source_url": "https://www.gimje.go.kr/index.gimje?menuCd=DOM_000000106011005000",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "goesan-stadium-track",
+  "field": "parking",
+  "value": "장애인 주차 구역 있음",
+  "source_url": "https://www.goesan.go.kr/edu/contents.do?key=385",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "goesan-stadium-track",
+  "field": "toilet",
+  "value": "있음 (장애인 화장실)",
+  "source_url": "https://www.goesan.go.kr/edu/contents.do?key=385",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "goseong-gw-stadium-track",
+  "field": "address",
+  "value": "강원도 고성군 간성읍 수성로 78",
+  "source_url": "https://www.gwgs.go.kr/sports/sub01_0401.do",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "gudeok-stadium-track",
+  "field": "address",
+  "value": "부산광역시 서구 망양로 57",
+  "source_url": "https://www.busan.go.kr/stadium/sfgdlocation",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "gudeok-stadium-track",
+  "field": "parking",
+  "value": "202면 (10분 무료)",
+  "source_url": "https://www.busan.go.kr/stadium/sfgdlocation",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "gwanjeo-sports-park-track",
+  "field": "address",
+  "value": "대전 서구 관저중로 10",
+  "source_url": "https://seogu.go.kr/prog/fclty/tour/sub03_03/02/view.do?fcltyNo=13",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "haguicheon",
+  "field": "toilet",
+  "value": "2곳",
+  "source_url": "https://www.anyang.go.kr/river/contents.do?key=1968",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "hongjecheon",
+  "field": "hours",
+  "value": "이용 시간 제한 없음",
+  "source_url": "https://gil.seoul.go.kr/trail/view.do?key=2405200010&sc_trailSn=26&sc_trailSeCd=SE004",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "hongjecheon",
+  "field": "parking",
+  "value": "전용 주차장 없음",
+  "source_url": "https://gil.seoul.go.kr/trail/view.do?key=2405200010&sc_trailSn=26&sc_trailSeCd=SE004",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "ieung-bridge",
+  "field": "address",
+  "value": "세종특별자치시 세종동 29-111",
+  "source_url": "https://www.sejong.go.kr/prog/tursmCn/tour/sub05_01_03/view.do?cntno=27",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "ieung-bridge",
+  "field": "closed",
+  "value": "연중무휴",
+  "source_url": "https://www.sejong.go.kr/prog/tursmCn/tour/sub05_01_03/view.do?cntno=27",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "ieung-bridge",
+  "field": "fee",
+  "value": "무료",
+  "source_url": "https://www.sejong.go.kr/prog/tursmCn/tour/sub05_01_03/view.do?cntno=27",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "ieung-bridge",
+  "field": "hours",
+  "value": "06:00 ~ 23:00",
+  "source_url": "https://www.sejong.go.kr/prog/tursmCn/tour/sub05_01_03/view.do?cntno=27",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "ieung-bridge",
+  "field": "parking",
+  "value": "북측 임시주차장 500면",
+  "source_url": "https://www.sejong.go.kr/prog/tursmCn/tour/sub05_01_03/view.do?cntno=27",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "jangseong-yellow-city-stadium",
+  "field": "address",
+  "value": "전라남도 장성군 장성읍 기산리 447-7 일원",
+  "source_url": "https://www.jangseong.go.kr/home/culture/stadium",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "jangseong-yellow-city-stadium",
+  "field": "closed",
+  "value": "월요일·설·추석 연휴·1월 1일",
+  "source_url": "https://www.jangseong.go.kr/home/culture/stadium",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "jangseong-yellow-city-stadium",
+  "field": "parking",
+  "value": "690면",
+  "source_url": "https://www.jangseong.go.kr/home/culture/stadium",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "jecheon-stadium-track",
+  "field": "address",
+  "value": "충북 제천시 숭의로 101",
+  "source_url": "https://jcfmc.jecheon.go.kr/theme/jcfmc/html/center/07.php?now=203004",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "jecheon-stadium-track",
+  "field": "parking",
+  "value": "250대",
+  "source_url": "https://jcfmc.jecheon.go.kr/theme/jcfmc/html/center/07.php?now=203004",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "jeju-stadium",
+  "field": "address",
+  "value": "제주시 서광로2길 24 (주경기장)",
+  "source_url": "https://bangjae.jeju.go.kr/ctrltower/state/ees.htm",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "jochiwon-sports-park-track",
+  "field": "address",
+  "value": "세종특별자치시 조치원읍 허만석로 98",
+  "source_url": "https://www.sejong.go.kr/facility/sub02_0204.do",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "jochiwon-sports-park-track",
+  "field": "toilet",
+  "value": "있음 (테니스장)",
+  "source_url": "https://www.sejong.go.kr/facility/sub02_0204.do",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "mangma-stadium",
+  "field": "address",
+  "value": "전남 여수시 여천체육공원길 49",
+  "source_url": "https://m.yeosu.go.kr/www/sphere/culture/facility/stadium",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "mangma-stadium",
+  "field": "parking",
+  "value": "339면",
+  "source_url": "https://m.yeosu.go.kr/www/sphere/culture/facility/stadium",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "moonlight-park",
+  "field": "address",
+  "value": "인천광역시 연수구 송도동 26-1",
+  "source_url": "https://www.insiseol.or.kr/park/songdo/facility/moonlight.jsp",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "mudeungsan-old-trail",
+  "field": "hours",
+  "value": "입산 04:00~17:00 (12~2월 16:00까지)",
+  "source_url": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198&parkId=120100",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "munhak-stadium",
+  "field": "address",
+  "value": "인천광역시 미추홀구 매소홀로 618",
+  "source_url": "https://www.incheon.go.kr/health/HE050202",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "munsu-stadium",
+  "field": "address",
+  "value": "울산광역시 남구 문수로 44",
+  "source_url": "https://www.uic.or.kr/munsu/park/park01.do",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "munsu-stadium",
+  "field": "parking",
+  "value": "2,132면 (울산체육공원 전체)",
+  "source_url": "https://www.uic.or.kr/munsu/football/football03.do",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "munsu-stadium",
+  "field": "toilet",
+  "value": "있음 (경기장 밖 12곳)",
+  "source_url": "https://www.uic.or.kr/munsu/football/football03.do",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "namsan-north",
+  "field": "hours",
+  "value": "이용 시간 제한 없음",
+  "source_url": "https://gil.seoul.go.kr/trail/view.do?key=2405200007&sc_trailSn=140&sc_trailSeCd=SE001",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "namsan-north",
+  "field": "parking",
+  "value": "남산공원·국립극장 주차장 이용",
+  "source_url": "https://gil.seoul.go.kr/trail/view.do?key=2405200007&sc_trailSn=140&sc_trailSeCd=SE001",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "namsan-north",
+  "field": "toilet",
+  "value": "순환로 곳곳·N서울타워",
+  "source_url": "https://gil.seoul.go.kr/trail/view.do?key=2405200007&sc_trailSn=140&sc_trailSeCd=SE001",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "namyangju-sports-center-track",
+  "field": "address",
+  "value": "경기도 남양주시 다산지금로 91",
+  "source_url": "https://www.ncuc.or.kr/nyj/1590",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "namyangju-sports-center-track",
+  "field": "closed",
+  "value": "신정·설·추석",
+  "source_url": "https://www.ncuc.or.kr/nyj/281",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "namyangju-sports-center-track",
+  "field": "parking",
+  "value": "60분 무료, 이후 10분 200원",
+  "source_url": "https://www.ncuc.or.kr/nyj/281",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "nonsan-civic-stadium",
+  "field": "closed",
+  "value": "연중 개방",
+  "source_url": "https://www.nonsan.go.kr/public/html/sub02/020201.html",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "onyang-sports-park",
+  "field": "address",
+  "value": "울산 울주군 온양읍 외고산 옹기길 154",
+  "source_url": "https://www.uljusiseol.or.kr/portal/facility/facilityTab1.do?classId=SPORTS&itemId=T0000020",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "onyang-sports-park",
+  "field": "closed",
+  "value": "없음 (연중 개방)",
+  "source_url": "https://www.uljusiseol.or.kr/portal/facility/facilityTab1.do?classId=SPORTS&itemId=T0000020",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "onyang-sports-park",
+  "field": "parking",
+  "value": "396면",
+  "source_url": "https://www.uljusiseol.or.kr/portal/facility/facilityTab1.do?classId=SPORTS&itemId=T0000020",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "onyang-sports-park",
+  "field": "toilet",
+  "value": "있음",
+  "source_url": "https://www.uljusiseol.or.kr/portal/facility/facilityTab1.do?classId=SPORTS&itemId=T0000020",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "parkchuyoung-field-track",
+  "field": "address",
+  "value": "대구 동구 금호강변로 278 (율하체육공원)",
+  "source_url": "https://www.dong.daegu.kr/reserve/soccer/intro.do?idx=1&mid=0202000000",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "pohang-rail-forest",
+  "field": "address",
+  "value": "경북 포항시 남구 대잠동 171-5",
+  "source_url": "https://www.pohang.go.kr/phtour/wmap/tourInformation/view.do?tour_info_idx=112",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "pyeonghwa-park",
+  "field": "hours",
+  "value": "06:00~22:00 (10~3월 21:00까지)",
+  "source_url": "https://parks.seoul.go.kr/park/detailView.do?key=2604070019&pIdx=6",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "pyeonghwa-park",
+  "field": "parking",
+  "value": "평화의공원 주차장 1,162면 (유료)",
+  "source_url": "https://parks.seoul.go.kr/park/detailView.do?key=2604070019&pIdx=6",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "pyeonghwa-park",
+  "field": "toilet",
+  "value": "6곳",
+  "source_url": "https://parks.seoul.go.kr/park/detailView.do?key=2604070019&pIdx=6",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "sampae-hangang",
+  "field": "address",
+  "value": "경기도 남양주시 삼패동 630",
+  "source_url": "https://www.nyj.go.kr/www/contents.do?key=3178",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "sampae-hangang",
+  "field": "parking",
+  "value": "249면",
+  "source_url": "https://www.nyj.go.kr/www/contents.do?key=3178",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "sampae-hangang",
+  "field": "toilet",
+  "value": "3곳",
+  "source_url": "https://www.nyj.go.kr/www/contents.do?key=3178",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "sangju-civic-aux-track",
+  "field": "address",
+  "value": "경상북도 상주시 북상주로 24-7",
+  "source_url": "https://www.sangju.go.kr/civicstadium/page/6011/5045.tc",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "seochang-stadium-track",
+  "field": "address",
+  "value": "경남 양산시 대운9길 16-85",
+  "source_url": "https://www.yssisul.or.kr/stms/ss/info",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "seochang-stadium-track",
+  "field": "toilet",
+  "value": "있음",
+  "source_url": "https://www.yssisul.or.kr/stms/ss/facilities",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "seosan-stadium-track",
+  "field": "address",
+  "value": "충남 서산시 안견로 661",
+  "source_url": "https://www.seosan.go.kr/www/contents.do?key=1396",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "seosan-stadium-track",
+  "field": "hours",
+  "value": "평일 09:00~21:00 · 주말 09:00~18:00",
+  "source_url": "https://www.seosan.go.kr/www/contents.do?key=2414",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "seosan-stadium-track",
+  "field": "parking",
+  "value": "758대 (운동장 단지)",
+  "source_url": "https://www.seosan.go.kr/www/contents.do?key=2412",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "seosan-stadium-track",
+  "field": "toilet",
+  "value": "옥외 화장실 있음",
+  "source_url": "https://www.seosan.go.kr/www/contents.do?key=2412",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "songdo-long-beach-park",
+  "field": "address",
+  "value": "인천 연수구 랜드마크로 194",
+  "source_url": "https://eng-itour.incheon.go.kr/cmn/board/BBSMSTR_000000000080/5670bbsDetail.do",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "suyeonggang",
+  "field": "toilet",
+  "value": "있음 (갈맷길 코스 4곳)",
+  "source_url": "https://www.busan.go.kr/galmaetgil/tour0802",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "tancheon-seoul",
+  "field": "toilet",
+  "value": "4곳 (광평교·장지천·탄천교·탄천1교)",
+  "source_url": "https://www.songpa.go.kr/www/contents.do?key=3353",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "tapjeongho",
+  "field": "address",
+  "value": "충남 논산시 가야곡면 종연리 155 (출렁다리 관리사무실)",
+  "source_url": "https://www.nonsan.go.kr/tapjeong/html/sub02/0203.html",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "tapjeongho",
+  "field": "closed",
+  "value": "연중무휴 (출렁다리)",
+  "source_url": "https://www.nonsan.go.kr/tapjeong/html/sub02/020101.html",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "tapjeongho",
+  "field": "fee",
+  "value": "무료 (출렁다리)",
+  "source_url": "https://www.nonsan.go.kr/tapjeong/html/sub02/020101.html",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "tapjeongho",
+  "field": "hours",
+  "value": "출렁다리 09:00~18:00 (계절마다 다름)",
+  "source_url": "https://www.nonsan.go.kr/tapjeong/html/sub02/020101.html",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "tapjeongho",
+  "field": "parking",
+  "value": "535면 (주차장 4곳)",
+  "source_url": "https://www.nonsan.go.kr/tapjeong/html/sub02/0202.html",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "uljin-stadium-track",
+  "field": "address",
+  "value": "경북 울진군 근남면 구산수곡길 717",
+  "source_url": "https://www.uljin.go.kr/index.uljin?menuCd=DOM_000000105009002001",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "uljin-stadium-track",
+  "field": "parking",
+  "value": "주차장 있음",
+  "source_url": "https://www.uljin.go.kr/index.uljin?menuCd=DOM_000000105009002001",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "ungsang-sports-park-track",
+  "field": "address",
+  "value": "경남 양산시 배움터길 60-19",
+  "source_url": "https://www.yssisul.or.kr/stms/uc/info",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "ungsang-sports-park-track",
+  "field": "toilet",
+  "value": "있음",
+  "source_url": "https://www.yssisul.or.kr/stms/uc/facilities",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "wangsong-lake",
+  "field": "address",
+  "value": "경기도 의왕시 초평동 일원",
+  "source_url": "https://www.uiwang.go.kr/culture/UWTOURSEE0107",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "wolpyeong-park",
+  "field": "address",
+  "value": "대전 서구 월평동 51",
+  "source_url": "https://www.seogu.go.kr/prog/tursm/tour/sub02_06/03/view.do?tursmNo=24",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "wonju-maeji-lake-trail",
+  "field": "address",
+  "value": "강원특별자치도 원주시 흥업면 매지리 1386",
+  "source_url": "https://www.wonju.go.kr/tour/viewTnResrceDataT.do?resrceNo=4785&tc10=Y&sc1=20&rcpp=12&si1=80&key=5477",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "wonju-stadium",
+  "field": "address",
+  "value": "강원특별자치도 원주시 서원대로 311",
+  "source_url": "https://www.wonju.go.kr/www/contents.do?key=3598",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "yangjaecheon",
+  "field": "hours",
+  "value": "이용 시간 제한 없음",
+  "source_url": "https://gil.seoul.go.kr/trail/view.do?key=2405200010&sc_trailSn=176&sc_trailSeCd=SE004",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "yangjaecheon",
+  "field": "parking",
+  "value": "전용 주차장 없음",
+  "source_url": "https://gil.seoul.go.kr/trail/view.do?key=2405200010&sc_trailSn=176&sc_trailSeCd=SE004",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "yangjaecheon",
+  "field": "toilet",
+  "value": "학여울공원·출발마당 등 (이동식 4곳)",
+  "source_url": "https://gil.seoul.go.kr/trail/view.do?key=2405200010&sc_trailSn=176&sc_trailSeCd=SE004",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "yangsan-stadium-track",
+  "field": "address",
+  "value": "경남 양산시 양산대로 849",
+  "source_url": "https://www.yssisul.or.kr/stms/sc/info",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "yangsan-stadium-track",
+  "field": "parking",
+  "value": "683면",
+  "source_url": "https://www.yssisul.or.kr/stms/sc/info",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "yangsan-stadium-track",
+  "field": "toilet",
+  "value": "있음",
+  "source_url": "https://www.yssisul.or.kr/stms/sc/facilities",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "yecheon-stadium",
+  "field": "parking",
+  "value": "150대",
+  "source_url": "https://www.ycg.kr/open.content/culture/athletic/stadium/",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "yecheon-stadium",
+  "field": "toilet",
+  "value": "4곳",
+  "source_url": "https://www.ycg.kr/open.content/culture/athletic/stadium/",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "yesan-stadium-track",
+  "field": "address",
+  "value": "충남 예산군 예산읍 예산로 354",
+  "source_url": "https://www.yesan.go.kr/kor/sub06_07_06_01.do",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "yudeungcheon",
+  "field": "toilet",
+  "value": "유등천 전체 32곳",
+  "source_url": "https://www.daejeon.go.kr/drh/DrhContentsHtmlView.do?menuSeq=2225",
+  "checked": "2026-12-08"
+ }
+]

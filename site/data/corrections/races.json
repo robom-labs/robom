@@ -98,5 +98,1045 @@
    "5K": 45000
   },
   "source_url": "https://jbrun31.com/"
+ },
+ {
+  "id": "yonhap-hanam-international-trail-run",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최·주관 연합뉴스·하남시·한국체육대학교·대한트레일러닝협회",
+  "source_url": "https://yhitf.co.kr/about",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "asan-yisunsin-run-festa",
+  "field": "capacity",
+  "current": null,
+  "correct": 1000,
+  "source_url": "https://yssmarathon.com/event-guide/",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "bamseom-marathon",
+  "field": "fee",
+  "current": null,
+  "correct": {
+   "하프": 60000,
+   "10K": 60000,
+   "5K": 60000
+  },
+  "source_url": "https://bamseom.com/join/",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "jeju-4full-marathon",
+  "field": "startTime",
+  "current": null,
+  "correct": "09:00",
+  "source_url": "http://run1080.com/new/index.php?no=4092&mode=view&page=&sub=sub05_m01_c01",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "jecheon-uirimji-naked-marathon",
+  "field": "registrationUrl",
+  "current": null,
+  "correct": "http://jcaaf.com/theme/jcaaf/html/participation/01.php",
+  "source_url": "http://jcaaf.com/theme/jcaaf/html/participation/01.php",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "polar-bear-marathon",
+  "field": "city",
+  "current": null,
+  "correct": "영등포구",
+  "source_url": "https://polarbearrun.kr/info/location.asp",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "hope-youth-run",
+  "field": "city",
+  "current": null,
+  "correct": "영등포구",
+  "source_url": "https://hope-young.kr/info/location.asp",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "daegwallyeong-series-winter-haneul-ranch-trail",
+  "field": "startTime",
+  "current": null,
+  "correct": "11:00",
+  "source_url": "https://daegwallyeongrun.com/ko/races/go-winter",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "daegwallyeong-series-winter-haneul-ranch-trail",
+  "field": "fee",
+  "current": null,
+  "correct": {
+   "트레일 11K": 80000,
+   "트레일 5K": 50000
+  },
+  "source_url": "https://daegwallyeongrun.com/ko/races/go-winter",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "daegwallyeong-series-winter-haneul-ranch-trail",
+  "field": "regOpen",
+  "current": null,
+  "correct": "2026-11-23T16:00:00+09:00",
+  "source_url": "https://daegwallyeongrun.com/ko/races/go-winter",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "daegwallyeong-series-winter-haneul-ranch-trail",
+  "field": "regClose",
+  "current": null,
+  "correct": "2027-01-08T23:59:00+09:00",
+  "source_url": "https://daegwallyeongrun.com/ko/races/go-winter",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "hwaseong-gungpyeong-winter-training-marathon",
+  "field": "fee",
+  "current": null,
+  "correct": {
+   "32K": 60000,
+   "하프": 60000,
+   "10K": 60000
+  },
+  "source_url": "https://kihogprun.co.kr/info/rally",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "hwaseong-gungpyeong-winter-training-marathon",
+  "field": "registrationUrl",
+  "current": null,
+  "correct": "https://kihogprun.co.kr/apply",
+  "source_url": "https://kihogprun.co.kr/apply",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "hwaseong-gungpyeong-winter-training-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주관·운영 로드스포츠",
+  "source_url": "https://kihogprun.co.kr/",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "daegu-marathon",
+  "field": "capacity",
+  "current": null,
+  "correct": 32000,
+  "source_url": "https://daegumarathon.daegu.go.kr/kor/index.do?menu_id=00001809",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "jeonbuk-31-marathon",
+  "field": "regOpen",
+  "current": null,
+  "correct": "2026-11-30T09:00:00+09:00",
+  "source_url": "https://jbrun31.com/#/apply",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "jeonbuk-31-marathon",
+  "field": "regClose",
+  "current": null,
+  "correct": "2026-12-21T00:00:00+09:00",
+  "source_url": "https://jbrun31.com/#/apply",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "busan-yeongdo-taejongdae-trail-run",
+  "field": "startTime",
+  "current": null,
+  "correct": "08:00",
+  "source_url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=342",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "busan-yeongdo-taejongdae-trail-run",
+  "field": "venue",
+  "current": null,
+  "correct": "남항대교 밑 수변야외공연장",
+  "source_url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=342",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "busan-yeongdo-taejongdae-trail-run",
+  "field": "distances",
+  "current": [],
+  "correct": [
+   {
+    "label": "트레일 16K",
+    "group": "trail"
+   },
+   {
+    "label": "트레일 10K",
+    "group": "trail"
+   }
+  ],
+  "source_url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=342",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "busan-yeongdo-taejongdae-trail-run",
+  "field": "fee",
+  "current": null,
+  "correct": {
+   "트레일 16K": 29500,
+   "트레일 10K": 29500
+  },
+  "source_url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=342",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "busan-yeongdo-taejongdae-trail-run",
+  "field": "regClose",
+  "current": null,
+  "correct": "2027-03-20T17:00:00+09:00",
+  "source_url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=342",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "young-race",
+  "field": "city",
+  "current": null,
+  "correct": "성북구",
+  "source_url": "https://youngrace.kr/info/",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "dtrail-daedeok",
+  "field": "startTime",
+  "current": null,
+  "correct": "05:30",
+  "source_url": "https://dtrail.co.kr/",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "dtrail-daedeok",
+  "field": "regClose",
+  "current": null,
+  "correct": "2027-04-17",
+  "source_url": "https://dtrail.co.kr/daedeok",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "dtrail-daedeok",
+  "field": "registrationUrl",
+  "current": null,
+  "correct": "https://dtrail.co.kr/register",
+  "source_url": "https://dtrail.co.kr/daedeok",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "dtrail-race",
+  "field": "organizer",
+  "current": null,
+  "correct": "주관 (사)대전산악연맹, 운영 디트레일운영본부",
+  "source_url": "https://dtrail.co.kr/",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "geoje-100k",
+  "field": "startTime",
+  "current": null,
+  "correct": "04:00",
+  "source_url": "https://geoje100.creatorlink.net/P100",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "geoje-100k",
+  "field": "venue",
+  "current": null,
+  "correct": "거제 파노라마케이블카",
+  "source_url": "https://geoje100.creatorlink.net/%EC%98%A4%EC%8B%9C%EB%8A%94-%EA%B8%B8",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "geoje-100k",
+  "field": "distances",
+  "current": [],
+  "correct": [
+   {
+    "label": "트레일 100K",
+    "group": "trail"
+   },
+   {
+    "label": "트레일 64K",
+    "group": "trail"
+   },
+   {
+    "label": "트레일 37K",
+    "group": "trail"
+   },
+   {
+    "label": "트레일 27K",
+    "group": "trail"
+   },
+   {
+    "label": "트레일 15K",
+    "group": "trail"
+   },
+   {
+    "label": "트레일 5K",
+    "group": "trail"
+   }
+  ],
+  "source_url": "https://geoje100.creatorlink.net/%EC%B0%B8%EA%B0%80%EC%8B%A0%EC%B2%AD",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "geoje-100k",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최·주관 블루트레일, 운영 스피드에이전시",
+  "source_url": "https://geoje100.creatorlink.net/%EC%B0%B8%EA%B0%80%EC%8B%A0%EC%B2%AD",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "geoje-100k",
+  "field": "registrationUrl",
+  "current": null,
+  "correct": "https://geoje100.creatorlink.net/%EC%B0%B8%EA%B0%80%EC%8B%A0%EC%B2%AD",
+  "source_url": "https://geoje100.creatorlink.net/",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "yeongnam-alps-9-peaks-trail-race",
+  "field": "startTime",
+  "current": null,
+  "correct": "09:00",
+  "source_url": "https://jyd.creatorlink.net/%EB%8C%80%ED%9A%8C%EC%9D%BC%EC%A0%95",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "yeongnam-alps-9-peaks-trail-race",
+  "field": "venue",
+  "current": null,
+  "correct": "가늘산장",
+  "source_url": "https://jyd.creatorlink.net/%EB%8C%80%ED%9A%8C%EC%9D%BC%EC%A0%95",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "yeongnam-alps-9-peaks-trail-race",
+  "field": "capacity",
+  "current": null,
+  "correct": 499,
+  "source_url": "https://jyd.creatorlink.net/%EB%8C%80%ED%9A%8C%EC%9D%BC%EC%A0%95",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "goyang-half-marathon",
+  "field": "prevDate",
+  "current": null,
+  "correct": "2026-03-08",
+  "source_url": "https://www.goyangmarathon.com/44/?bmode=view&idx=170284529&t=board",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "gongju-baekje-marathon",
+  "field": "prevDate",
+  "current": null,
+  "correct": "2026-09-20",
+  "source_url": "https://www.gongjumarathon.com/45/?bmode=view&idx=171159624&t=board",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "samsam-trail-run",
+  "field": "prevDate",
+  "current": null,
+  "correct": "2026-05-30",
+  "source_url": "https://samsamis.com/35/?idx=171727200&bmode=view",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "wanju-trail-run",
+  "field": "prevDate",
+  "current": null,
+  "correct": "2026-10-03",
+  "source_url": "https://samsamis.com/35/?idx=174865902&bmode=view",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "geoje-sanbangsan-imdorun",
+  "field": "prevDate",
+  "current": null,
+  "correct": "2026-01-03",
+  "source_url": "https://imdorun.creatorlink.net/%EB%8C%80%ED%9A%8C-%EC%95%88%EB%82%B4",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "geoje-sanbangsan-imdorun",
+  "field": "organizer",
+  "current": null,
+  "correct": "주관 블루트레일·거제100K추진회",
+  "source_url": "https://imdorun.creatorlink.net/%EB%8C%80%ED%9A%8C-%EC%95%88%EB%82%B4",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "daecheongho-marathon-daejeon",
+  "field": "prevDate",
+  "current": null,
+  "correct": "2026-10-18",
+  "source_url": "https://www.dcmarathon.or.kr/",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "daecheongho-marathon-daejeon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 대덕구·대전광역시체육회·한국수자원공사·디트뉴스24, 주관 대전광역시 대덕구체육회·대전광역시육상연맹",
+  "source_url": "https://www.dcmarathon.or.kr/",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "boseong-green-tea-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 보성군체육회, 주관 보성군마라톤연합회·전국마라톤협회",
+  "source_url": "https://www.boseong.go.kr/tour/festivity/marathon",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "jangsu-trail-race-fall",
+  "field": "prevDate",
+  "current": null,
+  "correct": "2026-09-18",
+  "source_url": "https://rocknrun.kr/JTR_notice/?bmode=view&idx=171645869&t=board",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "jirisan-spring-flower-race",
+  "field": "prevDate",
+  "current": null,
+  "correct": "2026-03-21",
+  "source_url": "https://jirisanrace.com/product/24K/28/",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "korea-50k-dongducheon",
+  "field": "prevDate",
+  "current": null,
+  "correct": "2026-04-25",
+  "source_url": "https://www.korea50k.com/ddcnotice/?bmode=view&idx=170859930&t=board",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "korea-50k-chuncheon",
+  "field": "prevDate",
+  "current": null,
+  "correct": "2026-06-07",
+  "source_url": "https://www.korea50k.com/ccnotice/?bmode=view&idx=171476624&t=board",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "yeongnam-ilbo-international-half",
+  "field": "city",
+  "current": null,
+  "correct": "수성구",
+  "source_url": "http://ynmarathon.kr/home/introduce/location/pageView.ubs",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "yeongnam-ilbo-international-half",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 (주)영남일보, 주관 대일기획",
+  "source_url": "http://ynmarathon.kr/home/main.ubs",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "jeju-international-tourism-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 제주특별자치도, 주관 제주특별자치도관광협회",
+  "source_url": "https://www.jejumarathon.com/",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "dawn-riverside-international-marathon",
+  "field": "city",
+  "current": null,
+  "correct": "양천구",
+  "source_url": "https://amarunsb.com/",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "jeju-gamgyul-marathon",
+  "field": "city",
+  "current": null,
+  "correct": "제주시",
+  "source_url": "https://marathon.ihalla.com/information/map.html",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "mbn-seoul-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 MBN·매일경제",
+  "source_url": "https://www.mbn-seoulmarathon.com/",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "mbn-seoul-marathon",
+  "field": "city",
+  "current": null,
+  "correct": "종로구",
+  "source_url": "https://www.mbn-seoulmarathon.com/",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "yeosu-mayor-cup-trail-race",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최·주관 여수시·여수시체육회·여수시사이클연맹",
+  "source_url": "https://speedagency.kr/game_join.html?game_code=102",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "knn-environment-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최·주관 성우하이텍·KNN",
+  "source_url": "https://marathon.knn.co.kr/guide/mainpoints?gubun=mainpoints&openyn=Y",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "hangang-cherry-blossom-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최·주관 (사)중소자영업총연합회",
+  "source_url": "http://springrun.kr/",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "gyeongju-cherry-blossom-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 경주시, 주관 경주시체육회",
+  "source_url": "https://www.cherrymarathon.co.kr",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "yeongam-cherry-blossom-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 영암군·영암군체육회, 주관 영암군육상연맹",
+  "source_url": "http://yeongammrathon.kr/home/main.ubs",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "jinju-namgang-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최·주관 경남일보",
+  "source_url": "https://www.gnmarathon.co.kr/ko/index.html",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "the-race-seoul-21k",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최·주관 헤럴드경제·스포맥스 코리아",
+  "source_url": "https://www.theraceseoul21k.com/",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "changwon-yacheol-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 경남신문, 주관 창원야철마라톤대회조직위원회",
+  "source_url": "https://www.kcmarathon.co.kr/ko/index.html",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "seoul-half-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 조선일보·서울특별시·서울특별시체육회",
+  "source_url": "https://www.seoulhalfmarathon.com/",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "womens-marathon-seoul",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 서울특별시·㈜여성신문사",
+  "source_url": "https://news.seoul.go.kr/culture/archives/532733",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "uiryeong-uibyeong-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최·주관 전국의병마라톤대회조직위원회",
+  "source_url": "https://www.urmarathon.com/ko/index.html",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "seoul-shinmun-half-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최·주관 서울신문",
+  "source_url": "https://run.seoul.co.kr/",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "the-race-gwangju-10k",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최·주관 헤럴드경제·스포맥스 코리아",
+  "source_url": "https://gwangju.therace.co.kr/",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "the-race-daegu",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최·주관 헤럴드경제·스포맥스 코리아",
+  "source_url": "https://daegu.therace.co.kr/",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "gimhae-supgil-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최·주관 김해시육상연맹",
+  "source_url": "https://www.supgil.com/bbs/board.php?bo_table=sponsorship",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "go-daegwallyeong-international-trail-run",
+  "field": "organizer",
+  "current": null,
+  "correct": "주관 국대레포츠",
+  "source_url": "https://daegwallyeongrun.com/ko/races/go-summer",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "sand-run-yeongdeok",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최·주관 메이드인피플·LG Hellovision",
+  "source_url": "https://sandrun.co.kr/",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "jangsu-red-food-race",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최·주관 주식회사 락앤런",
+  "source_url": "https://rocknrun.kr/REDFOODRACE_INFO",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "mungyeong-omija-run",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최·주관 문경시청년센터",
+  "source_url": "https://omijarun.com/",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "ytn-seoul-tour-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 YTN",
+  "source_url": "https://run.ytn.co.kr/",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "gimje-saemangeum-jipyeongseon-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최·주관 김제시·김제스포츠클럽",
+  "source_url": "https://www.gimje.go.kr/town/board/view.gimje?menuCd=DOM_000002215004001000&boardId=BBS_0000027&contentsSid=1836&paging=ok&startPage=1&dataSid=334069",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "gyeongnam-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 경남신문, 주관 경남마라톤대회조직위원회",
+  "source_url": "https://www.knmarathon.co.kr/ko/index.html",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "gangnam-international-peace-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 강남구·미8군사령부, 주관 강남구체육회",
+  "source_url": "https://peacemarathon.co.kr/",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "ansan-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 안산시체육회·경기일보, 주관 안산시체육회·안산시육상연맹",
+  "source_url": "https://ansanrun.com/",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "518-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 5·18기념재단·전남매일, 주관 전남매일",
+  "source_url": "https://518run.com/information/?menu=information01",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "gapyeong-jarasum-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 가평군체육회·세계일보, 주관 한국마라톤연맹·가평육상연맹",
+  "source_url": "https://gprun.com/sub/intro/introduce.asp",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "jinan-gowon-forestival-run-heal",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 산림청 전북특별자치도·진안군·전북특별자치도문화관광재단, 주관 진안고원산림치유원",
+  "source_url": "https://rocknrun.kr/Jinangowon_Forestival_Info",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "mungyeong-omija-half-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 문경시체육회·영남일보, 주관 MCAAF·영남일보",
+  "source_url": "https://mgmarathon.kr/outline.html",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "cheonan-leebongju-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 천안시체육회, 주관 천안시육상연맹",
+  "source_url": "https://bjlee.casports.or.kr/",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "pyeongtaek-port-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 평택시체육회·경인일보·SK브로드밴드",
+  "source_url": "https://ptportmarathon.com/index.php",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "goodneighbors-race-gwangju",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 사단법인 굿네이버스 인터내셔날",
+  "source_url": "https://gnrace.kr/",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "changwon-citizens-health-run",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 창원을 사랑하는 시민연합",
+  "source_url": "https://www.cwrun.kr/ko/index.html",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "iksan-give-run",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 (사)크레파스, 주관 익산시육상연맹",
+  "source_url": "https://iksangiverun.or.kr/",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "sacheon-noeul-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최·주관 경남일보",
+  "source_url": "https://sunset.or.kr/ko/index.html",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "incheon-night-race",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 인천광역시걷기협회, 주관 국민건강진흥원",
+  "source_url": "http://icnr.kr/",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "seoul-donghaeng-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 (사)한국환경체육청소년연맹, 주관 (사)한국환경체육청소년서울연맹",
+  "source_url": "https://seoulrun.com/",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "yeongcheon-dam-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최·주관 영천시육상연맹·채널경북",
+  "source_url": "https://runyc.kr/",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "jtbc-seoul-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 JTBC·대한육상연맹·러너블",
+  "source_url": "https://marathon.jtbc.com/67",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "gyeongbuk-newcity-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 경상북도·경상북도체육회, 주관 경상북도체육회·TBC",
+  "source_url": "https://1004.tbc.co.kr/",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "gyeongju-athletics-president-cup-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주관 경주시·경주시육상연맹",
+  "source_url": "https://xn--289a04w1ifu9bvwfi4b78e.com/resv/competition.php",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "suncheon-namseungryong-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 순천시, 주관 순천시체육회",
+  "source_url": "https://www.suncheon.go.kr/kr/news/0006/0001/?mode=view&seq=69825",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "kukje-busan-international-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 국제신문, 주관 스포츠링크",
+  "source_url": "https://kjmarathon.com/ko/",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "changwon-tongil-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 경남자주통일평화연대, 주관 창원통일마라톤대회조직위원회",
+  "source_url": "https://www.tongilmarathon.kr/ko/index.html",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "changwon-gwangryeocheon-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 창원특례시·창원시체육회, 주관 창원시육상연맹",
+  "source_url": "https://www.cwaaf.kr/bbs/board.php?bo_table=rally&wr_id=3",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "muju-bandibul-peace-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 무주군체육회, 주관 무주군마라톤협회·평화마라톤조직위원회",
+  "source_url": "https://mujumarathon.com/",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "kim-dae-jung-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 김대중마라톤대회 조직위원회·전남광주통합특별시교육청, 주관 목포시육상연맹",
+  "source_url": "https://www.djrun.kr:9015/run/9000.asp?T=1",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "mudeungsan-geo-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 광주광역시·전라남도·담양군·화순군·광주MBC·전남대학교, 주관 마라톤세상",
+  "source_url": "https://georun.kr/ko/2",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "asan-ginkgo-road-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 아산시체육회, 주관 아산시마라톤협회",
+  "source_url": "http://asanmarathon.co.kr/sub/intro/introduce.asp",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "daejeon-shinchaeho-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 대전광역시 중구·대전광역시 중구체육회, 주관 대전광역시 중구육상연맹",
+  "source_url": "http://www.djmarathon.co.kr/sub/intro/introduce.asp",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "jinhae-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 경남신문, 주관 진해마라톤대회조직위원회",
+  "source_url": "https://www.jinhaemarathon.co.kr/ko/index.html",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "kim-dae-jung-marathon",
+  "field": "prevDate",
+  "current": "2025-11-23",
+  "correct": "2026-11-22",
+  "source_url": "https://www.djrun.kr:9015/run/9000.asp?T=1",
+  "checked": "2026-12-07"
+ },
+ {
+  "id": "garden5-life-race",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 (주)스포테인, 주관 국민체육진흥협회",
+  "source_url": "http://irunman.kr/sub1_1.php?uid=97",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "jeongeup-hometown-donation-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최·주관 정읍시육상연맹",
+  "source_url": "http://love.myrunup.kr/home/introduce/outline/pageView.ubs",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "gunsan-saemangeum-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 군산시·대한육상연맹, 주관 전북특별자치도육상연맹·군산시육상연맹",
+  "source_url": "https://www.gunsan.go.kr/seongsan/m808/view/1818845?s_idx=6",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "pohang-beach-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 민주평화통일자문회의 포항시협의회, 주관 포항시육상연맹",
+  "source_url": "https://www.pohang.go.kr/portal/board/post/view.do?bcIdx=100&mid=0201010000&idx=1008180",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "youth-run",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 런앤런",
+  "source_url": "https://parks.seoul.go.kr/story/news/detailView.do?key=2604070028&bIdx=3766&searchTp=all&searchWd=%EC%84%9C%EC%9A%B8%EC%88%B2",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "sejong-boksakkot-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최·주관 세종특별자치시육상연맹",
+  "source_url": "https://sejongrun.kr/sub/intro/introduce.asp",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "samsam-trail-run",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최·주관 주식회사 삼삼이즈",
+  "source_url": "https://samsamis.com/46",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "gumi-park-chunghee-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 구미시, 주관 구미시체육회·구미시육상연맹",
+  "source_url": "https://www.gumi.go.kr/hyeonggok2/board/post/view.do?bcIdx=1&mid=0201000000&idx=812426",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "give-run-gumi",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 굿피플, 주관 대일기획",
+  "source_url": "https://www.gumi.go.kr/portal/board/post/view.do?mid=0401020000&idx=826803&bcIdx=1",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "pohang-battery-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 매일신문, 주관 포항시육상연맹",
+  "source_url": "http://energyrun.co.kr/sub/intro/introduce.asp",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "namhae-250k",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최·주관 팜프라(FARMFRA)",
+  "source_url": "https://www.namhae250k.com/RTV-INFO",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "haenam-ttangkkeut-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 해남군육상연맹, 주관 해남군육상연맹·대일기획",
+  "source_url": "http://haenammarathon.co.kr/home/introduce/outline/pageView.ubs",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "gongju-baekje-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 공주시·(주)동아일보, 주관 (주)동아일보",
+  "source_url": "https://www.gongju.go.kr/bbs/BBSMSTR_000000000740/view.do?nttId=B000000004839Vw9lP0l&mno=sub04_01",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "yongin-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 용인특례시·용인신문, 주관 용인시체육회",
+  "source_url": "https://tv.yongin.go.kr/vod_new.asp?code=all&ccode=&vod_id=202411059454148",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "gyeongju-international-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 경주시·경상북도·대한육상연맹·동아일보사",
+  "source_url": "https://www.gyeongju.go.kr/news/page.do?mnu_uid=1336&parm_bod_uid=305540&step=258",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "hongseong-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 홍성군·한국K-POP고등학교총동문회·중도일보, 주관 홍성군체육회",
+  "source_url": "https://www.hongseong.go.kr/bbs/BBSMSTR_000000000842/view.do?nttId=B000000251866Za3jM8&mno=sub03_0202",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "seoul-100k",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 서울특별시, 주관 ㈜동아일보사",
+  "source_url": "https://sports.seoul.go.kr/main/SP03010000_user/program_view.do",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "seoul-race",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최·주관 서울특별시·㈜동아일보사",
+  "source_url": "https://sports.seoul.go.kr/main/SP03040000_user/program_view.do",
+  "checked": "2026-12-08"
  }
 ]

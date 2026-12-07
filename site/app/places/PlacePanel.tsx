@@ -1,11 +1,12 @@
 "use client";
-// 고른 장소 칸(LAYOUT_MAP 8 오른쪽): 장소 사진(16:10 · 1/n · 출처 · 네이버 지도에서 사진·리뷰 보기, §15-21), 지금 러닝 점수(그 장소 좌표의 진짜 예보, 아래 작은 줄에 비 확률·양 §15-18), 지도에 그린 코스 선("코스 4.2km · 한 바퀴", 선이 있을 때만), 코스·지역, 후기(아직 없음), 휴대폰으로 보내기·네이버 지도 길찾기.
+// 고른 장소 칸(LAYOUT_MAP 8 오른쪽): 장소 안내 7줄(모든 장소 같은 줄, 없으면 "공식 안내 없음"), 장소 사진(16:10 · 1/n · 출처 · 네이버 지도에서 사진·리뷰 보기, §15-21), 지금 러닝 점수(그 장소 좌표의 진짜 예보, 아래 작은 줄에 비 확률·양 §15-18), 지도에 그린 코스 선("코스 4.2km · 한 바퀴", 선이 있을 때만), 코스·지역, 후기(아직 없음), 휴대폰으로 보내기·네이버 지도 길찾기.
 // 넓은 화면은 지도 위 오른쪽에 뜬 칸, 태블릿은 지도 아래에서 올라온 칸, 휴대폰은 목록 카드 안에 펼친다(휴대폰으로 보내기는 뺀다).
 import { useMemo, useState } from "react";
 import { IconArrowRight, IconClose, IconExternal, IconPhone, IconRoute } from "@/components/icons";
 import { OverlayButton } from "@/components/shell";
 import { ErrorCard } from "@/components/states/States";
 import { A } from "@/components/ui";
+import { PLACE_INFO_CREDIT, PLACE_AREA_CREDIT, PLACE_FACILITY_CREDIT, placeFacts, placeInfo } from "@/data/place-info";
 import { placeCheckedAt, type Place } from "@/data/places";
 import { courseText, placeCourse } from "@/data/places-courses";
 import { sidoByName, type Region } from "@/data/regions";
@@ -66,6 +67,39 @@ function CourseActions({ place, onFitCourse, onBig }: { place: Place; onFitCours
   );
 }
 
+/**
+ * 장소 안내 7줄(주소·개방 시간·쉬는 날·요금·주차·화장실·문의). 모든 장소에 같은 줄이 같은 차례로 나온다.
+ * 공식 안내가 없는 줄은 사라지지 않고 "공식 안내 없음"(흐린 글)으로 남는다. 출처는 한국관광공사 TourAPI(공공누리 제1유형).
+ */
+export function PlaceInfoList({ place }: { place: Place }) {
+  const info = placeInfo(place.id);
+  const facts = placeFacts(place);
+  const officialUrl = Object.values(info.official ?? {})[0];
+  const byArea = facts.some((fact) => fact.basis === "area");
+  const byNear = facts.some((fact) => fact.basis === "near");
+  return (
+    <section className="pl-info" aria-label={`${place.name} 안내`}>
+      <dl>
+        {facts.map((fact) => (
+          <div key={fact.key} data-key={fact.key} data-empty={fact.empty || undefined} data-basis={fact.basis}>
+            <dt>{fact.label}</dt>
+            <dd title={fact.value}>{fact.value}</dd>
+          </div>
+        ))}
+      </dl>
+      {/* 칸마다 어디서 온 값인지: TourAPI · 관리 기관 공식 안내 · 행정동 경계(일대) · 공공 표준데이터(가까운 곳) */}
+      <p className="pl-info-src">
+        {info.found
+          ? <>안내 출처 <A href={PLACE_INFO_CREDIT.url}>{PLACE_INFO_CREDIT.text}</A> · {PLACE_INFO_CREDIT.license}{info.homepage && <> · <A href={info.homepage}>공식 누리집<IconExternal size={12} /></A></>}</>
+          : officialUrl ? null : <>공식 안내 없음 · 가기 전 현장 확인</>}
+        {officialUrl && <>{info.found ? " · " : "안내 출처 "}<A href={officialUrl}>관리 기관 공식 안내<IconExternal size={12} /></A></>}
+        {byArea && <> · 주소 일대: {PLACE_AREA_CREDIT}</>}
+        {byNear && <> · 가까운 곳: {PLACE_FACILITY_CREDIT}</>}
+      </p>
+    </section>
+  );
+}
+
 export function PlaceDetail({ place, km, onClose, variant, onFitCourse, onBig }: { place: Place; km: number | null; onClose: () => void; variant: "panel" | "sheet" | "inline"; onFitCourse?: () => void; onBig?: () => void }) {
   const slug = sidoByName(place.sido)?.slug;
   const titleId = `pl-detail-${variant}`;
@@ -81,7 +115,7 @@ export function PlaceDetail({ place, km, onClose, variant, onFitCourse, onBig }:
         <PlaceGallery place={place} />
         <CourseLine place={place} />
         <PlaceScore place={place} />
-        {place.hours && <p className="pl-soon"><b>개방 시간</b>{place.hours}</p>}
+        <PlaceInfoList place={place} />
         <p className="pl-soon"><b>후기</b>아직 없음 · 로봄 앱에서 달린 러너만 작성</p>
         <div className="pl-inline-actions">
           {route}
@@ -106,15 +140,14 @@ export function PlaceDetail({ place, km, onClose, variant, onFitCourse, onBig }:
         <PlaceGallery place={place} />
         <PlaceScore place={place} />
         {/* 종류·지역·내 동네 거리는 맨 윗줄에 이미 있어 여기서 되풀이하지 않는다(실내 기간이 있을 때만 종류 칸). 칸이 낮은 화면에서도 칸 안에 다 보이게. */}
-        {(place.course || place.indoorSeason || place.fee || place.hours || place.sharedRoad) && (
+        {(place.course || place.indoorSeason || place.sharedRoad) && (
           <dl className="pl-facts">
             {place.course && <div><dt>코스</dt><dd>{place.course}</dd></div>}
             {place.indoorSeason && <div><dt>종류</dt><dd>{place.kind} · 실내 {formatFullDay(place.indoorSeason.from)}~{formatFullDay(place.indoorSeason.to)}</dd></div>}
-            {place.fee && <div><dt>요금</dt><dd>{place.fee}</dd></div>}
-            {place.hours && <div><dt>개방 시간</dt><dd>{place.hours}</dd></div>}
             {place.sharedRoad && <div><dt>조심</dt><dd className="pl-warn">차와 같이 쓰는 길</dd></div>}
           </dl>
         )}
+        <PlaceInfoList place={place} />
         <section className="pl-reviews" aria-label="후기">
           <h3>후기</h3>
           <p className="pl-soon"><b>아직 없음</b>로봄 앱에서 이곳을 달린 러너만 작성 · 지어낸 별점 없음</p>

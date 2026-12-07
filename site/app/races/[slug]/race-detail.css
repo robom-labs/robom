@@ -85,11 +85,6 @@
 .rd-facts > div[data-empty] .rd-facts-ic { background: #f3f0ed; color: #8794a6; }
 .rd-facts dd { grid-column: 2; margin-top: 4px; font-size: 16.5px; font-weight: 900; letter-spacing: -.025em; line-height: 1.4; overflow-wrap: break-word; }
 .rd-facts dd small { display: block; margin-top: 2px; color: var(--sub); font-size: 12.5px; font-weight: 700; letter-spacing: 0; }
-.rd-facts-sparse { display: flex; align-items: center; gap: 14px; padding: 18px 22px; }
-.rd-facts-sparse p { flex: 1; display: grid; gap: 3px; min-width: 0; }
-.rd-facts-sparse b { font-size: 16px; font-weight: 900; letter-spacing: -.02em; }
-.rd-facts-sparse small { color: var(--sub); font-size: 13px; font-weight: 700; }
-.rd-facts-sparse .rd-facts-ic { grid-row: auto; flex: none; background: #f3f0ed; color: #4d5b6f; }
 
 /* ── 코스 ── */
 .rd-course-map { position: relative; border-radius: 18px; background: #f6f3ef; overflow: hidden; }
@@ -178,8 +173,9 @@
 
 /* ── 페이스 계산기 ── */
 .rd-pace { display: grid; gap: 14px; }
-.rd-pace-seg { width: 100%; overflow-x: auto; }
-.rd-pace-seg button { flex: 1; }
+/* 종목이 많아도(거제100K 6종목) 가로로 넘치지 않게 — 어느 폭에서나 칸을 나눠 줄을 바꾼다 */
+.rd-pace-seg { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); width: 100%; overflow: visible; }
+.rd-pace-seg button { justify-content: center; min-width: 0; padding: 0 10px; white-space: nowrap; }
 .rd-pace-presets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .rd-pace-chip { min-height: 44px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); color: var(--navy); font-size: 19px; cursor: pointer; }
 .rd-pace-chip:hover { background: var(--hover); }
@@ -243,7 +239,7 @@
 .rd-alert-foot small { margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: #fff; font-size: 12px; font-weight: 800; }
 .rd-alert-pm { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; color: var(--coral-ink); font-weight: 900; }
 .rd-join-link { display: flex; align-items: center; gap: 10px; min-height: 52px; margin-top: 12px; padding: 0 14px; border-radius: 14px; box-shadow: inset 0 0 0 1.5px var(--line-2); font-size: 14px; }
-.rd-join-link b { font-weight: 900; }
+.rd-join-link b { font-weight: 900; word-break: keep-all; white-space: nowrap; }
 .rd-join-link span { flex: 1; min-width: 0; overflow-wrap: anywhere; color: var(--sub); font-size: 12.5px; font-weight: 700; }
 .rd-join-link:hover { background: var(--hover); }
 
@@ -353,10 +349,7 @@
   .rd-facts > div:nth-child(2n) { border-left: 1px solid var(--line-soft); }
   .rd-facts-ic { display: none; }
   .rd-facts dd { grid-column: 1; font-size: 15.5px; }
-  .rd-facts-sparse { flex-wrap: wrap; padding: 16px; }
-  .rd-facts-sparse .rd-facts-ic { display: inline-flex; }
-  .rd-facts-sparse .ui-btn { width: 100%; }
-  .rd-card-pad { padding: 18px 18px 0; }
+        .rd-card-pad { padding: 18px 18px 0; }
   .rd-start-map > .rdm { height: 240px; }
   .rd-course-actions .ui-btn { flex: 1 1 100%; }
   .rd-wx-grid { gap: 4px; }
@@ -407,10 +400,18 @@
 @media (max-width: 767px) {
   .rd-hero-side { grid-auto-flow: row; }
   .rd-hero h1 { font-size: 22px; }
-  /* 종목이 많으면 페이스 종목 고르기를 두 줄로(가로로 숨지 않게) */
-  .rd-pace-seg { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); overflow: visible; }
-  .rd-pace-seg button { justify-content: center; padding: 0 10px; }
   .rd-wx-rain { height: 38px; border-radius: 8px; }
   .rd-wx-rain b { font-size: 13.5px; }
 }
 .rd-part, .rd-source .rd-source-warn { white-space: nowrap; }
+
+/* 날씨 칸(날짜 발표 전): 후기 빈 칸과 같은 결의 안내 카드. 모든 대회에 같은 칸이 있고, 날짜를 모를 때만 이 모양. */
+.rd-wx-empty { display: flex; align-items: center; gap: 14px; padding: 18px; border-radius: 18px; background: #faf7f4; }
+.rd-wx-empty p { flex: 1; display: grid; gap: 3px; min-width: 0; }
+.rd-wx-empty b { font-size: 16px; font-weight: 900; letter-spacing: -.02em; word-break: keep-all; }
+.rd-wx-empty small { color: var(--sub); font-size: 13px; font-weight: 500; }
+.rd-wx-empty-ic { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 46px; height: 46px; border-radius: 50%; background: #eaf2fb; color: #2f5f93; }
+@media (max-width: 520px) { .rd-wx-empty { flex-wrap: wrap; } .rd-wx-empty p { flex-basis: calc(100% - 60px); } .rd-wx-empty .ui-btn { margin-left: 60px; } }
+/* 모르는 칸(주최 공개 전 · 접수 페이지 공개 전)은 흐린 글로 같은 자리에 */
+.rd-hero-org [data-empty] { color: #9fb0c6; }
+.rd-join-link[data-empty] b { color: var(--sub); }

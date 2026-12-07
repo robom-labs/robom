@@ -107,3 +107,16 @@ console.log(`data/races.json · ${races.length}개 · 자료 기준일 ${asOf} �
 // 브라우저가 가볍게 읽는 곁가지 파일: 기준일(서버 렌더의 '오늘')과 찾기용 목록.
 await writeFile(new URL("../data/races-meta.json", import.meta.url), `${JSON.stringify({ asOf, count: races.length })}\n`);
 await writeFile(new URL("../data/races-search.json", import.meta.url), `${JSON.stringify(races.map((race) => [race.id, race.name, race.sido, race.city, race.date]))}\n`);
+
+// 자료 고르기(2026-12-07): 새로 들어온 대회도 다른 대회와 같은 칸을 갖게 — 날짜(올해·작년)를 아는데 지난 5년 날씨가 없는 대회를 알려 준다.
+// 날씨는 race-factory/detail/past_weather.py 가 만든다(기상청 ASOS · 열쇠는 환경 변수). tests/data-coverage.test.mjs 가 빠진 것을 실패로 본다.
+{
+  const weather = JSON.parse(await readFile(new URL("../data/race-weather.json", import.meta.url), "utf8")).races;
+  const noWeather = races.filter((race) => (race.date || race.prevDate) && !weather[race.id]).map((race) => race.id);
+  if (noWeather.length) {
+    console.warn(`지난 날씨가 없는 대회 ${noWeather.length}개: ${noWeather.join(", ")}`);
+    console.warn("  → set -a; . <kma.env>; set +a; python3 -I <race-factory>/detail/past_weather.py --races site/data/races.json --out site/data/race-weather.json");
+  }
+  const noOrganizer = races.filter((race) => !race.organizer).length;
+  console.log(`칸 점검: 주최 없음 ${noOrganizer}개 · 날씨 없음 ${noWeather.length}개 (자세히: node scripts/data-coverage.mjs)`);
+}
