@@ -2,6 +2,8 @@
 // - 장소(/places/, 휠 바로 확대): 휠로 배율이 바뀜(커서 자리 중심), 끌면 옮겨짐, 두 번 눌러 확대, +/− 단추, 키보드 +/−·화살표,
 //   배율별 보기(시·도 동그라미 → 묶음 → 핀), 목록이 "지도 안 n곳"으로 따라 바뀜, 주소에 자리 저장 → 새로고침해도 같은 자리,
 //   종류 칩 7개(칩 그림 = 핀 그림), "지도에 더 보기" 층·지도 모양 단추가 눌림(멀리서 누른 층은 그 배율까지 당김).
+// - 코스 선: 선이 있는 장소를 고르면 선이 그려지고(15배율~ 출발, 17배율~ 1km 표시), 지도 출처 줄에 "코스 © OpenStreetMap 기여자",
+//   고른 장소 칸에 "코스 4.5km · 한 바퀴". 그린 지도로 늘 보고, 열쇠를 넣은 빌드면 가짜 네이버 지도(e2e-naver-stub.mjs)로 네이버 쪽 길도 본다.
 // - 첫 화면(/) 장소 지도(긴 쪽 안의 작은 지도, 휠 양보): 그냥 휠은 쪽이 스크롤되고 안내가 뜸, ⌘/Ctrl+휠은 확대, 지도를 누른 뒤에는 휠로 확대.
 // 먼저 `npm run build && node scripts/prerender-static.mjs` 가 돌아 있어야 한다(`npm run test:e2e` 가 함께 돌린다).
 import assert from "node:assert/strict";
@@ -12,6 +14,7 @@ import { chromium, webkit } from "playwright";
 import { startStaticServer } from "./serve-static.mjs";
 import { stubKmaWeather } from "./e2e-weather-stub.mjs";
 import { pinPreviewDay } from "./e2e-preview-day.mjs";
+import { fakeNaverDrawn, stubNaverMaps } from "./e2e-naver-stub.mjs";
 
 const browserName = process.env.BROWSER === "webkit" ? "webkit" : "chromium";
 const browserType = browserName === "webkit" ? webkit : chromium;
@@ -41,13 +44,30 @@ async function zoomChanged(page, before, scope = ".pl-map", dir = 1) {
   return zoomOf(page, scope);
 }
 
+// 코스 선 시험 장소: 일산호수공원(한 바퀴 4.5km).
+const COURSE_ID = "ilsan-lake";
+const courseData = JSON.parse(await readFile(new URL("../data/places-courses.json", import.meta.url), "utf8")).courses[COURSE_ID];
+const coursePlace = JSON.parse(await readFile(new URL("../data/places.json", import.meta.url), "utf8")).places.find((place) => place.id === COURSE_ID);
+const courseLabel = `코스 ${courseData.km.toFixed(1)}km · 한 바퀴`;
+/** 코스 선이 있는 장소 근처(배율 16)를 열고 목록에서 그 장소를 고른다. */
+async function pickCoursePlace(page) {
+  await open(page, `/places/?c=${coursePlace.lat},${coursePlace.lng}&z=16`);
+  await page.waitForSelector(".pl-map .wmap[data-zoom]");
+  const card = page.locator(".pl-card", { hasText: coursePlace.name }).first();
+  await card.click();
+  assert.equal(await card.getAttribute("aria-pressed"), "true", "코스 있는 장소 고름");
+}
+
 const server = externalBase ? null : await startStaticServer({ port });
 await mkdir(outputDir, { recursive: true });
 const browser = await browserType.launch(process.env.PW_EXECUTABLE_PATH ? { executablePath: process.env.PW_EXECUTABLE_PATH } : {});
 pinPreviewDay(browser);
 
-async function withPage(width, height, run) {
+async function withPage(width, height, run, { naver = "off" } = {}) {
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: "reduce" });
+  // 열쇠를 넣은 빌드라도 바깥 네이버 지도는 부르지 않는다: 기본은 빈 스크립트(→ 그린 지도로 돌아감), naver: "fake" 는 가짜 네이버 지도.
+  if (naver === "fake") await stubNaverMaps(context);
+  else await context.route(/oapi\.map\.naver\.com/, (route) => route.fulfill({ status: 200, contentType: "text/javascript", body: "" }));
   await context.route(/open-meteo\.com/, (route) => route.fulfill({ status: 503, body: "" }));
   await stubKmaWeather(context);
   const page = await context.newPage();
@@ -185,6 +205,66 @@ try {
     await page.screenshot({ path: resolve(outputDir, "home-map-1440.png") });
   });
 
+  // ── 코스 선(그린 지도): 고르면 선 · 출발(15~) · 1km(17~) · 지도 출처 줄 · 고른 장소 칸 "코스 4.5km · 한 바퀴" ──
+  let naverBuild = false;
+  await withPage(1440, 900, async (page) => {
+    await pickCoursePlace(page);
+    naverBuild = (await page.locator(".pl-map .wmap-canvas").count()) > 0;
+    assert.equal(await page.locator(".pl-map .wmap").getAttribute("data-engine"), "drawn", "그린 지도");
+    await page.waitForSelector(".pl-map .kmap-line");
+    assert.equal(await page.locator(".pl-map .kmap-line").count(), 1, "고른 장소 선 하나");
+    assert.equal(await page.locator(".pl-map .kmap-start").count(), 1, "15배율~: 출발");
+    assert.equal(await page.locator(".pl-map .kmap-km").count(), 0, "16배율: 1km 표시는 아직");
+    assert.equal(await page.locator(".pl-map .kmap-credit-extra").innerText().then((text) => text.replace(/\s*·\s*$/, "")), "코스 © OpenStreetMap 기여자", "지도 출처 줄에 OSM");
+    assert.ok((await page.locator(".pl-map .kmap-credit").evaluate((node) => parseFloat(getComputedStyle(node).fontSize))) >= 12, "출처 글 12px 이상");
+    assert.equal(await page.locator(".pl-panel .pl-course").innerText(), courseLabel, "고른 장소 칸 코스 줄");
+    // 출처 줄이 고른 장소 칸·축척 막대와 겹치지 않음
+    const overlap = await page.evaluate(() => {
+      const rect = (sel) => document.querySelector(sel)?.getBoundingClientRect();
+      const credit = rect(".pl-map .kmap-credit");
+      const hit = (a, b) => Boolean(a && b) && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+      return { panel: hit(credit, rect(".pl-panel")), scale: hit(credit, rect(".pl-map .mapux-scale")) };
+    });
+    assert.deepEqual(overlap, { panel: false, scale: false }, "출처 줄 겹침 없음");
+    const z = await zoomOf(page);
+    await page.locator('.pl-map .mapux-btn[aria-label="확대"]').click();
+    await zoomChanged(page, z);
+    await page.waitForFunction(() => document.querySelectorAll(".pl-map .kmap-km").length > 0);
+    assert.equal(await page.locator(".pl-map .kmap-km").count(), Math.floor(courseData.km), "17배율~: 1km 표시");
+    await page.screenshot({ path: resolve(outputDir, "places-course-drawn-1440.png") });
+    // 고른 것을 풀면 선·OSM 출처도 사라짐(코스 선 층은 꺼져 있음)
+    await page.locator(".pl-panel-close").click();
+    await page.waitForFunction(() => !document.querySelector(".pl-map .kmap-line"));
+    assert.equal(await page.locator(".pl-map .kmap-credit-extra").count(), 0, "선이 없으면 OSM 출처도 없음");
+  });
+
+  // ── 코스 선(네이버 지도): 열쇠를 넣은 빌드에서만 — 가짜 네이버 지도에 선·출발·1km·출처 띠 ──
+  if (naverBuild) {
+    await withPage(1440, 900, async (page) => {
+      await pickCoursePlace(page);
+      await page.waitForSelector('.pl-map .wmap[data-engine="naver"][data-zoom]');
+      await page.waitForFunction(() => (window.__fakeNaver?.polylines ?? []).some((line) => line.map && line.o.strokeColor !== "#ffffff"));
+      const drawn = await fakeNaverDrawn(page);
+      assert.equal(drawn.lines.length, 1, "네이버: 고른 장소 선 하나");
+      assert.deepEqual(drawn.lines[0].path, courseData.path, "네이버: 선 = 자료의 길");
+      assert.equal(drawn.starts, 1, "네이버: 출발");
+      assert.equal(await page.locator(".pl-map .wmap-credit").innerText(), "코스 © OpenStreetMap 기여자", "네이버: 출처 띠");
+      assert.equal(await page.locator(".pl-panel .pl-course").innerText(), courseLabel, "네이버: 고른 장소 칸 코스 줄");
+      const hit = await page.evaluate(() => {
+        const a = document.querySelector(".pl-map .wmap-credit")?.getBoundingClientRect();
+        return [".pl-panel", ".pl-map .mapux-scale"].some((sel) => { const b = document.querySelector(sel)?.getBoundingClientRect(); return Boolean(a && b) && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom; });
+      });
+      assert.equal(hit, false, "네이버: 출처 띠 겹침 없음");
+      await page.locator('.pl-map .mapux-btn[aria-label="확대"]').click();
+      await page.waitForFunction(() => Number(document.querySelector(".pl-map .wmap")?.getAttribute("data-zoom")) >= 17);
+      await page.waitForFunction(() => window.__fakeNaver.markers.some((marker) => marker.map && (marker.o.icon?.content ?? "").includes("wmap-km")));
+      assert.equal((await fakeNaverDrawn(page)).ticks, Math.floor(courseData.km), "네이버 17배율~: 1km 표시");
+      await page.locator(".pl-panel-close").click();
+      await page.waitForFunction(() => !document.querySelector(".pl-map .wmap-credit"));
+      assert.equal((await fakeNaverDrawn(page)).lines.length, 0, "네이버: 고른 것을 풀면 선 사라짐");
+    }, { naver: "fake" });
+  }
+
   // ── 휴대폰: 깨지지 않음(가로 넘침 없음, 단추 보임) ──
   await withPage(390, 844, async (page) => {
     await open(page, "/places/");
@@ -192,8 +272,13 @@ try {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true, "390 가로 넘침");
     assert.equal(await page.locator('.pl-map .mapux-btn[aria-label="확대"]').isVisible(), true, "390 확대 단추");
     assert.equal(await page.locator(".mapux-layers-toggle").isVisible(), true, "390 지도에 더 보기");
+    // 코스 있는 장소를 고르면 카드 안에 "코스 4.5km · 한 바퀴", 지도에 선
+    await pickCoursePlace(page);
+    assert.equal(await page.locator(".pl-inline .pl-course").innerText(), courseLabel, "390 카드 안 코스 줄");
+    await page.waitForSelector(".pl-map .kmap-line");
+    assert.match(await page.locator("#map-credit").innerText(), /코스 © OpenStreetMap 기여자/, "390 목록 아래 지도 출처에 OSM");
   });
-  console.log("e2e-page-map: 장소 지도(휠·끌기·두 번·단추·키보드·배율별·목록·주소·층) · 첫 화면 지도(휠 양보·Ctrl+휠·누른 뒤) 통과");
+  console.log(`e2e-page-map: 장소 지도(휠·끌기·두 번·단추·키보드·배율별·목록·주소·층) · 코스 선(그린 지도${naverBuild ? " · 가짜 네이버 지도" : ""}) · 첫 화면 지도(휠 양보·Ctrl+휠·누른 뒤) 통과`);
 } finally {
   await browser.close();
   server?.close();
