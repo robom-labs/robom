@@ -2,6 +2,7 @@
 // 설정 › 계정 › 닉네임 바꾸기(MASTER_PLAN §15-24, 보드 PcSettings 계정). 가입과 같은 "중복 확인" 버튼·같은 규칙.
 // 바꾸기는 30일에 1번, 예전 닉네임은 30일 동안 다른 분이 못 씀(서버 change_nickname · get_nickname_status).
 // 회원 = 서버, 손님(미리 보기) = 예시 러너 피리 + 작은 목록 흉내(저장 안 함).
+// "바꾸기"는 쓸 수 있는 닉네임을 확인했을 때만 코랄(바꾼 것이 없으면 설정 화면 코랄 0개, §3-2).
 import { useCallback, useEffect, useState } from "react";
 import { NicknameField, useNicknameCheck } from "@/components/auth/NicknameField";
 import { toast } from "@/components/ui";
@@ -87,7 +88,7 @@ export function NicknameChange({ current, member }: { current: string; member: b
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>
           <span>{rule}</span>
         </p>
-        <button type="button" className="ui-btn ui-btn--primary ui-btn--sm" disabled={!canSave} onClick={() => void save()}>{saving ? "바꾸는 중" : "바꾸기"}</button>
+        <button type="button" className={`ui-btn ${canSave ? "ui-btn--primary" : "ui-btn--secondary"} ui-btn--sm`} disabled={!canSave} onClick={() => void save()}>{saving ? "바꾸는 중" : "바꾸기"}</button>
       </div>
     </li>
   );
