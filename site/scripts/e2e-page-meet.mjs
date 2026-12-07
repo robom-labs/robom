@@ -26,10 +26,11 @@ async function axe(page, name) {
   const violations = await page.evaluate(async () => (await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa"] } })).violations.map(({ id, nodes }) => ({ id, targets: nodes.slice(0, 5).map((node) => node.target) })));
   assert.deepEqual(violations, [], `${name} 접근성 위반: ${JSON.stringify(violations)}`);
 }
-async function open(page, path) {
+// ready: 붙었는지(hydration) 볼 단추. 만 19세 잠김 화면은 본문에 단추가 없어 윗줄 단추로 본다.
+async function open(page, path, { ready = "main button" } = {}) {
   const response = await page.goto(`${baseUrl}${path}`, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')].every((link) => link.sheet));
-  await page.waitForFunction(() => { const button = document.querySelector("main button"); return Boolean(button) && Object.keys(button).some((key) => key.startsWith("__react")); });
+  await page.waitForFunction((selector) => { const button = document.querySelector(selector); return Boolean(button) && Object.keys(button).some((key) => key.startsWith("__react")); }, ready);
   return response;
 }
 const visiblePrimaries = (page) => page.evaluate(() => [...document.querySelectorAll(".ui-btn--primary")].filter((el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden").map((el) => el.textContent.trim()));
@@ -164,7 +165,7 @@ try {
         assert.equal(await page.locator("#mc-input").count(), 0, `${width}: 제재 중 입력 막힘`);
         assert.match(await page.locator(".mc-compose .mt-sanction").innerText(), /글쓰기 3일 정지/);
         assert.equal(await page.locator('.mc-left-head button:has-text("크루방 만들기")').isDisabled(), true);
-        await open(page, "/meet/chat/?state=teen");
+        await open(page, "/meet/chat/?state=teen", { ready: "header button" });
         await page.waitForSelector(".mt-lock h2");
         assert.equal(await page.locator(".mt-lock h2").innerText(), "만 19세부터");
         if (width === 1440) await axe(page, "톡방 잠김 1440");
