@@ -63,6 +63,33 @@ try {
 } catch {
   fail("weather-data/kma/index.json 없음", null);
 }
+// 중기예보(4~10일 비 확률)는 경고만 — 없으면 대회 상세가 "대회 3일 전부터"로 물러난다(사이트는 정상).
+try {
+  const mid = (await readdir(join(root, "weather-data", "kma-mid"))).filter((name) => name.endsWith(".json"));
+  if (mid.length < 10) console.log(`::warning::기상청 중기예보 파일 ${mid.length}/10개`);
+} catch {
+  console.log("::warning::weather-data/kma-mid 없음 — 4~10일 비 확률이 안 보임");
+}
+
+// 검색 파일과 숨길 쪽: robots.txt·sitemap.xml 이 robom.kr 을 가리키고, 운영자·가민 돌아오는 쪽은 noindex.
+async function readText(...parts) {
+  try {
+    return await readFile(join(root, ...parts), "utf8");
+  } catch {
+    return null;
+  }
+}
+const robots = await readText("robots.txt");
+if (!robots || !robots.includes("Sitemap: https://robom.kr/sitemap.xml")) fail("robots.txt 없음·사이트맵 줄 없음", null);
+const sitemap = await readText("sitemap.xml");
+if (!sitemap || !sitemap.includes("<loc>https://robom.kr/</loc>")) fail("sitemap.xml 없음·robom.kr 주소 아님", null);
+else if (/<loc>https:\/\/robom\.kr\/(?:admin|connect)\//.test(sitemap)) fail("sitemap.xml 에 숨길 쪽(admin·connect)", null);
+for (const hidden of [["admin"], ["connect", "garmin", "callback"]]) {
+  const html = await readText(...hidden, "index.html");
+  if (!html) fail(`${hidden.join("/")}/index.html 없음`, null);
+  else if (!/<meta name="robots" content="noindex, ?nofollow"/.test(html)) fail(`${hidden.join("/")}/ 에 noindex 없음`, null);
+}
+if (!(await readText("404.html"))) fail("404.html 없음", null);
 
 if (failures.length) {
   console.error(`check-dist-secrets: ${files}개 파일 · 문제 ${failures.length}개`);

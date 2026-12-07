@@ -91,10 +91,14 @@ jobs:
           NEXT_PUBLIC_NAVER_MAP_KEY_ID: ${{ vars.NEXT_PUBLIC_NAVER_MAP_KEY_ID }}
           # 네이버 로그인은 Supabase custom:naver 와 네이버 검수가 끝나기 전까지 0(버튼 숨김). 변수가 없으면 0.
           NEXT_PUBLIC_AUTH_NAVER: ${{ vars.NEXT_PUBLIC_AUTH_NAVER || '0' }}
+          # 가민 공개 Client ID — 가민 개발자 승인 뒤에만 저장소 변수로 넣는다. 없으면 화면은 "가민 승인 대기"(CONNECT_NOTES).
+          # Client Secret 은 여기에 두지 않는다(Supabase Edge Function 환경 변수만).
+          NEXT_PUBLIC_GARMIN_CLIENT_ID: ${{ vars.NEXT_PUBLIC_GARMIN_CLIENT_ID || '' }}
         run: NEXT_PUBLIC_BUILD_SHA=${GITHUB_SHA} npm run build
       - name: GitHub Pages 정적 프리렌더
         run: GITHUB_SHA=${GITHUB_SHA} node scripts/prerender-static.mjs
-      - name: 기상청 단기예보 받기(빌드 때, 열쇠는 이 단계에만)
+      # 단기예보(0~3일, 격자마다 → weather-data/kma/)와 중기예보(4~10일 비 확률, 구역 10개 → weather-data/kma-mid/)를 같은 열쇠로 함께 받는다.
+      - name: 기상청 단기·중기예보 받기(빌드 때, 열쇠는 이 단계에만)
         env:
           DATA_GO_KR_SERVICE_KEY: ${{ secrets.DATA_GO_KR_SERVICE_KEY }}
           KMA_OUT_DIR: dist/static/weather-data/kma
@@ -193,7 +197,7 @@ jobs:
             grep -q "DNS:robom.kr" <<<"${CERTIFICATE}" || ok=false
 
             # 새 사이트 쪽과 검색·광고 확인 파일.
-            for path in races/ "races/${FIRST_RACE_ID}/" places/ places/busan/ premium/ help/ refund/ account/delete/ login/ today/ log/ plan/ train/ meet/ meet/chat/ me/ settings/ privacy/ terms/ terms/location/ licenses/ auth/callback/ welcome/terms/ robots.txt; do
+            for path in races/ "races/${FIRST_RACE_ID}/" places/ places/busan/ premium/ help/ refund/ account/delete/ login/ today/ log/ plan/ train/ meet/ meet/chat/ me/ settings/ privacy/ terms/ terms/location/ licenses/ auth/callback/ welcome/terms/ places/photo-credits/ connect/garmin/callback/ admin/ robots.txt; do
               PAGE_STATUS="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 25 "${BASE}${path}" || true)"
               test "${PAGE_STATUS}" = "200" || ok=false
             done
@@ -207,6 +211,8 @@ jobs:
             fi
             KMA_INDEX="$(curl -fsS --max-time 25 "${BASE}weather-data/kma/index.json" || true)"
             node -e 'const d=JSON.parse(process.argv[1]||"{}"); if(!(d.grids>0) || !(Date.now()-d.generatedAt < 4*3600e3)) process.exit(1)' "${KMA_INDEX}" || ok=false
+            # 중기예보(서울·인천·경기 11B00000)는 경고만: 없으면 대회 상세 4~10일 칸이 "대회 3일 전부터"로 물러난다(사이트는 정상).
+            curl -fsS --max-time 25 "${BASE}weather-data/kma-mid/11B00000.json" | grep -q '"provider":"kma-mid"' || echo "::warning::기상청 중기예보 파일(kma-mid) 없음 — 4~10일 비 확률이 안 보임"
             grep -q "<loc>https://robom.kr/races/</loc>" <<<"${SITEMAP}" || ok=false
             grep -q "<loc>https://robom.kr/races/${FIRST_RACE_ID}/</loc>" <<<"${SITEMAP}" || ok=false
 
