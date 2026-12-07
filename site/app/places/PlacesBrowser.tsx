@@ -242,9 +242,13 @@ export function PlacesBrowser() {
                           <span className="pl-card-meta">
                             <KindLabel kind={place.kind} />
                             <span>{placeArea(place)}</span>
-                            {place.course && <span>{place.course}</span>}
-                            <PlaceCardExtras place={place} />
                           </span>
+                          {(place.course || place.fee || place.sharedRoad || place.checkedAt) && (
+                            <span className="pl-card-meta pl-card-more">
+                              {place.course && <span>{place.course}</span>}
+                              <PlaceCardExtras place={place} />
+                            </span>
+                          )}
                         </span>
                         {chosen && <span className="pl-km"><b className="num">{kmText(km)}</b>km</span>}
                       </button>

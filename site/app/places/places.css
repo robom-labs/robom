@@ -243,8 +243,16 @@ main.sh-page--bleed:has(> .pl) { padding: 0; }
 @media (min-width: 768px) and (max-width: 1199px) {
   .pl-panel[data-variant="sheet"] .pl-gal-frame { aspect-ratio: auto; height: clamp(150px, 24vh, 210px); }
 }
-@media (max-width: 767px) {
-  .pl-thumb { width: 72px; height: 72px; border-radius: 12px; }
+/* 목록 칸이 좁은 폭(768–1199 는 320px 칸, 휴대폰은 화면 폭): 사진 옆에 이름을 두면 짧은 이름도 두 줄로 꺾인다(§3-2).
+   → 이름은 맨 윗줄 전체 폭, 그 아래에 작은 사진(왼쪽 72px) + 종류·지역, 긴 줄(코스·요금·기준일)은 맨 아래 전체 폭. */
+@media (max-width: 1199px) {
+  .pl-card { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; grid-template-areas: "name name km" "thumb meta km" "more more more"; align-items: center; gap: 8px 12px; }
+  .pl-card-main { display: contents; }
+  .pl-card-name { grid-area: name; }
+  .pl-card-meta { grid-area: meta; }
+  .pl-card-more { grid-area: more; }
+  .pl-card .pl-thumb { grid-area: thumb; width: 72px; height: 72px; border-radius: 12px; }
+  .pl-card .pl-km { grid-area: km; align-self: start; }
 }
 
 /* ── /places/photo-credits/ 장소 사진 출처 ── */
