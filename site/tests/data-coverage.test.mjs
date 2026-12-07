@@ -49,7 +49,7 @@ test("대회: 날짜(올해든 작년이든)를 아는 대회는 모두 지난 5
   for (const id of Object.keys(weather)) assert.ok(races.some((race) => race.id === id), `${id}: 없는 대회의 날씨`);
 });
 
-test("장소: 모든 장소에 장소 안내 줄이 있다(found:true = TourAPI 값 · found:false = 공식 안내 없음)", () => {
+test("장소: 모든 장소에 장소 안내 줄이 있다(found:true = TourAPI 값 · found:false = TourAPI 밖: 관리 기관 안내·일대만)", () => {
   assert.equal(placeInfo.license, "공공누리 제1유형");
   assert.match(placeInfo.source, /한국관광공사/);
   assert.match(placeInfo.asOf, DAY);
@@ -66,8 +66,54 @@ test("장소: 모든 장소에 장소 안내 줄이 있다(found:true = TourAPI 
       assert.ok(info.address, `${place.id}: 찾은 곳은 주소가 있다`);
       if (info.homepage) assert.match(info.homepage, /^https?:\/\/[A-Za-z0-9.:-]+(\/\S*)?$/, `${place.id}: 누리집 주소`);
       for (const value of Object.values(info)) if (typeof value === "string") assert.doesNotMatch(value, /<[a-z/]|&nbsp;/i, `${place.id}: 태그 없는 글`);
-    } else assert.deepEqual(Object.keys(info).sort(), ["checked", "found"], `${place.id}: 못 찾은 곳은 표시만`);
+    } else {
+      // TourAPI 에 없는 곳: 관리 기관 공식 안내로 넣은 칸(근거 주소 있는 것)과 일대·가까운 곳만.
+      const extra = Object.keys(info).filter((key) => !["checked", "found", "area", "official", "nearToilet", "nearParking"].includes(key));
+      for (const key of extra) assert.ok(info.official?.[key], `${place.id}.${key}: TourAPI 밖 값은 공식 안내 근거 주소가 있다`);
+    }
+    for (const [key, url] of Object.entries(info.official ?? {})) {
+      assert.ok(isFilled(info[key]), `${place.id}.${key}: 근거만 있고 값 없음`);
+      assert.match(url, /^https?:\/\/\S+$/, `${place.id}.${key}: 근거 주소`);
+    }
+    assert.ok(typeof info.area === "string" && info.area.startsWith(place.sido), `${place.id}: 행정동 일대 → node scripts/fill-place-info.mjs --boundary <행정동 경계>`);
+    for (const key of ["nearToilet", "nearParking"]) if (info[key]) {
+      assert.ok(info[key].name && info[key].meters > 0 && info[key].meters <= 1000, `${place.id}.${key}: 1km 안 이름·거리`);
+    }
   }
+});
+
+test("장소: 관리 기관 공식 안내 줄은 모두 근거 주소·확인한 날이 있다", async () => {
+  const rows = JSON.parse(await readFile(new URL("../data/corrections/place-info-official.json", import.meta.url), "utf8"));
+  const ids = new Set(places.map((place) => place.id));
+  for (const row of rows) {
+    assert.ok(ids.has(row.id), `${row.id}: 없는 장소`);
+    assert.ok(["address", "hours", "closed", "fee", "parking", "toilet", "tel"].includes(row.field), `${row.id}.${row.field}`);
+    assert.ok(isFilled(row.value), `${row.id}.${row.field}: 값`);
+    assert.match(row.source_url, /^https?:\/\/\S+$/, `${row.id}.${row.field}: 근거 주소`);
+    assert.match(row.checked, DAY, `${row.id}.${row.field}: 확인한 날`);
+    assert.doesNotMatch(row.source_url, /naver\.|kakao\.|google\.|namu\.wiki|blog\./, `${row.id}.${row.field}: 공식 쪽 근거만`);
+  }
+});
+
+test("장소 안내 칸: 일대·가까운 곳 손질", async () => {
+  const { areaLabel, nearestOf, parseCsv, facilityPoints, applyOfficial, inGeometry } = await import("../scripts/fill-place-info.mjs");
+  assert.equal(areaLabel({ sido: "경기", city: "성남시" }, { adm_nm: "경기도 성남시분당구 수내1동", sggnm: "성남시분당구" }), "경기 성남시 분당구 수내1동");
+  assert.equal(areaLabel({ sido: "인천", city: "서해구" }, { adm_nm: "인천광역시 서구 청라2동", sggnm: "서구" }), "인천 서해구 청라2동");
+  assert.equal(areaLabel({ sido: "세종", city: "세종시" }, { adm_nm: "세종특별자치시 보람동", sggnm: "세종시" }), "세종 보람동");
+  const square = { type: "Polygon", coordinates: [[[0, 0], [2, 0], [2, 2], [0, 2], [0, 0]], [[0.5, 0.5], [1, 0.5], [1, 1], [0.5, 1], [0.5, 0.5]]] };
+  assert.equal(inGeometry(1.5, 1.5, square), true);
+  assert.equal(inGeometry(0.7, 0.7, square), false, "구멍 안은 밖");
+  const csv = "\uFEFF화장실명,소재지도로명주소,WGS84위도,WGS84경도\n\"여의나루역, 공중화장실\",서울,37.5271,126.9326\n먼 화장실,서울,37.60,126.93\n";
+  const toilets = facilityPoints(parseCsv(csv), "toilet");
+  assert.equal(toilets.length, 2);
+  assert.deepEqual(nearestOf(toilets, 37.5285, 126.933), { name: "여의나루역, 공중화장실", meters: 160 });
+  assert.equal(nearestOf(toilets, 37.70, 126.93), null, "1km 밖은 비움");
+  const api = facilityPoints([{ prkplceNm: "여의나루 공영주차장", latitude: "37.527", longitude: "126.932" }], "parking");
+  assert.equal(api[0].name, "여의나루 공영주차장");
+  const tour = { found: true, hours: "상시 개방", checked: "2026-12-07" };
+  const rows = [{ id: "x", field: "hours", value: "06:00~22:00", source_url: "https://a.go.kr" }, { id: "x", field: "fee", value: "무료", source_url: "https://a.go.kr" }];
+  assert.deepEqual(applyOfficial(tour, rows), { found: true, hours: "상시 개방", fee: "무료", official: { fee: "https://a.go.kr" }, checked: "2026-12-07" }, "TourAPI 값이 먼저");
+  assert.deepEqual(applyOfficial({ found: false, fee: "무료", official: { fee: "https://a.go.kr" }, checked: "2026-12-07" }, []), { found: false, checked: "2026-12-07" }, "근거 줄을 빼면 값도 빠진다");
 });
 
 test("장소: 안내 7줄이 모든 장소에 같은 차례로 나온다(없으면 '공식 안내 없음')", async () => {
@@ -99,21 +145,28 @@ test("훈련법: 모든 훈련법에 설명·이런 분께·길이가 있다", a
   for (const item of WORKOUT_LIBRARY) for (const field of ["name", "desc", "who", "minutes", "min", "max", "shape"]) assert.ok(isFilled(item[field]), `${item.id}.${field}`);
 });
 
-// 채운 비율 바닥(2026-12-07 채운 뒤 값에서 내림). 비율이 이 밑으로 내려가면 = 새 항목에 칸을 안 채운 것.
+// 채운 비율 바닥(2026-12-08 두 번째로 채운 뒤 값에서 조금 내림). 비율이 이 밑으로 내려가면 = 새 항목에 칸을 안 채운 것.
 const FLOOR = {
   "races|city": 0.97,
-  "races|organizer": 0.8,
+  "races|organizer": 0.88,
   "races|prevDate": 0.63,
   "races|지난 5년 날씨": 0.97,
   "races (날짜 나온 대회)|startTime": 0.85,
   "races (날짜 나온 대회)|venue": 0.95,
   "races (날짜 나온 대회)|distances": 0.88,
   "races (날짜 나온 대회)|fee": 0.6,
-  "races (날짜 나온 대회)|organizer": 0.9,
+  "races (날짜 나온 대회)|organizer": 0.95,
   "races (날짜 나온 대회)|registrationUrl": 0.7,
   "places|장소 안내 줄(place-info)": 1,
   "places|TourAPI 짝": 0.6,
-  "places|안내 address": 0.6,
+  "places|안내 address": 0.78,
+  "places|안내 hours": 0.68,
+  "places|안내 closed": 0.58,
+  "places|안내 fee": 0.57,
+  "places|안내 parking": 0.64,
+  "places|안내 toilet": 0.48,
+  "places|관리 기관 공식 안내로 채운 장소": 0.2,
+  "places|주소 또는 행정동 일대": 1,
 };
 
 test("채운 비율이 바닥 밑으로 내려가지 않는다", async () => {

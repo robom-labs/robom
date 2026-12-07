@@ -6,7 +6,7 @@ import { IconArrowRight, IconClose, IconExternal, IconPhone, IconRoute } from "@
 import { OverlayButton } from "@/components/shell";
 import { ErrorCard } from "@/components/states/States";
 import { A } from "@/components/ui";
-import { PLACE_INFO_CREDIT, placeFacts, placeInfo } from "@/data/place-info";
+import { PLACE_INFO_CREDIT, PLACE_AREA_CREDIT, PLACE_FACILITY_CREDIT, placeFacts, placeInfo } from "@/data/place-info";
 import { placeCheckedAt, type Place } from "@/data/places";
 import { courseText, placeCourse } from "@/data/places-courses";
 import { sidoByName, type Region } from "@/data/regions";
@@ -73,20 +73,28 @@ function CourseActions({ place, onFitCourse, onBig }: { place: Place; onFitCours
  */
 export function PlaceInfoList({ place }: { place: Place }) {
   const info = placeInfo(place.id);
+  const facts = placeFacts(place);
+  const officialUrl = Object.values(info.official ?? {})[0];
+  const byArea = facts.some((fact) => fact.basis === "area");
+  const byNear = facts.some((fact) => fact.basis === "near");
   return (
     <section className="pl-info" aria-label={`${place.name} 안내`}>
       <dl>
-        {placeFacts(place).map((fact) => (
-          <div key={fact.key} data-key={fact.key} data-empty={fact.empty || undefined}>
+        {facts.map((fact) => (
+          <div key={fact.key} data-key={fact.key} data-empty={fact.empty || undefined} data-basis={fact.basis}>
             <dt>{fact.label}</dt>
             <dd title={fact.value}>{fact.value}</dd>
           </div>
         ))}
       </dl>
+      {/* 칸마다 어디서 온 값인지: TourAPI · 관리 기관 공식 안내 · 행정동 경계(일대) · 공공 표준데이터(가까운 곳) */}
       <p className="pl-info-src">
         {info.found
           ? <>안내 출처 <A href={PLACE_INFO_CREDIT.url}>{PLACE_INFO_CREDIT.text}</A> · {PLACE_INFO_CREDIT.license}{info.homepage && <> · <A href={info.homepage}>공식 누리집<IconExternal size={12} /></A></>}</>
-          : <>공식 안내 없음 · 가기 전 현장 확인</>}
+          : officialUrl ? null : <>공식 안내 없음 · 가기 전 현장 확인</>}
+        {officialUrl && <>{info.found ? " · " : "안내 출처 "}<A href={officialUrl}>관리 기관 공식 안내<IconExternal size={12} /></A></>}
+        {byArea && <> · 주소 일대: {PLACE_AREA_CREDIT}</>}
+        {byNear && <> · 가까운 곳: {PLACE_FACILITY_CREDIT}</>}
       </p>
     </section>
   );

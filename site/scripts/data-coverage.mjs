@@ -41,6 +41,10 @@ export async function coverage() {
   const found = places.filter((place) => info[place.id]?.found);
   add("places", "TourAPI 짝", found.length, places.length);
   for (const field of PLACE_INFO_FIELDS) add("places", `안내 ${field}`, places.filter((place) => isFilled(info[place.id]?.[field]) || (field === "fee" && place.fee) || (field === "hours" && place.hours)).length, places.length);
+  add("places", "관리 기관 공식 안내로 채운 장소", places.filter((place) => info[place.id]?.official).length, places.length, "TourAPI 에 없는 칸만");
+  add("places", "주소 또는 행정동 일대", places.filter((place) => isFilled(info[place.id]?.address) || isFilled(info[place.id]?.area)).length, places.length, "일대 = 행정동 경계");
+  add("places", "주차(안내 또는 1km 안 주차장)", places.filter((place) => isFilled(info[place.id]?.parking) || info[place.id]?.nearParking).length, places.length);
+  add("places", "화장실(안내 또는 1km 안 공중화장실)", places.filter((place) => isFilled(info[place.id]?.toilet) || info[place.id]?.nearToilet).length, places.length);
   add("places", "course(글)", count(places, (place) => place.course), places.length, "places-courses 작업 몫");
   add("places", "사진(다른 작업)", places.filter((place) => photos[place.id]?.length).length, places.length, "place-photos 작업 몫");
   add("places", "코스 선(다른 작업)", places.filter((place) => placeCourses[place.id]).length, places.length, "places-courses 작업 몫");

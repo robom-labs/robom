@@ -994,5 +994,149 @@
   "correct": "2026-11-22",
   "source_url": "https://www.djrun.kr:9015/run/9000.asp?T=1",
   "checked": "2026-12-07"
+ },
+ {
+  "id": "garden5-life-race",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 (주)스포테인, 주관 국민체육진흥협회",
+  "source_url": "http://irunman.kr/sub1_1.php?uid=97",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "jeongeup-hometown-donation-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최·주관 정읍시육상연맹",
+  "source_url": "http://love.myrunup.kr/home/introduce/outline/pageView.ubs",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "gunsan-saemangeum-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 군산시·대한육상연맹, 주관 전북특별자치도육상연맹·군산시육상연맹",
+  "source_url": "https://www.gunsan.go.kr/seongsan/m808/view/1818845?s_idx=6",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "pohang-beach-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 민주평화통일자문회의 포항시협의회, 주관 포항시육상연맹",
+  "source_url": "https://www.pohang.go.kr/portal/board/post/view.do?bcIdx=100&mid=0201010000&idx=1008180",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "youth-run",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 런앤런",
+  "source_url": "https://parks.seoul.go.kr/story/news/detailView.do?key=2604070028&bIdx=3766&searchTp=all&searchWd=%EC%84%9C%EC%9A%B8%EC%88%B2",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "sejong-boksakkot-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최·주관 세종특별자치시육상연맹",
+  "source_url": "https://sejongrun.kr/sub/intro/introduce.asp",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "samsam-trail-run",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최·주관 주식회사 삼삼이즈",
+  "source_url": "https://samsamis.com/46",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "gumi-park-chunghee-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 구미시, 주관 구미시체육회·구미시육상연맹",
+  "source_url": "https://www.gumi.go.kr/hyeonggok2/board/post/view.do?bcIdx=1&mid=0201000000&idx=812426",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "give-run-gumi",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 굿피플, 주관 대일기획",
+  "source_url": "https://www.gumi.go.kr/portal/board/post/view.do?mid=0401020000&idx=826803&bcIdx=1",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "pohang-battery-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 매일신문, 주관 포항시육상연맹",
+  "source_url": "http://energyrun.co.kr/sub/intro/introduce.asp",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "namhae-250k",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최·주관 팜프라(FARMFRA)",
+  "source_url": "https://www.namhae250k.com/RTV-INFO",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "haenam-ttangkkeut-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 해남군육상연맹, 주관 해남군육상연맹·대일기획",
+  "source_url": "http://haenammarathon.co.kr/home/introduce/outline/pageView.ubs",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "gongju-baekje-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 공주시·(주)동아일보, 주관 (주)동아일보",
+  "source_url": "https://www.gongju.go.kr/bbs/BBSMSTR_000000000740/view.do?nttId=B000000004839Vw9lP0l&mno=sub04_01",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "yongin-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 용인특례시·용인신문, 주관 용인시체육회",
+  "source_url": "https://tv.yongin.go.kr/vod_new.asp?code=all&ccode=&vod_id=202411059454148",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "gyeongju-international-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 경주시·경상북도·대한육상연맹·동아일보사",
+  "source_url": "https://www.gyeongju.go.kr/news/page.do?mnu_uid=1336&parm_bod_uid=305540&step=258",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "hongseong-marathon",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 홍성군·한국K-POP고등학교총동문회·중도일보, 주관 홍성군체육회",
+  "source_url": "https://www.hongseong.go.kr/bbs/BBSMSTR_000000000842/view.do?nttId=B000000251866Za3jM8&mno=sub03_0202",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "seoul-100k",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최 서울특별시, 주관 ㈜동아일보사",
+  "source_url": "https://sports.seoul.go.kr/main/SP03010000_user/program_view.do",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "seoul-race",
+  "field": "organizer",
+  "current": null,
+  "correct": "주최·주관 서울특별시·㈜동아일보사",
+  "source_url": "https://sports.seoul.go.kr/main/SP03040000_user/program_view.do",
+  "checked": "2026-12-08"
  }
 ]
