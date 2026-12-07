@@ -11,6 +11,18 @@ import { daysUntil, weekday } from "./dates";
 /** 이야기를 써 둔 날: 2026년 12월 6일 일요일. 이야기 자료의 날짜는 모두 이날 기준이다. */
 export const PREVIEW_ANCHOR = "2026-12-06";
 
+/** 미리 보기 기기(갤럭시 워치)가 마지막으로 가져온 때: 이야기 날 오후 2:00. 기록·설정·분석이 이 하나를 쓴다. */
+export const PREVIEW_SYNC = { device: "갤럭시 워치", at: `${PREVIEW_ANCHOR}T14:00:00+09:00` } as const;
+
+/** 가져온 때 글자(미리 보기): "오늘 오후 2:00 가져옴" · "어제 …" · "12월 5일 …". today 는 같은 시계의 오늘. */
+export function syncAtText(iso: string, today: string) {
+  const day = iso.slice(0, 10);
+  const [hour, minute] = [Number(iso.slice(11, 13)), Number(iso.slice(14, 16))];
+  const time = `${hour < 12 ? "오전" : "오후"} ${hour % 12 || 12}:${String(minute).padStart(2, "0")}`;
+  const when = day === today ? "오늘" : day === isoPlus(today, -1) ? "어제" : `${+day.slice(5, 7)}월 ${+day.slice(8, 10)}일`;
+  return `${when} ${time} 가져옴`;
+}
+
 const DAY_MS = 86_400_000;
 
 /** "2026-12-06" + n일 */

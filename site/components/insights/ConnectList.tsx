@@ -10,6 +10,7 @@ import { GARMIN_CLIENT_ID, disconnectGarmin, lastSyncText, startGarminConnect } 
 import type { DeviceKind, DeviceLink } from "@/lib/insights/types";
 import { PREMIUM_NOTIFY } from "@/lib/site";
 import { useInsightsSource } from "./state";
+import { syncAtText } from "@/lib/preview-clock";
 
 const ICONS: Record<Exclude<DeviceKind, "robom">, string> = {
   galaxy: "M8 6.5h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM9 6.5l.8-3.5h4.4l.8 3.5M9 17.5l.8 3.5h4.4l.8-3.5M12 10v2.3l1.4 1",
@@ -59,7 +60,8 @@ export function ConnectList({ onQr }: { onQr: (title: string, where: string) => 
       {(["galaxy", "garmin", "apple"] as const).map((kind) => {
         const l = link(kind);
         const on = l.state === "connected" || l.state === "backfilling";
-        const sync = lastSyncText(l.lastSync, now);
+        // 미리 보기는 기록 화면과 같은 글자("오늘 오후 2:00 가져옴", lib/preview-clock 하나의 시계).
+        const sync = preview ? (l.lastSync ? syncAtText(l.lastSync, src.today) : null) : lastSyncText(l.lastSync, now);
         let status: string;
         let actions: ReactNode;
         if (kind === "galaxy") {

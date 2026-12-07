@@ -3,7 +3,7 @@
 // 화면은 늘 "미리 보기" 띠와 함께 보여 준다. 새 앱이 나오면 로그인한 사람의 기록으로 바뀐다.
 
 import LOG_ROUTE_DATA from "./log-routes.json";
-import { PREVIEW_ANCHOR, dowOf, isoPlus, type PreviewClock } from "../lib/preview-clock";
+import { PREVIEW_ANCHOR, PREVIEW_SYNC, dowOf, isoPlus, syncAtText, type PreviewClock } from "../lib/preview-clock";
 import { dayNumber } from "../lib/dates";
 
 // 이 파일의 날짜·칸 번호는 이야기 날짜(lib/preview-clock 의 PREVIEW_ANCHOR = 12/6, 2026년 1월 1일 = 0번 칸)다.
@@ -157,7 +157,7 @@ export const LOG_SUMMARY = {
 } as const;
 
 /** 연결된 기기(미리 보기). 갤럭시 워치·삼성 헬스 / 가민 / 애플워치 세 줄만(24판 §6). */
-export const LOG_SYNC = { device: "갤럭시 워치", at: "오늘 오후 2:00 가져옴" };
+export const LOG_SYNC = { device: PREVIEW_SYNC.device, at: syncAtText(PREVIEW_SYNC.at, PREVIEW_ANCHOR) };
 
 // ── 1km 구간 ──
 export type Split = { label: string; from: number; to: number; sec: number; pace: number; hr: number | null; cad: number | null; elev: number };

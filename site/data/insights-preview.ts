@@ -7,7 +7,7 @@
 // 로그인한 사람은 s4-live 의 자료 층이 같은 모양(InsightsSource)을 채운다.
 import { DAILY_KM, LOG_RUNS, SHOES, dayOf, getRunDetail, splitsOf, toSec, type RunEntry, type RunType } from "./log";
 import { previewRunner } from "./preview-runner";
-import { PREVIEW_ANCHOR, isoPlus } from "../lib/preview-clock";
+import { PREVIEW_ANCHOR, PREVIEW_SYNC, isoPlus } from "../lib/preview-clock";
 import type { DailyHealth, DeviceKind, InsightsSource, RunKind, RunMetrics } from "@/lib/insights/types";
 import { dayNumber, isoOfDay, weekdayIndex } from "@/lib/insights/stats";
 
@@ -147,7 +147,7 @@ export const insightsPreview: InsightsSource = {
   ],
   goal: { raceId: previewRunner.myRace.raceId, name: previewRunner.myRace.name, label: previewRunner.myRace.distance, meters: 21097.5, date: previewRunner.myRace.date, goalSec: toSec(previewRunner.myRace.goal) },
   devices: [
-    { kind: "galaxy", state: "connected", lastSync: "2026-12-06T14:00:00+09:00", model: "갤럭시 워치" },
+    { kind: "galaxy", state: "connected", lastSync: PREVIEW_SYNC.at, model: PREVIEW_SYNC.device },
     { kind: "garmin", state: "off", lastSync: null, model: null },
     { kind: "apple", state: "off", lastSync: null, model: null },
   ],
