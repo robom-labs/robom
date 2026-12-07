@@ -70,7 +70,7 @@ test("첫 화면은 로봄 러닝 코치 랜딩이며 다른 앱을 보여 주�
   const html = await response.text();
   const visible = visibleHtml(html);
   assert.match(html, /<html lang="ko"/);
-  assert.match(html, /<title>로봄 \| 달리는 모든 날의 러닝 코치<\/title>/);
+  assert.match(html, /<title>로봄 \| 전국 마라톤 대회 일정·러닝 코스·러닝 플랜<\/title>/);
   assert.match(visible, /<h1[^>]*>달리는 모든 날의<br\/?>러닝 코치, <em>로봄<\/em><\/h1>/);
   assert.equal(countOccurrences(visible, "<h1"), 1);
   assert.match(html, /본문 바로가기/);
