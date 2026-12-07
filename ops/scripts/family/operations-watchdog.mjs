@@ -120,6 +120,19 @@ async function collectSurfaceText(app) {
   return { html, combined: parts.join("\n"), assetCount: seen.size };
 }
 
+/** 새 로봄 사이트(robom.kr, 24판)는 PWA 가 아니다(manifest·service worker 없음, 배포 smoke 가 "PWA 없음"을 검사). */
+export function expectsPwa(app) {
+  return app.pwa !== false;
+}
+
+/** 빌드 때 받은 기상청 예보 index.json 의 나이(3시간마다 다시 굽기 → 6시간 넘으면 멈춘 것). */
+export function weatherIndexState(index, now, maxHours = 6) {
+  const generatedAt = Number(index?.generatedAt);
+  if (!Number.isFinite(generatedAt) || !(Number(index?.grids) > 0)) return { status: "missing", ageHours: null };
+  const ageHours = (now.getTime() - generatedAt) / 3_600_000;
+  return { status: ageHours <= maxHours ? "fresh" : "stale", ageHours };
+}
+
 export async function inspectApp(app, now) {
   const errors = [];
   const warnings = [];
@@ -137,17 +150,27 @@ export async function inspectApp(app, now) {
 
   let manifest = "";
   let serviceWorker = "";
-  try {
-    manifest = await fetchText(cacheBustedUrl(new URL("manifest.webmanifest", app.web_url), Date.now()));
-    JSON.parse(manifest);
-  } catch (error) {
-    errors.push(`manifest 확인 실패: ${error instanceof Error ? error.message : String(error)}`);
+  if (expectsPwa(app)) {
+    try {
+      manifest = await fetchText(cacheBustedUrl(new URL("manifest.webmanifest", app.web_url), Date.now()));
+      JSON.parse(manifest);
+    } catch (error) {
+      errors.push(`manifest 확인 실패: ${error instanceof Error ? error.message : String(error)}`);
+    }
+    try {
+      serviceWorker = await fetchText(cacheBustedUrl(new URL("sw.js", app.web_url), Date.now()));
+      if (!/(?:cache|workbox|serviceWorker)/i.test(serviceWorker)) errors.push("service worker에 cache 동작이 보이지 않습니다.");
+    } catch (error) {
+      errors.push(`service worker 확인 실패: ${error instanceof Error ? error.message : String(error)}`);
+    }
   }
-  try {
-    serviceWorker = await fetchText(cacheBustedUrl(new URL("sw.js", app.web_url), Date.now()));
-    if (!/(?:cache|workbox|serviceWorker)/i.test(serviceWorker)) errors.push("service worker에 cache 동작이 보이지 않습니다.");
-  } catch (error) {
-    errors.push(`service worker 확인 실패: ${error instanceof Error ? error.message : String(error)}`);
+  if (app.weather_index_url) {
+    try {
+      const weather = weatherIndexState(JSON.parse(await fetchText(cacheBustedUrl(app.weather_index_url, Date.now()))), now);
+      if (weather.status !== "fresh") errors.push(`기상청 예보 파일이 ${weather.status === "missing" ? "없습니다" : `${Math.round(weather.ageHours)}시간 지났습니다(3시간마다 배포 확인)`}.`);
+    } catch (error) {
+      errors.push(`기상청 예보 파일 확인 실패: ${error instanceof Error ? error.message : String(error)}`);
+    }
   }
 
   try {
@@ -248,6 +271,8 @@ async function main() {
     version_source: "https://raw.githubusercontent.com/robom-labs/robom/main/site/package.json",
     web_url: "https://robom.kr/",
     healthcheck_url: "https://robom.kr/",
+    pwa: false,
+    weather_index_url: "https://robom.kr/weather-data/kma/index.json",
     last_deployed_sha: currentSha,
     last_verified_at: now.toISOString(),
     last_data_sync_at: now.toISOString(),

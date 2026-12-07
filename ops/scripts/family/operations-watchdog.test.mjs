@@ -1,7 +1,7 @@
 // 로봄 운영 watchdog의 자산 탐색과 신선도 경계를 고정한다.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { cacheBustedUrl, certExpiryDays, dataProbeState, extractAssetUrls, freshnessState, inspectCertbomSourceWorkflow } from "./operations-watchdog.mjs";
+import { cacheBustedUrl, certExpiryDays, dataProbeState, expectsPwa, extractAssetUrls, freshnessState, inspectCertbomSourceWorkflow, weatherIndexState } from "./operations-watchdog.mjs";
 
 test("상대·절대 운영 자산만 같은 origin에서 수집한다", () => {
   const urls = extractAssetUrls(
@@ -64,4 +64,17 @@ test("certbom source workflow 조회는 HTTP 오류 응답과 네트워크 예�
   globalThis.fetch = async () => { throw new Error("network unreachable"); };
   const networkError = await inspectCertbomSourceWorkflow(new Date("2026-07-16T12:00:00Z"));
   assert.equal(networkError.status, "BLOCKED_EXTERNAL");
+});
+
+test("새 로봄 사이트는 PWA 검사를 건너뛰고, 다른 앱은 그대로 본다", () => {
+  assert.equal(expectsPwa({ id: "robom", pwa: false }), false);
+  assert.equal(expectsPwa({ id: "outbom" }), true);
+});
+
+test("기상청 예보 파일은 6시간 안이면 신선, 넘으면 멈춤, 없으면 missing", () => {
+  const now = new Date("2026-12-07T12:00:00Z");
+  assert.equal(weatherIndexState({ grids: 150, generatedAt: Date.parse("2026-12-07T09:30:00Z") }, now).status, "fresh");
+  assert.equal(weatherIndexState({ grids: 150, generatedAt: Date.parse("2026-12-07T05:00:00Z") }, now).status, "stale");
+  assert.equal(weatherIndexState({ grids: 0, generatedAt: Date.parse("2026-12-07T11:00:00Z") }, now).status, "missing");
+  assert.equal(weatherIndexState(null, now).status, "missing");
 });

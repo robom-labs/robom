@@ -1,4 +1,7 @@
 # 로봄 사이트(robom.kr)를 생성물 검증·정적 프리렌더·운영 smoke와 함께 GitHub Pages에 배포한다.
+# - 검사(npm test·E2E)는 공개 값 없는 빌드(미리 보기)로 돈다: E2E 가 바깥 주소(Supabase·네이버 지도)를 실패로 보기 때문.
+# - 검사가 끝나면 저장소 변수(로그인·지도 공개 값)를 넣어 운영 빌드를 다시 굽고, 기상청 예보 파일을 받아 함께 올린다.
+# - 3시간마다(기상청 발표 02·05·…·23시 + 20분, KST = UTC 와 같은 시각 묶음) 다시 굽는다: 날씨 새로 받기 + 대회 접수·끝남 갱신(OPS E5·E7).
 name: Deploy robom site to Pages
 
 on:
@@ -12,6 +15,9 @@ on:
       - "ops/scripts/lib/**"
       - "ops/scripts/family/**"
       - ".github/workflows/deploy-site-pages.yml"
+  schedule:
+    # KST 02:20·05:20·08:20·11:20·14:20·17:20·20:20·23:20 (UTC 17:20·20:20·…, 9시간 차이라 같은 시 묶음)
+    - cron: "20 2-23/3 * * *"
   workflow_dispatch:
 
 permissions:
@@ -19,7 +25,8 @@ permissions:
 
 concurrency:
   group: deploy-site-pages
-  cancel-in-progress: true
+  # 사람이 올린 배포(push·수동)는 앞 실행을 끊고 바로 간다. 3시간마다 도는 예약 실행은 진행 중인 배포를 끊지 않고 뒤에 줄 선다(OPS B13).
+  cancel-in-progress: ${{ github.event_name != 'schedule' }}
 
 jobs:
   build:
@@ -50,8 +57,54 @@ jobs:
         run: NEXT_PUBLIC_BUILD_SHA=${GITHUB_SHA} npm run test:e2e
       - name: 모바일·태블릿·PC E2E WebKit
         run: NEXT_PUBLIC_BUILD_SHA=${GITHUB_SHA} BROWSER=webkit npm run test:e2e
+      # ── 여기부터 운영 빌드: 위 검사를 통과한 같은 코드에 공개 값만 넣어 다시 굽는다 ──
+      # 비상 스위치: 저장소 변수 ROBOM_LOGIN_OFF=1 이면 로그인 값 없이 굽는다(= 미리 보기 사이트, 가입·모임 서버 안 씀). DEPLOY_RUNBOOK 되돌리기 R2.
+      - name: 운영 공개 값 확인(값은 찍지 않음)
+        env:
+          ROBOM_LOGIN_OFF: ${{ vars.ROBOM_LOGIN_OFF }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          NEXT_PUBLIC_NAVER_MAP_KEY_ID: ${{ vars.NEXT_PUBLIC_NAVER_MAP_KEY_ID }}
+          DATA_GO_KR_SERVICE_KEY: ${{ secrets.DATA_GO_KR_SERVICE_KEY }}
+        run: |
+          missing=""
+          names="NEXT_PUBLIC_NAVER_MAP_KEY_ID DATA_GO_KR_SERVICE_KEY"
+          if test "${ROBOM_LOGIN_OFF}" = "1"; then
+            echo "::warning::ROBOM_LOGIN_OFF=1 — 로그인 없이(미리 보기) 굽는다"
+          else
+            names="NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_ANON_KEY ${names}"
+          fi
+          for name in ${names}; do
+            test -n "${!name}" || missing="${missing} ${name}"
+          done
+          if test -n "${missing}"; then
+            echo "::error::저장소 변수·비밀이 없음:${missing} (Settings › Secrets and variables › Actions, DEPLOY_RUNBOOK 4단계)"
+            exit 1
+          fi
+          test "${ROBOM_LOGIN_OFF}" = "1" && exit 0
+          case "${NEXT_PUBLIC_SUPABASE_URL}" in https://*.supabase.co|https://*.supabase.co/) ;; *) echo "::error::NEXT_PUBLIC_SUPABASE_URL 모양이 https://<ref>.supabase.co 가 아님"; exit 1;; esac
+          case "${NEXT_PUBLIC_SUPABASE_ANON_KEY}" in sb_secret_*) echo "::error::공개 열쇠 자리에 비밀 열쇠(sb_secret_)가 들어감"; exit 1;; esac
+      - name: 운영 빌드(로그인·지도 공개 값 넣음)
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.ROBOM_LOGIN_OFF != '1' && vars.NEXT_PUBLIC_SUPABASE_URL || '' }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.ROBOM_LOGIN_OFF != '1' && vars.NEXT_PUBLIC_SUPABASE_ANON_KEY || '' }}
+          NEXT_PUBLIC_NAVER_MAP_KEY_ID: ${{ vars.NEXT_PUBLIC_NAVER_MAP_KEY_ID }}
+          # 네이버 로그인은 Supabase custom:naver 와 네이버 검수가 끝나기 전까지 0(버튼 숨김). 변수가 없으면 0.
+          NEXT_PUBLIC_AUTH_NAVER: ${{ vars.NEXT_PUBLIC_AUTH_NAVER || '0' }}
+        run: NEXT_PUBLIC_BUILD_SHA=${GITHUB_SHA} npm run build
       - name: GitHub Pages 정적 프리렌더
         run: GITHUB_SHA=${GITHUB_SHA} node scripts/prerender-static.mjs
+      - name: 기상청 단기예보 받기(빌드 때, 열쇠는 이 단계에만)
+        env:
+          DATA_GO_KR_SERVICE_KEY: ${{ secrets.DATA_GO_KR_SERVICE_KEY }}
+          KMA_OUT_DIR: dist/static/weather-data/kma
+        # 절반 넘게 실패하면 멈춘다 → 이번 배포는 안 나가고 지난 배포(지난 예보)가 그대로 남는다(6시간 넘으면 화면이 "낡음" 표시).
+        run: node --experimental-strip-types scripts/kma-forecast.mjs
+      - name: 배포물 검사(비밀 글자·법률 문서 빈칸·로그인 켜짐)
+        env:
+          DATA_GO_KR_SERVICE_KEY: ${{ secrets.DATA_GO_KR_SERVICE_KEY }}
+          ROBOM_LOGIN_OFF: ${{ vars.ROBOM_LOGIN_OFF }}
+        run: node scripts/check-dist-secrets.mjs dist/static
       - name: 실패 화면 업로드
         if: failure()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -89,6 +142,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: robom.kr 운영 도메인·TLS·앱별 설치 상태 게이트
         shell: bash
+        env:
+          ROBOM_LOGIN_OFF: ${{ vars.ROBOM_LOGIN_OFF }}
         run: |
           set -u
           BASE="https://robom.kr/"
@@ -138,11 +193,20 @@ jobs:
             grep -q "DNS:robom.kr" <<<"${CERTIFICATE}" || ok=false
 
             # 새 사이트 쪽과 검색·광고 확인 파일.
-            for path in races/ "races/${FIRST_RACE_ID}/" places/ places/busan/ premium/ help/ refund/ account/delete/ login/ today/ log/ plan/ train/ meet/ me/ settings/ privacy/ terms/ licenses/ robots.txt; do
+            for path in races/ "races/${FIRST_RACE_ID}/" places/ places/busan/ premium/ help/ refund/ account/delete/ login/ today/ log/ plan/ train/ meet/ meet/chat/ me/ settings/ privacy/ terms/ terms/location/ licenses/ auth/callback/ welcome/terms/ robots.txt; do
               PAGE_STATUS="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 25 "${BASE}${path}" || true)"
               test "${PAGE_STATUS}" = "200" || ok=false
             done
             test "${APP_ADS}" = "${APP_ADS_EXPECTED}" || ok=false
+
+            # 운영 빌드: 로그인이 켜져 있고(“로그인 준비 중” 없음), 기상청 예보 파일이 이번 배포에 들어 있다.
+            LOGIN_HTML="$(curl -fsS --max-time 25 "${BASE}login/" || true)"
+            grep -q "카카오" <<<"${LOGIN_HTML}" || ok=false
+            if test "${ROBOM_LOGIN_OFF}" != "1"; then
+              grep -q "로그인 준비 중" <<<"${LOGIN_HTML}" && ok=false
+            fi
+            KMA_INDEX="$(curl -fsS --max-time 25 "${BASE}weather-data/kma/index.json" || true)"
+            node -e 'const d=JSON.parse(process.argv[1]||"{}"); if(!(d.grids>0) || !(Date.now()-d.generatedAt < 4*3600e3)) process.exit(1)' "${KMA_INDEX}" || ok=false
             grep -q "<loc>https://robom.kr/races/</loc>" <<<"${SITEMAP}" || ok=false
             grep -q "<loc>https://robom.kr/races/${FIRST_RACE_ID}/</loc>" <<<"${SITEMAP}" || ok=false
 
