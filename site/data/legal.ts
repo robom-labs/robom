@@ -254,7 +254,7 @@ export const PRIVACY: LegalDocument = {
       blocks: [
         table("위탁", ["받는 곳", "맡기는 일", "국외 이전"], [
           ["Supabase, Inc.", "로그인(인증), 데이터베이스, 파일 저장, 서버 함수(탈퇴 처리·모임 자동 작업)", "예(7번)"],
-          ["GitHub, Inc.", "웹사이트(robom.kr) 올리기(GitHub Pages)", "예(7번)"],
+          ["GitHub, Inc.", "웹사이트(robom.kr) 올리기(GitHub Pages) · 암호화한 데이터베이스 백업 파일 보관(비공개 저장소)", "예(7번)"],
           ["Google LLC", "고객센터 메일(Gmail)", "예(7번)"],
           ["네이버클라우드(주)", "지도 표시(NAVER Maps)", "아니요(국내)"],
         ]),
@@ -274,6 +274,7 @@ export const PRIVACY: LegalDocument = {
         table("국외 이전", ["받는 곳(연락처)", "나라", "항목", "때와 방법", "목적·보유 기간"], [
           ["Supabase, Inc.(privacy@supabase.io)", `회사 미국 · 서버 ${LEGAL_DB_REGION}`, "1번의 서버 저장 항목 전부", "가입·이용할 때마다, 암호화 통신", "인증·저장·서버 처리 · 탈퇴할 때까지(2번)"],
           ["GitHub, Inc.(privacy@github.com)", "미국", "웹사이트 접속 IP·브라우저 정보", "접속할 때, 암호화 통신", "웹사이트 제공 · GitHub 방침의 접속 기록 기간"],
+          ["GitHub, Inc.(privacy@github.com)", "미국", "1번의 서버 저장 항목 전부(로봄이 암호를 건 백업 파일 — GitHub은 내용을 못 봄)", "백업할 때(서버를 크게 바꾸기 전 등), 암호화한 파일을 암호화 통신으로 올림", `사고 대비 복구 · **최대 ${N.backupDays}일** 뒤 삭제(외장 저장 장치의 같은 백업도 같은 기간)`],
           ["Google LLC(Google 개인정보 문의 페이지)", "미국", "고객센터 메일 내용·메일 주소", "문의할 때, 암호화 통신", "문의 답변 · 2번의 문의 기간"],
         ]),
         list([
