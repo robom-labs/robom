@@ -13,7 +13,7 @@ import { KOREA_MAP_CREDIT } from "@/components/KoreaMap";
 import { WebMap, type MapFrame, type MapLine, type MapPin, type MapViewState } from "@/components/WebMap";
 import { boundsOf, inBounds, parseViewQuery, viewQuery } from "@/components/map/lod";
 import { PLACES_AS_OF, placesOn, type Place } from "@/data/places";
-import { COURSE_CREDIT, placeCourse } from "@/data/places-courses";
+import { COURSE_CREDIT, courseText, placeCourse } from "@/data/places-courses";
 import { distanceKm, SIDO, type SidoName } from "@/data/regions";
 import { formatFullDay } from "@/lib/dates";
 import { useRegion } from "@/lib/region-store";
@@ -69,6 +69,10 @@ export function PlacesBrowser() {
   const urlView = useMemo(() => (hydrated ? parseViewQuery(initialSearch) : null), [hydrated, initialSearch]);
   const [sortPick, setSort] = useState<Sort | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  // 고른 장소 코스: "코스 전체 보기"(누를 때마다 n 이 늘어 다시 맞춤) · "크게 보기"(지도만 화면 가득, §15-23).
+  const [courseFit, setCourseFit] = useState<{ id: string; n: number } | null>(null);
+  const [big, setBig] = useState(false);
+  const bigBarRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef(new Map<string, HTMLLIElement>());
   const regionsRef = useRef<HTMLDivElement>(null);
 
@@ -111,6 +115,7 @@ export function PlacesBrowser() {
     setPicked(next);
     setPickN((n) => n + 1);
     setSelectedId(null);
+    setCourseFit(null);
     // 휴대폰에서는 지도가 쪽 위에 있으니 지역을 바꾸면 위로 올라가 지도부터 보이게 한다.
     if (!window.matchMedia("(min-width: 768px)").matches) window.scrollTo({ top: 0 });
   }, []);
@@ -156,12 +161,14 @@ export function PlacesBrowser() {
   const open = Boolean(selected) && wide;
   // 지도 자리: 고른 지역(칩) → 주소에 저장된 자리 → 내 동네 가운데(배율 12) → 전국. key 가 바뀔 때만 지도가 옮겨 간다.
   const frame = useMemo<MapFrame>(() => {
+    const fitCourse = courseFit ? placeCourse(courseFit.id) : null;
+    if (courseFit && fitCourse) return { key: `course:${courseFit.id}:${courseFit.n}`, bounds: boundsOf(fitCourse.path.map(([lat, lng]) => ({ lat, lng })), 0.0015) ?? undefined, maxZoom: 17 };
     if (picked === "전국") return { key: `korea:${pickN}`, korea: true };
     if (picked) return { key: `sido:${picked}:${pickN}`, bounds: boundsOf(places.filter((place) => place.sido === picked)) ?? undefined, maxZoom: 13 };
     if (urlView) return { key: "url", view: urlView };
     if (hydrated && chosen) return { key: `near:${region.lat},${region.lng}`, view: { lat: region.lat, lng: region.lng, zoom: 12 } };
     return { key: "korea", korea: true };
-  }, [picked, pickN, places, urlView, hydrated, chosen, region]);
+  }, [courseFit, picked, pickN, places, urlView, hydrated, chosen, region]);
   // 코스 선: 고른 장소의 선은 늘, "코스 선" 층을 켜면 15배율부터 다른 장소 선도(확인한 OSM 선만 싣는다). 그리는 동안 지도 출처 줄에 OSM 출처.
   const lines = useMemo<MapLine[]>(() => pool.flatMap(({ place }) => { const course = placeCourse(place.id); return course ? [{ id: place.id, path: course.path, credit: COURSE_CREDIT }] : []; }), [pool]);
   const myKm = (km: number) => (chosen ? km : null);
@@ -174,8 +181,37 @@ export function PlacesBrowser() {
     return { top: korea ? 0 : 56, bottom: open ? 300 : credit };
   }, [wide, desk, korea, open]);
 
+  const fitCourse = useCallback((id: string) => setCourseFit((prev) => ({ id, n: (prev?.n ?? 0) + 1 })), []);
+  const bigCourse = selected && big ? placeCourse(selected.place.id) : null;
+  const closeBig = useCallback(() => {
+    setBig(false);
+    requestAnimationFrame(() => { window.dispatchEvent(new Event("resize")); document.querySelector<HTMLElement>(".pl-course-big")?.focus(); });
+  }, []);
+  // 크게 보기: 쪽 스크롤 멈춤, 네이버 지도에 새 크기 알림, 처음 초점은 닫기. Esc 로 닫고 초점은 지도·막대 안에서만 돈다.
+  useEffect(() => {
+    if (!big) return;
+    const root = document.documentElement;
+    const before = root.style.overflow;
+    root.style.overflow = "hidden";
+    requestAnimationFrame(() => { window.dispatchEvent(new Event("resize")); bigBarRef.current?.querySelector<HTMLElement>(".pl-big-close")?.focus(); });
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") { event.preventDefault(); closeBig(); return; }
+      if (event.key !== "Tab") return;
+      const box = document.querySelector<HTMLElement>(".pl-map");
+      if (!box) return;
+      const items = [...box.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], [tabindex="0"]')].filter((node) => node.offsetParent !== null && !node.closest(".pl-panel"));
+      if (!items.length) return;
+      const first = items[0], last = items[items.length - 1];
+      if (!box.contains(document.activeElement)) { event.preventDefault(); first.focus(); return; }
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => { root.style.overflow = before; window.removeEventListener("keydown", onKey, true); };
+  }, [big, closeBig]);
+
   return (
-    <div className="pl" data-scope={korea ? "korea" : "region"} data-open={open || undefined}>
+    <div className="pl" data-scope={korea ? "korea" : "region"} data-open={open || undefined} data-big={bigCourse ? "" : undefined}>
       <OfflineBand />
       <header className="pl-band">
         <div className="pl-head">
@@ -272,10 +308,18 @@ export function PlacesBrowser() {
           </div>
         </section>
 
-        <section className="pl-map" aria-label="지도">
+        <section className="pl-map" aria-label={bigCourse ? `${selected!.place.name} 코스 크게 보기` : "지도"} role={bigCourse ? "dialog" : undefined} aria-modal={bigCourse ? true : undefined}>
           <WebMap pins={pins} selectedId={selected?.place.id ?? null} onSelect={selectFromMap} sido={korea ? null : scope} names padding={mapPadding} label={mapLabel} lod wheel="direct" layers frame={frame} onView={onMapView} onHome={() => chooseScope("전국")} lines={lines} />
           <a className="pl-credit-link" href="#map-credit">지도 출처</a>
-          {selected && wide && <PlaceDetail key={selected.place.id} place={selected.place} km={myKm(selected.km)} onClose={() => setSelectedId(null)} variant={desk ? "panel" : "sheet"} />}
+          {selected && wide && <PlaceDetail key={selected.place.id} place={selected.place} km={myKm(selected.km)} onClose={() => setSelectedId(null)} variant={desk ? "panel" : "sheet"} onFitCourse={() => fitCourse(selected.place.id)} onBig={() => { fitCourse(selected.place.id); setBig(true); }} />}
+          {bigCourse && selected && (
+            <div className="pl-bigbar" ref={bigBarRef}>
+              <b>{selected.place.name}</b>
+              <span className="pl-bigbar-km">코스 {courseText(bigCourse)}</span>
+              <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => fitCourse(selected.place.id)}>코스 전체 보기</button>
+              <button type="button" className="ui-btn ui-btn--sm pl-big-close" onClick={closeBig}><IconClose size={16} />닫기<kbd>Esc</kbd></button>
+            </div>
+          )}
         </section>
       </div>
     </div>

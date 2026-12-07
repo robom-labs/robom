@@ -4,6 +4,7 @@
 // - +/− 로 당긴 뒤 "코스 전체 보기" → 처음 배율로, 구간 목록 km 누르면 그 지점으로 당겨 점·km 표시
 // - 선 위에 마우스 → km 표시(그린 지도), "크게 보기" → 화면 가득(휠 바로 확대·초점 가둠·Esc 로 닫힘·초점 돌아옴)
 // - 코스 없는 종목(희망드림 32K) → 출발 장소 지도 + 공식 코스도 + 코스 공개 알림. 390·1440 axe 0, 가로 넘침 0, 콘솔 오류 0.
+// - 장소 상세(일산호수공원): 코스 전체 보기 → 선 전체가 보이게, 크게 보기 → 지도만 화면 가득(Esc·초점 가둠·초점 돌아옴).
 // 먼저 `npm run build && node scripts/prerender-static.mjs` 가 돌아 있어야 한다(`npm run test:e2e` 가 함께 돌린다).
 import assert from "node:assert/strict";
 import { mkdir, readFile } from "node:fs/promises";
@@ -23,6 +24,8 @@ const baseUrl = (externalBase || `http://127.0.0.1:${port}`).replace(/\/$/, "");
 const axeSource = await readFile(new URL("../node_modules/axe-core/axe.min.js", import.meta.url), "utf8");
 const RACE = "/races/ahn-jung-geun-peace-marathon/";
 const SPARSE = "/races/hopedream-winter-marathon/";
+// 장소 코스 시험 장소: 일산호수공원(한 바퀴 선이 있는 곳, data/places-courses.json).
+const PLACE = JSON.parse(await readFile(new URL("../data/places.json", import.meta.url), "utf8")).places.find((place) => place.id === "ilsan-lake");
 
 async function axe(page, name) {
   await page.addScriptTag({ content: axeSource });
@@ -221,7 +224,48 @@ try {
     await page.locator(".rcx-close").click();
     await page.locator(".rcx-dialog").waitFor({ state: "detached" });
   });
-  console.log(`${browserName}: 코스 지도 — 종목 버튼·선 바뀜·?course= 복원·코스 전체 보기·구간 이동·크게 보기(Esc·초점)·코스 준비 중 · axe 0`);
+  // ── 장소 상세 코스(§15-23): 코스 전체 보기 · 크게 보기(지도만 화면 가득, Esc·초점) ──
+  await withPage(1440, 900, async (page) => {
+    const placeZoom = () => page.evaluate(() => Number(document.querySelector(".pl-map .kmap")?.getAttribute("data-zoom") ?? document.querySelector(".pl-map .wmap")?.getAttribute("data-zoom")));
+    await open(page, `/places/?c=${PLACE.lat},${PLACE.lng}&z=17`);
+    await page.waitForSelector(".pl-map .wmap[data-zoom], .pl-map .kmap[data-zoom]");
+    const card = page.locator(".pl-card", { hasText: PLACE.name }).first();
+    await card.click();
+    assert.equal(await card.getAttribute("aria-pressed"), "true", "코스 있는 장소 고름");
+    const fit = page.locator(".pl-panel .pl-course-fit");
+    await fit.waitFor();
+    await page.waitForTimeout(600);
+    const z0 = await placeZoom();
+    await fit.click();
+    await page.waitForFunction((z) => { const now = Number(document.querySelector(".pl-map .kmap")?.getAttribute("data-zoom") ?? document.querySelector(".pl-map .wmap")?.getAttribute("data-zoom")); return now < z - 0.5; }, z0, { timeout: 6000 });
+    // 선 전체가 지도 안(고른 장소 칸을 비운 왼쪽)에 들어옴
+    if (await page.locator(".pl-map .kmap-line").count()) {
+      await page.waitForTimeout(500);
+      const inside = await page.evaluate(() => { const line = document.querySelector(".pl-map .kmap-line").getBoundingClientRect(); const map = document.querySelector(".pl-map").getBoundingClientRect(); const panel = document.querySelector(".pl-panel").getBoundingClientRect(); return line.left >= map.left - 1 && line.top >= map.top - 1 && line.bottom <= map.bottom + 1 && line.right <= panel.left + 1; });
+      assert.equal(inside, true, "코스 전체 보기: 선 전체가 보이는 곳에");
+    }
+    await page.screenshot({ path: resolve(outputDir, "place-course-fit-1440.png") });
+    const big = page.locator(".pl-panel .pl-course-big");
+    await big.click();
+    await page.waitForSelector(".pl[data-big]");
+    const map = await page.locator(".pl-map").boundingBox();
+    assert.ok(map.x <= 0 && map.y <= 0 && map.width >= 1439 && map.height >= 899, "크게 보기: 지도 화면 가득");
+    assert.equal(await page.locator(".pl-map").getAttribute("role"), "dialog");
+    await page.waitForFunction(() => document.activeElement?.classList.contains("pl-big-close"));
+    assert.equal(await page.locator(".pl-panel").isVisible(), false, "크게 보기: 고른 장소 칸 숨김");
+    for (let i = 0; i < 12; i += 1) {
+      await page.keyboard.press("Tab");
+      assert.equal(await page.evaluate(() => Boolean(document.activeElement?.closest(".pl-map"))), true, `장소 크게 보기 Tab ${i + 1}: 초점 안`);
+    }
+    await page.screenshot({ path: resolve(outputDir, "place-course-big-1440.png") });
+    await axe(page, "장소 코스 크게 보기 1440");
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => !document.querySelector(".pl[data-big]"));
+    await page.waitForFunction(() => document.activeElement?.classList.contains("pl-course-big"));
+    assert.equal(await noOverflow(page), true, "장소 1440 가로 넘침");
+  });
+
+  console.log(`${browserName}: 코스 지도 — 종목 버튼·선 바뀜·?course= 복원·코스 전체 보기·구간 이동·크게 보기(Esc·초점)·코스 준비 중 · 장소 코스 전체 보기·크게 보기 · axe 0`);
 } finally {
   await browser.close();
   server?.close();

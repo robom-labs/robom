@@ -273,3 +273,14 @@ main.sh-page--bleed:has(> .pl) { padding: 0; }
 .pc-lic, .pc-src { display: inline-flex; align-items: center; gap: 3px; min-height: 32px; color: var(--coral-ink); font-weight: 900; white-space: nowrap; }
 .pc-lic:hover, .pc-src:hover { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 767px) { .pc-list { grid-template-columns: 1fr; } }
+
+/* 고른 장소 코스: 코스 전체 보기 · 크게 보기(§15-23) */
+.pl-course-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: -4px; }
+.pl-course-actions .ui-btn { flex: 1 1 auto; }
+.pl[data-big] .pl-map { position: fixed; inset: 0; z-index: 400; }
+.pl[data-big] .pl-panel { display: none; }
+.pl-bigbar { position: absolute; z-index: 5; left: 50%; bottom: 44px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; max-width: calc(100% - 32px); padding: 8px 8px 8px 18px; border-radius: 18px; background: #fff; box-shadow: var(--shadow-pop); white-space: nowrap; }
+.pl-bigbar b { font-size: 15px; font-weight: 900; letter-spacing: -.02em; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.pl-bigbar-km { color: var(--sub); font-size: 13px; font-weight: 700; }
+.pl-big-close { background: var(--navy); color: #fff; }
+.pl-big-close kbd { margin-left: 2px; padding: 2px 6px; border-radius: 6px; background: rgba(255, 255, 255, .16); color: #dbe3ee; font: 700 12px/1 var(--font); }
