@@ -16,6 +16,7 @@ import { useSession } from "@/lib/auth/session";
 import { useRegion } from "@/lib/region-store";
 import { PREMIUM_EVENT_CHIP, PREMIUM_PLANS, PREMIUM_STATUS, REFUND_PROMISE, SUPPORT_EMAIL, mailto } from "@/lib/site";
 import { AppQrModal, type QrTarget } from "./AppQrModal";
+import { NicknameChange } from "./NicknameChange";
 import { ConnectList } from "@/components/insights/ConnectList";
 import { DEFAULT_DISPLAY, DISPLAY_OPTIONS, samePrefs, saveDisplayPrefs, useDisplayPrefs, type DisplayPrefs } from "./display-prefs";
 
@@ -242,8 +243,11 @@ export function SettingsScreen() {
               <Row title="로그인 방법" sub={member ? "휴대폰 앱과 같은 계정" : "2024. 9. 7 가입"}><span className="st-val">{member ? provider : "카카오"}</span></Row>
               <Row title="회원 번호"><span className="st-val">앱에서 확인</span></Row>
             </Group>
+            {/* 닉네임은 웹에서도 바꿈(§15-24): 중복 확인 · 30일에 한 번 */}
+            <Group title="닉네임">
+              <NicknameChange key={member ? `m:${member.nickname ?? ""}` : "preview"} current={member ? member.nickname ?? "" : previewRunner.nickname} member={Boolean(member)} />
+            </Group>
             <Group title="프로필" aside={<InApp />}>
-              <Row title="닉네임"><span className="st-val">{member ? member.nickname ?? "러너" : previewRunner.nickname}</span></Row>
               <Row title="알림 받는 메일"><span className="st-val">카카오 계정 메일</span></Row>
               <Row title="내 동네"><span className="st-val">{member ? member.regionLabel ?? "선택 전" : previewRunner.region}</span></Row>
               <Row title="출생연도"><span className="st-val">{member ? "가입 때 입력 · 변경 불가" : "1994년"}</span></Row>

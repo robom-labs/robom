@@ -3,6 +3,7 @@ import { WelcomeFlow } from "@/components/welcome/WelcomeFlow";
 import { welcomeMeta } from "@/components/welcome/meta";
 import "@/components/auth/auth.css";
 import "@/components/welcome/welcome.css";
+import "@/components/auth/nickname.css";
 
 export const metadata = welcomeMeta("profile");
 

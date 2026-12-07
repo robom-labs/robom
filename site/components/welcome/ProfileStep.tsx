@@ -1,59 +1,49 @@
 "use client";
-// ② 프로필(보드 PcWelcome 2): 닉네임(겹침 확인 RPC) · 내 동네(시·도 → 시군구, regions.ts) · 출생연도(나만 봄).
+// ② 프로필(보드 PcWelcome 2): 닉네임("중복 확인" 버튼 → nickname_check, §15-24) · 내 동네(시·도 → 시군구, regions.ts) · 출생연도(나만 봄).
+// 닉네임은 확인해서 "쓸 수 있는 닉네임"이어야 "다음"이 열린다. 저장 때 서버가 다시 확인하고, 그사이 남이 가져갔으면 "방금 다른 분이…".
 // 만 14세 확인(§32): 경계 해에 태어났으면 "생일이 지났나요?"를 한 번 더 묻고, 아니면 가입을 멈춘다.
-import { useEffect, useMemo, useRef, useState } from "react";
-import { IconArrowRight, IconCheck } from "@/components/icons";
+import { useCallback, useMemo, useState } from "react";
+import { IconArrowRight } from "@/components/icons";
+import { NicknameField, useNicknameCheck } from "@/components/auth/NicknameField";
 import { Button } from "@/components/ui";
 import { REGIONS, SIDO, findRegion, regionsOf, type SidoName } from "@/data/regions";
-import { ageCheck, checkNickname, completeSignup, requestDeletion } from "@/lib/auth";
+import { ageCheck, completeSignup, requestDeletion } from "@/lib/auth";
+import { nicknameCheck } from "@/lib/live/api";
+import { cleanNickname, nicknameRuleProblem, previewNicknameVerdict, type NicknameVerdict } from "@/lib/live/nickname";
 import { signOut } from "@/lib/auth/session";
 import { setRegion, useRegion } from "@/lib/region-store";
 import { useWelcome } from "./context";
 
-type NickState = "idle" | "checking" | "ok" | "taken" | "invalid" | "error";
-const NICK_RULE = "2~16자 · 한글 · 영어 · 숫자 · 띄어쓰기 · _ .";
+const NICK_RULE = "2~10자 · 한글, 영문, 숫자";
 
 function suggestions(seed: string, city: string) {
   const base = city.replace(/(특별자치)?[시군구]$|읍$/, "") || "동네";
   let hash = 0;
   for (const char of seed) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
   const words = ["새벽", "주말", "한강", "느긋", "꾸준", "저녁", "첫걸음", "바람"];
-  return [`${base}러너${(hash % 90) + 10}`, `${words[hash % words.length]}러너`, `${words[(hash >> 3) % words.length]}${base}`].filter((value, index, list) => value.length >= 2 && value.length <= 16 && list.indexOf(value) === index);
+  return [`${base}러너${(hash % 90) + 10}`, `${words[hash % words.length]}러너`, `${words[(hash >> 3) % words.length]}${base}`].filter((value, index, list) => !nicknameRuleProblem(value) && list.indexOf(value) === index);
 }
 
 export function ProfileStep() {
   const { backend, user, draft, setDraft, reload, goNext, go, markSaved } = useWelcome();
   const siteRegion = useRegion();
   const thisYear = new Date().getFullYear();
-  const [nickname, setNickname] = useState(draft.nickname ?? "");
+  // 서버 값 없는 빌드(미리 보기)는 작은 목록으로 흉내(피리 · 시험러너비 = 이미 쓰는 닉네임).
+  const checker = useCallback((value: string): Promise<NicknameVerdict> => (backend ? nicknameCheck(backend, value) : Promise.resolve(previewNicknameVerdict(value))), [backend]);
+  const nickField = useNicknameCheck(checker, draft.nickname ?? "");
+  const nickname = nickField.value;
+  const nick = nickField.status;
   const [regionKey, setRegionKey] = useState(draft.regionKey ?? siteRegion.key);
   const region = findRegion(regionKey) ?? siteRegion;
   const [sido, setSido] = useState<SidoName>(region.sido);
   const [birthYear, setBirthYear] = useState<number | "">("");
   const [birthdayPassed, setBirthdayPassed] = useState<boolean | null>(null);
   const [status, setStatus] = useState<"idle" | "saving" | "error" | "birth-locked" | "leaving">("idle");
-  const timer = useRef<number | null>(null);
   const tips = useMemo(() => suggestions(user?.id ?? "robom", region.city), [user?.id, region.city]);
   const age = birthYear === "" ? null : ageCheck(birthYear, thisYear, birthdayPassed);
   const years = useMemo(() => Array.from({ length: thisYear - 7 - 1930 + 1 }, (_, index) => thisYear - 7 - index), [thisYear]);
 
-  // 글자 규칙은 바로 보고, 겹침은 0.4초 쉬면 서버에 묻는다(답은 그 이름에만 붙인다).
-  const [remote, setRemote] = useState<{ value: string; state: NickState } | null>(null);
-  const typed = nickname.trim();
-  const localNick: NickState | null = !typed ? "idle" : typed.length < 2 || typed.length > 16 || !/^[\p{L}\p{N}_. ]+$/u.test(typed) ? "invalid" : null;
-  const nick: NickState = localNick ?? (remote?.value === typed ? remote.state : "checking");
-  useEffect(() => {
-    if (localNick || !backend) return;
-    const value = typed;
-    timer.current = window.setTimeout(async () => {
-      const result = await checkNickname(backend, value);
-      setRemote({ value, state: !result ? "error" : !result.valid ? "invalid" : result.available ? "ok" : "taken" });
-    }, 400);
-    return () => { if (timer.current) window.clearTimeout(timer.current); };
-  }, [typed, localNick, backend]);
-
   const ready = nick === "ok" && age === "ok" && Boolean(findRegion(regionKey));
-  const nickMsg = { idle: NICK_RULE, checking: "확인 중", ok: "사용 가능", taken: "이미 쓰는 이름", invalid: NICK_RULE, error: "확인 실패 · 잠시 뒤 다시" }[nick];
 
   function pickRegion(key: string) {
     setRegionKey(key);
@@ -63,16 +53,18 @@ export function ProfileStep() {
   async function submit() {
     if (!backend || !ready || birthYear === "") return;
     setStatus("saving");
-    const result = await completeSignup(backend, { nickname: nickname.trim(), birthYear, birthdayPassed, regionCode: regionKey });
+    const result = await completeSignup(backend, { nickname: cleanNickname(nickname), birthYear, birthdayPassed, regionCode: regionKey });
     if (result.ok) {
       setRegion(regionKey);
-      setDraft((prev) => ({ ...prev, nickname: nickname.trim(), regionKey }));
+      setDraft((prev) => ({ ...prev, nickname: cleanNickname(nickname), regionKey }));
       markSaved();
       await reload();
       goNext("profile");
       return;
     }
-    if (result.reason === "taken") { setRemote({ value: nickname.trim(), state: "taken" }); setStatus("idle"); return; }
+    // 확인과 저장 사이에 남이 먼저 가져감 / 저장 때 서버 규칙에 걸림 → 닉네임 칸 결과 한 줄로
+    if (result.reason === "taken") { nickField.mark("race"); setStatus("idle"); return; }
+    if (result.reason === "banned" || result.reason === "invalid") { nickField.mark(result.reason); setStatus("idle"); return; }
     if (result.reason === "too-young") { setBirthdayPassed(false); setStatus("idle"); return; }
     if (result.reason === "birth-locked") { setStatus("birth-locked"); return; }
     setStatus("error");
@@ -106,14 +98,10 @@ export function ProfileStep() {
 
       <div className="wc-field">
         <div className="wc-field-head"><label htmlFor="wc-nick">닉네임</label><small>{NICK_RULE}</small></div>
-        <div className="wc-input" data-s={nick}>
-          <input id="wc-nick" value={nickname} maxLength={16} autoComplete="nickname" aria-describedby="wc-nick-msg" aria-invalid={nick === "taken" || nick === "invalid" ? true : undefined}
-            onChange={(event) => setNickname(event.target.value)} />
-          {nick === "ok" && <span className="wc-input-ok" aria-hidden="true"><IconCheck size={14} strokeWidth={3} /></span>}
-          {nick === "checking" && <span className="au-spin" aria-hidden="true" />}
-        </div>
-        <p className="wc-field-msg" id="wc-nick-msg" data-s={nick} aria-live="polite"><span>{nickMsg}</span><span className="num">{nickname.trim().length}/16</span></p>
-        <div className="wc-tips"><small>추천</small>{tips.map((tip) => <button key={tip} type="button" className="wc-chip" onClick={() => setNickname(tip)}>{tip}</button>)}</div>
+        <NicknameField id="wc-nick" value={nickname} status={nick} onChange={nickField.setValue} onCheck={() => void nickField.check()} />
+        {(nick === "taken" || nick === "race") && (
+          <div className="wc-tips"><small>이건 어때요</small>{tips.map((tip) => <button key={tip} type="button" className="wc-chip" onClick={() => void nickField.check(tip)}>{tip}</button>)}</div>
+        )}
       </div>
 
       <fieldset className="wc-field">
@@ -149,9 +137,10 @@ export function ProfileStep() {
 
       {status === "error" && <p className="wc-err" role="alert">저장 실패 · 다시 시도</p>}
       <div className="wc-actions">
-        <Button variant="primary" size="lg" disabled={!ready || status === "saving"} onClick={() => void submit()}>
+        <Button variant="primary" size="lg" disabled={!ready || status === "saving"} aria-describedby={nick !== "ok" ? "wc-nick-need" : undefined} onClick={() => void submit()}>
           {status === "saving" ? <><span className="au-spin" aria-hidden="true" />저장 중</> : <>다음<IconArrowRight size={18} /></>}
         </Button>
+        {nick !== "ok" && <span className="wc-need" id="wc-nick-need">중복 확인을 눌러 주세요</span>}
       </div>
       <p className="wc-fine">시·군·구 {REGIONS.length}곳 · 설정에서 변경</p>
     </section>

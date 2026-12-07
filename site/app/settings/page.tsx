@@ -4,6 +4,7 @@ import { SettingsScreen } from "@/components/settings/SettingsScreen";
 import { AppShell } from "@/components/shell";
 import { pageMeta } from "@/lib/seo";
 import "./settings.css";
+import "@/components/auth/nickname.css";
 
 export const metadata: Metadata = pageMeta({
   title: "설정",
