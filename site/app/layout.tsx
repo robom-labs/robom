@@ -58,7 +58,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png" />
         <link rel="icon" href="/favicon-96.png" sizes="96x96" type="image/png" />
-        <link rel="icon" href="/icons/robom.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/icons/robom-180.png" sizes="180x180" />
         <link rel="preload" href="/fonts/barlow/barlow-condensed-700-italic.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         {/* eslint-disable-next-line @next/next/no-css-tags -- 글꼴 선언(76KB)은 빌드마다 이름이 바뀌지 않는 정적 파일로 두어 캐시를 오래 쓴다. */}

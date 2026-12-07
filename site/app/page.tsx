@@ -1,7 +1,7 @@
 // robom.kr 첫 화면: 로봄이 무엇인지, 내 동네의 지금 러닝 점수(진짜 날씨), 기능 5가지, 진짜 대회·장소, 프리미엄, 자주 묻는 질문.
 /* eslint-disable @next/next/no-img-element -- 빌드 때 만든 고정 크기 QR SVG 라 이미지 런타임이 필요 없다. */
 import type { Metadata } from "next";
-import { Wordmark } from "@/components/brand/Wordmark";
+import { RobomLogo } from "@/components/brand/RobomLogo";
 import { IconArrowRight, IconCheck, IconChevronRight, IconMail, IconPin, IconPlay } from "@/components/icons";
 import { SignedInRedirect } from "@/components/auth/SessionHint";
 import { CoachArt, HeroArt, LogArt, PlanArt } from "@/components/landing/art";
@@ -71,7 +71,7 @@ export default function Home() {
       <section className="ld-hero" aria-labelledby="hero-title">
         <div className="ld-hero-in">
           <div className="ld-hero-copy">
-            <Wordmark width={176} title={null} />
+            <RobomLogo width={168} mascot={76} title={null} />
             <h1 id="hero-title">달리는 모든 날의<br />러닝 코치, <em>로봄</em></h1>
             <p className="ld-hero-lead">오늘 뛰기 좋은 시간, 내게 맞는 훈련,<br />전국 마라톤 대회까지 한곳에서.</p>
             <div className="ld-hero-actions">

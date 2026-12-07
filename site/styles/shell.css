@@ -55,6 +55,7 @@
 .sh-top { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 12px; height: var(--top-h); padding: 0 36px; background: rgba(255, 249, 245, .94); box-shadow: 0 1px 0 var(--line); flex: none; }
 @supports (backdrop-filter: blur(8px)) { .sh-top { backdrop-filter: saturate(1.4) blur(10px); } }
 .sh-top-brand { display: none; align-items: center; min-height: 44px; }
+.sh-top-brand .rb-logo { gap: 4px; }
 .sh-find { display: flex; align-items: center; gap: 10px; flex: 0 1 360px; width: 360px; min-width: 0; height: 42px; padding: 0 8px 0 14px; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); color: var(--sub); font-size: 14px; font-weight: 500; cursor: text; transition: box-shadow .15s; }
 .sh-find:hover { box-shadow: inset 0 0 0 1.5px #e3d6cc; }
 .sh-find svg { flex: none; }
@@ -243,7 +244,7 @@
   .sh-menu[data-on]::after { content: ""; position: absolute; right: 9px; top: 10px; width: 8px; height: 8px; border-radius: 50%; background: var(--coral); box-shadow: 0 0 0 2px #fff9f5; }
 }
 @media (min-width: 768px) { .sh-menu { display: none; } .sh-more-find { display: none; } }
-@media (max-width: 389px) { .sh-find { display: none; } .sh-top { padding: 0 8px 0 12px; gap: 6px; } .sh-top-brand svg { width: 72px; height: auto; } }
+@media (max-width: 389px) { .sh-find { display: none; } .sh-top { padding: 0 8px 0 12px; gap: 6px; } .sh-top-brand .wm { width: 58px; height: auto; } .sh-top-brand .rb-mascot { width: 27px; height: auto; } }
 @keyframes sh-pop { 0% { transform: translateY(0) scale(.84); } 45% { transform: translateY(-4px) scale(1.1); } 100% { transform: translateY(0) scale(1); } }
 @media (prefers-reduced-motion: reduce) { .sh-tabs a[aria-current="page"] .sh-tab-ic { animation: none; } }
 @media (max-width: 359px) { .sh-wx .wx-place { max-width: 56px; } .sh-tab-lb { font-size: 12px; letter-spacing: -.05em; } }
