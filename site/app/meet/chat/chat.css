@@ -456,3 +456,210 @@
   /* 좁은 창: 정모 날짜를 위, 제목을 아래로(제목이 두 줄로 꺾이지 않게) */
   .mc-win .mc-meetcard-top { flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px 12px 8px; }
 }
+
+/* ══ §55-2 방 안 대화 검색(카톡 돋보기) · 머리줄 작은 단추 ══ */
+.mc-headtools { display: flex; gap: 2px; flex: none; }
+.mc-findbtn, .mc-stealthbtn { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: var(--navy); flex: none; }
+.mc-findbtn:hover, .mc-stealthbtn:hover { background: var(--coral-hover); }
+.mc-findbtn[aria-pressed="true"], .mc-stealthbtn[aria-pressed="true"] { background: var(--navy); color: #fff; }
+.mc-chat-head:has(.mc-rfind) { flex-wrap: wrap; }
+.mc-rfind { flex: 1 0 100%; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 6px 0 12px; border-radius: 12px; background: #f6f2ee; color: var(--sub); }
+.mc-rfind:focus-within { box-shadow: inset 0 0 0 2px var(--coral); }
+.mc-rfind-in { flex: 1; min-width: 0; min-height: 42px; border: 0; background: none; outline: none; font-size: 15px; color: var(--navy); }
+.mc-rfind-n { flex: none; font-size: 13px; font-weight: 800; color: #4a5668; white-space: nowrap; }
+.mc-rfind-go, .mc-rfind-x { display: grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 9px; color: var(--navy); font-size: 13px; }
+.mc-rfind-go:disabled { color: #8a94a3; }
+.mc-rfind-go:not(:disabled):hover, .mc-rfind-x:hover { background: #fff; }
+.mc-list > li[data-hit] .mc-bubble { box-shadow: 0 0 0 2px #ffd85c; }
+.mc-list > li[data-cur] .mc-bubble { box-shadow: 0 0 0 3px #ffb000; }
+@media (max-width: 480px) {
+  .mc-win .mc-chat-head { gap: 6px; }
+  .mc-win .mc-chat-head > .mc-ric { display: none; }
+  .mc-win .mc-chat-head .mc-infobtn { padding: 0 10px; }
+  .mc-win .mc-chat-head .mc-infobtn-t { display: none; }
+  .mc-findbtn, .mc-stealthbtn { width: 36px; height: 36px; }
+}
+
+/* ══ §55-2 몰래 모드: 회사에서 봐도 문서처럼. 테마(엑셀 표·한글 문서·메모장) · 글자 진하기 · 배경 숨기기 · 한 줄만 또렷 · 벗어나면 흐림 · 가림막 ══ */
+html[data-stealth] .ui-toasts { display: none !important; }
+.mc-win[data-stealth] { background: #fff; color: #222; word-break: keep-all; }
+.mc-win[data-stealth="excel"] { font-family: "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", Calibri, sans-serif; }
+.mc-win[data-stealth="hwp"] { font-family: "HCR Batang", "함초롬바탕", "Batang", "바탕", "AppleMyungjo", serif; }
+.mc-win[data-stealth="memo"] { font-family: Consolas, "D2Coding", "Menlo", "Courier New", monospace; }
+.mc-win[data-stealth] .mc-chat { font-family: inherit; }
+
+/* 머리(제목 줄 · 메뉴 줄 · 수식 줄 · 열 머리 · 눈금자) */
+.ms-chrome { position: sticky; top: 0; z-index: 6; background: #fff; border-bottom: 1px solid #d4d4d4; }
+.ms-titlebar { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 6px 0 10px; font-size: 13px; }
+.ms-appmark { display: grid; place-items: center; width: 20px; height: 20px; flex: none; border-radius: 4px; font: 800 12px/1 Arial, sans-serif; }
+.ms-file { flex: 1; min-width: 0; font-weight: 600; white-space: nowrap; }
+.ms-tools { display: flex; align-items: center; gap: 0; flex: none; margin-left: auto; }
+.ms-tools button { display: grid; place-items: center; width: 32px; height: 32px; margin: 0; padding: 0; border-radius: 4px; background: none; box-shadow: none; color: inherit; min-height: 0; }
+.ms-tools button:hover, .ms-tools button[aria-pressed="true"] { background: rgba(0, 0, 0, .1); }
+.ms-chrome .mc-back, .ms-chrome .mc-infobtn { display: grid; margin: 0; }
+.ms-menu { display: flex; gap: 14px; padding: 5px 10px; font-size: 12.5px; color: #333; background: #f3f3f3; border-top: 1px solid #e1e1e1; white-space: nowrap; }
+.ms-formula { display: flex; align-items: stretch; min-height: 28px; border-top: 1px solid #d4d4d4; font-size: 13px; }
+.ms-cellref { display: grid; place-items: center; width: 60px; flex: none; border-right: 1px solid #d4d4d4; color: #333; }
+.ms-fx { display: grid; place-items: center; padding: 0 10px; border-right: 1px solid #d4d4d4; font-style: italic; color: #595959; }
+.ms-fxval { flex: 1; min-width: 0; display: flex; align-items: center; padding: 3px 8px; color: #222; }
+.ms-cols { display: grid; grid-template-columns: 40px 76px 96px minmax(0, 1fr); border-top: 1px solid #d4d4d4; background: #f3f3f3; font-size: 12px; color: #444; text-align: center; }
+.ms-cols span { padding: 3px 0; border-right: 1px solid #d4d4d4; }
+.ms-ruler { height: 20px; border-top: 1px solid #e1e1e1; background: #f7f7f7 repeating-linear-gradient(90deg, transparent 0 19px, #b5b5b5 19px 20px) 48px 12px / calc(100% - 96px) 8px no-repeat; }
+.ms-chrome .mc-rfind { margin: 6px 8px; border-radius: 4px; background: #fff; box-shadow: inset 0 0 0 1px #c8c8c8; }
+.ms-chrome[data-theme="excel"] .ms-titlebar, .ms-cover[data-theme="excel"] .ms-titlebar { background: #1d6f42; color: #fff; }
+.ms-chrome[data-theme="excel"] .ms-appmark, .ms-cover[data-theme="excel"] .ms-appmark { background: #fff; color: #1d6f42; }
+.ms-chrome[data-theme="hwp"] .ms-titlebar, .ms-cover[data-theme="hwp"] .ms-titlebar { background: #f3f4f6; color: #222; }
+.ms-chrome[data-theme="hwp"] .ms-appmark, .ms-cover[data-theme="hwp"] .ms-appmark { background: #2b62c3; color: #fff; }
+.ms-chrome[data-theme="memo"] .ms-titlebar, .ms-cover[data-theme="memo"] .ms-titlebar { background: #fff; color: #222; }
+.ms-chrome[data-theme="memo"] .ms-appmark, .ms-cover[data-theme="memo"] .ms-appmark { background: #5b6472; color: #fff; }
+.ms-chrome[data-theme="memo"] .ms-menu, .ms-cover[data-theme="memo"] .ms-menu { background: #fff; }
+@media (max-width: 560px) {
+  .ms-app { display: none; }
+  .ms-menu span:nth-child(n + 5) { display: none; }
+}
+
+/* 대화 줄: 아바타·온도·말풍선 색 없이 글자만 */
+.mc-win[data-stealth] .mc-log { padding: 0; background: #fff; }
+.mc-win[data-stealth] .mc-pin, .mc-win[data-stealth] .mc-attach, .mc-win[data-stealth] .mc-msg .mt-ava,
+.mc-win[data-stealth] .mc-msg .mt-temp, .mc-win[data-stealth] .mc-host { display: none; }
+.mc-win[data-stealth] .mc-list { gap: 0; padding: 0; }
+.mc-win[data-stealth] .mc-msg { justify-content: flex-start; gap: 0; padding: 0; border-radius: 0; }
+.mc-win[data-stealth] .mc-body { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; width: 100%; max-width: 100%; }
+.mc-win[data-stealth] .mc-who { font-size: 13px; color: #222; }
+.mc-win[data-stealth] .mc-who b { font-weight: 700; }
+.mc-win[data-stealth] .mc-msg--mine .mc-body::before { content: "나"; font-size: 13px; font-weight: 700; color: #222; }
+.mc-win[data-stealth] .mc-time { order: -1; font-size: 12px; font-weight: 400; color: #595959; white-space: nowrap; }
+.mc-win[data-stealth] .mc-bubble, .mc-win[data-stealth] .mc-msg--mine .mc-bubble { padding: 0; border-radius: 0; background: none; box-shadow: none; color: #222; font-size: 14px; font-weight: 400; line-height: 1.55; }
+.mc-win[data-stealth] .mc-quote { border-left-color: #c8c8c8; color: #595959; }
+.mc-win[data-stealth] .mc-note, .mc-win[data-stealth] .mc-likes { color: #595959; background: none; box-shadow: none; padding: 0; }
+.mc-win[data-stealth] .mc-msg .mt-sticker { width: 48px; height: 48px; }
+.mc-win[data-stealth] .mc-meetcard { border-radius: 0; box-shadow: inset 0 0 0 1px #d4d4d4; filter: grayscale(1); }
+.mc-win[data-stealth] .mc-day span, .mc-win[data-stealth] .mc-sys > span { background: none; color: #595959; font-weight: 400; }
+.mc-win[data-stealth] .mc-notice, .mc-win[data-stealth] .mc-closing { background: #f7f7f7; border-radius: 0; }
+.mc-win[data-stealth] .mc-acts { border-radius: 4px; }
+.mc-win[data-stealth] .mc-list > li[data-hit] .mc-bubble { box-shadow: none; background: #fff3b0; }
+.mc-win[data-stealth] .mc-list > li[data-cur] .mc-bubble { background: #ffd85c; }
+
+/* 엑셀 표: 행 번호 · 셀 줄 · A=시각 B=이름 C=내용 */
+.mc-win[data-stealth="excel"] .mc-list { counter-reset: msrow 1; }
+.mc-win[data-stealth="excel"] .mc-list > li { counter-increment: msrow; display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: stretch; min-height: 28px; border-bottom: 1px solid #e1e1e1; }
+.mc-win[data-stealth="excel"] .mc-list > li::before { content: counter(msrow); display: grid; place-items: center; height: auto; flex: none; background: #f3f3f3; border-right: 1px solid #d4d4d4; font-size: 12px; color: #444; }
+.mc-win[data-stealth="excel"] .mc-list > li::after { display: none; }
+.mc-win[data-stealth="excel"] .mc-day, .mc-win[data-stealth="excel"] .mc-sys { justify-content: stretch; }
+.mc-win[data-stealth="excel"] .mc-day > span, .mc-win[data-stealth="excel"] .mc-sys > span { display: flex; align-items: center; padding: 4px 8px 4px 180px; border-radius: 0; text-align: left; font-size: 13px; }
+.mc-win[data-stealth="excel"] .mc-body { display: grid; grid-template-columns: 76px 96px minmax(0, 1fr); gap: 0; align-items: stretch; }
+.mc-win[data-stealth="excel"] .mc-body > * { grid-column: 3; padding: 4px 8px; }
+.mc-win[data-stealth="excel"] .mc-body > .mc-time { grid-column: 1; border-right: 1px solid #e1e1e1; }
+.mc-win[data-stealth="excel"] .mc-body > .mc-who, .mc-win[data-stealth="excel"] .mc-msg--mine .mc-body::before { grid-column: 2; padding: 4px 8px; border-right: 1px solid #e1e1e1; white-space: nowrap; }
+.mc-win[data-stealth="excel"] .mc-body > .mc-acts { grid-column: 3; padding: 3px; }
+.mc-win[data-stealth="excel"] .mc-body > .mc-bubble { padding: 4px 8px; }
+.mc-win[data-stealth="excel"] .mc-msg--mine .mc-body::before { grid-row: 1; }
+.mc-win[data-stealth="excel"] .mc-list > li[data-cur] { outline: 2px solid #1d6f42; outline-offset: -2px; }
+@media (max-width: 560px) {
+  /* 좁은 창: A=시각, B=이름 아래 내용(한 칸에 줄바꿈) */
+  .ms-cols { grid-template-columns: 40px 68px minmax(0, 1fr); }
+  .ms-cols span:nth-child(4) { display: none; }
+  .mc-win[data-stealth="excel"] .mc-body { grid-template-columns: 68px minmax(0, 1fr); background: linear-gradient(#e1e1e1, #e1e1e1) 68px 0 / 1px 100% no-repeat; }
+  .mc-win[data-stealth="excel"] .mc-body > *, .mc-win[data-stealth="excel"] .mc-body > .mc-acts { grid-column: 2; }
+  .mc-win[data-stealth="excel"] .mc-body > .mc-time { grid-column: 1; border-right: 0; padding: 4px 6px; }
+  .mc-win[data-stealth="excel"] .mc-body > .mc-who, .mc-win[data-stealth="excel"] .mc-msg--mine .mc-body::before { grid-column: 2; border-right: 0; padding-bottom: 0; }
+  .mc-win[data-stealth="excel"] .mc-body > .mc-meetcard { grid-column: 1 / -1; width: auto; margin: 4px 8px; padding: 0; }
+  .mc-win[data-stealth="excel"] .mc-day > span, .mc-win[data-stealth="excel"] .mc-sys > span { padding-left: 76px; }
+  .mc-win[data-plain] .mc-msg--sticker .mc-body::after { grid-column: 2; }
+}
+
+/* 한글 문서: 회색 바탕 위 흰 쪽, 바탕체 */
+.mc-win[data-stealth="hwp"] .mc-log { padding: 16px 12px; background: #dfe3e8; }
+.mc-win[data-stealth="hwp"] .mc-list { max-width: 680px; margin: 0 auto; padding: 40px 48px; gap: 4px; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .18); }
+.mc-win[data-stealth="hwp"] .mc-bubble { font-size: 15px; line-height: 1.7; }
+.mc-win[data-stealth="hwp"] .mc-time { order: 2; }
+.mc-win[data-stealth="hwp"] .mc-who b::after, .mc-win[data-stealth="memo"] .mc-who b::after { content: ":"; }
+@media (max-width: 560px) { .mc-win[data-stealth="hwp"] .mc-list { padding: 20px 16px; } .mc-win[data-stealth="hwp"] .mc-log { padding: 10px 8px; } }
+
+/* 메모장: [시각] 이름: 내용 */
+.mc-win[data-stealth="memo"] .mc-log { padding: 8px 12px; }
+.mc-win[data-stealth="memo"] .mc-list { gap: 2px; }
+.mc-win[data-stealth="memo"] .mc-bubble, .mc-win[data-stealth="memo"] .mc-who { font-size: 14px; }
+.mc-win[data-stealth="memo"] .mc-time { font-size: 13px; }
+.mc-win[data-stealth="memo"] .mc-time::before { content: "["; }
+.mc-win[data-stealth="memo"] .mc-time::after { content: "]"; }
+.mc-win[data-stealth="memo"] .mc-who b { font-weight: 400; }
+.mc-win[data-stealth="memo"] .mc-msg--mine .mc-body::before { content: "나:"; font-weight: 400; font-size: 14px; }
+.mc-win[data-stealth="memo"] .mc-day, .mc-win[data-stealth="memo"] .mc-sys { justify-content: flex-start; }
+.mc-win[data-stealth="memo"] .mc-day::before, .mc-win[data-stealth="memo"] .mc-day::after { display: none; }
+.mc-win[data-stealth="memo"] .mc-day > span, .mc-win[data-stealth="memo"] .mc-sys > span { padding: 4px 0; font-size: 13px; }
+
+/* 입력줄 · 아래 줄(시트 탭 · 상태 줄) */
+.mc-win[data-stealth] .mc-compose { bottom: 28px; gap: 6px; padding: 6px 8px; border-top: 1px solid #d4d4d4; background: #f7f7f7; }
+.mc-win[data-stealth] .mc-input { min-height: 36px; padding: 0 10px; border-radius: 2px; background: #fff; box-shadow: inset 0 0 0 1px #c8c8c8; font-family: inherit; font-size: 14px; }
+.mc-win[data-stealth] .mc-input:focus { box-shadow: inset 0 0 0 2px #5b6472; }
+.mc-win[data-stealth] .mc-emo { width: 36px; height: 36px; border-radius: 2px; background: #fff; box-shadow: inset 0 0 0 1px #c8c8c8; color: #444; }
+.mc-win[data-stealth] .mc-send { min-height: 36px; padding: 0 14px; border-radius: 2px; background: #fff; box-shadow: inset 0 0 0 1px #c8c8c8; color: #222; font-weight: 600; }
+.mc-win[data-stealth] .mc-send svg { display: none; }
+.mc-win[data-stealth] .mc-newbelow { bottom: 132px; min-height: 32px; padding: 0 12px; border-radius: 4px; background: #5b6472; }
+.mc-win[data-stealth] .mc-stpick { border-radius: 4px; }
+.ms-foot { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; gap: 16px; height: 28px; padding: 0 10px; border-top: 1px solid #d4d4d4; background: #f3f3f3; font-size: 12px; color: #444; white-space: nowrap; }
+.ms-sheets { gap: 0; padding: 0; }
+.ms-sheets span { display: flex; align-items: center; height: 100%; padding: 0 14px; border-right: 1px solid #d4d4d4; }
+.ms-sheets span[data-on] { background: #fff; color: #1d6f42; font-weight: 700; box-shadow: inset 0 -2px 0 #1d6f42; }
+
+/* 배경·사진 숨기기(테마 없이도): 말풍선 색 · 프로필 · 이모티콘 그림 없이 */
+.mc-win[data-plain] .mc-log { background: #fff; }
+.mc-win[data-plain] .mc-msg .mt-ava, .mc-win[data-plain] .mc-chat-head .mc-ric, .mc-win[data-plain] .mc-msg .mt-temp { display: none; }
+.mc-win[data-plain]:not([data-stealth]) .mc-bubble { background: #f5f5f5; }
+.mc-win[data-plain]:not([data-stealth]) .mc-msg--mine .mc-bubble { background: #eef0f3; color: #222; font-weight: 400; }
+.mc-win[data-plain] .mc-msg--sticker .mt-sticker { display: none; }
+.mc-win[data-plain] .mc-msg--sticker .mc-body::after { content: "(이모티콘)"; grid-column: 3; font-size: 13px; color: #595959; }
+.mc-win[data-plain] .mc-meetcard, .mc-win[data-plain] .mc-pin { filter: grayscale(1); }
+
+/* 글자 진하기 · 한 줄만 또렷 · 벗어나면 흐림 */
+.mc-win[data-ink] .mc-list, .mc-win[data-ink] .mc-notice, .mc-win[data-ink] .ms-fxval { opacity: var(--ms-ink, 1); }
+.mc-win[data-peek] .mc-list > li { opacity: .1; transition: opacity .12s ease; }
+.mc-win[data-peek] .mc-list > li:hover, .mc-win[data-peek] .mc-list > li:focus-within, .mc-win[data-peek] .mc-list > li[data-cur] { opacity: 1; }
+.mc-win[data-away] .mc-list, .mc-win[data-away] .mc-notice, .mc-win[data-away] .ms-fxval, .mc-win[data-away] .mc-chat-t { filter: blur(6px); }
+@media (prefers-reduced-motion: reduce) { .mc-win[data-peek] .mc-list > li { transition: none; } }
+
+/* 가림막: 창 전체를 가짜 문서로 */
+.ms-cover { position: fixed; inset: 0; z-index: 300; display: flex; flex-direction: column; overflow: auto; background: #fff; color: #222; font-family: "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", sans-serif; }
+.ms-cover[data-theme="hwp"] { background: #dfe3e8; font-family: "HCR Batang", "함초롬바탕", "Batang", "바탕", "AppleMyungjo", serif; }
+.ms-cover[data-theme="memo"] { font-family: Consolas, "D2Coding", "Menlo", "Courier New", monospace; }
+.ms-cover .ms-menu { border-bottom: 1px solid #d4d4d4; }
+.ms-cover-sheet { border-collapse: collapse; font-size: 13px; }
+.ms-cover-sheet th, .ms-cover-sheet td { padding: 4px 10px; border: 1px solid #d4d4d4; white-space: nowrap; }
+.ms-cover-sheet th { background: #f3f3f3; font-weight: 400; color: #444; }
+.ms-cover-sheet td { text-align: right; }
+.ms-cover-sheet td:first-of-type, .ms-cover-sheet tr:first-child td { text-align: left; font-weight: 700; }
+.ms-cover-doc { width: min(680px, calc(100% - 24px)); margin: 16px auto; padding: 40px 48px; background: #fff; font-size: 15px; line-height: 1.8; white-space: pre-wrap; }
+.ms-cover[data-theme="hwp"] .ms-cover-doc { box-shadow: 0 1px 4px rgba(0, 0, 0, .18); }
+.ms-cover[data-theme="memo"] .ms-cover-doc { width: 100%; margin: 0; padding: 8px 12px; font-size: 14px; line-height: 1.6; }
+.ms-cover-back { position: fixed; right: 12px; bottom: 12px; padding: 6px 10px; border-radius: 4px; background: #f3f3f3; box-shadow: inset 0 0 0 1px #d4d4d4; font-size: 13px; color: #444; }
+@media (max-width: 560px) { .ms-cover-doc { padding: 20px 16px; } }
+
+/* 몰래 모드 설정 창 */
+.ms-set { display: flex; flex-direction: column; gap: 14px; }
+.ms-themes { margin: 0; padding: 0; border: 0; }
+.ms-themes legend { margin-bottom: 8px; font-size: 14px; font-weight: 900; color: var(--navy); }
+.ms-themes [role="radiogroup"] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ms-theme { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); text-align: left; color: var(--navy); }
+.ms-theme b { font-size: 14px; font-weight: 900; }
+.ms-theme small { font-size: 12px; font-weight: 700; color: var(--sub); }
+.ms-theme[aria-checked="true"] { background: var(--coral-hover); box-shadow: inset 0 0 0 2.5px var(--coral); }
+.ms-theme-pic { display: block; width: 100%; height: 40px; margin-bottom: 6px; border-radius: 6px; box-shadow: inset 0 0 0 1px #d4d4d4; }
+.ms-theme[data-theme="off"] .ms-theme-pic { background: radial-gradient(circle at 14px 14px, #f35f46 6px, transparent 7px), linear-gradient(#f6f2ee, #f6f2ee) 26px 8px / 46% 12px no-repeat, linear-gradient(var(--coral-strong), var(--coral-strong)) right 8px bottom 8px / 40% 12px no-repeat, #fff; }
+.ms-theme[data-theme="excel"] .ms-theme-pic { background-image: linear-gradient(#1d6f42, #1d6f42), repeating-linear-gradient(90deg, transparent 0 23px, #d4d4d4 23px 24px), repeating-linear-gradient(transparent 0 9px, #d4d4d4 9px 10px); background-size: 100% 9px, auto, auto; background-repeat: no-repeat, repeat, repeat; }
+.ms-theme[data-theme="hwp"] .ms-theme-pic { background: linear-gradient(#fff, #fff) center / 60% 80% no-repeat, #dfe3e8; }
+.ms-theme[data-theme="memo"] .ms-theme-pic { background: repeating-linear-gradient(transparent 0 7px, #9aa1ab 7px 8px, transparent 8px 12px) 8px 6px / 70% 100% no-repeat, #fff; }
+.ms-ink { display: flex; flex-direction: column; gap: 6px; }
+.ms-ink span, .ms-switch span { display: flex; flex-direction: column; gap: 2px; }
+.ms-ink b, .ms-switch b { font-size: 14px; font-weight: 900; color: var(--navy); }
+.ms-ink small, .ms-switch small { font-size: 12px; font-weight: 700; color: var(--sub); }
+.ms-ink input { width: 100%; accent-color: var(--coral-strong); }
+.ms-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0 0; border-top: 1px solid var(--line); text-align: left; }
+.ms-switch i { position: relative; width: 44px; height: 26px; flex: none; border-radius: 999px; background: #c5cad3; transition: background .12s ease; }
+.ms-switch i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .12s ease; }
+.ms-switch[aria-checked="true"] i { background: var(--coral-strong); }
+.ms-switch[aria-checked="true"] i::after { transform: translateX(18px); }
+.ms-tips { margin: 0; padding: 10px 0 0 18px; border-top: 1px solid var(--line); font-size: 13px; color: #4a5668; list-style: disc; }
+.ms-tips li + li { margin-top: 4px; }
+.ms-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+@media (prefers-reduced-motion: reduce) { .ms-switch i, .ms-switch i::after { transition: none; } }
