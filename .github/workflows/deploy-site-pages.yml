@@ -33,6 +33,9 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    outputs:
+      indexnow_count: ${{ steps.indexnow.outputs.count }}
+      indexnow_urls: ${{ steps.indexnow.outputs.urls }}
     defaults:
       run:
         working-directory: site
@@ -109,6 +112,16 @@ jobs:
           DATA_GO_KR_SERVICE_KEY: ${{ secrets.DATA_GO_KR_SERVICE_KEY }}
           ROBOM_LOGIN_OFF: ${{ vars.ROBOM_LOGIN_OFF }}
         run: node scripts/check-dist-secrets.mjs dist/static
+      # IndexNow(SEO_PLAN 4-6): 지금 robom.kr 의 사이트맵(= 이번 배포 전)과 이번 사이트맵을 견줘 새 주소·lastmod 가 바뀐 주소만 고른다.
+      # 알리기는 배포·smoke 가 끝난 뒤 indexnow 일에서 한다. 여기서 실패해도 배포는 그대로 간다.
+      - name: IndexNow 바뀐 주소 고르기
+        id: indexnow
+        continue-on-error: true
+        run: |
+          curl -fsS --max-time 25 https://robom.kr/sitemap.xml -o "${RUNNER_TEMP}/old-sitemap.xml" || : > "${RUNNER_TEMP}/old-sitemap.xml"
+          node scripts/indexnow.mjs changed "${RUNNER_TEMP}/old-sitemap.xml" public/sitemap.xml > "${RUNNER_TEMP}/indexnow-urls.txt"
+          echo "count=$(wc -l < "${RUNNER_TEMP}/indexnow-urls.txt" | tr -d ' ')" >> "${GITHUB_OUTPUT}"
+          { echo "urls<<INDEXNOW_EOF"; cat "${RUNNER_TEMP}/indexnow-urls.txt"; echo "INDEXNOW_EOF"; } >> "${GITHUB_OUTPUT}"
       - name: 실패 화면 업로드
         if: failure()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -196,7 +209,7 @@ jobs:
             grep -q "DNS:robom.kr" <<<"${CERTIFICATE}" || ok=false
 
             # 새 사이트 쪽과 검색·광고 확인 파일.
-            for path in races/ "races/${FIRST_RACE_ID}/" places/ places/busan/ premium/ help/ refund/ account/delete/ login/ today/ log/ plan/ train/ meet/ meet/chat/ me/ settings/ privacy/ terms/ terms/location/ licenses/ auth/callback/ welcome/terms/ places/photo-credits/ connect/garmin/callback/ admin/ robots.txt; do
+            for path in races/ "races/${FIRST_RACE_ID}/" places/ places/busan/ premium/ help/ refund/ account/delete/ login/ today/ log/ plan/ train/ meet/ meet/chat/ me/ settings/ privacy/ terms/ terms/location/ licenses/ auth/callback/ welcome/terms/ places/photo-credits/ connect/garmin/callback/ admin/ robots.txt races/feed.xml; do
               PAGE_STATUS="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 25 "${BASE}${path}" || true)"
               test "${PAGE_STATUS}" = "200" || ok=false
             done
@@ -249,3 +262,20 @@ jobs:
             sleep 10
           done
           exit 1
+
+  # 바뀐 주소를 검색엔진(IndexNow: 네이버·Bing 등)에 바로 알린다. 배포·smoke 가 통과한 뒤에만, 바뀐 것이 있을 때만.
+  # 비밀 없음(키 파일은 사이트에 공개). 실패해도 배포 결과에는 영향이 없다(continue-on-error, 스크립트도 늘 0 으로 끝남).
+  indexnow:
+    needs: [build, smoke]
+    if: needs.build.outputs.indexnow_count != '' && needs.build.outputs.indexnow_count != '0'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: IndexNow 알리기
+        env:
+          INDEXNOW_URLS: ${{ needs.build.outputs.indexnow_urls }}
+        run: node site/scripts/indexnow.mjs ping || true

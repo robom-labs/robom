@@ -2,12 +2,15 @@
 import type { Metadata } from "next";
 import { OG_IMAGE, SITE_NAME } from "./site";
 
-export function pageMeta({ title, description, path, index = true, absoluteTitle = false }: { title: string; description: string; path: string; index?: boolean; absoluteTitle?: boolean }): Metadata {
+/** 대회 새 소식 RSS(scripts/race-feed.mjs 가 프리렌더 때 굽는다). 대회 쪽 머리에 알림 링크로 단다. */
+export const RACE_FEED_PATH = "/races/feed.xml";
+
+export function pageMeta({ title, description, path, index = true, absoluteTitle = false, feed = false }: { title: string; description: string; path: string; index?: boolean; absoluteTitle?: boolean; feed?: boolean }): Metadata {
   const fullTitle = absoluteTitle ? title : `${title} | ${SITE_NAME}`;
   return {
     title: absoluteTitle ? { absolute: title } : title,
     description,
-    alternates: { canonical: path },
+    alternates: { canonical: path, ...(feed ? { types: { "application/rss+xml": [{ url: RACE_FEED_PATH, title: "로봄 · 전국 마라톤 대회 일정 새 소식" }] } } : {}) },
     openGraph: { title: fullTitle, description, url: path, siteName: SITE_NAME, locale: "ko_KR", type: "website", images: [OG_IMAGE] },
     twitter: { card: "summary_large_image", title: fullTitle, description, images: [OG_IMAGE.url] },
     ...(index ? {} : { robots: { index: false, follow: true } }),

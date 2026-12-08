@@ -3,7 +3,7 @@
 // 찾기(Ctrl/⌘+K)·동네 고르기·필터·QR 모달과 예전 설치 안내 쪽의 계약을 확인한다.
 // 먼저 `npm run build && node scripts/prerender-static.mjs` 가 돌아 있어야 한다(`npm run test:e2e` 가 프리렌더를 함께 돌린다).
 import assert from "node:assert/strict";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium, webkit } from "playwright";
@@ -454,7 +454,15 @@ try {
     const appAds = await context.request.get(`${baseUrl}/app-ads.txt`);
     assert.equal(appAds.status(), 200, "app-ads.txt");
     assert.equal((await appAds.text()).trim(), (await readFile(new URL("../public/app-ads.txt", import.meta.url), "utf8")).trim(), "app-ads.txt 내용");
-    for (const path of ["/robots.txt", "/sitemap.xml", "/favicon.ico", "/install/qr/runningbom.svg"]) assert.equal((await context.request.get(`${baseUrl}${path}`)).status(), 200, path);
+    for (const path of ["/robots.txt", "/sitemap.xml", "/favicon.ico", "/install/qr/runningbom.svg", "/og-v2.png"]) assert.equal((await context.request.get(`${baseUrl}${path}`)).status(), 200, path);
+    // 대회 RSS 와 IndexNow 키 파일(공개)도 배포물에 있다.
+    const feed = await context.request.get(`${baseUrl}/races/feed.xml`);
+    assert.equal(feed.status(), 200, "races/feed.xml");
+    assert.match(await feed.text(), /<rss version="2\.0"[\s\S]*<item>/, "RSS 글");
+    const indexNowKey = (await readdir(new URL("../public/", import.meta.url))).find((name) => /^[0-9a-f]{32}\.txt$/.test(name));
+    const keyResponse = await context.request.get(`${baseUrl}/${indexNowKey}`);
+    assert.equal(keyResponse.status(), 200, "IndexNow 키 파일");
+    assert.equal((await keyResponse.text()).trim(), indexNowKey.replace(".txt", ""), "IndexNow 키 내용");
     await context.close();
   }
 
