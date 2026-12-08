@@ -3,6 +3,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { A } from "@/components/ui";
+import { OG_IMAGE } from "@/lib/site";
 import { AppGlyph, PageShell, Wordmark } from "../../components";
 import { familyApps, getFamilyApp } from "../../app-data";
 import { installLandingStructuredData } from "../../structured-data";
@@ -29,7 +30,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     openGraph: {
       title: isGooglePlayLive ? `${app.name} Google Play 정식 출시 | 로봄` : `${app.name} 2026년 8월 출시 예정 | 로봄`,
       description: isGooglePlayLive ? `${app.name}을 Google Play에서 지금 설치하세요.` : `${app.name}은 2026년 8월 출시 예정입니다.`,
-      url: app.installPath, siteName: "로봄", locale: "ko_KR", type: "website",
+      url: app.installPath, siteName: "로봄", locale: "ko_KR", type: "website", images: [OG_IMAGE],
     },
   } : {};
 }

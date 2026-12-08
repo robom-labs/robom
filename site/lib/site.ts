@@ -4,6 +4,9 @@ export const SITE_NAME = "로봄";
 export const SITE_TAGLINE = "달리는 모든 날의 러닝 코치, 로봄";
 export const SUPPORT_EMAIL = "hello.robom@gmail.com";
 
+/** 공유 그림(카톡·블로그·검색 미리 보기, 1200×630). 그림을 바꿀 때는 이름도 바꾼다(카톡이 옛 그림을 주소로 기억). scripts/generate-og-image.mjs 가 만든다. */
+export const OG_IMAGE = { url: "/og-v2.png", width: 1200, height: 630, alt: "로봄 러너 마스코트 · 전국 마라톤 대회 일정과 동네 러닝 코스" } as const;
+
 /** 지금 Google Play에 올라와 있는 앱(대회 달력 앱). 새 로봄은 같은 앱의 업데이트로 나온다. */
 export const PLAY_URL = "https://play.google.com/store/apps/details?id=kr.robom.runningbom";
 /** 바뀌지 않는 설치 주소와 그 주소를 담은 QR(빌드 때 만든 SVG). */

@@ -1,6 +1,6 @@
 // 로봄(robom.kr) 전역 문서 구조·글꼴·기본 메타데이터를 정한다.
 import type { Metadata, Viewport } from "next";
-import { SITE_NAME, SITE_ORIGIN, SITE_TAGLINE, SUPPORT_EMAIL } from "@/lib/site";
+import { OG_IMAGE, SITE_NAME, SITE_ORIGIN, SITE_TAGLINE, SUPPORT_EMAIL } from "@/lib/site";
 import { PwaCleanup } from "./PwaRegistration";
 import "./globals.css";
 
@@ -24,9 +24,9 @@ export const metadata: Metadata = {
     url: "/",
     locale: "ko_KR",
     type: "website",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "로봄 · 러닝 코치" }],
+    images: [OG_IMAGE],
   },
-  twitter: { card: "summary_large_image", title: SITE_TAGLINE, description: DESCRIPTION, images: ["/og.png"] },
+  twitter: { card: "summary_large_image", title: SITE_TAGLINE, description: DESCRIPTION, images: [OG_IMAGE.url] },
   verification: {
     google: "vI5PGnioYNAnrbUh_jGdkKLstO-SAypw3ftvVMWW1T4",
     other: { "naver-site-verification": "b035d46dc4cc69df1255fa027ad8e939179f8150" },

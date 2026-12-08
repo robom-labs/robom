@@ -13,6 +13,7 @@
     "build": "vinext build",
     "start": "vinext start",
     "generate:favicon": "node scripts/generate-brand-favicons.mjs",
+    "generate:og": "node scripts/generate-og-image.mjs",
     "sitemap:generate": "node scripts/generate-sitemap.mjs",
     "sitemap:check": "node scripts/generate-sitemap.mjs --check",
     "test": "npm run build && node --experimental-strip-types --test tests/*.test.mjs",

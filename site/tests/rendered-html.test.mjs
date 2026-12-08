@@ -211,6 +211,9 @@ test("공개 검색 경로는 고유 title·description·canonical과 경로 목
     seenTitles.set(meta.title, path);
     seenDescriptions.set(meta.description, path);
     assert.match(html, /<meta property="og:title" content="[^"]+"/, `${path}: og:title`);
+    // 공유 그림은 로봄 러너 새 그림(이름을 바꿔 카톡 옛 그림 기억을 피함). 옛 패밀리 그림 /og.png 는 어디에도 없다.
+    assert.match(html, /<meta property="og:image" content="https:\/\/robom\.kr\/og-v2\.png"/, `${path}: og:image`);
+    assert.doesNotMatch(html, /\/og\.png/, `${path}: 옛 공유 그림`);
     assert.doesNotMatch(html, /<meta name="robots" content="noindex/, `${path}: sitemap 에 있는 쪽은 noindex 가 아니다`);
     // /apps 경로로의 내부 링크가 어디에도 남아있지 않다
     assert.doesNotMatch(html, /href="(?:https:\/\/robom\.kr)?\/apps\/[^"]*"/, `${path}: 내부 /apps 링크 잔존`);
@@ -525,7 +528,7 @@ test("QR·글꼴·아이콘 자산과 모바일 접근성 계약이 존재하며
   ]);
   const css = cssParts.join("\n");
   await Promise.all([
-    "../public/og.png", "../public/icons/robom-192.png", "../public/icons/robom-512.png", "../public/family/icons.svg",
+    "../public/og-v2.png", "../public/icons/robom-192.png", "../public/icons/robom-512.png", "../public/family/icons.svg",
     "../public/brand/bom-outbom.svg", "../public/brand/bom-homebom.svg", "../public/brand/bom-runningbom.svg",
     "../public/brand/bom-certbom.svg", "../public/fonts/LICENSE.txt",
     "../public/fonts/barlow/barlow-condensed-600-italic.woff2", "../public/fonts/barlow/barlow-condensed-700-italic.woff2",
@@ -559,6 +562,8 @@ test("QR·글꼴·아이콘 자산과 모바일 접근성 계약이 존재하며
   // sw.js는 스스로를 해제하고 예전 캐시만 비운다(self-destroying).
   assert.match(serviceWorker, /self\.registration\.unregister\(\)/);
   assert.match(serviceWorker, /robom-site-v/);
+  assert.deepEqual(pngDimensions(await readFile(new URL("../public/og-v2.png", import.meta.url))), { width: 1200, height: 630 }, "공유 그림 1200×630");
+  await assert.rejects(access(new URL("../public/og.png", import.meta.url)), "옛 패밀리 공유 그림은 지움");
   assert.deepEqual(pngDimensions(favicon48), { width: 48, height: 48 });
   assert.deepEqual(pngDimensions(favicon96), { width: 96, height: 96 });
   assert.equal(faviconIco.readUInt16LE(2), 1);
