@@ -412,3 +412,12 @@
   .me-road summary { padding: 14px 18px; }
   .me-road-body { padding: 4px 18px 18px; }
 }
+/* 요일 글자 색(§48 1절): 토 파랑 · 일 빨강 */
+.me-mg-day[data-dow="sat"] { color: var(--blue-ink); }
+.me-mg-day[data-dow="sun"] { color: var(--coral-ink); }
+.me-mg-day[aria-pressed="true"][data-dow] { color: #fff; }
+/* 한 달 거리 목표 */
+.me-mg-km { display: inline-flex; align-items: center; gap: 8px; }
+.me-mg-km input { width: 120px; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 0; box-shadow: inset 0 0 0 1.5px var(--line-2); font: inherit; font-size: 16px; font-weight: 800; }
+.me-mg-km input:focus-visible { outline: 2px solid var(--blue-ink); outline-offset: 2px; }
+.me-mg-km span { color: var(--sub); font-weight: 800; }
