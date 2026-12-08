@@ -1,5 +1,5 @@
 // 대회 자료 자동 PR(라벨 data-auto)을 필수 검사가 모두 통과하면 합친다(.github/workflows/data-auto-merge.yml).
-// - 이 파일은 언제나 main 의 것이 돈다(pull_request_target·workflow_run). PR 의 코드는 내려받지도 실행하지도 않는다.
+// - 이 파일은 언제나 main 의 것이 돈다(workflow_run·workflow_dispatch). PR 의 코드는 내려받지도 실행하지도 않는다.
 // - 합치는 조건(모두):
 //   1) 열린 PR, 초안 아님, 받는 가지 main, 같은 저장소에서 온 가지(포크 아님), 라벨 data-auto.
 //   2) 바뀐 파일이 모두 대회 자료 허용 목록 안(아래 ALLOWED). 지운 파일·이름 바꾼 파일은 허용 안 함.
