@@ -98,9 +98,10 @@ try {
       // 표 머리는 첫 화면 안쪽, 오른쪽 칸은 따라온다
       const pane = page.locator(".lg-pane-slot .lg-pane");
       assert.equal(await pane.isVisible(), true, `${width}: 고른 기록 칸`);
-      await page.locator(".lg-table tbody tr:has-text('롱런')").first().click();
-      assert.match(await pane.locator(".lg-pane-title").innerText(), /롱런/, `${width}: 줄 고르기`);
-      assert.equal(await pane.locator(".ui-btn--primary").getAttribute("href"), "/log/2026-11-28-long/");
+      // "이번 달"(12월)로 돌아왔으니 표에는 12월 기록만 있다
+      await page.locator(".lg-table tbody tr:has-text('이지런')").first().click();
+      assert.match(await pane.locator(".lg-pane-title").innerText(), /이지런/, `${width}: 줄 고르기`);
+      assert.equal(await pane.locator(".ui-btn--primary").getAttribute("href"), "/log/2026-12-01-easy/");
       await page.locator('.lg-table th button:has-text("거리")').click();
       assert.equal(await page.locator('.lg-table th[aria-sort="descending"]').innerText().then((t) => t.trim()), "거리", `${width}: 거리 정렬`);
       assert.equal(await page.locator(".lg-week").count(), 0, `${width}: 정렬하면 주 묶음 없음`);
