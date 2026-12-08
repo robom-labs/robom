@@ -174,7 +174,7 @@ export function LogScreen() {
     // 이번 달: 지난달 같은 날까지와 견준다.
     const upto = +L.clock.today.slice(8, 10);
     const before = L.runs.filter((r) => r.date.startsWith(prevKey) && +r.date.slice(8, 10) <= upto).reduce((s, r) => s + r.km, 0);
-    return { label: "지난달 같은 날까지보다", diff: stats.km - before };
+    return { label: "지난달 이맘때보다", diff: stats.km - before };
   })();
   const goalPct = goalKm ? Math.round((stats.km / goalKm) * 100) : 0;
 

@@ -512,7 +512,7 @@ button.lg-wcol[aria-pressed="true"] { background: #fbf3ee; box-shadow: inset 0 0
   .lg-now { padding: 18px; gap: 18px; }
   .lg-now-nums dd b { font-size: 26px; }
   .lg-wk7 { min-height: 104px; }
-  .lg-stats .lg-stat-cmp { font-size: 13px; }
+  .lg-stats .lg-stat-cmp { font-size: 13px; white-space: normal; overflow-wrap: anywhere; }
   .lg-now .ui-btn, .lg-head .ui-btn, .lg-goalcell .ui-btn { min-height: 48px; }
   .lg-mnav-a { width: 48px; height: 48px; }
   .lg-mnav-t { min-width: 0; font-size: 17px; }

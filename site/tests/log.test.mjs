@@ -51,7 +51,7 @@ test("기록 목록은 최근 기록·이번 주 → 고른 달(이번 달) 요�
   assert.match(text, /기록 가져오기/);
   assert.doesNotMatch(text, /지금 가져오기|가져옴/);
   // 고른 달 요약: 거리·달린 횟수·달린 시간·평균 페이스·월 목표(적지 않았으면 "월 목표 정하기" — 근거 없는 108km 없음)
-  for (const value of ["12월 거리", "12.2", "달린 횟수", "달린 시간", "평균 페이스", "6:09", "지난달 같은 날까지보다", "월 목표 정하기"]) assert.ok(text.includes(value), `요약 ${value}`);
+  for (const value of ["12월 거리", "12.2", "달린 횟수", "달린 시간", "평균 페이스", "6:09", "지난달 이맘때보다", "월 목표 정하기"]) assert.ok(text.includes(value), `요약 ${value}`);
   assert.doesNotMatch(text, /목표 108|108km/);
   // 맨 위(§52 11-5): 가장 최근 기록 + 이번 주(일~토) 7칸. 올해 12달 막대는 분석 칸으로 옮겼다
   assert.match(visible, /class="ui-card lg-now"/);
