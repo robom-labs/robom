@@ -115,10 +115,10 @@ test("/plan/new 은 고르기 폼과 미리 보기(하프 1:55 깨기 · 안중�
   assert.match(visible, /value="1:55:00"/);
   assert.match(visible, /value="2027-03-07"/);
   assert.match(visible, /제15회 안중근 평화 마라톤/);
-  // 서버 렌더는 미리 보기 시계(이야기 날 12/6) 기준: 12/7(월) 시작, 3/7 대회까지 13주, 바탕→스피드→대회 연습→줄이기.
+  // 서버 렌더는 미리 보기 시계(이야기 날 12/6 일요일) 기준: 오늘 시작, 달력 주(일~토)로 3/7 대회까지 14주, 바탕→스피드→대회 연습→줄이기.
   assert.match(visible, /<h2 id="pn-prev-title" class="pn-prev-name">하프 1:55 깨기<\/h2>/);
-  assert.match(visible, /<b class="num">13<\/b>주/);
-  assert.match(visible, /12\/7 → 3\/7/);
+  assert.match(visible, /<b class="num">14<\/b>주/);
+  assert.match(visible, /12\/6 → 3\/7/);
   for (const phase of ["바탕", "스피드", "대회 연습", "줄이기"]) assert.match(visible, new RegExp(`class="pn-phases"[\\s\\S]*${phase}`), phase);
   assert.match(visible, /하프 대회/);
   assert.equal(count(visible, "ui-btn--primary"), 1, "코랄은 저장하기 하나");
@@ -127,7 +127,9 @@ test("/plan/new 은 고르기 폼과 미리 보기(하프 1:55 깨기 · 안중�
   // 가입 답(목표 여러 개 · 요일)이 처음 값: 목표 기록·대회, 화·목·토·일.
   for (const goal of ["완주", "기록", "건강", "다이어트", "대회"]) assert.match(visible, new RegExp(`aria-pressed="${goal === "기록" || goal === "대회"}"[^>]*>${goal}</button>`), goal);
   assert.equal(count(visible, 'class="pn-day"'), 7);
-  assert.equal(count(visible, 'class="pn-day" aria-pressed="true"'), 4);
+  // 요일은 일요일부터, 토 파랑 · 일 빨강(data-tone).
+  assert.equal((visible.match(/class="pn-day"(?: data-tone="(?:sat|sun)")? aria-pressed="true"/g) ?? []).length, 4);
+  assert.match(visible, /class="pn-day" data-tone="sun"[^>]*>일<\/button>[\s\S]*>월<\/button>/);
   assert.match(visible, /주 4번 · 롱런 토/);
   assert.match(visible, /목표 기록 · 대회/);
   // 설명 문장 대신 명사형(§15-2).
