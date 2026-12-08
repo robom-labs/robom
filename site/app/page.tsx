@@ -116,7 +116,7 @@ export default function Home() {
               </div>
               <figure className="ld-get-qr">
                 <img src={INSTALL_QR_SRC} alt={`로봄 앱 설치 주소 ${INSTALL_URL} QR 코드`} width={104} height={104} />
-                <figcaption>카메라로 찍으면 바로 설치</figcaption>
+                <figcaption>카메라로 설치</figcaption>
               </figure>
             </div>
           </aside>
@@ -128,7 +128,7 @@ export default function Home() {
         <div className="ld-guide-in">
           <article className="ld-gcard">
             <h3><IconMe size={20} />내 계정</h3>
-            <p>휴대폰 앱과 같은 계정 · 비밀번호 없이</p>
+            <p>앱과 같은 계정 · 비밀번호 없이</p>
             <ul><li><A href="/me/">내 정보 · 목표 · 배지</A></li><li><A href="/login/">로그인 · 가입</A></li><li><A href="/account/delete/">계정 지우기 안내</A></li></ul>
           </article>
           <article className="ld-gcard">

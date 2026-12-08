@@ -58,7 +58,9 @@ async function stubWeather(context) {
 const noOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
 async function axe(page, name) {
   await page.addScriptTag({ content: axeSource });
-  const violations = await page.evaluate(async () => (await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa"] } })).violations.map(({ id, impact, nodes }) => ({ id, impact, targets: nodes.slice(0, 5).map((node) => node.target) })));
+  // 움직임 줄이기에서도 색 바뀜은 0.01ms 전환으로 남는다: 화면이 두 번 그려진 뒤(전환이 끝난 뒤) 잰다.
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+  const violations = await page.evaluate(async () => (await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa"] } })).violations.map(({ id, impact, nodes }) => ({ id, impact, targets: nodes.slice(0, 5).map((node) => node.target), why: nodes.slice(0, 2).map((node) => node.any.map((check) => check.message).join(" | ")) })));
   assert.deepEqual(violations, [], `${name} 접근성 위반: ${JSON.stringify(violations)}`);
 }
 async function open(page, path) {
