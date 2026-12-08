@@ -1,4 +1,4 @@
-// 장소 더 찾기 96곳(MASTER_PLAN §15-17, robom-site-work/places-more): 자료 모양과 장소 카드의 요금·자료 기준일·차 조심 줄, 철 따라 실내.
+// 장소 더 찾기 96곳(MASTER_PLAN §15-17, robom-site-work/places-more): 자료 모양과 장소 카드의 코스 길이·차 조심 줄(§54 카드 한 틀), 철 따라 실내.
 // 먼저 `npm run build` 가 돌아 있어야 한다(`npm test` 가 빌드를 함께 돌린다).
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -48,26 +48,26 @@ test("실내: 김제시민운동장 겨울 비닐하우스 트랙은 운영 기�
   const html = await page("/places/jeonbuk/");
   const card = html.slice(html.indexOf('id="gimje-civic-stadium"'));
   const meta = card.slice(0, card.indexOf("</li>"));
-  assert.match(meta, new RegExp(`</span>${inSeason ? "실내" : "운동장"}</span>`), "그날 기준 종류");
-  assert.match(meta, /자료 기준일 2026년 12월 6일/);
+  assert.match(meta, new RegExp(`</span>${inSeason ? "실내" : "트랙"}</span>`), "그날 기준 종류(운동장은 칩 이름 트랙으로)");
+  assert.match(meta, /class="pl-card-len">[^<]+</, "코스 길이 줄");
   const source = await readFile(new URL("../data/places.ts", import.meta.url), "utf8");
   assert.match(source, /PLACE_KINDS = \[[^\]]*"실내"[^\]]*\]/, "종류 칩에 실내");
 });
 
-test("장소 카드: 요금, 따로 확인한 곳의 자료 기준일, 차와 같이 쓰는 길 경고", async () => {
+test("장소 카드: 차와 같이 쓰는 길 경고는 한 줄 설명 맨 앞(§54 카드 한 틀)", async () => {
   const busan = await page("/places/busan/");
   for (const id of ["taejongdae-loop-road", "hwangnyeongsan"]) {
     const card = busan.slice(busan.indexOf(`id="${id}"`));
-    assert.match(card.slice(0, card.indexOf("</li>")), /차와 같이 쓰는 길 · 조심/, id);
+    assert.match(card.slice(0, card.indexOf("</li>")), /class="pl-card-say">[^<]*차와 같이 쓰는 길 조심/, id);
   }
   const sejong = await page("/places/sejong/");
   const gobok = sejong.slice(sejong.indexOf('id="gobok-nature-park"'));
   const gobokCard = gobok.slice(0, gobok.indexOf("</li>"));
-  assert.match(gobokCard, /차와 같이 쓰는 길 · 조심/);
-  assert.match(gobokCard, /요금 무료/);
+  assert.match(gobokCard, /차와 같이 쓰는 길 조심/);
+  assert.doesNotMatch(gobokCard, /유료/, "무료인 곳은 유료 표시 없음");
   // 경고는 그 세 곳에만.
   let warnings = 0;
-  for (const slug of ["seoul", "busan", "sejong", "gyeonggi", "jeonbuk"]) warnings += (await page(`/places/${slug}/`)).split("차와 같이 쓰는 길 · 조심").length - 1;
+  for (const slug of ["seoul", "busan", "sejong", "gyeonggi", "jeonbuk"]) warnings += (await page(`/places/${slug}/`)).split("차와 같이 쓰는 길 조심").length - 1;
   assert.equal(warnings, 3);
 });
 

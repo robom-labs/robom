@@ -1,5 +1,6 @@
 // 시·도별 러닝 코스. 시·도마다 정적 쪽 하나(/places/busan/). 찾기 결과는 /places/busan/#장소 로 들어온다.
-// 맨 위 지역 바로가기: 전국 + 16개 시·도(행정 순서 고정, 같은 크기, 개수 작게). 후기·별점은 아직 없다고 적는다.
+// 맨 위 지역 바로가기: 전국 + 16개 시·도(행정 순서 고정, 같은 크기, 개수 작게). 카드는 찾기 화면과 같은 틀(종류·지역 · 코스 길이 · 한 줄 설명, §54).
+// 쪽 아래 작은 글(자료 기준일·후기 준비 중)은 두지 않는다 — 설정 맨 아래 "자료 안내". 그린 지도 출처만 지도 바로 아래에 작게.
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { IconMap } from "@/components/icons";
@@ -7,13 +8,14 @@ import { KOREA_MAP_CREDIT } from "@/components/KoreaMap";
 import { AppShell } from "@/components/shell";
 import { A, Button, Card, PageHeader, SectionTitle } from "@/components/ui";
 import { amenitiesOf } from "@/data/place-info";
-import { PLACE_KINDS, PLACES, PLACES_AS_OF, placesOf, placesOn, type Place } from "@/data/places";
+import { PLACES, placesOf, placesOn, type Place } from "@/data/places";
+import { placeLengthText, placeSummary } from "@/data/place-summary";
 import { SIDO, SIDO_ALIASES, sidoBySlug, type Sido } from "@/data/regions";
-import { formatFullDay, todayInKorea } from "@/lib/dates";
+import { todayInKorea } from "@/lib/dates";
 import { breadcrumbList, pageMeta } from "@/lib/seo";
 import { placePath } from "@/lib/race-collections";
 import { SITE_ORIGIN } from "@/lib/site";
-import { CourseText, KIND_COLOR, KIND_GLYPH, KindLabel, PlaceCardExtras, kindIconOf } from "../kinds";
+import { KIND_COLOR, KIND_FILTERS, KIND_GLYPH, KindLabel, kindIconOf, kindName } from "../kinds";
 import { NaverPhotosLink, PlaceGallery } from "../PlacePhotos";
 import { RegionMap } from "./RegionMap";
 import "../places.css";
@@ -29,7 +31,7 @@ type Params = { params: Promise<{ sido: string }> };
 
 /** 그 지역에 있는 종류를 많은 순서로. */
 function kindsOf(places: readonly Place[]) {
-  return PLACE_KINDS.map((kind) => ({ kind, items: places.filter((place) => place.kind === kind) }))
+  return KIND_FILTERS.map((filter) => ({ kind: filter.id, items: places.filter((place) => kindName(place.kind) === filter.id) }))
     .filter((group) => group.items.length)
     .sort((a, b) => b.items.length - a.items.length);
 }
@@ -85,9 +87,9 @@ function PlaceCard({ place, as: Heading }: { place: Place; as: "h2" | "h3" }) {
       <p className="pl-card-meta">
         <KindLabel kind={place.kind} />
         <span>{place.city}</span>
-        {place.course && <CourseText text={place.course} />}
-        <PlaceCardExtras place={place} />
       </p>
+      <p className="pl-card-len">{placeLengthText(place)}</p>
+      <p className="pl-card-say">{placeSummary(place)}</p>
       <NaverPhotosLink place={place} className="pl-r-link" />
     </li>
   );
@@ -145,8 +147,6 @@ export default async function PlacesRegionPage({ params }: Params) {
           <ul className="pl-r-grid">{places.map((place) => <PlaceCard key={place.id} place={place} as="h2" />)}</ul>
         </section>
       )}
-
-      <p className="pl-note pl-r-note">자료 기준일 {formatFullDay(PLACES_AS_OF)} · 코스 길이는 대략 · 후기·별점 준비 중 · <A href="/places/photo-credits/">사진 출처</A></p>
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData(sido, places)).replace(/</g, "\\u003c") }} />
     </AppShell>

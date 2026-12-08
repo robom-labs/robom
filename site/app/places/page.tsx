@@ -11,7 +11,7 @@ import "./places.css";
 // 검색 제목: 사람들이 찾는 말 "러닝 코스" + 곳 수(SEO_PLAN 4-1).
 export const metadata: Metadata = pageMeta({
   title: `전국 러닝 코스 ${PLACES.length}곳 · 지도로 찾는 동네 달리기 장소`,
-  description: `전국 ${SIDO.length}개 시·도 러닝 코스 ${PLACES.length}곳. 한강공원 · 광안리 · 수성못 · 갑천 · 태화강 등 강변 · 공원 · 호수 · 해변 · 운동장 코스를 네이버 지도의 코스 선과 함께, 내 동네 가까운 순으로.`,
+  description: `전국 ${SIDO.length}개 시·도 러닝 코스 ${PLACES.length}곳. 한강공원 · 광안리 · 수성못 · 갑천 · 태화강 등 트랙 · 강변 · 하천 · 바다 · 공원 · 호수 · 언덕 · 숲길 · 둘레길 · 성곽길 · 실내 코스를 네이버 지도의 코스 선과 함께, 내 위치에서 가까운 순으로.`,
   path: "/places/",
 });
 

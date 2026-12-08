@@ -64,8 +64,6 @@
 .cx-place-main, .cx-place-side { display: grid; gap: 12px; min-width: 0; }
 .cx-place-map { height: 380px; }
 .cx-place .pl-r-credit { margin-top: -4px; }
-.cx-place-soon { padding: 12px 14px; border-radius: 16px; background: #f7f3ef; color: var(--sub); font-size: 13.5px; font-weight: 700; line-height: 1.6; }
-.cx-place-soon b { margin-right: 6px; color: var(--navy); font-weight: 900; }
 .cx-more { margin-top: 12px; }
 .cx-more a { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; color: var(--coral-ink); font-size: 14px; font-weight: 900; }
 /* 1280 아래는 한 줄로(옆 칸이 좁으면 긴 안내가 여러 줄로 늘어진다) */

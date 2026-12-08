@@ -28,7 +28,7 @@ const SIDO_ORDER = ["서울", "부산", "대구", "인천", "대전", "울산", 
 const WORDY = [/입니다/, /할 수 있어요/, /볼 수 있어요/, /해 드려요/, /알려 드려요/];
 const FORBIDDEN = ["1월 오픈", "1월 1일", "12월 31일", "1월 31일", "맛보기", "가오픈", "곧 열려요", "열리면 알림", "무료 체험", "7일 무료", "월 9,900원"];
 
-test("장소: 지역 바로가기는 전국 + 16개 시·도 행정 순서, 코랄 버튼 없이 시작, 후기는 아직 없다고 적는다", async () => {
+test("장소: 지역 바로가기는 전국 + 16개 시·도 행정 순서, 코랄 버튼 없이 시작, 아래 작은 글(후기 준비 중·자료 기준일) 없음", async () => {
   const html = await page("/places/");
   assert.match(html, /<h1[^>]*>러닝 코스<\/h1>/, "화면 이름은 러닝 코스(주소 /places/ 그대로)");
   assert.doesNotMatch(visibleHtml(html), /좋은 장소/, "예전 이름 없음");
@@ -36,21 +36,24 @@ test("장소: 지역 바로가기는 전국 + 16개 시·도 행정 순서, 코�
   const strip = html.slice(html.indexOf('aria-label="지역 바로가기"'));
   const names = [...strip.matchAll(/<button[^>]*class="pl-region"[^>]*><b>([^<]+)<\/b>/g)].map((match) => match[1]).slice(0, 17);
   assert.deepEqual(names, ["전국", ...SIDO_ORDER]);
-  assert.ok(html.includes("후기·별점 준비 중"), "후기 없음 표시");
-  // 동네를 고르기 전(서버 렌더)에는 서울을 기본값으로 쓰지 않는다: 전국에서 시작하고 거리 숫자를 찍지 않는다.
-  assert.match(html, /aria-pressed="true"[^>]*><b>전국<\/b>/);
-  assert.equal(count(html, 'class="pl-km"'), 0, "동네 고르기 전 거리 없음");
+  // §54: "후기·별점 준비 중"·자료 기준일 같은 아래 작은 글은 설정 맨 아래 "자료 안내"로 옮겼다.
+  assert.doesNotMatch(visibleHtml(html), /후기·별점 준비 중|자료 기준일|장소 알려 주기/, "아래 작은 글 없음");
+  // 서버 렌더(위치·동네를 모름)는 서울 근처 코스부터 보여 주되, 사람이 정하지 않은 기준이라 거리 숫자는 찍지 않는다(§54 내 위치 먼저).
+  assert.doesNotMatch(strip.slice(0, strip.indexOf("</div>")), /aria-pressed="true"/, "지역 칩은 아무것도 안 눌림");
+  assert.match(visibleHtml(html), /서울 근처/);
+  assert.match(visibleHtml(html), /내 위치 켜기/);
+  assert.equal(count(html, 'class="pl-km"'), 0, "기준을 정하기 전 거리 없음");
   assert.equal(primaries(html), 0, "고른 장소 칸 전에는 코랄 없음");
   assert.ok(!/별점 \d|후기 \d+개|★/.test(html), "지어낸 별점·후기 수 없음");
 });
 
-test("시·도별 장소 쪽: 맨 위 지역 바로가기(전국 + 16), 지금 지역 표시, 후기 없음", async () => {
+test("시·도별 장소 쪽: 맨 위 지역 바로가기(전국 + 16), 지금 지역 표시, 아래 작은 글 없음", async () => {
   const html = await page("/places/busan/");
   const strip = html.slice(html.indexOf('aria-label="지역 바로가기"'));
   const names = [...strip.matchAll(/class="pl-region"[^>]*><b>([^<]+)<\/b>/g)].map((match) => match[1]).slice(0, 17);
   assert.deepEqual(names, ["전국", ...SIDO_ORDER]);
   assert.match(strip, /href="\/places\/busan\/"[^>]*aria-current="page"/);
-  assert.ok(html.includes("후기·별점 준비 중"));
+  assert.doesNotMatch(visibleHtml(html), /후기·별점 준비 중|자료 기준일/, "아래 작은 글 없음");
   assert.match(html, /<h1[^>]*>부산 러닝 코스<\/h1>/);
   assert.doesNotMatch(visibleHtml(html), /좋은 장소/, "예전 이름 없음");
   assert.match(html, /href="\/places\/jeonnam-gwangju\/"/);

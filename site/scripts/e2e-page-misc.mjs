@@ -53,7 +53,10 @@ try {
     const page = await context.newPage();
     page.on("console", (message) => { if (message.type() === "error") errors.push(`places 1440: ${message.text()}`); });
     await open(page, "/places/");
-    assert.equal(await page.locator('.pl-region[aria-pressed="true"] b').innerText(), "전국", "동네 고르기 전에는 전국");
+    // §54 내 위치 먼저: 위치·동네가 없으면 서울 근처부터(지역 칩은 안 눌림), 거리 숫자 없음.
+    await page.waitForFunction(() => /서울 근처/.test(document.querySelector(".pl-count")?.textContent ?? ""));
+    assert.equal(await page.locator('.pl-region[aria-pressed="true"]').count(), 0, "지역 칩 안 눌림");
+    assert.doesNotMatch(await page.locator(".pl").innerText(), /자료 기준일|후기·별점 준비 중|장소 알려 주기/, "아래 작은 글 없음");
     const paneBox = await page.locator(".pl-pane").boundingBox();
     assert.ok(paneBox && Math.abs(paneBox.width - 400) <= 2, `목록 칸 400px: ${paneBox?.width}`);
     await page.locator(".pl-card").first().click();
@@ -61,7 +64,7 @@ try {
     await panel.waitFor();
     assert.equal(await panel.locator(".ui-btn--primary").innerText(), "휴대폰으로 보내기");
     assert.match(await panel.locator('a:has-text("네이버 지도 길찾기")').getAttribute("href"), /^https:\/\/map\.naver\.com\//);
-    assert.match(await panel.innerText(), /후기[\s\S]*아직 없음/);
+    assert.doesNotMatch(await panel.innerText(), /후기|자료 기준일/, "후기 준비 중·자료 기준일 줄 없음(§54)");
     await page.waitForFunction(() => document.querySelector(".pl-panel .pl-score[data-level]"));
     const panelBox = await panel.boundingBox();
     const mapBox = await page.locator(".pl-map").boundingBox();
@@ -70,10 +73,10 @@ try {
     await axe(page, "장소 1440 고른 장소");
     await panel.locator(".pl-panel-close").click();
     assert.equal(await page.locator(".pl-panel").count(), 0, "✕로 닫기");
-    // 동네를 고르면 그 시·도에서 가까운 순으로 시작한다.
+    // 동네를 골라 두었으면(위치는 못 받음) 그 동네에서 가까운 순으로 시작한다.
     await page.evaluate(() => window.localStorage.setItem("robom:region:v1", "부산 해운대구"));
     await open(page, "/places/");
-    await page.waitForFunction(() => document.querySelector('.pl-region[aria-pressed="true"] b')?.textContent === "부산");
+    await page.waitForFunction(() => /해운대/.test(document.querySelector(".pl-where")?.textContent ?? ""));
     assert.ok(await page.locator(".pl-km").first().isVisible(), "가까운 순 거리");
     assert.equal(await noOverflow(page), true, "장소 1440 가로 스크롤");
     await context.close();

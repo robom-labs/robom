@@ -1,7 +1,7 @@
 // 지도(MASTER_PLAN §15-19)를 정적 결과(dist/static)에서 브라우저로 확인한다. 지도 열쇠 없는 빌드라 그린 지도(KoreaMap)로 본다.
 // - 장소(/places/, 휠 바로 확대): 휠로 배율이 바뀜(커서 자리 중심), 끌면 옮겨짐, 두 번 눌러 확대, +/− 단추, 키보드 +/−·화살표,
-//   배율별 보기(시·도 동그라미 → 묶음 → 핀), 목록이 "지도 안 n곳"으로 따라 바뀜, 주소에 자리 저장 → 새로고침해도 같은 자리,
-//   종류 칩 7개(칩 그림 = 핀 그림), "지도에 더 보기" 층·지도 모양 단추가 눌림(멀리서 누른 층은 그 배율까지 당김).
+//   처음은 내 위치(없으면 서울) 근처, 배율별 보기(시·도 동그라미 → 묶음 → 핀), 지도를 움직이면 "이 지역에서 다시 찾기"를 눌러야 목록이 바뀜(§54),
+//   주소에 자리 저장 → 새로고침해도 같은 자리, 종류 칩 11개(칩 그림 = 핀 그림)·길이 칩, "지도에 더 보기" 층·지도 모양 단추가 눌림(멀리서 누른 층은 그 배율까지 당김).
 // - 코스 선: 선이 있는 장소를 고르면 선이 그려지고(15배율~ 출발, 17배율~ 1km 표시), 지도 출처 줄에 "코스 © OpenStreetMap 기여자",
 //   고른 장소 칸에 "코스 4.5km · 한 바퀴". 그린 지도로 늘 보고, 열쇠를 넣은 빌드면 가짜 네이버 지도(e2e-naver-stub.mjs)로 네이버 쪽 길도 본다.
 // - 첫 화면(/) 장소 지도(긴 쪽 안의 작은 지도, 휠 양보): 그냥 휠은 쪽이 스크롤되고 안내가 뜸, ⌘/Ctrl+휠은 확대, 지도를 누른 뒤에는 휠로 확대.
@@ -83,15 +83,24 @@ try {
   await withPage(1440, 900, async (page) => {
     await open(page, "/places/");
     await page.waitForSelector(".pl-map .kmap[data-zoom]");
-    await page.waitForFunction(() => /지도 안/.test(document.querySelector(".pl-count")?.textContent ?? ""));
+    // §54 내 위치 먼저: 위치를 못 받으면(시험 브라우저는 위치 권한 없음) 서울 근처 코스부터, 지도도 서울 가까이.
+    await page.waitForFunction(() => /서울 근처/.test(document.querySelector(".pl-count")?.textContent ?? ""));
+    await page.waitForFunction(() => Number(document.querySelector(".pl-map .kmap")?.getAttribute("data-zoom")) >= 10, null, { timeout: 8000 });
+    assert.ok(await page.locator(".pl-locate").isVisible(), "내 위치 켜기 단추");
+    assert.equal(await page.locator(".pl-research").count(), 0, "처음에는 다시 찾기 단추 없음");
+    // 전국 칩 → 전국 배율
+    await page.locator(".pl-region", { hasText: "전국" }).click();
+    await page.waitForFunction(() => Number(document.querySelector(".pl-map .kmap")?.getAttribute("data-zoom")) <= 8.5, null, { timeout: 8000 });
     const z0 = await zoomOf(page);
     assert.ok(z0 >= 6 && z0 <= 8.5, `처음은 전국 배율(${z0})`);
     assert.equal(await modeOf(page), "sido", "전국: 시·도 동그라미");
     assert.ok(await page.locator('.pl-map .kmap-pin[data-kind="bubble"]').count() >= 10, "시·도 동그라미 + 수");
     const all = Number(await page.locator(".pl-count .num").innerText());
 
-    // 종류 칩 7개, 칩 그림 = 핀 그림(같은 색 변수)
-    assert.deepEqual(await page.locator(".pl-kinds .ui-chip").evaluateAll((chips) => chips.map((chip) => chip.childNodes[1]?.textContent?.trim())), ["트랙", "강변·바다", "공원", "호수", "언덕", "숲길", "실내"]);
+    // 종류 칩 11개(§54), 칩 그림 = 핀 그림(같은 색 변수)
+    assert.deepEqual(await page.locator(".pl-kinds .ui-chip").evaluateAll((chips) => chips.map((chip) => chip.childNodes[1]?.textContent?.trim())), ["트랙", "강변", "하천", "바다", "공원", "호수", "언덕", "숲길", "둘레길", "성곽길", "실내"]);
+    // 길이 칩
+    assert.deepEqual(await page.locator(".pl-lengths .ui-chip").allInnerTexts(), ["3km 미만", "3~5km", "5km 이상", "한 바퀴 코스"]);
 
     // 휠: 커서 자리(서울 쪽)를 중심으로 당김
     const box = await page.locator(".pl-map .kmap > svg").boundingBox();
@@ -138,8 +147,12 @@ try {
     assert.ok(z7 >= 13, `가까이(${z7})`);
     assert.ok(["pins", "labels"].includes(await modeOf(page)), "13배율~: 핀 하나하나");
 
-    // 목록이 지도 안으로 따라 바뀜, 주소에 자리 저장
+    // 지도를 움직여도 목록은 그대로 → "이 지역에서 다시 찾기"를 누르면 지도 안 코스로 바뀜(네이버 지도처럼), 주소에 자리 저장
+    assert.equal(Number(await page.locator(".pl-count .num").innerText()), all, "지도만 움직여서는 목록이 안 바뀜");
+    await page.locator(".pl-research").click();
     await page.waitForFunction((n) => Number(document.querySelector(".pl-count .num")?.textContent) < n, all);
+    assert.match(await page.locator(".pl-count").innerText(), /이 지역/);
+    assert.equal(await page.locator(".pl-research").count(), 0, "누르면 단추가 사라짐");
     const saved = await zoomOf(page);
     await page.waitForFunction((z) => { const m = /[?&]c=[\d.]+,[\d.]+&z=([\d.]+)/.exec(window.location.search); return Boolean(m) && Math.abs(Number(m[1]) - z) < 0.1; }, saved);
     await page.screenshot({ path: resolve(outputDir, "places-zoomed-1440.png") });

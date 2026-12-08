@@ -1,15 +1,16 @@
 "use client";
-// 고른 장소 칸(LAYOUT_MAP 8 오른쪽): 장소 안내 7줄(모든 장소 같은 줄, 없으면 "공식 안내 없음"), 장소 사진(16:10 · 1/n · 출처 · 네이버 지도에서 사진·리뷰 보기, §15-21), 지금 러닝 점수(그 장소 좌표의 진짜 예보, 아래 작은 줄에 비 확률·양 §15-18), 코스 칸(모든 장소 같은 모양: 지도 선 · "코스 4.2km · 한 바퀴" · 선 출처, 실내 트랙은 건물 위치), 코스·지역, 후기(아직 없음), 휴대폰으로 보내기·네이버 지도 길찾기.
+// 고른 장소 칸(LAYOUT_MAP 8 오른쪽): 장소 안내 7줄(모든 장소 같은 줄, 없으면 "공식 안내 없음"), 장소 사진(16:10 · 1/n · 출처 · 네이버 지도에서 사진·리뷰 보기, §15-21), 지금 러닝 점수(그 장소에서 가장 가까운 동네의 기상청 예보, 아래 작은 줄에 비 확률·양 §15-18), 코스 칸(모든 장소 같은 모양: 지도 선 · "코스 4.2km · 한 바퀴" · 선 출처, 실내 트랙은 건물 위치), 코스·지역, 휴대폰으로 보내기·네이버 지도 길찾기.
+// "후기 아직 없음"·자료 기준일 줄은 두지 않는다(§54: 자료 기준일은 설정 맨 아래 "자료 안내"로).
 // 넓은 화면은 지도 위 오른쪽에 뜬 칸, 태블릿은 지도 아래에서 올라온 칸, 휴대폰은 목록 카드 안에 펼친다(휴대폰으로 보내기는 뺀다).
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { IconArrowRight, IconClose, IconExternal, IconPhone, IconRoute } from "@/components/icons";
 import { OverlayButton } from "@/components/shell";
 import { ErrorCard } from "@/components/states/States";
 import { A } from "@/components/ui";
 import { PLACE_INFO_CREDIT, PLACE_AREA_CREDIT, PLACE_FACILITY_CREDIT, placeFacts, placeInfo } from "@/data/place-info";
-import { placeArea, placeCheckedAt, type Place } from "@/data/places";
+import { placeArea, type Place } from "@/data/places";
 import { courseSourceText, courseText, placeCourseCard } from "@/data/places-courses";
-import { sidoByName, type Region } from "@/data/regions";
+import { distanceKm, REGIONS, sidoByName } from "@/data/regions";
 import { formatFullDay } from "@/lib/dates";
 import { useWeather } from "@/lib/use-weather";
 import { rainShort } from "@/lib/weather/rain-text";
@@ -23,13 +24,25 @@ export function kmText(km: number) {
 
 export { placeArea } from "@/data/places";
 
-/** 그 장소 좌표의 지금 러닝 점수. 못 받으면 점수를 지어내지 않고 "다시 시도"만 둔다. */
+/**
+ * 그 장소의 지금 러닝 점수. 예보 파일은 동네(REGIONS) 격자마다만 만들어 두므로(scripts/kma-forecast.mjs),
+ * 장소 좌표 대신 가장 가까운 동네의 예보를 쓴다(장소 좌표로 부르면 없는 격자라 늘 "못 불러왔어요"였다, §54).
+ * 못 받으면 점수를 지어내지 않고 "다시 시도"만 둔다.
+ */
 export function PlaceScore({ place }: { place: Place }) {
-  const [attempt, setAttempt] = useState(0);
-  const spot = useMemo<Region>(() => ({ key: `place:${place.id}${attempt ? `:${attempt}` : ""}`, sido: place.sido, city: place.city, label: place.name, lat: place.lat, lng: place.lng }), [place, attempt]);
+  const spot = useMemo(() => {
+    let best = REGIONS[0];
+    let bestD = Infinity;
+    for (const region of REGIONS) {
+      const d = distanceKm(region, place);
+      if (d < bestD) { bestD = d; best = region; }
+    }
+    return best;
+  }, [place]);
   const weather = useWeather(spot);
   if (weather.status === "error") {
-    return <ErrorCard compact title="날씨를 못 불러왔어요" action={<button type="button" className="ui-btn ui-btn--quiet ui-btn--sm" onClick={() => setAttempt((value) => value + 1)}>다시 시도</button>} />;
+    if (weather.pending) return <ErrorCard compact title="날씨 준비 중" />;
+    return <ErrorCard compact title="날씨를 못 불러왔어요" action={<button type="button" className="ui-btn ui-btn--quiet ui-btn--sm" onClick={weather.retry}>다시 시도</button>} />;
   }
   if (weather.status !== "ready") {
     return <div className="pl-score" data-state="loading" role="status" aria-busy="true"><span className="pl-score-n" /><span className="sr-only">러닝 점수 불러오는 중</span><i /></div>;
@@ -120,10 +133,9 @@ export function PlaceDetail({ place, km, onClose, variant, onFitCourse, onBig }:
         <CourseBox place={place} />
         <PlaceScore place={place} />
         <PlaceInfoList place={place} />
-        <p className="pl-soon"><b>후기</b>아직 없음 · 로봄 앱에서 달린 러너만 작성</p>
         <div className="pl-inline-actions">
           {route}
-          {slug && <A className="ui-btn ui-btn--quiet ui-btn--sm" href={`/places/${slug}/#${place.id}`}>{place.sido} 장소 모두<IconArrowRight size={15} /></A>}
+          {slug && <A className="ui-btn ui-btn--quiet ui-btn--sm" href={`/places/${slug}/${place.id}/`}>이 코스 자세히<IconArrowRight size={15} /></A>}
         </div>
       </div>
     );
@@ -136,7 +148,7 @@ export function PlaceDetail({ place, km, onClose, variant, onFitCourse, onBig }:
         <p className="pl-panel-top">
           <KindLabel kind={place.kind} />
           <span>{placeArea(place)}</span>
-          {km !== null && <span>내 동네에서 <b className="num">{kmText(km)}</b>km</span>}
+          {km !== null && <span>여기서 <b className="num">{kmText(km)}</b>km</span>}
         </p>
         <h2 id={titleId}>{place.name}</h2>
         <CourseBox place={place} onFitCourse={onFitCourse} onBig={onBig} />
@@ -151,13 +163,9 @@ export function PlaceDetail({ place, km, onClose, variant, onFitCourse, onBig }:
           </dl>
         )}
         <PlaceInfoList place={place} />
-        <section className="pl-reviews" aria-label="후기">
-          <h3>후기</h3>
-          <p className="pl-soon"><b>아직 없음</b>로봄 앱에서 이곳을 달린 러너만 작성 · 지어낸 별점 없음</p>
-        </section>
         {slug && <A className="pl-panel-link" href={`/places/${slug}/${place.id}/`}>이 코스 쪽 따로 열기<IconArrowRight size={15} /></A>}
         {slug && <A className="pl-panel-link" href={`/places/${slug}/#${place.id}`}>{place.sido} 장소 모두 보기<IconArrowRight size={15} /></A>}
-        <p className="pl-note">자료 기준일 {formatFullDay(placeCheckedAt(place))}{place.sourceUrl && <> · <A href={place.sourceUrl}>공식 안내<IconExternal size={13} /></A></>}</p>
+        {place.sourceUrl && <p className="pl-note"><A href={place.sourceUrl}>관리 기관 안내<IconExternal size={13} /></A></p>}
       </div>
       <div className="pl-panel-actions">
         <OverlayButton overlay="phone" className="ui-btn ui-btn--primary ui-btn--block"><IconPhone size={18} />휴대폰으로 보내기</OverlayButton>
