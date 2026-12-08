@@ -3,9 +3,10 @@
 // - 새 사이트는 찾기·동네 고르기·날씨처럼 브라우저에서 움직이는 부분이 있어 하이드레이션 스크립트를 그대로 싣는다.
 //   (쪽 사이 이동은 보통 링크라서 서버에 다시 묻는 요청이 없다.)
 // - 이 스크립트는 `npm run build` 이후에 실행해야 한다. (tests/rendered-html.test.mjs 와 같은 렌더 방식)
-import { cp, mkdir, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { raceFeedXml } from "./race-feed.mjs";
 import { familyAppIds, prerenderRoutes } from "./site-routes.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -63,6 +64,12 @@ const notFoundHtml = (await notFound.text())
   .replace(/<link rel="canonical"[^>]*>/, "");
 check("/404.html", notFoundHtml);
 await writeFile(resolve(staticDir, "404.html"), notFoundHtml);
+
+// 대회 새 소식 RSS(/races/feed.xml). 오늘(한국, 빌드 때 정한 날이 있으면 그 날, 자료 기준일보다 이르지 않게) 뒤의 대회만 담는다.
+const racesData = JSON.parse(await readFile(resolve(root, "data", "races.json"), "utf8"));
+const kstToday = process.env.NEXT_PUBLIC_BUILD_DAY && /^\d{4}-\d{2}-\d{2}$/.test(process.env.NEXT_PUBLIC_BUILD_DAY) ? process.env.NEXT_PUBLIC_BUILD_DAY : new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10);
+await mkdir(resolve(staticDir, "races"), { recursive: true });
+await writeFile(resolve(staticDir, "races", "feed.xml"), raceFeedXml(racesData, kstToday > racesData.asOf ? kstToday : racesData.asOf));
 
 await writeFile(resolve(staticDir, ".nojekyll"), "");
 // 이전 배포의 서비스워커를 확실히 걷어내기 위해, public/sw.js가 복사되지 않았더라도 자기 파괴 sw.js를 보장한다.

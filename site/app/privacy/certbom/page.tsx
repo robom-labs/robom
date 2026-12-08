@@ -5,7 +5,9 @@ import { AppPrivacyPage } from "../app-privacy";
 export const metadata: Metadata = {
   title: "자격증봄 개인정보처리방침",
   description: "자격증봄의 관심 시험·준비물·추천 답변 기기 저장과 공식 시행기관 사이트 이동 범위를 설명합니다.",
-  alternates: { canonical: "/privacy/certbom" },
+  alternates: { canonical: "/privacy/certbom/" },
+  // 예전 패밀리 앱의 방침: Google Play 등록 정보가 가리켜 주소는 살려 두되 검색에서는 뺀다(SEO_PLAN 5-8).
+  robots: { index: false, follow: false },
 };
 
 export default function CertBomPrivacy() {

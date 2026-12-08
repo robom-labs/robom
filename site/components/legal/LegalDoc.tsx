@@ -2,6 +2,7 @@
 // 표는 넓은 화면에서는 표, 767px 아래에서는 줄마다 카드(칸 이름을 앞에 붙임)로 바뀌어 옆으로 넘치지 않는다.
 // 변호사 검토 메모(review)는 화면에 그리지 않는다 — 초안(legal-drafts)에만 나온다.
 import { Fragment, type ReactNode } from "react";
+import { BreadcrumbLd } from "@/components/seo/JsonLd";
 import { PublicLayout } from "@/components/shell";
 import { A } from "@/components/ui";
 import type { LegalBlock, LegalDocument } from "@/data/legal";
@@ -81,6 +82,7 @@ export function LegalDoc({ doc, related }: { doc: LegalDocument; related: readon
           <Fragment key={item.href}>{i > 0 && " "}<span>{i > 0 && "· "}<A href={item.href}>{item.label}</A></span></Fragment>
         ))}</p>
       </article>
+      <BreadcrumbLd items={[{ name: doc.title, path: doc.path }]} />
     </PublicLayout>
   );
 }

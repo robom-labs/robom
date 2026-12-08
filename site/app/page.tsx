@@ -17,19 +17,22 @@ import { RACE_ROWS, RACES, RACES_AS_OF, RACES_TODAY, upcomingRaces } from "@/dat
 import { SIDO } from "@/data/regions";
 import { WORKOUT_LIBRARY } from "@/data/train-library";
 import { daysUntil, formatDay, monthKey } from "@/lib/dates";
+import { RACE_DISTANCES, RACE_MONTHS } from "@/lib/race-collections";
 import { pageMeta } from "@/lib/seo";
+import "@/components/seo/collections.css";
 import { INSTALL_QR_SRC, INSTALL_URL, PLAY_URL, PREMIUM_EVENT_CHIP, PREMIUM_PLANS, PREMIUM_STATUS, REFUND_PROMISE, SITE_ORIGIN, SITE_TAGLINE, SUPPORT_EMAIL } from "@/lib/site";
 
 // 검색 결과 첫 줄: 사람들이 찾는 말(마라톤 대회 일정·러닝 코스·러닝 플랜)을 앞에, 숫자로 믿음을 준다(REVISION §46).
-const DESCRIPTION = `이번 주말 어디서 뛸까? 전국 마라톤 대회 ${RACES.length}개 접수 일정, 동네 러닝 코스 ${PLACES.length}곳, 오늘 뛰기 좋은 시간과 내게 맞는 훈련 플랜까지 로봄 한곳에서.`;
+// 대회 수는 날짜가 아직 안 나온 대회도 세므로 "접수 일정"처럼 모두 날짜가 있는 것처럼 쓰지 않는다(날짜는 공식 사이트로 확인한 것만).
+const DESCRIPTION = `이번 주말 어디서 뛸까? 전국 마라톤 대회 ${RACES.length}개와 동네 러닝 코스 ${PLACES.length}곳, 오늘 뛰기 좋은 시간과 내게 맞는 훈련 플랜까지 로봄 한곳에서. 대회 날짜는 공식 사이트로 확인한 것만 담아요.`;
 
-export const metadata: Metadata = pageMeta({ title: "로봄 | 전국 마라톤 대회 일정·러닝 코스·러닝 플랜", description: DESCRIPTION, path: "/", absoluteTitle: true });
+export const metadata: Metadata = pageMeta({ title: "로봄 | 전국 마라톤 대회 일정·러닝 코스·러닝 플랜", description: DESCRIPTION, path: "/", absoluteTitle: true, feed: true });
 
 const FAQ: { q: string; a: string }[] = [
   { q: "로봄은 무료예요?", a: "네. 오늘 러닝 점수·옷차림, 달리기 기록, 워치 연동, 대회·장소·모임은 끝까지 무료. 로봄 프리미엄 = 매주 바뀌는 맞춤 플랜 · 페이스 코칭 · 기록 예측." },
   { q: "PC에서도 다 쓸 수 있어요?", a: "대회 달력 · 장소 지도는 지금 바로. 기록·플랜 같은 회원 화면은 새 로봄 앱과 같은 계정으로 열림 · 지금은 예시 기록 미리 보기." },
   { q: "새 로봄 앱은 언제 나와요?", a: "준비 중. Google Play의 대회 달력 앱이 업데이트로 새 로봄이 됨 · 지금 받아 두면 업데이트로." },
-  { q: "서울이 아니어도 쓸 만해요?", a: `네. 대회 ${RACES.length}개 · 달리기 장소 ${PLACES.length}곳, ${SIDO.length}개 시·도 전부. 동네를 고르면 그 동네 날씨와 가까운 대회부터.` },
+  { q: "서울이 아니어도 쓸 만해요?", a: `네. 대회 ${RACES.length}개 · 러닝 코스 ${PLACES.length}곳, ${SIDO.length}개 시·도 전부. 동네를 고르면 그 동네 날씨와 가까운 대회부터.` },
   { q: "프리미엄은 환불돼요?", a: `${REFUND_PROMISE} · 월·연·평생 모두 같음. 결제는 앱에서만, 웹 결제 없음.` },
 ];
 
@@ -38,7 +41,7 @@ const FEATURES = [
   { n: "02", kicker: "맞춤 플랜", title: ["달린 만큼", "스스로 바뀌는 플랜"], body: "목표 · 대회 날짜로 짜는 주간 계획 · 달린 기록 따라 다음 주 조정", points: ["첫 5K부터 풀코스 서브4까지", "못 뛴 날은 자동으로 옮김", `훈련법 ${WORKOUT_LIBRARY.length}가지를 내 페이스로`] },
   { n: "03", kicker: "기록 분석", title: ["폰으로 뛰든 워치로 뛰든", "기록은 한곳에"], body: "워치 · 로봄 타이머 기록을 한곳에 · 겹치는 기록은 하나로", points: ["주간 거리와 페이스 흐름", "1년 달리기를 한눈에", "5K·10K·하프·풀 기록 예측"] },
   { n: "04", kicker: "전국 대회 달력", title: ["전국 마라톤 대회", "접수 날짜까지"], body: "접수 시작·마감 날짜 · 내 동네 가까운 대회 먼저", points: [`공식 사이트로 확인한 대회 ${RACES.length}개`, "종목별 참가비와 접수 일정", "도로·트레일, 5K부터 울트라까지"] },
-  { n: "05", kicker: "달리기 장소 지도", title: ["우리 동네", "달리기 좋은 곳"], body: "강변 · 공원 · 호수 · 바닷길 · 운동장 — 전국 좋은 장소를 지도에서", points: [`전국 ${SIDO.length}개 시·도`, `진짜 장소 ${PLACES.length}곳`, "네이버 지도로 바로 길 찾기"] },
+  { n: "05", kicker: "러닝 코스 지도", title: ["우리 동네", "달리기 좋은 곳"], body: "강변 · 공원 · 호수 · 바닷길 · 운동장 — 전국 러닝 코스를 지도에서", points: [`전국 ${SIDO.length}개 시·도`, `러닝 코스 ${PLACES.length}곳`, "네이버 지도로 바로 길 찾기"] },
 ] as const;
 
 function Feature({ index, children }: { index: number; children: React.ReactNode }) {
@@ -95,6 +98,13 @@ export default function Home() {
           <A className="ld-more" href="/races/">전국 대회 달력 보기 <IconChevronRight size={18} /></A>
         </div>
         <UpcomingRaces rows={upcoming.slice(0, 40)} />
+        {/* 서버에서 그리는 모아 보기 길(첫 HTML 에 진짜 링크, SEO_PLAN 5-6). */}
+        <nav className="ld-race-links" aria-label="대회 모아 보기">
+          <A className="cx-chip" href="/races/weekend/">이번 주말 대회</A>
+          {RACE_DISTANCES.map((item) => <A key={item.key} className="cx-chip" href={`/races/distance/${item.key}/`}>{item.label}</A>)}
+          {RACE_MONTHS.filter((month) => month.key >= RACES_TODAY.slice(0, 7)).slice(0, 4).map((month) => <A key={month.key} className="cx-chip" href={`/races/month/${month.key}/`}>{Number(month.key.slice(5))}월 대회</A>)}
+          <A className="cx-chip" href="/tools/pace/">페이스 계산기</A>
+        </nav>
       </section>
 
       <section className="ld-sec ld-features" id="features" aria-labelledby="features-title">
@@ -203,7 +213,7 @@ export default function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
         "@context": "https://schema.org",
         "@graph": [
-          { "@type": "WebSite", "@id": `${SITE_ORIGIN}/#website`, url: `${SITE_ORIGIN}/`, name: "로봄", alternateName: ["ROBOM", "robom.kr"], inLanguage: "ko-KR", description: DESCRIPTION, publisher: { "@id": `${SITE_ORIGIN}/#organization` } },
+          { "@type": "WebSite", "@id": `${SITE_ORIGIN}/#website`, url: `${SITE_ORIGIN}/`, name: "로봄", alternateName: ["러닝봄", "ROBOM", "robom.kr"], inLanguage: "ko-KR", description: DESCRIPTION, publisher: { "@id": `${SITE_ORIGIN}/#organization` } },
           { "@type": "FAQPage", "@id": `${SITE_ORIGIN}/#faq`, mainEntity: FAQ.map((item) => ({ "@type": "Question", name: item.q, acceptedAnswer: { "@type": "Answer", text: item.a } })) },
         ],
       }) }} />

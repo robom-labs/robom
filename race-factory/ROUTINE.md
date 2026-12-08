@@ -97,7 +97,7 @@ cd site
 npm ci
 node scripts/build-races.mjs            # writes data/races.json, races-meta.json, races-search.json
 node scripts/import-race-courses.mjs --factory
-npm run sitemap:generate                # race order/count changes the sitemap; the check fails otherwise
+npm run sitemap:generate                # race order/count/checked dates (lastmod) change the sitemap; the check fails otherwise
 node scripts/data-coverage.mjs
 ```
 

@@ -52,8 +52,12 @@ export function placeFacts(place: Pick<Place, "id" | "sido" | "city" | "fee" | "
   const row = (key: PlaceFact["key"], label: string, value: string | null | undefined, empty = PLACE_FACT_EMPTY): PlaceFact =>
     value ? { key, label, value, empty: false } : { key, label, value: empty, empty: true };
   // 공식 안내가 없을 때 쓰는 진짜 값: 주소 → 행정동 "… 일대", 주차·화장실 → 1km 안 가장 가까운 공영 시설(이름 · 거리).
+  // 표준데이터로 1km 안을 찾아봤는데 없으면 모든 장소에 같은 말 "공식 안내 없음 · 1km 안 공중화장실(주차장) 자료 없음"(출처 줄도 같이).
   const near = (key: "parking" | "toilet", label: string, value: string | undefined, spot: PlaceInfo["nearParking"]): PlaceFact =>
-    value ? row(key, label, value) : spot ? { key, label, value: `가까운 곳 ${nearText(spot)}`, empty: false, basis: "near" } : row(key, label, null);
+    value ? row(key, label, value)
+      : spot ? { key, label, value: `가까운 곳 ${nearText(spot)}`, empty: false, basis: "near" }
+      : PLACE_FACILITY_CREDIT ? { ...row(key, label, null, `${PLACE_FACT_EMPTY} · 1km 안 ${key === "toilet" ? "공중화장실" : "주차장"} 자료 없음`), basis: "near" }
+      : row(key, label, null);
   return [
     info.address ? row("address", "주소", info.address)
       : info.area ? { key: "address", label: "주소", value: `${info.area} 일대`, empty: false, basis: "area" }

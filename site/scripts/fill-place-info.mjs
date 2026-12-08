@@ -11,7 +11,9 @@
 // - 일대(area): --boundary <행정동 경계 GeoJSON(통계청 SGIS · vuski/admdongkor, CC BY 4.0)> 이면 장소 좌표가 든 행정동을 "시·도 시·군·구 동"으로 적는다.
 //   주소가 없는 곳은 화면에 "… 일대"로 보인다(정확한 주소인 척하지 않는다). 경계 파일이 없으면 이미 적힌 값을 그대로 둔다.
 // - 가까운 공중화장실·주차장: --toilets <전국공중화장실표준데이터 CSV> --parking <전국주차장정보표준데이터 CSV>(공공데이터포털, 공공누리 제1유형)
-//   이면 장소 좌표에서 1km 안의 가장 가까운 곳을 이름·거리로 적는다(nearToilet · nearParking). 1km 안에 없으면 비워 둔다.
+//   이면 장소 좌표에서 1km 안의 가장 가까운 곳을 이름·거리로 적는다(nearToilet · nearParking). 1km 안에 없으면 비워 둔다(화면은 "1km 안 … 자료 없음").
+//   CSV 는 포털 표준데이터 화면의 CSV 내려받기와 같은 자료(data.go.kr 15012892 · 15012896). 출처 글에 자료 기준(데이터기준일자 해 범위)을 붙인다(facilityAsOf).
+//   공중화장실 표준데이터는 2025년 2월부터 좌표가 빠져 좌표 있는 마지막 자료(2017~2020년 기준)를 쓴다 — 출처 글에 그대로 보인다.
 // 사용: node scripts/fill-place-info.mjs [--candidates <areaBasedList2 덤프.json>] [--cache <폴더>] [--refresh] [--retry-missing] [--dry]
 //        [--boundary <geojson>] [--toilets <csv>] [--parking <csv>] [--local-only]
 import { existsSync } from "node:fs";
@@ -22,7 +24,18 @@ const API = "https://apis.data.go.kr/B551011/KorService2";
 export const PLACE_INFO_SOURCE = "한국관광공사 TourAPI";
 export const PLACE_INFO_LICENSE = "공공누리 제1유형";
 export const AREA_SOURCE = "통계청 SGIS 행정동 경계 · vuski/admdongkor CC BY 4.0";
-export const FACILITY_SOURCE = "공공데이터포털 공중화장실·주차장 표준데이터 · 공공누리 제1유형";
+export const FACILITY_SOURCE = "공공데이터포털 공중화장실·주차장 표준데이터 · 이용허락범위 제한 없음";
+/** 출처 글에 자료 기준(데이터기준일자의 해 범위)을 붙인다: "공공데이터포털 전국공중화장실표준데이터(자료 기준 2017~2020년)·…" */
+export function facilitySourceText(asOf) {
+  const part = (label, range) => (range ? `${label}(자료 기준 ${range.from === range.to ? range.from : `${range.from}~${range.to}`}년)` : null);
+  const parts = [part("전국공중화장실표준데이터", asOf?.toilet), part("전국주차장정보표준데이터", asOf?.parking)].filter(Boolean);
+  return parts.length ? `공공데이터포털 ${parts.join("·")} · 이용허락범위 제한 없음` : FACILITY_SOURCE;
+}
+/** 줄들의 데이터기준일자 → 해 범위 {from, to}(없으면 null). */
+export function yearRange(points) {
+  const years = points.map((point) => /^(\d{4})/.exec(point.asOf ?? "")?.[1]).filter(Boolean).sort();
+  return years.length ? { from: years[0], to: years.at(-1) } : null;
+}
 const LINEAR = new Set(["강변", "숲길", "둘레길", "해변", "언덕"]);
 const GENERIC = ["둘레길", "둘레", "순환산책로", "산책로", "순환도로", "육상트랙", "러닝트랙", "트랙", "주경기장", "보조경기장", "둔치", "올레길", "자락길", "해안도로", "해안산책로", "성곽길", "마실길", "숲길", "호숫가"];
 
@@ -237,7 +250,8 @@ const pick = (row, names) => names.map((name) => row[name]).find((value) => valu
 export function facilityPoints(rows, kind) {
   const nameKeys = kind === "toilet" ? ["화장실명", "toiletNm"] : ["주차장명", "prkplceNm"];
   return rows.map((row) => ({
-    name: pick(row, nameKeys),
+    name: pick(row, nameKeys)?.replace(/\s+/g, " "),
+    asOf: pick(row, ["데이터기준일자", "referenceDate"]),
     lat: Number(pick(row, ["WGS84위도", "위도", "latitude"])),
     lng: Number(pick(row, ["WGS84경도", "경도", "longitude"])),
   })).filter((point) => point.name && Number.isFinite(point.lat) && Number.isFinite(point.lng) && point.lat > 32 && point.lat < 39.5 && point.lng > 124 && point.lng < 132);
@@ -256,8 +270,9 @@ export function nearestOf(points, lat, lng, limit = NEAR_LIMIT_METERS) {
 
 async function readCsvFile(path) {
   const bytes = await readFile(path);
-  let text = new TextDecoder("utf-8").decode(bytes);
-  if (text.includes("\uFFFD")) text = new TextDecoder("euc-kr").decode(bytes);
+  // \uC62C\uBC14\uB978 UTF-8 \uC774\uBA74 \uADF8\uB300\uB85C(\uC790\uB8CC \uC548\uC5D0 \uC6D0\uB798 \uAE68\uC9C4 \uAE00\uC790 "\uFFFD" \uAC00 \uD55C\uB450 \uAC1C \uC788\uC5B4\uB3C4), UTF-8 \uC774 \uC544\uB2C8\uBA74 \uD3EC\uD138 \uAE30\uBCF8\uC778 EUC-KR(CP949).
+  let text;
+  try { text = new TextDecoder("utf-8", { fatal: true }).decode(bytes); } catch { text = new TextDecoder("euc-kr").decode(bytes); }
   return parseCsv(text);
 }
 
@@ -363,6 +378,11 @@ async function main() {
   const toilets = arg("--toilets") ? facilityPoints(await readCsvFile(arg("--toilets")), "toilet") : null;
   const parkings = arg("--parking") ? facilityPoints(await readCsvFile(arg("--parking")), "parking") : null;
   const near = { toilet: 0, parking: 0 };
+  // 자료 기준(해 범위)과 받은 날: 새로 받은 자료면 새 값, 아니면 앞서 적은 값.
+  const facilityAsOf = {
+    toilet: toilets ? { ...yearRange(toilets), downloaded: today } : doc.facilityAsOf?.toilet,
+    parking: parkings ? { ...yearRange(parkings), downloaded: today } : doc.facilityAsOf?.parking,
+  };
   for (const place of places) {
     if (!out[place.id]) out[place.id] = { found: false, checked: today };
     const before = doc.places[place.id] ?? {};
@@ -396,7 +416,8 @@ async function main() {
     license: PLACE_INFO_LICENSE,
     licenseUrl: "https://www.kogl.or.kr/info/licenseType1.do",
     areaSource: AREA_SOURCE,
-    facilitySource: toilets || parkings || doc.facilitySource ? FACILITY_SOURCE : undefined,
+    facilitySource: toilets || parkings || doc.facilitySource ? facilitySourceText(facilityAsOf) : undefined,
+    facilityAsOf: toilets || parkings || doc.facilityAsOf ? facilityAsOf : undefined,
     count: Object.keys(ordered).length,
     places: ordered,
   };

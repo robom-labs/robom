@@ -61,7 +61,7 @@ const N = LEGAL_NUMBERS;
 // ─────────────────────────────────────────────────────────────────────────────
 export const PRIVACY: LegalDocument = {
   consentType: "PRIVACY",
-  path: "/privacy",
+  path: "/privacy/",
   title: "개인정보처리방침",
   eyebrow: "PRIVACY",
   lead: "로봄 웹(robom.kr)과 새 로봄 앱 공통 · 같은 계정 · 받는 것 · 쓰는 곳 · 지우는 때",
@@ -81,7 +81,7 @@ export const PRIVACY: LegalDocument = {
           ["광고·판매", "광고 없음 · 개인정보 판매·제공 없음"],
           ["탈퇴", `요청 뒤 **보통 ${N.deleteMinutes}분 안 삭제** · 되살리기 없음 · 법정 보관 자료만 따로`],
         ]),
-        p(`이 방침과 약관이 다르면 **이용자에게 더 유리한 쪽**을 따름(개인정보 보호법 제30조제3항). 로봄의 옛 앱(야외봄·청약봄·자격증봄, 계정 없는 지금의 러닝봄 대회 달력 앱)은 [앱별 처리방침](/support/)을 따름.`),
+        p(`이 방침과 약관이 다르면 **이용자에게 더 유리한 쪽**을 따름(개인정보 보호법 제30조제3항). 로봄의 옛 앱(야외봄·청약봄·자격증봄, 계정 없는 지금의 러닝봄 대회 달력 앱)은 각 앱의 Google Play 등록 정보에 연결된 앱별 처리방침을 따름.`),
       ],
     },
     {
@@ -411,7 +411,7 @@ export const PRIVACY: LegalDocument = {
 // ─────────────────────────────────────────────────────────────────────────────
 export const TERMS: LegalDocument = {
   consentType: "TERMS",
-  path: "/terms",
+  path: "/terms/",
   title: "이용약관",
   eyebrow: "TERMS",
   lead: "로봄 웹(robom.kr)과 새 로봄 앱 공통 · 가입 · 모임 규칙 · 제재 · 프리미엄",

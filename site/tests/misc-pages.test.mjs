@@ -30,7 +30,8 @@ const FORBIDDEN = ["1월 오픈", "1월 1일", "12월 31일", "1월 31일", "맛
 
 test("장소: 지역 바로가기는 전국 + 16개 시·도 행정 순서, 코랄 버튼 없이 시작, 후기는 아직 없다고 적는다", async () => {
   const html = await page("/places/");
-  assert.match(html, /<h1[^>]*>좋은 장소<\/h1>/);
+  assert.match(html, /<h1[^>]*>러닝 코스<\/h1>/, "화면 이름은 러닝 코스(주소 /places/ 그대로)");
+  assert.doesNotMatch(visibleHtml(html), /좋은 장소/, "예전 이름 없음");
   assert.ok(!html.includes("달리기 좋은 곳"), "옛 제목 없음");
   const strip = html.slice(html.indexOf('aria-label="지역 바로가기"'));
   const names = [...strip.matchAll(/<button[^>]*class="pl-region"[^>]*><b>([^<]+)<\/b>/g)].map((match) => match[1]).slice(0, 17);
@@ -50,7 +51,8 @@ test("시·도별 장소 쪽: 맨 위 지역 바로가기(전국 + 16), 지금 �
   assert.deepEqual(names, ["전국", ...SIDO_ORDER]);
   assert.match(strip, /href="\/places\/busan\/"[^>]*aria-current="page"/);
   assert.ok(html.includes("후기·별점 준비 중"));
-  assert.match(html, /<h1[^>]*>부산 좋은 장소<\/h1>/);
+  assert.match(html, /<h1[^>]*>부산 러닝 코스<\/h1>/);
+  assert.doesNotMatch(visibleHtml(html), /좋은 장소/, "예전 이름 없음");
   assert.match(html, /href="\/places\/jeonnam-gwangju\/"/);
 });
 

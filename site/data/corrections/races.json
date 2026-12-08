@@ -1138,5 +1138,477 @@
   "correct": "주최·주관 서울특별시·㈜동아일보사",
   "source_url": "https://sports.seoul.go.kr/main/SP03040000_user/program_view.do",
   "checked": "2026-12-08"
+ },
+ {
+  "id": "geumsan-year-end-invitational-marathon",
+  "field": "registrationUrl",
+  "current": null,
+  "correct": "https://mara1080.com/event/48ef8481-d64a-4806-85ed-27293c4ea478",
+  "source_url": "http://run1080.com/new/index.php?no=4104&mode=view&page=&sub=sub05_m01_c01",
+  "checked": "2026-12-07",
+  "via": "mara1080 (전국마라톤협회 공식 접수 시스템 · 피리님 사용 승인 2026-12-08)"
+ },
+ {
+  "id": "geumsan-year-end-invitational-marathon",
+  "field": "fee",
+  "current": null,
+  "correct": {
+   "풀": 5000,
+   "20K": 5000,
+   "10K": 5000,
+   "4K": 5000
+  },
+  "source_url": "https://mara1080.com/event/48ef8481-d64a-4806-85ed-27293c4ea478",
+  "checked": "2026-12-07",
+  "via": "mara1080 (전국마라톤협회 공식 접수 시스템 · 피리님 사용 승인 2026-12-08)"
+ },
+ {
+  "id": "geumsan-year-end-invitational-marathon",
+  "field": "regClose",
+  "current": null,
+  "correct": "2026-12-11",
+  "source_url": "https://mara1080.com/event/48ef8481-d64a-4806-85ed-27293c4ea478",
+  "checked": "2026-12-07",
+  "via": "mara1080 (전국마라톤협회 공식 접수 시스템 · 피리님 사용 승인 2026-12-08)"
+ },
+ {
+  "id": "jma-new-year-winter-marathon",
+  "field": "registrationUrl",
+  "current": null,
+  "correct": "https://mara1080.com/event/2c881231-b5dd-4ae8-a587-c02d539566af",
+  "source_url": "http://run1080.com/new/index.php?no=4094&mode=view&page=&sub=sub05_m01_c01",
+  "checked": "2026-12-07",
+  "via": "mara1080 (전국마라톤협회 공식 접수 시스템 · 피리님 사용 승인 2026-12-08)"
+ },
+ {
+  "id": "jma-new-year-winter-marathon",
+  "field": "fee",
+  "current": null,
+  "correct": {
+   "하프": 50000,
+   "10K": 50000,
+   "5K": 35000
+  },
+  "source_url": "https://mara1080.com/event/2c881231-b5dd-4ae8-a587-c02d539566af",
+  "checked": "2026-12-07",
+  "via": "mara1080 (전국마라톤협회 공식 접수 시스템 · 피리님 사용 승인 2026-12-08)"
+ },
+ {
+  "id": "jma-new-year-winter-marathon",
+  "field": "regClose",
+  "current": null,
+  "correct": "2026-12-31",
+  "source_url": "https://mara1080.com/event/2c881231-b5dd-4ae8-a587-c02d539566af",
+  "checked": "2026-12-07",
+  "via": "mara1080 (전국마라톤협회 공식 접수 시스템 · 피리님 사용 승인 2026-12-08)"
+ },
+ {
+  "id": "jma-jeju-10k-marathon",
+  "field": "registrationUrl",
+  "current": null,
+  "correct": "https://mara1080.com/event/15658a1d-d102-42e7-8123-9e20c73aa767",
+  "source_url": "http://run1080.com/new/index.php?no=4097&mode=view&page=&sub=sub05_m01_c01",
+  "checked": "2026-12-07",
+  "via": "mara1080 (전국마라톤협회 공식 접수 시스템 · 피리님 사용 승인 2026-12-08)"
+ },
+ {
+  "id": "jma-jeju-10k-marathon",
+  "field": "fee",
+  "current": null,
+  "correct": {
+   "10K": 50000
+  },
+  "source_url": "https://mara1080.com/event/15658a1d-d102-42e7-8123-9e20c73aa767",
+  "checked": "2026-12-07",
+  "via": "mara1080 (전국마라톤협회 공식 접수 시스템 · 피리님 사용 승인 2026-12-08)"
+ },
+ {
+  "id": "jma-jeju-10k-marathon",
+  "field": "regClose",
+  "current": null,
+  "correct": "2026-11-30",
+  "source_url": "https://mara1080.com/event/15658a1d-d102-42e7-8123-9e20c73aa767",
+  "checked": "2026-12-07",
+  "via": "mara1080 (전국마라톤협회 공식 접수 시스템 · 피리님 사용 승인 2026-12-08)"
+ },
+ {
+  "id": "jeju-4full-marathon",
+  "field": "registrationUrl",
+  "current": null,
+  "correct": "https://mara1080.com/event/f3c362bc-532f-4f3c-bc21-76d3023bfb3a",
+  "source_url": "http://run1080.com/new/index.php?no=4092&mode=view&page=&sub=sub05_m01_c01",
+  "checked": "2026-12-07",
+  "via": "mara1080 (전국마라톤협회 공식 접수 시스템 · 피리님 사용 승인 2026-12-08)"
+ },
+ {
+  "id": "jeju-4full-marathon",
+  "field": "regClose",
+  "current": null,
+  "correct": "2026-12-30",
+  "source_url": "https://mara1080.com/event/f3c362bc-532f-4f3c-bc21-76d3023bfb3a",
+  "checked": "2026-12-07",
+  "via": "mara1080 (전국마라톤협회 공식 접수 시스템 · 피리님 사용 승인 2026-12-08)"
+ },
+ {
+  "id": "pyeongchang-daegwallyeong-naked-marathon",
+  "field": "registrationUrl",
+  "current": null,
+  "correct": "https://mara1080.com/event/d243ad5f-f193-4e72-9c7e-c46969437cf8",
+  "source_url": "http://run1080.com/new/index.php?no=4102&mode=view&page=&sub=sub05_m01_c01",
+  "checked": "2026-12-07",
+  "via": "mara1080 (전국마라톤협회 공식 접수 시스템 · 피리님 사용 승인 2026-12-08)"
+ },
+ {
+  "id": "pyeongchang-daegwallyeong-naked-marathon",
+  "field": "fee",
+  "current": null,
+  "correct": {
+   "10K": 55000,
+   "5K": 50000
+  },
+  "source_url": "https://mara1080.com/event/d243ad5f-f193-4e72-9c7e-c46969437cf8",
+  "checked": "2026-12-07",
+  "via": "mara1080 (전국마라톤협회 공식 접수 시스템 · 피리님 사용 승인 2026-12-08)"
+ },
+ {
+  "id": "goheung-nuriho-marathon",
+  "field": "registrationUrl",
+  "current": null,
+  "correct": "https://mara1080.com/event/c0c0a4a4-eb54-4f93-a0b8-f21d9b2bd168",
+  "source_url": "http://run1080.com/new/index.php?no=4095&mode=view&page=&sub=sub05_m01_c01",
+  "checked": "2026-12-07",
+  "via": "mara1080 (전국마라톤협회 공식 접수 시스템 · 피리님 사용 승인 2026-12-08)"
+ },
+ {
+  "id": "goheung-nuriho-marathon",
+  "field": "distances",
+  "current": [],
+  "correct": [
+   {
+    "label": "하프",
+    "group": "half"
+   },
+   {
+    "label": "10K",
+    "group": "10k"
+   },
+   {
+    "label": "5K",
+    "group": "5k"
+   }
+  ],
+  "source_url": "http://www.run1080.com/new/index.php?sub=sub01_m01_c01&syear=2027&smonth=",
+  "checked": "2026-12-07",
+  "via": "mara1080 (전국마라톤협회 공식 접수 시스템 · 피리님 사용 승인 2026-12-08)"
+ },
+ {
+  "id": "goheung-nuriho-marathon",
+  "field": "fee",
+  "current": null,
+  "correct": {
+   "하프": 50000,
+   "10K": 50000,
+   "5K": 35000
+  },
+  "source_url": "https://mara1080.com/event/c0c0a4a4-eb54-4f93-a0b8-f21d9b2bd168",
+  "checked": "2026-12-07",
+  "via": "mara1080 (전국마라톤협회 공식 접수 시스템 · 피리님 사용 승인 2026-12-08)"
+ },
+ {
+  "id": "goheung-nuriho-marathon",
+  "field": "regClose",
+  "current": null,
+  "correct": "2027-01-01",
+  "source_url": "https://mara1080.com/event/c0c0a4a4-eb54-4f93-a0b8-f21d9b2bd168",
+  "checked": "2026-12-07",
+  "via": "mara1080 (전국마라톤협회 공식 접수 시스템 · 피리님 사용 승인 2026-12-08)"
+ },
+ {
+  "id": "cheongju-musimcheon-sunset-marathon",
+  "field": "registrationUrl",
+  "current": null,
+  "correct": "https://mara1080.com/event/b8949d3b-ed3e-4cc5-86d1-49f7e1b02546",
+  "source_url": "http://run1080.com/new/index.php?no=4096&mode=view&page=&sub=sub05_m01_c01",
+  "checked": "2026-12-07",
+  "via": "mara1080 (전국마라톤협회 공식 접수 시스템 · 피리님 사용 승인 2026-12-08)"
+ },
+ {
+  "id": "cheongju-musimcheon-sunset-marathon",
+  "field": "fee",
+  "current": null,
+  "correct": {
+   "10K": 50000,
+   "5K": 35000
+  },
+  "source_url": "https://mara1080.com/event/b8949d3b-ed3e-4cc5-86d1-49f7e1b02546",
+  "checked": "2026-12-07",
+  "via": "mara1080 (전국마라톤협회 공식 접수 시스템 · 피리님 사용 승인 2026-12-08)"
+ },
+ {
+  "id": "cheongju-musimcheon-sunset-marathon",
+  "field": "regClose",
+  "current": null,
+  "correct": "2026-12-30",
+  "source_url": "https://mara1080.com/event/b8949d3b-ed3e-4cc5-86d1-49f7e1b02546",
+  "checked": "2026-12-07",
+  "via": "mara1080 (전국마라톤협회 공식 접수 시스템 · 피리님 사용 승인 2026-12-08)"
+ },
+ {
+  "id": "cheongju-musimcheon-today-sat",
+  "field": "registrationUrl",
+  "current": null,
+  "correct": "https://mara1080.com/event/3a1225a6-b473-4fb7-8f26-cda304cff617",
+  "source_url": "http://run1080.com/new/index.php?no=4088&mode=view&page=&sub=sub05_m01_c01",
+  "checked": "2026-12-07",
+  "via": "mara1080 (전국마라톤협회 공식 접수 시스템 · 피리님 사용 승인 2026-12-08)"
+ },
+ {
+  "id": "cheongju-musimcheon-today-sat",
+  "field": "startTime",
+  "current": null,
+  "correct": "09:00",
+  "source_url": "https://mara1080.com/event/3a1225a6-b473-4fb7-8f26-cda304cff617",
+  "checked": "2026-12-07",
+  "via": "mara1080 (전국마라톤협회 공식 접수 시스템 · 피리님 사용 승인 2026-12-08)"
+ },
+ {
+  "id": "cheongju-musimcheon-today-sat",
+  "field": "fee",
+  "current": null,
+  "correct": {
+   "하프": 50000,
+   "10K": 50000,
+   "5K": 35000
+  },
+  "source_url": "https://mara1080.com/event/3a1225a6-b473-4fb7-8f26-cda304cff617",
+  "checked": "2026-12-07",
+  "via": "mara1080 (전국마라톤협회 공식 접수 시스템 · 피리님 사용 승인 2026-12-08)"
+ },
+ {
+  "id": "cheongju-musimcheon-today-sat",
+  "field": "regClose",
+  "current": null,
+  "correct": "2026-12-31T10:00:00+09:00",
+  "source_url": "https://mara1080.com/event/3a1225a6-b473-4fb7-8f26-cda304cff617",
+  "checked": "2026-12-07",
+  "via": "mara1080 (전국마라톤협회 공식 접수 시스템 · 피리님 사용 승인 2026-12-08)"
+ },
+ {
+  "id": "cheongju-musimcheon-today-sun",
+  "field": "registrationUrl",
+  "current": null,
+  "correct": "https://mara1080.com/event/b1aef378-cf4a-43b9-b2fd-a2d1ae33bc15",
+  "source_url": "http://run1080.com/new/index.php?no=4088&mode=view&page=&sub=sub05_m01_c01",
+  "checked": "2026-12-07",
+  "via": "mara1080 (전국마라톤협회 공식 접수 시스템 · 피리님 사용 승인 2026-12-08)"
+ },
+ {
+  "id": "cheongju-musimcheon-today-sun",
+  "field": "startTime",
+  "current": null,
+  "correct": "09:00",
+  "source_url": "https://mara1080.com/event/b1aef378-cf4a-43b9-b2fd-a2d1ae33bc15",
+  "checked": "2026-12-07",
+  "via": "mara1080 (전국마라톤협회 공식 접수 시스템 · 피리님 사용 승인 2026-12-08)"
+ },
+ {
+  "id": "cheongju-musimcheon-today-sun",
+  "field": "fee",
+  "current": null,
+  "correct": {
+   "풀": 55000,
+   "하프": 50000,
+   "10K": 50000,
+   "5K": 35000
+  },
+  "source_url": "https://mara1080.com/event/b1aef378-cf4a-43b9-b2fd-a2d1ae33bc15",
+  "checked": "2026-12-07",
+  "via": "mara1080 (전국마라톤협회 공식 접수 시스템 · 피리님 사용 승인 2026-12-08)"
+ },
+ {
+  "id": "cheongju-musimcheon-today-sun",
+  "field": "regClose",
+  "current": null,
+  "correct": "2026-12-31T10:00:00+09:00",
+  "source_url": "https://mara1080.com/event/b1aef378-cf4a-43b9-b2fd-a2d1ae33bc15",
+  "checked": "2026-12-07",
+  "via": "mara1080 (전국마라톤협회 공식 접수 시스템 · 피리님 사용 승인 2026-12-08)"
+ },
+ {
+  "id": "mtn-31-marathon",
+  "field": "registrationUrl",
+  "current": null,
+  "correct": "https://mara1080.com/event/83acaaf1-1e30-411a-ac71-5e909ba1f7d9",
+  "source_url": "http://www.run1080.com/new/index.php?sub=sub01_m01_c01&syear=2027&smonth=",
+  "checked": "2026-12-07",
+  "via": "mara1080 (전국마라톤협회 공식 접수 시스템 · 피리님 사용 승인 2026-12-08)"
+ },
+ {
+  "id": "mtn-31-marathon",
+  "field": "startTime",
+  "current": null,
+  "correct": "09:00",
+  "source_url": "https://mara1080.com/event/83acaaf1-1e30-411a-ac71-5e909ba1f7d9",
+  "checked": "2026-12-07",
+  "via": "mara1080 (전국마라톤협회 공식 접수 시스템 · 피리님 사용 승인 2026-12-08)"
+ },
+ {
+  "id": "mtn-31-marathon",
+  "field": "fee",
+  "current": null,
+  "correct": {
+   "풀": 65000,
+   "하프": 60000,
+   "10K": 60000,
+   "5K": 35000
+  },
+  "source_url": "https://mara1080.com/event/83acaaf1-1e30-411a-ac71-5e909ba1f7d9",
+  "checked": "2026-12-07",
+  "via": "mara1080 (전국마라톤협회 공식 접수 시스템 · 피리님 사용 승인 2026-12-08)"
+ },
+ {
+  "id": "mtn-31-marathon",
+  "field": "regClose",
+  "current": null,
+  "correct": "2026-12-30",
+  "source_url": "https://mara1080.com/event/83acaaf1-1e30-411a-ac71-5e909ba1f7d9",
+  "checked": "2026-12-07",
+  "via": "mara1080 (전국마라톤협회 공식 접수 시스템 · 피리님 사용 승인 2026-12-08)"
+ },
+ {
+  "id": "muju-firefly-half-marathon",
+  "field": "fee",
+  "current": null,
+  "correct": {
+   "하프": 50000,
+   "10K": 50000,
+   "5K": 35000
+  },
+  "source_url": "https://user-api.mara1080.com/api/v1/public/event/6b68a627-24cf-4844-ac1d-9358b2a54227/registration-base-info",
+  "checked": "2026-12-07",
+  "via": "mara1080 (전국마라톤협회 공식 접수 시스템 · 피리님 사용 승인 2026-12-08)"
+ },
+ {
+  "id": "muju-firefly-half-marathon",
+  "field": "registrationUrl",
+  "current": null,
+  "correct": "https://mara1080.com/event/6b68a627-24cf-4844-ac1d-9358b2a54227/registration/apply",
+  "source_url": "http://run1080.com/new/index.php?no=4101&mode=view&page=&sub=sub05_m01_c01",
+  "checked": "2026-12-07",
+  "via": "mara1080 (전국마라톤협회 공식 접수 시스템 · 피리님 사용 승인 2026-12-08)"
+ },
+ {
+  "id": "geumsan-ginseng-wellbeing-marathon",
+  "field": "fee",
+  "current": null,
+  "correct": {
+   "하프": 50000,
+   "10K": 50000,
+   "5K": 40000
+  },
+  "source_url": "https://user-api.mara1080.com/api/v1/public/event/6397382b-be8d-4aee-b724-68f9fad03f29/registration-base-info",
+  "checked": "2026-12-07",
+  "via": "mara1080 (전국마라톤협회 공식 접수 시스템 · 피리님 사용 승인 2026-12-08)"
+ },
+ {
+  "id": "geumsan-ginseng-wellbeing-marathon",
+  "field": "capacity",
+  "current": null,
+  "correct": 3000,
+  "source_url": "https://mara1080.com/event/6397382b-be8d-4aee-b724-68f9fad03f29/notices/notice",
+  "checked": "2026-12-07",
+  "via": "mara1080 (전국마라톤협회 공식 접수 시스템 · 피리님 사용 승인 2026-12-08)"
+ },
+ {
+  "id": "geumsan-ginseng-wellbeing-marathon",
+  "field": "registrationUrl",
+  "current": null,
+  "correct": "https://mara1080.com/event/6397382b-be8d-4aee-b724-68f9fad03f29/registration/apply",
+  "source_url": "http://run1080.com/new/index.php?no=4098&mode=view&page=&sub=sub05_m01_c01",
+  "checked": "2026-12-07",
+  "via": "mara1080 (전국마라톤협회 공식 접수 시스템 · 피리님 사용 승인 2026-12-08)"
+ },
+ {
+  "id": "icheon-dojagi-marathon",
+  "field": "fee",
+  "current": null,
+  "correct": {
+   "하프": 50000,
+   "5K": 35000
+  },
+  "source_url": "https://user-api.mara1080.com/api/v1/public/event/2b3a03c4-4fc6-4d34-8a33-2449fafcaa23/registration-base-info",
+  "checked": "2026-12-07",
+  "via": "mara1080 (전국마라톤협회 공식 접수 시스템 · 피리님 사용 승인 2026-12-08)"
+ },
+ {
+  "id": "icheon-dojagi-marathon",
+  "field": "registrationUrl",
+  "current": null,
+  "correct": "https://mara1080.com/event/2b3a03c4-4fc6-4d34-8a33-2449fafcaa23/registration/apply",
+  "source_url": "http://run1080.com/new/index.php?no=4103&mode=view&page=&sub=sub05_m01_c01",
+  "checked": "2026-12-07",
+  "via": "mara1080 (전국마라톤협회 공식 접수 시스템 · 피리님 사용 승인 2026-12-08)"
+ },
+ {
+  "id": "yeonggwang-gwangpung-marathon",
+  "field": "distances",
+  "current": [],
+  "correct": [
+   {
+    "label": "하프",
+    "group": "half"
+   },
+   {
+    "label": "10K",
+    "group": "10k"
+   },
+   {
+    "label": "5K",
+    "group": "5k"
+   }
+  ],
+  "source_url": "https://user-api.mara1080.com/api/v1/public/event/92394e8e-a27c-4c3a-b286-7233340a9e7a/registration-base-info",
+  "checked": "2026-12-07",
+  "via": "mara1080 (전국마라톤협회 공식 접수 시스템 · 피리님 사용 승인 2026-12-08)"
+ },
+ {
+  "id": "yeonggwang-gwangpung-marathon",
+  "field": "fee",
+  "current": null,
+  "correct": {
+   "하프": 50000,
+   "10K": 50000,
+   "5K": 35000
+  },
+  "source_url": "https://user-api.mara1080.com/api/v1/public/event/92394e8e-a27c-4c3a-b286-7233340a9e7a/registration-base-info",
+  "checked": "2026-12-07",
+  "via": "mara1080 (전국마라톤협회 공식 접수 시스템 · 피리님 사용 승인 2026-12-08)"
+ },
+ {
+  "id": "yeonggwang-gwangpung-marathon",
+  "field": "capacity",
+  "current": null,
+  "correct": 7000,
+  "source_url": "https://mara1080.com/event/92394e8e-a27c-4c3a-b286-7233340a9e7a/notices/notice",
+  "checked": "2026-12-07",
+  "via": "mara1080 (전국마라톤협회 공식 접수 시스템 · 피리님 사용 승인 2026-12-08)"
+ },
+ {
+  "id": "yeonggwang-gwangpung-marathon",
+  "field": "registrationUrl",
+  "current": null,
+  "correct": "https://mara1080.com/event/92394e8e-a27c-4c3a-b286-7233340a9e7a/registration/apply",
+  "source_url": "http://run1080.com/new/index.php?no=4089&mode=view&page=&sub=sub05_m01_c01",
+  "checked": "2026-12-07",
+  "via": "mara1080 (전국마라톤협회 공식 접수 시스템 · 피리님 사용 승인 2026-12-08)"
+ },
+ {
+  "id": "boseong-green-tea-marathon",
+  "field": "prevDate",
+  "current": null,
+  "correct": "2026-05-02",
+  "source_url": "https://mara1080.com/event/6c02d9f8-cbe9-4a7b-ba9d-6e1f93a18b1a",
+  "checked": "2026-12-07",
+  "via": "mara1080 (전국마라톤협회 공식 접수 시스템 · 피리님 사용 승인 2026-12-08)"
  }
 ]

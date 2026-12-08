@@ -123,7 +123,7 @@ export function MeetCreate({ open, onClose, onCreate, temp, live }: { open: bool
         {live && choices.length === 0 && <p className="mt-create-block">내 시·도 정모 장소 준비 중 · 추가 요청</p>}
 
         <fieldset className="mt-fs">
-          <legend>거점 <small>{live ? "로봄 좋은 장소 · 공공장소만" : "네이버 지도 공공장소 · 집·건물 안 불가"}</small></legend>
+          <legend>거점 <small>{live ? "로봄 러닝 코스 · 공공장소만" : "네이버 지도 공공장소 · 집·건물 안 불가"}</small></legend>
           <div className="mt-create-place">
             <div className="mt-chiprow" role="radiogroup" aria-label="거점">
               {(live ? choices.slice(0, CHIP_MAX) : choices).map((item, index) => (

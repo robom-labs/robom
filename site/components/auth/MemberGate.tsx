@@ -189,7 +189,7 @@ function MemberEmpty({ page, data }: { page: NavKey; data: MemberData }) {
     return (
       <>
         <PageHeader title="모임" />
-        <Card><EmptyState icon={<IconMeet size={28} />} title="아직 들어간 모임이 없어요" action={<Button variant="primary" href="/places/">내 동네 달리기 장소 보기</Button>}>모임·톡방은 휴대폰 앱과 함께</EmptyState></Card>
+        <Card><EmptyState icon={<IconMeet size={28} />} title="아직 들어간 모임이 없어요" action={<Button variant="primary" href="/places/">내 동네 러닝 코스 보기</Button>}>모임·톡방은 휴대폰 앱과 함께</EmptyState></Card>
       </>
     );
   }

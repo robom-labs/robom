@@ -3,13 +3,13 @@
 // 찾기(Ctrl/⌘+K)·동네 고르기·필터·QR 모달과 예전 설치 안내 쪽의 계약을 확인한다.
 // 먼저 `npm run build && node scripts/prerender-static.mjs` 가 돌아 있어야 한다(`npm run test:e2e` 가 프리렌더를 함께 돌린다).
 import assert from "node:assert/strict";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium, webkit } from "playwright";
 import { checkRaceDetail } from "./e2e-race-detail.mjs";
 import { startStaticServer } from "./serve-static.mjs";
-import { legacyHiddenRoutes, legacyRoutes, placeRoutes, previewRoutes, publicRoutes } from "./site-routes.mjs";
+import { legacyHiddenRoutes, legacyRoutes, oldAppRoutes, placeRoutes, previewRoutes, publicRoutes } from "./site-routes.mjs";
 import { pinPreviewDay } from "./e2e-preview-day.mjs";
 
 const browserName = process.env.BROWSER === "webkit" ? "webkit" : "chromium";
@@ -337,8 +337,8 @@ try {
     assert.equal(await page.locator(".sh-tabs").getByText("더보기").count(), 0, "아래 탭에 더보기 없음");
     await page.locator(".sh-menu").click();
     const more = page.locator("dialog[open]");
-    assert.equal(await more.locator('a[aria-current="page"]').innerText().then((text) => text.trim()), "장소", "메뉴에서 지금 쪽 표시");
-    for (const label of ["기록", "장소", "내 정보", "프리미엄", "고객센터", "설정"]) assert.equal(await more.locator(`a:has-text("${label}")`).count() >= 1, true, `메뉴: ${label}`);
+    assert.equal(await more.locator('a[aria-current="page"]').innerText().then((text) => text.trim()), "러닝 코스", "메뉴에서 지금 쪽 표시");
+    for (const label of ["기록", "러닝 코스", "내 정보", "프리미엄", "고객센터", "설정"]) assert.equal(await more.locator(`a:has-text("${label}")`).count() >= 1, true, `메뉴: ${label}`);
     await more.locator(".sh-more-find").click();
     await page.locator("dialog.sh-palette input").waitFor({ state: "visible" });
     await page.keyboard.press("Escape");
@@ -433,22 +433,20 @@ try {
     await liveContext.close();
   }
 
-  // /support 의 "다른 앱 안내"는 접혀 있다가 펼치면 앱마다 QR과 설치 주소를 보여 준다.
+  // /support 에는 예전 패밀리 앱 안내가 없다(12/8 정리). 그 앱들의 설치·방침 주소는 아래 "예전부터 있던 주소"에서 200 으로 연다.
   {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const page = await context.newPage();
     await page.goto(`${baseUrl}/support/`, { waitUntil: "domcontentloaded" });
-    assert.equal(await page.locator(".sp-family li").first().isVisible(), false, "다른 앱 안내는 접혀 있음");
-    await page.locator(".sp-family summary").click();
-    assert.equal(await page.locator(".sp-family li img").count(), familyApps.length, "다른 앱 QR 수");
-    assert.equal(await page.locator('.sp-family a[href^="/get/"]').count(), familyApps.length, "다른 앱 설치 주소 수");
+    assert.equal(await page.locator(".sp-family, img[src^='/install/qr/']").count(), 0, "고객 지원에 다른 앱 안내 없음");
+    assert.doesNotMatch(await page.locator("body").innerText(), /야외봄|청약봄|자격증봄/, "고객 지원에 다른 앱 이름 없음");
     await context.close();
   }
 
   // 예전부터 있던 주소(스토어 등록 정보·검색엔진·광고 확인이 가리킨다)는 실제 배포물에서도 그대로 열린다.
   {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
-    for (const path of [...legacyRoutes, ...legacyHiddenRoutes].map((item) => `${item}/`)) {
+    for (const path of [...legacyRoutes, ...oldAppRoutes, ...legacyHiddenRoutes].map((item) => (item.endsWith("/") ? item : `${item}/`))) {
       const response = await context.request.get(`${baseUrl}${path}`);
       assert.equal(response.status(), 200, `예전 주소 ${path}`);
       assert.match(await response.text(), /<h1/, `예전 주소 ${path} 본문`);
@@ -456,7 +454,15 @@ try {
     const appAds = await context.request.get(`${baseUrl}/app-ads.txt`);
     assert.equal(appAds.status(), 200, "app-ads.txt");
     assert.equal((await appAds.text()).trim(), (await readFile(new URL("../public/app-ads.txt", import.meta.url), "utf8")).trim(), "app-ads.txt 내용");
-    for (const path of ["/robots.txt", "/sitemap.xml", "/favicon.ico", "/install/qr/runningbom.svg"]) assert.equal((await context.request.get(`${baseUrl}${path}`)).status(), 200, path);
+    for (const path of ["/robots.txt", "/sitemap.xml", "/favicon.ico", "/install/qr/runningbom.svg", "/og-v2.png"]) assert.equal((await context.request.get(`${baseUrl}${path}`)).status(), 200, path);
+    // 대회 RSS 와 IndexNow 키 파일(공개)도 배포물에 있다.
+    const feed = await context.request.get(`${baseUrl}/races/feed.xml`);
+    assert.equal(feed.status(), 200, "races/feed.xml");
+    assert.match(await feed.text(), /<rss version="2\.0"[\s\S]*<item>/, "RSS 글");
+    const indexNowKey = (await readdir(new URL("../public/", import.meta.url))).find((name) => /^[0-9a-f]{32}\.txt$/.test(name));
+    const keyResponse = await context.request.get(`${baseUrl}/${indexNowKey}`);
+    assert.equal(keyResponse.status(), 200, "IndexNow 키 파일");
+    assert.equal((await keyResponse.text()).trim(), indexNowKey.replace(".txt", ""), "IndexNow 키 내용");
     await context.close();
   }
 

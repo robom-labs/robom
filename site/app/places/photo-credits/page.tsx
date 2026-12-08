@@ -23,7 +23,7 @@ const osmCount = courseCount - durunubiCount;
 
 export const metadata: Metadata = pageMeta({
   title: "장소 사진 출처",
-  description: `좋은 장소 사진 ${photoCount}장(${withPhotos.length}곳)의 지은이 · 라이선스 · 원본. 위키미디어 공용 · 한국관광공사(공공누리) · Flickr · 공공기관 누리집. 지도 코스 선 ${courseCount}곳은 © OpenStreetMap 기여자(ODbL) ${osmCount}곳 · 두루누비(한국관광공사) ${durunubiCount}곳.`,
+  description: `러닝 코스 사진 ${photoCount}장(${withPhotos.length}곳)의 지은이 · 라이선스 · 원본. 위키미디어 공용 · 한국관광공사(공공누리) · Flickr · 공공기관 누리집. 지도 코스 선 ${courseCount}곳은 © OpenStreetMap 기여자(ODbL) ${osmCount}곳 · 두루누비(한국관광공사) ${durunubiCount}곳.`,
   path: "/places/photo-credits/",
 });
 
@@ -32,7 +32,7 @@ export default function PhotoCreditsPage() {
   return (
     <AppShell active="places">
       <PageHeader
-        breadcrumb={[{ label: "장소", href: "/places/" }, { label: "사진 출처" }]}
+        breadcrumb={[{ label: "러닝 코스", href: "/places/" }, { label: "사진 출처" }]}
         title="장소 사진 출처"
         meta={<>사진 <b className="num">{photoCount}</b>장 · {withPhotos.length}곳 · {sourceSummary}</>}
       />

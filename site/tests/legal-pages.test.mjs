@@ -74,7 +74,9 @@ test("위치기반서비스 이용약관: 새 주소, 웹은 위치 안 씀, 앱
   for (const text of ["웹(robom.kr)은 기기 위치를 쓰지 않음", "웹 가입에서 받지 않고", "따로 한 줄로 동의", "제공하지 않음", "6개월", "일시 중지"]) assert.ok(html.includes(text), `location: ${text}`);
   assert.match(raw, /<link rel="canonical" href="https:\/\/robom\.kr\/terms\/location\/"/);
   const { sitemapRoutes, prerenderRoutes } = await import("../scripts/site-routes.mjs");
-  assert.ok(sitemapRoutes.includes("/terms/location/") && prerenderRoutes.includes("/terms/location/"));
+  // 위치 약관은 열리지만 검색으로 찾을 쪽이 아니라 사이트맵에서는 뺀다(SEO_PLAN 4-6). 이용약관·개인정보 처리방침은 사이트맵에 있다.
+  assert.ok(!sitemapRoutes.includes("/terms/location/") && prerenderRoutes.includes("/terms/location/"));
+  assert.ok(sitemapRoutes.includes("/terms/") && sitemapRoutes.includes("/privacy/"));
 });
 
 test("가입 화면 링크(약관·처리방침·위치 약관)가 모두 열린다", async () => {

@@ -14,13 +14,13 @@ import "./login.css";
 
 export const metadata: Metadata = pageMeta({
   title: "로그인",
-  description: "카카오·네이버·Google로 로봄을 시작해요. 휴대폰 앱과 같은 계정이고, 가입 없이도 전국 마라톤 대회와 달리기 장소를 볼 수 있어요.",
+  description: "카카오·네이버·Google로 로봄을 시작해요. 휴대폰 앱과 같은 계정이고, 가입 없이도 전국 마라톤 대회와 러닝 코스를 볼 수 있어요.",
   path: "/login/",
 });
 
 const PROOFS = [
   { value: RACES.length, unit: "개", label: "전국 마라톤 대회" },
-  { value: PLACES.length, unit: "곳", label: "전국 좋은 장소" },
+  { value: PLACES.length, unit: "곳", label: "전국 러닝 코스" },
   { value: SIDO_NAMES.length, unit: "개 시·도", label: "지방까지 빠짐없이" },
 ];
 

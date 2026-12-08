@@ -11,12 +11,15 @@ import { AlertBox, CopyLinkButton, CtaDock, EndedNotice, OfficialLink, RaceBadge
 import { CourseSection, FeeSection, KeyFacts, PhoneSection, ReviewSection, SourcesSection, WaySection, WeatherSection, placeOf, startText } from "@/components/race-detail/sections";
 import { AppShell } from "@/components/shell";
 import { A, Breadcrumb, DistanceChip, SectionTitle } from "@/components/ui";
-import { courseOf, coursesOf } from "@/data/race-detail-courses";
-import { getRace, ORGANIZER_CHECK_NOTE, RACES, RACES_TODAY, toRow, type Race } from "@/data/races";
-import { locate } from "@/data/regions";
+import { courseOf, coursesOf, venueOf } from "@/data/race-detail-courses";
+import { getRace, ORGANIZER_CHECK_NOTE, RACES, RACES_TODAY, registrationState, regText, toRow, type Race } from "@/data/races";
+import { locate, sidoByName } from "@/data/regions";
 import { daysUntil, formatDay, formatFullDay } from "@/lib/dates";
-import { pageMeta } from "@/lib/seo";
-import { SITE_ORIGIN, won } from "@/lib/site";
+import { RACE_DISTANCES, RACE_MONTHS, hasDistance, kmLabel, placePath, placesNearRace } from "@/lib/race-collections";
+import { raceTitle } from "@/lib/race-seo";
+import { breadcrumbList, pageMeta } from "@/lib/seo";
+import { OG_IMAGE, SITE_ORIGIN, won } from "@/lib/site";
+import "@/components/seo/collections.css";
 import "./race-detail.css";
 
 export const dynamicParams = false;
@@ -29,8 +32,10 @@ const where = (race: Race) => [race.sido, race.city, race.venue].filter(Boolean)
 const distanceText = (race: Race) => race.distances.map((item) => item.label).join("·");
 
 function describe(race: Race) {
+  // 맨 앞에 접수 상태(접수 중 · 마감 D-3 등, 굽는 날 기준). 날짜가 지났거나 접수 일정을 모르면 적지 않는다.
+  const reg = race.date && daysUntil(race.date, RACES_TODAY) >= 0 ? registrationState(race, RACES_TODAY) : null;
   const when = race.date ? `${formatFullDay(race.date)}${race.startTime ? ` ${race.startTime} 출발` : ""}` : `${race.year}년 날짜 미정${race.prevDate ? `(지난 대회 ${formatFullDay(race.prevDate)})` : ""}`;
-  const parts = [`${race.name} · ${when} · ${where(race)}`];
+  const parts = [`${reg && reg.key !== "unknown" ? `${regText(reg)}. ` : ""}${race.name} · ${when} · ${where(race)}`];
   if (race.distances.length) parts.push(`종목 ${distanceText(race)}`);
   if (race.fee) parts.push(`참가비 ${won(Math.min(...Object.values(race.fee)))}부터`);
   // 날짜가 지난 대회(빌드 날 기준): 다음 대회 날짜는 아직 모른다고 밝힌다. 3시간마다 다시 구워 저절로 바뀐다.
@@ -42,32 +47,33 @@ function describe(race: Race) {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const race = getRace((await params).slug);
   if (!race) return {};
-  const title = race.date ? `${race.name} · ${formatDay(race.date)} ${race.sido}` : `${race.name} · ${race.sido} (날짜 미정)`;
-  return pageMeta({ title, description: describe(race), path: `/races/${race.id}/` });
+  return pageMeta({ title: raceTitle(race, RACES_TODAY), description: describe(race), path: `/races/${race.id}/` });
 }
 
 function structuredData(race: Race) {
   const url = `${SITE_ORIGIN}/races/${race.id}/`;
-  const breadcrumb = {
-    "@type": "BreadcrumbList", "@id": `${url}#breadcrumb`,
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "로봄", item: `${SITE_ORIGIN}/` },
-      { "@type": "ListItem", position: 2, name: "대회", item: `${SITE_ORIGIN}/races/` },
-      { "@type": "ListItem", position: 3, name: race.name, item: url },
-    ],
-  };
+  const breadcrumb = breadcrumbList([{ name: "대회", path: "/races/" }, { name: race.name, path: `/races/${race.id}/` }]);
   if (!race.date) return { "@context": "https://schema.org", "@graph": [breadcrumb] };
+  const venue = venueOf(race.id);
   const event = {
     "@type": "SportsEvent", "@id": `${url}#event`,
     name: race.name,
     sport: race.kind === "trail" ? "Trail running" : "Running",
     startDate: race.startTime ? `${race.date}T${race.startTime}:00+09:00` : race.date,
+    // 대회는 하루 행사: 끝나는 날 = 대회 날(구글 Event 권장 칸).
+    endDate: race.date,
     eventStatus: "https://schema.org/EventScheduled",
+    image: [`${SITE_ORIGIN}${OG_IMAGE.url}`],
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     url,
     sameAs: race.officialUrl,
     description: describe(race),
-    location: { "@type": "Place", name: race.venue ?? where(race), address: { "@type": "PostalAddress", addressCountry: "KR", addressRegion: race.sido, ...(race.city ? { addressLocality: race.city } : {}) } },
+    location: {
+      "@type": "Place", name: race.venue ?? where(race),
+      address: { "@type": "PostalAddress", addressCountry: "KR", addressRegion: race.sido, ...(race.city ? { addressLocality: race.city } : {}), ...(race.venue ? { streetAddress: race.venue } : {}) },
+      // 출발·도착 장소 좌표는 사람이 확인한 것만(data/race-venues.json). 없으면 넣지 않는다.
+      ...(venue?.lat && venue.lng ? { geo: { "@type": "GeoCoordinates", latitude: venue.lat, longitude: venue.lng } } : {}),
+    },
     ...(race.organizer ? { organizer: { "@type": "Organization", name: race.organizer, url: race.officialUrl } } : {}),
     ...(race.fee ? { offers: Object.entries(race.fee).map(([name, price]) => ({ "@type": "Offer", name, price, priceCurrency: "KRW", url: race.registrationUrl ?? race.officialUrl, ...(race.regOpen ? { validFrom: race.regOpen } : {}) })) } : {}),
   };
@@ -180,6 +186,7 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ slu
               <A className="ui-btn ui-btn--quiet ui-btn--block rd-similar-all" href="/races/">전국 대회 달력 보기</A>
             </section>
           </div>
+          <div className="rd-o-near"><NearSection race={race} /></div>
         </aside>
       </div>
 
@@ -202,4 +209,36 @@ function heroOrganizer(raw?: string): string {
   if (!body) return text;
   const names = body.split(/\s*,\s*|(?<!\d)·(?!\d)/).filter(Boolean);
   return `${role} ${names.length > 2 ? `${names.slice(0, 2).join("·")} 외 ${names.length - 2}곳` : names.join("·")}`;
+}
+
+/**
+ * 가까운 러닝 코스 3곳(대회 전 몸 풀기·연습 코스) + 이 대회가 든 모아 보기(달·지역·거리). 서버에서 그려 첫 HTML 에 링크가 들어간다(SEO_PLAN 5-6).
+ * 거리는 출발 장소(확인한 좌표), 없으면 시·군·구 가운데에서 곧은 거리. 시·도밖에 모르면 거리를 적지 않는다.
+ */
+function NearSection({ race }: { race: Race }) {
+  const near = placesNearRace(race);
+  const sido = sidoByName(race.sido);
+  const month = race.date ? RACE_MONTHS.find((item) => item.key === race.date!.slice(0, 7)) : undefined;
+  const groups = RACE_DISTANCES.filter((item) => hasDistance(race, item.key));
+  const from = near.basis === "venue" ? "출발 장소에서" : near.basis === "city" ? `${race.city} 가운데에서` : null;
+  return (
+    <section className="ui-card rd-card" aria-labelledby="rd-near-t">
+      <SectionTitle id="rd-near-t" action={<span className="rd-head-meta">{from ? "곧은 거리" : race.sido}</span>}>가까운 러닝 코스</SectionTitle>
+      {near.items.length ? (
+        <ul className="rd-near">
+          {near.items.map(({ place, km }) => (
+            <li key={place.id}>
+              <A href={placePath(place)}><b>{place.name}</b><small>{place.kind} · {place.city}{km !== null && from ? ` · ${from} ${kmLabel(km)}` : ""}</small></A>
+            </li>
+          ))}
+        </ul>
+      ) : <p className="ui-meta rd-similar-empty">{race.sido} 러닝 코스 준비 중</p>}
+      <p className="rd-near-k">이 대회가 든 모아 보기</p>
+      <div className="rd-near-tags">
+        {month && <A className="cx-chip" href={`/races/month/${month.key}/`}>{month.label} 대회</A>}
+        {sido && <A className="cx-chip" href={`/races/region/${sido.slug}/`}>{sido.name} 대회</A>}
+        {groups.map((item) => <A key={item.key} className="cx-chip" href={`/races/distance/${item.key}/`}>{item.label} 대회</A>)}
+      </div>
+    </section>
+  );
 }

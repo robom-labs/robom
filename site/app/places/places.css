@@ -355,3 +355,6 @@ main.sh-page--bleed:has(> .pl) { padding: 0; }
   .pl-tile-facts dd { font-size: 12.5px; }
   .pl-where-text b { font-size: 20px; }
 }
+/* 시·도 쪽 카드 이름 = 그 코스 쪽 링크(SEO_PLAN 5-8) */
+.pl-r-name { color: inherit; }
+.pl-r-name:hover { color: var(--coral-ink); text-decoration: underline; text-underline-offset: 3px; }

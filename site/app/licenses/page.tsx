@@ -1,20 +1,15 @@
-// 로봄 패밀리가 사용하는 오픈소스와 저장소별 라이선스 확인 경로를 안내한다.
+// 로봄이 쓰는 오픈소스와 라이선스 확인 경로를 안내한다(예전 /licenses 주소 유지).
+// 예전 패밀리 앱(야외봄·청약봄·자격증봄) 저장소 안내는 12/8 피리님 결정으로 뺐다(SEO_PLAN 5-8).
+import { BreadcrumbLd } from "@/components/seo/JsonLd";
 import type { Metadata } from "next";
+import { A } from "@/components/ui";
 import { PageShell } from "../components";
-import { familyApps } from "../app-data";
 
 export const metadata: Metadata = {
   title: "오픈소스 라이선스",
-  description: "로봄 패밀리 앱의 공개 GitHub 저장소와 오픈소스 의존성 라이선스 확인 경로를 안내합니다.",
-  alternates: { canonical: "/licenses" },
+  description: "로봄 웹과 로봄 앱이 쓰는 오픈소스 의존성, 지도·자료 출처의 라이선스를 확인하는 곳을 안내해요.",
+  alternates: { canonical: "/licenses/" },
 };
-
-const REPOSITORIES = {
-  outbom: "https://github.com/robom-labs/outbom",
-  homebom: "https://github.com/robom-labs/homebom",
-  runningbom: "https://github.com/robom-labs/runningbom",
-  certbom: "https://github.com/robom-labs/certbom",
-} as const;
 
 export default function LicensesPage() {
   return (
@@ -22,15 +17,24 @@ export default function LicensesPage() {
       <article className="legal-page">
         <p className="eyebrow"><span aria-hidden="true" /> OPEN SOURCE</p>
         <h1>오픈소스 라이선스</h1>
-        <p className="info-lead">각 서비스의 실제 소스와 의존성 라이선스는 해당 GitHub 저장소에서 확인할 수 있습니다.</p>
-        {familyApps.map((app) => (
-          <section key={app.id}>
-            <h2>{app.name}</h2>
-            <p>{app.description}</p>
-            <p><a href={REPOSITORIES[app.id]}>GitHub 저장소에서 라이선스 확인하기</a></p>
-          </section>
-        ))}
+        <p className="info-lead">로봄 웹과 앱이 쓰는 오픈소스의 라이선스는 아래에서 확인할 수 있어요.</p>
+        <section>
+          <h2>로봄 앱</h2>
+          <p>Android 앱(Google Play 로봄, 예전 이름 러닝봄)의 소스와 의존성 라이선스예요.</p>
+          <p><A href="https://github.com/robom-labs/runningbom">GitHub 저장소에서 라이선스 확인하기</A></p>
+        </section>
+        <section>
+          <h2>로봄 웹(robom.kr)</h2>
+          <p>React · Next.js · vinext · Supabase 클라이언트 등 MIT 라이선스 오픈소스를 써요. 글꼴은 Noto Sans KR · Barlow Condensed(SIL Open Font License 1.1)예요.</p>
+          <p><A href="/fonts/LICENSE.txt">글꼴 라이선스 보기</A></p>
+        </section>
+        <section>
+          <h2>지도·자료</h2>
+          <p>코스 선은 © OpenStreetMap contributors(ODbL), 장소 안내는 한국관광공사 TourAPI(공공누리 제1유형), 지도는 네이버 지도예요. 장소 사진의 지은이와 라이선스는 사진 출처 쪽에 모두 적었어요.</p>
+          <p><A href="/places/photo-credits/">장소 사진 출처 보기</A></p>
+        </section>
       </article>
+      <BreadcrumbLd items={[{ name: "오픈소스 라이선스", path: "/licenses/" }]} />
     </PageShell>
   );
 }
