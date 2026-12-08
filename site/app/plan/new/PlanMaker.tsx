@@ -4,14 +4,14 @@
 import { useId, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { IconCalendar, IconCheck, IconInfo } from "@/components/icons";
 import { A, Button, Card, Chip, LockedValue, Modal, PageHeader, toast } from "@/components/ui";
-import { DAY_NAMES, PREVIEW_ANSWERS, previewAnswers } from "@/data/plan";
+import { PREVIEW_ANSWERS, previewAnswers } from "@/data/plan";
 import { usePreviewClock, usePreviewToday } from "@/lib/use-preview-clock";
 import {
   DAY_SETS, GOALS, DISTS, DIST_KM, GOAL_RANGE, LEVEL_BASIS_10K, MAKER_LEVELS, PHASE_NAME, WEEK_RANGE,
-  addDays, formatPace, formatTime, goalTitles, makePlan, nextMonday, parseTime, shortDate, type Dist, type GoalKey, type MadePlan, type MakerInput,
+  MAX_DAYS, MIN_DAYS, addDays, formatPace, formatTime, goalTitles, makePlan, parseTime, shortDate, type Dist, type GoalKey, type MadePlan, type MakerInput,
 } from "@/data/plan-maker";
 import { previewRunner } from "@/data/preview-runner";
-import { daysUntil, formatDay } from "@/lib/dates";
+import { SUNDAY_FIRST, calendarWeekNumber, dayTone, daysUntil, formatDay, mondayToSunday, sundayToMonday, weekSunday } from "@/lib/dates";
 
 export type RacePick = { id: string; name: string; date: string; place: string };
 
@@ -23,7 +23,7 @@ type Form = {
   mode: "race" | "period";
   raceDate: string;
   weeks: number;
-  /** 달리는 요일(0 = 월), 3~6개. 가입 질문 Q3. */
+  /** 달리는 요일(저장 번호 0 = 월, 가입 질문 Q3), 2~6개. 화면에는 일요일부터 그린다. */
   weekdays: number[];
   level: 0 | 1 | 2 | 3;
   recent: string;
@@ -42,7 +42,7 @@ function parseDays(text: string | null) {
   if (!text) return null;
   const list = [...new Set(text.split(",").map(Number).filter((day) => Number.isInteger(day) && day >= 0 && day <= 6))].sort((a, b) => a - b);
   if (list.length === 1 && text.length === 1 && DAY_SETS[list[0]]) return [...DAY_SETS[list[0]]];
-  return list.length >= 3 && list.length <= 6 ? list : null;
+  return list.length >= MIN_DAYS && list.length <= MAX_DAYS ? list : null;
 }
 
 /** 갤러리에서 넘어온 값(?dist=10K&goal=49:59&mode=period&weeks=10&days=1,3,5,6&level=2&goals=record,race).
@@ -75,7 +75,8 @@ function fromQuery(search: string, answerDays: readonly number[]): Form {
 }
 
 export function PlanMaker({ races }: { races: Record<Dist, RacePick[]> }) {
-  // 미리 보기 화면이라 미리 보기 시계를 쓴다: 정적 HTML은 이야기 날(12/6, 다음 주 월요일 12/7 시작)로 늘 같게, 브라우저에서 진짜 오늘로.
+  // 미리 보기 화면이라 미리 보기 시계를 쓴다: 정적 HTML은 이야기 날(12/6)로 늘 같게, 브라우저에서 진짜 오늘로.
+  // 플랜은 오늘 시작하고 1주차는 오늘 ~ 토요일(달력 주 일 ~ 토, §51 7-1).
   // (자료 기준일·빌드 날을 따르면 자료가 갱신될 때마다 미리 보기가 흔들린다.)
   const today = usePreviewToday();
   const search = useSearch();
@@ -105,7 +106,9 @@ export function PlanMaker({ races }: { races: Record<Dist, RacePick[]> }) {
     const on = form.weekdays.includes(day);
     set({ weekdays: on ? form.weekdays.filter((item) => item !== day) : [...form.weekdays, day].sort((a, b) => a - b) });
   };
-  const longDay = form.weekdays.includes(5) ? 5 : form.weekdays.includes(6) ? 6 : form.weekdays[form.weekdays.length - 1];
+  // 롱런: 토, 없으면 일, 없으면 그 주 마지막 날(엔진과 같은 규칙, 칸 번호 일 = 0).
+  const cells = form.weekdays.map(mondayToSunday).sort((a, b) => a - b);
+  const longCell = cells.includes(6) ? 6 : cells.includes(0) ? 0 : cells[cells.length - 1];
 
   const range = GOAL_RANGE[form.dist];
   const step = (sign: 1 | -1) => {
@@ -113,9 +116,9 @@ export function PlanMaker({ races }: { races: Record<Dist, RacePick[]> }) {
     set({ goal: formatTime(Math.min(range.max, Math.max(range.min, now + sign * range.step))) });
   };
   const basis = recentBad || !recentSeconds ? LEVEL_BASIS_10K[form.level] : recentSeconds;
-  const start = nextMonday(today);
-  // 다가오는 대회 3개(고른 날의 대회가 있으면 그 대회를 꼭 넣는다).
-  const reachable = races[form.dist].filter((race) => daysUntil(race.date, start) >= WEEK_RANGE[form.dist].min * 7 - 7);
+  const start = today;
+  // 다가오는 대회 3개(고른 날의 대회가 있으면 그 대회를 꼭 넣는다). 대회까지 달력 주로 최소 주 이상.
+  const reachable = races[form.dist].filter((race) => race.date > start && calendarWeekNumber(start, race.date) >= WEEK_RANGE[form.dist].min);
   const chosen = reachable.find((race) => race.date === form.raceDate && (form.dist !== "하프" || race.id === previewRunner.myRace.raceId)) ?? reachable.find((race) => race.date === form.raceDate);
   const picks = (chosen ? [chosen, ...reachable.filter((race) => race !== chosen).slice(0, 2)] : reachable.slice(0, 3)).sort((a, b) => (a.date < b.date ? -1 : 1));
 
@@ -182,18 +185,19 @@ export function PlanMaker({ races }: { races: Record<Dist, RacePick[]> }) {
               )}
             </Field>
           ) : (
-            <Field label="기간" sub={`${formatDay(start)} → ${formatDay(addDays(start, Math.max(form.weeks, WEEK_RANGE[form.dist].min) * 7 - 1))}`}>
+            <Field label="기간" sub={`${formatDay(start)} → ${formatDay(addDays(weekSunday(start), Math.max(form.weeks, WEEK_RANGE[form.dist].min) * 7 - 1))}`}>
               <div className="pn-chips">
                 {[...new Set([...PERIODS, form.weeks])].filter((weeks) => weeks >= WEEK_RANGE[form.dist].min && weeks <= 24).sort((x, y) => x - y).map((weeks) => <Opt chip key={weeks} on={form.weeks === weeks} onClick={() => set({ weeks })}>{weeks}주</Opt>)}
               </div>
             </Field>
           )}
 
-          <Field label="요일" sub={`주 ${form.weekdays.length}번 · 롱런 ${DAY_NAMES[longDay]}`}>
+          <Field label="요일" sub={`주 ${form.weekdays.length}번 · 롱런 ${SUNDAY_FIRST[longCell]}`}>
             <div className="pn-days">
-              {DAY_NAMES.map((name, day) => {
+              {SUNDAY_FIRST.map((name, cell) => {
+                const day = sundayToMonday(cell);
                 const on = form.weekdays.includes(day);
-                return <button key={name} type="button" className="pn-day" aria-pressed={on} aria-label={`${name}요일`} disabled={(on && form.weekdays.length <= 3) || (!on && form.weekdays.length >= 6)} onClick={() => toggleDay(day)}>{name}</button>;
+                return <button key={name} type="button" className="pn-day" data-tone={dayTone(cell) || undefined} aria-pressed={on} aria-label={`${name}요일`} disabled={(on && form.weekdays.length <= MIN_DAYS) || (!on && form.weekdays.length >= MAX_DAYS)} onClick={() => toggleDay(day)}>{name}</button>;
               })}
             </div>
           </Field>
@@ -259,7 +263,7 @@ function Preview({ plan, form, onSave }: { plan: MadePlan; form: Form; onSave: (
   const [all, setAll] = useState(false);
   const max = Math.max(...plan.weeks.map((week) => week.km));
   const first = plan.weeks[0];
-  const days = [...new Set(plan.weeks[0].sessions.map((item) => item.day))].sort((a, b) => a - b).map((day) => DAY_NAMES[day]).join("·");
+  const days = form.weekdays.map(mondayToSunday).sort((a, b) => a - b).map((cell) => SUNDAY_FIRST[cell]).join("·");
   return (
     <Card tone="dark" as="section" className="pn-preview" aria-labelledby="pn-prev-title">
       <p className="pn-kicker">미리 보기</p>
@@ -280,15 +284,17 @@ function Preview({ plan, form, onSave }: { plan: MadePlan; form: Form; onSave: (
       </div>
       <ul className="pn-phases">{plan.phases.map((phase) => <li key={phase.key} data-pl-phase={phase.key}>{PHASE_NAME[phase.key]} {phase.from === phase.to ? `${phase.from}주` : `${phase.from}–${phase.to}주`}</li>)}</ul>
 
-      <div className="pn-wk-head"><h3>1주차</h3><span>{shortDate(first.start)} – {shortDate(addDays(first.start, 6))}</span></div>
-      <ul className="pn-sessions">{first.sessions.map((item) => <SessionRow key={item.date} item={item} />)}</ul>
+      <div className="pn-wk-head"><h3>{weekName(first)}</h3><span>{shortDate(first.start)} – {shortDate(first.end)}</span></div>
+      {first.sessions.length
+        ? <ul className="pn-sessions">{first.sessions.map((item) => <SessionRow key={item.date} item={item} />)}</ul>
+        : <p className="pn-note"><IconInfo size={16} />이번 주는 쉬고 {shortDate(addDays(first.sunday, 7))}(일)부터 달려요</p>}
 
       <div className="pn-all">
         <button type="button" className="pn-all-btn" aria-expanded={all} aria-controls="pn-all-list" onClick={() => setAll(!all)}><IconCalendar size={16} />{all ? "접기" : `${plan.weeks.length}주 모두 보기`}</button>
         {all && <ol id="pn-all-list" tabIndex={0} aria-label={`${plan.weeks.length}주 모두`}>
           {plan.weeks.map((week) => (
             <li key={week.n}>
-              <p className="pn-all-head"><b>{week.n}주차</b><span>{shortDate(week.start)} · {PHASE_NAME[week.phase]}{week.light ? " · 가벼운 주" : ""}</span><b className="num">{week.km}km</b></p>
+              <p className="pn-all-head"><b>{weekName(week)}</b><span>{shortDate(week.start)}–{shortDate(week.end)} · {PHASE_NAME[week.phase]}{week.light ? " · 회복 주" : ""}{week.race ? " · 대회 주" : ""}</span><b className="num">{week.km}km</b></p>
               <ul className="pn-sessions pn-sessions--sm">{week.sessions.map((item) => <SessionRow key={item.date} item={item} />)}</ul>
             </li>
           ))}
@@ -305,10 +311,13 @@ function Preview({ plan, form, onSave }: { plan: MadePlan; form: Form; onSave: (
   );
 }
 
+/** "3주차", 짧은 주는 "1주차(4일)". */
+const weekName = (week: MadePlan["weeks"][number]) => (week.days < 7 ? `${week.n}주차(${week.days}일)` : `${week.n}주차`);
+
 function SessionRow({ item }: { item: MadePlan["weeks"][number]["sessions"][number] }) {
   return (
     <li data-k={item.kind}>
-      <span className="pn-s-day">{DAY_NAMES[item.day]}<small>{shortDate(item.date)}</small></span>
+      <span className="pn-s-day" data-tone={dayTone(item.day) || undefined}>{SUNDAY_FIRST[item.day]}<small>{shortDate(item.date)}</small></span>
       <span className="pn-s-main"><b>{item.title}</b><small>{item.detail} · {item.pace}/km</small></span>
       <span className="pn-s-amt num">{item.kind === "race" ? `${item.km}km` : `${item.min}분`}</span>
     </li>

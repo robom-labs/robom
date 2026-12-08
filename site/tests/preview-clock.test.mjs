@@ -73,7 +73,7 @@ test("어느 날 보아도 오늘은 롱런 90분 날이고 이번 주 숫자는
   assert.deepEqual(plan.previewAnswers(previewClock("2026-12-07")).weekdays, [0, 2, 4, 6]);
 });
 
-test("대회 맞춤 플랜은 대회 날까지 늘 있다: 10K 뒤 6주 이상이면 그 플랜, 아니면 '지금 바꾸면 N주 하프 플랜'(1~5주는 짧은 플랜)", () => {
+test("대회 맞춤 플랜은 대회 날까지 늘 있다: 10K 뒤 6주 이상이면 그 플랜, 아니면 '지금 바꾸면 N주 하프 플랜'(1~5주는 짧은 플랜). 주는 일~토", () => {
   const at = (day) => plan.racePlanFor(previewClock(day));
   const check = (prep, day) => {
     assert.ok(prep.plan, `${day}: 플랜 있음`);
@@ -81,35 +81,47 @@ test("대회 맞춤 플랜은 대회 날까지 늘 있다: 10K 뒤 6주 이상�
     assert.equal(prep.plan.end, RACE, `${day}: 대회 날까지`);
     assert.equal(prep.plan.start, prep.start, day);
     assert.equal(prep.plan.weeks[0].start, prep.start, day);
+    // 2주차부터는 일요일에 시작(달력 주).
+    assert.ok(prep.plan.weeks.slice(1).every((week) => new Date(`${week.start}T00:00:00Z`).getUTCDay() === 0), `${day}: 일요일 시작`);
     assert.ok(prep.plan.weeks.at(-1).start <= RACE, `${day}: 마지막 주는 대회 주`);
-    assert.ok(prep.plan.weeks.every((week) => week.km > 0 && week.key), day);
-    // 마지막 주(대회 주)는 줄이기, 가장 많은 주보다 가볍다.
-    assert.equal(prep.plan.weeks.at(-1).phase, "taper", day);
-    assert.ok(prep.weeks === 1 || prep.plan.weeks.at(-1).km < Math.max(...prep.plan.weeks.map((week) => week.km)), day);
+    // 짧은 1주차는 달리는 요일이 없으면 비어 있을 수 있다("몸 풀기 주").
+    assert.ok(prep.plan.weeks.every((week, index) => week.key && (week.km > 0 || index === 0)), day);
+    // 마지막 주(대회 주)는 줄이기. 대회 날만 있는 주(일요일 대회)가 아니면 가장 많은 주보다 가볍다.
+    const last = prep.plan.weeks.at(-1);
+    assert.equal(last.phase, "taper", day);
+    assert.ok(prep.weeks === 1 || last.key === "하프 대회" || last.km < Math.max(...prep.plan.weeks.map((week) => week.km)), day);
   };
-  // 12/6: 10K 플랜(1/17 끝) 다음 월요일 1/18부터 7주.
+  // 12/6: 10K 플랜(1/17 일 끝) 다음 날 1/18(월)부터. 1주차는 1/18~1/23, 대회 3/7(일)이 든 주까지 8주.
   const first = at("2026-12-06");
   check(first, "12/6");
-  assert.deepEqual([first.mode, first.start, first.weeks, first.label], ["after10k", "2027-01-18", 7, "10K 플랜 뒤 7주"]);
-  // 12/14: 10K 플랜 뒤로는 5주뿐 → 오는 월요일(12/21)부터 11주.
+  assert.deepEqual([first.mode, first.start, first.weeks, first.label], ["after10k", "2027-01-18", 8, "10K 플랜 뒤 8주"]);
+  // 일요일 대회: 마지막 주는 대회 날 하나뿐, 줄이기는 그 전 주로 당겨진다.
+  assert.equal(first.plan.weeks.at(-1).key, "하프 대회");
+  assert.equal(first.plan.weeks.at(-2).phase, "taper");
+  // 12/14: 10K 플랜이 1/25(월)에 끝나 1/26부터 7주.
   const dec14 = at("2026-12-14");
   check(dec14, "12/14");
-  assert.deepEqual([dec14.mode, dec14.start, dec14.weeks, dec14.label], ["now", "2026-12-21", 11, "지금 바꾸면 11주 하프 플랜"]);
-  // 1/20(수): 1/25부터 6주(맞춤 플랜 만들기와 같은 플랜).
+  assert.deepEqual([dec14.mode, dec14.start, dec14.weeks, dec14.label], ["after10k", "2027-01-26", 7, "10K 플랜 뒤 7주"]);
+  // 12/26: 10K 뒤로는 6주가 안 돼 → 오늘부터 12주.
+  const dec26 = at("2026-12-26");
+  check(dec26, "12/26");
+  assert.deepEqual([dec26.mode, dec26.start, dec26.weeks, dec26.label], ["now", "2026-12-26", 12, "지금 바꾸면 12주 하프 플랜"]);
+  // 1/20(수): 오늘부터 8주(맞춤 플랜 만들기와 같은 플랜), 1주차는 1/20~1/23.
   const jan20 = at("2027-01-20");
   check(jan20, "1/20");
-  assert.deepEqual([jan20.mode, jan20.start, jan20.weeks, jan20.label], ["now", "2027-01-25", 6, "지금 바꾸면 6주 하프 플랜"]);
-  // 2/20(토): 2/22부터 2주 — 날 세우기·줄이기 짧은 플랜.
+  assert.deepEqual([jan20.mode, jan20.start, jan20.weeks, jan20.label], ["now", "2027-01-20", 8, "지금 바꾸면 8주 하프 플랜"]);
+  // 2/20(토): 오늘부터 4주 — 날 세우기·줄이기 짧은 플랜. 1주차(토 하루)는 편하게 몸 풀기.
   const feb20 = at("2027-02-20");
   check(feb20, "2/20");
-  assert.deepEqual([feb20.mode, feb20.start, feb20.weeks, feb20.label], ["now", "2027-02-22", 2, "지금 바꾸면 2주 하프 플랜"]);
-  assert.deepEqual(feb20.plan.weeks.map((week) => week.phase), ["taper", "taper"]);
-  // 3/6(토, D-1): 대회 주(3/1 월)부터 1주.
+  assert.deepEqual([feb20.mode, feb20.start, feb20.weeks, feb20.label], ["now", "2027-02-20", 4, "지금 바꾸면 4주 하프 플랜"]);
+  assert.equal(feb20.plan.weeks[0].key, "편하게 몸 풀기");
+  assert.deepEqual(feb20.plan.weeks.slice(1).map((week) => week.phase), ["taper", "taper", "taper"]);
+  // 3/6(토, D-1): 오늘 + 대회 주 2주.
   const mar6 = at("2027-03-06");
   check(mar6, "3/6");
-  assert.deepEqual([mar6.mode, mar6.start, mar6.weeks, mar6.label], ["now", "2027-03-01", 1, "지금 바꾸면 1주 하프 플랜"]);
-  // 12/7 은 아직 10K 뒤 6주, 대회 날도 플랜(대회 주), 대회 뒤엔 끝남.
-  assert.deepEqual([at("2026-12-07").mode, at("2026-12-07").weeks], ["after10k", 6]);
+  assert.deepEqual([mar6.mode, mar6.start, mar6.weeks, mar6.label], ["now", "2027-03-06", 2, "지금 바꾸면 2주 하프 플랜"]);
+  // 12/7 도 10K 뒤 8주, 대회 날도 플랜(대회 주), 대회 뒤엔 끝남.
+  assert.deepEqual([at("2026-12-07").mode, at("2026-12-07").weeks], ["after10k", 8]);
   check(at("2027-03-07"), "3/7");
   const after = at("2027-03-08");
   assert.equal(after.ended, true);
