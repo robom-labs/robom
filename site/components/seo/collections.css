@@ -56,6 +56,11 @@
 .cx-wear-card dt { color: var(--sub); font-size: 13px; font-weight: 700; white-space: nowrap; }
 .cx-wear-card dd { color: var(--navy); font-size: 14px; font-weight: 700; line-height: 1.5; text-wrap: pretty; }
 .cx-extra b { color: var(--navy); font-size: 15px; font-weight: 900; }
+.cx-wear-pics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.cx-wear-pics img { display: block; width: 100%; height: auto; border-radius: 14px; background: linear-gradient(180deg, #fbf4ee, #f6ece4); }
+.cx-sit-pics { grid-template-columns: repeat(auto-fill, minmax(min(46%, 132px), 1fr)); gap: 10px; margin-bottom: 14px; }
+.cx-sit-pics figure { margin: 0; }
+.cx-sit-pics figcaption { margin-top: 4px; color: var(--sub); font-size: 12.5px; font-weight: 700; line-height: 1.4; word-break: keep-all; }
 
 /* 러닝 코스 한 곳 */
 .cx-place-meta { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
