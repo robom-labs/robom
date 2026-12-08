@@ -305,6 +305,14 @@ export function PlacesBrowser() {
     if (movedFrom(lastView.current, next)) setMoved(true);
   }, [frame.key]);
   useEffect(() => () => window.clearTimeout(urlTimer.current), []);
+  // 사람이 지도를 만지면(끌기·휠·지도 글쇠) 그다음 멈춤은 사람이 옮긴 것: 지도가 스스로 옮겨 간 뒤 멈추기 전에 바로 만져도 "다시 찾기"가 나온다.
+  const userMoves = useCallback(() => {
+    expectMove.current = false;
+    if (!lastView.current && mapState) lastView.current = mapState;
+  }, [mapState]);
+  const userKeys = useCallback((event: React.KeyboardEvent) => {
+    if (/^(Arrow|\+|-|=|PageUp|PageDown)/.test(event.key)) userMoves();
+  }, [userMoves]);
 
   // 고른 지역 칩이 가로로 넘쳐 안 보이면 그 칩까지만 옆으로 민다(쪽은 움직이지 않는다).
   const scopeKey = mode.type === "sido" ? mode.sido : mode.type;
@@ -475,7 +483,7 @@ export function PlacesBrowser() {
           </div>
         </section>
 
-        <section className="pl-map" aria-label={bigCourse ? `${selected!.place.name} 코스 크게 보기` : "지도"} role={bigCourse ? "dialog" : undefined} aria-modal={bigCourse ? true : undefined}>
+        <section className="pl-map" onPointerDownCapture={userMoves} onWheelCapture={userMoves} onKeyDownCapture={userKeys} aria-label={bigCourse ? `${selected!.place.name} 코스 크게 보기` : "지도"} role={bigCourse ? "dialog" : undefined} aria-modal={bigCourse ? true : undefined}>
           <WebMap pins={pins} selectedId={selected?.place.id ?? null} onSelect={selectFromMap} sido={mode.type === "sido" ? mode.sido : null} names padding={mapPadding} label={mapLabel} lod wheel="direct" layers frame={frame} onView={onMapView} onHome={() => chooseScope("전국")} lines={lines} bold me={me} />
           <a className="pl-credit-link" href="#map-credit">지도 출처</a>
           {moved && !bigCourse && (
