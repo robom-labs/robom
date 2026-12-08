@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 };
 
 const MORE = [
-  { href: "/places/", label: "장소", icon: <IconPlaces size={16} /> },
+  { href: "/places/", label: "러닝 코스", icon: <IconPlaces size={16} /> },
   { href: "/train/", label: "훈련", icon: <IconTrain size={16} /> },
   { href: "/help/", label: "고객센터", icon: <IconHelp size={16} /> },
 ];

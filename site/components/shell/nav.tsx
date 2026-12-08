@@ -10,7 +10,7 @@ const item = (key: NavKey, label: string, href: string): NavItem => ({ key, labe
 /** 왼쪽 메뉴 묶음: 달리기 / 대회·사람 / 나. */
 export const NAV_GROUPS: readonly NavGroup[] = [
   { label: "달리기", items: [item("today", "오늘", "/today/"), item("log", "기록", "/log/"), item("train", "훈련", "/train/"), item("plan", "플랜", "/plan/")] },
-  { label: "대회·사람", items: [item("races", "대회", "/races/"), item("places", "장소", "/places/"), item("meet", "모임", "/meet/")] },
+  { label: "대회·사람", items: [item("races", "대회", "/races/"), item("places", "러닝 코스", "/places/"), item("meet", "모임", "/meet/")] },
   { label: "나", items: [item("me", "내 정보", "/me/"), item("premium", "프리미엄", "/premium/"), item("help", "고객센터", "/help/"), item("settings", "설정", "/settings/")] },
 ];
 

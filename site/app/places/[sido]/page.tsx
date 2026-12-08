@@ -1,4 +1,4 @@
-// 시·도별 좋은 장소. 시·도마다 정적 쪽 하나(/places/busan/). 찾기 결과는 /places/busan/#장소 로 들어온다.
+// 시·도별 러닝 코스. 시·도마다 정적 쪽 하나(/places/busan/). 찾기 결과는 /places/busan/#장소 로 들어온다.
 // 맨 위 지역 바로가기: 전국 + 16개 시·도(행정 순서 고정, 같은 크기, 개수 작게). 후기·별점은 아직 없다고 적는다.
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -57,7 +57,7 @@ function structuredData(sido: Sido, places: readonly Place[]) {
       {
         "@type": "ItemList",
         "@id": `${url}#places`,
-        name: `${sido.name} 좋은 장소`,
+        name: `${sido.name} 러닝 코스`,
         numberOfItems: places.length,
         itemListElement: places.map((place, index) => ({
           "@type": "ListItem",
@@ -111,8 +111,8 @@ export default async function PlacesRegionPage({ params }: Params) {
   return (
     <AppShell active="places">
       <PageHeader
-        breadcrumb={[{ label: "장소", href: "/places/" }, { label: sido.name }]}
-        title={`${sido.name} 좋은 장소`}
+        breadcrumb={[{ label: "러닝 코스", href: "/places/" }, { label: sido.name }]}
+        title={`${sido.name} 러닝 코스`}
         meta={byKind.map((group) => `${group.kind} ${group.items.length}`).join(" · ")}
         action={<Button href="/places/"><IconMap size={18} />전국 지도에서 찾기</Button>}
       />
@@ -130,7 +130,7 @@ export default async function PlacesRegionPage({ params }: Params) {
       </nav>
 
       <Card flush className="pl-r-map">
-        <RegionMap pins={pins} sido={sido.name} label={`${sido.name} 좋은 장소 지도. 장소 ${places.length}곳`} />
+        <RegionMap pins={pins} sido={sido.name} label={`${sido.name} 러닝 코스 지도. ${places.length}곳`} />
       </Card>
       {/* 휴대폰에서는 출처 글이 지도를 가리므로 지도 바로 아래에 적는다. */}
       <p className="pl-note pl-r-credit">{KOREA_MAP_CREDIT}</p>

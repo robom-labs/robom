@@ -337,8 +337,8 @@ try {
     assert.equal(await page.locator(".sh-tabs").getByText("더보기").count(), 0, "아래 탭에 더보기 없음");
     await page.locator(".sh-menu").click();
     const more = page.locator("dialog[open]");
-    assert.equal(await more.locator('a[aria-current="page"]').innerText().then((text) => text.trim()), "장소", "메뉴에서 지금 쪽 표시");
-    for (const label of ["기록", "장소", "내 정보", "프리미엄", "고객센터", "설정"]) assert.equal(await more.locator(`a:has-text("${label}")`).count() >= 1, true, `메뉴: ${label}`);
+    assert.equal(await more.locator('a[aria-current="page"]').innerText().then((text) => text.trim()), "러닝 코스", "메뉴에서 지금 쪽 표시");
+    for (const label of ["기록", "러닝 코스", "내 정보", "프리미엄", "고객센터", "설정"]) assert.equal(await more.locator(`a:has-text("${label}")`).count() >= 1, true, `메뉴: ${label}`);
     await more.locator(".sh-more-find").click();
     await page.locator("dialog.sh-palette input").waitFor({ state: "visible" });
     await page.keyboard.press("Escape");

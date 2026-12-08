@@ -14,7 +14,7 @@ export type PublicNavKey = "features" | "races" | "places" | "premium" | "help" 
 const LINKS: { key: PublicNavKey; label: string; href: string }[] = [
   { key: "features", label: "기능", href: "/#features" },
   { key: "races", label: "대회", href: "/races/" },
-  { key: "places", label: "장소", href: "/places/" },
+  { key: "places", label: "러닝 코스", href: "/places/" },
   { key: "premium", label: "프리미엄", href: "/premium/" },
   { key: "help", label: "고객센터", href: "/help/" },
 ];

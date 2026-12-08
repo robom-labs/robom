@@ -1,4 +1,4 @@
-// 좋은 장소: 전국 달리기 장소를 지도와 목록으로 찾는 쪽(화면을 꽉 채운다). 시·도별 쪽은 [sido]/page.tsx.
+// 러닝 코스(예전 이름 "좋은 장소", 주소는 /places/ 그대로): 전국 달리기 장소를 지도와 목록으로 찾는 쪽(화면을 꽉 채운다). 시·도별 쪽은 [sido]/page.tsx.
 import type { Metadata } from "next";
 import { BreadcrumbLd } from "@/components/seo/JsonLd";
 import { AppShell } from "@/components/shell";

@@ -176,7 +176,7 @@ export function PlacesBrowser() {
   // 코스 선: 고른 장소의 선은 늘, "코스 선" 층을 켜면 15배율부터 다른 장소 선도(확인한 OSM·두루누비 선만 싣는다). 그리는 동안 지도 출처 줄에 그 선의 출처.
   const lines = useMemo<MapLine[]>(() => pool.flatMap(({ place }) => { const course = placeCourse(place.id); return course ? [{ id: place.id, path: course.path, credit: course.credit }] : []; }), [pool]);
   const myKm = (km: number) => (chosen ? km : null);
-  const mapLabel = `좋은 장소 지도. 지도 안 ${list.length}곳, 전체 ${pool.length}곳. 휠로 확대, 끌어서 이동`;
+  const mapLabel = `러닝 코스 지도. 지도 안 ${list.length}곳, 전체 ${pool.length}곳. 휠로 확대, 끌어서 이동`;
   // 지도 가장자리는 출처 표시와 고른 장소 칸이 덮는다. 핀이 그 밑에 들어가지 않게 그만큼 비워 둔다(px).
   const mapPadding = useMemo(() => {
     if (!wide) return korea ? { bottom: 10 } : { top: 44, bottom: 30 };
@@ -221,7 +221,7 @@ export function PlacesBrowser() {
       <header className="pl-band">
         <div className="pl-head">
           <div>
-            <h1 id="page-title">좋은 장소</h1>
+            <h1 id="page-title">러닝 코스</h1>
             <p className="pl-head-meta">{chosen ? <>내 동네 <b>{region.label}</b></> : "동네 고르면 가까운 순"}</p>
           </div>
           <div className="pl-head-actions">
