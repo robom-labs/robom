@@ -70,27 +70,38 @@ try {
     assert.equal(await page.locator("h1").count(), 1, `${width}: h1`);
     assert.equal(await page.locator(".sh-preview").isVisible(), true, `${width}: 미리 보기 띠`);
     assert.equal(await noOverflow(page), true, `${width}: /log/ 가로 스크롤`);
-    // 올해 달린 거리: 막대를 누르면(또는 ←) 그달 달력·요약으로 바뀐다
-    assert.equal(await page.locator(".lg-mbar").count(), 12, `${width}: 막대 12개`);
-    step("막대 10월");
-    await page.waitForFunction(() => { const bar = document.querySelector(".lg-mbar"); return Boolean(bar) && Object.keys(bar).some((key) => key.startsWith("__react")); });
-    await page.locator('.lg-mbar[data-m="10"]').click();
-    await page.waitForFunction(() => document.querySelector(".lg-cal h3")?.textContent === "10월 기록");
-    assert.equal(await page.locator('.lg-mbar[data-m="10"]').getAttribute("aria-pressed"), "true");
-    step("← 9월");
-    await page.keyboard.press("ArrowLeft");
-    await page.waitForFunction(() => document.querySelector(".lg-cal h3")?.textContent === "9월 기록");
-    await page.locator('.lg-mbar[data-m="12"]').click();
-    await page.waitForFunction(() => document.querySelector(".lg-cal h3")?.textContent === "12월 기록");
+    // 맨 위는 가장 최근 기록 + 이번 주 7칸(§52 11-5). 12달 막대는 분석 칸에만
+    assert.equal(await page.locator(".lg-now").isVisible(), true, `${width}: 최근 기록 카드`);
+    assert.equal(await page.locator(".lg-wk7 li").count(), 7, `${width}: 이번 주 7칸`);
+    assert.equal(await page.locator(".lg-mbar").count(), 0, `${width}: 목록 칸 막대 없음`);
+    step("‹ 11월");
+    await page.waitForFunction(() => { const b = document.querySelector(".lg-mnav-a"); return Boolean(b) && Object.keys(b).some((key) => key.startsWith("__react")); });
+    await page.locator(".lg-mnav-a").first().click();
+    await page.waitForFunction(() => document.querySelector(".lg-cal h3")?.textContent === "11월 달력");
+    assert.match(page.url(), /\?m=2026-11$/, `${width}: 주소에 고른 달`);
+    assert.equal(await page.locator(".lg-now").count(), 0, `${width}: 지난달엔 최근 카드 없음`);
+    step("분석 → 막대 9월");
+    await page.evaluate(() => { window.location.hash = "#analysis"; });
+    await page.locator(".lg-mbar").first().waitFor();
+    assert.equal(await page.locator(".lg-mbar").count(), 12, `${width}: 분석 칸 막대 12개`);
+    await page.locator('.lg-mbar[data-m="9"]').click();
+    await page.waitForFunction(() => document.querySelector(".lg-cal h3")?.textContent === "9월 달력");
+    assert.match(page.url(), /\?m=2026-09$/, `${width}: 막대 → 그달 목록`);
+    assert.match(await page.locator("#lg-list-title").innerText(), /^9월 기록/);
+    step("이번 달");
+    await page.locator('.lg-head button:has-text("이번 달")').click();
+    await page.waitForFunction(() => document.querySelector(".lg-cal h3")?.textContent === "12월 달력");
+    assert.doesNotMatch(page.url(), /\?m=/, `${width}: 이번 달은 주소에 달 없음`);
     const coralVisible = await page.locator(".ui-btn--primary:visible").count();
     assert.ok(coralVisible <= 1, `${width}: 코랄 ${coralVisible}개`);
     if (wide) {
       // 표 머리는 첫 화면 안쪽, 오른쪽 칸은 따라온다
       const pane = page.locator(".lg-pane-slot .lg-pane");
       assert.equal(await pane.isVisible(), true, `${width}: 고른 기록 칸`);
-      await page.locator(".lg-table tbody tr:has-text('롱런')").first().click();
-      assert.match(await pane.locator(".lg-pane-title").innerText(), /롱런/, `${width}: 줄 고르기`);
-      assert.equal(await pane.locator(".ui-btn--primary").getAttribute("href"), "/log/2026-11-28-long/");
+      // "이번 달"(12월)로 돌아왔으니 표에는 12월 기록만 있다
+      await page.locator(".lg-table tbody tr:has-text('이지런')").first().click();
+      assert.match(await pane.locator(".lg-pane-title").innerText(), /이지런/, `${width}: 줄 고르기`);
+      assert.equal(await pane.locator(".ui-btn--primary").getAttribute("href"), "/log/2026-12-01-easy/");
       await page.locator('.lg-table th button:has-text("거리")').click();
       assert.equal(await page.locator('.lg-table th[aria-sort="descending"]').innerText().then((t) => t.trim()), "거리", `${width}: 거리 정렬`);
       assert.equal(await page.locator(".lg-week").count(), 0, `${width}: 정렬하면 주 묶음 없음`);
@@ -108,13 +119,17 @@ try {
       assert.equal(await page.locator("dialog.lg-sheet[open]").count(), 0, `${width}: 시트 닫기`);
     }
     step("거르기");
-    // 거르기: 헬스만 → 10개
+    // 거르기: 헬스만 → 줄어들고, 지우면 그대로
+    const total = await page.locator("#lg-list-title b").innerText();
     await page.locator('.lg-fgroup[aria-label="종류"] button:has-text("헬스")').click();
-    await page.waitForFunction(() => document.querySelector("#lg-list-title b")?.textContent === "10");
+    await page.waitForFunction((n) => document.querySelector("#lg-list-title b")?.textContent !== n, total);
     await page.locator('.lg-filters button:has-text("필터 지우기")').click();
-    await page.waitForFunction(() => document.querySelector("#lg-list-title b")?.textContent === "27");
-    // 연결 3줄, 파일 올리기 없음
-    assert.equal(await page.locator(".lg-conn li").count(), 3, `${width}: 연결 3줄`);
+    await page.waitForFunction((n) => document.querySelector("#lg-list-title b")?.textContent === n, total);
+    // 기록 가져오기 창: 휴대폰 앱 · 가민 두 줄(파일 올리기 없음)
+    await page.locator('.lg-head button:has-text("기록 가져오기")').click();
+    await page.locator(".lg-import .st-conn").first().waitFor();
+    assert.equal(await page.locator(".lg-import .st-conn").count(), 2, `${width}: 가져오기 2줄`);
+    await page.keyboard.press("Escape");
     assert.equal((await page.locator("body").innerText()).includes("파일 올리기"), false);
     if (width === 390 || width === 1440) await axe(page, `/log/ ${width}`);
     step("분석");
