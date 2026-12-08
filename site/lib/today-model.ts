@@ -1,6 +1,7 @@
 // 오늘 화면(24판 PcToday·Main)의 계산을 한곳에 둔다: 하늘 모양, 비 한 줄(기상청 4단계 말), 24시간 띠, 1·2·3등 시간, 옷차림 12단계.
 // 모두 고른 동네의 진짜 예보(ScoredHour)로만 계산한다. 화면 부품은 여기 값을 그리기만 한다.
 import { isRainy, type HourWeather, type ScoredHour, type ScoreLevel } from "./score";
+import { OUTFIT_LEVELS, levelIndex, shiftLevel, type Sense } from "./outfit";
 
 export type LevelKey = ScoreLevel["key"];
 
@@ -163,35 +164,19 @@ export function windowWhy(run: Run) {
   return [first.wind < 6 ? `바람 ${windWord(first.wind)}` : `체감 ${Math.round(first.feel)}°`, wet ? "비 오기 전" : "비 없음"].join(" · ");
 }
 
-// ── 옷차림(24판 §18: 체감 12단계 × 가볍게·알맞게·따뜻하게) ──
-export type Sense = "light" | "fit" | "warm";
+// ── 옷차림(24판 §18: 체감 12단계 × 가볍게·알맞게·따뜻하게). 자료·그림 고르기는 lib/outfit.ts(data/outfit-v24.json) ──
+export type { Sense } from "./outfit";
 export const SENSES: readonly { key: Sense; label: string }[] = [{ key: "light", label: "가볍게" }, { key: "fit", label: "알맞게" }, { key: "warm", label: "따뜻하게" }];
-const STEP_EDGES = [-12, -8, -4, 0, 4, 8, 12, 16, 20, 24, 28];
-export const OUTFIT_STEPS: readonly { range: string; items: readonly [string, string][] }[] = [
-  { range: "-12° 아래", items: [["머리", "귀 덮는 비니 · 넥워머"], ["윗옷", "기모 긴팔 + 얇은 플리스"], ["겉옷", "방풍 재킷"], ["손", "두꺼운 장갑"], ["아래옷", "기모 타이츠"], ["양말", "긴 울 양말"]] },
-  { range: "-12~-8°", items: [["머리", "귀 덮는 비니"], ["윗옷", "기모 긴팔"], ["겉옷", "방풍 재킷"], ["손", "두꺼운 장갑"], ["아래옷", "기모 타이츠"], ["양말", "긴 러닝 양말"]] },
-  { range: "-8~-4°", items: [["머리", "비니"], ["윗옷", "기모 긴팔"], ["겉옷", "바람막이"], ["손", "장갑"], ["아래옷", "기모 타이츠"], ["양말", "긴 러닝 양말"]] },
-  { range: "-4~0°", items: [["머리", "귀 덮는 헤어밴드"], ["윗옷", "기능성 긴팔"], ["겉옷", "바람막이"], ["손", "터치 장갑"], ["아래옷", "타이츠"], ["양말", "긴 러닝 양말"]] },
-  { range: "0~4°", items: [["머리", "헤어밴드"], ["윗옷", "기능성 긴팔"], ["겉옷", "얇은 바람막이"], ["손", "얇은 장갑"], ["아래옷", "타이츠"], ["양말", "긴 러닝 양말"]] },
-  { range: "4~8°", items: [["윗옷", "기능성 긴팔"], ["겉옷", "얇은 조끼"], ["손", "얇은 장갑"], ["아래옷", "타이츠"], ["양말", "러닝 양말"]] },
-  { range: "8~12°", items: [["머리", "캡"], ["윗옷", "얇은 긴팔"], ["아래옷", "7부 타이츠"], ["양말", "러닝 양말"]] },
-  { range: "12~16°", items: [["머리", "캡"], ["윗옷", "얇은 긴팔"], ["아래옷", "반바지"], ["양말", "러닝 양말"]] },
-  { range: "16~20°", items: [["머리", "캡"], ["윗옷", "반팔"], ["아래옷", "반바지"], ["양말", "짧은 양말"]] },
-  { range: "20~24°", items: [["머리", "캡"], ["윗옷", "얇은 반팔"], ["아래옷", "짧은 반바지"], ["양말", "짧은 양말"]] },
-  { range: "24~28°", items: [["머리", "바이저"], ["윗옷", "민소매"], ["아래옷", "짧은 반바지"], ["챙길 것", "물 한 병"]] },
-  { range: "28° 위", items: [["머리", "바이저"], ["윗옷", "민소매"], ["아래옷", "짧은 반바지"], ["챙길 것", "물 · 짧게 달리기"]] },
-];
-
-export const outfitStep = (feel: number) => { const index = STEP_EDGES.findIndex((edge) => feel < edge); return index === -1 ? STEP_EDGES.length : index; };
+export const OUTFIT_STEPS: readonly { id: string; range: string; items: readonly [string, string][] }[] = OUTFIT_LEVELS.map((level) => ({ id: level.id, range: level.range, items: level.wear as [string, string][] }));
+export const outfitStep = levelIndex;
 
 /** 가볍게 = 한 단계 따뜻한 쪽 옷, 따뜻하게 = 한 단계 추운 쪽 옷. 덧입기: 비·밤·바람. */
 export function outfitList(hour: Pick<HourWeather, "feel" | "pop" | "rain" | "light" | "wind">, sense: Sense) {
-  const base = outfitStep(hour.feel);
-  const index = Math.min(OUTFIT_STEPS.length - 1, Math.max(0, base + (sense === "light" ? 1 : sense === "warm" ? -1 : 0)));
+  const index = shiftLevel(levelIndex(hour.feel), sense);
   const extra: string[] = [];
-  if (isRainy(hour)) extra.push("방수 모자 · 얇은 방수 재킷");
-  if (!hour.light) extra.push("반사 조끼 · 라이트");
-  if (hour.wind >= 6 && index >= 5) extra.push("바람막이");
+  if (isRainy(hour)) extra.push("챙 모자 · 얇은 방수 재킷");
+  if (!hour.light) extra.push("LED 팔밴드 · 클립 라이트");
+  if (hour.wind >= 8 && index >= 5) extra.push("바람막이");
   return { step: OUTFIT_STEPS[index], extra };
 }
 

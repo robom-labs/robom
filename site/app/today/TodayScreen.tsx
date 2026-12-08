@@ -23,10 +23,11 @@ import { useRegion } from "@/lib/region-store";
 import type { ScoredHour } from "@/lib/score";
 import { INSTALL_QR_SRC, PREMIUM_EVENT_CHIP } from "@/lib/site";
 import {
-  GRADE, SENSES, clockLabel, hourLabel, n12, outfitList, packHint, pmWord, rainLine, rangeLabel, seedOf, skyKind, skyWord, topWindows, windWord,
+  GRADE, SENSES, clockLabel, hourLabel, n12, packHint, pmWord, rainLine, rangeLabel, seedOf, skyKind, skyWord, topWindows, windWord,
   type Run, type Sense,
 } from "@/lib/today-model";
 import { useRaceAlerts } from "@/lib/race-prefs";
+import { outfitFor, type Who } from "@/lib/outfit";
 import { useKoreaClock, useToday } from "@/lib/use-today";
 import { firstPlanPicks, useSignupGoals } from "./first-visit";
 import { useMemberTodaySlots } from "@/components/auth/member-today-slots";
@@ -388,19 +389,36 @@ function WeekSummary({ monday, dow }: { monday: string; dow: number }) {
   );
 }
 
-// ── R1 옷차림 ──
+// ── R1 옷차림(§18 v24): 고른 시각의 체감·비·밤으로 그림 한 장 + 번호 점 = 옷 이름, 챙길 것, 한마디 ──
+const WHO_KEY = "robom.outfit.who";
+// 여/남 그림 고른 것: 이 브라우저에 기억(저장소를 못 쓰면 이번 방문 동안만).
+let whoMemory: Who | null = null;
+const whoListeners = new Set<() => void>();
+function whoSubscribe(listener: () => void) { whoListeners.add(listener); return () => { whoListeners.delete(listener); }; }
+function whoWrite(next: Who) {
+  whoMemory = next;
+  try { localStorage.setItem(WHO_KEY, next); } catch { /* 기억 못 해도 괜찮음 */ }
+  whoListeners.forEach((listener) => listener());
+}
+function whoRead(): Who {
+  if (whoMemory) return whoMemory;
+  try { const saved = localStorage.getItem(WHO_KEY); if (saved === "w" || saved === "m") return saved; } catch { /* 저장소를 못 쓰면 기본 그림 */ }
+  return "w";
+}
 function Outfit({ view, best, pick, note }: { view: { now: ScoredHour; days: ScoredHour[][] } | null; best: Run | null; pick: number | null; note: string | null }) {
   const [sense, setSense] = useState<Sense>("fit");
   const [at, setAt] = useState<number | null>(null);
+  const who = useSyncExternalStore(whoSubscribe, whoRead, () => "w" as Who);
+  const choose = whoWrite;
   const today = view?.days[0] ?? [];
   const times = view ? [view.now.hour, ...(best && best.a > view.now.hour ? [best.a] : []), ...(best ? [Math.min(23, best.b + 1)] : [Math.min(23, view.now.hour + 3)])].filter((hour, index, list) => list.indexOf(hour) === index && today.some((item) => item.hour === hour)).slice(0, 3) : [];
   const chosen = at ?? pick ?? times[1] ?? times[0];
   const hour = today.find((item) => item.hour === chosen) ?? view?.now ?? null;
-  const list = hour ? outfitList(hour, sense) : null;
+  const fit = hour ? outfitFor(hour, sense, who) : null;
   return (
     <section className="ui-card td-wear" aria-labelledby="td-wear-title">
-      <div className="td-r-hd"><h2 id="td-wear-title" className="ui-card-title">옷차림</h2>{hour && <span className="ui-meta">체감 {Math.round(hour.feel)}° · {list!.step.range}</span>}</div>
-      {view ? (
+      <div className="td-r-hd"><h2 id="td-wear-title" className="ui-card-title">옷차림</h2>{hour && <span className="ui-meta">체감 {Math.round(hour.feel)}° · {fit!.level.range}</span>}</div>
+      {view && fit ? (
         <>
           <div className="td-seg" role="group" aria-label="언제 입을 옷">
             {times.map((time) => {
@@ -408,13 +426,37 @@ function Outfit({ view, best, pick, note }: { view: { now: ScoredHour; days: Sco
               return <button key={time} type="button" aria-pressed={time === chosen} onClick={() => setAt(time)}><b>{time === view.now.hour ? "지금" : hourLabel(time)}</b><small>체감 {Math.round(item.feel)}°</small></button>;
             })}
           </div>
-          <ul className="td-wear-list">
-            {list!.step.items.map(([slot, item]) => <li key={slot}><small>{slot}</small><b>{item}</b></li>)}
-          </ul>
-          {list!.extra.length > 0 && <p className="td-wear-extra">{list!.extra.map((item) => <Chip key={item} tone="blue">+ {item}</Chip>)}</p>}
+          <div className="td-fit">
+            <figure className="td-fit-pic">
+              <img src={fit.pic.src} width={fit.pic.size[0]} height={fit.pic.size[1]} alt={`${who === "w" ? "여자" : "남자"} 러너 옷차림: ${fit.items.join(", ")}`} loading="lazy" decoding="async" />
+              {fit.pic.dots.map((dot) => <i key={dot.item} aria-hidden="true" style={{ left: `${dot.at[0] * 100}%`, top: `${dot.at[1] * 100}%` }}>{fit.items.indexOf(dot.item) + 1}</i>)}
+              {fit.label && <figcaption>{fit.label}</figcaption>}
+            </figure>
+            <div className="td-fit-side">
+              <ol className="td-fit-list">
+                {fit.items.map((item, index) => <li key={item}><i aria-hidden="true">{index + 1}</i><b>{item}</b></li>)}
+              </ol>
+              <div className="td-who" role="group" aria-label="그림 속 러너">
+                {(["w", "m"] as const).map((key) => <button key={key} type="button" aria-pressed={who === key} onClick={() => choose(key)}>{key === "w" ? "여" : "남"}</button>)}
+              </div>
+            </div>
+          </div>
           <div className="td-sense" role="group" aria-label="옷 두께">
             {SENSES.map((item) => <button key={item.key} type="button" aria-pressed={sense === item.key} onClick={() => setSense(item.key)}>{item.label}</button>)}
           </div>
+          {fit.groups.length > 0 && (
+            <div className="td-carry">
+              <h3>챙길 것</h3>
+              {fit.groups.map((group) => (
+                <div key={group.id} className="td-carry-row" data-kind={group.id}>
+                  <span>{group.label}</span>
+                  <ul>{group.items.map((item) => <li key={item}>{item}</li>)}</ul>
+                </div>
+              ))}
+            </div>
+          )}
+          {fit.tips.length > 0 && <ul className="td-tips">{fit.tips.map((tip) => <li key={tip}>{tip}</li>)}</ul>}
+          <p className="td-fit-more"><A href="/guide/what-to-wear/">기온별 옷차림 모두 보기</A></p>
         </>
       ) : note ? <p className="td-skel">{note}</p> : <div className="td-skel" aria-hidden="true" />}
     </section>
