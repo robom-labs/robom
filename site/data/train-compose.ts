@@ -7,7 +7,8 @@ import { PACE, PACE_BAND, type Workout, type Zone } from "./train-library";
 export type BlockKind = "w" | "e" | "m" | "r" | "c";
 /** 강도 1 걷기·쉬기 · 2 편하게 · 3 꾸준히 · 4 빠르게 · 5 아주 빠르게 */
 export type Level = 1 | 2 | 3 | 4 | 5;
-export type Segment = { kind: BlockKind; sec: number; pace: number; label: string; level: Level };
+/** hill: 오르막 구간(그림에서 비스듬히 그린다) */
+export type Segment = { kind: BlockKind; sec: number; pace: number; label: string; level: Level; hill?: boolean };
 export type StepRow = { kind: BlockKind; level: Level; name: string; sub: string; sec: number; rep: string };
 export type PaceRow = { kind: BlockKind; name: string; value: string; unit: string; level: Level };
 export type Bracket = { start: number; length: number; label: string };
@@ -22,7 +23,7 @@ export type Composition = {
   mainZone: Zone | "HILL";
 };
 
-export const LEVEL_NAMES: Record<Level, string> = { 1: "쉬기", 2: "편하게", 3: "꾸준히", 4: "빠르게", 5: "아주 빠르게" };
+export const LEVEL_NAMES: Record<Level, string> = { 1: "쉬기·걷기", 2: "편하게", 3: "꾸준히", 4: "빠르게", 5: "아주 빠르게" };
 
 const mmss = (sec: number) => { const s = Math.round(sec); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
 const r5 = (value: number) => Math.round(value / 5) * 5;
@@ -210,6 +211,9 @@ export function compose(workout: Workout, minutes = workout.minutes): Compositio
     row("c", name, `${mmss(cdPace)}/km`, cm * 60 + extra);
     pace("c", "마무리", mmss(cdPace));
   }
+
+  // 오르막: 언덕 훈련의 본 구간(언덕 롱런·트레일 런은 편한 구간 전체)
+  if (workout.purpose === "hill") segments.forEach((item) => { if (item.kind === "m" || (shape.kind === "easy" && item.kind === "e")) item.hill = true; });
 
   const total = segments.reduce((sum, item) => sum + item.sec, 0) || 1;
   const km = segments.reduce((sum, item) => sum + item.sec / item.pace, 0);
