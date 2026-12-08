@@ -17,7 +17,7 @@ import { kmLabel, placePath, racesNearPlace } from "@/lib/race-collections";
 import { breadcrumbList, pageMeta } from "@/lib/seo";
 import { SITE_ORIGIN } from "@/lib/site";
 import { CourseText, KIND_COLOR, KIND_GLYPH, KindLabel, kindIconOf, kindName } from "../../kinds";
-import { placeLengthText, placeSummary } from "@/data/place-summary";
+import { placeLengthText, placeSummary, sourceLinkText } from "@/data/place-summary";
 import { naverRouteUrl } from "../../naver-route";
 import { CourseBox, PlaceInfoList, PlaceScore } from "../../PlacePanel";
 import { PlaceGallery } from "../../PlacePhotos";
@@ -130,7 +130,7 @@ export default async function PlaceDetailPage({ params }: Params) {
         </section>
       )}
 
-      {place.sourceUrl && <p className="cx-note"><A href={place.sourceUrl}>관리 기관 안내<IconExternal size={13} /></A></p>}
+      {place.sourceUrl && <p className="cx-note"><A href={place.sourceUrl}>{sourceLinkText(place.sourceUrl)}<IconExternal size={13} /></A></p>}
 
       <JsonLd graph={[
         {

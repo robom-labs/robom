@@ -14,6 +14,7 @@ import { distanceKm, REGIONS, sidoByName } from "@/data/regions";
 import { formatFullDay } from "@/lib/dates";
 import { useWeather } from "@/lib/use-weather";
 import { rainShort } from "@/lib/weather/rain-text";
+import { sourceLinkText } from "@/data/place-summary";
 import { KindLabel } from "./kinds";
 import { naverRouteUrl } from "./naver-route";
 import { PlaceGallery } from "./PlacePhotos";
@@ -165,7 +166,7 @@ export function PlaceDetail({ place, km, onClose, variant, onFitCourse, onBig }:
         <PlaceInfoList place={place} />
         {slug && <A className="pl-panel-link" href={`/places/${slug}/${place.id}/`}>이 코스 쪽 따로 열기<IconArrowRight size={15} /></A>}
         {slug && <A className="pl-panel-link" href={`/places/${slug}/#${place.id}`}>{place.sido} 장소 모두 보기<IconArrowRight size={15} /></A>}
-        {place.sourceUrl && <p className="pl-note"><A href={place.sourceUrl}>관리 기관 안내<IconExternal size={13} /></A></p>}
+        {place.sourceUrl && <p className="pl-note"><A href={place.sourceUrl}>{sourceLinkText(place.sourceUrl)}<IconExternal size={13} /></A></p>}
       </div>
       <div className="pl-panel-actions">
         <OverlayButton overlay="phone" className="ui-btn ui-btn--primary ui-btn--block"><IconPhone size={18} />휴대폰으로 보내기</OverlayButton>

@@ -61,3 +61,8 @@ export const LENGTH_FILTERS = [
   { id: "long", label: "5km 이상", test: (km: number) => km > 5 },
 ] as const;
 export type LengthFilterId = (typeof LENGTH_FILTERS)[number]["id"];
+
+/** 고른 코스 칸의 출처 링크 이름: 공공데이터포털(TourAPI 자료 쪽)이면 그 이름, 아니면 관리 기관 안내. */
+export function sourceLinkText(url: string): string {
+  return /(^|\.)data\.go\.kr\//.test(url.replace(/^https?:\/\//, "")) ? "한국관광공사 자료(공공데이터포털)" : "관리 기관 안내";
+}

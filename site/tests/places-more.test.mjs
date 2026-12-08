@@ -1,4 +1,4 @@
-// 장소 더 찾기 96곳(MASTER_PLAN §15-17, robom-site-work/places-more): 자료 모양과 장소 카드의 코스 길이·차 조심 줄(§54 카드 한 틀), 철 따라 실내.
+// 장소 더 찾기 96곳(MASTER_PLAN §15-17, robom-site-work/places-more) + §54 204곳(robom-site-work/courses-more): 자료 모양과 장소 카드의 코스 길이·차 조심 줄(§54 카드 한 틀), 철 따라 실내.
 // 먼저 `npm run build` 가 돌아 있어야 한다(`npm test` 가 빌드를 함께 돌린다).
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -23,12 +23,13 @@ const byId = new Map(places.map((place) => [place.id, place]));
 const SHARED_ROAD = ["taejongdae-loop-road", "gobok-nature-park", "hwangnyeongsan"];
 const todayKr = new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10);
 
-test("장소 자료: 기존 162곳 + 새 96곳 = 258곳, 목포 보조경기장은 뺌, 새 곳은 공식 출처와 확인 날짜", () => {
-  assert.equal(count, 258);
-  assert.equal(places.length, 258);
+test("장소 자료: 기존 162곳 + 새 96곳 + §54 새 204곳(서울 83 · 다른 지역 121) = 462곳, 목포 보조경기장은 뺌, 새 곳은 공식 출처와 확인 날짜", () => {
+  assert.equal(count, 462);
+  assert.equal(places.length, 462);
+  assert.ok(places.filter((place) => place.sido === "서울").length >= 100, "서울 100곳 넘게(§54)");
   assert.ok(!byId.has("mokpo-stadium-sub-track"), "목포 보조경기장(공식 페이지 404) 뺌");
   const checked = places.filter((place) => place.checkedAt);
-  assert.equal(checked.length, 96);
+  assert.equal(checked.length, 96 + 204);
   for (const place of checked) {
     assert.match(place.sourceUrl, /^https?:\/\//, `${place.id}: 공식 출처`);
     assert.match(place.checkedAt, /^\d{4}-\d{2}-\d{2}$/, `${place.id}: 확인 날짜`);

@@ -148,6 +148,9 @@ export default async function PlacesRegionPage({ params }: Params) {
         </section>
       )}
 
+      {/* 사진 저작권 표시(사진마다 아래 한 줄 + 모아 보기)는 그 자리에 작게 남긴다(§54). */}
+      <p className="pl-note pl-r-photos"><A href="/places/photo-credits/">사진 출처 모아 보기</A></p>
+
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData(sido, places)).replace(/</g, "\\u003c") }} />
     </AppShell>
   );

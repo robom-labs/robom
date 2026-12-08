@@ -82,7 +82,7 @@ try {
     await context.close();
   }
 
-  // ── 장소 사진(§15-21): 258곳 모두 같은 모양 — 목록 왼쪽 작은 사진, 고른 장소 칸의 큰 사진 1/n·화살표·작은 사진 줄, 출처 한 줄, 네이버 지도 사진·리뷰 버튼 ──
+  // ── 장소 사진(§15-21): 모든 곳 같은 모양 — 목록 왼쪽 작은 사진, 고른 장소 칸의 큰 사진 1/n·화살표·작은 사진 줄, 출처 한 줄, 네이버 지도 사진·리뷰 버튼 ──
   {
     const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: "reduce" });
     await stubWeather(context);
