@@ -59,6 +59,7 @@
 
 /* 러닝 코스 한 곳 */
 .cx-place-meta { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.cx-place-meta > * { text-wrap: pretty; } /* 줄 바뀌는 칸(요금 등)에서 마지막 줄 한 낱말 막기: 예천 "…(30인 이상 단체 1인 50원)" @360 fitcheck orphan */
 .cx-place { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 20px; align-items: start; }
 .cx-place-main, .cx-place-side { display: grid; gap: 12px; min-width: 0; }
 .cx-place-map { height: 380px; }
