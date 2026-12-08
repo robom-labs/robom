@@ -148,6 +148,7 @@ export function PlacesBrowser() {
   const [mapState, setMapState] = useState<MapViewState | null>(null);
   const [moved, setMoved] = useState(false);
   const lastView = useRef<MapViewState | null>(null);
+  const touched = useRef(false);
   const expectMove = useRef(true);
   // 주소의 ?c=&z=: 들어올 때 한 번 읽는다(공유한 지도 자리 → 그 지역으로 찾기).
   const [initialSearch] = useState(() => (typeof window === "undefined" ? "" : window.location.search));
@@ -297,9 +298,12 @@ export function PlacesBrowser() {
       return;
     }
     if (expectMove.current || !lastView.current) {
+      // 처음 멈춤이라도 그사이 사람이 지도를 만졌으면(자리 알림보다 손이 빨랐으면) 사람이 옮긴 것.
+      const byHand = !expectMove.current && touched.current;
       expectMove.current = false;
+      touched.current = false;
       lastView.current = next;
-      setMoved(false);
+      setMoved(byHand);
       return;
     }
     if (movedFrom(lastView.current, next)) setMoved(true);
@@ -308,7 +312,9 @@ export function PlacesBrowser() {
   // 사람이 지도를 만지면(끌기·휠·지도 글쇠) 그다음 멈춤은 사람이 옮긴 것: 지도가 스스로 옮겨 간 뒤 멈추기 전에 바로 만져도 "다시 찾기"가 나온다.
   const userMoves = useCallback(() => {
     expectMove.current = false;
-    if (!lastView.current && mapState) lastView.current = mapState;
+    if (lastView.current) return;
+    if (mapState) lastView.current = mapState;
+    else touched.current = true;
   }, [mapState]);
   const userKeys = useCallback((event: React.KeyboardEvent) => {
     if (/^(Arrow|\+|-|=|PageUp|PageDown)/.test(event.key)) userMoves();
