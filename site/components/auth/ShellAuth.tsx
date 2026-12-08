@@ -38,7 +38,7 @@ export function PreviewBand() {
       {available ? (
         <><span>로그인하면 내 자료로</span><A href="/login/">시작하기</A></>
       ) : (
-        <><span>새 앱 출시 뒤 내 기록으로 전환</span><AppLink>앱 받기</AppLink></>
+        <><span>예시 러너의 화면 · 앱에서 달리면 내 기록으로</span><AppLink>앱 받기</AppLink></>
       )}
     </div>
   );

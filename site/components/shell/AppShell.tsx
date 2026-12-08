@@ -17,6 +17,7 @@ import { NAV_ALL, NAV_GROUPS, NAV_TABS, type NavItem, type NavKey } from "./nav"
 import { NotifyBell } from "./NotifyBell";
 import { OverlayButton, ShortcutHint } from "./OverlayButton";
 import { PreviewBanner } from "./PreviewBanner";
+import { LocateNotice } from "../region/LocateChip";
 import { RegionPill } from "./RegionPill";
 import { ShellOverlays } from "./ShellOverlays";
 
@@ -37,10 +38,11 @@ export function LegalFooter({ className = "sh-foot" }: { className?: string }) {
       <A href="/guide/what-to-wear/">기온별 러닝 복장</A>
       <A href="/terms/">이용약관</A>
       <A href="/privacy/">개인정보 처리방침</A>
+      <A href="/terms/location/">위치기반서비스 이용약관</A>
       <A href="/refund/">환불 안내</A>
       <A href="/help/">고객센터</A>
       <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
-      <span className="sh-foot-meta" data-nosnippet data-build-sha={SITE_BUILD_SHA}>© 2026 로봄 · 웹 v{SITE_VERSION} · build {SITE_BUILD_SHA.slice(0, 7)}</span>
+      <span className="sh-foot-meta" data-nosnippet data-build-sha={SITE_BUILD_SHA}>날씨 자료: 기상청 · © 2026 로봄 · 웹 v{SITE_VERSION} · build {SITE_BUILD_SHA.slice(0, 7)}</span>
     </footer>
   );
 }
@@ -100,6 +102,7 @@ export function AppShell({ active, children, preview = false, bleed = false }: {
         })}
       </nav>
       <ShellOverlays active={active} />
+      <LocateNotice />
     </div>
   );
 }

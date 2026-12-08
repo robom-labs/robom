@@ -19,5 +19,6 @@ export const NAV_ALL: readonly NavItem[] = NAV_GROUPS.flatMap((group) => group.i
 export const NAV_MAIN: readonly NavItem[] = NAV_GROUPS.slice(0, 2).flatMap((group) => group.items);
 export const NAV_SUB: readonly NavItem[] = NAV_GROUPS[2].items;
 
-/** 휴대폰 아래 탭 5개(앱과 같은 순서: 오늘·대회·[훈련 = 가운데 솟은 버튼]·플랜·모임). 나머지는 윗줄 메뉴 버튼의 시트에 둔다. */
-export const NAV_TABS: readonly NavKey[] = ["today", "races", "train", "plan", "meet"];
+/** 휴대폰 아래 탭 5개(REVISION §51, 러너의 하루 순서): 오늘(뛰기 전) · 플랜(이번 주) · [훈련 = 가운데 솟은 버튼] · 기록(뛴 뒤) · 대회.
+ *  모임·러닝 코스·내 정보 등은 윗줄 메뉴 버튼의 시트에 둔다. */
+export const NAV_TABS: readonly NavKey[] = ["today", "plan", "train", "log", "races"];

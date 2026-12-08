@@ -44,10 +44,10 @@ test("개인정보 처리방침: 가입·탈퇴 15분·만 14세·모임 만 19�
   for (const text of [
     "카카오", "네이버", "Google", `보통 ${LEGAL_NUMBERS.deleteMinutes}분 안`, `만 ${LEGAL_NUMBERS.signupAge}세 미만은 가입 불가`,
     `만 ${LEGAL_NUMBERS.meetAge}세 이상만`, "자동으로 가려짐", `${LEGAL_NUMBERS.maskedOriginalDays}일 뒤 자동 삭제`, "운영자만",
-    "기상청 단기예보", "네이버 지도", "Supabase", "국외 이전", "robom-auth", "기기 위치 안 씀", "사람이 판단", `판 ${LEGAL_VERSION}`,
+    "기상청 단기예보", "네이버 지도", "Supabase", "국외 이전", "robom-auth", "위치(좌표)는 서버로 보내거나 저장·기록하지 않음", "현재 위치 쓰지 않기", "사람이 판단", `판 ${LEGAL_VERSION}`,
     'href="/terms/location/"',
   ]) assert.ok(html.includes(text), `privacy: ${text}`);
-  for (const old of ["회원가입, 로그인, 결제, 위치 추적, 광고 추적 기능이 없습니다", "sb-…-auth-token", "Open-Meteo에 직접"]) assert.ok(!html.includes(old), `privacy 옛 말: ${old}`);
+  for (const old of ["기기 위치 안 씀", "회원가입, 로그인, 결제, 위치 추적, 광고 추적 기능이 없습니다", "sb-…-auth-token", "Open-Meteo에 직접"]) assert.ok(!html.includes(old), `privacy 옛 말: ${old}`);
   // 변호사 검토 메모는 화면에 나오지 않는다(초안에만).
   for (const section of PRIVACY.sections) for (const line of section.review ?? []) assert.ok(!html.includes(line), `review 메모 노출: ${line.slice(0, 20)}`);
 });
@@ -65,13 +65,14 @@ test("이용약관: 1:1 없음 · 3명 · 러닝 온도 · 방장 · 제재 사�
   for (const section of TERMS.sections) for (const line of section.review ?? []) assert.ok(!html.includes(line), `review 메모 노출: ${line.slice(0, 20)}`);
 });
 
-test("위치기반서비스 이용약관: 새 주소, 웹은 위치 안 씀, 앱 첫 기록 때 따로 동의, 검색 허용", async () => {
+test("위치기반서비스 이용약관: 새 주소, 웹 현재 위치는 브라우저 안에서만, 앱 첫 기록 때 따로 동의, 검색 허용", async () => {
   const response = await render("/terms/location/");
   assert.equal(response.status, 200);
   const raw = await response.text();
   const html = visible(raw);
   assert.match(html, /<h1[^>]*>위치기반서비스 이용약관<\/h1>/);
-  for (const text of ["웹(robom.kr)은 기기 위치를 쓰지 않음", "웹 가입에서 받지 않고", "따로 한 줄로 동의", "제공하지 않음", "6개월", "일시 중지"]) assert.ok(html.includes(text), `location: ${text}`);
+  for (const text of ["웹(robom.kr)의 현재 위치", "좌표는 서버로 보내거나 저장·기록하지 않음", "2026년 12월 8일 시작", "웹 가입에서 받지 않고", "따로 한 줄로 동의", "제공하지 않음", "6개월", "일시 중지"]) assert.ok(html.includes(text), `location: ${text}`);
+  assert.ok(!html.includes("기기 위치를 쓰지 않음"), "location: 옛 말(웹은 위치 안 씀) 없음");
   assert.match(raw, /<link rel="canonical" href="https:\/\/robom\.kr\/terms\/location\/"/);
   const { sitemapRoutes, prerenderRoutes } = await import("../scripts/site-routes.mjs");
   // 위치 약관은 열리지만 검색으로 찾을 쪽이 아니라 사이트맵에서는 뺀다(SEO_PLAN 4-6). 이용약관·개인정보 처리방침은 사이트맵에 있다.

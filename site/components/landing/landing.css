@@ -432,3 +432,134 @@
 .ld-score[data-state="pick"] .rg-pick { margin-top: auto; margin-bottom: auto; }
 /* 다가오는 대회 아래 모아 보기 길(SEO_PLAN 5-6) */
 .ld-race-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
+
+/* ══ 12/8 새 첫 화면(REVISION §47): 왼쪽 = 소개 + 넘기는 소개판 · 오른쪽 = 시작하기 + 앱 받기 ══ */
+.ld-top { background: radial-gradient(900px 520px at 0% 100%, #ffe9df 0%, transparent 62%), radial-gradient(700px 420px at 100% 0%, #fff1e9 0%, transparent 60%); }
+.ld-top-in { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 28px; align-items: start; max-width: 1320px; margin: 0 auto; padding: 24px 36px 40px; }
+.ld-main { display: grid; gap: 18px; min-width: 0; }
+.ld-intro { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 12px 32px; }
+.ld-intro h1 { font-size: 44px; letter-spacing: -.05em; line-height: 1.16; white-space: nowrap; }
+.ld-intro h1 em { color: var(--coral); }
+.ld-intro .ld-hero-lead { margin: 0; font-size: 16.5px; font-weight: 700; color: var(--navy); line-height: 1.5; text-wrap: pretty; }
+.ld-intro .ld-hero-points { gap: 6px; margin-top: 10px; font-size: 14.5px; }
+.ld-intro .ld-hero-points li { align-items: flex-start; }
+.ld-intro .ld-hero-points svg { margin-top: 1px; }
+.ld-intro-r { min-width: 0; padding-bottom: 4px; }
+
+/* 넘기는 소개판 */
+.ld-slider { min-width: 0; padding: 14px 18px 20px; border-radius: 30px; background: #fff; box-shadow: 0 1px 2px rgba(29, 48, 71, .05), 0 18px 44px rgba(29, 48, 71, .1); }
+.ld-sl-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; padding-bottom: 12px; border-bottom: 1px solid var(--line-soft); }
+.ld-sl-tabs { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.ld-sl-tab { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 14px 0 8px; border-radius: 999px; background: #f6f1ec; color: var(--sub); font-size: 14.5px; font-weight: 800; white-space: nowrap; cursor: pointer; }
+.ld-sl-tab b { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #fff; color: var(--navy); font-size: 15px; }
+.ld-sl-tab:hover { background: #efe8e2; color: var(--navy); }
+.ld-sl-tab[aria-selected="true"] { background: var(--navy); color: #fff; }
+.ld-sl-tab[aria-selected="true"] b { background: var(--coral); color: #fff; }
+.ld-sl-tab:focus-visible, .ld-sl-arrow:focus-visible { outline: 2px solid var(--coral); outline-offset: 2px; }
+.ld-sl-arrows { display: flex; align-items: center; gap: 8px; }
+.ld-sl-count { margin-right: 4px; color: var(--sub); font-size: 14px; font-weight: 700; }
+.ld-sl-arrow { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); color: var(--navy); cursor: pointer; }
+.ld-sl-arrow:hover { background: var(--navy); color: #fff; box-shadow: none; }
+.ld-sl-panel { display: grid; grid-template-columns: minmax(0, 290px) minmax(0, 1fr); gap: 28px; align-items: center; padding-top: 18px; }
+.ld-sl-panel[hidden] { display: none; }
+.ld-sl-copy { min-width: 0; padding-left: 6px; }
+.ld-sl-copy h3 { margin-top: 12px; font-size: 28px; letter-spacing: -.045em; line-height: 1.25; text-wrap: balance; }
+.ld-sl-copy .ld-feature-body { margin-top: 12px; font-size: 15px; line-height: 1.65; }
+.ld-sl-copy ul { display: grid; gap: 8px; margin-top: 16px; font-size: 14.5px; font-weight: 700; }
+.ld-sl-copy li { display: flex; align-items: center; gap: 10px; }
+.ld-sl-copy li svg { flex: none; width: 22px; height: 22px; padding: 4px; border-radius: 50%; background: var(--coral-tint); color: var(--coral-ink); }
+.ld-sl-art { min-width: 0; }
+.ld-sl-art .ld-art { padding: 20px; border-radius: 24px; }
+.ld-sl-art .ld-art--map { height: 400px; padding: 0; }
+.ld-map-wait { width: 100%; height: 100%; background: #dcebf7; }
+.ld-sl-art .ld-score { box-shadow: 0 1px 2px rgba(29, 48, 71, .06), 0 14px 32px rgba(29, 48, 71, .14); }
+.ld-cal-list small em { margin-left: 8px; padding: 1px 7px; border-radius: 999px; background: #f1ece7; color: var(--sub); font-size: 12px; font-style: normal; font-weight: 900; white-space: nowrap; }
+.ld-cal-list small em[data-state="open"] { background: var(--green-tint); color: var(--green-ink); }
+
+/* 오른쪽: 시작하기 + 앱 받기 */
+.ld-side { position: sticky; top: calc(var(--top-h) + 16px); display: grid; gap: 14px; min-width: 0; }
+.ld-start .lgi-card { width: 100%; padding: 24px 24px 16px; border-radius: 26px; background: #fff; box-shadow: var(--shadow-lift); }
+.ld-start .lgi-card h2 { font-size: 24px; letter-spacing: -.04em; }
+.ld-start .au-sso { margin-top: 16px; gap: 8px; }
+.ld-start .au-btn { min-height: 52px; font-size: 15.5px; }
+.ld-start .au-foot { margin-top: 12px; }
+.ld-start .lgi-legal { display: flex; justify-content: center; gap: 4px 22px; flex-wrap: wrap; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line-soft); }
+.ld-start .lgi-legal a { display: inline-flex; align-items: center; min-height: 40px; color: var(--sub); font-size: 13px; font-weight: 700; }
+.ld-start .lgi-legal a:hover { color: var(--navy); text-decoration: underline; text-underline-offset: 3px; }
+.ld-get { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px 14px; padding: 18px 18px 18px 20px; border-radius: 26px; background: linear-gradient(140deg, #1a2f4a, var(--dark-2)); color: #fff; }
+.ld-get h2 { font-size: 18px; letter-spacing: -.03em; }
+.ld-get-copy p { margin-top: 4px; color: var(--dark-sub); font-size: 13px; font-weight: 700; }
+.ld-get-play { width: 100%; margin-top: 12px; padding: 0 12px; font-size: 14.5px; white-space: nowrap; }
+.ld-get-qr { display: grid; justify-items: center; gap: 6px; margin: 0; padding: 8px 8px 6px; border-radius: 16px; background: #fff; color: var(--navy); }
+.ld-get-qr img { display: block; width: 92px; height: 92px; }
+.ld-get-qr figcaption { max-width: 92px; font-size: 12px; font-weight: 900; line-height: 1.3; text-align: center; }
+
+/* 조금 내리면: 안내 띠 */
+.ld-guide { background: #fbf7f3; border-top: 1px solid var(--line-soft); }
+.ld-guide-in { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.6fr); gap: 16px; max-width: 1320px; margin: 0 auto; padding: 36px 36px 44px; }
+.ld-gcard { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 20px 20px 16px; border-radius: 22px; background: #fff; box-shadow: var(--shadow); }
+.ld-gcard h3 { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 17px; letter-spacing: -.03em; }
+.ld-gcard h3 svg { color: var(--coral); }
+.ld-gcard > p { color: var(--sub); font-size: 13.5px; font-weight: 600; line-height: 1.5; }
+.ld-gcard ul { display: grid; gap: 2px; margin-top: auto; }
+.ld-gcard ul a { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; color: var(--navy); font-size: 14.5px; font-weight: 800; overflow-wrap: anywhere; }
+.ld-gcard ul a:hover { color: var(--coral-ink); text-decoration: underline; text-underline-offset: 3px; }
+.ld-glinks { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; margin-top: 0 !important; }
+.ld-gcard .ld-race-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.ld-gcard .ld-more { align-self: flex-start; min-height: 40px; font-size: 14px; }
+
+@media (max-width: 1279px) {
+  .ld-top-in { grid-template-columns: minmax(0, 1fr) 320px; gap: 22px; padding: 20px 24px 32px; }
+  .ld-intro { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .ld-sl-panel { grid-template-columns: minmax(0, 250px) minmax(0, 1fr); gap: 20px; }
+  .ld-guide-in { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 28px 24px 36px; }
+  .ld-gcard--wide { grid-column: 1 / -1; }
+  .ld-glinks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 1023px) {
+  .ld-top-in { grid-template-columns: minmax(0, 1fr); }
+  .ld-side { position: static; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; order: -1; }
+  .ld-main { order: 0; }
+  .ld-top-in > .ld-main { display: contents; }
+  .ld-intro { order: -2; }
+  .ld-sl-panel { grid-template-columns: minmax(0, 1fr); }
+  .ld-guide-in { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+  .ld-top-in { gap: 16px; padding: 16px 16px 28px; }
+  .ld-intro h1 { font-size: 32px; white-space: normal; }
+  .ld-side { grid-template-columns: minmax(0, 1fr); }
+  .ld-get { grid-template-columns: minmax(0, 1fr); }
+  .ld-get-qr { display: none; }
+  .ld-get-play { min-height: 52px; font-size: 16px; }
+  .ld-slider { padding: 10px 10px 16px; border-radius: 24px; }
+  .ld-sl-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .ld-sl-tab span { display: none; }
+  .ld-sl-tab[aria-selected="true"] span { display: inline; }
+  .ld-sl-tab { min-height: 48px; padding: 0 12px 0 10px; }
+  .ld-sl-arrow { width: 48px; height: 48px; }
+  .ld-sl-count { display: none; }
+  .ld-sl-copy h3 { font-size: 23px; }
+  .ld-sl-art .ld-art { padding: 12px; }
+  .ld-sl-art .ld-art--map { height: 320px; padding: 0; }
+  .ld-guide-in { grid-template-columns: minmax(0, 1fr); padding: 24px 16px 32px; }
+  .ld-glinks { grid-template-columns: minmax(0, 1fr); }
+  .ld-gcard ul a { min-height: 48px; }
+}
+
+/* 점수 카드 고침(§47): 밤·비 하늘에서 달·빗줄기가 비 한 줄 글자를 가리지 않게 바탕을 진하게, 달은 오른쪽 아래로 */
+.ld-score[data-sky="night"] .ld-sc-rain, .ld-score[data-sky="rain"] .ld-sc-rain { background: var(--pn); }
+.ld-score[data-sky="night"] .sky-sun { left: auto; right: 4%; top: 128px; width: 96px; height: 96px; }
+/* 소개판 안 점수 카드는 첫 화면 900px 안에 들게 줄인다: 현재 위치는 동그란 버튼 하나, 게이지 작게 */
+.ld-sc-head .ld-loc { flex-wrap: nowrap; }
+.ld-sc-head .ld-loc .loc-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ld-sc-head .ld-loc .loc-on { width: 44px; padding: 0; justify-content: center; }
+.ld-sc-head .ld-loc .loc-say { display: none; }
+.ld-sc-head .ld-loc .loc-off { width: 32px; min-height: 44px; padding: 0; justify-content: center; text-decoration: none; font-size: 20px; }
+.ld-sc-head .ld-loc .loc-x { display: inline; }
+.ld-sc-head .ld-region { margin-left: auto; }
+.ld-sl-art .ld-score { gap: 8px; padding: 16px 18px 12px; }
+.ld-sl-art .ld-sc-now .sky-gauge { width: min(232px, 100%); }
+.ld-sl-art .ld-sc-wear { margin-top: 8px; padding-top: 8px; }
+.ld-score[data-sky="night"] .loc-chip .loc-off, .ld-score[data-sky="rain"] .loc-chip .loc-off, .ld-score[data-sky="night"] .loc-say, .ld-score[data-sky="rain"] .loc-say { color: #dfe7f2; }
+.ld-sl-tab { color: #44546a; }

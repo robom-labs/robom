@@ -104,42 +104,63 @@ try {
     await open(page, "/");
     assert.equal(await page.locator("h1").innerText().then((text) => text.replace(/\s+/g, " ")), "달리는 모든 날의 러닝 코치, 로봄", `${width}: 첫 화면 제목`);
     assert.equal(await noOverflow(page), true, `${width}: 첫 화면 가로 스크롤`);
-    const storeButton = page.locator(".ld-hero-actions a").first();
+    // §47 새 첫 화면: 윗줄은 로고만, 첫 화면 안에 로그인·가입 카드와 Play 버튼, 넘기는 소개판 1~5, 조금 내리면 안내 띠.
+    assert.equal(await page.locator(".pub-links, .pub-get, .pub-menu, .pub-login").count(), 0, `${width}: 첫 화면 윗줄은 로고만(메뉴·앱 받기 없음)`);
+    const storeButton = page.locator(".ld-get a.ld-get-play");
     assert.equal(await storeButton.getAttribute("href"), "https://play.google.com/store/apps/details?id=kr.robom.runningbom", `${width}: 스토어 주소`);
     const storeBox = await storeButton.boundingBox();
-    assert.ok(storeBox && storeBox.height >= 48 && storeBox.y < Math.max(height, 620), `${width}: 스토어 버튼이 첫 화면 안에 있고 48px 이상`);
-    // §1-3: 처음 온 사람은 서울이 아니라 "전국" + 동네 고르기(지방 예시 먼저). 고르면 그 동네 예보로 숫자를 채운다.
-    await page.waitForFunction(() => document.querySelector(".ld-score")?.getAttribute("data-state") === "pick");
-    const picks = await page.locator(".ld-score .rg-pick-chip").allInnerTexts();
-    assert.equal(picks[0], "부산 해운대구", `${width}: 동네 고르기 첫 예시는 지방`);
-    assert.ok(!picks.includes("서울 마포구"), `${width}: 서울 기본값 없음`);
-    // 키보드로 고른다(뒤의 키보드 focus 테두리 검사가 마우스 클릭 뒤 상태에 흔들리지 않게).
-    await page.locator(".ld-score .rg-pick-chip", { hasText: "부산 해운대구" }).focus();
-    await page.keyboard.press("Enter");
-    // 24판: 히어로 오른쪽이 진짜 동네 점수 카드(게이지 + 24시간 띠)이고, 다가오는 대회가 기능 소개보다 위다.
-    await page.waitForFunction(() => /^\d+$/.test(document.querySelector(".ld-hero .ld-score .sky-gin .num")?.textContent ?? ""));
-    assert.equal(await page.locator(".ld-hero .ld-score .sky-band .srow i").count(), 24, `${width}: 시간별 점수 칸 24개`);
-    assert.equal(await page.locator(".ld-hero .ld-score .sky-band .rrow i").count(), 24, `${width}: 시간별 비 막대 24개`);
-    assert.ok(await page.evaluate(() => { const y = (sel) => document.querySelector(sel).getBoundingClientRect().top; return y("#races-title") < y("#features-title"); }), `${width}: 대회가 기능 위`);
-    assert.equal(await page.locator(".ld-races .rcard").count(), 6, `${width}: 다가오는 대회 6개`);
-    assert.equal(await page.locator(".ld-feature").count(), 5, `${width}: 기능 5가지`);
+    assert.ok(storeBox && storeBox.height >= 48, `${width}: 스토어 버튼 48px 이상`);
+    if (!phone) assert.ok(storeBox.y + storeBox.height <= height, `${width}: 스토어 버튼이 첫 화면 안`);
+    if (!phone) assert.equal(await page.locator(".ld-get-qr img").isVisible(), true, `${width}: QR 코드 보임`);
+    const startCard = page.locator(".ld-start .lgi-card");
+    assert.equal(await startCard.count(), 1, `${width}: 로그인·가입 카드`);
+    const startBox = await startCard.boundingBox();
+    assert.ok(startBox && startBox.y < height, `${width}: 로그인·가입 카드가 첫 화면에서 보임`);
+    assert.equal(await page.locator(".ld-start h2").count(), 1, `${width}: 카드 제목은 h2(제목 h1 하나)`);
+    assert.equal(await page.locator("h1").count(), 1, `${width}: h1 하나`);
+    assert.equal((await page.locator("main").innerText()).includes("둘러보기"), false, `${width}: 웹에서 둘러보기 없음`);
+    assert.doesNotMatch(await page.locator("body").innerText(), /새 앱 준비 중|애플워치|Apple Watch|새 로봄 앱은 언제/, `${width}: 출시 전 문구·애플워치 없음`);
+    // §47: 처음 온 사람(아직 "전국")에게도 빈 고르기 대신 바로 서울 점수. 기본값은 저장하지 않는다.
+    await page.waitForFunction(() => /^\d+$/.test(document.querySelector(".ld-score .sky-gin .num")?.textContent ?? ""));
+    assert.equal(await page.locator(".ld-score").getAttribute("data-default"), "true", `${width}: 처음 온 사람은 기본 동네`);
+    assert.equal(await page.locator(".ld-region select").inputValue(), "서울 마포구", `${width}: 기본 동네 서울 마포구`);
+    assert.equal(await page.evaluate(() => localStorage.getItem("robom:region:v1")), null, `${width}: 기본 동네는 저장하지 않음`);
+    const quick = await page.locator(".ld-region option").allInnerTexts();
+    for (const name of ["서울 마포구", "경기 수원시", "인천 연수구", "부산 해운대구"]) assert.ok(quick.includes(name), `${width}: 동네 고르기에 ${name}`);
+    // 한 번에 바뀐다(첫 선택이 먹지 않던 문제).
+    await page.locator(".ld-region select").selectOption("부산 해운대구");
+    await page.waitForFunction(() => document.querySelector(".ld-score .ld-score-line")?.textContent?.includes("부산 해운대구"));
+    assert.equal(await page.evaluate(() => localStorage.getItem("robom:region:v1")), "부산 해운대구", `${width}: 고른 동네는 저장`);
+    await page.waitForFunction(() => /^\d+$/.test(document.querySelector(".ld-score .sky-gin .num")?.textContent ?? ""));
+    assert.equal(await page.locator(".ld-score .sky-band .srow i").count(), 24, `${width}: 시간별 점수 칸 24개`);
+    assert.equal(await page.locator(".ld-score .sky-band .rrow, .ld-score .sky-band .prow, .ld-score .sky-band .mrow").count(), 0, `${width}: 소개 카드 띠는 숫자 줄 없이 간단히`);
+    assert.equal(await page.locator(".ld-score .sky-rain-runs").count(), 1, `${width}: 비 오는 때 한 줄`);
+    // 시험 브라우저는 위치를 허락하지 않는다 → 서울 그대로, "현재 위치로 보기" 버튼이 남는다(§47·§48).
+    await page.waitForFunction(() => document.querySelector(".ld-score .loc-chip .loc-on")?.textContent?.includes("현재 위치로 보기"));
+    // 넘기는 소개판: 번호 탭 5개 + 좌우 버튼, 한 번에 한 장.
+    const slideTabs = page.locator(".ld-sl-tab");
+    assert.equal(await slideTabs.count(), 5, `${width}: 소개판 번호 5개`);
+    assert.equal(await page.locator(".ld-sl-panel:not([hidden])").count(), 1, `${width}: 한 번에 한 장`);
+    for (const arrow of await page.locator(".ld-sl-arrow").all()) { const box = await arrow.boundingBox(); assert.ok(box && box.width >= 44 && box.height >= 44, `${width}: 넘기기 버튼 44px`); }
+    await page.getByRole("button", { name: "다음 소개" }).click();
+    assert.equal(await slideTabs.nth(1).getAttribute("aria-selected"), "true", `${width}: 다음 버튼으로 2번`);
+    await slideTabs.nth(1).focus();
+    await page.keyboard.press("End");
+    assert.equal(await slideTabs.nth(4).getAttribute("aria-selected"), "true", `${width}: 키보드 End 로 5번`);
+    await page.locator(".ld-sl-panel:not([hidden]) .ld-art--map").waitFor();
+    await page.keyboard.press("ArrowRight");
+    assert.equal(await slideTabs.nth(0).getAttribute("aria-selected"), "true", `${width}: 5번 다음은 1번`);
+    // 4번(대회 달력)도 키보드로(뒤의 focus 테두리 검사가 마우스 클릭 뒤 상태에 흔들리지 않게).
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("ArrowLeft");
+    assert.equal(await slideTabs.nth(3).getAttribute("aria-selected"), "true", `${width}: 키보드 ← 로 4번`);
+    const calendar = page.locator(".ld-sl-panel:not([hidden]) .ld-cal-list a");
+    assert.equal(await calendar.count(), 3, `${width}: 대회 달력 3개`);
+    // 조금 내리면 안내 띠: 내 계정·고객센터·프리미엄·로그인 없이 보는 대회·코스 링크.
+    for (const href of ["/me/", "/help/", "/premium/", "/races/", "/places/"]) assert.ok(await page.locator(`.ld-guide a[href^="${href}"]`).count() >= 1, `${width}: 안내 띠 ${href}`);
     assert.equal(await page.locator(oldAppIds.flatMap((id) => [`a[href*="/get/${id}"]`, `a[href*="/privacy/${id}"]`]).join(", ")).count(), 0, `${width}: 첫 화면에 다른 앱 링크 없음`);
-    // 화면 크기별 탐색 구조: 넓으면 윗줄 메뉴 5개, 좁으면 48px 메뉴 버튼.
-    if (width >= 1024) {
-      const links = page.locator(".pub-links a");
-      assert.equal(await links.count(), 5, `${width}: 윗줄 메뉴 수`);
-      for (let index = 0; index < 5; index += 1) { const box = await links.nth(index).boundingBox(); assert.ok(box && box.height >= 40, `${width}: 윗줄 메뉴 ${index + 1} 높이`); }
-    } else {
-      const menuBox = await page.locator(".pub-menu").boundingBox();
-      assert.ok(menuBox && menuBox.width >= 42 && menuBox.height >= 42, `${width}: 메뉴 버튼 터치 영역`);
-      if (phone) assert.ok(menuBox.width >= 48 && menuBox.height >= 48, `${width}: 휴대폰 메뉴 버튼 48px`);
-    }
     await storeButton.focus();
     assert.notEqual(await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle), "none", `${width}: 키보드 focus`);
-    // 자주 묻는 질문은 눌러서 펼친다.
-    const faq = page.locator(".ld-faq details").nth(1);
-    await faq.locator("summary").click();
-    assert.equal(await faq.getAttribute("open"), "", `${width}: 질문 펼치기`);
     if (width === 390 || width === 1440) await axe(page, `첫 화면 ${width}`);
     await page.screenshot({ path: resolve(outputDir, `home-${width}x${height}.png`), fullPage: true });
     const homeVitals = await page.evaluate(() => window.__robomVitals);
@@ -154,6 +175,7 @@ try {
       const tabItems = tabs.locator("a, button");
       assert.equal(await tabItems.count(), 5, `${width}: 아래 탭 5개(가운데 훈련)`);
       assert.equal(await tabItems.nth(2).getAttribute("href"), "/train/", `${width}: 가운데 탭은 훈련`);
+      assert.equal(await tabItems.nth(3).getAttribute("href"), "/log/", `${width}: 뛴 뒤 보는 기록은 아래 탭에(§51)`);
       const menuBox = await page.locator(".sh-menu").boundingBox();
       assert.ok(menuBox && menuBox.width >= 48 && menuBox.height >= 48, `${width}: 윗줄 메뉴 버튼 터치 영역`);
       for (let index = 0; index < 5; index += 1) { const box = await tabItems.nth(index).boundingBox(); assert.ok(box && box.width >= 48 && box.height >= 48, `${width}: 아래 탭 ${index + 1} 터치 영역`); }
@@ -340,13 +362,59 @@ try {
     await page.locator(".sh-menu").click();
     const more = page.locator("dialog[open]");
     assert.equal(await more.locator('a[aria-current="page"]').innerText().then((text) => text.trim()), "러닝 코스", "메뉴에서 지금 쪽 표시");
-    for (const label of ["기록", "러닝 코스", "내 정보", "프리미엄", "고객센터", "설정"]) assert.equal(await more.locator(`a:has-text("${label}")`).count() >= 1, true, `메뉴: ${label}`);
+    for (const label of ["모임", "러닝 코스", "내 정보", "프리미엄", "고객센터", "설정"]) assert.equal(await more.locator(`a:has-text("${label}")`).count() >= 1, true, `메뉴: ${label}`);
     await more.locator(".sh-more-find").click();
     await page.locator("dialog.sh-palette input").waitFor({ state: "visible" });
     await page.keyboard.press("Escape");
     await open(page, "/");
-    await page.locator(".pub-menu").click();
-    assert.equal(await page.locator('dialog[open] a[href="/races/"]').isVisible(), true, "첫 화면 메뉴 시트");
+    assert.equal(await page.locator(".pub-menu").count(), 0, "첫 화면은 메뉴 없이 로고만(§47)");
+    assert.ok(await page.locator('.ld-guide a[href="/races/"], .pub-foot a[href="/races/"]').count() >= 1, "첫 화면에서 대회로 가는 길");
+    await context.close();
+  }
+
+  // ── 현재 위치(§47·§48): 처음 물을 때 한 줄 안내 + 약관 링크, 허락하면 가까운 동네, 좌표·동네는 저장하지 않음, "쓰지 않기" ──
+  {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
+    await stubWeather(context);
+    // 브라우저 위치 창 대신: 시험이 답을 줄 때까지 "묻는 중"으로 둔다.
+    await context.addInitScript(() => {
+      const geo = { getCurrentPosition(ok, fail) { window.__locAsk = { ok, fail }; }, watchPosition() { return 0; }, clearWatch() {} };
+      Object.defineProperty(navigator, "geolocation", { configurable: true, get: () => geo });
+    });
+    const page = await context.newPage();
+    const sent = [];
+    page.on("request", (request) => { if (/35\.16|129\.16/.test(request.url() + (request.postData() ?? ""))) sent.push(request.url()); });
+    await open(page, "/");
+    await page.waitForSelector(".loc-notice");
+    assert.match(await page.locator(".loc-notice").innerText(), /이 브라우저 안에서만 쓰고 저장하거나 보내지 않아요/, "처음 물을 때 한 줄 안내");
+    assert.equal(await page.locator('.loc-notice a[href="/terms/location/"]').count(), 1, "안내에 위치 약관 링크");
+    await page.evaluate(() => window.__locAsk.ok({ coords: { latitude: 35.1631, longitude: 129.1636 } }));
+    await page.waitForFunction(() => document.querySelector(".ld-score-line")?.textContent?.includes("현재 위치 · 부산 해운대구"));
+    assert.equal(await page.locator(".loc-notice").count(), 0, "찾은 뒤 안내 닫힘");
+    assert.equal(await page.locator(".ld-score .loc-here").isVisible(), true, "카드에 현재 위치 표시");
+    assert.equal(await page.evaluate(() => localStorage.getItem("robom:region:v1")), null, "현재 위치 동네는 저장하지 않음");
+    assert.doesNotMatch(await page.evaluate(() => JSON.stringify({ ...localStorage })), /35\.16|129\.16/, "좌표를 브라우저에 남기지 않음");
+    await open(page, "/races/");
+    await page.evaluate(() => window.__locAsk.ok({ coords: { latitude: 35.1631, longitude: 129.1636 } }));
+    await page.waitForFunction(() => document.querySelector(".sh-wx .wx-place")?.textContent === "부산 해운대구");
+    assert.equal(await page.locator(".sh-wx .wx-here").count(), 1, "윗줄 알약에 현재 위치");
+    assert.equal(await page.locator(".loc-notice").count(), 0, "두 번째부터는 안내 없이");
+    await page.locator(".sh-wx").click();
+    await page.locator("dialog[open] .loc-chip .loc-off").click();
+    assert.equal(await page.evaluate(() => localStorage.getItem("robom:loc:v1")), "off", "현재 위치 쓰지 않기 기억");
+    assert.equal(await page.evaluate(() => localStorage.getItem("robom:region:v1")), "부산 해운대구", "보던 동네는 고른 동네로 이어짐");
+    assert.equal(await page.locator(".sh-wx .wx-here").count(), 0, "쓰지 않기 뒤 알약에 현재 위치 없음");
+    await page.keyboard.press("Escape");
+    await open(page, "/");
+    await page.waitForFunction(() => document.querySelector(".ld-score-line")?.textContent?.includes("부산 해운대구 동네 예보"));
+    assert.equal(await page.evaluate(() => window.__locAsk ?? null), null, "쓰지 않기를 고르면 다시 묻지 않음");
+    // 오늘 화면도 같은 날씨 부품(§47·§48 "연장선"): 숫자 줄 없는 띠, 받은 시각 글자 없음, 출처는 바닥글 한 줄.
+    await open(page, "/today/");
+    await page.waitForFunction(() => document.querySelectorAll(".sky-band .srow i").length >= 24);
+    assert.equal(await page.locator(".sky-band .rrow, .sky-band .prow, .sky-band .mrow").count(), 0, "오늘: 띠에 숫자 줄 없음");
+    assert.doesNotMatch(await page.locator("main").innerText(), /받음/, "오늘: 받은 시각 표시 없음");
+    assert.match(await page.locator("footer").last().innerText(), /날씨 자료: 기상청/, "오늘: 바닥글 날씨 출처");
+    assert.deepEqual(sent, [], "좌표를 서버로 보내지 않음");
     await context.close();
   }
 

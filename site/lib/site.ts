@@ -13,6 +13,10 @@ export const PLAY_URL = "https://play.google.com/store/apps/details?id=kr.robom.
 export const INSTALL_URL = `${SITE_ORIGIN}/get/runningbom`;
 export const INSTALL_QR_SRC = "/install/qr/runningbom.svg";
 
+/** 웹 "현재 위치"(REVISION §47·§48). 12/8 피리님 결정으로 켬 — 방침·위치 약관을 같이 고쳤고, 소상공인 특례로
+ *  켠 날부터 1개월 안에 위치기반서비스사업 신고(OPS I3). 끄면 동네는 직접 고르기만 남는다. */
+export const WEB_LOCATE_ENABLED = true;
+
 export const PREMIUM_NAME = "로봄 프리미엄";
 export const REFUND_PROMISE = "결제 후 7일 안 전액 환불";
 
