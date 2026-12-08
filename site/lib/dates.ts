@@ -13,6 +13,51 @@ export function todayInKorea(now: Date = new Date()) {
   return new Date(now.getTime() + 9 * 3_600_000).toISOString().slice(0, 10);
 }
 
+/** 날 번호(dayNumber) → "YYYY-MM-DD". */
+export function isoOfDay(day: number) {
+  return new Date(day * DAY).toISOString().slice(0, 10);
+}
+
+/** 날짜에 n일 더하기. */
+export function addDaysIso(iso: string, n: number) {
+  return isoOfDay(dayNumber(iso) + n);
+}
+
+// ── 달력 주 (모든 화면 공통: 한 주는 일요일 ~ 토요일, REVISION §48 1절) ──
+
+/** 요일 칸 번호: 일 = 0 … 토 = 6 (달력 첫 칸이 일요일). */
+export function sundayIndex(iso: string) {
+  return new Date(dayNumber(iso) * DAY).getUTCDay();
+}
+
+/** 그 날이 든 달력 주의 일요일. */
+export function weekSunday(iso: string) {
+  return isoOfDay(dayNumber(iso) - sundayIndex(iso));
+}
+
+/** 그 날이 든 달력 주의 토요일. */
+export function weekSaturday(iso: string) {
+  return isoOfDay(dayNumber(iso) - sundayIndex(iso) + 6);
+}
+
+/** start 가 든 달력 주를 1주차로 셀 때 iso 는 몇 주차인지(달력 주 기준, 금요일에 시작하면 그 주 금·토가 1주차). */
+export function calendarWeekNumber(start: string, iso: string) {
+  return Math.floor((dayNumber(weekSunday(iso)) - dayNumber(weekSunday(start))) / 7) + 1;
+}
+
+/** 요일 글자(일 = 0 … 토 = 6) — 달력 머리줄 순서. 토요일은 파랑, 일요일은 빨강으로 칠한다(dayTone). */
+export const SUNDAY_FIRST = ["일", "월", "화", "수", "목", "금", "토"] as const;
+
+/** 요일 색 이름: 일요일 "sun"(빨강) · 토요일 "sat"(파랑) · 그 밖 "". */
+export function dayTone(sundayIdx: number): "sun" | "sat" | "" {
+  return sundayIdx === 0 ? "sun" : sundayIdx === 6 ? "sat" : "";
+}
+
+/** 가입·설정에 저장된 요일 번호(월 = 0 … 일 = 6)를 달력 칸 번호(일 = 0 … 토 = 6)로. 저장된 값은 그대로 둔다. */
+export const mondayToSunday = (mondayIdx: number) => (mondayIdx + 1) % 7;
+/** 달력 칸 번호(일 = 0)를 저장 번호(월 = 0)로. */
+export const sundayToMonday = (sundayIdx: number) => (sundayIdx + 6) % 7;
+
 export function daysUntil(iso: string, todayIso: string) {
   return dayNumber(iso) - dayNumber(todayIso);
 }
