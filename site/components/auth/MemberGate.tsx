@@ -19,7 +19,9 @@ import { useMemberView } from "./member";
 import { MemberTodaySlotsContext } from "./member-today-slots";
 
 /** 회원이면 내 자료로 바꾸는 화면. 여기 없는 화면(훈련법·설정)은 원래 내용을 그대로 두고 미리 보기 띠만 사라진다. */
-const SWAP: readonly NavKey[] = ["today", "log", "plan", "me", "meet"];
+const SWAP: readonly NavKey[] = ["today", "log", "plan", "me", "meet", "chat"];
+// 모임·톡방(§55·§56): 메뉴 칸은 둘이지만 같은 진짜 자료(실시간 대화)를 쓴다.
+const MEET_PAGES: readonly NavKey[] = ["meet", "chat"];
 
 type Session = { date: string; day: number; title: string; minutes: number; detail: string };
 function sessionsOf(data: MemberData): Session[] {
@@ -185,7 +187,7 @@ function MemberEmpty({ page, data }: { page: NavKey; data: MemberData }) {
       </>
     );
   }
-  if (page === "meet") {
+  if (MEET_PAGES.includes(page)) {
     return (
       <>
         <PageHeader title="모임" />
@@ -216,14 +218,14 @@ export function MemberGate({ page, children }: { page: NavKey; children: React.R
     return <div key="member" className="mb-view" data-page={page}><MemberTodaySlotsContext.Provider value={memberTodaySlots(view.data)}>{children}</MemberTodaySlotsContext.Provider></div>;
   }
   // 16단계: 서버 값이 있는 빌드의 회원은 모임·톡방을 진짜 자료로(같은 화면, 미리 보기 띠·예시 자료 없음).
-  if (view.status === "member" && page === "meet" && liveDb && view.data.userId) {
+  if (view.status === "member" && MEET_PAGES.includes(page) && liveDb && view.data.userId) {
     return (
       <div key="member-live" className="mb-view mb-live" data-page={page}>
         <LiveMeetProvider db={liveDb} user={{ id: view.data.userId, nickname: view.data.nickname, regionLabel: view.data.regionLabel }}>{children}</LiveMeetProvider>
       </div>
     );
   }
-  if (view.status === "member" && page === "meet" && liveDb === undefined) {
+  if (view.status === "member" && MEET_PAGES.includes(page) && liveDb === undefined) {
     return <div key="member-wait" className="mb-view" data-page={page}><PageHeader title="모임" /><p className="mb-hello" role="status">불러오는 중</p></div>;
   }
   if (view.status === "member" && SWAP.includes(page)) {
