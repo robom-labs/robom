@@ -254,7 +254,7 @@ try {
   // ── 내 동네가 부산 해운대구인 회원(QA 9): 머리줄·정모 열기 장소·추천 톡방이 내 동네 기준 ──
   await withMember(1280, 900, async (page) => {
     await open(page, "/meet/", ".mb-live .mt-l1");
-    assert.match(await page.locator(".ui-head-meta").first().innerText(), /부산 해운대구/, "머리줄 내 동네");
+    assert.match(await page.locator(".mt-where").innerText(), /부산 해운대구\s*기준/, "맨 위 내 위치 줄 = 회원 동네(§55)");
     assert.doesNotMatch(await page.locator(".mt-l1").innerText(), /일요일 새벽 8K/, "마포 정모는 내 동네 칸에 없음");
     await page.getByRole("button", { name: "정모 열기" }).first().click();
     const create = page.locator("dialog[open]", { hasText: "정모 열기" });

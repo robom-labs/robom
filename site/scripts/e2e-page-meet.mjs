@@ -185,8 +185,7 @@ try {
         assert.equal(await page.locator(".mc-chatrow", { hasText: "마포 한강 러너" }).locator(".mc-unread").count(), 0, `${width}: 연 방은 읽음`);
       } else {
         await Promise.all([page.waitForURL(/\/meet\/chat\/room\/\?room=mapo-hangang$/), row.click()]);
-        await page.goBack();
-        await page.locator(".mc-chatrow").first().waitFor();
+        await open(page, "/meet/chat/");
       }
       // 방 찾기: 내 주변(가까운 순) · 검색 · 전국 시·도 칩(행정 순서, 서울 포함).
       await page.locator('.mc-tabs button:has-text("방 찾기")').click();
@@ -213,8 +212,7 @@ try {
       } else {
         await Promise.all([page.waitForURL(/\/meet\/chat\/room\//), crew.locator(".ui-btn--primary").click()]);
         await page.locator(".mc-compose--recruit").waitFor();
-        await page.goto(`${baseUrl}/meet/chat/`);
-        await page.locator(".mc-chatrow").first().waitFor();
+        await open(page, "/meet/chat/");
       }
       await page.locator('.mc-tabs button:has-text("내 톡방")').click();
       assert.match(await page.locator(".mc-chatrow", { hasText: "망원 토요 새벽런" }).innerText(), /모집 중 1\/3명/, `${width}: 목록에 새 방`);
@@ -224,7 +222,8 @@ try {
     });
   }
 
-  // ── 방 창(§55): 공통 틀 없이 꽉 찬 대화, 대화만 안에서 스크롤(마지막 말부터), 입력줄은 화면 안. ──
+  // ── 방 창(§55): 공통 틀 없이 꽉 찬 대화, 화면 전체 스크롤(마지막 말부터) · 머리줄은 위 · 입력줄은 아래에 붙음. ──
+  const atBottom = (page) => page.evaluate(() => { const box = document.scrollingElement; return box.scrollHeight - box.scrollTop - box.clientHeight < 4; });
   for (const [width, height] of [[420, 760], [1440, 1000], [834, 1112], [390, 844], [360, 800]]) {
     await withPage(width, height, async (page) => {
       const room = (id, query = "") => open(page, `/meet/chat/room/?room=${id}${query}`, { ready: ".mc-infobtn" });
@@ -235,11 +234,11 @@ try {
       assert.equal(await page.locator(".sh-side, .sh-tabs, .sh-top").count(), 0, `${width}: 공통 틀 없음`);
       assert.deepEqual(await visiblePrimaries(page), ["보내기"], `${width}: 산호 주 버튼은 보내기 하나`);
       assert.equal(await page.locator(".mc-pin .mt-att").evaluate((el) => getComputedStyle(el).backgroundColor), "rgb(255, 255, 255)", `${width}: 다음 정모 띠 참석은 테두리`);
-      const log = await page.locator(".mc-log").evaluate((el) => ({ oy: getComputedStyle(el).overflowY, gap: el.scrollHeight - el.scrollTop - el.clientHeight }));
-      assert.equal(log.oy, "auto", `${width}: 대화만 스크롤`);
-      assert.ok(log.gap < 4, `${width}: 마지막 말부터(${log.gap})`);
+      assert.ok(await atBottom(page), `${width}: 마지막 말부터`);
+      assert.equal(await page.locator(".mc-chat-head").evaluate((el) => getComputedStyle(el).position), "sticky", `${width}: 머리줄 붙음`);
       const form = await page.locator(".mc-form").boundingBox();
       assert.ok(form.y + form.height <= height + 1, `${width}: 입력줄이 화면 안`);
+      assert.ok((await page.locator(".mc-chat-head").boundingBox()).y >= -1, `${width}: 머리줄이 화면 안`);
       assert.equal(await vis(".mc-info"), false, `${width}: 방 정보는 서랍(닫힘)`);
       if (width === 1440) {
         // 미리 보기 화면 상태는 주소로만(12/7 결정 A): 제재 중이면 입력 막힘, 만 19세 미만이면 잠김.
@@ -271,7 +270,7 @@ try {
       assert.doesNotMatch(await mine.innerText(), /2345|6789/);
       assert.match(await mine.innerText(), /연락처 가림 · 전화번호/);
       assert.match(await page.locator(".mc-warn").innerText(), /연락처는 톡방 안에서만 · 전화번호 가림/);
-      assert.ok(await page.locator(".mc-log").evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight < 4), `${width}: 보낸 뒤 맨 아래`);
+      assert.ok(await atBottom(page), `${width}: 보낸 뒤 맨 아래`);
       // 이메일·오픈채팅 링크도 가린다.
       await input.fill("메일 run.club@example.com 이나 open.kakao.com/o/abc123 으로");
       await input.press("Enter");
@@ -300,7 +299,7 @@ try {
       await cell(0).click();
       assert.equal(await stickers(), 1, `${width}: 한 번 더 = 1개`);
       assert.equal(await page.locator(".mt-picker, .mc-stpick").count(), 0, `${width}: 보내면 판·미리 보기 닫힘`);
-      assert.ok(await page.locator(".mc-log").evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight < 4), `${width}: 이모티콘 보낸 뒤 맨 아래`);
+      assert.ok(await atBottom(page), `${width}: 이모티콘 보낸 뒤 맨 아래`);
       await page.locator(".mc-emo").click();
       await cell(1).dblclick();
       assert.equal(await stickers(), 2, `${width}: 두 번 누르기 = 딱 1개`);
@@ -375,7 +374,8 @@ try {
       const leave = page.locator("dialog.ui-modal[open]");
       assert.match(await leave.locator("h2").innerText(), /마포 한강 러너에서 나갈까요\?/);
       await Promise.all([page.waitForURL(/\/meet\/chat\/$/), leave.locator('.ui-btn--primary:has-text("나가기")').click()]);
-      await page.locator(".mc-chatrow").first().waitFor();
+      // 목록은 미리 그린 HTML(처음 2개)로 먼저 뜨고, 붙은 뒤 이 브라우저에 둔 "들어간 방"으로 바뀐다.
+      await page.waitForFunction(() => document.querySelectorAll(".mc-chatrow").length === 1, null, { timeout: 10_000 });
       assert.equal(await page.locator(".mc-chatrow", { hasText: "마포 한강 러너" }).count(), 0, `${width}: 나간 방`);
       assert.match(await page.locator(".mc-head").innerText(), /톡방 참여 1\/3/);
 

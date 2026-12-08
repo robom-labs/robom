@@ -167,7 +167,6 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
   };
   const addSys = (roomId: string, text: string, leaderNote?: string) => setSent((prev) => ({ ...prev, [roomId]: [...(prev[roomId] ?? []), { k: "sys", id: `sys-${Date.now()}-${Math.random()}`, text, leaderNote }] }));
 
-  const logRef = useRef<HTMLDivElement>(null);
   const seq = useRef(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const infoCloseRef = useRef<HTMLButtonElement>(null);
@@ -192,20 +191,27 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
   // 카톡처럼: 방을 열면 마지막 말부터, 새 말이 오면 맨 아래로. 위를 읽는 중이면 "새 말 ↓" 단추만.
   const itemCount = items.length;
   const roomKey = room?.id ?? "";
-  const toBottom = () => { const box = logRef.current; if (box) box.scrollTop = box.scrollHeight; stickRef.current = true; setNewBelow(false); };
-  useEffect(() => { stickRef.current = true; const box = logRef.current; if (box) box.scrollTop = box.scrollHeight; }, [roomKey]);
+  // 방 창은 화면 전체가 스크롤(머리줄·입력줄은 붙어 있음) → 스크롤 상자는 문서.
+  const scroller = () => (typeof document === "undefined" ? null : (document.scrollingElement as HTMLElement | null));
+  const toBottom = () => { const box = scroller(); if (box) box.scrollTop = box.scrollHeight; stickRef.current = true; setNewBelow(false); };
+  useEffect(() => { if (mode !== "room") return; stickRef.current = true; const box = scroller(); if (box) box.scrollTop = box.scrollHeight; }, [mode, roomKey]);
   useEffect(() => {
-    const box = logRef.current;
-    if (!box || !itemCount) return;
+    const box = scroller();
+    if (mode !== "room" || !box || !itemCount) return;
     if (stickRef.current) box.scrollTop = box.scrollHeight;
     else setNewBelow(true);
-  }, [itemCount]);
-  const onLogScroll = () => {
-    const box = logRef.current;
-    if (!box) return;
-    stickRef.current = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
-    if (stickRef.current && newBelow) setNewBelow(false);
-  };
+  }, [mode, itemCount]);
+  useEffect(() => {
+    if (mode !== "room") return;
+    const onScroll = () => {
+      const box = scroller();
+      if (!box) return;
+      stickRef.current = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+      if (stickRef.current) setNewBelow(false);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [mode]);
   // 예전 주소(/meet/chat/?room=…, 알림 링크)는 그 방 창으로.
   useEffect(() => { if (mode === "list" && roomParam) window.location.replace(roomHref(roomParam)); }, [mode, roomParam]);
   // 목록 창: 따로 뜬 방 창에서 읽고 돌아오면 안 읽은 수·방 목록을 새로.
@@ -380,17 +386,21 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
   const mineRow = ({ item, n }: { item: Room; n: number }) => {
     const next = item.meetId ? findMeetAny(item.meetId) : undefined;
     const last = sent[item.id]?.at(-1);
+    const time = last?.k === "msg" ? last.time : item.last.time;
     return (
       <li key={item.id} className="mc-chatrow">
         <a className="mc-roombtn" href={roomHref(item.id)} onClick={(event) => { event.preventDefault(); openRoom(item.id); }} aria-label={`${item.name} 열기${n > 0 ? ` · 안 읽은 톡 ${n}` : ""}`}>
           <RoomIcon room={item} size={52} />
           <span className="mc-roombtn-t">
-            <span className="mc-roombtn-top"><b>{item.name}</b><span className="mc-roombtn-n">{item.official ? "" : item.members}</span>{(last?.k === "msg" ? last.time : item.last.time) && <small>{last?.k === "msg" ? last.time : item.last.time}</small>}</span>
+            <b className="mc-roombtn-name">{item.name}</b>
             <span className="mc-roombtn-last">{last?.k === "msg" ? `나: ${plain(last.parts)}` : item.last.who ? `${item.last.who}: ${item.last.text}` : item.last.text}</span>
-            <span className="mc-roombtn-meta"><span className="mc-type" data-type={item.type}>{item.type}</span>{item.official && <OfficialBadge />}{item.area}{next && <span className="mc-roombtn-next"><IcCal size={12} />정모 {whenOf(next).big}</span>}</span>
+            <span className="mc-roombtn-meta"><span className="mc-type" data-type={item.type}>{item.type}</span>{item.official && <OfficialBadge />}<span>{item.area}{item.official ? "" : ` · ${item.members}명`}</span>{next && <span className="mc-roombtn-next"><IcCal size={12} />정모 {whenOf(next).big}</span>}</span>
             {(item as MyRoom).recruiting && <span className="mc-recruit">모집 중 {live ? item.members : 1}/{CREW_OPEN_AT}명 · {CREW_RECRUIT_DAYS}일 뒤 자동 닫힘</span>}
           </span>
-          {n > 0 && <span className="mt-badge mc-unread" aria-hidden="true">{n > 99 ? "99+" : n}</span>}
+          <span className="mc-roombtn-side">
+            {time && <small>{time}</small>}
+            {n > 0 && <span className="mt-badge mc-unread" aria-hidden="true">{n > 99 ? "99+" : n}</span>}
+          </span>
         </a>
         <button type="button" className="mc-rowmore" aria-label={`${item.name} 관리`} aria-expanded={rowMenu === item.id} onClick={() => setRowMenu(item.id)}>⋯</button>
       </li>
@@ -597,7 +607,7 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
       {roomClosing && (
         <div className="mc-closing" role="status"><IcLock size={15} /><span><b>방 닫기 예고 · 7일 뒤 {closeDay}</b> · 그때까지 대화 가능</span>{myRole === "방장" && <button type="button" className={buttonClass({ size: "sm" })} onClick={() => { if (live) { void act(() => scheduleRoomClose(live.db, room.id, true), () => "방 닫기 예고 취소"); return; } setClosing((prev) => ({ ...prev, [room.id]: false })); addSys(room.id, "방 닫기 예고 취소"); }}>예고 취소</button>}</div>
       )}
-      <div className="mc-log" ref={logRef} role="log" aria-label={`${room.name} 대화`} tabIndex={0} onScroll={onLogScroll}>
+      <div className="mc-log" role="log" aria-label={`${room.name} 대화`} tabIndex={0}>
         <ol className="mc-list">
           {items.map(renderItem)}
           {live && !joined && <li className="mc-day"><span>들어가면 대화 보임</span></li>}
