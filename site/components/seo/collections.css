@@ -54,8 +54,9 @@
 .cx-wear-card dl { display: grid; gap: 0; }
 .cx-wear-card dl > div { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 8px; padding: 7px 0; border-top: 1px solid var(--line-soft); }
 .cx-wear-card dt { color: var(--sub); font-size: 13px; font-weight: 700; white-space: nowrap; }
-.cx-wear-card dd { color: var(--navy); font-size: 14px; font-weight: 700; line-height: 1.5; text-wrap: pretty; }
-.cx-extra b { color: var(--navy); font-size: 15px; font-weight: 900; }
+.cx-wear-card dd { color: var(--navy); font-size: 14px; font-weight: 700; line-height: 1.5; text-wrap: balance; }
+.cx-extra b { color: var(--navy); font-size: 15px; font-weight: 900; text-wrap: balance; }
+.cx-extra .cx-when { color: var(--navy); text-wrap: balance; }
 .cx-wear-pics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .cx-wear-pics img { display: block; width: 100%; height: auto; border-radius: 14px; background: linear-gradient(180deg, #fbf4ee, #f6ece4); }
 .cx-sit-pics { grid-template-columns: repeat(auto-fill, minmax(min(46%, 132px), 1fr)); gap: 10px; margin-bottom: 14px; }

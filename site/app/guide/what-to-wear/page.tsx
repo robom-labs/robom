@@ -50,7 +50,7 @@ export default function WhatToWearPage() {
           {data.situations.map((sit) => <figure key={sit.id}><img src={sit.pics.w.src} width={sit.pics.w.size[0]} height={sit.pics.w.size[1]} alt={`${sit.when}: ${sit.items.join(", ")}`} loading="lazy" decoding="async" /><figcaption><b>{sit.when.split(" · ")[0]}</b><span>{sit.when.split(" · ").slice(1).join(" · ")}</span></figcaption></figure>)}
         </div>
         <ul className="cx-list cx-extra">
-          {OUTFIT_CONDITIONS.map((item) => <li key={item.id}><b>{item.label} · {item.when}</b><span>{[...item.wear, ...item.carry].join(" · ") || item.tips[0]}{item.wear.length + item.carry.length > 0 && item.tips[0] ? ` — ${item.tips[0]}` : ""}</span></li>)}
+          {OUTFIT_CONDITIONS.map((item) => <li key={item.id}><b>{item.label}</b><span className="cx-when">{item.when}</span><span>{[...item.wear, ...item.carry].join(" · ") || item.tips[0]}{item.wear.length + item.carry.length > 0 && item.tips[0] ? ` — ${item.tips[0]}` : ""}</span></li>)}
         </ul>
       </section>
 
