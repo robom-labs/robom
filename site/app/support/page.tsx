@@ -10,7 +10,7 @@ import "./support.css";
 export const metadata: Metadata = {
   title: "고객 지원",
   description: "로봄 사용 중 궁금한 점, 오류, 틀린 대회 정보, 광고·제휴 문의를 hello.robom@gmail.com 한곳에서 받아요.",
-  alternates: { canonical: "/support" },
+  alternates: { canonical: "/support/" },
 };
 
 export default function SupportPage() {

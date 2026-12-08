@@ -4,7 +4,7 @@ import { AppPrivacyPage } from "../app-privacy";
 export const metadata: Metadata = {
   title: "청약봄 개인정보처리방침",
   description: "청약봄의 관심 공고·알림·발송 기록 기기 저장과 청약홈 공개 API 조회 범위를 설명합니다.",
-  alternates: { canonical: "/privacy/homebom" },
+  alternates: { canonical: "/privacy/homebom/" },
   // 예전 패밀리 앱의 방침: Google Play 등록 정보가 가리켜 주소는 살려 두되 검색에서는 뺀다(SEO_PLAN 5-8).
   robots: { index: false, follow: false },
 };

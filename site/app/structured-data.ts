@@ -6,11 +6,11 @@ const SITE_ORIGIN = "https://robom.kr";
 function softwareApplication(app: FamilyApp) {
   return {
     "@type": "SoftwareApplication",
-    "@id": `${SITE_ORIGIN}${app.installPath}#app`,
+    "@id": `${SITE_ORIGIN}${app.installPath}/#app`,
     name: app.name,
     alternateName: app.englishName,
     description: app.metadataDescription,
-    url: `${SITE_ORIGIN}${app.installPath}`,
+    url: `${SITE_ORIGIN}${app.installPath}/`,
     installUrl: app.googlePlayUrl,
     operatingSystem: "Android",
     applicationCategory: "LifestyleApplication",
@@ -22,10 +22,10 @@ function softwareApplication(app: FamilyApp) {
 
 export function installLandingStructuredData(app: FamilyApp) {
   const breadcrumb = {
-    "@type": "BreadcrumbList", "@id": `${SITE_ORIGIN}${app.installPath}#breadcrumb`,
+    "@type": "BreadcrumbList", "@id": `${SITE_ORIGIN}${app.installPath}/#breadcrumb`,
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "로봄", item: `${SITE_ORIGIN}/` },
-      { "@type": "ListItem", position: 2, name: `${app.name} 설치`, item: `${SITE_ORIGIN}${app.installPath}` },
+      { "@type": "ListItem", position: 2, name: `${app.name} 설치`, item: `${SITE_ORIGIN}${app.installPath}/` },
     ],
   };
   return { "@context": "https://schema.org", "@graph": app.status === "live" ? [breadcrumb, softwareApplication(app)] : [breadcrumb] };

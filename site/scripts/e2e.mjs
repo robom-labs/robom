@@ -446,7 +446,7 @@ try {
   // 예전부터 있던 주소(스토어 등록 정보·검색엔진·광고 확인이 가리킨다)는 실제 배포물에서도 그대로 열린다.
   {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
-    for (const path of [...legacyRoutes, ...oldAppRoutes, ...legacyHiddenRoutes].map((item) => `${item}/`)) {
+    for (const path of [...legacyRoutes, ...oldAppRoutes, ...legacyHiddenRoutes].map((item) => (item.endsWith("/") ? item : `${item}/`))) {
       const response = await context.request.get(`${baseUrl}${path}`);
       assert.equal(response.status(), 200, `예전 주소 ${path}`);
       assert.match(await response.text(), /<h1/, `예전 주소 ${path} 본문`);

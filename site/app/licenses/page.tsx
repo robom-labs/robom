@@ -7,7 +7,7 @@ import { PageShell } from "../components";
 export const metadata: Metadata = {
   title: "오픈소스 라이선스",
   description: "로봄 웹과 로봄 앱이 쓰는 오픈소스 의존성, 지도·자료 출처의 라이선스를 확인하는 곳을 안내해요.",
-  alternates: { canonical: "/licenses" },
+  alternates: { canonical: "/licenses/" },
 };
 
 export default function LicensesPage() {

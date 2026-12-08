@@ -14,6 +14,8 @@ export const movedSidoSlugs = [...(regionsSource.match(/SIDO_ALIASES[^{]*\{([^}]
 
 /** 로봄 새 사이트의 쪽(끝에 / 를 붙인 주소가 실제 주소다). */
 export const publicRoutes = ["/", "/races/", "/places/", "/places/photo-credits/", "/premium/", "/help/", "/refund/", "/account/delete/", "/login/", "/terms/location/"];
+/** 열리고 검색도 막지 않지만, 검색으로 찾아올 까닭이 없어 사이트맵에는 넣지 않는 쪽(SEO_PLAN 4-6: 로그인·계정 지우기·환불·위치 약관·사진 출처). */
+export const sitemapSkipRoutes = ["/places/photo-credits/", "/refund/", "/account/delete/", "/login/", "/terms/location/"];
 export const raceRoutes = raceIds.map((id) => `/races/${id}/`);
 export const placeRoutes = sidoSlugs.map((slug) => `/places/${slug}/`);
 export const movedPlaceRoutes = movedSidoSlugs.map((slug) => `/places/${slug}/`);
@@ -26,20 +28,21 @@ export const logRoutes = [...logSource.matchAll(/detail: "([a-z0-9-]+)"/g)].map(
 export const ROBOM_APP_ID = "runningbom";
 /** 예전 패밀리 앱(야외봄·청약봄·자격증봄). 새 로봄 사이트 화면·메뉴·사이트맵·구조화 데이터에는 나오지 않는다(SEO_PLAN 5-8, 피리님 12/8 결정). */
 export const oldAppIds = familyAppIds.filter((id) => id !== ROBOM_APP_ID);
-/** 예전부터 있던 주소 중 로봄 것(스토어 등록 정보·검색엔진이 가리킨다). 사이트맵에 넣는다. */
+/** 예전부터 있던 주소 중 로봄 것(스토어 등록 정보·검색엔진이 가리킨다). 사이트맵에 넣는다.
+ *  정적 배포(GitHub Pages)는 끝에 / 없는 주소를 / 붙은 주소로 넘기므로(301) 대표 주소·사이트맵도 / 붙은 주소다(SEO_PLAN 2-2 B). */
 export const legacyRoutes = [
-  `/get/${ROBOM_APP_ID}`,
-  "/support",
-  "/privacy",
-  `/privacy/${ROBOM_APP_ID}`,
-  "/terms",
-  "/licenses",
+  `/get/${ROBOM_APP_ID}/`,
+  "/support/",
+  "/privacy/",
+  `/privacy/${ROBOM_APP_ID}/`,
+  "/terms/",
+  "/licenses/",
 ];
 /** 예전 패밀리 앱의 설치·개인정보 주소. Google Play 등록 정보(registry privacy_url·stable_install_url)와 인쇄된 QR 이 가리키므로
  *  주소는 살려 두되(200), 검색에서는 빼고(noindex) 사이트맵에도 넣지 않는다. */
 export const oldAppRoutes = [
-  ...oldAppIds.map((id) => `/get/${id}`),
-  ...oldAppIds.map((id) => `/privacy/${id}`),
+  ...oldAppIds.map((id) => `/get/${id}/`),
+  ...oldAppIds.map((id) => `/privacy/${id}/`),
 ];
 /** 가입 단계(로그인 뒤 처음 한 번). 검색에 올리지 않고 사이트맵에도 넣지 않는다(R5 §4-1). */
 export const welcomeRoutes = ["/welcome/terms/", "/welcome/profile/", "/welcome/quiz/", "/welcome/app/"];
@@ -51,6 +54,6 @@ export const legacyHiddenRoutes = ["/open-source", "/auth/callback"];
 export const connectRoutes = ["/connect/garmin/callback/"];
 
 /** 검색엔진에 알리는 주소(순서 고정). */
-export const sitemapRoutes = [...publicRoutes, ...placeRoutes, ...raceRoutes, ...legacyRoutes];
+export const sitemapRoutes = [...publicRoutes.filter((path) => !sitemapSkipRoutes.includes(path)), ...placeRoutes, ...raceRoutes, ...legacyRoutes];
 /** 정적 파일로 만드는 모든 주소. */
 export const prerenderRoutes = [...publicRoutes, ...placeRoutes, ...movedPlaceRoutes, ...raceRoutes, ...previewRoutes, ...logRoutes, ...welcomeRoutes, ...connectRoutes, ...legacyRoutes, ...oldAppRoutes, ...legacyHiddenRoutes, ...adminRoutes];

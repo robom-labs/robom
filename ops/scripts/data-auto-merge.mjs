@@ -23,7 +23,7 @@ export const ALLOWED = [
   /^race-factory\/detail\/race-weather(-skipped)?\.json$/,
   /^site\/data\/(races|races-meta|races-search|race-weather|race-courses|race-venues)\.json$/,
   /^site\/data\/corrections\/races\.json$/,
-  /^site\/public\/sitemap\.xml$/, // 대회 순서·개수가 바뀌면 같이 바뀐다(npm run sitemap:generate)
+  /^site\/public\/sitemap\.xml$/, // 대회 순서·개수·확인한 날(lastmod)이 바뀌면 같이 바뀐다(npm run sitemap:generate)
 ];
 
 export const pathAllowed = (file) => ALLOWED.some((pattern) => pattern.test(file));

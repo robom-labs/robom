@@ -26,11 +26,11 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     description: isGooglePlayLive
       ? `${app.name} 정식 출시. Google Play 설치 버튼과 바뀌지 않는 공식 QR 주소를 제공합니다.`
       : `${app.name}은 2026년 8월 출시 예정입니다. 출시 뒤에도 같은 공식 주소와 QR에서 설치할 수 있습니다.`,
-    alternates: { canonical: app.installPath },
+    alternates: { canonical: `${app.installPath}/` },
     openGraph: {
       title: isGooglePlayLive ? `${app.name} Google Play 정식 출시 | 로봄` : `${app.name} 2026년 8월 출시 예정 | 로봄`,
       description: isGooglePlayLive ? `${app.name}을 Google Play에서 지금 설치하세요.` : `${app.name}은 2026년 8월 출시 예정입니다.`,
-      url: app.installPath, siteName: "로봄", locale: "ko_KR", type: "website", images: [OG_IMAGE],
+      url: `${app.installPath}/`, siteName: "로봄", locale: "ko_KR", type: "website", images: [OG_IMAGE],
     },
   } : {};
 }

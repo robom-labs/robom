@@ -94,7 +94,7 @@ python3 -I factory/export_proto.py
 cd ../site
 node scripts/build-races.mjs                    # 기본 원본: ../race-factory/races-2027.json
 node scripts/import-race-courses.mjs --factory  # 코스 칸·장소 좌표·종목별 이유를 사이트 코스 자료에 더함
-npm run sitemap:generate                        # 대회 순서·개수가 바뀌면 sitemap 도 새로
+npm run sitemap:generate                        # 대회 순서·개수·확인한 날(lastmod)이 바뀌면 sitemap 도 새로
 npm test
 ```
 

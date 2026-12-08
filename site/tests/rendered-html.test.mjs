@@ -204,7 +204,7 @@ test("공개 검색 경로는 고유 title·description·canonical과 경로 목
     assert.match(html, /<html lang="ko"/, `${path}: lang`);
     assert.ok(meta.title, `${path}: title`);
     assert.ok(meta.description && meta.description.length >= 30, `${path}: description`);
-    // 새 쪽의 대표 주소는 끝에 / 가 있고(정적 배포의 실제 주소), 예전 쪽은 기존 주소를 유지한다.
+    // 대표 주소는 끝에 / 가 있다(정적 배포의 실제 주소). 예전 주소(/support 등)도 / 붙은 주소로 넘어가므로 같다.
     assert.equal(meta.canonical, `https://robom.kr${path}`, `${path}: canonical`);
     assert.ok(!seenTitles.has(meta.title), `${path}: duplicate title "${meta.title}" (${seenTitles.get(meta.title)})`);
     assert.ok(!seenDescriptions.has(meta.description), `${path}: duplicate description (${seenDescriptions.get(meta.description)})`);
@@ -222,13 +222,22 @@ test("공개 검색 경로는 고유 title·description·canonical과 경로 목
   const sitemap = await readFile(new URL("../public/sitemap.xml", import.meta.url), "utf8");
   const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
   assert.deepEqual(sitemapUrls, sitemapRoutes.map((path) => `https://robom.kr${path}`));
-  for (const path of ["/races/", "/places/", "/premium/", "/help/", "/refund/", "/account/delete/", "/login/", ...legacyRoutes]) assert.ok(sitemapUrls.includes(`https://robom.kr${path}`), `sitemap: ${path}`);
+  for (const path of ["/races/", "/places/", "/premium/", "/help/", ...legacyRoutes]) assert.ok(sitemapUrls.includes(`https://robom.kr${path}`), `sitemap: ${path}`);
+  // 검색으로 찾아올 까닭이 없는 쪽·옛 패밀리 앱 쪽은 사이트맵에 없다(열리기는 한다). 예전 주소는 / 붙은 진짜 주소로만 적는다(301 주소 없음).
+  for (const path of ["/login/", "/account/delete/", "/refund/", "/terms/location/", "/places/photo-credits/", ...oldAppRoutes]) assert.ok(!sitemapUrls.includes(`https://robom.kr${path}`), `sitemap 제외: ${path}`);
+  for (const url of sitemapUrls) assert.ok(url.endsWith("/"), `sitemap 주소는 / 로 끝남: ${url}`);
+  // lastmod: 자료에서 정한 진짜 고친 날. 대회 상세 = 그 대회 확인한 날, 장소 = 장소 자료 날, 근거 없는 쪽은 적지 않음.
+  const lastmods = new Map([...sitemap.matchAll(/<loc>https:\/\/robom\.kr([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?/g)].map((match) => [match[1], match[2] ?? null]));
+  const racesData = JSON.parse(await readFile(new URL("../data/races.json", import.meta.url), "utf8"));
+  for (const race of racesData.races) assert.equal(lastmods.get(`/races/${race.id}/`), race.checked, `lastmod ${race.id}`);
+  for (const path of [...placeRoutes, "/", "/races/", "/places/", "/privacy/", "/terms/"]) assert.match(lastmods.get(path) ?? "", /^\d{4}-\d{2}-\d{2}$/, `lastmod ${path}`);
+  assert.equal(lastmods.get("/premium/"), null, "근거 없는 쪽은 lastmod 없음");
   assert.doesNotMatch(sitemap, /\/apps\//);
   assert.doesNotMatch(sitemap, /\/open-source|\/auth\/callback/);
   for (const path of previewRoutes) assert.ok(!sitemapUrls.includes(`https://robom.kr${path}`), `sitemap 에 미리 보기 쪽 ${path}`);
 
   const openSourceMeta = metadataOf(await (await render("/open-source")).text());
-  assert.equal(openSourceMeta.canonical, "https://robom.kr/licenses");
+  assert.equal(openSourceMeta.canonical, "https://robom.kr/licenses/");
   const authHtml = await (await render("/auth/callback")).text();
   assert.match(authHtml, /<meta name="robots" content="noindex, nofollow"/);
   assert.deepEqual(legacyHiddenRoutes, ["/open-source", "/auth/callback"]);
