@@ -3,6 +3,7 @@
 // 높이 자료가 없으니 오르막 보정 없이 고른 페이스로 계산한다(지어낸 보정 숫자를 넣지 않는다).
 import { useId, useState } from "react";
 import type { PaceDistance } from "./pace";
+import "./pace.css";
 
 /** 거리마다 흔히 잡는 목표(초). */
 function presetsFor(km: number) {

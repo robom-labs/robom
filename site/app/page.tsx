@@ -17,7 +17,9 @@ import { RACE_ROWS, RACES, RACES_AS_OF, RACES_TODAY, upcomingRaces } from "@/dat
 import { SIDO } from "@/data/regions";
 import { WORKOUT_LIBRARY } from "@/data/train-library";
 import { daysUntil, formatDay, monthKey } from "@/lib/dates";
+import { RACE_DISTANCES, RACE_MONTHS } from "@/lib/race-collections";
 import { pageMeta } from "@/lib/seo";
+import "@/components/seo/collections.css";
 import { INSTALL_QR_SRC, INSTALL_URL, PLAY_URL, PREMIUM_EVENT_CHIP, PREMIUM_PLANS, PREMIUM_STATUS, REFUND_PROMISE, SITE_ORIGIN, SITE_TAGLINE, SUPPORT_EMAIL } from "@/lib/site";
 
 // 검색 결과 첫 줄: 사람들이 찾는 말(마라톤 대회 일정·러닝 코스·러닝 플랜)을 앞에, 숫자로 믿음을 준다(REVISION §46).
@@ -96,6 +98,13 @@ export default function Home() {
           <A className="ld-more" href="/races/">전국 대회 달력 보기 <IconChevronRight size={18} /></A>
         </div>
         <UpcomingRaces rows={upcoming.slice(0, 40)} />
+        {/* 서버에서 그리는 모아 보기 길(첫 HTML 에 진짜 링크, SEO_PLAN 5-6). */}
+        <nav className="ld-race-links" aria-label="대회 모아 보기">
+          <A className="cx-chip" href="/races/weekend/">이번 주말 대회</A>
+          {RACE_DISTANCES.map((item) => <A key={item.key} className="cx-chip" href={`/races/distance/${item.key}/`}>{item.label}</A>)}
+          {RACE_MONTHS.filter((month) => month.key >= RACES_TODAY.slice(0, 7)).slice(0, 4).map((month) => <A key={month.key} className="cx-chip" href={`/races/month/${month.key}/`}>{Number(month.key.slice(5))}월 대회</A>)}
+          <A className="cx-chip" href="/tools/pace/">페이스 계산기</A>
+        </nav>
       </section>
 
       <section className="ld-sec ld-features" id="features" aria-labelledby="features-title">

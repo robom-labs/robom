@@ -18,6 +18,23 @@ export const publicRoutes = ["/", "/races/", "/places/", "/places/photo-credits/
 export const sitemapSkipRoutes = ["/places/photo-credits/", "/refund/", "/account/delete/", "/login/", "/terms/location/"];
 export const raceRoutes = raceIds.map((id) => `/races/${id}/`);
 export const placeRoutes = sidoSlugs.map((slug) => `/places/${slug}/`);
+
+// ── 자료로 만드는 모아 보기·코스 쪽(SEO_PLAN 5-8). 규칙은 lib/race-collections.ts 와 같다(시험이 둘이 같은지 본다). ──
+// 어떤 주소가 있는지는 자료만으로 정한다(굽는 날과 무관) → 사이트맵이 자료가 바뀔 때만 바뀐다.
+const racesData = (await readJson("data/races.json")).races;
+const sidoSlugOf = Object.fromEntries([...regionsSource.matchAll(/\{ name: "([^"]+)", slug: "([a-z-]+)"/g)].map((match) => [match[1], match[2]]));
+/** 러닝 코스 한 곳마다 쪽 하나(/places/<시·도>/<장소>/). */
+export const placeDetailRoutes = (await readJson("data/places.json")).places.map((place) => `/places/${sidoSlugOf[place.sido]}/${place.id}/`);
+const monthCounts = new Map();
+for (const race of racesData) if (race.date) monthCounts.set(race.date.slice(0, 7), (monthCounts.get(race.date.slice(0, 7)) ?? 0) + 1);
+/** 날짜가 나온 대회가 2개 이상인 달. */
+export const raceMonthRoutes = [...monthCounts].filter(([, count]) => count >= 2).map(([key]) => key).sort().map((key) => `/races/month/${key}/`);
+/** 대회가 하나라도 있는 시·도(행정 순서). */
+export const raceRegionRoutes = Object.entries(sidoSlugOf).filter(([name]) => racesData.some((race) => race.sido === name)).map(([, slug]) => `/races/region/${slug}/`);
+export const raceDistanceRoutes = ["full", "half", "10k", "5k", "trail"].map((key) => `/races/distance/${key}/`);
+/** 이번 주말 대회 · 페이스 계산기 · 기온별 러닝 복장(주소 하나, 안은 굽는 날 기준). */
+export const toolRoutes = ["/races/weekend/", "/tools/pace/", "/guide/what-to-wear/"];
+export const collectionRoutes = [...toolRoutes, ...raceDistanceRoutes, ...raceMonthRoutes, ...raceRegionRoutes];
 export const movedPlaceRoutes = movedSidoSlugs.map((slug) => `/places/${slug}/`);
 /** 회원 화면 미리 보기(예시 자료). 검색에는 올리지 않는다. */
 export const previewRoutes = ["/today/", "/log/", "/plan/", "/plan/new/", "/train/", "/meet/", "/meet/chat/", "/me/", "/settings/"];
@@ -54,6 +71,6 @@ export const legacyHiddenRoutes = ["/open-source", "/auth/callback"];
 export const connectRoutes = ["/connect/garmin/callback/"];
 
 /** 검색엔진에 알리는 주소(순서 고정). */
-export const sitemapRoutes = [...publicRoutes.filter((path) => !sitemapSkipRoutes.includes(path)), ...placeRoutes, ...raceRoutes, ...legacyRoutes];
+export const sitemapRoutes = [...publicRoutes.filter((path) => !sitemapSkipRoutes.includes(path)), ...collectionRoutes, ...placeRoutes, ...placeDetailRoutes, ...raceRoutes, ...legacyRoutes];
 /** 정적 파일로 만드는 모든 주소. */
-export const prerenderRoutes = [...publicRoutes, ...placeRoutes, ...movedPlaceRoutes, ...raceRoutes, ...previewRoutes, ...logRoutes, ...welcomeRoutes, ...connectRoutes, ...legacyRoutes, ...oldAppRoutes, ...legacyHiddenRoutes, ...adminRoutes];
+export const prerenderRoutes = [...publicRoutes, ...collectionRoutes, ...placeRoutes, ...placeDetailRoutes, ...movedPlaceRoutes, ...raceRoutes, ...previewRoutes, ...logRoutes, ...welcomeRoutes, ...connectRoutes, ...legacyRoutes, ...oldAppRoutes, ...legacyHiddenRoutes, ...adminRoutes];

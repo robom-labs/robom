@@ -32,6 +32,9 @@ function NavLink({ item, active }: { item: NavItem; active: NavKey }) {
 export function LegalFooter({ className = "sh-foot" }: { className?: string }) {
   return (
     <footer className={className}>
+      <A href="/races/weekend/">이번 주말 대회</A>
+      <A href="/tools/pace/">페이스 계산기</A>
+      <A href="/guide/what-to-wear/">기온별 러닝 복장</A>
       <A href="/terms/">이용약관</A>
       <A href="/privacy/">개인정보 처리방침</A>
       <A href="/refund/">환불 안내</A>

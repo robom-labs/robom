@@ -1,4 +1,4 @@
-// 첫 화면·로그인·안내 문서용 틀: 왼쪽 메뉴 대신 윗줄 메뉴(워드마크 · 기능 · 대회 · 장소 · 프리미엄 · 고객센터 · 로그인 · 앱 받기).
+// 첫 화면·로그인·안내 문서용 틀: 왼쪽 메뉴 대신 윗줄 메뉴(워드마크 · 기능 · 대회 · 러닝 코스 · 프리미엄 · 고객센터 · 로그인 · 앱 받기).
 import type { ReactNode } from "react";
 import { SITE_BUILD_SHA, SITE_VERSION } from "@/app/app-data";
 import { PublicAccountLink } from "@/components/auth/ShellAuth";
@@ -46,6 +46,9 @@ export function PublicFooter() {
           <p>로봄 · 러닝 코치</p>
         </div>
         <nav className="pub-foot-links" aria-label="안내">
+          <A href="/races/weekend/">이번 주말 대회</A>
+          <A href="/tools/pace/">페이스 계산기</A>
+          <A href="/guide/what-to-wear/">기온별 러닝 복장</A>
           <A href="/terms/">이용약관</A>
           <A href="/privacy/">개인정보 처리방침</A>
           <A href="/refund/">환불 안내</A>

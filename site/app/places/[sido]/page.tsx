@@ -11,6 +11,7 @@ import { PLACE_KINDS, PLACES, PLACES_AS_OF, placesOf, placesOn, type Place } fro
 import { SIDO, SIDO_ALIASES, sidoBySlug, type Sido } from "@/data/regions";
 import { formatFullDay, todayInKorea } from "@/lib/dates";
 import { breadcrumbList, pageMeta } from "@/lib/seo";
+import { placePath } from "@/lib/race-collections";
 import { SITE_ORIGIN } from "@/lib/site";
 import { CourseText, KIND_COLOR, KIND_GLYPH, KindLabel, PlaceCardExtras, kindIconOf } from "../kinds";
 import { NaverPhotosLink, PlaceGallery } from "../PlacePhotos";
@@ -65,7 +66,7 @@ function structuredData(sido: Sido, places: readonly Place[]) {
             "@type": "Place",
             "@id": `${url}#${place.id}`,
             name: place.name,
-            url: `${url}#${place.id}`,
+            url: `${SITE_ORIGIN}${placePath(place)}`,
             address: { "@type": "PostalAddress", addressCountry: "KR", addressRegion: sido.fullName, addressLocality: place.city },
             geo: { "@type": "GeoCoordinates", latitude: place.lat, longitude: place.lng },
           },
@@ -80,7 +81,7 @@ function PlaceCard({ place, as: Heading }: { place: Place; as: "h2" | "h3" }) {
   return (
     <li className="pl-r-card" id={place.id}>
       <PlaceGallery place={place} naver={false} />
-      <Heading>{place.name}</Heading>
+      <Heading><A className="pl-r-name" href={placePath(place)}>{place.name}</A></Heading>
       <p className="pl-card-meta">
         <KindLabel kind={place.kind} />
         <span>{place.city}</span>

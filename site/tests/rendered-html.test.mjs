@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
 import test from "node:test";
 import { parseRegistry } from "../../ops/scripts/lib/registry.mjs";
-import { legacyHiddenRoutes, legacyRoutes, movedPlaceRoutes, oldAppIds, oldAppRoutes, placeRoutes, prerenderRoutes, previewRoutes, publicRoutes, raceRoutes, sidoSlugs, sitemapRoutes } from "../scripts/site-routes.mjs";
+import { collectionRoutes, legacyHiddenRoutes, legacyRoutes, movedPlaceRoutes, oldAppIds, oldAppRoutes, placeDetailRoutes, placeRoutes, raceDistanceRoutes, raceMonthRoutes, raceRegionRoutes, toolRoutes, prerenderRoutes, previewRoutes, publicRoutes, raceRoutes, sidoSlugs, sitemapRoutes } from "../scripts/site-routes.mjs";
 
 const ACTIVE_IDS = ["outbom", "homebom", "runningbom", "certbom"];
 
@@ -296,6 +296,72 @@ test("검색 제목·설명·구조화 자료는 정직하고, 대회는 연도�
   const placesTitle = metadataOf(await (await render("/places/")).text()).title;
   assert.match(placesTitle, /러닝 코스 \d+곳/);
   for (const slug of ["seoul", "busan"]) assert.match(metadataOf(await (await render(`/places/${slug}/`)).text()).title, /^(서울|부산) 러닝 코스 \d+곳/);
+});
+
+test("자료로 만드는 새 쪽(러닝 코스 258곳·대회 모아 보기·도구)은 사이트맵에 있고, 첫 HTML 에 진짜 링크로 서로 이어진다", async () => {
+  const { races } = JSON.parse(await readFile(new URL("../data/races.json", import.meta.url), "utf8"));
+  const { places } = JSON.parse(await readFile(new URL("../data/places.json", import.meta.url), "utf8"));
+  const sitemap = await readFile(new URL("../public/sitemap.xml", import.meta.url), "utf8");
+  // 러닝 코스 한 곳마다 쪽 하나.
+  assert.equal(placeDetailRoutes.length, places.length);
+  assert.equal(new Set(placeDetailRoutes).size, places.length);
+  for (const path of [...placeDetailRoutes, ...collectionRoutes]) {
+    assert.ok(sitemap.includes(`<loc>https://robom.kr${path}</loc>`), `sitemap: ${path}`);
+    assert.ok(prerenderRoutes.includes(path), `prerender: ${path}`);
+  }
+  assert.deepEqual(toolRoutes, ["/races/weekend/", "/tools/pace/", "/guide/what-to-wear/"]);
+  assert.deepEqual(raceDistanceRoutes, ["full", "half", "10k", "5k", "trail"].map((key) => `/races/distance/${key}/`));
+  // 달 쪽: 날짜가 나온 대회가 2개 이상인 달만, 안의 대회는 그 달 대회 전부.
+  const monthCount = (key) => races.filter((race) => race.date?.startsWith(key)).length;
+  for (const path of raceMonthRoutes) {
+    const key = path.split("/")[3];
+    assert.ok(monthCount(key) >= 2, path);
+    const html = visibleHtml(await (await render(path)).text());
+    const linked = new Set([...html.matchAll(/href="\/races\/([a-z0-9-]+)\/"/g)].map((match) => match[1]));
+    for (const race of races.filter((item) => item.date?.startsWith(key))) assert.ok(linked.has(race.id), `${path}: ${race.id}`);
+    for (const id of linked) { const race = races.find((item) => item.id === id); if (race) assert.ok(race.date?.startsWith(key), `${path}: 다른 달 ${id}`); }
+  }
+  // 지역 쪽: 그 시·도 대회만.
+  const seoul = visibleHtml(await (await render("/races/region/seoul/")).text());
+  for (const race of races) assert.equal(seoul.includes(`href="/races/${race.id}/"`), race.sido === "서울", `서울 쪽 ${race.id}`);
+  assert.ok(raceRegionRoutes.includes("/races/region/seoul/"));
+  // 대회 목록: 자바스크립트 없이도 모든 대회 쪽 링크가 첫 HTML 에 있다(지난 대회 제외 — 날짜 지난 대회는 모아 보기 쪽에 있다).
+  const racesHtml = visibleHtml(await (await render("/races/")).text());
+  // 굽는 날 = 자료 기준일과 오늘(한국) 중 늦은 날. 그보다 앞선 대회는 '끝난 대회'라 모아 보기 쪽에만 있다.
+  const koreaToday = new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10);
+  for (const race of races) {
+    if (race.date && race.date < koreaToday) continue;
+    assert.ok(racesHtml.includes(`href="/races/${race.id}/"`), `/races/ 첫 HTML: ${race.id}`);
+  }
+  for (const path of ["/races/weekend/", ...raceDistanceRoutes, ...raceMonthRoutes]) assert.ok(racesHtml.includes(`href="${path}"`), `/races/ → ${path}`);
+  // 첫 화면 → 모아 보기·이번 주말.
+  const home = visibleHtml(await (await render("/")).text());
+  assert.ok(home.includes('href="/races/weekend/"') && home.includes('href="/races/distance/half/"'), "첫 화면 모아 보기 링크");
+  // 대회 ↔ 러닝 코스: 대회 상세 → 가까운 러닝 코스(같은 시·도) · 모아 보기, 코스 쪽 → 가까운 대회 · 지역 대회.
+  const marathon = visibleHtml(await (await render("/races/seoul-marathon/")).text());
+  const nearPlaces = [...marathon.matchAll(/href="(\/places\/seoul\/[a-z0-9-]+\/)"/g)].map((match) => match[1]);
+  assert.ok(nearPlaces.length >= 3, `서울마라톤 가까운 코스 ${nearPlaces.length}`);
+  for (const path of nearPlaces) assert.ok(placeDetailRoutes.includes(path), path);
+  assert.ok(marathon.includes('href="/races/region/seoul/"') && marathon.includes('href="/races/distance/full/"'), "대회 → 모아 보기");
+  const beach = await (await render("/places/busan/gwangalli-beach/")).text();
+  const beachVisible = visibleHtml(beach);
+  assert.match(metadataOf(beach).title, /^광안리 해변 러닝 코스 · 부산 수영구 해변 \| 로봄$/);
+  assert.ok(beachVisible.includes('href="/places/busan/"') && beachVisible.includes('href="/races/region/busan/"'));
+  assert.ok(/href="\/races\/[a-z0-9-]+\/"/.test(beachVisible), "코스 → 가까운 대회");
+  assert.ok(jsonLdNodes(beach).some((node) => node["@type"] === "Place" && node.geo?.latitude), "Place 구조화 자료");
+  // 후기·별점은 아직 없다 → 지어낸 별점 꼬리표도 없다.
+  assert.doesNotMatch(beach, /aggregateRating|"@type":"Review"/, "별점·후기 꼬리표 없음");
+  // 시·도 쪽 카드 이름 = 그 코스 쪽(예전 #장소 주소는 카드 id 로 그대로).
+  const busan = visibleHtml(await (await render("/places/busan/")).text());
+  for (const place of places.filter((item) => item.sido === "부산")) {
+    assert.ok(busan.includes(`href="/places/busan/${place.id}/"`), `부산 카드 → ${place.id}`);
+    assert.ok(busan.includes(`id="${place.id}"`), `#${place.id} 유지`);
+  }
+  // 바닥 줄에서 이번 주말 대회·페이스 계산기·기온별 러닝 복장으로.
+  for (const path of ["/", "/races/", "/help/"]) {
+    const html = visibleHtml(await (await render(path)).text());
+    for (const href of toolRoutes) assert.ok(html.includes(`href="${href}"`), `${path} 바닥 줄 → ${href}`);
+  }
 });
 
 test("회원 화면은 미리 보기 띠와 함께 틀 안에서 열리고 검색에 올리지 않는다", async () => {

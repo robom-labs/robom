@@ -3,7 +3,7 @@ import type { DistanceGroup } from "@/data/races";
 
 export type PaceDistance = { label: string; group: DistanceGroup; km: number };
 
-const STANDARD: readonly PaceDistance[] = [
+export const STANDARD_DISTANCES: readonly PaceDistance[] = [
   { label: "풀", group: "full", km: 42.195 },
   { label: "하프", group: "half", km: 21.0975 },
   { label: "10K", group: "10k", km: 10 },
@@ -28,5 +28,5 @@ export function paceDistances(distances: readonly { label: string; group: Distan
     const km = kmOf(item.label, item.group);
     if (km && km <= 200 && !list.some((done) => done.km === km)) list.push({ ...item, km });
   }
-  return list.length ? list : STANDARD;
+  return list.length ? list : STANDARD_DISTANCES;
 }

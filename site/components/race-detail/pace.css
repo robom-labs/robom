@@ -1,0 +1,29 @@
+/* 목표·구간 페이스 계산기(대회 상세 · /tools/pace/ 같이 쓴다). race-detail.css 에서 옮김. */
+.rd-pace { display: grid; gap: 14px; }
+/* 종목이 많아도(거제100K 6종목) 가로로 넘치지 않게 — 어느 폭에서나 칸을 나눠 줄을 바꾼다 */
+.rd-pace-seg { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); width: 100%; overflow: visible; }
+.rd-pace-seg button { justify-content: center; min-width: 0; padding: 0 10px; white-space: nowrap; }
+.rd-pace-presets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.rd-pace-chip { min-height: 44px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); color: var(--navy); font-size: 19px; cursor: pointer; }
+.rd-pace-chip:hover { background: var(--hover); }
+.rd-pace-chip[aria-pressed="true"] { background: var(--navy); color: #fff; box-shadow: none; }
+.rd-pace-input { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.rd-pace-input legend { float: left; width: 100%; margin-bottom: 6px; padding: 0; font-size: 13.5px; font-weight: 900; }
+.rd-pace-input legend small { margin-left: 6px; color: var(--sub); font-size: 12.5px; font-weight: 700; }
+.rd-pace-input label { display: inline-flex; align-items: center; gap: 6px; color: var(--sub); font-size: 13.5px; font-weight: 700; }
+.rd-pace-input .ui-input { width: 76px; min-height: 44px; text-align: center; font-size: 19px; }
+.rd-pace-result { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 16px 18px; border-radius: 18px; background: #f8f5f2; }
+.rd-pace-result p { display: grid; gap: 2px; }
+.rd-pace-result p:last-child { justify-items: end; text-align: right; }
+.rd-pace-result small { color: var(--sub); font-size: 12.5px; font-weight: 700; }
+.rd-pace-result .num { font-size: 34px; line-height: 1; }
+.rd-pace-pace { color: var(--coral-ink); }
+.rd-pace-pace em { margin-left: 3px; font-family: var(--font); font-style: normal; font-size: 13px; color: var(--sub); }
+.rd-pace-table { border-radius: 14px; box-shadow: inset 0 0 0 1px var(--line); }
+.rd-pace-table .ui-table td .num { font-size: 16px; }
+.rd-pace-empty { padding: 16px; border-radius: 14px; background: #f8f5f2; color: var(--sub); font-weight: 700; text-align: center; }
+@media (max-width: 767px) {
+  .rd-pace-presets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rd-pace-input .ui-input { width: 64px; }
+  .rd-pace-result .num { font-size: 28px; }
+}

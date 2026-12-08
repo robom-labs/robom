@@ -7,7 +7,7 @@ import { OverlayButton } from "@/components/shell";
 import { ErrorCard } from "@/components/states/States";
 import { A } from "@/components/ui";
 import { PLACE_INFO_CREDIT, PLACE_AREA_CREDIT, PLACE_FACILITY_CREDIT, placeFacts, placeInfo } from "@/data/place-info";
-import { placeCheckedAt, type Place } from "@/data/places";
+import { placeArea, placeCheckedAt, type Place } from "@/data/places";
 import { courseSourceText, courseText, placeCourseCard } from "@/data/places-courses";
 import { sidoByName, type Region } from "@/data/regions";
 import { formatFullDay } from "@/lib/dates";
@@ -21,12 +21,10 @@ export function kmText(km: number) {
   return km < 10 ? km.toFixed(1) : String(Math.round(km));
 }
 
-export function placeArea(place: Place) {
-  return place.sido === place.city.replace(/시$/, "") ? place.city : `${place.sido} ${place.city}`;
-}
+export { placeArea } from "@/data/places";
 
 /** 그 장소 좌표의 지금 러닝 점수. 못 받으면 점수를 지어내지 않고 "다시 시도"만 둔다. */
-function PlaceScore({ place }: { place: Place }) {
+export function PlaceScore({ place }: { place: Place }) {
   const [attempt, setAttempt] = useState(0);
   const spot = useMemo<Region>(() => ({ key: `place:${place.id}${attempt ? `:${attempt}` : ""}`, sido: place.sido, city: place.city, label: place.name, lat: place.lat, lng: place.lng }), [place, attempt]);
   const weather = useWeather(spot);
@@ -53,7 +51,7 @@ function PlaceScore({ place }: { place: Place }) {
  * 코스 칸(모든 장소에 같은 모양): 지도 선과 같은 색 표시 + "코스 4.2km · 한 바퀴"(편도 구간이면 "편도"), 그 아래 달리는 법 · 선 출처,
  * 넓은 화면은 "코스 전체 보기"·"크게 보기". 실내 트랙은 선 대신 "실내 트랙 · 한 바퀴 400m"와 건물 위치(같은 자리, 같은 단추).
  */
-function CourseBox({ place, onFitCourse, onBig }: { place: Place; onFitCourse?: () => void; onBig?: () => void }) {
+export function CourseBox({ place, onFitCourse, onBig }: { place: Place; onFitCourse?: () => void; onBig?: () => void }) {
   const card = placeCourseCard(place);
   if (!card) return null;
   const line = card.kind === "line" ? card.course : null;
@@ -157,6 +155,7 @@ export function PlaceDetail({ place, km, onClose, variant, onFitCourse, onBig }:
           <h3>후기</h3>
           <p className="pl-soon"><b>아직 없음</b>로봄 앱에서 이곳을 달린 러너만 작성 · 지어낸 별점 없음</p>
         </section>
+        {slug && <A className="pl-panel-link" href={`/places/${slug}/${place.id}/`}>이 코스 쪽 따로 열기<IconArrowRight size={15} /></A>}
         {slug && <A className="pl-panel-link" href={`/places/${slug}/#${place.id}`}>{place.sido} 장소 모두 보기<IconArrowRight size={15} /></A>}
         <p className="pl-note">자료 기준일 {formatFullDay(placeCheckedAt(place))}{place.sourceUrl && <> · <A href={place.sourceUrl}>공식 안내<IconExternal size={13} /></A></>}</p>
       </div>

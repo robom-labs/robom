@@ -53,6 +53,11 @@ export function placesOn(today: string, list: readonly Place[] = PLACES): Place[
 }
 
 /** 장소 확인 날짜(없으면 자료 전체 기준일). */
+/** 지역 한 줄: "부산 수영구", 시·도와 시 이름이 같으면(세종시) 한 번만. 서버·브라우저 같이 쓴다. */
+export function placeArea(place: Pick<Place, "sido" | "city">) {
+  return place.sido === place.city.replace(/시$/, "") ? place.city : `${place.sido} ${place.city}`;
+}
+
 export function placeCheckedAt(place: Pick<Place, "checkedAt">) {
   return place.checkedAt ?? PLACES_AS_OF;
 }
