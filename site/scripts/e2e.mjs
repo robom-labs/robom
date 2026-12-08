@@ -390,6 +390,7 @@ try {
     await page.waitForSelector(".loc-notice");
     assert.match(await page.locator(".loc-notice").innerText(), /이 브라우저 안에서만 쓰고 저장하거나 보내지 않아요/, "처음 물을 때 한 줄 안내");
     assert.equal(await page.locator('.loc-notice a[href="/terms/location/"]').count(), 1, "안내에 위치 약관 링크");
+    await page.waitForFunction(() => window.__locAsk);
     await page.evaluate(() => window.__locAsk.ok({ coords: { latitude: 35.1631, longitude: 129.1636 } }));
     await page.waitForFunction(() => document.querySelector(".ld-score-line")?.textContent?.includes("현재 위치 · 부산 해운대구"));
     assert.equal(await page.locator(".loc-notice").count(), 0, "찾은 뒤 안내 닫힘");
@@ -397,6 +398,7 @@ try {
     assert.equal(await page.evaluate(() => localStorage.getItem("robom:region:v1")), null, "현재 위치 동네는 저장하지 않음");
     assert.doesNotMatch(await page.evaluate(() => JSON.stringify({ ...localStorage })), /35\.16|129\.16/, "좌표를 브라우저에 남기지 않음");
     await open(page, "/races/");
+    await page.waitForFunction(() => window.__locAsk);
     await page.evaluate(() => window.__locAsk.ok({ coords: { latitude: 35.1631, longitude: 129.1636 } }));
     await page.waitForFunction(() => document.querySelector(".sh-wx .wx-place")?.textContent === "부산 해운대구");
     assert.equal(await page.locator(".sh-wx .wx-here").count(), 1, "윗줄 알약에 현재 위치");
