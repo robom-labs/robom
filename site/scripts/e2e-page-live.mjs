@@ -1,7 +1,7 @@
 // 로그인 회원 화면(16단계 "실제로 작동")을 가짜 로그인(window.__robomAuthMock) + 가짜 서버 창구(window.__robomLiveDb)로 브라우저에서 확인한다.
 // 빌드에는 서버 값이 없으므로 진짜 서버에는 붙지 않는다. 가짜 창구는 lib/live 의 LiveDb 모양(rpc · query · insert · listen)을 메모리 안 표로 흉내 낸다.
 // 본다: /meet/ 정모 상태(출석 확인 · 함께 뛴 사람 칭찬 +0.1) · 온도 이의 신청 · 정모 열기(로봄 장소 고르기 · 장소 추가 요청 → "요청 보냄 · 확인 뒤 알림")
-//       /meet/chat/ 안 읽은 수 · 서버가 가린 말 · 보내기 경고 · 실시간 새 말 · 이모티콘 id · /me/ 내 목표 · 모임에서 보이는 나.
+//       /meet/chat/ 목록 안 읽은 수 · /meet/chat/room/ 방 창 · 서버가 가린 말 · 보내기 경고 · 실시간 새 말 · 이모티콘 id · /me/ 내 목표 · 모임에서 보이는 나.
 // 폭 1440·834·390, 가로 넘침 0 · 접근성(axe) 0 · 콘솔 오류 0. 먼저 build + prerender(`npm run test:e2e` 가 함께 돌린다).
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -220,10 +220,13 @@ try {
 
     // ── 톡방 ──
     await withMember(width, height, async (page) => {
+      // 톡방 목록(§55): 방마다 줄 하나 · 안 읽은 수. 방은 따로 뜨는 창 주소(/meet/chat/room/?room=)로 연다.
       await open(page, "/meet/chat/", ".mb-live .mc-roombtn");
       const roomButton = page.locator(".mc-roombtn", { hasText: "망원 새벽 크루" });
       assert.equal((await roomButton.locator(".mt-badge").innerText()).trim(), "3", `${width}: 안 읽은 수 3`);
-      await roomButton.click();
+      assert.match(await roomButton.getAttribute("href"), /^\/meet\/chat\/room\/\?room=c-mangwondawnlivecrewx$/, `${width}: 방 창 주소`);
+      await axe(page, `회원 톡방 목록 ${width}`);
+      await open(page, await roomButton.getAttribute("href"), ".mb-live .mc-log");
       const log = page.locator(".mc-log");
       await log.getByText("장갑 챙길게요").waitFor();
       assert.match(await log.innerText(), /전화번호 가림/, `${width}: 서버가 가린 말`);
@@ -234,9 +237,14 @@ try {
       assert.doesNotMatch(await log.innerText(), /1111-2222/, `${width}: 보낸 말도 가림`);
       await page.evaluate(() => window.__liveEmit({ id: "rt-1", room_id: "c-mangwondawnlivecrewx", sender_id: "00000000-0000-4000-8000-0000000000b4", body: "실시간으로 왔어요", sticker_id: null, masked: false, mask_kinds: [], status: "ACTIVE", created_at: new Date().toISOString() }));
       await log.getByText("실시간으로 왔어요").waitFor();
+      // 이모티콘: 한 번 = 미리 보기(안 보냄), 한 번 더 = 보내기.
       await page.locator(".mc-emo").click();
       await page.locator(".mt-picker-grid button").first().click();
+      await page.locator(".mc-stpick").waitFor();
+      assert.equal((await calls(page, "send_sticker")).length, 0, `${width}: 한 번으로는 안 보냄`);
+      await page.locator(".mt-picker-grid button").first().click();
       await page.waitForFunction(() => window.__liveCalls.some((call) => call.rpc === "send_sticker"));
+      assert.equal((await calls(page, "send_sticker")).length, 1, `${width}: 딱 1개`);
       assert.deepEqual((await calls(page, "send_sticker"))[0], { p_room_id: "c-mangwondawnlivecrewx", p_sticker_id: "shoe-01" });
       assert.equal(await noOverflow(page), true, `${width}: 톡방 가로 넘침`);
       await axe(page, `회원 톡방 ${width}`);
@@ -255,9 +263,11 @@ try {
     assert.deepEqual(chips.slice(0, 3).sort(), ["동백섬", "수영강", "해운대 해변"].sort(), `해운대구 장소 먼저: ${chips}`);
     assert.ok(!chips.includes("망원한강공원"), "마포 장소 없음");
     await page.keyboard.press("Escape");
-    await open(page, "/meet/chat/", ".mb-live .mc-left");
-    assert.doesNotMatch(await page.locator("#mc-rec").locator("..").innerText().catch(() => ""), /서울 마포구/, "추천 톡방 머리 내 동네");
-    assert.match(await page.locator(".mc-sec-head", { hasText: "다른 지역 톡방" }).innerText(), /부산 밖/);
+    await open(page, "/meet/chat/", ".mb-live .mc-list");
+    assert.match(await page.locator(".mt-where").innerText(), /부산 해운대구\s*기준/, "톡방 맨 위 내 동네");
+    await page.locator('.mc-tabs button:has-text("방 찾기")').click();
+    assert.match(await page.locator(".mc-sec-head", { hasText: "내 주변" }).innerText(), /부산 해운대구 기준 · 가까운 순/, "내 주변 방 머리 내 동네");
+    assert.equal(await page.locator('.mc-sido .mt-fchip[aria-pressed="true"]').innerText().then((t) => t.replace(/\s*\d+$/, "").trim()), "부산", "전국 칩은 내 시·도부터");
   }, { regionLabel: "부산 해운대구" });
 
   // ── 회원에게 예시 러너(피리) 자료가 내 것처럼 보이지 않음(QA 2): 훈련 · 프리미엄 · 설정 ──

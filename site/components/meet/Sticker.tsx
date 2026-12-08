@@ -48,16 +48,30 @@ export function StickerArt({ sticker, size, withText = true }: { sticker: Sticke
   );
 }
 
-/** 입력창 옆 이모티콘 고르는 판: 최근 줄(72px) · 세트 탭 · 4×4 판(칸 88px). */
-export function StickerPicker({ recent, onPick, onClose, blockedNote }: { recent: { set: StickerSetId; n: number }[]; onPick: (sticker: StickerItem) => void; onClose: () => void; blockedNote?: string }) {
-  const [tab, setTab] = useState<StickerSetId>("shoe");
+/** 같은 이모티콘인가. */
+export const sameSticker = (a: Pick<StickerItem, "set" | "n"> | null | undefined, b: Pick<StickerItem, "set" | "n">) => Boolean(a && a.set === b.set && a.n === b.n);
+
+/** 카톡처럼(§55): 한 번 누르면 고르기(입력창 위 큰 미리 보기), 고른 그림을 한 번 더 누르면(두 번 누르기 포함) 보내기.
+ *  두 번 누르기는 click 두 번으로 오므로 dblclick 은 따로 받지 않는다 — 그래야 딱 1개만 간다. */
+export function stickerTap(selected: Pick<StickerItem, "set" | "n"> | null, item: StickerItem): "select" | "send" {
+  return sameSticker(selected, item) ? "send" : "select";
+}
+
+/** 입력창 옆 이모티콘 고르는 판: 최근 줄(72px) · 세트 탭 · 4×4 판(칸 88px). 한 번 = 고르기, 고른 것 한 번 더 = 보내기. */
+export function StickerPicker({ recent, selected, onSelect, onPick, onClose, blockedNote }: { recent: { set: StickerSetId; n: number }[]; selected: StickerItem | null; onSelect: (sticker: StickerItem) => void; onPick: (sticker: StickerItem) => void; onClose: () => void; blockedNote?: string }) {
+  const [tab, setTab] = useState<StickerSetId>(selected?.set ?? "shoe");
   const recentItems = recent.map((item) => findSticker(item.set, item.n)).filter((item): item is StickerItem => Boolean(item));
   const current = STICKER_SETS.find((set) => set.id === tab)!;
-  const cell = (item: StickerItem, size: number) => (
-    <button key={`${item.set}-${item.n}`} type="button" onClick={() => onPick(item)} aria-label={`${item.name} 보내기`} disabled={Boolean(blockedNote)}>
-      <StickerArt sticker={item} size={size} withText={false} />
-    </button>
-  );
+  const cell = (item: StickerItem, size: number) => {
+    const on = sameSticker(selected, item);
+    return (
+      <button key={`${item.set}-${item.n}`} type="button" aria-pressed={on} data-on={on || undefined}
+        onClick={() => { if (stickerTap(selected, item) === "send") onPick(item); else onSelect(item); }}
+        aria-label={on ? `${item.name} 보내기` : `${item.name} 고르기`} disabled={Boolean(blockedNote)}>
+        <StickerArt sticker={item} size={size} withText={false} />
+      </button>
+    );
+  };
   return (
     <div className="mt-picker" role="dialog" aria-label="이모티콘" onKeyDown={(event) => { if (event.key === "Escape") onClose(); }}>
       {blockedNote && <p className="mt-picker-note" role="status">{blockedNote}</p>}
