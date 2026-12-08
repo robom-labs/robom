@@ -394,24 +394,29 @@ test("회원 화면은 미리 보기 띠와 함께 틀 안에서 열리고 검�
   for (const provider of ["카카오로 시작하기", "네이버로 시작하기", "Google로 시작하기"]) assert.match(login, new RegExp(provider));
 });
 
-test("앱 틀은 묶음 3개의 메뉴 11개·찾기·동네·아래 탭 5개(가운데 훈련)와 윗줄 메뉴 버튼을 제공한다", async () => {
+test("앱 틀은 묶음 3개의 메뉴 11개(§56)·찾기·동네·아래 탭 5개(가운데 훈련)와 윗줄 메뉴 버튼을 제공한다", async () => {
   const visible = visibleHtml(await (await render("/races/")).text());
   const side = visible.slice(visible.indexOf('<aside class="sh-side"'), visible.indexOf("</aside>"));
   const order = [...side.matchAll(/<a href="([^"]+)" class="sh-it"/g)].map((match) => match[1]);
-  assert.deepEqual(order, ["/today/", "/log/", "/train/", "/plan/", "/races/", "/places/", "/meet/", "/me/", "/premium/", "/help/", "/settings/"]);
+  // §56: 달리기(오늘·플랜·훈련·기록 = 폰 아래 탭 순서) / 둘러보기(대회·러닝 코스·모임·톡방·러닝 도구) / 나(내 정보·설정). 프리미엄은 윗줄 버튼 하나.
+  assert.deepEqual(order, ["/today/", "/plan/", "/train/", "/log/", "/races/", "/places/", "/meet/", "/meet/chat/", "/tools/", "/me/", "/settings/"]);
   assert.match(side, /<a href="\/races\/" class="sh-it" aria-current="page"/);
   const tabs = visible.slice(visible.indexOf('<nav class="sh-tabs"'));
-  assert.deepEqual([...tabs.slice(0, tabs.indexOf("</nav>")).matchAll(/<a href="([^"]+)"/g)].map((match) => match[1]), ["/today/", "/races/", "/train/", "/plan/", "/meet/"]);
+  assert.deepEqual([...tabs.slice(0, tabs.indexOf("</nav>")).matchAll(/<a href="([^"]+)"/g)].map((match) => match[1]), ["/today/", "/plan/", "/train/", "/log/", "/races/"]); // §52 아래 탭
   assert.doesNotMatch(tabs.slice(0, tabs.indexOf("</nav>")), /더보기/, "아래 탭에 더보기 없음");
   assert.match(tabs.slice(0, tabs.indexOf("</nav>")), /<a href="\/train\/" data-center="true"/, "가운데 훈련 버튼");
   assert.match(visible, /class="sh-menu" aria-label="메뉴 열기"/, "윗줄 메뉴 버튼");
   assert.match(visible, /aria-label="대회·장소·훈련 찾기"/);
   assert.match(visible, /class="sh-wx"/);
-  // 24판: 묶음 제목 3개(달리기 / 대회·사람 / 나), 윗줄 프리미엄은 "곧 오픈", 아래 탭 아이콘 28px.
-  assert.deepEqual([...side.matchAll(/<nav class="sh-grp" aria-label="([^"]+)"/g)].map((match) => match[1]), ["달리기", "대회·사람", "나"]);
+  // 24판 → §56: 묶음 제목 3개(달리기 / 둘러보기 / 나), 윗줄 프리미엄은 "곧 오픈", 아래 탭 아이콘 28px.
+  assert.deepEqual([...side.matchAll(/<nav class="sh-grp" aria-label="([^"]+)"/g)].map((match) => match[1]), ["달리기", "둘러보기", "나"]);
   assert.match(visible, /<a href="\/premium\/" class="sh-pm" aria-label="프리미엄 · 곧 오픈"/);
   assert.equal(countOccurrences(tabs.slice(0, tabs.indexOf("</nav>")), 'width="28" height="28"'), 5, "아래 탭 아이콘 28px");
   assert.doesNotMatch(visible, /class="sh-preview"/, "공개 쪽에는 미리 보기 띠가 없다");
+  // §56: 큰 QR 카드 대신 메뉴 아래 작은 줄(고객센터 · 앱 받기).
+  assert.doesNotMatch(side, /class="sh-qr"/, "왼쪽 메뉴 QR 카드 없음");
+  assert.match(side, /<nav class="sh-slinks" aria-label="도움"><a href="\/help\/"/, "작은 줄: 고객센터");
+  assert.match(side, /class="sh-phone"[^>]*>[\s\S]{0,400}앱 받기/, "작은 줄: 앱 받기");
 });
 
 test("대회 자료와 대회 쪽은 공식 출처가 있는 진짜 대회만 담는다", async () => {

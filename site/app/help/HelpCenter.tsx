@@ -1,6 +1,7 @@
 "use client";
 // 고객센터 찾기 + 왼쪽 분류 + 오른쪽 펼침 답(LAYOUT_MAP 14, 틀 D). 서버로 보내는 것 없이 브라우저 안에서만 거른다.
 // 찾는 말이 질문·답·비슷한 말(words) 어디에든 있으면 보인다. 0개면 "이렇게 찾아볼까요" + 많이 찾는 말 + 문의하기.
+// 찾기 칸 아래 "많이 찾는 말" 칩 줄은 왼쪽 분류(환불·워치…)와 겹쳐 뺐다(REVISION §56 H3) — 결과 0개일 때만 칩을 보여 준다.
 import { useMemo, useState } from "react";
 import { IconClose, IconSearch } from "@/components/icons";
 import { A, Accordion, Button, Card, FilterChip } from "@/components/ui";
@@ -40,10 +41,6 @@ export function HelpCenter() {
           <input className="ui-input" type="search" value={query} placeholder="궁금한 것 찾기" autoComplete="off" enterKeyHint="search" onChange={(event) => setQuery(event.target.value)} />
           {query && <button type="button" className="hp-clear" aria-label="찾는 말 지우기" title="지우기" onClick={() => setQuery("")}><IconClose size={16} /></button>}
         </label>
-        <div className="hp-kws" role="group" aria-label="많이 찾는 말">
-          <span className="ui-meta" aria-hidden="true">많이 찾는 말</span>
-          {FAQ_KEYWORDS.map((word) => <FilterChip key={word} pressed={needle === norm(word)} onClick={() => setQuery(needle === norm(word) ? "" : word)}>{word}</FilterChip>)}
-        </div>
       </Card>
 
       <div className="hp-faq">

@@ -43,6 +43,8 @@ export function sidoLabelPoint(name: string): { lat: number; lng: number } | nul
   const shape = map.sido.find((item) => item.name === name);
   return shape ? unproject(shape.label[0], shape.label[1]) : null;
 }
+/** 핀 옆 지역 이름 글자. 12면 WebKit 768px 폭에서 svg가 조금 줄어 11.2px로 그려져(fitcheck small) 13으로 둔다. */
+const CAPTION_SIZE = 13;
 /** 전국 배율 시·도 동그라미 자리: 이름표 자리에서 가까이 붙은 시·도(서울·인천·경기, 대전·세종)는 조금 벌린다(위도, 경도 도). */
 const BUBBLE_NUDGE: Record<string, readonly [number, number]> = { 서울: [0.1, 0.02], 인천: [0, -0.2], 경기: [-0.18, 0.2], 세종: [0.12, -0.1], 대전: [-0.1, 0.1] };
 export function sidoBubblePoint(name: string) {
@@ -472,7 +474,7 @@ export function KoreaMap({
       const text = item.pin.caption!;
       const [sx, sy] = toScreen(item);
       const r = pinRadius(item.pin);
-      const width = textWidth(text, 12) + 4;
+      const width = textWidth(text, CAPTION_SIZE) + 4;
       // 아래 → 오른쪽 → 왼쪽 → 위 순서로 빈자리를 찾는다.
       const spots = [
         { box: { x0: sx - width / 2, y0: sy + r + 3, x1: sx + width / 2, y1: sy + r + 18 }, anchor: "middle" as const, tx: sx, ty: sy + r + 11 },
@@ -592,7 +594,7 @@ export function KoreaMap({
         })}
         {captions.map((caption) => (
           <g key={caption.id} transform={place(caption)} aria-hidden="true">
-            <text className="kmap-caption" data-strong={caption.strong || undefined} fontSize={12} strokeWidth={3} textAnchor={caption.anchor} dominantBaseline="central">{caption.text}</text>
+            <text className="kmap-caption" data-strong={caption.strong || undefined} fontSize={CAPTION_SIZE} strokeWidth={3} textAnchor={caption.anchor} dominantBaseline="central">{caption.text}</text>
           </g>
         ))}
         {placed.filter((item) => item.pin.id !== selectedId).map((item) => {

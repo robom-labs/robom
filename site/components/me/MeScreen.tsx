@@ -1,10 +1,10 @@
 // 내 정보(24판 PcMe·Me·MyLevel, LAYOUT_MAP §11). 틀 A: 위 띠(프로필 2/3 + 레벨 1/3) → 왼쪽 2/3(L1~L5) + 오른쪽 1/3(R1~R6) → 아래(레벨 길 접힘·바로가기).
+// §56: 머리줄 코랄 "프로필 고치기"(웹에서 못 하는 일)·숫자 겹침·프리미엄 칩과 카드·바로가기 "계정·설정"을 뺐다. 주 버튼 없음(§52 3절), 프리미엄은 윗줄 버튼 하나.
 // 레벨은 위 띠 오른쪽 카드에서만 크게, 러닝 온도는 "모임에서 보이는 나" 안에서만 작게 — 둘을 한 줄에 나란히 두지 않는다(24판 §7).
 import { A, Button, DistanceChip, PageHeader } from "@/components/ui";
 import { IconChevronDown, IconChevronRight, IconPhone, IconPin } from "@/components/icons";
 import { BADGES_TOTAL, LEVEL_TIERS, XP_RULES, badgeById, meBests, meDevices, meLevel, mePrivacy, meProfile, meShoes, meSocial, type BestRow } from "@/data/me-preview";
 import { previewRunner } from "@/data/preview-runner";
-import { PREMIUM_EVENT_CHIP } from "@/lib/site";
 import { BadgeArt } from "./BadgeArt";
 import { BadgeBoard } from "./BadgeBoard";
 import { BadgeDetail } from "./BadgeDetail";
@@ -24,7 +24,7 @@ function ProfileCard() {
       <div className="me-prof-top">
         <LevelFrame level={meLevel.level} initial={meProfile.nickname.slice(0, 1)} size={124} pct={(meLevel.xp.now / meLevel.xp.next) * 100} />
         <div className="me-prof-id">
-          <p className="row"><span className="ui-pchip">사전 체험</span><span className="me-title-chip"><BadgeArt badge={title} size={20} />{title.title}</span></p>
+          <p className="row"><span className="me-title-chip"><BadgeArt badge={title} size={20} />{title.title}</span></p>
           <h2 className="me-name" id="me-name">{meProfile.nickname}</h2>
           <p className="me-prof-meta"><IconPin size={15} />{meProfile.region}<span aria-hidden="true">·</span>{meProfile.together}</p>
           <div className="me-reps"><span className="ui-label">대표 배지</span><RepBadges /></div>
@@ -247,7 +247,6 @@ function Shortcuts() {
       <A className="ui-card me-short-it" href={`/races/${race.raceId}/`}><b>내 대회</b><small>안중근 하프 · <DDay date={race.date} /></small></A>
       <A className="ui-card me-short-it" href="/train/"><b>저장한 글</b><small>훈련법 7개</small></A>
       <A className="ui-card me-short-it" href="/places/busan/"><b>저장한 장소</b><small>부산 광안리 등 5곳</small></A>
-      <A className="ui-card me-short-it" href="/settings/#account"><b>계정·설정</b><small>카카오로 가입</small></A>
     </nav>
   );
 }
@@ -257,8 +256,8 @@ export function MeScreen() {
     <div className="me">
       <PageHeader
         title="내 정보"
-        meta={<>{`Lv.${meLevel.level + 1}까지 ${n(meLevel.xp.next - meLevel.xp.now)} XP · 배지 `}<BadgesGot />{` / ${BADGES_TOTAL}`}</>}
-        action={<><Button href="/settings/">설정</Button><Button variant="primary" href="/settings/#account">프로필 고치기</Button></>}
+        meta="레벨 · 목표 · 최고 기록 · 배지"
+        action={<Button href="/settings/">설정</Button>}
       />
       <div className="me-top">
         <ProfileCard />
@@ -287,10 +286,6 @@ export function MeScreen() {
       </div>
       <div className="me-bottom">
         <LevelRoad />
-        <div className="ui-card me-prem">
-          <span><b>로봄 프리미엄</b><span className="ui-meta">{PREMIUM_EVENT_CHIP}</span></span>
-          <Button href="/premium/" size="sm">프리미엄 보기</Button>
-        </div>
         <Shortcuts />
       </div>
     </div>
