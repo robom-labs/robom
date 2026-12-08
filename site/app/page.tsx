@@ -1,7 +1,7 @@
 // robom.kr 첫 화면: 로봄이 무엇인지, 내 동네의 지금 러닝 점수(진짜 날씨), 기능 5가지, 진짜 대회·장소, 프리미엄, 자주 묻는 질문.
 /* eslint-disable @next/next/no-img-element -- 빌드 때 만든 고정 크기 QR SVG 라 이미지 런타임이 필요 없다. */
 import type { Metadata } from "next";
-import { Wordmark } from "@/components/brand/Wordmark";
+import { RobomLogo } from "@/components/brand/RobomLogo";
 import { IconArrowRight, IconCheck, IconChevronRight, IconMail, IconPin, IconPlay } from "@/components/icons";
 import { SignedInRedirect } from "@/components/auth/SessionHint";
 import { CoachArt, HeroArt, LogArt, PlanArt } from "@/components/landing/art";
@@ -13,16 +13,17 @@ import { AppLink, PublicLayout } from "@/components/shell";
 import { A, Accordion, Chip, DistanceChip } from "@/components/ui";
 import koreaMap from "@/data/korea-map.json";
 import { PLACES, placesOf } from "@/data/places";
-import { RACE_ROWS, RACES, RACES_AS_OF, upcomingRaces } from "@/data/races";
+import { RACE_ROWS, RACES, RACES_AS_OF, RACES_TODAY, upcomingRaces } from "@/data/races";
 import { SIDO } from "@/data/regions";
 import { WORKOUT_LIBRARY } from "@/data/train-library";
 import { daysUntil, formatDay, monthKey } from "@/lib/dates";
 import { pageMeta } from "@/lib/seo";
 import { INSTALL_QR_SRC, INSTALL_URL, PLAY_URL, PREMIUM_EVENT_CHIP, PREMIUM_PLANS, PREMIUM_STATUS, REFUND_PROMISE, SITE_ORIGIN, SITE_TAGLINE, SUPPORT_EMAIL } from "@/lib/site";
 
-const DESCRIPTION = "오늘 뛰기 좋은 시간, 내게 맞는 훈련, 전국 마라톤 대회와 달리기 좋은 장소까지 한곳에서. 휴대폰·태블릿·PC 어디서나 같은 기록으로 달려요.";
+// 검색 결과 첫 줄: 사람들이 찾는 말(마라톤 대회 일정·러닝 코스·러닝 플랜)을 앞에, 숫자로 믿음을 준다(REVISION §46).
+const DESCRIPTION = `이번 주말 어디서 뛸까? 전국 마라톤 대회 ${RACES.length}개 접수 일정, 동네 러닝 코스 ${PLACES.length}곳, 오늘 뛰기 좋은 시간과 내게 맞는 훈련 플랜까지 로봄 한곳에서.`;
 
-export const metadata: Metadata = pageMeta({ title: "로봄 | 달리는 모든 날의 러닝 코치", description: DESCRIPTION, path: "/", absoluteTitle: true });
+export const metadata: Metadata = pageMeta({ title: "로봄 | 전국 마라톤 대회 일정·러닝 코스·러닝 플랜", description: DESCRIPTION, path: "/", absoluteTitle: true });
 
 const FAQ: { q: string; a: string }[] = [
   { q: "로봄은 무료예요?", a: "네. 오늘 러닝 점수·옷차림, 달리기 기록, 워치 연동, 대회·장소·모임은 끝까지 무료. 로봄 프리미엄 = 매주 바뀌는 맞춤 플랜 · 페이스 코칭 · 기록 예측." },
@@ -56,10 +57,10 @@ function Feature({ index, children }: { index: number; children: React.ReactNode
 }
 
 export default function Home() {
-  const upcoming = upcomingRaces(RACE_ROWS, RACES_AS_OF);
+  const upcoming = upcomingRaces(RACE_ROWS, RACES_TODAY);
   const months = [...new Set(upcoming.map((race) => monthKey(race.date!)))].slice(0, 7).map((key) => ({ key, count: upcoming.filter((race) => monthKey(race.date!) === key).length }));
   // 구워 둔 HTML이 며칠 지나도 어색하지 않게, 기준일에서 한 주 뒤부터의 대회를 지역이 겹치지 않게 고른다.
-  const soon = upcoming.filter((race) => daysUntil(race.date!, RACES_AS_OF) >= 7 && race.distances.length > 0);
+  const soon = upcoming.filter((race) => daysUntil(race.date!, RACES_TODAY) >= 7 && race.distances.length > 0);
   const nextThree = soon.filter((race, index, list) => list.findIndex((item) => item.sido === race.sido) === index).slice(0, 3);
   const placeCounts = SIDO.map((sido) => ({ sido: sido.name, slug: sido.slug, count: placesOf(sido.name).length }));
   const sample = PLACES.find((place) => place.id === "gwangalli-beach") ?? PLACES[0];
@@ -71,7 +72,7 @@ export default function Home() {
       <section className="ld-hero" aria-labelledby="hero-title">
         <div className="ld-hero-in">
           <div className="ld-hero-copy">
-            <Wordmark width={176} title={null} />
+            <RobomLogo width={168} mascot={76} title={null} />
             <h1 id="hero-title">달리는 모든 날의<br />러닝 코치, <em>로봄</em></h1>
             <p className="ld-hero-lead">오늘 뛰기 좋은 시간, 내게 맞는 훈련,<br />전국 마라톤 대회까지 한곳에서.</p>
             <div className="ld-hero-actions">

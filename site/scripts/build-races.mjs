@@ -1,13 +1,12 @@
 // 대회 자료 공장(race-factory)의 races-2027.json을 사이트용 data/races.json 한 파일로 바꾼다.
-// 사용: node scripts/build-races.mjs <races-2027.json 경로>   (CI에서는 돌리지 않는다. 결과 JSON을 커밋한다.)
+// 사용: node scripts/build-races.mjs [races-2027.json 경로]   (기본: 저장소의 race-factory/races-2027.json. 결과 JSON을 커밋한다.)
+//   자료를 새로 고치는 흐름 전체는 race-factory/README.md · race-factory/ROUTINE.md.
 // 규칙: 공식 페이지로 확인한 사실만 옮긴다. verify 메모 글은 사이트로 보내지 않고 needsCheck 표시만 남긴다.
 import { readFile, writeFile } from "node:fs/promises";
 
-const sourcePath = process.argv[2];
-if (!sourcePath) {
-  console.error("사용: node scripts/build-races.mjs <races-2027.json 경로>");
-  process.exit(1);
-}
+import { fileURLToPath } from "node:url";
+
+const sourcePath = process.argv[2] ?? fileURLToPath(new URL("../../race-factory/races-2027.json", import.meta.url));
 
 import { applyRaceCorrections, loadCorrections } from "./data-corrections.mjs";
 
@@ -107,3 +106,16 @@ console.log(`data/races.json · ${races.length}개 · 자료 기준일 ${asOf} �
 // 브라우저가 가볍게 읽는 곁가지 파일: 기준일(서버 렌더의 '오늘')과 찾기용 목록.
 await writeFile(new URL("../data/races-meta.json", import.meta.url), `${JSON.stringify({ asOf, count: races.length })}\n`);
 await writeFile(new URL("../data/races-search.json", import.meta.url), `${JSON.stringify(races.map((race) => [race.id, race.name, race.sido, race.city, race.date]))}\n`);
+
+// 자료 고르기(2026-12-07): 새로 들어온 대회도 다른 대회와 같은 칸을 갖게 — 날짜(올해·작년)를 아는데 지난 5년 날씨가 없는 대회를 알려 준다.
+// 날씨는 race-factory/detail/past_weather.py 가 만든다(기상청 ASOS · 열쇠는 환경 변수). tests/data-coverage.test.mjs 가 빠진 것을 실패로 본다.
+{
+  const weather = JSON.parse(await readFile(new URL("../data/race-weather.json", import.meta.url), "utf8")).races;
+  const noWeather = races.filter((race) => (race.date || race.prevDate) && !weather[race.id]).map((race) => race.id);
+  if (noWeather.length) {
+    console.warn(`지난 날씨가 없는 대회 ${noWeather.length}개: ${noWeather.join(", ")}`);
+    console.warn("  → set -a; . <kma.env>; set +a; python3 -I race-factory/detail/past_weather.py --races site/data/races.json --out site/data/race-weather.json");
+  }
+  const noOrganizer = races.filter((race) => !race.organizer).length;
+  console.log(`칸 점검: 주최 없음 ${noOrganizer}개 · 날씨 없음 ${noWeather.length}개 (자세히: node scripts/data-coverage.mjs)`);
+}

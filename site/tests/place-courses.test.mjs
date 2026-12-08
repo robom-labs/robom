@@ -1,4 +1,5 @@
-// 장소 코스 선(data/places-courses.json, OpenStreetMap · ODbL): 선마다 검수 기준을 지키는지 본다.
+// 장소 코스 선(data/places-courses.json, OpenStreetMap · ODbL, 두루누비 · 한국관광공사): 선마다 검수 기준을 지키는지 본다.
+// 실내 트랙을 뺀 모든 장소에 선이 있어야 한다(선 있는 곳·없는 곳이 섞이지 않게).
 // 장소에서 300m 안으로 지나감 · 이웃한 점 60m 이하 · km = 하버사인 합 · 종류에 맞는 길이 · 점 400개 미만 · 한 바퀴 표시 = 시작·끝 50m 안.
 // 그리고 출처 쪽(/places/photo-credits/)에 OSM·ODbL 출처가 있다. 먼저 `npm run build` 가 돌아 있어야 한다(`npm test` 가 빌드를 함께 돌린다).
 import assert from "node:assert/strict";
@@ -27,17 +28,29 @@ function segmentDistance(p, a, b) {
 }
 const isTrack = (place, course) => place.kind === "운동장" && course.loop && course.km < 0.6;
 
-test("코스 선 자료: OSM 출처(ODbL) · 70곳 이상 · 모두 있는 장소", () => {
+test("코스 선 자료: OSM 출처(ODbL) · 두루누비 출처 · 실내 트랙을 뺀 모든 장소에 선", () => {
   assert.equal(data.source, "© OpenStreetMap contributors (ODbL)");
   assert.match(data.license, /^https:\/\/opendatacommons\.org\/licenses\/odbl\//);
   assert.match(data.asOf, /^\d{4}-\d{2}-\d{2}$/);
   assert.equal(data.count, entries.length);
-  assert.ok(entries.length >= 70, `코스 ${entries.length}곳`);
+  assert.match(data.durunubi.source, /두루누비/);
+  assert.match(data.durunubi.source, /한국관광공사/);
+  assert.match(data.durunubi.url, /^https:\/\//);
+  assert.equal(data.durunubi.count, entries.filter(([, course]) => course.durunubi).length);
+  // 섞여 있으면 보기 나쁘다: 실내 트랙(바깥 선 없음, 건물 위치만)을 뺀 모든 장소에 선이 있어야 한다.
+  const without = places.filter((place) => place.kind !== "실내" && !data.courses[place.id]).map((place) => place.id);
+  assert.deepEqual(without, [], `선 없는 장소 ${without.length}곳`);
   for (const [id, course] of entries) {
     assert.ok(byId.has(id), `${id}: 있는 장소`);
     assert.notEqual(byId.get(id).kind, "실내", `${id}: 실내는 선 없음`);
-    assert.deepEqual(Object.keys(course).sort(), ["km", "loop", "osmWays", "path"], `${id}: 모양`);
-    assert.ok(course.osmWays.length > 0 && course.osmWays.every((way) => Number.isInteger(way) && way > 0), `${id}: OSM 길 번호`);
+    if (course.durunubi) {
+      assert.deepEqual(Object.keys(course).sort(), ["durunubi", "km", "loop", "path"], `${id}: 모양(두루누비)`);
+      assert.match(course.durunubi.crsIdx, /^T_CRS_MNG\d+$/, `${id}: 두루누비 코스 번호`);
+      assert.ok(course.durunubi.name.length > 1, `${id}: 두루누비 코스 이름`);
+    } else {
+      assert.deepEqual(Object.keys(course).sort(), ["km", "loop", "osmWays", "path"], `${id}: 모양`);
+      assert.ok(course.osmWays.length > 0 && course.osmWays.every((way) => Number.isInteger(way) && way > 0), `${id}: OSM 길 번호`);
+    }
   }
 });
 
@@ -87,4 +100,9 @@ test("코스 선 출처 쪽: OSM · ODbL · 몇 곳인지", async () => {
   assert.ok(html.includes(`href="${data.license}"`), "ODbL 링크");
   assert.ok(html.includes('href="https://www.openstreetmap.org/copyright"'), "OSM 저작권 안내 링크");
   assert.match(html, new RegExp(`코스 선 <span[^>]*>${entries.length}곳</span>`));
+  const durunubi = entries.filter(([, course]) => course.durunubi).length;
+  if (durunubi) {
+    assert.match(html, /© 두루누비·한국관광공사/, "두루누비 출처");
+    assert.ok(html.includes(`href="${data.durunubi.url}"`), "두루누비 링크");
+  }
 });

@@ -28,7 +28,9 @@ export async function checkRaceDetail({ page, width, open, noOverflow, axe, race
   const dated = races.find((race) => race.date && race.fee) ?? races.find((race) => race.date);
   const rich = races.find((race) => race.id === "ahn-jung-geun-peace-marathon") ?? dated;
   const sparse = races.find((race) => !race.date && race.prevDate && !race.venue && !race.regOpen && !race.regClose && !race.capacity) ?? races.find((race) => !race.date);
-  const targets = width === 390 || width === 1440 ? [dated, rich, sparse] : [dated];
+  // 날짜를 하나도 모르는 대회(지난 날씨 대신 "대회 날짜 발표 전" 칸).
+  const undated = races.find((race) => !race.date && !race.prevDate) ?? sparse;
+  const targets = width === 390 || width === 1440 ? [dated, rich, sparse, undated] : [dated];
 
   for (const race of [...new Set(targets)]) {
     await open(page, `/races/${race.id}/`);
@@ -89,9 +91,10 @@ export async function checkRaceDetail({ page, width, open, noOverflow, axe, race
     await pace.locator('input[type="number"]').nth(0).fill("1");
     assert.ok((await pace.locator("tbody tr").count()) >= 1, `${name}: 구간 표`);
 
-    // 지난 5년 같은 날 날씨: 기상청 자료가 있는 대회만 표(해마다 한 줄), 없으면 칸 없음. 후기는 첫 후기.
+    // 지난 5년 같은 날 날씨: 기상청 자료가 있으면 표(해마다 한 줄), 없으면 같은 칸에 "대회 날짜 발표 전". 후기는 첫 후기.
+    assert.equal(await page.locator(".rd-wx").count(), 1, `${name}: 날씨 칸은 늘 하나`);
     if (hasWeather(race.id)) assert.ok((await page.locator(".rd-wx-table tbody tr").count()) >= 4, `${name}: 지난 날씨 표`);
-    else assert.equal(await page.locator(".rd-wx").count(), 0, `${name}: 날씨 자료 없으면 칸 없음`);
+    else assert.match(await page.locator(".rd-wx").innerText(), /대회 날짜 발표 전/, `${name}: 날씨 자료 없으면 안내`);
     assert.match(await page.locator(".rd-reviews").innerText(), /아직 후기 없음/, `${name}: 후기 0`);
     assert.equal(await page.locator(".rd-phone").isVisible(), !phone, `${name}: 휴대폰으로 보내기는 넓은 화면에서만`);
 

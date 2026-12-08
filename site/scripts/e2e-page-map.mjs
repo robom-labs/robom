@@ -218,6 +218,7 @@ try {
     assert.equal(await page.locator(".pl-map .kmap-credit-extra").innerText().then((text) => text.replace(/\s*·\s*$/, "")), "코스 © OpenStreetMap 기여자", "지도 출처 줄에 OSM");
     assert.ok((await page.locator(".pl-map .kmap-credit").evaluate((node) => parseFloat(getComputedStyle(node).fontSize))) >= 12, "출처 글 12px 이상");
     assert.equal(await page.locator(".pl-panel .pl-course").innerText(), courseLabel, "고른 장소 칸 코스 줄");
+    assert.equal(await page.locator(".pl-panel .pl-course-src").innerText(), "출발한 곳으로 돌아옴 · 선 © OpenStreetMap 기여자", "고른 장소 칸 코스 출처 줄");
     // 출처 줄이 고른 장소 칸·축척 막대와 겹치지 않음
     const overlap = await page.evaluate(() => {
       const rect = (sel) => document.querySelector(sel)?.getBoundingClientRect();

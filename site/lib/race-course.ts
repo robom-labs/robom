@@ -1,10 +1,36 @@
 // 대회 코스 지도(MASTER_PLAN §15-23) 계산만 하는 곳: 자료 읽기, 종목 주소 이름(?course=), 기본 종목 고르기,
 // 선 위 km → 자리, 자리 → 가장 가까운 km, 반환점, 구간 목록. 화면·지도 없이 시험한다(tests/race-course.test.mjs).
 // 여기서는 "@/..." 를 쓰지 않는다(node 시험이 바로 읽게).
-import type { CourseSource, RaceCourse } from "../data/race-detail-courses";
+import type { CourseSource, RaceCourse, RaceVenue, VenueNote } from "../data/race-detail-courses";
 
 export type LatLng = readonly [number, number];
 type Line = readonly LatLng[];
+
+
+// ── 출처 글자·출처 줄·오르막 합(화면에서 쓴다, 큰 자료 없이) ──
+export const COURSE_SOURCE_LABEL: Record<CourseSource, string> = {
+  official_gpx: "주최 측 GPX",
+  traced_official_image: "공식 코스 그림을 따라 그린 선",
+  traced_prev_edition: "지난 대회 코스를 따라 그린 선",
+};
+
+/** "공식 코스 그림을 따라 그린 선 · 2027 대회 기준 · 12/7 확인 · © OpenStreetMap 기여자"(GPX 는 OSM 줄 없이). */
+export function courseCredit(course: RaceCourse) {
+  const [, month, day] = course.checked.split("-").map(Number);
+  const parts = [COURSE_SOURCE_LABEL[course.source], `${course.edition} 대회 기준`, `${month}/${day} 확인`];
+  if (course.source !== "official_gpx") parts.push("© OpenStreetMap 기여자");
+  return parts;
+}
+
+/** 오르막을 다 합친 높이(m). 2m 보다 작은 흔들림은 세지 않는다. */
+export function totalClimb(elevation: readonly (readonly [number, number])[]) {
+  let climb = 0;
+  let base = elevation[0]?.[1] ?? 0;
+  for (const [, height] of elevation) {
+    if (height - base >= 2) { climb += height - base; base = height; } else if (height < base) base = height;
+  }
+  return Math.round(climb);
+}
 
 const SOURCES: readonly CourseSource[] = ["official_gpx", "traced_official_image", "traced_prev_edition"];
 const DEG = Math.PI / 180;
@@ -58,6 +84,45 @@ export function parseRaceCourses(raw: unknown): Record<string, RaceCourse[]> {
     }
   }
   for (const list of Object.values(out)) list.sort((a, b) => b.distanceKm - a.distanceKm);
+  return out;
+}
+
+const inKorea = (lat: number, lng: number) => lat > 33 && lat < 39 && lng > 124 && lng < 132;
+const https = (value: unknown) => { const url = str(value); return url && /^https?:\/\//.test(url) ? url : undefined; };
+
+/**
+ * 출발·도착 장소 자료(race-venues.json 모양: { "<대회 id>": { name, lat, lng, checked, url?, reason?, events?: { "<종목>": { reason, url?, name?, lat?, lng? } } } })
+ * 를 읽는다. 확인 날이 없으면 버린다. 이름·좌표(한국 안)가 없으면 장소 없이(이유·링크만) 둔다. 종목 이유는 글이 있는 것만.
+ */
+export function parseRaceVenues(raw: unknown): Record<string, RaceVenue> {
+  const out: Record<string, RaceVenue> = {};
+  if (!raw || typeof raw !== "object") return out;
+  for (const [key, item] of Object.entries(raw as Record<string, unknown>)) {
+    if (!item || typeof item !== "object" || key.startsWith("_")) continue;
+    const entry = item as Record<string, unknown>;
+    const name = str(entry.name), checked = str(entry.checked);
+    const lat = Number(entry.lat), lng = Number(entry.lng);
+    if (!checked || !/^\d{4}-\d{2}-\d{2}$/.test(checked)) continue;
+    // 장소가 아직 발표되지 않은 대회는 좌표 없이(이유·링크만) 둔다 → 화면은 시·군·구 자리 핀.
+    const spot = name && inKorea(lat, lng) ? { name, lat, lng } : {};
+    const events: Record<string, VenueNote> = {};
+    if (entry.events && typeof entry.events === "object") {
+      for (const [label, note] of Object.entries(entry.events as Record<string, unknown>)) {
+        if (!note || typeof note !== "object") continue;
+        const n = note as Record<string, unknown>;
+        const reason = str(n.reason);
+        if (!reason) continue;
+        const nLat = Number(n.lat), nLng = Number(n.lng);
+        const own = str(n.name) && inKorea(nLat, nLng) ? { name: str(n.name), lat: nLat, lng: nLng } : {};
+        events[label] = { reason, ...(https(n.url) ? { url: https(n.url) } : {}), ...own };
+      }
+    }
+    out[key] = {
+      raceId: key, ...spot, checked, events,
+      ...(https(entry.url) ? { url: https(entry.url) } : {}),
+      ...(str(entry.reason) ? { reason: str(entry.reason) } : {}),
+    };
+  }
   return out;
 }
 

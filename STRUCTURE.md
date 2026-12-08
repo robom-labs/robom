@@ -3,6 +3,7 @@
 ```text
 robom/
   site/                  # robom.kr 통합 홈페이지
+  race-factory/          # robom.kr 대회 목록 원재료(공식 페이지로 확인한 자료·합치기/검사 스크립트·정기 정리 ROUTINE.md)
   ops/                   # 포트폴리오 운영 장부
     registry/apps.yml    # 앱 목록 단일 소스
     state/               # 본사와 앱별 현재 상태

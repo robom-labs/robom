@@ -70,7 +70,7 @@ test("첫 화면은 로봄 러닝 코치 랜딩이며 다른 앱을 보여 주�
   const html = await response.text();
   const visible = visibleHtml(html);
   assert.match(html, /<html lang="ko"/);
-  assert.match(html, /<title>로봄 \| 달리는 모든 날의 러닝 코치<\/title>/);
+  assert.match(html, /<title>로봄 \| 전국 마라톤 대회 일정·러닝 코스·러닝 플랜<\/title>/);
   assert.match(visible, /<h1[^>]*>달리는 모든 날의<br\/?>러닝 코치, <em>로봄<\/em><\/h1>/);
   assert.equal(countOccurrences(visible, "<h1"), 1);
   assert.match(html, /본문 바로가기/);
@@ -294,7 +294,11 @@ test("대회 자료와 대회 쪽은 공식 출처가 있는 진짜 대회만 �
     assert.match(race.id, /^[a-z0-9-]+$/, race.id);
     assert.match(race.officialUrl, /^https?:\/\//, `${race.id}: 공식 주소`);
     assert.ok(race.sources.length >= 1 && race.sources.every((source) => /^https?:\/\//.test(source.url) && /^\d{4}-\d{2}-\d{2}$/.test(source.checked)), `${race.id}: 출처`);
-    if (race.date) assert.match(race.date, /^202[67]-\d{2}-\d{2}$/, `${race.id}: 날짜`);
+    // 날짜는 첫 판(2026-12) 뒤로, 자료 기준일의 다음 해까지(해마다 다음 대회로 바뀌어도 시험이 낡지 않게).
+    if (race.date) {
+      assert.match(race.date, /^\d{4}-\d{2}-\d{2}$/, `${race.id}: 날짜`);
+      assert.ok(race.date >= "2026-12-01" && Number(race.date.slice(0, 4)) <= Number(asOf.slice(0, 4)) + 1, `${race.id}: 날짜 ${race.date}`);
+    }
     else assert.equal(race.status, "tba", `${race.id}: 날짜 없는 대회는 미정`);
     assert.ok(!("verify" in race), `${race.id}: 확인 메모는 사이트로 보내지 않는다`);
     if (race.date) sidos.add(race.sido);

@@ -20,3 +20,7 @@ site/screenshots/
 # os
 .DS_Store
 Thumbs.db
+
+# 대회 지킴이 상태·보고서는 race-watch-state 가지에만 둔다(.github/workflows/race-watch.yml)
+race-factory/reports/watch.json
+race-factory/reports/watch-state.json

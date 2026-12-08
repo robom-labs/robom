@@ -3,11 +3,11 @@
 // 상태를 따르는 산호색 주 버튼, 끝난 대회 띠, 접수 일정, 알림 미리 보기, 비슷한 대회, 주소 복사.
 // 정적 HTML 은 자료 기준일로 그려지고 브라우저에서 오늘로 바뀐다(useToday).
 import { closeText, raceBadge, regLine, type Badge } from "@/app/races/race-status";
-import { IconBell, IconCheck, IconExternal, IconPremium } from "@/components/icons";
+import { IconBell, IconCalendar, IconCheck, IconExternal, IconPremium } from "@/components/icons";
 import { A, DistanceChip, toast } from "@/components/ui";
 import { PREMIUM_LIMITS } from "@/lib/site";
 import type { DistanceGroup, Race, RaceRow } from "@/data/races";
-import { daysUntil, dday, formatDay, weekday } from "@/lib/dates";
+import { daysUntil, dday, formatDay, formatFullDay, weekday } from "@/lib/dates";
 import { useToday } from "@/lib/use-today";
 import { setRaceAlerts, useMyRace, useRaceAlerts } from "@/lib/race-prefs";
 
@@ -114,6 +114,19 @@ export function OfficialLink({ race }: { race: LiveRace }) {
 /** 휴대폰: 주 버튼을 아래에 붙인다. */
 export function CtaDock({ race }: { race: LiveRace }) {
   return <div className="rd-dock"><RaceCta race={race} place="dock" /></div>;
+}
+
+/** 머리의 날짜 줄. 해마다 열리는 대회라 대회 날이 지나면(자료를 고치지 않아도) 지난 날짜 대신
+ *  "다음 대회 날짜 발표 전"과 지난 대회 날을 보여 준다. 새 날짜는 공식 페이지에서 확인한 뒤에만 자료에 들어온다(race-factory). */
+export function RaceHeroDate({ race, year, prevDate, start }: { race: Pick<LiveRace, "date" | "status">; year: number; prevDate: string | null; start: string | null }) {
+  const today = useToday();
+  if (race.date && daysUntil(race.date, today) < 0) {
+    return <p data-next="tba"><IconCalendar size={18} /><b>다음 대회 날짜 발표 전</b><span>지난 대회 {formatFullDay(race.date)}</span></p>;
+  }
+  if (race.date) {
+    return <p><IconCalendar size={18} /><b>{formatFullDay(race.date)}</b>{race.status === "tentative" && <span className="rd-hero-tent">예정</span>}<span>{start ? `${start} 출발` : "출발 시각 공개 전"}</span></p>;
+  }
+  return <p><IconCalendar size={18} /><b>{year}년 날짜 발표 전</b>{prevDate && <span>작년엔 {formatDay(prevDate)}</span>}</p>;
 }
 
 /** 끝난 대회: 머리 위 한 줄. */

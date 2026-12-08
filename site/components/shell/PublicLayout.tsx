@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { SITE_BUILD_SHA, SITE_VERSION } from "@/app/app-data";
 import { PublicAccountLink } from "@/components/auth/ShellAuth";
 import { SUPPORT_EMAIL } from "@/lib/site";
-import { Wordmark } from "../brand/Wordmark";
+import { RobomLogo } from "../brand/RobomLogo";
 import { IconMore } from "../icons";
 import { A } from "../ui/A";
 import { AppLink, OverlayButton } from "./OverlayButton";
@@ -23,7 +23,7 @@ export function PublicNav({ current }: { current?: PublicNavKey }) {
   return (
     <header className="pub-nav">
       <div className="pub-nav-in">
-        <A className="pub-brand" href="/" aria-label="로봄 첫 화면"><Wordmark width={112} title={null} /><small>러닝 코치</small></A>
+        <A className="pub-brand" href="/" aria-label="로봄 첫 화면"><RobomLogo width={100} title={null} /><small>러닝 코치</small></A>
         <nav className="pub-links" aria-label="주요 메뉴">
           {LINKS.map((link) => <A key={link.key} href={link.href} aria-current={link.key === current ? "page" : undefined}>{link.label}</A>)}
         </nav>
@@ -42,7 +42,7 @@ export function PublicFooter() {
     <footer className="pub-foot">
       <div className="pub-foot-in">
         <div className="pub-foot-brand">
-          <Wordmark width={104} title="로봄" />
+          <RobomLogo width={104} title="로봄" />
           <p>로봄 · 러닝 코치</p>
         </div>
         <nav className="pub-foot-links" aria-label="안내">

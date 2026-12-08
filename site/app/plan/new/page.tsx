@@ -3,7 +3,7 @@
 import type { Metadata } from "next";
 import { AppShell } from "@/components/shell";
 import { DIST_GROUP, DISTS, type Dist } from "@/data/plan-maker";
-import { RACES, RACES_AS_OF, upcomingRaces } from "@/data/races";
+import { RACES, RACES_TODAY, upcomingRaces } from "@/data/races";
 import { pageMeta } from "@/lib/seo";
 import { PlanMaker, type RacePick } from "./PlanMaker";
 import "../plan.css";
@@ -16,7 +16,7 @@ export const metadata: Metadata = pageMeta({
 });
 
 // 대회 날 빠른 고르기: 진짜 대회 자료에서 거리마다 다가오는 대회(가벼운 모양만 브라우저로 보낸다).
-const upcoming = upcomingRaces(RACES.filter((race) => race.kind === "road"), RACES_AS_OF).sort((a, b) => (a.date! < b.date! ? -1 : 1));
+const upcoming = upcomingRaces(RACES.filter((race) => race.kind === "road"), RACES_TODAY).sort((a, b) => (a.date! < b.date! ? -1 : 1));
 const RACE_PICKS = Object.fromEntries(DISTS.map((dist) => [dist, upcoming.filter((race) => race.distances.some((item) => item.group === DIST_GROUP[dist])).slice(0, 40).map((race) => ({ id: race.id, name: race.name, date: race.date!, place: [race.sido, race.city].filter(Boolean).join(" ") }))])) as Record<Dist, RacePick[]>;
 
 export default function PlanNewPage() {
