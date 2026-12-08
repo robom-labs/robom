@@ -18,7 +18,7 @@ import { boundsOf, inBounds, parseViewQuery, viewQuery, type MapBounds } from "@
 import { amenitiesOf } from "@/data/place-info";
 import { placesOn, type Place } from "@/data/places";
 import { LENGTH_FILTERS, placeLengthText, placeRunKm, placeSummary, type LengthFilterId } from "@/data/place-summary";
-import { courseText, placeCourse, placeCourseCard } from "@/data/places-courses";
+import { COURSE_CREDIT, DURUNUBI_CREDIT, courseText, placeCourse, placeCourseCard } from "@/data/places-courses";
 import { distanceKm, REGIONS, SIDO, sidoByName, type SidoName } from "@/data/regions";
 import { useRegion } from "@/lib/region-store";
 import { useToday } from "@/lib/use-today";
@@ -485,7 +485,7 @@ export function PlacesBrowser() {
               </button>
             )}
             {/* 그린 지도(네이버 지도를 못 불러올 때)만: 휴대폰은 지도 안 출처 글이 지도를 가려 목록 아래로 옮긴다(네이버 지도면 숨김). */}
-            <p className="pl-note pl-credit" id="map-credit">{KOREA_MAP_CREDIT}</p>
+            <p className="pl-note pl-credit" id="map-credit">{COURSE_CREDIT}(ODbL) · {DURUNUBI_CREDIT} · {KOREA_MAP_CREDIT}</p>
           </div>
         </section>
 
