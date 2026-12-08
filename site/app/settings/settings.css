@@ -15,6 +15,13 @@
 .st-toc a[aria-current="true"] svg:first-child { color: var(--coral-ink); }
 .st-toc li[data-tone="danger"] a { color: var(--coral-ink); }
 .st-toc-go { display: none; color: var(--faint); }
+/* 자료 안내(§56): 목차 맨 아래 구석 작은 글자. 누르면 오른쪽(폰은 화면 하나)에 출처·기준일 모음. */
+.st-toc-data { display: flex; justify-content: flex-end; padding: 0 8px; }
+.st-toc-data a { display: inline-flex; align-items: center; min-height: 32px; padding: 0 4px; color: var(--sub); font-size: 12px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.st-toc-data a[aria-current="true"] { color: var(--navy); }
+.st-data .st-row-t small { line-height: 1.55; }
+.st-data .st-row-t small a { color: var(--coral-ink); text-decoration: underline; text-underline-offset: 3px; }
+.st-data-lead { margin: 2px 0 6px; }
 .st-toc-foot { display: flex; flex-direction: column; gap: 2px; margin-top: 10px; padding: 10px 12px 4px; border-top: 1px solid var(--line-soft); color: var(--sub); font-size: 12px; font-weight: 700; }
 
 /* 내용 칸 */
@@ -88,13 +95,6 @@
 /* 프리미엄·결제 */
 .st-prem { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 8px; padding: 16px 18px; border-radius: 18px; background: #fff8ef; }
 .st-prem-name { font-size: 18px; font-weight: 900; }
-.st-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
-.st-plans li { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border-radius: 16px; box-shadow: inset 0 0 0 1.5px var(--line-2); }
-.st-plans li[data-plan="yearly"] { box-shadow: inset 0 0 0 2px var(--navy); }
-.st-plans b { font-size: 14px; font-weight: 900; }
-.st-plans p { color: var(--sub); font-size: 13px; font-weight: 700; }
-.st-plans .num { margin-right: 1px; color: var(--navy); font-size: 26px; }
-.st-plans small { color: var(--sub); font-size: 12px; font-weight: 700; }
 
 /* QR 창 */
 .st-qr { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
@@ -141,6 +141,7 @@
   .st-toc a[aria-current="true"] svg:first-child { color: var(--sub); }
   .st-toc-go { display: block; }
   .st-toc-foot { display: flex; }
+  .st-toc-data a { min-height: 48px; font-size: 13px; }
   .st[data-view="list"] .st-content { display: none; }
   .st[data-view="content"] .st-toc, .st[data-view="content"] .st-head { display: none; }
   .st-back { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; margin: -6px 0 4px -6px; padding: 0 8px 0 2px; border-radius: 12px; color: var(--sub); font-size: 14px; font-weight: 900; }
@@ -153,7 +154,6 @@
   .st-merged { flex-direction: column; }
   .st-merged-map { width: 100%; height: auto; }
   .st-zones { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .st-plans { grid-template-columns: 1fr; }
   /* 표시 칸: 바꾼 것이 있으면 저장 버튼이 아래 탭 위에 붙는다. */
   .st-panel-acts:has(.st-save) { position: fixed; left: 16px; right: 16px; bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom, 0px) + 12px); z-index: 30; justify-content: flex-end; padding: 10px; border-radius: 18px; background: #fff; box-shadow: var(--shadow-pop); }
   .st-panel-acts .st-save { flex: 1; }

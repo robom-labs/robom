@@ -84,9 +84,14 @@ test("프리미엄: 사전 체험 문구·승인된 값·표·값 카드·환불
   assert.doesNotMatch(html, /D-\d/);
 });
 
-test("고객센터: 찾기·많이 찾는 말·분류·문의하기(메일 주소), 코랄 하나", async () => {
+test("고객센터: 찾기·분류·문의하기(메일 주소), 코랄 하나 · 위쪽 칩 줄 없음(§56)", async () => {
   const html = await page("/help/");
-  for (const word of ["환불", "워치", "해지", "플랜", "톡방", "탈퇴"]) assert.match(html, new RegExp(`aria-pressed="false"[^>]*>${word}<`), `많이 찾는 말 ${word}`);
+  // §56 H3: 찾기 칸 아래 "많이 찾는 말" 칩 줄은 왼쪽 분류와 겹쳐 뺌. 칩은 찾기 결과 0개일 때만(FAQ_KEYWORDS).
+  assert.ok(!html.includes('aria-label="많이 찾는 말"'), "위쪽 많이 찾는 말 칩 줄 없음");
+  const faqSrc = await readFile(new URL("../app/help/faq.ts", import.meta.url), "utf8");
+  for (const word of ["환불", "워치", "해지", "플랜", "톡방", "탈퇴"]) assert.ok(new RegExp(`FAQ_KEYWORDS[^\\n]*"${word}"`).test(faqSrc), `결과 0개일 때 칩 ${word}`);
+  // §47·§56: 앱은 이미 나와 있음 — "새 로봄 앱"·"준비 중 · 아직 Google Play에 없음" 말 없음.
+  assert.doesNotMatch(faqSrc, /새 로봄 앱|아직 Google Play에 없음/, "고객센터 낡은 앱 말");
   for (const cat of ["많이 찾는", "전체", "계정·로그인", "기록·기기 연결", "훈련·플랜", "프리미엄·결제", "환불", "대회·장소", "모임·신고"]) assert.ok(html.includes(`<span>${cat}</span>`), `분류 ${cat}`);
   assert.ok(html.includes("hello.robom@gmail.com"));
   assert.ok(html.includes("답을 못 찾았나요?"));

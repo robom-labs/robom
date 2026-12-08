@@ -1,0 +1,24 @@
+/* REVISION §56 내 정보 다듬기(12/8 밤). me.css 는 §49(PR #73)도 고치는 중이라 겹치지 않게 따로 둔다.
+   - 바로가기 3칸(계정·설정 칸을 뺌, 머리줄 "설정"과 겹침).
+   - 폰 순서: 곧 받을 것 → 내 목표 → 최고 기록 → 배지(+고른 배지) → 시즌 → 누적 → 올해 → 신발·기기·모임·공개 범위.
+   - 폰: 카드 머리 글자 링크("모임 ›" "바꾸기 ›" 등)도 누르는 칸 48px(§52 6절). */
+.me-short { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 1099px) { .me-short { grid-template-columns: repeat(3, minmax(0, 1fr)); } .me-b-skill { order: 8; grid-column: 1 / -1; } }
+@media (max-width: 767px) {
+  .me-short { grid-template-columns: minmax(0, 1fr); }
+  .me-b-next { order: 1; }
+  .me-b-goal { order: 2; }
+  .me-b-bests { order: 3; }
+  .me-b-badges { order: 4; }
+  .me-b-detail { order: 5; }
+  .me-b-season { order: 6; }
+  .me-b-totals { order: 7; }
+  .me-b-year { order: 8; }
+  .me-b-skill { order: 9; }
+  .me-b-shoes { order: 10; }
+  .me-b-devs { order: 11; }
+  .me-b-social { order: 12; }
+  .me-b-priv { order: 13; }
+  .me .me-more { min-height: 48px; display: inline-flex; align-items: center; }
+  .me-short-it { min-height: 56px; justify-content: center; }
+}

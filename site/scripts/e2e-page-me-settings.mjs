@@ -56,7 +56,7 @@ try {
     const [left, right] = await Promise.all([page.locator(".me-l").boundingBox(), page.locator(".me-r").boundingBox()]);
     assert.ok(left && right && right.x > left.x + left.width - 1 && Math.abs(left.y - right.y) < 2, "왼쪽·오른쪽 두 칸");
     assert.ok(left.width / (left.width + right.width) > 0.6, "왼쪽이 약 2/3");
-    assert.equal(await page.locator(".ui-btn--primary:visible").count(), 1, "/me/ 코랄 하나");
+    assert.equal(await page.locator(".ui-btn--primary:visible").count(), 0, "/me/ 코랄 없음(§56: 보는 화면)");
     assert.equal(await page.locator(".me-badge").count(), 38);
     await page.locator('.me-badge[aria-label^="첫 10K"]').click();
     await page.waitForFunction(() => document.querySelector(".me-bd-name")?.textContent === "첫 10K");
@@ -162,7 +162,8 @@ try {
     assert.equal(await noOverflow(page), true, `${width}: /me/ 가로 넘침`);
     const order = await page.evaluate(() => [...document.querySelectorAll(".me-b")].map((node) => [node.className.match(/me-b-(\w+)/)[1], node.getBoundingClientRect().top]).sort((a, b) => a[1] - b[1]).map(([key]) => key));
     if (width === 390) {
-      assert.deepEqual(order.slice(0, 5), ["next", "badges", "detail", "goal", "season"], `${width}: 폰 순서`);
+      // §56(MENU_SETTINGS_PLAN M3): 폰은 다음 할 일 → 목표 → 최고 기록 → 배지 → 자세히(me-56.css).
+      assert.deepEqual(order.slice(0, 5), ["next", "goal", "bests", "badges", "detail"], `${width}: 폰 순서`);
       assert.equal(await page.locator(".me-fam:visible").count(), 1, "폰 배지 진열장은 접힘");
       await page.locator(".me-badges-more").click();
       assert.equal(await page.locator(".me-fam:visible").count(), 10, "모두 보기");
