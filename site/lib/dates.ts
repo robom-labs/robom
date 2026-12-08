@@ -55,6 +55,19 @@ export function formatDateTime(iso: string) {
   return time && time !== "00:00" ? `${formatDay(iso)} ${time}` : formatDay(iso);
 }
 
+/** 요일 번호(일 = 0 … 토 = 6). 모든 화면의 주는 일요일~토요일이다(REVISION §48 1절). */
+export function sundayIndex(iso: string) {
+  return new Date(Date.UTC(...ymd(iso))).getUTCDay();
+}
+
+/** 그날이 든 주의 일요일 "YYYY-MM-DD". 주 묶음·주간 거리·연속 주가 모두 이 함수로 주를 나눈다. */
+export function sundayOf(iso: string) {
+  return new Date((dayNumber(iso) - sundayIndex(iso)) * DAY).toISOString().slice(0, 10);
+}
+
+/** 달력·표 머리의 요일 글자(일요일부터). */
+export const WEEKDAYS_SUN = WEEKDAYS;
+
 export function monthKey(iso: string) {
   return iso.slice(0, 7);
 }
