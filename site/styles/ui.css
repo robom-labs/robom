@@ -16,7 +16,7 @@
 .ui-crumb a:hover { color: var(--coral-ink); }
 .ui-crumb [aria-current] { color: var(--navy); }
 .ui-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; margin-bottom: 24px; }
-.ui-head h1 { font-size: 30px; letter-spacing: -.04em; line-height: 1.25; }
+.ui-head h1 { font-size: 30px; letter-spacing: -.04em; line-height: 1.25; text-wrap: balance; }
 .ui-head-meta { margin-top: 6px; color: var(--sub); font-size: 13px; font-weight: 700; }
 .ui-head-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 @media (max-width: 767px) { .ui-head { margin-bottom: 18px; } .ui-head h1 { font-size: 24px; } }

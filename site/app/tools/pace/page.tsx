@@ -48,7 +48,7 @@ export default function PaceToolPage() {
           <div className="ui-table-wrap" tabIndex={0} role="group" aria-label="페이스별 완주 기록 표">
             <table className="ui-table">
               <caption className="sr-only">1km 페이스별 5K·10K·하프·풀코스 완주 기록</caption>
-              <thead><tr><th scope="col">1km 페이스</th>{STANDARD_DISTANCES.slice().reverse().map((item) => <th key={item.label} scope="col" className="r">{item.label === "풀" ? "풀코스" : item.label}</th>)}</tr></thead>
+              <thead><tr><th scope="col">페이스<span className="sr-only">(1km)</span></th>{STANDARD_DISTANCES.slice().reverse().map((item) => <th key={item.label} scope="col" className="r">{item.label}</th>)}</tr></thead>
               <tbody>
                 {PACES.map((pace) => (
                   <tr key={pace}>

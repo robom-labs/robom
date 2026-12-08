@@ -73,8 +73,10 @@
 }
 .cx-table .ui-table th, .cx-table .ui-table td { white-space: nowrap; }
 @media (max-width: 767px) {
-  .cx-table .ui-table th, .cx-table .ui-table td { padding-left: 8px; padding-right: 8px; }
-  .cx-table .ui-table td .num, .cx-table .ui-table th .num { font-size: 14.5px; }
+  .cx-table .ui-table th, .cx-table .ui-table td { padding-left: 6px; padding-right: 6px; }
+  .cx-table .ui-table th:first-child, .cx-table .ui-table td:first-child { padding-left: 12px; }
+  .cx-table .ui-table th:last-child, .cx-table .ui-table td:last-child { padding-right: 12px; }
+  .cx-table .ui-table td .num, .cx-table .ui-table th .num { font-size: 14px; }
 }
 .cx-intro a, .cx-empty a { color: var(--coral-ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 
@@ -93,3 +95,14 @@
 .cx-fold summary::-webkit-details-marker { display: none; }
 .cx-fold summary::after { content: ""; flex: none; width: 8px; height: 8px; margin: -4px 4px 0 auto; border-right: 2px solid var(--sub); border-bottom: 2px solid var(--sub); transform: rotate(45deg); }
 .cx-fold[open] summary::after { margin-top: 4px; transform: rotate(-135deg); }
+
+/* 러닝 코스 한 곳: 장소 칸 부품(원래 좁은 고른 장소 칸용)을 넓은 쪽에 맞게 — 글을 자르지 않고 다 보여 준다. */
+.cx-place .pl-info dd { display: block; overflow: visible; -webkit-line-clamp: unset; text-wrap: balance; }
+.cx-place .pl-info-src { font-size: 12.5px; text-wrap: pretty; }
+.cx-place .pl-course-src, .cx-place .pl-gal-credit { text-wrap: balance; }
+.cx-list span { text-wrap: pretty; }
+.cx-list a { text-wrap: balance; }
+.cx-grid .rcard-main b { text-wrap: balance; }
+.cx-intro a { white-space: nowrap; }
+/* 휴대폰 폭: 이름(dt) 위, 값(dd) 아래로 놓아 긴 안내(쉬는 날 등)가 넓게 쓰이게 */
+@media (max-width: 767px) { .cx-place .pl-info dl > div { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
