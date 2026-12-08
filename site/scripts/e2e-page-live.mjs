@@ -272,11 +272,10 @@ try {
 
   // ── 회원에게 예시 러너(피리) 자료가 내 것처럼 보이지 않음(QA 2): 훈련 · 프리미엄 · 설정 ──
   await withMember(1440, 1000, async (page) => {
-    await open(page, "/train/", "text=첫 달리기 20분 걷뛰기");
+    await open(page, "/train/", "#tr-mine-title");
     const train = await page.locator("main").innerText();
-    assert.match(train, /첫 달리기 20분 걷뛰기/, "훈련: 처음 시작 모습");
-    assert.doesNotMatch(train, /Lv\.23|10K 50분 깨기|4\/10주|피리/, "훈련: 예시 러너 값 없음");
-    assert.match(await page.locator(".tr-libtabs").innerText(), /내 훈련\s*0/);
+    assert.doesNotMatch(train, /Lv\.23|10K 50분 깨기|4\/10주|피리|오늘 플랜/, "훈련: 예시 러너 값 없음");
+    assert.match(await page.locator(".tr-mine .tr-sec-head").innerText(), /담은 0/, "훈련: 내 훈련은 회원만 · 처음엔 0개");
     await open(page, "/premium/", "#pm-left-title");
     assert.doesNotMatch(await page.locator("main").innerText(), /안중근/, "프리미엄: 예시 러너 대회 없음");
     await open(page, "/settings/#account", "#st-account");

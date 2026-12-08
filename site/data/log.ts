@@ -3,7 +3,7 @@
 // 화면은 늘 "미리 보기" 띠와 함께 보여 준다. 새 앱이 나오면 로그인한 사람의 기록으로 바뀐다.
 
 import LOG_ROUTE_DATA from "./log-routes.json";
-import { PREVIEW_ANCHOR, PREVIEW_SYNC, dowOf, isoPlus, syncAtText, type PreviewClock } from "../lib/preview-clock";
+import { PREVIEW_ANCHOR, PREVIEW_SYNC, dowOf, isoPlus, previewClock, type PreviewClock } from "../lib/preview-clock";
 import { dayNumber } from "../lib/dates";
 
 // 이 파일의 날짜·칸 번호는 이야기 날짜(lib/preview-clock 의 PREVIEW_ANCHOR = 12/6, 2026년 1월 1일 = 0번 칸)다.
@@ -12,8 +12,7 @@ import { dayNumber } from "../lib/dates";
 /** 이 자료 속 '오늘'(이야기 날짜 12월 6일 일요일 — 토요일 롱런은 오늘로 옮겨 아직 안 달림). */
 export const LOG_TODAY = PREVIEW_ANCHOR;
 export const LOG_YEAR = 2026;
-/** 피리의 올해 목표 거리(오늘 화면 "곧 받을 것"과 같은 이야기). 없으면 null. */
-export const LOG_YEAR_GOAL_KM: number | null = 1300;
+// 월 목표는 예시 자료에 두지 않는다(§49): 회원이 내 정보 › 내 목표에 적은 값(components/me/goal-store monthKm)만 쓴다.
 
 export type RunType = "easy" | "tempo" | "long" | "recovery" | "test";
 /** 기록이 어디서 왔는지: 워치만 · 로봄(휴대폰)만 · 둘을 하나로 합침. */
@@ -143,21 +142,44 @@ export const clock = (seconds: number) => {
 export const kmText = (km: number, digits = 1) => km.toFixed(digits);
 
 export { DAILY_GYM, DAILY_KM } from "./log-daily";
-import { DAILY_GYM, DAILY_KM, storyDayIndex } from "./log-daily";
+import { DAILY_GYM, DAILY_KM } from "./log-daily";
 
-// ── 요약(위 띠) ──
-const monthKm = (month: number) => { const a = CUM[month - 1]; const b = month === 12 ? DAILY_KM.length : CUM[month]; return DAILY_KM.slice(a, b).reduce((sum, km) => sum + km, 0); };
-const decRuns = LOG_RUNS.filter((r) => r.date.startsWith("2026-12"));
-const novRuns = LOG_RUNS.filter((r) => r.date.startsWith("2026-11"));
-const paceOf = (runs: readonly RunEntry[]) => clock(runs.reduce((s, r) => s + toSec(r.time), 0) / runs.reduce((s, r) => s + r.km, 0));
-export const LOG_SUMMARY = {
-  month: { km: monthKm(12), runs: decRuns.length, gyms: LOG_ENTRIES.filter((e) => e.kind === "gym" && e.date.startsWith("2026-12")).length, time: clock(decRuns.reduce((s, r) => s + toSec(r.time), 0)), pace: paceOf(decRuns) },
-  prev: { km: monthKm(11), runs: novRuns.length, pace: paceOf(novRuns) },
-  year: { km: DAILY_KM.reduce((s, km) => s + km, 0), runs: DAILY_KM.filter((km) => km > 0).length, hours: 136 },
-} as const;
+// ── 지난 기록(1월~11월 초) ──
+// 위 LOG_ENTRIES 는 최근 5주만 자세히 적었다. 그 앞 달도 달을 고르면 목록이 보이도록(§49 "고른 달로 페이지 전체"),
+// 날마다 거리(DAILY_KM)·헬스(DAILY_GYM)에 맞춰 간단한 기록을 만든다. 막대·달력·목록·요약은 모두 이 한 벌(LOG_ALL)에서 계산한다.
+const FEEL_BY_MONTH = [-2, 1, 7, 13, 18, 22, 26, 27, 23, 16, 9, 2];
+const PACE_BASE: Record<RunType, number> = { easy: 402, tempo: 338, long: 398, recovery: 425, test: 315 };
+const HR_BASE: Record<RunType, number> = { easy: 138, tempo: 157, long: 142, recovery: 132, test: 165 };
+const degree = (n: number) => `${n < 0 ? "−" : ""}${Math.abs(n)}°`;
+function olderEntries(): LogEntry[] {
+  const runDays = new Set(LOG_RUNS.map((r) => dayOf(r.date)));
+  const gymDays = new Set(LOG_ENTRIES.filter((e) => e.kind === "gym").map((e) => dayOf(e.date)));
+  const out: LogEntry[] = [];
+  for (let day = DAILY_KM.length - 1; day >= 0; day -= 1) {
+    const iso = isoPlus("2026-01-01", day);
+    const km = DAILY_KM[day];
+    if (km > 0 && !runDays.has(day)) {
+      const type: RunType = km >= 10 ? "long" : km < 4.6 ? "recovery" : weekdayOf(day) === 3 && km < 7 ? "tempo" : "easy";
+      const paceSec = PACE_BASE[type] + ((day * 7) % 11) - 5;
+      out.push(run({
+        id: `a${day}`, date: iso, start: day % 2 ? "오전 6:40" : "오후 7:20", name: type === "tempo" ? "템포런" : RUN_TYPES[type], type, km,
+        time: clock(Math.round(km * paceSec)), pace: clock(paceSec), hr: day % 3 ? HR_BASE[type] + (day % 5) - 2 : null, elev: Math.round(km * 1.4), cad: null,
+        src: "watch", place: "망원한강공원", scene: "mangwon", feel: degree(FEEL_BY_MONTH[+iso.slice(5, 7) - 1] - 2),
+      }));
+    }
+    if (DAILY_GYM[day] === "1" && !gymDays.has(day)) out.push(day % 2 ? gym(`h${day}`, iso, "헬스 · 하체 기본", 20, "기본 프로그램", EXL, "오후 8:00") : gym(`h${day}`, iso, "헬스 · 코어 기본", 20, "기본 프로그램", EXC, "오후 8:00"));
+  }
+  return out;
+}
+/** 올해 모든 기록(이야기 날짜, 새것이 먼저). */
+export const LOG_ALL: readonly LogEntry[] = [...LOG_ENTRIES, ...olderEntries()].sort((a, b) => dayOf(b.date) - dayOf(a.date));
+
+/** 평균 페이스는 한 가지 방법: 모든 달리기 시간 ÷ 거리(위 띠·막대 말풍선·리포트가 같은 값). */
+export const paceOf = (runs: readonly RunEntry[]) => { const km = runs.reduce((s, r) => s + r.km, 0); return km ? clock(runs.reduce((s, r) => s + toSec(r.time), 0) / km) : "—"; };
+export type MonthStats = { key: string; m: number; km: number; runs: number; gyms: number; sec: number; time: string; pace: string; types: Record<RunType, number> };
 
 /** 연결된 기기(미리 보기). 갤럭시 워치·삼성 헬스 / 가민 / 애플워치 세 줄만(24판 §6). */
-export const LOG_SYNC = { device: PREVIEW_SYNC.device, at: syncAtText(PREVIEW_SYNC.at, PREVIEW_ANCHOR) };
+export const LOG_SYNC = { device: PREVIEW_SYNC.device };
 
 // ── 1km 구간 ──
 export type Split = { label: string; from: number; to: number; sec: number; pace: number; hr: number | null; cad: number | null; elev: number };
@@ -530,30 +552,47 @@ export function yearFrame(year: number) {
 }
 export type YearFrame = ReturnType<typeof yearFrame>;
 
-const LOG_HOURS_PER_KM = LOG_SUMMARY.year.hours / LOG_SUMMARY.year.km;
-
-/** 그날의 기록 보기. 12/6 이면 적어 둔 값(12월 12.2km · 2026 누적 1,284km)과 같다. */
+/** 그날의 기록 보기. 날짜는 미리 보기 시계로 민 날짜이고, 막대·달력·요약·목록이 모두 LOG_ALL 한 벌에서 나온다. */
 function buildLogView(pc: PreviewClock) {
   const frame = yearFrame(+pc.today.slice(0, 4));
   const todayDay = frame.dayOf(pc.today);
-  /** 진짜 날짜 → 그날 이야기 기록 칸(없으면 -1). */
-  const storyIndexOf = (iso: string) => { const index = storyDayIndex(isoPlus(iso, -pc.offset)); return index >= 0 && index < DAILY_KM.length ? index : -1; };
-  const daily = Array.from({ length: todayDay + 1 }, (_, day) => { const index = storyIndexOf(frame.isoOfDay(day)); return index < 0 ? 0 : DAILY_KM[index]; });
-  const dailyGym = Array.from({ length: todayDay + 1 }, (_, day) => { const index = storyIndexOf(frame.isoOfDay(day)); return index < 0 ? "0" : DAILY_GYM[index]; }).join("");
-  const entries: LogEntry[] = LOG_ENTRIES.map((entry) => ({ ...entry, date: pc.at(entry.date) }));
+  const entries: LogEntry[] = LOG_ALL.map((entry) => ({ ...entry, date: pc.at(entry.date) }));
   const runs = entries.filter((entry): entry is RunEntry => entry.kind === "run");
-  const kmBetween = (from: string, to: string) => { let km = 0; let count = 0; for (let iso = from; iso < to; iso = isoPlus(iso, 1)) { const index = storyIndexOf(iso); if (index >= 0 && DAILY_KM[index] > 0) { km += DAILY_KM[index]; count += 1; } } return { km, runs: count }; };
+  const daily = Array.from({ length: todayDay + 1 }, () => 0);
+  const gymFlags = Array.from({ length: todayDay + 1 }, () => "0");
+  for (const entry of entries) {
+    const day = frame.dayOf(entry.date);
+    if (day < 0 || day > todayDay) continue;
+    if (entry.kind === "run") daily[day] = +(daily[day] + entry.km).toFixed(1);
+    else gymFlags[day] = "1";
+  }
+  const dailyGym = gymFlags.join("");
+  const statsCache = new Map<string, MonthStats>();
+  /** 그달("2026-09") 합계. 이번 달이면 오늘까지. */
+  const monthStats = (key: string): MonthStats => {
+    const hit = statsCache.get(key);
+    if (hit) return hit;
+    const inMonth = runs.filter((r) => r.date.startsWith(key));
+    const sec = inMonth.reduce((s, r) => s + toSec(r.time), 0);
+    const types = { easy: 0, tempo: 0, long: 0, recovery: 0, test: 0 } as Record<RunType, number>;
+    for (const r of inMonth) types[r.type] += 1;
+    const stats: MonthStats = {
+      key, m: +key.slice(5, 7), km: inMonth.reduce((s, r) => s + r.km, 0), runs: inMonth.length,
+      gyms: entries.filter((e) => e.kind === "gym" && e.date.startsWith(key)).length, sec, time: clock(sec), pace: paceOf(inMonth), types,
+    };
+    statsCache.set(key, stats);
+    return stats;
+  };
   const monthKey = pc.today.slice(0, 7);
   const prevFirst = isoPlus(`${monthKey}-01`, -1).slice(0, 7);
-  const monthRuns = runs.filter((r) => r.date.startsWith(monthKey));
-  const prevRuns = runs.filter((r) => r.date.startsWith(prevFirst));
-  const month = kmBetween(`${monthKey}-01`, isoPlus(pc.today, 1));
-  const prev = kmBetween(`${prevFirst}-01`, `${monthKey}-01`);
-  const yearKm = daily.reduce((sum, km) => sum + km, 0);
+  const yearRuns = runs.filter((r) => r.date.startsWith(String(frame.year)));
+  const yearSec = yearRuns.reduce((s, r) => s + toSec(r.time), 0);
+  const month = monthStats(monthKey);
+  const prev = monthStats(prevFirst);
   const summary = {
-    month: { m: +monthKey.slice(5, 7), km: month.km, runs: month.runs, gyms: entries.filter((e) => e.kind === "gym" && e.date.startsWith(monthKey)).length, time: clock(monthRuns.reduce((s, r) => s + toSec(r.time), 0)), pace: monthRuns.length ? paceOf(monthRuns) : "—" },
-    prev: { m: +prevFirst.slice(5, 7), km: prev.km, runs: prev.runs, pace: prevRuns.length ? paceOf(prevRuns) : "—" },
-    year: { year: frame.year, km: yearKm, runs: daily.filter((km) => km > 0).length, hours: Math.round(yearKm * LOG_HOURS_PER_KM) },
+    month: { m: month.m, km: month.km, runs: month.runs, gyms: month.gyms, time: month.time, pace: month.pace },
+    prev: { m: prev.m, km: prev.km, runs: prev.runs, pace: prev.pace },
+    year: { year: frame.year, km: yearRuns.reduce((s, r) => s + r.km, 0), runs: yearRuns.length, hours: Math.round(yearSec / 3600) },
   };
   /** 이야기 칸 번호 → 화면 날짜 글자 */
   const shownIso = (storyDay: number) => pc.at(isoPlus("2026-01-01", storyDay));
@@ -568,6 +607,7 @@ function buildLogView(pc: PreviewClock) {
     entries,
     runs,
     summary,
+    monthStats,
     /** 이번 달·지난달("2026-12") */
     monthKey,
     prevMonthKey: prevFirst,
@@ -602,3 +642,6 @@ export function logView(pc: PreviewClock) {
   return view;
 }
 export type LogView = ReturnType<typeof logView>;
+
+/** 이야기 날(12/6) 그대로의 요약(시험·보드 숫자 확인용). */
+export const LOG_SUMMARY = logView(previewClock()).summary;

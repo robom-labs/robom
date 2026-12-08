@@ -304,3 +304,5 @@
 
 /* 워치만 잰 기록의 케이던스 칸: "이 기기는 안 줌" 한 줄 */
 .lgd-nums .lgd-na { white-space: nowrap; color: var(--sub); font-size: 13px; font-weight: 700; }
+/* 휴대폰 한 손 쓰기(§52 6절): 앞·다음 기록 버튼 48px */
+@media (max-width: 767px) { .lgd-pager .ui-btn { min-height: 48px; } }
