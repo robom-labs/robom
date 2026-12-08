@@ -1,5 +1,5 @@
 {
- "asOf": "2026-12-08",
+ "asOf": "2026-12-09",
  "source": "한국관광공사 TourAPI",
  "sourceUrl": "https://api.visitkorea.or.kr/",
  "license": "공공누리 제1유형",
@@ -10,12 +10,12 @@
   "toilet": {
    "from": "2017",
    "to": "2020",
-   "downloaded": "2026-12-08"
+   "downloaded": "2026-12-09"
   },
   "parking": {
    "from": "2026",
    "to": "2026",
-   "downloaded": "2026-12-08"
+   "downloaded": "2026-12-09"
   }
  },
  "count": 462,
@@ -2130,7 +2130,7 @@
   "seosan-lake": {
    "found": false,
    "checked": "2026-12-07",
-   "area": "충남 서산시 부춘동",
+   "area": "충남 서산시 동문2동",
    "nearToilet": {
     "name": "중앙호수공원",
     "meters": 330
@@ -4821,7 +4821,7 @@
   },
   "eungbongsan": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 성동구 응봉동",
    "nearToilet": {
     "name": "응봉산 아래",
@@ -4872,7 +4872,7 @@
   },
   "noeul-park": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 마포구 상암동",
    "nearToilet": {
     "name": "상암근린공원",
@@ -4903,7 +4903,7 @@
   },
   "baebongsan-park": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 동대문구 전농2동",
    "nearToilet": {
     "name": "배봉산 근린(1)",
@@ -4916,7 +4916,7 @@
   },
   "bonghwasan-park": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 중랑구 신내2동",
    "nearToilet": {
     "name": "옹기테마공원(이동식화장실)",
@@ -5060,7 +5060,7 @@
   },
   "gyenam-park": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 양천구 신정3동",
    "nearToilet": {
     "name": "계남근린공원(D)",
@@ -5073,7 +5073,7 @@
   },
   "cheonma-park": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 송파구 마천2동",
    "nearToilet": {
     "name": "천마산공원(축구장) 화장실",
@@ -5108,12 +5108,12 @@
   },
   "hanyang-wall-baegak": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 종로구 청운효자동"
   },
   "hanyang-wall-naksan": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 종로구 이화동",
    "nearToilet": {
     "name": "삼선어린이공원 화장실",
@@ -5126,7 +5126,7 @@
   },
   "hanyang-wall-namsan": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 중구 장충동",
    "nearToilet": {
     "name": "동대입구",
@@ -5139,7 +5139,7 @@
   },
   "seoul-dulle-01-suraksan": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 노원구 상계1동",
    "nearToilet": {
     "name": "서울개인택시조합 복지노원충전소",
@@ -5152,7 +5152,7 @@
   },
   "seoul-dulle-02-deongneung": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 노원구 상계3·4동",
    "nearToilet": {
     "name": "넓은마당",
@@ -5165,7 +5165,7 @@
   },
   "seoul-dulle-03-buramsan": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 노원구 중계4동",
    "nearToilet": {
     "name": "불암산",
@@ -5174,7 +5174,7 @@
   },
   "seoul-dulle-04-mangu-yongmasan": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 중랑구 신내1동",
    "nearToilet": {
     "name": "옹기테마공원(이동식화장실)",
@@ -5187,12 +5187,12 @@
   },
   "seoul-dulle-05-achasan": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 광진구 중곡4동"
   },
   "seoul-dulle-06-godeoksan": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 광진구 광장동",
    "nearToilet": {
     "name": "광장동 청년회",
@@ -5201,7 +5201,7 @@
   },
   "seoul-dulle-07-iljasan": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 강동구 상일제1동",
    "nearToilet": {
     "name": "상일동",
@@ -5214,7 +5214,7 @@
   },
   "seoul-dulle-09-daemo-guryongsan": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 강남구 수서동",
    "nearToilet": {
     "name": "수서",
@@ -5227,7 +5227,7 @@
   },
   "seoul-dulle-10-umyeonsan": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 서초구 양재1동",
    "nearToilet": {
     "name": "생태놀이터",
@@ -5240,7 +5240,7 @@
   },
   "seoul-dulle-11-gwanaksan": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 관악구 남현동",
    "nearToilet": {
     "name": "2-10 예촌어린이공원 공중화장실",
@@ -5253,7 +5253,7 @@
   },
   "seoul-dulle-12-hoamsan": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 관악구 대학동",
    "nearToilet": {
     "name": "2-11서울대 입구 공중화장실",
@@ -5266,7 +5266,7 @@
   },
   "seoul-dulle-16-bongsan-aengbongsan": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 은평구 증산동",
    "nearToilet": {
     "name": "시루뫼어린이공원",
@@ -5279,7 +5279,7 @@
   },
   "seoul-dulle-17-bukhansan-eunpyeong": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 은평구 진관동",
    "nearToilet": {
     "name": "구파발폭포 화장실",
@@ -5292,7 +5292,7 @@
   },
   "seoul-dulle-18-bukhansan-jongno": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 은평구 불광1동",
    "nearToilet": {
     "name": "한국여성정책연구원",
@@ -5305,7 +5305,7 @@
   },
   "seoul-dulle-19-bukhansan-seongbuk": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 종로구 평창동",
    "nearToilet": {
     "name": "북악숲속",
@@ -5314,7 +5314,7 @@
   },
   "seoul-dulle-20-bukhansan-gangbuk": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 강북구 수유1동",
    "nearParking": {
     "name": "수유일공원",
@@ -5323,7 +5323,7 @@
   },
   "dorimcheon": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 구로구 신도림동",
    "nearToilet": {
     "name": "도림천",
@@ -5336,7 +5336,7 @@
   },
   "yeouido-saetgang": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 동작구 대방동",
    "nearToilet": {
     "name": "대방역",
@@ -5371,7 +5371,7 @@
   },
   "mokgamcheon": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 구로구 개봉3동",
    "nearToilet": {
     "name": "목감교",
@@ -5405,7 +5405,7 @@
   },
   "yongwangsan-park-track": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 양천구 목2동",
    "nearToilet": {
     "name": "용왕산근린공원(D)",
@@ -5435,7 +5435,7 @@
   },
   "namsan-south-loop": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 중구 장충동",
    "nearToilet": {
     "name": "버티고개",
@@ -5447,8 +5447,18 @@
    }
   },
   "seodaemun-independence-park": {
-   "found": false,
-   "checked": "2026-12-08",
+   "found": true,
+   "contentId": "128622",
+   "title": "서대문독립공원",
+   "address": "서울특별시 서대문구 통일로 251",
+   "tel": "02-3140-8305",
+   "homepage": "https://www.sdm.go.kr/culture",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-09",
    "area": "서울 서대문구 천연동",
    "nearToilet": {
     "name": "홍연2교 공중화장실",
@@ -5568,8 +5578,18 @@
    }
   },
   "gwanaksan-park": {
-   "found": false,
-   "checked": "2026-12-08",
+   "found": true,
+   "contentId": "756594",
+   "title": "관악산 호수공원",
+   "address": "서울특별시 관악구 신림동 203",
+   "tel": "관악구청 공원녹지정책과 02-879-6521",
+   "homepage": "https://www.gwanak.go.kr",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-09",
    "area": "서울 관악구 대학동",
    "nearToilet": {
     "name": "2-11서울대 입구 공중화장실",
@@ -5653,7 +5673,7 @@
   },
   "hangang-north-gwangjingyo-cheongdamdaegyo": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 광진구 구의3동",
    "nearToilet": {
     "name": "강변",
@@ -5666,7 +5686,7 @@
   },
   "hangang-north-dongjakdaegyo-mapodaegyo": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 용산구 이촌1동",
    "nearToilet": {
     "name": "이촌",
@@ -5679,7 +5699,7 @@
   },
   "hangang-north-mapodaegyo-seongsandaegyo": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 마포구 합정동",
    "nearToilet": {
     "name": "상 수",
@@ -5688,12 +5708,12 @@
   },
   "hangang-north-seongsandaegyo-gayangdaegyo": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 마포구 상암동"
   },
   "hangang-south-gwangjingyo-cheongdamdaegyo": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 송파구 풍납2동",
    "nearToilet": {
     "name": "송파어린이영어작은도서관",
@@ -5706,12 +5726,12 @@
   },
   "hangang-south-cheongdamdaegyo-donghodaegyo": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 강남구 청담동"
   },
   "hangang-south-donghodaegyo-dongjakdaegyo": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 서초구 잠원동",
    "nearToilet": {
     "name": "잠원",
@@ -5724,7 +5744,7 @@
   },
   "hangang-south-dongjakdaegyo-mapodaegyo": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 동작구 흑석동",
    "nearParking": {
     "name": "흑석빗물펌프장",
@@ -5733,7 +5753,7 @@
   },
   "hangang-south-mapodaegyo-seongsandaegyo": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 영등포구 여의동",
    "nearToilet": {
     "name": "강마을공원",
@@ -5746,7 +5766,7 @@
   },
   "hangang-south-gayangdaegyo-banghwadaegyo": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 강서구 가양1동",
    "nearToilet": {
     "name": "SK가양주유소",
@@ -5759,7 +5779,7 @@
   },
   "anyangcheon-doksangyo-gwangmyeonggyo": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 금천구 가산동",
    "nearToilet": {
     "name": "대륭테크노타운 앞",
@@ -5772,7 +5792,7 @@
   },
   "anyangcheon-gwangmyeonggyo-sinjeonggyo": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 구로구 구로2동",
    "nearToilet": {
     "name": "인라인스케이트장제방",
@@ -5785,7 +5805,7 @@
   },
   "anyangcheon-sinjeonggyo-yanghwagyo": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 양천구 목5동",
    "nearToilet": {
     "name": "목동인라인장",
@@ -5798,7 +5818,7 @@
   },
   "jungnangcheon-jangangyo-seongdonggyo": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 광진구 중곡1동",
    "nearToilet": {
     "name": "제1체육공원",
@@ -5811,7 +5831,7 @@
   },
   "tancheon-daewanggyo-tancheon1gyo": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 강남구 수서동",
    "nearToilet": {
     "name": "송파청소년 수련관",
@@ -5820,7 +5840,7 @@
   },
   "hongjecheon-hongyeon2gyo-mangwon1gyo": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 서대문구 연희동",
    "nearToilet": {
     "name": "연대앞공중화장실",
@@ -5833,7 +5853,7 @@
   },
   "yangjaecheon-juam2gyo-yeongdong2gyo": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 서초구 양재1동",
    "nearToilet": {
     "name": "양재천 무인자동 (교총삼거리 둑마루)",
@@ -5846,7 +5866,7 @@
   },
   "cheonggyecheon-hwanghakgyo-jangancheolgyo": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 성동구 마장동",
    "nearToilet": {
     "name": "마장축산물시장",
@@ -5859,7 +5879,7 @@
   },
   "cheonggyecheon-cheonggyegwangjang-hwanghakgyo": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 중구 을지로동",
    "nearToilet": {
     "name": "을지로3가(2)",
@@ -5872,7 +5892,7 @@
   },
   "yangjaecheon-yeongdong2gyo-tancheon2gyo": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 강남구 대치1동",
    "nearToilet": {
     "name": "도곡",
@@ -5885,7 +5905,7 @@
   },
   "jungnangcheon-wolleunggyo-jangangyo": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 중랑구 중화2동",
    "nearToilet": {
     "name": "중 화",
@@ -5898,7 +5918,7 @@
   },
   "hangang-south-guriamsadaegyo-gwangjingyo": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 강동구 암사2동",
    "nearToilet": {
     "name": "암 사",
@@ -5911,7 +5931,7 @@
   },
   "hongjecheon-hongjigyo-hongyeon2gyo": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "서울 서대문구 홍은1동",
    "nearToilet": {
     "name": "홍제",
@@ -5991,7 +6011,7 @@
   },
   "songdo-beach-busan": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "부산 서구 암남동",
    "nearToilet": {
     "name": "해양 레포츠센터",
@@ -6022,7 +6042,7 @@
   },
   "apec-naru-park": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "부산 해운대구 우2동",
    "nearToilet": {
     "name": "APEC나루공원2호",
@@ -6102,7 +6122,7 @@
   },
   "haeparang-1": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "부산 남구 용호2동",
    "nearParking": {
     "name": "스카이워크공영주차장",
@@ -6196,7 +6216,7 @@
   },
   "hajungdo-daegu": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "대구 북구 관문동",
    "nearToilet": {
     "name": "여성회관",
@@ -6209,12 +6229,12 @@
   },
   "dalseong-wetland": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "대구 달서구 월성2동"
   },
   "samunjin-riverside": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "대구 달성군 화원읍"
   },
   "chimsan-park": {
@@ -6331,7 +6351,7 @@
   },
   "gulpocheon": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "인천 부평구 삼산2동",
    "nearToilet": {
     "name": "삼산동우체국",
@@ -6451,7 +6471,7 @@
   },
   "mokpo-gatbawi": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "전남광주 목포시 이로동",
    "nearToilet": {
     "name": "달맞이공원",
@@ -6464,7 +6484,7 @@
   },
   "odongdo": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "전남광주 여수시 한려동",
    "nearToilet": {
     "name": "오동도 4호(등대 밑)",
@@ -6496,7 +6516,7 @@
   },
   "seungchon-weir": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "전남광주 남구 대촌동"
   },
   "daecheongho-500ri": {
@@ -6570,7 +6590,7 @@
   },
   "ilsan-beach-ulsan": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "울산 동구 일산동",
    "nearToilet": {
     "name": "일산중앙 화장실",
@@ -6650,7 +6670,7 @@
   },
   "gangdong-beach": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "울산 북구 강동동",
    "nearParking": {
     "name": "산하동 999-8",
@@ -6659,7 +6679,7 @@
   },
   "mugeocheon": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "울산 남구 삼호동",
    "nearParking": {
     "name": "궁거랑공영주차장",
@@ -6668,7 +6688,7 @@
   },
   "bangchukcheon": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "세종 어진동",
    "nearParking": {
     "name": "정부세종청사 BRT환승센터",
@@ -6677,7 +6697,7 @@
   },
   "jocheon-sejong": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "세종 조치원읍"
   },
   "ogarangtteul-park": {
@@ -6810,7 +6830,7 @@
   },
   "baegot-hanul-park": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "경기 시흥시 배곧2동",
    "nearToilet": {
     "name": "옥구공원 3주차장",
@@ -6869,7 +6889,7 @@
   },
   "gangcheonseom": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "경기 여주시 강천면"
   },
   "bucheon-central-park": {
@@ -6963,7 +6983,7 @@
   },
   "gimpo-geumbit-canal": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "경기 김포시 장기동",
    "nearToilet": {
     "name": "장기도서관",
@@ -6994,7 +7014,7 @@
   },
   "guri-hangang-park": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "경기 구리시 수택3동",
    "nearToilet": {
     "name": "구리한강시민공원(6개소)",
@@ -7003,7 +7023,7 @@
   },
   "dumulmeori": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "경기 양평군 양서면",
    "nearToilet": {
     "name": "두물머리 소원나무 화장실",
@@ -7016,7 +7036,7 @@
   },
   "songjeong-beach-gangneung": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "강원 강릉시 송정동",
    "nearToilet": {
     "name": "송정해변 물레방아 공중화장실",
@@ -7111,8 +7131,17 @@
    }
   },
   "seomgang-hoengseong": {
-   "found": false,
-   "checked": "2026-12-08",
+   "found": true,
+   "contentId": "129006",
+   "title": "섬강(섬강유원지)",
+   "address": "강원특별자치도 횡성군 횡성읍 문예로 75",
+   "tel": "033-340-2840",
+   "homepage": "https://www.hsg.go.kr/tour",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-09",
    "area": "강원 횡성군 횡성읍"
   },
   "naksan-beach": {
@@ -7156,8 +7185,17 @@
    }
   },
   "sangdangsanseong": {
-   "found": false,
-   "checked": "2026-12-08",
+   "found": true,
+   "contentId": "125964",
+   "title": "청주 상당산성",
+   "address": "충청북도 청주시 상당구 성내로 70",
+   "tel": "043-201-0202",
+   "homepage": "https://www.cheongju.go.kr/",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-09",
    "area": "충북 청주시 상당구 용담·명암·산성동",
    "nearToilet": {
     "name": "상당공원",
@@ -7169,8 +7207,13 @@
    }
   },
   "jincheon-chorong-gil": {
-   "found": false,
-   "checked": "2026-12-08",
+   "found": true,
+   "contentId": "2702317",
+   "title": "초롱길",
+   "address": "충청북도 진천군 문백면 구곡리 601-32",
+   "homepage": "https://www.jincheon.go.kr/site/tour/sub.do?menukey=2163",
+   "fee": "무료",
+   "checked": "2026-12-09",
    "area": "충북 진천군 초평면",
    "nearToilet": {
     "name": "농다리전시관",
@@ -7178,13 +7221,27 @@
    }
   },
   "cheongpung-jadeurak-6": {
-   "found": false,
-   "checked": "2026-12-08",
+   "found": true,
+   "contentId": "2751870",
+   "title": "[청풍호자드락길 6코스] 괴곡성벽길",
+   "address": "충청북도 제천시 수산면 괴곡리 산 104",
+   "homepage": "https://www.jecheon.go.kr/",
+   "checked": "2026-12-09",
    "area": "충북 제천시 수산면"
   },
   "gongsanseong": {
-   "found": false,
-   "checked": "2026-12-08",
+   "found": true,
+   "contentId": "125949",
+   "title": "공주 공산성 [유네스코 세계유산]",
+   "address": "충청남도 공주시 웅진로 280",
+   "tel": "공주관광안내센터 041-856-7700",
+   "homepage": "http://www.gongju.go.kr",
+   "hours": "- 하절기(3월~10월) 9:00~18:00- 동절기(11월~2월) 9:00~17:00 · ※ 종료 30분 전까지 입장 마감",
+   "closed": "1월 1일 / 설 · 추석 당일",
+   "fee": "[개인] 어른(19세 이상~64세 이하) 3,000원 · 청소년 · 군인 2,000원 · 어린이(7세 이상~12세 이하) 1,000원 [단체(20인 이상)] 어른(19세 이상~64세 이하) 2,500원 · 청소년 · 군인 1,500원 · 어린이(7세 이상~12세 이하) 500원",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-09",
    "area": "충남 공주시 웅진동",
    "nearToilet": {
     "name": "공산성주유소 화장실",
@@ -7196,8 +7253,18 @@
    }
   },
   "gungnamji": {
-   "found": false,
-   "checked": "2026-12-08",
+   "found": true,
+   "contentId": "125984",
+   "title": "서동공원과 궁남지",
+   "address": "충청남도 부여군 부여읍 궁남로 52",
+   "tel": "충남종합관광안내소 041-830-2880",
+   "homepage": "https://www.buyeo.go.kr/html/tour/",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-09",
    "area": "충남 부여군 부여읍",
    "nearToilet": {
     "name": "궁남지 서동문화관",
@@ -7252,8 +7319,16 @@
    }
   },
   "hongju-eupseong": {
-   "found": false,
-   "checked": "2026-12-08",
+   "found": true,
+   "contentId": "125959",
+   "title": "홍성 홍주읍성",
+   "address": "충청남도 홍성군 홍성읍 아문길 20-1",
+   "tel": "홍성군 문화유산과 041-630-1691",
+   "homepage": "https://www.hongseong.go.kr/",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "checked": "2026-12-09",
    "area": "충남 홍성군 홍성읍",
    "nearToilet": {
     "name": "남산화장실",
@@ -7283,8 +7358,16 @@
    }
   },
   "gijije-lake-park": {
-   "found": false,
-   "checked": "2026-12-08",
+   "found": true,
+   "contentId": "2783878",
+   "title": "기지제 · 기지제 수변공원",
+   "address": "전북특별자치도 전주시 덕진구 장동 1094",
+   "tel": "063-270-6400",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "parking": "가능",
+   "toilet": "가능",
+   "checked": "2026-12-09",
    "area": "전북 전주시 덕진구 여의동",
    "nearToilet": {
     "name": "중동근린공원(혁신도시)",
@@ -7296,8 +7379,18 @@
    }
   },
   "geumgang-estuary-gunsan": {
-   "found": false,
-   "checked": "2026-12-08",
+   "found": true,
+   "contentId": "126011",
+   "title": "금강하구둑(군산)",
+   "address": "전북특별자치도 군산시 성산면 철새로 120",
+   "tel": "063-454-3353",
+   "homepage": "http://tour.gunsan.go.kr",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-09",
    "area": "전북 군산시 성산면",
    "nearToilet": {
     "name": "공원",
@@ -7358,8 +7451,12 @@
    }
   },
   "gyeongju-east-historic": {
-   "found": false,
-   "checked": "2026-12-08",
+   "found": true,
+   "contentId": "319572",
+   "title": "경주 동부 사적지대",
+   "address": "경상북도 경주시 황남동",
+   "tel": "054-772-3843",
+   "checked": "2026-12-09",
    "area": "경북 경주시 황남동",
    "nearToilet": {
     "name": "꽃단지",
@@ -7412,8 +7509,15 @@
    }
   },
   "gyeongcheonseom": {
-   "found": false,
-   "checked": "2026-12-08",
+   "found": true,
+   "contentId": "2756567",
+   "title": "경천섬(경천섬공원)",
+   "address": "경상북도 상주시 용마로 415",
+   "tel": "경천섬 관광안내센터 054-531-1996",
+   "hours": "상시 개방",
+   "parking": "가능",
+   "toilet": "가능",
+   "checked": "2026-12-09",
    "area": "경북 상주시 동문동",
    "nearToilet": {
     "name": "중동면 개암정",
@@ -7503,13 +7607,31 @@
    }
   },
   "junam-reservoir": {
-   "found": false,
-   "checked": "2026-12-08",
+   "found": true,
+   "contentId": "126117",
+   "title": "주남저수지 철새도래지",
+   "address": "경상남도 창원시 의창구 동읍 월잠리",
+   "tel": "주남저수지 055-225-2798",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-09",
    "area": "경남 창원시 의창구 동읍"
   },
   "upo-wetland": {
-   "found": false,
-   "checked": "2026-12-08",
+   "found": true,
+   "contentId": "126737",
+   "title": "창녕 우포늪",
+   "address": "경상남도 창녕군 유어면 우포늪길 220",
+   "tel": "창녕군 우포생태따오기과 생태정책팀 055-530-2121",
+   "homepage": "http://www.cng.go.kr/",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능 (소형 291대 / 대형 21대 / 장애인 13대)",
+   "toilet": "있음",
+   "checked": "2026-12-09",
    "area": "경남 창녕군 유어면",
    "nearToilet": {
     "name": "우포늪먹거리동",
@@ -7715,8 +7837,16 @@
    }
   },
   "geolmae-eco-park": {
-   "found": false,
-   "checked": "2026-12-08",
+   "found": true,
+   "contentId": "129395",
+   "title": "천지연 걸매생태공원",
+   "address": "제주특별자치도 서귀포시 서홍동 1207",
+   "tel": "서귀포시청 공원녹지과 064-760-3191",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능 (약 소형 14대)",
+   "checked": "2026-12-09",
    "area": "제주 서귀포시 천지동",
    "nearToilet": {
     "name": "걸매공원 화장실",
@@ -7728,8 +7858,18 @@
    }
   },
   "jeolmul-forest": {
-   "found": false,
-   "checked": "2026-12-08",
+   "found": true,
+   "contentId": "127479",
+   "title": "제주절물자연휴양림",
+   "address": "제주특별자치도 제주시 명림로 584",
+   "tel": "064-728-1510",
+   "homepage": "https://www.foresttrip.go.kr",
+   "hours": "[3월~10월] 07:00~18:00 [11월~2월] 07:00~17:00",
+   "closed": "연중무휴",
+   "fee": "[개인] 성인 1,000원 · 청소년 600원 · 어린이 300원 [단체(20명 이상)] 성인 800원 · 청소년 500원 · 어린이 200원",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-09",
    "area": "제주 제주시 봉개동",
    "nearToilet": {
     "name": "절물자연휴양림",
@@ -7871,8 +8011,17 @@
    }
   },
   "daebyeol-waterside-park": {
-   "found": false,
-   "checked": "2026-12-08",
+   "found": true,
+   "contentId": "3357384",
+   "title": "초지공원 (대별수변공원)",
+   "address": "대전광역시 동구 대전로 97",
+   "tel": "대구 동구청 042-251-4114",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-09",
    "area": "대전 동구 산내동",
    "nearParking": {
     "name": "낭월동 공한지 주차장",
@@ -7938,7 +8087,7 @@
   },
   "geumhogang-ayang-geumho": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "대구 북구 복현2동",
    "nearToilet": {
     "name": "금호강주유소",
@@ -7951,7 +8100,7 @@
   },
   "yeongsangang-cheomdan-gwangsin": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "전남광주 광산구 신창동",
    "nearToilet": {
     "name": "대상공원",
@@ -7964,7 +8113,7 @@
   },
   "taehwagang-simni-myeongchon": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "울산 남구 삼산동",
    "nearToilet": {
     "name": "문화공원",
@@ -7977,7 +8126,7 @@
   },
   "gapcheon-goegok-gasuwon": {
    "found": false,
-   "checked": "2026-12-08",
+   "checked": "2026-12-09",
    "area": "대전 서구 가수원동",
    "nearToilet": {
     "name": "정림중보 옆",
