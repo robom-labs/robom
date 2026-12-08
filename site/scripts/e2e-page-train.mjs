@@ -133,7 +133,7 @@ try {
       assert.equal(await page.locator(".tr-mtb tr").count(), 7, "동작 자세히: 같은 틀 7줄");
       assert.equal(await page.locator(".tr-ph").count(), 0, "사진 준비 중 칸 없음");
       await page.locator('.tr-pchips button:has-text("허벅지 앞")').click();
-      await page.locator('.tr-movelist button:has-text("스쿼트")').click();
+      await page.locator(".tr-movelist button").filter({ has: page.locator(".tr-mv-t b", { hasText: /^스쿼트/ }) }).click();
       await page.waitForFunction(() => [...document.querySelectorAll(".tr-seq img")].length === 3 && [...document.querySelectorAll(".tr-seq img")].every((img) => img.complete && img.naturalWidth > 0));
       await page.locator(".tr-glow-btn").click();
       assert.equal(await page.locator(".tr-shot-glow").count(), 3, "근육 빛 판");
