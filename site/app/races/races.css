@@ -228,6 +228,9 @@
   .rc-top { grid-template-columns: minmax(0, 1fr); }
   .rc-side { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   .rc-body { grid-template-columns: minmax(0, 1fr) 320px; }
+  /* 오른쪽 칸 옆 좁은 표: 날짜·접수 칸을 조금 줄여 대회 이름 칸을 넓힌다(긴 영어 이름이 세 줄로 꺾이지 않게). */
+  .rc-td-date { width: 76px; }
+  .rc-td-reg { width: 168px; }
 }
 @media (max-width: 1023px) {
   .rc-body { grid-template-columns: minmax(0, 1fr); }
