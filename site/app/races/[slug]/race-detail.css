@@ -393,3 +393,9 @@
 /* 모르는 칸(주최 공개 전 · 접수 페이지 공개 전)은 흐린 글로 같은 자리에 */
 .rd-hero-org [data-empty] { color: #9fb0c6; }
 .rd-join-link[data-empty] b { color: var(--sub); }
+
+/* §53(12/8 밤): 자료 기준 띠·"확인한 곳"을 뺐다. 주최 측 확인이 필요한 대회만 머리에 한 줄 남긴다. */
+.rd-hero-warn { display: flex; align-items: flex-start; gap: 6px; margin: 6px 0 0; color: var(--coral-ink); font-size: 13.5px; font-weight: 700; line-height: 1.5; }
+.rd-hero-warn > svg { flex: none; margin-top: 3px; }
+.rd-hero-warn b { font-weight: 900; white-space: nowrap; }
+.rd-plan-link { margin-top: 12px; min-height: 48px; }
