@@ -364,7 +364,8 @@ try {
         await set.locator("#ms-ink").focus();
         for (let i = 0; i < 12; i += 1) await page.keyboard.press("ArrowLeft");
         assert.match(await set.locator(".ms-ink b").innerText(), /40%/);
-        assert.equal(Number(await page.locator(".mc-list").evaluate((el) => getComputedStyle(el).opacity)).toFixed(1), "0.4", `${width}: 글자 진하기 40%`);
+        await page.waitForFunction(() => getComputedStyle(document.querySelector(".mc-log .mc-list")).opacity === "0.4", null, { timeout: 5_000 }).catch(() => {});
+        assert.equal(Number(await page.locator(".mc-log .mc-list").evaluate((el) => getComputedStyle(el).opacity)).toFixed(1), "0.4", `${width}: 글자 진하기 40%`);
         await set.locator(".ms-switch", { hasText: "배경·사진" }).click();
         assert.equal(await page.locator(".mc-win[data-plain]").count(), 1, `${width}: 배경 숨기기`);
         if (width === 1440) await axe(page, "몰래 모드 설정 1440");
