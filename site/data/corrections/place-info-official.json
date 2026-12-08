@@ -14,6 +14,146 @@
   "checked": "2026-12-08"
  },
  {
+  "id": "anyangcheon-doksangyo-gwangmyeonggyo",
+  "field": "hours",
+  "value": "이용 시간 제한 없음",
+  "source_url": "https://gil.seoul.go.kr/trail/view.do?key=2405200010&sc_trailSn=28&sc_trailSeCd=SE004",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "anyangcheon-doksangyo-gwangmyeonggyo",
+  "field": "parking",
+  "value": "별도 주차장 없음",
+  "source_url": "https://gil.seoul.go.kr/trail/view.do?key=2405200010&sc_trailSn=28&sc_trailSeCd=SE004",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "anyangcheon-doksangyo-gwangmyeonggyo",
+  "field": "tel",
+  "value": "02-2627-1662 (금천구청 공원녹지과)",
+  "source_url": "https://gil.seoul.go.kr/trail/view.do?key=2405200010&sc_trailSn=28&sc_trailSeCd=SE004",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "anyangcheon-doksangyo-gwangmyeonggyo",
+  "field": "toilet",
+  "value": "있음 (금천구 안양천변 공중화장실 10곳)",
+  "source_url": "https://www.geumcheon.go.kr/portal/contents.do?key=551",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "anyangcheon-gwangmyeonggyo-sinjeonggyo",
+  "field": "toilet",
+  "value": "있음 (고척교입구·구일역제방 등 구로구 안양천변 공중화장실)",
+  "source_url": "https://www.guro.go.kr/www/contents.do?key=5014",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "anyangcheon-sinjeonggyo-yanghwagyo",
+  "field": "toilet",
+  "value": "있음 (양천구 안양천 둔치)",
+  "source_url": "https://www.yangcheon.go.kr/site/yangcheon/05/10507050000002016081013.jsp",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "apec-naru-park",
+  "field": "address",
+  "value": "부산광역시 해운대구 수영강변대로 93",
+  "source_url": "https://www.haeundae.go.kr/tour/board/view.do?boardId=BBS_0000103&menuCd=DOM_000000301001000000&startPage=1&dataSid=3000153",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "apec-naru-park",
+  "field": "fee",
+  "value": "무료",
+  "source_url": "https://www.visitbusan.net/kr/index.do?menuCd=DOM_000000201001001000&uc_seq=362&lang_cd=ko",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "apec-naru-park",
+  "field": "parking",
+  "value": "주차시설 있음",
+  "source_url": "https://www.haeundae.go.kr/tour/board/view.do?boardId=BBS_0000103&menuCd=DOM_000000301001000000&startPage=1&dataSid=3000153",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "apec-naru-park",
+  "field": "tel",
+  "value": "051-749-4000",
+  "source_url": "https://www.haeundae.go.kr/tour/board/view.do?boardId=BBS_0000103&menuCd=DOM_000000301001000000&startPage=1&dataSid=3000153",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "apec-naru-park",
+  "field": "toilet",
+  "value": "있음 (2개소)",
+  "source_url": "https://www.haeundae.go.kr/tour/board/view.do?boardId=BBS_0000103&menuCd=DOM_000000301001000000&startPage=1&dataSid=3000153",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "apsan",
+  "field": "fee",
+  "value": "무료 (앞산공원)",
+  "source_url": "https://tour.daegu.go.kr/index.do?menu_id=00002942&menu_link=/front/tour/tourMapsView.do&tourId=KOATTR_114",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "baebongsan-park",
+  "field": "address",
+  "value": "서울 동대문구 한천로43길 12-14",
+  "source_url": "https://parks.seoul.go.kr/park/detailView.do?pIdx=82&key=2604070019",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "baebongsan-park",
+  "field": "parking",
+  "value": "20면",
+  "source_url": "https://parks.seoul.go.kr/park/detailView.do?pIdx=82&key=2604070019",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "baebongsan-park",
+  "field": "tel",
+  "value": "02-2127-4398",
+  "source_url": "https://parks.seoul.go.kr/park/detailView.do?pIdx=82&key=2604070019",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "baegot-hanul-park",
+  "field": "address",
+  "value": "경기도 시흥시 해송십리로 61 (배곧동 307)",
+  "source_url": "https://www.siheung.go.kr/cultour/contents.do?mId=0401100000",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "baegot-hanul-park",
+  "field": "parking",
+  "value": "무료 주차 (공원주차장 3곳, 메인주차장 121면)",
+  "source_url": "https://www.siheung.go.kr/cultour/contents.do?mId=0401100000",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "baegot-hanul-park",
+  "field": "tel",
+  "value": "031-310-3863 (시흥시 공원과)",
+  "source_url": "https://www.siheung.go.kr/cultour/contents.do?mId=0401100000",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "bangchukcheon",
+  "field": "address",
+  "value": "세종특별자치시 어진동 450-25",
+  "source_url": "https://www.sejong.go.kr/prog/tursmCn/tour/sub01_02/view.do?cntno=3",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "bangchukcheon",
+  "field": "tel",
+  "value": "044-300-5356 (물관리정책과)",
+  "source_url": "https://www.sejong.go.kr/prog/tursmCn/tour/sub01_02/view.do?cntno=3",
+  "checked": "2026-12-09"
+ },
+ {
   "id": "beomseo-sports-park",
   "field": "address",
   "value": "울산 울주군 범서읍 천상중앙길 34",
@@ -40,6 +180,34 @@
   "value": "있음",
   "source_url": "https://www.uljusiseol.or.kr/portal/facility/facilityTab1.do?classId=SPORTS&itemId=T0000018",
   "checked": "2026-12-08"
+ },
+ {
+  "id": "bogangcheon-poplar-forest",
+  "field": "fee",
+  "value": "무료 (보강천체육공원 상시개방)",
+  "source_url": "https://www.jp.go.kr/facility/sub02_02.do",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "bonghwasan-park",
+  "field": "address",
+  "value": "서울 중랑구 신내동 산124",
+  "source_url": "https://parks.seoul.go.kr/park/detailView.do?pIdx=95&key=2604070019",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "bonghwasan-park",
+  "field": "parking",
+  "value": "53면 (봉수대공원 32면, 옹기테마공원 21면)",
+  "source_url": "https://parks.seoul.go.kr/park/detailView.do?pIdx=95&key=2604070019",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "bonghwasan-park",
+  "field": "tel",
+  "value": "02-2094-2357",
+  "source_url": "https://parks.seoul.go.kr/park/detailView.do?pIdx=95&key=2604070019",
+  "checked": "2026-12-09"
  },
  {
   "id": "bundang-central-park",
@@ -91,6 +259,62 @@
   "checked": "2026-12-08"
  },
  {
+  "id": "cheonggyecheon-cheonggyegwangjang-hwanghakgyo",
+  "field": "hours",
+  "value": "이용 시간 제한 없음",
+  "source_url": "https://gil.seoul.go.kr/trail/view.do?key=2405200010&sc_trailSn=84&sc_trailSeCd=SE004",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "cheonggyecheon-cheonggyegwangjang-hwanghakgyo",
+  "field": "parking",
+  "value": "별도 주차장 없음",
+  "source_url": "https://gil.seoul.go.kr/trail/view.do?key=2405200010&sc_trailSn=84&sc_trailSeCd=SE004",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "cheonggyecheon-cheonggyegwangjang-hwanghakgyo",
+  "field": "tel",
+  "value": "02-2290-7111 (청계천 상황실)",
+  "source_url": "https://gil.seoul.go.kr/trail/view.do?key=2405200010&sc_trailSn=84&sc_trailSeCd=SE004",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "cheonggyecheon-cheonggyegwangjang-hwanghakgyo",
+  "field": "toilet",
+  "value": "있음 (청계천변 개방화장실)",
+  "source_url": "https://www.sisul.or.kr/open_content/cheonggye/enjoy/guide2.jsp?bridge=toilet",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "cheonggyecheon-hwanghakgyo-jangancheolgyo",
+  "field": "hours",
+  "value": "이용 시간 제한 없음",
+  "source_url": "https://gil.seoul.go.kr/trail/view.do?key=2405200010&sc_trailSn=84&sc_trailSeCd=SE004",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "cheonggyecheon-hwanghakgyo-jangancheolgyo",
+  "field": "parking",
+  "value": "별도 주차장 없음",
+  "source_url": "https://gil.seoul.go.kr/trail/view.do?key=2405200010&sc_trailSn=84&sc_trailSeCd=SE004",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "cheonggyecheon-hwanghakgyo-jangancheolgyo",
+  "field": "tel",
+  "value": "02-2290-7111 (청계천 상황실)",
+  "source_url": "https://gil.seoul.go.kr/trail/view.do?key=2405200010&sc_trailSn=84&sc_trailSeCd=SE004",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "cheonggyecheon-hwanghakgyo-jangancheolgyo",
+  "field": "toilet",
+  "value": "있음 (청계천변 개방화장실)",
+  "source_url": "https://www.sisul.or.kr/open_content/cheonggye/enjoy/guide2.jsp?bridge=toilet",
+  "checked": "2026-12-09"
+ },
+ {
   "id": "cheongju-stadium",
   "field": "address",
   "value": "충북 청주시 서원구 사직대로 229",
@@ -117,6 +341,153 @@
   "value": "평일 09:00~22:00 · 주말 09:00~18:00",
   "source_url": "https://www.cjuc.or.kr/home/sub?menukey=7211&code1=2",
   "checked": "2026-12-08"
+ },
+ {
+  "id": "cheonma-park",
+  "field": "address",
+  "value": "서울 송파구 마천동 산1-1",
+  "source_url": "https://parks.seoul.go.kr/park/detailView.do?pIdx=65&key=2604070019",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "cheonma-park",
+  "field": "tel",
+  "value": "02-400-0978",
+  "source_url": "https://parks.seoul.go.kr/park/detailView.do?pIdx=65&key=2604070019",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "daewangam",
+  "field": "fee",
+  "value": "무료 (일부 시설·오토캠핑장 제외)",
+  "source_url": "https://daewangam.donggu.ulsan.kr/BBS_011List.do",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "dalseong-wetland",
+  "field": "address",
+  "value": "대구 달서구 대천동, 달서구 호림동, 달성군 화원읍 구라리 일원",
+  "source_url": "https://dswetland.daegu.go.kr/index.do?menu_id=00000016",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "dalseong-wetland",
+  "field": "parking",
+  "value": "생태학습관 주차장 57대 (만차 시 다목적광장 주차장, 달성군 화원읍 구라리 797-3)",
+  "source_url": "https://dswetland.daegu.go.kr/index.do?menu_id=00000004",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "dalseong-wetland",
+  "field": "tel",
+  "value": "053-631-0105 (달성습지생태학습관)",
+  "source_url": "https://dswetland.daegu.go.kr/index.do?menu_id=00000004",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "dumulmeori",
+  "field": "address",
+  "value": "경기도 양평군 양서면 양수리 697",
+  "source_url": "https://tour.yp21.go.kr/www/selectTourCntntsWebView.do?tourNo=171&key=69&ctgry=4",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "dumulmeori",
+  "field": "fee",
+  "value": "무료",
+  "source_url": "https://www.yp21.go.kr/bike/contents.do?key=810",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "dumulmeori",
+  "field": "parking",
+  "value": "주차장 있음",
+  "source_url": "https://tour.yp21.go.kr/www/selectTourCntntsWebView.do?tourNo=171&key=69&ctgry=4",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "dumulmeori",
+  "field": "tel",
+  "value": "031-775-8700",
+  "source_url": "https://tour.yp21.go.kr/www/selectTourCntntsWebView.do?tourNo=171&key=69&ctgry=4",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "eungbongsan",
+  "field": "address",
+  "value": "서울 성동구 응봉동 271 일대",
+  "source_url": "https://parks.seoul.go.kr/park/detailView.do?pIdx=1392&key=2604070019",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "eungbongsan",
+  "field": "tel",
+  "value": "02-2286-5654~5",
+  "source_url": "https://parks.seoul.go.kr/park/detailView.do?pIdx=1392&key=2604070019",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "eungbongsan",
+  "field": "toilet",
+  "value": "있음",
+  "source_url": "https://parks.seoul.go.kr/park/detailView.do?pIdx=1392&key=2604070019",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "gangcheonseom",
+  "field": "address",
+  "value": "경기도 여주시 강천면 강천리 627",
+  "source_url": "https://camp.yjcf.or.kr",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "gangcheonseom",
+  "field": "parking",
+  "value": "인근 주차장 이용 (캠핑장 내 차량 출입 불가)",
+  "source_url": "https://camp.yjcf.or.kr",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "gangcheonseom",
+  "field": "tel",
+  "value": "031-881-6903 (강천섬 캠핑장)",
+  "source_url": "https://camp.yjcf.or.kr",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "gangcheonseom",
+  "field": "toilet",
+  "value": "있음 (캠핑장 화장실·샤워장)",
+  "source_url": "https://camp.yjcf.or.kr",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "gangdong-beach",
+  "field": "closed",
+  "value": "연중무휴",
+  "source_url": "https://tour.ulsan.go.kr/tour/korean/unit/attrctn/view.ulsan?mId=001001000000000000&unqId=13&searchGubun=attrctn",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "gangdong-beach",
+  "field": "parking",
+  "value": "주차시설 있음 (대형버스 주차 가능)",
+  "source_url": "https://tour.ulsan.go.kr/tour/korean/unit/attrctn/view.ulsan?mId=001001000000000000&unqId=13&searchGubun=attrctn",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "gangdong-beach",
+  "field": "tel",
+  "value": "052-241-8094 (북구청, 강동)",
+  "source_url": "https://tour.ulsan.go.kr/tour/korean/unit/attrctn/view.ulsan?mId=001001000000000000&unqId=13&searchGubun=attrctn",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "gangdong-beach",
+  "field": "toilet",
+  "value": "있음 (남·여 구분)",
+  "source_url": "https://tour.ulsan.go.kr/tour/korean/unit/attrctn/view.ulsan?mId=001001000000000000&unqId=13&searchGubun=attrctn",
+  "checked": "2026-12-09"
  },
  {
   "id": "gangneung-hyangho",
@@ -196,6 +567,13 @@
   "checked": "2026-12-08"
  },
  {
+  "id": "geochang-changpowon",
+  "field": "fee",
+  "value": "입장료 개인 3,000원 · 단체(20명 이상) 1,500원 (거창군민·65세 이상·6세 이하 등 면제)",
+  "source_url": "https://www.geochang.go.kr/01417/01439.web",
+  "checked": "2026-12-09"
+ },
+ {
   "id": "geumhogang",
   "field": "parking",
   "value": "전용 주차장 없음",
@@ -208,6 +586,27 @@
   "value": "있음",
   "source_url": "https://www.buk.daegu.kr/tour/index.do?menu_id=00001006",
   "checked": "2026-12-08"
+ },
+ {
+  "id": "geumhogang-ayang-geumho",
+  "field": "address",
+  "value": "대구광역시 동구 해동로 82 (아양기찻길, 아양교 쪽 구간 시작부)",
+  "source_url": "https://tour.daegu.go.kr/index.do?menu_id=00002913&menu_link=/front/tour/tourMapsView.do?tourId=KOATTR_290",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "geumhogang-ayang-geumho",
+  "field": "fee",
+  "value": "무료",
+  "source_url": "https://tour.daegu.go.kr/index.do?menu_id=00002913&menu_link=/front/tour/tourMapsView.do?tourId=KOATTR_290",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "geumhogang-ayang-geumho",
+  "field": "hours",
+  "value": "제한 없음",
+  "source_url": "https://tour.daegu.go.kr/index.do?menu_id=00002913&menu_link=/front/tour/tourMapsView.do?tourId=KOATTR_290",
+  "checked": "2026-12-09"
  },
  {
   "id": "geumoji",
@@ -229,6 +628,20 @@
   "value": "전북특별자치도 김제시 도작로 220",
   "source_url": "https://www.gimje.go.kr/index.gimje?menuCd=DOM_000000106011005000",
   "checked": "2026-12-08"
+ },
+ {
+  "id": "gimpo-geumbit-canal",
+  "field": "address",
+  "value": "경기도 김포시 초당로 40",
+  "source_url": "https://www.gimpo.go.kr/culture/selectTourCntntsWebView.do?tourNo=1914&key=6806&ctgry=2",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "gimpo-geumbit-canal",
+  "field": "tel",
+  "value": "031-5186-4637",
+  "source_url": "https://www.gimpo.go.kr/culture/selectTourCntntsWebView.do?tourNo=1914&key=6806&ctgry=2",
+  "checked": "2026-12-09"
  },
  {
   "id": "goesan-stadium-track",
@@ -266,6 +679,34 @@
   "checked": "2026-12-08"
  },
  {
+  "id": "gulpocheon",
+  "field": "tel",
+  "value": "032-509-7452 (부평구 도시재생과 굴포천재생팀)",
+  "source_url": "https://www.icbp.go.kr/tour/info/ecology_gulpo.jsp",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "guri-hangang-park",
+  "field": "address",
+  "value": "구리시 토평동 850 (한강시민공원 물놀이시설 위치)",
+  "source_url": "https://www.guri.go.kr/environment/contents.do?key=7581",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "guri-hangang-park",
+  "field": "parking",
+  "value": "약 800여 대, 유료 (최초 10분 무료, 30분 이내 1,000원, 1일 10,000원)",
+  "source_url": "https://www.guri.go.kr/environment/contents.do?key=1393",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "guri-hangang-park",
+  "field": "toilet",
+  "value": "있음 (가족힐링캠핑장 등)",
+  "source_url": "https://www.guri.go.kr/environment/contents.do?key=1393",
+  "checked": "2026-12-09"
+ },
+ {
   "id": "gwanjeo-sports-park-track",
   "field": "address",
   "value": "대전 서구 관저중로 10",
@@ -273,11 +714,494 @@
   "checked": "2026-12-08"
  },
  {
+  "id": "gyenam-park",
+  "field": "address",
+  "value": "서울 양천구 신정동 산44-2 일대",
+  "source_url": "https://parks.seoul.go.kr/park/detailView.do?pIdx=47&key=2604070019",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "gyenam-park",
+  "field": "parking",
+  "value": "40면",
+  "source_url": "https://parks.seoul.go.kr/park/detailView.do?pIdx=47&key=2604070019",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "gyenam-park",
+  "field": "tel",
+  "value": "02-2620-3575",
+  "source_url": "https://parks.seoul.go.kr/park/detailView.do?pIdx=47&key=2604070019",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "gyenam-park",
+  "field": "toilet",
+  "value": "있음 (화장실 3개동)",
+  "source_url": "https://parks.seoul.go.kr/park/detailView.do?pIdx=47&key=2604070019",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "haeparang-1",
+  "field": "address",
+  "value": "부산시 남구 오륙도로 137 부근 (시작점, 해파랑길 관광안내소 옆)",
+  "source_url": "https://www.durunubi.kr/4-2-1-1-walk-mobility-view-detail.do?crs_idx=T_CRS_MNG0000004239",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "haeparang-1",
+  "field": "toilet",
+  "value": "있음 (코스 곳곳에 화장실)",
+  "source_url": "https://www.durunubi.kr/4-2-1-1-walk-mobility-view-detail.do?crs_idx=T_CRS_MNG0000004239",
+  "checked": "2026-12-09"
+ },
+ {
   "id": "haguicheon",
   "field": "toilet",
   "value": "2곳",
   "source_url": "https://www.anyang.go.kr/river/contents.do?key=1968",
   "checked": "2026-12-08"
+ },
+ {
+  "id": "hajodae-dullegil",
+  "field": "fee",
+  "value": "무료 (입장료·시설사용요금 없음)",
+  "source_url": "https://tour.yangyang.go.kr/pub/yy10view.do?mode=v&seq=172",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hajungdo-daegu",
+  "field": "address",
+  "value": "대구광역시 북구 노곡동",
+  "source_url": "https://tour.daegu.go.kr/index.do?menu_id=00002913&menu_link=/front/tour/tourMapsView.do?tourId=KOATTR_364",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hajungdo-daegu",
+  "field": "fee",
+  "value": "무료",
+  "source_url": "https://tour.daegu.go.kr/index.do?menu_id=00002913&menu_link=/front/tour/tourMapsView.do?tourId=KOATTR_364",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hajungdo-daegu",
+  "field": "hours",
+  "value": "봄꽃단지 개방 평일 09~18시, 주말 09~19시",
+  "source_url": "https://tour.daegu.go.kr/index.do?menu_id=00002913&menu_link=/front/tour/tourMapsView.do?tourId=KOATTR_364",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hajungdo-daegu",
+  "field": "parking",
+  "value": "노원체육공원주차장 이용 (약 300대, 무료)",
+  "source_url": "https://tour.daegu.go.kr/index.do?menu_id=00002913&menu_link=/front/tour/tourMapsView.do?tourId=KOATTR_364",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hajungdo-daegu",
+  "field": "tel",
+  "value": "053-803-1552",
+  "source_url": "https://tour.daegu.go.kr/index.do?menu_id=00002913&menu_link=/front/tour/tourMapsView.do?tourId=KOATTR_364",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hangang-north-dongjakdaegyo-mapodaegyo",
+  "field": "address",
+  "value": "서울 용산구 이촌로72길 62 (이촌한강공원)",
+  "source_url": "https://hangang.seoul.go.kr/www/contents/660.do?mid=458",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hangang-north-dongjakdaegyo-mapodaegyo",
+  "field": "parking",
+  "value": "주차장 4곳",
+  "source_url": "https://hangang.seoul.go.kr/www/contents/660.do?mid=458",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hangang-north-dongjakdaegyo-mapodaegyo",
+  "field": "tel",
+  "value": "02-3780-0551~4 (이촌안내센터)",
+  "source_url": "https://hangang.seoul.go.kr/www/contents/660.do?mid=458",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hangang-north-dongjakdaegyo-mapodaegyo",
+  "field": "toilet",
+  "value": "있음 (이촌한강공원 화장실 15곳)",
+  "source_url": "https://hangang.seoul.go.kr/www/contents/660.do?mid=458",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hangang-north-gwangjingyo-cheongdamdaegyo",
+  "field": "address",
+  "value": "서울 광진구 강변북로 2273 (뚝섬한강공원)",
+  "source_url": "https://hangang.seoul.go.kr/www/contents/654.do?mid=449",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hangang-north-gwangjingyo-cheongdamdaegyo",
+  "field": "parking",
+  "value": "주차장 4곳",
+  "source_url": "https://hangang.seoul.go.kr/www/contents/654.do?mid=449",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hangang-north-gwangjingyo-cheongdamdaegyo",
+  "field": "tel",
+  "value": "02-3780-0521~4 (뚝섬안내센터)",
+  "source_url": "https://hangang.seoul.go.kr/www/contents/654.do?mid=449",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hangang-north-gwangjingyo-cheongdamdaegyo",
+  "field": "toilet",
+  "value": "있음 (뚝섬한강공원 화장실 18곳)",
+  "source_url": "https://hangang.seoul.go.kr/www/contents/654.do?mid=449",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hangang-north-mapodaegyo-seongsandaegyo",
+  "field": "address",
+  "value": "서울 마포구 마포나루길 467 (망원한강공원)",
+  "source_url": "https://hangang.seoul.go.kr/www/contents/666.do?mid=468",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hangang-north-mapodaegyo-seongsandaegyo",
+  "field": "parking",
+  "value": "주차장 4곳",
+  "source_url": "https://hangang.seoul.go.kr/www/contents/666.do?mid=468",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hangang-north-mapodaegyo-seongsandaegyo",
+  "field": "tel",
+  "value": "02-3780-0601~4 (망원안내센터)",
+  "source_url": "https://hangang.seoul.go.kr/www/contents/666.do?mid=468",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hangang-north-mapodaegyo-seongsandaegyo",
+  "field": "toilet",
+  "value": "있음 (망원한강공원 화장실 11곳)",
+  "source_url": "https://hangang.seoul.go.kr/www/contents/666.do?mid=468",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hangang-north-seongsandaegyo-gayangdaegyo",
+  "field": "address",
+  "value": "서울 마포구 한강난지로 162 (난지한강공원)",
+  "source_url": "https://hangang.seoul.go.kr/www/contents/672.do?mid=478",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hangang-north-seongsandaegyo-gayangdaegyo",
+  "field": "parking",
+  "value": "주차장 3곳",
+  "source_url": "https://hangang.seoul.go.kr/www/contents/672.do?mid=478",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hangang-north-seongsandaegyo-gayangdaegyo",
+  "field": "tel",
+  "value": "02-3780-0611~3 (난지안내센터)",
+  "source_url": "https://hangang.seoul.go.kr/www/contents/672.do?mid=478",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hangang-north-seongsandaegyo-gayangdaegyo",
+  "field": "toilet",
+  "value": "있음 (난지한강공원 화장실 14곳)",
+  "source_url": "https://hangang.seoul.go.kr/www/contents/672.do?mid=478",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hangang-south-cheongdamdaegyo-donghodaegyo",
+  "field": "address",
+  "value": "서울 서초구 잠원로 221-124 (잠원한강공원)",
+  "source_url": "https://hangang.seoul.go.kr/www/contents/657.do?mid=454",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hangang-south-cheongdamdaegyo-donghodaegyo",
+  "field": "parking",
+  "value": "주차장 6곳",
+  "source_url": "https://hangang.seoul.go.kr/www/contents/657.do?mid=454",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hangang-south-cheongdamdaegyo-donghodaegyo",
+  "field": "tel",
+  "value": "02-3780-0531~3 (잠원안내센터)",
+  "source_url": "https://hangang.seoul.go.kr/www/contents/657.do?mid=454",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hangang-south-cheongdamdaegyo-donghodaegyo",
+  "field": "toilet",
+  "value": "있음 (잠원한강공원 화장실 9곳)",
+  "source_url": "https://hangang.seoul.go.kr/www/contents/657.do?mid=454",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hangang-south-donghodaegyo-dongjakdaegyo",
+  "field": "address",
+  "value": "서울 서초구 잠원로 221-124 (잠원한강공원)",
+  "source_url": "https://hangang.seoul.go.kr/www/contents/657.do?mid=454",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hangang-south-donghodaegyo-dongjakdaegyo",
+  "field": "parking",
+  "value": "주차장 6곳",
+  "source_url": "https://hangang.seoul.go.kr/www/contents/657.do?mid=454",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hangang-south-donghodaegyo-dongjakdaegyo",
+  "field": "tel",
+  "value": "02-3780-0531~3 (잠원안내센터)",
+  "source_url": "https://hangang.seoul.go.kr/www/contents/657.do?mid=454",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hangang-south-donghodaegyo-dongjakdaegyo",
+  "field": "toilet",
+  "value": "있음 (잠원한강공원 화장실 9곳)",
+  "source_url": "https://hangang.seoul.go.kr/www/contents/657.do?mid=454",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hangang-south-dongjakdaegyo-mapodaegyo",
+  "field": "address",
+  "value": "서울 서초구 신반포로11길 40 (반포한강공원)",
+  "source_url": "https://hangang.seoul.go.kr/www/contents/663.do?mid=463",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hangang-south-dongjakdaegyo-mapodaegyo",
+  "field": "parking",
+  "value": "주차장 3곳",
+  "source_url": "https://hangang.seoul.go.kr/www/contents/663.do?mid=463",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hangang-south-dongjakdaegyo-mapodaegyo",
+  "field": "tel",
+  "value": "02-3780-0541~4 (반포안내센터)",
+  "source_url": "https://hangang.seoul.go.kr/www/contents/663.do?mid=463",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hangang-south-dongjakdaegyo-mapodaegyo",
+  "field": "toilet",
+  "value": "있음 (반포한강공원 화장실 7곳)",
+  "source_url": "https://hangang.seoul.go.kr/www/contents/663.do?mid=463",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hangang-south-gayangdaegyo-banghwadaegyo",
+  "field": "address",
+  "value": "서울 강서구 양천로27길 279-23 (강서한강공원)",
+  "source_url": "https://hangang.seoul.go.kr/www/contents/675.do?mid=482",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hangang-south-gayangdaegyo-banghwadaegyo",
+  "field": "parking",
+  "value": "주차장 1곳",
+  "source_url": "https://hangang.seoul.go.kr/www/contents/675.do?mid=482",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hangang-south-gayangdaegyo-banghwadaegyo",
+  "field": "tel",
+  "value": "02-3780-0621~3 (강서안내센터)",
+  "source_url": "https://hangang.seoul.go.kr/www/contents/675.do?mid=482",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hangang-south-gayangdaegyo-banghwadaegyo",
+  "field": "toilet",
+  "value": "있음 (강서한강공원 화장실 4곳)",
+  "source_url": "https://hangang.seoul.go.kr/www/contents/675.do?mid=482",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hangang-south-guriamsadaegyo-gwangjingyo",
+  "field": "address",
+  "value": "서울 강동구 선사로 83-106 (광나루한강공원)",
+  "source_url": "https://hangang.seoul.go.kr/www/contents/645.do?mid=429",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hangang-south-guriamsadaegyo-gwangjingyo",
+  "field": "parking",
+  "value": "주차장 4곳",
+  "source_url": "https://hangang.seoul.go.kr/www/contents/645.do?mid=429",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hangang-south-guriamsadaegyo-gwangjingyo",
+  "field": "tel",
+  "value": "02-3780-0501~4 (광나루안내센터)",
+  "source_url": "https://hangang.seoul.go.kr/www/contents/645.do?mid=429",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hangang-south-guriamsadaegyo-gwangjingyo",
+  "field": "toilet",
+  "value": "있음 (광나루한강공원)",
+  "source_url": "https://hangang.seoul.go.kr/www/contents/645.do?mid=429",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hangang-south-gwangjingyo-cheongdamdaegyo",
+  "field": "address",
+  "value": "서울 강동구 선사로 83-106 (광나루한강공원)",
+  "source_url": "https://hangang.seoul.go.kr/www/contents/645.do?mid=429",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hangang-south-gwangjingyo-cheongdamdaegyo",
+  "field": "parking",
+  "value": "주차장 4곳",
+  "source_url": "https://hangang.seoul.go.kr/www/contents/645.do?mid=429",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hangang-south-gwangjingyo-cheongdamdaegyo",
+  "field": "tel",
+  "value": "02-3780-0501~4 (광나루안내센터)",
+  "source_url": "https://hangang.seoul.go.kr/www/contents/645.do?mid=429",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hangang-south-gwangjingyo-cheongdamdaegyo",
+  "field": "toilet",
+  "value": "있음 (광나루한강공원)",
+  "source_url": "https://hangang.seoul.go.kr/www/contents/645.do?mid=429",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hangang-south-mapodaegyo-seongsandaegyo",
+  "field": "address",
+  "value": "서울 영등포구 여의동로 330 (여의도한강공원)",
+  "source_url": "https://hangang.seoul.go.kr/www/contents/669.do?mid=473",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hangang-south-mapodaegyo-seongsandaegyo",
+  "field": "parking",
+  "value": "주차장 5곳",
+  "source_url": "https://hangang.seoul.go.kr/www/contents/669.do?mid=473",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hangang-south-mapodaegyo-seongsandaegyo",
+  "field": "tel",
+  "value": "02-3780-0561~6 (여의도안내센터)",
+  "source_url": "https://hangang.seoul.go.kr/www/contents/669.do?mid=473",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hangang-south-mapodaegyo-seongsandaegyo",
+  "field": "toilet",
+  "value": "있음 (여의도한강공원 화장실 24곳)",
+  "source_url": "https://hangang.seoul.go.kr/www/contents/669.do?mid=473",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hanyang-wall-baegak",
+  "field": "closed",
+  "value": "없음 (365일 연중 무휴)",
+  "source_url": "https://seoulcitywall.seoul.go.kr/wallcourse/1.do",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hanyang-wall-baegak",
+  "field": "fee",
+  "value": "무료 (북악산 한양도성 자율입산제)",
+  "source_url": "https://seoulcitywall.seoul.go.kr/board/B0001.do?act=read&bpoId=4807&bcaId=1&pageIndex=6",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hanyang-wall-baegak",
+  "field": "hours",
+  "value": "24시간 개방 (자율입산제)",
+  "source_url": "https://seoulcitywall.seoul.go.kr/wallcourse/1.do",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hanyang-wall-baegak",
+  "field": "tel",
+  "value": "02-779-9870~1 (한양도성 안내)",
+  "source_url": "https://seoulcitywall.seoul.go.kr/wallcourse/1.do",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hanyang-wall-naksan",
+  "field": "address",
+  "value": "서울 종로구 낙산길 41 (낙산공원)",
+  "source_url": "https://parks.seoul.go.kr/content.do?key=2604300011",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hanyang-wall-naksan",
+  "field": "hours",
+  "value": "24시간 개방",
+  "source_url": "https://seoulcitywall.seoul.go.kr/wallcourse/2.do",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hanyang-wall-naksan",
+  "field": "parking",
+  "value": "낙산공원 29면 (유료)",
+  "source_url": "https://parks.seoul.go.kr/content.do?key=2604300011",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hanyang-wall-naksan",
+  "field": "tel",
+  "value": "02-779-9870~1 (한양도성 안내)",
+  "source_url": "https://seoulcitywall.seoul.go.kr/wallcourse/2.do",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hanyang-wall-naksan",
+  "field": "toilet",
+  "value": "있음 (낙산공원 중앙광장·정상)",
+  "source_url": "https://parks.seoul.go.kr/content.do?key=2604300011",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hanyang-wall-namsan",
+  "field": "address",
+  "value": "서울 중구 삼일대로 231 (남산공원)",
+  "source_url": "https://parks.seoul.go.kr/content.do?key=2604300012",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hanyang-wall-namsan",
+  "field": "hours",
+  "value": "24시간 개방 (신라호텔~반얀트리 안쪽 구간 09:00~18:00)",
+  "source_url": "https://seoulcitywall.seoul.go.kr/wallcourse/4.do",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hanyang-wall-namsan",
+  "field": "tel",
+  "value": "02-779-9870~1 (한양도성 안내)",
+  "source_url": "https://seoulcitywall.seoul.go.kr/wallcourse/4.do",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hanyang-wall-namsan",
+  "field": "toilet",
+  "value": "있음 (남산공원 안 12곳)",
+  "source_url": "https://parks.seoul.go.kr/content.do?key=2604300012",
+  "checked": "2026-12-09"
  },
  {
   "id": "hongjecheon",
@@ -292,6 +1216,48 @@
   "value": "전용 주차장 없음",
   "source_url": "https://gil.seoul.go.kr/trail/view.do?key=2405200010&sc_trailSn=26&sc_trailSeCd=SE004",
   "checked": "2026-12-08"
+ },
+ {
+  "id": "hongjecheon-hongjigyo-hongyeon2gyo",
+  "field": "hours",
+  "value": "이용 시간 제한 없음",
+  "source_url": "https://gil.seoul.go.kr/trail/view.do?key=2405200010&sc_trailSn=26&sc_trailSeCd=SE004",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hongjecheon-hongjigyo-hongyeon2gyo",
+  "field": "parking",
+  "value": "별도 주차장 없음",
+  "source_url": "https://gil.seoul.go.kr/trail/view.do?key=2405200010&sc_trailSn=26&sc_trailSeCd=SE004",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hongjecheon-hongjigyo-hongyeon2gyo",
+  "field": "tel",
+  "value": "02-330-1754 (서대문구청 푸른도시과)",
+  "source_url": "https://gil.seoul.go.kr/trail/view.do?key=2405200010&sc_trailSn=26&sc_trailSeCd=SE004",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hongjecheon-hongyeon2gyo-mangwon1gyo",
+  "field": "hours",
+  "value": "이용 시간 제한 없음",
+  "source_url": "https://gil.seoul.go.kr/trail/view.do?key=2405200010&sc_trailSn=26&sc_trailSeCd=SE004",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hongjecheon-hongyeon2gyo-mangwon1gyo",
+  "field": "parking",
+  "value": "별도 주차장 없음",
+  "source_url": "https://gil.seoul.go.kr/trail/view.do?key=2405200010&sc_trailSn=26&sc_trailSeCd=SE004",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "hongjecheon-hongyeon2gyo-mangwon1gyo",
+  "field": "tel",
+  "value": "02-330-1754 (서대문구청 푸른도시과)",
+  "source_url": "https://gil.seoul.go.kr/trail/view.do?key=2405200010&sc_trailSn=26&sc_trailSeCd=SE004",
+  "checked": "2026-12-09"
  },
  {
   "id": "ieung-bridge",
@@ -327,6 +1293,62 @@
   "value": "북측 임시주차장 500면",
   "source_url": "https://www.sejong.go.kr/prog/tursmCn/tour/sub05_01_03/view.do?cntno=27",
   "checked": "2026-12-08"
+ },
+ {
+  "id": "igidae",
+  "field": "fee",
+  "value": "무료",
+  "source_url": "https://www.visitbusan.net/kr/index.do?menuCd=DOM_000000202004001000&uc_seq=323&lang_cd=ko",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "ilgwang-beach",
+  "field": "fee",
+  "value": "무료",
+  "source_url": "https://www.visitbusan.net/kr/index.do?menuCd=DOM_000000201001001000&uc_seq=265&lang_cd=ko",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "ilsan-beach-ulsan",
+  "field": "address",
+  "value": "울산광역시 동구 일산동",
+  "source_url": "https://www.donggu.ulsan.kr/tour/tourBBS/SA/view.do?nttId=24",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "ilsan-beach-ulsan",
+  "field": "closed",
+  "value": "연중무휴",
+  "source_url": "https://tour.ulsan.go.kr/tour/korean/unit/attrctn/view.ulsan?mId=001001000000000000&unqId=15&searchGubun=attrctn",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "ilsan-beach-ulsan",
+  "field": "fee",
+  "value": "무료",
+  "source_url": "https://www.donggu.ulsan.kr/tour/tourBBS/SA/view.do?nttId=24",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "ilsan-beach-ulsan",
+  "field": "parking",
+  "value": "공영주차장",
+  "source_url": "https://tour.ulsan.go.kr/tour/korean/unit/attrctn/view.ulsan?mId=001001000000000000&unqId=15&searchGubun=attrctn",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "ilsan-beach-ulsan",
+  "field": "tel",
+  "value": "052-209-3353",
+  "source_url": "https://www.donggu.ulsan.kr/tour/tourBBS/SA/view.do?nttId=24",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "ilsan-beach-ulsan",
+  "field": "toilet",
+  "value": "있음 (남·여 구분)",
+  "source_url": "https://tour.ulsan.go.kr/tour/korean/unit/attrctn/view.ulsan?mId=001001000000000000&unqId=15&searchGubun=attrctn",
+  "checked": "2026-12-09"
  },
  {
   "id": "jangseong-yellow-city-stadium",
@@ -371,6 +1393,27 @@
   "checked": "2026-12-08"
  },
  {
+  "id": "jocheon-sejong",
+  "field": "address",
+  "value": "세종특별자치시 조치원읍 상리 조천교 일원",
+  "source_url": "https://www.sejong.go.kr/prog/tursmCn/tour/sub05_01_09/view.do?cntno=37",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "jocheon-sejong",
+  "field": "parking",
+  "value": "충북 청주시 흥덕구 오송읍 서평리 540-8",
+  "source_url": "https://www.sejong.go.kr/prog/tursmCn/tour/sub05_01_09/view.do?cntno=37",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "jocheon-sejong",
+  "field": "tel",
+  "value": "044-300-5356 (물관리정책과)",
+  "source_url": "https://www.sejong.go.kr/prog/tursmCn/tour/sub05_01_09/view.do?cntno=37",
+  "checked": "2026-12-09"
+ },
+ {
   "id": "jochiwon-sports-park-track",
   "field": "address",
   "value": "세종특별자치시 조치원읍 허만석로 98",
@@ -383,6 +1426,41 @@
   "value": "있음 (테니스장)",
   "source_url": "https://www.sejong.go.kr/facility/sub02_0204.do",
   "checked": "2026-12-08"
+ },
+ {
+  "id": "jungnangcheon-jangangyo-seongdonggyo",
+  "field": "toilet",
+  "value": "있음 (광진구 중곡동 중랑천제방 공중화장실 3곳)",
+  "source_url": "https://www.gwangjin.go.kr/portal/main/contents.do?menuNo=201560",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "jungnangcheon-wolleunggyo-jangangyo",
+  "field": "hours",
+  "value": "이용 시간 제한 없음",
+  "source_url": "https://gil.seoul.go.kr/trail/view.do?key=2405200010&sc_trailSn=38&sc_trailSeCd=SE004",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "jungnangcheon-wolleunggyo-jangangyo",
+  "field": "parking",
+  "value": "별도 주차장 없음",
+  "source_url": "https://gil.seoul.go.kr/trail/view.do?key=2405200010&sc_trailSn=38&sc_trailSeCd=SE004",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "jungnangcheon-wolleunggyo-jangangyo",
+  "field": "tel",
+  "value": "02-2094-2392 (중랑구청 공원녹지과)",
+  "source_url": "https://gil.seoul.go.kr/trail/view.do?key=2405200010&sc_trailSn=38&sc_trailSeCd=SE004",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "jungoe-park",
+  "field": "fee",
+  "value": "무료 (이용요금 없음)",
+  "source_url": "https://tour.gwangju.go.kr/home/tour/info/park/003.cs?act=view&infoId=4&category=003",
+  "checked": "2026-12-09"
  },
  {
   "id": "mangma-stadium",
@@ -399,11 +1477,46 @@
   "checked": "2026-12-08"
  },
  {
+  "id": "mokpo-gatbawi",
+  "field": "address",
+  "value": "목포시 남농로 166-1 (갓바위 해상보행교)",
+  "source_url": "https://www.mokpo.go.kr/tour/attraction/nineplace/gatbawi",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "mokpo-gatbawi",
+  "field": "fee",
+  "value": "무료",
+  "source_url": "https://www.mokpo.go.kr/tour/attraction/island?mode=view&idx=7444",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "mokpo-gatbawi",
+  "field": "hours",
+  "value": "동절기 05:00~23:00, 하절기 05:00~24:00 (기상악화 시 출입통제)",
+  "source_url": "https://www.mokpo.go.kr/tour/attraction/nineplace/gatbawi",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "mokpo-gatbawi",
+  "field": "tel",
+  "value": "061-273-0536, 061-270-8598",
+  "source_url": "https://www.mokpo.go.kr/tour/attraction/nineplace/gatbawi",
+  "checked": "2026-12-09"
+ },
+ {
   "id": "moonlight-park",
   "field": "address",
   "value": "인천광역시 연수구 송도동 26-1",
   "source_url": "https://www.insiseol.or.kr/park/songdo/facility/moonlight.jsp",
   "checked": "2026-12-08"
+ },
+ {
+  "id": "mudeungsan-old-trail",
+  "field": "fee",
+  "value": "무료 (무등산국립공원)",
+  "source_url": "https://tour.gwangju.go.kr/home/tour/info/nature.cs?act=view&infoId=360",
+  "checked": "2026-12-09"
  },
  {
   "id": "mudeungsan-old-trail",
@@ -441,6 +1554,13 @@
   "checked": "2026-12-08"
  },
  {
+  "id": "naju-yeongsangang",
+  "field": "fee",
+  "value": "무료",
+  "source_url": "https://www.naju.go.kr/tour/sights/nature/river?mode=view&idx=288",
+  "checked": "2026-12-09"
+ },
+ {
   "id": "namsan-north",
   "field": "hours",
   "value": "이용 시간 제한 없음",
@@ -460,6 +1580,41 @@
   "value": "순환로 곳곳·N서울타워",
   "source_url": "https://gil.seoul.go.kr/trail/view.do?key=2405200007&sc_trailSn=140&sc_trailSeCd=SE001",
   "checked": "2026-12-08"
+ },
+ {
+  "id": "namsan-south-loop",
+  "field": "address",
+  "value": "서울 중구 삼일대로 231 (남산공원)",
+  "source_url": "https://parks.seoul.go.kr/content.do?key=2604300012",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "namsan-south-loop",
+  "field": "hours",
+  "value": "상시 개방",
+  "source_url": "https://parks.seoul.go.kr/content.do?key=2604300012",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "namsan-south-loop",
+  "field": "parking",
+  "value": "105면 (유료)",
+  "source_url": "https://parks.seoul.go.kr/content.do?key=2604300012",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "namsan-south-loop",
+  "field": "tel",
+  "value": "02-3783-5900",
+  "source_url": "https://parks.seoul.go.kr/content.do?key=2604300012",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "namsan-south-loop",
+  "field": "toilet",
+  "value": "있음 (남산공원 안 12곳)",
+  "source_url": "https://parks.seoul.go.kr/content.do?key=2604300012",
+  "checked": "2026-12-09"
  },
  {
   "id": "namyangju-sports-center-track",
@@ -483,11 +1638,74 @@
   "checked": "2026-12-08"
  },
  {
+  "id": "noeul-park",
+  "field": "address",
+  "value": "서울 마포구 상암동 481-6",
+  "source_url": "https://parks.seoul.go.kr/park/detailView.do?key=2604070019&pIdx=6",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "noeul-park",
+  "field": "hours",
+  "value": "06:00~22:00 (4~9월), 06:00~21:00 (10~3월)",
+  "source_url": "https://parks.seoul.go.kr/park/detailView.do?key=2604070019&pIdx=6",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "noeul-park",
+  "field": "parking",
+  "value": "노을공원 주차장 162면 (유료)",
+  "source_url": "https://parks.seoul.go.kr/park/detailView.do?key=2604070019&pIdx=6",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "noeul-park",
+  "field": "tel",
+  "value": "02-300-5501",
+  "source_url": "https://parks.seoul.go.kr/park/detailView.do?key=2604070019&pIdx=6",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "noeul-park",
+  "field": "toilet",
+  "value": "있음 (노을공원 안 8곳)",
+  "source_url": "https://parks.seoul.go.kr/park/detailView.do?key=2604070019&pIdx=6",
+  "checked": "2026-12-09"
+ },
+ {
   "id": "nonsan-civic-stadium",
   "field": "closed",
   "value": "연중 개방",
   "source_url": "https://www.nonsan.go.kr/public/html/sub02/020201.html",
   "checked": "2026-12-08"
+ },
+ {
+  "id": "odongdo",
+  "field": "address",
+  "value": "전남광주통합특별시 여수시 오동도로 222",
+  "source_url": "https://www.yeosu.go.kr/tour/travel/10tour/odongdo",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "odongdo",
+  "field": "fee",
+  "value": "무료",
+  "source_url": "https://www.yeosu.go.kr/tour/travel/info_each_area?mode=view&idx=234",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "odongdo",
+  "field": "parking",
+  "value": "유료 (최초 30분 무료, 이후 30분마다 500원, 일 최대 5,000원)",
+  "source_url": "https://www.yeosu.go.kr/tour/travel/10tour/odongdo_open/facilities",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "odongdo",
+  "field": "toilet",
+  "value": "있음 (장애인 화장실, 유아 거치대 설치)",
+  "source_url": "https://www.yeosu.go.kr/tour/travel/10tour/odongdo_open/open",
+  "checked": "2026-12-09"
  },
  {
   "id": "onyang-sports-park",
@@ -532,6 +1750,13 @@
   "checked": "2026-12-08"
  },
  {
+  "id": "pungam-lake",
+  "field": "fee",
+  "value": "무료",
+  "source_url": "https://tour.gwangju.go.kr/home/tour/info/park/003.cs?act=view&infoId=279&category=003",
+  "checked": "2026-12-09"
+ },
+ {
   "id": "pyeonghwa-park",
   "field": "hours",
   "value": "06:00~22:00 (10~3월 21:00까지)",
@@ -574,11 +1799,39 @@
   "checked": "2026-12-08"
  },
  {
+  "id": "samunjin-riverside",
+  "field": "address",
+  "value": "대구광역시 달성군 화원읍 사문진로1길 42-1 (사문진역사공원)",
+  "source_url": "https://www.dssiseol.or.kr/pages/sisul/page.html?mc=1058",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "samunjin-riverside",
+  "field": "tel",
+  "value": "053-659-4465 (달성군시설관리공단)",
+  "source_url": "https://www.dssiseol.or.kr/pages/sisul/page.html?mc=1058",
+  "checked": "2026-12-09"
+ },
+ {
   "id": "sangju-civic-aux-track",
   "field": "address",
   "value": "경상북도 상주시 북상주로 24-7",
   "source_url": "https://www.sangju.go.kr/civicstadium/page/6011/5045.tc",
   "checked": "2026-12-08"
+ },
+ {
+  "id": "sangmu-park",
+  "field": "fee",
+  "value": "무료 (이용요금 없음 · 체육시설 이용 시 사전허가·사용료)",
+  "source_url": "https://tour.gwangju.go.kr/home/tour/info/park/003.cs?act=view&infoId=1168&category=003",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "sangso-forest",
+  "field": "fee",
+  "value": "무료",
+  "source_url": "https://www.donggu.go.kr/dg/tour/229/4/sights",
+  "checked": "2026-12-09"
  },
  {
   "id": "seochang-stadium-track",
@@ -623,6 +1876,279 @@
   "checked": "2026-12-08"
  },
  {
+  "id": "seoul-dulle-01-suraksan",
+  "field": "address",
+  "value": "서울 도봉구 마들로 916 (출발: 도봉산역 서울창포원 서울둘레길 안내센터)",
+  "source_url": "https://gil.seoul.go.kr/content.do?key=2304100004",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "seoul-dulle-01-suraksan",
+  "field": "tel",
+  "value": "02-779-7902~4 (서울둘레길 안내센터)",
+  "source_url": "https://gil.seoul.go.kr/gil/view.do?key=2406040003&sc_gilNo=1",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "seoul-dulle-01-suraksan",
+  "field": "toilet",
+  "value": "있음 (공식 코스지도에 화장실 표시)",
+  "source_url": "https://gil.seoul.go.kr/common/file/download.do?enc=2KXmc9HXL4gdA47gnnUQsg%3D%3D",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "seoul-dulle-02-deongneung",
+  "field": "tel",
+  "value": "02-779-7902~4 (서울둘레길 안내센터)",
+  "source_url": "https://gil.seoul.go.kr/gil/view.do?key=2407100001&sc_gilNo=2",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "seoul-dulle-02-deongneung",
+  "field": "toilet",
+  "value": "있음 (공식 코스지도에 화장실 표시)",
+  "source_url": "https://gil.seoul.go.kr/common/file/download.do?enc=x%2BbW5aCeCyAGxHNPhHYqaQ%3D%3D",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "seoul-dulle-03-buramsan",
+  "field": "tel",
+  "value": "02-779-7902~4 (서울둘레길 안내센터)",
+  "source_url": "https://gil.seoul.go.kr/gil/view.do?key=2406040002&sc_gilNo=3",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "seoul-dulle-03-buramsan",
+  "field": "toilet",
+  "value": "있음 (공식 코스지도에 화장실 표시)",
+  "source_url": "https://gil.seoul.go.kr/common/file/download.do?enc=NKj03kpq0Q1dAScMS4OsMg%3D%3D",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "seoul-dulle-04-mangu-yongmasan",
+  "field": "tel",
+  "value": "02-779-7902~4 (서울둘레길 안내센터)",
+  "source_url": "https://gil.seoul.go.kr/gil/view.do?key=2405210001&sc_gilNo=4",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "seoul-dulle-04-mangu-yongmasan",
+  "field": "toilet",
+  "value": "있음 (공식 코스지도에 화장실 표시)",
+  "source_url": "https://gil.seoul.go.kr/common/file/download.do?enc=t8MxYnPZKVgzrfFOv36hEQ%3D%3D",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "seoul-dulle-05-achasan",
+  "field": "tel",
+  "value": "02-779-7902~4 (서울둘레길 안내센터)",
+  "source_url": "https://gil.seoul.go.kr/gil/view.do?key=2407100014&sc_gilNo=5",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "seoul-dulle-05-achasan",
+  "field": "toilet",
+  "value": "있음 (공식 코스지도에 화장실 표시)",
+  "source_url": "https://gil.seoul.go.kr/common/file/download.do?enc=Uw5EpDywm7TjyYgur0qeqQ%3D%3D",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "seoul-dulle-06-godeoksan",
+  "field": "tel",
+  "value": "02-779-7902~4 (서울둘레길 안내센터)",
+  "source_url": "https://gil.seoul.go.kr/gil/view.do?key=2406040001&sc_gilNo=6",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "seoul-dulle-06-godeoksan",
+  "field": "toilet",
+  "value": "있음 (공식 코스지도에 화장실 표시)",
+  "source_url": "https://gil.seoul.go.kr/common/file/download.do?enc=C2r5yDyJP0UnfSOPsZ%2F4qw%3D%3D",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "seoul-dulle-07-iljasan",
+  "field": "tel",
+  "value": "02-779-7902~4 (서울둘레길 안내센터)",
+  "source_url": "https://gil.seoul.go.kr/gil/view.do?key=2407100002&sc_gilNo=7",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "seoul-dulle-07-iljasan",
+  "field": "toilet",
+  "value": "있음 (공식 코스지도에 화장실 표시)",
+  "source_url": "https://gil.seoul.go.kr/common/file/download.do?enc=uvF134q0xxROgtjbwdkMLA%3D%3D",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "seoul-dulle-09-daemo-guryongsan",
+  "field": "tel",
+  "value": "02-779-7902~4 (서울둘레길 안내센터)",
+  "source_url": "https://gil.seoul.go.kr/gil/view.do?key=2407100015&sc_gilNo=9",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "seoul-dulle-09-daemo-guryongsan",
+  "field": "toilet",
+  "value": "있음 (공식 코스지도에 화장실 표시)",
+  "source_url": "https://gil.seoul.go.kr/common/file/download.do?enc=HJg7HID9VrjsTAQoKOjQ5w%3D%3D",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "seoul-dulle-10-umyeonsan",
+  "field": "address",
+  "value": "서울 서초구 매헌로 99 (출발: 매헌시민의숲 서울둘레길 안내센터)",
+  "source_url": "https://gil.seoul.go.kr/content.do?key=2304100004",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "seoul-dulle-10-umyeonsan",
+  "field": "tel",
+  "value": "02-779-7902~4 (서울둘레길 안내센터)",
+  "source_url": "https://gil.seoul.go.kr/gil/view.do?key=2407100007&sc_gilNo=10",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "seoul-dulle-10-umyeonsan",
+  "field": "toilet",
+  "value": "있음 (공식 코스지도에 화장실 표시)",
+  "source_url": "https://gil.seoul.go.kr/common/file/download.do?enc=O5OG%2BHDZ0dkj1%2Fv42l6YFg%3D%3D",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "seoul-dulle-11-gwanaksan",
+  "field": "tel",
+  "value": "02-779-7902~4 (서울둘레길 안내센터)",
+  "source_url": "https://gil.seoul.go.kr/gil/view.do?key=2407100008&sc_gilNo=11",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "seoul-dulle-11-gwanaksan",
+  "field": "toilet",
+  "value": "있음 (공식 코스지도에 화장실 표시)",
+  "source_url": "https://gil.seoul.go.kr/common/file/download.do?enc=2ACphTw5etxtr7rNfgoTiA%3D%3D",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "seoul-dulle-12-hoamsan",
+  "field": "tel",
+  "value": "02-779-7902~4 (서울둘레길 안내센터)",
+  "source_url": "https://gil.seoul.go.kr/gil/view.do?key=2407100009&sc_gilNo=12",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "seoul-dulle-12-hoamsan",
+  "field": "toilet",
+  "value": "있음 (공식 코스지도에 화장실 표시)",
+  "source_url": "https://gil.seoul.go.kr/common/file/download.do?enc=NOBWxim9nNlOIQGDuGYNEw%3D%3D",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "seoul-dulle-16-bongsan-aengbongsan",
+  "field": "tel",
+  "value": "02-779-7902~4 (서울둘레길 안내센터)",
+  "source_url": "https://gil.seoul.go.kr/gil/view.do?key=2407100016&sc_gilNo=16",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "seoul-dulle-16-bongsan-aengbongsan",
+  "field": "toilet",
+  "value": "있음 (공식 코스지도에 화장실 표시)",
+  "source_url": "https://gil.seoul.go.kr/common/file/download.do?enc=8fCF3ZxCnmnVoVsz8kJ3cg%3D%3D",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "seoul-dulle-17-bukhansan-eunpyeong",
+  "field": "tel",
+  "value": "02-779-7902~4 (서울둘레길 안내센터)",
+  "source_url": "https://gil.seoul.go.kr/gil/view.do?key=2407100010&sc_gilNo=17",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "seoul-dulle-18-bukhansan-jongno",
+  "field": "tel",
+  "value": "02-779-7902~4 (서울둘레길 안내센터)",
+  "source_url": "https://gil.seoul.go.kr/gil/view.do?key=2407100011&sc_gilNo=18",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "seoul-dulle-18-bukhansan-jongno",
+  "field": "toilet",
+  "value": "있음 (공식 코스지도에 화장실 표시)",
+  "source_url": "https://gil.seoul.go.kr/common/file/download.do?enc=Y1925RB0p9dEt9dkVchWlg%3D%3D",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "seoul-dulle-19-bukhansan-seongbuk",
+  "field": "tel",
+  "value": "02-779-7902~4 (서울둘레길 안내센터)",
+  "source_url": "https://gil.seoul.go.kr/gil/view.do?key=2407100012&sc_gilNo=19",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "seoul-dulle-19-bukhansan-seongbuk",
+  "field": "toilet",
+  "value": "있음 (공식 코스지도에 화장실 표시)",
+  "source_url": "https://gil.seoul.go.kr/common/file/download.do?enc=qwlKA0BwmeiPg0DqX%2Fuzhg%3D%3D",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "seoul-dulle-20-bukhansan-gangbuk",
+  "field": "tel",
+  "value": "02-779-7902~4 (서울둘레길 안내센터)",
+  "source_url": "https://gil.seoul.go.kr/gil/view.do?key=2407100013&sc_gilNo=20",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "seuldo-coast",
+  "field": "fee",
+  "value": "무료",
+  "source_url": "https://www.donggu.ulsan.kr/tour/tourBBS/SA2/view.do?nttId=22",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "seungchon-weir",
+  "field": "address",
+  "value": "광주광역시 남구 승촌보길 90 (영산강문화관)",
+  "source_url": "https://www.kwater.or.kr/cust/sub02/sub02/sub04/promotion13Page.do?s_mid=1066",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "seungchon-weir",
+  "field": "tel",
+  "value": "061-335-0866 (영산강문화관)",
+  "source_url": "https://www.kwater.or.kr/cust/sub02/sub02/sub04/promotion13Page.do?s_mid=1066",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "songdo-beach-busan",
+  "field": "address",
+  "value": "부산광역시 서구 암남동",
+  "source_url": "https://www.bsseogu.go.kr/board/view.bsseogu?boardId=BBS_0000078&menuCd=DOM_000000304011000000&startPage=1&dataSid=5006",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "songdo-beach-busan",
+  "field": "fee",
+  "value": "무료",
+  "source_url": "https://www.visitbusan.net/kr/index.do?menuCd=DOM_000000201001001000&uc_seq=286&lang_cd=ko",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "songdo-beach-busan",
+  "field": "parking",
+  "value": "공영 3개소, 민영 7개소, 임시(무료) 11개소",
+  "source_url": "https://www.bsseogu.go.kr/board/view.bsseogu?boardId=BBS_0000078&menuCd=DOM_000000304011000000&startPage=1&dataSid=5006",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "songdo-beach-busan",
+  "field": "toilet",
+  "value": "있음 (해수욕장 개장 시 공중화장실 3개소)",
+  "source_url": "https://www.bsseogu.go.kr/board/view.bsseogu?boardId=BBS_0000078&menuCd=DOM_000000304011000000&startPage=1&dataSid=5006",
+  "checked": "2026-12-09"
+ },
+ {
   "id": "songdo-long-beach-park",
   "field": "address",
   "value": "인천 연수구 랜드마크로 194",
@@ -630,11 +2156,67 @@
   "checked": "2026-12-08"
  },
  {
+  "id": "songjeong-beach-gangneung",
+  "field": "address",
+  "value": "강원특별자치도 강릉시 창해로 118",
+  "source_url": "https://www.visitgangneung.net/pub/Region_01.do?mode=v&seq=18",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "songjeong-beach-gangneung",
+  "field": "closed",
+  "value": "연중개방",
+  "source_url": "https://www.visitgangneung.net/pub/Region_01.do?mode=v&seq=18",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "songjeong-beach-gangneung",
+  "field": "fee",
+  "value": "무료 (입장료 없음)",
+  "source_url": "https://www.visitgangneung.net/pub/Region_01.do?mode=v&seq=18",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "songjeong-beach-gangneung",
+  "field": "hours",
+  "value": "상시 이용 가능",
+  "source_url": "https://www.visitgangneung.net/pub/Region_01.do?mode=v&seq=18",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "songjeong-beach-gangneung",
+  "field": "parking",
+  "value": "무료 주차",
+  "source_url": "https://www.visitgangneung.net/pub/Region_01.do?mode=v&seq=18",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "songjeong-beach-gangneung",
+  "field": "tel",
+  "value": "033-660-3887",
+  "source_url": "https://www.visitgangneung.net/pub/Region_01.do?mode=v&seq=18",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "songjeong-beach-gangneung",
+  "field": "toilet",
+  "value": "있음 (해수욕장 운영기간 화장실·샤워실·탈의실)",
+  "source_url": "https://www.visitgangneung.net/pub/Region_01.do?mode=v&seq=18",
+  "checked": "2026-12-09"
+ },
+ {
   "id": "suyeonggang",
   "field": "toilet",
   "value": "있음 (갈맷길 코스 4곳)",
   "source_url": "https://www.busan.go.kr/galmaetgil/tour0802",
   "checked": "2026-12-08"
+ },
+ {
+  "id": "tancheon-daewanggyo-tancheon1gyo",
+  "field": "toilet",
+  "value": "있음 (탄천 광평교·탄천1교 공중화장실)",
+  "source_url": "https://www.gangnam.go.kr/contents/womansafe/2/view.do?mid=ID06_041611",
+  "checked": "2026-12-09"
  },
  {
   "id": "tancheon-seoul",
@@ -756,6 +2338,62 @@
   "checked": "2026-12-08"
  },
  {
+  "id": "yangjaecheon-juam2gyo-yeongdong2gyo",
+  "field": "hours",
+  "value": "이용 시간 제한 없음",
+  "source_url": "https://gil.seoul.go.kr/trail/view.do?key=2405200010&sc_trailSn=183&sc_trailSeCd=SE004",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "yangjaecheon-juam2gyo-yeongdong2gyo",
+  "field": "parking",
+  "value": "별도 주차장 없음",
+  "source_url": "https://gil.seoul.go.kr/trail/view.do?key=2405200010&sc_trailSn=183&sc_trailSeCd=SE004",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "yangjaecheon-juam2gyo-yeongdong2gyo",
+  "field": "tel",
+  "value": "02-2155-7312 (서초구청 물관리과)",
+  "source_url": "https://gil.seoul.go.kr/trail/view.do?key=2405200010&sc_trailSn=183&sc_trailSeCd=SE004",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "yangjaecheon-juam2gyo-yeongdong2gyo",
+  "field": "toilet",
+  "value": "있음",
+  "source_url": "https://gil.seoul.go.kr/trail/view.do?key=2405200010&sc_trailSn=183&sc_trailSeCd=SE004",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "yangjaecheon-yeongdong2gyo-tancheon2gyo",
+  "field": "hours",
+  "value": "이용 시간 제한 없음",
+  "source_url": "https://gil.seoul.go.kr/trail/view.do?key=2405200010&sc_trailSn=176&sc_trailSeCd=SE004",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "yangjaecheon-yeongdong2gyo-tancheon2gyo",
+  "field": "parking",
+  "value": "별도 주차장 없음",
+  "source_url": "https://gil.seoul.go.kr/trail/view.do?key=2405200010&sc_trailSn=176&sc_trailSeCd=SE004",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "yangjaecheon-yeongdong2gyo-tancheon2gyo",
+  "field": "tel",
+  "value": "02-3423-6254 (강남구청 공원녹지과)",
+  "source_url": "https://gil.seoul.go.kr/trail/view.do?key=2405200010&sc_trailSn=176&sc_trailSeCd=SE004",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "yangjaecheon-yeongdong2gyo-tancheon2gyo",
+  "field": "toilet",
+  "value": "있음 (영동2·3·4·6교 이동식, 학여울공원·탄천양재천방문자센터 등 고정식)",
+  "source_url": "https://gil.seoul.go.kr/trail/view.do?key=2405200010&sc_trailSn=176&sc_trailSeCd=SE004",
+  "checked": "2026-12-09"
+ },
+ {
   "id": "yangsan-stadium-track",
   "field": "address",
   "value": "경남 양산시 양산대로 849",
@@ -791,11 +2429,67 @@
   "checked": "2026-12-08"
  },
  {
+  "id": "yeosu-marine-park",
+  "field": "fee",
+  "value": "무료",
+  "source_url": "https://www.yeosu.go.kr/tour/travel/info_each_area?mode=view&idx=409",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "yeouido-saetgang",
+  "field": "address",
+  "value": "서울 영등포구 여의동로 48",
+  "source_url": "https://www.ydp.go.kr/tour/viewTnTursmResrceU.do?resrceNo=13&cpn=7",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "yeouido-saetgang",
+  "field": "parking",
+  "value": "주차장 2곳",
+  "source_url": "https://www.ydp.go.kr/tour/viewTnTursmResrceU.do?resrceNo=13&cpn=7",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "yeouido-saetgang",
+  "field": "tel",
+  "value": "02-3780-0570~1",
+  "source_url": "https://www.ydp.go.kr/tour/viewTnTursmResrceU.do?resrceNo=13&cpn=7",
+  "checked": "2026-12-09"
+ },
+ {
   "id": "yesan-stadium-track",
   "field": "address",
   "value": "충남 예산군 예산읍 예산로 354",
   "source_url": "https://www.yesan.go.kr/kor/sub06_07_06_01.do",
   "checked": "2026-12-08"
+ },
+ {
+  "id": "yongwangsan-park-track",
+  "field": "address",
+  "value": "서울 양천구 목동 199-51",
+  "source_url": "https://parks.seoul.go.kr/park/detailView.do?key=2604070019&pIdx=104",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "yongwangsan-park-track",
+  "field": "parking",
+  "value": "40면",
+  "source_url": "https://parks.seoul.go.kr/park/detailView.do?key=2604070019&pIdx=104",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "yongwangsan-park-track",
+  "field": "tel",
+  "value": "02-2620-3574",
+  "source_url": "https://parks.seoul.go.kr/park/detailView.do?key=2604070019&pIdx=104",
+  "checked": "2026-12-09"
+ },
+ {
+  "id": "yongwangsan-park-track",
+  "field": "toilet",
+  "value": "있음 (화장실 3개동)",
+  "source_url": "https://parks.seoul.go.kr/park/detailView.do?key=2604070019&pIdx=104",
+  "checked": "2026-12-09"
  },
  {
   "id": "yudeungcheon",
