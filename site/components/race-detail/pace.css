@@ -1,8 +1,9 @@
-/* 목표·구간 페이스 계산기(대회 상세 · /tools/pace/ 같이 쓴다). race-detail.css 에서 옮김. */
+/* 목표·구간 페이스 계산기(대회 상세 · /tools/pace/ 같이 쓴다). race-detail.css 에서 옮김.
+   이 파일은 공통 ui.css 보다 먼저 불릴 수 있어, ui 부품(.ui-seg)을 덮는 줄은 .rd-pace 로 한 단계 좁힌다. */
 .rd-pace { display: grid; gap: 14px; }
 /* 종목이 많아도(거제100K 6종목) 가로로 넘치지 않게 — 어느 폭에서나 칸을 나눠 줄을 바꾼다 */
-.rd-pace-seg { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); width: 100%; overflow: visible; }
-.rd-pace-seg button { justify-content: center; min-width: 0; padding: 0 10px; white-space: nowrap; }
+.rd-pace .rd-pace-seg { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); width: 100%; overflow: visible; }
+.rd-pace .rd-pace-seg button { justify-content: center; min-width: 0; padding: 0 10px; white-space: nowrap; }
 .rd-pace-presets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .rd-pace-chip { min-height: 44px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); color: var(--navy); font-size: 19px; cursor: pointer; }
 .rd-pace-chip:hover { background: var(--hover); }
