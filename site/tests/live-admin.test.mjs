@@ -59,7 +59,7 @@ test("알림 한 줄: 종류마다 명사형 제목 · 갈 곳 · 묶음", () =>
   assert.equal(reminder.sub, "토요 새벽런 · 망원한강공원");
   assert.equal(reminder.group, "meet");
   assert.equal(notify.notificationView(item("room_member_joined", { title: "망원 새벽 크루", nickname: "한결", members: 4 }), now).title, "새 멤버 · 한결님");
-  assert.equal(notify.notificationView(item("room_opened", { title: "망원 새벽 크루" }), now).href, "/meet/chat/?room=c-room");
+  assert.equal(notify.notificationView(item("room_opened", { title: "망원 새벽 크루" }), now).href, "/meet/chat/room/?room=c-room");
   assert.equal(notify.notificationView(item("room_recruit_expiring", { title: "합정 저녁런", close_at: "2026-12-08T03:00:00Z", members: 2 }), now).sub, "합정 저녁런 · 모집 2/3명");
   assert.equal(notify.notificationView(item("sanction", { stage: 2, ends_at: "2026-12-09T12:00:00Z" }), now).title, "이용 제한 · 3일");
   assert.equal(notify.notificationView(item("appeal_result", { accepted: true, kind: "temp" }), now).sub, "러닝 온도 되돌림");

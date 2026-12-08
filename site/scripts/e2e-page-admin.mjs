@@ -197,8 +197,8 @@ try {
       await page.keyboard.press("Escape");
       await panel.waitFor({ state: "detached" });
 
-      // 방 열기 → 방 정보(좁으면 "정보" 버튼)
-      await page.locator(".mc-roombtn", { hasText: "망원 새벽 크루" }).click();
+      // 방 창 열기(§55, 따로 뜨는 창 주소) → 방 정보 서랍("정보" 버튼)
+      await open(page, await page.locator(".mc-roombtn", { hasText: "망원 새벽 크루" }).getAttribute("href"), ".mb-live .mc-infobtn");
       const infoButton = page.locator(".mc-infobtn");
       if (await infoButton.isVisible()) await infoButton.click();
       const info = page.locator("#mc-info");
@@ -263,7 +263,7 @@ try {
 
   // ── 알림에서 바로 방장 행동 신고(내보내진 사람) ──
   await withPage(1440, 1000, async (page) => {
-    await open(page, `/meet/chat/?report=${KICK_ID}`, ".mb-live .mc-left");
+    await open(page, `/meet/chat/?report=${KICK_ID}`, ".mb-live .mc-list");
     const report = dialog(page, "방장 행동 신고");
     await report.getByText("톡방에서 내보내짐").waitFor();
     await report.getByText("권한 남용").click();
@@ -378,7 +378,8 @@ try {
     assert.match(await panel.innerText(), /크루방 열림 · 3명 모임/);
     await fit(page, ".nb-panel", "알림 패널 손님");
     await page.keyboard.press("Escape");
-    await page.locator(".mc-roombtn", { hasText: "합정 새벽 크루" }).click();
+    await open(page, await page.locator(".mc-roombtn", { hasText: "합정 새벽 크루" }).getAttribute("href"), ".mc-infobtn");
+    await page.locator(".mc-infobtn").click();
     const info = page.locator("#mc-info");
     await info.getByRole("button", { name: "정보 편집" }).click();
     const settings = dialog(page, "톡방 정보 편집");
