@@ -20,9 +20,10 @@ import { daysUntil, formatDay, monthKey } from "@/lib/dates";
 import { pageMeta } from "@/lib/seo";
 import { INSTALL_QR_SRC, INSTALL_URL, PLAY_URL, PREMIUM_EVENT_CHIP, PREMIUM_PLANS, PREMIUM_STATUS, REFUND_PROMISE, SITE_ORIGIN, SITE_TAGLINE, SUPPORT_EMAIL } from "@/lib/site";
 
-const DESCRIPTION = "오늘 뛰기 좋은 시간, 내게 맞는 훈련, 전국 마라톤 대회와 달리기 좋은 장소까지 한곳에서. 휴대폰·태블릿·PC 어디서나 같은 기록으로 달려요.";
+// 검색 결과 첫 줄: 사람들이 찾는 말(마라톤 대회 일정·러닝 코스·러닝 플랜)을 앞에, 숫자로 믿음을 준다(REVISION §46).
+const DESCRIPTION = `이번 주말 어디서 뛸까? 전국 마라톤 대회 ${RACES.length}개 접수 일정, 동네 러닝 코스 ${PLACES.length}곳, 오늘 뛰기 좋은 시간과 내게 맞는 훈련 플랜까지 로봄 한곳에서.`;
 
-export const metadata: Metadata = pageMeta({ title: "로봄 | 달리는 모든 날의 러닝 코치", description: DESCRIPTION, path: "/", absoluteTitle: true });
+export const metadata: Metadata = pageMeta({ title: "로봄 | 전국 마라톤 대회 일정·러닝 코스·러닝 플랜", description: DESCRIPTION, path: "/", absoluteTitle: true });
 
 const FAQ: { q: string; a: string }[] = [
   { q: "로봄은 무료예요?", a: "네. 오늘 러닝 점수·옷차림, 달리기 기록, 워치 연동, 대회·장소·모임은 끝까지 무료. 로봄 프리미엄 = 매주 바뀌는 맞춤 플랜 · 페이스 코칭 · 기록 예측." },

@@ -48,7 +48,7 @@ export function keyFacts(race: Race, course: RaceCourse | null): Fact[] {
     { key: "venue", icon: <IconPin size={18} />, label: "장소", value: race.venue ?? <Tbd>장소 공개 전</Tbd>, sub: placeOf(race), empty: !race.venue },
     {
       key: "reg", icon: <IconList size={18} />, label: "접수",
-      value: reg ? (race.regOpen && race.regClose ? `${formatDay(race.regOpen)} ~ ${formatDay(race.regClose)}` : race.regOpen ? `${formatDay(race.regOpen)}부터` : `${formatDay(race.regClose!)}까지`) : <Tbd />,
+      value: reg ? (race.regOpen && race.regClose ? <><span className="rd-nw">{formatDay(race.regOpen)} ~</span> <span className="rd-nw">{formatDay(race.regClose)}</span></> : race.regOpen ? `${formatDay(race.regOpen)}부터` : `${formatDay(race.regClose!)}까지`) : <Tbd />,
       sub: reg ? (race.regOpen && race.regClose ? closeTime(race.regClose) : race.regOpen ? "마감일 공개 전" : "시작일 공개 전") : undefined,
       empty: !reg,
     },

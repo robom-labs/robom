@@ -85,6 +85,7 @@
 .rd-facts-ic { grid-row: span 2; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 12px; background: #fff4ec; color: var(--coral-ink); }
 .rd-facts > div[data-empty] .rd-facts-ic { background: #f3f0ed; color: #8794a6; }
 .rd-facts dd { grid-column: 2; margin-top: 4px; font-size: 16.5px; font-weight: 900; letter-spacing: -.025em; line-height: 1.4; overflow-wrap: break-word; }
+.rd-facts dd .rd-nw { white-space: nowrap; } /* 접수 기간은 "~" 에서만 꺾는다: WebKit 이 "1월 1일(금) ~ 4월 17일(토)" 를 세 줄로 나누던 것 */
 .rd-facts dd small { display: block; margin-top: 2px; color: var(--sub); font-size: 12.5px; font-weight: 700; letter-spacing: 0; }
 
 /* ── 코스 ── */
