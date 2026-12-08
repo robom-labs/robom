@@ -65,7 +65,7 @@ main.sh-page--bleed:has(> .pl) { padding: 0; }
 .pl-card-len { color: var(--navy); font-size: 13.5px; font-weight: 800; line-height: 1.35; }
 .pl-card-say { overflow: hidden; color: var(--sub); font-size: 13px; font-weight: 600; line-height: 1.4; white-space: nowrap; text-overflow: ellipsis; }
 .pl-r-card .pl-card-say { white-space: normal; }
-.cx-place-say { color: var(--navy); font-size: 15px; font-weight: 700; line-height: 1.5; }
+.cx-place-say { color: var(--navy); font-size: 15px; font-weight: 700; line-height: 1.5; text-wrap: balance; } /* 좁은 폭에서 마지막 줄에 한 낱말만 떨어지지 않게 */
 .pl-km { flex: none; display: flex; align-items: baseline; gap: 1px; color: var(--sub); font-size: 12.5px; font-weight: 700; }
 .pl-km .num { color: var(--navy); font-size: 21px; }
 .pl-pane .ui-empty { padding: 40px 16px; }

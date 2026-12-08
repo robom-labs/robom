@@ -481,7 +481,7 @@ export function PlacesBrowser() {
             )}
             {list.length > shown.length && (
               <button type="button" className="ui-btn ui-btn--secondary ui-btn--block pl-more" onClick={() => setLimit((value) => value + PAGE)}>
-                가까운 코스 {Math.min(PAGE, list.length - shown.length)}곳 더 보기
+                <span>가까운 코스 {Math.min(PAGE, list.length - shown.length)}곳 더 보기</span>
               </button>
             )}
             {/* 그린 지도(네이버 지도를 못 불러올 때)만: 휴대폰은 지도 안 출처 글이 지도를 가려 목록 아래로 옮긴다(네이버 지도면 숨김). */}
