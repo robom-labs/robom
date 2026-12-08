@@ -1,5 +1,5 @@
-// 모임(/meet/)·톡방(/meet/chat/) 렌더 결과 계약: 미리 보기 띠, 배치(내 동네 → 가까운 곳 → 전국), 행정 순서 시·도, 산호 주 버튼 1개,
-// 러닝 온도는 모임·톡방에서만(레벨과 나란히 두지 않음), 톡방 3칸 구성과 거른 말·전화번호 가림.
+// 모임(/meet/)·톡방 목록(/meet/chat/)·방 창(/meet/chat/room/) 렌더 결과 계약(§55): 맨 위 내 위치 줄, 배치(내 동네 → 가까운 곳 → 전국),
+// 행정 순서 시·도, 산호 주 버튼 1개, 러닝 온도는 모임·톡방에서만(레벨과 나란히 두지 않음), 톡방 목록(카톡처럼)과 방 창의 거른 말·전화번호 가림.
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -32,12 +32,18 @@ test("모임: 미리 보기 틀, 내 동네 → 가까운 곳 → 전국, 산호
   assert.match(text, /새 앱 출시 뒤 내 기록으로 전환/);
   assert.match(visible, /<h1[^>]*>모임<\/h1>/);
   assert.equal(count(visible, "<h1"), 1);
-  assert.match(text, /서울 마포구 · 이번 주 내 동네 정모 4 · 내 톡방 2 · 안 읽은 톡 16/);
+  // 맨 위 내 위치 줄(§55): 기준 동네 + 바꾸기(동네 고르기 창). 손님은 예시 동네.
+  assert.ok(visible.indexOf('class="mt-where"') < visible.indexOf("<h1"), "내 위치 줄이 제목 위");
+  assert.match(text, /서울 마포구 기준 예시 동네 · 가까운 정모 먼저 바꾸기/);
+  assert.match(text, /이번 주 내 동네 정모 4 · 가까운 곳 \d+/);
+  // 톡방은 머리줄 버튼(안 읽은 톡 16)으로 따로.
+  assert.match(visible, /<a class="[^"]*mt-chatbtn"[^>]*href="\/meet\/chat\/"|<a href="\/meet\/chat\/"[^>]*class="[^"]*mt-chatbtn"/);
+  assert.match(visible, /aria-label="안 읽은 톡 16"/);
 
-  // 탭 4개.
+  // 탭은 정모·피드 둘(장소는 러닝 코스로, 톡방은 따로).
   const tabs = visible.slice(visible.indexOf('class="mt-tabs"'), visible.indexOf("</nav>", visible.indexOf('class="mt-tabs"')));
-  for (const label of ["정모", "피드", "톡방", "장소"]) assert.ok(tabs.includes(label), `탭 ${label}`);
-  assert.match(tabs, /href="\/meet\/chat\/"/);
+  for (const label of ["정모", "피드"]) assert.ok(tabs.includes(label), `탭 ${label}`);
+  for (const label of ["톡방", "장소"]) assert.ok(!tabs.includes(label), `탭 ${label} 없음`);
 
   // 배치 순서와 비 칩.
   const order = ["mt-local", "mt-near", "mt-nation"].map((id) => visible.indexOf(`id="${id}"`));
@@ -72,12 +78,13 @@ test("모임: 미리 보기 틀, 내 동네 → 가까운 곳 → 전국, 산호
   const pick = visible.slice(visible.indexOf('id="mt-pick-h"'), visible.indexOf('id="mt-rooms-h"'));
   assert.match(pick, /role="img" aria-label="망원한강공원 망원나들목 앞 위치 그림 지도 \(위도 37\.555, 경도 126\.896\)"/);
   assert.match(pick, /href="https:\/\/map\.naver\.com\/p\/search\//);
+  assert.match(pick, /href="\/places\/seoul\/mangwon-hangang\/"[^>]*>(?:<svg[\s\S]*?<\/svg>)?이 코스 보기</, "정모 장소 → 러닝 코스 상세(§55)");
   assert.match(pick, /class="mt-temp"/);
 
-  // 전국 시·도 칩은 행정 순서(내 시·도 서울 밖), 지방 방이 있다.
+  // 전국 시·도 칩은 행정 순서(서울부터), 지방 방이 있다.
   const sidoGroup = visible.slice(visible.indexOf('aria-label="시·도 고르기"'));
   const chips = [...sidoGroup.slice(0, sidoGroup.indexOf("</div>")).matchAll(/>([가-힣]+)(?:<!-- -->)? <small>/g)].map((match) => match[1]);
-  assert.deepEqual(chips, ["전체", ...ADMIN_ORDER]);
+  assert.deepEqual(chips, ["전체", "서울", ...ADMIN_ORDER]);
   for (const where of ["부산 수영구", "대구 수성구", "전남광주 서구", "전북 전주시", "대전 유성구", "제주 제주시", "강원 춘천시"]) assert.ok(text.includes(where), `지방 정모 ${where}`);
   assert.match(visible, /data-zero="true"[^>]*>충남/, "0개 지역도 흐리게 보인다");
 
@@ -90,7 +97,7 @@ test("모임: 미리 보기 틀, 내 동네 → 가까운 곳 → 전국, 산호
   for (const word of FORBIDDEN) assert.ok(!text.includes(word), `금지 말 ${word}`);
 });
 
-test("톡방: 3칸(방 목록 · 대화 · 방 정보), 주 버튼은 보내기 하나", async () => {
+test("톡방 목록: 카톡 채팅 목록처럼 내 톡방 · 방 찾기, 주 버튼은 방 만들기 하나", async () => {
   const response = await render("/meet/chat/");
   assert.equal(response.status, 200);
   const html = await response.text();
@@ -101,17 +108,39 @@ test("톡방: 3칸(방 목록 · 대화 · 방 정보), 주 버튼은 보내기 
   assert.match(visible, /class="sh-preview"/);
   assert.match(visible, /<h1[^>]*>톡방<\/h1>/);
   assert.equal(count(visible, "<h1"), 1);
-  assert.match(visible, /<a href="\/meet\/"[^>]*>모임<\/a>/, "돌아가는 길");
-  assert.match(text, /톡방 참여 2\/3 · 운영 0\/1 · 안 읽은 톡 16 · 이번 주 정모 2/); // QA 5: 모임 머리줄과 같은 안 읽은 톡 수(처음엔 아무 방도 안 읽음)
-  assert.match(text, /프리미엄 참여 30 · 운영 5/, "§15-20 한도 줄 아래 프리미엄 30·5");
+  assert.match(text, /서울 마포구 기준 예시 동네 · 가까운 방 먼저 바꾸기/);
+  assert.match(text, /안 읽은 톡 16 · 톡방 참여 2\/3 · 운영 0\/1 · 이번 주 정모 2/);
+  assert.match(visible, /<a [^>]*href="\/meet\/"[^>]*>(?:<svg[\s\S]*?<\/svg>)?정모·피드<\/a>/, "정모·피드로 가는 길");
+  assert.equal(count(visible, "ui-btn--primary"), 1, "산호 주 버튼 1개");
+  assert.match(visible, /ui-btn--primary"[^>]*>(?:<svg[\s\S]*?<\/svg>)?방 만들기</);
+  // 목록에는 대화·방 정보 칸이 없고, 방마다 줄 하나(안 읽은 수 · 마지막 말).
+  for (const cls of ["mc-chat", "mc-info", "mc-input"]) assert.ok(!visible.includes(`class="${cls}"`), `${cls} 없음`);
+  assert.equal(count(visible, 'class="mc-chatrow"'), 2, "내 톡방 2개");
+  assert.match(visible, /href="\/meet\/chat\/room\/\?room=mapo-hangang"/, "방은 따로 뜨는 창 주소");
+  assert.match(visible, /aria-label="마포 한강 러너 열기 · 안 읽은 톡 12"/);
+  assert.match(text, /사전 체험 톡방 참여 2 \/ 3개/);
+  assert.match(text, /빈자리 1개 내 주변 방 찾기/);
   // 옛 프리미엄 상한(참여 10 · 운영 2)은 어디에도 없음.
   assert.doesNotMatch(text, /프리미엄 (참여 )?10\b|운영 2\b|프리미엄 2개|프리미엄 10개/);
+  assert.doesNotMatch(text, /1:1 대화하기|개인 메시지|DM 보내기/);
+  for (const word of [...FORBIDDEN, "ㅅㅂ", "씨발"]) assert.ok(!text.includes(word), `금지 말 ${word}`);
+});
 
-  for (const cls of ["mc-left", "mc-chat", "mc-info"]) assert.match(visible, new RegExp(`class="${cls}"`), cls);
+test("방 창: 공통 틀 없이 대화 · 방 정보 서랍, 주 버튼은 보내기 하나", async () => {
+  const response = await render("/meet/chat/room/");
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  const visible = visibleHtml(html);
+  const text = textOf(html);
+  assert.match(html, /<meta name="robots" content="noindex/);
+  assert.ok(!visible.includes('class="sh-side"'), "공통 틀 없음");
+  assert.match(visible, /class="mc-win"/);
+  for (const cls of ["mc-chat", "mc-info"]) assert.match(visible, new RegExp(`class="${cls}[" ]`), cls);
   assert.equal(count(visible, "ui-btn--primary"), 1, "산호 주 버튼 1개");
   assert.match(visible, /ui-btn--primary mc-send"[^>]*>.*?보내기</);
+  assert.match(visible, /id="mc-room-name"[^>]*>마포 한강 러너</);
 
-  // 가운데: 날짜 구분, 다음 정모 고정 띠(테두리 참석해요), 정모 카드, 거른 말, 전화번호 가림, 입력창.
+  // 날짜 구분, 다음 정모 고정 띠(테두리 참석해요), 정모 카드, 거른 말, 전화번호 가림, 입력창.
   assert.ok(count(visible, 'class="mc-day"') >= 2, "날짜 구분");
   // 미리 보기 시계(12월 6일 일요일) 기준: 그저께 · 어제.
   assert.match(text, /12월 4일 금요일/);
@@ -126,25 +155,16 @@ test("톡방: 3칸(방 목록 · 대화 · 방 정보), 주 버튼은 보내기 
   assert.match(text, /연락처 가림 · 링크/);
   assert.doesNotMatch(visible, /01[016789]-?\d{3,4}-?\d{4}/, "전화번호 그대로 나오지 않음");
   assert.match(visible, /<input id="mc-input"/);
+  assert.match(visible, /로봄 마포 러너|마포 한강 러너/);
 
-  // 왼쪽: 한도, 추천 톡방, 다른 지역(행정 순서).
-  assert.match(text, /사전 체험 톡방 참여 2 \/ 3개/);
-  assert.match(text, /추천 톡방/);
-  // 공식 방 "로봄 ○○ 러너"에는 공식 배지, 크루방 만들기 버튼, 1:1 대화 버튼은 없다.
-  assert.match(visible, /로봄 마포 러너<span class="mt-official">공식<\/span>/);
-  assert.match(text, /크루방 만들기/);
-  assert.doesNotMatch(text, /1:1 대화하기|개인 메시지|DM 보내기/);
-  const sidoGroup = visible.slice(visible.indexOf('aria-label="시·도 고르기"'));
-  const chips = [...sidoGroup.slice(0, sidoGroup.indexOf("</div>")).matchAll(/>([가-힣]+)(?:<!-- -->)? <small>/g)].map((match) => match[1]);
-  assert.deepEqual(chips, ADMIN_ORDER);
-
-  // 오른쪽: 다음 정모 지도, 규칙 3줄, 멤버 온도, 알림 스위치, 신고·나가기.
-  const info = visible.slice(visible.indexOf('class="mc-info"'));
+  // 방 정보(서랍): 다음 정모 지도, 규칙 3줄, 멤버 온도, 알림 스위치, 신고·나가기.
+  const info = visible.slice(visible.indexOf('class="mc-info'));
   assert.match(info, /role="img" aria-label="망원한강공원/);
   assert.equal(count(info, 'class="mc-rule-ic"'), 3);
   assert.ok(count(info, 'class="mt-temp"') >= 4, "멤버 러닝 온도");
   assert.equal(count(info, 'role="switch"'), 2);
   assert.match(info, /신고하기/);
   assert.match(info, /나가기/);
+  assert.doesNotMatch(text, /1:1 대화하기|개인 메시지|DM 보내기/);
   for (const word of [...FORBIDDEN, "ㅅㅂ", "씨발"]) assert.ok(!text.includes(word), `금지 말 ${word}`);
 });

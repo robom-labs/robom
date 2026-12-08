@@ -3,9 +3,10 @@
 // 산호 채움 "참석해요"는 고른 정모 칸에만. 목록 카드는 흰 바탕 산호 테두리 "참석", 참석한 뒤에는 초록 "참석함 ✓".
 import { useState } from "react";
 import { NoticeButton } from "@/components/shell/OverlayButton";
-import { A, Button, buttonClass, PageHeader, toast } from "@/components/ui";
+import { WhereBar } from "@/components/meet/WhereBar";
+import { A, buttonClass, PageHeader, toast } from "@/components/ui";
 import {
-  AgeLock, AttendButton, Avatar, GoingBar, IcCal, IcChat, IcPin, IcPlus, IcRoute, IcThumb, IcUmbrella, IcUsers, RoomLimit, SanctionBar, TempPill, When,
+  AgeLock, AttendButton, Avatar, GoingBar, IcCal, IcChat, IcMap, IcPin, IcPlus, IcRoute, IcThumb, IcUmbrella, IcUsers, RoomLimit, SanctionBar, TempPill, When,
   naverDirectionsUrl, runnerOf, type PreviewState,
 } from "@/components/meet/parts";
 import { usePreviewStateParam } from "@/components/meet/preview-state";
@@ -20,13 +21,15 @@ import {
   DEFAULT_MEET, HOME, PREVIEW_UNREAD, MEET_RULES, PREVIEW_JOINED_MEETS, PREVIEW_JOINED_ROOMS, ROOM_LIMIT, ROOM_LIMIT_PREMIUM,
   RUN_LIMIT, RUN_LIMIT_PREMIUM, meetPlace, meetPreview, whenOf, type Meet, type MeetTag,
 } from "@/data/meet-preview";
-import { naverMapUrl } from "@/data/places";
+import { PLACES, naverMapUrl } from "@/data/places";
 import { PREVIEW_LEDGER, TEMP_LABELS, TEMP_START, computeTemp, tempBand } from "@/data/meet-temp";
 import { flagOn } from "@/data/meet-config";
-import { SIDO } from "@/data/regions";
+import { SIDO, sidoByName } from "@/data/regions";
 import { RAIN_POP_LINE, rainForDay, rainIntensity } from "@/lib/weather/rain-text";
 import { PREVIEW_ANCHOR, type PreviewClock } from "@/lib/preview-clock";
 import { usePreviewClock } from "@/lib/use-preview-clock";
+import { NEAR_KM, byDistance, kmFrom, kmWord, splitByHome, useMeetHome, type MeetHome } from "@/lib/meet-near";
+import { openRoomWindow, roomHref } from "@/lib/meet-room-window";
 
 const ME = runnerOf("피리");
 /** 피리의 러닝 온도는 원장에서 계산한다(이야기 날짜 12/6 기준 — 화면의 날짜만 미리 보기 시계로 민다). */
@@ -87,16 +90,26 @@ function useJoin(src: MeetSource) {
   return { joined, toggle, going };
 }
 
+/** 정모 장소 → 러닝 코스 상세(§55: 장소는 러닝 코스로 모음). 로봄 장소 목록에 있는 곳만. */
+const courseHref = (place: { id: string; sido: string }) => {
+  const slug = PLACES.some((item) => item.id === place.id) ? sidoByName(place.sido)?.slug : undefined;
+  return slug ? `/places/${slug}/${place.id}/` : null;
+};
+
 export function MeetBoard() {
   const live = useLiveMeet();
   const clock = usePreviewClock();
   const src = live ? liveMeetSource(live) : previewSource(clock);
-  const { home: HOME, local: LOCAL_MEETS, near: NEAR_MEETS, nation: NATION_MEETS, findMeet, findRoom, myRooms, unread: unreadTotal } = src;
+  const { findMeet, findRoom, myRooms, unread: unreadTotal } = src;
+  // 내 위치 기준(§55): 현재 위치 · 고른 동네 → 없으면 가입 동네/예시 동네. 정모를 내 동네 → 40km 안 → 전국으로 다시 나눈다.
+  const HOME: MeetHome = useMeetHome(src.home);
+  const { local: LOCAL_MEETS, near: NEAR_MEETS, nation: NATION_MEETS } = splitByHome([...src.local, ...src.near, ...src.nation], HOME);
+  const homeDefault = LOCAL_MEETS.some((meet) => meet.id === src.defaultId) ? src.defaultId : LOCAL_MEETS[0]?.id ?? NEAR_MEETS[0]?.id ?? NATION_MEETS[0]?.id ?? null;
   const [tab, setTab] = useState<"meet" | "feed">("meet");
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("전체");
   const [sido, setSido] = useState<string>("전체");
   const [picked, setSelectedId] = useState<string | null>(null);
-  const selectedId = picked ?? src.defaultId;
+  const selectedId = picked ?? homeDefault;
   const [sheetOpen, setSheetOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [created, setCreated] = useState<Meet[]>([]);
@@ -127,7 +140,8 @@ export function MeetBoard() {
     }
     setCreateOpen(true);
   };
-  const otherSido = SIDO.filter((item) => item.name !== HOME.sido);
+  const otherSido = SIDO;
+  const away = (meet: Meet) => kmWord(kmFrom(HOME, meet.sido, meet.city));
   const nation = sido === "전체" ? NATION_MEETS : NATION_MEETS.filter((meet) => meet.sido === sido);
 
   const card = (meet: Meet) => {
@@ -153,7 +167,7 @@ export function MeetBoard() {
         <div className="mt-card-foot">
           <GoingBar going={going(meet)} cap={meet.cap} />
           <span className="mt-card-acts">
-            <A className={buttonClass({ size: "sm" })} href="/meet/chat/" aria-label={`${meet.title} 톡방`}><IcChat size={15} />톡방</A>
+            <A className={buttonClass({ size: "sm" })} href={roomHref(meet.room)} onClick={(event) => { event.preventDefault(); openRoomWindow(meet.room); }} aria-label={`${meet.title} 톡방`}><IcChat size={15} />톡방</A>
             <AttendButton joined={joined.has(meet.id)} onClick={() => toggle(meet)} name={meet.title} />
           </span>
         </div>
@@ -193,6 +207,7 @@ export function MeetBoard() {
         <span className="mt-maplinks">
           <A className="mt-maplink" href={naverMapUrl(place)}><IcPin size={14} />네이버 지도</A>
           <A className="mt-maplink" href={naverDirectionsUrl(place)}><IcRoute size={14} />길찾기</A>
+          {courseHref(place) && <A className="mt-maplink" href={courseHref(place)!}><IcMap size={14} />이 코스 보기</A>}
         </span>
         <dl className="mt-dl">
           <dt>장소</dt><dd>{place.name} · {selected.spot}<small>{selected.sido} {selected.city}</small></dd>
@@ -205,7 +220,7 @@ export function MeetBoard() {
         </dl>
         {!inSheet && (
           <div className="mt-pick-acts">
-            <Button href="/meet/chat/" size="lg"><IcChat size={17} />톡방 열기</Button>
+            <a className={buttonClass({ size: "lg" })} href={roomHref(selected.room)} onClick={(event) => { event.preventDefault(); openRoomWindow(selected.room); }}><IcChat size={17} />톡방 열기</a>
             <AttendButton joined={joined.has(selected.id)} onClick={() => toggle(selected)} primary size="lg" label="참석해요" name={selected.title} />
           </div>
         )}
@@ -215,14 +230,14 @@ export function MeetBoard() {
 
   return (
     <>
+      <WhereBar home={HOME} live={src.live} />
       <PageHeader
         title="모임"
-        meta={<>{HOME.label} · 이번 주 내 동네 정모 <b>{allLocal.length}</b> · 내 톡방 <b>{myRooms.length}</b> · 안 읽은 톡 <b>{unreadTotal}</b></>}
+        meta={<>이번 주 내 동네 정모 <b>{allLocal.length}</b> · 가까운 곳 <b>{NEAR_MEETS.length}</b></>}
         action={
           <>
-            <NoticeButton className={buttonClass({})} message={src.live ? "내 동네 · 내 정보에서 변경" : "미리 보기 · 서울 마포구 예시"}><IcPin size={16} />{HOME.label}</NoticeButton>
+            <A className={`${buttonClass({})} mt-chatbtn`} href="/meet/chat/"><IcChat size={16} />톡방{unreadTotal > 0 && <span className="mt-badge" aria-label={`안 읽은 톡 ${unreadTotal}`}>{unreadTotal}</span>}</A>
             <button type="button" className={buttonClass({})} onClick={openCreate} disabled={state !== "normal"}><IcCal size={16} />정모 열기</button>
-            <NoticeButton className={buttonClass({})} message="글쓰기: 새 앱 준비 중"><IcPlus size={16} />글쓰기</NoticeButton>
           </>
         }
       />
@@ -235,8 +250,6 @@ export function MeetBoard() {
       <nav className="mt-tabs" aria-label="모임 보기">
         <button type="button" aria-current={tab === "meet" ? "page" : undefined} onClick={() => setTab("meet")}>정모 <small>{allLocal.length}</small></button>
         <button type="button" aria-current={tab === "feed" ? "page" : undefined} onClick={() => setTab("feed")}>피드</button>
-        <A href="/meet/chat/">톡방 <span className="mt-badge">{unreadTotal}</span></A>
-        <A href={`/places/${SIDO.find((item) => item.name === HOME.sido)?.slug ?? ""}/`}>장소</A>
       </nav>
 
       <div className="mt-layout">
@@ -245,7 +258,7 @@ export function MeetBoard() {
             <>
               <section className="mt-l1" aria-labelledby="mt-local">
                 <div className="ui-section-head">
-                  <h2 className="ui-h2" id="mt-local">내 동네 정모 <small className="mt-h2-meta">{HOME.label} · 날짜순</small></h2>
+                  <h2 className="ui-h2" id="mt-local">내 동네 정모 <small className="mt-h2-meta">{HOME.city || HOME.label} · 날짜순</small></h2>
                   <div className="mt-filters" role="group" aria-label="정모 거르기">
                     {FILTERS.map((item) => {
                       const n = item === "전체" ? allLocal.length : allLocal.filter((meet) => meet.tags.includes(item)).length;
@@ -258,18 +271,22 @@ export function MeetBoard() {
                 ) : (
                   <div className="mt-empty">
                     <p>이번 주 {HOME.city || HOME.label} {filter === "전체" ? "" : `${filter} `}정모 0개</p>
-                    <button type="button" className={buttonClass({ size: "sm" })} onClick={() => setFilter("전체")}>전체 보기</button>
+                    {filter !== "전체" ? <button type="button" className={buttonClass({ size: "sm" })} onClick={() => setFilter("전체")}>전체 보기</button>
+                      : NEAR_MEETS.length > 0 ? <a className={buttonClass({ size: "sm" })} href="#mt-near">가까운 곳 {NEAR_MEETS.length}개 보기</a>
+                      : <button type="button" className={buttonClass({ size: "sm" })} onClick={openCreate} disabled={state !== "normal"}>정모 열기</button>}
                   </div>
                 )}
               </section>
 
               <section className="mt-l2 ui-card" aria-labelledby="mt-near">
-                <div className="ui-section-head"><h2 className="ui-h2" id="mt-near">가까운 곳 <small className="mt-h2-meta">{HOME.sido} 다른 구</small></h2></div>
-                <ul className="mt-rows">{NEAR_MEETS.map((meet) => row(meet, meet.city))}</ul>
+                <div className="ui-section-head"><h2 className="ui-h2" id="mt-near">가까운 곳 <small className="mt-h2-meta">{NEAR_KM}km 안 · 가까운 순</small></h2></div>
+                {NEAR_MEETS.length > 0
+                  ? <ul className="mt-rows">{NEAR_MEETS.map((meet) => row(meet, `${meet.sido === HOME.sido ? meet.city : `${meet.sido} ${meet.city}`} · ${away(meet)}`))}</ul>
+                  : <div className="mt-empty"><p>{NEAR_KM}km 안 정모 0개</p></div>}
               </section>
 
               <section className="mt-l3 ui-card" aria-labelledby="mt-nation">
-                <div className="ui-section-head"><h2 className="ui-h2" id="mt-nation">전국 정모 <small className="mt-h2-meta">{HOME.sido} 밖 · {NATION_MEETS.length}개</small></h2></div>
+                <div className="ui-section-head"><h2 className="ui-h2" id="mt-nation">전국 정모 <small className="mt-h2-meta">{NEAR_KM}km 밖 · {NATION_MEETS.length}개</small></h2></div>
                 <div className="mt-sido" role="group" aria-label="시·도 고르기">
                   <button type="button" className="mt-fchip" aria-pressed={sido === "전체"} onClick={() => setSido("전체")}>전체 <small>{NATION_MEETS.length}</small></button>
                   {otherSido.map((item) => {
@@ -278,7 +295,7 @@ export function MeetBoard() {
                   })}
                 </div>
                 {nation.length > 0 ? (
-                  <ul className="mt-rows">{nation.map((meet) => row(meet, `${meet.sido} ${meet.city}`))}</ul>
+                  <ul className="mt-rows">{nation.map((meet) => row(meet, `${meet.sido} ${meet.city} · ${away(meet)}`))}</ul>
                 ) : (
                   <div className="mt-empty">
                     <p>{sido} 정모 0개</p>
@@ -289,8 +306,11 @@ export function MeetBoard() {
             </>
           ) : (
             <section className="mt-feed" aria-labelledby="mt-feed-h">
-              <div className="ui-section-head"><h2 className="ui-h2" id="mt-feed-h">피드 <small className="mt-h2-meta">{HOME.label} 러너</small></h2></div>
-              {src.live ? <div className="mt-empty"><p>피드 · 새 앱과 함께</p></div> : <FeedList />}
+              <div className="ui-section-head">
+                <h2 className="ui-h2" id="mt-feed-h">피드 <small className="mt-h2-meta">{HOME.city || HOME.label} 근처 · 가까운 순</small></h2>
+                <NoticeButton className={buttonClass({ size: "sm" })} message="글쓰기: 새 앱 준비 중"><IcPlus size={15} />글쓰기</NoticeButton>
+              </div>
+              {src.live ? <div className="mt-empty"><p>피드 · 새 앱과 함께</p></div> : <FeedList home={HOME} />}
             </section>
           )}
         </div>
@@ -302,14 +322,14 @@ export function MeetBoard() {
           </section>
 
           <section className="mt-rooms ui-card" aria-labelledby="mt-rooms-h">
-            <div className="mt-side-head"><h2 id="mt-rooms-h">내 톡방</h2><A className="mt-more" href="/meet/chat/">톡방 열기</A></div>
+            <div className="mt-side-head"><h2 id="mt-rooms-h">내 톡방</h2><A className="mt-more" href="/meet/chat/">톡방 목록</A></div>
             <RoomLimit used={src.roomLimit.used ?? myRooms.length} run={src.roomLimit.run} limit={src.roomLimit.limit} runLimit={src.roomLimit.runLimit} />
             <ul className="mt-roomlist">
               {myRooms.map((room) => {
                 const next = room.meetId ? findMeet(room.meetId) : undefined;
                 return (
                   <li key={room.id}>
-                    <A href={src.live ? `/meet/chat/?room=${encodeURIComponent(room.id)}` : "/meet/chat/"} className="mt-roomlink">
+                    <A href={roomHref(room.id)} onClick={(event) => { event.preventDefault(); openRoomWindow(room.id); }} className="mt-roomlink">
                       <span className="mt-room-ic" data-type={room.type}>{room.type === "크루" ? <IcUsers size={20} /> : <IcPin size={20} />}</span>
                       <span className="mt-room-t">
                         <b>{room.name}</b>
@@ -382,7 +402,7 @@ export function MeetBoard() {
         title="고른 정모"
         footer={
           <>
-            <Button href="/meet/chat/" size="lg"><IcChat size={17} />톡방</Button>
+            {selected && <a className={buttonClass({ size: "lg" })} href={roomHref(selected.room)} onClick={(event) => { event.preventDefault(); openRoomWindow(selected.room); }}><IcChat size={17} />톡방</a>}
             {selected && <AttendButton joined={joined.has(selected.id)} onClick={() => toggle(selected)} primary size="lg" label="참석해요" name={selected.title} block />}
           </>
         }
@@ -406,17 +426,18 @@ function TempMeter({ value }: { value: number }) {
   );
 }
 
-function FeedList() {
+function FeedList({ home }: { home: MeetHome }) {
   const [cheered, setCheered] = useState<Set<string>>(() => new Set());
   const { FEED } = meetPreview(usePreviewClock());
+  const posts = byDistance(FEED, home, (post) => post.area).map((entry) => entry.item);
   return (
     <ul className="mt-feedlist">
-      {FEED.map((post) => {
+      {posts.map((post) => {
         const runner = runnerOf(post.who);
         const on = cheered.has(post.id);
         return (
           <li key={post.id} className="ui-card">
-            <div className="mt-host"><Avatar name={post.who} size={36} /><span><b>{runner.name}</b><small>{post.when} · {post.where}</small></span><TempPill value={runner.temp} /></div>
+            <div className="mt-host"><Avatar name={post.who} size={36} /><span><b>{runner.name}</b><small>{post.when} · {post.where}{post.area.startsWith(home.label) ? "" : ` · ${post.area}`}</small></span><TempPill value={runner.temp} /></div>
             <p className="mt-feed-text">{post.text}</p>
             <p className="mt-feed-stat"><span><b className="num">{post.km}</b> km</span><span><b className="num">{post.pace}</b> /km</span></p>
             <button type="button" className={buttonClass({ size: "sm" })} aria-pressed={on} onClick={() => setCheered((prev) => { const next = new Set(prev); if (on) next.delete(post.id); else next.add(post.id); return next; })}>
@@ -436,3 +457,4 @@ function RainChip({ rain, daysAhead }: { rain: NonNullable<Meet["rain"]>; daysAh
   const line = rainForDay(rain.pop, rain.mm, daysAhead, rain.snow);
   return <span className={wet ? "mt-rain" : "mt-fc"}><IcUmbrella size={14} />{line.text}{line.note && <small className="mt-rain-note">{line.note}</small>}</span>;
 }
+

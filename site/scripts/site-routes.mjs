@@ -37,6 +37,8 @@ export const collectionRoutes = [...toolRoutes, ...raceDistanceRoutes, ...raceMo
 export const movedPlaceRoutes = movedSidoSlugs.map((slug) => `/places/${slug}/`);
 /** 회원 화면 미리 보기(예시 자료). 검색에는 올리지 않는다. */
 export const previewRoutes = ["/today/", "/log/", "/plan/", "/plan/new/", "/train/", "/meet/", "/meet/chat/", "/me/", "/settings/"];
+/** 톡방 방 창(§55, 공통 틀 없이 꽉 찬 대화 · 방은 ?room=). 검색·사이트맵에서 뺀다. */
+export const chatRoomRoutes = ["/meet/chat/room/"];
 /** 기록 상세 미리 보기(예시 러너의 최근 기록). data/log.ts 의 detail 값을 그대로 읽는다. 검색에는 올리지 않는다. */
 const logSource = await readFile(new URL("data/log.ts", siteRoot), "utf8");
 export const logRoutes = [...logSource.matchAll(/detail: "([a-z0-9-]+)"/g)].map((match) => `/log/${match[1]}/`);
@@ -70,4 +72,4 @@ export const connectRoutes = ["/connect/garmin/callback/"];
 /** 검색엔진에 알리는 주소(순서 고정). */
 export const sitemapRoutes = [...publicRoutes.filter((path) => !sitemapSkipRoutes.includes(path)), ...collectionRoutes, ...placeRoutes, ...placeDetailRoutes, ...raceRoutes, ...legacyRoutes];
 /** 정적 파일로 만드는 모든 주소. */
-export const prerenderRoutes = [...publicRoutes, ...collectionRoutes, ...placeRoutes, ...placeDetailRoutes, ...movedPlaceRoutes, ...raceRoutes, ...previewRoutes, ...logRoutes, ...welcomeRoutes, ...connectRoutes, ...legacyRoutes, ...oldAppRoutes, ...legacyHiddenRoutes, ...adminRoutes];
+export const prerenderRoutes = [...publicRoutes, ...collectionRoutes, ...placeRoutes, ...placeDetailRoutes, ...movedPlaceRoutes, ...raceRoutes, ...previewRoutes, ...chatRoomRoutes, ...logRoutes, ...welcomeRoutes, ...connectRoutes, ...legacyRoutes, ...oldAppRoutes, ...legacyHiddenRoutes, ...adminRoutes];

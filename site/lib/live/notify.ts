@@ -41,7 +41,7 @@ const STAGE = ["경고", "1일", "3일", "7일", "30일", "영구"];
 export function notificationView(item: LiveNotification, now = Date.now()): NotifyView {
   const p = item.payload ?? {};
   const title = text(p.title);
-  const room = item.refId ? `/meet/chat/?room=${encodeURIComponent(item.refId)}` : "/meet/chat/";
+  const room = item.refId ? `/meet/chat/room/?room=${encodeURIComponent(item.refId)}` : "/meet/chat/";
   switch (item.kind) {
     case "meetup_reminder": {
       const at = text(p.starts_at);
