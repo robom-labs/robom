@@ -1,150 +1,232 @@
 "use client";
-// 훈련 › 헬스 (보드 PcTrain 헬스·Exercise, 간단하게): 오늘의 헬스 → 운동 사전(부위·도구) → 고른 동작의 사진 묶음.
-// 사진 묶음은 "자세 순서 3장 · 잘된 자세 | 실수" 짝. 아직 찍지 않은 사진은 "사진 준비 중" 자리로 둔다.
+// 훈련 › 헬스 (REVISION §50, 보드 PcTrain25Gym): 오늘 플랜의 헬스 띠 → 몸 지도(앞·뒤, 점 13개, 누르면 확대·빛, + − 1~2.5배)와 고른 부위의 동작
+// → 헬스 루틴 만들기 → 동작 자세히(모든 동작이 같은 틀) → 러너 헬스 프로그램(누르면 주차표, 주차를 누르면 A·B).
+// 그림이 없는 동작은 "사진 준비 중" 대신 그 동작의 근육 그림을 크게 보여 준다. 진짜 사람 사진은 쓰지 않는다.
 /* eslint-disable @next/next/no-img-element -- 정적 배포라 이미지 최적화 런타임이 없다. 미리 줄여 둔 webp 를 그대로 쓴다. */
 import { useState } from "react";
-import { IconPhone } from "@/components/icons";
-import { OverlayButton } from "@/components/shell";
+import { IconLock, IconPhone } from "@/components/icons";
+import { NoticeButton, OverlayButton } from "@/components/shell";
 import { buttonClass, toast } from "@/components/ui";
-import { BODY_PARTS, MOVES, MOVE_LEVEL, PROGRAM, PROGRAMS, SQUAT_PHOTOS, TODAY_GYM, TOOLS, coachOf, type BodyPart, type Move, type Tool } from "@/data/train-gym";
-import { TASTE_LIMIT } from "@/lib/site";
+import { useMemberView } from "@/components/auth/member";
+import {
+  MOVES, MOVE_STAR_LABEL, MUSCLES, PREMIUM_PROGRAMS, PROGRAMS, ROUTINE_TIMES, SQUAT_PHOTOS, TODAY_GYM,
+  easierHarder, moveText, muscleImg, muscleOf, movesFor, programWeek, routineFor, type Move, type Muscle,
+} from "@/data/train-gym";
+import { PREMIUM_NOTIFY_MESSAGE } from "@/lib/site";
+import { Stars } from "./bits";
 
-const TIMES = [10, 20, 30, 45, 60];
+const CREDIT = "근육 그림: BodyParts3D, © DBCLS, CC BY 4.0 · 로봄이 다시 그림";
 
-function Placeholder({ label }: { label: string }) {
+function BodyMap({ part, onPart }: { part: Muscle; onPart: (key: Muscle) => void }) {
+  const [view, setView] = useState<"front" | "back">(muscleOf(part).view);
+  const [zoom, setZoom] = useState(false);
+  const [scale, setScale] = useState(1);
+  const p = muscleOf(part);
+  const shown = zoom ? p.view : view;
+  const pick = (key: Muscle) => { onPart(key); setZoom(true); setScale(1); setView(muscleOf(key).view); };
   return (
-    <div className="tr-ph" role="img" aria-label={`${label} · 사진 준비 중`}>
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="6" width="17" height="13" rx="3" /><path d="M8.5 6l1.3-2h4.4l1.3 2" /><circle cx="12" cy="12.5" r="3.3" /></svg>
-      <span>사진 준비 중</span>
-    </div>
+    <section className="ui-card tr-map" aria-labelledby="tr-map-title">
+      <div className="tr-dsec-head">
+        <h2 id="tr-map-title" className="tr-h">몸 지도</h2>
+        <span className="tr-small">점을 누르면 그 부위로 확대돼요</span>
+        <div className="ui-seg tr-view" role="group" aria-label="앞 뒤">
+          <button type="button" aria-pressed={shown === "front"} onClick={() => { setView("front"); setZoom(false); }}>앞</button>
+          <button type="button" aria-pressed={shown === "back"} onClick={() => { setView("back"); setZoom(false); }}>뒤</button>
+        </div>
+      </div>
+      <div className="tr-stage">
+        {!zoom ? (
+          <>
+            <img className="tr-full" src={muscleImg(view)} alt={view === "front" ? "몸 앞쪽 근육" : "몸 뒤쪽 근육"} width={800} height={800} decoding="async" />
+            {MUSCLES.filter((item) => item.view === view).map((item) => (
+              <button key={item.key} type="button" className="tr-dot" data-on={item.key === part || undefined} data-side={item.side} style={{ left: `${item.dot[0]}%`, top: `${item.dot[1]}%` }} onClick={() => pick(item.key)} aria-label={`${item.name} 보기`}>
+                <i aria-hidden="true" /><b>{item.name}</b>
+              </button>
+            ))}
+          </>
+        ) : (
+          <div className="tr-zoom">
+            <div className="tr-zimg" style={{ transformOrigin: `${p.glow[0]}% ${p.glow[1]}%`, transform: `scale(${scale})` }}>
+              <img src={muscleImg(part)} alt={`${p.name} 근육 확대`} width={800} height={800} decoding="async" />
+              <span className="tr-glow" style={{ left: `${p.glow[0]}%`, top: `${p.glow[1]}%` }} aria-hidden="true" />
+            </div>
+            <div className="tr-zc">
+              <button type="button" onClick={() => setScale(Math.min(2.5, scale + 0.5))} disabled={scale >= 2.5} aria-label="더 크게">+</button>
+              <button type="button" onClick={() => setScale(Math.max(1, scale - 0.5))} disabled={scale <= 1} aria-label="더 작게">−</button>
+            </div>
+            <button type="button" className="tr-inset" onClick={() => { setZoom(false); setView(p.view); }} aria-label="전신 보기">
+              <img src={muscleImg(p.view)} alt="" width={800} height={800} decoding="async" />
+              <span className="tr-pin" style={{ left: `${p.dot[0]}%`, top: `${p.dot[1]}%` }} aria-hidden="true" />
+              <span className="tr-inset-t">전신 보기</span>
+            </button>
+          </div>
+        )}
+      </div>
+      <div className="tr-pchips" role="group" aria-label="부위 고르기">
+        {MUSCLES.map((item) => <button key={item.key} type="button" className="ui-chip" aria-pressed={item.key === part} onClick={() => pick(item.key)}>{item.name}</button>)}
+      </div>
+      <p className="tr-credit">{CREDIT}</p>
+    </section>
   );
 }
 
-function PhotoSet({ move }: { move: Move }) {
+function MoveDetail({ move, onMove }: { move: Move; onMove: (id: string) => void }) {
   const [glow, setGlow] = useState(false);
-  const photos = move.photos ? SQUAT_PHOTOS : null;
-  const steps = photos ? photos.map((photo) => ({ name: photo.name, cue: photo.cue })) : [{ name: "시작 자세", cue: "" }, { name: "가장 힘든 순간", cue: "" }, { name: "돌아오기", cue: "" }];
-  const pairs = move.pairs;
+  const text = moveText(move);
+  const { easy, hard } = easierHarder(move);
+  const main = muscleOf(move.muscle);
   return (
-    <div className="tr-photos">
-      <div className="tr-dsec-head">
-        <h4>자세 순서 <small>3장</small></h4>
-        {photos && <button type="button" className="tr-glow-btn" aria-pressed={glow} onClick={() => setGlow(!glow)}>힘 들어가는 곳 보기</button>}
+    <section className="ui-card tr-mdet" aria-labelledby="tr-move-title">
+      <div className="tr-mdet-pic">
+        <div className="tr-mh">
+          <h3 id="tr-move-title" className="tr-detail-title">{move.name}</h3>
+          <Stars n={move.stars} size="lg" />
+          <span className="tr-small">{move.tool} · {move.reps} × 3세트</span>
+        </div>
+        {move.photos ? (
+          <>
+            <ol className="tr-seq">
+              {SQUAT_PHOTOS.map((photo, index) => (
+                <li key={photo.src}>
+                  <span className="tr-shot">
+                    <img src={photo.src} alt={`${move.name} ${index + 1}번 · ${photo.name}`} width={240} height={240} loading="lazy" decoding="async" />
+                    {glow && <img className="tr-shot-glow" src={photo.glow} alt="" width={240} height={240} loading="lazy" decoding="async" />}
+                  </span>
+                  <span className="tr-seq-cap"><b className="num">{index + 1}</b>{photo.name}</span>
+                </li>
+              ))}
+            </ol>
+            <button type="button" className="tr-glow-btn" aria-pressed={glow} onClick={() => setGlow(!glow)}>힘 들어가는 곳 보기</button>
+          </>
+        ) : (
+          <figure className="tr-mbig">
+            <img src={muscleImg(move.muscle)} alt={`${move.name} · 힘 들어가는 곳 ${main.name}`} width={800} height={800} loading="lazy" decoding="async" />
+            <figcaption>힘 들어가는 곳: {main.name} (+ {muscleOf(move.help).name})</figcaption>
+          </figure>
+        )}
+        <ul className="tr-mis">
+          {text.mistakes.map((item) => <li key={item.bad}><b>실수 · {item.bad}</b><span>{item.fix}</span></li>)}
+        </ul>
+        <p className="tr-credit">{move.photos ? "그림은 로봄이 그린 그림이에요(시범 · 봄). 진짜 사람 사진은 쓰지 않아요." : CREDIT}</p>
       </div>
-      <ol className="tr-seq">
-        {steps.map((step, index) => (
-          <li key={step.name}>
-            {photos ? (
-              <span className="tr-shot">
-                <img src={photos[index].src} alt={`${move.name} ${index + 1}번 · ${step.name}`} width={240} height={240} loading="lazy" decoding="async" />
-                {glow && <img className="tr-shot-glow" src={photos[index].glow} alt="" width={240} height={240} loading="lazy" decoding="async" />}
-              </span>
-            ) : <Placeholder label={`${move.name} ${index + 1}번`} />}
-            <span className="tr-seq-cap"><b className="num">{index + 1}</b>{step.name}</span>
-          </li>
-        ))}
-      </ol>
-      <h4 className="tr-pairs-title">잘된 자세 · 실수하는 자세</h4>
-      <ul className="tr-pairs">
-        {pairs.map((pair, index) => (
-          <li key={index}>
-            <figure>
-              {photos ? <span className="tr-shot"><img src={photos[index === 0 ? 2 : 1].src} alt={`${move.name} 잘된 자세 · ${pair.good}`} width={240} height={240} loading="lazy" decoding="async" /></span> : <Placeholder label="잘된 자세" />}
-              <figcaption className="tr-good"><b>잘된 자세</b>{pair.good}</figcaption>
-            </figure>
-            <figure>
-              <Placeholder label={`실수 · ${pair.bad}`} />
-              <figcaption className="tr-bad"><b>실수</b>{pair.bad}</figcaption>
-            </figure>
-          </li>
-        ))}
-      </ul>
-      <p className="tr-small">시범 코치 · {coachOf(move)}</p>
-    </div>
+      <table className="tr-mtb">
+        <tbody>
+          <tr><th scope="row">왜 해요</th><td>{text.why}</td></tr>
+          <tr><th scope="row">어떻게</th><td><ol>{text.how.map((line) => <li key={line}>{line}</li>)}</ol></td></tr>
+          <tr><th scope="row">속도·숨</th><td>{text.tempo}</td></tr>
+          <tr><th scope="row">맞게 하나</th><td>{text.feel}</td></tr>
+          <tr><th scope="row">쉽게·어렵게</th><td className="tr-eh">
+            {easy ? <button type="button" onClick={() => onMove(easy.id)}>쉽게 · {easy.name}</button> : <span>이 부위에서 가장 쉬운 동작이에요</span>}
+            {hard ? <button type="button" onClick={() => onMove(hard.id)}>어렵게 · {hard.name}</button> : <span>이 부위에서 가장 어려운 동작이에요</span>}
+          </td></tr>
+          <tr><th scope="row">언제</th><td>{text.when}</td></tr>
+          <tr><th scope="row">멈춰요</th><td>{text.stop}</td></tr>
+        </tbody>
+      </table>
+    </section>
   );
 }
 
 export function GymTab() {
-  const [gymMinutes, setGymMinutes] = useState(30);
-  const [part, setPart] = useState<BodyPart>("thigh");
-  const [tool, setTool] = useState<"all" | Tool>("all");
-  const [moveId, setMoveId] = useState("squat");
-  const [added, setAdded] = useState<Record<string, boolean>>({});
+  const member = useMemberView().status === "member";
+  const [part, setPart] = useState<Muscle>("gmed");
+  const [moveId, setMoveId] = useState("clamshell");
+  const [minutes, setMinutes] = useState<number>(20);
+  const [progId, setProgId] = useState<string>(TODAY_GYM.program);
+  const [week, setWeek] = useState<number>(TODAY_GYM.week - 1);
 
-  const [nMoves, sets, rest] = TODAY_GYM.times[gymMinutes];
-  const inPart = MOVES.filter((move) => move.part === part);
-  const list = inPart.filter((move) => tool === "all" || move.tool === tool);
-  const move = MOVES.find((item) => item.id === moveId) ?? list[0] ?? MOVES[0];
-  const partInfo = BODY_PARTS.find((item) => item.key === part)!;
+  const p = muscleOf(part);
+  const list = movesFor(part);
+  const move = MOVES.find((item) => item.id === moveId) ?? list[0];
+  const routine = routineFor(part, minutes);
+  const prog = PROGRAMS.find((item) => item.id === progId)!;
+  const [dayA, dayB] = programWeek(prog, week);
+  const todayProg = PROGRAMS.find((item) => item.id === TODAY_GYM.program)!;
+  const onPart = (key: Muscle) => { setPart(key); const first = movesFor(key)[0]; if (first) setMoveId(first.id); };
+  const showMove = (id: string) => { setMoveId(id); document.getElementById("tr-move-title")?.scrollIntoView({ block: "start", behavior: "smooth" }); };
+  const openProgram = () => { setProgId(TODAY_GYM.program); setWeek(TODAY_GYM.week - 1); document.getElementById("tr-prog-title")?.scrollIntoView({ block: "start", behavior: "smooth" }); };
 
   return (
     <div className="tr-gym">
-      <div className="tr-gym-main">
-        <section className="ui-card tr-gtoday" aria-labelledby="tr-gtoday-title">
-          <div className="tr-dsec-head">
-            <h2 id="tr-gtoday-title" className="tr-h">오늘의 헬스 · {TODAY_GYM.when} <em>{TODAY_GYM.title} {gymMinutes === 60 ? "1시간" : `${gymMinutes}분`}</em></h2>
-          </div>
-          <div className="tr-time-quick" role="group" aria-label="헬스 시간">
-            {TIMES.map((value) => <button key={value} type="button" aria-pressed={value === gymMinutes} onClick={() => setGymMinutes(value)}>{value === 60 ? "1시간" : `${value}분`}</button>)}
-          </div>
-          <p className="tr-gstats"><span>동작 <b className="num">{nMoves}</b>개</span><span><b className="num">{sets}</b>세트씩</span><span>세트 사이 쉼 <b>{rest}</b></span></p>
-          <ol className="tr-gmoves">
-            {TODAY_GYM.moves.slice(0, nMoves).map(([name, reps], index) => <li key={name}><span className="tr-step-no" aria-hidden="true">{index + 1}</span><b>{name}</b><span>{sets} × {reps}</span></li>)}
-          </ol>
-        </section>
+      <section className="tr-gband" aria-label="오늘 플랜의 헬스">
+        {member ? (
+          <p><small>오늘 플랜의 헬스</small><b>아직 플랜이 없어요 · 아래 프로그램을 골라 시작해요</b></p>
+        ) : (
+          <>
+            <p><small>오늘 플랜의 헬스</small><b>{todayProg.name} · {TODAY_GYM.week}주차 {TODAY_GYM.day} · {TODAY_GYM.minutes}분</b></p>
+            <button type="button" className="tr-gband-sec" onClick={openProgram}>동작 보기</button>
+            <OverlayButton overlay="phone" className={buttonClass({ variant: "primary" })}><IconPhone size={17} />휴대폰으로 따라 하기</OverlayButton>
+          </>
+        )}
+      </section>
 
-        <section className="ui-card tr-dict" aria-labelledby="tr-dict-title">
-          <div className="tr-dsec-head"><h2 id="tr-dict-title" className="tr-h">운동 사전</h2><span className="tr-small">{partInfo.label} {list.length}개 · {partInfo.muscles}</span></div>
-          <div className="tr-frow" role="group" aria-label="몸 부위">
-            {BODY_PARTS.map((item) => <button key={item.key} type="button" className="ui-chip" aria-pressed={part === item.key} onClick={() => { setPart(item.key); const first = MOVES.find((m) => m.part === item.key && (tool === "all" || m.tool === tool)); if (first) setMoveId(first.id); }}>{item.label} <small className="num">{MOVES.filter((m) => m.part === item.key).length}</small></button>)}
-          </div>
-          <div className="tr-frow" role="group" aria-label="도구">
-            {(["all", ...TOOLS] as const).map((item) => <button key={item} type="button" className="ui-chip" aria-pressed={tool === item} onClick={() => setTool(item)}>{item === "all" ? "도구 전체" : item}</button>)}
-          </div>
-          {list.length ? (
-            <ul className="tr-movelist">
-              {list.map((item) => (
-                <li key={item.id}>
-                  <button type="button" aria-pressed={item.id === move.id} onClick={() => setMoveId(item.id)}>
-                    <b>{item.name}</b><small>{item.main.split(" · ")[0]} · {MOVE_LEVEL[item.level]} · {item.tool}</small><span className="tr-mv-reps">{item.reps}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : <p className="tr-empty-line">이 도구로 하는 동작 없음 <button type="button" className="tr-clear" onClick={() => setTool("all")}>도구 전체 보기</button></p>}
-        </section>
-
-        <section className="ui-card tr-prog" aria-labelledby="tr-prog-title">
-          <div className="tr-dsec-head"><h2 id="tr-prog-title" className="tr-h">{PROGRAM.name} <em>{PROGRAM.week}주차 · 진행 중</em></h2><span className="tr-small">주 {PROGRAM.perWeek}회 · 다음 {PROGRAM.week + 1}주차 {PROGRAM.next}</span></div>
-          <ol className="tr-stages">
-            {PROGRAM.stages.map((stage, index) => <li key={index} data-s={index + 1 < PROGRAM.week ? "done" : index + 1 === PROGRAM.week ? "now" : undefined}><b>{index + 1}주</b><span>{stage}</span></li>)}
-          </ol>
-          <h3 className="tr-h3">러너 헬스 프로그램 <small>기본 {PROGRAMS.length}개 · 사전 체험으로 {TASTE_LIMIT}개 더</small></h3>
-          <ul className="tr-progs">
-            {PROGRAMS.map((item) => <li key={item.name}><b>{item.name}</b><small>{item.meta} · {item.level} · {item.part}</small>{item.tag && <span className="tr-tasted">{item.tag}</span>}</li>)}
+      <div className="tr-gtop">
+        <BodyMap part={part} onPart={onPart} />
+        <section className="ui-card tr-part" aria-labelledby="tr-part-title">
+          <p className="tr-small">{p.sci}</p>
+          <h2 id="tr-part-title" className="tr-part-name">{p.name}</h2>
+          <p className="tr-part-role">달릴 때: {p.role}</p>
+          <h3 className="tr-h3">이 부위를 키우는 동작 <small>{list.length}개</small></h3>
+          <ul className="tr-movelist">
+            {list.map((item) => (
+              <li key={item.id}>
+                <button type="button" aria-pressed={item.id === move.id} onClick={() => setMoveId(item.id)}>
+                  <span className="tr-th"><img src={item.photos ? SQUAT_PHOTOS[1].src : muscleImg(item.muscle)} alt="" width={56} height={56} loading="lazy" decoding="async" /></span>
+                  <span className="tr-mv-t"><b>{item.name}{item.muscle !== part && <em>돕는 근육</em>}</b><small>{item.tool} · {item.reps}</small></span>
+                  <Stars n={item.stars} />
+                </button>
+              </li>
+            ))}
           </ul>
         </section>
       </div>
 
-      <aside className="ui-card tr-move" aria-labelledby="tr-move-title">
-        <div className="tr-chips"><span className="tr-pur" data-p="base">{BODY_PARTS.find((item) => item.key === move.part)!.label}</span><span className="tr-src">{move.tool}</span><span className="tr-src">{MOVE_LEVEL[move.level]}</span></div>
-        <h2 id="tr-move-title" className="tr-detail-title">{move.name}</h2>
-        <p className="tr-detail-desc">{move.cue}</p>
-        <PhotoSet key={move.id} move={move} />
-        <dl className="ui-dl tr-move-dl">
-          <dt>주로</dt><dd>{move.main}</dd>
-          <dt>돕는</dt><dd>{move.helper}</dd>
-          <dt>달릴 때</dt><dd>{move.forRun}</dd>
-          <dt>기본</dt><dd>{move.reps} × 3세트 · 세트 사이 45초</dd>
-        </dl>
-        <h3 className="tr-h3">순서</h3>
-        <ol className="tr-plain-steps">{move.steps.map((text) => <li key={text}>{text}</li>)}</ol>
-        <div className="tr-detail-acts">
-          <button type="button" className="tr-save" aria-pressed={Boolean(added[move.id])} onClick={() => { const on = !added[move.id]; setAdded({ ...added, [move.id]: on }); toast(on ? `${move.name} · 오늘의 헬스에 넣음` : `${move.name} · 오늘의 헬스에서 뺌`); }}>{added[move.id] ? "넣음" : "오늘의 헬스에 넣기"}</button>
-          <OverlayButton overlay="phone" className={buttonClass({ variant: "primary", size: "lg", block: true })}><IconPhone size={18} />휴대폰으로 보내기</OverlayButton>
-          <p className="tr-detail-note">따라 하기 타이머: 앱</p>
+      <div className="tr-sec-head"><h2 className="ui-h2">헬스 루틴 만들기</h2><span className="tr-small">따로 더 하고 싶을 때 · 부위와 시간을 고르면 동작이 정해져요</span></div>
+      <section className="ui-card tr-routine" aria-label="헬스 루틴 만들기">
+        <div className="tr-frow" role="group" aria-label="루틴 시간">
+          <span className="tr-fk">부위</span><span className="ui-chip" aria-current="true">{p.name}</span>
+          <span className="tr-fk tr-fk-gap">시간</span>
+          {ROUTINE_TIMES.map((value) => <button key={value} type="button" className="ui-chip" aria-pressed={value === minutes} onClick={() => setMinutes(value)}>{value}분</button>)}
+          <button type="button" className={buttonClass({ variant: "secondary", size: "sm", className: "tr-push" })} onClick={() => toast(`${p.name} ${routine.minutes}분 루틴 · 따라 하기 타이머는 앱에서`)}>이 루틴 시작</button>
         </div>
-      </aside>
+        <ol className="tr-rlist">
+          {routine.moves.map((item) => <li key={item.id}><button type="button" onClick={() => showMove(item.id)}><b>{item.name}</b><span>{item.reps} × {routine.sets}세트</span></button></li>)}
+        </ol>
+        <p className="tr-small">동작 <b>{routine.moves.length}개</b> · <b>{routine.sets}세트</b> · 세트 사이 쉼 <b>{routine.rest}</b> · 약 <b>{routine.minutes}분</b></p>
+      </section>
+
+      <div className="tr-sec-head"><h2 className="ui-h2">동작 자세히</h2><span className="tr-small">모든 동작이 같은 틀이에요 · {MOVE_STAR_LABEL[move.stars]}</span></div>
+      <MoveDetail key={move.id} move={move} onMove={showMove} />
+
+      <div className="tr-sec-head"><h2 className="ui-h2" id="tr-prog-title">러너 헬스 프로그램</h2><span className="tr-small">누르면 주차표가 열려요</span></div>
+      <ul className="tr-pgs">
+        {PROGRAMS.map((item) => (
+          <li key={item.id}>
+            <button type="button" aria-pressed={item.id === progId} onClick={() => { setProgId(item.id); setWeek(0); }}>
+              <span className="tr-pg-star">{item.stars}</span><b>{item.name}</b><small>{item.meta} · {item.weeks}주</small>
+              {!member && item.id === TODAY_GYM.program && <span className="tr-today-tag">진행 중</span>}
+            </button>
+          </li>
+        ))}
+        <li className="tr-pglk"><NoticeButton className="tr-pglk-btn" message={PREMIUM_NOTIFY_MESSAGE}><IconLock size={15} strokeWidth={2.4} />프리미엄 프로그램 {PREMIUM_PROGRAMS.length}개 · {PREMIUM_PROGRAMS.join(" · ")}</NoticeButton></li>
+      </ul>
+      <section className="ui-card tr-prog" aria-label={`${prog.name} 주차표`}>
+        <div className="tr-prog-head">
+          <b>{prog.name}</b><span className="tr-pg-star">{prog.stars}</span><span className="tr-small">{prog.meta}</span>
+          <button type="button" className={buttonClass({ variant: "secondary", size: "sm", className: "tr-push" })} onClick={() => toast(`${prog.name} · 플랜에 넣음 · 요일은 플랜 쪽에서 옮겨요`)}>이 프로그램 시작 · 플랜에 넣기</button>
+        </div>
+        <div className="tr-wk" role="group" aria-label="주차">
+          {prog.weekNames.map((name, index) => <button key={index} type="button" aria-pressed={index === week} onClick={() => setWeek(index)}><b>{prog.weeks > 1 ? `${index + 1}주` : "매일"}</b><span>{name}</span></button>)}
+        </div>
+        <div className="tr-ab">
+          {[dayA, dayB].map((day, index) => (
+            <div key={index}>
+              <h4>{prog.weeks > 1 ? `${week + 1}주 · ` : ""}{index === 0 ? "A" : "B"}</h4>
+              <ol>{day.map(([name, reps]) => <li key={name}>{name} <span>{reps}</span></li>)}</ol>
+            </div>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

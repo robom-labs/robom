@@ -592,7 +592,7 @@ export function KoreaMap({
         })}
         {captions.map((caption) => (
           <g key={caption.id} transform={place(caption)} aria-hidden="true">
-            <text className="kmap-caption" data-strong={caption.strong || undefined} fontSize={12} strokeWidth={3} textAnchor={caption.anchor} dominantBaseline="central">{caption.text}</text>
+            <text className="kmap-caption" data-strong={caption.strong || undefined} fontSize={13} strokeWidth={3} textAnchor={caption.anchor} dominantBaseline="central">{caption.text}</text>
           </g>
         ))}
         {placed.filter((item) => item.pin.id !== selectedId).map((item) => {
