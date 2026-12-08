@@ -147,7 +147,8 @@ test("워크플로: 지킴이는 main·대회 자료를 고치지 않고, 자동
   assert.doesNotMatch(watch, /git push[^\n]*main|git add|git commit -m|build-races|merge\.py/, "자료를 만들거나 main 에 올리지 않음");
   assert.match(watch, /대회 공식 페이지 변화/);
   const merge = await repoFile(".github/workflows/data-auto-merge.yml");
-  assert.match(merge, /pull_request_target:/);
+  assert.doesNotMatch(merge, /pull_request_target:/, "공개 저장소 기본 정책이 막는 트리거는 쓰지 않는다");
+  assert.match(merge, /workflow_run:/);
   assert.match(merge, /ref: \$\{\{ github\.event\.repository\.default_branch \}\}/, "main 만 받는다");
   assert.doesNotMatch(merge, /pull_request\.head\.(sha|ref)/, "PR 머리 코드를 받지 않는다");
   assert.match(merge, /workflows: \[Guardrails\]/);
