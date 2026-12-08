@@ -10,7 +10,7 @@ import { amenitiesOf } from "@/data/place-info";
 import { PLACE_KINDS, PLACES, PLACES_AS_OF, placesOf, placesOn, type Place } from "@/data/places";
 import { SIDO, SIDO_ALIASES, sidoBySlug, type Sido } from "@/data/regions";
 import { formatFullDay, todayInKorea } from "@/lib/dates";
-import { pageMeta } from "@/lib/seo";
+import { breadcrumbList, pageMeta } from "@/lib/seo";
 import { SITE_ORIGIN } from "@/lib/site";
 import { CourseText, KIND_COLOR, KIND_GLYPH, KindLabel, PlaceCardExtras, kindIconOf } from "../kinds";
 import { NaverPhotosLink, PlaceGallery } from "../PlacePhotos";
@@ -41,8 +41,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const names = places.slice(0, 3).map((place) => place.name).join(", ");
   const kinds = kindsOf(places).slice(0, 3).map((group) => group.kind).join("·");
   return pageMeta({
-    title: `${sido.name} 좋은 장소`,
-    description: `${sido.fullName} 좋은 장소 ${places.length}곳. ${names}${places.length > 3 ? " 등" : ""} · ${kinds} 코스 · 네이버 지도.`,
+    title: `${sido.name} 러닝 코스 ${places.length}곳 · ${kinds}`,
+    description: `${sido.fullName} 러닝 코스 ${places.length}곳. ${names}${places.length > 3 ? " 등" : ""} · ${kinds} 코스의 길이·화장실·주차와 네이버 지도 코스 선.`,
     path: `/places/${sido.slug}/`,
     ...(slug !== sido.slug ? { index: false } : {}),
   });
@@ -71,13 +71,7 @@ function structuredData(sido: Sido, places: readonly Place[]) {
           },
         })),
       },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "장소", item: `${SITE_ORIGIN}/places/` },
-          { "@type": "ListItem", position: 2, name: sido.name, item: url },
-        ],
-      },
+      breadcrumbList([{ name: "러닝 코스", path: "/places/" }, { name: sido.name, path: `/places/${sido.slug}/` }]),
     ],
   };
 }

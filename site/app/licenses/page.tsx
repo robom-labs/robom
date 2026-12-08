@@ -1,5 +1,6 @@
 // 로봄이 쓰는 오픈소스와 라이선스 확인 경로를 안내한다(예전 /licenses 주소 유지).
 // 예전 패밀리 앱(야외봄·청약봄·자격증봄) 저장소 안내는 12/8 피리님 결정으로 뺐다(SEO_PLAN 5-8).
+import { BreadcrumbLd } from "@/components/seo/JsonLd";
 import type { Metadata } from "next";
 import { A } from "@/components/ui";
 import { PageShell } from "../components";
@@ -33,6 +34,7 @@ export default function LicensesPage() {
           <p><A href="/places/photo-credits/">장소 사진 출처 보기</A></p>
         </section>
       </article>
+      <BreadcrumbLd items={[{ name: "오픈소스 라이선스", path: "/licenses/" }]} />
     </PageShell>
   );
 }

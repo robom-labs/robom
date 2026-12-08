@@ -61,7 +61,7 @@ const N = LEGAL_NUMBERS;
 // ─────────────────────────────────────────────────────────────────────────────
 export const PRIVACY: LegalDocument = {
   consentType: "PRIVACY",
-  path: "/privacy",
+  path: "/privacy/",
   title: "개인정보처리방침",
   eyebrow: "PRIVACY",
   lead: "로봄 웹(robom.kr)과 새 로봄 앱 공통 · 같은 계정 · 받는 것 · 쓰는 곳 · 지우는 때",
@@ -411,7 +411,7 @@ export const PRIVACY: LegalDocument = {
 // ─────────────────────────────────────────────────────────────────────────────
 export const TERMS: LegalDocument = {
   consentType: "TERMS",
-  path: "/terms",
+  path: "/terms/",
   title: "이용약관",
   eyebrow: "TERMS",
   lead: "로봄 웹(robom.kr)과 새 로봄 앱 공통 · 가입 · 모임 규칙 · 제재 · 프리미엄",

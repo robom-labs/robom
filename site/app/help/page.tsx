@@ -1,4 +1,5 @@
 // 고객센터(LAYOUT_MAP 14, 틀 D 목차 + 내용): 머리줄(메일·답하는 때·코랄 "문의하기") → 넓은 찾기 + 많이 찾는 말 → 왼쪽 분류 · 오른쪽 펼침 답 → 문의하기 · 환불 안내.
+import { BreadcrumbLd } from "@/components/seo/JsonLd";
 import type { Metadata } from "next";
 import { IconCheck, IconChevronRight, IconClock, IconMail, IconRefund } from "@/components/icons";
 import { AppShell } from "@/components/shell";
@@ -55,6 +56,7 @@ export default function HelpPage() {
           <A className="hp-tlink" href="/refund/">환불 안내 보기<IconChevronRight size={15} /></A>
         </Card>
       </div>
+      <BreadcrumbLd items={[{ name: "고객센터", path: "/help/" }]} />
     </AppShell>
   );
 }

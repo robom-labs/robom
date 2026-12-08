@@ -16,3 +16,19 @@ export function pageMeta({ title, description, path, index = true, absoluteTitle
     ...(index ? {} : { robots: { index: false, follow: true } }),
   };
 }
+
+/** 빵부스러기 구조화 데이터(BreadcrumbList). 첫 칸은 늘 로봄 첫 화면. items 의 path 는 / 로 끝나는 사이트 주소. */
+export function breadcrumbList(items: readonly { name: string; path: string }[]) {
+  const origin = "https://robom.kr";
+  const all = [{ name: SITE_NAME, path: "/" }, ...items];
+  return {
+    "@type": "BreadcrumbList",
+    "@id": `${origin}${all.at(-1)!.path}#breadcrumb`,
+    itemListElement: all.map((item, index) => ({ "@type": "ListItem", position: index + 1, name: item.name, item: `${origin}${item.path}` })),
+  };
+}
+
+/** <script type="application/ld+json"> 에 넣을 글(</script> 가 끼지 않게 < 를 바꾼다). */
+export function jsonLdText(graph: readonly object[]) {
+  return JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c");
+}

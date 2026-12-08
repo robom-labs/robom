@@ -1,6 +1,6 @@
 // 로봄(robom.kr) 전역 문서 구조·글꼴·기본 메타데이터를 정한다.
 import type { Metadata, Viewport } from "next";
-import { OG_IMAGE, SITE_NAME, SITE_ORIGIN, SITE_TAGLINE, SUPPORT_EMAIL } from "@/lib/site";
+import { OG_IMAGE, PLAY_URL, SITE_NAME, SITE_ORIGIN, SITE_TAGLINE, SUPPORT_EMAIL } from "@/lib/site";
 import { PwaCleanup } from "./PwaRegistration";
 import "./globals.css";
 
@@ -40,7 +40,9 @@ const organization = {
   "@type": "Organization",
   "@id": `${SITE_ORIGIN}/#organization`,
   name: SITE_NAME,
-  alternateName: "ROBOM",
+  // "러닝봄"(Google Play 의 예전 앱 이름)으로 찾는 사람도 로봄으로 이어지게. sameAs = 같은 회사의 다른 채널(블로그·유튜브가 생기면 더함).
+  alternateName: ["러닝봄", "ROBOM"],
+  sameAs: [PLAY_URL],
   url: `${SITE_ORIGIN}/`,
   email: SUPPORT_EMAIL,
   logo: { "@type": "ImageObject", url: `${SITE_ORIGIN}/icons/robom-512.png`, width: 512, height: 512 },

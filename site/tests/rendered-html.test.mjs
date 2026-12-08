@@ -135,7 +135,8 @@ test("설치 안내 페이지는 앱별 실제 스토어 상태를 제공한다"
     const installResponse = await render(`/get/${id}`);
     assert.equal(installResponse.status, 200, `get/${id}`);
     const html = await installResponse.text();
-    assert.match(html, new RegExp(`<title>${name} (?:Google Play 설치|출시 안내) \\| 로봄<\\/title>`));
+    if (id === "runningbom") assert.match(html, /<title>로봄\(러닝봄\) 앱 받기 · 마라톤 대회·러닝 코스 \| 로봄<\/title>/);
+    else assert.match(html, new RegExp(`<title>${name} (?:Google Play 설치|출시 안내) \\| 로봄<\\/title>`));
     assert.match(html, new RegExp(`robom\\.kr/get/${id}`));
     assert.match(html, new RegExp(`/install/qr/${id}\\.svg`));
     if (googlePlayStatus === "live") {
@@ -217,6 +218,15 @@ test("공개 검색 경로는 고유 title·description·canonical과 경로 목
     assert.doesNotMatch(html, /<meta name="robots" content="noindex/, `${path}: sitemap 에 있는 쪽은 noindex 가 아니다`);
     // /apps 경로로의 내부 링크가 어디에도 남아있지 않다
     assert.doesNotMatch(html, /href="(?:https:\/\/robom\.kr)?\/apps\/[^"]*"/, `${path}: 내부 /apps 링크 잔존`);
+    // 첫 화면 말고는 모두 빵 부스러기(로봄 › … › 이 쪽) 구조화 자료가 있고, 끝은 이 쪽 주소다.
+    if (path !== "/") {
+      const crumbs = jsonLdNodes(html).filter((node) => node["@type"] === "BreadcrumbList");
+      assert.equal(crumbs.length, 1, `${path}: BreadcrumbList`);
+      const items = crumbs[0].itemListElement;
+      assert.equal(items[0].item, "https://robom.kr/", `${path}: 빵 부스러기 처음은 첫 화면`);
+      assert.equal(items.at(-1).item, `https://robom.kr${path}`, `${path}: 빵 부스러기 끝은 이 쪽`);
+      items.forEach((item, index) => assert.equal(item.position, index + 1, `${path}: position`));
+    }
   }
 
   const sitemap = await readFile(new URL("../public/sitemap.xml", import.meta.url), "utf8");
@@ -241,6 +251,51 @@ test("공개 검색 경로는 고유 title·description·canonical과 경로 목
   const authHtml = await (await render("/auth/callback")).text();
   assert.match(authHtml, /<meta name="robots" content="noindex, nofollow"/);
   assert.deepEqual(legacyHiddenRoutes, ["/open-source", "/auth/callback"]);
+});
+
+test("검색 제목·설명·구조화 자료는 정직하고, 대회는 연도와 날짜 발표 여부를 밝힌다", async () => {
+  const { races } = JSON.parse(await readFile(new URL("../data/races.json", import.meta.url), "utf8"));
+  const dated = races.filter((race) => race.date);
+  const undated = races.filter((race) => !race.date);
+  assert.ok(dated.length > 0 && undated.length > 0);
+  for (const race of [...dated.slice(0, 15), ...undated.slice(0, 15)]) {
+    const html = await (await render(`/races/${race.id}/`)).text();
+    const { title, description } = metadataOf(html);
+    assert.match(title, /^\d{4} .+ \| 로봄$|^.+ \d{4} 지난 대회 · 다음 대회 날짜 발표 전 \| 로봄$/, `${race.id}: 제목에 연도 "${title}"`);
+    // 날짜 없는 대회는 날짜를 지어내지 않고 "날짜 발표 전"이라고 쓴다.
+    if (!race.date) {
+      assert.match(title, /날짜 발표 전/, `${race.id}: ${title}`);
+      assert.ok(!jsonLdNodes(html).some((node) => node["@type"] === "SportsEvent"), `${race.id}: 날짜 없는 대회는 행사 구조화 자료 없음`);
+    } else {
+      assert.ok(title.includes("접수·코스") || title.includes("지난 대회"), `${race.id}: ${title}`);
+      const event = jsonLdNodes(html).find((node) => node["@type"] === "SportsEvent");
+      assert.ok(event, `${race.id}: SportsEvent`);
+      assert.equal(event.startDate.slice(0, 10), race.date);
+      assert.equal(event.endDate.slice(0, 10), race.date);
+      assert.deepEqual(event.image, ["https://robom.kr/og-v2.png"]);
+      assert.ok(event.location?.name, `${race.id}: 장소 이름`);
+    }
+    assert.ok(description.length >= 30 && description.length <= 200, `${race.id}: 설명 길이 ${description.length}`);
+  }
+
+  const home = await (await render("/")).text();
+  const nodes = jsonLdNodes(home);
+  const organization = nodes.find((node) => node["@type"] === "Organization");
+  assert.ok(organization.alternateName.includes("러닝봄"), "예전 앱 이름 러닝봄으로도 찾을 수 있다");
+  assert.ok(organization.sameAs.some((url) => url.startsWith("https://play.google.com/")), "Play 앱 연결");
+  const website = nodes.find((node) => node["@type"] === "WebSite");
+  assert.ok(website.alternateName.includes("러닝봄"));
+  // 첫 화면 설명은 대회 개수만 말하고, 모든 대회 날짜가 나온 것처럼 쓰지 않는다.
+  const homeDescription = metadataOf(home).description;
+  assert.match(homeDescription, new RegExp(`대회 ${races.length}개`));
+  assert.match(homeDescription, /공식 사이트로 확인한 것만/);
+
+  const racesMeta = metadataOf(await (await render("/races/")).text());
+  assert.match(racesMeta.title, /^\d{4} 마라톤 대회 일정/);
+  assert.match(racesMeta.description, new RegExp(`날짜 발표 전 대회 ${undated.length}개`));
+  const placesTitle = metadataOf(await (await render("/places/")).text()).title;
+  assert.match(placesTitle, /러닝 코스 \d+곳/);
+  for (const slug of ["seoul", "busan"]) assert.match(metadataOf(await (await render(`/places/${slug}/`)).text()).title, /^(서울|부산) 러닝 코스 \d+곳/);
 });
 
 test("회원 화면은 미리 보기 띠와 함께 틀 안에서 열리고 검색에 올리지 않는다", async () => {
@@ -582,7 +637,8 @@ test("Pages 프리렌더에는 새 사이트 쪽·대회·장소·설치·정책
   const script = await readFile(new URL("../scripts/prerender-static.mjs", import.meta.url), "utf8");
   const routesSource = await readFile(new URL("../scripts/site-routes.mjs", import.meta.url), "utf8");
   assert.match(routesSource, /public\/family\/apps\.json/);
-  assert.match(routesSource, /oldAppIds\.map\(\(id\) => `\/get\/\$\{id\}`\)/);
+  assert.match(routesSource, /oldAppIds\.map\(\(id\) => `\/get\/\$\{id\}\/`\)/);
+  for (const id of oldAppIds) assert.ok(oldAppRoutes.includes(`/get/${id}/`) && oldAppRoutes.includes(`/privacy/${id}/`), `예전 앱 주소 ${id}`);
   assert.doesNotMatch(`${script}${routesSource}`, /\/apps\/\$\{id\}/);
   assert.match(script, /prerenderRoutes/);
   // 모든 공개·미리 보기·예전 주소가 프리렌더 목록에 있다.

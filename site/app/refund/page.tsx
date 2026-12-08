@@ -1,5 +1,6 @@
 // 환불 안내(2판): 결제 후 7일 안 전액 환불, 요청 받은 날부터 3영업일 안 처리. 지금은 결제 없음(프리미엄 사전 체험 이벤트).
 // "결제 후 48시간 안 구글 플레이에서 바로" 줄은 뺐다 — Google 공식 안내에서 확인되지 않은 약속(OPS I9). 약관 제25조와 같은 숫자.
+import { BreadcrumbLd } from "@/components/seo/JsonLd";
 import type { Metadata } from "next";
 import { IconInfo, IconMail } from "@/components/icons";
 import { PublicLayout } from "@/components/shell";
@@ -79,6 +80,7 @@ export default function RefundPage() {
         </div>
         <p className="rf-foot">함께 보기: <A href="/terms/">이용약관</A> · <A href="/privacy/">개인정보 처리방침</A></p>
       </article>
+      <BreadcrumbLd items={[{ name: "환불 안내", path: "/refund/" }]} />
     </PublicLayout>
   );
 }

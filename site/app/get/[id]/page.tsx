@@ -20,8 +20,18 @@ const ROBOM_APP_ID = "runningbom";
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const app = getFamilyApp((await params).id);
   const isGooglePlayLive = app?.status === "live" && Boolean(app.googlePlayUrl);
+  if (app?.id === ROBOM_APP_ID) {
+    // 로봄(러닝봄) 앱 받기: "러닝 어플"·"러닝봄"으로 찾는 사람이 찾는 말을 앞에(SEO_PLAN 5-8).
+    const title = "로봄(러닝봄) 앱 받기 · 마라톤 대회·러닝 코스 | 로봄";
+    const description = "Google Play 로봄(예전 이름 러닝봄) 앱 받기. 전국 마라톤 대회 일정과 접수 알림, 동네 러닝 코스를 갤럭시·안드로이드 휴대폰에서. 바뀌지 않는 공식 QR 주소예요.";
+    return {
+      title: { absolute: title }, description,
+      alternates: { canonical: `${app.installPath}/` },
+      openGraph: { title, description, url: `${app.installPath}/`, siteName: "로봄", locale: "ko_KR", type: "website", images: [OG_IMAGE] },
+    };
+  }
   return app ? {
-    ...(app.id === ROBOM_APP_ID ? {} : { robots: { index: false, follow: false } }),
+    robots: { index: false, follow: false },
     title: { absolute: isGooglePlayLive ? `${app.name} Google Play 설치 | 로봄` : `${app.name} 출시 안내 | 로봄` },
     description: isGooglePlayLive
       ? `${app.name} 정식 출시. Google Play 설치 버튼과 바뀌지 않는 공식 QR 주소를 제공합니다.`

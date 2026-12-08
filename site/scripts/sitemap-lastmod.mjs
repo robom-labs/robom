@@ -42,7 +42,8 @@ export function lastmodOf(path, data) {
     const pool = data.places.places.filter((place) => (!placeMatch || place.sido === sido) && (!placeMatch?.[2] || place.id === placeMatch[2]));
     return latest(...pool.map((place) => placeLastmod(place, data)));
   }
-  if (/^\/(?:privacy|terms)\//.test(path)) return data.legalEffective;
+  // 개인정보 처리방침·이용약관 2판(웹·앱 공통)만 시행일을 적는다. 앱별 예전 방침(/privacy/<앱>/)은 근거 날짜를 따로 두지 않는다.
+  if (path === "/privacy/" || path === "/terms/") return data.legalEffective;
   return null;
 }
 

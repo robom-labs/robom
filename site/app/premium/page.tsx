@@ -2,6 +2,7 @@
 // 위 띠: 머리줄(주 버튼 "오픈하면 알림 받기") → 히어로 2/3(약속 3개 + 값 한 줄) + 1/3 "사전 체험 · 남은 개수".
 // 그 아래: L1 무료·사전 체험·프리미엄 표 + R1 약속 → L2 값(연·월 같은 크기 + 평생 얇은 띠) + R2 7일 환불 → L3 오픈하면 + R3 창립 러너 배지 → L4 질문 + R4 더 궁금하면.
 // 결제는 웹에서 하지 않는다("앱에서 프리미엄 보기"). 휴대폰은 히어로 → 남은 개수 → 값 → 환불 → 표 → 약속 → 질문, 주 버튼은 아래 고정.
+import { BreadcrumbLd } from "@/components/seo/JsonLd";
 import type { Metadata } from "next";
 import { IconCheck, IconChevronRight, IconHelp, IconMail, IconPhone, IconPremium, IconRefund } from "@/components/icons";
 import { AppShell, NoticeButton, OverlayButton } from "@/components/shell";
@@ -221,6 +222,7 @@ export default function PremiumPage() {
       <div className="pm-dock">
         <NotifyToggle className={buttonClass({ variant: "primary", block: true, className: "pm-notify" })} />
       </div>
+      <BreadcrumbLd items={[{ name: "프리미엄", path: "/premium/" }]} />
     </AppShell>
   );
 }
