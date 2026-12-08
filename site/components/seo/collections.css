@@ -113,3 +113,6 @@
 .cx-intro a { white-space: nowrap; }
 /* 휴대폰 폭: 이름(dt) 위, 값(dd) 아래로 놓아 긴 안내(쉬는 날 등)가 넓게 쓰이게 */
 @media (max-width: 767px) { .cx-place .pl-info dl > div { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+
+.cx-sit-pics figcaption b, .cx-sit-pics figcaption span { display: block; white-space: nowrap; }
+.cx-sit-pics figcaption span { font-weight: 600; }

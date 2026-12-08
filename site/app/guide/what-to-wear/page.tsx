@@ -47,7 +47,7 @@ export default function WhatToWearPage() {
       <section className="cx-sec" aria-labelledby="cx-extra-t">
         <SectionTitle id="cx-extra-t">이런 날은 더 챙겨요</SectionTitle>
         <div className="cx-wear-pics cx-sit-pics">
-          {data.situations.map((sit) => <figure key={sit.id}><img src={sit.pics.w.src} width={sit.pics.w.size[0]} height={sit.pics.w.size[1]} alt={`${sit.when}: ${sit.items.join(", ")}`} loading="lazy" decoding="async" /><figcaption>{sit.when}</figcaption></figure>)}
+          {data.situations.map((sit) => <figure key={sit.id}><img src={sit.pics.w.src} width={sit.pics.w.size[0]} height={sit.pics.w.size[1]} alt={`${sit.when}: ${sit.items.join(", ")}`} loading="lazy" decoding="async" /><figcaption><b>{sit.when.split(" · ")[0]}</b><span>{sit.when.split(" · ").slice(1).join(" · ")}</span></figcaption></figure>)}
         </div>
         <ul className="cx-list cx-extra">
           {OUTFIT_CONDITIONS.map((item) => <li key={item.id}><b>{item.label} · {item.when}</b><span>{[...item.wear, ...item.carry].join(" · ") || item.tips[0]}{item.wear.length + item.carry.length > 0 && item.tips[0] ? ` — ${item.tips[0]}` : ""}</span></li>)}
