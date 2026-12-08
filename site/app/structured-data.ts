@@ -1,6 +1,5 @@
-// registry 출시 상태에 맞춰 앱 목록과 설치 페이지의 검색 구조화 데이터를 제공한다.
+// registry 출시 상태에 맞춰 설치 페이지의 검색 구조화 데이터를 제공한다.
 import type { FamilyApp } from "./app-data";
-import { familyApps } from "./app-data";
 
 const SITE_ORIGIN = "https://robom.kr";
 
@@ -18,26 +17,6 @@ function softwareApplication(app: FamilyApp) {
     applicationVersion: app.version,
     inLanguage: "ko-KR",
     publisher: { "@id": `${SITE_ORIGIN}/#organization` },
-  };
-}
-
-export function appsItemList() {
-  const liveApplications = familyApps.filter((app) => app.status === "live").map(softwareApplication);
-  return {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "ItemList", "@id": `${SITE_ORIGIN}/#apps`, name: "로봄 패밀리 앱",
-        numberOfItems: familyApps.length,
-        itemListElement: familyApps.map((app, index) => ({
-          "@type": "ListItem", position: index + 1, name: app.name, url: `${SITE_ORIGIN}${app.installPath}`,
-          item: app.status === "live"
-            ? { "@id": `${SITE_ORIGIN}${app.installPath}#app` }
-            : { "@type": "WebPage", "@id": `${SITE_ORIGIN}${app.installPath}`, name: `${app.name} 출시 안내` },
-        })),
-      },
-      ...liveApplications,
-    ],
   };
 }
 

@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { chromium, webkit } from "playwright";
 import { checkRaceDetail } from "./e2e-race-detail.mjs";
 import { startStaticServer } from "./serve-static.mjs";
-import { legacyHiddenRoutes, legacyRoutes, placeRoutes, previewRoutes, publicRoutes } from "./site-routes.mjs";
+import { legacyHiddenRoutes, legacyRoutes, oldAppRoutes, placeRoutes, previewRoutes, publicRoutes } from "./site-routes.mjs";
 import { pinPreviewDay } from "./e2e-preview-day.mjs";
 
 const browserName = process.env.BROWSER === "webkit" ? "webkit" : "chromium";
@@ -433,22 +433,20 @@ try {
     await liveContext.close();
   }
 
-  // /support 의 "다른 앱 안내"는 접혀 있다가 펼치면 앱마다 QR과 설치 주소를 보여 준다.
+  // /support 에는 예전 패밀리 앱 안내가 없다(12/8 정리). 그 앱들의 설치·방침 주소는 아래 "예전부터 있던 주소"에서 200 으로 연다.
   {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const page = await context.newPage();
     await page.goto(`${baseUrl}/support/`, { waitUntil: "domcontentloaded" });
-    assert.equal(await page.locator(".sp-family li").first().isVisible(), false, "다른 앱 안내는 접혀 있음");
-    await page.locator(".sp-family summary").click();
-    assert.equal(await page.locator(".sp-family li img").count(), familyApps.length, "다른 앱 QR 수");
-    assert.equal(await page.locator('.sp-family a[href^="/get/"]').count(), familyApps.length, "다른 앱 설치 주소 수");
+    assert.equal(await page.locator(".sp-family, img[src^='/install/qr/']").count(), 0, "고객 지원에 다른 앱 안내 없음");
+    assert.doesNotMatch(await page.locator("body").innerText(), /야외봄|청약봄|자격증봄/, "고객 지원에 다른 앱 이름 없음");
     await context.close();
   }
 
   // 예전부터 있던 주소(스토어 등록 정보·검색엔진·광고 확인이 가리킨다)는 실제 배포물에서도 그대로 열린다.
   {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
-    for (const path of [...legacyRoutes, ...legacyHiddenRoutes].map((item) => `${item}/`)) {
+    for (const path of [...legacyRoutes, ...oldAppRoutes, ...legacyHiddenRoutes].map((item) => `${item}/`)) {
       const response = await context.request.get(`${baseUrl}${path}`);
       assert.equal(response.status(), 200, `예전 주소 ${path}`);
       assert.match(await response.text(), /<h1/, `예전 주소 ${path} 본문`);

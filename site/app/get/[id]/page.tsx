@@ -13,10 +13,14 @@ export function generateStaticParams() {
   return familyApps.map((app) => ({ id: app.id }));
 }
 
+/** 로봄(러닝봄) 앱만 검색에 올린다. 예전 패밀리 앱(야외봄·청약봄·자격증봄) 쪽은 Play 등록 정보·QR 때문에 주소만 살려 두고 검색에서 뺀다. */
+const ROBOM_APP_ID = "runningbom";
+
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const app = getFamilyApp((await params).id);
   const isGooglePlayLive = app?.status === "live" && Boolean(app.googlePlayUrl);
   return app ? {
+    ...(app.id === ROBOM_APP_ID ? {} : { robots: { index: false, follow: false } }),
     title: { absolute: isGooglePlayLive ? `${app.name} Google Play 설치 | 로봄` : `${app.name} 출시 안내 | 로봄` },
     description: isGooglePlayLive
       ? `${app.name} 정식 출시. Google Play 설치 버튼과 바뀌지 않는 공식 QR 주소를 제공합니다.`

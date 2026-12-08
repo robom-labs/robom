@@ -154,7 +154,6 @@ jobs:
           EXPECTED_IDS="$(node -e 'const fs=require("fs"); process.stdout.write([...fs.readFileSync("ops/registry/apps.yml", "utf8").matchAll(/^  - id: ([a-z0-9-]+)$/gm)].map(([, id]) => id).join(" "))')"
           LIVE_IDS="$(node --input-type=module -e 'import { readFile } from "node:fs/promises"; import { parseRegistry } from "./ops/scripts/lib/registry.mjs"; const apps=parseRegistry(await readFile("ops/registry/apps.yml", "utf8")); process.stdout.write(apps.filter((app) => app.google_play_status === "live").map((app) => app.id).join(" "))')"
           EXPECTED_COUNT="$(wc -w <<<"${EXPECTED_IDS}" | tr -d ' ')"
-          LIVE_COUNT="$(wc -w <<<"${LIVE_IDS}" | tr -d ' ')"
           test "${EXPECTED_COUNT}" -eq 4
 
           FIRST_RACE_ID="$(node -e 'const fs=require("fs"); process.stdout.write(JSON.parse(fs.readFileSync("site/data/races.json", "utf8")).races[0].id)')"
@@ -167,10 +166,9 @@ jobs:
             APPS_STATUS="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 25 "${BASE}apps/" || true)"
             MISSING_STATUS="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 25 "${BASE}zzz-no-such-page/" || true)"
             CERTIFICATE="$(openssl s_client -connect robom.kr:443 -servername robom.kr </dev/null 2>/dev/null | openssl x509 -noout -ext subjectAltName 2>/dev/null || true)"
-            # 다른 앱 안내(QR·설치 주소·출시 상태)는 첫 화면이 아니라 /support/ 맨 아래에 있다.
+            # 예전 패밀리 앱 안내는 12/8 정리로 /support/ 에서도 뺐다(설치·방침 주소만 아래에서 200·noindex 확인).
             SUPPORT_HTML="$(curl -fsS --max-time 25 "${BASE}support/" || true)"
             # 개수 세기: 하나도 없으면 grep 이 1 로 끝나 pipefail(-e)에 스크립트 전체가 바로 멈춤 → "|| true" 로 0 을 셈
-            SOFTWARE_APPLICATION_COUNT="$( (grep -o '"@type":"SoftwareApplication"' <<<"${SUPPORT_HTML}" || true) | wc -l | tr -d ' ')"
             HOME_SOFTWARE_APPLICATION_COUNT="$( (grep -o '"@type":"SoftwareApplication"' <<<"${HOME_HTML}" || true) | wc -l | tr -d ' ')"
             APP_ADS="$(curl -fsS --max-time 25 "${BASE}app-ads.txt" | tr -d '\r\n' || true)"
             SITEMAP="$(curl -fsS --max-time 25 "${BASE}sitemap.xml" || true)"
@@ -182,7 +180,7 @@ jobs:
             test "${MISSING_STATUS}" = "404" || ok=false
 
             # 첫 화면은 로봄(러닝 코치) 랜딩이고, 다른 앱은 보여 주지 않는다.
-            grep -q "<title>로봄 | 달리는 모든 날의 러닝 코치</title>" <<<"${HOME_HTML}" || ok=false
+            grep -q "<title>로봄 | 전국 마라톤 대회 일정·러닝 코스·러닝 플랜</title>" <<<"${HOME_HTML}" || ok=false
             grep -q "달리는 모든 날의" <<<"${HOME_HTML}" || ok=false
             grep -q "play.google.com/store/apps/details?id=kr.robom.runningbom" <<<"${HOME_HTML}" || ok=false
             grep -q "내 동네, 지금 달리기 몇 점" <<<"${HOME_HTML}" || ok=false
@@ -217,25 +215,14 @@ jobs:
             grep -q "<loc>https://robom.kr/races/</loc>" <<<"${SITEMAP}" || ok=false
             grep -q "<loc>https://robom.kr/races/${FIRST_RACE_ID}/</loc>" <<<"${SITEMAP}" || ok=false
 
-            # 다른 앱의 출시 상태·QR·설치 주소(/support/ 와 앱별 설치 쪽).
-            grep -q "다른 앱 안내" <<<"${SUPPORT_HTML}" || ok=false
-            if test "${LIVE_COUNT}" -gt 0; then
-              grep -q "정식 출시" <<<"${SUPPORT_HTML}" || ok=false
-              grep -q "Google Play에서 설치 가능" <<<"${SUPPORT_HTML}" || ok=false
-            fi
-            if test "${LIVE_COUNT}" -lt "${EXPECTED_COUNT}"; then
-              grep -q "출시 준비 중" <<<"${SUPPORT_HTML}" || ok=false
-              grep -q "2026년 8월 출시 예정" <<<"${SUPPORT_HTML}" || ok=false
-            fi
-            test "${SOFTWARE_APPLICATION_COUNT}" -eq "${LIVE_COUNT}" || ok=false
-
+            # 고객 지원에는 다른 앱 안내가 없고, 앱별 설치·방침 주소는 Play 등록 정보 때문에 200 으로 열린다(로봄 것만 검색에 올림).
+            grep -q "고객 지원" <<<"${SUPPORT_HTML}" || ok=false
+            grep -Eq "야외봄|청약봄|자격증봄|다른 앱 안내" <<<"${SUPPORT_HTML}" && ok=false
             for id in ${EXPECTED_IDS}; do
               INSTALL="$(curl -fsS --max-time 25 "${BASE}get/${id}/" || true)"
               QR="$(curl -fsS --max-time 25 "${BASE}install/qr/${id}.svg" || true)"
-              PRIVACY_STATUS="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 25 "${BASE}privacy/${id}/" || true)"
-              grep -q "install/qr/${id}.svg" <<<"${SUPPORT_HTML}" || ok=false
-              grep -q "robom.kr/get/${id}" <<<"${SUPPORT_HTML}" || ok=false
-              test "${PRIVACY_STATUS}" = "200" || ok=false
+              PRIVACY_HTML="$(curl -fsS --max-time 25 "${BASE}privacy/${id}/" || true)"
+              test -n "${PRIVACY_HTML}" || ok=false
               if [[ " ${LIVE_IDS} " == *" ${id} "* ]]; then
                 grep -q "정식 출시" <<<"${INSTALL}" || ok=false
                 grep -q "Google Play에서 설치" <<<"${INSTALL}" || ok=false
@@ -246,6 +233,14 @@ jobs:
               fi
               grep -q "robom.kr/get/${id}" <<<"${INSTALL}" || ok=false
               grep -q "<svg" <<<"${QR}" || ok=false
+              if test "${id}" = "runningbom"; then
+                grep -q 'name="robots" content="noindex' <<<"${INSTALL}" && ok=false
+                grep -q "<loc>https://robom.kr/get/${id}/</loc>" <<<"${SITEMAP}" || ok=false
+              else
+                grep -q 'name="robots" content="noindex' <<<"${INSTALL}" || ok=false
+                grep -q 'name="robots" content="noindex' <<<"${PRIVACY_HTML}" || ok=false
+                grep -q "robom.kr/get/${id}/\?</loc>" <<<"${SITEMAP}" && ok=false
+              fi
             done
 
             if ${ok}; then

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
 import test from "node:test";
 import { parseRegistry } from "../../ops/scripts/lib/registry.mjs";
-import { legacyHiddenRoutes, legacyRoutes, movedPlaceRoutes, placeRoutes, prerenderRoutes, previewRoutes, publicRoutes, raceRoutes, sidoSlugs, sitemapRoutes } from "../scripts/site-routes.mjs";
+import { legacyHiddenRoutes, legacyRoutes, movedPlaceRoutes, oldAppIds, oldAppRoutes, placeRoutes, prerenderRoutes, previewRoutes, publicRoutes, raceRoutes, sidoSlugs, sitemapRoutes } from "../scripts/site-routes.mjs";
 
 const ACTIVE_IDS = ["outbom", "homebom", "runningbom", "certbom"];
 
@@ -163,39 +163,32 @@ test("설치 안내 페이지는 앱별 실제 스토어 상태를 제공한다"
       assert.doesNotMatch(JSON.stringify(nodes), /operatingSystem|installUrl/);
     }
     assert.doesNotMatch(JSON.stringify(nodes), /"offers"|aggregateRating|review|FAQPage/);
+    // 예전 패밀리 앱 설치 쪽은 Play·QR 때문에 열리지만 검색에서는 뺀다. 로봄(러닝봄) 설치 쪽만 검색에 올린다.
+    if (oldAppIds.includes(id)) assert.match(html, /<meta name="robots" content="noindex, nofollow"/, `${id}: noindex`);
+    else assert.doesNotMatch(html, /<meta name="robots" content="noindex/, `${id}: 검색에 올림`);
   }
 });
 
-test("다른 앱 안내는 /support 맨 아래에서만 4개 앱의 QR·설치 주소·출시 상태를 제공한다", async () => {
-  const apps = await registryApps();
-  const liveApps = apps.filter((app) => app.google_play_status === "live");
-  const preparingApps = apps.filter((app) => app.google_play_status !== "live");
+test("예전 패밀리 앱은 새 로봄 사이트 화면·구조화 데이터·사이트맵에 나오지 않고, Play 가 가리키는 주소만 검색 제외로 살아 있다", async () => {
+  assert.deepEqual(oldAppIds, ["outbom", "homebom", "certbom"]);
   const html = await (await render("/support")).text();
   const visible = visibleHtml(html);
-  assert.match(visible, /<summary>다른 앱 안내<\/summary>/);
-  // 정확히 4개 QR과 registry 상태 수에 맞는 출시 문구를 제공한다.
-  assert.equal(countOccurrences(visible, 'src="/install/qr/'), apps.length);
-  assert.ok(countOccurrences(visible, "출시 준비 중") >= preparingApps.length);
-  assert.ok(countOccurrences(visible, "2026년 8월 출시 예정") >= preparingApps.length);
-  assert.ok(countOccurrences(visible, "정식 출시") >= liveApps.length);
-  assert.equal(countOccurrences(visible, "Google Play에서 설치 가능"), liveApps.length);
-  const renderedOrder = [...visible.matchAll(/data-app-id="([^"]+)"/g)].map((match) => match[1]);
-  assert.deepEqual(renderedOrder, [...liveApps, ...preparingApps].map(({ id }) => id));
-  for (const id of ACTIVE_IDS) {
-    assert.match(visible, new RegExp(`/install/qr/${id}\\.svg`), id);
-    assert.match(visible, new RegExp(`robom\\.kr/get/${id}`), id);
-    assert.match(visible, new RegExp(`href="/get/${id}/"`), id);
-    assert.match(visible, new RegExp(`href="/privacy/${id}/"`), id);
-  }
-  for (const forbidden of ["미리보기", "설치·휴대폰 사용", "운영 중", "웹으로 열기", "홈 화면에 추가"]) assert.doesNotMatch(visible, new RegExp(forbidden), forbidden);
-  const nodes = jsonLdNodes(html);
-  assert.equal(nodes.filter((node) => node["@type"] === "ItemList").length, 1);
-  assert.equal(nodes.filter((node) => node["@type"] === "SoftwareApplication").length, liveApps.length);
-
-  // 다른 쪽(첫 화면·대회·장소·프리미엄·고객센터·로그인·미리 보기)에는 다른 앱 이름이 나오지 않는다.
-  for (const path of [...publicRoutes, ...previewRoutes, placeRoutes[0], raceRoutes[0]]) {
+  assert.match(visible, /<h1[^>]*>고객 지원<\/h1>/);
+  assert.doesNotMatch(visible, /다른 앱 안내|src="\/install\/qr\//);
+  assert.equal(jsonLdNodes(html).filter((node) => node["@type"] === "SoftwareApplication").length, 0);
+  // 새 사이트의 모든 공개·미리 보기 쪽과 /support·/licenses 에는 다른 앱 이름·링크가 없다.
+  // (/privacy 개인정보 처리방침 글은 옛 앱이 어느 방침을 따르는지 법적으로 밝혀야 해서 이름은 남기되, 링크는 두지 않는다.)
+  for (const path of [...publicRoutes, ...previewRoutes, ...legacyRoutes.filter((item) => !item.startsWith("/get/") && !item.startsWith("/privacy")), placeRoutes[0], raceRoutes[0], "/privacy"]) {
     const page = visibleHtml(await (await render(path)).text());
-    for (const name of ["야외봄", "청약봄", "자격증봄"]) assert.ok(!page.includes(name), `${path}: ${name}`);
+    if (path !== "/privacy") for (const name of ["야외봄", "청약봄", "자격증봄"]) assert.ok(!page.includes(name), `${path}: ${name}`);
+    for (const id of oldAppIds) assert.ok(!new RegExp(`href="[^"]*/(?:get|privacy)/${id}`).test(page), `${path}: ${id} 링크`);
+  }
+  // Play 등록 정보(privacy_url·stable_install_url)가 가리키는 주소는 200 으로 열리되 noindex 이고 사이트맵·sitemap 목록에 없다.
+  for (const path of oldAppRoutes) {
+    const response = await render(path);
+    assert.equal(response.status, 200, path);
+    assert.match(await response.text(), /<meta name="robots" content="noindex, nofollow"/, `${path}: noindex`);
+    assert.ok(!sitemapRoutes.includes(path) && prerenderRoutes.includes(path), path);
   }
 });
 
@@ -485,7 +478,9 @@ test("지원·정책·라이선스 경로를 유지한다", async () => {
     assert.equal(response.status, 200, path);
     assert.match(await response.text(), new RegExp(copy), path);
   }
-  assert.match(await (await render("/licenses")).text(), /github\.com\/robom-labs\/certbom/);
+  const licenses = visibleHtml(await (await render("/licenses")).text());
+  assert.match(licenses, /github\.com\/robom-labs\/runningbom/);
+  for (const id of oldAppIds) assert.doesNotMatch(licenses, new RegExp(`robom-labs/${id}`), `licenses: ${id}`);
   const authScrubber = await readFile(new URL("../app/auth/callback/auth-query-scrubber.tsx", import.meta.url), "utf8");
   assert.match(authScrubber, /history\.replaceState/);
   assert.doesNotMatch(authScrubber, /URLSearchParams|get\(["']code/);
@@ -573,11 +568,11 @@ test("Pages 프리렌더에는 새 사이트 쪽·대회·장소·설치·정책
   const script = await readFile(new URL("../scripts/prerender-static.mjs", import.meta.url), "utf8");
   const routesSource = await readFile(new URL("../scripts/site-routes.mjs", import.meta.url), "utf8");
   assert.match(routesSource, /public\/family\/apps\.json/);
-  assert.match(routesSource, /familyAppIds\.map\(\(id\) => `\/get\/\$\{id\}`\)/);
+  assert.match(routesSource, /oldAppIds\.map\(\(id\) => `\/get\/\$\{id\}`\)/);
   assert.doesNotMatch(`${script}${routesSource}`, /\/apps\/\$\{id\}/);
   assert.match(script, /prerenderRoutes/);
   // 모든 공개·미리 보기·예전 주소가 프리렌더 목록에 있다.
-  for (const path of [...sitemapRoutes, ...previewRoutes, ...legacyHiddenRoutes]) assert.ok(prerenderRoutes.includes(path), `prerender: ${path}`);
+  for (const path of [...sitemapRoutes, ...previewRoutes, ...legacyHiddenRoutes, ...oldAppRoutes]) assert.ok(prerenderRoutes.includes(path), `prerender: ${path}`);
   assert.ok(prerenderRoutes.length >= 17 + 200 + 8 + 7 + 12);
   // 브라우저에서 움직이는 부분이 있어 하이드레이션 스크립트를 유지하고, 없는 주소용 404.html 을 만든다.
   assert.match(script, /하이드레이션 스크립트 없음/);
