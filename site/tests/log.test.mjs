@@ -36,7 +36,7 @@ test("기록 상세 주소는 예시 러너의 최근 기록 8개이고, 프리�
   assert.equal((await render("/log/not-a-run/")).status, 404);
 });
 
-test("기록 목록은 미리 보기 띠·요약·히트맵·거르기·표·연결 3줄과 코랄 버튼 하나를 그린다", async () => {
+test("기록 목록은 최근 기록·이번 주 → 고른 달(이번 달) 요약 5칸 → 일요일 달력·훈련 나눔 → 거르기·그달 표, 기록 가져오기를 그린다(§49·§52)", async () => {
   const response = await render("/log/");
   assert.equal(response.status, 200);
   const html = await response.text();
@@ -44,33 +44,42 @@ test("기록 목록은 미리 보기 띠·요약·히트맵·거르기·표·연
   const text = textOf(html);
   assert.match(html, /<meta name="robots" content="noindex, follow"/);
   assert.match(visible, /class="sh-preview"/);
-  assert.match(text, /새 앱 출시 뒤 내 기록으로 전환/);
   assert.equal(count(visible, "<h1"), 1);
-  // 위 띠: 12월 12.2km · 2회 · 6:09, 올해 1,284km · 186회(보드 이야기와 같은 숫자)
-  for (const value of ["12월 거리", "12.2", "107.4", "12월 달린 횟수", "12월 평균 페이스", "6:09", "2026 누적", "1,284", "186회"]) assert.ok(text.includes(value), `요약 ${value}`);
-  // 올해 달린 거리: 한 해 네모 격자 대신 12달 막대(진짜 버튼) + 이번 달 달력 + 그달 요약(24판 §40)
-  assert.doesNotMatch(visible, /lg-heat|lg-cell/, "53주 격자 없음");
-  assert.match(text, /올해 달린 거리/);
-  assert.equal(count(visible, 'class="lg-mbar"'), 12, "막대 12개");
-  assert.equal(count(visible, 'aria-pressed="true" aria-label="12월'), 1, "이번 달 막대가 골라져 있다");
-  assert.match(text, /12월 기록/);
-  assert.match(text, /12월 · 달린 날 2일 · 헬스 1일/);
-  assert.match(text, /지난달 같은 때보다/);
+  // 머리줄: 달 고르기 + 기록 가져오기(받은 시각 없음)
+  assert.match(text, /2026년 12월/);
+  assert.match(visible, /role="group" aria-label="볼 달 고르기"/);
+  assert.match(text, /기록 가져오기/);
+  assert.doesNotMatch(text, /지금 가져오기|가져옴/);
+  // 고른 달 요약: 거리·달린 횟수·달린 시간·평균 페이스·월 목표(적지 않았으면 "월 목표 정하기" — 근거 없는 108km 없음)
+  for (const value of ["12월 거리", "12.2", "달린 횟수", "달린 시간", "평균 페이스", "6:09", "지난달 같은 날까지보다", "월 목표 정하기"]) assert.ok(text.includes(value), `요약 ${value}`);
+  assert.doesNotMatch(text, /목표 108|108km/);
+  // 맨 위(§52 11-5): 가장 최근 기록 + 이번 주(일~토) 7칸. 올해 12달 막대는 분석 칸으로 옮겼다
+  assert.match(visible, /class="ui-card lg-now"/);
+  assert.match(text, /가장 최근 기록 · 12월 3일 목/);
+  assert.match(text, /이번 주 12\.6 – 12\.12/);
+  assert.equal((visible.match(/<ol class="lg-wk7"[\s\S]*?<\/ol>/)?.[0].match(/<li /g) ?? []).length, 7, "이번 주 7칸");
+  assert.equal(count(visible, 'class="lg-mbar"'), 0, "목록 칸에는 12달 막대 없음");
+  assert.doesNotMatch(text, /2026년 달린 거리/);
+  // 고른 달 달력(일요일부터) + 훈련 나눔
+  assert.match(text, /12월 달력/);
+  assert.match(visible, /<th scope="col" class="lg-cal-wd" data-dow="sun">일<\/th>/, "달력은 일요일부터");
+  assert.match(visible, /class="lg-cal-wd" data-dow="sat">토<\/th><\/tr>/, "토요일이 끝");
+  assert.match(text, /12월 훈련 나눔/);
   assert.match(visible, /href="\/log\/2026-12-03-tempo\/"[^>]*class="lg-cal-day"|class="lg-cal-day"[^>]*href="\/log\/2026-12-03-tempo\/"/, "달린 날은 그날 기록으로");
-  assert.ok(!/#5b8dff|var\(--blue\)/.test(await readFile(new URL("../components/log/YearCard.tsx", import.meta.url), "utf8")), "올해 카드에 파란색 없음");
-  // 거르기: 종류·거리·기간·기기(워치·로봄), 파일 칩 없음
-  for (const label of ["종류", "거리", "기간", "기기", "5km 아래", "10km 이상", "최근 5주", "워치", "로봄"]) assert.ok(text.includes(label), `거르기 ${label}`);
-  assert.match(text, /기록 27 개/);
-  // 주 묶음 머리
-  assert.match(text, /이번 주 11\.30 – 12\.6 러닝 2회 · 12\.2km · 헬스 2회/);
-  // 연결: 3줄만, 파일 올리기 없음, 웹은 "앱에서 연결하기"
-  for (const name of ["갤럭시 워치 · 삼성 헬스", "가민", "애플워치", "앱에서 연결하기"]) assert.ok(text.includes(name), `연결 ${name}`);
-  for (const banned of ["파일 올리기", "FIT", "GPX", "스트라바", "코로스", "순토", "폴라"]) assert.ok(!text.includes(banned), `연결에 ${banned} 없음`);
-  // 코랄 주 버튼은 고른 기록 칸의 "자세히 보기" 하나(머리줄은 보조 "지금 가져오기")
+  // 거르기: 종류·거리·기기(워치·로봄 앱). 기간 칸은 없다(달 고르기가 대신)
+  for (const label of ["종류", "거리", "기기", "5km 아래", "10km 이상", "워치", "로봄 앱"]) assert.ok(text.includes(label), `거르기 ${label}`);
+  assert.doesNotMatch(visible, /aria-label="기간"/);
+  assert.doesNotMatch(text, /최근 5주/);
+  // 그달 기록만, 주 묶음은 일~토(그 달 날짜만)
+  assert.match(text, /12월 기록 \d+ 개/);
+  assert.match(text, /12월 1주 12\.1 – 12\.5 \(5일\)/);
+  assert.doesNotMatch(text, /합쳐짐/, "합쳐짐 칩 없음(기기 그림이 말한다)");
+  // 연결 카드·휴대폰 QR 카드는 기록 화면에서 빠졌다(가져오기 창·왼쪽 메뉴로)
+  assert.doesNotMatch(visible, /class="ui-card lg-conn|class="ui-card lg-phone/);
+  for (const banned of ["파일 올리기", "애플워치", "스트라바", "코로스", "순토", "폴라"]) assert.ok(!text.includes(banned), `${banned} 없음`);
+  // 코랄 주 버튼은 고른 기록 칸의 "자세히 보기" 하나
   assert.equal(count(visible, "ui-btn--primary"), 1);
   assert.match(visible, /href="\/log\/2026-12-03-tempo\/"[^>]*>자세히 보기/);
-  assert.match(text, /지금 가져오기/);
-  assert.doesNotMatch(text, /기록 가져오기(?!·)/, "머리줄 코랄 \"기록 가져오기\" 없음");
   for (const banned of ["가오픈", "맛보기", "곧 열려요", "무료 체험"]) assert.ok(!text.includes(banned), banned);
 });
 

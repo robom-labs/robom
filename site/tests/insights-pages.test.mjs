@@ -31,7 +31,7 @@ test("오늘·내 정보·설정·대회 상세에 준비도·실력 카드·가
   assert.match(me, /실력 카드/);
   assert.match(me, /52:10/);
   const settings = text(await html("/settings/"));
-  for (const word of ["가져오는 항목", "가민 승인 대기 · 오픈하면 알림", "아이폰 앱 준비 중", "VO2max", "심박 변이(HRV)"]) assert.ok(settings.includes(word), word);
+  for (const word of ["가져오는 항목", "준비 중 · 열리면 알림", "VO2max", "심박 변이(HRV)"]) assert.ok(settings.includes(word), word);
   const race = text(await html("/races/ahn-jung-geun-peace-marathon/"));
   assert.match(race, /내 예상 기록/);
   const other = text(await html("/races/" + prerenderRoutes.find((p) => /^\/races\/[^/]+\/$/.test(p) && !p.includes("ahn-jung-geun")).split("/")[2] + "/"));
