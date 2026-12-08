@@ -47,7 +47,11 @@ test("대회 상세: 207개 모두 같은 틀로 그려지고 지어낸 숫자�
     assert.equal(count(visible, "<h1"), 1, `${race.id}: h1 하나`);
     assert.match(visible, /aria-label="현재 위치"/, `${race.id}: 빵부스러기`);
     assert.match(visible, /class="rd-badge" data-k="(today|closetoday|open|soon|ended|closed|unknown)"/, `${race.id}: 상태 배지`);
-    assert.match(visible, new RegExp(`자료 기준 \\d+월 \\d+일`), `${race.id}: 자료 기준일`);
+    // §53(12/8 밤): 자료 기준 띠·"확인한 곳" 은 뺐다(작은 글씨는 자료 안내 모음으로). 플랜 만들기 링크는 모든 대회에 하나.
+    assert.doesNotMatch(visible, /자료 기준 \d+월|확인한 곳|rd-source/, `${race.id}: 작은 글씨 없음`);
+    assert.equal(count(visible, 'class="ui-btn ui-btn--secondary ui-btn--block rd-plan-link"'), 1, `${race.id}: 플랜 만들기 링크`);
+    assert.match(visible, /href="\/plan\/new\/[^"]*"[^>]*>이 대회로 플랜 만들기</, `${race.id}: 플랜 링크 주소`);
+    assert.equal(visible.includes('class="rd-hero-warn"'), Boolean(race.organizerCheck), `${race.id}: 주최 측 확인 줄`);
     assert.ok(visible.includes(`href="${amp(race.officialUrl)}"`), `${race.id}: 공식 사이트`);
     // 산호색 주 버튼은 머리에 하나(휴대폰은 같은 버튼이 아래에 붙고 머리 것은 숨는다).
     assert.equal(count(visible, "rd-cta--hero"), 1, `${race.id}: 머리 주 버튼`);

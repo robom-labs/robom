@@ -1,6 +1,7 @@
 "use client";
 // 대회 목록에서 고른 대회의 미리 보기(LAYOUT_MAP §6 오른쪽 상세 칸). PC는 화면에 붙어 따라오는 오른쪽 칸, 태블릿·폰은 아래에서 올라오는 시트.
-// 페이지를 옮기지 않는다. 주 버튼(산호색)은 이 칸에만 하나: 접수 전 "접수 열리면 알림" · 접수 중 "공식 사이트에서 접수" · 끝남 "다음 대회 알림".
+// 주 버튼(산호색)은 이 칸에만 하나: 접수 전 "접수 열리면 알림" · 접수 중 "공식 사이트에서 접수" · 끝남 "다음 대회 알림".
+// §53: 대회 이름 = 상세 화면 링크, 출발 장소 지도는 크게(PC 260px, 시·군·구 가까이).
 import { useEffect, useRef } from "react";
 import { IconBell, IconCheck, IconChevronRight, IconClose, IconExternal, IconPin } from "@/components/icons";
 import { StartForecast } from "@/components/race-detail/forecast";
@@ -32,15 +33,15 @@ function Body({ race, today, idp, alertOn, onAlert, mine, onMine, onClose, showM
         {left != null && left >= 0 && <span className="rp-dd num">{left === 0 ? "D-DAY" : `D-${left}`}</span>}
         <button type="button" className="rp-close" onClick={onClose} aria-label="고른 대회 닫기" title="닫기"><IconClose size={20} /></button>
       </div>
-      <h2 id={`${idp}-title`} className="rp-name">{race.name}</h2>
+      <h2 id={`${idp}-title`} className="rp-name"><A href={`/races/${race.id}/`}>{race.name}<IconChevronRight size={18} /></A></h2>
       <p className="rp-when">{race.date ? `${formatDay(race.date)}${race.startTime ? ` ${race.startTime} 출발` : ""}` : "날짜 공개 전"}</p>
       <StartForecast race={{ date: race.date, startTime: race.startTime, lat: race.lat, lng: race.lng, sido: race.sido, city: race.city }} className="rp-fc" />
       {showMap && (
         <div className="rp-map">
-          <WebMap pins={[{ id: race.id, lat: race.lat, lng: race.lng, label: `${race.sido} ${race.city ?? ""}`.trim() }]} selectedId={race.id} focus={{ lat: race.lat, lng: race.lng, zoom: 10 }} sido={race.sido} names={false} label={`출발 장소 ${race.sido} ${race.city ?? ""} 지도`} />
+          <WebMap pins={[{ id: race.id, lat: race.lat, lng: race.lng, label: `${race.sido} ${race.city ?? ""}`.trim() }]} selectedId={race.id} focus={{ lat: race.lat, lng: race.lng, zoom: 11 }} sido={race.sido} names={false} label={`출발 장소 ${race.sido} ${race.city ?? ""} 지도`} />
         </div>
       )}
-      <p className="rp-where"><IconPin size={15} /><span><b>{race.venue ?? "출발 장소 공개 전"}</b><small>{race.sido}{race.city ? ` ${race.city}` : ""}</small>{showMap && <small>핀 = 시·군·구 자리</small>}</span><A className="rp-naver" href={naverSearch(race)}>네이버 지도</A></p>
+      <p className="rp-where"><IconPin size={15} /><span><b>{race.venue ?? "출발 장소 공개 전"}</b><small>{race.sido}{race.city ? ` ${race.city}` : ""}</small></span><A className="rp-naver" href={naverSearch(race)}>네이버 지도</A></p>
       <dl className="rp-dl">
         <div>
           <dt>종목 · 참가비</dt>
@@ -62,7 +63,6 @@ function Body({ race, today, idp, alertOn, onAlert, mine, onMine, onClose, showM
           <A className={buttonClass({ variant: "secondary", size: "sm" })} href={`/races/${race.id}/`}>상세 보기<IconChevronRight size={15} /></A>
         </div>
       </div>
-      <p className="rp-note">공식 사이트 기준 · 신청 전 다시 확인</p>
     </>
   );
 }

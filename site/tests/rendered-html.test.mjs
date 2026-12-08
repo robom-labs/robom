@@ -467,12 +467,16 @@ test("대회 자료와 대회 쪽은 공식 출처가 있는 진짜 대회만 �
 
   const list = await (await render("/races/")).text();
   assert.match(visibleHtml(list), /<h1[^>]*>대회<\/h1>/);
-  assert.match(visibleHtml(list), /자료 기준일/);
-  // 24판: 달력이 먼저(날마다 대회 수), 거르기 4가지, 상태 배지 5가지 + 공식 사이트 확인, 날짜 공개 전 대회 링크.
+  // §53(12/8 밤): 작은 글씨(자료 기준일)·요일 나누기·"거르기" 말을 뺐다. 고르기는 한 줄(지역 select · 종목 · 접수 중만),
+  // 달력이 먼저(칸 안에 대회 이름), 상태 색 설명, 날짜 발표 전 대회는 맨 아래 접은 목록.
+  assert.doesNotMatch(visibleHtml(list), /자료 기준일|거르기|모든 요일/);
   assert.match(visibleHtml(list), /class="rc-cal-grid"/);
-  for (const label of ["지역", "종목", "요일", "접수"]) assert.match(visibleHtml(list), new RegExp(`role="group" aria-label="${label}"`), `거르기 ${label}`);
-  for (const label of ["접수 전", "접수 중", "마감 임박", "마감", "끝남", "공식 사이트 확인"]) assert.match(visibleHtml(list), new RegExp(`class="rc-badge" data-k="[a-z]+">${label}<`), `배지 ${label}`);
-  assert.match(visibleHtml(list), /날짜 공개 전 대회/);
+  assert.match(visibleHtml(list), /<select[^>]*aria-label="지역 고르기"/);
+  assert.match(visibleHtml(list), /role="group" aria-label="대회 고르기"/);
+  assert.match(visibleHtml(list), /class="rc-openonly" aria-pressed="false">.*?접수 중만/);
+  assert.match(visibleHtml(list), /class="rc-cal-name"/);
+  for (const label of ["접수 중", "마감 임박", "접수 전·확인 필요", "마감·끝"]) assert.match(list, new RegExp(`class="rc-lgd" data-k="[a-z]+">${label}<`), `색 설명 ${label}`);
+  assert.match(visibleHtml(list), /날짜 발표 전 대회/);
 
   // 미리 보기 속 피리의 내 대회는 진짜 대회 자료와 맞는다(제15회 안중근 평화 마라톤 하프, 3/7 08:00, 여의도한강공원 물빛광장).
   const runner = await readFile(new URL("../data/preview-runner.ts", import.meta.url), "utf8");
@@ -497,7 +501,7 @@ test("대회 자료와 대회 쪽은 공식 출처가 있는 진짜 대회만 �
     const visible = visibleHtml(html);
     assert.ok(visible.includes(`href="${race.officialUrl.replaceAll("&", "&amp;")}"`), `${race.id}: 공식 사이트 링크`);
     assert.match(visible, /aria-label="현재 위치"/, `${race.id}: 돌아가는 길`);
-    assert.match(visible, /확인한 곳/, race.id);
+    assert.doesNotMatch(visible, /확인한 곳/, race.id);
     const nodes = jsonLdNodes(html);
     assert.equal(nodes.filter((node) => node["@type"] === "BreadcrumbList").length, 1, race.id);
     const events = nodes.filter((node) => node["@type"] === "SportsEvent");
