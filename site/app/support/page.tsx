@@ -1,5 +1,5 @@
 // 예전부터 있던 지원 주소(/support). 로봄 문의 창구를 안내한다.
-// 예전 패밀리 앱(야외봄·청약봄·자격증봄) 안내는 12/8 피리님 결정으로 뺐다. 그 앱들의 설치·방침 주소(/get/<id>/, /privacy/<id>/)는 Play 등록 정보 때문에 살아 있다.
+// 예전 패밀리 앱(야외봄·청약봄·자격증봄) 안내는 12/8 피리님 결정으로 뺐다. 그 앱들의 설치 안내(/get/<id>/)도 지웠고, 방침 주소(/privacy/<id>/)만 Play 등록 정보 때문에 검색 제외로 살아 있다.
 import { BreadcrumbLd } from "@/components/seo/JsonLd";
 import type { Metadata } from "next";
 import { IconArrowRight, IconMail } from "@/components/icons";

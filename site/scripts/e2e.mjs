@@ -9,7 +9,8 @@ import { fileURLToPath } from "node:url";
 import { chromium, webkit } from "playwright";
 import { checkRaceDetail } from "./e2e-race-detail.mjs";
 import { startStaticServer } from "./serve-static.mjs";
-import { legacyHiddenRoutes, legacyRoutes, oldAppRoutes, placeRoutes, previewRoutes, publicRoutes } from "./site-routes.mjs";
+import { legacyHiddenRoutes, legacyRoutes, oldAppIds, oldAppRoutes, placeRoutes, previewRoutes, publicRoutes } from "./site-routes.mjs";
+import { readRegistry, siteApps } from "../../ops/scripts/lib/registry.mjs";
 import { pinPreviewDay } from "./e2e-preview-day.mjs";
 
 const browserName = process.env.BROWSER === "webkit" ? "webkit" : "chromium";
@@ -19,11 +20,12 @@ const externalBase = process.env.BASE_URL;
 const port = Number(process.env.E2E_PORT ?? 4193);
 const baseUrl = (externalBase || `http://127.0.0.1:${port}`).replace(/\/$/, "");
 const axeSource = await readFile(new URL("../node_modules/axe-core/axe.min.js", import.meta.url), "utf8");
-const familyApps = JSON.parse(await readFile(new URL("../public/family/apps.json", import.meta.url), "utf8")).apps;
-const liveApps = familyApps.filter((app) => app.googlePlayStatus === "live");
-const preparingApps = familyApps.filter((app) => app.googlePlayStatus !== "live");
-const outbomApp = familyApps.find((app) => app.id === "outbom");
-assert.ok(outbomApp, "outbom registry metadata missing");
+// 사이트가 설치 안내를 싣는 앱은 로봄(러닝봄) 하나다(ops/scripts/lib/registry.mjs 의 SITE_APP_IDS).
+const installApps = siteApps(await readRegistry()).map((app) => ({ id: app.id, googlePlayStatus: app.google_play_status, googlePlayUrl: app.google_play_url }));
+const liveApps = installApps.filter((app) => app.googlePlayStatus === "live");
+const preparingApps = installApps.filter((app) => app.googlePlayStatus !== "live");
+const robomApp = installApps.find((app) => app.id === "runningbom");
+assert.ok(robomApp, "runningbom registry metadata missing");
 const races = JSON.parse(await readFile(new URL("../data/races.json", import.meta.url), "utf8")).races;
 const viewports = [
   [320, 568], [360, 800], [375, 667], [390, 844], [412, 915], [430, 932], [768, 1024], [1024, 768], [1280, 800], [1440, 1000], [1920, 1080],
@@ -121,7 +123,7 @@ try {
     assert.ok(await page.evaluate(() => { const y = (sel) => document.querySelector(sel).getBoundingClientRect().top; return y("#races-title") < y("#features-title"); }), `${width}: 대회가 기능 위`);
     assert.equal(await page.locator(".ld-races .rcard").count(), 6, `${width}: 다가오는 대회 6개`);
     assert.equal(await page.locator(".ld-feature").count(), 5, `${width}: 기능 5가지`);
-    assert.equal(await page.locator('a[href*="/get/outbom"], a[href*="/get/homebom"], a[href*="/get/certbom"]').count(), 0, `${width}: 첫 화면에 다른 앱 링크 없음`);
+    assert.equal(await page.locator(oldAppIds.flatMap((id) => [`a[href*="/get/${id}"]`, `a[href*="/privacy/${id}"]`]).join(", ")).count(), 0, `${width}: 첫 화면에 다른 앱 링크 없음`);
     // 화면 크기별 탐색 구조: 넓으면 윗줄 메뉴 5개, 좁으면 48px 메뉴 버튼.
     if (width >= 1024) {
       const links = page.locator(".pub-links a");
@@ -259,16 +261,16 @@ try {
       if (width === 390) await axe(page, `${path} 390`);
     }
 
-    // ── 예전 설치 안내(/get/outbom): registry의 실제 출시 상태와 공식 설치 주소를 따른다 ──
-    await open(page, "/get/outbom/");
+    // ── 로봄 앱 설치 안내(/get/runningbom): registry의 실제 출시 상태와 공식 설치 주소를 따른다 ──
+    await open(page, "/get/runningbom/");
     assert.equal(await page.locator(".qr-card img").isVisible(), true, `${width}: QR 표시`);
     const installBody = await page.locator("body").innerText();
-    assert.ok(installBody.includes("robom.kr/get/outbom"), `${width}: 설치 페이지 공식 주소`);
-    if (outbomApp.googlePlayStatus === "live") {
+    assert.ok(installBody.includes("robom.kr/get/runningbom"), `${width}: 설치 페이지 공식 주소`);
+    if (robomApp.googlePlayStatus === "live") {
       assert.ok(installBody.includes("정식 출시"), `${width}: 설치 페이지 출시 안내`);
       const storeAction = page.locator(".store-action");
       assert.equal(await storeAction.count(), 1, `${width}: 스토어 버튼`);
-      assert.equal(await storeAction.getAttribute("href"), outbomApp.googlePlayUrl, `${width}: 스토어 주소`);
+      assert.equal(await storeAction.getAttribute("href"), robomApp.googlePlayUrl, `${width}: 스토어 주소`);
       assert.equal(await page.locator('a:has-text("로봄 홈으로")').count(), 0, `${width}: 출시 앱 홈 링크 없음`);
     } else {
       assert.ok(installBody.includes("출시 준비 중"), `${width}: 설치 페이지 준비 중 안내`);
@@ -279,7 +281,7 @@ try {
     assert.equal(await page.locator(".manual-install-guide").count(), 0, `${width}: 수동 설치 안내 없음`);
     assert.equal(await noOverflow(page), true, `${width}: 설치 페이지 가로 스크롤`);
     if (width === 390) await axe(page, "설치 390");
-    await page.screenshot({ path: resolve(outputDir, `install-outbom-${width}x${height}.png`), fullPage: true });
+    await page.screenshot({ path: resolve(outputDir, `install-runningbom-${width}x${height}.png`), fullPage: true });
 
     assert.deepEqual(errors, [], `${width}: console errors`);
     results.push({ width, height, storeButtonY: Math.round(storeBox.y), ...homeVitals });
@@ -449,8 +451,18 @@ try {
     for (const path of [...legacyRoutes, ...oldAppRoutes, ...legacyHiddenRoutes].map((item) => (item.endsWith("/") ? item : `${item}/`))) {
       const response = await context.request.get(`${baseUrl}${path}`);
       assert.equal(response.status(), 200, `예전 주소 ${path}`);
-      assert.match(await response.text(), /<h1/, `예전 주소 ${path} 본문`);
+      const body = await response.text();
+      assert.match(body, /<h1/, `예전 주소 ${path} 본문`);
+      // 예전 패밀리 앱의 개인정보 처리방침은 Play 정책 때문에 열려 있되 검색에서는 뺀다.
+      if (oldAppRoutes.includes(path)) assert.match(body, /<meta name="robots" content="noindex/, `예전 앱 방침 ${path} noindex`);
     }
+    // 예전 패밀리 앱의 설치 안내·QR·아이콘·워드마크와 /family/ 자료는 12/8 정리로 지웠다(404).
+    for (const id of oldAppIds) {
+      for (const path of [`/get/${id}/`, `/install/qr/${id}.svg`, `/install/qr/${id}.png`, `/icons/${id}.svg`, `/brand/bom-${id}.svg`]) {
+        assert.equal((await context.request.get(`${baseUrl}${path}`)).status(), 404, `지운 주소 ${path}`);
+      }
+    }
+    for (const path of ["/family/apps.json", "/family/icons.svg"]) assert.equal((await context.request.get(`${baseUrl}${path}`)).status(), 404, `지운 주소 ${path}`);
     const appAds = await context.request.get(`${baseUrl}/app-ads.txt`);
     assert.equal(appAds.status(), 200, "app-ads.txt");
     assert.equal((await appAds.text()).trim(), (await readFile(new URL("../public/app-ads.txt", import.meta.url), "utf8")).trim(), "app-ads.txt 내용");

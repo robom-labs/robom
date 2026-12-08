@@ -157,17 +157,19 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: robom.kr 운영 도메인·TLS·앱별 설치 상태 게이트
+      - name: robom.kr 운영 도메인·TLS·로봄 앱 설치 상태 게이트
         shell: bash
         env:
           ROBOM_LOGIN_OFF: ${{ vars.ROBOM_LOGIN_OFF }}
         run: |
           set -u
           BASE="https://robom.kr/"
-          EXPECTED_IDS="$(node -e 'const fs=require("fs"); process.stdout.write([...fs.readFileSync("ops/registry/apps.yml", "utf8").matchAll(/^  - id: ([a-z0-9-]+)$/gm)].map(([, id]) => id).join(" "))')"
+          # 사이트가 설치 안내(/get/<id>/)를 싣는 앱은 로봄(러닝봄) 하나다(SITE_APP_IDS). 예전 패밀리 앱은 registry 에만 남는다.
+          SITE_IDS="$(node --input-type=module -e 'import { readFile } from "node:fs/promises"; import { parseRegistry, siteApps } from "./ops/scripts/lib/registry.mjs"; const apps=siteApps(parseRegistry(await readFile("ops/registry/apps.yml", "utf8"))); process.stdout.write(apps.map((app) => app.id).join(" "))')"
+          OLD_IDS="$(node --input-type=module -e 'import { readFile } from "node:fs/promises"; import { parseRegistry, SITE_APP_IDS } from "./ops/scripts/lib/registry.mjs"; const apps=parseRegistry(await readFile("ops/registry/apps.yml", "utf8")); process.stdout.write(apps.filter((app) => !SITE_APP_IDS.includes(app.id)).map((app) => app.id).join(" "))')"
           LIVE_IDS="$(node --input-type=module -e 'import { readFile } from "node:fs/promises"; import { parseRegistry } from "./ops/scripts/lib/registry.mjs"; const apps=parseRegistry(await readFile("ops/registry/apps.yml", "utf8")); process.stdout.write(apps.filter((app) => app.google_play_status === "live").map((app) => app.id).join(" "))')"
-          EXPECTED_COUNT="$(wc -w <<<"${EXPECTED_IDS}" | tr -d ' ')"
-          test "${EXPECTED_COUNT}" -eq 4
+          test "${SITE_IDS}" = "runningbom"
+          test "$(wc -w <<<"${OLD_IDS}" | tr -d ' ')" -eq 3
 
           FIRST_RACE_ID="$(node -e 'const fs=require("fs"); process.stdout.write(JSON.parse(fs.readFileSync("site/data/races.json", "utf8")).races[0].id)')"
           APP_ADS_EXPECTED="$(tr -d '\r\n' < site/public/app-ads.txt)"
@@ -228,10 +230,11 @@ jobs:
             grep -q "<loc>https://robom.kr/races/</loc>" <<<"${SITEMAP}" || ok=false
             grep -q "<loc>https://robom.kr/races/${FIRST_RACE_ID}/</loc>" <<<"${SITEMAP}" || ok=false
 
-            # 고객 지원에는 다른 앱 안내가 없고, 앱별 설치·방침 주소는 Play 등록 정보 때문에 200 으로 열린다(로봄 것만 검색에 올림).
+            # 고객 지원에는 다른 앱 안내가 없다.
             grep -q "고객 지원" <<<"${SUPPORT_HTML}" || ok=false
             grep -Eq "야외봄|청약봄|자격증봄|다른 앱 안내" <<<"${SUPPORT_HTML}" && ok=false
-            for id in ${EXPECTED_IDS}; do
+            # 로봄(러닝봄) 앱 설치 안내·QR·방침은 열리고 검색에 올린다.
+            for id in ${SITE_IDS}; do
               INSTALL="$(curl -fsS --max-time 25 "${BASE}get/${id}/" || true)"
               QR="$(curl -fsS --max-time 25 "${BASE}install/qr/${id}.svg" || true)"
               PRIVACY_HTML="$(curl -fsS --max-time 25 "${BASE}privacy/${id}/" || true)"
@@ -246,15 +249,23 @@ jobs:
               fi
               grep -q "robom.kr/get/${id}" <<<"${INSTALL}" || ok=false
               grep -q "<svg" <<<"${QR}" || ok=false
-              if test "${id}" = "runningbom"; then
-                grep -q 'name="robots" content="noindex' <<<"${INSTALL}" && ok=false
-                grep -q "<loc>https://robom.kr/get/${id}/</loc>" <<<"${SITEMAP}" || ok=false
-              else
-                grep -q 'name="robots" content="noindex' <<<"${INSTALL}" || ok=false
-                grep -q 'name="robots" content="noindex' <<<"${PRIVACY_HTML}" || ok=false
-                grep -q "robom.kr/get/${id}/\?</loc>" <<<"${SITEMAP}" && ok=false
-              fi
+              grep -q 'name="robots" content="noindex' <<<"${INSTALL}" && ok=false
+              grep -q "<loc>https://robom.kr/get/${id}/</loc>" <<<"${SITEMAP}" || ok=false
             done
+            # 예전 패밀리 앱(12/8 정리): 설치 안내·QR·아이콘은 없고(404), Play 정책 때문에 개인정보 처리방침만 열리되 검색 제외다.
+            for id in ${OLD_IDS}; do
+              for path in "get/${id}/" "install/qr/${id}.svg" "icons/${id}.svg"; do
+                GONE_STATUS="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 25 "${BASE}${path}" || true)"
+                test "${GONE_STATUS}" = "404" || ok=false
+              done
+              PRIVACY_HTML="$(curl -fsS --max-time 25 "${BASE}privacy/${id}/" || true)"
+              test -n "${PRIVACY_HTML}" || ok=false
+              grep -q 'name="robots" content="noindex' <<<"${PRIVACY_HTML}" || ok=false
+              grep -q "robom.kr/get/${id}/\?</loc>" <<<"${SITEMAP}" && ok=false
+              grep -q "robom.kr/privacy/${id}/\?</loc>" <<<"${SITEMAP}" && ok=false
+            done
+            FAMILY_STATUS="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 25 "${BASE}family/apps.json" || true)"
+            test "${FAMILY_STATUS}" = "404" || ok=false
 
             if ${ok}; then
               exit 0

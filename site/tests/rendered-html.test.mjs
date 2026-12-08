@@ -1,8 +1,8 @@
 // 로봄(러닝 코치) 사이트의 렌더 결과·대회/장소 자료·검색 메타데이터와, 예전부터 있던 설치·정책 주소의 계약을 검증한다.
 import assert from "node:assert/strict";
-import { access, readFile } from "node:fs/promises";
+import { access, readdir, readFile } from "node:fs/promises";
 import test from "node:test";
-import { parseRegistry } from "../../ops/scripts/lib/registry.mjs";
+import { parseRegistry, siteApps } from "../../ops/scripts/lib/registry.mjs";
 import { collectionRoutes, legacyHiddenRoutes, legacyRoutes, movedPlaceRoutes, oldAppIds, oldAppRoutes, placeDetailRoutes, placeRoutes, raceDistanceRoutes, raceMonthRoutes, raceRegionRoutes, toolRoutes, prerenderRoutes, previewRoutes, publicRoutes, raceRoutes, sidoSlugs, sitemapRoutes } from "../scripts/site-routes.mjs";
 
 const ACTIVE_IDS = ["outbom", "homebom", "runningbom", "certbom"];
@@ -130,13 +130,14 @@ test("미리보기(/apps) 경로는 완전히 제거되어 404다", async () => 
   for (const href of ['href="/"', 'href="/races/"', 'href="/places/"']) assert.ok(missingHtml.includes(href), `404 ${href}`);
 });
 
-test("설치 안내 페이지는 앱별 실제 스토어 상태를 제공한다", async () => {
-  for (const { id, name, google_play_status: googlePlayStatus, google_play_url: googlePlayUrl } of await registryApps()) {
+test("설치 안내는 로봄(러닝봄) 앱 하나뿐이며 실제 스토어 상태를 따르고, 예전 패밀리 앱 설치 안내는 없다(404)", async () => {
+  const installApps = siteApps(await registryApps());
+  assert.deepEqual(installApps.map(({ id }) => id), ["runningbom"]);
+  for (const { id, google_play_status: googlePlayStatus, google_play_url: googlePlayUrl } of installApps) {
     const installResponse = await render(`/get/${id}`);
     assert.equal(installResponse.status, 200, `get/${id}`);
     const html = await installResponse.text();
-    if (id === "runningbom") assert.match(html, /<title>로봄\(러닝봄\) 앱 받기 · 마라톤 대회·러닝 코스 \| 로봄<\/title>/);
-    else assert.match(html, new RegExp(`<title>${name} (?:Google Play 설치|출시 안내) \\| 로봄<\\/title>`));
+    assert.match(html, /<title>로봄\(러닝봄\) 앱 받기 · 마라톤 대회·러닝 코스 \| 로봄<\/title>/);
     assert.match(html, new RegExp(`robom\\.kr/get/${id}`));
     assert.match(html, new RegExp(`/install/qr/${id}\\.svg`));
     if (googlePlayStatus === "live") {
@@ -164,13 +165,14 @@ test("설치 안내 페이지는 앱별 실제 스토어 상태를 제공한다"
       assert.doesNotMatch(JSON.stringify(nodes), /operatingSystem|installUrl/);
     }
     assert.doesNotMatch(JSON.stringify(nodes), /"offers"|aggregateRating|review|FAQPage/);
-    // 예전 패밀리 앱 설치 쪽은 Play·QR 때문에 열리지만 검색에서는 뺀다. 로봄(러닝봄) 설치 쪽만 검색에 올린다.
-    if (oldAppIds.includes(id)) assert.match(html, /<meta name="robots" content="noindex, nofollow"/, `${id}: noindex`);
-    else assert.doesNotMatch(html, /<meta name="robots" content="noindex/, `${id}: 검색에 올림`);
+    // 로봄(러닝봄) 설치 쪽은 검색에 올린다.
+    assert.doesNotMatch(html, /<meta name="robots" content="noindex/, `${id}: 검색에 올림`);
   }
+  // 예전 패밀리 앱(야외봄·청약봄·자격증봄) 설치 안내는 12/8 정리로 지웠다: 없는 주소(404).
+  for (const id of oldAppIds) assert.equal((await render(`/get/${id}`)).status, 404, `get/${id}`);
 });
 
-test("예전 패밀리 앱은 새 로봄 사이트 화면·구조화 데이터·사이트맵에 나오지 않고, Play 가 가리키는 주소만 검색 제외로 살아 있다", async () => {
+test("예전 패밀리 앱은 새 로봄 사이트 화면·구조화 데이터·사이트맵에 나오지 않고, Play 가 가리키는 개인정보 처리방침 주소만 검색 제외로 살아 있다", async () => {
   assert.deepEqual(oldAppIds, ["outbom", "homebom", "certbom"]);
   const html = await (await render("/support")).text();
   const visible = visibleHtml(html);
@@ -184,7 +186,10 @@ test("예전 패밀리 앱은 새 로봄 사이트 화면·구조화 데이터·
     if (path !== "/privacy") for (const name of ["야외봄", "청약봄", "자격증봄"]) assert.ok(!page.includes(name), `${path}: ${name}`);
     for (const id of oldAppIds) assert.ok(!new RegExp(`href="[^"]*/(?:get|privacy)/${id}`).test(page), `${path}: ${id} 링크`);
   }
-  // Play 등록 정보(privacy_url·stable_install_url)가 가리키는 주소는 200 으로 열리되 noindex 이고 사이트맵·sitemap 목록에 없다.
+  // 남는 것은 개인정보 처리방침 쪽뿐이다. 설치 안내(/get/<id>/)는 만들지도, 사이트맵에 넣지도 않는다.
+  assert.deepEqual(oldAppRoutes, oldAppIds.map((id) => `/privacy/${id}/`));
+  for (const id of oldAppIds) assert.ok(!prerenderRoutes.includes(`/get/${id}/`) && !sitemapRoutes.includes(`/get/${id}/`), `get/${id} 없음`);
+  // Play 등록 정보(privacy_url)가 가리키는 방침 주소는 200 으로 열리되 noindex 이고 사이트맵·sitemap 목록에 없다.
   for (const path of oldAppRoutes) {
     const response = await render(path);
     assert.equal(response.status, 200, path);
@@ -619,29 +624,31 @@ test("지원·정책·라이선스 경로를 유지한다", async () => {
   assert.doesNotMatch(authScrubber, /URLSearchParams|get\(["']code/);
 });
 
-test("registry와 생성된 홈페이지 앱 메타데이터가 완전히 일치한다", async () => {
-  const [registrySource, generatedSource, publicData] = await Promise.all([
+test("registry와 생성된 홈페이지 앱 메타데이터가 일치하고, 사이트에는 로봄(러닝봄) 앱만 싣는다", async () => {
+  const [registrySource, generatedSource] = await Promise.all([
     readFile(new URL("../../ops/registry/apps.yml", import.meta.url), "utf8"),
     readFile(new URL("../app/generated-app-data.ts", import.meta.url), "utf8"),
-    readFile(new URL("../public/family/apps.json", import.meta.url), "utf8"),
   ]);
-  const registry = parseRegistry(registrySource);
-  const publicApps = JSON.parse(publicData).apps;
-  assert.ok(registry.length > 0);
-  assert.equal(publicApps.length, registry.length);
+  const registry = siteApps(parseRegistry(registrySource));
+  const generatedApps = JSON.parse(generatedSource.match(/generatedAppMeta = (\[[\s\S]*\]) as const;/)[1]);
+  assert.deepEqual(registry.map(({ id }) => id), ["runningbom"]);
+  assert.deepEqual(generatedApps.map(({ id }) => id), registry.map(({ id }) => id));
   for (const app of registry) {
-    const generated = publicApps.find((item) => item.id === app.id);
+    const generated = generatedApps.find((item) => item.id === app.id);
     assert.equal(generated.version, app.version);
     assert.equal(generated.webUrl, app.web_url);
     assert.equal(generated.stableInstallUrl, `https://robom.kr/get/${app.id}`);
     assert.equal(generated.googlePlayStatus, app.google_play_status);
     assert.equal(generated.appStoreStatus, app.app_store_status);
-    assert.match(generatedSource, new RegExp(app.version.replaceAll(".", "\\.")));
   }
+  // 예전 패밀리 앱 자료는 사이트 묶음에 들어가지 않는다. 예전 앱용 /family/ 자료(apps.json·icons.svg)도 지웠다.
+  for (const id of oldAppIds) assert.doesNotMatch(generatedSource, new RegExp(id), `generated-app-data: ${id}`);
+  for (const name of ["야외봄", "청약봄", "자격증봄"]) assert.doesNotMatch(generatedSource, new RegExp(name), `generated-app-data: ${name}`);
+  for (const path of ["../public/family/apps.json", "../public/family/icons.svg"]) await assert.rejects(access(new URL(path, import.meta.url)), path);
 });
 
 test("QR·글꼴·아이콘 자산과 모바일 접근성 계약이 존재하며 PWA 설치는 꺼져 있다", async () => {
-  const apps = await registryApps();
+  const apps = siteApps(await registryApps());
   const cssFiles = ["tokens", "base", "ui", "shell", "public"];
   const [packageJson, versionSource, serviceWorker, layoutSource, cleanupSource, favicon48, favicon96, faviconIco, fontsCss, globals, ...cssParts] = await Promise.all([
     readFile(new URL("../package.json", import.meta.url), "utf8"),
@@ -658,12 +665,19 @@ test("QR·글꼴·아이콘 자산과 모바일 접근성 계약이 존재하며
   ]);
   const css = cssParts.join("\n");
   await Promise.all([
-    "../public/og-v2.png", "../public/icons/robom-192.png", "../public/icons/robom-512.png", "../public/family/icons.svg",
-    "../public/brand/bom-outbom.svg", "../public/brand/bom-homebom.svg", "../public/brand/bom-runningbom.svg",
-    "../public/brand/bom-certbom.svg", "../public/fonts/LICENSE.txt",
+    "../public/og-v2.png", "../public/icons/robom-192.png", "../public/icons/robom-512.png", "../public/icons/runningbom.svg",
+    "../public/brand/bom-runningbom.svg", "../public/fonts/LICENSE.txt",
     "../public/fonts/barlow/barlow-condensed-600-italic.woff2", "../public/fonts/barlow/barlow-condensed-700-italic.woff2",
     ...apps.flatMap(({ id }) => [`../public/install/qr/${id}.svg`, `../public/install/qr/${id}.png`]),
   ].map((path) => access(new URL(path, import.meta.url))));
+  // 예전 패밀리 앱(야외봄·청약봄·자격증봄)의 아이콘·워드마크·설치 QR 은 지웠고, QR 목록에는 로봄(러닝봄) 것만 있다.
+  for (const id of oldAppIds) {
+    for (const path of [`../public/icons/${id}.svg`, `../public/brand/bom-${id}.svg`, `../public/install/qr/${id}.svg`, `../public/install/qr/${id}.png`]) {
+      await assert.rejects(access(new URL(path, import.meta.url)), path);
+    }
+  }
+  const qrManifest = JSON.parse(await readFile(new URL("../public/install/qr/manifest.json", import.meta.url), "utf8"));
+  assert.deepEqual(qrManifest.apps, [{ id: "runningbom", destination: "https://robom.kr/get/runningbom" }]);
   for (const name of cssFiles) assert.match(globals, new RegExp(`styles/${name}\\.css`), `globals.css → ${name}.css`);
   // 터치 영역·안전 영역·움직임 줄이기·초점 고리.
   assert.match(css, /min-height:\s*48px/);
@@ -702,9 +716,9 @@ test("QR·글꼴·아이콘 자산과 모바일 접근성 계약이 존재하며
 test("Pages 프리렌더에는 새 사이트 쪽·대회·장소·설치·정책이 포함되고 미리보기(/apps) 경로는 없다", async () => {
   const script = await readFile(new URL("../scripts/prerender-static.mjs", import.meta.url), "utf8");
   const routesSource = await readFile(new URL("../scripts/site-routes.mjs", import.meta.url), "utf8");
-  assert.match(routesSource, /public\/family\/apps\.json/);
-  assert.match(routesSource, /oldAppIds\.map\(\(id\) => `\/get\/\$\{id\}\/`\)/);
-  for (const id of oldAppIds) assert.ok(oldAppRoutes.includes(`/get/${id}/`) && oldAppRoutes.includes(`/privacy/${id}/`), `예전 앱 주소 ${id}`);
+  assert.doesNotMatch(routesSource, /public\/family\/apps\.json/);
+  assert.doesNotMatch(routesSource, /oldAppIds\.map\(\(id\) => `\/get\//);
+  for (const id of oldAppIds) assert.ok(oldAppRoutes.includes(`/privacy/${id}/`) && !prerenderRoutes.includes(`/get/${id}/`), `예전 앱 주소 ${id}`);
   assert.doesNotMatch(`${script}${routesSource}`, /\/apps\/\$\{id\}/);
   assert.match(script, /prerenderRoutes/);
   // 모든 공개·미리 보기·예전 주소가 프리렌더 목록에 있다.
@@ -783,4 +797,14 @@ test("대회 지난 5년 같은 날 날씨: 기상청 자료, 대회 id 와 맞�
     }
   }
   for (const race of races) if (!race.date && !race.prevDate) assert.equal(doc.races[race.id], undefined, `${race.id}: 날짜가 없으면 날씨 없음`);
+});
+
+test("브라우저로 가는 빌드 결과(dist/client)에는 예전 패밀리 앱 이름·자료가 없다", async () => {
+  const clientDir = new URL("../dist/client/", import.meta.url);
+  const files = (await readdir(clientDir, { recursive: true })).filter((name) => /\.(?:js|mjs|css|html|json|svg|txt|xml)$/.test(name));
+  assert.ok(files.some((name) => name.endsWith(".js")), "빌드된 JS 가 있다");
+  const forbidden = /야외봄|청약봄|자격증봄|outbom|homebom|certbom/;
+  // 남겨 둔 예전 앱 개인정보 처리방침 쪽(/privacy/<id>/)은 라우터 경로 표에 주소 조각("privacy","outbom")으로만 나온다. 그것 하나만 빼고 본다.
+  const keptPrivacyRoute = /[`"']privacy[`"'],\s*[`"'](?:outbom|homebom|certbom)[`"']/g;
+  for (const name of files) assert.doesNotMatch((await readFile(new URL(name, clientDir), "utf8")).replace(keptPrivacyRoute, ""), forbidden, name);
 });

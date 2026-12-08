@@ -7,12 +7,11 @@ import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { raceFeedXml } from "./race-feed.mjs";
-import { familyAppIds, prerenderRoutes } from "./site-routes.mjs";
+import { prerenderRoutes } from "./site-routes.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const staticDir = resolve(root, "dist", "static");
-const appIds = familyAppIds; // public/family/apps.json 의 앱 목록
-const routes = prerenderRoutes; // appIds.map((id) => `/get/${id}`) 를 포함한 전체 목록(scripts/site-routes.mjs)
+const routes = prerenderRoutes; // 로봄 앱 설치 안내(/get/runningbom/)를 포함한 전체 목록(scripts/site-routes.mjs)
 
 const workerUrl = new URL("../dist/server/index.js", import.meta.url);
 workerUrl.searchParams.set("prerender", `${process.pid}-${Date.now()}`);
@@ -90,4 +89,4 @@ await writeFile(resolve(staticDir, "sw.js"), selfDestroyingSw);
 // robom.kr 커스텀 도메인을 GitHub Pages에 연결한다.
 await writeFile(resolve(staticDir, "CNAME"), "robom.kr\n");
 
-console.log(`prerendered ${routes.length} static routes (+404, 앱 ${appIds.length}개 설치 안내 포함) → ${staticDir}`);
+console.log(`prerendered ${routes.length} static routes (+404) → ${staticDir}`);
