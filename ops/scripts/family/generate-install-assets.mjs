@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { readRegistry } from "../lib/registry.mjs";
+import { readRegistry, siteApps } from "../lib/registry.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const require = createRequire(resolve(root, "site/package.json"));
@@ -11,7 +11,8 @@ const QRCode = require("qrcode");
 const jsQR = require("jsqr");
 const { PNG } = require("pngjs");
 const checkOnly = process.argv.includes("--check");
-const apps = await readRegistry(new URL("../../../ops/registry/apps.yml", import.meta.url));
+// 설치 QR 은 robom.kr 이 설치 안내(/get/<id>/)를 싣는 앱만 만든다.
+const apps = siteApps(await readRegistry(new URL("../../../ops/registry/apps.yml", import.meta.url)));
 const outputDir = resolve(root, "site/public/install/qr");
 const outputs = new Map();
 

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { PublicLayout, type PublicNavKey } from "@/components/shell";
 import type { FamilyApp } from "./app-data";
 
-/** 다른 앱(야외봄·청약봄·러닝봄·자격증봄)의 글자 표식. 로봄 워드마크는 components/brand/Wordmark 를 쓴다. */
+/** 설치 안내 쪽(/get/runningbom/)의 앱 글자 표식. 로봄 워드마크는 components/brand/Wordmark 를 쓴다. */
 export function Wordmark({ app }: { app: FamilyApp }) {
   return (
     // 화면 읽기에는 앱 이름 하나(role=img + aria-label). 1px 화면 읽기 전용 글을 겹쳐 두지 않는다(글자 맞춤 검사에서 겹침).

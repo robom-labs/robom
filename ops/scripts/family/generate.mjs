@@ -2,7 +2,7 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
-import { readRegistry, validateRegistryShape } from "../lib/registry.mjs";
+import { readRegistry, siteApps, validateRegistryShape } from "../lib/registry.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const checkOnly = process.argv.includes("--check");
@@ -12,10 +12,10 @@ if (errors.length) throw new Error(errors.join("\n"));
 
 const familyVersion = JSON.parse(await readFile(resolve(root, "ops/family/family-version.json"), "utf8"));
 const canonicalBom = await readFile(resolve(root, "ops/family/brand/bom.svg"), "utf8");
-const canonicalIcons = await readFile(resolve(root, "ops/family/brand/icons.svg"), "utf8");
 const outputs = new Map();
 
-const meta = apps.map((app) => ({
+// 사이트 생성물(홈페이지 앱 메타데이터·워드마크)은 robom.kr 이 싣는 앱만 만든다. 예전 앱용 /family/apps.json·/family/icons.svg 는 더 만들지 않는다.
+const meta = siteApps(apps).map((app) => ({
   id: app.id,
   name: app.name,
   englishName: app.english_name,
@@ -48,11 +48,6 @@ outputs.set(
   "site/app/generated-app-data.ts",
   `// DO NOT EDIT. ops/registry/apps.yml에서 생성된 홈페이지 앱 메타데이터다.\nexport const generatedAppMeta = ${JSON.stringify(meta, null, 2)} as const;\n`,
 );
-outputs.set(
-  "site/public/family/apps.json",
-  `${JSON.stringify({ familySpecVersion: familyVersion.familySpecVersion, apps: meta }, null, 2)}\n`,
-);
-outputs.set("site/public/family/icons.svg", canonicalIcons);
 
 const appIds = [
   "# DO NOT EDIT. ops/registry/apps.yml에서 생성되는 스토어 앱 식별자 목록이다.",
@@ -67,7 +62,7 @@ const appIds = [
 ].join("\n");
 outputs.set("ops/family/store/app-ids.yml", appIds);
 
-for (const app of apps) {
+for (const app of siteApps(apps)) {
   const tokens = JSON.parse(await readFile(resolve(root, `ops/family/design/apps/${app.id}.json`), "utf8"));
   outputs.set(
     `site/public/brand/bom-${app.id}.svg`,

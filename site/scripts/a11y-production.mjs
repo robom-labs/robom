@@ -1,4 +1,4 @@
-// 일곱 운영 표면의 WCAG A·AA 위반을 Chromium과 WebKit에서 같은 기준으로 검사한다.
+// 운영 표면(robom.kr·러닝봄 웹)의 WCAG A·AA 위반을 Chromium과 WebKit에서 같은 기준으로 검사한다.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { chromium, webkit } from "playwright";
@@ -6,10 +6,7 @@ import { chromium, webkit } from "playwright";
 const axeSource = await readFile(new URL("../node_modules/axe-core/axe.min.js", import.meta.url), "utf8");
 const defaults = [
   "https://robom.kr/",
-  "https://robom-labs.github.io/outbom/",
-  "https://robom-labs.github.io/homebom/",
   "https://robom-labs.github.io/runningbom/",
-  "https://certbom.vercel.app/",
 ];
 const targets = process.env.A11Y_TARGETS_JSON ? JSON.parse(process.env.A11Y_TARGETS_JSON) : defaults;
 

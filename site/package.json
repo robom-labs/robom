@@ -26,7 +26,6 @@
     "data:place-info": "node scripts/fill-place-info.mjs",
     "data:coverage": "node scripts/data-coverage.mjs",
     "test:a11y:production": "node scripts/a11y-production.mjs",
-    "test:surfaces": "node scripts/family-surfaces.mjs",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
     "audit:prod": "node ../ops/scripts/family/audit-production.mjs"
   },

@@ -1,4 +1,4 @@
-// 생성된 registry 메타데이터와 앱별 고유 문구를 결합해 홈페이지 단일 앱 모델을 제공한다.
+// 생성된 registry 메타데이터와 앱 고유 문구를 결합해 설치 안내(/get/runningbom/)의 앱 모델을 제공한다. 사이트에는 로봄(러닝봄) 앱만 싣는다.
 import { appCopy } from "./app-copy";
 import { generatedAppMeta } from "./generated-app-data";
 
@@ -33,7 +33,7 @@ export type FamilyApp = {
   deployProvider: string;
   lastVerifiedAt: string;
   installPath: `/get/${AppId}`;
-  tone: "out" | "home" | "run" | "cal" | "cert" | "note";
+  tone: "run";
   eyebrow: string;
   heroTitle: string;
   heroBody: string;

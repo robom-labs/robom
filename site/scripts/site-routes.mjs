@@ -4,7 +4,6 @@ import { readFile } from "node:fs/promises";
 const siteRoot = new URL("..", import.meta.url);
 const readJson = async (path) => JSON.parse(await readFile(new URL(path, siteRoot), "utf8"));
 
-export const familyAppIds = (await readJson("public/family/apps.json")).apps.map((app) => app.id);
 export const raceIds = (await readJson("data/races.json")).races.map((race) => race.id);
 // 시·도 주소 이름은 data/regions.ts 의 slug 값을 그대로 읽는다(목록을 두 곳에 적지 않는다).
 const regionsSource = await readFile(new URL("data/regions.ts", siteRoot), "utf8");
@@ -41,10 +40,11 @@ export const previewRoutes = ["/today/", "/log/", "/plan/", "/plan/new/", "/trai
 /** 기록 상세 미리 보기(예시 러너의 최근 기록). data/log.ts 의 detail 값을 그대로 읽는다. 검색에는 올리지 않는다. */
 const logSource = await readFile(new URL("data/log.ts", siteRoot), "utf8");
 export const logRoutes = [...logSource.matchAll(/detail: "([a-z0-9-]+)"/g)].map((match) => `/log/${match[1]}/`);
-/** 로봄(러닝봄) 앱. 나머지 패밀리 앱(야외봄·청약봄·자격증봄)은 예전 사이트의 것이다. */
+/** 로봄(러닝봄) 앱. 사이트가 설치 안내(/get/runningbom/)를 싣는 유일한 앱이다(ops/scripts/lib/registry.mjs 의 SITE_APP_IDS). */
 export const ROBOM_APP_ID = "runningbom";
-/** 예전 패밀리 앱(야외봄·청약봄·자격증봄). 새 로봄 사이트 화면·메뉴·사이트맵·구조화 데이터에는 나오지 않는다(SEO_PLAN 5-8, 피리님 12/8 결정). */
-export const oldAppIds = familyAppIds.filter((id) => id !== ROBOM_APP_ID);
+/** 예전 패밀리 앱(야외봄·청약봄·자격증봄). 12/8 피리님 결정으로 사이트에서 지웠다: 설치 안내(/get/<id>/)·QR·아이콘·/family/ 자료는 없다(404).
+ *  남는 것은 개인정보 처리방침 쪽 하나씩뿐이다(아래 oldAppRoutes). */
+export const oldAppIds = ["outbom", "homebom", "certbom"];
 /** 예전부터 있던 주소 중 로봄 것(스토어 등록 정보·검색엔진이 가리킨다). 사이트맵에 넣는다.
  *  정적 배포(GitHub Pages)는 끝에 / 없는 주소를 / 붙은 주소로 넘기므로(301) 대표 주소·사이트맵도 / 붙은 주소다(SEO_PLAN 2-2 B). */
 export const legacyRoutes = [
@@ -55,12 +55,9 @@ export const legacyRoutes = [
   "/terms/",
   "/licenses/",
 ];
-/** 예전 패밀리 앱의 설치·개인정보 주소. Google Play 등록 정보(registry privacy_url·stable_install_url)와 인쇄된 QR 이 가리키므로
- *  주소는 살려 두되(200), 검색에서는 빼고(noindex) 사이트맵에도 넣지 않는다. */
-export const oldAppRoutes = [
-  ...oldAppIds.map((id) => `/get/${id}/`),
-  ...oldAppIds.map((id) => `/privacy/${id}/`),
-];
+/** 예전 패밀리 앱의 개인정보 처리방침 주소. Google Play 정책상 등록 정보(registry privacy_url)가 가리키는 방침은 열려 있어야 하므로
+ *  주소는 살려 두되(200), 검색에서는 빼고(noindex) 사이트맵에도 넣지 않으며, 사이트 어디에서도 링크하지 않는다. */
+export const oldAppRoutes = oldAppIds.map((id) => `/privacy/${id}/`);
 /** 가입 단계(로그인 뒤 처음 한 번). 검색에 올리지 않고 사이트맵에도 넣지 않는다(R5 §4-1). */
 export const welcomeRoutes = ["/welcome/terms/", "/welcome/profile/", "/welcome/quiz/", "/welcome/app/"];
 /** 운영 화면(숨은 주소 · 운영자만 · 사이트맵 없음). */

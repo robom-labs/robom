@@ -33,6 +33,11 @@ export function parseRegistry(source) {
   return apps;
 }
 
+/** robom.kr 사이트가 싣는 앱(설치 안내 /get/<id>/·QR·워드마크·앱 메타데이터).
+ *  예전 패밀리 앱(야외봄·청약봄·자격증봄)은 registry 에 운영 기록으로만 남고 사이트에는 싣지 않는다(12/8 피리님 결정). */
+export const SITE_APP_IDS = ["runningbom"];
+export const siteApps = (apps) => apps.filter((app) => SITE_APP_IDS.includes(app.id));
+
 export async function readRegistry(url = new URL("../../registry/apps.yml", import.meta.url)) {
   return parseRegistry(await readFile(url, "utf8"));
 }
