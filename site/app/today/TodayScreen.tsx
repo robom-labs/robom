@@ -2,7 +2,7 @@
 // 오늘 화면(24판 PcToday·Main + LAYOUT_MAP §1). 비 한 줄·하늘 히어로·24시간 띠·옷차림·날씨 자세히는 고른 동네의 진짜 예보이고,
 // 오늘 훈련·플랜·요약·곧 받을 것은 예시 러너 피리(미리 보기)다. 비가 오거나 2시간 안에 오면 실내 훈련으로 바뀐다.
 /* eslint-disable @next/next/no-img-element -- 빌드 때 만든 고정 크기 QR SVG 라 이미지 런타임이 필요 없다. */
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { IconCheck, IconChevronLeft, IconChevronRight, IconPhone } from "@/components/icons";
 import { UtilIcon } from "@/components/nav-icons";
 import { WebMap } from "@/components/WebMap";
@@ -391,12 +391,25 @@ function WeekSummary({ monday, dow }: { monday: string; dow: number }) {
 
 // ── R1 옷차림(§18 v24): 고른 시각의 체감·비·밤으로 그림 한 장 + 번호 점 = 옷 이름, 챙길 것, 한마디 ──
 const WHO_KEY = "robom.outfit.who";
+// 여/남 그림 고른 것: 이 브라우저에 기억(저장소를 못 쓰면 이번 방문 동안만).
+let whoMemory: Who | null = null;
+const whoListeners = new Set<() => void>();
+function whoSubscribe(listener: () => void) { whoListeners.add(listener); return () => { whoListeners.delete(listener); }; }
+function whoWrite(next: Who) {
+  whoMemory = next;
+  try { localStorage.setItem(WHO_KEY, next); } catch { /* 기억 못 해도 괜찮음 */ }
+  whoListeners.forEach((listener) => listener());
+}
+function whoRead(): Who {
+  if (whoMemory) return whoMemory;
+  try { const saved = localStorage.getItem(WHO_KEY); if (saved === "w" || saved === "m") return saved; } catch { /* 저장소를 못 쓰면 기본 그림 */ }
+  return "w";
+}
 function Outfit({ view, best, pick, note }: { view: { now: ScoredHour; days: ScoredHour[][] } | null; best: Run | null; pick: number | null; note: string | null }) {
   const [sense, setSense] = useState<Sense>("fit");
   const [at, setAt] = useState<number | null>(null);
-  const [who, setWho] = useState<Who>("w");
-  useEffect(() => { try { const saved = localStorage.getItem(WHO_KEY); if (saved === "w" || saved === "m") setWho(saved); } catch { /* 저장소를 못 쓰면 기본 그림 */ } }, []);
-  const choose = (next: Who) => { setWho(next); try { localStorage.setItem(WHO_KEY, next); } catch { /* 기억 못 해도 괜찮음 */ } };
+  const who = useSyncExternalStore(whoSubscribe, whoRead, () => "w" as Who);
+  const choose = whoWrite;
   const today = view?.days[0] ?? [];
   const times = view ? [view.now.hour, ...(best && best.a > view.now.hour ? [best.a] : []), ...(best ? [Math.min(23, best.b + 1)] : [Math.min(23, view.now.hour + 3)])].filter((hour, index, list) => list.indexOf(hour) === index && today.some((item) => item.hour === hour)).slice(0, 3) : [];
   const chosen = at ?? pick ?? times[1] ?? times[0];
