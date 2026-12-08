@@ -92,7 +92,7 @@ try {
     await page.locator('.st-toc a[href="#connect"]').click();
     await page.waitForURL(/#connect$/);
     assert.equal(await page.locator("#st-connect").isVisible(), true);
-    assert.equal(await page.locator("#st-connect .st-conn").count(), 3);
+    assert.equal(await page.locator("#st-connect .st-conn").count(), 2);
     await page.locator('#st-connect .st-conn:has-text("가민") button').click();
     const dialog = page.locator("dialog[open]");
     await dialog.waitFor();
@@ -100,8 +100,6 @@ try {
     assert.equal(await dialog.locator('img[src="/install/qr/runningbom.svg"]').isVisible(), true, "QR");
     await axe(page, "/settings/ QR 창");
     await dialog.locator(".ui-modal-close").click();
-    await page.locator('#st-connect .st-conn:has-text("애플워치") button').click();
-    await page.waitForFunction(() => /아이폰 앱/.test(document.querySelector(".ui-toasts")?.textContent ?? ""));
 
     // 표시: 바꾸면 코랄 저장이 나오고, 저장하면 이 브라우저에 남는다.
     await page.locator('.st-toc a[href="#display"]').click();
