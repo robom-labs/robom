@@ -1,5 +1,5 @@
 // 대회 상세(LAYOUT_MAP 7 · REVISION §4·§13–14 · R1 §7–8): 공식 사이트로 확인한 사실만 보여 주고, 없는 칸은 "공개 전"이나 다른 정보로 바꾼다.
-// 틀: 빵부스러기 → 머리 카드(상태·날짜·장소·종목·D-day·공식 사이트·주 버튼) → 자료 기준일·출처 → 왼쪽(핵심 6칸·코스·날씨·참가비·페이스·후기) + 오른쪽(접수·알림·가는 길·휴대폰·비슷한 대회).
+// 틀: 빵부스러기 → 머리 카드(상태·날짜·장소·종목·D-day·공식 사이트·주 버튼) → 왼쪽(핵심 6칸·코스·날씨·참가비·페이스·후기) + 오른쪽(접수·알림·가는 길·휴대폰·비슷한 대회).
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { IconExternal, IconInfo, IconPin } from "@/components/icons";
@@ -8,13 +8,13 @@ import { PaceCalculator } from "@/components/race-detail/PaceCalculator";
 import { MyRaceForecast } from "@/components/insights/RaceForecast";
 import { paceDistances } from "@/components/race-detail/pace";
 import { AlertBox, CopyLinkButton, CtaDock, EndedNotice, OfficialLink, RaceBadge, RaceCta, RaceDday, RaceHeroDate, RegTimeline, SimilarRaces, type LiveRace, type SimilarInput } from "@/components/race-detail/live";
-import { CourseSection, FeeSection, KeyFacts, PhoneSection, ReviewSection, SourcesSection, WaySection, WeatherSection, placeOf, startText } from "@/components/race-detail/sections";
+import { CourseSection, FeeSection, KeyFacts, PhoneSection, ReviewSection, WaySection, WeatherSection, placeOf, startText } from "@/components/race-detail/sections";
 import { AppShell } from "@/components/shell";
 import { A, Breadcrumb, DistanceChip, SectionTitle } from "@/components/ui";
 import { courseOf, coursesOf, venueOf } from "@/data/race-detail-courses";
 import { getRace, ORGANIZER_CHECK_NOTE, RACES, RACES_TODAY, registrationState, regText, toRow, type Race } from "@/data/races";
 import { locate, sidoByName } from "@/data/regions";
-import { daysUntil, formatDay, formatFullDay } from "@/lib/dates";
+import { daysUntil, formatFullDay } from "@/lib/dates";
 import { RACE_DISTANCES, RACE_MONTHS, hasDistance, kmLabel, placePath, placesNearRace } from "@/lib/race-collections";
 import { raceTitle } from "@/lib/race-seo";
 import { breadcrumbList, pageMeta } from "@/lib/seo";
@@ -119,11 +119,12 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ slu
       </div>
       <EndedNotice race={live} />
 
-      <section className="rd-hero" aria-labelledby="page-title">
+      <section className="rd-hero" aria-labelledby="page-title" data-render-day={RACES_TODAY}>
         <div className="rd-hero-main">
           <p className="rd-hero-state"><RaceBadge race={live} /></p>
           <p className="rd-hero-org">{placeOf(race)} · <span data-empty={race.organizer ? undefined : ""} title={race.organizer || undefined}>{organizer}</span></p>
           <h1 id="page-title">{race.name}</h1>
+          {race.organizerCheck && <p className="rd-hero-warn"><IconInfo size={15} /><span><b>{ORGANIZER_CHECK_NOTE}</b> · 날짜·종목은 공식 사이트에서 한 번 더 확인해 주세요</span></p>}
           <div className="rd-hero-facts">
             <RaceHeroDate race={live} year={race.year} prevDate={race.prevDate} start={race.startTime ? startText(race.startTime) : null} />
             <p><IconPin size={18} /><b>{race.venue ?? "장소 공개 전"}</b>{race.venue && <span>{placeOf(race)}</span>}</p>
@@ -143,12 +144,6 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ slu
           </div>
         </div>
       </section>
-
-      <p className="rd-source" data-render-day={RACES_TODAY}>
-        <IconInfo size={15} />
-        <span><b className="rd-source-day">자료 기준 {formatDay(race.checked)}</b> · 공식 페이지 기준 · {race.status === "tentative" ? "날짜 예정 · 변경 가능" : "변경 가능"}{race.organizerCheck && <> · <b className="rd-source-warn">{ORGANIZER_CHECK_NOTE}</b></>}</span>
-        <A className="rd-source-link" href={race.officialUrl}>공식 사이트 보기<IconExternal size={14} /></A>
-      </p>
 
       <div className="rd-layout">
         <div className="rd-main">
@@ -175,6 +170,7 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ slu
               {race.registrationUrl
                 ? <A className="rd-join-link" href={race.registrationUrl}><b>접수 페이지</b><span>{race.registrationUrl.replace(/^https?:\/\/(www\.)?/, "").split(/[/?]/)[0]}</span><IconExternal size={15} /></A>
                 : <A className="rd-join-link" data-empty="" href={race.officialUrl}><b>접수 공개 전</b><span>공식 사이트 확인</span><IconExternal size={15} /></A>}
+              <A className="ui-btn ui-btn--secondary ui-btn--block rd-plan-link" href={planHref(race)}>이 대회로 플랜 만들기</A>
             </section>
           </div>
           <div className="rd-o-way"><WaySection race={race} /></div>
@@ -190,7 +186,6 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ slu
         </aside>
       </div>
 
-      <SourcesSection race={race} />
       <CtaDock race={live} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData(race)) }} />
     </AppShell>
@@ -241,4 +236,14 @@ function NearSection({ race }: { race: Race }) {
       </div>
     </section>
   );
+}
+
+/** 맞춤 플랜 만들기로 넘길 값: 가장 긴 도로 종목(풀·하프·10K·5K)과 1주 넘게 남은 대회 날. 없으면 그냥 플랜 만들기. */
+function planHref(race: Race) {
+  const q = new URLSearchParams();
+  const dist = ([["full", "풀"], ["half", "하프"], ["10k", "10K"], ["5k", "5K"]] as const).find(([group]) => race.distances.some((item) => item.group === group))?.[1];
+  if (dist) q.set("dist", dist);
+  if (race.date && daysUntil(race.date, RACES_TODAY) >= 7) q.set("date", race.date);
+  const text = q.toString();
+  return `/plan/new/${text ? `?${text}` : ""}`;
 }

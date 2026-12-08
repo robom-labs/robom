@@ -74,3 +74,4 @@ export function statusMatches(race: Pick<RaceRow, "date" | "regClose"> & { badge
     default: return true;
   }
 }
+
