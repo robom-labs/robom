@@ -1,6 +1,6 @@
 // 페이스 계산기(/tools/pace/). 대회 상세의 목표·구간 페이스 계산기를 따로 쓴다 + 페이스별 완주 기록 표(계산한 값, 지어낸 기록 없음).
 import type { Metadata } from "next";
-import { CollectionNav } from "@/components/seo/RaceCollection";
+import { ToolsNav } from "@/components/tools/ToolsNav";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { STANDARD_DISTANCES } from "@/components/race-detail/pace";
 import { PaceCalculator } from "@/components/race-detail/PaceCalculator";
@@ -32,8 +32,8 @@ const PACES = Array.from({ length: 9 }, (_, index) => 240 + index * 30);
 
 export default function PaceToolPage() {
   return (
-    <AppShell active="races">
-      <PageHeader breadcrumb={[{ label: "대회", href: "/races/" }, { label: "페이스 계산기" }]} title="러닝 페이스 계산기" meta="풀·하프·10K·5K · 가입 없이 무료" />
+    <AppShell active="tools">
+      <PageHeader breadcrumb={[{ label: "러닝 도구", href: "/tools/" }, { label: "페이스 계산기" }]} title="러닝 페이스 계산기" meta="풀·하프·10K·5K · 가입 없이 무료" />
       <p className="cx-intro">목표 기록을 고르거나 넣으면 1km 평균 페이스와 구간마다 지나는 시각이 나와요. 오르막·바람 보정 없이 고른 페이스 그대로 계산해요.</p>
 
       <Card as="section" className="cx-tool" aria-labelledby="cx-calc">
@@ -63,10 +63,10 @@ export default function PaceToolPage() {
       </section>
 
       <p className="cx-intro cx-after">대회를 골랐다면 <A href="/races/">전국 대회 달력</A>에서 그 대회 쪽을 열어 보세요. 그 대회 종목 거리로 바로 계산해요.</p>
-      <CollectionNav current={PATH} />
+      <ToolsNav current={PATH} />
       <JsonLd graph={[
         { "@type": "WebApplication", "@id": `${SITE_ORIGIN}${PATH}#app`, name: "러닝 페이스 계산기", url: `${SITE_ORIGIN}${PATH}`, applicationCategory: "SportsApplication", operatingSystem: "Web", inLanguage: "ko-KR", isAccessibleForFree: true, offers: { "@type": "Offer", price: 0, priceCurrency: "KRW" } },
-        breadcrumbList([{ name: "대회", path: "/races/" }, { name: "페이스 계산기", path: PATH }]),
+        breadcrumbList([{ name: "러닝 도구", path: "/tools/" }, { name: "페이스 계산기", path: PATH }]),
       ]} />
     </AppShell>
   );

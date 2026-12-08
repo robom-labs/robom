@@ -1,8 +1,9 @@
 // 맞춤 플랜 만들기(/plan/new): 고른 값으로 브라우저에서 바로 플랜을 짠다. 서버·저장 없음(미리 보기).
+// 주는 달력 주(일요일 ~ 토요일, REVISION §48 1절·§51 7-1). 플랜은 오늘(또는 정한 날) 시작하고, 1주차는 시작 날 ~ 그 주 토요일이다.
 // 짜는 법은 널리 쓰는 기본 원칙만 쓴다: 바탕 → 스피드 → 대회 연습 → 줄이기 4단계, 늘릴 때는 한 주 10% 안,
 // 4주마다 가벼운 주, 롱런은 한 주 거리의 약 1/3, 힘든 날은 롱런과 떨어뜨리기. 페이스는 기준 기록을
 // 리겔 공식(T2 = T1 × (D2/D1)^1.06)으로 다른 거리로 바꿔 계산한다. 숫자를 지어내 약속하지 않는다.
-import { dayNumber } from "../lib/dates";
+import { addDaysIso, calendarWeekNumber, dayNumber, mondayToSunday, sundayIndex, weekSaturday, weekSunday } from "../lib/dates";
 
 export type Dist = "5K" | "10K" | "하프" | "풀";
 export const DISTS: readonly Dist[] = ["5K", "10K", "하프", "풀"];
@@ -51,8 +52,12 @@ const PEAK_KM: Record<Dist, readonly [number, number, number, number]> = {
 const LONG_CAP: Record<Dist, number> = { "5K": 10, "10K": 16, 하프: 19, 풀: 32 };
 const TAPER: Record<Dist, readonly number[]> = { "5K": [0.75, 0.5], "10K": [0.75, 0.5], 하프: [0.75, 0.5], 풀: [0.8, 0.6, 0.4] };
 
-/** 주 횟수만 알 때 쓰는 요일 묶음(0 = 월). 롱런은 토. */
-export const DAY_SETS: Record<number, readonly number[]> = { 3: [1, 3, 5], 4: [1, 3, 5, 6], 5: [1, 2, 3, 5, 6], 6: [0, 1, 2, 3, 5, 6] };
+/** 주 횟수만 알 때 쓰는 요일 묶음(저장 번호 월 = 0, 가입 답과 같다). 롱런은 토, 회복런은 다음 날 일요일(§51 7-3).
+ *  2번 수·토 · 3번 화·목·토 · 4번 화·목·토·일 · 5번 월·화·목·토·일 · 6번 월·화·수·목·토·일. */
+export const DAY_SETS: Record<number, readonly number[]> = { 2: [2, 5], 3: [1, 3, 5], 4: [1, 3, 5, 6], 5: [0, 1, 3, 5, 6], 6: [0, 1, 2, 3, 5, 6] };
+/** 한 주에 달리는 횟수 범위. */
+export const MIN_DAYS = 2;
+export const MAX_DAYS = 6;
 
 export type MakerInput = {
   dist: Dist;
@@ -63,23 +68,28 @@ export type MakerInput = {
   raceDate: string | null;
   /** 기간(주). mode = period 일 때. */
   weeks: number;
-  /** 달리는 요일(0 = 월 … 6 = 일), 3~6개. 롱런은 토, 없으면 일, 없으면 마지막 날. */
+  /** 달리는 요일(저장 번호 월 = 0 … 일 = 6, 가입 답과 같음), 2~6개. 롱런은 토, 없으면 일, 없으면 그 주 마지막 날. */
   weekdays: readonly number[];
   /** 가입 목표(여러 개). 건강·다이어트만이면 빠른 훈련 없이 짠다. */
   goals: readonly GoalKey[];
   level: 0 | 1 | 2 | 3;
   /** 최근 10K 기록(초). null 이면 등급 기준값. */
   recent10k: number | null;
-  /** 오늘(YYYY-MM-DD). 다음 월요일부터 시작한다. */
+  /** 오늘(YYYY-MM-DD). */
   today: string;
+  /** 시작 날(YYYY-MM-DD). 없으면 오늘. 1주차는 이 날 ~ 그 주 토요일(달력 주). */
+  start?: string;
 };
 
 export type PhaseKey = "base" | "speed" | "race" | "taper";
 export const PHASE_NAME: Record<PhaseKey, string> = { base: "바탕", speed: "스피드", race: "대회 연습", taper: "줄이기" };
 
 export type MadeKind = "easy" | "long" | "rec" | "quality" | "walkrun" | "jog" | "race";
+/** day = 달력 칸 번호(일 = 0 … 토 = 6). */
 export type MadeSession = { day: number; date: string; kind: MadeKind; title: string; detail: string; pace: string; km: number; min: number };
-export type MadeWeek = { n: number; start: string; phase: PhaseKey; light: boolean; km: number; key: string; sessions: MadeSession[] };
+/** 달력 주 하나. sunday = 그 주 일요일, start = 그 주 플랜 첫날(1주차는 시작 날), end = 플랜 마지막 날(보통 토요일, 마지막 주는 대회 날).
+ *  days = 그 주에 플랜이 든 날 수(7이 아니면 짧은 주: "1주차(4일)"). light = 회복 주, race = 대회(또는 기록 재기)가 든 주. */
+export type MadeWeek = { n: number; sunday: string; start: string; end: string; days: number; phase: PhaseKey; light: boolean; race: boolean; km: number; key: string; sessions: MadeSession[] };
 export type Paces = { easy: string; rec: string; tempo: string; interval: string; race: string | null; basis: number };
 export type MadePlan = {
   ok: true;
@@ -119,11 +129,7 @@ export function parseTime(text: string): number | null {
 }
 const DAY = 86_400_000;
 export const isoOf = (day: number) => new Date(day * DAY).toISOString().slice(0, 10);
-export const addDays = (iso: string, n: number) => isoOf(dayNumber(iso) + n);
-/** 0 = 월 … 6 = 일 */
-export const weekdayIndex = (iso: string) => (new Date(dayNumber(iso) * DAY).getUTCDay() + 6) % 7;
-/** 오늘 다음의 월요일(오늘이 월요일이면 다음 주 월요일). */
-export const nextMonday = (today: string) => addDays(today, 7 - weekdayIndex(today));
+export const addDays = addDaysIso;
 export const shortDate = (iso: string) => `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}`;
 
 /** 목표 이름에 쓰는 짧은 기록: 10K 50분, 5K 24:30, 하프 1:55, 풀 4시간. */
@@ -165,8 +171,10 @@ const minutesFor = (km: number, pace: string) => Math.max(10, Math.round((km * p
 /** 힘든 훈련은 준비·마무리를 편한 속도로 달리므로 두 페이스의 가운데로 시간을 잰다. */
 const mixedPace = (hard: string, easy: string) => formatPace((paceSeconds(hard) + paceSeconds(easy)) / 2);
 
-function weekVolumes(n: number, dist: Dist, peak: number) {
-  const taper = TAPER[dist].slice(-Math.max(1, Math.min(TAPER[dist].length, n - 2)));
+/** raceOnly: 마지막 주가 대회 날 하나뿐(일·월요일 대회)이면 그 주는 대회만 두고, 줄이기 주를 한 주 앞으로 당긴다. */
+function weekVolumes(n: number, dist: Dist, peak: number, raceOnly = false) {
+  const ratios = raceOnly ? [...TAPER[dist], 0.3] : TAPER[dist];
+  const taper = ratios.slice(-Math.max(1, Math.min(ratios.length, n - 2)));
   const build = n - taper.length;
   const volumes: number[] = [];
   const lights: boolean[] = [];
@@ -241,31 +249,37 @@ function gentleFor(phase: PhaseKey, order: number, level: number, paces: Paces):
 
 export function makePlan(input: MakerInput): MakerResult {
   const { dist, goal, level } = input;
-  const daySet = [...new Set(input.weekdays)].filter((day) => day >= 0 && day <= 6).sort((a, b) => a - b);
-  if (daySet.length < 3 || daySet.length > 6) return { ok: false, error: "요일 3~6개 선택" };
-  const days = daySet.length as 3 | 4 | 5 | 6;
+  const stored = [...new Set(input.weekdays)].filter((day) => Number.isInteger(day) && day >= 0 && day <= 6);
+  if (stored.length < MIN_DAYS || stored.length > MAX_DAYS) return { ok: false, error: `요일 ${MIN_DAYS}~${MAX_DAYS}개 선택` };
+  // 안에서는 달력 칸 번호(일 = 0 … 토 = 6)로 짠다.
+  const daySet = stored.map(mondayToSunday).sort((a, b) => a - b);
+  const days = daySet.length;
   const gentle = easyOnly(input.goals) && goal === null;
   const range = WEEK_RANGE[dist];
   const basis = input.recent10k ?? LEVEL_BASIS_10K[level];
   if (goal !== null && (goal < GOAL_RANGE[dist].min || goal > GOAL_RANGE[dist].max)) return { ok: false, error: `${dist} 목표 기록 ${formatTime(GOAL_RANGE[dist].min)}~${formatTime(GOAL_RANGE[dist].max)}` };
 
-  const firstMonday = nextMonday(input.today);
-  let start = firstMonday;
-  let n = input.weeks;
+  // 시작은 오늘(또는 정한 날). 주는 달력 주(일 ~ 토)로 센다.
+  let start = input.start ?? input.today;
+  let n: number;
   let end: string;
   const notes: string[] = [];
   if (input.mode === "race") {
     if (!input.raceDate || !/^\d{4}-\d{2}-\d{2}$/.test(input.raceDate)) return { ok: false, error: "대회 날 선택" };
     const raceDay = input.raceDate;
-    const raceMonday = addDays(raceDay, -weekdayIndex(raceDay));
-    n = Math.floor((dayNumber(raceMonday) - dayNumber(firstMonday)) / 7) + 1;
-    if (n < range.min) return { ok: false, error: `대회까지 ${Math.max(0, n)}주 · ${dist}는 ${range.min}주 이상 필요` };
-    if (n > range.to) { start = addDays(raceMonday, -(range.to - 1) * 7); notes.push(`${shortDate(start)} 시작 · 그 전엔 편하게`); n = range.to; }
-    else if (n < range.from) notes.push(`${n}주 · 짧은 플랜이라 늘리는 양 줄임`);
+    if (raceDay <= start) return { ok: false, error: "대회 날이 지났어요 · 다른 대회 선택" };
+    n = calendarWeekNumber(start, raceDay);
+    if (n < range.min) return { ok: false, error: `대회까지 ${n}주 · ${dist}는 ${range.min}주 이상 필요` };
+    if (n > range.to) {
+      // 너무 이르면 알맞은 길이만큼 앞에서 시작(일요일). 그 전엔 편하게.
+      start = addDays(weekSunday(raceDay), -(range.to - 1) * 7);
+      notes.push(`${shortDate(start)}(일) 시작 · 그 전엔 편하게`);
+      n = range.to;
+    } else if (n < range.from) notes.push(`${n}주 · 짧은 플랜이라 늘리는 양 줄임`);
     end = raceDay;
   } else {
     n = Math.max(range.min, Math.min(24, input.weeks));
-    end = addDays(start, n * 7 - 1);
+    end = addDays(weekSunday(start), n * 7 - 1);
   }
 
   const paces = pacesFor(basis, dist, goal);
@@ -275,60 +289,113 @@ export function makePlan(input: MakerInput): MakerResult {
     else if (ratio > 1.05) notes.push("지금 실력에 넉넉한 목표");
   }
 
-  const scale = Math.pow(days / 4, 0.8) * (goal ? 1 : 0.9) * (gentle ? 0.9 : 1);
-  const peak = PEAK_KM[dist][level] * scale;
-  const { volumes, lights, build } = weekVolumes(n, dist, peak);
-  const phases = phasesFor(n, build);
-  const phaseAt = (week: number) => phases.find((item) => week >= item.from && week <= item.to)!.key;
-  const longDay = daySet.includes(5) ? 5 : daySet.includes(6) ? 6 : daySet[daySet.length - 1];
+  // 롱런은 토, 없으면 일, 없으면 그 주 마지막 날. 회복런은 롱런 다음 날.
+  const longDay = daySet.includes(6) ? 6 : daySet.includes(0) ? 0 : daySet[daySet.length - 1];
+  const eve = (longDay + 6) % 7;
   const gap = (a: number, b: number) => Math.min((a - b + 7) % 7, (b - a + 7) % 7);
   const others = daySet.filter((day) => day !== longDay);
-  const qualityDay = others.reduce((best, day) => (gap(day, longDay) > gap(best, longDay) ? day : best), others[0]);
-  const secondQuality = days >= 5 && level >= 2 && !gentle ? others.find((day) => day !== qualityDay && gap(day, longDay) >= 2 && gap(day, qualityDay) >= 2) ?? null : null;
+  // 센 날: 롱런과 가장 먼 요일, 롱런 바로 전날은 피함(§51 7-3). 주 2번이면 센 날 없이 이지런에 스트라이드.
+  const pool = others.filter((day) => day !== eve).length ? others.filter((day) => day !== eve) : others;
+  const qualityDay = days >= 3 ? pool.reduce((best, day) => (gap(day, longDay) > gap(best, longDay) ? day : best), pool[0]) : null;
+  const secondQuality = days >= 5 && level >= 2 && !gentle && qualityDay !== null
+    ? others.find((day) => day !== qualityDay && day !== eve && gap(day, longDay) >= 2 && gap(day, qualityDay) >= 2) ?? null
+    : null;
   const recDay = others.includes((longDay + 1) % 7) && (longDay + 1) % 7 !== qualityDay ? (longDay + 1) % 7 : null;
-  const longShare = { 3: 0.4, 4: 0.36, 5: 0.32, 6: 0.28 }[days] + (dist === "풀" ? 0.1 : dist === "하프" ? 0.03 : 0);
-  const phaseOrder: Record<PhaseKey, number> = { base: 0, speed: 0, race: 0, taper: 0 };
+  const longShare = ({ 2: 0.45, 3: 0.4, 4: 0.36, 5: 0.32, 6: 0.28 } as Record<number, number>)[days] + (dist === "풀" ? 0.1 : dist === "하프" ? 0.03 : 0);
+
   const finalLabel = input.mode === "race" ? `${dist} 대회` : gentle ? `${dist === "풀" ? "하프" : dist} 끝까지 달리기` : dist === "풀" ? "하프 기록 재기" : `${dist} 기록 재기`;
   const finalKm = input.mode === "race" ? DIST_KM[dist] : dist === "풀" ? DIST_KM["하프"] : DIST_KM[dist];
+  // 마지막 날: 대회 날. 대회가 없으면 마지막 주의 롱런 요일(기록 재기).
+  const finalDate = input.mode === "race" ? end : addDays(weekSunday(end), longDay);
+
+  const scale = Math.pow(days / 4, 0.8) * (goal ? 1 : 0.9) * (gentle ? 0.9 : 1);
+  const peak = PEAK_KM[dist][level] * scale;
+  // 일·월요일이 마지막 날이면 그 주엔 그날만 남으므로 줄이기 주를 한 주 앞당긴다.
+  const raceOnly = sundayIndex(finalDate) <= 1 && n >= 3;
+  const { volumes, lights, build } = weekVolumes(n, dist, peak, raceOnly);
+  const phases = phasesFor(n, build);
+  const phaseAt = (week: number) => phases.find((item) => week >= item.from && week <= item.to)!.key;
+  const phaseOrder: Record<PhaseKey, number> = { base: 0, speed: 0, race: 0, taper: 0 };
+  const firstSunday = weekSunday(start);
+  const firstDays = dayNumber(weekSaturday(start)) - dayNumber(start) + 1;
+  const shortKm = Math.max(3, peak * 0.09);
 
   const weeks: MadeWeek[] = volumes.map((target, index) => {
     const week = index + 1;
     const phase = phaseAt(week);
-    const weekStart = addDays(start, index * 7);
+    const sunday = addDays(firstSunday, index * 7);
+    const from = index === 0 ? start : sunday;
+    const to = week === n ? end : addDays(sunday, 6);
     const sessions: MadeSession[] = [];
-    const dateOf = (day: number) => addDays(weekStart, day);
-    const push = (day: number, kind: MadeKind, title: string, detail: string, pace: string, km: number, min?: number) => sessions.push({ day, date: dateOf(day), kind, title, detail, pace, km: roundHalf(km), min: min ?? minutesFor(km, pace) });
+    const push = (day: number, kind: MadeKind, title: string, detail: string, pace: string, km: number, min?: number) =>
+      sessions.push({ day, date: addDays(sunday, day), kind, title, detail, pace, km: roundHalf(km), min: min ?? minutesFor(km, pace) });
+    // 이 주에 플랜이 든 날 가운데 달리는 요일.
+    const open = daySet.filter((day) => { const date = addDays(sunday, day); return date >= from && date <= to; });
 
-    if (week === n) {
-      // 마지막 주: 대회(또는 기록 재기) + 짧게 2번.
-      const finalDay = input.mode === "race" ? weekdayIndex(end) : longDay;
-      const before = daySet.filter((day) => day < finalDay && finalDay - day >= 2).slice(-2);
-      before.forEach((day, i) => push(day, i === before.length - 1 ? "jog" : "easy", i === before.length - 1 ? "조깅 + 빠르게 20초 × 4" : "이지런", i === before.length - 1 ? "다리만 깨우기" : "편하게 짧게", paces.easy, Math.max(3, target * 0.18)));
-      const finalPace = paces.race ?? paces.tempo;
-      push(finalDay, "race", finalLabel, goal ? `목표 ${formatTime(goal)} · ${finalPace}/km` : "끝까지 고르게", finalPace, finalKm, Math.round((goal ?? predictedTime(basis, dist) * 1.05) * (finalKm / DIST_KM[dist]) / 60));
-    } else {
+    if (index === 0 && firstDays < 7) {
+      // 짧은 1주차: 편하게만(몸 풀기). 남은 날이 3일 이하면 1~2번만.
+      const list = firstDays <= 3 ? open.slice(-2) : open;
+      const km = Math.max(level === 0 ? 2 : 3, Math.min(LONG_CAP[dist] * 0.5, target / Math.max(3, days)));
+      for (const day of list) {
+        if (level === 0) push(day, "walkrun", "걷뛰기 · 뛰기 1분", "뛰기 1분 + 걷기 1분 반복 · 첫 주 몸 풀기", paces.easy, km);
+        else push(day, "easy", "몸 풀기 이지런", "첫 주 · 편하게", paces.easy, km);
+      }
+    } else if (!(raceOnly && week === n)) {
       const order = phaseOrder[phase]++;
       const quality = gentle ? gentleFor(phase, order, level, paces) : qualityFor(dist, phase, order, level, paces, goal !== null);
-      const longKm = Math.min(LONG_CAP[dist], target * longShare);
-      const qualityKm = Math.max(level === 0 ? 3 : 4, target * 0.2 * quality.factor);
+      const walk = level === 0 && phase === "base";
+      // 롱런은 이지런(최소 3km)보다 늘 길게.
+      const longKm = Math.max(level === 0 ? 3.5 : 5, Math.min(LONG_CAP[dist], target * longShare));
+      const qualityKm = qualityDay === null ? 0 : Math.max(level === 0 ? 3 : 4, target * 0.2 * quality.factor);
       const secondKm = secondQuality !== null && (phase === "speed" || phase === "race") ? Math.max(4, target * 0.16) : 0;
       const recKm = recDay !== null ? Math.max(3, target * 0.12) : 0;
       const easyDays = others.filter((day) => day !== qualityDay && day !== recDay && !(secondKm && day === secondQuality));
       // 이지런은 롱런보다 한참 짧게(롱런의 65% 안). 그래서 한 주 합은 목표보다 조금 적을 수 있다.
-      const easyKm = easyDays.length ? Math.max(3, Math.min(longKm * 0.65, (target - longKm - qualityKm - secondKm - recKm) / easyDays.length)) : 0;
+      const easyKm = easyDays.length ? Math.max(3, Math.min(longKm * 0.65, (target - longKm - qualityKm - secondKm - recKm) / easyDays.length)) : 3;
       const raceTail = phase === "race" && goal && paces.race && (dist === "하프" || dist === "풀") ? ` · 마지막 ${dist === "풀" ? 6 : 3}km 목표 페이스` : "";
-      for (const day of daySet) {
-        if (day === longDay) push(day, "long", level === 0 && phase === "base" ? "긴 걷뛰기" : "롱런", `편하게 오래${raceTail}`, paces.easy, longKm);
-        else if (day === qualityDay) push(day, level === 0 && phase === "base" ? "walkrun" : "quality", quality.title, quality.detail, quality.pace, qualityKm, minutesFor(qualityKm, mixedPace(quality.pace, paces.easy)));
+      for (const day of open) {
+        // 1주차 일요일은 그 전 롱런이 없으니 회복런 대신 이지런.
+        const isRec = day === recDay && !(index === 0 && day < longDay);
+        if (day === longDay) push(day, "long", walk ? "긴 걷뛰기" : "롱런", `편하게 오래${raceTail}`, paces.easy, longKm);
+        else if (day === qualityDay) push(day, walk ? "walkrun" : "quality", quality.title, quality.detail, quality.pace, qualityKm, minutesFor(qualityKm, mixedPace(quality.pace, paces.easy)));
         else if (secondKm && day === secondQuality) push(day, "quality", "템포런 20분", "준비 10분 · 템포 20분 · 마무리 5분", paces.tempo, secondKm, minutesFor(secondKm, mixedPace(paces.tempo, paces.easy)));
-        else if (day === recDay) push(day, "rec", "회복런", "아주 편하게", paces.rec, recKm);
+        else if (isRec) push(day, "rec", "회복런", "아주 편하게", paces.rec, recKm);
+        else if (qualityDay === null && !walk && phase !== "taper") push(day, "easy", "이지런 + 빠르게 20초 × 6", "편하게 달린 뒤 20초씩 빠르게, 사이는 천천히", paces.easy, easyKm);
         else push(day, "easy", "이지런", "편하게", paces.easy, easyKm);
       }
     }
-    const km = Math.round(sessions.reduce((sum, item) => sum + item.km, 0) * 10) / 10;
-    const longest = sessions.reduce((best, item) => (item.km > best.km ? item : best), sessions[0]);
-    return { n: week, start: weekStart, phase, light: lights[index], km, key: sessions.filter((item) => item.kind === "quality" || item.kind === "race").map((item) => item.title).concat(longest.kind === "long" ? [`롱런 ${longest.km}km`] : []).join(" · "), sessions };
+
+    // 마지막 날 전날과 그 뒤는 쉰다. 마지막 날(대회 · 기록 재기)을 넣는다.
+    const kept = sessions.filter((item) => item.date < addDays(finalDate, -1));
+    if (finalDate >= from && finalDate <= to) {
+      const finalPace = paces.race ?? paces.tempo;
+      kept.push({
+        day: sundayIndex(finalDate), date: finalDate, kind: "race", title: finalLabel,
+        detail: goal ? `목표 ${formatTime(goal)} · ${finalPace}/km · 첫 1km는 5초 느리게` : "끝까지 고르게",
+        pace: finalPace, km: roundHalf(finalKm), min: Math.round((goal ?? predictedTime(basis, dist) * 1.05) * (finalKm / DIST_KM[dist]) / 60),
+      });
+    }
+    return {
+      n: week, sunday, start: from, end: to, days: dayNumber(to) - dayNumber(from) + 1,
+      phase, light: lights[index], race: finalDate >= from && finalDate <= to, km: 0, key: "", sessions: kept,
+    };
   });
+
+  // 마지막 날 2~6일 전(주가 넘어가도)에는 짧게 2번만: 이지런 · 조깅 + 빠르게 20초 × 4(§51 7-5).
+  const near = weeks.flatMap((week) => week.sessions).filter((item) => item.date >= addDays(finalDate, -6) && item.date < finalDate);
+  const shortTwo = near.slice(-2);
+  shortTwo.forEach((item, i) => Object.assign(item, i === shortTwo.length - 1
+    ? { kind: "jog", title: "조깅 + 빠르게 20초 × 4", detail: "다리만 깨우기" }
+    : { kind: "easy", title: "이지런", detail: "편하게 짧게" }, { pace: paces.easy, km: roundHalf(shortKm), min: minutesFor(shortKm, paces.easy) }));
+  for (const week of weeks) {
+    week.sessions = week.sessions.filter((item) => !near.includes(item) || shortTwo.includes(item));
+    week.km = Math.round(week.sessions.reduce((sum, item) => sum + item.km, 0) * 10) / 10;
+    const longest = week.sessions.reduce<MadeSession | null>((best, item) => (!best || item.km > best.km ? item : best), null);
+    week.key = !week.sessions.length
+      ? "몸 풀기 주 · 다음 주부터 시작"
+      : week.sessions.filter((item) => item.kind === "quality" || item.kind === "race").map((item) => item.title)
+        .concat(longest?.kind === "long" ? [`롱런 ${longest.km}km`] : []).join(" · ") || "편하게 달리기";
+  }
 
   const name = goal ? `${dist} ${goalShort(dist, goal)} 깨기` : gentle ? `${dist} 꾸준히${input.goals.includes("diet") ? " · 체중 관리" : ""}` : `${dist} 완주`;
   return {

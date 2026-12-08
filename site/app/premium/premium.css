@@ -57,12 +57,6 @@
 .pm-taste thead .pm-tcol { border-radius: 14px 14px 0 0; color: var(--coral-ink); font-size: 14px; }
 .pm-taste thead .pm-tcol small { color: var(--coral-ink); }
 .pm-taste tbody tr:last-child .pm-tcol { border-radius: 0 0 14px 14px; }
-.pm-promise { align-self: start; margin-top: 46px; }
-.pm-promise ul { display: grid; gap: 12px; margin-top: 12px; }
-.pm-promise li { display: grid; grid-template-columns: 17px minmax(0, 1fr); gap: 9px; color: var(--sub); font-size: 14px; font-weight: 500; line-height: 1.5; }
-.pm-promise li b { color: var(--navy); font-weight: 900; }
-.pm-promise li > span { text-wrap: wrap; } /* 앞머리 굵은 말 뒤에 글이 이어지는 줄: pretty 가 굵은 말 끝 낱말("잠금")만 다음 줄로 보내던 것(WebKit) */
-.pm-promise svg { margin-top: 3px; color: var(--green-ink); }
 
 /* ── L2 값: 연·월 같은 크기 + 7일 환불 옆 + 평생 얇은 띠 ── */
 .pm-prices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gutter); }
@@ -97,11 +91,6 @@
 .pm-app p svg { flex: none; color: var(--navy); }
 
 /* ── L3 오픈하면 + R3 배지 ── */
-.pm-open { display: flex; align-items: center; gap: 16px 24px; flex-wrap: wrap; padding: 18px 22px; border-radius: var(--r-card); background: linear-gradient(150deg, #213a5a, var(--dark-1)); color: #fff; }
-.pm-open-t { font-size: 18px; letter-spacing: -.03em; }
-.pm-open ol { display: flex; flex-wrap: wrap; gap: 8px; }
-.pm-open li { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px 0 6px; border-radius: 999px; background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); font-size: 13.5px; font-weight: 900; }
-.pm-open li .num { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #fff; color: var(--navy); font-size: 15px; }
 .pm-badgecard { display: flex; align-items: center; gap: 14px; }
 .pm-prices .pm-badgecard { padding: 12px 18px; border-radius: 20px; }
 .pm-badgecard .ui-card-title { font-size: 15px; }
@@ -125,7 +114,7 @@
 @media (max-width: 1199px) {
   .pm-hero { grid-template-columns: 1fr; padding: 30px 28px; }
   .pm-hero h2 { font-size: 34px; }
-  .pm-promise, .pm-more { margin-top: 0; }
+  .pm-more { margin-top: 0; }
   .pm-prices { grid-template-columns: 1fr 1fr; }
   .pm-refund { grid-column: 1 / -1; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 4px 14px; }
   .pm-refund h3, .pm-refund p { grid-column: 2; margin: 0; }
@@ -166,8 +155,6 @@
   .pm-taste th, .pm-taste td { padding: 9px 4px; }
   .pm-taste th[scope="row"] { width: 34%; }
   .pm-taste .pm-tcol { width: 24%; }
-  .pm-open { padding: 16px; }
-  .pm-open ol { flex-direction: column; align-items: stretch; width: 100%; }
   .pm-dock { position: sticky; bottom: calc(var(--tabs-h) + 10px); z-index: 6; display: block; margin: 24px -4px 0; filter: drop-shadow(0 6px 16px rgba(29, 48, 71, .18)); }
   .pm-dock .ui-btn { min-height: 52px; }
 }

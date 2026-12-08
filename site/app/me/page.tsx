@@ -4,6 +4,7 @@ import { MeScreen } from "@/components/me/MeScreen";
 import { AppShell } from "@/components/shell";
 import { pageMeta } from "@/lib/seo";
 import "./me.css";
+import "./me-56.css";
 
 export const metadata: Metadata = pageMeta({
   title: "내 정보",

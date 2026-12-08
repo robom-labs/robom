@@ -3,7 +3,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { IconClose } from "../icons";
 
-export function Modal({ open, onClose, title, children, wide, labelledBy = "modal-title" }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean; labelledBy?: string }) {
+export function Modal({ open, onClose, title, children, wide, labelledBy = "modal-title", className }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean; labelledBy?: string; className?: string }) {
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -16,7 +16,7 @@ export function Modal({ open, onClose, title, children, wide, labelledBy = "moda
   return (
     <dialog
       ref={ref}
-      className={`ui-modal${wide ? " ui-modal--wide" : ""}`}
+      className={`ui-modal${wide ? " ui-modal--wide" : ""}${className ? ` ${className}` : ""}`}
       aria-labelledby={labelledBy}
       onClose={onClose}
       onClick={(event) => { if (event.target === ref.current) onClose(); }}

@@ -5,7 +5,7 @@
 import { StoryDate } from "@/components/ui/StoryDate";
 import { useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { SITE_VERSION } from "@/app/app-data";
-import { AppLink, OverlayButton } from "@/components/shell/OverlayButton";
+import { OverlayButton } from "@/components/shell/OverlayButton";
 import { A, Modal, toast } from "@/components/ui";
 import { IconCheck, IconChevronLeft, IconChevronRight, IconExternal } from "@/components/icons";
 import { previewRunner } from "@/data/preview-runner";
@@ -14,7 +14,8 @@ import { useMemberView } from "@/components/auth/member";
 import { providerInfo } from "@/lib/auth";
 import { useSession } from "@/lib/auth/session";
 import { useRegion } from "@/lib/region-store";
-import { PREMIUM_EVENT_CHIP, PREMIUM_PLANS, PREMIUM_STATUS, REFUND_PROMISE, SUPPORT_EMAIL, mailto } from "@/lib/site";
+import { PREMIUM_EVENT_CHIP, PREMIUM_STATUS, REFUND_PROMISE, SUPPORT_EMAIL, mailto } from "@/lib/site";
+import type { DataNoteGroup } from "@/data/data-notes";
 import { AppQrModal, type QrTarget } from "./AppQrModal";
 import { NicknameChange } from "./NicknameChange";
 import { ConnectList } from "@/components/insights/ConnectList";
@@ -32,7 +33,10 @@ export const SECTIONS = [
   { key: "leave", label: "로그아웃·탈퇴", icon: "M14 4.5h4.5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H14M10 8l-4 4 4 4M6 12h9.5" },
 ] as const;
 export type SectionKey = (typeof SECTIONS)[number]["key"];
-const KEYS = SECTIONS.map((section) => section.key) as readonly string[];
+/** 목차 목록에는 없고 목차 맨 아래 작은 글자로만 여는 칸: 자료 안내(§56). */
+const EXTRA_KEYS = ["data"] as const;
+type PanelKey = SectionKey | (typeof EXTRA_KEYS)[number];
+const KEYS = [...SECTIONS.map((section) => section.key), ...EXTRA_KEYS] as readonly string[];
 const HASH_EVENT = "robom:settings-hash";
 
 // ── 주소 끝(#notify)이 지금 칸. 비어 있으면 넓은 화면은 알림, 휴대폰은 목차 화면. ──
@@ -46,7 +50,7 @@ function subscribeHash(onChange: () => void) {
   window.addEventListener(HASH_EVENT, onChange);
   return () => { window.removeEventListener("hashchange", onChange); window.removeEventListener("popstate", onChange); window.removeEventListener(HASH_EVENT, onChange); };
 }
-function goSection(key: SectionKey | "") {
+function goSection(key: PanelKey | "") {
   const url = key ? `#${key}` : window.location.pathname + window.location.search;
   window.history.pushState(null, "", url);
   window.dispatchEvent(new Event(HASH_EVENT));
@@ -71,7 +75,7 @@ function Row({ title, sub, children, tone }: { title: ReactNode; sub?: ReactNode
   );
 }
 
-function Panel({ k, active, title, head, children }: { k: SectionKey; active: SectionKey; title: string; head?: ReactNode; children: ReactNode }) {
+function Panel({ k, active, title, head, children }: { k: PanelKey; active: PanelKey; title: string; head?: ReactNode; children: ReactNode }) {
   return (
     <section className="ui-card st-panel" id={`st-${k}`} aria-labelledby={`st-${k}-title`} hidden={k !== active}>
       <button type="button" className="st-back" onClick={() => goSection("")}><IconChevronLeft size={18} />설정</button>
@@ -92,6 +96,9 @@ function Group({ title, children, aside }: { title: string; children: ReactNode;
     </div>
   );
 }
+
+/** 자료 기준일은 실제 날(미리 보기 시계로 밀지 않음): "2026. 12. 8" */
+const dotDay = (iso: string) => { const [y, m, d] = iso.slice(0, 10).split("-").map(Number); return `${y}. ${m}. ${d}`; };
 
 const InApp = () => <span className="ui-chip">앱에서 변경</span>;
 
@@ -125,9 +132,9 @@ function DisplayPreview({ prefs }: { prefs: DisplayPrefs }) {
   );
 }
 
-export function SettingsScreen() {
+export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNoteGroup[] }) {
   const hash = useSyncExternalStore(subscribeHash, readHash, () => "");
-  const active = (hash || "notify") as SectionKey;
+  const active = (hash || "notify") as PanelKey;
   const [qr, setQr] = useState<QrTarget>(null);
   const [leaveOpen, setLeaveOpen] = useState(false);
   const region = useRegion();
@@ -178,6 +185,14 @@ export function SettingsScreen() {
             ))}
           </ul>
           <p className="st-toc-foot"><span>{member ? `${member.nickname ?? "러너"} · 로그인` : `미리 보기 · 예시 러너 ${previewRunner.nickname}`}</span><span>로봄 웹 v{SITE_VERSION}</span></p>
+          {/* §56: 화면마다 아래에 있던 출처·기준일은 여기 한 곳(맨 아래 구석 작은 글자). */}
+          <p className="st-toc-data">
+            <a
+              href="#data"
+              aria-current={active === "data" ? "true" : undefined}
+              onClick={(event) => { if (event.metaKey || event.ctrlKey || event.shiftKey) return; event.preventDefault(); goSection("data"); }}
+            >자료 안내</a>
+          </p>
         </nav>
 
         <div className="st-content">
@@ -316,23 +331,14 @@ export function SettingsScreen() {
                 <p className="row"><b className="st-prem-name">무료 회원</b><span className="ui-pchip">{PREMIUM_EVENT_CHIP}</span></p>
                 <p className="ui-meta">{PREMIUM_STATUS}</p>
               </div>
-              <AppLink className="ui-btn ui-btn--secondary">앱에서 프리미엄 보기</AppLink>
+              <A className="ui-btn ui-btn--secondary" href="/premium/">값·혜택 보기</A>
             </div>
-            <ul className="st-plans">
-              {PREMIUM_PLANS.map((plan) => (
-                <li key={plan.id} data-plan={plan.id}>
-                  <b>{plan.name}</b>
-                  <p><span className="num">{plan.price.toLocaleString("ko-KR")}</span>원 · {plan.period}</p>
-                  <small>{plan.note}</small>
-                </li>
-              ))}
-            </ul>
             <Group title="결제">
               <Row title="구독"><span className="st-val">없음</span></Row>
               <Row title="구독 관리" sub="결제·해지는 구글 플레이에서"><a className="st-link" href="https://play.google.com/store/account/subscriptions" target="_blank" rel="noopener noreferrer">구글 플레이 열기<IconExternal size={14} /></a></Row>
               <Row title="결제 내역"><span className="st-val">없음</span></Row>
             </Group>
-            <p className="st-links"><A className="st-link" href="/premium/">프리미엄 자세히<IconChevronRight size={15} /></A><A className="st-link" href="/refund/">환불 안내<IconChevronRight size={15} /></A></p>
+            <p className="st-links"><A className="st-link" href="/refund/">환불 안내<IconChevronRight size={15} /></A></p>
           </Panel>
 
           {/* 7 데이터 내보내기 */}
@@ -358,6 +364,7 @@ export function SettingsScreen() {
             <Group title="약관·정책">
               <Row title="이용약관"><A className="st-link" href="/terms/">보기<IconChevronRight size={15} /></A></Row>
               <Row title="개인정보 처리방침"><A className="st-link" href="/privacy/">보기<IconChevronRight size={15} /></A></Row>
+              <Row title="위치기반서비스 이용약관"><A className="st-link" href="/terms/location/">보기<IconChevronRight size={15} /></A></Row>
               <Row title="오픈소스 라이선스"><A className="st-link" href="/licenses/">보기<IconChevronRight size={15} /></A></Row>
             </Group>
           </Panel>
@@ -368,6 +375,27 @@ export function SettingsScreen() {
               <Row title="이 브라우저에서 로그아웃" sub="미리 보기 · 로그인 전"><button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" disabled>로그아웃</button></Row>
               <Row title="탈퇴" sub="보통 15분 안 삭제 · 되살리기 없음" tone="danger"><button type="button" className="ui-btn ui-btn--secondary ui-btn--sm st-danger" onClick={() => setLeaveOpen(true)}>탈퇴 안내</button></Row>
             </ul>}
+          </Panel>
+
+          {/* 자료 안내(§56): 대회·러닝 코스·모임·날씨 화면 아래 작은 글씨를 모음. 줄은 data/data-notes.ts(서버에서 넘겨받음 — 대회 자료를 휴대폰에 싣지 않게). */}
+          <Panel k="data" active={active} title="자료 안내">
+            <p className="ui-meta st-data-lead">화면마다 아래에 있던 출처·기준일을 여기 한 곳에 모았어요.</p>
+            {dataNotes.map((group) => (
+              <div key={group.key} className="st-group st-data" id={`st-data-${group.key}`}>
+                <div className="st-group-hd"><h3>{group.title}</h3></div>
+                <ul className="st-rows">
+                  {group.notes.map((note) => (
+                    <li key={note.what} className="st-row st-row--col">
+                      <div className="st-row-t">
+                        <b>{note.what}</b>
+                        <small>{note.source}{note.asOf && <> · 기준일 {dotDay(note.asOf)}</>}{note.link && <> · <A href={note.link.href}>{note.link.label}</A></>}</small>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+            <p className="st-links"><A className="st-link" href="/help/#ask">빠지거나 틀린 것 알리기<IconChevronRight size={15} /></A></p>
           </Panel>
         </div>
       </div>

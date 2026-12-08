@@ -13,7 +13,7 @@ import { NavIcon, UtilIcon } from "../nav-icons";
 import { A } from "../ui/A";
 import { Modal } from "../ui/Modal";
 import { toast, Toaster } from "../ui/Toast";
-import { NAV_ALL, NAV_TABS, type NavKey } from "./nav";
+import { NAV_EXTRA, NAV_GROUPS, NAV_TABS, type NavKey } from "./nav";
 import { onOverlay, openOverlay, type OverlayName } from "./overlay-bus";
 
 type SearchModule = typeof import("@/data/search-index");
@@ -125,7 +125,7 @@ export function PhoneHandoff({ open, onClose }: { open: boolean; onClose: () => 
           <h3>휴대폰 카메라로 QR을 찍어요</h3>
           <p>타이머로 달리기, 목소리 코치, 워치 연결은 앱에서 해요.</p>
           <span className="sh-handoff-addr">robom.kr/get/runningbom</span>
-          <p style={{ marginTop: 10 }}>새 로봄 앱은 준비 중이에요. 지금 Google Play에는 대회 달력 앱이 올라와 있고, 새 로봄은 그 앱의 업데이트로 나와요.</p>
+          <p style={{ marginTop: 10 }}>로봄 앱은 Google Play에서 받아요. 웹에서 쓴 기록·플랜은 같은 계정으로 앱에 이어져요.</p>
           <A className="ui-btn ui-btn--dark" href={PLAY_URL}>Google Play 열기 <IconExternal size={16} /></A>
         </div>
       </div>
@@ -133,14 +133,32 @@ export function PhoneHandoff({ open, onClose }: { open: boolean; onClose: () => 
   );
 }
 
-function MoreSheet({ open, onClose, active, title, items, search }: { open: boolean; onClose: () => void; active?: NavKey; title: string; items: { key: string; label: string; href: string; icon?: React.ReactNode }[]; search?: boolean }) {
+type MoreItem = { key: string; label: string; href: string; icon?: React.ReactNode };
+
+function MoreSheet({ open, onClose, active, title, items, groups, small, search }: { open: boolean; onClose: () => void; active?: NavKey; title: string; items?: MoreItem[]; groups?: { label: string; items: MoreItem[] }[]; small?: MoreItem[]; search?: boolean }) {
   return (
-    <Modal open={open} onClose={onClose} title={title} labelledBy="more-title">
+    <Modal open={open} onClose={onClose} title={title} labelledBy="more-title" className="sh-more">
       {search && <button type="button" className="sh-more-find" onClick={() => openOverlay("search")}><UtilIcon name="search" size={18} />대회·장소·훈련 찾기</button>}
-      <nav className="sh-more-list" aria-label={title}>
-        {items.map((item) => <a key={item.key} href={item.href} aria-current={item.key === active ? "page" : undefined}>{item.icon}{item.label}</a>)}
-        <a href={PLAY_URL} target="_blank" rel="noopener noreferrer"><IconPhone size={20} />앱 받기</a>
-      </nav>
+      {groups?.map((group) => (
+        <nav key={group.label} className="sh-more-grp" aria-label={group.label}>
+          <p className="sh-more-cap">{group.label}</p>
+          <div className="sh-more-list">
+            {group.items.map((item) => <a key={item.key} href={item.href} aria-current={item.key === active ? "page" : undefined}>{item.icon}{item.label}</a>)}
+          </div>
+        </nav>
+      ))}
+      {items && (
+        <nav className="sh-more-list" aria-label={title}>
+          {items.map((item) => <a key={item.key} href={item.href} aria-current={item.key === active ? "page" : undefined}>{item.icon}{item.label}</a>)}
+          <a href={PLAY_URL} target="_blank" rel="noopener noreferrer"><IconPhone size={20} />앱 받기</a>
+        </nav>
+      )}
+      {small && (
+        <nav className="sh-more-small" aria-label="그 밖에">
+          {small.map((item) => <a key={item.key} href={item.href} aria-current={item.key === active ? "page" : undefined}>{item.label}</a>)}
+          <button type="button" onClick={() => openOverlay("phone")}>앱 받기</button>
+        </nav>
+      )}
     </Modal>
   );
 }
@@ -169,7 +187,9 @@ export function ShellOverlays({ active, variant = "app" }: { active?: NavKey; va
   }, []);
 
   const close = () => setOverlay(null);
-  const moreItems = NAV_ALL.filter((item) => !NAV_TABS.includes(item.key)).map((item) => ({ key: item.key, label: item.label, href: item.href, icon: <NavIcon name={item.icon} on={item.key === active} size={22} /> }));
+  // §56: ☰ 아래 시트 = 찾기 → 둘러보기 → 나 → 작은 줄(프리미엄 · 고객센터 · 앱 받기 · 로그인). 아래 탭에 있는 칸은 빼고 보여 준다.
+  const moreGroups = NAV_GROUPS.map((group) => ({ label: group.label, items: group.items.filter((item) => !NAV_TABS.includes(item.key)).map((item) => ({ key: item.key, label: item.label, href: item.href, icon: <NavIcon name={item.icon} on={item.key === active} size={22} /> })) })).filter((group) => group.items.length);
+  const moreSmall = [...NAV_EXTRA.map((item) => ({ key: item.key, label: item.label, href: item.href })), { key: "login", label: "로그인", href: "/login/" }];
 
   return (
     <>
@@ -177,7 +197,7 @@ export function ShellOverlays({ active, variant = "app" }: { active?: NavKey; va
       <RegionPicker open={overlay === "region"} onClose={close} />
       <PhoneHandoff open={overlay === "phone"} onClose={close} />
       {variant === "app"
-        ? <MoreSheet open={overlay === "more"} onClose={() => setOverlay((now) => (now === "more" ? null : now))} active={active} title="메뉴" search items={[...moreItems, { key: "login", label: "로그인", href: "/login/" }]} />
+        ? <MoreSheet open={overlay === "more"} onClose={() => setOverlay((now) => (now === "more" ? null : now))} active={active} title="메뉴" search groups={moreGroups} small={moreSmall} />
         : <MoreSheet open={overlay === "menu"} onClose={close} title="메뉴" items={PUBLIC_MENU} />}
       <Toaster />
     </>

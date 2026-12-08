@@ -84,9 +84,11 @@ try {
     // 주간 거리: 7주차를 고르면 그 주 한 줄.
     await page.locator(".plan-bar").nth(6).click();
     assert.match(await page.locator(".plan-chart-pick").innerText(), /7주차 · 대회 연습/);
-    // 진행 중 플랜 카드: 대회 맞춤 → 7주 개요(잠금), 헬스 → 다음 헬스 날.
+    // 진행 중 플랜 카드: 대회 맞춤 → 주 개요(잠금, 주 수는 오늘에 따라 달력 주로 셈), 헬스 → 다음 헬스 날.
     await page.locator(".plan-pcard").nth(1).click();
-    assert.equal(await page.locator(".plan-race-weeks li").count(), 7, `${width}: 대회 맞춤 7주`);
+    const raceWeeks = Number((await page.locator("#plan-race-title small").innerText()).match(/(\d+)주 ·/)?.[1]);
+    assert.ok(raceWeeks >= 1, `${width}: 대회 맞춤 주 수`);
+    assert.equal(await page.locator(".plan-race-weeks li").count(), raceWeeks, `${width}: 대회 맞춤 ${raceWeeks}주`);
     await page.locator(".plan-pcard").nth(2).click();
     assert.match(await page.locator(".plan-day-title").innerText(), /헬스 A/);
     // 플랜 고르기: 하프 8개, 헬스 20개.
