@@ -114,7 +114,10 @@ try {
     assert.equal(picks[0], "부산 해운대구", `${width}: 동네 고르기 첫 예시는 지방`);
     assert.ok(!picks.includes("서울 마포구"), `${width}: 서울 기본값 없음`);
     // 키보드로 고른다(뒤의 키보드 focus 테두리 검사가 마우스 클릭 뒤 상태에 흔들리지 않게).
-    await page.locator(".ld-score .rg-pick-chip", { hasText: "부산 해운대구" }).focus();
+    const pickChip = page.locator(".ld-score .rg-pick-chip", { hasText: "부산 해운대구" });
+    // data-state="pick" 은 첫 HTML 에도 있어, React 가 단추에 붙기 전에 누르면 사라진다(대회 달력과 같은 기다림).
+    await pickChip.evaluate((element) => new Promise((done) => { const ready = () => Object.keys(element).some((key) => key.startsWith("__react")); const tick = () => (ready() ? done() : setTimeout(tick, 50)); tick(); }));
+    await pickChip.focus();
     await page.keyboard.press("Enter");
     // 24판: 히어로 오른쪽이 진짜 동네 점수 카드(게이지 + 24시간 띠)이고, 다가오는 대회가 기능 소개보다 위다.
     await page.waitForFunction(() => /^\d+$/.test(document.querySelector(".ld-hero .ld-score .sky-gin .num")?.textContent ?? ""));
@@ -176,7 +179,7 @@ try {
       assert.equal(sideBox?.width, rail ? 76 : 248, `${width}: ${rail ? "아이콘 줄 76px" : "왼쪽 메뉴 248px"}`);
       assert.equal(await tabs.isVisible(), false, `${width}: 넓은 화면에서는 아래 탭 숨김`);
       assert.equal((await side.locator('a[aria-current="page"]').innerText()).trim(), "대회", `${width}: 지금 메뉴`);
-      assert.equal(await side.locator("nav a").count(), 11, `${width}: 메뉴 11개`);
+      assert.equal(await side.locator(".sh-grp a").count(), 11, `${width}: 메뉴 11개`); // §56: 작은 줄(고객센터 · 앱 받기)은 따로
     }
     // 24판 대회: 달력이 먼저. 이번 달 대회 수 = 목록 줄 수.
     const rowsSel = phone ? ".rc-cards .rc-card" : ".rc-table tbody tr";
@@ -340,7 +343,13 @@ try {
     await page.locator(".sh-menu").click();
     const more = page.locator("dialog[open]");
     assert.equal(await more.locator('a[aria-current="page"]').innerText().then((text) => text.trim()), "러닝 코스", "메뉴에서 지금 쪽 표시");
-    for (const label of ["기록", "러닝 코스", "내 정보", "프리미엄", "고객센터", "설정"]) assert.equal(await more.locator(`a:has-text("${label}")`).count() >= 1, true, `메뉴: ${label}`);
+    // §56: 시트 = 찾기 → 둘러보기(아래 탭에 없는 칸) → 나 → 작은 줄(프리미엄 · 고객센터 · 앱 받기 · 로그인).
+    assert.deepEqual(await more.locator(".sh-more-cap").allInnerTexts(), ["둘러보기", "나"], "메뉴 묶음");
+    for (const label of ["러닝 코스", "모임", "톡방", "러닝 도구", "내 정보", "설정", "프리미엄", "고객센터", "로그인"]) assert.equal(await more.locator(`a:has-text("${label}")`).count() >= 1, true, `메뉴: ${label}`);
+    assert.equal(await more.locator('.sh-more-list a[href="/today/"], .sh-more-list a[href="/races/"]').count(), 0, "아래 탭 칸은 시트에 없음");
+    const sheetBox = await more.boundingBox();
+    assert.ok(sheetBox && Math.abs(sheetBox.y + sheetBox.height - 844) <= 1, "휴대폰 메뉴는 아래에서 올라오는 시트");
+    for (const box of await more.locator(".sh-more-small a, .sh-more-small button").evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().height))) assert.ok(box >= 48, "작은 줄 칸 48px");
     await more.locator(".sh-more-find").click();
     await page.locator("dialog.sh-palette input").waitFor({ state: "visible" });
     await page.keyboard.press("Escape");

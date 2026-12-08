@@ -402,7 +402,7 @@ test("앱 틀은 묶음 3개의 메뉴 11개(§56)·찾기·동네·아래 탭 5
   assert.deepEqual(order, ["/today/", "/plan/", "/train/", "/log/", "/races/", "/places/", "/meet/", "/meet/chat/", "/tools/", "/me/", "/settings/"]);
   assert.match(side, /<a href="\/races\/" class="sh-it" aria-current="page"/);
   const tabs = visible.slice(visible.indexOf('<nav class="sh-tabs"'));
-  assert.deepEqual([...tabs.slice(0, tabs.indexOf("</nav>")).matchAll(/<a href="([^"]+)"/g)].map((match) => match[1]), ["/today/", "/races/", "/train/", "/plan/", "/meet/"]);
+  assert.deepEqual([...tabs.slice(0, tabs.indexOf("</nav>")).matchAll(/<a href="([^"]+)"/g)].map((match) => match[1]), ["/today/", "/plan/", "/train/", "/log/", "/races/"]); // §52 아래 탭
   assert.doesNotMatch(tabs.slice(0, tabs.indexOf("</nav>")), /더보기/, "아래 탭에 더보기 없음");
   assert.match(tabs.slice(0, tabs.indexOf("</nav>")), /<a href="\/train\/" data-center="true"/, "가운데 훈련 버튼");
   assert.match(visible, /class="sh-menu" aria-label="메뉴 열기"/, "윗줄 메뉴 버튼");
@@ -413,6 +413,10 @@ test("앱 틀은 묶음 3개의 메뉴 11개(§56)·찾기·동네·아래 탭 5
   assert.match(visible, /<a href="\/premium\/" class="sh-pm" aria-label="프리미엄 · 곧 오픈"/);
   assert.equal(countOccurrences(tabs.slice(0, tabs.indexOf("</nav>")), 'width="28" height="28"'), 5, "아래 탭 아이콘 28px");
   assert.doesNotMatch(visible, /class="sh-preview"/, "공개 쪽에는 미리 보기 띠가 없다");
+  // §56: 큰 QR 카드 대신 메뉴 아래 작은 줄(고객센터 · 앱 받기).
+  assert.doesNotMatch(side, /class="sh-qr"/, "왼쪽 메뉴 QR 카드 없음");
+  assert.match(side, /<nav class="sh-slinks" aria-label="도움"><a href="\/help\/"/, "작은 줄: 고객센터");
+  assert.match(side, /class="sh-phone"[^>]*>[\s\S]{0,400}앱 받기/, "작은 줄: 앱 받기");
 });
 
 test("대회 자료와 대회 쪽은 공식 출처가 있는 진짜 대회만 담는다", async () => {
