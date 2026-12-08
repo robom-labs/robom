@@ -2,7 +2,7 @@
 // 원본: design-board-v23-work/tmpV24/nav_icons.py (보드 PcSide·PcTop·TabBar·Icons 와 같은 그림). 손으로 고치지 말고 원본을 고친 뒤 다시 옮긴다.
 import type { ReactNode } from "react";
 
-export type NavIconName = "today" | "today_night" | "log" | "train" | "plan" | "races" | "places" | "meet" | "me" | "premium" | "help" | "settings";
+export type NavIconName = "today" | "today_night" | "log" | "train" | "plan" | "races" | "places" | "meet" | "chat" | "tools" | "me" | "premium" | "help" | "settings";
 
 const ICONS: Record<NavIconName, { off: ReactNode; on: ReactNode }> = {
   today: {
@@ -36,6 +36,16 @@ const ICONS: Record<NavIconName, { off: ReactNode; on: ReactNode }> = {
   meet: {
     off: <><circle cx="8.75" cy="8.5" r="3.25" /><path d="M2.75 19.5c.45-3.55 2.85-5.6 6-5.6s5.55 2.05 6 5.6" /><circle cx="16.4" cy="7.4" r="2.75" /><path d="M15.9 12.9c2.85.05 4.95 1.95 5.35 5.3" /></>,
     on: <><circle cx="16.4" cy="7.4" r="2.75" fill="currentColor" fillOpacity=".45" /><path d="M15.9 12.9c2.85.05 4.95 1.95 5.35 5.3" /><circle cx="8.75" cy="8.5" r="3.25" fill="currentColor" /><path d="M2.75 19.5c.45-3.55 2.85-5.6 6-5.6s5.55 2.05 6 5.6z" fill="currentColor" /></>,
+  },
+  // 톡방(§55·§56): 말풍선 둘(방 목록). 같은 격자·선. 원본 nav_icons.py 에는 다음 보드 손질 때 옮긴다.
+  chat: {
+    off: <><path d="M6.25 4.75h8.5a3.25 3.25 0 0 1 3.25 3.25v3.5a3.25 3.25 0 0 1-3.25 3.25H10l-3.75 3v-3h0a3.25 3.25 0 0 1-3.25-3.25V8a3.25 3.25 0 0 1 3.25-3.25z" /><path d="M18 9.75h.25A2.75 2.75 0 0 1 21 12.5v2.75A2.75 2.75 0 0 1 18.25 18H18v2.25l-3-2.25h-2.5" /></>,
+    on: <><path d="M6.25 4.75h8.5a3.25 3.25 0 0 1 3.25 3.25v3.5a3.25 3.25 0 0 1-3.25 3.25H10l-3.75 3v-3h0a3.25 3.25 0 0 1-3.25-3.25V8a3.25 3.25 0 0 1 3.25-3.25z" fill="currentColor" /><path d="M18 9.75h.25A2.75 2.75 0 0 1 21 12.5v2.75A2.75 2.75 0 0 1 18.25 18H18v2.25l-3-2.25h-2.5" /><path d="M7.25 9.75h6.5" stroke="#fff" strokeWidth="1.6" /></>,
+  },
+  // 러닝 도구(§56): 초시계(페이스 계산기 · 기온별 복장 같은 도구 모음). 같은 격자·선. 원본 nav_icons.py 에는 다음 보드 손질 때 옮긴다.
+  tools: {
+    off: <><circle cx="12" cy="13.5" r="7.25" /><path d="M9.75 3.25h4.5M12 3.25v3" /><path d="M12 13.5V9.6M12 13.5l2.6 1.5" /><path d="M18.1 7.4l1.4-1.4" /></>,
+    on: <><circle cx="12" cy="13.5" r="7.25" fill="currentColor" /><path d="M9.75 3.25h4.5M12 3.25v3" /><path d="M12 13.5V9.6M12 13.5l2.6 1.5" stroke="#fff" strokeWidth="2" /><path d="M18.1 7.4l1.4-1.4" /></>,
   },
   me: {
     off: <><circle cx="12" cy="12" r="9" /><circle cx="12" cy="9.9" r="3.1" /><path d="M6.4 18.45c1.25-2.45 3.25-3.7 5.6-3.7s4.35 1.25 5.6 3.7" /></>,

@@ -12,7 +12,7 @@ export const sidoSlugs = [...regionsSource.matchAll(/slug: "([a-z-]+)"/g)].map((
 export const movedSidoSlugs = [...(regionsSource.match(/SIDO_ALIASES[^{]*\{([^}]*)\}/)?.[1] ?? "").matchAll(/([a-z-]+):/g)].map((match) => match[1]);
 
 /** 로봄 새 사이트의 쪽(끝에 / 를 붙인 주소가 실제 주소다). */
-export const publicRoutes = ["/", "/races/", "/places/", "/places/photo-credits/", "/premium/", "/help/", "/refund/", "/account/delete/", "/login/", "/terms/location/"];
+export const publicRoutes = ["/", "/races/", "/places/", "/tools/", "/places/photo-credits/", "/premium/", "/help/", "/refund/", "/account/delete/", "/login/", "/terms/location/"];
 /** 열리고 검색도 막지 않지만, 검색으로 찾아올 까닭이 없어 사이트맵에는 넣지 않는 쪽(SEO_PLAN 4-6: 로그인·계정 지우기·환불·위치 약관·사진 출처). */
 export const sitemapSkipRoutes = ["/places/photo-credits/", "/refund/", "/account/delete/", "/login/", "/terms/location/"];
 export const raceRoutes = raceIds.map((id) => `/races/${id}/`);
