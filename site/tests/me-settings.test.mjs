@@ -124,17 +124,20 @@ test("/settings/ 는 목차(알림 먼저)·연결 3줄·표시 저장을 갖춘
     if (key === "notify") assert.doesNotMatch(opening, /hidden/, "알림 칸 보임");
     else assert.match(opening, /hidden/, `${key} 칸 숨김`);
   }
-  // 기록·연결: 갤럭시 워치·삼성 헬스 / 가민 / 애플워치 3줄, 줄마다 버튼 하나, 그 밖의 워치 없음.
+  // 기록·연결(§49, 기록 화면 "기록 가져오기" 창과 같은 부품): 갤럭시 워치·삼성 헬스 / 가민 2줄. 애플워치·받은 시각은 없다(앱은 안드로이드뿐).
   const connect = block(main, '<section class="ui-card st-panel" id="st-connect"');
   const rows = [...connect.matchAll(/<li class="st-conn"[\s\S]*?<\/li>/g)].map((match) => match[0]);
-  assert.equal(rows.length, 3, "연결 3줄");
-  assert.deepEqual(rows.map((row) => text(row).match(/(갤럭시 워치 · 삼성 헬스|가민|애플워치)/)[1]), ["갤럭시 워치 · 삼성 헬스", "가민", "애플워치"]);
-  for (const row of rows) assert.equal(count(row, "<button"), 1, "줄마다 버튼 하나");
-  // 기기마다 연결 흐름(MASTER_PLAN §17-6): 갤럭시는 연결됨 · 지금 가져오기, 가민은 승인 대기 · 오픈하면 알림, 줄마다 가져오는 항목
-  assert.equal(count(connect, ">지금 가져오기</button>"), 1);
+  assert.equal(rows.length, 2, "연결 2줄");
+  assert.deepEqual(rows.map((row) => text(row).match(/(갤럭시 워치 · 삼성 헬스|가민)/)[1]), ["갤럭시 워치 · 삼성 헬스", "가민"]);
+  // 갤럭시는 연결됨 · 앱을 열 때마다 자동(웹에서 누를 버튼 없음), 가민은 준비 중 · 열리면 알림, 줄마다 가져오는 항목
+  assert.equal(count(rows[0], "<button"), 0, "갤럭시(연결됨)는 버튼 없음");
+  assert.match(text(rows[0]), /앱을 열 때마다 자동으로 들어와요/);
+  assert.equal(count(rows[1], "<button"), 1, "가민 버튼 하나");
+  assert.equal(count(connect, ">지금 가져오기</button>"), 0);
   assert.equal(count(connect, ">오픈하면 알림 받기</button>"), 1);
-  assert.equal(count(text(connect), "가져오는 항목"), 3);
-  assert.equal(count(connect, ">아이폰 앱 나오면 알림 받기</button>"), 1);
+  assert.equal(count(text(connect), "가져오는 항목"), 2);
+  assert.ok(!text(connect).includes("애플워치"), "애플워치 줄 없음");
+  assert.ok(!/가져옴/.test(text(connect)), "받은 시각 없음");
   for (const other of ["스트라바", "코로스", "순토", "폴라", "픽셀 워치"]) assert.ok(!connect.includes(other), other);
   assert.ok(!connect.includes("ui-btn--primary"), "연결 칸은 코랄 없음");
   // 처음 그린 화면에는 바꾼 것이 없으니 코랄 저장 버튼이 없다.

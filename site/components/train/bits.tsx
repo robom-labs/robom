@@ -1,32 +1,20 @@
-// 훈련 쪽에서 여러 번 쓰는 작은 그림: 난이도 점 3개, 좋아요 하트, 목적 칩, 추천 이유 아이콘.
-import { IconCalendar, IconChart } from "@/components/icons";
-import { PURPOSES, effortDots, type Effort, type Purpose, type Recommendation } from "@/data/train-library";
+// 훈련 쪽에서 여러 번 쓰는 작은 그림: 난이도 별 5개, 목적 칩.
+import { PURPOSES, STAR_LABEL, type Purpose } from "@/data/train-library";
 
-export const fmt = (value: number) => value.toLocaleString("ko-KR");
+const STAR = "M12 2.6l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17l-5.7 3.1 1.2-6.4L2.8 9.3l6.4-.8z";
 
-export function Dots({ effort }: { effort: Effort }) {
-  const n = effortDots(effort);
-  return <span className="tr-dots" aria-hidden="true">{[1, 2, 3].map((index) => <i key={index} data-on={index <= n || undefined} />)}</span>;
-}
-
-export function Heart({ on, size = 16 }: { on: boolean; size?: number }) {
+/** 난이도 별(채운 별 n개 + 빈 별). 그림이라 화면 읽기에는 "난이도 별 n개 · 말"로 읽힌다. */
+export function Stars({ n, size }: { n: number; size?: "lg" }) {
+  const px = size === "lg" ? 16 : 13;
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill={on ? "currentColor" : "none"} stroke="currentColor" strokeWidth={2} strokeLinejoin="round" aria-hidden="true" focusable="false">
-      <path d="M12 20.3s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" />
-    </svg>
+    <span className="tr-stars" role="img" aria-label={`난이도 별 ${n}개 · ${STAR_LABEL[n]}`} title={STAR_LABEL[n]}>
+      {[1, 2, 3, 4, 5].map((index) => (
+        <svg key={index} width={px} height={px} viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-on={index <= n || undefined}><path d={STAR} /></svg>
+      ))}
+    </span>
   );
 }
 
 export function PurposeChip({ purpose }: { purpose: Purpose }) {
   return <span className="tr-pur" data-p={purpose}>{PURPOSES[purpose]}</span>;
-}
-
-export function ReasonIcon({ kind }: { kind: Recommendation["icon"] }) {
-  if (kind === "plan") return <IconCalendar size={16} />;
-  if (kind === "feel") return <IconChart size={16} />;
-  return (
-    <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} aria-hidden="true" focusable="false">
-      <circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4" /><path d="M12 11.5v1" strokeLinecap="round" />
-    </svg>
-  );
 }
