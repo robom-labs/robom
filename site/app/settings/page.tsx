@@ -1,7 +1,9 @@
 // 설정(24판 PcSettings·Settings·DeviceConnect, LAYOUT_MAP §13). 처음 열리는 칸은 알림. 표시 설정만 이 브라우저에 진짜로 저장된다.
+// 목차 맨 아래 "자료 안내"(#data, §56) = 화면마다 지운 출처·기준일 모음(data/data-notes.ts).
 import type { Metadata } from "next";
 import { SettingsScreen } from "@/components/settings/SettingsScreen";
 import { AppShell } from "@/components/shell";
+import { DATA_NOTES } from "@/data/data-notes";
 import { pageMeta } from "@/lib/seo";
 import "./settings.css";
 import "@/components/auth/nickname.css";
@@ -16,7 +18,7 @@ export const metadata: Metadata = pageMeta({
 export default function SettingsPage() {
   return (
     <AppShell active="settings" preview>
-      <SettingsScreen />
+      <SettingsScreen dataNotes={DATA_NOTES} />
     </AppShell>
   );
 }

@@ -55,12 +55,14 @@ for (const path of ["/me/", "/settings/"]) {
 test("/me/ 는 위 띠·왼쪽 2/3·오른쪽 1/3·아래 묶음과 보드 숫자를 담는다", async () => {
   const { main } = await page("/me/");
   const all = text(main);
-  // 주 버튼은 하나("프로필 고치기"), 보조 "설정".
-  assert.equal(count(main, "ui-btn--primary"), 1, "코랄 주 버튼 하나");
-  assert.match(main, /class="ui-btn ui-btn--primary"[^>]*>프로필 고치기/);
+  // §56: 주 버튼 없음(§52 3절 "내 정보 = 보는 화면"). 웹에서 못 하는 "프로필 고치기" 코랄을 뺐고, 머리줄은 흰 "설정" 하나.
+  assert.equal(count(main, "ui-btn--primary"), 0, "코랄 주 버튼 없음");
+  assert.ok(!text(main).includes("프로필 고치기"), "프로필 고치기 없음");
+  // §56: 프리미엄 안내는 윗줄 버튼 하나 — 내 정보 안 프리미엄 칩·카드 없음.
+  assert.ok(!main.includes("me-prem"), "내 정보 프리미엄 카드 없음");
   // 위 띠: 프로필(레벨 테·대표 배지·동네·누적 3개) + 레벨 카드.
   const prof = text(block(main, '<section class="ui-card me-prof"'));
-  for (const word of ["피리", "사전 체험", "새벽 러너", "서울 마포구", "함께한 지 2년 3개월", "대표 배지", "2,416", "352", "18", "/ 38"]) assert.ok(prof.includes(word), `프로필: ${word}`);
+  for (const word of ["피리", "새벽 러너", "서울 마포구", "함께한 지 2년 3개월", "대표 배지", "2,416", "352", "18", "/ 38"]) assert.ok(prof.includes(word), `프로필: ${word}`);
   const lv = text(block(main, '<section class="ui-card me-lv"'));
   for (const word of ["Lv.", "23", "2,340", "/ 2,600 XP", "260 XP", "26km 남음", "달리기 · 플랜 지키기 · 배지", "러닝 실력", "헬스 실력"]) assert.ok(lv.includes(word), `레벨: ${word}`);
   // 왼쪽·오른쪽 칸과 순서.
@@ -84,7 +86,8 @@ test("/me/ 는 위 띠·왼쪽 2/3·오른쪽 1/3·아래 묶음과 보드 숫�
   assert.doesNotMatch(road.slice(0, road.indexOf(">")), /\sopen/);
   assert.ok(text(road).includes("XP 얻는 법"));
   assert.ok(main.indexOf("me-road") > main.indexOf('class="me-r"'), "레벨 길은 맨 아래");
-  assert.ok(all.includes("내 대회") && all.includes("저장한 장소") && all.includes("계정·설정"), "바로가기");
+  assert.ok(all.includes("내 대회") && all.includes("저장한 장소"), "바로가기");
+  assert.ok(!all.includes("계정·설정"), "바로가기에 머리줄 설정과 겹치는 계정·설정 없음(§56)");
 });
 
 test("/me/ 내 목표는 가입 질문과 같은 답(목표 1~3개·실력·요일)을 보여 주고 바꾸기가 있다(§15-3)", async () => {
@@ -144,9 +147,16 @@ test("/settings/ 는 목차(알림 먼저)·연결 3줄·표시 저장을 갖춘
   assert.equal(count(main, "ui-btn--primary"), 0, "바꾼 것 없을 때 코랄 0개");
   const display = text(block(main, '<section class="ui-card st-panel" id="st-display"'));
   for (const word of ["거리 단위", "페이스 표시", "주 시작 요일", "시간 표시", "이 브라우저에 저장됨", "날씨 동네"]) assert.ok(display.includes(word), `표시: ${word}`);
-  // 값은 지금 승인된 값.
+  // §56: 프리미엄 값·혜택은 /premium/ 한 곳 — 설정 칸에는 내 상태·구독 관리·환불만, 값 카드 없음.
   const premium = text(block(main, '<section class="ui-card st-panel" id="st-premium"'));
-  for (const word of ["11,900", "59,900", "99,000", "첫 1,000명 · 그 뒤 129,000원", "결제 후 7일 안 전액 환불", "앱에서 프리미엄 보기", "사전 체험 중"]) assert.ok(premium.includes(word), `프리미엄: ${word}`);
+  for (const word of ["결제 후 7일 안 전액 환불", "값·혜택 보기", "사전 체험 중", "구독 관리", "환불 안내"]) assert.ok(premium.includes(word), `프리미엄: ${word}`);
+  for (const word of ["11,900", "59,900", "99,000"]) assert.ok(!premium.includes(word), `설정에 값 없음: ${word}`);
+  // §56: 목차 맨 아래 "자료 안내" → 출처·기준일 모음(날씨 기상청 · 대회 공식 사이트 · 러닝 코스 · 지도 네이버).
+  assert.match(main, /<p class="st-toc-data"><a href="#data"[^>]*>자료 안내<\/a>/);
+  const data = text(block(main, '<section class="ui-card st-panel" id="st-data"'));
+  for (const word of ["자료 안내", "기상청", "각 대회 공식 사이트", "기준일", "OpenStreetMap", "네이버 지도", "사진·코스 선 출처"]) assert.ok(data.includes(word), `자료 안내: ${word}`);
+  const help = text(block(main, '<section class="ui-card st-panel" id="st-help"'));
+  assert.ok(help.includes("위치기반서비스 이용약관"), "고객센터·약관에 위치 약관");
   const leave = text(block(main, '<section class="ui-card st-panel" id="st-leave"'));
   assert.ok(leave.includes("보통 15분 안 삭제"), "탈퇴는 약 15분(MASTER_PLAN §4-13)");
   assert.ok(!leave.includes("30일 보관"), "옛 30일 보관 문구 없음");

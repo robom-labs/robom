@@ -1,16 +1,15 @@
 // 앱 틀: 왼쪽 메뉴(≥1280) · 아이콘 줄(768–1279) · 아래 탭(<768) + 윗줄 + 본문. 24판 보드 PcSide·PcTop·TabBar 를 따른다.
 // 쓰는 법: <AppShell active="races">…</AppShell>   회원 화면(미리 보기)은 preview 를 켠다.
 // preview 화면은 MemberGate 가 감싼다: 손님은 미리 보기 그대로, 로그인한 회원은 내 자료·빈 상태(components/auth).
-/* eslint-disable @next/next/no-img-element -- 빌드 때 만든 고정 크기 QR SVG 라 이미지 런타임이 필요 없다. */
 import type { ReactNode } from "react";
 import { SITE_BUILD_SHA, SITE_VERSION } from "@/app/app-data";
 import "@/components/auth/auth.css";
 import { MemberGate } from "@/components/auth/MemberGate";
 import { MemberHint } from "@/components/auth/SessionHint";
 import { ShellAccount } from "@/components/auth/ShellAuth";
-import { INSTALL_QR_SRC, PREMIUM_STATUS_SHORT, SUPPORT_EMAIL } from "@/lib/site";
+import { PREMIUM_STATUS_SHORT, SUPPORT_EMAIL } from "@/lib/site";
 import { RobomLogo, RobomMascot } from "../brand/RobomLogo";
-import { IconChevronRight, IconMenu } from "../icons";
+import { IconMenu } from "../icons";
 import { NavIcon, UtilIcon } from "../nav-icons";
 import { A } from "../ui/A";
 import { NAV_ALL, NAV_GROUPS, NAV_TABS, type NavItem, type NavKey } from "./nav";
@@ -65,11 +64,11 @@ export function AppShell({ active, children, preview = false, bleed = false }: {
           ))}
         </div>
         <div className="sh-sfoot">
-          <OverlayButton overlay="phone" className="sh-phone" aria-label="휴대폰에서 달리기: QR 보기">
-            <span className="sh-qr"><img src={INSTALL_QR_SRC} alt="" width={46} height={46} /></span>
-            <span className="sh-phone-ic"><UtilIcon name="phone" size={22} /></span>
-            <span className="sh-phone-text"><b className="long">휴대폰에서 달리기</b><b className="short">휴대폰</b><small>타이머·목소리 코치</small><em>QR로 앱 열기<IconChevronRight size={13} strokeWidth={2.4} /></em></span>
-          </OverlayButton>
+          {/* §56: 큰 QR 카드 대신 작은 줄 하나(고객센터 · 앱 받기). 프리미엄은 윗줄 버튼 한 곳. */}
+          <nav className="sh-slinks" aria-label="도움">
+            <A href="/help/" aria-current={active === "help" ? "page" : undefined}><NavIcon name="help" on={active === "help"} size={16} /><span>고객센터</span></A>
+            <OverlayButton overlay="phone" className="sh-phone" aria-label="로봄 앱 받기: QR 보기"><UtilIcon name="phone" size={16} /><span>앱 받기</span></OverlayButton>
+          </nav>
           <ShellAccount />
         </div>
       </aside>
@@ -83,7 +82,7 @@ export function AppShell({ active, children, preview = false, bleed = false }: {
           <div className="sh-top-r">
             <RegionPill />
             <NotifyBell />
-            <A className="sh-pm" href="/premium/" aria-label={`프리미엄 · ${PREMIUM_STATUS_SHORT}`}><NavIcon name="premium" on size={17} />프리미엄<span>{PREMIUM_STATUS_SHORT}</span></A>
+            <A className="sh-pm" href="/premium/" aria-label={`프리미엄 · ${PREMIUM_STATUS_SHORT}`} aria-current={active === "premium" ? "page" : undefined}><NavIcon name="premium" on size={17} />프리미엄<span>{PREMIUM_STATUS_SHORT}</span></A>
             <OverlayButton overlay="more" className="sh-menu" aria-label={inMore ? "메뉴 열기 (지금 화면 포함)" : "메뉴 열기"} data-on={inMore || undefined}><IconMenu size={24} strokeWidth={2.2} /></OverlayButton>
           </div>
         </header>
