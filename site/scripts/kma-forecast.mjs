@@ -199,7 +199,7 @@ async function callMid(regId, tmFc) {
       if (code !== "00") throw new Error(`resultCode ${code} ${json.response?.header?.resultMsg ?? ""}`);
       return json.response.body.items.item[0] ?? null;
     } catch (error) {
-      if (attempt === 3) throw new Error(`mid ${regId} ${tmFc}: ${String(error?.message ?? error).replace(/serviceKey=[^&\s]+/g, "serviceKey=***").slice(0, 120)}`);
+      if (attempt === 3 || /resultCode 03/.test(String(error?.message))) throw new Error(`mid ${regId} ${tmFc}: ${String(error?.message ?? error).replace(/serviceKey=[^&\s]+/g, "serviceKey=***").slice(0, 120)}`);
       await new Promise((r) => setTimeout(r, 1500 * attempt));
     }
   }
@@ -216,14 +216,28 @@ export function midDays(item, tmFc) {
 }
 await mkdir(midDir, { recursive: true });
 for (const file of await readdir(midDir)) if (file.endsWith(".json")) await rm(resolve(midDir, file));
-const tmFc = latestMid();
+/** 바로 앞 발표(06시 → 전날 18시, 18시 → 같은 날 06시) */
+export function previousMid(tmFc) {
+  if (tmFc.endsWith("1800")) return `${tmFc.slice(0, 8)}0600`;
+  const d = new Date(Date.UTC(+tmFc.slice(0, 4), +tmFc.slice(4, 6) - 1, +tmFc.slice(6, 8) - 1));
+  return `${d.toISOString().slice(0, 10).replace(/-/g, "")}1800`;
+}
+// 06시 발표가 한낮까지 NO_DATA(resultCode 03)로 오는 날이 있다(12/8 배포에서 10개 구역 모두 0개). 그때는 바로 앞 발표를 쓴다.
+const midTimes = [latestMid(), previousMid(latestMid())];
+let tmFc = midTimes[0];
 let midOk = 0;
 for (const regId of MID_REGIONS) {
   try {
-    const item = await callMid(regId, tmFc);
-    const days = item ? midDays(item, tmFc) : [];
+    let item = null;
+    let used = midTimes[0];
+    for (const candidate of midTimes) {
+      try { item = await callMid(regId, candidate); used = candidate; break; }
+      catch (error) { if (candidate === midTimes.at(-1) || !/resultCode 03/.test(String(error?.message ?? error))) throw error; }
+    }
+    tmFc = used;
+    const days = item ? midDays(item, used) : [];
     if (!days.length) throw new Error(`mid ${regId}: 빈 예보`);
-    await writeFile(resolve(midDir, `${regId}.json`), JSON.stringify({ v: 1, provider: "kma-mid", regId, tmFc, fetchedAt: Date.now(), days }));
+    await writeFile(resolve(midDir, `${regId}.json`), JSON.stringify({ v: 1, provider: "kma-mid", regId, tmFc: used, fetchedAt: Date.now(), days }));
     midOk += 1;
   } catch (error) {
     failed.push(String(error?.message ?? error).replace(/serviceKey=[^&\s]+/g, "serviceKey=***"));
