@@ -117,9 +117,11 @@ export async function completeSignup(backend: AuthBackend, input: SignupInput): 
 }
 
 /** 질문 3개 답(목표 1~3개·지금 실력·요일). 오늘 첫 방문·/plan/·앱이 읽도록 서버 user_settings.settings.welcome_quiz 에 둔다. */
-export type QuizPayload = { goals: string[]; level: string | null; days: number[]; raceId?: string | null };
+// monthKm: 내 정보 › 내 목표의 "한 달 거리 목표"(§49). 서버 함수는 정해 둔 키만 검사하고 묶음 그대로 저장하므로 표·함수 변경 없이 month_km 로 더한다.
+// 목표가 없으면 키를 아예 보내지 않는다(묶음째 저장이라 빼면 지워진다).
+export type QuizPayload = { goals: string[]; level: string | null; days: number[]; raceId?: string | null; monthKm?: number | null };
 export async function saveQuizAnswers(backend: AuthBackend, answers: QuizPayload): Promise<BackendError | null> {
-  const { error } = await backend.rpc(RPC.saveQuiz, { p_answers: { goals: answers.goals, level: answers.level, days: answers.days, race_id: answers.raceId ?? null } });
+  const { error } = await backend.rpc(RPC.saveQuiz, { p_answers: { goals: answers.goals, level: answers.level, days: answers.days, race_id: answers.raceId ?? null, ...(answers.monthKm != null ? { month_km: answers.monthKm } : {}) } });
   return error;
 }
 

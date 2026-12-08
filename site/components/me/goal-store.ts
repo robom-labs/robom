@@ -69,10 +69,10 @@ export const authGoalBackend: GoalBackend = {
   save: async (payload) => {
     const auth = await getAuthBackend();
     if (!auth) return false;
-    return !(await saveQuizAnswers(auth, { goals: payload.goals, level: payload.level, days: payload.days, raceId: payload.race_id }));
+    return !(await saveQuizAnswers(auth, { goals: payload.goals, level: payload.level, days: payload.days, raceId: payload.race_id, monthKm: payload.month_km }));
   },
   // 회원에게 답이 없으면 빈 답("선택 전") — 예시 러너 답을 보이지 않는다.
-  empty: { goals: [], level: null, days: [], raceId: null },
+  empty: { goals: [], level: null, days: [], raceId: null, monthKm: null },
 };
 
 /** 로그인 상태에 맞춰 저장소를 고른다: 회원은 서버, 손님(미리 보기)은 이 브라우저. 내 목표 화면이 한 번 부른다. */

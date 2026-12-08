@@ -13,7 +13,7 @@
 
 /* ── 요약 + 히트맵 ── */
 .lg-top { padding: 20px 24px; }
-.lg-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.lg-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.1fr); }
 .lg-stats > div { display: flex; flex-direction: column; gap: 4px; padding: 0 20px; min-width: 0; }
 .lg-stats > div:first-child { padding-left: 0; }
 .lg-stats > div + div { border-left: 1px solid var(--line-soft); }
@@ -330,6 +330,7 @@ button.lg-wcol[aria-pressed="true"] { background: #fbf3ee; box-shadow: inset 0 0
 /* ── 태블릿(768~1099): 오른쪽 칸이 없어지고, 줄을 누르면 오른쪽에서 시트가 나온다 ── */
 @media (max-width: 1099px) {
   .lg-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 0; }
+  .lg-stats > .lg-goalcell { grid-column: 1 / -1; border-left: 0; padding-left: 0; }
   .lg-stats > div:nth-child(3) { border-left: 0; padding-left: 0; }
   .lg-body, .lg-an { grid-template-columns: minmax(0, 1fr); }
   .lg-side { position: static; max-height: none; overflow: visible; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
@@ -415,3 +416,120 @@ button.lg-wcol[aria-pressed="true"] { background: #fbf3ee; box-shadow: inset 0 0
 .lgn-km--mini:hover { background: #fff; color: #1d3047; }
 .lgn-cur { box-sizing: border-box; width: 22px; height: 22px; border-radius: 50%; background: #f35f46; border: 4px solid #fff; box-shadow: 0 0 0 6px rgba(243, 95, 70, .25), 0 2px 6px rgba(29, 48, 71, .3); }
 .lgn-place { box-sizing: border-box; width: 18px; height: 18px; border-radius: 50%; background: #f35f46; border: 3px solid #fff; box-shadow: 0 0 0 4px rgba(243, 95, 70, .25); }
+
+/* ── §49 기록 화면 고치기 (고른 달 · 월 목표 · 가져오기 · 일요일 주) ── */
+.lg-mnav { display: inline-flex; align-items: center; gap: 4px; }
+.lg-mnav-a { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: var(--navy); }
+.lg-mnav-a:hover:not(:disabled) { background: #f4f1ee; }
+.lg-mnav-a:disabled { color: #b8bfc9; cursor: not-allowed; }
+.lg-mnav-t { min-width: 112px; text-align: center; font-size: 18px; font-weight: 900; letter-spacing: -.02em; white-space: nowrap; }
+.lg-stats dd.lg-stat-cmp b { color: var(--sub); font-size: inherit; font-weight: 900; }
+.lg-stats dd.lg-stat-cmp[data-up] b { color: var(--navy); }
+.lg-year[data-part="month"] .lg-month { margin-top: 0; padding-top: 0; border-top: 0; }
+.lg-goalcell { justify-content: flex-start; }
+.lg-goalcell dd { white-space: normal; }
+.lg-goal-btn { display: inline-flex; align-items: baseline; gap: 3px; color: var(--navy); border-radius: 10px; }
+.lg-goal-btn span { margin-left: 6px; color: var(--sub); font-size: 13px; font-weight: 800; }
+.lg-goal-btn:hover span { color: var(--coral-ink); }
+.lg-goalcell .lg-msum-bar { display: block; width: 100%; margin-top: 6px; }
+.lg-goalcell .ui-btn { margin-top: 8px; }
+/* 요일 색: 토 파랑 · 일 빨강(§48 1절) */
+.lg-cal-wd[data-dow="sun"], .lg-cal-day[data-dow="sun"]:not([data-s="run"]), small[data-dow="sun"] { color: var(--coral-ink); }
+.lg-cal-wd[data-dow="sat"], .lg-cal-day[data-dow="sat"]:not([data-s="run"]), small[data-dow="sat"] { color: var(--blue-ink); }
+/* 훈련 나눔 */
+.lg-mix { display: flex; gap: 3px; height: 14px; border-radius: 99px; overflow: hidden; }
+.lg-mix span { min-width: 8px; background: var(--navy); }
+.lg-mix span[data-t="tempo"] { background: var(--coral); }
+.lg-mix span[data-t="long"] { background: var(--blue); }
+.lg-mix span[data-t="recovery"] { background: var(--faint); }
+.lg-mix span[data-t="test"] { background: var(--gold); }
+.lg-mix span[data-t="gym"] { background: #8e9cc0; }
+.lg-mix-key { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 6px 16px; color: var(--sub); font-size: 13.5px; font-weight: 700; }
+.lg-mix-key li { display: flex; align-items: center; gap: 8px; }
+.lg-mix-key b { margin-left: auto; color: var(--navy); font-size: 15px; }
+.lg-msum-t { color: var(--navy) !important; font-size: 15px !important; font-weight: 900 !important; }
+.lg-msum-none { color: var(--sub); font-size: 14px; font-weight: 700; }
+.lg-msum-plan { color: var(--sub); font-size: 13.5px; font-weight: 700; }
+.lg-msum-plan b { color: var(--green-ink); font-size: 15px; }
+.lg-msum-long button { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; color: var(--navy); font-size: 15px; font-weight: 900; }
+.lg-msum-long button:hover { color: var(--coral-ink); }
+.lg-msum-long button .num { font-size: 20px; }
+/* 표: 헬스 줄은 한 칸, 없는 심박은 — */
+.lg-table td.c-gym { color: var(--sub); font-size: 13.5px; font-weight: 700; }
+.lg-table td.c-gym .num { font-size: 15px; color: var(--navy); }
+.lg-na { color: #a0a8b4; font-weight: 700; }
+.lg-pane-note { color: var(--sub); font-size: 12.5px; font-weight: 700; text-align: center; padding: 4px 0 2px; }
+/* 기록 가져오기 창(설정 › 기록·연결과 같은 부품) */
+.lg-import-lead { margin-bottom: 8px; color: var(--ink, var(--navy)); font-size: 15px; font-weight: 700; line-height: 1.55; }
+.lg-import-lead b { font-weight: 900; }
+.lg-import-foot { margin-top: 10px; color: var(--sub); font-size: 12.5px; font-weight: 700; }
+.lg-import .st-conn { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; min-height: 60px; padding: 12px 0; border-bottom: 1px solid var(--line-soft); }
+.lg-import .st-conn:last-child { border-bottom: 0; }
+.lg-import .st-conn-ic { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: #f4f1ee; color: var(--sub); }
+.lg-import .st-conn[data-on] .st-conn-ic { background: #eef3ff; color: var(--blue-ink); }
+.lg-import .st-row-t { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.lg-import .st-row-t > b { font-size: 15px; font-weight: 900; letter-spacing: -.02em; }
+.lg-import .st-row-t > small { display: flex; align-items: center; gap: 4px 8px; flex-wrap: wrap; color: var(--sub); font-size: 13px; font-weight: 700; }
+.lg-import .st-conn .ui-chip { min-height: 22px; padding: 0 8px; font-size: 12px; }
+.lg-import .st-row-v { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+@media (max-width: 767px) { .lg-import .st-conn { flex-wrap: wrap; } .lg-import .st-row-v { width: 100%; justify-content: flex-start; } }
+.lg-goalform { display: flex; flex-direction: column; gap: 12px; }
+.lg-goalform .me-mg-acts { display: flex; justify-content: space-between; gap: 8px; }
+.lg-goal-input { display: inline-flex; align-items: center; gap: 8px; }
+.lg-goal-input input { width: 140px; min-height: 48px; padding: 0 12px; border-radius: 12px; border: 0; box-shadow: inset 0 0 0 1.5px var(--line-2); font: inherit; font-size: 18px; font-weight: 800; }
+.lg-goal-input span:not(.sr-only) { color: var(--sub); font-weight: 800; }
+.lg-goalform .me-mg-err { color: var(--coral-ink); font-size: 13px; font-weight: 800; }
+/* §52 11-5: 가장 최근 기록 + 이번 주(일~토) 7칸 — 달린 뒤 첫 화면 */
+.lg-now { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 20px 32px; padding: 22px 24px; }
+.lg-now-last { display: flex; flex-direction: column; gap: 10px; }
+.lg-now-k { color: var(--sub); font-size: 13.5px; font-weight: 800; }
+.lg-now-name { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 20px; font-weight: 900; letter-spacing: -.02em; color: var(--navy); }
+.lg-now-name .lg-dot { width: 10px; height: 10px; }
+.lg-now-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.lg-now-nums dt { color: var(--sub); font-size: 13px; font-weight: 700; }
+.lg-now-nums dd { display: flex; align-items: baseline; gap: 2px; white-space: nowrap; }
+.lg-now-nums dd b { font-size: 28px; color: var(--navy); }
+.lg-now-nums dd small { color: var(--sub); font-size: 13px; font-weight: 700; }
+.lg-now-week { display: flex; flex-direction: column; gap: 10px; }
+.lg-now-whead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.lg-now-whead h2 { font-size: 17px; font-weight: 900; }
+.lg-now-whead h2 span { margin-left: 6px; color: var(--sub); font-size: 13.5px; font-weight: 700; }
+.lg-now-whead p { color: var(--sub); font-size: 14px; font-weight: 700; white-space: nowrap; }
+.lg-now-whead p b { margin-right: 1px; color: var(--navy); font-size: 22px; }
+.lg-wk7 { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; flex: 1; min-height: 132px; }
+.lg-wk7 li { position: relative; display: grid; grid-template-rows: 18px minmax(0, 1fr) 20px; justify-items: center; gap: 4px; }
+.lg-wk7-km { color: var(--navy); font-size: 13px; }
+.lg-wk7-bar { display: flex; align-items: flex-end; justify-content: center; width: 100%; border-radius: 10px; background: #f6f2ee; overflow: hidden; }
+.lg-wk7-bar i { display: block; width: 100%; border-radius: 10px; background: var(--coral); }
+.lg-wk7 li[data-future] .lg-wk7-bar { background: none; box-shadow: inset 0 0 0 1.5px var(--line-soft); }
+.lg-wk7 li small { color: var(--sub); font-size: 13px; font-weight: 800; }
+.lg-wk7 li[data-today] small { display: grid; place-items: center; width: 22px; height: 20px; border-radius: 6px; background: var(--navy); color: #fff; }
+.lg-wk7-gym { position: absolute; top: 24px; width: 6px; height: 6px; border-radius: 50%; background: #8e9cc0; }
+@media (max-width: 1099px) { .lg-now { grid-template-columns: 1fr; } }
+
+/* 휴대폰 한 손 쓰기(§52 6절): 누르는 것 48px 이상, 글자 13px 이상 */
+@media (max-width: 767px) {
+  .lg-now { padding: 18px; gap: 18px; }
+  .lg-now-nums dd b { font-size: 26px; }
+  .lg-wk7 { min-height: 104px; }
+  .lg-stats .lg-stat-cmp { font-size: 13px; white-space: normal; }
+  .lg-stats dd.lg-stat-cmp b { white-space: nowrap; }
+  .lg-now .ui-btn, .lg-head .ui-btn, .lg-goalcell .ui-btn { min-height: 48px; }
+  .lg-mnav-a { width: 48px; height: 48px; }
+  .lg-mnav-t { min-width: 0; font-size: 17px; }
+  .lg-fgroup > span { font-size: 13px; }
+  .lg-fgroup .ui-seg button { min-height: 48px; padding: 0 14px; font-size: 14px; }
+  .lg-filters { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); padding-right: 32px; }
+  .lg-msum-long button, .lg-goal-btn { min-height: 48px; }
+  .lg-cweek, .lg-card-day small, .lg-card-src, .lg-card-num small { font-size: 13px; }
+  .lg-cweek { flex-direction: column; gap: 2px; }
+  .lg-card-day[data-run] small:not([data-dow]) { color: var(--sub); }
+  .lg .lg-titlebar .ui-seg button { min-height: 48px; height: 48px; }
+  .lg-stats dt, .lg-cal-wd, .lg-cal-key li, .lg-now .ui-chip, .lg-card-main .ui-chip { font-size: 13px; }
+  .lg-mnav { width: 100%; justify-content: space-between; }
+  .lg-head .ui-head-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; flex-wrap: nowrap; }
+  .lg-sync { flex-wrap: wrap; gap: 0 6px; }
+  .lg-cal-cell { height: 50px; }
+  .lg-cal-day { width: 44px; height: 44px; font-size: 14px; }
+  .lg-msum-long a { display: inline-flex; align-items: center; min-height: 48px; }
+}
