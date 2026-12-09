@@ -2,7 +2,7 @@
 // 톡방(§55, 카톡처럼 둘로 나눔): mode="list" = /meet/chat/ 톡방 목록(내 톡방 · 방 찾기 · 방 만들기, 사전 체험 3개 한도),
 // mode="room" = /meet/chat/room/?room=<id> 방 창(PC는 따로 뜨는 창, 폰은 같은 탭) · 대화 + 방 정보 서랍(다음 정모·규칙·멤버 온도·알림·신고·나가기).
 // 이 화면의 주 버튼은 "보내기" 하나. 다음 정모 띠의 "참석해요"는 흰 바탕 산호 테두리, 참석한 뒤에는 초록 "참석함 ✓".
-import { Fragment, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { Fragment, cloneElement, useEffect, useRef, useState, type FormEvent, type CSSProperties, type KeyboardEvent, type ReactElement } from "react";
 import { NoticeButton, OverlayButton } from "@/components/shell/OverlayButton";
 import { A, Modal, buttonClass, toast } from "@/components/ui";
 import {
@@ -21,6 +21,7 @@ import { STICKER_SIZE, STICKER_STREAK_MAX, findSticker, type Sticker as StickerI
 import { StickerArt, StickerPicker } from "@/components/meet/Sticker";
 import { WhereBar } from "@/components/meet/WhereBar";
 import { usePreviewRooms } from "@/components/meet/preview-rooms";
+import { StealthChrome, StealthCover, StealthFoot, StealthSettings, useStealth, useStealthDocument, useStealthKeys } from "@/components/meet/Stealth";
 import { byDistance, kmWord, useMeetHome } from "@/lib/meet-near";
 import { leaveRoomWindow, openRoomWindow, roomHref } from "@/lib/meet-room-window";
 import { ActionLog, BanListModal, ReportActionModal, RoomSettingsModal, actionSentence, previewBans, previewLog, stampWord, type RoomSettingsValue } from "@/components/meet/RoomTools";
@@ -114,6 +115,15 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
   const [stickerPick, setStickerPick] = useState<StickerItem | null>(null);
   const [newBelow, setNewBelow] = useState(false);
   const stickRef = useRef(true);
+  // 몰래 모드(§55-2): 방 창에서만. 테마·글자 진하기·배경 숨기기 등은 이 브라우저에만 저장.
+  const [stealth, setStealth] = useStealth();
+  const [stealthOpen, setStealthOpen] = useState(false);
+  const [cover, setCover] = useState(false);
+  const [awayNow, setAwayNow] = useState(false);
+  // 대화 검색(카톡 방 안 돋보기): 찾은 말 수 · 위/아래로 옮겨 가기.
+  const [findOpen, setFindOpen] = useState(false);
+  const [findQ, setFindQ] = useState("");
+  const [findAt, setFindAt] = useState(0);
   const [recent, setRecent] = useState<{ set: StickerSetId; n: number }[]>([]);
   // 방장 도구(미리 보기 · 서버가 생기기 전까지 이 화면 안에서만)
   const [notice, setNotice] = useState<Record<string, { who: string; text: string } | undefined>>({});
@@ -194,6 +204,9 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
   // 방 창은 화면 전체가 스크롤(머리줄·입력줄은 붙어 있음) → 스크롤 상자는 문서.
   const scroller = () => (typeof document === "undefined" ? null : (document.scrollingElement as HTMLElement | null));
   const toBottom = () => { const box = scroller(); if (box) box.scrollTop = box.scrollHeight; stickRef.current = true; setNewBelow(false); };
+  const sTheme = mode === "room" ? stealth.theme : "off";
+  useStealthDocument(sTheme);
+  useStealthKeys(() => { if (mode === "room") setCover((value) => !value); }, mode === "room" && stealth.away, setAwayNow);
   useEffect(() => { if (mode !== "room") return; stickRef.current = true; const box = scroller(); if (box) box.scrollTop = box.scrollHeight; }, [mode, roomKey]);
   useEffect(() => {
     const box = scroller();
@@ -489,7 +502,7 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
   const dayWord = (at: number) => { const kst = new Date(at + 9 * 3_600_000); return `${kst.getUTCMonth() + 1}월 ${kst.getUTCDate()}일`; };
   const closeDay = liveRoom?.closeAt ? dayWord(Date.parse(liveRoom.closeAt)) : CLOSE_DAY;
 
-  const renderItem = (item: ChatItem) => {
+  const renderBase = (item: ChatItem) => {
     if (item.k === "date") return <li key={item.id} className="mc-day"><span>{item.text}</span></li>;
     if (item.k === "sys") return <li key={item.id} className="mc-sys"><span>{item.text}{item.leaderNote && isLeader && <small> · {item.leaderNote} · 방장만 보임</small>}</span></li>;
     const runner = runnerOf(item.who);
@@ -501,7 +514,7 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
     if (item.k === "sticker") {
       const sticker = findSticker(item.set, item.n);
       return (
-        <li key={item.id} className={`mc-msg${mine ? " mc-msg--mine" : ""}`}>
+        <li key={item.id} className={`mc-msg mc-msg--sticker${mine ? " mc-msg--mine" : ""}`}>
           {!mine && <Avatar name={item.who} size={34} />}
           <div className="mc-body">
             {head}
@@ -580,17 +593,79 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
     );
   };
 
+  // 대화 검색: 글·이름·정모 제목에 찾는 말이 든 줄. 위에서부터 차례, 처음엔 맨 아래(가장 최근)부터.
+  const findWord = findOpen ? findQ.trim().toLowerCase() : "";
+  const findHits = findWord ? items.filter((item) => {
+    if (item.k === "msg") return `${item.who} ${plain(item.parts)}`.toLowerCase().includes(findWord);
+    if (item.k === "meet") return `${item.who} ${findMeetAny(item.meetId)?.title ?? ""}`.toLowerCase().includes(findWord);
+    if (item.k === "sticker" || item.k === "filtered") return item.who.toLowerCase().includes(findWord);
+    return false;
+  }).map((item) => item.id) : [];
+  const findCur = findHits.length ? findHits[Math.min(Math.max(findHits.length - 1 - findAt, 0), findHits.length - 1)] : null;
+  const findGo = (step: number) => {
+    if (!findHits.length) return;
+    const next = (findAt + step + findHits.length) % findHits.length;
+    setFindAt(next);
+  };
+  useEffect(() => {
+    if (!findCur) return;
+    stickRef.current = false;
+    document.querySelector(`.mc-list [data-item="${CSS.escape(findCur)}"]`)?.scrollIntoView({ block: "center" });
+  }, [findCur]);
+  const renderItem = (item: ChatItem) => {
+    const el = renderBase(item) as ReactElement<Record<string, unknown>> | null;
+    if (!el || !findWord) return el;
+    const hit = findHits.includes(item.id);
+    return hit ? cloneElement(el, { "data-item": item.id, "data-hit": "true", "data-cur": findCur === item.id ? "true" : undefined }) : el;
+  };
+
+  const stealthOn = sTheme !== "off";
+  const findBar = findOpen ? (
+    <form className="mc-rfind" role="search" onSubmit={(event) => { event.preventDefault(); findGo(1); }}>
+      <IcSearch size={16} />
+      <label className="sr-only" htmlFor="mc-find-in">대화에서 찾기</label>
+      <input id="mc-find-in" className="mc-rfind-in" value={findQ} onChange={(event) => { setFindQ(event.target.value); setFindAt(0); }} placeholder="대화에서 찾기" autoComplete="off" autoFocus />
+      <span className="mc-rfind-n num" aria-live="polite">{findWord ? (findHits.length ? `${findAt + 1}/${findHits.length}` : "0개") : ""}</span>
+      <button type="button" className="mc-rfind-go" onClick={() => findGo(1)} disabled={findHits.length < 2} aria-label="이전 찾은 말" title="위로">▲</button>
+      <button type="button" className="mc-rfind-go" onClick={() => findGo(-1)} disabled={findHits.length < 2} aria-label="다음 찾은 말" title="아래로">▼</button>
+      <button type="button" className="mc-rfind-x" onClick={() => { setFindOpen(false); setFindQ(""); }} aria-label="검색 닫기" title="닫기"><IcClose size={16} /></button>
+    </form>
+  ) : null;
+  const headTools = room ? (
+    <>
+      <button type="button" className="mc-findbtn" aria-pressed={findOpen} aria-label="대화 검색" title="대화 검색" onClick={() => { setFindOpen((value) => !value); setFindQ(""); setFindAt(0); }}><IcSearch size={18} /></button>
+      <button type="button" className="mc-stealthbtn" aria-haspopup="dialog" aria-pressed={stealthOn} aria-label="몰래 모드" title="몰래 모드" onClick={() => setStealthOpen(true)}><IcEyeOff size={18} /></button>
+    </>
+  ) : null;
   const center = room ? (
     <section className="mc-chat" aria-labelledby="mc-room-name">
-      <header className="mc-chat-head">
-        <button type="button" className="mc-back" onClick={leaveRoomWindow} aria-label="톡방 목록"><IcBack size={22} /></button>
-        <RoomIcon room={room} size={42} />
-        <div className="mc-chat-t">
-          <h2 id="mc-room-name">{room.name}</h2>
-          <p><span className="mc-type" data-type={room.type}>{room.type}</span>{room.official && <OfficialBadge />}{room.area}{room.official ? "" : ` · ${room.members}명`}{room.recruiting && <span className="mc-recruit">모집 중 {live ? room.members : 1}/{CREW_OPEN_AT}명</span>}{!joined && <span className="mc-previewtag">{live ? "들어가기 전" : "미리 보기"}</span>}</p>
-        </div>
-        <button type="button" className={`${buttonClass({ size: "sm" })} mc-infobtn`} aria-expanded={infoOpen} aria-controls="mc-info" onClick={() => setInfoOpen((value) => !value)}><IcInfo size={16} />정보</button>
-      </header>
+      {sTheme !== "off" ? (
+        <StealthChrome
+          theme={sTheme}
+          roomName={room.name}
+          tools={
+            <>
+              <button type="button" className="mc-back" onClick={leaveRoomWindow} aria-label="톡방 목록" title="톡방 목록"><IcBack size={18} /></button>
+              {headTools}
+              <button type="button" className="mc-coverbtn" aria-label="지금 가리기" title="지금 가리기(Esc 두 번)" onClick={() => setCover(true)}><IcLock size={17} /></button>
+              <button type="button" className="mc-infobtn" aria-label="정보" title="정보" aria-expanded={infoOpen} aria-controls="mc-info" onClick={() => setInfoOpen((value) => !value)}><IcInfo size={18} /></button>
+            </>
+          }
+          extra={findBar}
+        />
+      ) : (
+        <header className="mc-chat-head">
+          <button type="button" className="mc-back" onClick={leaveRoomWindow} aria-label="톡방 목록"><IcBack size={22} /></button>
+          <RoomIcon room={room} size={42} />
+          <div className="mc-chat-t">
+            <h2 id="mc-room-name">{room.name}</h2>
+            <p><span className="mc-type" data-type={room.type}>{room.type}</span>{room.official && <OfficialBadge />}{room.area}{room.official ? "" : ` · ${room.members}명`}{room.recruiting && <span className="mc-recruit">모집 중 {live ? room.members : 1}/{CREW_OPEN_AT}명</span>}{!joined && <span className="mc-previewtag">{live ? "들어가기 전" : "미리 보기"}</span>}</p>
+          </div>
+          <span className="mc-headtools">{headTools}</span>
+          <button type="button" className={`${buttonClass({ size: "sm" })} mc-infobtn`} aria-label="정보" aria-expanded={infoOpen} aria-controls="mc-info" onClick={() => setInfoOpen((value) => !value)}><IcInfo size={16} /><span className="mc-infobtn-t">정보</span></button>
+          {findBar}
+        </header>
+      )}
 
       {nextMeet && (
         <div className="mc-pin">
@@ -617,7 +692,7 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
           {live && joined && roomData.realtime && roomData.realtime !== "SUBSCRIBED" && <li className="mc-day"><span>실시간 끊김 · 새로 고침</span></li>}
         </ol>
       </div>
-      {newBelow && <button type="button" className="mc-newbelow" onClick={toBottom}>새 말 ↓</button>}
+      {newBelow && <button type="button" className="mc-newbelow" onClick={toBottom} aria-label="새 말 보기">{stealthOn ? "↓" : "새 말 ↓"}</button>}
 
       {joined && state === "sanction" ? (
         <div className="mc-compose"><SanctionBar appealed={appealed} info={live ? sanctionInfo(live) : mp.SANCTION_PREVIEW} onAppeal={() => { if (live) { setAppealOpen(true); return; } setAppealed(true); toast("이의 신청 · 7일 안 결과 알림"); }} /><p className="mc-readonly"><IcLock size={15} />읽기만 가능</p></div>
@@ -662,13 +737,13 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
               className="mc-input"
               value={draft}
               onChange={(event) => { setDraft(event.target.value); if (warn) setWarn(""); }}
-              placeholder="메시지 보내기"
+              placeholder={stealthOn ? (sTheme === "excel" ? "값 입력" : "내용 입력") : "메시지 보내기"}
               maxLength={500}
               autoComplete="off"
               aria-invalid={blocked ? true : undefined}
               aria-describedby={blocked ? "mc-blocked" : undefined}
             />
-            <button type="submit" className="ui-btn ui-btn--primary mc-send" disabled={Boolean(blocked) || (Boolean(live) && busy) || (!draft.trim() && !stickerPick)}><IcSend size={17} />보내기</button>
+            <button type="submit" className="ui-btn ui-btn--primary mc-send" disabled={Boolean(blocked) || (Boolean(live) && busy) || (!draft.trim() && !stickerPick)} aria-label="보내기"><IcSend size={17} />{stealthOn ? "입력" : "보내기"}</button>
           </form>
         </div>
       ) : (
@@ -677,6 +752,7 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
           <button type="button" className={buttonClass({ variant: "dark" })} onClick={() => join(room.id)} disabled={state === "sanction" || busy}>{state === "sanction" ? "제재 중" : "들어가기"}</button>
         </div>
       )}
+      {sTheme !== "off" && <StealthFoot theme={sTheme} roomName={room.name} lines={items.length} />}
     </section>
   ) : (
     <section className="mc-chat mc-chat--empty" aria-labelledby="mc-empty-h">
@@ -920,13 +996,24 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
   const menuRoom = rowMenu ? roomOf(rowMenu) : null;
 
   return (
-    <div className={mode === "room" ? "mc-win" : "mc-page mc-page--list"} data-info={(mode === "room" && infoOpen) || undefined}>
+    <div
+      className={mode === "room" ? "mc-win" : "mc-page mc-page--list"}
+      data-info={(mode === "room" && infoOpen) || undefined}
+      data-stealth={mode === "room" && sTheme !== "off" ? sTheme : undefined}
+      data-plain={(mode === "room" && stealth.plain) || undefined}
+      data-peek={(mode === "room" && stealth.peek) || undefined}
+      data-away={(mode === "room" && awayNow) || undefined}
+      data-ink={mode === "room" && stealth.ink < 100 ? stealth.ink : undefined}
+      style={mode === "room" && stealth.ink < 100 ? ({ "--ms-ink": String(stealth.ink / 100) } as CSSProperties) : undefined}
+    >
       {mode === "list" && head}
       {state === "teen" ? <div className="mc-lockwrap"><AgeLock>{live && <LiveBirthday live={live} />}</AgeLock></div> : mode === "room" ? (
         <>
           {center}
           {info}
           {infoOpen && <div className="mc-scrim" aria-hidden="true" onClick={() => setInfoOpen(false)} />}
+          {cover && <StealthCover theme={stealth.theme} onClose={() => setCover(false)} />}
+          {stealthOpen && <StealthSettings prefs={stealth} set={setStealth} onClose={() => setStealthOpen(false)} onCover={() => setCover(true)} />}
         </>
       ) : left}
 
