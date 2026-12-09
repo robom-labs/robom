@@ -74,9 +74,9 @@ try {
     assert.match(await page.locator(".plan-cal tbody tr").nth(4).locator("td button").nth(4).innerText(), /인터벌/);
     // 건너뛰기 → 건너뜀, 다시 넣기.
     await page.locator('.plan-acts button:has-text("건너뛰기")').click();
-    assert.equal(await page.locator(".plan-st").innerText(), "건너뜀");
+    assert.equal(await page.locator(".plan-go").innerText(), "건너뜀");
     await page.locator('.plan-acts button:has-text("다시 넣기")').click();
-    assert.notEqual(await page.locator(".plan-st").innerText(), "건너뜀");
+    assert.notEqual(await page.locator(".plan-go").innerText(), "건너뜀");
     // 지난 날은 기록을 보여 준다(1주차 화요일 이지런).
     await page.locator(".plan-cal tbody tr").nth(0).locator("td button").nth(1).click();
     assert.equal(await page.locator(".plan-rec").isVisible(), true, `${width}: 지난 기록`);
@@ -103,24 +103,24 @@ try {
     await open(page, "/plan/?view=empty");
     assert.match(await page.locator(".ui-head-meta").innerText(), /아직 플랜이 없어요/);
     assert.equal(await page.locator(".ui-btn--primary:visible").count(), 1, `${width}: 플랜 없음 코랄 하나`);
-    assert.equal((await page.locator(".plan-st--empty h2").innerText()).trim(), "아직 플랜이 없어요");
-    assert.match(await page.locator(".plan-st--empty .ui-btn--primary").innerText(), /플랜 시작하기/);
+    assert.equal((await page.locator(".plan-go--empty h2").innerText()).trim(), "아직 플랜이 없어요");
+    assert.match(await page.locator(".plan-go--empty .ui-btn--primary").innerText(), /플랜 시작하기/);
     assert.equal(await page.locator(".plan-cal").count(), 0);
     assert.equal(await noOverflow(page), true, `${width}: 플랜 없음 가로 스크롤`);
     if (width === 390) await axe(page, "/plan 플랜 없음 390");
     // 플랜 시작하기(§57): 거리 → 실력 → 요일 → 시작. 오늘(/today/)로 넘어가지 않는다.
-    await page.locator(".plan-st--empty .ui-btn--primary").click();
-    await page.locator('.plan-st-opt:has-text("10K")').click();
-    await page.locator('.plan-st-opt:has-text("입문")').click();
-    assert.equal(await page.locator('.plan-st-day[aria-pressed="true"]').count(), 3, `${width}: 입문 추천 주 3번`);
-    await page.locator('.plan-st-chip:has-text("주 4번")').click();
-    assert.equal(await page.locator('.plan-st-day[aria-pressed="true"]').count(), 4);
+    await page.locator(".plan-go--empty .ui-btn--primary").click();
+    await page.locator('.plan-go-opt:has(b:text-is("10K"))').click();
+    await page.locator('.plan-go-opt:has(b:text-is("입문"))').click();
+    assert.equal(await page.locator('.plan-go-day[aria-pressed="true"]').count(), 3, `${width}: 입문 추천 주 3번`);
+    await page.locator('.plan-go-chip:has-text("주 4번")').click();
+    assert.equal(await page.locator('.plan-go-day[aria-pressed="true"]').count(), 4);
     assert.equal(await noOverflow(page), true, `${width}: 플랜 시작 요일 가로 스크롤`);
     if (width === 390) await axe(page, "/plan 플랜 시작 요일 390");
-    await page.locator('.plan-st .ui-btn--primary:has-text("다음")').click();
-    assert.match(await page.locator(".plan-st-sum b").innerText(), /10K/);
-    assert.match(await page.locator(".plan-st-sum").innerText(), /10주 · 주 4번/);
-    assert.equal(new URL(page.url()).pathname, "/plan/", `${width}: 안내 중 /plan/ 그대로`);
+    await page.locator('.plan-go .ui-btn--primary:has-text("다음")').click();
+    assert.match(await page.locator(".plan-go-sum b").innerText(), /10K/);
+    assert.match(await page.locator(".plan-go-sum").innerText(), /10주 · 주 4번/);
+    assert.match(new URL(page.url()).pathname, /^\/plan\/?$/, `${width}: 안내 중 /plan/ 그대로`);
 
     // ── /plan/new ──
     assert.equal((await open(page, "/plan/new/"))?.status(), 200);

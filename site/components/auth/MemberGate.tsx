@@ -204,7 +204,7 @@ function MemberPlan({ data }: { data: MemberData }) {
   const today = kstIso();
   return (
     <Card as="section" className="plan-mine" aria-labelledby="plan-mine-title">
-      <span className="plan-st-icon" aria-hidden="true"><IconPlan size={28} /></span>
+      <span className="plan-go-icon" aria-hidden="true"><IconPlan size={28} /></span>
       <div>
         <h2 id="plan-mine-title">{plan.title}</h2>
         <p className="num">{plan.startOn.replaceAll("-", ".")} ~ {plan.endOn.replaceAll("-", ".")}</p>
