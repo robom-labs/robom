@@ -1,20 +1,24 @@
 "use client";
-// ② 프로필(보드 PcWelcome 2): 닉네임("중복 확인" 버튼 → nickname_check, §15-24) · 내 동네(시·도 → 시군구, regions.ts) · 출생연도(나만 봄).
+// ② 프로필(보드 PcWelcome 2): 닉네임("중복 확인" 버튼 → nickname_check, §15-24) · 내 동네("내 위치 확인하기" 또는 시·도 → 시군구, regions.ts) · 출생연도(기본 1990, §57).
 // 닉네임은 확인해서 "쓸 수 있는 닉네임"이어야 "다음"이 열린다. 저장 때 서버가 다시 확인하고, 그사이 남이 가져갔으면 "방금 다른 분이…".
 // 만 14세 확인(§32): 경계 해에 태어났으면 "생일이 지났나요?"를 한 번 더 묻고, 아니면 가입을 멈춘다.
 import { useCallback, useMemo, useState } from "react";
-import { IconArrowRight } from "@/components/icons";
+import { IconArrowRight, IconPin } from "@/components/icons";
 import { NicknameField, useNicknameCheck } from "@/components/auth/NicknameField";
 import { Button } from "@/components/ui";
-import { REGIONS, SIDO, findRegion, regionsOf, type SidoName } from "@/data/regions";
+import { SIDO, findRegion, regionsOf, type SidoName } from "@/data/regions";
 import { ageCheck, completeSignup, requestDeletion } from "@/lib/auth";
 import { nicknameCheck } from "@/lib/live/api";
 import { cleanNickname, nicknameRuleProblem, previewNicknameVerdict, type NicknameVerdict } from "@/lib/live/nickname";
 import { signOut } from "@/lib/auth/session";
-import { setRegion, useRegion } from "@/lib/region-store";
+import { locateRegionOnce, setRegion, useRegion } from "@/lib/region-store";
+import { WEB_LOCATE_ENABLED } from "@/lib/site";
 import { useWelcome } from "./context";
 
 const NICK_RULE = "2~10자 · 한글, 영문, 숫자";
+/** 출생연도 처음 값(§57 피리님: 1990, 고칠 수 있게). 14세 확인 규칙은 그대로 적용된다. */
+const DEFAULT_BIRTH_YEAR = 1990;
+const LOC_SAY = { denied: "브라우저에서 위치 허락이 꺼져 있어요 · 아래에서 골라 주세요", far: "위치는 국내에서만 찾을 수 있어요 · 아래에서 골라 주세요", error: "위치를 못 찾았어요 · 아래에서 골라 주세요", unsupported: "이 브라우저는 위치를 못 써요 · 아래에서 골라 주세요", off: "아래에서 골라 주세요" } as const;
 
 function suggestions(seed: string, city: string) {
   const base = city.replace(/(특별자치)?[시군구]$|읍$/, "") || "동네";
@@ -36,7 +40,8 @@ export function ProfileStep() {
   const [regionKey, setRegionKey] = useState(draft.regionKey ?? siteRegion.key);
   const region = findRegion(regionKey) ?? siteRegion;
   const [sido, setSido] = useState<SidoName>(region.sido);
-  const [birthYear, setBirthYear] = useState<number | "">("");
+  const [birthYear, setBirthYear] = useState<number | "">(DEFAULT_BIRTH_YEAR);
+  const [locating, setLocating] = useState<"idle" | "asking" | "found" | keyof typeof LOC_SAY>("idle");
   const [birthdayPassed, setBirthdayPassed] = useState<boolean | null>(null);
   const [status, setStatus] = useState<"idle" | "saving" | "error" | "birth-locked" | "leaving">("idle");
   const tips = useMemo(() => suggestions(user?.id ?? "robom", region.city), [user?.id, region.city]);
@@ -48,6 +53,16 @@ export function ProfileStep() {
   function pickRegion(key: string) {
     setRegionKey(key);
     setDraft((prev) => ({ ...prev, regionKey: key }));
+  }
+
+  // 내 위치 확인하기(§57): 지금 위치가 든 시·군·구로 동네를 채운다. 좌표는 이 브라우저 안에서만 쓰고 보내거나 저장하지 않는다.
+  async function locate() {
+    setLocating("asking");
+    const result = await locateRegionOnce();
+    if (!result.ok) { setLocating(result.reason); return; }
+    setSido(result.region.sido);
+    pickRegion(result.region.key);
+    setLocating("found");
   }
 
   async function submit() {
@@ -106,6 +121,16 @@ export function ProfileStep() {
 
       <fieldset className="wc-field">
         <div className="wc-field-head"><legend>내 동네</legend><small>{region.label}</small></div>
+        {WEB_LOCATE_ENABLED && (
+          <div className="wc-loc-find">
+            <button type="button" className="wc-chip wc-loc-btn" onClick={() => void locate()} disabled={locating === "asking"} aria-busy={locating === "asking" || undefined}>
+              <IconPin size={16} />{locating === "asking" ? "위치 찾는 중" : "내 위치 확인하기"}
+            </button>
+            <p className="wc-loc-say" role="status">
+              {locating === "found" ? <>지금 위치 · <b>{region.label}</b></> : locating !== "idle" && locating !== "asking" ? LOC_SAY[locating] : <>위치는 이 브라우저 안에서만 쓰고 저장하지 않아요 · <a href="/terms/location/">위치 약관</a></>}
+            </p>
+          </div>
+        )}
         <div className="wc-region">
           <div className="wc-sido" role="group" aria-label="시·도">
             {SIDO.map((item) => <button key={item.name} type="button" className="wc-chip" aria-pressed={sido === item.name} onClick={() => setSido(item.name)}>{item.name}</button>)}
@@ -118,7 +143,7 @@ export function ProfileStep() {
       </fieldset>
 
       <div className="wc-field">
-        <div className="wc-field-head"><label htmlFor="wc-year">출생연도</label><small>나만 보기</small></div>
+        <div className="wc-field-head"><label htmlFor="wc-year">출생연도</label></div>
         <select id="wc-year" className="wc-select" value={birthYear} onChange={(event) => { setBirthYear(event.target.value ? Number(event.target.value) : ""); setBirthdayPassed(null); }}>
           <option value="">선택</option>
           {years.map((year) => <option key={year} value={year}>{year}년</option>)}
@@ -142,7 +167,6 @@ export function ProfileStep() {
         </Button>
         {nick !== "ok" && <span className="wc-need" id="wc-nick-need">중복 확인을 눌러 주세요</span>}
       </div>
-      <p className="wc-fine">시·군·구 {REGIONS.length}곳 · 설정에서 변경</p>
     </section>
   );
 }

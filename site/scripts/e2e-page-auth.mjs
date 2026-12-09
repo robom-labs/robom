@@ -193,6 +193,20 @@ try {
     await page.fill("#wc-nick", "새벽러너");
     await page.press("#wc-nick", "Enter");
     await page.waitForSelector('.nk-msg[data-s="ok"]');
+    // §57: 출생연도 처음 값 1990 · "나만 보기"·"시군구 231곳 · 설정에서 변경" 글 없음
+    assert.equal(await page.locator("#wc-year").inputValue(), "1990", `${width}: 출생연도 기본 1990`);
+    assert.doesNotMatch(await page.locator(".wc-step").innerText(), /나만 보기|설정에서 변경/, `${width}: 지운 글`);
+    // §57: "내 위치 확인하기" → 지금 위치가 든 시·군·구(구로구 고척동 = 양천구청이 더 가까운 자리)로 동네가 채워짐
+    await page.evaluate(() => {
+      const geo = { getCurrentPosition(ok) { setTimeout(() => ok({ coords: { latitude: 37.4982, longitude: 126.8672 } }), 50); }, watchPosition() { return 0; }, clearWatch() {} };
+      Object.defineProperty(navigator, "geolocation", { configurable: true, get: () => geo });
+    });
+    await page.locator(".wc-loc-btn").click();
+    await page.waitForFunction(() => document.querySelector(".wc-loc-say b")?.textContent === "서울 구로구");
+    assert.equal(await page.locator('.wc-sgg .wc-chip[aria-pressed="true"]').innerText(), "구로구", `${width}: 위치로 고른 동네가 눌린 칩`);
+    assert.doesNotMatch(await page.evaluate(() => JSON.stringify({ ...localStorage })), /37\.49|126\.86/, `${width}: 좌표를 남기지 않음`);
+    await shot(page, "welcome-profile-located");
+    // 직접 고르기도 그대로(위치를 못 쓰는 사람)
     await page.locator(".wc-sido .wc-chip", { hasText: "인천" }).click();
     await page.locator(".wc-sgg .wc-chip", { hasText: "제물포구" }).click();
     const boundary = new Date().getFullYear() - 14;
@@ -212,6 +226,8 @@ try {
     // ③ 질문
     await page.waitForURL(/\/welcome\/quiz\/$/);
     await page.waitForSelector(".wc-goal");
+    // §57: 목표 칸 사진 5장이 실제로 보임
+    await page.waitForFunction(() => [...document.querySelectorAll(".wc-goal img")].filter((img) => img.complete && img.naturalWidth > 0).length === 5);
     assert.equal((await page.locator(".wc-quiz .wc-why").innerText()).trim(), "나중에 변경 가능");
     assert.deepEqual(await page.locator(".wc-use").allInnerTexts(), ["→ 추천 플랜 · 훈련", "→ 페이스 구간", "→ 플랜 요일 · 알림"]);
     assert.match(await page.locator(".wc-count").innerText(), /3\s*\/\s*4/, `${width}: 3/4`);

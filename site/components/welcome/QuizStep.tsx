@@ -13,12 +13,14 @@ import { useWelcome } from "./context";
 
 export type QuizRace = { id: string; name: string; date: string; sido: string };
 
-const GOAL_ART: Record<GoalKey, React.ReactNode> = {
-  finish: <path d="M14 46h52M22 46V20l14 6-14 6M52 46l-6-22h10l6 22" />,
-  record: <><circle cx="40" cy="34" r="14" /><path d="M40 34l7-6M40 16v-4M35 12h10" /></>,
-  health: <path d="M40 48s-16-9-16-20a9 9 0 0 1 16-5 9 9 0 0 1 16 5c0 11-16 20-16 20z" />,
-  diet: <><path d="M26 42c4-12 24-12 28 0" /><path d="M40 20v12M34 26h12" /></>,
-  race: <><path d="M22 48V16M22 18h26l-5 7 5 7H22" /><path d="M54 48l4-14 4 14" /></>,
+// 목표 칸 사진(§57: 보드 PcWelcome 처럼 사진 칸으로 되살림). 사진은 장소 사진(한국관광공사·위키미디어, 출처는 /places/photo-credits/)에서
+// 골라 400×300 으로 줄였다: 완주 = 반포한강 길, 기록 = 구덕 트랙, 건강 = 서울숲, 다이어트 = 제황산 365 계단, 대회 = 안양 종합운동장.
+const GOAL_PHOTO: Record<GoalKey, string> = {
+  finish: "/welcome/goal-finish.webp",
+  record: "/welcome/goal-record.webp",
+  health: "/welcome/goal-health.webp",
+  diet: "/welcome/goal-diet.webp",
+  race: "/welcome/goal-race.webp",
 };
 
 function LevelRing({ index }: { index: number }) {
@@ -76,7 +78,8 @@ export function QuizStep({ races }: { races: QuizRace[] }) {
         <div className="wc-goals">
           {GOALS.map((item) => (
             <button key={item.key} type="button" className="wc-goal" data-g={item.key} aria-pressed={answers.goals.includes(item.key)} aria-disabled={!answers.goals.includes(item.key) && answers.goals.length >= MAX_GOALS ? true : undefined} onClick={() => toggleGoal(item.key)}>
-              <svg viewBox="0 0 80 60" aria-hidden="true">{GOAL_ART[item.key]}</svg>
+              {/* eslint-disable-next-line @next/next/no-img-element -- 정적 내보내기라 이미지 런타임 없이 작은 고정 사진을 그대로 쓴다. */}
+              <img src={GOAL_PHOTO[item.key]} alt="" width={400} height={300} decoding="async" />
               <b>{item.title}</b><small>{item.sub}</small>
             </button>
           ))}
