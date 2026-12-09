@@ -15,7 +15,8 @@ import { daysUntil, formatDay } from "@/lib/dates";
 import type { PreviewClock } from "@/lib/preview-clock";
 import { usePreviewClock } from "@/lib/use-preview-clock";
 import { TASTE_LIMIT, tasteTryLabel } from "@/lib/site";
-import { PlanGallery, makerHref } from "./PlanGallery";
+import { PlanGallery } from "./PlanGallery";
+import { PlanStart } from "@/components/plan/PlanStart";
 
 const TASTE_MESSAGE = "사전 체험은 새 로봄 앱에서";
 const PREVIEW_MOVE = "미리 보기 · 이 화면에서만 바뀜";
@@ -510,25 +511,12 @@ function RacePlanCard({ clock }: { clock: PreviewClock }) {
   );
 }
 
-/** 플랜 없음: 가입 목표·요일로 고른 추천 3개(링크의 요일은 미리 보기 시계로 민 가입 요일). */
-const QUICK_PLANS = recommendFor(PREVIEW_ANSWERS.goals, PREVIEW_ANSWERS.level, PREVIEW_ANSWERS.weekdays.length).runs.slice(0, 3).map(({ plan }) => plan);
-
+/** 플랜 없음(§57): 한 문장 + 큰 "플랜 시작하기" 하나 → 처음 하는 사람 안내 4단계(PlanStart). 아래는 플랜 고르기. */
 function EmptyPlan() {
-  const answerDays = previewAnswers(usePreviewClock()).weekdays;
-  const QUICK = QUICK_PLANS.map((plan) => ({ label: plan.name, sub: `${plan.weeks}주 · 주 ${plan.perWeek}회`, href: makerHref(plan, answerDays) }));
   return (
     <>
-      <PageHeader title="플랜" meta="아직 플랜이 없어요" action={<><span className="plan-quota">무료 맞춤 플랜 <b className="num">0/1</b></span><Button variant="primary" href="/plan/new/">맞춤 플랜 만들기</Button></>} />
-      <Card as="section" className="plan-empty" aria-labelledby="plan-empty-title">
-        <span className="ui-empty-icon" aria-hidden="true"><IconPlan size={28} /></span>
-        <div>
-          <h2 id="plan-empty-title">아직 플랜이 없어요</h2>
-          <p>목표 {goalTitles(PREVIEW_ANSWERS.goals)} · 주 {PREVIEW_ANSWERS.weekdays.length}회 추천</p>
-        </div>
-        <ul className="plan-quick">
-          {QUICK.map((item) => <li key={item.label}><A className="plan-quick-btn" href={item.href}><b>{item.label}</b><small>{item.sub}</small><IconChevronRight size={16} /></A></li>)}
-        </ul>
-      </Card>
+      <PageHeader title="플랜" meta="아직 플랜이 없어요" />
+      <PlanStart />
       <PlanGallery current={null} />
       <p className="plan-statelink"><A href="/plan/">피리의 플랜 보기</A></p>
     </>

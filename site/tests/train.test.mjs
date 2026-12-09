@@ -40,7 +40,7 @@ test("훈련법 자료: 40가지, id 가 겹치지 않고, 별 1~5개, 프리미
   assert.deepEqual(premium, ["fast-finish-long-run", "marathon-pace-run", "race-pace-run"]);
 });
 
-test("훈련 쪽: 탭 하나 · 거르기 줄(목적·난이도 별·시간·장소) · 카드 40개 · 오른쪽 자세히 보기(버튼 3개)", async () => {
+test("훈련 쪽: 탭 하나 · 거르기 줄(목적·난이도 별·시간·장소) · 카드 40개 · 자세히 보기는 크게 여는 창(§57)", async () => {
   const response = await render("/train/");
   assert.equal(response.status, 200);
   const html = await response.text();
@@ -59,19 +59,17 @@ test("훈련 쪽: 탭 하나 · 거르기 줄(목적·난이도 별·시간·장
   // 카드 40개 모두, 카드마다 그림 · 별 · "시간 · 거리 · 장소".
   assert.equal(count(visible, 'class="tr-card"'), 40, "카드 40");
   assert.ok(count(visible, 'class="tr-mini"') >= 40, "카드마다 그림");
-  assert.ok(count(visible, "난이도 별 ") >= 41, "카드마다 별(+ 자세히 보기)");
+  assert.ok(count(visible, "난이도 별 ") >= 40, "카드마다 별");
   assert.equal(count(visible, 'class="tr-card-foot"'), 40);
   assert.match(visible, /class="tr-brk"[^>]*><b>× \d+<\/b>/, "반복 괄호");
   assert.equal(count(visible, "오늘 플랜"), 1, "오늘 플랜 표시는 롱런 하나");
   assert.equal(count(visible, 'data-locked="true"'), 3, "프리미엄 카드 3개");
   for (const forbidden of ["가오픈", "맛보기", "곧 열려요", "열리면 알림", "무료 체험", "1월 오픈"]) assert.ok(!visible.includes(forbidden), `금지 문구 ${forbidden}`);
-  // 자세히 보기(기본: 오늘 플랜의 롱런) + 버튼 3개, 주 버튼은 하나.
-  assert.match(visible, /<h2 class="tr-detail-title" id="tr-detail-title">롱런<\/h2>/);
-  for (const label of ["시간", "거리", "장소", "난이도"]) assert.match(visible, new RegExp(`<dt>${label}</dt>`));
-  for (const label of ["하는 법", "왜 좋아요", "조심할 점", "이런 분께", "비슷한 훈련"]) assert.ok(visible.includes(`>${label}</h3>`), `자세히 보기 ${label}`);
-  assert.match(visible, /10K 52:10 기준/);
-  assert.equal(count(visible, "ui-btn--primary"), 1, "주 버튼 하나(플랜에 넣기)");
-  for (const label of ["플랜에 넣기", "내 훈련에 담기", "휴대폰으로 보내기"]) assert.ok(visible.includes(label), label);
+  // 자세히 보기(§57): 오른쪽 좁은 칸은 없고, 카드를 누르면 크게 여는 창 하나(내용은 e2e-page-train 이 연 뒤에 본다).
+  assert.ok(!visible.includes("tr-panel"), "오른쪽 칸 없음");
+  assert.equal(count(visible, 'id="tr-sheet"'), 1, "자세히 보기 창 하나");
+  assert.match(visible, /<dialog[^>]*id="tr-sheet"[^>]*aria-labelledby="tr-detail-title"/);
+  assert.equal(count(visible, "ui-btn--primary"), 0, "닫힌 목록에는 코랄 주 버튼이 없다");
   // 내 훈련은 로그인한 회원만(미리 보기에는 없다).
   assert.ok(!visible.includes("tr-mine-title"));
   // 이모지 아이콘을 쓰지 않는다(★ 글자는 난이도 표시라 뺀다).
