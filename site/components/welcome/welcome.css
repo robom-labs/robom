@@ -99,18 +99,19 @@
 .wc-tips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
 .wc-tips small { margin-right: 4px; color: var(--sub); font-size: 12.5px; font-weight: 700; }
 .wc-chip { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); color: var(--navy); font-size: 13.5px; font-weight: 800; white-space: nowrap; }
-.wc-loc-find { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; }
-.wc-loc-btn { gap: 6px; min-height: 48px; padding: 0 18px; background: var(--navy); box-shadow: none; color: #fff; font-size: 14.5px; }
-.wc-loc-btn:disabled { opacity: .7; }
-.wc-loc-say { min-width: 0; margin: 0; color: var(--sub); font-size: 12.5px; font-weight: 700; line-height: 1.5; text-wrap: balance; }
-.wc-loc-say b { color: var(--navy); font-weight: 900; }
-.wc-loc-say a { color: var(--navy); text-decoration: underline; text-underline-offset: 2px; }
 .wc-chip:hover { background: var(--hover); }
 .wc-chip[aria-pressed="true"] { background: var(--navy); color: #fff; box-shadow: none; }
 .wc-chip--sm { min-height: 36px; padding: 0 12px; font-size: 13px; }
 .wc-region { padding: 14px; border-radius: 16px; background: #fff; box-shadow: var(--shadow); }
 .wc-sido, .wc-sgg { display: flex; flex-wrap: wrap; gap: 6px; }
 .wc-sgg .wc-chip[aria-pressed="true"] { background: var(--coral-strong); }
+.wc-loc-find { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; }
+.wc-loc-btn { gap: 6px; min-height: 48px; padding: 0 18px; background: var(--navy); box-shadow: none; color: #fff; font-size: 14.5px; }
+.wc-loc-btn:hover { background: var(--dark-2); }
+.wc-loc-btn:disabled { opacity: .7; }
+.wc-loc-say { min-width: 0; margin: 0; color: var(--sub); font-size: 12.5px; font-weight: 700; line-height: 1.5; text-wrap: balance; }
+.wc-loc-say b { color: var(--navy); font-weight: 900; }
+.wc-loc-say a { color: var(--navy); text-decoration: underline; text-underline-offset: 2px; }
 .wc-region-cap { display: flex; justify-content: space-between; margin: 14px 0 8px; padding-top: 12px; border-top: 1px solid var(--line-soft); font-size: 13px; font-weight: 900; }
 .wc-region-cap small { color: var(--sub); font-size: 12.5px; font-weight: 700; }
 .wc-select { min-width: 220px; min-height: 50px; padding: 0 14px; border-radius: 14px; border: 0; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); color: var(--navy); font: inherit; font-size: 15.5px; font-weight: 800; }
@@ -132,10 +133,10 @@
 .wc-goal[data-g="health"] { background: linear-gradient(160deg, #2f7a55, #154a32); }
 .wc-goal[data-g="diet"] { background: linear-gradient(160deg, #6a5bd0, #352a7d); }
 .wc-goal[data-g="race"] { background: linear-gradient(160deg, #a0703c, #573818); }
-.wc-goal img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-.wc-goal::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14, 26, 42, .05) 30%, rgba(14, 26, 42, .82)); pointer-events: none; }
-.wc-goal b, .wc-goal small { position: relative; text-shadow: 0 1px 3px rgba(0, 0, 0, .45); }
-.wc-goal[aria-pressed="true"]::after { z-index: 1; }
+.wc-goal img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; z-index: 0; }
+.wc-goal::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(14, 26, 42, .1) 20%, rgba(14, 26, 42, .55) 55%, rgba(14, 26, 42, .92)); pointer-events: none; }
+.wc-goal b, .wc-goal small { position: relative; z-index: 2; text-shadow: 0 1px 3px rgba(0, 0, 0, .45); }
+.wc-goal[aria-pressed="true"]::after { z-index: 3; }
 .wc-goal b { font-size: 18px; font-weight: 900; letter-spacing: -.03em; white-space: nowrap; }
 .wc-goal small { color: rgba(255, 255, 255, .9); font-size: 12px; font-weight: 700; white-space: nowrap; }
 .wc-goal[aria-pressed="true"] { outline: 3px solid var(--coral); outline-offset: 3px; }
