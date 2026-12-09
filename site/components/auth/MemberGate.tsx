@@ -10,11 +10,13 @@ import type { NavKey } from "@/components/shell/nav";
 import { AppLink } from "@/components/shell/OverlayButton";
 import { A } from "@/components/ui/A";
 import { Button, Card, Chip, EmptyState, PageHeader, buttonClass } from "@/components/ui";
-import { DEFAULT_ANSWERS, GOALS, WEEKDAYS, buildPreviewPlan, kstToday, normalizeAnswers, orderedPicks, planJson, type PlanPick } from "@/data/welcome-plan";
+import { DEFAULT_ANSWERS, GOALS, WEEKDAYS, buildPreviewPlan, kstToday, normalizeAnswers, orderedPicks, planJson, PLAN_ENGINE_VERSION, type PlanPick } from "@/data/welcome-plan";
 import { getAuthBackend, saveFirstPlan, welcomeDraftKey, type MemberToday as MemberData } from "@/lib/auth";
 import { INSTALL_QR_SRC } from "@/lib/site";
 import { adoptRegion } from "@/lib/region-store";
 import { LiveMeetProvider, useLiveDb } from "@/components/meet/live";
+import { PlanStart, startPlanJson, type StartChoice } from "@/components/plan/PlanStart";
+import type { MadePlan } from "@/data/plan-maker";
 import { MemberGoals } from "./MemberGoals";
 import { MemberTemp } from "./MemberTemp";
 import { useMemberView } from "./member";
@@ -186,20 +188,48 @@ function memberTodaySlots(data: MemberData) {
   return { left, right };
 }
 
+/** 플랜 시작하기(§57): 고른 플랜을 저장하고 이 화면(/plan/)을 다시 연다. 오늘로 보내지 않는다. */
+async function saveStartPlan(plan: MadePlan, choice: StartChoice) {
+  const backend = await getAuthBackend();
+  const error = backend ? await saveFirstPlan(backend, { title: plan.name, startOn: plan.start, endOn: plan.end, engineVersion: PLAN_ENGINE_VERSION, plan: startPlanJson(plan, choice) }) : { message: "no backend" };
+  if (error) return false;
+  window.location.reload();
+  return true;
+}
+
+/** 내 플랜(회원): 이름 · 기간 · 이번 주 할 일. 주간 달력 전체는 §51 순서대로 다음에. */
+function MemberPlan({ data }: { data: MemberData }) {
+  const plan = data.plan!;
+  const week = sessionsOf(data);
+  const today = kstIso();
+  return (
+    <Card as="section" className="plan-mine" aria-labelledby="plan-mine-title">
+      <span className="plan-go-icon" aria-hidden="true"><IconPlan size={28} /></span>
+      <div>
+        <h2 id="plan-mine-title">{plan.title}</h2>
+        <p className="num">{plan.startOn.replaceAll("-", ".")} ~ {plan.endOn.replaceAll("-", ".")}</p>
+      </div>
+      {week.length > 0 && (
+        <ul className="plan-mine-week" aria-label="1주차 할 일">
+          {week.map((s) => (
+            <li key={s.date} className={s.date === today ? "is-today" : s.date < today ? "is-past" : ""}>
+              <span className="num">{Number(s.date.slice(5, 7))}/{Number(s.date.slice(8, 10))} {WEEKDAYS[s.day]}</span>
+              <b>{s.title}</b>
+              <small>{s.minutes}분 · {s.detail}</small>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  );
+}
+
 function MemberEmpty({ page, data }: { page: NavKey; data: MemberData }) {
   if (page === "plan") {
     return (
       <>
         <PageHeader title="플랜" />
-        <Card>
-          {data.plan ? (
-            <EmptyState icon={<IconPlan size={28} />} title={data.plan.title} action={<Button variant="primary" href="/today/">오늘 훈련 보기</Button>}>
-              {data.plan.startOn.replaceAll("-", ".")} ~ {data.plan.endOn.replaceAll("-", ".")} · 주간 계획은 휴대폰 앱과 함께
-            </EmptyState>
-          ) : (
-            <EmptyState icon={<IconPlan size={28} />} title="아직 플랜이 없어요" action={<Button variant="primary" href="/today/#plan-pick">플랜 고르기</Button>}>첫 5K · 10K 60분 · 하프 중 하나</EmptyState>
-          )}
-        </Card>
+        {data.plan ? <MemberPlan data={data} /> : <PlanStart onStart={saveStartPlan} />}
       </>
     );
   }
