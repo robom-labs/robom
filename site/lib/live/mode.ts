@@ -22,7 +22,8 @@ export function getLiveDb(): Promise<LiveDb | null> {
   if (typeof window === "undefined") return Promise.resolve(null);
   if (!cached) {
     cached = (async () => {
-      if (window.__robomAuthMock) return window.__robomLiveDb ?? null;
+      // S4: 시험용 가짜 서버 창구는 로그인 값이 없는 빌드에서만(운영 빌드에서는 이 줄이 빠진다).
+      if (!process.env.NEXT_PUBLIC_SUPABASE_URL && window.__robomAuthMock) return window.__robomLiveDb ?? null;
       const backend = await getAuthBackend();
       const client = backend?.kind === "supabase" ? (backend.client as SupabaseLike | undefined) : undefined;
       return client ? liveDbFromClient(client) : null;

@@ -23,7 +23,7 @@ export interface AuthBackend {
   readonly client?: unknown;
 }
 
-/** 시험·화면 캡처가 브라우저에 미리 심는 가짜 설정. 운영 빌드에서 이 값이 없으면 가짜는 불러오지도 않는다. */
+/** 시험·화면 캡처가 브라우저에 미리 심는 가짜 설정. 로그인 값이 들어간 운영 빌드는 이 값이 있어도 가짜를 쓰지 않는다(S4). */
 export type MockSeed = {
   signedIn?: boolean;
   userId?: string;
@@ -51,7 +51,9 @@ export function getAuthBackend(): Promise<AuthBackend | null> {
   if (typeof window === "undefined") return Promise.resolve(null);
   if (!cached) {
     cached = (async () => {
-      if (window.__robomAuthMock) return (await import("./mock-backend")).createMockBackend(window.__robomAuthMock);
+      // S4(대개편 0-B): 가짜 창구는 로그인 값이 없는 빌드(시험·미리 보기)에서만. 운영 빌드에는 값이 글자로 박혀
+      // 이 조건이 늘 거짓이 되므로 묶는 도구가 아래 줄과 가짜 창구 파일을 통째로 뺀다(운영 JS 에 mock-backend 없음).
+      if (!process.env.NEXT_PUBLIC_SUPABASE_URL && window.__robomAuthMock) return (await import("./mock-backend")).createMockBackend(window.__robomAuthMock);
       if (!AUTH_CONFIGURED) return null;
       return (await import("./supabase-backend")).createSupabaseBackend();
     })().catch(() => null);
@@ -61,7 +63,7 @@ export function getAuthBackend(): Promise<AuthBackend | null> {
 
 /** 지금 브라우저에 로그인 창구가 붙을 수 있나(가짜 포함). 첫 렌더 뒤에만 부른다. */
 export function authAvailable() {
-  return typeof window !== "undefined" && (AUTH_CONFIGURED || Boolean(window.__robomAuthMock));
+  return typeof window !== "undefined" && (AUTH_CONFIGURED || (!process.env.NEXT_PUBLIC_SUPABASE_URL && Boolean(window.__robomAuthMock)));
 }
 
 /** 시험에서 창구를 새로 만들게 한다. */
