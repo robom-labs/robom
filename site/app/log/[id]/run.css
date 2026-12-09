@@ -83,7 +83,7 @@
 .lgd-split-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
 .lgd-table { width: 100%; font-size: 14px; }
 .lgd-table th, .lgd-table td { height: 40px; padding: 0 8px; border-bottom: 1px solid var(--line-soft); }
-.lgd-table thead th { height: 32px; color: var(--sub); font-size: 12px; font-weight: 700; text-align: left; }
+.lgd-table thead th { height: 32px; color: var(--sub); font-size: 12px; font-weight: 700; text-align: left; white-space: nowrap; } /* 360 폭 WebKit 에서 "빠르기" 머리가 두 줄로 꺾이던 것(fitcheck wrap) */
 .lgd-table .r { text-align: right; white-space: nowrap; }
 .lgd-table tbody th { width: 64px; text-align: left; }
 .lgd-table tbody th button { display: inline-flex; align-items: baseline; gap: 2px; min-height: 36px; min-width: 48px; font-weight: 900; }
