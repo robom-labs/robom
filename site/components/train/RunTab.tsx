@@ -1,8 +1,8 @@
 "use client";
-// 훈련 › 러닝 (REVISION §50, 보드 PcTrain25Run): 거르기 줄(목적 · 난이도 별 · 시간 · 장소 · 찾기) → 카드 40개 + 오른쪽 자세히 보기 칸
-// → 내 훈련(로그인한 회원만). 머리 글·오늘 띠·추천 3장·하트·미리 보기 숫자·사전 체험은 없앴다.
-// 태블릿·휴대폰에서는 카드를 누르면 같은 설명이 시트로 올라온다. 모두 브라우저 안에서만 움직인다(미리 보기).
-import { useMemo, useState, type MouseEvent } from "react";
+// 훈련 › 러닝 (REVISION §50·§57, 보드 PcTrain25Run·PcTrain26Detail): 거르기 줄(목적 · 난이도 별 · 시간 · 장소 · 찾기) → 카드 40개
+// → 내 훈련(로그인한 회원만). 카드를 누르면 자세히 보기가 크게 열린다(PC 가운데 큰 창 · 휴대폰 꽉 찬 화면).
+// 오른쪽에 붙어 따라오던 좁은 칸은 없앴다(§57: 잘 안 보이고 쓰는 법이 안 읽힘). 모두 브라우저 안에서만 움직인다(미리 보기).
+import { useEffect, useMemo, useState, type MouseEvent } from "react";
 import { IconChevronDown, IconClose, IconFilter, IconLock, IconSearch } from "@/components/icons";
 import { NoticeButton } from "@/components/shell";
 import { buttonClass, Segmented, toast } from "@/components/ui";
@@ -44,9 +44,8 @@ const matches = (w: Workout, f: Filters, words: string) =>
   && (f.place === "all" || w.place === f.place);
 const ORDER = new Map(WORKOUT_LIBRARY.map((w, index) => [w.id, index]));
 
-/** 시트는 화면 안에 하나뿐이라 id 로 찾는다(그리는 중에는 건드리지 않는다). */
+/** 자세히 보기 창은 화면 안에 하나뿐이라 id 로 찾는다(그리는 중에는 건드리지 않는다). */
 const sheetEl = () => document.getElementById("tr-sheet") as HTMLDialogElement | null;
-const isWide = () => typeof window !== "undefined" && window.matchMedia("(min-width: 1200px)").matches;
 
 export function RunTab({ hash }: { hash: string }) {
   const member = useMemberView().status === "member";
@@ -57,21 +56,26 @@ export function RunTab({ hash }: { hash: string }) {
   const [saved, setSaved] = useState<string[]>([]);
   const [planned, setPlanned] = useState<Record<string, boolean>>({});
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [sheetKey, setSheetKey] = useState<string | null>(null);
 
   const todayId = member ? null : TODAY_ID;
-  const selected = workoutById(hash) ?? workoutById(todayId ?? "easy-run")!;
+  // 고른 훈련 = #조각(찾기에서 /train/#id 로 들어와도 열린다). 닫으면 비운다.
+  const shown = workoutById(hash);
   const minutesOf = (w: Workout) => minutesFor[w.id] ?? w.minutes;
 
-  const pick = (id: string) => {
-    setHash(id);
-    if (!isWide()) {
-      setSheetKey(id);
-      const dialog = sheetEl();
-      if (dialog && !dialog.open) dialog.showModal();
-    }
-  };
+  useEffect(() => {
+    const dialog = sheetEl();
+    if (!shown || !dialog) return;
+    if (!dialog.open) dialog.showModal();
+    // 비슷한 훈련으로 바꾸면 맨 위부터 보이게
+    dialog.scrollTop = 0;
+  }, [shown]);
+
+  const pick = (id: string) => setHash(id);
   const closeSheet = () => { sheetEl()?.close(); };
+  const onSheetClose = () => {
+    setHash("");
+    if (window.location.hash) window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+  };
   /** 카드 아무 곳이나 눌러도 고른다(안쪽 버튼은 제 일을 한다). 키보드는 제목 버튼으로. */
   const onCardClick = (event: MouseEvent<HTMLLIElement>, id: string) => {
     if ((event.target as HTMLElement).closest("button, a")) return;
@@ -138,7 +142,7 @@ export function RunTab({ hash }: { hash: string }) {
 
   const card = (w: Workout, sub?: string) => {
     const comp = compose(w, w.minutes);
-    const on = selected.id === w.id;
+    const on = shown?.id === w.id;
     return (
       <li key={w.id} id={w.id} className="tr-card" data-on={on || undefined} data-locked={w.premium || undefined} onClick={(event) => onCardClick(event, w.id)}>
         <div className="tr-chips">
@@ -156,8 +160,7 @@ export function RunTab({ hash }: { hash: string }) {
     );
   };
 
-  // 시트 안에서 비슷한 훈련을 누르면 pick 이 sheetKey 를 바꿔 시트 내용도 바뀐다.
-  const sheetShown = sheetKey ? workoutById(sheetKey) : null;
+  // 창 안에서 비슷한 훈련을 누르면 pick 이 #조각을 바꿔 창 내용도 바뀐다.
   const mine = saved.map((id) => workoutById(id)!).filter(Boolean);
 
   return (
@@ -224,18 +227,10 @@ export function RunTab({ hash }: { hash: string }) {
             </section>
           )}
         </div>
-        <aside className="tr-panel" aria-label="고른 훈련 자세히 보기">
-          {detailFor(selected, "tr-detail-title")}
-        </aside>
       </div>
 
-      <dialog id="tr-sheet" className="tr-sheet" aria-labelledby="tr-sheet-title" onClose={() => setSheetKey(null)} onClick={(event) => { if (event.target === event.currentTarget) closeSheet(); }}>
-        {sheetShown && (
-          <>
-            <div className="tr-sheet-grip" aria-hidden="true" />
-            {detailFor(sheetShown, "tr-sheet-title", closeSheet)}
-          </>
-        )}
+      <dialog id="tr-sheet" className="tr-sheet" aria-labelledby="tr-detail-title" onClose={onSheetClose} onClick={(event) => { if (event.target === event.currentTarget) closeSheet(); }}>
+        {shown && detailFor(shown, "tr-detail-title", closeSheet)}
       </dialog>
     </>
   );
