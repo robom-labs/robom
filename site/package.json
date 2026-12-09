@@ -27,6 +27,8 @@
     "data:coverage": "node scripts/data-coverage.mjs",
     "test:a11y:production": "node scripts/a11y-production.mjs",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "affected": "node scripts/affected-routes.mjs",
     "audit:prod": "node ../ops/scripts/family/audit-production.mjs"
   },
   "dependencies": {
@@ -42,6 +44,7 @@
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "1.45.0",
+    "@electric-sql/pglite": "0.5.10",
     "@tailwindcss/postcss": "4.2.1",
     "@types/node": "22.19.19",
     "@types/react": "19.2.14",

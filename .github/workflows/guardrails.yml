@@ -1,19 +1,55 @@
 # 로봄 본사 저장소의 구조·보안·홈페이지 검증.
+#
+# 홈페이지(site) 검사는 12/10(대개편 0-C)부터 여러 일로 나눠 동시에 돈다(예전: 한 일에서 차례로 106분).
+#   plan      바뀐 파일로 "얼마나 볼지" 정함(site/scripts/affected-routes.mjs) → 일 목록(matrix)
+#   unit      audit · family · lint · 형 검사(typecheck) · npm test(빌드 + node 시험)
+#   e2e       브라우저(chromium·webkit) × {공개 쪽 11폭(e2e.mjs) · 화면 시험 묶음(e2e-page-*) · 글자 맞춤 조각(fitcheck)}
+#   live-sql  서버 함수 모양 시험(PGlite, 마이그레이션이 저장소에 있을 때)
+#   site      위 결과 모음. main 보호 규칙의 필수 검사 이름 "site" 는 이 일이다.
+# 얼마나 볼지:
+#   full     main 으로 가는 PR · next/main 에 들어온 뒤(push) · merge queue · 밤 검사 · 라벨 full-check
+#            = 모든 화면 시험 + 전체 764쪽 fitcheck(조각 나눔). 예전 검사와 같은 범위.
+#   affected next 로 가는 PR = 공개 쪽 11폭 + 바뀐 화면의 시험 + fitcheck(쪽 종류별 대표 + 바뀐 쪽)
+#   none     화면에 닿지 않는 변경(문서 등) = unit 만
 name: Guardrails
 
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, next]
+  merge_group:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "full(전체) · affected(바뀐 것만, next 기준)"
+        type: choice
+        options: [full, affected]
+        default: full
+  workflow_call:
+    inputs:
+      ref:
+        description: 검사할 가지·커밋
+        type: string
+        default: ""
+      mode:
+        type: string
+        default: full
 
 permissions:
   contents: read
+
+concurrency:
+  # 같은 PR 에 새 push 가 오면 앞 검사는 끊는다(줄이 밀리지 않게). 밤 검사는 가지마다 따로.
+  group: guardrails-${{ github.event.pull_request.number || github.ref }}-${{ inputs.ref || 'self' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   portfolio-structure:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || '' }}
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: 22
@@ -30,14 +66,67 @@ jobs:
           node --test ops/scripts/lib/company-os.test.mjs ops/scripts/lib/deployment-sha.test.mjs ops/scripts/verify-play-release-sync.test.mjs
           node ops/scripts/check-company-os.mjs
 
-  site:
-    if: github.event_name == 'pull_request'
+  plan:
+    name: site 검사 범위 정하기
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      reason: ${{ steps.plan.outputs.reason }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+      routes: ${{ steps.plan.outputs.routes }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || '' }}
+          fetch-depth: 0
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+      - name: 바뀐 파일 → 볼 쪽·시험
+        id: plan
+        working-directory: site
+        env:
+          EVENT: ${{ github.event_name }}
+          INPUT_MODE: ${{ inputs.mode }}
+          BASE_REF: ${{ github.base_ref }}
+          REF_NAME: ${{ github.ref_name }}
+          FULL_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'full-check') }}
+        run: |
+          mode=""
+          # 불려 온 워크플로(밤 검사)에서는 github.event_name 이 부른 쪽(schedule 등)이라 inputs.mode 로 가른다.
+          if [ -n "${INPUT_MODE}" ]; then EVENT=inputs; fi
+          case "${EVENT}" in
+            inputs) mode="${INPUT_MODE}"; why="수동·밤 검사(${mode})";;
+            merge_group) mode=full; why="merge queue";;
+            push)
+              if [ "${REF_NAME}" = "next" ]; then mode=full; why="next 에 들어온 뒤 전체"; else mode=none; why="main push — PR 에서 전체 검사를 마쳤고 밤에도 봄"; fi;;
+            pull_request)
+              if [ "${BASE_REF}" != "next" ]; then mode=full; why="${BASE_REF} 로 가는 PR 은 전체";
+              elif [ "${FULL_LABEL}" = "true" ]; then mode=full; why="라벨 full-check";
+              fi;;
+          esac
+          if [ "${mode}" = "affected" ] || [ -z "${mode}" ]; then
+            base="origin/${BASE_REF:-next}"
+            git fetch --no-tags origin "${BASE_REF:-next}" >/dev/null 2>&1 || true
+            node scripts/affected-routes.mjs --base "${base}" --github-output
+          else
+            node scripts/affected-routes.mjs --mode "${mode}" --reason "${why}" --github-output
+          fi
+          echo "### site 검사 범위: $(grep '^mode=' "$GITHUB_OUTPUT" | tail -1 | cut -d= -f2)" >> "$GITHUB_STEP_SUMMARY"
+          echo "$(grep '^reason=' "$GITHUB_OUTPUT" | tail -1 | cut -d= -f2-)" >> "$GITHUB_STEP_SUMMARY"
+
+  unit:
+    name: site lint·형 검사·단위 시험
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: site
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || '' }}
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: 22
@@ -47,15 +136,146 @@ jobs:
       - run: npm run audit:prod
       - run: npm run family:verify
       - run: npm run lint
+      - run: npm run typecheck
       - run: npm test
-      - run: npx playwright install --with-deps chromium webkit
-      - run: npm run test:e2e
-      - run: BROWSER=webkit npm run test:e2e
+
+  e2e:
+    name: e2e ${{ matrix.browser }} · ${{ matrix.label }}
+    needs: plan
+    if: needs.plan.outputs.mode != 'none'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    defaults:
+      run:
+        working-directory: site
+    env:
+      BROWSER: ${{ matrix.browser }}
+      # 글자 맞춤 검사기는 저장소 한 곳(scripts/lib/fitcheck.js). e2e-page-admin(FITCHECK_JS)·auth(FITCHECK) 도 이 파일을 쓴다.
+      FITCHECK_JS: ${{ github.workspace }}/site/scripts/lib/fitcheck.js
+      FITCHECK: ${{ github.workspace }}/site/scripts/lib/fitcheck.js
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || '' }}
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+      - name: Playwright 버전
+        id: pw
+        run: echo "version=$(node -p 'require("playwright/package.json").version')" >> "$GITHUB_OUTPUT"
+      - name: 브라우저 캐시
+        id: pw-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-${{ runner.os }}-${{ steps.pw.outputs.version }}-${{ matrix.browser }}
+      - name: 브라우저 설치
+        run: |
+          if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then npx playwright install-deps "${BROWSER}"; else npx playwright install --with-deps "${BROWSER}"; fi
+      - name: 빌드 + 정적 프리렌더
+        run: NEXT_PUBLIC_BUILD_SHA=${GITHUB_SHA} npm run build && node scripts/prerender-static.mjs
+      - name: 공개 쪽 11폭(e2e.mjs)
+        if: matrix.part == 'core'
+        run: node scripts/e2e.mjs
+      - name: 화면 시험 ${{ matrix.scripts }}
+        if: matrix.part == 'pages'
+        env:
+          SCRIPTS: ${{ matrix.scripts }}
+        run: |
+          failed=""
+          for f in ${SCRIPTS}; do
+            echo "::group::${f}"
+            node "scripts/${f}" || failed="${failed} ${f}"
+            echo "::endgroup::"
+          done
+          test -z "${failed}" || { echo "::error::실패한 화면 시험:${failed}"; exit 1; }
+      - name: 글자 맞춤(fitcheck) ${{ matrix.shard }}
+        if: matrix.part == 'fit'
+        env:
+          FITCHECK_MODE: ${{ needs.plan.outputs.mode == 'full' && 'all' || 'sample' }}
+          FITCHECK_ADD: ${{ needs.plan.outputs.routes }}
+          FITCHECK_SHARD: ${{ matrix.shard }}
+          FITCHECK_CONCURRENCY: 4
+        run: node scripts/e2e-fitcheck.mjs
+      - name: 실패 화면·보고서 올리기
+        if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: e2e-${{ matrix.browser }}-${{ matrix.part }}-${{ strategy.job-index }}
+          path: |
+            site/screenshots/family-final/
+            site/screenshots/fitcheck/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  live-sql:
+    name: site 서버 함수 시험(live-sql)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || '' }}
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+      # 예전에는 외장 하드(PGlite·마이그레이션)를 찾다가 CI 에서 늘 건너뛰었다. PGlite 는 이제 devDependency.
+      # 마이그레이션·흉내(stubs)는 13번 묶음(서버)이 저장소 supabase/ 로 옮긴다(work/REQUESTS.md). 그 전에는 경고만 남긴다.
+      - name: PGlite 로 마이그레이션 + lib/live 시험
+        env:
+          LIVE_SQL_PGLITE: ${{ github.workspace }}/site/node_modules/@electric-sql/pglite/dist
+        run: |
+          if [ ! -d ../supabase/migrations ]; then
+            echo "::warning::live-sql 건너뜀 — 저장소에 supabase/migrations 가 아직 없음(13번 묶음이 옮기는 중)"
+            exit 0
+          fi
+          npm run test:live-sql 2>&1 | tee "${RUNNER_TEMP}/live-sql.txt"
+          status=${PIPESTATUS[0]}
+          if grep -q 'migration 파일 없음' "${RUNNER_TEMP}/live-sql.txt"; then
+            echo "::error::live-sql 이 파일을 못 찾아 건너뜀 — tests/live-sql.integration.mjs 의 기본 경로를 저장소 안으로"
+            exit 1
+          fi
+          exit "${status}"
+
+  site:
+    # main 보호 규칙의 필수 검사 이름. 위 site 일들이 모두 통과해야 초록이다.
+    needs: [plan, unit, e2e, live-sql]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: 결과 모음
+        env:
+          MODE: ${{ needs.plan.outputs.mode }}
+          REASON: ${{ needs.plan.outputs.reason }}
+          PLAN: ${{ needs.plan.result }}
+          UNIT: ${{ needs.unit.result }}
+          E2E: ${{ needs.e2e.result }}
+          LIVE: ${{ needs.live-sql.result }}
+        run: |
+          echo "범위 ${MODE} (${REASON}) · plan ${PLAN} · unit ${UNIT} · e2e ${E2E} · live-sql ${LIVE}"
+          test "${PLAN}" = success
+          test "${UNIT}" = success
+          test "${LIVE}" = success
+          if [ "${MODE}" = "none" ]; then test "${E2E}" = skipped || test "${E2E}" = success; else test "${E2E}" = success; fi
 
   version-single-source:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || '' }}
       - run: bash ops/scripts/check-version-single-source.sh
 
   secret-scan:
@@ -63,6 +283,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.ref || '' }}
           fetch-depth: 0
       - name: 비밀정보 검사
         uses: docker://ghcr.io/gitleaks/gitleaks:v8.30.1

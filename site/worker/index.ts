@@ -1,6 +1,11 @@
 /** 로봄 통합 홈페이지의 Cloudflare Worker 진입점. */
 import handler from "vinext/server/app-router-entry";
 
+// Cloudflare 의 Fetcher 형(@cloudflare/workers-types)을 들이지 않고 쓰는 부분만 적는다(형 검사 typecheck 통과용).
+interface Fetcher {
+  fetch(input: Request | string, init?: RequestInit): Promise<Response>;
+}
+
 interface Env {
   ASSETS: Fetcher;
 }
