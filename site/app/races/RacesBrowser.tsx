@@ -5,6 +5,7 @@
 // 칸 안 이름을 누르면 오른쪽 칸이 그 대회로, 아래 목록이 그날로 바뀌고 목록이 보이게 내려 준다. 목록·오른쪽 칸의 대회 이름 = 상세 링크.
 // 모두 브라우저 안에서만 움직인다(위치는 lib/region-store, 서버로 보내지 않음).
 import { Fragment, useMemo, useState, type MouseEvent } from "react";
+import { LocateChip } from "@/components/region/LocateChip";
 import { IconBell, IconCalendar, IconChevronDown, IconChevronLeft, IconChevronRight, IconClock, IconClose, IconFlag, IconMap, IconPin } from "@/components/icons";
 import { sidoLabelPoint } from "@/components/KoreaMap";
 import { WebMap, type MapPin } from "@/components/WebMap";
@@ -219,6 +220,8 @@ export function RacesBrowser({ rows }: { rows: RaceRow[] }) {
             {nation
               ? <><span>동네를 고르면 가까운 대회부터 보여 드려요</span><button type="button" className="rc-where-btn" onClick={() => openOverlay("region")}>동네 고르기</button></>
               : <><span><b>{region.label}</b> 기준 · 가까운 대회부터</span><button type="button" className="rc-where-btn" onClick={() => openOverlay("region")}>바꾸기</button></>}
+            {/* §47 현재 위치: 켜면 그 동네가 기준(위치는 이 브라우저 안에서만 쓰고 보내거나 저장하지 않음). */}
+            <LocateChip className="rc-loc" />
           </p>
         </div>
         <div className="ui-head-actions">

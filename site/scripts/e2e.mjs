@@ -454,11 +454,16 @@ try {
     await page.waitForFunction(() => document.querySelector(".sh-wx .wx-place")?.textContent === "부산 해운대구");
     assert.equal(await page.locator(".sh-wx .wx-here").count(), 1, "윗줄 알약에 현재 위치");
     assert.equal(await page.locator(".loc-notice").count(), 0, "두 번째부터는 안내 없이");
+    // §53: 대회 화면도 현재 위치가 기준 — 머리줄 "부산 해운대구 기준 · 가까운 대회부터" + 현재 위치 표시.
+    await page.waitForFunction(() => document.querySelector(".rc-where")?.textContent?.includes("부산 해운대구 기준"));
+    assert.equal(await page.locator(".rc-where .loc-here").isVisible(), true, "대회 머리줄에 현재 위치");
     await page.locator(".sh-wx").click();
     await page.locator("dialog[open] .loc-chip .loc-off").click();
     assert.equal(await page.evaluate(() => localStorage.getItem("robom:loc:v1")), "off", "현재 위치 쓰지 않기 기억");
     assert.equal(await page.evaluate(() => localStorage.getItem("robom:region:v1")), "부산 해운대구", "보던 동네는 고른 동네로 이어짐");
     assert.equal(await page.locator(".sh-wx .wx-here").count(), 0, "쓰지 않기 뒤 알약에 현재 위치 없음");
+    assert.equal(await page.locator(".rc-where .loc-here").count(), 0, "쓰지 않기 뒤 대회 머리줄에도 현재 위치 없음");
+    assert.equal(await page.locator(".rc-where .loc-on").isVisible(), true, "대회 머리줄에 다시 켜는 단추");
     await page.keyboard.press("Escape");
     await open(page, "/");
     await page.waitForFunction(() => document.querySelector(".ld-score-line")?.textContent?.includes("부산 해운대구 동네 예보"));
