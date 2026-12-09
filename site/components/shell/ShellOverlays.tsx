@@ -3,6 +3,7 @@
 // 앱 틀과 첫 화면 틀이 한 번씩만 넣는다.
 /* eslint-disable @next/next/no-img-element -- 빌드 때 만든 고정 크기 QR SVG 라 이미지 런타임이 필요 없다. */
 import { useEffect, useMemo, useRef, useState } from "react";
+import { LocateChip } from "@/components/region/LocateChip";
 import { REGIONS, SIDO_NAMES, type SidoName } from "@/data/regions";
 import type { SearchItem } from "@/data/search-index";
 import { setRegion, useRegion } from "@/lib/region-store";
@@ -102,6 +103,7 @@ function RegionPicker({ open, onClose }: { open: boolean; onClose: () => void })
   const cities = REGIONS.filter((item) => item.sido === sido);
   return (
     <Modal open={open} onClose={() => { setPicked(null); onClose(); }} title="동네 고르기" wide labelledBy="region-title">
+      <LocateChip className="sh-region-loc" />
       <div className="sh-region-sido" role="group" aria-label="시·도">
         {SIDO_NAMES.map((name) => <button key={name} type="button" aria-pressed={name === sido} onClick={() => setPicked(name)}>{name}</button>)}
       </div>

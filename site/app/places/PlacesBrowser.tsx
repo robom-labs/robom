@@ -17,7 +17,7 @@ import { PLACES_AS_OF, placesOn, type Place } from "@/data/places";
 import { COURSE_CREDIT, DURUNUBI_CREDIT, courseText, placeCourse, placeCourseCard } from "@/data/places-courses";
 import { distanceKm, SIDO, type SidoName } from "@/data/regions";
 import { formatFullDay } from "@/lib/dates";
-import { useRegion } from "@/lib/region-store";
+import { useLocation, useRegion } from "@/lib/region-store";
 import { useToday } from "@/lib/use-today";
 import { mailto } from "@/lib/site";
 import { CourseText, KIND_COLOR, KIND_FILTERS, KIND_GLYPH, KindIcon, KindLabel, PlaceCardExtras, kindFilter, kindIconOf, type KindFilterId } from "./kinds";
@@ -54,7 +54,9 @@ const squash = (text: string) => text.replace(/\s+/g, "").toLowerCase();
 
 export function PlacesBrowser() {
   const region = useRegion();
-  const chosen = useRegionChosen();
+  const here = useLocation().status === "on";
+  // 직접 고른 동네나 찾은 현재 위치가 있으면 그 동네에서, 아니면 전국에서 시작한다.
+  const chosen = useRegionChosen() || here;
   const hydrated = useHydrated();
   const wide = useMedia("(min-width: 768px)");
   const desk = useMedia("(min-width: 1200px)");

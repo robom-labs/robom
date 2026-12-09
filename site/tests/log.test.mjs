@@ -44,6 +44,7 @@ test("기록 목록은 최근 기록·이번 주 → 고른 달(이번 달) 요�
   const text = textOf(html);
   assert.match(html, /<meta name="robots" content="noindex, follow"/);
   assert.match(visible, /class="sh-preview"/);
+  assert.match(text, /예시 러너의 화면 · 앱에서 달리면 내 기록으로/);
   assert.equal(count(visible, "<h1"), 1);
   // 머리줄: 달 고르기 + 기록 가져오기(받은 시각 없음)
   assert.match(text, /2026년 12월/);

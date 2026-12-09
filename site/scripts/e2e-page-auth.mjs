@@ -106,7 +106,7 @@ try {
     assert.equal((await page.locator("body").innerText()).includes("must-not-render"), false);
     await go(page, "/today/");
     await page.waitForSelector(".sh-preview");
-    assert.match(await page.locator(".sh-preview").innerText(), /새 앱 출시 뒤 내 기록으로 전환/);
+    assert.match(await page.locator(".sh-preview").innerText(), /예시 러너의 화면 · 앱에서 달리면 내 기록으로/);
     assert.deepEqual(errors, [], `${width}: 콘솔 오류`);
     await ctx.close();
   }
@@ -230,7 +230,8 @@ try {
     await page.waitForURL(/\/welcome\/app\/$/);
     await page.waitForSelector(".wc-app h1");
     assert.match(await page.locator(".wc-count").innerText(), /4\s*\/\s*4/, `${width}: 4/4`);
-    assert.match(await page.locator(".wc-phone").innerText(), /앱 준비 중/);
+    assert.match(await page.locator(".wc-phone").innerText(), /앱에서도 이 계정으로 바로 로그인/);
+    assert.doesNotMatch(await page.locator(".wc-phone").innerText(), /앱 준비 중|새 앱 출시|애플워치/, "가입 마지막 단계: 앱은 이미 나와 있음(§47)");
     assert.equal(await page.locator(".wc-qr").isVisible(), width >= 768, `${width}: QR 은 넓은 화면만`);
     assert.equal(await page.locator(".wc-play").isVisible(), width < 1100, `${width}: Play 버튼은 폰·태블릿`);
     if (width >= 1280) assert.equal(await page.locator(".wc-preview").isVisible(), true, `${width}: PC 오른쪽 미리 보기 카드`);
@@ -278,7 +279,7 @@ try {
     await shot(page, "settings-account");
     await page.locator(".mb-account button", { hasText: "이 브라우저에서 로그아웃" }).click();
     await page.waitForURL(`${baseUrl}/`);
-    await page.waitForSelector(".ld-hero");
+    await page.waitForSelector(".ld-top");
     assert.equal(await page.evaluate(() => localStorage.getItem("robom-auth")), null, `${width}: 세션 표시 지움`);
     assert.deepEqual(errors, [], `${width}: 콘솔 오류`);
     await ctx.close();

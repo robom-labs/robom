@@ -102,3 +102,11 @@
   .sky-band .bk { height: 28px; }
   .sky-band .srow, .sky-band .rrow, .sky-band .prow, .sky-band .mrow { gap: 1.5px; }
 }
+
+/* 비 띠(simple, 첫 화면 점수 카드 · REVISION §47): 숫자 두 줄 대신 비 오는 시간만 파란 띠 하나 + "비 60%" 한 번 */
+.sky-rain-runs { position: relative; height: 22px; margin-top: 4px; }
+.sky-rain-runs[data-empty] { height: 0; margin-top: 0; }
+.sky-rain-runs > span { position: absolute; top: 0; display: flex; align-items: center; justify-content: center; gap: 3px; height: 22px; min-width: 22px; padding: 0 4px; box-sizing: border-box; border-radius: 7px; background: rgba(63, 114, 230, .14); box-shadow: inset 0 0 0 1px rgba(63, 114, 230, .35); color: var(--rtx, #1f4fb8); font-size: 12px; font-weight: 900; white-space: nowrap; letter-spacing: -.03em; overflow: hidden; }
+.sky-rain-runs > span[data-short] { justify-content: flex-start; overflow: visible; background: none; box-shadow: none; padding: 0; }
+.sky-rain-runs svg { flex: none; color: var(--rbar); }
+.sky[data-sky="rain"] .sky-rain-runs > span, .sky[data-sky="night"] .sky-rain-runs > span { background: rgba(143, 176, 255, .2); box-shadow: inset 0 0 0 1px rgba(143, 176, 255, .45); }

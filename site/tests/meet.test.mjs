@@ -29,7 +29,7 @@ test("모임: 미리 보기 틀, 내 동네 → 가까운 곳 → 전국, 산호
   const text = textOf(html);
   assert.match(html, /<meta name="robots" content="noindex, follow"/);
   assert.match(visible, /class="sh-preview"/);
-  assert.match(text, /새 앱 출시 뒤 내 기록으로 전환/);
+  assert.match(text, /예시 러너의 화면 · 앱에서 달리면 내 기록으로/);
   assert.match(visible, /<h1[^>]*>모임<\/h1>/);
   assert.equal(count(visible, "<h1"), 1);
   // 맨 위 내 위치 줄(§55): 기준 동네 + 바꾸기(동네 고르기 창). 손님은 예시 동네.

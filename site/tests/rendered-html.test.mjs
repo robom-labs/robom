@@ -76,24 +76,22 @@ test("첫 화면은 로봄 러닝 코치 랜딩이며 다른 앱을 보여 주�
   assert.match(html, /본문 바로가기/);
   assert.match(html, /data-build-sha="[^"]+"/);
 
-  // 스토어 버튼은 지금 Play 에 있는 앱으로 가고, 새 앱이 준비 중임을 솔직하게 적는다.
+  // §47 새 첫 화면: 앱은 이미 나와 있다(출시 전 문구 없음). Play 버튼 + QR, 로그인·가입 카드, 넘기는 소개판 1~5.
   assert.match(visible, /href="https:\/\/play\.google\.com\/store\/apps\/details\?id=kr\.robom\.runningbom"/);
   assert.match(visible, /Google Play에서 받기/);
-  assert.match(visible, /새 앱 준비 중/);
-  // 구역: 러닝 점수 미리 보기, 기능 5가지, 기기 3종, 다가오는 대회 6개, 프리미엄 3가지 값, 자주 묻는 질문 5개.
+  for (const forbidden of ["새 앱 준비 중", "지금은 대회 달력 앱", "새 로봄 앱은 언제", "애플워치", "Apple Watch", "둘러보기"]) assert.doesNotMatch(visible, new RegExp(forbidden), forbidden);
+  assert.equal(countOccurrences(visible, 'class="ld-start"'), 1, "로그인·가입 카드");
+  assert.equal(countOccurrences(visible, 'class="ld-get"'), 1, "앱 받기 카드");
+  assert.equal(countOccurrences(visible, 'role="tab"'), 5, "소개판 번호 5개");
+  assert.equal(countOccurrences(visible, 'role="tabpanel"'), 5, "소개판 5장 모두 HTML 안(검색용)");
+  assert.match(visible, /aria-label="이전 소개"/);
+  assert.match(visible, /aria-label="다음 소개"/);
   assert.match(visible, /내 동네, 지금 달리기 몇 점\?/);
-  // 24판 첫 화면: 히어로 오른쪽이 동네 점수 카드, 다가오는 대회가 기능 소개 위, 프리미엄은 연·월 두 장 + 창립 러너 평생 띠.
-  const heroEnd = visible.indexOf("</section>", visible.indexOf('class="ld-hero"'));
-  assert.ok(visible.indexOf('id="score-title"') > 0 && visible.indexOf('id="score-title"') < heroEnd, "점수 카드는 히어로 안");
-  assert.ok(visible.indexOf('id="races-title"') < visible.indexOf('id="features-title"'), "대회가 기능 위");
-  assert.equal(countOccurrences(visible, 'class="ld-plan-card"'), 2, "값 카드 2장(연·월)");
-  assert.equal(countOccurrences(visible, 'class="ld-life"'), 1, "창립 러너 평생 띠");
-  assert.equal(countOccurrences(visible, 'class="ld-feature"'), 5);
-  assert.match(visible, /휴대폰·태블릿·PC 어디서나 같은 기록/);
-  assert.equal(countOccurrences(visible, 'class="ui-card rcard"'), 6);
-  for (const price of ["11,900", "59,900", "99,000", "129,000원"]) assert.match(visible, new RegExp(price), price);
-  assert.match(visible, /결제 후 7일 안 전액 환불/);
-  assert.equal(countOccurrences(visible, '<details class="ui-acc"'), 5);
+  assert.match(visible, /휴대폰·태블릿·PC 어디서나 같은 계정/);
+  // 첫 화면 윗줄은 로고만, 값표·자주 묻는 질문·기기 구역은 첫 화면에서 뺐다(각자 자기 쪽에).
+  for (const gone of ['class="pub-links"', 'class="pub-get', 'class="pub-menu"', 'class="ld-plan-card"', 'class="ld-life"', '<details class="ui-acc"', 'class="ld-feature"']) assert.equal(countOccurrences(visible, gone), 0, gone);
+  // 조금 내리면 안내 띠: 내 계정·고객센터·프리미엄, 로그인 없이 보는 대회·코스 링크(검색 길).
+  for (const href of ["/me/", "/premium/", "/races/", "/places/"]) assert.match(visible, new RegExp(`class="ld-guide[\\s\\S]*href="${href}`), `안내 띠 ${href}`);
   // 바닥글 안내 링크와 문의 주소.
   for (const href of ["/terms/", "/privacy/", "/refund/", "/help/"]) assert.match(visible, new RegExp(`href="${href}"`), href);
   assert.match(visible, /hello\.robom@gmail\.com/);
@@ -109,8 +107,7 @@ test("첫 화면은 로봄 러닝 코치 랜딩이며 다른 앱을 보여 주�
   const nodes = jsonLdNodes(html);
   assert.equal(nodes.filter((node) => node["@type"] === "WebSite").length, 1);
   assert.equal(nodes.find((node) => node["@type"] === "Organization").name, "로봄");
-  assert.equal(nodes.filter((node) => node["@type"] === "FAQPage").length, 1);
-  assert.equal(nodes.find((node) => node["@type"] === "FAQPage").mainEntity.length, 5);
+  assert.equal(nodes.filter((node) => node["@type"] === "FAQPage").length, 0, "첫 화면에 질문 구역이 없으니 FAQPage 도 없음(§47)");
   assert.equal(nodes.filter((node) => node["@type"] === "SoftwareApplication").length, 0);
 });
 
@@ -378,7 +375,7 @@ test("회원 화면은 미리 보기 띠와 함께 틀 안에서 열리고 검�
     const html = await response.text();
     const visible = visibleHtml(html);
     assert.match(visible, /class="sh-preview"/, `${path}: 미리 보기 띠`);
-    assert.match(visible, /새 앱 출시 뒤 내 기록으로 전환/, path);
+    assert.match(visible, /예시 러너의 화면 · 앱에서 달리면 내 기록으로/, path);
     assert.match(visible, /class="sh-side"/, `${path}: 왼쪽 메뉴`);
     assert.match(visible, /class="sh-tabs"/, `${path}: 아래 탭`);
     assert.equal(countOccurrences(visible, 'aria-current="page"') >= 1, true, `${path}: 지금 메뉴 표시`);

@@ -26,7 +26,9 @@ function Notice({ tone, title, children, action }: { tone: "info" | "error"; tit
   );
 }
 
-export function LoginPanel() {
+/** where="home": 첫 화면 오른쪽 "로봄 시작하기" 카드(REVISION §47). 제목은 h2, 둘러보기 버튼 없음. */
+export function LoginPanel({ where = "login" }: { where?: "login" | "home" }) {
+  const Title = where === "home" ? "h2" : "h1";
   const available = useAuthAvailable();
   const session = useSession();
   const errorParam = loginErrorFrom(useQueryParam("e"));
@@ -82,8 +84,8 @@ export function LoginPanel() {
     return (
       <div className="lgi-card au-card" data-state="unconfigured">
         <Chip tone="coral"><IconLock size={13} />로그인 준비 중</Chip>
-        <h1 id="lgi-title">로봄 시작하기</h1>
-        <p className="au-sub">지금은 가입 없이 둘러보기</p>
+        <Title id="lgi-title">로봄 시작하기</Title>
+        <p className="au-sub">{where === "home" ? "카카오·네이버·Google로 3초 가입" : "지금은 가입 없이 둘러보기"}</p>
         <div className="au-sso">
           {PROVIDERS.map((item) => (
             <button key={item.key} type="button" className="au-btn" data-p={item.key} aria-disabled="true" disabled>
@@ -93,11 +95,13 @@ export function LoginPanel() {
             </button>
           ))}
         </div>
+        {where === "login" && <>
         <p className="lgi-or"><span>지금 볼 수 있는 곳</span></p>
         <div className="lgi-go">
           <Button variant="primary" size="lg" href="/today/">미리 보기 둘러보기<IconArrowRight size={18} /></Button>
           <Button size="lg" href="/races/">대회 보기</Button>
         </div>
+        </>}
         <p className="lgi-legal"><A href="/terms/">이용약관</A><A href="/privacy/">개인정보 처리방침</A></p>
       </div>
     );
@@ -106,7 +110,7 @@ export function LoginPanel() {
   if (error === "other-provider" && otherParam && session.status === "signed-in") {
     return (
       <div className="lgi-card au-card" data-state="other-provider">
-        <h1 id="lgi-title">이미 가입한 계정이 있어요</h1>
+        <Title id="lgi-title">이미 가입한 계정이 있어요</Title>
         <p className="au-sub">이 브라우저의 지난 로그인 · {otherParam.name} · 기록 그대로</p>
         <div className="au-sso">
           <button type="button" className="au-btn" data-p={otherParam.key} data-busy={connecting === otherParam.key || undefined} onClick={() => void continueWith(otherParam)} disabled={Boolean(connecting)}>
@@ -124,7 +128,7 @@ export function LoginPanel() {
   const pendingInfo = providerInfo(pending);
   return (
     <div className="lgi-card au-card" data-state={connecting ? "connecting" : error ?? "ready"}>
-      <h1 id="lgi-title">로봄 시작하기</h1>
+      <Title id="lgi-title">로봄 시작하기</Title>
       <p className="au-pill"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5" fill="none" stroke="currentColor" strokeWidth="2.2" /></svg>휴대폰 앱과 같은 계정</p>
 
       {error === "cancelled" && <Notice tone="info" title={`${pendingInfo ? `${pendingInfo.name} ` : ""}로그인 취소`}>다른 방법도 가능</Notice>}
@@ -156,7 +160,7 @@ export function LoginPanel() {
         <p className="au-wait" role="status">{providerInfo(connecting)?.name} 창이 안 보이면 <button type="button" onClick={() => { const info = providerInfo(connecting); setConnecting(null); if (info) void start(info); }}>다시 열기</button><span aria-hidden="true">|</span><button type="button" onClick={() => setConnecting(null)}>취소</button></p>
       )}
       <p className="au-foot">처음이면 가입 · 있으면 로그인 · 비밀번호 없음</p>
-      <p className="lgi-legal"><A href="/terms/">이용약관</A><A href="/privacy/">개인정보 처리방침</A><A href="/today/">둘러보기</A></p>
+      <p className="lgi-legal"><A href="/terms/">이용약관</A><A href="/privacy/">개인정보 처리방침</A></p>
     </div>
   );
 }
