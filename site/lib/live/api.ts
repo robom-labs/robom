@@ -663,7 +663,7 @@ export async function resolvePlace(db: LiveDb, placeRef: string): Promise<LiveRe
 }
 
 /** 사이트 장소 종류 → 서버 정모 장소 종류(meet_place_categories, 씨앗 gen_meet_places_seed.mjs 와 같은 짝). */
-export const PLACE_KIND_CATEGORY: Record<string, string> = { 강변: "riverside", 공원: "park", 호수: "lake", 운동장: "track", 둘레길: "trail", 숲길: "trail", 언덕: "hill", 해변: "beach", 실내: "indoor" };
+export const PLACE_KIND_CATEGORY: Record<string, string> = { 강변: "riverside", 하천: "riverside", 성곽길: "trail", 공원: "park", 호수: "lake", 운동장: "track", 둘레길: "trail", 숲길: "trail", 언덕: "hill", 해변: "beach", 실내: "indoor" };
 
 export type PlaceRequestInput = { name: string; kind: string; lat: number; lon: number; regionCode: string | null; note?: string; sourceUrl?: string | null };
 /**

@@ -300,7 +300,7 @@ test("검색 제목·설명·구조화 자료는 정직하고, 대회는 연도�
   for (const slug of ["seoul", "busan"]) assert.match(metadataOf(await (await render(`/places/${slug}/`)).text()).title, /^(서울|부산) 러닝 코스 \d+곳/);
 });
 
-test("자료로 만드는 새 쪽(러닝 코스 258곳·대회 모아 보기·도구)은 사이트맵에 있고, 첫 HTML 에 진짜 링크로 서로 이어진다", async () => {
+test("자료로 만드는 새 쪽(러닝 코스 곳마다·대회 모아 보기·도구)은 사이트맵에 있고, 첫 HTML 에 진짜 링크로 서로 이어진다", async () => {
   const { races } = JSON.parse(await readFile(new URL("../data/races.json", import.meta.url), "utf8"));
   const { places } = JSON.parse(await readFile(new URL("../data/places.json", import.meta.url), "utf8"));
   const sitemap = await readFile(new URL("../public/sitemap.xml", import.meta.url), "utf8");

@@ -1,5 +1,5 @@
 // 러닝 코스 한 곳(/places/busan/gwangalli-beach/). 258곳 모두 같은 모양: 지도(네이버) · 코스 · 사진 · 지금 러닝 점수 · 안내 7줄 · 가까운 대회 · 같은 지역 코스.
-// 시·도 쪽의 카드(#장소)는 그대로 두고, 카드 이름이 이 쪽으로 온다(SEO_PLAN 5-8). 자료에 없는 것은 지어내지 않는다(후기·별점 없음).
+// 시·도 쪽의 카드(#장소)는 그대로 두고, 카드 이름이 이 쪽으로 온다(SEO_PLAN 5-8). 자료에 없는 것은 지어내지 않는다. 쪽 아래 자료 기준일·후기 준비 중 글은 두지 않는다(§54, 설정 맨 아래 "자료 안내").
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { IconArrowRight, IconExternal, IconRoute } from "@/components/icons";
@@ -8,7 +8,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { AppShell } from "@/components/shell";
 import { A, Card, PageHeader, SectionTitle } from "@/components/ui";
 import { amenitiesOf } from "@/data/place-info";
-import { PLACES, placeArea, placeCheckedAt, placesOf, type Place } from "@/data/places";
+import { PLACES, placeArea, placesOf, type Place } from "@/data/places";
 import { placeCourse } from "@/data/places-courses";
 import { RACES_TODAY } from "@/data/races";
 import { SIDO, distanceKm, sidoBySlug } from "@/data/regions";
@@ -16,7 +16,8 @@ import { formatDay, formatFullDay } from "@/lib/dates";
 import { kmLabel, placePath, racesNearPlace } from "@/lib/race-collections";
 import { breadcrumbList, pageMeta } from "@/lib/seo";
 import { SITE_ORIGIN } from "@/lib/site";
-import { CourseText, KIND_COLOR, KIND_GLYPH, KindLabel, PlaceCardExtras, kindIconOf } from "../../kinds";
+import { CourseText, KIND_COLOR, KIND_GLYPH, KindLabel, kindIconOf, kindName } from "../../kinds";
+import { placeLengthText, placeSummary, sourceLinkText } from "@/data/place-summary";
 import { naverRouteUrl } from "../../naver-route";
 import { CourseBox, PlaceInfoList, PlaceScore } from "../../PlacePanel";
 import { PlaceGallery } from "../../PlacePhotos";
@@ -76,7 +77,7 @@ export default async function PlaceDetailPage({ params }: Params) {
       <PageHeader
         breadcrumb={[{ label: "러닝 코스", href: "/places/" }, { label: sido.name, href: `/places/${sido.slug}/` }, { label: place.name }]}
         title={place.name}
-        meta={<span className="cx-place-meta"><KindLabel kind={place.kind} /><span>{placeArea(place)}</span>{place.course && <CourseText text={place.course} />}<PlaceCardExtras place={place} /></span>}
+        meta={<span className="cx-place-meta"><KindLabel kind={place.kind} /><span>{placeArea(place)}</span><span>{placeLengthText(place)}</span>{place.course && <CourseText text={place.course} />}</span>}
         action={<A className="ui-btn ui-btn--primary" href={naverRouteUrl(place)}><IconRoute size={17} />네이버 지도 길찾기<IconExternal size={15} /></A>}
       />
 
@@ -86,13 +87,13 @@ export default async function PlaceDetailPage({ params }: Params) {
             <PlaceMap pin={pin} line={course ? { id: place.id, path: course.path, credit: course.credit } : null} sido={sido.name} label={`${place.name} 지도${course ? " · 코스 선" : ""}`} />
           </Card>
           <p className="pl-note pl-r-credit">{KOREA_MAP_CREDIT}</p>
+          <p className="cx-place-say">{placeSummary(place)}</p>
           <CourseBox place={place} />
           <PlaceGallery place={place} />
         </div>
         <div className="cx-place-side">
           <PlaceScore place={place} />
           <PlaceInfoList place={place} />
-          <p className="pl-soon cx-place-soon"><b>후기</b>아직 없음 · 로봄 앱에서 이곳을 달린 러너만 작성 · 지어낸 별점 없음</p>
         </div>
       </div>
 
@@ -121,7 +122,7 @@ export default async function PlaceDetailPage({ params }: Params) {
             {near.map(({ item, km }) => (
               <li key={item.id}>
                 <A href={placePath(item)}>{item.name}</A>
-                <span>{item.kind} · {placeArea(item)} · 여기서 {kmLabel(km)}</span>
+                <span>{kindName(item.kind)} · {placeArea(item)} · 여기서 {kmLabel(km)}</span>
               </li>
             ))}
           </ul>
@@ -129,7 +130,7 @@ export default async function PlaceDetailPage({ params }: Params) {
         </section>
       )}
 
-      <p className="cx-note">자료 기준일 {formatFullDay(placeCheckedAt(place))}{place.sourceUrl && <> · <A href={place.sourceUrl}>공식 안내<IconExternal size={13} /></A></>} · 코스 길이는 대략 · <A href="/places/photo-credits/">사진 출처</A></p>
+      {place.sourceUrl && <p className="cx-note"><A href={place.sourceUrl}>{sourceLinkText(place.sourceUrl)}<IconExternal size={13} /></A></p>}
 
       <JsonLd graph={[
         {

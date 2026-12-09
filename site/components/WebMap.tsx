@@ -109,24 +109,25 @@ export function loadNaver(): Promise<NaverMaps> {
 }
 
 const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
-const pinSize = (item: LodItem, on: boolean) => (on ? 30 : item.glyph ? 24 : 16);
+const pinSize = (item: LodItem, on: boolean, bold = false) => (bold ? (on ? 44 : item.glyph ? 34 : 20) : on ? 30 : item.glyph ? 24 : 16);
 const ringSize = (item: LodItem) => (item.kind === "bubble" ? (item.count! > 99 ? 46 : 40) : item.count! > 99 ? 34 : 30);
 const isGroup = (item: LodItem) => item.kind === "bubble" || item.kind === "cluster";
 
 /** 마커 HTML. 크기 0 상자 가운데(0,0)가 그 자리이고, 핀·이름표·편의 시설 점은 그 둘레에 놓는다(anchor 0,0). */
-function markerHtml(item: LodItem, on: boolean, name: boolean, dots: readonly AmenityId[], caption = true) {
+function markerHtml(item: LodItem, on: boolean, name: boolean, dots: readonly AmenityId[], caption = true, bold = false) {
   if (isGroup(item)) {
     const d = ringSize(item);
     const ring = escapeHtml(ringGradient(item.mix ?? [{ color: item.color ?? "#1d3047", share: 1 }]));
     const under = caption && item.kind === "bubble" && item.caption ? `<em style="top:${d / 2 + 3}px">${escapeHtml(item.caption)}</em>` : "";
     return `<div class="wmap-o${item.kind === "bubble" ? " wmap-o--bubble" : ""}" title="${escapeHtml(item.label)}"><div class="wmap-ring" style="width:${d}px;height:${d}px;left:${-d / 2}px;top:${-d / 2}px;--ring:${ring}"><span>${item.count}</span></div>${under}</div>`;
   }
-  const s = pinSize(item, on);
-  const glyph = item.glyph ? `<svg viewBox="0 0 24 24" width="${on ? 18 : 15}" height="${on ? 18 : 15}" aria-hidden="true"><path d="${escapeHtml(item.glyph)}"/></svg>` : "";
+  const s = pinSize(item, on, bold);
+  const g = bold ? (on ? 24 : 20) : on ? 18 : 15;
+  const glyph = item.glyph ? `<svg viewBox="0 0 24 24" width="${g}" height="${g}" aria-hidden="true"><path d="${escapeHtml(item.glyph)}"/></svg>` : "";
   const label = name ? `<span class="wmap-name" style="top:${s / 2 + 3}px">${escapeHtml(item.label)}</span>` : "";
   const amen = dots.length ? `<span class="wmap-dots" style="left:${s / 2 + 3}px;top:${-s / 2}px">${dots.map((id) => `<i class="${id}" title="${AMENITY_LABEL[id]}"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="${AMENITY_GLYPH[id]}"/></svg></i>`).join("")}</span>` : "";
   const bg = item.color && !on ? ` style="background:${escapeHtml(item.color)};width:${s}px;height:${s}px;left:${-s / 2}px;top:${-s / 2}px"` : ` style="width:${s}px;height:${s}px;left:${-s / 2}px;top:${-s / 2}px"`;
-  return `<div class="wmap-o${on ? " wmap-o--on" : ""}" title="${escapeHtml(item.label)}"><div class="wmap-marker${on ? " wmap-marker--on" : ""}${glyph ? " wmap-marker--glyph" : ""}"${bg}>${glyph}</div>${label}${amen}</div>`;
+  return `<div class="wmap-o${on ? " wmap-o--on" : ""}${bold ? " wmap-o--bold" : ""}" title="${escapeHtml(item.label)}"><div class="wmap-marker${on ? " wmap-marker--on" : ""}${glyph ? " wmap-marker--glyph" : ""}"${bg}>${glyph}</div>${label}${amen}</div>`;
 }
 
 /**
@@ -148,7 +149,7 @@ const ICON_LAYERS = "M12 3 3 8l9 5 9-5zM3 12.5l9 5 9-5M3 16.5l9 5 9-5";
 
 export function WebMap({
   pins, selectedId, onSelect, sido, fit = "korea", label, className, names, padding, cluster = false, lod: lodProp, focus = null, lines,
-  wheel = "cooperative", layers = false, frame: frameProp, onView, onHome,
+  wheel = "cooperative", layers = false, frame: frameProp, onView, onHome, bold = false, me = null,
 }: {
   pins: readonly MapPin[];
   selectedId?: string | null;
@@ -180,6 +181,10 @@ export function WebMap({
   onView?: (state: MapViewState) => void;
   /** 있으면 "전국 보기" 단추. 누르면 전국으로 가고 부른다. */
   onHome?: () => void;
+  /** 눈에 띄는 핀(러닝 코스 §54): 핀 34px·고른 핀 44px·흰 테 굵게·이름표는 13배율부터. 기본은 지금 모양 그대로. */
+  bold?: boolean;
+  /** 내 위치(파란 점). 브라우저 안에서만 받은 좌표 — 지도에 점만 찍고 어디에도 보내지 않는다. */
+  me?: { lat: number; lng: number } | null;
 }) {
   const lod = lodProp ?? cluster;
   const rootRef = useRef<HTMLDivElement>(null);
@@ -339,19 +344,19 @@ export function WebMap({
     const { groups } = naverItems;
     groupsRef.current = groups;
     // 숫자 핀끼리 겹치면 조금씩 벌린다(수도권·충청권처럼 붙어 있는 시·도).
-    const items = spreadCounts(naverItems.items, Math.round(zoom), (item) => (isGroup(item) ? ringSize(item) / 2 : pinSize(item, item.id === selectedId) / 2));
+    const items = spreadCounts(naverItems.items, Math.round(zoom), (item) => (isGroup(item) ? ringSize(item) / 2 : pinSize(item, item.id === selectedId, bold) / 2));
     // 이름표: 15배율~ 다(겹치면 덜 중요한 것 숨김), 그 전에는 고른 것·마우스 올린 것만.
     const z = Math.round(zoom);
     const keep = [selectedId, hoverId].filter((id): id is string => Boolean(id));
     let named = new Set<string>(keep);
-    if (lod && features.names === "all") {
+    if (lod && (features.names === "all" || (bold && mode === "pins"))) {
       const boxes: LabelBox[] = [];
       const blocked: LabelBox[] = [];
       for (const item of items) {
         if (isGroup(item)) continue;
         const [x, y] = worldPx(item.lat, item.lng, z);
-        const s = pinSize(item, item.id === selectedId) / 2;
-        const w = textWidth(item.label, 12.5) + 14;
+        const s = pinSize(item, item.id === selectedId, bold) / 2;
+        const w = textWidth(item.label, bold ? 13.5 : 12.5) + 14;
         blocked.push({ id: item.id, x0: x - s, y0: y - s, x1: x + s, y1: y + s });
         boxes.push({ id: item.id, x0: x - w / 2, y0: y + s + 3, x1: x + w / 2, y1: y + s + 23, rank: item.rank });
       }
@@ -378,7 +383,7 @@ export function WebMap({
     for (const item of items) {
       const isOn = item.id === selectedId;
       const dots = features.amenities && item.amenities ? amenOn.filter((id) => item.amenities?.[id]) : [];
-      const html = markerHtml(item, isOn, named.has(item.id) && !isGroup(item), dots, captioned.has(item.id));
+      const html = markerHtml(item, isOn, named.has(item.id) && !isGroup(item), dots, captioned.has(item.id), bold);
       const position = new maps.LatLng(item.lat, item.lng);
       const zIndex = isOn ? 300 : isGroup(item) ? 100 + Math.min(item.count ?? 0, 99) : named.has(item.id) ? 60 + (item.rank ?? 0) : 50;
       seen.add(item.id);
@@ -423,7 +428,17 @@ export function WebMap({
       poolRef.current.push(entry.marker);
       markers.delete(id);
     }
-  }, [maps, mapReady, naverItems, selectedId, hoverId, lod, zoom, features.names, features.amenities, amenOn]);
+  }, [maps, mapReady, naverItems, selectedId, hoverId, lod, zoom, features.names, features.amenities, amenOn, bold, mode]);
+
+  // 4-1) 내 위치: 파란 점 + 연한 원(핀보다 아래, 누를 수 없음).
+  const meLat = me?.lat;
+  const meLng = me?.lng;
+  useEffect(() => {
+    const map = mapReady;
+    if (!maps || !map || meLat === undefined || meLng === undefined) return;
+    const marker = new maps.Marker({ map, position: new maps.LatLng(meLat, meLng), clickable: false, zIndex: 30, title: "내 위치", icon: { content: `<div class="wmap-me" title="내 위치"><i></i></div>`, anchor: new maps.Point(0, 0) } });
+    return () => marker.setMap(null);
+  }, [maps, mapReady, meLat, meLng]);
 
   // 5) 핀을 고르면(목록에서 골라도) 그 핀이 보이게 지도를 옮긴다. 이미 보이면 그대로(겹쳐 놓은 칸(padding) 밑이면 옮김).
   useEffect(() => {
@@ -468,7 +483,7 @@ export function WebMap({
       const stroke = (strokeColor: string, strokeWeight: number, strokeOpacity: number, zIndex: number) =>
         new maps.Polyline({ map, path, strokeColor, strokeWeight, strokeOpacity, strokeLineCap: "round", strokeLineJoin: "round", zIndex, clickable: false });
       if (on) {
-        const weight = deep ? 7 : 5;
+        const weight = deep ? (bold ? 8 : 7) : bold ? 6 : 5;
         drawn.push(stroke(color, weight + 12, 0.26, 40), stroke("#ffffff", weight + 4, 1, 41), stroke(color, weight, 1, 42));
       } else {
         const weight = deep ? 4 : 3;
@@ -481,7 +496,7 @@ export function WebMap({
       if (features.kmTicks && on) for (const mark of kmTicks(line.path)) drawn.push(new maps.Marker({ map, position: new maps.LatLng(mark.at[0], mark.at[1]), clickable: false, zIndex: 44, title: `${mark.km}km`, icon: { content: `<div class="wmap-km">${mark.km}</div>`, anchor: new maps.Point(12, 12) } }));
     }
     return () => drawn.forEach((item) => item.setMap(null));
-  }, [maps, mapReady, shownLines, selectedId, selectedPoint, zoom, layers, features.thickLines, features.start, features.kmTicks]);
+  }, [maps, mapReady, shownLines, selectedId, selectedPoint, zoom, layers, features.thickLines, features.start, features.kmTicks, bold]);
 
   // 7) 자전거길(네이버 자전거 지도 층)과 지도 모양(일반·위성·지형).
   const bikeOn = on.includes("bike");
