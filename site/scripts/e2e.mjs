@@ -56,6 +56,8 @@ async function stubWeather(context) {
 }
 
 const noOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
+// 보관용 전체 화면 사진: WebKit 은 32767px 넘는 사진을 못 찍는다 → 그보다 길면 첫 화면만.
+const shot = async (page, path) => page.screenshot({ path, fullPage: (await page.evaluate(() => document.documentElement.scrollHeight)) < 32000 });
 async function axe(page, name) {
   await page.addScriptTag({ content: axeSource });
   // 움직임 줄이기에서도 색 바뀜은 0.01ms 전환으로 남는다: 화면이 두 번 그려진 뒤(전환이 끝난 뒤) 잰다.
@@ -164,7 +166,7 @@ try {
     await storeButton.focus();
     assert.notEqual(await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle), "none", `${width}: 키보드 focus`);
     if (width === 390 || width === 1440) await axe(page, `첫 화면 ${width}`);
-    await page.screenshot({ path: resolve(outputDir, `home-${width}x${height}.png`), fullPage: true });
+    await shot(page, resolve(outputDir, `home-${width}x${height}.png`));
     const homeVitals = await page.evaluate(() => window.__robomVitals);
 
     // ── 대회(앱 틀) ──
@@ -303,7 +305,7 @@ try {
       await page.locator('.ui-seg button:has-text("달력")').click();
     }
     if (width === 390 || width === 1440) await axe(page, `대회 ${width}`);
-    await page.screenshot({ path: resolve(outputDir, `races-${width}x${height}.png`), fullPage: true });
+    await shot(page, resolve(outputDir, `races-${width}x${height}.png`));
 
     // ── 대회 상세: 쪽 전용 검사(scripts/e2e-race-detail.mjs) ──
     await checkRaceDetail({ page, width, open, noOverflow, axe, races });
@@ -313,7 +315,7 @@ try {
     assert.equal(await page.locator("svg[role='img']").first().isVisible(), true, `${width}: 장소 지도`);
     assert.equal(await noOverflow(page), true, `${width}: 장소 가로 스크롤`);
     if (width === 390 || width === 1440) await axe(page, `장소 ${width}`);
-    await page.screenshot({ path: resolve(outputDir, `places-${width}x${height}.png`), fullPage: true });
+    await shot(page, resolve(outputDir, `places-${width}x${height}.png`));
 
     // ── 나머지 공개 쪽·미리 보기 쪽: 넘침과 접근성 ──
     for (const path of [...publicRoutes.filter((item) => !["/", "/races/", "/places/"].includes(item)), placeRoutes[1], ...previewRoutes, "/support/", "/privacy/"]) {
@@ -345,7 +347,7 @@ try {
     assert.equal(await page.locator(".manual-install-guide").count(), 0, `${width}: 수동 설치 안내 없음`);
     assert.equal(await noOverflow(page), true, `${width}: 설치 페이지 가로 스크롤`);
     if (width === 390) await axe(page, "설치 390");
-    await page.screenshot({ path: resolve(outputDir, `install-runningbom-${width}x${height}.png`), fullPage: true });
+    await shot(page, resolve(outputDir, `install-runningbom-${width}x${height}.png`));
 
     assert.deepEqual(errors, [], `${width}: console errors`);
     results.push({ width, height, storeButtonY: Math.round(storeBox.y), ...homeVitals });
