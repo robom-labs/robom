@@ -1,10 +1,10 @@
 // 이번 주말 대회(/races/weekend/). 주소는 하나, 안의 대회는 굽는 날(3시간마다) 기준 이번 주말 · 다음 주말.
 import type { Metadata } from "next";
-import { CollectionNav, CollectionNote, RaceGrid } from "@/components/seo/RaceCollection";
+import { CollectionNav, RaceGrid } from "@/components/seo/RaceCollection";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { AppShell } from "@/components/shell";
 import { A, PageHeader, SectionTitle } from "@/components/ui";
-import { RACES_AS_OF, RACES_TODAY } from "@/data/races";
+import { RACES_TODAY } from "@/data/races";
 import { formatDay } from "@/lib/dates";
 import { racesOnWeekend, weekendsFrom } from "@/lib/race-collections";
 import { breadcrumbList, pageMeta } from "@/lib/seo";
@@ -42,7 +42,6 @@ export default function RaceWeekendPage() {
       <Weekend id="cx-this" title="이번 주말" weekend={thisWeekend} races={thisRaces} />
       <Weekend id="cx-next" title="다음 주말" weekend={nextWeekend} races={nextRaces} />
       <CollectionNav current={PATH} />
-      <CollectionNote asOf={RACES_AS_OF} today={RACES_TODAY} />
       <JsonLd graph={[
         { "@type": "ItemList", "@id": `${SITE_ORIGIN}${PATH}#list`, name: "이번 주말 마라톤 대회", numberOfItems: all.length, itemListElement: all.map((race, index) => ({ "@type": "ListItem", position: index + 1, name: race.name, url: `${SITE_ORIGIN}/races/${race.id}/` })) },
         breadcrumbList([{ name: "대회", path: "/races/" }, { name: "이번 주말", path: PATH }]),

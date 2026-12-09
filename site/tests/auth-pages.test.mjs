@@ -72,7 +72,7 @@ test("첫 화면·회원 화면의 작은 스크립트는 세션 값을 읽지 �
   assert.match(home, /try\{if\(localStorage\.getItem\("robom-auth"\)\)location\.replace\("\/today\/"\)\}catch\(e\)\{\}/);
   const today = await page("/today/");
   assert.match(today.html, /try\{if\(localStorage\.getItem\("robom-auth"\)\)document\.documentElement\.dataset\.member="1"\}catch\(e\)\{\}/);
-  assert.match(today.visible, /새 앱 출시 뒤 내 기록으로 전환/, "로그인 값이 없는 빌드는 지금 미리 보기 띠 그대로");
+  assert.match(today.visible, /예시 러너의 화면 · 앱에서 달리면 내 기록으로/, "로그인 값이 없는 빌드는 지금 미리 보기 띠 그대로");
   assert.match(today.visible, /class="mb-preview"/);
   const settings = await page("/settings/");
   assert.match(settings.visible, /로그인 준비 중/, "왼쪽 메뉴 로그인 칸");

@@ -98,13 +98,14 @@ export function rainLine(days: ScoredHour[][], nowHour: number): RainLine {
         return {
           wet: true, now, soon: a - nowHour <= 2,
           head: now ? "지금 비" : `${rangeLabel(a, b)} 비`,
-          tail: now ? `${hourLabel(b)}쯤 그쳐요${pop >= 40 ? ` · 가능성 ${chanceWord(pop)} · ${pop}%` : ""}` : `가능성 ${chanceWord(pop)} · ${pop}%`,
+          // 한 문장에 숫자 하나(§48): 퍼센트·mm는 시간 막대에 마우스를 올렸을 때만.
+          tail: now ? `${hourLabel(b)}쯤 그쳐요` : `가능성 ${chanceWord(pop)}`,
         };
       }
-      return { wet: false, now: false, soon: false, head: di === 2 ? "오늘·내일 비 소식 없어요" : "오늘은 비 소식 없어요", tail: `${names[di]}${rangeLabel(a, b)} 비` };
+      return { wet: false, now: false, soon: false, head: di === 2 ? "오늘·내일은 비 없어요" : "오늘은 비 없어요", tail: `${names[di]}${hourLabel(a)}부터 비 소식` };
     }
   }
-  return { wet: false, now: false, soon: false, head: "비 소식 없어요", tail: `${["오늘", "이틀", "사흘"][Math.max(0, days.length - 1)]} 동안 비 소식 없어요` };
+  return { wet: false, now: false, soon: false, head: `${["오늘", "이틀", "사흘"][Math.max(0, days.length - 1)]} 동안 비 소식 없어요`, tail: "" };
 }
 
 // ── 좋은 시간 ──

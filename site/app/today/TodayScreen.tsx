@@ -32,7 +32,6 @@ import { useKoreaClock, useToday } from "@/lib/use-today";
 import { firstPlanPicks, useSignupGoals } from "./first-visit";
 import { useMemberTodaySlots } from "@/components/auth/member-today-slots";
 import { useWeather, weatherFailText, weatherLastText } from "@/lib/use-weather";
-import { WEATHER_PROVIDER } from "@/lib/weather";
 import { RAIN_POP_LINE, rainIntensity, rainShort, rainWindow } from "@/lib/weather/rain-text";
 
 const DAY_MS = 86_400_000;
@@ -129,8 +128,7 @@ export function TodayScreen() {
         ? { em: `${top!.tomorrow ? "내일 " : ""}${hourLabel(best.a)}`, rest: first ? "가 제일 좋아요. 첫 달리기 해 볼까요?" : `가 제일 좋아요. ${doing}, ${packHint(bestHour!)}` }
         : { em: "오늘은", rest: ` ${doing}` };
 
-  const fetched = weather.status === "ready" ? new Date(weather.fetchedAt + 9 * 3_600_000) : null;
-  const source = `예보 ${WEATHER_PROVIDER.name}${fetched ? ` · ${clockLabel(fetched.getUTCHours(), fetched.getUTCMinutes())} 받음` : ""}`;
+  // 받은 시각·출처 글자는 화면에서 뺐다(§48): 출처는 맨 아래 바닥글 "날씨 자료: 기상청" 한 줄.
   const dateText = `${+todayIso.slice(5, 7)}월 ${+todayIso.slice(8, 10)}일 ${weekday(todayIso)}요일${clock ? ` · ${clockLabel(clock.hour, clock.minute)}` : ""}`;
   const alertHour = best && !top?.tomorrow ? best.a : null;
 
@@ -148,7 +146,6 @@ export function TodayScreen() {
             <b>{top3 ? <Parts text={top3.head} /> : "비 소식 보는 중"}</b>
             {top3?.tail && <small><Parts text={top3.tail} /></small>}
           </span>
-          <span className="td-src">{source}</span>
           <button type="button" className="td-ralert" aria-pressed={rainAlert} onClick={() => { setRainAlert(!rainAlert); if (!rainAlert) toast("미리 보기 · 비 알림은 새 앱에서"); }}>
             <Bell on={rainAlert} />달리기 전 비 알림
           </button>
@@ -187,7 +184,7 @@ export function TodayScreen() {
           ) : view && rain && top ? (
             <>
               <p className="td-vd">{verdict(view.now, rain, best, top.tomorrow, nowHour)}</p>
-              <div className="td-bh"><b>{top.tomorrow ? "내일 달리기 좋은 시간" : "오늘 달리기 좋은 시간"}</b><span>{source}</span></div>
+              <div className="td-bh"><b>{top.tomorrow ? "내일 달리기 좋은 시간" : "오늘 달리기 좋은 시간"}</b></div>
               <ScoreBand narrow={phone} day={top.tomorrow ? view.days[1] : view.days[0]} now={top.tomorrow ? null : nowFrac} best={best} label={bandLabel(best, `${top3?.wet ? top3.head : "오늘 비 소식 없음"}. 시간마다 비 확률과 양`)} />
               <div className="td-pfoot">
                 <RainLegend />
@@ -224,7 +221,7 @@ export function TodayScreen() {
         </div>
         <div className="td-col">
           <Outfit view={view} best={best && !top?.tomorrow ? best : null} pick={pick} note={nation ? "동네 고르면 옷차림" : failed ? "예보 받으면 옷차림" : null} />
-          <WeatherDetail days={view?.days ?? null} nowHour={nowHour} focus={pick ?? best?.a ?? nowHour} source={source} todayIso={todayIso} note={nation ? "동네 고르면 시간별 날씨" : failed ? "예보 받으면 시간별 날씨" : null} />
+          <WeatherDetail days={view?.days ?? null} nowHour={nowHour} focus={pick ?? best?.a ?? nowHour} todayIso={todayIso} note={nation ? "동네 고르면 시간별 날씨" : failed ? "예보 받으면 시간별 날씨" : null} />
           {!first && <Upcoming />}
           {member ? member.right : <PhoneCard />}
         </div>
@@ -464,7 +461,7 @@ function Outfit({ view, best, pick, note }: { view: { now: ScoredHour; days: Sco
 }
 
 // ── R2 날씨 자세히 ──
-function WeatherDetail({ days, nowHour, focus, source, todayIso, note }: { days: ScoredHour[][] | null; nowHour: number; focus: number; source: string; todayIso: string; note: string | null }) {
+function WeatherDetail({ days, nowHour, focus, todayIso, note }: { days: ScoredHour[][] | null; nowHour: number; focus: number; todayIso: string; note: string | null }) {
   const [dayIndex, setDayIndex] = useState(0);
   const [hourPick, setHourPick] = useState<number | null>(null);
   const day = days?.[dayIndex] ?? [];
@@ -506,7 +503,6 @@ function WeatherDetail({ days, nowHour, focus, source, todayIso, note }: { days:
             <div><dt>바람</dt><dd>{windWord(hour.wind)} <small>{hour.wind.toFixed(1)}m/s</small></dd></div>
             <div><dt>초미세먼지</dt><dd>{pmWord(hour.pm25) ?? "자료 없음"}</dd></div>
           </dl>
-          <p className="td-asof">{source}</p>
         </>
       ) : note ? <p className="td-skel">{note}</p> : <div className="td-skel" aria-hidden="true" />}
     </section>

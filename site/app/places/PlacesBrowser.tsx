@@ -20,7 +20,7 @@ import { placesOn, type Place } from "@/data/places";
 import { LENGTH_FILTERS, placeLengthText, placeRunKm, placeSummary, type LengthFilterId } from "@/data/place-summary";
 import { COURSE_CREDIT, DURUNUBI_CREDIT, courseText, placeCourse, placeCourseCard } from "@/data/places-courses";
 import { distanceKm, REGIONS, SIDO, sidoByName, type SidoName } from "@/data/regions";
-import { useRegion } from "@/lib/region-store";
+import { useLocation, useRegion } from "@/lib/region-store";
 import { useToday } from "@/lib/use-today";
 import { KIND_COLOR, KIND_FILTERS, KIND_GLYPH, KindIcon, KindLabel, kindFilter, kindIconOf, type KindFilterId } from "./kinds";
 import { naverRouteUrl } from "./naver-route";
@@ -94,7 +94,9 @@ function grow(bounds: MapBounds, k: number): MapBounds {
 
 export function PlacesBrowser() {
   const region = useRegion();
-  const chosen = useRegionChosen();
+  const located = useLocation().status === "on";
+  // 직접 고른 동네나 찾은 현재 위치가 있으면 그 동네에서, 아니면 전국에서 시작한다.
+  const chosen = useRegionChosen() || located;
   const hydrated = useHydrated();
   const here = useHere();
   const wide = useMedia("(min-width: 768px)");

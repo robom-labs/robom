@@ -2,7 +2,7 @@
 // 윗줄의 동네·날씨·러닝 점수 알약(보드 PcTop). 누르면 동네 고르기가 열린다. 날씨는 고른 동네의 진짜 예보이고,
 // 오늘 안에 비가 오면 파란 비 칩("비 오후 3시부터")을 함께 보여 준다.
 import { isNation } from "@/data/regions";
-import { useRegion } from "@/lib/region-store";
+import { useLocation, useRegion } from "@/lib/region-store";
 import { rainAhead } from "@/lib/score";
 import { useWeather, weatherFailText } from "@/lib/use-weather";
 import { UtilIcon } from "../nav-icons";
@@ -10,16 +10,17 @@ import { openOverlay } from "./overlay-bus";
 
 export function RegionPill() {
   const region = useRegion();
+  const here = useLocation().status === "on";
   const weather = useWeather(region);
   const view = weather.status === "ready" ? weather.view : null;
   const now = view?.now ?? null;
   const rain = view ? rainAhead(view) : null;
   const spoken = now
-    ? `${region.label}, 기온 ${Math.round(now.temp)}도 체감 ${Math.round(now.feel)}도${rain ? `, ${rain.spoken}` : ""}, 러닝 점수 ${now.score}점 ${now.level.word}. 동네 바꾸기`
+    ? `${here ? "현재 위치 " : ""}${region.label}, 기온 ${Math.round(now.temp)}도 체감 ${Math.round(now.feel)}도${rain ? `, ${rain.spoken}` : ""}, 러닝 점수 ${now.score}점 ${now.level.word}. 동네 바꾸기`
     : isNation(region) ? "전국. 내 동네 고르기" : `${region.label}. 동네 바꾸기`;
   return (
     <button type="button" className="sh-wx" data-ready={Boolean(now)} data-rain={Boolean(rain)} onClick={() => openOverlay("region")} aria-label={spoken} title="동네 바꾸기">
-      <span className="wx-loc"><UtilIcon name="pin" size={16} /><span className="wx-place">{region.city !== region.label ? <><span className="wx-sido">{region.label.slice(0, region.label.length - region.city.length)}</span>{region.city}</> : region.label}</span></span>
+      <span className="wx-loc"><UtilIcon name="pin" size={16} />{here && <small className="wx-here">현재 위치 ·</small>}<span className="wx-place">{region.city !== region.label ? <><span className="wx-sido">{region.label.slice(0, region.label.length - region.city.length)}</span>{region.city}</> : region.label}</span></span>
       <i className="d1" />
       {now ? (
         <>

@@ -50,6 +50,8 @@ export async function checkRaceDetail({ page, width, open, noOverflow, axe, race
     if (want.kind === "link") assert.equal(await cta.getAttribute("href"), want.href, `${name}: 접수는 공식 사이트로`);
     else {
       // 미리 보기 손님은 피리의 알림 2개로 시작하므로, 처음 상태에서 바뀌는지를 본다.
+      // 바쁜 기계에서는 첫 링크보다 이 버튼이 늦게 붙을 수 있다: 버튼에 React 가 붙은 뒤 누른다.
+      await cta.evaluate((node) => new Promise((done) => { const ready = () => Object.keys(node).some((key) => key.startsWith("__react")); const tick = () => (ready() ? done() : setTimeout(tick, 50)); tick(); }));
       const before = await cta.getAttribute("aria-pressed");
       const after = before === "true" ? "false" : "true";
       await cta.click();

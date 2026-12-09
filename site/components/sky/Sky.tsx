@@ -2,8 +2,8 @@
 // 그림에는 사람이 없다(캐릭터는 옷차림 칸에만). 하늘 6가지는 진짜 날씨와 시각으로 고른다(lib/today-model skyKind).
 import type { CSSProperties } from "react";
 import type { ScoredHour } from "@/lib/score";
-import { GRADE, drawLand, rangeLabel, windowWhy, type Run, type SkyKind } from "@/lib/today-model";
-import { rainIntensity, type RainIntensity } from "@/lib/weather/rain-text";
+import { GRADE, drawLand, hourLabel, rangeLabel, windowWhy, type Run, type SkyKind } from "@/lib/today-model";
+import { RAIN_POP_LINE, rainIntensity, type RainIntensity } from "@/lib/weather/rain-text";
 import "./sky.css";
 
 export function SkyScene({ kind, seed, tower, wide = true }: { kind: SkyKind; seed: number; tower: boolean; wide?: boolean }) {
@@ -65,14 +65,27 @@ export function ScoreGauge({ score, levelKey, id }: { score: number | null; leve
 const MARKS_WIDE: [number, string][] = [[0, "자정"], [3, "새벽 3시"], [6, "오전 6시"], [9, "오전 9시"], [12, "정오"], [15, "오후 3시"], [18, "오후 6시"], [21, "밤 9시"], [24, "자정"]];
 const MARKS_NARROW: [number, string][] = [[0, "자정"], [6, "오전 6시"], [12, "정오"], [18, "오후 6시"], [24, "자정"]];
 const pct = (value: number) => `${(value * 100).toFixed(3)}%`;
-const RAIN_H = [0, 4, 7, 11, 15];
 const STEPS: readonly RainIntensity[] = ["약한 비", "보통 비", "강한 비", "매우 강한 비"];
 /** 비 막대 눈금 0~4: 기상청 세기 4단계(lib/weather/rain-text rainIntensity)와 같게. */
 export const rainStep = (mm: number) => { const word = rainIntensity(mm); return word ? STEPS.indexOf(word) + 1 : 0; };
 /** 띠 아래 칸 숫자(mm): 1 미만은 "<1", 아니면 반올림. 비가 없으면 빈칸(위 % 줄도 0%는 빈칸 — §4-18 숫자 0 안 찍음). */
-const mmCell = (mm: number) => (mm <= 0 ? "" : mm < 1 ? "<1" : String(Math.round(mm)));
 
 /** 24시간 띠: 점수 색 한 줄 + 비 막대 고정 5칸 한 줄, 좋은 시간 괄호와 이유, 지금 선. */
+/** 비 띠(simple): 비 확률 40% 이상(또는 비가 오는) 시간을 이어 묶어 한 번만 "비 60% · 약한 비"로 쓴다. 숫자 줄 대신. */
+export function rainRuns(day: Pick<ScoredHour, "hour" | "pop" | "rain">[]) {
+  const runs: { a: number; b: number; pop: number; mm: number }[] = [];
+  for (const hour of day) {
+    const wet = hour.pop >= RAIN_POP_LINE || hour.rain > 0;
+    const last = runs.at(-1);
+    if (!wet) continue;
+    if (last && last.b === hour.hour) { last.b = hour.hour + 1; last.pop = Math.max(last.pop, hour.pop); last.mm = Math.max(last.mm, hour.rain); }
+    else runs.push({ a: hour.hour, b: hour.hour + 1, pop: hour.pop, mm: hour.rain });
+  }
+  return runs;
+}
+
+/** 24시간 점수 띠(첫 화면·오늘 화면이 같이 씀, §47·§48). 색 막대만 두고, 비 오는 때만 물방울과 "비 60%".
+ *  시간마다 점수·비 확률·양은 막대에 마우스를 올렸을 때만(title). */
 export function ScoreBand({ day, now, best, label, narrow = false }: { day: ScoredHour[]; now: number | null; best: Run | null; label: string; narrow?: boolean }) {
   const good = best && best.avg >= 70 ? best : null;
   const gap = narrow ? 0.15 : 0.07; // 폰 띠(약 300px)에서 "지금" 알약과 옆 시각 글자가 겹치지 않을 거리
@@ -84,21 +97,19 @@ export function ScoreBand({ day, now, best, label, narrow = false }: { day: Scor
         {good && <span className="bk" style={{ left: pct(good.a / 24), width: `calc(${pct((good.b - good.a) / 24)} - 2px)` }} />}
         {now != null && <span className="nw" style={{ left: pct(now) }} />}
         <div className="srow">
-          {day.map((hour) => <i key={hour.time} style={{ background: GRADE[hour.level.key].c, opacity: good && hour.hour >= good.a && hour.hour < good.b ? 1 : 0.6 }} />)}
+          {day.map((hour) => <i key={hour.time} title={hourTip(hour)} style={{ background: GRADE[hour.level.key].c, opacity: good && hour.hour >= good.a && hour.hour < good.b ? 1 : 0.6 }} />)}
         </div>
-        <div className="prow">
-          {day.map((hour, index) => <span key={hour.time} style={{ gridColumn: index + 1 }} data-hi={hour.pop >= 40 || undefined}>{Math.round(hour.pop) || ""}</span>)}
-        </div>
-        <div className="rrow">
-          {day.map((hour) => {
-            const step = rainStep(hour.rain);
-            const dash = !step && hour.pop >= 20;
-            const style: CSSProperties = { height: `${step ? RAIN_H[step] : dash ? 3 : 0}px`, opacity: hour.pop >= 60 ? 1 : hour.pop >= 40 ? 0.72 : 0.48 };
-            return <i key={hour.time} className={dash ? "dash" : undefined} style={style} />;
+        <div className="sky-rain-runs" data-empty={rainRuns(day).length === 0 || undefined}>
+          {rainRuns(day).map((run) => {
+            const word = rainIntensity(run.mm);
+            const hours = run.b - run.a;
+            return (
+              <span key={run.a} style={{ left: pct(run.a / 24), width: pct(hours / 24) }} data-short={hours < 4 || undefined} title={`${rangeLabel(run.a, run.b)} 비 ${Math.round(run.pop)}%${word ? ` · ${word}` : ""}`}>
+                <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M12 3.5s6 6.3 6 10.5a6 6 0 0 1-12 0c0-4.2 6-10.5 6-10.5z" fill="currentColor" /></svg>
+                <b>{hours < 4 ? `${Math.round(run.pop)}%` : `비 ${Math.round(run.pop)}%${word && hours >= 6 ? ` · ${word}` : ""}`}</b>
+              </span>
+            );
           })}
-        </div>
-        <div className="mrow">
-          {day.map((hour, index) => <span key={hour.time} style={{ gridColumn: index + 1 }}>{mmCell(hour.rain)}</span>)}
         </div>
       </div>
       <div className="sky-axis" aria-hidden="true">
@@ -111,8 +122,14 @@ export function ScoreBand({ day, now, best, label, narrow = false }: { day: Scor
 
 export function RainLegend() {
   return (
-    <div className="sky-rleg" aria-hidden="true"><b>비</b><span>위 % · 아래 mm</span>{["약한", "보통", "강한", "매우 강한"].map((word, index) => <span key={word}><i style={{ height: `${RAIN_H[index + 1]}px` }} />{word}</span>)}</div>
+    <div className="sky-rleg" aria-hidden="true"><b>비</b><span>물방울이 있는 때만 비 소식 · 막대에 마우스를 올리면 시간마다 점수·비</span></div>
   );
+}
+
+/** 막대 하나에 마우스를 올렸을 때: "오후 3시 · 62점 · 비 60% · 약한 비". */
+function hourTip(hour: ScoredHour) {
+  const word = hour.rain > 0 ? rainIntensity(hour.rain) : "";
+  return `${hourLabel(hour.hour)} · ${hour.score}점 · 비 ${Math.round(hour.pop)}%${word ? ` · ${word}` : ""}`;
 }
 
 /** 좋은 시간 이유 글자: 가운데에 두되, 띠 양 끝 근처면 끝에 맞춰 밖으로 넘치지 않게. */

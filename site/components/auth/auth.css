@@ -154,3 +154,10 @@ html[data-member="1"] .mb-preview[data-swap] { visibility: hidden; }
 .mb-temp .mt-temp-word { margin-left: 3px; font-size: 12px; font-weight: 900; }
 .mb-temp .mt-temp--big[data-band] { background: none; }
 .mb-temp .mt-temp--big .mt-temp-word { font-size: 14px; }
+
+/* 손님이 회원 화면에 왔을 때(§47): 로그인 안내 하나 */
+.mb-login-first { display: grid; justify-items: center; gap: 14px; max-width: 560px; margin: 48px auto; padding: 0 16px; text-align: center; }
+.mb-login-first .ui-empty { width: 100%; }
+.mb-login-first .ui-empty .ui-btn { margin-top: 8px; }
+.mb-login-open { color: var(--sub); font-size: 14px; font-weight: 700; line-height: 1.6; }
+.mb-login-open a { display: inline-flex; align-items: center; min-height: 40px; color: var(--navy); text-decoration: underline; text-underline-offset: 3px; }

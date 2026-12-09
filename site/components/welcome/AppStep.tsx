@@ -1,5 +1,5 @@
 "use client";
-// ④ 휴대폰에서도 같은 계정(보드 PcWelcome 마지막 단계, §39 로 4단계). 새 앱이 나오기 전이라 "앱 준비 중" + 지금 Play 앱 설명. 날짜는 말하지 않는다.
+// ④ 휴대폰에서도 같은 계정(보드 PcWelcome 마지막 단계, §39 로 4단계). 앱은 이미 나와 있다(§47): Google Play + 같은 계정으로 바로 로그인.
 // PC = QR, 폰 = Play 버튼, 태블릿 = 둘 다. 이 단계는 본 것으로만 기록한다(mark_welcome_app_seen).
 /* eslint-disable @next/next/no-img-element -- 빌드 때 만든 고정 크기 QR SVG 라 이미지 런타임이 필요 없다. */
 import { useEffect } from "react";
@@ -35,14 +35,14 @@ export function AppStep() {
           <small>휴대폰으로 찍기</small>
         </div>
         <div className="wc-phone-copy">
-          <Chip tone="navy">앱 준비 중</Chip>
-          <p>새 앱 출시 뒤 이 계정으로 바로 로그인<br />지금 Play 앱 · 대회 달력 · 로그인 없음</p>
+          <Chip tone="navy">Google Play</Chip>
+          <p>앱에서도 이 계정으로 바로 로그인<br />달릴 때는 앱 · 기록은 웹과 앱 어디서나</p>
           <ul>
             <li><IconCheck size={14} strokeWidth={2.6} />타이머로 달리기</li>
             <li><IconCheck size={14} strokeWidth={2.6} />목소리 코치</li>
-            <li><IconCheck size={14} strokeWidth={2.6} />갤럭시 워치 · 가민 · 애플워치</li>
+            <li><IconCheck size={14} strokeWidth={2.6} />갤럭시 워치 · 삼성 헬스 · 가민</li>
           </ul>
-          <A className="ui-btn ui-btn--dark wc-play" href={PLAY_URL}><IconPlay size={15} fill="currentColor" stroke="none" />Google Play에서 보기</A>
+          <A className="ui-btn ui-btn--dark wc-play" href={PLAY_URL}><IconPlay size={15} fill="currentColor" stroke="none" />Google Play에서 받기</A>
           <p className="wc-fine">아이폰 앱 없음 · 아이폰은 웹으로</p>
         </div>
       </div>

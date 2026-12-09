@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { RaceCard } from "@/components/RaceCard";
 import { A, SectionTitle } from "@/components/ui";
 import { toRow, type Race } from "@/data/races";
-import { formatDay, formatFullDay } from "@/lib/dates";
+import { formatFullDay } from "@/lib/dates";
 import { RACE_DISTANCES, RACE_MONTHS, RACE_REGIONS, splitRaces } from "@/lib/race-collections";
 import "./collections.css";
 
@@ -58,7 +58,7 @@ export function RaceCollectionBody({ races, today, empty }: { races: readonly Ra
   );
 }
 
-/** 다른 모아 보기로 가는 길(달·지역·거리·이번 주말·도구). 지금 쪽은 aria-current. */
+/** 다른 모아 보기로 가는 길(달·지역·거리·이번 주말). 지금 쪽은 aria-current. 도구(페이스 계산기·복장)는 메뉴 "러닝 도구"(/tools/, §56)로 옮겼다. */
 export function CollectionNav({ current }: { current?: string }) {
   const link = (href: string, label: ReactNode, key = href) => (
     <A key={key} className="cx-chip" href={href} aria-current={current === href ? "page" : undefined}>{label}</A>
@@ -82,15 +82,7 @@ export function CollectionNav({ current }: { current?: string }) {
         <span className="cx-nav-k">지역</span>
         <div>{RACE_REGIONS.map(({ sido }) => link(`/races/region/${sido.slug}/`, sido.name))}</div>
       </div>
-      <div className="cx-nav-row">
-        <span className="cx-nav-k">도구</span>
-        <div>{link("/tools/pace/", "페이스 계산기")}{link("/guide/what-to-wear/", "기온별 러닝 복장")}{link("/places/", "전국 러닝 코스")}</div>
-      </div>
     </nav>
   );
 }
 
-/** 자료 기준 한 줄(모든 모아 보기 쪽 같은 모양). */
-export function CollectionNote({ asOf, today }: { asOf: string; today: string }) {
-  return <p className="cx-note">자료 기준일 {formatFullDay(asOf)} · {formatDay(today)} 기준으로 다가오는 대회와 끝난 대회를 나눔 · 공식 사이트로 확인한 날짜만</p>;
-}

@@ -188,6 +188,9 @@ try {
   await withPage(1440, 900, async (page) => {
     await open(page, "/");
     const scope = ".ld-art--map";
+    // §47: 지도는 넘기는 소개판 5번에 있다 — 5번을 연 뒤 본다.
+    await page.locator(".ld-sl-tab").nth(4).click();
+    await page.locator(`.ld-sl-panel:not([hidden]) ${scope}`).waitFor();
     await page.locator(scope).scrollIntoViewIfNeeded();
     await page.waitForSelector(`${scope} .kmap[data-zoom]`);
     await page.evaluate(() => window.scrollBy(0, -200));
