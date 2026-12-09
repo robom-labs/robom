@@ -39,8 +39,8 @@ export function Sheet({ open, onClose, title, description, children, footer, siz
       onClose={onClose}
       onClick={(event) => { if (event.target === ref.current) onClose(); }}
     >
+      {/* 열리면 창 몸통에 먼저 초점(닫기 버튼에 초점 고리가 먼저 뜨지 않게). Tab 으로 닫기·버튼에 간다. */}
       {open && (
-        {/* 열리면 창 몸통에 먼저 초점(닫기 버튼에 초점 고리가 먼저 뜨지 않게). Tab 으로 닫기·버튼에 간다. */}
         <div className="ds-sheet-in" tabIndex={-1} autoFocus>
           <span className="ds-sheet-grip" aria-hidden="true" />
           <header className="ds-sheet-head">
