@@ -21,7 +21,7 @@ import { SIDO } from "@/data/regions";
 import { WORKOUT_LIBRARY } from "@/data/train-library";
 import { daysUntil, formatDay, monthKey } from "@/lib/dates";
 import { RACE_DISTANCES, RACE_MONTHS } from "@/lib/race-collections";
-import { pageMeta } from "@/lib/seo";
+import { jsonLdSafe, pageMeta } from "@/lib/seo";
 import { INSTALL_QR_SRC, INSTALL_URL, PLAY_URL, PREMIUM_EVENT_CHIP, PREMIUM_STATUS, SITE_ORIGIN, SUPPORT_EMAIL } from "@/lib/site";
 
 // 검색 결과 첫 줄: 사람들이 찾는 말(마라톤 대회 일정·러닝 코스·러닝 플랜)을 앞에, 숫자로 믿음을 준다(REVISION §46).
@@ -161,7 +161,7 @@ export default function Home() {
         </div>
       </section>
 
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdSafe({
         "@context": "https://schema.org",
         "@graph": [
           { "@type": "WebSite", "@id": `${SITE_ORIGIN}/#website`, url: `${SITE_ORIGIN}/`, name: "로봄", alternateName: ["러닝봄", "ROBOM", "robom.kr"], inLanguage: "ko-KR", description: DESCRIPTION, publisher: { "@id": `${SITE_ORIGIN}/#organization` } },
