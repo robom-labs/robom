@@ -137,6 +137,9 @@ jobs:
       - run: npm run family:verify
       - run: npm run lint
       - run: npm run typecheck
+      # 디자인 규칙 검사(0-A): npm test 안에서도 돌지만, 실패 이유가 바로 보이게 따로 한 줄. 0-A 의 스크립트가 next 에 들어오기 전에는 건너뜀.
+      - name: 디자인 규칙(check-tokens)
+        run: if [ -f scripts/check-tokens.mjs ]; then node scripts/check-tokens.mjs; else echo "check-tokens 아직 없음(0-A 합치기 전)"; fi
       - run: npm test
 
   e2e:
