@@ -1,6 +1,8 @@
 /* 그려서 보여 주는 한국 지도(KoreaMap). 땅 #f6efe8 · 바다 #dcebf7 · 경계 흰색 · 핀 남색 · 고른 핀 산호색. */
 .kmap { position: relative; margin: 0; width: 100%; height: 100%; min-height: 240px; display: flex; flex-direction: column; background: #dcebf7; overflow: hidden; }
 .kmap svg { display: block; flex: 1 1 auto; width: 100%; height: 100%; min-height: 0; max-width: none; }
+/* 상자 크기를 재기 전(서버 렌더·하이드레이션 전)에는 글자 크기를 알 수 없다 → 잰 뒤(data-zoom)에만 글자를 보인다(좁은 상자에서 12px 아래로 보이지 않게). */
+.kmap:not([data-zoom]) svg text { visibility: hidden; }
 .kmap-sea { fill: #dcebf7; }
 .kmap-land { fill: #f6efe8; stroke: #fff; stroke-linejoin: round; }
 .kmap-land[data-on] { fill: #ffe3da; }
