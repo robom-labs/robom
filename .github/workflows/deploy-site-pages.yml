@@ -199,7 +199,6 @@ jobs:
             grep -q "달리는 모든 날의" <<<"${HOME_HTML}" || ok=false
             grep -q "play.google.com/store/apps/details?id=kr.robom.runningbom" <<<"${HOME_HTML}" || ok=false
             grep -q "내 동네, 지금 달리기 몇 점" <<<"${HOME_HTML}" || ok=false
-            grep -q "결제 후 7일 안 전액 환불" <<<"${HOME_HTML}" || ok=false
             grep -q '"@type":"WebSite"' <<<"${HOME_HTML}" || ok=false
             grep -q 'lang="ko"' <<<"${HOME_HTML}" || ok=false
             grep -q "${GITHUB_SHA::7}" <<<"${HOME_HTML}" || ok=false
@@ -216,6 +215,8 @@ jobs:
               test "${PAGE_STATUS}" = "200" || ok=false
             done
             test "${APP_ADS}" = "${APP_ADS_EXPECTED}" || ok=false
+            # 환불 약속은 프리미엄 쪽에 있다(§47 새 첫 화면은 로그인·소개판·안내 띠, 자주 묻는 질문 칸 없음).
+            curl -fsS --max-time 25 "${BASE}premium/" | grep -q "결제 후 7일 안 전액 환불" || ok=false
 
             # 운영 빌드: 로그인이 켜져 있고(“로그인 준비 중” 없음), 기상청 예보 파일이 이번 배포에 들어 있다.
             LOGIN_HTML="$(curl -fsS --max-time 25 "${BASE}login/" || true)"
