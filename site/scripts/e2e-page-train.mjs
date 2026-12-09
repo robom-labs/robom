@@ -63,23 +63,46 @@ try {
     // 카드 그림은 모두 높이 44px(같은 바닥선).
     const heights = await page.locator(".tr-card .tr-mini").evaluateAll((els) => [...new Set(els.map((el) => Math.round(el.getBoundingClientRect().height)))]);
     assert.deepEqual(heights, [44], `${width}: 그림 높이 ${heights}`);
-    const panel = page.locator(".tr-panel");
-    assert.equal(await panel.isVisible(), true, `${width}: 자세히 보기 칸`);
-    assert.equal(await panel.evaluate((el) => getComputedStyle(el).position), "sticky", `${width}: 칸이 따라온다`);
-    assert.equal(await panel.locator("h2").innerText(), "롱런", `${width}: 기본은 오늘 플랜`);
-    assert.deepEqual(await visiblePrimary(page), ["플랜에 넣기"], `${width}: 보이는 코랄 주 버튼 1개`);
-    // 카드 누르기 → 자세히 보기 바뀜(쪽 이동 아님)
-    await page.locator('.tr-card:has(.tr-card-pick:text-is("템포런")) .tr-card-pick').click();
-    assert.equal(await panel.locator("h2").innerText(), "템포런", `${width}: 고른 훈련`);
+    // 오른쪽 좁은 칸은 없다(§57). 카드는 넓게, 누르면 가운데 큰 창.
+    assert.equal(await page.locator(".tr-panel").count(), 0, `${width}: 오른쪽 칸 없음`);
+    const cols = await page.locator(".tr-cards").first().evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").length);
+    assert.ok(cols >= 3, `${width}: 카드 ${cols}줄`);
+    assert.deepEqual(await visiblePrimary(page), [], `${width}: 닫힌 목록에 코랄 없음`);
+    const sheet = page.locator("dialog.tr-sheet[open]");
+    await page.locator('.tr-card:has(.tr-card-pick:text-is("파틀렉")) .tr-card-pick').click();
+    await sheet.waitFor();
+    assert.equal(await sheet.locator("h2").innerText(), "파틀렉", `${width}: 고른 훈련`);
     assert.doesNotMatch(page.url(), /\.rsc/, `${width}: 고르기는 쪽 이동이 아니다`);
+    const box = await sheet.boundingBox();
+    assert.ok(box && box.width >= 900 && Math.abs(box.x + box.width / 2 - width / 2) < 4 && box.y >= 20, `${width}: 가운데 큰 창 ${JSON.stringify(box)}`);
+    for (const label of ["시간", "거리", "장소", "난이도"]) assert.equal(await sheet.locator(`dt:text-is("${label}")`).count(), 1, `${width}: 요약 ${label}`);
+    for (const label of ["예시 세션", "이렇게 해요", "왜 좋아요", "조심할 점", "이런 분께", "비슷한 훈련"]) assert.equal(await sheet.locator("h3", { hasText: label }).count(), 1, `${width}: ${label}`);
+    assert.equal(await sheet.locator(".tr-scene").isVisible(), true, `${width}: 큰 그림`);
+    assert.equal(await sheet.locator(".tr-flow li[data-main]").count(), 1, `${width}: 예시 세션 본 훈련`);
+    assert.match(await sheet.locator(".tr-flow").innerText(), /빠르게 2분 \+ 편하게 2분\s*× \d+/, `${width}: 예시 세션`);
+    assert.match(await sheet.innerText(), /10K 52:10 기준/);
+    assert.deepEqual(await visiblePrimary(page), ["내 플랜에 넣기"], `${width}: 창의 코랄 주 버튼 1개`);
+    // 버튼 줄은 창 맨 아래에 늘 보인다.
+    const acts = await sheet.locator(".tr-detail-acts").boundingBox();
+    assert.ok(acts && Math.abs(acts.y + acts.height - (box.y + box.height)) <= 2, `${width}: 버튼 줄이 창 맨 아래`);
     // 시간 고르기 → 요약 칸의 시간이 바뀐다
-    const quick = panel.locator('.tr-time-quick button[aria-pressed="false"]').first();
+    const quick = sheet.locator('.tr-time-quick button[aria-pressed="false"]').first();
     const label = await quick.innerText();
     await quick.click();
-    assert.equal(await panel.locator(".tr-sum dd").first().innerText(), label, `${width}: 시간 바꾸기`);
-    // 플랜에 넣기 → 넣음
-    await panel.locator(".ui-btn--primary").click();
-    assert.match(await panel.locator(".ui-btn--primary").innerText(), /플랜에 넣음/);
+    assert.equal(await sheet.locator(".tr-sum dd").first().innerText(), label, `${width}: 시간 바꾸기`);
+    // 내 플랜에 넣기 → 넣음
+    await sheet.locator(".ui-btn--primary").click();
+    assert.match(await sheet.locator(".ui-btn--primary").innerText(), /내 플랜에 넣음/);
+    if (width === 1440) {
+      await axe(page, "훈련 자세히 보기 창 1440");
+      await page.screenshot({ path: resolve(outputDir, `train-detail-${width}.png`) });
+    }
+    // 비슷한 훈련 → 창 내용이 바뀐다, Esc 로 닫으면 목록으로
+    await sheet.locator(".tr-sim button").first().click();
+    assert.notEqual(await sheet.locator("h2").innerText(), "파틀렉", `${width}: 비슷한 훈련으로`);
+    if (width === 1280) await page.screenshot({ path: resolve(outputDir, `train-detail-${width}.png`) });
+    await page.keyboard.press("Escape");
+    assert.equal(await page.locator("dialog.tr-sheet[open]").count(), 0, `${width}: Esc 로 닫기`);
     // 거르기: 목적 회복 → 개수 = 카드 수
     assert.equal(await shownCount(page), 40);
     await page.locator('[aria-label="목적"] button:has-text("회복")').click();
@@ -106,13 +129,18 @@ try {
     // 프리미엄 3개: 자물쇠, 본 훈련 페이스 숫자는 화면에 없다
     assert.equal(await page.locator(".tr-card[data-locked]").count(), 3);
     await page.locator('.tr-card:has(.tr-card-pick:text-is("레이스 페이스런")) .tr-card-pick').click();
-    assert.match(await panel.locator(".ui-btn--primary").innerText(), /내 대회 페이스로 열기/);
-    assert.match(await panel.locator(".tr-steps").innerText(), /프리미엄/);
-    assert.doesNotMatch(await panel.locator(".tr-steps").innerText(), /5:00\/km/, `${width}: 잠긴 페이스 숫자 없음`);
+    await sheet.waitFor();
+    assert.match(await sheet.locator(".ui-btn--primary").innerText(), /내 대회 페이스로 열기/);
+    assert.match(await sheet.locator(".tr-steps").innerText(), /프리미엄/);
+    assert.doesNotMatch(await sheet.innerText(), /5:00\/km/, `${width}: 잠긴 페이스 숫자 없음`);
+    await sheet.locator('button[aria-label="설명 닫기"]').click();
+    assert.equal(await page.locator("dialog.tr-sheet[open]").count(), 0, `${width}: 닫기 단추`);
     // 찾기 주소(#id)로 들어오면 그 훈련이 열린다.
     await page.goto("about:blank");
     await open(page, "/train/#yasso-800");
-    assert.equal(await panel.locator("h2").innerText(), "야소 800", `${width}: #id 로 열기`);
+    await sheet.waitFor();
+    assert.equal(await sheet.locator("h2").innerText(), "야소 800", `${width}: #id 로 열기`);
+    await page.keyboard.press("Escape");
     if (width === 1440) {
       await open(page, "/train/");
       await axe(page, "훈련 1440");
@@ -174,7 +202,7 @@ try {
     const errors = watchErrors(page);
     await open(page, "/train/");
     assert.equal(await noOverflow(page), true, `${width}: 가로 스크롤`);
-    assert.equal(await page.locator(".tr-panel").isVisible(), false, `${width}: 오른쪽 칸 없음`);
+    assert.equal(await page.locator(".tr-panel").count(), 0, `${width}: 오른쪽 칸 없음`);
     assert.deepEqual(await visiblePrimary(page), [], `${width}: 코랄은 시트에만`);
     if (width < 768) {
       assert.equal(await page.locator(".tr-fbody").isVisible(), false, `${width}: 거르기 접힘`);
@@ -190,8 +218,13 @@ try {
     assert.ok(title.length > 0, `${width}: 시트 제목`);
     assert.deepEqual(await visiblePrimary(page), [await sheet.locator(".ui-btn--primary").innerText()], `${width}: 시트 주 버튼`);
     const box = await sheet.boundingBox();
-    if (width < 768) assert.ok(box && Math.round(box.x) === 0 && box.y > 40, `${width}: 아래 시트`);
-    else assert.ok(box && box.x > width * 0.3 && box.width <= width * 0.7, `${width}: 오른쪽 시트`);
+    if (width < 768) assert.ok(box && Math.round(box.x) === 0 && Math.round(box.y) === 0 && Math.round(box.width) === width && Math.round(box.height) === height, `${width}: 꽉 찬 화면 ${JSON.stringify(box)}`);
+    else assert.ok(box && Math.abs(box.x + box.width / 2 - width / 2) < 4 && box.width >= width - 60, `${width}: 가운데 큰 창 ${JSON.stringify(box)}`);
+    assert.equal(await sheet.locator(".tr-scene").isVisible(), true, `${width}: 큰 그림`);
+    // 버튼 줄은 화면(창) 맨 아래에 늘 보인다.
+    const acts = await sheet.locator(".tr-detail-acts").boundingBox();
+    assert.ok(acts && Math.abs(acts.y + acts.height - (box.y + box.height)) <= 2, `${width}: 버튼 줄이 맨 아래`);
+    if (width === 390) await page.screenshot({ path: resolve(outputDir, `train-detail-${width}.png`) });
     if (width === 390 || width === 834) await axe(page, `훈련 시트 ${width}`);
     // 시트 안 비슷한 훈련 → 내용 바뀜
     await sheet.locator(".tr-sim button").first().click();
@@ -213,7 +246,7 @@ try {
     assert.deepEqual(errors, [], `${width}: 콘솔 오류`);
     await context.close();
   }
-  console.log(`train (${browserName}): 1440·1280·834·768·390·360 · 자세히 보기 칸/시트 · 거르기(별 여러 개)·정렬 · 프리미엄 3 · 헬스 몸 지도·동작 틀·주차 · 식단 규칙·장보기 · axe 0 · console error 0`);
+  console.log(`train (${browserName}): 1440·1280·834·768·390·360 · 자세히 보기 큰 창(PC 가운데·휴대폰 꽉 찬 화면) · 거르기(별 여러 개)·정렬 · 프리미엄 3 · 헬스 몸 지도·동작 틀·주차 · 식단 규칙·장보기 · axe 0 · console error 0`);
 } finally {
   await browser.close();
   server?.close();
