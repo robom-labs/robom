@@ -77,3 +77,63 @@ export const IconRefund = make(<><path d="M4 12a8 8 0 1 0 2.5-5.8" /><path d="M4
 export const IconSortArrow = make(<path d="M12 18V6M7 11l5-5 5 5" />);
 export const IconPlay = make(<path d="M7 4.5v15l12-7.5z" />);
 export const IconWifiOff = make(<><path d="M3 3l18 18" /><path d="M8.5 15.5a5 5 0 0 1 7 0M5 12a10 10 0 0 1 3.5-2.3M19 12a10 10 0 0 0-5.5-2.9M12 19.5v.1" /></>);
+
+// ── 대개편 새 아이콘 30개(OVERHAUL_PLAN ④-4, 시안 보드 "디자인 규칙 ②" 와 같은 그림). 24판 둥근 선. ──
+// 이름으로 꺼내 쓴다: <Glyph name="easy" size={20} />. 그림만 있는 버튼에는 꼭 이름표(aria-label)를 단다(IconButton 이 강제).
+const GLYPH_PATHS = {
+  // 훈련 7
+  easy: "M3 13c2-3 4-3 6 0s4 3 6 0 4-3 6 0",
+  tempo: "M4.5 17a8 8 0 1 1 15 0M12 16l3.5-4.5M9 20h6",
+  interval: "M3 18h3v-8h4v8h4V6h4v12h3",
+  lsd: "M4 20c3-6 7-2 9-8s5-6 7-8M4 20h.01M20 4h.01",
+  rest: "M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z",
+  strength: "M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11",
+  race: "M6 21V4M6 4h11l-2 4 2 4H6",
+  // 코스 조건 6
+  dist: "M4 17h16M4 14v6M20 14v6M8 17v-2M12 17v-3M16 17v-2",
+  surface: "M4 20l5-16M20 20l-5-16M12 5v2M12 10v3M12 16v3",
+  nosignal: "M9 3h6v14H9zM12 7v.01M12 11v.01M4 4l16 16",
+  light: "M9 21h6M12 17v4M7 10a5 5 0 0 1 10 0c0 2-1 3-2 4H9c-1-1-2-2-2-4z",
+  toilet: "M8 3.5a1.5 1.5 0 1 0 0 .01M16 3.5a1.5 1.5 0 1 0 0 .01M6 8h4l1 6H9v6H7v-6H5zM14 8h4v6h-1v6h-2v-6h-1z",
+  water: "M4 8h10a3 3 0 0 1 3 3v2M4 6v5h4M17 16.5s2 2.2 2 3.5a2 2 0 0 1-4 0c0-1.3 2-3.5 2-3.5z",
+  // 도구 12
+  calc: "M6 3h12v18H6zM9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01",
+  predict: "M4 19l5-6 4 3 7-9M15 7h5v5",
+  pace: "M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2.5 2M10 2h4",
+  zones: "M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10zM8 11h2l1-2 2 4 1-2h2",
+  split: "M4 6h16M4 12h16M4 18h16M10 4v16",
+  fuel: "M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11zM9 15h6",
+  treadmill: "M3 17h15l3-6M6 17l-1 3M17 17l1 3M10 7a2 2 0 1 0 0-.01M9 10l-2 3h4l2-2",
+  heat: "M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0zM12 16v-4M17 4l2-1M18 8h2",
+  cadence: "M8 3c2 0 3 2 3 4.5S10 11 8 11s-2-2-2-4 0-4 2-4zM16 12c2 0 3 2 3 4.5S18 20 16 20s-2-2-2-4 0-4 2-4z",
+  shoes: "M3 17c0-3 1-6 3-8l3 3 4-1 5 3c2 .8 3 1.8 3 3v1H3zM3 20h18M14 6l2-2M17 8l2-1",
+  kcal: "M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3 0-6 1-8z",
+  outfit: "M8 4L4 7l2 4 2-1v10h8V10l2 1 2-4-4-3a4 4 0 0 1-8 0z",
+  // 사전 주제 5 (훈련·기록·장비·대회·몸)
+  dictTraining: "M3 17c0-3 1-6 3-8l3 3 4-1 5 3c2 .8 3 1.8 3 3v1H3zM3 20h18",
+  dictRecord: "M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2.5 2M10 2h4",
+  dictGear: "M8 4L4 7l2 4 2-1v10h8V10l2 1 2-4-4-3a4 4 0 0 1-8 0z",
+  dictRace: "M6 21V4M6 4h11l-2 4 2 4H6",
+  dictBody: "M12 6.5a2 2 0 1 0 0-.01M7 10h10M12 10v5M9 21l3-6 3 6",
+} as const;
+
+export type GlyphName = keyof typeof GLYPH_PATHS;
+export const GLYPH_NAMES = Object.keys(GLYPH_PATHS) as GlyphName[];
+
+/** 훈련 7 · 코스 조건 6 · 도구 12 · 사전 주제 5 묶음(견본·검사용). */
+export const GLYPH_GROUPS: Record<"workout" | "course" | "tool" | "dict", readonly GlyphName[]> = {
+  workout: ["easy", "tempo", "interval", "lsd", "rest", "strength", "race"],
+  course: ["dist", "surface", "nosignal", "light", "toilet", "water"],
+  tool: ["calc", "predict", "pace", "zones", "split", "fuel", "treadmill", "heat", "cadence", "shoes", "kcal", "outfit"],
+  dict: ["dictTraining", "dictRecord", "dictGear", "dictRace", "dictBody"],
+};
+
+export function Glyph({ name, size = 20, strokeWidth = 1.9, ...rest }: IconProps & { name: GlyphName }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" {...rest}>
+      <path d={GLYPH_PATHS[name]} />
+    </svg>
+  );
+}
+export const IconRefresh = make(<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" />);
+export const IconShare = make(<path d="M12 4v11M8 8l4-4 4 4M5 13v6h14v-6" />);
