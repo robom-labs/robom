@@ -1,8 +1,9 @@
 /* 로봄(robom.kr) 전역 스타일. 실제 규칙은 styles/ 아래 조각 파일에 있다.
-   tokens → base → ui(공통 부품) → shell(앱 틀) → public(첫 화면 틀·안내 문서).
+   tokens → base → ui(옛 공통 부품) → ds(대개편 공용 부품) → shell(앱 틀) → public(첫 화면 틀·안내 문서).
    한 쪽에서만 쓰는 스타일은 그 쪽 폴더의 CSS 파일에 두고 그 쪽에서 import 한다. */
 @import "../styles/tokens.css";
 @import "../styles/base.css";
 @import "../styles/ui.css";
+@import "../styles/ds.css";
 @import "../styles/shell.css";
 @import "../styles/public.css";
