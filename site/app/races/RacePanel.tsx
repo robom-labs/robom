@@ -1,7 +1,8 @@
 "use client";
 // 대회 목록에서 고른 대회의 미리 보기(LAYOUT_MAP §6 오른쪽 상세 칸). PC는 화면에 붙어 따라오는 오른쪽 칸, 태블릿·폰은 아래에서 올라오는 시트.
 // 주 버튼(산호색)은 이 칸에만 하나: 접수 전 "접수 열리면 알림" · 접수 중 "공식 사이트에서 접수" · 끝남 "다음 대회 알림".
-// §53: 대회 이름 = 상세 화면 링크, 출발 장소 지도는 크게(PC 260px, 시·군·구 가까이).
+// §53: 대회 이름 = 상세 화면 링크, 출발 장소 지도는 크게(PC 240px, 시·군·구 가까이). 날짜는 머리줄에, 종목·참가비는 옆으로 이어 써서
+// 가장 긴 대회도 칸 안에서 따로 스크롤하지 않는다(높이 800 화면에서 한 번에 보임, WebKit fitcheck 흔들림 없앰).
 import { useEffect, useRef } from "react";
 import { IconBell, IconCheck, IconChevronRight, IconClose, IconExternal, IconPin } from "@/components/icons";
 import { StartForecast } from "@/components/race-detail/forecast";
@@ -31,10 +32,10 @@ function Body({ race, today, idp, alertOn, onAlert, mine, onMine, onClose, showM
       <div className="rp-head">
         <span className="rc-badge" data-k={k}>{race.badge.label}</span>
         {left != null && left >= 0 && <span className="rp-dd num">{left === 0 ? "D-DAY" : `D-${left}`}</span>}
+        <span className="rp-when">{race.date ? `${formatDay(race.date)}${race.startTime ? ` ${race.startTime}` : ""}` : "날짜 공개 전"}</span>
         <button type="button" className="rp-close" onClick={onClose} aria-label="고른 대회 닫기" title="닫기"><IconClose size={20} /></button>
       </div>
       <h2 id={`${idp}-title`} className="rp-name"><A href={`/races/${race.id}/`}>{race.name}<IconChevronRight size={18} /></A></h2>
-      <p className="rp-when">{race.date ? `${formatDay(race.date)}${race.startTime ? ` ${race.startTime} 출발` : ""}` : "날짜 공개 전"}</p>
       <StartForecast race={{ date: race.date, startTime: race.startTime, lat: race.lat, lng: race.lng, sido: race.sido, city: race.city }} className="rp-fc" />
       {showMap && (
         <div className="rp-map">

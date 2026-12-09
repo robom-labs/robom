@@ -1,12 +1,12 @@
 // 지역별 대회 모아 보기(/races/region/seoul/). 대회가 하나라도 있는 시·도만 쪽이 있다. 같은 지역 러닝 코스로도 잇는다.
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { CollectionNav, CollectionNote, RaceCollectionBody } from "@/components/seo/RaceCollection";
+import { CollectionNav, RaceCollectionBody } from "@/components/seo/RaceCollection";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { AppShell } from "@/components/shell";
 import { A, PageHeader } from "@/components/ui";
 import { placesOf } from "@/data/places";
-import { RACES, RACES_AS_OF, RACES_TODAY } from "@/data/races";
+import { RACES, RACES_TODAY } from "@/data/races";
 import { RACE_REGIONS, splitRaces } from "@/lib/race-collections";
 import { breadcrumbList, pageMeta } from "@/lib/seo";
 import { SITE_ORIGIN } from "@/lib/site";
@@ -47,7 +47,6 @@ export default async function RaceRegionPage({ params }: Params) {
       </p>
       <RaceCollectionBody races={list} today={RACES_TODAY} empty={`${sido.name}에서 날짜가 나온 다가오는 대회는 아직 없어요. 날짜가 나오면 공식 사이트로 확인해 바로 올려요.`} />
       <CollectionNav current={path} />
-      <CollectionNote asOf={RACES_AS_OF} today={RACES_TODAY} />
       <JsonLd graph={[
         { "@type": "ItemList", "@id": `${SITE_ORIGIN}${path}#list`, name: `${sido.name} 마라톤 대회`, numberOfItems: list.length, itemListElement: list.map((race, index) => ({ "@type": "ListItem", position: index + 1, name: race.name, url: `${SITE_ORIGIN}/races/${race.id}/` })) },
         breadcrumbList([{ name: "대회", path: "/races/" }, { name: `${sido.name} 대회`, path }]),
