@@ -144,6 +144,8 @@ try {
     await page.locator('.au-btn[data-p="google"]').click();
     await page.waitForURL(/\/login\/\?e=other-provider&p=kakao/);
     await page.waitForSelector('.au-card[data-state="other-provider"]');
+    // data-state 가 먼저 바뀌고 글은 다음 그림에서 바뀔 수 있다(CI에서 한 번 기본 카드 글을 읽음) → 글이 바뀔 때까지 기다린다.
+    await page.waitForFunction(() => /이미 가입한 계정이 있어요/.test(document.querySelector(".au-card")?.innerText ?? ""));
     assert.match(await page.locator(".au-card").innerText(), /이미 가입한 계정이 있어요/);
     assert.match(await page.locator(".au-card").innerText(), /지난 로그인 · 카카오/);
     assert.match(await page.locator(".au-card").innerText(), /카카오로 계속하기/);
