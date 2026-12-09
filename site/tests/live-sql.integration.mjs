@@ -1,21 +1,27 @@
 // 서버 자료 층(lib/live) + 가입 코드(lib/auth)를 진짜 SQL 에 붙여 보는 통합 시험(서버 연결 없음, 메모리 안 PGlite = Postgres 17).
-// 순서: Supabase 흉내(stubs) → 앱 서버 사슬(source-v57) → v24_web_signup → v24_meet_safety → 이 파일의 사람·장면.
+// 순서: Supabase 흉내(supabase/tests/stubs.sql) → 저장소 supabase/migrations/ 전부(이름 순서) → 이 파일의 사람·장면.
 // 함수 이름·인자 이름·돌려받는 모양·오류 코드가 migration 과 맞는지 본다. Realtime·진짜 JWT·pg_cron·Edge Function 은 흉내가 아니므로 스테이징에서.
-// 돌리기: npm run test:live-sql   (PGlite·migration 위치는 환경 값으로 바꿀 수 있음, 없으면 건너뜀)
-//   LIVE_SQL_PGLITE=<pglite dist 폴더>  LIVE_SQL_CHAIN=<source-v57 migrations>  LIVE_SQL_MIGRATIONS=<v24 초안 폴더>  LIVE_SQL_STUBS=<stubs.sql>
+// 돌리기: npm run test:live-sql   (PGlite 가 없으면 건너뜀. 개발 의존성 @electric-sql/pglite 또는 LIVE_SQL_PGLITE)
+//   LIVE_SQL_PGLITE=<pglite dist 폴더>  LIVE_SQL_MIGRATIONS=<migration 폴더(기본: 저장소 supabase/migrations)>  LIVE_SQL_STUBS=<stubs.sql>
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { register } from "node:module";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import test from "node:test";
 
 register("./support/ts-resolve.mjs", import.meta.url);
 
-const PGLITE = process.env.LIVE_SQL_PGLITE ?? "/Volumes/RunningbomBuild38/source-v57/node_modules/@electric-sql/pglite/dist";
-const CHAIN = process.env.LIVE_SQL_CHAIN ?? "/Volumes/RunningbomBuild38/source-v57/supabase/migrations";
-const V24 = process.env.LIVE_SQL_MIGRATIONS ?? "/Volumes/러닝봄작업/robom-site-work/migrations";
-const STUBS = process.env.LIVE_SQL_STUBS ?? "/Volumes/러닝봄작업/임시/meet-safety-check/stubs.sql";
-const ready = [`${PGLITE}/index.js`, CHAIN, `${V24}/20261207090000_v24_web_signup.sql`, `${V24}/20261207100000_v24_meet_safety.sql`, STUBS].every((path) => existsSync(path));
+const repo = (path) => fileURLToPath(new URL(`../../${path}`, import.meta.url));
+const PGLITE = process.env.LIVE_SQL_PGLITE ?? [repo("site/node_modules/@electric-sql/pglite/dist"), "/Volumes/RunningbomBuild38/source-v57/node_modules/@electric-sql/pglite/dist"].find((path) => existsSync(`${path}/index.js`)) ?? "";
+const MIGRATIONS = process.env.LIVE_SQL_MIGRATIONS ?? repo("supabase/migrations");
+const STUBS = process.env.LIVE_SQL_STUBS ?? repo("supabase/tests/stubs.sql");
+const ready = [`${PGLITE}/index.js`, `${MIGRATIONS}/20261207090000_v24_web_signup.sql`, STUBS].every((path) => existsSync(path));
+// 건너뛸 때 까닭을 나눠 적음 — CI(live-sql 일)는 "migration 파일 없음" 이 보이면 빨강으로 멈춘다.
+const skipWhy = !existsSync(`${PGLITE}/index.js`) ? "PGlite 없음(개발 의존성 @electric-sql/pglite 또는 LIVE_SQL_PGLITE)" : `migration 파일 없음(${MIGRATIONS} · ${STUBS})`;
+// 운영엔 있지만 PGlite 에는 없는 확장(pg_net)만 쓰는 파일. 함수 이름은 앞 파일이 이미 만듦.
+const PGLITE_SKIP = new Set(["20261020154202_private_network_extension_namespace.sql", "20261020153904_storage_account_cleanup_dispatch.sql"]);
+/** 앱 사슬(2026-10)은 pg_cron 을 조건 없이 부른다 → PGlite 에서는 그 줄만 뺀다. v24 부터는 파일 안에서 pg_cron 이 있을 때만 부른다. */
+const forPglite = (file, sql) => (file < "20261101" ? sql.replace(/create extension if not exists pg_cron[^;]*;/, "").replace(/select cron\.schedule\([\s\S]*$/m, "") : sql);
 
 const live = await import("../lib/live/api.ts");
 const nickRules = await import("../lib/live/nickname.ts");
@@ -127,27 +133,18 @@ const ageMessages = () => pg.exec("update public.chat_messages set created_at = 
 const ok = (result, label) => { assert.equal(result.ok, true, `${label}: ${result.ok ? "" : `${result.error.code} ${result.error.raw}`}`); return result.data; };
 const no = (result, code, label) => { assert.equal(result.ok, false, `${label}: 통과되면 안 됨`); assert.equal(result.error.code, code, `${label}: ${result.error.raw}`); return result.error; };
 
-test("lib/live + lib/auth 를 진짜 SQL(두 migration 적용)에", { skip: ready ? false : "PGlite·migration 파일 없음(외장 하드 연결 필요)", timeout: 600_000 }, async (t) => {
+test("lib/live + lib/auth 를 진짜 SQL(저장소 migration 전부)에", { skip: ready ? false : skipWhy, timeout: 600_000 }, async (t) => {
   const { PGlite } = await import(pathToFileURL(`${PGLITE}/index.js`).href);
   const { pgcrypto } = await import(pathToFileURL(`${PGLITE}/contrib/pgcrypto.js`).href);
   const { pg_trgm } = await import(pathToFileURL(`${PGLITE}/contrib/pg_trgm.js`).href);
   pg = new PGlite({ extensions: { pgcrypto, pg_trgm } });
 
-  await t.test("migration 사슬 적용", async () => {
-    const skip = new Set(["20261020154202_private_network_extension_namespace.sql", "20261020153904_storage_account_cleanup_dispatch.sql"]);
+  await t.test("migration 사슬 적용(저장소 supabase/migrations 전부, 이름 순서)", async () => {
     await pg.exec(readFileSync(STUBS, "utf8"));
-    for (const file of readdirSync(CHAIN).sort()) {
-      if (skip.has(file) || !file.endsWith(".sql")) continue;
-      await pg.exec(readFileSync(`${CHAIN}/${file}`, "utf8").replace(/create extension if not exists pg_cron[^;]*;/, "").replace(/select cron\.schedule\([\s\S]*$/m, ""));
+    for (const file of readdirSync(MIGRATIONS).filter((name) => name.endsWith(".sql")).sort()) {
+      if (PGLITE_SKIP.has(file)) continue;
+      await pg.exec(forPglite(file, readFileSync(`${MIGRATIONS}/${file}`, "utf8")));
     }
-    await pg.exec(readFileSync(`${V24}/20261207090000_v24_web_signup.sql`, "utf8"));
-    await pg.exec(readFileSync(`${V24}/20261207100000_v24_meet_safety.sql`, "utf8"));
-    // 정모 장소 씨앗(로봄 "좋은 장소" → meet_places, source 'robom' + 사이트 장소 id). 있으면 올림.
-    if (existsSync(`${V24}/20261207100500_v24_meet_places_seed.sql`)) await pg.exec(readFileSync(`${V24}/20261207100500_v24_meet_places_seed.sql`, "utf8"));
-    // 모임 운영(알림 · 방장 화면 · 운영 화면 서버 함수)
-    if (existsSync(`${V24}/20261207110000_v24_meet_admin.sql`)) await pg.exec(readFileSync(`${V24}/20261207110000_v24_meet_admin.sql`, "utf8"));
-    // 닉네임 중복 확인 · 30일 바꾸기(§15-24)
-    if (existsSync(`${V24}/20261207120000_v24_nickname_unique.sql`)) await pg.exec(readFileSync(`${V24}/20261207120000_v24_nickname_unique.sql`, "utf8"));
     for (const row of (await pg.query("select p.proname, p.proretset, t.typname from pg_proc p join pg_type t on t.oid = p.prorettype where p.pronamespace = 'public'::regnamespace")).rows) {
       meta.set(row.proname, { retset: row.proretset, type: row.typname });
     }
@@ -284,7 +281,7 @@ test("lib/live + lib/auth 를 진짜 SQL(두 migration 적용)에", { skip: read
   let meetup;
   await t.test("러닝 온도: 정모 열기 → 참석 → 출석 확인(+0.2 · 연 사람 +0.3 · 노쇼 −1.0) → 칭찬(+0.1, 한 번) → 이의 신청 1번", async () => {
     // 정모 열기 장소 = 사이트 장소 목록의 id 로 서버 장소 찾기(씨앗 파일이 없으면 같은 모양으로 한 곳 넣음).
-    if (!existsSync(`${V24}/20261207100500_v24_meet_places_seed.sql`)) {
+    if (!existsSync(`${MIGRATIONS}/20261207100500_v24_meet_places_seed.sql`)) {
       await pg.query("insert into public.meet_places(source, source_ref, name, category, lat, lon, region_code, verified_by) values ('robom', 'mangwon-hangang', '망원한강공원', 'riverside', 37.5546, 126.8956, '서울 마포구', 'admin')");
     }
     const found = ok(await live.resolvePlace(dbFor(A), "mangwon-hangang"), "망원한강공원 찾기");
@@ -576,6 +573,315 @@ test("lib/live + lib/auth 를 진짜 SQL(두 migration 적용)에", { skip: read
     assert.ok(state.nextChangeAt);
     assert.equal(await live.nicknameCheck(dbFor(A), "새벽닉네임"), "taken", "E 의 예전 이름은 30일 동안 남이 못 씀");
     assert.equal(await live.nicknameCheck(dbFor(E), "새벽닉네임"), "ok", "본인에게는 ok");
+  });
+
+  // ── ov13(대개편 13번): 새 표·함수마다 손님 / 다른 회원 / 본인 ──
+  const P1 = id("a7"), P2 = id("b7"), P3 = id("c7"), P4 = id("d7");
+  const call = (uid, fn, args) => dbFor(uid).rpc(fn, args);
+  const yes = (result, label) => { assert.equal(result.error, null, `${label}: ${result.error?.message} ${result.error?.hint ?? ""}`); return result.data; };
+  const nope = (result, code, label) => { assert.ok(result.error, `${label}: 통과되면 안 됨`); assert.equal(result.error.message, code, `${label}: ${result.error.message}`); return result.error; };
+  const rows = (uid, sql, params = []) => as(uid, async (tx) => (await tx.query(sql, params)).rows);
+  const guestRows = (sql, params = []) => pg.transaction(async (tx) => {
+    await tx.query("select set_config('request.jwt.claims', '', true), set_config('request.jwt.claim.sub', '', true)");
+    await tx.exec("set local role anon");
+    return (await tx.query(sql, params)).rows;
+  });
+  const sqlDate = async (expr) => String((await pg.query(`select (${expr})::text as d`)).rows[0].d);
+  const TODAY = await sqlDate("runningbom_private.kst_today()");
+  const day = (offset) => sqlDate(`runningbom_private.kst_today() + ${Number(offset)}`);
+  const rules = (uid) => call(uid, "record_user_consent", { next_consent_type: "COMMUNITY_RULES", next_consent_version: "2026-10-18", next_action: "ACCEPTED" });
+
+  await t.test("ov13 준비: 새 회원 4명(가입 길 그대로) · 새 프로필 기본값은 비공개", async () => {
+    for (const [uid, nickname] of [[P1, "오버피일"], [P2, "오버피이"], [P3, "오버피삼"], [P4, "오버피사"]]) {
+      await pg.query("insert into auth.users(id, email, aud, role, email_confirmed_at, created_at) values ($1, $2, 'authenticated', 'authenticated', now(), now() - interval '40 days')", [uid, `ov13-${uid.slice(-2)}@example.invalid`]);
+      await pg.query("insert into auth.identities(provider_id, user_id, identity_data, provider) values ($1::text, $1::uuid, jsonb_build_object('sub', $1::text), 'kakao')", [uid]);
+      assert.equal(await auth.recordConsents(authFor(uid), REQUIRED_CONSENTS), null, nickname);
+      assert.deepEqual(await auth.completeSignup(authFor(uid), { nickname, birthYear: 1988, birthdayPassed: null, regionCode: "서울 마포구" }), { ok: true }, nickname);
+    }
+    assert.equal((await pg.query("select profile_visibility from public.profiles where user_id = $1", [P1])).rows[0].profile_visibility, "PRIVATE");
+  });
+
+  await t.test("ov13 ① 프로필: 손님은 회원 목록 못 받음 · 회원은 이름 4칸만 · 공개 칸은 공개로 둔 사람만", async () => {
+    for (const table of ["profiles", "public_profiles", "member_handles"]) {
+      await assert.rejects(guestRows(`select user_id from public.${table} limit 1`), /permission denied/, `손님 ${table}`);
+    }
+    // 다른 회원: 비공개(P1)여도 이름은 보임(톡방·피드에 이름) · 동네·가입 시각·회원 번호는 못 읽음
+    assert.deepEqual(await rows(P2, "select nickname, profile_visibility from public.profiles where user_id = $1", [P1]), [{ nickname: "오버피일", profile_visibility: "PRIVATE" }]);
+    for (const column of ["region_label", "region_code", "signup_completed_at", "member_no", "bio", "*"]) {
+      await assert.rejects(rows(P2, `select ${column} from public.profiles where user_id = $1`, [P1]), /permission denied/, `남의 ${column}`);
+    }
+    await assert.rejects(rows(P1, "select region_label from public.profiles where user_id = $1", [P1]), /permission denied/, "본인도 표로는 못 읽음(서버 함수로)");
+    assert.equal(ok(await live.getSignupState(dbFor(P1)), "본인 가입 상태").regionLabel, "서울 마포구", "본인 동네는 서버 함수로");
+    // public_profiles: 이름은 보이고 자기소개 등은 공개로 둔 사람만
+    assert.deepEqual(await rows(P2, "select nickname, bio, created_at from public.public_profiles where user_id = $1", [P1]), [{ nickname: "오버피일", bio: null, created_at: null }]);
+    assert.deepEqual(yes(await call(P1, "set_profile_privacy", { p_profile_visibility: "PUBLIC" }), "P1 공개로"), { profile_visibility: "PUBLIC", neighborhood_visibility: "SIGUNGU" });
+    assert.equal((await rows(P2, "select bio from public.public_profiles where user_id = $1", [P1]))[0].bio, "", "공개로 두면 자기소개 칸이 채워짐");
+    nope(await call(P1, "set_profile_privacy", { p_profile_visibility: "EVERYONE" }), "INVALID_INPUT", "모르는 값");
+    yes(await call(P1, "set_profile_privacy", { p_profile_visibility: "PRIVATE" }), "다시 비공개");
+    // 차단한 사이: 이름 줄도 안 보임
+    await rows(P2, "insert into public.blocks(blocker_id, blocked_id) values ($1, $2)", [P2, P4]);
+    assert.deepEqual(await rows(P2, "select user_id from public.profiles where user_id = $1", [P4]), []);
+    assert.deepEqual(await rows(P4, "select user_id from public.profiles where user_id = $1", [P2]), [], "차단당한 쪽에서도");
+    await rows(P2, "delete from public.blocks where blocker_id = $1 and blocked_id = $2", [P2, P4]);
+    // 톡방 이름 띄우기(lib/live 가 profiles 의 user_id·nickname 을 읽음)는 그대로
+    assert.equal((await rows(A, "select nickname from public.profiles where user_id = $1", [B]))[0].nickname, "시험멤버B");
+  });
+
+  let plan;
+  await t.test("ov13 ② 플랜: 직접 쓰기 막힘 · save_plan · 진행 중 한도 · 저장 개수 한도 · 상태 바꾸기", async () => {
+    await assert.rejects(rows(P1, "insert into public.plans(user_id, kind, origin, title, start_on, end_on, engine_version, plan_json) values ($1, 'run', 'custom', 'x', current_date, current_date + 7, 1, '{}')", [P1]), /permission denied/, "직접 insert");
+    const start = await day(-2), end = await day(40);
+    const args = { p_kind: "run", p_origin: "custom", p_title: "첫 10K", p_start_on: start, p_end_on: end, p_engine_version: 2, p_plan: { weeks: 6 } };
+    plan = yes(await call(P1, "save_plan", args), "P1 플랜").id;
+    nope(await call(P1, "save_plan", { ...args, p_replace: false }), "PASS_REQUIRED:custom_plan_run", "무료 진행 중 1개");
+    const again = yes(await call(P1, "save_plan", { ...args, p_title: "다시 10K" }), "바꿔 저장(앞 것 보관)");
+    assert.equal(again.archived, 1);
+    yes(await call(P1, "set_plan_status", { p_plan_id: again.id, p_status: "archived" }), "새 것 보관");
+    yes(await call(P1, "set_plan_status", { p_plan_id: plan, p_status: "active" }), "첫 것 다시 진행");
+    nope(await call(P2, "set_plan_status", { p_plan_id: plan, p_status: "done" }), "NOT_FOUND", "남의 플랜");
+    nope(await call(P1, "save_plan", { ...args, p_plan: JSON.stringify([1, 2]) }), "INVALID_INPUT", "모양 틀림");
+    assert.deepEqual(await rows(P2, "select id from public.plans where id = $1", [plan]), [], "남의 플랜은 안 보임");
+    await assert.rejects(guestRows("select id from public.plans"), /permission denied/);
+    // 저장 개수 한도(plan_limits 'plans_stored' — 시험에서는 3으로 낮춤)
+    await pg.query("update public.plan_limits set free_limit = 3 where key = 'plans_stored'");
+    yes(await call(P1, "save_plan", { ...args, p_origin: "template", p_template_id: "first-5k" }), "세 번째");
+    nope(await call(P1, "save_plan", { ...args, p_origin: "template", p_template_id: "half" }), "PLAN_STORE_FULL", "네 번째");
+    await pg.query("update public.plan_limits set free_limit = 30 where key = 'plans_stored'");
+    // 오늘 첫 방문 플랜 고르기(save_first_plan)도 그대로 돎
+    assert.ok(yes(await call(P2, "save_first_plan", { p_title: "첫 5K", p_start_on: TODAY, p_end_on: await day(56), p_engine_version: 1, p_plan: { source: "web-today-pick" } }), "P2 첫 플랜"));
+  });
+
+  let sessions;
+  await t.test("ov13 ③ plan_sessions: 넣기 · 끝냄 · 건너뜀 · 옮김 · 자동 조정 · 되돌리기 · 남은 안 됨", async () => {
+    const list = [
+      { on_date: await day(-1), week_no: 1, kind: "easy", workout_id: "easy-30", target_minutes: 30, pace_min_sec: 400, pace_max_sec: 440 },
+      { on_date: TODAY, week_no: 1, kind: "interval", workout_id: "int-400x6", target_minutes: 40 },
+      { on_date: await day(1), week_no: 1, kind: "rest" },
+      { on_date: await day(3), week_no: 1, kind: "long", target_km: 12.5 },
+    ];
+    assert.deepEqual(yes(await call(P1, "put_plan_sessions", { p_plan_id: plan, p_sessions: JSON.stringify(list) }), "넣기"), { removed: 0, added: 4, total: 4 });
+    sessions = await rows(P1, "select id, on_date::text, kind, day_no, status from public.plan_sessions where plan_id = $1 order by on_date", [plan]);
+    assert.equal(sessions.length, 4);
+    assert.equal(sessions[0].day_no, new Date(`${sessions[0].on_date}T00:00:00Z`).getUTCDay(), "요일은 서버가 날짜로 계산");
+    nope(await call(P1, "put_plan_sessions", { p_plan_id: plan, p_sessions: JSON.stringify([{ on_date: await day(400), week_no: 1, kind: "easy" }]) }), "INVALID_INPUT", "기간 밖");
+    nope(await call(P1, "put_plan_sessions", { p_plan_id: plan, p_sessions: JSON.stringify([{ on_date: TODAY, week_no: 1, kind: "easy", target_minutes: 900 }]) }), "INVALID_INPUT", "600분 넘음");
+    // 남·손님
+    nope(await call(P2, "put_plan_sessions", { p_plan_id: plan, p_sessions: "[]" }), "NOT_FOUND", "남의 플랜에 넣기");
+    nope(await call(P2, "mark_session", { p_session_id: sessions[0].id, p_status: "done" }), "NOT_FOUND", "남의 일정 끝냄");
+    assert.deepEqual(await rows(P2, "select id from public.plan_sessions where plan_id = $1", [plan]), []);
+    await assert.rejects(guestRows("select id from public.plan_sessions"), /permission denied/);
+    await assert.rejects(rows(P1, "update public.plan_sessions set status = 'done' where id = $1", [sessions[0].id]), /permission denied/, "직접 고치기");
+    // 본인: 어제 건너뜀 · 되돌림 · 끝냄
+    yes(await call(P1, "mark_session", { p_session_id: sessions[0].id, p_status: "skipped", p_note: "비" }), "건너뜀");
+    nope(await call(P1, "mark_session", { p_session_id: sessions[0].id, p_status: "done" }), "SESSION_NOT_PLANNED", "건너뛴 것을 바로 끝냄");
+    yes(await call(P1, "mark_session", { p_session_id: sessions[0].id, p_status: "planned" }), "되돌림");
+    yes(await call(P1, "mark_session", { p_session_id: sessions[0].id, p_status: "done" }), "기록 없이 끝냄");
+    nope(await call(P1, "mark_session", { p_session_id: sessions[3].id, p_status: "done" }), "SESSION_IN_FUTURE", "사흘 뒤를 끝냄");
+    // 옮김: 롱런을 이틀 뒤로 → 새 줄 · 되돌리면 새 줄 사라짐
+    const moved = yes(await call(P1, "mark_session", { p_session_id: sessions[3].id, p_status: "moved", p_to_date: await day(5) }), "옮김");
+    assert.ok(moved.new_id);
+    assert.deepEqual(await rows(P1, "select on_date::text, status, moved_from from public.plan_sessions where id = $1", [moved.new_id]), [{ on_date: await day(5), status: "planned", moved_from: sessions[3].id }]);
+    nope(await call(P1, "mark_session", { p_session_id: sessions[2].id, p_status: "moved", p_to_date: await day(30) }), "INVALID_MOVE", "2주 넘게");
+    yes(await call(P1, "mark_session", { p_session_id: sessions[3].id, p_status: "planned" }), "옮김 취소");
+    assert.deepEqual(await rows(P1, "select id from public.plan_sessions where id = $1", [moved.new_id]), [], "옮겨 간 줄 지움");
+    // 자동 조정: 인터벌 → 쉬운 달리기 20분, 되돌리면 원래대로
+    yes(await call(P1, "mark_session", { p_session_id: sessions[1].id, p_status: "auto_changed", p_note: "어제 빠져서 가볍게", p_changes: { kind: "easy", target_minutes: 20 } }), "자동 조정");
+    assert.deepEqual(await rows(P1, "select kind, target_minutes, status, original->>'kind' as was from public.plan_sessions where id = $1", [sessions[1].id]), [{ kind: "easy", target_minutes: 20, status: "auto_changed", was: "interval" }]);
+    nope(await call(P1, "mark_session", { p_session_id: sessions[2].id, p_status: "auto_changed", p_changes: { target_minutes: 9999 } }), "INVALID_INPUT", "바꿀 값 범위");
+    yes(await call(P1, "mark_session", { p_session_id: sessions[1].id, p_status: "planned" }), "조정 취소");
+    assert.deepEqual(await rows(P1, "select kind, target_minutes, original from public.plan_sessions where id = $1", [sessions[1].id]), [{ kind: "interval", target_minutes: 40, original: null }]);
+    // 다시 짜기: 오늘부터의 예정 줄만 바뀌고 끝낸 어제 줄은 남음
+    const redo = yes(await call(P1, "put_plan_sessions", { p_plan_id: plan, p_from: TODAY, p_sessions: JSON.stringify([{ on_date: TODAY, week_no: 1, kind: "easy", target_minutes: 25 }]) }), "다시 짜기");
+    assert.deepEqual(redo, { removed: 3, added: 1, total: 2 });
+    sessions = await rows(P1, "select id, on_date::text, kind, status from public.plan_sessions where plan_id = $1 order by on_date", [plan]);
+    assert.deepEqual(sessions.map((row) => row.status), ["done", "planned"]);
+  });
+
+  let runId;
+  await t.test("ov13 ④ 달린 기록: 손으로 적기 · 파일 요약(원본·좌표 없음) · 중복 · 고치기 · 지우기 · 남은 안 됨", async () => {
+    const at = `${TODAY}T00:00:30+09:00`; // 오늘 0시 직후(새벽에 돌려도 '앞날'이 아님)
+    const logged = yes(await call(P1, "log_run", { p: { completed_at: at, duration_sec: 1800, distance_km: 5.2, feel: 4, note: "가볍게", plan_session_id: sessions[1].id } }), "적기 + 오늘 훈련 끝냄");
+    assert.equal(logged.session_done, true);
+    runId = logged.id;
+    assert.deepEqual(await rows(P1, "select status, activity_id from public.plan_sessions where id = $1", [sessions[1].id]), [{ status: "done", activity_id: runId }]);
+    assert.deepEqual(await rows(P1, "select source, duration_minutes, avg_pace_sec, feel from public.activities where id = $1", [runId]), [{ source: "SELF_LOGGED", duration_minutes: 30, avg_pace_sec: 346, feel: 4 }]);
+    const hash = "ab".repeat(32);
+    const file = { completed_at: `${await day(-3)}T06:00:00+09:00`, duration_sec: 3000, distance_km: 10.01, source: "FILE_IMPORT", file_kind: "gpx", import_hash: hash, avg_hr: 151, elevation_gain_m: 42 };
+    const imported = yes(await call(P1, "log_run", { p: file }), "파일 요약");
+    assert.equal(imported.duplicate, false);
+    assert.deepEqual(yes(await call(P1, "log_run", { p: file }), "같은 파일 다시"), { id: imported.id, duplicate: true, session_done: false });
+    nope(await call(P1, "log_run", { p: { ...file, import_hash: "cd".repeat(32), points: [[37.5, 126.9]] } }), "INVALID_INPUT", "좌표는 안 받음");
+    nope(await call(P1, "log_run", { p: { ...file, import_hash: null } }), "INVALID_INPUT", "파일인데 지문 없음");
+    nope(await call(P1, "log_run", { p: { completed_at: at, duration_sec: 10 } }), "INVALID_INPUT", "10초");
+    nope(await call(P1, "log_run", { p: { completed_at: "2099-01-01T00:00:00Z", duration_sec: 1800 } }), "INVALID_INPUT", "앞날");
+    // 직접 쓰기(앱 길): FILE_IMPORT 는 막힘 · 남의 일정에 잇기 막힘 · SELF_LOGGED 는 그대로 됨
+    const direct = (uid, source, sessionId = null) => rows(uid, "insert into public.activities(id, user_id, local_uuid, kind, duration_minutes, source, completed_at, client_created_at, plan_session_id) values (gen_random_uuid(), $1, gen_random_uuid(), 'run', 20, $2, now(), now(), $3)", [uid, source, sessionId]);
+    await assert.rejects(direct(P1, "FILE_IMPORT"), /row-level security/, "FILE_IMPORT 직접");
+    await assert.rejects(direct(P2, "SELF_LOGGED", sessions[0].id), /plan session not owned/, "남의 일정에 잇기");
+    await direct(P2, "SELF_LOGGED");
+    // 남·손님
+    assert.deepEqual(await rows(P2, "select id from public.activities where id = $1", [runId]), []);
+    nope(await call(P2, "update_run", { p_id: runId, p: { feel: 1 } }), "NOT_FOUND", "남의 기록 고침");
+    nope(await call(P2, "delete_run", { p_id: runId }), "NOT_FOUND", "남의 기록 지움");
+    await assert.rejects(guestRows("select id from public.activities"), /permission denied/);
+    // 고치기 · 지우기(끝낸 일정은 예정으로)
+    yes(await call(P1, "update_run", { p_id: runId, p: { distance_km: 6, note: "조금 더" } }), "고침");
+    assert.deepEqual(await rows(P1, "select distance_km::text as km, avg_pace_sec, note from public.activities where id = $1", [runId]), [{ km: "6.000", avg_pace_sec: 300, note: "조금 더" }]);
+    nope(await call(P1, "update_run", { p_id: runId, p: { source: "FILE_IMPORT" } }), "INVALID_INPUT", "출처는 못 바꿈");
+    assert.deepEqual(yes(await call(P1, "delete_run", { p_id: runId }), "지움"), { id: runId, reopened_sessions: 1 });
+    assert.equal((await rows(P1, "select status from public.plan_sessions where id = $1", [sessions[1].id]))[0].status, "planned");
+    // 하루 30개
+    for (let i = 0; i < 28; i += 1) yes(await call(P3, "log_run", { p: { completed_at: at, duration_sec: 600 + i } }), `P3 ${i}`);
+    yes(await call(P3, "log_run", { p: { completed_at: at, duration_sec: 900 } }), "P3 29");
+    yes(await call(P3, "log_run", { p: { completed_at: at, duration_sec: 901 } }), "P3 30");
+    nope(await call(P3, "log_run", { p: { completed_at: at, duration_sec: 902 } }), "RUN_RATE_LIMIT", "31번째");
+  });
+
+  await t.test("ov13 ⑤ 내 대회: 넣기·고치기 · 알림 한도 · 개수 한도 · 남은 안 됨", async () => {
+    const first = yes(await call(P1, "save_my_race", { p_race_id: "2027-seoul-marathon", p: { status: "registered", race_date: "2027-03-21", course: "풀", goal_sec: 14400 } }), "넣기");
+    assert.equal(first.created, true);
+    assert.equal(first.status, "registered");
+    const edited = yes(await call(P1, "save_my_race", { p_race_id: "2027-seoul-marathon", p: { goal_sec: 13800, note: "4시간 안" } }), "고치기");
+    assert.equal(edited.created, false);
+    assert.equal(edited.course, "풀", "빠진 칸은 그대로");
+    nope(await call(P1, "save_my_race", { p_race_id: "Seoul Marathon!", p: {} }), "INVALID_INPUT", "id 모양");
+    nope(await call(P1, "save_my_race", { p_race_id: "x-race", p: { goal_sec: 120 } }), "INVALID_INPUT", "2분 목표");
+    nope(await call(P1, "save_my_race", { p_race_id: "x-race", p: { result_activity_id: "00000000-0000-4000-8000-000000000000" } }), "NOT_FOUND", "없는 기록");
+    for (const race of ["r-a", "r-b", "r-c"]) yes(await call(P1, "save_my_race", { p_race_id: race, p: { alert: true } }), race);
+    nope(await call(P1, "save_my_race", { p_race_id: "r-d", p: { alert: true } }), "LIMIT_RACE_ALERTS", "무료 알림 3개");
+    await pg.query("update public.plan_limits set free_limit = 5 where key = 'my_races'");
+    yes(await call(P1, "save_my_race", { p_race_id: "r-d" }), "다섯 번째");
+    nope(await call(P1, "save_my_race", { p_race_id: "r-e" }), "LIMIT_MY_RACES", "여섯 번째");
+    await pg.query("update public.plan_limits set free_limit = 20 where key = 'my_races'");
+    assert.deepEqual(await rows(P2, "select race_id from public.my_races where user_id = $1", [P1]), [], "남의 대회는 안 보임");
+    await assert.rejects(guestRows("select race_id from public.my_races"), /permission denied/);
+    await assert.rejects(rows(P1, "insert into public.my_races(user_id, race_id) values ($1, 'direct')", [P1]), /permission denied/, "직접 넣기");
+    assert.equal(yes(await call(P2, "remove_my_race", { p_race_id: "2027-seoul-marathon" }), "남의 것 지우기"), false);
+    assert.equal(yes(await call(P1, "remove_my_race", { p_race_id: "r-d" }), "지우기"), true);
+    assert.equal((await rows(P1, "select count(*)::integer as n from public.my_races")).at(0).n, 4);
+  });
+
+  await t.test("ov13 ⑥ 피드: 규칙 동의 · 연락처 가림 · 도배 · 응원 · 댓글 · 차단 · 신고 3명 가림 · 손님", async () => {
+    nope(await call(P1, "create_feed_post", { p_body: "첫 글" }), "RULES_REQUIRED", "규칙 동의 전");
+    for (const uid of [P1, P2, P3, P4]) await rules(uid);
+    const run = yes(await call(P1, "log_run", { p: { completed_at: `${TODAY}T00:01:00+09:00`, duration_sec: 2700, distance_km: 9 } }), "기록");
+    const post = yes(await call(P1, "create_feed_post", { p_body: "한강 9km 달렸어요 같이 뛸 분 010-9876-5432", p_topic: "러닝일상", p_region: "서울", p_activity_id: run.id }), "글");
+    assert.equal(post.masked, true);
+    assert.equal(post.warning, "연락처는 톡방 안에서만");
+    const [saved] = await rows(P1, "select body, run_km::text as km, run_sec, run_pace_sec from public.posts where id = $1", [post.id]);
+    assert.doesNotMatch(saved.body, /9876/);
+    assert.deepEqual([saved.km, saved.run_sec, saved.run_pace_sec], ["9.00", 2700, 300]);
+    nope(await call(P1, "create_feed_post", { p_body: "x".repeat(301) }), "INVALID_INPUT", "301자");
+    yes(await call(P1, "create_feed_post", { p_body: "둘째 글" }), "둘째");
+    nope(await call(P1, "create_feed_post", { p_body: "둘째 글" }), "POST_DUPLICATE", "같은 글");
+    yes(await call(P1, "create_feed_post", { p_body: "셋째 글" }), "셋째");
+    nope(await call(P1, "create_feed_post", { p_body: "넷째 글" }), "POST_RATE_LIMIT", "1분 3개");
+    await pg.query("update public.posts set created_at = created_at - interval '2 minutes' where author_id = $1", [P1]);
+    // 목록: 다른 회원(P2)이 봄, 응원·댓글
+    const feed = yes(await call(P2, "list_feed", { p_scope: "all" }), "P2 피드");
+    const mine = feed.find((row) => row.id === post.id);
+    assert.equal(mine.author_nickname, "오버피일", "비공개 프로필이어도 글쓴이 이름");
+    assert.equal(mine.mine, false);
+    assert.equal(yes(await call(P2, "list_feed", { p_scope: "region", p_region: "서울" }), "서울").some((row) => row.id === post.id), true);
+    assert.equal(yes(await call(P2, "list_feed", { p_scope: "region", p_region: "부산" }), "부산").some((row) => row.id === post.id), false);
+    assert.equal(yes(await call(P1, "list_feed", { p_scope: "mine", p_limit: 2 }), "내 글 2개").length, 2, "나눠 받기");
+    const page = yes(await call(P1, "list_feed", { p_scope: "mine", p_limit: 2 }), "첫 쪽");
+    const next = yes(await call(P1, "list_feed", { p_scope: "mine", p_limit: 2, p_before: page[1].created_at, p_before_id: page[1].id }), "다음 쪽");
+    assert.equal(next.some((row) => page.some((seen) => seen.id === row.id)), false, "겹치지 않음");
+    assert.deepEqual(yes(await call(P2, "cheer_post", { p_post_id: post.id }), "응원"), { cheered: true, cheer_count: 1 });
+    assert.deepEqual(yes(await call(P2, "cheer_post", { p_post_id: post.id, p_on: false }), "응원 끔"), { cheered: false, cheer_count: 0 });
+    yes(await call(P2, "cheer_post", { p_post_id: post.id }), "다시 응원");
+    const comment = yes(await call(P2, "add_feed_comment", { p_post_id: post.id, p_body: "멋져요! 메일 run@example.com" }), "댓글");
+    assert.equal(comment.masked, true);
+    const comments = yes(await call(P1, "list_feed_comments", { p_post_id: post.id }), "댓글 목록");
+    assert.equal(comments.length, 1);
+    assert.doesNotMatch(comments[0].body, /example\.com/);
+    nope(await call(P1, "delete_feed_comment", { p_comment_id: comment.id }), "NOT_FOUND", "남의 댓글 지우기");
+    nope(await call(P2, "add_feed_comment", { p_post_id: post.id, p_body: "x".repeat(201) }), "INVALID_INPUT", "201자");
+    const after = yes(await call(P1, "list_feed", { p_scope: "mine" }), "내 글 다시").find((row) => row.id === post.id);
+    assert.deepEqual([after.cheer_count, after.comment_count, after.mine], [1, 1, true]);
+    // 손님: 피드 함수 못 부름 · 공개 글 보기(public_posts)는 그대로, 이름도 붙음(프로필 비공개와 무관)
+    await assert.rejects(guestRows("select * from public.list_feed()"), /permission denied/);
+    const open = await guestRows("select author_nickname, author_handle from public.public_posts where id = $1", [post.id]);
+    assert.equal(open[0].author_nickname, "오버피일");
+    assert.ok(open[0].author_handle);
+    // 차단: P2 가 P1 을 막으면 P1 글이 안 보이고 응원도 안 됨
+    await rows(P2, "insert into public.blocks(blocker_id, blocked_id) values ($1, $2)", [P2, P1]);
+    assert.equal(yes(await call(P2, "list_feed", {}), "차단 뒤").some((row) => row.author_id === P1), false);
+    nope(await call(P2, "cheer_post", { p_post_id: post.id }), "NOT_FOUND", "차단한 사람 글에 응원");
+    await rows(P2, "delete from public.blocks where blocker_id = $1 and blocked_id = $2", [P2, P1]);
+    // 신고 서로 다른 3명 → 자동 가림 → 목록에서 빠짐
+    for (const uid of [P2, P3, P4]) yes(await call(uid, "submit_report", { next_target_type: "POST", next_target_id: post.id, next_reason: "광고", next_details: "" }), `신고 ${uid.slice(-2)}`);
+    assert.equal(yes(await call(P2, "list_feed", {}), "가림 뒤").some((row) => row.id === post.id), false);
+    assert.equal((await pg.query("select status from public.posts where id = $1", [post.id])).rows[0].status, "QUARANTINED");
+    // 내 글 지우기
+    const extra = yes(await call(P4, "create_feed_post", { p_body: "지울 글" }), "P4 글");
+    nope(await call(P1, "delete_feed_post", { p_post_id: extra.id }), "NOT_FOUND", "남의 글 지우기");
+    assert.equal(yes(await call(P4, "delete_feed_post", { p_post_id: extra.id }), "지움"), true);
+    assert.equal(yes(await call(P4, "list_feed", { p_scope: "mine" }), "지운 뒤").some((row) => row.id === extra.id), false);
+  });
+
+  await t.test("ov13 ⑦ 주간 연속: 목표 주 n회 · 한 달에 한 번 쉼은 이어짐 · 남의 것 안 섞임", async () => {
+    const thisWeek = await sqlDate("runningbom_private.kst_today() - ((extract(dow from runningbom_private.kst_today())::integer - 1 + 7) % 7)");
+    const weekAgo = async (n) => sqlDate(`'${thisWeek}'::date - ${7 * n}`);
+    assert.deepEqual(yes(await call(P4, "set_weekly_goal", { p_goal: 1 }), "목표 1"), { weekly_goal: 1 });
+    nope(await call(P4, "set_weekly_goal", { p_goal: 9 }), "INVALID_INPUT", "주 9회");
+    for (const n of [3, 2]) yes(await call(P4, "log_run", { p: { completed_at: `${await weekAgo(n)}T08:00:00+09:00`, duration_sec: 1500 } }), `${n}주 전`);
+    let streak = yes(await call(P4, "get_week_streak", { p_week_start: 1, p_weeks: 4 }), "연속");
+    assert.equal(streak.weekly_goal, 1);
+    assert.equal(streak.streak, 2, "3·2주 전 채움, 지난주는 그 달 첫 빠짐이라 쉼(이어짐)");
+    assert.deepEqual(streak.weeks.map((week) => [week.count, week.met, week.rest]), [[1, true, false], [1, true, false], [0, false, true], [0, false, false]]);
+    assert.equal(streak.this_week.left, 1);
+    yes(await call(P4, "log_run", { p: { completed_at: new Date().toISOString(), duration_sec: 1500 } }), "오늘");
+    streak = yes(await call(P4, "get_week_streak", {}), "오늘 뒤");
+    assert.equal(streak.streak, 3);
+    assert.equal(streak.best, 3);
+    assert.equal(streak.this_week.left, 0);
+    assert.equal(yes(await call(P2, "get_week_streak", {}), "P2").streak, 0, "남의 기록은 안 섞임");
+    await assert.rejects(guestRows("select public.get_week_streak()"), /permission denied/);
+  });
+
+  await t.test("ov13 ⑧ 도배 막기(차단·톡 신고 횟수) · 방 채널 실시간은 그 방 사람만 · 안 읽은 수", async () => {
+    // 차단: 하루 30명
+    await pg.query("insert into auth.users(id, aud, role) select gen_random_uuid(), 'authenticated', 'authenticated' from generate_series(1, 31)");
+    const others = (await pg.query("select id from auth.users where email is null order by id limit 31")).rows.map((row) => row.id);
+    for (const other of others.slice(0, 30)) await pg.query("insert into public.blocks(blocker_id, blocked_id) values ($1, $2)", [P3, other]);
+    await assert.rejects(rows(P3, "insert into public.blocks(blocker_id, blocked_id) values ($1, $2)", [P3, others[30]]), /BLOCK_RATE_LIMIT/, "31번째 차단");
+    await pg.query("delete from public.blocks where blocker_id = $1", [P3]);
+    // 톡 신고: 1시간 20개(옛 방 daily 에 남의 말 21개 — 시험 준비는 트리거 잠시 끄고)
+    await pg.exec("alter table public.chat_messages disable trigger user");
+    const messageIds = (await pg.query("insert into public.chat_messages(room_id, sender_id, body) select 'daily', $1, '말 ' || g from generate_series(1, 21) g returning id", [P4])).rows.map((row) => row.id);
+    await pg.exec("alter table public.chat_messages enable trigger user");
+    for (const message of messageIds.slice(0, 20)) await pg.query("insert into public.chat_reports(reporter_id, message_id, reason) values ($1, $2, '광고')", [P3, message]);
+    await assert.rejects(rows(P3, "insert into public.chat_reports(reporter_id, message_id, reason) values ($1, $2, '광고')", [P3, messageIds[20]]), /REPORT_RATE_LIMIT/, "21번째 신고");
+    // 방 채널: 스위치 꺼짐 = 보내지 않음, 켜면 room:<id> 로 · 그 방을 못 읽는 사람은 채널 글을 못 봄
+    const channel = (uid, topic) => as(uid, async (tx) => { await tx.query("select set_config('realtime.topic', $1, true)", [topic]); return (await tx.query("select topic, event from realtime.messages where topic = realtime.topic()")).rows; });
+    await pg.query("insert into public.chat_messages(room_id, sender_id, body) values ('daily', $1, '스위치 꺼짐')", [P4]).catch(() => null);
+    assert.equal((await pg.query("select count(*)::integer as n from realtime.messages")).rows[0].n, 0, "꺼져 있으면 0");
+    await pg.query("update public.feature_flags set enabled = true where key = 'meet.room_broadcast'");
+    await pg.query("update public.chat_messages set status = 'QUARANTINED' where id = $1", [messageIds[0]]);
+    assert.deepEqual((await pg.query("select topic, event from realtime.messages")).rows, [{ topic: "room:daily", event: "UPDATE" }], "켜면 방 채널로");
+    await pg.query("insert into realtime.messages(topic, extension, event, payload) values ($1, 'broadcast', 'INSERT', '{}')", [`room:${room}`]);
+    assert.equal((await channel(A, `room:${room}`)).length, 1, "크루방 멤버는 봄");
+    assert.deepEqual(await channel(Y, `room:${room}`), [], "멤버 아니면 0");
+    assert.deepEqual(await channel(Y, "room:o-busan"), [], "다른 채널 이름으로도 0");
+    await pg.query("update public.feature_flags set enabled = false where key = 'meet.room_broadcast'");
+    // 안 읽은 수: 내 방마다 한 줄
+    const unread = yes(await call(A, "count_my_unread_by_room", {}), "A 안 읽음");
+    assert.ok(unread.some((line) => line.room_id === room && typeof line.unread === "number"));
+    assert.deepEqual(yes(await call(P1, "count_my_unread_by_room", {}), "방 없는 사람"), []);
+    await assert.rejects(guestRows("select * from public.count_my_unread_by_room()"), /permission denied/);
+  });
+
+  await t.test("ov13 탈퇴: 계정 지우기 요청 → 처리 → 새 표의 내 자료가 모두 같이 지워짐", async () => {
+    yes(await call(P1, "request_account_deletion", {}), "지우기 요청");
+    nope(await call(P1, "log_run", { p: { completed_at: new Date().toISOString(), duration_sec: 900 } }), "AUTH_REQUIRED", "요청 뒤에는 쓰기 막힘");
+    await pg.query("update public.deletion_jobs set next_attempt_at = now() - interval '1 minute' where user_id = $1", [P1]);
+    const result = (await pg.query("select runningbom_private.process_account_deletions() as r")).rows[0].r;
+    assert.ok(result.completed >= 1, JSON.stringify(result));
+    for (const [table, column] of [["plans", "user_id"], ["plan_sessions", "user_id"], ["activities", "user_id"], ["my_races", "user_id"], ["posts", "author_id"], ["comments", "author_id"], ["reactions", "user_id"], ["profiles", "user_id"], ["user_settings", "user_id"]]) {
+      assert.equal((await pg.query(`select count(*)::integer as n from public.${table} where ${column} = $1`, [P1])).rows[0].n, 0, `${table} 남음`);
+    }
   });
 
   await pg.close();
