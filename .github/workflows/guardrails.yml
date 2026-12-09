@@ -178,17 +178,21 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: pw-${{ runner.os }}-${{ steps.pw.outputs.version }}-chromium-webkit
+      # Ubuntu 패키지 서버가 가끔 몹시 느려(한 일이 설치에만 28분) 브라우저가 쓰는 시스템 꾸러미(.deb)도 캐시해 둔다.
+      # 캐시가 있으면 apt 는 목록만 받고 꾸러미는 캐시에서 깐다. 오래된 꾸러미가 섞여도 apt 가 새것만 더 받으므로 결과는 같다.
+      - name: 시스템 꾸러미 캐시
+        id: apt-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/apt-debs
+          key: apt-${{ runner.os }}-${{ steps.pw.outputs.version }}-chromium-webkit-v1
       # 두 브라우저 다: webkit 일에서도 일부 화면 시험(misc·live 등)이 chromium 을 함께 연다.
-      # Ubuntu 패키지 서버가 가끔 몹시 느려(한 번 28분) 8분이 넘으면 끊고 다시 받는다(받은 조각은 apt 가 남겨 둠). 3번 다 안 되면 실패.
       - name: 브라우저 설치(chromium·webkit)
-        timeout-minutes: 30
         run: |
-          if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then cmd="npx playwright install-deps chromium webkit"; else cmd="npx playwright install --with-deps chromium webkit"; fi
-          for try in 1 2 3; do
-            if timeout 480 $cmd; then exit 0; fi
-            echo "::warning::브라우저 설치 $try번째가 8분 안에 안 끝나 다시 해요"
-          done
-          exit 1
+          echo 'Binary::apt::APT::Keep-Downloaded-Packages "true"; APT::Keep-Downloaded-Packages "true";' | sudo tee /etc/apt/apt.conf.d/99-keep-debs > /dev/null
+          if ls ~/apt-debs/*.deb > /dev/null 2>&1; then sudo cp ~/apt-debs/*.deb /var/cache/apt/archives/; fi
+          if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then npx playwright install-deps chromium webkit; else npx playwright install --with-deps chromium webkit; fi
+          if [ "${{ steps.apt-cache.outputs.cache-hit }}" != "true" ]; then mkdir -p ~/apt-debs && cp /var/cache/apt/archives/*.deb ~/apt-debs/ 2>/dev/null || true; du -sh ~/apt-debs; fi
       - name: 빌드 + 정적 프리렌더
         run: NEXT_PUBLIC_BUILD_SHA=${GITHUB_SHA} npm run build && node scripts/prerender-static.mjs
       - name: 공개 쪽 11폭(e2e.mjs)
