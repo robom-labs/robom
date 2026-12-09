@@ -340,6 +340,75 @@ try {
         await room("mapo-hangang");
         await page.waitForFunction(() => document.querySelector("#mc-room-name")?.textContent === "마포 한강 러너");
       }
+      if ([1440, 390, 360].includes(width)) {
+        // 방 안 대화 검색(카톡 돋보기): 찾은 수 · 위로/아래로 · 닫으면 표시 없음.
+        await page.locator(".mc-findbtn").click();
+        await page.locator("#mc-find-in").fill("6:00");
+        await page.waitForFunction(() => document.querySelectorAll(".mc-list > li[data-hit]").length >= 2);
+        assert.match(await page.locator(".mc-rfind-n").innerText(), /^1\/\d+$/, `${width}: 찾은 수`);
+        assert.equal(await page.locator(".mc-list > li[data-cur]").count(), 1, `${width}: 지금 찾은 말 1줄`);
+        await page.locator('.mc-rfind-go[aria-label="이전 찾은 말"]').click();
+        assert.match(await page.locator(".mc-rfind-n").innerText(), /^2\//, `${width}: 위로 옮김`);
+        await page.locator(".mc-rfind-x").click();
+        assert.equal(await page.locator(".mc-list > li[data-hit]").count(), 0, `${width}: 검색 닫으면 표시 없음`);
+
+        // 몰래 모드(§55-2): 엑셀 표 테마 → 탭 제목·아이콘이 문서처럼, 글자 진하기, 배경 숨기기, Esc 두 번 가림막, 새로 고쳐도 그대로.
+        const title = await page.title();
+        const stealthSet = async () => { await page.locator(".mc-stealthbtn").click(); const dlg = page.locator("dialog.ui-modal[open]"); await dlg.waitFor(); return dlg; };
+        let set = await stealthSet();
+        assert.equal(await set.locator(".ms-theme").count(), 4, `${width}: 테마 4개`);
+        await set.locator('.ms-theme[data-theme="excel"]').click();
+        await page.waitForSelector('.mc-win[data-stealth="excel"]');
+        assert.equal(await page.title(), "상반기 예산안_최종.xlsx - Excel", `${width}: 탭 제목 = 문서 이름`);
+        assert.match(await page.locator('link[rel~="icon"]').first().getAttribute("href"), /^data:image\/svg/, `${width}: 탭 아이콘도 문서`);
+        await set.locator("#ms-ink").focus();
+        for (let i = 0; i < 12; i += 1) await page.keyboard.press("ArrowLeft");
+        assert.match(await set.locator(".ms-ink b").innerText(), /40%/);
+        await page.waitForFunction(() => getComputedStyle(document.querySelector(".mc-log .mc-list")).opacity === "0.4", null, { timeout: 5_000 }).catch(() => {});
+        assert.equal(Number(await page.locator(".mc-log .mc-list").evaluate((el) => getComputedStyle(el).opacity)).toFixed(1), "0.4", `${width}: 글자 진하기 40%`);
+        await set.locator(".ms-switch", { hasText: "배경·사진" }).click();
+        assert.equal(await page.locator(".mc-win[data-plain]").count(), 1, `${width}: 배경 숨기기`);
+        if (width === 1440) await axe(page, "몰래 모드 설정 1440");
+        await set.locator('.ms-actions button:has-text("닫기")').click();
+        assert.equal(await noOverflow(page), true, `${width}: 엑셀 표 가로 스크롤`);
+        assert.equal(await page.locator(".mc-chat-head").count(), 0, `${width}: 톡방 머리줄 대신 문서 머리`);
+        assert.equal(await page.locator(".ms-chrome").evaluate((el) => getComputedStyle(el).position), "sticky", `${width}: 문서 머리 붙음`);
+        assert.equal(await page.locator(".mc-msg .mt-ava:visible").count(), 0, `${width}: 프로필 그림 없음`);
+        await input.fill("엑셀에서도 보내져요");
+        await input.press("Enter");
+        await page.locator(".mc-msg--mine", { hasText: "엑셀에서도 보내져요" }).waitFor();
+        await page.screenshot({ path: resolve(outputDir, `room-stealth-excel-${width}.png`), fullPage: false });
+        await page.locator("#mc-input").blur();
+        await page.keyboard.press("Escape");
+        await page.keyboard.press("Escape");
+        await page.locator(".ms-cover").waitFor({ state: "visible" });
+        assert.match(await page.locator(".ms-cover").innerText(), /인건비/, `${width}: Esc 두 번 = 가짜 문서`);
+        await page.keyboard.press("Escape");
+        await page.keyboard.press("Escape");
+        await page.locator(".ms-cover").waitFor({ state: "detached" });
+        await room("mapo-hangang");
+        await page.waitForSelector('.mc-win[data-stealth="excel"][data-plain]');
+        assert.equal(await page.title(), "상반기 예산안_최종.xlsx - Excel", `${width}: 새로 고쳐도 그대로`);
+        for (const [theme, name] of [["hwp", "주간 업무 보고.hwp - 한글"], ["memo", "회의 메모.txt - 메모장"]]) {
+          set = await stealthSet();
+          await set.locator(`.ms-theme[data-theme="${theme}"]`).click();
+          await page.waitForSelector(`.mc-win[data-stealth="${theme}"]`);
+          await set.locator('.ms-actions button:has-text("닫기")').click();
+          assert.equal(await page.title(), name, `${width}: ${theme} 탭 제목`);
+          assert.equal(await noOverflow(page), true, `${width}: ${theme} 가로 스크롤`);
+          await page.screenshot({ path: resolve(outputDir, `room-stealth-${theme}-${width}.png`), fullPage: false });
+        }
+        // 기본 톡방으로 되돌리면 제목·머리줄·진하기 원래대로.
+        set = await stealthSet();
+        await set.locator('.ms-theme[data-theme="off"]').click();
+        await set.locator("#ms-ink").focus();
+        for (let i = 0; i < 12; i += 1) await page.keyboard.press("ArrowRight");
+        await set.locator(".ms-switch", { hasText: "배경·사진" }).click();
+        await set.locator('.ms-actions button:has-text("닫기")').click();
+        await page.waitForSelector(".mc-win:not([data-stealth]):not([data-plain]):not([data-ink])");
+        assert.equal(await page.title(), title, `${width}: 제목 되돌림`);
+        assert.equal(await page.locator(".mc-chat-head").count(), 1, `${width}: 톡방 머리줄 돌아옴`);
+      }
       // 거른 말 보기.
       const filtered = page.locator(".mc-bubble--filtered");
       assert.match(await filtered.innerText(), /거른 말이 있어 가렸어요/);

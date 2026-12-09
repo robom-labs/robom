@@ -12,7 +12,7 @@ const W = 560;
 const H = 280;
 /** 그린 지도 배율: 가로 560칸에 담는 경도(약 3.5km · 1.8km · 0.9km). */
 const SPANS = [0.04, 0.02, 0.01];
-const KIND_COLOR: Record<string, string> = { 강변: "#5b8dff", 호수: "#5b8dff", 해변: "#5b8dff", 공원: "#1fbf75", 숲길: "#1fbf75", 둘레길: "#1fbf75", 언덕: "#a0703c", 운동장: "#f35f46", 실내: "#8b5cf6" };
+const KIND_COLOR: Record<string, string> = { 강변: "#5b8dff", 하천: "#5b8dff", 호수: "#5b8dff", 해변: "#5b8dff", 성곽길: "#a0703c", 공원: "#1fbf75", 숲길: "#1fbf75", 둘레길: "#1fbf75", 언덕: "#a0703c", 운동장: "#f35f46", 실내: "#8b5cf6" };
 const round = (value: number) => Math.round(value * 10_000) / 10_000;
 export const clampKorea = (point: LatLng): LatLng => ({ lat: round(Math.min(38.9, Math.max(33.1, point.lat))), lng: round(Math.min(131.9, Math.max(124.1, point.lng))) });
 export const naverMapLink = (point: LatLng) => `https://map.naver.com/p/?c=${point.lng.toFixed(5)},${point.lat.toFixed(5)},17,0,0,0,dh`;
