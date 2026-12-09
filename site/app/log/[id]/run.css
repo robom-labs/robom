@@ -309,3 +309,5 @@
 .lgd-nums .lgd-na { white-space: nowrap; color: var(--sub); font-size: 13px; font-weight: 700; }
 /* 휴대폰 한 손 쓰기(§52 6절): 앞·다음 기록 버튼 48px */
 @media (max-width: 767px) { .lgd-pager .ui-btn { min-height: 48px; } }
+
+/* [0-C 시험 PR · 합치지 않음] 바뀐 화면만 검사하는지 시간 재기용 한 줄 */
