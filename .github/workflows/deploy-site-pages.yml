@@ -216,7 +216,9 @@ jobs:
             done
             test "${APP_ADS}" = "${APP_ADS_EXPECTED}" || ok=false
             # 환불 약속은 프리미엄 쪽에 있다(§47 새 첫 화면은 로그인·소개판·안내 띠, 자주 묻는 질문 칸 없음).
-            curl -fsS --max-time 25 "${BASE}premium/" | grep -q "결제 후 7일 안 전액 환불" || ok=false
+            # curl | grep -q 는 grep 이 먼저 끝나 curl 이 (23) 실패 → pipefail 로 늘 실패. 다 받은 뒤 찾는다.
+            PREMIUM_HTML="$(curl -fsS --max-time 25 "${BASE}premium/" || true)"
+            grep -q "결제 후 7일 안 전액 환불" <<<"${PREMIUM_HTML}" || ok=false
 
             # 운영 빌드: 로그인이 켜져 있고(“로그인 준비 중” 없음), 기상청 예보 파일이 이번 배포에 들어 있다.
             LOGIN_HTML="$(curl -fsS --max-time 25 "${BASE}login/" || true)"
