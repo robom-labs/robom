@@ -3,6 +3,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { A } from "@/components/ui";
+import { jsonLdSafe } from "@/lib/seo";
 import { OG_IMAGE } from "@/lib/site";
 import { AppGlyph, PageShell, Wordmark } from "../../components";
 import { familyApps, getFamilyApp } from "../../app-data";
@@ -57,7 +58,7 @@ export default async function InstallLanding({ params }: { params: Promise<{ id:
             <p className="install-address">robom.kr/get/{app.id}</p>
           </aside>
         </div>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(installLandingStructuredData(app)) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdSafe(installLandingStructuredData(app)) }} />
       </section>
     </PageShell>
   );
