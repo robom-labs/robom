@@ -13,7 +13,8 @@ import { AccountActions } from "@/components/auth/AccountActions";
 import { useMemberView } from "@/components/auth/member";
 import { providerInfo } from "@/lib/auth";
 import { useSession } from "@/lib/auth/session";
-import { useRegion } from "@/lib/region-store";
+import { startLocating, stopLocating, useLocation, useRegion } from "@/lib/region-store";
+import { WEB_LOCATE_ENABLED } from "@/lib/site";
 import { PREMIUM_EVENT_CHIP, PREMIUM_STATUS, REFUND_PROMISE, SUPPORT_EMAIL, mailto } from "@/lib/site";
 import type { DataNoteGroup } from "@/data/data-notes";
 import { AppQrModal, type QrTarget } from "./AppQrModal";
@@ -61,6 +62,12 @@ function goSection(key: PanelKey | "") {
 function Icon({ d, size = 20 }: { d: string; size?: number }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d={d} /></svg>;
 }
+
+const LOC_SAY: Partial<Record<string, string>> = {
+  denied: "브라우저에서 위치 허락이 꺼져 있어요",
+  far: "위치는 국내에서만 찾을 수 있어요",
+  error: "위치를 못 찾았어요",
+};
 
 function State({ on, children }: { on: boolean; children?: ReactNode }) {
   return <span className={on ? "ui-chip ui-chip--green" : "ui-chip"}>{children ?? (on ? "켜짐" : "꺼짐")}</span>;
@@ -138,6 +145,7 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
   const [qr, setQr] = useState<QrTarget>(null);
   const [leaveOpen, setLeaveOpen] = useState(false);
   const region = useRegion();
+  const loc = useLocation();
 
   // 표시: 저장된 값 + 고치는 중인 값. 바꾼 것이 있을 때만 코랄 "저장"이 보인다.
   const saved = useDisplayPrefs();
@@ -320,6 +328,14 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
                 );
               })}
               <Row title="날씨 동네" sub="러닝 점수·대회 순서·장소"><span className="st-val">{region.label}</span><OverlayButton overlay="region" className="ui-btn ui-btn--secondary ui-btn--sm">바꾸기</OverlayButton></Row>
+              {WEB_LOCATE_ENABLED && loc.status !== "unsupported" && (
+                <Row title="현재 위치로 동네 찾기" sub={<>{LOC_SAY[loc.status] ?? "이 브라우저 안에서만 쓰고 저장하거나 보내지 않아요"} · <A href="/terms/location/">위치기반서비스 이용약관</A></>}>
+                  <State on={loc.status === "on"} />
+                  {loc.status === "on"
+                    ? <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => stopLocating(true)}>끄기</button>
+                    : <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => startLocating(true)} disabled={loc.status === "asking"}>{loc.status === "asking" ? "찾는 중" : "켜기"}</button>}
+                </Row>
+              )}
             </ul>
             {!samePrefs(current, DEFAULT_DISPLAY) && !dirty && <p className="st-links"><button type="button" className="st-link" onClick={() => setDraft({ ...DEFAULT_DISPLAY })}>처음 값으로</button></p>}
           </Panel>
