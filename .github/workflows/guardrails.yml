@@ -174,10 +174,11 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
-          key: pw-${{ runner.os }}-${{ steps.pw.outputs.version }}-${{ matrix.browser }}
-      - name: 브라우저 설치
+          key: pw-${{ runner.os }}-${{ steps.pw.outputs.version }}-chromium-webkit
+      # 두 브라우저 다: webkit 일에서도 일부 화면 시험(misc·live 등)이 chromium 을 함께 연다.
+      - name: 브라우저 설치(chromium·webkit)
         run: |
-          if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then npx playwright install-deps "${BROWSER}"; else npx playwright install --with-deps "${BROWSER}"; fi
+          if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then npx playwright install-deps chromium webkit; else npx playwright install --with-deps chromium webkit; fi
       - name: 빌드 + 정적 프리렌더
         run: NEXT_PUBLIC_BUILD_SHA=${GITHUB_SHA} npm run build && node scripts/prerender-static.mjs
       - name: 공개 쪽 11폭(e2e.mjs)
