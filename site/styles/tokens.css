@@ -46,3 +46,151 @@
   --font: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
   --font-num: "Barlow Condensed", "Arial Narrow", "Noto Sans KR", sans-serif;
 }
+
+/* ════════════════════════════════════════════════════════════════════
+   대개편 디자인 규칙(OVERHAUL_PLAN ④, 12/10). 새 화면·새 부품은 아래 이름만 쓴다.
+   위의 옛 이름(--navy·--sub·--coral …)은 지금 화면 모습을 지키려고 그대로 둔다.
+   화면 묶음이 자기 CSS 를 아래 이름으로 바꾸면 옛 이름은 하나씩 지운다.
+   다크 값은 [data-theme="dark"] 에만 있다(스위치는 2단계 9번 묶음이 켠다).
+   ════════════════════════════════════════════════════════════════════ */
+:root {
+  /* ── 색: 주 색(코랄) ── 화면당 주 버튼은 1개 */
+  --c-accent: #f35f46;          /* 그림·강조 선·아이콘 */
+  --c-accent-strong: #d93d22;   /* 주 버튼 바탕(흰 글자 대비 4.5) */
+  --c-accent-press: #c5361d;    /* 주 버튼 눌림·마우스 올림 */
+  --c-accent-ink: #c2321a;      /* 코랄 글자(종이·연한 코랄 위 AA) */
+  --c-accent-tint: #fff0ec;     /* 연한 코랄 바탕 */
+  --c-on-accent: #fff;          /* 주 버튼 위 글자 */
+
+  /* ── 글자 3단계 ── 옅은 회색은 큰 글자(20 이상)·꾸밈에만 */
+  --c-text: #1d3047;
+  --c-text-2: #4a5a70;          /* 본문 회색, 종이 위 대비 6.7 */
+  --c-text-3: #7a8799;          /* 옅은 회색 — 본문 금지 */
+
+  /* ── 바탕 3단계 + 선 ── */
+  --c-bg: #fff9f5;              /* 종이 */
+  --c-surface: #fff;            /* 카드 */
+  --c-sunken: #f3ebe5;          /* 눌린 칸·뼈대·꺼진 칸 */
+  --c-line: #eadfd6;
+  --c-line-strong: #e7b7a9;     /* 보조 버튼 테두리(코랄 계열) */
+  --c-hover: #fffaf7;
+  --c-scrim: rgba(15, 26, 43, .5); /* 창 뒤 어둡게 */
+  --c-inverse: #13243a;         /* 어두운 띠(끊김·토스트) 바탕 */
+  --c-on-inverse: #fff;
+  --c-on-inverse-2: #c9d3e0;
+
+  /* ── 상태 4색 ── 색만으로 말하지 않는다: 늘 아이콘·글자와 함께 */
+  --c-ok: #0e7350;   --c-ok-tint: #dcf6e7;    /* 좋아요 */
+  --c-warn: #7a5200; --c-warn-tint: #fff1cc;  /* 조심 */
+  --c-bad: #b42d17;  --c-bad-tint: #fde3dc;   /* 안 돼요·위험 */
+  --c-info: #2c5bd6; --c-info-tint: #e8efff;  /* 알림 */
+
+  /* ── 훈련 종류 7색 ── 띠 색 / 글자 색(ink) / 연한 바탕(tint) / 띠 높이(band). 힘든 훈련일수록 띠가 두꺼움 */
+  --t-easy: #2e9e62;     --t-easy-ink: #0e7350;     --t-easy-tint: #e3f5eb;     --t-easy-band: 4px;
+  --t-tempo: #ee8a1f;    --t-tempo-ink: #a8530a;    --t-tempo-tint: #fdecd9;    --t-tempo-band: 8px;
+  --t-interval: #e0412f; --t-interval-ink: #c62d1f; --t-interval-tint: #fde3df; --t-interval-band: 10px;
+  --t-lsd: #2f6fd6;      --t-lsd-ink: #2c5bd6;      --t-lsd-tint: #e3ecfc;      --t-lsd-band: 6px;
+  --t-rest: #8a96a8;     --t-rest-ink: #5d6b7e;     --t-rest-tint: #eef0f3;     --t-rest-band: 2px;
+  --t-strength: #7b4fd6; --t-strength-ink: #6a3fd0; --t-strength-tint: #efe8fc; --t-strength-band: 6px;
+  --t-race: #c99a1e;     --t-race-ink: #7a5c00;     --t-race-tint: #fbf1d3;     --t-race-band: 12px;
+
+  /* 훈련 색 칸 위 아이콘 색(그림 대비 3:1 이상): 밝은 주황·금색 칸은 먹색 아이콘 */
+  --t-easy-on: #fff; --t-tempo-on: #1d3047; --t-interval-on: #fff; --t-lsd-on: #fff;
+  --t-rest-on: #fff; --t-strength-on: #fff; --t-race-on: #1d3047;
+
+  /* ── 글자 6단계(rem — 브라우저 글자 키우기가 먹음). 12px 이하는 없다 ── */
+  --fs-display: 2.5rem;   /* 40 큰 숫자 */
+  --fs-title: 1.5rem;     /* 24 제목 */
+  --fs-subtitle: 1.25rem; /* 20 소제목 */
+  --fs-body: 1rem;        /* 16 본문 */
+  --fs-sub: .875rem;      /* 14 보조 */
+  --fs-tag: .8125rem;     /* 13 꼬리표 — 지도·표 안에만 */
+  --lh-tight: 1.25;
+  --lh-body: 1.6;
+  --fw-regular: 500;
+  --fw-bold: 700;
+  --fw-heavy: 900;
+  --measure: 40em;        /* 한 줄 40자 안쪽 */
+
+  /* ── 여백 4의 배수 8단계 ── */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px;
+  --sp-5: 24px; --sp-6: 32px; --sp-7: 48px; --sp-8: 64px;
+
+  /* ── 모서리 3 + 알약 ── */
+  --rad-sm: 8px;   /* 칩·칸 */
+  --rad-md: 14px;  /* 버튼·입력 */
+  --rad-lg: 20px;  /* 카드·창 */
+  --rad-pill: 999px;
+
+  /* ── 그림자 2 ── */
+  --elev-1: 0 1px 2px rgba(29, 48, 71, .06), 0 6px 18px rgba(29, 48, 71, .06);   /* 카드 */
+  --elev-2: 0 8px 20px rgba(29, 48, 71, .10), 0 24px 60px rgba(29, 48, 71, .18); /* 떠 있는 창 */
+
+  /* ── 누르는 곳·버튼 높이 3 ── 44보다 작은 누르는 곳은 없다 */
+  --tap: 44px;
+  --btn-lg: 56px;  /* 화면의 "할 일" 하나 */
+  --btn-md: 48px;
+  --btn-sm: 44px;
+
+  /* ── 화면 폭 3(미디어 쿼리에는 변수를 못 써서 값으로 적는다: 폰 ~599 · 태블릿 600~1023 · PC 1024~) ── */
+  --bp-tablet: 600px;
+  --bp-pc: 1024px;
+  --w-content: 1200px;
+
+  /* ── 움직임 3속도 + 축하 ── */
+  --dur-press: .12s;   /* 누르면 눌림 */
+  --dur-open: .2s;     /* 창 열림 */
+  --dur-done: .3s;     /* 완료 체크 */
+  --dur-celebrate: 1s; /* 종이 꽃가루 */
+  --ease: cubic-bezier(.2, .8, .2, 1);
+
+  /* ── 겹침 순서 ── */
+  --z-raised: 1;
+  --z-sticky: 20;
+  --z-nav: 50;
+  --z-sheet: 100;
+  --z-toast: 120;
+  --z-celebrate: 150;
+  --z-skip: 200;
+
+  /* ── 글꼴 ── */
+  --ff-text: var(--font);
+  --ff-num: var(--font-num);
+}
+
+/* 다크: 기기 설정·설정 화면 스위치가 html[data-theme="dark"] 를 붙일 때만(2단계). 같은 이름, 다른 값. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --c-accent: #ff7a63;
+  --c-accent-strong: #d93d22;
+  --c-accent-press: #c5361d;
+  --c-accent-ink: #ff9580;
+  --c-accent-tint: #3a2226;
+  --c-on-accent: #fff;
+  --c-text: #f1f4f8;
+  --c-text-2: #b8c4d4;
+  --c-text-3: #8495ab;
+  --c-bg: #0f1a2b;
+  --c-surface: #16263b;
+  --c-sunken: #1e3049;
+  --c-line: #2a3d57;
+  --c-line-strong: #4a5d78;
+  --c-hover: #1b2c44;
+  --c-scrim: rgba(0, 0, 0, .6);
+  --c-inverse: #f1f4f8;
+  --c-on-inverse: #13243a;
+  --c-on-inverse-2: #4a5a70;
+  --c-ok: #5fd394;   --c-ok-tint: #173a2c;
+  --c-warn: #f3c45a; --c-warn-tint: #3a3017;
+  --c-bad: #ff8a75;  --c-bad-tint: #3d2020;
+  --c-info: #8fb0ff; --c-info-tint: #1c2b4d;
+  --t-easy-ink: #6fd8a0;     --t-easy-tint: #173a2c;
+  --t-tempo-ink: #ffb468;    --t-tempo-tint: #3d2a16;
+  --t-interval-ink: #ff8a7a; --t-interval-tint: #3d1f1d;
+  --t-lsd-ink: #8fb0ff;      --t-lsd-tint: #1c2b4d;
+  --t-rest-ink: #b3bdcb;     --t-rest-tint: #253246;
+  --t-strength-ink: #bda2ff; --t-strength-tint: #2a2347;
+  --t-race-ink: #f0cb5a;     --t-race-tint: #3a3116;
+  --elev-1: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 18px rgba(0, 0, 0, .25);
+  --elev-2: 0 8px 20px rgba(0, 0, 0, .4), 0 24px 60px rgba(0, 0, 0, .5);
+}

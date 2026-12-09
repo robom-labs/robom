@@ -1,0 +1,227 @@
+{
+  "note": "check-tokens 기준선(파일마다 상한). 줄어든 뒤에만 --update 로 다시 쓴다. 새 파일은 목록에 넣지 않는다(0 강제).",
+  "totals": {
+    "files": 48,
+    "pxFont": 1996,
+    "rawColor": 2068,
+    "smallTap": 128,
+    "breakpoint": 161
+  },
+  "files": {
+    "app/account/delete/delete.css": {
+      "pxFont": 4,
+      "rawColor": 1,
+      "smallTap": 0
+    },
+    "app/admin/admin.css": {
+      "pxFont": 35,
+      "rawColor": 52,
+      "smallTap": 4
+    },
+    "app/help/help.css": {
+      "pxFont": 19,
+      "rawColor": 9,
+      "smallTap": 1
+    },
+    "app/log/[id]/run.css": {
+      "pxFont": 90,
+      "rawColor": 52,
+      "smallTap": 4
+    },
+    "app/log/log.css": {
+      "pxFont": 138,
+      "rawColor": 114,
+      "smallTap": 8
+    },
+    "app/login/login.css": {
+      "pxFont": 27,
+      "rawColor": 31,
+      "smallTap": 1
+    },
+    "app/me/me.css": {
+      "pxFont": 118,
+      "rawColor": 44,
+      "smallTap": 3
+    },
+    "app/meet/chat/chat.css": {
+      "pxFont": 154,
+      "rawColor": 231,
+      "smallTap": 12
+    },
+    "app/meet/meet.css": {
+      "pxFont": 110,
+      "rawColor": 107,
+      "smallTap": 12
+    },
+    "app/not-found.css": {
+      "pxFont": 6,
+      "rawColor": 2,
+      "smallTap": 0
+    },
+    "app/places/places.css": {
+      "pxFont": 65,
+      "rawColor": 73,
+      "smallTap": 5
+    },
+    "app/plan/plan.css": {
+      "pxFont": 150,
+      "rawColor": 64,
+      "smallTap": 4
+    },
+    "app/premium/premium.css": {
+      "pxFont": 52,
+      "rawColor": 38,
+      "smallTap": 1
+    },
+    "app/races/[slug]/race-detail.css": {
+      "pxFont": 97,
+      "rawColor": 99,
+      "smallTap": 2
+    },
+    "app/races/races.css": {
+      "pxFont": 68,
+      "rawColor": 60,
+      "smallTap": 10
+    },
+    "app/refund/refund.css": {
+      "pxFont": 3,
+      "rawColor": 3,
+      "smallTap": 0
+    },
+    "app/settings/settings.css": {
+      "pxFont": 35,
+      "rawColor": 15,
+      "smallTap": 4
+    },
+    "app/support/support.css": {
+      "pxFont": 2,
+      "rawColor": 0,
+      "smallTap": 0
+    },
+    "app/today/today.css": {
+      "pxFont": 107,
+      "rawColor": 142,
+      "smallTap": 3
+    },
+    "app/tools/tools.css": {
+      "pxFont": 4,
+      "rawColor": 0,
+      "smallTap": 0
+    },
+    "app/train/train.css": {
+      "pxFont": 112,
+      "rawColor": 81,
+      "smallTap": 4
+    },
+    "components/auth/auth.css": {
+      "pxFont": 48,
+      "rawColor": 46,
+      "smallTap": 2
+    },
+    "components/auth/nickname.css": {
+      "pxFont": 6,
+      "rawColor": 9,
+      "smallTap": 0
+    },
+    "components/insights/insights.css": {
+      "pxFont": 87,
+      "rawColor": 47,
+      "smallTap": 5
+    },
+    "components/korea-map.css": {
+      "pxFont": 2,
+      "rawColor": 43,
+      "smallTap": 1
+    },
+    "components/landing/landing.css": {
+      "pxFont": 159,
+      "rawColor": 176,
+      "smallTap": 6
+    },
+    "components/legal/legal.css": {
+      "pxFont": 9,
+      "rawColor": 7,
+      "smallTap": 1
+    },
+    "components/map/map-ux.css": {
+      "pxFont": 15,
+      "rawColor": 69,
+      "smallTap": 3
+    },
+    "components/race-card.css": {
+      "pxFont": 6,
+      "rawColor": 3,
+      "smallTap": 0
+    },
+    "components/race-detail/course-explorer.css": {
+      "pxFont": 13,
+      "rawColor": 29,
+      "smallTap": 4
+    },
+    "components/race-detail/pace.css": {
+      "pxFont": 10,
+      "rawColor": 4,
+      "smallTap": 0
+    },
+    "components/region/locate.css": {
+      "pxFont": 6,
+      "rawColor": 9,
+      "smallTap": 0
+    },
+    "components/region/region-pick.css": {
+      "pxFont": 3,
+      "rawColor": 5,
+      "smallTap": 0
+    },
+    "components/seo/collections.css": {
+      "pxFont": 27,
+      "rawColor": 10,
+      "smallTap": 1
+    },
+    "components/shell/notify.css": {
+      "pxFont": 11,
+      "rawColor": 19,
+      "smallTap": 1
+    },
+    "components/sky/sky.css": {
+      "pxFont": 13,
+      "rawColor": 150,
+      "smallTap": 3
+    },
+    "components/states/states.css": {
+      "pxFont": 9,
+      "rawColor": 10,
+      "smallTap": 0
+    },
+    "components/web-map.css": {
+      "pxFont": 2,
+      "rawColor": 28,
+      "smallTap": 0
+    },
+    "components/welcome/welcome.css": {
+      "pxFont": 75,
+      "rawColor": 85,
+      "smallTap": 3
+    },
+    "styles/base.css": {
+      "pxFont": 2,
+      "rawColor": 2,
+      "smallTap": 0
+    },
+    "styles/public.css": {
+      "pxFont": 30,
+      "rawColor": 15,
+      "smallTap": 3
+    },
+    "styles/shell.css": {
+      "pxFont": 38,
+      "rawColor": 54,
+      "smallTap": 7
+    },
+    "styles/ui.css": {
+      "pxFont": 29,
+      "rawColor": 30,
+      "smallTap": 10
+    }
+  }
+}
