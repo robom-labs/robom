@@ -28,6 +28,7 @@ import {
 } from "@/lib/today-model";
 import { useRaceAlerts } from "@/lib/race-prefs";
 import { outfitFor, type Who } from "@/lib/outfit";
+import { OutfitLook } from "@/components/outfit/OutfitLook";
 import { useKoreaClock, useToday } from "@/lib/use-today";
 import { firstPlanPicks, useSignupGoals } from "./first-visit";
 import { useMemberTodaySlots } from "@/components/auth/member-today-slots";
@@ -204,6 +205,7 @@ export function TodayScreen() {
       </section>
 
       <div className="td-cols">
+        <Outfit view={view} best={best && !top?.tomorrow ? best : null} pick={pick} note={nation ? "동네 고르면 옷차림" : failed ? "예보 받으면 옷차림" : null} />
         <div className="td-col">
           {member ? member.left : first ? (
             <>
@@ -220,7 +222,6 @@ export function TodayScreen() {
           )}
         </div>
         <div className="td-col">
-          <Outfit view={view} best={best && !top?.tomorrow ? best : null} pick={pick} note={nation ? "동네 고르면 옷차림" : failed ? "예보 받으면 옷차림" : null} />
           <WeatherDetail days={view?.days ?? null} nowHour={nowHour} focus={pick ?? best?.a ?? nowHour} todayIso={todayIso} note={nation ? "동네 고르면 시간별 날씨" : failed ? "예보 받으면 시간별 날씨" : null} />
           {!first && <Upcoming />}
           {member ? member.right : <PhoneCard />}
@@ -423,24 +424,14 @@ function Outfit({ view, best, pick, note }: { view: { now: ScoredHour; days: Sco
               return <button key={time} type="button" aria-pressed={time === chosen} onClick={() => setAt(time)}><b>{time === view.now.hour ? "지금" : hourLabel(time)}</b><small>체감 {Math.round(item.feel)}°</small></button>;
             })}
           </div>
-          <div className="td-fit">
-            <figure className="td-fit-pic">
-              <img src={fit.pic.src} width={fit.pic.size[0]} height={fit.pic.size[1]} alt={`${who === "w" ? "여자" : "남자"} 러너 옷차림: ${fit.items.join(", ")}`} loading="lazy" decoding="async" />
-              {fit.pic.dots.map((dot) => <i key={dot.item} aria-hidden="true" style={{ left: `${dot.at[0] * 100}%`, top: `${dot.at[1] * 100}%` }}>{fit.items.indexOf(dot.item) + 1}</i>)}
-              {fit.label && <figcaption>{fit.label}</figcaption>}
-            </figure>
-            <div className="td-fit-side">
-              <ol className="td-fit-list">
-                {fit.items.map((item, index) => <li key={item}><i aria-hidden="true">{index + 1}</i><b>{item}</b></li>)}
-              </ol>
-              <div className="td-who" role="group" aria-label="그림 속 러너">
-                {(["w", "m"] as const).map((key) => <button key={key} type="button" aria-pressed={who === key} onClick={() => choose(key)}>{key === "w" ? "여" : "남"}</button>)}
-              </div>
+          <OutfitLook pics={[{ pic: fit.pic, alt: `${who === "w" ? "여자" : "남자"} 러너 옷차림: ${fit.parts.map((part) => `${part.label} ${part.item}`).join(", ")}` }]} parts={fit.parts} label={fit.label}>
+            <div className="td-who" role="group" aria-label="그림 속 러너">
+              {(["w", "m"] as const).map((key) => <button key={key} type="button" aria-pressed={who === key} onClick={() => choose(key)}>{key === "w" ? "여자 러너" : "남자 러너"}</button>)}
             </div>
-          </div>
-          <div className="td-sense" role="group" aria-label="옷 두께">
-            {SENSES.map((item) => <button key={item.key} type="button" aria-pressed={sense === item.key} onClick={() => setSense(item.key)}>{item.label}</button>)}
-          </div>
+            <div className="td-sense" role="group" aria-label="옷 두께">
+              {SENSES.map((item) => <button key={item.key} type="button" aria-pressed={sense === item.key} onClick={() => setSense(item.key)}>{item.label}</button>)}
+            </div>
+          </OutfitLook>
           {fit.groups.length > 0 && (
             <div className="td-carry">
               <h3>챙길 것</h3>

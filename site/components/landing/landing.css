@@ -382,8 +382,8 @@
 .ld-sc-best b { font-size: 21px; font-weight: 900; letter-spacing: -.04em; color: var(--coral-strong); }
 .sky[data-sky="rain"] .ld-sc-best b, .sky[data-sky="night"] .ld-sc-best b { color: #ffb39f; }
 .ld-sc-best span { font-size: 15px; font-weight: 900; }
-.ld-sc-wear { display: flex; align-items: baseline; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--pnline); font-size: 13.5px; font-weight: 700; }
-.ld-sc-wear b { flex: none; padding: 1px 8px; border-radius: 7px; background: var(--coral-tint); color: var(--coral-ink); font-size: 12px; font-weight: 900; }
+.ld-sc-wear { display: flex; align-items: baseline; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--pnline); font-size: 16px; font-weight: 700; line-height: 1.5; word-break: keep-all; }
+.ld-sc-wear b { flex: none; padding: 1px 8px; border-radius: 7px; background: var(--coral-tint); color: var(--coral-ink); font-size: 14px; font-weight: 900; }
 .ld-score-line { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; margin-top: 10px; font-size: 12px; font-weight: 700; color: var(--pnsub); }
 .ld-score-line a:not(.ui-btn) { text-decoration: underline; text-underline-offset: 3px; }
 .ld-score-line > b { font-size: 15px; color: var(--pntx); }
