@@ -17,7 +17,7 @@ import { locate, sidoByName } from "@/data/regions";
 import { daysUntil, formatFullDay } from "@/lib/dates";
 import { RACE_DISTANCES, RACE_MONTHS, hasDistance, kmLabel, placePath, placesNearRace } from "@/lib/race-collections";
 import { raceTitle } from "@/lib/race-seo";
-import { breadcrumbList, pageMeta } from "@/lib/seo";
+import { breadcrumbList, jsonLdSafe, pageMeta } from "@/lib/seo";
 import { OG_IMAGE, SITE_ORIGIN, won } from "@/lib/site";
 import "@/components/seo/collections.css";
 import "./race-detail.css";
@@ -187,7 +187,7 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ slu
       </div>
 
       <CtaDock race={live} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData(race)) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdSafe(structuredData(race)) }} />
     </AppShell>
   );
 }

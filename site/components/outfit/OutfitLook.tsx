@@ -8,7 +8,7 @@ const ORDER = ["head", "top", "bottom", "feet", "gear"] as const;
 
 export type LookPic = { pic: OutfitPic; alt: string };
 
-export function OutfitLook({ pics, parts, label, dots = true, children }: { pics: LookPic[]; parts: OutfitPart[]; label?: string | null; dots?: boolean; children?: ReactNode }) {
+export function OutfitLook({ pics, parts, label, dots = true, eager = false, children }: { pics: LookPic[]; parts: OutfitPart[]; label?: string | null; dots?: boolean; eager?: boolean; children?: ReactNode }) {
   const one = pics.length === 1;
   return (
     <div className="ol">
@@ -16,7 +16,7 @@ export function OutfitLook({ pics, parts, label, dots = true, children }: { pics
         <div className="ol-pics">
           {pics.map(({ pic, alt }, index) => (
             <figure key={pic.src} className="ol-pic" style={{ aspectRatio: `${pic.size[0]} / ${pic.size[1]}` }}>
-              <img src={pic.src} width={pic.size[0]} height={pic.size[1]} alt={alt} loading="lazy" decoding="async" />
+              <img src={pic.src} width={pic.size[0]} height={pic.size[1]} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" />
               {one && dots && pic.dots.map((dot) => <i key={dot.item} aria-hidden="true" style={{ left: `${dot.at[0] * 100}%`, top: `${dot.at[1] * 100}%` }}>{ORDER.indexOf(partOf(dot.item)) + 1}</i>)}
               {index === 0 && label && <figcaption>{label}</figcaption>}
             </figure>

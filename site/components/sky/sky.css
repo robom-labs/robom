@@ -28,24 +28,35 @@
 .sky[data-sky="rain"] .sky-cl { background: radial-gradient(closest-side, rgba(150, 166, 190, .9), rgba(150, 166, 190, 0)); }
 @keyframes sky-drift { from { transform: translateX(-14px); } to { transform: translateX(18px); } }
 .sky-land { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
-.sky-land .far { fill: var(--far); }
-.sky-land .back { fill: var(--far); opacity: .75; }
-.sky-land .mid { fill: var(--mid); }
-.sky-land .win { fill: #ffd98a; opacity: var(--win); }
-.sky-land .river { fill: var(--rv1); }
-.sky-land .br { stroke: var(--br); stroke-width: 1.6; stroke-linecap: round; fill: none; }
-.sky-land .bank { fill: var(--g1); }
-.sky-land .trail { stroke: var(--pl); stroke-width: 1.6; stroke-dasharray: 7 9; stroke-linecap: round; fill: none; opacity: .8; }
-.sky-land .shine { stroke: #fff; stroke-width: 1.2; stroke-linecap: round; fill: none; opacity: .55; }
-.sky-haze { position: absolute; left: 0; right: 0; bottom: 18%; height: 90px; background: linear-gradient(180deg, rgba(255, 255, 255, 0), var(--hz)); }
+/* 언덕 두 겹 + 길 점선 + 둥근 나무(§57 시안). 색은 하늘 종류마다 --h1·--h2·--tr. */
+.sky { --h1: #a9d3b4; --h2: #7fbf95; --tr: #5ea67a; }
+.sky[data-sky="morn"] { --h1: #c9cfa7; --h2: #a5bd8c; --tr: #86a670; }
+.sky[data-sky="cloud"] { --h1: #a7b8ad; --h2: #8ea596; --tr: #78927f; }
+.sky[data-sky="rain"] { --h1: #66788a; --h2: #56677a; --tr: #4d5d70; }
+.sky[data-sky="snow"] { --h1: #e3e9ef; --h2: #f6f8fa; --tr: #b9c6d2; }
+.sky[data-sky="night"] { --h1: #24365c; --h2: #1a2846; --tr: #16223c; }
+.sky-land .back { fill: var(--h1); }
+.sky-land .front { fill: var(--h2); }
+.sky-land .tree { fill: var(--tr); }
+.sky-land .tw { fill: var(--h1); opacity: .9; }
+.sky-land .trail { stroke: var(--pl); stroke-width: 3; stroke-dasharray: 8 10; stroke-linecap: round; fill: none; opacity: .85; }
+.sky-land .pud { fill: none; stroke: #dce6ff; stroke-width: 1.4; opacity: .55; }
+/* 비 그림(§57): 1 약한 비 = 성긴 물방울 · 2 보통 비 = 빗줄기 · 3 강한 비 = 굵고 촘촘한 빗줄기. 같은 그림 두 장을 이어 내려 끊김 없이. */
+.sky-drops { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; }
+.sky-drops line { stroke: #dce6ff; stroke-linecap: round; opacity: .7; }
+.sky-drops circle { fill: #e6eeff; opacity: .8; }
+.sky-drops .fall { animation: sky-fall-drops 1.2s linear infinite; }
+.sky-drops[data-lvl="1"] .fall { animation-duration: 3.2s; }
+.sky-drops[data-lvl="3"] .fall { animation-duration: .7s; }
+.sky-drops[data-lvl="3"] line { opacity: .8; }
+@keyframes sky-fall-drops { from { translate: 0 0; } to { translate: 0 100%; } }
+.sky[data-rain="3"] { --s0: #2e3a50; --s1: #4a5770; }
+.sky[data-rain="1"] { --s0: #6c7a90; --s1: #8794a8; }
 .sky-stars { position: absolute; inset: 0 0 40% 0; background: radial-gradient(1.4px 1.4px at 12% 18%, #fff, transparent), radial-gradient(1px 1px at 28% 9%, rgba(255, 255, 255, .8), transparent), radial-gradient(1.6px 1.6px at 44% 24%, #fff, transparent), radial-gradient(1px 1px at 62% 12%, rgba(255, 255, 255, .7), transparent), radial-gradient(1.3px 1.3px at 78% 30%, #fff, transparent), radial-gradient(1px 1px at 90% 8%, rgba(255, 255, 255, .75), transparent), radial-gradient(1px 1px at 8% 42%, rgba(255, 255, 255, .6), transparent), radial-gradient(1.2px 1.2px at 70% 46%, rgba(255, 255, 255, .6), transparent); animation: sky-tw 4s ease-in-out infinite alternate; }
 @keyframes sky-tw { from { opacity: .65; } to { opacity: 1; } }
-.sky-rainfx { position: absolute; inset: -20px 0 0 0; opacity: .55; background: repeating-linear-gradient(104deg, rgba(255, 255, 255, 0) 0 13px, rgba(220, 232, 255, .55) 13px 14px, rgba(255, 255, 255, 0) 14px 27px); -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 60%, transparent 78%); mask-image: linear-gradient(180deg, #000 0%, #000 60%, transparent 78%); animation: sky-rain .7s linear infinite; }
-.sky-rainfx.b { opacity: .32; background: repeating-linear-gradient(100deg, rgba(255, 255, 255, 0) 0 21px, rgba(220, 232, 255, .7) 21px 22px, rgba(255, 255, 255, 0) 22px 37px); animation-duration: 1.1s; }
-@keyframes sky-rain { from { transform: translate(0, -28px); } to { transform: translate(-7px, 0); } }
 .sky-flake { position: absolute; top: -8px; width: 5px; height: 5px; border-radius: 50%; background: #fff; opacity: .9; animation: sky-fall 8s linear infinite; }
 @keyframes sky-fall { from { transform: translate(0, -10px); } to { transform: translate(-30px, 320px); } }
-@media (prefers-reduced-motion: reduce) { .sky-sun, .sky-cl, .sky-stars, .sky-rainfx, .sky-flake { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .sky-sun, .sky-cl, .sky-stars, .sky-drops .fall, .sky-flake { animation: none; } }
 
 /* 작은 알약(지금 시각·하늘, 체감·기온) */
 .sky-chip { display: inline-flex; align-items: center; gap: 7px; min-height: 30px; padding: 0 12px 0 10px; border-radius: 999px; background: var(--chip); color: var(--chiptx); font-size: 13px; font-weight: 700; white-space: nowrap; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
