@@ -193,7 +193,7 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ slu
 }
 
 /** 위쪽 안내 줄의 주최 — 주관·운영·후원 부분은 빼고, 주최가 셋 넘으면 앞의 둘과 "외 N곳". */
-function heroOrganizer(raw?: string): string {
+function heroOrganizer(raw?: string | null): string {
   if (!raw) return "주최 공개 전";
   const text = raw.trim();
   const lead = /^(주최·주관|주최|주관·운영|주관)\s+/.exec(text);

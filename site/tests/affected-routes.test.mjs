@@ -1,0 +1,72 @@
+// 바뀐 화면 고르기(scripts/affected-routes.mjs)가 시험을 덜 보게 만들지 않는지: 공용 파일은 전체, 화면 파일은 그 화면, 문서는 없음.
+import assert from "node:assert/strict";
+import test from "node:test";
+import { affected, buildMatrix, SCRIPT_ROUTES } from "../scripts/affected-routes.mjs";
+
+const run = (...changed) => affected({ changed, base: "HEAD" });
+
+test("공용 틀·설정·시험 도구·운영 파일이 바뀌면 전체", async () => {
+  for (const path of ["site/app/layout.tsx", "site/package.json", "site/scripts/e2e.mjs", "site/scripts/e2e-fitcheck.mjs", "site/scripts/lib/fitcheck.js", "site/vite.config.ts", "ops/registry/apps.yml", ".github/workflows/guardrails.yml", "site/styles/tokens.css"]) {
+    const result = await run(path);
+    assert.equal(result.mode, "full", `${path} → ${result.mode}`);
+    assert.ok(result.scripts.length >= Object.keys(SCRIPT_ROUTES).length, `${path} 전체인데 스크립트가 모자람`);
+  }
+});
+
+test("지운 파일은 전체(어디서 쓰였는지 모르므로)", async () => {
+  assert.equal((await run("site/components/no-such-file-anymore.tsx")).mode, "full");
+});
+
+test("한 화면 파일 → 그 화면 주소와 그 화면 시험만", async () => {
+  const result = await run("site/app/plan/page.tsx");
+  assert.equal(result.mode, "affected");
+  assert.ok(result.routes.includes("/plan/"));
+  assert.ok(result.scripts.includes("e2e-page-plan.mjs"));
+  assert.ok(!result.scripts.includes("e2e-page-meet.mjs"));
+});
+
+test("대회 상세 틀이 바뀌면 대회 상세 모든 쪽", async () => {
+  const result = await run("site/app/races/[slug]/page.tsx");
+  const races = (await import("../scripts/site-routes.mjs")).raceRoutes;
+  assert.equal(result.mode, "affected");
+  for (const route of races) assert.ok(result.routes.includes(route), `${route} 빠짐`);
+});
+
+test("대회 자료가 바뀌면 모아 보기·목록·첫 화면은 꼭 본다", async () => {
+  const result = await run("site/data/races.json");
+  for (const route of ["/", "/races/", "/races/weekend/"]) assert.ok(result.routes.includes(route), `${route} 빠짐`);
+});
+
+test("코스 사진 → 그 코스 쪽", async () => {
+  const places = (await import("../scripts/site-routes.mjs")).placeDetailRoutes;
+  const route = places[0];
+  const id = route.split("/").at(-2);
+  const result = await run(`site/public/places/photos/${id}-1.webp`);
+  assert.ok(result.routes.includes(route));
+});
+
+test("문서·단위 시험만 바뀌면 e2e 없음", async () => {
+  const result = await run("README.md", "site/tests/plan.test.mjs", "site/README.md");
+  assert.equal(result.mode, "none");
+  assert.deepEqual((await buildMatrix(result)).include, []);
+});
+
+test("e2e-page 스크립트 자신이 바뀌면 그 스크립트는 돈다", async () => {
+  const result = await run("site/scripts/e2e-page-train.mjs");
+  assert.deepEqual(result.scripts, ["e2e-page-train.mjs"]);
+});
+
+test("일 나누기: 두 브라우저 모두, 전체면 모든 스크립트가 어느 일엔가 들어간다", async () => {
+  const result = await run("site/app/layout.tsx");
+  const { include } = await buildMatrix(result);
+  for (const browser of ["chromium", "webkit"]) {
+    const jobs = include.filter((job) => job.browser === browser);
+    assert.ok(jobs.some((job) => job.part === "core"));
+    assert.ok(jobs.some((job) => job.part === "fit"));
+    const scripts = jobs.flatMap((job) => job.scripts.split(" ").filter(Boolean)).sort();
+    assert.deepEqual(scripts, [...result.scripts].sort());
+    const shards = jobs.filter((job) => job.part === "fit").map((job) => job.shard);
+    const count = Number(shards[0].split("/")[1]);
+    assert.deepEqual(shards, Array.from({ length: count }, (_, i) => `${i + 1}/${count}`));
+  }
+});
