@@ -4,13 +4,13 @@
 // - 로그인 준비 중(시험 빌드): 지금 미리 보기 그대로(children).
 // - 로그인 + 가입 덜 마침: 빠진 단계로 보낸다.
 // - 로그인 + 가입 마침: 예시 자료(피리)를 숨기고 내 자료 또는 빈 상태·첫 방문 모습을 보여 준다. 예시 숫자는 회원에게 보이지 않는다.
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { IconArrowRight, IconLog, IconMe, IconMeet, IconPlan } from "@/components/icons";
 import type { NavKey } from "@/components/shell/nav";
 import { A } from "@/components/ui/A";
 import { Button, Card, Chip, EmptyState, PageHeader, buttonClass } from "@/components/ui";
-import { DEFAULT_ANSWERS, WEEKDAYS, buildPreviewPlan, kstToday, normalizeAnswers, orderedPicks, planJson, type PlanPick } from "@/data/welcome-plan";
-import { getAuthBackend, saveFirstPlan, welcomeDraftKey, type MemberToday as MemberData } from "@/lib/auth";
+import { WEEKDAYS } from "@/data/welcome-plan";
+import type { MemberToday as MemberData } from "@/lib/auth";
 import { adoptRegion } from "@/lib/region-store";
 import { LiveMeetProvider, useLiveDb } from "@/components/meet/live";
 import { MemberGoals } from "./MemberGoals";
@@ -61,40 +61,6 @@ function kstIso() {
 }
 
 /** L2 "플랜 고르기 3개"(§39): 원하는 사람만. 서버에 저장된 질문 답(목표 순서·요일)으로 짠다(§15-3). 없으면 이 브라우저 초안. */
-/** 플랜 고르기 3개(§39). 오늘 화면에서는 뺐다(§57) — 플랜 화면 "플랜 시작하기"가 쓸 수 있게 남겨 둔다. */
-export function PlanPicker({ userId, quiz }: { userId: string | null; quiz: unknown }) {
-  const [busy, setBusy] = useState<PlanPick | null>(null);
-  const [failed, setFailed] = useState(false);
-  const answers = (() => {
-    if (quiz) return normalizeAnswers(quiz);
-    try { const raw = userId && typeof window !== "undefined" ? window.localStorage.getItem(welcomeDraftKey(userId)) : null; if (raw) return normalizeAnswers(JSON.parse(raw).answers); } catch { /* 기본 요일 */ }
-    return DEFAULT_ANSWERS;
-  })();
-  async function pick(key: PlanPick) {
-    setBusy(key);
-    setFailed(false);
-    const plan = buildPreviewPlan(answers, kstToday(), key);
-    const backend = await getAuthBackend();
-    const error = backend ? await saveFirstPlan(backend, { title: plan.name, startOn: plan.startOn, endOn: plan.endOn, engineVersion: plan.engineVersion, plan: planJson(plan) }) : { message: "no backend" };
-    if (error) { setBusy(null); setFailed(true); return; }
-    window.location.reload();
-  }
-  return (
-    <>
-      <ul className="mb-picks" id="plan-pick">
-        {orderedPicks(answers.goals).map((item) => (
-          <li key={item.key}>
-            <button type="button" onClick={() => void pick(item.key)} disabled={Boolean(busy)} aria-busy={busy === item.key || undefined}>
-              <b>{item.title}</b><small>{busy === item.key ? "만드는 중" : item.sub}</small>{busy === item.key ? <span className="au-spin" aria-hidden="true" /> : <IconArrowRight size={16} />}
-            </button>
-          </li>
-        ))}
-      </ul>
-      {failed && <p className="wc-err" role="alert">저장 실패 · 다시 선택</p>}
-    </>
-  );
-}
-
 /** 오늘(§57): 위 칸(답 문장 · 점수 카드)과 옷차림·날씨는 오늘 화면(TodayScreen) 그대로. 회원 플랜이 있으면 오른쪽 칸에 오늘(다음) 할 일 하나.
  *  "처음 할 일"·플랜 고르기·휴대폰 칸은 뺐다(오늘 화면은 오늘 할 일만). 플랜 시작은 플랜 화면에서. */
 function memberTodaySlots(data: MemberData) {
@@ -123,7 +89,7 @@ function MemberEmpty({ page, data }: { page: NavKey; data: MemberData }) {
               {data.plan.startOn.replaceAll("-", ".")} ~ {data.plan.endOn.replaceAll("-", ".")} · 주간 계획은 휴대폰 앱과 함께
             </EmptyState>
           ) : (
-            <EmptyState icon={<IconPlan size={28} />} title="아직 플랜이 없어요" action={<Button variant="primary" href="/plan/new/">플랜 고르기</Button>}>첫 5K · 10K 60분 · 하프 중 하나</EmptyState>
+            <EmptyState icon={<IconPlan size={28} />} title="아직 플랜이 없어요" action={<Button variant="primary" href="/today/#plan-pick">플랜 고르기</Button>}>첫 5K · 10K 60분 · 하프 중 하나</EmptyState>
           )}
         </Card>
       </>
