@@ -237,6 +237,14 @@
   .rp-panel { display: none; }
 }
 @media (min-width: 1024px) { .rp-sheet { display: none; } }
+/* 높이 900 아래 화면(노트북 1280×800 등): 오른쪽 칸이 따라올 때 가장 긴 대회도 버튼까지 한 번에 보이게 조금 촘촘히. */
+@media (min-width: 1024px) and (max-height: 899px) {
+  .rp-panel { top: calc(var(--top-h) + 8px); padding-top: 14px; padding-bottom: 12px; }
+  .rp-name { margin-top: 4px; }
+  .rp-map { height: 200px; margin-top: 10px; }
+  .rp-dl { margin-top: 10px; padding-top: 10px; }
+  .rp-actions { margin-top: 10px; }
+}
 
 /* ── 휴대폰: 작은 달력(짧은 이름 2자, 칸 누르면 바로 아래 그날 목록) · 고르기는 옆으로 밀기 · 카드 ── */
 @media (max-width: 767px) {
