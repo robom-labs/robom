@@ -63,7 +63,8 @@ try {
     await open(page, "/races/");
     const indexLinks = await page.locator('.cx-index a[href^="/races/"]').count();
     assert.ok(indexLinks >= 20, `대회 목록 서버 링크 ${indexLinks}`);
-    assert.ok(await page.locator('.cx-nav a[href="/races/weekend/"]').count(), "이번 주말 길잡이");
+    // §53: 모아 보기 길잡이는 맨 아래 접은 목록 "다가오는 대회 전체" 안(.rc-index-links)으로 옮겼다.
+    assert.ok(await page.locator('.cx-index .rc-index-links a[href="/races/weekend/"]').count(), "이번 주말 길잡이");
 
     // 러닝 코스 한 곳: 위치 길(러닝 코스 › 시·도 › 이곳) · 길찾기 · 가까운 코스는 다른 코스 쪽으로.
     await open(page, "/places/busan/gwangalli-beach/");

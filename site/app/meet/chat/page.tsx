@@ -15,7 +15,7 @@ export const metadata: Metadata = pageMeta({
 
 export default function ChatPage() {
   return (
-    <AppShell active="meet" preview>
+    <AppShell active="chat" preview>
       <ChatBoard />
     </AppShell>
   );
