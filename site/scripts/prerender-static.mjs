@@ -89,4 +89,38 @@ await writeFile(resolve(staticDir, "sw.js"), selfDestroyingSw);
 // robom.kr 커스텀 도메인을 GitHub Pages에 연결한다.
 await writeFile(resolve(staticDir, "CNAME"), "robom.kr\n");
 
+// ── Cloudflare Pages 로 옮길 때(H, STATIC_TARGET=cloudflare): 보안 머리말(S5)·캐시 규칙 파일 `_headers` ──
+// GitHub Pages 는 머리말을 정할 수 없어 기본(cache max-age=600, 보안 머리말 없음)으로 나간다. 옮기기 전에는 만들지 않는다(파일이 그대로 공개되므로).
+// 규칙: 이름에 내용표(hash)가 붙은 /assets/* 는 1년·바뀌지 않음, 사진은 7일, 날씨 예보는 10분, 나머지(HTML)는 Cloudflare 기본(매번 확인).
+// HSTS 는 preload·includeSubDomains 없이 1년(되돌리기 쉽게). CSP 는 겹쳐 띄우기 막기(frame-ancestors)만 — 전체 CSP 는 Report-Only 로 먼저 재 본 뒤.
+const CLOUDFLARE_HEADERS = `/*
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000
+  Permissions-Policy: geolocation=(self), camera=(), microphone=(), payment=(), usb=(), browsing-topics=()
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/fonts/*
+  Cache-Control: public, max-age=2592000
+
+/places/photos/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/weather-data/*
+  Cache-Control: public, max-age=600, must-revalidate
+
+/sw.js
+  Cache-Control: no-cache
+`;
+if (process.env.STATIC_TARGET === "cloudflare") {
+  await writeFile(resolve(staticDir, "_headers"), CLOUDFLARE_HEADERS);
+  await rm(resolve(staticDir, "CNAME"), { force: true });
+  await rm(resolve(staticDir, ".nojekyll"), { force: true });
+}
+
 console.log(`prerendered ${routes.length} static routes (+404) → ${staticDir}`);
