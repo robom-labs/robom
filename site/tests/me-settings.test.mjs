@@ -156,7 +156,6 @@ test("/settings/ 는 목차(알림 먼저)·연결 3줄·표시 저장을 갖춘
   const data = text(block(main, '<section class="ui-card st-panel" id="st-data"'));
   for (const word of ["자료 안내", "기상청", "각 대회 공식 사이트", "기준일", "OpenStreetMap", "네이버 지도", "사진·코스 선 출처", "공공데이터포털", "통계청 SGIS", "지어낸 별점 없음"]) assert.ok(data.includes(word), `자료 안내: ${word}`);
   // §56 S2(§47 뒤): 표시 칸에 현재 위치 켜기·끄기 — 이 브라우저 안에서만, 위치 약관 링크.
-  const display = text(block(main, '<section class="ui-card st-panel" id="st-display"'));
   for (const word of ["현재 위치로 동네 찾기", "위치기반서비스 이용약관"]) assert.ok(display.includes(word), `표시: ${word}`);
   const help = text(block(main, '<section class="ui-card st-panel" id="st-help"'));
   assert.ok(help.includes("위치기반서비스 이용약관"), "고객센터·약관에 위치 약관");
