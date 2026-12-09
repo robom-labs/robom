@@ -241,7 +241,8 @@ export function KoreaMap({
   const moving = !current.user && Boolean(current.now);
 
   // 화면 1px 이 지도 몇 칸인지. 핀과 글자는 px 로 그린 뒤 이 값으로 줄여 늘 같은 크기로 보이게 한다.
-  const unit = view.k ? 1 / view.k : view.w / 400;
+  // 크기를 재기 전(서버 렌더)에는 가장 좁은 폭 360px 로 어림한다(지도 상자가 그보다 넓으면 글자가 12px 아래로 줄지 않게).
+  const unit = view.k ? 1 / view.k : view.w / 360;
   // 크기를 재기 전(서버 렌더)에는 600px 폭으로 어림한다.
   const zoom = zoomOfK(view.k ?? 600 / view.w);
   const mode = mapMode(zoom);

@@ -1,5 +1,5 @@
 {
- "why": "이름이 조금 달라 저절로 짝이 안 맞는 장소를 사람이 보고 TourAPI 항목(contentId)과 이은 것(2026-12-07). 장소 좌표에서 가깝고 같은 곳을 가리키는 항목만.",
+ "why": "이름이 조금 달라 저절로 짝이 안 맞는 장소를 사람이 보고 TourAPI 항목(contentId)과 이은 것(2026-12-07). 장소 좌표에서 가깝고 같은 곳을 가리키는 항목만. · §54(2026-12-08): 새 코스 중 courses-more 조사에서 TourAPI 항목 이름·자리를 확인한 18곳(하천·한강 구간은 근처 공원 항목이라 넣지 않음).",
  "match": {
   "children-grand-park": "126490",
   "dongbaekseom": "987810",
@@ -31,6 +31,24 @@
   "cheongamsan-gunsan-lake": "2606116",
   "suwan-lake-park": "2822573",
   "jehwangsan-365-stairs": "126139",
-  "hamyang-sangnim-park": "126861"
+  "hamyang-sangnim-park": "126861",
+  "seomgang-hoengseong": "129006",
+  "sangdangsanseong": "125964",
+  "jincheon-chorong-gil": "2702317",
+  "cheongpung-jadeurak-6": "2751870",
+  "gongsanseong": "125949",
+  "gungnamji": "125984",
+  "hongju-eupseong": "125959",
+  "gijije-lake-park": "2783878",
+  "geumgang-estuary-gunsan": "126011",
+  "gyeongju-east-historic": "319572",
+  "gyeongcheonseom": "2756567",
+  "junam-reservoir": "126117",
+  "upo-wetland": "126737",
+  "geolmae-eco-park": "129395",
+  "jeolmul-forest": "127479",
+  "daebyeol-waterside-park": "3357384",
+  "seodaemun-independence-park": "128622",
+  "gwanaksan-park": "756594"
  }
 }

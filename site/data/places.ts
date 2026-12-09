@@ -4,7 +4,8 @@ import raw from "./places.json";
 import type { SidoName } from "./regions";
 
 /** 실내 = 공공 실내 트랙. 겨울에만 덮는 비닐하우스 트랙은 운영 기간(indoorSeason) 안에만 실내, 밖에는 운동장(placeKindOn). */
-export const PLACE_KINDS = ["강변", "공원", "호수", "해변", "숲길", "둘레길", "언덕", "운동장", "실내"] as const;
+/** 강변 = 한강·낙동강 같은 큰 강, 하천 = ○○천 천변길, 성곽길 = 한양도성·산성 성곽 따라 난 길(REVISION §54). */
+export const PLACE_KINDS = ["강변", "하천", "공원", "호수", "해변", "숲길", "둘레길", "성곽길", "언덕", "운동장", "실내"] as const;
 export type PlaceKind = (typeof PLACE_KINDS)[number];
 
 export type Place = {

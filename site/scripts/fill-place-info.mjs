@@ -36,7 +36,7 @@ export function yearRange(points) {
   const years = points.map((point) => /^(\d{4})/.exec(point.asOf ?? "")?.[1]).filter(Boolean).sort();
   return years.length ? { from: years[0], to: years.at(-1) } : null;
 }
-const LINEAR = new Set(["강변", "숲길", "둘레길", "해변", "언덕"]);
+const LINEAR = new Set(["강변", "하천", "숲길", "둘레길", "성곽길", "해변", "언덕"]);
 const GENERIC = ["둘레길", "둘레", "순환산책로", "산책로", "순환도로", "육상트랙", "러닝트랙", "트랙", "주경기장", "보조경기장", "둔치", "올레길", "자락길", "해안도로", "해안산책로", "성곽길", "마실길", "숲길", "호숫가"];
 
 const norm = (text) => String(text ?? "").replace(/[\s·\-()~,.]/g, "");
