@@ -288,7 +288,10 @@
   .lgd-deep { order: 9; grid-template-columns: 1fr; }
   .lgd-source { order: 8; }
   .lgd-target-nums b { font-size: 32px; }
-  .lgd-table th, .lgd-table td { padding: 0 5px; }
+  /* 폰 폭: 칸 사이를 줄이고 '구간' 칸 64px 고정을 풀어, 머리 글(빠르기·케이던스)을 한 줄로 두고도 고도 칸이 줄 밖으로 넘치지 않게(Linux WebKit 360 fitcheck) */
+  .lgd-table th, .lgd-table td { padding: 0 3px; }
+  .lgd-table tbody th { width: auto; }
+  .lgd-table tbody th button { min-width: 40px; }
   .lgd-bar { width: 26%; }
   .lgd-zlist li { grid-template-columns: 64px minmax(0, 1fr) 62px 36px; gap: 6px; padding: 0 6px; }
   .lgd-zlist .num { white-space: nowrap; }
