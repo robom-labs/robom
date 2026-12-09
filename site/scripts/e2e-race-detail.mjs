@@ -37,6 +37,12 @@ export async function checkRaceDetail({ page, width, open, noOverflow, axe, race
     // 앞 시험(대회 목록 알림 3/3)이 남긴 저장을 지우고 미리 보기 손님의 처음 상태(피리 알림 2개)에서 본다.
     await page.evaluate(() => { window.localStorage.removeItem("robom:race-alerts:v1"); window.dispatchEvent(new Event("robom:race-prefs")); });
     const name = `${width} ${race.id}`;
+    // 바쁜 기계(fitcheck 와 동시)에서는 지운 뒤 화면이 다시 그려지기 전(알림 3/3 그대로)에 주 버튼을 눌러 '3개까지' 안내만 뜰 수 있다(0-A 12/10).
+    // 알림 칸이 '무료 알림 3/3' 이 아닐 때까지 기다린다(알림 칸이 없는 쪽이면 바로 지나감).
+    await page.waitForFunction(() => {
+      const label = document.querySelector(".rd-alert-foot [aria-label^='무료 알림']")?.getAttribute("aria-label");
+      return !label || !/^무료 알림 3\//.test(label);
+    }, null, { timeout: 10_000 }).catch(() => { throw new Error(`${name}: 알림 저장을 지운 뒤에도 '무료 알림 3/3' 그대로(10초)`); });
     assert.equal(await page.locator("h1").innerText(), race.name, `${name}: 대회 이름`);
     assert.match(await page.locator(".ui-crumb").innerText(), /대회/, `${name}: 돌아가는 길`);
 
