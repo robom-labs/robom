@@ -482,6 +482,13 @@ test("대회 자료와 대회 쪽은 공식 출처가 있는 진짜 대회만 �
   assert.match(visibleHtml(list), /class="rc-cal-name"/);
   for (const label of ["접수 중", "마감 임박", "접수 전·확인 필요", "마감·끝"]) assert.match(list, new RegExp(`class="rc-lgd" data-k="[a-z]+">${label}<`), `색 설명 ${label}`);
   assert.match(visibleHtml(list), /날짜 발표 전 대회/);
+  // 모아 보기 쪽(달·지역·거리·이번 주말)도 작은 글씨(자료 기준일)와 "도구" 줄을 뺐다 — 도구는 메뉴 "러닝 도구"(/tools/, §56).
+  for (const path of ["/races/weekend/", raceMonthRoutes[0], raceDistanceRoutes[0], raceRegionRoutes[0]]) {
+    const page = visibleHtml(await (await render(path)).text());
+    assert.doesNotMatch(page, /자료 기준일|class="cx-note"/, `${path}: 작은 글씨 없음`);
+    assert.doesNotMatch(page, /<span class="cx-nav-k">도구<\/span>/, `${path}: 도구 줄 없음`);
+    assert.match(page, /<nav class="cx-nav"/, `${path}: 모아 보기 길은 그대로`);
+  }
 
   // 미리 보기 속 피리의 내 대회는 진짜 대회 자료와 맞는다(제15회 안중근 평화 마라톤 하프, 3/7 08:00, 여의도한강공원 물빛광장).
   const runner = await readFile(new URL("../data/preview-runner.ts", import.meta.url), "utf8");

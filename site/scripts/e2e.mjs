@@ -222,6 +222,9 @@ try {
       assert.equal((await page.locator(".rc-table tbody tr[data-sel] .rc-td-name a").innerText()).trim(), title, `${width}: 고른 줄 강조`);
       assert.equal(await page.locator(".rc-cal-name[data-sel]").count(), 1, `${width}: 칸 안 고른 이름`);
       if (width >= 1024) {
+        // 오른쪽 칸은 따로 스크롤하지 않는다(칸 안 스크롤이 있으면 검사 때 화면 높이에 따라 글자가 칸 밖으로 잡혔다 — WebKit).
+        const panelBox = await page.locator(".rp-panel").evaluate((element) => ({ overflow: getComputedStyle(element).overflowY, scroll: element.scrollHeight, client: element.clientHeight }));
+        assert.ok(panelBox.overflow === "visible" && panelBox.scroll <= panelBox.client + 1, `${width}: 오른쪽 칸 따로 스크롤 없음 ${JSON.stringify(panelBox)}`);
         const panelLink = page.locator(".rp-panel .rp-name a");
         assert.equal((await panelLink.innerText()).trim(), title, `${width}: 오른쪽 칸 = 고른 대회`);
         assert.match(await panelLink.getAttribute("href"), /^\/races\/[a-z0-9-]+\/$/, `${width}: 오른쪽 칸 이름 = 상세 링크`);
