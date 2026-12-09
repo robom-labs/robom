@@ -6,9 +6,9 @@
 [data-pl-phase="race"] { --pc: var(--d-half); --pi: var(--d-half-ink); }
 [data-pl-phase="taper"] { --pc: var(--gold); --pi: #7a5200; }
 
-.plan-cards, .plan-main, .plan-gallery, .plan-empty, .pn-layout, .pn-swap { word-break: keep-all; overflow-wrap: anywhere; }
+.plan-cards, .plan-main, .plan-gallery, .plan-st, .plan-mine, .pn-layout, .pn-swap { word-break: keep-all; overflow-wrap: anywhere; }
 /* 한 낱말만 다음 줄로 떨어지지 않게, 짧은 부제는 두 줄을 고르게 */
-.plan-cards, .plan-main, .plan-gallery, .plan-empty, .pn-layout { text-wrap: pretty; }
+.plan-cards, .plan-main, .plan-gallery, .plan-st, .plan-mine, .pn-layout { text-wrap: pretty; }
 .plan-pc-mid small, .pn-opt small, .plan-card-head small, .plan-adj-list small { text-wrap: balance; }
 .plan-quota { color: var(--sub); font-size: 13.5px; font-weight: 700; white-space: nowrap; }
 .plan-quota b { margin-left: 4px; color: var(--coral-ink); font-size: 20px; }
@@ -248,16 +248,49 @@
 .plan-statelink a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: underline; text-underline-offset: 3px; }
 
 /* ── 플랜 없음 ── */
-.plan-empty { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px 20px; }
-.plan-empty h2 { font-size: 22px; }
-.plan-empty p { color: var(--sub); font-size: 14.5px; font-weight: 700; }
-.plan-quick { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.plan-quick-btn { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; min-height: 64px; padding: 10px 16px; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); }
-.plan-quick-btn:hover { background: var(--hover); }
-.plan-quick-btn b { font-size: 16px; }
-.plan-quick-btn small { grid-row: 2; color: var(--sub); font-size: 12.5px; font-weight: 700; }
-.plan-quick-btn svg { grid-row: 1 / 3; grid-column: 2; color: var(--sub); }
-.plan-empty + .plan-gallery { margin-top: 28px; }
+/* 플랜 없음 · 플랜 시작하기 안내(§57) */
+.plan-st { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; word-break: keep-all; }
+.plan-st--empty { align-items: center; padding: 48px 24px; text-align: center; }
+.plan-st-icon { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 20px; background: var(--coral-tint); color: var(--coral-ink); }
+.plan-st h2 { font-size: 24px; line-height: 1.3; }
+.plan-st--empty p { max-width: 520px; color: var(--sub); font-size: 16px; line-height: 1.6; }
+.plan-st--empty small { color: var(--sub); font-size: 13px; font-weight: 700; }
+.plan-st-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; width: 100%; }
+.plan-st-steps { display: flex; flex-wrap: wrap; gap: 8px; }
+.plan-st-steps li { display: inline-flex; align-items: center; gap: 6px; color: var(--sub); font-size: 14px; font-weight: 700; }
+.plan-st-steps li span { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--line-2); font-size: 13px; }
+.plan-st-steps li.is-on { color: var(--navy); }
+.plan-st-steps li.is-on span { background: var(--coral); box-shadow: none; color: #fff; }
+.plan-st-steps li.is-done span { background: var(--green-tint); box-shadow: none; color: var(--green-ink); }
+.plan-st-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; width: 100%; }
+.plan-st-opt { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 96px; padding: 16px; border-radius: 18px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); text-align: left; }
+.plan-st-opt:hover { background: var(--hover); }
+.plan-st-opt b { font-size: 20px; }
+.plan-st-opt small { color: var(--sub); font-size: 13px; font-weight: 700; }
+.plan-st-opt[aria-pressed="true"] { background: var(--coral-tint); box-shadow: inset 0 0 0 2px var(--coral); }
+.plan-st-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.plan-st-chip, .plan-st-day { min-height: 48px; min-width: 48px; padding: 0 16px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); font-size: 15px; font-weight: 700; }
+.plan-st-chip small { color: var(--coral-ink); font-size: 13px; }
+.plan-st-day.is-sun { color: var(--coral-ink); }
+.plan-st-day.is-sat { color: var(--blue-ink); }
+.plan-st-chip[aria-pressed="true"], .plan-st-day[aria-pressed="true"] { background: var(--navy); box-shadow: none; color: #fff; }
+.plan-st-chip[aria-pressed="true"] small { color: #fff; }
+.plan-st-note { color: var(--sub); font-size: 14.5px; font-weight: 700; }
+.plan-st-err { color: var(--coral-ink); }
+.plan-st-sum { display: flex; flex-direction: column; gap: 6px; width: 100%; padding: 18px 20px; border-radius: 18px; box-shadow: inset 0 0 0 1.5px var(--line-2); }
+.plan-st-sum b { font-size: 20px; }
+.plan-st-sum p, .plan-st-more { color: var(--sub); font-size: 14.5px; }
+.plan-st-more a { color: var(--blue-ink); font-weight: 700; text-decoration: underline; }
+.plan-st + .plan-gallery { margin-top: 28px; }
+@media (max-width: 767px) { .plan-st-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* 내 플랜(회원) */
+.plan-mine { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px 20px; }
+.plan-mine h2 { font-size: 22px; }
+.plan-mine p { color: var(--sub); font-size: 14.5px; font-weight: 700; }
+.plan-mine-week { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+.plan-mine-week li { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 16px; box-shadow: inset 0 0 0 1.5px var(--line-2); }
+.plan-mine-week li span, .plan-mine-week li small { color: var(--sub); font-size: 13px; font-weight: 700; }
+.plan-mine-week li.is-today { box-shadow: inset 0 0 0 2px var(--coral); }
 
 /* ── 크기별 ── */
 /* 보통 PC(1100~1439): 칸이 좁아 날짜는 일만, 훈련 이름은 두 줄까지 */
@@ -322,8 +355,6 @@
   .plan-gcards { grid-template-columns: minmax(0, 1fr); }
   .plan-race-weeks li { grid-template-columns: 52px minmax(0, 1fr) 48px; }
   .plan-rw-key { grid-column: 1 / -1; }
-  .plan-empty { grid-template-columns: minmax(0, 1fr); }
-  .plan-quick { grid-template-columns: minmax(0, 1fr); }
 }
 @media (min-width: 430px) and (max-width: 767px) { .plan-gcards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
