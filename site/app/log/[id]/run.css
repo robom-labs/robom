@@ -311,3 +311,5 @@
 @media (max-width: 767px) { .lgd-pager .ui-btn { min-height: 48px; } }
 
 /* [0-C 시험 PR · 합치지 않음] 바뀐 화면만 검사하는지 시간 재기용 한 줄 */
+/* [0-C 시험 · 일부러 넣은 문제] 표 머리 글을 좁게 잘라 fitcheck clip 을 잡는지 본다 */
+.lgd-table thead th { max-width: 22px; overflow: hidden; text-overflow: ellipsis; }
