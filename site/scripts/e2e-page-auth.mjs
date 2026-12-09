@@ -245,25 +245,19 @@ try {
     await page.waitForURL(/\/today\/$/);
     // §4-17: 오늘 화면 위 띠 그대로(비 한 줄 · 답 문장 · 큰 점수 · 24시간 띠), 동네는 가입 때 고른 곳.
     await page.waitForFunction(() => window.localStorage.getItem("robom:region:v1") === "인천 제물포구");
-    await page.waitForSelector(".td-rain");
+    await page.waitForSelector(".td-nowrain");
     assert.doesNotMatch(await page.locator("main").innerText(), /같은 계정으로 로그인/, `${width}: 아직 못 하는 앱 로그인 할 일 없음`);
     assert.equal(await page.locator(".sh-preview").count(), 0, `${width}: 회원에게 미리 보기 띠 없음`);
-    assert.equal(await page.locator(".mb-check li[data-done]").count(), 0, `${width}: 플랜은 아직 없음(가입에 플랜 단계 없음)`);
-    await page.waitForFunction(() => document.querySelector(".mb-first h2")?.innerText.trim() === "첫 달리기 20분 걷뛰기");
+    // §57: 오늘은 오늘 할 일만 — "처음 할 일"·"앱에서 첫 달리기"·플랜 고르기 칸 없음, 플랜이 없으면 옷차림이 전체 폭.
+    await page.waitForSelector(".td-wear");
+    assert.doesNotMatch(await page.locator("main").innerText(), /처음 할 일|앱에서 첫 달리기|달리기 전 비 알림/, `${width}: 오늘에 처음 할 일·첫 달리기·비 알림 없음`);
+    assert.equal(await page.locator(".mb-first, .mb-picks, .mb-check").count(), 0, `${width}: 플랜 없는 회원은 오늘 할 일 칸·플랜 고르기 없음`);
+    assert.equal(await page.locator(".td-main[data-solo]").count(), 1, `${width}: 옷차림 전체 폭`);
     await page.waitForFunction(() => /^\d+$/.test(document.querySelector(".td-hero .sky-gin .num")?.textContent ?? ""));
     assert.equal(await page.locator(".td-hero .sky-band").count(), 1, `${width}: 24시간 띠`);
     assert.equal(await noOverflow(page), true, `${width}: 오늘 가로 넘침`);
     await shot(page, "today-first");
     await axe(page, `오늘 첫 방문 ${width}`);
-    // 원하는 사람만 플랜 고르기 → 이번 주가 보인다. 목표(건강·기록)에 맞춰 10K 가 먼저(§15-3).
-    assert.deepEqual(await page.locator(".mb-picks b").allInnerTexts(), ["10K 60분", "첫 5K", "하프"]);
-    await page.locator(".mb-picks button", { hasText: "첫 5K" }).click();
-    await page.waitForSelector(".mb-week");
-    assert.equal(await page.locator(".mb-check li[data-done]").count(), 1, `${width}: 첫 플랜 체크`);
-    assert.ok(await page.locator(".mb-week li[data-run]").count() >= 2, `${width}: 이번 주 달리는 날`);
-    await page.waitForFunction(() => /^\d+$/.test(document.querySelector(".td-hero .sky-gin .num")?.textContent ?? ""));
-    await shot(page, "today-first-plan");
-    await axe(page, `오늘 플랜 고른 뒤 ${width}`);
 
     // 다시 온 사람: / → /today/, /login/ → /today/ (그리기 전에 주소가 바뀌므로 goto 가 끊겨도 된다)
     await page.goto(`${baseUrl}/`).catch(() => {});
@@ -311,9 +305,8 @@ try {
   for (const [width, height] of [[1440, 1000], [1280, 800], [1920, 1080], [1024, 768], [768, 1024], [360, 800]]) {
     const { ctx, page } = await context({ width, height, mock: { signedIn: true, provider: "naver", nickname: "주말러너", regionLabel: "전남광주 순천시", state: { termsOk: true, profileOk: true } } });
     await go(page, "/today/");
-    await page.waitForSelector(".mb-first h2");
-    await page.waitForFunction(() => document.querySelector(".mb-first h2")?.innerText.trim() === "첫 달리기 20분 걷뛰기");
-    assert.equal(await page.locator(".mb-picks button").count(), 3, `${width}: 플랜 고르기 3개`);
+    await page.waitForSelector(".td-wear");
+    assert.equal(await page.locator(".mb-first, .mb-picks").count(), 0, `${width}: 플랜 없는 회원 오늘에 플랜 고르기 없음(§57)`);
     await page.waitForFunction(() => /^\d+$/.test(document.querySelector(".td-hero .sky-gin .num")?.textContent ?? ""));
     await shot(page, "today-first-noplan");
     await ctx.close();

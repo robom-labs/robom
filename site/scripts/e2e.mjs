@@ -474,6 +474,16 @@ try {
     assert.equal(await page.locator(".sky-band .rrow, .sky-band .prow, .sky-band .mrow").count(), 0, "오늘: 띠에 숫자 줄 없음");
     assert.doesNotMatch(await page.locator("main").innerText(), /받음/, "오늘: 받은 시각 표시 없음");
     assert.match(await page.locator("footer").last().innerText(), /날씨 자료: 기상청/, "오늘: 바닥글 날씨 출처");
+    // §57: 점수 카드 맨 위에 지금 비(또는 비 소식), "달리기 전 비 알림"·플랜 칸 없음, 옷차림 챙길 것은 내가 더 적을 수 있고 이 브라우저에 남는다.
+    await page.waitForSelector(".td-nowrain");
+    const todayText = await page.locator("main").innerText();
+    assert.doesNotMatch(todayText, /달리기 전 비 알림|처음 할 일|앱에서 첫 달리기/, "오늘: 뺀 칸 없음");
+    assert.equal(await page.locator(".td-plan, .td-phone, .td-links").count(), 0, "오늘: 플랜 칸·휴대폰 칸·바로가기 없음");
+    await page.locator("#td-carry-in").fill("이어폰");
+    await page.locator(".td-carry-add button").click();
+    await page.waitForFunction(() => [...document.querySelectorAll(".td-carry li[data-mine] b")].some((item) => item.textContent === "이어폰"));
+    await page.locator(".td-carry li[data-mine] input").check();
+    assert.match(await page.evaluate(() => localStorage.getItem("robom.carry.v1") ?? ""), /이어폰/, "오늘: 챙길 것 이 브라우저에 기억");
     assert.deepEqual(sent, [], "좌표를 서버로 보내지 않음");
     await context.close();
   }
@@ -494,7 +504,7 @@ try {
     await page.waitForFunction(() => document.querySelector(".td-fail")?.textContent?.includes("날씨를 못 불러왔어요"));
     assert.equal((await page.locator("body").innerText()).split("날씨를 못 불러왔어요").length - 1, 1, "오늘: 실패 안내 한 번");
     assert.equal(await page.locator(".td-hero .sky-gauge").count(), 0, "오늘: 점수 없이 게이지 숨김");
-    assert.equal(await page.locator(".td-rain").count(), 0, "오늘: 비 한 줄 대신 히어로 안내");
+    assert.equal(await page.locator(".td-nowrain").count(), 0, "오늘: 지금 비 줄 대신 점수 카드 안내");
     await open(page, "/races/");
     await page.waitForFunction(() => document.querySelector(".sh-wx .wx-place")?.textContent === "서울 마포구");
     assert.doesNotMatch(await page.locator(".sh-wx").innerText(), /못 불러왔어요/, "윗줄 칩은 실패 문장을 되풀이하지 않음");

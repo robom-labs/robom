@@ -5,14 +5,12 @@
 // - 로그인 + 가입 덜 마침: 빠진 단계로 보낸다.
 // - 로그인 + 가입 마침: 예시 자료(피리)를 숨기고 내 자료 또는 빈 상태·첫 방문 모습을 보여 준다. 예시 숫자는 회원에게 보이지 않는다.
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { IconArrowRight, IconCheck, IconLog, IconMe, IconMeet, IconPlan } from "@/components/icons";
+import { IconArrowRight, IconLog, IconMe, IconMeet, IconPlan } from "@/components/icons";
 import type { NavKey } from "@/components/shell/nav";
-import { AppLink } from "@/components/shell/OverlayButton";
 import { A } from "@/components/ui/A";
 import { Button, Card, Chip, EmptyState, PageHeader, buttonClass } from "@/components/ui";
-import { DEFAULT_ANSWERS, GOALS, WEEKDAYS, buildPreviewPlan, kstToday, normalizeAnswers, orderedPicks, planJson, type PlanPick } from "@/data/welcome-plan";
+import { DEFAULT_ANSWERS, WEEKDAYS, buildPreviewPlan, kstToday, normalizeAnswers, orderedPicks, planJson, type PlanPick } from "@/data/welcome-plan";
 import { getAuthBackend, saveFirstPlan, welcomeDraftKey, type MemberToday as MemberData } from "@/lib/auth";
-import { INSTALL_QR_SRC } from "@/lib/site";
 import { adoptRegion } from "@/lib/region-store";
 import { LiveMeetProvider, useLiveDb } from "@/components/meet/live";
 import { MemberGoals } from "./MemberGoals";
@@ -63,7 +61,8 @@ function kstIso() {
 }
 
 /** L2 "플랜 고르기 3개"(§39): 원하는 사람만. 서버에 저장된 질문 답(목표 순서·요일)으로 짠다(§15-3). 없으면 이 브라우저 초안. */
-function PlanPicker({ userId, quiz }: { userId: string | null; quiz: unknown }) {
+/** 플랜 고르기 3개(§39). 오늘 화면에서는 뺐다(§57) — 플랜 화면 "플랜 시작하기"가 쓸 수 있게 남겨 둔다. */
+export function PlanPicker({ userId, quiz }: { userId: string | null; quiz: unknown }) {
   const [busy, setBusy] = useState<PlanPick | null>(null);
   const [failed, setFailed] = useState(false);
   const answers = (() => {
@@ -96,94 +95,21 @@ function PlanPicker({ userId, quiz }: { userId: string | null; quiz: unknown }) 
   );
 }
 
-/** 오늘 첫 방문(§4-17 · 보드 PcTodayFirst). 위 띠(비 한 줄 · 답 문장 · 큰 점수 · 24시간 띠)는 오늘 화면 그대로(TodayScreen),
- *  왼쪽(L1 오늘 할 일 · L2 이번 주/플랜 고르기 · L3 첫 배지)과 오른쪽 아래(처음 할 일 · 휴대폰)만 여기서. 예시 숫자 없이 내 자료와 진짜 예보만. */
+/** 오늘(§57): 위 칸(답 문장 · 점수 카드)과 옷차림·날씨는 오늘 화면(TodayScreen) 그대로. 회원 플랜이 있으면 오른쪽 칸에 오늘(다음) 할 일 하나.
+ *  "처음 할 일"·플랜 고르기·휴대폰 칸은 뺐다(오늘 화면은 오늘 할 일만). 플랜 시작은 플랜 화면에서. */
 function memberTodaySlots(data: MemberData) {
   const sessions = sessionsOf(data);
-  // 가입 질문 답(§15-3): 목표 · 주 몇 번 · 요일을 첫 방문에 한 줄로(플랜 고르기 순서도 이 답으로 정해진다).
-  const quiz = data.state.quiz ? normalizeAnswers(data.state.quiz) : null;
-  const goals = quiz && quiz.goals.length ? [GOALS.filter((item) => quiz.goals.includes(item.key)).map((item) => item.title).join(" · "), quiz.days.length ? `주 ${quiz.days.length}회 ${quiz.days.map((day) => WEEKDAYS[day]).join("")}` : ""].filter(Boolean).join(" · ") : null;
   const today = kstIso();
   const next = sessions.find((item) => item.date >= today) ?? null;
   const isToday = next?.date === today;
-  const week = Array.from({ length: 7 }, (_, offset) => {
-    const date = new Date(Date.parse(`${today}T00:00:00Z`) + offset * 86_400_000).toISOString().slice(0, 10);
-    return { date, day: (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7, session: sessions.find((item) => item.date === date) ?? null };
-  });
-  // 앱 로그인은 앱이 나온 뒤에 할 수 있어 처음 할 일에서 뺐다(휴대폰 카드에 "앱 준비 중").
-  const checklist = [
-    { done: Boolean(data.plan), label: "첫 플랜 고르기", href: "#plan-pick" },
-    { done: false, label: "첫 달리기 기록", href: "/train/" },
-  ];
-  const left = (
-        <>
-          {goals && <p className="mb-goalline">내 목표 <b>{goals}</b><a href="/me/">바꾸기</a></p>}
-          <Card as="section" className="mb-first" aria-labelledby="mb-first-h">
-            {data.plan && next ? (
-              <>
-                <p className="mb-cap"><Chip tone="coral">{isToday ? "오늘" : `${WEEKDAYS[next.day]}요일`}</Chip>{data.plan.title} · 1주차</p>
-                <h2 id="mb-first-h">{next.title}</h2>
-                <p className="mb-detail"><b className="num">{next.minutes}</b>분 · {next.detail}</p>
-              </>
-            ) : (
-              <>
-                <p className="mb-cap"><Chip tone="coral">처음 할 일</Chip>{data.plan ? data.plan.title : "플랜 없이 시작"}</p>
-                <h2 id="mb-first-h">첫 달리기 20분 걷뛰기</h2>
-                <p className="mb-detail">걷기 5분 · 1분 뛰고 2분 걷기 × 3 · 걷기 6분 · 말할 수 있는 속도</p>
-              </>
-            )}
-            <div className="mb-actions">
-              <AppLink className={buttonClass({ variant: "secondary" })}>앱에서 {isToday || !data.plan ? "첫 달리기" : "달리기"}<IconArrowRight size={18} /></AppLink>
-              <small>타이머 · 목소리 코치는 휴대폰 앱 · 앱 준비 중</small>
-            </div>
-          </Card>
-          <Card as="section" aria-labelledby="mb-week-h">
-            {data.plan ? (
-              <>
-                <h2 className="ui-card-title" id="mb-week-h">이번 주 <small className="ui-meta">{data.plan.title}</small></h2>
-                <ol className="mb-week">
-                  {week.map((item) => (
-                    <li key={item.date} data-run={Boolean(item.session) || undefined} data-today={item.date === today || undefined}>
-                      <b>{WEEKDAYS[item.day]}</b><small>{Number(item.date.slice(8))}</small>
-                      <span>{item.session ? `${item.session.minutes}분` : "쉼"}</span>
-                    </li>
-                  ))}
-                </ol>
-              </>
-            ) : (
-              <>
-                <h2 className="ui-card-title" id="mb-week-h">플랜 고르기 <small className="ui-meta">원하면 하나만</small></h2>
-                <PlanPicker userId={data.userId} quiz={data.state.quiz} />
-              </>
-            )}
-          </Card>
-          <Card as="section" className="mb-badge" aria-labelledby="mb-badge-h">
-            <span className="mb-badge-ic" aria-hidden="true"><IconCheck size={18} strokeWidth={2.6} /></span>
-            <div><h2 className="ui-card-title" id="mb-badge-h">첫 달리기 배지</h2><p className="mb-detail">1km만 달려도 받음 · 레벨·기록은 첫 달리기 뒤</p></div>
-          </Card>
-        </>
-  );
-  const right = (
-        <>
-          <Card as="section" aria-labelledby="mb-check-h">
-            <h2 className="ui-card-title" id="mb-check-h">처음 할 일 <small className="ui-meta">{checklist.filter((item) => item.done).length}/{checklist.length}</small></h2>
-            <ul className="mb-check">
-              {checklist.map((item) => (
-                <li key={item.label} data-done={item.done || undefined}>
-                  <span className="mb-tick" aria-hidden="true">{item.done && <IconCheck size={13} strokeWidth={3} />}</span>
-                  {item.done ? <span>{item.label}<span className="sr-only"> · 했어요</span></span> : <a href={item.href}>{item.label}</a>}
-                </li>
-              ))}
-            </ul>
-          </Card>
-          <Card as="section" className="mb-phone" aria-labelledby="mb-phone-h">
-            {/* eslint-disable-next-line @next/next/no-img-element -- 빌드 때 만든 고정 크기 QR SVG */}
-            <img src={INSTALL_QR_SRC} alt="" width={72} height={72} />
-            <div><h2 className="ui-card-title" id="mb-phone-h">휴대폰 앱</h2><p className="mb-detail">같은 계정 · 앱 준비 중</p></div>
-          </Card>
-        </>
-  );
-  return { left, right };
+  const left = data.plan && next ? (
+    <Card as="section" className="mb-first" aria-labelledby="mb-first-h">
+      <p className="mb-cap"><Chip tone="coral">{isToday ? "오늘" : `${WEEKDAYS[next.day]}요일`}</Chip>{data.plan.title}</p>
+      <h2 id="mb-first-h">{next.title}</h2>
+      <p className="mb-detail"><b className="num">{next.minutes}</b>분 · {next.detail}</p>
+    </Card>
+  ) : null;
+  return { left, right: null };
 }
 
 function MemberEmpty({ page, data }: { page: NavKey; data: MemberData }) {
@@ -197,7 +123,7 @@ function MemberEmpty({ page, data }: { page: NavKey; data: MemberData }) {
               {data.plan.startOn.replaceAll("-", ".")} ~ {data.plan.endOn.replaceAll("-", ".")} · 주간 계획은 휴대폰 앱과 함께
             </EmptyState>
           ) : (
-            <EmptyState icon={<IconPlan size={28} />} title="아직 플랜이 없어요" action={<Button variant="primary" href="/today/#plan-pick">플랜 고르기</Button>}>첫 5K · 10K 60분 · 하프 중 하나</EmptyState>
+            <EmptyState icon={<IconPlan size={28} />} title="아직 플랜이 없어요" action={<Button variant="primary" href="/plan/new/">플랜 고르기</Button>}>첫 5K · 10K 60분 · 하프 중 하나</EmptyState>
           )}
         </Card>
       </>
