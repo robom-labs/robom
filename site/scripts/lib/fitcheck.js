@@ -46,7 +46,8 @@
     return null;
   }
   window.__fitcheck = function (root, opts) {
-    root = root || document.body; opts = opts || {};
+    // 쪽이 넘어가는 순간(예: 로그인 연결 중 → 약관)에는 body 가 잠깐 없다 → 문서 전체를 본다(검사를 건너뛰지 않음).
+    root = root || document.body || document.documentElement; opts = opts || {};
     const SHORT = opts.short || 14, out = [];
     const all = [...root.querySelectorAll('*')].filter(el => !['SCRIPT', 'STYLE', 'svg', 'path', 'TEMPLATE'].includes(el.tagName) && !el.closest('svg') && !el.closest('[data-fitcheck-skip]') && vis(el)); // data-fitcheck-skip: 네이버 지도처럼 남의 위젯 속(우리가 못 고침)
     const texts = [];
