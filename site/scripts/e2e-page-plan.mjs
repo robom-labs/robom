@@ -74,9 +74,9 @@ try {
     assert.match(await page.locator(".plan-cal tbody tr").nth(4).locator("td button").nth(4).innerText(), /인터벌/);
     // 건너뛰기 → 건너뜀, 다시 넣기.
     await page.locator('.plan-acts button:has-text("건너뛰기")').click();
-    assert.equal(await page.locator(".plan-go").innerText(), "건너뜀");
+    assert.equal(await page.locator(".plan-st").innerText(), "건너뜀");
     await page.locator('.plan-acts button:has-text("다시 넣기")').click();
-    assert.notEqual(await page.locator(".plan-go").innerText(), "건너뜀");
+    assert.notEqual(await page.locator(".plan-st").innerText(), "건너뜀");
     // 지난 날은 기록을 보여 준다(1주차 화요일 이지런).
     await page.locator(".plan-cal tbody tr").nth(0).locator("td button").nth(1).click();
     assert.equal(await page.locator(".plan-rec").isVisible(), true, `${width}: 지난 기록`);
