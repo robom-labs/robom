@@ -1,4 +1,5 @@
-// 이번 주말 대회(/races/weekend/). 주소는 하나, 안의 대회는 굽는 날(3시간마다) 기준 이번 주말 · 다음 주말.
+// 이번 주말 대회(/races/weekend/). 주소는 하나, 안의 대회는 굽는 날(사이트를 3시간마다 다시 구움) 기준 이번 주말 · 다음 주말.
+// 3시간마다 바뀌는 것은 "이번 주말"과 접수 상태 계산뿐 — 대회 정보를 3시간마다 다시 확인하는 것은 아니다(12/9 점검 "틀린 3시간마다").
 import type { Metadata } from "next";
 import { CollectionNav, RaceGrid } from "@/components/seo/RaceCollection";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -18,7 +19,7 @@ const span = (weekend: { sat: string; sun: string }) => `${formatDay(weekend.sat
 
 export const metadata: Metadata = pageMeta({
   title: `이번 주말 마라톤 대회 ${thisRaces.length}개 · ${span(thisWeekend)}`,
-  description: `이번 주말(${span(thisWeekend)}) 전국 달리기 대회 ${thisRaces.length}개와 다음 주말 ${nextRaces.length}개. 출발 장소·종목·접수 상태를 한눈에, 3시간마다 새로 맞추고 공식 사이트로 확인한 날짜만 담았어요.`,
+  description: `이번 주말(${span(thisWeekend)}) 전국 달리기 대회 ${thisRaces.length}개와 다음 주말 ${nextRaces.length}개. 출발 장소·종목·접수 상태를 한눈에. 접수 상태는 3시간마다 다시 계산하고, 대회 날짜는 공식 사이트에서 확인한 것만 담았어요.`,
   path: PATH,
 });
 

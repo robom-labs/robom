@@ -1,17 +1,17 @@
 /* 그린 하늘·게이지·24시간 띠(.sky-). 하늘 6가지는 .sky[data-sky] 로 색만 바꾼다(24판 PcToday 히어로 값). */
 .sky {
   --s0: #6ea9e4; --s1: #a8cff0; --s2: #f5e4d6; --far: #b9cde2; --mid: #97afcb; --win: 0; --rv1: #cfe2f3; --br: #7f97b6; --g1: #ece6d6;
-  --pl: #fff; --tx: #1d3047; --tx2: #3b4b61; --chip: rgba(255, 255, 255, .78); --chiptx: #1d3047; --trk: rgba(255, 255, 255, .55); --tk: rgba(29, 48, 71, .28);
-  --pn: rgba(255, 255, 255, .92); --pntx: #1d3047; --pnsub: #4f5e73; --pnline: rgba(29, 48, 71, .08); --bk: #1d3047; --cl: .75; --sun: 1; --hz: rgba(246, 236, 226, .55); --rbar: #3f72e6;
+  --pl: #fff; --tx: var(--navy); --tx2: #3b4b61; --chip: color-mix(in srgb, var(--card) 78%, transparent); --chiptx: var(--navy); --trk: color-mix(in srgb, var(--card) 55%, transparent); --tk: color-mix(in srgb, var(--navy) 28%, transparent);
+  --pn: color-mix(in srgb, var(--card) 92%, transparent); --pntx: var(--navy); --pnsub: #4f5e73; --pnline: color-mix(in srgb, var(--navy) 8%, transparent); --bk: var(--navy); --cl: .75; --sun: 1; --hz: rgba(246, 236, 226, .55); --rbar: #3f72e6;
   position: relative; isolation: isolate; overflow: hidden; color: var(--tx);
   background: linear-gradient(180deg, var(--s0) 0%, var(--s1) 42%, var(--s2) 64%);
 }
 .sky[data-sky="morn"] { --s0: #8db3e3; --s1: #f3c6ad; --s2: #ffe6cf; --far: #cdbcc6; --mid: #b29fb4; --rv1: #f6d5c2; --br: #9a7f95; --g1: #efe4d6; --cl: .6; }
-.sky[data-sky="cloud"] { --s0: #93a3b7; --s1: #c0cad6; --s2: #e3e7eb; --far: #aeb8c5; --mid: #97a3b3; --rv1: #d0d8e1; --br: #8995a6; --g1: #e7e7e2; --sun: .18; --cl: 1; --trk: rgba(255, 255, 255, .5); --hz: rgba(236, 239, 242, .55); }
+.sky[data-sky="cloud"] { --s0: #93a3b7; --s1: #c0cad6; --s2: #e3e7eb; --far: #aeb8c5; --mid: #97a3b3; --rv1: #d0d8e1; --br: #8995a6; --g1: #e7e7e2; --sun: .18; --cl: 1; --trk: color-mix(in srgb, var(--card) 50%, transparent); --hz: rgba(236, 239, 242, .55); }
 .sky[data-sky="rain"], .sky[data-sky="night"] { --rtx: #b9ceff; }
-.sky[data-sky="rain"] { --s0: #3e4d63; --s1: #61728a; --s2: #8e9bad; --far: #56657a; --mid: #45546a; --win: .5; --rv1: #5d6d84; --br: #7d8ca2; --g1: #56647a; --pl: #9fb0c8; --tx: #fff; --tx2: rgba(255, 255, 255, .9); --chip: rgba(14, 24, 42, .45); --chiptx: #fff; --trk: rgba(255, 255, 255, .2); --tk: rgba(255, 255, 255, .32); --pn: rgba(15, 26, 44, .78); --pntx: #fff; --pnsub: #c9d4e3; --pnline: rgba(255, 255, 255, .14); --bk: #fff; --sun: 0; --cl: .42; --hz: rgba(120, 136, 158, .5); --rbar: #8fb0ff; }
+.sky[data-sky="rain"] { --s0: #3e4d63; --s1: #61728a; --s2: #8e9bad; --far: #56657a; --mid: #45546a; --win: .5; --rv1: #5d6d84; --br: #7d8ca2; --g1: #56647a; --pl: var(--dark-sub); --tx: #fff; --tx2: color-mix(in srgb, var(--card) 90%, transparent); --chip: rgba(14, 24, 42, .45); --chiptx: #fff; --trk: color-mix(in srgb, var(--card) 20%, transparent); --tk: color-mix(in srgb, var(--card) 32%, transparent); --pn: rgba(15, 26, 44, .78); --pntx: #fff; --pnsub: #c9d4e3; --pnline: color-mix(in srgb, var(--card) 14%, transparent); --bk: #fff; --sun: 0; --cl: .42; --hz: rgba(120, 136, 158, .5); --rbar: #8fb0ff; }
 .sky[data-sky="snow"] { --s0: #a9b6c7; --s1: #cdd6e0; --s2: #eef1f4; --far: #bcc7d4; --mid: #a5b2c2; --rv1: #d8e0e9; --br: #93a1b3; --g1: #fbfcfd; --pl: #c9d4e0; --sun: .25; --cl: .8; --hz: rgba(236, 239, 242, .55); }
-.sky[data-sky="night"] { --s0: #0a1430; --s1: #172a52; --s2: #30426f; --far: #1e2d50; --mid: #15233f; --win: .95; --rv1: #1b2b4d; --br: #3f5583; --g1: #1a2743; --pl: #55678f; --tx: #fff; --tx2: rgba(255, 255, 255, .88); --chip: rgba(255, 255, 255, .14); --chiptx: #fff; --trk: rgba(255, 255, 255, .16); --tk: rgba(255, 255, 255, .3); --pn: rgba(13, 22, 42, .8); --pntx: #fff; --pnsub: #c9d4e3; --pnline: rgba(255, 255, 255, .14); --bk: #fff; --cl: .1; --hz: rgba(30, 46, 82, .55); --rbar: #8fb0ff; }
+.sky[data-sky="night"] { --s0: #0a1430; --s1: #172a52; --s2: #30426f; --far: #1e2d50; --mid: #15233f; --win: .95; --rv1: #1b2b4d; --br: #3f5583; --g1: #1a2743; --pl: #55678f; --tx: #fff; --tx2: color-mix(in srgb, var(--card) 88%, transparent); --chip: color-mix(in srgb, var(--card) 14%, transparent); --chiptx: #fff; --trk: color-mix(in srgb, var(--card) 16%, transparent); --tk: color-mix(in srgb, var(--card) 30%, transparent); --pn: rgba(13, 22, 42, .8); --pntx: #fff; --pnsub: #c9d4e3; --pnline: color-mix(in srgb, var(--card) 14%, transparent); --bk: #fff; --cl: .1; --hz: rgba(30, 46, 82, .55); --rbar: #8fb0ff; }
 .sky[data-sky="wait"] { --s0: #c9d3de; --s1: #dde3ea; --s2: #eef0f2; --far: #cfd7e0; --mid: #c2ccd7; --rv1: #dfe5eb; --br: #b5c0cc; --g1: #eceae4; --sun: 0; --cl: .5; }
 
 .sky-scene { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; } /* 해·구름이 히어로 밖으로 나가 스크롤 넓이를 늘리지 않게 */
@@ -19,7 +19,7 @@
 .sky[data-sky="morn"] .sky-sun { left: -70px; top: 150px; width: 280px; height: 280px; background: radial-gradient(closest-side, rgba(255, 246, 222, 1) 0 9%, rgba(255, 206, 150, .85) 13%, rgba(255, 170, 120, .35) 36%, rgba(255, 170, 120, 0) 70%); }
 .sky[data-sky="night"] .sky-sun { left: 32%; top: 30px; width: 130px; height: 130px; background: radial-gradient(closest-side, #f6f2dc 0 22%, rgba(246, 242, 220, .18) 25%, rgba(246, 242, 220, 0) 70%); animation: none; }
 @keyframes sky-glow { from { opacity: calc(var(--sun) * .85); } to { opacity: var(--sun); } }
-.sky-cl { position: absolute; border-radius: 50%; opacity: var(--cl); background: radial-gradient(closest-side, rgba(255, 255, 255, .95), rgba(255, 255, 255, 0)); animation: sky-drift 46s linear infinite alternate; }
+.sky-cl { position: absolute; border-radius: 50%; opacity: var(--cl); background: radial-gradient(closest-side, color-mix(in srgb, var(--card) 95%, transparent), color-mix(in srgb, var(--card) 0%, transparent)); animation: sky-drift 46s linear infinite alternate; }
 .sky-cl.c1 { left: 1%; top: 160px; width: 42%; height: 40px; }
 .sky-cl.c2 { left: 46%; top: 30px; width: 42%; height: 34px; animation-duration: 60s; }
 .sky-cl.c3 { left: 72%; top: 300px; width: 28%; height: 24px; opacity: calc(var(--cl) * .7); animation-duration: 52s; }
@@ -52,15 +52,15 @@
 @keyframes sky-fall-drops { from { translate: 0 0; } to { translate: 0 100%; } }
 .sky[data-rain="3"] { --s0: #2e3a50; --s1: #4a5770; }
 .sky[data-rain="1"] { --s0: #6c7a90; --s1: #8794a8; }
-.sky-stars { position: absolute; inset: 0 0 40% 0; background: radial-gradient(1.4px 1.4px at 12% 18%, #fff, transparent), radial-gradient(1px 1px at 28% 9%, rgba(255, 255, 255, .8), transparent), radial-gradient(1.6px 1.6px at 44% 24%, #fff, transparent), radial-gradient(1px 1px at 62% 12%, rgba(255, 255, 255, .7), transparent), radial-gradient(1.3px 1.3px at 78% 30%, #fff, transparent), radial-gradient(1px 1px at 90% 8%, rgba(255, 255, 255, .75), transparent), radial-gradient(1px 1px at 8% 42%, rgba(255, 255, 255, .6), transparent), radial-gradient(1.2px 1.2px at 70% 46%, rgba(255, 255, 255, .6), transparent); animation: sky-tw 4s ease-in-out infinite alternate; }
+.sky-stars { position: absolute; inset: 0 0 40% 0; background: radial-gradient(1.4px 1.4px at 12% 18%, #fff, transparent), radial-gradient(1px 1px at 28% 9%, color-mix(in srgb, var(--card) 80%, transparent), transparent), radial-gradient(1.6px 1.6px at 44% 24%, #fff, transparent), radial-gradient(1px 1px at 62% 12%, color-mix(in srgb, var(--card) 70%, transparent), transparent), radial-gradient(1.3px 1.3px at 78% 30%, #fff, transparent), radial-gradient(1px 1px at 90% 8%, color-mix(in srgb, var(--card) 75%, transparent), transparent), radial-gradient(1px 1px at 8% 42%, color-mix(in srgb, var(--card) 60%, transparent), transparent), radial-gradient(1.2px 1.2px at 70% 46%, color-mix(in srgb, var(--card) 60%, transparent), transparent); animation: sky-tw 4s ease-in-out infinite alternate; }
 @keyframes sky-tw { from { opacity: .65; } to { opacity: 1; } }
-.sky-flake { position: absolute; top: -8px; width: 5px; height: 5px; border-radius: 50%; background: #fff; opacity: .9; animation: sky-fall 8s linear infinite; }
+.sky-flake { position: absolute; top: -8px; width: 5px; height: 5px; border-radius: 50%; background: var(--card); opacity: .9; animation: sky-fall 8s linear infinite; }
 @keyframes sky-fall { from { transform: translate(0, -10px); } to { transform: translate(-30px, 320px); } }
 @media (prefers-reduced-motion: reduce) { .sky-sun, .sky-cl, .sky-stars, .sky-drops .fall, .sky-flake { animation: none; } }
 
 /* 작은 알약(지금 시각·하늘, 체감·기온) */
 .sky-chip { display: inline-flex; align-items: center; gap: 7px; min-height: 30px; padding: 0 12px 0 10px; border-radius: 999px; background: var(--chip); color: var(--chiptx); font-size: 13px; font-weight: 700; white-space: nowrap; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-.sky-chip i { width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 0 3px rgba(255, 255, 255, .35); }
+.sky-chip i { width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 0 3px color-mix(in srgb, var(--card) 35%, transparent); }
 .sky-chip s { width: 1px; height: 11px; background: currentColor; opacity: .3; }
 .sky-chip .num { font-size: 20px; line-height: 1; }
 
@@ -77,7 +77,7 @@
 .sky-gin .sc { display: flex; align-items: flex-end; gap: 3px; margin-top: 2px; }
 .sky-gin .n { font-size: clamp(64px, 30cqw, 104px); line-height: 1; letter-spacing: -.03em; color: var(--tx); }
 .sky-gin .sc b { font-size: 22px; font-weight: 900; margin-bottom: 5px; }
-.sky-grade { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 13px 0 11px; border-radius: 999px; font-size: 15px; font-weight: 900; white-space: nowrap; box-shadow: 0 2px 8px rgba(29, 48, 71, .1); }
+.sky-grade { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 13px 0 11px; border-radius: 999px; font-size: 15px; font-weight: 900; white-space: nowrap; box-shadow: 0 2px 8px color-mix(in srgb, var(--navy) 10%, transparent); }
 .sky-grade i { width: 7px; height: 7px; border-radius: 50%; }
 .sky-air { font-size: 13.5px; font-weight: 700; color: var(--tx2); letter-spacing: -.02em; text-align: center; }
 
@@ -100,11 +100,11 @@
 .sky-band .nw { position: absolute; top: 18px; height: 34px; width: 0; border-left: 2px solid var(--bk); z-index: 2; pointer-events: none; }
 .sky-axis { position: relative; height: 18px; margin-top: 5px; font-size: 12px; font-weight: 700; color: var(--pnsub); }
 .sky-axis > span { position: absolute; top: 0; white-space: nowrap; }
-.sky-axis .nwl { top: -1px; padding: 0 7px; border-radius: 999px; background: var(--bk); color: #fff; font-weight: 900; line-height: 18px; }
-.sky[data-sky="rain"] .sky-axis .nwl, .sky[data-sky="night"] .sky-axis .nwl { color: #13243a; }
+.sky-axis .nwl { top: -1px; padding: 0 7px; border-radius: 999px; background: var(--bk); color: var(--c-on-accent); font-weight: 900; line-height: 18px; }
+.sky[data-sky="rain"] .sky-axis .nwl, .sky[data-sky="night"] .sky-axis .nwl { color: var(--dark-1); }
 .sky-rleg { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; font-size: 12px; font-weight: 700; color: var(--pnsub); line-height: 1; }
 .sky-rleg b { font-weight: 900; color: var(--pntx); }
-.sky-rleg span { display: inline-flex; align-items: flex-end; gap: 4px; white-space: nowrap; }
+.sky-rleg span { display: inline-flex; align-items: flex-end; gap: 4px; }
 .sky-rleg i { display: block; width: 6px; border-radius: 1.5px 1.5px 0 0; background: var(--rbar); }
 @media (max-width: 767px) {
   .sky-axis .minor { display: none; }
