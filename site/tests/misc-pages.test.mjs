@@ -84,7 +84,8 @@ test("프리미엄: 사전 체험 문구·승인된 값·표·값 카드·환불
   // 코랄 채움: 머리줄 1 + 휴대폰 아래 고정 1(같은 행동 반복).
   assert.equal(primaries(html), 2);
   for (const word of FORBIDDEN) assert.ok(!html.includes(word), `premium: ${word}`);
-  assert.doesNotMatch(html, /D-\d/);
+  // D-day 글은 어디에도 없다. 빌드가 붙이는 파일 이름(/assets/hooks-D-4s122M.js 같은 내용 해시)은 글이 아니라서 그 주소만 빼고 본다.
+  assert.doesNotMatch(html.replace(/\/assets\/[\w.-]+\.(?:js|css|woff2|webp|png|svg)/g, "/assets/…"), /D-\d/);
 });
 
 test("고객센터: 찾기·분류·문의하기(메일 주소), 코랄 하나 · 위쪽 칩 줄 없음(§56)", async () => {
