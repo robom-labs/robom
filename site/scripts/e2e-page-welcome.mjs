@@ -74,8 +74,15 @@ async function context({ width = 1440, height = 1000, mock = null, init = null }
   });
   const page = await ctx.newPage();
   const errors = [];
+  // 콘솔 오류가 어느 이동 사이에 났는지 보이게: 주 화면의 이동 요청 · 넘어감 · 오류를 차례로 적는다(실패 글에 끝 20줄).
+  const timeline = [];
+  const pushError = errors.push.bind(errors);
+  Object.defineProperty(errors, "push", { enumerable: false, value: (...items) => { for (const item of items) timeline.push(`오류 ${String(item).split("\n")[0]}`); return pushError(...items); } });
+  page.on("request", (request) => { if (request.isNavigationRequest() && request.frame() === page.mainFrame()) timeline.push(`이동 요청 ${request.url().replace(baseUrl, "")}`); });
+  page.on("framenavigated", (frame) => { if (frame === page.mainFrame()) timeline.push(`넘어감 ${frame.url().replace(baseUrl, "")}`); });
+  page.timeline = () => timeline.slice(-20).join("\n");
   page.on("pageerror", (error) => errors.push(error.message));
-  page.on("console", (message) => { if (message.type() === "error") errors.push(`${message.text()}${message.location()?.url ? ` @ ${message.location().url}` : ""}`); });
+  page.on("console", (message) => { if (message.type() === "error") errors.push(`${message.text()}${message.location()?.url ? ` @ ${message.location().url}` : ""} (쪽 ${page.url().replace(baseUrl, "")})`); });
   page.on("response", (response) => { if (response.status() >= 400 && response.url().startsWith(baseUrl)) errors.push(`${response.status()} ${response.url().slice(baseUrl.length)}`); });
   page.on("request", (request) => { const url = request.url(); if (/^https?:/.test(url) && !url.startsWith(baseUrl) && !/open-meteo\.com/.test(url) && request.resourceType() !== "document") errors.push(`external request: ${url}`); });
   return { ctx, page, errors };
@@ -113,7 +120,7 @@ try {
     assert.match(await page.locator(".wc-hold").innerText(), /질문 4개/, `${width}: 준비 중 안내도 질문 4개`);
     await shot(page, "welcome-unconfigured");
     await axe(page, `가입 단계 잠김 ${width}`);
-    assert.deepEqual(errors, [], `${width}: 콘솔 오류`);
+    assert.deepEqual(errors, [], `${width}: 콘솔 오류\n${page.timeline()}`);
     await ctx.close();
   }
 
@@ -307,8 +314,21 @@ try {
       await page.waitForURL(/\/today\/$/);
     }
     // 다시 온 사람: / → /today/, /login/ → /today/
+    // "/" 는 머리의 작은 스크립트(SignedInRedirect)가 그리기 전에 바로 /today/ 로 넘기는 버려지는 문서다. 그 문서가 미리 받던
+    // 쪽 코드 조각은 넘어가며 끊기는데, WebKit 은 이미 실행을 시작한 시작 조각(index-*.js)의 import 가 끊기면 떠나는 문서에
+    // "Importing a module script failed." 를 남긴다(받기가 깨진 게 아님: 12/10 실험에서 그 조각들은 모두 "cancelled", 바로 뒤
+    // /today/ 에서는 같은 조각이 정상으로 받아짐). 그래서 이 확인 동안만 "/" 문서가 부른 /assets/ 조각은 /today/ 로 넘어간 뒤에
+    // 놓아준다 → 버려지는 문서의 모듈은 실행되지 않고, 콘솔 오류 검사는 그대로 다 본다(거르지 않음).
+    let holding = true;
+    const holdLeaving = async (route) => {
+      if (holding && route.request().frame().url() === `${baseUrl}/`) await page.waitForURL(/\/today\/$/, { timeout: 10_000 }).catch(() => {});
+      await route.fallback().catch(() => {});
+    };
+    await page.route(`${baseUrl}/assets/**`, holdLeaving);
     await page.goto(`${baseUrl}/`).catch(() => {});
     await page.waitForURL(/\/today\/$/);
+    holding = false;
+    await page.unroute(`${baseUrl}/assets/**`, holdLeaving);
     await page.goto(`${baseUrl}/login/`).catch(() => {});
     await page.waitForURL(/\/today\/$/);
     await go(page, "/log/");
@@ -322,7 +342,7 @@ try {
     await page.waitForURL(`${baseUrl}/`);
     await page.waitForSelector(".ld-top");
     assert.equal(await page.evaluate(() => localStorage.getItem("robom-auth")), null, `${width}: 세션 표시 지움`);
-    assert.deepEqual(errors, [], `${width}: 콘솔 오류`);
+    assert.deepEqual(errors, [], `${width}: 콘솔 오류\n${page.timeline()}`);
     flows += 1;
     await ctx.close();
   }
