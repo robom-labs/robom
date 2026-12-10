@@ -1,7 +1,7 @@
-/* §59 옷차림 그림 + 부위별 설명. 카드 폭 560px 미만: 그림(폭 64%, 두 장이면 꽉) 위 · 설명 아래. 이상: 나란히 같은 높이. 색·글자 크기는 토큰만. */
+/* §59 옷차림 그림 + 부위별 설명. 카드 폭 560px 미만: 그림(폭 68%, 두 장이면 꽉) 위 · 설명 아래. 이상: 나란히 같은 높이. 색·글자 크기는 토큰만. */
 .ol { container-type: inline-size; min-width: 0; }
 .ol-in { display: grid; gap: 16px; }
-.ol-pics { display: grid; grid-template-columns: minmax(0, 1fr); justify-self: center; width: min(64%, 300px); }
+.ol-pics { display: grid; grid-template-columns: minmax(0, 1fr); justify-self: center; width: min(68%, 300px); }
 .ol-in[data-pics="2"] .ol-pics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: min(100%, 460px); }
 .ol-pic { position: relative; margin: 0; border-radius: 18px; background: linear-gradient(180deg, var(--c-hover), var(--c-sunken)); overflow: hidden; }
 .ol-pic img { display: block; width: 100%; height: 100%; object-fit: contain; }
