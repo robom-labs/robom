@@ -262,7 +262,7 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
           {/* 3 계정 */}
           <Panel k="account" active={active} title="계정" head={<button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => openQr("앱에서 프로필 고치기", "내 정보 › 프로필 고치기")}>앱에서 고치기</button>}>
             <Group title="로그인">
-              <Row title="로그인 방법" sub={member ? "휴대폰 앱과 같은 계정" : "2024. 9. 7 가입"}><span className="st-val">{member ? provider : "카카오"}</span></Row>
+              <Row title="로그인 방법" sub={ex ? "2024. 9. 7 가입" : "휴대폰 앱과 같은 계정"}><span className="st-val">{ex ? "카카오" : member ? provider : ""}</span></Row>
               <Row title="회원 번호"><span className="st-val">앱에서 확인</span></Row>
             </Group>
             {/* 닉네임은 웹에서도 바꿈(§15-24): 중복 확인 · 30일에 한 번 */}
@@ -272,11 +272,11 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
             <Group title="프로필" aside={<InApp />}>
               <Row title="알림 받는 메일"><span className="st-val">카카오 계정 메일</span></Row>
               <Row title="내 동네"><span className="st-val">{member ? member.regionLabel ?? "선택 전" : ex?.region ?? ""}</span></Row>
-              <Row title="출생연도"><span className="st-val">{member ? "가입 때 입력 · 변경 불가" : "1994년"}</span></Row>
+              <Row title="출생연도"><span className="st-val">{ex ? "1994년" : "가입 때 입력 · 변경 불가"}</span></Row>
             </Group>
             <Group title="로그인한 기기">
               {ex && <Row title={`${ex.phone} · 로봄 앱`} sub="오늘 오전 8:12"><span className="ui-chip">앱</span></Row>}
-              <Row title="이 브라우저" sub={member ? "로그인됨" : "미리 보기 · 로그인 전"}><span className="ui-chip">지금 보는 중</span></Row>
+              <Row title="이 브라우저" sub={ex ? "미리 보기 · 로그인 전" : "로그인됨"}><span className="ui-chip">지금 보는 중</span></Row>
             </Group>
           </Panel>
 

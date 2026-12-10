@@ -68,19 +68,20 @@ async function contextFor({ seed, hint = false, slowAuth = 0, display } = {}) {
 }
 
 // 2) 회원 확인 중 → 회원
-{
+for (const path of ["/settings/", "/me/"]) {
+  // 쪽마다 새 브라우저(창구 조각이 캐시에서 바로 오면 "확인 중"이 없으니)
   const { context, page } = await contextFor({ seed: MEMBER, hint: true, slowAuth: 2500 });
-  for (const path of ["/settings/", "/me/"]) {
+  {
     await page.goto(`${baseUrl}${path}`, { waitUntil: "load" });
     await page.waitForTimeout(400);
     const early = await page.locator("main").innerText();
-    assert.doesNotMatch(early, PIRI, `${path} 확인 중: 예시 러너 글·숫자 없음`);
+    assert.equal(early.match(PIRI)?.[0] ?? null, null, `${path} 확인 중: 예시 러너 글·숫자 없음`);
     assert.ok(await page.locator('main [role="status"][aria-busy="true"]').count() >= 1, `${path} 확인 중: 뼈대`);
     await page.waitForFunction(() => !document.querySelector('main [role="status"][aria-busy="true"]'), null, { timeout: 15000 });
     const html = await page.locator("main").innerHTML();
-    assert.doesNotMatch(html, PIRI, `${path} 회원: 숨은 칸까지 예시 러너 숫자 없음`);
+    assert.equal(html.match(PIRI)?.[0] ?? null, null, `${path} 회원: 숨은 칸까지 예시 러너 숫자 없음`);
+    if (path === "/me/") assert.match(await page.locator("main").innerText(), /새벽러너/, "내 정보: 내 닉네임");
   }
-  assert.match(await page.locator("main").innerText(), /새벽러너/, "내 정보: 내 닉네임");
   await context.close();
 }
 
