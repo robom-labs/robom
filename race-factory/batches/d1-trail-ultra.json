@@ -1,0 +1,1660 @@
+{
+  "batch": "d1-trail-ultra",
+  "races": [
+    {
+      "id": "iljasan-trail-running",
+      "name": "제2회 가을철 산불조심 대통령 표창 기념 일자산 트레일러닝대회",
+      "year": 2026,
+      "date": "2026-12-13",
+      "start_time": "09:30",
+      "sido": "서울",
+      "city": "강동구",
+      "venue": "일자산 일대(강동구 동남로 660)",
+      "type": "트레일",
+      "distances": [
+        "트레일8K",
+        "트레일4K"
+      ],
+      "registration": {
+        "open": "2026-10-10T00:00:00+09:00",
+        "close": "2026-12-09T23:59:00+09:00"
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "(사)한국산악마라톤연맹 주최, 한국트레일러너연맹 주관",
+      "official_url": "http://www.koreatrail.net/home/main.php?link=csno&csno=20181203101612",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://www.koreatrail.net/home/main.php",
+          "checked": "2026-12-10",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "registration",
+            "organizer"
+          ]
+        },
+        {
+          "url": "http://www.koreatrail.net/home/main.php?link=docview&csno=20181203101612&doc=20240803133811_2890",
+          "checked": "2026-12-10",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "organizer"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "접수 마감(12/9). 접수 시각 미표기. 참가비는 공식 페이지 글로 안 보임. 키즈 트레일도 있음",
+      "prev_edition": null,
+      "course_notes": {
+        "트레일8K": "주최 측 코스 지도 발표 전, 출발·도착은 일자산 일대",
+        "트레일4K": "주최 측 코스 지도 발표 전, 출발·도착은 일자산 일대"
+      }
+    },
+    {
+      "id": "seoul-ultra-trail-17-summits",
+      "name": "제6회 UTMB INDEX 17산 90KM 산불조심 (서울 울트라 트레일 17 서밋)",
+      "year": 2027,
+      "date": "2027-04-17",
+      "start_time": "09:00",
+      "sido": "서울",
+      "city": "강남구",
+      "venue": "수서역 6번 출구 광장",
+      "type": "트레일",
+      "distances": [
+        "트레일90K",
+        "트레일38K"
+      ],
+      "registration": {
+        "open": "2026-03-17T00:00:00+09:00",
+        "close": "2027-02-28T23:59:00+09:00"
+      },
+      "fee": {
+        "트레일90K": 120000,
+        "트레일38K": 100000
+      },
+      "capacity": null,
+      "organizer": "(사)한국산악마라톤연맹",
+      "official_url": "http://www.koreatrail.net/home/main.php?link=csno&csno=0317084044",
+      "registration_url": "http://www.koreatrail.net/home/main.php?link=event&einc=eapp&opp=20260317091239&csno=0317084044",
+      "sources": [
+        {
+          "url": "http://www.koreatrail.net/home/main.php",
+          "checked": "2026-12-10",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "registration",
+            "organizer"
+          ]
+        },
+        {
+          "url": "http://www.koreatrail.net/home/main.php?link=event&page=listall&toyear=2027",
+          "checked": "2026-12-10",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "registration"
+          ]
+        },
+        {
+          "url": "http://www.koreatrail.net/home/main.php?link=docview&csno=0317084044&doc=20260317094832_3376",
+          "checked": "2026-12-10",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "fee",
+            "organizer"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "접수 마감: 일정표는 2027-02-28, 요강은 2027-03-20까지라 서로 다름(일정표 값 사용). 접수 시각 미표기. 정원은 요강에 약 500명/약 300명 두 가지라 비움. 도착은 검단산역 쪽",
+      "prev_edition": null,
+      "course_url": "http://www.koreatrail.net/home/main.php?link=docview&csno=0317084044&doc=20260317094832_4100",
+      "course_notes": {
+        "트레일90K": "주최 측 코스 설명 안내만 있음, 수서역에서 대모산·청계산·남한산성 지나 검단산까지",
+        "트레일38K": "주최 측 38K 코스 지도 발표 전, 출발은 수서역 6번 출구"
+      }
+    },
+    {
+      "id": "deogyusan-yukgu-jongju-trail",
+      "name": "덕유산 육구종주 Trail Running",
+      "year": 2027,
+      "date": "2027-05-02",
+      "start_time": "03:00",
+      "sido": "전북",
+      "city": "장수군",
+      "venue": "육십령휴게소(장수군 장계면 육십령로 1012)",
+      "type": "트레일",
+      "distances": [
+        "트레일33K"
+      ],
+      "registration": {
+        "open": "2026-01-01T00:00:00+09:00",
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "(사)한국산악마라톤연맹 주최, 덕유산 육-구 종주 트레일 주관",
+      "official_url": "http://www.koreatrail.net/home/main.php?link=csno&csno=20191202161310",
+      "registration_url": "http://www.koreatrail.net/home/main.php?link=event&einc=eapp&opp=20260126184956&csno=20191202161310",
+      "sources": [
+        {
+          "url": "http://www.koreatrail.net/home/main.php",
+          "checked": "2026-12-10",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "registration",
+            "organizer"
+          ]
+        },
+        {
+          "url": "http://www.koreatrail.net/home/main.php?link=event&page=listall&toyear=2027",
+          "checked": "2026-12-10",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances"
+          ]
+        },
+        {
+          "url": "http://www.koreatrail.net/home/main.php?link=docview&csno=20191202161310&doc=20240626538393_pc17",
+          "checked": "2026-12-10",
+          "fields": [
+            "city",
+            "venue"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "공식 일정표의 접수 마감이 2027-05-31로 대회일 뒤라 마감 비움. 접수 시각 미표기. 참가비 글로 안 보임. 육십령→무주 구천동 종주",
+      "prev_edition": null
+    },
+    {
+      "id": "jirisan-hwadae-jongju-spring",
+      "name": "제39회 지리산 화대종주 UTMB INDEX/ITRA 인증",
+      "year": 2027,
+      "date": "2027-05-16",
+      "start_time": "03:00",
+      "sido": "전남",
+      "city": "구례군",
+      "venue": "화엄사 주차장(03:00 출발), 성삼재(04:00), 중산리(06:00)",
+      "type": "트레일",
+      "distances": [
+        "트레일48K",
+        "트레일40K",
+        "트레일34K",
+        "트레일21K"
+      ],
+      "registration": {
+        "open": "2026-05-25T00:00:00+09:00",
+        "close": "2027-04-30T23:59:00+09:00"
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "(사)한국산악마라톤연맹 주최, 한국트레일러너연맹 주관",
+      "official_url": "http://www.koreatrail.net/home/main.php?link=csno&csno=20150930092416",
+      "registration_url": "http://www.koreatrail.net/home/main.php?link=event&einc=eapp&opp=20260512131700&csno=20150930092416",
+      "sources": [
+        {
+          "url": "http://www.koreatrail.net/home/main.php",
+          "checked": "2026-12-10",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "registration",
+            "organizer"
+          ]
+        },
+        {
+          "url": "http://www.koreatrail.net/home/main.php?link=event&page=listall&toyear=2027",
+          "checked": "2026-12-10",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "registration"
+          ]
+        },
+        {
+          "url": "http://www.koreatrail.net/home/main.php?link=docview&csno=20150930092416&doc=20240626636900_6007",
+          "checked": "2026-12-10",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "organizer"
+          ]
+        },
+        {
+          "url": "http://www.koreatrail.net/home/main.php?link=event&page=listall&toyear=2026",
+          "checked": "2026-12-10",
+          "fields": [
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "접수 시작: 일정표 2026-05-25, 요강 2026-08-01로 다름(일정표 값). 접수 시각 미표기. 참가비 글로 안 보임. 거리별 출발지 다름(성삼재·중산리)",
+      "prev_edition": {
+        "date": "2026-05-24",
+        "url": "http://www.koreatrail.net/home/main.php?link=event&page=listall&toyear=2026"
+      }
+    },
+    {
+      "id": "namhansanseong-1222-trail",
+      "name": "남한산성 1222계단 Trail Running",
+      "year": 2027,
+      "date": "2027-06-06",
+      "start_time": "09:00",
+      "sido": "서울",
+      "city": "송파구",
+      "venue": "마천역 1번 출구",
+      "type": "트레일",
+      "distances": [
+        "트레일15K",
+        "트레일8K"
+      ],
+      "registration": {
+        "open": "2026-06-01T00:00:00+09:00",
+        "close": "2027-04-30T23:59:00+09:00"
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "한국트레일러너연맹",
+      "official_url": "http://www.koreatrail.net/home/main.php?link=csno&csno=20220731195207",
+      "registration_url": "http://www.koreatrail.net/home/main.php?link=event&einc=eapp&opp=20260604093506&csno=20220731195207",
+      "sources": [
+        {
+          "url": "http://www.koreatrail.net/home/main.php",
+          "checked": "2026-12-10",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "registration",
+            "organizer"
+          ]
+        },
+        {
+          "url": "http://www.koreatrail.net/home/main.php?link=event&page=listall&toyear=2027",
+          "checked": "2026-12-10",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances"
+          ]
+        },
+        {
+          "url": "http://www.koreatrail.net/home/main.php?link=event&page=listall&toyear=2026",
+          "checked": "2026-12-10",
+          "fields": [
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "접수 시각 미표기. 참가비 글로 안 보임",
+      "prev_edition": {
+        "date": "2026-06-06",
+        "url": "http://www.koreatrail.net/home/main.php?link=event&page=listall&toyear=2026"
+      }
+    },
+    {
+      "id": "cheonggwang-jongju-trail",
+      "name": "제25회 청광종주·의왕대간 TRAILRUN",
+      "year": 2027,
+      "date": "2027-06-20",
+      "start_time": "08:00",
+      "sido": "서울",
+      "city": "서초구",
+      "venue": "청계산 양곡도매시장 간판 아래(양재동)",
+      "type": "트레일",
+      "distances": [
+        "트레일26K",
+        "트레일14K"
+      ],
+      "registration": {
+        "open": "2026-12-01T00:00:00+09:00",
+        "close": "2027-06-15T23:59:00+09:00"
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "(사)한국산악마라톤연맹",
+      "official_url": "http://www.koreatrail.net/home/main.php?link=csno&csno=20191016122754",
+      "registration_url": "http://www.koreatrail.net/home/main.php?link=event&einc=eapp&opp=20261205211215&csno=20191016122754",
+      "sources": [
+        {
+          "url": "http://www.koreatrail.net/home/main.php",
+          "checked": "2026-12-10",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "registration",
+            "organizer"
+          ]
+        },
+        {
+          "url": "http://www.koreatrail.net/home/main.php?link=event&page=listall&toyear=2027",
+          "checked": "2026-12-10",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances"
+          ]
+        },
+        {
+          "url": "http://www.koreatrail.net/home/main.php?link=event&page=listall&toyear=2026",
+          "checked": "2026-12-10",
+          "fields": [
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "접수 시각 미표기. 참가비 글로 안 보임. 청계산→광교산 종주",
+      "prev_edition": {
+        "date": "2026-09-06",
+        "url": "http://www.koreatrail.net/home/main.php?link=event&page=listall&toyear=2026"
+      }
+    },
+    {
+      "id": "inwangsan-bugaksan-trail",
+      "name": "제9회 UTMB INDEX·ITRA 안산·인왕산·북악산 트레일런",
+      "year": 2027,
+      "date": "2027-07-04",
+      "start_time": "08:00",
+      "sido": "서울",
+      "city": "서대문구",
+      "venue": "신촌 연세대 건너편 굴다리",
+      "type": "트레일",
+      "distances": [
+        "트레일11K"
+      ],
+      "registration": {
+        "open": "2026-07-01T00:00:00+09:00",
+        "close": "2027-06-15T23:59:00+09:00"
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "(사)한국산악마라톤연맹",
+      "official_url": "http://www.koreatrail.net/home/main.php?link=csno&csno=20220326200847",
+      "registration_url": "http://www.koreatrail.net/home/main.php?link=event&einc=eapp&opp=20260705170541&csno=20220326200847",
+      "sources": [
+        {
+          "url": "http://www.koreatrail.net/home/main.php",
+          "checked": "2026-12-10",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "registration",
+            "organizer"
+          ]
+        },
+        {
+          "url": "http://www.koreatrail.net/home/main.php?link=event&page=listall&toyear=2027",
+          "checked": "2026-12-10",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances"
+          ]
+        },
+        {
+          "url": "http://www.koreatrail.net/home/main.php?link=event&page=listall&toyear=2026",
+          "checked": "2026-12-10",
+          "fields": [
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "접수 시각 미표기. 참가비 글로 안 보임. 종목 11km 두 부문",
+      "prev_edition": {
+        "date": "2026-07-05",
+        "url": "http://www.koreatrail.net/home/main.php?link=event&page=listall&toyear=2026"
+      }
+    },
+    {
+      "id": "baengnyeonsan-ansan-trail-race",
+      "name": "자연공원 백련산·안산 트레일레이스",
+      "year": 2027,
+      "date": "2027-07-18",
+      "start_time": "09:00",
+      "sido": "서울",
+      "city": "은평구",
+      "venue": "불광역 2번 출구 장미공원",
+      "type": "트레일",
+      "distances": [
+        "트레일15K"
+      ],
+      "registration": {
+        "open": "2026-11-01T00:00:00+09:00",
+        "close": "2027-07-18T23:59:00+09:00"
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "(사)한국산악마라톤연맹",
+      "official_url": "http://www.koreatrail.net/home/main.php?link=csno&csno=20191217191803",
+      "registration_url": "http://www.koreatrail.net/home/main.php?link=event&einc=eapp&opp=20260119133055&csno=20191217191803",
+      "sources": [
+        {
+          "url": "http://www.koreatrail.net/home/main.php",
+          "checked": "2026-12-10",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "registration",
+            "organizer"
+          ]
+        },
+        {
+          "url": "http://www.koreatrail.net/home/main.php?link=event&page=listall&toyear=2027",
+          "checked": "2026-12-10",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "접수 마감이 대회 당일로 표기. 접수 시각 미표기. 참가비 글로 안 보임. 지난 대회 날짜 공식 목록에 없음",
+      "prev_edition": null
+    },
+    {
+      "id": "cheonggye-inneungsan-trail",
+      "name": "제8회 청계·범바위·인릉산 트레일런",
+      "year": 2027,
+      "date": "2027-07-25",
+      "start_time": "08:00",
+      "sido": "서울",
+      "city": "서초구",
+      "venue": "양재동 양곡도매시장 입구(2차 집결 청계산 옛골)",
+      "type": "트레일",
+      "distances": [
+        "트레일21K",
+        "트레일8K"
+      ],
+      "registration": {
+        "open": "2026-06-20T00:00:00+09:00",
+        "close": "2027-05-31T23:59:00+09:00"
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "한국트레일러너연맹",
+      "official_url": "http://www.koreatrail.net/home/main.php?link=csno&csno=20190812093657",
+      "registration_url": "http://www.koreatrail.net/home/main.php?link=event&einc=eapp&opp=20260719163453&csno=20190812093657",
+      "sources": [
+        {
+          "url": "http://www.koreatrail.net/home/main.php",
+          "checked": "2026-12-10",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "registration",
+            "organizer"
+          ]
+        },
+        {
+          "url": "http://www.koreatrail.net/home/main.php?link=event&page=listall&toyear=2027",
+          "checked": "2026-12-10",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances"
+          ]
+        },
+        {
+          "url": "http://www.koreatrail.net/home/main.php?link=event&page=listall&toyear=2026",
+          "checked": "2026-12-10",
+          "fields": [
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "접수 시각 미표기. 참가비 글로 안 보임",
+      "prev_edition": {
+        "date": "2026-07-19",
+        "url": "http://www.koreatrail.net/home/main.php?link=event&page=listall&toyear=2026"
+      }
+    },
+    {
+      "id": "jirisan-jongju-kimwangi-cup",
+      "name": "제40회 김완기배 지리산 화대종주 UTMB INDEX/ITRA",
+      "year": 2027,
+      "date": "2027-08-15",
+      "start_time": "03:00",
+      "sido": "전남",
+      "city": "구례군",
+      "venue": "화엄사 주차장(03:00), 성삼재(04:00), 중산리(06:00)",
+      "type": "트레일",
+      "distances": [
+        "트레일48K",
+        "트레일40K",
+        "트레일34K",
+        "트레일21K"
+      ],
+      "registration": {
+        "open": "2026-08-16T00:00:00+09:00",
+        "close": "2027-07-31T23:59:00+09:00"
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "한국트레일러너연맹",
+      "official_url": "http://www.koreatrail.net/home/main.php?link=csno&csno=20191209143330",
+      "registration_url": "http://www.koreatrail.net/home/main.php?link=event&einc=eapp&opp=20260805124231&csno=20191209143330",
+      "sources": [
+        {
+          "url": "http://www.koreatrail.net/home/main.php",
+          "checked": "2026-12-10",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "registration",
+            "organizer"
+          ]
+        },
+        {
+          "url": "http://www.koreatrail.net/home/main.php?link=event&page=listall&toyear=2027",
+          "checked": "2026-12-10",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances"
+          ]
+        },
+        {
+          "url": "http://www.koreatrail.net/home/main.php?link=event&page=listall&toyear=2026",
+          "checked": "2026-12-10",
+          "fields": [
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "접수 시각 미표기. 참가비 글로 안 보임. 거리별 출발지 다름",
+      "prev_edition": {
+        "date": "2026-08-15",
+        "url": "http://www.koreatrail.net/home/main.php?link=event&page=listall&toyear=2026"
+      }
+    },
+    {
+      "id": "bukdosasubul-ultra-trail",
+      "name": "제25회 북·도·사·수·불 트레일워커 (불수사도북 울트라트레일)",
+      "year": 2027,
+      "date": "2027-09-05",
+      "start_time": "03:00",
+      "sido": "서울",
+      "city": "은평구",
+      "venue": "불광역 2번 출구 장미공원(녹번동)",
+      "type": "트레일",
+      "distances": [
+        "트레일42K"
+      ],
+      "registration": {
+        "open": "2026-04-20T00:00:00+09:00",
+        "close": "2027-08-25T23:59:00+09:00"
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "(사)한국산악마라톤연맹, 한국트레일러너연맹",
+      "official_url": "http://www.koreatrail.net/home/main.php?link=csno&csno=20170613133750",
+      "registration_url": "http://www.koreatrail.net/home/main.php?link=event&einc=eapp&opp=20260421100057&csno=20170613133750",
+      "sources": [
+        {
+          "url": "http://www.koreatrail.net/home/main.php",
+          "checked": "2026-12-10",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "registration",
+            "organizer"
+          ]
+        },
+        {
+          "url": "http://www.koreatrail.net/home/main.php?link=event&page=listall&toyear=2027",
+          "checked": "2026-12-10",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances"
+          ]
+        },
+        {
+          "url": "http://www.koreatrail.net/home/main.php?link=docview&csno=20170613133750&doc=20241128160206_4939",
+          "checked": "2026-12-10",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances"
+          ]
+        },
+        {
+          "url": "http://www.koreatrail.net/home/main.php?link=event&page=listall&toyear=2026",
+          "checked": "2026-12-10",
+          "fields": [
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "요강에 참가비 8만원·선착순 500명이 있으나 예전 요강 글과 섞여 있어 비움. 접수 마감: 일정표 8/25, 요강 8/15. 접수 시각 미표기. 북한산·도봉산·사패산·수락산·불암산 종주(2026은 반대 방향)",
+      "prev_edition": {
+        "date": "2026-05-03",
+        "url": "http://www.koreatrail.net/home/main.php?link=event&page=listall&toyear=2026"
+      }
+    },
+    {
+      "id": "seoraksan-gongryong-ultra-trail",
+      "name": "설악 공룡능선 울트라트레일 (UTMB INDEX·ITRA)",
+      "year": 2027,
+      "date": "2027-09-26",
+      "start_time": "03:00",
+      "sido": "강원",
+      "city": "양양군",
+      "venue": "한계령휴게소",
+      "type": "트레일",
+      "distances": [
+        "트레일27K",
+        "트레일22K"
+      ],
+      "registration": {
+        "open": "2026-09-10T00:00:00+09:00",
+        "close": "2027-08-15T23:59:00+09:00"
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "한국트레일러너연맹",
+      "official_url": "http://www.koreatrail.net/home/main.php?link=csno&csno=20191227110239",
+      "registration_url": "http://www.koreatrail.net/home/main.php?link=event&einc=eapp&opp=20260914224956&csno=20191227110239",
+      "sources": [
+        {
+          "url": "http://www.koreatrail.net/home/main.php",
+          "checked": "2026-12-10",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "registration",
+            "organizer"
+          ]
+        },
+        {
+          "url": "http://www.koreatrail.net/home/main.php?link=event&page=listall&toyear=2027",
+          "checked": "2026-12-10",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances"
+          ]
+        },
+        {
+          "url": "http://www.koreatrail.net/home/main.php?link=event&page=listall&toyear=2026",
+          "checked": "2026-12-10",
+          "fields": [
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "공식 일정표에 대회 이름이 'UTMB INDEX,ITRA등록'으로만 나옴. 요강은 2026년판(27km 12만원·22km 6만원)이라 참가비 비움. 접수 시각 미표기. 휴게소 주차 불가",
+      "prev_edition": {
+        "date": "2026-09-13",
+        "url": "http://www.koreatrail.net/home/main.php?link=event&page=listall&toyear=2026"
+      }
+    },
+    {
+      "id": "seoul-daemosan-guryongsan-trail",
+      "name": "산불조심 대모산·구룡산 국수봉 트레일런",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "서울",
+      "city": "강남구",
+      "venue": null,
+      "type": "트레일",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "(사)한국산악마라톤연맹",
+      "official_url": "http://www.koreatrail.net/home/main.php?link=csno&csno=20200702232740",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://www.koreatrail.net/home/main.php?link=csno&csno=20200702232740",
+          "checked": "2026-12-10",
+          "fields": [
+            "prev_edition"
+          ]
+        },
+        {
+          "url": "http://www.koreatrail.net/home/main.php?link=event&page=listall&toyear=2026",
+          "checked": "2026-12-10",
+          "fields": [
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "2027 대회 일정 아직 없음. 2026은 11/15 대회",
+      "prev_edition": {
+        "date": "2026-11-15",
+        "url": "http://www.koreatrail.net/home/main.php?link=event&page=listall&toyear=2026"
+      }
+    },
+    {
+      "id": "seoul-bongsan-aengbongsan-trail",
+      "name": "서울 봉산·앵봉산 트레일러닝",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "서울",
+      "city": "은평구",
+      "venue": null,
+      "type": "트레일",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "(사)한국산악마라톤연맹",
+      "official_url": "http://www.koreatrail.net/home/main.php?link=csno&csno=20210923204155",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://www.koreatrail.net/home/main.php?link=csno&csno=20210923204155",
+          "checked": "2026-12-10",
+          "fields": [
+            "prev_edition"
+          ]
+        },
+        {
+          "url": "http://www.koreatrail.net/home/main.php?link=event&page=listall&toyear=2026",
+          "checked": "2026-12-10",
+          "fields": [
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "2027 대회 일정 아직 없음. 2026 제25회는 10/3, 2025도 10/3",
+      "prev_edition": {
+        "date": "2026-10-03",
+        "url": "http://www.koreatrail.net/home/main.php?link=event&page=listall&toyear=2026"
+      }
+    },
+    {
+      "id": "faab-hangang-bridge-run",
+      "name": "FAAB 한강브릿지런 (한강 다리 울트라)",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "경기",
+      "city": "구리시",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "FAAB 주최, 명품트레일런 주관",
+      "official_url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=333",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=333",
+          "checked": "2026-12-10",
+          "fields": [
+            "organizer",
+            "prev_edition"
+          ]
+        },
+        {
+          "url": "http://mtrailrun.kr/",
+          "checked": "2026-12-10",
+          "fields": [
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "2027 일정 아직 없음. 2026 제2회는 11/14 구리한강시민공원 출발 약 65km(1회는 6/6 60km). 한강 다리 22개 건너는 울트라",
+      "prev_edition": {
+        "date": "2026-11-14",
+        "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=333"
+      }
+    },
+    {
+      "id": "mungyeong-saejae-trail-run",
+      "name": "문경새재트레일런 (명품트레일런)",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "경북",
+      "city": "문경시",
+      "venue": null,
+      "type": "트레일",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "명품트레일런",
+      "official_url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=330",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=330",
+          "checked": "2026-12-10",
+          "fields": [
+            "organizer",
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "2027 일정 아직 없음. 2026은 9/6 문경새재도립공원 제1주차장, 13km, 선착순 50명",
+      "prev_edition": {
+        "date": "2026-09-06",
+        "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=330"
+      }
+    },
+    {
+      "id": "pohang-homi-peninsula-trail",
+      "name": "포항 호미반도트레일 (명품트레일런)",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "경북",
+      "city": "포항시",
+      "venue": null,
+      "type": "트레일",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "명품트레일런",
+      "official_url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=325",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=325",
+          "checked": "2026-12-10",
+          "fields": [
+            "organizer",
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "2027 일정 아직 없음. 2026은 8/30 동해면 도구해수욕장 주차장, 15km·10km, 선착순 50명",
+      "prev_edition": {
+        "date": "2026-08-30",
+        "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=325"
+      }
+    },
+    {
+      "id": "ulsan-yeompo-daewang-trail",
+      "name": "울산 염포대왕트레일 (명품트레일런)",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "울산",
+      "city": "동구",
+      "venue": null,
+      "type": "트레일",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "명품트레일런",
+      "official_url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=326",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=326",
+          "checked": "2026-12-10",
+          "fields": [
+            "organizer",
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "2027 일정 아직 없음. 2026은 7/19 명덕호수공원 출발·일산해수욕장 도착, 16km, 선착순 50명",
+      "prev_edition": {
+        "date": "2026-07-19",
+        "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=326"
+      }
+    },
+    {
+      "id": "asan-yisunsin-trail-run",
+      "name": "2027 제3회 아산 이순신트레일런",
+      "year": 2027,
+      "date": "2027-09-26",
+      "start_time": "08:00",
+      "sido": "충남",
+      "city": "아산시",
+      "venue": null,
+      "type": "트레일",
+      "distances": [
+        "트레일60K",
+        "트레일46K",
+        "트레일30K"
+      ],
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "아산이순신트레일조직위원회, (사)대한울트라마라톤연맹 충남지맹",
+      "official_url": "http://isunshintrail.com/",
+      "registration_url": "http://isunshintrail.com/run/1100.asp?T=3&wgu=1",
+      "sources": [
+        {
+          "url": "http://isunshintrail.com/board/1020.asp?SFILENAME=9002&wno=117",
+          "checked": "2026-12-10",
+          "fields": [
+            "date",
+            "start_time",
+            "distances"
+          ]
+        },
+        {
+          "url": "http://isunshintrail.com/run/9000.asp?T=1",
+          "checked": "2026-12-10",
+          "fields": [
+            "organizer",
+            "prev_edition"
+          ]
+        },
+        {
+          "url": "http://isunshintrail.com/board/1020.asp?wno=57&SFILENAME=9001&spage=1&jpage=0&xx0=&xx1=",
+          "checked": "2026-12-10",
+          "fields": [
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "예정",
+      "verify": "사무국 글에 '예정일 2027.09.26 08:00 출발, 46·60km, 30km 신설'로 계획안 단계. 장소·참가비·접수 미발표(2026은 신정호 국민관광지, 60km 8만원·46km 6만원). 주최·주관은 2026 요강 기준",
+      "prev_edition": {
+        "date": "2026-10-03",
+        "url": "http://isunshintrail.com/run/9000.asp?T=1"
+      }
+    },
+    {
+      "id": "daejeon-hanbat-ultra-marathon",
+      "name": "대전 한밭 울트라마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "대전",
+      "city": "서구",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "대전광역시체육회 주최, 한밭울트라마라톤대회 조직위원회 주관",
+      "official_url": "http://dhultra.kr/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://dhultra.kr/run/9000.asp?T=1",
+          "checked": "2026-12-10",
+          "fields": [
+            "organizer",
+            "prev_edition"
+          ]
+        },
+        {
+          "url": "http://dhultra.kr/run/9005.asp?T=1",
+          "checked": "2026-12-10",
+          "fields": [
+            "city"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "2027 제20회 일정 아직 없음. 2026 제19회는 5/9 16:00 대전 엑스포 시민광장, 100km·50km. 주최는 2026 요강 기준. 구는 오시는길 페이지의 대회장 주소(대전시 서구 만년동, 엑스포 시민광장) 기준(2026 대회)",
+      "prev_edition": {
+        "date": "2026-05-09",
+        "url": "http://dhultra.kr/run/9000.asp?T=1"
+      }
+    },
+    {
+      "id": "gwangju-bitgoeul-ultra-marathon",
+      "name": "빛고을 울트라마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "광주",
+      "city": "서구",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "빛고을울트라조직위원회",
+      "official_url": "http://gj100k.org/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://gj100k.org/run/9000.asp?T=1",
+          "checked": "2026-12-10",
+          "fields": [
+            "city",
+            "organizer",
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "2027 제24회 일정 아직 없음. 2026 제23회는 6/13 17:00 광주광역시청 야외광장, 100km·50km",
+      "prev_edition": {
+        "date": "2026-06-13",
+        "url": "http://gj100k.org/run/9000.asp?T=1"
+      }
+    },
+    {
+      "id": "suncheonman-ultra-marathon",
+      "name": "순천만울트라마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "전남",
+      "city": "순천시",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "순천만울트라마라톤 조직위원회",
+      "official_url": "http://scultra100.net/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://scultra100.net/pages/about2.php",
+          "checked": "2026-12-10",
+          "fields": [
+            "city",
+            "organizer",
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "2027 제21회 일정 아직 없음. 2026 제20회는 9/5 17:00 순천 동천 천변공원, 102km 단일 종목. 주최 표기는 사이트 문의처(조직위원장) 기준",
+      "prev_edition": {
+        "date": "2026-09-05",
+        "url": "http://scultra100.net/pages/about2.php"
+      }
+    },
+    {
+      "id": "nakdonggang-200k-ultra-marathon",
+      "name": "물사랑 낙동강 200km 울트라마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "부산",
+      "city": "사하구",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "(사)대한울트라마라톤연맹 부산지맹 주최, 물사랑 낙동강 울트라마라톤대회 조직위원회 주관",
+      "official_url": "http://ndru200.co.kr/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://ndru200.co.kr/run/9000.asp?T=1",
+          "checked": "2026-12-10",
+          "fields": [
+            "organizer",
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "2027 일정 아직 없음(게시판에 문의글만). 2026은 6/5 21:00 을숙도 물문화회관 광장 출발, 200km·100km 무지원 서바이벌, 산길 포함",
+      "prev_edition": {
+        "date": "2026-06-05",
+        "url": "http://ndru200.co.kr/run/9000.asp?T=1"
+      }
+    },
+    {
+      "id": "seoul-hangang-ultra-marathon",
+      "name": "서울한강 울트라마라톤 대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "서울",
+      "city": "중랑구",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "서울한강 울트라마라톤 대회 조직위원회, 울트라마라톤100회클럽",
+      "official_url": "https://seoulhangang.kr/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://seoulhangang.kr/html/outline.html",
+          "checked": "2026-12-10",
+          "fields": [
+            "organizer",
+            "prev_edition",
+            "city"
+          ]
+        },
+        {
+          "url": "https://seoulhangang.kr/board/%EA%B3%B5%EC%A7%80%EC%82%AC%ED%95%AD/1/",
+          "checked": "2026-12-10",
+          "fields": [
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "2027 일정 아직 없음. 2026 제4회는 5/16에서 잠정 연기 후 요강상 11/28 17:00 출발(100km·50km)로 재개 공지(KUMF 목록은 아직 5/16). 장소는 2026에 변경 공지 있어 비움. 구는 2026 제4회(연기 후 11/28) 요강의 집결 장소(서울 중랑구 면목동 풋살장, 출발·골인) 기준",
+      "prev_edition": {
+        "date": "2026-11-28",
+        "url": "https://seoulhangang.kr/html/outline.html"
+      }
+    },
+    {
+      "id": "seoul-trail-run-surally",
+      "name": "2027 서울트레일런",
+      "year": 2027,
+      "date": "2027-04-17",
+      "start_time": null,
+      "sido": "서울",
+      "city": "중구",
+      "venue": "서울시청 별관 후문(덕수궁 옆)",
+      "type": "트레일",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "서울울트라랠리",
+      "official_url": "https://surally2406.webmaker21.kr/competition/list?ca_id=01",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://surally2406.webmaker21.kr/competition/list?ca_id=01",
+          "checked": "2026-12-10",
+          "fields": [
+            "date",
+            "venue"
+          ]
+        },
+        {
+          "url": "https://surally2406.webmaker21.kr/board/notice?viewMode=view&idx=205",
+          "checked": "2026-12-10",
+          "fields": [
+            "organizer",
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "공식 목록에 2027.04.17(토)·서울시청별관 후문만 나옴. 요강 '준비중'이라 종목·출발시각·참가비·접수 미발표. 2026 제3회는 10/10 37K·20K·11K",
+      "prev_edition": {
+        "date": "2026-10-10",
+        "url": "https://surally2406.webmaker21.kr/board/notice?viewMode=view&idx=205"
+      }
+    },
+    {
+      "id": "busan-50k-trail",
+      "name": "BUSAN 50K",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "부산",
+      "city": "사상구",
+      "venue": null,
+      "type": "트레일",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "비프라이드 주식회사",
+      "official_url": "https://www.busan-50k.com/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://www.busan-50k.com/40",
+          "checked": "2026-12-10",
+          "fields": [
+            "prev_edition"
+          ]
+        },
+        {
+          "url": "https://www.busan-50k.com/41",
+          "checked": "2026-12-10",
+          "fields": [
+            "city"
+          ]
+        },
+        {
+          "url": "https://www.busan-50k.com/39",
+          "checked": "2026-12-10",
+          "fields": [
+            "organizer"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "2027 일정 아직 없음. 2026은 '5월 8일, 9일(금, 토)' 신라대학교 대운동장 출발, 50K·37K·24K·12K. 지난 대회 날짜는 이틀 중 첫날로 적음",
+      "prev_edition": {
+        "date": "2026-05-08",
+        "url": "https://www.busan-50k.com/40"
+      }
+    },
+    {
+      "id": "ulleungdo-uiit-trail",
+      "name": "2027 UiiT 울릉도 국제 트레일러닝 대회",
+      "year": 2027,
+      "date": "2027-07-18",
+      "start_time": "07:00",
+      "sido": "경북",
+      "city": "울릉군",
+      "venue": "울릉군공설운동장(울릉도 해담길 일대)",
+      "type": "트레일",
+      "distances": [
+        "트레일40K",
+        "트레일16K"
+      ],
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": {
+        "트레일40K": 599000,
+        "트레일16K": 549000
+      },
+      "capacity": 300,
+      "organizer": "OSK아웃도어스포츠코리아",
+      "official_url": "https://www.osk.run/46",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://www.osk.run/46",
+          "checked": "2026-12-10",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "fee",
+            "capacity",
+            "organizer"
+          ]
+        },
+        {
+          "url": "https://www.osk.run/",
+          "checked": "2026-12-10",
+          "fields": [
+            "date",
+            "start_time"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "참가비에 숙박·셔틀 등 포함 패키지 금액(왕복 크루즈 별도). 'OSK 홈페이지 사전 등록'이라 접수 기간·신청 페이지 주소 글로 없음. 2026 대회 날짜 공식 글 못 찾음",
+      "prev_edition": null
+    },
+    {
+      "id": "cheongnamdae-ultra-marathon",
+      "name": "제23회 청남대 울트라 마라톤 대회",
+      "year": 2027,
+      "date": "2027-04-10",
+      "start_time": "15:00",
+      "sido": "충북",
+      "city": "청주시",
+      "venue": "청남대(청주시 상당구 문의면 청남대길 646)",
+      "type": "로드",
+      "distances": [
+        "100K"
+      ],
+      "registration": {
+        "open": "2027-01-01T00:00:00+09:00",
+        "close": "2027-02-28T12:59:00+09:00"
+      },
+      "fee": {
+        "100K": 100000
+      },
+      "capacity": 900,
+      "organizer": "청남대 울트라마라톤 조직위원회",
+      "official_url": "https://cndu.kr/page/cndu/guideline.php",
+      "registration_url": "https://cndu.kr/page/apply/index.php",
+      "sources": [
+        {
+          "url": "https://cndu.kr/page/cndu/guideline.php",
+          "checked": "2026-12-10",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "registration",
+            "fee",
+            "capacity",
+            "organizer"
+          ]
+        },
+        {
+          "url": "https://cndu.kr/",
+          "checked": "2026-12-10",
+          "fields": [
+            "capacity"
+          ]
+        },
+        {
+          "url": "http://kumf.kr/main/ra/race/list_A/list.php?idx1=race&idx2=1",
+          "checked": "2026-12-10",
+          "fields": [
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "접수 마감 시각이 공식 페이지에 '2027-02-28 12:59'로 표기(입금순 선착순 900명). 제한시간 16시간, 다음날 07:00까지",
+      "prev_edition": {
+        "date": "2026-04-11",
+        "url": "http://kumf.kr/main/ra/race/list_A/list.php?idx1=race&idx2=1"
+      },
+      "course_notes": {
+        "100K": "주최 측 코스 안내 페이지만 있음, 출발·도착은 청남대 안 대회장"
+      }
+    },
+    {
+      "id": "jeju-international-ultra-marathon",
+      "name": "제주 국제울트라마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "제주",
+      "city": null,
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "(사)대한울트라마라톤연맹",
+      "official_url": "http://kumf.kr/main/ra/race/list_K/view.php?idx1=race&idx2=0&rakind2=10",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://kumf.kr/main/ra/race/list_K/view.php?idx1=race&idx2=0&rakind2=10",
+          "checked": "2026-12-10",
+          "fields": [
+            "prev_edition"
+          ]
+        },
+        {
+          "url": "http://kumf.kr/main/ra/race/list_K/list.php?idx1=race&idx2=0",
+          "checked": "2026-12-10",
+          "fields": [
+            "organizer",
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "2027 일정 아직 없음. 2026 제25회는 11/7 06:00~11/8, 제주 일대(해안도로 일주)",
+      "prev_edition": {
+        "date": "2026-11-07",
+        "url": "http://kumf.kr/main/ra/race/list_K/view.php?idx1=race&idx2=0&rakind2=10"
+      }
+    },
+    {
+      "id": "hanbando-crossing-308k",
+      "name": "한반도 횡단 308km 울트라마라톤",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "인천",
+      "city": "강화군",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "(사)대한울트라마라톤연맹",
+      "official_url": "http://kumf.kr/main/ra/race/list_K/view.php?idx1=race&idx2=0&rakind2=4",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://kumf.kr/main/ra/race/list_K/view.php?idx1=race&idx2=0&rakind2=4",
+          "checked": "2026-12-10",
+          "fields": [
+            "city",
+            "prev_edition"
+          ]
+        },
+        {
+          "url": "http://kumf.kr/main/ra/race/list_K/list.php?idx1=race&idx2=0",
+          "checked": "2026-12-10",
+          "fields": [
+            "organizer",
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "2027 일정 아직 없음. 2026은 9/17 17:00 강화군 창후리선착장 출발~9/20 강릉 경포해변 도착 308km",
+      "prev_edition": {
+        "date": "2026-09-17",
+        "url": "http://kumf.kr/main/ra/race/list_K/view.php?idx1=race&idx2=0&rakind2=4"
+      }
+    },
+    {
+      "id": "oxfam-trailwalker-inje",
+      "name": "2027 옥스팜 트레일워커",
+      "year": 2027,
+      "date": "2027-05-22",
+      "start_time": "06:00",
+      "sido": "강원",
+      "city": "인제군",
+      "venue": "인제정중앙휴게소(인제읍 비봉로 48)",
+      "type": "트레일",
+      "distances": [
+        "트레일100K",
+        "트레일50K",
+        "트레일25K"
+      ],
+      "registration": {
+        "open": "2026-12-15T14:00:00+09:00",
+        "close": "2027-04-15T17:00:00+09:00"
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "재단법인 옥스팜코리아",
+      "official_url": "https://www.oxfamtrailwalker.or.kr/ko/news/notice/29189",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://www.oxfamtrailwalker.or.kr/ko/news/notice/29189",
+          "checked": "2026-12-10",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "registration",
+            "organizer"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "4인 1조 팀 걷기·달리기 기부 챌린지(제한 25K 12시간·50K 20시간·100K 38시간). 참가비는 팀당(25K 15만·50K 30만·100K 50만원)이라 1인 참가비 칸은 비움, 팀당 기부펀딩 50만원 이상 필수. 5/21 현장등록. 접수 얼리버드 12/15~1/31, 일반 2/1~4/15",
+      "prev_edition": null
+    },
+    {
+      "id": "ulju-trail-nine-peaks",
+      "name": "울주 트레일 나인피크 (UTNP)",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "울산",
+      "city": "울주군",
+      "venue": null,
+      "type": "트레일",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "(주)울산방송(UTNP 운영사무국)",
+      "official_url": "https://www.utnp.kr/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://www.utnp.kr/NOTICE/?q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&bmode=view&idx=175270328&t=board",
+          "checked": "2026-12-10",
+          "fields": [
+            "prev_edition"
+          ]
+        },
+        {
+          "url": "https://www.utnp.kr/uljutrailninepeaks",
+          "checked": "2026-12-10",
+          "fields": [
+            "organizer"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "2027 일정 아직 없음. 2026은 10/30(9PEAKS 출발)~11/1(1PEAK·키즈) 영남알프스 일대. 대회 안내는 그림 위주라 종목·거리 글로 못 읽음",
+      "prev_edition": {
+        "date": "2026-10-30",
+        "url": "https://www.utnp.kr/NOTICE/?q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&bmode=view&idx=175270328&t=board"
+      }
+    }
+  ],
+  "blocked": [
+    {
+      "host": "blackyaktrailrun.blackyak.com",
+      "why": "WAF 차단 (HTTP 999)"
+    }
+  ],
+  "unconfirmed_names": [
+    "천안삼거리 흥타령울트라마라톤 (chultra.kr은 http로 읽힘, 2026 제7회 10/10 대회 취소 공지, 2027 일정·마지막 개최일 글로 없음)",
+    "아산 신정호 울트라마라톤/트레일런100k (공식 도메인 만료로 다른 곳으로 넘어감, KUMF 목록에만 2026-04-18)",
+    "부산 비치울트라마라톤 (beachultra.kr 접속 불가, KUMF 목록에만 2026-03-07)",
+    "성지순례 울트라마라톤 222K (cprun222k.com 요강이 회원 전용·그림이라 주최·종목 글로 없음, 2026은 4/24~26)",
+    "대한민국종단 537/622km 울트라 (KUMF, 해마다 출발지가 달라 시도 못 정함, 2027 일정 없음)",
+    "홍천트레일런 (공식 도메인 접속 불가)",
+    "춘천 스카이레이스·운탄고도 스카이레이스·동해 스카이레이스 (goodrunner.co.kr 안내가 그림뿐, 날짜 글로 없음)",
+    "KOLON TRAIL RUN 횡성 (kolonsport.com 이벤트 페이지에 날짜 글 없음)",
+    "블랙야크 트레일런 제주 (blackyaktrailrun.blackyak.com 방화벽 차단)",
+    "서울 구석구석·무의도 구석구석 국제 트레일런 (서울신문·KENS, 공식 사이트 못 찾음)",
+    "SPINDLE TRAIL RUN 평창 (sqnc.global, 2026-06-21 첫 대회, 2027 안내 없음)",
+    "불닭 버닝 트레일런·금수산 트레일·내장산 트레일·고창 트레일런 (runnerking.com 안내가 그림뿐)",
+    "KOREA 50K 백야드 2027 (korea50k.com 안내가 그림뿐, 날짜 글로 없음)",
+    "울트라 서울 (서울울트라랠리 목록에 대회 없음)"
+  ]
+}
