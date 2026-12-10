@@ -1,7 +1,7 @@
 // 대회 코스 지도(MASTER_PLAN §15-23) 계산만 하는 곳: 자료 읽기, 종목 주소 이름(?course=), 기본 종목 고르기,
 // 선 위 km → 자리, 자리 → 가장 가까운 km, 반환점, 구간 목록. 화면·지도 없이 시험한다(tests/race-course.test.mjs).
 // 여기서는 "@/..." 를 쓰지 않는다(node 시험이 바로 읽게).
-import type { CourseSource, RaceCourse, RaceVenue, VenueNote } from "../data/race-detail-courses";
+import type { CourseDirection, CourseSource, RaceCourse, RaceVenue, VenueNote } from "../data/race-detail-courses";
 
 export type LatLng = readonly [number, number];
 type Line = readonly LatLng[];
@@ -47,7 +47,7 @@ const isPair = (value: unknown): value is [number, number] => Array.isArray(valu
 const str = (value: unknown) => (typeof value === "string" && value.trim() ? value.trim() : undefined);
 
 /**
- * 코스 자료(race-courses.json 모양: { "<대회 id>": [ { raceId, source, edition, checked, distanceLabel, distanceKm, summary, line, elevation?, water?, gpxUrl?, officialCourseUrl? } ] })
+ * 코스 자료(race-courses.json 모양: { "<대회 id>": [ { raceId, source, edition, checked, distanceLabel, distanceKm, summary, line, direction, turnarounds?, laps?, elevation?, water?, gpxUrl?, officialCourseUrl? } ] })
  * 를 읽어 대회마다 코스 목록으로. 모자란 항목(선 2점 미만, 모르는 출처, 거리 없음)은 버린다. 그 밖의 칸(waypoints·notes)은 읽지 않는다.
  */
 export function parseRaceCourses(raw: unknown): Record<string, RaceCourse[]> {
@@ -71,10 +71,19 @@ export function parseRaceCourses(raw: unknown): Record<string, RaceCourse[]> {
       seen.add(distanceLabel);
       const elevation = Array.isArray(entry.elevation) ? entry.elevation.filter(isPair).map((p) => [Number(p[0]), Number(p[1])] as const) : [];
       const water = Array.isArray(entry.water) ? entry.water.filter(isPoint).map((p) => [Number(p[0]), Number(p[1])] as const) : [];
+      // 방향: 공식 자료로 확인한 것만 known(모르면 unknown — 화살표를 그리지 않음). 반환점은 처음·끝이 아닌 선 위 점 번호만.
+      const direction: CourseDirection = entry.direction === "known" ? "known" : "unknown";
+      const turnarounds = Array.isArray(entry.turnarounds)
+        ? [...new Set(entry.turnarounds.filter((i): i is number => Number.isInteger(i) && i > 0 && i < line.length - 1))].sort((a, b) => a - b)
+        : [];
+      const laps = Number(entry.laps);
       const course: RaceCourse = {
         raceId, source, edition, checked, distanceLabel, distanceKm,
         summary: str(entry.summary) ?? "",
         line,
+        direction,
+        ...(turnarounds.length ? { turnarounds } : {}),
+        ...(Number.isInteger(laps) && laps >= 2 ? { laps } : {}),
         ...(elevation.length > 1 ? { elevation } : {}),
         ...(water.length ? { water } : {}),
         ...(str(entry.gpxUrl) ? { gpxUrl: str(entry.gpxUrl) } : {}),
