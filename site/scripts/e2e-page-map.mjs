@@ -184,13 +184,12 @@ try {
     await axe(page, "장소 지도 1440");
   });
 
-  // ── 첫 화면 장소 지도: 휠 양보(쪽 스크롤 + 안내), ⌘/Ctrl+휠 확대, 누른 뒤 휠 확대 ──
+  // ── 긴 쪽 안의 작은 지도(대회 상세 코스 지도, 그린 지도): 휠 양보(쪽 스크롤 + 안내), ⌘/Ctrl+휠 확대, 누른 뒤 휠 확대 ──
+  // (대개편 11a: 첫 화면 소개판 지도가 3초 판에서 빠져, 같은 "협조 휠" 지도가 있는 대회 상세 코스 지도에서 본다.)
   await withPage(1440, 900, async (page) => {
-    await open(page, "/");
-    const scope = ".ld-art--map";
-    // §47: 지도는 넘기는 소개판 5번에 있다 — 5번을 연 뒤 본다.
-    await page.locator(".ld-sl-tab").nth(4).click();
-    await page.locator(`.ld-sl-panel:not([hidden]) ${scope}`).waitFor();
+    await open(page, "/races/ahn-jung-geun-peace-marathon/");
+    const scope = ".rcx-map .rcm";
+    await page.locator(scope).waitFor();
     await page.locator(scope).scrollIntoViewIfNeeded();
     await page.waitForSelector(`${scope} .kmap[data-zoom]`);
     await page.evaluate(() => window.scrollBy(0, -200));
@@ -218,7 +217,7 @@ try {
     await page.mouse.wheel(0, -100);
     await zoomChanged(page, z1, scope);
     assert.equal(await page.evaluate(() => window.scrollY), y1, "누른 뒤 휠은 지도 확대");
-    await page.screenshot({ path: resolve(outputDir, "home-map-1440.png") });
+    await page.screenshot({ path: resolve(outputDir, "race-map-wheel-1440.png") });
   });
 
   // ── 코스 선(그린 지도): 고르면 선 · 출발(15~) · 1km(17~) · 지도 출처 줄 · 고른 장소 칸 "코스 4.5km · 한 바퀴" ──

@@ -70,7 +70,7 @@
     },
     "app/premium/premium.css": {
       "pxFont": 52,
-      "rawColor": 38,
+      "rawColor": 37,
       "smallTap": 1
     },
     "app/races/[slug]/race-detail.css": {
@@ -92,11 +92,6 @@
       "pxFont": 35,
       "rawColor": 15,
       "smallTap": 4
-    },
-    "app/support/support.css": {
-      "pxFont": 2,
-      "rawColor": 0,
-      "smallTap": 0
     },
     "app/today/today.css": {
       "pxFont": 107,
@@ -134,14 +129,14 @@
       "smallTap": 1
     },
     "components/landing/landing.css": {
-      "pxFont": 159,
-      "rawColor": 176,
-      "smallTap": 6
+      "pxFont": 0,
+      "rawColor": 0,
+      "smallTap": 0
     },
     "components/legal/legal.css": {
       "pxFont": 9,
       "rawColor": 7,
-      "smallTap": 1
+      "smallTap": 0
     },
     "components/map/map-ux.css": {
       "pxFont": 15,

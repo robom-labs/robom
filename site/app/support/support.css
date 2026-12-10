@@ -1,6 +1,0 @@
-/* 고객 지원(/support) 전용 */
-.sp-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-.sp-actions .ui-btn { min-height: 48px; }
-.sp-meta { margin-top: 14px; color: var(--sub); font-size: 13.5px; font-weight: 700; }
-.version-note { margin-top: 28px; color: var(--sub); font-size: 12.5px; font-weight: 700; }
-@media (max-width: 767px) { .sp-actions .ui-btn { width: 100%; } }

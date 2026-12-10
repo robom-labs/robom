@@ -291,7 +291,7 @@ try {
     await shot(page, "settings-account");
     await page.locator(".mb-account button", { hasText: "이 브라우저에서 로그아웃" }).click();
     await page.waitForURL(`${baseUrl}/`);
-    await page.waitForSelector(".ld-top");
+    await page.waitForSelector(".ld-score"); // 첫 화면(손님): 점수 카드
     assert.equal(await page.evaluate(() => localStorage.getItem("robom-auth")), null, `${width}: 세션 표시 지움`);
     assert.deepEqual(errors, [], `${width}: 콘솔 오류`);
     await ctx.close();

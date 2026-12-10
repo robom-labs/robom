@@ -106,64 +106,62 @@ try {
 
     // ── 첫 화면 ──
     await open(page, "/");
-    assert.equal(await page.locator("h1").innerText().then((text) => text.replace(/\s+/g, " ")), "달리는 모든 날의 러닝 코치, 로봄", `${width}: 첫 화면 제목`);
+    assert.equal(await page.locator("h1").innerText().then((text) => text.replace(/\s+/g, " ")), "달리기 전에 여는 로봄", `${width}: 첫 화면 제목`);
     assert.equal(await noOverflow(page), true, `${width}: 첫 화면 가로 스크롤`);
-    // §47 새 첫 화면: 윗줄은 로고만, 첫 화면 안에 로그인·가입 카드와 Play 버튼, 넘기는 소개판 1~5, 조금 내리면 안내 띠.
-    assert.equal(await page.locator(".pub-links, .pub-get, .pub-menu, .pub-login").count(), 0, `${width}: 첫 화면 윗줄은 로고만(메뉴·앱 받기 없음)`);
-    const storeButton = page.locator(".ld-get a.ld-get-play");
-    assert.equal(await storeButton.getAttribute("href"), "https://play.google.com/store/apps/details?id=kr.robom.runningbom", `${width}: 스토어 주소`);
-    const storeBox = await storeButton.boundingBox();
-    assert.ok(storeBox && storeBox.height >= 48, `${width}: 스토어 버튼 48px 이상`);
-    if (!phone) assert.ok(storeBox.y + storeBox.height <= height, `${width}: 스토어 버튼이 첫 화면 안`);
-    if (!phone) assert.equal(await page.locator(".ld-get-qr img").isVisible(), true, `${width}: QR 코드 보임`);
-    const startCard = page.locator(".ld-start .lgi-card");
-    assert.equal(await startCard.count(), 1, `${width}: 로그인·가입 카드`);
-    const startBox = await startCard.boundingBox();
-    assert.ok(startBox && startBox.y < height, `${width}: 로그인·가입 카드가 첫 화면에서 보임`);
-    assert.equal(await page.locator(".ld-start h2").count(), 1, `${width}: 카드 제목은 h2(제목 h1 하나)`);
+    // 대개편 11a 첫 화면 3초(시안 보드 Home): 앱 틀(손님도 같은 메뉴) · 점수 카드 + 코랄 버튼 하나 · 타일 4개 · 곧 접수 대회 3개 · 홈 화면에 두기 한 줄.
+    assert.equal(await page.locator(".pub-links, .pub-get, .pub-menu, .pub-login").count(), 0, `${width}: 옛 공개 머리 없음`);
+    assert.equal(await page.locator(phone ? ".sh-tabs" : ".sh-side").isVisible(), true, `${width}: 첫 화면에도 메뉴(${phone ? "아래 탭" : "왼쪽 메뉴"})`);
     assert.equal(await page.locator("h1").count(), 1, `${width}: h1 하나`);
-    assert.equal((await page.locator("main").innerText()).includes("둘러보기"), false, `${width}: 웹에서 둘러보기 없음`);
+    // 결정 2: 앱 받기(Play·QR)·로그인 카드는 내렸다. 로그인은 작은 글자 버튼 하나.
+    assert.equal(await page.locator('main a[href*="play.google.com"], main .ld-get, main .ld-start, main img[src*="/install/qr/"]').count(), 0, `${width}: 첫 화면에 앱 받기·로그인 카드 없음`);
+    assert.equal(await page.locator('main .ld-login[href="/login/"]').isVisible(), true, `${width}: 작은 로그인 버튼`);
     assert.doesNotMatch(await page.locator("body").innerText(), /새 앱 준비 중|애플워치|Apple Watch|새 로봄 앱은 언제/, `${width}: 출시 전 문구·애플워치 없음`);
-    // §47: 처음 온 사람(아직 "전국")에게도 빈 고르기 대신 바로 서울 점수. 기본값은 저장하지 않는다.
-    await page.waitForFunction(() => /^\d+$/.test(document.querySelector(".ld-score .sky-gin .num")?.textContent ?? ""));
+    // 점수 카드: 처음 온 사람(아직 "전국")에게도 빈 고르기 대신 바로 서울 점수. 기본값은 저장하지 않는다.
+    await page.waitForFunction(() => /^\d+$/.test(document.querySelector(".ld-score .ld-sc-num")?.textContent ?? ""));
     assert.equal(await page.locator(".ld-score").getAttribute("data-default"), "true", `${width}: 처음 온 사람은 기본 동네`);
     assert.equal(await page.locator(".ld-region select").inputValue(), "서울 마포구", `${width}: 기본 동네 서울 마포구`);
     assert.equal(await page.evaluate(() => localStorage.getItem("robom:region:v1")), null, `${width}: 기본 동네는 저장하지 않음`);
+    assert.match(await page.locator(".ld-score .ld-sc-best").innerText(), /가장 좋아요|쉬어 가도/, `${width}: 좋은 때 한 줄`);
+    // 코랄(주 버튼)은 첫 화면에 하나: [오늘 뛰어도 될까? 보기] → /today/, 첫 화면 안(스크롤 없이).
+    const go = page.locator("main .ds-btn--primary:visible, main .ui-btn--primary:visible");
+    assert.equal(await go.count(), 1, `${width}: 보이는 코랄 하나`);
+    assert.equal(await go.getAttribute("href"), "/today/", `${width}: 코랄 → 오늘`);
+    assert.match(await go.innerText(), /오늘 뛰어도 될까\? 보기/);
+    const goBox = await go.boundingBox();
+    assert.ok(goBox && goBox.height >= 56 && goBox.y + goBox.height <= height, `${width}: 코랄 버튼 56px · 첫 화면 안`);
     const quick = await page.locator(".ld-region option").allInnerTexts();
     for (const name of ["서울 마포구", "경기 수원시", "인천 연수구", "부산 해운대구"]) assert.ok(quick.includes(name), `${width}: 동네 고르기에 ${name}`);
     // 한 번에 바뀐다(첫 선택이 먹지 않던 문제).
     await page.locator(".ld-region select").selectOption("부산 해운대구");
     await page.waitForFunction(() => document.querySelector(".ld-score .ld-score-line")?.textContent?.includes("부산 해운대구"));
     assert.equal(await page.evaluate(() => localStorage.getItem("robom:region:v1")), "부산 해운대구", `${width}: 고른 동네는 저장`);
-    await page.waitForFunction(() => /^\d+$/.test(document.querySelector(".ld-score .sky-gin .num")?.textContent ?? ""));
-    assert.equal(await page.locator(".ld-score .sky-band .srow i").count(), 24, `${width}: 시간별 점수 칸 24개`);
-    assert.equal(await page.locator(".ld-score .sky-band .rrow, .ld-score .sky-band .prow, .ld-score .sky-band .mrow").count(), 0, `${width}: 소개 카드 띠는 숫자 줄 없이 간단히`);
-    assert.equal(await page.locator(".ld-score .sky-rain-runs").count(), 1, `${width}: 비 오는 때 한 줄`);
-    // 시험 브라우저는 위치를 허락하지 않는다 → 서울 그대로, "현재 위치로 보기" 버튼이 남는다(§47·§48).
+    await page.waitForFunction(() => /^\d+$/.test(document.querySelector(".ld-score .ld-sc-num")?.textContent ?? ""));
+    // 시험 브라우저는 위치를 허락하지 않는다 → 고른 동네 그대로, "현재 위치로 보기" 버튼이 남는다(누를 때만 묻기).
     await page.waitForFunction(() => document.querySelector(".ld-score .loc-chip .loc-on")?.textContent?.includes("현재 위치로 보기"));
-    // 넘기는 소개판: 번호 탭 5개 + 좌우 버튼, 한 번에 한 장.
-    const slideTabs = page.locator(".ld-sl-tab");
-    assert.equal(await slideTabs.count(), 5, `${width}: 소개판 번호 5개`);
-    assert.equal(await page.locator(".ld-sl-panel:not([hidden])").count(), 1, `${width}: 한 번에 한 장`);
-    for (const arrow of await page.locator(".ld-sl-arrow").all()) { const box = await arrow.boundingBox(); assert.ok(box && box.width >= 44 && box.height >= 44, `${width}: 넘기기 버튼 44px`); }
-    await page.getByRole("button", { name: "다음 소개" }).click();
-    assert.equal(await slideTabs.nth(1).getAttribute("aria-selected"), "true", `${width}: 다음 버튼으로 2번`);
-    await slideTabs.nth(1).focus();
-    await page.keyboard.press("End");
-    assert.equal(await slideTabs.nth(4).getAttribute("aria-selected"), "true", `${width}: 키보드 End 로 5번`);
-    await page.locator(".ld-sl-panel:not([hidden]) .ld-art--map").waitFor();
-    await page.keyboard.press("ArrowRight");
-    assert.equal(await slideTabs.nth(0).getAttribute("aria-selected"), "true", `${width}: 5번 다음은 1번`);
-    // 4번(대회 달력)도 키보드로(뒤의 focus 테두리 검사가 마우스 클릭 뒤 상태에 흔들리지 않게).
-    await page.keyboard.press("ArrowLeft");
-    await page.keyboard.press("ArrowLeft");
-    assert.equal(await slideTabs.nth(3).getAttribute("aria-selected"), "true", `${width}: 키보드 ← 로 4번`);
-    const calendar = page.locator(".ld-sl-panel:not([hidden]) .ld-cal-list a");
-    assert.equal(await calendar.count(), 3, `${width}: 대회 달력 3개`);
-    // 조금 내리면 안내 띠: 내 계정·고객센터·프리미엄·로그인 없이 보는 대회·코스 링크.
-    for (const href of ["/me/", "/help/", "/premium/", "/races/", "/places/"]) assert.ok(await page.locator(`.ld-guide a[href^="${href}"]`).count() >= 1, `${width}: 안내 띠 ${href}`);
+    // 큰 타일 4개(오늘·대회·러닝 코스·훈련), 누르는 곳 44px 이상, 타일 2개 이상은 첫 화면 안.
+    const tiles = page.locator(".ld-tiles a");
+    assert.deepEqual(await tiles.evaluateAll((nodes) => nodes.map((node) => node.getAttribute("href"))), ["/today/", "/races/", "/places/", "/plan/"], `${width}: 타일 4개`);
+    for (const box of await tiles.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().height))) assert.ok(box >= 44, `${width}: 타일 44px`);
+    const firstTile = await tiles.first().boundingBox();
+    assert.ok(firstTile && firstTile.y < height, `${width}: 타일이 첫 화면에서 보임(${firstTile?.y})`);
+    // 곧 접수하는 대회: 진짜 대회 상세로 가는 줄 1~3개(접수 날짜를 아는 대회만), 줄 높이 56.
+    const soon = page.locator(".ld-soon-list a");
+    const soonCount = await soon.count();
+    assert.ok(soonCount >= 1 && soonCount <= 3, `${width}: 곧 접수 대회 ${soonCount}개`);
+    for (const href of await soon.evaluateAll((nodes) => nodes.map((node) => node.getAttribute("href")))) assert.match(href, /^\/races\/[^/]+\/$/);
+    for (const box of await soon.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().height))) assert.ok(box >= 56, `${width}: 대회 줄 56px`);
+    // 홈 화면에 두기: 한 줄 + [방법 보기] 창(기기별 방법). 설치 창을 못 주는 브라우저에는 가짜 설치 버튼이 없다.
+    await page.locator(".ld-home button").click();
+    const homeSheet = page.locator("dialog[open].ds-sheet");
+    await homeSheet.waitFor();
+    assert.match(await homeSheet.innerText(), /아이폰 사파리[\s\S]*홈 화면에 추가/, `${width}: 홈 화면에 두는 법`);
+    assert.equal(await homeSheet.locator('button:has-text("홈 화면에 두기")').count(), 0, `${width}: 설치 창이 없으면 설치 버튼 없음`);
+    await page.keyboard.press("Escape");
+    await homeSheet.waitFor({ state: "detached" });
+    // 조금 내리면 검색 길: 대회·코스·도구 링크.
+    for (const href of ["/help/", "/races/", "/places/", "/tools/pace/"]) assert.ok(await page.locator(`.ld-guide a[href^="${href}"]`).count() >= 1, `${width}: 바로 보기 ${href}`);
     assert.equal(await page.locator(oldAppIds.flatMap((id) => [`a[href*="/get/${id}"]`, `a[href*="/privacy/${id}"]`]).join(", ")).count(), 0, `${width}: 첫 화면에 다른 앱 링크 없음`);
-    await storeButton.focus();
+    await go.focus();
     assert.notEqual(await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle), "none", `${width}: 키보드 focus`);
     if (width === 390 || width === 1440) await axe(page, `첫 화면 ${width}`);
     await shot(page, resolve(outputDir, `home-${width}x${height}.png`));
@@ -423,8 +421,10 @@ try {
     await page.locator("dialog.sh-palette input").waitFor({ state: "visible" });
     await page.keyboard.press("Escape");
     await open(page, "/");
-    assert.equal(await page.locator(".pub-menu").count(), 0, "첫 화면은 메뉴 없이 로고만(§47)");
-    assert.ok(await page.locator('.ld-guide a[href="/races/"], .pub-foot a[href="/races/"]').count() >= 1, "첫 화면에서 대회로 가는 길");
+    // 대개편 11a: 첫 화면도 앱 틀 — 손님도 같은 아래 탭(옛 공개 머리·로고만 윗줄 없음).
+    assert.equal(await page.locator(".pub-menu").count(), 0, "옛 공개 머리 없음");
+    assert.equal(await page.locator(".sh-tabs").isVisible(), true, "첫 화면에도 아래 탭");
+    assert.ok(await page.locator('.sh-tabs a[href="/races/"], .ld-tiles a[href="/races/"]').count() >= 2, "첫 화면에서 대회로 가는 길(아래 탭 + 타일)");
     await context.close();
   }
 

@@ -78,10 +78,7 @@ export function HelpCenter() {
           )}
           <Card className="hp-notfound">
             <div><b>답을 못 찾았나요?</b><p className="ui-meta">메일 문의 · 평일 2일 안 답변</p></div>
-            <div className="row">
-              <Button href="/refund/">환불 요청</Button>
-              <Button href="#ask">문의하기</Button>
-            </div>
+            <Button href="#ask">문의하기</Button>
           </Card>
         </section>
       </div>

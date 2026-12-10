@@ -58,7 +58,7 @@ const notFound = await render("/__not-found__");
 if (notFound.status !== 404) throw new Error(`404 쪽 렌더 실패: HTTP ${notFound.status}`);
 // 404 쪽은 검색에 올리지 않고, 제목도 "없는 쪽"으로 굽는다(프레임워크가 not-found 의 metadata 를 싣지 않아 여기서 맞춘다).
 const notFoundHtml = (await notFound.text())
-  .replace(/<title>[^<]*<\/title>/, "<title>찾는 쪽이 없어요 | 로봄</title>")
+  .replace(/<title>[^<]*<\/title>/, "<title>길을 잘못 들었어요 | 로봄</title>")
   .replace(/<meta name="robots"[^>]*>/, '<meta name="robots" content="noindex, follow"/>')
   .replace(/<link rel="canonical"[^>]*>/, "");
 check("/404.html", notFoundHtml);

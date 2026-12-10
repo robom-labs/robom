@@ -8,7 +8,7 @@ import { SITE_NAME } from "@/lib/site";
 import { NotFoundTitle } from "./NotFoundTitle";
 import "./not-found.css";
 
-const TITLE = "찾는 쪽이 없어요";
+const TITLE = "길을 잘못 들었어요";
 
 export const metadata: Metadata = {
   title: TITLE,
