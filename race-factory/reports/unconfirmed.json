@@ -9,10 +9,6 @@
   },
   {
     "batch": "busan-ulsan-gyeongnam.json",
-    "note": "거제시장배 섬꽃 전국 마라톤 (공식 mara1080.com 대회 페이지가 스크립트로만 열려 내용 못 읽음)"
-  },
-  {
-    "batch": "busan-ulsan-gyeongnam.json",
     "note": "해양수도 부산 런페스타 (공식 runfesta.co.kr 접속 불가)"
   },
   {
@@ -54,10 +50,6 @@
   {
     "batch": "d1-gangwon-chungcheong.json",
     "note": "보은 보청천 마라톤 (2026-03-14 제1회 추정, 전마협 일정표 run1080.com에 없음, 요강은 mara1080.com뿐)"
-  },
-  {
-    "batch": "d1-gangwon-chungcheong.json",
-    "note": "충청남도 태안 전국어울림마라톤 (공식 충남전국어울림마라톤.kr 403, 2026-10-17 개최 추정)"
   },
   {
     "batch": "d1-gangwon-chungcheong.json",
@@ -197,10 +189,6 @@
   },
   {
     "batch": "d1-honam-jeju.json",
-    "note": "광주 남구청장배 마라톤 (공식 안내가 다음 카페뿐)"
-  },
-  {
-    "batch": "d1-honam-jeju.json",
     "note": "제주 김녕 빵빵런 (공식 jejubbangrun.com 도메인 없음)"
   },
   {
@@ -278,10 +266,6 @@
   {
     "batch": "d1-r2-central-yeongnam.json",
     "note": "환경사랑 부산 K-런·양산 배내골 애플런 (k-marathon.or.kr 12/15까지 점검)"
-  },
-  {
-    "batch": "d1-r2-central-yeongnam.json",
-    "note": "거제시장배 섬꽃 전국마라톤 (전마협 일정표에 2025 제8회만, 2026 요강은 mara1080뿐)"
   },
   {
     "batch": "d1-r2-central-yeongnam.json",
@@ -382,10 +366,6 @@
   {
     "batch": "d1-seoul.json",
     "note": "바다의 날 마라톤 (공식 badamarathon.com 접속 실패)"
-  },
-  {
-    "batch": "d1-seoul.json",
-    "note": "노원구청장배 마라톤 (nowonmarathon.com은 동호회 사이트로 대회 안내 없음)"
   },
   {
     "batch": "d1-seoul.json",
@@ -497,18 +477,6 @@
   },
   {
     "batch": "d1-yeongnam.json",
-    "note": "달서하프마라톤 (공식 도메인이 smilingmarathon.kr로 넘기는데 접속 불가)"
-  },
-  {
-    "batch": "d1-yeongnam.json",
-    "note": "경산 삼성현 전국마라톤 (gsmarathon.kr 접속 불가, 2025-11-23 개최)"
-  },
-  {
-    "batch": "d1-yeongnam.json",
-    "note": "국립창원대 MBC경남 벚꽃마라톤 (run.cwnu.ac.kr DNS 실패, 2026-04-05 제2회)"
-  },
-  {
-    "batch": "d1-yeongnam.json",
     "note": "의성마늘마라톤 (uiseongrun.kr에 대회 내용 없음)"
   },
   {
@@ -542,10 +510,6 @@
   {
     "batch": "daegu-gyeongbuk.json",
     "note": "영남일보 국제하프마라톤 (대구, 4월)"
-  },
-  {
-    "batch": "daegu-gyeongbuk.json",
-    "note": "달서하프마라톤 (대구, 10월)"
   },
   {
     "batch": "daegu-gyeongbuk.json",
@@ -594,10 +558,6 @@
   {
     "batch": "gangwon-chungcheong.json",
     "note": "천안 이봉주 마라톤 (공식 bjlee.casports.or.kr 접속 불가, 2026-10-11 개최)"
-  },
-  {
-    "batch": "gangwon-chungcheong.json",
-    "note": "충청남도 태안 전국어울림마라톤 (공식 신청 페이지가 404로 넘어감, 2026-10-17 개최)"
   },
   {
     "batch": "gangwon-chungcheong.json",
@@ -725,10 +685,6 @@
   },
   {
     "batch": "honam.json",
-    "note": "남구청장배 마라톤(광주) (공식 안내가 다음 카페뿐)"
-  },
-  {
-    "batch": "honam.json",
     "note": "구례 지리산봄길 마라톤 (공식 grrun.kr 접속 끊김)"
   },
   {
@@ -846,10 +802,6 @@
   {
     "batch": "seoul.json",
     "note": "Run Your Way 하프레이스 서울(뉴발란스·서울시, 2026-03 광화문; 공식 페이지 404)"
-  },
-  {
-    "batch": "seoul.json",
-    "note": "노원구청장배 마라톤(공식 사이트 인증서 만료)"
   },
   {
     "batch": "seoul.json",
