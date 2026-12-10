@@ -1,48 +1,66 @@
-/* 트랙 그림(⑯-4). 색은 훈련 색 토큰(--t-*)만. 글자 크기는 SVG 단위(그림과 같이 커지고 작아짐). */
+/* 트랙 그림(⑯-4) — 견본 v2/canvas/check/REF_track_arrows.png. 색은 토큰만(날 색 없음). 글자 크기는 SVG 단위(그림과 같이 커지고 작아짐). */
+.ta-wrap { margin: 0; }
 .ta { display: block; width: 100%; height: auto; overflow: visible; }
-.ta-ground { stroke: var(--c-sunken); stroke-linejoin: round; }
-.ta-side { stroke: var(--c-line); stroke-linejoin: round; }
-.ta-edge { stroke: var(--c-line); }
-.ta-start { stroke: var(--c-text); stroke-linecap: round; }
-.ta-line { stroke-linecap: round; stroke-linejoin: round; }
 
-/* 훈련 색 한 벌 */
-.ta-t-easy { --ta-c: var(--t-easy); --ta-on: var(--t-easy-on); }
-.ta-t-lsd { --ta-c: var(--t-lsd); --ta-on: var(--t-lsd-on); }
-.ta-t-tempo { --ta-c: var(--t-tempo); --ta-on: var(--t-tempo-on); }
-.ta-t-interval { --ta-c: var(--t-interval); --ta-on: var(--t-interval-on); }
-.ta-t-race { --ta-c: var(--t-race); --ta-on: var(--t-race-on); }
-.ta-t-rest { --ta-c: var(--t-rest); --ta-on: var(--t-rest-on); }
-.ta-piece .ta-line { stroke: var(--ta-c); }
-.ta-rest .ta-line { opacity: 0.75; }
+/* 구간 종류 12가지 — 견본 TRK 의 색을 훈련 색 토큰으로 */
+.ta-k-w { --ta-c: color-mix(in srgb, var(--t-easy) 50%, var(--c-surface)); }   /* 워밍업 */
+.ta-k-e { --ta-c: var(--t-easy); }                                               /* 이지 */
+.ta-k-l { --ta-c: var(--t-lsd); }                                                /* LSD */
+.ta-k-t { --ta-c: var(--t-tempo); }                                              /* 템포 */
+.ta-k-i, .ta-k-f { --ta-c: var(--t-interval); }                                  /* 빠르게 · 질주 */
+.ta-k-j { --ta-c: color-mix(in srgb, var(--t-rest) 50%, var(--c-surface)); }    /* 천천히 */
+.ta-k-k { --ta-c: color-mix(in srgb, var(--t-easy) 40%, var(--t-rest-tint)); }  /* 걷기 */
+.ta-k-r, .ta-k-R { --ta-c: var(--t-race); }                                      /* 대회 페이스 · 대회 */
+.ta-k-c { --ta-c: var(--t-rest); }                                               /* 쿨다운 */
+.ta-k-x { --ta-c: var(--c-line); }                                               /* 쉼 */
+.ta-c { fill: none; stroke: var(--ta-c); }
+.ta-dk { fill: none; stroke: color-mix(in srgb, var(--ta-c) 74%, var(--navy)); }
 
-/* 빌드업: 점점 짙게 */
-.ta-b1 { opacity: 0.45; }
-.ta-b2 { opacity: 0.65; }
-.ta-b3 { opacity: 0.85; }
+/* mini · live 바닥 */
+.ta-ground { fill: none; stroke: var(--c-sunken); }
+.ta-ink-line { stroke: var(--navy); stroke-linecap: round; }
+.ta-ink-fill { fill: var(--navy); stroke: var(--navy); stroke-linejoin: round; }
+.ta-mid { fill: var(--navy); }
+.ta-num { font-family: var(--font-num); font-style: italic; font-weight: var(--fw-bold); }
+.ta-unit { font-family: var(--font); font-weight: var(--fw-heavy); }
 
-/* 구간 번호 */
-.ta-badge-bg { fill: var(--c-surface); stroke: var(--ta-c); stroke-width: 0.8; }
-.ta-no { fill: var(--c-text); font-family: var(--ff-num); font-weight: var(--fw-bold); }
-.ta-pole { stroke: var(--c-text-2); }
-.ta-cloth { fill: var(--ta-c); }
-.ta-flag .ta-no { fill: var(--ta-on); }
+/* big(2.5D) */
+.ta-shadow { fill: var(--navy); opacity: 0.16; }
+.ta-slab { fill: color-mix(in srgb, var(--c-line) 82%, var(--navy)); }
+.ta-ground-fill { fill: var(--c-sunken); }
+.ta-grass { fill: var(--green-tint); }
+.ta-grass-stripe { fill: color-mix(in srgb, var(--t-easy) 9%, var(--green-tint)); }
+.ta-lane-line { fill: none; stroke: var(--c-surface); opacity: 0.9; }
+.ta-chev { fill: none; stroke: var(--c-surface); stroke-linecap: round; stroke-linejoin: round; opacity: 0.92; }
+.ta-check-dark { fill: var(--navy); }
+.ta-check-light { fill: var(--c-surface); }
+.ta-pin-pole { stroke: var(--navy); stroke-linecap: round; }
+.ta-pin-foot, .ta-pin-head { fill: var(--navy); }
+.ta-pin-head { stroke: var(--c-surface); }
+.ta-pin-no { fill: var(--c-on-accent); font-family: var(--font); font-weight: var(--fw-heavy); }
 
-/* 흐르는 화살표 */
-.ta-arrow { stroke: var(--c-text-3); stroke-linecap: round; stroke-linejoin: round; opacity: 0.35; animation: ta-flow 2.4s linear infinite; }
-@keyframes ta-flow {
-  0%, 100% { opacity: 0.2; }
-  15% { opacity: 1; }
-  45% { opacity: 0.2; }
-}
-.ta-still .ta-arrow { animation: none; opacity: 0.7; }
+/* 흐르는 빛 */
+.ta-flow { fill: none; stroke: var(--c-on-accent); stroke-linecap: round; opacity: 0.5; animation: ta-flow 9s linear infinite; }
+@keyframes ta-flow { to { stroke-dashoffset: -600; } }
 
-/* 달리는 중 */
-.ta-now .ta-line { filter: drop-shadow(0 0 1.6px var(--ta-c)); }
-.ta-live .ta-piece:not(.ta-now) .ta-line { opacity: 0.55; }
-.ta-dot { fill: var(--c-text); stroke: var(--c-surface); stroke-width: 0.8; }
-.ta-center { fill: var(--c-text); font-family: var(--ff-num); font-weight: var(--fw-heavy); }
+/* live(앱 달리는 중 · 늘 어두운 바탕) */
+.ta-live .ta-ground { stroke: var(--dark-1); }
+.ta-lane-faint { fill: none; stroke: var(--c-on-accent); opacity: 0.07; }
+.ta-live .ta-ink-line { stroke: var(--c-on-accent); }
+.ta-live .ta-ink-fill { fill: var(--c-on-accent); stroke: var(--c-on-accent); }
+.ta-live .ta-mid { fill: var(--c-on-accent); }
+.ta-sub { fill: var(--coral); font-family: var(--font); font-weight: var(--fw-heavy); }
+.ta-done .ta-c { opacity: 0.95; }
+.ta-next .ta-c { opacity: 0.3; }
+.ta-glow { opacity: 0.55; }
+.ta-tail { fill: none; stroke: var(--c-on-accent); stroke-linecap: round; opacity: 0.55; }
+.ta-halo { fill: var(--c-on-accent); opacity: 0.2; transform-box: fill-box; transform-origin: center; animation: ta-pulse 1.8s ease-in-out infinite; }
+.ta-dot { fill: var(--c-on-accent); stroke: var(--coral); }
+@keyframes ta-pulse { 0%, 100% { transform: scale(0.78); } 50% { transform: scale(1.24); } }
 
+.ta-still .ta-flow { animation: none; opacity: 0; }
+.ta-still .ta-halo { animation: none; }
 @media (prefers-reduced-motion: reduce) {
-  .ta-arrow { animation: none; opacity: 0.7; }
+  .ta-flow { animation: none; opacity: 0; }
+  .ta-halo { animation: none; }
 }

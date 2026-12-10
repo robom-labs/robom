@@ -1,28 +1,34 @@
 // 트랙 그림(MASTER_PLAN_V2 ⑯-4) — 훈련 하나 = 트랙 한 바퀴. 훈련 자료의 steps[] 에서 저절로 그린다(그림 파일 없음).
-// 훈련 카드 · 자세히 · 플랜 주간 줄 · 오늘 할 일 · 앱이 이 부품 하나를 같이 쓴다. SVG + CSS 만(WebGL 없음).
-//   길이 = 시간 비율 · 색 = 훈련 색(--t-*) · 강도 = 줄 수(1 · 2 · 3줄) + 구간 번호(색만으로 나누지 않음)
-//   반복 = 줄무늬 · 빌드업 = 점점 굵고 짙게 · 방향 = 흐르는 화살표("움직임 줄이기"면 멈춤)
-// 크기 셋: card(위에서 본 작은 트랙) · detail(2.5D 로 눕힌 트랙 + 구간 번호 깃발 + 출발선 러너) · run(점이 돌고 지금 구간이 빛남 + 가운데 큰 시간)
-// 그림 아래에 풀이 글을 두지 않는다(구간 줄은 화면이 그림 밖에 따로 그림).
+// 견본: v2/canvas/check/REF_track_arrows.png · v2/canvas/build.py track() (12/11 총괄). SVG + CSS 만(WebGL 없음).
+//   길이 = 시간 · 색 = 구간 종류(훈련 색 토큰) · 강도 = 안쪽 레인부터 채운 줄 수(1~4) — 색만으로 나누지 않음
+// mode
+//   mini: 납작한 트랙 · 출발선(세로 줄 + ▶) · 가운데 "45분". w < 72 면 글 · 출발선 없이 고리만(주간 7칸).
+//   big : 2.5D(세로 0.5배) · 받침 · 잔디 · 레인 줄 · 구간이 강도만큼 솟은 블록 · 방향 화살표 + 흐르는 빛 · 체크무늬 출발선 · 묶음 번호 깃발
+//   live: 어두운 바탕 · 지난 구간 진하게 / 지금 구간 빛남 / 남은 구간 흐리게 · 흰 점(코랄 테두리)이 지금 자리 · 가운데 큰 시간
+// 그림 아래에 풀이 글 · 범례를 두지 않는다(구간 줄은 화면이 그림 밖에 따로: 번호 · 이름 · 시간 · 내 페이스).
 import { paceOf, paceSetFor10k, type PaceSet } from "@/lib/plan-engine/paces";
-import { STEP_NAME, type Effort, type Step } from "@/lib/plan-engine/steps";
-import { RADIUS, STRAIGHT, ariaOf, arcPath, gapOf, laneOffsets, lapPath, layout, pieceAt, pointAt, project, type Piece } from "./track-geometry";
+import { STEP_NAME, type Step } from "@/lib/plan-engine/steps";
+import { LANES, ariaOf, drawSpan, groupStarts, segAt, segments, stableId, stadium, type Seg } from "./track-geometry";
 import "./track-art.css";
 
-export type TrackArtSize = "card" | "detail" | "run";
+export type TrackArtMode = "mini" | "big" | "live";
 
 export type TrackArtProps = {
   steps: readonly Step[];
+  mode?: TrackArtMode;
+  /** 설계 너비(px). 그림은 부모 너비에 맞춰 늘고 줄지만 비율 · 줄 굵기는 이 값으로 정한다. mini 72 미만 = 고리만. */
+  w?: number;
   /** 구간 길이(시간)를 잴 페이스. 없으면 중급 기준(10K 55분). */
   paces?: PaceSet;
-  size?: TrackArtSize;
-  /** run: 지금까지 몇 %(0~1). */
-  progress?: number;
-  /** run: 가운데 큰 시간 글자("12:34"). */
-  center?: string;
-  /** detail: 출발선에 세울 로봄 러너 그림 주소. */
-  runnerSrc?: string;
-  /** 화살표 멈춤(움직임 줄이기는 CSS 가 알아서 멈춤). */
+  /** 가운데 글자. mini 는 없으면 "총 분". live 는 큰 시간("1:12"). */
+  mid?: string;
+  /** live: 가운데 아래 작은 글자("빠르게 4/8"). */
+  sub?: string;
+  /** live: 지금 자리(0~1). */
+  now?: number;
+  /** big: 번호 깃발 없이. */
+  noPins?: boolean;
+  /** 움직임 멈춤(움직임 줄이기는 CSS 가 알아서 멈춤). */
   still?: boolean;
   /** 화면 읽기 이름(없으면 구간으로 만듦). */
   label?: string;
@@ -30,133 +36,212 @@ export type TrackArtProps = {
 };
 
 const DEFAULT_PACES = paceSetFor10k(55 * 60);
+const DEFAULT_W: Record<TrackArtMode, number> = { mini: 150, big: 480, live: 300 };
+const r1 = (n: number) => n.toFixed(1);
+const r2 = (n: number) => n.toFixed(2);
 
-type Dim = { tilt: number; gap: number; line: number; arrows: number; numbers: boolean; depth: number; pad: number };
-const DIMS: Record<TrackArtSize, Dim> = {
-  card: { tilt: 1, gap: 2.4, line: 1.9, arrows: 10, numbers: true, depth: 0, pad: 7 },
-  detail: { tilt: 0.52, gap: 2.1, line: 1.7, arrows: 16, numbers: true, depth: 7, pad: 16 },
-  run: { tilt: 1, gap: 2.2, line: 1.8, arrows: 14, numbers: false, depth: 0, pad: 8 },
-};
-
-/** 빌드업 구간은 넷으로 나눠 점점 굵고(1 → 3줄) 짙게. */
-function split(piece: Piece): { t0: number; t1: number; effort: Effort; step: number }[] {
-  if (!piece.build) return [{ t0: piece.t0, t1: piece.t1, effort: piece.effort, step: 0 }];
-  const parts = 4;
-  const span = (piece.t1 - piece.t0) / parts;
-  const efforts: Effort[] = [1, 2, 2, 3];
-  return efforts.map((effort, i) => ({ t0: piece.t0 + span * i, t1: piece.t0 + span * (i + 1), effort, step: i + 1 }));
+/** "45분" → 숫자 · 단위 둘로(숫자는 기울인 숫자 글꼴). */
+function splitMid(mid: string): [string, string] {
+  const m = /^([\d:.~–\-′″]+)(.*)$/.exec(mid);
+  return m ? [m[1], m[2]] : ["", mid];
 }
 
-export function TrackArt({ steps, paces = DEFAULT_PACES, size = "card", progress, center, runnerSrc, still, label, className }: TrackArtProps) {
-  const dim = DIMS[size];
-  const { pieces, marks } = layout(steps, paceOf(paces));
-  const surface = dim.gap * 2 + dim.line + 3.2;
-  const outer = RADIUS + surface / 2 + dim.pad;
-  const halfW = STRAIGHT / 2 + outer;
-  const top = -outer * dim.tilt - (size === "detail" ? 14 : 0);
-  const height = outer * dim.tilt * 2 + dim.depth + (size === "detail" ? 14 : 0);
-  const now = size === "run" && progress != null ? pieceAt(pieces, progress) : -1;
-  const at = (t: number, offset: number) => project(pointAt(t, offset), dim.tilt);
-  const aria = label ?? ariaOf(steps, STEP_NAME);
-  const showNumbers = dim.numbers && (size !== "card" || marks.length <= 6);
-
+function Big({ segs, w, id, noPins }: { segs: Seg[]; w: number; id: string; noPins?: boolean }) {
+  const m = Math.round(w * 0.045);
+  const Wd = w - 2 * m;
+  const k = 0.5;
+  const Ro = Wd * 0.3;
+  const S = Wd - 2 * Ro;
+  const th = Ro * 0.42;
+  const Ri = Ro - th;
+  const lw = th / LANES;
+  const pins = !noPins;
+  const top = pins ? 52 : 14;
+  const slab = Math.max(7, Math.round(w * 0.022));
+  const cyT = top + Ro * k;
+  const h = Math.round(top + 2 * Ro * k + slab + 16);
+  const cx = w / 2;
+  const { pt, arc, L } = stadium(cx, 0, S, Ri + th / 2);
+  const lap = (R: number) => `${arc(0, 1, R)}z`;
+  const gap = Math.max(2, w * 0.006) / L;
+  const un = Math.max(1.5, w * 0.0056);
+  const minf = 5 / L;
+  const drawn = segs.map((seg) => {
+    const [a, b] = drawSpan(seg, gap, minf);
+    return { seg, a, b, H: seg.lanes * un, y: pt((a + b) / 2, Ri).y };
+  });
+  // 뒤(위)에서 앞(아래)으로 그려야 앞 블록이 뒤를 가린다.
+  const order = [...drawn].sort((p, q) => p.y - q.y);
+  const nch = Math.max(10, Math.round(L / 46));
+  const cs = lw * 0.3;
+  const cwd = lw * 0.46;
   return (
-    <svg
-      className={`ta ta-${size}${now >= 0 ? " ta-live" : ""}${still ? " ta-still" : ""}${className ? ` ${className}` : ""}`}
-      viewBox={`${-halfW} ${top} ${halfW * 2} ${height}`}
-      role="img"
-      aria-label={aria}
-    >
-      {/* 바닥(2.5D 는 옆면을 먼저 깔아 두께를 줌) */}
-      {dim.depth > 0 && <path className="ta-side" d={lapPath(0)} transform={`translate(0 ${dim.depth}) scale(1 ${dim.tilt})`} strokeWidth={surface} fill="none" />}
-      <path className="ta-ground" d={lapPath(0, dim.tilt)} strokeWidth={surface} fill="none" />
-      <path className="ta-edge" d={lapPath(surface / 2, dim.tilt)} strokeWidth={0.5} fill="none" />
-      <path className="ta-edge" d={lapPath(-surface / 2, dim.tilt)} strokeWidth={0.5} fill="none" />
-
-      {/* 구간: 강도만큼 줄(1 · 2 · 3) */}
-      {pieces.map((piece, index) => {
-        const gap = gapOf(piece);
-        return (
-          <g key={index} className={`ta-piece ta-t-${piece.tone}${piece.rest ? " ta-rest" : ""}${index === now ? " ta-now" : ""}`} data-no={piece.no}>
-            {split(piece).map((part) =>
-              laneOffsets(part.effort, dim.gap).map((offset) => (
-                <path
-                  key={`${part.step}:${offset}`}
-                  className={part.step ? `ta-line ta-b${part.step}` : "ta-line"}
-                  d={arcPath(part.t0 + (part.step <= 1 ? gap / 2 : 0), part.t1 - (part.step === 0 || part.step === 4 ? gap / 2 : 0), offset, dim.tilt)}
-                  strokeWidth={dim.line}
-                  fill="none"
-                />
-              )),
-            )}
-          </g>
-        );
-      })}
-
-      {/* 출발선 = 도착선(아래 가운데) */}
-      {(() => {
-        const a = at(0, -surface / 2);
-        const b = at(0, surface / 2);
-        return <line className="ta-start" x1={a.x} y1={a.y} x2={b.x} y2={b.y} strokeWidth={1.2} />;
-      })()}
-
-      {/* 흐르는 화살표(시계 반대 방향) — 트랙 안쪽 */}
-      <g className="ta-arrows" aria-hidden="true">
-        {Array.from({ length: dim.arrows }, (_, i) => {
-          const p = at((i + 0.5) / dim.arrows, -surface / 2 - 3.2);
-          const deg = (p.a * 180) / Math.PI;
+    <svg className="ta ta-big" viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
+      <defs>
+        <clipPath id={`${id}c`}><path d={lap(Ri)} /></clipPath>
+        <filter id={`${id}b`} x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="7" /></filter>
+      </defs>
+      <ellipse className="ta-shadow" cx={cx} cy={r1(cyT + Ro * k + slab + 2)} rx={r1(Wd * 0.47)} ry={r1(Ro * k * 0.3)} filter={`url(#${id}b)`} />
+      <g transform={`translate(0 ${r1(cyT + slab)}) scale(1 ${k})`}><path className="ta-slab" d={lap(Ro)} /></g>
+      <rect className="ta-slab" x={r1(cx - S / 2 - Ro)} y={r1(cyT)} width={r1(S + 2 * Ro)} height={slab} />
+      <g transform={`translate(0 ${r1(cyT)}) scale(1 ${k})`}>
+        <path className="ta-ground-fill" d={lap(Ro)} />
+        <path className="ta-grass" d={lap(Ri)} />
+        <g clipPath={`url(#${id}c)`}>
+          {Array.from({ length: 20 }, (_, i) => (
+            <rect key={i} className="ta-grass-stripe" x={r1(cx - S / 2 - Ri + i * Wd * 0.07)} y={r1(-Ri)} width={r1(Wd * 0.035)} height={r1(2 * Ri)} />
+          ))}
+        </g>
+        {Array.from({ length: LANES + 1 }, (_, i) => (
+          <path key={i} className="ta-lane-line" d={lap(Ri + i * lw)} strokeWidth={1.6} />
+        ))}
+        {order.map(({ seg, a, b, H }, index) => {
+          const d = arc(a, b, Ri + (seg.lanes * lw) / 2);
+          const sw = seg.lanes * lw - 1.2;
+          const layers: number[] = [];
+          for (let j = 0; j < H; j += 1.5) layers.push(j);
           return (
-            <path
-              key={i}
-              className="ta-arrow"
-              style={{ animationDelay: `${((i / dim.arrows) * 2.4 - 2.4).toFixed(2)}s` }}
-              d="M-1.4 -1.6L0.8 0L-1.4 1.6"
-              transform={`translate(${p.x.toFixed(2)} ${p.y.toFixed(2)}) rotate(${deg.toFixed(1)})`}
-              strokeWidth={0.9}
-              fill="none"
-            />
-          );
-        })}
-      </g>
-
-      {/* 구간 번호(색만으로 나누지 않게). detail 은 세운 깃발. */}
-      {showNumbers &&
-        marks.map((mark) => {
-          const t = mark.t + 0.012;
-          if (size === "detail") {
-            const base = at(t, surface / 2 + 1.5);
-            return (
-              <g key={mark.no} className={`ta-flag ta-t-${mark.tone}`} transform={`translate(${base.x.toFixed(2)} ${base.y.toFixed(2)})`}>
-                <line className="ta-pole" x1={0} y1={0} x2={0} y2={-12} strokeWidth={0.7} />
-                <rect className="ta-cloth" x={0} y={-12} width={7.6} height={6} rx={1} />
-                <text className="ta-no" x={3.8} y={-7.6} fontSize={4.6} textAnchor="middle">{mark.no}</text>
-              </g>
-            );
-          }
-          const p = at(t, -surface / 2 - (size === "card" ? 8.4 : 6.8));
-          return (
-            <g key={mark.no} className={`ta-badge ta-t-${mark.tone}`} transform={`translate(${p.x.toFixed(2)} ${p.y.toFixed(2)})`}>
-              <circle className="ta-badge-bg" r={size === "card" ? 4.4 : 3.6} />
-              <text className="ta-no" y={size === "card" ? 2 : 1.6} fontSize={size === "card" ? 5.6 : 4.6} textAnchor="middle">{mark.no}</text>
+            <g key={index} className={`ta-k-${seg.code}`} data-no={seg.no}>
+              {layers.map((j) => (
+                <path key={j} className="ta-dk" d={d} strokeWidth={r2(sw)} transform={`translate(0 ${r1(-j / k)})`} />
+              ))}
+              <path className="ta-c" d={d} strokeWidth={r2(sw)} transform={`translate(0 ${r1(-H / k)})`} />
             </g>
           );
         })}
+        {/* 방향 화살표(안쪽 레인, 블록 위) */}
+        {Array.from({ length: nch }, (_, i) => {
+          const tt = (i + 0.5) / nch;
+          if (tt < 0.03) return null;
+          const p = pt(tt, Ri + lw / 2);
+          const Hc = drawn.find((item) => item.seg.t0 <= tt && tt < item.seg.t1)?.H ?? un;
+          return (
+            <path
+              key={i}
+              className="ta-chev"
+              d={`M${r1(-cs)} ${r1(-cs)} L${r1(cs * 0.7)} 0 L${r1(-cs)} ${r1(cs)}`}
+              transform={`translate(${r1(p.x)} ${r1(p.y - Hc / k)}) rotate(${r1(p.a)})`}
+              strokeWidth={r1(Math.max(1.6, lw * 0.2))}
+            />
+          );
+        })}
+        {/* 흐르는 빛(움직임 줄이기면 꺼짐) */}
+        <path className="ta-flow" d={lap(Ri + lw / 2)} pathLength={1000} strokeWidth={r1(lw * 0.3)} strokeDasharray="24 176" />
+        {/* 체크무늬 출발선 */}
+        {Array.from({ length: LANES }, (_, r) =>
+          [0, 1].map((c) => (
+            <rect key={`${r}${c}`} className={(r + c) % 2 === 0 ? "ta-check-dark" : "ta-check-light"} x={r1(cx - cwd + c * cwd)} y={r1(Ri + r * lw)} width={r1(cwd)} height={r1(lw)} />
+          )),
+        )}
+      </g>
+      {pins &&
+        groupStarts(segs).map((g) => {
+          const p = pt(g.t + 0.004, Ri + lw / 2);
+          const yT = cyT + p.y * k - g.lanes * un;
+          return (
+            <g key={g.no} className="ta-pin">
+              <path className="ta-pin-pole" d={`M${r1(p.x)} ${r1(yT)} V${r1(yT - 20)}`} strokeWidth={2.4} />
+              <circle className="ta-pin-foot" cx={r1(p.x)} cy={r1(yT)} r={3} />
+              <circle className="ta-pin-head" cx={r1(p.x)} cy={r1(yT - 32)} r={13} strokeWidth={2.5} />
+              <text className="ta-pin-no" x={r1(p.x)} y={r1(yT - 26.6)} textAnchor="middle" fontSize={15}>{g.no}</text>
+            </g>
+          );
+        })}
+    </svg>
+  );
+}
 
-      {/* 출발선의 로봄 러너(detail) */}
-      {size === "detail" && runnerSrc && (() => {
-        const p = at(0, surface / 2 + 2);
-        return <image className="ta-runner" href={runnerSrc} x={p.x - 6} y={p.y - 15} width={12} height={15} />;
+function Flat({ segs, w, id, live, now, mid, sub }: { segs: Seg[]; w: number; id: string; live: boolean; now: number; mid?: string; sub?: string }) {
+  const tiny = w < 72;
+  const h = Math.round(w * (tiny ? 0.66 : 0.62));
+  const m = Math.max(2, w * 0.035);
+  const Ro = h / 2 - m;
+  const th = Ro * (live ? 0.44 : tiny ? 0.62 : 0.5);
+  const Ri = Ro - th;
+  const lw = th / LANES;
+  const S = w - 2 * m - 2 * Ro;
+  const cx = w / 2;
+  const cy = h / 2;
+  const { pt, arc, L } = stadium(cx, cy, S, Ri + th / 2);
+  const gap = Math.max(tiny ? 0.9 : 1.1, w * 0.011) / L;
+  const minf = (tiny ? 1.6 : live ? 4 : 2.6) / L;
+  const cur = live && now >= 0 ? segAt(segs, now) : -1;
+  const lwd = Math.max(1.6, w * 0.013);
+  const [num, unit] = mid ? splitMid(mid) : ["", ""];
+  const fs = Math.min(Ri * 1.28, S > 0 ? S * 0.46 : Ri);
+  const ufs = Math.max(12.5, fs * 0.52);
+  const curSeg = cur >= 0 ? segs[cur] : null;
+  const curSpan = curSeg ? drawSpan(curSeg, gap, minf) : null;
+  const arrow = th * (live ? 0.15 : 0.21);
+  const x0 = cx + lwd * 1.3;
+  const ym = cy + Ri + th * 0.5;
+  return (
+    <svg className={`ta ta-${live ? "live" : "mini"}${tiny ? " ta-tiny" : ""}`} viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
+      {live && (
+        <defs>
+          <filter id={`${id}g`} x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation={r1(w * 0.016)} /></filter>
+        </defs>
+      )}
+      <path className="ta-ground" d={`${arc(0, 1, Ri + th / 2)}z`} strokeWidth={r2(th)} />
+      {live && Array.from({ length: LANES - 1 }, (_, i) => <path key={i} className="ta-lane-faint" d={`${arc(0, 1, Ri + (i + 1) * lw)}z`} strokeWidth={1} />)}
+      {segs.map((seg, index) => {
+        const [a, b] = drawSpan(seg, gap, minf);
+        const d = arc(a, b, Ri + (seg.lanes * lw) / 2);
+        const sw = seg.lanes * lw - (live ? 1 : 0.6);
+        const state = cur < 0 ? "" : index === cur ? " ta-now" : seg.t1 <= now ? " ta-done" : " ta-next";
+        return (
+          <g key={index} className={`ta-k-${seg.code}${state}`} data-no={seg.no}>
+            {index === cur && <path className="ta-c ta-glow" d={d} strokeWidth={r2(sw + w * 0.03)} filter={`url(#${id}g)`} />}
+            <path className="ta-c" d={d} strokeWidth={r2(sw)} />
+          </g>
+        );
+      })}
+      {!tiny && (
+        <>
+          <path className="ta-ink-line" d={`M${r1(cx)} ${r1(cy + Ri - 1)} V${r1(cy + Ro + 1)}`} strokeWidth={r1(lwd)} />
+          <path className="ta-ink-fill" d={`M${r1(x0)} ${r1(ym - arrow)} L${r1(x0 + arrow * 1.7)} ${r1(ym)} L${r1(x0)} ${r1(ym + arrow)}z`} strokeWidth={1.2} />
+        </>
+      )}
+      {curSeg && curSpan && (() => {
+        const R = Ri + (curSeg.lanes * lw) / 2;
+        const p = pt(now, R);
+        const rr = Math.max(lw * 1.25, 6);
+        const tail = Math.max(curSpan[0], now - 0.035);
+        return (
+          <>
+            <path className="ta-flow" d={arc(0, 1, Ri + lw / 2)} pathLength={1000} strokeWidth={r1(lw * 0.3)} strokeDasharray={`${r2(1000 / L)} ${r2(100 - 1000 / L)}`} />
+            <path className="ta-tail" d={arc(tail, now, R)} strokeWidth={r1(rr * 1.1)} />
+            <circle className="ta-halo" cx={r1(p.x)} cy={r1(p.y)} r={r1(rr * 2.1)} />
+            <circle className="ta-dot" cx={r1(p.x)} cy={r1(p.y)} r={r1(rr)} strokeWidth={r1(rr * 0.5)} />
+          </>
+        );
       })()}
-
-      {/* 달리는 중: 점 + 가운데 큰 시간 */}
-      {size === "run" && progress != null && (() => {
-        const p = at(progress, 0);
-        return <circle className="ta-dot" cx={p.x} cy={p.y} r={dim.line * 1.7} />;
-      })()}
-      {size === "run" && center && (
-        <text className="ta-center" x={0} y={7} fontSize={21} textAnchor="middle">{center}</text>
+      {!tiny && mid && (
+        <text className="ta-mid" x={r1(cx)} y={r1(cy + fs * 0.34 - (sub ? fs * 0.18 : 0))} textAnchor="middle">
+          <tspan className="ta-num" fontSize={r1(fs)}>{num}</tspan>
+          <tspan className="ta-unit" fontSize={r1(ufs)} dx={1.5}>{unit}</tspan>
+        </text>
+      )}
+      {!tiny && live && sub && (
+        <text className="ta-sub" x={r1(cx)} y={r1(cy + fs * 0.34 + ufs * 0.9)} textAnchor="middle" fontSize={r1(Math.max(11, ufs * 0.85))}>{sub}</text>
       )}
     </svg>
+  );
+}
+
+export function TrackArt({ steps, mode = "mini", w, paces = DEFAULT_PACES, mid, sub, now, noPins, still, label, className }: TrackArtProps) {
+  const width = w ?? DEFAULT_W[mode];
+  const { segs, totalSec } = segments(steps, paceOf(paces));
+  const id = stableId(steps, `${mode}${width}`);
+  const center = mode === "mini" && mid === undefined && totalSec > 0 ? `${Math.round(totalSec / 60)}분` : mid;
+  return (
+    <figure className={`ta-wrap${still ? " ta-still" : ""}${className ? ` ${className}` : ""}`} role="img" aria-label={label ?? ariaOf(steps, STEP_NAME)}>
+      {mode === "big" ? (
+        <Big segs={segs} w={width} id={id} noPins={noPins} />
+      ) : (
+        <Flat segs={segs} w={width} id={id} live={mode === "live"} now={now ?? -1} mid={center} sub={sub} />
+      )}
+    </figure>
   );
 }
 
