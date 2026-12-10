@@ -177,7 +177,7 @@ try {
     // 이어지는 도구: 기록 예측 → 구간표(값을 들고 감)
     await open(page, "/tools/predict/?d=10k&t=50:00&x=half");
     await page.getByRole("link", { name: /이 기록으로 구간표 만들기/ }).click();
-    await page.waitForURL(/\/tools\/splits\/\?d=half&t=1:50:52/);
+    await page.waitForURL(/\/tools\/splits\/?\?d=half&t=1:50:52/);
     await context.close();
   }
 
@@ -192,11 +192,11 @@ try {
     if (!isWebkit) {
       assert.match(await note.innerText(), /복사했어요/);
       const copied = await page.evaluate(() => navigator.clipboard.readText());
-      assert.match(copied, /\/tools\/splits\/\?d=full&t=4:00:00&s=1$/, "복사한 주소");
+      assert.match(copied, /\/tools\/splits\/?\?d=full&t=4:00:00&s=1$/, "복사한 주소");
     } else {
       const text = await note.innerText();
       if (/복사했어요/.test(text)) assert.ok(true);
-      else assert.match(await page.locator(".tl-share-url").inputValue(), /\/tools\/splits\/\?d=full&t=4:00:00&s=1$/, "복사가 막히면 주소를 보여 줌");
+      else assert.match(await page.locator(".tl-share-url").inputValue(), /\/tools\/splits\/?\?d=full&t=4:00:00&s=1$/, "복사가 막히면 주소를 보여 줌");
     }
     await context.close();
   }

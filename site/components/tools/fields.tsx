@@ -112,7 +112,8 @@ export function NumberField({ label, unit, value, onChange, error, hint, decimal
   const id = useId();
   return (
     <div className="tl-field" data-error={error ? "" : undefined}>
-      <label className="tl-label" htmlFor={id}>{label}{hint && <small>{hint}</small>}</label>
+      {/* 이름표에는 이름만(읽기 프로그램·찾기가 "안정 심박" 으로), 도움말은 따로 읽힘 */}
+      <div className="tl-label"><label htmlFor={id}>{label}</label>{hint && <small id={`${id}-h`}>{hint}</small>}</div>
       <div className="tl-inputs">
         <span className="tl-box tl-box--wide">
           <input
@@ -124,7 +125,7 @@ export function NumberField({ label, unit, value, onChange, error, hint, decimal
             onChange={(event) => onChange(event.target.value.replace(signed ? /[^\d.,-]/g : /[^\d.,]/g, "").replace(",", ".").slice(0, 6))}
             onFocus={(event) => event.target.select()}
             aria-invalid={error ? true : undefined}
-            aria-describedby={`${id}-e`}
+            aria-describedby={hint ? `${id}-h ${id}-e` : `${id}-e`}
           />
           <span aria-hidden="true">{unit}</span>
         </span>
