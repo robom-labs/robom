@@ -570,7 +570,7 @@ export function KoreaMap({
           if (line.direction) {
             // 달리는 방향이 있는 선: 화면 px 로 그려(화살표 간격이 배율과 상관없이 같게) scale(unit) 으로 지도 평면에 얹는다.
             const px = ([lat, lng]: readonly [number, number]) => { const [x, y] = project(lat, lng); return [x / unit, y / unit] as const; };
-            const html = flowSvg(flowShape({ line: line.path, direction: line.direction, turnarounds: line.turnarounds, laps: line.laps }), px, { width: lineWidth, color: line.color });
+            const html = flowSvg(flowShape({ line: line.path, direction: line.direction, turnarounds: line.turnarounds, laps: line.laps }), px, { width: Math.max(lineWidth, 7), color: line.color });
             return (
               <g key={line.id} className="kmap-line" aria-hidden="true">
                 {line.id === selectedId && <path d={d} className="kmap-line-halo" strokeWidth={(lineWidth + 12) * unit} style={line.color ? { stroke: line.color } : undefined} />}

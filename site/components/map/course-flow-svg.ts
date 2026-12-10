@@ -61,7 +61,8 @@ export function flowSvg(shape: FlowShape, project: (point: FlowPoint) => ScreenP
   const two = shape.kind === "outback";
   const legs = shape.legs.map((leg) => {
     const px = leg.path.map(project);
-    return { back: leg.back, px: two ? offsetRight(px, width * 0.62) : px };
+    // 가는 줄 · 오는 줄은 사이가 보이게 나란히(시안: 두 줄 사이 틈).
+    return { back: leg.back, px: two ? offsetRight(px, width * 0.95) : px };
   });
   for (const leg of legs) {
     const d = pathD(leg.px);
@@ -71,7 +72,7 @@ export function flowSvg(shape: FlowShape, project: (point: FlowPoint) => ScreenP
     const d = pathD(leg.px);
     out.push(`<path class="cflow-line" d="${d}" fill="none" stroke="${leg.back ? back : color}" stroke-width="${n1(width)}" stroke-linecap="round" stroke-linejoin="round"/>`);
     if (!shape.arrows) continue;
-    out.push(chevrons(leg.px, every, width * 0.5, Math.max(1.6, width * 0.32)));
+    out.push(chevrons(leg.px, every, Math.max(3.2, width * 0.62), Math.max(1.8, width * 0.34)));
     const dash = flowDash(screenLength(leg.px), every * 3);
     out.push(`<path class="cflow-flow" d="${d}" pathLength="${dash.pathLength}" fill="none" stroke="#fff" stroke-width="${n1(width * 0.5)}" stroke-linecap="round" stroke-dasharray="${dash.dasharray}" opacity=".95"/>`);
   }

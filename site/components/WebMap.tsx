@@ -495,7 +495,7 @@ export function WebMap({
         const weight = deep ? (bold ? 8 : 7) : bold ? 6 : 5;
         drawn.push(stroke(color, weight + 12, 0.26, 40));
         // 달리는 방향이 있는 선(v2 ⑯-5): 흰 테두리 · 선 · 흐르는 화살표 · ▶ · 깃발 · ↩ 를 덧그림 하나로. 못 만들면 폴리라인.
-        const flow = line.direction ? addFlowOverlay(maps, map, [{ shape: flowShape({ line: line.path, direction: line.direction, turnarounds: line.turnarounds, laps: line.laps }), options: { width: weight, color } }]) : null;
+        const flow = line.direction ? addFlowOverlay(maps, map, [{ shape: flowShape({ line: line.path, direction: line.direction, turnarounds: line.turnarounds, laps: line.laps }), options: { width: Math.max(weight, 7), color } }]) : null;
         if (flow) drawn.push(flow);
         else drawn.push(stroke("#ffffff", weight + 4, 1, 41), stroke(color, weight, 1, 42));
       } else {

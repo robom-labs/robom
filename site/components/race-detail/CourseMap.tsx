@@ -190,7 +190,7 @@ export function CourseMap({ course, label, wheel, hoverKm, onHoverKm, command, c
           return;
         }
         // 선 + 달리는 방향(v2 ⑯-5): 흐르는 화살표 · 출발 ▶ · 도착 깃발 · 반환점 ↩ · 칩 "× N바퀴"를 덧그림 하나로(글 이름표 없음).
-        const flow = addFlowOverlay(maps, map, [{ shape: flowShape(c), options: { width: 5 } }]);
+        const flow = addFlowOverlay(maps, map, [{ shape: flowShape(c), options: { width: 7 } }]);
         if (flow) overlays.push(flow as NOverlay);
         else {
           const path = c.line.map(([lat, lng]) => new maps.LatLng(lat, lng));

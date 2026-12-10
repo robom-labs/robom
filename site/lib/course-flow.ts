@@ -75,7 +75,9 @@ export function flowShape(input: FlowInput): FlowShape {
   for (let i = 1; i < line.length; i += 1) cum.push(cum[i - 1] + meters(line[i - 1], line[i]));
   const turnKms = turnIdx.map((i) => Math.round(cum[i] / 100) / 10);
   let legs: FlowLeg[];
-  if (known && turnIdx.length) {
+  // 가는 줄 · 오는 줄로 나누는 것은 출발 = 도착(되돌아오는 코스)일 때만. 편도에 반환점이 있으면(서울마라톤 등) 선 한 줄 + ↩ 표시.
+  const twoWay = known && turnIdx.length > 0 && sameEnds;
+  if (twoWay) {
     legs = [];
     let from = 0;
     for (const [n, i] of turnIdx.entries()) {
@@ -87,7 +89,7 @@ export function flowShape(input: FlowInput): FlowShape {
   } else {
     legs = [{ path: lap.path, back: false }];
   }
-  const kind: FlowKind = !known ? "unknown" : turnIdx.length ? "outback" : laps > 1 ? "laps" : sameEnds ? "loop" : "oneway";
+  const kind: FlowKind = !known ? "unknown" : twoWay ? "outback" : laps > 1 ? "laps" : sameEnds ? "loop" : "oneway";
   return { kind, arrows: known, legs, start, end, sameEnds, turns: known ? turns : [], turnKms: known ? turnKms : [], laps };
 }
 
