@@ -31,30 +31,39 @@ for (const mode of ["prompt", "granted", "denied"]) {
     await context.route(/open-meteo\.com/, (route) => route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: "{}" }));
     await stubKmaWeather(context);
     if (who === "member") await context.addInitScript((seed) => { window.__robomAuthMock = seed; }, MEMBER);
+    // 쪽이 스스로 다른 쪽으로 옮겨 가도(로그인 → 오늘 등) 세도록, 센 것은 이 탭의 sessionStorage 에 쌓는다.
     await context.addInitScript((answer) => {
-      window.__locCalls = [];
+      const note = (what) => { try { const list = JSON.parse(sessionStorage.getItem("__locCalls") || "[]"); list.push(what); sessionStorage.setItem("__locCalls", JSON.stringify(list)); } catch { /* 없음 */ } };
       const real = navigator.geolocation;
       const geo = {
         getCurrentPosition(ok, fail) {
-          window.__locCalls.push(location.pathname);
+          note(location.pathname);
           if (answer === "denied") setTimeout(() => fail?.({ code: 1, PERMISSION_DENIED: 1 }), 50);
           else setTimeout(() => ok?.({ coords: { latitude: 37.4954, longitude: 126.8874, accuracy: 30 }, timestamp: Date.now() }), 50);
         },
-        watchPosition() { window.__locCalls.push(`watch ${location.pathname}`); return 0; },
+        watchPosition() { note(`watch ${location.pathname}`); return 0; },
         clearWatch() {},
       };
       if (real) Object.defineProperty(navigator, "geolocation", { configurable: true, get: () => geo });
     }, mode);
     const page = await context.newPage();
     const per = {};
+    const counted = async () => {
+      for (let tries = 0; ; tries += 1) {
+        try { return await page.evaluate(() => JSON.parse(sessionStorage.getItem("__locCalls") || "[]").length); }
+        catch (error) { if (tries >= 5) throw error; await page.waitForLoadState("load").catch(() => {}); await page.waitForTimeout(300); }
+      }
+    };
+    let seen = 0;
     for (const path of ROUTES) {
-      await page.goto(`${baseUrl}${path}`, { waitUntil: "domcontentloaded" });
-      await page.waitForFunction(() => document.readyState === "complete");
-      await page.waitForTimeout(900);
-      const calls = await page.evaluate(() => window.__locCalls.length);
-      per[path] = calls;
-      total += calls;
+      await page.goto(`${baseUrl}${path}`, { waitUntil: "load" });
+      await page.waitForTimeout(1200); // 하이드레이션·옮겨 가기까지
+      await page.waitForLoadState("load");
+      const now = await counted();
+      per[path] = now - seen;
+      seen = now;
     }
+    total += seen;
     report[`${browserType.name()}-${mode}-${who}`] = per;
     await context.close();
   }
