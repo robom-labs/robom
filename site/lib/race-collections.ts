@@ -68,14 +68,17 @@ export function racePoint(race: Pick<Race, "id" | "sido" | "city">): { lat: numb
 
 export const placePath = (place: Pick<Place, "id" | "sido">) => `/places/${sidoByName(place.sido)!.slug}/${place.id}/`;
 
-/** 대회 가까운 러닝 코스 n곳(같은 시·도 안에서). 위치를 모르면 그 시·도 코스를 코스 길이가 알려진 곳 먼저. */
-export function placesNearRace(race: Pick<Race, "id" | "sido" | "city">, count = 3) {
+/** 대회 가까운 러닝 코스로 보여 줄 곧은 거리 한도(12/9 점검: 춘천 대회에 "원주천 약 63km"는 가깝지 않음). */
+export const NEAR_PLACE_KM = 30;
+
+/** 대회 가까운 러닝 코스 n곳(같은 시·도 안에서, 곧은 거리 maxKm 안). 위치를 모르면 그 시·도 코스를 코스 길이가 알려진 곳 먼저. */
+export function placesNearRace(race: Pick<Race, "id" | "sido" | "city">, count = 3, maxKm = NEAR_PLACE_KM) {
   const point = racePoint(race);
   const pool = PLACES.filter((place) => place.sido === race.sido);
   if (!point) return { basis: "sido" as const, items: pool.slice().sort((a, b) => Number(Boolean(b.course)) - Number(Boolean(a.course))).slice(0, count).map((place) => ({ place, km: null })) };
   return {
     basis: point.basis,
-    items: pool.map((place) => ({ place, km: distanceKm(point, place) })).sort((a, b) => a.km - b.km).slice(0, count),
+    items: pool.map((place) => ({ place, km: distanceKm(point, place) })).filter((item) => item.km <= maxKm).sort((a, b) => a.km - b.km).slice(0, count),
   };
 }
 

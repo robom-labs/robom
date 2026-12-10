@@ -5,7 +5,7 @@ import { STEP_LABELS, type WelcomeStep } from "@/lib/auth/steps";
 export function welcomeMeta(step: WelcomeStep): Metadata {
   return {
     title: `처음 시작 · ${STEP_LABELS[step]}`,
-    description: "로봄 처음 시작: 약관, 프로필, 질문 3개, 휴대폰 앱 안내.",
+    description: "로봄 처음 시작: 약관, 프로필, 질문 4개, 휴대폰 앱 안내.",
     robots: { index: false, follow: false },
   };
 }
