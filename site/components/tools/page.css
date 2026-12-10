@@ -39,3 +39,11 @@
 .tl-sec-t { margin: 0 0 var(--sp-2); color: var(--c-text); font-size: var(--fs-subtitle); font-weight: var(--fw-heavy); }
 .tl-sec-lead { max-width: 40em; margin: 0 0 var(--sp-3); color: var(--c-text-2); font-size: var(--fs-body); line-height: var(--lh-body, 1.5); }
 .tl-table-card { padding: var(--sp-2) var(--sp-3); border-radius: var(--rad-lg); background: var(--c-surface); box-shadow: var(--elev-1); }
+
+/* 페이스별 완주 기록 표(5칸): 칸이 좁아도 숫자를 꺾지 않고, 폰에서는 글자를 한 단계 작게 — 그래도 넘치면 표 칸만 옆으로 밀림 */
+.tl-table--wide { min-width: max-content; }
+.tl-table--wide th, .tl-table--wide td { padding: var(--sp-2); white-space: nowrap; }
+@media (max-width: 599px) {
+  .tl-table--wide { font-size: var(--fs-sub); }
+  .tl-table--wide th, .tl-table--wide td { padding: var(--sp-2) var(--sp-1); }
+}

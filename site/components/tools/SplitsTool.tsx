@@ -1,5 +1,5 @@
 "use client";
-// 5. 대회 구간표: 거리 + 목표 기록 + 방식(이븐 / 뒤 1% / 뒤 2% 빠르게) → 1km(풀은 5km)마다 지나는 시각 · 하프 지점 · 결승.
+// 5. 대회 구간표: 거리 + 목표 기록 + 방식(고르게 / 후반 1%·2% 빠르게) → 1km(풀은 5km)마다 지나는 시각 · 하프 지점 · 결승.
 // 마일 설정이면 1마일(풀은 5마일)마다. 끼워 쓰기: <SplitsTool embed initial={{ d: "full", t: "4:30:00" }} /> (대회 상세 "준비").
 import { MILE_KM, clockText, distanceKm, parseClock, splitPaces, splitTable } from "@/lib/tools/formulas";
 import { useUnits } from "@/lib/prefs/display";
@@ -9,7 +9,7 @@ import { useToolState } from "./use-tool-state";
 
 const DEFAULTS = { d: "half", t: "2:00:00", s: "0" };
 const SHARE = ["d", "t", "s"] as const;
-const STYLES = [{ value: "0", label: "이븐" }, { value: "1", label: "뒤 1% 빠르게" }, { value: "2", label: "뒤 2% 빠르게" }] as const;
+const STYLES = [{ value: "0", label: "고르게" }, { value: "1", label: "후반 1%" }, { value: "2", label: "후반 2%" }] as const;
 
 export type SplitsToolProps = { embed?: boolean; initial?: Partial<typeof DEFAULTS> };
 
@@ -36,7 +36,7 @@ export function SplitsTool({ embed, initial }: SplitsToolProps) {
       inputs={<>
         <DistanceField label="대회 거리" value={values.d} onChange={(d) => set({ d })} />
         <TimeField label="목표 기록" sec={sec} onChange={(next) => set({ t: next ? clockText(next) : "" })} />
-        <Choice label="달리는 방식" options={STYLES} value={style} onChange={(next) => set({ s: next })} />
+        <Choice label="달리는 방식" hint="후반을 그만큼 빠르게" options={STYLES} value={style} onChange={(next) => set({ s: next })} />
       </>}
       result={paces ? (
         <Big

@@ -15,9 +15,9 @@ export default function Page() {
         <h2 className="tl-sec-t" id="tl-table-t">페이스별 완주 기록</h2>
         <p className="tl-sec-lead">1km를 이 페이스로 끝까지 달렸을 때의 기록이에요. 대회 날에는 출발 줄·급수대에서 조금 더 걸려요.</p>
         <div className="tl-table-wrap tl-table-card" tabIndex={0} role="group" aria-label="페이스별 완주 기록 표">
-          <table className="tl-table">
+          <table className="tl-table tl-table--wide">
             <caption className="sr-only">1km 페이스별 5K·10K·하프·풀코스 완주 기록</caption>
-            <thead><tr><th scope="col">페이스(1km)</th>{RACE_DISTANCES.map((item) => <th key={item.key} scope="col" data-num="">{item.label}</th>)}</tr></thead>
+            <thead><tr><th scope="col">1km 페이스</th>{RACE_DISTANCES.map((item) => <th key={item.key} scope="col" data-num="">{item.label}</th>)}</tr></thead>
             <tbody>
               {PACES.map((pace) => (
                 <tr key={pace}>

@@ -40,7 +40,7 @@
 .tl-big-v { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-1) var(--sp-2); color: var(--c-text); }
 .tl-big-v b { font-size: var(--fs-display); font-weight: var(--fw-heavy); line-height: var(--lh-tight, 1.1); letter-spacing: -0.02em; overflow-wrap: anywhere; }
 .tl-big-v small { color: var(--c-text-2); font-size: var(--fs-subtitle); font-weight: var(--fw-bold); }
-.tl-big-s { color: var(--c-text-2); font-size: var(--fs-body); line-height: var(--lh-body, 1.5); }
+.tl-big-s { color: var(--c-text-2); font-size: var(--fs-body); line-height: var(--lh-body, 1.5); text-wrap: balance; }
 .tl-num { font-family: var(--ff-num, inherit); font-variant-numeric: tabular-nums; }
 .tl-caution { margin: 0; padding: var(--sp-3) var(--sp-4); border-radius: var(--rad-sm); background: var(--c-sunken); color: var(--c-text); font-size: var(--fs-sub); line-height: var(--lh-body, 1.5); }
 .tl-note { margin: 0; color: var(--c-text-2); font-size: var(--fs-sub); line-height: var(--lh-body, 1.5); }

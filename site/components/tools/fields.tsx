@@ -136,10 +136,10 @@ export function NumberField({ label, unit, value, onChange, error, hint, decimal
 }
 
 /** 고르기 칩 한 줄(라디오처럼 하나만). 폰에서도 한 줄(칸 나눔). */
-export function Choice<T extends string>({ label, options, value, onChange }: { label: string; options: readonly { value: T; label: string }[]; value: T; onChange: (value: T) => void }) {
+export function Choice<T extends string>({ label, hint, options, value, onChange }: { label: string; hint?: string; options: readonly { value: T; label: string }[]; value: T; onChange: (value: T) => void }) {
   return (
     <div className="tl-field">
-      <span className="tl-label">{label}</span>
+      <span className="tl-label">{label}{hint && <small>{hint}</small>}</span>
       <div className="tl-seg" role="radiogroup" aria-label={label} style={{ "--n": options.length } as CSSProperties}>
         {options.map((option) => (
           <button key={option.value} type="button" role="radio" aria-checked={value === option.value} className="tl-seg-b" onClick={() => onChange(option.value)}>
