@@ -30,26 +30,73 @@ const localBackend: GoalBackend = {
 let backend: GoalBackend = localBackend;
 let current: GoalAnswers | null = null;
 let loading = false;
+/** 서버에서 못 읽었나(대개편 9: 오류 상태 — 쉬운 말 + 다시 시도). */
+let failed = false;
 const notify = () => window.dispatchEvent(new Event(EVENT));
 
 export function setGoalBackend(next: GoalBackend) {
   backend = next;
   current = null;
   loading = false;
+  failed = false;
   notify();
+}
+
+function startLoad() {
+  if (current || loading) return;
+  loading = true;
+  failed = false;
+  const from = backend;
+  from.load().then((raw) => {
+    if (from !== backend) return;
+    current = normalizeGoals(raw, from.empty ?? PREVIEW_ANSWERS);
+    loading = false;
+    notify();
+  }).catch(() => {
+    if (from !== backend) return;
+    loading = false;
+    failed = true;
+    notify();
+  });
 }
 
 function subscribe(onChange: () => void) {
   window.addEventListener(EVENT, onChange);
-  if (!current && !loading) {
-    loading = true;
-    backend.load().then((raw) => { current = normalizeGoals(raw, backend.empty ?? PREVIEW_ANSWERS); loading = false; notify(); }).catch(() => { loading = false; });
-  }
+  startLoad();
   return () => window.removeEventListener(EVENT, onChange);
 }
 
 export function useGoals(): GoalAnswers {
   return useSyncExternalStore(subscribe, () => current ?? backend.empty ?? PREVIEW_ANSWERS, () => PREVIEW_ANSWERS);
+}
+
+const EMPTY_GOALS: GoalAnswers = { goals: [], level: null, days: [], raceId: null, monthKm: null };
+type GoalsSnapshot = { answers: GoalAnswers; state: "loading" | "ready" | "error" };
+const snaps: Record<"member" | "guest", GoalsSnapshot> = { member: { answers: EMPTY_GOALS, state: "loading" }, guest: { answers: PREVIEW_ANSWERS, state: "loading" } };
+const SERVER_SNAP: GoalsSnapshot = { answers: PREVIEW_ANSWERS, state: "loading" };
+const MEMBER_SERVER_SNAP: GoalsSnapshot = { answers: EMPTY_GOALS, state: "loading" };
+function readSnap(member: boolean): GoalsSnapshot {
+  // 회원: 서버 저장소가 끼워지고 다 읽기 전에는 예시 러너 답을 절대 돌려주지 않는다(대개편 9 · 예시 값 0).
+  const mine = backend === authGoalBackend;
+  const answers = member ? (mine && current ? current : EMPTY_GOALS) : current ?? backend.empty ?? PREVIEW_ANSWERS;
+  const state: GoalsSnapshot["state"] = failed ? "error" : current && (!member || mine) ? "ready" : "loading";
+  const key = member ? "member" : "guest";
+  if (snaps[key].answers !== answers || snaps[key].state !== state) snaps[key] = { answers, state };
+  return snaps[key];
+}
+
+/** 내 목표 화면용: 회원이면 내 답(없으면 빈 답) · 읽는 중 · 못 읽음. 손님이면 이 브라우저 답(없으면 예시). */
+export function useMyGoals(member: boolean): GoalsSnapshot {
+  return useSyncExternalStore(subscribe, () => readSnap(member), () => (member ? MEMBER_SERVER_SNAP : SERVER_SNAP));
+}
+
+/** 못 읽었을 때 다시 시도. */
+export function retryGoals() {
+  failed = false;
+  current = null;
+  loading = false;
+  startLoad();
+  notify();
 }
 
 /** 저장. 실패하면 false(화면은 앞의 값 그대로). */
@@ -64,7 +111,10 @@ export const authGoalBackend: GoalBackend = {
   load: async () => {
     const auth = await getAuthBackend();
     if (!auth) return null;
-    return (await getOnboardingStep(auth)).state.quiz ?? null;
+    const step = await getOnboardingStep(auth);
+    // 서버 함수가 실패해 예비 길로 읽었으면 답을 모른다 — "선택 전"으로 속이지 않고 못 읽음(다시 시도)으로.
+    if (step.source !== "rpc") throw new Error("goals unavailable");
+    return step.state.quiz ?? null;
   },
   save: async (payload) => {
     const auth = await getAuthBackend();

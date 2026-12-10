@@ -4,6 +4,7 @@
 import { useState } from "react";
 import { IconTrash, IconUserOff } from "@/components/icons";
 import { A, Button, Card } from "@/components/ui";
+import { Button as DsButton } from "@/components/ui/ds";
 import { getAuthBackend, providerInfo, requestDeletion } from "@/lib/auth";
 import { forgetThisBrowser, signOut, useSession } from "@/lib/auth/session";
 import { mailto } from "@/lib/site";
@@ -69,7 +70,8 @@ export function AccountActions() {
         {confirm === "delete" ? (
           <div className="mb-confirm mb-confirm--del" role="group" aria-label="계정 지우기 확인">
             <p><b>정말 계정을 지울까요?</b> 프로필 · 플랜 · 기록 · 동의 기록 · 보통 15분 안 삭제 · 되살릴 수 없음</p>
-            <Button variant="dark" onClick={() => void remove()} disabled={Boolean(busy)}>{busy === "delete" ? "요청하는 중" : "계정 지우기"}</Button>
+            {/* 위험한 일은 빨강 + 확인(OVERHAUL_PLAN ④-3) */}
+            <DsButton variant="danger" onClick={() => void remove()} disabled={Boolean(busy)}>{busy === "delete" ? "요청하는 중" : "계정 지우기"}</DsButton>
             <Button variant="quiet" onClick={() => setConfirm(null)}>취소</Button>
             {failed && <p className="wc-err" role="alert">요청 실패 · 다시 시도 또는 <a href={mailto("로봄 계정 지우기")}>메일</a></p>}
           </div>
