@@ -28,6 +28,8 @@ export type BackHost = {
   location: { href: string };
   addEventListener: (type: string, listener: (event: Event) => void) => void;
   removeEventListener: (type: string, listener: (event: Event) => void) => void;
+  /** Navigation API(있으면): 다른 주소로 가는 이동을 미리 안다. */
+  navigation?: { addEventListener: (type: string, listener: (event: Event) => void) => void; removeEventListener: (type: string, listener: (event: Event) => void) => void } | null;
 };
 
 function markOf(state: unknown): Mark | null {
@@ -70,6 +72,9 @@ export function createBackStack(host: BackHost, schedule: (run: () => void) => v
     const n = owed;
     owed = 0;
     if (!n) return;
+    // 창을 닫으며 다른 쪽으로 떠나는 중(location.assign · 링크 · 앱 라우터 이동)이면 되돌리지 않는다: history.go 가 그 이동을 끊는다
+    // (12/11 #139 CI — 크루방 만들기 → 방으로 넘어가다 목록으로 되돌아감). 남은 칸은 유령 칸이 되어 뒤로 올 때 onPop 이 건너뛴다.
+    if (leaving) return;
     // 지금 칸이 우리 칸이고 주소도 그대로일 때만 되돌린다(화면 안 이동으로 주소가 바뀌었으면 쪽을 떠나게 되므로 하지 않음).
     if (host.location.href !== owedHref || myDepth(host.history.state) !== layers.length + n) return;
     back(n);
@@ -80,6 +85,16 @@ export function createBackStack(host: BackHost, schedule: (run: () => void) => v
     queued = true;
     schedule(flush);
   };
+
+  // 떠나는 중인지: beforeunload(문서 이동은 시작할 때 바로 옴) · navigate(Navigation API 가 있으면 다른 주소로 push/replace).
+  // 이동이 취소되면(내려받기 등) 다음 작업 틈에 풀고, bfcache 로 돌아오면(pageshow) 푼다.
+  let leaving = false;
+  const markLeaving = () => { leaving = true; setTimeout(() => { leaving = false; }, 1500); };
+  const onNavigate = (event: Event) => {
+    const nav = event as Event & { navigationType?: string; destination?: { url?: string } };
+    if ((nav.navigationType === "push" || nav.navigationType === "replace") && nav.destination?.url && nav.destination.url !== host.location.href) markLeaving();
+  };
+  const onShow = () => { leaving = false; };
 
   // 뒤로·앞으로로 칸이 바뀜: 새 칸의 깊이에 맞춘다.
   const onPop = (event: Event) => {
@@ -98,6 +113,9 @@ export function createBackStack(host: BackHost, schedule: (run: () => void) => v
 
   host.addEventListener(POP_EVENT, onPop);
   host.addEventListener("popstate", onPop);
+  host.addEventListener("beforeunload", markLeaving);
+  host.addEventListener("pageshow", onShow);
+  host.navigation?.addEventListener("navigate", onNavigate);
 
   // 새로 읽은 쪽이 예전 창의 칸에서 시작했으면(창을 연 채 새로 고침 등) 그 칸을 되돌린다.
   const start = markOf(host.history.state);
@@ -125,6 +143,9 @@ export function createBackStack(host: BackHost, schedule: (run: () => void) => v
     dispose() {
       host.removeEventListener(POP_EVENT, onPop);
       host.removeEventListener("popstate", onPop);
+      host.removeEventListener("beforeunload", markLeaving);
+      host.removeEventListener("pageshow", onShow);
+      host.navigation?.removeEventListener("navigate", onNavigate);
     },
   };
 }
@@ -132,7 +153,7 @@ export function createBackStack(host: BackHost, schedule: (run: () => void) => v
 let shared: BackStack | null = null;
 function sharedStack() {
   if (typeof window === "undefined") return null;
-  shared ??= createBackStack(window);
+  shared ??= createBackStack(window as unknown as BackHost);
   return shared;
 }
 

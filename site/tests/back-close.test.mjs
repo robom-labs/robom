@@ -203,3 +203,37 @@ test("공용 창 부품에 기본으로 붙어 있다(화면 묶음이 따로 �
     assert.match(source, /useBackClose\(/, `${file} 에 뒤로 = 닫기가 없음`);
   }
 });
+
+test("창을 닫으며 다른 쪽으로 떠나는 중이면(beforeunload · navigate) 되돌리지 않는다 — 떠나는 이동을 끊지 않음", async () => {
+  for (const how of ["beforeunload", "navigate"]) {
+    const win = fakeHost("https://robom.test/meet/chat/");
+    const navListeners = new Set();
+    win.host.navigation = { addEventListener: (_t, fn) => navListeners.add(fn), removeEventListener: (_t, fn) => navListeners.delete(fn) };
+    const fires = { beforeunload: [] };
+    const add = win.host.addEventListener;
+    win.host.addEventListener = (type, fn) => { if (type === "beforeunload") fires.beforeunload.push(fn); add(type, fn); };
+    const stack = createBackStack(win.host);
+    const close = stack.open(() => {});
+    assert.equal(win.length, 2);
+    // 크루방 만들기: 버튼 안에서 location.assign(방 주소) → 그 뒤 창이 닫힘
+    if (how === "beforeunload") for (const fn of fires.beforeunload) fn(new Event("beforeunload"));
+    else for (const fn of navListeners) fn(Object.assign(new Event("navigate"), { navigationType: "push", destination: { url: "https://robom.test/meet/chat/room/x/" } }));
+    close();
+    await tick(); await tick();
+    assert.equal(win.index, 1, `${how}: 떠나는 중엔 history.go 하지 않음`);
+    stack.dispose();
+  }
+});
+
+test("같은 주소 navigate(우리 칸 쌓기)는 떠나는 것으로 보지 않는다", async () => {
+  const win = fakeHost();
+  const navListeners = new Set();
+  win.host.navigation = { addEventListener: (_t, fn) => navListeners.add(fn), removeEventListener: (_t, fn) => navListeners.delete(fn) };
+  const stack = createBackStack(win.host);
+  const close = stack.open(() => {});
+  for (const fn of navListeners) fn(Object.assign(new Event("navigate"), { navigationType: "push", destination: { url: win.url } }));
+  close();
+  await tick(); await tick();
+  assert.equal(win.index, 0, "✕ 로 닫으면 쌓은 칸을 되돌림");
+  stack.dispose();
+});
