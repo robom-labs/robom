@@ -48,7 +48,8 @@
 
 /* ② 큰 타일 4개 */
 .ld-tiles { display: grid; gap: var(--sp-3); grid-template-columns: repeat(2, minmax(0, 1fr)); }
-@media (min-width: 1024px) { .ld-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* 4개 한 줄은 본문이 넓을 때만(1024·1280 은 오른쪽 칸 때문에 타일 글이 두 줄로 꺾임 → 2×2). */
+@media (min-width: 1400px) { .ld-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .ld-tile { display: flex; flex-direction: column; gap: var(--sp-2); min-height: 112px; color: var(--c-text); text-decoration: none; }
 .ld-tile-ic { display: inline-flex; color: var(--c-accent-ink); }
 .ld-tile-tx { display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0; }
@@ -67,7 +68,7 @@
 .ld-soon-d { display: grid; place-items: center; align-content: center; flex: none; width: 60px; height: 52px; border-radius: var(--rad-md); background: var(--t-race-tint); color: var(--t-race-ink); font-size: var(--fs-tag); font-weight: var(--fw-bold); line-height: 1.2; text-align: center; }
 .ld-soon-d b { font-size: var(--fs-subtitle); font-weight: var(--fw-heavy); }
 .ld-soon-tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.ld-soon-tx b { font-size: var(--fs-body); font-weight: var(--fw-heavy); line-height: 1.4; overflow-wrap: anywhere; }
+.ld-soon-tx b { font-size: var(--fs-body); font-weight: var(--fw-heavy); line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
 .ld-soon-tx small { font-size: var(--fs-sub); color: var(--c-text-2); font-weight: var(--fw-bold); }
 .ld-soon-none { margin: 0; font-size: var(--fs-body); color: var(--c-text-2); line-height: 1.5; }
 .ld-soon-more { align-self: flex-start; }
