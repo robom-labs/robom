@@ -1,7 +1,7 @@
-// 예전부터 있던 설치 안내·정책 쪽이 쓰는 부품. 틀(윗줄 메뉴·바닥글)은 새 사이트의 PublicLayout 을 쓴다.
+// 예전부터 있던 설치 안내·정책 쪽이 쓰는 부품. 틀은 앱 틀(AppShell) — 대개편 0-B: 약관·안내 쪽도 손님·회원 모두 같은 메뉴.
 /* eslint-disable @next/next/no-img-element -- 로컬 SVG는 변환 없이 직접 제공해 이미지 런타임을 싣지 않는다. */
 import type { ReactNode } from "react";
-import { PublicLayout, type PublicNavKey } from "@/components/shell";
+import { AppShell } from "@/components/shell";
 import type { FamilyApp } from "./app-data";
 
 /** 설치 안내 쪽(/get/runningbom/)의 앱 글자 표식. 로봄 워드마크는 components/brand/Wordmark 를 쓴다. */
@@ -24,6 +24,5 @@ export function AppGlyph({ app, large = false }: { app: FamilyApp; large?: boole
 }
 
 export function PageShell({ children, current }: { children: ReactNode; current?: string }) {
-  const nav = current === "help" ? ("help" satisfies PublicNavKey) : undefined;
-  return <PublicLayout current={nav}>{children}</PublicLayout>;
+  return <AppShell active={current === "help" ? "help" : undefined}>{children}</AppShell>;
 }
