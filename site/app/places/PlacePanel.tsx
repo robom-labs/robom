@@ -2,6 +2,7 @@
 // 고른 장소 칸(LAYOUT_MAP 8 오른쪽): 장소 안내 7줄(모든 장소 같은 줄, 없으면 "공식 안내 없음"), 장소 사진(16:10 · 1/n · 출처 · 네이버 지도에서 사진·리뷰 보기, §15-21), 지금 러닝 점수(그 장소에서 가장 가까운 동네의 기상청 예보, 아래 작은 줄에 비 확률·양 §15-18), 코스 칸(모든 장소 같은 모양: 지도 선 · "코스 4.2km · 한 바퀴" · 선 출처, 실내 트랙은 건물 위치), 코스·지역, 휴대폰으로 보내기·네이버 지도 길찾기.
 // "후기 아직 없음"·자료 기준일 줄은 두지 않는다(§54: 자료 기준일은 설정 맨 아래 "자료 안내"로).
 // 넓은 화면은 지도 위 오른쪽에 뜬 칸, 태블릿은 지도 아래에서 올라온 칸, 휴대폰은 목록 카드 안에 펼친다(휴대폰으로 보내기는 뺀다).
+import { useUnits } from "@/lib/prefs/display";
 import { useMemo } from "react";
 import { IconArrowRight, IconClose, IconExternal, IconPhone, IconRoute } from "@/components/icons";
 import { OverlayButton } from "@/components/shell";
@@ -119,6 +120,7 @@ export function PlaceInfoList({ place }: { place: Place }) {
 }
 
 export function PlaceDetail({ place, km, onClose, variant, onFitCourse, onBig }: { place: Place; km: number | null; onClose: () => void; variant: "panel" | "sheet" | "inline"; onFitCourse?: () => void; onBig?: () => void }) {
+  const units = useUnits();
   const slug = sidoByName(place.sido)?.slug;
   const titleId = `pl-detail-${variant}`;
   const route = (
@@ -149,7 +151,7 @@ export function PlaceDetail({ place, km, onClose, variant, onFitCourse, onBig }:
         <p className="pl-panel-top">
           <KindLabel kind={place.kind} />
           <span>{placeArea(place)}</span>
-          {km !== null && <span>여기서 <b className="num">{kmText(km)}</b>km</span>}
+          {km !== null && <span>여기서 <b className="num">{units.km(km).value}</b>{units.km(km).unit}</span>}
         </p>
         <h2 id={titleId}>{place.name}</h2>
         <CourseBox place={place} onFitCourse={onFitCourse} onBig={onBig} />

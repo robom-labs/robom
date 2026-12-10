@@ -1,6 +1,7 @@
 "use client";
 // 모임 화면(틀 B 목록 + 상세): 내 동네 정모 → 가까운 곳 → 전국(행정 순서 시·도 칩). 정모를 누르면 오른쪽 "고른 정모" 칸(좁은 화면은 시트).
 // 산호 채움 "참석해요"는 고른 정모 칸에만. 목록 카드는 흰 바탕 산호 테두리 "참석", 참석한 뒤에는 초록 "참석함 ✓".
+import { useUnits } from "@/lib/prefs/display";
 import { useState } from "react";
 import { NoticeButton } from "@/components/shell/OverlayButton";
 import { WhereBar } from "@/components/meet/WhereBar";
@@ -97,6 +98,7 @@ const courseHref = (place: { id: string; sido: string }) => {
 };
 
 export function MeetBoard() {
+  const units = useUnits();
   const live = useLiveMeet();
   const clock = usePreviewClock();
   const src = live ? liveMeetSource(live) : previewSource(clock);
@@ -201,7 +203,7 @@ export function MeetBoard() {
         <div className="mt-pick-top">
           <When meet={selected} className="mt-when mt-when--pick" />
           <p className="mt-pick-title">{selected.title}</p>
-          <p className="mt-pick-sub">{selected.km}km{selected.tags.includes("초보 환영") ? " · 초보 환영" : ""}{selected.recruiting ? ` · 모집 중 ${going(selected)}/${selected.cap}` : ""}</p>
+          <p className="mt-pick-sub">{units.kmText(selected.km)}{selected.tags.includes("초보 환영") ? " · 초보 환영" : ""}{selected.recruiting ? ` · 모집 중 ${going(selected)}/${selected.cap}` : ""}</p>
         </div>
         <SpotMap place={place} spot={selected.spot} height={inSheet ? 180 : 150} />
         <span className="mt-maplinks">
@@ -427,6 +429,7 @@ function TempMeter({ value }: { value: number }) {
 }
 
 function FeedList({ home }: { home: MeetHome }) {
+  const units = useUnits();
   const [cheered, setCheered] = useState<Set<string>>(() => new Set());
   const { FEED } = meetPreview(usePreviewClock());
   const posts = byDistance(FEED, home, (post) => post.area).map((entry) => entry.item);
@@ -439,7 +442,7 @@ function FeedList({ home }: { home: MeetHome }) {
           <li key={post.id} className="ui-card">
             <div className="mt-host"><Avatar name={post.who} size={36} /><span><b>{runner.name}</b><small>{post.when} · {post.where}{post.area.startsWith(home.label) ? "" : ` · ${post.area}`}</small></span><TempPill value={runner.temp} /></div>
             <p className="mt-feed-text">{post.text}</p>
-            <p className="mt-feed-stat"><span><b className="num">{post.km}</b> km</span><span><b className="num">{post.pace}</b> /km</span></p>
+            <p className="mt-feed-stat"><span><b className="num">{units.km(Number(post.km)).value}</b> {units.km(Number(post.km)).unit}</span><span><b className="num">{units.pace(post.pace).value}</b> {units.pace(post.pace).unit}</span></p>
             <button type="button" className={buttonClass({ size: "sm" })} aria-pressed={on} onClick={() => setCheered((prev) => { const next = new Set(prev); if (on) next.delete(post.id); else next.add(post.id); return next; })}>
               <IcThumb size={15} />{on ? "응원함" : "응원하기"} <b>{post.cheers + (on ? 1 : 0)}</b>
             </button>

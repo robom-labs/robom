@@ -8,9 +8,8 @@ import { SITE_VERSION } from "@/app/app-data";
 import { OverlayButton } from "@/components/shell/OverlayButton";
 import { A, Modal, toast } from "@/components/ui";
 import { IconCheck, IconChevronLeft, IconChevronRight, IconExternal } from "@/components/icons";
-import { previewRunner } from "@/data/preview-runner";
+import { exampleOf, useRunner } from "@/lib/runner";
 import { AccountActions } from "@/components/auth/AccountActions";
-import { useMemberView } from "@/components/auth/member";
 import { providerInfo } from "@/lib/auth";
 import { useSession } from "@/lib/auth/session";
 import { startLocating, stopLocating, useLocation, useRegion } from "@/lib/region-store";
@@ -163,10 +162,10 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
   const zones = useMemo(() => ZONES.map(([name, lo, hi, color], index) => ({ name, color, range: index === 0 ? `~${Math.round(HR_MAX * hi)}` : index === 4 ? `${Math.round(HR_MAX * lo)}~` : `${Math.round(HR_MAX * lo)}~${Math.round(HR_MAX * hi)}` })), []);
 
   const openQr = (title: string, where: string) => setQr({ title, where });
-  const limits = previewRunner.limits;
-  // 로그인한 회원: 예시 러너(피리) 값 대신 내 값(닉네임·동네·로그인 방법), 모르는 값은 "앱에서" — 예시 숫자를 내 것처럼 보이지 않게(QA 2 · 13).
-  const view = useMemberView();
-  const member = view.status === "member" ? view.data : null;
+  // 내 자료 한 창구(lib/runner): 회원은 내 값(닉네임·동네·로그인 방법), 모르는 값은 "앱에서". 예시 러너(피리) 값은 손님 미리 보기에서만(12/9 급한 것 4).
+  const runner = useRunner();
+  const member = runner.status === "member" ? runner.me : null;
+  const ex = exampleOf(runner);
   const provider = providerInfo(useSession().user?.provider)?.name ?? "소셜";
   return (
     <div className="st" data-view={hash ? "content" : "list"}>
@@ -192,7 +191,7 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
               </li>
             ))}
           </ul>
-          <p className="st-toc-foot"><span>{member ? `${member.nickname ?? "러너"} · 로그인` : `미리 보기 · 예시 러너 ${previewRunner.nickname}`}</span><span>로봄 웹 v{SITE_VERSION}</span></p>
+          <p className="st-toc-foot"><span>{member ? `${member.nickname ?? "러너"} · 로그인` : (ex ? `미리 보기 · 예시 러너 ${ex.nickname}` : "불러오는 중")}</span><span>로봄 웹 v{SITE_VERSION}</span></p>
           {/* §56: 화면마다 아래에 있던 출처·기준일은 여기 한 곳(맨 아래 구석 작은 글자). */}
           <p className="st-toc-data">
             <a
@@ -209,10 +208,10 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
             <Group title="달리기">
               <Row title="달리기 전 비 알림" sub="정한 시각 2시간 전 · 비 가능성 '보통' 이상"><State on /></Row>
               <Row title="오늘 훈련 알림" sub="훈련 날 오전 7:00"><State on /></Row>
-              <Row title="대회 접수 알림" sub={member ? "하루 전 · 10분 전 · 대회는 앱에서 고르기" : `하루 전 · 10분 전 · ${previewRunner.raceAlerts.length} / ${limits.raceAlerts}개 사용 중`}><State on /></Row>
+              <Row title="대회 접수 알림" sub={member ? "하루 전 · 10분 전 · 대회는 앱에서 고르기" : (ex ? `하루 전 · 10분 전 · ${ex.raceAlerts.length} / ${ex.limits.raceAlerts}개 사용 중` : "하루 전 · 10분 전")}><State on /></Row>
             </Group>
             <Group title="모임">
-              <Row title="톡방·정모" sub={member ? "새 톡 · 정모 하루 전" : `참여 중인 톡방 ${previewRunner.chatRooms.length} / ${limits.chatRooms}개 · 정모 하루 전`}><State on /></Row>
+              <Row title="톡방·정모" sub={member ? "새 톡 · 정모 하루 전" : (ex ? `참여 중인 톡방 ${ex.chatRooms.length} / ${ex.limits.chatRooms}개 · 정모 하루 전` : "새 톡 · 정모 하루 전")}><State on /></Row>
             </Group>
             <Group title="로봄 소식">
               <Row title="프리미엄 오픈 알림" sub="오픈 날이 정해지면 2주 전 · 3일 전"><State on /></Row>
@@ -223,11 +222,11 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
 
           {/* 2 기록·연결 */}
           <Panel k="connect" active={active} title="기록·연결">
-            <Group title="워치·건강 앱" aside={<span className="ui-meta">1곳 연결됨</span>}>
+            <Group title="워치·건강 앱" aside={ex ? <span className="ui-meta">1곳 연결됨</span> : <InApp />}>
               {/* 기기마다 연결 흐름 + 가져오는 항목(components/insights, MASTER_PLAN §17-6) */}
               <ConnectList onQr={openQr} />
             </Group>
-            <div className="st-group">
+            {ex && <div className="st-group">
               <div className="st-group-hd"><h3>오늘 들어온 기록</h3><span className="ui-meta">갤럭시 워치 + 로봄 합침</span></div>
               <div className="st-merged">
                 <svg className="st-merged-map" viewBox="0 0 160 96" aria-hidden="true" focusable="false">
@@ -245,17 +244,17 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
                   <A className="st-link" href="/log/">기록 보기<IconChevronRight size={15} /></A>
                 </div>
               </div>
-            </div>
+            </div>}
             <Group title="가져오기" aside={<InApp />}>
               <Row title="자동으로 가져오기"><State on /></Row>
-              <Row title="겹치는 기록 하나로 합치기" sub="갤럭시 워치 + 로봄"><State on /></Row>
+              <Row title="겹치는 기록 하나로 합치기" sub={ex ? "갤럭시 워치 + 로봄" : "워치 + 로봄"}><State on /></Row>
             </Group>
             <Group title="내 몸" aside={<InApp />}>
-              <Row title="키"><span className="st-val"><b className="num">162</b>cm</span></Row>
-              <Row title="몸무게"><span className="st-val"><b className="num">52</b>kg</span></Row>
+              <Row title="키">{ex ? <span className="st-val"><b className="num">162</b>cm</span> : <span className="st-val">앱에서</span>}</Row>
+              <Row title="몸무게">{ex ? <span className="st-val"><b className="num">52</b>kg</span> : <span className="st-val">앱에서</span>}</Row>
               <li className="st-row st-row--col">
-                <div className="st-row-t"><b>심박 구간</b><small>최대 {HR_MAX} · 나이로 자동</small></div>
-                <ol className="st-zones">{zones.map((zone) => <li key={zone.name}><i style={{ background: zone.color }} /><b>{zone.name}</b><span className="num">{zone.range}</span></li>)}</ol>
+                <div className="st-row-t"><b>심박 구간</b><small>{ex ? `최대 ${HR_MAX} · 나이로 자동` : "나이로 자동 · 앱에서 확인"}</small></div>
+                {ex && <ol className="st-zones">{zones.map((zone) => <li key={zone.name}><i style={{ background: zone.color }} /><b>{zone.name}</b><span className="num">{zone.range}</span></li>)}</ol>}
               </li>
             </Group>
           </Panel>
@@ -268,15 +267,15 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
             </Group>
             {/* 닉네임은 웹에서도 바꿈(§15-24): 중복 확인 · 30일에 한 번 */}
             <Group title="웹에서 바꾸기">
-              <NicknameChange key={member ? `m:${member.nickname ?? ""}` : "preview"} current={member ? member.nickname ?? "" : previewRunner.nickname} member={Boolean(member)} />
+              <NicknameChange key={member ? `m:${member.nickname ?? ""}` : "preview"} current={member ? member.nickname ?? "" : ex?.nickname ?? ""} member={Boolean(member)} />
             </Group>
             <Group title="프로필" aside={<InApp />}>
               <Row title="알림 받는 메일"><span className="st-val">카카오 계정 메일</span></Row>
-              <Row title="내 동네"><span className="st-val">{member ? member.regionLabel ?? "선택 전" : previewRunner.region}</span></Row>
+              <Row title="내 동네"><span className="st-val">{member ? member.regionLabel ?? "선택 전" : ex?.region ?? ""}</span></Row>
               <Row title="출생연도"><span className="st-val">{member ? "가입 때 입력 · 변경 불가" : "1994년"}</span></Row>
             </Group>
             <Group title="로그인한 기기">
-              {!member && <Row title={`${previewRunner.phone} · 로봄 앱`} sub="오늘 오전 8:12"><span className="ui-chip">앱</span></Row>}
+              {ex && <Row title={`${ex.phone} · 로봄 앱`} sub="오늘 오전 8:12"><span className="ui-chip">앱</span></Row>}
               <Row title="이 브라우저" sub={member ? "로그인됨" : "미리 보기 · 로그인 전"}><span className="ui-chip">지금 보는 중</span></Row>
             </Group>
           </Panel>
@@ -360,8 +359,8 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
           {/* 7 데이터 내보내기 */}
           <Panel k="export" active={active} title="데이터 내보내기" head={<button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => openQr("앱에서 내 기록 내려받기", "설정 › 데이터 내보내기")}>앱에서 내보내기</button>}>
             <Group title="담을 것">
-              <Row title="달리기 기록" sub="달린 길·시간·심박 · GPX 묶음 또는 CSV"><span className="st-val">352개</span></Row>
-              <Row title="헬스 기록" sub="CSV"><span className="st-val">119개</span></Row>
+              <Row title="달리기 기록" sub="달린 길·시간·심박 · GPX 묶음 또는 CSV"><span className="st-val">{ex ? "352개" : "앱에서 확인"}</span></Row>
+              <Row title="헬스 기록" sub="CSV"><span className="st-val">{ex ? "119개" : "앱에서 확인"}</span></Row>
               <Row title="프로필·배지" sub="JSON"><span className="st-val">1개</span></Row>
             </Group>
             <Group title="받는 법">
