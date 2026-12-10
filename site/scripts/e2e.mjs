@@ -180,7 +180,8 @@ try {
       assert.equal(await tabItems.count(), 5, `${width}: 아래 탭 5칸(오늘·훈련·대회·모임·전체)`);
       assert.deepEqual(await tabItems.evaluateAll((nodes) => nodes.map((node) => node.querySelector(".sh-tab-lb").textContent)), ["오늘", "훈련", "대회", "모임", "전체"], `${width}: 아래 탭 이름(④-6)`);
       assert.equal(await tabItems.nth(4).evaluate((node) => node.tagName), "BUTTON", `${width}: 전체 = 시트 여는 단추`);
-      assert.equal(await page.locator(".sh-bell").isVisible(), true, `${width}: 윗줄에 종(④-6)`);
+      const bellBox = await page.locator(".sh-bell").boundingBox();
+      assert.ok(bellBox && bellBox.width >= 48 && bellBox.height >= 48 && bellBox.x + bellBox.width <= width, `${width}: 윗줄 오른쪽에 종(④-6), 터치 영역 48px`);
       assert.equal(await page.locator(".sh-menu").count(), 0, `${width}: 윗줄 메뉴 버튼 없음`);
       for (let index = 0; index < 5; index += 1) { const box = await tabItems.nth(index).boundingBox(); assert.ok(box && box.width >= 48 && box.height >= 48, `${width}: 아래 탭 ${index + 1} 터치 영역`); }
       assert.equal(await tabs.evaluate((element) => getComputedStyle(element).position), "fixed", `${width}: 아래 탭 고정`);

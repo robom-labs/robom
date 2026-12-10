@@ -1,4 +1,4 @@
-/* 윗줄 알림 종 + 알림 패널(보드 PcTop "알림 패널"). 종이 숨는 폭(<768)에서는 패널도 없음. */
+/* 윗줄 알림 종 + 알림 패널(보드 PcTop "알림 패널"). 대개편 0-B(④-6): 휴대폰도 윗줄 오른쪽에 종, 패널은 화면 폭에 맞춘다. */
 .nb { position: relative; display: flex; flex: none; }
 .nb .sh-bell { position: relative; }
 .nb-dot { position: absolute; right: 10px; top: 10px; width: 8px; height: 8px; border-radius: 50%; background: var(--coral); box-shadow: 0 0 0 2px #fff; }
@@ -34,4 +34,8 @@
 .nb-retry { border: 0; background: none; font: inherit; font-weight: 900; color: var(--coral-ink); text-decoration: underline; cursor: pointer; }
 .nb-ft { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 0 18px; box-shadow: 0 -1px 0 var(--line); font-size: 12px; font-weight: 700; color: var(--sub); flex: none; }
 .nb-ft a { font-size: 13px; font-weight: 900; color: var(--navy); text-decoration: none; white-space: nowrap; }
-@media (max-width: 767px) { .nb { display: none; } }
+@media (max-width: 767px) {
+  .nb .sh-bell { width: calc(var(--tap) + var(--sp-1)); height: calc(var(--tap) + var(--sp-1)); } /* 48px: 예전 윗줄 메뉴 단추와 같은 터치 영역 */
+  .nb-panel { position: fixed; left: var(--sp-2); right: var(--sp-2); top: calc(var(--top-h) + var(--sp-2)); width: auto; max-height: calc(100dvh - var(--top-h) - var(--tabs-h) - var(--sp-5)); }
+  .nb-panel::before { display: none; }
+}
