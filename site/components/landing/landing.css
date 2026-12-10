@@ -37,6 +37,12 @@
 @media (max-width: 599px) {
   .ld-score, .ld-sc-in { min-height: 300px; }
   .ld-sc-in { padding: var(--sp-4); }
+}
+/* 낮은 휴대폰(320×568 등): 소개 한 줄은 빼고 점수 카드를 줄여 코랄 버튼이 아래 탭 위 첫 화면에 들게. */
+@media (max-width: 599px) and (max-height: 700px) {
+  .ld-head p { display: none; }
+  .ld-score, .ld-sc-in { min-height: 0; }
+  .ld-sc-in { padding: var(--sp-3) var(--sp-4); }
   .ld-sc-go { align-self: stretch; }
 }
 

@@ -192,8 +192,10 @@ try {
     await page.locator(scope).waitFor();
     await page.locator(scope).scrollIntoViewIfNeeded();
     await page.waitForSelector(`${scope} .kmap[data-zoom]`);
-    await page.evaluate(() => window.scrollBy(0, -200));
+    // 지도 위쪽을 화면 위에서 150px 자리로(지도 가운데가 화면 안에 오게, 아래로는 쪽이 더 내려갈 수 있게).
+    await page.evaluate((sel) => window.scrollBy(0, document.querySelector(sel).getBoundingClientRect().top - 150), scope);
     const box = await page.locator(`${scope} .kmap > svg`).boundingBox();
+    assert.ok(box && box.y + box.height * 0.5 < 900, "지도 가운데가 화면 안");
     const z0 = await zoomOf(page, scope);
     const y0 = await page.evaluate(() => window.scrollY);
     await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.5);
@@ -294,7 +296,7 @@ try {
     await page.waitForSelector(".pl-map .kmap-line");
     assert.match(await page.locator("#map-credit").innerText(), /코스 © OpenStreetMap 기여자/, "390 목록 아래 지도 출처에 OSM");
   });
-  console.log(`e2e-page-map: 장소 지도(휠·끌기·두 번·단추·키보드·배율별·목록·주소·층) · 코스 선(그린 지도${naverBuild ? " · 가짜 네이버 지도" : ""}) · 첫 화면 지도(휠 양보·Ctrl+휠·누른 뒤) 통과`);
+  console.log(`e2e-page-map: 장소 지도(휠·끌기·두 번·단추·키보드·배율별·목록·주소·층) · 코스 선(그린 지도${naverBuild ? " · 가짜 네이버 지도" : ""}) · 대회 코스 지도(휠 양보·Ctrl+휠·누른 뒤) 통과`);
 } finally {
   await browser.close();
   server?.close();

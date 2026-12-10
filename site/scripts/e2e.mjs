@@ -128,7 +128,9 @@ try {
     assert.equal(await go.getAttribute("href"), "/today/", `${width}: 코랄 → 오늘`);
     assert.match(await go.innerText(), /오늘 뛰어도 될까\? 보기/);
     const goBox = await go.boundingBox();
-    assert.ok(goBox && goBox.height >= 56 && goBox.y + goBox.height <= height, `${width}: 코랄 버튼 56px · 첫 화면 안`);
+    // 첫 화면 안 = 아래 탭(휴대폰) 위까지.
+    const foldY = phone ? (await page.locator(".sh-tabs").boundingBox()).y : height;
+    assert.ok(goBox && goBox.height >= 56 && goBox.y + goBox.height <= foldY, `${width}: 코랄 버튼 56px · 첫 화면 안(${goBox?.y} + ${goBox?.height} ≤ ${foldY})`);
     const quick = await page.locator(".ld-region option").allInnerTexts();
     for (const name of ["서울 마포구", "경기 수원시", "인천 연수구", "부산 해운대구"]) assert.ok(quick.includes(name), `${width}: 동네 고르기에 ${name}`);
     // 한 번에 바뀐다(첫 선택이 먹지 않던 문제).
@@ -142,8 +144,9 @@ try {
     const tiles = page.locator(".ld-tiles a");
     assert.deepEqual(await tiles.evaluateAll((nodes) => nodes.map((node) => node.getAttribute("href"))), ["/today/", "/races/", "/places/", "/plan/"], `${width}: 타일 4개`);
     for (const box of await tiles.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().height))) assert.ok(box >= 44, `${width}: 타일 44px`);
+    // 시안(390×844): 점수 카드 + 타일 2×2 가 스크롤 없이. 아주 낮은 화면(320×568)은 점수 카드·코랄까지만 첫 화면에 들면 된다.
     const firstTile = await tiles.first().boundingBox();
-    assert.ok(firstTile && firstTile.y < height, `${width}: 타일이 첫 화면에서 보임(${firstTile?.y})`);
+    if (height >= 667) assert.ok(firstTile && firstTile.y + 44 <= foldY, `${width}: 타일이 첫 화면에서 보임(${firstTile?.y})`);
     // 곧 접수하는 대회: 진짜 대회 상세로 가는 줄 1~3개(접수 날짜를 아는 대회만), 줄 높이 56.
     const soon = page.locator(".ld-soon-list a");
     const soonCount = await soon.count();

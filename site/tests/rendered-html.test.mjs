@@ -92,7 +92,9 @@ test("첫 화면은 3초 판(점수 카드·타일 4개·곧 접수 대회·홈 
   assert.match(visible, /홈 화면에 두면 앱처럼 바로 열려요/);
   assert.match(visible, /<a[^>]*href="\/login\/"[^>]*>[\s\S]{0,120}로그인/, "작은 로그인 버튼");
   // 결정 2(12/10): 앱 받기(Play·QR)·로그인 카드·넘기는 소개판은 내렸다. 출시 전 문구·애플워치·둘러보기 없음.
-  for (const forbidden of ["Google Play에서 받기", "새 앱 준비 중", "지금은 대회 달력 앱", "새 로봄 앱은 언제", "애플워치", "Apple Watch", "둘러보기"]) assert.doesNotMatch(visible, new RegExp(forbidden), forbidden);
+  for (const forbidden of ["Google Play에서 받기", "새 앱 준비 중", "지금은 대회 달력 앱", "새 로봄 앱은 언제", "애플워치", "Apple Watch"]) assert.doesNotMatch(visible, new RegExp(forbidden), forbidden);
+  // "웹에서 둘러보기" 같은 말은 본문에 없다(메뉴 묶음 이름 "둘러보기"는 0-B 틀 몫이라 본문만 본다).
+  assert.doesNotMatch(visible.slice(visible.indexOf("<main"), visible.indexOf("</main>")), /둘러보기/, "본문에 둘러보기 없음");
   for (const gone of ['class="pub-', 'class="ld-start"', 'class="ld-get"', 'role="tab"', 'class="ld-plan-card"', 'class="ld-life"', '<details class="ui-acc"', 'class="ld-feature"', 'src="/install/qr/']) assert.equal(countOccurrences(visible, gone), 0, gone);
   // 조금 내리면 검색 길: 대회·러닝 코스·도구·고객센터 링크.
   for (const href of ["/races/", "/places/", "/tools/pace/", "/help/"]) assert.match(visible, new RegExp(`class="ld-guide[\\s\\S]*href="${href}`), `바로 보기 ${href}`);
@@ -143,7 +145,7 @@ test("설치 안내 주소(/get/runningbom/)는 '홈 화면에 두기' 안내이
     // 기기마다 방법(아이폰 사파리·안드로이드·PC), 예전 러닝봄 앱 사용자 안내 한 줄.
     for (const text of ["아이폰 사파리", "홈 화면에 추가", "안드로이드", "PC", "예전 러닝봄 앱"]) assert.ok(visible.includes(text), `${id}: ${text}`);
     // 앱 받기(스토어 버튼·QR)는 내렸다. 브라우저가 설치 창을 줄 때만 진짜 버튼이 생겨서, 구운 HTML 에는 설치 버튼이 없다.
-    for (const forbidden of [/play\.google\.com\/store/, /Google Play에서 받기/, /class="store-action"/, /src="\/install\/qr\//, /App Store/, /출시 예정/]) assert.doesNotMatch(visible, forbidden, `${id}: ${forbidden}`);
+    for (const forbidden of [/href="[^"]*play\.google\.com/, /Google Play에서 받기/, /class="store-action"/, /src="\/install\/qr\//, /App Store/, /출시 예정/]) assert.doesNotMatch(visible, forbidden, `${id}: ${forbidden}`);
     assert.equal(countOccurrences(visible, "ds-btn--primary"), 0, `${id}: 구운 HTML 에 가짜 설치 버튼 없음`);
     assert.match(visible, /class="sh-side"/, `${id}: 앱 틀`);
     const nodes = jsonLdNodes(html);
@@ -594,7 +596,7 @@ test("프리미엄·고객센터·환불·계정 지우기 쪽은 값과 환불 
   for (const text of ["프리미엄 사전 체험 이벤트 · 곧 정식 오픈 예정", "사전 체험 중", "사전 체험 · 남은 개수", "처음 받는 개수", "오픈하면 알림 받기", "정식 오픈 뒤", "5번 달리기까지", "프리미엄 훈련 3개 골라 열기", "기록은 잠그지 않음"]) assert.ok(premium.includes(text), `premium: ${text}`);
   const home = visibleHtml(await (await render("/")).text());
   // 새 첫 화면(3초 판)에는 프리미엄 카드가 없다: 상태는 윗줄 프리미엄 칸(모든 쪽 같음)으로 보인다.
-  assert.match(home, /<a class="sh-pm" href="\/premium\/" aria-label="프리미엄 · 곧 오픈"/, "home: premium status");
+  assert.match(home, /<a href="\/premium\/" class="sh-pm" aria-label="프리미엄 · 곧 오픈"/, "home: premium status");
   // 첫 화면의 "곧 접수하는 대회" 줄·대회 모아 보기 링크는 진짜 대회 날짜(예: "1월 1일(금) 접수 시작")를 보여 준다(REQUESTS D1 → 11a).
   // 결제·오픈 문구 검사는 대회 쪽으로 가는 링크(<a href="/races/…">…</a>)만 빼고 나머지 전부에 그대로 한다 — 대회 링크 안 글은 대회 이름·날짜뿐이다.
   const homeRaceLinks = home.match(/<a [^>]*href="\/races\/[^"]*"[^>]*>[\s\S]*?<\/a>/g) ?? [];

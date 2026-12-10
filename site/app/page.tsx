@@ -49,7 +49,7 @@ export default function Home() {
       <div className="ld-grid">
         <div className="ld-main">
           <HeroScore />
-          <nav className="ld-tiles" aria-label="둘러보기">
+          <nav className="ld-tiles" aria-label="바로 가기">
             {TILES.map((tile) => (
               <Card key={tile.href} href={tile.href} className="ld-tile">
                 <span className="ld-tile-ic" aria-hidden="true">{tile.icon}</span>
