@@ -14,6 +14,7 @@
 // - lines: 코스 선. 선을 그리는 동안 선의 credit(OSM → "코스 © OpenStreetMap 기여자")을 지도 출처 줄에 적는다.
 // - frame: 어디를 보일지(key 가 바뀔 때만 옮긴다), onView: 지도가 멈추면 자리·범위(목록 따라 바꾸기·주소 저장).
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { preconnect } from "react-dom";
 import { KoreaMap, sidoBubblePoint, type MapPadding, type MapViewState } from "./KoreaMap";
 import { AMENITIES, AMENITY_GLYPH, AMENITY_LABEL, type AmenityId } from "./map/glyphs";
 import {
@@ -227,6 +228,12 @@ export function WebMap({
   const [jump, setJump] = useState<{ base: string; frame: MapFrame } | null>(null);
   const frame = jump && jump.base === baseFrame.key ? jump.frame : baseFrame;
 
+  // 0) 열쇠가 있는 빌드는 네이버 지도 스크립트·지도 조각 주소에 미리 연결만 해 둔다(받지는 않음 — 받는 것은 아래 1)처럼 보일 때).
+  //    연결(DNS·TLS)이 지도보다 먼저 끝나 있어 휴대폰 첫 화면 지도가 덜 늦다(대개편 6+7 1단계). 조각 그림은 crossorigin 으로 온다.
+  if (NAVER_KEY_ID) {
+    preconnect("https://oapi.map.naver.com");
+    preconnect("https://nrbe.pstatic.net", { crossOrigin: "anonymous" });
+  }
   // 1) 열쇠가 있을 때만, 지도 상자가 화면에 들어오면 네이버 지도 스크립트를 부른다.
   // 지도 여백(고른 장소 칸 자리). 지도를 만드는 효과보다 먼저 두어야 그 안에서 읽을 수 있다(react-hooks 규칙).
   const padRef = useRef({ padTop, padRight, padBottom, padLeft });
