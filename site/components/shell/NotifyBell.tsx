@@ -3,7 +3,7 @@
 // 손님·서버 없는 빌드: 같은 패널에 예시 알림(미리 보기 표시, 점 없음). 알림 종류: 정모 알림 · 새 멤버 · 크루방 열림 · 닫힘 예고 · 제재 · 이의 신청 결과 · 장소 요청 결과.
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useMemberView } from "@/components/auth/member";
-import { useLiveDb } from "@/components/meet/live";
+import { useLiveDb } from "@/components/meet/live-db";
 import { UtilIcon } from "@/components/nav-icons";
 import {
   NOTIFY_TABS, agoWordOf, countUnreadNotifications, listNotifications, markAllNotificationsRead, markNotificationsRead, notificationView,

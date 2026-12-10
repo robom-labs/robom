@@ -11,7 +11,6 @@ import { useUnits } from "@/lib/prefs/display";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { IconArrowRight, IconClose, IconPin, IconPlaces, IconRoute, IconSearch } from "@/components/icons";
 import { OverlayButton } from "@/components/shell";
-import { OfflineBand } from "@/components/states/States";
 import { A, Button, EmptyState, FilterChip } from "@/components/ui";
 import { KOREA_MAP_CREDIT } from "@/components/KoreaMap";
 import { WebMap, type MapFrame, type MapLine, type MapPin, type MapViewState } from "@/components/WebMap";
@@ -399,7 +398,6 @@ export function PlacesBrowser() {
 
   return (
     <div className="pl" data-scope={korea ? "korea" : "region"} data-open={open || undefined} data-big={bigCourse ? "" : undefined} data-mode={mode.type}>
-      <OfflineBand />
       <header className="pl-band">
         <div className="pl-head">
           <h1 id="page-title">러닝 코스</h1>

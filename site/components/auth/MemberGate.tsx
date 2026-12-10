@@ -5,7 +5,7 @@
 // - 로그인 준비 중(시험 빌드): 지금 미리 보기 그대로(children).
 // - 로그인 + 가입 덜 마침: 빠진 단계로 보낸다.
 // - 로그인 + 가입 마침: 예시 자료(피리)를 숨기고 내 자료 또는 빈 상태·첫 방문 모습을 보여 준다. 예시 숫자는 회원에게 보이지 않는다.
-import { useEffect, useSyncExternalStore } from "react";
+import { Suspense, lazy, useEffect, useSyncExternalStore } from "react";
 import { Skeleton } from "@/components/ui/ds";
 import { IconArrowRight, IconLog, IconMe, IconMeet, IconPlan } from "@/components/icons";
 import type { NavKey } from "@/components/shell/nav";
@@ -14,17 +14,19 @@ import { Button, Card, Chip, EmptyState, PageHeader, buttonClass } from "@/compo
 import { WEEKDAYS, PLAN_ENGINE_VERSION } from "@/data/welcome-plan";
 import { getAuthBackend, saveFirstPlan, type MemberToday as MemberData } from "@/lib/auth";
 import { adoptRegion } from "@/lib/region-store";
-import { LiveMeetProvider, useLiveDb } from "@/components/meet/live";
+import { useLiveDb } from "@/components/meet/live-db";
 import { PlanStart, startPlanJson, type StartChoice } from "@/components/plan/PlanStart";
 import type { MadePlan } from "@/data/plan-maker";
 import { MemberGoals } from "./MemberGoals";
-import { MemberTemp } from "./MemberTemp";
 import { useMemberView } from "./member";
 import { useAuthAvailable } from "./hooks";
 import { ruleOf } from "./page-rules";
 import { MemberTodaySlotsContext } from "./member-today-slots";
 
 const noSubscribe = () => () => {};
+// 모임 실시간 자료·러닝 온도 칸은 그 화면의 회원에게만 — 늦게 받아 모든 쪽에 모임 코드·장소 목록이 실리지 않게(대개편 0-B).
+const LiveMeetProvider = lazy(() => import("@/components/meet/live").then((mod) => ({ default: mod.LiveMeetProvider })));
+const MemberTemp = lazy(() => import("./MemberTemp").then((mod) => ({ default: mod.MemberTemp })));
 /** 이 브라우저에 로그인 표시가 있나(SessionHint 가 그리기 전에 붙임). 서버·첫 렌더는 false. */
 const hinted = () => document.documentElement.dataset.member === "1";
 const LOGIN_COPY: Partial<Record<NavKey, string>> = {
@@ -134,7 +136,7 @@ function MemberEmpty({ page, data }: { page: NavKey; data: MemberData }) {
           </EmptyState>
         </Card>
         <MemberGoals />
-        <MemberTemp />
+        <Suspense fallback={null}><MemberTemp /></Suspense>
       </>
     );
   }
@@ -175,7 +177,9 @@ export function MemberGate({ page, children }: { page: NavKey; children: React.R
   if (view.status === "member" && rule.live && liveDb && view.data.userId) {
     return (
       <div key="member-live" className="mb-view mb-live" data-page={page}>
-        <LiveMeetProvider db={liveDb} user={{ id: view.data.userId, nickname: view.data.nickname, regionLabel: view.data.regionLabel }}>{children}</LiveMeetProvider>
+        <Suspense fallback={<Skeleton lines={4} height={240} />}>
+          <LiveMeetProvider db={liveDb} user={{ id: view.data.userId, nickname: view.data.nickname, regionLabel: view.data.regionLabel }}>{children}</LiveMeetProvider>
+        </Suspense>
       </div>
     );
   }

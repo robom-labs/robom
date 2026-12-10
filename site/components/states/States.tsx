@@ -68,11 +68,10 @@ export function OfflineBand() {
 }
 
 /** 화면을 그리다 멈췄을 때 쪽 전체에 두는 상자(app/error.tsx). */
-export function ErrorScreen({ onRetry }: { onRetry: () => void }) {
-  return (
-    <main id="main" className="st-page">
+export function ErrorScreen({ onRetry, framed }: { onRetry: () => void; /** 앱 틀(AppShell) 안: 로고·<main> 없이 상자만 */ framed?: boolean }) {
+  const box = (
       <section className="st-box" aria-labelledby="st-title">
-        <A href="/" aria-label="로봄 첫 화면"><RobomLogo width={104} title={null} /></A>
+        {!framed && <A href="/" aria-label="로봄 첫 화면"><RobomLogo width={104} title={null} /></A>}
         <span className="st-ic" aria-hidden="true"><IconInfo size={26} /></span>
         <h1 id="st-title">화면을 못 그렸어요</h1>
         <p>잠깐 문제 발생 · 다시 시도</p>
@@ -83,6 +82,6 @@ export function ErrorScreen({ onRetry }: { onRetry: () => void }) {
         </div>
         <p className="st-mail">계속 안 되면 <a href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("화면 오류")}`}>{SUPPORT_EMAIL}</a></p>
       </section>
-    </main>
   );
+  return framed ? <div className="st-page st-page--framed">{box}</div> : <main id="main" className="st-page">{box}</main>;
 }

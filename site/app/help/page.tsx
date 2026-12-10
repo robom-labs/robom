@@ -3,7 +3,6 @@ import { BreadcrumbLd } from "@/components/seo/JsonLd";
 import type { Metadata } from "next";
 import { IconCheck, IconChevronRight, IconClock, IconMail, IconRefund } from "@/components/icons";
 import { AppShell } from "@/components/shell";
-import { OfflineBand } from "@/components/states/States";
 import { A, Card, CardTitle, PageHeader } from "@/components/ui";
 import { pageMeta } from "@/lib/seo";
 import { REFUND_PROMISE, SUPPORT_EMAIL } from "@/lib/site";
@@ -21,7 +20,6 @@ export const metadata: Metadata = pageMeta({
 export default function HelpPage() {
   return (
     <AppShell active="help">
-      <OfflineBand />
       <PageHeader
         title="고객센터"
         meta={<>{SUPPORT_EMAIL} · 평일 2일 안 답변</>}

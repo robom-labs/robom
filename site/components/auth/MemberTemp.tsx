@@ -3,7 +3,7 @@
 // 서버 get_meet_eligibility(온도) · get_my_temp_history(원장, appealable) · appeal_temp_change. 서버 창구가 없는 빌드(가짜 로그인)는 그리지 않는다.
 import { useCallback, useEffect, useState } from "react";
 import { Card } from "@/components/ui";
-import { useLiveDb } from "@/components/meet/live";
+import { useLiveDb } from "@/components/meet/live-db";
 import { TempAppeal } from "@/components/meet/live-source";
 import { TempPill } from "@/components/meet/parts";
 import { getMeetEligibility, getMyTempHistory, type LiveDb, type TempLine } from "@/lib/live";

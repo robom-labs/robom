@@ -2,7 +2,7 @@
 // 1) 손님(로그인 켜진 빌드처럼 가짜 창구 · 로그인 안 함): 오늘·훈련·대회·모임이 로그인 안내 없이 열리고 "전체" 시트가 열린다.
 //    기록·내 정보·설정은 로그인 안내. 저장할 때 뜨는 로그인 시트(신호 "login")는 지금 쪽으로 돌아오는 주소를 단다.
 // 2) 회원 확인 중(로그인 표시 있음 · 창구가 늦게 옴): 설정·내 정보에 예시 러너(피리) 글·숫자 대신 뼈대. 확인 뒤에도 피리 숫자 없음.
-// 3) 표시 설정 마일: 훈련 카드 거리가 mi 로.
+// 3) 표시 설정 마일: 훈련 카드 거리가 mi 로. 4) 끊김 띠가 어느 쪽에서나 한 줄.
 // BROWSER=webkit 로 웹킷. E2E_GATE_PORT 로 포트.
 import assert from "node:assert/strict";
 import { chromium, webkit } from "playwright";
@@ -85,6 +85,21 @@ for (const path of ["/settings/", "/me/"]) {
   await context.close();
 }
 
+// 4) 끊김 띠: 틀이 모든 쪽에 한 번만(오늘·설정·대회)
+{
+  const { context, page } = await contextFor({});
+  for (const path of ["/today/", "/settings/", "/races/"]) {
+    await page.goto(`${baseUrl}${path}`, { waitUntil: "load" });
+    await page.waitForFunction(() => document.documentElement.dataset.shellKeys === "ready");
+    await context.setOffline(true);
+    await page.locator(".st-offline").waitFor();
+    assert.equal(await page.locator(".st-offline").count(), 1, `${path}: 끊김 띠 한 줄`);
+    await context.setOffline(false);
+    await page.locator(".st-offline").waitFor({ state: "detached" });
+  }
+  await context.close();
+}
+
 // 3) 표시 설정: 마일
 {
   const { context, page } = await contextFor({ display: { unit: "mile" } });
@@ -99,5 +114,5 @@ for (const path of ["/settings/", "/me/"]) {
 await browser.close();
 await server?.close?.();
 assert.deepEqual(errors.filter((text) => !/Failed to load resource|net::ERR|favicon/.test(text)), [], "콘솔 오류 없음");
-console.log(`gate e2e (${process.env.BROWSER || "chromium"}): 손님 4칸+전체·로그인 안내 3쪽·로그인 시트 · 회원 확인 중 뼈대(피리 0) · 마일 — 통과`);
+console.log(`gate e2e (${process.env.BROWSER || "chromium"}): 손님 4칸+전체·로그인 안내 3쪽·로그인 시트 · 회원 확인 중 뼈대(피리 0) · 끊김 띠 · 마일 — 통과`);
 process.exit(0);
