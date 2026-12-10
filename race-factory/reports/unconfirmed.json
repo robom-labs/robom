@@ -72,6 +72,54 @@
     "note": "울산 동구 염포산 전국마라톤 (공식 사이트 인증서 만료)"
   },
   {
+    "batch": "d1-seoul.json",
+    "note": "2027 고구려마라톤 (2027-02-28 뚝섬, 정보사이트 기준; 공식 접수 페이지가 runable.me라 출처 규칙상 못 씀)"
+  },
+  {
+    "batch": "d1-seoul.json",
+    "note": "2027 챌린지레이스 (mcrace.co.kr에 2027 예고만, 날짜·지난 대회 날짜 글자 없음)"
+  },
+  {
+    "batch": "d1-seoul.json",
+    "note": "제15회 산불예방 남산 우정마라톤 (2027-03-14 정보사이트 기준, 공식 koreatrail.net 인증서 오류)"
+  },
+  {
+    "batch": "d1-seoul.json",
+    "note": "KB스타런 (공식 kbstarrun.com은 사이트 폐쇄 안내만)"
+  },
+  {
+    "batch": "d1-seoul.json",
+    "note": "바다의 날 마라톤 (공식 badamarathon.com 접속 실패)"
+  },
+  {
+    "batch": "d1-seoul.json",
+    "note": "노원구청장배 마라톤 (nowonmarathon.com은 동호회 사이트로 대회 안내 없음)"
+  },
+  {
+    "batch": "d1-seoul.json",
+    "note": "서울 K-마라톤 (공식 seoulmarathon.org 도메인 조회 실패, 확인 안 함)"
+  },
+  {
+    "batch": "d1-seoul.json",
+    "note": "화이트런 생리대 기부마라톤·월리를 찾아라런·서울오픈마라톤 (공식 사이트에 대회 글자 내용 없음)"
+  },
+  {
+    "batch": "d1-seoul.json",
+    "note": "서울 펫림픽 & 런 위드 고·자유민주 마라톤 (공식 사이트 접속 실패)"
+  },
+  {
+    "batch": "d1-seoul.json",
+    "note": "보스턴 영웅 마라톤·튼튼이 마라톤·전국민 러닝크루 패밀리 마라톤·팀 K리그 런·하트시그널 러닝 페스타·나는 솔로런·마인드마라톤·우리함께런·자이스 스마일 레이스·대학생RUN (공식 페이지에 2026 대회만, 해마다 열리는지 근거 부족해 보류)"
+  },
+  {
+    "batch": "d1-seoul.json",
+    "note": "Run Your Way 하프레이스 서울 (공식 안내가 인스타그램뿐)"
+  },
+  {
+    "batch": "d1-seoul.json",
+    "note": "성북사랑 전국 마라톤·안양천 벚꽃 마라톤(구로)·구로구청장배·강북구청장배·영등포구청장배 (공식 안내가 카페뿐)"
+  },
+  {
     "batch": "daegu-gyeongbuk.json",
     "note": "제19회 전국새해알몸마라톤 (대구, 2027-01-03 집계상) - 공식 사이트 접속 불가"
   },
@@ -625,18 +673,6 @@
   },
   {
     "batch": "seoul.json",
-    "note": "제11회 산불조심 한국서울마라톤(2027-02-28 추정, nobulrun.com 본문 안 읽힘)"
-  },
-  {
-    "batch": "seoul.json",
-    "note": "2027 초코런(2027-02-14 추정, 공식 사이트 접속 불가)"
-  },
-  {
-    "batch": "seoul.json",
-    "note": "2027 제11회 새해일출런(2027-01-01 추정, 공식 사이트 접속 불가)"
-  },
-  {
-    "batch": "seoul.json",
     "note": "2027 머니투데이방송 삼일절 마라톤(2027-03-01 추정, mara1080 페이지 안 읽힘)"
   },
   {
@@ -646,10 +682,6 @@
   {
     "batch": "seoul.json",
     "note": "제6회 산악울트라(2027-04-11 추정, koreatrail.net 인증서 오류)"
-  },
-  {
-    "batch": "seoul.json",
-    "note": "제23회 한강시민마라톤(2026-12-05 추정, 공식 사이트 접속 불가)"
   },
   {
     "batch": "seoul.json",
@@ -681,23 +713,11 @@
   },
   {
     "batch": "seoul.json",
-    "note": "여의도 벚꽃 마라톤(매년 3월, 공식 사이트 접속 불가)"
-  },
-  {
-    "batch": "seoul.json",
-    "note": "한경서울마라톤(2026-10-05 개최, 공식 사이트 확인 못함)"
-  },
-  {
-    "batch": "seoul.json",
     "note": "바다의 날 마라톤(매년 5월 상암, 공식 사이트 인증서 오류)"
   },
   {
     "batch": "seoul.json",
     "note": "서울 K-마라톤(2026-03-22 광화문, 공식 도메인 조회 실패)"
-  },
-  {
-    "batch": "seoul.json",
-    "note": "대한경제마라톤(공식 사이트에 연도·날짜 표기 없음)"
   },
   {
     "batch": "seoul.json",
@@ -713,18 +733,10 @@
   },
   {
     "batch": "seoul.json",
-    "note": "송파구청장배 마라톤(공식 사이트 인증서 오류)"
-  },
-  {
-    "batch": "seoul.json",
     "note": "한강벚꽃마라톤(springrun.kr 연결 끊김)"
   },
   {
     "batch": "seoul.json",
     "note": "KB스타런(공식 페이지에 대회 내용 없음)"
-  },
-  {
-    "batch": "seoul.json",
-    "note": "강남하프레이스(공식 사이트 제목만 보임)"
   }
 ]
