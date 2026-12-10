@@ -5,7 +5,7 @@ import { useState } from "react";
 import { IconTrash, IconUserOff } from "@/components/icons";
 import { A, Button, Card } from "@/components/ui";
 import { getAuthBackend, providerInfo, requestDeletion } from "@/lib/auth";
-import { signOut, useSession } from "@/lib/auth/session";
+import { forgetThisBrowser, signOut, useSession } from "@/lib/auth/session";
 import { mailto } from "@/lib/site";
 import { useMemberView } from "./member";
 
@@ -41,6 +41,7 @@ export function AccountActions() {
     const error = backend ? await requestDeletion(backend) : { message: "no backend" };
     if (error) { setBusy(null); setFailed(true); return; }
     await signOut("local");
+    forgetThisBrowser(true); // S9: 계정을 지우면 이 브라우저의 로봄 저장도 모두 지운다.
     setBusy(null);
     setDone(true);
   }

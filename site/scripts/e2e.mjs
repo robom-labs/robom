@@ -425,50 +425,80 @@ try {
     await context.close();
   }
 
-  // ── 현재 위치(§47·§48): 처음 물을 때 한 줄 안내 + 약관 링크, 허락하면 가까운 동네, 좌표·동네는 저장하지 않음, "쓰지 않기" ──
+  // ── 현재 위치(대개편 0-B "위치는 한 번만"): 들어와도 묻지 않음 → 이유를 먼저 보고 눌러야 묻기 → 찾은 시·군·구 이름만 기억(좌표 없음)
+  //    → 다른 쪽에서 다시 묻지 않음 → 다시 찾기·쓰지 않기·돌아가기(묻지 않음)·거절 기억 ──
   {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
     await stubWeather(context);
-    // 브라우저 위치 창 대신: 시험이 답을 줄 때까지 "묻는 중"으로 둔다.
+    // 브라우저 위치 창 대신: 시험이 답을 줄 때까지 "묻는 중"으로 둔다. 몇 번 물었는지 센다(쪽마다 새로 셈).
     await context.addInitScript(() => {
-      const geo = { getCurrentPosition(ok, fail) { window.__locAsk = { ok, fail }; }, watchPosition() { return 0; }, clearWatch() {} };
+      window.__locAsks = 0;
+      const geo = { getCurrentPosition(ok, fail) { window.__locAsks += 1; window.__locAsk = { ok, fail }; }, watchPosition() { window.__locAsks += 1; return 0; }, clearWatch() {} };
       Object.defineProperty(navigator, "geolocation", { configurable: true, get: () => geo });
     });
     const page = await context.newPage();
     const sent = [];
     page.on("request", (request) => { if (/35\.16|129\.16|37\.49|126\.86/.test(request.url() + (request.postData() ?? ""))) sent.push(request.url()); });
+    const asks = () => page.evaluate(() => window.__locAsks);
     await open(page, "/");
-    await page.waitForSelector(".loc-notice");
-    assert.match(await page.locator(".loc-notice").innerText(), /이 브라우저 안에서만 쓰고 저장하거나 보내지 않아요/, "처음 물을 때 한 줄 안내");
-    assert.equal(await page.locator('.loc-notice a[href="/terms/location/"]').count(), 1, "안내에 위치 약관 링크");
+    await page.waitForTimeout(600);
+    assert.equal(await asks(), 0, "첫 화면: 들어와도 위치를 묻지 않음");
+    assert.equal(await page.locator(".loc-notice").count(), 0, "물음창 옆 안내 띠 없음(이유는 버튼 옆에)");
+    // 점수 카드의 "현재 위치로 보기" → 처음이면 동네 고르기 창에서 이유부터(아직 묻지 않음).
+    await page.locator(".ld-score .loc-chip .loc-on").click();
+    await page.waitForSelector("dialog[open] .loc-box");
+    assert.equal(await asks(), 0, "이유를 보여 주는 동안은 묻지 않음");
+    assert.match(await page.locator("dialog[open] .loc-box").innerText(), /찾은 동네 이름만/, "무엇을 기억하는지 먼저 알림");
+    assert.equal(await page.locator('dialog[open] .loc-box a[href="/terms/location/"]').count(), 1, "위치 약관 링크");
+    await page.locator("dialog[open] .loc-btn--main").click();
     await page.waitForFunction(() => window.__locAsk);
+    assert.equal(await asks(), 1, "누르면 한 번 묻기");
     await page.evaluate(() => window.__locAsk.ok({ coords: { latitude: 35.1631, longitude: 129.1636 } }));
+    await page.waitForFunction(() => document.querySelector("dialog[open] .loc-box[data-state=on]")?.textContent?.includes("부산 해운대구"));
+    await page.keyboard.press("Escape");
     await page.waitForFunction(() => document.querySelector(".ld-score-line")?.textContent?.includes("현재 위치 · 부산 해운대구"));
-    assert.equal(await page.locator(".loc-notice").count(), 0, "찾은 뒤 안내 닫힘");
     assert.equal(await page.locator(".ld-score .loc-here").isVisible(), true, "카드에 현재 위치 표시");
-    assert.equal(await page.evaluate(() => localStorage.getItem("robom:region:v1")), null, "현재 위치 동네는 저장하지 않음");
+    assert.equal(await page.evaluate(() => localStorage.getItem("robom:region:v1")), null, "현재 위치 동네는 '고른 동네'로 저장하지 않음");
+    assert.deepEqual(await page.evaluate(() => { const v = JSON.parse(localStorage.getItem("robom:loc:v2")); return [v.mode, v.key, Object.keys(v).sort().join(",")]; }), ["found", "부산 해운대구", "at,key,mode"], "찾은 시·군·구 이름만 기억");
     assert.doesNotMatch(await page.evaluate(() => JSON.stringify({ ...localStorage })), /35\.16|129\.16/, "좌표를 브라우저에 남기지 않음");
+    // 다른 쪽: 다시 묻지 않고 기억한 동네로 바로.
     await open(page, "/races/");
+    await page.waitForFunction(() => document.querySelector(".sh-wx .wx-place")?.textContent === "부산 해운대구");
+    await page.waitForTimeout(400);
+    assert.equal(await asks(), 0, "다른 쪽에서는 다시 묻지 않음");
+    assert.equal(await page.locator(".sh-wx .wx-here").count(), 1, "윗줄 알약에 현재 위치");
+    // §53: 대회 화면도 현재 위치가 기준.
+    await page.waitForFunction(() => document.querySelector(".rc-where")?.textContent?.includes("부산 해운대구 기준"));
+    assert.equal(await page.locator(".rc-where .loc-here").isVisible(), true, "대회 머리줄에 현재 위치");
+    // 내 위치 다시 찾기 → §57: 구로구 고척동(양천구청이 더 가까운 자리)도 경계 안이면 구로구.
+    await page.locator(".sh-wx").click();
+    await page.locator('dialog[open] .loc-box button:has-text("내 위치 다시 찾기")').click();
     await page.waitForFunction(() => window.__locAsk);
     await page.evaluate(() => window.__locAsk.ok({ coords: { latitude: 37.4982, longitude: 126.8672 } }));
     await page.waitForFunction(() => document.querySelector(".sh-wx .wx-place")?.textContent === "서울 구로구");
-    // §57: 구로구 고척동(양천구청이 더 가까운 자리)도 경계 안이면 구로구.
-    assert.equal(await page.locator(".sh-wx .wx-here").count(), 1, "윗줄 알약에 현재 위치");
-    assert.equal(await page.locator(".loc-notice").count(), 0, "두 번째부터는 안내 없이");
-    // §53: 대회 화면도 현재 위치가 기준 — 머리줄 "서울 구로구 기준 · 가까운 대회부터" + 현재 위치 표시.
-    await page.waitForFunction(() => document.querySelector(".rc-where")?.textContent?.includes("서울 구로구 기준"));
-    assert.equal(await page.locator(".rc-where .loc-here").isVisible(), true, "대회 머리줄에 현재 위치");
-    await page.locator(".sh-wx").click();
-    await page.locator("dialog[open] .loc-chip .loc-off").click();
-    assert.equal(await page.evaluate(() => localStorage.getItem("robom:loc:v1")), "off", "현재 위치 쓰지 않기 기억");
+    assert.equal(await asks(), 1, "다시 찾기 = 한 번 묻기");
+    // 위치 쓰지 않기: 다시 묻지 않고, 보던 동네는 고른 동네로 이어지고, 찾은 동네는 '돌아가기'용으로만 남김.
+    await page.locator('dialog[open] .loc-box button:has-text("위치 쓰지 않기")').click();
+    assert.deepEqual(await page.evaluate(() => { const v = JSON.parse(localStorage.getItem("robom:loc:v2")); return [v.mode, v.key]; }), ["off", "서울 구로구"], "현재 위치 쓰지 않기 기억");
     assert.equal(await page.evaluate(() => localStorage.getItem("robom:region:v1")), "서울 구로구", "보던 동네는 고른 동네로 이어짐");
     assert.equal(await page.locator(".sh-wx .wx-here").count(), 0, "쓰지 않기 뒤 알약에 현재 위치 없음");
     assert.equal(await page.locator(".rc-where .loc-here").count(), 0, "쓰지 않기 뒤 대회 머리줄에도 현재 위치 없음");
     assert.equal(await page.locator(".rc-where .loc-on").isVisible(), true, "대회 머리줄에 다시 켜는 단추");
+    // 현재 위치로 돌아가기: 묻지 않고 찾아 둔 동네로.
+    await page.locator('dialog[open] .loc-box button:has-text("현재 위치로 돌아가기")').click();
+    await page.waitForFunction(() => document.querySelectorAll(".sh-wx .wx-here").length === 1);
+    assert.equal(await asks(), 1, "돌아가기는 묻지 않음");
+    // 거절: 기억하고, 다음엔 "허락하는 법"으로.
+    await page.locator('dialog[open] .loc-box button:has-text("내 위치 다시 찾기")').click();
+    await page.waitForFunction(() => window.__locAsks === 2);
+    await page.evaluate(() => window.__locAsk.fail({ code: 1, PERMISSION_DENIED: 1 }));
+    await page.waitForSelector('dialog[open] .loc-box[data-state=denied] button:has-text("허락하는 법")');
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("robom:loc:v2")).mode), "denied", "거절 기억");
     await page.keyboard.press("Escape");
     await open(page, "/");
     await page.waitForFunction(() => document.querySelector(".ld-score-line")?.textContent?.includes("서울 구로구 동네 예보"));
-    assert.equal(await page.evaluate(() => window.__locAsk ?? null), null, "쓰지 않기를 고르면 다시 묻지 않음");
+    await page.waitForTimeout(400);
+    assert.equal(await asks(), 0, "거절한 뒤에는 쪽을 열어도 묻지 않음");
     // 오늘 화면도 같은 날씨 부품(§47·§48 "연장선"): 숫자 줄 없는 띠, 받은 시각 글자 없음, 출처는 바닥글 한 줄.
     await open(page, "/today/");
     await page.waitForFunction(() => document.querySelectorAll(".sky-band .srow i").length >= 24);

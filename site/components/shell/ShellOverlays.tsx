@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { LocateChip } from "@/components/region/LocateChip";
 import { REGIONS, SIDO_NAMES, type SidoName } from "@/data/regions";
 import type { SearchItem } from "@/data/search-index";
-import { setRegion, useRegion } from "@/lib/region-store";
+import { setRegion, useLocation, useRegion } from "@/lib/region-store";
 import { INSTALL_QR_SRC, INSTALL_URL, PLAY_URL } from "@/lib/site";
 import { IconExternal, IconPhone, IconPlaces, IconRaces, IconSearch, IconTrain } from "../icons";
 import { NavIcon, UtilIcon } from "../nav-icons";
@@ -98,18 +98,19 @@ function SearchPalette({ open, onClose }: { open: boolean; onClose: () => void }
 
 function RegionPicker({ open, onClose }: { open: boolean; onClose: () => void }) {
   const region = useRegion();
+  const located = useLocation();
   const [picked, setPicked] = useState<SidoName | null>(null);
   const sido = picked ?? region.sido;
   const cities = REGIONS.filter((item) => item.sido === sido);
   return (
     <Modal open={open} onClose={() => { setPicked(null); onClose(); }} title="동네 고르기" wide labelledBy="region-title">
-      <LocateChip className="sh-region-loc" />
+      <LocateChip className="sh-region-loc" variant="full" />
       <div className="sh-region-sido" role="group" aria-label="시·도">
         {SIDO_NAMES.map((name) => <button key={name} type="button" aria-pressed={name === sido} onClick={() => setPicked(name)}>{name}</button>)}
       </div>
       <div className="sh-region-city" role="group" aria-label={`${sido} 시·군·구`}>
         {cities.map((item) => (
-          <button key={item.key} type="button" aria-pressed={item.key === region.key} onClick={() => { setRegion(item.key); setPicked(null); onClose(); toast(`동네를 ${item.label}(으)로 바꿨어요`); }}>{item.city}</button>
+          <button key={item.key} type="button" aria-pressed={item.key === region.key} onClick={() => { const wasHere = located.status === "on" && located.key !== item.key; setRegion(item.key); setPicked(null); onClose(); toast(wasHere ? `현재 위치 대신 ${item.label}(으)로 볼게요 · 동네 고르기에서 돌아갈 수 있어요` : `동네를 ${item.label}(으)로 바꿨어요`); }}>{item.city}</button>
         ))}
       </div>
     </Modal>
