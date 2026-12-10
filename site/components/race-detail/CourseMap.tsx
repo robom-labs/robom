@@ -10,6 +10,8 @@ import type { RaceCourse } from "@/data/race-detail-courses";
 import { NAVER_KEY_ID, loadNaver as loadNaverShared, refusedListeners } from "@/components/WebMap";
 import { KoreaMap, project, type MapFrame, type MapPin } from "@/components/KoreaMap";
 import { attachNaverUX, type WheelMode } from "@/components/map/ux";
+import { addFlowOverlay } from "@/components/map/flow-overlay";
+import { flowShape } from "@/lib/course-flow";
 import { metersPerPx } from "@/components/map/lod";
 import { cumulativeKm, kmText, lineBounds, nearestKm, pointAtKm, turnaround } from "@/lib/race-course";
 
@@ -187,9 +189,14 @@ export function CourseMap({ course, label, wheel, hoverKm, onHoverKm, command, c
           setTicks();
           return;
         }
-        const path = c.line.map(([lat, lng]) => new maps.LatLng(lat, lng));
-        overlays.push(new maps.Polyline({ map, path, strokeColor: "#ffffff", strokeWeight: 9, strokeOpacity: 0.9, strokeLineCap: "round", strokeLineJoin: "round", zIndex: 1, clickable: false }));
-        overlays.push(new maps.Polyline({ map, path, strokeColor: "#f35f46", strokeWeight: 5, strokeOpacity: 0.95, strokeLineCap: "round", strokeLineJoin: "round", zIndex: 2, clickable: false }));
+        // 선 + 달리는 방향(v2 ⑯-5): 흐르는 화살표 · 출발 ▶ · 도착 깃발 · 반환점 ↩ · 칩 "× N바퀴"를 덧그림 하나로(글 이름표 없음).
+        const flow = addFlowOverlay(maps, map, [{ shape: flowShape(c), options: { width: 7 } }]);
+        if (flow) overlays.push(flow as NOverlay);
+        else {
+          const path = c.line.map(([lat, lng]) => new maps.LatLng(lat, lng));
+          overlays.push(new maps.Polyline({ map, path, strokeColor: "#ffffff", strokeWeight: 9, strokeOpacity: 0.9, strokeLineCap: "round", strokeLineJoin: "round", zIndex: 1, clickable: false }));
+          overlays.push(new maps.Polyline({ map, path, strokeColor: "#f35f46", strokeWeight: 5, strokeOpacity: 0.95, strokeLineCap: "round", strokeLineJoin: "round", zIndex: 2, clickable: false }));
+        }
         const big = g.total > 12 ? 5 : 0;
         for (let km = 1; km < g.total - 0.3; km += 1) {
           const at = pointAtKm(c.line, km, g.cum);
@@ -197,11 +204,7 @@ export function CourseMap({ course, label, wheel, hoverKm, onHoverKm, command, c
           if (big && km % big === 0) { marker.setMap(map); overlays.push(marker); } else ticks.push(marker);
         }
         for (const [index, spot] of (c.water ?? []).entries()) overlays.push(new maps.Marker({ map, position: new maps.LatLng(spot[0], spot[1]), title: `급수대 ${index + 1}`, icon: icon(tag("rdm-water", "급수")), zIndex: 20, clickable: false }));
-        if (g.turn) overlays.push(new maps.Marker({ map, position: new maps.LatLng(g.turn.at[0], g.turn.at[1]), title: "반환점", icon: icon(tag("rdm-turn", `반환 ${kmText(g.turn.km)}km`)), zIndex: 30, clickable: false }));
-        const start = c.line[0], end = c.line[c.line.length - 1];
-        const loop = Math.abs(start[0] - end[0]) + Math.abs(start[1] - end[1]) < 0.001;
-        overlays.push(new maps.Marker({ map, position: new maps.LatLng(end[0], end[1]), title: "도착", icon: icon(tag("rdm-end", loop ? "출발·도착" : "도착")), zIndex: 40, clickable: false }));
-        if (!loop) overlays.push(new maps.Marker({ map, position: new maps.LatLng(start[0], start[1]), title: "출발", icon: icon(tag("rdm-start", "출발")), zIndex: 41, clickable: false }));
+
         setTicks();
         state.fit();
         state.showHere(live.current.hoverKm);
@@ -269,13 +272,12 @@ export function CourseMap({ course, label, wheel, hoverKm, onHoverKm, command, c
     const out: MapPin[] = [];
     const start = course.line[0];
     if (venue) return [{ id: "start", lat: start[0], lng: start[1], label: venue.label, caption: venue.label, color: "#1d3047", rank: 3 }];
-    out.push({ id: "start", lat: start[0], lng: start[1], label: "출발·도착", caption: "출발·도착", color: "#1d3047", rank: 3 });
-    if (geo.turn) out.push({ id: "turn", lat: geo.turn.at[0], lng: geo.turn.at[1], label: `반환 ${kmText(geo.turn.km)}km`, caption: `반환 ${kmText(geo.turn.km)}km`, color: "#1d3047", rank: 2 });
+    // 출발 ▶ · 도착 깃발 · 반환점 ↩ 은 선과 함께 그린다(KoreaMap 의 direction 선) — 글 이름표 핀은 두지 않는다.
     (course.water ?? []).forEach((spot, index) => out.push({ id: `water-${index}`, lat: spot[0], lng: spot[1], label: "급수", caption: "급수", color: "#2f6fe4", rank: 1 }));
     if (hoverKm != null) { const at = pointAtKm(course.line, hoverKm, geo.cum); out.push({ id: "here", lat: at[0], lng: at[1], label: `${kmText(hoverKm)}km`, rank: 9 }); }
     return out;
   }, [course, geo, hoverKm, venue]);
-  const lines = useMemo(() => (venue ? [] : [{ id: course.distanceLabel, path: course.line }]), [course, venue]);
+  const lines = useMemo(() => (venue ? [] : [{ id: course.distanceLabel, path: course.line, direction: course.direction, turnarounds: course.turnarounds, laps: course.laps }]), [course, venue]);
 
   // 그린 지도 위 마우스 → km(그 지도의 평면 좌표로 계산).
   const planeLine = useMemo(() => course.line.map(([lat, lng]) => project(lat, lng)), [course]);
