@@ -210,7 +210,8 @@
 .rd-alert-pm { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; color: var(--coral-ink); font-weight: 900; }
 .rd-join-link { display: flex; align-items: center; gap: 10px; min-height: 52px; margin-top: 12px; padding: 0 14px; border-radius: 14px; box-shadow: inset 0 0 0 1.5px var(--line-2); font-size: 14px; }
 .rd-join-link b { font-weight: 900; word-break: keep-all; white-space: nowrap; }
-.rd-join-link span { flex: 1; min-width: 0; overflow-wrap: anywhere; color: var(--sub); font-size: 12.5px; font-weight: 700; }
+/* 주소는 사람이 읽는 이름(한글 도메인은 한글로) 한 줄 · 넘치면 … (12/9 "xn--…" 문자 그대로 보이던 것). */
+.rd-join-link span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--sub); font-size: 12.5px; font-weight: 700; }
 .rd-join-link:hover { background: var(--hover); }
 
 /* ── 가는 길 ── */
@@ -340,12 +341,13 @@
   .rd-sources { grid-template-columns: minmax(0, 1fr); margin-top: 14px; }
   .rd-sources li a { min-height: 44px; }
   .rd-fee-table th:nth-child(2), .rd-fee-table td:nth-child(2) { display: none; }
-  .rd-dock { position: fixed; left: 12px; right: 12px; bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom, 0px) + 10px); z-index: 35; display: block; }
+  /* 아래 탭 막대 위 + 가운데 솟은 탭(약 16px)이 덮지 않을 만큼 더 띄운다(12/9 "다음 대회 알림"을 솟은 "훈련" 동그라미가 덮음). */
+  .rd-dock { position: fixed; left: var(--sp-3); right: var(--sp-3); bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom, 0px) + var(--sp-5)); z-index: 35; display: block; }
   .rd-dock .rd-cta { width: 100%; box-shadow: 0 10px 24px rgba(217, 61, 34, .28); }
   .rd-dock .rd-cta[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--coral-strong), 0 10px 24px rgba(29, 48, 71, .16); }
   /* 아래 붙은 버튼에 마지막 칸·바닥글이 가리지 않게 */
   .rd-sources { margin-bottom: 16px; }
-  .sh-main:has(.rd-dock) .sh-foot { padding-bottom: 84px; }
+  .sh-main:has(.rd-dock) .sh-foot { padding-bottom: calc(var(--tap) + var(--sp-7) + var(--sp-2)); }
   /* 좁은 화면: "준비 중" 상자는 표 위에 덮지 않고 표 아래에 둔다 */
   .rd-wx-state { position: static; transform: none; width: auto; margin-top: 10px; box-shadow: inset 0 0 0 1px var(--line); }
 }
@@ -399,3 +401,11 @@
 .rd-hero-warn > svg { flex: none; margin-top: 3px; }
 .rd-hero-warn b { font-weight: 900; white-space: nowrap; }
 .rd-plan-link { margin-top: 12px; min-height: 48px; }
+
+/* ── 대개편 5 1단계(12/10): 공식 사이트에서 확인한 날(핵심 6칸 아래 한 줄) ── */
+.rd-checked { display: flex; align-items: center; gap: var(--sp-2); margin: 0; padding: var(--sp-3) var(--sp-4); border-top: 1px solid var(--c-line); color: var(--c-text-2); font-size: var(--fs-tag); font-weight: var(--fw-bold); }
+.rd-checked svg { flex: none; color: var(--c-ok); }
+.rd-checked b { color: var(--c-text); font-weight: var(--fw-heavy); }
+.rd-checked[data-stale] { color: var(--c-warn); }
+.rd-checked[data-stale] svg { color: var(--c-warn); }
+.rd-alert-mine .rd-ex { margin-left: var(--sp-2); color: var(--c-warn); font-size: var(--fs-tag); font-weight: var(--fw-bold); }

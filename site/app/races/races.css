@@ -6,26 +6,26 @@
 .rc-where { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin: 0; color: var(--sub); font-size: 14px; font-weight: 700; }
 .rc-where > svg { color: var(--coral-ink); flex: none; }
 .rc-where b { color: var(--navy); font-weight: 900; }
-.rc-where-btn { display: inline-flex; align-items: center; min-height: 32px; padding: 0 10px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px var(--line-2); background: #fff; color: var(--navy); font-size: 13px; font-weight: 900; cursor: pointer; }
-.rc-where .loc-chip button { min-height: 32px; padding: 0 10px; font-size: 13px; }
-.rc-where .loc-here { min-height: 32px; padding: 0 10px; box-shadow: inset 0 0 0 1.5px var(--line-2); font-size: 13px; }
-.rc-mine-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px; background: #f3effe; color: #4f3f85; font-size: 13.5px; font-weight: 900; }
+.rc-where-btn { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 12px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px var(--line-2); background: #fff; color: var(--navy); font-size: 13px; font-weight: 900; cursor: pointer; }
+.rc-where .loc-chip button { min-height: var(--tap); padding: 0 12px; font-size: 13px; }
+.rc-where .loc-here { min-height: var(--tap); padding: 0 12px; box-shadow: inset 0 0 0 1.5px var(--line-2); font-size: 13px; }
+.rc-mine-chip { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); padding: 0 14px; border-radius: 999px; background: #f3effe; color: #4f3f85; font-size: 13.5px; font-weight: 900; }
 .rc-mine-chip b { color: #6a3fd0; font-size: 18px; }
-.rc-mine-btn { min-height: 40px; }
+.rc-mine-btn { min-height: var(--tap); }
 
 /* ── 고르기 한 줄 ── */
 .rc-pick { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: var(--gutter); padding: 10px 14px; border-radius: var(--r-card); background: #fff; box-shadow: var(--shadow); }
 .rc-pick-where { display: inline-flex; align-items: center; gap: 8px; color: var(--sub); font-size: 13.5px; font-weight: 700; }
-.rc-pick-where .ui-select { width: auto; min-width: 150px; min-height: 40px; font-size: 14px; }
+.rc-pick-where .ui-select { width: auto; min-width: 150px; min-height: var(--tap); font-size: 14px; }
 .rc-pick-bar { width: 1px; height: 24px; background: var(--line); flex: none; }
-.rc-dchip { gap: 5px; min-height: 36px; padding: 0 12px; font-size: 13.5px; cursor: pointer; white-space: nowrap; }
+.rc-dchip { gap: 5px; min-height: var(--tap); padding: 0 12px; font-size: 13.5px; cursor: pointer; white-space: nowrap; }
 .rc-dchip small, .rc-openonly small { font-size: 12.5px; font-weight: 700; }
 .rc-dchip[data-zero] { border-style: dashed; background: #fff; }
 .rc-dchip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; opacity: 1; }
-.rc-openonly { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); color: var(--navy); font-size: 13.5px; font-weight: 900; white-space: nowrap; cursor: pointer; }
+.rc-openonly { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); padding: 0 12px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); color: var(--navy); font-size: 13.5px; font-weight: 900; white-space: nowrap; cursor: pointer; }
 .rc-openonly i { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
 .rc-openonly[aria-pressed="true"] { background: var(--green-tint); box-shadow: inset 0 0 0 2px var(--green-ink); color: var(--green-ink); }
-.rc-reset { min-height: 36px; margin-left: auto; padding: 0 8px; color: var(--sub); font-size: 13.5px; font-weight: 900; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; cursor: pointer; }
+.rc-reset { min-height: var(--tap); margin-left: auto; padding: 0 8px; color: var(--sub); font-size: 13.5px; font-weight: 900; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; cursor: pointer; }
 .rc-reset:hover { color: var(--navy); }
 
 .rc-top { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--gutter); align-items: start; }
@@ -34,10 +34,11 @@
 .ui-card.rc-cal { padding: 18px 18px 14px; }
 .rc-cal-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
 .rc-cal-head h2 { min-width: 132px; font-size: 22px; letter-spacing: -.03em; text-align: center; }
-.rc-cal-nav { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--coral-tint); color: var(--coral-ink); cursor: pointer; }
+.rc-cal-nav { display: grid; place-items: center; width: var(--tap); height: var(--tap); border-radius: 50%; background: var(--coral-tint); color: var(--coral-ink); cursor: pointer; }
 .rc-cal-nav:disabled { background: #f6f1ed; color: var(--faint); cursor: default; }
-.rc-cal-this { min-height: 36px; padding: 0 12px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px var(--line-2); color: var(--sub); font-size: 13px; font-weight: 700; cursor: pointer; }
-.rc-cal-this:disabled { color: var(--faint); cursor: default; }
+.rc-cal-this { min-height: var(--tap); padding: 0 12px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px var(--line-2); color: var(--sub); font-size: 13px; font-weight: 700; cursor: pointer; }
+/* 이번 달을 보고 있을 때: 흐린 글씨(대비 2.4) 대신 읽히는 회색 + 테두리만 옅게(12/9 대비 점검). */
+.rc-cal-this:disabled { color: var(--c-text-2); box-shadow: inset 0 0 0 1.5px var(--c-line); cursor: default; }
 .rc-cal-grid { display: grid; gap: 4px; }
 .rc-cal-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .rc-cal-week[data-hide] { display: none; }
@@ -107,7 +108,7 @@
 .rc-list { margin-top: 28px; scroll-margin-top: calc(var(--top-h) + 12px); }
 .rc-count { display: flex; align-items: center; gap: 10px 12px; flex-wrap: wrap; margin-bottom: 12px; }
 .rc-count h2 b { color: var(--coral-ink); }
-.rc-daychip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 10px 0 14px; border-radius: 999px; background: var(--navy); color: #fff; font-size: 13.5px; font-weight: 900; cursor: pointer; }
+.rc-daychip { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); padding: 0 10px 0 14px; border-radius: 999px; background: var(--navy); color: #fff; font-size: 13.5px; font-weight: 900; cursor: pointer; }
 .rc-count-r { margin-left: auto; }
 .rc-badge { display: inline-flex; align-items: center; gap: 5px; min-height: 24px; padding: 0 9px; border-radius: 999px; background: #f1ede9; color: #4d5b6f; font-size: 12px; font-weight: 900; white-space: nowrap; }
 .rc-badge[data-k="soon"] { background: #eaf0fb; color: var(--blue-ink); }
@@ -300,3 +301,16 @@
   .rc-index-links { padding: 12px 18px 4px; }
 }
 @media (prefers-reduced-motion: reduce) { .rc-fold svg, .rc-ended-btn svg { transition: none; } }
+
+/* ── 대개편 5 1단계(12/10): 예시 표시 · 확인한 날 · 위치 찾는 중 · 결과 0개 · 정렬 버튼 크기 ── */
+.rc-ex { display: inline-flex; align-items: center; margin-right: var(--sp-1); padding: 0 var(--sp-2); border-radius: var(--rad-pill); background: var(--c-warn-tint); color: var(--c-warn); font-size: var(--fs-tag); font-weight: var(--fw-heavy); }
+.rc-sc-t .rc-ex { margin-left: var(--sp-2); }
+.rc-ex-note { margin: calc(-1 * var(--sp-1)) 0 var(--sp-2); color: var(--c-text-2); font-size: var(--fs-tag); font-weight: var(--fw-bold); }
+.rc-locsay { margin: 0 0 var(--sp-3); color: var(--c-text-2); font-size: var(--fs-sub); font-weight: var(--fw-bold); }
+.rc-stale { display: block; margin-top: var(--sp-1); color: var(--c-warn); font-size: var(--fs-tag); font-weight: var(--fw-bold); }
+.rc-note { margin: var(--sp-3) 0 0; color: var(--c-text-2); font-size: var(--fs-tag); font-weight: var(--fw-bold); line-height: var(--lh-body); }
+.rc-empty { margin: var(--sp-2) 0; }
+.rp-checked { margin: var(--sp-3) 0 0; color: var(--c-text-2); font-size: var(--fs-tag); font-weight: var(--fw-bold); }
+.rp-checked b { color: var(--c-text); font-weight: var(--fw-heavy); }
+.rp-checked[data-stale] { color: var(--c-warn); }
+.rc-count-r .ui-seg button { min-height: var(--tap); }

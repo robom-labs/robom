@@ -1,7 +1,10 @@
 // 대회 상세(/races/<id>/) 전용 브라우저 검사. scripts/e2e.mjs 가 화면 폭마다 부른다.
 // 머리·주 버튼(상태 따라, 휴대폰은 아래에 붙음)·페이스 계산기·알림 미리 보기·끝난 대회 띠·가로 넘침·접근성을 본다.
+// 대개편 5 1단계: 공식 사이트에서 확인한 날 · 접수 칸 주소는 사람이 읽는 이름(xn-- 그대로 X) · 폰 아래 버튼이 탭 막대(솟은 가운데 탭 포함)와 안 겹침 ·
+// 표시 설정 마일(페이스 /mi · 구간 mi · 참가비 표 거리 mi) 한 번.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { domainToUnicode } from "node:url";
 
 const koreaToday = () => new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10);
 const daysUntil = (iso, today) => (Date.parse(`${iso.slice(0, 10)}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000;
@@ -20,6 +23,11 @@ function expectedCta(race, today) {
 
 const raceWeatherIds = new Set(Object.keys(JSON.parse(await readFile(new URL("../data/race-weather.json", import.meta.url), "utf8")).races));
 const hasWeather = (id) => raceWeatherIds.has(id);
+/** 접수 주소의 사람이 읽는 이름(한글 도메인은 한글로, www. 뺌) — 화면(lib/race-host.ts)과 따로 node 로 계산해 견준다. */
+const readableHost = (url) => domainToUnicode(new URL(url).hostname).replace(/^www\./, "");
+const isIdn = (race) => { try { return Boolean(race.registrationUrl) && new URL(race.registrationUrl).hostname.split(".").some((label) => label.startsWith("xn--")); } catch { return false; } };
+/** 아래 붙는 버튼과 탭 막대 사이에 둘 틈(가운데 솟은 탭이 약 16px 올라옴). */
+const DOCK_GAP = 16;
 
 export async function checkRaceDetail({ page, width, open, noOverflow, axe, races }) {
   const phone = width < 768;
@@ -30,7 +38,9 @@ export async function checkRaceDetail({ page, width, open, noOverflow, axe, race
   const sparse = races.find((race) => !race.date && race.prevDate && !race.venue && !race.regOpen && !race.regClose && !race.capacity) ?? races.find((race) => !race.date);
   // 날짜를 하나도 모르는 대회(지난 날씨 대신 "대회 날짜 발표 전" 칸).
   const undated = races.find((race) => !race.date && !race.prevDate) ?? sparse;
-  const targets = width === 390 || width === 1440 ? [dated, rich, sparse, undated] : [dated];
+  // 한글 도메인 접수 주소가 있는 대회(12/10 "xn--…"가 줄을 넘던 것).
+  const idn = races.find(isIdn);
+  const targets = width === 390 || width === 1440 ? [dated, rich, sparse, undated, idn].filter(Boolean) : [dated];
 
   for (const race of [...new Set(targets)]) {
     await open(page, `/races/${race.id}/`);
@@ -45,6 +55,26 @@ export async function checkRaceDetail({ page, width, open, noOverflow, axe, race
     }, null, { timeout: 10_000 }).catch(() => { throw new Error(`${name}: 알림 저장을 지운 뒤에도 '무료 알림 3/3' 그대로(10초)`); });
     assert.equal(await page.locator("h1").innerText(), race.name, `${name}: 대회 이름`);
     assert.match(await page.locator(".ui-crumb").innerText(), /대회/, `${name}: 돌아가는 길`);
+
+    // 공식 사이트에서 확인한 날: 핵심 6칸 아래 한 줄, 자료의 checked 와 같은 날(대개편 5).
+    if (race.checked) {
+      const [, month, day] = race.checked.slice(0, 10).split("-").map(Number);
+      assert.equal(await page.locator(".rd-checked").count(), 1, `${name}: 확인한 날 한 줄`);
+      assert.match(await page.locator(".rd-checked").innerText(), new RegExp(`공식 사이트 확인 ${month}월 ${day}일`), `${name}: 확인한 날`);
+    }
+    // 접수 칸 주소: 사람이 읽는 이름, 한 줄, 칸 밖으로 안 나감.
+    const joinHost = page.locator(".rd-join-link:not([data-empty]) span");
+    if (race.registrationUrl && await joinHost.count()) {
+      const text = (await joinHost.innerText()).trim();
+      assert.equal(text, readableHost(race.registrationUrl), `${name}: 접수 주소 이름`);
+      assert.doesNotMatch(text, /xn--/, `${name}: 접수 주소에 xn-- 없음`);
+      const fit = await joinHost.evaluate((node) => {
+        const own = node.getBoundingClientRect();
+        const box = node.closest(".rd-join-link").getBoundingClientRect();
+        return { nowrap: getComputedStyle(node).whiteSpace === "nowrap", inside: own.right <= box.right + 1 && own.left >= box.left - 1 };
+      });
+      assert.deepEqual(fit, { nowrap: true, inside: true }, `${name}: 접수 주소 한 줄 · 칸 안`);
+    }
 
     // 주 버튼: 화면마다 하나만 보인다(휴대폰은 아래에 붙은 것, 넓은 화면은 머리의 것).
     const want = expectedCta(race, today);
@@ -67,6 +97,11 @@ export async function checkRaceDetail({ page, width, open, noOverflow, axe, race
     }
     const box = await cta.boundingBox();
     assert.ok(box && box.height >= 48, `${name}: 주 버튼 터치 영역`);
+    if (phone) {
+      // 아래 붙는 버튼은 탭 막대 위로, 가운데 솟은 탭이 덮지 않을 만큼 떨어져 있다(12/9 "다음 대회 알림"을 "훈련" 동그라미가 덮음).
+      const tabs = await page.locator(".sh-tabs").boundingBox();
+      if (tabs) assert.ok(box.y + box.height <= tabs.y - DOCK_GAP, `${name}: 아래 버튼 ↔ 탭 막대 틈 ${Math.round(tabs.y - box.y - box.height)}px`);
+    }
     assert.equal(await page.locator(".rd-ended").count(), want.ended ? 1 : 0, `${name}: 끝난 대회 띠`);
 
     // 알림 스위치(미리 보기)는 켜고 끌 수 있다. 피리의 내 대회(안중근 하프)는 미리 보기에서 알림이 켜진 채 시작(QA 6).
@@ -108,5 +143,27 @@ export async function checkRaceDetail({ page, width, open, noOverflow, axe, race
 
     assert.equal(await noOverflow(page), true, `${name}: 가로 스크롤`);
     if (width === 390 || width === 1440) await axe(page, `대회 상세 ${name}`);
+  }
+
+  // 표시 설정 마일(설정 › 표시 · lib/prefs/display): 페이스 계산기·구간·참가비 표 거리가 마일로. 한 폭에서 한 번.
+  if (width === 390) {
+    await open(page, `/races/${rich.id}/`);
+    await page.evaluate(() => window.localStorage.setItem("robom:display:v1", JSON.stringify({ unit: "mile", pace: "per" })));
+    await open(page, `/races/${rich.id}/`);
+    const name = `${width} ${rich.id} 마일`;
+    try {
+      const pace = page.locator(".rd-pace");
+      await pace.scrollIntoViewIfNeeded();
+      await page.waitForFunction(() => /\/mi/.test(document.querySelector(".rd-pace-pace")?.textContent ?? ""), null, { timeout: 10_000 })
+        .catch(() => { throw new Error(`${name}: 평균 페이스가 /mi 로 안 바뀜`); });
+      assert.match(await pace.locator("tbody tr").first().innerText(), /mi/, `${name}: 구간 mi`);
+      assert.doesNotMatch(await pace.locator("tbody").innerText(), /km/, `${name}: 구간에 km 없음`);
+      // 폰은 거리 칸을 숨기므로 글(textContent)로 본다.
+      const feeKm = await page.locator(".rd-fee-table td.r > span.num").evaluateAll((nodes) => nodes.map((node) => node.textContent ?? ""));
+      if (feeKm.length) assert.ok(feeKm.every((text) => /mi$/.test(text.trim())), `${name}: 참가비 표 거리 mi ${feeKm.join(",")}`);
+      assert.equal(await noOverflow(page), true, `${name}: 가로 스크롤`);
+    } finally {
+      await page.evaluate(() => window.localStorage.removeItem("robom:display:v1"));
+    }
   }
 }
