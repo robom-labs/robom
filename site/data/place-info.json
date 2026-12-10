@@ -1,5 +1,5 @@
 {
- "asOf": "2026-12-09",
+ "asOf": "2026-12-10",
  "source": "한국관광공사 TourAPI",
  "sourceUrl": "https://api.visitkorea.or.kr/",
  "license": "공공누리 제1유형",
@@ -18,7 +18,7 @@
    "downloaded": "2026-12-09"
   }
  },
- "count": 462,
+ "count": 527,
  "places": {
   "yeouido-hangang": {
    "found": true,
@@ -8791,6 +8791,1236 @@
    "nearParking": {
     "name": "괴곡동공영주차장",
     "meters": 660
+   }
+  },
+  "songjeong-baksangjin-lake-park": {
+   "found": true,
+   "contentId": "2675086",
+   "title": "송정 박상진호수공원",
+   "address": "울산광역시 북구 저수지길 158-31",
+   "tel": "울산광역시 북구 공원녹지과 052-241-7944",
+   "homepage": "https://www.bukgu.ulsan.kr/",
+   "hours": "상시 개방",
+   "closed": "연중 무휴",
+   "parking": "가능 · 요금 (무료)",
+   "toilet": "있음",
+   "checked": "2026-12-10",
+   "area": "울산 북구 송정동",
+   "nearParking": {
+    "name": "박상진호수공원제3",
+    "meters": 440
+   }
+  },
+  "wansansaenghwal-sports-park": {
+   "found": true,
+   "contentId": "2783891",
+   "title": "완산생활체육공원",
+   "address": "전북특별자치도 전주시 완산구 모악산자락길 22",
+   "tel": "전주시설관리공단 063-239-2566",
+   "homepage": "https://www.jjss.or.kr",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-10",
+   "area": "전북 전주시 완산구 삼천3동",
+   "nearToilet": {
+    "name": "완산생활체육공원(인조잔디축구장)",
+    "meters": 10
+   }
+  },
+  "seoun-sports-park": {
+   "found": true,
+   "contentId": "2765497",
+   "title": "서운체육공원",
+   "address": "인천광역시 계양구 봉오대로 855",
+   "tel": "032-550-3500",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "parking": "가능 · 요금 (무료)",
+   "checked": "2026-12-10",
+   "area": "인천 계양구 작전서운동",
+   "nearToilet": {
+    "name": "계산프라자",
+    "meters": 390
+   },
+   "nearParking": {
+    "name": "봉오대로 894번길",
+    "meters": 490
+   }
+  },
+  "yeonsu-sports-park": {
+   "found": true,
+   "contentId": "2765428",
+   "title": "연수체육공원",
+   "address": "인천광역시 연수구 청능대로 205",
+   "tel": "032-830-8031",
+   "homepage": "https://www.yeonsu.go.kr",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-10",
+   "area": "인천 연수구 연수2동",
+   "nearToilet": {
+    "name": "연수체육공원 화장실",
+    "meters": 10
+   },
+   "nearParking": {
+    "name": "원인재역 주차장(환승주차장)",
+    "meters": 630
+   }
+  },
+  "sinjeong-lake-park": {
+   "found": true,
+   "contentId": "3031271",
+   "title": "신정호수공원",
+   "address": "충청남도 아산시 신정호길 15-14",
+   "tel": "신정호관리사무소 041-540-2518",
+   "homepage": "https://www.asan.go.kr/sinjungho",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-10",
+   "area": "충남 아산시 온양4동",
+   "nearParking": {
+    "name": "방축동 제2공영주차장",
+    "meters": 130
+   }
+  },
+  "cheongsu-lake-park": {
+   "found": true,
+   "contentId": "2762903",
+   "title": "청수호수공원",
+   "address": "충청남도 천안시 동남구 청수로 20",
+   "tel": "041-521-2770",
+   "homepage": "https://tour.chungnam.go.kr",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-10",
+   "area": "충남 천안시 동남구 청룡동",
+   "nearToilet": {
+    "name": "청수2공원",
+    "meters": 20
+   },
+   "nearParking": {
+    "name": "청룡동주민센터주차장",
+    "meters": 670
+   }
+  },
+  "seokjeok-sports-park": {
+   "found": true,
+   "contentId": "2664533",
+   "title": "석적체육공원",
+   "address": "경상북도 칠곡군 칠곡군 석적읍 남율리 790",
+   "tel": "054-979-5214",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "parking": "가능(무료)",
+   "toilet": "있음",
+   "checked": "2026-12-10",
+   "area": "경북 칠곡군 석적읍",
+   "nearParking": {
+    "name": "석적농협 앞 공영주차장",
+    "meters": 610
+   }
+  },
+  "yuhakji-waterside-park": {
+   "found": true,
+   "contentId": "2674138",
+   "title": "유학지 수변공원",
+   "address": "경상북도 칠곡군 석적읍 성곡리 유학저수지",
+   "tel": "칠곡군청 054-973-3321",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능(무료)",
+   "toilet": "있음",
+   "checked": "2026-12-10",
+   "area": "경북 칠곡군 석적읍"
+  },
+  "gasan-waterside-park": {
+   "found": true,
+   "contentId": "2784347",
+   "title": "가산수변공원",
+   "address": "경상남도 양산시 동면 가산리 759",
+   "tel": "055-379-8690",
+   "homepage": "https://www.yssisul.or.kr/stms/ys/info/",
+   "hours": "상시 개방 · ※ 체육시설은 홈페이지 확인",
+   "closed": "연중무휴 · ※ 체육시설은 홈페이지 확인",
+   "fee": "무료 · ※ 체육시설은 홈페이지 확인",
+   "parking": "가능",
+   "checked": "2026-12-10",
+   "area": "경남 양산시 동면"
+  },
+  "namji-sports-park": {
+   "found": true,
+   "contentId": "2750692",
+   "title": "남지체육공원",
+   "address": "경상남도 창녕군 남지읍 남지리 835-25",
+   "tel": "055-530-6565",
+   "homepage": "https://www.cng.go.kr",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-10",
+   "area": "경남 창녕군 남지읍",
+   "nearToilet": {
+    "name": "신한국주유소",
+    "meters": 760
+   },
+   "nearParking": {
+    "name": "남지 대신동 공영주차장",
+    "meters": 240
+   }
+  },
+  "busan-jungang-park": {
+   "found": true,
+   "contentId": "126856",
+   "title": "부산 중앙공원",
+   "address": "부산광역시 서구 망양로193번길 187 (동대신동2가)",
+   "tel": "051-860-7800",
+   "homepage": "https://www.bisco.or.kr/jungangpark/",
+   "hours": "[충혼탑] 하절기(3월~10월) 09:00~18:00- 동절기(11월~2월) 09:00~17:00 [광복기념관] 하절기(3월~10월) 09:00~18:00- 동절기(11월~2월) 09:00~17:00",
+   "closed": "연중무휴",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-10",
+   "area": "부산 서구 동대신2동",
+   "nearToilet": {
+    "name": "복병산체육공원",
+    "meters": 810
+   },
+   "nearParking": {
+    "name": "망양공영",
+    "meters": 260
+   }
+  },
+  "samikbichi-waterside-park": {
+   "found": true,
+   "contentId": "2782626",
+   "title": "삼익비치수변공원",
+   "address": "부산광역시 수영구 남천동 148-103",
+   "tel": "광안리관광안내소 051-610-4848",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "checked": "2026-12-10",
+   "area": "부산 수영구 남천2동",
+   "nearToilet": {
+    "name": "해양레포츠센터 공중화장실",
+    "meters": 140
+   },
+   "nearParking": {
+    "name": "광안리해수욕장 공영주차장",
+    "meters": 590
+   }
+  },
+  "naejangsan-danpung-eco-park": {
+   "found": true,
+   "contentId": "2715684",
+   "title": "내장산 단풍생태공원",
+   "address": "전북특별자치도 정읍시 내장동 364-2",
+   "tel": "내장산국립공원사무소 063-538-7875~6 · 정읍시 산림녹지과 063-539-5691",
+   "homepage": "https://www.jeongeup.go.kr/culture",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-10",
+   "area": "전북 정읍시 내장상동",
+   "nearToilet": {
+    "name": "내장산 조각공원",
+    "meters": 620
+   }
+  },
+  "jucheon-eco-park": {
+   "found": true,
+   "contentId": "3066726",
+   "title": "주천생태공원",
+   "address": "전북특별자치도 진안군 주천면 신양리 634-2",
+   "tel": "진안군청 관광과 063-430-8752",
+   "homepage": "https://tour.jb.go.kr/",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-10",
+   "area": "전북 진안군 주천면",
+   "nearToilet": {
+    "name": "금평교화장실",
+    "meters": 570
+   }
+  },
+  "gangsang-sports-park": {
+   "found": true,
+   "contentId": "2765231",
+   "title": "강상체육공원",
+   "address": "경기도 양평군 강상면 양평대교길 79",
+   "tel": "강상면 총무팀 031-770-3041",
+   "hours": "상시 개방",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-10",
+   "area": "경기 양평군 강상면",
+   "nearToilet": {
+    "name": "강상체육공원",
+    "meters": 10
+   },
+   "nearParking": {
+    "name": "양평공사 사무실 주차장",
+    "meters": 660
+   }
+  },
+  "gomo-lake-park": {
+   "found": true,
+   "contentId": "2914808",
+   "title": "고모호수공원",
+   "address": "경기도 포천시 소흘읍 고모리 678-1",
+   "tel": "포천관광정보센터 031-535-5068",
+   "homepage": "https://www.ggtour.or.kr/",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-10",
+   "area": "경기 포천시 소흘읍",
+   "nearParking": {
+    "name": "고모리 공영주차장",
+    "meters": 540
+   }
+  },
+  "giheungreseupia-lake-park": {
+   "found": true,
+   "contentId": "2734940",
+   "title": "기흥레스피아호수공원",
+   "address": "경기도 용인시 기흥구 하갈로 79",
+   "tel": "031-6193-2114",
+   "hours": "08:00~18:00",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-10",
+   "area": "경기 용인시 기흥구 영덕2동",
+   "nearParking": {
+    "name": "기흥레스피아",
+    "meters": 70
+   }
+  },
+  "nojak-lake-park": {
+   "found": true,
+   "contentId": "2736682",
+   "title": "노작호수공원",
+   "address": "경기도 화성시 동탄구 노작로 226-26",
+   "tel": "화성시관광안내 1330",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-10",
+   "area": "경기 화성시 동탄구 동탄1동",
+   "nearToilet": {
+    "name": "노작공원(오산천변)",
+    "meters": 750
+   },
+   "nearParking": {
+    "name": "노작공원노상주차장",
+    "meters": 70
+   }
+  },
+  "dasanjungang-park": {
+   "found": true,
+   "contentId": "2772196",
+   "title": "다산중앙공원",
+   "address": "경기도 남양주시 다산중앙로146번길 62",
+   "tel": "031-590-2855",
+   "homepage": "https://www.nyj.go.kr/culture/index.do",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-10",
+   "area": "경기 남양주시 다산1동",
+   "nearToilet": {
+    "name": "다산진건 체육공원 2호",
+    "meters": 300
+   }
+  },
+  "bulgapjeosuji-waterside-park": {
+   "found": true,
+   "contentId": "1623859",
+   "title": "불갑저수지 수변공원",
+   "address": "전남광주통합특별시 영광군 불갑면 방마로 151 (불갑면)",
+   "tel": "061-350-4613",
+   "homepage": "http://tour.yeonggwang.go.kr",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음 (남/녀 구분)",
+   "checked": "2026-12-10",
+   "area": "전남광주 영광군 불갑면",
+   "nearToilet": {
+    "name": "불갑저수지수변공원",
+    "meters": 150
+   }
+  },
+  "incheonhwangyeonggongdan-cheongra-eco-park": {
+   "found": true,
+   "contentId": "2767889",
+   "title": "인천환경공단 청라생태공원",
+   "address": "인천광역시 서해구 로봇랜드로249번길 38",
+   "tel": "032-899-0400",
+   "homepage": "https://www.eco-i.or.kr/main/main.asp",
+   "hours": "09:00~18:00",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-10",
+   "area": "인천 서해구 청라3동"
+  },
+  "jangseongho-waterside-park": {
+   "found": true,
+   "contentId": "2778474",
+   "title": "장성호수변공원",
+   "address": "전남광주통합특별시 장성군 장성읍 신흥로 138",
+   "tel": "061-390-7743",
+   "hours": "- 평일 상시 개방- 주말 09:00~18:00",
+   "closed": "연중무휴",
+   "fee": "- 평일 무료 · 주말 3,000원",
+   "parking": "가능",
+   "toilet": "있음 (남녀 구분)",
+   "checked": "2026-12-10",
+   "area": "전남광주 장성군 장성읍",
+   "nearParking": {
+    "name": "장성호주차장",
+    "meters": 70
+   }
+  },
+  "jorye-lake-park": {
+   "found": true,
+   "contentId": "2737298",
+   "title": "조례호수공원",
+   "address": "전남광주통합특별시 순천시 조례동 1867",
+   "tel": "순천역 관광안내소 061-749-3107",
+   "homepage": "https://www.suncheon.go.kr/tour",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-10",
+   "area": "전남광주 순천시 왕조1동",
+   "nearToilet": {
+    "name": "봉화산공원",
+    "meters": 190
+   },
+   "nearParking": {
+    "name": "왕지 제1공영주차장",
+    "meters": 500
+   }
+  },
+  "palhyeon-eco-park": {
+   "found": true,
+   "contentId": "2782521",
+   "title": "팔현생태공원",
+   "address": "대구광역시 수성구 팔현길 88-46",
+   "tel": "대구수성구청 공원녹지과 053-666-2862",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "불가능",
+   "checked": "2026-12-10",
+   "area": "대구 수성구 고산2동",
+   "nearToilet": {
+    "name": "금호강 하천변 화장실",
+    "meters": 370
+   }
+  },
+  "daegami-sports-park": {
+   "found": true,
+   "contentId": "3075221",
+   "title": "대가미체육공원",
+   "address": "충청북도 충주시 대가미13길 20",
+   "tel": "충주시청 정원도시과 043-850-6175",
+   "homepage": "https://www.chungju.go.kr/rev/reserve/1",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "parking": "가능",
+   "checked": "2026-12-10",
+   "area": "충북 충주시 교현2동",
+   "nearToilet": {
+    "name": "호암지생태공원 공중화장실",
+    "meters": 10
+   }
+  },
+  "daewangsucheonyerae-eco-park": {
+   "found": true,
+   "contentId": "2852643",
+   "title": "대왕수천예래생태공원",
+   "address": "제주 서귀포시 상예동 5002-26",
+   "tel": "서귀포 예래생태마을 064-738-6613",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-10",
+   "area": "제주 서귀포시 예래동",
+   "nearToilet": {
+    "name": "예래동주민센터",
+    "meters": 740
+   }
+  },
+  "mokdogangbyeon-resort": {
+   "found": true,
+   "contentId": "1676634",
+   "title": "목도강변유원지",
+   "address": "충청북도 괴산군 불정면 목도리 864-1",
+   "tel": "괴산군 관광팀 043-830-3452",
+   "homepage": "http://www.chungbuknadri.net",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "없음",
+   "parking": "가능",
+   "checked": "2026-12-10",
+   "area": "충북 괴산군 불정면"
+  },
+  "chungjutangeum-park": {
+   "found": true,
+   "contentId": "2435097",
+   "title": "충주탄금공원",
+   "address": "충청북도 충주시 남한강로 46",
+   "tel": "충주시 관광과 043-850-6740",
+   "homepage": "https://www.chungju.go.kr/tour",
+   "hours": "[탄금공원] 상시 개방 [충주세계무술박물관] 09:00~18:00",
+   "closed": "[탄금공원] 연중무휴 [충주세계무술박물관] 매주 월요일 / 1월 1일 / 설 · 추석 연휴",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-10",
+   "area": "충북 충주시 칠금·금릉동",
+   "nearToilet": {
+    "name": "충주세계무술공원 야외화장실(돌미로)",
+    "meters": 240
+   }
+  },
+  "myeongdeok-lake-park": {
+   "found": true,
+   "contentId": "4089800",
+   "title": "명덕호수공원",
+   "address": "울산광역시 동구 전하동 산155",
+   "tel": "052-209-3736",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-10",
+   "area": "울산 동구 전하1동",
+   "nearToilet": {
+    "name": "한마음체육공원 화장실",
+    "meters": 200
+   },
+   "nearParking": {
+    "name": "명덕호수공원 공영주차장",
+    "meters": 140
+   }
+  },
+  "gokgangcheon-eco-park": {
+   "found": true,
+   "contentId": "2756089",
+   "title": "곡강천생태공원",
+   "address": "경상북도 포항시 북구 흥해읍 용천리",
+   "tel": "포항시관광안내소 054-270-5977",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-10",
+   "area": "경북 포항시 북구 흥해읍",
+   "nearToilet": {
+    "name": "곡강천 생태공원 화장실",
+    "meters": 60
+   }
+  },
+  "gimcheon-chinhwangyeong-eco-park": {
+   "found": true,
+   "contentId": "2781610",
+   "title": "김천 친환경생태공원",
+   "address": "경상북도 김천시 대항면 직지사길 118-50",
+   "tel": "054-421-1636",
+   "homepage": "https://www.gcfmc.or.kr/page/7066/6055.tc",
+   "hours": "09:00~18:00 (입장 마감 17:30)",
+   "closed": "매주 월요일 (단, 월요일이 공휴일인 그 다음날 화요일 휴무) / 명절 다음날",
+   "parking": "가능",
+   "checked": "2026-12-10",
+   "area": "경북 김천시 대항면",
+   "nearToilet": {
+    "name": "직지공영주차장 공중화장실",
+    "meters": 590
+   },
+   "nearParking": {
+    "name": "직지",
+    "meters": 720
+   }
+  },
+  "deulseong-eco-park": {
+   "found": true,
+   "contentId": "2757033",
+   "title": "들성생태공원",
+   "address": "경상북도 구미시 고아읍 문성리 641",
+   "tel": "구미시청 공원녹지과 054-480-5573",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-10",
+   "area": "경북 구미시 고아읍",
+   "nearToilet": {
+    "name": "농산물도매시장관리사무소 화장실",
+    "meters": 770
+   },
+   "nearParking": {
+    "name": "공영주차장(원호프루지오 인근)",
+    "meters": 530
+   }
+  },
+  "maidonnongchontema-park": {
+   "found": true,
+   "contentId": "2615382",
+   "title": "마이돈농촌테마공원",
+   "address": "전북특별자치도 진안군 진안읍 마이산로 160",
+   "tel": "진안군천 관광시설팀 063-430-2550",
+   "homepage": "https://www.jinan.go.kr/tour",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-10",
+   "area": "전북 진안군 진안읍",
+   "nearToilet": {
+    "name": "마이산공원",
+    "meters": 630
+   }
+  },
+  "yeoniljungmyeongjayeon-eco-park": {
+   "found": true,
+   "contentId": "2610500",
+   "title": "연일중명자연생태공원",
+   "address": "경상북도 포항시 남구 연일읍 중명길 161",
+   "tel": "포항시 관광안내소- 054-270-5836- 054-270-3824",
+   "homepage": "https://www.pohang.go.kr/phtour/index.do",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "checked": "2026-12-10",
+   "area": "경북 포항시 남구 연일읍"
+  },
+  "yongdamgajoktema-park": {
+   "found": true,
+   "contentId": "4080147",
+   "title": "용담가족테마공원",
+   "address": "전북특별자치도 진안군 용담면 진용로 2798",
+   "tel": "063-430-2483",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-10",
+   "area": "전북 진안군 용담면",
+   "nearToilet": {
+    "name": "용담가족테마공원",
+    "meters": 80
+   }
+  },
+  "uroji-jayeon-eco-park": {
+   "found": true,
+   "contentId": "2721931",
+   "title": "우로지 자연생태공원",
+   "address": "경북 영천시 망정동 416",
+   "tel": "영천시청 공원관리사업소 054-330-6900",
+   "homepage": "https://www.yc.go.kr",
+   "hours": "상시 개방",
+   "closed": "연중 무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-10",
+   "area": "경북 영천시 동부동",
+   "nearToilet": {
+    "name": "우로지생태공원 공중화장실",
+    "meters": 430
+   },
+   "nearParking": {
+    "name": "망정2 공영주차장",
+    "meters": 350
+   }
+  },
+  "wolmyeong-lake": {
+   "found": true,
+   "contentId": "126321",
+   "title": "월명호수",
+   "address": "전북특별자치도 군산시 소룡동 1071-3",
+   "tel": "063-453-4986",
+   "homepage": "https://www.gunsan.go.kr",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-10",
+   "area": "전북 군산시 소룡동",
+   "nearToilet": {
+    "name": "공원",
+    "meters": 230
+   },
+   "nearParking": {
+    "name": "소룡동 1",
+    "meters": 230
+   }
+  },
+  "bonposubyeon-eco-park": {
+   "found": true,
+   "contentId": "2784088",
+   "title": "본포수변생태공원",
+   "address": "경상남도 창원시 의창구 동읍 본포리 126-1",
+   "tel": "동읍행정복지센터 055-212-5100",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-10",
+   "area": "경남 창원시 의창구 동읍"
+  },
+  "bukmyeonsubyeon-eco-park": {
+   "found": true,
+   "contentId": "2763743",
+   "title": "북면수변생태공원",
+   "address": "경상남도 창원시 의창구 북면 천주로 1553",
+   "tel": "창원시청 하천과 055-225-4661",
+   "homepage": "https://www.changwon.go.kr/tour",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-10",
+   "area": "경남 창원시 의창구 북면"
+  },
+  "sinsoyang-sports-park": {
+   "found": true,
+   "contentId": "2744501",
+   "title": "신소양체육공원",
+   "address": "경상남도 합천군 합천읍 영창리",
+   "tel": "합천군청 산림과 055-930-3544",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-10",
+   "area": "경남 합천군 합천읍",
+   "nearToilet": {
+    "name": "합천성원주유소화장실",
+    "meters": 800
+   }
+  },
+  "namhang-park": {
+   "found": true,
+   "contentId": "2754462",
+   "title": "남항근린공원",
+   "address": "인천광역시 제물포구 서해대로94번길 93 (신흥동3가)",
+   "tel": "인천환경공단 남항사업소 032-899-4700",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-10",
+   "area": "인천 제물포구 신흥동",
+   "nearParking": {
+    "name": "축항대로296번길노상주차장",
+    "meters": 650
+   }
+  },
+  "daejeosumun-eco-park": {
+   "found": true,
+   "contentId": "2748838",
+   "title": "대저수문 생태공원",
+   "address": "부산광역시 강서구 대저1동 279-9",
+   "tel": "부산 강서구청 도시관리과 051-970-4686",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-10",
+   "area": "부산 강서구 대저1동",
+   "nearParking": {
+    "name": "대동 안막마을",
+    "meters": 750
+   }
+  },
+  "sinseo-jungang-park": {
+   "found": true,
+   "contentId": "2745586",
+   "title": "신서 중앙공원",
+   "address": "대구광역시 동구 동내로 117",
+   "tel": "혁신도시공원 관리사무소 053-662-4131",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-10",
+   "area": "대구 동구 혁신동",
+   "nearToilet": {
+    "name": "신서중앙근린공원 화장실",
+    "meters": 10
+   },
+   "nearParking": {
+    "name": "혁신도시 공영주차장",
+    "meters": 200
+   }
+  },
+  "wicheonsubyeontema-park": {
+   "found": true,
+   "contentId": "2633893",
+   "title": "위천수변테마공원",
+   "address": "대구광역시 군위군 효령면 간동유원지길 8",
+   "tel": "054-383-7778",
+   "homepage": "https://wcpark.gunwi.go.kr/",
+   "hours": "- 공원 09:00~18:00- 캠핑장 14:00~익일 12:00 · ※ 이용시간은 변동될 수 있으므로 홈페이지 참고",
+   "closed": "연중무휴",
+   "parking": "가능",
+   "checked": "2026-12-10",
+   "area": "대구 군위군 효령면",
+   "nearParking": {
+    "name": "위천수변테마파크 주차장",
+    "meters": 40
+   }
+  },
+  "buyong-sports-park": {
+   "found": true,
+   "contentId": "2986644",
+   "title": "부용체육공원",
+   "address": "세종특별자치시 금호선말길 1",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-10",
+   "area": "세종 부강면"
+  },
+  "gangreung-3-1undong-ginyeom-park": {
+   "found": true,
+   "contentId": "2900682",
+   "title": "강릉 3 · 1운동 기념공원",
+   "address": "강원특별자치도 강릉시 경포로 349",
+   "tel": "경포여행자센터 033-640-4531",
+   "homepage": "https://www.gn.go.kr/welfare",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-10",
+   "area": "강원 강릉시 경포동",
+   "nearToilet": {
+    "name": "삼일기념공원",
+    "meters": 50
+   },
+   "nearParking": {
+    "name": "3.1 기념탑 주차장",
+    "meters": 50
+   }
+  },
+  "gongjicheon-resort": {
+   "found": true,
+   "contentId": "2710586",
+   "title": "공지천유원지",
+   "address": "강원특별자치도 춘천시 이디오피아길 25",
+   "tel": "033-250-3089",
+   "hours": "상시 개방",
+   "closed": "연증무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-10",
+   "area": "강원 춘천시 근화동",
+   "nearToilet": {
+    "name": "공지천 인조잔디구장",
+    "meters": 160
+   },
+   "nearParking": {
+    "name": "공지천노외",
+    "meters": 230
+   }
+  },
+  "jungchonsimin-park": {
+   "found": true,
+   "contentId": "3347469",
+   "title": "중촌시민공원",
+   "address": "대전광역시 중구 중촌동 253-2",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-10",
+   "area": "대전 중구 중촌동",
+   "nearToilet": {
+    "name": "중촌 특전사동지회",
+    "meters": 40
+   },
+   "nearParking": {
+    "name": "중촌동제8노상",
+    "meters": 450
+   }
+  },
+  "tapjeongho-subyeon-eco-park": {
+   "found": true,
+   "contentId": "2719582",
+   "title": "탑정호 수변생태공원",
+   "address": "충청남도 논산시 부적면 부적로 721-10",
+   "tel": "관리사무실 041-746-6645",
+   "homepage": "https://www.nonsan.go.kr/",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-10",
+   "area": "충남 논산시 부적면",
+   "nearToilet": {
+    "name": "탑정호 수변생태공원",
+    "meters": 230
+   }
+  },
+  "songhae-dullegil": {
+   "found": true,
+   "contentId": "3024577",
+   "title": "송해둘레길",
+   "address": "대구광역시 달성군 옥포읍 기세리 기세리 306",
+   "tel": "달성군청 공원녹지과 053-668-3763",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-10",
+   "area": "대구 달성군 옥포읍",
+   "nearParking": {
+    "name": "옥포로",
+    "meters": 330
+   }
+  },
+  "jirisan-lake-park": {
+   "found": true,
+   "contentId": "2616165",
+   "title": "지리산호수공원",
+   "address": "전남광주통합특별시 구례군 산동면 산업로 1590-18",
+   "tel": "구례군관광안내소 061-780-2441",
+   "homepage": "http://www.gurye.go.kr",
+   "hours": "08:00~18:00",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-10",
+   "area": "전남광주 구례군 산동면",
+   "nearToilet": {
+    "name": "구만제 이동식",
+    "meters": 700
+   }
+  },
+  "songaksan-dullegil": {
+   "found": true,
+   "contentId": "3013283",
+   "title": "송악산둘레길",
+   "address": "제주특별자치도 서귀포시 대정읍 상모리 245",
+   "tel": "제주관광정보센터 064-740-6000",
+   "homepage": "https://www.visitjeju.net/",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-10",
+   "area": "제주 서귀포시 대정읍",
+   "nearToilet": {
+    "name": "송악산 숲길",
+    "meters": 140
+   },
+   "nearParking": {
+    "name": "송악산공영주차장",
+    "meters": 190
+   }
+  },
+  "daewangam-songrim": {
+   "found": true,
+   "contentId": "1394298",
+   "title": "대왕암 송림",
+   "address": "울산광역시 동구 등대로 95",
+   "tel": "052-209-3738",
+   "homepage": "https://daewangam.donggu.ulsan.kr/",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능 · 요금 (최초 30분 500원 / 이후 10분 당 200원씩 추가 요금 발생)",
+   "checked": "2026-12-10",
+   "area": "울산 동구 일산동",
+   "nearToilet": {
+    "name": "대왕암공원입구 화장실",
+    "meters": 10
+   },
+   "nearParking": {
+    "name": "대왕암공원 타워주차장",
+    "meters": 110
+   }
+  },
+  "busan-eden-park": {
+   "found": true,
+   "contentId": "126120",
+   "title": "부산 에덴공원",
+   "address": "부산광역시 사하구 하단동",
+   "tel": "051-220-6041",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-10",
+   "area": "부산 사하구 하단2동",
+   "nearToilet": {
+    "name": "하단주민어울마당",
+    "meters": 880
+   },
+   "nearParking": {
+    "name": "하단동 광장 공영주차장",
+    "meters": 600
+   }
+  },
+  "seongdangmot": {
+   "found": true,
+   "contentId": "2751543",
+   "title": "성당못",
+   "address": "대구광역시 달서구 공원순환로 216",
+   "tel": "대구 관광산업과 053-803-3881",
+   "homepage": "https://www.dalseo.daegu.kr/",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-10",
+   "area": "대구 달서구 성당동",
+   "nearToilet": {
+    "name": "순복음대구교회",
+    "meters": 180
+   },
+   "nearParking": {
+    "name": "바다맛길공영주차장",
+    "meters": 280
+   }
+  },
+  "oncheoncheonsimin-park": {
+   "found": true,
+   "contentId": "2789280",
+   "title": "온천천시민공원",
+   "address": "부산광역시 연제구 온천천남로 39",
+   "tel": "부산 연제구청 공원녹지과 051-665-4980",
+   "homepage": "https://www.yeonje.go.kr/tour",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "불가능",
+   "toilet": "있음",
+   "checked": "2026-12-10",
+   "area": "부산 연제구 연산1동",
+   "nearToilet": {
+    "name": "연신초등학교",
+    "meters": 80
+   },
+   "nearParking": {
+    "name": "한빛 공영주차장",
+    "meters": 460
+   }
+  },
+  "taehwagangeoksaegullakji": {
+   "found": true,
+   "contentId": "3079931",
+   "title": "태화강억새군락지",
+   "address": "울산광역시 북구 명촌동",
+   "tel": "울산시청 생태정원과 052-229-8522",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능 · 요금 (무료)",
+   "toilet": "있음",
+   "checked": "2026-12-10",
+   "area": "울산 북구 효문동",
+   "nearToilet": {
+    "name": "내황배수장 앞",
+    "meters": 910
+   },
+   "nearParking": {
+    "name": "번영교밑",
+    "meters": 480
+   }
+  },
+  "nasa-beach": {
+   "found": false,
+   "checked": "2026-12-10",
+   "area": "울산 울주군 서생면",
+   "nearToilet": {
+    "name": "나사항",
+    "meters": 230
+   }
+  },
+  "samsangeongang-park": {
+   "found": true,
+   "contentId": "2768180",
+   "title": "삼산건강공원",
+   "address": "인천광역시 부평구 영성동로18번길 48",
+   "tel": "부평구청 공원녹지과 공원관리팀 032-509-6970",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "toilet": "있음",
+   "checked": "2026-12-10",
+   "area": "인천 부평구 삼산1동",
+   "nearToilet": {
+    "name": "SK에너지(주)대양self주유소",
+    "meters": 150
+   },
+   "nearParking": {
+    "name": "삼산5차",
+    "meters": 300
+   }
+  },
+  "solgae-beach": {
+   "found": true,
+   "contentId": "2788450",
+   "title": "솔개해수욕장",
+   "address": "울산광역시 울주군 서생면 진하리",
+   "tel": "울산광역시청 해양수산과 052-229-2974",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-10",
+   "area": "울산 울주군 서생면",
+   "nearToilet": {
+    "name": "진하해수욕장 백사장2",
+    "meters": 750
+   },
+   "nearParking": {
+    "name": "진하",
+    "meters": 960
+   }
+  },
+  "hoedongsuwonji": {
+   "found": false,
+   "checked": "2026-12-10",
+   "area": "부산 금정구 선두구동",
+   "nearToilet": {
+    "name": "선동주차장",
+    "meters": 920
+   }
+  },
+  "wangbeodeunamugullakji": {
+   "found": true,
+   "contentId": "2610587",
+   "title": "왕버드나무군락지",
+   "address": "대전광역시 대덕구 미호동 711",
+   "tel": "042-608-5573",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-10",
+   "area": "대전 대덕구 신탄진동",
+   "nearToilet": {
+    "name": "금강로하스 해피로드(1)",
+    "meters": 580
+   },
+   "nearParking": {
+    "name": "벌말지구 주차장",
+    "meters": 380
+   }
+  },
+  "taehwagang-nam": {
+   "found": true,
+   "contentId": "128201",
+   "title": "태화강",
+   "address": "울산광역시 남구 무거동",
+   "tel": "울산광역시 남구청 건설과 052-226-5835",
+   "homepage": "https://www.ulsan.go.kr/",
+   "hours": "상시 개방",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능 (태화강 국가정원 공영주차장) · 요금(60분 1,000원)",
+   "toilet": "있음",
+   "checked": "2026-12-10",
+   "area": "울산 남구 삼호동",
+   "nearToilet": {
+    "name": "십리대밭축구장",
+    "meters": 320
+   },
+   "nearParking": {
+    "name": "태화강국가정원5",
+    "meters": 340
+   }
+  },
+  "ppuri-park": {
+   "found": true,
+   "contentId": "126838",
+   "title": "뿌리공원",
+   "address": "대전광역시 중구 뿌리공원로 79 뿌리공원",
+   "tel": "042-288-8310​042-288-8300",
+   "homepage": "https://www.djjunggu.go.kr/hyo/",
+   "hours": "[하절기(3월~10월)]05:00~23:00 [동절기(11월~2월)]06:00~22:00",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "가능",
+   "checked": "2026-12-10",
+   "area": "대전 중구 산성동",
+   "nearToilet": {
+    "name": "뿌리공원중앙광장",
+    "meters": 110
+   },
+   "nearParking": {
+    "name": "안영동제4노외",
+    "meters": 360
+   }
+  },
+  "yuseongoncheon-park": {
+   "found": true,
+   "contentId": "2760707",
+   "title": "유성온천공원",
+   "address": "대전광역시 유성구 계룡로123번길 52",
+   "tel": "유성온천공원 족욕체험장 042-611-2445",
+   "homepage": "https://www.yuseong.go.kr/tour/",
+   "hours": "[유성온천공원 족욕체험장]07:00~22:00",
+   "closed": "연중무휴",
+   "fee": "무료",
+   "parking": "불가능",
+   "checked": "2026-12-10",
+   "area": "대전 유성구 온천1동",
+   "nearToilet": {
+    "name": "만년대교 하류",
+    "meters": 610
+   },
+   "nearParking": {
+    "name": "유성우체국 옆",
+    "meters": 40
    }
   }
  }
