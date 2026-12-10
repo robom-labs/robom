@@ -331,6 +331,10 @@ try {
     await page.unroute(`${baseUrl}/assets/**`, holdLeaving);
     await page.goto(`${baseUrl}/login/`).catch(() => {});
     await page.waitForURL(/\/today\/$/);
+    // 오늘이 다 그려지고 받던 조각이 끝난 뒤에 떠난다: 받는 중에 떠나면 WebKit 이 떠나는 문서에 "Importing a module script failed." 를
+    // 남긴다(사람은 못 보는 오류). 기다릴 뿐 콘솔 검사는 그대로.
+    await page.waitForFunction(() => /^\d+$/.test(document.querySelector(".td-hero .sky-gin .num")?.textContent ?? ""));
+    await page.waitForLoadState("networkidle", { timeout: 10_000 }).catch(() => {});
     await go(page, "/log/");
     await page.waitForSelector(".mb-view");
     assert.match(await page.locator(".mb-view").innerText(), /아직 기록이 없어요/);
