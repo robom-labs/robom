@@ -63,3 +63,14 @@ test("달리는 중 지금 구간 · 화면 읽기 한 줄 · 같은 훈련 = �
   assert.equal(G.stableId(steps, "mini"), G.stableId(steps, "mini"));
   assert.notEqual(G.stableId(steps, "mini"), G.stableId(steps, "big"));
 });
+
+test("가운데 숫자 = 그 훈련의 총 분(구간 합과 1분 넘게 어긋나지 않음, 90개 × 수준 페이스)", () => {
+  for (const workout of RUN_WORKOUTS) {
+    for (const basis of [75, 55, 35]) {
+      const paceOf = E.paceOf(E.paceSetFor10k(basis * 60));
+      const { totalSec } = G.segments(workout.steps, paceOf);
+      const total = E.totals(workout.steps, paceOf).sec;
+      assert.ok(Math.abs(Math.round(totalSec / 60) - total / 60) <= 1, `${workout.id} ${basis}`);
+    }
+  }
+});

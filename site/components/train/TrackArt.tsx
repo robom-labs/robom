@@ -46,6 +46,13 @@ function splitMid(mid: string): [string, string] {
   return m ? [m[1], m[2]] : ["", mid];
 }
 
+/** 흐르는 빛(견본 _flowpath): 길 길이를 100 × N 으로 보고 100 마다 점 하나 → CSS 가 600(점 간격의 정수배)을 밀어도 이음매가 없다. */
+function FlowPath({ d, L, period, sw }: { d: string; L: number; period: number; sw: number }) {
+  const n = Math.max(1, Math.round(L / Math.max(period, 1)));
+  const a = Math.min(40, Math.max(0.4, (100 * n) / Math.max(L, 1)));
+  return <path className="ta-flow" d={d} pathLength={100 * n} strokeWidth={r1(sw)} strokeDasharray={`${r2(a)} ${r2(100 - a)}`} />;
+}
+
 function Big({ segs, w, id, noPins }: { segs: Seg[]; w: number; id: string; noPins?: boolean }) {
   const m = Math.round(w * 0.045);
   const Wd = w - 2 * m;
@@ -126,7 +133,7 @@ function Big({ segs, w, id, noPins }: { segs: Seg[]; w: number; id: string; noPi
           );
         })}
         {/* 흐르는 빛(움직임 줄이기면 꺼짐) */}
-        <path className="ta-flow" d={lap(Ri + lw / 2)} pathLength={1000} strokeWidth={r1(lw * 0.3)} strokeDasharray="24 176" />
+        <FlowPath d={lap(Ri + lw / 2)} L={L} period={L / 6} sw={lw * 0.3} />
         {/* 체크무늬 출발선 */}
         {Array.from({ length: LANES }, (_, r) =>
           [0, 1].map((c) => (
@@ -209,7 +216,7 @@ function Flat({ segs, w, id, live, now, mid, sub }: { segs: Seg[]; w: number; id
         const tail = Math.max(curSpan[0], now - 0.035);
         return (
           <>
-            <path className="ta-flow" d={arc(0, 1, Ri + lw / 2)} pathLength={1000} strokeWidth={r1(lw * 0.3)} strokeDasharray={`${r2(1000 / L)} ${r2(100 - 1000 / L)}`} />
+            <FlowPath d={arc(0, 1, Ri + lw / 2)} L={L} period={L / 10} sw={lw * 0.3} />
             <path className="ta-tail" d={arc(tail, now, R)} strokeWidth={r1(rr * 1.1)} />
             <circle className="ta-halo" cx={r1(p.x)} cy={r1(p.y)} r={r1(rr * 2.1)} />
             <circle className="ta-dot" cx={r1(p.x)} cy={r1(p.y)} r={r1(rr)} strokeWidth={r1(rr * 0.5)} />
