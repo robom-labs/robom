@@ -169,8 +169,10 @@ try {
       // §56(MENU_SETTINGS_PLAN M3): 폰은 다음 할 일 → 목표 → 최고 기록 → 배지 → 자세히(me-56.css).
       assert.deepEqual(order.slice(0, 5), ["next", "goal", "bests", "badges", "detail"], `${width}: 폰 순서`);
       assert.equal(await page.locator(".me-fam:visible").count(), 1, "폰 배지 진열장은 접힘");
+      // 배지 칸이 살아난(hydrate) 뒤에 누른다(느린 기계·웹킷에서 그 전에 누르면 눌림이 사라짐).
+      await page.waitForFunction(() => { const button = document.querySelector(".me-badges-more"); return Boolean(button) && Object.keys(button).some((key) => key.startsWith("__react")); });
       await page.locator(".me-badges-more").click();
-      await page.locator(".me-fam").nth(9).waitFor({ state: "visible", timeout: 5000 }).catch(() => {}); // 누른 뒤 그리기까지(느린 기계 · 웹킷)
+      await page.locator('.me-badges-more[aria-expanded="true"]').waitFor({ timeout: 5000 });
       assert.equal(await page.locator(".me-fam:visible").count(), 10, "모두 보기");
     }
     if (shotDir) await page.screenshot({ path: resolve(shotDir, `e2e-me-${width}.png`), fullPage: true });
