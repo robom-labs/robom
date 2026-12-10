@@ -220,6 +220,41 @@
     "batch": "d1-r3-south.json"
   },
   {
+    "host": "smilingmarathon.kr",
+    "why": "응답 없음 (달서하프마라톤 공식 도메인)",
+    "batch": "d1-r4-local.json"
+  },
+  {
+    "host": "gsmarathon.kr",
+    "why": "응답 없음 (경산 삼성현 마라톤 공식 사이트)",
+    "batch": "d1-r4-local.json"
+  },
+  {
+    "host": "yyrun.kr",
+    "why": "외부 의심 스크립트 삽입, 안 씀",
+    "batch": "d1-r4-local.json"
+  },
+  {
+    "host": "krun.or.kr",
+    "why": "DNS 실패",
+    "batch": "d1-r4-local.json"
+  },
+  {
+    "host": "uiseongrun.kr",
+    "why": "접속 불가",
+    "batch": "d1-r4-local.json"
+  },
+  {
+    "host": "uirun.co.kr",
+    "why": "접속 불가",
+    "batch": "d1-r4-local.json"
+  },
+  {
+    "host": "comport11.oopy.io",
+    "why": "HTTP 500 (oopy 결제 상태 안내) - 강남구청장배 육상대회 공식 안내 페이지",
+    "batch": "d1-r4-local.json"
+  },
+  {
     "host": "badamarathon.com",
     "why": "http·https 모두 접속 실패(바다의 날 마라톤)",
     "batch": "d1-seoul.json"
