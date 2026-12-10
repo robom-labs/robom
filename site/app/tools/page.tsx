@@ -22,7 +22,7 @@ export const metadata: Metadata = pageMeta({
 export default function ToolsPage() {
   return (
     <AppShell active="tools">
-      <PageHeader title="러닝 도구" meta={`${ALL.length}가지 · 가입 없이 무료 · 넣은 값은 이 브라우저에 기억해요`} />
+      <PageHeader title="러닝 도구" meta={`${ALL.length}가지 · 가입 없이 무료 · 넣은 값 기억`} />
       <ul className="tl-grid">
         {ALL.map((tool) => (
           <li key={tool.href}>
