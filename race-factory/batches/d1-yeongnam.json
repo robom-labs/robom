@@ -1,0 +1,984 @@
+{
+  "batch": "d1-yeongnam",
+  "races": [
+    {
+      "id": "busan-dadaepo-marathon",
+      "name": "2027 부산 다대포 마라톤 대회",
+      "year": 2027,
+      "date": "2027-03-14",
+      "start_time": "08:00",
+      "sido": "부산",
+      "city": "사하구",
+      "venue": "부산 다대포해수욕장 일원",
+      "type": "로드",
+      "distances": [
+        "하프",
+        "10K",
+        "5K"
+      ],
+      "registration": {
+        "open": "2026-11-17T00:00:00+09:00",
+        "close": "2026-12-06T23:59:00+09:00"
+      },
+      "fee": {
+        "하프": 60000,
+        "10K": 50000,
+        "5K": 40000
+      },
+      "capacity": null,
+      "organizer": "주최 부산다대포마라톤 조직위원회·(사)미디어 부산·아이디자인닷컴 / 주관 부산광역시 직장인체육회·아이스포츠닷컴·부산경제방송",
+      "official_url": "https://dadaeporun.kr/main.php",
+      "registration_url": "https://dadaeporun.kr/sub/register.php",
+      "sources": [
+        {
+          "url": "https://dadaeporun.kr/sub02/sub01_01.php",
+          "fields": [
+            "name",
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "fee",
+            "organizer",
+            "registration"
+          ],
+          "checked": "2026-12-10"
+        },
+        {
+          "url": "https://dadaeporun.kr/main.php",
+          "fields": [
+            "date",
+            "distances"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "확정",
+      "verify": "접수 시각 미표기. 대회개요에 접수 '12월 06일 선착순 마감, 추후 공지 예정'으로 적혀 있어 마감일 바뀔 수 있음. 지난 대회 날짜 공식 페이지에서 못 찾음",
+      "prev_edition": null,
+      "course_notes": {
+        "하프": "주최 측 하프 코스 상세 발표 전, 출발·도착은 다대포해수욕장 일원",
+        "10K": "주최 측 10K 코스 상세 발표 전(코스 안내 칸 비어 있음), 출발·도착은 다대포해수욕장",
+        "5K": "주최 측 5K 코스 상세 발표 전, 출발·도착은 다대포해수욕장 일원"
+      }
+    },
+    {
+      "id": "gijang-ocean-view-bada-marathon",
+      "name": "제9회 오션뷰기장바다마라톤",
+      "year": 2027,
+      "date": "2027-04-18",
+      "start_time": "07:30",
+      "sido": "부산",
+      "city": "기장군",
+      "venue": "부산 오시리아 일원",
+      "type": "로드",
+      "distances": [
+        "하프",
+        "10K",
+        "3K"
+      ],
+      "registration": {
+        "open": "2026-11-01T10:00:00+09:00",
+        "close": null
+      },
+      "fee": {
+        "하프": 60000,
+        "10K": 60000,
+        "3K": 50000
+      },
+      "capacity": 9500,
+      "organizer": "오션뷰기장바다마라톤조직위원회",
+      "official_url": "https://badarun.co.kr/ko/",
+      "registration_url": "https://badarun.co.kr/ko/sub2_3.html",
+      "sources": [
+        {
+          "url": "https://badarun.co.kr/ko/sub1_1.html",
+          "fields": [
+            "name",
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "fee",
+            "capacity",
+            "organizer",
+            "registration"
+          ],
+          "checked": "2026-12-10"
+        },
+        {
+          "url": "https://badarun.co.kr/bbs/board.php?bo_table=notice",
+          "fields": [
+            "registration"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "확정",
+      "verify": "3K는 슬로조깅 부문. 접수는 11-01 10:00 선착순, 공지(26.11.04)로 모집 마감 안내됨(마감일 따로 없음). 지난 대회 날짜 공식 페이지에서 못 찾음",
+      "prev_edition": null,
+      "course_url": "https://badarun.co.kr/ko/sub3_1.html",
+      "course_notes": {
+        "하프": "주최 측 하프 코스 안내 페이지 있음(선 파일 없음), 출발·도착은 오시리아 일원",
+        "10K": "주최 측 10km 코스 안내 페이지 있음(선 파일 없음), 출발·도착은 오시리아 일원",
+        "3K": "주최 측 3km 슬로조깅 코스 안내 페이지 있음(선 파일 없음)"
+      }
+    },
+    {
+      "id": "taejongdae-summer-marathon",
+      "name": "태종대 혹서기 전국마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "부산",
+      "city": "영도구",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "주최 (사)부산아마추어마라톤클럽연맹 / 주관 태종대전국마라톤 조직위원회",
+      "official_url": "http://www.bsama.co.kr/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://www.bsama.co.kr/run/1001.asp?T=3&wma=2",
+          "fields": [
+            "organizer",
+            "prev_edition"
+          ],
+          "checked": "2026-12-10"
+        },
+        {
+          "url": "http://www.bsama.co.kr/",
+          "fields": [
+            "prev_edition"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "주최 연맹 사이트에 2026 제16회(7/19 06:00, 태종대공원 순환도로, 21·14·7km)만 있음. 2027 날짜·종목 미발표. 주최·주관은 2026 대회 기준",
+      "prev_edition": {
+        "date": "2026-07-19",
+        "url": "http://www.bsama.co.kr/run/1001.asp?T=3&wma=2"
+      }
+    },
+    {
+      "id": "yeongdeok-beach-marathon",
+      "name": "제23회 영덕해변전국마라톤대회",
+      "year": 2027,
+      "date": "2027-06-13",
+      "start_time": "08:30",
+      "sido": "경북",
+      "city": "영덕군",
+      "venue": "고래불해수욕장 일원(해안도로코스)",
+      "type": "로드",
+      "distances": [
+        "하프",
+        "10K",
+        "5K"
+      ],
+      "registration": {
+        "open": null,
+        "close": "2027-03-25T16:00:00+09:00"
+      },
+      "fee": {
+        "하프": 45000,
+        "10K": 40000,
+        "5K": 30000
+      },
+      "capacity": 4000,
+      "organizer": "주최·주관 영덕군육상연맹 / 후원 영덕군, 영덕군체육회 등",
+      "official_url": "http://www.runmp.kr/",
+      "registration_url": "http://www.runmp.kr/s3p3",
+      "sources": [
+        {
+          "url": "http://www.runmp.kr/s1p1",
+          "fields": [
+            "name",
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "fee",
+            "capacity",
+            "organizer",
+            "registration"
+          ],
+          "checked": "2026-12-10"
+        },
+        {
+          "url": "http://www.runmp.kr/s3p1",
+          "fields": [
+            "date",
+            "start_time",
+            "registration"
+          ],
+          "checked": "2026-12-10"
+        },
+        {
+          "url": "http://www.runmp.kr/s4ranking",
+          "fields": [
+            "prev_edition"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "확정",
+      "verify": "접수 시작일 공식 페이지에 없음(마감 2027-03-25 16시 입금 기준, 선착순 조기마감 가능). 기념품 추가 시 1만 원 더. 지난 대회 날짜는 '2026 입상자' 글 게시일(2026.06.14) 기준. https 인증서 오류로 http 주소 사용 / 작년 대회일은 글자로 안 나와 비움(입상자 공지 올린 날만 있음)",
+      "prev_edition": null
+    },
+    {
+      "id": "sasang-eco-marathon",
+      "name": "전국사상에코마라톤",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "부산",
+      "city": "사상구",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "주최 사상구, 사상구체육회 / 주관 부산광역시육상연맹",
+      "official_url": "https://ssecorun.co.kr/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://ssecorun.co.kr/marathon/guide.php",
+          "fields": [
+            "organizer",
+            "prev_edition"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트에 2026 대회(11/8 10:00, 삼락생태공원, 10K·5K 건강달리기·5K 슬로조깅)만 있음. 2027 날짜·종목 미발표. 주최는 2026 대회 기준",
+      "prev_edition": {
+        "date": "2026-11-08",
+        "url": "https://ssecorun.co.kr/marathon/guide.php"
+      }
+    },
+    {
+      "id": "ulsan-human-rights-marathon",
+      "name": "울산인권마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "울산",
+      "city": "남구",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "주최 울산인권마라톤대회 조직위원회 / 주관 (사)울산인권운동연대",
+      "official_url": "https://www.humanrun.org/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://www.humanrun.org/about",
+          "fields": [
+            "organizer",
+            "prev_edition"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트에 2026 제21회(11/1 09:30, 태화강 둔치, 하프·10K·5K)만 있음. 2027 제22회 날짜·종목 미발표. 주최는 2026 대회 기준",
+      "prev_edition": {
+        "date": "2026-11-01",
+        "url": "https://www.humanrun.org/about"
+      }
+    },
+    {
+      "id": "ulsan-marathon",
+      "name": "울산마라톤",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "울산",
+      "city": "중구",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "주최·주관 울산광역시육상연맹",
+      "official_url": "http://run.uaf.co.kr/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://run.uaf.co.kr/",
+          "fields": [
+            "organizer",
+            "prev_edition"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트에 2026 대회(10/11 08:30, 울산종합운동장~아산로, 하프·10K·5K)만 있음. 2027 날짜·종목 미발표. 주최는 2026 대회 기준",
+      "prev_edition": {
+        "date": "2026-10-11",
+        "url": "http://run.uaf.co.kr/"
+      }
+    },
+    {
+      "id": "namhae-darangnon-marathon",
+      "name": "남해다랑논마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "경남",
+      "city": "남해군",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "주최·주관 회룡농촌 체험 휴양마을",
+      "official_url": "https://2026darangrun.org/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://2026darangrun.org/",
+          "fields": [
+            "organizer",
+            "prev_edition"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트에 2026 제3회(5/2, 남해군 서면 회룡농촌 체험마을, 10K·5K, 700명)만 있음. 2027 날짜 미발표. 주최는 2026 대회 기준",
+      "prev_edition": {
+        "date": "2026-05-02",
+        "url": "https://2026darangrun.org/"
+      }
+    },
+    {
+      "id": "daegu-bukgu-love-marathon",
+      "name": "북구사랑 마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "대구",
+      "city": "북구",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "주최·주관 대구광역시북구체육회, 북구육상연맹",
+      "official_url": "http://maraton.dbsfa365.co.kr/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://maraton.dbsfa365.co.kr/",
+          "fields": [
+            "prev_edition"
+          ],
+          "checked": "2026-12-10"
+        },
+        {
+          "url": "http://maraton.dbsfa365.co.kr/contents/?rp=intro",
+          "fields": [
+            "organizer"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트에 2026 제22회(10/18 08:00, 금호강 산격야영장, 10K·5K)만 있음. 2027 제23회 날짜 미발표. 주최는 2026 대회 기준",
+      "prev_edition": {
+        "date": "2026-10-18",
+        "url": "http://maraton.dbsfa365.co.kr/"
+      }
+    },
+    {
+      "id": "gimcheon-national-marathon",
+      "name": "김천전국마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "경북",
+      "city": "김천시",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "주최 김천시체육회, 매일신문사 / 진행 대일기획",
+      "official_url": "http://gcmarathon.co.kr/home/main.ubs",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://gcmarathon.co.kr/home/introduce/outline/pageView.ubs",
+          "fields": [
+            "organizer",
+            "prev_edition"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트에 2026 대회(11/1 09:30, 김천종합스포츠타운종합운동장, 하프·10K·5K)만 있음. 2027 날짜 미발표. 주최는 2026 대회 기준",
+      "prev_edition": {
+        "date": "2026-11-01",
+        "url": "http://gcmarathon.co.kr/home/introduce/outline/pageView.ubs"
+      }
+    },
+    {
+      "id": "cheongdo-bansi-marathon",
+      "name": "청도반시전국마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "경북",
+      "city": "청도군",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "주최 청도군체육회, 대구일보 / 주관 청도군체육회",
+      "official_url": "https://xn--hq1bo4en6bw9cp5mzkpmgi.kr/main.php",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://xn--hq1bo4en6bw9cp5mzkpmgi.kr/a/a2.php",
+          "fields": [
+            "prev_edition",
+            "organizer"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트(청도반시마라톤.kr, EUC-KR)에 2026 제19회(10/25 09:30, 청도공설운동장, 하프·10K·5.9K)만 있음. 2027 날짜 미발표. 주최·주관은 대회요강 페이지의 글자 그림을 직접 읽음(2026 제19회 기준)",
+      "prev_edition": {
+        "date": "2026-10-25",
+        "url": "https://xn--hq1bo4en6bw9cp5mzkpmgi.kr/a/a2.php"
+      }
+    },
+    {
+      "id": "ulleungdo-national-marathon",
+      "name": "독도지키기 울릉도전국마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "경북",
+      "city": "울릉군",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": null,
+      "official_url": "http://ulmarathon.co.kr/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://ulmarathon.co.kr/",
+          "fields": [
+            "name"
+          ],
+          "checked": "2026-12-10"
+        },
+        {
+          "url": "https://time.spct.kr/m1.php?TargetYear=2026&EVENT_NO=2026061402&currentPage=1",
+          "fields": [
+            "prev_edition"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트는 그림 한 장(제21회, 2026 기록·사진 조회 링크)뿐. 2027 날짜·종목·주최 글자로 없음. 지난 대회 날짜는 공식 사이트가 연결한 기록 조회(스마트칩) 페이지 기준",
+      "prev_edition": {
+        "date": "2026-06-14",
+        "url": "https://time.spct.kr/m1.php?TargetYear=2026&EVENT_NO=2026061402&currentPage=1"
+      }
+    },
+    {
+      "id": "mbn-blue-race-geoje",
+      "name": "MBN 마라톤 블루레이스 거제",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "경남",
+      "city": "거제시",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "주최 MBN / 주관 전국마라톤협회, 거제육상연맹 / 후원 거제시",
+      "official_url": "https://marathon-mbngj.com/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://marathon-mbngj.com/?page_id=664",
+          "fields": [
+            "organizer",
+            "prev_edition"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트에 2026 대회(3/8 09:00, 하프·10K·4K)만 있음. 2027 날짜·종목 미발표(정보 사이트에 2027 대회명만 보임). 주최는 2026 대회 기준",
+      "prev_edition": {
+        "date": "2026-03-08",
+        "url": "https://marathon-mbngj.com/?page_id=664"
+      }
+    },
+    {
+      "id": "busan-bada-marathon",
+      "name": "부산바다마라톤",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "부산",
+      "city": "해운대구",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "주최 부산일보사 / 주관 부산광역시육상연맹",
+      "official_url": "https://marathon.busan.com/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://marathon.busan.com/info1",
+          "fields": [
+            "organizer",
+            "prev_edition"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트에 2026 대회(10/25, 벡스코 집결·광안대교, 15K·10K·5K)만 있음. 2027 날짜·종목 미발표. 주최는 2026 대회 기준. 사이트가 쿠키 없으면 로그인 리다이렉트 반복",
+      "prev_edition": {
+        "date": "2026-10-25",
+        "url": "https://marathon.busan.com/info1"
+      }
+    },
+    {
+      "id": "ulsan-couple-marathon",
+      "name": "제25회 울산커플마라톤대회",
+      "year": 2027,
+      "date": "2027-04-25",
+      "start_time": "09:00",
+      "sido": "울산",
+      "city": "남구",
+      "venue": "울산대공원 남문광장",
+      "type": "로드",
+      "distances": [
+        "10K",
+        "5K"
+      ],
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": {
+        "10K": 20000,
+        "5K": 20000
+      },
+      "capacity": 3000,
+      "organizer": "주최 경상일보 / 후원 울산광역시",
+      "official_url": "https://run.ksilbo.co.kr/main.html",
+      "registration_url": "https://run.ksilbo.co.kr/marathon_01.html",
+      "sources": [
+        {
+          "url": "https://run.ksilbo.co.kr/intro_01.html",
+          "fields": [
+            "name",
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "fee",
+            "capacity",
+            "organizer"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "확정",
+      "verify": "2인 1팀 커플 참가(개인 참가 가능), 참가비는 1인 2만 원. 요강의 접수마감이 '2025년 3월 19일'로 남아 있어 2027 접수 기간 미확인. 지난 대회 날짜 공식 페이지에서 못 찾음",
+      "prev_edition": null,
+      "course_url": "https://run.ksilbo.co.kr/coures_01.html",
+      "course_notes": {
+        "10K": "주최 측 10K 코스 안내(남문광장~풍요의 못~남부순환도로~현충탑) 있음, 선 파일 미공개",
+        "5K": "주최 측 5K 코스 안내(남문광장~동문광장 반환) 있음, 선 파일 미공개"
+      }
+    },
+    {
+      "id": "yeongnam-ilbo-innovation-city-marathon",
+      "name": "영남일보 혁신도시 마라톤",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "대구",
+      "city": "동구",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "주최·주관 영남일보 / 후원 대구광역시 동구",
+      "official_url": "http://inno.ynmarathon.kr/home/main.ubs",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://inno.ynmarathon.kr/home/introduce/outline/pageView.ubs",
+          "fields": [
+            "organizer",
+            "prev_edition"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트에 2026 대회(11/15 09:00, 대구혁신도시 신서중앙공원, 10K·5K)만 있음. 2027 날짜 미발표. 주최는 2026 대회 기준. https 인증서 오류로 http 주소 사용",
+      "prev_edition": {
+        "date": "2026-11-15",
+        "url": "http://inno.ynmarathon.kr/home/introduce/outline/pageView.ubs"
+      }
+    },
+    {
+      "id": "andong-marathon",
+      "name": "안동마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "경북",
+      "city": "안동시",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "주최·주관 매일신문",
+      "official_url": "https://www.admarathon.kr/andong/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://www.admarathon.kr/andong/text/info",
+          "fields": [
+            "organizer",
+            "prev_edition"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트에 2026 대회(10/4 08:00, 안동시민운동장)만 있음. 2027 날짜·종목 미발표. 주최는 2026 대회 기준",
+      "prev_edition": {
+        "date": "2026-10-04",
+        "url": "https://www.admarathon.kr/andong/text/info"
+      }
+    },
+    {
+      "id": "yeongju-sobaeksan-marathon",
+      "name": "2027 영주소백산마라톤대회",
+      "year": 2027,
+      "date": "2027-04-04",
+      "start_time": "08:30",
+      "sido": "경북",
+      "city": "영주시",
+      "venue": "영주시민운동장 및 시내 일원",
+      "type": "로드",
+      "distances": [
+        "풀",
+        "하프",
+        "10K",
+        "5K"
+      ],
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": {
+        "풀": 60000,
+        "하프": 50000,
+        "10K": 40000,
+        "5K": 30000
+      },
+      "capacity": 15000,
+      "organizer": "주관 영주시체육회",
+      "official_url": "https://www.sobaekmarathon.go.kr/yeongju/",
+      "registration_url": "https://www.sobaekmarathon.go.kr/yeongju/text/join",
+      "sources": [
+        {
+          "url": "https://www.sobaekmarathon.go.kr/yeongju/text/info",
+          "fields": [
+            "name",
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "fee",
+            "capacity",
+            "organizer"
+          ],
+          "checked": "2026-12-10"
+        },
+        {
+          "url": "https://www.sobaekmarathon.go.kr/yeongju/text/join",
+          "fields": [
+            "registration_url"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "확정",
+      "verify": "접수 기간 공식 페이지에 날짜로 없음(신청 화면·공지 확인 안내, 전액 환불은 2027-01-31까지). 주최는 글자로 없음(주관만 표기). 지난 대회 날짜 공식 페이지에서 못 찾음. 쿠키 없으면 리다이렉트 반복",
+      "prev_edition": null,
+      "course_url": "https://www.sobaekmarathon.go.kr/yeongju/text/course1",
+      "course_notes": {
+        "풀": "주최 측 풀코스 안내(단산면 옥대리·구구교 반환) 그림만 있음, 선 파일 미공개",
+        "하프": "주최 측 하프코스 안내(사천교 부근 반환) 그림만 있음, 선 파일 미공개",
+        "10K": "주최 측 10km 코스 안내(고현2교 부근 반환) 그림만 있음, 선 파일 미공개",
+        "5K": "주최 측 5km 코스 안내(세무서사거리 반환) 그림만 있음, 선 파일 미공개"
+      }
+    },
+    {
+      "id": "give-run-busan",
+      "name": "GIVE RUN in 부산",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "부산",
+      "city": "강서구",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "주최·주관 굿피플",
+      "official_url": "https://giverun.kr/home/main.ubs",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://giverun.kr/home/main.ubs",
+          "fields": [
+            "prev_edition",
+            "organizer"
+          ],
+          "checked": "2026-12-10"
+        },
+        {
+          "url": "https://giverun.kr/home/introduce/outline/pageView.ubs",
+          "checked": "2026-12-10",
+          "fields": [
+            "city"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 페이지는 2026 부산 대회(11/21 09:00, 10K·5K, 선착순 4천 명)만 게시. 2027 미발표. 주최·주관은 첫 화면 하단 로고 그림을 직접 읽음(2026 부산 대회 기준). 구는 2026 대회개요의 장소(부산 대저생태공원 일원) 기준",
+      "prev_edition": {
+        "date": "2026-11-21",
+        "url": "https://giverun.kr/home/main.ubs"
+      }
+    },
+    {
+      "id": "the-race-busan",
+      "name": "THE RACE BUSAN 10K",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "부산",
+      "city": "동구",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "주최·주관 헤럴드경제, 스포맥스 코리아",
+      "official_url": "https://busan.therace.co.kr/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://busan.therace.co.kr/",
+          "fields": [
+            "prev_edition",
+            "organizer",
+            "city"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 페이지는 2026 대회(4/19 08:00, 부산 북항친수공원, 10K, 5천 명)만 게시. 2027 미발표. 주최·주관은 첫 화면 로고 그림을 직접 읽음(2026 대회 기준). 구는 2026 대회 찾아오시는 길 주소(부산 동구 이순신대로 164, 북항 친수공원) 기준",
+      "prev_edition": {
+        "date": "2026-04-19",
+        "url": "https://busan.therace.co.kr/"
+      }
+    },
+    {
+      "id": "yangsan-national-half-marathon",
+      "name": "양산전국하프마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "경남",
+      "city": "양산시",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "주최 양산시체육회 / 주관 양산시체육회, 양산시육상연맹",
+      "official_url": "https://ysmarathon.kr/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://ysmarathon.kr/info1",
+          "fields": [
+            "organizer",
+            "prev_edition"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트에 2026 제20회(12/6 09:00, 양산종합운동장, 하프·10K·5K)만 있음. 2027 제21회 날짜 미발표. 주최는 2026 대회 기준. 쿠키 없으면 로그인 리다이렉트 반복",
+      "prev_edition": {
+        "date": "2026-12-06",
+        "url": "https://ysmarathon.kr/info1"
+      }
+    }
+  ],
+  "blocked": [
+    {
+      "host": "k-marathon.or.kr",
+      "why": "서버 점검 공지만 보임(~12-15), 환경사랑 부산 K-런·양산 배내골 애플런 미확인"
+    },
+    {
+      "host": "www.ulsanrunfesta.com",
+      "why": "403 (봇 확인 페이지)"
+    },
+    {
+      "host": "runfesta.co.kr",
+      "why": "https 연결 실패(raceplan 인증서), http는 SSO로 넘어감"
+    },
+    {
+      "host": "goobne-ovenrun.com",
+      "why": "403"
+    },
+    {
+      "host": "www.smilingmarathon.kr",
+      "why": "접속 불가(달서하프마라톤 도메인이 이 주소로 넘김)"
+    },
+    {
+      "host": "gsmarathon.kr",
+      "why": "접속 불가(경산 삼성현 전국마라톤)"
+    },
+    {
+      "host": "run.cwnu.ac.kr",
+      "why": "DNS 조회 실패(국립창원대 벚꽃마라톤)"
+    },
+    {
+      "host": "granfesta.co.kr",
+      "why": "접속 불가(창원 그란페스타 러닝)"
+    },
+    {
+      "host": "uiseongrun.kr",
+      "why": "공식 도메인에 다른 사이트 스크립트만 있음(의성마늘마라톤)"
+    }
+  ],
+  "unconfirmed_names": [
+    "울진 금강송배 전국마라톤 (ujrun.kr '2027년 대회는' 쪽 내용 비어 있음, 날짜 글자 없음)",
+    "울산 런 페스타 U-RUN (ulsanrunfesta.com 403)",
+    "해양수도 부산 런페스타 (runfesta.co.kr 접속 불가)",
+    "환경사랑 부산 K-런 (k-marathon.or.kr 12/15까지 점검)",
+    "양산 배내골 애플 런 (k-marathon.or.kr 12/15까지 점검, 2026-11-08 개최)",
+    "고래마라톤·울산남구청장배·남구육상연맹 회장배 단축마라톤 (울산 남구육상연맹, 공식 안내가 노션 페이지라 내용 안 보임)",
+    "영남알프스 전국 하프마라톤 (영남알프스마라톤.kr이 스크립트 전용 플랫폼이라 내용 못 읽음)",
+    "달서하프마라톤 (공식 도메인이 smilingmarathon.kr로 넘기는데 접속 불가)",
+    "경산 삼성현 전국마라톤 (gsmarathon.kr 접속 불가, 2025-11-23 개최)",
+    "국립창원대 MBC경남 벚꽃마라톤 (run.cwnu.ac.kr DNS 실패, 2026-04-05 제2회)",
+    "의성마늘마라톤 (uiseongrun.kr에 대회 내용 없음)",
+    "IRON RUN 포항 (ironrun.kr에 2026 대회만, 거리가 해마다 바뀌는 단발성 행사로 보여 제외)",
+    "울산 동구 염포산 전국마라톤 (http 사이트에 2025 제4회만, 2026 개최 흔적 없음)",
+    "JUST RUN10 양산·대구·김해 대동 (runten.co.kr 목록이 스크립트로만 열림)",
+    "부산마라톤 (부산광역시육상협회, bsrun.co.kr 접속 불가)",
+    "백양산 숲길 건강달리기 2027-05-30 (bsama.co.kr 확인됨. 21km 임도 레이스라 트레일 담당에 넘김)",
+    "부산 헤리티지 런·야반도주 in Busan·가야왕도 김해 전국어울림 마라톤·RUN&MUSIC 안동 (공식 페이지에 2026 첫 대회만, 다음 대회 여부 불명이라 제외)"
+  ]
+}
