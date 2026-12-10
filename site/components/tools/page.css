@@ -1,0 +1,41 @@
+/* 러닝 도구 쪽 틀(대개편 11b): 설명 한 줄 · "어떻게 계산했나요" 접힘 · 아래 다른 도구 줄. 토큰만. */
+.tl-about { max-width: 40em; margin: calc(var(--sp-2) * -1) 0 var(--sp-5); color: var(--c-text-2); font-size: var(--fs-body); line-height: var(--lh-body, 1.5); text-wrap: pretty; }
+.tl-how { margin-top: var(--sp-5); border: 1px solid var(--c-line); border-radius: var(--rad-md); background: var(--c-surface); }
+.tl-how > summary { display: flex; align-items: center; min-height: var(--btn-md); padding: 0 var(--sp-4); color: var(--c-text); font-size: var(--fs-body); font-weight: var(--fw-bold); cursor: pointer; }
+.tl-how > summary:focus-visible { outline: 3px solid var(--c-accent-strong); outline-offset: 2px; border-radius: var(--rad-md); }
+.tl-how-body { display: grid; gap: var(--sp-3); padding: 0 var(--sp-4) var(--sp-4); color: var(--c-text); font-size: var(--fs-body); line-height: var(--lh-body, 1.5); }
+.tl-how-body h3 { margin: 0; color: var(--c-text-2); font-size: var(--fs-sub); font-weight: var(--fw-bold); }
+.tl-how-body ul { display: grid; gap: var(--sp-1); margin: 0; padding-left: var(--sp-5); }
+.tl-how-body li { overflow-wrap: anywhere; }
+.tl-how-body a { color: var(--c-accent-ink); text-decoration: underline; text-underline-offset: 3px; }
+.tl-how-date { margin: 0; color: var(--c-text-2); font-size: var(--fs-sub); }
+
+/* 아래 다른 도구 줄 */
+.tl-more { margin-top: var(--sp-6); }
+.tl-more-t { margin: 0 0 var(--sp-3); color: var(--c-text); font-size: var(--fs-subtitle); font-weight: var(--fw-heavy); }
+.tl-more-list { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.tl-more-link { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: var(--tap); padding: 0 var(--sp-3); border: 1px solid var(--c-line); border-radius: var(--rad-pill); background: var(--c-surface); color: var(--c-text); font-size: var(--fs-body); font-weight: var(--fw-bold); white-space: nowrap; }
+.tl-more-link:hover { border-color: var(--c-accent-strong); }
+.tl-more-link[aria-current="page"] { background: var(--c-inverse); border-color: var(--c-inverse); color: var(--c-on-inverse); }
+.tl-more-link svg { flex: none; color: var(--c-accent-ink); }
+.tl-more-link[aria-current="page"] svg { color: var(--c-on-inverse); }
+
+/* 도구 모음(/tools/): 아이콘 + 이름 격자 — PC 3칸 · 태블릿 2칸 · 폰 1칸 */
+.tl-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4); margin: 0; padding: 0; list-style: none; }
+.tl-card { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--sp-1) var(--sp-3); height: 100%; min-height: var(--btn-lg); padding: var(--sp-4); color: var(--c-text); }
+.tl-card-ic { grid-row: span 2; display: inline-grid; place-items: center; width: var(--btn-md); height: var(--btn-md); border-radius: var(--rad-md); background: var(--c-accent-tint); color: var(--c-accent-ink); }
+.tl-card-t { font-size: var(--fs-subtitle); font-weight: var(--fw-heavy); line-height: var(--lh-tight, 1.2); }
+.tl-card-s { color: var(--c-text-2); font-size: var(--fs-sub); line-height: var(--lh-body, 1.5); }
+@media (min-width: 600px) and (max-width: 1023px) {
+  .tl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 599px) {
+  .tl-grid { grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); }
+  .tl-card { padding: var(--sp-3) var(--sp-4); }
+}
+
+/* 쪽 아래 덧붙임 칸(페이스별 완주 기록 표 등) */
+.tl-sec { margin-top: var(--sp-6); }
+.tl-sec-t { margin: 0 0 var(--sp-2); color: var(--c-text); font-size: var(--fs-subtitle); font-weight: var(--fw-heavy); }
+.tl-sec-lead { max-width: 40em; margin: 0 0 var(--sp-3); color: var(--c-text-2); font-size: var(--fs-body); line-height: var(--lh-body, 1.5); }
+.tl-table-card { padding: var(--sp-2) var(--sp-3); border-radius: var(--rad-lg); background: var(--c-surface); box-shadow: var(--elev-1); }

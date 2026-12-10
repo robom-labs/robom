@@ -33,7 +33,10 @@ export const raceRegionRoutes = Object.entries(sidoSlugOf).filter(([name]) => ra
 export const raceDistanceRoutes = ["full", "half", "10k", "5k", "trail"].map((key) => `/races/distance/${key}/`);
 /** 이번 주말 대회 · 페이스 계산기 · 기온별 러닝 복장(주소 하나, 안은 굽는 날 기준). */
 export const toolRoutes = ["/races/weekend/", "/tools/pace/", "/guide/what-to-wear/"];
-export const collectionRoutes = [...toolRoutes, ...raceDistanceRoutes, ...raceMonthRoutes, ...raceRegionRoutes];
+/** 러닝 도구 쪽(대개편 11b): components/tools/tools.ts 목록의 /tools/<도구>/ 를 그대로 읽는다(도구를 더해도 이 파일은 그대로). */
+const toolsSource = await readFile(new URL("components/tools/tools.ts", siteRoot), "utf8");
+export const runningToolRoutes = [...toolsSource.matchAll(/href: "(\/tools\/[a-z-]+\/)"/g)].map((match) => match[1]).filter((path) => !toolRoutes.includes(path));
+export const collectionRoutes = [...toolRoutes, ...runningToolRoutes, ...raceDistanceRoutes, ...raceMonthRoutes, ...raceRegionRoutes];
 export const movedPlaceRoutes = movedSidoSlugs.map((slug) => `/places/${slug}/`);
 /** 회원 화면 미리 보기(예시 자료). 검색에는 올리지 않는다. */
 export const previewRoutes = ["/today/", "/log/", "/plan/", "/plan/new/", "/train/", "/meet/", "/meet/chat/", "/me/", "/settings/"];
