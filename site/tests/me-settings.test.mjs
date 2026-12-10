@@ -146,7 +146,14 @@ test("/settings/ 는 목차(알림 먼저)·연결 3줄·표시 저장을 갖춘
   // 처음 그린 화면에는 바꾼 것이 없으니 코랄 저장 버튼이 없다.
   assert.equal(count(main, "ui-btn--primary"), 0, "바꾼 것 없을 때 코랄 0개");
   const display = text(block(main, '<section class="ui-card st-panel" id="st-display"'));
-  for (const word of ["거리 단위", "페이스 표시", "주 시작 요일", "시간 표시", "이 브라우저에 저장됨", "날씨 동네"]) assert.ok(display.includes(word), `표시: ${word}`);
+  for (const word of ["거리 단위", "페이스 표시", "주 시작 요일", "이 브라우저에 저장됨", "날씨 동네"]) assert.ok(display.includes(word), `표시: ${word}`);
+  // 대개편 9: 어느 화면도 읽지 않는 줄(시간 표시·옷차림)은 저장해도 바뀌는 것이 없어 보이지 않는다(가짜 동작 금지).
+  for (const word of ["시간 표시", "옷차림 캐릭터", "옷차림 고르기"]) assert.ok(!display.includes(word), `표시: ${word} 없음`);
+  // 위치 문구(0-B 부탁): 좌표는 보내거나 저장하지 않고, 찾은 동네 이름만 이 브라우저에.
+  assert.ok(display.includes("좌표는 보내거나 저장하지 않고, 찾은 동네 이름만 이 브라우저에"), "표시: 위치 문구");
+  // 켜짐·꺼짐은 누르는 알약이 아니라 글자(12/9: 초록 알약이 스위치처럼 보임).
+  const notify = block(main, '<section class="ui-card st-panel" id="st-notify"');
+  assert.equal(count(notify, "ui-chip--green"), 0, "알림: 초록 알약 없음");
   // §56: 프리미엄 값·혜택은 /premium/ 한 곳 — 설정 칸에는 내 상태·구독 관리·환불만, 값 카드 없음.
   const premium = text(block(main, '<section class="ui-card st-panel" id="st-premium"'));
   for (const word of ["결제 후 7일 안 전액 환불", "값·혜택 보기", "사전 체험 중", "구독 관리", "환불 안내"]) assert.ok(premium.includes(word), `프리미엄: ${word}`);
@@ -162,4 +169,48 @@ test("/settings/ 는 목차(알림 먼저)·연결 3줄·표시 저장을 갖춘
   const leave = text(block(main, '<section class="ui-card st-panel" id="st-leave"'));
   assert.ok(leave.includes("보통 15분 안 삭제"), "탈퇴는 약 15분(MASTER_PLAN §4-13)");
   assert.ok(!leave.includes("30일 보관"), "옛 30일 보관 문구 없음");
+});
+
+// ── 대개편 9(1단계): 예시 값 0 — 소스 규칙(빌드 없이) ──
+import { readFile } from "node:fs/promises";
+const src = (rel) => readFile(new URL(`../${rel}`, import.meta.url), "utf8");
+const MINE = ["components/me/MeScreen.tsx", "components/me/MeLive.tsx", "components/me/MeMember.tsx", "components/me/MeView.tsx", "components/me/MyGoals.tsx", "components/me/Units.tsx", "components/me/goal-store.ts", "components/settings/SettingsScreen.tsx", "app/me/page.tsx", "app/settings/page.tsx"];
+
+test("내 정보·설정 화면은 예시 러너 파일을 직접 부르지 않고 ESLint 예외에도 없다", async () => {
+  for (const file of MINE) assert.doesNotMatch(await src(file), /from\s+["']@\/data\/preview-runner["']/, `${file}: preview-runner 직접 import`);
+  const eslint = await src("eslint.config.mjs");
+  for (const file of ["components/me/MeScreen.tsx", "components/me/MeLive.tsx"]) assert.ok(!eslint.includes(`"${file}"`), `eslint 예외 목록에서 뺌: ${file}`);
+});
+
+test("내 정보 회원 화면은 9번(MeView·useRunner)이 그린다 — 회원 규칙 same, 확인 중 뼈대, 로그인 표시면 예시 가림", async () => {
+  assert.match(await src("components/auth/page-rules.ts"), /me: \{ guest: "login", member: "same", hold: true \}/);
+  const view = await src("components/me/MeView.tsx");
+  assert.match(view, /useRunner\(\)/);
+  assert.match(view, /status === "member"[\s\S]*MeMember/);
+  assert.match(view, /status === "checking"[\s\S]*Skeleton/);
+  assert.match(await src("app/me/me.css"), /html\[data-member="1"\] \.me-ex\[data-runner="example"\] \{ visibility: hidden; \}/);
+  assert.match(await src("app/settings/settings.css"), /html\[data-member="1"\] \.st\[data-runner="example"\] \{ visibility: hidden; \}/);
+  const member = await src("components/me/MeMember.tsx");
+  assert.doesNotMatch(member, /meProfile|meLevel|meGoal|meTotals|meShoes|meStory|meSocial|mePrivacy/, "회원 화면은 예시 러너 값(meProfile 등)을 쓰지 않음");
+  assert.equal((member.match(/variant="primary"/g) ?? []).length, 1, "회원 내 정보: 할 일 버튼 하나");
+});
+
+test("내 목표: 회원은 서버 답만(읽기 전·없으면 빈 답), 요일은 주 시작 순서", async () => {
+  const store = await src("components/me/goal-store.ts");
+  assert.match(store, /member \? \(mine && current \? current : EMPTY_GOALS\)/, "회원은 서버 답 전엔 빈 답");
+  assert.match(store, /step\.source !== "rpc"/, "못 읽으면 오류(선택 전으로 속이지 않음)");
+  const goals = await import("../data/me-goals.ts");
+  assert.deepEqual([...goals.dayOrder("mon")], [0, 1, 2, 3, 4, 5, 6]);
+  assert.deepEqual([...goals.dayOrder("sun")], [6, 0, 1, 2, 3, 4, 5]);
+  assert.equal(goals.daysLabel([1, 3, 5, 6]), "주 4회 · 화목토일");
+  assert.equal(goals.daysLabel([1, 3, 5, 6], goals.dayOrder("sun")), "주 4회 · 일화목토");
+});
+
+test("설정: 회원에게 예시 값(켜짐·친구·카카오 메일·차단 없음) 대신 앱에서·로그인 방법·정직한 한 줄", async () => {
+  const screen = await src("components/settings/SettingsScreen.tsx");
+  // 예시 러너 값은 ex(손님 미리 보기)일 때만.
+  for (const line of screen.split("\n").filter((l) => /<State on|친구만|"친구"|밤 10시/.test(l) && !/function State|^\s*\/\//.test(l))) assert.match(line, /ex \?/, `손님에게만: ${line.trim().slice(0, 80)}`);
+  assert.match(screen, /`\$\{provider\} 계정 메일`/);
+  assert.match(screen, /차단한 러너[\s\S]{0,120}ex \? undefined : "[^"]*준비 중"/, "차단 목록: 버튼 없이 정직한 한 줄");
+  assert.doesNotMatch(screen, /unblock|풀기<\/button>/, "가짜 풀기 버튼 없음");
 });

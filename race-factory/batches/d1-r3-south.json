@@ -1,0 +1,199 @@
+{
+  "batch": "d1-r3-south",
+  "races": [
+    {
+      "id": "suwon-trail-race",
+      "name": "수원트레일레이스",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "경기",
+      "city": "수원시",
+      "venue": null,
+      "type": "트레일",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": null,
+      "official_url": "https://runsuwon.com/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://runsuwon.com/",
+          "checked": "2026-12-10",
+          "fields": [
+            "name",
+            "city",
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트에는 끝난 2026 제3회 대회(11/22 일, 광교공원, 15K·25K·35K)만 있음. 2027 날짜·종목은 아직 발표 안 됨. 주최 표기가 사이트에 없어 비워 둠. 시는 대회명·장소(광교공원) 기준",
+      "prev_edition": {
+        "date": "2026-11-22",
+        "url": "https://runsuwon.com/"
+      }
+    },
+    {
+      "id": "rok-army-trail-run",
+      "name": "ROK Army 트레일러닝",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "경기",
+      "city": "용인시",
+      "venue": null,
+      "type": "트레일",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "대한민국 육군",
+      "official_url": "https://rokatrail.com/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://rokatrail.com/",
+          "checked": "2026-12-10",
+          "fields": [
+            "name",
+            "city",
+            "organizer",
+            "prev_edition"
+          ]
+        },
+        {
+          "url": "https://rokatrail.com/sub/rules.asp?scrID=0000000204&pageNum=2&subNum=1&ssubNum=1",
+          "checked": "2026-12-10",
+          "fields": [
+            "organizer"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트에는 2026 대회(10/3 토 09:00, 용인 한국외대 글로벌캠퍼스 노천극장 출발, 10.1마일 1종목)만 있음. 2027 날짜·종목은 아직 발표 안 됨. 운영사무국은 코콤포터노벨리(주)",
+      "prev_edition": {
+        "date": "2026-10-03",
+        "url": "https://rokatrail.com/"
+      }
+    },
+    {
+      "id": "mudeungsan-mudolgil-wanju-race",
+      "name": "제6회 전국무등산무돌길완주대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "광주",
+      "city": "북구",
+      "venue": null,
+      "type": "트레일",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "(사)무등산무돌길협의회 무돌길대회행사위원회",
+      "official_url": "http://www.mudolgil518.or.kr/page.php?id=48&sid=47",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://www.mudolgil518.or.kr/page.php?id=48&sid=47",
+          "checked": "2026-12-10",
+          "fields": [
+            "organizer",
+            "city",
+            "prev_edition"
+          ]
+        },
+        {
+          "url": "http://www.mudolgil518.or.kr/board.php?id=55&acode=1771&mode=v",
+          "checked": "2026-12-10",
+          "fields": [
+            "name",
+            "year"
+          ]
+        },
+        {
+          "url": "http://www.mudolgil518.or.kr/board.php?id=55&acode=1825&mode=v",
+          "checked": "2026-12-10",
+          "fields": [
+            "name",
+            "year"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "2026 제5회 요강: 6/13(토) 08:00 광주역광장 출발, 무돌길 완주 51.8km·하프(13~43km)·5인 계주·시민걷기 5.18km. 감사 인사 글(2026-06-15)에 제6회는 '2027년 5월 둘째주 토요일' 예고, '2027 제6회 요강(안)'은 그림 파일뿐이라 날짜·종목은 비워 둠. 시는 출발지(광주역광장, 북구) 기준",
+      "prev_edition": {
+        "date": "2026-06-13",
+        "url": "http://www.mudolgil518.or.kr/page.php?id=48&sid=47"
+      }
+    },
+    {
+      "id": "gyeongju-dokdo-donghoin-marathon",
+      "name": "독도수호를 위한 동호인 마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "경북",
+      "city": "경주시",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "경주시육상연맹",
+      "official_url": "https://www.경주시육상연맹.com/news",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://www.경주시육상연맹.com/news/721",
+          "checked": "2026-12-10",
+          "fields": [
+            "name",
+            "organizer"
+          ]
+        },
+        {
+          "url": "https://www.경주시육상연맹.com/news/839",
+          "checked": "2026-12-10",
+          "fields": [
+            "city"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "주최 연맹 공지에 2026 제24회 대회(접수·입금, 배번 사전교부 5/18~23 경주시민운동장 연맹 사무실) 글만 있고 대회 날짜·장소 글은 없음(요강은 그림). 2027 미발표. 지난 대회 날짜를 공식 글로 확인 못 해 prev_edition 비움. 시는 주최(경주시육상연맹)·배번 교부 장소 기준",
+      "prev_edition": null
+    }
+  ],
+  "blocked": [
+    {
+      "host": "goobne-ovenrun.com",
+      "why": "403"
+    },
+    {
+      "host": "runfesta.co.kr",
+      "why": "로그인(SSO) 화면으로 넘어감"
+    },
+    {
+      "host": "yyrun.kr",
+      "why": "페이지에 수상한 외부 스크립트가 들어 있어 읽지 않음(영양 산악마라톤)"
+    }
+  ],
+  "unconfirmed_names": []
+}

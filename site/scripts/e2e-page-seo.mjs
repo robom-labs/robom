@@ -1,6 +1,7 @@
 // 검색에서 들어오는 새 쪽(SEO_PLAN 5-6·5-8)을 실제 정적 결과(dist/static)에서 브라우저로 연다:
 // 대회 모아 보기(달·지역·거리·이번 주말) · 페이스 계산기 · 기온별 러닝 복장 · 러닝 코스 한 곳 · 대회 목록의 서버 링크 · 대회 상세의 가까운 러닝 코스.
 // 폭 1440·390 에서 접근성(axe) 0 · 가로 넘침 0 · 콘솔 오류 0. 글자 맞춤은 e2e-fitcheck.mjs 가 모든 쪽을 따로 본다.
+// 대회 목록(대개편 5 1단계): 결과 0개면 주 버튼 하나 · 0개 거리 칩 숨김 · 손님 예시에 "예시" · "가까운 순"은 누를 때만 위치를 묻고 정말 거리순.
 // 먼저 `npm run build && node scripts/prerender-static.mjs` 가 돌아 있어야 한다(`npm run test:e2e` 가 함께 돌린다).
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -65,6 +66,64 @@ try {
     assert.ok(indexLinks >= 20, `대회 목록 서버 링크 ${indexLinks}`);
     // §53: 모아 보기 길잡이는 맨 아래 접은 목록 "다가오는 대회 전체" 안(.rc-index-links)으로 옮겼다.
     assert.ok(await page.locator('.cx-index .rc-index-links a[href="/races/weekend/"]').count(), "이번 주말 길잡이");
+
+    // 대회 목록: 0개 거리 칩은 숨김(눌러 둔 것만 남김) · 손님에게 보이는 예시 러너의 내 대회·알림에는 "예시" 꼬리표.
+    // 고르기 칸에 React 가 붙은 뒤에 고른다(붙기 전에 바꾸면 화면 상태가 안 바뀜).
+    await page.waitForFunction(() => { const select = document.querySelector('select[aria-label="지역 고르기"]'); return Boolean(select) && Object.keys(select).some((key) => key.startsWith("__react")); });
+    assert.equal(await page.locator('.rc-dchip[data-zero]:not([aria-pressed="true"])').count(), 0, `${width}: 0개 거리 칩 숨김`);
+    if (await page.locator(".rc-mine-chip").count()) assert.match(await page.locator(".rc-mine-chip").innerText(), /예시/, `${width}: 예시 내 대회 꼬리표`);
+    if (width >= 1024) assert.match(await page.locator(".rc-minec .rc-sc-t").innerText(), /예시/, `${width}: 곁 칸 예시 꼬리표`);
+    // 결과 0개: 대회 없는 시·도(아래 묶음)를 고르면 빈 표 대신 EmptyState + 주 버튼 하나, 누르면 다시 대회가 보인다.
+    const zeroSido = await page.locator('select[aria-label="지역 고르기"] optgroup option').evaluateAll((items) => items.map((item) => item.value)[0] ?? null);
+    if (zeroSido) {
+      await page.locator('select[aria-label="지역 고르기"]').selectOption(zeroSido);
+      const empty = page.locator(".rc-empty");
+      await empty.waitFor();
+      assert.equal(await page.locator(".rc-table:visible, .rc-cards > *:visible").count(), 0, `${width}: 0개면 빈 표 없음`);
+      assert.equal(await empty.locator("button").count(), 1, `${width}: 0개 → 버튼 하나`);
+      await empty.locator("button").click();
+      await page.waitForFunction(() => !document.querySelector(".rc-empty"));
+      assert.ok(Number(await page.locator(".rc-count .num").innerText()) > 0, `${width}: 버튼을 누르면 대회가 다시 보임`);
+      assert.equal(await noOverflow(page), true, `${width}: 0개 화면 가로 넘침`);
+    }
+
+    // "가까운 순": 위치를 허락한 브라우저(서울 마포)에서 눌러야만 위치를 묻고(누르기 전 0번), 목록이 거리 글 차례대로.
+    if (width === 1440) {
+      const geoContext = await browser.newContext({ viewport: { width, height }, reducedMotion: "reduce", geolocation: { latitude: 37.5663, longitude: 126.9019 }, permissions: ["geolocation"] });
+      await geoContext.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (route) => route.abort());
+      await geoContext.addInitScript(() => {
+        window.__geoAsks = 0;
+        const geo = navigator.geolocation;
+        for (const key of ["getCurrentPosition", "watchPosition"]) {
+          const real = geo[key].bind(geo);
+          geo[key] = (...args) => { window.__geoAsks += 1; return real(...args); };
+        }
+      });
+      const geoPage = await geoContext.newPage();
+      await open(geoPage, "/races/");
+      const near = geoPage.locator('.rc-count-r .ui-seg button:has-text("가까운 순")');
+      await near.waitFor();
+      await near.evaluate((node) => new Promise((done) => { const tick = () => (Object.keys(node).some((key) => key.startsWith("__react")) ? done() : setTimeout(tick, 50)); tick(); }));
+      assert.equal(await geoPage.evaluate(() => window.__geoAsks), 0, "가까운 순: 누르기 전 위치 요청 0번");
+      if (await near.getAttribute("aria-selected") !== "true" && await near.getAttribute("aria-pressed") !== "true") {
+        await near.click();
+        await geoPage.waitForFunction(() => window.__geoAsks >= 1, null, { timeout: 10_000 });
+      }
+      // 찾은 뒤: 정렬 버튼이 "가까운 순"으로 눌리고, 목록 줄마다 거리 글(… · 20km / 내 동네)이 붙는다.
+      await geoPage.waitForFunction(() => {
+        const on = document.querySelector('.rc-count-r .ui-seg button[aria-pressed="true"]')?.textContent === "가까운 순";
+        const place = document.querySelector(".rc-table tbody tr .rc-td-place")?.textContent ?? "";
+        return on && /· (내 동네|[\d.]+(km|mi))$/.test(place);
+      }, null, { timeout: 15_000 });
+      assert.match(await geoPage.locator(".rc-where").innerText(), /기준 · 가까운 대회부터/, "가까운 순: 머리 글");
+      const kms = await geoPage.locator(".rc-table tbody tr .rc-td-place").evaluateAll((cells) => cells.map((cell) => {
+        const tail = (cell.textContent ?? "").split("·").at(-1).trim();
+        return tail === "내 동네" ? 0 : Number.parseFloat(tail);
+      }));
+      assert.ok(kms.length >= 3 && kms.every((km) => Number.isFinite(km)), `가까운 순: 거리 글 ${JSON.stringify(kms.slice(0, 8))}`);
+      for (let index = 1; index < kms.length; index += 1) assert.ok(kms[index] >= kms[index - 1], `가까운 순 = 거리순 (${index}: ${kms[index - 1]} → ${kms[index]})`);
+      await geoContext.close();
+    }
 
     // 러닝 코스 한 곳: 위치 길(러닝 코스 › 시·도 › 이곳) · 길찾기 · 가까운 코스는 다른 코스 쪽으로.
     await open(page, "/places/busan/gwangalli-beach/");

@@ -90,6 +90,21 @@
     "batch": "d1-gyeonggi-incheon.json"
   },
   {
+    "host": "jjrun.kr",
+    "why": "403",
+    "batch": "d1-honam-jeju.json"
+  },
+  {
+    "host": "www.gjtongilmarathon.org",
+    "why": "로그인 화면으로 리다이렉트",
+    "batch": "d1-honam-jeju.json"
+  },
+  {
+    "host": "xn--hc0bug99oo5d8rd9woe13a2rg.kr",
+    "why": "403",
+    "batch": "d1-honam-jeju.json"
+  },
+  {
     "host": "xn--439ar1m25cg1c810a7ro.com",
     "why": "403 (감동의마라톤.com, S-OIL 감동의 마라톤)",
     "batch": "d1-r2-capital.json"
@@ -103,6 +118,141 @@
     "host": "www.redbull.com",
     "why": "403 (윙스 포 라이프 월드런 한국 페이지)",
     "batch": "d1-r2-capital.json"
+  },
+  {
+    "host": "k-marathon.or.kr",
+    "why": "보안 업데이트 점검 공지만 보임(~12-15), 환경사랑 부산 K-런·양산 배내골 애플런 미확인",
+    "batch": "d1-r2-central-yeongnam.json"
+  },
+  {
+    "host": "www.hrun.co.kr",
+    "why": "호스팅 기간 만료 안내만 나옴(한밭 런앤워크)",
+    "batch": "d1-r2-central-yeongnam.json"
+  },
+  {
+    "host": "www.xn--3e0b74d44h2nczb998h9tb24ds3tnvj.kr",
+    "why": "403 (충남 태안 전국어울림마라톤, 1차 때와 같음 - 다시 시도 안 함)",
+    "batch": "d1-r2-central-yeongnam.json"
+  },
+  {
+    "host": "mokporun.com",
+    "why": "접속 안 됨(연결 실패, 2026-12-10)",
+    "batch": "d1-r2-honam-trail.json"
+  },
+  {
+    "host": "snrun.kr",
+    "why": "접속 안 됨(연결 실패)",
+    "batch": "d1-r2-honam-trail.json"
+  },
+  {
+    "host": "wjrun.kr",
+    "why": "접속 안 됨(연결 실패)",
+    "batch": "d1-r2-honam-trail.json"
+  },
+  {
+    "host": "run518.com",
+    "why": "접속 안 됨(연결 실패)",
+    "batch": "d1-r2-honam-trail.json"
+  },
+  {
+    "host": "spiritrun.kr",
+    "why": "접속 안 됨(연결 실패)",
+    "batch": "d1-r2-honam-trail.json"
+  },
+  {
+    "host": "jejubbangrun.com",
+    "why": "접속 안 됨(연결 실패)",
+    "batch": "d1-r2-honam-trail.json"
+  },
+  {
+    "host": "jjrun.kr",
+    "why": "HTTP 403",
+    "batch": "d1-r2-honam-trail.json"
+  },
+  {
+    "host": "jjrun1.kr",
+    "why": "HTTP 403",
+    "batch": "d1-r2-honam-trail.json"
+  },
+  {
+    "host": "www.runnerking.com",
+    "why": "대회 페이지(내장산·고창·금수산 트레일) 본문이 스크립트라 글로 읽히지 않음",
+    "batch": "d1-r2-honam-trail.json"
+  },
+  {
+    "host": "projectruntrip.com",
+    "why": "순천·담양 트레일런 페이지가 이미지·스크립트뿐이라 읽을 수 없음",
+    "batch": "d1-r2-honam-trail.json"
+  },
+  {
+    "host": "krun.or.kr",
+    "why": "접속 실패(연결 안 됨)",
+    "batch": "d1-r3-north.json"
+  },
+  {
+    "host": "coffeebbangrun.com",
+    "why": "접속 실패(연결 안 됨)",
+    "batch": "d1-r3-north.json"
+  },
+  {
+    "host": "감동의마라톤.com",
+    "why": "접속 실패(연결 안 됨)",
+    "batch": "d1-r3-north.json"
+  },
+  {
+    "host": "hrun.co.kr",
+    "why": "호스팅 만료 화면",
+    "batch": "d1-r3-north.json"
+  },
+  {
+    "host": "goobne-ovenrun.com",
+    "why": "403",
+    "batch": "d1-r3-south.json"
+  },
+  {
+    "host": "runfesta.co.kr",
+    "why": "로그인(SSO) 화면으로 넘어감",
+    "batch": "d1-r3-south.json"
+  },
+  {
+    "host": "yyrun.kr",
+    "why": "페이지에 수상한 외부 스크립트가 들어 있어 읽지 않음(영양 산악마라톤)",
+    "batch": "d1-r3-south.json"
+  },
+  {
+    "host": "smilingmarathon.kr",
+    "why": "응답 없음 (달서하프마라톤 공식 도메인)",
+    "batch": "d1-r4-local.json"
+  },
+  {
+    "host": "gsmarathon.kr",
+    "why": "응답 없음 (경산 삼성현 마라톤 공식 사이트)",
+    "batch": "d1-r4-local.json"
+  },
+  {
+    "host": "yyrun.kr",
+    "why": "외부 의심 스크립트 삽입, 안 씀",
+    "batch": "d1-r4-local.json"
+  },
+  {
+    "host": "krun.or.kr",
+    "why": "DNS 실패",
+    "batch": "d1-r4-local.json"
+  },
+  {
+    "host": "uiseongrun.kr",
+    "why": "접속 불가",
+    "batch": "d1-r4-local.json"
+  },
+  {
+    "host": "uirun.co.kr",
+    "why": "접속 불가",
+    "batch": "d1-r4-local.json"
+  },
+  {
+    "host": "comport11.oopy.io",
+    "why": "HTTP 500 (oopy 결제 상태 안내) - 강남구청장배 육상대회 공식 안내 페이지",
+    "batch": "d1-r4-local.json"
   },
   {
     "host": "badamarathon.com",
@@ -123,6 +273,11 @@
     "host": "dnewsrun.co.kr",
     "why": "본문 주소가 404 안내 페이지로 넘어감(대한경제마라톤)",
     "batch": "d1-seoul.json"
+  },
+  {
+    "host": "blackyaktrailrun.blackyak.com",
+    "why": "WAF 차단 (HTTP 999)",
+    "batch": "d1-trail-ultra.json"
   },
   {
     "host": "k-marathon.or.kr",
