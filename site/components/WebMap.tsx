@@ -22,6 +22,8 @@ import {
   type LabelBox, type LayerId, type LodItem, type MapBounds, type MapFrame, type MapLine, type MapPin, type MapTypeId, type MapView,
 } from "./map/lod";
 import { attachNaverUX, type WheelMode } from "./map/ux";
+import { addFlowOverlay } from "./map/flow-overlay";
+import { flowShape } from "@/lib/course-flow";
 import "./web-map.css";
 
 export type { MapPadding, MapViewState } from "./KoreaMap";
@@ -491,7 +493,11 @@ export function WebMap({
         new maps.Polyline({ map, path, strokeColor, strokeWeight, strokeOpacity, strokeLineCap: "round", strokeLineJoin: "round", zIndex, clickable: false });
       if (on) {
         const weight = deep ? (bold ? 8 : 7) : bold ? 6 : 5;
-        drawn.push(stroke(color, weight + 12, 0.26, 40), stroke("#ffffff", weight + 4, 1, 41), stroke(color, weight, 1, 42));
+        drawn.push(stroke(color, weight + 12, 0.26, 40));
+        // 달리는 방향이 있는 선(v2 ⑯-5): 흰 테두리 · 선 · 흐르는 화살표 · ▶ · 깃발 · ↩ 를 덧그림 하나로. 못 만들면 폴리라인.
+        const flow = line.direction ? addFlowOverlay(maps, map, [{ shape: flowShape({ line: line.path, direction: line.direction, turnarounds: line.turnarounds, laps: line.laps }), options: { width: weight, color } }]) : null;
+        if (flow) drawn.push(flow);
+        else drawn.push(stroke("#ffffff", weight + 4, 1, 41), stroke(color, weight, 1, 42));
       } else {
         const weight = deep ? 4 : 3;
         drawn.push(stroke("#ffffff", weight + 3, 0.8, 36), stroke(color, weight, 0.7, 37));
@@ -499,7 +505,7 @@ export function WebMap({
       // 출발 알약은 출발점 가운데에. 고른 핀 바로 밑이면(28px 안) 오른쪽으로 비켜 핀에 가리지 않게.
       const pin = line.id === selectedId ? selectedPoint : null;
       const under = pin && meters([pin.lat, pin.lng], line.path[0]) / metersPerPx(pin.lat, zoom) < 28;
-      if (features.start) drawn.push(new maps.Marker({ map, position: path[0], clickable: false, zIndex: on ? 46 : 45, icon: { content: `<div class="wmap-start">출발</div>`, anchor: new maps.Point(under ? -18 : 22, 12) } }));
+      if (features.start && !(line.direction && on)) drawn.push(new maps.Marker({ map, position: path[0], clickable: false, zIndex: on ? 46 : 45, icon: { content: `<div class="wmap-start">출발</div>`, anchor: new maps.Point(under ? -18 : 22, 12) } }));
       if (features.kmTicks && on) for (const mark of kmTicks(line.path)) drawn.push(new maps.Marker({ map, position: new maps.LatLng(mark.at[0], mark.at[1]), clickable: false, zIndex: 44, title: `${mark.km}km`, icon: { content: `<div class="wmap-km">${mark.km}</div>`, anchor: new maps.Point(12, 12) } }));
     }
     return () => drawn.forEach((item) => item.setMap(null));

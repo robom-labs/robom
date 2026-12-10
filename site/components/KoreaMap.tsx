@@ -12,6 +12,8 @@ import {
   type LodItem, type MapBounds, type MapFrame, type MapLine, type MapPin, type MapView,
 } from "./map/lod";
 import { attachMapUX, type WheelMode } from "./map/ux";
+import { flowSvg } from "./map/course-flow-svg";
+import { flowShape } from "@/lib/course-flow";
 import "./korea-map.css";
 
 export type { MapFrame, MapLine, MapPin, MapView } from "./map/lod";
@@ -565,6 +567,17 @@ export function KoreaMap({
         ))}
         {drawnLines.map((line) => {
           const d = line.path.map(([lat, lng], index) => { const [x, y] = project(lat, lng); return `${index ? "L" : "M"}${x.toFixed(4)} ${y.toFixed(4)}`; }).join("");
+          if (line.direction) {
+            // 달리는 방향이 있는 선: 화면 px 로 그려(화살표 간격이 배율과 상관없이 같게) scale(unit) 으로 지도 평면에 얹는다.
+            const px = ([lat, lng]: readonly [number, number]) => { const [x, y] = project(lat, lng); return [x / unit, y / unit] as const; };
+            const html = flowSvg(flowShape({ line: line.path, direction: line.direction, turnarounds: line.turnarounds, laps: line.laps }), px, { width: lineWidth, color: line.color });
+            return (
+              <g key={line.id} className="kmap-line" aria-hidden="true">
+                {line.id === selectedId && <path d={d} className="kmap-line-halo" strokeWidth={(lineWidth + 12) * unit} style={line.color ? { stroke: line.color } : undefined} />}
+                <g transform={`scale(${unit.toFixed(6)})`} dangerouslySetInnerHTML={{ __html: html }} />
+              </g>
+            );
+          }
           return (
             <g key={line.id} className="kmap-line" aria-hidden="true">
               {line.id === selectedId && <path d={d} className="kmap-line-halo" strokeWidth={(lineWidth + 12) * unit} style={line.color ? { stroke: line.color } : undefined} />}
@@ -582,7 +595,7 @@ export function KoreaMap({
             </g>
           );
         }))}
-        {features.start && drawnLines.map((line) => {
+        {features.start && drawnLines.filter((line) => !line.direction).map((line) => {
           const [x, y] = project(line.path[0][0], line.path[0][1]);
           // 출발점이 고른 핀 바로 밑이면(28px 안) 알약을 오른쪽으로 비켜 핀에 가리지 않게.
           const dx = selected && line.id === selectedId && Math.hypot(selected.x - x, selected.y - y) / unit < 28 ? 40 : 0;
