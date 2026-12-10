@@ -68,7 +68,8 @@ try {
     assert.ok(await page.locator('.cx-index .rc-index-links a[href="/races/weekend/"]').count(), "이번 주말 길잡이");
 
     // 대회 목록: 0개 거리 칩은 숨김(눌러 둔 것만 남김) · 손님에게 보이는 예시 러너의 내 대회·알림에는 "예시" 꼬리표.
-    await page.waitForFunction(() => document.querySelectorAll(".rc-dchip").length > 0);
+    // 고르기 칸에 React 가 붙은 뒤에 고른다(붙기 전에 바꾸면 화면 상태가 안 바뀜).
+    await page.waitForFunction(() => { const select = document.querySelector('select[aria-label="지역 고르기"]'); return Boolean(select) && Object.keys(select).some((key) => key.startsWith("__react")); });
     assert.equal(await page.locator('.rc-dchip[data-zero]:not([aria-pressed="true"])').count(), 0, `${width}: 0개 거리 칩 숨김`);
     if (await page.locator(".rc-mine-chip").count()) assert.match(await page.locator(".rc-mine-chip").innerText(), /예시/, `${width}: 예시 내 대회 꼬리표`);
     if (width >= 1024) assert.match(await page.locator(".rc-minec .rc-sc-t").innerText(), /예시/, `${width}: 곁 칸 예시 꼬리표`);
@@ -102,12 +103,19 @@ try {
       await open(geoPage, "/races/");
       const near = geoPage.locator('.rc-count-r .ui-seg button:has-text("가까운 순")');
       await near.waitFor();
+      await near.evaluate((node) => new Promise((done) => { const tick = () => (Object.keys(node).some((key) => key.startsWith("__react")) ? done() : setTimeout(tick, 50)); tick(); }));
       assert.equal(await geoPage.evaluate(() => window.__geoAsks), 0, "가까운 순: 누르기 전 위치 요청 0번");
       if (await near.getAttribute("aria-selected") !== "true" && await near.getAttribute("aria-pressed") !== "true") {
         await near.click();
         await geoPage.waitForFunction(() => window.__geoAsks >= 1, null, { timeout: 10_000 });
-        await geoPage.waitForFunction(() => /가까운 대회부터/.test(document.querySelector(".rc-where")?.textContent ?? ""), null, { timeout: 10_000 });
       }
+      // 찾은 뒤: 정렬 버튼이 "가까운 순"으로 눌리고, 목록 줄마다 거리 글(… · 20km / 내 동네)이 붙는다.
+      await geoPage.waitForFunction(() => {
+        const on = document.querySelector('.rc-count-r .ui-seg button[aria-pressed="true"]')?.textContent === "가까운 순";
+        const place = document.querySelector(".rc-table tbody tr .rc-td-place")?.textContent ?? "";
+        return on && /· (내 동네|[\d.]+(km|mi))$/.test(place);
+      }, null, { timeout: 15_000 });
+      assert.match(await geoPage.locator(".rc-where").innerText(), /기준 · 가까운 대회부터/, "가까운 순: 머리 글");
       const kms = await geoPage.locator(".rc-table tbody tr .rc-td-place").evaluateAll((cells) => cells.map((cell) => {
         const tail = (cell.textContent ?? "").split("·").at(-1).trim();
         return tail === "내 동네" ? 0 : Number.parseFloat(tail);

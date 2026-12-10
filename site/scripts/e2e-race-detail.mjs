@@ -112,6 +112,8 @@ export async function checkRaceDetail({ page, width, open, noOverflow, axe, race
       assert.match(await page.locator(".rd-alert-foot").innerText(), /2\s*\/3/, `${name}: 무료 알림 2/3`);
       assert.match(await page.locator(".rd-alert-mine").innerText(), /내 대회 · D-/, `${name}: 내 대회 표시`);
     }
+    // 바쁜 기계에서는 스위치에 React 가 늦게 붙는다(12/10 412폭에서 붙기 전에 눌려 안 바뀜): 붙은 뒤 누른다.
+    await sw.evaluate((node) => new Promise((done) => { const tick = () => (Object.keys(node).some((key) => key.startsWith("__react")) ? done() : setTimeout(tick, 50)); tick(); }));
     await sw.click();
     assert.equal(await sw.getAttribute("aria-checked"), piri ? "false" : "true", `${name}: 알림 바꾸기`);
     await sw.click();
