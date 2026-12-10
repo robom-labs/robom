@@ -1,0 +1,734 @@
+{
+  "batch": "d1-r2-capital",
+  "races": [
+    {
+      "id": "namsan-woojung-marathon",
+      "name": "제15회 산불예방 남산 우정마라톤대회",
+      "year": 2027,
+      "date": "2027-03-14",
+      "start_time": "09:00",
+      "sido": "서울",
+      "city": "중구",
+      "venue": "동국대역 6번 출구(파출소 앞)",
+      "type": "로드",
+      "distances": [
+        "15K",
+        "8K"
+      ],
+      "registration": {
+        "open": null,
+        "close": "2027-03-10T23:59:00+09:00"
+      },
+      "fee": {
+        "15K": 50000,
+        "8K": 45000
+      },
+      "capacity": null,
+      "organizer": "한국트레일러너연맹(주관), 한국산악마라톤연맹",
+      "official_url": "http://www.koreatrail.net/home/main.php?link=csno&csno=20220129141659",
+      "registration_url": "http://www.koreatrail.net/home/main.php?link=event&einc=eapp&opp=20260326180029&csno=20220129141659",
+      "sources": [
+        {
+          "url": "http://www.koreatrail.net/home/main.php?link=event&page=listall&toyear=2027",
+          "fields": [
+            "name",
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "registration",
+            "organizer"
+          ],
+          "checked": "2026-12-10"
+        },
+        {
+          "url": "http://www.koreatrail.net/home/main.php?link=event&einc=eapp&opp=20260326180029&csno=20220129141659",
+          "fields": [
+            "name",
+            "fee",
+            "registration_url"
+          ],
+          "checked": "2026-12-10"
+        },
+        {
+          "url": "http://www.koreatrail.net/home/main.php?link=csno&csno=20220129141659",
+          "fields": [
+            "prev_edition"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "확정",
+      "verify": "접수 마감일만 표기(시각 미표기), 접수 시작일 없음. 남산 숲길·순환로 코스로 노면 구분 표기 없어 로드로 둠. 구(중구)는 출발지 동국대역 기준",
+      "prev_edition": {
+        "date": "2026-03-22",
+        "url": "http://www.koreatrail.net/home/main.php?link=csno&csno=20220129141659"
+      },
+      "course_notes": {
+        "15K": "남산 일대 코스, 주최 측 코스도 안내 페이지 참고(동국대역 출발)",
+        "8K": "남산 일대 코스, 주최 측 코스도 안내 페이지 참고(동국대역 출발)"
+      }
+    },
+    {
+      "id": "eunpyeong-bulgwangcheon-cherry-marathon",
+      "name": "은평 불광천 벚꽃마라톤 대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "서울",
+      "city": "은평구",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "은평구체육회(주최·주관), 은평구청(후원)",
+      "official_url": "https://epmarathon.co.kr/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://epmarathon.co.kr/",
+          "fields": [
+            "prev_edition",
+            "city",
+            "organizer"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트는 2026 대회(2026-03-29, 불광천 특설무대(응암역), 10K·5K)만 안내. 2027 일정 미발표. 회차 표기 없음(사이트 그림 2025년 등록)",
+      "prev_edition": {
+        "date": "2026-03-29",
+        "url": "https://epmarathon.co.kr/"
+      }
+    },
+    {
+      "id": "bulpae-marathon",
+      "name": "불패마라톤",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "서울",
+      "city": "영등포구",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "(사)한국생활체육연맹",
+      "official_url": "http://bulpaerun.com/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://bulpaerun.com/",
+          "fields": [
+            "prev_edition",
+            "city",
+            "organizer"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트는 제3회(2026-03-22, 여의도한강공원 물빛무대 앞 광장, 하프·10K·5K)만 안내. 2027 일정 미발표",
+      "prev_edition": {
+        "date": "2026-03-22",
+        "url": "http://bulpaerun.com/"
+      }
+    },
+    {
+      "id": "yeomyeong-international-marathon",
+      "name": "여명국제마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "서울",
+      "city": "광진구",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "여명국제마라톤조직위((주)스포테인)",
+      "official_url": "https://www.dawnmarathon.com/dorun/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://www.dawnmarathon.com/dorun/",
+          "fields": [
+            "prev_edition",
+            "city",
+            "organizer"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트는 제18회(2026-05-30, 뚝섬한강공원 수변광장, 하프·10K·5K)만 안내. 2027 일정 미발표",
+      "prev_edition": {
+        "date": "2026-05-30",
+        "url": "https://www.dawnmarathon.com/dorun/"
+      }
+    },
+    {
+      "id": "oulim-marathon-with-visually-impaired",
+      "name": "시각장애인과 함께하는 어울림 마라톤",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "서울",
+      "city": "마포구",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "서울특별시장애인체육회, 서울시각장애인스포츠연맹",
+      "official_url": "https://www.sbsa.or.kr/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://www.sbsa.or.kr/",
+          "fields": [
+            "prev_edition",
+            "city",
+            "organizer"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트는 제12회(2026-06-13, 서울 월드컵공원 평화광장, 하프·10K·5K)만 안내. 2027 일정 미발표",
+      "prev_edition": {
+        "date": "2026-06-13",
+        "url": "https://www.sbsa.or.kr/"
+      }
+    },
+    {
+      "id": "pink-run-seoul",
+      "name": "핑크런(PINK RUN) 서울",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "서울",
+      "city": "마포구",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "한국유방건강재단, 한국유방암학회, 대한암협회, 서울시여성가족재단(공동주최)",
+      "official_url": "https://www.pinkrun.kr/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://www.pinkrun.kr/",
+          "fields": [
+            "prev_edition",
+            "city",
+            "organizer"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트는 2026 대회(2026-10-11, 상암월드컵공원 평화광장, 10K·5K)만 안내. 2027 일정 미발표",
+      "prev_edition": {
+        "date": "2026-10-11",
+        "url": "https://www.pinkrun.kr/"
+      }
+    },
+    {
+      "id": "asia-open-marathon",
+      "name": "아시아 오픈 마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "서울",
+      "city": "종로구",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "아시아투데이",
+      "official_url": "https://asiarun.kr/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://asiarun.kr/",
+          "fields": [
+            "prev_edition",
+            "city",
+            "organizer"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트는 2026 대회(2026-10-18, 광화문광장, 하프·10K)만 안내. 2027년 국제대회로 확대 계획만 있고 날짜 미발표",
+      "prev_edition": {
+        "date": "2026-10-18",
+        "url": "https://asiarun.kr/"
+      }
+    },
+    {
+      "id": "happy-trail-run-festival",
+      "name": "행복 트레일런 축제(소아암 환우돕기)",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "서울",
+      "city": "서초구",
+      "venue": null,
+      "type": "트레일",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "(사)소아암환우돕기 마라톤조직위원회",
+      "official_url": "https://happytrailrun.com/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://happytrailrun.com/",
+          "fields": [
+            "prev_edition",
+            "organizer",
+            "city"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트는 제17회(2026-11-15, 청계산 수변공원(청계산입구역), 20K·10K)만 안내. 2027 일정 미발표. 구는 청계산입구역 기준(서초구)",
+      "prev_edition": {
+        "date": "2026-11-15",
+        "url": "https://happytrailrun.com/"
+      }
+    },
+    {
+      "id": "gangseo-heojun-run",
+      "name": "강서허준런(RUN)",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "서울",
+      "city": "강서구",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "주최 강서구 / 주관 서울특별시 강서구체육회",
+      "official_url": "https://xn--939aw8timh48hotq.com/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://xn--939aw8timh48hotq.com/",
+          "fields": [
+            "prev_edition",
+            "city",
+            "organizer"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트(강서허준런.com)는 제4회(2026-10-10, 서울식물원 일대, 10K·5K·3K 패밀리런)만 안내. 2027 일정 미발표. 주최·주관은 첫 화면 하단 로고 그림을 직접 읽음(2026 대회 기준)",
+      "prev_edition": {
+        "date": "2026-10-10",
+        "url": "https://xn--939aw8timh48hotq.com/"
+      }
+    },
+    {
+      "id": "jeongi-sarang-marathon",
+      "name": "전기사랑마라톤",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "경기",
+      "city": "하남시",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "주최 기후에너지환경부, 전기신문",
+      "official_url": "http://www.e-powermarathon.com/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://www.e-powermarathon.com/",
+          "fields": [
+            "prev_edition",
+            "city",
+            "organizer"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트는 제23회(2026-05-09 10:00, 하남 미사경정공원)만 안내. 2027 일정 미발표. https는 접속 거부, http로 열림. 주최는 첫 화면 하단 로고 그림을 직접 읽음(2026 대회 기준)",
+      "prev_edition": {
+        "date": "2026-05-09",
+        "url": "http://www.e-powermarathon.com/"
+      }
+    },
+    {
+      "id": "hanam-athletics-federation-cherry-marathon",
+      "name": "하남시육상연맹회장기 벚꽃마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "경기",
+      "city": "하남시",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "하남시체육회(주최), 하남시육상연맹(주관)",
+      "official_url": "http://www.xn--q20bs0p1sfu9bvwfi4bzw1c.kr/s2p1",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://www.xn--q20bs0p1sfu9bvwfi4bzw1c.kr/s2p1",
+          "fields": [
+            "prev_edition",
+            "city",
+            "organizer"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "하남시육상연맹 사이트 대회요강은 2026 대회(2026-04-12 07:00, 당정뜰 4.3km 순환, 10K·5K)만 안내. 2027 일정 미발표. https는 인증서 오류, http로 열림. 같은 당정뜰의 '하남시 시장기 당정 마라톤'(10월)과는 다른 대회",
+      "prev_edition": {
+        "date": "2026-04-12",
+        "url": "http://www.xn--q20bs0p1sfu9bvwfi4bzw1c.kr/s2p1"
+      }
+    },
+    {
+      "id": "city-forestival-run-and-fit",
+      "name": "시포레 RUN & FIT (City Forestival)",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "경기",
+      "city": "고양시",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "주관 HLL(House of Luxury & Lifestyle), COTIN SPORTS",
+      "official_url": "http://cityforestival.kr/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://cityforestival.kr/",
+          "fields": [
+            "prev_edition",
+            "city",
+            "organizer"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트는 2026 대회(2026-09-19, 일산호수공원, 10K 러닝+운동 프로그램)만 안내. 2017년부터 해마다 연다고 적혀 있으나 2027 일정 미발표. 장소는 해마다 바뀔 수 있음. 주관은 첫 화면 하단 로고 그림을 직접 읽음(2026 대회 기준, 주최 표기는 없음)",
+      "prev_edition": {
+        "date": "2026-09-19",
+        "url": "http://cityforestival.kr/"
+      }
+    },
+    {
+      "id": "dongducheon-angel-day-marathon",
+      "name": "천사데이기념 천사마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "경기",
+      "city": "동두천시",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "(사)희망지킴이 천사운동본부",
+      "official_url": "https://hope1004.org/bbs/content.php?co_id=g03_02&me_code=3020",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://hope1004.org/bbs/board.php?bo_table=notice&wr_id=318&me_code=5010",
+          "fields": [
+            "prev_edition",
+            "organizer"
+          ],
+          "checked": "2026-12-10"
+        },
+        {
+          "url": "https://hope1004.org/",
+          "fields": [
+            "city"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "주최 측 결과 공지에 2026 대회가 2026-10-03 열렸다고 적힘(5K·10K 순위). 2027 일정·장소 미발표. 시(동두천시)는 주최 단체 소재지와 지난 대회 기준",
+      "prev_edition": {
+        "date": "2026-10-03",
+        "url": "https://hope1004.org/bbs/board.php?bo_table=notice&wr_id=318&me_code=5010"
+      }
+    },
+    {
+      "id": "guri-walking-trail-run",
+      "name": "구리시 걷기&트레일런대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "경기",
+      "city": "구리시",
+      "venue": null,
+      "type": "트레일",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "주최·주관 재단법인 한국건강걷기연합회",
+      "official_url": "https://www.thebike.co.kr/race/view.php?r_idx=330",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://www.thebike.co.kr/race/view.php?r_idx=330",
+          "fields": [
+            "prev_edition",
+            "city",
+            "organizer"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "접수 대행 페이지(더바이크)에 실린 주최 측 요강은 제3회(2026-03-28, 구리시청 광장·망우산 둘레길, 트레일런 9K·걷기 6.4K)만 안내. 2027 일정 미발표. 주최·주관은 접수 페이지에 실린 2026 대회 포스터 그림을 직접 읽음(2026 제3회 기준)",
+      "prev_edition": {
+        "date": "2026-03-28",
+        "url": "https://www.thebike.co.kr/race/view.php?r_idx=330"
+      }
+    },
+    {
+      "id": "energy-hero-race",
+      "name": "에너지 히어로 레이스",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "서울",
+      "city": "마포구",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "(사)굿피플인터내셔널",
+      "official_url": "https://www.herorace.kr/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://www.herorace.kr/apply",
+          "fields": [
+            "prev_edition",
+            "city"
+          ],
+          "checked": "2026-12-10"
+        },
+        {
+          "url": "https://www.herorace.kr/",
+          "fields": [
+            "organizer"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트는 2026 대회(2026-09-12 08:00, 상암 평화의공원 평화광장, 10K·5K)만 안내. 2023~2026 해마다 열린 소식 있음. 2027 일정 미발표",
+      "prev_edition": {
+        "date": "2026-09-12",
+        "url": "https://www.herorace.kr/apply"
+      }
+    },
+    {
+      "id": "gukmin-haengbok-marathon",
+      "name": "국민행복마라톤",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "서울",
+      "city": "광진구",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": null,
+      "official_url": "http://www.irunman.kr/sub5_91.php",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://www.irunman.kr/sub5_91.php",
+          "fields": [
+            "prev_edition",
+            "name"
+          ],
+          "checked": "2026-12-10"
+        },
+        {
+          "url": "http://www.irunman.kr/",
+          "fields": [],
+          "checked": "2026-12-10"
+        },
+        {
+          "url": "http://www.irunman.kr/sub5_91.php?ptype=view&idx=36500&page=&code=free91",
+          "checked": "2026-12-10",
+          "fields": [
+            "city"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "운영사 사이트 대회 목록에 제16회 2026-06-20, 제15회 2025-06-14 등 해마다 6월 개최 기록. 2027 일정 미발표. 주최 단체가 공식 글에 없음. 주최가 글로 나오지 않아 주최 칸은 비움. 구는 운영사 게시판 '대회 운영 공지'의 2026 대회장(한강시민공원 뚝섬지구 수변광장) 기준",
+      "prev_edition": {
+        "date": "2026-06-20",
+        "url": "http://www.irunman.kr/sub5_91.php"
+      }
+    },
+    {
+      "id": "handon-run",
+      "name": "한돈런",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "경기",
+      "city": "하남시",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "주최 한돈자조금관리위원회 / 주관 런코리아(RUNKOREA)",
+      "official_url": "https://handonrun.com/marathon/code/8047/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://handonrun.com/marathon/code/8047/",
+          "fields": [
+            "prev_edition",
+            "city",
+            "organizer"
+          ],
+          "checked": "2026-12-10"
+        },
+        {
+          "url": "https://handonrun.com/marathon/code/8038/",
+          "fields": [
+            "status"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트는 2026 대회(2026-09-20, 하남 미사리조정경기장, 10K·6K)만 안내, 2025 대회 페이지도 있음. 2027 일정 미발표. 주최·주관은 첫 화면 하단 로고 그림을 직접 읽음(2026 대회 기준)",
+      "prev_edition": {
+        "date": "2026-09-20",
+        "url": "https://handonrun.com/marathon/code/8047/"
+      }
+    }
+  ],
+  "blocked": [
+    {
+      "host": "xn--439ar1m25cg1c810a7ro.com",
+      "why": "403 (감동의마라톤.com, S-OIL 감동의 마라톤)"
+    },
+    {
+      "host": "doweb.dowebi.net",
+      "why": "403 (DoWeb 대회 목록)"
+    },
+    {
+      "host": "www.redbull.com",
+      "why": "403 (윙스 포 라이프 월드런 한국 페이지)"
+    }
+  ],
+  "unconfirmed_names": [
+    "서울평화마라톤 (2026 제9회, seoultongilrun.org 요강이 글자로 안 보여 날짜 확인 못 함)",
+    "오산독산성전국하프마라톤 (osanmarathon.co.kr에 제22회(2025)만, 요강에 날짜 글자 없음)",
+    "군포 수리산 트레일런·남한산성 트레일런 (명품트레일런 mtrailrun.kr, 2026-07-05·2026-11-07 50명 소규모 비경쟁, 해마다 열리는지 확인 못 함)",
+    "바다의 날 마라톤 (badamarathon.com: http가 https로 넘어간 뒤 인증서 이름 불일치, 못 읽음)",
+    "[취소] 제20회 자원봉사 사랑 굿펀마라톤(2026) - 공식 사이트 2026-09-28 개최 취소 공지",
+    "YTN HEAT & RUN (run.ytn.co.kr, 2026 첫 대회뿐이라 해마다 열리는지 모름)",
+    "815런 (독립유공자 후손의 보금자리를 위한 달리기) (장소가 공식 글에 없어 보류, 공식 https://www.habitat.or.kr/kor/news/newsroom?viewMode=view&ca=&sel_search=&txt_search=&page=1&idx=6370)"
+  ]
+}
