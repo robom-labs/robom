@@ -873,6 +873,56 @@ test("lib/live + lib/auth 를 진짜 SQL(저장소 migration 전부)에", { skip
     await assert.rejects(guestRows("select * from public.count_my_unread_by_room()"), /permission denied/);
   });
 
+  // ── v2s(대개편 v2 서버 2차): 정모 열기 2단계 · 톡방 4묶음 · 동네·대회 방 — 손님 / 다른 회원 / 본인 ──
+  await t.test("v2s 정모 열기(핀) · 정모 방은 참석자만 · 톡방 4묶음 · 동네·대회 방 · 옛 목록엔 안 섞임", async () => {
+    for (const uid of [P2, P3, P4]) yes(await rules(uid), "규칙 동의");
+    const startsAt = await sqlDate("((runningbom_private.kst_today() + 3) + time '07:00') at time zone 'Asia/Seoul'");
+    const input = { pin: { lat: 37.5501, lon: 126.9101, label: "망원 유수지 입구" }, region_code: "서울 마포구", starts_at: startsAt, title: "v2s 망원 새벽", capacity: 12, min_members: 2, distance_m: 8000, pace_groups: ["5:30", "walkrun"], with_room: true };
+    // 손님은 새 함수 못 부름
+    for (const sql of ["select public.create_meetup_at('{}'::jsonb)", "select * from public.list_room_groups()", "select public.join_dong_room('서울 마포구', true)", "select public.join_race_room('x', true)"]) {
+      await assert.rejects(guestRows(sql), /permission denied/, sql);
+    }
+    nope(await call(P2, "create_meetup_at", { p: { ...input, capacity: 1 } }), "MEETUP_CAPACITY", "인원 1");
+    nope(await call(P2, "create_meetup_at", { p: { ...input, pin: { lat: 37.55, lon: 126.9, label: "010-1234-5678 앞" } } }), "PIN_LABEL_PRIVATE", "연락처 핀");
+    nope(await call(P2, "create_meetup_at", { p: { ...input, home: "x" } }), "INVALID_INPUT", "모르는 칸");
+    const made = yes(await call(P2, "create_meetup_at", { p: input }), "P2 정모 열기");
+    assert.match(made.room_id, live.V2S_ROOM_ID);
+    const [meetup] = await rows(P3, "select pin_label, capacity2, min_members2, going_count2, pace_groups, distance_m2 from public.meetups where id = $1", [made.meetup_id]);
+    assert.deepEqual(meetup, { pin_label: "망원 유수지 입구", capacity2: 12, min_members2: 2, going_count2: 1, pace_groups: ["5:30", "walkrun"], distance_m2: 8000 }, "남도 새 칸을 읽음");
+    nope(await call(P3, "join_room", { p_room_id: made.room_id, p_rules_agreed: true }), "MEETUP_ROOM_ONLY", "참석 전 정모 방");
+    await pg.query("update public.feature_flags set enabled = true where key = 'meet.room_min_members'");   // 켜면 1명부터 대화
+    yes(await call(P3, "join_meetup", { p_meetup_id: made.meetup_id }), "P3 참석");
+    yes(await call(P3, "send_chat", { p_room_id: made.room_id, p_body: "정모 방 첫 말" }), "P3 정모 방 말(2명)");
+    await pg.query("update public.feature_flags set enabled = false where key = 'meet.room_min_members'");
+    assert.equal((await rows(P3, "select count(*)::integer as n from public.chat_messages where room_id = $1", [made.room_id]))[0].n, 1, "참석자는 읽음");
+    assert.equal((await rows(P4, "select count(*)::integer as n from public.chat_messages where room_id = $1", [made.room_id]))[0].n, 0, "다른 회원은 0줄");
+    // 톡방 4묶음
+    const p3 = yes(await call(P3, "list_room_groups", {}), "P3 목록");
+    const mine = p3.find((line) => line.grp === "mine" && line.room_id === made.room_id);
+    assert.equal(mine.last_body, "정모 방 첫 말");
+    assert.ok(p3.some((line) => line.grp === "meetup_race" && line.room_id === made.room_id), "정모·대회 묶음");
+    assert.ok(p3.some((line) => line.grp === "topic" && line.room_id === "daily"), "주제 묶음(옛 앱 방)");
+    assert.ok(p3.some((line) => line.grp === "dong" && line.room_id === null && line.title === "서울 마포구 러너"), "아직 없는 동네 방은 빈 줄");
+    const p4 = yes(await call(P4, "list_room_groups", {}), "P4 목록");
+    assert.equal(p4.some((line) => line.room_id === made.room_id), false, "남의 정모 방은 안 보임");
+    assert.equal(p4.filter((line) => line.joined === false).every((line) => line.last_body === null && line.unread === null), true, "안 들어간 방은 글 내용 없음");
+    // 동네 · 대회 방
+    const dong = yes(await call(P2, "join_dong_room", { p_region_code: "서울 마포구", p_rules_agreed: true }), "P2 동네 방");
+    assert.equal(yes(await call(P4, "join_dong_room", { p_region_code: "서울 마포구", p_rules_agreed: true }), "P4 동네 방").room_id, dong.room_id, "같은 동네 = 같은 방");
+    nope(await call(P4, "join_dong_room", { p_region_code: "없는 동네", p_rules_agreed: true }), "INVALID_REGION", "없는 동네");
+    const raceId = (await pg.query("select race_id from public.chat_rooms where room_type = 'race' order by race_date, race_id limit 1")).rows[0].race_id;
+    assert.match(yes(await call(P4, "join_race_room", { p_race_id: raceId, p_rules_agreed: true }), "P4 대회 방").room_id, live.V2S_ROOM_ID);
+    nope(await call(P4, "join_race_room", { p_race_id: "no-such-race", p_rules_agreed: true }), "ROOM_NOT_FOUND", "없는 대회");
+    nope(await call(P4, "admin_upsert_race_room", { p_race_id: "fake", p_title: "가짜", p_race_date: TODAY }), "ADMIN_REQUIRED", "운영자만 대회 방");
+    nope(await call(P4, "admin_create_topic_room", { p_title: "가짜 주제" }), "ADMIN_REQUIRED", "운영자만 주제 방");
+    // 옛 화면(lib/live listRooms)에는 새 방이 안 섞임 · 옛 함수 그대로
+    const old = ok(await live.listRooms(dbFor(P4)), "옛 방 목록");
+    assert.ok(old.length > 0 && old.every((room) => !live.V2S_ROOM_ID.test(room.id)), "옛 목록에 새 방 없음");
+    assert.equal((await pg.query("select count(*)::integer as n from public.chat_rooms where room_type = 'race'")).rows[0].n > 0, true, "대회 방 씨앗 있음");
+    await ageMessages();
+    nope(await call(P4, "send_chat", { p_room_id: dong.room_id, p_body: "2명 방" }), "ROOM_NOT_OPEN", "스위치 꺼짐 = 3명부터(옛 동작)");
+  });
+
   await t.test("ov13 탈퇴: 계정 지우기 요청 → 처리 → 새 표의 내 자료가 모두 같이 지워짐", async () => {
     yes(await call(P1, "request_account_deletion", {}), "지우기 요청");
     nope(await call(P1, "log_run", { p: { completed_at: new Date().toISOString(), duration_sec: 900 } }), "AUTH_REQUIRED", "요청 뒤에는 쓰기 막힘");
