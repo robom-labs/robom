@@ -105,8 +105,18 @@ try {
     await page.screenshot({ path: resolve(outputDir, `course-half-1440-${engine}.png`) });
 
     // 종목 바꾸기 → 선이 바뀌고 주소에 남음
-    const drawnPath = () => page.locator(".rcx-map .kmap-line-main").first().getAttribute("d");
+    const drawnPath = () => page.locator(".rcx-map .cflow-line").first().getAttribute("d");
     const d0 = engine === "drawn" ? await drawnPath() : null;
+    if (engine === "drawn") {
+      // 달리는 방향(v2 ⑯-5): 방향을 아는 선 → 흰 ‹ 화살표 · 흐르는 빛 · 출발 ▶ · 도착 깃발, 글 이름표("출발·도착") 핀 없음.
+      const flow = page.locator(".rcx-map .cflow");
+      assert.equal(await flow.count(), 1, "코스 선 한 벌");
+      assert.ok((await flow.locator("path[transform]").count()) >= 3, "화살표 여러 개");
+      assert.equal(await flow.locator(".cflow-start").count(), 1, "출발 ▶");
+      assert.equal(await flow.locator(".cflow-end").count(), 1, "도착 깃발");
+      assert.equal(await flow.locator(".cflow-flow").count() > 0, true, "흐르는 빛");
+      assert.equal(await page.locator(".rcx-map .kmap-tag", { hasText: /출발|반환/ }).count(), 0, "글 이름표 핀 없음");
+    }
     await tabs.nth(1).click();
     assert.equal(await tabs.nth(1).getAttribute("aria-pressed"), "true");
     await page.waitForFunction(() => document.querySelector(".rcx-map .rcm")?.getAttribute("data-line")?.startsWith("10K:"));
