@@ -1,70 +1,62 @@
-/* 로그인 쪽(.lgi-). 왼쪽 어두운 브랜드 판 + 오른쪽 카드. */
-.lgi { display: grid; grid-template-columns: minmax(0, 45fr) minmax(0, 55fr); min-height: calc(100dvh - var(--top-h)); }
-.lgi-brand { position: relative; isolation: isolate; display: flex; flex-direction: column; padding: 48px 56px 44px; overflow: hidden; color: #fff; background: radial-gradient(70% 46% at 100% 100%, rgba(243, 95, 70, .34), transparent 70%), linear-gradient(165deg, #26486f 0%, var(--dark-1) 38%, var(--dark-2) 100%); }
+/* 로그인 쪽(.lgi-). 왼쪽 어두운 브랜드 판 + 오른쪽 카드.
+   대개편 10 1단계: 규칙(토큰)만 — 글자 --fs-*(14 아래 없음) · 색 토큰 · 누르는 곳 44 이상. 브랜드 판은 다크에서도 늘 어두운 판(--dark-*). */
+.lgi { --on-dark: var(--c-on-accent); --on-dark-2: var(--dark-sub); --on-dark-accent: color-mix(in srgb, var(--c-accent) 72%, var(--c-on-accent)); display: grid; grid-template-columns: minmax(0, 45fr) minmax(0, 55fr); min-height: calc(100dvh - var(--top-h)); }
+.lgi-brand { position: relative; isolation: isolate; display: flex; flex-direction: column; padding: 48px 56px 44px; overflow: hidden; color: var(--on-dark); background: radial-gradient(70% 46% at 100% 100%, color-mix(in srgb, var(--c-accent) 34%, transparent), transparent 70%), linear-gradient(165deg, color-mix(in srgb, var(--c-info) 30%, var(--dark-1)) 0%, var(--dark-1) 38%, var(--dark-2) 100%); }
 .lgi-rings { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
-.lgi-rings ellipse { fill: none; stroke: rgba(255, 255, 255, .08); stroke-width: 1; }
-.lgi-mark { display: flex; align-items: flex-end; gap: 12px; }
-.lgi-mark span { padding-bottom: 5px; color: #c9d4e3; font-size: 13px; font-weight: 700; }
-.lgi-tag { margin-top: 72px; font-size: 50px; font-weight: 900; line-height: 1.2; letter-spacing: -.045em; }
-.lgi-tag em { color: #ff8468; }
-.lgi-lead { margin-top: 20px; color: #dfe6f0; font-size: 17.5px; font-weight: 500; line-height: 1.65; }
+.lgi-rings ellipse { fill: none; stroke: color-mix(in srgb, var(--on-dark) 8%, transparent); stroke-width: 1; }
+.lgi-mark { display: flex; align-items: flex-end; gap: var(--sp-3); }
+.lgi-mark span { padding-bottom: 5px; color: var(--on-dark-2); font-size: var(--fs-sub); font-weight: var(--fw-bold); }
+.lgi-tag { margin-top: 72px; font-size: var(--fs-display); font-weight: var(--fw-heavy); line-height: 1.2; letter-spacing: -.045em; }
+.lgi-tag em { color: var(--on-dark-accent); }
+.lgi-lead { margin-top: 20px; color: var(--on-dark-2); font-size: var(--fs-body); font-weight: var(--fw-regular); line-height: 1.65; }
 
-.lgi-live { width: min(440px, 100%); margin-top: 40px; padding: 18px; border-radius: 22px; background: rgba(255, 255, 255, .07); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); }
+.lgi-live { width: min(440px, 100%); margin-top: 40px; margin-bottom: 44px; padding: 18px; border-radius: var(--rad-lg); background: color-mix(in srgb, var(--on-dark) 7%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--on-dark) 14%, transparent); }
 @supports (backdrop-filter: blur(8px)) { .lgi-live { backdrop-filter: blur(8px); } }
-.lgi-live-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #ffb9a6; font-size: 13px; font-weight: 900; }
-.lgi-live-head b { color: #fff; }
-.lgi-live-head button { display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border-radius: 999px; background: rgba(255, 255, 255, .12); color: #fff; font-size: 12.5px; font-weight: 900; white-space: nowrap; }
-.lgi-live-head button:hover { background: rgba(255, 255, 255, .22); }
-.lgi-live-say { margin-top: 2px; font-size: 17px; font-weight: 900; letter-spacing: -.03em; }
-.lgi-live dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
-/* 뛰기 좋은 시간은 아래 한 줄 전체(점수 칸에 비 한 줄이 들어갈 자리, §15-18) */
-.lgi-live dl .lgi-live-best { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 0; }
+.lgi-live-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--on-dark-2); font-size: var(--fs-sub); font-weight: var(--fw-heavy); }
+.lgi-live-head b { color: var(--on-dark); }
+.lgi-live-head button { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 14px; border-radius: var(--rad-pill); background: color-mix(in srgb, var(--on-dark) 12%, transparent); color: var(--on-dark); font-size: var(--fs-sub); font-weight: var(--fw-heavy); white-space: nowrap; }
+.lgi-live-head button:hover { background: color-mix(in srgb, var(--on-dark) 22%, transparent); }
+.lgi-live-say { margin-top: 2px; font-size: var(--fs-body); font-weight: var(--fw-heavy); letter-spacing: -.03em; }
+.lgi-live dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); margin-top: 14px; }
+/* 뛰기 좋은 시간은 아래 한 줄 전체(점수 칸에 비 한 줄이 들어갈 자리, §15-18). 칸이 좁으면 이름 아래로 내려 쓴다. */
+.lgi-live dl .lgi-live-best { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px var(--sp-3); min-height: 0; }
 .lgi-live .lgi-live-best dd { min-height: 0; }
-.lgi-live dd.lgi-live-pop { min-height: 0; color: #c9d4e3; font-size: 12.5px; font-weight: 800; white-space: nowrap; }
-.lgi-live dd.lgi-live-pop[data-wet] { color: #9fc0ff; }
-.lgi-live dl div { display: grid; gap: 6px; align-content: space-between; min-height: 68px; padding: 11px 12px; border-radius: 14px; background: rgba(8, 16, 28, .5); }
-.lgi-live dt { color: #c9d4e3; font-size: 12px; font-weight: 700; }
+.lgi-live .lgi-live-best dt, .lgi-live .lgi-live-best dd b { white-space: nowrap; }
+.lgi-live dd.lgi-live-pop { min-height: 0; color: var(--on-dark-2); font-size: var(--fs-sub); font-weight: var(--fw-bold); white-space: nowrap; }
+.lgi-live dd.lgi-live-pop[data-wet] { color: color-mix(in srgb, var(--c-info) 45%, var(--c-on-accent)); }
+.lgi-live dl div { display: grid; gap: 6px; align-content: space-between; min-height: 68px; padding: 11px var(--sp-3); border-radius: var(--rad-md); background: color-mix(in srgb, var(--dark-2) 50%, transparent); }
+.lgi-live dt { color: var(--on-dark-2); font-size: var(--fs-sub); font-weight: var(--fw-bold); }
 .lgi-live dd { display: flex; align-items: baseline; gap: 3px; min-height: 26px; }
-.lgi-live dd .num { font-size: 28px; }
-.lgi-live dd small { font-size: 12px; font-weight: 900; }
-.lgi-live dd b { font-size: 16px; font-weight: 900; letter-spacing: -.03em; line-height: 1.3; }
+.lgi-live dd .num { font-size: var(--fs-title); }
+.lgi-live dd small { font-size: var(--fs-sub); font-weight: var(--fw-heavy); }
+.lgi-live dd b { font-size: var(--fs-body); font-weight: var(--fw-heavy); letter-spacing: -.03em; line-height: 1.3; }
 
-.lgi-proofs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: auto; padding-top: 28px; border-top: 1px solid rgba(255, 255, 255, .14); }
-.lgi-live { margin-bottom: 44px; }
-.lgi-proofs li { display: grid; gap: 8px; padding: 0 18px; border-left: 1px solid rgba(255, 255, 255, .14); }
+.lgi-proofs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: auto; padding-top: 28px; border-top: 1px solid color-mix(in srgb, var(--on-dark) 14%, transparent); }
+.lgi-proofs li { display: grid; gap: var(--sp-2); padding: 0 18px; border-left: 1px solid color-mix(in srgb, var(--on-dark) 14%, transparent); }
 .lgi-proofs li:first-child { padding-left: 0; border-left: 0; }
 .lgi-proofs p { display: flex; align-items: baseline; gap: 5px; }
-.lgi-proofs .num { font-size: 46px; }
-.lgi-proofs b { color: #ff8468; font-size: 14px; font-weight: 900; white-space: nowrap; }
-.lgi-proofs li > span { color: #dfe6f0; font-size: 13.5px; font-weight: 700; }
+.lgi-proofs .num { font-size: var(--fs-display); }
+.lgi-proofs b { color: var(--on-dark-accent); font-size: var(--fs-sub); font-weight: var(--fw-heavy); white-space: nowrap; }
+.lgi-proofs li > span { color: var(--on-dark-2); font-size: var(--fs-sub); font-weight: var(--fw-bold); }
 
 .lgi-side { display: grid; place-items: center; padding: 56px 36px; }
-.lgi-card { width: min(480px, 100%); padding: 36px 40px 28px; border-radius: 28px; background: #fff; box-shadow: var(--shadow-lift); }
-.lgi-card h1 { margin-top: 14px; font-size: 30px; letter-spacing: -.04em; }
-.lgi-sso { display: grid; gap: 10px; margin-top: 22px; }
-.lgi-sso-btn { display: grid; grid-template-columns: 30px minmax(0, 1fr) 30px; align-items: center; justify-items: center; min-height: 54px; padding: 0 16px; border-radius: 15px; background: #f6f2ef; color: var(--sub); font-size: 15.5px; font-weight: 900; letter-spacing: -.02em; cursor: not-allowed; transition: background .12s ease; }
-.lgi-sso-btn:hover { background: #f0ebe6; }
-.lgi-sso-btn > svg { color: #8794a6; }
-.lgi-dot { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #fee500; color: #191600; font-size: 13px; font-weight: 900; }
-.lgi-dot[data-p="naver"] { background: #0b8a45; color: #fff; }
-.lgi-dot[data-p="google"] { background: #fff; color: var(--navy); box-shadow: inset 0 0 0 1.5px var(--line-2); }
-.lgi-or { display: flex; align-items: center; gap: 14px; margin: 26px 0 16px; color: var(--sub); font-size: 13px; font-weight: 700; }
-.lgi-or::before, .lgi-or::after { content: ""; flex: 1; height: 1px; background: var(--line-2); }
+.lgi-card { width: min(480px, 100%); padding: 36px 40px 28px; border-radius: var(--rad-lg); background: var(--c-surface); box-shadow: var(--elev-2); }
+.lgi-card h1 { margin-top: 14px; font-size: var(--fs-title); letter-spacing: -.04em; }
+.lgi-or { display: flex; align-items: center; gap: 14px; margin: 26px 0 var(--sp-4); color: var(--c-text-2); font-size: var(--fs-sub); font-weight: var(--fw-bold); }
+.lgi-or::before, .lgi-or::after { content: ""; flex: 1; height: 1px; background: var(--c-line); }
 .lgi-go { display: grid; gap: 10px; }
-.lgi-legal { display: flex; justify-content: center; gap: 4px 22px; flex-wrap: wrap; margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--line-soft); }
-.lgi-legal a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); font-size: 13.5px; font-weight: 700; }
-.lgi-legal a:hover { color: var(--navy); text-decoration: underline; text-underline-offset: 3px; }
+.lgi-legal { display: flex; justify-content: center; gap: 4px 22px; flex-wrap: wrap; margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--c-line); }
+.lgi-legal a { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--c-text-2); font-size: var(--fs-sub); font-weight: var(--fw-bold); }
+.lgi-legal a:hover { color: var(--c-text); text-decoration: underline; text-underline-offset: 3px; }
 
-@media (max-width: 1199px) {
-  .lgi-live-head button { min-height: 44px; padding: 0 14px; }
+@media (min-width: 1024px) and (max-width: 1199px) {
   .lgi-brand { padding: 40px 36px 36px; }
-  .lgi-tag { margin-top: 48px; font-size: 40px; }
-  .lgi-lead { font-size: 16px; }
-  .lgi-proofs .num { font-size: 38px; }
-  .lgi-proofs li { padding: 0 12px; }
+  .lgi-tag { margin-top: 48px; }
+  .lgi-proofs li { padding: 0 var(--sp-3); }
   .lgi-side { padding: 40px 28px; }
   .lgi-card { padding: 30px 28px 22px; }
 }
+/* 태블릿·폰(1023 아래): 한 줄 */
 @media (max-width: 1023px) {
   .lgi { grid-template-columns: 1fr; min-height: 0; }
   .lgi-brand { padding: 36px 36px 32px; }
@@ -72,27 +64,19 @@
   .lgi-live { margin-top: 28px; margin-bottom: 32px; }
   .lgi-side { padding: 40px 36px 64px; }
 }
-@media (max-width: 767px) {
+@media (max-width: 599px) {
   .lgi-brand { padding: 26px 20px 24px; }
   .lgi-mark svg { width: 104px; height: auto; }
-  .lgi-tag { margin-top: 20px; font-size: 30px; }
+  .lgi-tag { margin-top: 20px; font-size: var(--fs-title); }
   .lgi-lead, .lgi-live { display: none; }
-  /* 폰: 숫자 3개를 한 줄씩(좁은 칸에서 이름이 두 줄로 꺾이지 않게, MASTER_PLAN §3-2) */
-  .lgi-proofs { grid-template-columns: 1fr; gap: 10px; margin-top: 24px; padding-top: 20px; }
-  .lgi-proofs li { display: flex; align-items: baseline; justify-content: space-between; padding: 0; border-left: 0; }
+  /* 폰: 숫자 3개를 한 줄씩(좁은 칸에서 이름이 두 줄로 꺾이지 않게, MASTER_PLAN §3-2). 숫자 줄 왼쪽 끝을 맞춘다(12/9 점검). */
+  .lgi-proofs { grid-template-columns: 1fr; gap: 10px; margin-top: var(--sp-5); padding-top: 20px; }
+  .lgi-proofs li, .lgi-proofs li:first-child { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-1); padding: 0; border-left: 0; }
   .lgi-proofs li > span { white-space: nowrap; }
-  .lgi-proofs .num { font-size: 32px; }
-  .lgi-proofs b { font-size: 12.5px; }
-  .lgi-proofs li { gap: 4px; padding: 0 10px; }
-  .lgi-proofs li > span { font-size: 12.5px; }
-  .lgi-side { padding: 24px 16px 48px; }
-  .lgi-card { padding: 24px 20px 16px; border-radius: 22px; }
-  .lgi-card h1 { font-size: 26px; }
+  .lgi-proofs .num { font-size: var(--fs-title); }
+  .lgi-side { padding: var(--sp-5) var(--sp-4) var(--sp-7); }
+  .lgi-card { padding: var(--sp-5) 20px var(--sp-4); }
 }
 
 /* 안내 문장 끝 한 낱말이 혼자 떨어지지 않게(§15-1) */
 .lgi-card .au-notice p, .lgi-card .au-foot { text-wrap: pretty; }
-
-/* 뛰기 좋은 시간("오전 10시~오후 6시")은 한 줄 — 칸이 좁으면 이름 아래로 내려 쓴다(1024 꺾임, 시각 따라 auth e2e 흔들림) */
-.lgi-live dl .lgi-live-best { flex-wrap: wrap; row-gap: 4px; }
-.lgi-live .lgi-live-best dt, .lgi-live .lgi-live-best dd b { white-space: nowrap; }

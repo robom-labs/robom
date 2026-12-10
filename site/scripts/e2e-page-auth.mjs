@@ -2,24 +2,28 @@
 // ① 로그인 값이 없는 빌드(지금 시험 빌드): 로그인 준비 중 · 가입 단계 잠김 · 콜백 주소 지우기.
 // ② 가짜 창구(window.__robomAuthMock, 서버에 아무것도 안 보냄): 버튼 상태(취소·오류·다른 브라우저·앱 안 브라우저·다른 방법으로 가입된 계정)와
 //    카카오 → 약관 → 프로필 → 질문 → 휴대폰 → 오늘 첫 방문(플랜 고르기), 다시 온 사람 / → /today/, 로그아웃까지. 모든 상태에서 글자 맞춤 검사.
+// 가입 단계(약관 → 프로필 → 질문 → 휴대폰 → 첫 오늘)는 e2e-page-welcome.mjs 로 떼어 냈다(대개편 10). BROWSER=webkit 로 웹킷.
 // SHOTS=1 이면 PC 1024·1280·1440·1920 과 768·360 화면을 /Volumes/러닝봄작업/임시/site-shots-s4/auth/ (또는 SHOTS_DIR) 에 남긴다.
 import assert from "node:assert/strict";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { chromium } from "playwright";
+import { chromium, webkit } from "playwright";
 import { startStaticServer } from "./serve-static.mjs";
 import { stubKmaWeather } from "./e2e-weather-stub.mjs";
 import { pinPreviewDay } from "./e2e-preview-day.mjs";
 
+const browserName = process.env.BROWSER === "webkit" ? "webkit" : "chromium";
 const port = Number(process.env.E2E_AUTH_PORT ?? 4194);
 const externalBase = process.env.BASE_URL;
 const baseUrl = (externalBase || `http://127.0.0.1:${port}`).replace(/\/$/, "");
 const shotsDir = process.env.SHOTS ? (process.env.SHOTS_DIR ?? "/Volumes/러닝봄작업/임시/site-shots-s4/auth") : null;
 const axeSource = await readFile(new URL("../node_modules/axe-core/axe.min.js", import.meta.url), "utf8");
-// 글자 맞춤 검사기(MASTER_PLAN §3-2 §9-2). 작업 폴더에 있으면 모든 상태·폭에서 돌리고 0개여야 한다(CI 처럼 없으면 건너뜀).
-const fitcheckPath = process.env.FITCHECK ?? "/Volumes/러닝봄작업/robom-site-work/tools/fitcheck.js";
+// 글자 맞춤 검사기(MASTER_PLAN §3-2 §9-2, 저장소 안 scripts/lib/fitcheck.js). 모든 상태·폭에서 돌리고 0개여야 한다(외장 하드 없이도 같은 검사).
+const fitcheckPath = process.env.FITCHECK ?? new URL("./lib/fitcheck.js", import.meta.url);
 const fitcheckSource = await readFile(fitcheckPath, "utf8").catch(() => null);
 const fitIssues = [];
+const fitReport = new URL(`../screenshots/auth-fitcheck-${browserName}.json`, import.meta.url);
+const saveFitReport = () => mkdir(new URL("../screenshots/", import.meta.url), { recursive: true }).then(() => writeFile(fitReport, `${JSON.stringify(fitIssues, null, 1)}\n`)).catch(() => {});
 async function fit(page, name) {
   if (!fitcheckSource) return;
   await page.evaluate(() => document.fonts?.ready);
@@ -50,7 +54,7 @@ function weatherFixture(url) {
 }
 
 const server = externalBase ? null : await startStaticServer({ port });
-const browser = await chromium.launch(process.env.PW_EXECUTABLE_PATH ? { executablePath: process.env.PW_EXECUTABLE_PATH } : {});
+const browser = await (browserName === "webkit" ? webkit : chromium).launch(process.env.PW_EXECUTABLE_PATH && browserName === "chromium" ? { executablePath: process.env.PW_EXECUTABLE_PATH } : {});
 pinPreviewDay(browser);
 if (shotsDir) await mkdir(shotsDir, { recursive: true });
 
@@ -96,11 +100,7 @@ try {
     assert.equal(await noOverflow(page), true, `${width}: 로그인 가로 넘침`);
     await axe(page, `로그인 준비 중 ${width}`);
     await shot(page, "login-unconfigured");
-    await go(page, "/welcome/terms/");
-    await page.waitForSelector(".wc-hold h1");
-    assert.equal((await page.locator(".wc-hold h1").innerText()).trim(), "로그인 준비 중", `${width}: 가입 단계 잠김`);
-    await shot(page, "welcome-unconfigured");
-    await axe(page, `가입 단계 잠김 ${width}`);
+    // 가입 단계 잠김(4단계 모두)은 e2e-page-welcome.mjs
     await go(page, "/auth/callback/?code=must-not-render&state=x");
     await page.waitForFunction(() => location.search === "");
     assert.equal((await page.locator("body").innerText()).includes("must-not-render"), false);
@@ -153,7 +153,7 @@ try {
     await ctx.close();
   }
 
-  // ── ② 가짜 창구: 가입 4단계 끝까지(PC 1280·1440·1920·1024 먼저, 그다음 768·360) ──
+  // ── ② 가짜 창구: 로그인 → 카카오 연결 중 → 콜백 주소 지움 → 약관(PC 1280·1440·1920·1024, 768·360) ──
   for (const [width, height] of [[1440, 1000], [1280, 800], [1920, 1080], [1024, 768], [768, 1024], [360, 800]]) {
     const { ctx, page, errors } = await context({ width, height, mock: { signedIn: false, takenNicknames: ["러너", "피리"] } });
     await go(page, "/login/");
@@ -167,145 +167,14 @@ try {
     await page.waitForURL(/\/welcome\/terms\/$/);
     assert.equal(new URL(page.url()).search, "", `${width}: 콜백 주소가 지워짐`);
 
-    // ① 약관
+    // 약관 → 프로필 → 질문 4개 → 휴대폰 → 오늘 첫 방문 · 다시 온 사람 · 로그아웃은 e2e-page-welcome.mjs(가입 묶음 10)가 같은 폭으로 이어서 본다.
     await page.waitForSelector(".wc-step h1");
-    assert.equal((await page.locator(".wc-step h1").innerText()).trim(), "약관 동의");
-    assert.ok((await page.locator(".wc-term-lb").allInnerTexts()).includes("건강 정보 · 심박 · 몸무게"), `${width}: 건강 정보 줄`);
-    assert.equal(await page.locator(".wc-terms .wc-term").count(), 6, `${width}: 필수 3 + 선택 3`);
-    assert.equal(await page.getByText("위치기반서비스 이용약관", { exact: true }).count(), 1, `${width}: 위치정보는 안내 링크만(동의 줄 아님)`);
-    const next = page.locator(".wc-actions .ui-btn--primary");
-    assert.equal(await next.isDisabled(), true, `${width}: 필수 전엔 잠김`);
-    await shot(page, "welcome-terms");
-    await page.locator(".wc-term").first().locator(".wc-term-more").click();
-    await page.locator(".wc-all").click();
-    assert.equal(await next.isDisabled(), false);
-    await axe(page, `약관 ${width}`);
-    await next.click();
-
-    // ② 프로필
-    await page.waitForURL(/\/welcome\/profile\/$/);
-    await page.waitForSelector("#wc-nick");
-    // 닉네임은 "중복 확인"을 눌러야 결과(§15-24) — 자세한 상태는 e2e-page-nickname.mjs
-    await page.fill("#wc-nick", "피리");
-    assert.equal(await page.locator('.nk-msg[data-s="idle"]').count(), 1, `${width}: 확인 전`);
-    await page.locator(".nk-check").click();
-    await page.waitForSelector('.nk-msg[data-s="taken"]');
-    await page.fill("#wc-nick", "새벽러너");
-    await page.press("#wc-nick", "Enter");
-    await page.waitForSelector('.nk-msg[data-s="ok"]');
-    // §57: 출생연도 처음 값 1990 · "나만 보기"·"시군구 231곳 · 설정에서 변경" 글 없음
-    assert.equal(await page.locator("#wc-year").inputValue(), "1990", `${width}: 출생연도 기본 1990`);
-    assert.doesNotMatch(await page.locator(".wc-step").innerText(), /나만 보기|설정에서 변경/, `${width}: 지운 글`);
-    // §57: "내 위치 확인하기" → 지금 위치가 든 시·군·구(구로구 고척동 = 양천구청이 더 가까운 자리)로 동네가 채워짐
-    await page.evaluate(() => {
-      const geo = { getCurrentPosition(ok) { setTimeout(() => ok({ coords: { latitude: 37.4982, longitude: 126.8672 } }), 50); }, watchPosition() { return 0; }, clearWatch() {} };
-      Object.defineProperty(navigator, "geolocation", { configurable: true, get: () => geo });
-    });
-    await page.locator(".wc-loc-btn").click();
-    await page.waitForFunction(() => document.querySelector(".wc-loc-say b")?.textContent === "서울 구로구");
-    assert.equal(await page.locator('.wc-sgg .wc-chip[aria-pressed="true"]').innerText(), "구로구", `${width}: 위치로 고른 동네가 눌린 칩`);
-    assert.doesNotMatch(await page.evaluate(() => JSON.stringify({ ...localStorage })), /37\.49|126\.86/, `${width}: 좌표를 남기지 않음`);
-    await shot(page, "welcome-profile-located");
-    // 직접 고르기도 그대로(위치를 못 쓰는 사람)
-    await page.locator(".wc-sido .wc-chip", { hasText: "인천" }).click();
-    await page.locator(".wc-sgg .wc-chip", { hasText: "제물포구" }).click();
-    const boundary = new Date().getFullYear() - 14;
-    await page.selectOption("#wc-year", String(boundary));
-    await page.waitForSelector(".wc-bday");
-    await shot(page, "welcome-profile-birthday");
-    await page.locator(".wc-bday .wc-chip", { hasText: "아니요" }).click();
-    await page.waitForSelector("text=만 14세부터 가입");
-    await shot(page, "welcome-profile-under14");
-    await page.locator("button", { hasText: "출생연도 다시 선택" }).click();
-    await page.selectOption("#wc-year", "1995");
-    await page.waitForSelector('.nk-msg[data-s="ok"]');
-    await shot(page, "welcome-profile");
-    await axe(page, `프로필 ${width}`);
-    await page.locator(".wc-actions .ui-btn--primary").click();
-
-    // ③ 질문
-    await page.waitForURL(/\/welcome\/quiz\/$/);
-    await page.waitForSelector(".wc-goal");
-    // §57: 목표 칸 사진 5장이 실제로 보임
-    await page.waitForFunction(() => [...document.querySelectorAll(".wc-goal img")].filter((img) => img.complete && img.naturalWidth > 0).length === 5);
-    assert.equal((await page.locator(".wc-quiz .wc-why").innerText()).trim(), "나중에 변경 가능");
-    assert.deepEqual(await page.locator(".wc-use").allInnerTexts(), ["→ 추천 플랜 · 훈련", "→ 페이스 구간", "→ 플랜 요일 · 알림"]);
-    assert.match(await page.locator(".wc-count").innerText(), /3\s*\/\s*4/, `${width}: 3/4`);
-    // 목표는 1~3개(§15-3): 넷째는 눌리지 않는다.
-    for (const goal of ["health", "record", "race"]) await page.locator(`.wc-goal[data-g="${goal}"]`).click();
-    assert.equal(await page.locator('.wc-goal[aria-pressed="true"]').count(), 3, `${width}: 목표 3개까지`);
-    assert.equal(await page.locator('.wc-goal[data-g="diet"]').getAttribute("aria-disabled"), "true", `${width}: 넷째 목표는 잠김`);
-    await page.locator('.wc-goal[data-g="race"]').click();
-    if (width < 768) await page.locator(".wc-q[data-focus] .wc-qnext").click();
-    await page.locator(".wc-level").first().click();
-    if (width < 768) await page.locator(".wc-q[data-focus] .wc-qnext").click();
-    assert.match(await page.locator(".wc-q:has(.wc-days) .wc-fb").innerText(), /쉬는 날/);
-    await shot(page, "welcome-quiz");
-    await axe(page, `질문 ${width}`);
-    await page.locator(".wc-actions .ui-btn--primary").click();
-
-    // ④ 휴대폰 (플랜 단계 없음, §39)
-    await page.waitForURL(/\/welcome\/app\/$/);
-    await page.waitForSelector(".wc-app h1");
-    assert.match(await page.locator(".wc-count").innerText(), /4\s*\/\s*4/, `${width}: 4/4`);
-    assert.match(await page.locator(".wc-phone").innerText(), /앱에서도 이 계정으로 바로 로그인/);
-    assert.doesNotMatch(await page.locator(".wc-phone").innerText(), /앱 준비 중|새 앱 출시|애플워치/, "가입 마지막 단계: 앱은 이미 나와 있음(§47)");
-    assert.equal(await page.locator(".wc-qr").isVisible(), width >= 768, `${width}: QR 은 넓은 화면만`);
-    assert.equal(await page.locator(".wc-play").isVisible(), width < 1100, `${width}: Play 버튼은 폰·태블릿`);
-    if (width >= 1280) assert.equal(await page.locator(".wc-preview").isVisible(), true, `${width}: PC 오른쪽 미리 보기 카드`);
-    await shot(page, "welcome-app");
-    await axe(page, `휴대폰 ${width}`);
-    await page.locator(".wc-actions .ui-btn--primary").click();
-
-    // 오늘 첫 방문
-    await page.waitForURL(/\/today\/$/);
-    // §4-17: 오늘 화면 위 띠 그대로(비 한 줄 · 답 문장 · 큰 점수 · 24시간 띠), 동네는 가입 때 고른 곳.
-    await page.waitForFunction(() => window.localStorage.getItem("robom:region:v1") === "인천 제물포구");
-    await page.waitForSelector(".td-nowrain");
-    assert.doesNotMatch(await page.locator("main").innerText(), /같은 계정으로 로그인/, `${width}: 아직 못 하는 앱 로그인 할 일 없음`);
-    assert.equal(await page.locator(".sh-preview").count(), 0, `${width}: 회원에게 미리 보기 띠 없음`);
-    // §57: 오늘은 오늘 할 일만 — "처음 할 일"·"앱에서 첫 달리기"·플랜 고르기 칸 없음, 플랜이 없으면 옷차림이 전체 폭.
-    await page.waitForSelector(".td-wear");
-    assert.doesNotMatch(await page.locator("main").innerText(), /처음 할 일|앱에서 첫 달리기|달리기 전 비 알림/, `${width}: 오늘에 처음 할 일·첫 달리기·비 알림 없음`);
-    assert.equal(await page.locator(".mb-first, .mb-picks, .mb-check").count(), 0, `${width}: 플랜 없는 회원은 오늘 할 일 칸·플랜 고르기 없음`);
-    assert.equal(await page.locator(".td-main[data-solo]").count(), 1, `${width}: 옷차림 전체 폭`);
-    await page.waitForFunction(() => /^\d+$/.test(document.querySelector(".td-hero .sky-gin .num")?.textContent ?? ""));
-    assert.equal(await page.locator(".td-hero .sky-band").count(), 1, `${width}: 24시간 띠`);
-    assert.equal(await noOverflow(page), true, `${width}: 오늘 가로 넘침`);
-    await shot(page, "today-first");
-    await axe(page, `오늘 첫 방문 ${width}`);
-
-    // 다시 온 사람: / → /today/, /login/ → /today/ (그리기 전에 주소가 바뀌므로 goto 가 끊겨도 된다)
-    await page.goto(`${baseUrl}/`).catch(() => {});
-    await page.waitForURL(/\/today\/$/);
-    await page.goto(`${baseUrl}/login/`).catch(() => {});
-    await page.waitForURL(/\/today\/$/);
-    // 다른 회원 화면은 예시 자료 대신 빈 상태
-    await go(page, "/log/");
-    await page.waitForSelector(".mb-view");
-    assert.match(await page.locator(".mb-view").innerText(), /아직 기록이 없어요/);
-    // 설정 › 로그아웃·탈퇴 칸(계정 카드가 제목 위가 아니라 이 칸 안, QA 13) → 로그아웃 → 손님
-    await go(page, "/settings/#leave");
-    await page.waitForSelector("#st-leave .mb-account", { state: "visible" });
-    assert.doesNotMatch(await page.locator(".st").innerText(), /예시 러너|2 \/ 3개 사용 중|참여 중인 톡방 3개/, `${width}: 회원 설정에 예시 러너 값 없음`);
-    await shot(page, "settings-account");
-    await page.locator(".mb-account button", { hasText: "이 브라우저에서 로그아웃" }).click();
-    await page.waitForURL(`${baseUrl}/`);
-    await page.waitForSelector(".ld-top");
-    assert.equal(await page.evaluate(() => localStorage.getItem("robom-auth")), null, `${width}: 세션 표시 지움`);
+    assert.equal((await page.locator(".wc-step h1").innerText()).trim(), "약관 동의", `${width}: 처음 가입은 약관부터`);
     assert.deepEqual(errors, [], `${width}: 콘솔 오류`);
     await ctx.close();
   }
 
-  // ── 가입 중간에 나갔다 오면 빠진 단계부터 ──
-  {
-    const { ctx, page } = await context({ mock: { signedIn: true, state: { termsOk: true } } });
-    await page.goto(`${baseUrl}/today/`).catch(() => {});
-    await page.waitForURL(/\/welcome\/profile\/$/);
-    await page.goto(`${baseUrl}/welcome/app/`).catch(() => {});
-    await page.waitForURL(/\/welcome\/profile\/$/);
-    await ctx.close();
-  }
+  // (가입 중간에 나갔다 오면 빠진 단계부터 → e2e-page-welcome.mjs)
   // ── 필수를 끝낸 사람은 질문을 건너뛰었어도 로그인하면 바로 오늘로. 플랜 단계 주소는 없다(§39) ──
   {
     const { ctx, page } = await context({ mock: { signedIn: false, state: { termsOk: true, profileOk: true } } });
@@ -328,14 +197,14 @@ try {
     await ctx.close();
   }
   if (fitcheckSource) {
-    await writeFile("/Volumes/러닝봄작업/임시/auth-fitcheck.json", `${JSON.stringify(fitIssues, null, 1)}\n`).catch(() => {});
+    await saveFitReport();
     // 이 가지가 맡은 쪽(/login/·/welcome/·/auth/callback/)은 0개여야 한다. 다른 쪽(오늘·설정 틀 등)은 기록만 남겨 합치기 담당에게 넘긴다.
     const mine = fitIssues.filter((item) => /^\/(login|welcome|auth)\//.test(item.path));
     assert.deepEqual(mine, [], `글자 맞춤 문제 ${mine.length}개: ${JSON.stringify(mine.slice(0, 40))}`);
   }
-  console.log(`auth e2e: 준비 중 상태 · 로그인 상태 5종 · 가입 4단계(1280·1440·1920·1024·768·360) · 플랜 고르기 · 이어 하기 · 로그아웃 통과 · 글자 맞춤 ${fitcheckSource ? "0" : "건너뜀"}${shotsDir ? ` · 화면 ${shotsDir}` : ""}`);
+  console.log(`auth e2e (${browserName}): 준비 중 상태 · 로그인 상태 5종 · 로그인→약관(1280·1440·1920·1024·768·360) · 필수 끝낸 사람 · 미리 보기 회원 · 글자 맞춤 ${fitcheckSource ? "0" : "건너뜀"}${shotsDir ? ` · 화면 ${shotsDir}` : ""}`);
 } finally {
-  if (fitcheckSource) await writeFile("/Volumes/러닝봄작업/임시/auth-fitcheck.json", `${JSON.stringify(fitIssues, null, 1)}\n`).catch(() => {});
+  if (fitcheckSource) await saveFitReport();
   await browser.close();
   server?.close();
 }

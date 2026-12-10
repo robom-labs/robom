@@ -34,9 +34,9 @@
       "smallTap": 8
     },
     "app/login/login.css": {
-      "pxFont": 27,
-      "rawColor": 31,
-      "smallTap": 1
+      "pxFont": 0,
+      "rawColor": 0,
+      "smallTap": 0
     },
     "app/me/me.css": {
       "pxFont": 118,
@@ -119,8 +119,8 @@
       "smallTap": 2
     },
     "components/auth/nickname.css": {
-      "pxFont": 6,
-      "rawColor": 9,
+      "pxFont": 0,
+      "rawColor": 0,
       "smallTap": 0
     },
     "components/insights/insights.css": {
@@ -199,9 +199,9 @@
       "smallTap": 0
     },
     "components/welcome/welcome.css": {
-      "pxFont": 75,
-      "rawColor": 85,
-      "smallTap": 3
+      "pxFont": 0,
+      "rawColor": 0,
+      "smallTap": 0
     },
     "styles/base.css": {
       "pxFont": 2,
