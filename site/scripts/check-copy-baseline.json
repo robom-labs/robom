@@ -1,0 +1,183 @@
+{
+  "note": "check-copy 바닥선(쪽 묶음마다 상한, ④-1 글 규칙). --update 는 낮추기만 한다. 새 묶음은 목록에 넣지 않는다(0 강제).",
+  "minChars": 10,
+  "totals": {
+    "groups": 34,
+    "pages": 1141,
+    "sentence": 1387,
+    "caption": 2153,
+    "hint": 4713
+  },
+  "groups": {
+    "/": {
+      "sentence": 3,
+      "caption": 1,
+      "hint": 1
+    },
+    "/404": {
+      "sentence": 0,
+      "caption": 0,
+      "hint": 1
+    },
+    "/account/delete/": {
+      "sentence": 0,
+      "caption": 0,
+      "hint": 1
+    },
+    "/admin/": {
+      "sentence": 0,
+      "caption": 0,
+      "hint": 1
+    },
+    "/auth/callback/": {
+      "sentence": 2,
+      "caption": 0,
+      "hint": 1
+    },
+    "/connect/garmin/callback/": {
+      "sentence": 0,
+      "caption": 0,
+      "hint": 2
+    },
+    "/get/[id]/": {
+      "sentence": 3,
+      "caption": 0,
+      "hint": 1
+    },
+    "/help/": {
+      "sentence": 7,
+      "caption": 0,
+      "hint": 1
+    },
+    "/log/": {
+      "sentence": 1,
+      "caption": 0,
+      "hint": 1
+    },
+    "/log/[id]/": {
+      "sentence": 15,
+      "caption": 0,
+      "hint": 24
+    },
+    "/login/": {
+      "sentence": 1,
+      "caption": 0,
+      "hint": 1
+    },
+    "/me/": {
+      "sentence": 0,
+      "caption": 0,
+      "hint": 1
+    },
+    "/meet/": {
+      "sentence": 2,
+      "caption": 1,
+      "hint": 1
+    },
+    "/meet/chat/": {
+      "sentence": 2,
+      "caption": 0,
+      "hint": 1
+    },
+    "/meet/chat/room/": {
+      "sentence": 11,
+      "caption": 0,
+      "hint": 0
+    },
+    "/places/": {
+      "sentence": 0,
+      "caption": 1,
+      "hint": 2
+    },
+    "/places/[sido]/": {
+      "sentence": 0,
+      "caption": 36,
+      "hint": 36
+    },
+    "/places/[sido]/[id]/": {
+      "sentence": 1191,
+      "caption": 1202,
+      "hint": 2223
+    },
+    "/places/photo-credits/": {
+      "sentence": 7,
+      "caption": 0,
+      "hint": 4
+    },
+    "/plan/": {
+      "sentence": 0,
+      "caption": 0,
+      "hint": 1
+    },
+    "/plan/new/": {
+      "sentence": 0,
+      "caption": 0,
+      "hint": 1
+    },
+    "/premium/": {
+      "sentence": 8,
+      "caption": 0,
+      "hint": 1
+    },
+    "/races/": {
+      "sentence": 4,
+      "caption": 1,
+      "hint": 1
+    },
+    "/races/[slug]/": {
+      "sentence": 6,
+      "caption": 910,
+      "hint": 2355
+    },
+    "/races/distance/[group]/": {
+      "sentence": 20,
+      "caption": 0,
+      "hint": 5
+    },
+    "/races/month/[month]/": {
+      "sentence": 22,
+      "caption": 0,
+      "hint": 22
+    },
+    "/races/region/[sido]/": {
+      "sentence": 64,
+      "caption": 0,
+      "hint": 16
+    },
+    "/races/weekend/": {
+      "sentence": 3,
+      "caption": 0,
+      "hint": 2
+    },
+    "/settings/": {
+      "sentence": 0,
+      "caption": 0,
+      "hint": 1
+    },
+    "/support/": {
+      "sentence": 3,
+      "caption": 0,
+      "hint": 1
+    },
+    "/today/": {
+      "sentence": 3,
+      "caption": 1,
+      "hint": 1
+    },
+    "/tools/": {
+      "sentence": 3,
+      "caption": 0,
+      "hint": 1
+    },
+    "/tools/pace/": {
+      "sentence": 6,
+      "caption": 0,
+      "hint": 1
+    },
+    "/train/": {
+      "sentence": 0,
+      "caption": 0,
+      "hint": 1
+    }
+  }
+}
