@@ -305,12 +305,12 @@
 /* ── 대개편 5 1단계(12/10): 예시 표시 · 확인한 날 · 위치 찾는 중 · 결과 0개 · 정렬 버튼 크기 ── */
 .rc-ex { display: inline-flex; align-items: center; margin-right: var(--sp-1); padding: 0 var(--sp-2); border-radius: var(--rad-pill); background: var(--c-warn-tint); color: var(--c-warn); font-size: var(--fs-tag); font-weight: var(--fw-heavy); }
 .rc-sc-t .rc-ex { margin-left: var(--sp-2); }
-.rc-ex-note { margin: calc(-1 * var(--sp-1)) 0 var(--sp-2); color: var(--c-text-2); font-size: var(--fs-tag); font-weight: var(--fw-bold); }
-.rc-locsay { margin: 0 0 var(--sp-3); color: var(--c-text-2); font-size: var(--fs-sub); font-weight: var(--fw-bold); }
-.rc-stale { display: block; margin-top: var(--sp-1); color: var(--c-warn); font-size: var(--fs-tag); font-weight: var(--fw-bold); }
-.rc-note { margin: var(--sp-3) 0 0; color: var(--c-text-2); font-size: var(--fs-tag); font-weight: var(--fw-bold); line-height: var(--lh-body); }
+.rc-ex-note { margin: calc(-1 * var(--sp-1)) 0 var(--sp-2); color: var(--c-text-2); font-size: var(--fs-tag); font-weight: var(--fw-bold); word-break: keep-all; text-wrap: balance; }
+.rc-locsay { word-break: keep-all; text-wrap: pretty; margin: 0 0 var(--sp-3); color: var(--c-text-2); font-size: var(--fs-sub); font-weight: var(--fw-bold); }
+.rc-stale { word-break: keep-all; text-wrap: pretty; display: block; margin-top: var(--sp-1); color: var(--c-warn); font-size: var(--fs-tag); font-weight: var(--fw-bold); }
+.rc-note { word-break: keep-all; text-wrap: pretty; margin: var(--sp-3) 0 0; color: var(--c-text-2); font-size: var(--fs-tag); font-weight: var(--fw-bold); line-height: var(--lh-body); }
 .rc-empty { margin: var(--sp-2) 0; }
-.rp-checked { margin: var(--sp-3) 0 0; color: var(--c-text-2); font-size: var(--fs-tag); font-weight: var(--fw-bold); }
+.rp-checked { word-break: keep-all; text-wrap: pretty; margin: var(--sp-3) 0 0; color: var(--c-text-2); font-size: var(--fs-tag); font-weight: var(--fw-bold); }
 .rp-checked b { color: var(--c-text); font-weight: var(--fw-heavy); }
 .rp-checked[data-stale] { color: var(--c-warn); }
 .rc-count-r .ui-seg button { min-height: var(--tap); }

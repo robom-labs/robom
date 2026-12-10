@@ -394,7 +394,7 @@ export function RacesBrowser({ rows }: { rows: BrowserRow[] }) {
           </Card>
           <Card as="section" className="rc-sc rc-minec" aria-labelledby="rc-mine">
             <h2 id="rc-mine" className="rc-sc-t"><span className="ic"><IconFlag size={16} /></span>내 대회 · 알림{(example.mine || example.alerts) && <span className="rc-ex">예시</span>}<small className="num">알림 {alerts.length}/{ALERT_LIMIT}</small></h2>
-            {(example.mine || example.alerts) && <p className="rc-ex-note">예시 러너의 대회예요 · 대회를 고르면 내 것으로 바뀌어요</p>}
+            {(example.mine || example.alerts) && <p className="rc-ex-note">예시 러너의 대회 · 고르면 내 것으로</p>}
             <ul>
               {mine ? <li><A href={`/races/${mine.id}/`}><em className="num rc-minenum">{mine.date ? (daysUntil(mine.date, today) >= 0 ? `D-${daysUntil(mine.date, today)}` : "끝남") : "미정"}</em><span><b>{mine.name}</b><small>내 대회 · {mine.date ? `${formatShortDay(mine.date)} ${weekday(mine.date)}` : "날짜 공개 전"}</small></span></A></li>
                 : <li className="rc-sc-none">대회를 고른 뒤 &lsquo;내 대회로 정하기&rsquo;</li>}
