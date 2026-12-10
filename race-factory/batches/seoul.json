@@ -27,7 +27,7 @@
    "sources": [
     {
      "url": "https://seoul-marathon.com/96",
-     "checked": "2026-12-05",
+     "checked": "2026-12-10",
      "fields": [
       "name",
       "date",
@@ -38,22 +38,33 @@
     },
     {
      "url": "https://seoul-marathon.com/90",
-     "checked": "2026-12-05",
+     "checked": "2026-12-10",
      "fields": [
       "registration"
      ]
     },
     {
      "url": "https://seoul-marathon.com/100",
-     "checked": "2026-12-05",
+     "checked": "2026-12-10",
      "fields": [
       "registration_url"
+     ]
+    },
+    {
+     "url": "https://seoul-marathon.com/91",
+     "checked": "2026-12-10",
+     "fields": [
+      "course_notes"
      ]
     }
    ],
    "status": "확정",
    "verify": "출발 장소는 '예정'으로 표기(풀 광화문광장, 10K 잠실종합운동장 집결). 접수: 기록 제출 2026-04-28~05-11, 우선접수 2026-05-18 10:00~05-22 15:00, 풀 본접수 6/1~6/2 그룹별 19~22시, 10K 본접수 6/3 19:00 (요일이 2026년 달력과 맞음). 마감 시각·출발 시각·참가비·정원은 공식 페이지에 없음. 주최/주관 구분 표기 없음",
-   "prev_edition": null
+   "prev_edition": null,
+   "course_notes": {
+    "풀": "코스도는 주최 측이 추후 발표 예정, 집결은 광화문광장(예정)",
+    "10K": "코스도는 주최 측이 추후 발표 예정, 집결은 잠실종합운동장(예정)"
+   }
   },
   {
    "id": "seoul-half-marathon",
@@ -74,18 +85,26 @@
    "capacity": null,
    "organizer": null,
    "official_url": "https://www.seoulhalfmarathon.com/",
-   "registration_url": null,
+   "registration_url": "https://www.seoulhalfmarathon.com/apply/part-application.html",
    "sources": [
     {
      "url": "https://www.seoulhalfmarathon.com/",
-     "checked": "2026-12-05",
+     "checked": "2026-12-10",
      "fields": [
-      "prev_edition"
+      "prev_edition",
+      "registration_url"
+     ]
+    },
+    {
+     "url": "https://board.chosun.com/nbrd/bbs/list.html?b_bbs_id=10006&branch=&pn=1",
+     "checked": "2026-12-10",
+     "fields": [
+      "status"
      ]
     }
    ],
    "status": "미정",
-   "verify": "공식 사이트에 2026 대회(4/26, 광화문광장 출발, 하프·10K, 조선일보·서울시·서울시체육회 주최)만 있음. 2027 일정 미발표",
+   "verify": "공식 사이트에 2026 대회(4/26, 광화문광장 출발, 하프·10K, 조선일보·서울시·서울시체육회 주최)만 있음. 2027 일정 미발표. 공지 게시판에도 2027 소식 없음(12/10 확인). 신청 페이지는 현재 마감 표시",
    "prev_edition": {
     "date": "2026-04-26",
     "url": "https://www.seoulhalfmarathon.com/"
@@ -114,7 +133,7 @@
    "sources": [
     {
      "url": "https://marathon.jtbc.com/",
-     "checked": "2026-12-05",
+     "checked": "2026-12-10",
      "fields": [
       "prev_edition"
      ]
@@ -154,7 +173,7 @@
    "sources": [
     {
      "url": "https://bamseom.com/info/",
-     "checked": "2026-12-05",
+     "checked": "2026-12-10",
      "fields": [
       "name",
       "date",
@@ -164,11 +183,25 @@
       "registration",
       "organizer"
      ]
+    },
+    {
+     "url": "https://bamseom.com/info/course.asp",
+     "checked": "2026-12-10",
+     "fields": [
+      "course_url",
+      "course_notes"
+     ]
     }
    ],
    "status": "확정",
    "verify": "참가비는 거리별이 아닌 일반 60,000원/매니아 45,000원 두 가지로만 표기. 접수 마감 시각 미표기, 접수 시작일·정원 없음. 페이지 일부에 '제4회' 표기 혼재",
-   "prev_edition": null
+   "prev_edition": null,
+   "course_url": "https://bamseom.com/info/course.asp",
+   "course_notes": {
+    "하프": "주최 측 코스 안내: 평화광장 출발·도착, 노을공원길 1차·사천교 하부 2차 반환",
+    "10K": "주최 측 코스 안내: 평화광장 출발·도착, 노을공원길 반환",
+    "5K": "주최 측 코스 안내: 평화광장 출발·도착, 홍제천 상암교 하부 반환"
+   }
   },
   {
    "id": "hopedream-winter-marathon",
@@ -203,7 +236,7 @@
    "sources": [
     {
      "url": "https://dkrun.co.kr/page/introduce",
-     "checked": "2026-12-05",
+     "checked": "2026-12-10",
      "fields": [
       "name",
       "date",
@@ -217,15 +250,37 @@
     },
     {
      "url": "https://dkrun.co.kr/",
-     "checked": "2026-12-05",
+     "checked": "2026-12-10",
      "fields": [
       "registration_url"
+     ]
+    },
+    {
+     "url": "https://dkrun.co.kr/page/course_32km",
+     "checked": "2026-12-10",
+     "fields": [
+      "course_url",
+      "course_notes"
+     ]
+    },
+    {
+     "url": "https://dkrun.co.kr/page/course_half",
+     "checked": "2026-12-10",
+     "fields": [
+      "course_notes"
      ]
     }
    ],
    "status": "확정",
    "verify": "32K는 32.195km. 참가비는 일반(티셔츠 포함) 기준, 마니아(기념품 없음)는 1만원 싼 가격. 접수는 '2026년 11월부터'로만 표기(정확한 시작일 없음), 마감일 미표기(변경·취소·환불은 2027-01-19 16:00까지). 10K 커플런 있음. 정원 약 3,000명 선착순",
-   "prev_edition": null
+   "prev_edition": null,
+   "course_url": "https://dkrun.co.kr/page/course_32km",
+   "course_notes": {
+    "32K": "주최 측 코스 안내: 물빛광장 출발, 공항철도 지나 1차 반환, 안양천 신정교 지나 2차 반환 후 골인",
+    "하프": "주최 측 코스 안내: 물빛광장 출발, 공항철도 700m 지나 반환 후 물빛광장 도착",
+    "10K": "주최 측 코스 안내: 물빛광장 출발, 월드컵대교 지나 반환 후 물빛광장 골인",
+    "5K": "주최 측 코스 안내: 물빛광장 출발, 양화지구 주차장 부근 반환 후 물빛광장 골인"
+   }
   },
   {
    "id": "seoul-race",
@@ -250,7 +305,7 @@
    "sources": [
     {
      "url": "https://www.seoul-race.co.kr/",
-     "checked": "2026-12-05",
+     "checked": "2026-12-10",
      "fields": [
       "prev_edition"
      ]
@@ -286,7 +341,7 @@
    "sources": [
     {
      "url": "https://www.mbn-seoulmarathon.com/",
-     "checked": "2026-12-05",
+     "checked": "2026-12-10",
      "fields": [
       "prev_edition"
      ]
@@ -301,7 +356,7 @@
   },
   {
    "id": "hope-youth-run",
-   "name": "2027 희망 청춘 런",
+   "name": "2027 낭만러너 마라톤",
    "year": 2027,
    "date": "2027-02-20",
    "start_time": "09:00",
@@ -317,7 +372,7 @@
    ],
    "registration": {
     "open": null,
-    "close": "2027-02-11T23:59:00+09:00"
+    "close": "2027-02-14T23:59:00+09:00"
    },
    "fee": {
     "32K": 50000,
@@ -332,7 +387,7 @@
    "sources": [
     {
      "url": "https://hope-young.kr/",
-     "checked": "2026-12-05",
+     "checked": "2026-12-10",
      "fields": [
       "name",
       "date",
@@ -343,11 +398,26 @@
       "organizer",
       "registration"
      ]
+    },
+    {
+     "url": "https://hope-young.kr/info/course.asp",
+     "checked": "2026-12-10",
+     "fields": [
+      "course_url",
+      "course_notes"
+     ]
     }
    ],
    "status": "확정",
-   "verify": "접수 마감 시각 미표기(조기 마감 가능), 접수 시작일·정원 없음. 신정교 하부(안양천) 자치구 표기 없음",
-   "prev_edition": null
+   "verify": "주최 측이 대회명을 '2027 희망청춘런'에서 '2027 낭만러너 마라톤'으로 변경(공식 공지). 접수 마감 2/11→2/14로 바뀜, 마감 시각 미표기(조기 마감 가능), 접수 시작일·정원 없음. 신정교 하부(안양천) 자치구 표기 없음",
+   "prev_edition": null,
+   "course_url": "https://hope-young.kr/info/course.asp",
+   "course_notes": {
+    "32K": "출발은 신정교 하부 영롱이억새구장, 주로는 주최 측 코스 안내 그림뿐(GPX 없음)",
+    "하프": "출발은 신정교 하부 영롱이억새구장, 주로는 주최 측 코스 안내 그림뿐(GPX 없음)",
+    "10K": "출발은 신정교 하부 영롱이억새구장, 주로는 주최 측 코스 안내 그림뿐(GPX 없음)",
+    "5K": "출발은 신정교 하부 영롱이억새구장, 주로는 주최 측 코스 안내 그림뿐(GPX 없음)"
+   }
   },
   {
    "id": "polar-bear-marathon",
@@ -380,7 +450,7 @@
    "sources": [
     {
      "url": "https://polarbearrun.kr/",
-     "checked": "2026-12-05",
+     "checked": "2026-12-10",
      "fields": [
       "name",
       "date",
@@ -391,11 +461,25 @@
       "organizer",
       "registration"
      ]
+    },
+    {
+     "url": "https://polarbearrun.kr/info/course.asp",
+     "checked": "2026-12-10",
+     "fields": [
+      "course_url",
+      "course_notes"
+     ]
     }
    ],
    "status": "확정",
    "verify": "접수 마감 시각 미표기(조기 마감 가능), 접수 시작일·정원 없음",
-   "prev_edition": null
+   "prev_edition": null,
+   "course_url": "https://polarbearrun.kr/info/course.asp",
+   "course_notes": {
+    "하프": "주최 측 안내: 신정교 하부 영롱이억새구장 출발·도착, 주로는 코스 그림뿐이고 바뀔 수 있음",
+    "10K": "주최 측 안내: 신정교 하부 영롱이억새구장 출발·도착, 주로는 코스 그림뿐이고 바뀔 수 있음",
+    "5K": "주최 측 안내: 신정교 하부 영롱이억새구장 출발·도착, 주로는 코스 그림뿐이고 바뀔 수 있음"
+   }
   },
   {
    "id": "young-race",
@@ -404,7 +488,7 @@
    "date": "2027-03-14",
    "start_time": "09:00",
    "sido": "서울",
-   "city": null,
+   "city": "성북구",
    "venue": "우이천 다목적광장",
    "type": "로드",
    "distances": [
@@ -428,7 +512,7 @@
    "sources": [
     {
      "url": "https://youngrace.kr/",
-     "checked": "2026-12-05",
+     "checked": "2026-12-10",
      "fields": [
       "name",
       "date",
@@ -439,11 +523,26 @@
       "organizer",
       "registration"
      ]
+    },
+    {
+     "url": "https://youngrace.kr/info/course.asp",
+     "checked": "2026-12-10",
+     "fields": [
+      "city",
+      "course_url",
+      "course_notes"
+     ]
     }
    ],
    "status": "확정",
-   "verify": "접수 마감 시각 미표기(조기 마감 가능), 접수 시작일·정원 없음. 주최 이름은 공식 페이지 표기('행복한가게') 그대로",
-   "prev_edition": null
+   "verify": "접수 마감 시각 미표기(조기 마감 가능), 접수 시작일·정원 없음. 주최 이름은 공식 페이지 표기('행복한가게') 그대로. 출발장소 주소 성북구 석관동(코스 안내 페이지). 하프→10K→5K 순 출발",
+   "prev_edition": null,
+   "course_url": "https://youngrace.kr/info/course.asp",
+   "course_notes": {
+    "하프": "주최 측 통합 코스도 안내(그림), 우이천 다목적광장 출발, GPX 없음",
+    "10K": "주최 측 통합 코스도 안내(그림), 우이천 다목적광장 출발, GPX 없음",
+    "5K": "주최 측 통합 코스도 안내(그림), 우이천 다목적광장 출발, GPX 없음"
+   }
   },
   {
    "id": "kim-dae-jung-peace-marathon",
@@ -470,13 +569,13 @@
     "5K": 50000
    },
    "capacity": null,
-   "organizer": "김대중재단(주최), (사)한국유튜브방송협회(주관)",
+   "organizer": "김대중재단(주최), 김대중평화마라톤대회 조직위원회(주관)",
    "official_url": "https://kdjrun.kr/",
    "registration_url": "https://kdjrun.kr/join/register.asp",
    "sources": [
     {
      "url": "https://kdjrun.kr/",
-     "checked": "2026-12-05",
+     "checked": "2026-12-10",
      "fields": [
       "name",
       "date",
@@ -487,11 +586,23 @@
       "organizer",
       "registration"
      ]
+    },
+    {
+     "url": "https://kdjrun.kr/info/course.asp",
+     "checked": "2026-12-10",
+     "fields": [
+      "course_notes"
+     ]
     }
    ],
    "status": "확정",
-   "verify": "주최 표기가 엇갈림(개요엔 아리수환경(주), 본문·하단엔 김대중재단). 접수 마감 시각 미표기, 접수 시작일·정원 없음",
-   "prev_edition": null
+   "verify": "보이는 본문·하단엔 주최 김대중재단, 주관 김대중평화마라톤대회 조직위원회(숨김 영역엔 아리수환경(주)/(사)한국유튜브방송협회가 남아 있음). 접수 마감 시각 미표기, 접수 시작일·정원 없음. 코스 페이지는 상암 평화광장 코스라 2027 장소와 안 맞음",
+   "prev_edition": null,
+   "course_notes": {
+    "하프": "코스 안내 페이지는 예전 상암 코스 그대로라 뚝섬 대회 코스는 아직 발표 전",
+    "10K": "코스 안내 페이지는 예전 상암 코스 그대로라 뚝섬 대회 코스는 아직 발표 전",
+    "5K": "코스 안내 페이지는 예전 상암 코스 그대로라 뚝섬 대회 코스는 아직 발표 전"
+   }
   },
   {
    "id": "yangcheon-marathon",
@@ -524,7 +635,7 @@
    "sources": [
     {
      "url": "https://ycrun.com/",
-     "checked": "2026-12-05",
+     "checked": "2026-12-10",
      "fields": [
       "name",
       "date",
@@ -538,18 +649,32 @@
     },
     {
      "url": "https://ycrun.com/page/introduce",
-     "checked": "2026-12-05",
+     "checked": "2026-12-10",
      "fields": [
       "organizer",
       "fee",
       "capacity",
       "registration"
      ]
+    },
+    {
+     "url": "https://ycrun.com/page/course_half",
+     "checked": "2026-12-10",
+     "fields": [
+      "course_url",
+      "course_notes"
+     ]
     }
    ],
    "status": "확정",
    "verify": "접수 시작 시각 미표기, 마감일 없음(선착순 7,000명, 수정·환불 2027-01-31 16:00까지). 주최/주관은 로고 이미지로만 표시. 5K 패밀리런(1인 20,000원) 별도. 07:50 집결",
-   "prev_edition": null
+   "prev_edition": null,
+   "course_url": "https://ycrun.com/page/course_half",
+   "course_notes": {
+    "하프": "주최 측 코스 안내: 안양천 해마루축구장 출발·골인, 안양천 따라 달림(지도 그림)",
+    "10K": "주최 측 코스 안내: 안양천 해마루축구장 출발·골인, 안양천 따라 달림(지도 그림)",
+    "5K": "주최 측 코스 안내: 안양천 해마루축구장 출발·골인, 안양천 따라 달림(지도 그림)"
+   }
   },
   {
    "id": "seoul-citizens-marathon",
@@ -582,7 +707,7 @@
    "sources": [
     {
      "url": "https://soaam.runningdr.co.kr/",
-     "checked": "2026-12-05",
+     "checked": "2026-12-10",
      "fields": [
       "name",
       "date",
@@ -619,13 +744,21 @@
    "capacity": null,
    "organizer": null,
    "official_url": "https://amarunsb.com/",
-   "registration_url": null,
+   "registration_url": "https://amarunsb.com/marathon_application/app2.asp",
    "sources": [
     {
      "url": "https://amarunsb.com/",
-     "checked": "2026-12-05",
+     "checked": "2026-12-10",
      "fields": [
-      "prev_edition"
+      "prev_edition",
+      "registration_url"
+     ]
+    },
+    {
+     "url": "https://amarunsb.com/sub/board/noti.asp",
+     "checked": "2026-12-10",
+     "fields": [
+      "status"
      ]
     }
    ],
@@ -667,7 +800,7 @@
    "sources": [
     {
      "url": "https://mastershalf.kr/",
-     "checked": "2026-12-05",
+     "checked": "2026-12-10",
      "fields": [
       "name",
       "date",
@@ -686,13 +819,13 @@
   },
   {
    "id": "hug-run",
-   "name": "2026 허그런(HUG RUN)",
-   "year": 2026,
-   "date": "2026-12-05",
+   "name": "허그런(HUG RUN)",
+   "year": 2027,
+   "date": null,
    "start_time": null,
    "sido": "서울",
    "city": "마포구",
-   "venue": "상암월드컵공원 평화광장",
+   "venue": null,
    "type": "로드",
    "distances": null,
    "registration": {
@@ -707,41 +840,39 @@
    "sources": [
     {
      "url": "https://hugrun.kr/",
-     "checked": "2026-12-05",
+     "checked": "2026-12-10",
      "fields": [
       "name",
       "date",
       "venue",
-      "organizer"
+      "organizer",
+      "prev_edition"
      ]
     }
    ],
-   "status": "확정",
-   "verify": "출발 시각·종목·참가비·정원·접수 기간이 공식 페이지에 없음(레저디 앱 접수, 신청 종료 표시)",
-   "prev_edition": null
+   "status": "미정",
+   "verify": "2026 대회(2026-12-05, 상암월드컵공원 평화광장, 동방사회복지회 주최)는 끝남. 공식 사이트에 다음 대회 일정 없음. 종목·참가비는 2026에도 공식 페이지에 없었음",
+   "prev_edition": {
+    "date": "2026-12-05",
+    "url": "https://hugrun.kr/"
+   }
   },
   {
    "id": "youth-run",
-   "name": "제6회 2026 청춘런",
-   "year": 2026,
-   "date": "2026-12-06",
-   "start_time": "08:00",
+   "name": "청춘런",
+   "year": 2027,
+   "date": null,
+   "start_time": null,
    "sido": "서울",
    "city": "마포구",
-   "venue": "상암동 평화의공원 평화광장",
+   "venue": null,
    "type": "로드",
-   "distances": [
-    "10K",
-    "5K"
-   ],
+   "distances": null,
    "registration": {
     "open": null,
     "close": null
    },
-   "fee": {
-    "10K": 45000,
-    "5K": 45000
-   },
+   "fee": null,
    "capacity": null,
    "organizer": null,
    "official_url": "https://www.youthrun.co.kr/",
@@ -749,20 +880,24 @@
    "sources": [
     {
      "url": "https://www.youthrun.co.kr/",
-     "checked": "2026-12-05",
+     "checked": "2026-12-10",
      "fields": [
       "name",
       "date",
       "start_time",
       "venue",
       "distances",
-      "fee"
+      "fee",
+      "prev_edition"
      ]
     }
    ],
-   "status": "확정",
-   "verify": "주최·주관은 로고로만 있어 이름 확인 못함. 접수 기간·정원 없음",
-   "prev_edition": null
+   "status": "미정",
+   "verify": "제6회(2026-12-06, 상암 평화광장, 10K·5K)는 끝남. 공식 사이트에 다음 대회 일정 없음. 주최·주관은 로고로만 있어 이름 확인 못함",
+   "prev_edition": {
+    "date": "2026-12-06",
+    "url": "https://www.youthrun.co.kr/"
+   }
   },
   {
    "id": "seoul-shinmun-half-marathon",
@@ -787,7 +922,7 @@
    "sources": [
     {
      "url": "https://run.seoul.co.kr/",
-     "checked": "2026-12-05",
+     "checked": "2026-12-10",
      "fields": [
       "prev_edition"
      ]
@@ -818,22 +953,31 @@
    "fee": null,
    "capacity": null,
    "organizer": null,
-   "official_url": "https://news.seoul.go.kr/culture/archives/532733",
-   "registration_url": null,
+   "official_url": "https://www.womenmarathon.co.kr/dorun/",
+   "registration_url": "https://www.womenmarathon.co.kr/dorun/app/personal_1.php",
    "sources": [
     {
+     "url": "https://www.womenmarathon.co.kr/dorun/",
+     "checked": "2026-12-10",
+     "fields": [
+      "official_url",
+      "registration_url",
+      "prev_edition"
+     ]
+    },
+    {
      "url": "https://news.seoul.go.kr/culture/archives/532733",
-     "checked": "2026-12-05",
+     "checked": "2026-12-10",
      "fields": [
       "prev_edition"
      ]
     }
    ],
    "status": "미정",
-   "verify": "서울시 공지에 제26회(2026-05-02 토, 월드컵공원 평화광장, 서울시·여성신문 주최, 7,000명)만 있음. 매년 5월 첫 토요일 개최라고 하나 2027 날짜 공식 발표 없음. 대회 자체 홈페이지 주소 확인 못함",
+   "verify": "대회 공식 사이트에 제26회(2026-05-02 토, 상암월드컵공원 평화의 광장, 10K·5K 러닝, 서울시·여성신문 주최, 7,000명)만 있음. 2027 날짜 공식 발표 없음",
    "prev_edition": {
     "date": "2026-05-02",
-    "url": "https://news.seoul.go.kr/culture/archives/532733"
+    "url": "https://www.womenmarathon.co.kr/dorun/"
    }
   },
   {
@@ -859,7 +1003,7 @@
    "sources": [
     {
      "url": "https://www.seoul100k.com/",
-     "checked": "2026-12-05",
+     "checked": "2026-12-10",
      "fields": [
       "prev_edition"
      ]
@@ -903,7 +1047,7 @@
    "sources": [
     {
      "url": "https://ajgrun.kr/",
-     "checked": "2026-12-05",
+     "checked": "2026-12-10",
      "fields": [
       "name",
       "date",
@@ -917,15 +1061,27 @@
     },
     {
      "url": "https://ajgrun.kr/info/",
-     "checked": "2026-12-05",
+     "checked": "2026-12-10",
      "fields": [
       "registration"
+     ]
+    },
+    {
+     "url": "https://ajgrun.kr/info/course.asp",
+     "checked": "2026-12-10",
+     "fields": [
+      "course_notes"
      ]
     }
    ],
    "status": "확정",
-   "verify": "주최 표기가 페이지 안에서 엇갈림(아리수환경(주)/안중근평화재단청년아카데미/안중근청년아카데미·안중근평화재단). 접수 마감 시각·시작일·정원 없음. 2026년엔 상암에서 열렸으나 2027 공식 장소는 여의도",
-   "prev_edition": null
+   "verify": "주최 표기가 페이지 안에서 엇갈림(아리수환경(주)/안중근평화재단청년아카데미/안중근청년아카데미·안중근평화재단). 접수 마감 시각·시작일·정원 없음. 2026년엔 상암에서 열렸으나 2027 공식 장소는 여의도. 코스 페이지는 상암 평화광장 코스라 2027 장소와 안 맞음",
+   "prev_edition": null,
+   "course_notes": {
+    "하프": "코스 안내 페이지는 예전 상암 코스 그대로라 여의도 대회 코스는 아직 발표 전",
+    "10K": "코스 안내 페이지는 예전 상암 코스 그대로라 여의도 대회 코스는 아직 발표 전",
+    "5K": "코스 안내 페이지는 예전 상암 코스 그대로라 여의도 대회 코스는 아직 발표 전"
+   }
   },
   {
    "id": "the-race-seoul-21k",
@@ -946,13 +1102,14 @@
    "capacity": null,
    "organizer": null,
    "official_url": "https://www.theraceseoul21k.com/",
-   "registration_url": null,
+   "registration_url": "https://www.theraceseoul21k.com/apply/index02.php",
    "sources": [
     {
      "url": "https://www.theraceseoul21k.com/",
-     "checked": "2026-12-05",
+     "checked": "2026-12-10",
      "fields": [
-      "prev_edition"
+      "prev_edition",
+      "registration_url"
      ]
     }
    ],
@@ -986,7 +1143,7 @@
    "sources": [
     {
      "url": "https://runseoulrun.com/",
-     "checked": "2026-12-05",
+     "checked": "2026-12-10",
      "fields": [
       "prev_edition"
      ]
@@ -1018,13 +1175,14 @@
    "capacity": null,
    "organizer": null,
    "official_url": "https://sybrun.com/",
-   "registration_url": null,
+   "registration_url": "https://sybrun.com/marathon_application/app2.asp",
    "sources": [
     {
      "url": "https://sybrun.com/",
-     "checked": "2026-12-05",
+     "checked": "2026-12-10",
      "fields": [
-      "prev_edition"
+      "prev_edition",
+      "registration_url"
      ]
     }
    ],
@@ -1054,13 +1212,14 @@
    "capacity": null,
    "organizer": null,
    "official_url": "https://peacemarathon.co.kr/",
-   "registration_url": null,
+   "registration_url": "https://peacemarathon.co.kr/apply/index01.php",
    "sources": [
     {
      "url": "https://peacemarathon.co.kr/",
-     "checked": "2026-12-05",
+     "checked": "2026-12-10",
      "fields": [
-      "prev_edition"
+      "prev_edition",
+      "registration_url"
      ]
     }
    ],
@@ -1090,13 +1249,14 @@
    "capacity": null,
    "organizer": null,
    "official_url": "https://run.ytn.co.kr/",
-   "registration_url": null,
+   "registration_url": "https://run.ytn.co.kr/apply/index02.php",
    "sources": [
     {
      "url": "https://run.ytn.co.kr/",
-     "checked": "2026-12-05",
+     "checked": "2026-12-10",
      "fields": [
-      "prev_edition"
+      "prev_edition",
+      "registration_url"
      ]
     }
    ],
@@ -1130,7 +1290,7 @@
    "sources": [
     {
      "url": "https://www.nbkorea.com/launchingCalendar/detail.action?listStatus=H&launchingIdx=3117",
-     "checked": "2026-12-05",
+     "checked": "2026-12-10",
      "fields": [
       "prev_edition"
      ]
@@ -1162,13 +1322,14 @@
    "capacity": null,
    "organizer": null,
    "official_url": "https://seoulrun.com/",
-   "registration_url": null,
+   "registration_url": "https://seoulrun.com/site/join/indiv.asp",
    "sources": [
     {
      "url": "https://seoulrun.com/",
-     "checked": "2026-12-05",
+     "checked": "2026-12-10",
      "fields": [
-      "prev_edition"
+      "prev_edition",
+      "registration_url"
      ]
     }
    ],
