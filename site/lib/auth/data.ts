@@ -51,9 +51,11 @@ export async function getOnboardingStep(backend: AuthBackend): Promise<Onboardin
     const state = parseSignupState(viaRpc.data);
     return { state, step: firstOpenStep(state), source: "rpc" };
   }
+  // profiles 는 공개 프로필이라 남의 줄도 읽힌다 → 본인 줄만(13 → 10). 로그인 정보가 없으면 "프로필 없음"으로 본다.
+  const me = await backend.getUser().catch(() => null);
   const [consents, profiles, jobs] = await Promise.all([
     backend.select<ConsentRow>(TABLE.consents, "consent_type,consent_version,action,occurred_at"),
-    backend.select<{ nickname: string | null }>(TABLE.profiles, "nickname"),
+    me ? backend.select<{ nickname: string | null }>(TABLE.profiles, "nickname", { user_id: me.id }) : Promise.resolve({ data: [] as { nickname: string | null }[], error: null }),
     backend.select<{ status: string }>(TABLE.deletionJobs, "status"),
   ]);
   if (consents.error || profiles.error) {

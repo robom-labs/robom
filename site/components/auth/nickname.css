@@ -1,26 +1,26 @@
-/* 닉네임 칸 + "중복 확인"(MASTER_PLAN §15-24, 보드 PcWelcome 2 · PcSettings 계정). 가입 ②와 설정이 같이 쓴다. */
+/* 닉네임 칸 + "중복 확인"(MASTER_PLAN §15-24, 보드 PcWelcome 2 · PcSettings 계정). 가입 ②와 설정이 같이 쓴다.
+   대개편 10 1단계: 토큰만(글자 --fs-* · 색 --c-* · 누르는 곳 --tap 이상). */
 .nk-field { min-width: 0; }
-.nk-row { display: flex; align-items: stretch; gap: 8px; }
-.nk-input { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; min-height: 54px; padding: 0 14px; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); }
-.nk-input:focus-within { box-shadow: inset 0 0 0 2px var(--navy); }
-.nk-input[data-s="ok"] { box-shadow: inset 0 0 0 2px var(--green); }
-.nk-input[data-s="taken"], .nk-input[data-s="invalid"], .nk-input[data-s="banned"], .nk-input[data-s="race"] { box-shadow: inset 0 0 0 2px #e0573d; }
-.nk-input input { flex: 1; min-width: 0; height: 50px; border: 0; background: transparent; color: var(--navy); font: inherit; font-size: 17px; font-weight: 800; outline: none; }
-.nk-input input[readonly] { color: var(--sub); cursor: default; }
-.nk-input .au-spin { color: var(--faint); }
-.nk-ok { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--green); color: #fff; }
-.nk-check { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 18px; border: 0; border-radius: 14px; background: var(--navy); color: #fff; font: inherit; font-size: 15px; font-weight: 900; white-space: nowrap; cursor: pointer; }
-.nk-check:hover:not(:disabled) { background: #2a4262; }
-.nk-check:focus-visible { outline: 2px solid var(--coral); outline-offset: 2px; }
-.nk-check:disabled { background: #efe8e2; color: var(--sub); cursor: default; }
-.nk-check[data-done="true"] { background: #e6f7ee; color: var(--green-ink); box-shadow: inset 0 0 0 1.5px #a9e2c4; }
-.nk-msg { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-top: 6px; color: var(--sub); font-size: 13px; font-weight: 800; }
+.nk-row { display: flex; align-items: stretch; gap: var(--sp-2); }
+.nk-input { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--sp-2); min-height: var(--btn-lg); padding: 0 14px; border-radius: var(--rad-md); background: var(--c-surface); box-shadow: inset 0 0 0 1.5px var(--c-line-strong); }
+.nk-input:focus-within { box-shadow: inset 0 0 0 2px var(--c-text); }
+.nk-input[data-s="ok"] { box-shadow: inset 0 0 0 2px var(--c-ok); }
+.nk-input[data-s="taken"], .nk-input[data-s="invalid"], .nk-input[data-s="banned"], .nk-input[data-s="race"] { box-shadow: inset 0 0 0 2px var(--c-bad); }
+.nk-input input { flex: 1; min-width: 0; height: 50px; border: 0; background: transparent; color: var(--c-text); font: inherit; font-size: var(--fs-body); font-weight: var(--fw-heavy); outline: none; }
+.nk-input input[readonly] { color: var(--c-text-2); cursor: default; }
+.nk-input .au-spin { color: var(--c-text-3); }
+.nk-ok { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--c-ok); color: var(--c-on-accent); }
+.nk-check { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: var(--btn-lg); padding: 0 18px; border: 0; border-radius: var(--rad-md); background: var(--c-inverse); color: var(--c-on-inverse); font: inherit; font-size: var(--fs-body); font-weight: var(--fw-heavy); white-space: nowrap; cursor: pointer; }
+.nk-check:hover:not(:disabled) { background: color-mix(in srgb, var(--c-inverse) 86%, var(--c-surface)); }
+.nk-check:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+.nk-check:disabled { background: var(--c-sunken); color: var(--c-text-2); cursor: default; }
+.nk-check[data-done="true"] { background: var(--c-ok-tint); color: var(--c-ok); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c-ok) 45%, transparent); }
+.nk-msg { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-top: 6px; color: var(--c-text-2); font-size: var(--fs-sub); font-weight: var(--fw-bold); }
 .nk-msg > span:first-child { word-break: keep-all; }
-.nk-msg[data-tone="ok"] { color: var(--green-ink); }
-.nk-msg[data-tone="bad"] { color: #a3301a; }
-.nk-msg .num { flex: none; font-size: 14px; font-weight: 700; color: var(--sub); }
+.nk-msg[data-tone="ok"] { color: var(--c-ok); }
+.nk-msg[data-tone="bad"] { color: var(--c-bad); }
+.nk-msg .num { flex: none; font-size: var(--fs-sub); font-weight: var(--fw-bold); color: var(--c-text-2); }
 /* 설정 칸: 조금 작게(목록 줄 안) */
-.st-nick .nk-input { min-height: 48px; }
-.st-nick .nk-input input { height: 44px; font-size: 16px; }
-.st-nick .nk-check { min-height: 48px; padding: 0 15px; font-size: 14.5px; }
-@media (pointer: coarse) { .st-nick .nk-input, .st-nick .nk-check { min-height: 48px; } }
+.st-nick .nk-input { min-height: var(--btn-md); }
+.st-nick .nk-input input { height: 44px; font-size: var(--fs-body); }
+.st-nick .nk-check { min-height: var(--btn-md); padding: 0 15px; font-size: var(--fs-sub); }

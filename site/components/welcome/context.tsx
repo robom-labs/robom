@@ -1,5 +1,5 @@
 "use client";
-// 가입 5단계가 같이 쓰는 것: 로그인 창구, 내 가입 상태, 질문 답 초안(브라우저), 다음 단계로 가기.
+// 가입 4단계가 같이 쓰는 것: 로그인 창구, 내 가입 상태, 질문 답 초안(브라우저), 다음 단계로 가기.
 import { createContext, useCallback, useContext, useEffect, useState, useSyncExternalStore } from "react";
 import { DEFAULT_ANSWERS, normalizeAnswers, type QuizAnswers } from "@/data/welcome-plan";
 import { getAuthBackend, getOnboardingStep, guardStep, nextStep, stepPath, welcomeDraftKey, type AuthBackend, type AuthUser, type SignupState, type WelcomeStep } from "@/lib/auth";
@@ -89,6 +89,8 @@ export function WelcomeProvider({ step, children }: { step: WelcomeStep; childre
       const redirect = guardStep(step, result.state);
       if (redirect === "member") { setPhase("leaving"); window.location.replace(result.state.deletionPending ? "/login/?e=deleted" : "/today/"); return; }
       // 약관이 바뀐 기존 회원(프로필 있음·약관 판 없음)은 guardStep 이 약관 화면에 그대로 둔다. 끝나면 원래 가려던 곳으로.
+      // 질문까지 끝낸 회원이 약관·프로필을 다시 열면 질문으로 끌고 가지 않고 휴대폰 안내(안 봤으면) 또는 오늘로(대개편 10 · measure).
+      if (redirect === "quiz" && result.state.quizOk) { setPhase("leaving"); window.location.replace(result.state.appSeen ? "/today/" : stepPath("app")); return; }
       if (redirect) { setPhase("leaving"); window.location.replace(stepPath(redirect)); return; }
       setBackend(found); setUser(me); setState(result.state); setPhase("ready");
     })();
