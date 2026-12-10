@@ -1,12 +1,14 @@
 "use client";
-// 가입 단계 틀(보드 PcWelcome): 윗줄 = 뒤로 · 로봄 · 4칸 진행 막대(이름) · 저장됨 · 나중에 할게요.
+// 가입 단계 틀(보드 PcWelcome): 윗줄 = 뒤로 · 로봄 · 4칸 진행 막대(이름) · 저장됨 · 나중에(질문 단계만).
 // 본문 = 왼쪽 한 단계(폭 560px) + 오른쪽 "미리 보기 · 채워지는 중" 카드(PC만). 폰·태블릿은 한 줄.
 import { RobomLogo } from "@/components/brand/RobomLogo";
 import { IconCheck, IconChevronLeft, IconChevronRight, IconLock } from "@/components/icons";
-import { A, Button } from "@/components/ui";
+import { A } from "@/components/ui";
+import { Button, Skeleton } from "@/components/ui/ds";
 import { GOALS, LEVELS, WEEKDAYS } from "@/data/welcome-plan";
 import { findRegion } from "@/data/regions";
 import { REQUIRED_STEPS, STEP_LABELS, WELCOME_STEPS, prevStep, stepIndex, stepPath } from "@/lib/auth";
+import { useUnits } from "@/lib/prefs/display";
 import { useRegion } from "@/lib/region-store";
 import { useWelcome } from "./context";
 
@@ -27,6 +29,7 @@ function Progress() {
 
 export function PreviewCard() {
   const { draft, state, step } = useWelcome();
+  const units = useUnits();
   const siteRegion = useRegion();
   const region = findRegion(draft.regionKey) ?? siteRegion;
   const nickname = draft.nickname || state?.nickname || "";
@@ -37,7 +40,7 @@ export function PreviewCard() {
   const rows = [
     { k: "목표", v: goals.length ? goals.map((item) => item.title).join(" · ") : null, icon: "M5 21V4m0 0h11l-2 4 2 4H5" },
     { k: "지금 실력", v: level ? `${level.title} · ${level.sub}` : null, icon: "M13 4.5a1.5 1.5 0 1 0 0-.01M9 20l2-5 3 2v4m-6-9 3-3 3 2 3 1" },
-    { k: "달리는 날", v: answers.days.length >= 2 && stepIndex(step) >= 2 ? `${answers.days.map((day) => WEEKDAYS[day]).join("·")} · 주 ${answers.days.length}회` : null, icon: "M4.5 6.5h15v13h-15zM4.5 10.5h15M8.5 4v4M15.5 4v4" },
+    { k: "달리는 날", v: answers.days.length >= 2 && stepIndex(step) >= 2 ? `${units.weekdays.filter((name) => answers.days.includes(WEEKDAYS.indexOf(name as (typeof WEEKDAYS)[number]))).join("·")} · 주 ${answers.days.length}회` : null, icon: "M4.5 6.5h15v13h-15zM4.5 10.5h15M8.5 4v4M15.5 4v4" },
   ];
   return (
     <aside className="wc-preview" aria-label="미리 보기">
@@ -62,7 +65,7 @@ export function PreviewCard() {
         </ul>
         <div className="wc-pplan" data-on={done || undefined}>
           <small>휴대폰 앱</small>
-          {done ? <><b>같은 계정</b><span>앱 준비 중</span></> : <><span className="wc-sk" style={{ width: 150 }} /><span className="wc-sk" style={{ width: 100 }} /></>}
+          {done ? <><b>같은 계정</b><span>Google Play</span></> : <><span className="wc-sk" style={{ width: 150 }} /><span className="wc-sk" style={{ width: 100 }} /></>}
         </div>
       </div>
       {goals.length > 0 && <p className="wc-coach"><span aria-hidden="true">봄</span>{goals.map((item) => item.use).join(" · ")}</p>}
@@ -73,12 +76,12 @@ export function PreviewCard() {
 export function WelcomeFrame({ children, side, wide = false }: { children: React.ReactNode; side?: React.ReactNode; wide?: boolean }) {
   const { step, phase, saved, go } = useWelcome();
   const back = prevStep(step);
-  const optional = !REQUIRED_STEPS.includes(step);
-  // 질문을 건너뛰면 휴대폰 안내로, 휴대폰 안내를 건너뛰면 오늘로(플랜은 오늘 첫 방문의 "플랜 고르기"에서 원하는 사람만).
-  const skipTo = step === "app" ? "/today/" : stepPath("app");
+  // 질문은 건너뛰면 휴대폰 안내로. 휴대폰 안내는 마지막 단계라 "나중에" 없이 "오늘 보기" 하나(대개편 10, 12/9 점검).
+  const optional = !REQUIRED_STEPS.includes(step) && step !== "app";
+  const skipTo = stepPath("app");
 
   return (
-    <div className="wc">
+    <div className="wc" data-step={step}>
       <header className="wc-top">
         <div className="wc-top-in">
           {back && phase === "ready" ? (
@@ -107,20 +110,23 @@ export function WelcomeFrame({ children, side, wide = false }: { children: React
           <div className="wc-hold">
             <span className="wc-hold-ic" aria-hidden="true"><IconLock size={22} /></span>
             <h1>로그인 준비 중</h1>
-            <p>약관 · 프로필 · 질문 3개 · 휴대폰 · 1분</p>
+            <p>약관 · 프로필 · 질문 4개 · 휴대폰 · 1분</p>
             <div className="wc-hold-go">
               <Button variant="primary" href="/today/">미리 보기 둘러보기</Button>
-              <Button href="/races/">대회 보기</Button>
+              <Button variant="secondary" href="/races/">대회 보기</Button>
             </div>
           </div>
         ) : phase === "error" ? (
           <div className="wc-hold" role="alert">
-            <h1>가입 상태 불러오기 실패</h1>
-            <p>잠시 뒤 다시 시도</p>
+            <h1>가입 상태를 불러오지 못했어요</h1>
+            <p>잠깐 뒤에 다시 눌러 주세요</p>
             <div className="wc-hold-go"><Button variant="primary" onClick={() => window.location.reload()}>다시 시도</Button></div>
           </div>
         ) : (
-          <div className="wc-hold" aria-busy="true"><span className="au-spin au-spin--lg" aria-hidden="true" /><p>확인 중</p></div>
+          <div className="wc-grid">
+            {/* 로그인 상태를 확인하는 동안: 단계 모양 그대로 뼈대(뜬 뒤 밀리지 않게) */}
+            <div className="wc-body wc-skel"><Skeleton lines={2} height={96} label="가입 단계 확인 중" /><Skeleton lines={4} height={220} label="" /><Skeleton lines={1} height={56} label="" /></div>
+          </div>
         )}
       </main>
     </div>

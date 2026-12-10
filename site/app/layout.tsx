@@ -50,6 +50,10 @@ const organization = {
   description: SITE_TAGLINE,
 };
 
+// 첫 쪽 RSC 자료는 쪽 안 <script> 로 __VINEXT_RSC_CHUNKS__ 에 들어온다. 웹킷에서 앱 시작 스크립트가 그 자료 줄보다 먼저 돌면
+// 배열이 아직 없어 정적 배포에 없는 <쪽>.rsc 를 받으려다 404 → 한 번 새로 읽기가 된다(12/10 가입 e2e 웹킷 8번 중 2번, 사파리 사용자도 같음).
+// 머리에서 빈 배열을 먼저 만들어 두면 vinext 가 "쪽 안 자료를 기다리는 길"(createProgressiveRscStream)로 간다.
+const RSC_CHUNKS_EARLY = "self.__VINEXT_RSC_CHUNKS__=self.__VINEXT_RSC_CHUNKS__||[]";
 const HASH_NAV_GUARD = `(function(){var k=function(){return location.pathname+location.search};var c=k();["pushState","replaceState"].forEach(function(m){var o=history[m];history[m]=function(){var r=o.apply(this,arguments);c=k();return r}});addEventListener("popstate",function(e){var n=k();if(n===c){e.stopImmediatePropagation();var id=decodeURIComponent(location.hash.slice(1));var el=id&&document.getElementById(id);if(el)el.scrollIntoView()}c=n},true)})();`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -68,6 +72,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdSafe(organization) }} />
         {/* 같은 쪽 안에서 주소의 # 만 바뀌면(건너뛰기 링크·#장소 링크·뒤로) 앱 라우터가 <쪽>.rsc 를 다시 받으려다 정적 배포에서 404 를 되풀이한다.
             라우터보다 먼저(이 줄은 모듈 스크립트보다 앞서 돈다) popstate 를 잡아 # 만 바뀐 때는 라우터에 넘기지 않고 그 자리로 스크롤만 한다. */}
+        <script dangerouslySetInnerHTML={{ __html: RSC_CHUNKS_EARLY }} />
         <script dangerouslySetInnerHTML={{ __html: HASH_NAV_GUARD }} />
       </head>
       <body>

@@ -296,6 +296,16 @@ try {
     await page.waitForSelector(".pl-map .kmap-line");
     assert.match(await page.locator("#map-credit").innerText(), /코스 © OpenStreetMap 기여자/, "390 목록 아래 지도 출처에 OSM");
   });
+
+  // ── 거리 단위(대개편 6+7 1단계): 설정 › 표시에서 마일을 고르면 카드·고른 코스 칸의 코스 길이가 mi(1km 안 트랙은 m 그대로) ──
+  await withPage(1440, 900, async (page) => {
+    await page.addInitScript(() => localStorage.setItem("robom:display:v1", JSON.stringify({ unit: "mile" })));
+    await pickCoursePlace(page);
+    const mile = `코스 ${(courseData.km / 1.609344).toFixed(1)}mi · 한 바퀴`;
+    await page.waitForFunction((text) => document.querySelector(".pl-panel .pl-course")?.textContent === text, mile, { timeout: 8000 });
+    assert.match(await page.locator(".pl-card", { hasText: coursePlace.name }).first().locator(".pl-card-len").innerText(), /\d\.\dmi\b/, "카드 코스 줄도 마일");
+    assert.doesNotMatch(await page.locator(".pl-card", { hasText: coursePlace.name }).first().locator(".pl-card-len").innerText(), /km/, "카드에 km 남지 않음");
+  });
   console.log(`e2e-page-map: 장소 지도(휠·끌기·두 번·단추·키보드·배율별·목록·주소·층) · 코스 선(그린 지도${naverBuild ? " · 가짜 네이버 지도" : ""}) · 대회 코스 지도(휠 양보·Ctrl+휠·누른 뒤) 통과`);
 } finally {
   await browser.close();

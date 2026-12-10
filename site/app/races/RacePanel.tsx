@@ -11,11 +11,18 @@ import { A, DistanceChip, buttonClass } from "@/components/ui";
 import type { RaceRow } from "@/data/races";
 import { daysUntil, formatDay } from "@/lib/dates";
 import { won } from "@/lib/site";
-import { closeText, type Badge } from "./race-status";
+import { checkedInfo, closeText, type Badge } from "./race-status";
 
-export type PanelRace = RaceRow & { badge: Badge; km: number };
+export type PanelRace = RaceRow & { badge: Badge; km: number; checked?: string };
 
 const naverSearch = (race: RaceRow) => `https://map.naver.com/p/search/${encodeURIComponent(`${race.sido} ${race.city ?? ""} ${race.venue ?? race.name}`.replace(/\s+/g, " ").trim())}`;
+
+/** 공식 사이트에서 확인한 날(대회마다). 오래되면 "바뀌었을 수 있어요". */
+function CheckedLine({ checked, today }: { checked?: string; today: string }) {
+  const info = checkedInfo(checked, today);
+  if (!info) return null;
+  return <p className="rp-checked" data-stale={info.stale || undefined}>공식 사이트 확인 <b>{info.text}</b>{info.stale ? " · 바뀌었을 수 있어요" : ""}</p>;
+}
 
 function Body({ race, today, idp, alertOn, onAlert, mine, onMine, onClose, showMap = true }: { race: PanelRace; today: string; idp: string; alertOn: boolean; onAlert: () => void; mine: boolean; onMine: () => void; onClose: () => void; showMap?: boolean }) {
   const left = race.date ? daysUntil(race.date, today) : null;
@@ -57,6 +64,7 @@ function Body({ race, today, idp, alertOn, onAlert, mine, onMine, onClose, showM
           <dd className="rp-reg">{race.regOpen || race.regClose ? `${race.regOpen ? closeText(race.regOpen) : "시작일 미공개"} ~ ${race.regClose ? closeText(race.regClose) : "마감일 미공개"}` : "공식 사이트에서 확인"}</dd>
         </div>
       </dl>
+      <CheckedLine checked={race.checked} today={today} />
       <div className="rp-actions">
         {primary}
         <div className="rp-sub">

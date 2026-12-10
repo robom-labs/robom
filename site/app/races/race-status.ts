@@ -32,6 +32,17 @@ export function raceBadge(race: Pick<RaceRow, "date" | "regOpen" | "regClose">, 
   return { key: "unknown", label: "공식 사이트 확인" };
 }
 
+/** 공식 사이트에서 다시 확인한 지 이만큼 넘으면 "확인한 지 오래됨"(12/9 점검 "자동 갱신" — checked 30일). */
+export const STALE_DAYS = 30;
+
+/** 자료의 확인 날짜(checked) → 화면 글. "12월 10일", 오늘부터 며칠 전인지, 오래됐는지. 날짜가 없으면 null. */
+export function checkedInfo(checked: string | null | undefined, today: string) {
+  if (!checked || !/^\d{4}-\d{2}-\d{2}/.test(checked)) return null;
+  const day = checked.slice(0, 10);
+  const ago = Math.max(0, -daysUntil(day, today));
+  return { day, text: `${Number(day.slice(5, 7))}월 ${Number(day.slice(8, 10))}일`, ago, stale: ago > STALE_DAYS };
+}
+
 /** 접수 거르기 묶음: 마감에는 끝난 대회도 들어간다. "공식 사이트 확인"은 전체에서만 보인다. */
 export type RegFilter = "all" | "soon" | "open" | "closing" | "closed";
 export const REG_FILTERS: readonly { key: RegFilter; label: string }[] = [
