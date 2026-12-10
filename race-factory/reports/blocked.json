@@ -55,6 +55,26 @@
     "batch": "busan-ulsan-gyeongnam.json"
   },
   {
+    "host": "badamarathon.com",
+    "why": "http·https 모두 접속 실패(바다의 날 마라톤)",
+    "batch": "d1-seoul.json"
+  },
+  {
+    "host": "runwithgo.com",
+    "why": "접속 실패(서울 펫림픽 & 런 위드 고)",
+    "batch": "d1-seoul.json"
+  },
+  {
+    "host": "www.610run.kr",
+    "why": "접속 실패(자유민주 마라톤)",
+    "batch": "d1-seoul.json"
+  },
+  {
+    "host": "dnewsrun.co.kr",
+    "why": "본문 주소가 404 안내 페이지로 넘어감(대한경제마라톤)",
+    "batch": "d1-seoul.json"
+  },
+  {
     "host": "www.daegumarathon.com",
     "why": "self-signed certificate (공식 정보는 daegumarathon.daegu.go.kr 에서 확인함)",
     "batch": "daegu-gyeongbuk.json"
