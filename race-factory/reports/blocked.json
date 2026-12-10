@@ -90,6 +90,21 @@
     "batch": "d1-gyeonggi-incheon.json"
   },
   {
+    "host": "jjrun.kr",
+    "why": "403",
+    "batch": "d1-honam-jeju.json"
+  },
+  {
+    "host": "www.gjtongilmarathon.org",
+    "why": "로그인 화면으로 리다이렉트",
+    "batch": "d1-honam-jeju.json"
+  },
+  {
+    "host": "xn--hc0bug99oo5d8rd9woe13a2rg.kr",
+    "why": "403",
+    "batch": "d1-honam-jeju.json"
+  },
+  {
     "host": "xn--439ar1m25cg1c810a7ro.com",
     "why": "403 (감동의마라톤.com, S-OIL 감동의 마라톤)",
     "batch": "d1-r2-capital.json"
@@ -123,6 +138,11 @@
     "host": "dnewsrun.co.kr",
     "why": "본문 주소가 404 안내 페이지로 넘어감(대한경제마라톤)",
     "batch": "d1-seoul.json"
+  },
+  {
+    "host": "blackyaktrailrun.blackyak.com",
+    "why": "WAF 차단 (HTTP 999)",
+    "batch": "d1-trail-ultra.json"
   },
   {
     "host": "k-marathon.or.kr",

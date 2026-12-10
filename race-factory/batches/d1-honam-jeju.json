@@ -1,0 +1,904 @@
+{
+  "batch": "d1-honam-jeju",
+  "races": [
+    {
+      "id": "yeosu-haeyang-marathon",
+      "name": "제21회 여수해양마라톤대회",
+      "year": 2027,
+      "date": "2027-01-10",
+      "start_time": "09:30",
+      "sido": "전남",
+      "city": "여수시",
+      "venue": "여수진남경기장 주경기장",
+      "type": "로드",
+      "distances": [
+        "풀",
+        "하프",
+        "10K",
+        "5K"
+      ],
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": {
+        "풀": 60000,
+        "하프": 40000,
+        "10K": 30000,
+        "5K": 20000
+      },
+      "capacity": null,
+      "organizer": "여수마라톤대회 추진위원회, 여수시, 여수신문",
+      "official_url": "http://www.ysmarathon.co.kr/",
+      "registration_url": "http://www.ysmarathon.co.kr/",
+      "sources": [
+        {
+          "url": "http://www.ysmarathon.co.kr/",
+          "checked": "2026-12-10",
+          "fields": [
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "fee",
+            "organizer",
+            "registration_url"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "공식 사이트(스크립트 화면) 문구로 확인. 접수 시작일 미표기, 선착순 마감(환불 마감 2026-12-18). 정원은 종목별 1,500명/1,000명 표기가 섞여 비워 둠",
+      "prev_edition": null,
+      "course_notes": {
+        "풀": "주최 측 코스 지도 정보는 공식 사이트 코스 안내 참고, 출발·도착은 여수진남경기장",
+        "하프": "주최 측 코스 지도 정보는 공식 사이트 코스 안내 참고, 출발·도착은 여수진남경기장",
+        "10K": "주최 측 코스 지도 정보는 공식 사이트 코스 안내 참고, 출발·도착은 여수진남경기장",
+        "5K": "주최 측 코스 지도 정보는 공식 사이트 코스 안내 참고, 출발·도착은 여수진남경기장"
+      }
+    },
+    {
+      "id": "honam-marathon",
+      "name": "호남마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "광주",
+      "city": "남구",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "전남일보사, (사)전일엔컬스, 마라톤세상",
+      "official_url": "http://www.xn--q20bn3kn1bd06bl9e.kr/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://www.xn--q20bn3kn1bd06bl9e.kr/",
+          "checked": "2026-12-10",
+          "fields": [
+            "organizer",
+            "prev_edition"
+          ]
+        },
+        {
+          "url": "http://www.xn--q20bn3kn1bd06bl9e.kr/board/1020.asp?SFILENAME=9001&wno=163",
+          "checked": "2026-12-10",
+          "fields": [
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트(호남마라톤.kr)는 제23회(2026-04-19 일 08:00, 승촌보 영산강문화관 뒤 광장, 하프·10K) 안내만 있음. 2027(제24회) 날짜 미발표. https는 열리지 않아 http 주소 사용",
+      "prev_edition": {
+        "date": "2026-04-19",
+        "url": "http://www.xn--q20bn3kn1bd06bl9e.kr/board/1020.asp?SFILENAME=9001&wno=163"
+      }
+    },
+    {
+      "id": "gwangju-ilbo-31-marathon",
+      "name": "광주일보 3·1절 전국마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "전남",
+      "city": "화순군",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "광주일보, 전남문화, 아시아문화, 마라톤세상",
+      "official_url": "http://31marathon.kr/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://31marathon.kr/",
+          "checked": "2026-12-10",
+          "fields": [
+            "organizer",
+            "prev_edition"
+          ]
+        },
+        {
+          "url": "http://31marathon.kr/board/1020.asp?SFILENAME=9001&wno=59",
+          "checked": "2026-12-10",
+          "fields": [
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트는 제61회(2026-03-01 일 08:30, 화순파크골프장, 하프·10K) 안내만 있음. 2027(제62회) 날짜 미발표, 대회장은 해마다 바뀔 수 있음. https는 열리지 않아 http 주소 사용",
+      "prev_edition": {
+        "date": "2026-03-01",
+        "url": "http://31marathon.kr/board/1020.asp?SFILENAME=9001&wno=59"
+      }
+    },
+    {
+      "id": "neoritjae-marathon",
+      "name": "너릿재 옛길 마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "전남",
+      "city": "화순군",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "(주)광주일보사, 마라톤세상",
+      "official_url": "http://marathonworld.kr/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://marathonworld.kr/run/9000.asp?T=1",
+          "checked": "2026-12-10",
+          "fields": [
+            "organizer",
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트(마라톤세상)는 제11회(2026-06-07 일 08:00, 화순 셀레브 입구, 24·16·8km 왕복) 요강만 있음. 2027(제12회) 날짜 미발표. 너릿재 옛길 왕복 코스. https는 열리지 않아 http 주소 사용",
+      "prev_edition": {
+        "date": "2026-06-07",
+        "url": "http://marathonworld.kr/run/9000.asp?T=1"
+      }
+    },
+    {
+      "id": "hwasun-goindol-marathon",
+      "name": "화순고인돌마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "전남",
+      "city": "화순군",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "화순군체육회, 화순군육상연맹",
+      "official_url": "http://xn--299a84k68cg1cr8pi6h5qsd0i.kr/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://xn--299a84k68cg1cr8pi6h5qsd0i.kr/run/9000.asp?T=1",
+          "checked": "2026-12-10",
+          "fields": [
+            "organizer",
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트(화순고인돌마라톤.kr)는 2026 대회(2026-12-06 일 08:30, 화순공설운동장, 하프·10K·5K) 요강만 있음. 2027 대회 날짜 미발표. https는 열리지 않아 http 주소 사용",
+      "prev_edition": {
+        "date": "2026-12-06",
+        "url": "http://xn--299a84k68cg1cr8pi6h5qsd0i.kr/run/9000.asp?T=1"
+      }
+    },
+    {
+      "id": "jeongnamjin-jangheung-marathon",
+      "name": "정남진 장흥 전국마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "전남",
+      "city": "장흥군",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "장흥군육상연맹",
+      "official_url": "http://www.jeongnamjin.net/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://www.jeongnamjin.net/run/9000.asp?T=1",
+          "checked": "2026-12-10",
+          "fields": [
+            "organizer",
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트는 제20회(2026-03-29 일 10:00 출발, 장흥 탐진강변·장흥댐 일원, 하프·10K·5K) 요강만 있음. 2027(제21회) 날짜 미발표. https는 열리지 않아 http 주소 사용",
+      "prev_edition": {
+        "date": "2026-03-29",
+        "url": "http://www.jeongnamjin.net/run/9000.asp?T=1"
+      }
+    },
+    {
+      "id": "buan-beach-marathon",
+      "name": "부안해변마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "전북",
+      "city": "부안군",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "부안군체육회, 부안군육상연맹",
+      "official_url": "http://www.buanmarathon.kr/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://www.buanmarathon.kr/run/9000.asp?T=1",
+          "checked": "2026-12-10",
+          "fields": [
+            "organizer",
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트 요강(그림)은 2026 대회(2026-04-19 일 09:00, 변산해수욕장, 하프·10K·5K)만 있음. 2027 날짜 미발표(2026 대회는 2025-12-12 접수 시작). https는 열리지 않아 http 주소 사용",
+      "prev_edition": {
+        "date": "2026-04-19",
+        "url": "http://www.buanmarathon.kr/run/9000.asp?T=1"
+      }
+    },
+    {
+      "id": "jeongeup-blueberry-marathon",
+      "name": "전국 블루베리 마라톤축제",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "전북",
+      "city": "정읍시",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "대흥리마을공동체",
+      "official_url": "http://dhrun.kr/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://dhrun.kr/run/9000.asp?T=1",
+          "checked": "2026-12-10",
+          "fields": [
+            "organizer",
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트는 2026 대회(2026-06-28 일 08:00, 정읍 입암면 대흥무지개센터 광장, 10K·5K) 요강만 있음. 2027 날짜 미발표. https는 열리지 않아 http 주소 사용",
+      "prev_edition": {
+        "date": "2026-06-28",
+        "url": "http://dhrun.kr/run/9000.asp?T=1"
+      }
+    },
+    {
+      "id": "mokpo-mbc-green-step-marathon",
+      "name": "목포MBC 그린스텝 마라톤",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "전남",
+      "city": "해남군",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "목포MBC",
+      "official_url": "http://www.greenstep.co.kr/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://www.greenstep.co.kr/run/9000.asp?T=1",
+          "checked": "2026-12-10",
+          "fields": [
+            "organizer",
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트 요강(그림)은 2026 대회(2026-10-18 일 09:00, 해남 솔라시도, 하프·10K·5K)만 있음. 2027 날짜 미발표. https는 열리지 않아 http 주소 사용",
+      "prev_edition": {
+        "date": "2026-10-18",
+        "url": "http://www.greenstep.co.kr/run/9000.asp?T=1"
+      }
+    },
+    {
+      "id": "naju-yeongsangang-marathon",
+      "name": "광주전남공동혁신도시 나주영산강마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "전남",
+      "city": "나주시",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "뉴시스 광주전남본부, (사)엠디에스앤씨, 나주마라톤동호회",
+      "official_url": "http://najurun.kr/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://najurun.kr/run/9000.asp?T=1",
+          "checked": "2026-12-10",
+          "fields": [
+            "organizer",
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트 요강(그림)은 제12회(2026-04-05 일 09:00, 나주종합스포츠파크, 하프·10K·5K)만 있음. 2027(제13회) 날짜 미발표. https는 열리지 않아 http 주소 사용",
+      "prev_edition": {
+        "date": "2026-04-05",
+        "url": "http://najurun.kr/run/9000.asp?T=1"
+      }
+    },
+    {
+      "id": "mbc-seomjingang-flower-marathon",
+      "name": "MBC 섬진강꽃길마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "전남",
+      "city": "광양시",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "여수MBC, MBC경남, 광양시체육회, 하동군체육회",
+      "official_url": "http://mbcrun.com/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://mbcrun.com/",
+          "checked": "2026-12-10",
+          "fields": [
+            "organizer",
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트(스크립트 화면)는 제15회(2026-04-12 일 09:00, 광양 다압면 섬진강둔치, 하프·10K·5K) 안내만 있음. 2027(제16회) 날짜 미발표. https는 열리지 않아 http 주소 사용",
+      "prev_edition": {
+        "date": "2026-04-12",
+        "url": "http://mbcrun.com/"
+      }
+    },
+    {
+      "id": "yeosu-eleven-bridge-marathon",
+      "name": "여수 일레븐브리지마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "전남",
+      "city": "여수시",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "일레븐브리지마라톤조직위원회",
+      "official_url": "http://11bridge.com/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://11bridge.com/",
+          "checked": "2026-12-10",
+          "fields": [
+            "organizer",
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트(스크립트 화면)는 2026 대회(2026-11-07 토 09:00, 여수 화양면 조발전망대 광장, 하프·10K) 안내만 있음. 2027 날짜 미발표. https는 열리지 않아 http 주소 사용",
+      "prev_edition": {
+        "date": "2026-11-07",
+        "url": "http://11bridge.com/"
+      }
+    },
+    {
+      "id": "yeosu-1019-peace-marathon",
+      "name": "10.19 평화마라톤",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "전남",
+      "city": "여수시",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "10.19 평화마라톤 조직위원회",
+      "official_url": "http://ys1019.kr/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://ys1019.kr/",
+          "checked": "2026-12-10",
+          "fields": [
+            "organizer",
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트(스크립트 화면)는 제2회(2026-10-17 토 09:00, 여수 진남경기장, 10.19km·5K) 안내만 있음. 2027(제3회) 날짜 미발표. https는 열리지 않아 http 주소 사용",
+      "prev_edition": {
+        "date": "2026-10-17",
+        "url": "http://ys1019.kr/"
+      }
+    },
+    {
+      "id": "jeju-peace-island-international-marathon",
+      "name": "평화의섬 제주국제마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "제주",
+      "city": "제주시",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "제민일보, 제주특별자치도육상연맹",
+      "official_url": "http://jeju-marathon.com/kor/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://jeju-marathon.com/kor/index.php?page_id=9",
+          "checked": "2026-12-10",
+          "fields": [
+            "organizer",
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트 요강은 2026 대회(2026-04-26 일 09:00, 제주대학교 대운동장, 하프·10K·5K)만 있음. 첫 화면 문구의 '4월 27일'은 지난 표기로 보여 요강 날짜를 따름. 2027 날짜 미발표",
+      "prev_edition": {
+        "date": "2026-04-26",
+        "url": "http://jeju-marathon.com/kor/index.php?page_id=9"
+      }
+    },
+    {
+      "id": "beautiful-jeju-international-marathon",
+      "name": "아름다운 제주 국제 마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "제주",
+      "city": "제주시",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "제주의소리, 제주특별자치도육상연맹",
+      "official_url": "https://marathon.jejusori.net/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://marathon.jejusori.net/",
+          "checked": "2026-12-10",
+          "fields": [
+            "organizer",
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트는 제18회(2026-10-25 일 08:10 하프 출발, 구좌생활체육관 운동장, 하프·10K) 안내만 있음. 2027(제19회) 날짜 미발표",
+      "prev_edition": {
+        "date": "2026-10-25",
+        "url": "https://marathon.jejusori.net/"
+      }
+    },
+    {
+      "id": "damyang-metasequoia-marathon",
+      "name": "담양메타세쿼이아 마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "전남",
+      "city": "담양군",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "담양마라톤클럽",
+      "official_url": "http://www.metarun.kr/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://www.metarun.kr/run/9000.asp?T=1",
+          "checked": "2026-12-10",
+          "fields": [
+            "organizer",
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트 요강은 제21회(2026-11-07 토 10:30, 담양추성경기장, 8km·5K)만 있음. 2027(제22회) 날짜 미발표. https는 열리지 않아 http 주소 사용",
+      "prev_edition": {
+        "date": "2026-11-07",
+        "url": "http://www.metarun.kr/run/9000.asp?T=1"
+      }
+    },
+    {
+      "id": "mbn-naju-marathon",
+      "name": "MBN 전국 나주 마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "전남",
+      "city": "나주시",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "나주시, MBN, 매일경제, 나주시체육회",
+      "official_url": "https://najumarathon.com/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://najumarathon.com/",
+          "checked": "2026-12-10",
+          "fields": [
+            "organizer",
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트는 2026 대회(2026-10-11 일, 영산강 강변도로) 안내만 있음. 2027 날짜 미발표",
+      "prev_edition": {
+        "date": "2026-10-11",
+        "url": "https://najumarathon.com/"
+      }
+    },
+    {
+      "id": "gochang-goindol-marathon",
+      "name": "고창고인돌마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "전북",
+      "city": "고창군",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "고창군체육회, 고창육상연맹",
+      "official_url": "http://www.gcrun.com/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://www.gcrun.com/01/",
+          "checked": "2026-12-10",
+          "fields": [
+            "organizer",
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트 요강은 제24회(2026-11-15 일 10:00, 고창공설운동장, 하프·10K·5K)만 있음. 2027(제25회) 날짜 미발표. https는 인증서 오류라 http 주소 사용",
+      "prev_edition": {
+        "date": "2026-11-15",
+        "url": "http://www.gcrun.com/01/"
+      }
+    },
+    {
+      "id": "jeongeup-community-freemarket-run",
+      "name": "정읍 공동체 프리마켓 런",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "전북",
+      "city": "정읍시",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "정읍시공동체협회",
+      "official_url": "http://www.xn--ob0bs4k27c8xc9da633vynbkyur2ft5hckl.kr/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://www.xn--ob0bs4k27c8xc9da633vynbkyur2ft5hckl.kr/run/9000.asp?T=1",
+          "checked": "2026-12-10",
+          "fields": [
+            "organizer",
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트(정읍공동체프리마켓마라톤.kr) 요강은 2026 대회(2026-11-29 일 09:30, 정읍천변 어린이전용축구장, 10K·5K)만 있음. 2027 날짜 미발표. https는 열리지 않아 http 주소 사용",
+      "prev_edition": {
+        "date": "2026-11-29",
+        "url": "http://www.xn--ob0bs4k27c8xc9da633vynbkyur2ft5hckl.kr/run/9000.asp?T=1"
+      }
+    },
+    {
+      "id": "goheung-aerospace-cup-marathon",
+      "name": "고흥우주항공배 마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "전남",
+      "city": "고흥군",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "고흥군체육회",
+      "official_url": "http://www.run1080.com/new/?no=4081&mode=view&page=1&sub=sub05_m01_c01&searchkey=&keyfield=",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://www.run1080.com/new/?no=4081&mode=view&page=1&sub=sub05_m01_c01&searchkey=&keyfield=",
+          "checked": "2026-12-10",
+          "fields": [
+            "prev_edition"
+          ]
+        },
+        {
+          "url": "http://run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=10",
+          "checked": "2026-12-10",
+          "fields": [
+            "organizer"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "전국마라톤협회(run1080.com) 공지에 2026 고흥우주항공배 마라톤대회(2026-10-09) 개최만 있음. 2027 날짜 미발표(12/9 전마협 대회 일정표에 없음). 종목은 대회 홈페이지가 mara1080.com이라 확인 안 함. 주최는 전국마라톤협회 대회일정표의 주최 칸(2026 대회 기준)",
+      "prev_edition": {
+        "date": "2026-10-09",
+        "url": "http://www.run1080.com/new/?no=4081&mode=view&page=1&sub=sub05_m01_c01&searchkey=&keyfield="
+      }
+    },
+    {
+      "id": "namwon-chunhyang-marathon",
+      "name": "남원춘향 전국마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "전북",
+      "city": "남원시",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "남원시체육회",
+      "official_url": "http://www.run1080.com/new/?no=4076&mode=view&page=1&sub=sub05_m01_c01&searchkey=&keyfield=",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://www.run1080.com/new/?no=4076&mode=view&page=1&sub=sub05_m01_c01&searchkey=&keyfield=",
+          "checked": "2026-12-10",
+          "fields": [
+            "prev_edition"
+          ]
+        },
+        {
+          "url": "http://run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=11",
+          "checked": "2026-12-10",
+          "fields": [
+            "organizer"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "전국마라톤협회(run1080.com) 공지에 2026 남원춘향 전국마라톤대회(2026-11-28) 개최만 있음. 2027 날짜 미발표(12/9 전마협 대회 일정표에 없음). 종목은 대회 홈페이지가 mara1080.com이라 확인 안 함. 주최는 전국마라톤협회 대회일정표의 주최 칸(2026 대회 기준)",
+      "prev_edition": {
+        "date": "2026-11-28",
+        "url": "http://www.run1080.com/new/?no=4076&mode=view&page=1&sub=sub05_m01_c01&searchkey=&keyfield="
+      }
+    },
+    {
+      "id": "muan-haean-noeulgil-marathon",
+      "name": "무안 해안 노을길 전국 걷기 및 마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "전남",
+      "city": "무안군",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "무안군체육회",
+      "official_url": "http://www.run1080.com/new/?no=4067&mode=view&page=1&sub=sub05_m01_c01&searchkey=&keyfield=",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://www.run1080.com/new/?no=4067&mode=view&page=1&sub=sub05_m01_c01&searchkey=&keyfield=",
+          "checked": "2026-12-10",
+          "fields": [
+            "prev_edition"
+          ]
+        },
+        {
+          "url": "http://run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=11",
+          "checked": "2026-12-10",
+          "fields": [
+            "organizer"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "전국마라톤협회(run1080.com) 공지에 2026 무안 해안 노을길 전국 걷기 및 마라톤대회(2026-11-01) 개최만 있음. 2027 날짜 미발표(12/9 전마협 대회 일정표에 없음). 종목은 대회 홈페이지가 mara1080.com이라 확인 안 함. 주최는 전국마라톤협회 대회일정표의 주최 칸(2026 대회 기준, 표에는 '무안군체회'로 적혀 글자 빠짐)",
+      "prev_edition": {
+        "date": "2026-11-01",
+        "url": "http://www.run1080.com/new/?no=4067&mode=view&page=1&sub=sub05_m01_c01&searchkey=&keyfield="
+      }
+    }
+  ],
+  "blocked": [
+    {
+      "host": "jjrun.kr",
+      "why": "403"
+    },
+    {
+      "host": "www.gjtongilmarathon.org",
+      "why": "로그인 화면으로 리다이렉트"
+    },
+    {
+      "host": "xn--hc0bug99oo5d8rd9woe13a2rg.kr",
+      "why": "403"
+    }
+  ],
+  "unconfirmed_names": [
+    "제2회 전남대 5·18 캠퍼스 마라톤 (공식 사이트는 2026-04-05 제1회 안내만 있고 다음 대회 안내 없음)",
+    "억새노을 마라톤(선셋런, 광주 서구) (공식 사이트는 2026-10-17 대회만, 다음 대회 안내 없음)",
+    "착한서구 공부방 기부앤런 (광주 서구, 공식 기부앤런.kr은 2026-11-28 대회만, 다음 대회 안내 없음)",
+    "구례 지리산봄길 마라톤 (공식 grrun.kr은 2026-05-02 제1회 안내만, 다음 대회 안내 없음)",
+    "해평마라톤(남원, 상생과평화) (공식 runtoharmony.kr이 스크립트 메뉴라 요강 본문 못 읽음)",
+    "남원 춘향·고흥우주항공배·무안 노을길 주최/종목 (대회 홈페이지가 mara1080.com이라 미확인, 지난 날짜만 전마협 공지로 확인)",
+    "광주평화통일마라톤 (공식 gjtongilmarathon.org 로그인 화면으로 넘어감)",
+    "전국부부가족마라톤(전주) (공식 jjrun.kr 403)",
+    "영암모터피아 F1 전국마라톤 (공식 motorpiarace.co.kr 접속 불가, 군 공고 못 찾음)",
+    "목포 유달산 마라톤 (공식 mokporun.com 접속 불가)",
+    "순천야광레이스 (공식 snrun.kr 접속 불가)",
+    "완주 만경강마라톤 (공식 wjrun.kr 접속 불가)",
+    "RUN 518 도청가는길 (공식 run518.com 접속 불가)",
+    "전주마라톤 (공식 jjrun1.kr이 다른 광고 페이지로 바뀜)",
+    "GIVE RUN IN 나주 (공식 giverun.co.kr에 2026 대회만, 주최·반복 개최 확인 안 됨)",
+    "광산구 양성평등 동행마라톤 (공식 사이트 403)",
+    "광주 남구청장배 마라톤 (공식 안내가 다음 카페뿐)",
+    "제주 김녕 빵빵런 (공식 jejubbangrun.com 도메인 없음)",
+    "나주 금성산 숲길마라톤 (공식 geumsungsan.kr 열림, 금성산 숲길 코스라 트레일 쪽 판단 필요해 넣지 않음)"
+  ]
+}
