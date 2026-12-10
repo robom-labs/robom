@@ -16,7 +16,6 @@ import { NAV_ALL, NAV_GROUPS, NAV_TABS, type NavItem, type NavKey } from "./nav"
 import { NotifyBell } from "./NotifyBell";
 import { OverlayButton, ShortcutHint } from "./OverlayButton";
 import { PreviewBanner } from "./PreviewBanner";
-import { LocateNotice } from "../region/LocateChip";
 import { RegionPill } from "./RegionPill";
 import { ShellOverlays } from "./ShellOverlays";
 
@@ -101,7 +100,6 @@ export function AppShell({ active, children, preview = false, bleed = false }: {
         })}
       </nav>
       <ShellOverlays active={active} />
-      <LocateNotice />
     </div>
   );
 }
