@@ -500,7 +500,7 @@
 .ld-gcard { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 20px 20px 16px; border-radius: 22px; background: #fff; box-shadow: var(--shadow); }
 .ld-gcard h3 { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 17px; letter-spacing: -.03em; }
 .ld-gcard h3 svg { color: var(--coral); }
-.ld-gcard > p { color: var(--sub); font-size: 13.5px; font-weight: 600; line-height: 1.5; }
+.ld-gcard > p { color: var(--sub); font-size: 13.5px; font-weight: 600; line-height: 1.5; text-wrap: balance; }
 .ld-gcard ul { display: grid; gap: 2px; margin-top: auto; }
 .ld-gcard ul a { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; color: var(--navy); font-size: 14.5px; font-weight: 800; overflow-wrap: anywhere; }
 .ld-gcard ul a:hover { color: var(--coral-ink); text-decoration: underline; text-underline-offset: 3px; }

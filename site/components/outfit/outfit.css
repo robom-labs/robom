@@ -1,23 +1,23 @@
-/* §59 옷차림 그림 + 부위별 설명. 카드 폭 560px 미만: 그림(폭 64%, 두 장이면 꽉) 위 · 설명 아래. 이상: 나란히 같은 높이. */
+/* §59 옷차림 그림 + 부위별 설명. 카드 폭 560px 미만: 그림(폭 64%, 두 장이면 꽉) 위 · 설명 아래. 이상: 나란히 같은 높이. 색·글자 크기는 토큰만. */
 .ol { container-type: inline-size; min-width: 0; }
 .ol-in { display: grid; gap: 16px; }
 .ol-pics { display: grid; grid-template-columns: minmax(0, 1fr); justify-self: center; width: min(64%, 300px); }
 .ol-in[data-pics="2"] .ol-pics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: min(100%, 460px); }
-.ol-pic { position: relative; margin: 0; border-radius: 18px; background: linear-gradient(180deg, #fbf4ee, #f6ece4); overflow: hidden; }
+.ol-pic { position: relative; margin: 0; border-radius: 18px; background: linear-gradient(180deg, var(--c-hover), var(--c-sunken)); overflow: hidden; }
 .ol-pic img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.ol-pic i { position: absolute; display: grid; place-items: center; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; background: var(--navy); box-shadow: 0 0 0 2px #fff; color: #fff; font-size: 13px; font-style: normal; font-weight: 900; line-height: 1; }
-.ol-pic figcaption { position: absolute; left: 10px; top: 10px; padding: 4px 10px; border-radius: 99px; background: rgba(29, 48, 71, .86); color: #fff; font-size: 14px; font-weight: 800; }
+.ol-pic i { position: absolute; display: grid; place-items: center; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; background: var(--c-text); box-shadow: 0 0 0 2px var(--c-surface); color: var(--c-surface); font-size: var(--fs-tag); font-style: normal; font-weight: 900; line-height: 1; }
+.ol-pic figcaption { position: absolute; left: 10px; top: 10px; padding: 4px 10px; border-radius: 99px; background: var(--c-inverse); color: var(--c-on-inverse); font-size: var(--fs-sub); font-weight: 800; }
 .ol-side { display: grid; align-content: start; gap: 12px; min-width: 0; }
 .ol-parts { display: grid; margin: 0; padding: 0; list-style: none; }
-.ol-parts li { display: grid; grid-template-columns: 26px 40px minmax(0, 1fr); align-items: center; gap: 10px; min-height: 64px; padding: 8px 0; border-top: 1px solid var(--line-soft); }
+.ol-parts li { display: grid; grid-template-columns: 26px 40px minmax(0, 1fr); align-items: center; gap: 10px; min-height: 64px; padding: 8px 0; border-top: 1px solid var(--c-line); }
 .ol-parts li:first-child { border-top: 0; }
-.ol-parts li > i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--navy); color: #fff; font-size: 13px; font-style: normal; font-weight: 900; }
-.ol-parts li[data-none] > i { background: #c9ced6; }
-.ol-k { color: var(--sub); font-size: 16px; font-weight: 800; white-space: nowrap; }
+.ol-parts li > i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--c-text); color: var(--c-surface); font-size: var(--fs-tag); font-style: normal; font-weight: 900; }
+.ol-parts li[data-none] > i { background: var(--c-text-3); }
+.ol-k { color: var(--c-text-2); font-size: var(--fs-body); font-weight: 800; white-space: nowrap; }
 .ol-v { display: grid; gap: 2px; min-width: 0; }
-.ol-v b { color: var(--navy); font-size: 17px; font-weight: 900; letter-spacing: -.02em; line-height: 1.4; word-break: keep-all; text-wrap: balance; }
-.ol-parts li[data-none] .ol-v b { color: var(--sub); font-weight: 800; }
-.ol-v small { color: var(--sub); font-size: 16px; font-weight: 600; line-height: 1.45; word-break: keep-all; text-wrap: balance; }
+.ol-v b { color: var(--c-text); font-size: calc(var(--fs-body) * 1.0625); font-weight: 900; letter-spacing: -.02em; line-height: 1.4; word-break: keep-all; text-wrap: balance; }
+.ol-parts li[data-none] .ol-v b { color: var(--c-text-2); font-weight: 800; }
+.ol-v small { color: var(--c-text-2); font-size: var(--fs-body); font-weight: 600; line-height: 1.45; word-break: keep-all; text-wrap: balance; }
 
 @container (min-width: 560px) {
   .ol-in { grid-template-columns: minmax(220px, 38%) minmax(0, 1fr); gap: 24px; align-items: stretch; }

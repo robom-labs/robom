@@ -34,7 +34,7 @@ export default function WhatToWearPage() {
               <OutfitLook pics={(["w", "m"] as const).map((who) => ({ pic: step.pics[who], alt: `${who === "w" ? "여자" : "남자"} 러너: ${step.items.join(", ")}` }))} parts={outfitParts(step, null)} dots={false}>
                 <dl className="cx-wear-more">
                   {step.wear.filter(([part]) => part === "바꿔 입기").map(([part, item]) => <div key={part}><dt>{part}</dt><dd>{item}</dd></div>)}
-                  {step.carry.length > 0 && <div><dt>챙길 것</dt><dd>{step.carry.join(" · ")}</dd></div>}
+                  {step.carry.length > 0 && <div><dt>챙길 것</dt><dd><ul>{step.carry.map((item) => <li key={item}>{item}</li>)}</ul></dd></div>}
                 </dl>
               </OutfitLook>
             </li>
