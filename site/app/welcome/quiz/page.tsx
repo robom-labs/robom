@@ -1,4 +1,4 @@
-// /welcome/quiz/ — 가입 ③ 질문 3개. "대회" 목표의 가까운 대회 칩을 위해 다가오는 대회 몇 개만 넘긴다(전체 목록은 싣지 않음).
+// /welcome/quiz/ — 가입 ③ 질문 4개(목표 · 지금 실력 · 주 몇 번 · 요일). "대회" 목표의 가까운 대회 칩을 위해 다가오는 대회 몇 개만 넘긴다(전체 목록은 싣지 않음).
 import { WelcomeFlow } from "@/components/welcome/WelcomeFlow";
 import { welcomeMeta } from "@/components/welcome/meta";
 import { RACE_ROWS, RACES_TODAY, upcomingRaces } from "@/data/races";
