@@ -91,17 +91,33 @@ export async function signInWith(provider: ProviderInfo, next?: string | null): 
   return error ? { ok: false, reason: "error" } : { ok: true };
 }
 
-/** 로그아웃: 이 브라우저(local) 또는 모든 기기(global). 가입 초안은 지우고, 지난번 로그인 방법은 남긴다(R5 §4-4). */
+// S9(대개편 0-B): 같은 컴퓨터를 다음 사람이 쓸 때 앞사람 것이 남지 않게, 로그아웃하면 "사람에 딸린" 저장을 지운다.
+// 지난번 로그인 방법(robom:last-provider, 개인정보 아님)과 통계 동의·날씨 캐시처럼 사람과 상관없는 값은 남긴다.
+const PERSON_KEYS = [
+  "robom:welcome-draft:", "robom:me-goals:", "robom:my-race:", "robom:my-race-distance:", "robom:race-alerts:",
+  "robom:chat-stealth:", "robom:meet-preview-rooms:", "robom:display:", "robom:insights:", "robom:premium-notify:",
+  "robom:train-pick", "robom:region:", "robom:loc:", "robom:settings-hash", "robom:log-url", "robom.outfit.who", "robom.carry.",
+];
+const isPersonKey = (key: string) => key === SESSION_STORAGE_KEY || PERSON_KEYS.some((prefix) => key.startsWith(prefix));
+
+/** 이 브라우저에서 사람에 딸린 저장을 지운다. all = 계정을 지울 때: robom 저장을 모두(지난 로그인 방법·통계 id 포함). */
+export function forgetThisBrowser(all = false) {
+  try {
+    for (const store of [window.localStorage, window.sessionStorage]) {
+      for (let index = store.length - 1; index >= 0; index -= 1) {
+        const key = store.key(index);
+        if (!key) continue;
+        if (all ? key.startsWith("robom") : isPersonKey(key) || key === NEXT_KEY || key === PENDING_PROVIDER_KEY) store.removeItem(key);
+      }
+    }
+  } catch { /* 저장 막힘 */ }
+}
+
+/** 로그아웃: 이 브라우저(local) 또는 모든 기기(global). 사람에 딸린 저장은 지우고, 지난번 로그인 방법은 남긴다(R5 §4-4). */
 export async function signOut(scope: "local" | "global" = "local") {
   const backend = await getAuthBackend();
   try { await backend?.signOut(scope); } catch { /* 서버가 안 받아도 이 브라우저에서는 지운다 */ }
-  try {
-    for (let index = window.localStorage.length - 1; index >= 0; index -= 1) {
-      const key = window.localStorage.key(index);
-      if (key && (key.startsWith("robom:welcome-draft:") || key === SESSION_STORAGE_KEY)) window.localStorage.removeItem(key);
-    }
-    window.sessionStorage.removeItem(NEXT_KEY);
-  } catch { /* 저장 막힘 */ }
+  forgetThisBrowser(false);
   await refresh();
 }
 

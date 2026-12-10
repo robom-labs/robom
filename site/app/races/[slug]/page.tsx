@@ -17,7 +17,7 @@ import { locate, sidoByName } from "@/data/regions";
 import { daysUntil, formatFullDay } from "@/lib/dates";
 import { RACE_DISTANCES, RACE_MONTHS, hasDistance, kmLabel, placePath, placesNearRace } from "@/lib/race-collections";
 import { raceTitle } from "@/lib/race-seo";
-import { breadcrumbList, pageMeta } from "@/lib/seo";
+import { breadcrumbList, jsonLdSafe, pageMeta } from "@/lib/seo";
 import { OG_IMAGE, SITE_ORIGIN, won } from "@/lib/site";
 import "@/components/seo/collections.css";
 import "./race-detail.css";
@@ -187,13 +187,13 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ slu
       </div>
 
       <CtaDock race={live} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData(race)) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdSafe(structuredData(race)) }} />
     </AppShell>
   );
 }
 
 /** 위쪽 안내 줄의 주최 — 주관·운영·후원 부분은 빼고, 주최가 셋 넘으면 앞의 둘과 "외 N곳". */
-function heroOrganizer(raw?: string): string {
+function heroOrganizer(raw?: string | null): string {
   if (!raw) return "주최 공개 전";
   const text = raw.trim();
   const lead = /^(주최·주관|주최|주관·운영|주관)\s+/.exec(text);

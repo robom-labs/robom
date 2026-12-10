@@ -3,7 +3,7 @@
 // 화면(MeetBoard·ChatBoard)은 useLiveMeet() 가 null 이면 지금 미리 보기 그대로, 값이 있으면 서버 자료로 같은 모양을 그린다.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
-  getLiveDb, getMeetEligibility, getMyTempHistory, getMySanction, listMeetPlaces, listMeetups, listMessages, listMyRooms, listRoomMembers, listRooms,
+  getMeetEligibility, getMyTempHistory, getMySanction, listMeetPlaces, listMeetups, listMessages, listMyRooms, listRoomMembers, listRooms,
   getRoomEvents, listRecentMeetups, listUnreadCounts, subscribeRoomMessages, touchRoom, type RecentMeetup, type LiveDb, type LiveMeetPlace, type LiveMeetup, type LiveMember, type LiveMessage, type LiveRoom,
   type MeetEligibility, type MyRoom, type MySanction, type RoomEvent, type TempLine,
 } from "@/lib/live";
@@ -33,16 +33,8 @@ export type LiveMeetState = {
 const Ctx = createContext<LiveMeetState | null>(null);
 export const useLiveMeet = () => useContext(Ctx);
 
-/** 서버 창구가 붙는 빌드인가(진짜 로그인). 확인 중이면 undefined. */
-export function useLiveDb(): LiveDb | null | undefined {
-  const [db, setDb] = useState<LiveDb | null | undefined>(undefined);
-  useEffect(() => {
-    let alive = true;
-    void getLiveDb().then((value) => { if (alive) setDb(value); });
-    return () => { alive = false; };
-  }, []);
-  return db;
-}
+/** 서버 창구가 붙는 빌드인가 — 작은 조각 live-db.ts 에 있다(모든 쪽에 실리는 곳은 그쪽을 부른다). */
+export { useLiveDb } from "./live-db";
 
 export function LiveMeetProvider({ db, user, children }: { db: LiveDb; user: { id: string; nickname: string | null; regionLabel: string | null }; children: ReactNode }) {
   const me = useMemo<LiveMe>(() => {

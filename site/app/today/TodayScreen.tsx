@@ -27,6 +27,7 @@ import {
   type Run, type Sense,
 } from "@/lib/today-model";
 import { useRaceAlerts } from "@/lib/race-prefs";
+import { OutfitLook } from "@/components/outfit/OutfitLook";
 import { OUTFIT_ALWAYS, OUTFIT_CONDITIONS, outfitFor, type Who } from "@/lib/outfit";
 import { useKoreaClock, useToday } from "@/lib/use-today";
 import { useSignupGoals } from "./first-visit";
@@ -336,23 +337,13 @@ function Outfit({ view, best, pick, todayIso, note }: { view: { now: ScoredHour;
               return <button key={item.key} type="button" aria-pressed={item.key === slot.key} onClick={() => setAt(item.key)}><b>{item.name}</b><small>체감 {Math.round(h.feel)}°{words ? ` · ${words}` : ""}</small></button>;
             })}
           </div>
-          <div className="td-fit">
-            <figure className="td-fit-pic">
-              <img src={fit.pic.src} width={fit.pic.size[0]} height={fit.pic.size[1]} alt={`${who === "w" ? "여자" : "남자"} 러너 옷차림: ${fit.items.join(", ")}`} decoding="async" />
-              {fit.pic.dots.map((dot) => <i key={dot.item} aria-hidden="true" style={{ left: `${dot.at[0] * 100}%`, top: `${dot.at[1] * 100}%` }}>{fit.items.indexOf(dot.item) + 1}</i>)}
-              {fit.label && <figcaption>{fit.label}</figcaption>}
-            </figure>
-            <div className="td-fit-side">
-              <h3 className="td-h3">입을 것</h3>
-              <ol className="td-fit-list">
-                {fit.items.map((item, index) => <li key={item}><i aria-hidden="true">{index + 1}</i><b>{item}</b></li>)}
-              </ol>
+          <OutfitLook pics={[{ pic: fit.pic, alt: `${who === "w" ? "여자" : "남자"} 러너 옷차림: ${fit.parts.map((part) => `${part.label} ${part.item}`).join(", ")}` }]} parts={fit.parts} label={fit.label} eager>
               <div className="td-fit-opts">
                 <div className="td-sense" role="group" aria-label="옷 두께">
                   {SENSES.map((item) => <button key={item.key} type="button" aria-pressed={sense === item.key} onClick={() => setSense(item.key)}>{item.label}</button>)}
                 </div>
                 <div className="td-who" role="group" aria-label="그림 속 러너">
-                  {(["w", "m"] as const).map((key) => <button key={key} type="button" aria-pressed={who === key} onClick={() => whoWrite(key)}>{key === "w" ? "여" : "남"}</button>)}
+                  {(["w", "m"] as const).map((key) => <button key={key} type="button" aria-pressed={who === key} onClick={() => whoWrite(key)}>{key === "w" ? "여자 러너" : "남자 러너"}</button>)}
                 </div>
               </div>
               {sits.length > 0 && (
@@ -365,8 +356,7 @@ function Outfit({ view, best, pick, todayIso, note }: { view: { now: ScoredHour;
                   ))}
                 </ul>
               )}
-            </div>
-          </div>
+          </OutfitLook>
           <Carry todayIso={todayIso} items={[...sits.flatMap((item) => item.carry), ...fit.level.carry, ...OUTFIT_ALWAYS.carry]} />
           <p className="td-fit-more"><A href="/guide/what-to-wear/">기온별 옷차림 모두 보기</A></p>
         </>

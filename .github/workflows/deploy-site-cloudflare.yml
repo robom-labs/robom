@@ -1,0 +1,98 @@
+# Cloudflare Pages 배포(H 호스팅 이전 준비, 12/10 대개편 0-C). 피리님 Cloudflare 가입 전에는 아무것도 하지 않고 끝난다.
+# 켜는 법(work/0c/H/옮기는_절차.md): 저장소 비밀 CLOUDFLARE_API_TOKEN(권한: 계정 › Cloudflare Pages › 편집) + 저장소 변수 CLOUDFLARE_ACCOUNT_ID.
+#   - next 에 push → 미리 보기 주소 https://next.robom.pages.dev (로그인 값 없이 굽는 미리 보기 빌드, 검색 제외는 Cloudflare 가 붙임)
+#   - 수동 실행 production → https://robom.pages.dev (운영 공개 값으로 굽기). robom.kr 이 Cloudflare 를 가리키기 전에는 손님이 오지 않는다.
+# 옮긴 뒤에는 deploy-site-pages.yml 의 GitHub Pages 올리기를 이 방식으로 바꾸고, 옛 GitHub Pages 는 1주일 그대로 둔다(되돌리기).
+# 시험은 여기서 돌리지 않는다: next 는 Guardrails(full) 가, main 은 PR 의 Guardrails 가 이미 본다.
+name: Deploy robom site to Cloudflare Pages
+
+on:
+  push:
+    branches: [next]
+    paths:
+      - "site/**"
+      - "ops/registry/apps.yml"
+      - "ops/family/**"
+      - ".github/workflows/deploy-site-cloudflare.yml"
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "preview(next 미리 보기) · production(robom.pages.dev 운영 빌드)"
+        type: choice
+        options: [preview, production]
+        default: preview
+
+permissions:
+  contents: read
+  deployments: write
+
+concurrency:
+  group: deploy-site-cloudflare-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: site
+    env:
+      TARGET: ${{ inputs.target || 'preview' }}
+    steps:
+      - name: Cloudflare 열쇠가 있는지(없으면 조용히 끝)
+        id: ready
+        working-directory: .
+        env:
+          HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+          ACCOUNT: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ "${HAS_TOKEN}" = "true" ] && [ -n "${ACCOUNT}" ]; then echo "go=1" >> "$GITHUB_OUTPUT"; else echo "::notice::Cloudflare 가입·열쇠 전이라 건너뜀(H 준비 문서 참고)"; echo "go=0" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.ready.outputs.go == '1'
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        if: steps.ready.outputs.go == '1'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+        if: steps.ready.outputs.go == '1'
+      - name: 굽기(미리 보기는 로그인 값 없이, 운영은 공개 값 넣고)
+        if: steps.ready.outputs.go == '1'
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ inputs.target == 'production' && vars.ROBOM_LOGIN_OFF != '1' && vars.NEXT_PUBLIC_SUPABASE_URL || '' }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ inputs.target == 'production' && vars.ROBOM_LOGIN_OFF != '1' && vars.NEXT_PUBLIC_SUPABASE_ANON_KEY || '' }}
+          NEXT_PUBLIC_NAVER_MAP_KEY_ID: ${{ vars.NEXT_PUBLIC_NAVER_MAP_KEY_ID }}
+          NEXT_PUBLIC_AUTH_NAVER: ${{ inputs.target == 'production' && vars.NEXT_PUBLIC_AUTH_NAVER || '0' }}
+          NEXT_PUBLIC_GARMIN_CLIENT_ID: ${{ inputs.target == 'production' && vars.NEXT_PUBLIC_GARMIN_CLIENT_ID || '' }}
+          STATIC_TARGET: cloudflare
+        run: NEXT_PUBLIC_BUILD_SHA=${GITHUB_SHA} npm run build && GITHUB_SHA=${GITHUB_SHA} node scripts/prerender-static.mjs
+      - name: 기상청 예보 받기(열쇠는 이 단계에만)
+        if: steps.ready.outputs.go == '1'
+        continue-on-error: ${{ env.TARGET != 'production' }}
+        env:
+          DATA_GO_KR_SERVICE_KEY: ${{ secrets.DATA_GO_KR_SERVICE_KEY }}
+          KMA_OUT_DIR: dist/static/weather-data/kma
+        run: node --experimental-strip-types scripts/kma-forecast.mjs
+      - name: 배포물 검사(비밀 글자·파일 수 한도)
+        if: steps.ready.outputs.go == '1'
+        env:
+          DATA_GO_KR_SERVICE_KEY: ${{ secrets.DATA_GO_KR_SERVICE_KEY }}
+          ROBOM_LOGIN_OFF: ${{ env.TARGET == 'production' && vars.ROBOM_LOGIN_OFF || '1' }}
+        run: |
+          node scripts/check-dist-secrets.mjs dist/static
+          count="$(find dist/static -type f | wc -l | tr -d ' ')"
+          echo "파일 ${count}개 (Cloudflare Pages 무료 한도 20,000)"
+          test "${count}" -lt 19000 || { echo "::error::파일이 ${count}개 — 무료 한도 20,000 에 가까움"; exit 1; }
+          big="$(find dist/static -type f -size +24M)"
+          test -z "${big}" || { echo "::error::25MiB 넘는 파일: ${big}"; exit 1; }
+      - name: Cloudflare Pages 에 올리기
+        if: steps.ready.outputs.go == '1'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          branch="next"
+          if [ "${TARGET}" = "production" ]; then branch="main"; fi
+          npx wrangler pages deploy dist/static --project-name=robom --branch="${branch}" --commit-hash="${GITHUB_SHA}" --commit-dirty=true

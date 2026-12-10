@@ -6,7 +6,8 @@
 // 실내 트랙은 코스 선이 없어 ①을 건너뛴다. AI로 만든 사진·지어낸 그림은 넣지 않는다.
 import koreaMap from "./korea-map.json";
 import { placeInfo } from "./place-info";
-import { placePhotos, type Place, type PlacePhoto } from "./places";
+import type { Place } from "./places";
+import { placePhotos, type PlacePhoto } from "./place-photos";
 import { courseText, placeCourse, type PlaceCourse } from "./places-courses";
 
 export type PlaceSlide =

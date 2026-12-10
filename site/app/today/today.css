@@ -184,30 +184,19 @@
 .td-wear .ui-card-title { font-size: 22px; }
 .td-seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding: 4px; border-radius: 14px; background: #f6efe9; }
 .td-seg button { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 52px; padding: 4px 6px; border-radius: 11px; color: var(--sub); cursor: pointer; line-height: 1.25; text-align: center; }
-.td-seg button b { font-size: 14px; font-weight: 900; }
-.td-seg button small { font-size: 12px; font-weight: 700; word-break: keep-all; }
+.td-seg button b { font-size: 16px; font-weight: 900; }
+.td-seg button small { font-size: 14px; font-weight: 700; word-break: keep-all; }
 .td-seg button[aria-pressed="true"] { background: #fff; color: var(--navy); box-shadow: inset 0 0 0 2px var(--navy); }
-.td-fit { display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); gap: 20px; align-items: start; margin-top: 16px; }
-.td-fit-pic { position: relative; margin: 0; border-radius: 20px; background: linear-gradient(180deg, #eef2f8, #f7f3ee); overflow: hidden; }
-.td-fit-pic img { display: block; width: 100%; height: auto; }
-.td-fit-pic i { position: absolute; display: grid; place-items: center; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; background: var(--navy); box-shadow: 0 0 0 2px #fff; color: #fff; font-size: 13px; font-style: normal; font-weight: 900; line-height: 1; }
-.td-fit-pic figcaption { position: absolute; left: 10px; top: 10px; padding: 4px 10px; border-radius: 99px; background: rgba(29, 48, 71, .86); color: #fff; font-size: 13px; font-weight: 800; }
-.td-fit-side { display: grid; gap: 14px; align-content: start; min-width: 0; }
-.td-fit-list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
-.td-fit-list li { display: flex; align-items: center; gap: 10px; min-height: 40px; border-bottom: 1px solid var(--line-soft); }
-.td-fit-list li:last-child { border-bottom: 0; }
-.td-fit-list i { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--navy); color: #fff; font-size: 13px; font-style: normal; font-weight: 900; }
-.td-fit-list b { font-size: 17px; font-weight: 900; letter-spacing: -.02em; word-break: keep-all; }
 .td-fit-opts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .td-sense { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; flex: 1 1 220px; padding: 4px; border-radius: 14px; background: #f6efe9; }
-.td-sense button { min-height: 44px; border-radius: 11px; color: var(--sub); font-size: 14px; font-weight: 900; cursor: pointer; }
+.td-sense button { min-height: 48px; border-radius: 11px; color: var(--sub); font-size: 16px; font-weight: 900; cursor: pointer; }
 .td-sense button[aria-pressed="true"] { background: #fff; color: var(--navy); box-shadow: 0 1px 2px rgba(29, 48, 71, .08), 0 2px 8px rgba(29, 48, 71, .06); }
-.td-who { display: inline-flex; gap: 4px; padding: 4px; border-radius: 14px; background: #f6efe9; }
-.td-who button { min-width: 48px; min-height: 44px; border: 0; border-radius: 11px; background: transparent; color: var(--sub); font-size: 14px; font-weight: 900; cursor: pointer; }
+.td-who { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); flex: 1 1 220px; gap: 4px; padding: 4px; border-radius: 14px; background: #f6efe9; }
+.td-who button { min-width: 48px; min-height: 48px; border: 0; border-radius: 11px; background: transparent; color: var(--sub); font-size: 16px; font-weight: 900; cursor: pointer; }
 .td-who button[aria-pressed="true"] { background: #fff; color: var(--navy); box-shadow: inset 0 0 0 1.5px var(--navy); }
 .td-sits { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.td-sits li { display: grid; gap: 2px; padding: 12px 14px; border-radius: 16px; background: #f6f2ec; font-size: 14.5px; font-weight: 700; line-height: 1.5; word-break: keep-all; }
-.td-sits b { font-size: 14px; font-weight: 900; color: var(--navy); }
+.td-sits li { display: grid; gap: 2px; padding: 12px 14px; border-radius: 16px; background: #f6f2ec; font-size: 16px; font-weight: 700; line-height: 1.5; word-break: keep-all; }
+.td-sits b { font-size: 16px; font-weight: 900; color: var(--navy); }
 .td-sits li[data-kind="rain"], .td-sits li[data-kind="rain_heavy"], .td-sits li[data-kind="snow_ice"] { background: #eaf1ff; }
 .td-sits li[data-kind="rain"] b, .td-sits li[data-kind="rain_heavy"] b, .td-sits li[data-kind="snow_ice"] b { color: #1f4fb8; }
 .td-sits li[data-kind="night"] { background: #f0eefb; }
@@ -223,14 +212,16 @@
 .td-carry label { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 52px; padding: 6px 12px; cursor: pointer; }
 .td-carry input[type="checkbox"] { flex: none; width: 20px; height: 20px; accent-color: var(--navy); }
 .td-carry label span { display: grid; min-width: 0; line-height: 1.35; }
-.td-carry label b { font-size: 15px; font-weight: 800; word-break: keep-all; }
-.td-carry label small { color: var(--sub); font-size: 12.5px; font-weight: 700; word-break: keep-all; }
+.td-carry label b { font-size: 16px; font-weight: 800; word-break: keep-all; }
+.td-carry label small { color: var(--sub); font-size: 14px; font-weight: 700; word-break: keep-all; }
 .td-carry input:checked + span b { color: var(--sub); text-decoration: line-through; }
-.td-carry-x { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: 4px; border-radius: 10px; color: var(--sub); font-size: 20px; font-weight: 700; cursor: pointer; }
+.td-carry-x { flex: none; display: grid; place-items: center; width: 48px; height: 48px; margin-right: 4px; border-radius: 10px; color: var(--sub); font-size: 20px; font-weight: 700; cursor: pointer; }
 .td-carry-x:hover { background: var(--hover); color: var(--navy); }
 .td-carry-add { display: flex; gap: 8px; margin-top: 10px; }
-.td-carry-add input { flex: 1; min-width: 0; height: 48px; padding: 0 14px; border-radius: 14px; border: 1.5px solid var(--line-2); background: #fff; font-size: 15px; }
-.td-fit-more { margin: 12px 0 0; font-size: 13.5px; font-weight: 800; }
+.td-carry-add input { flex: 1; min-width: 0; height: 48px; padding: 0 14px; border-radius: 14px; border: 1.5px solid var(--line-2); background: #fff; font-size: 16px; }
+.td-fit-more { margin: 12px 0 0; font-size: 16px; font-weight: 800; }
+.td-fit-more a { display: inline-flex; align-items: center; min-height: 48px; }
+.td-wear .ol { margin-top: 16px; }
 
 /* 날씨 자세히 보기(전체 폭, §57) */
 .td-wx { margin-bottom: 20px; }
@@ -328,8 +319,6 @@
   .td-main { gap: 14px; margin-bottom: 14px; }
   .td-side { display: flex; gap: 14px; }
   .td-seg { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .td-fit { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-  .td-fit-pic { max-width: 320px; width: 100%; justify-self: center; }
   .td-carry ul { grid-template-columns: minmax(0, 1fr); }
   .td-wx { margin-bottom: 14px; }
   .td-r-hd .td-days { width: 100%; }

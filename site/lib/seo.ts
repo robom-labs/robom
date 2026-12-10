@@ -28,7 +28,18 @@ export function breadcrumbList(items: readonly { name: string; path: string }[])
   };
 }
 
-/** <script type="application/ld+json"> 에 넣을 글(</script> 가 끼지 않게 < 를 바꾼다). */
+/** <script type="application/ld+json"> 에 넣을 글. 자료(대회 이름 등)에 `</script>`·`<!--` 가 섞여 와도 스크립트 밖으로 못 나가게
+ *  < > & 와 줄 나눔 문자(U+2028·2029)를 유니코드 이스케이프(예: \u003c)로 바꾼다(JSON 뜻은 그대로). 어떤 객체든 받는다(S3). */
+export function jsonLdSafe(value: unknown) {
+  return JSON.stringify(value)
+    .replace(/</g, "\\u003c")
+    .replace(/>/g, "\\u003e")
+    .replace(/&/g, "\\u0026")
+    .replace(/\u2028/g, "\\u2028")
+    .replace(/\u2029/g, "\\u2029");
+}
+
+/** 쪽 하나의 @graph 묶음 글(jsonLdSafe 로 막음). */
 export function jsonLdText(graph: readonly object[]) {
-  return JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c");
+  return jsonLdSafe({ "@context": "https://schema.org", "@graph": graph });
 }

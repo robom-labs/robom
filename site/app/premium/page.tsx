@@ -7,7 +7,6 @@ import { BreadcrumbLd } from "@/components/seo/JsonLd";
 import type { Metadata } from "next";
 import { IconCheck, IconChevronRight, IconHelp, IconMail, IconPhone, IconPremium, IconRefund } from "@/components/icons";
 import { AppShell, NoticeButton, OverlayButton } from "@/components/shell";
-import { OfflineBand } from "@/components/states/States";
 import { A, Accordion, Card, CardTitle, PageHeader, SectionTitle, buttonClass } from "@/components/ui";
 import { pageMeta } from "@/lib/seo";
 import { PREMIUM_EVENT_CHIP, PREMIUM_NAME, PREMIUM_PERK_LINE, PREMIUM_PLANS, PREMIUM_STATUS, REFUND_PROMISE, SUPPORT_EMAIL, TASTE_LIMIT, TASTE_ROWS, mailto, tasteTryLabel, won, type PremiumPlan } from "@/lib/site";
@@ -73,7 +72,6 @@ function PriceCard({ item, lead }: { item: PremiumPlan; lead?: boolean }) {
 export default function PremiumPage() {
   return (
     <AppShell active="premium">
-      <OfflineBand />
       <PageHeader
         title={PREMIUM_NAME}
         meta={<>{PREMIUM_STATUS}<span aria-hidden="true"> · </span>지금은 결제 없음</>}

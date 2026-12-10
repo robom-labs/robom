@@ -1,5 +1,5 @@
 // 로봄 서버 자료 함수(모임·톡방·정모·온도·방장·신고·이의 신청·가입 상태·내 목표).
-// 서버 함수는 migration 두 개가 만든다: 20261207090000_v24_web_signup.sql · 20261207100000_v24_meet_safety.sql.
+// 서버 함수는 저장소 supabase/migrations 가 만든다(v24_* · 대개편 13의 ov13_*).
 // 쓰기는 모두 RPC(서버가 19세·3명·한도·가림·제재를 다시 확인). 직접 쓰는 표는 신고(chat_reports)·차단(blocks)뿐.
 // 함수마다 { ok, data } 또는 { ok:false, error:{ code, text } } — text 는 화면에 그대로 쓰는 명사형 한 줄.
 import type { DbResult, Filter, LiveDb } from "./db";
@@ -60,6 +60,34 @@ export const LIVE_RPC = {
   nicknameCheck: "nickname_check",
   changeNickname: "change_nickname",
   nicknameStatus: "get_nickname_status",
+  // ── 대개편 13(서버) — 함수는 서버에 있음, 화면 함수는 각 화면 묶음이 만든다. 쓰는 법: work/13/API.md ──
+  // ov13_profiles_privacy
+  setProfilePrivacy: "set_profile_privacy",
+  // ov13_plan_guard · ov13_plan_sessions (플랜·일정은 직접 쓰기 막힘, 이 함수로만)
+  savePlan: "save_plan",
+  setPlanStatus: "set_plan_status",
+  putPlanSessions: "put_plan_sessions",
+  markSession: "mark_session",
+  // ov13_activities_log (원본 파일·좌표는 서버에 안 보냄, 요약 숫자만)
+  logRun: "log_run",
+  updateRun: "update_run",
+  deleteRun: "delete_run",
+  // ov13_my_races
+  saveMyRace: "save_my_race",
+  removeMyRace: "remove_my_race",
+  // ov13_feed
+  createFeedPost: "create_feed_post",
+  listFeed: "list_feed",
+  cheerPost: "cheer_post",
+  addFeedComment: "add_feed_comment",
+  listFeedComments: "list_feed_comments",
+  deleteFeedPost: "delete_feed_post",
+  deleteFeedComment: "delete_feed_comment",
+  // ov13_week_streak
+  setWeeklyGoal: "set_weekly_goal",
+  weekStreak: "get_week_streak",
+  // ov13_safety_realtime (방 채널 이름: "room:<방 id>", private 채널로 구독)
+  unreadByRoom: "count_my_unread_by_room",
 } as const;
 
 export const LIVE_TABLE = {
@@ -76,6 +104,11 @@ export const LIVE_TABLE = {
   appeals: "appeals",
   blocks: "blocks",
   praises: "meetup_praises",
+  // 대개편 13 — 읽기만(본인 줄만 보임). 쓰기는 위 LIVE_RPC 로.
+  plans: "plans",
+  planSessions: "plan_sessions",
+  activities: "activities",
+  myRaces: "my_races",
 } as const;
 
 /** 앱 0.23.8 부터 있던 "소통 이용 규칙" 동의(톡 보내기 트리거가 본다). 웹은 방 규칙 3줄 동의 때 같이 남긴다. */

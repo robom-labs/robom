@@ -7,10 +7,10 @@
 // - 화면 아래 작은 글(자료 기준일·후기 준비 중·출처·빠진 곳 알려 주기)은 두지 않는다 → 설정 맨 아래 "자료 안내"(NIGHT_UPGRADE 자료 안내 모음).
 //   지도·사진 저작권 표시만 그 자리에 작게(네이버 지도 바닥 · 코스 선 출처 · 사진 아래 한 줄).
 // 지도는 네이버 지도 JS v3(WebMap, 눈에 띄는 핀 bold · 내 위치 점 me). 열쇠가 없거나 못 불러오면 그린 지도(SVG)로 대신한다.
+import { useUnits } from "@/lib/prefs/display";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { IconArrowRight, IconClose, IconPin, IconPlaces, IconRoute, IconSearch } from "@/components/icons";
 import { OverlayButton } from "@/components/shell";
-import { OfflineBand } from "@/components/states/States";
 import { A, Button, EmptyState, FilterChip } from "@/components/ui";
 import { KOREA_MAP_CREDIT } from "@/components/KoreaMap";
 import { WebMap, type MapFrame, type MapLine, type MapPin, type MapViewState } from "@/components/WebMap";
@@ -24,7 +24,7 @@ import { useLocation, useRegion } from "@/lib/region-store";
 import { useToday } from "@/lib/use-today";
 import { KIND_COLOR, KIND_FILTERS, KIND_GLYPH, KindIcon, KindLabel, kindFilter, kindIconOf, type KindFilterId } from "./kinds";
 import { naverRouteUrl } from "./naver-route";
-import { kmText, placeArea, PlaceDetail } from "./PlacePanel";
+import { placeArea, PlaceDetail } from "./PlacePanel";
 import { PlaceThumb } from "./PlacePhotos";
 import { locateHere, useHere } from "./use-here";
 import { useRegionChosen } from "./use-region-chosen";
@@ -93,6 +93,7 @@ function grow(bounds: MapBounds, k: number): MapBounds {
 }
 
 export function PlacesBrowser() {
+  const units = useUnits();
   const region = useRegion();
   const located = useLocation().status === "on";
   // 직접 고른 동네나 찾은 현재 위치가 있으면 그 동네에서, 아니면 전국에서 시작한다.
@@ -397,7 +398,6 @@ export function PlacesBrowser() {
 
   return (
     <div className="pl" data-scope={korea ? "korea" : "region"} data-open={open || undefined} data-big={bigCourse ? "" : undefined} data-mode={mode.type}>
-      <OfflineBand />
       <header className="pl-band">
         <div className="pl-head">
           <h1 id="page-title">러닝 코스</h1>
@@ -469,7 +469,7 @@ export function PlacesBrowser() {
                           <span className="pl-card-len">{placeLengthText(place)}</span>
                           <span className="pl-card-say">{placeSummary(place)}</span>
                         </span>
-                        {showKm && <span className="pl-km"><b className="num">{kmText(km)}</b>km</span>}
+                        {showKm && <span className="pl-km"><b className="num">{units.km(km).value}</b>{units.km(km).unit}</span>}
                       </button>
                       {on && !wide && <PlaceDetail place={place} km={showKm ? km : null} onClose={() => setSelectedId(null)} variant="inline" />}
                     </li>
@@ -505,7 +505,7 @@ export function PlacesBrowser() {
                 <PlaceThumb place={peek.place} />
                 <span className="pl-card-main">
                   <b className="pl-card-name">{peek.place.name}</b>
-                  <span className="pl-card-meta"><KindLabel kind={peek.place.kind} /><span>{peek.place.city}</span>{showKm && <span><b className="num">{kmText(peek.km)}</b>km</span>}</span>
+                  <span className="pl-card-meta"><KindLabel kind={peek.place.kind} /><span>{peek.place.city}</span>{showKm && <span><b className="num">{units.km(peek.km).value}</b>{units.km(peek.km).unit}</span>}</span>
                   <span className="pl-card-len">{placeLengthText(peek.place)}</span>
                 </span>
                 <button type="button" className="pl-peek-close" onClick={() => { setPeekId(null); setSelectedId(null); }} aria-label="고른 코스 닫기"><IconClose size={18} /></button>

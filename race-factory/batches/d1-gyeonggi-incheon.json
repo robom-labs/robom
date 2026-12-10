@@ -1,0 +1,828 @@
+{
+  "batch": "d1-gyeonggi-incheon",
+  "races": [
+    {
+      "id": "nanum-race-in-yongin",
+      "name": "2027 나눔 레이스 인 용인",
+      "year": 2027,
+      "date": "2027-04-18",
+      "start_time": "08:00",
+      "sido": "경기",
+      "city": "용인시",
+      "venue": "세리박 위드 용인 앞 도로",
+      "type": "로드",
+      "distances": [
+        "15K",
+        "10K",
+        "5K"
+      ],
+      "registration": {
+        "open": "2026-11-27T00:00:00+09:00",
+        "close": "2026-12-15T23:59:00+09:00"
+      },
+      "fee": {
+        "15K": 60000,
+        "10K": 50000,
+        "5K": 45000
+      },
+      "capacity": null,
+      "organizer": "민주평화통일자문회의 경기 용인특례시협회, (사)한국장애인문화협회 용인시지부 (주관: ㈜제로빅엔터테인먼트, (사)대한직장인육상협회)",
+      "official_url": "https://nanumrun.or.kr/main.php",
+      "registration_url": "https://nanumrun.or.kr/sub/apply_form_list.php",
+      "sources": [
+        {
+          "url": "https://nanumrun.or.kr/sub02/sub01_01.php",
+          "checked": "2026-12-10",
+          "fields": [
+            "name",
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "fee",
+            "registration.open",
+            "registration.close",
+            "organizer"
+          ]
+        },
+        {
+          "url": "https://nanumrun.or.kr/main.php",
+          "checked": "2026-12-10",
+          "fields": [
+            "date",
+            "distances",
+            "registration_url"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "접수 시각 미표기, 선착순 마감(정원 미표기). 접수 화면은 로그인 필요. 출발지는 15K·10K 코스 설명의 '세리박 위드 용인 앞 도로'. 2026 대회(11월) 날짜는 공식 공지에 글자로 없음",
+      "prev_edition": null,
+      "course_url": "https://nanumrun.or.kr/sub02/sub02_02.php",
+      "course_notes": {
+        "15K": "주최 측 코스 그림 안내만 있고 지도 선은 아직 정해지지 않음",
+        "10K": "주최 측 코스 그림 안내만 있고 지도 선은 아직 정해지지 않음",
+        "5K": "주최 측 코스 그림 안내만 있고 지도 선은 아직 정해지지 않음"
+      }
+    },
+    {
+      "id": "incheon-k-marathon",
+      "name": "2027 인천 K-마라톤대회",
+      "year": 2027,
+      "date": "2027-04-11",
+      "start_time": "08:00",
+      "sido": "인천",
+      "city": "서구",
+      "venue": "인천아시아드주경기장",
+      "type": "로드",
+      "distances": [
+        "풀",
+        "10K",
+        "5K"
+      ],
+      "registration": {
+        "open": "2026-10-22T00:00:00+09:00",
+        "close": "2026-11-12T23:59:00+09:00"
+      },
+      "fee": {
+        "풀": 80000,
+        "10K": 60000,
+        "5K": 40000
+      },
+      "capacity": null,
+      "organizer": "인천 K-마라톤 조직위원회",
+      "official_url": "https://k-player.or.kr/incheon2027",
+      "registration_url": "https://k-player.or.kr/incheon2027/apply",
+      "sources": [
+        {
+          "url": "https://k-player.or.kr/incheon2027/about",
+          "checked": "2026-12-10",
+          "fields": [
+            "name",
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "registration.open",
+            "registration.close",
+            "organizer"
+          ]
+        },
+        {
+          "url": "https://k-player.or.kr/incheon2027/apply",
+          "checked": "2026-12-10",
+          "fields": [
+            "fee",
+            "registration_url",
+            "start_time"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "출발·도착 '인천아시아드주경기장(예정)', 집결지·코스 변경 가능 표기. 정규 접수(10/22~11/12, 시각 미표기) 끝나고 지금 추가 접수 중. 정원 미표기. 하프 없음. 2027 첫 대회",
+      "prev_edition": null,
+      "course_notes": {
+        "풀": "코스 안내 준비 중으로 지도 발표 전, 청라하늘대교 경유로만 안내",
+        "10K": "주최 측 코스 지도 발표 전, 출발·도착은 인천아시아드주경기장(예정)",
+        "5K": "주최 측 코스 지도 발표 전, 출발·도착은 인천아시아드주경기장(예정)"
+      }
+    },
+    {
+      "id": "incheon-mayor-cup-health-run",
+      "name": "인천광역시장기 건강달리기 대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "인천",
+      "city": "남동구",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "인천광역시육상연맹, 이상커뮤니케이션즈",
+      "official_url": "http://healthyrun.co.kr/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://healthyrun.co.kr/",
+          "checked": "2026-12-10",
+          "fields": [
+            "name",
+            "organizer",
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트에 2026 제22회(6/14, 인천대공원 문화마당, 10K 단일, 700명)만 있음. 2027 일정 발표 전",
+      "prev_edition": {
+        "date": "2026-06-14",
+        "url": "http://healthyrun.co.kr/"
+      }
+    },
+    {
+      "id": "jeongseojin-arabaetgil-marathon",
+      "name": "정서진아라뱃길 전국마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "인천",
+      "city": "서구",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "(사)인천마라톤조직위원회",
+      "official_url": "http://www.jeongseojin.co.kr/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://www.jeongseojin.co.kr/",
+          "checked": "2026-12-10",
+          "fields": [
+            "name",
+            "organizer",
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트에 2026 제14회(10/25, 경인아라뱃길여객터미널 아라타워, 하프·10K·5K)만 있음. 2027 일정 발표 전",
+      "prev_edition": {
+        "date": "2026-10-25",
+        "url": "http://www.jeongseojin.co.kr/"
+      }
+    },
+    {
+      "id": "yeonsu-mayor-cup-songdo-walk-run",
+      "name": "연수구청장배 송도 WALK & RUN",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "인천",
+      "city": "연수구",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "연수구 (주관: 연수구걷기협회)",
+      "official_url": "http://walknrun.kr/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://walknrun.kr/",
+          "checked": "2026-12-10",
+          "fields": [
+            "name",
+            "organizer",
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트에 2026 대회(11/15 08:00, 송도 달빛공원, RUN 하프·10K·5K와 걷기)만 있음. 2027 일정 발표 전",
+      "prev_edition": {
+        "date": "2026-11-15",
+        "url": "http://walknrun.kr/"
+      }
+    },
+    {
+      "id": "dmz-peace-marathon-paju",
+      "name": "DMZ 평화마라톤",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "경기",
+      "city": "파주시",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "뉴스토마토, K-평화연구원, 파주시",
+      "official_url": "https://dmzmarathon.newstomato.com/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://dmzmarathon.newstomato.com/info/outline.aspx",
+          "checked": "2026-12-10",
+          "fields": [
+            "name",
+            "organizer",
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트에 2026 대회(4/19 09:30, 임진각 평화누리 공연장, 하프·10K·5K, 5,000명)만 있음. 2027 일정 발표 전. 주최는 로고 그림의 대체 글로 읽음. 손기정평화마라톤·DMZ OPEN과 다른 대회",
+      "prev_edition": {
+        "date": "2026-04-19",
+        "url": "https://dmzmarathon.newstomato.com/info/outline.aspx"
+      }
+    },
+    {
+      "id": "seongnam-ymca-marathon",
+      "name": "성남YMCA 마라톤",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "경기",
+      "city": "성남시",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "성남YMCA (주관: 성남YMCA 체육사업위원회, 대한트레일런협회)",
+      "official_url": "https://runpass.kr/races/seongnam-ymca/2026",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://runpass.kr/races/seongnam-ymca/2026",
+          "checked": "2026-12-10",
+          "fields": [
+            "name",
+            "organizer",
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "주최사 요강을 올린 접수 페이지에 2026 제2회(10/31, 물빛정원 오리공원 탄천변, 10K·5K)만 있음. 2027 일정 발표 전",
+      "prev_edition": {
+        "date": "2026-10-31",
+        "url": "https://runpass.kr/races/seongnam-ymca/2026"
+      }
+    },
+    {
+      "id": "gwangmyeong-mayor-cup-health-run",
+      "name": "광명시장배 건강달리기대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "경기",
+      "city": "광명시",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "광명시체육회, 광명시육상연맹",
+      "official_url": "http://gmaf.kr/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://gmaf.kr/29",
+          "checked": "2026-12-10",
+          "fields": [
+            "name",
+            "organizer",
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "광명시육상연맹 대회요강에 2026 제14회(10/4 09:00, 안양천 광명찬빛광장, 10K·5K, 700명)만 있음. 2027 일정 발표 전. 4월 연맹회장배 건강달리기는 따로 있음(안내가 그림뿐이라 넣지 않음)",
+      "prev_edition": {
+        "date": "2026-10-04",
+        "url": "http://gmaf.kr/29"
+      }
+    },
+    {
+      "id": "culture-run-yeongjong",
+      "name": "문화마라톤 컬처런",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "인천",
+      "city": "영종구",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "기호일보, (주)로드스포츠",
+      "official_url": "https://culturerun.net/index.php",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://culturerun.net/index.php",
+          "checked": "2026-12-10",
+          "fields": [
+            "name",
+            "organizer",
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트에 2026 대회(6/13 08:30, 영종도 씨사이드파크 하늘구름광장, 하프·10K·5K, 5,000명)만 있음. 2025 대회 사진도 있어 해마다 열림. 2027 일정 발표 전. 주최는 사이트 하단의 기호일보·로드스포츠 표기로 적음",
+      "prev_edition": {
+        "date": "2026-06-13",
+        "url": "https://culturerun.net/index.php"
+      }
+    },
+    {
+      "id": "ansan-sports-council-cup-run-marathon",
+      "name": "체육회장배 안산 RUN 마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "경기",
+      "city": "안산시",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "안산시육상연맹",
+      "official_url": "http://aaaf.koreashout.com/bbs/board.php?bo_table=cp_list",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://aaaf.koreashout.com/bbs/board.php?bo_table=cp_list&wr_id=60",
+          "checked": "2026-12-10",
+          "fields": [
+            "name",
+            "organizer",
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "안산시육상연맹 참가신청 게시판에 2026 대회(11/8, 안산호수공원 중앙무대 일대)만 있음. 2027 일정 발표 전. 9월 대부도 안산마라톤과 다른 대회. 주최 표기는 요강 PDF에만 있어 게시한 연맹만 적음",
+      "prev_edition": {
+        "date": "2026-11-08",
+        "url": "http://aaaf.koreashout.com/bbs/board.php?bo_table=cp_list&wr_id=60"
+      }
+    },
+    {
+      "id": "seongnam-marathon-ktra",
+      "name": "성남마라톤",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "경기",
+      "city": "성남시",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "(사)대한트레일런협회",
+      "official_url": "https://ktra.kr/33",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://ktra.kr/33",
+          "checked": "2026-12-10",
+          "fields": [
+            "name",
+            "prev_edition"
+          ]
+        },
+        {
+          "url": "https://ktra.kr/28",
+          "checked": "2026-12-10",
+          "fields": [
+            "organizer",
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "협회 대회안내에 '6월13일(토) 7시부터 그룹별 출발'만 있고, 공지(2026-06-15 '2026 성남마라톤 수상자')로 2026년 대회임을 확인. 2027 일정 발표 전. 성남 트레일 레이스(SNTR)와 다른 로드 대회",
+      "prev_edition": {
+        "date": "2026-06-13",
+        "url": "https://ktra.kr/28"
+      }
+    },
+    {
+      "id": "gyeonggi-suwon-international-half-marathon",
+      "name": "2027 경기수원국제하프마라톤대회",
+      "year": 2027,
+      "date": "2027-02-28",
+      "start_time": "07:30",
+      "sido": "경기",
+      "city": "수원시",
+      "venue": "수원종합운동장",
+      "type": "로드",
+      "distances": [
+        "하프",
+        "10K",
+        "5K"
+      ],
+      "registration": {
+        "open": "2026-11-20T10:00:00+09:00",
+        "close": null
+      },
+      "fee": {
+        "하프": 60000,
+        "10K": 60000,
+        "5K": 50000
+      },
+      "capacity": 10000,
+      "organizer": "경기신문 (주관: 경기도육상연맹, 수원시육상연맹)",
+      "official_url": "https://ggimarathon.com/ggimarathon/",
+      "registration_url": "https://ggimarathon.com/ggimarathon/text/join",
+      "sources": [
+        {
+          "url": "https://ggimarathon.com/ggimarathon/",
+          "checked": "2026-12-10",
+          "fields": [
+            "name",
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "fee",
+            "capacity",
+            "registration.open",
+            "organizer"
+          ]
+        },
+        {
+          "url": "https://ggimarathon.com/ggimarathon/join/s",
+          "checked": "2026-12-10",
+          "fields": [
+            "organizer"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "접수는 2026-11-20 10:00부터 선착순(마감일 미표기). 하프 07:30·10K 07:40·5K 07:50 출발. 사이트가 쿠키를 받아야 열림(쿠키 저장하면 정상). 2026 대회 날짜는 공식 페이지에서 못 찾음",
+      "prev_edition": null,
+      "course_notes": {
+        "하프": "코스 안내 준비 중, 수원종합운동장~푸른지대삼거리 반환으로만 안내",
+        "10K": "코스 안내 준비 중, 수원종합운동장~안죽골삼거리 반환으로만 안내",
+        "5K": "코스 안내 준비 중, 수원종합운동장~대평초교사거리 반환으로만 안내"
+      }
+    },
+    {
+      "id": "gyeonggi-marathon-kyeonggi-ilbo",
+      "name": "경기마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "경기",
+      "city": "수원시",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "경기일보, 경기도육상연맹 (주관: 화성시체육회, 수원시육상연맹)",
+      "official_url": "https://www.kgmarathon.co.kr/kgmarathon/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://www.kgmarathon.co.kr/kgmarathon/",
+          "checked": "2026-12-10",
+          "fields": [
+            "name",
+            "organizer",
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트에 2026 대회(4/19 08:30, 수원종합운동장, 풀·하프·10K·5K)만 있음. 2027 일정 발표 전. 사이트가 쿠키를 받아야 열림",
+      "prev_edition": {
+        "date": "2026-04-19",
+        "url": "https://www.kgmarathon.co.kr/kgmarathon/"
+      }
+    },
+    {
+      "id": "gwacheon-marathon",
+      "name": "과천마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "경기",
+      "city": "과천시",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "과천시체육회, 경기일보 (주관: 과천시체육회, 과천시육상연맹)",
+      "official_url": "https://gcrun.co.kr/gcrun/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://gcrun.co.kr/gcrun/text/info",
+          "checked": "2026-12-10",
+          "fields": [
+            "name",
+            "organizer",
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 요강에 2026 대회(11/8 08:00, 과천 관문체육공원, 3,000명)만 있음. 2027 일정 발표 전. 사이트가 쿠키를 받아야 열림. 첫 화면에 다른 대회(DMZ OPEN) 글자가 섞여 있어 요강 페이지 기준으로 적음",
+      "prev_edition": {
+        "date": "2026-11-08",
+        "url": "https://gcrun.co.kr/gcrun/text/info"
+      }
+    },
+    {
+      "id": "siheung-national-half-marathon",
+      "name": "시흥시 전국하프마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "경기",
+      "city": "시흥시",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "시흥시체육회 (주관: 경기일보, 시흥시육상연맹)",
+      "official_url": "https://www.shmarathon.kr/shmarathon/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://www.shmarathon.kr/shmarathon/text/info",
+          "checked": "2026-12-10",
+          "fields": [
+            "name",
+            "organizer",
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 요강에 2026 대회(10/5 09:00, 한국공학대학교 제2캠퍼스, 5,000명)만 있음. 2027 일정 발표 전. 사이트가 쿠키를 받아야 열림",
+      "prev_edition": {
+        "date": "2026-10-05",
+        "url": "https://www.shmarathon.kr/shmarathon/text/info"
+      }
+    },
+    {
+      "id": "seongnam-heritage-run",
+      "name": "2026 성남 헤리티지 런",
+      "year": 2026,
+      "date": "2026-12-12",
+      "start_time": "08:30",
+      "sido": "경기",
+      "city": "성남시",
+      "venue": "탄천종합운동장",
+      "type": "로드",
+      "distances": [
+        "10K",
+        "5K"
+      ],
+      "registration": {
+        "open": "2026-10-22T10:00:00+09:00",
+        "close": "2026-12-10T13:00:00+09:00"
+      },
+      "fee": {
+        "10K": 50000,
+        "5K": 40000
+      },
+      "capacity": null,
+      "organizer": "채널A (주관: 손기정기념재단)",
+      "official_url": "https://charun.co.kr/",
+      "registration_url": "https://charun.co.kr/entryperson",
+      "sources": [
+        {
+          "url": "https://charun.co.kr/info1",
+          "checked": "2026-12-10",
+          "fields": [
+            "name",
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "fee",
+            "registration.open",
+            "registration.close",
+            "organizer"
+          ]
+        },
+        {
+          "url": "https://charun.co.kr/",
+          "checked": "2026-12-10",
+          "fields": [
+            "registration_url",
+            "course_url"
+          ]
+        }
+      ],
+      "status": "확정",
+      "verify": "요강에 '출발시간은 변경될 수 있습니다' 표기. 1차 접수 11/30 17:00 마감, 2차 접수 12/10 13:00까지. 정원 미표기. 5K는 기록칩 없음. 사이트가 쿠키를 받아야 열림. 손기정 세계 제패 90주년 기념 대회라 다음 해 개최 여부 모름",
+      "prev_edition": null,
+      "course_url": "https://charun.co.kr/course2",
+      "course_notes": {
+        "10K": "주최 측 코스 그림만 안내되고 지도 선은 정해지지 않음, 출발·도착 탄천종합운동장",
+        "5K": "주최 측 코스 그림만 안내되고 지도 선은 정해지지 않음, 출발·도착 탄천종합운동장"
+      }
+    },
+    {
+      "id": "sonkeechung-peace-marathon",
+      "name": "손기정평화마라톤",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "경기",
+      "city": "파주시",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "손기정기념재단",
+      "official_url": "https://sonkeechungrun.com/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://sonkeechungrun.com/",
+          "checked": "2026-12-10",
+          "fields": [
+            "name",
+            "organizer",
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트에 2026 대회(11/15, 임진각 평화누리공원, 풀·하프·10K·6K)만 있음. 2012년부터 해마다 열림. 2027 일정 발표 전. 주최는 사이트 저작권 표기(손기정 기념재단)로 적음. 사이트가 쿠키를 받아야 열림",
+      "prev_edition": {
+        "date": "2026-11-15",
+        "url": "https://sonkeechungrun.com/"
+      }
+    },
+    {
+      "id": "autumn-u-running-festa-hanam",
+      "name": "가을바람 유러닝 페스타",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "경기",
+      "city": "하남시",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "유러닝페스타운영위원회",
+      "official_url": "https://urfesta.com/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://urfesta.com/",
+          "checked": "2026-12-10",
+          "fields": [
+            "name",
+            "organizer",
+            "prev_edition"
+          ]
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트에 2026 가을바람 대회(11/21 08:30, 하남미사 경정공원, 10K·5K·커플런·단체전)만 있음. 2027 일정·장소 발표 전. 같은 운영위원회의 봄 대회(봄바람 유러닝페스타)는 장소가 달라 따로 넣지 않음",
+      "prev_edition": {
+        "date": "2026-11-21",
+        "url": "https://urfesta.com/"
+      }
+    }
+  ],
+  "blocked": [
+    {
+      "host": "krun.or.kr",
+      "why": "접속 불가(연결 실패)"
+    },
+    {
+      "host": "www.xn--q20bs0p1sfu9bvwfi4bzw1c.kr",
+      "why": "406 (하남 벚꽃마라톤)"
+    },
+    {
+      "host": "xn--hu1b07h12ehyau9a0vff6j.com",
+      "why": "접속 불가(시흥시육상연맹)"
+    },
+    {
+      "host": "thefast.co.kr",
+      "why": "접속 불가"
+    },
+    {
+      "host": "yonginrunfesta.com",
+      "why": "접속 불가"
+    }
+  ],
+  "unconfirmed_names": [
+    "광명시육상연맹회장배 건강달리기 (4월, 광명 찬빛광장) - gmaf.kr 공지가 그림뿐이라 날짜 글자 못 읽음",
+    "인천 로봇랜드 퓨처런 (기호일보, 2026-10-11) - 공식 사이트는 있으나 해마다 열리는지 확인 못 함, 하단 주최 표기가 엉켜 있음",
+    "청라하늘대교 마라톤 (서울신문, 2026-03-29 첫 대회) - 공식 cnrun.co.kr은 열리나 2026 첫 대회 안내뿐, 다시 열리는지 모름",
+    "경기신문 씨사이드 마라톤 (인천 영종) - kgseasiderun.co.kr '사이트 준비중'",
+    "DMZ OPEN 평화마라톤 (경기도, 11월 임진각) - dmzopenrun.kr '홈페이지 준비중'",
+    "고용노동부장관배 직장인마라톤 (11월 하남 미사) - krun.or.kr 접속 불가",
+    "JUST RUN10 오산·성남·남양주·고양·포천 (러닝브레이커) - runten.co.kr이 스크립트로만 열려 글자 못 읽음",
+    "88RUN·한돈런·경기옛길 함께RUN·웰메이드런·청년의날 남동런·하루런 (하남·남양주·인천 등 2026) - 2026 공식 페이지는 있으나 해마다 열리는지와 주최 글자를 확인 못 함",
+    "연수 꿈이음길 러닝대회·리프레시런 (2026) - 공식 사이트 호스팅 기간 만료",
+    "시흥시육상연맹 회장배 갯골마라톤 (3월) - 시흥시육상연맹.com 접속 불가",
+    "여주 세종대왕 마라톤 (10월) - 공식 접수 링크가 mara1080.com뿐(사용 금지)",
+    "SPOTV NIGHT RUN (과천 렛츠런파크, 2026-11-28 7K) - 공식 사이트에 날짜 글자 없고 다시 열리는지 모름",
+    "용인 분노의질주런·달려용,인 RUN FESTA (2026-05-23) - thefast.co.kr·yonginrunfesta.com 접속 불가"
+  ]
+}

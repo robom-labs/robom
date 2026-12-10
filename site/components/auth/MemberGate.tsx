@@ -1,10 +1,12 @@
 "use client";
 // 회원 화면 문지기(R5 §4-7). AppShell 이 미리 보기 화면을 이걸로 감싼다.
-// - 손님(로그인이 켜진 빌드): 오늘·기록·훈련·플랜·내 정보·설정은 "로그인하고 시작해요"(REVISION §47). 모임은 목록을 그대로 보여 준다.
+// - 쪽마다 손님·회원 규칙은 page-rules.ts 표 하나(대개편 0-B): 오늘·훈련·도구·사전·모임은 손님도 그대로, 기록·내 정보·설정은 로그인 안내.
+//   손님이 저장하려 하면 그때 로그인 시트(LoginSheet · useRequireLogin). 확인 중(로그인 표시 있음)이면 예시 대신 뼈대.
 // - 로그인 준비 중(시험 빌드): 지금 미리 보기 그대로(children).
 // - 로그인 + 가입 덜 마침: 빠진 단계로 보낸다.
 // - 로그인 + 가입 마침: 예시 자료(피리)를 숨기고 내 자료 또는 빈 상태·첫 방문 모습을 보여 준다. 예시 숫자는 회원에게 보이지 않는다.
-import { useEffect, useSyncExternalStore } from "react";
+import { Suspense, lazy, useEffect, useSyncExternalStore } from "react";
+import { Skeleton } from "@/components/ui/ds";
 import { IconArrowRight, IconLog, IconMe, IconMeet, IconPlan } from "@/components/icons";
 import type { NavKey } from "@/components/shell/nav";
 import { A } from "@/components/ui/A";
@@ -12,22 +14,21 @@ import { Button, Card, Chip, EmptyState, PageHeader, buttonClass } from "@/compo
 import { WEEKDAYS, PLAN_ENGINE_VERSION } from "@/data/welcome-plan";
 import { getAuthBackend, saveFirstPlan, type MemberToday as MemberData } from "@/lib/auth";
 import { adoptRegion } from "@/lib/region-store";
-import { LiveMeetProvider, useLiveDb } from "@/components/meet/live";
+import { useLiveDb } from "@/components/meet/live-db";
 import { PlanStart, startPlanJson, type StartChoice } from "@/components/plan/PlanStart";
 import type { MadePlan } from "@/data/plan-maker";
 import { MemberGoals } from "./MemberGoals";
-import { MemberTemp } from "./MemberTemp";
 import { useMemberView } from "./member";
 import { useAuthAvailable } from "./hooks";
+import { ruleOf } from "./page-rules";
 import { MemberTodaySlotsContext } from "./member-today-slots";
 
-/** 회원이면 내 자료로 바꾸는 화면. 여기 없는 화면(훈련법·설정)은 원래 내용을 그대로 두고 미리 보기 띠만 사라진다. */
-const SWAP: readonly NavKey[] = ["today", "log", "plan", "me", "meet", "chat"];
-// 모임·톡방(§55·§56): 메뉴 칸은 둘이지만 같은 진짜 자료(실시간 대화)를 쓴다.
-const MEET_PAGES: readonly NavKey[] = ["meet", "chat"];
 const noSubscribe = () => () => {};
-/** 로그인해야 보는 화면(§47). 로그인 값이 없는 빌드는 미리 보기로 둔다. */
-const LOGIN_ONLY: readonly NavKey[] = ["today", "log", "train", "plan", "me", "settings"];
+// 모임 실시간 자료·러닝 온도 칸은 그 화면의 회원에게만 — 늦게 받아 모든 쪽에 모임 코드·장소 목록이 실리지 않게(대개편 0-B).
+const LiveMeetProvider = lazy(() => import("@/components/meet/live").then((mod) => ({ default: mod.LiveMeetProvider })));
+const MemberTemp = lazy(() => import("./MemberTemp").then((mod) => ({ default: mod.MemberTemp })));
+/** 이 브라우저에 로그인 표시가 있나(SessionHint 가 그리기 전에 붙임). 서버·첫 렌더는 false. */
+const hinted = () => document.documentElement.dataset.member === "1";
 const LOGIN_COPY: Partial<Record<NavKey, string>> = {
   today: "오늘 뛰기 좋은 시간과 옷차림을 내 동네로 알려 드려요.",
   log: "달린 기록이 이곳에 한데 모여요.",
@@ -135,11 +136,11 @@ function MemberEmpty({ page, data }: { page: NavKey; data: MemberData }) {
           </EmptyState>
         </Card>
         <MemberGoals />
-        <MemberTemp />
+        <Suspense fallback={null}><MemberTemp /></Suspense>
       </>
     );
   }
-  if (MEET_PAGES.includes(page)) {
+  if (ruleOf(page).live) {
     return (
       <>
         <PageHeader title="모임" />
@@ -159,6 +160,7 @@ export function MemberGate({ page, children }: { page: NavKey; children: React.R
   const view = useMemberView();
   const liveDb = useLiveDb();
   const authAvailable = useAuthAvailable();
+  const isHinted = useSyncExternalStore(noSubscribe, hinted, () => false);
 
   useEffect(() => {
     if (view.status === "incomplete") window.location.replace(view.redirect);
@@ -171,22 +173,29 @@ export function MemberGate({ page, children }: { page: NavKey; children: React.R
     return <div key="member" className="mb-view" data-page={page}><MemberTodaySlotsContext.Provider value={memberTodaySlots(view.data)}>{children}</MemberTodaySlotsContext.Provider></div>;
   }
   // 16단계: 서버 값이 있는 빌드의 회원은 모임·톡방을 진짜 자료로(같은 화면, 미리 보기 띠·예시 자료 없음).
-  if (view.status === "member" && MEET_PAGES.includes(page) && liveDb && view.data.userId) {
+  const rule = ruleOf(page);
+  if (view.status === "member" && rule.live && liveDb && view.data.userId) {
     return (
       <div key="member-live" className="mb-view mb-live" data-page={page}>
-        <LiveMeetProvider db={liveDb} user={{ id: view.data.userId, nickname: view.data.nickname, regionLabel: view.data.regionLabel }}>{children}</LiveMeetProvider>
+        <Suspense fallback={<Skeleton lines={4} height={240} />}>
+          <LiveMeetProvider db={liveDb} user={{ id: view.data.userId, nickname: view.data.nickname, regionLabel: view.data.regionLabel }}>{children}</LiveMeetProvider>
+        </Suspense>
       </div>
     );
   }
-  if (view.status === "member" && MEET_PAGES.includes(page) && liveDb === undefined) {
-    return <div key="member-wait" className="mb-view" data-page={page}><PageHeader title="모임" /><p className="mb-hello" role="status">불러오는 중</p></div>;
+  if (view.status === "member" && rule.live && liveDb === undefined) {
+    return <div key="member-wait" className="mb-view" data-page={page}><PageHeader title="모임" /><Skeleton lines={4} height={240} /></div>;
   }
-  if (view.status === "member" && SWAP.includes(page)) {
+  if (view.status === "member" && rule.member === "mine") {
     return <div key="member" className="mb-view" data-page={page}><MemberEmpty page={page} data={view.data} /></div>;
   }
-  if (authAvailable && view.status === "guest" && LOGIN_ONLY.includes(page)) {
+  // 로그인 표시가 있는 브라우저가 확인 중이면 예시 자료 대신 뼈대(급한 것 4: 피리 자료가 잠깐 보이던 것).
+  if (view.status === "loading" && isHinted && rule.hold) {
+    return <div key="checking" className="mb-view" data-page={page}><Skeleton lines={5} height={320} label="내 자료 불러오는 중" /></div>;
+  }
+  if (authAvailable && view.status === "guest" && rule.guest === "login") {
     return <div key="login-first" className="mb-view" data-page={page}><LoginFirst page={page} /></div>;
   }
   // 손님(로그인 준비 중 빌드) 또는 확인 중: 미리 보기. 이 브라우저에 세션 표시가 있으면 확인이 끝날 때까지 예시 자료를 가린다(CSS .mb-preview).
-  return <div key="preview" className="mb-preview" data-swap={SWAP.includes(page) || undefined}>{children}</div>;
+  return <div key="preview" className="mb-preview" data-swap={rule.member === "mine" || undefined}>{children}</div>;
 }

@@ -3,9 +3,12 @@
 "use client";
 
 import { useEffect } from "react";
+import { PWA_OFFLINE_ON, PWA_WORKER } from "@/lib/pwa";
 
 export function PwaCleanup() {
   useEffect(() => {
+    // 2단계(결정 2): 켜면 끊겨도 보기 서비스워커를 등록한다. 지금은 꺼져 있어 아래 정리만 한다.
+    if (PWA_OFFLINE_ON) { navigator.serviceWorker?.register(PWA_WORKER).catch(() => undefined); return; }
     // 이 origin(robom.kr 허브)에 등록된 서비스워커만 해제한다. 앱 기술 origin은 별도 origin이라 영향받지 않는다.
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.getRegistrations?.()

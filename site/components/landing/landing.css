@@ -382,8 +382,8 @@
 .ld-sc-best b { font-size: 21px; font-weight: 900; letter-spacing: -.04em; color: var(--coral-strong); }
 .sky[data-sky="rain"] .ld-sc-best b, .sky[data-sky="night"] .ld-sc-best b { color: #ffb39f; }
 .ld-sc-best span { font-size: 15px; font-weight: 900; }
-.ld-sc-wear { display: flex; align-items: baseline; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--pnline); font-size: 13.5px; font-weight: 700; }
-.ld-sc-wear b { flex: none; padding: 1px 8px; border-radius: 7px; background: var(--coral-tint); color: var(--coral-ink); font-size: 12px; font-weight: 900; }
+.ld-sc-wear { display: flex; align-items: baseline; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--pnline); font-size: 16px; font-weight: 700; line-height: 1.5; word-break: keep-all; }
+.ld-sc-wear b { flex: none; padding: 1px 8px; border-radius: 7px; background: var(--coral-tint); color: var(--coral-ink); font-size: 14px; font-weight: 900; }
 .ld-score-line { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; margin-top: 10px; font-size: 12px; font-weight: 700; color: var(--pnsub); }
 .ld-score-line a:not(.ui-btn) { text-decoration: underline; text-underline-offset: 3px; }
 .ld-score-line > b { font-size: 15px; color: var(--pntx); }
@@ -500,7 +500,7 @@
 .ld-gcard { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 20px 20px 16px; border-radius: 22px; background: #fff; box-shadow: var(--shadow); }
 .ld-gcard h3 { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 17px; letter-spacing: -.03em; }
 .ld-gcard h3 svg { color: var(--coral); }
-.ld-gcard > p { color: var(--sub); font-size: 13.5px; font-weight: 600; line-height: 1.5; }
+.ld-gcard > p { color: var(--sub); font-size: 13.5px; font-weight: 600; line-height: 1.5; text-wrap: balance; }
 .ld-gcard ul { display: grid; gap: 2px; margin-top: auto; }
 .ld-gcard ul a { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; color: var(--navy); font-size: 14.5px; font-weight: 800; overflow-wrap: anywhere; }
 .ld-gcard ul a:hover { color: var(--coral-ink); text-decoration: underline; text-underline-offset: 3px; }
