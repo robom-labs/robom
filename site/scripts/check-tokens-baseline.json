@@ -59,9 +59,9 @@
       "smallTap": 0
     },
     "app/places/places.css": {
-      "pxFont": 65,
+      "pxFont": 37,
       "rawColor": 73,
-      "smallTap": 5
+      "smallTap": 3
     },
     "app/plan/plan.css": {
       "pxFont": 150,
