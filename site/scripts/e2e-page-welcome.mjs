@@ -75,7 +75,8 @@ async function context({ width = 1440, height = 1000, mock = null, init = null }
   const page = await ctx.newPage();
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
+  page.on("console", (message) => { if (message.type() === "error") errors.push(`${message.text()}${message.location()?.url ? ` @ ${message.location().url}` : ""}`); });
+  page.on("response", (response) => { if (response.status() >= 400 && response.url().startsWith(baseUrl)) errors.push(`${response.status()} ${response.url().slice(baseUrl.length)}`); });
   page.on("request", (request) => { const url = request.url(); if (/^https?:/.test(url) && !url.startsWith(baseUrl) && !/open-meteo\.com/.test(url) && request.resourceType() !== "document") errors.push(`external request: ${url}`); });
   return { ctx, page, errors };
 }
@@ -249,7 +250,7 @@ try {
       assert.deepEqual(await visiblePrimaries(page), ["다음"], `${width}: 마지막 화면은 "다음" 하나`);
     }
     // ③ 주 몇 번: 처음 3번(월·수·금) → 4번을 누르면 요일이 4개로 채워짐
-    assert.equal(await page.locator('.wc-count-btn[aria-pressed="true"]').innerText(), "3번");
+    assert.equal((await page.locator('.wc-count-btn[aria-pressed="true"]').textContent()).trim(), "3번");
     await page.locator(".wc-count-btn", { hasText: "4번" }).click();
     assert.equal(await page.locator('.wc-day[aria-pressed="true"]').count(), 4, `${width}: 4번 → 요일 4개`);
     // ④ 요일: 주 시작 설정 순서(기본 월요일), 토 파랑·일 빨강 표시, 하나 빼면 횟수도 바뀜
@@ -257,7 +258,7 @@ try {
     assert.equal(await page.locator(".wc-day[data-sat]").innerText(), "토");
     assert.equal(await page.locator(".wc-day[data-sun]").innerText(), "일");
     await page.locator('.wc-day[aria-pressed="true"]').first().click();
-    assert.equal(await page.locator('.wc-count-btn[aria-pressed="true"]').innerText(), "3번", `${width}: 요일을 빼면 횟수도`);
+    assert.equal((await page.locator('.wc-count-btn[aria-pressed="true"]').textContent()).trim(), "3번", `${width}: 요일을 빼면 횟수도`);
     assert.match(await page.locator(".wc-q:has(.wc-counts) .wc-fb").innerText(), /쉬는 날/);
     await shot(page, "welcome-quiz");
     await axe(page, `질문 ${width}`);

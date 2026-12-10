@@ -52,7 +52,7 @@
 @media (min-width: 1024px) and (max-width: 1199px) {
   .lgi-brand { padding: 40px 36px 36px; }
   .lgi-tag { margin-top: 48px; }
-  .lgi-proofs li { padding: 0 var(--sp-3); }
+  .lgi-proofs li { padding: 0 var(--sp-2); }
   .lgi-side { padding: 40px 28px; }
   .lgi-card { padding: 30px 28px 22px; }
 }

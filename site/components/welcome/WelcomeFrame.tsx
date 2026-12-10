@@ -125,7 +125,7 @@ export function WelcomeFrame({ children, side, wide = false }: { children: React
         ) : (
           <div className="wc-grid">
             {/* 로그인 상태를 확인하는 동안: 단계 모양 그대로 뼈대(뜬 뒤 밀리지 않게) */}
-            <div className="wc-body wc-skel"><Skeleton lines={2} height={96} label="가입 단계를 확인하는 중" /><Skeleton lines={4} height={220} label="" /><Skeleton lines={1} height={56} label="" /></div>
+            <div className="wc-body wc-skel"><Skeleton lines={2} height={96} label="가입 단계 확인 중" /><Skeleton lines={4} height={220} label="" /><Skeleton lines={1} height={56} label="" /></div>
           </div>
         )}
       </main>
