@@ -20,29 +20,31 @@
       "capacity": null,
       "organizer": "주최 한국실업육상연맹·제주MBC, 주관 제주특별자치도육상연맹",
       "official_url": "http://marathon.jejumbc.com/index.php",
-      "registration_url": "http://marathon.jejumbc.com/index.php",
+      "registration_url": null,
       "sources": [
         {
           "url": "http://marathon.jejumbc.com/index.php",
-          "checked": "2026-12-05",
+          "checked": "2026-12-10",
           "fields": [
             "date",
-            "venue"
+            "venue",
+            "organizer",
+            "prev_edition"
           ]
         },
         {
           "url": "http://marathon.jejumbc.com/01_info/info_01.php",
-          "checked": "2026-12-05",
+          "checked": "2026-12-10",
           "fields": [
             "organizer"
           ]
         }
       ],
       "status": "확정",
-      "verify": "2027 요강 '준비 중' - 종목·출발 시각·접수 기간·참가비·정원 미공개. 지난 대회(2026)는 하프·10K",
+      "verify": "2027 요강 '준비 중'(12/10 재확인) - 종목·출발 시각·접수 기간·참가비·정원 미공개. 개인신청 버튼은 '신청 기간이 아닙니다'만 떠서 접수 주소 없음. 지난 대회(2026-02-22)는 하프·10K",
       "prev_edition": {
         "date": "2026-02-22",
-        "url": "http://marathon.jejumbc.com/04_board/board_01.php"
+        "url": "http://marathon.jejumbc.com/index.php"
       }
     },
     {
@@ -64,18 +66,25 @@
       "capacity": null,
       "organizer": null,
       "official_url": "https://marathon.ihalla.com/",
-      "registration_url": null,
+      "registration_url": "https://marathon.ihalla.com/application/application_terms_form.html",
       "sources": [
         {
           "url": "https://marathon.ihalla.com/",
-          "checked": "2026-12-05",
+          "checked": "2026-12-10",
+          "fields": [
+            "prev_edition"
+          ]
+        },
+        {
+          "url": "https://marathon.ihalla.com/bbs/board.php?bo_table=notice&wr_id=96",
+          "checked": "2026-12-10",
           "fields": [
             "prev_edition"
           ]
         }
       ],
       "status": "미정",
-      "verify": "공식 사이트에 2027 정보 없음(2026 대회 2026-11-15 개최, 접수마감 2026-07-17). 운영사 한라일보사로 보이나 주최/주관 표기 없음",
+      "verify": "공식 사이트·공지에 2027 정보 없음(12/10 재확인). 2026 대회는 2026-11-15 제주시 조천운동장, 접수마감 2026-07-17. 운영 한라일보사(사무국)로 보이나 주최/주관 표기 없음. 개인신청 페이지는 2027 접수 전",
       "prev_edition": {
         "date": "2026-11-15",
         "url": "https://marathon.ihalla.com/"
@@ -104,15 +113,22 @@
       "sources": [
         {
           "url": "https://transjeju.utmb.world/",
-          "checked": "2026-12-05",
+          "checked": "2026-12-10",
           "fields": [
             "organizer",
+            "prev_edition"
+          ]
+        },
+        {
+          "url": "https://transjeju.utmb.world/races-runners/runners/Registration",
+          "checked": "2026-12-10",
+          "fields": [
             "prev_edition"
           ]
         }
       ],
       "status": "미정",
-      "verify": "2027 일정 미발표. 2026 대회는 2026-10-02~04, 100M(148km)·100K·60K·20K. 출발지 공식 페이지에 없음. city는 2026 100M 출발지(제주월드컵경기장) 기준",
+      "verify": "2027 일정 미발표(12/10 재확인, 공식 페이지는 아직 2026). 2026 대회는 2026-10-02~04, 100M(148km)·100K·60K·20K. 출발지 공식 페이지에 없음. city는 2026 100M 출발지(제주월드컵경기장) 기준. 접수 링크는 2026판이라 넣지 않음",
       "prev_edition": {
         "date": "2026-10-02",
         "url": "https://transjeju.utmb.world/"
@@ -141,14 +157,14 @@
       "sources": [
         {
           "url": "https://seoul100k.com/",
-          "checked": "2026-12-05",
+          "checked": "2026-12-10",
           "fields": [
             "prev_edition"
           ]
         }
       ],
       "status": "미정",
-      "verify": "2027 일정 미발표. 2026 대회는 9/19~20 광화문광장 출발, 100K·50K·20K. 주최 이름이 로고 그림뿐이라 글로 확인 못 함(운영사무국 인더트레일)",
+      "verify": "2027 일정 미발표(12/10 재확인, 공식 페이지는 2026). 2026 대회는 9/19~20 광화문광장 육조마당 출발, 100K·50K·20K. 주최 이름이 로고 그림뿐이라 글로 확인 못 함(운영사무국 인더트레일). 참가신청 링크는 운영사 전체 대회 목록(inthetrail.com/7)이라 넣지 않음",
       "prev_edition": {
         "date": "2026-09-19",
         "url": "https://seoul100k.com/"
@@ -177,17 +193,24 @@
       "sources": [
         {
           "url": "https://www.korea50k.com/",
-          "checked": "2026-12-05",
+          "checked": "2026-12-10",
           "fields": [
             "organizer"
+          ]
+        },
+        {
+          "url": "https://www.korea50k.com/ddcnotice/?bmode=view&idx=170859930&t=board",
+          "checked": "2026-12-10",
+          "fields": [
+            "prev_edition"
           ]
         }
       ],
       "status": "미정",
-      "verify": "2027 동두천 대회 정보 없음. 공식 사이트 본문이 그림 위주라 2026 날짜도 글로 확인 못 함(종목명 DDC50·DDC20·DDC10). 사이트에 '2027 백야드' 메뉴만 있고 내용 미확인",
+      "verify": "사이트 메뉴가 '2027 동두천(DDC)'로 바뀌었으나 본문이 그림뿐이라 2027 날짜·종목을 글로 확인 못 함(12/10). 종목명 DDC50·DDC20·DDC10. 2026 대회일은 공지 글에 2026-04-25(토)",
       "prev_edition": {
-        "date": null,
-        "url": "https://www.korea50k.com/189"
+        "date": "2026-04-25",
+        "url": "https://www.korea50k.com/ddcnotice/?bmode=view&idx=170859930&t=board"
       }
     },
     {
@@ -195,42 +218,53 @@
       "name": "2027 디트레일 대덕",
       "year": 2027,
       "date": "2027-05-08",
-      "start_time": null,
+      "start_time": "05:30",
       "sido": "대전",
       "city": "대덕구",
       "venue": "장동 계족산 황토길 입구",
       "type": "트레일",
       "distances": [
         "트레일50K",
-        "트레일26K",
-        "10K",
+        "트레일28K",
+        "트레일10K",
         "3K"
       ],
       "registration": {
         "open": "2027-01-01T00:00:00+09:00",
-        "close": null
+        "close": "2027-04-17T23:59:00+09:00"
       },
       "fee": null,
       "capacity": 1000,
       "organizer": "주관 (사)대전산악연맹",
       "official_url": "https://dtrail.co.kr/daedeok",
-      "registration_url": null,
+      "registration_url": "https://dtrail.co.kr/register",
       "sources": [
         {
           "url": "https://dtrail.co.kr/daedeok",
-          "checked": "2026-12-05",
+          "checked": "2026-12-10",
           "fields": [
             "date",
+            "start_time",
             "venue",
             "distances",
             "registration",
             "capacity",
-            "organizer"
+            "organizer",
+            "registration_url"
+          ]
+        },
+        {
+          "url": "https://dtrail.co.kr/",
+          "checked": "2026-12-10",
+          "fields": [
+            "date",
+            "distances",
+            "registration"
           ]
         }
       ],
-      "status": "확정",
-      "verify": "접수 시작 시각 미표기(1/1 오픈만 표기). 참가비는 2026 기준 예상액이라 미확정. 10K·3K가 산길인지 미확인. 출발 시각 없음",
+      "status": "예정",
+      "verify": "공식 페이지에 '2027. 5. 8.(토) (예정)'. 접수 1/1 오픈·4/17 마감(시각 미표기), 얼리버드 1/15까지, 정원 1,000명. 출발 50K 05:30·28K 07:30·10K 09:00·키즈&패밀리 3K 10:30. 참가비는 2026 기준 '예정 금액'(50K 16만·28K 12만·10K 6만·3K 3만)이라 비워 둠. 접수는 회원 로그인 필요. 최종 코스는 2027년 1월 확정",
       "prev_edition": null
     },
     {
@@ -241,7 +275,7 @@
       "start_time": "20:00",
       "sido": "대전",
       "city": "중구",
-      "venue": "100K 은행동 으능정이 스카이로드 / 50K·25K 보문산 야외음악당",
+      "venue": "보문산 야외음악당 출발(50K·25K·키즈) → 으능정이 스카이로드 도착",
       "type": "트레일",
       "distances": [
         "트레일100K",
@@ -256,24 +290,43 @@
       },
       "fee": null,
       "capacity": null,
-      "organizer": null,
-      "official_url": "https://dtrail.co.kr/",
+      "organizer": "주관 (사)대전산악연맹, 운영 디트레일운영본부",
+      "official_url": "https://dtrail.co.kr/course",
       "registration_url": null,
       "sources": [
         {
           "url": "https://dtrail.co.kr/",
-          "checked": "2026-12-05",
+          "checked": "2026-12-10",
+          "fields": [
+            "date",
+            "distances",
+            "organizer"
+          ]
+        },
+        {
+          "url": "https://dtrail.co.kr/course",
+          "checked": "2026-12-10",
           "fields": [
             "date",
             "start_time",
             "venue",
             "distances"
           ]
+        },
+        {
+          "url": "https://dtrail.co.kr/archive-2026",
+          "checked": "2026-12-10",
+          "fields": [
+            "prev_edition"
+          ]
         }
       ],
       "status": "예정",
-      "verify": "공식 페이지에 '2027.10.22(금)-10.23(토) (예정)'. 100K 10/22 20:00 출발, 50K 10/23 07:00, 25K 10/23 08:00. 접수·정원·참가비 추후 공지. 주최·주관은 로고뿐",
-      "prev_edition": null
+      "verify": "공식 페이지에 '2027. 10. 22.(금) ~ 23.(토) (예정)'. 100K 10/22 20:00 야간 출발(출발 장소 추후 공지), 50K 10/23 07:00, 25K 08:00, 키즈 3K 08:40, 10K 09:00(장소 추후 공지). 코스·정원·참가비·접수 일정 추후 공지. 2026 대회는 10/17(토) 경기(10/16 등록)",
+      "prev_edition": {
+        "date": "2026-10-17",
+        "url": "https://dtrail.co.kr/archive-2026"
+      }
     },
     {
       "id": "geumgang-ultra-marathon",
@@ -291,7 +344,7 @@
       ],
       "registration": {
         "open": "2026-12-01T00:00:00+09:00",
-        "close": "2027-03-31T23:59:00+09:00"
+        "close": "2027-04-30T23:59:00+09:00"
       },
       "fee": {
         "100K": 120000,
@@ -304,7 +357,7 @@
       "sources": [
         {
           "url": "https://gultra100k.kr/",
-          "checked": "2026-12-05",
+          "checked": "2026-12-10",
           "fields": [
             "date",
             "start_time",
@@ -312,19 +365,20 @@
             "distances",
             "registration",
             "fee",
-            "organizer"
+            "organizer",
+            "registration_url"
           ]
         },
         {
           "url": "https://dtrail.co.kr/47",
-          "checked": "2026-12-05",
+          "checked": "2026-12-10",
           "fields": [
             "prev_edition"
           ]
         }
       ],
       "status": "확정",
-      "verify": "접수 시각 미표기. 12/1~12/14 동호회 단체 사전접수, 12/15~1/10 얼리버드, 1/11~3/31 일반(정원 차면 조기 마감, 정원 숫자 없음). 연도는 대회일 기준 추정(12월=2026, 1~3월=2027)",
+      "verify": "접수 시각 미표기. 12/1~12/14 클럽 단체 선접수, 12/15~1/10 얼리버드, 1/11~4/30 일반(정원 차면 조기 마감, 정원 숫자 없음). 연도는 대회일 기준 추정(12월=2026, 1~4월=2027). 12/10 재확인 때 일반 접수 마감이 3/31→4/30으로 바뀜",
       "prev_edition": {
         "date": "2026-03-28",
         "url": "https://dtrail.co.kr/47"
@@ -334,8 +388,8 @@
       "id": "jangsu-trail-race-spring",
       "name": "2027 장수트레일레이스 스프링 위드 노스페이스",
       "year": 2027,
-      "date": "2027-04-02",
-      "start_time": "17:00",
+      "date": "2027-04-03",
+      "start_time": "07:00",
       "sido": "전북",
       "city": "장수군",
       "venue": "장수종합경기장",
@@ -359,13 +413,13 @@
         "키즈": 20000
       },
       "capacity": null,
-      "organizer": "주식회사 락앤런 (후원 장수군·행정안전부)",
+      "organizer": "주최·주관 주식회사 락앤런 (장수군과 함께 운영, 후원 장수군·행정안전부)",
       "official_url": "https://rocknrun.kr/JTR",
       "registration_url": "https://rocknrun.kr/JTR_registration",
       "sources": [
         {
           "url": "https://rocknrun.kr/",
-          "checked": "2026-12-05",
+          "checked": "2026-12-10",
           "fields": [
             "date",
             "venue",
@@ -376,15 +430,25 @@
         },
         {
           "url": "https://rocknrun.kr/JTR",
-          "checked": "2026-12-05",
+          "checked": "2026-12-10",
           "fields": [
+            "organizer",
+            "registration"
+          ]
+        },
+        {
+          "url": "https://rocknrun.kr/JTR_registration",
+          "checked": "2026-12-10",
+          "fields": [
+            "date",
+            "start_time",
             "organizer",
             "registration"
           ]
         }
       ],
       "status": "확정",
-      "verify": "대회 기간 4/2(금)~4/4(일). 4/2 17:00은 키즈, 본 레이스는 4/3(토) 07:00(70K·38.7K), 20K 11:00 무령고개, 5K 4/4 10:00. 접수는 2026-12-02 종목별 10~14시 오픈(이미 시작), 마감일·정원 미표기. 70K는 ITRA/UTMB 자격 필요",
+      "verify": "행사는 4/2(금)~4/4(일). 70K·38P는 4/3 07:00(웨이브 5분 간격), 20K는 4/3 11:00 무룡고개, 5K는 4/4 10:00, 키즈는 4/2 17:00. 접수는 2026-12-02 10:00부터 종목별 시간 상이(선착순 마감 가능), 마감일·정원 미표기. 70K는 ITRA/UTMB 자격 필요",
       "prev_edition": null
     },
     {
@@ -392,32 +456,56 @@
       "name": "제14회 거제100K (GEOJE100K)",
       "year": 2027,
       "date": "2027-05-22",
-      "start_time": null,
+      "start_time": "04:00",
       "sido": "경남",
       "city": "거제시",
-      "venue": null,
+      "venue": "거제 파노라마케이블카 일원(동부면)",
       "type": "트레일",
-      "distances": null,
+      "distances": [
+        "트레일100K",
+        "트레일64K",
+        "트레일37K",
+        "트레일27K",
+        "트레일15K",
+        "트레일5K"
+      ],
       "registration": {
         "open": null,
         "close": null
       },
       "fee": null,
       "capacity": null,
-      "organizer": null,
+      "organizer": "주최·주관 블루트레일 (운영 파트너 스피드에이전시)",
       "official_url": "https://geoje100.creatorlink.net/",
-      "registration_url": null,
+      "registration_url": "https://geoje100.creatorlink.net/%EC%B0%B8%EA%B0%80%EC%8B%A0%EC%B2%AD",
       "sources": [
         {
           "url": "https://geoje100.creatorlink.net/",
-          "checked": "2026-12-05",
+          "checked": "2026-12-10",
           "fields": [
             "date"
+          ]
+        },
+        {
+          "url": "https://geoje100.creatorlink.net/%EC%B0%B8%EA%B0%80%EC%8B%A0%EC%B2%AD",
+          "checked": "2026-12-10",
+          "fields": [
+            "venue",
+            "distances",
+            "organizer",
+            "registration_url"
+          ]
+        },
+        {
+          "url": "https://geoje100.creatorlink.net/P100",
+          "checked": "2026-12-10",
+          "fields": [
+            "start_time"
           ]
         }
       ],
       "status": "확정",
-      "verify": "첫 화면에 'THE 14th 2027. 5. 22. sat.'만 있음. 코스 이름(P100·P64·P37·P27·P15·P5)만 보이고 거리·출발지·접수·참가비·주최 미확인. 대회안내 페이지는 아직 2026 내용(거제 파노라마 케이블카 메인무대)",
+      "verify": "종목 P100(98.9km, 04:00)·P64(64.7km, 07:00)·P37(36.8km, 07:00)·P27(26.4km, 08:00)·P15(15.1km, 08:00)·P5(4.86km, 09:00, 비경쟁). 접수 기간·참가비·정원 미표기(대회일정 페이지 '준비중'). P27 페이지 제목은 '2025 P27'로 남아 있음",
       "prev_edition": null
     },
     {
@@ -448,7 +536,7 @@
       "sources": [
         {
           "url": "https://www.yhitf.co.kr/",
-          "checked": "2026-12-05",
+          "checked": "2026-12-10",
           "fields": [
             "date",
             "start_time",
@@ -459,7 +547,7 @@
         },
         {
           "url": "https://ktra.kr/",
-          "checked": "2026-12-05",
+          "checked": "2026-12-10",
           "fields": [
             "official_url"
           ]
@@ -496,7 +584,7 @@
       "sources": [
         {
           "url": "https://www.jejutrail.com/",
-          "checked": "2026-12-05",
+          "checked": "2026-12-10",
           "fields": [
             "date",
             "distances"
@@ -504,7 +592,7 @@
         },
         {
           "url": "https://www.jejutrail.com/43",
-          "checked": "2026-12-05",
+          "checked": "2026-12-10",
           "fields": [
             "start_time",
             "venue"
@@ -512,15 +600,25 @@
         },
         {
           "url": "https://www.jejutrail.com/16",
-          "checked": "2026-12-05",
+          "checked": "2026-12-10",
           "fields": [
             "organizer"
+          ]
+        },
+        {
+          "url": "https://www.jejutrail.com/gallery-2026",
+          "checked": "2026-12-10",
+          "fields": [
+            "prev_edition"
           ]
         }
       ],
       "status": "예정",
       "verify": "첫 화면은 '2027. 4. 8 – 11', 대회소개는 '2027. 4. OO (금) 06:30'로 날짜 미확정. 접수 '예정', 참가비 '???'. 주최는 사이트 운영사(트레일월드)만 확인. city는 100K 출발지(성읍) 기준, 36K 출발지 하도는 제주시",
-      "prev_edition": null
+      "prev_edition": {
+        "date": "2026-04-10",
+        "url": "https://www.jejutrail.com/gallery-2026"
+      }
     },
     {
       "id": "tnf100-korea",
@@ -545,7 +643,7 @@
       "sources": [
         {
           "url": "https://image.thenorthfacekorea.co.kr/tnf100",
-          "checked": "2026-12-05",
+          "checked": "2026-12-10",
           "fields": [
             "organizer",
             "prev_edition"
@@ -582,7 +680,7 @@
       "sources": [
         {
           "url": "https://ktra.kr/69",
-          "checked": "2026-12-05",
+          "checked": "2026-12-10",
           "fields": [
             "organizer",
             "prev_edition"
@@ -601,9 +699,9 @@
       "name": "2027 대관령 시리즈 겨울편 in 하늘목장 트레일런&트레킹",
       "year": 2027,
       "date": "2027-01-30",
-      "start_time": null,
+      "start_time": "11:00",
       "sido": "강원",
-      "city": null,
+      "city": "평창군",
       "venue": "대관령 하늘목장",
       "type": "트레일",
       "distances": [
@@ -612,28 +710,36 @@
         "키즈"
       ],
       "registration": {
-        "open": null,
-        "close": null
+        "open": "2026-11-23T16:00:00+09:00",
+        "close": "2027-01-08T23:59:00+09:00"
       },
-      "fee": null,
+      "fee": {
+        "트레일11K": 80000,
+        "트레일5K": 50000,
+        "키즈": 30000
+      },
       "capacity": null,
-      "organizer": "국대레포츠(운영)",
+      "organizer": "주최·주관 국대레포츠",
       "official_url": "https://daegwallyeongrun.com/ko/races/go-winter",
-      "registration_url": "https://daegwallyeongrun.com/ko/races/go-winter",
+      "registration_url": "https://order.doortoout.com/5/47/93",
       "sources": [
         {
           "url": "https://daegwallyeongrun.com/ko/races/go-winter",
-          "checked": "2026-12-05",
+          "checked": "2026-12-10",
           "fields": [
             "date",
+            "start_time",
             "venue",
             "distances",
-            "organizer"
+            "registration",
+            "fee",
+            "organizer",
+            "registration_url"
           ]
         }
       ],
       "status": "확정",
-      "verify": "공식 페이지 상태 '접수 중'이나 접수 기간·참가비·정원·출발 시각 미표기. 키즈런 1.2K·600M, 트레킹 별도. 시·군 미표기(운영사 주소는 평창군)",
+      "verify": "스노우트레일런 11K·5K 11:00 동시 출발, 키즈런(600M·1.2K) 09:30, 트레킹 11:15(별도, 3만 원). 접수는 도어투아웃 온라인. 정원 미표기. 보호자 동반권 +15,000원",
       "prev_edition": null
     },
     {
@@ -659,14 +765,21 @@
       "sources": [
         {
           "url": "https://www.rocknrun.kr/jangsutrailrace_notice",
-          "checked": "2026-12-05",
+          "checked": "2026-12-10",
+          "fields": [
+            "organizer"
+          ]
+        },
+        {
+          "url": "https://rocknrun.kr/JTR",
+          "checked": "2026-12-10",
           "fields": [
             "organizer"
           ]
         }
       ],
       "status": "미정",
-      "verify": "공식 사이트에 2027 가을 대회 공지 없음(2026 가을 대회 공지는 2026년 9월). 블로그에 2027-09-25 설이 있으나 공식 확인 안 됨",
+      "verify": "공식 사이트에 2027 가을 대회 공지 없음(12/10 재확인, 2026 가을 공지는 2026년 9월, 대회일은 글로 안 보임). 블로그에 2027-09-25 설이 있으나 공식 확인 안 됨",
       "prev_edition": {
         "date": null,
         "url": "https://www.rocknrun.kr/jangsutrailrace_notice"
@@ -695,14 +808,14 @@
       "sources": [
         {
           "url": "https://ktra.kr/83",
-          "checked": "2026-12-05",
+          "checked": "2026-12-10",
           "fields": [
             "official_url"
           ]
         },
         {
           "url": "https://ktra.kr/46",
-          "checked": "2026-12-05",
+          "checked": "2026-12-10",
           "fields": [
             "organizer",
             "prev_edition"
@@ -739,18 +852,25 @@
       "sources": [
         {
           "url": "https://jirisanrace.com/",
-          "checked": "2026-12-05",
+          "checked": "2026-12-10",
           "fields": [
             "venue",
             "organizer"
           ]
+        },
+        {
+          "url": "https://jirisanrace.com/product/24K/28/",
+          "checked": "2026-12-10",
+          "fields": [
+            "prev_edition"
+          ]
         }
       ],
       "status": "미정",
-      "verify": "공식 사이트에 날짜·2027 정보 없음(종목 24K·13K 표기). 같은 곳에서 '지리산단감레이스'도 운영. 장소는 사이트 표기 기준(연도 미표기)",
+      "verify": "공식 사이트에 2027 정보 없음(12/10 재확인, 종목 24K·13K 표기). 2026 대회는 3/21(토) 09:00(24K 신청 페이지, 접수 2025-12-18~2026-02-19). 같은 곳에서 '지리산단감레이스'도 운영",
       "prev_edition": {
-        "date": null,
-        "url": "https://jirisanrace.com/"
+        "date": "2026-03-21",
+        "url": "https://jirisanrace.com/product/24K/28/"
       }
     },
     {
@@ -776,7 +896,7 @@
       "sources": [
         {
           "url": "https://rocknrun.kr/2026NTR_INFO",
-          "checked": "2026-12-05",
+          "checked": "2026-12-10",
           "fields": [
             "organizer",
             "prev_edition"
@@ -813,7 +933,7 @@
       "sources": [
         {
           "url": "https://rocknrun.kr/jangsunighttrail-info",
-          "checked": "2026-12-05",
+          "checked": "2026-12-10",
           "fields": [
             "organizer",
             "prev_edition"
@@ -850,7 +970,7 @@
       "sources": [
         {
           "url": "https://rocknrun.kr/coolvalleytrailrace_info",
-          "checked": "2026-12-05",
+          "checked": "2026-12-10",
           "fields": [
             "organizer",
             "prev_edition"
@@ -887,7 +1007,7 @@
       "sources": [
         {
           "url": "https://rocknrun.kr/YEOSUTRAILRACE_info",
-          "checked": "2026-12-05",
+          "checked": "2026-12-10",
           "fields": [
             "organizer",
             "prev_edition"
@@ -924,7 +1044,7 @@
       "sources": [
         {
           "url": "https://www.korea50k.com/ccinfo",
-          "checked": "2026-12-05",
+          "checked": "2026-12-10",
           "fields": [
             "organizer"
           ]
@@ -960,7 +1080,7 @@
       "sources": [
         {
           "url": "https://jejuwindmillrun.com/",
-          "checked": "2026-12-05",
+          "checked": "2026-12-10",
           "fields": [
             "organizer",
             "prev_edition"
