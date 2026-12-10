@@ -20,7 +20,8 @@ function set(next: HereState) {
 }
 
 /** 사람이 "내 위치"를 눌렀을 때만 부른다. */
-export function locateHere(_manual = true) {
+export function locateHere(manual = true) {
+  void manual; // 예전 인자: 이제는 늘 사람이 누를 때만 부른다.
   set({ status: "asking", lat: here.lat, lng: here.lng });
   void findMyRegion().then((result) => {
     if (result.ok) set({ status: "on", lat: result.point.lat, lng: result.point.lng });

@@ -190,7 +190,8 @@ export function findMyRegion(): Promise<FindResult> {
 }
 
 /** 예전 이름(설정·동네 칸): 사람이 눌러서 찾기. */
-export function startLocating(_manual?: boolean) {
+export function startLocating(manual?: boolean) {
+  void manual; // 예전 인자(설정 화면). 이제는 늘 사람이 누를 때만 부른다.
   void findMyRegion();
 }
 
@@ -201,7 +202,8 @@ export async function locateRegionOnce(): Promise<{ ok: true; region: Region } |
 }
 
 /** "위치 쓰지 않기": 다시 묻지 않고, 찾아 둔 동네 이름은 "현재 위치로 돌아가기"를 위해 남긴다. */
-export function stopLocating(_remember?: boolean) {
+export function stopLocating(remember?: boolean) {
+  void remember; // 예전 인자. 이제는 늘 기억한다.
   bootLoc();
   const keep = loc.status === "on" ? loc.key : null;
   writeLoc({ mode: "off", key: loc.found ?? undefined, at: Date.now() });

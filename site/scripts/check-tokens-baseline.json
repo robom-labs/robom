@@ -4,7 +4,7 @@
     "files": 48,
     "pxFont": 1996,
     "rawColor": 2068,
-    "smallTap": 128,
+    "smallTap": 129,
     "breakpoint": 161
   },
   "files": {
@@ -26,7 +26,7 @@
     "app/log/[id]/run.css": {
       "pxFont": 90,
       "rawColor": 52,
-      "smallTap": 4
+      "smallTap": 5
     },
     "app/log/log.css": {
       "pxFont": 138,
@@ -185,7 +185,7 @@
     },
     "components/sky/sky.css": {
       "pxFont": 13,
-      "rawColor": 150,
+      "rawColor": 162,
       "smallTap": 3
     },
     "components/states/states.css": {
