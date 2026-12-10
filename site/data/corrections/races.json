@@ -391,9 +391,9 @@
   "id": "geoje-100k",
   "field": "organizer",
   "current": null,
-  "correct": "주최·주관 블루트레일, 운영 스피드에이전시",
-  "source_url": "https://geoje100.creatorlink.net/%EC%B0%B8%EA%B0%80%EC%8B%A0%EC%B2%AD",
-  "checked": "2026-12-07"
+  "correct": "주최·주관 블루트레일(거제100K 사무국)",
+  "source_url": "https://geoje100.creatorlink.net/%EB%8C%80%ED%9A%8C%EC%95%88%EB%82%B4",
+  "checked": "2026-12-10"
  },
  {
   "id": "geoje-100k",
@@ -415,9 +415,9 @@
   "id": "yeongnam-alps-9-peaks-trail-race",
   "field": "venue",
   "current": null,
-  "correct": "가늘산장",
-  "source_url": "https://jyd.creatorlink.net/%EB%8C%80%ED%9A%8C%EC%9D%BC%EC%A0%95",
-  "checked": "2026-12-07"
+  "correct": "가늘산장(울주군 등억알프스로 497)",
+  "source_url": "https://jyd.creatorlink.net/",
+  "checked": "2026-12-10"
  },
  {
   "id": "yeongnam-alps-9-peaks-trail-race",

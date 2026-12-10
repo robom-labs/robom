@@ -177,11 +177,12 @@ try {
     if (phone) {
       assert.equal(await side.isVisible(), false, `${width}: 휴대폰에서는 왼쪽 메뉴 숨김`);
       const tabItems = tabs.locator("a, button");
-      assert.equal(await tabItems.count(), 5, `${width}: 아래 탭 5개(가운데 훈련)`);
-      assert.equal(await tabItems.nth(2).getAttribute("href"), "/train/", `${width}: 가운데 탭은 훈련`);
-      assert.equal(await tabItems.nth(3).getAttribute("href"), "/log/", `${width}: 뛴 뒤 보는 기록은 아래 탭에(§51)`);
-      const menuBox = await page.locator(".sh-menu").boundingBox();
-      assert.ok(menuBox && menuBox.width >= 48 && menuBox.height >= 48, `${width}: 윗줄 메뉴 버튼 터치 영역`);
+      assert.equal(await tabItems.count(), 5, `${width}: 아래 탭 5칸(오늘·훈련·대회·모임·전체)`);
+      assert.deepEqual(await tabItems.evaluateAll((nodes) => nodes.map((node) => node.querySelector(".sh-tab-lb").textContent)), ["오늘", "훈련", "대회", "모임", "전체"], `${width}: 아래 탭 이름(④-6)`);
+      assert.equal(await tabItems.nth(4).evaluate((node) => node.tagName), "BUTTON", `${width}: 전체 = 시트 여는 단추`);
+      const bellBox = await page.locator(".sh-bell").boundingBox();
+      assert.ok(bellBox && bellBox.width >= 48 && bellBox.height >= 48 && bellBox.x + bellBox.width <= width, `${width}: 윗줄 오른쪽에 종(④-6), 터치 영역 48px`);
+      assert.equal(await page.locator(".sh-menu").count(), 0, `${width}: 윗줄 메뉴 버튼 없음`);
       for (let index = 0; index < 5; index += 1) { const box = await tabItems.nth(index).boundingBox(); assert.ok(box && box.width >= 48 && box.height >= 48, `${width}: 아래 탭 ${index + 1} 터치 영역`); }
       assert.equal(await tabs.evaluate((element) => getComputedStyle(element).position), "fixed", `${width}: 아래 탭 고정`);
       assert.equal((await tabs.locator('a[aria-current="page"]').innerText()).trim(), "대회", `${width}: 지금 탭`);
@@ -202,7 +203,7 @@ try {
       assert.equal(sideBox?.width, rail ? 76 : 248, `${width}: ${rail ? "아이콘 줄 76px" : "왼쪽 메뉴 248px"}`);
       assert.equal(await tabs.isVisible(), false, `${width}: 넓은 화면에서는 아래 탭 숨김`);
       assert.equal((await side.locator('a[aria-current="page"]').innerText()).trim(), "대회", `${width}: 지금 메뉴`);
-      assert.equal(await side.locator(".sh-grp a").count(), 11, `${width}: 메뉴 11개`); // §56: 작은 줄(고객센터 · 앱 받기)은 따로
+      assert.equal(await side.locator(".sh-grp > a").count(), 10, `${width}: 메뉴 10칸(④-6, 사전은 14번 뒤)`); // 작은 줄(앱 받기)은 따로
     }
     // §53(12/8 밤) 대회: 고르기 한 줄 → 달력(칸 안에 대회 이름) → 목록. 목록 제목의 수 = 목록 줄 수.
     const rowsSel = phone ? ".rc-cards .rc-card" : ".rc-table tbody tr";
@@ -406,13 +407,15 @@ try {
     const page = await context.newPage();
     await open(page, "/places/");
     assert.equal(await page.locator(".sh-tabs").getByText("더보기").count(), 0, "아래 탭에 더보기 없음");
-    await page.locator(".sh-menu").click();
+    assert.equal(await page.locator(".sh-tab-more").getAttribute("data-on"), "true", "아래 탭에 없는 쪽이면 전체 칸이 켜짐");
+    await page.locator(".sh-tab-more").click();
     const more = page.locator("dialog[open]");
     assert.equal(await more.locator('a[aria-current="page"]').innerText().then((text) => text.trim()), "러닝 코스", "메뉴에서 지금 쪽 표시");
-    // §56: 시트 = 찾기 → 둘러보기(아래 탭에 없는 칸) → 나 → 작은 줄(프리미엄 · 고객센터 · 앱 받기 · 로그인).
-    assert.deepEqual(await more.locator(".sh-more-cap").allInnerTexts(), ["둘러보기", "나"], "메뉴 묶음");
-    for (const label of ["러닝 코스", "모임", "톡방", "러닝 도구", "내 정보", "설정", "프리미엄", "고객센터", "로그인"]) assert.equal(await more.locator(`a:has-text("${label}")`).count() >= 1, true, `메뉴: ${label}`);
-    assert.equal(await more.locator('.sh-more-list a[href="/today/"], .sh-more-list a[href="/races/"]').count(), 0, "아래 탭 칸은 시트에 없음");
+    // 0-B: 시트 = 나(로그인·이름) → 찾기 → 달리기(러닝·근력·식단·기록) · 둘러보기(러닝 코스·톡방) · 도움 · 나 → 작은 줄(프리미엄 · 앱 받기).
+    assert.equal(await more.locator('.sh-more-who a[href="/login/"]').count(), 1, "손님은 맨 위에 로그인");
+    assert.deepEqual(await more.locator(".sh-more-cap").allInnerTexts(), ["달리기", "둘러보기", "도움", "나"], "메뉴 묶음");
+    for (const label of ["러닝", "근력", "식단", "기록", "러닝 코스", "톡방", "러닝 도구", "내 정보", "설정", "고객센터", "프리미엄"]) assert.equal(await more.locator(`a:has-text("${label}")`).count() >= 1, true, `메뉴: ${label}`);
+    assert.equal(await more.locator('.sh-more-list a[href="/today/"], .sh-more-list a[href="/races/"], .sh-more-list a[href="/plan/"], .sh-more-list a[href="/meet/"]').count(), 0, "아래 탭 칸은 시트에 없음");
     const sheetBox = await more.boundingBox();
     assert.ok(sheetBox && Math.abs(sheetBox.y + sheetBox.height - 844) <= 1, "휴대폰 메뉴는 아래에서 올라오는 시트");
     for (const box of await more.locator(".sh-more-small a, .sh-more-small button").evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().height))) assert.ok(box >= 48, "작은 줄 칸 48px");

@@ -1,5 +1,5 @@
-// 앱 틀: 왼쪽 메뉴(≥1280) · 아이콘 줄(768–1279) · 아래 탭(<768) + 윗줄 + 본문. 24판 보드 PcSide·PcTop·TabBar 를 따른다.
-// 쓰는 법: <AppShell active="races">…</AppShell>   회원 화면(미리 보기)은 preview 를 켠다.
+// 앱 틀: 왼쪽 메뉴(≥1280) · 아이콘 줄(768–1279) · 아래 탭(<768) + 윗줄 + 본문(대개편 0-B, OVERHAUL_PLAN ④-6 · 결정 1).
+// 쓰는 법: <AppShell active="races">…</AppShell>   회원 화면(미리 보기)은 preview 를 켠다. 약관·404 처럼 메뉴 칸이 없는 쪽은 active 없이.
 // preview 화면은 MemberGate 가 감싼다: 손님은 미리 보기 그대로, 로그인한 회원은 내 자료·빈 상태(components/auth).
 import type { ReactNode } from "react";
 import { SITE_BUILD_SHA, SITE_VERSION } from "@/app/app-data";
@@ -12,19 +12,30 @@ import { RobomLogo, RobomMascot } from "../brand/RobomLogo";
 import { IconMenu } from "../icons";
 import { NavIcon, UtilIcon } from "../nav-icons";
 import { A } from "../ui/A";
-import { NAV_ALL, NAV_GROUPS, NAV_TABS, type NavItem, type NavKey } from "./nav";
+import { NAV_ALL, NAV_GROUPS, NAV_TABS, inMoreTab, isOn, type NavItem, type NavKey } from "./nav";
+import { MenuIcon } from "./MenuIcon";
 import { NotifyBell } from "./NotifyBell";
 import { OverlayButton, ShortcutHint } from "./OverlayButton";
 import { PreviewBanner } from "./PreviewBanner";
 import { RegionPill } from "./RegionPill";
 import { ShellOverlays } from "./ShellOverlays";
 
-function NavLink({ item, active }: { item: NavItem; active: NavKey }) {
-  const on = item.key === active;
+function NavLink({ item, active }: { item: NavItem; active?: NavKey }) {
+  const on = isOn(item, active);
+  // 묶음 안의 다른 쪽(훈련 › 러닝, 모임 › 톡방)에 있으면 큰 칸은 "true"(그 묶음 안), 작은 칸이 "page".
+  const subHere = item.subs?.find((sub) => sub.on === active);
+  const current = on ? (!subHere || subHere.href === item.href ? "page" : "true") : undefined;
   return (
-    <A className="sh-it" href={item.href} aria-current={on ? "page" : undefined}>
-      <span className="sh-ic"><NavIcon name={item.icon} on={on} size={22} /></span><span className="sh-lb">{item.label}</span>
-    </A>
+    <>
+      <A className="sh-it" href={item.href} aria-current={current}>
+        <span className="sh-ic"><MenuIcon item={item} on={on} size={22} /></span><span className="sh-lb">{item.label}</span>
+      </A>
+      {on && item.subs && (
+        <div className="sh-subs" role="group" aria-label={`${item.label} 안`}>
+          {item.subs.map((sub) => <A key={sub.key} href={sub.href} aria-current={sub.on && sub.on === active ? "page" : undefined}>{sub.label}</A>)}
+        </div>
+      )}
+    </>
   );
 }
 
@@ -39,15 +50,16 @@ export function LegalFooter({ className = "sh-foot" }: { className?: string }) {
       <A href="/terms/location/">위치기반서비스 이용약관</A>
       <A href="/refund/">환불 안내</A>
       <A href="/help/">고객센터</A>
+      <A href="/account/delete/">계정 지우기</A>
       <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
       <span className="sh-foot-meta" data-nosnippet data-build-sha={SITE_BUILD_SHA}>날씨 자료: 기상청 · © 2026 로봄 · 웹 v{SITE_VERSION} · build {SITE_BUILD_SHA.slice(0, 7)}</span>
     </footer>
   );
 }
 
-export function AppShell({ active, children, preview = false, bleed = false }: { active: NavKey; children: ReactNode; preview?: boolean; bleed?: boolean }) {
-  const tabs = NAV_TABS.map((key) => NAV_ALL.find((item) => item.key === key)!);
-  const inMore = !NAV_TABS.includes(active);
+export function AppShell({ active, children, preview = false, bleed = false, mainClassName }: { active?: NavKey; children: ReactNode; preview?: boolean; bleed?: boolean; mainClassName?: string }) {
+  const tabs = NAV_TABS.map((key) => NAV_ALL.find((entry) => entry.key === key)!);
+  const moreOn = !!active && inMoreTab(active);
   return (
     <div className="sh">
       <aside className="sh-side" aria-label="로봄 메뉴">
@@ -60,14 +72,12 @@ export function AppShell({ active, children, preview = false, bleed = false }: {
           {NAV_GROUPS.map((group) => (
             <nav key={group.label} className="sh-grp" aria-label={group.label}>
               <div className="sh-cap" aria-hidden="true">{group.label}</div>
-              {group.items.map((item) => <NavLink key={item.key} item={item} active={active} />)}
+              {group.items.map((entry) => <NavLink key={entry.key} item={entry} active={active} />)}
             </nav>
           ))}
         </div>
         <div className="sh-sfoot">
-          {/* §56: 큰 QR 카드 대신 작은 줄 하나(고객센터 · 앱 받기). 프리미엄은 윗줄 버튼 한 곳. */}
-          <nav className="sh-slinks" aria-label="도움">
-            <A href="/help/" aria-current={active === "help" ? "page" : undefined}><NavIcon name="help" on={active === "help"} size={16} /><span>고객센터</span></A>
+          <nav className="sh-slinks" aria-label="앱">
             <OverlayButton overlay="phone" className="sh-phone" aria-label="로봄 앱 받기: QR 보기"><UtilIcon name="phone" size={16} /><span>앱 받기</span></OverlayButton>
           </nav>
           <ShellAccount />
@@ -84,20 +94,23 @@ export function AppShell({ active, children, preview = false, bleed = false }: {
             <RegionPill />
             <NotifyBell />
             <A className="sh-pm" href="/premium/" aria-label={`프리미엄 · ${PREMIUM_STATUS_SHORT}`} aria-current={active === "premium" ? "page" : undefined}><NavIcon name="premium" on size={17} />프리미엄<span>{PREMIUM_STATUS_SHORT}</span></A>
-            <OverlayButton overlay="more" className="sh-menu" aria-label={inMore ? "메뉴 열기 (지금 화면 포함)" : "메뉴 열기"} data-on={inMore || undefined}><IconMenu size={24} strokeWidth={2.2} /></OverlayButton>
           </div>
         </header>
         {preview && <MemberHint />}
         {preview && <PreviewBanner />}
-        <main id="main" className={`sh-page${bleed ? " sh-page--bleed" : ""}`}>{preview ? <MemberGate page={active}>{children}</MemberGate> : children}</main>
+        <main id="main" className={`sh-page${bleed ? " sh-page--bleed" : ""}${mainClassName ? ` ${mainClassName}` : ""}`}>{preview && active ? <MemberGate page={active}>{children}</MemberGate> : children}</main>
         <LegalFooter />
       </div>
 
+      {/* 휴대폰 아래 5칸(④-6): 오늘 · 훈련 · 대회 · 모임 · 전체(☰ 시트). 손님도 다섯 칸 모두 열린다. */}
       <nav className="sh-tabs" aria-label="아래 메뉴">
-        {tabs.map((item) => {
-          const on = item.key === active;
-          return <A key={item.key} href={item.href} aria-current={on ? "page" : undefined} data-center={item.key === "train" || undefined}><span className="sh-tab-ic"><NavIcon name={item.icon} on={on || item.key === "train"} size={28} strokeWidth={2} /></span><span className="sh-tab-lb">{item.label}</span></A>;
+        {tabs.map((entry) => {
+          const on = isOn(entry, active);
+          return <A key={entry.key} href={entry.href} aria-current={on ? "page" : undefined}><span className="sh-tab-ic"><MenuIcon item={entry} on={on} size={28} /></span><span className="sh-tab-lb">{entry.label}</span></A>;
         })}
+        <OverlayButton overlay="more" className="sh-tab-more" aria-label={moreOn ? "전체 메뉴 (지금 화면 포함)" : "전체 메뉴"} data-on={moreOn || undefined}>
+          <span className="sh-tab-ic"><IconMenu size={28} strokeWidth={2} /></span><span className="sh-tab-lb">전체</span>
+        </OverlayButton>
       </nav>
       <ShellOverlays active={active} />
     </div>

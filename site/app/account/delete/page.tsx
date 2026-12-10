@@ -2,7 +2,7 @@
 // (deletion_jobs + 15분 cron, MASTER_PLAN §2-7 · §7-4). 웹은 설정 › 계정(components/auth/AccountActions)에서 바로 지운다.
 import type { Metadata } from "next";
 import { IconInfo, IconMail, IconSettings } from "@/components/icons";
-import { PublicLayout } from "@/components/shell";
+import { AppShell } from "@/components/shell";
 import { A, Button } from "@/components/ui";
 import { LEGAL_EFFECTIVE, LEGAL_NUMBERS } from "@/data/legal";
 import { pageMeta } from "@/lib/seo";
@@ -19,7 +19,7 @@ export const metadata: Metadata = pageMeta({
 
 export default function AccountDeletePage() {
   return (
-    <PublicLayout>
+    <AppShell>
       <article className="doc">
         <h1>계정 지우기</h1>
         <p className="doc-lead">로봄 계정과 자료 지우는 방법 · 웹과 앱은 같은 계정 · 한 곳에서 지우면 둘 다</p>
@@ -80,6 +80,6 @@ export default function AccountDeletePage() {
         </div>
         <p className="ad-foot">함께 보기: <A href="/privacy/">개인정보 처리방침</A> · <A href="/help/">고객센터</A></p>
       </article>
-    </PublicLayout>
+    </AppShell>
   );
 }
