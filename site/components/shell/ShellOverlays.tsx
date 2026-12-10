@@ -10,7 +10,7 @@ import type { SearchItem } from "@/data/search-index";
 import { setRegion, useLocation, useRegion } from "@/lib/region-store";
 import { INSTALL_QR_SRC, INSTALL_URL, PLAY_URL } from "@/lib/site";
 import { Glyph, IconExternal, IconPhone, IconPlaces, IconRaces, IconSearch, IconTrain } from "../icons";
-import { NavIcon, UtilIcon } from "../nav-icons";
+import { UtilIcon } from "../nav-icons";
 import { A } from "../ui/A";
 import { Modal } from "../ui/Modal";
 import { toast, Toaster } from "../ui/Toast";
