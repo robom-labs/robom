@@ -148,9 +148,9 @@ try {
       await section.locator(".rcx-map .rcx-fit").click();
       await page.waitForTimeout(500);
       const spot = await page.evaluate(() => {
-        const path = document.querySelector(".rcx-map .kmap-line-main");
-        const svg = path.ownerSVGElement;
-        const p = path.getPointAtLength(path.getTotalLength() * 0.3).matrixTransform(svg.getScreenCTM());
+        // 달리는 방향 선(.cflow-line)은 화면 px 로 그려 scale(unit) 안에 있으니 선 자신의 화면 변환으로 센다.
+        const path = document.querySelector(".rcx-map .cflow-line");
+        const p = path.getPointAtLength(path.getTotalLength() * 0.3).matrixTransform(path.getScreenCTM());
         return { x: p.x, y: p.y };
       });
       await page.mouse.move(spot.x, spot.y);

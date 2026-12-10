@@ -38,7 +38,7 @@ function flag([x, y]: ScreenPoint) {
 }
 
 function turnMark([x, y]: ScreenPoint, km: number | undefined) {
-  const label = km != null ? `<g transform="translate(0 21)"><rect x="-19" y="-9" width="38" height="18" rx="9" fill="#fff" stroke="${NAVY}" stroke-width="1.4"/><text y="4.2" text-anchor="middle" font-size="11.5" font-weight="800" fill="${NAVY}">${km}km</text></g>` : "";
+  const label = km != null ? `<g transform="translate(0 21)"><rect x="-22" y="-10" width="44" height="20" rx="10" fill="#fff" stroke="${NAVY}" stroke-width="1.4"/><text y="4.4" text-anchor="middle" font-size="12.5" font-weight="800" fill="${NAVY}">${km}km</text></g>` : "";
   return `<g class="cflow-turn" transform="translate(${n1(x)} ${n1(y)})"><circle r="12" fill="#fff" stroke="${NAVY}" stroke-width="2.2"/><path d="M-5 3h6a3.6 3.6 0 0 0 0 -7.2h-5 M-2.2 -6.6l-2.8 2.4 2.8 2.4" fill="none" stroke="${NAVY}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>${label}</g>`;
 }
 
