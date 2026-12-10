@@ -1,0 +1,48 @@
+/* 트랙 그림(⑯-4). 색은 훈련 색 토큰(--t-*)만. 글자 크기는 SVG 단위(그림과 같이 커지고 작아짐). */
+.ta { display: block; width: 100%; height: auto; overflow: visible; }
+.ta-ground { stroke: var(--c-sunken); stroke-linejoin: round; }
+.ta-side { stroke: var(--c-line); stroke-linejoin: round; }
+.ta-edge { stroke: var(--c-line); }
+.ta-start { stroke: var(--c-text); stroke-linecap: round; }
+.ta-line { stroke-linecap: round; stroke-linejoin: round; }
+
+/* 훈련 색 한 벌 */
+.ta-t-easy { --ta-c: var(--t-easy); --ta-on: var(--t-easy-on); }
+.ta-t-lsd { --ta-c: var(--t-lsd); --ta-on: var(--t-lsd-on); }
+.ta-t-tempo { --ta-c: var(--t-tempo); --ta-on: var(--t-tempo-on); }
+.ta-t-interval { --ta-c: var(--t-interval); --ta-on: var(--t-interval-on); }
+.ta-t-race { --ta-c: var(--t-race); --ta-on: var(--t-race-on); }
+.ta-t-rest { --ta-c: var(--t-rest); --ta-on: var(--t-rest-on); }
+.ta-piece .ta-line { stroke: var(--ta-c); }
+.ta-rest .ta-line { opacity: 0.75; }
+
+/* 빌드업: 점점 짙게 */
+.ta-b1 { opacity: 0.45; }
+.ta-b2 { opacity: 0.65; }
+.ta-b3 { opacity: 0.85; }
+
+/* 구간 번호 */
+.ta-badge-bg { fill: var(--c-surface); stroke: var(--ta-c); stroke-width: 0.8; }
+.ta-no { fill: var(--c-text); font-family: var(--ff-num); font-weight: var(--fw-bold); }
+.ta-pole { stroke: var(--c-text-2); }
+.ta-cloth { fill: var(--ta-c); }
+.ta-flag .ta-no { fill: var(--ta-on); }
+
+/* 흐르는 화살표 */
+.ta-arrow { stroke: var(--c-text-3); stroke-linecap: round; stroke-linejoin: round; opacity: 0.35; animation: ta-flow 2.4s linear infinite; }
+@keyframes ta-flow {
+  0%, 100% { opacity: 0.2; }
+  15% { opacity: 1; }
+  45% { opacity: 0.2; }
+}
+.ta-still .ta-arrow { animation: none; opacity: 0.7; }
+
+/* 달리는 중 */
+.ta-now .ta-line { filter: drop-shadow(0 0 1.6px var(--ta-c)); }
+.ta-live .ta-piece:not(.ta-now) .ta-line { opacity: 0.55; }
+.ta-dot { fill: var(--c-text); stroke: var(--c-surface); stroke-width: 0.8; }
+.ta-center { fill: var(--c-text); font-family: var(--ff-num); font-weight: var(--fw-heavy); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ta-arrow { animation: none; opacity: 0.7; }
+}
