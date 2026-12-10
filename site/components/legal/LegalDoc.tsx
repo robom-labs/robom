@@ -3,7 +3,7 @@
 // 변호사 검토 메모(review)는 화면에 그리지 않는다 — 초안(legal-drafts)에만 나온다.
 import { Fragment, type ReactNode } from "react";
 import { BreadcrumbLd } from "@/components/seo/JsonLd";
-import { PublicLayout } from "@/components/shell";
+import { AppShell } from "@/components/shell";
 import { A } from "@/components/ui";
 import type { LegalBlock, LegalDocument } from "@/data/legal";
 import "./legal.css";
@@ -58,7 +58,7 @@ function Block({ block }: { block: LegalBlock }) {
 
 export function LegalDoc({ doc, related }: { doc: LegalDocument; related: readonly { href: string; label: string }[] }) {
   return (
-    <PublicLayout>
+    <AppShell>
       <article className="doc lgl" aria-labelledby="lgl-title">
         <p className="eyebrow"><span aria-hidden="true" /> {doc.eyebrow}</p>
         <h1 id="lgl-title">{doc.title}</h1>
@@ -83,6 +83,6 @@ export function LegalDoc({ doc, related }: { doc: LegalDocument; related: readon
         ))}</p>
       </article>
       <BreadcrumbLd items={[{ name: doc.title, path: doc.path }]} />
-    </PublicLayout>
+    </AppShell>
   );
 }

@@ -3,7 +3,7 @@
 import { BreadcrumbLd } from "@/components/seo/JsonLd";
 import type { Metadata } from "next";
 import { IconInfo, IconMail } from "@/components/icons";
-import { PublicLayout } from "@/components/shell";
+import { AppShell } from "@/components/shell";
 import { A, Button } from "@/components/ui";
 import { LEGAL_EFFECTIVE, LEGAL_NUMBERS } from "@/data/legal";
 import { pageMeta } from "@/lib/seo";
@@ -18,7 +18,7 @@ export const metadata: Metadata = pageMeta({
 
 export default function RefundPage() {
   return (
-    <PublicLayout>
+    <AppShell>
       <article className="doc">
         <h1>환불 안내</h1>
         <p className="doc-lead">{PREMIUM_NAME} · {REFUND_PROMISE} · 월·연·평생 같음</p>
@@ -81,6 +81,6 @@ export default function RefundPage() {
         <p className="rf-foot">함께 보기: <A href="/terms/">이용약관</A> · <A href="/privacy/">개인정보 처리방침</A></p>
       </article>
       <BreadcrumbLd items={[{ name: "환불 안내", path: "/refund/" }]} />
-    </PublicLayout>
+    </AppShell>
   );
 }

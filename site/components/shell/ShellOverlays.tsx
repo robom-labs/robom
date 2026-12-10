@@ -3,17 +3,19 @@
 // 앱 틀과 첫 화면 틀이 한 번씩만 넣는다.
 /* eslint-disable @next/next/no-img-element -- 빌드 때 만든 고정 크기 QR SVG 라 이미지 런타임이 필요 없다. */
 import { useEffect, useMemo, useRef, useState } from "react";
+import { ShellAccount } from "@/components/auth/ShellAuth";
 import { LocateChip } from "@/components/region/LocateChip";
 import { REGIONS, SIDO_NAMES, type SidoName } from "@/data/regions";
 import type { SearchItem } from "@/data/search-index";
 import { setRegion, useLocation, useRegion } from "@/lib/region-store";
 import { INSTALL_QR_SRC, INSTALL_URL, PLAY_URL } from "@/lib/site";
-import { IconExternal, IconPhone, IconPlaces, IconRaces, IconSearch, IconTrain } from "../icons";
+import { Glyph, IconExternal, IconPhone, IconPlaces, IconRaces, IconSearch, IconTrain } from "../icons";
 import { NavIcon, UtilIcon } from "../nav-icons";
 import { A } from "../ui/A";
 import { Modal } from "../ui/Modal";
 import { toast, Toaster } from "../ui/Toast";
-import { NAV_EXTRA, NAV_GROUPS, NAV_TABS, type NavKey } from "./nav";
+import { MenuIcon } from "./MenuIcon";
+import { NAV_EXTRA, NAV_GROUPS, NAV_TABS, type NavKey, type NavSub } from "./nav";
 import { onOverlay, openOverlay, type OverlayName } from "./overlay-bus";
 
 type SearchModule = typeof import("@/data/search-index");
@@ -134,17 +136,19 @@ export function PhoneHandoff({ open, onClose }: { open: boolean; onClose: () => 
   );
 }
 
-type MoreItem = { key: string; label: string; href: string; icon?: React.ReactNode };
+type MoreItem = { key: string; label: string; href: string; icon?: React.ReactNode; current?: boolean };
 
-function MoreSheet({ open, onClose, active, title, items, groups, small, search }: { open: boolean; onClose: () => void; active?: NavKey; title: string; items?: MoreItem[]; groups?: { label: string; items: MoreItem[] }[]; small?: MoreItem[]; search?: boolean }) {
+function MoreSheet({ open, onClose, active, title, items, groups, small, search, account }: { open: boolean; onClose: () => void; active?: NavKey; title: string; items?: MoreItem[]; groups?: { label: string; items: MoreItem[] }[]; small?: MoreItem[]; search?: boolean; account?: boolean }) {
   return (
     <Modal open={open} onClose={onClose} title={title} labelledBy="more-title" className="sh-more">
+      {/* 맨 위: 로그인한 사람은 이름(내 정보로), 손님은 로그인 — 감사 "☰ 시트에 회원 이름 대신 로그인" 고침. */}
+      {account && <div className="sh-more-who"><ShellAccount /></div>}
       {search && <button type="button" className="sh-more-find" onClick={() => openOverlay("search")}><UtilIcon name="search" size={18} />대회·장소·훈련 찾기</button>}
       {groups?.map((group) => (
         <nav key={group.label} className="sh-more-grp" aria-label={group.label}>
           <p className="sh-more-cap">{group.label}</p>
           <div className="sh-more-list">
-            {group.items.map((item) => <a key={item.key} href={item.href} aria-current={item.key === active ? "page" : undefined}>{item.icon}{item.label}</a>)}
+            {group.items.map((item) => <a key={item.key} href={item.href} aria-current={item.current ? "page" : undefined}>{item.icon}{item.label}</a>)}
           </div>
         </nav>
       ))}
@@ -188,9 +192,15 @@ export function ShellOverlays({ active, variant = "app" }: { active?: NavKey; va
   }, []);
 
   const close = () => setOverlay(null);
-  // §56: ☰ 아래 시트 = 찾기 → 둘러보기 → 나 → 작은 줄(프리미엄 · 고객센터 · 앱 받기 · 로그인). 아래 탭에 있는 칸은 빼고 보여 준다.
-  const moreGroups = NAV_GROUPS.map((group) => ({ label: group.label, items: group.items.filter((item) => !NAV_TABS.includes(item.key)).map((item) => ({ key: item.key, label: item.label, href: item.href, icon: <NavIcon name={item.icon} on={item.key === active} size={22} /> })) })).filter((group) => group.items.length);
-  const moreSmall = [...NAV_EXTRA.map((item) => ({ key: item.key, label: item.label, href: item.href })), { key: "login", label: "로그인", href: "/login/" }];
+  // 대개편 0-B(④-6): 휴대폰 아래 다섯째 칸 "전체" 시트 = 나(이름·로그인) → 찾기 → 묶음(아래 탭에 없는 칸 + 훈련·모임 안의 칸) → 작은 줄.
+  const subIcon = (sub: NavSub) => (sub.key === "gym" ? <Glyph name="strength" size={22} /> : sub.key === "diet" ? <Glyph name="fuel" size={22} /> : <MenuIcon item={{ icon: sub.key === "chat" ? "chat" : sub.key === "plan" ? "plan" : "train" }} on={!!sub.on && sub.on === active} size={22} />);
+  const moreGroups = NAV_GROUPS.map((group) => ({
+    label: group.label,
+    items: group.items.flatMap((entry) => (NAV_TABS.includes(entry.key)
+      ? (entry.subs ?? []).filter((sub) => sub.href !== entry.href).map((sub) => ({ key: `${entry.key}-${sub.key}`, label: sub.label, href: sub.href, current: !!sub.on && sub.on === active, icon: subIcon(sub) }))
+      : [{ key: entry.key, label: entry.label, href: entry.href, current: entry.key === active, icon: <MenuIcon item={entry} on={entry.key === active} size={22} /> }])),
+  })).filter((group) => group.items.length);
+  const moreSmall = NAV_EXTRA.map((item) => ({ key: item.key, label: item.label, href: item.href }));
 
   return (
     <>
@@ -198,7 +208,7 @@ export function ShellOverlays({ active, variant = "app" }: { active?: NavKey; va
       <RegionPicker open={overlay === "region"} onClose={close} />
       <PhoneHandoff open={overlay === "phone"} onClose={close} />
       {variant === "app"
-        ? <MoreSheet open={overlay === "more"} onClose={() => setOverlay((now) => (now === "more" ? null : now))} active={active} title="메뉴" search groups={moreGroups} small={moreSmall} />
+        ? <MoreSheet open={overlay === "more"} onClose={() => setOverlay((now) => (now === "more" ? null : now))} active={active} title="전체" search account groups={moreGroups} small={moreSmall} />
         : <MoreSheet open={overlay === "menu"} onClose={close} title="메뉴" items={PUBLIC_MENU} />}
       <Toaster />
     </>

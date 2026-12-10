@@ -1,7 +1,7 @@
 // 없는 주소(404, 보드 PcStates 8). 막다른 길이 되지 않게 찾기, 뒤로, 오늘·대회, 그 밖의 자주 가는 곳을 둔다.
 import type { Metadata } from "next";
 import { IconHelp, IconPlaces, IconRaces, IconSearch, IconToday, IconTrain } from "@/components/icons";
-import { OverlayButton, PublicLayout } from "@/components/shell";
+import { AppShell, OverlayButton } from "@/components/shell";
 import { BackButton } from "@/components/states/BackButton";
 import { A, Button, buttonClass } from "@/components/ui";
 import { SITE_NAME } from "@/lib/site";
@@ -24,7 +24,7 @@ const MORE = [
 
 export default function NotFound() {
   return (
-    <PublicLayout mainClassName="nf">
+    <AppShell mainClassName="nf">
       <NotFoundTitle title={`${TITLE} | ${SITE_NAME}`} />
       <section className="nf-box" aria-labelledby="nf-title">
         <div className="nf-art" aria-hidden="true">
@@ -49,6 +49,6 @@ export default function NotFound() {
           <A className="ui-chip" href="/">첫 화면</A>
         </nav>
       </section>
-    </PublicLayout>
+    </AppShell>
   );
 }
