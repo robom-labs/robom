@@ -350,11 +350,6 @@
     "batch": "honam.json"
   },
   {
-    "host": "djrun.kr",
-    "why": "https:9015 열리나 글자 깨짐으로 날짜 판독 불가",
-    "batch": "honam.json"
-  },
-  {
     "host": "bsmarathon.co.kr",
     "why": "도메인 없음(ENOTFOUND)",
     "batch": "honam.json"
@@ -417,6 +412,11 @@
   {
     "host": "greenstep.co.kr",
     "why": "https 접속 거부(마라톤세상 서버)",
+    "batch": "honam.json"
+  },
+  {
+    "host": "jdmarathon.com",
+    "why": "도메인 없음(NXDOMAIN, 2026-12-10)",
     "batch": "honam.json"
   },
   {
