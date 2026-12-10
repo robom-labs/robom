@@ -14,6 +14,9 @@ import { parseRaceCourses, parseRaceVenues } from "../lib/race-course";
 /** 선을 어디서 얻었나. */
 export type CourseSource = "official_gpx" | "traced_official_image" | "traced_prev_edition";
 
+/** 달리는 방향을 공식 자료로 확인했나(known) 아닌가(unknown). */
+export type CourseDirection = "known" | "unknown";
+
 export type RaceCourse = {
   /** races.json 의 대회 id */
   raceId: string;
@@ -27,8 +30,17 @@ export type RaceCourse = {
   distanceKm: number;
   /** 코스 한마디(예: "평탄한 강변 왕복"). */
   summary: string;
-  /** [위도, 경도] 점들. 첫 점이 출발. */
+  /** [위도, 경도] 점들. 점 순서 = 달리는 순서(첫 점 출발 · 끝 점 도착). 여러 바퀴면 모든 바퀴가 이어져 있다. */
   line: readonly (readonly [number, number])[];
+  /**
+   * 달리는 방향을 아는지(v2 ⑯-5 흐르는 화살표). known = 공식 자료(화살표·번호·km 표지 / 주최 측 GPX 기록 순서 /
+   * 반환점 하나인 왕복 / 출발과 도착이 다른 편도)로 점 순서가 달리는 순서임을 확인. unknown = 공식 자료에 방향이 없음 → 화살표를 그리지 않는다.
+   */
+  direction: CourseDirection;
+  /** 반환점(돌아서는 곳)의 line 점 번호. 없으면 칸 없음. */
+  turnarounds?: readonly number[];
+  /** 같은 길을 도는 바퀴 수(2 이상일 때만). line 은 모든 바퀴를 담는다. */
+  laps?: number;
   /** [km, 높이 m] 점들. 없으면 오르막 그래프 칸을 숨긴다. */
   elevation?: readonly (readonly [number, number])[];
   /** 급수대 자리 [위도, 경도](공식 안내에 위치가 있을 때만). */

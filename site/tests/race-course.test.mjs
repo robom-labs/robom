@@ -17,6 +17,12 @@ test("자료 읽기: 맞는 코스만, 긴 것부터, 읽지 않는 칸은 버�
   assert.equal(list[0].gpxUrl, "https://example.com/a.gpx");
   assert.equal("waypoints" in list[1], false);
   assert.equal("notes" in list[1], false);
+  assert.equal(list[1].direction, "known", "방향 known");
+  assert.deepEqual(list[1].turnarounds, [2], "반환점: 처음·끝·밖·글자는 버리고 겹침 없이");
+  assert.equal("laps" in list[1], false, "1바퀴는 칸 없음");
+  assert.equal(list[0].direction, "unknown", "모르는 방향 값은 unknown(화살표 없음)");
+  assert.equal(list[0].laps, 2);
+  assert.equal("turnarounds" in list[0], false);
   assert.deepEqual(parseRaceCourses(null), {});
   assert.deepEqual(parseRaceCourses({ x: "nope" }), {});
 });
@@ -33,11 +39,29 @@ test("진짜 자료(data/race-courses.json)도 같은 읽기로 모두 들어온
       assert.ok(race.distances.some((d) => d.label === course.distanceLabel), `${id} ${course.distanceLabel}: races.json 종목 이름과 같음`);
       const km = cumulativeKm(course.line).at(-1);
       // 공식 거리(트레일은 종목 이름과 다른 실거리)와 비교: 주최 측 GPX ±3%, 공식 코스 그림을 길 위에 경유점마다 따라 그린 선 ±5%(12/7 피리님 기준).
-      const tolerance = course.source === "official_gpx" ? 0.03 : 0.05;
+      // 12/11 부터 새로 넣거나 다시 본 선(checked 2026-12-11 이후)은 출처와 상관없이 ±3%(v2 ⑥-9).
+      const tolerance = course.source === "official_gpx" || course.checked >= "2026-12-11" ? 0.03 : 0.05;
       assert.ok(Math.abs(km - course.distanceKm) / course.distanceKm <= tolerance, `${id} ${course.distanceLabel}: 길이 ${km.toFixed(2)}km`);
       assert.ok(course.line.length < 1500, `${id} ${course.distanceLabel}: 점 1500개 미만`);
       assert.ok(race.kind === "road" || course.source === "official_gpx", `${id}: 트레일은 주최 측 GPX 만`);
       assert.match(course.officialCourseUrl ?? "", /^https?:\/\//, `${id}: 공식 코스 쪽 링크`);
+    }
+    // 달리는 방향(v2 ⑯-5): 모든 선에 known/unknown 을 적고, 반환점·바퀴 수는 읽은 값과 같아야(버린 값 없음).
+    for (const raw of list) {
+      const course = all[id].find((c) => c.distanceLabel === raw.distanceLabel);
+      assert.ok(raw.direction === "known" || raw.direction === "unknown", `${id} ${raw.distanceLabel}: 방향 값(known/unknown)`);
+      assert.deepEqual(course.turnarounds ?? [], raw.turnarounds ?? [], `${id} ${raw.distanceLabel}: 반환점 점 번호`);
+      assert.equal(course.laps ?? 1, raw.laps ?? 1, `${id} ${raw.distanceLabel}: 바퀴 수`);
+      // 반환점은 선이 크게 꺾이는 곳(공식 "반환" 표시 — 같은 길 되돌아가기 또는 다리를 건너 맞은편 둔치로): 앞뒤 150m 로 잰 방향이 60° 이상 바뀐다.
+      const cum = cumulativeKm(course.line);
+      const heading = (a, b) => [(b[1] - a[1]) * Math.cos((a[0] * Math.PI) / 180), b[0] - a[0]];
+      for (const i of course.turnarounds ?? []) {
+        const at = course.line[i];
+        const u = heading(pointAtKm(course.line, Math.max(0, cum[i] - 0.15), cum), at);
+        const v = heading(at, pointAtKm(course.line, Math.min(cum.at(-1), cum[i] + 0.15), cum));
+        const turn = (Math.acos(Math.max(-1, Math.min(1, (u[0] * v[0] + u[1] * v[1]) / Math.hypot(...u) / Math.hypot(...v)))) * 180) / Math.PI;
+        assert.ok(turn >= 60, `${id} ${raw.distanceLabel}: ${cum[i].toFixed(2)}km 반환점에서 꺾임 ${Math.round(turn)}°`);
+      }
     }
   }
 });

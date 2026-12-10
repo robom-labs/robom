@@ -49,7 +49,7 @@ const DEFAULT_REASON = "주최 측 코스 발표 전";
 
 /** 장소 핀 하나를 코스 지도에 넘길 모양(선 길이 0). 종목·자리가 같으면 같은 것을 돌려준다. */
 function venueCourse(raceId: string, label: string, lat: number, lng: number): RaceCourse {
-  return { raceId, source: "traced_official_image", edition: 0, checked: "", distanceLabel: label, distanceKm: 0, summary: "", line: [[lat, lng], [lat, lng]] };
+  return { raceId, source: "traced_official_image", edition: 0, checked: "", distanceLabel: label, distanceKm: 0, summary: "", line: [[lat, lng], [lat, lng]], direction: "unknown" };
 }
 
 /** 종목 하나의 장소 보기 값: 이유·핀 자리·핀 글자·출처 줄. */
