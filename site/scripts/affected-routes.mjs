@@ -24,6 +24,8 @@ export const SCRIPT_ROUTES = {
   "e2e-page-admin.mjs": /^\/(admin|meet)\//,
   "e2e-page-auth.mjs": /^\/(login|auth|welcome|today|log)\//,
   "e2e-page-coursemap.mjs": /^\/(races\/[^/]+|places)\//,
+  // v2 틀: 창·시트 뒤로 = 닫기(셸 겹창) · 위치 한 창구(오늘 → 대회 → 코스).
+  "e2e-page-frame.mjs": /^\/(today|races|places)\//,
   "e2e-page-hash.mjs": /^\/(places|races)\//,
   "e2e-page-live.mjs": /^\/(me|meet|premium|train)\//,
   // 0-B: 위치 물음 세기(누르기 전 0번) — 동네 알약·위치 칩이 있는 쪽을 돈다.
@@ -216,7 +218,7 @@ export async function affected({ changed, base }) {
 
 // ── CI 일 나누기(matrix): 브라우저 둘 × {공개 쪽 e2e.mjs · e2e-page 스크립트 묶음 · fitcheck 조각} 이 동시에 돈다 ──
 // 스크립트 무게 = 12/9 WebKit 실행 초(guardrails 기록). 크로미움은 약 절반. 모르는 스크립트는 60초로 본다.
-const SCRIPT_SECONDS = { "e2e-page-admin.mjs": 15, "e2e-page-auth.mjs": 49, "e2e-page-coursemap.mjs": 40, "e2e-page-hash.mjs": 28, "e2e-page-live.mjs": 12, "e2e-page-loc.mjs": 40, "e2e-page-gate.mjs": 30, "e2e-page-log.mjs": 52, "e2e-page-map.mjs": 12, "e2e-page-me-settings.mjs": 30, "e2e-page-meet.mjs": 60, "e2e-page-misc.mjs": 130, "e2e-page-nickname.mjs": 70, "e2e-page-plan.mjs": 26, "e2e-page-seo.mjs": 26, "e2e-page-train.mjs": 60 };
+const SCRIPT_SECONDS = { "e2e-page-admin.mjs": 15, "e2e-page-auth.mjs": 49, "e2e-page-coursemap.mjs": 40, "e2e-page-frame.mjs": 45, "e2e-page-hash.mjs": 28, "e2e-page-live.mjs": 12, "e2e-page-loc.mjs": 40, "e2e-page-gate.mjs": 30, "e2e-page-log.mjs": 52, "e2e-page-map.mjs": 12, "e2e-page-me-settings.mjs": 30, "e2e-page-meet.mjs": 60, "e2e-page-misc.mjs": 130, "e2e-page-nickname.mjs": 70, "e2e-page-plan.mjs": 26, "e2e-page-seo.mjs": 26, "e2e-page-train.mjs": 60 };
 // fitcheck 한 쪽(6폭)에 드는 초: 12/9 전체 764쪽 크로미움 1832초·웹킷 3202초(탭 3개) → 쪽당 2.4초·4.2초.
 const FIT_SECONDS = { chromium: 2.4, webkit: 4.2 };
 const TARGET_SECONDS = 330; // 일 하나가 준비(약 2분) 뒤 5분 남짓에 끝나게

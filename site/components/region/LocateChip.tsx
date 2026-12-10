@@ -2,7 +2,8 @@
 // 현재 위치 칸(REVISION §47·§48 → 대개편 0-B "위치는 한 번만").
 // - full: 동네 고르기 창 맨 위. 이유를 먼저 보여 주고, [내 위치로 찾기]를 눌러야 브라우저가 묻는다.
 // - compact: 첫 화면 점수 카드·대회 "가까운 순" 줄의 작은 칩. 처음이거나 막혀 있으면 동네 고르기 창(이유·허락하는 법)을 연다.
-// 위치는 이 브라우저 안에서 시·군·구를 찾는 데만 쓰고, 찾은 시·군·구 이름만 기억한다(lib/region-store).
+// 위치는 이 브라우저 안에서만 쓴다(lib/region-store): 찾은 시·군·구 이름, 그리고 이 창에서만 30분 동안 약 100m 로 줄인 점.
+// "다시 찾기"·"다시 해 보기"만 기억을 건너뛰고 새로 묻는다(fresh). 처음 [내 위치로 찾기]는 이 창에서 찾아 둔 게 있으면 묻지 않는다.
 import { useState } from "react";
 import { findRegion } from "@/data/regions";
 import { findMyRegion, resumeLocation, stopLocating, useLocation, type LocState } from "@/lib/region-store";
@@ -50,7 +51,7 @@ function FullChip({ loc, className }: { loc: LocState; className: string }) {
       <div className={`loc-box ${className}`} data-state="on">
         <p className="loc-line"><IconPin size={16} /><span><b>현재 위치 · {here}</b>{foundDay(loc.at) && <small> ({foundDay(loc.at)})</small>}</span></p>
         <div className="loc-row">
-          <button type="button" className="loc-btn" onClick={() => void findMyRegion()}>내 위치 다시 찾기</button>
+          <button type="button" className="loc-btn" onClick={() => void findMyRegion({ fresh: true })}>내 위치 다시 찾기</button>
           <button type="button" className="loc-btn" onClick={() => stopLocating()}>위치 쓰지 않기</button>
         </div>
       </div>
@@ -62,14 +63,14 @@ function FullChip({ loc, className }: { loc: LocState; className: string }) {
         <p className="loc-line" role="status"><IconPin size={16} /><span>브라우저에서 위치가 막혀 있어요. 아래에서 동네를 직접 골라도 돼요.</span></p>
         <div className="loc-row">
           <AllowHelp />
-          <button type="button" className="loc-btn" onClick={() => void findMyRegion()}>다시 해 보기</button>
+          <button type="button" className="loc-btn" onClick={() => void findMyRegion({ fresh: true })}>다시 해 보기</button>
         </div>
       </div>
     );
   }
   return (
     <div className={`loc-box ${className}`} data-state={loc.status}>
-      <p className="loc-line"><IconPin size={16} /><span>내 위치로 가까운 동네 날씨·대회를 볼까요? 위치는 이 브라우저 안에서 동네를 찾는 데만 쓰고, <b>찾은 동네 이름만</b> 기억해요. <a href="/terms/location/">위치기반서비스 이용약관</a></span></p>
+      <p className="loc-line"><IconPin size={16} /><span>내 위치로 가까운 동네 날씨·대회를 볼까요? 위치는 이 기기 안에서만 쓰고, <b>찾은 동네 이름만</b> 기억해요(대략의 위치는 이 창에서 30분만). <a href="/terms/location/">위치기반서비스 이용약관</a></span></p>
       <div className="loc-row">
         {loc.status === "off" && found
           ? <button type="button" className="loc-btn loc-btn--main" onClick={resumeLocation}>현재 위치로 돌아가기 · {findRegion(loc.found!)?.city}</button>
