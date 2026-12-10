@@ -1,5 +1,6 @@
 // 시·도별 러닝 코스. 시·도마다 정적 쪽 하나(/places/busan/). 찾기 결과는 /places/busan/#장소 로 들어온다.
 // 맨 위 지역 바로가기: 전국 + 16개 시·도(행정 순서 고정, 같은 크기, 개수 작게). 카드는 찾기 화면과 같은 틀(종류·지역 · 코스 길이 · 한 줄 설명, §54).
+// 대개편 6+7 1단계: 카드 사진 자료는 서버에서 곳마다 만들어 넘긴다(사진 출처 묶음을 화면 스크립트에 싣지 않음), 사진은 보일 때만 받는다.
 // 쪽 아래 작은 글(자료 기준일·후기 준비 중)은 두지 않는다 — 설정 맨 아래 "자료 안내". 그린 지도 출처만 지도 바로 아래에 작게.
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -9,14 +10,17 @@ import { AppShell } from "@/components/shell";
 import { A, Button, Card, PageHeader, SectionTitle } from "@/components/ui";
 import { amenitiesOf } from "@/data/place-info";
 import { PLACES, placesOf, placesOn, type Place } from "@/data/places";
-import { placeLengthText, placeSummary } from "@/data/place-summary";
+import { placeSummary } from "@/data/place-summary";
 import { SIDO, SIDO_ALIASES, sidoBySlug, type Sido } from "@/data/regions";
 import { todayInKorea } from "@/lib/dates";
-import { breadcrumbList, pageMeta } from "@/lib/seo";
+import { breadcrumbList, jsonLdSafe, pageMeta } from "@/lib/seo";
 import { placePath } from "@/lib/race-collections";
 import { SITE_ORIGIN } from "@/lib/site";
 import { KIND_COLOR, KIND_FILTERS, KIND_GLYPH, KindLabel, kindIconOf, kindName } from "../kinds";
+import { lenOf } from "../card-data";
+import { gallerySlides } from "../gallery-data";
 import { NaverPhotosLink, PlaceGallery } from "../PlacePhotos";
+import { LengthLine } from "../units";
 import { RegionMap } from "./RegionMap";
 import "../places.css";
 
@@ -82,13 +86,13 @@ function structuredData(sido: Sido, places: readonly Place[]) {
 function PlaceCard({ place, as: Heading }: { place: Place; as: "h2" | "h3" }) {
   return (
     <li className="pl-r-card" id={place.id}>
-      <PlaceGallery place={place} naver={false} />
+      <PlaceGallery place={place} slides={gallerySlides(place)} naver={false} />
       <Heading><A className="pl-r-name" href={placePath(place)}>{place.name}</A></Heading>
       <p className="pl-card-meta">
         <KindLabel kind={place.kind} />
         <span>{place.city}</span>
       </p>
-      <p className="pl-card-len">{placeLengthText(place)}</p>
+      <p className="pl-card-len"><LengthLine len={lenOf(place)} kind={place.kind} /></p>
       <p className="pl-card-say">{placeSummary(place)}</p>
       <NaverPhotosLink place={place} className="pl-r-link" />
     </li>
@@ -151,7 +155,7 @@ export default async function PlacesRegionPage({ params }: Params) {
       {/* 사진 저작권 표시(사진마다 아래 한 줄 + 모아 보기)는 그 자리에 작게 남긴다(§54). */}
       <p className="pl-note pl-r-photos"><A href="/places/photo-credits/">사진 출처 모아 보기</A></p>
 
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData(sido, places)).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdSafe(structuredData(sido, places)) }} />
     </AppShell>
   );
 }
