@@ -44,6 +44,16 @@ function start() {
     backend?.onChange(() => void refresh());
     return refresh();
   });
+  // 로봄 앱 안 웹 화면(UA 에 RobomApp/)일 때만: 앱이 로그인을 넘겨줄 함수를 연다. 보통 브라우저는 이 묶음을 받지도 않는다.
+  if (/\bRobomApp\/\d/.test(window.navigator.userAgent)) {
+    void import("./app-handoff").then(({ installAppHandoff }) => installAppHandoff({
+      win: window as unknown as Parameters<typeof installAppHandoff>[0]["win"],
+      getBackend: getAuthBackend,
+      currentUserId: () => snapshot.user?.id ?? null,
+      forgetPerson: () => forgetThisBrowser(false),
+      refresh,
+    })).catch(() => { /* 못 열어도 손님 화면 그대로 */ });
+  }
 }
 
 function subscribe(listener: () => void) {
