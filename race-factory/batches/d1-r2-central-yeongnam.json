@@ -1,0 +1,642 @@
+{
+  "batch": "d1-r2-central-yeongnam",
+  "races": [
+    {
+      "id": "busan-baegyangsan-forest-run",
+      "name": "2027 백양산 숲길 건강달리기 대회",
+      "year": 2027,
+      "date": "2027-05-30",
+      "start_time": "07:00",
+      "sido": "부산",
+      "city": "부산진구",
+      "venue": "부산학생문화교육회관 광장",
+      "type": "트레일",
+      "distances": [
+        "트레일21K",
+        "트레일10K"
+      ],
+      "registration": {
+        "open": "2027-01-01T00:00:00+09:00",
+        "close": "2027-04-30T23:59:00+09:00"
+      },
+      "fee": {
+        "트레일21K": 50000,
+        "트레일10K": 50000
+      },
+      "capacity": 900,
+      "organizer": "주최·주관 (사)부산아마츄어마라톤클럽연맹",
+      "official_url": "http://www.bsama.co.kr/run/1001.asp?T=3&wma=1",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://www.bsama.co.kr/run/1001.asp?T=3&wma=1",
+          "fields": [
+            "name",
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "fee",
+            "capacity",
+            "organizer",
+            "registration",
+            "city"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "확정",
+      "verify": "백양산 임도 레이스(21km·10km), 6km는 걷기라 종목에서 뺌(참가비 4만원). 접수 2027-01-01~04-30, 시각 미표기·조기마감 가능. 정원은 3종목 합계 900명. 온라인 신청 화면은 아직 첫 화면으로 돌아감. 시·군·구는 대회장(학생문화교육회관) 위치로 적음. 지난 대회 날짜 공식 페이지에서 못 찾음. 구는 요강 오시는길의 대회장 주소(부산진구 성지곡로15, 부산학생교육문화회관 앞 광장) 기준",
+      "prev_edition": null
+    },
+    {
+      "id": "daejeon-miracle-marathon",
+      "name": "토닥토닥 기적의 마라톤",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "대전",
+      "city": "유성구",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "사단법인 토닥토닥",
+      "official_url": "https://todagmarathon.com/offline",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://todagmarathon.com/offline",
+          "fields": [
+            "organizer",
+            "city",
+            "prev_edition"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트에 2026 제11회(4/19 08:00, 둔산대교 출발 갑천변, 하프·10K·5K)만 있음. 2027 날짜·종목 미발표. 주최는 사이트 운영 법인(사단법인 토닥토닥) 기준, 시·군·구는 2026 출발지(유성구 도룡동) 기준",
+      "prev_edition": {
+        "date": "2026-04-19",
+        "url": "https://todagmarathon.com/offline"
+      }
+    },
+    {
+      "id": "busan-korearun-hoedongho-trail-run",
+      "name": "[2027 시즌1] 회동호 트레일런 (KoreaRun)",
+      "year": 2027,
+      "date": "2027-04-03",
+      "start_time": "07:30",
+      "sido": "부산",
+      "city": "금정구",
+      "venue": "스포원파크 한물교 하단",
+      "type": "트레일",
+      "distances": [
+        "트레일25K"
+      ],
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": {
+        "트레일25K": 30000
+      },
+      "capacity": 200,
+      "organizer": "KoreaRun (대회 조직위원회)",
+      "official_url": "https://korearun01.imweb.me/46",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://korearun01.imweb.me/46",
+          "fields": [
+            "name",
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "fee",
+            "capacity",
+            "organizer",
+            "prev_edition"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "확정",
+      "verify": "접수는 '2027년 1월 중 추후 공지'라 비움. 명품트레일런(mtrailrun) 주최의 '부산 회동호 트레일런'(2027-02-28)과는 주최·날짜가 다른 별개 대회. 지난 대회는 같은 페이지의 2026 시즌2(10/10)",
+      "prev_edition": {
+        "date": "2026-10-10",
+        "url": "https://korearun01.imweb.me/46"
+      },
+      "course_notes": {
+        "트레일25K": "주최 측 상세 코스 지도 발표 전, 스포원파크 출발·부엉산 경유 역방향 코스로 안내"
+      }
+    },
+    {
+      "id": "busan-korearun-thema-imdo-trail-run",
+      "name": "테마임도 트레일런 (KoreaRun)",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "부산",
+      "city": "금정구",
+      "venue": null,
+      "type": "트레일",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "KoreaRun (대회 조직위원회)",
+      "official_url": "https://korearun01.imweb.me/53",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://korearun01.imweb.me/53",
+          "fields": [
+            "organizer",
+            "city",
+            "prev_edition"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 요강에 2026 대회(8/8 07:00, 스포원파크 출발, 25K·50K)만 있음. 2027 날짜·종목 미발표. 시·군·구는 2026 출발지(금정구 스포원파크) 기준",
+      "prev_edition": {
+        "date": "2026-08-08",
+        "url": "https://korearun01.imweb.me/53"
+      }
+    },
+    {
+      "id": "just-run10-sejong-spring",
+      "name": "JUST RUN10 세종 상반기",
+      "year": 2027,
+      "date": "2027-02-27",
+      "start_time": "09:00",
+      "sido": "세종",
+      "city": null,
+      "venue": "세종마루공원 밑 금강변 인근",
+      "type": "로드",
+      "distances": [
+        "10K",
+        "5K"
+      ],
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": {
+        "10K": 50000,
+        "5K": 45000
+      },
+      "capacity": 3000,
+      "organizer": "주최 (주)러닝브레이커 / 주관 전국러닝협회",
+      "official_url": "https://runten.co.kr/competitions/a6d83a00-01d5-44f2-8bca-9449612e5c90",
+      "registration_url": "https://runten.co.kr/competitions/a6d83a00-01d5-44f2-8bca-9449612e5c90",
+      "sources": [
+        {
+          "url": "https://runten.co.kr/competitions/a6d83a00-01d5-44f2-8bca-9449612e5c90",
+          "fields": [
+            "name",
+            "date",
+            "start_time",
+            "venue",
+            "distances",
+            "fee",
+            "organizer",
+            "registration_url"
+          ],
+          "checked": "2026-12-10"
+        },
+        {
+          "url": "https://runten.co.kr/competitions",
+          "fields": [
+            "capacity",
+            "prev_edition"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "확정",
+      "verify": "공식 페이지가 스크립트로 그려져 브라우저로 읽음. 지금 '접수 중'이나 접수 기간 글로 없음. 정원은 대회 목록의 '선착순 3,000명'. 신청은 회원가입 뒤 같은 페이지 신청 칸에서. 지난 대회는 목록의 2026 상반기(2/28)",
+      "prev_edition": {
+        "date": "2026-02-28",
+        "url": "https://runten.co.kr/competitions/066a43c5-37b0-466b-a0d0-b59aa73f73fc"
+      },
+      "course_notes": {
+        "10K": "주최 측 10K 코스 지도 발표 전, 출발·도착은 세종마루공원 밑 금강변으로 안내",
+        "5K": "주최 측 5K 코스 지도 발표 전, 출발·도착은 세종마루공원 밑 금강변으로 안내"
+      }
+    },
+    {
+      "id": "just-run10-cheongju-spring",
+      "name": "JUST RUN10 청주 상반기",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "충북",
+      "city": "청주시",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "주최 (주)러닝브레이커 / 주관 전국러닝협회",
+      "official_url": "https://runten.co.kr/competitions",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://runten.co.kr/competitions",
+          "fields": [
+            "name",
+            "prev_edition"
+          ],
+          "checked": "2026-12-10"
+        },
+        {
+          "url": "https://runten.co.kr/competitions/694408b6-ce50-4532-940b-cfa1b4485e7b",
+          "fields": [
+            "organizer",
+            "city",
+            "prev_edition"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 대회 목록에 '2027 상반기 예정·접수 예정'으로만 있고 날짜 없음(스크립트 페이지라 브라우저로 읽음). 종목·참가비는 2027 미발표라 비움. 주최·시·군·구는 지난 대회(2026 대회 3/21 09:00 무심천 체육공원 인근) 기준",
+      "prev_edition": {
+        "date": "2026-03-21",
+        "url": "https://runten.co.kr/competitions/694408b6-ce50-4532-940b-cfa1b4485e7b"
+      }
+    },
+    {
+      "id": "just-run10-daegu-spring",
+      "name": "JUST RUN10 대구 상반기",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "대구",
+      "city": "동구",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "주최 (주)러닝브레이커 / 주관 전국러닝협회",
+      "official_url": "https://runten.co.kr/competitions",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://runten.co.kr/competitions",
+          "fields": [
+            "name",
+            "prev_edition"
+          ],
+          "checked": "2026-12-10"
+        },
+        {
+          "url": "https://runten.co.kr/competitions/6b5ee82e-d28d-4a58-a51d-997087ddd8c3",
+          "fields": [
+            "organizer",
+            "city",
+            "prev_edition"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 대회 목록에 '2027 상반기 예정·접수 예정'으로만 있고 날짜 없음(스크립트 페이지라 브라우저로 읽음). 종목·참가비는 2027 미발표라 비움. 주최·시·군·구는 지난 대회(2026 대회 5/30 08:00 동구 화랑교 밑 금호강) 기준",
+      "prev_edition": {
+        "date": "2026-05-30",
+        "url": "https://runten.co.kr/competitions/6b5ee82e-d28d-4a58-a51d-997087ddd8c3"
+      }
+    },
+    {
+      "id": "just-run10-yangsan-spring",
+      "name": "JUST RUN10 양산 상반기",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "경남",
+      "city": "양산시",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "주최 (주)러닝브레이커 / 주관 전국러닝협회",
+      "official_url": "https://runten.co.kr/competitions",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://runten.co.kr/competitions",
+          "fields": [
+            "name",
+            "prev_edition"
+          ],
+          "checked": "2026-12-10"
+        },
+        {
+          "url": "https://runten.co.kr/competitions/c626ed83-0e41-4830-9ce0-5b33659cc63b",
+          "fields": [
+            "organizer",
+            "city",
+            "prev_edition"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 대회 목록에 '2027 상반기 예정·접수 예정'으로만 있고 날짜 없음(스크립트 페이지라 브라우저로 읽음). 종목·참가비는 2027 미발표라 비움. 주최·시·군·구는 지난 대회(2026 대회 5/16 08:30 양산 가산수변공원 일원) 기준",
+      "prev_edition": {
+        "date": "2026-05-16",
+        "url": "https://runten.co.kr/competitions/c626ed83-0e41-4830-9ce0-5b33659cc63b"
+      }
+    },
+    {
+      "id": "just-run10-daejeon-spring",
+      "name": "JUST RUN10 대전 상반기",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "대전",
+      "city": "서구",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "주최 (주)러닝브레이커 / 주관 전국러닝협회",
+      "official_url": "https://runten.co.kr/competitions",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://runten.co.kr/competitions",
+          "fields": [
+            "name",
+            "prev_edition"
+          ],
+          "checked": "2026-12-10"
+        },
+        {
+          "url": "https://runten.co.kr/competitions/9a3136da-306a-463f-9fe9-01a6af5a9dc3",
+          "fields": [
+            "organizer",
+            "city",
+            "prev_edition"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 대회 목록에 '2027 상반기 예정·접수 예정'으로만 있고 날짜 없음(스크립트 페이지라 브라우저로 읽음). 종목·참가비는 2027 미발표라 비움. 주최·시·군·구는 지난 대회(2026 대회 6/13 08:00 엑스포 시민광장 일원) 기준. 구는 2026 대회 장소(엑스포 시민광장 일원) 기준, 광장 주소는 같은 장소를 쓰는 한밭울트라 공식 오시는길(대전 서구 만년동)로 확인",
+      "prev_edition": {
+        "date": "2026-06-13",
+        "url": "https://runten.co.kr/competitions/9a3136da-306a-463f-9fe9-01a6af5a9dc3"
+      }
+    },
+    {
+      "id": "pyeongchang-snow-run",
+      "name": "2026 평창 스노우런",
+      "year": 2026,
+      "date": "2026-12-12",
+      "start_time": null,
+      "sido": "강원",
+      "city": "평창군",
+      "venue": "알펜시아 스키점프센터",
+      "type": "로드",
+      "distances": [
+        "15K",
+        "7.5K"
+      ],
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": {
+        "15K": 70000,
+        "7.5K": 50000
+      },
+      "capacity": null,
+      "organizer": "주최·주관 (재)평창관광문화재단",
+      "official_url": "https://winter700.com/events",
+      "registration_url": "https://order.doortoout.com/12/8/78",
+      "sources": [
+        {
+          "url": "https://order.doortoout.com/12/8/78",
+          "fields": [
+            "name",
+            "date",
+            "venue",
+            "distances",
+            "fee",
+            "organizer",
+            "registration_url"
+          ],
+          "checked": "2026-12-10"
+        },
+        {
+          "url": "https://winter700.com/events",
+          "fields": [
+            "name",
+            "registration_url"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "확정",
+      "verify": "공식 신청 페이지(윈터700이 연결한 도어투아웃)의 안내 그림·표를 브라우저로 직접 읽음(글자 데이터 아님). 15K는 7.5km 두 바퀴 경쟁부(20세 이상), 7.5K는 비경쟁, 100m 키즈부는 뺌. 눈 덮인 올림픽 경기장·700골프클럽 순환 코스. 출발 시각·접수 기간 글로 없음, 신청 페이지는 '주문 기간 종료'. 지난 대회 날짜 공식 페이지에서 못 찾음 · 장소 원래 표기: 알펜시아 스키점프센터 (출발·결승)",
+      "prev_edition": null,
+      "course_notes": {
+        "15K": "주최 측 상세 코스 지도 발표 전, 스키점프센터 출발·700골프클럽·바이애슬론센터 경유 7.5km 두 바퀴로 안내",
+        "7.5K": "주최 측 상세 코스 지도 발표 전, 스키점프센터 출발·도착 7.5km 한 바퀴로 안내"
+      }
+    },
+    {
+      "id": "cheongsong-apple-trail-run",
+      "name": "청송사과 트레일런",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "경북",
+      "city": "청송군",
+      "venue": null,
+      "type": "트레일",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "주최·주관 청송군, 매일신문 / 진행 파란상상",
+      "official_url": "https://csmarathon.co.kr/csmarathon/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://csmarathon.co.kr/csmarathon/",
+          "fields": [
+            "organizer",
+            "prev_edition"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "공식 사이트에 2026 대회(10/25 09:00, 하프·10K·5K)만 있음. 2027 날짜·종목 미발표. 주최·시·군은 2026 대회 기준",
+      "prev_edition": {
+        "date": "2026-10-25",
+        "url": "https://csmarathon.co.kr/csmarathon/"
+      }
+    },
+    {
+      "id": "daejeon-worldrun-marathon-festival",
+      "name": "대전 월드런 마라톤 축제 (전마협)",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "대전",
+      "city": "서구",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "전국마라톤협회, 월드런",
+      "official_url": "http://run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=06",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=06",
+          "fields": [
+            "organizer",
+            "prev_edition",
+            "city"
+          ],
+          "checked": "2026-12-10"
+        },
+        {
+          "url": "http://run1080.com/new/index.php?sub=sub01_m01_c01&syear=2025&smonth=06",
+          "fields": [
+            "prev_edition"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "전마협 대회일정에 2025(창단 24주년)·2026(25주년, 6/14 대전엑스포시민광장) 대회가 있음. 2027 일정은 아직 없음. 정보 사이트의 '2027 월드런 마라톤 페스타'(4/10 금산)는 장소가 달라 같은 대회인지 모름. 시·군·구는 대회장(엑스포시민광장) 기준. 구는 2026 대회 장소(대전엑스포시민광장) 기준, 광장 주소는 한밭울트라 공식 오시는길(대전 서구 만년동)로 확인",
+      "prev_edition": {
+        "date": "2026-06-14",
+        "url": "http://run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=06"
+      }
+    },
+    {
+      "id": "sangju-gotgam-marathon",
+      "name": "상주 곶감 마라톤 대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "경북",
+      "city": "상주시",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "전국마라톤협회",
+      "official_url": "http://run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=11",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=11",
+          "fields": [
+            "organizer",
+            "prev_edition"
+          ],
+          "checked": "2026-12-10"
+        },
+        {
+          "url": "http://run1080.com/new/index.php?sub=sub01_m01_c01&syear=2025&smonth=11",
+          "fields": [
+            "prev_edition"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "전마협 대회일정에 2025 제23회·2026 제24회(11/15 상주시민운동장)가 있음. 2027 일정은 아직 없음. 요강 상세는 mara1080 쪽이라 보지 않음",
+      "prev_edition": {
+        "date": "2026-11-15",
+        "url": "http://run1080.com/new/index.php?sub=sub01_m01_c01&syear=2026&smonth=11"
+      }
+    }
+  ],
+  "blocked": [
+    {
+      "host": "k-marathon.or.kr",
+      "why": "보안 업데이트 점검 공지만 보임(~12-15), 환경사랑 부산 K-런·양산 배내골 애플런 미확인"
+    },
+    {
+      "host": "www.hrun.co.kr",
+      "why": "호스팅 기간 만료 안내만 나옴(한밭 런앤워크)"
+    },
+    {
+      "host": "www.xn--3e0b74d44h2nczb998h9tb24ds3tnvj.kr",
+      "why": "403 (충남 태안 전국어울림마라톤, 1차 때와 같음 - 다시 시도 안 함)"
+    }
+  ],
+  "unconfirmed_names": [
+    "단양팔경마라톤 (danyangmarathon.kr는 http로 열리나 달빛레이스 안내만, 2026-04-19 제20회 추정)",
+    "울진 금강송 힐링마라톤 (ujrun.kr http로 열리나 '2027년 대회는' 쪽 빈칸, 지난 대회일 글 없음)",
+    "독도수호를 위한 동호인 마라톤 (경주시육상연맹 공지에 제24회 안내는 있으나 대회일 글 없음)",
+    "천안삼거리 흥타령울트라마라톤 (chultra.kr http로 열림, 2026 대회 취소 공지, 2025 대회일 글 없음)",
+    "울산 남구육상연맹 고래마라톤·남구청장배·회장배 단축마라톤 (노션 안내 본문에 날짜 없음, 날짜는 '참가자 전용·공유 금지' 가이드북에만 있어 쓰지 않음)",
+    "서봉기단축마라톤 (문경시육상연맹, 공식 안내가 다음 카페뿐)",
+    "코리아 나이트 런 태백 (koreanightrun.imweb.me 안내가 그림뿐)",
+    "KOLON TRAIL RUN 횡성 (kolonsport.com 이벤트 페이지가 그림뿐)",
+    "2026 코리아 정글 트레일 (인제 방태산, OSK osk.run/158에 2026-07-04 대회만, 해마다 열리는지 불명)",
+    "K-거상 트레일 러닝 대회 (의령, 경남관광재단 kpioneertrailrun.co.kr에 2026-11-21 대회만, 첫 대회로 보임)",
+    "THE PACER SERIES 청주 청남대 (thepacerseries.com에 2026-06-28 대회만)",
+    "한밭 런앤워크 (대전, hrun.co.kr 호스팅 만료)",
+    "환경사랑 부산 K-런·양산 배내골 애플런 (k-marathon.or.kr 12/15까지 점검)",
+    "JUST RUN10 김해 대동·세종/청주/대전/대구 하반기 (runten.co.kr 지난대회에 2026만, 2027 예정 목록에 없음)",
+    "울산 동구 염포산 전국마라톤 (http 사이트에 2025 제4회만)",
+    "부산 영도·밀양아리랑 트레일런 등 명품트레일런 2025 대회 (밀양아리랑은 2025-05-17 뒤 개최 기록 없음)",
+    "비포 선라이즈 슬로우 마라톤 강릉 (강릉관광개발공사 힐링투어 행사, 비경쟁 슬로우 런이라 제외)",
+    "메르세데스-벤츠 기브앤 레이스 (GIVE 'N RACE) (다음 대회 장소 미발표(부산이 아닐 수 있음)라 보류, 공식 https://www.givenrace.com/)"
+  ]
+}

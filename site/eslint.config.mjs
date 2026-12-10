@@ -24,7 +24,7 @@ const eslintConfig = defineConfig([
   {
     files: [
       "app/plan/PlanScreen.tsx", "app/plan/new/PlanMaker.tsx", "app/log/LogAnalysis.tsx", "app/log/[[]id]/RunDetailView.tsx",
-      "components/landing/art.tsx", "components/me/MeLive.tsx", "components/me/MeScreen.tsx", "components/train/DietTab.tsx", "components/train/RunTab.tsx",
+      "components/landing/art.tsx", "components/train/DietTab.tsx", "components/train/RunTab.tsx",
     ],
     rules: { "no-restricted-imports": "off" },
   },

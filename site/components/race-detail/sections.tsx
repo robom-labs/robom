@@ -1,16 +1,18 @@
 // 대회 상세의 칸들(서버에서 그린다). 자료가 진짜로 있는 것만 보여 주고, 없는 칸은 "공개 전"이나 다른 정보로 바꾼다(R1 §7·§8).
 import type { ReactNode } from "react";
-import { IconCalendar, IconClock, IconExternal, IconInfo, IconList, IconMap, IconMe, IconPhone, IconPin, IconRoute, IconStar } from "@/components/icons";
+import { IconCalendar, IconCheck, IconClock, IconExternal, IconInfo, IconList, IconMap, IconMe, IconPhone, IconPin, IconRoute, IconStar } from "@/components/icons";
 import { OverlayButton } from "@/components/shell";
 import { A, DistanceChip, SectionTitle } from "@/components/ui";
 import { totalClimb, venueOf, type RaceCourse } from "@/data/race-detail-courses";
-import { ORGANIZER_CHECK_NOTE, type Race } from "@/data/races";
+import { ORGANIZER_CHECK_NOTE, RACES_TODAY, type Race } from "@/data/races";
+import { checkedInfo } from "@/app/races/race-status";
 import { formatDay } from "@/lib/dates";
 import { getRaceWeather, RACE_WEATHER_CREDIT } from "@/lib/weather/race-weather";
 import { SUPPORT_EMAIL } from "@/lib/site";
 import { kmOf } from "./pace";
 import type { LiveRace } from "./live";
 import { RaceCourseExplorer, type VenueSpot } from "./RaceCourseExplorer";
+import { RaceKm } from "./units";
 
 /** "08:00" → "오전 8시", "13:30" → "오후 1시 30분" */
 export function startText(time: string) {
@@ -63,9 +65,11 @@ export function keyFacts(race: Race, course: RaceCourse | null): Fact[] {
   ];
 }
 
-/** 핵심 6칸. 모든 대회에 같은 6칸이 같은 차례로 나온다(빈 칸은 회색 "공개 전" 칩 · 칸이 사라지거나 한 문장으로 바뀌지 않는다). */
-export function KeyFacts({ race, course }: { race: Race; course: RaceCourse | null; asOf?: string }) {
+/** 핵심 6칸. 모든 대회에 같은 6칸이 같은 차례로 나온다(빈 칸은 회색 "공개 전" 칩 · 칸이 사라지거나 한 문장으로 바뀌지 않는다).
+ *  아래 한 줄: 공식 사이트에서 확인한 날(자료의 checked · 대개편 5 1단계). 30일 넘으면 "바뀌었을 수 있음". */
+export function KeyFacts({ race, course, asOf }: { race: Race; course: RaceCourse | null; asOf?: string }) {
   const facts = keyFacts(race, course);
+  const checked = checkedInfo(asOf, RACES_TODAY);
   return (
     <section className="ui-card rd-facts-card" aria-label="핵심 정보">
       <dl className="rd-facts">
@@ -76,6 +80,12 @@ export function KeyFacts({ race, course }: { race: Race; course: RaceCourse | nu
           </div>
         ))}
       </dl>
+      {checked && (
+        <p className="rd-checked" data-stale={checked.stale || undefined}>
+          <IconCheck size={15} />
+          <span>공식 사이트 확인 <b>{checked.text}</b>{checked.stale ? ` · ${checked.ago}일 지남 · 바뀌었을 수 있음` : " · 신청 전 공식 사이트에서 한 번 더"}</span>
+        </p>
+      )}
     </section>
   );
 }
@@ -200,7 +210,7 @@ export function FeeSection({ race }: { race: Race }) {
               return (
                 <tr key={item.label}>
                   <td><DistanceChip label={item.label} group={item.group} /></td>
-                  <td className="r">{km ? <span className="num">{km === 42.195 ? "42.195" : km === 21.0975 ? "21.1" : km}km</span> : <Tbd />}</td>
+                  <td className="r">{km ? <RaceKm km={km} /> : <Tbd />}</td>
                   <td className="r">{fee != null ? <b className="num">{fee.toLocaleString("ko-KR")}<small>원</small></b> : <Tbd />}</td>
                   <td className="r"><Tbd /></td>
                 </tr>

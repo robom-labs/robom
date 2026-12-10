@@ -1,15 +1,18 @@
 // 내 정보(24판 PcMe·Me·MyLevel, LAYOUT_MAP §11). 틀 A: 위 띠(프로필 2/3 + 레벨 1/3) → 왼쪽 2/3(L1~L5) + 오른쪽 1/3(R1~R6) → 아래(레벨 길 접힘·바로가기).
 // §56: 머리줄 코랄 "프로필 고치기"(웹에서 못 하는 일)·숫자 겹침·프리미엄 칩과 카드·바로가기 "계정·설정"을 뺐다. 주 버튼 없음(§52 3절), 프리미엄은 윗줄 버튼 하나.
 // 레벨은 위 띠 오른쪽 카드에서만 크게, 러닝 온도는 "모임에서 보이는 나" 안에서만 작게 — 둘을 한 줄에 나란히 두지 않는다(24판 §7).
+// 대개편 9(1단계): 이 화면은 손님 미리 보기(예시 러너)다. MeView 가 useRunner() 로 갈라 회원은 MeMember(내 값만)·확인 중은 뼈대를 그린다.
+// 거리·페이스는 설정 › 표시를 따른다(Units.tsx). 예시 러너 파일(preview-runner)은 직접 부르지 않는다.
 import { A, Button, DistanceChip, PageHeader } from "@/components/ui";
 import { IconChevronDown, IconChevronRight, IconPhone, IconPin } from "@/components/icons";
 import { BADGES_TOTAL, LEVEL_TIERS, XP_RULES, badgeById, meBests, meDevices, meLevel, mePrivacy, meProfile, meShoes, meSocial, type BestRow } from "@/data/me-preview";
-import { previewRunner } from "@/data/preview-runner";
 import { BadgeArt } from "./BadgeArt";
 import { BadgeBoard } from "./BadgeBoard";
 import { BadgeDetail } from "./BadgeDetail";
 import { LevelFrame } from "./LevelFrame";
-import { BadgesGot, DDay, GoalCard, NextUp, RepBadges, SeasonCard, TotalsCard, YearCard } from "./MeLive";
+import { BadgesGot, GoalCard, NextUp, RepBadges, SeasonCard, Shortcuts, TotalsCard, YearCard } from "./MeLive";
+import { MeView } from "./MeView";
+import { DistNum, DistUnit, PaceNum, PaceUnit } from "./Units";
 import { StoryDate } from "@/components/ui/StoryDate";
 import { dottedIso } from "@/lib/preview-clock";
 import { SkillCard } from "@/components/insights/Skill";
@@ -31,7 +34,7 @@ function ProfileCard() {
         </div>
       </div>
       <dl className="me-prof-tot">
-        <div><dt>누적 거리</dt><dd><b className="num">{meProfile.totals.km}</b>km</dd></div>
+        <div><dt>누적 거리</dt><dd><b className="num"><DistNum km={Number(meProfile.totals.km.replace(/,/g, ""))} text={meProfile.totals.km} /></b><DistUnit /></dd></div>
         <div><dt>달린 횟수</dt><dd><b className="num">{meProfile.totals.runs}</b>번</dd></div>
         <div><dt>받은 배지</dt><dd><b className="num"><BadgesGot /></b>/ {BADGES_TOTAL}</dd></div>
       </dl>
@@ -54,7 +57,7 @@ function LevelCard() {
           <small>다음 테두리<br /><b>Lv.{meLevel.nextFrame}</b> · {meLevel.nextFrame - level}레벨 남음</small>
         </div>
       </div>
-      <div className="row-between me-lv-xp"><span className="ui-meta">Lv.{level + 1}까지 <b>{n(xp.next - xp.now)} XP</b> · {meLevel.toNextKm}km 남음</span><span><b className="num">{n(xp.now)}</b> / {n(xp.next)} XP</span></div>
+      <div className="row-between me-lv-xp"><span className="ui-meta">Lv.{level + 1}까지 <b>{n(xp.next - xp.now)} XP</b> · <DistNum km={meLevel.toNextKm} /><DistUnit /> 남음</span><span><b className="num">{n(xp.now)}</b> / {n(xp.next)} XP</span></div>
       <div className="me-bar me-bar--xp" role="img" aria-label={`XP ${n(xp.now)} / ${n(xp.next)}`}><i style={{ width: `${pct}%` }} /></div>
       <p className="me-lv-how"><span>XP</span>달리기 · 플랜 지키기 · 배지</p>
       <div className="me-skill">
@@ -92,8 +95,8 @@ function BestsCard() {
                 <th scope="row"><DistanceChip label={row.event} group={DIST_GROUP[row.group]} /></th>
                 {row.time ? (
                   <>
-                    <td className="r me-bt-time" data-l="최고 기록"><b className="num">{row.time}</b>{row.unit && <small>{row.unit}</small>}</td>
-                    <td className="r" data-l="페이스"><span className="num">{row.pace}</span><small>/km</small></td>
+                    <td className="r me-bt-time" data-l="최고 기록">{row.unit === "km" ? <><b className="num"><DistNum km={Number(row.time)} text={row.time} /></b><small><DistUnit /></small></> : <b className="num">{row.time}</b>}</td>
+                    <td className="r" data-l="페이스"><span className="num"><PaceNum text={row.pace!} /></span><small><PaceUnit /></small></td>
                     <td data-l="이전보다"><span className={row.better === "첫 기록" ? "me-bt-first" : "me-bt-up"}>{row.better}</span></td>
                     <td data-l="언제 · 어디서"><b className="me-bt-date">{row.date && <StoryDate iso={dottedIso(row.date)} format="dotted" />}</b><small className="ui-meta">{row.where}</small></td>
                   </>
@@ -132,9 +135,9 @@ function ShoesCard() {
             <li key={shoe.name} data-hot={hot || undefined}>
               <span className="me-shoe-ic"><ShoeArt /></span>
               <div className="me-shoe-t">
-                <p className="row-between"><b>{shoe.name}</b><span><b className="num">{shoe.km}</b> / {shoe.max}km</span></p>
+                <p className="row-between"><b>{shoe.name}</b><span><b className="num"><DistNum km={shoe.km} /></b> / <DistNum km={shoe.max} /><DistUnit /></span></p>
                 <div className="me-bar me-bar--shoe"><i style={{ width: `${Math.max(3, pct)}%` }} /></div>
-                <p className="ui-meta">{hot && <span className="me-shoe-hot">교체 시기</span>}{shoe.use} · {shoe.max - shoe.km}km 남음</p>
+                <p className="ui-meta">{hot && <span className="me-shoe-hot">교체 시기</span>}{shoe.use} · <DistNum km={shoe.max - shoe.km} /><DistUnit /> 남음</p>
               </div>
             </li>
           );
@@ -226,7 +229,7 @@ function LevelRoad() {
           })}
         </ol>
         <div className="me-road-xp">
-          <div className="row-between"><span><b className="num">{n(xp.now)}</b> / {n(xp.next)} XP</span><span className="ui-meta">{meLevel.toNextKm}km 달리면 Lv.{level + 1}</span></div>
+          <div className="row-between"><span><b className="num">{n(xp.now)}</b> / {n(xp.next)} XP</span><span className="ui-meta"><DistNum km={meLevel.toNextKm} /><DistUnit /> 달리면 Lv.{level + 1}</span></div>
           <div className="me-bar me-bar--xp"><i style={{ width: `${(xp.now / xp.next) * 100}%` }} /></div>
         </div>
         <div>
@@ -240,19 +243,9 @@ function LevelRoad() {
   );
 }
 
-function Shortcuts() {
-  const race = previewRunner.myRace;
-  return (
-    <nav className="me-short" aria-label="바로가기">
-      <A className="ui-card me-short-it" href={`/races/${race.raceId}/`}><b>내 대회</b><small>안중근 하프 · <DDay date={race.date} /></small></A>
-      <A className="ui-card me-short-it" href="/train/"><b>저장한 글</b><small>훈련법 7개</small></A>
-      <A className="ui-card me-short-it" href="/places/busan/"><b>저장한 장소</b><small>부산 광안리 등 5곳</small></A>
-    </nav>
-  );
-}
-
 export function MeScreen() {
   return (
+    <MeView>
     <div className="me">
       <PageHeader
         title="내 정보"
@@ -289,5 +282,6 @@ export function MeScreen() {
         <Shortcuts />
       </div>
     </div>
+    </MeView>
   );
 }

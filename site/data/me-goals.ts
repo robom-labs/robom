@@ -65,7 +65,10 @@ export const goalsValid = (answers: GoalAnswers) => answers.goals.length >= 1 &&
 
 export const sameGoals = (a: GoalAnswers, b: GoalAnswers) => a.level === b.level && a.raceId === b.raceId && a.monthKm === b.monthKm && a.goals.join() === b.goals.join() && a.days.join() === b.days.join();
 
-/** "주 4회 · 화목토일" */
-export const daysLabel = (days: readonly number[]) => `주 ${days.length}회 · ${[...days].sort((a, b) => a - b).map((day) => WEEKDAYS[day]).join("")}`;
+/** 요일 보이는 순서(설정 › 표시 주 시작). 저장 번호는 그대로(월 = 0 … 일 = 6). */
+export const dayOrder = (weekStart: "mon" | "sun" = "mon"): readonly number[] => (weekStart === "sun" ? [6, 0, 1, 2, 3, 4, 5] : [0, 1, 2, 3, 4, 5, 6]);
+
+/** "주 4회 · 화목토일" — 주 시작 순서대로(일요일 시작이면 "일화목토"). */
+export const daysLabel = (days: readonly number[], order: readonly number[] = dayOrder("mon")) => `주 ${days.length}회 · ${order.filter((day) => days.includes(day)).map((day) => WEEKDAYS[day]).join("")}`;
 export const goalsLabel = (goals: readonly GoalKey[]) => goals.map((key) => GOAL_OPTIONS.find((item) => item.key === key)!.title).join(" · ");
 export const levelLabel = (level: LevelKey | null) => LEVEL_OPTIONS.find((item) => item.key === level)?.title ?? "";

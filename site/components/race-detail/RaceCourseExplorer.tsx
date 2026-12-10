@@ -66,8 +66,8 @@ function venueView(raceId: string, label: string, spot: VenueSpot) {
   } else credit.push(`핀: ${spot.placeLabel} 중심 · 모이는 곳은 공식 안내 기준`);
   return {
     course: venueCourse(raceId, label, lat, lng),
-    // 핀 글자는 짧게(괄호 설명은 요약 줄에만).
-    pin: name ? name.replace(/\s*\(.*\)\s*$/, "") || name : "출발·도착",
+    // 핀 글자는 짧게(괄호 설명은 요약 줄에만). 장소가 아직 없으면 정해진 것처럼 "출발·도착"이라 하지 않고 "춘천시 · 장소 발표 전"(12/9 점검).
+    pin: name ? name.replace(/\s*\(.*\)\s*$/, "") || name : exact ? "출발·도착" : `${spot.placeLabel} · 장소 발표 전`,
     name,
     query: exact ? null : spot.query,
     reason: own?.reason ?? spot.reason ?? DEFAULT_REASON,
