@@ -117,7 +117,8 @@
 .wc-qn { display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--rad-pill); background: var(--c-inverse); color: var(--c-on-inverse); font-size: var(--fs-sub); flex: none; }
 .wc-fb { clear: both; padding-top: var(--sp-1); color: var(--c-ok); font-size: var(--fs-sub); font-weight: var(--fw-bold); }
 .wc-q > div { clear: both; }
-.wc-goals { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-2); padding-top: var(--sp-3); }
+/* PC: 칸이 128 아래로 줄면 3+2 로(1024 에서 "꾸준히 몸 챙기기"가 잘리거나 꺾이지 않게) */
+.wc-goals { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: var(--sp-2); padding-top: var(--sp-3); }
 .wc-goal { --goal: var(--t-lsd); position: relative; display: grid; align-content: end; justify-items: start; gap: 2px; min-width: 0; min-height: 140px; padding: var(--sp-3) 10px; border-radius: var(--rad-md); background: linear-gradient(160deg, var(--goal), color-mix(in srgb, var(--goal) 45%, var(--c-inverse))); color: var(--c-on-inverse); text-align: left; overflow: hidden; }
 html[data-theme="dark"] .wc-goal { color: var(--c-text); }
 .wc-goal[data-g="record"] { --goal: var(--t-interval); }
@@ -129,7 +130,7 @@ html[data-theme="dark"] .wc-goal { color: var(--c-text); }
 .wc-goal b, .wc-goal small { position: relative; z-index: 2; color: inherit; text-shadow: 0 1px 3px color-mix(in srgb, var(--dark-2) 60%, transparent); }
 html[data-theme="dark"] .wc-goal b, html[data-theme="dark"] .wc-goal small { color: var(--c-text); }
 .wc-goal b { font-size: var(--fs-subtitle); font-weight: var(--fw-heavy); letter-spacing: -.03em; white-space: nowrap; }
-.wc-goal small { font-size: var(--fs-sub); font-weight: var(--fw-bold); word-break: keep-all; text-wrap: balance; line-height: var(--lh-tight); }
+.wc-goal small { font-size: var(--fs-sub); font-weight: var(--fw-bold); white-space: nowrap; }
 .wc-goal[aria-pressed="true"] { outline: 3px solid var(--c-accent); outline-offset: 3px; }
 .wc-goal[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
 .wc-goal[aria-pressed="true"]::after { content: ""; position: absolute; z-index: 3; top: 10px; left: 10px; width: 24px; height: 24px; border-radius: var(--rad-pill); background: var(--c-accent-strong) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4L18 8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 15px no-repeat; }
