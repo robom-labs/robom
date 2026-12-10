@@ -62,18 +62,19 @@ export async function checkRaceDetail({ page, width, open, noOverflow, axe, race
       assert.equal(await page.locator(".rd-checked").count(), 1, `${name}: 확인한 날 한 줄`);
       assert.match(await page.locator(".rd-checked").innerText(), new RegExp(`공식 사이트 확인 ${month}월 ${day}일`), `${name}: 확인한 날`);
     }
-    // 접수 칸 주소: 사람이 읽는 이름, 한 줄, 칸 밖으로 안 나감.
+    // 접수 칸 주소: 사람이 읽는 이름, 칸 밖으로 안 나가고 잘리지 않음.
     const joinHost = page.locator(".rd-join-link:not([data-empty]) span");
     if (race.registrationUrl && await joinHost.count()) {
       const text = (await joinHost.innerText()).trim();
       assert.equal(text, readableHost(race.registrationUrl), `${name}: 접수 주소 이름`);
       assert.doesNotMatch(text, /xn--/, `${name}: 접수 주소에 xn-- 없음`);
+      // 긴 주소는 칸 안에서 줄을 바꾼다(잘리거나 칸 밖으로 나가지 않음).
       const fit = await joinHost.evaluate((node) => {
         const own = node.getBoundingClientRect();
         const box = node.closest(".rd-join-link").getBoundingClientRect();
-        return { nowrap: getComputedStyle(node).whiteSpace === "nowrap", inside: own.right <= box.right + 1 && own.left >= box.left - 1 };
+        return { inside: own.right <= box.right + 1 && own.left >= box.left - 1, clipped: node.scrollWidth > node.clientWidth + 1 };
       });
-      assert.deepEqual(fit, { nowrap: true, inside: true }, `${name}: 접수 주소 한 줄 · 칸 안`);
+      assert.deepEqual(fit, { inside: true, clipped: false }, `${name}: 접수 주소 칸 안 · 잘림 없음`);
     }
 
     // 주 버튼: 화면마다 하나만 보인다(휴대폰은 아래에 붙은 것, 넓은 화면은 머리의 것).
