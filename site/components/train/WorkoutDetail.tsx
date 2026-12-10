@@ -3,6 +3,7 @@
 // 머리(목적·별·닫기) → 큰 그림(장소 풍경) + 이름·한 줄·요약 4칸 → 예시 세션(흐름 + 큰 훈련 그림 + 시간 고르기)
 // → 이렇게 해요(구간·페이스) | 왜 좋아요·조심할 점·이런 분께 → 비슷한 훈련 → 늘 보이는 버튼 줄 [내 플랜에 넣기] [내 훈련에 담기] [휴대폰으로 보내기].
 // PC 는 가운데 큰 창(두 줄), 휴대폰은 꽉 찬 화면(한 줄). 프리미엄(대회 속도 훈련 3개)은 본 훈련 페이스 숫자를 화면에 아예 넣지 않는다.
+import { useUnits } from "@/lib/prefs/display";
 import { IconCheck, IconClose, IconInfo, IconLock, IconPhone } from "@/components/icons";
 import { NoticeButton, OverlayButton } from "@/components/shell";
 import { buttonClass } from "@/components/ui";
@@ -39,6 +40,7 @@ export type DetailProps = {
 };
 
 export function WorkoutDetail(props: DetailProps) {
+  const units = useUnits();
   const { workout, title, minutes, setMinutes, locked, inPlan, onPlan, saved, onSave, similar, onPick, headingId, onClose } = props;
   const comp = compose(workout, minutes);
   // 로그인한 회원에게는 예시 러너 이름을 내 것처럼 쓰지 않는다(QA 2). 페이스 숫자는 예시 기준 그대로.
@@ -67,7 +69,7 @@ export function WorkoutDetail(props: DetailProps) {
             <p className="tr-detail-desc">{workout.desc}{workout.by && <span className="tr-by"> · {workout.by}</span>}</p>
             <dl className="tr-sum">
               <div><dt>시간</dt><dd className="num">{minutesLabel(minutes)}</dd></div>
-              <div><dt>거리</dt><dd><span className="num">{comp.km.toFixed(1)}</span>km</dd></div>
+              <div><dt>거리</dt><dd><span className="num">{units.km(comp.km).value}</span>{units.km(comp.km).unit}</dd></div>
               <div><dt>장소</dt><dd className="tr-sum-t">{PLACES[workout.place]}</dd></div>
               <div><dt>난이도</dt><dd className="tr-sum-t">별 {workout.stars}개</dd></div>
             </dl>

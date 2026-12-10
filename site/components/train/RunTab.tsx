@@ -2,6 +2,7 @@
 // 훈련 › 러닝 (REVISION §50·§57, 보드 PcTrain25Run·PcTrain26Detail): 거르기 줄(목적 · 난이도 별 · 시간 · 장소 · 찾기) → 카드 40개
 // → 내 훈련(로그인한 회원만). 카드를 누르면 자세히 보기가 크게 열린다(PC 가운데 큰 창 · 휴대폰 꽉 찬 화면).
 // 오른쪽에 붙어 따라오던 좁은 칸은 없앴다(§57: 잘 안 보이고 쓰는 법이 안 읽힘). 모두 브라우저 안에서만 움직인다(미리 보기).
+import { useUnits } from "@/lib/prefs/display";
 import { useEffect, useMemo, useState, type MouseEvent } from "react";
 import { IconChevronDown, IconClose, IconFilter, IconLock, IconSearch } from "@/components/icons";
 import { NoticeButton } from "@/components/shell";
@@ -140,6 +141,7 @@ export function RunTab({ hash }: { hash: string }) {
     />
   );
 
+  const units = useUnits();
   const card = (w: Workout, sub?: string) => {
     const comp = compose(w, w.minutes);
     const on = shown?.id === w.id;
@@ -155,7 +157,7 @@ export function RunTab({ hash }: { hash: string }) {
         <h3 className="tr-card-title"><button type="button" className="tr-card-pick" onClick={() => pick(w.id)} aria-current={on ? "true" : undefined}>{w.name}</button></h3>
         <p className="tr-card-desc">{w.desc}</p>
         <MiniChart comp={comp} />
-        <p className="tr-card-foot"><b className="num">{minutesLabel(w.minutes)}</b><i aria-hidden="true" />약 {comp.km.toFixed(1)}km<i aria-hidden="true" />{PLACES[w.place]}</p>
+        <p className="tr-card-foot"><b className="num">{minutesLabel(w.minutes)}</b><i aria-hidden="true" />약 {units.kmText(comp.km)}<i aria-hidden="true" />{PLACES[w.place]}</p>
       </li>
     );
   };

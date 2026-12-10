@@ -318,9 +318,9 @@
   "id": "dtrail-daedeok",
   "field": "regClose",
   "current": null,
-  "correct": "2027-04-17",
+  "correct": "2027-04-17T23:59:00+09:00",
   "source_url": "https://dtrail.co.kr/daedeok",
-  "checked": "2026-12-07"
+  "checked": "2026-12-10"
  },
  {
   "id": "dtrail-daedeok",

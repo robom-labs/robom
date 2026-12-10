@@ -14,6 +14,7 @@ import { UtilIcon } from "../nav-icons";
 import { A } from "../ui/A";
 import { Modal } from "../ui/Modal";
 import { toast, Toaster } from "../ui/Toast";
+import { LoginSheet } from "@/components/auth/LoginSheet";
 import { MenuIcon } from "./MenuIcon";
 import { NAV_EXTRA, NAV_GROUPS, NAV_TABS, type NavKey, type NavSub } from "./nav";
 import { onOverlay, openOverlay, type OverlayName } from "./overlay-bus";
@@ -207,6 +208,7 @@ export function ShellOverlays({ active, variant = "app" }: { active?: NavKey; va
       <SearchPalette open={overlay === "search"} onClose={close} />
       <RegionPicker open={overlay === "region"} onClose={close} />
       <PhoneHandoff open={overlay === "phone"} onClose={close} />
+      <LoginSheet open={overlay === "login"} onClose={close} />
       {variant === "app"
         ? <MoreSheet open={overlay === "more"} onClose={() => setOverlay((now) => (now === "more" ? null : now))} active={active} title="전체" search account groups={moreGroups} small={moreSmall} />
         : <MoreSheet open={overlay === "menu"} onClose={close} title="메뉴" items={PUBLIC_MENU} />}
