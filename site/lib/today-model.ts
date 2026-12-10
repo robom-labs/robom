@@ -2,6 +2,7 @@
 // 모두 고른 동네의 진짜 예보(ScoredHour)로만 계산한다. 화면 부품은 여기 값을 그리기만 한다.
 import { isRainy, type HourWeather, type ScoredHour, type ScoreLevel } from "./score";
 import { OUTFIT_LEVELS, levelIndex, shiftLevel, type Sense } from "./outfit";
+import { INDOOR, sessionsOf, type PreviewRunner, type Session, type SessionKind } from "../data/preview-runner";
 
 export type LevelKey = ScoreLevel["key"];
 
@@ -130,11 +131,22 @@ const makeRun = (hours: ScoredHour[]): Run => {
   return { a: hours[0].hour, b: hours[hours.length - 1].hour + 1, key, avg, hours };
 };
 
+/** 밤 9시부터는 오늘 남은 시간을 권하지 않는다(밤 10:48에 "밤 10~11시"를 권하던 것, 12/10 flow-runner 9). */
+export const NIGHT_FROM = 21;
+/** 오늘 남은 1등이 이 점수 아래이고 내일이 더 좋으면 내일을 권한다. */
+export const WEAK_SCORE = 60;
+/** 내일로 넘길 때 고르는 아침 끝(이 시각 전까지). */
+export const MORNING_UNTIL = 11;
+/** 이 점수 아래면 "바깥이 별로" — 실내를 권한다. 이 점수부터는 "좋아요". */
+export const BAD_SCORE = 50;
+export const GOOD_SCORE = 70;
+
 /** 달리기 좋은 시간 1·2·3등: 2시간 묶음을 점수 순으로 겹치지 않게 고르고, 옆 시간이 거의 같으면 3시간까지 넓힌다.
- *  지금부터 밤 11시 전까지(새벽 5시부터). 오늘 남은 시간이 없으면 내일. */
+ *  지금부터 밤 11시 전까지(새벽 5시부터). 밤 9시가 넘었거나, 오늘 남은 시간이 없거나, 오늘 남은 1등이 60점 아래인데 내일이 더 좋으면 내일 아침(새벽 5시~오전 11시 전).
+ *  later = 내일로 넘겼을 때 오늘 남은 1등(작게 보여 줄 때만), 오늘을 권하면 null. */
 export function topWindows(days: ScoredHour[][], nowHour: number) {
-  const pick = (day: ScoredHour[], from: number) => {
-    const pool = day.filter((hour) => hour.hour >= from && hour.hour < 23);
+  const pick = (day: ScoredHour[], from: number, until = 23) => {
+    const pool = day.filter((hour) => hour.hour >= from && hour.hour < until);
     if (!pool.length) return [];
     const blocks = pool.map((hour, index) => pool.slice(index, index + 2)).filter((block) => block.length === 2 ? block[1].hour === block[0].hour + 1 : pool.length === 1);
     const ranked = (blocks.length ? blocks : [pool.slice(0, 1)]).map(makeRun).sort((x, y) => y.avg - x.avg || x.a - y.a);
@@ -153,9 +165,12 @@ export function topWindows(days: ScoredHour[][], nowHour: number) {
     }
     return chosen;
   };
-  const today = pick(days[0] ?? [], Math.max(5, nowHour));
-  const useTomorrow = today.length === 0 && (days[1]?.length ?? 0) > 0;
-  return { tomorrow: useTomorrow, ranks: useTomorrow ? pick(days[1], 5) : today };
+  const today = nowHour >= NIGHT_FROM ? [] : pick(days[0] ?? [], Math.max(5, nowHour));
+  // 내일은 "내일 아침"(새벽 5시~오전 11시 전)에서만 고른다(밤에 "내일 오후 2시"보다 아침이 할 수 있는 약속).
+  const next = (days[1]?.length ?? 0) > 0 ? pick(days[1], 5, MORNING_UNTIL) : [];
+  const weak = today.length > 0 && today[0].avg < WEAK_SCORE && next.length > 0 && next[0].avg > today[0].avg;
+  const useTomorrow = next.length > 0 && (today.length === 0 || weak);
+  return { tomorrow: useTomorrow, ranks: useTomorrow ? next : today, later: useTomorrow ? today[0] ?? null : null };
 }
 
 /** 좋은 시간 묶음의 이유(바람·비): "바람 약함 · 비 없음" */
@@ -191,6 +206,61 @@ export function packHint(hour: Pick<HourWeather, "feel" | "pop" | "rain" | "ligh
   return "가볍게 입어요";
 }
 
+// ── 머리줄 추천 한 문장(12/9 run.md "권하는 게 세 가지" → 하나) ──
+export type Answer = { em: string; rest: string };
+export type AnswerInput = {
+  /** 날씨를 아직 받는 중(실패·동네 없음 아님) */
+  loading: boolean;
+  rain: Pick<RainLine, "wet" | "now" | "soon" | "head"> | null;
+  best: Pick<Run, "a" | "avg"> | null;
+  tomorrow: boolean;
+  nowHour: number;
+  /** 할 일 한 마디: "롱런 90분" · "걷뛰기 30분" · "가볍게 20분" */
+  doing: string;
+  /** 비 올 때 할 일: "러닝머신 이지 40분" · "실내에서 몸 풀기 20분" */
+  indoor: string;
+  /** 오늘이 쉬는 날(예시 플랜) */
+  restDay: boolean;
+};
+
+/** 머리줄 h1 한 문장. em 은 굵게(코랄) 보일 앞마디. 내일로 넘겼으면 오늘 비·쉬는 날보다 내일 시각이 먼저다. */
+export function todayAnswer(input: AnswerInput): Answer {
+  const { loading, rain, best, tomorrow, nowHour, doing, indoor, restDay } = input;
+  if (loading) return { em: "오늘 날씨", rest: "를 보는 중이에요" };
+  if (best && tomorrow) return { em: `내일 ${hourLabel(best.a)}`, rest: `에 ${doing} 어때요` };
+  if (restDay) return { em: "오늘은 쉬는 날", rest: ", 가볍게 걷기만 해요" };
+  if (rain?.wet && rain.soon) return { em: rain.now ? "지금 비가 와요" : rain.head, rest: `, 오늘은 ${indoor} 어때요` };
+  // 제일 나은 때도 별로면(미세먼지·더위·추위 등) 바깥을 권하지 않는다.
+  if (best && best.avg < BAD_SCORE) return { em: "오늘은 바깥이 별로예요", rest: `, ${indoor} 어때요` };
+  if (best && best.a <= nowHour) return { em: "지금", rest: best.avg >= GOOD_SCORE ? ` ${doing} 하기 좋아요` : ` ${doing} 해 볼 만해요` };
+  if (best) return { em: hourLabel(best.a), rest: `에 ${doing} 어때요` };
+  return { em: "오늘은", rest: ` ${doing} 어때요` };
+}
+
+// ── 예시 러너(손님 미리 보기)의 오늘 훈련 ──
+// 화면은 useRunner() 가 손님일 때 준 example 로만 부른다(회원에게 예시가 새지 않게, 대개편 0-B). 이야기 속 오늘은 늘 일요일(롱런) 칸이다.
+export type { Session as ExampleSession } from "../data/preview-runner";
+
+/** 예시 러너의 그날 할 일. day: 0 = 이번 주 월 … 6 = 일(오늘), 7 = 다음 주 월(내일). */
+export function exampleDay(example: PreviewRunner, day: number): Session[] {
+  const code = day < 7 ? example.plan2.thisWeek[day] : example.plan2.nextWeek[day - 7];
+  return code ? sessionsOf(code).list : [];
+}
+/** 비가 오면 바꿔 주는 실내 훈련(예시 러너 페이스). */
+export function exampleIndoor(example: PreviewRunner): Session {
+  void example; // 손님 미리 보기에서만 부르게 example 을 받는다.
+  return INDOOR;
+}
+
+/** 훈련 종류 → 훈련 사전(/train/#id) 이름. 근력은 헬스 탭. */
+const WORKOUT_OF: Partial<Record<SessionKind, string>> = { long: "long-run", easy: "easy-run", tempo: "tempo-run", interval: "repeat-1k", recovery: "recovery-run" };
+/** 오늘 훈련을 하는 법을 보는 주소. 실내(러닝머신)는 treadmill-easy, 헬스는 /train/#gym. */
+export function workoutHref(session: Pick<Session, "kind" | "title" | "run">) {
+  if (session.title.startsWith("러닝머신")) return "/train/#treadmill-easy";
+  if (!session.run) return session.kind === "gymA" || session.kind === "gymB" ? "/train/#gym" : "/train/";
+  const id = WORKOUT_OF[session.kind];
+  return id ? `/train/#${id}` : "/train/";
+}
 // ── 그린 스카이라인(사람 없음). 서울은 언덕 위 탑, 다른 동네는 탑 없는 같은 꼴(강·다리·아파트). 동네마다 씨앗이 달라 모양이 조금씩 다르다. ──
 export function seedOf(text: string) {
   let hash = 7;

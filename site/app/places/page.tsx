@@ -1,10 +1,13 @@
 // 러닝 코스(예전 이름 "좋은 장소", 주소는 /places/ 그대로): 전국 달리기 장소를 지도와 목록으로 찾는 쪽(화면을 꽉 채운다). 시·도별 쪽은 [sido]/page.tsx.
+// 카드 값(길이·한 줄 설명·작은 사진·편의 점)은 여기(서버)에서 한 번 만들어 넘긴다 — 코스 선·사진 출처·안내 자료 묶음을 화면 스크립트에 싣지 않는다(대개편 6+7 1단계).
 import type { Metadata } from "next";
 import { BreadcrumbLd } from "@/components/seo/JsonLd";
 import { AppShell } from "@/components/shell";
-import { PLACES } from "@/data/places";
+import { PLACES, placesOn } from "@/data/places";
 import { SIDO } from "@/data/regions";
+import { todayInKorea } from "@/lib/dates";
 import { pageMeta } from "@/lib/seo";
+import { placesBrowserData } from "./card-data";
 import { PlacesBrowser } from "./PlacesBrowser";
 import "./places.css";
 
@@ -16,9 +19,11 @@ export const metadata: Metadata = pageMeta({
 });
 
 export default function PlacesPage() {
+  // 철 따라 실내인 곳은 굽는 날 기준(매일 다시 굽기, 시·도 쪽과 같음).
+  const data = placesBrowserData(placesOn(todayInKorea()));
   return (
     <AppShell active="places" bleed>
-      <PlacesBrowser />
+      <PlacesBrowser cards={data.cards} lengths={data.lengths} courseCredit={data.courseCredit} />
       <BreadcrumbLd items={[{ name: "러닝 코스", path: "/places/" }]} />
     </AppShell>
   );

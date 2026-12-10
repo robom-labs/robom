@@ -80,7 +80,7 @@ try {
     const { ctx, page, errors } = await context({ width, height, mock: { signedIn: true, provider: "kakao", state: { termsOk: true }, raceNicknames: ["경주피리"] } });
     await go(page, "/welcome/profile/");
     await page.waitForSelector("#wc-nick");
-    const next = page.locator(".wc-actions .ui-btn--primary");
+    const next = page.locator(".wc-actions .wc-next");
     // 동네·출생연도를 먼저 채워 "다음"이 닉네임 하나로만 잠기게
     await page.locator(".wc-sido .wc-chip", { hasText: "부산" }).click();
     await page.locator(".wc-sgg .wc-chip", { hasText: "해운대구" }).click();
@@ -90,7 +90,7 @@ try {
     assert.equal(await page.locator(".nk-check").innerText(), "중복 확인");
     assert.equal(await page.locator(".nk-check").isDisabled(), true, `${tag}: 빈 칸이면 확인 버튼 잠김`);
     assert.equal(await next.isDisabled(), true, `${tag}: 확인 전 다음 잠김`);
-    assert.equal((await page.locator(".wc-need").innerText()).trim(), "중복 확인을 눌러 주세요");
+    assert.equal((await page.locator(".wc-need").innerText()).trim(), "닉네임 중복 확인을 눌러 주세요");
 
     // 규칙 어김(1자 · 가운데 빈칸)
     await typeNick(page, "#wc-nick", "피");
@@ -141,7 +141,7 @@ try {
     await page.keyboard.type("2");
     await page.waitForSelector('.nk-msg[data-s="idle"]');
     assert.equal(await next.isDisabled(), true, `${tag}: 확인 뒤 바꾸면 잠김`);
-    assert.equal((await page.locator(".wc-need").innerText()).trim(), "중복 확인을 눌러 주세요");
+    assert.equal((await page.locator(".wc-need").innerText()).trim(), "닉네임 중복 확인을 눌러 주세요");
 
     // 추천 누르면 바로 확인
     if (width === 1440) {

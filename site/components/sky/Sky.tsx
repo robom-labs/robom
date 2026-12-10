@@ -149,7 +149,7 @@ export function ScoreBand({ day, now, best, label, narrow = false }: { day: Scor
 
 export function RainLegend() {
   return (
-    <div className="sky-rleg" aria-hidden="true"><b>비</b><span>물방울이 있는 때만 비 소식 · 막대에 마우스를 올리면 시간마다 점수·비</span></div>
+    <div className="sky-rleg" aria-hidden="true"><b>비</b><span>물방울이 있는 때만 비 소식 · 시간마다 점수·비는 아래 날씨 자세히에서</span></div>
   );
 }
 
