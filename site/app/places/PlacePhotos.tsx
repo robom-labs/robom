@@ -8,7 +8,8 @@
 import { useState } from "react";
 import { IconChevronLeft, IconChevronRight, IconExternal } from "@/components/icons";
 import { A } from "@/components/ui";
-import { naverPhotosUrl, photoCredit, placePhotos, type Place } from "@/data/places";
+import { naverPhotosUrl, type Place } from "@/data/places";
+import { photoCredit, placePhotos } from "@/data/place-photos";
 import { KOREA_BOX, KOREA_SIDO, SLIDE_LABEL, koreaPoint, placeGlance, placeSlides, projectCourse, slideCredit, type PlaceSlide } from "@/data/place-slides";
 import { courseText, placeCourse, type PlaceCourse } from "@/data/places-courses";
 import { KIND_GLYPH, kindIconOf, kindStyle } from "./kinds";

@@ -16,6 +16,7 @@ import { NAV_ALL, NAV_GROUPS, NAV_TABS, inMoreTab, isOn, type NavItem, type NavK
 import { MenuIcon } from "./MenuIcon";
 import { NotifyBell } from "./NotifyBell";
 import { OverlayButton, ShortcutHint } from "./OverlayButton";
+import { OfflineBand } from "@/components/states/States";
 import { PreviewBanner } from "./PreviewBanner";
 import { RegionPill } from "./RegionPill";
 import { ShellOverlays } from "./ShellOverlays";
@@ -98,6 +99,7 @@ export function AppShell({ active, children, preview = false, bleed = false, mai
         </header>
         {preview && <MemberHint />}
         {preview && <PreviewBanner />}
+        <OfflineBand />
         <main id="main" className={`sh-page${bleed ? " sh-page--bleed" : ""}${mainClassName ? ` ${mainClassName}` : ""}`}>{preview && active ? <MemberGate page={active}>{children}</MemberGate> : children}</main>
         <LegalFooter />
       </div>
