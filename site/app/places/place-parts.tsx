@@ -39,6 +39,24 @@ function mergeEmpty(facts: readonly PlaceFact[]) {
   return { rows: facts.filter((fact) => !bare.includes(fact)), none: bare.map((fact) => fact.label).join("·") };
 }
 
+/** 긴 안내 원문(자료 값 그대로)을 화면에서만 읽기 좋게 나눈다: "[공원] … [물놀이터] …" 는 [ 앞에서, 전화번호 뒤에 바로 붙은 다음 곳 이름
+ *  ("…2613빛가람전망대 …") 은 번호 뒤에서, "· ※ 안내" 는 ※ 앞에서 줄을 바꾼다. 나눌 데가 없으면 한 덩이. */
+export function factParts(value: string): string[] {
+  return value
+    .replace(/(\d{3,4}-\d{4})(?=[가-힣A-Za-z])/g, "$1\n")
+    .replace(/\s+(?=\[)/g, "\n")
+    .replace(/\s+·\s+(?=※)/g, "\n")
+    .split("\n")
+    .map((part) => part.trim())
+    .filter(Boolean);
+}
+
+function FactValue({ value }: { value: string }) {
+  const parts = factParts(value);
+  if (parts.length < 2) return <>{value}</>;
+  return <>{parts.map((part, i) => <span key={i} className="pl-info-part">{part}</span>)}</>;
+}
+
 /**
  * 장소 안내(주소·개방 시간·쉬는 날·요금·주차·화장실·문의, 모든 장소에 같은 차례). 공식 안내가 없는 줄이 둘 넘으면 맨 아래 한 줄로 모은다.
  * 출처는 한국관광공사 TourAPI(공공누리 제1유형) · 관리 기관 공식 안내 · 행정동 경계 · 공공 표준데이터.
@@ -56,13 +74,13 @@ export function PlaceInfoList({ place }: { place: Pick<Place, "id" | "name" | "s
         {rows.map((fact) => (
           <div key={fact.key} data-key={fact.key} data-empty={fact.empty || undefined} data-basis={fact.basis}>
             <dt>{fact.label}</dt>
-            <dd title={fact.value}>{fact.value}</dd>
+            <dd title={fact.value}><FactValue value={fact.value} /></dd>
           </div>
         ))}
         {none && (
           <div data-key="none" data-empty>
-            <dt>{none}</dt>
-            <dd>{PLACE_FACT_EMPTY}</dd>
+            <dt>{PLACE_FACT_EMPTY}</dt>
+            <dd>{none}</dd>
           </div>
         )}
       </dl>

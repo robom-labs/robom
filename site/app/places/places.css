@@ -391,9 +391,12 @@ main.sh-page--bleed:has(> .pl) { padding: 0; }
 .pl-map :is(.mapux-btn) { width: var(--tap); height: var(--tap); }
 .pl-map :is(.mapux-home, .mapux-layers-toggle, .mapux-layer, .mapux-type) { min-height: var(--tap); }
 /* 공식 안내가 없는 줄을 모은 한 줄(쉬는 날·주차·문의 …): 이름이 길어도 한 칸에. */
-.pl-info dl > div[data-key="none"] { grid-template-columns: minmax(0, 1fr) auto; }
-.pl-info dl > div[data-key="none"] dt { overflow-wrap: anywhere; }
-.pl-info dl > div[data-key="none"] dd { white-space: nowrap; }
+/*   "공식 안내 없음 | 쉬는 날·주차·문의": 앞 이름은 한 줄, 뒤 목록은 줄이 바뀌어도 고르게(마지막 낱말 혼자 남지 않게). */
+.pl-info dl > div[data-key="none"][data-empty] { grid-template-columns: auto minmax(0, 1fr); }
+.pl-info dl > div[data-key="none"][data-empty] dt { white-space: nowrap; }
+.pl-info dl > div[data-key="none"][data-empty] dd { text-wrap: balance; }
+/* 긴 안내 원문을 나눈 조각(factParts): 조각마다 새 줄. */
+.pl-info dd .pl-info-part { display: block; text-wrap: pretty; }
 /* 고른 코스 칸을 받는 동안의 뼈대(진짜 칸과 같은 자리 · 같은 바탕). */
 .pl-skel { display: grid; align-content: start; gap: var(--sp-3); }
 .pl-skel[data-skel="inline"] { padding: var(--sp-1) var(--sp-4) var(--sp-4); }
