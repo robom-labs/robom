@@ -6,7 +6,8 @@ import { AppShell } from "@/components/shell";
 import { A, PageHeader, SectionTitle } from "@/components/ui";
 import { breadcrumbList, pageMeta } from "@/lib/seo";
 import { SITE_ORIGIN } from "@/lib/site";
-import { OUTFIT_CONDITIONS, OUTFIT_LEVELS } from "@/lib/outfit";
+import { OUTFIT_CONDITIONS, OUTFIT_LEVELS, outfitParts } from "@/lib/outfit";
+import { OutfitLook } from "@/components/outfit/OutfitLook";
 import data from "@/data/outfit-v24.json";
 import "@/components/seo/collections.css";
 
@@ -30,15 +31,12 @@ export default function WhatToWearPage() {
           {OUTFIT_LEVELS.map((step) => (
             <li key={step.id} className="cx-wear-card">
               <h3><span>체감</span> {step.range}</h3>
-              <div className="cx-wear-pics">
-                {(["w", "m"] as const).map((who) => <img key={who} src={step.pics[who].src} width={step.pics[who].size[0]} height={step.pics[who].size[1]} alt={`${who === "w" ? "여자" : "남자"} 러너: ${step.items.join(", ")}`} loading="lazy" decoding="async" />)}
-              </div>
-              <dl>
-                {step.wear.map(([part, item]) => (
-                  <div key={part}><dt>{part}</dt><dd>{item}</dd></div>
-                ))}
-                {step.carry.length > 0 && <div><dt>챙길 것</dt><dd>{step.carry.join(" · ")}</dd></div>}
-              </dl>
+              <OutfitLook pics={(["w", "m"] as const).map((who) => ({ pic: step.pics[who], alt: `${who === "w" ? "여자" : "남자"} 러너: ${step.items.join(", ")}` }))} parts={outfitParts(step, null)} dots={false}>
+                <dl className="cx-wear-more">
+                  {step.wear.filter(([part]) => part === "바꿔 입기").map(([part, item]) => <div key={part}><dt>{part}</dt><dd>{item}</dd></div>)}
+                  {step.carry.length > 0 && <div><dt>챙길 것</dt><dd><ul>{step.carry.map((item) => <li key={item}>{item}</li>)}</ul></dd></div>}
+                </dl>
+              </OutfitLook>
             </li>
           ))}
         </ol>

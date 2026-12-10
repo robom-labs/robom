@@ -47,21 +47,25 @@
 .cx-after { margin: 28px 0 0; }
 
 /* 기온별 러닝 복장 */
-.cx-wear { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 14px; }
-.cx-wear-card { display: grid; align-content: start; gap: 10px; min-width: 0; padding: 18px 20px; border-radius: 20px; background: #fff; box-shadow: var(--shadow); }
-.cx-wear-card h3 { color: var(--navy); font-size: 19px; font-weight: 900; letter-spacing: -.03em; white-space: nowrap; }
-.cx-wear-card h3 span { margin-right: 2px; color: var(--sub); font-size: 13px; font-weight: 700; }
-.cx-wear-card dl { display: grid; gap: 0; }
-.cx-wear-card dl > div { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 8px; padding: 7px 0; border-top: 1px solid var(--line-soft); }
-.cx-wear-card dt { color: var(--sub); font-size: 13px; font-weight: 700; white-space: nowrap; }
-.cx-wear-card dd { color: var(--navy); font-size: 14px; font-weight: 700; line-height: 1.5; text-wrap: balance; }
-.cx-extra b { color: var(--navy); font-size: 15px; font-weight: 900; text-wrap: balance; }
+.cx-wear { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.cx-wear-card { display: grid; align-content: start; gap: 12px; min-width: 0; padding: 20px 22px; border-radius: 20px; background: #fff; box-shadow: var(--shadow); }
+.cx-wear-card h3 { color: var(--navy); font-size: 22px; font-weight: 900; letter-spacing: -.03em; white-space: nowrap; }
+.cx-wear-card h3 span { margin-right: 4px; color: var(--sub); font-size: var(--fs-body); font-weight: 700; }
+.cx-wear-more { display: grid; gap: 0; margin: 0; }
+.cx-wear-more > div { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 10px; padding: 10px 0; border-top: 1px solid var(--line-soft); }
+.cx-wear-more dt { color: var(--sub); font-size: var(--fs-body); font-weight: 800; white-space: nowrap; }
+.cx-wear-more dd { margin: 0; color: var(--navy); font-size: var(--fs-body); font-weight: 700; line-height: 1.5; text-wrap: balance; }
+.cx-wear-more ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.cx-wear-more li { position: relative; padding-left: 14px; text-wrap: balance; }
+.cx-wear-more li::before { content: ""; position: absolute; left: 2px; top: .7em; width: 5px; height: 5px; border-radius: 50%; background: var(--coral); }
+.cx-extra b { color: var(--navy); font-size: 17px; font-weight: 900; text-wrap: balance; }
 .cx-extra .cx-when { color: var(--navy); text-wrap: balance; }
 .cx-wear-pics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .cx-wear-pics img { display: block; width: 100%; height: auto; border-radius: 14px; background: linear-gradient(180deg, #fbf4ee, #f6ece4); }
-.cx-sit-pics { grid-template-columns: repeat(auto-fill, minmax(min(46%, 132px), 1fr)); gap: 10px; margin-bottom: 14px; }
+.cx-sit-pics { grid-template-columns: repeat(auto-fill, minmax(min(46%, 176px), 1fr)); gap: 12px; margin-bottom: 16px; }
+.cx-sit-pics img { aspect-ratio: 540 / 900; }
 .cx-sit-pics figure { margin: 0; }
-.cx-sit-pics figcaption { margin-top: 4px; color: var(--sub); font-size: 12.5px; font-weight: 700; line-height: 1.4; word-break: keep-all; }
+.cx-sit-pics figcaption { margin-top: 6px; color: var(--sub); font-size: var(--fs-body); font-weight: 700; line-height: 1.4; word-break: keep-all; }
 
 /* 러닝 코스 한 곳 */
 .cx-place-meta { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
@@ -115,3 +119,6 @@
 
 .cx-sit-pics figcaption b, .cx-sit-pics figcaption span { display: block; white-space: nowrap; }
 .cx-sit-pics figcaption span { font-weight: 600; }
+
+/* §59 옷차림 안내: 상황 설명 글 16px */
+.cx-extra span { font-size: var(--fs-body); }
