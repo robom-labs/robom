@@ -81,6 +81,8 @@ try {
 
     // 페이스 계산기(11b 새 부품): 하프를 고르고 2시간을 넣으면 평균 페이스 5:41/km.
     await open(page, "/tools/pace/");
+    // 계산기 칸은 쪽 링크보다 늦게 살아날 수 있다(바쁜 기계): 칸에 React 가 붙은 뒤 누른다.
+    await page.waitForFunction(() => { const box = document.querySelector(".tl-tool input"); return Boolean(box) && Object.keys(box).some((key) => key.startsWith("__react")); });
     await page.getByRole("radiogroup", { name: "거리" }).getByRole("radio", { name: "하프", exact: true }).click();
     await page.getByLabel("기록 시간", { exact: true }).fill("2");
     await page.getByLabel("기록 분", { exact: true }).fill("0");
