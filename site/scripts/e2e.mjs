@@ -22,8 +22,6 @@ const baseUrl = (externalBase || `http://127.0.0.1:${port}`).replace(/\/$/, "");
 const axeSource = await readFile(new URL("../node_modules/axe-core/axe.min.js", import.meta.url), "utf8");
 // 사이트가 설치 안내를 싣는 앱은 로봄(러닝봄) 하나다(ops/scripts/lib/registry.mjs 의 SITE_APP_IDS).
 const installApps = siteApps(await readRegistry()).map((app) => ({ id: app.id, googlePlayStatus: app.google_play_status, googlePlayUrl: app.google_play_url }));
-const liveApps = installApps.filter((app) => app.googlePlayStatus === "live");
-const preparingApps = installApps.filter((app) => app.googlePlayStatus !== "live");
 const robomApp = installApps.find((app) => app.id === "runningbom");
 assert.ok(robomApp, "runningbom registry metadata missing");
 const races = JSON.parse(await readFile(new URL("../data/races.json", import.meta.url), "utf8")).races;
@@ -332,30 +330,23 @@ try {
       if (width === 390) await axe(page, `${path} 390`);
     }
 
-    // ── 로봄 앱 설치 안내(/get/runningbom): registry의 실제 출시 상태와 공식 설치 주소를 따른다 ──
+    // ── /get/runningbom/(QR 이 가리키는 바뀌지 않는 주소) = "로봄을 홈 화면에 두기" 안내(대개편 결정 2) ──
+    // 스토어·QR 설치 안내는 내렸다: 가게 버튼·QR·수동 설치 안내 0. 기기별 방법 3가지 · 예전 러닝봄 앱 한 줄 · 첫 화면으로 가는 길.
+    // 진짜 [홈 화면에 두기] 버튼은 브라우저가 설치 창을 줄 때만(beforeinstallprompt) — 시험 브라우저에서는 없음(가짜 버튼 0).
     await open(page, "/get/runningbom/");
-    assert.equal(await page.locator(".qr-card img").isVisible(), true, `${width}: QR 표시`);
-    const installBody = await page.locator("body").innerText();
-    assert.ok(installBody.includes("robom.kr/get/runningbom"), `${width}: 설치 페이지 공식 주소`);
-    if (robomApp.googlePlayStatus === "live") {
-      assert.ok(installBody.includes("정식 출시"), `${width}: 설치 페이지 출시 안내`);
-      const storeAction = page.locator(".store-action");
-      assert.equal(await storeAction.count(), 1, `${width}: 스토어 버튼`);
-      assert.equal(await storeAction.getAttribute("href"), robomApp.googlePlayUrl, `${width}: 스토어 주소`);
-      assert.equal(await page.locator('a:has-text("로봄 홈으로")').count(), 0, `${width}: 출시 앱 홈 링크 없음`);
-    } else {
-      assert.ok(installBody.includes("출시 준비 중"), `${width}: 설치 페이지 준비 중 안내`);
-      assert.ok(installBody.includes("2026년 8월 출시 예정"), `${width}: 설치 페이지 출시 예정 안내`);
-      assert.equal(await page.locator('a:has-text("로봄 홈으로")').count(), 1, `${width}: 로봄 홈으로 링크`);
-      assert.equal(await page.locator(".store-action").count(), 0, `${width}: 스토어 버튼 없음`);
-    }
-    assert.equal(await page.locator(".manual-install-guide").count(), 0, `${width}: 수동 설치 안내 없음`);
+    assert.equal(await page.locator("h1").innerText(), "로봄을 홈 화면에 두기", `${width}: 홈 화면에 두기 제목`);
+    const installBody = await page.locator("main").innerText();
+    for (const device of ["아이폰 사파리", "안드로이드 크롬", "PC 크롬"]) assert.ok(installBody.includes(device), `${width}: 기기별 방법 ${device}`);
+    assert.ok(installBody.includes("예전 러닝봄 앱"), `${width}: 예전 앱 쓰던 분 안내`);
+    assert.equal(await page.locator('main a[href="/"]').first().isVisible(), true, `${width}: 첫 화면으로 가는 길`);
+    for (const gone of [".store-action", ".qr-card", ".manual-install-guide", 'a[href*="play.google.com"]']) assert.equal(await page.locator(gone).count(), 0, `${width}: ${gone} 없음`);
+    assert.equal(await page.locator("main .ds-btn--primary:visible").count(), 0, `${width}: 설치 창이 없으면 코랄 설치 버튼 없음`);
     assert.equal(await noOverflow(page), true, `${width}: 설치 페이지 가로 스크롤`);
     if (width === 390) await axe(page, "설치 390");
     await shot(page, resolve(outputDir, `install-runningbom-${width}x${height}.png`));
 
     assert.deepEqual(errors, [], `${width}: console errors`);
-    results.push({ width, height, storeButtonY: Math.round(storeBox.y), ...homeVitals });
+    results.push({ width, height, goButtonY: Math.round(goBox.y), ...homeVitals });
     await context.close();
   }
 
@@ -583,31 +574,15 @@ try {
     await context.close();
   }
 
-  // registry에서 출시 준비 중인 앱은 QR·준비 중 안내만 노출한다.
-  for (const { id } of preparingApps) {
-    const prelaunchContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
-    const prelaunchPage = await prelaunchContext.newPage();
-    await prelaunchPage.goto(`${baseUrl}/get/${id}/`, { waitUntil: "domcontentloaded" });
-    assert.equal(await prelaunchPage.locator(".qr-card img").isVisible(), true, `${id}: QR 표시`);
-    assert.ok((await prelaunchPage.locator("body").innerText()).includes("출시 준비 중"), `${id}: 준비 중 안내`);
-    assert.ok((await prelaunchPage.locator(".qr-card .install-address").innerText()).includes(`robom.kr/get/${id}`), `${id}: 공식 주소`);
-    assert.equal(await prelaunchPage.locator(".store-action").count(), 0, `${id}: 스토어 버튼 없음`);
-    await prelaunchContext.close();
-  }
-
-  // 출시된 앱은 같은 안정 주소에서 공식 Google Play 설치 버튼을 제공한다.
-  for (const app of liveApps) {
-    const liveContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
-    const livePage = await liveContext.newPage();
-    await livePage.goto(`${baseUrl}/get/${app.id}/`, { waitUntil: "domcontentloaded" });
-    assert.equal(await livePage.locator(".qr-card img").isVisible(), true, `${app.id}: QR 표시`);
-    assert.ok((await livePage.locator("body").innerText()).includes("정식 출시"), `${app.id}: 출시 안내`);
-    const storeAction = livePage.locator(".store-action");
-    assert.equal(await storeAction.count(), 1, `${app.id}: 스토어 버튼`);
-    assert.equal(await storeAction.getAttribute("href"), app.googlePlayUrl, `${app.id}: 스토어 주소`);
-    const storeBox = await storeAction.boundingBox();
-    assert.ok(storeBox && storeBox.height >= 48, `${app.id}: 스토어 버튼 터치 영역`);
-    await liveContext.close();
+  // 사이트가 싣는 앱 설치 주소(/get/<앱>/)는 출시 상태와 상관없이 "홈 화면에 두기" 안내다(대개편 결정 2): 가게 버튼·QR 없음, 손님 h1 하나.
+  for (const { id } of installApps) {
+    const installContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const installPage = await installContext.newPage();
+    const response = await installPage.goto(`${baseUrl}/get/${id}/`, { waitUntil: "domcontentloaded" });
+    assert.equal(response?.status(), 200, `${id}: 응답`);
+    assert.equal(await installPage.locator("h1").innerText(), "로봄을 홈 화면에 두기", `${id}: 홈 화면에 두기 안내`);
+    for (const gone of [".store-action", ".qr-card", 'a[href*="play.google.com"]']) assert.equal(await installPage.locator(gone).count(), 0, `${id}: ${gone} 없음`);
+    await installContext.close();
   }
 
   // /support 에는 예전 패밀리 앱 안내가 없다(12/8 정리). 그 앱들의 설치·방침 주소는 아래 "예전부터 있던 주소"에서 200 으로 연다.
