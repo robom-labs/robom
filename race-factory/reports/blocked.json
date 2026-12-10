@@ -55,6 +55,46 @@
     "batch": "busan-ulsan-gyeongnam.json"
   },
   {
+    "host": "krun.or.kr",
+    "why": "접속 불가(연결 실패)",
+    "batch": "d1-gyeonggi-incheon.json"
+  },
+  {
+    "host": "www.xn--q20bs0p1sfu9bvwfi4bzw1c.kr",
+    "why": "406 (하남 벚꽃마라톤)",
+    "batch": "d1-gyeonggi-incheon.json"
+  },
+  {
+    "host": "xn--hu1b07h12ehyau9a0vff6j.com",
+    "why": "접속 불가(시흥시육상연맹)",
+    "batch": "d1-gyeonggi-incheon.json"
+  },
+  {
+    "host": "thefast.co.kr",
+    "why": "접속 불가",
+    "batch": "d1-gyeonggi-incheon.json"
+  },
+  {
+    "host": "yonginrunfesta.com",
+    "why": "접속 불가",
+    "batch": "d1-gyeonggi-incheon.json"
+  },
+  {
+    "host": "xn--439ar1m25cg1c810a7ro.com",
+    "why": "403 (감동의마라톤.com, S-OIL 감동의 마라톤)",
+    "batch": "d1-r2-capital.json"
+  },
+  {
+    "host": "doweb.dowebi.net",
+    "why": "403 (DoWeb 대회 목록)",
+    "batch": "d1-r2-capital.json"
+  },
+  {
+    "host": "www.redbull.com",
+    "why": "403 (윙스 포 라이프 월드런 한국 페이지)",
+    "batch": "d1-r2-capital.json"
+  },
+  {
     "host": "badamarathon.com",
     "why": "http·https 모두 접속 실패(바다의 날 마라톤)",
     "batch": "d1-seoul.json"
