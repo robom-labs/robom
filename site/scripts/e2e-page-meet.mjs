@@ -61,8 +61,17 @@ try {
       assert.equal(await page.locator(".sh-preview").isVisible(), true, `${width}: 미리 보기 띠`);
       assert.equal(await page.locator(".mt-l1 .mt-card").count(), 4, `${width}: 내 동네 정모 4개`);
       assert.equal(await page.locator(".mt-l1 .mt-rain").count(), 1, `${width}: 비 칩`);
-      const sido = (await page.locator('.mt-l3 [aria-label="시·도 고르기"] .mt-fchip').allInnerTexts()).map((text) => text.replace(/\s*\d+$/, "").trim());
-      assert.deepEqual(sido, ["전체", "서울", ...ADMIN_ORDER], `${width}: 시·도 행정 순서`);
+      // v2 8 1차(3-1 B-11): 0개 시·도 칩은 접음. 보이는 칩은 "전체" 다음 행정 순서 그대로, 칩마다 1개 이상,
+      // 보이는 칩 수의 합 = 전체 수(1개 이상인 시·도가 하나도 빠지지 않음), 고르지 않은 0개 칩은 없음.
+      const chipTexts = (await page.locator('.mt-l3 [aria-label="시·도 고르기"] .mt-fchip').allInnerTexts()).map((text) => text.trim());
+      const sido = chipTexts.map((text) => text.replace(/\s*\d+$/, "").trim());
+      const counts = chipTexts.map((text) => Number(text.match(/(\d+)$/)?.[1] ?? NaN));
+      const order = ["전체", "서울", ...ADMIN_ORDER];
+      assert.equal(sido[0], "전체", `${width}: 시·도 칩 맨 앞은 전체`);
+      assert.ok(sido.length >= 2 && sido.every((name, index) => order.includes(name) && (index === 0 || order.indexOf(sido[index - 1]) < order.indexOf(name))), `${width}: 시·도 행정 순서 ${sido}`);
+      assert.ok(counts.slice(1).every((n) => n >= 1), `${width}: 보이는 시·도 칩은 1개 이상 ${chipTexts}`);
+      assert.equal(counts.slice(1).reduce((sum, n) => sum + n, 0), counts[0], `${width}: 접힌 칩 말고는 빠진 시·도 없음(합 = 전체)`);
+      assert.equal(await page.locator('.mt-l3 .mt-fchip[data-zero]:not([aria-pressed="true"])').count(), 0, `${width}: 0개 시·도 접힘`);
       // 맨 위 내 위치 줄(§55) · 탭은 정모·피드(장소는 러닝 코스로, 톡방은 머리줄 버튼).
       assert.match(await page.locator(".mt-where").innerText(), /서울 마포구\s*기준/, `${width}: 내 위치 줄`);
       assert.ok((await page.locator(".mt-where").boundingBox()).y < (await page.locator("h1").boundingBox()).y, `${width}: 내 위치 줄이 제목 위`);
@@ -128,8 +137,8 @@ try {
       // 거르기와 0개 지역.
       await page.locator('.mt-filters button:has-text("초보 환영")').click();
       assert.equal(await page.locator(".mt-l1 .mt-card").count(), width === 1440 ? 2 : 1, `${width}: 초보 환영 거르기`);
-      await page.locator('.mt-l3 .mt-fchip:has-text("충남")').click();
-      assert.match(await page.locator(".mt-l3 .mt-empty").innerText(), /충남 정모 0개/);
+      // v2 8 1차(3-1 B-11): 0개 지역(충남) 칩은 접혀서 누를 칩이 없음 — 빈 칸 대신 칩 자체가 안 보임.
+      assert.equal(await page.locator('.mt-l3 .mt-fchip:has-text("충남")').count(), 0, `${width}: 0개 충남 칩 접힘`);
       await page.locator('.mt-l3 .mt-fchip:has-text("제주")').click();
       assert.equal(await page.locator(".mt-l3 .mt-row").count(), 2, `${width}: 제주 정모`);
       // 피드 = 진짜 주소 /meet/feed/(v2 틀 1차). 위 탭은 두 주소를 잇는 링크.
@@ -172,7 +181,9 @@ try {
       assert.equal(await noOverflow(page), true, `${width}: 톡방 목록 가로 스크롤`);
       assert.match(await page.locator(".mt-where").innerText(), /서울 마포구\s*기준/, `${width}: 맨 위 내 위치 줄`);
       assert.deepEqual(await visiblePrimaries(page), ["방 만들기"], `${width}: 산호 주 버튼은 방 만들기 하나`);
-      assert.match(await page.locator(".mc-head").innerText(), /안 읽은 톡 16 · 톡방 참여 2\/3 · 운영 0\/1/);
+      // v2 8 1차(3-1 C): 머리 설명 줄 지움 — 안 읽은 수는 "내 톡방" 탭 배지.
+      assert.equal(await page.locator(".mc-head .ui-head-meta").count(), 0, `${width}: 톡방 머리 설명 줄 없음`);
+      assert.equal(await page.locator('.mc-tabs .mt-badge[aria-label="안 읽은 톡 16"]').count(), 1, `${width}: 내 톡방 탭 안 읽은 톡 16`);
       assert.equal(await page.locator(".mc-mine .mc-chatrow").count(), 2, `${width}: 내 톡방 2개`);
       assert.equal(await page.locator(".mc-info, .mc-chat").count(), 0, `${width}: 목록에는 대화 칸 없음`);
       assert.equal((await page.locator(".mc-chatrow", { hasText: "마포 한강 러너" }).locator(".mc-unread").innerText()).trim(), "12");
@@ -195,7 +206,11 @@ try {
       assert.match(await near.locator(".mc-sec-head").innerText(), /서울 마포구 기준 · 가까운 순/);
       assert.equal(await near.locator(".mc-orow").first().locator(".mc-orow-name").innerText().then((t) => t.startsWith("로봄 마포 러너")), true, `${width}: 내 동네 방이 맨 위`);
       const sido = (await page.locator('.mc-sido .mt-fchip').allInnerTexts()).map((text) => text.replace(/\s*\d+$/, "").trim());
-      assert.deepEqual(sido, ["서울", ...ADMIN_ORDER], `${width}: 시·도 행정 순서`);
+      // v2 8 1차(3-1 B-5): 0개 시·도는 접음(고른 칩만 남김) · 남은 칩은 행정 순서.
+      const order = ["서울", ...ADMIN_ORDER];
+      assert.ok(sido.length >= 2 && sido.every((name, index) => order.includes(name) && (index === 0 || order.indexOf(sido[index - 1]) < order.indexOf(name))), `${width}: 시·도 행정 순서 ${sido}`);
+      const zeroChips = await page.locator('.mc-sido .mt-fchip[data-zero]:not([aria-pressed="true"])').count();
+      assert.equal(zeroChips, 0, `${width}: 0개 시·도 접힘`);
       await page.locator("#mc-find").fill("광안리");
       assert.equal(await page.locator(".mc-orow", { hasText: "광안리 새벽 러너" }).count(), 1, `${width}: 검색`);
       await page.locator("#mc-find").fill("");
@@ -204,7 +219,9 @@ try {
       await page.locator('.ui-head-actions button:has-text("방 만들기")').click();
       const crew = page.locator("dialog.ui-modal[open]");
       assert.equal(await crew.locator(".mc-conds").count(), 0, `${width}: 크루방 만들기 조건 꺼짐`);
-      assert.match(await crew.locator(".mc-crew-rules").innerText(), /만 19세 이상[\s\S]*3명이면 열림[\s\S]*1:1 대화 없음/);
+      // 방이 열리는 인원은 서버 스위치 값(못 읽음 = 옛 3명). "1:1 대화 없음 · 3명 이상 방만" 줄은 지움(3-1 C).
+      assert.match(await crew.locator(".mc-crew-rules").innerText(), /만 19세 이상[\s\S]*3명이면 열림/);
+      assert.doesNotMatch(await crew.locator(".mc-crew-rules").innerText(), /1:1/);
       await crew.locator("input").fill("망원 토요 새벽런");
       if (!phone) {
         const [popup] = await Promise.all([page.waitForEvent("popup"), crew.locator(".ui-btn--primary").click()]);
@@ -420,7 +437,9 @@ try {
       // 방 정보 서랍.
       await page.locator(".mc-infobtn").click();
       await page.locator(".mc-info").waitFor({ state: "visible" });
-      assert.equal(await page.locator(".mc-info .mc-rule-ic").count(), 3, `${width}: 규칙 3줄`);
+      // v2 8 1차(3-1 C): 공통 규칙 3줄은 들어갈 때 한 번(동의 창, 아래 joinRoom 에서 확인) — 서랍에는 없음. 저장 안 되는 알림 스위치도 없음.
+      assert.equal(await page.locator(".mc-info .mc-rule-ic").count(), 0, `${width}: 서랍에 공통 규칙 없음`);
+      assert.equal(await page.locator(".mc-info .mc-switch").count(), 0, `${width}: 서랍에 알림 스위치 없음`);
       assert.ok(await page.locator(".mc-info .mc-members .mt-temp").count() >= 4, `${width}: 멤버 온도`);
       if (width === 1440 || width === 390) await axe(page, `방 창 ${width}`);
 
@@ -448,7 +467,8 @@ try {
       // 목록은 미리 그린 HTML(처음 2개)로 먼저 뜨고, 붙은 뒤 이 브라우저에 둔 "들어간 방"으로 바뀐다.
       await page.waitForFunction(() => document.querySelectorAll(".mc-chatrow").length === 1, null, { timeout: 10_000 });
       assert.equal(await page.locator(".mc-chatrow", { hasText: "마포 한강 러너" }).count(), 0, `${width}: 나간 방`);
-      assert.match(await page.locator(".mc-head").innerText(), /톡방 참여 1\/3/);
+      // 머리 설명 줄은 지움(3-1 C) — 참여 수는 내 톡방 아래 한도 막대.
+      assert.match(await page.locator('section[aria-label="내 톡방"] .mt-limit').innerText(), /톡방 참여[\s\S]*1 \/ 3개/);
 
       // 방 창에서 들어가기(규칙 동의). 추천 대회방 하나 들어가면 2개, 공식 동네방은 한도에 안 셈, 크루방 하나 더(3개) 뒤 하나 더는 한도 창.
       const joinRoom = async (id) => {
@@ -456,6 +476,7 @@ try {
         await page.locator('.mc-join button:has-text("들어가기")').click();
         const rules = page.locator("dialog.ui-modal[open]");
         assert.equal(await rules.locator("h2").innerText(), "톡방 규칙 3줄", `${width}: ${id} 처음 들어갈 때 규칙`);
+        assert.equal(await rules.locator(".mc-rule-ic").count(), 3, `${width}: ${id} 동의 창에 규칙 3줄`);
         await rules.locator('button:has-text("동의하고 들어가기")').click();
         assert.equal(await page.locator("#mc-input").count(), 1, `${width}: ${id} 들어간 뒤 입력창`);
       };

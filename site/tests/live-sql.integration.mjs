@@ -12,7 +12,7 @@ import test from "node:test";
 register("./support/ts-resolve.mjs", import.meta.url);
 
 const repo = (path) => fileURLToPath(new URL(`../../${path}`, import.meta.url));
-const PGLITE = process.env.LIVE_SQL_PGLITE ?? [repo("site/node_modules/@electric-sql/pglite/dist"), "/Volumes/RunningbomBuild38/source-v57/node_modules/@electric-sql/pglite/dist"].find((path) => existsSync(`${path}/index.js`)) ?? "";
+const PGLITE = process.env.LIVE_SQL_PGLITE ?? [repo("site/node_modules/@electric-sql/pglite/dist")].find((path) => existsSync(`${path}/index.js`)) ?? "";
 const MIGRATIONS = process.env.LIVE_SQL_MIGRATIONS ?? repo("supabase/migrations");
 const STUBS = process.env.LIVE_SQL_STUBS ?? repo("supabase/tests/stubs.sql");
 const ready = [`${PGLITE}/index.js`, `${MIGRATIONS}/20261207090000_v24_web_signup.sql`, STUBS].every((path) => existsSync(path));

@@ -252,7 +252,7 @@ jobs:
       - run: npm ci
       # 예전에는 외장 하드(PGlite·마이그레이션)를 찾다가 CI 에서 늘 건너뛰었다. PGlite 는 이제 devDependency.
       # 마이그레이션·흉내(stubs)는 13번 묶음(서버)이 저장소 supabase/ 로 옮긴다(work/REQUESTS.md). 그 전에는 경고만 남긴다.
-      - name: PGlite 로 마이그레이션 + lib/live 시험
+      - name: PGlite 로 마이그레이션 + lib/live 시험 + supabase/tests SQL 시험(sql-files)
         env:
           LIVE_SQL_PGLITE: ${{ github.workspace }}/site/node_modules/@electric-sql/pglite/dist
         run: |
