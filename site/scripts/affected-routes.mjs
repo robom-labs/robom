@@ -45,6 +45,8 @@ export const SCRIPT_ROUTES = {
   "e2e-page-train.mjs": /^\/train\//,
   // 11b: 러닝 도구 모음·도구 쪽 전부(값 기억·공유·마일·회원).
   "e2e-page-tools.mjs": /^\/tools\//,
+  // ⑱-9 러닝 도구 43칸 탭 · 단계 · 옮긴 주소.
+  "e2e-page-tools-tabs.mjs": /^\/tools\//,
   "e2e-page-welcome.mjs": /^\/(login|welcome|auth|today)\//,
 };
 
