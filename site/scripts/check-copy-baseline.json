@@ -247,6 +247,11 @@
       "caption": 0,
       "hint": 0
     },
+    "data:course-credits.ts": {
+      "sentence": 1,
+      "caption": 0,
+      "hint": 0
+    },
     "data:data-notes.ts": {
       "sentence": 0,
       "caption": 0,
@@ -283,11 +288,6 @@
       "hint": 0
     },
     "data:place-summary.ts": {
-      "sentence": 1,
-      "caption": 0,
-      "hint": 0
-    },
-    "data:places-courses.ts": {
       "sentence": 1,
       "caption": 0,
       "hint": 0
