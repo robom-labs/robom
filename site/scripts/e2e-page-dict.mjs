@@ -60,6 +60,17 @@ async function open({ width = 390, height = 844, seed, noScript = false } = {}) 
   }
   return { context, page };
 }
+/** 쪽을 떠나기 전에: 틀이 살아나고(shellKeys) 받던 조각이 끝난 뒤에 떠난다. 받는 중에 떠나면 WebKit 이 떠나는 문서에
+ *  "Importing a module script failed." 를 남긴다(사람은 못 보는 오류). 기다릴 뿐 콘솔 검사는 그대로. */
+async function leaveReady(page) {
+  if (!page.url().startsWith(baseUrl)) return;
+  await page.waitForFunction(() => document.documentElement.dataset.shellKeys === "ready", null, { timeout: 20_000 });
+  await page.waitForLoadState("networkidle", { timeout: 10_000 }).catch(() => {});
+}
+async function go(page, url, options) {
+  await leaveReady(page);
+  return page.goto(url, options);
+}
 const ready = (page) => page.locator(".dict-search-hint", { hasText: `낱말 ${TERMS.length}개` }).waitFor();
 const visibleRows = (page) => page.locator(".dict-panel:not([hidden]) .ds-row, .dict-results .ds-row");
 
@@ -81,7 +92,7 @@ async function fontAtLeast(page, selector, px, where) {
 // ── 2) 모음 쪽 · 손님 · 폰 ──
 {
   const { context, page } = await open({ seed: { signedIn: false } });
-  await page.goto(`${baseUrl}/dict/`, { waitUntil: "load" });
+  await go(page, `${baseUrl}/dict/`, { waitUntil: "load" });
   await ready(page);
   assert.equal(await page.locator("h1").innerText(), "러닝 사전");
   assert.equal(await page.locator(".mb-login-first").count(), 0, "손님도 로그인 안내 없이");
@@ -131,30 +142,32 @@ async function fontAtLeast(page, selector, px, where) {
   await page.locator(".sh-tab-more").click();
   await page.locator('dialog[open] a[href="/dict/"]').first().waitFor();
   await page.keyboard.press("Escape");
+  await leaveReady(page);
   await context.close();
 }
 
 // ?q= 와 #주소 조각으로 들어오기
 {
   const { context, page } = await open();
-  await page.goto(`${baseUrl}/dict/?q=lsd`, { waitUntil: "load" });
+  await go(page, `${baseUrl}/dict/?q=lsd`, { waitUntil: "load" });
   await ready(page);
   assert.equal(await page.locator(".dict-search-input").inputValue(), "lsd");
   assert.equal(await page.locator(".dict-results a.ds-row").first().getAttribute("href"), "/dict/lsd/", "?q= 로 들어오면 바로 결과");
-  await page.goto(`${baseUrl}/dict/#training`, { waitUntil: "load" });
+  await go(page, `${baseUrl}/dict/#training`, { waitUntil: "load" });
   await ready(page);
   await page.locator('#dict-tab-training[aria-selected="true"]').waitFor();
   assert.equal(await visibleRows(page).count(), topicCount("training"), "#training → 훈련 탭");
-  await page.goto(`${baseUrl}/dict/#beginner`, { waitUntil: "load" });
+  await go(page, `${baseUrl}/dict/#beginner`, { waitUntil: "load" });
   await ready(page);
   assert.equal(await page.locator('section#beginner #dict-tab-beginner[aria-selected="true"]').count(), 1, "#beginner(가입 끝 화면 링크) → 초보 먼저");
+  await leaveReady(page);
   await context.close();
 }
 
 // ── 3) 준비 중(자바스크립트 전): 목록은 보이고 검색 칸은 준비 중 ──
 {
   const { context, page } = await open({ noScript: true });
-  await page.goto(`${baseUrl}/dict/`, { waitUntil: "load" });
+  await go(page, `${baseUrl}/dict/`, { waitUntil: "load" });
   assert.equal(await page.locator('.dict-search-input[aria-busy="true"]').count(), 1, "검색 칸 aria-busy");
   assert.match(await page.locator(".dict-search-hint").innerText(), /준비 중/);
   assert.equal(await visibleRows(page).count(), beginnerCount, "목록은 서버에서 그려 바로 보임");
@@ -165,7 +178,7 @@ async function fontAtLeast(page, selector, px, where) {
 {
   const { context, page } = await open();
   const emergency = TERMS.find((term) => term.id === "heat-stroke");
-  await page.goto(`${baseUrl}/dict/heat-stroke/`, { waitUntil: "load" });
+  await go(page, `${baseUrl}/dict/heat-stroke/`, { waitUntil: "load" });
   assert.equal(await page.locator("h1").innerText(), emergency.word);
   assert.match(await page.title(), /^열사병 뜻 · 러닝 사전 \| 로봄$/);
   assert.match(await page.locator('meta[name="description"]').getAttribute("content"), /^열사병 뜻: /);
@@ -189,18 +202,18 @@ async function fontAtLeast(page, selector, px, where) {
   await tapSizes(page, "응급 낱말 390");
   await fontAtLeast(page, ".dict-term-long p:not(.dict-term-source), .dict-care-text, .dict-care-title", 16, "낱말 390");
 
-  await page.goto(`${baseUrl}/dict/plantar-fasciitis/`, { waitUntil: "load" });
+  await go(page, `${baseUrl}/dict/plantar-fasciitis/`, { waitUntil: "load" });
   const clinic = page.locator('.dict-care[data-care="clinic"]');
   assert.match(await clinic.innerText(), /아프면 쉬고/);
   assert.equal(await clinic.locator('a[href="tel:119"]').count(), 0, "통증 낱말엔 119 전화 버튼 없음");
-  await page.goto(`${baseUrl}/dict/lsd/`, { waitUntil: "load" });
+  await go(page, `${baseUrl}/dict/lsd/`, { waitUntil: "load" });
   assert.equal(await page.locator(".dict-care").count(), 0, "아픈 말이 아니면 알림 줄 없음");
   assert.equal(await page.locator('.ui-crumb a[href="/dict/#training"]').count(), 1, "빵부스러기 → 주제 탭");
 
   // 밑줄 팝업: 긴 설명 안의 다른 낱말 → 한 줄 뜻 + 사전에서 자세히
   let found = null;
   for (const term of TERMS) {
-    await page.goto(`${baseUrl}/dict/${term.id}/`, { waitUntil: "load" });
+    await go(page, `${baseUrl}/dict/${term.id}/`, { waitUntil: "load" });
     if (await page.locator(".dict-term-long .ds-term-word").count()) { found = term; break; }
   }
   assert.ok(found, "긴 설명에 밑줄 낱말이 있는 쪽");
@@ -215,19 +228,21 @@ async function fontAtLeast(page, selector, px, where) {
   assert.equal(await pop.locator(`a[href="/dict/${termId}/"]`).count(), 1, "사전에서 자세히");
   await page.keyboard.press("Escape");
   assert.equal(await pop.count(), 0, "Esc 로 닫힘");
+  await leaveReady(page);
   await context.close();
 }
 
 // ── 5) PC 1440 · 회원(가짜 로그인)도 같은 화면 ──
 {
   const { context, page } = await open({ width: 1440, height: 900, seed: MEMBER });
-  await page.goto(`${baseUrl}/dict/`, { waitUntil: "load" });
+  await go(page, `${baseUrl}/dict/`, { waitUntil: "load" });
   await ready(page);
   assert.equal(await page.locator('.sh-side a[href="/dict/"][aria-current="page"]').count(), 1, "왼쪽 메뉴 러닝 사전 켜짐");
   assert.equal(await page.locator(".mb-login-first").count(), 0);
   assert.equal(await visibleRows(page).count(), beginnerCount, "회원도 같은 목록");
-  await page.goto(`${baseUrl}/dict/hyponatremia/`, { waitUntil: "load" });
+  await go(page, `${baseUrl}/dict/hyponatremia/`, { waitUntil: "load" });
   assert.equal(await page.locator('.sh-side a[href="/dict/"][aria-current="page"]').count(), 1, "낱말 쪽에서도 메뉴 켜짐");
+  await leaveReady(page);
   await context.close();
 }
 
