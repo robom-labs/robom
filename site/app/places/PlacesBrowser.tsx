@@ -11,6 +11,9 @@
 //   고른 코스 칸(사진·안내·코스 칸)은 처음 고를 때 늦게 받고(그동안 뼈대), 코스 선은 고른 곳의 시·도 몫만 받는다(v2 6+7 1차:
 //   data/place-lines.ts — 선 600줄을 통째로 싣지 않음). 지도를 14배율 넘게 당기면 화면 안 시·도 몫을 받는다("코스 선" 층).
 //   고른 코스 칸의 사진 · 안내도 고른 곳의 시·도 몫만 받는다(v2 6+7 2차: data/place-panel.ts — 사진 출처 1MB · 안내 337KB 를 통째로 싣지 않음).
+// v2 6+7 2차 두 등급(보드 Places): 검수한 코스(사진 · 조건 · 선) + 자료로만 있는 곳(공공 · OSM, data/data-places.ts — 이름 · 종류 · 길이 · 주소 ·
+//   "검수 전", 선은 옅게 · 방향 없음). 같은 카드 틀 · 같은 지도. 자료는 목록 범위의 시·도와 지도에 보이는 시·도만 받고(첫 화면엔 시·도별 수만),
+//   선은 15배율부터 화면 안 칸만 받는다. 목록은 검수 → 자료 차례, [전체 · 검수 · 자료] 칩으로 거른다.
 import { useUnits } from "@/lib/prefs/display";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { IconArrowRight, IconClose, IconPin, IconPlaces, IconRoute, IconSearch } from "@/components/icons";
@@ -20,9 +23,10 @@ import { KOREA_MAP_CREDIT } from "@/components/KoreaMap";
 import { Skeleton, SkeletonBox } from "@/components/ui/ds";
 import { WebMap, type MapFrame, type MapLine, type MapPin, type MapViewState } from "@/components/WebMap";
 import { boundsOf, inBounds, parseViewQuery, viewQuery, type MapBounds } from "@/components/map/lod";
-import { placeArea, placesOn, type Place } from "@/data/places";
+import { placeArea, placesOn, type Place, type PlaceKind } from "@/data/places";
 import { LINE_CREDIT, loadSidoLines, type PlaceLine } from "@/data/place-lines";
 import { loadSidoPanel, type PanelSido } from "@/data/place-panel";
+import { DATA_INDEX, DATA_LINE_CREDIT, DATA_SIDO, dataCellOf, dataCellsIn, dataSidoIn, dataSourceLine, loadDataLines, loadDataSido, type DataLine, type DataPlace, type DataSido } from "@/data/data-places";
 import { distanceKm, REGIONS, SIDO, sidoByName, type SidoName } from "@/data/regions";
 import { useLocation, useRegion } from "@/lib/region-store";
 import { useToday } from "@/lib/use-today";
@@ -30,7 +34,7 @@ import { KIND_COLOR, KIND_FILTERS, KIND_GLYPH, KindIcon, KindLabel, kindFilter, 
 import { courseLine, type LengthBand, type PlaceCardData } from "./card-types";
 import { naverRouteUrl } from "./naver-route";
 import { PlaceThumb } from "./thumb";
-import { LengthLine } from "./units";
+import { CourseLenText, LengthLine } from "./units";
 import { locateHere, useHere } from "./use-here";
 import { useRegionChosen } from "./use-region-chosen";
 
@@ -41,12 +45,34 @@ type Mode =
   | { type: "sido"; sido: SidoName }
   | { type: "korea" };
 type Row = { place: Place; km: number };
+/** 자료로만 있는 곳 한 줄. */
+type DataRow = { place: DataPlace; km: number };
+/** 목록 등급 칩: 전체 · 검수한 코스 · 자료로만 있는 곳. */
+type Tier = "all" | "checked" | "data";
+const TIERS: readonly { id: Tier; label: string }[] = [{ id: "all", label: "전체" }, { id: "checked", label: "검수" }, { id: "data", label: "자료" }];
+/** 자료 카드의 길이 칩(검수 코스와 같은 기준: 한 번 달리는 거리 = 한 바퀴 또는 왕복). 길이를 모르면 null. */
+function dataBand(place: DataPlace): LengthBand | null {
+  if (!place.km) return null;
+  const run = place.loop ? place.km : place.km * 2;
+  return run < 3 ? "short" : run <= 5 ? "mid" : "long";
+}
+const isDataRow = (row: Row | DataRow): row is DataRow => "tier" in row.place;
+
+/** 기준점 둘레 r km 범위. */
+function around(point: { lat: number; lng: number }, km: number): MapBounds {
+  const dLat = km / 111.32;
+  const dLng = km / (111.32 * Math.cos((point.lat * Math.PI) / 180));
+  return [point.lat - dLat, point.lng - dLng, point.lat + dLat, point.lng + dLng];
+}
 /** 지도가 따라가는 자리(다시 찾기로 목록만 바뀌어도 지도는 그대로 두려고 목록 범위와 따로 둔다). */
 type Base = { type: "near" } | { type: "sido"; sido: SidoName } | { type: "korea" };
 
 /** 고른 코스 칸(사진·안내·코스 칸 — 사진 출처·코스 선·안내 자료가 함께 실린 묶음)은 처음 고를 때 받는다. 카드에 손이 가면 미리 받기 시작. */
 const loadPanel = () => import("./PlacePanel");
 const PlaceDetail = lazy(() => loadPanel().then((module) => ({ default: module.PlaceDetail })));
+/** 자료 카드 칸(가벼운 칸)도 처음 고를 때 받는다(첫 화면 스크립트를 늘리지 않게). */
+const loadDataPanel = () => import("./DataPanel");
+const DataDetail = lazy(() => loadDataPanel().then((module) => ({ default: module.DataDetail })));
 
 /** 고른 코스 칸을 받는 동안의 뼈대(같은 자리·비슷한 높이). 진짜 칸(.pl-panel·.pl-inline)과 이름을 나눠 둔다 — 뼈대를 칸으로 잘못 알지 않게. */
 function DetailSkeleton({ variant }: { variant: "panel" | "sheet" | "inline" }) {
@@ -197,6 +223,30 @@ export function PlacesBrowser({ cards, lengths, courseCredit }: PlacesBrowserPro
       loadSidoPanel(sido).then((panel) => { if (panel) setPanels((prev) => ({ ...prev, [sido]: panel })); }).catch(() => { panelAsked.current.delete(sido); });
     }
   }, []);
+  // 자료로만 있는 곳: 받은 시·도 자료(공공 + OSM)와 받은 선 칸(15배율부터 화면 안 칸만).
+  const [dataSidos, setDataSidos] = useState<Readonly<Record<string, DataSido>>>({});
+  const dataAsked = useRef(new Set<string>());
+  const needData = useCallback((sidos: Iterable<string>) => {
+    for (const sido of sidos) {
+      if (dataAsked.current.has(sido) || !DATA_INDEX[sido as SidoName]) continue;
+      dataAsked.current.add(sido);
+      loadDataSido(sido).then((got) => setDataSidos((prev) => ({ ...prev, [sido]: got }))).catch(() => { dataAsked.current.delete(sido); });
+    }
+  }, []);
+  const [dataLines, setDataLines] = useState<Readonly<Record<string, DataLine>>>({});
+  const cellAsked = useRef(new Set<string>());
+  const needCells = useCallback((cells: Iterable<ReturnType<typeof dataCellOf>>) => {
+    for (const cell of cells) {
+      const key = `${cell.tier}:${cell.cell}`;
+      if (cellAsked.current.has(key)) continue;
+      cellAsked.current.add(key);
+      loadDataLines(cell).then((got) => setDataLines((prev) => ({ ...prev, ...got }))).catch(() => { cellAsked.current.delete(key); });
+    }
+  }, []);
+  const [tier, setTier] = useState<Tier>("all");
+  const dataAll = useMemo(() => Object.values(dataSidos).flatMap((got) => got.places), [dataSidos]);
+  const dataById = useMemo(() => new Map(dataAll.map((place) => [place.id, place])), [dataAll]);
+
   // 선이 있는 곳인데 그 시·도 선을 아직 받는 중이거나, 그 시·도 사진 · 안내를 받는 중이면 고른 곳 칸 대신 뼈대(코스 칸·사진이 늦게 바뀌지 않게).
   const lineWait = (place: Place) => (Boolean(cards[place.id]?.line) && !courses[place.id]) || !panels[place.sido];
 
@@ -214,7 +264,7 @@ export function PlacesBrowser({ cards, lengths, courseCredit }: PlacesBrowserPro
   // 철 따라 실내인 곳(겨울 비닐하우스 트랙)은 오늘 날짜로 종류를 정한다(서버 렌더는 자료 기준일).
   const today = useToday();
   const places = useMemo(() => placesOn(today), [today]);
-  const sidoOf = useCallback((id: string) => places.filter((place) => place.id === id).map((place) => place.sido), [places]);
+  const sidoOf = useCallback((id: string) => { const data = dataById.get(id); return data ? [data.sido] : places.filter((place) => place.id === id).map((place) => place.sido); }, [places, dataById]);
   const rows = useMemo<Row[]>(() => places.map((place) => ({ place, km: distanceKm(origin, place) })), [places, origin]);
   const needle = squash(query);
   const searched = useMemo(() => (needle ? rows.filter(({ place }) => squash(`${place.name}${place.sido}${place.city}${place.kind}${kindFilter(place.kind).id}`).includes(needle)) : rows), [rows, needle]);
@@ -230,6 +280,31 @@ export function PlacesBrowser({ cards, lengths, courseCredit }: PlacesBrowserPro
   }, [searched, length, loopOnly, cardOf]);
   // 종류까지 거른 것(지역은 아직 안 거름): 시·도 칩의 숫자와 지도 핀에 쓴다.
   const pool = useMemo(() => (kinds.length ? sized.filter(({ place }) => kinds.includes(kindFilter(place.kind).id)) : sized), [sized, kinds]);
+  // 자료로만 있는 곳도 같은 거르기(검색 · 길이 · 한 바퀴 · 종류). 길이를 모르는 곳은 길이 칩을 고르면 빠진다.
+  const dataRows = useMemo<DataRow[]>(() => dataAll.map((place) => ({ place, km: distanceKm(origin, place) })), [dataAll, origin]);
+  const dataSized = useMemo(() => dataRows.filter(({ place }) => {
+    if (needle && !squash(`${place.name}${place.sido}${place.city}${place.kind}${kindFilter(place.kind).id}`).includes(needle)) return false;
+    if (loopOnly && !(place.loop && place.km)) return false;
+    return length ? dataBand(place) === length : true;
+  }), [dataRows, needle, loopOnly, length]);
+  const dataPool = useMemo(() => (kinds.length ? dataSized.filter(({ place }) => kinds.includes(kindFilter(place.kind).id)) : dataSized), [dataSized, kinds]);
+  // 목록 범위의 자료 시·도: 가까운 곳 = 기준점 20km 안에 걸치는 시·도, 이 지역 = 그 범위, 시·도 = 그 시·도, 전국 · 검색 = 전부.
+  // 지도만 움직여서 받은 시·도는 지도 점에만 쓴다(목록은 다시 찾기 전까지 그대로).
+  const scopeSidos = useMemo<readonly string[]>(() => {
+    if (needle || mode.type === "korea") return DATA_SIDO;
+    if (mode.type === "sido") return DATA_INDEX[mode.sido] ? [mode.sido] : [];
+    if (mode.type === "area") return dataSidoIn(mode.bounds);
+    return dataSidoIn(around(origin, NEAR_KM));
+  }, [needle, mode, origin]);
+  // 첫 그림이 뜬 뒤 쉬는 틈에 받는다(첫 화면에 싣지 않음).
+  useEffect(() => {
+    if (!hydrated || !scopeSidos.length) return;
+    // 웹킷에는 requestIdleCallback 이 없다 → 잠깐 뒤에.
+    const idle = typeof window.requestIdleCallback === "function";
+    const handle = idle ? window.requestIdleCallback(() => needData(scopeSidos), { timeout: 1500 }) : window.setTimeout(() => needData(scopeSidos), 300);
+    return () => { if (idle) window.cancelIdleCallback(handle); else window.clearTimeout(handle); };
+  }, [hydrated, scopeSidos, needData]);
+  const dataPending = scopeSidos.some((sido) => !dataSidos[sido]);
 
   // 지금 목록의 범위(종류 거르기 전): 가까운 곳 · 이 지역 · 시·도 · 전국.
   const scopeOf = useCallback((list: readonly Row[]): Row[] => {
@@ -250,30 +325,98 @@ export function PlacesBrowser({ cards, lengths, courseCredit }: PlacesBrowserPro
   // 검색어가 있으면 지역과 상관없이 전국에서 찾는다(가까운 순).
   const scoped = useMemo(() => (needle ? [...sized].sort((a, b) => a.km - b.km) : scopeOf(sized)), [needle, scopeOf, sized]);
   const list = useMemo(() => (kinds.length ? scoped.filter(({ place }) => kinds.includes(kindFilter(place.kind).id)) : scoped), [scoped, kinds]);
-  const shown = list.slice(0, limit);
+  // 자료 목록: 목록 범위 시·도에서 받은 것만, 범위 규칙은 검수 목록과 같게(가까운 곳은 20km 안만 — 모자라도 채우지 않음).
+  const dataScoped = useMemo<DataRow[]>(() => {
+    const inScope = new Set(scopeSidos);
+    const rows = dataSized.filter(({ place }) => inScope.has(place.sido));
+    const byKm = (a: DataRow, b: DataRow) => a.km - b.km || a.place.name.localeCompare(b.place.name, "ko");
+    if (needle || mode.type === "korea") return rows.sort(byKm);
+    if (mode.type === "near") return rows.filter((row) => row.km <= NEAR_KM).sort(byKm);
+    if (mode.type === "sido") return rows.filter(({ place }) => place.sido === mode.sido).sort(byKm);
+    const inside = rows.filter(({ place }) => inBounds(place, mode.bounds));
+    if (inBounds(origin, mode.bounds)) return inside.sort(byKm);
+    const center = mode.center;
+    return inside.map((row) => ({ row, d: distanceKm(center, row.place) })).sort((a, b) => a.d - b.d).map(({ row }) => row);
+  }, [dataSized, scopeSidos, needle, mode, origin]);
+  const dataList = useMemo(() => (kinds.length ? dataScoped.filter(({ place }) => kinds.includes(kindFilter(place.kind).id)) : dataScoped), [dataScoped, kinds]);
+  const kindOn = useCallback((kind: PlaceKind) => !kinds.length || kinds.includes(kindFilter(kind).id), [kinds]);
+  /** 아직 받는 중인 시·도는 목록 파일(시·도별 수 · 종류 수)로 센다 — 길이 · 검색 거르기가 없을 때만(그 밖엔 받은 것만). */
+  const indexCount = useCallback((sido: string) => {
+    const entry = DATA_INDEX[sido as SidoName];
+    if (!entry || needle || length || loopOnly) return 0;
+    return Object.entries(entry.kinds).reduce((n, [kind, count]) => n + (kindOn(kind as PlaceKind) ? count ?? 0 : 0), 0);
+  }, [needle, length, loopOnly, kindOn]);
+  const dataCount = useMemo(() => {
+    if (!dataPending || (mode.type !== "sido" && mode.type !== "korea") || needle) return dataList.length;
+    return scopeSidos.reduce((n, sido) => n + (dataSidos[sido] ? dataList.filter(({ place }) => place.sido === sido).length : indexCount(sido)), 0);
+  }, [dataPending, mode, needle, dataList, scopeSidos, dataSidos, indexCount]);
+  // 등급 칩(전체 · 검수 · 자료): 목록은 검수한 코스 먼저, 그다음 자료.
+  const withData = tier !== "checked";
+  const withChecked = tier !== "data";
+  const rowsShown = useMemo<(Row | DataRow)[]>(() => [...(withChecked ? list : []), ...(withData ? dataList : [])], [withChecked, withData, list, dataList]);
+  const total = (withChecked ? list.length : 0) + (withData ? dataCount : 0);
+  const tiersOn = dataCount > 0 || tier !== "all";
+  const shown = rowsShown.slice(0, limit);
   const perSido = useMemo(() => {
     const counts = new Map<string, number>();
-    for (const { place } of pool) counts.set(place.sido, (counts.get(place.sido) ?? 0) + 1);
+    if (withChecked) for (const { place } of pool) counts.set(place.sido, (counts.get(place.sido) ?? 0) + 1);
+    if (withData) {
+      for (const sido of DATA_SIDO) if (!dataSidos[sido]) counts.set(sido, (counts.get(sido) ?? 0) + indexCount(sido));
+      for (const { place } of dataPool) counts.set(place.sido, (counts.get(place.sido) ?? 0) + 1);
+    }
     return counts;
-  }, [pool]);
-  // 종류 칩의 숫자: 지금 목록 범위 안에서 칩마다 몇 곳인지.
+  }, [withChecked, withData, pool, dataPool, dataSidos, indexCount]);
+  // 종류 칩의 숫자: 지금 목록 범위 안에서 칩마다 몇 곳인지(자료는 받는 중이면 목록 파일로).
   const perKind = useMemo(() => {
     const counts = new Map<KindFilterId, number>();
-    for (const { place } of scoped) { const id = kindFilter(place.kind).id; counts.set(id, (counts.get(id) ?? 0) + 1); }
+    const add = (kind: PlaceKind, n = 1) => { const id = kindFilter(kind).id; counts.set(id, (counts.get(id) ?? 0) + n); };
+    if (withChecked) for (const { place } of scoped) add(place.kind);
+    if (withData) {
+      for (const { place } of dataScoped) add(place.kind);
+      if (!needle && !length && !loopOnly && (mode.type === "sido" || mode.type === "korea")) {
+        for (const sido of scopeSidos) if (!dataSidos[sido]) for (const [kind, n] of Object.entries(DATA_INDEX[sido as SidoName]?.kinds ?? {})) add(kind as PlaceKind, n ?? 0);
+      }
+    }
     return counts;
-  }, [scoped]);
-  const selected = pool.find(({ place }) => place.id === selectedId) ?? null;
-  const peek = peekId ? pool.find(({ place }) => place.id === peekId) ?? null : null;
+  }, [withChecked, withData, scoped, dataScoped, needle, length, loopOnly, mode, scopeSidos, dataSidos]);
+  const selected = withChecked ? pool.find(({ place }) => place.id === selectedId) ?? null : null;
+  const peek = peekId && withChecked ? pool.find(({ place }) => place.id === peekId) ?? null : null;
+  const selectedData = selectedId && withData ? dataPool.find(({ place }) => place.id === selectedId) ?? null : null;
+  const peekData = peekId && withData ? dataPool.find(({ place }) => place.id === peekId) ?? null : null;
+  const sourceOf = useCallback((place: DataPlace) => dataSourceLine(place, dataSidos[place.sido]?.sources ?? { public: {}, osm: {} }), [dataSidos]);
+  // 검수한 곳 200m 안의 자료(그 카드의 "다른 자료" 줄).
+  const othersOf = useCallback((place: Place) => {
+    const got = dataSidos[place.sido];
+    return (got?.attach[place.id] ?? []).map((item) => ({ ...item, source: dataSourceLine(item, got!.sources) }));
+  }, [dataSidos]);
 
   // 지도에는 거른 장소 전부(배율에 맞춰 시·도 동그라미·묶음·핀). 핀 색·그림 = 종류 칩 색·그림.
-  const pins = useMemo<MapPin[]>(() => pool.map(({ place }) => ({
-    id: place.id, lat: place.lat, lng: place.lng, label: place.name, caption: place.name, group: place.sido, rank: cardOf(place.id)?.line ? 1 : 0,
-    color: KIND_COLOR[kindIconOf(place.kind)], glyph: KIND_GLYPH[kindIconOf(place.kind)], amenities: cardOf(place.id)?.amen,
-  })), [pool, cardOf]);
-  // 장소 선은 공식 달리는 차례가 없어 direction 을 넣지 않는다(선만, 화살표 없음 — data/place-lines.ts).
-  const lines = useMemo<MapLine[]>(() => pool.flatMap(({ place }) => { const course = courses[place.id]; return course ? [{ id: place.id, path: course.path, credit: LINE_CREDIT[course.origin] }] : []; }), [pool, courses]);
+  // 자료로만 있는 곳은 그림 없는 작은 점(같은 종류 색), 이름표는 검수한 곳 다음.
+  const pins = useMemo<MapPin[]>(() => [
+    ...(withChecked ? pool.map(({ place }) => ({
+      id: place.id, lat: place.lat, lng: place.lng, label: place.name, caption: place.name, group: place.sido, rank: cardOf(place.id)?.line ? 1 : 0,
+      color: KIND_COLOR[kindIconOf(place.kind)], glyph: KIND_GLYPH[kindIconOf(place.kind)], amenities: cardOf(place.id)?.amen,
+    })) : []),
+    ...(withData ? dataPool.map(({ place }) => ({ id: place.id, lat: place.lat, lng: place.lng, label: place.name, caption: place.name, group: place.sido, rank: -1, color: KIND_COLOR[kindIconOf(place.kind)] })) : []),
+  ], [withChecked, withData, pool, dataPool, cardOf]);
+  // 장소 선은 공식 달리는 차례가 없어 direction 을 넣지 않는다(선만, 화살표 없음 — data/place-lines.ts). 자료 선은 옅게(faint, 조각마다 "<id>~n").
+  const lines = useMemo<MapLine[]>(() => [
+    ...(withChecked ? pool.flatMap(({ place }) => { const course = courses[place.id]; return course ? [{ id: place.id, path: course.path, credit: LINE_CREDIT[course.origin] }] : []; }) : []),
+    ...(withData ? dataPool.flatMap(({ place }) => {
+      const line = place.line ? dataLines[place.id] : undefined;
+      return line ? [line.path, ...(line.pieces ?? [])].map((path, n) => ({ id: n ? `${place.id}~${n}` : place.id, path, credit: DATA_LINE_CREDIT[place.tier], faint: true })) : [];
+    }) : []),
+  ], [withChecked, withData, pool, dataPool, courses, dataLines]);
 
   const filtered = Boolean(needle) || kinds.length > 0 || Boolean(length) || loopOnly;
+  /** 자료 카드를 고르면 그 선 칸을, 검수한 곳을 고르면 그 시·도 자료("다른 자료")를 받는다. */
+  const needFor = useCallback((id: string) => {
+    const data = dataById.get(id);
+    if (data) { if (data.line) needCells([dataCellOf(data)]); return; }
+    needLines(sidoOf(id));
+    needPanel(sidoOf(id));
+    needData(sidoOf(id));
+  }, [dataById, needCells, needLines, needPanel, needData, sidoOf]);
   const clearFilters = () => { setQuery(""); setKinds([]); setLength(null); setLoopOnly(false); };
   const chooseScope = useCallback((next: SidoName | "전국") => {
     const scope: Base = next === "전국" ? { type: "korea" } : { type: "sido", sido: next };
@@ -303,33 +446,32 @@ export function PlacesBrowser({ cards, lengths, courseCredit }: PlacesBrowserPro
   }, [mapState]);
 
   const selectFromMap = useCallback((id: string) => {
-    needLines(sidoOf(id));
-    needPanel(sidoOf(id));
+    needFor(id);
     expectMove.current = true;
     setSelectedId(id);
     if (!window.matchMedia("(min-width: 768px)").matches) { setPeekId(id); return; }
     // 지도에서 고르면 목록의 그 카드가 보이게(목록에 있으면).
     requestAnimationFrame(() => cardRefs.current.get(id)?.scrollIntoView({ block: "nearest" }));
-  }, [needLines, needPanel, sidoOf]);
+  }, [needFor]);
   const selectFromList = (id: string, on: boolean) => {
-    needLines(sidoOf(id));
-    needPanel(sidoOf(id));
+    needFor(id);
     expectMove.current = true;
     setPeekId(null);
     setSelectedId(on ? null : id);
     // 넓은 화면: 고르면 그 코스가 지도에 다 보이게.
     const card = cardOf(id);
-    if (!on && wide && (card?.line || card?.indoor)) setCourseFit((prev) => ({ id, n: (prev?.n ?? 0) + 1 }));
+    if (!on && wide && (card?.line || card?.indoor || dataById.get(id)?.line)) setCourseFit((prev) => ({ id, n: (prev?.n ?? 0) + 1 }));
   };
 
   // 지도 자리. key 가 바뀔 때만 지도가 옮겨 간다(다시 찾기·거르기는 지도를 옮기지 않는다: 지도는 목록 범위(mode)가 아니라 base 를 따른다).
   const frame = useMemo<MapFrame>(() => {
     if (mode.type === "area" && mode.fit) return { key: `area:${nearN}`, bounds: mode.bounds };
-    const fitCourse = courseFit ? courseOf(courseFit.id) : null;
-    if (courseFit && fitCourse) return { key: `course:${courseFit.id}:${courseFit.n}`, bounds: boundsOf(fitCourse.path.map(([lat, lng]) => ({ lat, lng })), 0.0015) ?? undefined, maxZoom: 17 };
+    const dataLine = courseFit ? dataLines[courseFit.id] : undefined;
+    const fitPath = courseFit ? courseOf(courseFit.id)?.path ?? (dataLine ? [dataLine.path, ...(dataLine.pieces ?? [])].flat() : null) : null;
+    if (courseFit && fitPath) return { key: `course:${courseFit.id}:${courseFit.n}`, bounds: boundsOf(fitPath.map(([lat, lng]) => ({ lat, lng })), 0.0015) ?? undefined, maxZoom: 17 };
     // 선이 있는 코스인데 아직 선을 받는 중이면 그 자리로 먼저(받으면 key 가 바뀌어 코스 전체로 맞춘다).
-    const waiting = courseFit && !fitCourse && cardOf(courseFit.id)?.line;
-    const indoor = courseFit ? places.find((place) => place.id === courseFit.id) : undefined;
+    const waiting = courseFit && !fitPath && (cardOf(courseFit.id)?.line || dataById.get(courseFit.id)?.line);
+    const indoor = courseFit ? places.find((place) => place.id === courseFit.id) ?? dataById.get(courseFit.id) : undefined;
     if (courseFit && indoor) return { key: `course:${courseFit.id}:${courseFit.n}${waiting ? ":wait" : ""}`, view: { lat: indoor.lat, lng: indoor.lng, zoom: waiting ? 15 : 17 } };
     if (base.type === "korea") return { key: `korea:${nearN}`, korea: true };
     if (base.type === "sido") return { key: `sido:${base.sido}:${nearN}`, bounds: boundsOf(places.filter((place) => place.sido === base.sido)) ?? undefined, maxZoom: 13 };
@@ -341,15 +483,22 @@ export function PlacesBrowser({ cards, lengths, courseCredit }: PlacesBrowserPro
     if (here.status === "asking" && !preferRegion && !regionOn) return start;
     const near = rows.slice().sort((a, b) => a.km - b.km).slice(0, 6).map((row) => row.place);
     return { key: `near:${origin.lat},${origin.lng}:${nearN}`, bounds: boundsOf([origin, ...near], 0.004) ?? undefined, maxZoom: 14 };
-  }, [courseFit, courseOf, cardOf, places, mode, base, nearN, urlView, hydrated, here.status, preferRegion, regionOn, rows, origin]);
+  }, [courseFit, courseOf, cardOf, dataLines, dataById, places, mode, base, nearN, urlView, hydrated, here.status, preferRegion, regionOn, rows, origin]);
   useEffect(() => { expectMove.current = true; }, [frame.key]);
 
   // 지도가 멈추면: 주소에 자리 저장, 사람이 옮겼으면 "이 지역에서 다시 찾기".
   const urlTimer = useRef(0);
+  const dataTimer = useRef(0);
   const onMapView = useCallback((next: MapViewState) => {
     setMapState(next);
     // 코스 선이 보이는 배율 가까이(14~)면 화면 안 장소들의 시·도 선을 받아 둔다.
     if (next.view.zoom >= 14) needLines(new Set(places.filter((place) => inBounds(place, next.bounds)).map((place) => place.sido)));
+    // 자료: 묶음 배율(9~)부터 화면에 걸치는 시·도 점, 15배율부터 화면 안 선 칸(잠깐 멈춘 뒤 — 끄는 동안 받지 않게).
+    window.clearTimeout(dataTimer.current);
+    dataTimer.current = window.setTimeout(() => {
+      if (next.view.zoom >= 9) needData(dataSidoIn(next.bounds));
+      if (next.view.zoom >= 15) needCells(dataCellsIn(next.bounds));
+    }, 600);
     window.clearTimeout(urlTimer.current);
     urlTimer.current = window.setTimeout(() => {
       const url = `${window.location.pathname}?${viewQuery(next.view)}${window.location.hash}`;
@@ -373,8 +522,8 @@ export function PlacesBrowser({ cards, lengths, courseCredit }: PlacesBrowserPro
       return;
     }
     if (movedFrom(lastView.current, next)) setMoved(true);
-  }, [frame.key, needLines, places]);
-  useEffect(() => () => window.clearTimeout(urlTimer.current), []);
+  }, [frame.key, needLines, needData, needCells, places]);
+  useEffect(() => () => { window.clearTimeout(urlTimer.current); window.clearTimeout(dataTimer.current); }, []);
   // 사람이 지도를 만지면(끌기·휠·지도 글쇠) 그다음 멈춤은 사람이 옮긴 것: 지도가 스스로 옮겨 간 뒤 멈추기 전에 바로 만져도 "다시 찾기"가 나온다.
   const userMoves = useCallback(() => {
     expectMove.current = false;
@@ -398,8 +547,9 @@ export function PlacesBrowser({ cards, lengths, courseCredit }: PlacesBrowserPro
 
   // 결과 0개: 가장 많이 늘리는 것 하나를 버튼으로(지역이면 지도를 넓혀 다시 찾기).
   const widen = (() => {
-    if (list.length) return null;
-    if (kinds.length && scoped.length) return { label: "종류 거르기 빼기", run: () => setKinds([]) };
+    if (total) return null;
+    if (tier !== "all") return { label: "전체 보기", run: () => setTier("all") };
+    if (kinds.length && (scoped.length || dataScoped.length)) return { label: "종류 거르기 빼기", run: () => setKinds([]) };
     if (mode.type === "area") {
       const bounds = grow(mode.bounds, 3);
       return { label: "범위 넓히기", run: () => { setMode({ type: "area", bounds, center: mode.center, fit: true }); setCourseFit(null); setNearN((n) => n + 1); setMoved(false); } };
@@ -409,9 +559,9 @@ export function PlacesBrowser({ cards, lengths, courseCredit }: PlacesBrowserPro
   })();
 
   const korea = mode.type === "korea";
-  const open = Boolean(selected) && wide;
+  const open = Boolean(selected || selectedData) && wide;
   const scopeLabel = needle ? "전국 검색" : mode.type === "near" ? `${originName} 근처` : mode.type === "area" ? "이 지역" : mode.type === "sido" ? mode.sido : "전국";
-  const mapLabel = `러닝 코스 지도. 목록 ${list.length}곳. 휠로 확대, 끌어서 이동`;
+  const mapLabel = `러닝 코스 지도. 목록 ${total}곳. 휠로 확대, 끌어서 이동`;
   // 지도 가장자리를 덮는 것(고른 코스 칸 · 다시 찾기 알약 · 휴대폰 작은 카드) 만큼 비워 둔다(px).
   const mapPadding = useMemo(() => {
     if (!wide) return { top: 56, bottom: peekId ? 150 : 24 };
@@ -460,6 +610,24 @@ export function PlacesBrowser({ cards, lengths, courseCredit }: PlacesBrowserPro
     return { on: false, text: <><b>서울</b><span>기준</span><span className="pl-where-more">· 위치를 켜면 가까운 코스부터</span></> };
   })();
   const canLocate = here.status !== "unsupported";
+  // 자료 카드(가벼운 카드): 검수 카드와 같은 틀 — 종류 그림 · 이름 · 종류 · 지역 · 길이(알 때만) · "검수 전", 사진 · 한 줄 설명 없음.
+  const dataItem = ({ place, km }: DataRow) => {
+    const on = place.id === selectedId;
+    return (
+      <li key={place.id} className="pl-item" data-tier="data" data-on={on || undefined} ref={(node) => { if (node) cardRefs.current.set(place.id, node); else cardRefs.current.delete(place.id); }}>
+        <button type="button" className="pl-card" aria-pressed={on} onClick={() => selectFromList(place.id, on)} onPointerEnter={() => void loadDataPanel()}>
+          <PlaceThumb place={place} thumb={undefined} />
+          <span className="pl-card-main">
+            <b className="pl-card-name">{place.name}</b>
+            <span className="pl-card-meta"><KindLabel kind={place.kind} /><span>{placeArea(place)}</span></span>
+            <span className="pl-card-len">{place.km ? <CourseLenText len={{ km: place.km, loop: Boolean(place.loop) }} /> : null}<span className="pl-tag" data-tier="data">검수 전</span></span>
+          </span>
+          {showKm && <span className="pl-km"><b className="num">{units.km(km).value}</b>{units.km(km).unit}</span>}
+        </button>
+        {on && !wide && <Suspense fallback={<DetailSkeleton variant="inline" />}><DataDetail place={place} source={sourceOf(place)} km={showKm ? km : null} onClose={() => setSelectedId(null)} variant="inline" /></Suspense>}
+      </li>
+    );
+  };
   const slug = (place: Place) => sidoByName(place.sido)?.slug;
 
   return (
@@ -516,15 +684,30 @@ export function PlacesBrowser({ cards, lengths, courseCredit }: PlacesBrowserPro
               <FilterChip pressed={loopOnly} onClick={() => { setLoopOnly((value) => !value); setLimit(PAGE); }}>한 바퀴 코스</FilterChip>
               {filtered && <button type="button" className="pl-clear" onClick={clearFilters}><IconClose size={15} />거르기 지우기</button>}
             </div>
+            {/* 두 등급(v2 6+7 2차): 전체 · 검수한 코스 · 자료로만 있는 곳. 자료가 없는 범위에서는 숨김(0개 칩 숨김). */}
+            {tiersOn && (
+              <div className="pl-tiers" role="group" aria-label="검수 등급">
+                {TIERS.map((item) => {
+                  const n = item.id === "all" ? list.length + dataCount : item.id === "checked" ? list.length : dataCount;
+                  return (
+                    <FilterChip key={item.id} pressed={tier === item.id} onClick={() => { setTier(item.id); setLimit(PAGE); setSelectedId(null); setPeekId(null); }}>
+                      {item.label}<span className="pl-n">{n}</span>
+                    </FilterChip>
+                  );
+                })}
+              </div>
+            )}
             <p className="pl-count" role="status">
-              <b className="pl-count-scope">{scopeLabel}</b> <b className="num">{list.length}</b>곳<span>{showKm || mode.type === "area" ? " · 가까운 순" : ""}</span>
+              <b className="pl-count-scope">{scopeLabel}</b> <b className="num">{total}</b>곳<span>{showKm || mode.type === "area" ? " · 가까운 순" : ""}</span>
             </p>
           </div>
 
           <div className="pl-scroll">
-            {list.length ? (
+            {total ? (
               <ul className="pl-list" onPointerEnter={() => void loadPanel()} onTouchStartCapture={() => void loadPanel()} onFocusCapture={() => void loadPanel()}>
-                {shown.map(({ place, km }) => {
+                {shown.map((row) => {
+                  if (isDataRow(row)) return dataItem(row);
+                  const { place, km } = row;
                   const on = place.id === selectedId;
                   return (
                     <li key={place.id} className="pl-item" data-on={on || undefined} ref={(node) => { if (node) cardRefs.current.set(place.id, node); else cardRefs.current.delete(place.id); }}>
@@ -533,12 +716,12 @@ export function PlacesBrowser({ cards, lengths, courseCredit }: PlacesBrowserPro
                         <span className="pl-card-main">
                           <b className="pl-card-name">{place.name}</b>
                           <span className="pl-card-meta"><KindLabel kind={place.kind} /><span>{placeArea(place)}</span></span>
-                          <span className="pl-card-len"><LengthLine len={cardOf(place.id)?.len ?? null} kind={place.kind} /></span>
+                          <span className="pl-card-len"><LengthLine len={cardOf(place.id)?.len ?? null} kind={place.kind} />{tiersOn && <span className="pl-tag" data-tier="checked">검수</span>}</span>
                           <span className="pl-card-say">{cardOf(place.id)?.say}</span>
                         </span>
                         {showKm && <span className="pl-km"><b className="num">{units.km(km).value}</b>{units.km(km).unit}</span>}
                       </button>
-                      {on && !wide && (lineWait(place) ? <DetailSkeleton variant="inline" /> : <Suspense fallback={<DetailSkeleton variant="inline" />}><PlaceDetail place={place} line={courseOf(place.id)} indoor={cardOf(place.id)?.indoor ?? null} panel={panels[place.sido].places[place.id] ?? null} meta={panels[place.sido].meta} km={showKm ? km : null} onClose={() => setSelectedId(null)} variant="inline" /></Suspense>)}
+                      {on && !wide && (lineWait(place) ? <DetailSkeleton variant="inline" /> : <Suspense fallback={<DetailSkeleton variant="inline" />}><PlaceDetail place={place} line={courseOf(place.id)} indoor={cardOf(place.id)?.indoor ?? null} panel={panels[place.sido].places[place.id] ?? null} meta={panels[place.sido].meta} others={othersOf(place)} km={showKm ? km : null} onClose={() => setSelectedId(null)} variant="inline" /></Suspense>)}
                     </li>
                   );
                 })}
@@ -548,9 +731,9 @@ export function PlacesBrowser({ cards, lengths, courseCredit }: PlacesBrowserPro
                 {scopeLabel} · {query.trim() ? `‘${query.trim()}’ · ` : ""}맞는 곳 없음
               </EmptyState>
             )}
-            {list.length > shown.length && (
+            {rowsShown.length > shown.length && (
               <button type="button" className="ui-btn ui-btn--secondary ui-btn--block pl-more" onClick={() => setLimit((value) => value + PAGE)}>
-                <span>가까운 코스 {Math.min(PAGE, list.length - shown.length)}곳 더 보기</span>
+                <span>가까운 코스 {Math.min(PAGE, rowsShown.length - shown.length)}곳 더 보기</span>
               </button>
             )}
             {/* 그린 지도(네이버 지도를 못 불러올 때)만: 휴대폰은 지도 안 출처 글이 지도를 가려 목록 아래로 옮긴다(네이버 지도면 숨김). */}
@@ -559,12 +742,28 @@ export function PlacesBrowser({ cards, lengths, courseCredit }: PlacesBrowserPro
         </section>
 
         <section className="pl-map" onPointerDownCapture={userMoves} onWheelCapture={userMoves} onKeyDownCapture={userKeys} aria-label={bigCourse ? `${selected!.place.name} 코스 크게 보기` : "지도"} role={bigCourse ? "dialog" : undefined} aria-modal={bigCourse ? true : undefined}>
-          <WebMap pins={pins} selectedId={selected?.place.id ?? null} onSelect={selectFromMap} sido={mode.type === "sido" ? mode.sido : null} names padding={mapPadding} label={mapLabel} lod wheel="direct" layers frame={frame} onView={onMapView} onHome={() => chooseScope("전국")} lines={lines} bold me={me} />
+          <WebMap pins={pins} selectedId={selected?.place.id ?? selectedData?.place.id ?? null} onSelect={selectFromMap} sido={mode.type === "sido" ? mode.sido : null} names padding={mapPadding} label={mapLabel} lod wheel="direct" layers frame={frame} onView={onMapView} onHome={() => chooseScope("전국")} lines={lines} bold me={me} />
           <a className="pl-credit-link" href="#map-credit">지도 출처</a>
           {moved && !bigCourse && (
             <button type="button" className="pl-research" onClick={searchHere}>
               <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2-4.9M19 4v4h-4" /></svg>이 지역에서 다시 찾기
             </button>
+          )}
+          {peekData && !wide && (
+            <article className="pl-peek" data-tier="data" aria-label={`${peekData.place.name} 고른 곳`}>
+              <div className="pl-peek-row">
+                <PlaceThumb place={peekData.place} thumb={undefined} />
+                <span className="pl-card-main">
+                  <b className="pl-card-name">{peekData.place.name}</b>
+                  <span className="pl-card-meta"><KindLabel kind={peekData.place.kind} /><span>{peekData.place.city}</span>{showKm && <span><b className="num">{units.km(peekData.km).value}</b>{units.km(peekData.km).unit}</span>}</span>
+                  <span className="pl-card-len">{peekData.place.km ? <CourseLenText len={{ km: peekData.place.km, loop: Boolean(peekData.place.loop) }} /> : null}<span className="pl-tag" data-tier="data">검수 전</span></span>
+                </span>
+                <button type="button" className="pl-peek-close" onClick={() => { setPeekId(null); setSelectedId(null); }} aria-label="고른 곳 닫기"><IconClose size={18} /></button>
+              </div>
+              <div className="pl-peek-actions">
+                <A className="ui-btn ui-btn--primary" href={naverRouteUrl(peekData.place)}><IconRoute size={17} />길찾기</A>
+              </div>
+            </article>
           )}
           {peek && !wide && (
             <article className="pl-peek" aria-label={`${peek.place.name} 고른 코스`}>
@@ -583,9 +782,14 @@ export function PlacesBrowser({ cards, lengths, courseCredit }: PlacesBrowserPro
               </div>
             </article>
           )}
+          {selectedData && wide && (
+            <Suspense fallback={<DetailSkeleton variant={desk ? "panel" : "sheet"} />}>
+              <DataDetail key={selectedData.place.id} place={selectedData.place} source={sourceOf(selectedData.place)} km={showKm ? selectedData.km : null} onClose={() => setSelectedId(null)} variant={desk ? "panel" : "sheet"} onFitCourse={() => fitCourse(selectedData.place.id)} />
+            </Suspense>
+          )}
           {selected && wide && (lineWait(selected.place) ? <DetailSkeleton variant={desk ? "panel" : "sheet"} /> : (
             <Suspense fallback={<DetailSkeleton variant={desk ? "panel" : "sheet"} />}>
-              <PlaceDetail key={selected.place.id} place={selected.place} line={courseOf(selected.place.id)} indoor={cardOf(selected.place.id)?.indoor ?? null} panel={panels[selected.place.sido].places[selected.place.id] ?? null} meta={panels[selected.place.sido].meta} km={showKm ? selected.km : null} onClose={() => setSelectedId(null)} variant={desk ? "panel" : "sheet"} onFitCourse={() => fitCourse(selected.place.id)} onBig={() => { fitCourse(selected.place.id); setBig(true); }} />
+              <PlaceDetail key={selected.place.id} place={selected.place} line={courseOf(selected.place.id)} indoor={cardOf(selected.place.id)?.indoor ?? null} panel={panels[selected.place.sido].places[selected.place.id] ?? null} meta={panels[selected.place.sido].meta} others={othersOf(selected.place)} km={showKm ? selected.km : null} onClose={() => setSelectedId(null)} variant={desk ? "panel" : "sheet"} onFitCourse={() => fitCourse(selected.place.id)} onBig={() => { fitCourse(selected.place.id); setBig(true); }} />
             </Suspense>
           ))}
           {bigCourse && selected && (

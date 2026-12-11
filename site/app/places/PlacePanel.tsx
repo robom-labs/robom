@@ -18,6 +18,8 @@ import type { PlaceLine } from "@/data/place-lines";
 import type { PanelPlace } from "@/data/place-panel";
 import type { PlaceInfoMeta } from "@/data/place-info-core";
 import { CourseBox } from "./course-box";
+import { DataOthers, type DataSourceLine } from "./DataPanel";
+import type { DataAttach } from "@/data/data-places";
 import { gallerySlidesOf } from "./gallery-core";
 import { KindLabel } from "./kinds";
 import { naverRouteUrl } from "./naver-route";
@@ -28,8 +30,8 @@ import { Km } from "./units";
 
 
 /** 고른 곳 칸. line = 받은 그 곳 코스 선(시·도 선 조각, data/place-lines.ts), indoor = 실내 트랙 코스 칸 글(카드 값),
- *  panel = 받은 그 곳 사진 · 안내(시·도 칸 조각, data/place-panel.ts) + 안내 출처 글. */
-export function PlaceDetail({ place, line, indoor, panel, meta, km, onClose, variant, onFitCourse, onBig }: { place: Place; line: PlaceLine | null; indoor: string | null; panel: PanelPlace | null; meta: PlaceInfoMeta; km: number | null; onClose: () => void; variant: "panel" | "sheet" | "inline"; onFitCourse?: () => void; onBig?: () => void }) {
+ *  panel = 받은 그 곳 사진 · 안내(시·도 칸 조각, data/place-panel.ts) + 안내 출처 글, others = 그곳 200m 안의 자료로만 있는 곳("다른 자료"). */
+export function PlaceDetail({ place, line, indoor, panel, meta, others = [], km, onClose, variant, onFitCourse, onBig }: { place: Place; line: PlaceLine | null; indoor: string | null; panel: PanelPlace | null; meta: PlaceInfoMeta; others?: readonly (DataAttach & { source: DataSourceLine })[]; km: number | null; onClose: () => void; variant: "panel" | "sheet" | "inline"; onFitCourse?: () => void; onBig?: () => void }) {
   const slug = sidoByName(place.sido)?.slug;
   const titleId = `pl-detail-${variant}`;
   const slides = useMemo(() => gallerySlidesOf(place, line, panel?.photos ?? [], panel?.info?.area), [place, line, panel]);
@@ -47,6 +49,7 @@ export function PlaceDetail({ place, line, indoor, panel, meta, km, onClose, var
         <CourseBox card={card} />
         <PlaceScore place={place} />
         <PlaceInfoView place={place} info={panel?.info ?? null} meta={meta} />
+        <DataOthers items={others} />
         <div className="pl-inline-actions">
           {route}
           {slug && <A className="ui-btn ui-btn--secondary" href={`/places/${slug}/${place.id}/`}>이 코스 자세히<IconArrowRight size={15} /></A>}
@@ -77,6 +80,7 @@ export function PlaceDetail({ place, line, indoor, panel, meta, km, onClose, var
           </dl>
         )}
         <PlaceInfoView place={place} info={panel?.info ?? null} meta={meta} />
+        <DataOthers items={others} />
         {slug && <A className="pl-panel-link" href={`/places/${slug}/${place.id}/`}>이 코스 쪽 따로 열기<IconArrowRight size={15} /></A>}
         {slug && <A className="pl-panel-link" href={`/places/${slug}/#${place.id}`}>{place.sido} 장소 모두 보기<IconArrowRight size={15} /></A>}
         {place.sourceUrl && <p className="pl-note"><A href={place.sourceUrl}>{sourceLinkText(place.sourceUrl)}<IconExternal size={13} /></A></p>}
