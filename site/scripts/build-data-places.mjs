@@ -1,0 +1,205 @@
+// "자료로만 있는 곳"(가벼운 카드) 자료를 만든다(v2 6+7 2차 · D2): courses-more/v2-d2/out/*.json(공공 · OSM 후보) → 시·도마다 작은 정적 파일.
+//   node scripts/build-data-places.mjs [--in <D2 out 폴더>] [--only 서울,경기,인천]
+// - 공공 자료(공공데이터포털, 이용허락범위 제한 없음)는 data/d2-places/<시·도>.json, OSM(ODbL)은 data/osm-places/<시·도>.json — 서로 섞지 않고,
+//   검수한 코스(data/places.json · places-courses.json)와도 합치지 않는다(OSM 은 "모음 데이터베이스"로 따로 둔다, findings 2-1).
+// - 선은 따로 lines/<칸>.json(0.2도 격자 — 지도를 가까이 당기거나 카드를 고를 때 그 칸만 받음). 점 간격 60m 넘는 곳은 선을 끊어 조각으로(직선으로 잇지 않음).
+// - 묶음이 보류(held)이거나 "검수 필요" 표시가 붙은 것은 넣지 않는다. 검수한 곳 200m 안(attachTo)은 새 카드 대신 그 카드의 "다른 자료" 줄로.
+// - 달리는 방향은 넣지 않는다(공식 차례가 없음 — 지어내지 않음).
+// - --only 로 시·도를 더해 간다(작은 PR 로 나눠 넣기). 이미 넣은 시·도(data/data-places-index.json)는 매번 같이 다시 만든다.
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const args = process.argv.slice(2);
+const arg = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
+const IN = resolve(arg("--in") ?? "/Volumes/러닝봄작업/robom-site-work/courses-more/v2-d2/out");
+const ONLY = arg("--only")?.split(",").map((name) => name.trim()).filter(Boolean) ?? [];
+
+const SIDO = [
+  ["서울", "seoul"], ["부산", "busan"], ["대구", "daegu"], ["인천", "incheon"], ["대전", "daejeon"], ["울산", "ulsan"], ["세종", "sejong"],
+  ["경기", "gyeonggi"], ["강원", "gangwon"], ["충북", "chungbuk"], ["충남", "chungnam"], ["전북", "jeonbuk"], ["전남광주", "jeonnam-gwangju"],
+  ["경북", "gyeongbuk"], ["경남", "gyeongnam"], ["제주", "jeju"],
+];
+const SLUG = new Map(SIDO);
+/** 선 칸: 0.2도 격자(지도에 보이는 칸만 받는다). 선은 카드 점이 든 칸에 둔다. */
+const CELL = 0.2;
+const cellOf = (lat, lng) => `${Math.floor(lat / CELL)}_${Math.floor(lng / CELL)}`;
+const INDEX_PATH = join(root, "data/data-places-index.json");
+// 넣을 시·도 = 이미 넣은 시·도(목록) + --only. 매번 D2 자료에서 다시 만든다(같은 입력 → 같은 파일).
+const included = new Set([...(existsSync(INDEX_PATH) ? Object.keys(JSON.parse(readFileSync(INDEX_PATH, "utf8")).sido) : []), ...ONLY]);
+
+// 출처 묶음: 파일 이름 → 짧은 열쇠(src) · OSM 인지.
+const SOURCES = [
+  { file: "barrierfree", src: "bf", osm: false },
+  { file: "forest_national", src: "nf", osm: false },
+  { file: "forest_osam", src: "os", osm: false },
+  { file: "parks_std", src: "pk", osm: false },
+  { file: "osm_tracks", src: "tr", osm: true },
+  { file: "osm_routes", src: "rt", osm: true },
+  { file: "osm_parks", src: "op", osm: true },
+  { file: "osm_hangang", src: "hg", osm: true },
+];
+const KINDS = new Set(["강변", "하천", "공원", "호수", "해변", "숲길", "둘레길", "성곽길", "언덕", "운동장"]);
+// 국가숲길의 "트레일"(평균 경사 15% 넘음)은 숲길 칩으로 센다(종류 이름만 — 값은 그대로).
+const KIND_OF = { 트레일: "숲길" };
+
+const OSM_LICENCE = {
+  licence: "ODbL 1.0",
+  licenceUrl: "https://opendatacommons.org/licenses/odbl/1-0/",
+  attribution: "© OpenStreetMap 기여자",
+  copyright: "https://www.openstreetmap.org/copyright",
+};
+const PUBLIC_LICENCE = { licence: "이용허락범위 제한 없음(공공데이터포털)", licenceUrl: "https://www.data.go.kr/ugs/selectPortalPolicyView.do" };
+
+const R = 6_371_008.8;
+const rad = (deg) => (deg * Math.PI) / 180;
+function haversine(a, b) {
+  const h = Math.sin(rad(b[0] - a[0]) / 2) ** 2 + Math.cos(rad(a[0])) * Math.cos(rad(b[0])) * Math.sin(rad(b[1] - a[1]) / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+const lengthM = (path) => { let m = 0; for (let i = 1; i < path.length; i += 1) m += haversine(path[i - 1], path[i]); return m; };
+const r6 = (value) => Math.round(value * 1e6) / 1e6;
+const inKorea = ([lat, lng]) => lat > 33 && lat < 38.7 && lng > 124.5 && lng < 131;
+
+/** 점 간격 60m 넘는 곳에서 선을 끊는다(조각을 직선으로 잇지 않음). 점 2개 아래 조각은 버린다. */
+function splitAtGaps(path) {
+  const out = [];
+  let piece = [path[0]];
+  let cut = false;
+  for (let i = 1; i < path.length; i += 1) {
+    if (haversine(path[i - 1], path[i]) > 60) { cut = true; if (piece.length >= 2) out.push(piece); piece = [path[i]]; }
+    else piece.push(path[i]);
+  }
+  if (piece.length >= 2) out.push(piece);
+  return { pieces: out, cut };
+}
+
+const reviewed = JSON.parse(readFileSync(join(root, "data/places.json"), "utf8")).places;
+const reviewedById = new Map(reviewed.map((place) => [place.id, place]));
+
+const needsReview = (record) => (record.flags ?? []).some((flag) => flag.includes("검수 필요"));
+const summary = JSON.parse(readFileSync(join(IN, "summary.json"), "utf8"));
+const held = new Set(summary.sources.filter((item) => item.held).map((item) => item.source));
+
+const outDirs = { false: join(root, "data/d2-places"), true: join(root, "data/osm-places") };
+const files = new Map(); // `${osm}:${sido}` → { places, attach, sources }
+const fileOf = (osm, sido) => {
+  const key = `${osm}:${sido}`;
+  if (!files.has(key)) files.set(key, { osm, sido, places: [], attach: {}, sources: {} });
+  return files.get(key);
+};
+const cells = { false: new Map(), true: new Map() }; // 칸 → { 카드 id: 선 }
+const counts = {};
+const count = (src, what) => { counts[src] ??= { new: 0, attached: 0, skippedReview: 0, skippedHeld: 0, skippedOther: 0, lineCut: 0 }; counts[src][what] += 1; };
+
+// 한강 강변 다리~다리 구간(OSM): 검수한 한강 카드의 선은 바꾸지 않는다(D2 보고: 검수 코스 표와 합치지 않음).
+// 검수한 곳 200m 안이면 그 카드의 "다른 자료" 줄, 아니면 자료 카드(선은 옅게, 방향 없음). "검수 필요"(돌아가는 구간)는 뺀다.
+
+for (const source of SOURCES) {
+  const path = join(IN, `${source.file}.json`);
+  if (!existsSync(path)) continue;
+  const data = JSON.parse(readFileSync(path, "utf8"));
+  for (const record of data.records) {
+    const target = record.attachTo ? reviewedById.get(record.attachTo) : undefined;
+    const sido = target ? target.sido : record.sido;
+    if (!included.has(sido)) continue;
+    if (held.has(source.file)) { count(source.src, "skippedHeld"); continue; }
+    if (needsReview(record)) { count(source.src, "skippedReview"); continue; }
+    const kind = KIND_OF[record.kind] ?? record.kind;
+    if (!KINDS.has(kind) || !SLUG.has(record.sido) || !inKorea([record.lat, record.lng]) || !record.name) { count(source.src, "skippedOther"); continue; }
+    const licence = record.source?.licence ?? "";
+    if (source.osm ? !/^ODbL/.test(licence) : !/제한 없음/.test(licence)) { count(source.src, "skippedOther"); continue; }
+
+    const file = fileOf(source.osm, sido);
+    const { org, dataset, url, licence: lic, modified } = record.source;
+    if (source.file === "parks_std") file.sources[source.src] ??= { dataset, url, licence: lic };
+    else file.sources[source.src] ??= { org, dataset, url, licence: lic, modified };
+
+    const card = { id: record.id, name: record.name.trim(), kind, src: source.src };
+    if (typeof record.km === "number" && record.km > 0) card.km = Math.round(record.km * 1000) / 1000;
+    if (record.loop) card.loop = true;
+    if (source.file === "parks_std" && org) card.org = org;
+    if ((record.flags ?? []).includes("오래된 자료")) card.old = true;
+    if (record.polygon) card.edge = true;
+
+    if (target) {
+      // 검수한 곳 200m 안: 그 카드의 "다른 자료" 줄(이름 · 종류 · 길이 · 출처만, 선은 싣지 않음).
+      (file.attach[target.id] ??= []).push(card);
+      count(source.src, "attached");
+      continue;
+    }
+
+    Object.assign(card, { sido: record.sido, city: record.city ?? "", lat: r6(record.lat), lng: r6(record.lng) });
+    if (record.address) card.addr = record.address.trim();
+    if (record.path?.length) {
+      const raw = [record.path, ...(record.extraPaths ?? [])].map((piece) => piece.map(([lat, lng]) => [r6(lat), r6(lng)]));
+      const pieces = [];
+      let cut = false;
+      for (const piece of raw) { const split = splitAtGaps(piece); cut ||= split.cut; pieces.push(...split.pieces); }
+      const kept = pieces.filter((piece) => piece.length >= 2 && piece.every(inKorea)).sort((a, b) => lengthM(b) - lengthM(a));
+      // 점 400개 미만(검수 코스와 같은 규칙) · 가장 긴 조각이 점 4개 이상일 때만 선을 싣는다.
+      if (kept.length && kept[0].length >= 4 && kept.every((piece) => piece.length < 400)) {
+        const line = { path: kept[0] };
+        if (kept.length > 1) line.pieces = kept.slice(1);
+        const sum = kept.reduce((m, piece) => m + lengthM(piece), 0) / 1000;
+        if (cut) { line.cut = true; count(source.src, "lineCut"); }
+        else card.km = Math.round(sum * 1000) / 1000;
+        // 선이 지난 OSM way id(길 차례 — 한강 다리~다리 구간): 끊기지 않은 한 조각 선에만 싣는다.
+        if (record.osmWays?.length && kept.length === 1 && !cut) line.osmWays = record.osmWays;
+        const cell = cellOf(card.lat, card.lng);
+        if (!cells[source.osm].has(cell)) cells[source.osm].set(cell, {});
+        cells[source.osm].get(cell)[record.id] = line;
+        card.line = true;
+      }
+    }
+    file.places.push(card);
+    count(source.src, "new");
+  }
+}
+
+const ASOF = summary.asOf ?? new Date().toISOString().slice(0, 10);
+const asOf = (() => { for (const s of SOURCES) { const p = join(IN, `${s.file}.json`); if (existsSync(p)) return JSON.parse(readFileSync(p, "utf8")).asOf; } return ASOF; })();
+
+for (const osm of [false, true]) {
+  const dir = join(outDirs[osm], "lines");
+  rmSync(dir, { recursive: true, force: true });
+  mkdirSync(dir, { recursive: true });
+  const head = osm ? { ...OSM_LICENCE } : { ...PUBLIC_LICENCE };
+  for (const [cell, list] of [...cells[osm]].sort(([a], [b]) => a.localeCompare(b))) {
+    const lines = Object.fromEntries(Object.entries(list).sort(([a], [b]) => a.localeCompare(b)));
+    writeFileSync(join(dir, `${cell}.json`), `${JSON.stringify({ asOf, cell, ...head, lines })}\n`);
+  }
+}
+
+for (const file of files.values()) {
+  const dir = outDirs[file.osm];
+  mkdirSync(dir, { recursive: true });
+  const slug = SLUG.get(file.sido);
+  const head = file.osm ? { ...OSM_LICENCE } : { ...PUBLIC_LICENCE };
+  file.places.sort((a, b) => a.id.localeCompare(b.id));
+  const attach = Object.fromEntries(Object.entries(file.attach).sort(([a], [b]) => a.localeCompare(b)).map(([id, list]) => [id, list.sort((a, b) => a.id.localeCompare(b.id))]));
+  const sources = Object.fromEntries(Object.entries(file.sources).sort(([a], [b]) => a.localeCompare(b)));
+  writeFileSync(join(dir, `${slug}.json`), `${JSON.stringify({ asOf, sido: file.sido, ...head, sources, count: file.places.length, places: file.places, attach })}\n`);
+}
+
+// 목록: 시·도마다 카드 수(공공 · OSM)와 범위 — 첫 화면은 이것만 싣는다(시·도 칩 숫자 · 지도에 보이는 시·도 고르기).
+const index = { asOf, cell: CELL, sido: {} };
+for (const [name, slug] of SIDO) {
+  const entry = { public: 0, osm: 0, kinds: {} };
+  let s = Infinity, w = Infinity, n = -Infinity, e = -Infinity;
+  for (const osm of [false, true]) {
+    const path = join(outDirs[osm], `${slug}.json`);
+    if (!existsSync(path)) continue;
+    const data = JSON.parse(readFileSync(path, "utf8"));
+    entry[osm ? "osm" : "public"] = data.places.length;
+    for (const place of data.places) { entry.kinds[place.kind] = (entry.kinds[place.kind] ?? 0) + 1; s = Math.min(s, place.lat); n = Math.max(n, place.lat); w = Math.min(w, place.lng); e = Math.max(e, place.lng); }
+  }
+  if (!entry.public && !entry.osm) continue;
+  entry.bbox = [r6(s), r6(w), r6(n), r6(e)];
+  entry.kinds = Object.fromEntries(Object.entries(entry.kinds).sort(([a], [b]) => a.localeCompare(b)));
+  index.sido[name] = entry;
+}
+writeFileSync(join(root, "data/data-places-index.json"), `${JSON.stringify(index, null, 1)}\n`);
+console.log(JSON.stringify(counts));
+for (const [name, entry] of Object.entries(index.sido)) console.log(name, entry.public, entry.osm);
