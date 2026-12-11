@@ -38,10 +38,13 @@ export const SCRIPT_ROUTES = {
   "e2e-page-map.mjs": /^\/($|places\/)/,
   "e2e-page-me-settings.mjs": /^\/(me|settings)\//,
   "e2e-page-meet.mjs": /^\/meet\//,
+  // 8 모임·톡방 1차: 손님 문 · 마지막 말+안 읽은 수 · 이전 말 · 1명부터 글(가짜 로그인 + 가짜 서버).
+  "e2e-page-meet-v2.mjs": /^\/meet\//,
   "e2e-page-misc.mjs": /^\/($|help\/|places\/$|premium\/|today\/|404)/,
   "e2e-page-nickname.mjs": /^\/(welcome|settings)\//,
   "e2e-page-plan.mjs": /^\/plan\//,
   "e2e-page-seo.mjs": /^\/(guide|places|races|tools)\//,
+  "e2e-page-sequence.mjs": /^\/(train|today)\//,
   "e2e-page-train.mjs": /^\/train\//,
   // 11b: 러닝 도구 모음·도구 쪽 전부(값 기억·공유·마일·회원).
   "e2e-page-tools.mjs": /^\/tools\//,
@@ -230,6 +233,8 @@ const FIT_SECONDS = { chromium: 2.4, webkit: 4.2 };
 const TARGET_SECONDS = 330; // 일 하나가 준비(약 2분) 뒤 5분 남짓에 끝나게
 // 14(사전): 위 표와 같은 값 표(다른 묶음 PR 과 같은 줄을 고치지 않게 따로 한 줄). 웹킷 실행 초.
 SCRIPT_SECONDS["e2e-page-dict.mjs"] = 45;
+// 8(모임) 1차: 3폭 × 손님·회원·스위치 켬.
+SCRIPT_SECONDS["e2e-page-meet-v2.mjs"] = 60;
 
 export async function sampleCount() {
   const r = await import("./site-routes.mjs");
