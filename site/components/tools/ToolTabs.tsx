@@ -1,7 +1,7 @@
 "use client";
 // 러닝 도구 탭 3개(입문 · 공통 · 고수, ⑱-9). 내 수준 탭이 열린 채(내 값의 최근 기록 → 수준, 없으면 입문). 고른 탭은 주소 ?tab= 에 남김.
 // 세 탭의 칸은 모두 쪽에 그려 두고(검색 · 링크), 고르지 않은 탭은 hidden.
-import { useEffect, useState, type KeyboardEvent } from "react";
+import { useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import { Glyph, type GlyphName } from "@/components/icons";
 import { A } from "@/components/ui/A";
 import type { FitLevel } from "@/lib/blocks/types";
@@ -19,15 +19,19 @@ function myTier(): ToolTier {
   return tierOfLevel(level);
 }
 
+/** 처음 탭: 주소 ?tab= → 내 수준 차례. 서버 렌더 · 첫 하이드레이션은 입문(useSyncExternalStore 로 어긋남 없이). */
+function firstTier(): ToolTier {
+  const asked = new URLSearchParams(window.location.search).get("tab");
+  return isToolTier(asked) ? asked : myTier();
+}
+const noop = () => () => {};
+
 export function ToolTabs({ tiles }: { tiles: Record<ToolTier, readonly ToolTile[]> }) {
-  const [tab, setTab] = useState<ToolTier>("intro");
-  useEffect(() => {
-    const asked = new URLSearchParams(window.location.search).get("tab");
-    // 주소 → 내 수준 차례(처음 한 번)
-    setTab(isToolTier(asked) ? asked : myTier());
-  }, []);
+  const [picked, setPicked] = useState<ToolTier | null>(null);
+  const first = useSyncExternalStore(noop, firstTier, () => "intro" as ToolTier);
+  const tab = picked ?? first;
   const choose = (next: ToolTier) => {
-    setTab(next);
+    setPicked(next);
     const url = new URL(window.location.href);
     url.searchParams.set("tab", next);
     window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
