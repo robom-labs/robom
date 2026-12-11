@@ -5,9 +5,9 @@ import { IconLog, IconMe, IconMeet } from "@/components/icons";
 import type { NavKey } from "@/components/shell/nav";
 import { Button, Card, EmptyState, PageHeader } from "@/components/ui";
 import type { MemberToday as MemberData } from "@/lib/auth";
-import { MemberGoals } from "../MemberGoals";
-import { ruleOf } from "../page-rules";
-import { MemberPlan } from "./MemberPlan";
+import { MemberGoals } from "./MemberGoals";
+import { ruleOf } from "./page-rules";
+import { MemberPlan } from "./GateMemberPlan";
 
 // 러닝 온도 칸은 그 화면의 회원에게만 — 늦게 받아 모든 쪽에 실리지 않게(대개편 0-B).
 const MemberTemp = lazy(() => import("../MemberTemp").then((mod) => ({ default: mod.MemberTemp })));

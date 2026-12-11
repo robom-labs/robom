@@ -50,9 +50,9 @@ test("모든 쪽에 실리는 회원 문·알림 종은 모임 화면 코드를 
   assert.doesNotMatch(gate, /from "@\/components\/meet\/live"/);
   assert.match(gate, /lazy\(\(\) => import\("@\/components\/meet\/live"\)/);
   assert.doesNotMatch(gate, /^import \{ MemberTemp \}/m);
-  // v2 틀 1차: 화면 조각을 gate/ 로 나눴다 — 나눈 파일도 모임 코드·온도 카드를 바로 부르지 않는다.
-  for (const name of ["LoginFirst.tsx", "MemberEmpty.tsx", "MemberPlan.tsx", "member-today.tsx", "member-sessions.ts"]) {
-    const part = await src(`components/auth/gate/${name}`);
+  // v2 틀 1차: 화면 조각을 Gate*·gate-* 로 나눴다 — 나눈 파일도 모임 코드·온도 카드를 바로 부르지 않는다.
+  for (const name of ["GateLoginFirst.tsx", "GateMemberEmpty.tsx", "GateMemberPlan.tsx", "gate-member-today.tsx", "gate-member-sessions.ts"]) {
+    const part = await src(`components/auth/${name}`);
     assert.doesNotMatch(part, /from "@\/components\/meet\/live"/, `gate/${name}`);
     assert.doesNotMatch(part, /^import \{ MemberTemp \}/m, `gate/${name}`);
   }

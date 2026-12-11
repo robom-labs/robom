@@ -187,7 +187,7 @@ try {
       assert.equal(await page.locator(".sh-menu").count(), 0, `${width}: 윗줄 메뉴 버튼 없음`);
       for (let index = 0; index < 5; index += 1) { const box = await tabItems.nth(index).boundingBox(); assert.ok(box && box.width >= 48 && box.height >= 48, `${width}: 아래 탭 ${index + 1} 터치 영역`); }
       assert.equal(await tabs.evaluate((element) => getComputedStyle(element).position), "fixed", `${width}: 아래 탭 고정`);
-      assert.equal((await tabs.locator('a[aria-current="page"]').innerText()).trim(), "대회", `${width}: 지금 탭`);
+      assert.equal((await tabs.locator('a[aria-current="page"]').innerText()).trim(), "대회·코스", `${width}: 지금 탭`);
       // 24판 §15: 아이콘 28px, 이름 12px 이상·굵게(꺼짐 600 #4a5668 / 켜짐 800 #c4361c).
       const tabLook = await tabs.evaluate((element) => [...element.querySelectorAll("a:not(.sh-tab-add), button")].map((item) => {
         const label = getComputedStyle(item.querySelector(".sh-tab-lb"));

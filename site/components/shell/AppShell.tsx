@@ -32,14 +32,15 @@ function NavLink({ item, active }: { item: NavItem; active?: NavKey }) {
   );
 }
 
-/** 바닥글(v2 틀 1차): 법 3개 + 검색으로 많이 찾는 쪽 3개 + 출처 한 줄. 빌드 번호는 화면에 쓰지 않고 표시(data-build-sha)로만.
- *  고객센터·환불·계정 지우기는 "나" 메뉴·설정에서. */
+/** 바닥글(v2 틀 1차): 법 3개 + 환불 안내(결제 전 늘 보이게) + 검색으로 많이 찾는 쪽 3개 + 출처 한 줄. 빌드 번호는 화면에 쓰지 않고 표시(data-build-sha)로만.
+ *  고객센터·계정 지우기는 "나" 메뉴·설정에서. */
 export function LegalFooter({ className = "sh-foot" }: { className?: string }) {
   return (
     <footer className={className}>
       <A href="/terms/">이용약관</A>
       <A href="/privacy/"><b>개인정보 처리방침</b></A>
       <A href="/terms/location/">위치기반서비스 이용약관</A>
+      <A href="/refund/">환불 안내</A>
       <A href="/races/weekend/">이번 주말 대회</A>
       <A href="/tools/pace/">페이스 계산기</A>
       <A href="/guide/what-to-wear/">기온별 러닝 복장</A>
