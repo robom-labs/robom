@@ -6,7 +6,6 @@
 // 로그인했던 브라우저는 /today/ 로 바로 간다(SignedInRedirect).
 import type { Metadata } from "next";
 import { SignedInRedirect } from "@/components/auth/SessionHint";
-import { SESSION_STORAGE_KEY } from "@/lib/auth/config";
 import { IconChevronDown, IconChevronRight, IconPlaces, IconRaces, IconToday, IconTrain } from "@/components/icons";
 import { AddToHome } from "@/components/landing/AddToHome";
 import { HeroScore } from "@/components/landing/HeroScore";
@@ -35,15 +34,9 @@ const TILES = [
   { href: "/plan/", label: "훈련", line: "목표만 고르면 플랜", icon: <IconTrain size={28} /> },
 ] as const;
 
-/** 로그인했던 브라우저 → /today/. 몸 안 인라인 스크립트(SignedInRedirect)는 머리의 스타일 링크가 다 받아질 때까지 기다려(느린 망·웹킷에서 회원이 첫 화면을 잠깐 봄),
- *  같은 일을 async 스크립트로 한 번 더 둔다 — async 는 스타일을 기다리지 않는다. 세션 값은 읽지 않고 "있나"만 본다. */
-const GO_TODAY = `data:text/javascript,${encodeURIComponent(`try{if(localStorage.getItem(${JSON.stringify(SESSION_STORAGE_KEY)}))location.replace("/today/")}catch(e){}`)}`;
-
 export default function Home() {
   return (
     <AppShell mainClassName="ld">
-      {/* 회원 넘김을 스타일보다 먼저: async 스크립트는 React 가 머리로 올리고, 스타일을 기다리지 않고 바로 돈다(아래 몸 안 넘김은 그대로 — 둘째 그물). */}
-      <script async src={GO_TODAY} />
       <SignedInRedirect to="/today/" />
       <header className="ld-head">
         <h1>달리기 전에 여는 로봄</h1>
