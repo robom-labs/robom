@@ -1,5 +1,6 @@
 /** 로봄 통합 홈페이지의 Cloudflare Worker 진입점. */
 import handler from "vinext/server/app-router-entry";
+import { SIGNED_IN_HOME_SCRIPT } from "../components/auth/SessionHint";
 
 // Cloudflare 의 Fetcher 형(@cloudflare/workers-types)을 들이지 않고 쓰는 부분만 적는다(형 검사 typecheck 통과용).
 interface Fetcher {
@@ -29,10 +30,42 @@ function withSecurityHeaders(response: Response): Response {
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
+// 로그인했던 브라우저가 "/" 에 오면 그리기 전에 /today/ 로(회원 깜빡임 막기). React 는 스타일(<link data-precedence>)을
+// 머리 맨 앞으로 끌어올려 JSX 로는 그보다 앞에 둘 수 없다 → 스타일을 기다리지 않게 <head> 바로 뒤에 끼운다(12/11 #157).
+// 정적 배포(prerender)도 이 워커로 그리므로 같은 HTML 이 된다. 세션 값은 읽지 않고 "있나"만 본다.
+const HEAD_OPEN = "<head>";
+export function withSignedInHome(response: Response): Response {
+  if (!response.body || !(response.headers.get("content-type") ?? "").includes("text/html")) return response;
+  const decoder = new TextDecoder();
+  const encoder = new TextEncoder();
+  let pending = "";
+  let done = false;
+  const body = response.body.pipeThrough(new TransformStream<Uint8Array, Uint8Array>({
+    transform(chunk, controller) {
+      if (done) { controller.enqueue(chunk); return; }
+      pending += decoder.decode(chunk, { stream: true });
+      const at = pending.indexOf(HEAD_OPEN);
+      if (at < 0) { if (pending.length > 4096) { controller.enqueue(encoder.encode(pending)); pending = ""; done = true; } return; }
+      const cut = at + HEAD_OPEN.length;
+      controller.enqueue(encoder.encode(`${pending.slice(0, cut)}<script>${SIGNED_IN_HOME_SCRIPT}</script>${pending.slice(cut)}`));
+      pending = "";
+      done = true;
+    },
+    flush(controller) {
+      const rest = pending + decoder.decode();
+      if (rest) controller.enqueue(encoder.encode(rest));
+    },
+  }));
+  const headers = new Headers(response.headers);
+  headers.delete("content-length");
+  return new Response(body, { status: response.status, statusText: response.statusText, headers });
+}
+
 const worker = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const response = await handler.fetch(request, env, ctx);
-    return withSecurityHeaders(response);
+    const home = new URL(request.url).pathname === "/";
+    return withSecurityHeaders(home ? withSignedInHome(response) : response);
   },
 };
 
