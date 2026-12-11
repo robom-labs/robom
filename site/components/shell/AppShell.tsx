@@ -53,7 +53,7 @@ export function LegalFooter({ className = "sh-foot" }: { className?: string }) {
       <A href="/help/">고객센터</A>
       <A href="/account/delete/">계정 지우기</A>
       <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
-      <span className="sh-foot-meta" data-nosnippet data-build-sha={SITE_BUILD_SHA}>날씨 자료: 기상청 · © 2026 로봄 · 웹 v{SITE_VERSION} · build {SITE_BUILD_SHA.slice(0, 7)}</span>
+      <span className="sh-foot-meta" data-copy="legal" data-nosnippet data-build-sha={SITE_BUILD_SHA}>날씨 자료: 기상청 · © 2026 로봄 · 웹 v{SITE_VERSION} · build {SITE_BUILD_SHA.slice(0, 7)}</span>
     </footer>
   );
 }
