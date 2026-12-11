@@ -1,7 +1,7 @@
 // 10초 적기(/log/new/): 거리 · 시간 → 페이스. 틀린 입력에는 오류 한 줄.
 // 기기 저장(robom:log:v1): 손님도, 회원도 먼저 기기에 적어요(계정 저장은 서버 함수 log_run 이 준비되면 같이).
 import { fail, ok, type Result } from "../tools-engine/result";
-import type { ImportedRun, RunLite } from "./types";
+import type { ImportedRun, RunLite, WorkoutLite } from "./types";
 
 export const QUICK_ERROR = {
   km: "거리를 숫자로 적어 주세요(예: 5 또는 5.2).",
@@ -66,8 +66,8 @@ export const LOG_EVENT = "robom:log";
 export const LOG_KEEP = 2000;
 
 export type DeviceRun = RunLite & {
-  /** 손으로 적음 · 파일 */
-  from: "quick" | "gpx" | "tcx" | "fit";
+  /** 손으로 적음 · 파일 · 차례대로 진행(timer) */
+  from: "quick" | "gpx" | "tcx" | "fit" | "timer";
   feel?: 1 | 2 | 3 | 4 | 5 | null;
   /** 파일에서 온 값(있을 때만) */
   hrAvg?: number | null;
@@ -81,13 +81,15 @@ export type DeviceRun = RunLite & {
   at: number;
   /** 계정에 올렸으면 서버 기록 id */
   serverId?: string;
+  /** 차례대로 진행으로 한 운동(블록마다 요약, from = timer) */
+  workout?: WorkoutLite;
 };
 
 type Store = Pick<Storage, "getItem" | "setItem">;
 const isRun = (value: unknown): value is DeviceRun => {
   if (!value || typeof value !== "object") return false;
   const run = value as Record<string, unknown>;
-  return typeof run.id === "string" && typeof run.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(run.date) && typeof run.km === "number" && run.km > 0 && run.km <= 300 && typeof run.sec === "number" && run.sec >= 0 && run.sec <= 86_400 && (run.from === "quick" || run.from === "gpx" || run.from === "tcx" || run.from === "fit");
+  return typeof run.id === "string" && typeof run.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(run.date) && typeof run.km === "number" && run.km > 0 && run.km <= 300 && typeof run.sec === "number" && run.sec >= 0 && run.sec <= 86_400 && (run.from === "quick" || run.from === "gpx" || run.from === "tcx" || run.from === "fit" || run.from === "timer");
 };
 
 /** 저장된 글자 → 기록들(틀린 줄은 버려요). 새 것이 앞. */
@@ -112,7 +114,7 @@ const browserStore = (): Store | null => {
 
 export const readLog = (store: Store | null = browserStore()) => parseLog(store?.getItem(LOG_STORAGE_KEY) ?? null);
 
-function writeLog(runs: DeviceRun[], store: Store | null) {
+export function writeLog(runs: DeviceRun[], store: Store | null) {
   if (!store) return false;
   try {
     store.setItem(LOG_STORAGE_KEY, JSON.stringify({ v: 1, runs: runs.slice(0, LOG_KEEP) }));
