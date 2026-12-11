@@ -18,6 +18,10 @@ const ENTRIES = Object.entries(FIGURES);
 const TOUCH_GAP = 2.5;
 /** 바닥 아래로 들어가도 되는 깊이(계산 오차). */
 const BELOW = 0.05;
+/** 칸 채움(몸 + 소품의 긴 쪽 / 칸). */
+const FILL = [0.7, 0.8];
+/** 컷끼리 가장 많이 움직인 관절(px, 240 칸 기준): 화살표 없이 · 화살표 있을 때. */
+const MOVE_MIN = [20, 8];
 /** 무릎 · 팔꿈치가 접히는 범위(도): 0 미만 = 반대로 꺾임. 무릎 꿇고 엉덩이를 발에 얹는 자세(아기 자세)까지 165. */
 const BEND = [0, 165];
 
@@ -124,15 +128,48 @@ test("컷끼리 같은 틀(크기 · 배율 · 바닥 높이)이고 그림이 �
     const { frame, cuts } = D.drawFigure(spec);
     assert.equal(cuts.length, spec.cuts.length);
     assert.equal(frame.size, D.VIEW, id);
-    assert.ok(frame.scale > 0.3 && frame.scale <= 1.05, `${id} 배율 ${frame.scale}`);
+    assert.ok(frame.scale > 0.5 && frame.scale <= 2, `${id} 배율 ${frame.scale}`);
     const drawn = [...cuts, ...[0.5, 1.5, 2.5].slice(0, spec.cuts.length).map((t) => D.drawTween(spec, t, frame))];
     drawn.forEach((d, i) => {
       if (d.floorY !== frame.floorY) bad.push(`${id} ${i} 바닥 높이 ${d.floorY}`);
-      const { x0, x1, y0, y1 } = d.box;
-      if (x0 < 0 || y0 < 0 || x1 > frame.size || y1 > frame.size) bad.push(`${id} ${i} 틀 밖 ${[x0, y0, x1, y1].map((v) => v.toFixed(1)).join(",")}`);
+      for (const b of [d.box, d.marks].filter(Boolean)) {
+        const { x0, x1, y0, y1 } = b;
+        if (x0 < 0 || y0 < 0 || x1 > frame.size || y1 > frame.size) bad.push(`${id} ${i} 틀 밖 ${[x0, y0, x1, y1].map((v) => v.toFixed(1)).join(",")}`);
+      }
+      const { y1 } = d.box;
       if (y1 > frame.floorY + 1.5) bad.push(`${id} ${i} 바닥선 아래 ${y1.toFixed(1)}`);
       if (d.shapes.length < 10 || d.shapes.some((s) => !s.d)) bad.push(`${id} ${i} 빈 모양`);
     });
+  }
+  assert.deepEqual(bad, []);
+});
+
+test("칸 채움 70~80%: 몸 + 소품(모든 컷 · 컷 사이)의 긴 쪽이 칸의 70~80%", () => {
+  const bad = [];
+  for (const [id, spec] of ENTRIES) {
+    const { frame, cuts } = D.drawFigure(spec);
+    const tw = [0.25, 0.5, 0.75, 1.25, 1.5, 1.75, 2.25, 2.5, 2.75].filter((t) => t < spec.cuts.length).map((t) => D.drawTween(spec, t, frame));
+    const all = [...cuts, ...tw].map((d) => d.box);
+    const w = Math.max(...all.map((b) => b.x1)) - Math.min(...all.map((b) => b.x0));
+    const h = Math.max(...all.map((b) => b.y1)) - Math.min(...all.map((b) => b.y0));
+    const fill = Math.max(w, h) / frame.size;
+    if (fill < FILL[0] || fill > FILL[1]) bad.push(`${id} ${(fill * 100).toFixed(0)}%`);
+  }
+  assert.deepEqual(bad, []);
+});
+
+test("컷끼리 차이가 눈에 보인다: 이웃 컷에서 가장 많이 움직인 관절이 칸의 1/12(20px) 이상, 움직임이 작은 동작은 화살표 + 8px 이상", () => {
+  const bad = [];
+  for (const [id, spec] of ENTRIES) {
+    const { frame, cuts } = D.drawFigure(spec);
+    const pairs = cuts.length === 2 ? [[0, 1]] : cuts.map((_, i) => [i, (i + 1) % cuts.length]);
+    for (const [i, j] of pairs) {
+      const a = cuts[i].points, b = cuts[j].points;
+      const moved = Math.max(...Object.keys(a).map((k) => Math.hypot(a[k][0] - b[k][0], a[k][1] - b[k][1])));
+      const marked = (spec.marks ?? []).some((m) => (m.cuts ?? [0]).includes(i) || (m.cuts ?? [0]).includes(j));
+      const need = marked ? MOVE_MIN[1] : MOVE_MIN[0];
+      if (moved < (need * frame.size) / 240) bad.push(`${id} 컷${i + 1}→${j + 1} ${moved.toFixed(1)}px${marked ? "(화살표)" : ""}`);
+    }
   }
   assert.deepEqual(bad, []);
 });

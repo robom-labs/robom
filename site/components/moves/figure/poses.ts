@@ -69,6 +69,7 @@ export const FIGURES: Record<string, FigureSpec> = {
   },
   "hip-circle": {
     anchor: "ankleL",
+    marks: [{ at: "kneeR", kind: "spin", dx: 0, dy: 0, len: 34, cuts: [0, 1] }],
     cuts: [
       { yaw: 40, ...swingArms, th: [92, 0], sh: [0, 0], ft: [-8, 0], touch: ["heelL", "toeL"] },
       { yaw: 40, ...swingArms, th: [70, 0], sh: [-14, 0], ft: [-20, 0], ha: [50, 0], hr: [30, 0], touch: ["heelL", "toeL"] },
@@ -99,6 +100,7 @@ export const FIGURES: Record<string, FigureSpec> = {
   },
   "ankle-circle": {
     anchor: "ankleL",
+    marks: [{ at: "ankleR", kind: "spin", dx: 8, dy: -2, len: 26, cuts: [0, 1] }],
     cuts: [
       { yaw: 25, th: [41, 0], sh: [11, 0], ft: [-48, 0], touch: ["heelL", "toeL"] },
       { yaw: 25, th: [41, 0], sh: [11, 0], ft: [30, 0], touch: ["heelL", "toeL"] },
@@ -110,6 +112,7 @@ export const FIGURES: Record<string, FigureSpec> = {
   "butt-kicks": { anchor: "pelvis", cuts: [kicks1, mirror(kicks1)] },
   carioca: {
     anchor: "pelvis",
+    marks: [{ at: "ankleL", kind: "left", dx: -26, dy: 6, len: 22, cuts: [0, 1] }],
     cuts: [
       { yaw: 90, twist: 25, ...swingArms, th: [-4.7, 0], sh: [-10.7, -6], ft: [-10.7, -6], ha: [-18, 12], hr: [-20, 0], touch: ["ballL"] },
       { yaw: 90, twist: -25, ...swingArms, th: [4, 0], sh: [-4, -6], ft: [-14, -6], ha: [-18, 12], hr: [20, 0], touch: ["ballR", "ballL"] },
@@ -148,6 +151,7 @@ export const FIGURES: Record<string, FigureSpec> = {
   },
   clamshell: {
     anchor: "pelvis",
+    marks: [{ at: "kneeR", kind: "up", dx: 8, dy: 12, len: 16 }],
     props: [{ kind: "band", at: "knee" }],
     cuts: [
       { ...sideLie, yaw: 55, th: both(-45), sh: both(-135), ft: both(-135), ua: [-87, 90], fa: [-80, 210], touch: ["side", "shoulderL"] },
@@ -163,6 +167,7 @@ export const FIGURES: Record<string, FigureSpec> = {
   },
   "band-walk": {
     anchor: "ankleL",
+    marks: [{ at: "ankleR", kind: "left", dx: -16, dy: -4, len: 20, cuts: [0, 1] }],
     props: [{ kind: "band", at: "knee" }],
     cuts: [
       { yaw: 90, pel: 22, tor: 26, th: both(40), sh: both(-16), ft: both(0), ha: both(8), fr: both(8), ua: both(30), fa: both(110), touch: FEET },
@@ -192,21 +197,23 @@ export const FIGURES: Record<string, FigureSpec> = {
       { yaw: 15, pel: 14, tor: 16, ...legs([30, -46], [-54, -6]), ft: [0, -150], ua: both(0), fa: both(4), touch: ["heelR", "toeR"] },
     ],
   },
-  "calf-raise": { props: [{ kind: "wall" }], cuts: [{ ...STAND, tor: 4, ua: both(70), fa: both(80) }, { ...STAND, tor: 4, ft: both(-42), ua: both(70), fa: both(80), touch: ["toeR", "toeL"] }] },
+  "calf-raise": { props: [{ kind: "wall" }], marks: [{ at: "heelR", kind: "up", dx: -9, dy: 10, len: 16 }], cuts: [{ ...STAND, tor: 4, ua: both(70), fa: both(80) }, { ...STAND, tor: 4, ft: both(-42), ua: both(70), fa: both(80), touch: ["toeR", "toeL"] }] },
   "single-calf-raise": {
     props: [{ kind: "wall" }],
+    marks: [{ at: "heelR", kind: "up", dx: -9, dy: 10, len: 16 }],
     cuts: [
       { yaw: 18, tor: 4, th: [0, -4], sh: [0, -76], ft: [0, -90], ua: both(70), fa: both(80), touch: ["heelR", "toeR"] },
       { yaw: 18, tor: 4, th: [0, -4], sh: [0, -76], ft: [-44, -90], ua: both(70), fa: both(80), touch: ["toeR"] },
     ],
   },
   "bent-knee-calf-raise": {
+    marks: [{ at: "heelR", kind: "up", dx: -9, dy: 10, len: 16 }],
     cuts: [
       { ...STAND, pel: 10, tor: 12, th: both(26), sh: both(-12), ft: both(0), ua: both(-8), fa: both(60) },
       { ...STAND, pel: 10, tor: 12, th: both(26), sh: both(-12), ft: both(-40), ua: both(-8), fa: both(60), touch: ["toeR", "toeL"] },
     ],
   },
-  "toe-raise": { cuts: [{ ...STAND }, { ...STAND, tor: -2, ft: both(26), touch: ["heelR", "heelL"] }] },
+  "toe-raise": { marks: [{ at: "toeR", kind: "up", dx: 4, dy: 12, len: 16 }], cuts: [{ ...STAND }, { ...STAND, tor: -2, ft: both(34), touch: ["heelR", "heelL"] }] },
   "single-leg-balance": {
     anchor: "ankleR",
     cuts: [
@@ -242,6 +249,7 @@ export const FIGURES: Record<string, FigureSpec> = {
 
   "calf-stretch": {
     anchor: "ankleR",
+    marks: [{ at: "neck", kind: "right", dx: -26, dy: 4, len: 18 }],
     props: [{ kind: "wall" }],
     cuts: [
       { yaw: 12, pel: 10, tor: 14, th: [14.3, -12.5], sh: [10.5, -12.5], ft: [0, 0], ua: both(76), fa: both(84), touch: ["heelR", "heelL", "toeL"] },
@@ -253,13 +261,13 @@ export const FIGURES: Record<string, FigureSpec> = {
     props: [{ kind: "wall" }],
     cuts: [
       { yaw: 12, pel: 8, tor: 10, ...legs([16, -82], [-26, -80]), ft: [0, 0], ua: both(76), fa: both(84), touch: ["heelR", "heelL", "toeL"] },
-      { yaw: 12, pel: 8, tor: 10, ...legs([20, -72], [-22, -70]), ft: [0, 0], ua: both(76), fa: both(84), touch: ["heelR", "heelL", "toeL"] },
+      { yaw: 12, pel: 8, tor: 10, ...legs([26, -62], [-18, -60]), ft: [0, 0], ua: both(76), fa: both(84), touch: ["heelR", "heelL", "toeL"] },
     ],
   },
   "quad-stretch": {
     anchor: "ankleL",
     cuts: [
-      { yaw: 22, ua: [-4, 4], fa: [4, 12], sa: [7, 50], touch: FEET },
+      { yaw: 22, th: [-2, 0], sh: [-96, 0], ft: [-116, 0], ua: [-30, 4], fa: [-12, 12], sa: [7, 50], touch: ["heelL", "toeL"] },
       { yaw: 22, th: [-4, 0], sh: [-146, 0], ft: [-170, 0], ua: [-32, 4], fa: [-16, 12], sa: [7, 50], touch: ["heelL", "toeL"] },
     ],
   },
@@ -294,9 +302,10 @@ export const FIGURES: Record<string, FigureSpec> = {
 
   butterfly: {
     anchor: "pelvis",
+    marks: [{ at: "kneeR", kind: "down", dx: 6, dy: 16, len: 14 }],
     cuts: [
       { yaw: 84, pel: -8, tor: -4, head: 0, th: both(146.8), sh: both(6.8), ft: both(-14), ha: both(55), hr: both(30), ua: both(30), fa: both(50), touch: ["seat"] },
-      { yaw: 84, pel: 10, tor: 34, head: 40, th: both(146.3), sh: both(6.3), ft: both(-14), ha: both(60), hr: both(30), ua: both(50), fa: both(60), touch: ["seat"] },
+      { yaw: 84, pel: 10, tor: 52, head: 60, th: both(146.3), sh: both(6.3), ft: both(-14), ha: both(60), hr: both(30), ua: both(50), fa: both(60), touch: ["seat"] },
     ],
   },
 
@@ -330,9 +339,10 @@ export const FIGURES: Record<string, FigureSpec> = {
   },
   "supine-twist": {
     anchor: "pelvis",
+    marks: [{ at: "kneeR", kind: "down", dx: 10, dy: 8, len: 18 }],
     cuts: [
       { ...supine, ...bridgeDown, ft: both(0), sa: both(90), ua: both(90), fa: both(90), touch: ["back", "heelR"] },
-      { ...supine, roll: -55, twist: -55, ...bridgeDown, ft: both(0), sa: both(90), ua: both(90), fa: both(90), touch: [] },
+      { ...supine, roll: -72, twist: -72, ...bridgeDown, ft: both(0), sa: both(90), ua: both(90), fa: both(90), touch: [] },
     ],
   },
   "foot-stretch": {
@@ -351,14 +361,17 @@ export const FIGURES: Record<string, FigureSpec> = {
   },
   "chest-stretch": {
     anchor: "ankleR",
+    marks: [{ at: "neck", kind: "right", dx: -26, dy: 6, len: 18 }],
     props: [{ kind: "wall" }],
     cuts: [
       { ...STAND, yaw: 50, sa: [90, 7], ua: [-10, 0], fa: [90, 10] },
-      { yaw: 50, ...legs([22, -80], [-18, -80]), ft: both(0), tor: 6, sa: [90, 7], ua: [-30, 0], fa: [80, 10], touch: FEET },
+      { yaw: 50, th: [21.9, -10.6], sh: [-21.7, -22.8], ft: both(0), pel: -2, tor: 20, head: 22, twist: -28, sa: [90, 7], ua: [-44, 0], fa: [66, 10], touch: FEET },
     ],
   },
   "roll-calf": {
-    anchor: "pelvis",
+    anchor: "roller",
+    rollT: [0.3, 0.8],
+    marks: [{ at: "roller", kind: "lr", dy: 30, len: 26, cuts: [0, 1] }],
     props: [{ kind: "roller", under: "shinR" }],
     cuts: [
       { pel: -40, tor: -40, head: -20, th: both(90), sh: both(90), ft: both(100), ua: both(-30), fa: both(-30), touch: ["handR"] },
@@ -366,7 +379,9 @@ export const FIGURES: Record<string, FigureSpec> = {
     ],
   },
   "roll-quad": {
-    anchor: "pelvis",
+    anchor: "roller",
+    rollT: [0.2, 0.75],
+    marks: [{ at: "roller", kind: "lr", dy: 30, len: 26, cuts: [0, 1] }],
     props: [{ kind: "roller", under: "thighR", t: 0.4 }],
     cuts: [
       { ...plank, pel: 92, tor: 80, th: both(-92), sh: both(-92), ft: both(-170), touch: ["elbowR"] },
@@ -374,7 +389,9 @@ export const FIGURES: Record<string, FigureSpec> = {
     ],
   },
   "roll-hams": {
-    anchor: "pelvis",
+    anchor: "roller",
+    rollT: [0.25, 0.8],
+    marks: [{ at: "roller", kind: "lr", dy: 30, len: 26, cuts: [0, 1] }],
     props: [{ kind: "roller", under: "thighR", t: 0.6 }],
     cuts: [
       { pel: -40, tor: -40, head: -20, th: both(88), sh: both(88), ft: both(100), ua: both(-30), fa: both(-30), touch: ["handR"] },
@@ -382,7 +399,8 @@ export const FIGURES: Record<string, FigureSpec> = {
     ],
   },
   "roll-glute": {
-    anchor: "pelvis",
+    anchor: "roller",
+    marks: [{ at: "roller", kind: "lr", dy: 0, len: 26, cuts: [0, 1] }],
     props: [{ kind: "roller", under: "seat" }],
     cuts: [
       { pel: -48, tor: -48, head: -24, th: [131.9, 121.1], sh: [17.6, 6.9], ft: both(0), hr: [60, 0], ua: both(-25), fa: both(-25), touch: ["heelL", "handR"] },
@@ -390,7 +408,9 @@ export const FIGURES: Record<string, FigureSpec> = {
     ],
   },
   "roll-adductor": {
-    anchor: "pelvis",
+    anchor: "roller",
+    rollT: [0.3, 0.8],
+    marks: [{ at: "roller", kind: "lr", dy: 32, len: 26, cuts: [0, 1] }],
     props: [{ kind: "roller", under: "thighR", t: 0.55 }],
     cuts: [
       { yaw: 50, pel: 74, tor: 86.8, head: 84, th: [-74, -74], sh: [-164, -74], ft: [-164, -154], ha: [64, 0], hr: [90, 0], ua: both(0), fa: both(90), touch: ["elbowR", "toeL"] },
@@ -400,6 +420,7 @@ export const FIGURES: Record<string, FigureSpec> = {
 
   "roll-upper-back": {
     anchor: "ankleR",
+    marks: [{ at: "roller", kind: "lr", dy: 0, len: 30, cuts: [0, 1] }],
     props: [{ kind: "roller", under: "back" }],
     cuts: [
       { ...supine, pel: -110, tor: -96, head: -70, ...legs([46, -26], [46, -26]), ft: both(0), ua: both(200), fa: both(330), touch: ["heelR", "toeR"] },
@@ -407,19 +428,23 @@ export const FIGURES: Record<string, FigureSpec> = {
     ],
   },
   "roll-lats": {
-    anchor: "pelvis",
+    anchor: "roller",
     props: [{ kind: "roller", under: "side" }],
+    marks: [{ at: "roller", kind: "lr", dy: 0, len: 30, cuts: [0, 1] }],
     cuts: [
       { pel: -90, tor: -90, head: -90, roll: 90, th: both(90), ft: both(90), sa: [170, 0], ua: [90, 88], fa: [90, 98], touch: [] },
-      { pel: -90, tor: -90, head: -90, roll: 90, th: both(90), ft: both(90), sa: [170, 0], ua: [90, 88], fa: [90, 98], touch: [] },
+      { pel: -90, tor: -90, head: -90, roll: 90, th: [90, 130], sh: [90, 60], ft: [90, 60], sa: [170, 0], ua: [90, 88], fa: [90, 98], touch: [] },
     ],
   },
+
   "roll-foot": {
     anchor: "ankleL",
+    rollT: [0.95, 0.05],
+    marks: [{ at: "roller", kind: "lr", dy: 30, len: 24, cuts: [0, 1] }],
     props: [{ kind: "roller", under: "footR" }, { kind: "wall" }],
     cuts: [
-      { ...STAND, th: [50, 0], sh: [-8, 0], ft: [0, 0], ua: both(72), fa: both(80), touch: ["heelL", "toeL"] },
-      { ...STAND, th: [56, 0], sh: [0, 0], ft: [0, 0], ua: both(72), fa: both(80), touch: ["heelL", "toeL"] },
+      { ...STAND, th: [49.8, 0], sh: [-6.2, 0], ft: [0, 0], ua: both(72), fa: both(80), touch: ["heelL", "toeL"] },
+      { ...STAND, th: [58, 0], sh: [6, 0], ft: [0, 0], ua: both(72), fa: both(80), touch: ["heelL", "toeL"] },
     ],
   },
 };

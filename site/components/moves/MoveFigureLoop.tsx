@@ -70,7 +70,8 @@ export default function MoveFigureLoop({ id, beat = 1600, paused, label, decorat
 
   const drawn = useMemo(() => {
     if (!fig) return null;
-    if (!live || paused || Number.isInteger(t)) return fig.cuts[Math.round(t) % fig.cuts.length];
+    // 멈춰 있으면 첫 컷(작은 화살표 포함), 움직이면 컷 사이 그림(움직임이 보이니 화살표 없음).
+    if (!live || paused) return fig.cuts[0];
     return drawTween(FIGURES[id], t, fig.frame, { glow: glowOf(id) });
   }, [fig, id, t, live, paused]);
 

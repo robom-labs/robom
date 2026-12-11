@@ -37,7 +37,7 @@ export function figureOf(id: string): Drawing | null {
 function ShapePath({ s, filter, lite }: { s: Shape; filter: string; lite?: boolean }) {
   if (lite && s.paint === "light") return null;
   const color = PAINT[s.paint];
-  if (s.line) return <path d={s.d} style={{ fill: "none", stroke: color, strokeWidth: s.width ?? 1, strokeLinecap: "round" }} />;
+  if (s.line) return <path d={s.d} style={{ fill: "none", stroke: color, strokeWidth: s.width ?? 1, strokeLinecap: "round", opacity: s.opacity }} />;
   return (
     <path
       d={s.d}
@@ -45,7 +45,7 @@ function ShapePath({ s, filter, lite }: { s: Shape; filter: string; lite?: boole
       style={{
         fill: color,
         opacity: s.opacity,
-        stroke: s.edge ? `color-mix(in srgb, ${color} 70%, var(--c-text))` : undefined,
+        stroke: s.edge ? `color-mix(in srgb, ${color} 70%, var(--mf-line))` : undefined,
         strokeWidth: s.edge ? 0.7 : undefined,
         strokeLinejoin: s.edge ? "round" : undefined,
       }}

@@ -18,6 +18,20 @@ export type FigureSpec = {
   props?: readonly Prop[];
   /** 매트를 깔지(빈 칸 = 발 말고 다른 곳이 바닥에 닿는 컷이 있으면 깖). */
   mat?: boolean;
+  /** 컷마다 폼롤러가 닿는 자리(0 = 마디 시작 ~ 1 = 끝). 굴리는 동작에서 몸이 롤러 위를 오가는 것. */
+  rollT?: readonly number[];
+  /** 움직임이 작은 동작: 바뀌는 곳에 작은 화살표(글 없음). */
+  marks?: readonly Mark[];
+};
+
+/** 화살표: at = 관절 이름 또는 "roller". dx · dy = 그 자리에서 비킨 거리(cm, 위 +). cuts = 그릴 컷(빈 칸 = 첫 컷). */
+export type Mark = {
+  at: string;
+  kind: "up" | "down" | "left" | "right" | "lr" | "ud" | "spin";
+  cuts?: readonly number[];
+  dx?: number;
+  dy?: number;
+  len?: number;
 };
 
 /** 힘 들어가는 곳 — 근육 키(data/train-gym Muscle) → 빛낼 부위. */
@@ -28,33 +42,35 @@ export const GLOW_PARTS: Record<string, readonly string[]> = {
   core: ["shirtLow"], lowb: ["shirtLow"], lats: ["shirtUp"], sho: ["shirtUp", "armR", "armL"],
 };
 
-export type Paint = "skin" | "skinFar" | "skinLit" | "shirt" | "shirtFar" | "shirtLit" | "shorts" | "shortsFar" | "shortsLit" | "hair" | "shoe" | "shoeFar" | "sole" | "floor" | "mat" | "shadow" | "prop" | "propDark" | "propLight" | "band" | "glow" | "light" | "bg";
+export type Paint = "skin" | "skinFar" | "skinLit" | "shirt" | "shirtFar" | "shirtLit" | "shorts" | "shortsFar" | "shortsLit" | "hair" | "shoe" | "shoeFar" | "sole" | "floor" | "mat" | "shadow" | "prop" | "propDark" | "propLight" | "band" | "glow" | "light" | "bg" | "arrow";
 
 /** 칠하는 색 = 토큰만. 테두리는 면 색을 먹색 쪽으로 조금 섞은 것. */
+/** 색 = 토큰만. 사람 색(--mf-*)은 move-figure.css 의 .mf 가 정한다 — 라이트 · 다크에서 사람이 같은 사람으로 보이게(바탕 · 바닥 · 소품만 테마를 따름). */
 export const PAINT: Record<Paint, string> = {
-  bg: "var(--c-sunken)",
-  skin: "var(--c-line-strong)",
-  skinFar: "color-mix(in srgb, var(--c-line-strong) 84%, var(--c-text))",
-  skinLit: "color-mix(in srgb, var(--c-line-strong) 52%, var(--c-accent))",
-  shirt: "var(--c-accent)",
-  shirtLit: "var(--c-accent-strong)",
-  shortsLit: "color-mix(in srgb, var(--c-text) 58%, var(--c-accent))",
-  shirtFar: "color-mix(in srgb, var(--c-accent) 80%, var(--c-text))",
-  shorts: "var(--c-text)",
-  shortsFar: "var(--dark-2)",
-  hair: "var(--dark-2)",
-  shoe: "var(--c-surface)",
-  shoeFar: "color-mix(in srgb, var(--c-surface) 86%, var(--c-text))",
-  sole: "color-mix(in srgb, var(--c-line) 55%, var(--c-text-3))",
+  bg: "var(--mf-bg)",
+  skin: "var(--mf-skin)",
+  skinFar: "color-mix(in srgb, var(--mf-skin) 84%, var(--mf-line))",
+  skinLit: "color-mix(in srgb, var(--mf-skin) 52%, var(--coral))",
+  shirt: "var(--coral)",
+  shirtLit: "var(--coral-strong)",
+  shirtFar: "color-mix(in srgb, var(--coral) 80%, var(--mf-line))",
+  shorts: "var(--mf-ink)",
+  shortsFar: "var(--mf-ink-far)",
+  shortsLit: "color-mix(in srgb, var(--mf-ink) 58%, var(--coral))",
+  hair: "var(--mf-hair)",
+  shoe: "var(--mf-shoe)",
+  shoeFar: "color-mix(in srgb, var(--mf-shoe) 86%, var(--mf-line))",
+  sole: "color-mix(in srgb, var(--line) 55%, var(--faint))",
   floor: "var(--c-line)",
   mat: "color-mix(in srgb, var(--c-line) 70%, var(--c-surface))",
-  shadow: "var(--c-text)",
-  prop: "var(--c-text-2)",
-  propDark: "var(--c-text)",
-  propLight: "var(--c-on-inverse-2)",
-  band: "var(--c-accent-strong)",
-  glow: "var(--c-accent)",
-  light: "var(--c-surface)",
+  shadow: "var(--mf-line)",
+  prop: "var(--mf-prop)",
+  propDark: "var(--mf-hair)",
+  propLight: "var(--mf-shoe)",
+  band: "var(--coral-strong)",
+  arrow: "var(--coral-strong)",
+  glow: "var(--coral)",
+  light: "var(--mf-shoe)",
 };
 
 /** line = 선만 · edge = 옅은 테두리(팔다리 · 머리 · 신발) · glow = 흐린 빛. */
@@ -62,14 +78,16 @@ export const PAINT: Record<Paint, string> = {
 const GLOW_PAINT: Partial<Record<Paint, Paint>> = { skin: "skinLit", skinFar: "skinLit", shorts: "shorts", shirt: "shirt" };
 
 export type Shape = { d: string; paint: Paint; part?: string; line?: boolean; edge?: boolean; opacity?: number; glow?: boolean; width?: number };
-export type Drawn = { shapes: Shape[]; box: Box; points: Record<string, [number, number]>; floorY: number };
+/** box = 몸 + 소품(칸 채움을 재는 곳) · marks = 화살표가 차지하는 곳(없으면 빈 칸). */
+export type Drawn = { shapes: Shape[]; box: Box; marks?: Box; points: Record<string, [number, number]>; floorY: number };
 export type Box = { x0: number; x1: number; y0: number; y1: number };
 /** 그림 틀: 크기(viewBox) · 배율 · 바닥 높이 · 가로 자리 · 매트 범위(누운 동작). */
 export type Frame = { size: number; scale: number; floorY: number; ox: number; mat?: [number, number] };
 
 export const VIEW = 240;
 const FLOOR_Y = 216;
-const MAX_SCALE = 1.04;
+/** 칸 채움(몸 + 소품이 차지하는 긴 쪽 / 칸). */
+export const FILL = 0.76;
 const MARGIN = 12;
 
 type P2 = [number, number];
@@ -319,7 +337,7 @@ const segPoint = (posed: Posed, under: string, t: number): { c: V3; r: number } 
   if (under.startsWith("foot")) {
     const sd = under.slice(4) as "R" | "L";
     const F = posed.rig.frames["F" + sd], an = posed.rig.joints["ankle" + sd];
-    return { c: at(F, an, [(FOOT.heel + FOOT.ball) / 2, FOOT.sole - 0.6, 0]), r: 0 };
+    return { c: at(F, an, [FOOT.heel + (FOOT.ball - FOOT.heel) * t, FOOT.sole - 0.6, 0]), r: 0 };
   }
   const l = posed.limbs[under];
   if (l) {
@@ -420,10 +438,21 @@ export function frameFor(spec: FigureSpec, steps = 4): Frame {
     const b = rawBox(posed);
     x0 = Math.min(x0, b.x0 - ax); x1 = Math.max(x1, b.x1 - ax); top = Math.max(top, b.top);
   }
-  const scale = Math.min(MAX_SCALE, (FLOOR_Y - MARGIN) / top, (VIEW - MARGIN * 2) / (x1 - x0));
+  // 자세마다 칸을 FILL 만큼 채운다(가로 · 세로 중 긴 쪽). 바닥선은 늘 같은 높이.
+  const scale = Math.min((VIEW * FILL) / Math.max(x1 - x0, top), (FLOOR_Y - MARGIN) / top, (VIEW - MARGIN * 2) / (x1 - x0));
   const ox = VIEW / 2 - ((x0 + x1) / 2) * scale;
   const mat: [number, number] | undefined = needsMat(spec) ? [ox + (x0 - 6) * scale, ox + (x1 + 6) * scale] : undefined;
   return { size: VIEW, scale, floorY: FLOOR_Y, ox, mat };
+}
+
+/** 컷 i 에서 다음 컷으로 e 만큼 간 자리의 소품(폼롤러 닿는 자리만 바뀜). */
+export function propsAt(spec: FigureSpec, i: number, e = 0): readonly Prop[] {
+  const props = spec.props ?? [];
+  const rt = spec.rollT;
+  if (!rt) return props;
+  const n = spec.cuts.length;
+  const t = rt[i % n] + (rt[(i + 1) % n] - rt[i % n]) * e;
+  return props.map((p) => (p.kind === "roller" ? { ...p, t } : p));
 }
 
 function allPoses(spec: FigureSpec, steps: number) {
@@ -434,7 +463,7 @@ function allPoses(spec: FigureSpec, steps: number) {
     const a = fulls[i], b = fulls[(i + 1) % n];
     for (let k = 0; k < steps; k++) {
       if (n === 1 && k > 0) break;
-      const posed = placeFull(mixPose(a, b, k / steps), spec.props ?? []);
+      const posed = placeFull(mixPose(a, b, k / steps), propsAt(spec, i, k / steps));
       out.push({ posed, ax: anchorX(posed, spec.anchor) });
     }
   }
@@ -443,7 +472,8 @@ function allPoses(spec: FigureSpec, steps: number) {
 
 export function anchorX(posed: Posed, anchor = "ankleR"): number {
   const c = cam({ yaw: posed.full.yaw, k: 1, ox: 0, floorY: 0, lift: 0 });
-  const j = posed.rig.joints[anchor] ?? posed.rig.joints.pelvis;
+  const roller = anchor === "roller" ? posed.props.find((p) => p.kind === "roller")?.center : undefined;
+  const j = roller ?? posed.rig.joints[anchor] ?? posed.rig.joints.pelvis;
   return c.p(j)[0];
 }
 
@@ -468,7 +498,7 @@ export function rawBox(posed: Posed): { x0: number; x1: number; top: number } {
 }
 
 /** 한 자세를 틀 안에 그리기. */
-export function drawPosed(posed: Posed, frame: Frame, anchorShift: number, opts: { glow?: readonly string[]; mat?: boolean; matX?: [number, number] } = {}): Drawn {
+export function drawPosed(posed: Posed, frame: Frame, anchorShift: number, opts: { glow?: readonly string[]; mat?: boolean; matX?: [number, number]; marks?: readonly Mark[] } = {}): Drawn {
   const k = frame.scale;
   const c = cam({ yaw: posed.full.yaw, k, ox: frame.ox - anchorShift * k, floorY: frame.floorY, lift: posed.lift });
   const shapes: Shape[] = [];
@@ -530,18 +560,24 @@ export function drawPosed(posed: Posed, frame: Frame, anchorShift: number, opts:
   for (const pr of posed.props) {
     if (pr.kind === "wall" && pr.x0 !== undefined) {
       const x = c.p([pr.x0, 0, 0])[0];
-      shapes.push({ d: `M${x.toFixed(1)} 0H${frame.size}V${fy.toFixed(1)}H${x.toFixed(1)}Z`, paint: "mat" });
-      shapes.push({ d: `M${x.toFixed(1)} 0V${fy.toFixed(1)}`, paint: "floor", line: true, width: 1.2 });
+      shapes.push({ d: `M${x.toFixed(1)} 0H${frame.size}V${fy.toFixed(1)}H${x.toFixed(1)}Z`, paint: "prop", opacity: 0.14 });
+      shapes.push({ d: `M${(x + 1).toFixed(1)} 0V${fy.toFixed(1)}`, paint: "prop", line: true, width: 2 });
     }
     if ((pr.kind === "box" || pr.kind === "bench") && pr.x0 !== undefined && pr.x1 !== undefined && pr.top !== undefined) {
       const xa = c.p([pr.x0, 0, pr.z ?? 0])[0], xb = c.p([pr.x1, 0, pr.z ?? 0])[0], yt = c.p([0, pr.top, 0])[1];
+      grow([[xa, yt], [xb, fy]]);
+      const rr = 2.4 * k;
+      const slab = (y0: number, y1: number, x0 = xa, x1 = xb) => `M${(x0 + rr).toFixed(1)} ${y0.toFixed(1)}H${(x1 - rr).toFixed(1)}Q${x1.toFixed(1)} ${y0.toFixed(1)} ${x1.toFixed(1)} ${(y0 + rr).toFixed(1)}V${y1.toFixed(1)}H${x0.toFixed(1)}V${(y0 + rr).toFixed(1)}Q${x0.toFixed(1)} ${y0.toFixed(1)} ${(x0 + rr).toFixed(1)} ${y0.toFixed(1)}Z`;
       if (pr.kind === "box") {
-        shapes.push({ d: `M${xa.toFixed(1)} ${yt.toFixed(1)}H${xb.toFixed(1)}V${fy.toFixed(1)}H${xa.toFixed(1)}Z`, paint: "prop", opacity: 0.9 });
-        shapes.push({ d: `M${xa.toFixed(1)} ${yt.toFixed(1)}H${xb.toFixed(1)}V${(yt + 2.4).toFixed(1)}H${xa.toFixed(1)}Z`, paint: "propDark" });
+        shapes.push({ d: slab(yt, fy), paint: "prop" });
+        shapes.push({ d: slab(yt, yt + 3.2 * k), paint: "propDark" });
+        shapes.push({ d: `M${(xa + 4 * k).toFixed(1)} ${(yt + 7 * k).toFixed(1)}H${(xb - 4 * k).toFixed(1)}`, paint: "light", line: true, width: 1.6 * k, opacity: 0.25 });
       } else {
-        const pad = 6 * k;
-        shapes.push({ d: `M${(xa + 4).toFixed(1)} ${(yt + pad).toFixed(1)}H${(xa + 8).toFixed(1)}V${fy.toFixed(1)}H${(xa + 4).toFixed(1)}ZM${(xb - 8).toFixed(1)} ${(yt + pad).toFixed(1)}H${(xb - 4).toFixed(1)}V${fy.toFixed(1)}H${(xb - 8).toFixed(1)}Z`, paint: "propDark", opacity: 0.85 });
-        shapes.push({ d: `M${(xa + 3).toFixed(1)} ${yt.toFixed(1)}H${(xb - 3).toFixed(1)}Q${xb.toFixed(1)} ${yt.toFixed(1)} ${xb.toFixed(1)} ${(yt + 3).toFixed(1)}V${(yt + pad).toFixed(1)}H${xa.toFixed(1)}V${(yt + 3).toFixed(1)}Q${xa.toFixed(1)} ${yt.toFixed(1)} ${(xa + 3).toFixed(1)} ${yt.toFixed(1)}Z`, paint: "prop" });
+        // 의자: 다리 굵기 = 사람 정강이쯤, 윗판은 반바지 색
+        const pad = 6.5 * k, leg = 5.6 * k;
+        shapes.push({ d: `M${(xa + 3 * k).toFixed(1)} ${(yt + pad).toFixed(1)}h${leg.toFixed(1)}V${fy.toFixed(1)}h${(-leg).toFixed(1)}ZM${(xb - 3 * k - leg).toFixed(1)} ${(yt + pad).toFixed(1)}h${leg.toFixed(1)}V${fy.toFixed(1)}h${(-leg).toFixed(1)}Z`, paint: "prop" });
+        shapes.push({ d: slab(yt, yt + pad), paint: "propDark" });
+        shapes.push({ d: `M${(xa + 4 * k).toFixed(1)} ${(yt + 1.8 * k).toFixed(1)}H${(xb - 4 * k).toFixed(1)}`, paint: "light", line: true, width: 1.4 * k, opacity: 0.3 });
       }
     }
   }
@@ -553,16 +589,18 @@ export function drawPosed(posed: Posed, frame: Frame, anchorShift: number, opts:
   const dumbbell = (pr: PropGeo) => {
     if (!pr.a || !pr.b) return;
     const pa = c.p(pr.a), pb = c.p(pr.b);
-    shapes.push({ d: `M${pa[0].toFixed(1)} ${pa[1].toFixed(1)}L${pb[0].toFixed(1)} ${pb[1].toFixed(1)}`, paint: "propDark", line: true, width: 2.6 * k });
-    for (const p of [pa, pb]) shapes.push({ d: circlePath(p, 5.2 * k), paint: "prop" });
+    shapes.push({ d: `M${pa[0].toFixed(1)} ${pa[1].toFixed(1)}L${pb[0].toFixed(1)} ${pb[1].toFixed(1)}`, paint: "propDark", line: true, width: 3.4 * k });
+    for (const p of [pa, pb]) { shapes.push({ d: circlePath(p, 5.2 * k), paint: "prop" }); grow([[p[0] - 5.2 * k, p[1] - 5.2 * k], [p[0] + 5.2 * k, p[1] + 5.2 * k]]); }
     drawnDb.add(pr);
   };
   const glowDone = new Set<string>();
   const rollers = posed.props.filter((p) => p.kind === "roller" && p.center && p.r);
   const roller = (pr: PropGeo) => {
     const p = c.p(pr.center!), r = pr.r! * k;
+    grow([[p[0] - r, p[1] - r], [p[0] + r, p[1] + r]]);
     shapes.push({ d: circlePath(p, r), paint: "prop" });
-    shapes.push({ d: circlePath(p, r * 0.62), paint: "propLight", opacity: 0.55 });
+    shapes.push({ d: circlePath(p, r * 0.6), paint: "propDark", opacity: 0.55 });
+    shapes.push({ d: circlePath([p[0] - r * 0.28, p[1] - r * 0.3], r * 0.22), paint: "light", opacity: 0.35 });
   };
   for (const g of groups) {
     for (let i = rollers.length - 1; i >= 0; i--) if (c.depth(rollers[i].center!) <= g.depth) { roller(rollers[i]); rollers.splice(i, 1); }
@@ -593,11 +631,47 @@ export function drawPosed(posed: Posed, frame: Frame, anchorShift: number, opts:
     const cx = (pa[0] + pb[0]) / 2, cy = (pa[1] + pb[1]) / 2;
     const rx = Math.max(Math.hypot(pa[0] - pb[0], pa[1] - pb[1]) / 2 + 5.5 * k, 6 * k);
     const ang = (Math.atan2(pb[1] - pa[1], pb[0] - pa[0]) * 180) / Math.PI;
-    shapes.push({ d: `M${(cx - rx).toFixed(1)} ${cy.toFixed(1)}a${rx.toFixed(1)} ${(2.4 * k).toFixed(1)} 0 1 0 ${(2 * rx).toFixed(1)} 0a${rx.toFixed(1)} ${(2.4 * k).toFixed(1)} 0 1 0 ${(-2 * rx).toFixed(1)} 0`, paint: "band", line: true, width: 2 * k, opacity: 1, part: `band:${ang.toFixed(1)}:${cx.toFixed(1)}:${cy.toFixed(1)}` });
+    shapes.push({ d: `M${(cx - rx).toFixed(1)} ${cy.toFixed(1)}a${rx.toFixed(1)} ${(2.4 * k).toFixed(1)} 0 1 0 ${(2 * rx).toFixed(1)} 0a${rx.toFixed(1)} ${(2.4 * k).toFixed(1)} 0 1 0 ${(-2 * rx).toFixed(1)} 0`, paint: "band", line: true, width: 2.8 * k, opacity: 1, part: `band:${ang.toFixed(1)}:${cx.toFixed(1)}:${cy.toFixed(1)}` });
   }
   const points: Record<string, [number, number]> = {};
   for (const [name, v] of Object.entries(posed.rig.joints)) points[name] = c.p(v);
-  return { shapes, box, points, floorY: fy };
+  let mbox: Box | undefined;
+  for (const m of opts.marks ?? []) {
+    const src = m.at === "roller" ? posed.props.find((p) => p.kind === "roller")?.center : posed.rig.joints[m.at];
+    if (!src) continue;
+    const base = c.p(src);
+    const p: P2 = [base[0] + (m.dx ?? 0) * k, base[1] - (m.dy ?? 0) * k];
+    for (const sh of arrowShapes(p, m.kind, (m.len ?? 20) * k)) { shapes.push(sh); }
+    const L = ((m.len ?? 20) * k) / 2 + 5;
+    mbox = mbox ?? { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity };
+    mbox.x0 = Math.min(mbox.x0, p[0] - L); mbox.x1 = Math.max(mbox.x1, p[0] + L); mbox.y0 = Math.min(mbox.y0, p[1] - L); mbox.y1 = Math.max(mbox.y1, p[1] + L);
+  }
+  return { shapes, box, marks: mbox, points, floorY: fy };
+}
+
+const f1 = (n: number) => n.toFixed(1);
+/** 화살표(코랄 선 + 끝 삼각형). spin = 3/4 바퀴 돌아가는 화살표. */
+function arrowShapes(p: P2, kind: Mark["kind"], len: number): Shape[] {
+  const W = 2.8, H = 5.2;
+  const head = (tip: P2, dir: P2): Shape => {
+    const n: P2 = [-dir[1], dir[0]];
+    const b: P2 = [tip[0] - dir[0] * H * 1.3, tip[1] - dir[1] * H * 1.3];
+    return { d: `M${f1(tip[0])} ${f1(tip[1])}L${f1(b[0] + n[0] * H)} ${f1(b[1] + n[1] * H)}L${f1(b[0] - n[0] * H)} ${f1(b[1] - n[1] * H)}Z`, paint: "arrow" };
+  };
+  if (kind === "spin") {
+    const r = len / 2, a0 = (200 * Math.PI) / 180, a1 = (-70 * Math.PI) / 180;
+    const s0: P2 = [p[0] + Math.cos(a0) * r, p[1] + Math.sin(a0) * r], s1: P2 = [p[0] + Math.cos(a1) * r, p[1] + Math.sin(a1) * r];
+    const dir: P2 = [-Math.sin(a1), Math.cos(a1)];
+    const tip: P2 = [s1[0] + dir[0] * 2, s1[1] + dir[1] * 2];
+    return [{ d: `M${f1(s0[0])} ${f1(s0[1])}A${f1(r)} ${f1(r)} 0 1 1 ${f1(s1[0])} ${f1(s1[1])}`, paint: "arrow", line: true, width: W }, head(tip, dir)];
+  }
+  const dir: P2 = kind === "up" || kind === "ud" ? [0, -1] : kind === "down" ? [0, 1] : kind === "left" ? [-1, 0] : [1, 0];
+  const a: P2 = [p[0] - (dir[0] * len) / 2, p[1] - (dir[1] * len) / 2], b: P2 = [p[0] + (dir[0] * len) / 2, p[1] + (dir[1] * len) / 2];
+  const both = kind === "lr" || kind === "ud";
+  const a2: P2 = both ? [a[0] + dir[0] * H, a[1] + dir[1] * H] : a, b2: P2 = [b[0] - dir[0] * H, b[1] - dir[1] * H];
+  const out: Shape[] = [{ d: `M${f1(a2[0])} ${f1(a2[1])}L${f1(b2[0])} ${f1(b2[1])}`, paint: "arrow", line: true, width: W }, head(b, dir)];
+  if (both) out.push(head(a, [-dir[0], -dir[1]]));
+  return out;
 }
 
 function circlePath(p: P2, r: number) {
@@ -608,12 +682,13 @@ function circlePath(p: P2, r: number) {
 export const needsMat = (spec: FigureSpec): boolean => spec.mat ?? spec.cuts.some((c) => (c.touch ?? []).some((t) => !/^(heel|toe|ball)/.test(t)));
 
 /** 동작 하나 → 컷마다 그린 것(같은 틀). */
-export function drawFigure(spec: FigureSpec, opts: { glow?: readonly string[]; frame?: Frame; only?: number } = {}): { frame: Frame; cuts: Drawn[] } {
+export function drawFigure(spec: FigureSpec, opts: { glow?: readonly string[]; frame?: Frame; only?: number; marks?: boolean } = {}): { frame: Frame; cuts: Drawn[] } {
   const frame = opts.frame ?? frameFor(spec);
   const idx = opts.only === undefined ? spec.cuts.map((_, i) => i) : [Math.max(0, Math.min(spec.cuts.length - 1, opts.only))];
   const cuts = idx.map((i) => {
-    const posed = placeFull(fillPose(spec.cuts[i]), spec.props ?? []);
-    return drawPosed(posed, frame, anchorX(posed, spec.anchor), { glow: opts.glow, mat: !!frame.mat, matX: frame.mat });
+    const posed = placeFull(fillPose(spec.cuts[i]), propsAt(spec, i));
+    const marks = opts.marks === false ? [] : (spec.marks ?? []).filter((m) => (m.cuts ?? [0]).includes(i));
+    return drawPosed(posed, frame, anchorX(posed, spec.anchor), { glow: opts.glow, mat: !!frame.mat, matX: frame.mat, marks });
   });
   return { frame, cuts };
 }
@@ -630,5 +705,5 @@ export function tweenPose(spec: FigureSpec, t: number): Posed {
   const i = ((Math.floor(t) % n) + n) % n;
   const local = t - Math.floor(t);
   const e = local < 0.5 ? 2 * local * local : 1 - Math.pow(-2 * local + 2, 2) / 2;
-  return placeFull(mixPose(fulls[i], fulls[(i + 1) % n], e), spec.props ?? []);
+  return placeFull(mixPose(fulls[i], fulls[(i + 1) % n], e), propsAt(spec, i, e));
 }
