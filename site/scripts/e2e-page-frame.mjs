@@ -1,0 +1,190 @@
+// v2 틀 공용 훅 e2e(12/11): ① 창·시트 뒤로 = 닫기 ② 위치 한 창구(같은 창에서 두 화면 → 위치 요청 1번).
+// ① 폰 390: 오늘 쪽에서 셸 겹창(전체 시트 = ui Modal · 로그인 시트 = ds Sheet · 동네 고르기)을 열고
+//    뒤로 → 창만 닫히고 주소·문서 그대로 / ✕·Esc 로 닫기 → 뒤로 → 이전 쪽 / 앞으로 가기에 유령 칸 없음 / 전체 → 찾기 바꿔 열기는 칸 하나.
+// ② 위치 허락(가짜 위치 함수가 부름을 센다): 오늘(동네 고르기 › 내 위치로 찾기) → 대회 → 코스 "내 위치 켜기" → 코스 다시 = 1번.
+//    거절: 오늘에서 거절 → 코스 "내 위치 켜기" 두 번 = 1번(다시 조르지 않음). 새 창(탭)은 따로 묻는다(sessionStorage).
+// BROWSER=webkit 로 웹킷. 포트 E2E_FRAME_PORT(기본 5180).
+import assert from "node:assert/strict";
+import { chromium, webkit } from "playwright";
+import { startStaticServer } from "./serve-static.mjs";
+import { stubKmaWeather } from "./e2e-weather-stub.mjs";
+import { pinPreviewDay } from "./e2e-preview-day.mjs";
+
+const browserType = process.env.BROWSER === "webkit" ? webkit : chromium;
+const port = Number(process.env.E2E_FRAME_PORT ?? 5180);
+const externalBase = process.env.BASE_URL;
+const baseUrl = (externalBase || `http://127.0.0.1:${port}`).replace(/\/$/, "");
+const MARK = "__robomLayer";
+
+const server = externalBase ? null : await startStaticServer({ port });
+const browser = pinPreviewDay(await browserType.launch(process.env.PW_EXECUTABLE_PATH ? { executablePath: process.env.PW_EXECUTABLE_PATH } : {}));
+const name = browserType.name();
+const errors = [];
+
+async function newContext(extra = {}) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, reducedMotion: "reduce", ...extra });
+  await context.route(/open-meteo\.com/, (route) => route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: "{}" }));
+  await stubKmaWeather(context);
+  return context;
+}
+
+const openDialogs = (page) => page.evaluate(() => [...document.querySelectorAll("dialog[open]")].length);
+const layerDepth = (page) => page.evaluate((mark) => history.state?.[mark]?.depth ?? 0, MARK);
+/** 같은 문서인지(새로 읽지 않았는지) 보는 표시. */
+const stamp = (page) => page.evaluate(() => { window.__frameStamp = Math.random(); return window.__frameStamp; });
+const sameDoc = (page, value) => page.evaluate((v) => window.__frameStamp === v, value);
+const settle = (page, ms = 350) => page.waitForTimeout(ms);
+async function ready(page) {
+  await page.waitForFunction(() => document.documentElement.dataset.shellKeys === "ready", null, { timeout: 15_000 });
+}
+async function goBack(page) {
+  await page.goBack({ waitUntil: "commit" }).catch(() => null); // 같은 문서 안 이동이면 기다릴 것이 없음
+  await settle(page);
+}
+async function goForward(page) {
+  await page.goForward({ waitUntil: "commit" }).catch(() => null);
+  await settle(page);
+}
+
+// ── ① 뒤로 = 닫기 ──
+{
+  const context = await newContext();
+  const page = await context.newPage();
+  page.on("pageerror", (error) => errors.push(`${name} ${error.message}`));
+  const races = `${baseUrl}/races/`;
+  const today = `${baseUrl}/today/`;
+  await page.goto(races, { waitUntil: "load" });
+  await page.goto(today, { waitUntil: "load" });
+  await ready(page);
+
+  const cases = [
+    { label: "전체 시트(ui Modal)", open: () => page.locator(".sh-tab-more").click() },
+    { label: "로그인 시트(ds Sheet)", open: () => page.evaluate(() => window.dispatchEvent(new CustomEvent("robom:overlay", { detail: "login" }))) },
+    { label: "동네 고르기", open: () => page.evaluate(() => window.dispatchEvent(new CustomEvent("robom:overlay", { detail: "region" }))) },
+  ];
+  for (const item of cases) {
+    // 뒤로 → 창만 닫힘, 주소·문서 그대로
+    const mark = await stamp(page);
+    await item.open();
+    await page.waitForSelector("dialog[open]", { timeout: 5_000 });
+    assert.equal(await layerDepth(page), 1, `${name} ${item.label}: 열면 history 한 칸`);
+    await goBack(page);
+    assert.equal(await openDialogs(page), 0, `${name} ${item.label}: 뒤로 → 창이 닫혀야 함`);
+    assert.equal(page.url(), today, `${name} ${item.label}: 뒤로 → 주소 그대로`);
+    assert.ok(await sameDoc(page, mark), `${name} ${item.label}: 뒤로 → 쪽을 새로 읽으면 안 됨`);
+    assert.equal(await layerDepth(page), 0);
+    // 앞으로 가기에 유령 칸 없음(가도 창이 다시 안 열리고 쪽 그대로)
+    await goForward(page);
+    assert.equal(await openDialogs(page), 0, `${name} ${item.label}: 앞으로 → 닫힌 창이 다시 열리면 안 됨`);
+    assert.equal(await layerDepth(page), 0, `${name} ${item.label}: 앞으로 → 유령 칸에 머무르면 안 됨`);
+    assert.equal(page.url(), today);
+  }
+
+  // ✕ 로 닫기 → 뒤로 = 이전 쪽
+  await cases[0].open();
+  await page.waitForSelector("dialog[open]");
+  await page.locator("dialog[open] [aria-label='닫기']").first().click();
+  await settle(page);
+  assert.equal(await openDialogs(page), 0);
+  assert.equal(await layerDepth(page), 0, `${name} ✕: 쌓은 칸을 되돌려야 함`);
+  await page.goBack({ waitUntil: "load" });
+  assert.equal(page.url(), races, `${name} ✕ 닫기 → 뒤로 = 이전 쪽`);
+  await page.goForward({ waitUntil: "load" });
+  await ready(page);
+
+  // Esc 로 닫기 → 뒤로 = 이전 쪽
+  await cases[1].open();
+  await page.waitForSelector("dialog[open]");
+  await page.keyboard.press("Escape");
+  await settle(page);
+  assert.equal(await openDialogs(page), 0);
+  assert.equal(await layerDepth(page), 0, `${name} Esc: 쌓은 칸을 되돌려야 함`);
+  await page.goBack({ waitUntil: "load" });
+  assert.equal(page.url(), races, `${name} Esc 닫기 → 뒤로 = 이전 쪽`);
+  await page.goForward({ waitUntil: "load" });
+  await ready(page);
+
+  // 전체 → 찾기로 바꿔 열기: 칸은 하나(뒤로 한 번에 찾기 닫힘, 한 번 더 = 이전 쪽)
+  await cases[0].open();
+  await page.waitForSelector("dialog[open]");
+  await page.locator("dialog[open] .sh-more-find").click();
+  await page.waitForSelector("dialog.sh-palette[open]");
+  await settle(page);
+  assert.equal(await layerDepth(page), 1, `${name} 전체 → 찾기: 칸은 하나`);
+  await goBack(page);
+  assert.equal(await openDialogs(page), 0, `${name} 찾기: 뒤로 → 닫힘`);
+  assert.equal(page.url(), today);
+  await page.goBack({ waitUntil: "load" });
+  assert.equal(page.url(), races, `${name} 전체 → 찾기 → 뒤로 두 번 = 이전 쪽`);
+  await context.close();
+  console.log(`${name}: 뒤로 = 닫기 — 셸 겹창 3가지 · ✕ · Esc · 바꿔 열기 · 유령 칸 없음`);
+}
+
+// ── ② 위치 한 창구 ──
+for (const answer of ["granted", "denied"]) {
+  const context = await newContext(answer === "granted" && browserType === chromium ? { geolocation: { latitude: 37.5668, longitude: 126.9012 }, permissions: ["geolocation"] } : {});
+  const calls = [];
+  await context.exposeBinding("__frameLocCall", ({ page }) => { calls.push(new URL(page.url()).pathname); });
+  await context.addInitScript((mode) => {
+    const geo = {
+      getCurrentPosition(ok, fail) {
+        window.__frameLocCall();
+        if (mode === "denied") setTimeout(() => fail?.({ code: 1, PERMISSION_DENIED: 1 }), 50);
+        else setTimeout(() => ok?.({ coords: { latitude: 37.566_789, longitude: 126.901_234, accuracy: 30 }, timestamp: Date.now() }), 50);
+      },
+      watchPosition() { window.__frameLocCall(); return 0; },
+      clearWatch() {},
+    };
+    if (navigator.geolocation) Object.defineProperty(navigator, "geolocation", { configurable: true, get: () => geo });
+  }, answer);
+  const page = await context.newPage();
+  page.on("pageerror", (error) => errors.push(`${name} ${error.message}`));
+
+  await page.goto(`${baseUrl}/today/`, { waitUntil: "load" });
+  await ready(page);
+  assert.equal(calls.length, 0, "쪽이 열릴 때 묻지 않음");
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent("robom:overlay", { detail: "region" })));
+  await page.locator("dialog[open] .loc-btn--main").click();
+  await page.waitForFunction(() => document.querySelector("dialog[open] .loc-box")?.getAttribute("data-state") !== "asking", null, { timeout: 10_000 });
+  await settle(page, 600);
+  assert.equal(calls.length, 1, `${name} ${answer}: 동네 고르기에서 한 번`);
+  if (answer === "granted") {
+    const saved = await page.evaluate(() => JSON.parse(sessionStorage.getItem("robom:loc:here") || "null"));
+    assert.ok(saved && saved.mode === "found", "이 창에 기억");
+    assert.equal(saved.lat, 37.567, "좌표는 소수 셋째 자리로 줄여서");
+    assert.equal(saved.lng, 126.901);
+    assert.equal(await page.evaluate(() => localStorage.getItem("robom:loc:here")), null, "점은 localStorage 에 두지 않음");
+  }
+
+  await page.goto(`${baseUrl}/races/`, { waitUntil: "load" });
+  await settle(page, 800);
+  for (let round = 0; round < 2; round += 1) {
+    await page.goto(`${baseUrl}/places/`, { waitUntil: "load" });
+    const button = page.locator("button.pl-locate, button:has-text('내 위치 켜기')").first();
+    await button.waitFor({ state: "visible", timeout: 15_000 });
+    await button.click();
+    await settle(page, 800);
+  }
+  assert.equal(calls.length, 1, `${name} ${answer}: 같은 창에서 오늘 → 대회 → 코스 → 코스 = 위치 요청 1번 (부른 곳 ${calls.join(", ")})`);
+
+  // 새 창(탭)은 이 창의 기억을 같이 쓰지 않는다(sessionStorage) — 거기서 누르면 따로 묻는다.
+  const other = await context.newPage();
+  await other.goto(`${baseUrl}/places/`, { waitUntil: "load" });
+  const otherButton = other.locator("button.pl-locate, button:has-text('내 위치 켜기')").first();
+  await otherButton.waitFor({ state: "visible", timeout: 15_000 });
+  assert.equal(calls.length, 1, "새 창도 열 때는 묻지 않음");
+  if (answer === "granted") {
+    await otherButton.click();
+    await settle(other, 800);
+    assert.equal(calls.length, 2, `${name}: 새 창에서 누르면 그 창에서 한 번`);
+  }
+  await context.close();
+  console.log(`${name} ${answer}: 같은 창 두 화면 → 위치 요청 1번`);
+}
+
+await browser.close();
+await server?.close?.();
+// 쪽 오류는 이 시험의 판정이 아니다(지도·날씨 바깥 자료 등) — 틀 훅에서 난 것인지 보려고 찍기만 한다.
+if (errors.length) console.log(`(참고) 쪽 오류 ${errors.length}개: ${[...new Set(errors)].slice(0, 5).join(" | ")}`);
+console.log(`${name}: 틀 공용 훅 e2e 통과`);
+process.exit(0);

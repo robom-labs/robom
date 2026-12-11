@@ -4,6 +4,7 @@
 /* eslint-disable @next/next/no-img-element -- 빌드 때 만든 고정 크기 QR SVG 라 이미지 런타임이 필요 없다. */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ShellAccount } from "@/components/auth/ShellAuth";
+import { useBackClose } from "@/lib/back-close";
 import { LocateChip } from "@/components/region/LocateChip";
 import { REGIONS, SIDO_NAMES, type SidoName } from "@/data/regions";
 import type { SearchItem } from "@/data/search-index";
@@ -31,6 +32,7 @@ function SearchPalette({ open, onClose }: { open: boolean; onClose: () => void }
   const [failed, setFailed] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  useBackClose(open, onClose); // 직접 만든 <dialog> 라 여기서 한 줄(나머지 겹창은 Modal·Sheet 가 함)
 
   useEffect(() => {
     const dialog = dialogRef.current;

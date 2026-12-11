@@ -121,6 +121,8 @@ export function forgetThisBrowser(all = false) {
       }
     }
   } catch { /* 저장 막힘 */ }
+  // 이 화면 메모리의 동네·현재 위치(이 창에서 찾은 점 포함, lib/region-store)도 처음으로.
+  try { window.dispatchEvent(new Event("robom:forget")); } catch { /* 서버 */ }
 }
 
 /** 로그아웃: 이 브라우저(local) 또는 모든 기기(global). 사람에 딸린 저장은 지우고, 지난번 로그인 방법은 남긴다(R5 §4-4). */
