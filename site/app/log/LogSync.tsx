@@ -347,8 +347,9 @@ function MonthBox({ runs, today }: { runs: Parameters<typeof monthCells>[0] & Pa
             <tr key={row}>
               {Array.from({ length: 7 }, (_, col) => {
                 const cell = cells[row * 7 + col];
-                // 읽어 주는 말(달리기 · 걷기)은 동그라미 밖에 둬요 — 안에 두면 숨은 글이 숫자 가운데 맞춤을 흔들어요.
-                return <td key={col}>{cell && <><span className="lgs-cal-day" data-kind={cell.chip ?? undefined} data-today={cell.date === today || undefined}>{cell.day}</span>{cell.chip && <span className="sr-only"> {CHIP_LABEL[cell.chip]}</span>}</>}</td>;
+                // 움직인 날은 동그라미 하나가 "7일 달리기" 한 마디(role=img + aria-label). 숨은 글(sr-only)을 따로 두면
+                // 숫자 가운데 맞춤이 흔들리고, 옆 칸 숨은 글끼리 자리가 겹쳐요.
+                return <td key={col}>{cell && <span className="lgs-cal-day" data-kind={cell.chip ?? undefined} data-today={cell.date === today || undefined} {...(cell.chip ? { role: "img", "aria-label": `${cell.day}일 ${CHIP_LABEL[cell.chip]}` } : {})}>{cell.day}</span>}</td>;
               })}
             </tr>
           ))}
