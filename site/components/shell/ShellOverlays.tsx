@@ -5,16 +5,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ShellAccount } from "@/components/auth/ShellAuth";
 import { useBackClose } from "@/lib/back-close";
-import { LocateChip } from "@/components/region/LocateChip";
-import { REGIONS, SIDO_NAMES, type SidoName } from "@/data/regions";
+import { RegionSheet } from "@/components/region/RegionSheet";
 import type { SearchItem } from "@/data/search-index";
-import { setRegion, useLocation, useRegion } from "@/lib/region-store";
 import { INSTALL_QR_SRC, INSTALL_URL, PLAY_URL } from "@/lib/site";
 import { Glyph, IconExternal, IconPhone, IconPlaces, IconRaces, IconSearch, IconTrain } from "../icons";
 import { UtilIcon } from "../nav-icons";
 import { A } from "../ui/A";
 import { Modal } from "../ui/Modal";
-import { toast, Toaster } from "../ui/Toast";
+import { Toaster } from "../ui/Toast";
 import { LoginSheet } from "@/components/auth/LoginSheet";
 import { MenuIcon } from "./MenuIcon";
 import { NAV_EXTRA, NAV_GROUPS, NAV_TABS, type NavKey, type NavSub } from "./nav";
@@ -98,27 +96,6 @@ function SearchPalette({ open, onClose }: { open: boolean; onClose: () => void }
       </div>
       <p className="sh-palette-hint"><span><kbd>↑</kbd> <kbd>↓</kbd> 고르기</span><span><kbd>Enter</kbd> 열기</span><span><kbd>Esc</kbd> 닫기</span></p>
     </dialog>
-  );
-}
-
-function RegionPicker({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const region = useRegion();
-  const located = useLocation();
-  const [picked, setPicked] = useState<SidoName | null>(null);
-  const sido = picked ?? region.sido;
-  const cities = REGIONS.filter((item) => item.sido === sido);
-  return (
-    <Modal open={open} onClose={() => { setPicked(null); onClose(); }} title="동네 고르기" wide labelledBy="region-title">
-      <LocateChip className="sh-region-loc" variant="full" />
-      <div className="sh-region-sido" role="group" aria-label="시·도">
-        {SIDO_NAMES.map((name) => <button key={name} type="button" aria-pressed={name === sido} onClick={() => setPicked(name)}>{name}</button>)}
-      </div>
-      <div className="sh-region-city" role="group" aria-label={`${sido} 시·군·구`}>
-        {cities.map((item) => (
-          <button key={item.key} type="button" aria-pressed={item.key === region.key} onClick={() => { const wasHere = located.status === "on" && located.key !== item.key; setRegion(item.key); setPicked(null); onClose(); toast(wasHere ? `현재 위치 대신 ${item.label}(으)로 볼게요 · 동네 고르기에서 돌아갈 수 있어요` : `동네를 ${item.label}(으)로 바꿨어요`); }}>{item.city}</button>
-        ))}
-      </div>
-    </Modal>
   );
 }
 
@@ -208,7 +185,7 @@ export function ShellOverlays({ active, variant = "app" }: { active?: NavKey; va
   return (
     <>
       <SearchPalette open={overlay === "search"} onClose={close} />
-      <RegionPicker open={overlay === "region"} onClose={close} />
+      <RegionSheet open={overlay === "region"} onClose={close} />
       <PhoneHandoff open={overlay === "phone"} onClose={close} />
       <LoginSheet open={overlay === "login"} onClose={close} />
       {variant === "app"
