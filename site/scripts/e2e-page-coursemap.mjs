@@ -293,6 +293,21 @@ try {
     await page.waitForFunction(() => document.activeElement?.classList.contains("pl-course-big"));
     assert.equal(await noOverflow(page), true, "장소 1440 가로 넘침");
   });
+  // ── 러닝 코스 상세 지도(2-1 B-4): 처음 배율이 핀 하나가 아니라 코스 선 전체에 맞춰짐(선이 지도 안) ──
+  for (const [width, height] of [[390, 844], [1440, 900]]) {
+    await withPage(width, height, async (page) => {
+      await open(page, `/places/gyeonggi/${PLACE.id}/`);
+      const box = page.locator(".cx-place-map");
+      await box.scrollIntoViewIfNeeded();
+      await page.locator(".cx-place-map .kmap-line").first().waitFor();
+      await page.waitForTimeout(400);
+      const inside = await page.evaluate(() => {
+        const map = document.querySelector(".cx-place-map").getBoundingClientRect();
+        return [...document.querySelectorAll(".cx-place-map .kmap-line")].every((node) => { const line = node.getBoundingClientRect(); return line.width > 0 && line.left >= map.left - 1 && line.right <= map.right + 1 && line.top >= map.top - 1 && line.bottom <= map.bottom + 1; });
+      });
+      assert.equal(inside, true, `장소 상세 ${width}: 코스 선 전체가 지도 안`);
+    });
+  }
 
   console.log(`${browserName}: 코스 지도 — 종목 버튼·선 바뀜·?course= 복원·코스 전체 보기·구간 이동·크게 보기(Esc·초점)·코스 준비 중 · 장소 코스 전체 보기·크게 보기 · axe 0`);
 } finally {

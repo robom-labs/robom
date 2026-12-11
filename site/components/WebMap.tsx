@@ -219,14 +219,21 @@ export function WebMap({
   const focusLng = focus?.lng;
   const focusZoom = focus?.zoom ?? 12;
   const pinKey = fit === "pins" ? pins.map((pin) => pin.id).join(",") : "";
+  // fit="pins" 는 코스 선 전체도 범위에 넣는다(핀만 맞추면 선이 지도 밖으로 나감 — 2-1 B-4). 선이 있으면 짧은 트랙도 보이게 16배율까지.
+  const fitLines = fit === "pins" ? (lines ?? []).filter((line) => line.path.length > 1) : [];
+  const lineKey = fitLines.map((line) => `${line.id}:${line.path.length}`).join(",");
   const baseFrame = useMemo<MapFrame>(() => {
     if (frameProp) return frameProp;
     if (focusLat !== undefined && focusLng !== undefined) return { key: `focus:${focusLat},${focusLng},${focusZoom}`, view: { lat: focusLat, lng: focusLng, zoom: focusZoom } };
-    if (fit === "pins" && pins.length) return { key: `pins:${pinKey}`, bounds: boundsOf(pins) ?? KOREA_BOUNDS, maxZoom: 14 };
+    if (fit === "pins" && pins.length) {
+      if (!fitLines.length) return { key: `pins:${pinKey}`, bounds: boundsOf(pins) ?? KOREA_BOUNDS, maxZoom: 14 };
+      const points = [...pins, ...fitLines.flatMap((line) => line.path.map(([lat, lng]) => ({ lat, lng })))];
+      return { key: `pins:${pinKey}|${lineKey}`, bounds: boundsOf(points, 0.0015) ?? KOREA_BOUNDS, maxZoom: 16 };
+    }
     return { key: "korea", korea: true };
-    // pinKey 로 핀이 바뀐 때를 안다.
+    // pinKey · lineKey 로 핀·선이 바뀐 때를 안다.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [frameProp, focusLat, focusLng, focusZoom, fit, pinKey]);
+  }, [frameProp, focusLat, focusLng, focusZoom, fit, pinKey, lineKey]);
   const [jump, setJump] = useState<{ base: string; frame: MapFrame } | null>(null);
   const frame = jump && jump.base === baseFrame.key ? jump.frame : baseFrame;
 
