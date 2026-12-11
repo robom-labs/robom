@@ -56,3 +56,10 @@ export type ImportedRun = {
 
 /** 달 보기 · 연속 주 · 개인 최고가 읽는 가장 작은 기록 모양. */
 export type RunLite = { id: string; date: string; km: number; sec: number };
+
+/** 차례대로 진행(⑱-16)으로 한 운동 한 번: 블록마다 요약(달리기 거리 · 시간, 근력 세트, 준비/마무리 시간). */
+export type WorkoutLite = {
+  id: string;
+  title: string;
+  blocks: { kind: "warmup" | "run" | "walk" | "drill" | "strength" | "cooldown" | "rest"; title: string; sec: number; m?: number; estimated?: boolean; sets?: number }[];
+};
