@@ -1,7 +1,7 @@
 // 10초 적기(/log/new/): 거리 · 시간 → 페이스. 틀린 입력에는 오류 한 줄.
 // 기기 저장(robom:log:v1): 손님도, 회원도 먼저 기기에 적어요(계정 저장은 서버 함수 log_run 이 준비되면 같이).
 import { fail, ok, type Result } from "../tools-engine/result";
-import type { ImportedRun, RunLite } from "./types";
+import type { ImportedRun, RunLite, WorkoutLite } from "./types";
 
 export const QUICK_ERROR = {
   km: "거리를 숫자로 적어 주세요(예: 5 또는 5.2).",
@@ -109,6 +109,8 @@ export type DeviceRun = RunLite & {
   kmFrom?: "watch";
   /** "이 훈련 했어요?"를 이미 물었음 */
   matchAsked?: boolean;
+  /** 차례대로 진행으로 한 운동(블록마다 요약, from = timer) */
+  workout?: WorkoutLite;
 };
 
 /** 옛 기록은 from 으로 출처를 정해요. */
@@ -146,7 +148,7 @@ const browserStore = (): Store | null => {
 
 export const readLog = (store: Store | null = browserStore()) => parseLog(store?.getItem(LOG_STORAGE_KEY) ?? null);
 
-function writeLog(runs: DeviceRun[], store: Store | null) {
+export function writeLog(runs: DeviceRun[], store: Store | null) {
   if (!store) return false;
   try {
     store.setItem(LOG_STORAGE_KEY, JSON.stringify({ v: 1, runs: runs.slice(0, LOG_KEEP) }));
