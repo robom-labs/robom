@@ -59,30 +59,35 @@ test("시·도별 장소 쪽: 맨 위 지역 바로가기(전국 + 16), 지금 �
   assert.match(html, /href="\/places\/jeonnam-gwangju\/"/);
 });
 
-test("프리미엄: 사전 체험 문구·승인된 값·표·값 카드·환불·코랄 하나", async () => {
+test("프리미엄: 사전 체험 문구·값 3장(한 달 → 1년 → 평생)·무료 › 프리미엄·결제 없음 한 줄·코랄 하나", async () => {
   const html = await page("/premium/");
-  for (const text of ["프리미엄 사전 체험 이벤트 · 곧 정식 오픈 예정", "지금은 결제 없음", "결제 방법은 정식 오픈 때 먼저 안내", "오픈하면 알림 받기", "사전 체험 · 남은 개수", "무료 · 사전 체험 · 프리미엄", "정식 오픈 뒤", "오픈하면 내는 값", "세 가지 모두 같은 기능", "<b>프리미엄 혜택</b>톡방 30개 · 크루방 운영 5개", "창립 러너 평생", "첫 1,000명, 그 뒤 129,000원", "전액 환불", "처음 받는 개수", "자주 묻는 질문"]) assert.ok(html.includes(text), `premium: ${text}`);
-  // 히어로 값 한 줄: 연·월.
-  assert.match(html, /오픈하면 <b>연 <span class="num">59,900<\/span>원<\/b>/);
-  assert.match(html, /월 <span class="num">11,900<\/span>원/);
-  assert.match(html, /<span class="num">99,000<\/span>원/);
-  // 연·월은 같은 카드 모양(같은 클래스), 평생은 얇은 띠.
-  assert.equal(count(html, 'class="pm-price"'), 2, "연·월 카드 2장");
-  assert.equal(count(html, 'class="pm-life"'), 1, "평생 띠 1개");
-  // 표 19줄(24판 한도표), 머리 무료 / 사전 체험 / 프리미엄.
-  const table = html.slice(html.indexOf('pm-taste-scroll'));
-  const tbody = table.slice(0, table.indexOf("</table>"));
-  assert.equal(count(tbody, '<th scope="row">'), 19);
-  // §15-20 프리미엄 한도: 무료(= 사전 체험) → 프리미엄 숫자.
+  for (const text of ["프리미엄 사전 체험 이벤트 · 곧 정식 오픈 예정", "지금은 결제 없음", "결제 방법은 정식 오픈 때 먼저 안내", "오픈하면 알림 받기", "무료 › 프리미엄", "창립 러너 평생", "첫 1,000명", "그 뒤 129,000원", "전액 환불", "자주 묻는 질문"]) assert.ok(html.includes(text), `premium: ${text}`);
+  // v2 11a 1차(MASTER_PLAN_V2 3-15): 값 카드 3장이 왼쪽 → 오른쪽 한 달 → 1년 → 평생 순서.
+  const order = [...html.matchAll(/class="pm-plan" data-plan="(\w+)"/g)].map((match) => match[1]);
+  assert.deepEqual(order, ["monthly", "yearly", "lifetime"], "값 카드 순서");
+  for (const price of ["11,900", "59,900", "99,000"]) assert.match(html, new RegExp(`<span class="num">${price}</span>`), price);
+  // 비교 값은 계산한 것만(⑮): 한 달 × 12 = 142,800 · 1년 × 2 = 119,800.
+  assert.match(html, /한 달 × 12 <s><span class="num">142,800<\/span>원<\/s>/);
+  assert.match(html, /1년 × 2 <s><span class="num">119,800<\/span>원<\/s>/);
+  // 웹에서 못 세는 숫자(남은 개수·처음 받는 개수·남은 자리)는 없다.
+  for (const gone of ["남은 개수", "처음 받는 개수", "남은 자리", "pm-left", "pm-dots", "pm-life", "pm-taste"]) assert.ok(!html.includes(gone), `premium 지운 것: ${gone}`);
+  // "결제 없음"은 맨 아래 한 줄 한 번(⑨ 합격선 1). "자동 결제 없음"(평생 카드 약속)은 다른 말이라 빼고 센다.
+  const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
+  assert.equal(count(main.replaceAll("자동 결제 없음", ""), "결제 없음"), 1, "결제 없음 한 번");
+  // 결제 버튼 없음: 버튼은 모두 [오픈하면 알림 받기]뿐.
+  assert.doesNotMatch(html, /결제하기|구매하기|구독하기|지금 시작/, "결제 버튼 없음");
+  // 무료 › 프리미엄(다른 것만): §15-20 한도.
+  const perks = html.slice(html.indexOf('class="pm-perks"'));
   for (const [label, free, premium] of [["톡방 참여", "3개", "30개"], ["크루방 운영", "1개", "5개"], ["동시에 여는 정모", "2개", "7개"], ["진행 중 플랜", "1개", "5개"],
     ["장소 추가 요청", "2개", "5개"], ["대회 접수 알림", "3개", "30개"], ["내가 만든 훈련·루틴 저장", "3개씩", "100개씩"]]) {
-    assert.match(tbody, new RegExp(`<th scope="row">${label}</th><td>${free}</td><td class="pm-tcol">${free}</td><td>${premium}</td>`), label);
+    assert.match(perks, new RegExp(`<b>${label}</b><span><span class="pm-free">${free}</span>.*?<strong>${premium}</strong>`), label);
   }
-  // 전부인 것은 전부(대회 플랜 기능·프리미엄 훈련·헬스·공유 카드·코치 목소리).
-  for (const label of ["코치 목소리", "프리미엄 훈련법", "러너 헬스 프로그램", "공유 카드 디자인"]) assert.match(tbody, new RegExp(`<th scope="row">${label}</th>.*?<td>전부</td>`), label);
-  assert.doesNotMatch(tbody, /무제한|<td>(10|2)개<\/td><\/tr>/, "프리미엄 칸에 옛 상한 10·2, 무제한 없음");
-  // 코랄 채움: 머리줄 1 + 휴대폰 아래 고정 1(같은 행동 반복).
+  for (const label of ["코치 목소리", "프리미엄 훈련법", "러너 헬스 프로그램", "공유 카드 디자인"]) assert.match(perks, new RegExp(`<b>${label}</b>.*?<strong>전부</strong>`), label);
+  assert.doesNotMatch(perks.slice(0, perks.indexOf("</section>")), /무제한|<strong>(10|2)개<\/strong>/, "프리미엄 칸에 옛 상한 10·2, 무제한 없음");
+  // 코랄 채움: 1년 카드 1(PC) + 휴대폰 큰 버튼 1(처음 고른 1년, 같은 행동 — 폭마다 하나만 보임).
   assert.equal(primaries(html), 2);
+  // 질문은 다 접힌 채.
+  assert.equal(count(html, '<details class="ui-acc" open'), 0, "질문 다 접힘");
   for (const word of FORBIDDEN) assert.ok(!html.includes(word), `premium: ${word}`);
   // D-day 글은 어디에도 없다. 빌드가 붙이는 파일 이름(/assets/hooks-D-4s122M.js 같은 내용 해시)은 글이 아니라서 그 주소만 빼고 본다.
   assert.doesNotMatch(html.replace(/\/assets\/[\w.-]+\.(?:js|css|woff2|webp|png|svg)/g, "/assets/…"), /D-\d/);

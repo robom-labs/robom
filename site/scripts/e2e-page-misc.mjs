@@ -229,7 +229,7 @@ try {
     await context.close();
   }
 
-  // ── 프리미엄: 알림 받기 미리 보기(브라우저에만 기억), 휴대폰 아래 고정 ──
+  // ── 프리미엄: 값 3장(한 달 → 1년 → 평생 · 휴대폰은 골라 보기) · 알림 받기 미리 보기(브라우저에만 기억) ──
   for (const [width, height] of [[1440, 1000], [390, 844]]) {
     const context = await browser.newContext({ viewport: { width, height }, reducedMotion: "reduce" });
     await stubWeather(context); // 윗줄 날씨 칩: 기상청 예보 파일(s4-weather 합친 뒤 없으면 404 콘솔 오류)
@@ -237,6 +237,11 @@ try {
     page.on("console", (message) => { if (message.type() === "error") errors.push(`premium ${width}: ${message.text()}`); });
     await open(page, "/premium/");
     assert.equal(await visiblePrimaries(page), 1, `프리미엄 ${width}: 보이는 코랄 하나`);
+    // 값 3장: 왼쪽 → 오른쪽 한 달 → 1년 → 평생, 셋 다 첫 화면 안(스크롤 없이).
+    const cards = await page.locator(".pm-plan").evaluateAll((nodes) => nodes.map((node) => { const box = node.getBoundingClientRect(); return { id: node.getAttribute("data-plan"), x: box.x, bottom: box.bottom }; }));
+    assert.deepEqual(cards.map((card) => card.id), ["monthly", "yearly", "lifetime"], `프리미엄 ${width}: 카드 순서`);
+    assert.ok(cards[0].x < cards[1].x && cards[1].x < cards[2].x, `프리미엄 ${width}: 왼 → 오`);
+    for (const card of cards) assert.ok(card.bottom <= height, `프리미엄 ${width}: ${card.id} 카드 첫 화면 안(${card.bottom})`);
     const toggle = page.locator(".pm-notify:visible").first();
     assert.equal(await toggle.getAttribute("aria-pressed"), "false");
     await page.waitForLoadState("networkidle"); // 화면 코드가 다 붙은 뒤에 누른다(바쁜 기계에서 붙기 전에 눌러 아무 일도 없던 것)
@@ -246,12 +251,14 @@ try {
     await open(page, "/premium/");
     await page.waitForFunction(() => document.querySelector(".pm-notify:not([hidden])")?.getAttribute("aria-pressed") === "true");
     if (width < 768) {
-      const dock = await page.locator(".pm-dock").boundingBox();
-      assert.ok(dock && dock.y + dock.height <= height, "휴대폰 아래 고정 버튼이 화면 안");
+      // 휴대폰: 처음엔 1년이 아래 크게 → 평생을 누르면 평생이 크게, 큰 버튼은 금.
+      assert.equal(await page.locator(".pm-detail").getAttribute("data-plan"), "yearly", "휴대폰 처음 고른 것 1년");
+      await page.waitForLoadState("networkidle");
+      await page.locator('.pm-plan[data-plan="lifetime"] .pm-plan-pick').click();
+      await page.waitForFunction(() => document.querySelector(".pm-detail")?.getAttribute("data-plan") === "lifetime", null, { timeout: 5000 });
+      assert.equal(await page.locator(".pm-go .pm-notify--gold:visible").count(), 1, "평생 → 금 버튼");
+      assert.equal(await page.locator('.pm-plan[data-plan="lifetime"] .pm-plan-pick').getAttribute("aria-pressed"), "true");
     }
-    // 값 한 줄은 첫 화면 안.
-    const line = await page.locator(".pm-line").boundingBox();
-    assert.ok(line && line.y < (width < 768 ? 900 : 900), `값 한 줄 위치 ${line?.y}`);
     assert.equal(await noOverflow(page), true, `프리미엄 ${width} 가로 스크롤`);
     await axe(page, `프리미엄 ${width}`);
     await context.close();

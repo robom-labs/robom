@@ -2,11 +2,12 @@
 // 처음 온 사람이 3초 안에 "오늘 뛰어도 되는지 알려 주는 곳 → 버튼 하나"를 알게: 앱 틀(손님도 같은 메뉴) 안에
 // ① 오늘 점수 카드 + [오늘 뛰어도 될까? 보기](코랄은 이것 하나) ② 큰 타일 4개(오늘·대회·러닝 코스·훈련)
 // ③ 곧 접수하는 대회 3개 ④ "홈 화면에 두기" 한 줄. 로그인은 오른쪽 위 작은 글자 버튼. 결정 2: 앱 받기(Play·QR)는 내렸다.
-// 그 아래 "대회·러닝 코스 바로 보기"는 검색 로봇이 대회·코스 쪽을 찾는 길(§46, 첫 HTML 에 진짜 링크).
+// 맨 아래 "지역·달별 대회 모아 보기"는 검색 로봇이 대회·코스 쪽을 찾는 길(§46, 첫 HTML 에 진짜 링크) — 사람 눈엔 접어 둠(v2 11a 1차 · 시안 Home).
 // 로그인했던 브라우저는 /today/ 로 바로 간다(SignedInRedirect).
 import type { Metadata } from "next";
 import { SignedInRedirect } from "@/components/auth/SessionHint";
-import { IconChevronRight, IconPlaces, IconRaces, IconToday, IconTrain } from "@/components/icons";
+import { SESSION_STORAGE_KEY } from "@/lib/auth/config";
+import { IconChevronDown, IconChevronRight, IconPlaces, IconRaces, IconToday, IconTrain } from "@/components/icons";
 import { AddToHome } from "@/components/landing/AddToHome";
 import { HeroScore } from "@/components/landing/HeroScore";
 import "@/components/landing/landing.css";
@@ -34,15 +35,18 @@ const TILES = [
   { href: "/plan/", label: "훈련", line: "목표만 고르면 플랜", icon: <IconTrain size={28} /> },
 ] as const;
 
+/** 로그인했던 브라우저 → /today/. 몸 안 인라인 스크립트(SignedInRedirect)는 머리의 스타일 링크가 다 받아질 때까지 기다려(느린 망·웹킷에서 회원이 첫 화면을 잠깐 봄),
+ *  같은 일을 async 스크립트로 한 번 더 둔다 — async 는 스타일을 기다리지 않는다. 세션 값은 읽지 않고 "있나"만 본다. */
+const GO_TODAY = `data:text/javascript,${encodeURIComponent(`try{if(localStorage.getItem(${JSON.stringify(SESSION_STORAGE_KEY)}))location.replace("/today/")}catch(e){}`)}`;
+
 export default function Home() {
   return (
     <AppShell mainClassName="ld">
+      {/* 회원 넘김을 스타일보다 먼저: async 스크립트는 React 가 머리로 올리고, 스타일을 기다리지 않고 바로 돈다(아래 몸 안 넘김은 그대로 — 둘째 그물). */}
+      <script async src={GO_TODAY} />
       <SignedInRedirect to="/today/" />
       <header className="ld-head">
-        <div>
-          <h1>달리기 전에 여는 로봄</h1>
-          <p>오늘 뛰기 좋은 때·옷차림·훈련, 대회와 러닝 코스까지 가입 없이</p>
-        </div>
+        <h1>달리기 전에 여는 로봄</h1>
         <Button variant="text" size="sm" href="/login/" className="ld-login">로그인</Button>
       </header>
 
@@ -68,8 +72,8 @@ export default function Home() {
         </aside>
       </div>
 
-      <section className="ld-guide" aria-labelledby="ld-guide-title">
-        <h2 id="ld-guide-title">대회·러닝 코스 바로 보기</h2>
+      <details className="ld-guide">
+        <summary><h2 id="ld-guide-title">지역·달별 대회 모아 보기</h2><IconChevronDown size={18} /></summary>
         <ul className="ld-glinks">
           <li><A href="/races/">전국 대회 달력 <IconChevronRight size={16} /></A></li>
           <li><A href="/races/weekend/">이번 주말 대회 <IconChevronRight size={16} /></A></li>
@@ -83,7 +87,7 @@ export default function Home() {
           {RACE_MONTHS.filter((month) => month.key >= RACES_TODAY.slice(0, 7)).slice(0, 4).map((month) => <A key={month.key} className="ld-chip" href={`/races/month/${month.key}/`}>{Number(month.key.slice(5))}월 대회</A>)}
           {SIDO.slice(0, 6).map((sido) => <A key={sido.slug} className="ld-chip" href={`/places/${sido.slug}/`}>{sido.name} 러닝 코스</A>)}
         </nav>
-      </section>
+      </details>
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdSafe(homeStructuredData(DESCRIPTION)) }} />
     </AppShell>
