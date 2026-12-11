@@ -1,7 +1,7 @@
 "use client";
 // 회원 화면 문지기(R5 §4-7). AppShell 이 미리 보기 화면을 이걸로 감싼다. 여기는 "누구에게 무엇을"만 고르고,
-// 화면 조각은 gate/ 폴더에 화면별로 둔다(v2 틀 1차): LoginFirst(손님 로그인 안내) · member-today(오늘 회원 칸) ·
-// MemberPlan(내 플랜) · MemberEmpty(내 정보·모임·기록 빈 화면).
+// 화면 조각은 같은 폴더 Gate*·gate-* 파일에 화면별로 둔다(v2 틀 1차, 하위 폴더 없이 — 열쇠 검사가 이 폴더 파일을 다 읽는다):
+// GateLoginFirst(손님 로그인 안내) · gate-member-today(오늘 회원 칸) · GateMemberPlan(내 플랜) · GateMemberEmpty(내 정보·모임·기록 빈 화면).
 // - 쪽마다 손님·회원 규칙은 page-rules.ts 표 하나(대개편 0-B): 오늘·훈련·도구·사전·모임은 손님도 그대로, 기록·내 정보·설정은 로그인 안내.
 //   손님이 저장하려 하면 그때 로그인 시트(LoginSheet · useRequireLogin). 확인 중(로그인 표시 있음)이면 예시 대신 뼈대.
 // - 로그인 준비 중(시험 빌드): 지금 미리 보기 그대로(children).
@@ -17,9 +17,9 @@ import { useMemberView } from "./member";
 import { useAuthAvailable } from "./hooks";
 import { ruleOf } from "./page-rules";
 import { MemberTodaySlotsContext } from "./member-today-slots";
-import { LoginFirst } from "./gate/LoginFirst";
-import { MemberEmpty } from "./gate/MemberEmpty";
-import { memberTodaySlots } from "./gate/member-today";
+import { LoginFirst } from "./GateLoginFirst";
+import { MemberEmpty } from "./GateMemberEmpty";
+import { memberTodaySlots } from "./gate-member-today";
 
 const noSubscribe = () => () => {};
 // 모임 실시간 자료는 그 화면의 회원에게만 — 늦게 받아 모든 쪽에 모임 코드·장소 목록이 실리지 않게(대개편 0-B).

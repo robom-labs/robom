@@ -78,3 +78,19 @@ export function recentWeeks(runs: readonly RunLite[], today: string, n = 12): We
   });
   return cells;
 }
+
+/** 움직인 기록 하나(달리기 · 걷기 · 근력, 거리가 없어도 시간이 있으면). */
+export type ActiveDay = { date: string; km: number; sec: number };
+
+/**
+ * ⑱-2 이어 가기: 한 주에 한 번이면 이어져요. 달리기뿐 아니라 걷기 · 근력(0km라도 시간이 있으면) · [오늘은 쉬기]를 누른 날도 한 것으로 쳐요.
+ * 옛 streak(달린 주만)은 그대로 두고 새 함수로 더해요.
+ */
+export function activeStreak(records: readonly ActiveDay[], restDays: readonly string[], today: string): Streak {
+  const days: RunLite[] = [];
+  records.forEach((item, index) => {
+    if (item.km > 0 || item.sec > 0) days.push({ id: `a${index}`, date: item.date, km: 1, sec: item.sec });
+  });
+  restDays.forEach((date, index) => days.push({ id: `r${index}`, date, km: 1, sec: 0 }));
+  return streak(days, today);
+}

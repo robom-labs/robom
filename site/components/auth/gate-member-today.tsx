@@ -4,7 +4,7 @@
 import { Card, Chip } from "@/components/ui";
 import { WEEKDAYS } from "@/data/welcome-plan";
 import type { MemberToday as MemberData } from "@/lib/auth";
-import { kstIso, sessionsOf } from "./member-sessions";
+import { kstIso, sessionsOf } from "./gate-member-sessions";
 
 export function memberTodaySlots(data: MemberData) {
   const sessions = sessionsOf(data);

@@ -6,7 +6,7 @@ import { Card, PageHeader } from "@/components/ui";
 import type { MadePlan } from "@/data/plan-maker";
 import { PLAN_ENGINE_VERSION, WEEKDAYS } from "@/data/welcome-plan";
 import { getAuthBackend, saveFirstPlan, type MemberToday as MemberData } from "@/lib/auth";
-import { kstIso, sessionsOf } from "./member-sessions";
+import { kstIso, sessionsOf } from "./gate-member-sessions";
 
 /** 플랜 시작하기(§57): 고른 플랜을 저장하고 이 화면(/plan/)을 다시 연다. 오늘로 보내지 않는다. */
 async function saveStartPlan(plan: MadePlan, choice: StartChoice) {
