@@ -10,9 +10,9 @@ const ds = await read("styles/ds.css");
 const shell = await read("styles/shell.css");
 const lyCss = ds.slice(ds.indexOf("/* ── 배치 틀 Panes"));
 
-test("폭 기준 768 · 1024 · 1440 이 부품과 CSS 에서 같다", () => {
-  assert.match(panes, /PANES_BP = \{ tablet: 768, landscape: 1024, pc: 1440 \}/);
-  for (const query of ["(max-width: 1023px)", "(max-width: 767px)", "(min-width: 768px) and (max-width: 1023px)", "(min-width: 1024px)", "(min-width: 1024px) and (max-width: 1439px)", "(min-width: 1440px)"]) {
+test("폭 기준 768 · 1024 · 1440 · 1680 이 부품과 CSS 에서 같다", () => {
+  assert.match(panes, /PANES_BP = \{ tablet: 768, landscape: 1024, pc: 1440, wide: 1680 \}/);
+  for (const query of ["(max-width: 1023px)", "(max-width: 767px)", "(min-width: 768px) and (max-width: 1023px)", "(min-width: 1024px)", "(min-width: 1024px) and (max-width: 1679px)", "(min-width: 1440px)", "(min-width: 1680px)", "(min-width: 1440px) and (max-width: 1679px)"]) {
     assert.ok(lyCss.includes(`@media ${query}`), `배치 CSS 에 ${query}`);
   }
 });
@@ -47,4 +47,10 @@ test("토스트는 아래 고정 막대(--dock-h) · 하단바 · 안전 영역 
 test("창 닫기(✕) 누르는 곳 44px 이상", async () => {
   const ui = await read("styles/ui.css");
   assert.match(ui, /\.ui-modal-close \{[^}]*width: var\(--tap\); height: var\(--tap\)/);
+});
+
+test("플랜 옵션: 1440–1679 에서 아이콘 줄 + 3단, 다른 화면은 13줄 + 곁칸 서랍", () => {
+  assert.match(panes, /compactRailFrom1440 && "ly--rail1440"/);
+  assert.ok(shell.includes("@media (min-width: 1440px) and (max-width: 1679px) {\n  html:has(.ly--rail1440) .sh-main { margin-left: var(--rail-w); }"));
+  assert.match(lyCss, /:root:has\(\.ly--rail1440\.ly--aside\) \{ --frame-right:/);
 });

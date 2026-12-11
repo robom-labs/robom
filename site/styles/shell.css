@@ -291,6 +291,39 @@
   html[data-robom-app] .sh-tabs { display: none; }
   html[data-robom-app] .sh-main { padding-bottom: env(safe-area-inset-bottom, 0px); }
 }
-/* ⑱-15 PC 3단: 곁칸이 있는 배치(.ly--aside)는 .sh-page 의 1,120 제한을 풀어 본문(가운데 최대 1,080) 바깥에 곁칸을 붙인다.
-   본문 폭 = 1440: 816 · 1680: 1,056 · 1920: 1,080(곁칸 304 · 사이 24 · 양옆 24). */
-@media (min-width: 1440px) { .sh-page:has(.ly--aside) { max-width: none; padding-left: var(--sp-5); padding-right: var(--sp-5); } }
+/* ⑱-15 PC 3단(1680~): 곁칸이 있는 배치(.ly--aside)는 .sh-page 의 1,120 제한을 풀어 본문(가운데 최대 1,080) 바깥에 곁칸을 붙인다.
+   본문 폭 = 1680: 1,076 · 1920: 1,080(곁칸 304 · 사이 20 · 양옆 16). 1440–1679 는 곁칸이 서랍이라 본문 1,080. */
+@media (min-width: 1680px) { .sh-page:has(.ly--aside) { max-width: none; padding-left: var(--sp-4); padding-right: var(--sp-4); } }
+/* ⑱-15 플랜 화면 옵션(Panes compactRailFrom1440): 1440–1679 에서도 아이콘 줄 76 → 본문 1,040 + 곁칸 304 · 사이 20 이 들어간다.
+   위 768–1439 아이콘 줄 규칙과 같은 줄을 html:has(.ly--rail1440) 아래에 한 번 더(미디어 쿼리에 선택자를 섞을 수 없어서). */
+@media (min-width: 1440px) and (max-width: 1679px) {
+  html:has(.ly--rail1440) .sh-main { margin-left: var(--rail-w); }
+  html:has(.ly--rail1440) .sh-side { width: var(--rail-w); padding: 14px 8px 12px; }
+  html:has(.ly--rail1440) .sh-brand { justify-content: center; align-items: center; height: 40px; padding: 0; }
+  html:has(.ly--rail1440) .sh-brand small, html:has(.ly--rail1440) .sh-brand .wm-full { display: none; }
+  html:has(.ly--rail1440) .sh-brand .wm-rail { display: block; }
+  html:has(.ly--rail1440) .sh-scroll { margin: 8px -8px 0; padding: 0 8px 6px; }
+  html:has(.ly--rail1440) .sh-cap { display: none; }
+  html:has(.ly--rail1440) .sh-grp { gap: 2px; }
+  html:has(.ly--rail1440) .sh-grp + .sh-grp { margin-top: 6px; padding-top: 6px; }
+  html:has(.ly--rail1440) .sh-it { flex-direction: column; justify-content: center; gap: 3px; height: 58px; padding: 0 2px; border-radius: 16px; font-size: var(--fs-tag); letter-spacing: -.04em; text-align: center; }
+  html:has(.ly--rail1440) .sh-it[aria-current="page"] { font-weight: 800; }
+  html:has(.ly--rail1440) .sh-sfoot { margin: 0 -8px; padding: 8px 8px 0; }
+  html:has(.ly--rail1440) .sh-slinks { flex-direction: column; gap: 2px; }
+  html:has(.ly--rail1440) .sh-slinks > a, html:has(.ly--rail1440) .sh-slinks > button { flex-direction: column; justify-content: center; gap: 2px; min-height: 48px; padding: 0 2px; font-size: var(--fs-tag); letter-spacing: -.04em; }
+  html:has(.ly--rail1440) .sh-who { flex-direction: column; gap: 3px; margin-top: 6px; padding: 6px 0; text-align: center; }
+  html:has(.ly--rail1440) .sh-who-ava { width: 34px; height: 34px; }
+  html:has(.ly--rail1440) .sh-who b { font-size: var(--fs-tag); font-weight: 700; color: var(--sub); }
+  html:has(.ly--rail1440) .sh-who small { display: none; }
+  html:has(.ly--rail1440) .sh-full { display: none; }
+  html:has(.ly--rail1440) .sh-rail { display: flex; width: 100%; }
+  html:has(.ly--rail1440) .sh-it:has(.sh-lb-s) .sh-lb { display: none; }
+  html:has(.ly--rail1440) .sh-it .sh-lb-s { display: inline; }
+  html:has(.ly--rail1440) .sh-me-pop { inset: auto auto var(--sp-3) calc(var(--rail-w) + var(--sp-2)); width: auto; min-width: calc(var(--rail-w) * 2.4); }
+  html:has(.ly--rail1440) .sh-page { max-width: none; padding-left: 0; padding-right: 0; }
+}
+@media (min-width: 1440px) and (max-width: 1679px) and (max-height: 920px) {
+  html:has(.ly--rail1440) .sh-slinks { display: none; }
+  html:has(.ly--rail1440) .sh-it { height: 52px; }
+}
+

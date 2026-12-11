@@ -3,7 +3,9 @@
 //   폰 <768        1단: 주인공 → 자세히. 서랍 = 하단바 위에 붙은 아래 시트(눌러 펼침). 곁칸 = 단추 → 아래 시트.
 //   태블릿 세로 768–1023  위아래: 주인공 → 자세히. 서랍 = 아래에 붙은 시트. 곁칸 = 단추 → 아래 시트.
 //   태블릿 가로 1024–1439 2단 60 : 40: 왼쪽 주인공 + 서랍, 오른쪽 자세히. 곁칸 = 단추 → 오른쪽에서 밀려 나오는 서랍.
-//   PC 1440~       3단: (왼쪽 메뉴) + 본문(가운데 1,080px까지: 주인공 → 자세히 → 서랍) + 곁칸(늘 보임, 단추 없음).
+//   PC 1440–1679   메뉴 13줄 + 본문 1,080(60 : 40). 곁칸 304 = 단추 → 오른쪽 서랍.
+//   PC 1680~       3단: 메뉴 13줄 + 본문(가운데 1,080까지: 주인공 → 자세히 → 서랍) + 사이 20 + 곁칸 304(늘 보임, 단추 없음).
+//   compactRailFrom1440(플랜 화면만): 1440–1679 에서도 3단 — 메뉴는 아이콘 줄 76 · 본문 1,040 · 곁칸 304.
 // 곁칸은 한 번만 그린다(폭마다 두 벌 그리지 않음) — CSS 가 자리를 옮긴다. 열린 동안 뒤로 = 닫기(lib/back-close).
 //
 //   <Panes
@@ -11,6 +13,7 @@
 //     detail={<DayOrder />}                                 ② 자세히
 //     tray={{ title: "넣을 훈련", body: <Drawer /> }}        ③ 서랍
 //     aside={{ title: "내 폰 미리보기", icon: <IconPhone />, body: <PhonePreview /> }}  ④ 곁칸
+//     compactRailFrom1440                                   (플랜 화면만)
 //   />
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useBackClose } from "@/lib/back-close";
@@ -21,7 +24,7 @@ import { IconButton } from "./IconButton";
 export type PaneSlot = { title: string; icon?: ReactNode; body: ReactNode };
 
 /** 폭 기준(⑱-15 ㄷ). 미디어 쿼리에는 변수를 못 써서 값으로 적는다 — styles/ds.css 의 .ly 규칙과 같은 값. */
-export const PANES_BP = { tablet: 768, landscape: 1024, pc: 1440 } as const;
+export const PANES_BP = { tablet: 768, landscape: 1024, pc: 1440, wide: 1680 } as const;
 
 function subscribe(query: string) {
   return (onChange: () => void) => {
@@ -37,16 +40,18 @@ export function useMedia(query: string) {
   return useSyncExternalStore(sub, () => window.matchMedia(query).matches, () => false);
 }
 
-export function Panes({ main, detail, tray, aside, className }: {
+export function Panes({ main, detail, tray, aside, compactRailFrom1440 = false, className }: {
   main: ReactNode;
   detail?: ReactNode;
   tray?: PaneSlot;
   aside?: PaneSlot;
+  /** 1440–1679 에서 왼쪽 메뉴를 아이콘 줄로 접고 3단(곁칸 늘 보임). 플랜 화면만. */
+  compactRailFrom1440?: boolean;
   className?: string;
 }) {
   const id = useId();
   const trayWide = useMedia(`(min-width: ${PANES_BP.landscape}px)`);
-  const asideWide = useMedia(`(min-width: ${PANES_BP.pc}px)`);
+  const asideWide = useMedia(`(min-width: ${compactRailFrom1440 ? PANES_BP.pc : PANES_BP.wide}px)`);
   const [trayOpen, setTrayOpen] = useState(false);
   const [asideOpen, setAsideOpen] = useState(false);
   const openBtn = useRef<HTMLButtonElement>(null);
@@ -70,7 +75,7 @@ export function Panes({ main, detail, tray, aside, className }: {
     return () => { window.removeEventListener("keydown", onKey); button?.focus({ preventScroll: true }); };
   }, [showAside]);
 
-  const classes = ["ly", detail && "ly--detail", tray && "ly--tray", aside && "ly--aside", className].filter(Boolean).join(" ");
+  const classes = ["ly", detail && "ly--detail", tray && "ly--tray", aside && "ly--aside", compactRailFrom1440 && "ly--rail1440", className].filter(Boolean).join(" ");
 
   return (
     <div className={classes}>
