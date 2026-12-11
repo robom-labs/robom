@@ -38,7 +38,7 @@ export const SCRIPT_ROUTES = {
   "e2e-page-map.mjs": /^\/($|places\/)/,
   "e2e-page-me-settings.mjs": /^\/(me|settings)\//,
   "e2e-page-meet.mjs": /^\/meet\//,
-  "e2e-page-misc.mjs": /^\/($|help\/|places\/$|premium\/|today\/|404)/,
+  "e2e-page-misc.mjs": /^\/($|help\/|places\/$|premium\/|start\/|today\/|404)/,
   "e2e-page-nickname.mjs": /^\/(welcome|settings)\//,
   "e2e-page-plan.mjs": /^\/plan\//,
   "e2e-page-seo.mjs": /^\/(guide|places|races|tools)\//,
