@@ -1,5 +1,5 @@
 // 쪽이 있는 도구(/tools/ 탭 칸 · 사이트맵 · 프리렌더가 같이 읽음 — scripts/site-routes.mjs 가 아래 "slug" 줄을 읽는다).
-// ⑥-4 주소와 다른 이름으로 먼저 열린 쪽(옛 #128)은 그 쪽으로 이어 둔다(TOOL_PAGE_ALIAS).
+// 주소는 ⑥-4 표 그대로(/tools/<slug>/). 옛 #128 주소(/tools/training-pace/ · /tools/track/ · /tools/calories/)는 새 주소를 canonical 로 둔다(MOVED_TOOL_PAGES).
 import { toolHref } from "@/lib/tools-engine/registry";
 
 export const OPEN_TOOL_SLUGS: readonly string[] = [
@@ -8,8 +8,8 @@ export const OPEN_TOOL_SLUGS: readonly string[] = [
   "shoes", "cutoff", "taper", "sweat", "water", "cheer", "go-out", "vo2max", "load", "carb-load", "gap", "reverse-goal", "trail",
 ];
 
-/** ⑥-4 주소 → 이미 있는 쪽. */
-export const TOOL_PAGE_ALIAS: Readonly<Record<string, string>> = { vdot: "/tools/training-pace/", calorie: "/tools/calories/", convert: "/tools/track/" };
+/** 옛 주소 → ⑥-4 새 주소(옛 쪽은 canonical 새 주소 · noindex · 사이트맵에서 뺌). */
+export const MOVED_TOOL_PAGES: Readonly<Record<string, string>> = { "/tools/training-pace/": "/tools/vdot/", "/tools/track/": "/tools/convert/", "/tools/calories/": "/tools/calorie/" };
 
 export const isOpenTool = (slug: string) => OPEN_TOOL_SLUGS.includes(slug);
-export const openToolHref = (slug: string) => TOOL_PAGE_ALIAS[slug] ?? toolHref(slug);
+export const openToolHref = (slug: string) => toolHref(slug);

@@ -49,7 +49,9 @@ test("열린 쪽: 등록부 ready 안에서만 · 쪽 파일이 있음 · 옛 �
     const href = P.openToolHref(slug);
     assert.ok(existsSync(new URL(`../app${href}page.tsx`, import.meta.url)), `${href} 쪽 파일`);
   }
-  assert.equal(P.openToolHref("vdot"), "/tools/training-pace/");
+  assert.equal(P.openToolHref("vdot"), "/tools/vdot/");
+  assert.equal(P.openToolHref("convert"), "/tools/convert/");
+  assert.equal(P.openToolHref("calorie"), "/tools/calorie/");
   // 다 열림: ready 도구는 모두 쪽이 있음(43칸 가운데 닫힌 3개만 빠짐)
   assert.deepEqual(T.TOOLS.filter((tool) => tool.ready && !P.isOpenTool(tool.slug)).map((tool) => tool.slug), []);
   const tiles = T.TOOL_TIERS.reduce((sum, tier) => sum + T.toolsOfTier(tier).filter((tool) => P.isOpenTool(tool.slug)).length, 0);
@@ -248,4 +250,23 @@ test("값 기억 · 주소: 기본 < 기기 < 주소 · 몸 값은 주소로 안
 test("오류 한 줄 시험 수", () => {
   assert.ok(errorChecks >= 37, `오류 한 줄 ${errorChecks}`);
   console.log(`오류 한 줄 시험 ${errorChecks}개`);
+});
+
+test("⑥-4 주소가 정식: 옛 #128 주소는 canonical 새 주소 · noindex · 사이트맵에 없음", async () => {
+  const { readFileSync } = await import("node:fs");
+  const R = await import("../scripts/site-routes.mjs");
+  const moved = { "/tools/training-pace/": "/tools/vdot/", "/tools/track/": "/tools/convert/", "/tools/calories/": "/tools/calorie/" };
+  assert.deepEqual(P.MOVED_TOOL_PAGES, moved);
+  assert.deepEqual(R.movedToolRoutes, Object.keys(moved));
+  for (const [from, to] of Object.entries(moved)) {
+    assert.ok(R.sitemapRoutes.includes(to) && R.prerenderRoutes.includes(to), `${to} 사이트맵 · 굽기`);
+    assert.ok(!R.sitemapRoutes.includes(from) && R.prerenderRoutes.includes(from), `${from} 사이트맵에 없음 · 굽기`);
+    const oldPage = readFileSync(new URL(`../app${from}page.tsx`, import.meta.url), "utf8");
+    assert.match(oldPage, /movedToolMeta\(/, `${from} canonical 새 주소 · noindex`);
+    const newPage = readFileSync(new URL(`../app${to}page.tsx`, import.meta.url), "utf8");
+    assert.match(newPage, /= toolMeta\(/, `${to} 정식 쪽`);
+  }
+  const tools = readFileSync(new URL("../components/tools/tools.ts", import.meta.url), "utf8");
+  for (const from of Object.keys(moved)) assert.ok(!tools.includes(`href: "${from}"`), `${from} 목록에 없음`);
+  assert.equal(new Set(R.prerenderRoutes).size, R.prerenderRoutes.length, "굽는 주소 겹침 없음");
 });

@@ -9,7 +9,7 @@ import { readFile } from "node:fs/promises";
 import { chromium, webkit } from "playwright";
 import { startStaticServer } from "./serve-static.mjs";
 import { pinPreviewDay } from "./e2e-preview-day.mjs";
-import { engineToolRoutes } from "./site-routes.mjs";
+import { engineToolRoutes, movedToolRoutes } from "./site-routes.mjs";
 
 const isWebkit = process.env.BROWSER === "webkit";
 const engine = isWebkit ? webkit : chromium;
@@ -104,6 +104,32 @@ try {
     await open(fast.page, "/tools/");
     assert.notEqual(await selectedTab(fast.page), "tt-tab-intro", "10K 35:00 기록이면 입문 탭이 아님");
     await fast.context.close();
+  }
+
+  // 2-1) ⑥-4 주소: /tools/vdot/ · /tools/convert/ · /tools/calorie/ 가 정식 쪽, 옛 주소는 canonical 새 주소 · noindex
+  {
+    const { context, page } = await contextFor();
+    const moved = { "/tools/training-pace/": "/tools/vdot/", "/tools/track/": "/tools/convert/", "/tools/calories/": "/tools/calorie/" };
+    assert.deepEqual(movedToolRoutes, Object.keys(moved));
+    for (const [from, to] of Object.entries(moved)) {
+      const fresh = await (await context.request.get(`${baseUrl}${to}`)).text();
+      assert.match(fresh, new RegExp(`<link rel="canonical" href="https://robom.kr${to}"`), `${to} canonical`);
+      assert.doesNotMatch(fresh, /<meta name="robots" content="noindex/, `${to} 검색에 보임`);
+      const old = await context.request.get(`${baseUrl}${from}`);
+      assert.equal(old.status(), 200, `${from} 열림`);
+      const body = await old.text();
+      assert.match(body, new RegExp(`<link rel="canonical" href="https://robom.kr${to}"`), `${from} → ${to} canonical`);
+      assert.match(body, /<meta name="robots" content="noindex, follow"/, `${from} noindex`);
+      await page.goto(`${baseUrl}${from}?d=10k&t=50:00`, { waitUntil: "domcontentloaded" });
+      assert.equal(await page.locator("h1").count(), 1, `${from} 제목`);
+      const link = page.locator(`main a[href="${to}"]`);
+      await page.waitForFunction((href) => { const el = document.querySelector(`main a[href="${href}"]`); return Boolean(el) && Object.keys(el).some((key) => key.startsWith("__react")); }, to);
+      await Promise.all([page.waitForURL(`**${to}?d=10k&t=50:00`), link.click()]);
+      assert.ok(page.url().endsWith(`${to}?d=10k&t=50:00`), `${from} → ${to} ?값 그대로`);
+    }
+    await open(page, "/tools/");
+    for (const to of Object.values(moved)) assert.ok(await page.locator(`.tt-tile[href="${to}"]`).count(), `칸이 ${to} 로`);
+    await context.close();
   }
 
   // 3) 새 도구 쪽마다
