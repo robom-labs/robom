@@ -356,15 +356,40 @@ try {
     assert.equal(await page.locator(".ez-feel-btn").count(), 3);
     if (width === 390) await axe(page, "start 끝난 뒤 390");
     await page.locator(".ez-done .ds-btn--primary").click();
-    await page.locator(".ez-stamps").waitFor();
-    const ladder = page.locator(".ez-ladder li");
-    assert.equal(await ladder.count(), 8, `${width}: 도장 8칸`);
-    assert.equal(await page.locator(".ez-ladder li[data-got]").count(), 2, `${width}: 첫 걷기 · 첫 걷뛰`);
-    assert.match(await page.locator(".ez-ladder li[data-next]").innerText(), /5분 이어 달리기/);
-    assert.match(await page.locator(".ez-days").innerText(), /달린 날\s*1\s*일/);
+    await page.locator(".pp-ladder").waitFor();
+    const ladder = page.locator(".pp-ladder li");
+    assert.equal(await ladder.count(), 9, `${width}: 여권 도장 9칸`);
+    assert.deepEqual(await page.locator(".pp-ladder li[data-got]").evaluateAll((items) => items.map((item) => item.dataset.stamp)), ["first-walkrun", "first-walk"], `${width}: 첫 걷기 · 첫 걷뛰`);
+    assert.match(await page.locator(".pp-ladder li[data-next]").innerText(), /5분 이어 달리기/);
+    assert.equal(await page.locator('.pp-ladder li[data-stamp="first-5k"]').count(), 1, "first-5k 칸");
+    assert.match(await page.locator(".pp-days").innerText(), /달린 날\s*1\s*일/);
     assert.match(await page.locator(".ez-one").innerText(), /오늘 끝/);
     assert.equal(await page.locator(".ez-start").count(), 0, `${width}: 한 날은 시작 단추 없음`);
     assert.equal(await noOverflow(page), true, `${width}: 도장 가로 스크롤`);
+    // 완주 날(5K 첫 완주 끝 회차): 남은 거리 큰 숫자 하나 · 편하게 · 페이스 숫자 없음 → 여기까지 3km → this-far 도장.
+    if (width === 390) {
+      await page.evaluate(() => {
+        const log = Array.from({ length: 15 }, (_, index) => ({ day: `2026-10-${String(index + 1).padStart(2, "0")}`, kind: "done", runMin: 20 }));
+        localStorage.setItem("robom:easy:v1", JSON.stringify({ pick: "run30", startedDay: "2026-10-01", log }));
+        localStorage.removeItem("robom:passport:v1");
+      });
+      await page.reload();
+      await page.locator(".pp-finish").waitFor();
+      assert.match(await page.locator(".pp-finish").innerText(), /5K 완주 날[\s\S]*5\.0[\s\S]*km[\s\S]*편하게/);
+      assert.doesNotMatch(await page.locator(".ez-one").innerText(), /\/km|페이스|\d+:\d{2}/, "페이스 숫자 없음");
+      await page.locator(".ez-start").click();
+      await page.locator(".ez-run").waitFor();
+      await page.evaluate(() => { const now = Date.now; Date.now = () => now() + 25 * 60_000; });
+      await page.locator(".ez-run-btns button", { hasText: "여기까지" }).click();
+      await page.locator(".ez-km").waitFor();
+      for (let step = 0; step < 4; step += 1) await page.locator(".ez-km-btn").first().click();
+      assert.match(await page.locator(".ez-done-title").innerText(), /여기까지 3km/);
+      await page.locator(".ez-done .ds-btn--primary").click();
+      await page.locator(".pp-far").waitFor();
+      assert.match(await page.locator(".pp-far").innerText(), /여기까지 3km/);
+      assert.equal(await page.locator('.pp-ladder li[data-stamp="first-3k"][data-got]').count(), 1, "첫 3km");
+      assert.equal(await page.locator('.pp-ladder li[data-stamp="first-5k"][data-got]').count(), 0, "5K 는 아직");
+    }
     await context.close();
   }
 

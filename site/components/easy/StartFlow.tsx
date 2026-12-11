@@ -1,5 +1,5 @@
 "use client";
-// 초보 길 한 화면(판 Easy ①②③ · MASTER_PLAN_V2 ⑱-2 · ⑱-9): 수준 고르기 그림 → 쉬운 화면 "오늘 이거 하나" → 따라 하기 타이머 → 끝난 뒤 느낌 한 번 → 시간 도장.
+// 초보 길 한 화면(판 Easy ①②③ · MASTER_PLAN_V2 ⑱-2 · ⑱-9): 수준 고르기 그림 → 쉬운 화면 "오늘 이거 하나" → 따라 하기 타이머 → 끝난 뒤 느낌 한 번 → 러닝 여권 도장(components/passport).
 // 단계는 주소를 바꾸지 않고 이 화면 안에서 바뀐다(정적 배포). 첫 화면 그림 버튼은 /start/?from=walk|walkrun|run30 으로 들어온다.
 // 기록은 기기에만(first-steps.ts). 회원 계정으로 옮기기는 기록 방(⑱-7)의 수기 기록 창구가 들어오면 같은 자료로.
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -10,8 +10,12 @@ import { A } from "@/components/ui";
 import { Button, Celebrate, claimBigCelebration } from "@/components/ui/ds";
 import { newClock, pauseClock, clockSec, resumeClock, runPhases, startClock, timerAt, type Clock } from "@/lib/train-timer";
 import { paceOf, paceSetFor10k } from "@/lib/plan-engine/paces";
+import { FinishDay } from "@/components/passport/FinishDay";
+import { RunningPassport } from "@/components/passport/RunningPassport";
+import { giveStamp, stampsFromRun } from "@/components/passport/stamps";
+import { finishResult } from "@/lib/fit/finish";
 import { Face } from "./Faces";
-import { BREATH, EASY_EVENT, FEELS, PICKS, PROGRAMS, STAMPS, dayOf, daysOf, pickOf, progressOf, readEasy, runMinDone, stampsOf, writeEasy, type EasyState, type Feel, type Session, type StartPick } from "./first-steps";
+import { BREATH, EASY_EVENT, FEELS, PICKS, PROGRAMS, dayOf, daysOf, pickOf, progressOf, readEasy, runMinDone, writeEasy, type EasyState, type Feel, type Session, type StartPick } from "./first-steps";
 import "./easy.css";
 
 // 초보 길 페이스는 숫자를 보여 주지 않는다(숨 기준). 타이머 길이는 분으로 정해져 페이스와 상관없다.
@@ -82,35 +86,6 @@ function Pick({ initial, onDone }: { initial: StartPick; onDone: (pick: StartPic
   );
 }
 
-// ── ③ 시간 도장 사다리 ──
-export function TimeStamps({ state }: { state: EasyState }) {
-  const got = stampsOf(state.log);
-  const nextId = STAMPS.find((stamp) => !got[stamp.id])?.id;
-  const count = STAMPS.filter((stamp) => got[stamp.id]).length;
-  return (
-    <section className="ez-card ez-stamps" aria-labelledby="ez-stamps-title">
-      <div className="ez-days">
-        <p><span>달린 날</span><b className="num">{daysOf(state.log)}</b><span>일</span></p>
-      </div>
-      <h2 id="ez-stamps-title" className="ez-h2">시간 도장 <b className="num">{count}</b><span>/ {STAMPS.length}</span></h2>
-      <ol className="ez-ladder">
-        {[...STAMPS].reverse().map((stamp) => {
-          const day = got[stamp.id];
-          const next = stamp.id === nextId;
-          return (
-            <li key={stamp.id} data-got={day ? "" : undefined} data-next={next || undefined}>
-              <span className="ez-medal" aria-hidden="true"><span>{stamp.badge}</span></span>
-              <span className="ez-ladder-name">{stamp.name}</span>
-              {day ? <span className="ez-ladder-day num">{Number(day.slice(5, 7))}/{Number(day.slice(8))}</span> : next ? <span className="ez-next">다음</span> : null}
-              {next && <span className="ez-ladder-me" aria-hidden="true"><RobomMascot height={32} /></span>}
-            </li>
-          );
-        })}
-      </ol>
-    </section>
-  );
-}
-
 // ── 따라 하기 타이머(웹에서 바로) ──
 function Run({ session, onEnd, onCancel }: { session: Session; onEnd: (sec: number) => void; onCancel: () => void }) {
   const phases = useMemo(() => runPhases(session.steps, PACE_OF), [session]);
@@ -146,8 +121,11 @@ function Run({ session, onEnd, onCancel }: { session: Session; onEnd: (sec: numb
 }
 
 // ── ③ 끝난 뒤 느낌 한 번 ──
-function Done({ state, session, sec, onSave, onClose }: { state: EasyState; session: Session; sec: number; onSave: (feel: Feel) => void; onClose: () => void }) {
+function Done({ state, session, sec, onSave, onClose }: { state: EasyState; session: Session; sec: number; onSave: (feel: Feel, km?: number) => void; onClose: () => void }) {
   const [feel, setFeel] = useState<Feel>("good");
+  const goal = session.goalKm;
+  const [km, setKm] = useState(goal ?? 0);
+  const result = goal ? finishResult(goal, km) : null;
   const [burst] = useState(() => claimBigCelebration());
   const today = dayOf(new Date());
   const weekDone = Math.min(2, progressOf(state, today).weekDone + 1);
@@ -156,9 +134,16 @@ function Done({ state, session, sec, onSave, onClose }: { state: EasyState; sess
       <Celebrate run big={burst} />
       <button type="button" className="ez-x" aria-label="닫기" onClick={onClose}><IconClose size={20} /></button>
       <span className="ez-done-art" aria-hidden="true"><RobomMascot height={120} /></span>
-      <h1 id="ez-done-title" className="ez-done-title">{session.name} 끝!</h1>
+      <h1 id="ez-done-title" className="ez-done-title">{result ? (result.finished ? `${result.label}!` : result.label) : `${session.name} 끝!`}</h1>
       <p className="ez-done-week"><WeekDots done={weekDone} />{weekDone >= 2 && <b>다 했어요</b>}</p>
       <p className="ez-done-time"><span>시간</span><b className="num">{mmss(sec)}</b></p>
+      {goal && (
+        <div className="ez-km" role="group" aria-label="간 거리">
+          <button type="button" className="ez-km-btn" aria-label="0.5km 줄이기" onClick={() => setKm((value) => Math.max(0, Math.round((value - 0.5) * 10) / 10))}>−</button>
+          <p className="ez-km-now"><b className="num">{km.toFixed(1)}</b><span>km</span></p>
+          <button type="button" className="ez-km-btn" aria-label="0.5km 늘리기" disabled={km >= goal} onClick={() => setKm((value) => Math.min(goal, Math.round((value + 0.5) * 10) / 10))}>+</button>
+        </div>
+      )}
       <fieldset className="ez-feel">
         <legend className="ez-h2">오늘 어땠어요?</legend>
         <div>
@@ -170,8 +155,8 @@ function Done({ state, session, sec, onSave, onClose }: { state: EasyState; sess
           ))}
         </div>
       </fieldset>
-      <p className="ez-done-next"><span>다음</span><b>{feel === "hard" ? session.name : nextName(state)}</b><i>{feel === "hard" ? "한 번 더" : "계획대로"}</i></p>
-      <Button variant="primary" size="lg" block onClick={() => onSave(feel)}>저장</Button>
+      <p className="ez-done-next"><span>다음</span><b>{feel === "hard" || (result && !result.finished) ? session.name : nextName(state)}</b><i>{result && !result.finished ? "다음 주 다시" : feel === "hard" ? "한 번 더" : "계획대로"}</i></p>
+      <Button variant="primary" size="lg" block onClick={() => onSave(feel, goal ? km : undefined)}>저장</Button>
     </section>
   );
 }
@@ -198,9 +183,13 @@ function Today({ state, onStart, onRepick }: { state: EasyState; onStart: () => 
       </div>
       <div className="ez-one">
         <p className="ez-one-head"><b>{progress.doneToday ? "오늘 끝" : "오늘 이거 하나"}</b><WeekDots done={progress.weekDone} /></p>
-        <TrackArt steps={session.steps} paces={PACES} mode="big" w={420} noPins className="ez-one-art" />
-        <p className="ez-one-name">{session.walk ? "걷기" : session.name.split(" ")[0]} <b className="num">{session.min}</b><span>분</span></p>
-        <ul className="ez-one-parts">{partsOf(session).map((part) => <li key={part.name} data-kind={part.kind}><i aria-hidden="true" />{part.name}</li>)}</ul>
+        {session.goalKm ? <FinishDay goalKm={session.goalKm} className="ez-one-finish" /> : (
+          <>
+            <TrackArt steps={session.steps} paces={PACES} mode="big" w={420} noPins className="ez-one-art" />
+            <p className="ez-one-name">{session.walk ? "걷기" : session.name.split(" ")[0]} <b className="num">{session.min}</b><span>분</span></p>
+            <ul className="ez-one-parts">{partsOf(session).map((part) => <li key={part.name} data-kind={part.kind}><i aria-hidden="true" />{part.name}</li>)}</ul>
+          </>
+        )}
         <ul className="ez-breath" aria-label="숨">
           {BREATH.map((item, index) => (
             <li key={item.id} data-on={index === 0 || undefined}><Face kind={item.id} size={36} /><span>{item.name}</span></li>
@@ -270,8 +259,13 @@ export function StartFlow() {
         session={session}
         sec={at.sec}
         onClose={() => setView({ at: "today" })}
-        onSave={(feel) => {
-          writeEasy({ ...state, later: undefined, log: [...state.log, { day: today, kind: "done", sec: at.sec, runMin: runMinDone(session, at.sec), walk: session.walk || undefined, feel, session: progress?.index, hold: feel === "hard" || undefined }] });
+        onSave={(feel, km) => {
+          const runMin = runMinDone(session, at.sec);
+          const finish = session.goalKm && km != null ? finishResult(session.goalKm, km) : null;
+          const ran = { day: today, walk: session.walk || undefined, runMin, km };
+          for (const id of stampsFromRun(ran)) giveStamp(id, today, ran.km);
+          if (finish) giveStamp(finish.stamp, today, finish.km, session.goalKm);
+          writeEasy({ ...state, later: undefined, log: [...state.log, { kind: "done", sec: at.sec, feel, session: progress?.index, hold: feel === "hard" || (finish ? !finish.finished : false) || undefined, ...ran }] });
           setView({ at: "today" });
         }}
       />
@@ -280,7 +274,7 @@ export function StartFlow() {
   return (
     <div className="ez-grid">
       <Today state={state} onStart={() => setView({ at: "run" })} onRepick={() => setView({ at: "pick" })} />
-      <TimeStamps state={state} />
+      <RunningPassport days={daysOf(state.log)} />
       <p className="ez-more"><A href="/plan/">내 플랜</A><A href="/tools/">러닝 도구</A></p>
     </div>
   );

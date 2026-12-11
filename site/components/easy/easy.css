@@ -75,26 +75,6 @@
 .ez-face-fill { fill: currentColor; fill-opacity: 0.25; }
 .ez-face-drop { fill: currentColor; fill-opacity: 0.35; stroke-width: 1; }
 
-/* ── ③ 시간 도장 사다리 ── */
-.ez-days { display: flex; align-items: center; justify-content: space-between; padding: var(--sp-3); border-radius: var(--rad-md); background: var(--c-sunken); }
-.ez-days p { display: flex; align-items: baseline; gap: var(--sp-1); margin: 0; color: var(--c-text-2); font-size: var(--fs-sub); }
-.ez-days b { font-size: var(--fs-display); line-height: 1; font-weight: var(--fw-heavy); color: var(--c-text); }
-.ez-stamps .ez-h2 { display: flex; align-items: baseline; gap: var(--sp-1); }
-.ez-stamps .ez-h2 b { color: var(--c-accent-strong); }
-.ez-stamps .ez-h2 span { font-size: var(--fs-sub); color: var(--c-text-3); }
-.ez-ladder { position: relative; display: flex; flex-direction: column; gap: var(--sp-1); margin: 0; padding: 0 0 0 var(--sp-1); list-style: none; }
-.ez-ladder::before { content: ""; position: absolute; top: var(--sp-3); bottom: var(--sp-3); left: calc(var(--sp-1) + 21px); width: 4px; border-radius: var(--rad-pill); background: var(--c-line); }
-.ez-ladder li { position: relative; display: flex; align-items: center; gap: var(--sp-3); min-height: var(--tap); padding-right: var(--sp-2); color: var(--c-text-3); }
-.ez-ladder li[data-got] { color: var(--c-text); font-weight: var(--fw-bold); }
-.ez-ladder li[data-next] { color: var(--c-accent-strong); font-weight: var(--fw-bold); }
-.ez-medal { position: relative; flex: none; display: flex; align-items: center; justify-content: center; width: 46px; height: 46px; border-radius: 50%; background: var(--c-sunken); border: 3px solid var(--c-line); color: var(--c-text-3); font-size: var(--fs-tag); font-weight: var(--fw-heavy); }
-.ez-ladder li[data-got] .ez-medal { background: var(--t-race-tint); border-color: var(--gold); color: var(--t-race-ink); }
-.ez-ladder li[data-next] .ez-medal { background: var(--c-accent-tint); border-color: var(--c-accent); color: var(--c-accent-ink); }
-.ez-ladder-name { flex: 1; min-width: 0; font-size: var(--fs-body); word-break: keep-all; }
-.ez-ladder-day { font-size: var(--fs-sub); color: var(--c-text-2); }
-.ez-next { padding: 0 var(--sp-2); border-radius: var(--rad-pill); background: var(--c-accent-tint); color: var(--c-accent-ink); font-size: var(--fs-tag); }
-.ez-ladder-me { position: absolute; right: calc(var(--sp-8) + var(--sp-4)); top: 50%; transform: translateY(-50%); pointer-events: none; }
-
 /* ── 따라 하기 타이머 ── */
 .ez-run { display: flex; flex-direction: column; align-items: center; gap: var(--sp-4); max-width: 560px; margin: 0 auto; padding: var(--sp-5) var(--sp-4); border-radius: var(--r-card); background: var(--c-inverse); color: var(--c-on-inverse); }
 .ez-run-now { display: flex; align-items: baseline; gap: var(--sp-2); margin: 0; font-size: var(--fs-title); font-weight: var(--fw-heavy); color: var(--c-accent); }
@@ -125,4 +105,14 @@
 .ez-done-next i { padding: 0 var(--sp-2); border-radius: var(--rad-pill); background: var(--t-easy-tint); color: var(--t-easy-ink); font-style: normal; font-size: var(--fs-tag); font-weight: var(--fw-bold); white-space: nowrap; }
 
 @media (prefers-reduced-motion: reduce) { .ez-stop-btn { transition: none; } .ez-stop-btn:active { transform: none; } }
-@media (max-width: 359px) { .ez-stop-art { width: 48px; } .ez-stop-tx b { font-size: var(--fs-body); } .ez-ladder-me { display: none; } }
+@media (max-width: 359px) { .ez-stop-art { width: 48px; } .ez-stop-tx b { font-size: var(--fs-body); } }
+
+/* 완주 날: 간 거리 고르기(0.5km씩) */
+.ez-one-finish { width: 100%; }
+.ez-km { display: grid; grid-template-columns: var(--tap) 1fr var(--tap); align-items: center; gap: var(--sp-2); width: 100%; padding: var(--sp-2); border-radius: var(--rad-md); background: var(--c-surface); border: 1px solid var(--c-line); }
+.ez-km-btn { width: var(--tap); height: var(--tap); border: 1px solid var(--c-line); border-radius: 50%; background: var(--c-sunken); color: var(--c-text); font: inherit; font-size: var(--fs-title); font-weight: var(--fw-bold); cursor: pointer; }
+.ez-km-btn:disabled { opacity: 0.4; cursor: default; }
+.ez-km-btn:focus-visible { outline: 3px solid var(--c-accent); outline-offset: 2px; }
+.ez-km-now { display: flex; align-items: baseline; justify-content: center; gap: var(--sp-1); margin: 0; }
+.ez-km-now b { font-size: var(--fs-display); font-weight: var(--fw-heavy); line-height: 1; color: var(--c-text); }
+.ez-km-now span { font-size: var(--fs-sub); color: var(--c-text-2); }
