@@ -396,7 +396,7 @@ test("앱 틀은 묶음 4개(달리기·둘러보기·도움·나)의 메뉴·�
   const side = visible.slice(visible.indexOf('<aside class="sh-side"'), visible.indexOf("</aside>"));
   const order = [...side.matchAll(/<a href="([^"]+)" class="sh-it"/g)].map((match) => match[1]);
   // 결정 1: 플랜·훈련은 메뉴에서 "훈련" 하나(주소 /plan/ /train/ 그대로), 톡방은 모임 안, 고객센터는 "나" 묶음. 러닝 사전은 쪽이 생기면(14번) 도움에.
-  assert.deepEqual(order, ["/today/", "/plan/", "/log/", "/races/", "/places/", "/meet/", "/tools/", "/me/", "/settings/", "/help/"]);
+  assert.deepEqual(order, ["/today/", "/plan/", "/log/", "/races/", "/places/", "/meet/", "/tools/", "/dict/", "/me/", "/settings/", "/help/"]);
   assert.match(side, /<a href="\/races\/" class="sh-it" aria-current="page"/);
   assert.deepEqual([...side.matchAll(/<nav class="sh-grp" aria-label="([^"]+)"/g)].map((match) => match[1]), ["달리기", "둘러보기", "도움", "나"]);
   assert.doesNotMatch(side, /class="sh-subs"/, "대회 쪽에서는 훈련·모임 안 칸을 펼치지 않음");

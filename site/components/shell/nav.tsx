@@ -12,7 +12,7 @@ export type NavGroup = { label: string; items: readonly NavItem[] };
 const item = (key: NavKey, label: string, href: string, more: Partial<NavItem> = {}): NavItem => ({ key, label, href, icon: key === "dict" ? "dict" : (key as NavIconName), ...more });
 
 /** 러닝 사전 쪽(14번 묶음)이 생기면 true 로 바꾼다. 그 전에는 메뉴에 칸을 그리지 않는다(없는 쪽으로 보내지 않게). */
-export const DICT_READY = false;
+export const DICT_READY = true;
 
 export const NAV_GROUPS: readonly NavGroup[] = [
   {
