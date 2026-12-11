@@ -93,6 +93,13 @@ const smallText = (page) => page.evaluate(() => [...document.querySelectorAll(".
   const r = el.getBoundingClientRect();
   return own && r.width > 2 && r.height > 2 && parseFloat(getComputedStyle(el).fontSize) < 12.95;
 }).map((el) => `${el.className || el.tagName} "${el.textContent.trim().slice(0, 12)}" ${getComputedStyle(el).fontSize}`));
+/** 표 상자: 실제 넘침 · data-overflow · 밀기 힌트 보임 · 가로 막대 높이. */
+const tableSwipe = (page) => page.evaluate(() => {
+  const box = document.querySelector(".fp-tablebox");
+  const wrap = box.querySelector(".fp-tablewrap");
+  const hint = box.querySelector(".fp-swipe").getBoundingClientRect();
+  return { over: wrap.scrollWidth > wrap.clientWidth + 1, flag: box.dataset.overflow, hint: hint.width > 0 && hint.height > 0, bar: wrap.offsetHeight - wrap.clientHeight, overflowX: getComputedStyle(wrap).overflowX };
+});
 const shown = (page, selector) => page.locator(selector).first().evaluate((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden"; }).catch(() => false);
 const rect = (page, selector) => page.locator(selector).first().evaluate((el) => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, right: r.right, bottom: r.bottom }; });
 
@@ -175,6 +182,17 @@ try {
         const after = await rect(page, '.fp-table th[scope="row"]');
         assert.ok(Math.abs(before.x - after.x) <= 1, `${width}: 첫 칸 붙잡기`);
         await page.locator(".fp-tablewrap").evaluate((el) => { el.scrollLeft = 0; });
+      }
+      // 밀기 힌트는 실제로 넘칠 때만(첫 화면: 넘치면 보임), 끝까지 밀면 사라짐.
+      const swipe = await tableSwipe(page);
+      assert.equal(swipe.flag, String(swipe.over), `${width}: 넘침 표시 ${JSON.stringify(swipe)}`);
+      assert.equal(swipe.hint, swipe.over, `${width}: 넘칠 때만 밀기 힌트 ${JSON.stringify(swipe)}`);
+      if (swipe.over) {
+        await page.locator(".fp-tablewrap").evaluate((el) => { el.scrollLeft = el.scrollWidth; });
+        await page.waitForTimeout(100);
+        assert.equal((await tableSwipe(page)).hint, false, `${width}: 끝까지 밀면 힌트 없음`);
+        await page.locator(".fp-tablewrap").evaluate((el) => { el.scrollLeft = 0; });
+        await page.waitForTimeout(100);
       }
       if (!wide) {
         // 태블릿 세로: 보이는 시간 칸 4쯤 + 가로 밀기, 자세히는 아래 시트.
@@ -299,6 +317,28 @@ try {
     await context.close();
   }
 
+  // ── 아주 넓은 폭(검사용 1680 · 1920): 넘침 표시가 실제와 같고, 7칸이 다 들어가면 가로 막대 · 밀기 힌트가 없다 ──
+  // 쪽 폭은 틀(.sh-page 1192px)이 막아서 60 : 40 표는 여기서도 넘친다. 그래서 자세히를 표 아래로 내린 상태로 "다 들어감"을 따로 잰다.
+  for (const [width, height] of [[1680, 1000], [1920, 1080]]) {
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: "reduce" });
+    await stubKmaWeather(context);
+    const page = await context.newPage();
+    const errors = watchErrors(page);
+    await open(page, "/train/");
+    const now = await tableSwipe(page);
+    assert.equal(now.overflowX, "auto", `${width}: 표 상자 overflow-x auto`);
+    assert.equal(now.flag, String(now.over), `${width}: 넘침 표시 ${JSON.stringify(now)}`);
+    assert.equal(now.hint, now.over, `${width}: 넘칠 때만 밀기 힌트 ${JSON.stringify(now)}`);
+    await page.addStyleTag({ content: ".fp-body { grid-template-columns: minmax(0, 1fr) !important; }" });
+    await page.waitForFunction(() => document.querySelector(".fp-tablebox").dataset.overflow === "false");
+    const fits = await tableSwipe(page);
+    assert.equal(fits.over, false, `${width}: 7칸이 다 들어감 ${JSON.stringify(fits)}`);
+    assert.equal(fits.hint, false, `${width}: 다 들어가면 밀기 힌트 없음`);
+    assert.ok(fits.bar <= 0, `${width}: 다 들어가면 가로 막대 없음 ${fits.bar}`);
+    assert.deepEqual(errors, [], `${width}: 콘솔 오류`);
+    await context.close();
+  }
+
   // ── 찾기(⌘K)의 옛 주소 /train/#id → 그 훈련법 창, [+ 오늘에 넣기] 진짜 저장 ──
   for (const [width, height] of [[1440, 900], [390, 844]]) {
     const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: "reduce", hasTouch: width < 768 });
@@ -380,7 +420,7 @@ try {
     assert.deepEqual(errors, [], `${width}: 콘솔 오류`);
     await context.close();
   }
-  console.log(`train (${browserName}): ${SIZES.map(([w]) => w).join("·")} · fitcheck 0 ×${counts.fit} · 글자 가운데 ×${counts.center} · 트랙 크기 ${counts.sizes}개 · 범위 밖 → 가까운 시간 · 넣기 → 새로 고침 뒤 남음 · 오늘 N분 · 수준 칩 → 쉬운 화면 · #id 창 넣기 · 근력 · 식단 · axe 0 · console error 0`);
+  console.log(`train (${browserName}): ${SIZES.map(([w]) => w).join("·")} · fitcheck 0 ×${counts.fit} · 글자 가운데 ×${counts.center} · 트랙 크기 ${counts.sizes}개 · 밀기 힌트는 넘칠 때만(+1680 · 1920 다 들어감) · 범위 밖 → 가까운 시간 · 넣기 → 새로 고침 뒤 남음 · 오늘 N분 · 수준 칩 → 쉬운 화면 · #id 창 넣기 · 근력 · 식단 · axe 0 · console error 0`);
 } finally {
   await browser.close();
   server?.close();

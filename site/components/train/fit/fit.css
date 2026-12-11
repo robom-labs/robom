@@ -47,6 +47,12 @@
 .fp-star { margin-right: 4px; color: var(--coral); }
 
 /* ── 태블릿 · PC: 종류 × 시간 표 ── */
+/* 표 상자: 넘칠 때만 가로 막대(auto) · 오른쪽 밀기 힌트(그림자 + 화살표, 누름은 통과). */
+.fp-tablebox { position: relative; max-width: 100%; }
+.fp-swipe { position: absolute; top: 2px; right: 2px; bottom: 2px; display: none; align-items: center; justify-content: flex-end; width: 56px; padding-right: 8px; border-radius: 0 18px 18px 0; background: linear-gradient(90deg, rgba(255, 255, 255, 0), #fff 70%); color: var(--navy); pointer-events: none; }
+.fp-swipe svg { width: 32px; height: 32px; padding: 6px; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(29, 48, 71, .18); }
+.fp-tablebox[data-overflow="true"]:not([data-end="true"]) .fp-swipe { display: flex; }
+@media (max-width: 767px) { .fp-tablebox { display: none; } }
 .fp-tablewrap { max-width: 100%; overflow-x: auto; border-radius: 20px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); }
 .fp-tablewrap:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
 .fp-table { border-collapse: separate; border-spacing: 0; }

@@ -245,6 +245,7 @@ export function FitPicker() {
             </ul>
 
             {/* 태블릿 · PC: 종류 × 시간 표 */}
+            <div className="fp-tablebox" ref={watchTableOverflow}>
             <div className="fp-tablewrap" tabIndex={0} role="region" aria-label="종류 × 시간 표">
               <table className="fp-table">
                 <thead>
@@ -283,6 +284,11 @@ export function FitPicker() {
                 </tbody>
               </table>
             </div>
+            {/* 밀기 힌트: 실제로 넘칠 때만(data-overflow) · 끝까지 밀면 사라짐(data-end). */}
+            <span className="fp-swipe" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" focusable="false"><path d="m9 6 6 6-6 6" /></svg>
+            </span>
+            </div>
 
             <FamousRow level={level} paces={paces} picked={current?.at === "block" ? current.key.replace(/^named:/, "") : null} onPick={(workout, title) => { setSel({ at: "block", key: `named:${workout.ref}`, block: blockOf(workout, title) }); if (!wide) setSheet("detail"); }} />
           </div>
@@ -299,6 +305,23 @@ export function FitPicker() {
       {sheet === "quick" && <QuickSheet open onClose={() => setSheet(null)} start={shownMin} level={level} mode={mode} speed={speed} planKind={planKind} paces={paces} onAdd={addQuick} />}
     </div>
   );
+}
+
+/** 표 상자가 넘치는지 재서 data-overflow · data-end 를 켜고 끈다(상태 없이 · 관찰 콜백 안에서만). React 19 ref 정리 함수. */
+function watchTableOverflow(box: HTMLDivElement | null) {
+  const wrap = box?.querySelector<HTMLElement>(".fp-tablewrap");
+  if (!box || !wrap) return;
+  const measure = () => {
+    const over = wrap.scrollWidth > wrap.clientWidth + 1;
+    box.dataset.overflow = String(over);
+    box.dataset.end = String(!over || wrap.scrollLeft + wrap.clientWidth >= wrap.scrollWidth - 1);
+  };
+  const observer = new ResizeObserver(measure);
+  observer.observe(wrap);
+  const table = wrap.querySelector("table");
+  if (table) observer.observe(table);
+  wrap.addEventListener("scroll", measure, { passive: true });
+  return () => { observer.disconnect(); wrap.removeEventListener("scroll", measure); };
 }
 
 function CellArt({ cell, paces, label }: { cell: GridCell; paces: ReturnType<typeof pacesFor>; label?: string }) {
