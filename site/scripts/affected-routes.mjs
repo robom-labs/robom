@@ -13,6 +13,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
+import { FIT_WIDTHS } from "./lib/fitcheck-widths.mjs";
 
 const siteRoot = fileURLToPath(new URL("..", import.meta.url));
 const repoRoot = join(siteRoot, "..");
@@ -46,6 +47,8 @@ export const SCRIPT_ROUTES = {
   // 11b: 러닝 도구 모음·도구 쪽 전부(값 기억·공유·마일·회원).
   "e2e-page-tools.mjs": /^\/tools\//,
   "e2e-page-welcome.mjs": /^\/(login|welcome|auth|today)\//,
+  // ⑱-15: 글자 맞춤 검사기 자신(작은 HTML 꼴) — 쪽을 보지 않음. scripts/lib/fitcheck.js 가 바뀌면 "전체"라 늘 돈다.
+  "e2e-page-fitcheck.mjs": /^$/,
 };
 
 // ── 2. 화면에 닿지 않는 파일(바뀌어도 e2e 를 고르지 않음). 단위 시험·lint·형 검사는 늘 돈다. ──
@@ -225,11 +228,15 @@ export async function affected({ changed, base }) {
 // ── CI 일 나누기(matrix): 브라우저 둘 × {공개 쪽 e2e.mjs · e2e-page 스크립트 묶음 · fitcheck 조각} 이 동시에 돈다 ──
 // 스크립트 무게 = 12/9 WebKit 실행 초(guardrails 기록). 크로미움은 약 절반. 모르는 스크립트는 60초로 본다.
 const SCRIPT_SECONDS = { "e2e-page-admin.mjs": 15, "e2e-page-auth.mjs": 49, "e2e-page-coursemap.mjs": 40, "e2e-page-frame.mjs": 45, "e2e-page-gate.mjs": 30, "e2e-page-hash.mjs": 28, "e2e-page-live.mjs": 12, "e2e-page-loc.mjs": 40, "e2e-page-log.mjs": 52, "e2e-page-map.mjs": 12, "e2e-page-me-settings.mjs": 30, "e2e-page-meet.mjs": 60, "e2e-page-misc.mjs": 130, "e2e-page-nickname.mjs": 70, "e2e-page-plan.mjs": 26, "e2e-page-seo.mjs": 26, "e2e-page-today.mjs": 45, "e2e-page-tools.mjs": 60, "e2e-page-train.mjs": 60, "e2e-page-welcome.mjs": 170 };
-// fitcheck 한 쪽(6폭)에 드는 초: 12/9 전체 764쪽 크로미움 1832초·웹킷 3202초(탭 3개) → 쪽당 2.4초·4.2초.
-const FIT_SECONDS = { chromium: 2.4, webkit: 4.2 };
+// fitcheck 한 쪽에 드는 초: 12/9 전체 764쪽 × 6폭 크로미움 1832초·웹킷 3202초(탭 3개) → 쪽·폭당 0.4초·0.7초.
+// ⑱-15(12/11)로 폭이 12개(scripts/lib/fitcheck-widths.mjs)가 되어 쪽당 약 2배 → 조각 상한을 8 → 16 으로(시험을 빼지 않고 나눠서 맞춤).
+export const FIT_SECONDS = { chromium: 0.4 * FIT_WIDTHS.length, webkit: 0.7 * FIT_WIDTHS.length };
+export const FIT_MAX_SHARDS = 16;
 const TARGET_SECONDS = 330; // 일 하나가 준비(약 2분) 뒤 5분 남짓에 끝나게
 // 14(사전): 위 표와 같은 값 표(다른 묶음 PR 과 같은 줄을 고치지 않게 따로 한 줄). 웹킷 실행 초.
 SCRIPT_SECONDS["e2e-page-dict.mjs"] = 45;
+// ⑱-15: 글자 맞춤 검사기 자신(작은 HTML 꼴, 빌드한 쪽 안 봄).
+SCRIPT_SECONDS["e2e-page-fitcheck.mjs"] = 15;
 
 export async function sampleCount() {
   const r = await import("./site-routes.mjs");
@@ -251,7 +258,7 @@ export async function buildMatrix(result) {
     for (const script of scripts) { const bin = bins.reduce((low, item) => (item.seconds < low.seconds ? item : low)); bin.scripts.push(script); bin.seconds += (SCRIPT_SECONDS[script] ?? 60) * scale; }
     bins.filter((bin) => bin.scripts.length).forEach((bin, i, all) => include.push({ browser, part: "pages", label: `화면 시험 ${i + 1}/${all.length}`, scripts: bin.scripts.join(" "), shard: "" }));
     // 탭 4개(CI 4코어)로 탭 3개 기록보다 약 25% 빠르게 본다.
-    const shards = Math.max(1, Math.min(8, Math.ceil((fitPages * FIT_SECONDS[browser] * 0.75) / TARGET_SECONDS)));
+    const shards = Math.max(1, Math.min(FIT_MAX_SHARDS, Math.ceil((fitPages * FIT_SECONDS[browser] * 0.75) / TARGET_SECONDS)));
     for (let i = 1; i <= shards; i++) include.push({ browser, part: "fit", label: `글자 맞춤 ${i}/${shards}`, scripts: "", shard: `${i}/${shards}` });
   }
   return { include };
