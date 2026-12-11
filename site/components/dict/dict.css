@@ -62,3 +62,5 @@
 
 /* 낱말 쪽 위 길 안내: 짧은 주제 이름("몸 낱말")도 누르는 칸 44. */
 .ui-crumb:has(~ .dict-term) a { min-width: var(--tap); justify-content: center; }
+/* 폰: 긴 설명은 양쪽 맞춤(낱말 단위 줄바꿈이라 오른쪽 끝이 들쭉날쭉해 줄을 더 쓰는 것을 막는다). */
+@media (max-width: 599px) { .dict-term-long p:not(.dict-term-source) { text-align: justify; } }

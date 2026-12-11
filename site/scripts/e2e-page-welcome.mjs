@@ -5,7 +5,7 @@
 //    + 가입 중간에 나갔다 오면 빠진 단계부터, 끝낸 회원이 약관·프로필을 열면 오늘(또는 휴대폰 안내)로.
 // 새로 지키는 것(대개편 10 1단계): 약관 위치 문구(누를 때만 · 시·군·구 이름만 이 브라우저에), "다음"이 꺼지면 이유 한 줄,
 //   질문 4개(목표 · 지금 실력 · 주 몇 번 · 요일), 쓰는 곳 안내는 알약 아닌 글자, 폰은 아래 버튼 하나와 "질문 n / 4" 숫자 하나,
-//   답이 서버(가짜 창구)에 그대로, 마지막 단계에 "나중에"·"앱 준비 중" 없음, 사전 화면이 열리기 전엔 용어 권하기 숨김.
+//   답이 서버(가짜 창구)에 그대로, 마지막 단계에 "나중에"·"앱 준비 중" 없음, 용어 권하기가 보이고 사전(/dict/#beginner)으로 이어짐.
 // BROWSER=webkit 로 웹킷. E2E_WELCOME_PORT 로 포트. SHOTS=1 이면 SHOTS_DIR(없으면 screenshots/welcome)에 쪽마다 사진.
 import assert from "node:assert/strict";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -284,7 +284,12 @@ try {
     assert.match(await page.locator(".wc-phone").innerText(), /앱에서도 이 계정으로 바로 로그인/);
     assert.doesNotMatch(await page.locator("main").innerText(), /앱 준비 중|새 앱 출시|애플워치/, "가입 마지막 단계: 앱은 이미 나와 있음(§47)");
     assert.equal(await page.locator(".wc-skip").count(), 0, `${width}: 마지막 단계엔 "나중에" 없음`);
-    assert.equal(await page.locator(".wc-dict").count(), 0, `${width}: 사전 화면이 열리기 전엔 용어 권하기 숨김(DICT_READY)`);
+    // 사전 화면이 열렸다(DICT_READY, 14번): 용어 권하기가 보이고 사전 초보 묶음으로 이어진다.
+    assert.equal(await page.locator(".wc-dict").count(), 1, `${width}: 용어 권하기 칸 하나`);
+    assert.equal(await page.locator(".wc-dict").isVisible(), true, `${width}: 용어 권하기가 보임`);
+    assert.match(await page.locator(".wc-dict").innerText(), /처음이면 이 낱말부터[\s\S]*이지런[\s\S]*러닝 사전 초보 묶음/, `${width}: 용어 권하기 글`);
+    assert.equal(await page.locator('.wc-dict a[href="/dict/#beginner"]').count(), 1, `${width}: 용어 보기 → /dict/#beginner`);
+    assert.equal((await page.request.get(`${baseUrl}/dict/`)).status(), 200, `${width}: 사전 쪽이 열림`);
     assert.equal(await page.locator(".wc-qr").isVisible(), width >= 600, `${width}: QR 은 넓은 화면만`);
     assert.equal(await page.locator(".wc-play").isVisible(), width < 1024, `${width}: Play 버튼은 폰·태블릿`);
     if (width >= 1024) assert.equal(await page.locator(".wc-preview").isVisible(), true, `${width}: PC 오른쪽 미리 보기 카드`);

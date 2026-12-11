@@ -203,7 +203,11 @@ try {
       assert.equal(sideBox?.width, rail ? 76 : 248, `${width}: ${rail ? "아이콘 줄 76px" : "왼쪽 메뉴 248px"}`);
       assert.equal(await tabs.isVisible(), false, `${width}: 넓은 화면에서는 아래 탭 숨김`);
       assert.equal((await side.locator('a[aria-current="page"]').innerText()).trim(), "대회", `${width}: 지금 메뉴`);
-      assert.equal(await side.locator(".sh-grp > a").count(), 10, `${width}: 메뉴 10칸(④-6, 사전은 14번 뒤)`); // 작은 줄(앱 받기)은 따로
+      // 작은 줄(앱 받기)은 따로. 러닝 사전(14번)이 열려 11칸: "도움" 묶음에서 러닝 도구 바로 다음, "나" 묶음 앞(8번째).
+      const menu = await side.locator(".sh-grp > a").evaluateAll((els) => els.map((el) => el.getAttribute("href")));
+      assert.equal(menu.length, 11, `${width}: 메뉴 11칸(④-6, 러닝 사전 포함)`);
+      assert.deepEqual(menu.slice(6, 9), ["/tools/", "/dict/", "/me/"], `${width}: 러닝 사전은 러닝 도구 다음·내 정보 앞(8번째)`);
+      assert.equal((await side.locator('.sh-grp > a[href="/dict/"]').innerText()).trim(), "러닝 사전", `${width}: 러닝 사전 칸 이름`);
     }
     // §53(12/8 밤) 대회: 고르기 한 줄 → 달력(칸 안에 대회 이름) → 목록. 목록 제목의 수 = 목록 줄 수.
     const rowsSel = phone ? ".rc-cards .rc-card" : ".rc-table tbody tr";
