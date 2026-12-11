@@ -5,6 +5,7 @@
 // 4) 표시 설정 마일: 오늘 화면 거리·페이스가 mi.
 // 5) 미세먼지: 자료가 없으면(지금 기상청 파일 pm25: null) 칸이 없고, 자료가 있으면 보인다(가짜 값 없음).
 // 6) 덜컥 밀림: 날씨가 늦게 와도 폰 CLS 0.1 이하.
+// 7) 오늘 훈련 블록 줄 카드: 바로 넣기 → ① ② ③ · 했어요 · 큰 시작(?run=) → 진행 화면.
 // v2 1차: 그림 아래 범례·쓰는 법 글 0 · 코치 말은 눌렀을 때만 · 알약 잘림 0(1번 단계에서).
 // 모든 단계에서 위치 요청 0번. BROWSER=webkit 로 웹킷. E2E_TODAY_PORT 로 포트(기본 5000).
 import assert from "node:assert/strict";
@@ -210,6 +211,37 @@ if (browserType === chromium) {
     await countLoc(page);
     await context.close();
   }
+}
+
+// 7) 오늘 훈련 = 블록 줄 카드(⑱-3 · ⑱-16): 빈 날은 초보 바로 넣기 → 블록 ① ② ③ + [했어요] + 큰 [시작](?run=<줄 id>) → 진행 화면
+for (const [width, height] of [[390, 844], [1440, 900]]) {
+  const { context, page } = await open({ width, height });
+  await page.goto(`${baseUrl}/today/`, { waitUntil: "load" });
+  await scoreShown(page);
+  const card = page.locator(".td-day");
+  await card.locator(".td-day-quick button").first().click();
+  await card.locator(".td-day-blocks li").first().waitFor();
+  const kinds = await card.locator(".td-day-blocks li").evaluateAll((items) => items.map((item) => item.getAttribute("data-color")));
+  assert.deepEqual(kinds, ["yellow", "green", "teal"], `${width}: 준비 → 걷기 → 마무리`);
+  assert.deepEqual(await card.locator(".td-day-no").allInnerTexts(), ["1", "2", "3"], `${width}: ① ② ③`);
+  // [했어요] → ✓, 다시 누르면 되돌림(새로 읽어도 남음 · 이 기기)
+  await card.locator(".td-day-act").first().click();
+  assert.equal(await card.locator(".td-day-no").first().innerText(), "✓", `${width}: 끝냄 표시`);
+  await page.reload({ waitUntil: "load" });
+  await card.locator(".td-day-blocks li").first().waitFor();
+  assert.equal(await card.locator(".td-day-no").first().innerText(), "✓", `${width}: 새로 읽어도 끝냄 남음`);
+  // 큰 시작: ?run=<줄 id> → 진행 화면(SequenceHost)
+  const go = card.locator(".td-day-go");
+  const href = await go.getAttribute("href");
+  const lineId = await page.evaluate(() => JSON.parse(localStorage.getItem("robom:days:v1")).lines[0].id);
+  assert.equal(href, `/today/?run=${encodeURIComponent(lineId)}`, `${width}: 시작 = ?run=<줄 id>`);
+  const box = await go.boundingBox();
+  assert.ok(box && box.height >= 48, `${width}: 큰 시작 버튼`);
+  await go.click();
+  await page.waitForSelector(".sq[role=dialog]");
+  assert.doesNotMatch(page.url(), /run=/, `${width}: 진행 화면은 주소에 남지 않음`);
+  await countLoc(page);
+  await context.close();
 }
 
 assert.equal(locAsks, 0, "오늘 화면은 위치를 묻지 않는다(누를 때만)");
