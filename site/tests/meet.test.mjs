@@ -97,6 +97,10 @@ test("모임: 미리 보기 틀, 내 동네 → 가까운 곳 → 전국, 산호
   const order = ["전체", "서울", ...ADMIN_ORDER];
   assert.equal(chips[0], "전체");
   assert.ok(chips.length >= 2 && chips.every((name, index) => order.includes(name) && (index === 0 || order.indexOf(chips[index - 1]) < order.indexOf(name))), `시·도 행정 순서 ${chips}`);
+  const chipCounts = [...sidoGroup.slice(0, sidoGroup.indexOf("</div>")).matchAll(/<small>(\d+)<\/small>/g)].map((match) => Number(match[1]));
+  assert.equal(chipCounts.length, chips.length);
+  assert.ok(chipCounts.slice(1).every((n) => n >= 1), "보이는 시·도 칩은 1개 이상");
+  assert.equal(chipCounts.slice(1).reduce((sum, n) => sum + n, 0), chipCounts[0], "빠진 시·도 없음(합 = 전체)");
   for (const where of ["부산 수영구", "대구 수성구", "전남광주 서구", "전북 전주시", "대전 유성구", "제주 제주시", "강원 춘천시"]) assert.ok(text.includes(where), `지방 정모 ${where}`);
   assert.doesNotMatch(sidoGroup.slice(0, sidoGroup.indexOf("</div>")), /data-zero/, "0개 지역은 접힘");
 

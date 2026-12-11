@@ -61,8 +61,17 @@ try {
       assert.equal(await page.locator(".sh-preview").isVisible(), true, `${width}: 미리 보기 띠`);
       assert.equal(await page.locator(".mt-l1 .mt-card").count(), 4, `${width}: 내 동네 정모 4개`);
       assert.equal(await page.locator(".mt-l1 .mt-rain").count(), 1, `${width}: 비 칩`);
-      const sido = (await page.locator('.mt-l3 [aria-label="시·도 고르기"] .mt-fchip').allInnerTexts()).map((text) => text.replace(/\s*\d+$/, "").trim());
-      assert.deepEqual(sido, ["전체", "서울", ...ADMIN_ORDER], `${width}: 시·도 행정 순서`);
+      // v2 8 1차(3-1 B-11): 0개 시·도 칩은 접음. 보이는 칩은 "전체" 다음 행정 순서 그대로, 칩마다 1개 이상,
+      // 보이는 칩 수의 합 = 전체 수(1개 이상인 시·도가 하나도 빠지지 않음), 고르지 않은 0개 칩은 없음.
+      const chipTexts = (await page.locator('.mt-l3 [aria-label="시·도 고르기"] .mt-fchip').allInnerTexts()).map((text) => text.trim());
+      const sido = chipTexts.map((text) => text.replace(/\s*\d+$/, "").trim());
+      const counts = chipTexts.map((text) => Number(text.match(/(\d+)$/)?.[1] ?? NaN));
+      const order = ["전체", "서울", ...ADMIN_ORDER];
+      assert.equal(sido[0], "전체", `${width}: 시·도 칩 맨 앞은 전체`);
+      assert.ok(sido.length >= 2 && sido.every((name, index) => order.includes(name) && (index === 0 || order.indexOf(sido[index - 1]) < order.indexOf(name))), `${width}: 시·도 행정 순서 ${sido}`);
+      assert.ok(counts.slice(1).every((n) => n >= 1), `${width}: 보이는 시·도 칩은 1개 이상 ${chipTexts}`);
+      assert.equal(counts.slice(1).reduce((sum, n) => sum + n, 0), counts[0], `${width}: 접힌 칩 말고는 빠진 시·도 없음(합 = 전체)`);
+      assert.equal(await page.locator('.mt-l3 .mt-fchip[data-zero]:not([aria-pressed="true"])').count(), 0, `${width}: 0개 시·도 접힘`);
       // 맨 위 내 위치 줄(§55) · 탭은 정모·피드(장소는 러닝 코스로, 톡방은 머리줄 버튼).
       assert.match(await page.locator(".mt-where").innerText(), /서울 마포구\s*기준/, `${width}: 내 위치 줄`);
       assert.ok((await page.locator(".mt-where").boundingBox()).y < (await page.locator("h1").boundingBox()).y, `${width}: 내 위치 줄이 제목 위`);
