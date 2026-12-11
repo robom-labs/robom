@@ -86,39 +86,55 @@ test("사진 출처 쪽: 사진마다 지은이 · 라이선스 · 원본 링크
   }
 });
 
-test("시·도 장소 쪽: 모든 곳에 큰 사진 · 작은 사진 줄 · 출처 한 줄 · 네이버 지도 사진·리뷰 링크", async () => {
-  const html = await page("/places/seoul/");
+// v2 6+7 1차(2-1 B-3): 시·도 쪽은 작은 카드(사진 1장)로 바뀌고 큰 사진 줄은 코스 상세 쪽에만 있다 → 큰 사진 줄 시험은 상세 쪽에서 본다.
+const { SIDO } = await import("../data/regions.ts");
+const detailPath = (place) => `/places/${SIDO.find((sido) => sido.name === place.sido).slug}/${place.id}/`;
+const GALLERY = /<div class="pl-gal" data-photos="(\d+)" data-slides="(\d+)" data-kinds="([^"]+)"/;
+
+test("코스 상세 쪽: 모든 곳에 큰 사진 · 작은 사진 줄 · 출처 한 줄 · 네이버 지도 사진·리뷰 링크 (서울)", async () => {
   const seoul = places.filter((place) => place.sido === "서울");
+  const seen = { cc: false, kto: false };
   for (const place of seoul) {
+    const html = await page(detailPath(place));
     assert.ok(html.includes(`href="https://map.naver.com/p/search/${encodeURIComponent(place.name)}"`), `${place.id}: 네이버 지도 링크`);
     const list = photos[place.id];
     assert.ok(html.includes(`src="${list[0].src}"`), `${place.id}: 큰 사진`);
     assert.ok(html.includes(`alt="${place.name} 사진"`), `${place.id}: 대체 글`);
     for (const photo of list) assert.ok(html.includes(`src="${photo.thumb}"`), `${place.id}: 작은 사진 줄 ${photo.thumb}`);
     assert.ok(html.includes(`aria-label="${place.name} 사진 고르기"`), `${place.id}: 작은 사진 줄`);
+    if (/사진 © [^<]+ · CC BY-SA 4\.0 · 위키미디어 공용/.test(html)) seen.cc = true;
+    if (/사진 한국관광공사 · 공공누리 제1유형/.test(html)) seen.kto = true;
   }
-  assert.match(html, /사진 © [^<]+ · CC BY-SA 4\.0 · 위키미디어 공용/);
-  assert.match(html, /사진 한국관광공사 · 공공누리 제1유형/);
-  assert.match(html, /loading="lazy"/);
-  assert.match(html, /href="\/places\/photo-credits\/"/);
+  assert.ok(seen.cc, "CC BY-SA 출처 줄");
+  assert.ok(seen.kto, "공공누리 출처 줄");
+});
+
+test("시·도 장소 쪽: 모든 곳에 작은 카드(사진 1장 또는 코스·종류 그림) · 20곳씩 · 사진 출처 모아 보기", async () => {
+  for (const sido of SIDO) {
+    const html = await page(`/places/${sido.slug}/`);
+    const mine = places.filter((place) => place.sido === sido.name);
+    const cards = [...html.matchAll(/<li class="pl-r-item"( hidden="")?><article class="pl-r-card" id="([^"]+)">([\s\S]*?)<\/article>/g)];
+    assert.equal(cards.length, mine.length, `${sido.slug}: 카드 ${cards.length}/${mine.length}`);
+    assert.equal(cards.filter((m) => !m[1]).length, Math.min(20, mine.length), `${sido.slug}: 처음 보이는 카드 20곳`);
+    for (const [, , id, body] of cards) {
+      assert.ok((body.match(/class="pl-thumb/g) ?? []).length === 1, `${id}: 작은 그림 한 장`);
+      assert.doesNotMatch(body, /class="pl-gal/, `${id}: 넘기는 사진 줄 없음`);
+      const thumb = photos[id]?.[0]?.thumb;
+      if (thumb) assert.ok(body.includes(`src="${thumb}"`) && body.includes('loading="lazy"'), `${id}: 사진 첫 장(늦게 받기)`);
+    }
+    if (mine.length > 20) assert.match(html, />\d+곳 더 보기</, `${sido.slug}: 더 보기`);
+    assert.match(html, /href="\/places\/photo-credits\/"/);
+  }
 });
 
 test("모든 장소: 큰 그림 3~4장 · 진짜 사진이 먼저 · 모자란 자리만 로봄이 그린 그림(코스 그림 → 장소 한눈에 → 어디쯤)", async () => {
-  const { SIDO } = await import("../data/regions.ts");
-  const slugs = SIDO.map((sido) => sido.slug);
-  assert.ok(slugs && slugs.length >= 16, "시·도 목록");
-  const seen = new Map();
-  for (const slug of slugs) {
-    const html = await page(`/places/${slug}/`);
-    for (const m of html.matchAll(/<li class="pl-r-card" id="([^"]+)"><div class="pl-gal" data-photos="(\d+)" data-slides="(\d+)" data-kinds="([^"]+)"/g)) {
-      seen.set(m[1], { photos: Number(m[2]), slides: Number(m[3]), kinds: m[4].split(","), html });
-    }
-  }
   const courses = JSON.parse(await readFile(new URL("../data/places-courses.json", import.meta.url), "utf8")).courses;
   let tiles = 0;
   for (const place of places) {
-    const got = seen.get(place.id);
-    assert.ok(got, `${place.id}: 시·도 쪽에 장소 칸`);
+    const html = await page(detailPath(place));
+    const m = html.match(GALLERY);
+    assert.ok(m, `${place.id}: 코스 상세 쪽에 큰 그림 줄`);
+    const got = { photos: Number(m[1]), slides: Number(m[2]), kinds: m[3].split(",") };
     const real = Math.min((photos[place.id] ?? []).length, 4);
     assert.ok(got.slides >= 3 && got.slides <= 4, `${place.id}: 큰 그림 ${got.slides}장(3~4장이어야)`);
     assert.equal(got.slides, got.kinds.length, `${place.id}: 장 수`);
@@ -130,7 +146,7 @@ test("모든 장소: 큰 그림 3~4장 · 진짜 사진이 먼저 · 모자란 �
     assert.deepEqual(fill, want, `${place.id}: 그림 차례`);
     if (fill.length) tiles++;
     if (real === 0 && fill[0] === "course") {
-      assert.match(got.html, new RegExp(`id="${place.id}"[\\s\\S]*?코스 그림[\\s\\S]*?로봄이 그린 코스 그림 · 지도 자료 (OpenStreetMap|두루누비\\(한국관광공사\\))`), `${place.id}: 코스 그림 표 · 출처 줄`);
+      assert.match(html, /코스 그림[\s\S]*?로봄이 그린 코스 그림 · 지도 자료 (OpenStreetMap|두루누비\(한국관광공사\))/, `${place.id}: 코스 그림 표 · 출처 줄`);
     }
   }
   assert.ok(tiles <= SHORT.size, `그림을 쓰는 곳 ${tiles}곳(사진이 모자란 곳만)`);

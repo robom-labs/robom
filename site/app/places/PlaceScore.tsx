@@ -21,7 +21,8 @@ export function PlaceScore({ place }: { place: Pick<Place, "lat" | "lng"> }) {
   }, [place]);
   const weather = useWeather(spot);
   if (weather.status === "error") {
-    if (weather.pending) return <ErrorCard compact title="날씨 준비 중" />;
+    // 예보가 아직 없으면(기상청 파일 준비 전) 빈 상자를 남기지 않고 칸을 숨긴다(2-1 B-13).
+    if (weather.pending) return null;
     return <ErrorCard compact title="날씨를 못 불러왔어요" action={<button type="button" className="ui-btn ui-btn--quiet ui-btn--sm" onClick={weather.retry}>다시 시도</button>} />;
   }
   if (weather.status !== "ready") {
