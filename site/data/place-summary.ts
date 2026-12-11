@@ -2,6 +2,8 @@
 // 글은 지어내지 않고 자료에서 만든다 — 종류(places.json) · 코스 선 길이와 모양(places-courses.json) · 화장실·조명·요금(place-info.json·amenities).
 import { placeInfo } from "./place-info";
 import { placeCourse } from "./places-courses";
+
+export { sourceLinkText } from "./course-credits";
 import type { Place, PlaceKind } from "./places";
 
 /** 종류마다 어떤 길인지(종류 뜻 그대로). */
@@ -63,6 +65,3 @@ export const LENGTH_FILTERS = [
 export type LengthFilterId = (typeof LENGTH_FILTERS)[number]["id"];
 
 /** 고른 코스 칸의 출처 링크 이름: 공공데이터포털(TourAPI 자료 쪽)이면 그 이름, 아니면 관리 기관 안내. */
-export function sourceLinkText(url: string): string {
-  return /(^|\.)data\.go\.kr\//.test(url.replace(/^https?:\/\//, "")) ? "한국관광공사 자료(공공데이터포털)" : "관리 기관 안내";
-}

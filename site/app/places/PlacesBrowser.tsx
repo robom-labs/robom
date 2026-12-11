@@ -8,7 +8,8 @@
 //   지도·사진 저작권 표시만 그 자리에 작게(네이버 지도 바닥 · 코스 선 출처 · 사진 아래 한 줄).
 // 지도는 네이버 지도 JS v3(WebMap, 눈에 띄는 핀 bold · 내 위치 점 me). 열쇠가 없거나 못 불러오면 그린 지도(SVG)로 대신한다.
 // 대개편 6+7 1단계(보일 때만 받기): 카드 값(길이·한 줄 설명·작은 사진·편의 점)은 page.tsx 가 서버에서 만들어 넘긴다(card-data.ts).
-//   고른 코스 칸(사진·안내·코스 칸)은 처음 고를 때 늦게 받고(그동안 뼈대), 코스 선(places-courses)은 코스를 고르거나 지도를 만질 때 받는다.
+//   고른 코스 칸(사진·안내·코스 칸)은 처음 고를 때 늦게 받고(그동안 뼈대), 코스 선은 고른 곳의 시·도 몫만 받는다(v2 6+7 1차:
+//   data/place-lines.ts — 선 600줄을 통째로 싣지 않음). 지도를 14배율 넘게 당기면 화면 안 시·도 몫을 받는다("코스 선" 층).
 import { useUnits } from "@/lib/prefs/display";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { IconArrowRight, IconClose, IconPin, IconPlaces, IconRoute, IconSearch } from "@/components/icons";
@@ -19,7 +20,7 @@ import { Skeleton, SkeletonBox } from "@/components/ui/ds";
 import { WebMap, type MapFrame, type MapLine, type MapPin, type MapViewState } from "@/components/WebMap";
 import { boundsOf, inBounds, parseViewQuery, viewQuery, type MapBounds } from "@/components/map/lod";
 import { placeArea, placesOn, type Place } from "@/data/places";
-import type { PlaceCourse } from "@/data/places-courses";
+import { LINE_CREDIT, loadSidoLines, type PlaceLine } from "@/data/place-lines";
 import { distanceKm, REGIONS, SIDO, sidoByName, type SidoName } from "@/data/regions";
 import { useLocation, useRegion } from "@/lib/region-store";
 import { useToday } from "@/lib/use-today";
@@ -172,16 +173,20 @@ export function PlacesBrowser({ cards, lengths, courseCredit }: PlacesBrowserPro
   const cardRefs = useRef(new Map<string, HTMLLIElement>());
   const regionsRef = useRef<HTMLDivElement>(null);
 
-  // 코스 선(places-courses): 코스를 고르거나 지도를 만질 때 처음 받는다(그 전에는 핀만). 받으면 고른 코스 선·"코스 선" 층이 그려진다.
-  const [courses, setCourses] = useState<Readonly<Record<string, PlaceCourse>> | null>(null);
-  const coursesAsked = useRef(false);
-  const needCourses = useCallback(() => {
-    if (coursesAsked.current) return;
-    coursesAsked.current = true;
-    import("@/data/places-courses").then((module) => setCourses(module.PLACE_COURSES)).catch(() => { coursesAsked.current = false; });
+  // 코스 선: 고른 곳 · 당겨 본 곳의 시·도 몫만 받는다(받은 시·도는 모아 둔다). 받으면 고른 코스 선·"코스 선" 층이 그려진다.
+  const [courses, setCourses] = useState<Readonly<Record<string, PlaceLine>>>({});
+  const sidoAsked = useRef(new Set<string>());
+  const needLines = useCallback((sidos: Iterable<string>) => {
+    for (const sido of sidos) {
+      if (sidoAsked.current.has(sido)) continue;
+      sidoAsked.current.add(sido);
+      loadSidoLines(sido).then((lines) => setCourses((prev) => ({ ...prev, ...lines }))).catch(() => { sidoAsked.current.delete(sido); });
+    }
   }, []);
-  const courseOf = useCallback((id: string) => courses?.[id] ?? null, [courses]);
+  const courseOf = useCallback((id: string): PlaceLine | null => courses[id] ?? null, [courses]);
   const cardOf = useCallback((id: string): PlaceCardData | undefined => cards[id], [cards]);
+  // 선이 있는 곳인데 그 시·도 선을 아직 받는 중이면 고른 곳 칸 대신 뼈대(코스 칸·코스 그림이 선 없이 먼저 그려졌다 바뀌지 않게).
+  const lineWait = (id: string) => Boolean(cards[id]?.line) && !courses[id];
 
   // 지도: 지금 자리(다시 찾기에 씀)와 "움직였나".
   const [mapState, setMapState] = useState<MapViewState | null>(null);
@@ -193,12 +198,11 @@ export function PlacesBrowser({ cards, lengths, courseCredit }: PlacesBrowserPro
   const [initialSearch] = useState(() => (typeof window === "undefined" ? "" : window.location.search));
   const urlView = useMemo(() => (hydrated ? parseViewQuery(initialSearch) : null), [hydrated, initialSearch]);
   const urlPending = useRef(true);
-  // 공유한 지도 자리가 코스 선이 보이는 배율(15~)이면 선을 바로 받는다.
-  useEffect(() => { if (urlView && urlView.zoom >= 15) needCourses(); }, [urlView, needCourses]);
 
   // 철 따라 실내인 곳(겨울 비닐하우스 트랙)은 오늘 날짜로 종류를 정한다(서버 렌더는 자료 기준일).
   const today = useToday();
   const places = useMemo(() => placesOn(today), [today]);
+  const sidoOf = useCallback((id: string) => places.filter((place) => place.id === id).map((place) => place.sido), [places]);
   const rows = useMemo<Row[]>(() => places.map((place) => ({ place, km: distanceKm(origin, place) })), [places, origin]);
   const needle = squash(query);
   const searched = useMemo(() => (needle ? rows.filter(({ place }) => squash(`${place.name}${place.sido}${place.city}${place.kind}${kindFilter(place.kind).id}`).includes(needle)) : rows), [rows, needle]);
@@ -254,7 +258,8 @@ export function PlacesBrowser({ cards, lengths, courseCredit }: PlacesBrowserPro
     id: place.id, lat: place.lat, lng: place.lng, label: place.name, caption: place.name, group: place.sido, rank: cardOf(place.id)?.line ? 1 : 0,
     color: KIND_COLOR[kindIconOf(place.kind)], glyph: KIND_GLYPH[kindIconOf(place.kind)], amenities: cardOf(place.id)?.amen,
   })), [pool, cardOf]);
-  const lines = useMemo<MapLine[]>(() => (courses ? pool.flatMap(({ place }) => { const course = courses[place.id]; return course ? [{ id: place.id, path: course.path, credit: course.credit }] : []; }) : []), [pool, courses]);
+  // 장소 선은 공식 달리는 차례가 없어 direction 을 넣지 않는다(선만, 화살표 없음 — data/place-lines.ts).
+  const lines = useMemo<MapLine[]>(() => pool.flatMap(({ place }) => { const course = courses[place.id]; return course ? [{ id: place.id, path: course.path, credit: LINE_CREDIT[course.origin] }] : []; }), [pool, courses]);
 
   const filtered = Boolean(needle) || kinds.length > 0 || Boolean(length) || loopOnly;
   const clearFilters = () => { setQuery(""); setKinds([]); setLength(null); setLoopOnly(false); };
@@ -286,15 +291,15 @@ export function PlacesBrowser({ cards, lengths, courseCredit }: PlacesBrowserPro
   }, [mapState]);
 
   const selectFromMap = useCallback((id: string) => {
-    needCourses();
+    needLines(sidoOf(id));
     expectMove.current = true;
     setSelectedId(id);
     if (!window.matchMedia("(min-width: 768px)").matches) { setPeekId(id); return; }
     // 지도에서 고르면 목록의 그 카드가 보이게(목록에 있으면).
     requestAnimationFrame(() => cardRefs.current.get(id)?.scrollIntoView({ block: "nearest" }));
-  }, [needCourses]);
+  }, [needLines, sidoOf]);
   const selectFromList = (id: string, on: boolean) => {
-    needCourses();
+    needLines(sidoOf(id));
     expectMove.current = true;
     setPeekId(null);
     setSelectedId(on ? null : id);
@@ -309,7 +314,7 @@ export function PlacesBrowser({ cards, lengths, courseCredit }: PlacesBrowserPro
     const fitCourse = courseFit ? courseOf(courseFit.id) : null;
     if (courseFit && fitCourse) return { key: `course:${courseFit.id}:${courseFit.n}`, bounds: boundsOf(fitCourse.path.map(([lat, lng]) => ({ lat, lng })), 0.0015) ?? undefined, maxZoom: 17 };
     // 선이 있는 코스인데 아직 선을 받는 중이면 그 자리로 먼저(받으면 key 가 바뀌어 코스 전체로 맞춘다).
-    const waiting = courseFit && !courses && cardOf(courseFit.id)?.line;
+    const waiting = courseFit && !fitCourse && cardOf(courseFit.id)?.line;
     const indoor = courseFit ? places.find((place) => place.id === courseFit.id) : undefined;
     if (courseFit && indoor) return { key: `course:${courseFit.id}:${courseFit.n}${waiting ? ":wait" : ""}`, view: { lat: indoor.lat, lng: indoor.lng, zoom: waiting ? 15 : 17 } };
     if (base.type === "korea") return { key: `korea:${nearN}`, korea: true };
@@ -322,13 +327,15 @@ export function PlacesBrowser({ cards, lengths, courseCredit }: PlacesBrowserPro
     if (here.status === "asking" && !preferRegion && !regionOn) return start;
     const near = rows.slice().sort((a, b) => a.km - b.km).slice(0, 6).map((row) => row.place);
     return { key: `near:${origin.lat},${origin.lng}:${nearN}`, bounds: boundsOf([origin, ...near], 0.004) ?? undefined, maxZoom: 14 };
-  }, [courseFit, courseOf, courses, cardOf, places, mode, base, nearN, urlView, hydrated, here.status, preferRegion, regionOn, rows, origin]);
+  }, [courseFit, courseOf, cardOf, places, mode, base, nearN, urlView, hydrated, here.status, preferRegion, regionOn, rows, origin]);
   useEffect(() => { expectMove.current = true; }, [frame.key]);
 
   // 지도가 멈추면: 주소에 자리 저장, 사람이 옮겼으면 "이 지역에서 다시 찾기".
   const urlTimer = useRef(0);
   const onMapView = useCallback((next: MapViewState) => {
     setMapState(next);
+    // 코스 선이 보이는 배율 가까이(14~)면 화면 안 장소들의 시·도 선을 받아 둔다.
+    if (next.view.zoom >= 14) needLines(new Set(places.filter((place) => inBounds(place, next.bounds)).map((place) => place.sido)));
     window.clearTimeout(urlTimer.current);
     urlTimer.current = window.setTimeout(() => {
       const url = `${window.location.pathname}?${viewQuery(next.view)}${window.location.hash}`;
@@ -352,16 +359,15 @@ export function PlacesBrowser({ cards, lengths, courseCredit }: PlacesBrowserPro
       return;
     }
     if (movedFrom(lastView.current, next)) setMoved(true);
-  }, [frame.key]);
+  }, [frame.key, needLines, places]);
   useEffect(() => () => window.clearTimeout(urlTimer.current), []);
   // 사람이 지도를 만지면(끌기·휠·지도 글쇠) 그다음 멈춤은 사람이 옮긴 것: 지도가 스스로 옮겨 간 뒤 멈추기 전에 바로 만져도 "다시 찾기"가 나온다.
   const userMoves = useCallback(() => {
-    needCourses();
     expectMove.current = false;
     if (lastView.current) return;
     if (mapState) lastView.current = mapState;
     else touched.current = true;
-  }, [mapState, needCourses]);
+  }, [mapState]);
   const userKeys = useCallback((event: React.KeyboardEvent) => {
     if (/^(Arrow|\+|-|=|PageUp|PageDown)/.test(event.key)) userMoves();
   }, [userMoves]);
@@ -518,7 +524,7 @@ export function PlacesBrowser({ cards, lengths, courseCredit }: PlacesBrowserPro
                         </span>
                         {showKm && <span className="pl-km"><b className="num">{units.km(km).value}</b>{units.km(km).unit}</span>}
                       </button>
-                      {on && !wide && <Suspense fallback={<DetailSkeleton variant="inline" />}><PlaceDetail place={place} km={showKm ? km : null} onClose={() => setSelectedId(null)} variant="inline" /></Suspense>}
+                      {on && !wide && (lineWait(place.id) ? <DetailSkeleton variant="inline" /> : <Suspense fallback={<DetailSkeleton variant="inline" />}><PlaceDetail place={place} line={courseOf(place.id)} indoor={cardOf(place.id)?.indoor ?? null} km={showKm ? km : null} onClose={() => setSelectedId(null)} variant="inline" /></Suspense>)}
                     </li>
                   );
                 })}
@@ -538,7 +544,7 @@ export function PlacesBrowser({ cards, lengths, courseCredit }: PlacesBrowserPro
           </div>
         </section>
 
-        <section className="pl-map" onPointerDownCapture={userMoves} onWheelCapture={userMoves} onKeyDownCapture={userKeys} onFocusCapture={needCourses} aria-label={bigCourse ? `${selected!.place.name} 코스 크게 보기` : "지도"} role={bigCourse ? "dialog" : undefined} aria-modal={bigCourse ? true : undefined}>
+        <section className="pl-map" onPointerDownCapture={userMoves} onWheelCapture={userMoves} onKeyDownCapture={userKeys} aria-label={bigCourse ? `${selected!.place.name} 코스 크게 보기` : "지도"} role={bigCourse ? "dialog" : undefined} aria-modal={bigCourse ? true : undefined}>
           <WebMap pins={pins} selectedId={selected?.place.id ?? null} onSelect={selectFromMap} sido={mode.type === "sido" ? mode.sido : null} names padding={mapPadding} label={mapLabel} lod wheel="direct" layers frame={frame} onView={onMapView} onHome={() => chooseScope("전국")} lines={lines} bold me={me} />
           <a className="pl-credit-link" href="#map-credit">지도 출처</a>
           {moved && !bigCourse && (
@@ -563,11 +569,11 @@ export function PlacesBrowser({ cards, lengths, courseCredit }: PlacesBrowserPro
               </div>
             </article>
           )}
-          {selected && wide && (
+          {selected && wide && (lineWait(selected.place.id) ? <DetailSkeleton variant={desk ? "panel" : "sheet"} /> : (
             <Suspense fallback={<DetailSkeleton variant={desk ? "panel" : "sheet"} />}>
-              <PlaceDetail key={selected.place.id} place={selected.place} km={showKm ? selected.km : null} onClose={() => setSelectedId(null)} variant={desk ? "panel" : "sheet"} onFitCourse={() => fitCourse(selected.place.id)} onBig={() => { fitCourse(selected.place.id); setBig(true); }} />
+              <PlaceDetail key={selected.place.id} place={selected.place} line={courseOf(selected.place.id)} indoor={cardOf(selected.place.id)?.indoor ?? null} km={showKm ? selected.km : null} onClose={() => setSelectedId(null)} variant={desk ? "panel" : "sheet"} onFitCourse={() => fitCourse(selected.place.id)} onBig={() => { fitCourse(selected.place.id); setBig(true); }} />
             </Suspense>
-          )}
+          ))}
           {bigCourse && selected && (
             <div className="pl-bigbar" ref={bigBarRef}>
               <b>{selected.place.name}</b>

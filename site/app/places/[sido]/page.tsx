@@ -11,6 +11,7 @@ import { A, Button, Card, PageHeader, SectionTitle } from "@/components/ui";
 import { amenitiesOf } from "@/data/place-info";
 import { PLACES, placesOf, placesOn, type Place } from "@/data/places";
 import { placeSummary } from "@/data/place-summary";
+import { placeCourse } from "@/data/places-courses";
 import { SIDO, SIDO_ALIASES, sidoBySlug, type Sido } from "@/data/regions";
 import { todayInKorea } from "@/lib/dates";
 import { breadcrumbList, jsonLdSafe, pageMeta } from "@/lib/seo";
@@ -86,7 +87,7 @@ function structuredData(sido: Sido, places: readonly Place[]) {
 function PlaceCard({ place, as: Heading }: { place: Place; as: "h2" | "h3" }) {
   return (
     <li className="pl-r-card" id={place.id}>
-      <PlaceGallery place={place} slides={gallerySlides(place)} naver={false} />
+      <PlaceGallery place={place} slides={gallerySlides(place, placeCourse(place.id))} naver={false} />
       <Heading><A className="pl-r-name" href={placePath(place)}>{place.name}</A></Heading>
       <p className="pl-card-meta">
         <KindLabel kind={place.kind} />
