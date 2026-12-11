@@ -114,6 +114,8 @@ export const LIVE_TABLE = {
   planSessions: "plan_sessions",
   activities: "activities",
   myRaces: "my_races",
+  // 대개편 v2 8 — 누구나 읽기(스위치 meet.room_min_members 등). 쓰기는 운영 화면(admin RPC)만.
+  featureFlags: "feature_flags",
 } as const;
 
 /** 앱 0.23.8 부터 있던 "소통 이용 규칙" 동의(톡 보내기 트리거가 본다). 웹은 방 규칙 3줄 동의 때 같이 남긴다. */
