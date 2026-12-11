@@ -119,9 +119,9 @@ function Run({ session, onEnd, onCancel }: { session: Session; onEnd: (sec: numb
   const ended = useRef(false);
   useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), 250);
-    let lock: { release: () => Promise<void> } | null = null;
-    const nav = navigator as Navigator & { wakeLock?: { request: (type: "screen") => Promise<{ release: () => Promise<void> }> } };
-    nav.wakeLock?.request("screen").then((value) => { lock = value; }).catch(() => {});
+    let lock: WakeLockSentinel | null = null;
+    // 화면 꺼짐 막기(되는 브라우저만).
+    if ("wakeLock" in navigator) navigator.wakeLock.request("screen").then((value) => { lock = value; }).catch(() => {});
     return () => { window.clearInterval(id); void lock?.release().catch(() => {}); };
   }, []);
   const sec = clockSec(clock, now);

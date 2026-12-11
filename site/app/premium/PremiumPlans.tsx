@@ -13,7 +13,6 @@ type Id = PremiumPlan["id"];
 const plan = (id: Id) => PREMIUM_PLANS.find((item) => item.id === id)!;
 const monthly = plan("monthly");
 const yearly = plan("yearly");
-const lifetime = plan("lifetime");
 export const LIFETIME_LATER = 129000;
 const LIFETIME_SEATS = 1000;
 const num = (value: number) => value.toLocaleString("ko-KR");
