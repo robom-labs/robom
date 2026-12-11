@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { access, readdir, readFile } from "node:fs/promises";
 import test from "node:test";
 import { parseRegistry, siteApps } from "../../ops/scripts/lib/registry.mjs";
-import { collectionRoutes, legacyHiddenRoutes, legacyRoutes, movedPlaceRoutes, oldAppIds, oldAppRoutes, placeDetailRoutes, placeRoutes, raceDistanceRoutes, raceMonthRoutes, raceRegionRoutes, toolRoutes, prerenderRoutes, previewRoutes, publicRoutes, raceRoutes, sidoSlugs, sitemapRoutes } from "../scripts/site-routes.mjs";
+import { collectionRoutes, movedFrameRoutes, legacyHiddenRoutes, legacyRoutes, movedPlaceRoutes, oldAppIds, oldAppRoutes, placeDetailRoutes, placeRoutes, raceDistanceRoutes, raceMonthRoutes, raceRegionRoutes, toolRoutes, prerenderRoutes, previewRoutes, publicRoutes, raceRoutes, sidoSlugs, sitemapRoutes } from "../scripts/site-routes.mjs";
 
 const ACTIVE_IDS = ["outbom", "homebom", "runningbom", "certbom"];
 
@@ -358,7 +358,7 @@ test("자료로 만드는 새 쪽(러닝 코스 곳마다·대회 모아 보기�
 });
 
 test("회원 화면은 미리 보기 띠와 함께 틀 안에서 열리고 검색에 올리지 않는다", async () => {
-  assert.deepEqual(previewRoutes, ["/today/", "/log/", "/plan/", "/plan/new/", "/train/", "/meet/", "/meet/chat/", "/me/", "/settings/"]);
+  assert.deepEqual(previewRoutes, ["/today/", "/log/", "/plan/", "/plan/new/", "/train/run/", "/train/gym/", "/train/diet/", "/meet/", "/meet/feed/", "/meet/chat/", "/me/", "/settings/"]);
   const titles = new Set();
   for (const path of previewRoutes) {
     const response = await render(path);
@@ -382,35 +382,60 @@ test("회원 화면은 미리 보기 띠와 함께 틀 안에서 열리고 검�
   for (const provider of ["카카오로 시작하기", "네이버로 시작하기", "Google로 시작하기"]) assert.match(login, new RegExp(provider));
 });
 
-test("앱 틀은 묶음 4개(달리기·둘러보기·도움·나)의 메뉴·찾기·동네·종과 아래 5칸(오늘·훈련·대회·모임·전체)을 제공한다(대개편 0-B ④-6)", async () => {
+test("앱 틀(v2 틀 1차 · 판 Frames): PC 5묶음 13줄 · 아이패드 8칸(훈련·모임은 옆으로 펼침) · 나 메뉴 · 폰 아래 5칸 A안 · 윗줄 ▦", async () => {
   const visible = visibleHtml(await (await render("/races/")).text());
   const side = visible.slice(visible.indexOf('<aside class="sh-side"'), visible.indexOf("</aside>"));
   const order = [...side.matchAll(/<a href="([^"]+)" class="sh-it"/g)].map((match) => match[1]);
-  // 결정 1: 플랜·훈련은 메뉴에서 "훈련" 하나(주소 /plan/ /train/ 그대로), 톡방은 모임 안, 고객센터는 "나" 묶음. 러닝 사전은 쪽이 생기면(14번) 도움에.
-  assert.deepEqual(order, ["/today/", "/plan/", "/log/", "/races/", "/places/", "/meet/", "/tools/", "/dict/", "/me/", "/settings/", "/help/"]);
+  assert.deepEqual(order, ["/today/", "/log/", "/plan/", "/train/run/", "/train/gym/", "/train/diet/", "/races/", "/places/", "/meet/feed/", "/meet/chat/", "/meet/", "/tools/", "/dict/"], "PC 13줄");
   assert.match(side, /<a href="\/races\/" class="sh-it" aria-current="page"/);
-  assert.deepEqual([...side.matchAll(/<nav class="sh-grp" aria-label="([^"]+)"/g)].map((match) => match[1]), ["달리기", "둘러보기", "도움", "나"]);
-  assert.doesNotMatch(side, /class="sh-subs"/, "대회 쪽에서는 훈련·모임 안 칸을 펼치지 않음");
+  assert.deepEqual([...side.matchAll(/<nav class="sh-grp" aria-label="([^"]+)"/g)].map((match) => match[1]), ["달리기", "훈련", "둘러보기", "모임", "도움"]);
+  assert.doesNotMatch(side, /class="sh-subs"/, "작은 칸 접기 없음(13줄을 늘 펼침)");
+  // 아이패드 아이콘 줄: 훈련·모임은 묶음 한 칸 → 누르면 옆으로(popover).
+  assert.equal(countOccurrences(side, 'class="sh-it sh-rail"'), 2, "아이패드 묶음 칸 2(훈련·모임)");
+  for (const key of ["train", "meet"]) assert.match(side, new RegExp(`popover[a-z]*="auto"[^>]*data-grp="${key}"|data-grp="${key}"[^>]*popover`), `${key} 펼침 칸`);
+  // 나: 맨 아래 이름을 누르면 내 정보·설정·고객센터·프리미엄·앱 받기.
+  const me = side.slice(side.indexOf('id="sh-me-pop"'));
+  for (const href of ["/me/", "/settings/", "/help/", "/premium/"]) assert.ok(me.includes(`href="${href}"`), `나 메뉴 → ${href}`);
+  assert.match(me, /앱 받기/);
+  // 폰 아래 5칸 A안: 오늘 · 훈련 · ＋기록(가운데) · 대회·코스 · 모임. 전체는 윗줄 ▦.
   const tabs = visible.slice(visible.indexOf('<nav class="sh-tabs"'));
   const tabBar = tabs.slice(0, tabs.indexOf("</nav>"));
-  assert.deepEqual([...tabBar.matchAll(/<a href="([^"]+)"/g)].map((match) => match[1]), ["/today/", "/plan/", "/races/", "/meet/"], "아래 탭 4칸 + 전체");
-  assert.match(tabBar, /<button type="button" class="sh-tab-more" aria-label="전체 메뉴"/, "다섯째 칸 = 전체 시트");
-  assert.match(tabBar, />전체</);
+  assert.deepEqual([...tabBar.matchAll(/<a href="([^"]+)"/g)].map((match) => match[1]), ["/today/", "/plan/", "/log/", "/races/", "/meet/feed/"], "아래 5칸");
+  assert.equal(countOccurrences(tabBar, 'class="sh-tab-add"'), 1, "가운데 ＋기록");
+  assert.doesNotMatch(tabBar, /<button/, "아래 칸에 시트 단추 없음");
   assert.equal(countOccurrences(tabBar, 'width="28" height="28"'), 5, "아래 탭 아이콘 28px");
-  assert.doesNotMatch(visible, /class="sh-menu"/, "윗줄 메뉴 버튼은 없앰(전체는 아래 탭)");
+  const top = visible.slice(visible.indexOf('<header class="sh-top"'), visible.indexOf("</header>"));
+  assert.match(top, /<button type="button" class="sh-tab-more" aria-label="전체 메뉴"/, "윗줄 ▦ = 전체 시트");
+  assert.doesNotMatch(visible, /class="sh-menu"/);
   assert.match(visible, /aria-label="대회·장소·훈련 찾기"/);
   assert.match(visible, /class="sh-wx"/);
   assert.match(visible, /<a href="\/premium\/" class="sh-pm" aria-label="프리미엄 · 곧 오픈"/);
   assert.doesNotMatch(visible, /class="sh-preview"/, "공개 쪽에는 미리 보기 띠가 없다");
   assert.doesNotMatch(side, /class="sh-qr"/, "왼쪽 메뉴 QR 카드 없음");
-  assert.match(side, /class="sh-phone"[^>]*>[\s\S]{0,400}앱 받기/, "메뉴 아래 작은 줄: 앱 받기");
-  // 훈련 안(러닝)에 있으면 큰 칸 "훈련"은 묶음 표시, 작은 칸 "러닝"이 지금 쪽.
-  const train = visibleHtml(await (await render("/train/")).text());
-  const trainSide = train.slice(train.indexOf('<aside class="sh-side"'), train.indexOf("</aside>"));
-  assert.match(trainSide, /<a href="\/plan\/" class="sh-it" aria-current="true"/);
-  assert.match(trainSide, /<div class="sh-subs" role="group" aria-label="훈련 안">[\s\S]*<a href="\/train\/" aria-current="page">러닝</);
-  assert.match(trainSide, /<a href="\/train\/#gym">근력</);
-  assert.match(trainSide, /<a href="\/train\/#diet">식단</);
+  // 바닥글: 법 3개 + 많이 찾는 쪽 3개 + 출처 한 줄(버전·메일은 화면에 없음).
+  const foot = visible.slice(visible.indexOf('<footer class="sh-foot"'));
+  for (const href of ["/terms/", "/privacy/", "/terms/location/", ...toolRoutes]) assert.ok(foot.includes(`href="${href}"`), `바닥글 → ${href}`);
+  assert.doesNotMatch(foot.slice(0, foot.indexOf("</footer>")), /mailto:|웹 v\d|build [0-9a-f]{7}/, "바닥글에 메일·버전 없음");
+  // 훈련 › 근력: 큰 칸 "근력"이 지금 쪽, 위 탭은 진짜 주소 링크.
+  const gym = visibleHtml(await (await render("/train/gym/")).text());
+  const gymSide = gym.slice(gym.indexOf('<aside class="sh-side"'), gym.indexOf("</aside>"));
+  assert.match(gymSide, /<a href="\/train\/gym\/" class="sh-it" aria-current="page"/);
+  assert.match(gymSide, /class="sh-it sh-rail"[^>]*aria-current="true"|aria-current="true"[^>]*class="sh-it sh-rail"/, "아이패드 훈련 칸 켜짐");
+  assert.match(gym, /<nav class="tr-tabs" aria-label="훈련 종류">[\s\S]*<a href="\/train\/gym\/" class="ui-seg-btn" aria-current="page">근력</);
+});
+
+test("옛 주소 /train/ 은 진짜 주소로 넘긴다(#gym·#diet·#훈련 포함) · 새 주소는 검색에 올리지 않는다(v2 틀 1차)", async () => {
+  assert.deepEqual(movedFrameRoutes, ["/train/"]);
+  const html = await (await render("/train/")).text();
+  assert.match(html, /location\.replace\(h==="gym"\?"\/train\/gym\/":h==="diet"\?"\/train\/diet\/":"\/train\/run\/"/);
+  assert.equal(metadataOf(html).canonical, "https://robom.kr/train/run/");
+  assert.match(html, /<meta name="robots" content="noindex, follow"/);
+  assert.ok(!sitemapRoutes.includes("/train/") && prerenderRoutes.includes("/train/"));
+  for (const path of ["/train/run/", "/train/gym/", "/train/diet/", "/meet/feed/"]) {
+    const page = await (await render(path)).text();
+    assert.equal(metadataOf(page).canonical, `https://robom.kr${path}`, path);
+    assert.ok(!sitemapRoutes.includes(path) && prerenderRoutes.includes(path), path);
+  }
 });
 
 test("약관·404·환불·계정 지우기도 앱 틀(왼쪽 메뉴·아래 탭) 안에서 연다(대개편 0-B)", async () => {
@@ -693,11 +718,14 @@ test("QR·글꼴·아이콘 자산과 모바일 접근성 계약이 존재하며
   ]);
   const css = cssParts.join("\n");
   await Promise.all([
-    "../public/og-v2.png", "../public/icons/robom-192.png", "../public/icons/robom-512.png", "../public/icons/runningbom.svg",
-    "../public/brand/bom-runningbom.svg", "../public/fonts/LICENSE.txt",
+    "../public/og-v2.png", "../public/icons/robom-192.png", "../public/icons/robom-512.png", "../public/fonts/LICENSE.txt",
     "../public/fonts/barlow/barlow-condensed-600-italic.woff2", "../public/fonts/barlow/barlow-condensed-700-italic.woff2",
     ...apps.flatMap(({ id }) => [`../public/install/qr/${id}.svg`, `../public/install/qr/${id}.png`]),
   ].map((path) => access(new URL(path, import.meta.url))));
+  // v2 틀 1차: 옛 SVG(봄 꽃 마크·옛 탭 아이콘)는 지웠다 — 로고·아이콘은 로봄 러너(brand/mascot) PNG 한 벌.
+  for (const path of ["../public/favicon.svg", "../public/icons/robom.svg", "../public/icons/runningbom.svg", "../public/brand/bom-robom.svg", "../public/brand/bom-runningbom.svg"]) {
+    await assert.rejects(access(new URL(path, import.meta.url)), path);
+  }
   // 예전 패밀리 앱(야외봄·청약봄·자격증봄)의 아이콘·워드마크·설치 QR 은 지웠고, QR 목록에는 로봄(러닝봄) 것만 있다.
   for (const id of oldAppIds) {
     for (const path of [`../public/icons/${id}.svg`, `../public/brand/bom-${id}.svg`, `../public/install/qr/${id}.svg`, `../public/install/qr/${id}.png`]) {
