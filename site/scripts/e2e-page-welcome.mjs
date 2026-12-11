@@ -349,7 +349,7 @@ try {
     assert.doesNotMatch(await page.locator(".st").innerText(), /예시 러너|2 \/ 3개 사용 중|참여 중인 톡방 3개/, `${width}: 회원 설정에 예시 러너 값 없음`);
     await page.locator(".mb-account button", { hasText: "이 브라우저에서 로그아웃" }).click();
     await page.waitForURL(`${baseUrl}/`);
-    await page.waitForSelector(".ld-top");
+    await page.waitForSelector(".ld-score"); // 첫 화면(손님): 점수 카드(11a 새 첫 화면)
     assert.equal(await page.evaluate(() => localStorage.getItem("robom-auth")), null, `${width}: 세션 표시 지움`);
     assert.deepEqual(errors, [], `${width}: 콘솔 오류\n${page.timeline()}`);
     flows += 1;

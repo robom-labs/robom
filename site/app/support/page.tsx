@@ -1,34 +1,17 @@
-// 예전부터 있던 지원 주소(/support). 로봄 문의 창구를 안내한다.
-// 예전 패밀리 앱(야외봄·청약봄·자격증봄) 안내는 12/8 피리님 결정으로 뺐다. 그 앱들의 설치 안내(/get/<id>/)도 지웠고, 방침 주소(/privacy/<id>/)만 Play 등록 정보 때문에 검색 제외로 살아 있다.
-import { BreadcrumbLd } from "@/components/seo/JsonLd";
+// 예전부터 있던 지원 주소(/support/ — Play 등록 정보 등 바깥에 적힌 주소라 살린다). 대개편 11a "고객센터 한 곳":
+// 따로 있던 "고객 지원" 한 줄 화면을 없애고 /help/ 와 같은 고객센터 화면(HelpScreen)을 그린다 — 글이 두 곳에서 따로 놀지 않는다.
+// 정적 배포라 서버 넘김(301)이 없고, 이 주소는 아직 사이트맵(site-routes 의 legacyRoutes, 0-C 몫)에 있어 대표 주소는 자기 자신으로 둔다.
+// 사이트맵에서 빠지면 canonical 을 /help/ 로 바꾼다(REQUESTS 11a → 0-C).
 import type { Metadata } from "next";
-import { IconArrowRight, IconMail } from "@/components/icons";
-import { Button } from "@/components/ui";
-import { PageShell } from "../components";
-import { contactHref, SITE_VERSION } from "../app-data";
-import "./support.css";
+import { pageMeta } from "@/lib/seo";
+import { HelpScreen } from "../help/HelpScreen";
 
-export const metadata: Metadata = {
-  title: "고객 지원",
-  description: "로봄 사용 중 궁금한 점, 오류, 틀린 대회 정보, 광고·제휴 문의를 hello.robom@gmail.com 한곳에서 받아요.",
-  alternates: { canonical: "/support/" },
-};
+export const metadata: Metadata = pageMeta({
+  title: "고객 지원 · 문의 메일",
+  description: "로봄 고객 지원 · 오류·틀린 대회 정보·광고·제휴 문의는 hello.robom@gmail.com 한곳 · 자주 묻는 질문과 환불 안내도 여기서 · 평일 2일 안 답변.",
+  path: "/support/",
+});
 
 export default function SupportPage() {
-  return (
-    <PageShell current="help">
-      <section className="info-page sp">
-        <p className="eyebrow"><span aria-hidden="true" /> SUPPORT</p>
-        <h1>고객 지원</h1>
-        <p className="info-lead">사용 방법, 오류, 틀린 대회 정보, 광고·제휴 제안을 한 메일에서 받아요. 개인정보나 인증번호는 메일에 적지 마세요.</p>
-        <div className="sp-actions">
-          <Button variant="primary" href={contactHref()}><IconMail size={18} />hello.robom@gmail.com</Button>
-          <Button variant="secondary" href="/help/">자주 묻는 질문 보기 <IconArrowRight size={16} /></Button>
-        </div>
-        <p className="sp-meta">평일 2일 안에 답해요 · 사이트에는 광고가 없어요</p>
-        <p className="version-note">로봄 웹 v{SITE_VERSION} · 개발자 로봄</p>
-      </section>
-      <BreadcrumbLd items={[{ name: "고객 지원", path: "/support/" }]} />
-    </PageShell>
-  );
+  return <HelpScreen path="/support/" />;
 }

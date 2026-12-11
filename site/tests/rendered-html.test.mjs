@@ -64,51 +64,55 @@ test("registry ID 집합은 정확히 4개 활성 앱이다", async () => {
   assert.deepEqual(apps.map(({ id }) => id), ACTIVE_IDS);
 });
 
-test("첫 화면은 로봄 러닝 코치 랜딩이며 다른 앱을 보여 주지 않는다", async () => {
+test("첫 화면은 3초 판(점수 카드·타일 4개·곧 접수 대회·홈 화면에 두기)이며 다른 앱을 보여 주지 않는다", async () => {
   const response = await render();
   assert.equal(response.status, 200);
   const html = await response.text();
   const visible = visibleHtml(html);
   assert.match(html, /<html lang="ko"/);
-  assert.match(html, /<title>로봄 \| 전국 마라톤 대회 일정·러닝 코스·러닝 플랜<\/title>/);
-  assert.match(visible, /<h1[^>]*>달리는 모든 날의<br\/?>러닝 코치, <em>로봄<\/em><\/h1>/);
+  assert.match(html, /<title>로봄 \| 오늘 뛰어도 될까\? 러닝 점수·마라톤 대회 일정·러닝 코스<\/title>/);
+  assert.match(visible, /<h1[^>]*>달리기 전에 여는 로봄<\/h1>/);
   assert.equal(countOccurrences(visible, "<h1"), 1);
   assert.match(html, /본문 바로가기/);
   assert.match(html, /data-build-sha="[^"]+"/);
 
-  // §47 새 첫 화면: 앱은 이미 나와 있다(출시 전 문구 없음). Play 버튼 + QR, 로그인·가입 카드, 넘기는 소개판 1~5.
-  assert.match(visible, /href="https:\/\/play\.google\.com\/store\/apps\/details\?id=kr\.robom\.runningbom"/);
-  assert.match(visible, /Google Play에서 받기/);
-  for (const forbidden of ["새 앱 준비 중", "지금은 대회 달력 앱", "새 로봄 앱은 언제", "애플워치", "Apple Watch", "둘러보기"]) assert.doesNotMatch(visible, new RegExp(forbidden), forbidden);
-  assert.equal(countOccurrences(visible, 'class="ld-start"'), 1, "로그인·가입 카드");
-  assert.equal(countOccurrences(visible, 'class="ld-get"'), 1, "앱 받기 카드");
-  assert.equal(countOccurrences(visible, 'role="tab"'), 5, "소개판 번호 5개");
-  assert.equal(countOccurrences(visible, 'role="tabpanel"'), 5, "소개판 5장 모두 HTML 안(검색용)");
-  assert.match(visible, /aria-label="이전 소개"/);
-  assert.match(visible, /aria-label="다음 소개"/);
-  assert.match(visible, /내 동네, 지금 달리기 몇 점\?/);
-  assert.match(visible, /휴대폰·태블릿·PC 어디서나 같은 계정/);
-  // 첫 화면 윗줄은 로고만, 값표·자주 묻는 질문·기기 구역은 첫 화면에서 뺐다(각자 자기 쪽에).
-  for (const gone of ['class="pub-links"', 'class="pub-get', 'class="pub-menu"', 'class="ld-plan-card"', 'class="ld-life"', '<details class="ui-acc"', 'class="ld-feature"']) assert.equal(countOccurrences(visible, gone), 0, gone);
-  // 조금 내리면 안내 띠: 내 계정·고객센터·프리미엄, 로그인 없이 보는 대회·코스 링크(검색 길).
-  for (const href of ["/me/", "/premium/", "/races/", "/places/"]) assert.match(visible, new RegExp(`class="ld-guide[\\s\\S]*href="${href}`), `안내 띠 ${href}`);
+  // 대개편 11a(시안 보드 Home): 손님도 앱과 같은 틀(왼쪽 메뉴·아래 탭), 점수 카드 + 코랄 하나, 타일 4개, 곧 접수 대회, 홈 화면에 두기 한 줄.
+  assert.match(visible, /class="sh-side"/, "왼쪽 메뉴");
+  assert.match(visible, /class="sh-tabs"/, "아래 탭");
+  assert.equal(countOccurrences(visible, 'class="ld-score '), 1, "점수 카드");
+  assert.match(visible, /<a[^>]*href="\/today\/"[^>]*class="ds-btn ds-btn--primary ds-btn--lg ld-sc-go"|<a[^>]*class="ds-btn ds-btn--primary ds-btn--lg ld-sc-go"[^>]*href="\/today\/"/, "코랄: 오늘 뛰어도 될까? 보기 → /today/");
+  assert.match(visible, /오늘 뛰어도 될까\? 보기/);
+  assert.equal(countOccurrences(visible, "ds-btn--primary"), 1, "코랄 하나");
+  const tiles = visible.slice(visible.indexOf('class="ld-tiles"'));
+  const tileHrefs = [...tiles.slice(0, tiles.indexOf("</nav>")).matchAll(/href="([^"]+)"/g)].map((match) => match[1]);
+  assert.deepEqual(tileHrefs, ["/today/", "/races/", "/places/", "/plan/"], "타일 4개");
+  const soon = visible.slice(visible.indexOf('class="ld-soon-list"'));
+  const soonRows = [...soon.slice(0, soon.indexOf("</ul>")).matchAll(/href="(\/races\/[^"]+\/)"/g)];
+  assert.ok(soonRows.length >= 1 && soonRows.length <= 3, `곧 접수 대회 ${soonRows.length}줄`);
+  assert.match(visible, /홈 화면에 두면 앱처럼 바로 열려요/);
+  assert.match(visible, /<a[^>]*href="\/login\/"[^>]*>[\s\S]{0,120}로그인/, "작은 로그인 버튼");
+  // 결정 2(12/10): 앱 받기(Play·QR)·로그인 카드·넘기는 소개판은 내렸다. 출시 전 문구·애플워치·둘러보기 없음.
+  for (const forbidden of ["Google Play에서 받기", "새 앱 준비 중", "지금은 대회 달력 앱", "새 로봄 앱은 언제", "애플워치", "Apple Watch"]) assert.doesNotMatch(visible, new RegExp(forbidden), forbidden);
+  // "웹에서 둘러보기" 같은 말은 본문에 없다(메뉴 묶음 이름 "둘러보기"는 0-B 틀 몫이라 본문만 본다).
+  assert.doesNotMatch(visible.slice(visible.indexOf("<main"), visible.indexOf("</main>")), /둘러보기/, "본문에 둘러보기 없음");
+  for (const gone of ['class="pub-', 'class="ld-start"', 'class="ld-get"', 'role="tab"', 'class="ld-plan-card"', 'class="ld-life"', '<details class="ui-acc"', 'class="ld-feature"', 'src="/install/qr/']) assert.equal(countOccurrences(visible, gone), 0, gone);
+  // 조금 내리면 검색 길: 대회·러닝 코스·도구·고객센터 링크.
+  for (const href of ["/races/", "/places/", "/tools/pace/", "/help/"]) assert.match(visible, new RegExp(`class="ld-guide[\\s\\S]*href="${href}`), `바로 보기 ${href}`);
   // 바닥글 안내 링크와 문의 주소.
   for (const href of ["/terms/", "/privacy/", "/refund/", "/help/"]) assert.match(visible, new RegExp(`href="${href}"`), href);
   assert.match(visible, /hello\.robom@gmail\.com/);
 
-  // 다른 패밀리 앱은 첫 화면과 메뉴에 나오지 않는다(설치 QR은 로봄 앱 것 하나뿐).
+  // 다른 패밀리 앱은 첫 화면과 메뉴에 나오지 않는다.
   for (const forbidden of ["야외봄", "청약봄", "자격증봄", "outbom", "homebom", "certbom"]) assert.doesNotMatch(visible, new RegExp(forbidden), forbidden);
-  assert.equal(countOccurrences(visible, 'src="/install/qr/'), 1);
-  assert.match(visible, /src="\/install\/qr\/runningbom\.svg"/);
   // 무료 체험·카운트다운·웹 결제 문구는 쓰지 않는다.
-  for (const forbidden of ["무료 체험", "7일 무료", "지금 결제", "운영 중", "홈 화면에 추가"]) assert.doesNotMatch(visible, new RegExp(forbidden), forbidden);
+  for (const forbidden of ["무료 체험", "7일 무료", "지금 결제", "운영 중"]) assert.doesNotMatch(visible, new RegExp(forbidden), forbidden);
   assert.doesNotMatch(html, /href="[^"]*(?:github\.io|vercel\.app)[^"]*"/);
 
   const nodes = jsonLdNodes(html);
   assert.equal(nodes.filter((node) => node["@type"] === "WebSite").length, 1);
   assert.equal(nodes.find((node) => node["@type"] === "Organization").name, "로봄");
   assert.equal(nodes.filter((node) => node["@type"] === "FAQPage").length, 0, "첫 화면에 질문 구역이 없으니 FAQPage 도 없음(§47)");
-  assert.equal(nodes.filter((node) => node["@type"] === "SoftwareApplication").length, 0);
+  assert.equal(nodes.filter((node) => node["@type"] === "SoftwareApplication" || node["@type"] === "MobileApplication").length, 0, "앱 받기를 내려 앱 구조화 자료 없음(결정 2)");
 });
 
 test("미리보기(/apps) 경로는 완전히 제거되어 404다", async () => {
@@ -127,42 +131,27 @@ test("미리보기(/apps) 경로는 완전히 제거되어 404다", async () => 
   for (const href of ['href="/"', 'href="/races/"', 'href="/places/"']) assert.ok(missingHtml.includes(href), `404 ${href}`);
 });
 
-test("설치 안내는 로봄(러닝봄) 앱 하나뿐이며 실제 스토어 상태를 따르고, 예전 패밀리 앱 설치 안내는 없다(404)", async () => {
+test("설치 안내 주소(/get/runningbom/)는 '홈 화면에 두기' 안내이고(결정 2), 예전 패밀리 앱 설치 안내는 없다(404)", async () => {
   const installApps = siteApps(await registryApps());
   assert.deepEqual(installApps.map(({ id }) => id), ["runningbom"]);
-  for (const { id, google_play_status: googlePlayStatus, google_play_url: googlePlayUrl } of installApps) {
+  for (const { id } of installApps) {
     const installResponse = await render(`/get/${id}`);
     assert.equal(installResponse.status, 200, `get/${id}`);
     const html = await installResponse.text();
-    assert.match(html, /<title>로봄\(러닝봄\) 앱 받기 · 마라톤 대회·러닝 코스 \| 로봄<\/title>/);
-    assert.match(html, new RegExp(`robom\\.kr/get/${id}`));
-    assert.match(html, new RegExp(`/install/qr/${id}\\.svg`));
-    if (googlePlayStatus === "live") {
-      assert.match(html, /정식 출시/);
-      assert.match(html, /Google Play에 정식 출시되었습니다/);
-      assert.match(html, new RegExp(googlePlayUrl.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
-    } else {
-      assert.match(html, /출시 준비 중/);
-      assert.match(html, /2026년 8월 출시 예정/);
-      assert.match(html, /출시 뒤에도 이 주소와 QR에서 공식 설치 안내를 만날 수 있습니다/);
-      assert.match(html, /로봄 홈으로/);
-      assert.doesNotMatch(visibleHtml(html), /class="store-action"/, `${id}: Google Play 설치 버튼`);
-    }
-    // PWA·웹 사용·미리보기·자동 이동은 모두 제거
-    for (const forbidden of ["Safari에서", "홈 화면에 추가", "화면 미리보기", "App Store", "웹으로"]) {
-      assert.doesNotMatch(html, new RegExp(forbidden), `${id}: ${forbidden}`);
-    }
+    const visible = visibleHtml(html);
+    assert.match(html, /<title>로봄을 홈 화면에 두기 · 앱처럼 바로 열기 \| 로봄<\/title>/);
+    assert.match(visible, /<h1[^>]*>로봄을 홈 화면에 두기<\/h1>/);
+    assert.match(html, new RegExp(`<link rel="canonical" href="https://robom\\.kr/get/${id}/"`));
+    // 기기마다 방법(아이폰 사파리·안드로이드·PC), 예전 러닝봄 앱 사용자 안내 한 줄.
+    for (const text of ["아이폰 사파리", "홈 화면에 추가", "안드로이드", "PC", "예전 러닝봄 앱"]) assert.ok(visible.includes(text), `${id}: ${text}`);
+    // 앱 받기(스토어 버튼·QR)는 내렸다. 브라우저가 설치 창을 줄 때만 진짜 버튼이 생겨서, 구운 HTML 에는 설치 버튼이 없다.
+    for (const forbidden of [/href="[^"]*play\.google\.com/, /Google Play에서 받기/, /class="store-action"/, /src="\/install\/qr\//, /App Store/, /출시 예정/]) assert.doesNotMatch(visible, forbidden, `${id}: ${forbidden}`);
+    assert.equal(countOccurrences(visible, "ds-btn--primary"), 0, `${id}: 구운 HTML 에 가짜 설치 버튼 없음`);
+    assert.match(visible, /class="sh-side"/, `${id}: 앱 틀`);
     const nodes = jsonLdNodes(html);
     assert.equal(nodes.filter((node) => node["@type"] === "BreadcrumbList").length, 1);
-    assert.equal(nodes.filter((node) => node["@type"] === "SoftwareApplication").length, googlePlayStatus === "live" ? 1 : 0);
-    if (googlePlayStatus === "live") {
-      assert.match(JSON.stringify(nodes), /"operatingSystem":"Android"/);
-      assert.match(JSON.stringify(nodes), /"installUrl":"https:\/\/play\.google\.com/);
-    } else {
-      assert.doesNotMatch(JSON.stringify(nodes), /operatingSystem|installUrl/);
-    }
-    assert.doesNotMatch(JSON.stringify(nodes), /"offers"|aggregateRating|review|FAQPage/);
-    // 로봄(러닝봄) 설치 쪽은 검색에 올린다.
+    assert.equal(nodes.filter((node) => node["@type"] === "SoftwareApplication" || node["@type"] === "MobileApplication").length, 0, `${id}: 앱 구조화 자료 없음`);
+    assert.doesNotMatch(JSON.stringify(nodes), /"offers"|aggregateRating|review|FAQPage|operatingSystem|installUrl/);
     assert.doesNotMatch(html, /<meta name="robots" content="noindex/, `${id}: 검색에 올림`);
   }
   // 예전 패밀리 앱(야외봄·청약봄·자격증봄) 설치 안내는 12/8 정리로 지웠다: 없는 주소(404).
@@ -173,7 +162,9 @@ test("예전 패밀리 앱은 새 로봄 사이트 화면·구조화 데이터·
   assert.deepEqual(oldAppIds, ["outbom", "homebom", "certbom"]);
   const html = await (await render("/support")).text();
   const visible = visibleHtml(html);
-  assert.match(visible, /<h1[^>]*>고객 지원<\/h1>/);
+  // 대개편 11a: 예전 주소 /support/ 도 고객센터 한 화면(같은 부품)을 그린다.
+  assert.match(visible, /<h1[^>]*>고객센터<\/h1>/);
+  assert.match(visible, /id="ask"/, "support: 문의하기 칸");
   assert.doesNotMatch(visible, /다른 앱 안내|src="\/install\/qr\//);
   assert.equal(jsonLdNodes(html).filter((node) => node["@type"] === "SoftwareApplication").length, 0);
   // 새 사이트의 모든 공개·미리 보기 쪽과 /support·/licenses 에는 다른 앱 이름·링크가 없다.
@@ -597,13 +588,21 @@ test("장소 자료와 장소 쪽은 16개 시·도 모두의 진짜 장소를 �
 
 test("프리미엄·고객센터·환불·계정 지우기 쪽은 값과 환불 약속을 그대로 보여 준다", async () => {
   const premium = visibleHtml(await (await render("/premium/")).text());
-  for (const text of ["로봄 프리미엄", "11,900", "59,900", "99,000", "129,000", "결제 후 7일 안 전액 환불", "앱에서 프리미엄 보기"]) assert.ok(premium.includes(text), `premium: ${text}`);
+  for (const text of ["로봄 프리미엄", "11,900", "59,900", "99,000", "129,000", "결제 후 7일 안 전액 환불", "결제 방법은 정식 오픈 때 먼저 안내"]) assert.ok(premium.includes(text), `premium: ${text}`);
+  // 결정 2(12/10): 웹만으로 끝까지 — 앱으로 보내는 버튼·누르면 "앱에서" 알림만 뜨던 가짜 버튼은 없다.
+  for (const gone of ["앱에서 프리미엄 보기", "웹 결제 없음 · 앱에서 결제", "사전 체험하기 (남은"]) assert.ok(!premium.includes(gone), `premium 옛 버튼: ${gone}`);
   for (const forbidden of ["무료 체험", "7일 무료", "카드 번호"]) assert.ok(!premium.includes(forbidden), `premium: ${forbidden}`);
   // 정식 오픈 날은 아직 모른다(24판 §15, 12/6 피리님 말: 프리미엄 사전 체험 이벤트). 날짜·D-day·제안 중인 값은 보이지 않는다.
-  for (const text of ["프리미엄 사전 체험 이벤트 · 곧 정식 오픈 예정", "사전 체험 중", "사전 체험 · 남은 개수", "사전 체험하기 (남은 3/3)", "오픈하면 알림 받기", "정식 오픈 뒤", "5번 달리기까지", "프리미엄 훈련 3개 골라 열기", "기록은 잠그지 않음"]) assert.ok(premium.includes(text), `premium: ${text}`);
+  for (const text of ["프리미엄 사전 체험 이벤트 · 곧 정식 오픈 예정", "사전 체험 중", "사전 체험 · 남은 개수", "처음 받는 개수", "오픈하면 알림 받기", "정식 오픈 뒤", "5번 달리기까지", "프리미엄 훈련 3개 골라 열기", "기록은 잠그지 않음"]) assert.ok(premium.includes(text), `premium: ${text}`);
   const home = visibleHtml(await (await render("/")).text());
-  assert.ok(home.includes("프리미엄 사전 체험 이벤트 · 곧 정식 오픈 예정") && home.includes("사전 체험 중"), "home: premium status");
-  for (const [name, html] of [["premium", premium], ["home", home], ["help", visibleHtml(await (await render("/help/")).text())]]) {
+  // 새 첫 화면(3초 판)에는 프리미엄 카드가 없다: 상태는 윗줄 프리미엄 칸(모든 쪽 같음)으로 보인다.
+  assert.match(home, /<a href="\/premium\/" class="sh-pm" aria-label="프리미엄 · 곧 오픈"/, "home: premium status");
+  // 첫 화면의 "곧 접수하는 대회" 줄·대회 모아 보기 링크는 진짜 대회 날짜(예: "1월 1일(금) 접수 시작")를 보여 준다(REQUESTS D1 → 11a).
+  // 결제·오픈 문구 검사는 대회 쪽으로 가는 링크(<a href="/races/…">…</a>)만 빼고 나머지 전부에 그대로 한다 — 대회 링크 안 글은 대회 이름·날짜뿐이다.
+  const homeRaceLinks = home.match(/<a [^>]*href="\/races\/[^"]*"[^>]*>[\s\S]*?<\/a>/g) ?? [];
+  for (const link of homeRaceLinks) assert.doesNotMatch(link.replace(/<[^>]+>/g, " "), /프리미엄|결제|맛보기|원\/월/, `home 대회 링크에 결제 글 없음: ${link.slice(0, 80)}`);
+  const homeWithoutRaceLinks = homeRaceLinks.reduce((rest, link) => rest.replace(link, ""), home);
+  for (const [name, html] of [["premium", premium], ["home", homeWithoutRaceLinks], ["help", visibleHtml(await (await render("/help/")).text())]]) {
     for (const forbidden of ["1월 오픈", "1월 1일", "12월 31일", "1월 31일", "12월은 맛보기", "맛보기", "가오픈", "곧 열려요", "열리면 알림", "월 9,900원", "9,900원/월"]) assert.ok(!html.includes(forbidden), `${name}: ${forbidden}`);
     assert.doesNotMatch(html, /프리미엄[^<]{0,12}D-\d/, `${name}: premium D-day`);
   }
@@ -634,7 +633,7 @@ test("네이버 소유확인과 검색엔진 접근 계약은 빌드 결과에 �
 
 test("지원·정책·라이선스 경로를 유지한다", async () => {
   const routes = [
-    ["/support", "고객 지원"], ["/privacy", "개인정보처리방침"], ["/privacy/outbom", "야외봄 개인정보처리방침"],
+    ["/support", "고객센터"], ["/privacy", "개인정보처리방침"], ["/privacy/outbom", "야외봄 개인정보처리방침"],
     ["/privacy/homebom", "청약봄 개인정보처리방침"], ["/privacy/runningbom", "러닝봄 개인정보처리방침"],
     ["/privacy/certbom", "자격증봄 개인정보처리방침"],
     ["/terms", "이용약관"], ["/licenses", "오픈소스 라이선스"], ["/open-source", "오픈소스 라이선스"],

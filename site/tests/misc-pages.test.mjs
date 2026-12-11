@@ -61,7 +61,7 @@ test("시·도별 장소 쪽: 맨 위 지역 바로가기(전국 + 16), 지금 �
 
 test("프리미엄: 사전 체험 문구·승인된 값·표·값 카드·환불·코랄 하나", async () => {
   const html = await page("/premium/");
-  for (const text of ["프리미엄 사전 체험 이벤트 · 곧 정식 오픈 예정", "웹 결제 없음 · 앱에서 결제", "오픈하면 알림 받기", "사전 체험 · 남은 개수", "무료 · 사전 체험 · 프리미엄", "정식 오픈 뒤", "오픈하면 내는 값", "세 가지 모두 같은 기능", "<b>프리미엄 혜택</b>톡방 30개 · 크루방 운영 5개", "창립 러너 평생", "첫 1,000명, 그 뒤 129,000원", "전액 환불", "앱에서 프리미엄 보기", "자주 묻는 질문"]) assert.ok(html.includes(text), `premium: ${text}`);
+  for (const text of ["프리미엄 사전 체험 이벤트 · 곧 정식 오픈 예정", "지금은 결제 없음", "결제 방법은 정식 오픈 때 먼저 안내", "오픈하면 알림 받기", "사전 체험 · 남은 개수", "무료 · 사전 체험 · 프리미엄", "정식 오픈 뒤", "오픈하면 내는 값", "세 가지 모두 같은 기능", "<b>프리미엄 혜택</b>톡방 30개 · 크루방 운영 5개", "창립 러너 평생", "첫 1,000명, 그 뒤 129,000원", "전액 환불", "처음 받는 개수", "자주 묻는 질문"]) assert.ok(html.includes(text), `premium: ${text}`);
   // 히어로 값 한 줄: 연·월.
   assert.match(html, /오픈하면 <b>연 <span class="num">59,900<\/span>원<\/b>/);
   assert.match(html, /월 <span class="num">11,900<\/span>원/);
@@ -84,7 +84,8 @@ test("프리미엄: 사전 체험 문구·승인된 값·표·값 카드·환불
   // 코랄 채움: 머리줄 1 + 휴대폰 아래 고정 1(같은 행동 반복).
   assert.equal(primaries(html), 2);
   for (const word of FORBIDDEN) assert.ok(!html.includes(word), `premium: ${word}`);
-  assert.doesNotMatch(html, /D-\d/);
+  // D-day 글은 어디에도 없다. 빌드가 붙이는 파일 이름(/assets/hooks-D-4s122M.js 같은 내용 해시)은 글이 아니라서 그 주소만 빼고 본다.
+  assert.doesNotMatch(html.replace(/\/assets\/[\w.-]+\.(?:js|css|woff2|webp|png|svg)/g, "/assets/…"), /D-\d/);
 });
 
 test("고객센터: 찾기·분류·문의하기(메일 주소), 코랄 하나 · 위쪽 칩 줄 없음(§56)", async () => {
