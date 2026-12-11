@@ -406,3 +406,64 @@ export async function revertRestDay(db: LiveDb, date: string): Promise<LiveResul
   if (!realDate(date)) return fail("INVALID_INPUT");
   return done(await db.rpc<Row>(LIVE_RPC.syncRevertRestDay, { p_date: date }), toSyncRestDay);
 }
+
+// ── lib/blocks store.ts 모양에 맞춘 얇은 창구(#192) ────────────────────────────────────────────────────
+// store.ts Days 의 lines(BlockLine) · gone({id, at}) 를 그대로 주고받는다. 결과는 mergeLines(local, remote) 의 remote 로 바로 넣으면 됨.
+
+/** lib/blocks BlockLine 과 같은 모양(블록은 서버가 보는 칸만 적음). */
+export type DaysLine<B extends SyncBlock = SyncBlock> = { id: string; date: string; slot: SyncSlot; blocks: B[]; name?: string; updatedAt: number };
+/** 지운 표시: store.ts Days.gone 과 같은 모양(at = 지운 기기 시각 ms). */
+export type DaysGone = { id: string; at: number };
+export type DaysPull<B extends SyncBlock = SyncBlock> = { lines: DaysLine<B>[]; gone: DaysGone[]; nextSince: string; full: boolean };
+/** 보낸 결과: 서버가 이긴 것만(더 늦은 고침이 서버에 이미 있던 줄). 둘 다 비면 모두 들어감. */
+export type DaysPush<B extends SyncBlock = SyncBlock> = { lines: DaysLine<B>[]; gone: DaysGone[]; sent: number };
+
+/** 서버 줄 → BlockLine(지운 줄은 gone 으로 — daysFrom 이 나눔). */
+export function toDaysLine<B extends SyncBlock = SyncBlock>(line: SyncLine<B>): DaysLine<B> {
+  const out: DaysLine<B> = { id: line.id, date: line.date, slot: line.slot, blocks: line.blocks, updatedAt: line.updatedAt };
+  if (line.name) out.name = line.name;
+  return out;
+}
+/** 서버 줄 목록 → { lines(살아 있는 줄), gone(지운 줄) }. */
+export function daysFrom<B extends SyncBlock = SyncBlock>(lines: readonly SyncLine<B>[]): { lines: DaysLine<B>[]; gone: DaysGone[] } {
+  const live: DaysLine<B>[] = [], gone: DaysGone[] = [];
+  for (const line of lines) {
+    if (line.deleted) gone.push({ id: line.id, at: line.updatedAt });
+    else live.push(toDaysLine(line));
+  }
+  return { lines: live, gone };
+}
+
+/** 가져오기(store.ts 모양): since(지난번 nextSince) 뒤 바뀐 줄만. 비우면 처음 전부. 날짜 범위는 since 로 충분해 따로 없음. */
+export async function pullDays<B extends SyncBlock = SyncBlock>(db: LiveDb, since?: string | null): Promise<LiveResult<DaysPull<B>>> {
+  const result = await pullSync(db, since);
+  if (!result.ok) return result;
+  const { lines, gone } = daysFrom(result.data.lines as SyncLine<B>[]);
+  return { ok: true, data: { lines, gone, nextSince: result.data.nextSince, full: result.data.full } };
+}
+
+/** 보내기(store.ts 모양): 바뀐 줄(lines) + 지운 줄(gone)을 한 번에. 31개씩 나눠 보내고, 지운 표시를 먼저 보내 하루 줄 수 한도에 덜 걸리게 함.
+ *  보내기 전 검사에 하나라도 걸리면 아무것도 안 보냄. 중간 묶음에서 서버가 거절하면 그 오류를 돌려줌(앞 묶음은 이미 들어감 — 다시 보내도 같은 결과). */
+export async function pushDays<B extends SyncBlock = SyncBlock>(
+  db: LiveDb, days: { lines?: readonly SyncLineInput<B>[]; gone?: readonly DaysGone[] }, today = kstToday(),
+): Promise<LiveResult<DaysPush<B>>> {
+  const lines = days.lines ?? [], gone = days.gone ?? [];
+  for (const item of gone) if (!item || !SYNC_ID.test(item.id) || !Number.isFinite(item.at)) return fail("INVALID_INPUT");
+  for (const line of lines) { const problem = lineProblem(line, today); if (problem) return fail(problem); }
+  const payloads: Row[] = [
+    ...gone.map((item) => ({ id: item.id, deleted: true, client_ms: Math.max(0, Math.round(item.at)) })),
+    ...lines.map(linePayload),
+  ];
+  const won: DaysPush<B> = { lines: [], gone: [], sent: 0 };
+  for (let start = 0; start < payloads.length; start += SYNC_LIMITS.batch) {
+    const chunk = payloads.slice(start, start + SYNC_LIMITS.batch);
+    const result = done(await db.rpc<Row>(LIVE_RPC.syncPutLines, { p_lines: chunk }), (raw) => (Array.isArray(obj(raw).results) ? (obj(raw).results as unknown[]).map(toPutResult) : []));
+    if (!result.ok) return result;
+    won.sent += chunk.length;
+    const lost = result.data.filter((r) => !r.applied && r.line).map((r) => r.line as SyncLine<B>);
+    const split = daysFrom(lost);
+    won.lines.push(...split.lines);
+    won.gone.push(...split.gone);
+  }
+  return { ok: true, data: won };
+}
