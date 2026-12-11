@@ -1,9 +1,8 @@
 "use client";
 // D-day · 테이퍼(⑱-9 공통): 대회 날 + 거리 + 가장 많이 달린 주 → 남은 날 · 마지막 2~3주 주간 거리.
-import { useEffect, useState } from "react";
-import { RENDER_DAY } from "@/lib/render-day";
 import { taperPlan } from "@/lib/tools-engine/race";
-import { ErrorLine, todayIso } from "./engine-parts";
+import { useToday } from "@/lib/use-today";
+import { ErrorLine } from "./engine-parts";
 import { NumberField } from "./fields";
 import { Big, ToolCard } from "./parts";
 import { useEngineState } from "./use-engine-state";
@@ -14,8 +13,7 @@ const addDays = (iso: string, days: number) => new Date(Date.parse(`${iso}T00:00
 
 export function TaperTool() {
   const { values, set, shareUrl } = useEngineState("taper", DEFAULTS, SHARE);
-  const [today, setToday] = useState(RENDER_DAY);
-  useEffect(() => setToday(todayIso()), []);
+  const today = useToday(); // 서버 · 첫 하이드레이션은 구운 날, 브라우저에서 오늘(한국)
   const race = values.d || addDays(today, 42);
   const made = taperPlan(race, today, Number(values.km), Number(values.wk));
   return (

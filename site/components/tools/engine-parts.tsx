@@ -76,13 +76,6 @@ export function TextField({ label, value, onChange, max = 20 }: { label: string;
   );
 }
 
-/** 오늘 날짜(이 기기 시각, YYYY-MM-DD). */
-export const todayIso = () => {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-};
-export const nowMin = () => { const now = new Date(); return now.getHours() * 60 + now.getMinutes(); };
-
 /** 하나 고르기 칩(줄바꿈 되는 칩 줄 — 칸이 많을 때). */
 export function ChipRadio<T extends string>({ label, options, value, onChange }: { label: string; options: readonly { value: T; label: string }[]; value: T; onChange: (value: T) => void }) {
   return (

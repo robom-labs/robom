@@ -1,10 +1,11 @@
 "use client";
 // 출발해요(⑱-9 공통): 달릴 시간 + 어디(선택) → "지금 출발 · 7:40쯤 끝 · 망원한강공원" 카드 → 폰 공유 창(내 메신저로 내가 보냄).
 // 로봄 서버에는 아무것도 안 남는다. 공유가 안 되는 브라우저면 글을 복사, 그것도 막히면 글을 보여 줌.
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/ds";
 import { goOut } from "@/lib/tools-engine/more";
-import { ChipRadio, ErrorLine, TextField, clock, nowMin } from "./engine-parts";
+import { useKoreaClock } from "@/lib/use-today";
+import { ChipRadio, ErrorLine, TextField, clock } from "./engine-parts";
 import { Big, ToolCard } from "./parts";
 import { useEngineState } from "./use-engine-state";
 
@@ -13,9 +14,9 @@ const SHARE = ["min"] as const;
 
 export function GoOutTool() {
   const { values, set } = useEngineState("go-out", DEFAULTS, SHARE);
-  const [now, setNow] = useState<number | null>(null);
   const [note, setNote] = useState<string | null>(null);
-  useEffect(() => { setNow(nowMin()); const id = window.setInterval(() => setNow(nowMin()), 30000); return () => window.clearInterval(id); }, []);
+  const at = useKoreaClock(); // 서버 · 첫 하이드레이션은 null, 브라우저에서 지금(한국) · 20초마다
+  const now = at ? at.hour * 60 + at.minute : null;
   const made = goOut(now ?? 0, Number(values.min));
   const text = made.ok ? `지금 출발 · ${clock(made.end)}쯤 끝${values.where ? ` · ${values.where}` : ""} (로봄)` : "";
   const send = async () => {
