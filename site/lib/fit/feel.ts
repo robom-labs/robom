@@ -13,7 +13,7 @@ function withTime(input: FitInput, delta: number): { input: FitInput; change: Fe
 }
 
 export function adjustAfterFeel(input: FitInput, feel: Feel): { input: FitInput; change: FeelChange } {
-  if (feel === "right") return { input, change: null };
+  if (feel === "right" || input.goalKm != null) return { input, change: null };
   const up = feel === "easy";
   if (input.mode === "walk") {
     const speed: WalkSpeed = input.speed ?? (input.kind === "brisk" ? "brisk" : "easy");

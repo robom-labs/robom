@@ -16,7 +16,7 @@ function remake(block: Block, min: number, paces?: PaceSet | null): Block {
   if (!block.workout) return { ...block, min };
   const old = block.workout;
   const ratio = ratioOf(old.steps) ?? undefined;
-  const made = fitToTime({ mode: old.mode, kind: old.kind, min, level: old.level, speed: old.speed, paces, ratio });
+  const made = fitToTime({ mode: old.mode, kind: old.kind, min, level: old.level, speed: old.speed, paces, ratio, goalKm: old.goalKm });
   const workout = old.source === "program" ? { ...made, source: "program" as const, ...(old.ref ? { ref: old.ref } : {}) } : { ...made, ...(old.ref ? { ref: old.ref } : {}) };
   return { ...block, min: workout.min, workout };
 }
@@ -27,11 +27,17 @@ function remake(block: Block, min: number, paces?: PaceSet | null): Block {
  * 달리기 · 걷기 블록은 fitToTime 으로 다시 만들고(걷뛰 비율 · 빠르기 · 수준 유지), 동작 블록은 횟수 · 초를 같은 비율로.
  */
 export function fitLine(line: BlockLine, target: number, opts: { paces?: PaceSet | null; now?: number } = {}): BlockLine {
-  const active = line.blocks.filter((block) => !block.suggested);
+  const all = line.blocks.filter((block) => !block.suggested);
+  const allTotal = all.reduce((sum, block) => sum + block.min, 0);
+  let goal = Math.round(target);
+  if (!all.length || allTotal <= 0 || !(goal > 0)) return line;
+  // 거리 회차(완주 날)는 본운동을 그대로 두고 준비 · 마무리(3~5분)만 맞춤 → 남은 분을 다른 블록에 나눔.
+  const fixed = new Map<string, Block>();
+  for (const block of all) if (block.workout?.goalKm != null) fixed.set(block.id, remake(block, Math.round((block.min * goal) / allTotal), opts.paces));
+  goal -= [...fixed.values()].reduce((sum, block) => sum + block.min, 0);
+  const active = all.filter((block) => !fixed.has(block.id));
   const total = active.reduce((sum, block) => sum + block.min, 0);
-  const goal = Math.round(target);
-  if (!active.length || total <= 0 || !(goal > 0)) return line;
-  const factor = goal / total;
+  const factor = total > 0 ? Math.max(0, goal) / total : 1;
   const mins = new Map<string, number>();
   for (const block of active) mins.set(block.id, Math.max(BLOCK_MIN[block.kind], Math.round(block.min * factor)));
   // 큰 블록(달리기 · 걷기 먼저)부터 1분씩.
@@ -47,6 +53,8 @@ export function fitLine(line: BlockLine, target: number, opts: { paces?: PaceSet
   }
   const blocks = line.blocks.map((block) => {
     if (block.suggested) return block;
+    const done = fixed.get(block.id);
+    if (done) return done;
     const min = mins.get(block.id) ?? block.min;
     if (block.kind === "run" || block.kind === "walk") return remake(block, min, opts.paces);
     const ratio = block.min > 0 ? min / block.min : 1;
