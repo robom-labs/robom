@@ -10,7 +10,7 @@
 import { Fragment, useMemo, useState, type MouseEvent } from "react";
 import { Button, EmptyState } from "@/components/ui/ds";
 import { LocateChip } from "@/components/region/LocateChip";
-import { IconBell, IconCalendar, IconChevronDown, IconChevronLeft, IconChevronRight, IconClock, IconClose, IconExternal, IconFlag, IconMap, IconPin } from "@/components/icons";
+import { IconBell, IconCalendar, IconChevronDown, IconChevronLeft, IconChevronRight, IconClock, IconClose, IconExternal, IconFlag, IconList, IconMap, IconPin, IconSearch } from "@/components/icons";
 import { sidoLabelPoint } from "@/components/KoreaMap";
 import { WebMap, type MapPin } from "@/components/WebMap";
 import { A, Card, DistanceChip, Segmented, toast } from "@/components/ui";
@@ -20,14 +20,16 @@ import { openOverlay } from "@/components/shell/overlay-bus";
 import { daysUntil, formatShortDay, monthKey, monthLabel, weekday } from "@/lib/dates";
 import { useUnits } from "@/lib/prefs/display";
 import { setMyRace, setRaceAlerts, useMyRace, useRaceAlerts, useRacePrefsExample } from "@/lib/race-prefs";
-import { shortRaceName } from "@/lib/race-short-name";
+import { raceCellName, raceCellTiny } from "@/lib/race-short-name";
 import { findMyRegion, useLocation, useRegion } from "@/lib/region-store";
 import { PREMIUM_LIMITS, WEB_LOCATE_ENABLED, premiumHas, won } from "@/lib/site";
 import { useToday } from "@/lib/use-today";
 import { RacePanel, RaceSheet } from "./RacePanel";
 import { CLOSING_DAYS, checkedInfo, closeText, raceBadge, regLine, type Badge } from "./race-status";
 
-type View = "calendar" | "map";
+type View = "list" | "calendar" | "map";
+/** 두 탭: 날짜가 나온 대회 · 날짜 발표 전(곧 나올) 대회(v2 5 대회 2차 — 344개를 접힌 곳 밖으로). */
+type Tab = "dated" | "tba";
 type Where = "all" | "near" | SidoName;
 type Sort = "date" | "near";
 /** 목록 한 줄: 가벼운 대회 칸 + 공식 사이트에서 확인한 날(자료의 checked). */
@@ -43,6 +45,7 @@ const NEAR_KM = 50;
 const CELL_NAMES = 3;
 const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
 const VIEWS = [
+  { value: "list", label: "목록", icon: <IconList size={16} /> },
   { value: "calendar", label: "달력", icon: <IconCalendar size={16} /> },
   { value: "map", label: "지도", icon: <IconMap size={16} /> },
 ] as const;
@@ -58,6 +61,9 @@ const placeText = (race: RaceRow) => `${race.sido}${race.city ? ` ${race.city}` 
 const wdIndex = (iso: string) => new Date(`${iso}T00:00:00Z`).getUTCDay();
 const isOpen = (race: Item) => race.badge.key === "open" || race.badge.key === "closing";
 const isEnded = (race: Item) => race.badge.key === "ended";
+/** 찾기 글 맞추기: 띄어쓰기·대소문자 무시, 이름 · 시·도 · 시·군·구 · 장소. */
+const squash = (text: string) => text.toLowerCase().replace(/\s+/g, "");
+const matchQ = (race: RaceRow, q: string) => !q || squash(`${race.name}${race.sido}${race.city ?? ""}${race.venue ?? ""}`).includes(q);
 /** 끝나지 않은 대회 먼저, 그다음 접수 가능한 대회 먼저(날짜순·달력 칸 안 차례에만 쓴다. "가까운 순"은 거리만). */
 const sink = (race: Item) => (race.badge.key === "ended" ? 3 : race.badge.key === "closed" ? 2 : isOpen(race) ? 0 : 1);
 /** 위치를 못 찾았을 때 한 줄(위치 칸 LocateChip 과 같은 말). */
@@ -127,6 +133,9 @@ export function RacesBrowser({ rows }: { rows: BrowserRow[] }) {
   const [locSay, setLocSay] = useState<string | null>(null);
   const spot = here && here.key === region.key ? here : region;
   const [view, setView] = useState<View>("calendar");
+  const [tab, setTab] = useState<Tab>("dated");
+  const [query, setQuery] = useState("");
+  const q = squash(query);
   const [monthPick, setMonthPick] = useState<string | null>(null);
   const [day, setDay] = useState<string | null>(null);
   const [where, setWhere] = useState<Where>("all");
@@ -152,8 +161,9 @@ export function RacesBrowser({ rows }: { rows: BrowserRow[] }) {
     ...race,
     badge: raceBadge(race, today),
     km: distanceKm(spot, race),
-    short: shortRaceName(race.name, 4.5),
-    tiny: shortRaceName(race.name, 3.4),
+    // 달력 칸 이름 = 지역 + 종류("하남 트레일" · "인천 하프", v2 5 대회 B-7). 폰은 지역만.
+    short: raceCellName(race),
+    tiny: raceCellTiny(race),
   })), [rows, today, spot]);
   const dated = useMemo(() => items.filter((race) => race.date), [items]);
   const lastMonth = useMemo(() => dated.reduce((max, race) => (monthKey(race.date!) > max ? monthKey(race.date!) : max), thisMonth), [dated, thisMonth]);
@@ -162,10 +172,18 @@ export function RacesBrowser({ rows }: { rows: BrowserRow[] }) {
   const okWhere = (race: Item, value: Where = where) => value === "all" || (value === "near" ? race.km <= NEAR_KM : race.sido === value);
   const okGroups = (race: Item, value: DistanceGroup[] = groups) => !value.length || race.distances.some((item) => value.includes(item.group));
   const okOpen = (race: Item, value: boolean = openOnly) => !value || isOpen(race);
-  const pass = (race: Item) => okWhere(race) && okGroups(race) && okOpen(race);
-  const inMonth = dated.filter((race) => monthKey(race.date!) === month);
-  // 개수 칩은 "지금 보이는 목록" 기준(이번 달, 끝난 대회 빼고, 날을 고르면 그날).
-  const countScope = inMonth.filter((race) => (day ? race.date === day : !isEnded(race)));
+  const okQ = (race: Item) => matchQ(race, q);
+  const pass = (race: Item) => okWhere(race) && okGroups(race) && okOpen(race) && okQ(race);
+  const inMonth = dated.filter((race) => monthKey(race.date!) === month && okQ(race));
+  // 목록 보기·찾기: 달과 상관없이 오늘부터 다가오는 대회 전부. 곧 나올 대회 탭: 날짜 발표 전 대회 전부.
+  const allTime = view === "list" || Boolean(q);
+  const upcomingAll = useMemo(() => dated.filter((race) => !isEnded(race)), [dated]);
+  const tbaAll = useMemo(() => items.filter((race) => !race.date), [items]);
+  const tbaOn = tab === "tba";
+  // 개수 칩은 "지금 보이는 목록" 기준(이번 달, 끝난 대회 빼고, 날을 고르면 그날 · 목록 보기·찾기는 다가오는 전부 · 곧 나올 탭은 그 대회들).
+  const countScope = tbaOn ? tbaAll.filter(okQ) : allTime ? upcomingAll.filter(okQ) : inMonth.filter((race) => (day ? race.date === day : !isEnded(race)));
+  const tabCount = { dated: upcomingAll.filter(okQ).length, tba: tbaAll.filter(okQ).length };
+  const tbaShown = tbaAll.filter((race) => okWhere(race) && okGroups(race) && okQ(race));
   const countBy = (test: (race: Item) => boolean) => countScope.filter(test).length;
 
   // 가까운 순 = 정말 거리순(12/9: 상태 묶음 먼저라 8km 대회가 맨 밑에 있었음). 같은 거리면 빠른 날.
@@ -177,12 +195,13 @@ export function RacesBrowser({ rows }: { rows: BrowserRow[] }) {
 
   // 달력: 고르기에 맞는 그달 대회(지난 날은 흐리게). 목록: 고른 날 → 그날 전부, 아니면 오늘부터(끝난 대회는 맨 밑에 접음).
   const calAll = inMonth.filter(pass);
-  const ended = day ? [] : calAll.filter(isEnded).sort(byDate);
-  const shown = (day ? calAll.filter((race) => race.date === day) : calAll.filter((race) => !isEnded(race))).sort(order);
+  const ended = day || allTime ? [] : calAll.filter(isEnded).sort(byDate);
+  const shown = (allTime ? upcomingAll.filter(pass) : day ? calAll.filter((race) => race.date === day) : calAll.filter((race) => !isEnded(race))).sort(order);
   const listed = showEnded ? [...shown, ...ended] : shown;
 
-  const filtered = where !== "all" || groups.length > 0 || openOnly;
+  const filtered = where !== "all" || groups.length > 0 || (openOnly && !tbaOn);
   const reset = () => { setWhere("all"); setGroups([]); setOpenOnly(false); };
+  const chooseView = (next: View) => { setView(next); setDay(null); setShowEnded(false); };
   const todayRaces = dated.filter((race) => race.date === today);
   const goMonth = (next: string) => { setMonthPick(next === thisMonth ? null : next); setDay(null); setShowEnded(false); };
 
@@ -254,16 +273,16 @@ export function RacesBrowser({ rows }: { rows: BrowserRow[] }) {
     if (race) pick(race);
   };
 
-  const listTitle = day ? dayLabel(day) : `${Number(month.slice(5))}월${month === thisMonth ? " 다가오는" : ""}`;
+  const listTitle = q ? `"${query.trim()}"` : day ? dayLabel(day) : allTime ? "다가오는" : `${Number(month.slice(5))}월${month === thisMonth ? " 다가오는" : ""}`;
   const kmText = (race: Item) => (race.km < 5 ? "내 동네" : units.kmText(race.km));
   const whereName = (value: Where) => (value === "all" ? "전국" : value === "near" ? `내 근처 ${units.kmText(NEAR_KM)}` : value);
   // 지역 상자: 지금 고른 것과 대회가 있는 곳을 위에, 0인 시·도는 아래 묶음으로(12/9: 0인 칸이 16개 섞여 있었음).
   const whereCount = (value: Where) => countBy((race) => okWhere(race, value) && okGroups(race) && okOpen(race));
-  const whereList = (["all", ...(nation ? [] : ["near" as const]), ...SIDO_NAMES] as Where[]).map((value) => ({ value, n: whereCount(value) }));
+  const whereList = (["all", ...(nation ? [] : ["near" as const]), ...SIDO_NAMES] as Where[]).map((value) => ({ value, n: tbaOn ? countBy((race) => okWhere(race, value) && okGroups(race)) : whereCount(value) }));
   const whereLive = whereList.filter((item) => item.n > 0 || item.value === "all" || item.value === "near" || item.value === where);
   const whereZero = whereList.filter((item) => !whereLive.includes(item));
   // 거리 칩: 0개인 칩은 숨긴다(눌러 둔 칩은 남김, 12/9 "0개 칩 숨김").
-  const distChips = DISTANCE_GROUPS.map((group) => ({ ...group, n: countBy((race) => okWhere(race) && okGroups(race, [group.key]) && okOpen(race)) }))
+  const distChips = DISTANCE_GROUPS.map((group) => ({ ...group, n: countBy((race) => okWhere(race) && okGroups(race, [group.key]) && (tbaOn || okOpen(race))) }))
     .filter((group) => group.n > 0 || groups.includes(group.key));
 
   // 정렬: 동네·위치를 모를 때 "가까운 순"을 누르면 그때만 위치를 한 번 묻는다. 막혀 있으면 동네 고르기 창(허락하는 법·직접 고르기).
@@ -291,14 +310,11 @@ export function RacesBrowser({ rows }: { rows: BrowserRow[] }) {
     }
     return null;
   };
-  const openTba = () => {
-    const fold = document.querySelector<HTMLDetailsElement>(".rc-index details");
-    if (!fold) return;
-    fold.open = true;
-    fold.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
-  };
+  const openTba = () => { setTab("tba"); setDay(null); };
   const emptyFix = (): { label: string; run: () => void } => {
     if (day) return { label: "다른 날도 보기", run: () => setDay(null) };
+    if (q && tabCount.tba) return { label: `곧 나올 대회 · ${tabCount.tba}개`, run: openTba };
+    if (q) return { label: "모든 대회 보기", run: () => setQuery("") };
     const wide = where !== "all" ? countScope.filter((race) => okGroups(race) && okOpen(race)).length : 0;
     if (wide) return { label: `전국으로 넓히기 · ${wide}개`, run: () => setWhere("all") };
     const later = nextMonthWith(pass);
@@ -327,9 +343,14 @@ export function RacesBrowser({ rows }: { rows: BrowserRow[] }) {
         </div>
         <div className="ui-head-actions">
           {mine?.date && <A className="rc-mine-chip" href={`/races/${mine.id}/`}>내 대회 <b className="num">{daysUntil(mine.date, today) > 0 ? `D-${daysUntil(mine.date, today)}` : daysUntil(mine.date, today) === 0 ? "D-DAY" : "끝남"}</b></A>}
-          <Segmented label="보기 방식" options={VIEWS} value={view} onChange={setView} />
+          {!tbaOn && <Segmented label="보기 방식" options={VIEWS} value={view} onChange={chooseView} />}
         </div>
       </header>
+
+      <label className="rc-search">
+        <IconSearch size={18} />
+        <input type="search" value={query} onChange={(event) => { setQuery(event.target.value); setDay(null); }} placeholder="대회 이름 · 지역" aria-label="대회 찾기" enterKeyHint="search" autoComplete="off" />
+      </label>
 
       <div className="rc-pick" role="group" aria-label="대회 고르기">
         <label className="rc-pick-where">
@@ -343,16 +364,28 @@ export function RacesBrowser({ rows }: { rows: BrowserRow[] }) {
         {distChips.map((group) => (
           <button key={group.key} type="button" className="ui-dist rc-dchip" data-g={group.key} data-zero={!group.n || undefined} aria-pressed={groups.includes(group.key)} onClick={() => setGroups((now) => (now.includes(group.key) ? now.filter((key) => key !== group.key) : [...now, group.key]))}>{group.label}<small className="num">{group.n}</small></button>
         ))}
-        <span className="rc-pick-bar" aria-hidden="true" />
-        <button type="button" className="rc-openonly" aria-pressed={openOnly} onClick={() => setOpenOnly(!openOnly)}><i aria-hidden="true" />접수 중만<small className="num">{countBy((race) => okWhere(race) && okGroups(race) && isOpen(race))}</small></button>
+        {!tbaOn && <span className="rc-pick-bar" aria-hidden="true" />}
+        {!tbaOn && <button type="button" className="rc-openonly" aria-pressed={openOnly} onClick={() => setOpenOnly(!openOnly)}><i aria-hidden="true" />접수 중만<small className="num">{countBy((race) => okWhere(race) && okGroups(race) && isOpen(race))}</small></button>}
         {filtered && <button type="button" className="rc-reset" onClick={reset}>처음대로</button>}
       </div>
 
+      <div className="rc-tabs" role="tablist" aria-label="대회 묶음">
+        <button type="button" role="tab" id="rc-tab-dated" className="rc-tab" aria-selected={!tbaOn} aria-controls="rc-panel" onClick={() => setTab("dated")}>날짜 나온 대회<b className="num">{tabCount.dated}</b></button>
+        <button type="button" role="tab" id="rc-tab-tba" className="rc-tab" aria-selected={tbaOn} aria-controls="rc-panel" onClick={openTba}>곧 나올 대회<b className="num">{tabCount.tba}</b></button>
+      </div>
+
+      <div id="rc-panel" role="tabpanel" aria-labelledby={tbaOn ? "rc-tab-tba" : "rc-tab-dated"}>
+      {tbaOn ? (
+        <section className="rc-list rc-tbalist" aria-labelledby="rc-tba-title">
+          <div className="rc-count" role="status"><h2 id="rc-tba-title" className="ui-h2">곧 나올 대회 <b className="num">{tbaShown.length}</b>개</h2></div>
+          {tbaShown.length ? <TbaList races={tbaShown} /> : <EmptyState className="rc-empty" headingLevel={3} icon={<IconCalendar size={26} />} title="맞는 대회가 없어요" text={query.trim() || whereName(where)} action={<Button variant="primary" onClick={() => { reset(); setQuery(""); }}>모든 대회 보기</Button>} />}
+        </section>
+      ) : <>
       {todayRaces.length > 0 && (
         <p className="rc-todayband"><b>오늘 열리는 대회 {todayRaces.length}</b>{todayRaces.slice(0, 3).map((race) => <A key={race.id} href={`/races/${race.id}/`}>{race.name}<small>{placeText(race)}</small></A>)}{todayRaces.length > 3 && <button type="button" onClick={() => { setMonthPick(null); setDay(today); scrollToList(); }}>+{todayRaces.length - 3}</button>}</p>
       )}
 
-      <div className="rc-top">
+      {view !== "list" && <div className="rc-top">
         {view === "calendar" ? (
           <Card as="section" className="rc-cal" aria-labelledby="rc-cal-title" data-folded={folded || undefined}>
             <div className="rc-cal-head">
@@ -420,7 +453,7 @@ export function RacesBrowser({ rows }: { rows: BrowserRow[] }) {
             </ul>
           </Card>
         </aside>
-      </div>
+      </div>}
 
       <section className="rc-list" id="rc-list" aria-labelledby="rc-list-title">
         <div className="rc-count" role="status">
@@ -477,6 +510,34 @@ export function RacesBrowser({ rows }: { rows: BrowserRow[] }) {
         </div>
         <RaceSheet open={sheet} race={picked} today={today} alertOn={picked ? alerts.includes(picked.id) : false} onAlert={() => picked && toggleAlert(picked)} mine={Boolean(picked && myRace === picked.id)} onMine={() => picked && toggleMine(picked)} onClose={() => setSheet(false)} />
       </section>
+      </>}
+      </div>
     </>
+  );
+}
+
+/** "곧 나올 대회" 탭: 날짜 발표 전 대회를 시·도마다 펼쳐 둔다(접지 않음). 카드 = 작년 달 · 이름 · 지역 · 종목. 작년 날짜가 없으면 "미정". */
+function TbaList({ races }: { races: Item[] }) {
+  const groups = new Map<string, Item[]>();
+  for (const race of races) groups.set(race.sido, [...(groups.get(race.sido) ?? []), race]);
+  const order = [...groups.entries()].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+  const season = (race: Item) => race.prevDate?.slice(5) ?? "99";
+  return (
+    <div className="rc-tba">
+      {order.map(([sido, list]) => (
+        <section key={sido} className="rc-tba-g" aria-labelledby={`rc-tba-${sido}`}>
+          <h3 id={`rc-tba-${sido}`}>{sido}<b className="num">{list.length}</b></h3>
+          <ul>
+            {[...list].sort((a, b) => season(a).localeCompare(season(b)) || a.name.localeCompare(b.name)).map((race) => (
+              <li key={race.id} className="rc-tba-card">
+                <p className="rc-tba-when">{race.prevDate ? <><b className="num">{Number(race.prevDate.slice(5, 7))}월</b><small>작년 {Number(race.prevDate.slice(8, 10))}일</small></> : <b>미정</b>}</p>
+                <a href={`/races/${race.id}/`} className="rc-tba-link"><b>{race.name}</b><small>{placeText(race)}</small></a>
+                <Dists race={race} max={3} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
   );
 }
