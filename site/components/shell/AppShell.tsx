@@ -45,7 +45,7 @@ export function LegalFooter({ className = "sh-foot" }: { className?: string }) {
       <A href="/races/weekend/">이번 주말 대회</A>
       <A href="/tools/pace/">페이스 계산기</A>
       <A href="/guide/what-to-wear/">기온별 러닝 복장</A>
-      <span className="sh-foot-meta" data-nosnippet data-build-sha={SITE_BUILD_SHA}>날씨: 기상청 · © 2026 로봄</span>
+      <span className="sh-foot-meta" data-copy="legal" data-nosnippet data-build-sha={SITE_BUILD_SHA}>날씨: 기상청 · © 2026 로봄</span>
     </footer>
   );
 }
