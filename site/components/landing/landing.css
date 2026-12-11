@@ -1,10 +1,9 @@
 /* 첫 화면 3초 새 판(.ld-, 대개편 11a · 시안 보드 Home). 규칙(토큰)만 쓴다: 글자 --fs-* · 여백 --sp-* · 색 --c-* (점수 카드 안 글자는 하늘 색 --tx). */
 .ld { display: flex; flex-direction: column; gap: var(--sp-5); }
 
-/* 머리: 한 줄 소개 + 오른쪽 위 작은 로그인 */
+/* 머리: 제목 + 오른쪽 위 작은 로그인(소개 줄은 v2 1차에서 지움 — 설명 글 0) */
 .ld-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sp-3); }
 .ld-head h1 { margin: 0; font-size: var(--fs-title); font-weight: var(--fw-heavy); line-height: 1.3; letter-spacing: -0.02em; color: var(--c-text); }
-.ld-head p { margin: var(--sp-1) 0 0; font-size: var(--fs-body); line-height: 1.5; color: var(--c-text-2); word-break: keep-all; }
 .ld-login { flex: none; }
 
 /* 판: PC 는 본문 + 오른쪽 칸, 그 밖은 한 줄 */
@@ -38,9 +37,8 @@
   .ld-score, .ld-sc-in { min-height: 300px; }
   .ld-sc-in { padding: var(--sp-4); }
 }
-/* 낮은 휴대폰(320×568 등): 소개 한 줄은 빼고 점수 카드를 줄여 코랄 버튼이 아래 탭 위 첫 화면에 들게. */
+/* 낮은 휴대폰(320×568 등): 점수 카드를 줄여 코랄 버튼이 아래 탭 위 첫 화면에 들게. */
 @media (max-width: 599px) and (max-height: 700px) {
-  .ld-head p { display: none; }
   .ld-score, .ld-sc-in { min-height: 0; }
   .ld-sc-in { padding: var(--sp-3) var(--sp-4); }
   .ld-sc-go { align-self: stretch; }
@@ -82,9 +80,16 @@
 .ld-home-steps li { display: grid; gap: var(--sp-1); padding: var(--sp-3); border-radius: var(--rad-md); background: var(--c-sunken); font-size: var(--fs-body); line-height: 1.5; color: var(--c-text); }
 .ld-home-steps b { font-weight: var(--fw-heavy); }
 
-/* 대회·러닝 코스 바로 보기(검색 로봇 길) */
-.ld-guide { display: flex; flex-direction: column; gap: var(--sp-3); padding-top: var(--sp-4); border-top: 1px solid var(--c-line); }
-.ld-guide h2 { margin: 0; font-size: var(--fs-subtitle); font-weight: var(--fw-heavy); color: var(--c-text); }
+/* 지역·달별 대회 모아 보기(검색 로봇 길) — 맨 아래 접힘. 링크는 첫 HTML 에 그대로 */
+.ld-guide { border-top: 1px solid var(--c-line); }
+.ld-guide > summary { display: flex; align-items: center; gap: var(--sp-2); min-height: var(--tap); list-style: none; cursor: pointer; color: var(--c-text-2); }
+.ld-guide > summary::-webkit-details-marker { display: none; }
+.ld-guide > summary svg { flex: none; transition: transform var(--dur-open) var(--ease); }
+.ld-guide[open] > summary svg { transform: rotate(180deg); }
+.ld-guide > summary:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; border-radius: var(--rad-sm); }
+.ld-guide h2 { margin: 0; font-size: var(--fs-sub); font-weight: var(--fw-bold); color: inherit; }
+.ld-guide[open] { display: flex; flex-direction: column; gap: var(--sp-3); padding-bottom: var(--sp-2); }
+@media (prefers-reduced-motion: reduce) { .ld-guide > summary svg { transition: none; } }
 .ld-glinks { display: grid; gap: 0 var(--sp-4); grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); margin: 0; padding: 0; list-style: none; }
 .ld-glinks a { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); min-height: var(--btn-md); border-bottom: 1px solid var(--c-line); color: var(--c-text); font-size: var(--fs-body); font-weight: var(--fw-bold); text-decoration: none; }
 .ld-glinks a:hover { color: var(--c-accent-ink); }

@@ -40,13 +40,12 @@ export default async function InstallLanding({ params }: { params: Promise<{ id:
     <AppShell>
       <section className="gt" aria-labelledby="gt-title">
         <h1 id="gt-title">로봄을 홈 화면에 두기</h1>
-        <p className="gt-lead">따로 받을 것 없이 이 사이트 그대로예요. 한 번 두면 아이콘을 눌러 앱처럼 바로 열려요.</p>
         <InstallNow />
         <Card as="section" className="gt-steps" aria-labelledby="gt-steps-title">
-          <h2 id="gt-steps-title">기기마다 이렇게 해요</h2>
+          <h2 id="gt-steps-title">기기별 방법</h2>
           <HomeSteps />
         </Card>
-        <p className="gt-note">예전 러닝봄 앱(안드로이드)을 쓰던 분은 그대로 써도 돼요. 같은 계정으로 웹에서도 이어져요.</p>
+        <p className="gt-note">예전 러닝봄 앱(안드로이드) · 그대로 사용 · 같은 계정</p>
         <Button variant="secondary" size="lg" href="/" iconEnd={<IconArrowRight size={18} />}>로봄 첫 화면으로</Button>
       </section>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdSafe(installLandingStructuredData(app)) }} />

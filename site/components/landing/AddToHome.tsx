@@ -56,13 +56,12 @@ export function AddToHome({ className }: { className?: string }) {
   if (done) return null;
   return (
     <div className={["ld-home", className].filter(Boolean).join(" ")}>
-      <p><b>홈 화면에 두면 앱처럼 바로 열려요</b><span>따로 받을 것 없이 이 사이트 그대로</span></p>
+      <p><b>홈 화면에 두기 · 앱처럼 바로 열기</b></p>
       <Button variant="text" size="sm" onClick={() => setOpen(true)} iconEnd={<IconChevronRight size={16} />}>방법 보기</Button>
       <Sheet
         open={open}
         onClose={() => setOpen(false)}
         title="홈 화면에 두기"
-        description="한 번만 해 두면 아이콘을 눌러 바로 열려요."
         footer={canInstall
           ? <Button variant="primary" size="lg" block onClick={() => { void install().finally(() => setOpen(false)); }}>홈 화면에 두기</Button>
           : <Button variant="secondary" size="lg" block onClick={() => setOpen(false)}>닫기</Button>}
@@ -76,7 +75,7 @@ export function AddToHome({ className }: { className?: string }) {
 /** 브라우저가 설치 창을 줄 수 있을 때만 보이는 진짜 버튼. 못 주면 아무것도 그리지 않는다(방법 글만). */
 export function InstallNow() {
   const { canInstall, done, install } = useInstallPrompt();
-  if (done) return <p className="ld-home-done" role="status">지금 홈 화면에서 열었어요. 이미 앱처럼 쓰고 있어요.</p>;
+  if (done) return <p className="ld-home-done" role="status">홈 화면에서 여는 중</p>;
   if (!canInstall) return null;
   return <Button variant="primary" size="lg" onClick={() => { void install(); }}>홈 화면에 두기</Button>;
 }
