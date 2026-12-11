@@ -1,6 +1,11 @@
 /* 트랙 그림(⑯-4) — 견본 v2/canvas/check/REF_track_arrows.png. 색은 토큰만(날 색 없음). 글자 크기는 SVG 단위(그림과 같이 커지고 작아짐). */
 .ta-wrap { margin: 0; }
 .ta { display: block; width: 100%; height: auto; overflow: visible; }
+/* 크기 4가지(⑱-1): 칩 56×36 · 카드 120×76 · 크게 320×200(좁으면 폭에 맞춰 줄어듦) · 달리는 중(전체 폭) */
+.ta-size-chip { flex: none; width: 56px; height: 36px; }
+.ta-size-card { flex: none; width: 120px; height: 76px; }
+.ta-size-large { width: 100%; max-width: 320px; aspect-ratio: 320 / 200; }
+.ta-size-live { width: 100%; }
 
 /* 구간 종류 12가지 — 견본 TRK 의 색을 훈련 색 토큰으로 */
 .ta-k-w { --ta-c: color-mix(in srgb, var(--t-easy) 50%, var(--c-surface)); }   /* 워밍업 */

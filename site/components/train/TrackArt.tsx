@@ -5,6 +5,8 @@
 //   mini: 납작한 트랙 · 출발선(세로 줄 + ▶) · 가운데 "45분". w < 72 면 글 · 출발선 없이 고리만(주간 7칸).
 //   big : 2.5D(세로 0.5배) · 받침 · 잔디 · 레인 줄 · 구간이 강도만큼 솟은 블록 · 방향 화살표 + 흐르는 빛 · 체크무늬 출발선 · 묶음 번호 깃발
 //   live: 어두운 바탕 · 지난 구간 진하게 / 지금 구간 빛남 / 남은 구간 흐리게 · 흰 점(코랄 테두리)이 지금 자리 · 가운데 큰 시간
+// 크기는 4가지만(⑱-1): size = chip 56×36(주간 칸 · 달력) · card 120×76(목록 · 표) · large 320×200(자세히) · live(앱 전체 폭).
+//   한 줄 안에서는 한 크기만. 옛 mode(mini · big · live)는 그대로 받아요(mini → card, w < 72 면 chip · big → large).
 // 그림 아래에 풀이 글 · 범례를 두지 않는다(구간 줄은 화면이 그림 밖에 따로: 번호 · 이름 · 시간 · 내 페이스).
 import { paceOf, paceSetFor10k, type PaceSet } from "@/lib/plan-engine/paces";
 import { STEP_NAME, type Step } from "@/lib/plan-engine/steps";
@@ -12,9 +14,21 @@ import { LANES, ariaOf, drawSpan, groupStarts, segAt, segments, stableId, stadiu
 import "./track-art.css";
 
 export type TrackArtMode = "mini" | "big" | "live";
+export type TrackArtSize = "chip" | "card" | "large" | "live";
+/** 정한 크기(px). live 는 앱 전체 폭이라 비율만 정함. */
+export const TRACK_SIZES: Record<Exclude<TrackArtSize, "live">, { w: number; h: number }> = { chip: { w: 56, h: 36 }, card: { w: 120, h: 76 }, large: { w: 320, h: 200 } };
+/** 옛 mode · w → 크기 하나. */
+export function sizeOf(mode: TrackArtMode | undefined, w?: number): TrackArtSize {
+  if (mode === "big") return "large";
+  if (mode === "live") return "live";
+  return w != null && w < 72 ? "chip" : "card";
+}
 
 export type TrackArtProps = {
   steps: readonly Step[];
+  /** 크기 4가지(이것을 쓰세요). 없으면 mode · w 로 정해요. */
+  size?: TrackArtSize;
+  /** 옛 이름(mini · big · live). */
   mode?: TrackArtMode;
   /** 설계 너비(px). 그림은 부모 너비에 맞춰 늘고 줄지만 비율 · 줄 굵기는 이 값으로 정한다. mini 72 미만 = 고리만. */
   w?: number;
@@ -36,7 +50,7 @@ export type TrackArtProps = {
 };
 
 const DEFAULT_PACES = paceSetFor10k(55 * 60);
-const DEFAULT_W: Record<TrackArtMode, number> = { mini: 150, big: 480, live: 300 };
+const DEFAULT_W = { live: 300 } as const;
 const r1 = (n: number) => n.toFixed(1);
 const r2 = (n: number) => n.toFixed(2);
 
@@ -53,7 +67,7 @@ function FlowPath({ d, L, period, sw }: { d: string; L: number; period: number; 
   return <path className="ta-flow" d={d} pathLength={100 * n} strokeWidth={r1(sw)} strokeDasharray={`${r2(a)} ${r2(100 - a)}`} />;
 }
 
-function Big({ segs, w, id, noPins }: { segs: Seg[]; w: number; id: string; noPins?: boolean }) {
+function Big({ segs, w, id, noPins, boxH }: { segs: Seg[]; w: number; id: string; noPins?: boolean; boxH?: number }) {
   const m = Math.round(w * 0.045);
   const Wd = w - 2 * m;
   const k = 0.5;
@@ -83,7 +97,7 @@ function Big({ segs, w, id, noPins }: { segs: Seg[]; w: number; id: string; noPi
   const cs = lw * 0.3;
   const cwd = lw * 0.46;
   return (
-    <svg className="ta ta-big" viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
+    <svg className="ta ta-big" viewBox={boxH && boxH > h ? `0 ${r1(-(boxH - h) / 2)} ${w} ${boxH}` : `0 0 ${w} ${h}`} aria-hidden="true">
       <defs>
         <clipPath id={`${id}c`}><path d={lap(Ri)} /></clipPath>
         <filter id={`${id}b`} x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="7" /></filter>
@@ -158,9 +172,9 @@ function Big({ segs, w, id, noPins }: { segs: Seg[]; w: number; id: string; noPi
   );
 }
 
-function Flat({ segs, w, id, live, now, mid, sub }: { segs: Seg[]; w: number; id: string; live: boolean; now: number; mid?: string; sub?: string }) {
+function Flat({ segs, w, h: fixedH, id, live, now, mid, sub }: { segs: Seg[]; w: number; h?: number; id: string; live: boolean; now: number; mid?: string; sub?: string }) {
   const tiny = w < 72;
-  const h = Math.round(w * (tiny ? 0.66 : 0.62));
+  const h = fixedH ?? Math.round(w * (tiny ? 0.66 : 0.62));
   const m = Math.max(2, w * 0.035);
   const Ro = h / 2 - m;
   const th = Ro * (live ? 0.44 : tiny ? 0.62 : 0.5);
@@ -236,17 +250,21 @@ function Flat({ segs, w, id, live, now, mid, sub }: { segs: Seg[]; w: number; id
   );
 }
 
-export function TrackArt({ steps, mode = "mini", w, paces = DEFAULT_PACES, mid, sub, now, noPins, still, label, className }: TrackArtProps) {
-  const width = w ?? DEFAULT_W[mode];
+export function TrackArt({ steps, size, mode, w, paces = DEFAULT_PACES, mid, sub, now, noPins, still, label, className }: TrackArtProps) {
+  const kind: TrackArtSize = size ?? sizeOf(mode, w);
+  const fixed = kind === "live" ? null : TRACK_SIZES[kind];
+  // 크기를 주면 정한 px, 옛 mode 로 w 를 준 곳만 그 w 를 그대로(깨지지 않게).
+  const width = size || w == null ? fixed?.w ?? w ?? DEFAULT_W.live : w;
+  const height = size || w == null ? fixed?.h : undefined;
   const { segs, totalSec } = segments(steps, paceOf(paces));
-  const id = stableId(steps, `${mode}${width}`);
-  const center = mode === "mini" && mid === undefined && totalSec > 0 ? `${Math.round(totalSec / 60)}분` : mid;
+  const id = stableId(steps, `${kind}${width}`);
+  const center = (kind === "card" || kind === "chip") && mid === undefined && totalSec > 0 ? `${Math.round(totalSec / 60)}분` : mid;
   return (
-    <figure className={`ta-wrap${still ? " ta-still" : ""}${className ? ` ${className}` : ""}`} role="img" aria-label={label ?? ariaOf(steps, STEP_NAME)}>
-      {mode === "big" ? (
-        <Big segs={segs} w={width} id={id} noPins={noPins} />
+    <figure className={`ta-wrap ta-size-${kind}${still ? " ta-still" : ""}${className ? ` ${className}` : ""}`} data-size={kind} role="img" aria-label={label ?? ariaOf(steps, STEP_NAME)}>
+      {kind === "large" ? (
+        <Big segs={segs} w={width} id={id} noPins={noPins} boxH={height} />
       ) : (
-        <Flat segs={segs} w={width} id={id} live={mode === "live"} now={now ?? -1} mid={center} sub={sub} />
+        <Flat segs={segs} w={width} h={height} id={id} live={kind === "live"} now={now ?? -1} mid={center} sub={sub} />
       )}
     </figure>
   );

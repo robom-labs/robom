@@ -1,0 +1,317 @@
+"use client";
+// 훈련 › 러닝 · 걷기 고르기(⑱-1 판 Fit · ⑱-15 ㄹ "훈련 고르기"). 수준은 페이스만, 고르는 것은 종류 × 오늘 쓸 시간.
+//   위: 수준 칩(위 왼쪽) · 달리기 | 걷기 · [오늘 N분] → 걷기 빠르기 3 / 걷뛰 비율 칩 · km/h
+//   폰: 시간 칩 한 줄(가로 밀기) → 종류 카드(세로) → [오늘 N분] 하단바 위 고정 · 자세히는 아래 시트
+//   태블릿 세로: 표(첫 칸 붙잡고 가로 밀기) · 자세히는 아래 시트 / 태블릿 가로 · PC: 표 + 오른쪽 자세히(60:40)
+//   첫걸음 ~ 입문은 쉬운 화면이 기본(EasyView). 넣기는 lib/blocks/store 로 그날 블록 줄에 저장(기기 먼저).
+import { useMemo, useState } from "react";
+import { Modal, buttonClass, toast } from "@/components/ui";
+import { useMemberView } from "@/components/auth/member";
+import { IconChevronDown } from "@/components/icons";
+import { dayLines, readDays, writeDays, type Edit } from "@/lib/blocks/store";
+import { BLOCK_COLOR, RUN_KIND_NAME, TIME_CELLS, WALK_KIND_NAME, WALK_SPEED_NAME, easyScreenDefault, isFirstStep, type Block, type BlockWorkout, type FitLevel, type WalkKind } from "@/lib/blocks/types";
+import {
+  WALKRUN_RATIOS, WALK_SPEEDS, addStrengthToDay, addWorkoutToDay, buildGrid, customMin, dayChoices, defaultRatio, fitTitle, gridCell, levelChip, pacesFor, resolveLevel, usualMinutes,
+  type FitKind, type FitMode, type GridCell,
+} from "@/lib/fit";
+import { saveMe, type MeValues } from "@/lib/me-values";
+import { saveDisplayPrefs, useDisplayPrefs } from "@/lib/prefs/display";
+import { useToday } from "@/lib/use-today";
+import { TrackArt } from "../TrackArt";
+import { EasyView } from "./EasyView";
+import { FamousRow } from "./FamousRow";
+import { FitDetail } from "./FitDetail";
+import { useDays, useFitView, useLogRuns, useMe, useWide } from "./hooks";
+import { LevelSheet } from "./LevelSheet";
+import { QuickSheet, type QuickAdd } from "./QuickSheet";
+import "./fit.css";
+
+/** 고른 것. stamp = 고른 때의 수준 · 달리기/걷기(바뀌면 버림). */
+type Sel = ({ at: "cell"; mode: FitMode; kind: FitKind; min: number } | { at: "block"; key: string; block: Block }) & { stamp?: string };
+type Time = number | "custom";
+const CUSTOM_START = 45;
+/** 넣은 때(누른 순간에만 부름). */
+const clock = () => Date.now();
+const DAY_NAME = ["오늘", "내일", "모레"];
+
+const kindName = (mode: FitMode, kind: FitKind) => (mode === "walk" ? WALK_KIND_NAME[kind as WalkKind] : RUN_KIND_NAME[kind as keyof typeof RUN_KIND_NAME]);
+const cellKey = (mode: FitMode, kind: FitKind, min: number) => `${mode}:${kind}:${min}`;
+const blockOf = (workout: BlockWorkout, title = fitTitle(workout)): Block => ({ id: "", kind: workout.mode === "walk" ? "walk" : "run", title, min: workout.min, workout });
+
+export function FitPicker() {
+  const me = useMe();
+  const days = useDays();
+  const runs = useLogRuns();
+  const today = useToday();
+  const prefs = useDisplayPrefs();
+  const guest = useMemberView().status !== "member";
+  const [view, setView] = useFitView();
+  const wide = useWide("(min-width: 1024px)");
+
+  const mine = resolveLevel(me);
+  const level: FitLevel = view.browse ?? mine ?? 5;
+  const paces = useMemo(() => pacesFor(level, me), [level, me]);
+  const usual = useMemo(() => usualMinutes(runs, today), [runs, today]);
+  const mode = view.mode;
+  const speed = view.speed;
+  const ratio = view.ratio ?? defaultRatio(level, "walkrun");
+  const speedUnit = prefs.pace === "speed";
+  const easy = view.screen === "easy" || (view.screen == null && view.browse == null && mine != null && easyScreenDefault(mine));
+
+  const [time, setTime] = useState<Time | null>(null);
+  const [custom, setCustom] = useState(CUSTOM_START);
+  const [picked, setPicked] = useState<Sel | null>(null);
+  const [sheet, setSheet] = useState<"detail" | "level" | "quick" | null>(null);
+  const [added, setAdded] = useState<{ key: string; date: string } | null>(null);
+  const shownTime: Time = time ?? usual;
+  const shownMin = shownTime === "custom" ? custom : shownTime;
+
+  // 오늘 플랜 종류(★): 오늘 블록 줄의 첫 달리기 · 걷기 → 손님 미리 보기(예시 러너의 오늘 롱런).
+  const todayLines = dayLines(days, today);
+  const todayBlocks = todayLines.flatMap((line) => line.blocks);
+  const planKind: FitKind | null = todayBlocks.find((block) => block.workout && !block.suggested)?.workout?.kind ?? (guest ? "lsd" : null);
+
+  const input = { level, mode, speed, paces, ratio, planKind };
+  const stamp = `${level}:${mode}`;
+  const sel = picked && picked.stamp === stamp ? picked : null;
+  const setSel = (next: Sel | null) => setPicked(next && { ...next, stamp });
+  const grid = buildGrid({ ...input, mins: [...TIME_CELLS, custom] });
+  const cols = [...TIME_CELLS, custom];
+  const colIndex = (t: Time) => (t === "custom" ? cols.length - 1 : cols.indexOf(t));
+  const hasWalkrun = mode === "run" && grid.some((row) => row.kind === "walkrun" || row.kind === "walkrunLong");
+
+  // 고른 것(없으면 ★ 줄 또는 첫 줄 · 평소 시간).
+  const fallback: Sel | null = grid.length ? { at: "cell", mode: (grid.find((row) => row.star) ?? grid[0]).mode, kind: (grid.find((row) => row.star) ?? grid[0]).kind, min: shownMin } : null;
+  const current = sel ?? fallback;
+  const detail = (() => {
+    if (!current) return null;
+    if (current.at === "block") return current.block.workout ? { key: current.key, workout: current.block.workout, title: current.block.title, star: false, block: current.block } : null;
+    const cell = gridCell(input, { mode: current.mode, kind: current.kind }, current.min);
+    const at = cell.ok ? cell : gridCell(input, { mode: current.mode, kind: current.kind }, cell.near);
+    if (!at.workout) return null;
+    return { key: cellKey(current.mode, current.kind, at.min), workout: at.workout, title: fitTitle(at.workout), star: planKind === current.kind, block: blockOf(at.workout) };
+  })();
+
+  const pickCell = (row: { mode: FitMode; kind: FitKind }, cell: GridCell, column: Time) => {
+    if (!cell.ok) {
+      // 범위 밖: 가장 가까운 시간으로.
+      const near = cell.near;
+      if ((TIME_CELLS as readonly number[]).includes(near)) setTime(near);
+      else { setCustom(near); setTime("custom"); }
+      setSel({ at: "cell", mode: row.mode, kind: row.kind, min: near });
+    } else {
+      setTime(column);
+      setSel({ at: "cell", mode: row.mode, kind: row.kind, min: cell.min });
+    }
+    if (!wide) setSheet("detail");
+  };
+
+  const save = (edit: Edit, key: string, date: string, title: string) => {
+    if (!edit.ok) { toast(edit.reason === "day-full" ? "그날은 운동이 2개로 꽉 찼어요" : "넣지 못했어요"); return false; }
+    if (!writeDays(edit.days)) { toast("이 브라우저에 저장이 막혀 있어요"); return false; }
+    setAdded({ key, date });
+    toast(`${title} · ${DAY_NAME[dayChoices(today).indexOf(date)] ?? date}에 넣었어요`);
+    return true;
+  };
+  const addBlock = (block: Block, key: string, date: string) => save(addWorkoutToDay(readDays(), block, date, clock()), key, date, block.title);
+  const addQuick = ({ option, strength }: QuickAdd) => {
+    let edit = addWorkoutToDay(readDays(), option.workout, today, clock());
+    if (edit.ok && strength) {
+      const more = addStrengthToDay(edit.days, today, clock());
+      if (more.ok) edit = { ok: true, days: { ...more.days, undo: edit.days.undo } };
+    }
+    if (save(edit, cellKey(option.mode, option.kind, option.min), today, fitTitle(option.workout))) setSheet(null);
+  };
+  const saveLevel = (next: MeValues) => {
+    saveMe(next);
+    setView({ browse: null, screen: null });
+    setSheet(null);
+  };
+
+  const chip = levelChip(level, me);
+  const detailNode = (inSheet: boolean) => detail && (
+    <FitDetail
+      key={detail.key}
+      workout={detail.workout}
+      title={detail.title}
+      star={detail.star}
+      paces={paces}
+      breath={isFirstStep(level)}
+      speedUnit={speedUnit}
+      days={dayChoices(today)}
+      addedOn={added?.key === detail.key ? added.date : null}
+      onAdd={(date) => addBlock(detail.block, detail.key, date)}
+      headingId={inSheet ? "fp-sheet-title" : "fp-detail-title"}
+      hideTitle={inSheet}
+    />
+  );
+
+  const todayButton = (variant: "primary" | "secondary") => (
+    <button type="button" className={buttonClass({ variant, className: "fp-today" })} onClick={() => setSheet("quick")}>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M13 2 4 14h7l-1 8 9-12h-7z" /></svg>
+      오늘 <span className="num">{shownMin}</span>분
+    </button>
+  );
+
+  return (
+    <div className="fp" data-easy={easy || undefined}>
+      <div className="fp-top">
+        <button type="button" className="fp-level" onClick={() => setSheet("level")} aria-haspopup="dialog">
+          {/* 아직 안 골랐으면 "예시"(중급 표) · 누르면 고르기 */}
+          <span className="fp-lv-k">{view.browse != null ? "구경" : mine == null ? "예시" : "내 수준"}</span>
+          <b>{chip.name}</b>{chip.tenK && <span className="fp-lv-r num">10K {chip.tenK}</span>}
+          <IconChevronDown size={16} />
+        </button>
+        {view.browse != null && <button type="button" className="ui-chip" onClick={() => setView({ browse: null })}>내 수준으로</button>}
+        <div className="ui-seg fp-mode" role="group" aria-label="달리기 · 걷기">
+          {(["run", "walk"] as const).map((value) => <button key={value} type="button" aria-pressed={mode === value} onClick={() => setView({ mode: value })}>{value === "run" ? "달리기" : "걷기"}</button>)}
+        </div>
+        {/* 하나뿐인 [오늘 N분]: 폰은 하단바 위 고정, 태블릿부터는 이 줄 오른쪽. */}
+        {!easy && <div className="fp-dock">{todayButton(wide ? "secondary" : "primary")}</div>}
+      </div>
+
+      <div className="fp-opts">
+        {mode === "walk" && (
+          <div className="fp-chiprow" role="group" aria-label="걷기 빠르기">
+            {WALK_SPEEDS.map((value) => <button key={value} type="button" className="ui-chip" aria-pressed={speed === value} onClick={() => setView({ speed: value })}>{WALK_SPEED_NAME[value]}</button>)}
+          </div>
+        )}
+        {hasWalkrun && !easy && (
+          <div className="fp-chiprow" role="group" aria-label="걷뛰 비율">
+            {WALKRUN_RATIOS.map((item) => <button key={item.id} type="button" className="ui-chip" aria-pressed={ratio === item.id} onClick={() => setView({ ratio: item.id })}>{item.label}</button>)}
+          </div>
+        )}
+        <button type="button" className="ui-chip fp-kmh" role="switch" aria-checked={speedUnit} onClick={() => saveDisplayPrefs({ ...prefs, pace: speedUnit ? "per" : "speed" })}>km/h 로 보기</button>
+        {mine != null && easyScreenDefault(mine) && !easy && <button type="button" className="ui-chip" onClick={() => setView({ screen: "easy" })}>쉬운 화면</button>}
+      </div>
+
+      {todayBlocks.length > 0 && (
+        <section className="fp-todayline" aria-label="오늘 넣은 운동">
+          <span className="fp-tl-k">오늘</span>
+          <ol>
+            {todayBlocks.map((block) => (
+              <li key={block.id} data-suggested={block.suggested || undefined} data-c={BLOCK_COLOR[block.kind]}>
+                {block.workout ? <TrackArt size="chip" steps={block.workout.steps} paces={paces} still label={block.title} /> : <i aria-hidden="true" />}
+                <span>{block.title}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {easy ? (
+        <EasyView
+          level={level}
+          min={shownMin}
+          mode={mode}
+          speed={speed}
+          planKind={planKind}
+          paces={paces}
+          speedUnit={speedUnit}
+          onAdd={(workout) => addBlock(blockOf(workout), cellKey(workout.mode, workout.kind, workout.min), today)}
+          onQuick={() => setSheet("quick")}
+          onProgram={(block) => { setSel({ at: "block", key: `program:${block.program?.id}`, block: { ...block, title: block.title } }); setSheet("detail"); }}
+          onAll={() => setView({ screen: "all" })}
+        />
+      ) : (
+        <div className="fp-body">
+          <div className="fp-pick">
+            {/* 폰: 시간 칩 한 줄 + 종류 카드 */}
+            <div className="fp-times" role="group" aria-label="오늘 쓸 시간">
+              {TIME_CELLS.map((min) => (
+                <button key={min} type="button" className="ui-chip" aria-pressed={shownTime === min} data-usual={min === usual || undefined} onClick={() => { setTime(min); setSel(null); }}>
+                  {min === 90 ? "90분+" : `${min}분`}
+                </button>
+              ))}
+              <button type="button" className="ui-chip" aria-pressed={shownTime === "custom"} onClick={() => { setTime("custom"); setSel(null); }}>직접</button>
+            </div>
+            {shownTime === "custom" && <div className="fp-phonestep"><Stepper value={custom} onChange={(value) => { setCustom(value); setSel(null); }} /></div>}
+            <ul className="fp-cards">
+              {grid.map((row) => {
+                const cell = row.cells[colIndex(shownTime)];
+                const on = detail?.key === cellKey(row.mode, row.kind, cell.ok ? cell.min : cell.near) && sel != null;
+                return (
+                  <li key={`${row.mode}:${row.kind}`}>
+                    <button type="button" className="fp-card" data-off={!cell.ok || undefined} aria-pressed={on} onClick={() => pickCell(row, cell, shownTime)}>
+                      <CellArt cell={cell} paces={paces} label={kindName(row.mode, row.kind)} />
+                      <span className="fp-card-t">
+                        <b>{row.star && <span className="fp-star" aria-label="오늘 플랜">★</span>}{kindName(row.mode, row.kind)}</b>
+                        <small>{cell.label}</small>
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+
+            {/* 태블릿 · PC: 종류 × 시간 표 */}
+            <div className="fp-tablewrap" tabIndex={0} role="region" aria-label="종류 × 시간 표">
+              <table className="fp-table">
+                <thead>
+                  <tr>
+                    <th scope="col" className="fp-corner"><span className="sr-only">종류</span></th>
+                    {TIME_CELLS.map((min) => (
+                      <th key={min} scope="col" data-on={shownTime === min || undefined}>
+                        <button type="button" className="fp-colbtn" aria-pressed={shownTime === min} onClick={() => { setTime(min); setSel(null); }}>
+                          <span className="num">{min}</span>분{min === 90 ? "+" : ""}{min === usual && <span className="fp-usual">평소</span>}
+                        </button>
+                      </th>
+                    ))}
+                    <th scope="col" data-on={shownTime === "custom" || undefined} className="fp-customcol">
+                      <Stepper value={custom} onChange={(value) => { setCustom(value); setTime("custom"); setSel(null); }} small />
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {grid.map((row) => (
+                    <tr key={`${row.mode}:${row.kind}`}>
+                      <th scope="row"><span className="fp-rowh">{row.star && <span className="fp-star" aria-label="오늘 플랜">★</span>}{kindName(row.mode, row.kind)}</span></th>
+                      {row.cells.map((cell, index) => {
+                        const column: Time = index === cols.length - 1 ? "custom" : cols[index];
+                        const on = sel != null && sel.at === "cell" && sel.kind === row.kind && sel.mode === row.mode && cell.ok && sel.min === cell.min && column === shownTime;
+                        return (
+                          <td key={index} data-on={column === shownTime || undefined}>
+                            <button type="button" className="fp-cell" data-off={!cell.ok || undefined} aria-pressed={on} aria-label={`${kindName(row.mode, row.kind)} ${cell.min}분 · ${cell.label}`} onClick={() => pickCell(row, cell, column)}>
+                              <CellArt cell={cell} paces={paces} />
+                              <small>{cell.label}</small>
+                            </button>
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <FamousRow level={level} paces={paces} picked={current?.at === "block" ? current.key.replace(/^named:/, "") : null} onPick={(workout, title) => { setSel({ at: "block", key: `named:${workout.ref}`, block: blockOf(workout, title) }); if (!wide) setSheet("detail"); }} />
+          </div>
+          <aside className="fp-side" aria-labelledby="fp-detail-title">{detailNode(false)}</aside>
+        </div>
+      )}
+
+      {sheet === "detail" && detail && (
+        <Modal open onClose={() => setSheet(null)} title={detail.title} labelledBy="fp-sheet-title" className="fp-sheet fp-dsheet" wide>
+          {detailNode(true)}
+        </Modal>
+      )}
+      {sheet === "level" && <LevelSheet open onClose={() => setSheet(null)} me={me} mine={mine} onSave={saveLevel} onBrowse={(value) => { setView({ browse: value === mine ? null : value }); setSheet(null); }} />}
+      {sheet === "quick" && <QuickSheet open onClose={() => setSheet(null)} start={shownMin} level={level} mode={mode} speed={speed} planKind={planKind} paces={paces} onAdd={addQuick} />}
+    </div>
+  );
+}
+
+function CellArt({ cell, paces, label }: { cell: GridCell; paces: ReturnType<typeof pacesFor>; label?: string }) {
+  if (!cell.workout) return <span className="fp-ghost" aria-hidden="true" />;
+  return <TrackArt size="card" steps={cell.workout.steps} paces={paces} mid={`${cell.min}분`} still label={label ? `${label} ${cell.min}분` : undefined} />;
+}
+
+function Stepper({ value, onChange, small }: { value: number; onChange: (value: number) => void; small?: boolean }) {
+  return (
+    <div className={`fp-stepper${small ? " fp-stepper--small" : ""}`} role="group" aria-label="직접 · 5분 단위">
+      <button type="button" onClick={() => onChange(customMin(value - 5))} aria-label="5분 줄이기" disabled={value <= 15}>−</button>
+      <b className="num">{value}<small>분</small></b>
+      <button type="button" onClick={() => onChange(customMin(value + 5))} aria-label="5분 늘리기" disabled={value >= 240}>+</button>
+    </div>
+  );
+}
