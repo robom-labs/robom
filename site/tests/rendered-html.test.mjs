@@ -89,14 +89,20 @@ test("첫 화면은 3초 판(점수 카드·타일 4개·곧 접수 대회·홈 
   const soon = visible.slice(visible.indexOf('class="ld-soon-list"'));
   const soonRows = [...soon.slice(0, soon.indexOf("</ul>")).matchAll(/href="(\/races\/[^"]+\/)"/g)];
   assert.ok(soonRows.length >= 1 && soonRows.length <= 3, `곧 접수 대회 ${soonRows.length}줄`);
-  assert.match(visible, /홈 화면에 두면 앱처럼 바로 열려요/);
+  assert.match(visible, /홈 화면에 두기 · 앱처럼 바로 열기/);
+  // ⑱-2 초보 입구(판 Easy ①): 그림 버튼 3개 → /start/ · 준비물 한 줄. 코랄은 점수 카드 하나 그대로.
+  const begin = visible.slice(visible.indexOf('class="ld-begin"'));
+  assert.match(begin, /어디서 시작할까요\?/);
+  assert.deepEqual([...begin.slice(0, begin.indexOf("</section>")).matchAll(/href="(\/start\/\?from=[a-z0-9]+)"/g)].map((match) => match[1]), ["/start/?from=walk", "/start/?from=walkrun", "/start/?from=run30"], "그림 버튼 3개");
+  for (const text of ["걷기부터", "걷다 뛰다", "30분 달리기", "폰만 있어도", "시계 없어도", "무료"]) assert.match(begin, new RegExp(text), text);
   assert.match(visible, /<a[^>]*href="\/login\/"[^>]*>[\s\S]{0,120}로그인/, "작은 로그인 버튼");
   // 결정 2(12/10): 앱 받기(Play·QR)·로그인 카드·넘기는 소개판은 내렸다. 출시 전 문구·애플워치·둘러보기 없음.
   for (const forbidden of ["Google Play에서 받기", "새 앱 준비 중", "지금은 대회 달력 앱", "새 로봄 앱은 언제", "애플워치", "Apple Watch"]) assert.doesNotMatch(visible, new RegExp(forbidden), forbidden);
   // "웹에서 둘러보기" 같은 말은 본문에 없다(메뉴 묶음 이름 "둘러보기"는 0-B 틀 몫이라 본문만 본다).
   assert.doesNotMatch(visible.slice(visible.indexOf("<main"), visible.indexOf("</main>")), /둘러보기/, "본문에 둘러보기 없음");
   for (const gone of ['class="pub-', 'class="ld-start"', 'class="ld-get"', 'role="tab"', 'class="ld-plan-card"', 'class="ld-life"', '<details class="ui-acc"', 'class="ld-feature"', 'src="/install/qr/']) assert.equal(countOccurrences(visible, gone), 0, gone);
-  // 조금 내리면 검색 길: 대회·러닝 코스·도구·고객센터 링크.
+  // 맨 아래 검색 길(대회·러닝 코스·도구·고객센터 링크)은 접힌 채(v2 11a 1차) — 링크는 첫 HTML 에 그대로(§46).
+  assert.match(visible, /<details class="ld-guide"(?! open)/, "검색 길 접힘");
   for (const href of ["/races/", "/places/", "/tools/pace/", "/help/"]) assert.match(visible, new RegExp(`class="ld-guide[\\s\\S]*href="${href}`), `바로 보기 ${href}`);
   // 바닥글 안내 링크와 문의 주소.
   for (const href of ["/terms/", "/privacy/", "/refund/", "/help/"]) assert.match(visible, new RegExp(`href="${href}"`), href);
@@ -593,7 +599,9 @@ test("프리미엄·고객센터·환불·계정 지우기 쪽은 값과 환불 
   for (const gone of ["앱에서 프리미엄 보기", "웹 결제 없음 · 앱에서 결제", "사전 체험하기 (남은"]) assert.ok(!premium.includes(gone), `premium 옛 버튼: ${gone}`);
   for (const forbidden of ["무료 체험", "7일 무료", "카드 번호"]) assert.ok(!premium.includes(forbidden), `premium: ${forbidden}`);
   // 정식 오픈 날은 아직 모른다(24판 §15, 12/6 피리님 말: 프리미엄 사전 체험 이벤트). 날짜·D-day·제안 중인 값은 보이지 않는다.
-  for (const text of ["프리미엄 사전 체험 이벤트 · 곧 정식 오픈 예정", "사전 체험 중", "사전 체험 · 남은 개수", "처음 받는 개수", "오픈하면 알림 받기", "정식 오픈 뒤", "5번 달리기까지", "프리미엄 훈련 3개 골라 열기", "기록은 잠그지 않음"]) assert.ok(premium.includes(text), `premium: ${text}`);
+  for (const text of ["프리미엄 사전 체험 이벤트 · 곧 정식 오픈 예정", "오픈하면 알림 받기", "무료 › 프리미엄", "매번", "기록은 잠그지 않음"]) assert.ok(premium.includes(text), `premium: ${text}`);
+  // v2 11a 1차: 웹에서 못 세는 남은 개수는 보이지 않는다(MASTER_PLAN_V2 3-15).
+  for (const gone of ["남은 개수", "처음 받는 개수"]) assert.ok(!premium.includes(gone), `premium: ${gone}`);
   const home = visibleHtml(await (await render("/")).text());
   // 새 첫 화면(3초 판)에는 프리미엄 카드가 없다: 상태는 윗줄 프리미엄 칸(모든 쪽 같음)으로 보인다.
   assert.match(home, /<a href="\/premium\/" class="sh-pm" aria-label="프리미엄 · 곧 오픈"/, "home: premium status");
@@ -835,4 +843,16 @@ test("브라우저로 가는 빌드 결과(dist/client)에는 예전 패밀리 �
   // 남겨 둔 예전 앱 개인정보 처리방침 쪽(/privacy/<id>/)은 라우터 경로 표에 주소 조각("privacy","outbom")으로만 나온다. 그것 하나만 빼고 본다.
   const keptPrivacyRoute = /[`"']privacy[`"'],\s*[`"'](?:outbom|homebom|certbom)[`"']/g;
   for (const name of files) assert.doesNotMatch((await readFile(new URL(name, clientDir), "utf8")).replace(keptPrivacyRoute, ""), forbidden, name);
+});
+
+test("초보 길(/start/)은 앱 틀 안의 한 화면이고, 첫 HTML 은 기다림 자리뿐(기록은 기기에서 읽음) · 검색에는 올린다(⑱-2)", async () => {
+  const response = await render("/start/");
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.match(html, /<title>처음 달리기 · 걷기부터 30분 달리기까지 \| 로봄<\/title>/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/robom\.kr\/start\/"/);
+  const visible = visibleHtml(html);
+  assert.match(visible, /class="sh-side"/);
+  assert.match(visible, /class="ez-wait"/);
+  for (const forbidden of ["결제", "D-day", "실패"]) assert.doesNotMatch(visible.slice(visible.indexOf("<main"), visible.indexOf("</main>")), new RegExp(forbidden), forbidden);
 });

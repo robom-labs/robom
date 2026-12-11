@@ -278,7 +278,7 @@ try {
     const train = await page.locator("main").innerText();
     assert.doesNotMatch(train, /Lv\.23|10K 50분 깨기|4\/10주|피리|오늘 플랜/, "훈련: 예시 러너 값 없음");
     assert.match(await page.locator(".tr-mine .tr-sec-head").innerText(), /담은 0/, "훈련: 내 훈련은 회원만 · 처음엔 0개");
-    await open(page, "/premium/", "#pm-left-title");
+    await open(page, "/premium/", "#pm-perks-title");
     assert.doesNotMatch(await page.locator("main").innerText(), /안중근/, "프리미엄: 예시 러너 대회 없음");
     await open(page, "/settings/#account", "#st-account");
     // 닉네임은 이제 "웹에서 바꾸기" 칸(§15-24)의 입력값으로 보인다 → 그 칸이 내 닉네임인지 본다

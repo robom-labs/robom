@@ -229,7 +229,7 @@ try {
     await context.close();
   }
 
-  // ── 프리미엄: 알림 받기 미리 보기(브라우저에만 기억), 휴대폰 아래 고정 ──
+  // ── 프리미엄: 값 3장(한 달 → 1년 → 평생 · 휴대폰은 골라 보기) · 알림 받기 미리 보기(브라우저에만 기억) ──
   for (const [width, height] of [[1440, 1000], [390, 844]]) {
     const context = await browser.newContext({ viewport: { width, height }, reducedMotion: "reduce" });
     await stubWeather(context); // 윗줄 날씨 칩: 기상청 예보 파일(s4-weather 합친 뒤 없으면 404 콘솔 오류)
@@ -237,6 +237,11 @@ try {
     page.on("console", (message) => { if (message.type() === "error") errors.push(`premium ${width}: ${message.text()}`); });
     await open(page, "/premium/");
     assert.equal(await visiblePrimaries(page), 1, `프리미엄 ${width}: 보이는 코랄 하나`);
+    // 값 3장: 왼쪽 → 오른쪽 한 달 → 1년 → 평생, 셋 다 첫 화면 안(스크롤 없이).
+    const cards = await page.locator(".pm-plan").evaluateAll((nodes) => nodes.map((node) => { const box = node.getBoundingClientRect(); return { id: node.getAttribute("data-plan"), x: box.x, bottom: box.bottom }; }));
+    assert.deepEqual(cards.map((card) => card.id), ["monthly", "yearly", "lifetime"], `프리미엄 ${width}: 카드 순서`);
+    assert.ok(cards[0].x < cards[1].x && cards[1].x < cards[2].x, `프리미엄 ${width}: 왼 → 오`);
+    for (const card of cards) assert.ok(card.bottom <= height, `프리미엄 ${width}: ${card.id} 카드 첫 화면 안(${card.bottom})`);
     const toggle = page.locator(".pm-notify:visible").first();
     assert.equal(await toggle.getAttribute("aria-pressed"), "false");
     await page.waitForLoadState("networkidle"); // 화면 코드가 다 붙은 뒤에 누른다(바쁜 기계에서 붙기 전에 눌러 아무 일도 없던 것)
@@ -246,12 +251,14 @@ try {
     await open(page, "/premium/");
     await page.waitForFunction(() => document.querySelector(".pm-notify:not([hidden])")?.getAttribute("aria-pressed") === "true");
     if (width < 768) {
-      const dock = await page.locator(".pm-dock").boundingBox();
-      assert.ok(dock && dock.y + dock.height <= height, "휴대폰 아래 고정 버튼이 화면 안");
+      // 휴대폰: 처음엔 1년이 아래 크게 → 평생을 누르면 평생이 크게, 큰 버튼은 금.
+      assert.equal(await page.locator(".pm-detail").getAttribute("data-plan"), "yearly", "휴대폰 처음 고른 것 1년");
+      await page.waitForLoadState("networkidle");
+      await page.locator('.pm-plan[data-plan="lifetime"] .pm-plan-pick').click();
+      await page.waitForFunction(() => document.querySelector(".pm-detail")?.getAttribute("data-plan") === "lifetime", null, { timeout: 5000 });
+      assert.equal(await page.locator(".pm-go .pm-notify--gold:visible").count(), 1, "평생 → 금 버튼");
+      assert.equal(await page.locator('.pm-plan[data-plan="lifetime"] .pm-plan-pick').getAttribute("aria-pressed"), "true");
     }
-    // 값 한 줄은 첫 화면 안.
-    const line = await page.locator(".pm-line").boundingBox();
-    assert.ok(line && line.y < (width < 768 ? 900 : 900), `값 한 줄 위치 ${line?.y}`);
     assert.equal(await noOverflow(page), true, `프리미엄 ${width} 가로 스크롤`);
     await axe(page, `프리미엄 ${width}`);
     await context.close();
@@ -308,8 +315,61 @@ try {
     await context.close();
   }
 
+  // ── 초보 길(⑱-2 · ⑱-9 · 판 Easy ①②③): 첫 화면 그림 버튼 → 고르기 → 오늘 이거 하나 → 타이머 → 느낌 한 번 → 시간 도장 ──
+  for (const [width, height] of [[390, 844], [820, 1180], [1440, 1000]]) {
+    const context = await browser.newContext({ viewport: { width, height }, reducedMotion: "reduce" });
+    await stubWeather(context);
+    const page = await context.newPage();
+    page.on("console", (message) => { if (message.type() === "error") errors.push(`start ${width}: ${message.text()}`); });
+    await open(page, "/");
+    const picks = page.locator(".ld-begin-pick");
+    assert.equal(await picks.count(), 3, `${width}: 그림 버튼 3개`);
+    for (const index of [0, 1, 2]) assert.equal(await picks.nth(index).isVisible(), true, `${width}: 그림 버튼 ${index + 1}`);
+    assert.equal(await noOverflow(page), true, `${width}: 첫 화면 가로 스크롤`);
+    await picks.nth(1).click();
+    await page.waitForURL(/\/start\/\?from=walkrun/);
+    await page.locator(".ez-pick").waitFor();
+    assert.equal(await page.locator('.ez-stop-btn[aria-checked="true"]').innerText().then((text) => text.includes("1~5분")), true, `${width}: 걷다 뛰다가 골라져 있음`);
+    assert.equal(await page.locator("h1").count(), 1, `${width}: 고르기 h1 하나`);
+    assert.equal(await noOverflow(page), true, `${width}: 고르기 가로 스크롤`);
+    if (width === 390) await axe(page, "start 고르기 390");
+    await page.locator(".ez-go").click();
+    await page.locator(".ez-today").waitFor();
+    assert.equal(new URL(page.url()).search, "", `${width}: 고른 뒤 주소 깨끗`);
+    assert.match(await page.locator(".ez-one").innerText(), /오늘 이거 하나[\s\S]*달리기 1분[\s\S]*걷기 2분[\s\S]*× 7[\s\S]*말 술술/);
+    assert.equal(await page.locator(".ez-today h1").count(), 1, `${width}: 쉬운 화면 h1`);
+    assert.equal(await noOverflow(page), true, `${width}: 쉬운 화면 가로 스크롤`);
+    // 시작 단추는 아래 탭(가운데 + 포함)에 가리지 않는다.
+    const go = await page.locator(".ez-start").boundingBox();
+    const tabs = await page.locator(".sh-tabs").boundingBox().catch(() => null);
+    if (tabs && (await page.locator(".sh-tabs").isVisible())) assert.ok(go && go.y + go.height <= tabs.y + 1, `${width}: 시작 단추가 아래 탭 위`);
+    if (width === 390) await axe(page, "start 쉬운 화면 390");
+    await page.locator(".ez-start").click();
+    await page.locator(".ez-run").waitFor();
+    assert.match(await page.locator(".ez-run-now").innerText(), /달리기/);
+    // 30초 안이면 [그만] → 쉬운 화면. 시계를 앞으로 돌려 [여기까지]로 끝낸다.
+    await page.evaluate(() => { const now = Date.now; Date.now = () => now() + 6 * 60_000; });
+    await page.locator(".ez-run-btns button", { hasText: "여기까지" }).click();
+    await page.locator(".ez-done").waitFor();
+    assert.match(await page.locator(".ez-done-title").innerText(), /끝!/);
+    assert.equal(await page.locator('.ez-feel-btn[aria-pressed="true"]').innerText(), "딱 좋아요", `${width}: 느낌 처음 값`);
+    assert.equal(await page.locator(".ez-feel-btn").count(), 3);
+    if (width === 390) await axe(page, "start 끝난 뒤 390");
+    await page.locator(".ez-done .ds-btn--primary").click();
+    await page.locator(".ez-stamps").waitFor();
+    const ladder = page.locator(".ez-ladder li");
+    assert.equal(await ladder.count(), 8, `${width}: 도장 8칸`);
+    assert.equal(await page.locator(".ez-ladder li[data-got]").count(), 2, `${width}: 첫 걷기 · 첫 걷뛰`);
+    assert.match(await page.locator(".ez-ladder li[data-next]").innerText(), /5분 이어 달리기/);
+    assert.match(await page.locator(".ez-days").innerText(), /달린 날\s*1\s*일/);
+    assert.match(await page.locator(".ez-one").innerText(), /오늘 끝/);
+    assert.equal(await page.locator(".ez-start").count(), 0, `${width}: 한 날은 시작 단추 없음`);
+    assert.equal(await noOverflow(page), true, `${width}: 도장 가로 스크롤`);
+    await context.close();
+  }
+
   assert.deepEqual(errors, [], "console errors");
-  console.log("misc e2e: 장소(1440·834·390) · 프리미엄(1440·390) · 고객센터 · 404 · 인터넷 끊김 — 통과");
+  console.log("misc e2e: 장소(1440·834·390) · 프리미엄(1440·390) · 고객센터 · 404 · 인터넷 끊김 · 초보 길(390·820·1440) — 통과");
 } finally {
   await browser.close();
   server?.close();
