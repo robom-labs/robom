@@ -93,6 +93,18 @@ export const LIVE_RPC = {
   roomGroups: "list_room_groups",
   joinDongRoom: "join_dong_room",
   joinRaceRoom: "join_race_room",
+  // v2s ⑱ 맞추기 (20261212090000_v2s_sync · 창구 lib/live/sync-v2.ts)
+  syncPull: "sync_pull",
+  syncPutLines: "sync_put_lines",
+  syncRevertLine: "sync_revert_line",
+  syncPutItem: "sync_put_item",
+  syncRevertItem: "sync_revert_item",
+  syncSetFavorite: "sync_set_favorite",
+  syncPutSettings: "sync_put_settings",
+  syncPutResume: "sync_put_resume",
+  syncClearResume: "sync_clear_resume",
+  mergeRuns: "merge_runs",
+  splitRuns: "split_runs",
 } as const;
 
 export const LIVE_TABLE = {

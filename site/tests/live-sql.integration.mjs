@@ -70,7 +70,8 @@ function dbFor(uid) {
       const params = [];
       const named = Object.entries(args).map(([key, value]) => {
         if (value === null || value === undefined) return `${ident(key)} => null`;
-        params.push(Array.isArray(value) ? arrayLiteral(value) : typeof value === "object" ? JSON.stringify(value) : value);
+        // 글자 · 숫자 배열은 Postgres 배열(text[]), 객체가 든 배열은 jsonb(PostgREST 와 같음)
+        params.push(Array.isArray(value) && !value.some((item) => item && typeof item === "object") ? arrayLiteral(value) : typeof value === "object" ? JSON.stringify(value) : value);
         return `${ident(key)} => $${params.length}`;
       });
       try {
@@ -971,13 +972,74 @@ test("lib/live + lib/auth 를 진짜 SQL(저장소 migration 전부)에", { skip
     assert.equal(ok(await m2.listFeed(dbFor(P2), { scope: "region", region: "서울", limit: 50 }), "지운 뒤").posts.some((p) => p.id === post.id), false);
   });
 
+  await t.test("⑱ 맞추기 창구(sync-v2): 블록 줄 · 두 기기 나중 것 · 되돌리기 · 가져오기 · 내 것 · 즐겨찾기 · 설정 · 이어 하기 · 합친 기록 · 남 안 섞임", async () => {
+    const sv = await import("../lib/live/sync-v2.ts");
+    const now = Date.now();
+    const run = { id: "b2", kind: "run", title: "템포런", min: 30, workout: { mode: "run", kind: "tempo", min: 30, source: "fit", steps: [{ kind: "main", min: 20, effort: "tempo" }] } };
+    const pcBlocks = [{ id: "b1", kind: "warmup", title: "준비", min: 8, moves: [{ moveId: "leg-swing", sec: 30, sets: 1, restSec: 0 }] }, run, { id: "b3", kind: "strength", title: "근력", min: 15 }];
+    const phoneBlocks = [pcBlocks[2], pcBlocks[0], pcBlocks[1]];
+    // 보내기 전 바이트 셈 = 서버 octet_length(jsonb::text)
+    const bytes = (await pg.query("select octet_length($1::jsonb::text) as n", [JSON.stringify(pcBlocks)])).rows[0].n;
+    assert.equal(sv.jsonbBytes(pcBlocks), bytes, "jsonbBytes = 서버 바이트");
+    // PC 가 짬 → 폰이 가져옴 → 폰이 순서 바꿈 → PC 의 늦은 옛 고침은 버려지고 서버 줄을 받음
+    assert.equal(ok(await sv.putLines(dbFor(P1), [{ id: "day-1", date: TODAY, slot: "am", blocks: pcBlocks, updatedAt: now - 20_000 }], TODAY), "PC 넣기")[0].applied, true);
+    const first = ok(await sv.pullSync(dbFor(P1)), "폰 처음 가져오기");
+    assert.deepEqual(first.lines.map((l) => [l.id, l.rev, l.blocks.length]), [["day-1", 1, 3]]);
+    assert.equal(ok(await sv.putLines(dbFor(P1), [{ id: "day-1", date: TODAY, slot: "am", blocks: phoneBlocks, updatedAt: now - 10_000 }], TODAY), "폰 고침")[0].applied, true);
+    const late = ok(await sv.putLines(dbFor(P1), [{ id: "day-1", date: TODAY, slot: "am", blocks: [run], updatedAt: now - 15_000 }], TODAY), "PC 늦은 고침")[0];
+    assert.deepEqual([late.applied, late.line.rev, late.line.blocks.map((b) => b.id)], [false, 2, ["b3", "b1", "b2"]], "나중 것(폰)이 남음");
+    const back = ok(await sv.revertLine(dbFor(P1), "day-1"), "되돌리기");
+    assert.deepEqual([back.rev, back.blocks.map((b) => b.id), back.canRevert], [3, ["b1", "b2", "b3"], true]);
+    const since = ok(await sv.pullSync(dbFor(P1), first.nextSince), "since 가져오기");
+    assert.deepEqual(since.lines.map((l) => [l.id, l.rev]), [["day-1", 3]]);
+    assert.equal(since.full, false);
+    // 서버도 몸 자료 · 위치를 막음(창구를 거치지 않아도)
+    nope(await call(P1, "sync_put_lines", { p_lines: [{ id: "x", date: TODAY, blocks: [{ id: "a", kind: "run", workout: { weight_kg: 70 } }], client_ms: now }] }), "BODY_DATA_NOT_STORED", "서버 몸 자료");
+    nope(await call(P1, "sync_put_lines", { p_lines: [{ id: "x", date: TODAY, blocks: [{ id: "a", kind: "fly" }], client_ms: now }] }), "INVALID_INPUT", "서버 블록 종류");
+    // 하루 2줄(아침 · 저녁)까지
+    ok(await sv.putLines(dbFor(P1), [{ id: "day-2", date: TODAY, slot: "pm", seq: 1, blocks: [{ id: "w", kind: "walk", title: "걷기", min: 20 }], updatedAt: now }], TODAY), "저녁 줄");
+    assert.equal((await sv.putLines(dbFor(P1), [{ id: "day-3", date: TODAY, slot: null, blocks: [], updatedAt: now }], TODAY)).error.code, "SYNC_DAY_FULL");
+    // 내 것 · 즐겨찾기 · 설정 · 이어 하기
+    assert.equal(ok(await sv.putItem(dbFor(P1), { kind: "day", id: "my-day", name: "퇴근 런 하루", body: { blocks: phoneBlocks }, updatedAt: now }), "내 하루 저장").applied, true);
+    ok(await sv.putItem(dbFor(P1), { kind: "routine", id: "knee", name: "무릎 지킴", body: { group: "strength", min: 10, moves: [{ moveId: "bridge", reps: 12, sets: 2, restSec: 30 }] }, updatedAt: now }), "내 루틴");
+    ok(await sv.putItem(dbFor(P1), { kind: "workout", id: "hill6", name: "언덕 6개", body: run.workout, updatedAt: now }), "내 훈련");
+    assert.equal(ok(await sv.setFavorite(dbFor(P1), "course", "hangang-banpo-5k", true), "코스 즐겨찾기").on, true);
+    assert.equal(ok(await sv.putSettings(dbFor(P1), { metronome_bpm: 180, auto_blocks: "ask", voice_on: true }), "설정").settings.metronome_bpm, 180);
+    assert.equal((await sv.putSettings(dbFor(P1), { metronome_bpm: 221 })).error.code, "INVALID_INPUT");
+    nope(await call(P1, "sync_put_settings", { p_patch: { metronome_bpm: 221 } }), "INVALID_INPUT", "서버 bpm 경계");
+    assert.equal(ok(await sv.putResume(dbFor(P1), { lineId: "day-1", date: TODAY, blockIndex: 1, stepIndex: 0, sec: 95, summary: { left_blocks: 2 }, updatedAt: now }), "멈춘 자리").resume.sec, 95);
+    const all = ok(await sv.pullSync(dbFor(P1)), "다른 기기 처음 가져오기");
+    assert.deepEqual([all.lines.length, all.items.length, all.favorites.length, all.settings.settings.auto_blocks, all.resume.blockIndex], [2, 3, 1, "ask", 1]);
+    assert.equal(ok(await sv.clearResume(dbFor(P1)), "자리 비움").resume.cleared, true);
+    // 합친 기록: 타이머 + 워치(파일) → 한 카드 → [워치 거리로] → [따로 두기]
+    const at = new Date(Date.now() - 3 * 3_600_000);
+    const timer = yes(await call(P1, "log_run", { p: { completed_at: at.toISOString(), duration_sec: 1800, distance_km: 4.85 } }), "타이머 기록").id;
+    const watchAt = new Date(at.getTime() + 41_000).toISOString();
+    const watch = yes(await call(P1, "log_run", { p: { completed_at: watchAt, duration_sec: 1841, distance_km: 5.03, source: "FILE_IMPORT", file_kind: "fit", import_hash: "b".repeat(64), avg_hr: 158, cadence_spm: 176, elevation_gain_m: 12 } }), "워치 기록").id;
+    const rule = sv.sameRun({ completedAt: at.toISOString(), durationSec: 1800 }, { completedAt: watchAt, durationSec: 1841 });
+    const merged = ok(await sv.mergeRuns(dbFor(P1), timer, watch), "합치기");
+    assert.deepEqual([rule.same, rule.overlapPct, rule.startGapSec], [true, merged.overlapPct, merged.startGapSec], "창구 규칙 = 서버 규칙");
+    assert.deepEqual([merged.merged.distanceKm, merged.merged.durationSec, merged.merged.avgHr, merged.merged.cadenceSpm, merged.merged.elevationGainM], [4.85, 1800, 158, 176, 12]);
+    assert.equal(ok(await sv.mergeRuns(dbFor(P1), timer, watch, "watch"), "워치 거리로").merged.distanceKm, 5.03);
+    assert.equal(ok(await sv.splitRuns(dbFor(P1), timer), "따로 두기").split, true);
+    assert.equal(ok(await sv.pullSync(dbFor(P1)), "따로 둔 뒤").merges.length, 0);
+    ok(await sv.mergeRuns(dbFor(P1), timer, watch), "다시 묶기");
+    // 다른 회원 · 손님
+    const other = ok(await sv.pullSync(dbFor(P2)), "P2 가져오기");
+    assert.deepEqual([other.lines.length, other.items.length, other.favorites.length, other.settings, other.resume, other.merges.length], [0, 0, 0, null, null, 0]);
+    assert.equal((await sv.revertLine(dbFor(P2), "day-1")).error.code, "NOT_FOUND");
+    assert.equal((await sv.mergeRuns(dbFor(P2), timer, watch)).error.code, "NOT_FOUND");
+    const guest = await pg.transaction(async (tx) => { await tx.exec("set local role anon"); try { await tx.query("select public.sync_pull(null)"); return "통과"; } catch (error) { return error.code; } });
+    assert.equal(guest, "42501", "손님은 못 부름");
+  });
+
   await t.test("ov13 탈퇴: 계정 지우기 요청 → 처리 → 새 표의 내 자료가 모두 같이 지워짐", async () => {
     yes(await call(P1, "request_account_deletion", {}), "지우기 요청");
     nope(await call(P1, "log_run", { p: { completed_at: new Date().toISOString(), duration_sec: 900 } }), "AUTH_REQUIRED", "요청 뒤에는 쓰기 막힘");
     await pg.query("update public.deletion_jobs set next_attempt_at = now() - interval '1 minute' where user_id = $1", [P1]);
     const result = (await pg.query("select runningbom_private.process_account_deletions() as r")).rows[0].r;
     assert.ok(result.completed >= 1, JSON.stringify(result));
-    for (const [table, column] of [["plans", "user_id"], ["plan_sessions", "user_id"], ["activities", "user_id"], ["my_races", "user_id"], ["posts", "author_id"], ["comments", "author_id"], ["reactions", "user_id"], ["profiles", "user_id"], ["user_settings", "user_id"]]) {
+    for (const [table, column] of [["plans", "user_id"], ["plan_sessions", "user_id"], ["activities", "user_id"], ["my_races", "user_id"], ["posts", "author_id"], ["comments", "author_id"], ["reactions", "user_id"], ["profiles", "user_id"], ["user_settings", "user_id"], ["sync_lines", "user_id"], ["sync_items", "user_id"], ["sync_favorites", "user_id"], ["sync_settings", "user_id"], ["sync_resume", "user_id"], ["run_merges", "user_id"]]) {
       assert.equal((await pg.query(`select count(*)::integer as n from public.${table} where ${column} = $1`, [P1])).rows[0].n, 0, `${table} 남음`);
     }
   });
