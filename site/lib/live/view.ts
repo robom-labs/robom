@@ -88,11 +88,13 @@ export function toMeetView(meetup: LiveMeetup, now = new Date()): LiveMeet {
 
 export type LiveRoomView = Room & { live: true; status: LiveRoom["status"]; kind: LiveRoom["kind"]; role: MyRoom["role"] | null; mutedUntil: string | null; recruiting: boolean; closeAt: string | null; pinnedMessageId: string | null; regionCode: string | null };
 
-export function toRoomView(room: LiveRoom | MyRoom, extras: { leaderName?: string | null; meetId?: string; last?: Room["last"]; unread?: number } = {}): LiveRoomView {
+/** extras.roomMin = 방이 열리는 최소 인원(서버 스위치 meet.room_min_members, lib/live/chat-list). 모르면 옛 3명. */
+export function toRoomView(room: LiveRoom | MyRoom, extras: { leaderName?: string | null; meetId?: string; last?: Room["last"]; unread?: number; roomMin?: number } = {}): LiveRoomView {
   const region = room.regionCode ? splitRegion(room.regionCode) : null;
   const sido = (room.sido ?? region?.sido ?? "서울") as SidoName;
   const mine = "role" in room ? room : null;
   const area = room.regionCode ?? (room.isOfficial ? `${sido} 전체` : sido);
+  const min = extras.roomMin ?? 3;
   return {
     id: room.id,
     name: room.title,
@@ -101,7 +103,7 @@ export function toRoomView(room: LiveRoom | MyRoom, extras: { leaderName?: strin
     members: room.memberCount,
     host: room.isOfficial ? "로봄 운영팀" : extras.leaderName ?? "",
     meetId: extras.meetId,
-    last: extras.last ?? { who: "", text: room.status === "recruiting" ? "모집 중 · 3명이면 열림" : room.status === "paused" ? "3명 모이면 대화 시작" : room.description || "새 말 없음", time: "" },
+    last: extras.last ?? { who: "", text: room.status === "recruiting" ? `모집 중 · ${min}명이면 열림` : room.status === "paused" ? `${min}명 모이면 대화 시작` : room.description || "새 말 없음", time: "" },
     unread: extras.unread ?? 0,
     sido,
     official: room.isOfficial || undefined,
@@ -151,8 +153,9 @@ const EVENT_TEXT: Record<string, (event: RoomEvent) => string> = {
   close_notice: () => "방 닫기 예고 · 7일 뒤",
   close_cancel: () => "방 닫기 예고 취소",
   close: () => "방 닫힘",
-  open: () => "3명 모여 대화 시작",
-  pause: () => "3명 미만 · 대화 멈춤",
+  // 몇 명에서 열리고 멈추는지는 그때 서버 스위치 값이라 숫자를 적지 않는다.
+  open: () => "대화 시작",
+  pause: () => "인원 부족 · 대화 멈춤",
   co_leader_add: (e) => `${e.targetNickname ?? "멤버"}님 부방장 지정`,
   co_leader_remove: (e) => `${e.targetNickname ?? "멤버"}님 부방장 해제`,
   edit_info: () => "방 소개·규칙 바뀜",
