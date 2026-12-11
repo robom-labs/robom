@@ -189,7 +189,10 @@ try {
     await page.waitForFunction(() => document.querySelector(".wc-loc-say b")?.textContent === "서울 구로구");
     assert.equal(await page.evaluate(() => window.__geoAsks), 1, `${width}: 누르면 1번`);
     assert.equal(await page.locator('.wc-sgg .wc-chip[aria-pressed="true"]').innerText(), "구로구", `${width}: 위치로 고른 동네가 눌린 칩`);
-    assert.doesNotMatch(await page.evaluate(() => JSON.stringify({ ...localStorage })), /37\.49|126\.86/, `${width}: 좌표를 남기지 않음`);
+    assert.doesNotMatch(await page.evaluate(() => JSON.stringify({ ...localStorage })), /(?<!\d\d:\d\d:)37\.49|126\.86/, `${width}: 좌표를 남기지 않음`);
+    // 검사가 느슨해지지 않았는지: 시각(hh:mm:37.489Z)만 빼고 진짜 좌표(JSON 숫자 "lat":37.49 포함)는 여전히 잡는다.
+    for (const real of ['{"p":"37.4982,126.8672"}', '{"lat":37.49}', '{"lng":126.867}', '"[37.498,126.867]"']) assert.match(real, /(?<!\d\d:\d\d:)37\.49|126\.86/, `좌표 검사: ${real}`);
+    assert.doesNotMatch('{"at":"2026-12-11T04:59:37.489Z"}', /(?<!\d\d:\d\d:)37\.49|126\.86/, "좌표 검사: 시각은 좌표 아님");
     await shot(page, "welcome-profile-located");
     // 직접 고르기도 그대로(위치를 못 쓰는 사람)
     await page.locator(".wc-sido .wc-chip", { hasText: "인천" }).click();
@@ -329,11 +332,13 @@ try {
       if (holding && route.request().frame().url() === `${baseUrl}/`) await page.waitForURL(/\/today\/$/, { timeout: 10_000 }).catch(() => {});
       await route.fallback().catch(() => {});
     };
-    await page.route(`${baseUrl}/assets/**`, holdLeaving);
+    // 붙잡는 것은 쪽 코드 조각(.js)만: 스타일(.css)까지 붙잡으면 웹킷에서 그 뒤의 넘김 스크립트(SignedInRedirect, #151 부터 몸 안)가
+    // 스타일을 기다리느라 돌지 못해 서로 기다린다(12/11 #139 CI).
+    await page.route(`${baseUrl}/assets/**/*.js`, holdLeaving);
     await page.goto(`${baseUrl}/`).catch(() => {});
     await page.waitForURL(/\/today\/$/);
     holding = false;
-    await page.unroute(`${baseUrl}/assets/**`, holdLeaving);
+    await page.unroute(`${baseUrl}/assets/**/*.js`, holdLeaving);
     await page.goto(`${baseUrl}/login/`).catch(() => {});
     await page.waitForURL(/\/today\/$/);
     // 오늘이 다 그려지고 받던 조각이 끝난 뒤에 떠난다: 받는 중에 떠나면 WebKit 이 떠나는 문서에 "Importing a module script failed." 를
@@ -341,7 +346,8 @@ try {
     await page.waitForFunction(() => /^\d+$/.test(document.querySelector(".td-hero .sky-gin .num")?.textContent ?? ""));
     await page.waitForLoadState("networkidle", { timeout: 10_000 }).catch(() => {});
     await go(page, "/log/");
-    await page.waitForSelector(".mb-view");
+    // 내 자료를 다 읽은 뒤의 빈 화면까지 기다린다("내 자료 불러오는 중"을 읽고 떨어지던 것 — 12/11 #139 CI). 기대 글은 그대로.
+    await page.locator(".mb-view", { hasText: "아직 기록이 없어요" }).waitFor();
     assert.match(await page.locator(".mb-view").innerText(), /아직 기록이 없어요/);
     // 설정 › 로그아웃 → 손님
     await go(page, "/settings/#leave");

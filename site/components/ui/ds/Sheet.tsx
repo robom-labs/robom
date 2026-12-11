@@ -1,11 +1,13 @@
 "use client";
 // 시트: 폰은 아래에서 올라오는 창, 태블릿·PC 는 가운데 창 — 한 부품. 브라우저 <dialog> 라 초점 가두기·Esc 닫기가 기본.
 // 닫기(✕)는 늘 보인다. 할 일 버튼은 footer 에(폰에서 엄지가 닿는 아래쪽에 붙는다).
+// v2 규칙 4: 열려 있는 동안 뒤로(폰 뒤로 버튼·스와이프) = 이 창 닫기(lib/back-close). 주소로 여닫는 창만 backClose={false}.
 import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useBackClose } from "@/lib/back-close";
 import { IconClose } from "../../icons";
 import { IconButton } from "./IconButton";
 
-export function Sheet({ open, onClose, title, description, children, footer, size = "md", className }: {
+export function Sheet({ open, onClose, title, description, children, footer, size = "md", className, backClose = true }: {
   open: boolean;
   onClose: () => void;
   /** 창 제목(꼭 필요) */
@@ -18,10 +20,13 @@ export function Sheet({ open, onClose, title, description, children, footer, siz
   /** PC 가운데 창 폭: md 520 · lg 720 */
   size?: "md" | "lg";
   className?: string;
+  /** 뒤로 = 닫기(기본 켬). 이미 주소(#·?)로 여닫는 창만 끈다. */
+  backClose?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const descId = useId();
+  useBackClose(open, onClose, backClose);
 
   useEffect(() => {
     const dialog = ref.current;

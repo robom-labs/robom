@@ -2,7 +2,10 @@
 // 고른 동네를 브라우저에 기억한다(localStorage). 날씨·러닝 점수, 대회 순서, 장소 기본 지역이 이 값을 따른다.
 // 아직 안 골랐으면 "전국"(NATION_REGION) — 첫 화면은 서울을 보여 주고(§47), 다른 화면은 "동네 고르기".
 // 현재 위치(REVISION §47·§48, 대개편 0-B): 사람이 "내 위치로 찾기"를 누르면 그 자리가 든 시·군·구(§57 경계 기준)가 기본 동네다.
-// 좌표는 이 브라우저 안에서 동네를 찾는 데만 쓰고 서버로 보내거나 저장하지 않는다. 기억하는 건 찾은 시·군·구 이름과 "쓰지 않기"·"거절" 여부.
+// 좌표는 이 브라우저 안에서만 쓰고 서버로 보내지 않는다. 기억하는 건 찾은 시·군·구 이름과 "쓰지 않기"·"거절" 여부(localStorage),
+// 그리고 v2 ⑥-1 "위치 한 번": 이 창(sessionStorage)에만 소수 셋째 자리(약 100m)로 줄인 점·찾은 때를 30분, 거절은 창을 닫을 때까지.
+// 같은 창의 다른 화면(코스 "내 위치", 대회 "가까운 순" …)은 그 기억을 쓰고 다시 묻지 않는다. 탭을 닫거나 로그아웃(S9)하면 잊는다.
+// 화면은 이 파일 대신 `useHere()`(lib/here.ts) 하나로 쓴다.
 // 허락하지 않거나 실패하면 이 브라우저에서 고른 동네 → 가입 동네(adoptRegion) → 전국(첫 화면은 서울) 순서.
 import { useSyncExternalStore } from "react";
 import { NATION_KEY, NATION_REGION, REGIONS, findRegion, migrateRegionKey, type Region } from "@/data/regions";
@@ -101,6 +104,7 @@ function writeLoc(record: LocRecord) {
 function bootLoc() {
   if (booted) return;
   booted = true;
+  window.addEventListener(FORGET_EVENT, forgetAll);
   if (!WEB_LOCATE_ENABLED) { loc = { ...SERVER_LOC, status: "off" }; return; }
   if (!("geolocation" in navigator)) { loc = { ...SERVER_LOC, status: "unsupported" }; return; }
   const record = readLoc();
@@ -143,6 +147,54 @@ export function inKorea(lat: number, lng: number) {
   return lat >= 32.8 && lat <= 38.8 && lng >= 124.3 && lng <= 132;
 }
 
+// ── 이 창에서 찾은 점(v2 ⑥-1) ──
+// 키가 "robom:loc:" 로 시작 → 로그아웃 때 forgetThisBrowser(S9)가 지운다(그때 "robom:forget" 신호로 메모리도 지움).
+export const HERE_KEY = "robom:loc:here";
+/** 찾은 점을 다시 쓰는 시간(30분). 지나면 다음에 누를 때 새로 묻는다. */
+export const HERE_TTL_MS = 30 * 60_000;
+/** 좌표를 줄이는 자리 수: 소수 셋째 자리 ≈ 100m. */
+export const HERE_DIGITS = 3;
+export type HerePoint = { lat: number; lng: number };
+type HereRecord = { mode: "found"; key: string; lat: number; lng: number; at: number } | { mode: "denied"; at: number };
+// sessionStorage 가 막힌 브라우저: 이 화면 메모리에만.
+let hereMemory: HereRecord | null = null;
+
+/** 좌표를 약 100m 로 줄인다(소수 셋째 자리). */
+export function roundPoint(lat: number, lng: number): HerePoint {
+  const k = 10 ** HERE_DIGITS;
+  return { lat: Math.round(lat * k) / k, lng: Math.round(lng * k) / k };
+}
+
+/** 이 창의 위치 기억(점은 30분 안, 거절은 창을 닫을 때까지). 없거나 지났으면 null. */
+export function readHere(now = Date.now()): HereRecord | null {
+  let record: HereRecord | null = hereMemory;
+  try {
+    const raw = window.sessionStorage.getItem(HERE_KEY);
+    record = raw ? (JSON.parse(raw) as HereRecord) : null;
+  } catch { /* 저장 막힘: 메모리 값 */ }
+  if (!record || typeof record !== "object") return null;
+  if (record.mode === "denied") return { mode: "denied", at: Number(record.at) || now };
+  if (record.mode !== "found" || !findRegion(record.key) || !Number.isFinite(record.lat) || !Number.isFinite(record.lng)) return null;
+  if (!(now - record.at < HERE_TTL_MS && now >= record.at)) return null;
+  return { mode: "found", key: record.key, ...roundPoint(record.lat, record.lng), at: record.at };
+}
+
+function writeHere(record: HereRecord | null) {
+  hereMemory = record;
+  try {
+    if (record) window.sessionStorage.setItem(HERE_KEY, JSON.stringify(record));
+    else window.sessionStorage.removeItem(HERE_KEY);
+  } catch { /* 저장 막힘: 메모리에만 */ }
+}
+
+/** 브라우저가 이미 막아 둔 위치인지(Permissions API). 모르면 false — 그때는 눌렀을 때 브라우저가 판단한다. */
+async function blockedByBrowser() {
+  try {
+    const status = await navigator.permissions?.query({ name: "geolocation" as PermissionName });
+    return status?.state === "denied";
+  } catch { return false; }
+}
+
 export type FindResult =
   | { ok: true; region: Region; point: { lat: number; lng: number } }
   | { ok: false; reason: "off" | "denied" | "far" | "error" | "unsupported" };
@@ -150,34 +202,52 @@ export type FindResult =
 // 같은 화면에서 동시에 두 번 눌러도 물음창은 한 번(약속 하나를 같이 기다린다).
 let inflight: Promise<FindResult> | null = null;
 
-/** 위치를 묻는 유일한 곳(사람이 누를 때만 부른다). 찾으면 시·군·구 이름만 기억하고, 받은 좌표는 부른 화면에 돌려줄 뿐 저장하지 않는다.
- *  point 는 소수 다섯째 자리(약 1m)로 줄인 값 — 거리순 정렬처럼 그 화면 메모리에서만 쓴다. */
-export function findMyRegion(): Promise<FindResult> {
+/** 위치를 묻는 유일한 곳(사람이 누를 때만 부른다). 화면은 `useHere().locate()` 로 부른다.
+ *  - 이 창에서 30분 안에 찾은 점이 있으면 묻지 않고 그 점을 돌려준다(같은 창의 다른 화면도 같은 점).
+ *  - 이 창에서 거절했거나 브라우저가 막아 두었으면 다시 조르지 않는다({ ok:false, reason:"denied" }).
+ *  - fresh: 사람이 "다시 찾기"·"다시 해 보기"를 눌렀을 때만 — 기억을 건너뛰고 새로 묻는다.
+ *  point 는 소수 셋째 자리(약 100m)로 줄인 값. 서버로 보내지 않는다. */
+export function findMyRegion(options: { fresh?: boolean } = {}): Promise<FindResult> {
   if (typeof window === "undefined" || !WEB_LOCATE_ENABLED) return Promise.resolve({ ok: false, reason: "off" });
   bootLoc();
   if (!("geolocation" in navigator)) { setLoc({ ...loc, status: "unsupported", key: null }); return Promise.resolve({ ok: false, reason: "unsupported" }); }
   if (inflight) return inflight;
+  if (!options.fresh) {
+    const saved = readHere();
+    const region = saved?.mode === "found" ? findRegion(saved.key) : undefined;
+    if (saved?.mode === "found" && region) {
+      writeLoc({ mode: "found", key: region.key, at: saved.at });
+      setLoc({ status: "on", key: region.key, found: region.key, at: saved.at });
+      return Promise.resolve({ ok: true, region, point: { lat: saved.lat, lng: saved.lng } });
+    }
+    if (saved?.mode === "denied") {
+      setLoc({ ...loc, status: "denied", key: null });
+      return Promise.resolve({ ok: false, reason: "denied" });
+    }
+  }
   const before = loc;
   setLoc({ ...loc, status: "asking" });
-  inflight = new Promise<FindResult>((done) => {
+  inflight = blockedByBrowser().then((blocked) => (blocked ? { ok: false as const, reason: "denied" as const } : new Promise<FindResult>((done) => {
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const { latitude, longitude } = position.coords;
         if (!inKorea(latitude, longitude)) { done({ ok: false, reason: "far" }); return; }
         void regionFromPoint(latitude, longitude).then((region) => done(region
-          ? { ok: true, region, point: { lat: Math.round(latitude * 1e5) / 1e5, lng: Math.round(longitude * 1e5) / 1e5 } }
+          ? { ok: true, region, point: roundPoint(latitude, longitude) }
           : { ok: false, reason: "error" }));
       },
-      (error) => done({ ok: false, reason: error.code === error.PERMISSION_DENIED ? "denied" : "error" }),
+      (error) => done({ ok: false, reason: error.code === 1 ? "denied" : "error" }), // 1 = PERMISSION_DENIED
       { enableHighAccuracy: false, maximumAge: 600_000, timeout: 10_000 },
     );
-  }).then((result) => {
+  }))).then((result) => {
     inflight = null;
     if (result.ok) {
       const at = Date.now();
+      writeHere({ mode: "found", key: result.region.key, ...result.point, at });
       writeLoc({ mode: "found", key: result.region.key, at });
       setLoc({ status: "on", key: result.region.key, found: result.region.key, at });
     } else if (result.reason === "denied") {
+      writeHere({ mode: "denied", at: Date.now() });
       writeLoc({ mode: "denied", key: before.found ?? undefined, at: Date.now() });
       setLoc({ status: "denied", key: null, found: before.found, at: before.at });
     } else {
@@ -205,6 +275,7 @@ export async function locateRegionOnce(): Promise<{ ok: true; region: Region } |
 export function stopLocating(remember?: boolean) {
   void remember; // 예전 인자. 이제는 늘 기억한다.
   bootLoc();
+  writeHere(null); // 이 창의 점도 잊는다(다음에 누르면 새로 묻는다).
   const keep = loc.status === "on" ? loc.key : null;
   writeLoc({ mode: "off", key: loc.found ?? undefined, at: Date.now() });
   setLoc({ status: "off", key: null, found: loc.found, at: loc.at });
@@ -226,6 +297,28 @@ function subscribeAndLocate(onChange: () => void) {
   window.addEventListener(LOC_EVENT, onChange);
   bootLoc(); // 기억한 상태만 읽는다. 위치는 묻지 않는다.
   return () => { offRegion(); window.removeEventListener(LOC_EVENT, onChange); };
+}
+
+/** 위치 상태 바뀜을 듣는다(useHere 가 씀). */
+export function subscribeLocation(onChange: () => void) {
+  return subscribeAndLocate(onChange);
+}
+
+// 로그아웃(S9 forgetThisBrowser)이 저장을 지운 뒤 쏘는 신호: 이 화면 메모리의 동네·위치도 처음으로.
+const FORGET_EVENT = "robom:forget";
+function forgetAll() {
+  hereMemory = null;
+  memoryKey = null;
+  loc = { ...SERVER_LOC, status: loc.status === "unsupported" || !WEB_LOCATE_ENABLED ? loc.status : "idle" };
+  window.dispatchEvent(new Event(LOC_EVENT));
+  window.dispatchEvent(new Event(EVENT));
+}
+
+/** 지금 위치 상태(구독 없이 한 번 읽기). */
+export function readLocation(): LocState {
+  if (typeof window === "undefined") return SERVER_LOC;
+  bootLoc();
+  return loc;
 }
 
 /** 현재 위치 상태(알약·첫 화면 카드의 "현재 위치 · 부산 해운대구", 동네 고르기 창의 위치 칸). */

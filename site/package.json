@@ -29,6 +29,7 @@
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "affected": "node scripts/affected-routes.mjs",
+    "check:copy": "node scripts/check-copy.mjs",
     "audit:prod": "node ../ops/scripts/family/audit-production.mjs"
   },
   "dependencies": {
