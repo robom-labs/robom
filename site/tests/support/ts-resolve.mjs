@@ -22,3 +22,9 @@ export async function resolve(specifier, context, next) {
   }
   return next(specifier, context);
 }
+
+// .ts 가 `import raw from "./x.json"` 으로 자료를 읽을 때(번들러는 속성 없이 받음) — 시험에서도 JSON 으로 읽게.
+export async function load(url, context, next) {
+  if (url.endsWith(".json") && context.importAttributes?.type !== "json") return next(url, { ...context, importAttributes: { ...context.importAttributes, type: "json" } });
+  return next(url, context);
+}

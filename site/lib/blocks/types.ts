@@ -62,6 +62,8 @@ export type Move = {
   /** 기준: 횟수 또는 초(둘 중 하나) × 세트. 양쪽 동작은 한쪽 기준. */
   reps?: number;
   sec?: number;
+  /** 거리로 세는 드릴(A 스킵 20m 등). 더한 칸(⑦ 루틴 고치기). */
+  m?: number;
   sets: number;
   /** 왼쪽 · 오른쪽을 바꿔 하는 동작(타이머가 "반대쪽"). */
   sides?: boolean;
@@ -79,6 +81,8 @@ export type MoveRef = {
   moveId: string;
   reps?: number;
   sec?: number;
+  /** 거리 드릴(m). 더한 칸(⑦). */
+  m?: number;
   sets: number;
   /** 세트 사이 쉬는 초. */
   restSec: number;

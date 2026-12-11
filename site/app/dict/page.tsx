@@ -2,6 +2,7 @@
 // 목록·뜻은 서버에서 굽고, 검색·탭만 브라우저에서 움직인다. 긴 설명은 낱말 쪽(/dict/<id>/)에만 실어 이 쪽을 가볍게.
 import { JsonLd } from "@/components/seo/JsonLd";
 import { DictBrowser } from "@/components/dict/DictBrowser";
+import { DictSwitch } from "@/components/moves/DictSwitch";
 import { DICT_PATH, DICT_SET_ID, dictListMeta } from "@/components/dict/meta";
 import { toListItem } from "@/components/dict/search";
 import { AppShell } from "@/components/shell";
@@ -21,6 +22,7 @@ export default function DictPage() {
   return (
     <AppShell active="dict">
       <PageHeader title="러닝 사전" />
+      <DictSwitch current="/dict/" />
       <p className="dict-lead">러닝 용어 {TERMS.length}개를 쉬운 말로 풀었어요. 초보 먼저 {BEGINNER_TERMS.length}개 · 가입 없이 무료</p>
       <DictBrowser items={items} todayId={todayId} />
       <p className="dict-foot">뜻풀이는 로봄이 쉬운 말로 새로 썼어요. 몸이 아프면 쉬고 병원에 가고, 쓰러지거나 숨쉬기 힘들면 바로 119에 전화해요.</p>
