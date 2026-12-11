@@ -33,3 +33,18 @@ test("배치 CSS 는 토큰만: px 글자 · 날 색 0", () => {
   assert.doesNotMatch(body, /font-size:\s*\d/);
   assert.doesNotMatch(body, /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i);
 });
+
+test("토스트는 아래 고정 막대(--dock-h) · 하단바 · 안전 영역 위에 뜬다 — 겹침 0", async () => {
+  const ui = await read("styles/ui.css");
+  for (const css of [ds, ui]) {
+    assert.match(css, /toasts \{ position: fixed; left: 50%; bottom: calc\([^;]*var\(--dock-h, 0px\)/, "넓은 화면도 막대 위");
+    assert.match(css, /toasts \{ bottom: calc\(var\(--tabs-h\) \+ var\(--dock-h, 0px\) \+ env\(safe-area-inset-bottom, 0px\)/, "폰: 하단바 + 막대 + 안전 영역 위");
+    assert.match(css, /html\[data-robom-app\] \.(ds|ui)-toasts \{ bottom: calc\(var\(--dock-h, 0px\)/, "앱 안: 막대 위");
+  }
+  assert.match(panes, /useDockHeight\(trayRef/, "서랍 시트가 막대 높이를 알린다");
+});
+
+test("창 닫기(✕) 누르는 곳 44px 이상", async () => {
+  const ui = await read("styles/ui.css");
+  assert.match(ui, /\.ui-modal-close \{[^}]*width: var\(--tap\); height: var\(--tap\)/);
+});

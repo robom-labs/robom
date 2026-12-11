@@ -304,6 +304,50 @@ for (const answer of ["granted", "denied"]) {
   console.log(`${name}: ⑱-15 틀 배치 11개 크기(폰 4 · 태블릿 세로 3 · 가로 3 · PC 1) — 메뉴 폭 · 13px · 가운데 · 겹침 0`);
 }
 
+// ── ⑤ 배치 틀 Panes(⑱-15): 실제 .sh-page 안에 .ly 를 넣어 잰다(쓰는 화면이 생기면 그 화면 e2e 가 더 잰다).
+//    PC 1440 · 1680 · 1920 = 3단(곁칸은 본문 바깥, 본문 1,080 까지 · 1680 부터 1,040 이상) · 태블릿 가로 1024 · 1180 · 1280 = 60 : 40 + 곁칸 숨은 서랍
+//    · 태블릿 세로 768 · 820 / 폰 390 = 위아래 + 서랍은 아래 시트. 가로 넘침 0.
+{
+  const SIZES = [[390, 844], [768, 1024], [820, 1180], [1024, 768], [1180, 820], [1280, 800], [1440, 900], [1680, 1050], [1920, 1080]];
+  const context = await newContext();
+  const page = await context.newPage();
+  page.on("pageerror", (error) => errors.push(`${name} ${error.message}`));
+  for (const [width, height] of SIZES) {
+    await page.setViewportSize({ width, height });
+    await page.goto(`${baseUrl}/tools/`, { waitUntil: "load" });
+    await ready(page);
+    const m = await page.evaluate(() => {
+      const main = document.querySelector("main.sh-page");
+      const block = (h) => `<div style="height:${h}px;background:var(--c-surface)"></div>`;
+      main.innerHTML = `<div class="ly ly--detail ly--tray ly--aside"><div class="ly-bar"><button type="button" class="ly-aside-btn">곁칸</button></div><div class="ly-main">${block(420)}</div><div class="ly-detail">${block(300)}</div><section class="ly-tray"><h2 class="ly-tray-h"><span class="ly-tray-t">서랍</span></h2><div class="ly-tray-body">${block(120)}</div></section><aside class="ly-aside"><div class="ly-aside-body">${block(500)}</div></aside></div>`;
+      const box = (sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width }; };
+      const aside = document.querySelector(".ly-aside");
+      return { main: box(".ly-main"), detail: box(".ly-detail"), tray: box(".ly-tray"), aside: box(".ly-aside"), asideVis: getComputedStyle(aside).visibility !== "hidden" && getComputedStyle(aside).display !== "none", trayPos: getComputedStyle(document.querySelector(".ly-tray")).position, bar: getComputedStyle(document.querySelector(".ly-bar")).display, overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+    });
+    const at = `${name} ${width}×${height}`;
+    assert.ok(m.overflow <= 0, `${at}: 가로 넘침 ${m.overflow}px`);
+    if (width >= 1440) {
+      assert.equal(m.asideVis, true, `${at}: 3단 곁칸 늘 보임`);
+      assert.ok(m.aside.l >= m.main.r + 16 && m.aside.r <= width, `${at}: 곁칸은 본문 바깥 오른쪽(${JSON.stringify([m.main, m.aside])})`);
+      assert.ok(m.main.w <= 1080 + 1, `${at}: 본문 1,080 까지(${Math.round(m.main.w)})`);
+      if (width >= 1680) assert.ok(m.main.w >= 1040, `${at}: 본문 1,040 이상(${Math.round(m.main.w)})`);
+      assert.ok(m.detail.t >= m.main.b && m.tray.t >= m.detail.b, `${at}: 본문 안은 주인공 → 자세히 → 서랍`);
+    } else if (width >= 1024) {
+      const ratio = m.main.w / (m.main.w + m.detail.w);
+      assert.ok(Math.abs(ratio - 0.6) < 0.02 && m.detail.l > m.main.r, `${at}: 60 : 40 나란히(${ratio.toFixed(3)})`);
+      assert.equal(m.asideVis, false, `${at}: 곁칸은 단추로 여는 서랍`);
+      assert.equal(m.trayPos, "static", `${at}: 서랍은 왼쪽 칸 안`);
+    } else {
+      assert.ok(m.detail.t >= m.main.b, `${at}: 위아래`);
+      assert.equal(m.trayPos, "fixed", `${at}: 서랍 = 아래 시트`);
+      assert.ok(Math.abs(m.tray.b - height) <= 1, `${at}: 시트는 화면 아래에 붙음`);
+      assert.equal(m.asideVis, false, `${at}: 곁칸은 단추로 여는 아래 시트`);
+    }
+  }
+  await context.close();
+  console.log(`${name}: ⑱-15 배치 틀 9개 크기 — PC 3단(곁칸 본문 바깥 · 1680/1920 본문 1,040 이상) · 가로 60 : 40 · 세로·폰 아래 시트 · 넘침 0`);
+}
+
 await browser.close();
 await server?.close?.();
 // 쪽 오류는 이 시험의 판정이 아니다(지도·날씨 바깥 자료 등) — 틀 훅에서 난 것인지 보려고 찍기만 한다.

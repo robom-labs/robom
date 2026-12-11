@@ -15,6 +15,7 @@
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useBackClose } from "@/lib/back-close";
 import { IconChevronDown, IconClose } from "../../icons";
+import { useDockHeight } from "./dock";
 import { IconButton } from "./IconButton";
 
 export type PaneSlot = { title: string; icon?: ReactNode; body: ReactNode };
@@ -50,6 +51,9 @@ export function Panes({ main, detail, tray, aside, className }: {
   const [asideOpen, setAsideOpen] = useState(false);
   const openBtn = useRef<HTMLButtonElement>(null);
   const asideRef = useRef<HTMLElement>(null);
+  const trayRef = useRef<HTMLElement>(null);
+  // 폰·태블릿 세로에서 서랍 시트는 아래 고정 막대 — 토스트가 그 위로 뜨게 높이를 알린다.
+  useDockHeight(trayRef, Boolean(tray) && !trayWide);
   // PC 폭에서는 곁칸이 늘 보이는 칸이라 열림 상태를 보지 않는다.
   const showAside = asideOpen && !asideWide;
 
@@ -81,7 +85,7 @@ export function Panes({ main, detail, tray, aside, className }: {
       <div className="ly-main">{main}</div>
       {detail && <div className="ly-detail">{detail}</div>}
       {tray && (
-        <section className="ly-tray" data-open={trayWide || trayOpen ? "" : undefined} aria-labelledby={`${id}-tray-t`}>
+        <section ref={trayRef} className="ly-tray" data-open={trayWide || trayOpen ? "" : undefined} aria-labelledby={`${id}-tray-t`}>
           <h2 className="ly-tray-h">
             {trayWide ? (
               <span id={`${id}-tray-t`} className="ly-tray-t">{tray.icon && <span className="ly-ic" aria-hidden="true">{tray.icon}</span>}{tray.title}</span>

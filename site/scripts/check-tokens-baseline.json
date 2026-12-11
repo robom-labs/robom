@@ -206,7 +206,7 @@
     "styles/ui.css": {
       "pxFont": 29,
       "rawColor": 30,
-      "smallTap": 10
+      "smallTap": 9
     }
   }
 }

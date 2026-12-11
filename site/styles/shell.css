@@ -291,5 +291,6 @@
   html[data-robom-app] .sh-tabs { display: none; }
   html[data-robom-app] .sh-main { padding-bottom: env(safe-area-inset-bottom, 0px); }
 }
-/* ⑱-15 PC 3단: 곁칸이 있는 배치(.ly--aside)는 본문 1,080 + 곁칸까지 넓힌다(1920 에서도 본문 1,080). */
-@media (min-width: 1440px) { .sh-page:has(.ly--aside) { max-width: none; } }
+/* ⑱-15 PC 3단: 곁칸이 있는 배치(.ly--aside)는 .sh-page 의 1,120 제한을 풀어 본문(가운데 최대 1,080) 바깥에 곁칸을 붙인다.
+   본문 폭 = 1440: 816 · 1680: 1,056 · 1920: 1,080(곁칸 304 · 사이 24 · 양옆 24). */
+@media (min-width: 1440px) { .sh-page:has(.ly--aside) { max-width: none; padding-left: var(--sp-5); padding-right: var(--sp-5); } }

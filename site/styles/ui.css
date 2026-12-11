@@ -150,16 +150,16 @@ button.ui-chip[aria-pressed="true"], a.ui-chip[aria-current] { background: var(-
 .ui-modal--wide { width: min(680px, calc(100vw - 32px)); }
 .ui-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 16px 12px 24px; }
 .ui-modal-head h2 { font-size: 20px; }
-.ui-modal-close { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: var(--sub); cursor: pointer; flex: none; }
+.ui-modal-close { display: grid; place-items: center; width: var(--tap); height: var(--tap); border-radius: 50%; color: var(--sub); cursor: pointer; flex: none; }
 .ui-modal-close:hover { background: var(--coral-hover); color: var(--navy); }
 .ui-modal-body { padding: 4px 24px 24px; overflow-y: auto; }
 @media (max-width: 767px) { .ui-modal { border-radius: 20px; } .ui-modal-head { padding-left: 18px; } .ui-modal-body { padding: 4px 18px 20px; } }
 
 /* ── 토스트 ── */
-.ui-toasts { position: fixed; left: 50%; bottom: 28px; z-index: 120; display: flex; flex-direction: column; align-items: center; gap: 8px; transform: translateX(-50%); pointer-events: none; width: max-content; max-width: calc(100vw - 32px); }
+.ui-toasts { position: fixed; left: 50%; bottom: calc(28px + var(--dock-h, 0px)); z-index: 120; display: flex; flex-direction: column; align-items: center; gap: 8px; transform: translateX(-50%); pointer-events: none; width: max-content; max-width: calc(100vw - 32px); }
 .ui-toast { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 18px; border-radius: 14px; background: var(--dark-1); color: #fff; font-size: 14.5px; font-weight: 700; box-shadow: var(--shadow-pop); animation: ui-toast-in .18s ease; }
 @keyframes ui-toast-in { from { opacity: 0; transform: translateY(8px); } }
-@media (max-width: 767px) { .ui-toasts { bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom, 0px) + 14px); } }
+@media (max-width: 767px) { .ui-toasts { bottom: calc(var(--tabs-h) + var(--dock-h, 0px) + env(safe-area-inset-bottom, 0px) + 14px); } html[data-robom-app] .ui-toasts { bottom: calc(var(--dock-h, 0px) + env(safe-area-inset-bottom, 0px) + 14px); } }
 
 /* ── QR 묶음 ── */
 .ui-qr { display: grid; place-items: center; padding: 10px; border-radius: 18px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); }

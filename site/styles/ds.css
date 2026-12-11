@@ -181,12 +181,16 @@
 .ds-offline span::before { content: "· "; }
 
 /* ── 토스트 ── */
-.ds-toasts { position: fixed; left: 50%; bottom: var(--sp-6); z-index: var(--z-toast); display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); width: max-content; max-width: calc(100vw - var(--sp-6)); transform: translateX(-50%); pointer-events: none; }
+.ds-toasts { position: fixed; left: 50%; bottom: calc(var(--sp-6) + var(--dock-h, 0px)); z-index: var(--z-toast); display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); width: max-content; max-width: calc(100vw - var(--sp-6)); transform: translateX(-50%); pointer-events: none; }
 .ds-toast { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: var(--tap); padding: var(--sp-2) var(--sp-4); border-radius: var(--rad-md); background: var(--c-inverse); color: var(--c-on-inverse); font-size: var(--fs-sub); font-weight: var(--fw-bold); box-shadow: var(--elev-2); }
 .ds-toast[data-tone="ok"] svg { color: var(--c-ok-tint); }
 .ds-toast[data-tone="bad"] svg { color: var(--c-bad-tint); }
 @media (prefers-reduced-motion: no-preference) { .ds-toast { animation: ds-pop var(--dur-open) var(--ease); } }
-@media (max-width: 599px) { .ds-toasts { bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom, 0px) + var(--sp-3)); } }
+/* 폰(<768, 하단바 있음): 하단바 + 아래 고정 막대(--dock-h, components/ui/ds/dock.ts) + 안전 영역 위. 앱 안(하단바 없음)은 막대 위. */
+@media (max-width: 767px) {
+  .ds-toasts { bottom: calc(var(--tabs-h) + var(--dock-h, 0px) + env(safe-area-inset-bottom, 0px) + var(--sp-3)); }
+  html[data-robom-app] .ds-toasts { bottom: calc(var(--dock-h, 0px) + env(safe-area-inset-bottom, 0px) + var(--sp-3)); }
+}
 
 /* ── 낱말 팝업 ── */
 .ds-term { position: relative; display: inline; }
