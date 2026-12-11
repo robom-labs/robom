@@ -65,9 +65,14 @@ export const LOG_EVENT = "robom:log";
 /** 기기에 두는 기록 수의 위(넘으면 가장 옛 것부터 지워요). */
 export const LOG_KEEP = 2000;
 
+/** 기록 종류(⑱-7). 없으면 달리기(옛 기록). */
+export type RecordKind = "run" | "walk" | "strength";
+/** 어디서 왔나(⑱-7): 손 · 로봄 타이머 · 워치(헬스 커넥트 · 스트라바) · 파일. */
+export type RecordOrigin = "manual" | "timer" | "watch" | "file";
+
 export type DeviceRun = RunLite & {
-  /** 손으로 적음 · 파일 · 차례대로 진행(timer) */
-  from: "quick" | "gpx" | "tcx" | "fit" | "timer";
+  /** 손으로 적음 · 파일 · 로봄 타이머 · 워치(⑱-7 더함) */
+  from: "quick" | "gpx" | "tcx" | "fit" | "timer" | "watch";
   feel?: 1 | 2 | 3 | 4 | 5 | null;
   /** 파일에서 온 값(있을 때만) */
   hrAvg?: number | null;
@@ -81,15 +86,44 @@ export type DeviceRun = RunLite & {
   at: number;
   /** 계정에 올렸으면 서버 기록 id */
   serverId?: string;
+  // ── ⑱-7 더함(모두 없어도 됨) ──
+  kind?: RecordKind;
+  origin?: RecordOrigin;
+  /** [했어요]로 적은 계획 블록 id(Block.id) */
+  blockId?: string;
+  /** 시작 시각(ms) — 타이머 · 워치 겹침 보기 */
+  startAt?: number;
+  /** 처음부터 끝까지(초, 멈춘 시간 포함) */
+  elapsedSec?: number;
+  /** 트랙 바퀴(400m × N)로 적었으면 바퀴 수 */
+  laps?: number;
+  /** 끝난 느낌 한 번(⑱-2) */
+  feeling?: "easy" | "right" | "hard";
+  /** 근력: 동작 수 · 세트 수(분은 sec) */
+  strength?: { moves: number; sets: number };
+  /** 쉬지 않고 이어 달린 가장 긴 분(첫걸음 수준 계산) */
+  nonstopMin?: number;
+  /** 합치기: 묶지 않기로 한 상대 기록 id([따로 두기]) */
+  keepApart?: string[];
+  /** 합치기: [워치 거리로] 고름 */
+  kmFrom?: "watch";
+  /** "이 훈련 했어요?"를 이미 물었음 */
+  matchAsked?: boolean;
   /** 차례대로 진행으로 한 운동(블록마다 요약, from = timer) */
   workout?: WorkoutLite;
 };
+
+/** 옛 기록은 from 으로 출처를 정해요. */
+export const originOf = (run: Pick<DeviceRun, "from" | "origin">): RecordOrigin => run.origin ?? (run.from === "quick" ? "manual" : run.from === "timer" ? "timer" : run.from === "watch" ? "watch" : "file");
+export const kindOf = (run: Pick<DeviceRun, "kind">): RecordKind => run.kind ?? "run";
 
 type Store = Pick<Storage, "getItem" | "setItem">;
 const isRun = (value: unknown): value is DeviceRun => {
   if (!value || typeof value !== "object") return false;
   const run = value as Record<string, unknown>;
-  return typeof run.id === "string" && typeof run.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(run.date) && typeof run.km === "number" && run.km > 0 && run.km <= 300 && typeof run.sec === "number" && run.sec >= 0 && run.sec <= 86_400 && (run.from === "quick" || run.from === "gpx" || run.from === "tcx" || run.from === "fit" || run.from === "timer");
+  // ⑱-7: 종류(kind)가 적힌 새 기록은 거리 없이(0km)도 받아요(근력 · 거리 안 적은 걷기).
+  const minKm = run.kind === "run" || run.kind === "walk" || run.kind === "strength" ? 0 : Number.MIN_VALUE;
+  return typeof run.id === "string" && typeof run.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(run.date) && typeof run.km === "number" && run.km >= minKm && run.km <= 300 && typeof run.sec === "number" && run.sec >= 0 && run.sec <= 86_400 && (run.from === "quick" || run.from === "gpx" || run.from === "tcx" || run.from === "fit" || run.from === "timer" || run.from === "watch");
 };
 
 /** 저장된 글자 → 기록들(틀린 줄은 버려요). 새 것이 앞. */
@@ -140,6 +174,35 @@ export function addImported(run: ImportedRun, hash: string, store: Store | null 
   if (same) return { run: same, duplicate: true };
   const saved: DeviceRun = { id: newId(), date: run.date, km: run.km, sec: run.sec, from: run.source, hrAvg: run.hrAvg, hrMax: run.hrMax, cadence: run.cadence, elevGainM: run.elevGainM, splits: run.splits, hash, at: now };
   return writeLog([saved, ...all], store) ? { run: saved, duplicate: false } : null;
+}
+
+/** 기록 한 줄 넣기(수기 · 타이머 · 워치가 같이 씀). 저장이 안 되면 null. */
+export function addRecord(run: Omit<DeviceRun, "id" | "at">, store: Store | null = browserStore(), now = Date.now()): DeviceRun | null {
+  const saved: DeviceRun = { ...run, id: newId(), at: now };
+  return writeLog([saved, ...readLog(store)], store) ? saved : null;
+}
+
+/** id 를 정해 둔 기록 여러 줄 넣기(앱에서 온 기록). 이미 있는 id 는 건너뛰어요. 돌려주는 값: 새로 넣은 id(저장이 안 되면 null). */
+export function putRecords(runs: readonly DeviceRun[], store: Store | null = browserStore()): string[] | null {
+  const all = readLog(store);
+  const have = new Set(all.map((run) => run.id));
+  const fresh: DeviceRun[] = [];
+  for (const run of runs) {
+    if (have.has(run.id)) continue;
+    have.add(run.id);
+    fresh.push(run);
+  }
+  if (!fresh.length) return [];
+  return writeLog([...fresh, ...all], store) ? fresh.map((run) => run.id) : null;
+}
+
+/** 기록 한 줄 고치기(id · 적은 때는 그대로). */
+export function patchRun(id: string, patch: Partial<Omit<DeviceRun, "id" | "at">>, store: Store | null = browserStore()): DeviceRun | null {
+  const all = readLog(store);
+  const found = all.find((run) => run.id === id);
+  if (!found) return null;
+  const next: DeviceRun = { ...found, ...patch, id: found.id, at: found.at };
+  return writeLog(all.map((run) => (run.id === id ? next : run)), store) ? next : null;
 }
 
 export function removeRun(id: string, store: Store | null = browserStore()) {
