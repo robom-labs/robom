@@ -14,6 +14,7 @@ import { kmOf } from "./pace";
 import type { LiveRace } from "./live";
 import { RaceCourseExplorer, type VenueSpot } from "./RaceCourseExplorer";
 import { RaceKm } from "./units";
+import { WeatherCards, type WxCard } from "./WeatherCards";
 
 /** "08:00" → "오전 8시", "13:30" → "오후 1시 30분" */
 export function startText(time: string) {
@@ -130,8 +131,6 @@ const md = (monthDay: string) => `${Number(monthDay.slice(0, 2))}월 ${Number(mo
 const deg = (value: number | null) => (value == null ? "–" : `${Math.round(value)}°`);
 /** 비 양(mm): 1 미만은 "1mm 미만"(기상청 표기, rain-text 와 같은 말), 그 위는 반올림. */
 const mmText = (value: number) => (value < 1 ? "1mm 미만" : `${Math.round(value)}mm`);
-/** 표 칸의 해마다 비 양: 없으면 "0", 1 미만은 소수 한 자리. 단위(mm)는 머리에. */
-const mmCell = (value: number) => (value <= 0 ? "0" : value < 1 ? value.toFixed(1) : String(Math.round(value)));
 
 export function WeatherSection({ race }: { race: Race }) {
   const weather = getRaceWeather(race.id);
@@ -149,54 +148,55 @@ export function WeatherSection({ race }: { race: Race }) {
   }
   const { summary, years } = weather;
   const startHour = Number(weather.start.slice(0, 2));
-  const hours = years[0]?.hours.map((cell) => cell.hour) ?? [];
   // basis "date" = 올해 날짜(예정이면 그렇게 적음), "prevDate" = 작년 대회날 기준.
   const basis = weather.basis === "prevDate"
     ? `작년 대회날 ${race.prevDate ? formatDay(race.prevDate) : md(weather.monthDay)} 기준`
     : `${race.status === "tentative" ? "예정 날짜 " : ""}${race.date ? formatDay(race.date) : md(weather.monthDay)} 기준`;
+  // 해마다 카드 한 장: 출발 시각 기온 · 바람(없으면 그날 시간 평균) · 비 합. 숫자는 기상청 관측 그대로.
+  const cards: WxCard[] = years.map((year) => {
+    const at = year.hours.find((cell) => cell.hour === startHour) ?? null;
+    const winds = year.hours.map((cell) => cell.wind).filter((value): value is number => value != null);
+    return {
+      year: year.year,
+      sky: year.sky,
+      wet: year.rainSum > 0 || year.sky === "비" || year.sky === "눈",
+      rain: year.rainSum,
+      temp: at?.temp ?? null,
+      wind: at?.wind ?? (winds.length ? winds.reduce((sum, value) => sum + value, 0) / winds.length : null),
+      hours: year.hours.map((cell) => ({ hour: cell.hour, temp: cell.temp, rain: cell.rain })),
+    };
+  });
   return (
     <section className="ui-card rd-card rd-wx" aria-labelledby="rd-wx-t">
       <SectionTitle id="rd-wx-t" action={(
-        // 기준·관측소·가정·출처는 ⓘ 하나에(v2 규칙 8: 날씨 그림 아래 풀이 글 0). 법적 출처(기상청 · 공공누리)는 지우지 않는다.
+        // 기준·관측소·가정·출처·요약 숫자는 ⓘ 하나에(v2 규칙 8: 날씨 그림 아래 풀이 글 0). 법적 출처(기상청 · 공공누리)는 지우지 않는다.
         <InfoDot label="날씨 기준 · 출처">
-          <span>{years.at(-1)?.year}~{years[0]?.year}년 같은 날 · 출발 1시간 전부터 4시간 뒤{weather.startAssumed ? " · 출발 시각 미정 → 가정" : ""}</span>
-          <span>{weather.station.name} 관측소 {Math.round(weather.station.km)}km · 파란 숫자 비(mm)</span>
+          <span>{basis} · 출발 {startText(weather.start)}{weather.startAssumed ? "(출발 시각 미정 → 가정)" : ""}</span>
+          <span>{years.at(-1)?.year}~{years[0]?.year}년 같은 날 · {weather.station.name} 관측소 {Math.round(weather.station.km)}km</span>
+          <span>출발 때 평균 <b className="num">{deg(summary.tempStart)}</b> · 최저 {deg(summary.tempMin)} · 최고 {deg(summary.tempMax)}</span>
+          <span>비 온 해 <b className="num">{summary.rainYears}</b>/{summary.years}{summary.rainMax > 0 && <> · 최대 <b className="num">{mmText(summary.rainMax)}</b></>}</span>
           {weather.station.far && <span className="rd-wx-far">관측소가 멀어 실제와 다를 수 있음</span>}
           <A href={RACE_WEATHER_CREDIT.url}>{RACE_WEATHER_CREDIT.text} · {RACE_WEATHER_CREDIT.licence}</A>
         </InfoDot>
       )}>지난 5년 같은 날 날씨</SectionTitle>
-      <p className="rd-wx-basis">{basis} · 출발 {startText(weather.start)}</p>
-      <p className="rd-wx-sum">
-        <span>출발 때 평균 <b className="num">{deg(summary.tempStart)}</b></span>
-        <span>최저 <b className="num">{deg(summary.tempMin)}</b> · 최고 <b className="num">{deg(summary.tempMax)}</b></span>
-        <span>비 온 해 <b className="num">{summary.rainYears}</b>/{summary.years}{summary.rainMax > 0 && <> · 최대 <b className="num">{mmText(summary.rainMax)}</b></>}</span>
-        {summary.windAvg != null && <span>바람 <b className="num">{summary.windAvg.toFixed(1)}</b>m/s</span>}
-        {summary.humidityAvg != null && <span>습도 <b className="num">{Math.round(summary.humidityAvg)}</b>%</span>}
-      </p>
-      <div className="rd-wx-box">
-        <table className="rd-wx-table">
-          <caption className="sr-only">해마다 출발 앞뒤 시간별 기온(°C)과 비(mm), 해마다 비 합(mm)</caption>
-          <thead>
-            <tr><th scope="col"><span className="sr-only">해</span></th>{hours.map((hour) => <th key={hour} scope="col" className="rd-wx-h" data-start={hour === startHour || undefined}>{hour}시</th>)}<th scope="col" className="rd-wx-h rd-wx-rainh">비 mm</th></tr>
-          </thead>
-          <tbody>
-            {years.map((year) => (
-              <tr key={year.year}>
-                <th scope="row" className="rd-wx-y">{year.year}{year.sky && <small>{year.sky}</small>}</th>
-                {year.hours.map((cell) => (
-                  <td key={cell.hour} className="rd-wx-cell" data-start={cell.hour === startHour || undefined} data-wet={(cell.rain ?? 0) > 0 || undefined}>
-                    <b className="num">{deg(cell.temp)}</b>
-                    {(cell.rain ?? 0) > 0 && <small className="num">{cell.rain}</small>}
-                  </td>
-                ))}
-                <td className="rd-wx-rain" data-wet={year.rainSum > 0 || undefined}><b className="num">{mmCell(year.rainSum)}</b></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      {/* 한 줄 결론(그림 위): 하늘 · 출발 기온 · 옷차림. */}
+      <p className="rd-wx-line">{weatherLine(cards, summary.tempStart)}</p>
+      <WeatherCards cards={cards} start={startHour} />
     </section>
   );
+}
+
+/** 5년 카드 → 한 줄 결론: "대체로 맑음 · 출발 3° 안팎 · 쌀쌀 · 긴팔 + 장갑". 하늘을 모르는 해(무인 관측소)는 맑다고 세지 않는다. */
+export function weatherLine(cards: readonly Pick<WxCard, "sky" | "wet">[], tempStart: number | null) {
+  const n = cards.length;
+  const wet = cards.filter((card) => card.wet).length;
+  const clear = cards.filter((card) => !card.wet && (card.sky === "맑음" || card.sky === "구름")).length;
+  const sky = wet === 0 ? (clear * 2 > n ? "대체로 맑음" : `${n}년 모두 비 없음`) : wet * 2 > n ? `비 잦음 · ${n}번 중 ${wet}번` : `${n}번 중 ${wet}번 비`;
+  if (tempStart == null) return sky;
+  const t = Math.round(tempStart);
+  const feel = t <= 0 ? "추움" : t <= 8 ? "쌀쌀" : t <= 16 ? "선선" : t <= 23 ? "포근" : "더움";
+  const wear = t <= 4 ? "긴팔 + 장갑" : t <= 10 ? "긴팔" : t <= 17 ? "반팔 + 얇은 겉옷" : "반팔";
+  return `${sky} · 출발 ${t}° 안팎 · ${feel} · ${wear}`;
 }
 
 // ── L3 종목별 참가비·제한 시간 ──

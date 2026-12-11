@@ -65,19 +65,21 @@ test("대회 상세: 207개 모두 같은 틀로 그려지고 지어낸 숫자�
       if (weather.sum.tStart != null) assert.ok(wx.includes(`출발 때 평균 <b class="num">${Math.round(weather.sum.tStart)}°</b>`), `${race.id}: 출발 때 평균 기온`);
       // §15-18: "비 온 해 2/5 · 최대 4mm" + 해마다 비 합(mm) 칸
       assert.ok(wx.includes(`비 온 해 <b class="num">${weather.sum.rainYears}</b>/${weather.sum.n}`), `${race.id}: 비 온 해`);
-      assert.equal(count(wx, 'class="rd-wx-rain"'), weather.years.length, `${race.id}: 해마다 비 합 칸`);
+      // v2 5 대회 2차: 숫자 표 대신 해마다 날씨 그림 카드 한 장(표 없음) + 위 한 줄 결론.
+      assert.equal(count(wx, 'class="rd-wxc-card"'), weather.years.length, `${race.id}: 해마다 카드 한 장`);
+      assert.doesNotMatch(wx, /<table/, `${race.id}: 날씨 표 없음`);
+      assert.equal(count(wx, 'class="rd-wx-line"'), 1, `${race.id}: 한 줄 결론`);
       const rainMax = Math.max(0, ...weather.years.flatMap((year) => year.h.map((cell) => cell[2] ?? 0)));
       if (rainMax > 0) assert.ok(wx.includes(`최대 <b class="num">${rainMax < 1 ? "1mm 미만" : `${Math.round(rainMax)}mm`}</b>`), `${race.id}: 비 최대`);
       assert.ok(wx.includes(`${weather.stnName} 관측소`), `${race.id}: 관측소`);
       assert.match(wx, /기상청 자료 · 공공누리 제1유형/, `${race.id}: 출처`);
-      assert.equal(count(wx, '<th scope="row" class="rd-wx-y">'), weather.years.length, `${race.id}: 해마다 한 줄`);
       if (weather.basis === "prevDate") assert.match(wx, /작년 대회날 [^<]* 기준/, `${race.id}: 작년 대회날 기준`);
       assert.equal(wx.includes("관측소가 멀어 실제와 다를 수 있음"), weather.far, `${race.id}: 먼 관측소 안내`);
     } else {
       assert.ok(!race.date && !race.prevDate, `${race.id}: 날짜를 아는 대회는 날씨 자료가 있어야 함`);
       const wx = sectionOf(visible, "rd-wx-t");
       assert.match(wx, /대회 날짜 발표 전/, `${race.id}: 날씨 칸 안내`);
-      assert.doesNotMatch(wx, /rd-wx-table|°/, `${race.id}: 지어낸 날씨 숫자 없음`);
+      assert.doesNotMatch(wx, /rd-wxc-card|°/, `${race.id}: 지어낸 날씨 숫자 없음`);
     }
     // 모든 대회에 같은 줄: 핵심 6칸 · 주최 · 접수 페이지 · 길찾기 단추.
     assert.equal(count(visible, '<dl class="rd-facts">'), 1, `${race.id}: 핵심 6칸 틀`);
