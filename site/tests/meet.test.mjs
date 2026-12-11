@@ -94,9 +94,9 @@ test("모임: 미리 보기 틀, 내 동네 → 가까운 곳 → 전국, 산호
   const sidoGroup = visible.slice(visible.indexOf('aria-label="시·도 고르기"'));
   const chips = [...sidoGroup.slice(0, sidoGroup.indexOf("</div>")).matchAll(/>([가-힣]+)(?:<!-- -->)? <small>/g)].map((match) => match[1]);
   // v2 8 1차(3-1 B-5): 0개 시·도는 접고(고른 칩만 남김) 남은 칩은 행정 순서 그대로.
-  const order = ["전체", "서울", ...ADMIN_ORDER];
+  const sidoOrder = ["전체", "서울", ...ADMIN_ORDER];
   assert.equal(chips[0], "전체");
-  assert.ok(chips.length >= 2 && chips.every((name, index) => order.includes(name) && (index === 0 || order.indexOf(chips[index - 1]) < order.indexOf(name))), `시·도 행정 순서 ${chips}`);
+  assert.ok(chips.length >= 2 && chips.every((name, index) => sidoOrder.includes(name) && (index === 0 || sidoOrder.indexOf(chips[index - 1]) < sidoOrder.indexOf(name))), `시·도 행정 순서 ${chips}`);
   const chipCounts = [...sidoGroup.slice(0, sidoGroup.indexOf("</div>")).matchAll(/<small>(\d+)<\/small>/g)].map((match) => Number(match[1]));
   assert.equal(chipCounts.length, chips.length);
   assert.ok(chipCounts.slice(1).every((n) => n >= 1), "보이는 시·도 칩은 1개 이상");
