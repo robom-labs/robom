@@ -225,6 +225,20 @@ test("창을 닫으며 다른 쪽으로 떠나는 중이면(beforeunload · navi
   }
 });
 
+test("내려받기 navigate(downloadRequest 있음 · 그림 저장)는 떠남이 아님 → 닫으면 되돌림", async () => {
+  const win = fakeHost("https://robom.test/log/");
+  const navListeners = new Set();
+  win.host.navigation = { addEventListener: (_t, fn) => navListeners.add(fn), removeEventListener: (_t, fn) => navListeners.delete(fn) };
+  const stack = createBackStack(win.host);
+  const close = stack.open(() => {});
+  assert.equal(win.length, 2);
+  for (const fn of navListeners) fn(Object.assign(new Event("navigate"), { navigationType: "push", destination: { url: "blob:https://robom.test/1234" }, downloadRequest: "robom-2026-12-12-run.png" }));
+  close();
+  await tick(); await tick();
+  assert.equal(win.index, 0, "내려받기 뒤 ✕ · Esc 로 닫아도 쌓은 칸을 되돌림(유령 칸 없음)");
+  stack.dispose();
+});
+
 test("같은 주소 navigate(우리 칸 쌓기)는 떠나는 것으로 보지 않는다", async () => {
   const win = fakeHost();
   const navListeners = new Set();
