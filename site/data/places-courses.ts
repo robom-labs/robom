@@ -9,7 +9,9 @@
 import raw from "./places-courses.json";
 import { PLACES, type Place } from "./places";
 
-export type CourseOrigin = "osm" | "durunubi";
+import { COURSE_CREDIT, DURUNUBI_CREDIT, INDOOR_NOTE, courseSourceText, courseText, type CourseOrigin } from "./course-credits";
+
+export { COURSE_CREDIT, DURUNUBI_CREDIT, courseSourceText, courseText, type CourseOrigin };
 
 export type PlaceCourse = {
   path: readonly (readonly [number, number])[];
@@ -42,9 +44,6 @@ export const PLACE_COURSES_AS_OF = data.asOf;
 export const DURUNUBI_SOURCE = data.durunubi.source;
 export const DURUNUBI_URL = data.durunubi.url;
 export const DURUNUBI_LICENSE = data.durunubi.license;
-/** 지도 출처 줄에 적는 짧은 글. */
-export const COURSE_CREDIT = "코스 © OpenStreetMap 기여자";
-export const DURUNUBI_CREDIT = "코스 © 두루누비·한국관광공사";
 
 export const PLACE_COURSES: Readonly<Record<string, PlaceCourse>> = Object.fromEntries(
   Object.entries(data.courses).map(([id, course]) => [
@@ -59,20 +58,6 @@ export function placeCourse(id: string): PlaceCourse | null {
   return PLACE_COURSES[id] ?? null;
 }
 
-/** "4.2km · 한 바퀴" / "350m · 한 바퀴" / "2.3km · 편도". */
-export function courseText(course: Pick<PlaceCourse, "km" | "loop">) {
-  const length = course.km < 1 ? `${Math.round(course.km * 100) * 10}m` : `${course.km.toFixed(1)}km`;
-  return `${length} · ${course.loop ? "한 바퀴" : "편도"}`;
-}
-
-/** 선 아래 작은 줄: 어떻게 달리는지 + 선 출처. */
-export function courseSourceText(course: Pick<PlaceCourse, "origin" | "routeName" | "loop">) {
-  const how = course.loop ? "출발한 곳으로 돌아옴" : "끝에서 되돌아와 왕복";
-  return course.origin === "durunubi"
-    ? `${how} · 선 ${course.routeName ? `두루누비 ${course.routeName}` : "두루누비"} · 한국관광공사`
-    : `${how} · 선 © OpenStreetMap 기여자`;
-}
-
 // 바깥 코스 선이 없는 실내 트랙(자료 종류가 "실내"인 곳: 겨울 비닐하우스 트랙도 같은 자리라 철과 상관없이 같은 칸).
 const INDOOR_IDS = new Set(PLACES.filter((place) => place.kind === "실내").map((place) => place.id));
 
@@ -82,6 +67,6 @@ export type PlaceCourseCard = { kind: "line"; course: PlaceCourse } | { kind: "i
 export function placeCourseCard(place: Pick<Place, "id" | "course">): PlaceCourseCard | null {
   const course = placeCourse(place.id);
   if (course) return { kind: "line", course };
-  if (INDOOR_IDS.has(place.id)) return { kind: "indoor", text: `실내 트랙${place.course ? ` · ${place.course.replace(/\s*\(.*\)$/, "")}` : ""}`, note: "바깥 코스 선 없음 · 지도에 건물 위치" };
+  if (INDOOR_IDS.has(place.id)) return { kind: "indoor", text: `실내 트랙${place.course ? ` · ${place.course.replace(/\s*\(.*\)$/, "")}` : ""}`, note: INDOOR_NOTE };
   return null;
 }

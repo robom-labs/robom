@@ -1,18 +1,18 @@
 // 코스 칸 · 장소 안내 — 서버 쪽(코스 상세)에서 그리면 화면 스크립트 없이 HTML 로만 나간다(대개편 6+7 1단계: 코스 선·안내 자료를 쪽 스크립트에 싣지 않기).
 // 찾기 화면의 고른 코스 칸(PlacePanel, 늦게 받음)도 같은 부품을 쓴다. 단추(onFitCourse·onBig)는 그 칸에서만 넘긴다.
+// 코스 칸 값(card)은 부르는 쪽이 만든다 — 이 파일은 코스 선 자료 묶음(places-courses)을 부르지 않는다(v2 6+7 1차).
 import { IconExternal } from "@/components/icons";
 import { A } from "@/components/ui";
 import { PLACE_FACT_EMPTY, PLACE_INFO_CREDIT, PLACE_AREA_CREDIT, PLACE_FACILITY_CREDIT, placeFacts, placeInfo, type PlaceFact } from "@/data/place-info";
 import type { Place } from "@/data/places";
-import { courseSourceText, placeCourseCard } from "@/data/places-courses";
+import { courseSourceText, type CourseBoxCard } from "@/data/course-credits";
 import { CourseLenText } from "./units";
 
 /**
  * 코스 칸(모든 장소에 같은 모양): 지도 선과 같은 색 표시 + "코스 4.2km · 한 바퀴"(편도 구간이면 "편도"), 그 아래 달리는 법 · 선 출처,
  * 넓은 화면은 "코스 전체 보기"·"크게 보기". 실내 트랙은 선 대신 "실내 트랙 · 한 바퀴 400m"와 건물 위치(같은 자리, 같은 단추).
  */
-export function CourseBox({ place, onFitCourse, onBig }: { place: Pick<Place, "id" | "course">; onFitCourse?: () => void; onBig?: () => void }) {
-  const card = placeCourseCard(place);
+export function CourseBox({ card, onFitCourse, onBig }: { card: CourseBoxCard | null; onFitCourse?: () => void; onBig?: () => void }) {
   if (!card) return null;
   const line = card.kind === "line" ? card.course : null;
   return (

@@ -11,7 +11,7 @@ import { AppShell } from "@/components/shell";
 import { A, Card, PageHeader, SectionTitle } from "@/components/ui";
 import { amenitiesOf } from "@/data/place-info";
 import { PLACES, placeArea, placesOf, type Place } from "@/data/places";
-import { placeCourse } from "@/data/places-courses";
+import { placeCourse, placeCourseCard } from "@/data/places-courses";
 import { RACES_TODAY } from "@/data/races";
 import { SIDO, distanceKm, sidoBySlug } from "@/data/regions";
 import { formatDay, formatFullDay } from "@/lib/dates";
@@ -94,8 +94,8 @@ export default async function PlaceDetailPage({ params }: Params) {
           </Card>
           <p className="pl-note pl-r-credit">{KOREA_MAP_CREDIT}</p>
           <p className="cx-place-say">{placeSummary(place)}</p>
-          <CourseBox place={place} />
-          <PlaceGallery place={place} slides={gallerySlides(place)} eager />
+          <CourseBox card={placeCourseCard(place)} />
+          <PlaceGallery place={place} slides={gallerySlides(place, course)} eager />
         </div>
         <div className="cx-place-side">
           <PlaceScore place={place} />

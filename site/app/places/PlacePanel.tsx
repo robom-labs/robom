@@ -12,7 +12,8 @@ import { A } from "@/components/ui";
 import { placeArea, type Place } from "@/data/places";
 import { sidoByName } from "@/data/regions";
 import { formatFullDay } from "@/lib/dates";
-import { sourceLinkText } from "@/data/place-summary";
+import { INDOOR_NOTE, sourceLinkText, type CourseBoxCard } from "@/data/course-credits";
+import type { PlaceLine } from "@/data/place-lines";
 import { gallerySlides } from "./gallery-data";
 import { KindLabel } from "./kinds";
 import { naverRouteUrl } from "./naver-route";
@@ -24,10 +25,12 @@ import { Km } from "./units";
 export { CourseBox, PlaceInfoList, PlaceScore };
 export { placeArea } from "@/data/places";
 
-export function PlaceDetail({ place, km, onClose, variant, onFitCourse, onBig }: { place: Place; km: number | null; onClose: () => void; variant: "panel" | "sheet" | "inline"; onFitCourse?: () => void; onBig?: () => void }) {
+/** 고른 곳 칸. line = 받은 그 곳 코스 선(시·도 선 조각, data/place-lines.ts), indoor = 실내 트랙 코스 칸 글(카드 값). */
+export function PlaceDetail({ place, line, indoor, km, onClose, variant, onFitCourse, onBig }: { place: Place; line: PlaceLine | null; indoor: string | null; km: number | null; onClose: () => void; variant: "panel" | "sheet" | "inline"; onFitCourse?: () => void; onBig?: () => void }) {
   const slug = sidoByName(place.sido)?.slug;
   const titleId = `pl-detail-${variant}`;
-  const slides = useMemo(() => gallerySlides(place), [place]);
+  const slides = useMemo(() => gallerySlides(place, line), [place, line]);
+  const card: CourseBoxCard | null = line ? { kind: "line", course: line } : indoor ? { kind: "indoor", text: indoor, note: INDOOR_NOTE } : null;
   const route = (
     <A className={`ui-btn ui-btn--primary${variant === "inline" ? "" : " ui-btn--block"}`} href={naverRouteUrl(place)}>
       <IconRoute size={17} />네이버 지도 길찾기<IconExternal size={15} />
@@ -38,7 +41,7 @@ export function PlaceDetail({ place, km, onClose, variant, onFitCourse, onBig }:
     return (
       <div className="pl-inline">
         <PlaceGallery place={place} slides={slides} />
-        <CourseBox place={place} />
+        <CourseBox card={card} />
         <PlaceScore place={place} />
         <PlaceInfoList place={place} />
         <div className="pl-inline-actions">
@@ -59,7 +62,7 @@ export function PlaceDetail({ place, km, onClose, variant, onFitCourse, onBig }:
           {km !== null && <span>여기서 <Km km={km} /></span>}
         </p>
         <h2 id={titleId}>{place.name}</h2>
-        <CourseBox place={place} onFitCourse={onFitCourse} onBig={onBig} />
+        <CourseBox card={card} onFitCourse={onFitCourse} onBig={onBig} />
         <PlaceGallery place={place} slides={slides} />
         <PlaceScore place={place} />
         {/* 종류·지역·내 동네 거리는 맨 윗줄에 이미 있어 여기서 되풀이하지 않는다(실내 기간이 있을 때만 종류 칸). 칸이 낮은 화면에서도 칸 안에 다 보이게. */}
