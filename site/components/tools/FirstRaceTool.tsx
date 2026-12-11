@@ -1,9 +1,9 @@
 "use client";
 // 첫 대회 고르기(⑱-9 입문): 지금 이어 달리는 시간 + 주 2 · 3번 → 5K 준비까지 몇 주 + 그 뒤 열리는 5K 대회 3개(로봄 대회 자료).
-import { useEffect, useState } from "react";
 import { A } from "@/components/ui/A";
 import { RUN_NOW_NAME, firstRace, type RaceLite, type RunNow } from "@/lib/tools-engine/intro";
-import { ErrorLine, todayIso } from "./engine-parts";
+import { useToday } from "@/lib/use-today";
+import { ErrorLine } from "./engine-parts";
 import { Choice } from "./fields";
 import { Big, ToolCard } from "./parts";
 import { useEngineState } from "./use-engine-state";
@@ -14,8 +14,8 @@ const SHARE = ["now", "n"] as const;
 export function FirstRaceTool({ races, today }: { races: readonly RaceLite[]; today: string }) {
   const { values, set, shareUrl } = useEngineState("first-race", DEFAULTS, SHARE);
   const now = (values.now in RUN_NOW_NAME ? values.now : "short") as RunNow;
-  const [day, setDay] = useState(today);
-  useEffect(() => { const local = todayIso(); if (local > today) setDay(local); }, [today]);
+  const local = useToday(); // 서버 · 첫 하이드레이션은 구운 날, 브라우저에서 오늘(한국)
+  const day = local > today ? local : today;
   const made = firstRace(now, Number(values.n), day, races);
   return (
     <ToolCard

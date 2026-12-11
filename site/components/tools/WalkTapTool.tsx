@@ -22,7 +22,6 @@ export function WalkTapTool() {
   const stop = useRef<() => void>(() => {});
   const beat = metronome(Number(values.bpm), "walk");
   useEffect(() => () => stop.current(), []);
-  useEffect(() => { if (!beat.ok && playing) { stop.current(); setPlaying(false); } }, [beat.ok, playing]);
 
   const tap = () => {
     const t = performance.now();
@@ -32,6 +31,14 @@ export function WalkTapTool() {
     const made = tapCadence(taps.current);
     if (made.ok) { setTapError(null); set({ spm: String(made.spm) }); }
     else if (taps.current.length >= 5) setTapError(made.error);
+  };
+  // 소리 나는 중에 빠르기를 바꾸면 새 빠르기로 다시, 틀린 값이면 끔.
+  const setBpm = (bpm: string) => {
+    set({ bpm });
+    if (!playing) return;
+    stop.current();
+    if (metronome(Number(bpm), "walk").ok) stop.current = startMetronome(Number(bpm), 0);
+    else setPlaying(false);
   };
   const toggle = () => {
     if (playing) { stop.current(); setPlaying(false); return; }
@@ -46,8 +53,8 @@ export function WalkTapTool() {
       share={shareUrl}
       inputs={<>
         <button type="button" className="te-tap" onClick={tap} aria-label="발 디딜 때 두드리기">두드리기 <span className="tl-num">{count ? ` · ${count}` : ""}</span></button>
-        <NumberField label="걷기 메트로놈" hint="100~150" unit="걸음/분" value={values.bpm} onChange={(bpm) => set({ bpm })} error={beat.ok ? undefined : beat.error} />
-        <div className="te-btns"><Button variant="secondary" size="md" onClick={toggle} aria-pressed={playing}>{playing ? "소리 끄기" : "소리 켜기"}</Button>{spm && <Button variant="text" size="md" onClick={() => set({ bpm: String(Math.min(150, Math.max(100, spm))) })}>잰 빠르기로</Button>}</div>
+        <NumberField label="걷기 메트로놈" hint="100~150" unit="걸음/분" value={values.bpm} onChange={setBpm} error={beat.ok ? undefined : beat.error} />
+        <div className="te-btns"><Button variant="secondary" size="md" onClick={toggle} aria-pressed={playing}>{playing ? "소리 끄기" : "소리 켜기"}</Button>{spm && <Button variant="text" size="md" onClick={() => setBpm(String(Math.min(150, Math.max(100, spm))))}>잰 빠르기로</Button>}</div>
       </>}
       result={tapError ? <ErrorLine>{tapError}</ErrorLine>
         : spm ? <Big label="분당 걸음" value={spm} unit="걸음" sub={<span className="te-tag" data-tone="good">{WALK_SPEED_NAME[walkBand(spm)]}</span>} />
