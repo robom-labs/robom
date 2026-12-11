@@ -10,7 +10,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import test from "node:test";
 
 const repo = (path) => fileURLToPath(new URL(`../../${path}`, import.meta.url));
-const PGLITE = process.env.LIVE_SQL_PGLITE ?? [repo("site/node_modules/@electric-sql/pglite/dist"), "/Volumes/RunningbomBuild38/source-v57/node_modules/@electric-sql/pglite/dist"].find((path) => existsSync(`${path}/index.js`)) ?? "";
+const PGLITE = process.env.LIVE_SQL_PGLITE ?? [repo("site/node_modules/@electric-sql/pglite/dist")].find((path) => existsSync(`${path}/index.js`)) ?? "";
 const MIGRATIONS = process.env.LIVE_SQL_MIGRATIONS ?? repo("supabase/migrations");
 const TESTS = process.env.LIVE_SQL_TESTS ?? repo("supabase/tests");
 const STUBS = `${TESTS}/stubs.sql`;
