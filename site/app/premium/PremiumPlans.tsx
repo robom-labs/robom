@@ -8,14 +8,12 @@ import { IconCheck, IconPremium } from "@/components/icons";
 import { buttonClass } from "@/components/ui";
 import { PREMIUM_LIMITS, PREMIUM_PLANS, TASTE_ROWS, type PremiumPlan } from "@/lib/site";
 import { NotifyToggle } from "./NotifyToggle";
+import { LIFETIME_LATER, LIFETIME_SEATS } from "./premium-values";
 
 type Id = PremiumPlan["id"];
 const plan = (id: Id) => PREMIUM_PLANS.find((item) => item.id === id)!;
 const monthly = plan("monthly");
 const yearly = plan("yearly");
-const lifetime = plan("lifetime");
-export const LIFETIME_LATER = 129000;
-const LIFETIME_SEATS = 1000;
 const num = (value: number) => value.toLocaleString("ko-KR");
 
 type View = {

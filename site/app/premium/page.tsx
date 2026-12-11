@@ -10,7 +10,8 @@ import { AppShell } from "@/components/shell";
 import { A, Accordion, Card, CardTitle, PageHeader, SectionTitle } from "@/components/ui";
 import { pageMeta } from "@/lib/seo";
 import { PREMIUM_NAME, PREMIUM_PLANS, PREMIUM_STATUS, REFUND_PROMISE, SUPPORT_EMAIL, mailto, won, type PremiumPlan } from "@/lib/site";
-import { LIFETIME_LATER, PremiumPlans } from "./PremiumPlans";
+import { PremiumPlans } from "./PremiumPlans";
+import { LIFETIME_LATER } from "./premium-values";
 import "./premium.css";
 
 const plan = (id: PremiumPlan["id"]) => PREMIUM_PLANS.find((item) => item.id === id)!;
