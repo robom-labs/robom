@@ -341,7 +341,8 @@ try {
     await page.waitForFunction(() => /^\d+$/.test(document.querySelector(".td-hero .sky-gin .num")?.textContent ?? ""));
     await page.waitForLoadState("networkidle", { timeout: 10_000 }).catch(() => {});
     await go(page, "/log/");
-    await page.waitForSelector(".mb-view");
+    // 내 자료를 다 읽은 뒤의 빈 화면까지 기다린다("내 자료 불러오는 중"을 읽고 떨어지던 것 — 12/11 #139 CI). 기대 글은 그대로.
+    await page.locator(".mb-view", { hasText: "아직 기록이 없어요" }).waitFor();
     assert.match(await page.locator(".mb-view").innerText(), /아직 기록이 없어요/);
     // 설정 › 로그아웃 → 손님
     await go(page, "/settings/#leave");
