@@ -223,8 +223,8 @@ export function actionSentence(line: Pick<RoomActionLine, "action" | "actorNickn
     case "close_notice": return `${a}님이 방 닫기 예고`;
     case "close_cancel": return `${a}님이 방 닫기 예고 취소`;
     case "close": return "방 닫힘";
-    case "open": return "3명 모여 대화 시작";
-    case "pause": return "3명 미만 · 대화 멈춤";
+    case "open": return "대화 시작";
+    case "pause": return "인원 부족 · 대화 멈춤";
     default: return `${a}님 방 관리`;
   }
 }
@@ -236,7 +236,7 @@ function LogIcon({ action }: { action: string }) {
 function subLine(line: RoomActionLine) {
   const parts = [stampWord(line.createdAt), ROLE_WORD[line.actorRole] ?? ""];
   if (line.action === "edit_info" && line.detail) parts.push(line.detail);
-  if (line.action === "close" && line.detail) parts.push(line.detail === "recruit_timeout" ? "7일 안 3명 안 됨" : "닫기 예고 끝");
+  if (line.action === "close" && line.detail) parts.push(line.detail === "recruit_timeout" ? "7일 안 못 모임" : "닫기 예고 끝");
   return parts.filter(Boolean).join(" · ");
 }
 

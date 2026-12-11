@@ -1,7 +1,7 @@
 {
  "version": 1,
  "asOf": "2026-12-11",
- "note": "동작 사전 1.0(⑱-17). 글은 로봄이 공개 자료를 보고 새로 씀(옮겨 적지 않음). 근육 키 = data/train-gym.ts Muscle.",
+ "note": "동작 사전 1.0 · ⑱-17 · 로봄이 공개 자료를 보고 새로 쓴 글(옮겨 적지 않음) · 근육 키 data/train-gym.ts Muscle",
  "sources": [
   {
    "name": "ACSM — Stretching and Flexibility Guidelines Update(2021)",
@@ -21,12 +21,12 @@
   {
    "name": "MetroHealth — Warm-up stretches for runners",
    "url": "https://www.metrohealth.org/en/besimplywell/content/warm-up-stretches-for-runners/",
-   "for": "다리 흔들기 · 걷는 런지 · 하이 니 · 엉덩이 차기 = 달리기 전 동적 준비"
+   "for": "다리 흔들기 · 걷는 런지 · 하이 니 · 엉덩이 차기 — 달리기 전 동적 준비"
   },
   {
    "name": "Bizzini · Dvorak, FIFA 11+ 체계적 고찰(PMC)",
    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8847925",
-   "for": "한 발 서기 · 노르딕 · 스쿼트 · 런지 · 플랭크 = 부상 줄이는 준비 프로그램 동작"
+   "for": "한 발 서기 · 노르딕 · 스쿼트 · 런지 · 플랭크 — 부상 줄이는 준비 프로그램 동작"
   },
   {
    "name": "국민건강보험공단 건강 소식지 — 스트레칭",
