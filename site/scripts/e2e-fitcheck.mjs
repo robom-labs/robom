@@ -52,6 +52,9 @@ const allowed = (issue, route) => ALLOW.some((rule) => rule.kinds.includes(issue
 const fitcheckSource = await readFile(new URL("./lib/fitcheck.js", import.meta.url), "utf8");
 
 // ── 쪽 목록: 프리렌더된 index.html(하이드레이션 스크립트 있음) + 404 ──
+// 잴 것이 없어 빼는 쪽: 글자 그대로의 고정 목록만(패턴 금지). 아래 "넘어가나" 확인이 하나라도 안 넘어가면 실패시킨다.
+const REDIRECT_STUBS = ["/tools/training-pace/", "/tools/track/", "/tools/calories/"]; // 저절로 넘어가는 안내 쪽, #182
+
 async function builtRoutes() {
   const found = [];
   async function walk(dir) {
@@ -67,9 +70,7 @@ async function builtRoutes() {
   }
   await walk(staticDir);
   found.sort((a, b) => a.localeCompare(b));
-  // 옛 도구 주소는 열리자마자 새 주소로 넘어가는 안내 쪽이라 잴 것이 없다(새 주소 쪽은 따로 다 잼).
-  const { movedToolRoutes } = await import("./site-routes.mjs");
-  return [...found, "/404.html"].filter((route) => !movedToolRoutes.includes(route)).filter((route) => !routeFilter || routeFilter.test(route));
+  return [...found, "/404.html"].filter((route) => !REDIRECT_STUBS.includes(route)).filter((route) => !routeFilter || routeFilter.test(route));
 }
 
 // ── 쪽 고르기(12/10 0-C): 전체(기본) · 대표(sample) · 바뀐 쪽 더하기 · 여러 일로 나누기 ──
@@ -165,6 +166,27 @@ const started = Date.now();
 console.log(`fitcheck: ${routes.length}개 쪽 × ${widths.length}개 폭 (${widths.map(([w]) => w).join("·")})${pickNote}`);
 
 try {
+  // 뺀 안내 쪽이 정말로 다른 주소로 넘어가는지 — 넘어가지 않는 쪽이 목록에 들어오면 실패(진짜 쪽이 이 구멍으로 빠지지 않게).
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await context.route((url) => !url.href.startsWith(baseUrl) && /^https?:/.test(url.href), (route) => route.abort());
+    const page = await context.newPage();
+    for (const route of REDIRECT_STUBS) {
+      let landed = route;
+      try {
+        await Promise.all([
+          page.waitForURL((url) => url.pathname !== route, { timeout: 20_000 }),
+          page.goto(`${baseUrl}${route}?fitcheck=1`, { waitUntil: "commit", timeout: 60_000 }),
+        ]);
+        landed = new URL(page.url()).pathname;
+      } catch { /* 넘어가지 않음 */ }
+      const ok = landed !== route && new URL(page.url()).search === "?fitcheck=1";
+      if (!ok) failures += 1;
+      report.results.push({ route, width: 0, total: ok ? 0 : 1, counts: ok ? {} : { "not-redirect": 1 }, allowed: 0, issues: ok ? [] : [{ kind: "not-redirect", at: route, text: `빼는 목록(REDIRECT_STUBS)에 있는데 다른 주소로 넘어가지 않음(${landed})` }] });
+      console.log(`  넘김 확인 ${route} → ${landed} ${ok ? "ok" : "실패"}`);
+    }
+    await context.close();
+  }
   for (const [width, height] of widths) {
     const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: "reduce" });
     await context.route((url) => !url.href.startsWith(baseUrl) && /^https?:/.test(url.href), (route) => route.abort());
