@@ -33,7 +33,7 @@
 .kmap-line-case { fill: none; stroke: #fff; stroke-linecap: round; stroke-linejoin: round; opacity: .95; }
 .kmap-line-main { fill: none; stroke: #f35f46; stroke-linecap: round; stroke-linejoin: round; }
 /* 자료로만 있는 선(검수 전): 얇고 옅게 — 고른 곳이면 조금 진하게. */
-.kmap-fline { fill: none; stroke: #f35f46; stroke-linecap: round; stroke-linejoin: round; opacity: .5; }
+.kmap-fline { fill: none; stroke: var(--coral); stroke-linecap: round; stroke-linejoin: round; opacity: .5; }
 .kmap-fline[data-on] { opacity: .85; }
 .kmap-km circle { fill: #fff; stroke: #f35f46; stroke-width: 2; }
 .kmap-km text { fill: #1d3047; font-family: var(--font-num, "Arial Narrow", sans-serif); font-style: italic; font-weight: 700; }
