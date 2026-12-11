@@ -64,7 +64,16 @@ test("모임: 미리 보기 틀, 내 동네 → 가까운 곳 → 전국, 산호
   assert.doesNotMatch(text, /러닝 온도 38° · 최소/);
   // 러닝 온도(§15-12): 원장으로 계산한 38.2°, 색 구간 한 단어, 왜 바뀌었나.
   for (const line of ["따뜻 구간 · 38.0~41.9°", "왜 바뀌었나", "하루 최대 +0.6 · 칭찬 30일 1번 · 제재 중 안 오름"]) assert.ok(text.includes(line), line);
-  for (const line of ["만 19세 이상", "최소 3명 · 4~30명", "네이버 지도 공공장소 · 05:00~22:00", "3개 · 프리미엄 30개", "1개 · 프리미엄 5개", "없음 · 3명 이상 방만"]) assert.ok(text.includes(line), line);
+  for (const line of ["만 19세 이상", "최소 3명 · 4~30명", "네이버 지도 공공장소 · 05:00~22:00", "3개 · 프리미엄 30개", "1개 · 프리미엄 5개", "1:1 대화 없음"]) assert.ok(text.includes(line), line);
+  // v2 8 1차(3-1 C): 모임 규칙은 19세 한 줄만 보이고 나머지는 ⓘ 안(누르기 전 hidden). 러닝 온도 규칙도 ⓘ.
+  const rules = visible.slice(visible.indexOf('id="mt-rules-h"'), visible.indexOf("</section>", visible.indexOf('id="mt-rules-h"')));
+  assert.match(rules, /aria-label="모임 규칙 더 보기"/);
+  assert.match(rules, /class="idot-body mt-rulemore" hidden=""/);
+  assert.equal(count(rules.slice(rules.indexOf('class="mt-rulelist"')), "<li"), 1, "보이는 규칙은 19세 한 줄");
+  assert.doesNotMatch(text, /3명 이상 방만/);
+  // 손님 미리 보기 정모는 "예시" 꼬리표, 저장 안 되는 "생기면 알림" · 피드 "글쓰기" 없음.
+  assert.ok(count(visible, "mt-chip--sample") >= 4, "예시 꼬리표");
+  assert.doesNotMatch(text, /생기면 알림/);
   assert.ok(!text.includes("미리 보기 화면"), "미리 보기 화면 상태 칸 없음");
 
   // 산호 채움은 고른 정모의 "참석해요" 하나. 목록은 테두리 "참석", 참석한 정모는 "참석함".
@@ -84,9 +93,16 @@ test("모임: 미리 보기 틀, 내 동네 → 가까운 곳 → 전국, 산호
   // 전국 시·도 칩은 행정 순서(서울부터), 지방 방이 있다.
   const sidoGroup = visible.slice(visible.indexOf('aria-label="시·도 고르기"'));
   const chips = [...sidoGroup.slice(0, sidoGroup.indexOf("</div>")).matchAll(/>([가-힣]+)(?:<!-- -->)? <small>/g)].map((match) => match[1]);
-  assert.deepEqual(chips, ["전체", "서울", ...ADMIN_ORDER]);
+  // v2 8 1차(3-1 B-5): 0개 시·도는 접고(고른 칩만 남김) 남은 칩은 행정 순서 그대로.
+  const sidoOrder = ["전체", "서울", ...ADMIN_ORDER];
+  assert.equal(chips[0], "전체");
+  assert.ok(chips.length >= 2 && chips.every((name, index) => sidoOrder.includes(name) && (index === 0 || sidoOrder.indexOf(chips[index - 1]) < sidoOrder.indexOf(name))), `시·도 행정 순서 ${chips}`);
+  const chipCounts = [...sidoGroup.slice(0, sidoGroup.indexOf("</div>")).matchAll(/<small>(\d+)<\/small>/g)].map((match) => Number(match[1]));
+  assert.equal(chipCounts.length, chips.length);
+  assert.ok(chipCounts.slice(1).every((n) => n >= 1), "보이는 시·도 칩은 1개 이상");
+  assert.equal(chipCounts.slice(1).reduce((sum, n) => sum + n, 0), chipCounts[0], "빠진 시·도 없음(합 = 전체)");
   for (const where of ["부산 수영구", "대구 수성구", "전남광주 서구", "전북 전주시", "대전 유성구", "제주 제주시", "강원 춘천시"]) assert.ok(text.includes(where), `지방 정모 ${where}`);
-  assert.match(visible, /data-zero="true"[^>]*>충남/, "0개 지역도 흐리게 보인다");
+  assert.doesNotMatch(sidoGroup.slice(0, sidoGroup.indexOf("</div>")), /data-zero/, "0개 지역은 접힘");
 
   // 내 톡방 한도·모임에서 보이는 나(온도 크게, 36.5° 시작).
   assert.match(text, /사전 체험 톡방 참여 2 \/ 3개/);
@@ -109,7 +125,10 @@ test("톡방 목록: 카톡 채팅 목록처럼 내 톡방 · 방 찾기, 주 �
   assert.match(visible, /<h1[^>]*>톡방<\/h1>/);
   assert.equal(count(visible, "<h1"), 1);
   assert.match(text, /서울 마포구 기준 예시 동네 · 가까운 방 먼저 바꾸기/);
-  assert.match(text, /안 읽은 톡 16 · 톡방 참여 2\/3 · 운영 0\/1 · 이번 주 정모 2/);
+  // v2 8 1차(3-1 C): 머리 설명 줄은 지움 — 안 읽은 수는 "내 톡방" 탭 배지, 참여·운영은 아래 한도 막대.
+  assert.doesNotMatch(visible.slice(visible.indexOf('class="mc-head"'), visible.indexOf('class="mc-list"')), /ui-head-meta/);
+  assert.match(visible, /aria-label="안 읽은 톡 16"/);
+  assert.doesNotMatch(text, /생기면 알림/);
   assert.match(visible, /<a [^>]*href="\/meet\/"[^>]*>(?:<svg[\s\S]*?<\/svg>)?정모·피드<\/a>/, "정모·피드로 가는 길");
   assert.equal(count(visible, "ui-btn--primary"), 1, "산호 주 버튼 1개");
   assert.match(visible, /ui-btn--primary"[^>]*>(?:<svg[\s\S]*?<\/svg>)?방 만들기</);
@@ -157,12 +176,13 @@ test("방 창: 공통 틀 없이 대화 · 방 정보 서랍, 주 버튼은 보�
   assert.match(visible, /<input id="mc-input"/);
   assert.match(visible, /로봄 마포 러너|마포 한강 러너/);
 
-  // 방 정보(서랍): 다음 정모 지도, 규칙 3줄, 멤버 온도, 알림 스위치, 신고·나가기.
+  // 방 정보(서랍): 다음 정모 지도, 멤버 온도, 신고·나가기. 공통 규칙 3줄은 들어갈 때 한 번(동의 창), 저장 안 되는 알림 스위치 · 첨부 단추는 없음(v2 8 1차).
   const info = visible.slice(visible.indexOf('class="mc-info'));
   assert.match(info, /role="img" aria-label="망원한강공원/);
-  assert.equal(count(info, 'class="mc-rule-ic"'), 3);
+  assert.equal(count(info, 'class="mc-rule-ic"'), 0);
   assert.ok(count(info, 'class="mt-temp"') >= 4, "멤버 러닝 온도");
-  assert.equal(count(info, 'role="switch"'), 2);
+  assert.equal(count(info, 'role="switch"'), 0);
+  assert.equal(count(visible, 'class="mc-attach"'), 0, "사진·코스·정모·투표 단추(새 앱 알림) 없음");
   assert.match(info, /신고하기/);
   assert.match(info, /나가기/);
   assert.doesNotMatch(text, /1:1 대화하기|개인 메시지|DM 보내기/);
