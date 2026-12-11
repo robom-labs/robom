@@ -180,6 +180,20 @@ export function addRecord(run: Omit<DeviceRun, "id" | "at">, store: Store | null
   return writeLog([saved, ...readLog(store)], store) ? saved : null;
 }
 
+/** id 를 정해 둔 기록 여러 줄 넣기(앱에서 온 기록). 이미 있는 id 는 건너뛰어요. 돌려주는 값: 새로 넣은 id(저장이 안 되면 null). */
+export function putRecords(runs: readonly DeviceRun[], store: Store | null = browserStore()): string[] | null {
+  const all = readLog(store);
+  const have = new Set(all.map((run) => run.id));
+  const fresh: DeviceRun[] = [];
+  for (const run of runs) {
+    if (have.has(run.id)) continue;
+    have.add(run.id);
+    fresh.push(run);
+  }
+  if (!fresh.length) return [];
+  return writeLog([...fresh, ...all], store) ? fresh.map((run) => run.id) : null;
+}
+
 /** 기록 한 줄 고치기(id · 적은 때는 그대로). */
 export function patchRun(id: string, patch: Partial<Omit<DeviceRun, "id" | "at">>, store: Store | null = browserStore()): DeviceRun | null {
   const all = readLog(store);
