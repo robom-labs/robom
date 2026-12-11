@@ -43,8 +43,7 @@ test("그림: 사진이 있는 동작만 art(가짜 그림 없음) · 근력 표
   assert.deepEqual(withArt.map((move) => move.id), ["squat"]);
   assert.deepEqual(M.moveOf("squat").art, ["/train/squat-1.webp", "/train/squat-2.webp", "/train/squat-3.webp"]);
   assert.equal(M.moveOf("brisk-walk").art, undefined);
-  assert.ok(M.moveExtra("squat").how.length >= 3, "근력 표에 있는 동작은 하는 법");
-  assert.deepEqual(M.moveExtra("brisk-walk").how, []);
+  for (const move of M.MOVES) assert.equal(M.moveExtra(move.id).how.length, 3, `${move.id}: 하는 법 3줄`);
   assert.equal(M.moveExtra("brisk-walk").easierText, "천천히 걷기");
 });
 

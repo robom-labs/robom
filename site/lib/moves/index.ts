@@ -1,6 +1,6 @@
 // 동작 사전 · 루틴(⑱-17) — 자료 방 자료(data/moves/*)를 약속 자료형(lib/blocks/types 의 Move · MoveRef · Routine)으로 맞추는 어댑터,
 // 거르기, 루틴 시간 합, 루틴 고치기의 ± 규칙. 화면 없이 시험해요(tests/moves.test.mjs).
-import { MOVE_LIST, moveById as entryById, type MoveAlt, type MoveEntry, type MoveEquipment, type MovePurpose as DataPurpose } from "@/data/moves";
+import { MOVE_LIST, moveById as entryById, type MoveAlt, type MoveEntry, type MoveEquipment } from "@/data/moves";
 import { itemSeconds, ROUTINES, type Routine as DataRoutine, type RoutineItem } from "@/data/moves/routines";
 import { MOVES as GYM_MOVES, MUSCLES, type Muscle } from "@/data/train-gym";
 import { MOVE_GROUP_NAME, type Move, type MoveGear, type MoveGroup, type MovePurpose, type MoveRef, type Routine } from "@/lib/blocks/types";
@@ -22,10 +22,6 @@ export const muscleName = (key: string) => MUSCLE_NAME.get(key) ?? key;
 export const MOVE_MUSCLES: readonly Muscle[] = MUSCLES.map((part) => part.key).filter((key) => MOVE_LIST.some((move) => move.muscles.includes(key)));
 
 // ── 어댑터: 자료 → 약속 자료형 ──
-/** 자료의 목적 낱말(11) → 약속 목적(8). 허벅지는 무릎 쪽(허벅지 근력 = 무릎 지킴), 허리는 코어 쪽. */
-export const PURPOSE_FROM_DATA: Record<DataPurpose, MovePurpose> = {
-  몸풀기: "warm", 무릎: "knee", 허벅지: "knee", 종아리: "calf", 발목: "ankle", 엉덩이: "hip", 고관절: "hip", 코어: "core", 허리: "core", 자세: "form", 박자: "speed",
-};
 export const GEAR_FROM_DATA: Record<MoveEquipment, MoveGear> = { 없음: "none", 밴드: "band", 덤벨: "dumbbell", 폼롤러: "foam" };
 
 const GYM = new Map(GYM_MOVES.map((move) => [move.id, move]));
@@ -37,7 +33,8 @@ export function artOf(id: string): string[] | undefined {
 const altMove = (alt: MoveAlt | undefined) => (alt && "move" in alt && alt.move && entryById(alt.move) ? alt.move : undefined);
 
 export function toMove(entry: MoveEntry): Move {
-  const purposes = [...new Set(entry.purposes.map((tag) => PURPOSE_FROM_DATA[tag]).filter(Boolean))];
+  // 자료가 약속 목적 8개 키를 그대로 씀(허벅지 → 무릎 · 허리 → 코어 · 고관절 → 엉덩이로 접은 뒤).
+  const purposes: MovePurpose[] = [...new Set(entry.purposes)];
   const { unit, value, sets, perSide } = entry.dose;
   const move: Move = {
     id: entry.id, name: entry.name, group: entry.group, muscles: [...entry.muscles], purposes, gear: GEAR_FROM_DATA[entry.equipment] ?? "none",
@@ -49,7 +46,7 @@ export function toMove(entry: MoveEntry): Move {
   const harder = altMove(entry.harder);
   if (easier) move.easier = easier;
   if (harder) move.harder = harder;
-  const art = artOf(entry.id);
+  const art = entry.art.length ? [...entry.art] : artOf(entry.id);
   if (art) move.art = art;
   return move;
 }
@@ -68,11 +65,11 @@ export const moveOf = (id: string) => MOVE_MAP.get(id);
 export const ROUTINE_LIST: readonly Routine[] = ROUTINES.map(toRoutine);
 export const routineOf = (id: string) => ROUTINE_LIST.find((routine) => routine.id === id);
 
-/** 자세히 쪽에만 쓰는 글: 하는 법(근력 표에 있는 동작) · 쉬운/센 버전이 사전 밖이면 짧은 글. */
+/** 자세히 쪽에만 쓰는 글: 하는 법 3줄(자료) · 쉬운/센 버전이 사전 밖이면 짧은 글. */
 export function moveExtra(id: string): { how: string[]; easierText?: string; harderText?: string } {
   const entry = entryById(id);
   const text = (alt: MoveAlt | undefined) => (alt && "text" in alt && alt.text ? alt.text : undefined);
-  return { how: [...(GYM.get(id)?.steps ?? [])], easierText: text(entry?.easier), harderText: text(entry?.harder) };
+  return { how: [...(entry?.how ?? [])], easierText: text(entry?.easier), harderText: text(entry?.harder) };
 }
 
 // ── 값 · 시간 ──
