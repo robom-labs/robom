@@ -4,8 +4,8 @@
   "totals": {
     "groups": 67,
     "pages": 1115,
-    "sentence": 1702,
-    "caption": 2153,
+    "sentence": 1708,
+    "caption": 1243,
     "hint": 4795
   },
   "groups": {
@@ -40,7 +40,7 @@
       "hint": 2
     },
     "/get/[id]/": {
-      "sentence": 3,
+      "sentence": 6,
       "caption": 0,
       "hint": 1,
       "pages": 1
@@ -130,7 +130,7 @@
     },
     "/races/[slug]/": {
       "sentence": 6,
-      "caption": 910,
+      "caption": 0,
       "hint": 2389,
       "pages": 455
     },
@@ -163,7 +163,7 @@
       "hint": 1
     },
     "/support/": {
-      "sentence": 3,
+      "sentence": 6,
       "caption": 0,
       "hint": 1
     },

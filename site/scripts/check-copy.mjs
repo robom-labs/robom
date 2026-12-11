@@ -35,6 +35,7 @@ export const CAPTION_MIN = 4;
 export const PROSE_ROUTES = [
   /^\/(terms|privacy|refund|licenses|open-source)\//, // 법 문서·사용권
   /^\/guide\/[^/]+\//, // 러닝 안내 글(검색으로 들어오는 읽을거리)
+  /^\/dict\//, // 러닝 사전 모음·낱말 쪽: 낱말 풀이가 본문(자료 data/dict/ 도 PROSE_DATA 로 뺌)
 ];
 
 const VOID = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"]);
