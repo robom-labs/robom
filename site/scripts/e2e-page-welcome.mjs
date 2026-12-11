@@ -329,11 +329,13 @@ try {
       if (holding && route.request().frame().url() === `${baseUrl}/`) await page.waitForURL(/\/today\/$/, { timeout: 10_000 }).catch(() => {});
       await route.fallback().catch(() => {});
     };
-    await page.route(`${baseUrl}/assets/**`, holdLeaving);
+    // 붙잡는 것은 쪽 코드 조각(.js)만: 스타일(.css)까지 붙잡으면 웹킷에서 그 뒤의 넘김 스크립트(SignedInRedirect, #151 부터 몸 안)가
+    // 스타일을 기다리느라 돌지 못해 서로 기다린다(12/11 #139 CI).
+    await page.route(`${baseUrl}/assets/**/*.js`, holdLeaving);
     await page.goto(`${baseUrl}/`).catch(() => {});
     await page.waitForURL(/\/today\/$/);
     holding = false;
-    await page.unroute(`${baseUrl}/assets/**`, holdLeaving);
+    await page.unroute(`${baseUrl}/assets/**/*.js`, holdLeaving);
     await page.goto(`${baseUrl}/login/`).catch(() => {});
     await page.waitForURL(/\/today\/$/);
     // 오늘이 다 그려지고 받던 조각이 끝난 뒤에 떠난다: 받는 중에 떠나면 WebKit 이 떠나는 문서에 "Importing a module script failed." 를
