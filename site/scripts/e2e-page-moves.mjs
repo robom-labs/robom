@@ -76,7 +76,14 @@ async function screenCheck(page, where, { phone }) {
   const issues = await page.evaluate((src) => { if (!window.__fitcheck) (0, eval)(src); return window.__fitcheck(document.querySelector("main")); }, fitSource);
   assert.deepEqual(issues.map((issue) => `${issue.kind} ${issue.text ?? ""} @ ${issue.at}${issue.with ? ` / ${issue.with}` : ""}`), [], `${where}: fitcheck`);
   const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  assert.ok(over <= 0, `${where}: 가로 넘침 ${over}px`);
+  // 넘치면 어느 요소가 오른쪽으로 나갔는지 함께 적어요(조건은 그대로 0).
+  const sticking = over > 0 ? await page.evaluate(() => [...document.querySelectorAll("body *")]
+    .filter((el) => el.getClientRects().length)
+    .map((el) => ({ el, box: el.getBoundingClientRect() }))
+    .filter(({ box }) => box.right > window.innerWidth + 0.5)
+    .map(({ el, box }) => `${el.tagName.toLowerCase()}.${String(el.className?.baseVal ?? el.className).trim().replace(/\s+/g, ".")} x=${Math.round(box.left)}~${Math.round(box.right)} "${(el.textContent || "").trim().slice(0, 16)}"`)
+    .slice(0, 12)) : [];
+  assert.ok(over <= 0, `${where}: 가로 넘침 ${over}px ${sticking.join(" | ")}`);
   const offCenter = await page.evaluate(() => [...document.querySelectorAll("main :is(.ds-tchip, .mv-tag, .mv-dose-k, .mv-alt-k, .rt-group, .rt-step-v, .mv-filter-btn, .dict-switch .ds-tab, .mv-badge)")]
     .filter((el) => el.getClientRects().length && el.textContent.trim())
     .map((el) => {
