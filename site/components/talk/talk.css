@@ -101,7 +101,7 @@
 .tk-chip .tk-btn { width: 44px; height: 44px; }
 
 /* ── 크게(톡 전체 화면): 왼쪽 방 목록 + 오른쪽 나눈 칸 ── */
-.tk-big { position: fixed; top: var(--top-h); right: 0; bottom: 0; z-index: calc(var(--z-nav) - 6); display: grid; grid-template-columns: minmax(220px, 280px) minmax(0, 1fr); background: var(--c-bg); box-shadow: inset 1px 0 0 var(--c-line); }
+.tk-big { position: fixed; top: var(--top-h); right: var(--frame-right, 0px); bottom: 0; z-index: calc(var(--z-nav) - 6); display: grid; grid-template-columns: minmax(220px, 280px) minmax(0, 1fr); background: var(--c-bg); box-shadow: inset 1px 0 0 var(--c-line); }
 .tk-big-list { overflow-y: auto; padding: var(--sp-3); border-right: 1px solid var(--c-line); }
 .tk-big-list ul { display: flex; flex-direction: column; gap: var(--sp-1); margin: 0; padding: 0; list-style: none; }
 .tk-big-room { display: flex; align-items: center; gap: var(--sp-2); width: 100%; min-height: 56px; padding: var(--sp-2); border-radius: var(--rad-md); text-align: left; color: var(--c-text); background: none; border: 0; cursor: pointer; }

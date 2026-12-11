@@ -72,6 +72,16 @@ const byFocus = (a: TalkWin, b: TalkWin) => b.focusAt - a.focusAt;
  * 창 놓기. avail = 창 줄이 쓸 수 있는 폭(옆 메뉴를 뺀 화면 폭 − 양옆 여백).
  * 최근에 본 창부터 자리를 받는다: 펼친 창 → (자리 없으면) 접힌 띠 → (그래도 없으면) "＋N".
  */
+/** 창 줄 양옆 여백. */
+export const TALK_EDGE = 8;
+/**
+ * 창 줄이 쓸 수 있는 폭 = 화면 폭 − 본문 왼쪽(옆 메뉴) − 오른쪽 곁칸(`--frame-right`, 예: 플랜 화면 폰 미리보기) − 양옆 여백.
+ * ⑱-19 창 수(1440 펼친 3 + 접힌 2 · 1680 펼친 4)는 이 폭 안에서 센다 — 모자라면 layoutDock 이 펼친 창을 접힌 띠 · ＋N 으로.
+ */
+export function dockAvail(vw: number, left: number, frameRight = 0): number {
+  return Math.max(0, vw - left - Math.max(0, frameRight) - 2 * TALK_EDGE);
+}
+
 export function layoutDock(device: TalkDevice, avail: number, wins: readonly TalkWin[]): DockLayout {
   const all = wins.map((win) => win.roomId);
   if (device === "phone") {

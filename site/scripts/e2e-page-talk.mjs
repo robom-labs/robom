@@ -12,7 +12,7 @@ import { chromium } from "playwright";
 import { startStaticServer } from "./serve-static.mjs";
 import { stubKmaWeather } from "./e2e-weather-stub.mjs";
 import { pinPreviewDay } from "./e2e-preview-day.mjs";
-import { layoutDock, talkDevice } from "../lib/talk/dock.ts";
+import { dockAvail, layoutDock, talkDevice } from "../lib/talk/dock.ts";
 
 const externalBase = process.env.BASE_URL;
 const port = Number(process.env.E2E_TALK_PORT ?? 4207);
@@ -161,9 +161,9 @@ function noOverlap(state, label) {
   }
 }
 /** 기대값 = lib/talk/dock.ts 의 같은 규칙(이 화면의 실제 폭으로). */
-function expected(state, ids, collapsed = []) {
+function expected(state, ids, collapsed = [], frameRight = 0) {
   const wins = ids.map((roomId, i) => ({ roomId, collapsed: collapsed.includes(i), focusAt: i + 1, seenAt: 0 }));
-  const layout = layoutDock(talkDevice(state.vw), state.vw - state.left - 16, wins);
+  const layout = layoutDock(talkDevice(state.vw), dockAvail(state.vw, state.left, frameRight), wins);
   return { open: layout.placed.filter((w) => w.shape === "open").map((w) => w.roomId), bars: layout.placed.filter((w) => w.shape === "bar").map((w) => w.roomId), overflow: layout.overflow.length };
 }
 
@@ -232,6 +232,18 @@ try {
       else assert.equal(state.widths[0], state.widths[1], `${width}: 반반`);
       noOverlap(state, `${width} 창 5개`);
       assert.equal(await noOverflow(page), true, `${width}: 가로 넘침 0`);
+      if (width >= 1440) {
+        // 화면 틀 오른쪽 곁칸(--frame-right, 플랜 폰 미리보기 등): 창은 그 왼쪽에만 · 창 수는 남은 폭 안에서.
+        await page.evaluate(() => document.documentElement.style.setProperty("--frame-right", "360px"));
+        await page.waitForFunction((edge) => [...document.querySelectorAll(".tk-dock > *")].every((el) => el.getBoundingClientRect().right <= edge + 0.5), width - 360);
+        const framed = await dockState(page);
+        const wantFramed = expected(framed, PREVIEW_ROOMS, [], 360);
+        assert.deepEqual([framed.open.length, framed.bars.length, framed.more], [wantFramed.open.length, wantFramed.bars.length, wantFramed.overflow ? `＋${wantFramed.overflow}` : null], `${width}: 곁칸 360 창 수`);
+        assert.ok(framed.boxes.every((box) => box.r <= width - 360 + 0.5), `${width}: 곁칸과 겹침 0`);
+        noOverlap(framed, `${width} 곁칸 360`);
+        await page.evaluate(() => document.documentElement.style.removeProperty("--frame-right"));
+        await page.waitForFunction((n) => document.querySelectorAll(".tk-dock .tk-win").length === n, state.open.length);
+      }
       // 왕관 · 깃발: 미리 보기 "합정 새벽 크루" 는 내가 방장(머리에 방장) · 톡 글 이름 앞 왕관.
       const lead = page.locator('.tk-win[data-room="hapjeong-dawn"]');
       if (await lead.count()) assert.equal(await lead.locator('.tk-name .rm-tag[data-mark="leader"]').count(), 1, `${width}: 내가 방장인 방`);

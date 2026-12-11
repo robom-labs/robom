@@ -20,7 +20,7 @@ import { findSticker, type StickerSetId } from "@/data/meet-stickers";
 import { toChatItems, toMeetView } from "@/lib/live/view";
 import { openRoomWindow } from "@/lib/meet-room-window";
 import { usePreviewClock } from "@/lib/use-preview-clock";
-import { barBadge, bigPanes, layoutDock, liveRooms, mentions, splitChoices, talkDevice, type BarBadge, type TalkDevice, type TalkDockState } from "@/lib/talk/dock";
+import { TALK_EDGE, barBadge, bigPanes, dockAvail, layoutDock, liveRooms, mentions, splitChoices, talkDevice, type BarBadge, type TalkDevice, type TalkDockState } from "@/lib/talk/dock";
 import { EMPTY_DOCK, talkStore } from "@/lib/talk/store";
 import { pollRooms } from "@/lib/talk/poll";
 import { showsHead, toTalkLines, type TalkLine } from "@/lib/talk/lines";
@@ -31,7 +31,7 @@ import "./talk.css";
 const PREVIEW_ME = "피리";
 const PREVIEW_ROOMS_START = { joined: PREVIEW_JOINED_ROOMS, crews: [] };
 /** 창 줄 양옆 여백(px) — 1440 에서 옆 메뉴 빼면 1,192 → 1,176 안에 펼친 3 + 접힌 2 + ＋N. */
-const EDGE = 8;
+const EDGE = TALK_EDGE;
 
 // ── 작은 선 그림(창 단추) ──
 const svg = (children: ReactNode) => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.1} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{children}</svg>;
@@ -147,7 +147,7 @@ function markIn(room: DockRoom, name: string, roles: Map<string, RoomMark | null
 }
 
 // ── 화면 크기 ──
-type Viewport = { vw: number; left: number };
+type Viewport = { vw: number; left: number; right: number };
 function useViewport(): Viewport | null {
   const [view, setView] = useState<Viewport | null>(null);
   useEffect(() => {
@@ -155,11 +155,17 @@ function useViewport(): Viewport | null {
       const main = document.querySelector(".sh-main");
       const left = main ? Math.max(0, Math.round(main.getBoundingClientRect().left)) : 0;
       const vw = document.documentElement.clientWidth || window.innerWidth;
-      setView((prev) => (prev && prev.vw === vw && prev.left === left ? prev : { vw, left }));
+      // 오른쪽 곁칸(화면 틀이 내주는 폭, 없으면 0) — 창은 그 왼쪽부터 쌓는다.
+      const right = Math.max(0, Math.round(parseFloat(getComputedStyle(main ?? document.documentElement).getPropertyValue("--frame-right")) || 0));
+      setView((prev) => (prev && prev.vw === vw && prev.left === left && prev.right === right ? prev : { vw, left, right }));
     };
     read();
     window.addEventListener("resize", read);
-    return () => window.removeEventListener("resize", read);
+    // 곁칸이 열리고 닫힐 때(틀이 style · class 로 값을 바꿈).
+    const watch = new MutationObserver(read);
+    watch.observe(document.documentElement, { attributes: true, attributeFilter: ["style", "class"] });
+    watch.observe(document.body, { attributes: true, attributeFilter: ["style", "class"] });
+    return () => { window.removeEventListener("resize", read); watch.disconnect(); };
   }, []);
   return view;
 }
@@ -465,7 +471,7 @@ export function TalkDock() {
   const view = useViewport();
   const source = useDockSource();
   const device: TalkDevice = view ? talkDevice(view.vw) : "pc";
-  const avail = view ? view.vw - view.left - 2 * EDGE : 0;
+  const avail = view ? dockAvail(view.vw, view.left, view.right) : 0;
   const known = useMemo(() => state.wins.filter((win) => source.room(win.roomId)), [state.wins, source]);
   const layout = useMemo(() => layoutDock(device, avail, known), [device, avail, known]);
   const live = source.live;
@@ -507,7 +513,7 @@ export function TalkDock() {
     <>
       <div className="tk-room" data-device={device} aria-hidden="true" />
       {state.big && <BigView state={state} device={device} source={source} left={view.left} />}
-      <section className="tk-dock" data-device={device} data-big={state.big || undefined} style={{ left: view.left + EDGE, right: EDGE }} aria-label="톡 창">
+      <section className="tk-dock" data-device={device} data-big={state.big || undefined} style={{ left: view.left + EDGE, right: `calc(var(--frame-right, 0px) + ${EDGE}px)` }} aria-label="톡 창">
         {overflowRooms.length > 0 && <More rooms={overflowRooms} badges={badges} />}
         {layout.placed.map((placed) => {
           const room = source.room(placed.roomId);

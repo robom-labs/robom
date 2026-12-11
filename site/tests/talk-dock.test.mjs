@@ -13,10 +13,32 @@ const { toTalkLines, showsHead } = await import("../lib/talk/lines.ts");
 
 const wins = (n, collapsed = []) => Array.from({ length: n }, (_, i) => ({ roomId: `r${i}`, collapsed: collapsed.includes(i), focusAt: i + 1, seenAt: 0 }));
 /** 화면 폭 → 창 줄이 쓸 수 있는 폭(옆 메뉴: 1280 이상 248 · 768~1279 76 · 폰 0, 양옆 8). */
-const availOf = (vw) => vw - (vw >= 1280 ? 248 : vw >= 768 ? 76 : 0) - 16;
+const availOf = (vw, frameRight = 0) => d.dockAvail(vw, vw >= 1280 ? 248 : vw >= 768 ? 76 : 0, frameRight);
 const shapes = (layout) => layout.placed.map((win) => win.shape);
 const count = (layout, shape) => layout.placed.filter((win) => win.shape === shape).length;
 const totalWidth = (layout) => layout.placed.reduce((sum, win, i) => sum + win.width + (i ? d.TALK_SIZE.gap : 0), 0) + (layout.overflow.length ? (layout.placed.length ? d.TALK_SIZE.gap : 0) + d.TALK_SIZE.more : 0);
+
+test("오른쪽 곁칸(--frame-right): 창 수는 곁칸을 뺀 폭 안에서 · 모자라면 펼친 창 하나를 접힌 띠로", () => {
+  assert.equal(availOf(1440), 1176);
+  assert.equal(availOf(1440, 360), 816);
+  assert.equal(d.dockAvail(1440, 248, -5), 1176, "음수 곁칸은 0");
+  const shape = (layout) => [count(layout, "open"), count(layout, "bar"), layout.overflow.length];
+  // 곁칸 0: ⑱-19 숫자 그대로.
+  assert.deepEqual(shape(d.layoutDock("pc", availOf(1440, 0), wins(5))), [3, 2, 0]);
+  assert.deepEqual(shape(d.layoutDock("pc", availOf(1680, 0), wins(5))), [4, 1, 0]);
+  // 곁칸 360: 1440 → 펼친 2 + 접힌 1 + ＋2 · 1680 → 펼친 3 + 접힌 1 + ＋1. 언제나 곁칸 왼쪽 폭 안.
+  const a = d.layoutDock("pc", availOf(1440, 360), wins(5));
+  assert.deepEqual(shape(a), [2, 1, 2]);
+  assert.ok(a.placed.some((win) => win.forced), "자리가 모자라 접힌 창");
+  const b = d.layoutDock("pc", availOf(1680, 360), wins(5));
+  assert.deepEqual(shape(b), [3, 1, 1]);
+  for (const [vw, frame] of [[1440, 0], [1440, 360], [1680, 0], [1680, 360], [1280, 360], [1920, 480]]) {
+    for (const n of [1, 3, 5, 8]) {
+      const layout = d.layoutDock(d.talkDevice(vw), availOf(vw, frame), wins(n));
+      assert.ok(totalWidth(layout) <= availOf(vw, frame), `${vw} 곁칸 ${frame} 창 ${n}: 폭 안`);
+    }
+  }
+});
 
 test("기기 나누기: 폰 · 태블릿 세로 · 태블릿 가로(PC 1024~1280 포함) · PC", () => {
   assert.deepEqual([320, 360, 390, 430, 767].map(d.talkDevice), Array(5).fill("phone"));
