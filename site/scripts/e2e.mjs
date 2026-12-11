@@ -100,7 +100,7 @@ try {
       try { new PerformanceObserver((list) => { for (const entry of list.getEntries()) window.__robomVitals.inp = Math.max(window.__robomVitals.inp, entry.duration ?? 0); }).observe({ type: "event", buffered: true, durationThreshold: 16 }); } catch { /* 미지원 */ }
     });
     const phone = width < 768;
-    const rail = width >= 768 && width < 1280; // 1200–1279도 76px 레일(MASTER_PLAN §3-1)
+    const rail = width >= 768 && width < 1440; // ⑱-15: 태블릿 세로·가로(768–1439)는 76px 레일, PC 1440 부터 13줄
 
     // ── 첫 화면 ──
     await open(page, "/");
@@ -196,7 +196,7 @@ try {
       }));
       for (const look of tabLook) {
         assert.equal(look.icon, 28, `${width}: 탭 아이콘 28px`);
-        assert.ok(look.size >= 12, `${width}: 탭 글자 ${look.size}px`);
+        assert.ok(look.size >= 13, `${width}: 탭 글자 ${look.size}px(⑱-15 13px 부터)`);
         assert.equal(look.weight, look.on ? 800 : 600, `${width}: 탭 글자 굵기`);
         assert.equal(look.color, look.on ? "rgb(196, 54, 28)" : "rgb(74, 86, 104)", `${width}: 탭 글자 색`);
       }

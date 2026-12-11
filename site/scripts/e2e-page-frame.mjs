@@ -251,6 +251,59 @@ for (const answer of ["granted", "denied"]) {
   console.log(`${name}: 하단바 가림 0 · 앱 안 아래 5칸 숨김`);
 }
 
+// ── ④ ⑱-15 틀 배치: 폰 320·360·390·430 = 아래 5칸 · 태블릿 세로 768·800·820 · 가로 1024·1180·1280 = 76px 아이콘 줄 · PC 1440 = 13줄.
+//    메뉴 글자 13px 이상 · 칸 안 가운데(1px) · 윗줄 칸끼리 겹침 0 · 가로 넘침 0 — 아이패드·갤럭시 탭 세로·가로 모두.
+{
+  const SIZES = [[320, 640], [360, 800], [390, 844], [430, 932], [768, 1024], [800, 1280], [820, 1180], [1024, 768], [1180, 820], [1280, 800], [1440, 900]];
+  const context = await newContext();
+  const page = await context.newPage();
+  page.on("pageerror", (error) => errors.push(`${name} ${error.message}`));
+  for (const [width, height] of SIZES) {
+    await page.setViewportSize({ width, height });
+    await page.goto(`${baseUrl}/races/`, { waitUntil: "load" });
+    await ready(page);
+    await settle(page, 400);
+    const kind = width < 768 ? "tabs" : width < 1440 ? "rail" : "side";
+    const look = await page.evaluate(() => {
+      const shown = (node) => { const box = node.getBoundingClientRect(); const style = getComputedStyle(node); return box.width > 0 && box.height > 0 && style.visibility !== "hidden" && style.display !== "none"; };
+      const side = document.querySelector(".sh-side");
+      const tabs = document.querySelector(".sh-tabs");
+      const items = [...document.querySelectorAll(".sh-side .sh-it, .sh-tabs a")].filter(shown);
+      const labels = items.flatMap((item) => [...item.querySelectorAll(".sh-lb, .sh-lb-s, .sh-tab-lb")].filter(shown).map((label) => ({ item, label })));
+      const small = labels.map(({ label }) => parseFloat(getComputedStyle(label).fontSize)).filter((size) => size < 13);
+      // 아이콘 줄·아래 5칸은 이름이 칸 가운데(가로), 오차 1px.
+      const offCenter = labels.filter(({ item }) => item.closest(".sh-tabs") || getComputedStyle(item).flexDirection === "column").map(({ item, label }) => {
+        const a = item.getBoundingClientRect(); const b = label.getBoundingClientRect();
+        return Math.abs((a.left + a.width / 2) - (b.left + b.width / 2));
+      }).filter((gap) => gap > 1);
+      const clipped = labels.filter(({ item, label }) => { const a = item.getBoundingClientRect(); const b = label.getBoundingClientRect(); return b.left < a.left - 1 || b.right > a.right + 1; }).map(({ label }) => label.textContent);
+      const top = [...document.querySelectorAll(".sh-top > *, .sh-top-r > *")].filter((node) => shown(node) && node.parentElement.matches(".sh-top, .sh-top-r") && !node.matches(".sh-top-r"));
+      const boxes = top.map((node) => node.getBoundingClientRect());
+      const overlaps = [];
+      for (let i = 0; i < boxes.length; i += 1) for (let j = i + 1; j < boxes.length; j += 1) {
+        const a = boxes[i]; const b = boxes[j];
+        if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) overlaps.push(`${top[i].className} × ${top[j].className}`);
+      }
+      return {
+        side: side && shown(side) ? Math.round(side.getBoundingClientRect().width) : 0,
+        tabs: Boolean(tabs && shown(tabs)),
+        small, offCenter, clipped, overlaps,
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      };
+    });
+    const at = `${name} ${width}×${height}`;
+    assert.equal(look.side, kind === "rail" ? 76 : kind === "side" ? 248 : 0, `${at}: 왼쪽 메뉴 폭(${kind})`);
+    assert.equal(look.tabs, kind === "tabs", `${at}: 아래 5칸은 폰에서만`);
+    assert.deepEqual(look.small, [], `${at}: 메뉴 글자 13px 이상`);
+    assert.deepEqual(look.offCenter, [], `${at}: 메뉴 이름 칸 가운데(1px)`);
+    assert.deepEqual(look.clipped, [], `${at}: 메뉴 이름 잘림 0`);
+    assert.deepEqual(look.overlaps, [], `${at}: 윗줄 겹침 0`);
+    assert.ok(look.overflow <= 0, `${at}: 가로 넘침 ${look.overflow}px`);
+  }
+  await context.close();
+  console.log(`${name}: ⑱-15 틀 배치 11개 크기(폰 4 · 태블릿 세로 3 · 가로 3 · PC 1) — 메뉴 폭 · 13px · 가운데 · 겹침 0`);
+}
+
 await browser.close();
 await server?.close?.();
 // 쪽 오류는 이 시험의 판정이 아니다(지도·날씨 바깥 자료 등) — 틀 훅에서 난 것인지 보려고 찍기만 한다.
