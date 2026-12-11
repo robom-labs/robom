@@ -56,3 +56,13 @@
 .cflow-flow { animation: cflow-run 9s linear infinite; }
 .cflow, .cflow * { pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .cflow-flow { animation: none; opacity: 0; } }
+/* 선이 없는 종목의 원(v2 5 대회): dash = 종목 거리 반지름, dot = 장소 미정(가운데 "?"). 칩·"?" 는 px 크기, 색은 토큰. */
+.kmap-ring-area { pointer-events: none; }
+.kmap-ring-area ellipse { fill: color-mix(in srgb, var(--c-info) 7%, transparent); stroke: var(--c-info); stroke-linecap: round; }
+.kmap-ring-area[data-tone="dot"] ellipse { fill: color-mix(in srgb, var(--sub) 8%, transparent); stroke: var(--sub); }
+.kmap-ring-chip rect { fill: var(--c-info); }
+.kmap-ring-chip text { fill: var(--c-surface); font-weight: 800; }
+.kmap-ring-area[data-tone="dot"] .kmap-ring-chip rect { fill: var(--c-surface); stroke: var(--sub); stroke-width: 1.5; }
+.kmap-ring-area[data-tone="dot"] .kmap-ring-chip text { fill: var(--navy); }
+.kmap-ring-q circle { fill: var(--c-surface); stroke: var(--sub); stroke-width: 2; stroke-dasharray: 2 3; }
+.kmap-ring-q text { fill: var(--navy); font-weight: 900; }

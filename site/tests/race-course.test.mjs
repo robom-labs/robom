@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { courseCredit, courseOptions, courseSlug, cumulativeKm, elevationAt, kmText, lineBounds, meters, nearestKm, parseRaceCourses, parseRaceVenues, pickCourse, pointAtKm, segmentKms, turnaround } from "../lib/race-course.ts";
+import { circleBounds, courseCredit, courseOptions, courseSlug, cumulativeKm, elevationAt, kmText, labelKm, lineBounds, radiusKmFor, meters, nearestKm, parseRaceCourses, parseRaceVenues, pickCourse, pointAtKm, segmentKms, turnaround } from "../lib/race-course.ts";
 
 const fixture = JSON.parse(await readFile(new URL("./fixtures/race-courses.fixture.json", import.meta.url), "utf8"));
 const near = (a, b, eps, msg) => assert.ok(Math.abs(a - b) <= eps, `${msg}: ${a} vs ${b}`);
@@ -176,4 +176,24 @@ test("반환점·구간 목록·범위·높이", () => {
   assert.equal(elevationAt(ten.elevation, 2.5), 20);
   assert.equal(elevationAt(ten.elevation, -1), 10);
   assert.equal(elevationAt(ten.elevation, 12), 10);
+});
+
+test("선이 없는 종목: 종목 거리 → 지도 반지름(5K 1.5 · 10K 2.5 · 하프 5 · 풀 10), 거리 없는 이름은 null", () => {
+  assert.equal(labelKm("5K"), 5);
+  assert.equal(labelKm("10K"), 10);
+  assert.equal(labelKm("하프"), 21.0975);
+  assert.equal(labelKm("풀"), 42.195);
+  assert.equal(labelKm("트레일 28K"), 28);
+  assert.equal(labelKm("7.5K"), 7.5);
+  assert.equal(labelKm("건강달리기"), null);
+  assert.equal(labelKm("챌린지"), null);
+  assert.equal(radiusKmFor(5), 1.5);
+  assert.equal(radiusKmFor(10), 2.5);
+  assert.equal(radiusKmFor(21.0975), 5);
+  assert.equal(radiusKmFor(42.195), 10);
+  assert.ok(radiusKmFor(28) > 5 && radiusKmFor(28) < 10, "트레일 28K: 하프와 풀 사이");
+  assert.ok(radiusKmFor(100) <= 20, "아주 긴 거리도 20km 까지");
+  const [s, w, n, e] = circleBounds(37.5, 127, 2.5, 1);
+  near((n - s) * 111.32 / 2, 2.5, 0.01, "남북 반지름 km");
+  near((e - w) * 111.32 * Math.cos((37.5 * Math.PI) / 180) / 2, 2.5, 0.01, "동서 반지름 km");
 });

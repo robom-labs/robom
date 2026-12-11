@@ -3,17 +3,20 @@
 // 열쇠가 없거나 못 불러오면 같은 선을 그린 지도(KoreaMap) 위에 그린다 — 두 쪽 모두 같은 움직임:
 // 끌기, ⌘/Ctrl+휠·손가락 모으기(협조 모드, components/map/ux), +/−, 명령(코스 전체 보기·km 지점으로),
 // 선 위에 마우스 → 그 km 를 표시(onHoverKm), 밖에서 받은 km(구간 목록·높이 그래프)는 점으로 표시, 17배율부터 1km 눈금.
-// 코스 선이 없는 종목은 venue 를 주면 같은 지도·단추에 출발·도착 장소 핀 하나만 놓는다(선·km 없음, query 가 있으면 네이버 주소 찾기로 핀을 옮김).
+// 코스 선이 없는 종목은 venue 를 주면 같은 지도·단추에 출발·도착 장소 핀 하나 + 원(ring)만 놓는다(선·km 없음):
+// 장소를 알면 핀 + 종목 거리 반지름 점선 원(칩 "10K · 반지름 2.5km"), 모르면 핀 없이 시·군·구 둘레 점 원 + "?" + 칩 "장소 미정".
+// 지도 범위는 선이 있으면 선 전체, 원이 있으면 원 전체(v2 ⑨ "핀만 있으면 종목 거리 반지름"). 출처는 지도 오른쪽 아래 ⓘ 하나.
 // 열쇠는 빌드 환경 변수(NEXT_PUBLIC_NAVER_MAP_KEY_ID)로만 받는다.
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { RaceCourse } from "@/data/race-detail-courses";
 import { NAVER_KEY_ID, loadNaver as loadNaverShared, refusedListeners } from "@/components/WebMap";
-import { KoreaMap, project, type MapFrame, type MapPin } from "@/components/KoreaMap";
+import { KoreaMap, project, type MapFrame, type MapPin, type MapRing } from "@/components/KoreaMap";
+import { InfoDot } from "@/components/InfoDot";
 import { attachNaverUX, type WheelMode } from "@/components/map/ux";
 import { addFlowOverlay } from "@/components/map/flow-overlay";
 import { flowShape } from "@/lib/course-flow";
 import { metersPerPx } from "@/components/map/lod";
-import { cumulativeKm, kmText, lineBounds, nearestKm, pointAtKm, turnaround } from "@/lib/race-course";
+import { circleBounds, cumulativeKm, kmText, lineBounds, nearestKm, pointAtKm, turnaround } from "@/lib/race-course";
 
 // ── 이 쪽에서 쓰는 네이버 지도 JS v3 부분 ──
 type NLatLng = { lat(): number; lng(): number };
@@ -27,10 +30,6 @@ type NMap = {
   setSize?(size: unknown): void;
   destroy(): void;
 };
-type NService = {
-  Status: { OK: unknown };
-  geocode(options: { query: string }, callback: (status: unknown, response: { v2?: { addresses?: { x: string; y: string }[] } }) => void): void;
-};
 type NOverlay = { setMap(map: NMap | null): void; setPosition?(position: NLatLng): void; setIcon?(icon: { content: string; anchor: unknown }): void };
 type NMaps = {
   Map: new (element: HTMLElement, options: Record<string, unknown> & { center: NLatLng; zoom: number }) => NMap;
@@ -40,6 +39,7 @@ type NMaps = {
   Size?: new (width: number, height: number) => unknown;
   Marker: new (options: { position: NLatLng; map: NMap | null; title?: string; icon?: { content: string; anchor: unknown }; zIndex?: number; clickable?: boolean }) => NOverlay;
   Polyline: new (options: { map: NMap; path: NLatLng[]; strokeColor: string; strokeWeight: number; strokeOpacity?: number; strokeLineCap?: string; strokeLineJoin?: string; zIndex?: number; clickable?: boolean }) => NOverlay;
+  Circle?: new (options: { map: NMap; center: NLatLng; radius: number; strokeColor: string; strokeWeight: number; strokeOpacity?: number; strokeStyle?: string; fillColor?: string; fillOpacity?: number; clickable?: boolean; zIndex?: number }) => NOverlay;
   Event: { addListener(target: unknown, type: string, listener: (event?: { coord?: NLatLng }) => void): unknown; removeListener(listener: unknown): void };
 };
 const loadNaver = () => loadNaverShared() as unknown as Promise<NMaps>;
@@ -65,18 +65,25 @@ function measure(html: string) {
   return size;
 }
 
-/** 코스 하나의 미리 센 값(선 누적 km·반환점·범위). */
-export function useCourseGeometry(course: RaceCourse) {
+/** 선이 없는 종목의 원: 장소를 알면 종목 거리 반지름(dash), 모르면 시·군·구 둘레(dot). */
+export type CourseRing = { radiusKm: number; tone: "dash" | "dot"; chip?: string };
+/** 원도 모를 때(거리 없는 종목) 장소 핀 둘레 반지름(km). */
+const PIN_ONLY_KM = 1.5;
+
+/** 코스 하나의 미리 센 값(선 누적 km·반환점·범위). 장소 핀 하나(선 길이 0)는 원(없으면 1.5km) 전체가 보이게. */
+export function useCourseGeometry(course: RaceCourse, ringKm?: number | null) {
   return useMemo(() => {
     const cum = cumulativeKm(course.line);
     const total = cum[cum.length - 1];
     const turn = turnaround(course.line, cum);
+    if (total < 0.05) {
+      const [lat, lng] = course.line[0];
+      return { cum, total, turn, bounds: circleBounds(lat, lng, ringKm ?? PIN_ONLY_KM) };
+    }
     const [s, w, n, e] = lineBounds(course.line);
-    // 장소 핀 하나(선 길이 0)는 둘레 동네까지 보이게 더 넓게.
-    const least = total < 0.05 ? 0.005 : 0.002;
-    const padLat = Math.max((n - s) * 0.08, least), padLng = Math.max((e - w) * 0.08, least);
+    const padLat = Math.max((n - s) * 0.08, 0.002), padLng = Math.max((e - w) * 0.08, 0.002);
     return { cum, total, turn, bounds: [s - padLat, w - padLng, n + padLat, e + padLng] as [number, number, number, number] };
-  }, [course]);
+  }, [course, ringKm]);
 }
 
 type Props = {
@@ -88,12 +95,15 @@ type Props = {
   onHoverKm: (km: number | null) => void;
   command: CourseMapCommand | null;
   className?: string;
-  /** 코스 선 대신 출발·도착 장소 핀(course.line[0])만. label 은 핀 글자, query 는 네이버 주소 찾기 말(좌표가 대략일 때만). */
-  venue?: { label: string; query?: string | null };
+  /** 코스 선 대신 출발·도착 장소(course.line[0]). label 은 핀 글자(null = 장소 미정이라 핀 없음), ring 은 그 둘레 원. */
+  venue?: { label: string | null; ring?: CourseRing | null };
+  /** ⓘ 안에 넣을 출처(코스 출처 · 공식 코스도 링크). 그린 지도는 경계 출처와 같은 ⓘ 하나에. */
+  credit?: ReactNode;
 };
 
-export function CourseMap({ course, label, wheel, hoverKm, onHoverKm, command, className, venue }: Props) {
-  const geo = useCourseGeometry(course);
+export function CourseMap({ course, label, wheel, hoverKm, onHoverKm, command, className, venue, credit }: Props) {
+  const ring = venue?.ring ?? null;
+  const geo = useCourseGeometry(course, ring?.radiusKm);
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const [maps, setMaps] = useState<NMaps | null>(null);
@@ -170,22 +180,19 @@ export function CourseMap({ course, label, wheel, hoverKm, onHoverKm, command, c
         const { course: c, geo: g, venue: v } = live.current;
         if (v) {
           const at = c.line[0];
-          const pin = new maps.Marker({ map, position: new maps.LatLng(at[0], at[1]), title: v.label, icon: icon(tag("rdm-start rdm-venue", v.label)), zIndex: 40, clickable: false });
-          overlays.push(pin);
-          state.fit();
-          const service = (maps as unknown as { Service?: NService }).Service;
-          if (v.query && service) {
-            const asked = c;
-            service.geocode({ query: v.query }, (status, response) => {
-              const hit = status === service.Status.OK ? response.v2?.addresses?.[0] : undefined;
-              if (!hit || live.current.course !== asked || nref.current !== state) return;
-              const found = new maps.LatLng(Number(hit.y), Number(hit.x));
-              pin.setPosition?.(found);
-              map.setCenter(found);
-              map.setZoom(15, true);
-              root.dataset.found = "1";
-            });
+          const center = new maps.LatLng(at[0], at[1]);
+          const r = v.ring;
+          if (r && maps.Circle) {
+            const dot = r.tone === "dot";
+            overlays.push(new maps.Circle({ map, center, radius: r.radiusKm * 1000, strokeColor: dot ? "#5c6b80" : "#2f6fe4", strokeWeight: 2, strokeOpacity: 0.9, strokeStyle: dot ? "shortdot" : "dash", fillColor: dot ? "#5c6b80" : "#2f6fe4", fillOpacity: 0.07, clickable: false, zIndex: 5 }));
+            if (r.chip) {
+              const top = new maps.LatLng(at[0] + r.radiusKm / 111.32, at[1]);
+              overlays.push(new maps.Marker({ map, position: top, title: r.chip, icon: icon(tag(`rdm-ring-chip${dot ? " rdm-ring-chip--dot" : ""}`, r.chip)), zIndex: 30, clickable: false }));
+            }
+            if (dot) overlays.push(new maps.Marker({ map, position: center, title: "장소 미정", icon: icon(tag("rdm-q", "?")), zIndex: 30, clickable: false }));
           }
+          if (v.label) overlays.push(new maps.Marker({ map, position: center, title: v.label, icon: icon(tag("rdm-start rdm-venue", v.label)), zIndex: 40, clickable: false }));
+          state.fit();
           setTicks();
           return;
         }
@@ -271,12 +278,13 @@ export function CourseMap({ course, label, wheel, hoverKm, onHoverKm, command, c
   const pins = useMemo<MapPin[]>(() => {
     const out: MapPin[] = [];
     const start = course.line[0];
-    if (venue) return [{ id: "start", lat: start[0], lng: start[1], label: venue.label, caption: venue.label, color: "#1d3047", rank: 3 }];
+    if (venue) return venue.label ? [{ id: "start", lat: start[0], lng: start[1], label: venue.label, caption: venue.label, color: "#1d3047", rank: 3 }] : [];
     // 출발 ▶ · 도착 깃발 · 반환점 ↩ 은 선과 함께 그린다(KoreaMap 의 direction 선) — 글 이름표 핀은 두지 않는다.
     (course.water ?? []).forEach((spot, index) => out.push({ id: `water-${index}`, lat: spot[0], lng: spot[1], label: "급수", caption: "급수", color: "#2f6fe4", rank: 1 }));
     if (hoverKm != null) { const at = pointAtKm(course.line, hoverKm, geo.cum); out.push({ id: "here", lat: at[0], lng: at[1], label: `${kmText(hoverKm)}km`, rank: 9 }); }
     return out;
   }, [course, geo, hoverKm, venue]);
+  const rings = useMemo<MapRing[]>(() => (ring ? [{ id: "ring", lat: course.line[0][0], lng: course.line[0][1], radiusKm: ring.radiusKm, tone: ring.tone, chip: ring.chip }] : []), [course, ring]);
   const lines = useMemo(() => (venue ? [] : [{ id: course.distanceLabel, path: course.line, direction: course.direction, turnarounds: course.turnarounds, laps: course.laps }]), [course, venue]);
 
   // 그린 지도 위 마우스 → km(그 지도의 평면 좌표로 계산).
@@ -301,7 +309,7 @@ export function CourseMap({ course, label, wheel, hoverKm, onHoverKm, command, c
   };
 
   return (
-    <div ref={rootRef} className={`rdm rcm${className ? ` ${className}` : ""}`} data-engine={naver ? "naver" : "drawn"} data-line={`${course.distanceLabel}:${venue ? "venue" : course.line.length}`} onPointerMove={onDrawnMove} onPointerLeave={() => { if (!naver) onHoverKm(null); }}>
+    <div ref={rootRef} className={`rdm rcm${className ? ` ${className}` : ""}`} data-engine={naver ? "naver" : "drawn"} data-line={`${course.distanceLabel}:${venue ? "venue" : course.line.length}`} data-ring={ring?.tone} onPointerMove={onDrawnMove} onPointerLeave={() => { if (!naver) onHoverKm(null); }}>
       {!naver && (
         <KoreaMap
           pins={pins}
@@ -314,8 +322,11 @@ export function CourseMap({ course, label, wheel, hoverKm, onHoverKm, command, c
           controls="full"
           padding={{ top: 52, bottom: 24 }}
           className="rcm-drawn"
+          rings={rings}
+          creditInfo={credit}
         />
       )}
+      {naver && credit && <InfoDot place="map" label="지도 출처">{credit}</InfoDot>}
       {NAVER_KEY_ID && !broken && <div ref={canvasRef} className="rdm-canvas" role="region" data-fitcheck-skip aria-label={label} hidden={!naver} />}
     </div>
   );

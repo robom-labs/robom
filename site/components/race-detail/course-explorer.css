@@ -34,9 +34,10 @@
 .rdm-here { background: var(--navy); color: #fff; box-shadow: 0 0 0 2px #fff; }
 .rdm-turn { background: var(--navy); color: #fff; }
 
-.rcx-src { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin: -4px 0 0; color: var(--sub); font-size: 12px; font-weight: 700; }
-.rcx-src span { white-space: nowrap; }
-.rcx-src-link { display: inline-flex; align-items: center; gap: 3px; margin-left: auto; color: var(--navy); font-weight: 900; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+/* 출처·까닭은 지도 오른쪽 아래 ⓘ 안(components/InfoDot). */
+.rcx-src { display: grid; gap: 4px; }
+.rcx-src-link { display: inline-flex; align-items: center; gap: 3px; color: var(--navy); font-weight: 900; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.rcx-map > .rcm { position: relative; }
 
 /* 긴 코스(풀·70K)는 눈금이 10개를 넘는다: 칸 폭을 넓히지 않고(width 0 + min-width 100%) 안에서 옆으로 민다. */
 .rcx-seg { display: flex; gap: 6px; width: 0; min-width: 100%; margin: 0; padding: 2px; list-style: none; overflow-x: auto; scrollbar-width: none; }
@@ -59,7 +60,11 @@
 /* 장소 핀 보기: 선이 없는 까닭 한 줄(출처 줄 아래, 구간 목록 자리 위) */
 /* 장소 이름은 길 수 있어 줄을 바꾼다(휴대폰 360). */
 .rcx-wait .rcx-sum span, .rcx-dialog-venue span { white-space: normal; overflow-wrap: anywhere; }
-.rcx-why { margin: -4px 0 0; color: #44546a; font-size: 13.5px; font-weight: 700; line-height: 1.5; }
+.rcx-why { color: #44546a; }
+/* 네이버 지도 위 원의 칩·"?"(그린 지도는 korea-map.css .kmap-ring-*). */
+.rdm-ring-chip { background: var(--c-info); color: var(--c-surface); }
+.rdm-ring-chip--dot { background: var(--c-surface); color: var(--navy); box-shadow: 0 0 0 1.5px var(--sub), var(--elev-1); }
+.rdm-q { width: 34px; height: 34px; padding: 0; border-radius: 50%; font-size: var(--fs-subtitle); box-shadow: 0 0 0 2px var(--sub); }
 .rdm-venue { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rcx-dialog-venue { min-height: 44px; align-items: center; }
 
@@ -81,7 +86,6 @@
   .rcx-map > .rcm { height: 300px; }
   .rcx-mapbtns { left: 8px; top: 8px; }
   .rcx-mbtn { min-height: 36px; padding: 0 10px; }
-  .rcx-src-link { margin-left: 0; }
   .rcx-seg li { flex: none; }
   .rcx-dialog-head { flex-wrap: wrap; gap: 8px; padding: 8px 12px; }
   .rcx-dialog-title { flex: 1 1 auto; }

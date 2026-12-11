@@ -61,12 +61,13 @@ export function closeText(iso: string) {
   return `${formatShortDay(day)}(${weekday(day)})${time && time !== "00:00" ? ` ${time}` : ""}`;
 }
 
-/** 접수·마감일 칸의 두 번째 줄. */
+/** 접수·마감일 칸의 두 번째 줄. 모르면 "". */
 export function regLine(race: Pick<RaceRow, "regOpen" | "regClose">, badge: Badge) {
   if (badge.key === "ended") return "대회 끝";
   if (race.regClose) return badge.key === "closed" ? `${closeText(race.regClose)} 마감됨` : `마감 ${closeText(race.regClose)}`;
-  if (race.regOpen) return `${closeText(race.regOpen)} 시작 · 마감일 미공개`;
-  return "마감일 미공개";
+  // 모르는 것은 글로 적지 않는다(목록 줄마다 "마감일 미공개"가 되풀이되던 것, v2 5 대회 B-10) — 화면이 아이콘 하나를 둔다.
+  if (race.regOpen) return `${closeText(race.regOpen)} 시작`;
+  return "";
 }
 
 /** 24판 §15-9 상태 묶음(목록 위 칩). 처음엔 "접수 중". "전체"는 공식 사이트 확인·마감(대회 전)까지 다 보여 준다. */
