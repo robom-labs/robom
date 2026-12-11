@@ -133,6 +133,9 @@ jobs:
           cache: npm
           cache-dependency-path: site/package-lock.json
       - run: npm ci
+      # 글자 맞춤 기준선은 바탕 가지 next 의 파일보다 늘지 않아야 한다(tests/fitcheck-baseline.test.mjs).
+      - name: 바탕 가지 next 받기(기준선 견주기)
+        run: git fetch --no-tags --depth=1 origin +refs/heads/next:refs/remotes/origin/next
       - run: npm run audit:prod
       - run: npm run family:verify
       - run: npm run lint

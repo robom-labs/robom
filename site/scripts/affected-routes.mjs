@@ -229,9 +229,10 @@ export async function affected({ changed, base }) {
 // 스크립트 무게 = 12/9 WebKit 실행 초(guardrails 기록). 크로미움은 약 절반. 모르는 스크립트는 60초로 본다.
 const SCRIPT_SECONDS = { "e2e-page-admin.mjs": 15, "e2e-page-auth.mjs": 49, "e2e-page-coursemap.mjs": 40, "e2e-page-frame.mjs": 45, "e2e-page-gate.mjs": 30, "e2e-page-hash.mjs": 28, "e2e-page-live.mjs": 12, "e2e-page-loc.mjs": 40, "e2e-page-log.mjs": 52, "e2e-page-map.mjs": 12, "e2e-page-me-settings.mjs": 30, "e2e-page-meet.mjs": 60, "e2e-page-misc.mjs": 130, "e2e-page-nickname.mjs": 70, "e2e-page-plan.mjs": 26, "e2e-page-seo.mjs": 26, "e2e-page-today.mjs": 45, "e2e-page-tools.mjs": 60, "e2e-page-train.mjs": 60, "e2e-page-welcome.mjs": 170 };
 // fitcheck 한 쪽에 드는 초: 12/9 전체 764쪽 × 6폭 크로미움 1832초·웹킷 3202초(탭 3개) → 쪽·폭당 0.4초·0.7초.
-// ⑱-15(12/11)로 폭이 12개(scripts/lib/fitcheck-widths.mjs)가 되어 쪽당 약 2배 → 조각 상한을 8 → 16 으로(시험을 빼지 않고 나눠서 맞춤).
+// ⑱-15(12/11)로 폭이 12개(scripts/lib/fitcheck-widths.mjs)가 되어 쪽당 약 2배. 조각 상한은 8 그대로(총괄 12/11):
+// 병목은 동시 일 20개 한도라 조각이 늘면 일마다 준비(설치·빌드)가 더 붙는다 → 조각 시간이 느는 것은 받아들이고 시험은 빼지 않는다.
 export const FIT_SECONDS = { chromium: 0.4 * FIT_WIDTHS.length, webkit: 0.7 * FIT_WIDTHS.length };
-export const FIT_MAX_SHARDS = 16;
+export const FIT_MAX_SHARDS = 8;
 const TARGET_SECONDS = 330; // 일 하나가 준비(약 2분) 뒤 5분 남짓에 끝나게
 // 14(사전): 위 표와 같은 값 표(다른 묶음 PR 과 같은 줄을 고치지 않게 따로 한 줄). 웹킷 실행 초.
 SCRIPT_SECONDS["e2e-page-dict.mjs"] = 45;
