@@ -89,7 +89,7 @@ begin
   perform pg_temp.ok(not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name in ('activities', 'saved_items', 'user_settings', 'plans', 'plan_sessions')
                                    and column_name ~ '(sync|merge|rev$|client_ms|prev$)'), '1 있던 표에 새 칸 없음');
   perform pg_temp.ok(not exists (select 1 from information_schema.columns where table_schema = 'public'
-                                   and table_name in ('sync_lines', 'sync_items', 'sync_favorites', 'sync_settings', 'sync_resume', 'run_merges')
+                                   and table_name in ('sync_lines', 'sync_items', 'sync_favorites', 'sync_settings', 'sync_resume', 'run_merges', 'sync_rest_days')
                                    and column_name ~ '(weight|height|age|birth|hr|heart|lat|lon|lng|gps|route|polyline|track|coord)'),
                      '1 새 표에 몸 자료 · 위치 칸 없음');
 end $$;
@@ -345,6 +345,39 @@ do $$ declare j jsonb; begin
   perform pg_temp.ok((j->>'applied')::boolean and not (j->'resume'->>'cleared')::boolean, '8 다시 멈추면 새 자리');
 end $$;
 
+-- ===== 8-1. [오늘은 쉬기]로 정한 날(하루 한 줄 · 나중 것이 남음 · 되돌리기) =====
+do $$ declare j jsonb; begin
+  j := public.sync_set_rest_day(pg_temp.d(0)::date, true, pg_temp.ms(-9000));
+  perform pg_temp.ok((j->>'applied')::boolean and (j->'day'->>'rest')::boolean and (j->'day'->>'rev')::integer = 1 and j->'day'->>'date' = pg_temp.d(0), '8-1 오늘은 쉬기(날짜 YYYY-MM-DD)');
+  j := public.sync_set_rest_day(pg_temp.d(0)::date, true, pg_temp.ms(-8000));
+  perform pg_temp.ok((j->'day'->>'rev')::integer = 1 and not (j->'day'->>'can_revert')::boolean, '8-1 같은 값 다시 → rev · 되돌리기 그대로');
+  j := public.sync_set_rest_day(pg_temp.d(0)::date, false, pg_temp.ms(-5000));
+  perform pg_temp.ok(not (j->'day'->>'rest')::boolean and (j->'day'->>'rev')::integer = 2 and (j->'day'->>'can_revert')::boolean, '8-1 폰에서 쉬기 풂 → rev 2');
+  j := public.sync_set_rest_day(pg_temp.d(0)::date, true, pg_temp.ms(-7000));
+  perform pg_temp.ok(not (j->>'applied')::boolean and not (j->'day'->>'rest')::boolean, '8-1 늦게 온 옛 고침은 버림 + 서버 값');
+  j := public.sync_revert_rest_day(pg_temp.d(0)::date);
+  perform pg_temp.ok((j->>'rest')::boolean and (j->>'rev')::integer = 3, '8-1 되돌리기 → 쉬기');
+  j := public.sync_revert_rest_day(pg_temp.d(0)::date);
+  perform pg_temp.ok(not (j->>'rest')::boolean and (j->>'rev')::integer = 4, '8-1 한 번 더 = 다시 하기');
+  perform public.sync_set_rest_day(pg_temp.d(0)::date, true, pg_temp.ms(1000));
+  perform pg_temp.ok((select count(*) from public.sync_rest_days where on_date = pg_temp.d(0)::date) = 1, '8-1 하루 한 줄');
+  perform pg_temp.ok((public.sync_set_rest_day(pg_temp.d(1)::date, true, pg_temp.ms())->>'applied')::boolean, '8-1 내일(경계) 통과');
+  perform pg_temp.ok((public.sync_set_rest_day(pg_temp.d(-400)::date, false, pg_temp.ms())->>'applied')::boolean, '8-1 −400일(경계) 통과');
+  perform pg_temp.expect_error(format('select public.sync_set_rest_day(%L::date, true)', pg_temp.d(2)), 'SYNC_DATE_RANGE');
+  perform pg_temp.expect_error(format('select public.sync_set_rest_day(%L::date, true)', pg_temp.d(-401)), 'SYNC_DATE_RANGE');
+  perform pg_temp.expect_error(format('select public.sync_set_rest_day(%L::date, null)', pg_temp.d(0)), 'INVALID_INPUT');
+  perform pg_temp.expect_error(format('select public.sync_set_rest_day(%L::date, true, -1)', pg_temp.d(0)), 'INVALID_INPUT');
+  perform pg_temp.expect_error(format('select public.sync_revert_rest_day(%L::date)', pg_temp.d(-3)), 'NOT_FOUND');
+  perform pg_temp.expect_error(format('select public.sync_revert_rest_day(%L::date)', pg_temp.d(1)), 'NOTHING_TO_REVERT');
+  -- 가져오기: 처음엔 쉬는 날만(YYYY-MM-DD) · since 엔 푼 날도
+  perform pg_temp.ok((select array_agg(x->>'date' order by x->>'date') from jsonb_array_elements(public.sync_pull(null)->'rest_days') x) = array[pg_temp.d(0), pg_temp.d(1)],
+                     '8-1 처음 가져오기 = 쉬는 날만');
+  perform pg_temp.ok(jsonb_array_length(public.sync_pull(now() - interval '1 minute')->'rest_days') = 3
+                     and exists (select 1 from jsonb_array_elements(public.sync_pull(now() - interval '1 minute')->'rest_days') x where not (x->>'rest')::boolean),
+                     '8-1 since 가져오기엔 쉬기 아닌 날도(rest=false)');
+  perform pg_temp.ok(jsonb_array_length(public.sync_pull(now())->'rest_days') = 0, '8-1 지금 뒤로는 0');
+end $$;
+
 -- ===== 9. 합친 기록(타이머 + 워치 한 카드) =====
 do $$ declare t uuid; w uuid; far uuid; j jsonb; v_at timestamptz := now() - interval '2 hours'; begin
   t := (public.log_run(jsonb_build_object('completed_at', v_at, 'duration_sec', 1800, 'distance_km', 4.85, 'title', '인터벌 30분'))->>'id')::uuid;
@@ -398,7 +431,10 @@ do $$ begin
   perform pg_temp.expect_error(format('select public.merge_runs(%L, %L)', pg_temp.get('T'), pg_temp.get('W')), 'NOT_FOUND');
   perform pg_temp.expect_error(format('select public.split_runs(%L)', pg_temp.get('T')), 'NOT_FOUND');
   perform pg_temp.ok((select count(*) from public.run_merges) = 0 and (select count(*) from public.sync_items) = 0 and (select count(*) from public.sync_favorites) = 0
-                     and (select count(*) from public.sync_settings) = 0 and (select count(*) from public.sync_resume) = 0, '10 B 는 A 의 것 하나도 안 보임');
+                     and (select count(*) from public.sync_settings) = 0 and (select count(*) from public.sync_resume) = 0
+                     and (select count(*) from public.sync_rest_days) = 0, '10 B 는 A 의 것 하나도 안 보임');
+  perform pg_temp.expect_error(format('select public.sync_revert_rest_day(%L::date)', pg_temp.d(0)), 'NOT_FOUND');
+  perform pg_temp.ok(jsonb_array_length(public.sync_pull(null)->'rest_days') = 0, '10 B 가져오기에 A 쉬는 날 없음');
   perform pg_temp.ok(public.sync_pull(null)->'settings' = 'null'::jsonb and jsonb_array_length(public.sync_pull(null)->'items') = 0, '10 B 가져오기에 A 것 없음');
   perform pg_temp.expect_error($q$insert into public.sync_lines(user_id, id, on_date, client_ms) values ('00000000-0000-4000-8000-0000000000b1', 'zz', current_date, 1)$q$, '42501');
   perform pg_temp.expect_error($q$update public.sync_lines set name = 'x'$q$, '42501');
@@ -415,7 +451,8 @@ reset role;
 do $$ declare f text; begin
   foreach f in array array['public.sync_pull(timestamptz)', 'public.sync_put_lines(jsonb)', 'public.sync_revert_line(text)', 'public.sync_put_item(jsonb)',
                            'public.sync_revert_item(text,text)', 'public.sync_set_favorite(text,text,boolean)', 'public.sync_put_settings(jsonb)',
-                           'public.sync_put_resume(jsonb)', 'public.sync_clear_resume(bigint)', 'public.merge_runs(uuid,uuid,text)', 'public.split_runs(uuid)'] loop
+                           'public.sync_put_resume(jsonb)', 'public.sync_clear_resume(bigint)', 'public.merge_runs(uuid,uuid,text)', 'public.split_runs(uuid)',
+                           'public.sync_set_rest_day(date,boolean,bigint)', 'public.sync_revert_rest_day(date)'] loop
     perform pg_temp.ok(not has_function_privilege('anon', f, 'execute') and has_function_privilege('authenticated', f, 'execute'), '10 회원만 ' || f);
   end loop;
   foreach f in array array['runningbom_private.sync_limit(text)', 'runningbom_private.sync_doc_problem(jsonb,integer,integer)', 'runningbom_private.sync_ms(bigint)',
@@ -424,11 +461,12 @@ do $$ declare f text; begin
   end loop;
   perform pg_temp.ok(not has_table_privilege('authenticated', 'public.sync_lines', 'insert') and not has_table_privilege('anon', 'public.sync_lines', 'select')
                      and (select bool_and(relrowsecurity) from pg_class where oid in ('public.sync_lines'::regclass, 'public.sync_items'::regclass, 'public.sync_favorites'::regclass,
-                          'public.sync_settings'::regclass, 'public.sync_resume'::regclass, 'public.run_merges'::regclass)), '10 새 표 6개 RLS 켬 · 직접 쓰기 없음');
+                          'public.sync_settings'::regclass, 'public.sync_resume'::regclass, 'public.run_merges'::regclass, 'public.sync_rest_days'::regclass)), '10 새 표 7개 RLS 켬 · 직접 쓰기 없음');
   -- 탈퇴: 계정이 지워지면 새 표의 내 줄도 같이
   delete from auth.users where id = '00000000-0000-4000-8000-0000000000a1';
   perform pg_temp.ok((select count(*) from public.sync_lines where user_id = '00000000-0000-4000-8000-0000000000a1') = 0
-                     and (select count(*) from public.run_merges) = 0 and (select count(*) from public.sync_settings) = 0, '10 계정 지우면 같이 지워짐');
+                     and (select count(*) from public.run_merges) = 0 and (select count(*) from public.sync_settings) = 0
+                     and (select count(*) from public.sync_rest_days where user_id = '00000000-0000-4000-8000-0000000000a1') = 0, '10 계정 지우면 같이 지워짐');
 end $$;
 
 -- ===== 11. 무료 · 프리미엄 개수 한도(스위치 sync.tier_limits) =====

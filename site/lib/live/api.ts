@@ -105,6 +105,8 @@ export const LIVE_RPC = {
   syncClearResume: "sync_clear_resume",
   mergeRuns: "merge_runs",
   splitRuns: "split_runs",
+  syncSetRestDay: "sync_set_rest_day",
+  syncRevertRestDay: "sync_revert_rest_day",
 } as const;
 
 export const LIVE_TABLE = {

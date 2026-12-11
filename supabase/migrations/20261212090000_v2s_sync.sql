@@ -1,4 +1,4 @@
--- v2s ⑱ 맞추기 — PC 에서 짜고 폰에서 바로(기기끼리 같은 자료). 더하기만: 있는 표·칸·제약·함수는 그대로, 새 표 6개 · 새 함수만.
+-- v2s ⑱ 맞추기 — PC 에서 짜고 폰에서 바로(기기끼리 같은 자료). 더하기만: 있는 표·칸·제약·함수는 그대로, 새 표 7개 · 새 함수만.
 --
 -- 새 표(본인만 읽음 · 쓰기는 아래 서버 함수로만 · 손님 안 됨)
 --   sync_lines     블록 줄(한 번의 운동). 하루에 여러 줄(아침/저녁 딱지는 선택) · 줄 안 블록 순서 = 그날 훈련 순서.
@@ -8,6 +8,7 @@
 --   sync_settings  운동 쪽 설정만(메트로놈 · 음성 · 넣기 기본값 등 — 정해 둔 이름만 받음)
 --   sync_resume    이어 하기 자리(몇 번째 블록 · 구간 · 초 + 기기가 올린 작은 요약)
 --   run_merges     합친 기록(타이머 줄 + 워치 줄을 한 카드로). activities 줄은 바꾸지 않음 → [따로 두기] = 이 줄만 끝냄.
+--   sync_rest_days [오늘은 쉬기]로 정한 날(하루 한 줄 · rest 참/거짓). 연속 기록(lib/records activeStreak 의 restDays)이 이 날도 셈.
 -- 두 기기 동시 고침: 줄마다 client_ms(기기 시각, 서버 시각 + 5초로 자름) · rev · updated_at(서버) · prev(바로 앞 한 벌).
 --   더 늦은 client_ms 가 남음 · 늦게 온 옛 고침은 applied=false + 서버 줄을 돌려줌 · 되돌리기 1단계(prev 와 맞바꿈, 한 번 더 = 다시 하기).
 --   가져오기: sync_pull(이 시각) → updated_at 이 그 뒤인 줄만(지운 줄은 deleted=true 로). 다음 번엔 next_since 를 넘김.
@@ -231,6 +232,19 @@ create index if not exists run_merges_user_updated_idx on public.run_merges(user
 create unique index if not exists run_merges_timer_live on public.run_merges(timer_id) where split_at is null;
 create unique index if not exists run_merges_watch_live on public.run_merges(watch_id) where split_at is null;
 
+create table if not exists public.sync_rest_days (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  on_date date not null,
+  rest boolean not null default true,
+  client_ms bigint not null check (client_ms >= 0),
+  rev integer not null default 1 check (rev >= 1),
+  prev jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  primary key (user_id, on_date)
+);
+create index if not exists sync_rest_days_user_updated_idx on public.sync_rest_days(user_id, updated_at);
+
 -- 본인만 읽음(RLS). 쓰기 권한은 주지 않음(서버 함수로만). 손님(anon)은 아무것도.
 alter table public.sync_lines enable row level security;
 alter table public.sync_items enable row level security;
@@ -238,6 +252,7 @@ alter table public.sync_favorites enable row level security;
 alter table public.sync_settings enable row level security;
 alter table public.sync_resume enable row level security;
 alter table public.run_merges enable row level security;
+alter table public.sync_rest_days enable row level security;
 drop policy if exists sync_lines_own_read on public.sync_lines;
 create policy sync_lines_own_read on public.sync_lines for select to authenticated using (user_id = (select auth.uid()));
 drop policy if exists sync_items_own_read on public.sync_items;
@@ -250,8 +265,10 @@ drop policy if exists sync_resume_own_read on public.sync_resume;
 create policy sync_resume_own_read on public.sync_resume for select to authenticated using (user_id = (select auth.uid()));
 drop policy if exists run_merges_own_read on public.run_merges;
 create policy run_merges_own_read on public.run_merges for select to authenticated using (user_id = (select auth.uid()));
-revoke all on public.sync_lines, public.sync_items, public.sync_favorites, public.sync_settings, public.sync_resume, public.run_merges from public, anon, authenticated;
-grant select on public.sync_lines, public.sync_items, public.sync_favorites, public.sync_settings, public.sync_resume, public.run_merges to authenticated;
+drop policy if exists sync_rest_days_own_read on public.sync_rest_days;
+create policy sync_rest_days_own_read on public.sync_rest_days for select to authenticated using (user_id = (select auth.uid()));
+revoke all on public.sync_lines, public.sync_items, public.sync_favorites, public.sync_settings, public.sync_resume, public.run_merges, public.sync_rest_days from public, anon, authenticated;
+grant select on public.sync_lines, public.sync_items, public.sync_favorites, public.sync_settings, public.sync_resume, public.run_merges, public.sync_rest_days to authenticated;
 
 -- 3. 줄 → 돌려주는 모양 ----------------------------------------------------------------------------------
 create or replace function runningbom_private.sync_line_snap(r public.sync_lines) returns jsonb
@@ -683,6 +700,58 @@ end $$;
 revoke all on function public.split_runs(uuid) from public, anon, authenticated;
 grant execute on function public.split_runs(uuid) to authenticated;
 
+-- 9-1. [오늘은 쉬기]로 정한 날(하루 한 줄). p_rest=false = 쉬기 풀기(줄은 남아 다른 기기가 "이 시각 뒤" 가져오기로 앎).
+--      나중 것이 남음(client_ms) · 같은 값이면 rev 그대로 · 되돌리기 1단계. 날짜는 오늘(한국)에서 date_back_days 전 ~ 내일.
+create or replace function runningbom_private.sync_rest_out(r public.sync_rest_days) returns jsonb
+language sql immutable set search_path = '' as $$
+  select jsonb_build_object('date', r.on_date, 'rest', r.rest, 'client_ms', r.client_ms, 'rev', r.rev, 'updated_at', r.updated_at, 'can_revert', r.prev is not null)
+$$;
+revoke all on function runningbom_private.sync_rest_out(public.sync_rest_days) from public, anon, authenticated;
+
+create or replace function public.sync_set_rest_day(p_date date, p_rest boolean, p_client_ms bigint default null) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare v_uid uuid := auth.uid(); r public.sync_rest_days; v_ms bigint; v_today date := runningbom_private.kst_today();
+begin
+  if v_uid is null or not runningbom_private.member_can_write() then raise exception 'AUTH_REQUIRED' using errcode = '42501'; end if;
+  if p_date is null or p_rest is null or (p_client_ms is not null and p_client_ms < 0) then perform runningbom_private.sync_fail('INVALID_INPUT'); end if;
+  if p_date < v_today - runningbom_private.sync_limit('date_back_days') or p_date > v_today + 1 then perform runningbom_private.sync_fail('SYNC_DATE_RANGE'); end if;
+  v_ms := runningbom_private.sync_ms(p_client_ms);
+  perform pg_advisory_xact_lock(hashtextextended('sync:' || v_uid::text, 18));
+  select * into r from public.sync_rest_days where user_id = v_uid and on_date = p_date for update;
+  if not found then
+    insert into public.sync_rest_days(user_id, on_date, rest, client_ms) values (v_uid, p_date, p_rest, v_ms) returning * into r;
+  elsif r.client_ms > v_ms then
+    return jsonb_build_object('applied', false, 'day', runningbom_private.sync_rest_out(r));
+  elsif r.rest = p_rest then
+    update public.sync_rest_days set client_ms = v_ms where user_id = v_uid and on_date = p_date returning * into r;
+  else
+    update public.sync_rest_days set prev = jsonb_build_object('rest', r.rest, 'client_ms', r.client_ms, 'rev', r.rev),
+           rest = p_rest, client_ms = v_ms, rev = rev + 1, updated_at = now()
+     where user_id = v_uid and on_date = p_date returning * into r;
+  end if;
+  return jsonb_build_object('applied', true, 'day', runningbom_private.sync_rest_out(r));
+end $$;
+revoke all on function public.sync_set_rest_day(date, boolean, bigint) from public, anon, authenticated;
+grant execute on function public.sync_set_rest_day(date, boolean, bigint) to authenticated;
+
+create or replace function public.sync_revert_rest_day(p_date date) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare v_uid uuid := auth.uid(); r public.sync_rest_days;
+begin
+  if v_uid is null or not runningbom_private.member_can_write() then raise exception 'AUTH_REQUIRED' using errcode = '42501'; end if;
+  if p_date is null then perform runningbom_private.sync_fail('INVALID_INPUT'); end if;
+  perform pg_advisory_xact_lock(hashtextextended('sync:' || v_uid::text, 18));
+  select * into r from public.sync_rest_days where user_id = v_uid and on_date = p_date for update;
+  if not found then perform runningbom_private.sync_fail('NOT_FOUND'); end if;
+  if r.prev is null then perform runningbom_private.sync_fail('NOTHING_TO_REVERT'); end if;
+  update public.sync_rest_days set prev = jsonb_build_object('rest', r.rest, 'client_ms', r.client_ms, 'rev', r.rev),
+         rest = (r.prev ->> 'rest')::boolean, client_ms = greatest(r.client_ms + 1, runningbom_private.sync_ms(null)), rev = rev + 1, updated_at = now()
+   where user_id = v_uid and on_date = p_date returning * into r;
+  return runningbom_private.sync_rest_out(r);
+end $$;
+revoke all on function public.sync_revert_rest_day(date) from public, anon, authenticated;
+grant execute on function public.sync_revert_rest_day(date) to authenticated;
+
 -- 10. 가져오기: p_since 뒤 바뀐 것만(지운 표시 포함). p_since 가 비면 전부(지운 것 빼고).
 --     next_since = 지금 − 30초(늦게 끝난 거래를 놓치지 않게 조금 겹쳐 가져옴 — 같은 rev 는 기기가 건너뜀).
 create or replace function public.sync_pull(p_since timestamptz default null) returns jsonb
@@ -704,7 +773,9 @@ begin
     'resume', (select runningbom_private.sync_resume_out(r) from public.sync_resume r
                 where r.user_id = v_uid and (case when p_since is null then r.cleared_at is null else r.updated_at > p_since end)),
     'merges', coalesce((select jsonb_agg(runningbom_private.run_merge_out(m) order by m.created_at) from public.run_merges m
-                         where m.user_id = v_uid and (case when p_since is null then m.split_at is null else m.updated_at > p_since end)), '[]'::jsonb));
+                         where m.user_id = v_uid and (case when p_since is null then m.split_at is null else m.updated_at > p_since end)), '[]'::jsonb),
+    'rest_days', coalesce((select jsonb_agg(runningbom_private.sync_rest_out(d) order by d.on_date) from public.sync_rest_days d
+                         where d.user_id = v_uid and (case when p_since is null then d.rest else d.updated_at > p_since end)), '[]'::jsonb));
 end $$;
 revoke all on function public.sync_pull(timestamptz) from public, anon, authenticated;
 grant execute on function public.sync_pull(timestamptz) to authenticated;

@@ -1029,6 +1029,14 @@ test("lib/live + lib/auth 를 진짜 SQL(저장소 migration 전부)에", { skip
     assert.deepEqual([other.lines.length, other.items.length, other.favorites.length, other.settings, other.resume, other.merges.length], [0, 0, 0, null, null, 0]);
     assert.equal((await sv.revertLine(dbFor(P2), "day-1")).error.code, "NOT_FOUND");
     assert.equal((await sv.mergeRuns(dbFor(P2), timer, watch)).error.code, "NOT_FOUND");
+    // [오늘은 쉬기]: 폰에서 켬 → PC 가 가져와 연속 기록 날짜로 · 늦은 옛 고침 버림 · 되돌리기 · 남은 못 봄
+    assert.equal(ok(await sv.setRestDay(dbFor(P1), TODAY, true, now - 5_000, TODAY), "쉬기").day.rest, true);
+    assert.equal(ok(await sv.setRestDay(dbFor(P1), TODAY, false, now - 9_000, TODAY), "늦은 옛 고침").applied, false);
+    assert.deepEqual(sv.restDates(ok(await sv.pullSync(dbFor(P1)), "쉬는 날 가져오기").restDays), [TODAY], "YYYY-MM-DD 그대로");
+    assert.equal(ok(await sv.setRestDay(dbFor(P1), TODAY, false, now, TODAY), "쉬기 풂").day.rev, 2);
+    assert.equal(ok(await sv.revertRestDay(dbFor(P1), TODAY), "되돌리기").rest, true);
+    assert.equal(ok(await sv.pullSync(dbFor(P2)), "P2").restDays.length, 0);
+    assert.equal((await sv.revertRestDay(dbFor(P2), TODAY)).error.code, "NOT_FOUND");
     const guest = await pg.transaction(async (tx) => { await tx.exec("set local role anon"); try { await tx.query("select public.sync_pull(null)"); return "통과"; } catch (error) { return error.code; } });
     assert.equal(guest, "42501", "손님은 못 부름");
   });
@@ -1039,7 +1047,7 @@ test("lib/live + lib/auth 를 진짜 SQL(저장소 migration 전부)에", { skip
     await pg.query("update public.deletion_jobs set next_attempt_at = now() - interval '1 minute' where user_id = $1", [P1]);
     const result = (await pg.query("select runningbom_private.process_account_deletions() as r")).rows[0].r;
     assert.ok(result.completed >= 1, JSON.stringify(result));
-    for (const [table, column] of [["plans", "user_id"], ["plan_sessions", "user_id"], ["activities", "user_id"], ["my_races", "user_id"], ["posts", "author_id"], ["comments", "author_id"], ["reactions", "user_id"], ["profiles", "user_id"], ["user_settings", "user_id"], ["sync_lines", "user_id"], ["sync_items", "user_id"], ["sync_favorites", "user_id"], ["sync_settings", "user_id"], ["sync_resume", "user_id"], ["run_merges", "user_id"]]) {
+    for (const [table, column] of [["plans", "user_id"], ["plan_sessions", "user_id"], ["activities", "user_id"], ["my_races", "user_id"], ["posts", "author_id"], ["comments", "author_id"], ["reactions", "user_id"], ["profiles", "user_id"], ["user_settings", "user_id"], ["sync_lines", "user_id"], ["sync_items", "user_id"], ["sync_favorites", "user_id"], ["sync_settings", "user_id"], ["sync_resume", "user_id"], ["run_merges", "user_id"], ["sync_rest_days", "user_id"]]) {
       assert.equal((await pg.query(`select count(*)::integer as n from public.${table} where ${column} = $1`, [P1])).rows[0].n, 0, `${table} 남음`);
     }
   });

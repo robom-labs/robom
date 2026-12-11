@@ -63,8 +63,11 @@ test("부르는 함수 이름 · 인자 이름이 migration 정의와 맞음(필
   await s.clearResume(db);
   await s.mergeRuns(db, UUID, UUID2, "watch");
   await s.splitRuns(db, UUID);
+  await s.setRestDay(db, TODAY, true, 5, TODAY);
+  await s.setRestDay(db, TODAY, false, undefined, TODAY);
+  await s.revertRestDay(db, TODAY);
   const used = new Set(db.calls.map((c) => c.fn));
-  const names = ["sync_pull", "sync_put_lines", "sync_revert_line", "sync_put_item", "sync_revert_item", "sync_set_favorite", "sync_put_settings", "sync_put_resume", "sync_clear_resume", "merge_runs", "split_runs"];
+  const names = ["sync_pull", "sync_put_lines", "sync_revert_line", "sync_put_item", "sync_revert_item", "sync_set_favorite", "sync_put_settings", "sync_put_resume", "sync_clear_resume", "merge_runs", "split_runs", "sync_set_rest_day", "sync_revert_rest_day"];
   for (const fn of names) assert.ok(used.has(fn), `${fn} 을 부름`);
   for (const { fn, args } of db.calls) {
     const params = sqlParams(fn);
@@ -105,7 +108,7 @@ test("한도 · 블록 종류 · 몸 자료 열쇠 · 설정 이름이 SQL 과 �
 
 test("서버에 몸 자료 · 위치 칸 이름을 만들지 않음", () => {
   const tables = [...SYNC_SQL.matchAll(/create table if not exists public\.(\w+) \(([\s\S]+?)\n\);/g)];
-  assert.equal(tables.length, 6);
+  assert.equal(tables.length, 7);
   for (const [, name, body] of tables) {
     const columns = body.split("\n").map((l) => l.trim().split(/\s+/)[0]).filter((c) => /^[a-z_]+$/.test(c));
     for (const column of columns) assert.doesNotMatch(column, /weight|height|age$|birth|hr|heart|lat|lon|lng|gps|route|polyline|track|coord/, `${name}.${column}`);
@@ -226,4 +229,18 @@ test("받은 줄 → 화면 모양 · 늦게 온 고침은 서버 줄로", async
   assert.deepEqual(db.calls.find((c) => c.fn === "sync_pull").args, { p_since: "2026-12-11T00:00:00Z" });
   const reverted = await s.revertLine(db, "L1");
   assert.deepEqual([reverted.ok, reverted.error.code, reverted.error.text], [false, "NOTHING_TO_REVERT", "되돌릴 것 없음"]);
+});
+
+test("[오늘은 쉬기]: 날짜 경계 · 받은 줄 → activeStreak 에 넣을 날짜", async () => {
+  const db = fakeDb({ [LIVE_RPC.syncSetRestDay]: { data: { applied: false, day: { date: TODAY, rest: false, client_ms: 9, rev: 2, updated_at: "t", can_revert: true } }, error: null } });
+  assert.equal((await s.setRestDay(db, "2026-12-12", true, 1, TODAY)).ok, true, "내일");
+  assert.equal((await s.setRestDay(db, "2026-12-13", true, 1, TODAY)).error.code, "SYNC_DATE_RANGE", "모레");
+  assert.equal((await s.setRestDay(db, "2025-11-06", true, 1, TODAY)).ok, true, "−400일");
+  assert.equal((await s.setRestDay(db, "2025-11-05", true, 1, TODAY)).error.code, "SYNC_DATE_RANGE", "−401일");
+  assert.equal((await s.setRestDay(db, "2026-02-30", true, 1, TODAY)).error.code, "INVALID_INPUT");
+  const late = await s.setRestDay(db, TODAY, true, 1, TODAY);
+  assert.deepEqual([late.data.applied, late.data.day.rest, late.data.day.rev, late.data.day.canRevert], [false, false, 2, true]);
+  assert.deepEqual(db.calls.filter((c) => c.fn === "sync_set_rest_day").length, 3, "걸린 3번은 안 부름");
+  const day = (date, rest, rev) => ({ date, rest, rev, updatedAt: 0, serverAt: "", canRevert: false });
+  assert.deepEqual(s.restDates([day("2026-12-10", true, 1), day("2026-12-09", true, 1), day("2026-12-10", false, 2), day("2026-12-08", true, 3), day("2026-12-08", false, 1)]), ["2026-12-08", "2026-12-09"]);
 });

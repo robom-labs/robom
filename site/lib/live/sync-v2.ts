@@ -106,11 +106,15 @@ export type RunMerge = {
     avgHr: number | null; maxHr: number | null; cadenceSpm: number | null; elevationGainM: number | null; planSessionId: string | null;
   } | null;
 };
+/** [오늘은 쉬기]로 정한 날(하루 한 줄). date 는 한국 날짜 'YYYY-MM-DD'(lib/records activeStreak 의 restDays 와 같은 꼴). */
+export type SyncRestDay = { date: string; rest: boolean; updatedAt: number; rev: number; serverAt: string; canRevert: boolean };
 export type SyncPull = {
   now: string; nextSince: string; full: boolean;
   lines: SyncLine[]; items: SyncItem[]; favorites: SyncFavorite[];
   settings: { settings: SyncSettings; rev: number; serverAt: string } | null;
   resume: SyncResume | null; merges: RunMerge[];
+  /** 처음 가져오기엔 쉬는 날만, since 가져오기엔 쉬기를 푼 날(rest=false)도. */
+  restDays: SyncRestDay[];
 };
 
 // ── 보내기 전 검사(서버와 같은 코드) ─────────────────────────────────────────────────────────────────
@@ -265,6 +269,16 @@ const toFavorite = (raw: unknown): SyncFavorite => {
   const r = obj(raw);
   return { kind: String(r.kind) as SyncFavoriteKind, itemId: String(r.item_id ?? ""), on: r.on === true, serverAt: String(r.updated_at ?? "") };
 };
+export function toSyncRestDay(raw: unknown): SyncRestDay {
+  const r = obj(raw);
+  return { date: String(r.date ?? ""), rest: r.rest === true, updatedAt: num(r.client_ms), rev: num(r.rev), serverAt: String(r.updated_at ?? ""), canRevert: r.can_revert === true };
+}
+/** 쉬는 날 목록(이미 가진 것 + 새로 받은 것, 같은 날은 rev 큰 쪽) → activeStreak(records, restDays, today) 에 넣을 날짜들. */
+export function restDates(days: readonly SyncRestDay[]): string[] {
+  const latest = new Map<string, SyncRestDay>();
+  for (const day of days) { const had = latest.get(day.date); if (!had || day.rev >= had.rev) latest.set(day.date, day); }
+  return [...latest.values()].filter((day) => day.rest).map((day) => day.date).sort();
+}
 const toPutResult = (raw: unknown): SyncPutResult => {
   const r = obj(raw);
   return { id: String(r.id ?? ""), applied: r.applied === true, rev: numOrNull(r.rev), serverAt: str(r.updated_at), line: r.line ? toSyncLine(r.line) : null };
@@ -284,6 +298,7 @@ export async function pullSync(db: LiveDb, since?: string | null): Promise<LiveR
       favorites: Array.isArray(r.favorites) ? r.favorites.map(toFavorite) : [],
       settings: s && { settings: obj(s.settings) as SyncSettings, rev: num(s.rev), serverAt: String(s.updated_at ?? "") },
       resume: toSyncResume(r.resume), merges: Array.isArray(r.merges) ? r.merges.map(toRunMerge) : [],
+      restDays: Array.isArray(r.rest_days) ? r.rest_days.map(toSyncRestDay) : [],
     };
   });
 }
@@ -375,4 +390,19 @@ export async function mergeRuns(db: LiveDb, timerId: string, watchId: string, di
 export async function splitRuns(db: LiveDb, timerId: string): Promise<LiveResult<{ id: string; split: boolean }>> {
   if (!UUID.test(timerId)) return fail("INVALID_INPUT");
   return done(await db.rpc<Row>(LIVE_RPC.splitRuns, { p_timer_id: timerId }), (raw) => ({ id: String(obj(raw).id ?? ""), split: obj(raw).split === true }));
+}
+
+/** [오늘은 쉬기] 켜고 끄기(하루 한 줄 · 나중 것이 남음). 날짜는 오늘(한국)에서 400일 전 ~ 내일. applied=false 면 day(서버 것)로 바꿔 끼우면 됨. */
+export async function setRestDay(db: LiveDb, date: string, rest: boolean, updatedAt?: number, today = kstToday()): Promise<LiveResult<{ applied: boolean; day: SyncRestDay }>> {
+  if (!realDate(date) || typeof rest !== "boolean") return fail("INVALID_INPUT");
+  const diff = dayIndex(date) - dayIndex(today);
+  if (diff < -SYNC_LIMITS.dateBackDays || diff > 1) return fail("SYNC_DATE_RANGE");
+  const args: Row = { p_date: date, p_rest: rest };
+  if (updatedAt !== undefined) args.p_client_ms = Math.max(0, Math.round(updatedAt));
+  return done(await db.rpc<Row>(LIVE_RPC.syncSetRestDay, args), (raw) => ({ applied: obj(raw).applied === true, day: toSyncRestDay(obj(raw).day) }));
+}
+/** 쉬는 날 되돌리기 1단계(한 번 더 = 다시 하기). */
+export async function revertRestDay(db: LiveDb, date: string): Promise<LiveResult<SyncRestDay>> {
+  if (!realDate(date)) return fail("INVALID_INPUT");
+  return done(await db.rpc<Row>(LIVE_RPC.syncRevertRestDay, { p_date: date }), toSyncRestDay);
 }
