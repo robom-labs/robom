@@ -247,7 +247,7 @@ export function StartFlow() {
   const session = progress?.session ?? null;
   const end = useCallback((sec: number) => setView({ at: "done", sec }), []);
 
-  if (state === undefined) return <div className="ez-wait" role="status" aria-busy="true"><span className="sr-only">불러오는 중</span></div>;
+  if (state === undefined) return <div className="ez-wait" role="status" aria-busy="true"><h1 className="sr-only">처음 달리기</h1></div>;
 
   if (at.at === "pick" || !state || state.pick === "record") {
     return (

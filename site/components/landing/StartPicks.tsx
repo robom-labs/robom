@@ -32,13 +32,13 @@ function IconFree() {
 
 export function StartPicks() {
   return (
-    <section className="ld-start" aria-labelledby="ld-start-title">
-      <h2 id="ld-start-title">어디서 시작할까요?</h2>
-      <ul className="ld-start-picks">
+    <section className="ld-begin" aria-labelledby="ld-begin-title">
+      <h2 id="ld-begin-title">어디서 시작할까요?</h2>
+      <ul className="ld-begin-picks">
         {PICKS.map((pick) => (
           <li key={pick.id}>
-            <A href={`/start/?from=${pick.id}`} className="ld-start-pick" data-pick={pick.id}>
-              <span className="ld-start-art" aria-hidden="true">
+            <A href={`/start/?from=${pick.id}`} className="ld-begin-pick" data-pick={pick.id}>
+              <span className="ld-begin-art" aria-hidden="true">
                 <RobomMascot height={44} />
                 <TrackArt steps={pick.steps} mode="mini" w={72} mid="" still />
               </span>
@@ -48,7 +48,7 @@ export function StartPicks() {
           </li>
         ))}
       </ul>
-      <ul className="ld-start-free" aria-label="준비물">
+      <ul className="ld-begin-free" aria-label="준비물">
         <li><IconPhone size={18} />폰만 있어도</li>
         <li><IconNoWatch />시계 없어도</li>
         <li><IconFree />무료</li>

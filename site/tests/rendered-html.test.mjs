@@ -90,6 +90,11 @@ test("첫 화면은 3초 판(점수 카드·타일 4개·곧 접수 대회·홈 
   const soonRows = [...soon.slice(0, soon.indexOf("</ul>")).matchAll(/href="(\/races\/[^"]+\/)"/g)];
   assert.ok(soonRows.length >= 1 && soonRows.length <= 3, `곧 접수 대회 ${soonRows.length}줄`);
   assert.match(visible, /홈 화면에 두기 · 앱처럼 바로 열기/);
+  // ⑱-2 초보 입구(판 Easy ①): 그림 버튼 3개 → /start/ · 준비물 한 줄. 코랄은 점수 카드 하나 그대로.
+  const begin = visible.slice(visible.indexOf('class="ld-begin"'));
+  assert.match(begin, /어디서 시작할까요\?/);
+  assert.deepEqual([...begin.slice(0, begin.indexOf("</section>")).matchAll(/href="(\/start\/\?from=[a-z0-9]+)"/g)].map((match) => match[1]), ["/start/?from=walk", "/start/?from=walkrun", "/start/?from=run30"], "그림 버튼 3개");
+  for (const text of ["걷기부터", "걷다 뛰다", "30분 달리기", "폰만 있어도", "시계 없어도", "무료"]) assert.match(begin, new RegExp(text), text);
   assert.match(visible, /<a[^>]*href="\/login\/"[^>]*>[\s\S]{0,120}로그인/, "작은 로그인 버튼");
   // 결정 2(12/10): 앱 받기(Play·QR)·로그인 카드·넘기는 소개판은 내렸다. 출시 전 문구·애플워치·둘러보기 없음.
   for (const forbidden of ["Google Play에서 받기", "새 앱 준비 중", "지금은 대회 달력 앱", "새 로봄 앱은 언제", "애플워치", "Apple Watch"]) assert.doesNotMatch(visible, new RegExp(forbidden), forbidden);
@@ -838,4 +843,16 @@ test("브라우저로 가는 빌드 결과(dist/client)에는 예전 패밀리 �
   // 남겨 둔 예전 앱 개인정보 처리방침 쪽(/privacy/<id>/)은 라우터 경로 표에 주소 조각("privacy","outbom")으로만 나온다. 그것 하나만 빼고 본다.
   const keptPrivacyRoute = /[`"']privacy[`"'],\s*[`"'](?:outbom|homebom|certbom)[`"']/g;
   for (const name of files) assert.doesNotMatch((await readFile(new URL(name, clientDir), "utf8")).replace(keptPrivacyRoute, ""), forbidden, name);
+});
+
+test("초보 길(/start/)은 앱 틀 안의 한 화면이고, 첫 HTML 은 기다림 자리뿐(기록은 기기에서 읽음) · 검색에는 올린다(⑱-2)", async () => {
+  const response = await render("/start/");
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.match(html, /<title>처음 달리기 · 걷기부터 30분 달리기까지 \| 로봄<\/title>/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/robom\.kr\/start\/"/);
+  const visible = visibleHtml(html);
+  assert.match(visible, /class="sh-side"/);
+  assert.match(visible, /class="ez-wait"/);
+  for (const forbidden of ["결제", "D-day", "실패"]) assert.doesNotMatch(visible.slice(visible.indexOf("<main"), visible.indexOf("</main>")), new RegExp(forbidden), forbidden);
 });

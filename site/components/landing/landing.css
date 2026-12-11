@@ -99,26 +99,26 @@
 .ld-home-done { margin: 0; font-size: var(--fs-body); font-weight: var(--fw-bold); color: var(--c-text); }
 
 /* 초보 입구(⑱-2 · 판 Easy ①): 그림 버튼 3개 + 준비물 한 줄 */
-.ld-start { display: flex; flex-direction: column; gap: var(--sp-3); }
-.ld-start h2 { margin: 0; font-size: var(--fs-subtitle); font-weight: var(--fw-bold); color: var(--c-text); }
-.ld-start-picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
-.ld-start-pick {
+.ld-begin { display: flex; flex-direction: column; gap: var(--sp-3); }
+.ld-begin h2 { margin: 0; font-size: var(--fs-subtitle); font-weight: var(--fw-bold); color: var(--c-text); }
+.ld-begin-picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.ld-begin-pick {
   display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: var(--sp-1);
   min-height: var(--tap); height: 100%; padding: var(--sp-3) var(--sp-2);
   border: 1px solid var(--c-line); border-radius: var(--r-card); background: var(--c-surface);
   box-shadow: var(--elev-1); color: var(--c-text); text-align: center; text-decoration: none;
   transition: transform var(--dur-press) var(--ease), box-shadow var(--dur-press) var(--ease);
 }
-.ld-start-pick:hover { box-shadow: var(--shadow-lift); }
-.ld-start-pick:active { transform: scale(0.98); }
-.ld-start-pick:focus-visible { outline: 3px solid var(--c-accent); outline-offset: 2px; }
-.ld-start-art { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-1); width: 100%; padding: var(--sp-2) 0; border-radius: var(--rad-md); background: var(--c-accent-tint); }
-.ld-start-pick[data-pick="walk"] .ld-start-art { background: var(--t-easy-tint); }
-.ld-start-art .ta-wrap { width: 72px; max-width: 100%; }
-.ld-start-pick b { font-size: var(--fs-body); font-weight: var(--fw-bold); line-height: var(--lh-tight); word-break: keep-all; }
-.ld-start-pick small { font-size: var(--fs-tag); color: var(--c-text-2); word-break: keep-all; }
-.ld-start-free { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-around; gap: var(--sp-2); margin: 0; padding: var(--sp-2) var(--sp-3); list-style: none; border-radius: var(--r-card); background: var(--c-surface); border: 1px solid var(--c-line); }
-.ld-start-free li { display: inline-flex; align-items: center; gap: var(--sp-1); font-size: var(--fs-sub); font-weight: var(--fw-bold); color: var(--c-text); white-space: nowrap; }
-.ld-start-free svg { color: var(--c-accent-strong); flex: none; }
-@media (prefers-reduced-motion: reduce) { .ld-start-pick { transition: none; } .ld-start-pick:active { transform: none; } }
-@media (max-width: 359px) { .ld-start-pick b { font-size: var(--fs-sub); } .ld-start-free { justify-content: flex-start; } }
+.ld-begin-pick:hover { box-shadow: var(--shadow-lift); }
+.ld-begin-pick:active { transform: scale(0.98); }
+.ld-begin-pick:focus-visible { outline: 3px solid var(--c-accent); outline-offset: 2px; }
+.ld-begin-art { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-1); width: 100%; padding: var(--sp-2) 0; border-radius: var(--rad-md); background: var(--c-accent-tint); }
+.ld-begin-pick[data-pick="walk"] .ld-begin-art { background: var(--t-easy-tint); }
+.ld-begin-art .ta-wrap { width: 72px; max-width: 100%; }
+.ld-begin-pick b { font-size: var(--fs-body); font-weight: var(--fw-bold); line-height: var(--lh-tight); word-break: keep-all; }
+.ld-begin-pick small { font-size: var(--fs-tag); color: var(--c-text-2); word-break: keep-all; }
+.ld-begin-free { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-around; gap: var(--sp-2); margin: 0; padding: var(--sp-2) var(--sp-3); list-style: none; border-radius: var(--r-card); background: var(--c-surface); border: 1px solid var(--c-line); }
+.ld-begin-free li { display: inline-flex; align-items: center; gap: var(--sp-1); font-size: var(--fs-sub); font-weight: var(--fw-bold); color: var(--c-text); white-space: nowrap; }
+.ld-begin-free svg { color: var(--c-accent-strong); flex: none; }
+@media (prefers-reduced-motion: reduce) { .ld-begin-pick { transition: none; } .ld-begin-pick:active { transform: none; } }
+@media (max-width: 359px) { .ld-begin-pick b { font-size: var(--fs-sub); } .ld-begin-free { justify-content: flex-start; } }
