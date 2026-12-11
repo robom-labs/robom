@@ -1,0 +1,74 @@
+/* 끌어 놓기 부품(⑱-16 · 18 · 19). 색 · 간격 · 움직임은 styles/tokens.css 값만. */
+
+.drag-list { position: relative; display: flex; flex-direction: column; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; min-height: var(--tap); border-radius: var(--rad-md); outline: 2px solid transparent; outline-offset: 4px; }
+.drag-list[data-axis="x"] { flex-direction: row; }
+/* 다른 목록에서 들어오면 끝에 자리를 내 줘요(비켜 준 줄이 넘치지 않게). */
+.drag-list[data-drop-end]::after { content: ""; flex: none; height: var(--drag-size, 0); }
+.drag-list[data-axis="x"][data-drop-end]::after { width: var(--drag-size, 0); height: auto; }
+
+/* 끄는 동안 받을 수 있는 목록 · 놓는 곳은 테두리가 밝아져요. */
+[data-drop="ok"] { outline: 2px dashed var(--c-line-strong); outline-offset: 4px; }
+[data-drop="over"] { outline: 2px solid var(--c-accent); outline-offset: 4px; background-color: var(--c-accent-tint); }
+[data-drop="no"] { outline: 2px dashed var(--c-text-3); outline-offset: 4px; cursor: not-allowed; }
+
+.drag-row { position: relative; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.drag-list[data-axis="x"] > .drag-row { touch-action: pan-x; }
+.drag-board[data-dragging] .drag-row { transition: transform var(--dur-open) var(--ease); }
+.drag-row[data-state="origin"] { visibility: hidden; }
+.drag-row[data-state="source"] { opacity: .5; }
+.drag-row[data-state="lifted"] { z-index: var(--z-raised); border-radius: var(--rad-md); box-shadow: var(--elev-2); outline: 2px solid var(--c-accent); outline-offset: 2px; }
+.drag-row[data-swipe] { transition: none; opacity: .75; }
+.drag-row[data-pressing] { cursor: grabbing; }
+.drag-empty { display: flex; align-items: center; justify-content: center; min-height: var(--tap); color: var(--c-text-2); font-size: var(--fs-sub); }
+.drag-board[data-dragging] .drag-empty { visibility: hidden; }
+
+/* 놓일 자리: 연한 코랄 칸 + 가운데 코랄 선. */
+.drag-slot { position: absolute; left: 0; right: 0; pointer-events: none; border-radius: var(--rad-md); background: color-mix(in srgb, var(--c-accent-tint) 70%, transparent); }
+.drag-slot::before { content: ""; position: absolute; left: var(--sp-2); right: var(--sp-2); top: 50%; height: 3px; margin-top: -1.5px; border-radius: var(--rad-pill); background: var(--c-accent); }
+.drag-list[data-axis="x"] > .drag-slot { top: 0; bottom: 0; right: auto; }
+.drag-list[data-axis="x"] > .drag-slot::before { left: 50%; right: auto; top: var(--sp-2); bottom: var(--sp-2); width: 3px; height: auto; margin: 0 0 0 -1.5px; }
+
+/* 손가락 · 마우스를 따라오는 떠 있는 줄. */
+.drag-ghost { position: fixed; z-index: calc(var(--z-toast) + 5); margin: 0; list-style: none; pointer-events: none; border-radius: var(--rad-md); box-shadow: var(--elev-2); transform-origin: 50% 50%; scale: 1.02; cursor: grabbing; will-change: transform; transition: none !important; }
+.drag-ghost[data-copy]::after { content: "+"; position: absolute; top: calc(var(--sp-2) * -1); right: calc(var(--sp-2) * -1); display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: var(--rad-pill); background: var(--c-ok); color: var(--c-on-accent); font: var(--fw-heavy) var(--fs-body)/1 var(--ff-text); box-shadow: var(--elev-1); }
+.drag-ghost[data-refused] { opacity: .7; }
+
+/* 손잡이 · ⋯ · × — 누르는 곳 44px. */
+.drag-handle, .drag-more, .drag-remove { display: inline-flex; flex: none; align-items: center; justify-content: center; width: var(--tap); height: var(--tap); padding: 0; border: 0; border-radius: var(--rad-sm); background: transparent; color: var(--c-text-3); cursor: pointer; }
+.drag-handle { cursor: grab; touch-action: none; }
+.drag-handle:hover, .drag-more:hover, .drag-remove:hover { background: var(--c-sunken); color: var(--c-text); }
+.drag-handle:focus-visible, .drag-more:focus-visible, .drag-remove:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 1px; color: var(--c-text); }
+.drag-handle[aria-pressed="true"] { background: var(--c-accent-tint); color: var(--c-accent-ink); }
+/* 터치 기기는 옆으로 밀기 · ⋯ 빼기, ×는 마우스 기기만. 손잡이는 폰에서 길게 누르기 표시로 남겨요. */
+@media (hover: none), (pointer: coarse) {
+  .drag-remove { display: none; }
+  .drag-handle { touch-action: pan-y; cursor: default; }
+}
+
+/* ⋯ 메뉴: PC 는 단추 옆에 뜨는 칸, 폰은 하단바 위 시트. 767 = 하단바가 나오는 폭(styles/shell.css). */
+.drag-menu { position: fixed; z-index: var(--z-sheet); top: var(--menu-top, auto); bottom: var(--menu-bottom, auto); right: var(--menu-right, var(--sp-4)); display: flex; flex-direction: column; min-width: 184px; padding: var(--sp-2); border: 1px solid var(--c-line); border-radius: var(--rad-md); background: var(--c-surface); box-shadow: var(--elev-2); }
+.drag-menu-item { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); min-height: var(--tap); padding: 0 var(--sp-3); border: 0; border-radius: var(--rad-sm); background: transparent; color: var(--c-text); font: var(--fw-bold) var(--fs-body)/var(--lh-tight) var(--ff-text); text-align: left; cursor: pointer; }
+.drag-menu-item[data-kind="back"] { justify-content: flex-start; color: var(--c-text-2); }
+.drag-menu-item[data-kind="remove"] { color: var(--c-bad); }
+.drag-menu-item:hover:not(:disabled), .drag-menu-item:focus-visible { background: var(--c-sunken); outline: none; }
+.drag-menu-item:disabled { color: var(--c-text-3); cursor: default; }
+@media (max-width: 767px) {
+  .drag-menu { top: auto; left: var(--sp-2); right: var(--sp-2); bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom, 0px) + var(--sp-2)); min-width: 0; }
+}
+
+/* 놓은 뒤 5초 되돌리기: 화면 아래 가운데, 폰은 하단바 위. 작은 알약이라 내용을 가리지 않아요. */
+.drag-undo { position: fixed; left: 50%; bottom: var(--sp-6); z-index: var(--z-toast); display: flex; align-items: center; gap: var(--sp-2); max-width: calc(100vw - var(--sp-6)); padding: var(--sp-1) var(--sp-1) var(--sp-1) var(--sp-4); border-radius: var(--rad-pill); background: var(--c-inverse); color: var(--c-on-inverse); box-shadow: var(--elev-2); transform: translateX(-50%); animation: drag-undo-in var(--dur-open) var(--ease); }
+.drag-undo-text { font: var(--fw-bold) var(--fs-sub)/1 var(--ff-text); white-space: nowrap; }
+.drag-undo-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-1); min-height: var(--tap); padding: 0 var(--sp-4); border: 0; border-radius: var(--rad-pill); background: transparent; color: var(--c-on-inverse); font: var(--fw-bold) var(--fs-sub)/1 var(--ff-text); white-space: nowrap; cursor: pointer; }
+.drag-undo-btn:hover, .drag-undo-btn:focus-visible { background: color-mix(in srgb, var(--c-on-inverse) 14%, transparent); outline: none; }
+@keyframes drag-undo-in { from { opacity: 0; transform: translate(-50%, 8px); } }
+@media (max-width: 767px) {
+  .drag-undo { bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom, 0px) + var(--sp-2)); }
+}
+
+/* 움직임 줄이기: 떠오름 · 비켜 주기 · 나타남 모두 움직임 없이(자리 표시는 그대로). */
+@media (prefers-reduced-motion: reduce) {
+  .drag-board[data-dragging] .drag-row, .drag-row[data-swipe] { transition: none !important; }
+  .drag-ghost { scale: 1; will-change: auto; }
+  .drag-undo { animation: none; }
+}

@@ -386,7 +386,8 @@ test("프로그램: 주마다 늘리는 양 10% 안쪽(엔진이 지킴) · 모�
     for (const perWeek of [2, 3]) {
       const weeks = F.programWeeks(program, perWeek);
       assert.equal(weeks.length, program.weeks.length);
-      const totals = weeks.map((week) => week.reduce((sum, spec) => sum + spec.min, 0));
+      // 완주 날(goalKm) 회차 하나만 10% 셈에서 빠져요(⑱-2).
+      const totals = weeks.map((week) => week.filter((spec) => spec.goalKm == null).reduce((sum, spec) => sum + spec.min, 0));
       for (let i = 1; i < totals.length; i += 1) assert.ok(totals[i] <= totals[i - 1] * 1.1 + 1e-9, `${program.id} ×${perWeek} ${i + 1}주 ${totals[i - 1]} → ${totals[i]}`);
       weeks.forEach((week, w) => week.forEach((spec, index) => {
         const workout = F.programWorkout(program, perWeek, w + 1, index);

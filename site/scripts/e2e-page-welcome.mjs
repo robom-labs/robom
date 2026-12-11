@@ -332,8 +332,7 @@ try {
       if (holding && route.request().frame().url() === `${baseUrl}/`) await page.waitForURL(/\/today\/$/, { timeout: 10_000 }).catch(() => {});
       await route.fallback().catch(() => {});
     };
-    // 붙잡는 것은 쪽 코드 조각(.js)만: 스타일(.css)까지 붙잡으면 웹킷에서 그 뒤의 넘김 스크립트(SignedInRedirect, #151 부터 몸 안)가
-    // 스타일을 기다리느라 돌지 못해 서로 기다린다(12/11 #139 CI).
+    // 붙잡는 것은 쪽 코드 조각(.js)만. 넘김 스크립트는 머리 맨 앞(SIGNED_IN_HOME_SCRIPT)이라 무엇도 기다리지 않는다.
     await page.route(`${baseUrl}/assets/**/*.js`, holdLeaving);
     await page.goto(`${baseUrl}/`).catch(() => {});
     await page.waitForURL(/\/today\/$/);
