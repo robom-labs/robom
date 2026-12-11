@@ -97,7 +97,8 @@ const courseHref = (place: { id: string; sido: string }) => {
   return slug ? `/places/${slug}/${place.id}/` : null;
 };
 
-export function MeetBoard() {
+/** view: 정모(/meet/) · 피드(/meet/feed/) — v2 틀 1차 진짜 주소. 위 탭은 두 주소를 잇는 링크. */
+export function MeetBoard({ view = "meet" }: { view?: "meet" | "feed" }) {
   const units = useUnits();
   const live = useLiveMeet();
   const clock = usePreviewClock();
@@ -107,7 +108,7 @@ export function MeetBoard() {
   const HOME: MeetHome = useMeetHome(src.home);
   const { local: LOCAL_MEETS, near: NEAR_MEETS, nation: NATION_MEETS } = splitByHome([...src.local, ...src.near, ...src.nation], HOME);
   const homeDefault = LOCAL_MEETS.some((meet) => meet.id === src.defaultId) ? src.defaultId : LOCAL_MEETS[0]?.id ?? NEAR_MEETS[0]?.id ?? NATION_MEETS[0]?.id ?? null;
-  const [tab, setTab] = useState<"meet" | "feed">("meet");
+  const tab = view;
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("전체");
   const [sido, setSido] = useState<string>("전체");
   const [picked, setSelectedId] = useState<string | null>(null);
@@ -250,8 +251,8 @@ export function MeetBoard() {
       {live && <TempAppeal db={live.db} line={tempAppeal?.ledgerId ? { ledgerId: tempAppeal.ledgerId, label: tempAppeal.label, date: tempAppeal.date, applied: tempAppeal.applied } : null} onClose={() => setTempAppeal(null)} onDone={live.refresh} />}
       {state === "teen" ? <AgeLock>{live && <LiveBirthday live={live} />}</AgeLock> : <>
       <nav className="mt-tabs" aria-label="모임 보기">
-        <button type="button" aria-current={tab === "meet" ? "page" : undefined} onClick={() => setTab("meet")}>정모 <small>{allLocal.length}</small></button>
-        <button type="button" aria-current={tab === "feed" ? "page" : undefined} onClick={() => setTab("feed")}>피드</button>
+        <A href="/meet/" aria-current={tab === "meet" ? "page" : undefined}>정모 <small>{allLocal.length}</small></A>
+        <A href="/meet/feed/" aria-current={tab === "feed" ? "page" : undefined}>피드</A>
       </nav>
 
       <div className="mt-layout">

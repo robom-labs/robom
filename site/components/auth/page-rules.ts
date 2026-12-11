@@ -10,9 +10,12 @@ export const PAGE_RULES: Partial<Record<NavKey, PageRule>> = {
   today: { guest: "open", member: "mine" },
   plan: { guest: "open", member: "mine", hold: true },
   train: { guest: "open", member: "same" },
+  gym: { guest: "open", member: "same" },
+  diet: { guest: "open", member: "same" },
   tools: { guest: "open", member: "same" },
   dict: { guest: "open", member: "same" },
   meet: { guest: "open", member: "mine", hold: true, live: true },
+  feed: { guest: "open", member: "mine", hold: true, live: true },
   chat: { guest: "open", member: "mine", hold: true, live: true },
   log: { guest: "login", member: "mine", hold: true },
   me: { guest: "login", member: "same", hold: true }, // 9번: 내 정보 회원 화면은 components/me/MeView 가 useRunner 로 그린다

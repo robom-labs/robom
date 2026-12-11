@@ -13,7 +13,7 @@ const browserType = process.env.BROWSER === "webkit" ? webkit : chromium;
 const port = Number(process.env.E2E_LOC_PORT ?? 4197);
 const externalBase = process.env.BASE_URL;
 const baseUrl = (externalBase || `http://127.0.0.1:${port}`).replace(/\/$/, "");
-const ROUTES = ["/", "/today/", "/places/", "/races/", "/meet/", "/welcome/profile/", "/settings/", "/plan/", "/login/", "/train/", "/tools/", "/no-such-page/"];
+const ROUTES = ["/", "/today/", "/places/", "/races/", "/meet/", "/welcome/profile/", "/settings/", "/plan/", "/login/", "/train/run/", "/tools/", "/no-such-page/"];
 const MEMBER = { signedIn: true, nickname: "새벽러너", regionLabel: "서울 마포구", state: { termsOk: true, profileOk: true, quizOk: true, planOk: true, appSeen: true } };
 const GURO = { latitude: 37.4954, longitude: 126.8874 };
 

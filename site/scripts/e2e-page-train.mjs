@@ -32,7 +32,14 @@ async function open(page, path) {
   await page.waitForFunction(() => { const button = document.querySelector(".tr-card-pick"); return Boolean(button) && Object.keys(button).some((key) => key.startsWith("__react")); });
   return response;
 }
-const tab = (page, name) => page.locator(`.tr-tabs .ui-seg button:has-text("${name}")`).click();
+// v2 틀 1차: 탭마다 진짜 주소(/train/run|gym|diet/). 탭 = 링크 → 새 쪽이 다 그려질 때까지 기다린다.
+const TAB_PATH = { 러닝: "/train/run/", 근력: "/train/gym/", 식단: "/train/diet/" };
+async function tab(page, name) {
+  await page.locator(`.tr-tabs a:has-text("${name}")`).click();
+  await page.waitForURL(`**${TAB_PATH[name]}`, { waitUntil: "load" });
+  await page.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')].every((link) => link.sheet));
+  await page.waitForFunction(() => { const link = document.querySelector('.tr-tabs a[aria-current="page"]'); return Boolean(link) && Object.keys(link).some((key) => key.startsWith("__react")); });
+}
 const shownCount = async (page) => Number(await page.locator(".tr-count .num").innerText());
 const watchErrors = (page) => {
   const errors = [];
@@ -57,7 +64,7 @@ try {
     await stubKmaWeather(context); // 윗줄 날씨 칩: 기상청 예보 파일(합친 뒤 404 콘솔 오류 막기)
     const page = await context.newPage();
     const errors = watchErrors(page);
-    await open(page, "/train/");
+    await open(page, "/train/run/");
     assert.equal(await noOverflow(page), true, `${width}: 가로 스크롤`);
     assert.equal(await page.locator(".tr-card").count(), 40, `${width}: 카드 40`);
     // 카드 그림은 모두 높이 44px(같은 바닥선).
@@ -137,16 +144,21 @@ try {
     assert.equal(await page.locator("dialog.tr-sheet[open]").count(), 0, `${width}: 닫기 단추`);
     // 찾기 주소(#id)로 들어오면 그 훈련이 열린다.
     await page.goto("about:blank");
-    await open(page, "/train/#yasso-800");
+    await open(page, "/train/run/#yasso-800");
     await sheet.waitFor();
     assert.equal(await sheet.locator("h2").innerText(), "야소 800", `${width}: #id 로 열기`);
     await page.keyboard.press("Escape");
     if (width === 1440) {
-      await open(page, "/train/");
+      // 옛 주소: /train/#gym → /train/gym/ · /train/#yasso-800 → /train/run/#yasso-800(정적 배포라 쪽 안 한 줄이 넘긴다).
+      await page.goto(`${baseUrl}/train/#gym`, { waitUntil: "commit" });
+      await page.waitForURL("**/train/gym/", { waitUntil: "load" });
+      await page.goto(`${baseUrl}/train/#yasso-800`, { waitUntil: "commit" });
+      await page.waitForURL("**/train/run/#yasso-800", { waitUntil: "load" });
+      await open(page, "/train/run/");
       await axe(page, "훈련 1440");
       await page.screenshot({ path: resolve(outputDir, `train-run-${width}.png`), fullPage: true });
       // ── 헬스: 몸 지도 → 확대 → 전신, 동작 자세히 틀, 프로그램 주차 ──
-      await tab(page, "헬스");
+      await tab(page, "근력");
       await page.waitForSelector(".tr-stage .tr-full");
       await page.waitForFunction(() => { const img = document.querySelector(".tr-stage .tr-full"); return img.complete && img.naturalWidth > 0; });
       assert.ok(await page.locator(".tr-dot").count() >= 5, "몸 지도 점");
@@ -169,8 +181,8 @@ try {
       assert.equal(await page.locator(".tr-wk button").count(), 4, "4주 프로그램");
       await page.locator('.tr-wk button:has-text("3주")').click();
       assert.match(await page.locator(".tr-ab").innerText(), /3주 · A/);
-      assert.deepEqual(await visiblePrimary(page), ["휴대폰으로 따라 하기"], "헬스: 코랄 1개");
-      await axe(page, "헬스 1440");
+      assert.deepEqual(await visiblePrimary(page), ["휴대폰으로 따라 하기"], "근력: 코랄 1개");
+      await axe(page, "근력 1440");
       await page.screenshot({ path: resolve(outputDir, `train-gym-${width}.png`), fullPage: true });
       // ── 식단: 일~토 칸, 달리기 시각을 바꾸면 시간표가 다시 계산된다 ──
       await tab(page, "식단");
@@ -200,7 +212,7 @@ try {
     await stubKmaWeather(context); // 윗줄 날씨 칩: 기상청 예보 파일(합친 뒤 404 콘솔 오류 막기)
     const page = await context.newPage();
     const errors = watchErrors(page);
-    await open(page, "/train/");
+    await open(page, "/train/run/");
     assert.equal(await noOverflow(page), true, `${width}: 가로 스크롤`);
     assert.equal(await page.locator(".tr-panel").count(), 0, `${width}: 오른쪽 칸 없음`);
     assert.deepEqual(await visiblePrimary(page), [], `${width}: 코랄은 시트에만`);
@@ -234,9 +246,9 @@ try {
     if (width === 390 || width === 834) {
       await axe(page, `훈련 ${width}`);
       await page.screenshot({ path: resolve(outputDir, `train-run-${width}.png`), fullPage: true });
-      await tab(page, "헬스");
-      assert.equal(await noOverflow(page), true, `${width}: 헬스 가로 스크롤`);
-      await axe(page, `헬스 ${width}`);
+      await tab(page, "근력");
+      assert.equal(await noOverflow(page), true, `${width}: 근력 가로 스크롤`);
+      await axe(page, `근력 ${width}`);
       await page.screenshot({ path: resolve(outputDir, `train-gym-${width}.png`), fullPage: true });
       await tab(page, "식단");
       assert.equal(await noOverflow(page), true, `${width}: 식단 가로 스크롤`);

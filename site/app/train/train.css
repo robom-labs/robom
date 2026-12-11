@@ -21,7 +21,7 @@
 
 /* ── 탭 ── */
 .tr-tabs { margin-bottom: 18px; }
-.tr-tabs .ui-seg button { min-height: 44px; padding: 0 22px; font-size: 16px; }
+.tr-tabs .ui-seg a { min-height: 44px; padding: 0 22px; font-size: 16px; }
 
 /* ── 칩·별 ── */
 .tr-chips { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 24px; }
@@ -364,7 +364,7 @@
 /* ── 휴대폰 (<768): 한 줄 ── */
 @media (max-width: 767px) {
   .tr-tabs .ui-seg { width: 100%; }
-  .tr-tabs .ui-seg button { flex: 1; justify-content: center; padding: 0 8px; }
+  .tr-tabs .ui-seg a { flex: 1; justify-content: center; padding: 0 8px; }
   .tr-filters { padding: 6px 14px; }
   .tr-fhead { flex-wrap: wrap; }
   .tr-fhead .tr-q { order: 2; width: 100%; margin: 0 0 8px; }
