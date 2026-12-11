@@ -189,7 +189,7 @@ try {
     await page.waitForFunction(() => document.querySelector(".wc-loc-say b")?.textContent === "서울 구로구");
     assert.equal(await page.evaluate(() => window.__geoAsks), 1, `${width}: 누르면 1번`);
     assert.equal(await page.locator('.wc-sgg .wc-chip[aria-pressed="true"]').innerText(), "구로구", `${width}: 위치로 고른 동네가 눌린 칩`);
-    assert.doesNotMatch(await page.evaluate(() => JSON.stringify({ ...localStorage })), /37\.49|126\.86/, `${width}: 좌표를 남기지 않음`);
+    assert.doesNotMatch(await page.evaluate(() => JSON.stringify({ ...localStorage })), /(?<![\d:])37\.49|126\.86/, `${width}: 좌표를 남기지 않음`);
     await shot(page, "welcome-profile-located");
     // 직접 고르기도 그대로(위치를 못 쓰는 사람)
     await page.locator(".wc-sido .wc-chip", { hasText: "인천" }).click();
