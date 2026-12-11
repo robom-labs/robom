@@ -170,7 +170,9 @@ try {
       assert.equal(await noOverflow(page), true, `${width}: 톡방 목록 가로 스크롤`);
       assert.match(await page.locator(".mt-where").innerText(), /서울 마포구\s*기준/, `${width}: 맨 위 내 위치 줄`);
       assert.deepEqual(await visiblePrimaries(page), ["방 만들기"], `${width}: 산호 주 버튼은 방 만들기 하나`);
-      assert.match(await page.locator(".mc-head").innerText(), /안 읽은 톡 16 · 톡방 참여 2\/3 · 운영 0\/1/);
+      // v2 8 1차(3-1 C): 머리 설명 줄 지움 — 안 읽은 수는 "내 톡방" 탭 배지.
+      assert.equal(await page.locator(".mc-head .ui-head-meta").count(), 0, `${width}: 톡방 머리 설명 줄 없음`);
+      assert.equal(await page.locator('.mc-tabs .mt-badge[aria-label="안 읽은 톡 16"]').count(), 1, `${width}: 내 톡방 탭 안 읽은 톡 16`);
       assert.equal(await page.locator(".mc-mine .mc-chatrow").count(), 2, `${width}: 내 톡방 2개`);
       assert.equal(await page.locator(".mc-info, .mc-chat").count(), 0, `${width}: 목록에는 대화 칸 없음`);
       assert.equal((await page.locator(".mc-chatrow", { hasText: "마포 한강 러너" }).locator(".mc-unread").innerText()).trim(), "12");
@@ -193,7 +195,11 @@ try {
       assert.match(await near.locator(".mc-sec-head").innerText(), /서울 마포구 기준 · 가까운 순/);
       assert.equal(await near.locator(".mc-orow").first().locator(".mc-orow-name").innerText().then((t) => t.startsWith("로봄 마포 러너")), true, `${width}: 내 동네 방이 맨 위`);
       const sido = (await page.locator('.mc-sido .mt-fchip').allInnerTexts()).map((text) => text.replace(/\s*\d+$/, "").trim());
-      assert.deepEqual(sido, ["서울", ...ADMIN_ORDER], `${width}: 시·도 행정 순서`);
+      // v2 8 1차(3-1 B-5): 0개 시·도는 접음(고른 칩만 남김) · 남은 칩은 행정 순서.
+      const order = ["서울", ...ADMIN_ORDER];
+      assert.ok(sido.length >= 2 && sido.every((name, index) => order.includes(name) && (index === 0 || order.indexOf(sido[index - 1]) < order.indexOf(name))), `${width}: 시·도 행정 순서 ${sido}`);
+      const zeroChips = await page.locator('.mc-sido .mt-fchip[data-zero]:not([aria-pressed="true"])').count();
+      assert.equal(zeroChips, 0, `${width}: 0개 시·도 접힘`);
       await page.locator("#mc-find").fill("광안리");
       assert.equal(await page.locator(".mc-orow", { hasText: "광안리 새벽 러너" }).count(), 1, `${width}: 검색`);
       await page.locator("#mc-find").fill("");
@@ -202,7 +208,9 @@ try {
       await page.locator('.ui-head-actions button:has-text("방 만들기")').click();
       const crew = page.locator("dialog.ui-modal[open]");
       assert.equal(await crew.locator(".mc-conds").count(), 0, `${width}: 크루방 만들기 조건 꺼짐`);
-      assert.match(await crew.locator(".mc-crew-rules").innerText(), /만 19세 이상[\s\S]*3명이면 열림[\s\S]*1:1 대화 없음/);
+      // 방이 열리는 인원은 서버 스위치 값(못 읽음 = 옛 3명). "1:1 대화 없음 · 3명 이상 방만" 줄은 지움(3-1 C).
+      assert.match(await crew.locator(".mc-crew-rules").innerText(), /만 19세 이상[\s\S]*3명이면 열림/);
+      assert.doesNotMatch(await crew.locator(".mc-crew-rules").innerText(), /1:1/);
       await crew.locator("input").fill("망원 토요 새벽런");
       if (!phone) {
         const [popup] = await Promise.all([page.waitForEvent("popup"), crew.locator(".ui-btn--primary").click()]);
