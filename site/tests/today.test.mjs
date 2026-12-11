@@ -85,6 +85,9 @@ test("오늘 화면: 예시 러너 파일을 직접 부르지 않고(useRunner),
   assert.match(screen, /useUnits\(\)/);
   assert.doesNotMatch(screen, /AppLink|OverlayButton|NoticeButton|오늘 몸 어때요|내일로 옮기기|알림 받기/, "앱·알림·몸 상태 같은 안 되는 버튼 없음");
   assert.doesNotMatch(screen, /findMyRegion|getCurrentPosition|startLocating/, "쪽이 위치를 묻지 않음");
+  assert.doesNotMatch(screen, /RainLegend|td-wxleg|위 막대 =|막대를 누르면|새 앱에서 내 기록으로/, "그림 아래 범례·쓰는 법 글 없음(v2 ④-1)");
+  const sky = await readFile(new URL("../components/sky/Sky.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(sky, /RainLegend|물방울이 있는 때만/, "하늘 띠 범례 글 없음");
   const lint = await readFile(new URL("../eslint.config.mjs", import.meta.url), "utf8");
   assert.doesNotMatch(lint, /"app\/today\/TodayScreen\.tsx"/, "예외 목록에서 빠짐");
 });
