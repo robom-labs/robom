@@ -28,7 +28,8 @@ test("[더보기]: 메뉴 안 버튼 · 접근성 이름 · aria-expanded · ari
   assert.match(fold, /matchMedia\("\(pointer: coarse\)"\)/);
   assert.match(fold, /new ResizeObserver/);
   const logic = await src("components/shell/side-fold.ts");
-  assert.match(logic, /if \(!coarse \|\| !wide \|\| !over\(\)\) return/, "마우스·아이콘 줄·넉넉하면 접지 않음");
+  assert.match(logic, /if \(!coarse \|\| !wide \|\| scroll\.scrollHeight - room <= scroll\.clientHeight\) \{\n {4}button\.hidden = true;/, "마우스·아이콘 줄·넉넉하면 접지 않음");
+  assert.doesNotMatch(logic.slice(0, logic.indexOf("const room")), /button\.hidden = true/, "다시 잴 때 버튼을 숨겼다 보이지 않음(초점 지킴)");
   assert.match(logic, /const opened = open \?\? items\.slice\(items\.length - folded\)\.some\(\(el\) => el\.hasAttribute\("aria-current"\)\)/, "지금 쪽이 접힌 줄이면 펼침");
   const css = await src("styles/shell.css");
   assert.match(css, /\.sh-fold\[hidden\], \.sh-scroll \[data-fold\] \{ display: none; \}/);

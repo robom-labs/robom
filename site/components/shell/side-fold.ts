@@ -13,13 +13,18 @@ export function foldSide(side: HTMLElement, button: HTMLElement, coarse: boolean
   const unfold = () => { for (const el of [...items, ...groups]) el.removeAttribute("data-fold"); };
   unfold();
   side.removeAttribute("data-open");
-  button.hidden = true;
+  // 버튼은 재는 동안 숨기지 않는다: 펼치기·접기를 누른 직후 다시 잴 때 숨겼다 보이면 버튼이 초점을 잃어
+  // 키보드로 다시 누를 수 없다(크롬). 버튼 없이 들어가는지는 버튼 자리만큼 빼고 본다.
+  const room = button.hidden ? 0 : button.offsetHeight + parseFloat(getComputedStyle(button).marginTop || "0");
   // 아이콘 줄(좁은 메뉴)에서는 묶음 안 줄(.sh-full)이 숨는다 — 그때는 접지 않는다.
   const full = scroll.querySelector<HTMLElement>(".sh-full");
   const wide = !full || getComputedStyle(full).display !== "none";
   const over = () => scroll.scrollHeight > scroll.clientHeight;
-  if (!coarse || !wide || !over()) return { folded: 0, opened: false };
-  button.hidden = false;
+  if (!coarse || !wide || scroll.scrollHeight - room <= scroll.clientHeight) {
+    button.hidden = true;
+    return { folded: 0, opened: false };
+  }
+  if (button.hidden) button.hidden = false;
   let folded = 0;
   while (over() && folded < items.length - 1) {
     folded += 1;

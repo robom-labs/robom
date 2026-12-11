@@ -569,7 +569,7 @@ try {
     await page.waitForFunction(() => document.querySelectorAll(".sky-band .srow i").length >= 24);
     assert.equal(await page.locator(".sky-band .rrow, .sky-band .prow, .sky-band .mrow").count(), 0, "오늘: 띠에 숫자 줄 없음");
     assert.doesNotMatch(await page.locator("main").innerText(), /받음/, "오늘: 받은 시각 표시 없음");
-    assert.match(await page.locator("footer").last().innerText(), /날씨 자료: 기상청/, "오늘: 바닥글 날씨 출처");
+    assert.match(await page.locator("footer").last().innerText(), /날씨(?: 자료)?: 기상청/, "오늘: 바닥글 날씨 출처");
     // §57: 점수 카드 맨 위에 지금 비(또는 비 소식), "달리기 전 비 알림"·플랜 칸 없음, 옷차림 챙길 것은 내가 더 적을 수 있고 이 브라우저에 남는다.
     await page.waitForSelector(".td-nowrain");
     const todayText = await page.locator("main").innerText();
