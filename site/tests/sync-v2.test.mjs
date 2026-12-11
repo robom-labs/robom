@@ -244,3 +244,48 @@ test("[오늘은 쉬기]: 날짜 경계 · 받은 줄 → activeStreak 에 넣�
   const day = (date, rest, rev) => ({ date, rest, rev, updatedAt: 0, serverAt: "", canRevert: false });
   assert.deepEqual(s.restDates([day("2026-12-10", true, 1), day("2026-12-09", true, 1), day("2026-12-10", false, 2), day("2026-12-08", true, 3), day("2026-12-08", false, 1)]), ["2026-12-08", "2026-12-09"]);
 });
+
+test("store.ts 모양 창구: pullDays 는 지운 줄을 gone 으로 · pushDays 는 지운 것 먼저 31개씩 · 서버가 이긴 것만", async () => {
+  const srv = (extra) => ({ id: "L1", date: TODAY, slot: "am", seq: 0, name: null, blocks: [blk("b1", "run", 30)], schema_version: 1, client_ms: 5, rev: 2, updated_at: "2026-12-11T01:00:00Z", deleted: false, can_revert: false, ...extra });
+  const pulled = fakeDb({ [LIVE_RPC.syncPull]: { data: { now: "n", next_since: "2026-12-11T02:00:00Z", full: false, lines: [srv({ name: "아침" }), srv({ id: "L2", deleted: true, blocks: [], client_ms: 9 })] }, error: null } });
+  const p = await s.pullDays(pulled, "2026-12-11T00:00:00Z");
+  assert.equal(p.ok, true);
+  assert.deepEqual(p.data.lines, [{ id: "L1", date: TODAY, slot: "am", blocks: [blk("b1", "run", 30)], name: "아침", updatedAt: 5 }]);
+  assert.deepEqual(p.data.gone, [{ id: "L2", at: 9 }]);
+  assert.equal(p.data.nextSince, "2026-12-11T02:00:00Z");
+  assert.deepEqual(pulled.calls[0].args, { p_since: "2026-12-11T00:00:00Z" });
+  const noName = await s.pullDays(fakeDb({ [LIVE_RPC.syncPull]: { data: { lines: [srv({})] }, error: null } }));
+  assert.equal("name" in noName.data.lines[0], false, "이름 없는 줄엔 name 칸 없음(BlockLine 과 같게)");
+  const failed = await s.pullDays(fakeDb({ [LIVE_RPC.syncPull]: { data: null, error: { code: "42501", message: "AUTH_REQUIRED" } } }));
+  assert.equal(failed.ok, false);
+
+  // 보내기: 걸리면 서버를 부르지 않음.
+  const quiet = fakeDb();
+  assert.equal((await s.pushDays(quiet, { gone: [{ id: "bad id", at: 1 }] }, TODAY)).ok, false);
+  assert.equal((await s.pushDays(quiet, { lines: [line({ date: "2020-01-01" })] }, TODAY)).error.code, "SYNC_DATE_RANGE");
+  assert.equal(quiet.calls.length, 0);
+  const none = await s.pushDays(quiet, {}, TODAY);
+  assert.deepEqual(none, { ok: true, data: { lines: [], gone: [], sent: 0 } });
+  assert.equal(quiet.calls.length, 0, "보낼 것 없으면 부르지 않음");
+
+  // 40줄 + 지운 것 2 → 31 · 11 두 번, 지운 것이 맨 앞. 서버가 이긴 줄 하나 · 지운 표시가 이긴 것 하나.
+  const lines = Array.from({ length: 40 }, (_, i) => line({ id: `N${i}`, updatedAt: 100 + i }));
+  const db = fakeDb({ [LIVE_RPC.syncPutLines]: ({ p_lines }) => ({ data: { results: p_lines.map((e) =>
+    e.id === "N3" ? { id: "N3", applied: false, line: srv({ id: "N3", client_ms: 999, name: "서버" }) }
+      : e.id === "N39" ? { id: "N39", applied: false, line: srv({ id: "N39", deleted: true, blocks: [], client_ms: 888 }) }
+      : { id: e.id, applied: true, rev: 1, updated_at: "x" }) }, error: null }) });
+  const r = await s.pushDays(db, { lines, gone: [{ id: "G1", at: 50.4 }, { id: "G2", at: 60 }] }, TODAY);
+  assert.equal(r.ok, true);
+  assert.deepEqual(db.calls.map((c) => c.args.p_lines.length), [31, 11]);
+  assert.deepEqual(db.calls[0].args.p_lines.slice(0, 3), [{ id: "G1", deleted: true, client_ms: 50 }, { id: "G2", deleted: true, client_ms: 60 }, s.linePayload(lines[0])]);
+  assert.equal(r.data.sent, 42);
+  assert.deepEqual(r.data.lines.map((l) => [l.id, l.updatedAt, l.name]), [["N3", 999, "서버"]]);
+  assert.deepEqual(r.data.gone, [{ id: "N39", at: 888 }]);
+
+  // 둘째 묶음에서 거절되면 그 오류.
+  let n = 0;
+  const half = fakeDb({ [LIVE_RPC.syncPutLines]: () => (++n === 2 ? { data: null, error: { code: "P0001", message: "SYNC_DAY_FULL", hint: "하루 줄 수 한도" } } : { data: { results: [] }, error: null }) });
+  const r2 = await s.pushDays(half, { lines }, TODAY);
+  assert.equal(r2.ok, false);
+  assert.equal(half.calls.length, 2);
+});

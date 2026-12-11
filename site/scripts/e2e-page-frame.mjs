@@ -339,6 +339,51 @@ for (const answer of ["granted", "denied"]) {
   console.log(`${name}: 손가락 PC 메뉴 줄 44 · 넘침 0 · 겹침 0 · 더보기 · 글자 맞춤 1440×900 coarse`);
 }
 
+// ── ⓘ 위치 안내(동네 고르기 창 제목 옆): 열린 채로도 [현재 위치로 찾기]를 덮지 않고, 누르면 그 버튼이 눌린다.
+//    닫기 = ⓘ 다시 · 바깥 누르기 · Esc(창은 그대로). 폰 390 · 태블릿 820 · PC 1440.
+for (const [width, height] of [[390, 844], [820, 1180], [1440, 900]]) {
+  const context = await newContext({ viewport: { width, height } });
+  await context.addInitScript(() => {
+    window.__infoAsks = 0;
+    const geo = { getCurrentPosition() { window.__infoAsks += 1; }, watchPosition() { return 0; }, clearWatch() {} };
+    Object.defineProperty(navigator, "geolocation", { configurable: true, get: () => geo });
+  });
+  const page = await context.newPage();
+  page.on("pageerror", (error) => errors.push(`${name} ${error.message}`));
+  await page.goto(`${baseUrl}/today/`, { waitUntil: "load" });
+  await ready(page);
+  const at = `${name} ${width}: ⓘ`;
+  const openSheet = async () => {
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent("robom:overlay", { detail: "region" })));
+    await page.locator("dialog[open] .rg-find").waitFor();
+  };
+  await openSheet();
+  const note = page.locator("dialog[open] .rg-info-pop");
+  const info = page.locator("dialog[open] .rg-info-btn");
+  await info.click();
+  await note.waitFor();
+  const [noteBox, findBox] = [await note.boundingBox(), await page.locator("dialog[open] .rg-find").boundingBox()];
+  const covered = noteBox && findBox && noteBox.x < findBox.x + findBox.width && findBox.x < noteBox.x + noteBox.width && noteBox.y < findBox.y + findBox.height && findBox.y < noteBox.y + noteBox.height;
+  assert.equal(covered, false, `${at} 안내가 [현재 위치로 찾기]를 덮지 않음(${JSON.stringify([noteBox, findBox])})`);
+  // Esc = 안내만 닫힘, 창은 그대로.
+  await page.keyboard.press("Escape");
+  assert.equal(await note.count(), 0, `${at} Esc 로 닫힘`);
+  assert.equal(await page.locator("dialog[open] .rg-find").count(), 1, `${at} Esc 에 창은 그대로`);
+  // 바깥(창 안 다른 곳 — 창 제목) 누르기 = 닫힘. (탭 줄 모서리(2,2)는 둥근 모서리 밖이라 브라우저가 부모를 누른다 — 진짜 칸을 누른다.)
+  await info.click();
+  await note.waitFor();
+  await page.locator("dialog[open] .ui-modal-head h2").click();
+  assert.equal(await note.count(), 0, `${at} 바깥 누르면 닫힘`);
+  // 안내를 연 채로 [현재 위치로 찾기] → 버튼이 눌리고(위치 한 번 묻기) 안내는 닫힘.
+  await info.click();
+  await note.waitFor();
+  await page.locator("dialog[open] .rg-find").click();
+  await page.waitForFunction(() => window.__infoAsks === 1, null, { timeout: 5_000 });
+  assert.equal(await note.count(), 0, `${at} 찾기를 누르면 안내는 닫힘`);
+  await context.close();
+}
+console.log(`${name}: ⓘ 안내 390 · 820 · 1440 — 찾기 버튼 안 덮음 · Esc · 바깥 · 연 채로 찾기 누름`);
+
 await browser.close();
 await server?.close?.();
 // 쪽 오류는 이 시험의 판정이 아니다(지도·날씨 바깥 자료 등) — 틀 훅에서 난 것인지 보려고 찍기만 한다.

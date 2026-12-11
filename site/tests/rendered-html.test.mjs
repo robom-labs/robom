@@ -427,7 +427,8 @@ test("앱 틀(v2 틀 1차 · 판 Frames): PC 5묶음 13줄 · 아이패드 8칸(
 test("옛 주소 /train/ 은 진짜 주소로 넘긴다(#gym·#diet·#훈련 포함) · 새 주소는 검색에 올리지 않는다(v2 틀 1차)", async () => {
   assert.deepEqual(movedFrameRoutes, ["/train/"]);
   const html = await (await render("/train/")).text();
-  assert.match(html, /location\.replace\(h==="gym"\?"\/train\/gym\/":h==="diet"\?"\/train\/diet\/":"\/train\/run\/"/);
+  assert.match(html, /location\.replace\(h==="gym"\?"\/train\/gym\/"\+q:h==="diet"\?"\/train\/diet\/"\+q:"\/train\/run\/"\+q\+/);
+  assert.match(html, /q=location\.search/, "?run= 같은 물음 줄은 그대로 넘긴다(#190 차례대로 진행)");
   assert.equal(metadataOf(html).canonical, "https://robom.kr/train/run/");
   assert.match(html, /<meta name="robots" content="noindex, follow"/);
   assert.ok(!sitemapRoutes.includes("/train/") && prerenderRoutes.includes("/train/"));
