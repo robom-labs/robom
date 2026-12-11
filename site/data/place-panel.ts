@@ -1,7 +1,7 @@
 // 찾기 화면의 고른 코스 칸(PlacePanel)에 쓰는 사진 · 장소 안내: 고른 곳의 시·도 몫만 받는다(v2 6+7 2차, build/place-panel-plugin.ts).
 // 사진 출처 전체(place-photos.json) · 안내 전체(place-info.json)를 칸 조각에 싣지 않는다. 원본은 그대로 — 서버 쪽은 원본을 쓴다.
 import loaders from "virtual:place-panel";
-import type { PlaceInfo, PlaceInfoMeta } from "./place-info-core";
+import type { PlaceInfo, PlaceInfoMeta } from "../lib/place-facts";
 import type { SlidePhoto } from "./place-slides";
 
 /** 한 곳의 칸 자료: 사진(출처 글까지) · 안내(없으면 null). */

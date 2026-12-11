@@ -4,10 +4,10 @@
 // places.ts 와 나눠 둔 까닭: 장소 안내는 장소 쪽에서만 쓰므로, 장소 이름만 쓰는 다른 쪽(모임·오늘)의 묶음이 무거워지지 않게.
 import raw from "./place-info.json";
 import type { Place } from "./places";
-import { factsOf, type PlaceFact, type PlaceInfo, type PlaceInfoMeta } from "./place-info-core";
+import { factsOf, type PlaceFact, type PlaceInfo, type PlaceInfoMeta } from "../lib/place-facts";
 
-export { factsOf, PLACE_FACT_EMPTY } from "./place-info-core";
-export type { PlaceFact, PlaceInfo, PlaceInfoMeta } from "./place-info-core";
+export { factsOf, PLACE_FACT_EMPTY } from "../lib/place-facts";
+export type { PlaceFact, PlaceInfo, PlaceInfoMeta } from "../lib/place-facts";
 
 const data = raw as unknown as { asOf: string; source: string; sourceUrl: string; license: string; licenseUrl: string; areaSource?: string; facilitySource?: string; places: Record<string, PlaceInfo> };
 export const PLACE_INFO_CREDIT = { text: data.source, license: data.license, url: data.sourceUrl, licenseUrl: data.licenseUrl } as const;

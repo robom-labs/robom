@@ -2,7 +2,7 @@
 // 서버 쪽은 place-parts.tsx 의 PlaceInfoList(원본 전체), 찾기 화면의 고른 코스 칸은 시·도 몫만 받은 값(data/place-panel.ts, v2 6+7 2차).
 import { IconExternal, IconInfo } from "@/components/icons";
 import { A } from "@/components/ui";
-import { factsOf, PLACE_FACT_EMPTY, type PlaceFact, type PlaceInfo, type PlaceInfoMeta } from "@/data/place-info-core";
+import { factsOf, PLACE_FACT_EMPTY, type PlaceFact, type PlaceInfo, type PlaceInfoMeta } from "@/lib/place-facts";
 import type { Place } from "@/data/places";
 
 /** 공식 안내가 없는 줄(주소 말고)은 둘 넘으면 맨 아래 한 줄로 모은다: "쉬는 날·주차·문의 · 공식 안내 없음"(12/9 점검: '없음' 줄이 두세 개씩).

@@ -16,7 +16,7 @@ import { formatFullDay } from "@/lib/dates";
 import { INDOOR_NOTE, sourceLinkText, type CourseBoxCard } from "@/data/course-credits";
 import type { PlaceLine } from "@/data/place-lines";
 import type { PanelPlace } from "@/data/place-panel";
-import type { PlaceInfoMeta } from "@/data/place-info-core";
+import type { PlaceInfoMeta } from "@/lib/place-facts";
 import { CourseBox } from "./course-box";
 import { gallerySlidesOf } from "./gallery-core";
 import { KindLabel } from "./kinds";

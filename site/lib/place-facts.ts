@@ -1,6 +1,6 @@
-// 장소 안내의 모양과 칸 만들기(자료 파일 없이 — 값은 부르는 쪽이 넘긴다). 서버 쪽은 data/place-info.ts(원본 전체),
+// 장소 안내의 모양과 칸 만들기(lib — 자료 파일 없이 — 값은 부르는 쪽이 넘긴다). 서버 쪽은 data/place-info.ts(원본 전체),
 // 찾기 화면의 고른 코스 칸은 시·도 몫만 받은 값(data/place-panel.ts, v2 6+7 2차)을 넘긴다.
-import type { Place } from "./places";
+import type { Place } from "../data/places";
 
 export type PlaceInfo = {
   found: boolean;
