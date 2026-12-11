@@ -5,3 +5,4 @@ export * from "./line";
 export * from "./pick";
 export * from "./feel";
 export * from "./program";
+export * from "./finish";
