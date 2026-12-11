@@ -47,7 +47,7 @@ export function TrainingPaceTool({ embed, initial }: TrainingPaceToolProps) {
         />
         {!embed && <NextLinks links={[
           { href: `/tools/predict/?d=${values.d}&t=${values.t}`, label: "같은 기록으로 다른 거리 예측" },
-          { href: `/tools/track/?p=${clockText(result.paces.interval)}`, label: "인터벌 페이스로 트랙 한 바퀴 시각" },
+          { href: `/tools/convert/?p=${clockText(result.paces.interval)}`, label: "인터벌 페이스로 트랙 한 바퀴 시각" },
         ]} />}
       </>}
     />

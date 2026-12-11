@@ -1,9 +1,10 @@
-// 러닝 도구 · 트랙 한 바퀴 (/tools/track/, 대개편 11b). 식·출처는 components/tools/tools.ts, 계산은 lib/tools/formulas.ts.
-import { TrackTool } from "@/components/tools/TrackTool";
-import { ToolPage, toolMeta } from "@/components/tools/ToolPage";
+// 옛 주소 /tools/track/ → 정식 주소 /tools/convert/(⑥-4). 정적 배포라 서버 넘김(301)이 없어, 옮긴 시·도 쪽(/places/gwangju/)과 같은 방식으로
+// canonical 은 새 주소 · 검색에서 뺌(noindex, follow) · 사이트맵에 없음(scripts/site-routes.mjs movedToolRoutes). 쪽에는 새 주소 링크만(components/tools/MovedToolPage.tsx).
+import { MovedToolPage } from "@/components/tools/MovedToolPage";
+import { movedToolMeta } from "@/components/tools/ToolPage";
 
-export const metadata = toolMeta("track");
+export const metadata = movedToolMeta("track");
 
 export default function Page() {
-  return <ToolPage id="track"><TrackTool /></ToolPage>;
+  return <MovedToolPage id="track" />;
 }

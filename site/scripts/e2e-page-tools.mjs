@@ -146,20 +146,20 @@ try {
     const checks = [
       ["/tools/predict/?d=10k&t=50:00&x=half", /1:50:19~1:50:52/],
       ["/tools/predict/?d=10k&t=50:00&x=full", /3:49:34~3:50:01/],
-      ["/tools/training-pace/?d=10k&t=50:00", /40\.0/],
+      ["/tools/vdot/?d=10k&t=50:00", /40\.0/],
       ["/tools/splits/?d=half&t=2:00:00&s=0", /5:41/],
       ["/tools/fuel/?t=4:00:00&g=25&r=45", /6\s*개/],
       ["/tools/treadmill/?v=12", /5:00/],
       ["/tools/heat/?p=5:00&c=28&h=50", /5:12~5:24/],
       ["/tools/heat/?p=5:00&c=33&h=50", /쉬어 가요/],
-      ["/tools/track/?p=4:00", /1:36/],
+      ["/tools/convert/?p=4:00", /1:36/],
       ["/tools/cadence/?p=6:00&c=165", /1\.01/],
     ];
     for (const [path, pattern] of checks) {
       await open(page, path);
       assert.match(await result(page), pattern, path);
     }
-    await open(page, "/tools/training-pace/?d=10k&t=50:00");
+    await open(page, "/tools/vdot/?d=10k&t=50:00");
     assert.match(await page.locator(".tl-table").innerText(), /5:06[\s\S]*4:40[\s\S]*4:25/, "역치·인터벌·반복");
     // 심박: 40세 · 안정 60 → 2구간 132~144 · 나이·심박은 주소에 없음
     await open(page, "/tools/heart-rate/");
@@ -169,7 +169,7 @@ try {
     assert.equal(new URL(page.url()).search, "", "심박 쪽 주소에 값 없음");
     assert.equal(await page.locator(".tl-share").count(), 0, "심박은 공유 버튼 없음");
     // 칼로리: 60kg · 10K · 1:00:00 → 663, 몸무게는 주소에 없음
-    await open(page, "/tools/calories/?d=10k&t=1:00:00");
+    await open(page, "/tools/calorie/?d=10k&t=1:00:00");
     await fill(page, "몸무게", "60");
     assert.match(await result(page), /663/);
     await page.waitForTimeout(200);
