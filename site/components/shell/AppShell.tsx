@@ -22,6 +22,7 @@ import { PreviewBanner } from "./PreviewBanner";
 import { RailFly } from "./RailFly";
 import { RegionPill } from "./RegionPill";
 import { ShellOverlays } from "./ShellOverlays";
+import { SideFold } from "./SideFold";
 
 function NavLink({ item, active }: { item: NavItem; active?: NavKey }) {
   return (
@@ -58,7 +59,7 @@ export function AppShell({ active, children, preview = false, bleed = false, mai
           <RobomLogo className="wm-full" width={98} title={null} />
           <RobomMascot className="wm-rail" height={40} />
         </A>
-        <div className="sh-scroll">
+        <div className="sh-scroll" id="sh-scroll">
           {NAV_GROUPS.map((group) => (
             <nav key={group.key} className="sh-grp" aria-label={group.label} data-grp={group.key}>
               <div className="sh-cap" aria-hidden="true">{group.label}</div>
@@ -70,6 +71,7 @@ export function AppShell({ active, children, preview = false, bleed = false, mai
               ) : group.items.map((entry) => <NavLink key={entry.key} item={entry} active={active} />)}
             </nav>
           ))}
+          <SideFold />
         </div>
         <div className="sh-sfoot">
           <MeMenu active={active} />
