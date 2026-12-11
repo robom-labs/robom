@@ -5,13 +5,13 @@
     "groups": 67,
     "pages": 1115,
     "sentence": 1708,
-    "caption": 1243,
+    "caption": 1242,
     "hint": 4795
   },
   "groups": {
     "/": {
       "sentence": 3,
-      "caption": 1,
+      "caption": 0,
       "hint": 1
     },
     "/404": {
