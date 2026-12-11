@@ -47,11 +47,13 @@ test("칸 조각: 시·도마다 하나 · 모든 장소의 사진 · 안내가 
     assert.ok(code.length < 200_000, `${name} 조각 ${code.length}B`);
     const part = JSON.parse(code.replace(/^export default /, "").replace(/;$/, ""));
     assert.equal(part.meta.text, info.source);
+    assert.equal(part.meta.empty, "공식 안내 없음");
     for (const place of places.filter((item) => item.sido === name)) {
       const entry = part.places[place.id];
       assert.ok(entry, `${place.id} 조각에 있음`);
       assert.deepEqual(entry.photos.map((photo) => photo.src), (photos[place.id] ?? []).map((photo) => photo.src), `${place.id} 사진`);
       assert.deepEqual(entry.info, info.places[place.id] ?? null, `${place.id} 안내`);
+      assert.deepEqual(entry.facts.map((fact) => fact.key), ["address", "hours", "closed", "fee", "parking", "toilet", "tel"], `${place.id} 안내 줄`);
       for (const photo of entry.photos) assert.ok(photo.author !== undefined && photo.license && photo.source && photo.page, `${place.id} 사진 출처 칸`);
     }
   }

@@ -16,7 +16,7 @@ import { formatFullDay } from "@/lib/dates";
 import { INDOOR_NOTE, sourceLinkText, type CourseBoxCard } from "@/data/course-credits";
 import type { PlaceLine } from "@/data/place-lines";
 import type { PanelPlace } from "@/data/place-panel";
-import type { PlaceInfoMeta } from "@/lib/place-facts";
+import type { PlaceInfoMeta } from "@/data/place-info";
 import { CourseBox } from "./course-box";
 import { gallerySlidesOf } from "./gallery-core";
 import { KindLabel } from "./kinds";
@@ -46,7 +46,7 @@ export function PlaceDetail({ place, line, indoor, panel, meta, km, onClose, var
         <PlaceGallery place={place} slides={slides} />
         <CourseBox card={card} />
         <PlaceScore place={place} />
-        <PlaceInfoView place={place} info={panel?.info ?? null} meta={meta} />
+        <PlaceInfoView place={place} info={panel?.info ?? null} facts={panel?.facts ?? []} meta={meta} />
         <div className="pl-inline-actions">
           {route}
           {slug && <A className="ui-btn ui-btn--secondary" href={`/places/${slug}/${place.id}/`}>이 코스 자세히<IconArrowRight size={15} /></A>}
@@ -76,7 +76,7 @@ export function PlaceDetail({ place, line, indoor, panel, meta, km, onClose, var
             {place.sharedRoad && <div><dt>조심</dt><dd className="pl-warn">차와 같이 쓰는 길</dd></div>}
           </dl>
         )}
-        <PlaceInfoView place={place} info={panel?.info ?? null} meta={meta} />
+        <PlaceInfoView place={place} info={panel?.info ?? null} facts={panel?.facts ?? []} meta={meta} />
         {slug && <A className="pl-panel-link" href={`/places/${slug}/${place.id}/`}>이 코스 쪽 따로 열기<IconArrowRight size={15} /></A>}
         {slug && <A className="pl-panel-link" href={`/places/${slug}/#${place.id}`}>{place.sido} 장소 모두 보기<IconArrowRight size={15} /></A>}
         {place.sourceUrl && <p className="pl-note"><A href={place.sourceUrl}>{sourceLinkText(place.sourceUrl)}<IconExternal size={13} /></A></p>}
