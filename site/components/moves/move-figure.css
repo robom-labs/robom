@@ -1,0 +1,11 @@
+/* 동작 그림(⑰ · ⑱-17) — components/moves/MoveFigure.tsx. 색은 토큰만(날 색 없음). 사람 모양의 색은 figure/draw.ts PAINT(토큰 이름). */
+.mf { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: var(--r-input); }
+.mf-bg { fill: var(--c-sunken); }
+.mf-floor { fill: none; stroke: var(--c-line); stroke-width: 1.2; }
+
+/* 컷 나란히: 2컷 = 두 칸, 3컷 = 세 칸(좁은 화면도 그대로 — 컷끼리 같은 크기) */
+.mf-cuts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.mf-cuts[data-n="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mf-cuts > li { margin: 0; }
+
+.mf-loop { width: 100%; }
