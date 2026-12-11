@@ -1,16 +1,18 @@
 "use client";
 // 맞춤 플랜 만들기: 왼쪽 고르기(폼) · 오른쪽 미리 보기. 값이 바뀔 때마다 브라우저에서 플랜을 다시 짠다(data/plan-maker).
-// 저장은 미리 보기: 무료 맞춤 플랜은 1개라 "지금 플랜과 바꾸기" 창을 띄우고, 실제 저장은 새 앱에서 한다.
+// 저장하기 = 이 기기에 저장(lib/plan-engine 같은 값) → 내 플랜 판. 이 기기에 플랜이 있으면 "지금 플랜과 바꾸기" 창을 먼저 띄워요.
 import { useId, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { IconCalendar, IconCheck, IconInfo } from "@/components/icons";
-import { A, Button, Card, Chip, LockedValue, Modal, PageHeader, toast } from "@/components/ui";
-import { PREVIEW_ANSWERS, previewAnswers } from "@/data/plan";
-import { usePreviewClock, usePreviewToday } from "@/lib/use-preview-clock";
+import { Button, Card, Chip, LockedValue, Modal, PageHeader, toast } from "@/components/ui";
+import { saveDevicePlan } from "@/components/plan-day/save-plan";
+import { useStoredPlan } from "@/components/plan-day/stores";
+import { usePreviewToday } from "@/lib/use-preview-clock";
+import type { GoalKind } from "@/lib/plan-engine/goals";
+import type { PlanInput } from "@/lib/plan-engine/make";
 import {
   DAY_SETS, GOALS, DISTS, DIST_KM, GOAL_RANGE, LEVEL_BASIS_10K, MAKER_LEVELS, PHASE_NAME, WEEK_RANGE,
   MAX_DAYS, MIN_DAYS, addDays, formatPace, formatTime, goalTitles, makePlan, parseTime, shortDate, type Dist, type GoalKey, type MadePlan, type MakerInput,
 } from "@/data/plan-maker";
-import { previewRunner } from "@/data/preview-runner";
 import { SUNDAY_FIRST, calendarWeekNumber, dayTone, daysUntil, formatDay, mondayToSunday, sundayToMonday, weekSunday } from "@/lib/dates";
 
 export type RacePick = { id: string; name: string; date: string; place: string };
@@ -29,8 +31,8 @@ type Form = {
   recent: string;
 };
 
-/** 처음 값 = 예시 러너의 가입 답(목표 기록·대회, 화·목·토·일, 중급 · 10K 52:10)과 내 대회(안중근 하프 3/7 · 1:55:00). */
-const DEFAULT: Form = { dist: "하프", goals: [...PREVIEW_ANSWERS.goals], goal: previewRunner.myRace.goal, mode: PREVIEW_ANSWERS.goals.includes("race") ? "race" : "period", raceDate: previewRunner.myRace.date, weeks: 12, weekdays: [...PREVIEW_ANSWERS.weekdays], level: 2, recent: previewRunner.best10k };
+/** 처음 값: 10K 완주 · 10주 · 월 · 수 · 금 · 초급(예시 러너 값이 아닌 빈 시작). */
+const DEFAULT: Form = { dist: "10K", goals: ["finish"], goal: "49:59", mode: "period", raceDate: "", weeks: 10, weekdays: [...DAY_SETS[3]], level: 1, recent: "" };
 const DEFAULT_GOAL: Record<Dist, string> = { "5K": "24:59", "10K": "49:59", 하프: "1:55:00", 풀: "3:59:59" };
 const PERIODS = [8, 10, 12, 16, 20];
 
@@ -45,10 +47,9 @@ function parseDays(text: string | null) {
   return list.length >= MIN_DAYS && list.length <= MAX_DAYS ? list : null;
 }
 
-/** 갤러리에서 넘어온 값(?dist=10K&goal=49:59&mode=period&weeks=10&days=1,3,5,6&level=2&goals=record,race).
- *  처음 요일은 예시 러너의 가입 요일을 미리 보기 시계로 민 것(answerDays). */
-function fromQuery(search: string, answerDays: readonly number[]): Form {
-  const start: Form = { ...DEFAULT, weekdays: [...answerDays] };
+/** 갤러리 · 플랜 시작하기에서 넘어온 값(?dist=10K&goal=49:59&mode=period&weeks=10&days=1,3,5,6&level=2&goals=record,race). */
+function fromQuery(search: string): Form {
+  const start: Form = { ...DEFAULT };
   if (!search) return start;
   const q = new URLSearchParams(search);
   const dist = (DISTS as readonly string[]).includes(q.get("dist") ?? "") ? (q.get("dist") as Dist) : DEFAULT.dist;
@@ -74,14 +75,24 @@ function fromQuery(search: string, answerDays: readonly number[]): Form {
   };
 }
 
-export function PlanMaker({ races }: { races: Record<Dist, RacePick[]> }) {
+/** 고른 값 → 기기 플랜 엔진 입력. 목표: 기록이 있으면 기록, 대회만이면 완주, 건강 · 체중은 꾸준히 · 체중. */
+function engineInput(form: Form, goalSeconds: number | null, recentSeconds: number | null, today: string): PlanInput {
+  const goal: GoalKind = form.goals.includes("record") && goalSeconds ? "record" : form.goals.includes("diet") ? "weight" : form.goals.includes("health") ? "steady" : "finish";
+  return {
+    km: DIST_KM[form.dist], goal, goalSec: goal === "record" ? goalSeconds : null, level: form.level,
+    recent: recentSeconds ? { km: 10, sec: recentSeconds } : null,
+    mode: form.mode, raceDate: form.mode === "race" ? form.raceDate || null : null, weeks: form.weeks, weekdays: [...form.weekdays], today,
+  };
+}
+
+export function PlanMaker({ races, onSaved }: { races: Record<Dist, RacePick[]>; onSaved: () => void }) {
   // 미리 보기 화면이라 미리 보기 시계를 쓴다: 정적 HTML은 이야기 날(12/6)로 늘 같게, 브라우저에서 진짜 오늘로.
   // 플랜은 오늘 시작하고 1주차는 오늘 ~ 토요일(달력 주 일 ~ 토, §51 7-1).
   // (자료 기준일·빌드 날을 따르면 자료가 갱신될 때마다 미리 보기가 흔들린다.)
   const today = usePreviewToday();
   const search = useSearch();
-  const answerKey = previewAnswers(usePreviewClock()).weekdays.join(",");
-  const initial = useMemo(() => fromQuery(search, answerKey.split(",").map(Number)), [search, answerKey]);
+  const initial = useMemo(() => fromQuery(search), [search]);
+  const current = useStoredPlan();
   const [edited, setEdited] = useState<Form | null>(null);
   const form = edited ?? initial;
   const set = (patch: Partial<Form>) => setEdited({ ...form, ...patch });
@@ -96,6 +107,13 @@ export function PlanMaker({ races }: { races: Record<Dist, RacePick[]> }) {
   const input: MakerInput = { dist: form.dist, goal: goalSeconds, mode: form.mode, raceDate: form.raceDate || null, weeks: form.weeks, weekdays: form.weekdays, goals: form.goals, level: form.level, recent10k: recentBad ? null : recentSeconds, today };
   // 짜는 데 1ms도 안 걸려서 값이 바뀔 때마다 그냥 다시 짠다.
   const result = goalBad ? { ok: false as const, error: "목표 기록 예: 1:55:00" } : makePlan(input);
+  const save = () => {
+    if (!result.ok) return;
+    const saved = saveDevicePlan(engineInput(form, goalSeconds, recentBad ? null : recentSeconds, today));
+    if (!saved.ok) { toast(saved.error); return; }
+    toast(`이 기기에 저장: ${saved.name}`);
+    onSaved();
+  };
   const toggleGoal = (key: GoalKey) => {
     const on = form.goals.includes(key);
     if (on && form.goals.length === 1) return;
@@ -119,7 +137,7 @@ export function PlanMaker({ races }: { races: Record<Dist, RacePick[]> }) {
   const start = today;
   // 다가오는 대회 3개(고른 날의 대회가 있으면 그 대회를 꼭 넣는다). 대회까지 달력 주로 최소 주 이상.
   const reachable = races[form.dist].filter((race) => race.date > start && calendarWeekNumber(start, race.date) >= WEEK_RANGE[form.dist].min);
-  const chosen = reachable.find((race) => race.date === form.raceDate && (form.dist !== "하프" || race.id === previewRunner.myRace.raceId)) ?? reachable.find((race) => race.date === form.raceDate);
+  const chosen = reachable.find((race) => race.date === form.raceDate);
   const picks = (chosen ? [chosen, ...reachable.filter((race) => race !== chosen).slice(0, 2)] : reachable.slice(0, 3)).sort((a, b) => (a.date < b.date ? -1 : 1));
 
   return (
@@ -127,7 +145,6 @@ export function PlanMaker({ races }: { races: Record<Dist, RacePick[]> }) {
       <PageHeader
         breadcrumb={[{ label: "플랜", href: "/plan/" }, { label: "맞춤 플랜 만들기" }]}
         title="맞춤 플랜 만들기"
-        meta={`무료 맞춤 플랜 1/1 · ${previewRunner.plan.name} 사용 중`}
       />
       <div className="pn-layout">
         <Card as="section" className="pn-form" aria-labelledby="pn-form-title">
@@ -135,7 +152,7 @@ export function PlanMaker({ races }: { races: Record<Dist, RacePick[]> }) {
 
           <Field label="만드는 방법">
             <div className="pn-modes">
-              <Opt on={form.mode === "race"} onClick={() => set({ mode: "race" })}><b>대회 날짜에 맞추기</b><small>대회에서 거꾸로 · 줄이기 2주</small><Chip tone="coral">사전 체험</Chip></Opt>
+              <Opt on={form.mode === "race"} onClick={() => set({ mode: "race", raceDate: form.raceDate || picks[0]?.date || "" })}><b>대회 날짜에 맞추기</b><small>대회에서 거꾸로 · 줄이기 2주</small><Chip tone="coral">사전 체험</Chip></Opt>
               <Opt on={form.mode === "period"} onClick={() => set({ mode: "period" })}><b>기간으로 만들기</b><small>8 · 10 · 12 · 16주</small></Opt>
             </div>
           </Field>
@@ -215,7 +232,7 @@ export function PlanMaker({ races }: { races: Record<Dist, RacePick[]> }) {
         </Card>
 
         <div className="pn-side">
-          {result.ok ? <Preview plan={result} form={form} onSave={() => setSaving(true)} /> : (
+          {result.ok ? <Preview plan={result} form={form} current={current?.plan.name ?? null} onSave={() => (current ? setSaving(true) : save())} /> : (
             <Card tone="dark" as="section" className="pn-preview" aria-labelledby="pn-prev-title">
               <p className="pn-kicker">미리 보기</p>
               <h2 id="pn-prev-title" className="pn-prev-name">플랜 짜기 전</h2>
@@ -228,16 +245,14 @@ export function PlanMaker({ races }: { races: Record<Dist, RacePick[]> }) {
       <Modal open={saving} onClose={() => setSaving(false)} title="지금 플랜과 바꾸기">
         {result.ok && (
           <div className="pn-swap">
-            <p className="ui-meta">무료 맞춤 플랜 1개</p>
             <ul>
-              <li><small>지금</small><b>{previewRunner.plan.name}</b><span className="ui-meta">{previewRunner.plan.week}/{previewRunner.plan.weeks}주</span></li>
+              <li><small>지금</small><b>{current?.plan.name}</b><span className="ui-meta">{current?.plan.weeks.length}주</span></li>
               <li><small>새 플랜</small><b>{result.name}</b><span className="ui-meta">{result.weeks.length}주 · {shortDate(result.start)} 시작</span></li>
             </ul>
             <div className="pn-swap-acts">
               <Button onClick={() => setSaving(false)}>그대로 두기</Button>
-              <Button variant="primary" onClick={() => { setSaving(false); toast("미리 보기 · 저장은 새 로봄 앱에서"); }}>지금 플랜과 바꾸기</Button>
+              <Button variant="primary" onClick={() => { setSaving(false); save(); }}>지금 플랜과 바꾸기</Button>
             </div>
-            <p className="pn-swap-more"><A href="/premium/">프리미엄은 플랜 여러 개</A></p>
           </div>
         )}
       </Modal>
@@ -259,7 +274,7 @@ function Opt({ on, onClick, chip, children }: { on: boolean; onClick: () => void
   return <button type="button" className={chip ? "ui-chip" : "pn-opt"} aria-pressed={on} onClick={onClick}>{children}</button>;
 }
 
-function Preview({ plan, form, onSave }: { plan: MadePlan; form: Form; onSave: () => void }) {
+function Preview({ plan, form, current, onSave }: { plan: MadePlan; form: Form; current: string | null; onSave: () => void }) {
   const [all, setAll] = useState(false);
   const max = Math.max(...plan.weeks.map((week) => week.km));
   const first = plan.weeks[0];
@@ -301,12 +316,10 @@ function Preview({ plan, form, onSave }: { plan: MadePlan; form: Form; onSave: (
         </ol>}
       </div>
 
-      <p className="pn-quota"><span>무료 맞춤 플랜 <b className="num">1/1</b></span><span>{previewRunner.plan.name} 사용 중</span></p>
+      {current ? <p className="pn-quota"><span>지금 플랜</span><span>{current}</span></p> : null}
       <div className="pn-acts">
-        <Button variant="light" href="/premium/">프리미엄 보기</Button>
         <Button variant="primary" onClick={onSave}><IconCheck size={18} />저장하기</Button>
       </div>
-      <p className="pn-foot">미리 보기 · 저장은 새 앱에서</p>
     </Card>
   );
 }

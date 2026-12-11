@@ -46,7 +46,7 @@ export type DrawerRoutine = { id: string; name: string; group: RoutineGroup; min
 export const ROUTINES: readonly DrawerRoutine[] = [
   { id: "warmup-5", name: ROUTINE_SLOTS["warmup-5"].name, group: "warmup", min: 5, moves: ["brisk-walk", "leg-swing-front", "leg-swing-side", "hip-circle", "ankle-circle"] },
   { id: "warmup-8", name: "8분 동적", group: "warmup", min: 8, moves: ["brisk-walk", "leg-swing-front", "leg-swing-side", "walking-lunge", "lunge-twist", "inchworm"] },
-  { id: "warmup-12", name: ROUTINE_SLOTS["warmup-12"].name, group: "warmup", min: 12, moves: ["easy-jog", "leg-swing-front", "leg-swing-side", "worlds-greatest", "a-skip", "high-knees", "strides"] },
+  { id: "warmup-12", name: "12분 드릴 포함", group: "warmup", min: 12, moves: ["easy-jog", "leg-swing-front", "leg-swing-side", "worlds-greatest", "a-skip", "high-knees", "strides"] },
   { id: "warmup-walk-3", name: ROUTINE_SLOTS["warmup-walk-3"].name, group: "warmup", min: 3, moves: ["ankle-circle", "hip-circle", "leg-swing-front"] },
   { id: "drill-6", name: "기본 드릴 6분", group: "drill", min: 6, moves: ["a-march", "a-skip", "high-knees", "butt-kicks", "carioca"] },
   { id: "drill-cadence", name: "케이던스 드릴", group: "drill", min: 6, moves: ["high-knees", "a-skip", "strides"] },

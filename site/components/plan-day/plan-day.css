@@ -1,0 +1,224 @@
+/* 내 플랜 판(⑱-3 · ⑱-4 · ⑱-16 · ⑱-18). 색 · 간격 · 글자는 styles/tokens.css 값만. 누르는 곳 44px. */
+
+/* 블록 종류 색(lib/blocks BLOCK_COLOR 이름 → 토큰). */
+[data-blk="yellow"] { --blk: var(--t-race); }
+[data-blk="coral"] { --blk: var(--c-accent); }
+[data-blk="green"] { --blk: var(--t-easy); }
+[data-blk="orange"] { --blk: var(--t-tempo); }
+[data-blk="purple"] { --blk: var(--t-strength); }
+[data-blk="teal"] { --blk: color-mix(in srgb, var(--t-easy) 50%, var(--t-lsd)); }
+[data-blk="gray"] { --blk: var(--t-rest); }
+[data-blk] { --blk-tint: color-mix(in srgb, var(--blk) 14%, var(--c-surface)); }
+
+/* 판은 넓게: 3단(PC 1440+)이 들어가도록 페이지 폭을 넓혀요. */
+@media (min-width: 1440px) {
+  .sh-page.pd-main { max-width: none; padding-left: var(--sp-5); padding-right: var(--sp-5); }
+}
+@media (min-width: 1680px) {
+  .pd-grid[data-layout="pc"] { grid-template-columns: 248px minmax(540px, 808px) 304px; gap: var(--sp-5); }
+}
+
+.pd-head-meta { display: inline-flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); }
+.pd-wait { min-height: 60vh; }
+.pd { word-break: keep-all; }
+
+.pd-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); align-items: start; }
+/* PC(⑱-15 ㄹ): 서랍 248 · 주간 판 772(칸 약 103) · 폰 미리보기 304, 사이 20 — 1680부터 사이 24 · 본문(서랍 + 판) 1,080까지.
+   왼쪽 메뉴가 13줄(248)로 남아 있으면 판이 좁아져요(1440: 약 550). 틀(#175 Panes)이 들어오면 그 부품으로 바꿔요. */
+.pd-grid[data-layout="pc"] { grid-template-columns: 248px minmax(540px, 772px) 304px; justify-content: center; gap: 20px; }
+.pd-grid[data-layout="wide"] { grid-template-columns: minmax(0, 1fr) 280px; gap: var(--sp-4); }
+.pd-center { display: flex; flex-direction: column; gap: var(--sp-4); min-width: 0; }
+
+/* ── 판 위 줄: 주 넘기기 · 지난주처럼 · 앞뒤 넣기 설정 · (태블릿) 서랍 열기 ── */
+.pd-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); }
+.pd-weeknav { display: inline-flex; align-items: center; gap: var(--sp-1); }
+.pd-range { min-width: 6.5em; font-size: var(--fs-body); text-align: center; white-space: nowrap; }
+.pd-icon { display: inline-flex; align-items: center; justify-content: center; width: var(--tap); height: var(--tap); padding: 0; border: 1px solid var(--c-line); border-radius: var(--rad-pill); background: var(--c-surface); color: var(--c-text); cursor: pointer; }
+.pd-icon:hover { background: var(--c-hover); }
+.pd-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-1); min-height: var(--tap); padding: 0 var(--sp-4); border: 1px solid var(--c-line-strong); border-radius: var(--rad-pill); background: var(--c-surface); color: var(--c-text); font: var(--fw-bold) var(--fs-sub)/1 var(--ff-text); white-space: nowrap; cursor: pointer; }
+.pd-btn:hover { background: var(--c-hover); }
+.pd-btn--ghost { border-color: transparent; background: transparent; }
+.pd-btn--sm { min-width: var(--tap); padding: 0 var(--sp-3); }
+.pd-btn--drawer { margin-left: auto; border-color: var(--c-accent); color: var(--c-accent-ink); }
+.pd-auto { display: inline-flex; align-items: center; gap: var(--sp-1); padding: 0; border-radius: var(--rad-pill); }
+.pd-auto-l { padding: 0 var(--sp-1); color: var(--c-text-2); font: var(--fw-bold) var(--fs-sub)/1 var(--ff-text); white-space: nowrap; }
+.pd-seg { min-height: var(--tap); padding: 0 var(--sp-3); border: 1px solid var(--c-line); border-radius: var(--rad-pill); background: var(--c-surface); color: var(--c-text-2); font: var(--fw-bold) var(--fs-sub)/1 var(--ff-text); white-space: nowrap; cursor: pointer; }
+.pd-seg[aria-pressed="true"] { border-color: var(--c-inverse); background: var(--c-inverse); color: var(--c-on-inverse); }
+.pd-icon:focus-visible, .pd-btn:focus-visible, .pd-seg:focus-visible, .pd-chip:focus-visible, .pd-day-h:focus-visible, .pd-more:focus-visible, .pd-time:focus-visible, .pd-add:focus-visible, .pd-tab:focus-visible, .pd-row-main:focus-visible, .pd-step-b:focus-visible, .pd-strip-d:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+
+/* ── 주간 판 ── */
+.pd-week-scroll { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; padding: var(--sp-1); margin: calc(var(--sp-1) * -1); }
+.pd-week { display: grid; grid-template-columns: repeat(7, minmax(72px, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.pd-day { display: flex; flex-direction: column; min-width: 0; padding: var(--sp-1); border: 1px solid var(--c-line); border-radius: var(--rad-md); background: var(--c-surface); }
+.pd-day[data-picked] { border-color: var(--c-inverse); box-shadow: inset 0 0 0 1px var(--c-inverse); }
+.pd-day[data-today] .pd-day-h b { background: var(--c-accent); color: var(--c-on-accent); }
+.pd-day-h { display: flex; align-items: center; justify-content: center; gap: var(--sp-1); width: 100%; min-height: var(--tap); padding: 0; border: 0; border-radius: var(--rad-sm); background: transparent; color: var(--c-text); font: var(--fw-bold) var(--fs-sub)/1 var(--ff-text); cursor: pointer; }
+.pd-day-h:hover { background: var(--c-hover); }
+.pd-day-h b { display: inline-flex; align-items: center; justify-content: center; min-width: 1.9em; height: 1.9em; border-radius: var(--rad-pill); font-size: var(--fs-sub); }
+.pd-day-w[data-tone="sun"] { color: var(--c-bad); }
+.pd-day-w[data-tone="sat"] { color: var(--c-info); }
+.pd-day-body { display: flex; flex: 1 0 auto; flex-direction: column; gap: var(--sp-1); }
+.pd-day-line { display: flex; flex-direction: column; gap: var(--sp-1); }
+.pd-cell { gap: var(--sp-1); min-height: 64px; }
+.pd-week[data-show="3"] .pd-cell > .drag-row:nth-child(n + 4) { display: none; }
+.pd-week[data-show="2"] .pd-cell > .drag-row:nth-child(n + 3) { display: none; }
+.pd-cell .drag-empty { min-height: 64px; }
+.pd-chip { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 100%; min-height: 64px; padding: var(--sp-1) 2px; border: 1px solid transparent; border-radius: var(--rad-sm); background: var(--blk-tint); color: var(--c-text); cursor: grab; touch-action: pan-y; }
+.pd-chip:hover { border-color: var(--blk); }
+.pd-chip[data-suggested] { border: 1px dashed var(--c-line-strong); background: transparent; color: var(--c-text-2); }
+.pd-chip[data-suggested] .pd-art, .pd-row[data-suggested] .pd-art, .pd-prow[data-suggested] .pd-art { opacity: .5; }
+.pd-chip[aria-pressed="true"] { border-color: var(--c-accent); }
+.pd-chip-t { display: inline-flex; align-items: baseline; gap: 1px; font: var(--fw-heavy) var(--fs-sub)/1 var(--ff-text); white-space: nowrap; }
+.pd-chip-t small { font-size: var(--fs-tag); font-weight: var(--fw-bold); }
+.pd-chip-n { display: none; }
+.pd-more { min-height: var(--tap); padding: 0; border: 0; border-radius: var(--rad-sm); background: var(--c-sunken); color: var(--c-text); font: var(--fw-heavy) var(--fs-sub)/1 var(--ff-text); cursor: pointer; }
+.pd-day-f { display: flex; align-items: center; justify-content: center; gap: var(--sp-1); min-height: 28px; margin: var(--sp-1) 0 0; color: var(--c-text-2); font: var(--fw-bold) var(--fs-sub)/1 var(--ff-text); white-space: nowrap; }
+.pd-day-f b { color: var(--c-text); }
+.pd-day-none { color: var(--c-text-3); }
+.pd-warn { display: inline-flex; align-items: center; justify-content: center; width: 1.25rem; height: 1.25rem; border-radius: var(--rad-pill); background: var(--c-warn-tint); color: var(--c-warn); font: var(--fw-heavy) var(--fs-tag)/1 var(--ff-text); }
+
+/* 하루 2줄: 얇은 나눔 선 + 시간대 칩 */
+.pd-slot { display: inline-flex; align-self: center; align-items: center; justify-content: center; padding: 2px var(--sp-2); border-radius: var(--rad-pill); background: var(--c-sunken); color: var(--c-text-2); font: var(--fw-bold) var(--fs-tag)/1.2 var(--ff-text); white-space: nowrap; }
+.pd-slot--split { display: flex; align-self: stretch; gap: var(--sp-1); margin-top: var(--sp-1); padding: 0; background: transparent; }
+.pd-slot--split::before, .pd-slot--split::after { content: ""; flex: 1; height: 1px; background: var(--c-line); }
+
+/* 블록 그림(트랙 · 동작 그림) 56×36 */
+.pd-art { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 56px; height: 36px; overflow: hidden; border-radius: var(--rad-sm); background: var(--c-surface); color: var(--blk); box-shadow: inset 0 0 0 2px var(--blk); }
+.pd-art .ta-wrap { width: 52px; }
+.pd-art--sm { width: 36px; height: 36px; }
+
+/* ── 고른 날 블록 줄 ── */
+.pd-line { display: flex; flex-direction: column; gap: var(--sp-3); padding: var(--sp-4); border: 1px solid var(--c-line); border-radius: var(--rad-lg); background: var(--c-surface); }
+.pd-line-h { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
+.pd-line-h h2 { margin: 0; font-size: var(--fs-subtitle); }
+.pd-line-h h2 small { margin-left: var(--sp-1); color: var(--c-text-2); font-size: var(--fs-sub); }
+.pd-line-total { display: inline-flex; align-items: center; gap: var(--sp-1); color: var(--c-text-2); font: var(--fw-bold) var(--fs-body)/1 var(--ff-text); white-space: nowrap; }
+.pd-line-total b { color: var(--c-text); font-size: var(--fs-subtitle); }
+.pd-line-part { display: flex; flex-direction: column; gap: var(--sp-2); }
+.pd-rows { gap: 0; }
+.pd-rows-empty { color: var(--c-text-3); }
+.pd-rows--extra { min-height: var(--tap); border: 1px dashed var(--c-line); }
+.pd-row-li { display: flex; flex-direction: column; }
+.pd-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1); min-height: 64px; padding: var(--sp-1); border: 1px solid var(--c-line); border-left: 4px solid var(--blk); border-radius: var(--rad-md); background: var(--c-surface); }
+.pd-row[data-suggested] { border-style: dashed; border-left-style: dashed; background: transparent; }
+.pd-row[data-suggested] .pd-row-t b { color: var(--c-text-2); }
+.pd-row[data-open] { border-color: var(--blk); }
+.pd-row-main { display: flex; flex: 1 1 220px; align-items: center; gap: var(--sp-2); min-width: 0; min-height: var(--tap); padding: 0 var(--sp-1); border: 0; border-radius: var(--rad-sm); background: transparent; color: var(--c-text); text-align: left; cursor: pointer; }
+.pd-row-main:hover { background: var(--c-hover); }
+.pd-row-t { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+.pd-row-t b { font-size: var(--fs-body); }
+.pd-row-t small { color: var(--c-text-2); font-size: var(--fs-sub); }
+.pd-row-acts { display: inline-flex; flex: none; align-items: center; gap: var(--sp-1); margin-left: auto; }
+.pd-row-min { color: var(--c-text-2); font: var(--fw-bold) var(--fs-sub)/1 var(--ff-text); white-space: nowrap; }
+.pd-row-min b { color: var(--c-text); font-size: var(--fs-subtitle); }
+.pd-then { display: flex; justify-content: center; padding: 2px 0; color: var(--c-text-3); font: var(--fw-bold) var(--fs-sub)/1 var(--ff-text); }
+.drag-board[data-dragging] .pd-then { visibility: hidden; }
+
+/* 펼친 블록: 시간 · 세트 · 동작 순서 */
+.pd-edit { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--sp-3); margin: var(--sp-2) 0 0 var(--sp-3); padding: var(--sp-3); border-radius: var(--rad-md); background: var(--c-sunken); }
+.pd-step { display: inline-flex; align-items: center; gap: var(--sp-1); }
+.pd-step-l { min-width: 2.5em; color: var(--c-text-2); font: var(--fw-bold) var(--fs-sub)/1 var(--ff-text); }
+.pd-step-b { width: var(--tap); height: var(--tap); padding: 0; border: 1px solid var(--c-line-strong); border-radius: var(--rad-pill); background: var(--c-surface); color: var(--c-text); font: var(--fw-heavy) var(--fs-subtitle)/1 var(--ff-text); cursor: pointer; }
+.pd-step-b:disabled { opacity: .4; cursor: default; }
+.pd-step-v { min-width: 3.5em; font-size: var(--fs-body); text-align: center; white-space: nowrap; }
+.pd-moves { flex-basis: 100%; gap: var(--sp-1); }
+.pd-move { display: flex; align-items: center; gap: var(--sp-2); padding-right: var(--sp-3); border-radius: var(--rad-sm); background: var(--c-surface); }
+.pd-move-n { flex: 1; font-weight: var(--fw-bold); }
+.pd-move-d { color: var(--c-text-2); font-size: var(--fs-sub); white-space: nowrap; }
+
+/* 줄 아래: 오늘 N분 · 내 하루 저장 */
+.pd-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+.pd-fit { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1); }
+.pd-fit-l { padding-right: var(--sp-1); color: var(--c-text-2); font: var(--fw-bold) var(--fs-sub)/1 var(--ff-text); }
+.pd-time { min-width: var(--tap); min-height: var(--tap); padding: 0 var(--sp-2); border: 1px solid var(--c-line); border-radius: var(--rad-pill); background: var(--c-surface); color: var(--c-text); font: var(--fw-bold) var(--fs-sub)/1 var(--ff-text); white-space: nowrap; cursor: pointer; }
+.pd-time:hover { background: var(--c-hover); }
+.pd-time[aria-pressed="true"] { border-color: var(--blk, var(--c-accent)); background: var(--blk-tint, var(--c-accent-tint)); }
+.pd-save { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1); }
+.pd-input { min-height: var(--tap); width: 10em; padding: 0 var(--sp-3); border: 1px solid var(--c-line-strong); border-radius: var(--rad-md); background: var(--c-surface); color: var(--c-text); font: var(--fw-regular) var(--fs-body)/1 var(--ff-text); }
+
+/* ── 서랍 ── */
+.pd-drawer { position: sticky; top: calc(var(--top-h) + var(--sp-3)); max-height: calc(100vh - var(--top-h) - var(--sp-5)); overflow-y: auto; overscroll-behavior: contain; padding: var(--sp-3); border: 1px solid var(--c-line); border-radius: var(--rad-lg); background: var(--c-surface); }
+.pd-drawer-in { display: flex; flex-direction: column; gap: var(--sp-3); }
+.pd-tabs { display: flex; flex-wrap: wrap; gap: var(--sp-1); }
+.pd-tab { min-height: var(--tap); padding: 0 var(--sp-3); border: 1px solid var(--c-line); border-radius: var(--rad-pill); background: var(--c-surface); color: var(--c-text-2); font: var(--fw-bold) var(--fs-sub)/1 var(--ff-text); white-space: nowrap; cursor: pointer; }
+.pd-tab[aria-selected="true"] { border-color: var(--c-inverse); background: var(--c-inverse); color: var(--c-on-inverse); }
+.pd-cards { display: flex; flex-direction: column; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.pd-cards-empty { padding: var(--sp-4) 0; color: var(--c-text-3); text-align: center; }
+.pd-card { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-2); border: 1px solid var(--c-line); border-left: 4px solid var(--blk); border-radius: var(--rad-md); background: var(--c-surface); cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.pd-card:hover { border-color: var(--blk); }
+.pd-card-top { display: flex; align-items: center; gap: var(--sp-2); }
+.pd-card-n { flex: 1; min-width: 0; font-size: var(--fs-sub); }
+.pd-card-s { display: flex; flex-wrap: wrap; gap: var(--sp-1); }
+.pd-tag { padding: 2px var(--sp-2); border-radius: var(--rad-pill); background: var(--c-sunken); color: var(--c-text-2); font: var(--fw-bold) var(--fs-tag)/1.3 var(--ff-text); white-space: nowrap; }
+.pd-times { display: flex; flex-wrap: wrap; gap: var(--sp-1); }
+.pd-add { display: inline-flex; flex: none; align-items: center; justify-content: center; width: var(--tap); height: var(--tap); padding: 0; border: 0; border-radius: var(--rad-pill); background: var(--c-accent); color: var(--c-on-accent); cursor: pointer; }
+.pd-add:hover { background: var(--c-accent-press); }
+.pd-fly { position: fixed; z-index: var(--z-toast); margin: 0; pointer-events: none; list-style: none; box-shadow: var(--elev-2); }
+
+/* 태블릿: 밀려 나오는 서랍(가로 = 왼쪽, 세로 = 아래). 판을 가리지 않게 모달이 아닌 칸이라 끌어 놓기가 돼요. */
+.pd-panel { position: fixed; z-index: var(--z-sheet); display: flex; flex-direction: column; gap: var(--sp-3); overflow-y: auto; overscroll-behavior: contain; padding: var(--sp-4); background: var(--c-surface); box-shadow: var(--shadow-pop); }
+.pd-panel[data-side="left"] { top: 0; bottom: 0; left: 0; width: min(340px, 90vw); border-right: 1px solid var(--c-line); animation: pd-in-left var(--dur-open) var(--ease); }
+.pd-panel[data-side="bottom"] { left: 0; right: 0; bottom: 0; max-height: 52vh; border-top: 1px solid var(--c-line); border-radius: var(--rad-lg) var(--rad-lg) 0 0; animation: pd-in-up var(--dur-open) var(--ease); }
+.pd-panel-h { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+.pd-panel-h h2 { margin: 0; font-size: var(--fs-subtitle); }
+.pd-panel[data-side="bottom"] .pd-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+@keyframes pd-in-left { from { transform: translateX(-100%); } }
+@keyframes pd-in-up { from { transform: translateY(100%); } }
+@media (max-width: 767px) {
+  .pd-panel[data-side="bottom"] { bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* ── 내 폰 미리보기 ── */
+.pd-phone { position: sticky; top: calc(var(--top-h) + var(--sp-3)); display: flex; flex-direction: column; gap: var(--sp-2); }
+.pd-phone-top { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+.pd-phone-top h2 { margin: 0; font-size: var(--fs-body); white-space: nowrap; }
+.pd-sync { display: inline-flex; align-items: center; gap: 2px; color: var(--c-ok); font: var(--fw-bold) var(--fs-tag)/1.2 var(--ff-text); white-space: nowrap; }
+.pd-sync[data-state="failed"] { color: var(--c-bad); }
+.pd-phone-frame { padding: 10px; border-radius: 36px; background: var(--c-inverse); box-shadow: var(--shadow); }
+.pd-phone-screen { position: relative; display: flex; flex-direction: column; gap: var(--sp-2); min-height: 520px; padding: var(--sp-5) var(--sp-3) var(--sp-3); overflow: hidden; border-radius: 28px; background: var(--c-bg); }
+.pd-phone-screen::before { content: ""; position: absolute; top: var(--sp-2); left: 50%; width: 72px; height: 6px; margin-left: -36px; border-radius: var(--rad-pill); background: var(--c-line); }
+.pd-phone-day { display: flex; align-items: baseline; gap: var(--sp-2); margin: 0; }
+.pd-phone-day b { font-size: var(--fs-subtitle); }
+.pd-phone-day span { color: var(--c-text-2); font-size: var(--fs-sub); }
+.pd-phone-sum { margin-left: auto; color: var(--c-text) !important; font-weight: var(--fw-heavy); }
+.pd-phone-flow { margin: 0; color: var(--c-text-2); font: var(--fw-bold) var(--fs-sub)/1.5 var(--ff-text); }
+.pd-phone-flow i { font-style: normal; color: var(--c-text-3); }
+.pd-phone-part { display: flex; flex-direction: column; gap: var(--sp-1); }
+.pd-prows { gap: var(--sp-1); }
+.pd-prows-empty { color: var(--c-text-3); }
+.pd-prow { display: flex; align-items: center; gap: 2px; padding: 2px; border-left: 4px solid var(--blk); border-radius: var(--rad-sm); background: var(--c-surface); }
+.pd-prow[data-suggested] { border-left-style: dashed; background: transparent; color: var(--c-text-2); }
+.pd-prow .pd-art { width: 40px; height: 28px; }
+.pd-prow .pd-art .ta-wrap { width: 36px; }
+.pd-prow-t { flex: 1; min-width: 0; padding-left: var(--sp-1); font-size: var(--fs-sub); }
+.pd-prow-m { color: var(--c-text-2); font: var(--fw-bold) var(--fs-sub)/1 var(--ff-text); white-space: nowrap; }
+.pd-phone-start { display: flex; align-items: center; justify-content: center; min-height: 52px; margin-top: auto; border-radius: var(--rad-pill); background: var(--c-accent); color: var(--c-on-accent); font: var(--fw-heavy) var(--fs-subtitle)/1 var(--ff-text); }
+
+/* ── 폰(~599): 날짜 칩 줄 · 블록 줄 · 아래 ＋ ── */
+.pd-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; margin: 0 calc(var(--sp-3) * -1); padding: 0; list-style: none; }
+.pd-strip-d { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 100%; min-height: 64px; padding: var(--sp-1) 0; border: 1px solid transparent; border-radius: var(--rad-md); background: transparent; color: var(--c-text); font: var(--fw-bold) var(--fs-tag)/1 var(--ff-text); cursor: pointer; }
+.pd-strip-d b { font-size: var(--fs-body); }
+.pd-strip-d[data-today] b { color: var(--c-accent-ink); }
+.pd-strip-d[aria-pressed="true"] { border-color: var(--c-inverse); background: var(--c-surface); }
+.pd-dots { display: flex; gap: 2px; min-height: 6px; }
+.pd-dots i { width: 6px; height: 6px; border-radius: var(--rad-pill); background: var(--blk); }
+.pd-grid[data-layout="phone"] .pd-line { padding: var(--sp-3); }
+.pd-grid[data-layout="phone"] { padding-bottom: calc(var(--tap) + var(--sp-7)); }
+.pd-phone-sync { margin: var(--sp-2) 0 0; color: var(--c-ok); font: var(--fw-bold) var(--fs-tag)/1.2 var(--ff-text); text-align: center; }
+.pd-phone-sync[data-state="failed"] { color: var(--c-bad); }
+.pd-phone-sync:empty { display: none; }
+.pd-fab { position: fixed; right: var(--sp-4); bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom, 0px) + var(--sp-3)); z-index: var(--z-sticky); display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-1); min-height: 52px; padding: 0 var(--sp-5); border: 0; border-radius: var(--rad-pill); background: var(--c-inverse); color: var(--c-on-inverse); font: var(--fw-heavy) var(--fs-body)/1 var(--ff-text); white-space: nowrap; box-shadow: var(--shadow-pop); cursor: pointer; }
+.pd-fab:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+@media (min-width: 768px) {
+  .pd-fab { bottom: var(--sp-5); }
+}
+.pd-sheet .pd-cards { padding-bottom: var(--sp-2); }
+
+/* 그만두기 창 */
+.pd-quit { display: flex; flex-direction: column; gap: var(--sp-4); }
+.pd-quit-acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-2); }
+.pd-undo { z-index: calc(var(--z-toast) + 1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .pd-panel { animation: none !important; }
+}

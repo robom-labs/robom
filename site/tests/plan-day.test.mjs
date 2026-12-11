@@ -199,3 +199,16 @@ test("서랍: 수준에 맞는 달리기 종류 · 맞는 시간 칩 · 기기 �
   assert.deepEqual(P.parsePrefs("{나쁨"), {});
   assert.deepEqual(P.parsePrefs('{"auto":"maybe"}'), {});
 });
+
+test("수준 이름 한 벌: 플랜 시작하기 = 플랜 엔진 이름(입문 · 초급 · 중급 · 고급) · 시작 값 → 기기 플랜", async () => {
+  const start = await import("../data/plan-start.ts");
+  const levels = await import("../lib/plan-engine/levels.ts");
+  const maker = await import("../data/plan-maker.ts");
+  assert.deepEqual(start.START_LEVELS.map((item) => item.name), levels.LEVEL_NAMES.slice(0, 4));
+  assert.deepEqual([...maker.MAKER_LEVELS], levels.LEVEL_NAMES.slice(0, 4));
+  const input = start.startInput({ dist: "10K", level: 1, weekdays: [1, 3, 5] }, "2026-12-08");
+  assert.deepEqual({ km: input.km, goal: input.goal, level: input.level, weeks: input.weeks }, { km: 10, goal: "finish", level: 1, weeks: 10 });
+  const made = PS.createStored(input, 1);
+  assert.ok(made.ok, "시작 값으로 기기 플랜이 만들어짐");
+  assert.equal(made.stored.plan.weeks.length, 10);
+});

@@ -1,6 +1,7 @@
 // 내 플랜 판 고치기(순수): 끌어 놓기 한 일(lib/drag Change) → 블록 줄 저장 고치기(lib/blocks/store).
 // 저장 함수가 되돌리기(바로 전 한 번)를 남겨요. 여기서 더하는 일(저절로 넣어 주기 · 오늘 N분 · 블록 안 고치기)도 한 번에 되돌려져요.
-import { acceptSuggested, copyBlock, findBlock, insertBlock, moveBlock, removeBlock, useSaved, type Days, type Edit, type EditKind } from "../blocks/store";
+import * as store from "../blocks/store";
+import { acceptSuggested, copyBlock, findBlock, insertBlock, moveBlock, removeBlock, type Days, type Edit, type EditKind } from "../blocks/store";
 import type { Block, BlockLine } from "../blocks/types";
 import type { Change } from "../drag/model";
 import { fitLine, suggestAround } from "../fit/line";
@@ -75,13 +76,16 @@ export function applyDrag(days: Days, change: Change<Block>, now: number, opts: 
       return target ? copyBlock(days, change.source.id, target, now) : fail("no-line");
     }
     case "add": {
-      if (change.source.startsWith(MINE_SOURCE)) {
-        const target = targetOf(days, change.to.list, change.to.index);
-        return target ? useSaved(days, change.source.slice(MINE_SOURCE.length), target, now) : fail("no-line");
-      }
+      if (change.source.startsWith(MINE_SOURCE)) return insertSaved(days, change.source.slice(MINE_SOURCE.length), change.to.list, change.to.index, now);
       return addBlock(days, change.item, change.to.list, change.to.index, now, opts.auto ?? "never", opts.moveOf);
     }
   }
+}
+
+/** 서랍 "내 루틴"(내 하루 저장)을 그 줄에 한 번에. */
+export function insertSaved(days: Days, savedId: string, key: string, index: number | undefined, now: number): Edit {
+  const target = targetOf(days, key, index);
+  return target ? store.useSaved(days, savedId, target, now) : fail("no-line");
 }
 
 /** 흐린 제안 한 번 눌러 넣기(동작이 비었으면 같은 루틴 동작으로 채움). */
