@@ -57,6 +57,9 @@ const RSC_CHUNKS_EARLY = "self.__VINEXT_RSC_CHUNKS__=self.__VINEXT_RSC_CHUNKS__|
 // v2 틀: 창·시트 뒤로 = 닫기(lib/back-close)도 주소가 같은 칸을 쓴다. 여기서 막은 popstate 는 "robom:pop"(state 를 detail 로)으로 알려 주고,
 // 주소가 해시까지 완전히 같으면(창 칸 사이를 오감) 스크롤하지 않는다. 해시만 바뀐 때는 전처럼 그 자리로 스크롤.
 const HASH_NAV_GUARD = `(function(){var k=function(){return location.pathname+location.search};var c=k(),h=location.hash;["pushState","replaceState"].forEach(function(m){var o=history[m];history[m]=function(){var r=o.apply(this,arguments);c=k();h=location.hash;return r}});addEventListener("hashchange",function(){h=location.hash});addEventListener("popstate",function(e){var n=k();if(n===c){e.stopImmediatePropagation();if(location.hash!==h){var id=decodeURIComponent(location.hash.slice(1));var el=id&&document.getElementById(id);if(el)el.scrollIntoView()}dispatchEvent(new CustomEvent("robom:pop",{detail:e.state}))}c=n;h=location.hash},true)})();`;
+// v2 틀(앱 방 부탁): 로봄 앱 안의 웹 화면(UA 에 "RobomApp/")이면 html[data-robom-app] — 앱이 제 아래 탭을 그리므로 사이트 아래 5칸(.sh-tabs)을 숨기고
+// 윗줄 ▦(전체)만 둔다(styles/shell.css). 그리기 전에 붙여 깜빡임이 없다.
+const APP_MODE = `try{if(/RobomApp\\//.test(navigator.userAgent))document.documentElement.setAttribute("data-robom-app","")}catch(e){}`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
@@ -76,6 +79,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             라우터보다 먼저(이 줄은 모듈 스크립트보다 앞서 돈다) popstate 를 잡아 # 만 바뀐 때는 라우터에 넘기지 않고 그 자리로 스크롤만 한다. */}
         <script dangerouslySetInnerHTML={{ __html: RSC_CHUNKS_EARLY }} />
         <script dangerouslySetInnerHTML={{ __html: HASH_NAV_GUARD }} />
+        <script dangerouslySetInnerHTML={{ __html: APP_MODE }} />
       </head>
       <body>
         <a className="skip-link" href="#main">본문 바로가기</a>

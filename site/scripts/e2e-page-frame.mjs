@@ -3,6 +3,7 @@
 //    뒤로 → 창만 닫히고 주소·문서 그대로 / ✕·Esc 로 닫기 → 뒤로 → 이전 쪽 / 앞으로 가기에 유령 칸 없음 / 전체 → 찾기 바꿔 열기는 칸 하나.
 // ② 위치 허락(가짜 위치 함수가 부름을 센다): 오늘(동네 고르기 2판 › 현재 위치로 찾기 → 내 구 골라진 채 + 근처 3) → 대회 → 코스 "내 위치 켜기" → 코스 다시 = 1번.
 //    거절: 오늘에서 거절 → 코스 "내 위치 켜기" 두 번 = 1번(다시 조르지 않음). 새 창(탭)은 따로 묻는다(sessionStorage).
+// ③ 폰 하단바 가림 0(맨 아래까지 내려도 글·버튼이 바·가운데 ＋ 아래에 숨지 않음) · 앱 안(UA RobomApp/)이면 아래 5칸 숨김 + 윗줄 ▦.
 // BROWSER=webkit 로 웹킷. 포트 E2E_FRAME_PORT(기본 5180).
 import assert from "node:assert/strict";
 import { chromium, webkit } from "playwright";
@@ -201,6 +202,53 @@ for (const answer of ["granted", "denied"]) {
   }
   await context.close();
   console.log(`${name} ${answer}: 같은 창 두 화면 → 위치 요청 1번`);
+}
+
+// ── ③ 폰 하단바(A안: 가운데 ＋기록 동그라미 포함)에 가린 글·버튼 0 · 앱 안(UA RobomApp/)이면 아래 5칸 숨김 + 윗줄 ▦ ──
+{
+  const context = await newContext();
+  const page = await context.newPage();
+  page.on("pageerror", (error) => errors.push(`${name} ${error.message}`));
+  for (const path of ["/today/", "/races/", "/places/", "/train/run/", "/train/gym/", "/meet/feed/", "/meet/", "/tools/", "/log/", "/settings/", "/help/", "/terms/"]) {
+    await page.goto(`${baseUrl}${path}`, { waitUntil: "load" });
+    await ready(page);
+    await settle(page, 500);
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await settle(page, 400);
+    const hidden = await page.evaluate(() => {
+      const bar = document.querySelector(".sh-tabs");
+      if (!bar || getComputedStyle(bar).display === "none") return ["아래 5칸 없음"];
+      // 바 위로 솟은 가운데 동그라미까지 하단바 영역으로 본다.
+      const top = Math.min(...[bar, ...bar.querySelectorAll(".sh-tab-ic")].map((node) => node.getBoundingClientRect().top));
+      const out = [];
+      const nodes = document.querySelectorAll("main a, main button, main input, main select, main [role=button], main h1, main h2, main h3, main p, main li, main label, main small, main b, main span, .sh-foot a, .sh-foot span");
+      for (const node of nodes) {
+        if (node.closest(".sh-tabs, dialog, [popover], [aria-hidden=true], .sr-only")) continue;
+        const style = getComputedStyle(node);
+        if (style.visibility === "hidden" || style.display === "none" || Number(style.opacity) === 0) continue;
+        const own = [...node.childNodes].some((child) => child.nodeType === 3 && child.textContent.trim()) || /^(A|BUTTON|INPUT|SELECT)$/.test(node.tagName);
+        if (!own) continue;
+        const rect = node.getBoundingClientRect();
+        if (rect.width < 2 || rect.height < 2 || rect.bottom <= 0) continue;
+        if (rect.bottom > top + 1) out.push(`${node.tagName.toLowerCase()}.${node.className || ""} "${(node.textContent || node.getAttribute("aria-label") || "").trim().slice(0, 20)}" ${Math.round(rect.bottom)}>${Math.round(top)}`);
+      }
+      return out.slice(0, 5);
+    });
+    assert.deepEqual(hidden, [], `${name} ${path}: 맨 아래까지 내려도 하단바에 가린 글·버튼 없음`);
+  }
+  await context.close();
+  // 앱 안: 아래 5칸은 앱이 그린다 → 사이트 .sh-tabs 숨김, 윗줄 ▦(전체)로 나머지.
+  const app = await newContext({ userAgent: "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36 RobomApp/1.0" });
+  const appPage = await app.newPage();
+  await appPage.goto(`${baseUrl}/today/`, { waitUntil: "load" });
+  await ready(appPage);
+  assert.equal(await appPage.evaluate(() => document.documentElement.hasAttribute("data-robom-app")), true, "앱 표시(html[data-robom-app])");
+  assert.equal(await appPage.locator(".sh-tabs").isVisible(), false, "앱 안: 아래 5칸 숨김");
+  assert.equal(await appPage.locator(".sh-top .sh-tab-more").isVisible(), true, "앱 안: 윗줄 ▦");
+  await appPage.locator(".sh-top .sh-tab-more").click();
+  await appPage.locator("dialog[open] .sh-more-cap").first().waitFor();
+  await app.close();
+  console.log(`${name}: 하단바 가림 0 · 앱 안 아래 5칸 숨김`);
 }
 
 await browser.close();
