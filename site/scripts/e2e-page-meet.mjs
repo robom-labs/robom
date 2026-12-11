@@ -137,8 +137,8 @@ try {
       // 거르기와 0개 지역.
       await page.locator('.mt-filters button:has-text("초보 환영")').click();
       assert.equal(await page.locator(".mt-l1 .mt-card").count(), width === 1440 ? 2 : 1, `${width}: 초보 환영 거르기`);
-      await page.locator('.mt-l3 .mt-fchip:has-text("충남")').click();
-      assert.match(await page.locator(".mt-l3 .mt-empty").innerText(), /충남 정모 0개/);
+      // v2 8 1차(3-1 B-11): 0개 지역(충남) 칩은 접혀서 누를 칩이 없음 — 빈 칸 대신 칩 자체가 안 보임.
+      assert.equal(await page.locator('.mt-l3 .mt-fchip:has-text("충남")').count(), 0, `${width}: 0개 충남 칩 접힘`);
       await page.locator('.mt-l3 .mt-fchip:has-text("제주")').click();
       assert.equal(await page.locator(".mt-l3 .mt-row").count(), 2, `${width}: 제주 정모`);
       // 피드 탭.
@@ -435,7 +435,9 @@ try {
       // 방 정보 서랍.
       await page.locator(".mc-infobtn").click();
       await page.locator(".mc-info").waitFor({ state: "visible" });
-      assert.equal(await page.locator(".mc-info .mc-rule-ic").count(), 3, `${width}: 규칙 3줄`);
+      // v2 8 1차(3-1 C): 공통 규칙 3줄은 들어갈 때 한 번(동의 창, 아래 joinRoom 에서 확인) — 서랍에는 없음. 저장 안 되는 알림 스위치도 없음.
+      assert.equal(await page.locator(".mc-info .mc-rule-ic").count(), 0, `${width}: 서랍에 공통 규칙 없음`);
+      assert.equal(await page.locator(".mc-info .mc-switch").count(), 0, `${width}: 서랍에 알림 스위치 없음`);
       assert.ok(await page.locator(".mc-info .mc-members .mt-temp").count() >= 4, `${width}: 멤버 온도`);
       if (width === 1440 || width === 390) await axe(page, `방 창 ${width}`);
 
@@ -463,7 +465,8 @@ try {
       // 목록은 미리 그린 HTML(처음 2개)로 먼저 뜨고, 붙은 뒤 이 브라우저에 둔 "들어간 방"으로 바뀐다.
       await page.waitForFunction(() => document.querySelectorAll(".mc-chatrow").length === 1, null, { timeout: 10_000 });
       assert.equal(await page.locator(".mc-chatrow", { hasText: "마포 한강 러너" }).count(), 0, `${width}: 나간 방`);
-      assert.match(await page.locator(".mc-head").innerText(), /톡방 참여 1\/3/);
+      // 머리 설명 줄은 지움(3-1 C) — 참여 수는 내 톡방 아래 한도 막대.
+      assert.match(await page.locator('section[aria-label="내 톡방"] .mt-limit').innerText(), /톡방 참여[\s\S]*1 \/ 3개/);
 
       // 방 창에서 들어가기(규칙 동의). 추천 대회방 하나 들어가면 2개, 공식 동네방은 한도에 안 셈, 크루방 하나 더(3개) 뒤 하나 더는 한도 창.
       const joinRoom = async (id) => {
@@ -471,6 +474,7 @@ try {
         await page.locator('.mc-join button:has-text("들어가기")').click();
         const rules = page.locator("dialog.ui-modal[open]");
         assert.equal(await rules.locator("h2").innerText(), "톡방 규칙 3줄", `${width}: ${id} 처음 들어갈 때 규칙`);
+        assert.equal(await rules.locator(".mc-rule-ic").count(), 3, `${width}: ${id} 동의 창에 규칙 3줄`);
         await rules.locator('button:has-text("동의하고 들어가기")').click();
         assert.equal(await page.locator("#mc-input").count(), 1, `${width}: ${id} 들어간 뒤 입력창`);
       };
