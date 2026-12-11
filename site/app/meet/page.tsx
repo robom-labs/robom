@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import { AppShell } from "@/components/shell";
 import { pageMeta } from "@/lib/seo";
+import { TalkDock } from "@/components/talk/TalkDock";
 import { MeetBoard } from "./MeetBoard";
 import "./meet.css";
 
@@ -16,6 +17,7 @@ export default function MeetPage() {
   return (
     <AppShell active="meet" preview>
       <MeetBoard />
+      <TalkDock />
     </AppShell>
   );
 }

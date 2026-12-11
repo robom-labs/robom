@@ -1,0 +1,19 @@
+/* 방장 금 왕관 · 부방장 은 왕관 · 정모 리더 깃발(⑱-20). 네 곳(톡 글 · 멤버 목록 · 프로필 · 정모 참가자)이 같은 모양. */
+.rm-ava { position: relative; display: inline-flex; flex: none; }
+.rm-ava > .mt-ava { width: 100%; height: 100%; }
+.rm-mark { position: absolute; left: 50%; top: 0; transform: translate(-50%, -62%); display: block; line-height: 0; pointer-events: none; }
+.rm-mark svg { display: block; width: 100%; height: auto; overflow: visible; }
+.rm-mark .rm-fill { stroke: var(--c-surface); stroke-width: 1.4; stroke-linejoin: round; }
+.rm-mark .rm-band { stroke-width: 1.6; stroke-linecap: round; }
+.rm-mark[data-mark="leader"] .rm-fill { fill: var(--gold); }
+.rm-mark[data-mark="leader"] .rm-band { stroke: var(--c-warn); }
+.rm-mark[data-mark="co"] .rm-fill { fill: var(--faint); }
+.rm-mark[data-mark="co"] .rm-band { stroke: var(--c-text-2); }
+.rm-mark[data-mark="meetLead"] { left: auto; right: -10%; transform: translateY(-58%); }
+.rm-mark[data-mark="meetLead"] .rm-fill { fill: var(--green); }
+.rm-mark[data-mark="meetLead"] .rm-pole { stroke: var(--c-text); stroke-width: 1.8; stroke-linecap: round; }
+.rm-say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.rm-tag { display: inline-flex; align-items: center; margin-left: var(--sp-1); padding: 0 var(--sp-1); border-radius: var(--rad-sm); font-size: var(--fs-tag); font-weight: var(--fw-heavy); line-height: 1.5; white-space: nowrap; vertical-align: middle; }
+.rm-tag[data-mark="leader"] { background: var(--c-warn-tint); color: var(--c-warn); }
+.rm-tag[data-mark="co"] { background: var(--c-sunken); color: var(--c-text-2); }
+.rm-tag[data-mark="meetLead"] { background: var(--c-ok-tint); color: var(--c-ok); }

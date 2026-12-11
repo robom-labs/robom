@@ -29,7 +29,11 @@ import { SpotMap } from "@/components/meet/SpotMap";
 import { useLiveMeet, useLiveRoom } from "@/components/meet/live";
 import { useGuestAsk } from "@/components/meet/guest-ask";
 import { useRoomMin } from "@/components/meet/room-min";
-import { pollWhileVisible } from "@/lib/live/meet-v2";
+import { pollRooms } from "@/lib/talk/poll";
+import { openRoomTalk } from "@/lib/talk/open";
+import { talkStore } from "@/lib/talk/store";
+import { TalkChips } from "@/components/talk/TalkDock";
+import { RoleAvatar, RoleTag, markOfWord, type RoomMark } from "@/components/meet/RoleMark";
 import { useQueryParam } from "@/components/auth/hooks";
 import { LiveAppeal, LiveBirthday, LiveStatus, liveMeetSource, liveState, sanctionInfo } from "@/components/meet/live-source";
 import { SIDO } from "@/data/regions";
@@ -169,6 +173,11 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
   const leaderName = (item: Room) => leaderOf[item.id] ?? item.host;
   const coOf = (item: Room) => (live ? roomData.members.filter((member) => member.role === "co_leader").map((member) => member.nickname) : coLeaders[item.id] ?? item.coLeaders ?? []);
   const roleOf = (item: Room, name: string) => (live ? liveRole(name) : leaderName(item) === name ? "방장" : coOf(item).includes(name) ? "부방장" : null);
+  /** 왕관 · 깃발(⑱-20, RoleMark 하나): 방장 금 · 부방장 은 · 이 방 다음 정모를 연 사람 깃발. */
+  const markIn = (name: string): RoomMark | null => {
+    const word = room ? roleOf(room, name) : null;
+    return markOfWord(word) ?? (nextMeet && nextMeet.host === name ? "meetLead" : null);
+  };
   const userIdOf = (name: string) => roomData.members.find((member) => member.nickname === name)?.userId ?? null;
   /** 서버 일 하나: 바쁨 표시 → 결과 한 줄 → 자료 다시 읽기. 성공이면 결과, 실패면 null. */
   const act = async <T,>(work: () => Promise<LiveResult<T>>, done?: (data: T) => string | void): Promise<T | null> => {
@@ -232,6 +241,8 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, [mode]);
+  // 폰 방 창: 지금 방도 열린 방 칩에(⑱-19 "폰 1개 + 위 방 칩 줄").
+  useEffect(() => { if (mode === "room" && roomKey && window.innerWidth < 768) talkStore().open(roomKey); }, [mode, roomKey]);
   // 예전 주소(/meet/chat/?room=…, 알림 링크)는 그 방 창으로.
   useEffect(() => { if (mode === "list" && roomParam) window.location.replace(roomHref(roomParam)); }, [mode, roomParam]);
   // 목록 창: 따로 뜬 방 창에서 읽고 돌아오면 안 읽은 수·방 목록을 새로.
@@ -247,11 +258,8 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
   const hasLive = Boolean(live);
   useEffect(() => {
     if (mode !== "list" || !hasLive) return;
-    let first = true;
-    return pollWhileVisible(document, () => {
-      if (first) { first = false; return; }
-      void refreshRoomsRef.current?.();
-    }, 60_000);
+    // 톡 창(접힌 띠 · 칩)과 같은 시계 하나(lib/talk/poll — 처음 한 번은 건너뜀).
+    return pollRooms(() => { void refreshRoomsRef.current?.(); });
   }, [mode, hasLive]);
   useEffect(() => { if (infoOpen) infoCloseRef.current?.focus(); }, [infoOpen]);
   const loadOlder = async () => {
@@ -263,12 +271,24 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
 
   const openRoom = (id: string) => {
     // 목록에서는 방마다 따로 뜨는 창(폰은 같은 탭 꽉 찬 창).
-    if (mode === "list") { setReadRooms((prev) => new Set(prev).add(id)); openRoomWindow(id); return; }
+    // 목록에서는 화면 아래 톡 창(⑱-19, 폰은 칩 + 같은 탭 방 창).
+    if (mode === "list") { setReadRooms((prev) => new Set(prev).add(id)); openRoomTalk(id); return; }
     setActiveId(id);
     setReply(null);
     setDraft("");
     setStickerPick(null);
     setReadRooms((prev) => new Set(prev).add(id));
+  };
+
+  // 새로 만든 방은 모집 안내까지 보이는 방 창으로(목록에서는 따로 뜨는 창).
+  const openNewRoom = (id: string) => { if (mode === "list") { setReadRooms((prev) => new Set(prev).add(id)); openRoomWindow(id); return; } openRoom(id); };
+
+  // 폰 방 창 위 열린 방 칩(⑱-19): 누르면 같은 창 안에서 방 바꾸기(주소도 같이).
+  const pickTalk = (id: string) => {
+    if (id === activeId) return;
+    talkStore().focus(id);
+    openRoom(id);
+    window.history.replaceState(window.history.state, "", roomHref(id));
   };
 
   const toggleMeet = (id: string, title: string) => {
@@ -312,7 +332,7 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
         if (!data) return;
         setCrewOpen(false);
         setCrewName("");
-        openRoom(data.roomId);
+        openNewRoom(data.roomId);
       });
       return;
     }
@@ -322,7 +342,7 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
     setJoinedRooms((prev) => [...prev, crew.id]);
     setCrewOpen(false);
     setCrewName("");
-    openRoom(crew.id);
+    openNewRoom(crew.id);
     toast(crew.recruiting ? `모집 중 1/${roomMin}명 · ${crew.name}` : `크루방 열림 · ${crew.name}`);
   };
 
@@ -537,15 +557,16 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
     if (item.k === "sys") return <li key={item.id} className="mc-sys"><span>{item.text}{item.leaderNote && isLeader && <small> · {item.leaderNote} · 방장만 보임</small>}</span></li>;
     const runner = runnerOf(item.who);
     const mine = item.who === ME;
-    const role = room ? roleOf(room, item.who) : null;
+    const mark = markIn(item.who);
     const head = !mine && (
-      <span className="mc-who"><b>{runner.name}</b>{role && <span className="mc-host">{role}</span>}<TempPill value={runner.temp} /></span>
+      <span className="mc-who"><b>{runner.name}</b><RoleTag mark={mark} /><TempPill value={runner.temp} /></span>
     );
+    const face = <RoleAvatar name={item.who} mark={mark} size={34} />;
     if (item.k === "sticker") {
       const sticker = findSticker(item.set, item.n);
       return (
         <li key={item.id} className={`mc-msg mc-msg--sticker${mine ? " mc-msg--mine" : ""}`}>
-          {!mine && <Avatar name={item.who} size={34} />}
+          {!mine && face}
           <div className="mc-body">
             {head}
             {sticker && <StickerArt sticker={sticker} size={STICKER_SIZE} />}
@@ -560,7 +581,7 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
       );
     }
     if (hidden.has(item.id)) {
-      return <li key={item.id} className="mc-msg"><Avatar name={item.who} size={34} /><div className="mc-body">{head}<p className="mc-bubble mc-bubble--gone"><IcShield size={15} />신고한 글 · 내 화면에서 가림</p></div></li>;
+      return <li key={item.id} className="mc-msg">{face}<div className="mc-body">{head}<p className="mc-bubble mc-bubble--gone"><IcShield size={15} />신고한 글 · 내 화면에서 가림</p></div></li>;
     }
     if (item.k === "meet") {
       const meet = findMeetAny(item.meetId);
@@ -568,7 +589,7 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
       const place = meetPlace(meet);
       return (
         <li key={item.id} className="mc-msg">
-          <Avatar name={item.who} size={34} />
+          {face}
           <div className="mc-body">
             {head}
             <div className="mc-meetcard">
@@ -586,7 +607,7 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
       const open = revealed.has(item.id);
       return (
         <li key={item.id} className="mc-msg">
-          <Avatar name={item.who} size={34} />
+          {face}
           <div className="mc-body">
             {head}
             <p className="mc-bubble mc-bubble--filtered">
@@ -602,7 +623,7 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
     const likeCount = (item.likes ?? 0) + (liked.has(item.id) ? 1 : 0);
     return (
       <li key={item.id} className={`mc-msg${mine ? " mc-msg--mine" : ""}`}>
-        {!mine && <Avatar name={item.who} size={34} />}
+        {!mine && face}
         <div className="mc-body">
           {head}
           {item.reply && <p className="mc-quote"><IcReply size={13} />{item.reply.who}: {item.reply.text}</p>}
@@ -806,7 +827,11 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
   );
 
   // ── 오른쪽: 방 정보 ──
-  const members = live ? roomData.members.map((member) => member.nickname) : room ? (ROOM_MEMBERS[room.id] ?? [room.host, room.last.who].filter((name, index, list) => list.indexOf(name) === index)).filter((name) => !(removed[room.id] ?? []).includes(name)) : [];
+  const memberNames = live ? roomData.members.map((member) => member.nickname) : room ? (ROOM_MEMBERS[room.id] ?? [room.host, room.last.who].filter((name, index, list) => list.indexOf(name) === index)).filter((name) => !(removed[room.id] ?? []).includes(name)) : [];
+  // 멤버 목록 맨 위 = 방장 → 부방장 → 정모 리더(⑱-20 왕관 네 곳 중 하나). 같은 역할 안은 원래 순서.
+  const RANK: Record<RoomMark, number> = { leader: 0, co: 1, meetLead: 2 };
+  const rank = (name: string) => { const mark = markIn(name); return mark ? RANK[mark] : 3; };
+  const members = [...memberNames].sort((a, b) => rank(a) - rank(b));
   const leaderNow = live ? roomData.members.find((member) => member.role === "leader")?.nickname ?? null : null;
   const mutedText = (name: string) => {
     if (!live) return muted[`${room?.id}:${name}`] ? `말 막기 ${muted[`${room?.id}:${name}`]}` : null;
@@ -860,8 +885,8 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
               const runner = runnerOf(name);
               return (
                 <li key={name}>
-                  <Avatar name={name} size={34} />
-                  <span><b>{runner.name}{roleOf(room, name) && <span className="mc-host">{roleOf(room, name)}</span>}{name === ME && <span className="mc-me">나</span>}</b><small>{mutedText(name) ?? (live ? room.area : `${runner.area || room.area} · 정모 ${runner.meets}번`)}</small></span>
+                  <RoleAvatar name={name} mark={markIn(name)} size={34} />
+                  <span><b>{runner.name}<RoleTag mark={markIn(name)} />{name === ME && <span className="mc-me">나</span>}</b><small>{mutedText(name) ?? (live ? room.area : `${runner.area || room.area} · 정모 ${runner.meets}번`)}</small></span>
                   <TempPill value={runner.temp} />
                   {isLeader && name !== ME && roleOf(room, name) !== "방장" && <button type="button" className="mc-manage" onClick={() => setManage({ name, step: "menu", reason: "" })} aria-label={`${runner.name} 관리`}>관리</button>}
                 </li>
@@ -1019,6 +1044,7 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
       {mode === "list" && head}
       {state === "teen" ? <div className="mc-lockwrap"><AgeLock>{live && <LiveBirthday live={live} />}</AgeLock></div> : mode === "room" ? (
         <>
+          <TalkChips current={room?.id ?? null} place="top" onPick={pickTalk} />
           {center}
           {info}
           {infoOpen && <div className="mc-scrim" aria-hidden="true" onClick={() => setInfoOpen(false)} />}
@@ -1096,6 +1122,7 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
           }
           return (
             <div className="mc-manage-menu">
+              <p className="mc-prof"><RoleAvatar name={name} mark={markIn(name)} size={44} /><span><b>{runnerOf(name).name}<RoleTag mark={markIn(name)} /></b><small>{room.name}</small></span></p>
               <button type="button" className={buttonClass({ size: "lg", block: true })} onClick={() => setManage({ ...manage, step: "kick" })}>내보내기</button>
               <div className="mc-rep-acts">
                 <button type="button" className={buttonClass({ size: "lg" })} onClick={() => { if (live) { const userId = userIdOf(name); if (userId) void act(() => muteMember(live.db, roomId, userId, "1h"), () => `${name}님 말 막기 1시간`); setManage(null); return; } setMuted((prev) => ({ ...prev, [`${roomId}:${name}`]: "1시간" })); addSys(roomId, `${name}님 말 막기 1시간`); setManage(null); }}>말 막기 1시간</button>
