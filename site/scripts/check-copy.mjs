@@ -290,16 +290,25 @@ export function totals(groups) {
 }
 
 /** 기준선과 견줌 → { worse: 늘어난 것, better: 줄어든 것(바닥선을 낮출 것) } */
+/** 자료로 쪽 수가 늘고 주는 묶음(대회·코스 상세 등 주소에 [ ] 가 있는 것): 합계 대신 "쪽당 개수(소수 한 자리)"로 잰다.
+ *  대회가 하나 늘었다고 합계가 늘어 빨강이 되지 않게(12/11 #139 CI). 틀에 문장 하나를 더하면 쪽당 1.0 이 늘어 그대로 잡는다. */
+export const isDataGroup = (group) => group.includes("[");
+const perPage = (count, pages) => Math.round(((count ?? 0) * 10) / Math.max(1, pages ?? 1));
+
 export function compare(groups, baseline) {
   const worse = [];
   const better = [];
   for (const [group, counts] of Object.entries(groups)) {
     const base = baseline.groups?.[group];
+    const rated = Boolean(base && isDataGroup(group) && base.pages);
     for (const rule of RULES) {
       const limit = base ? base[rule] ?? 0 : 0;
       const count = counts[rule] ?? 0;
-      if (count > limit) worse.push({ group, rule, count, limit, isNew: !base });
-      else if (base && count < limit) better.push({ group, rule, count, limit });
+      const now = rated ? perPage(count, counts.pages) : count;
+      const cap = rated ? perPage(limit, base.pages) : limit;
+      const extra = rated ? { perPage: now / 10, limitPerPage: cap / 10 } : {};
+      if (now > cap) worse.push({ group, rule, count, limit, isNew: !base, ...extra });
+      else if (base && now < cap) better.push({ group, rule, count, limit, ...extra });
     }
   }
   return { worse, better };
@@ -309,13 +318,17 @@ export function compare(groups, baseline) {
 export function lowered(groups, old) {
   const out = {};
   if (!old) {
-    for (const [group, counts] of Object.entries(groups)) if (RULES.some((rule) => counts[rule] > 0)) out[group] = Object.fromEntries(RULES.map((rule) => [rule, counts[rule] ?? 0]));
+    for (const [group, counts] of Object.entries(groups)) if (RULES.some((rule) => counts[rule] > 0)) out[group] = { ...Object.fromEntries(RULES.map((rule) => [rule, counts[rule] ?? 0])), ...(isDataGroup(group) ? { pages: counts.pages } : {}) };
     return out;
   }
   for (const [group, base] of Object.entries(old.groups ?? {})) {
     const now = groups[group];
     if (!now) continue; // 없어진 묶음(주소가 바뀜): 뺀다 — 같은 이름으로 돌아오면 새 묶음처럼 0
-    const next = Object.fromEntries(RULES.map((rule) => [rule, Math.min(base[rule] ?? 0, now[rule] ?? 0)]));
+    const rated = isDataGroup(group) && base.pages;
+    const next = rated
+      ? Object.fromEntries(RULES.map((rule) => [rule, perPage(now[rule], now.pages) < perPage(base[rule], base.pages) ? now[rule] ?? 0 : base[rule] ?? 0]))
+      : Object.fromEntries(RULES.map((rule) => [rule, Math.min(base[rule] ?? 0, now[rule] ?? 0)]));
+    if (isDataGroup(group)) next.pages = rated && RULES.every((rule) => next[rule] === (base[rule] ?? 0)) ? base.pages : now.pages;
     if (RULES.every((rule) => !next[rule])) continue; // 0 이 되면 목록에서 뺀다(새 묶음과 같이 0 강제)
     out[group] = next;
   }
@@ -362,11 +375,11 @@ function main(argv) {
   console.log(`check-copy: 쪽 ${sum.pages}개 · 묶음 ${sum.groups}개 · 설명 문장 ${sum.sentence}${b ? `(바닥선 ${b.sentence})` : ""} · 그림·지도 아래 풀이 글 ${sum.caption}${b ? `(바닥선 ${b.caption})` : ""} · 풀이 꼴 글 ${sum.hint}${b ? `(바닥선 ${b.hint ?? 0})` : ""}`);
   if (better.length) {
     console.log(`\n줄었어요(${better.length}곳) — 바닥선을 낮춰 주세요: node scripts/check-copy.mjs --update`);
-    for (const p of better) console.log(`  ${p.group} · ${LABEL[p.rule]} ${p.limit} → ${p.count}`);
+    for (const p of better) console.log(`  ${p.group} · ${LABEL[p.rule]} ${p.perPage !== undefined ? `쪽당 ${p.limitPerPage} → ${p.perPage}` : `${p.limit} → ${p.count}`}`);
   }
   if (!worse.length) { console.log("통과 — 늘어난 설명 글이 없어요."); return 0; }
   console.log(`\n설명 글이 늘었어요(${worse.length}곳). 이름표 → 숫자·아이콘 → 눌렀을 때만 ⓘ 로 바꿔 주세요(④-1). 잡은 글 보기: node scripts/check-copy.mjs --show <주소>`);
-  for (const p of worse) console.log(`  ${p.group} · ${LABEL[p.rule]} ${p.count}개 (${p.isNew ? "새 묶음은 0" : `바닥선 ${p.limit}`})`);
+  for (const p of worse) console.log(`  ${p.group} · ${LABEL[p.rule]} ${p.perPage !== undefined ? `쪽당 ${p.perPage}개 (바닥선 쪽당 ${p.limitPerPage})` : `${p.count}개 (${p.isNew ? "새 묶음은 0" : `바닥선 ${p.limit}`})`}`);
   return 1;
 }
 

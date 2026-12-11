@@ -42,7 +42,8 @@
     "/get/[id]/": {
       "sentence": 3,
       "caption": 0,
-      "hint": 1
+      "hint": 1,
+      "pages": 1
     },
     "/help/": {
       "sentence": 7,
@@ -57,7 +58,8 @@
     "/log/[id]/": {
       "sentence": 15,
       "caption": 0,
-      "hint": 24
+      "hint": 24,
+      "pages": 8
     },
     "/login/": {
       "sentence": 1,
@@ -92,12 +94,14 @@
     "/places/[sido]/": {
       "sentence": 0,
       "caption": 36,
-      "hint": 36
+      "hint": 36,
+      "pages": 18
     },
     "/places/[sido]/[id]/": {
       "sentence": 1191,
       "caption": 1202,
-      "hint": 2223
+      "hint": 2223,
+      "pages": 601
     },
     "/places/photo-credits/": {
       "sentence": 7,
@@ -127,22 +131,26 @@
     "/races/[slug]/": {
       "sentence": 6,
       "caption": 910,
-      "hint": 2355
+      "hint": 2355,
+      "pages": 455
     },
     "/races/distance/[group]/": {
       "sentence": 20,
       "caption": 0,
-      "hint": 5
+      "hint": 5,
+      "pages": 5
     },
     "/races/month/[month]/": {
       "sentence": 22,
       "caption": 0,
-      "hint": 22
+      "hint": 22,
+      "pages": 11
     },
     "/races/region/[sido]/": {
       "sentence": 64,
       "caption": 0,
-      "hint": 16
+      "hint": 16,
+      "pages": 16
     },
     "/races/weekend/": {
       "sentence": 3,

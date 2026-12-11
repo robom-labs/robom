@@ -92,3 +92,25 @@ test("바닥선 파일과 package.json 스크립트", () => {
   const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
   assert.match(pkg.scripts["check:copy"], /check-copy\.mjs/);
 });
+
+test("자료 묶음([ ] 주소)은 쪽당 개수로: 대회가 늘어도 빨강 아님 · 틀에 설명 한 줄 더하면 여전히 빨강 · 정적 쪽은 한 줄도 안 늘어남", () => {
+  const baseline = { groups: { "/races/[slug]/": { pages: 455, sentence: 6, caption: 910, hint: 2355 }, "/tools/": { sentence: 0, caption: 0, hint: 0 } } };
+  // 대회 10개가 새로 들어옴(쪽마다 풀이 꼴 5개 남짓 그대로, 자료 문장 2개 더) → 통과
+  let r = compare({ "/races/[slug]/": { pages: 465, sentence: 8, caption: 930, hint: 2403 } }, baseline);
+  assert.deepEqual(r.worse, [], "자료가 늘어 생긴 차이는 빨강이 아님");
+  // 대회 상세 틀(page.tsx)에 설명 문장 한 줄을 더함 → 465쪽 모두 +1 → 쪽당 0.0 → 1.0 → 실패
+  r = compare({ "/races/[slug]/": { pages: 455, sentence: 6 + 455, caption: 910, hint: 2355 } }, baseline);
+  assert.equal(r.worse.length, 1);
+  assert.equal(r.worse[0].rule, "sentence");
+  // 틀에 풀이 꼴 한 줄(출처 줄 등)을 더함 → 실패
+  r = compare({ "/races/[slug]/": { pages: 455, sentence: 6, caption: 910, hint: 2355 + 455 } }, baseline);
+  assert.equal(r.worse[0]?.rule, "hint");
+  // 정적 쪽은 합계 그대로: 설명 문장 한 줄만 늘어도 실패
+  r = compare({ "/tools/": { pages: 1, sentence: 1, caption: 0, hint: 0 } }, baseline);
+  assert.equal(r.worse.length, 1);
+  // --update 는 자료 묶음도 쪽당 값이 줄 때만 낮춘다
+  const down = lowered({ "/races/[slug]/": { pages: 455, sentence: 6, caption: 455, hint: 2355 } }, baseline);
+  assert.equal(down["/races/[slug]/"].caption, 455);
+  const same = lowered({ "/races/[slug]/": { pages: 500, sentence: 9, caption: 1000, hint: 2600 } }, baseline);
+  assert.deepEqual([same["/races/[slug]/"].sentence, same["/races/[slug]/"].caption, same["/races/[slug]/"].hint], [6, 910, 2355], "쪽당 같으면 바닥선 그대로(늘리지 않음)");
+});
