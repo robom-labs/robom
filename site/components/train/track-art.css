@@ -2,7 +2,7 @@
 .ta-wrap { margin: 0; }
 .ta { display: block; width: 100%; height: auto; overflow: visible; }
 /* 크기 4가지(⑱-1): 칩 56×36 · 카드 120×76 · 크게 320×200(좁으면 폭에 맞춰 줄어듦) · 달리는 중(전체 폭) */
-.ta-size-chip { flex: none; width: 56px; height: 36px; }
+.ta-size-chip { flex: none; width: 56px; height: 36px; /* not-tap */ } /* 칩 안의 그림(SVG)일 뿐, 누르는 곳은 바깥 칩(44px) */
 .ta-size-card { flex: none; width: 120px; height: 76px; }
 .ta-size-large { width: 100%; max-width: 320px; aspect-ratio: 320 / 200; }
 .ta-size-live { width: 100%; }
