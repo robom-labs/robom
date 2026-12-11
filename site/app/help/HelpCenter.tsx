@@ -2,7 +2,7 @@
 // 고객센터 찾기 + 왼쪽 분류 + 오른쪽 펼침 답(LAYOUT_MAP 14, 틀 D). 서버로 보내는 것 없이 브라우저 안에서만 거른다.
 // 찾는 말이 질문·답·비슷한 말(words) 어디에든 있으면 보인다. 0개면 "이렇게 찾아볼까요" + 많이 찾는 말 + 문의하기.
 // 찾기 칸 아래 "많이 찾는 말" 칩 줄은 왼쪽 분류(환불·워치…)와 겹쳐 뺐다(REVISION §56 H3) — 결과 0개일 때만 칩을 보여 준다.
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { IconClose, IconSearch } from "@/components/icons";
 import { A, Accordion, Button, Card, FilterChip } from "@/components/ui";
 import { FAQ_CATS, FAQ_KEYWORDS, FAQS, type Faq } from "./faq";
@@ -27,6 +27,14 @@ function search(query: string) {
 
 export function HelpCenter() {
   const [query, setQuery] = useState("");
+  // 화면이 다 켜지기 전에 친 글자도 살린다(느린 폰: 글자는 칸에 남는데 찾기가 안 걸리던 것).
+  const inputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const typed = inputRef.current?.value ?? "";
+    if (!typed) return;
+    const id = requestAnimationFrame(() => setQuery((current) => current || typed));
+    return () => cancelAnimationFrame(id);
+  }, []);
   const [cat, setCat] = useState<CatKey>(HOT);
   const needle = norm(query);
   const list = useMemo(() => (needle ? search(query) : FAQS.filter(inCat(cat))), [needle, query, cat]);
@@ -38,7 +46,7 @@ export function HelpCenter() {
         <label className="ui-search hp-search-box">
           <span className="sr-only">질문 찾기</span>
           <IconSearch size={19} />
-          <input className="ui-input" type="search" value={query} placeholder="궁금한 것 찾기" autoComplete="off" enterKeyHint="search" onChange={(event) => setQuery(event.target.value)} />
+          <input ref={inputRef} className="ui-input" type="search" value={query} placeholder="궁금한 것 찾기" autoComplete="off" enterKeyHint="search" onChange={(event) => setQuery(event.target.value)} />
           {query && <button type="button" className="hp-clear" aria-label="찾는 말 지우기" title="지우기" onClick={() => setQuery("")}><IconClose size={16} /></button>}
         </label>
       </Card>
@@ -78,10 +86,7 @@ export function HelpCenter() {
           )}
           <Card className="hp-notfound">
             <div><b>답을 못 찾았나요?</b><p className="ui-meta">메일 문의 · 평일 2일 안 답변</p></div>
-            <div className="row">
-              <Button href="/refund/">환불 요청</Button>
-              <Button href="#ask">문의하기</Button>
-            </div>
+            <Button href="#ask">문의하기</Button>
           </Card>
         </section>
       </div>

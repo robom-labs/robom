@@ -734,7 +734,7 @@ begin
     insert into auth.users(id, email, aud, role, email_confirmed_at, created_at, updated_at)
     values (r.id, 'meet-qa-' || right(r.id::text, 2) || '@example.invalid', 'authenticated', 'authenticated', now(), now() - interval '30 days', now());
     insert into public.member_handles(user_id, handle) values (r.id, 'qa_meet_' || right(r.id::text, 2));
-    insert into public.profiles(user_id, nickname) values (r.id, r.nick);
+    insert into public.profiles(user_id, nickname, signup_completed_at) values (r.id, r.nick, now());   -- save_plan 은 가입 마친 회원만
     insert into public.profile_private(user_id, birth_year) values (r.id, r.byear)
       on conflict (user_id) do update set birth_year = excluded.birth_year;
     insert into public.user_consents(user_id, consent_type, consent_version, action) values (r.id, 'COMMUNITY_RULES', '2026-10-18', 'ACCEPTED');
@@ -772,10 +772,9 @@ do $$ declare i integer; j jsonb; p uuid := '00000000-0000-4000-8000-00000000aa0
                      '4b eligibility 무료: 한도 3 · 1 · 2 · 2');
   perform pg_temp.ok(not (j->>'can_create_room')::boolean and j->'room_blockers' ? 'LIMIT_CREW_ROOMS_OWNED'
                      and not (j->>'can_open_meetup')::boolean and j->'meetup_blockers' ? 'MEETUP_HOST_LIMIT', '4b eligibility 무료: 크루방·정모 한도 막힘 표시');
-  insert into public.plans(user_id, kind, origin, title, start_on, end_on, engine_version, plan_json)
-  values (auth.uid(), 'run', 'custom', '무료 플랜 하나', current_date, current_date + 30, 1, '{}');
-  perform pg_temp.expect_error($q$insert into public.plans(user_id, kind, origin, title, start_on, end_on, engine_version, plan_json)
-    values (auth.uid(), 'run', 'race', '무료 플랜 둘', current_date, current_date + 30, 1, '{}')$q$, 'PASS_REQUIRED');
+  -- 플랜은 ov13 부터 직접 insert 가 막혀 save_plan 으로(한도는 같은 plans_limit 트리거가 봄 · p_replace false = 있던 플랜 그대로 두고 하나 더)
+  perform public.save_plan('run', 'custom', '무료 플랜 하나', current_date, current_date + 30, 1, '{}'::jsonb, p_replace => false);
+  perform pg_temp.expect_error($q$select public.save_plan('run', 'race', '무료 플랜 둘', current_date, current_date + 30, 1, '{}'::jsonb, p_replace => false)$q$, 'PASS_REQUIRED');
 end $$;
 reset role;
 -- G·H 가 방 하나씩(뒤에서 P·F 가 들어감)
@@ -815,12 +814,10 @@ do $$ declare i integer; j jsonb; p uuid := '00000000-0000-4000-8000-00000000aa0
   perform pg_temp.ok(j->'room_blockers' ? 'LIMIT_CREW_ROOMS_OWNED' and not (j->'room_blockers' ? 'LIMIT_CHAT_ROOMS') and j->'meetup_blockers' ? 'MEETUP_HOST_LIMIT',
                      '4b eligibility 프리미엄: 운영 5/5 · 정모 7/7 막힘, 톡방 6/30 은 안 막힘');
   for i in 1..5 loop
-    insert into public.plans(user_id, kind, origin, title, start_on, end_on, engine_version, plan_json)
-    values (auth.uid(), 'run', case when i % 2 = 0 then 'race' else 'custom' end, '프리미엄 플랜 ' || i, current_date, current_date + 30, 1, '{}');
+    perform public.save_plan('run', case when i % 2 = 0 then 'race' else 'custom' end, '프리미엄 플랜 ' || i, current_date, current_date + 30, 1, '{}'::jsonb, p_replace => false);
   end loop;
   perform pg_temp.ok((select count(*) from public.plans where user_id = auth.uid() and status = 'active') = 5, '4b 프리미엄 진행 중 플랜 5개(대회 플랜 포함, 무료 1 넘음)');
-  perform pg_temp.expect_error($q$insert into public.plans(user_id, kind, origin, title, start_on, end_on, engine_version, plan_json)
-    values (auth.uid(), 'run', 'race', '프리미엄 플랜 여섯', current_date, current_date + 30, 1, '{}')$q$, 'PASS_REQUIRED');
+  perform pg_temp.expect_error($q$select public.save_plan('run', 'race', '프리미엄 플랜 여섯', current_date, current_date + 30, 1, '{}'::jsonb, p_replace => false)$q$, 'PASS_REQUIRED');
   perform pg_temp.expect_error(format('select public.send_chat(%L, %L)', pg_temp.get('RP1'), '혼자 방'), 'ROOM_NOT_OPEN');
 end $$;
 reset role;

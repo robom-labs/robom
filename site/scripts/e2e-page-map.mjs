@@ -184,17 +184,18 @@ try {
     await axe(page, "장소 지도 1440");
   });
 
-  // ── 첫 화면 장소 지도: 휠 양보(쪽 스크롤 + 안내), ⌘/Ctrl+휠 확대, 누른 뒤 휠 확대 ──
+  // ── 긴 쪽 안의 작은 지도(대회 상세 코스 지도, 그린 지도): 휠 양보(쪽 스크롤 + 안내), ⌘/Ctrl+휠 확대, 누른 뒤 휠 확대 ──
+  // (대개편 11a: 첫 화면 소개판 지도가 3초 판에서 빠져, 같은 "협조 휠" 지도가 있는 대회 상세 코스 지도에서 본다.)
   await withPage(1440, 900, async (page) => {
-    await open(page, "/");
-    const scope = ".ld-art--map";
-    // §47: 지도는 넘기는 소개판 5번에 있다 — 5번을 연 뒤 본다.
-    await page.locator(".ld-sl-tab").nth(4).click();
-    await page.locator(`.ld-sl-panel:not([hidden]) ${scope}`).waitFor();
+    await open(page, "/races/ahn-jung-geun-peace-marathon/");
+    const scope = ".rcx-map .rcm";
+    await page.locator(scope).waitFor();
     await page.locator(scope).scrollIntoViewIfNeeded();
     await page.waitForSelector(`${scope} .kmap[data-zoom]`);
-    await page.evaluate(() => window.scrollBy(0, -200));
+    // 지도 위쪽을 화면 위에서 150px 자리로(지도 가운데가 화면 안에 오게, 아래로는 쪽이 더 내려갈 수 있게).
+    await page.evaluate((sel) => window.scrollBy(0, document.querySelector(sel).getBoundingClientRect().top - 150), scope);
     const box = await page.locator(`${scope} .kmap > svg`).boundingBox();
+    assert.ok(box && box.y + box.height * 0.5 < 900, "지도 가운데가 화면 안");
     const z0 = await zoomOf(page, scope);
     const y0 = await page.evaluate(() => window.scrollY);
     await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.5);
@@ -218,7 +219,7 @@ try {
     await page.mouse.wheel(0, -100);
     await zoomChanged(page, z1, scope);
     assert.equal(await page.evaluate(() => window.scrollY), y1, "누른 뒤 휠은 지도 확대");
-    await page.screenshot({ path: resolve(outputDir, "home-map-1440.png") });
+    await page.screenshot({ path: resolve(outputDir, "race-map-wheel-1440.png") });
   });
 
   // ── 코스 선(그린 지도): 고르면 선 · 출발(15~) · 1km(17~) · 지도 출처 줄 · 고른 장소 칸 "코스 4.5km · 한 바퀴" ──
@@ -305,7 +306,7 @@ try {
     assert.match(await page.locator(".pl-card", { hasText: coursePlace.name }).first().locator(".pl-card-len").innerText(), /\d\.\dmi\b/, "카드 코스 줄도 마일");
     assert.doesNotMatch(await page.locator(".pl-card", { hasText: coursePlace.name }).first().locator(".pl-card-len").innerText(), /km/, "카드에 km 남지 않음");
   });
-  console.log(`e2e-page-map: 장소 지도(휠·끌기·두 번·단추·키보드·배율별·목록·주소·층) · 코스 선(그린 지도${naverBuild ? " · 가짜 네이버 지도" : ""}) · 첫 화면 지도(휠 양보·Ctrl+휠·누른 뒤) 통과`);
+  console.log(`e2e-page-map: 장소 지도(휠·끌기·두 번·단추·키보드·배율별·목록·주소·층) · 코스 선(그린 지도${naverBuild ? " · 가짜 네이버 지도" : ""}) · 대회 코스 지도(휠 양보·Ctrl+휠·누른 뒤) 통과`);
 } finally {
   await browser.close();
   server?.close();

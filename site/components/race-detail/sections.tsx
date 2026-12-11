@@ -2,6 +2,7 @@
 import type { ReactNode } from "react";
 import { IconCalendar, IconCheck, IconClock, IconExternal, IconInfo, IconList, IconMap, IconMe, IconPhone, IconPin, IconRoute, IconStar } from "@/components/icons";
 import { OverlayButton } from "@/components/shell";
+import { InfoDot } from "@/components/InfoDot";
 import { A, DistanceChip, SectionTitle } from "@/components/ui";
 import { totalClimb, venueOf, type RaceCourse } from "@/data/race-detail-courses";
 import { ORGANIZER_CHECK_NOTE, RACES_TODAY, type Race } from "@/data/races";
@@ -92,13 +93,17 @@ export function KeyFacts({ race, course, asOf }: { race: Race; course: RaceCours
 
 // ── L1 코스: 종목 버튼 · 코스 지도(네이버 지도 위 선) · 구간 · 출처(RaceCourseExplorer, MASTER_PLAN §15-23) ──
 // 선이 없는 종목도 같은 틀(같은 크기 지도에 출발·도착 장소 핀). 장소 좌표는 data/race-venues.json(확인한 것),
-// 없으면 시·군·구 자리 + 네이버 주소 찾기(장소 이름).
+// 없으면 장소 미정: 시·군·구(모르면 시·도) 둘레 점 원 + "?"(그 자리를 장소처럼 가리키지 않음, v2 5 대회 B-1).
+/** 장소 미정 둘레 원 반지름(km): 시·군·구 가운데 · 시·도 가운데. */
+const AREA_CITY_KM = 5;
+const AREA_SIDO_KM = 20;
+
 export function CourseSection({ race, live, courses, pinLat, pinLng, exact }: { race: Race; live: LiveRace; courses: readonly RaceCourse[]; pinLat: number; pinLng: number; exact: boolean }) {
   const longest = courses[0] ?? null;
   const known = venueOf(race.id);
-  const rough = { name: race.venue, lat: pinLat, lng: pinLng, exact: false, query: race.venue ? `${placeOf(race)} ${race.venue}` : null, placeLabel: exact ? placeOf(race) : race.sido, checked: null };
+  const rough = { name: race.venue, lat: pinLat, lng: pinLng, exact: false, placeLabel: exact ? placeOf(race) : race.sido, areaKm: exact ? AREA_CITY_KM : AREA_SIDO_KM, checked: null };
   const venue: VenueSpot = {
-    ...(known?.name != null && known.lat != null && known.lng != null ? { name: known.name, lat: known.lat, lng: known.lng, exact: true, query: null, placeLabel: placeOf(race), checked: known.checked } : rough),
+    ...(known?.name != null && known.lat != null && known.lng != null ? { name: known.name, lat: known.lat, lng: known.lng, exact: true, placeLabel: placeOf(race), areaKm: AREA_CITY_KM, checked: known.checked } : rough),
     url: known?.url ?? race.officialUrl,
     reason: known?.reason ?? null,
     events: known?.events ?? {},
@@ -133,7 +138,7 @@ export function WeatherSection({ race }: { race: Race }) {
   if (!weather) {
     return (
       <section className="ui-card rd-card rd-wx" data-empty="" aria-labelledby="rd-wx-t">
-        <SectionTitle id="rd-wx-t" action={<span className="rd-head-meta">{RACE_WEATHER_CREDIT.text}</span>}>지난 5년 같은 날 날씨</SectionTitle>
+        <SectionTitle id="rd-wx-t" action={<InfoDot label="날씨 출처"><A href={RACE_WEATHER_CREDIT.url}>{RACE_WEATHER_CREDIT.text} · {RACE_WEATHER_CREDIT.licence}</A></InfoDot>}>지난 5년 같은 날 날씨</SectionTitle>
         <div className="rd-wx-empty">
           <span className="rd-wx-empty-ic" aria-hidden="true"><IconCalendar size={22} /></span>
           <p><b>대회 날짜 발표 전</b><small>날짜 나오면 그날 앞뒤 5년 날씨 표시</small></p>
@@ -151,8 +156,16 @@ export function WeatherSection({ race }: { race: Race }) {
     : `${race.status === "tentative" ? "예정 날짜 " : ""}${race.date ? formatDay(race.date) : md(weather.monthDay)} 기준`;
   return (
     <section className="ui-card rd-card rd-wx" aria-labelledby="rd-wx-t">
-      <SectionTitle id="rd-wx-t" action={<span className="rd-head-meta">{RACE_WEATHER_CREDIT.text}</span>}>지난 5년 같은 날 날씨</SectionTitle>
-      <p className="rd-wx-basis">{basis} · 출발 {startText(weather.start)}{weather.startAssumed ? " 가정(출발 시각 미정)" : ""} 앞뒤 · {weather.station.name} 관측소 {Math.round(weather.station.km)}km</p>
+      <SectionTitle id="rd-wx-t" action={(
+        // 기준·관측소·가정·출처는 ⓘ 하나에(v2 규칙 8: 날씨 그림 아래 풀이 글 0). 법적 출처(기상청 · 공공누리)는 지우지 않는다.
+        <InfoDot label="날씨 기준 · 출처">
+          <span>{years.at(-1)?.year}~{years[0]?.year}년 같은 날 · 출발 1시간 전부터 4시간 뒤{weather.startAssumed ? " · 출발 시각 미정 → 가정" : ""}</span>
+          <span>{weather.station.name} 관측소 {Math.round(weather.station.km)}km · 파란 숫자 비(mm)</span>
+          {weather.station.far && <span className="rd-wx-far">관측소가 멀어 실제와 다를 수 있음</span>}
+          <A href={RACE_WEATHER_CREDIT.url}>{RACE_WEATHER_CREDIT.text} · {RACE_WEATHER_CREDIT.licence}</A>
+        </InfoDot>
+      )}>지난 5년 같은 날 날씨</SectionTitle>
+      <p className="rd-wx-basis">{basis} · 출발 {startText(weather.start)}</p>
       <p className="rd-wx-sum">
         <span>출발 때 평균 <b className="num">{deg(summary.tempStart)}</b></span>
         <span>최저 <b className="num">{deg(summary.tempMin)}</b> · 최고 <b className="num">{deg(summary.tempMax)}</b></span>
@@ -182,8 +195,6 @@ export function WeatherSection({ race }: { race: Race }) {
           </tbody>
         </table>
       </div>
-      {weather.station.far && <p className="rd-wx-far">관측소가 멀어 실제와 다를 수 있음</p>}
-      <p className="rd-wx-foot">{years.at(-1)?.year}~{years[0]?.year}년 같은 날 · 출발 1시간 전부터 4시간 뒤 · 파란 숫자 비(mm) <A href={RACE_WEATHER_CREDIT.url}>{RACE_WEATHER_CREDIT.text} · {RACE_WEATHER_CREDIT.licence}</A></p>
     </section>
   );
 }
