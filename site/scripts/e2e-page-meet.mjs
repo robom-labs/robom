@@ -187,12 +187,15 @@ try {
       assert.equal((await page.locator(".mc-chatrow", { hasText: "마포 한강 러너" }).locator(".mc-unread").innerText()).trim(), "12");
       const row = page.locator(".mc-chatrow", { hasText: "마포 한강 러너" }).locator(".mc-roombtn");
       if (!phone) {
-        const [popup] = await Promise.all([page.waitForEvent("popup"), row.click()]);
-        await popup.waitForLoadState("domcontentloaded");
-        assert.match(popup.url(), /\/meet\/chat\/room\/\?room=mapo-hangang$/, `${width}: 따로 뜨는 창`);
-        const size = await popup.evaluate(() => [window.innerWidth, window.innerHeight]);
-        assert.ok(size[0] <= 440, `${width}: 창 폭 ${size}`);
-        await popup.close();
+        // ⑱-19: 따로 뜨는 창 대신 화면 아래 톡 창(자세한 시험은 e2e-page-talk). 다음 시험을 가리지 않게 닫는다.
+        let popup = false;
+        page.on("popup", () => { popup = true; });
+        await row.click();
+        const win = page.locator('.tk-dock .tk-win[data-room="mapo-hangang"]');
+        await win.waitFor();
+        assert.equal(popup, false, `${width}: 따로 뜨는 창 없음`);
+        await win.locator('button[aria-label="마포 한강 러너 닫기"]').click();
+        await win.waitFor({ state: "detached" });
         assert.equal(await page.locator(".mc-chatrow", { hasText: "마포 한강 러너" }).locator(".mc-unread").count(), 0, `${width}: 연 방은 읽음`);
       } else {
         await Promise.all([page.waitForURL(/\/meet\/chat\/room\/\?room=mapo-hangang$/), row.click()]);
