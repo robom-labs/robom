@@ -219,7 +219,7 @@ main.sh-page--bleed:has(> .pl) { padding: 0; }
 .pl-r-map .wmap { position: absolute; inset: 0; }
 .pl-r-group { margin-top: 32px; }
 .pl-r-n { color: var(--sub); font-size: var(--fs-sub); font-weight: 700; }
-.pl-r-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.pl-r-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
 .pl-r-item { min-width: 0; }
 .pl-r-item[hidden] { display: none; }
 .pl-r-card { min-width: 0; border-radius: 18px; background: #fff; box-shadow: var(--shadow); scroll-margin-top: calc(var(--top-h) + 20px); }
@@ -388,6 +388,14 @@ main.sh-page--bleed:has(> .pl) { padding: 0; }
 }
 /* 시·도 쪽 카드 이름 = 그 코스 쪽 링크(SEO_PLAN 5-8) */
 .pl-r-name { color: inherit; text-decoration: none; }
+/* 시·도 쪽 카드는 폭과 상관없이 이름이 맨 윗줄 전체 폭(사진 옆 좁은 칸에서 긴 이름이 꺾이지 않게) — 아래 찾기 화면 좁은 폭 틀과 같은 모양. */
+.pl-r-name.pl-card { display: grid; grid-template-columns: 72px minmax(0, 1fr); grid-template-areas: "name name" "thumb meta" "thumb len" "say say"; align-items: center; gap: 4px 12px; }
+.pl-r-name .pl-card-main { display: contents; }
+.pl-r-name .pl-card-name { grid-area: name; }
+.pl-r-name .pl-card-meta { grid-area: meta; align-self: end; }
+.pl-r-name .pl-card-len { grid-area: len; align-self: start; }
+.pl-r-name .pl-card-say { grid-area: say; margin-top: 2px; }
+.pl-r-name .pl-thumb { grid-area: thumb; width: 72px; height: 72px; border-radius: 12px; }
 .pl-r-name:hover .pl-card-name { color: var(--coral-ink); text-decoration: underline; text-underline-offset: 3px; }
 
 /* ── 대개편 6+7 1단계 ── */
