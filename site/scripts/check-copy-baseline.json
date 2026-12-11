@@ -2,11 +2,11 @@
   "note": "check-copy 바닥선(쪽 묶음마다 상한, ④-1 글 규칙). --update 는 낮추기만 한다. 새 묶음은 목록에 넣지 않는다(0 강제).",
   "minChars": 10,
   "totals": {
-    "groups": 44,
+    "groups": 66,
     "pages": 1151,
-    "sentence": 1469,
+    "sentence": 1697,
     "caption": 2153,
-    "hint": 4739
+    "hint": 4760
   },
   "groups": {
     "/": {
@@ -236,6 +236,116 @@
       "sentence": 0,
       "caption": 0,
       "hint": 1
+    },
+    "data:corrections/notes.json": {
+      "sentence": 1,
+      "caption": 0,
+      "hint": 0
+    },
+    "data:corrections/place-info-match.json": {
+      "sentence": 3,
+      "caption": 0,
+      "hint": 0
+    },
+    "data:data-notes.ts": {
+      "sentence": 0,
+      "caption": 0,
+      "hint": 3
+    },
+    "data:log.ts": {
+      "sentence": 15,
+      "caption": 0,
+      "hint": 0
+    },
+    "data:meet-preview.ts": {
+      "sentence": 50,
+      "caption": 0,
+      "hint": 0
+    },
+    "data:outfit-v24.json": {
+      "sentence": 60,
+      "caption": 0,
+      "hint": 1
+    },
+    "data:place-info.ts": {
+      "sentence": 2,
+      "caption": 0,
+      "hint": 2
+    },
+    "data:place-photos.json": {
+      "sentence": 10,
+      "caption": 0,
+      "hint": 0
+    },
+    "data:place-slides.ts": {
+      "sentence": 1,
+      "caption": 0,
+      "hint": 0
+    },
+    "data:place-summary.ts": {
+      "sentence": 1,
+      "caption": 0,
+      "hint": 0
+    },
+    "data:places-courses.ts": {
+      "sentence": 1,
+      "caption": 0,
+      "hint": 0
+    },
+    "data:places.json": {
+      "sentence": 0,
+      "caption": 0,
+      "hint": 1
+    },
+    "data:plan-maker.ts": {
+      "sentence": 3,
+      "caption": 0,
+      "hint": 0
+    },
+    "data:plan.ts": {
+      "sentence": 2,
+      "caption": 0,
+      "hint": 0
+    },
+    "data:preview-runner.ts": {
+      "sentence": 17,
+      "caption": 0,
+      "hint": 0
+    },
+    "data:race-venues.json": {
+      "sentence": 4,
+      "caption": 0,
+      "hint": 11
+    },
+    "data:races.json": {
+      "sentence": 3,
+      "caption": 0,
+      "hint": 0
+    },
+    "data:search-index.ts": {
+      "sentence": 2,
+      "caption": 0,
+      "hint": 0
+    },
+    "data:train-compose.ts": {
+      "sentence": 3,
+      "caption": 0,
+      "hint": 0
+    },
+    "data:train-diet.ts": {
+      "sentence": 3,
+      "caption": 0,
+      "hint": 1
+    },
+    "data:train-gym.ts": {
+      "sentence": 47,
+      "caption": 0,
+      "hint": 0
+    },
+    "data:train-library.ts": {
+      "sentence": 0,
+      "caption": 0,
+      "hint": 2
     }
   }
 }

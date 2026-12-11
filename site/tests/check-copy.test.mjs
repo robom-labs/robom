@@ -114,3 +114,30 @@ test("자료 묶음([ ] 주소)은 쪽당 개수로: 대회가 늘어도 빨강 
   const same = lowered({ "/races/[slug]/": { pages: 500, sentence: 9, caption: 1000, hint: 2600 } }, baseline);
   assert.deepEqual([same["/races/[slug]/"].sentence, same["/races/[slug]/"].caption, same["/races/[slug]/"].hint], [6, 910, 2355], "쪽당 같으면 바닥선 그대로(늘리지 않음)");
 });
+
+test("자료 파일(site/data) 글도 파일마다 합계로: 한 줄 더하면 실패 · 법 문서·사전 풀이는 뺌", async () => {
+  const { mkdtempSync, writeFileSync, mkdirSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const { scanData } = await import("../scripts/check-copy.mjs");
+  const dir = mkdtempSync(join(tmpdir(), "check-copy-data-"));
+  mkdirSync(join(dir, "dict"));
+  writeFileSync(join(dir, "races.json"), JSON.stringify([{ id: "a", name: "서울 마라톤", note: "출발 30분 전까지 물품을 맡겨 주세요." }]));
+  writeFileSync(join(dir, "train.ts"), 'export const T = [{ name: "템포런", tip: "숨이 조금 찰 만큼 일정하게 달려요." }];\n// 이 줄은 주석이라 세지 않아요.\n');
+  writeFileSync(join(dir, "legal.ts"), 'export const L = "개인정보는 법에 따라 안전하게 보관합니다.";');
+  writeFileSync(join(dir, "dict", "terms.ts"), 'export const D = "젖산 역치는 젖산이 쌓이기 시작하는 세기예요.";');
+  const before = scanData({ dir });
+  assert.deepEqual(Object.keys(before).sort(), ["data:races.json", "data:train.ts"], "법 문서·사전 풀이·주석은 세지 않음");
+  assert.equal(before["data:races.json"].sentence, 1);
+  const baseline = { groups: before };
+  assert.deepEqual(compare(before, baseline).worse, [], "그대로면 통과");
+  // 자료 파일 한 곳에 설명 문장 한 줄을 더함 → 실패
+  writeFileSync(join(dir, "races.json"), JSON.stringify([{ id: "a", name: "서울 마라톤", note: "출발 30분 전까지 물품을 맡겨 주세요." }, { id: "b", name: "부산 바다", note: "바닷바람이 세니 모자를 꼭 챙겨 오세요." }]));
+  let r = compare(scanData({ dir }), baseline);
+  assert.equal(r.worse.length, 1);
+  assert.deepEqual([r.worse[0].group, r.worse[0].rule], ["data:races.json", "sentence"]);
+  // 새 자료 파일에 풀이 꼴(출처 줄) 하나 → 새 묶음은 0 → 실패
+  writeFileSync(join(dir, "new.ts"), 'export const N = "출처: 대한육상연맹";');
+  r = compare(scanData({ dir }), baseline);
+  assert.ok(r.worse.some((w) => w.group === "data:new.ts" && w.rule === "hint" && w.isNew));
+});

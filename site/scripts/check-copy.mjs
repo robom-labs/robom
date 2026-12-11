@@ -335,17 +335,70 @@ export function lowered(groups, old) {
   return out;
 }
 
+// ── 자료 파일(site/data) 글도 직접 훑는다(12/11 총괄): 쪽 묶음은 자료 묶음을 쪽당으로 보므로, 자료 파일 한 곳에 문장을 더한 것은
+//    쪽 검사로 못 잡는다. 그래서 파일마다 "글 칸 안의 설명 문장·풀이 꼴 글" 합계를 바닥선으로 둔다(늘면 실패 · 줄기만).
+//    묶음 이름은 "data:<파일>" — 정적 쪽처럼 합계 그대로 비교한다. 글이 본문인 파일(법 문서·사전 풀이)은 PROSE_ROUTES 처럼 뺀다.
+export const PROSE_DATA = [
+  /^legal\.ts$/, // 법 문서 본문(/terms/ 등은 PROSE_ROUTES 로 이미 뺌)
+  /^dict\//, // 러닝 사전 낱말 풀이(낱말 쪽의 본문)
+];
+const DATA_DIR = join(SITE, "data");
+
+/** 자료 파일 한 개의 글 칸들(.json 은 모든 문자열 값, .ts 는 따옴표·백틱 문자열 — 줄 주석은 뺌). */
+export function dataStrings(source, isJson) {
+  if (isJson) {
+    const out = [];
+    const walk = (value) => { if (typeof value === "string") out.push(value); else if (value && typeof value === "object") for (const item of Object.values(value)) walk(item); };
+    walk(JSON.parse(source));
+    return out;
+  }
+  const out = [];
+  const code = source.replace(/^\s*\/\/.*$/gm, "");
+  const re = /"((?:[^"\\\n]|\\.)*)"|'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)`/g;
+  let match;
+  while ((match = re.exec(code))) out.push(match[1] ?? match[2] ?? match[3]);
+  return out;
+}
+
+/** 자료 파일 글 세기: { "data:races.json": { pages: 0, sentence, caption: 0, hint } } (0 인 파일은 뺌). */
+export function scanData({ dir = DATA_DIR } = {}) {
+  const groups = {};
+  const files = [];
+  const walk = (folder) => { for (const name of readdirSync(folder, { withFileTypes: true })) { const path = join(folder, name.name); if (name.isDirectory()) walk(path); else if (/\.(json|ts)$/.test(name.name)) files.push(path); } };
+  if (existsSync(dir)) walk(dir);
+  for (const file of files.sort()) {
+    const rel = relative(dir, file).split(sep).join("/");
+    if (PROSE_DATA.some((re) => re.test(rel))) continue;
+    let sentence = 0;
+    let hint = 0;
+    for (const text of dataStrings(readFileSync(file, "utf8"), file.endsWith(".json"))) { sentence += sentencesOf(text).length; if (hintOf(text)) hint += 1; }
+    if (sentence || hint) groups[`data:${rel}`] = { pages: 0, sentence, caption: 0, hint };
+  }
+  return groups;
+}
+
 const LABEL = { sentence: "설명 문장", caption: "그림·지도 아래 풀이 글", hint: "풀이 꼴 글(쓰는 법·출처·기준·범례)" };
 
 function main(argv) {
   const distArg = argv.indexOf("--dist");
   const dist = distArg >= 0 ? join(process.cwd(), argv[distArg + 1]) : join(SITE, "dist", "static");
-  const { groups, pages } = scan({ dist });
+  const { groups: pageGroups, pages } = scan({ dist });
+  const groups = { ...pageGroups, ...scanData() };
   const sum = totals(groups);
 
   const showArg = argv.indexOf("--show");
   if (showArg >= 0) {
     const route = argv[showArg + 1];
+    if (route?.startsWith("data:")) {
+      const rel = route.slice(5);
+      const file = join(DATA_DIR, rel);
+      if (!existsSync(file)) { console.log(`${route} 자료 파일이 없어요(data: 뒤는 site/data 기준 경로)`); return 1; }
+      for (const text of dataStrings(readFileSync(file, "utf8"), file.endsWith(".json"))) {
+        const why = [sentencesOf(text).length ? "설명 문장" : "", hintOf(text) ?? ""].filter(Boolean).join(" · ");
+        if (why) console.log(`  · [${why}] ${text.replace(/\s+/g, " ").slice(0, 160)}`);
+      }
+      return 0;
+    }
     const hit = pages[route];
     if (!hit) { console.log(`${route} 쪽이 없어요(주소는 /today/ 꼴, 법 문서·안내 글은 세지 않음)`); return 1; }
     for (const rule of RULES) { console.log(`${LABEL[rule]} ${hit.found[rule].length}개`); for (const text of hit.found[rule]) console.log(`  · ${text}`); }
