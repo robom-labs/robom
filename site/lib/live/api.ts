@@ -93,6 +93,20 @@ export const LIVE_RPC = {
   roomGroups: "list_room_groups",
   joinDongRoom: "join_dong_room",
   joinRaceRoom: "join_race_room",
+  // v2s ⑱ 맞추기 (20261212090000_v2s_sync · 창구 lib/live/sync-v2.ts)
+  syncPull: "sync_pull",
+  syncPutLines: "sync_put_lines",
+  syncRevertLine: "sync_revert_line",
+  syncPutItem: "sync_put_item",
+  syncRevertItem: "sync_revert_item",
+  syncSetFavorite: "sync_set_favorite",
+  syncPutSettings: "sync_put_settings",
+  syncPutResume: "sync_put_resume",
+  syncClearResume: "sync_clear_resume",
+  mergeRuns: "merge_runs",
+  splitRuns: "split_runs",
+  syncSetRestDay: "sync_set_rest_day",
+  syncRevertRestDay: "sync_revert_rest_day",
 } as const;
 
 export const LIVE_TABLE = {
@@ -114,6 +128,8 @@ export const LIVE_TABLE = {
   planSessions: "plan_sessions",
   activities: "activities",
   myRaces: "my_races",
+  // 대개편 v2 8 — 누구나 읽기(스위치 meet.room_min_members 등). 쓰기는 운영 화면(admin RPC)만.
+  featureFlags: "feature_flags",
 } as const;
 
 /** 앱 0.23.8 부터 있던 "소통 이용 규칙" 동의(톡 보내기 트리거가 본다). 웹은 방 규칙 3줄 동의 때 같이 남긴다. */
