@@ -60,6 +60,8 @@ async function open(page, path) {
 }
 /** 기기 기록 화면이 다 그려질 때까지(뼈대가 빠짐). */
 const ready = (page) => page.waitForFunction(() => document.querySelector(".lgs") && !document.querySelector('.lgs [aria-busy="true"]'));
+/** 창을 Esc · ✕ · 지우기로 닫으면 쌓았던 history 칸을 스스로 되돌려요(lib/back-close). 그 되돌리기가 끝난 뒤에 새로고침 · 다시 열기. */
+const settled = (page) => page.waitForFunction(() => !history.state?.__robomLayer);
 const seed = (page, runs) => page.evaluate(([key, value]) => { localStorage.setItem(key, value); }, [LOG_KEY, JSON.stringify({ v: 1, runs })]);
 
 /** 칩 · 버튼 · 표 칸 · 숫자 칸 글자가 가로 · 세로 가운데인지(1px). 어긋난 것 목록. */
@@ -154,26 +156,26 @@ try {
     // ── 2. 기록 넣기: 틀린 입력 → 오류 한 줄, 맞으면 저장 → 목록 ──
     await empty.locator('a[href="/log/new/"]').click();
     await page.waitForURL(/\/log\/new\/$/);
-    await page.locator(".lgn input[name=time]").waitFor();
-    await layout(page, ".lgn", `${width} 기록 넣기`);
+    await page.locator(".lgw input[name=time]").waitFor();
+    await layout(page, ".lgw", `${width} 기록 넣기`);
     if (axeHere) await axe(page, `/log/new/ ${width}`);
-    await page.locator(".lgn input[name=time]").fill("abc");
-    await page.locator('.lgn button[type=submit]').click();
-    const error = page.locator(".lgn-error");
-    await page.waitForFunction(() => document.querySelector(".lgn-error")?.textContent?.length > 0);
+    await page.locator(".lgw input[name=time]").fill("abc");
+    await page.locator('.lgw button[type=submit]').click();
+    const error = page.locator(".lgw-error");
+    await page.waitForFunction(() => document.querySelector(".lgw-error")?.textContent?.length > 0);
     assert.equal((await error.innerText()).trim(), TIME_ERROR, `${width}: 오류 글`);
     const errBox = await error.evaluate((node) => { const r = document.createRange(); r.selectNodeContents(node); return new Set([...r.getClientRects()].map((q) => Math.round(q.top))).size; });
     assert.ok(errBox <= 2, `${width}: 오류는 한 줄 글(줄바꿈 ${errBox})`);
     assert.match(page.url(), /\/log\/new\/$/, `${width}: 틀리면 그대로`);
-    await layout(page, ".lgn", `${width} 오류`);
+    await layout(page, ".lgw", `${width} 오류`);
     // [몇 바퀴]로 바꿨다가 거리로
-    await page.locator('.lgn-laps').click();
-    assert.equal(await page.locator(".lgn input[name=laps]").isVisible(), true, `${width}: 바퀴 칸`);
-    await page.locator('.lgn-laps').click();
-    await page.locator(".lgn input[name=time]").fill("30:00");
-    await page.locator(".lgn input[name=km]").fill("5");
-    await page.locator('.lgn-chip:has-text("딱 좋아요")').click();
-    await page.locator('.lgn button[type=submit]').click();
+    await page.locator('.lgw-laps').click();
+    assert.equal(await page.locator(".lgw input[name=laps]").isVisible(), true, `${width}: 바퀴 칸`);
+    await page.locator('.lgw-laps').click();
+    await page.locator(".lgw input[name=time]").fill("30:00");
+    await page.locator(".lgw input[name=km]").fill("5");
+    await page.locator('.lgw-chip:has-text("딱 좋아요")').click();
+    await page.locator('.lgw button[type=submit]').click();
     await page.waitForURL(/\/log\/$/);
     await ready(page);
     await page.locator(".lgs-card").first().waitFor();
@@ -216,6 +218,7 @@ try {
       await page.keyboard.press("Escape");
       await page.waitForFunction(() => !document.querySelector("dialog.lgs-sheet[open]"));
     }
+    await settled(page);
     await page.reload({ waitUntil: "domcontentloaded" });
     await ready(page);
     await page.waitForFunction(() => document.querySelectorAll(".lgs-card").length === 2);
@@ -235,6 +238,7 @@ try {
     await page.waitForFunction(() => document.querySelectorAll(".lgs-card").length === 5);
     const detail = wide ? page.locator(".lgs-side") : page.locator("dialog.lgs-sheet[open]");
     const openFirst = async () => {
+      await settled(page);
       await page.locator(".lgs-card").first().click();
       if (!wide) await detail.waitFor({ state: "visible" });
     };
@@ -257,6 +261,7 @@ try {
     if (axeHere) await axe(page, `공유 창 ${width}`);
     await page.keyboard.press("Escape");
     await page.waitForFunction(() => !document.querySelector("dialog[open]"));
+    await settled(page);
 
     // ── 6. 지우기: 기기 기록에서 빠짐 → 5초 안 되돌리기 → 다시 지우고 새로고침해도 없음 ──
     const stored = () => page.evaluate((key) => JSON.parse(localStorage.getItem(key)).runs.length, LOG_KEY);
@@ -270,6 +275,7 @@ try {
     await openFirst();
     await detail.locator('button:has-text("지우기")').click();
     await page.waitForFunction(() => document.querySelectorAll(".lgs-card").length === 4);
+    await settled(page);
     await page.reload({ waitUntil: "domcontentloaded" });
     await ready(page);
     await page.waitForFunction(() => document.querySelectorAll(".lgs-card").length === 4);

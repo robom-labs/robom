@@ -202,7 +202,8 @@ export function drawCard(ctx: Ctx, model: CardModel, theme: CardTheme) {
 }
 
 /** 무엇을 할 수 있나: 파일 공유가 되면 share(폰), 아니면 save(PC · 공유가 막힌 곳). */
-export function shareWay(nav: { canShare?: (data: { files: unknown[] }) => boolean; share?: unknown } | null | undefined, file: unknown): "share" | "save" {
+/** nav 는 브라우저 Navigator(canShare(data: ShareData)) 그대로 받아요 — 메서드 꼴이라 File[] 쪽도 맞아요. 시험은 가짜 nav. */
+export function shareWay(nav: { canShare?(data: { files: File[] }): boolean; share?: unknown } | null | undefined, file: File): "share" | "save" {
   try {
     return nav && typeof nav.share === "function" && typeof nav.canShare === "function" && nav.canShare({ files: [file] }) ? "share" : "save";
   } catch {

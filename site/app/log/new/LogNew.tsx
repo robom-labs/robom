@@ -35,8 +35,8 @@ export function LogNew() {
   const search = useSyncExternalStore(noSubscribe, () => window.location.search, () => null);
   if (!today || search === null) {
     return (
-      <div className="lgn">
-        <header className="lgn-head"><h1>기록 넣기</h1></header>
+      <div className="lgw">
+        <header className="lgw-head"><h1>기록 넣기</h1></header>
         <Skeleton lines={4} height={320} label="칸 준비 중" />
       </div>
     );
@@ -76,42 +76,42 @@ function NewForm({ today, search }: { today: string; search: string }) {
 
   const distance = form.kind !== "strength";
   return (
-    <form className="lgn" onSubmit={save} noValidate aria-labelledby={`${id}-t`}>
-      <header className="lgn-head">
+    <form className="lgw" onSubmit={save} noValidate aria-labelledby={`${id}-t`}>
+      <header className="lgw-head">
         <h1 id={`${id}-t`}>기록 넣기</h1>
-        <A className="lgn-close" href="/log/" aria-label="닫기"><IconClose size={22} /></A>
+        <A className="lgw-close" href="/log/" aria-label="닫기"><IconClose size={22} /></A>
       </header>
-      {planTitle && <Chip tone="accent" className="lgn-plan">오늘 훈련 · {planTitle}</Chip>}
+      {planTitle && <Chip tone="accent" className="lgw-plan">오늘 훈련 · {planTitle}</Chip>}
 
-      <fieldset className="lgn-row">
+      <fieldset className="lgw-row">
         <legend>종류</legend>
-        <div className="lgn-chips lgn-chips--3">
-          {KINDS.map((kind) => <ToggleChip key={kind.key} className="lgn-chip" pressed={form.kind === kind.key} onChange={() => set({ kind: kind.key })}>{kind.label}</ToggleChip>)}
+        <div className="lgw-chips lgw-chips--3">
+          {KINDS.map((kind) => <ToggleChip key={kind.key} className="lgw-chip" pressed={form.kind === kind.key} onChange={() => set({ kind: kind.key })}>{kind.label}</ToggleChip>)}
         </div>
       </fieldset>
 
-      <fieldset className="lgn-row">
+      <fieldset className="lgw-row">
         <legend>날짜</legend>
-        <div className="lgn-chips lgn-chips--3">
-          <ToggleChip className="lgn-chip" pressed={form.day === "today"} onChange={() => set({ day: "today" })}>오늘</ToggleChip>
-          <ToggleChip className="lgn-chip" pressed={form.day === "yesterday"} onChange={() => set({ day: "yesterday" })}>어제</ToggleChip>
-          <ToggleChip className="lgn-chip" pressed={form.day === "pick"} onChange={() => set({ day: "pick", date: form.date || today })}>날짜</ToggleChip>
+        <div className="lgw-chips lgw-chips--3">
+          <ToggleChip className="lgw-chip" pressed={form.day === "today"} onChange={() => set({ day: "today" })}>오늘</ToggleChip>
+          <ToggleChip className="lgw-chip" pressed={form.day === "yesterday"} onChange={() => set({ day: "yesterday" })}>어제</ToggleChip>
+          <ToggleChip className="lgw-chip" pressed={form.day === "pick"} onChange={() => set({ day: "pick", date: form.date || today })}>날짜</ToggleChip>
         </div>
         {form.day === "pick" && (
-          <label className="lgn-field">
+          <label className="lgw-field">
             <span className="sr-only">날짜 고르기</span>
             <input type="date" name="date" max={today} value={form.date} onChange={(event) => set({ date: event.currentTarget.value })} />
           </label>
         )}
       </fieldset>
 
-      <div className="lgn-pair">
-        <label className="lgn-field">
+      <div className="lgw-pair">
+        <label className="lgw-field">
           <span>{form.kind === "strength" ? "시간(분)" : "시간"}</span>
           <input name="time" inputMode={form.kind === "strength" ? "numeric" : "text"} autoComplete="off" placeholder={form.kind === "strength" ? "15" : "30:00"} value={form.time} onChange={(event) => set({ time: event.currentTarget.value })} />
         </label>
         {distance ? (
-          <label className="lgn-field">
+          <label className="lgw-field">
             <span>{form.dist === "laps" ? "바퀴(400m)" : "거리 km"}<small>선택</small></span>
             {form.dist === "laps" ? (
               <input name="laps" inputMode="numeric" autoComplete="off" placeholder="8" value={form.laps} onChange={(event) => set({ laps: event.currentTarget.value })} />
@@ -120,12 +120,12 @@ function NewForm({ today, search }: { today: string; search: string }) {
             )}
           </label>
         ) : (
-          <div className="lgn-pair lgn-pair--in">
-            <label className="lgn-field">
+          <div className="lgw-pair lgw-pair--in">
+            <label className="lgw-field">
               <span>동작</span>
               <input name="moves" inputMode="numeric" autoComplete="off" placeholder="6" value={form.moves} onChange={(event) => set({ moves: event.currentTarget.value })} />
             </label>
-            <label className="lgn-field">
+            <label className="lgw-field">
               <span>세트</span>
               <input name="sets" inputMode="numeric" autoComplete="off" placeholder="2" value={form.sets} onChange={(event) => set({ sets: event.currentTarget.value })} />
             </label>
@@ -133,17 +133,17 @@ function NewForm({ today, search }: { today: string; search: string }) {
         )}
       </div>
       {distance && (
-        <ToggleChip className="lgn-chip lgn-laps" pressed={form.dist === "laps"} onChange={(on) => set({ dist: on ? "laps" : "km" })}>몇 바퀴</ToggleChip>
+        <ToggleChip className="lgw-chip lgw-laps" pressed={form.dist === "laps"} onChange={(on) => set({ dist: on ? "laps" : "km" })}>몇 바퀴</ToggleChip>
       )}
 
-      <fieldset className="lgn-row">
+      <fieldset className="lgw-row">
         <legend>느낌</legend>
-        <div className="lgn-chips lgn-chips--3">
-          {FEELS.map((feel) => <ToggleChip key={feel} className="lgn-chip" pressed={form.feel === feel} onChange={(on) => set({ feel: on ? feel : null })}>{FEEL_NAME[feel]}</ToggleChip>)}
+        <div className="lgw-chips lgw-chips--3">
+          {FEELS.map((feel) => <ToggleChip key={feel} className="lgw-chip" pressed={form.feel === feel} onChange={(on) => set({ feel: on ? feel : null })}>{FEEL_NAME[feel]}</ToggleChip>)}
         </div>
       </fieldset>
 
-      <p className="lgn-error" role="alert" data-copy="error">{error}</p>
+      <p className="lgw-error" role="alert" data-copy="error">{error}</p>
       <Button type="submit" variant="primary" size="lg" block busy={busy}>저장</Button>
     </form>
   );
