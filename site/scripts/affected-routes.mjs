@@ -40,7 +40,7 @@ export const SCRIPT_ROUTES = {
   "e2e-page-meet.mjs": /^\/meet\//,
   // 8 모임·톡방 1차: 손님 문 · 마지막 말+안 읽은 수 · 이전 말 · 1명부터 글(가짜 로그인 + 가짜 서버).
   "e2e-page-meet-v2.mjs": /^\/meet\//,
-  "e2e-page-misc.mjs": /^\/($|help\/|places\/$|premium\/|today\/|404)/,
+  "e2e-page-misc.mjs": /^\/($|help\/|places\/$|premium\/|start\/|today\/|404)/,
   "e2e-page-nickname.mjs": /^\/(welcome|settings)\//,
   "e2e-page-plan.mjs": /^\/plan\//,
   "e2e-page-seo.mjs": /^\/(guide|places|races|tools)\//,
