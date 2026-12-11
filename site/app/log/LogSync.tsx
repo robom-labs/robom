@@ -2,10 +2,12 @@
 // 기록(⑱-7 판 Sync · ⑱-15 배치): 이 기기의 기록 = 수기 · 파일 · 타이머 · 앱. 겹친 타이머 + 워치는 카드 하나(⌚).
 // 폰: 위 칩 줄 + 카드 목록, 자세히는 아래 시트 / 태블릿 세로: 카드 2~3열 + 시트 / 가로 · PC: 목록 60 : 자세히 40.
 // 기록 5개 전에는 분석 자리에 도장 판. 못 한 날 빨간 표시 · "실패" 글은 없어요(⑱-2).
+// [오늘은 쉬기]: 오늘 기록이 없을 때만. 쉬는 날도 이어 간 주에 한 것으로 쳐요(activeStreak).
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { IconChevronRight, IconDownload, IconShare, IconTrash } from "@/components/icons";
 import { IconRobom, IconWatch } from "@/components/log/LogIcons";
 import { levelChanged, useDeviceLog, useDevicePlan, useLevelMemory } from "@/components/log/sync-store";
+import { useRestDays, type RestWhere } from "@/components/log/rest-store";
 import { Button, Card, Chip, EmptyState, Sheet, Skeleton, ToggleChip } from "@/components/ui/ds";
 import { FEEL_NAME, FIT_LEVEL_NAME } from "@/lib/blocks/types";
 import { formatDay, todayInKorea } from "@/lib/dates";
@@ -14,9 +16,10 @@ import { answerMatch } from "@/lib/records/match";
 import { chooseWatchDistance, keepApart, mergeLog, type LogCard } from "@/lib/records/merge";
 import { markAsked, saveRelevelMemory } from "@/lib/records/relevel";
 import { putRecords, removeRun, type DeviceRun } from "@/lib/records/quick";
+import { logStreak, restCard } from "@/lib/records/rest";
 import { readMe, saveMe } from "@/lib/me-values";
 import {
-  activeWeeks, bigTime, CHIP_LABEL, chipOf, chipsFor, currentLevel, filterCards, kmText, levelCard, matchQuestion, mergeButtons, monthCells, monthSummary,
+  bigTime, CHIP_LABEL, chipOf, chipsFor, currentLevel, filterCards, kmText, levelCard, matchQuestion, mergeButtons, monthCells, monthSummary,
   cardRecordIds, paceText, planBlockOn, planDateOf, planLines, showStampBoard, withFitLevel, sourceOf, stampLadder, type KindChip,
 } from "@/lib/records/screen";
 import { markDone, writePlan, type StoredPlan } from "@/lib/plan-store/store";
@@ -32,6 +35,7 @@ export function LogSync() {
   const runs = useDeviceLog();
   const plan = useDevicePlan();
   const level = useLevelMemory();
+  const rest = useRestDays();
   const [chip, setChip] = useState<KindChip>("all");
   const [picked, setPicked] = useState<string | null>(null);
   const [sheet, setSheet] = useState(false);
@@ -59,6 +63,8 @@ export function LogSync() {
     );
   }
 
+  const restDays = rest.dates ?? [];
+  const streakWeeks = logStreak(runs, restDays, today).weeks;
   const block = planBlockOn(plan, today);
   const ask = matchQuestion(runs, planLines(plan, today));
   const lv = levelCard(runs, today, currentLevel(level.level, plan), level.memory);
@@ -100,6 +106,7 @@ export function LogSync() {
 
       {block && <PlanDone title={block.title} min={block.min} />}
       {ask && <MatchAsk ask={ask} plan={plan} />}
+      {rest.dates && <RestToday key={today} today={today} state={restCard(runs, restDays, today)} onRest={rest.rest} onUndo={rest.unrest} />}
 
       {empty ? (
         <Card className="lgs-empty">
@@ -142,7 +149,7 @@ export function LogSync() {
       {lv.result.count > 0 && <LevelBox card={lv} today={today} />}
 
       <section className="lgs-ana" aria-labelledby="lgs-ana-title">
-        {showStampBoard(runs.length) ? <StampBoard runs={runs} /> : <MonthBox runs={runs} today={today} />}
+        {showStampBoard(runs.length) ? <StampBoard runs={runs} /> : <MonthBox runs={runs} today={today} weeks={streakWeeks} />}
       </section>
 
       <LogImport open={importing} onClose={() => setImporting(false)} />
@@ -168,6 +175,59 @@ function PlanDone({ title, min }: { title: string; min: number }) {
         <p><b>{title}</b><span>{min}분</span></p>
       </div>
       <Button variant="secondary" href="/log/new/?from=plan">했어요</Button>
+    </Card>
+  );
+}
+
+/** [오늘은 쉬기] → "오늘은 쉬는 날이에요" + 5초 [되돌리기]. 서버 · 기기 어디에도 못 적으면 됐다고 하지 않아요. */
+function RestToday({ today, state, onRest, onUndo }: {
+  today: string;
+  state: ReturnType<typeof restCard>;
+  onRest: (date: string) => Promise<RestWhere | null>;
+  onUndo: (date: string, where: RestWhere) => Promise<boolean>;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [undo, setUndo] = useState<RestWhere | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  useEffect(() => {
+    if (!undo) return;
+    const timer = window.setTimeout(() => setUndo(null), 5000);
+    return () => window.clearTimeout(timer);
+  }, [undo]);
+  if (state === "hidden") return null;
+  const take = async () => {
+    setBusy(true);
+    setNote(null);
+    const where = await onRest(today);
+    setBusy(false);
+    if (where) setUndo(where);
+    else setNote("지금은 쉬기를 적지 못했어요. 잠시 뒤 다시 눌러 주세요.");
+  };
+  const back = async () => {
+    if (!undo) return;
+    setBusy(true);
+    const ok = await onUndo(today, undo);
+    setBusy(false);
+    setUndo(null);
+    if (!ok) setNote("되돌리지 못했어요. 잠시 뒤 다시 해 주세요.");
+  };
+  return (
+    <Card as="section" className="lgs-rest" aria-labelledby="lgs-rest-title">
+      {state === "resting" ? (
+        <div className="lgs-rest-row">
+          <h2 id="lgs-rest-title">오늘은 쉬는 날이에요</h2>
+          {undo && <Button variant="secondary" busy={busy} onClick={back}>되돌리기</Button>}
+        </div>
+      ) : (
+        <div className="lgs-rest-row">
+          <div className="lgs-rest-tx">
+            <h2 id="lgs-rest-title">오늘 쉬어도 괜찮아요</h2>
+            <p>쉬는 날도 이어 가기에 들어가요</p>
+          </div>
+          <Button variant="secondary" busy={busy} onClick={take}>오늘은 쉬기</Button>
+        </div>
+      )}
+      {note && <p className="lgs-rest-note" role="status">{note}</p>}
     </Card>
   );
 }
@@ -326,11 +386,10 @@ function StampBoard({ runs }: { runs: Parameters<typeof stampLadder>[0] }) {
   );
 }
 
-function MonthBox({ runs, today }: { runs: Parameters<typeof monthCells>[0] & Parameters<typeof monthSummary>[0]; today: string }) {
+function MonthBox({ runs, today, weeks }: { runs: Parameters<typeof monthCells>[0] & Parameters<typeof monthSummary>[0]; today: string; weeks: number }) {
   const key = today.slice(0, 7);
   const cells = monthCells(runs, key);
   const sum = monthSummary(runs, key);
-  const weeks = activeWeeks(runs, today);
   return (
     <Card className="lgs-month">
       <h2 id="lgs-ana-title">{Number(key.slice(5))}월</h2>
