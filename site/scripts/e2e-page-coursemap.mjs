@@ -296,10 +296,11 @@ try {
   // ── 러닝 코스 상세 지도(2-1 B-4): 처음 배율이 핀 하나가 아니라 코스 선 전체에 맞춰짐(선이 지도 안) ──
   for (const [width, height] of [[390, 844], [1440, 900]]) {
     await withPage(width, height, async (page) => {
-      await open(page, `/places/gyeonggi/${PLACE.id}/`);
+      // 코스 상세는 쪽 대부분이 서버 HTML 이라 open()(본문 단추 하이드레이션 기다림) 대신 지도 선이 그려질 때까지만 기다린다.
+      await page.goto(`${baseUrl}/places/gyeonggi/${PLACE.id}/`, { waitUntil: "domcontentloaded" });
       const box = page.locator(".cx-place-map");
       await box.scrollIntoViewIfNeeded();
-      await page.locator(".cx-place-map .kmap-line").first().waitFor();
+      await page.locator(".cx-place-map .kmap-line").first().waitFor({ timeout: 20_000 });
       await page.waitForTimeout(400);
       const inside = await page.evaluate(() => {
         const map = document.querySelector(".cx-place-map").getBoundingClientRect();

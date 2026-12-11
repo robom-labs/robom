@@ -225,7 +225,9 @@ main.sh-page--bleed:has(> .pl) { padding: 0; }
 .pl-r-card { min-width: 0; border-radius: 18px; background: #fff; box-shadow: var(--shadow); scroll-margin-top: calc(var(--top-h) + 20px); }
 .pl-r-card .pl-card-name { font-size: 16px; letter-spacing: -.03em; text-wrap: balance; } /* 긴 장소 이름(용인미르스타디움 보조경기장 트랙)이 마지막 줄에 한 낱말만 떨어지지 않게 두 줄을 고르게 */
 .pl-r-card:target { box-shadow: inset 0 0 0 2px var(--coral), var(--shadow); background: var(--hover); }
-.pl-r-card .pl-card-say { white-space: nowrap; }
+.pl-r-card .pl-card-say { white-space: normal; }
+.pl-r-naver { display: flex; align-items: center; gap: 5px; min-height: var(--tap); padding: 0 18px 4px; color: var(--coral-ink); font-size: var(--fs-sub); font-weight: 800; }
+.pl-r-naver:hover { text-decoration: underline; text-underline-offset: 3px; }
 .pl-r-group .pl-more { margin-top: 14px; }
 .pl-r-photos { margin-top: 18px; font-size: 12px; }
 .pl-r-photos a { display: inline-flex; align-items: center; min-height: 32px; color: var(--sub); text-decoration: underline; text-underline-offset: 2px; }
@@ -385,8 +387,7 @@ main.sh-page--bleed:has(> .pl) { padding: 0; }
   .pl-where-text b { font-size: 20px; }
 }
 /* 시·도 쪽 카드 이름 = 그 코스 쪽 링크(SEO_PLAN 5-8) */
-.pl-r-name { display: flex; align-items: center; gap: 12px; min-height: 100px; padding: 12px 16px 12px 12px; border-radius: inherit; color: inherit; text-decoration: none; }
-.pl-r-name:hover { background: var(--hover); }
+.pl-r-name { color: inherit; text-decoration: none; }
 .pl-r-name:hover .pl-card-name { color: var(--coral-ink); text-decoration: underline; text-underline-offset: 3px; }
 
 /* ── 대개편 6+7 1단계 ── */

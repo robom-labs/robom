@@ -19,6 +19,7 @@ import { placePath } from "@/lib/race-collections";
 import { SITE_ORIGIN } from "@/lib/site";
 import { KIND_COLOR, KIND_FILTERS, KIND_GLYPH, KindLabel, kindIconOf, kindName } from "../kinds";
 import { lenOf, thumbOf } from "../card-data";
+import { NaverPhotosLink } from "../PlacePhotos";
 import { PlaceThumb } from "../thumb";
 import { LengthLine } from "../units";
 import { RegionList } from "./RegionList";
@@ -84,11 +85,11 @@ function structuredData(sido: Sido, places: readonly Place[]) {
   };
 }
 
-/** 작은 카드(사진 1장 · 이름 · 종류·지역 · 코스 길이 · 한 줄 설명). 카드 전체가 그 코스 쪽 링크. */
+/** 작은 카드(사진 1장 · 이름 · 종류·지역 · 코스 길이 · 한 줄 설명). 카드 전체가 그 코스 쪽 링크, 아래 한 줄은 네이버 지도 사진·리뷰(§15-21). */
 function PlaceCard({ place }: { place: Place }) {
   return (
     <article className="pl-r-card" id={place.id}>
-      <A className="pl-r-name" href={placePath(place)}>
+      <A className="pl-card pl-r-name" href={placePath(place)}>
         <PlaceThumb place={place} thumb={thumbOf(place)} />
         <div className="pl-card-main">
           <h2 className="pl-card-name">{place.name}</h2>
@@ -97,6 +98,7 @@ function PlaceCard({ place }: { place: Place }) {
           <span className="pl-card-say">{placeSummary(place)}</span>
         </div>
       </A>
+      <NaverPhotosLink place={place} className="pl-r-naver" />
     </article>
   );
 }
