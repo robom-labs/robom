@@ -192,7 +192,7 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ slu
             </section>
           </div>
           <div className="rd-o-together"><TogetherSection raceId={race.id} /></div>
-          <div className="rd-o-way"><Fold name="way" label="가는 길 · 짐 보관" icon={<IconPin size={17} />} hint={race.venue?.split(" / ")[0]}><WaySection race={race} /></Fold></div>
+          <div className="rd-o-way"><Fold name="way" label="가는 길 · 짐 보관" icon={<IconPin size={17} />}><WaySection race={race} /></Fold></div>
           <div className="rd-o-phone"><PhoneSection /></div>
           <div className="rd-o-similar">
             <Fold name="similar" label="비슷한 대회" icon={<IconFlag size={17} />}>
