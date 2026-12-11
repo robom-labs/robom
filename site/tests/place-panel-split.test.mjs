@@ -31,7 +31,10 @@ test("고른 코스 칸이 부르는 파일은 사진 출처 · 안내 원본을
 });
 
 test("칸 조각: 시·도마다 하나 · 모든 장소의 사진 · 안내가 제 시·도 조각에 · 조각마다 작다", async () => {
-  const plugin = placePanel();
+  // 안내 줄은 vite.config.ts 가 data/place-info.ts 의 placeFacts 를 넘긴다(placeFacts 자체는 data-coverage 시험이 본다). 여기서는 넘긴 값이 그대로 담기는지.
+  const meta = { text: "TourAPI", url: "https://api.visitkorea.or.kr/", license: "공공누리", licenseUrl: "https://www.kogl.or.kr/", area: "", facility: "", asOf: "2026-12-11", empty: "공식 안내 없음" };
+  const facts = (place) => [{ key: "address", label: "주소", value: `${place.sido} ${place.city}`, empty: false }];
+  const plugin = placePanel({ facts, meta });
   plugin.configResolved({ root });
   const ctx = { addWatchFile() {} };
   const index = plugin.load.call(ctx, "\0virtual:place-panel");
@@ -46,14 +49,13 @@ test("칸 조각: 시·도마다 하나 · 모든 장소의 사진 · 안내가 
     total += code.length;
     assert.ok(code.length < 200_000, `${name} 조각 ${code.length}B`);
     const part = JSON.parse(code.replace(/^export default /, "").replace(/;$/, ""));
-    assert.equal(part.meta.text, info.source);
-    assert.equal(part.meta.empty, "공식 안내 없음");
+    assert.deepEqual(part.meta, meta);
     for (const place of places.filter((item) => item.sido === name)) {
       const entry = part.places[place.id];
       assert.ok(entry, `${place.id} 조각에 있음`);
       assert.deepEqual(entry.photos.map((photo) => photo.src), (photos[place.id] ?? []).map((photo) => photo.src), `${place.id} 사진`);
       assert.deepEqual(entry.info, info.places[place.id] ?? null, `${place.id} 안내`);
-      assert.deepEqual(entry.facts.map((fact) => fact.key), ["address", "hours", "closed", "fee", "parking", "toilet", "tel"], `${place.id} 안내 줄`);
+      assert.deepEqual(entry.facts, facts(place), `${place.id} 안내 줄`);
       for (const photo of entry.photos) assert.ok(photo.author !== undefined && photo.license && photo.source && photo.page, `${place.id} 사진 출처 칸`);
     }
   }
