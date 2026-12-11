@@ -1,0 +1,1706 @@
+{
+ "version": 1,
+ "asOf": "2026-12-11",
+ "note": "동작 사전 1.0 · ⑱-17 · 로봄이 공개 자료를 보고 새로 쓴 글(옮겨 적지 않음) · 근육 키 data/train-gym.ts Muscle",
+ "sources": [
+  {
+   "name": "ACSM — Stretching and Flexibility Guidelines Update(2021)",
+   "url": "https://www.acsm.org/blog-detail/acsm-certified-blog/2021/03/18/stretching-and-flexibility-guidelines-update",
+   "for": "스트레칭 10~30초 · 2~4번"
+  },
+  {
+   "name": "Wiewelhove 외, A Meta-Analysis of the Effects of Foam Rolling(2019, PMC6878859)",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6878859",
+   "for": "폼롤러 부위마다 30초~2분"
+  },
+  {
+   "name": "Houston Methodist — Foam Rolling 101",
+   "url": "https://www.houstonmethodist.org/blog/articles/2020/jul/foam-rolling-101-who-should-do-it-when-to-do-it-how-to-do-it/",
+   "for": "폼롤러 부위마다 1분쯤 · 2분 넘기지 않기 · 뼈 · 관절 피하기"
+  },
+  {
+   "name": "MetroHealth — Warm-up stretches for runners",
+   "url": "https://www.metrohealth.org/en/besimplywell/content/warm-up-stretches-for-runners/",
+   "for": "다리 흔들기 · 걷는 런지 · 하이 니 · 엉덩이 차기 — 달리기 전 동적 준비"
+  },
+  {
+   "name": "Bizzini · Dvorak, FIFA 11+ 체계적 고찰(PMC)",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8847925",
+   "for": "한 발 서기 · 노르딕 · 스쿼트 · 런지 · 플랭크 — 부상 줄이는 준비 프로그램 동작"
+  },
+  {
+   "name": "국민건강보험공단 건강 소식지 — 스트레칭",
+   "url": "https://www.nhis.or.kr/magazin/81/html/sub_012_2.html",
+   "for": "당기는 느낌까지만 · 아프면 멈춤"
+  },
+  {
+   "name": "MSD 매뉴얼(일반인용) — 운동 프로그램 시작하기",
+   "url": "https://www.msdmanuals.com/ko/home/기초/운동과-건강/운동-프로그램-시작하기",
+   "for": "준비 운동 · 정리 운동 · 근력 횟수 범위"
+  },
+  {
+   "name": "로봄 근력 자료 data/train-gym.ts(MOVES)",
+   "url": "",
+   "for": "근력 20동작의 id · 이름 · 부위 키를 그대로 씀"
+  }
+ ],
+ "groups": [
+  {
+   "id": "warmup",
+   "name": "준비 운동"
+  },
+  {
+   "id": "drill",
+   "name": "드릴"
+  },
+  {
+   "id": "strength",
+   "name": "근력"
+  },
+  {
+   "id": "stretch",
+   "name": "스트레칭"
+  },
+  {
+   "id": "foam",
+   "name": "폼롤러"
+  }
+ ],
+ "moves": [
+  {
+   "id": "brisk-walk",
+   "name": "빠르게 걷기",
+   "group": "warmup",
+   "muscles": [
+    "calf",
+    "quads",
+    "hipf"
+   ],
+   "purposes": [
+    "몸풀기"
+   ],
+   "equipment": "없음",
+   "dose": {
+    "unit": "sec",
+    "value": 120,
+    "sets": 1,
+    "perSide": false
+   },
+   "mistake": "처음부터 숨이 찰 만큼 서두름",
+   "easier": {
+    "text": "천천히 걷기"
+   },
+   "harder": {
+    "move": "easy-jog"
+   }
+  },
+  {
+   "id": "easy-jog",
+   "name": "가볍게 조깅",
+   "group": "warmup",
+   "muscles": [
+    "calf",
+    "quads",
+    "gmax"
+   ],
+   "purposes": [
+    "몸풀기"
+   ],
+   "equipment": "없음",
+   "dose": {
+    "unit": "sec",
+    "value": 300,
+    "sets": 1,
+    "perSide": false
+   },
+   "mistake": "몸이 덜 풀린 채 속도부터 올림",
+   "easier": {
+    "move": "brisk-walk"
+   },
+   "harder": {
+    "text": "보폭 그대로 조금 빠르게"
+   }
+  },
+  {
+   "id": "leg-swing-front",
+   "name": "다리 앞뒤 흔들기",
+   "group": "warmup",
+   "muscles": [
+    "hipf",
+    "hams"
+   ],
+   "purposes": [
+    "고관절",
+    "몸풀기"
+   ],
+   "equipment": "없음",
+   "dose": {
+    "unit": "reps",
+    "value": 10,
+    "sets": 1,
+    "perSide": true,
+    "tempoSec": 1.5
+   },
+   "mistake": "허리까지 같이 흔들림",
+   "easier": {
+    "text": "작게 흔들기"
+   },
+   "harder": {
+    "move": "leg-swing-side"
+   }
+  },
+  {
+   "id": "leg-swing-side",
+   "name": "다리 옆으로 흔들기",
+   "group": "warmup",
+   "muscles": [
+    "add",
+    "gmed"
+   ],
+   "purposes": [
+    "고관절",
+    "몸풀기"
+   ],
+   "equipment": "없음",
+   "dose": {
+    "unit": "reps",
+    "value": 10,
+    "sets": 1,
+    "perSide": true,
+    "tempoSec": 1.5
+   },
+   "mistake": "몸통이 다리 따라 기울어짐",
+   "easier": {
+    "text": "벽 짚고 작게"
+   },
+   "harder": {
+    "move": "carioca"
+   }
+  },
+  {
+   "id": "hip-circle",
+   "name": "고관절 열기",
+   "group": "warmup",
+   "muscles": [
+    "gmed",
+    "hipf"
+   ],
+   "purposes": [
+    "고관절",
+    "엉덩이"
+   ],
+   "equipment": "없음",
+   "dose": {
+    "unit": "reps",
+    "value": 8,
+    "sets": 1,
+    "perSide": true,
+    "tempoSec": 3
+   },
+   "mistake": "무릎 대신 허리를 돌림",
+   "easier": {
+    "text": "벽 짚고 하기"
+   },
+   "harder": {
+    "text": "걸으면서 열기"
+   }
+  },
+  {
+   "id": "walking-lunge",
+   "name": "걷는 런지",
+   "group": "warmup",
+   "muscles": [
+    "quads",
+    "gmax"
+   ],
+   "purposes": [
+    "허벅지",
+    "무릎"
+   ],
+   "equipment": "없음",
+   "dose": {
+    "unit": "reps",
+    "value": 8,
+    "sets": 1,
+    "perSide": true,
+    "tempoSec": 3
+   },
+   "mistake": "앞 무릎이 안쪽으로 모임",
+   "easier": {
+    "text": "보폭 작게 · 얕게"
+   },
+   "harder": {
+    "move": "lunge-twist"
+   }
+  },
+  {
+   "id": "lunge-twist",
+   "name": "런지 비틀기",
+   "group": "warmup",
+   "muscles": [
+    "quads",
+    "core"
+   ],
+   "purposes": [
+    "코어",
+    "몸풀기"
+   ],
+   "equipment": "없음",
+   "dose": {
+    "unit": "reps",
+    "value": 6,
+    "sets": 1,
+    "perSide": true,
+    "tempoSec": 4
+   },
+   "mistake": "골반까지 같이 돌아감",
+   "easier": {
+    "move": "walking-lunge"
+   },
+   "harder": {
+    "move": "worlds-greatest"
+   }
+  },
+  {
+   "id": "inchworm",
+   "name": "인치웜",
+   "group": "warmup",
+   "muscles": [
+    "hams",
+    "core",
+    "sho"
+   ],
+   "purposes": [
+    "코어",
+    "몸풀기"
+   ],
+   "equipment": "없음",
+   "dose": {
+    "unit": "reps",
+    "value": 5,
+    "sets": 1,
+    "perSide": false,
+    "tempoSec": 8
+   },
+   "mistake": "허리가 처진 채 손으로 걸음",
+   "easier": {
+    "text": "무릎 조금 굽히기"
+   },
+   "harder": {
+    "text": "손 걸음 끝에 푸시업 1회"
+   }
+  },
+  {
+   "id": "worlds-greatest",
+   "name": "런지 팔 뻗기",
+   "group": "warmup",
+   "muscles": [
+    "hipf",
+    "hams",
+    "core"
+   ],
+   "purposes": [
+    "고관절",
+    "몸풀기"
+   ],
+   "equipment": "없음",
+   "dose": {
+    "unit": "reps",
+    "value": 4,
+    "sets": 1,
+    "perSide": true,
+    "tempoSec": 8
+   },
+   "mistake": "뒷무릎이 바닥에 털썩 닿음",
+   "easier": {
+    "text": "뒷무릎 바닥에 대고"
+   },
+   "harder": {
+    "text": "손을 끝까지 하늘로"
+   }
+  },
+  {
+   "id": "ankle-circle",
+   "name": "발목 돌리기",
+   "group": "warmup",
+   "muscles": [
+    "foot",
+    "shin"
+   ],
+   "purposes": [
+    "발목",
+    "몸풀기"
+   ],
+   "equipment": "없음",
+   "dose": {
+    "unit": "reps",
+    "value": 10,
+    "sets": 1,
+    "perSide": true,
+    "tempoSec": 1.5
+   },
+   "mistake": "발목 대신 다리 전체를 돌림",
+   "easier": {
+    "text": "앉아서 돌리기"
+   },
+   "harder": {
+    "text": "한 발로 서서 돌리기"
+   }
+  },
+  {
+   "id": "a-march",
+   "name": "A 마치",
+   "group": "drill",
+   "muscles": [
+    "hipf",
+    "core"
+   ],
+   "purposes": [
+    "자세",
+    "박자"
+   ],
+   "equipment": "없음",
+   "dose": {
+    "unit": "m",
+    "value": 20,
+    "sets": 2,
+    "perSide": false
+   },
+   "mistake": "상체가 뒤로 젖혀짐",
+   "easier": {
+    "text": "제자리 무릎 올리기"
+   },
+   "harder": {
+    "move": "a-skip"
+   }
+  },
+  {
+   "id": "a-skip",
+   "name": "A 스킵",
+   "group": "drill",
+   "muscles": [
+    "hipf",
+    "calf"
+   ],
+   "purposes": [
+    "자세",
+    "박자"
+   ],
+   "equipment": "없음",
+   "dose": {
+    "unit": "m",
+    "value": 20,
+    "sets": 2,
+    "perSide": false
+   },
+   "mistake": "무릎만 높고 발이 몸 앞에 떨어짐",
+   "easier": {
+    "move": "a-march"
+   },
+   "harder": {
+    "text": "B 스킵(다리 뻗었다 끌어내리기)"
+   }
+  },
+  {
+   "id": "high-knees",
+   "name": "하이 니",
+   "group": "drill",
+   "muscles": [
+    "hipf",
+    "quads",
+    "core"
+   ],
+   "purposes": [
+    "박자",
+    "자세"
+   ],
+   "equipment": "없음",
+   "dose": {
+    "unit": "sec",
+    "value": 20,
+    "sets": 2,
+    "perSide": false
+   },
+   "mistake": "허리가 뒤로 빠지고 발뒤꿈치 착지",
+   "easier": {
+    "move": "a-march"
+   },
+   "harder": {
+    "text": "빠른 박자로 앞으로 이동"
+   }
+  },
+  {
+   "id": "butt-kicks",
+   "name": "엉덩이 차기",
+   "group": "drill",
+   "muscles": [
+    "hams",
+    "calf"
+   ],
+   "purposes": [
+    "박자",
+    "몸풀기"
+   ],
+   "equipment": "없음",
+   "dose": {
+    "unit": "sec",
+    "value": 20,
+    "sets": 2,
+    "perSide": false
+   },
+   "mistake": "무릎이 앞으로 나가지 않고 상체가 숙여짐",
+   "easier": {
+    "text": "걸으며 뒤꿈치 올리기"
+   },
+   "harder": {
+    "text": "빠른 박자로 앞으로 이동"
+   }
+  },
+  {
+   "id": "carioca",
+   "name": "카리오카",
+   "group": "drill",
+   "muscles": [
+    "add",
+    "gmed",
+    "core"
+   ],
+   "purposes": [
+    "고관절",
+    "발목"
+   ],
+   "equipment": "없음",
+   "dose": {
+    "unit": "m",
+    "value": 20,
+    "sets": 2,
+    "perSide": false
+   },
+   "mistake": "발을 보느라 고개가 숙여짐",
+   "easier": {
+    "text": "옆으로 걷기"
+   },
+   "harder": {
+    "text": "빠르게 · 무릎 높이"
+   }
+  },
+  {
+   "id": "strides",
+   "name": "가속 달리기",
+   "group": "drill",
+   "muscles": [
+    "calf",
+    "hams",
+    "gmax"
+   ],
+   "purposes": [
+    "박자",
+    "자세"
+   ],
+   "equipment": "없음",
+   "dose": {
+    "unit": "m",
+    "value": 80,
+    "sets": 4,
+    "perSide": false
+   },
+   "mistake": "끝 무렵 전력 질주로 바뀜",
+   "easier": {
+    "text": "60m 짧게"
+   },
+   "harder": {
+    "text": "오르막에서"
+   }
+  },
+  {
+   "id": "squat",
+   "name": "스쿼트",
+   "group": "strength",
+   "muscles": [
+    "quads",
+    "gmax"
+   ],
+   "purposes": [
+    "무릎",
+    "허벅지"
+   ],
+   "equipment": "없음",
+   "dose": {
+    "unit": "reps",
+    "value": 12,
+    "sets": 2,
+    "perSide": false,
+    "tempoSec": 3
+   },
+   "mistake": "무릎이 안쪽으로 모임",
+   "easier": {
+    "text": "의자에 앉았다 서기"
+   },
+   "harder": {
+    "move": "bulgarian-split-squat"
+   }
+  },
+  {
+   "id": "lunge",
+   "name": "런지",
+   "group": "strength",
+   "muscles": [
+    "quads",
+    "gmax"
+   ],
+   "purposes": [
+    "무릎",
+    "허벅지"
+   ],
+   "equipment": "없음",
+   "dose": {
+    "unit": "reps",
+    "value": 10,
+    "sets": 2,
+    "perSide": true,
+    "tempoSec": 3
+   },
+   "mistake": "앞 무릎이 발끝 안쪽으로 무너짐",
+   "easier": {
+    "move": "squat"
+   },
+   "harder": {
+    "move": "bulgarian-split-squat"
+   }
+  },
+  {
+   "id": "step-up",
+   "name": "스텝업",
+   "group": "strength",
+   "muscles": [
+    "quads",
+    "gmax"
+   ],
+   "purposes": [
+    "무릎",
+    "엉덩이"
+   ],
+   "equipment": "없음",
+   "dose": {
+    "unit": "reps",
+    "value": 10,
+    "sets": 2,
+    "perSide": true,
+    "tempoSec": 3
+   },
+   "mistake": "뒷발로 바닥을 차서 올라감",
+   "easier": {
+    "text": "낮은 계단"
+   },
+   "harder": {
+    "text": "덤벨 들고"
+   }
+  },
+  {
+   "id": "bridge",
+   "name": "브리지",
+   "group": "strength",
+   "muscles": [
+    "gmax",
+    "hams"
+   ],
+   "purposes": [
+    "엉덩이",
+    "허리"
+   ],
+   "equipment": "없음",
+   "dose": {
+    "unit": "reps",
+    "value": 12,
+    "sets": 2,
+    "perSide": false,
+    "tempoSec": 3
+   },
+   "mistake": "허리를 젖혀 올림",
+   "easier": {
+    "text": "작게 올리기"
+   },
+   "harder": {
+    "move": "single-leg-bridge"
+   }
+  },
+  {
+   "id": "single-leg-bridge",
+   "name": "한 발 브리지",
+   "group": "strength",
+   "muscles": [
+    "gmax",
+    "gmed"
+   ],
+   "purposes": [
+    "엉덩이",
+    "무릎"
+   ],
+   "equipment": "없음",
+   "dose": {
+    "unit": "reps",
+    "value": 10,
+    "sets": 2,
+    "perSide": true,
+    "tempoSec": 3
+   },
+   "mistake": "골반 한쪽이 내려감",
+   "easier": {
+    "move": "bridge"
+   },
+   "harder": {
+    "move": "hip-thrust"
+   }
+  },
+  {
+   "id": "clamshell",
+   "name": "클램쉘",
+   "group": "strength",
+   "muscles": [
+    "gmed",
+    "gmax"
+   ],
+   "purposes": [
+    "엉덩이",
+    "무릎"
+   ],
+   "equipment": "밴드",
+   "dose": {
+    "unit": "reps",
+    "value": 15,
+    "sets": 2,
+    "perSide": true,
+    "tempoSec": 3
+   },
+   "mistake": "골반이 뒤로 같이 넘어감",
+   "easier": {
+    "text": "밴드 없이"
+   },
+   "harder": {
+    "move": "side-leg-raise"
+   }
+  },
+  {
+   "id": "side-leg-raise",
+   "name": "옆으로 누워 다리 들기",
+   "group": "strength",
+   "muscles": [
+    "gmed",
+    "core"
+   ],
+   "purposes": [
+    "엉덩이",
+    "무릎"
+   ],
+   "equipment": "없음",
+   "dose": {
+    "unit": "reps",
+    "value": 15,
+    "sets": 2,
+    "perSide": true,
+    "tempoSec": 3
+   },
+   "mistake": "다리가 몸 앞으로 나옴",
+   "easier": {
+    "move": "clamshell"
+   },
+   "harder": {
+    "text": "발목에 밴드"
+   }
+  },
+  {
+   "id": "band-walk",
+   "name": "밴드 옆걸음",
+   "group": "strength",
+   "muscles": [
+    "gmed",
+    "quads"
+   ],
+   "purposes": [
+    "엉덩이",
+    "무릎"
+   ],
+   "equipment": "밴드",
+   "dose": {
+    "unit": "reps",
+    "value": 10,
+    "sets": 2,
+    "perSide": true,
+    "tempoSec": 2
+   },
+   "mistake": "무릎이 안으로 모이고 상체가 흔들림",
+   "easier": {
+    "text": "밴드를 무릎 위에"
+   },
+   "harder": {
+    "text": "밴드를 발목에"
+   }
+  },
+  {
+   "id": "hip-thrust",
+   "name": "힙 스러스트",
+   "group": "strength",
+   "muscles": [
+    "gmax",
+    "quads"
+   ],
+   "purposes": [
+    "엉덩이"
+   ],
+   "equipment": "덤벨",
+   "dose": {
+    "unit": "reps",
+    "value": 10,
+    "sets": 3,
+    "perSide": false,
+    "tempoSec": 3
+   },
+   "mistake": "허리를 젖혀 끝까지 올림",
+   "easier": {
+    "move": "bridge"
+   },
+   "harder": {
+    "text": "한 발로"
+   }
+  },
+  {
+   "id": "rdl",
+   "name": "루마니안 데드리프트",
+   "group": "strength",
+   "muscles": [
+    "hams",
+    "gmax"
+   ],
+   "purposes": [
+    "허벅지",
+    "허리"
+   ],
+   "equipment": "덤벨",
+   "dose": {
+    "unit": "reps",
+    "value": 10,
+    "sets": 3,
+    "perSide": false,
+    "tempoSec": 3
+   },
+   "mistake": "등이 둥글게 말림",
+   "easier": {
+    "text": "맨몸으로"
+   },
+   "harder": {
+    "text": "한 발로"
+   }
+  },
+  {
+   "id": "bulgarian-split-squat",
+   "name": "불가리안 스플릿 스쿼트",
+   "group": "strength",
+   "muscles": [
+    "quads",
+    "gmax"
+   ],
+   "purposes": [
+    "무릎",
+    "허벅지"
+   ],
+   "equipment": "덤벨",
+   "dose": {
+    "unit": "reps",
+    "value": 8,
+    "sets": 3,
+    "perSide": true,
+    "tempoSec": 3
+   },
+   "mistake": "앞 무릎이 안쪽으로 모임",
+   "easier": {
+    "move": "lunge"
+   },
+   "harder": {
+    "text": "덤벨 무게 올리기"
+   }
+  },
+  {
+   "id": "calf-raise",
+   "name": "카프레이즈",
+   "group": "strength",
+   "muscles": [
+    "calf",
+    "foot"
+   ],
+   "purposes": [
+    "종아리",
+    "발목"
+   ],
+   "equipment": "없음",
+   "dose": {
+    "unit": "reps",
+    "value": 15,
+    "sets": 2,
+    "perSide": false,
+    "tempoSec": 3
+   },
+   "mistake": "반동으로 튕기듯 올라감",
+   "easier": {
+    "text": "의자 잡고"
+   },
+   "harder": {
+    "move": "single-calf-raise"
+   }
+  },
+  {
+   "id": "single-calf-raise",
+   "name": "한 발 카프레이즈",
+   "group": "strength",
+   "muscles": [
+    "calf",
+    "gmed"
+   ],
+   "purposes": [
+    "종아리",
+    "발목"
+   ],
+   "equipment": "없음",
+   "dose": {
+    "unit": "reps",
+    "value": 12,
+    "sets": 2,
+    "perSide": true,
+    "tempoSec": 3
+   },
+   "mistake": "발목이 바깥으로 꺾임",
+   "easier": {
+    "move": "calf-raise"
+   },
+   "harder": {
+    "text": "계단 끝에서 깊게"
+   }
+  },
+  {
+   "id": "bent-knee-calf-raise",
+   "name": "무릎 굽혀 카프레이즈",
+   "group": "strength",
+   "muscles": [
+    "calf",
+    "foot"
+   ],
+   "purposes": [
+    "종아리",
+    "발목"
+   ],
+   "equipment": "없음",
+   "dose": {
+    "unit": "reps",
+    "value": 15,
+    "sets": 2,
+    "perSide": false,
+    "tempoSec": 3
+   },
+   "mistake": "올라가며 무릎이 펴짐",
+   "easier": {
+    "move": "calf-raise"
+   },
+   "harder": {
+    "text": "한 발로"
+   }
+  },
+  {
+   "id": "toe-raise",
+   "name": "발끝 들기",
+   "group": "strength",
+   "muscles": [
+    "shin",
+    "foot"
+   ],
+   "purposes": [
+    "발목",
+    "종아리"
+   ],
+   "equipment": "없음",
+   "dose": {
+    "unit": "reps",
+    "value": 20,
+    "sets": 2,
+    "perSide": false,
+    "tempoSec": 3
+   },
+   "mistake": "엉덩이를 뒤로 빼며 버팀",
+   "easier": {
+    "text": "벽에 기대고"
+   },
+   "harder": {
+    "text": "한 발로"
+   }
+  },
+  {
+   "id": "single-leg-balance",
+   "name": "한 발 서기",
+   "group": "strength",
+   "muscles": [
+    "foot",
+    "gmed"
+   ],
+   "purposes": [
+    "발목",
+    "무릎"
+   ],
+   "equipment": "없음",
+   "dose": {
+    "unit": "sec",
+    "value": 30,
+    "sets": 2,
+    "perSide": true
+   },
+   "mistake": "서 있는 무릎을 쭉 펴서 잠금",
+   "easier": {
+    "text": "손가락으로 벽 짚기"
+   },
+   "harder": {
+    "text": "눈 감고"
+   }
+  },
+  {
+   "id": "plank",
+   "name": "플랭크",
+   "group": "strength",
+   "muscles": [
+    "core",
+    "sho"
+   ],
+   "purposes": [
+    "코어",
+    "자세"
+   ],
+   "equipment": "없음",
+   "dose": {
+    "unit": "sec",
+    "value": 30,
+    "sets": 2,
+    "perSide": false
+   },
+   "mistake": "허리가 처지거나 엉덩이가 솟음",
+   "easier": {
+    "text": "무릎 대고"
+   },
+   "harder": {
+    "move": "side-plank"
+   }
+  },
+  {
+   "id": "side-plank",
+   "name": "사이드 플랭크",
+   "group": "strength",
+   "muscles": [
+    "core",
+    "gmed"
+   ],
+   "purposes": [
+    "코어",
+    "엉덩이"
+   ],
+   "equipment": "없음",
+   "dose": {
+    "unit": "sec",
+    "value": 20,
+    "sets": 2,
+    "perSide": true
+   },
+   "mistake": "골반이 바닥 쪽으로 처짐",
+   "easier": {
+    "text": "무릎 대고"
+   },
+   "harder": {
+    "text": "위 다리 들기"
+   }
+  },
+  {
+   "id": "dead-bug",
+   "name": "데드버그",
+   "group": "strength",
+   "muscles": [
+    "core",
+    "hipf"
+   ],
+   "purposes": [
+    "코어",
+    "허리"
+   ],
+   "equipment": "없음",
+   "dose": {
+    "unit": "reps",
+    "value": 8,
+    "sets": 2,
+    "perSide": true,
+    "tempoSec": 4
+   },
+   "mistake": "허리가 바닥에서 뜸",
+   "easier": {
+    "text": "팔만 · 다리만"
+   },
+   "harder": {
+    "move": "bird-dog"
+   }
+  },
+  {
+   "id": "bird-dog",
+   "name": "버드독",
+   "group": "strength",
+   "muscles": [
+    "lowb",
+    "core"
+   ],
+   "purposes": [
+    "코어",
+    "허리",
+    "자세"
+   ],
+   "equipment": "없음",
+   "dose": {
+    "unit": "reps",
+    "value": 8,
+    "sets": 2,
+    "perSide": true,
+    "tempoSec": 4
+   },
+   "mistake": "골반이 옆으로 돌아감",
+   "easier": {
+    "text": "팔만 · 다리만"
+   },
+   "harder": {
+    "text": "끝에서 2초 멈춤"
+   }
+  },
+  {
+   "id": "calf-stretch",
+   "name": "벽 짚고 종아리 늘이기",
+   "group": "stretch",
+   "muscles": [
+    "calf"
+   ],
+   "purposes": [
+    "종아리",
+    "발목"
+   ],
+   "equipment": "없음",
+   "dose": {
+    "unit": "sec",
+    "value": 30,
+    "sets": 1,
+    "perSide": true
+   },
+   "mistake": "뒤꿈치가 바닥에서 뜸",
+   "easier": {
+    "text": "보폭 작게"
+   },
+   "harder": {
+    "move": "soleus-stretch"
+   }
+  },
+  {
+   "id": "soleus-stretch",
+   "name": "무릎 굽혀 종아리 늘이기",
+   "group": "stretch",
+   "muscles": [
+    "calf",
+    "foot"
+   ],
+   "purposes": [
+    "종아리",
+    "발목"
+   ],
+   "equipment": "없음",
+   "dose": {
+    "unit": "sec",
+    "value": 30,
+    "sets": 1,
+    "perSide": true
+   },
+   "mistake": "뒤꿈치가 뜨고 무릎만 앞으로",
+   "easier": {
+    "move": "calf-stretch"
+   },
+   "harder": {
+    "text": "계단 끝에서"
+   }
+  },
+  {
+   "id": "quad-stretch",
+   "name": "서서 허벅지 앞 늘이기",
+   "group": "stretch",
+   "muscles": [
+    "quads",
+    "hipf"
+   ],
+   "purposes": [
+    "허벅지",
+    "무릎"
+   ],
+   "equipment": "없음",
+   "dose": {
+    "unit": "sec",
+    "value": 30,
+    "sets": 1,
+    "perSide": true
+   },
+   "mistake": "허리가 젖혀지고 무릎이 옆으로 벌어짐",
+   "easier": {
+    "text": "옆으로 누워서"
+   },
+   "harder": {
+    "move": "hip-flexor-stretch"
+   }
+  },
+  {
+   "id": "hamstring-stretch",
+   "name": "누워 허벅지 뒤 늘이기",
+   "group": "stretch",
+   "muscles": [
+    "hams",
+    "calf"
+   ],
+   "purposes": [
+    "허벅지",
+    "허리"
+   ],
+   "equipment": "없음",
+   "dose": {
+    "unit": "sec",
+    "value": 30,
+    "sets": 1,
+    "perSide": true
+   },
+   "mistake": "들어 올린 무릎을 억지로 폄",
+   "easier": {
+    "text": "무릎 조금 굽히기"
+   },
+   "harder": {
+    "text": "수건으로 발끝 당기기"
+   }
+  },
+  {
+   "id": "hip-flexor-stretch",
+   "name": "엉덩이 앞 늘이기",
+   "group": "stretch",
+   "muscles": [
+    "hipf",
+    "quads"
+   ],
+   "purposes": [
+    "고관절",
+    "자세"
+   ],
+   "equipment": "없음",
+   "dose": {
+    "unit": "sec",
+    "value": 30,
+    "sets": 1,
+    "perSide": true
+   },
+   "mistake": "허리만 젖혀지고 엉덩이는 안 조임",
+   "easier": {
+    "text": "무릎 아래 수건"
+   },
+   "harder": {
+    "text": "같은 쪽 팔 위로 뻗기"
+   }
+  },
+  {
+   "id": "figure-four",
+   "name": "누워 4자 엉덩이 늘이기",
+   "group": "stretch",
+   "muscles": [
+    "gmax",
+    "gmed"
+   ],
+   "purposes": [
+    "엉덩이",
+    "고관절"
+   ],
+   "equipment": "없음",
+   "dose": {
+    "unit": "sec",
+    "value": 30,
+    "sets": 1,
+    "perSide": true
+   },
+   "mistake": "머리와 어깨가 바닥에서 뜸",
+   "easier": {
+    "text": "의자에 앉아서"
+   },
+   "harder": {
+    "move": "pigeon"
+   }
+  },
+  {
+   "id": "pigeon",
+   "name": "비둘기 자세",
+   "group": "stretch",
+   "muscles": [
+    "gmax",
+    "hipf"
+   ],
+   "purposes": [
+    "엉덩이",
+    "고관절"
+   ],
+   "equipment": "없음",
+   "dose": {
+    "unit": "sec",
+    "value": 30,
+    "sets": 1,
+    "perSide": true
+   },
+   "mistake": "골반이 한쪽으로 기울어짐",
+   "easier": {
+    "move": "figure-four"
+   },
+   "harder": {
+    "text": "상체를 앞으로 숙이기"
+   }
+  },
+  {
+   "id": "butterfly",
+   "name": "나비 자세",
+   "group": "stretch",
+   "muscles": [
+    "add"
+   ],
+   "purposes": [
+    "고관절"
+   ],
+   "equipment": "없음",
+   "dose": {
+    "unit": "sec",
+    "value": 30,
+    "sets": 1,
+    "perSide": false
+   },
+   "mistake": "등을 굽혀 머리부터 숙임",
+   "easier": {
+    "text": "발을 몸에서 멀리"
+   },
+   "harder": {
+    "text": "팔꿈치로 무릎 살짝 누르기"
+   }
+  },
+  {
+   "id": "adductor-stretch",
+   "name": "안쪽 허벅지 늘이기",
+   "group": "stretch",
+   "muscles": [
+    "add",
+    "hams"
+   ],
+   "purposes": [
+    "고관절",
+    "허벅지"
+   ],
+   "equipment": "없음",
+   "dose": {
+    "unit": "sec",
+    "value": 30,
+    "sets": 1,
+    "perSide": true
+   },
+   "mistake": "굽힌 무릎이 발끝보다 안쪽으로",
+   "easier": {
+    "text": "얕게 앉기"
+   },
+   "harder": {
+    "text": "더 깊게 앉기"
+   }
+  },
+  {
+   "id": "side-bend-stretch",
+   "name": "서서 옆구리 늘이기",
+   "group": "stretch",
+   "muscles": [
+    "core",
+    "lats"
+   ],
+   "purposes": [
+    "자세",
+    "허리"
+   ],
+   "equipment": "없음",
+   "dose": {
+    "unit": "sec",
+    "value": 20,
+    "sets": 1,
+    "perSide": true
+   },
+   "mistake": "몸이 앞으로 숙여짐",
+   "easier": {
+    "text": "의자에 앉아서"
+   },
+   "harder": {
+    "text": "다리 꼬고 서서"
+   }
+  },
+  {
+   "id": "childs-pose",
+   "name": "아기 자세",
+   "group": "stretch",
+   "muscles": [
+    "lowb",
+    "lats"
+   ],
+   "purposes": [
+    "허리",
+    "자세"
+   ],
+   "equipment": "없음",
+   "dose": {
+    "unit": "sec",
+    "value": 30,
+    "sets": 1,
+    "perSide": false
+   },
+   "mistake": "어깨에 힘이 들어감",
+   "easier": {
+    "text": "무릎 넓게 벌리기"
+   },
+   "harder": {
+    "text": "팔을 옆으로 걸어 옆구리까지"
+   }
+  },
+  {
+   "id": "cat-cow",
+   "name": "고양이 · 소",
+   "group": "stretch",
+   "muscles": [
+    "lowb",
+    "core"
+   ],
+   "purposes": [
+    "허리",
+    "자세"
+   ],
+   "equipment": "없음",
+   "dose": {
+    "unit": "reps",
+    "value": 8,
+    "sets": 1,
+    "perSide": false,
+    "tempoSec": 5
+   },
+   "mistake": "목만 꺾고 등은 그대로",
+   "easier": {
+    "text": "작게 움직이기"
+   },
+   "harder": {
+    "text": "한 마디씩 천천히"
+   }
+  },
+  {
+   "id": "supine-twist",
+   "name": "누워 몸통 비틀기",
+   "group": "stretch",
+   "muscles": [
+    "lowb",
+    "gmed"
+   ],
+   "purposes": [
+    "허리",
+    "엉덩이"
+   ],
+   "equipment": "없음",
+   "dose": {
+    "unit": "sec",
+    "value": 30,
+    "sets": 1,
+    "perSide": true
+   },
+   "mistake": "반대쪽 어깨가 바닥에서 뜸",
+   "easier": {
+    "text": "두 무릎 같이 넘기기"
+   },
+   "harder": {
+    "text": "다리 쭉 펴서 넘기기"
+   }
+  },
+  {
+   "id": "foot-stretch",
+   "name": "발바닥 늘이기",
+   "group": "stretch",
+   "muscles": [
+    "foot"
+   ],
+   "purposes": [
+    "발목"
+   ],
+   "equipment": "없음",
+   "dose": {
+    "unit": "sec",
+    "value": 30,
+    "sets": 1,
+    "perSide": true
+   },
+   "mistake": "발목만 꺾고 발가락은 안 당김",
+   "easier": {
+    "text": "손으로 발가락 당기기"
+   },
+   "harder": {
+    "text": "무릎 꿇고 발가락 세워 앉기"
+   }
+  },
+  {
+   "id": "shin-stretch",
+   "name": "정강이 늘이기",
+   "group": "stretch",
+   "muscles": [
+    "shin",
+    "foot"
+   ],
+   "purposes": [
+    "발목"
+   ],
+   "equipment": "없음",
+   "dose": {
+    "unit": "sec",
+    "value": 20,
+    "sets": 1,
+    "perSide": false
+   },
+   "mistake": "아픈데도 끝까지 앉음",
+   "easier": {
+    "text": "한 발씩 서서"
+   },
+   "harder": {
+    "text": "무릎 살짝 들기"
+   }
+  },
+  {
+   "id": "chest-stretch",
+   "name": "문틀 가슴 늘이기",
+   "group": "stretch",
+   "muscles": [
+    "sho",
+    "lats"
+   ],
+   "purposes": [
+    "자세"
+   ],
+   "equipment": "없음",
+   "dose": {
+    "unit": "sec",
+    "value": 30,
+    "sets": 1,
+    "perSide": true
+   },
+   "mistake": "어깨가 귀 쪽으로 올라감",
+   "easier": {
+    "text": "팔 낮게"
+   },
+   "harder": {
+    "text": "팔 높이 바꿔 가며"
+   }
+  },
+  {
+   "id": "roll-calf",
+   "name": "종아리 굴리기",
+   "group": "foam",
+   "muscles": [
+    "calf"
+   ],
+   "purposes": [
+    "종아리",
+    "발목"
+   ],
+   "equipment": "폼롤러",
+   "dose": {
+    "unit": "sec",
+    "value": 45,
+    "sets": 1,
+    "perSide": true
+   },
+   "mistake": "아픈 곳만 세게 오래 누름",
+   "easier": {
+    "text": "두 다리 같이"
+   },
+   "harder": {
+    "text": "다리 꼬아 한쪽에 무게"
+   }
+  },
+  {
+   "id": "roll-quad",
+   "name": "허벅지 앞 굴리기",
+   "group": "foam",
+   "muscles": [
+    "quads"
+   ],
+   "purposes": [
+    "허벅지",
+    "무릎"
+   ],
+   "equipment": "폼롤러",
+   "dose": {
+    "unit": "sec",
+    "value": 45,
+    "sets": 1,
+    "perSide": true
+   },
+   "mistake": "허리가 처진 채 굴림",
+   "easier": {
+    "text": "두 다리 같이"
+   },
+   "harder": {
+    "text": "한 다리씩"
+   }
+  },
+  {
+   "id": "roll-hams",
+   "name": "허벅지 뒤 굴리기",
+   "group": "foam",
+   "muscles": [
+    "hams"
+   ],
+   "purposes": [
+    "허벅지"
+   ],
+   "equipment": "폼롤러",
+   "dose": {
+    "unit": "sec",
+    "value": 45,
+    "sets": 1,
+    "perSide": true
+   },
+   "mistake": "무릎 뒤 오금까지 굴림",
+   "easier": {
+    "text": "두 다리 같이"
+   },
+   "harder": {
+    "text": "다리 꼬아 한쪽에 무게"
+   }
+  },
+  {
+   "id": "roll-glute",
+   "name": "엉덩이 굴리기",
+   "group": "foam",
+   "muscles": [
+    "gmax",
+    "gmed"
+   ],
+   "purposes": [
+    "엉덩이",
+    "고관절"
+   ],
+   "equipment": "폼롤러",
+   "dose": {
+    "unit": "sec",
+    "value": 45,
+    "sets": 1,
+    "perSide": true
+   },
+   "mistake": "허리뼈 위까지 올라감",
+   "easier": {
+    "text": "두 발 바닥에"
+   },
+   "harder": {
+    "text": "4자 다리로"
+   }
+  },
+  {
+   "id": "roll-adductor",
+   "name": "안쪽 허벅지 굴리기",
+   "group": "foam",
+   "muscles": [
+    "add"
+   ],
+   "purposes": [
+    "고관절",
+    "허벅지"
+   ],
+   "equipment": "폼롤러",
+   "dose": {
+    "unit": "sec",
+    "value": 45,
+    "sets": 1,
+    "perSide": true
+   },
+   "mistake": "무릎 안쪽 뼈 위를 누름",
+   "easier": {
+    "text": "롤러에 다리 살짝만"
+   },
+   "harder": {
+    "text": "무게 더 싣기"
+   }
+  },
+  {
+   "id": "roll-upper-back",
+   "name": "등 위 굴리기",
+   "group": "foam",
+   "muscles": [
+    "lats",
+    "lowb"
+   ],
+   "purposes": [
+    "자세"
+   ],
+   "equipment": "폼롤러",
+   "dose": {
+    "unit": "sec",
+    "value": 45,
+    "sets": 1,
+    "perSide": false
+   },
+   "mistake": "허리 아래까지 내려가 굴림",
+   "easier": {
+    "text": "엉덩이 바닥에 두고"
+   },
+   "harder": {
+    "text": "팔 머리 위로"
+   }
+  },
+  {
+   "id": "roll-lats",
+   "name": "옆구리 등 굴리기",
+   "group": "foam",
+   "muscles": [
+    "lats",
+    "sho"
+   ],
+   "purposes": [
+    "자세"
+   ],
+   "equipment": "폼롤러",
+   "dose": {
+    "unit": "sec",
+    "value": 45,
+    "sets": 1,
+    "perSide": true
+   },
+   "mistake": "갈비뼈 위를 세게 누름",
+   "easier": {
+    "text": "위 다리로 무게 덜기"
+   },
+   "harder": {
+    "text": "팔 머리 위로 뻗기"
+   }
+  },
+  {
+   "id": "roll-foot",
+   "name": "발바닥 굴리기",
+   "group": "foam",
+   "muscles": [
+    "foot"
+   ],
+   "purposes": [
+    "발목"
+   ],
+   "equipment": "폼롤러",
+   "dose": {
+    "unit": "sec",
+    "value": 45,
+    "sets": 1,
+    "perSide": true
+   },
+   "mistake": "앉은 채 체중을 다 실음",
+   "easier": {
+    "text": "앉아서 가볍게"
+   },
+   "harder": {
+    "text": "서서 무게 싣기"
+   }
+  }
+ ]
+}
