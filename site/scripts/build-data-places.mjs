@@ -93,8 +93,8 @@ const cells = { false: new Map(), true: new Map() }; // 칸 → { 카드 id: 선
 const counts = {};
 const count = (src, what) => { counts[src] ??= { new: 0, attached: 0, skippedReview: 0, skippedHeld: 0, skippedOther: 0, lineCut: 0 }; counts[src][what] += 1; };
 
-// 한강 구간은 한강 묶음에서 따로 다룬다(검수한 한강 구간 카드 선을 바꾸는 데 쓴 구간은 카드로 다시 만들지 않음): data/hangang-used.json
-const hangangUsed = existsSync(join(root, "data/hangang-used.json")) ? new Set(JSON.parse(readFileSync(join(root, "data/hangang-used.json"), "utf8")).used) : null;
+// 한강 강변 다리~다리 구간(OSM): 검수한 한강 카드의 선은 바꾸지 않는다(D2 보고: 검수 코스 표와 합치지 않음).
+// 검수한 곳 200m 안이면 그 카드의 "다른 자료" 줄, 아니면 자료 카드(선은 옅게, 방향 없음). "검수 필요"(돌아가는 구간)는 뺀다.
 
 for (const source of SOURCES) {
   const path = join(IN, `${source.file}.json`);
@@ -106,7 +106,6 @@ for (const source of SOURCES) {
     if (!included.has(sido)) continue;
     if (held.has(source.file)) { count(source.src, "skippedHeld"); continue; }
     if (needsReview(record)) { count(source.src, "skippedReview"); continue; }
-    if (source.file === "osm_hangang" && (!hangangUsed || hangangUsed.has(record.id))) { count(source.src, "skippedOther"); continue; }
     const kind = KIND_OF[record.kind] ?? record.kind;
     if (!KINDS.has(kind) || !SLUG.has(record.sido) || !inKorea([record.lat, record.lng]) || !record.name) { count(source.src, "skippedOther"); continue; }
     const licence = record.source?.licence ?? "";
