@@ -6,7 +6,8 @@ import { readStoredState, shapeOf, shareQuery, startState, type ToolState } from
 
 export const engineStorageKey = (slug: string) => `robom:tool:${slug}:v1`;
 
-export function useEngineState<T extends ToolState>(slug: string, defaults: T, share: readonly (keyof T & string)[]) {
+/** url = false: 다른 도구 쪽에 끼운 것(주소는 그 쪽 것이라 건드리지 않고 기기에만 기억). */
+export function useEngineState<T extends ToolState>(slug: string, defaults: T, share: readonly (keyof T & string)[], { url = true }: { url?: boolean } = {}) {
   const first = useRef(defaults);
   const [values, setValues] = useState<T>(defaults);
   const loaded = useRef<T | null>(null);
@@ -15,14 +16,15 @@ export function useEngineState<T extends ToolState>(slug: string, defaults: T, s
   useEffect(() => {
     if (!loaded.current || values === loaded.current) return;
     try { window.localStorage.setItem(engineStorageKey(slug), JSON.stringify(values)); } catch { /* 이번 화면에서만 */ }
+    if (!url) return;
     const query = shareQuery(values, share);
     window.history.replaceState(window.history.state, "", `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`);
-  }, [values, slug, share]);
+  }, [values, slug, share, url]);
 
   useEffect(() => {
     let stored: Partial<T> = {};
     try { stored = readStoredState(window.localStorage.getItem(engineStorageKey(slug)), shapeOf(first.current)) as Partial<T>; } catch { /* 저장이 막힌 브라우저 */ }
-    const start = startState(first.current, stored, window.location.search, share);
+    const start = startState(first.current, stored, url ? window.location.search : "", share);
     loaded.current = start;
     setValues(start);
     // 처음 한 번만(기억 · 주소 읽기)

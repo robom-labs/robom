@@ -50,6 +50,10 @@ test("열린 쪽: 등록부 ready 안에서만 · 쪽 파일이 있음 · 옛 �
     assert.ok(existsSync(new URL(`../app${href}page.tsx`, import.meta.url)), `${href} 쪽 파일`);
   }
   assert.equal(P.openToolHref("vdot"), "/tools/training-pace/");
+  // 다 열림: ready 도구는 모두 쪽이 있음(43칸 가운데 닫힌 3개만 빠짐)
+  assert.deepEqual(T.TOOLS.filter((tool) => tool.ready && !P.isOpenTool(tool.slug)).map((tool) => tool.slug), []);
+  const tiles = T.TOOL_TIERS.reduce((sum, tier) => sum + T.toolsOfTier(tier).filter((tool) => P.isOpenTool(tool.slug)).length, 0);
+  assert.equal(tiles, 40, "43칸 가운데 열린 칸");
   assert.equal(P.openToolHref("pace"), "/tools/pace/");
 });
 

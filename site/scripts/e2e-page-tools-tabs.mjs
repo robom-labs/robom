@@ -133,6 +133,16 @@ try {
       ["/tools/walk-vs-run/", "몸무게", "5"],
       ["/tools/steps-km/", "걸음 수", "10"],
       ["/tools/steps-km/", "키", "300"],
+      ["/tools/shoes/", "한 주에", "0"],
+      ["/tools/water/", "기온", "60"],
+      ["/tools/load/", "이번 주", "999"],
+      ["/tools/carb-load/", "몸무게", "5"],
+      ["/tools/trail/", "거리", "0"],
+      ["/tools/vo2max/", "12분 동안", "100"],
+      ["/tools/gap/", "경사", "50"],
+      ["/tools/cutoff/", "거리", "0"],
+      ["/tools/taper/", "가장 많이 달린 주", "1"],
+      ["/tools/cadence/", "박자", "120"],
     ];
     for (const [path, label, value] of bad) {
       await open(page, path);
@@ -177,6 +187,11 @@ try {
     await keep("/tools/laps/", () => radio(page, "레인", "3"), async () => assert.match(await result(page), /3레인/), "바퀴");
     await keep("/tools/to-30min/", () => radio(page, "지금 쉬지 않고", "아직"), async () => assert.match(await result(page), /12\s*주/), "30분");
     await keep("/tools/shoe-pick/", () => radio(page, "어디서", "산길"), async () => assert.match(await result(page), /트레일화/), "신발");
+    await keep("/tools/carb-load/", () => fill(page, "몸무게", "70"), async () => assert.match(await result(page), /560~700/), "카보");
+    assert.doesNotMatch(page.url(), /kg=/, "카보 몸무게는 주소에 없음");
+    await keep("/tools/sweat/", async () => { await fill(page, "전 몸무게", "60"); await fill(page, "뒤 몸무게", "59.2"); }, async () => assert.match(await result(page), /1\.30/), "땀");
+    assert.doesNotMatch(page.url(), /pre=|post=/, "땀 몸무게는 주소에 없음");
+    await keep("/tools/shoes/", () => fill(page, "지금까지", "650"), async () => assert.match(await result(page), /곧 교체/), "신발");
     await keep("/tools/after-meal/", () => radio(page, "얼마나", "간식"), async () => assert.match(await result(page), /13:00~13:30/), "밥");
     await context.close();
     // 받은 주소로 열기(기억 없음)
@@ -185,6 +200,10 @@ try {
     assert.match(await result(fresh.page), /30:00/, "1km 6분 → 5K 30:00");
     await open(fresh.page, "/tools/laps/?g=2km&lane=1");
     assert.match(await result(fresh.page), /5\s*바퀴/, "1레인 2km = 5바퀴");
+    await open(fresh.page, "/tools/trail/?km=20&up=1500");
+    assert.match(await result(fresh.page), /35/, "20km + 1500m = 35km");
+    await open(fresh.page, "/tools/cheer/?at=09:00&km=10&t=3600");
+    assert.match(await result(fresh.page), /09:30[\s\S]*10:00/, "응원 5km 09:30 · 결승 10:00");
     await fresh.context.close();
   }
 
