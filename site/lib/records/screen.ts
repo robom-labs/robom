@@ -3,7 +3,7 @@
 import { FIT_LEVEL_NAME, isFitLevel, type Block, type BlockLine, type Feel, type FitLevel } from "../blocks/types";
 import { addDaysIso, weekSunday } from "../dates";
 import type { StoredPlan } from "../plan-store/store";
-import { fail, ok, type Result } from "../tools-engine/result";
+import { ok, type Result } from "../tools-engine/result";
 import { manualEntry, recordFromEntry, type ManualForm } from "./manual";
 import { doneBlocks, matchCandidate, type MatchCandidate } from "./match";
 import type { LogCard } from "./merge";
@@ -102,6 +102,14 @@ export function stateFromManual(form: ManualForm, today: string): FormState {
 }
 
 // ── 불러오기(파일) ──
+/** 길 선을 n 점 이하로 고르게 솎아요(처음 · 끝은 남김). */
+export function thinLine(line: readonly (readonly [number, number])[], max = 80): [number, number][] {
+  const points = line.filter((point) => Number.isFinite(point[0]) && Number.isFinite(point[1])).map((point) => [point[0], point[1]] as [number, number]);
+  if (points.length <= max) return points;
+  const step = (points.length - 1) / (max - 1);
+  return Array.from({ length: max }, (_, i) => points[Math.round(i * step)]);
+}
+
 /** 파일 요약 → 기기 한 줄(시작 시각까지 적어 타이머와 합칠 수 있게). */
 export function importedRecord(run: ImportedRun, hash: string): Omit<DeviceRun, "id" | "at"> {
   const startAt = Date.parse(run.startIso);
@@ -109,6 +117,7 @@ export function importedRecord(run: ImportedRun, hash: string): Omit<DeviceRun, 
     date: run.date, km: run.km, sec: run.sec, from: run.source, origin: "file", kind: "run",
     hrAvg: run.hrAvg, hrMax: run.hrMax, cadence: run.cadence, elevGainM: run.elevGainM, splits: run.splits, hash,
     ...(Number.isFinite(startAt) ? { startAt } : {}), elapsedSec: run.elapsedSec,
+    ...(run.line.length >= 2 ? { line: thinLine(run.line) } : {}),
   };
 }
 
@@ -239,7 +248,7 @@ export function matchQuestion(runs: readonly DeviceRun[], lines: readonly BlockL
 export const blockLogged = (runs: readonly Pick<DeviceRun, "blockId">[], blockId: string) => runs.some((run) => run.blockId === blockId);
 
 // ── 내 수준 카드 ──
-export const LEVEL_STORAGE_KEY = "robom:level:v1";
+// 고른 수준은 내 값(lib/me-values MeValues.fitLevel)에 둬요(훈련 화면과 같은 칸).
 
 /** 지금 수준: 고른 수준이 있으면 그것, 없으면 플랜 수준(입문 3 ~), 둘 다 없으면 null. */
 export function currentLevel(saved: FitLevel | null, stored: StoredPlan | null): FitLevel | null {
@@ -269,30 +278,11 @@ export function levelCard(runs: readonly DeviceRun[], today: string, current: Fi
   return { result, current, offer: { to: result.level, up: true, text: `${name}${ro(name)} 정할까요?` } };
 }
 
-type Store = Pick<Storage, "getItem" | "setItem">;
-const browserStore = (): Store | null => {
-  try {
-    return typeof window === "undefined" ? null : window.localStorage;
-  } catch {
-    return null;
-  }
-};
+/** 내 값에 고른 수준을 더한 새 값(다른 칸은 그대로). */
+export const withFitLevel = <T extends { fitLevel?: FitLevel }>(me: T, level: FitLevel): T => ({ ...me, fitLevel: level });
 
-export function readLevel(store: Store | null = browserStore()): FitLevel | null {
-  try {
-    const raw = JSON.parse(store?.getItem(LEVEL_STORAGE_KEY) ?? "null") as { level?: unknown } | null;
-    return raw && isFitLevel(raw.level) ? raw.level : null;
-  } catch {
-    return null;
-  }
-}
-
-export function saveLevel(level: FitLevel, store: Store | null = browserStore(), now = Date.now()): Result<{ level: FitLevel }> {
-  if (!isFitLevel(level) || !store) return fail("이 기기에 저장하지 못했어요.");
-  try {
-    store.setItem(LEVEL_STORAGE_KEY, JSON.stringify({ level, at: now }));
-    return ok({ level });
-  } catch {
-    return fail("이 기기에 저장하지 못했어요.");
-  }
+/** 카드 하나를 지우면 빠지는 기기 기록 id(묶인 카드는 타이머 · 워치 둘 다). */
+export function cardRecordIds(card: Pick<LogCard, "run" | "merged" | "timer" | "watch">): string[] {
+  if (card.merged && card.timer && card.watch) return [card.timer.id, card.watch.id];
+  return [card.run.id];
 }

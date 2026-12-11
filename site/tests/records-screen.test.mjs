@@ -6,6 +6,7 @@ import test from "node:test";
 register("./support/ts-resolve.mjs", import.meta.url);
 const S = await import("../lib/records/screen.ts");
 const R = await import("../lib/records/index.ts");
+const Q = await import("../lib/records/quick.ts");
 const { createStored, markDone } = await import("../lib/plan-store/index.ts");
 
 const TODAY = "2026-12-11";
@@ -221,12 +222,40 @@ test("내 수준 카드: 지금 수준 = 고른 것 > 플랜, 다를 때만 묻�
   assert.equal(S.levelCard(runs, TODAY, null, no).offer, null);
 });
 
-test("내 수준 저장 · 읽기", () => {
+test("내 수준 저장: 내 값(me-values) fitLevel 칸, 다른 칸은 그대로 · 틀린 수준은 버림", async () => {
+  const M = await import("../lib/me-values/index.ts");
+  const me = { race: { km: 10, sec: 3000 }, age: 40 };
+  const next = S.withFitLevel(me, 5);
+  assert.deepEqual(M.cleanMe(next), { race: { km: 10, sec: 3000 }, age: 40, fitLevel: 5 });
+  assert.equal(M.cleanMe({ fitLevel: 9 }).fitLevel, undefined);
+  assert.equal(M.cleanMe({ fitLevel: 2.5 }).fitLevel, undefined);
+  assert.equal(M.parseMe(JSON.stringify(S.withFitLevel({}, 0))).fitLevel, 0);
+  assert.equal(S.currentLevel(M.parseMe(JSON.stringify(next)).fitLevel ?? null, null), 5);
+});
+
+test("지우기: 카드 하나 = 기기 기록 id(묶이면 둘) → 진짜로 빠지고, 되돌리기로 돌아옴", () => {
   const store = memStore();
-  assert.equal(S.readLevel(store), null);
-  assert.equal(S.saveLevel(5, store).ok, true);
-  assert.equal(S.readLevel(store), 5);
-  store.setItem(S.LEVEL_STORAGE_KEY, "{\"level\":12}");
-  assert.equal(S.readLevel(store), null);
-  assert.equal(S.saveLevel(9, store).ok, false);
+  const timer = R.addRecord({ date: TODAY, km: 4.85, sec: 1800, from: "timer", origin: "timer", kind: "run", startAt: T0 }, store, 1);
+  const watch = R.addRecord({ date: TODAY, km: 5.03, sec: 1841, from: "watch", origin: "watch", kind: "run", startAt: T0 + 60_000 }, store, 2);
+  R.addRecord({ date: "2026-12-01", km: 0, sec: 1200, from: "quick", origin: "manual", kind: "walk" }, store, 3);
+  const [merged, walk] = R.mergeLog(R.readLog(store));
+  assert.deepEqual(S.cardRecordIds(merged).sort(), [timer.id, watch.id].sort());
+  assert.deepEqual(S.cardRecordIds(walk), [walk.run.id]);
+  const gone = R.readLog(store).filter((run) => S.cardRecordIds(merged).includes(run.id));
+  for (const id of S.cardRecordIds(merged)) assert.equal(R.removeRun(id, store), true);
+  assert.equal(R.readLog(store).length, 1);
+  assert.deepEqual(Q.putRecords(gone, store).sort(), [timer.id, watch.id].sort());
+  assert.equal(R.mergeLog(R.readLog(store)).length, 2);
+});
+
+test("파일 길 선은 80점까지 솎아 기기에만(처음 · 끝 남김)", () => {
+  const line = Array.from({ length: 200 }, (_, i) => [37.5 + i * 0.0001, 127]);
+  const thin = S.thinLine(line);
+  assert.equal(thin.length, 80);
+  assert.deepEqual(thin[0], line[0]);
+  assert.deepEqual(thin[79], line[199]);
+  assert.equal(S.thinLine(line.slice(0, 5)).length, 5);
+  const run = { source: "gpx", creator: null, startIso: "2026-12-11T10:00:00.000Z", date: TODAY, km: 5, sec: 1800, elapsedSec: 1800, paceSec: 360, splits: [], hrAvg: null, hrMax: null, cadence: null, elevGainM: null, line };
+  assert.equal(S.importedRecord(run, "c".repeat(64)).line.length, 80);
+  assert.equal(S.importedRecord({ ...run, line: [] }, "c".repeat(64)).line, undefined);
 });

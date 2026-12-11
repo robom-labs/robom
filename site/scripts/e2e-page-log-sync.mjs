@@ -1,7 +1,7 @@
 // 기록(⑱-7 판 Sync · /log/) · 기록 넣기(/log/new/) 를 실제 배포물(dist/static)에서 브라우저로 확인한다.
 // 11폭(폰 320 · 360 · 390 · 430 / 태블릿 768 · 800 · 820 / 가로 1024 · 1180 · 1280 / PC 1440)마다:
 //   빈 화면 3버튼 · 도장 판 → 틀린 입력 오류 한 줄 → 수기 넣기 → 목록 → 새로고침 유지 → 타이머 + 워치 카드 하나(⌚) · [워치 거리로] · [따로 두기]
-//   → 기록 5개면 도장 판 대신 이번 달. 상태마다 가로 넘침 0 · 글자 맞춤(fitcheck: 겹침 · 잘림 · 덮임) 0 · 칩 · 버튼 글자 가운데(1px) · 하단바 가림 0.
+//   → 기록 5개면 도장 판 대신 이번 달 → 공유 카드(시간만 · 그림 저장) → 지우기 · 되돌리기 · 새로고침. 상태마다 가로 넘침 0 · 글자 맞춤(fitcheck: 겹침 · 잘림 · 덮임) 0 · 칩 · 버튼 글자 가운데(1px) · 하단바 가림 0.
 //   390 · 1440: 파일 불러오기(GPX 진짜 읽기 → 같은 파일 두 번이면 "이미 있어요") · 접근성(axe) 0. 모든 폭 콘솔 오류 0.
 // 먼저 `npm run build && node scripts/prerender-static.mjs` 가 돌아 있어야 한다(`npm run test:e2e` 가 함께 돌린다).
 import assert from "node:assert/strict";
@@ -231,8 +231,51 @@ try {
     await page.waitForFunction(() => [...document.querySelectorAll(".lgs-card-kind")].every((node) => node.textContent === "걷기"));
     assert.equal(await page.locator(".lgs-card").count(), 2, `${width}: 걷기 칩`);
     await layout(page, ".lgs", `${width} 이번 달`);
+    await page.locator('.lgs-chip:has-text("전체")').click();
+    await page.waitForFunction(() => document.querySelectorAll(".lgs-card").length === 5);
+    const detail = wide ? page.locator(".lgs-side") : page.locator("dialog.lgs-sheet[open]");
+    const openFirst = async () => {
+      await page.locator(".lgs-card").first().click();
+      if (!wide) await detail.waitFor({ state: "visible" });
+    };
 
-    // ── 5. 파일 불러오기(390 · 1440): 진짜 읽기 → 같은 파일은 이미 있어요 ──
+    // ── 5. 공유 카드: 시간만 · 시간 + 거리 · 전부, 지도 선 기본 꺼짐 → 그림 저장(진짜 파일) ──
+    // 시험 브라우저마다 Web Share 가 다르니 "그림 저장" 길로 맞춰 본다(공유 길 고르기는 tests/share-card 의 shareWay).
+    await page.evaluate(() => Object.defineProperty(navigator, "canShare", { value: undefined, configurable: true }));
+    await openFirst();
+    await detail.locator('button:has-text("공유 카드")').click();
+    const share = page.locator("dialog.lgs-share[open]");
+    await share.waitFor({ state: "visible" });
+    for (const name of ["시간만", "시간 + 거리", "전부"]) assert.equal(await share.locator(`.lgs-chip:has-text("${name}")`).count(), 1, `${width}: 공유 ${name}`);
+    assert.equal(await share.locator('.lgs-chip:has-text("지도 선")').count(), 0, `${width}: 선 없는 기록은 지도 선 칩 없음`);
+    await share.locator('.lgs-chip:has-text("시간만")').click();
+    await share.locator(".lgs-share-art img").waitFor();
+    assert.match(await share.locator(".lgs-share-art img").getAttribute("alt"), /\d+:\d{2}$/, `${width}: 시간만 카드`);
+    const [download] = await Promise.all([page.waitForEvent("download"), share.locator('.ds-sheet-foot button:has-text("그림 저장")').click()]);
+    assert.match(download.suggestedFilename(), /^robom-\d{4}-\d{2}-\d{2}-.+\.png$/, `${width}: 저장 파일 이름`);
+    assert.deepEqual(await offCenter(page, "dialog.lgs-share[open]"), [], `${width}: 공유 창 가운데`);
+    if (axeHere) await axe(page, `공유 창 ${width}`);
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => !document.querySelector("dialog[open]"));
+
+    // ── 6. 지우기: 기기 기록에서 빠짐 → 5초 안 되돌리기 → 다시 지우고 새로고침해도 없음 ──
+    const stored = () => page.evaluate((key) => JSON.parse(localStorage.getItem(key)).runs.length, LOG_KEY);
+    await openFirst();
+    await detail.locator('button:has-text("지우기")').click();
+    await page.waitForFunction(() => document.querySelectorAll(".lgs-card").length === 4);
+    assert.equal(await stored(), 4, `${width}: 지우면 기기 기록 4`);
+    await page.locator('.lgs-undo button:has-text("되돌리기")').click();
+    await page.waitForFunction(() => document.querySelectorAll(".lgs-card").length === 5);
+    assert.equal(await stored(), 5, `${width}: 되돌리기`);
+    await openFirst();
+    await detail.locator('button:has-text("지우기")').click();
+    await page.waitForFunction(() => document.querySelectorAll(".lgs-card").length === 4);
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await ready(page);
+    await page.waitForFunction(() => document.querySelectorAll(".lgs-card").length === 4);
+    assert.equal(await stored(), 4, `${width}: 새로고침해도 지운 그대로`);
+
+    // ── 7. 파일 불러오기(390 · 1440): 진짜 읽기 → 같은 파일은 이미 있어요 ──
     if (axeHere) {
       await page.locator('.lgs-head button:has-text("불러오기")').click();
       const sheet = page.locator("dialog.lgs-import[open]");
@@ -251,14 +294,14 @@ try {
       await page.keyboard.press("Escape");
       await page.waitForFunction(() => !document.querySelector("dialog[open]"));
       const n = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).runs.length, LOG_KEY);
-      assert.equal(n, 6, `${width}: 파일 한 줄만 더해짐`);
+      assert.equal(n, 5, `${width}: 파일 한 줄만 더해짐`);
     }
 
     assert.deepEqual(errors, [], `${width}: 콘솔 오류`);
     checks += 1;
     await context.close();
   }
-  console.log(`log-sync e2e: ${checks} 폭 · 빈 화면 3버튼 · 오류 한 줄 · 수기 → 목록 · 새로고침 유지 · 합치기(워치 거리 · 따로 두기) · 도장 판 → 이번 달 · 파일 불러오기 · 넘침 0 · 글자 맞춤 0 · 가운데 0 · 하단바 가림 0 · axe 0 · console error 0 (오늘 ${TODAY})`);
+  console.log(`log-sync e2e: ${checks} 폭 · 빈 화면 3버튼 · 오류 한 줄 · 수기 → 목록 · 새로고침 유지 · 합치기(워치 거리 · 따로 두기) · 도장 판 → 이번 달 · 공유 카드 저장 · 지우기/되돌리기 · 파일 불러오기 · 넘침 0 · 글자 맞춤 0 · 가운데 0 · 하단바 가림 0 · axe 0 · console error 0 (오늘 ${TODAY})`);
 } finally {
   await browser.close();
   server?.close();

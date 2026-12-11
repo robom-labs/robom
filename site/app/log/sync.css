@@ -139,3 +139,14 @@
   .lgs-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .lgs-two .ds-btn { padding: 0 var(--sp-3); }
+
+/* ── 공유 카드 · 지우기 되돌리기 ── */
+.lgs-acts { margin-top: var(--sp-1); }
+.lgs-share-in { display: flex; flex-direction: column; gap: var(--sp-3); }
+.lgs-chips--wrap { flex-wrap: wrap; overflow: visible; }
+.lgs-share-art { display: grid; place-items: center; }
+.lgs-share-art img, .lgs-share-wait { display: block; width: 100%; max-width: 360px; height: auto; aspect-ratio: 1; border-radius: var(--rad-md); box-shadow: var(--elev-1); background: var(--c-sunken); }
+.lgs-undo { position: fixed; left: 50%; bottom: var(--sp-5); z-index: var(--z-toast); display: flex; align-items: center; gap: var(--sp-3); max-width: calc(100vw - var(--sp-5)); padding: var(--sp-1) var(--sp-2) var(--sp-1) var(--sp-4); border-radius: var(--rad-pill); background: var(--c-inverse); color: var(--c-on-inverse); box-shadow: var(--elev-2); transform: translateX(-50%); font-size: var(--fs-sub); font-weight: var(--fw-bold); }
+.lgs-undo .ds-btn--text { color: var(--c-on-inverse); text-decoration: underline; text-underline-offset: 3px; }
+.lgs-undo .ds-btn--text:hover { background: transparent; }
+@media (max-width: 767px) { .lgs-undo { bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom, 0px) + var(--sp-3)); } }

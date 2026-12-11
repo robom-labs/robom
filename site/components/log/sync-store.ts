@@ -4,10 +4,11 @@ import { useMemo, useSyncExternalStore } from "react";
 import type { FitLevel } from "@/lib/blocks/types";
 import { LOG_STORAGE_KEY, parseLog, subscribeLog, type DeviceRun } from "@/lib/records/quick";
 import { readRelevelMemory, RELEVEL_STORAGE_KEY, type RelevelMemory } from "@/lib/records/relevel";
-import { LEVEL_STORAGE_KEY, readLevel } from "@/lib/records/screen";
+import { ME_STORAGE_KEY, readMe, subscribeMe } from "@/lib/me-values";
 import { parseStored, PLAN_STORAGE_KEY, subscribePlan, type StoredPlan } from "@/lib/plan-store/store";
 
-export const LEVEL_EVENT = "robom:level";
+/** 수준 묻기 기억(robom:relevel:v1)을 적은 뒤 쏘는 신호. 고른 수준은 내 값(robom:me:v1 fitLevel). */
+export const LEVEL_EVENT = "robom:relevel";
 
 const raw = (key: string) => {
   try {
@@ -20,13 +21,15 @@ const server = () => undefined;
 
 function subscribeLevel(callback: () => void) {
   const onStorage = (event: StorageEvent) => {
-    if (event.key === null || event.key === LEVEL_STORAGE_KEY || event.key === RELEVEL_STORAGE_KEY) callback();
+    if (event.key === null || event.key === RELEVEL_STORAGE_KEY) callback();
   };
   window.addEventListener(LEVEL_EVENT, callback);
   window.addEventListener("storage", onStorage);
+  const offMe = subscribeMe(callback);
   return () => {
     window.removeEventListener(LEVEL_EVENT, callback);
     window.removeEventListener("storage", onStorage);
+    offMe();
   };
 }
 
@@ -42,10 +45,10 @@ export function useDevicePlan(): StoredPlan | null | undefined {
   return useMemo(() => (text === undefined ? undefined : parseStored(text)), [text]);
 }
 
-/** 고른 수준 · 수준 묻기 기억. */
+/** 고른 수준(내 값 fitLevel) · 수준 묻기 기억. */
 export function useLevelMemory(): { level: FitLevel | null; memory: RelevelMemory | null } | undefined {
-  const text = useSyncExternalStore<string | undefined>(subscribeLevel, () => `${raw(LEVEL_STORAGE_KEY)}|${raw(RELEVEL_STORAGE_KEY)}`, server);
-  return useMemo(() => (text === undefined ? undefined : { level: readLevel(), memory: readRelevelMemory() }), [text]);
+  const text = useSyncExternalStore<string | undefined>(subscribeLevel, () => `${raw(ME_STORAGE_KEY)}|${raw(RELEVEL_STORAGE_KEY)}`, server);
+  return useMemo(() => (text === undefined ? undefined : { level: readMe().fitLevel ?? null, memory: readRelevelMemory() }), [text]);
 }
 
 export const levelChanged = () => window.dispatchEvent(new Event(LEVEL_EVENT));

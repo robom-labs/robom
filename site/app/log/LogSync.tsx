@@ -2,8 +2,8 @@
 // 기록(⑱-7 판 Sync · ⑱-15 배치): 이 기기의 기록 = 수기 · 파일 · 타이머 · 앱. 겹친 타이머 + 워치는 카드 하나(⌚).
 // 폰: 위 칩 줄 + 카드 목록, 자세히는 아래 시트 / 태블릿 세로: 카드 2~3열 + 시트 / 가로 · PC: 목록 60 : 자세히 40.
 // 기록 5개 전에는 분석 자리에 도장 판. 못 한 날 빨간 표시 · "실패" 글은 없어요(⑱-2).
-import { useMemo, useState, useSyncExternalStore } from "react";
-import { IconChevronRight, IconDownload } from "@/components/icons";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { IconChevronRight, IconDownload, IconShare, IconTrash } from "@/components/icons";
 import { IconRobom, IconWatch } from "@/components/log/LogIcons";
 import { levelChanged, useDeviceLog, useDevicePlan, useLevelMemory } from "@/components/log/sync-store";
 import { Button, Card, Chip, EmptyState, Sheet, Skeleton, ToggleChip } from "@/components/ui/ds";
@@ -13,12 +13,15 @@ import { clockText } from "@/lib/insights/format";
 import { answerMatch } from "@/lib/records/match";
 import { chooseWatchDistance, keepApart, mergeLog, type LogCard } from "@/lib/records/merge";
 import { markAsked, saveRelevelMemory } from "@/lib/records/relevel";
+import { putRecords, removeRun, type DeviceRun } from "@/lib/records/quick";
+import { readMe, saveMe } from "@/lib/me-values";
 import {
   activeWeeks, bigTime, CHIP_LABEL, chipOf, chipsFor, currentLevel, filterCards, kmText, levelCard, matchQuestion, mergeButtons, monthCells, monthSummary,
-  paceText, planBlockOn, planDateOf, planLines, saveLevel, showStampBoard, sourceOf, stampLadder, type KindChip,
+  cardRecordIds, paceText, planBlockOn, planDateOf, planLines, showStampBoard, withFitLevel, sourceOf, stampLadder, type KindChip,
 } from "@/lib/records/screen";
 import { markDone, writePlan, type StoredPlan } from "@/lib/plan-store/store";
 import { LogImport } from "./LogImport";
+import { LogShare } from "./LogShare";
 
 const WIDE = "(min-width: 1024px)";
 const SOURCE_NAME = { manual: "손으로 적음", timer: "로봄 타이머", watch: "워치", file: "파일", merged: "타이머 + 워치" } as const;
@@ -33,6 +36,13 @@ export function LogSync() {
   const [picked, setPicked] = useState<string | null>(null);
   const [sheet, setSheet] = useState(false);
   const [importing, setImporting] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const [undo, setUndo] = useState<DeviceRun[] | null>(null);
+  useEffect(() => {
+    if (!undo) return;
+    const timer = window.setTimeout(() => setUndo(null), 5000);
+    return () => window.clearTimeout(timer);
+  }, [undo]);
   const today = useSyncExternalStore(noSubscribe, todayInKorea, () => null);
 
   const cards = useMemo(() => (runs ? mergeLog(runs) : []), [runs]);
@@ -57,6 +67,23 @@ export function LogSync() {
   const open = (card: LogCard) => {
     setPicked(card.run.id);
     if (!window.matchMedia(WIDE).matches) setSheet(true);
+  };
+  const share = () => {
+    setSheet(false);
+    setSharing(true);
+  };
+  /** [지우기]: 기기 기록에서 바로 빼고 5초 동안 [되돌리기]. 묶인 카드는 타이머 · 워치 둘 다. */
+  const remove = (card: LogCard) => {
+    const ids = new Set(cardRecordIds(card));
+    const gone = runs.filter((run) => ids.has(run.id));
+    for (const id of ids) removeRun(id);
+    setSheet(false);
+    setPicked(null);
+    setUndo(gone);
+  };
+  const restore = () => {
+    if (undo) putRecords(undo);
+    setUndo(null);
   };
 
   return (
@@ -106,7 +133,7 @@ export function LogSync() {
               ))}
             </ul>
             <aside className="lgs-side" aria-label="고른 기록">
-              {selected && <Detail card={selected} />}
+              {selected && <Detail card={selected} onShare={share} onRemove={() => remove(selected)} />}
             </aside>
           </div>
         </>
@@ -120,8 +147,15 @@ export function LogSync() {
 
       <LogImport open={importing} onClose={() => setImporting(false)} />
       <Sheet open={sheet && !!selected} onClose={() => setSheet(false)} title={selected ? `${CHIP_LABEL[chipOf(selected.run)]} · ${formatDay(selected.run.date)}` : "기록"} className="lgs-sheet">
-        {selected && <Detail card={selected} inSheet />}
+        {selected && <Detail card={selected} inSheet onShare={share} onRemove={() => remove(selected)} />}
       </Sheet>
+      {selected && sharing && <LogShare key={selected.run.id} run={selected.run} kind={CHIP_LABEL[chipOf(selected.run)]} open={sharing} onClose={() => setSharing(false)} />}
+      {undo && (
+        <div className="lgs-undo" role="status">
+          <span>지웠어요</span>
+          <Button variant="text" onClick={restore}>되돌리기</Button>
+        </div>
+      )}
     </div>
   );
 }
@@ -188,7 +222,7 @@ function RunCard({ card, on, onOpen }: { card: LogCard; on: boolean; onOpen: () 
   );
 }
 
-function Detail({ card, inSheet = false }: { card: LogCard; inSheet?: boolean }) {
+function Detail({ card, inSheet = false, onShare, onRemove }: { card: LogCard; inSheet?: boolean; onShare: () => void; onRemove: () => void }) {
   const run = card.run;
   const chip = chipOf(run);
   const buttons = mergeButtons(card);
@@ -233,6 +267,10 @@ function Detail({ card, inSheet = false }: { card: LogCard; inSheet?: boolean })
           {buttons.apart && card.timer && card.watch && <Button variant="secondary" onClick={() => keepApart(card.timer!.id, card.watch!.id)}>따로 두기</Button>}
         </div>
       )}
+      <div className="lgs-two lgs-acts">
+        <Button variant="secondary" icon={<IconShare size={18} />} onClick={onShare}>공유 카드</Button>
+        <Button variant="text" icon={<IconTrash size={18} />} onClick={onRemove}>지우기</Button>
+      </div>
     </div>
   );
 }
@@ -241,7 +279,7 @@ function LevelBox({ card, today }: { card: ReturnType<typeof levelCard>; today: 
   const { result, offer, current } = card;
   const answer = (yes: boolean) => {
     if (!offer) return;
-    if (yes) saveLevel(offer.to);
+    if (yes) saveMe(withFitLevel(readMe(), offer.to));
     saveRelevelMemory(markAsked(offer, today, yes ? "yes" : "no"));
     levelChanged();
   };

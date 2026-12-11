@@ -109,6 +109,8 @@ export type DeviceRun = RunLite & {
   kmFrom?: "watch";
   /** "이 훈련 했어요?"를 이미 물었음 */
   matchAsked?: boolean;
+  /** 파일에서 온 길 선([위도, 경도], 많아야 80점) — 기기에만, 공유 카드는 켰을 때만 그려요 */
+  line?: [number, number][];
 };
 
 /** 옛 기록은 from 으로 출처를 정해요. */
