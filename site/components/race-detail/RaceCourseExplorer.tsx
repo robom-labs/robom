@@ -9,7 +9,8 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { RaceCourse, VenueNote } from "@/data/race-detail-courses";
-import { courseCredit, courseOptions, kmText, labelKm, pickCourse, radiusKmFor, segmentKms, elevationAt, totalClimb } from "@/lib/race-course";
+import { CourseThumb } from "./CourseThumb";
+import { courseCredit, courseOptions, distGroup, kmText, labelKm, pickCourse, radiusKmFor, segmentKms, elevationAt, totalClimb } from "@/lib/race-course";
 import { useMyRaceDistance } from "@/lib/race-prefs";
 import { A } from "@/components/ui";
 import { InfoDot } from "@/components/InfoDot";
@@ -137,7 +138,8 @@ export function RaceCourseExplorer({ raceId, raceName, officialUrl, distances, c
   const tabs = (
     <div className="rcx-tabs" role="group" aria-label="종목별 코스">
       {options.map((item) => (
-        <button key={item.slug} type="button" className="rcx-tab" data-slug={item.slug} data-wait={item.course ? undefined : ""} aria-pressed={item.slug === current?.slug} onClick={() => choose(item.slug)}>
+        <button key={item.slug} type="button" className="rcx-tab" data-slug={item.slug} data-g={distGroup(item.label, item.course?.distanceKm)} data-wait={item.course ? undefined : ""} aria-pressed={item.slug === current?.slug} onClick={() => choose(item.slug)}>
+          <CourseThumb line={item.course?.line ?? null} />
           <b>{tabText(item.label, item.course)}</b>
           {mine === item.label && <i className="rcx-tab-mine">내 종목</i>}
           {!item.course && <i className="rcx-tab-wait">장소만</i>}
@@ -147,7 +149,7 @@ export function RaceCourseExplorer({ raceId, raceName, officialUrl, distances, c
   );
 
   return (
-    <div className="rcx" data-course={current?.slug}>
+    <div className="rcx" data-course={current?.slug} data-g={current ? distGroup(current.label, course?.distanceKm) : undefined}>
       {options.length > 1 && tabs}
       {course ? (
         <CourseBody

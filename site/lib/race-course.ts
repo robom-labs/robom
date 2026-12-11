@@ -281,3 +281,35 @@ export function circleBounds(lat: number, lng: number, radiusKm: number, pad = 1
   const dLng = dLat / Math.max(0.2, Math.cos((lat * Math.PI) / 180));
   return [lat - dLat, lng - dLng, lat + dLat, lng + dLng];
 }
+
+// ── 종목 버튼 작은 코스 그림(v2 5 대회 2차) ──
+/** 종목 색 무리(styles/tokens.css --d-*): 트레일 · 풀 · 하프 · 10K · 5K · 그 밖. */
+export type DistGroup = "trail" | "full" | "half" | "10k" | "5k" | "etc";
+
+export function distGroup(label: string, km?: number | null): DistGroup {
+  if (/트레일|울트라|산악/.test(label)) return "trail";
+  const d = labelKm(label) ?? km ?? null;
+  if (/^풀/.test(label) || (d != null && d >= 40)) return "full";
+  if (/^하프/.test(label) || (d != null && d >= 20)) return "half";
+  if (d != null && d >= 8 && d < 20) return "10k";
+  if (d != null && d <= 6) return "5k";
+  return "etc";
+}
+
+export const THUMB_W = 40, THUMB_H = 24;
+const W = THUMB_W, H = THUMB_H, PAD = 2.5;
+
+/** 코스 선을 작은 칸(40×24)에 맞춘 점들. 위도에 따라 경도를 줄여 모양을 지킨다. 지어낸 선 없음: 받은 선만 줄여 그린다. */
+export function thumbPoints(line: readonly LatLng[]): (readonly [number, number])[] {
+  if (line.length < 2) return [];
+  const step = Math.max(1, Math.floor(line.length / 60));
+  const pts = line.filter((_, i) => i % step === 0 || i === line.length - 1);
+  const k = Math.cos((pts[0][0] * Math.PI) / 180);
+  const xs = pts.map((p) => p[1] * k), ys = pts.map((p) => -p[0]);
+  const minX = Math.min(...xs), minY = Math.min(...ys);
+  const w = Math.max(...xs) - minX || 1e-9, h = Math.max(...ys) - minY || 1e-9;
+  const s = Math.min((W - PAD * 2) / w, (H - PAD * 2) / h);
+  const ox = (W - w * s) / 2, oy = (H - h * s) / 2;
+  return pts.map((_, i) => [ox + (xs[i] - minX) * s, oy + (ys[i] - minY) * s] as const);
+}
+
