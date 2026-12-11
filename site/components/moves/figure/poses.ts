@@ -30,9 +30,10 @@ const lunge1: PoseSpec = { yaw: 15, th: [20.1, -23.5], sh: [20.1, -46.1], ft: [0
 const lunge2: PoseSpec = { yaw: 15, ...lungeLow, ft: [0, -55], touch: ["heelR", "toeR", "toeL"] };
 
 // ── 드릴 ──
-const march1: PoseSpec = { yaw: 15, tor: 2, th: [92, -2], sh: [-2, -2], ft: [8, 0], ...runArms(-35, 40, false), touch: ["heelL", "ballL"] };
-const skip1: PoseSpec = { yaw: 15, tor: 4, th: [96, -4], sh: [4, -8], ft: [14, -28], ...runArms(-40, 48, false), touch: ["ballL"] };
-const knees1: PoseSpec = { yaw: 15, pel: 2, tor: 6, th: [96, -8], sh: [10, -14], ft: [0, -24], ...runArms(-42, 52, false), touch: ["ballL"] };
+// 드릴 셋은 3/4(yaw 30)로 두 다리가 갈라져 보이게: 1컷 앞다리 · 2컷 반대 다리(먼 쪽). 마치 = 꼿꼿 · 발바닥 붙음, 스킵 = 발끝 · 2컷 뜬 순간, 하이 니 = 앞으로 기울고 무릎 더 높이.
+const march1: PoseSpec = { yaw: 30, tor: 0, th: [90, -2], sh: [0, -2], ft: [10, 0], ...runArms(-35, 45, false), touch: ["heelL", "ballL"] };
+const skip1: PoseSpec = { yaw: 30, tor: 4, th: [100, -6], sh: [8, -8], ft: [16, -30], ...runArms(-45, 55, false), touch: ["ballL"] };
+const knees1: PoseSpec = { yaw: 30, pel: 8, tor: 12, head: 4, th: [112, -10], sh: [-5, -22], ft: [0, -34], ...runArms(-55, 70, false), touch: ["ballL"] };
 const kicks1: PoseSpec = { yaw: 15, pel: 3, tor: 6, th: [4, -4], sh: [-140, -10], ft: [-165, -18], ...runArms(-38, 44, true), touch: ["ballL"] };
 const stride1: PoseSpec = { yaw: 15, pel: 4, tor: 9, head: 5, th: [34, -26], sh: [12, -54], ft: [10, -72], ...runArms(-46, 56, false), touch: ["heelR", "toeL"] };
 
@@ -95,7 +96,7 @@ export const FIGURES: Record<string, FigureSpec> = {
     anchor: "ballL",
     cuts: [
       { yaw: 25, pel: 50, tor: 78, head: 80, th: [90, -47.6], sh: [0, -88.5], ft: [0, -60], ua: [-2, -6], fa: [4, 0], touch: ["heelR", "toeL", "handR"] },
-      { yaw: 25, pel: 50, tor: 91, head: 40, twist: -60, th: [90, -47.6], sh: [0, -88.5], ft: [0, -60], ua: [-6, -4], fa: [-4, 2], sa: [96, 7], touch: ["heelR", "toeL", "handL"] },
+      { yaw: 25, pel: 50, tor: 96.8, head: 40, twist: -60, th: [90, -47.6], sh: [0, -88.5], ft: [0, -60], ua: [-6, -4], fa: [-4, 2], sa: [96, 7], touch: ["heelR", "toeL", "handL"] },
     ],
   },
   "ankle-circle": {
@@ -107,8 +108,8 @@ export const FIGURES: Record<string, FigureSpec> = {
     ],
   },
   "a-march": { anchor: "pelvis", cuts: [march1, mirror(march1)] },
-  "a-skip": { anchor: "pelvis", cuts: [skip1, mirror(skip1)] },
-  "high-knees": { anchor: "pelvis", cuts: [knees1, mirror(knees1)] },
+  "a-skip": { anchor: "pelvis", cuts: [skip1, { ...mirror(skip1), air: 6, touch: [] }] },
+  "high-knees": { anchor: "pelvis", cuts: [knees1, { ...mirror(knees1), air: 4, touch: [] }] },
   "butt-kicks": { anchor: "pelvis", cuts: [kicks1, mirror(kicks1)] },
   carioca: {
     anchor: "pelvis",
@@ -152,10 +153,11 @@ export const FIGURES: Record<string, FigureSpec> = {
   clamshell: {
     anchor: "pelvis",
     marks: [{ at: "kneeR", kind: "up", dx: 8, dy: 12, len: 16 }],
-    props: [{ kind: "band", at: "knee" }],
+    props: [{ kind: "band", at: "thigh" }],
+    // 엉덩이 60° · 무릎 95° 굽혀 무릎은 앞, 발은 몸과 한 줄로 붙임. 밴드는 무릎 위 허벅지. 2컷 = 위 무릎만 열림.
     cuts: [
-      { ...sideLie, yaw: 55, th: both(-45), sh: both(-135), ft: both(-135), ua: [-87, 90], fa: [-80, 210], touch: ["side", "shoulderL"] },
-      { ...sideLie, yaw: 55, th: both(-45), sh: both(-135), ft: both(-135), ha: [30, 0], hr: [30, 0], ua: [-87, 90], fa: [-80, 210], touch: ["shoulderL"] },
+      { ...sideLie, yaw: 30, th: both(60), sh: both(-35), ft: both(-35), ua: [-87, 90], fa: [-80, 210], touch: ["side"] },
+      { ...sideLie, yaw: 30, th: both(60), sh: both(-35), ft: both(-35), ha: [30, 0], hr: [40, 0], ua: [-87, 90], fa: [-80, 210], touch: ["side"] },
     ],
   },
   "side-leg-raise": {
@@ -295,8 +297,9 @@ export const FIGURES: Record<string, FigureSpec> = {
   pigeon: {
     anchor: "pelvis",
     cuts: [
-      { yaw: 30, pel: 4, tor: 0, head: 0, th: [80.3, -79.7], sh: [-9.7, -79.7], ft: [-10, -172], hr: [85, 0], ua: both(-7.2), fa: both(3.5), sa: both(2), touch: ["shinL", "handR"] },
-      { yaw: 30, pel: 60, tor: 96, head: 100, th: [80.3, -79.7], sh: [-9.7, -79.7], ft: [-10, -172], hr: [85, 0], ua: both(73.5), fa: both(73.5), touch: ["shinL", "handR"] },
+      // 앞다리: 허벅지 앞 · 정강이는 몸 앞을 가로질러 바닥에. 뒷다리: 뒤로 곧게. 1컷 상체 세움 · 2컷 앞으로 숙임.
+      { yaw: -40, pel: 4, tor: 0, head: 0, th: [70, -80], sh: [-20, -80], ft: [-10, -172], hr: [85, 0], ua: both(10), fa: both(20), touch: [] },
+      { yaw: -40, pel: 60, tor: 96, head: 100, th: [70, -80], sh: [-20, -80], ft: [-10, -172], hr: [85, 0], ua: both(73.5), fa: both(73.5), touch: [] },
     ],
   },
 
@@ -360,12 +363,13 @@ export const FIGURES: Record<string, FigureSpec> = {
     ],
   },
   "chest-stretch": {
-    anchor: "ankleR",
-    marks: [{ at: "neck", kind: "right", dx: -26, dy: 6, len: 18 }],
-    props: [{ kind: "wall" }],
+    // 문틀 기둥에 팔 90-90(위팔 옆으로 · 아래팔 위로), 2컷은 팔은 그대로 몸만 반대로 돌림.
+    anchor: "elbowR",
+    marks: [{ at: "neck", kind: "right", dx: 22, dy: 10, len: 18 }],
+    props: [{ kind: "post", at: "elbowR" }],
     cuts: [
-      { ...STAND, yaw: 50, sa: [90, 7], ua: [-10, 0], fa: [90, 10] },
-      { yaw: 50, th: [21.9, -10.6], sh: [-21.7, -22.8], ft: both(0), pel: -2, tor: 20, head: 22, twist: -28, sa: [90, 7], ua: [-44, 0], fa: [66, 10], touch: FEET },
+      { ...STAND, yaw: 60, sa: [90, 7], sr: [90, 0], ua: [0, 0], fa: [90, 10] },
+      { ...STAND, yaw: 60, twist: -30, sa: [90, 7], sr: [90, 0], ua: [-8, 0], fa: [90, 10] },
     ],
   },
   "roll-calf": {
@@ -394,7 +398,7 @@ export const FIGURES: Record<string, FigureSpec> = {
     marks: [{ at: "roller", kind: "lr", dy: 30, len: 26, cuts: [0, 1] }],
     props: [{ kind: "roller", under: "thighR", t: 0.6 }],
     cuts: [
-      { pel: -40, tor: -40, head: -20, th: both(88), sh: both(88), ft: both(100), ua: both(-30), fa: both(-30), touch: ["handR"] },
+      { pel: -40, tor: -40, head: -20, th: both(88), sh: both(88), ft: both(100), ua: both(-22.2), fa: both(-22.2), touch: ["handR"] },
       { pel: -40, tor: -40, head: -20, th: both(88), sh: both(88), ft: both(100), ua: both(-26), fa: both(-26), touch: ["handR"] },
     ],
   },

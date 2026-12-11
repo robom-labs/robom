@@ -9,8 +9,21 @@
   --mf-line: var(--navy);
   --mf-prop: color-mix(in srgb, var(--navy) 86%, var(--faint));
   --mf-bg: var(--c-sunken);
+  --mf-wall: color-mix(in srgb, var(--navy) 9%, var(--c-sunken));
+  --mf-band: var(--green);
 }
-[data-theme="dark"] .mf { --mf-bg: color-mix(in srgb, var(--dark-sub) 36%, var(--c-sunken)); }
+/* 다크: 바탕은 그대로 어둡게, 남색 부분(반바지 · 머리카락 · 소품)에만 밝은 테두리 — 사람 색은 안 바꿈 */
+[data-theme="dark"] .mf {
+  --mf-bg: color-mix(in srgb, var(--dark-sub) 12%, var(--c-sunken));
+  --mf-wall: color-mix(in srgb, var(--dark-sub) 22%, var(--c-sunken));
+}
+[data-theme="dark"] .mf :is([data-p="shorts"], [data-p="shortsFar"], [data-p="hair"], [data-p="prop"], [data-p="propDark"]) {
+  stroke: var(--dark-sub);
+  stroke-opacity: 0.55;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
 .mf { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: var(--r-input); }
 .mf-bg { fill: var(--mf-bg); }
 .mf-floor { fill: none; stroke: var(--c-line); stroke-width: 1.2; }

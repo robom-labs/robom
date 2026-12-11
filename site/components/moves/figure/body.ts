@@ -11,7 +11,7 @@
 export type V3 = [number, number, number];
 type M3 = number[];
 
-export const SEG = { thigh: 42, shin: 42, lumbar: 20, thorax: 28, neck: 8, upperArm: 29, forearm: 25, hand: 8, hipHalf: 8.5, shoulderHalf: 17, shoulderDrop: 3 } as const;
+export const SEG = { thigh: 42, shin: 42, lumbar: 20, thorax: 28, neck: 8, upperArm: 29, forearm: 25, hand: 8, hipHalf: 8.5, shoulderHalf: 15.5, shoulderDrop: 3 } as const;
 export const HEAD = { rx: 10.2, ry: 11.6, rz: 9.2, lift: 10.5 } as const;
 /** 발: 발목 기준 신발 바닥까지 7cm. 뒤꿈치 · 발끝(foot 틀 안 좌표). */
 export const FOOT = { sole: -7, heel: -6, toe: 19, ball: 13 } as const;
@@ -43,6 +43,8 @@ export type PoseSpec = {
   hr?: Pair;
   sa?: Pair;
   sr?: Pair;
+  /** 공중에 뜬 높이(cm) — 스킵 · 조깅처럼 두 발이 다 뜬 순간. */
+  air?: number;
   /** 발바닥 굴림(+ = 다리를 벌린 만큼 발바닥을 다시 바닥과 나란히). 다리를 넓게 벌리고 설 때. */
   fr?: Pair;
   /** 바닥에 닿는 곳(시험이 확인): heelR · toeR · ballR · kneeR · handR · elbowR · seat · back · side … */
@@ -88,7 +90,7 @@ export function fillPose(p: PoseSpec): FullPose {
   return {
     yaw: p.yaw ?? 0, roll: p.roll ?? 0, tilt: p.tilt ?? 0, pel, tor, head: p.head ?? tor, bend: p.bend ?? 0, twist: p.twist ?? 0,
     th, sh, ft, ua, fa,
-    ha: p.ha ?? [0, 0], hr: p.hr ?? [0, 0], sa: p.sa ?? [7, 7], sr: p.sr ?? [0, 0], fr: p.fr ?? [0, 0],
+    ha: p.ha ?? [0, 0], hr: p.hr ?? [0, 0], sa: p.sa ?? [7, 7], sr: p.sr ?? [0, 0], fr: p.fr ?? [0, 0], air: p.air ?? 0,
     touch: p.touch ?? [],
   };
 }
@@ -100,7 +102,7 @@ export function mixPose(a: FullPose, b: FullPose, t: number): FullPose {
   return {
     yaw: m(a.yaw, b.yaw), roll: m(a.roll, b.roll), tilt: m(a.tilt, b.tilt), pel: m(a.pel, b.pel), tor: m(a.tor, b.tor), head: m(a.head, b.head), bend: m(a.bend, b.bend), twist: m(a.twist, b.twist),
     th: mp(a.th, b.th), sh: mp(a.sh, b.sh), ft: mp(a.ft, b.ft), ua: mp(a.ua, b.ua), fa: mp(a.fa, b.fa),
-    ha: mp(a.ha, b.ha), hr: mp(a.hr, b.hr), sa: mp(a.sa, b.sa), sr: mp(a.sr, b.sr), fr: mp(a.fr, b.fr),
+    ha: mp(a.ha, b.ha), hr: mp(a.hr, b.hr), sa: mp(a.sa, b.sa), sr: mp(a.sr, b.sr), fr: mp(a.fr, b.fr), air: m(a.air, b.air),
     touch: t < 0.5 ? a.touch : b.touch,
   };
 }

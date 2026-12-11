@@ -37,10 +37,11 @@ export function figureOf(id: string): Drawing | null {
 function ShapePath({ s, filter, lite }: { s: Shape; filter: string; lite?: boolean }) {
   if (lite && s.paint === "light") return null;
   const color = PAINT[s.paint];
-  if (s.line) return <path d={s.d} style={{ fill: "none", stroke: color, strokeWidth: s.width ?? 1, strokeLinecap: "round", opacity: s.opacity }} />;
+  if (s.line) return <path d={s.d} data-p={s.paint} style={{ fill: "none", stroke: color, strokeWidth: s.width ?? 1, strokeLinecap: "round", opacity: s.opacity }} />;
   return (
     <path
       d={s.d}
+      data-p={s.paint}
       filter={s.glow ? `url(#${filter})` : undefined}
       style={{
         fill: color,
