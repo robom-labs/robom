@@ -78,7 +78,10 @@ function splitAtGaps(path) {
 const reviewed = JSON.parse(readFileSync(join(root, "data/places.json"), "utf8")).places;
 const reviewedById = new Map(reviewed.map((place) => [place.id, place]));
 
-const needsReview = (record) => (record.flags ?? []).some((flag) => flag.includes("검수 필요"));
+// "검수 필요"였다가 다시 본 뒤 살린 기록(선의 모든 점이 OSM 길 4m 안 · 끊김 0 · OSM 위에 그려 눈으로 확인). 하나씩 id 로만 더한다.
+//   d2-osm-hg-n-14 동호대교~성수대교(북단): 중랑천을 한강 자전거길 다리(OSM way 750018658)로 건너 돌아감 — 고리 없음.
+const REVIEWED_OK = new Set(["d2-osm-hg-n-14"]);
+const needsReview = (record) => !REVIEWED_OK.has(record.id) && (record.flags ?? []).some((flag) => flag.includes("검수 필요"));
 const summary = JSON.parse(readFileSync(join(IN, "summary.json"), "utf8"));
 const held = new Set(summary.sources.filter((item) => item.held).map((item) => item.source));
 
