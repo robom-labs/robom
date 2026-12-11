@@ -233,10 +233,10 @@ for (const [width, height] of [[390, 844], [820, 1180], [1440, 900]]) {
   await page.keyboard.press("Escape");
   assert.equal(await note.count(), 0, `${at} Esc 로 닫힘`);
   assert.equal(await page.locator("dialog[open] .rg-find").count(), 1, `${at} Esc 에 창은 그대로`);
-  // 바깥(창 안 다른 곳) 누르기 = 닫힘.
+  // 바깥(창 안 다른 곳 — 창 제목) 누르기 = 닫힘. (탭 줄 모서리(2,2)는 둥근 모서리 밖이라 브라우저가 부모를 누른다 — 진짜 칸을 누른다.)
   await info.click();
   await note.waitFor();
-  await page.locator("dialog[open] .rg-tabs").click({ position: { x: 2, y: 2 } });
+  await page.locator("dialog[open] .ui-modal-head h2").click();
   assert.equal(await note.count(), 0, `${at} 바깥 누르면 닫힘`);
   // 안내를 연 채로 [현재 위치로 찾기] → 버튼이 눌리고(위치 한 번 묻기) 안내는 닫힘.
   await info.click();
