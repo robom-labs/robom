@@ -5420,13 +5420,15 @@
     "city": "종로구",
     "venue": "낙산공원 중앙광장",
     "type": "트레일",
-    "distances": null,
+    "distances": [
+      "트레일22K"
+    ],
     "registration": {
       "open": null,
       "close": "2027-04-10T17:00:00+09:00"
     },
     "fee": {
-      "전체": 33000
+      "트레일22K": 33000
     },
     "capacity": 100,
     "organizer": "명품트레일런",
@@ -5467,13 +5469,25 @@
         "fields": [
           "prev_edition"
         ]
+      },
+      {
+        "url": "http://mtrailrun.kr/run/1001.asp?T=3&wma=343",
+        "checked": "2026-12-11",
+        "fields": [
+          "distances",
+          "course_url"
+        ]
       }
     ],
     "status": "예정",
-    "verify": "날짜가 갈림: 대회요강·대회일정 목록은 2027-04-18, GPS자료실 글 제목은 2027.4.4(첨부 없음) → 4/18 예정으로 둠(2026-12-10 다시 봄). 거리 표기 없음(제한 5시간)이라 코스 메모 없음",
+    "verify": "날짜가 갈림: 대회요강·대회일정 목록은 2027-04-18, GPS자료실 글 제목은 2027.4.4(첨부 없음) → 4/18 예정으로 둠(2026-12-10 다시 봄). 대회코스 쪽 공식 코스도에 \"한양도성길 트레일22k\"(2026-12-11 확인), 요강은 시계 반대 방향. GPS자료실 글(2027.4.4)은 첨부 없음",
     "prev_edition": {
       "date": "2026-08-22",
       "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=328"
+    },
+    "course_url": "http://mtrailrun.kr/run/1001.asp?T=3&wma=343",
+    "course_notes": {
+      "트레일22K": "주최 측 GPS자료실 이번 대회 글에 GPX 첨부가 없음"
     }
   },
   {
