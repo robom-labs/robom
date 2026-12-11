@@ -331,6 +331,9 @@ export function PlacesBrowser({ cards, lengths, courseCredit }: PlacesBrowserPro
   useEffect(() => { expectMove.current = true; }, [frame.key]);
 
   // 지도가 멈추면: 주소에 자리 저장, 사람이 옮겼으면 "이 지역에서 다시 찾기".
+  // 내 위치(현재 위치)를 기준으로 맞춘 지도(가까운 곳 + 내 위치)는 가운데가 내 위치 근처라 주소에 적지 않고 지운다 — 위치는 이 브라우저 안에만(복사·공유한 주소에 안 실림).
+  // 장소·시·도·전국·코스·공유 주소로 맞춘 지도는 공개 자료 자리라 그대로 적는다.
+  const viewFromMe = useMe && frame.key.startsWith("near:");
   const urlTimer = useRef(0);
   const onMapView = useCallback((next: MapViewState) => {
     setMapState(next);
@@ -338,7 +341,7 @@ export function PlacesBrowser({ cards, lengths, courseCredit }: PlacesBrowserPro
     if (next.view.zoom >= 14) needLines(new Set(places.filter((place) => inBounds(place, next.bounds)).map((place) => place.sido)));
     window.clearTimeout(urlTimer.current);
     urlTimer.current = window.setTimeout(() => {
-      const url = `${window.location.pathname}?${viewQuery(next.view)}${window.location.hash}`;
+      const url = `${window.location.pathname}${viewFromMe ? "" : `?${viewQuery(next.view)}`}${window.location.hash}`;
       if (url !== `${window.location.pathname}${window.location.search}${window.location.hash}`) window.history.replaceState(window.history.state, "", url);
     }, 250);
     if (frame.key === "url" && urlPending.current) {
@@ -359,7 +362,7 @@ export function PlacesBrowser({ cards, lengths, courseCredit }: PlacesBrowserPro
       return;
     }
     if (movedFrom(lastView.current, next)) setMoved(true);
-  }, [frame.key, needLines, places]);
+  }, [frame.key, needLines, places, viewFromMe]);
   useEffect(() => () => window.clearTimeout(urlTimer.current), []);
   // 사람이 지도를 만지면(끌기·휠·지도 글쇠) 그다음 멈춤은 사람이 옮긴 것: 지도가 스스로 옮겨 간 뒤 멈추기 전에 바로 만져도 "다시 찾기"가 나온다.
   const userMoves = useCallback(() => {
