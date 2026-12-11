@@ -14,7 +14,7 @@ import { PLACES, placeArea, placesOf, type Place } from "@/data/places";
 import { placeCourse, placeCourseCard } from "@/data/places-courses";
 import { RACES_TODAY } from "@/data/races";
 import { SIDO, distanceKm, sidoBySlug } from "@/data/regions";
-import { formatDay, formatFullDay } from "@/lib/dates";
+import { formatFullDay } from "@/lib/dates";
 import { placePath, racesNearPlace } from "@/lib/race-collections";
 import { breadcrumbList, pageMeta } from "@/lib/seo";
 import { SITE_ORIGIN } from "@/lib/site";
@@ -107,7 +107,6 @@ export default async function PlaceDetailPage({ params }: Params) {
         <SectionTitle id="cx-races-t">가까운 대회</SectionTitle>
         {races.length ? (
           <>
-            <p className="cx-lead">이곳에서 50km 안에서 열리는 다가오는 대회예요({formatDay(RACES_TODAY)} 기준). 거리는 출발 장소, 모르면 시·군·구 가운데까지 곧은 거리예요.</p>
             <ul className="cx-list">
               {races.map(({ race, km, basis }) => (
                 <li key={race.id}>
