@@ -52,7 +52,7 @@ function Price({ view, big }: { view: View; big?: boolean }) {
 function Body({ view }: { view: View }) {
   return (
     <>
-      {view.was && <p className="pm-was">{view.was.label} <s><span className="num">{num(view.was.price)}</span>원</s></p>}
+      {view.was && <p className="pm-was">{`${view.was.label} `}<s><span className="num">{num(view.was.price)}</span>원</s></p>}
       {view.chips.length > 0 && <p className="pm-chips">{view.chips.map((chip) => <span key={chip}>{chip}</span>)}</p>}
       <ul className="pm-lines">{view.lines.map((line) => <li key={line}><IconCheck size={16} />{line}</li>)}</ul>
     </>
