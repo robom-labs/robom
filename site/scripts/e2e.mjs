@@ -487,6 +487,9 @@ try {
     await page.locator("dialog[open] .rg-info-btn").click();
     assert.match(await page.locator("dialog[open] .rg-info-pop").innerText(), /찾은 동네 이름/, "ⓘ: 무엇을 기억하는지");
     assert.equal(await page.locator('dialog[open] .rg-info-pop a[href="/terms/location/"]').count(), 1, "ⓘ: 위치 약관 링크");
+    // ⓘ 말풍선은 다시 누르면 닫힌다(열린 채로는 [내 위치 찾기]를 덮을 수 있음).
+    await page.locator("dialog[open] .rg-info-btn").click();
+    assert.equal(await page.locator("dialog[open] .rg-info-pop").count(), 0, "ⓘ: 다시 누르면 닫힘");
     await page.locator("dialog[open] .rg-find").click();
     await page.waitForFunction(() => window.__locAsk);
     assert.equal(await asks(), 1, "누르면 한 번 묻기");
