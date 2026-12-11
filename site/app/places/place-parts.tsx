@@ -1,7 +1,7 @@
 // 코스 칸 · 장소 안내 — 서버 쪽(코스 상세)에서 그리면 화면 스크립트 없이 HTML 로만 나간다(대개편 6+7 1단계: 코스 선·안내 자료를 쪽 스크립트에 싣지 않기).
 // 찾기 화면의 고른 코스 칸(PlacePanel, 늦게 받음)도 같은 부품을 쓴다. 단추(onFitCourse·onBig)는 그 칸에서만 넘긴다.
 // 코스 칸 값(card)은 부르는 쪽이 만든다 — 이 파일은 코스 선 자료 묶음(places-courses)을 부르지 않는다(v2 6+7 1차).
-import { IconExternal } from "@/components/icons";
+import { IconExternal, IconInfo } from "@/components/icons";
 import { A } from "@/components/ui";
 import { PLACE_FACT_EMPTY, PLACE_INFO_CREDIT, PLACE_AREA_CREDIT, PLACE_FACILITY_CREDIT, placeFacts, placeInfo, type PlaceFact } from "@/data/place-info";
 import type { Place } from "@/data/places";
@@ -84,15 +84,18 @@ export function PlaceInfoList({ place }: { place: Pick<Place, "id" | "name" | "s
           </div>
         )}
       </dl>
-      {/* 칸마다 어디서 온 값인지: TourAPI · 관리 기관 공식 안내 · 행정동 경계(일대) · 공공 표준데이터(가까운 곳) */}
-      <p className="pl-info-src">
-        {info.found
-          ? <>안내 출처 <A href={PLACE_INFO_CREDIT.url}>{PLACE_INFO_CREDIT.text}</A> · {PLACE_INFO_CREDIT.license}{info.homepage && <> · <A href={info.homepage}>공식 누리집<IconExternal size={12} /></A></>}</>
-          : officialUrl ? null : <>공식 안내 없음 · 가기 전 현장 확인</>}
-        {officialUrl && <>{info.found ? " · " : "안내 출처 "}<A href={officialUrl}>관리 기관 공식 안내<IconExternal size={12} /></A></>}
-        {byArea && <> · 주소 일대: {PLACE_AREA_CREDIT}</>}
-        {byNear && <> · 가까운 곳: {PLACE_FACILITY_CREDIT}</>}
-      </p>
+      {/* 칸마다 어디서 온 값인지(TourAPI · 관리 기관 공식 안내 · 행정동 경계 · 공공 표준데이터): 출처 표기 의무라 지우지 않고 ⓘ 하나로 접는다(v2 C 표). */}
+      <details className="pl-info-src">
+        <summary aria-label="안내 출처" title="안내 출처"><IconInfo size={16} /></summary>
+        <p>
+          {info.found
+            ? <>안내 출처 <A href={PLACE_INFO_CREDIT.url}>{PLACE_INFO_CREDIT.text}</A> · {PLACE_INFO_CREDIT.license}{info.homepage && <> · <A href={info.homepage}>공식 누리집<IconExternal size={12} /></A></>}</>
+            : officialUrl ? null : <>공식 안내 없음 · 가기 전 현장 확인</>}
+          {officialUrl && <>{info.found ? " · " : "안내 출처 "}<A href={officialUrl}>관리 기관 공식 안내<IconExternal size={12} /></A></>}
+          {byArea && <> · 주소 일대: {PLACE_AREA_CREDIT}</>}
+          {byNear && <> · 가까운 곳: {PLACE_FACILITY_CREDIT}</>}
+        </p>
+      </details>
     </section>
   );
 }
