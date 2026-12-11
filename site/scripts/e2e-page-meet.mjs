@@ -61,8 +61,17 @@ try {
       assert.equal(await page.locator(".sh-preview").isVisible(), true, `${width}: 미리 보기 띠`);
       assert.equal(await page.locator(".mt-l1 .mt-card").count(), 4, `${width}: 내 동네 정모 4개`);
       assert.equal(await page.locator(".mt-l1 .mt-rain").count(), 1, `${width}: 비 칩`);
-      const sido = (await page.locator('.mt-l3 [aria-label="시·도 고르기"] .mt-fchip').allInnerTexts()).map((text) => text.replace(/\s*\d+$/, "").trim());
-      assert.deepEqual(sido, ["전체", "서울", ...ADMIN_ORDER], `${width}: 시·도 행정 순서`);
+      // v2 8 1차(3-1 B-11): 0개 시·도 칩은 접음. 보이는 칩은 "전체" 다음 행정 순서 그대로, 칩마다 1개 이상,
+      // 보이는 칩 수의 합 = 전체 수(1개 이상인 시·도가 하나도 빠지지 않음), 고르지 않은 0개 칩은 없음.
+      const chipTexts = (await page.locator('.mt-l3 [aria-label="시·도 고르기"] .mt-fchip').allInnerTexts()).map((text) => text.trim());
+      const sido = chipTexts.map((text) => text.replace(/\s*\d+$/, "").trim());
+      const counts = chipTexts.map((text) => Number(text.match(/(\d+)$/)?.[1] ?? NaN));
+      const order = ["전체", "서울", ...ADMIN_ORDER];
+      assert.equal(sido[0], "전체", `${width}: 시·도 칩 맨 앞은 전체`);
+      assert.ok(sido.length >= 2 && sido.every((name, index) => order.includes(name) && (index === 0 || order.indexOf(sido[index - 1]) < order.indexOf(name))), `${width}: 시·도 행정 순서 ${sido}`);
+      assert.ok(counts.slice(1).every((n) => n >= 1), `${width}: 보이는 시·도 칩은 1개 이상 ${chipTexts}`);
+      assert.equal(counts.slice(1).reduce((sum, n) => sum + n, 0), counts[0], `${width}: 접힌 칩 말고는 빠진 시·도 없음(합 = 전체)`);
+      assert.equal(await page.locator('.mt-l3 .mt-fchip[data-zero]:not([aria-pressed="true"])').count(), 0, `${width}: 0개 시·도 접힘`);
       // 맨 위 내 위치 줄(§55) · 탭은 정모·피드(장소는 러닝 코스로, 톡방은 머리줄 버튼).
       assert.match(await page.locator(".mt-where").innerText(), /서울 마포구\s*기준/, `${width}: 내 위치 줄`);
       assert.ok((await page.locator(".mt-where").boundingBox()).y < (await page.locator("h1").boundingBox()).y, `${width}: 내 위치 줄이 제목 위`);
@@ -170,18 +179,23 @@ try {
       assert.equal(await noOverflow(page), true, `${width}: 톡방 목록 가로 스크롤`);
       assert.match(await page.locator(".mt-where").innerText(), /서울 마포구\s*기준/, `${width}: 맨 위 내 위치 줄`);
       assert.deepEqual(await visiblePrimaries(page), ["방 만들기"], `${width}: 산호 주 버튼은 방 만들기 하나`);
-      assert.match(await page.locator(".mc-head").innerText(), /안 읽은 톡 16 · 톡방 참여 2\/3 · 운영 0\/1/);
+      // v2 8 1차(3-1 C): 머리 설명 줄 지움 — 안 읽은 수는 "내 톡방" 탭 배지.
+      assert.equal(await page.locator(".mc-head .ui-head-meta").count(), 0, `${width}: 톡방 머리 설명 줄 없음`);
+      assert.equal(await page.locator('.mc-tabs .mt-badge[aria-label="안 읽은 톡 16"]').count(), 1, `${width}: 내 톡방 탭 안 읽은 톡 16`);
       assert.equal(await page.locator(".mc-mine .mc-chatrow").count(), 2, `${width}: 내 톡방 2개`);
       assert.equal(await page.locator(".mc-info, .mc-chat").count(), 0, `${width}: 목록에는 대화 칸 없음`);
       assert.equal((await page.locator(".mc-chatrow", { hasText: "마포 한강 러너" }).locator(".mc-unread").innerText()).trim(), "12");
       const row = page.locator(".mc-chatrow", { hasText: "마포 한강 러너" }).locator(".mc-roombtn");
       if (!phone) {
-        const [popup] = await Promise.all([page.waitForEvent("popup"), row.click()]);
-        await popup.waitForLoadState("domcontentloaded");
-        assert.match(popup.url(), /\/meet\/chat\/room\/\?room=mapo-hangang$/, `${width}: 따로 뜨는 창`);
-        const size = await popup.evaluate(() => [window.innerWidth, window.innerHeight]);
-        assert.ok(size[0] <= 440, `${width}: 창 폭 ${size}`);
-        await popup.close();
+        // ⑱-19: 따로 뜨는 창 대신 화면 아래 톡 창(자세한 시험은 e2e-page-talk). 다음 시험을 가리지 않게 닫는다.
+        let popup = false;
+        page.on("popup", () => { popup = true; });
+        await row.click();
+        const win = page.locator('.tk-dock .tk-win[data-room="mapo-hangang"]');
+        await win.waitFor();
+        assert.equal(popup, false, `${width}: 따로 뜨는 창 없음`);
+        await win.locator('button[aria-label="마포 한강 러너 닫기"]').click();
+        await win.waitFor({ state: "detached" });
         assert.equal(await page.locator(".mc-chatrow", { hasText: "마포 한강 러너" }).locator(".mc-unread").count(), 0, `${width}: 연 방은 읽음`);
       } else {
         await Promise.all([page.waitForURL(/\/meet\/chat\/room\/\?room=mapo-hangang$/), row.click()]);
@@ -193,7 +207,11 @@ try {
       assert.match(await near.locator(".mc-sec-head").innerText(), /서울 마포구 기준 · 가까운 순/);
       assert.equal(await near.locator(".mc-orow").first().locator(".mc-orow-name").innerText().then((t) => t.startsWith("로봄 마포 러너")), true, `${width}: 내 동네 방이 맨 위`);
       const sido = (await page.locator('.mc-sido .mt-fchip').allInnerTexts()).map((text) => text.replace(/\s*\d+$/, "").trim());
-      assert.deepEqual(sido, ["서울", ...ADMIN_ORDER], `${width}: 시·도 행정 순서`);
+      // v2 8 1차(3-1 B-5): 0개 시·도는 접음(고른 칩만 남김) · 남은 칩은 행정 순서.
+      const order = ["서울", ...ADMIN_ORDER];
+      assert.ok(sido.length >= 2 && sido.every((name, index) => order.includes(name) && (index === 0 || order.indexOf(sido[index - 1]) < order.indexOf(name))), `${width}: 시·도 행정 순서 ${sido}`);
+      const zeroChips = await page.locator('.mc-sido .mt-fchip[data-zero]:not([aria-pressed="true"])').count();
+      assert.equal(zeroChips, 0, `${width}: 0개 시·도 접힘`);
       await page.locator("#mc-find").fill("광안리");
       assert.equal(await page.locator(".mc-orow", { hasText: "광안리 새벽 러너" }).count(), 1, `${width}: 검색`);
       await page.locator("#mc-find").fill("");
@@ -202,7 +220,9 @@ try {
       await page.locator('.ui-head-actions button:has-text("방 만들기")').click();
       const crew = page.locator("dialog.ui-modal[open]");
       assert.equal(await crew.locator(".mc-conds").count(), 0, `${width}: 크루방 만들기 조건 꺼짐`);
-      assert.match(await crew.locator(".mc-crew-rules").innerText(), /만 19세 이상[\s\S]*3명이면 열림[\s\S]*1:1 대화 없음/);
+      // 방이 열리는 인원은 서버 스위치 값(못 읽음 = 옛 3명). "1:1 대화 없음 · 3명 이상 방만" 줄은 지움(3-1 C).
+      assert.match(await crew.locator(".mc-crew-rules").innerText(), /만 19세 이상[\s\S]*3명이면 열림/);
+      assert.doesNotMatch(await crew.locator(".mc-crew-rules").innerText(), /1:1/);
       await crew.locator("input").fill("망원 토요 새벽런");
       if (!phone) {
         const [popup] = await Promise.all([page.waitForEvent("popup"), crew.locator(".ui-btn--primary").click()]);

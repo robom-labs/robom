@@ -7,7 +7,9 @@ import { buttonClass, toast } from "@/components/ui";
 import { PRAISE_CATEGORIES, confirmAttendance, getRunningTemps, praiseRunner, type PraiseCategory, type RecentMeetup } from "@/lib/live";
 import { toMeetView } from "@/lib/live/view";
 import { whenOf } from "@/data/meet-preview";
-import { Avatar, TempPill } from "./parts";
+import { TempPill } from "./parts";
+import { RoleAvatar } from "./RoleMark";
+import { InfoDot } from "@/components/InfoDot";
 import type { LiveMeetState } from "./live";
 
 type Mark = "attended" | "no_show";
@@ -36,7 +38,7 @@ function AttendanceCard({ live, meetup, n }: { live: LiveMeetState; meetup: Rece
           <ul className="mt-prl" aria-label={`${meetup.title} 출석`}>
             {others.map((member) => (
               <li key={member.userId} className="mt-prr">
-                <Avatar name={member.nickname} size={30} /><span className="mt-pn">{member.nickname}</span>
+                <RoleAvatar name={member.nickname} mark={member.isHost ? "meetLead" : null} size={30} say /><span className="mt-pn">{member.nickname}</span>
                 <span className="mt-pchs" role="group" aria-label={`${member.nickname} 출석`}>
                   {(["attended", "no_show"] as const).map((mark) => (
                     <button key={mark} type="button" className="mt-pch" aria-pressed={marks[member.userId] === mark} onClick={() => setMarks((prev) => ({ ...prev, [member.userId]: mark }))}>{mark === "attended" ? "참석" : "노쇼"}</button>
@@ -46,7 +48,7 @@ function AttendanceCard({ live, meetup, n }: { live: LiveMeetState; meetup: Rece
             ))}
           </ul>
         )}
-        <p className="mt-pnote">3명 이상 참석 · 참석 +0.2 · 연 사람 +0.3 · 노쇼 −1.0</p>
+        <InfoDot label="출석 온도 규칙" className="mt-pdot">3명 이상 참석 · 참석 +0.2 · 연 사람 +0.3 · 노쇼 −1.0</InfoDot>
         <button type="button" className={buttonClass({ variant: "dark", size: "sm" })} disabled={!ready || busy} onClick={() => void save()}>{busy ? "저장 중" : `출석 확인 · 참석 ${attended.length + 1}명`}</button>
       </div>
     </div>
@@ -86,7 +88,7 @@ function PraiseCard({ live, meetups, n }: { live: LiveMeetState; meetups: Recent
             const done = picked[slot] ?? (meetup.praisedIds.includes(member.userId) ? { key: null, counted: false } : null);
             return (
               <li key={slot} className="mt-prr">
-                <Avatar name={member.nickname} size={30} /><span className="mt-pn">{member.nickname}</span>
+                <RoleAvatar name={member.nickname} mark={member.isHost ? "meetLead" : null} size={30} say /><span className="mt-pn">{member.nickname}</span>
                 <TempPill value={temps.get(member.userId) ?? 36.5} />
                 <span className="mt-pchs" role="group" aria-label={`${member.nickname} 칭찬`}>
                   {PRAISE_CATEGORIES.map((item) => (
@@ -98,7 +100,7 @@ function PraiseCard({ live, meetups, n }: { live: LiveMeetState; meetups: Recent
             );
           })}
         </ul>
-        <p className="mt-pnote">칭찬 1개 +0.1 · 같은 사람 30일에 1번 · 하루 최대 +0.6</p>
+        <InfoDot label="칭찬 온도 규칙" className="mt-pdot">칭찬 1개 +0.1 · 같은 사람 30일에 1번 · 하루 최대 +0.6</InfoDot>
       </div>
     </div>
   );
@@ -109,7 +111,7 @@ function RecruitCard({ meetup, n }: { meetup: LiveMeetState["meetups"][number]; 
   return (
     <div className="ui-card mt-stc" data-kind="recruit">
       <p className="mt-sn"><i>{n}</i>모집 중 정모</p>
-      <p className="mt-stx">출발 2시간 전까지 3명 안 되면 자동 취소</p>
+      <p className="mt-stx">최소 3명 · 2시간 전</p>
       <div className="mt-bx">
         <p className="mt-when mt-when--row"><b>{when.big}</b><small>{when.small}</small></p>
         <p className="mt-sttl">{meetup.title}</p>

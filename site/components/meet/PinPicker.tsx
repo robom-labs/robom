@@ -130,8 +130,8 @@ export function PinPicker({ value, onChange, label = "장소 핀 고르기" }: {
         <span className="pp-zoom"><button type="button" onClick={() => zoomBy(1)} aria-label="지도 크게" disabled={!useNaver && zoom >= SPANS.length - 1}>+</button><button type="button" onClick={() => zoomBy(-1)} aria-label="지도 작게" disabled={!useNaver && zoom <= 0}>−</button></span>
         <span className="pp-xy num" aria-live="polite">{value.lat.toFixed(4)}, {value.lng.toFixed(4)}</span>
       </div>
-      <p className="pp-pub"><IcShield size={15} /><span><b>공공장소만</b> · 공원 · 강변 · 트랙 · 역 출구 · 집 · 건물 안 · 숙소 안 됨</span></p>
-      <p className="pp-row"><span>{useNaver ? "네이버 지도" : "그린 지도 · 점은 로봄 장소"}</span><a href={naverMapLink(value)} target="_blank" rel="noopener noreferrer">네이버 지도로 확인</a></p>
+      <p className="pp-pub"><IcShield size={15} /><span><b>공공장소만</b> · 집·건물 안 안 됨</span></p>
+      <p className="pp-row"><a href={naverMapLink(value)} target="_blank" rel="noopener noreferrer">네이버 지도로 확인</a></p>
     </div>
   );
 }
