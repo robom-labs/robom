@@ -145,6 +145,8 @@ for (const source of SOURCES) {
         const sum = kept.reduce((m, piece) => m + lengthM(piece), 0) / 1000;
         if (cut) { line.cut = true; count(source.src, "lineCut"); }
         else card.km = Math.round(sum * 1000) / 1000;
+        // 선이 지난 OSM way id(길 차례 — 한강 다리~다리 구간): 끊기지 않은 한 조각 선에만 싣는다.
+        if (record.osmWays?.length && kept.length === 1 && !cut) line.osmWays = record.osmWays;
         const cell = cellOf(card.lat, card.lng);
         if (!cells[source.osm].has(cell)) cells[source.osm].set(cell, {});
         cells[source.osm].get(cell)[record.id] = line;

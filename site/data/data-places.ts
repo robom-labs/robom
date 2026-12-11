@@ -37,7 +37,7 @@ export type DataPlace = {
 };
 /** 검수한 곳 200m 안이라 그 카드의 "다른 자료" 줄로 붙은 자료. */
 export type DataAttach = Pick<DataPlace, "id" | "name" | "kind" | "src" | "km" | "loop" | "org" | "old" | "edge"> & { tier: DataTier };
-export type DataLine = { path: [number, number][]; pieces?: [number, number][][]; cut?: boolean };
+export type DataLine = { path: [number, number][]; pieces?: [number, number][][]; cut?: boolean; osmWays?: number[] };
 
 type PointFile = { sources: Partial<Record<DataSourceKey, DataSource>>; places: Omit<DataPlace, "tier">[]; attach: Record<string, Omit<DataAttach, "tier">[]> };
 type LineFile = { lines: Record<string, DataLine> };

@@ -127,6 +127,12 @@ test("선(lines/<칸>.json): 코스 선과 같은 규칙 · 카드와 1:1 · 공
         assert.equal(Math.floor(card.place.lat / 0.2), ci, `${at}: 칸`);
         assert.equal(Math.floor(card.place.lng / 0.2), cj, `${at}: 칸`);
         assert.equal(line.direction, undefined, `${at}: 방향 없음`);
+        // 선이 지난 OSM way id(길 차례): 한강 다리~다리 구간은 꼭, 다른 선은 있을 때만 모양 검사.
+        if (id.startsWith("d2-osm-hg-")) assert.ok(tier === "osm" && Array.isArray(line.osmWays), `${at}: 한강 구간 OSM 길 번호`);
+        if (line.osmWays !== undefined) {
+          assert.ok(line.osmWays.length > 0 && line.osmWays.every((way) => Number.isInteger(way) && way > 0), `${at}: OSM 길 번호`);
+          assert.ok(!line.pieces && !line.cut, `${at}: OSM 길 번호는 한 조각 선에만`);
+        }
         const pieces = [line.path, ...(line.pieces ?? [])];
         assert.ok(line.path.length >= 4, `${at}: 점 ${line.path.length}개`);
         let total = 0, near = Infinity;
