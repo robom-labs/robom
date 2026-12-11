@@ -3,9 +3,8 @@
 // ① 오늘 점수 카드 + [오늘 뛰어도 될까? 보기](코랄은 이것 하나) ② 큰 타일 4개(오늘·대회·러닝 코스·훈련)
 // ③ 곧 접수하는 대회 3개 ④ "홈 화면에 두기" 한 줄. 로그인은 오른쪽 위 작은 글자 버튼. 결정 2: 앱 받기(Play·QR)는 내렸다.
 // 그 아래 "대회·러닝 코스 바로 보기"는 검색 로봇이 대회·코스 쪽을 찾는 길(§46, 첫 HTML 에 진짜 링크).
-// 로그인했던 브라우저는 /today/ 로 바로 간다(SignedInRedirect).
+// 로그인했던 브라우저는 /today/ 로 바로 간다(app/layout.tsx 머리 맨 앞의 SIGNED_IN_HOME_SCRIPT).
 import type { Metadata } from "next";
-import { SignedInRedirect } from "@/components/auth/SessionHint";
 import { IconChevronRight, IconPlaces, IconRaces, IconToday, IconTrain } from "@/components/icons";
 import { AddToHome } from "@/components/landing/AddToHome";
 import { HeroScore } from "@/components/landing/HeroScore";
@@ -37,7 +36,6 @@ const TILES = [
 export default function Home() {
   return (
     <AppShell mainClassName="ld">
-      <SignedInRedirect to="/today/" />
       <header className="ld-head">
         <div>
           <h1>달리기 전에 여는 로봄</h1>

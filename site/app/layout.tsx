@@ -1,4 +1,5 @@
 // 로봄(robom.kr) 전역 문서 구조·글꼴·기본 메타데이터를 정한다.
+import { SIGNED_IN_HOME_SCRIPT } from "@/components/auth/SessionHint";
 import type { Metadata, Viewport } from "next";
 import { jsonLdSafe } from "@/lib/seo";
 import { OG_IMAGE, PLAY_URL, SITE_NAME, SITE_ORIGIN, SITE_TAGLINE, SUPPORT_EMAIL } from "@/lib/site";
@@ -62,6 +63,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="ko">
       <head>
+        {/* 로그인했던 브라우저가 "/" 에 오면 무엇보다 먼저 /today/ 로(스타일을 기다리지 않음 — 회원 깜빡임 막기). */}
+        <script dangerouslySetInnerHTML={{ __html: SIGNED_IN_HOME_SCRIPT }} />
         {/* 글꼴은 같은 주소에서 직접 준다(외부 요청 없음). 숫자용 Barlow Condensed 는 첫 화면에 바로 쓰여 미리 받는다. */}
         {/* 아이콘은 같은 주소 기준 경로로 직접 적는다(메타데이터로 주면 robom.kr 절대 주소가 되어 미리보기 환경에서 바깥 요청이 생긴다). */}
         <link rel="icon" href="/favicon.ico" sizes="any" />
