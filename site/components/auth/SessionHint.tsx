@@ -10,7 +10,7 @@ export function MemberHint() {
   return <script dangerouslySetInnerHTML={{ __html: `try{if(${has})document.documentElement.dataset.member="1"}catch(e){}` }} />;
 }
 
-/** 머리 맨 앞(스타일·글꼴보다 먼저)에서 도는 첫 화면 넘김: "/" 에서만, 세션 표시가 있으면 /today/ 로.
+/** 머리 맨 앞(스타일·글꼴보다 먼저 — worker/index.ts 가 <head> 바로 뒤에 끼움)에서 도는 첫 화면 넘김: "/" 에서만, 세션 표시가 있으면 /today/ 로.
  *  몸 안에 두면 앞선 스타일을 다 받은 뒤에야 돌아 회원이 첫 화면을 잠깐 보고(깜빡임), 웹킷 시험이 멈췄다(12/11 #139·#157 CI). */
 export const SIGNED_IN_HOME_SCRIPT = `try{if(location.pathname==="/"&&${has})location.replace("/today/")}catch(e){}`;
 
