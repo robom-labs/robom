@@ -20,7 +20,8 @@ const obj = (value: unknown): Row => (value && typeof value === "object" && !Arr
 
 // ── 서버와 같은 한도 · 이름 ──────────────────────────────────────────────────────────────────────────
 
-/** 스위치 sync.limits 가 꺼져 있을 때(기본)의 서버 한도. 켜면 서버 값이 이긴다(서버가 다시 검사). */
+/** 스위치 sync.limits 가 꺼져 있을 때(기본)의 서버 한도. 켜면 서버 값이 이긴다(서버가 다시 검사).
+ *  개수 한도(routines · workouts · favorites)는 스위치 sync.tier_limits(기본 꺼짐)로 무료 · 프리미엄을 나눌 수 있어 창구는 미리 세지 않는다 — 서버 SYNC_ITEMS_FULL 만 본다. */
 export const SYNC_LIMITS = {
   lineBytes: 16384, itemBytes: 16384, maxDepth: 10, linesPerDay: 2, blocksPerLine: 12, movesPerRoutine: 40,
   routines: 50, workouts: 50, favorites: 500, batch: 31, dateBackDays: 400, dateAheadDays: 400, resumeBytes: 2000,

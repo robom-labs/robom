@@ -24,6 +24,7 @@ drop function if exists runningbom_private.sync_blocks_problem(jsonb, integer);
 drop function if exists runningbom_private.sync_doc_problem(jsonb, integer, integer);
 drop function if exists runningbom_private.sync_ms(bigint);
 drop function if exists runningbom_private.sync_id_ok(text);
+drop function if exists runningbom_private.sync_count_limit(uuid, text);
 drop function if exists runningbom_private.sync_limit(text);
 drop policy if exists sync_lines_own_read on public.sync_lines;
 drop policy if exists sync_items_own_read on public.sync_items;
@@ -32,8 +33,8 @@ drop policy if exists sync_settings_own_read on public.sync_settings;
 drop policy if exists sync_resume_own_read on public.sync_resume;
 drop policy if exists run_merges_own_read on public.run_merges;
 revoke all on public.sync_lines, public.sync_items, public.sync_favorites, public.sync_settings, public.sync_resume, public.run_merges from public, anon, authenticated;
-update public.feature_flags set enabled = false, updated_at = now() where key = 'sync.limits' and enabled;
+update public.feature_flags set enabled = false, updated_at = now() where key in ('sync.limits', 'sync.tier_limits') and enabled;
 commit;
 -- 완전히(기기끼리 맞춘 플랜 · 내 것 · 즐겨찾기 · 설정 · 이어 하기 · 합친 묶음이 사라짐 — 백업 먼저, 피리님 확인 뒤에만):
 --   drop table if exists public.run_merges, public.sync_resume, public.sync_settings, public.sync_favorites, public.sync_items, public.sync_lines;
---   delete from public.feature_flags where key = 'sync.limits';
+--   delete from public.feature_flags where key in ('sync.limits', 'sync.tier_limits');

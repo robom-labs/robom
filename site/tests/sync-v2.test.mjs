@@ -91,6 +91,10 @@ test("한도 · 블록 종류 · 몸 자료 열쇠 · 설정 이름이 SQL 과 �
   assert.deepEqual([...settingKeys].sort(), [...s.SYNC_SETTING_KEYS].sort());
   for (const [key, [lo, hi]] of Object.entries(s.SYNC_SETTING_RANGE)) assert.match(SYNC_SQL, new RegExp(`\\('${key}', ${lo}, ${hi}\\)`), `범위 ${key}`);
   for (const [code, text] of Object.entries(s.SYNC_TEXT)) if (code !== "INVALID_INPUT") assert.match(SYNC_SQL, new RegExp(`when '${code}' then '${text}'`), `한 줄 ${code}`);
+  for (const text of Object.values(s.SYNC_TEXT)) assert.doesNotMatch(text, /[0-9]/, `오류 한 줄에 숫자 · 날짜 없음: ${text}`);
+  // 무료 · 프리미엄 나누기 스위치: 꺼짐 · 숫자 칸 빈 값(정하지 않음)
+  const tier = JSON.parse(/\('sync\.tier_limits', false, '(\{[^']+\})'\)/.exec(SYNC_SQL)[1]);
+  for (const grade of ["free", "premium"]) assert.deepEqual(tier[grade], { routines: null, workouts: null, favorites: null }, grade);
   // 기획 방 자료형이 이 가지에 들어오면 블록 종류를 그대로 맞춰 봄(가지 v2/blocks-types 25d7511)
   const blocksTypes = fileURLToPath(new URL("../lib/blocks/types.ts", import.meta.url));
   if (existsSync(blocksTypes)) {

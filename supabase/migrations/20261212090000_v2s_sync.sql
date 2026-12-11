@@ -13,6 +13,8 @@
 --   가져오기: sync_pull(이 시각) → updated_at 이 그 뒤인 줄만(지운 줄은 deleted=true 로). 다음 번엔 next_since 를 넘김.
 -- 서버에 두지 않는 것: 몸 자료(몸무게 · 키 · 나이 · 심박 최대값 …) · GPS 길 · 워치 원자료. jsonb 안 열쇠 이름으로도 막음(BODY_DATA_NOT_STORED).
 -- 한도: 스위치 sync.limits(기본 꺼짐 = 아래 기본값, 켜면 payload 값 · 정해 둔 위 한도 안).
+--   개수 한도(routines · workouts · favorites)의 무료 · 프리미엄 나누기: 스위치 sync.tier_limits(기본 꺼짐, 숫자 칸은 빈 값).
+--   켜도 그 사람 등급의 숫자가 비어 있으면 위 기본 한도. 프리미엄 판정은 v24 runningbom_private.is_premium 그대로.
 -- 되돌리기: supabase/rollback/20261212090000_v2s_sync_down.sql
 begin;
 
@@ -41,6 +43,28 @@ begin
   return v_def;
 end $$;
 revoke all on function runningbom_private.sync_limit(text) from public, anon, authenticated;
+
+insert into public.feature_flags(key, enabled, payload) values
+  ('sync.tier_limits', false, '{"free":{"routines":null,"workouts":null,"favorites":null},"premium":{"routines":null,"workouts":null,"favorites":null},"note":"켜면 그 등급 숫자(빈 값이면 sync.limits 기본)"}')
+on conflict (key) do nothing;
+
+-- 개수 한도(사람마다): 스위치 sync.tier_limits 가 켜져 있고 그 등급 숫자가 있으면 그 값(sync_limit 과 같은 위 한도 안), 아니면 sync_limit.
+create or replace function runningbom_private.sync_count_limit(p_user uuid, p_key text) returns integer
+language plpgsql stable security definer set search_path = '' as $$
+declare v_on boolean; v_payload jsonb; v text; v_hi integer;
+begin
+  if p_key not in ('routines', 'workouts', 'favorites') then raise exception 'unknown sync count limit %', p_key using errcode = '22023'; end if;
+  select f.enabled, f.payload into v_on, v_payload from public.feature_flags f where f.key = 'sync.tier_limits';
+  if coalesce(v_on, false) then
+    v := v_payload -> (case when runningbom_private.is_premium(p_user) then 'premium' else 'free' end) ->> p_key;
+    if v ~ '^\d{1,7}$' then
+      v_hi := case p_key when 'favorites' then 2000 else 500 end;
+      return least(v_hi, v::integer);
+    end if;
+  end if;
+  return runningbom_private.sync_limit(p_key);
+end $$;
+revoke all on function runningbom_private.sync_count_limit(uuid, text) from public, anon, authenticated;
 
 -- 1. 도우미 ---------------------------------------------------------------------------------------------
 create or replace function runningbom_private.sync_id_ok(p text) returns boolean
@@ -447,7 +471,7 @@ begin
     values (v_uid, v_kind, p ->> 'id', v_name, v_body, v_ver, v_ms) returning * into r;
   end if;
   -- 개수 한도: 내 하루 저장 + 내 루틴은 routines 하나로, 내 훈련은 workouts
-  v_cap := runningbom_private.sync_limit(case when v_kind = 'workout' then 'workouts' else 'routines' end);
+  v_cap := runningbom_private.sync_count_limit(v_uid, case when v_kind = 'workout' then 'workouts' else 'routines' end);
   select count(*) into v_used from public.sync_items
    where user_id = v_uid and deleted_at is null and (case when v_kind = 'workout' then kind = 'workout' else kind in ('day', 'routine') end);
   if v_used > v_cap then perform runningbom_private.sync_fail('SYNC_ITEMS_FULL'); end if;
@@ -473,7 +497,7 @@ begin
    where user_id = v_uid and kind = p_kind and id = p_id returning * into r;
   select count(*) into v_used from public.sync_items
    where user_id = v_uid and deleted_at is null and (case when p_kind = 'workout' then kind = 'workout' else kind in ('day', 'routine') end);
-  if v_used > runningbom_private.sync_limit(case when p_kind = 'workout' then 'workouts' else 'routines' end) then perform runningbom_private.sync_fail('SYNC_ITEMS_FULL'); end if;
+  if v_used > runningbom_private.sync_count_limit(v_uid, case when p_kind = 'workout' then 'workouts' else 'routines' end) then perform runningbom_private.sync_fail('SYNC_ITEMS_FULL'); end if;
   return runningbom_private.sync_item_out(r);
 end $$;
 revoke all on function public.sync_revert_item(text, text) from public, anon, authenticated;
@@ -493,7 +517,7 @@ begin
     insert into public.sync_favorites(user_id, kind, item_id) values (v_uid, p_kind, p_item_id)
     on conflict (user_id, kind, item_id) do update set deleted_at = null, updated_at = now() where public.sync_favorites.deleted_at is not null;
     select count(*) into v_used from public.sync_favorites where user_id = v_uid and deleted_at is null;
-    if v_used > runningbom_private.sync_limit('favorites') then perform runningbom_private.sync_fail('SYNC_ITEMS_FULL'); end if;
+    if v_used > runningbom_private.sync_count_limit(v_uid, 'favorites') then perform runningbom_private.sync_fail('SYNC_ITEMS_FULL'); end if;
   else
     update public.sync_favorites set deleted_at = now(), updated_at = now()
      where user_id = v_uid and kind = p_kind and item_id = p_item_id and deleted_at is null;

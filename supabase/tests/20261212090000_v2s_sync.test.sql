@@ -431,5 +431,80 @@ do $$ declare f text; begin
                      and (select count(*) from public.run_merges) = 0 and (select count(*) from public.sync_settings) = 0, '10 계정 지우면 같이 지워짐');
 end $$;
 
+-- ===== 11. 무료 · 프리미엄 개수 한도(스위치 sync.tier_limits) =====
+-- 프리미엄 흉내: public.has_pass(uuid) 를 이 거래 안에서만 시험용으로(진짜가 있으면 이름을 잠깐 바꿔 두고, 끝 rollback 으로 원래대로).
+-- 사람: B …b1 무료 · P …c2 프리미엄
+do $$
+declare B uuid := '00000000-0000-4000-8000-0000000000b1'; P uuid := '00000000-0000-4000-8000-0000000000c2';
+begin
+  insert into auth.users(id, email, aud, role, email_confirmed_at, created_at, updated_at)
+  values (P, 'sync-qa-c2@example.invalid', 'authenticated', 'authenticated', now(), now() - interval '30 days', now());
+  if to_regprocedure('public.has_pass(uuid)') is not null then alter function public.has_pass(uuid) rename to has_pass_qa_saved_sync; end if;
+  create function public.has_pass(p uuid) returns boolean language sql stable set search_path = '' as $f$ select p = '00000000-0000-4000-8000-0000000000c2'::uuid $f$;
+  perform pg_temp.ok(runningbom_private.is_premium(P) and not runningbom_private.is_premium(B), '11 프리미엄 판정은 옛 is_premium 그대로');
+  perform pg_temp.ok((select not enabled from public.feature_flags where key = 'sync.tier_limits'), '11 sync.tier_limits 기본 꺼짐');
+  perform pg_temp.ok((select payload->'free'->'routines' = 'null'::jsonb and payload->'free'->'workouts' = 'null'::jsonb and payload->'free'->'favorites' = 'null'::jsonb
+                             and payload->'premium'->'routines' = 'null'::jsonb and payload->'premium'->'workouts' = 'null'::jsonb and payload->'premium'->'favorites' = 'null'::jsonb
+                        from public.feature_flags where key = 'sync.tier_limits'), '11 무료 · 프리미엄 숫자 칸은 빈 값');
+  perform pg_temp.ok(runningbom_private.sync_count_limit(B, 'routines') = 50 and runningbom_private.sync_count_limit(P, 'routines') = 50
+                     and runningbom_private.sync_count_limit(B, 'workouts') = 50 and runningbom_private.sync_count_limit(P, 'workouts') = 50
+                     and runningbom_private.sync_count_limit(B, 'favorites') = 500 and runningbom_private.sync_count_limit(P, 'favorites') = 500, '11 꺼짐 = 기본(루틴 · 훈련 50 · 즐겨찾기 500)');
+  update public.feature_flags set enabled = true where key = 'sync.tier_limits';
+  perform pg_temp.ok(runningbom_private.sync_count_limit(B, 'routines') = 50 and runningbom_private.sync_count_limit(P, 'routines') = 50
+                     and runningbom_private.sync_count_limit(B, 'favorites') = 500 and runningbom_private.sync_count_limit(P, 'workouts') = 50, '11 켜도 숫자가 비면 기본(실수로 안 막힘)');
+  update public.feature_flags set payload = payload || '{"free":{"routines":1,"workouts":0,"favorites":1},"premium":{"routines":2,"workouts":null,"favorites":2}}' where key = 'sync.tier_limits';
+  perform pg_temp.ok(runningbom_private.sync_count_limit(B, 'routines') = 1 and runningbom_private.sync_count_limit(P, 'routines') = 2
+                     and runningbom_private.sync_count_limit(B, 'workouts') = 0 and runningbom_private.sync_count_limit(P, 'workouts') = 50, '11 켜고 숫자 넣음 → 등급마다 · 빈 칸은 기본');
+  update public.feature_flags set payload = payload || '{"free":{"routines":1,"workouts":0,"favorites":99999}}' where key = 'sync.tier_limits';
+  perform pg_temp.ok(runningbom_private.sync_count_limit(B, 'favorites') = 2000, '11 위 한도 밖 숫자는 잘라 씀');
+  update public.feature_flags set payload = payload || '{"free":{"routines":1,"workouts":0,"favorites":1}}' where key = 'sync.tier_limits';
+  begin
+    perform runningbom_private.sync_count_limit(B, 'line_bytes');
+    raise exception 'FAIL: 개수 한도가 아닌 이름이 통과';
+  exception when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+    raise notice 'PASS: 11 개수 한도 이름만 받음';
+  end;
+end $$;
+select pg_temp.login('00000000-0000-4000-8000-0000000000b1'); set local role authenticated;
+do $$ begin
+  perform pg_temp.ok((public.sync_put_item(jsonb_build_object('kind', 'routine', 'id', 'F1', 'name', '무료 루틴', 'client_ms', pg_temp.ms(), 'body', '{"moves":[]}'::jsonb))->>'applied')::boolean, '11 무료: 루틴 1개 통과');
+  perform pg_temp.expect_error(format('select public.sync_put_item(%L::jsonb)', jsonb_build_object('kind', 'day', 'id', 'F2', 'name', 'x', 'client_ms', pg_temp.ms(), 'body', '{"blocks":[]}'::jsonb)), 'SYNC_ITEMS_FULL');
+  perform pg_temp.expect_error(format('select public.sync_put_item(%L::jsonb)', jsonb_build_object('kind', 'workout', 'id', 'F3', 'name', 'x', 'client_ms', pg_temp.ms(), 'body', '{"mode":"run"}'::jsonb)), 'SYNC_ITEMS_FULL');
+  perform pg_temp.ok((public.sync_set_favorite('course', 'free-a', true)->>'on')::boolean, '11 무료: 즐겨찾기 1개 통과');
+  perform pg_temp.expect_error($q$select public.sync_set_favorite('workout', 'free-b', true)$q$, 'SYNC_ITEMS_FULL');
+  begin
+    perform public.sync_set_favorite('workout', 'free-b', true);
+  exception when others then
+    declare h text; begin
+      get stacked diagnostics h = pg_exception_hint;
+      perform pg_temp.ok(sqlerrm = 'SYNC_ITEMS_FULL' and h <> '' and h !~ '[0-9]', '11 오류는 코드 + 한 줄(숫자 · 날짜 없음)');
+    end;
+  end;
+end $$;
+reset role;
+select pg_temp.login('00000000-0000-4000-8000-0000000000c2'); set local role authenticated;
+do $$ begin
+  perform public.sync_put_item(jsonb_build_object('kind', 'routine', 'id', 'P1', 'name', '프리미엄 루틴', 'client_ms', pg_temp.ms(), 'body', '{"moves":[]}'::jsonb));
+  perform pg_temp.ok((public.sync_put_item(jsonb_build_object('kind', 'day', 'id', 'P2', 'name', '프리미엄 하루', 'client_ms', pg_temp.ms(), 'body', '{"blocks":[]}'::jsonb))->>'applied')::boolean, '11 프리미엄: 2개 통과');
+  perform pg_temp.expect_error(format('select public.sync_put_item(%L::jsonb)', jsonb_build_object('kind', 'routine', 'id', 'P3', 'name', 'x', 'client_ms', pg_temp.ms(), 'body', '{"moves":[]}'::jsonb)), 'SYNC_ITEMS_FULL');
+  perform pg_temp.ok((public.sync_put_item(jsonb_build_object('kind', 'workout', 'id', 'P4', 'name', '프리미엄 훈련', 'client_ms', pg_temp.ms(), 'body', '{"mode":"walk"}'::jsonb))->>'applied')::boolean, '11 프리미엄 훈련: 빈 칸 = 기본 50');
+  perform public.sync_set_favorite('course', 'prem-a', true);
+  perform pg_temp.ok((public.sync_set_favorite('course', 'prem-b', true)->>'on')::boolean, '11 프리미엄: 즐겨찾기 2개 통과');
+  perform pg_temp.expect_error($q$select public.sync_set_favorite('course', 'prem-c', true)$q$, 'SYNC_ITEMS_FULL');
+end $$;
+reset role;
+update public.feature_flags set enabled = false where key = 'sync.tier_limits';
+select pg_temp.login('00000000-0000-4000-8000-0000000000b1'); set local role authenticated;
+do $$ begin
+  perform pg_temp.ok((public.sync_put_item(jsonb_build_object('kind', 'day', 'id', 'F2', 'name', '무료 하루', 'client_ms', pg_temp.ms(), 'body', '{"blocks":[]}'::jsonb))->>'applied')::boolean,
+                     '11 스위치 끄면 숫자가 있어도 기본 50(옛 동작)');
+end $$;
+reset role;
+do $$ begin
+  perform pg_temp.ok(not has_function_privilege('authenticated', 'runningbom_private.sync_count_limit(uuid,text)', 'execute')
+                     and not has_function_privilege('anon', 'runningbom_private.sync_count_limit(uuid,text)', 'execute'), '11 밖에서 못 부름 sync_count_limit');
+end $$;
+
 do $$ begin raise notice 'ALL PASS — v2s_sync'; end $$;
 rollback;
