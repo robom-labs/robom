@@ -50,6 +50,7 @@ export function Panes({ main, detail, tray, aside, className }: {
   const [asideOpen, setAsideOpen] = useState(false);
   const openBtn = useRef<HTMLButtonElement>(null);
   const asideRef = useRef<HTMLElement>(null);
+  // PC 폭에서는 곁칸이 늘 보이는 칸이라 열림 상태를 보지 않는다.
   const showAside = asideOpen && !asideWide;
 
   const closeAside = useCallback(() => setAsideOpen(false), []);
@@ -64,8 +65,6 @@ export function Panes({ main, detail, tray, aside, className }: {
     const button = openBtn.current;
     return () => { window.removeEventListener("keydown", onKey); button?.focus({ preventScroll: true }); };
   }, [showAside]);
-  // PC 폭이 되면 곁칸은 늘 보이는 칸 — 열림 상태를 비운다.
-  useEffect(() => { if (asideWide) setAsideOpen(false); }, [asideWide]);
 
   const classes = ["ly", detail && "ly--detail", tray && "ly--tray", aside && "ly--aside", className].filter(Boolean).join(" ");
 
