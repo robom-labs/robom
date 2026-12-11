@@ -42,6 +42,7 @@ export const SCRIPT_ROUTES = {
   "e2e-page-nickname.mjs": /^\/(welcome|settings)\//,
   "e2e-page-plan.mjs": /^\/plan\//,
   "e2e-page-seo.mjs": /^\/(guide|places|races|tools)\//,
+  "e2e-page-sequence.mjs": /^\/(train|today)\//,
   "e2e-page-train.mjs": /^\/train\//,
   // 11b: 러닝 도구 모음·도구 쪽 전부(값 기억·공유·마일·회원).
   "e2e-page-tools.mjs": /^\/tools\//,
