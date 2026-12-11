@@ -104,7 +104,8 @@
 .sq-next-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--sp-2); margin: 0; }
 .sq-next-title { font-size: var(--fs-subtitle); font-weight: var(--fw-heavy); }
 .sq-next-min { font-family: var(--ff-num); font-size: var(--fs-subtitle); font-weight: 800; }
-.sq-track--gap { width: min(100%, 240px); }
+/* 다음 블록 그림은 카드 크기(120×76) 그대로: 220 너비로 그려 120에 줄이면 가운데 "N분"이 12px 아래로 작아져요. */
+.sq-track--gap { display: flex; justify-content: center; }
 .sq-must { margin: 0; color: var(--sq-ink-2); font-size: var(--fs-sub); font-weight: var(--fw-bold); }
 .sq-switch { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); width: 100%; min-height: var(--tap); padding: 0 var(--sp-4); border-radius: var(--rad-md); background: var(--sq-glass); font-size: var(--fs-sub); font-weight: var(--fw-bold); cursor: pointer; }
 .sq-switch input { /* not-tap: 누르는 곳은 44px 줄 전체(label) */ width: 44px; height: 28px; margin: 0; accent-color: var(--green); cursor: pointer; }

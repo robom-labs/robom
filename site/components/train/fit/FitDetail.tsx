@@ -63,7 +63,7 @@ export function FitDetail({ workout, title, star, paces, breath, speedUnit, mile
         {days.map((day, index) => <button key={day} type="button" className="ui-chip" aria-pressed={day === date} onClick={() => setDate(day)}>{DAY_NAME[index] ?? day}</button>)}
       </div>
       <button type="button" className={buttonClass({ variant: "primary", size: "lg", block: true, className: "fp-add" })} onClick={() => onAdd(date)} aria-pressed={added}>
-        {added ? <><IconCheck size={18} strokeWidth={2.4} />넣었어요 · 하나 더</> : <>+ {DAY_NAME[days.indexOf(date)] ?? ""}에 넣기</>}
+        {added ? <><IconCheck size={18} strokeWidth={2.4} />넣었어요 · 하나 더</> : `+ ${DAY_NAME[days.indexOf(date)] ?? ""}에 넣기`}
       </button>
     </div>
   );

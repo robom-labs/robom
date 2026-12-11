@@ -85,8 +85,8 @@ test("훈련 쪽(⑱-1 판 Fit): 수준 칩 · 달리기|걷기 · 종류 × 시
   // 코랄 주 버튼: [오늘 N분] 하나 + 오른쪽 자세히 [넣기] 하나(폭마다 하나만 보임 · e2e 가 잰다).
   assert.equal(count(visible, "ui-btn--primary"), 2, "주 버튼 2(폭마다 하나만 보임)");
   assert.match(visible, /class="fp-dock"><button[^>]*class="[^"]*fp-today[^"]*"[^>]*>[\s\S]*?오늘 <span class="num">30<\/span>분/, "[오늘 30분]");
-  // km/h 스위치 · 유명 훈련 접힘(90).
-  assert.match(visible, /role="switch" aria-checked="false"[^>]*>km\/h 로 보기</);
+  // km/h 칩(눌림 단추 · 스위치가 아님: 한 화면 switch 는 차례대로 하나) · 유명 훈련 접힘(90).
+  assert.match(visible, /class="ui-chip fp-kmh" aria-pressed="false"[^>]*>km\/h 로 보기</, "km/h 칩");
   assert.match(visible, /<details class="fp-famous"><summary><span>유명 훈련<\/span><b class="num">90<\/b><\/summary>/, "유명 훈련 접힘");
   // 구간 띠 · 막대 · 점(●●○)은 쓰지 않는다.
   assert.doesNotMatch(visible, /[●○]/, "점");

@@ -5,7 +5,8 @@
 
 /* ── 위 줄: 수준 칩(위 왼쪽) · 달리기 | 걷기 · [오늘 N분] ── */
 .fp-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.fp-level { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 14px 0 6px; border-radius: 999px; background: var(--c-surface); box-shadow: inset 0 0 0 1.5px var(--line-2); color: var(--navy); font-size: var(--fs-sub); white-space: nowrap; cursor: pointer; }
+/* 높이 52 = 옆 달리기|걷기 묶음(단추 44 + 안쪽 4×2)과 같게: 한 줄 가운데 맞춤에서 칩이 위 왼쪽에 붙어요. */
+.fp-level { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 14px 0 6px; border-radius: 999px; background: var(--c-surface); box-shadow: inset 0 0 0 1.5px var(--line-2); color: var(--navy); font-size: var(--fs-sub); white-space: nowrap; cursor: pointer; }
 .fp-level:hover { background: var(--hover); }
 .fp-lv-k { display: inline-flex; align-items: center; min-height: 32px; padding: 0 10px; border-radius: 999px; background: var(--c-accent-strong); color: var(--c-on-accent); font-size: var(--fs-tag); font-weight: 900; }
 .fp-lv-r { font-size: var(--fs-body); font-weight: 700; }
@@ -170,6 +171,8 @@
 @media (min-width: 768px) { .fp-times, .fp-phonestep, .fp-cards { display: none; } }
 @media (max-width: 767px) {
   .fp:not([data-easy]) { padding-bottom: 72px; }
+  /* 하단 고정 [오늘 N분] 이 쪽 맨 아래 바닥글(날씨 자료 · ©)을 가리지 않게: 바닥글 아래도 그만큼 비워요(기록 자세히 · 대회와 같은 방법). */
+  .sh-main:has(.fp-dock) .sh-foot { padding-bottom: 72px; }
   .fp-mode { margin-left: auto; }
   .fp-dock { position: fixed; left: 0; right: 0; margin: 0; bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom, 0px)); z-index: 30; display: flex; padding: 8px 16px; background: linear-gradient(transparent, var(--c-surface) 40%); }
   .fp-dock .fp-today { flex: 1; justify-content: center; min-height: 48px; }

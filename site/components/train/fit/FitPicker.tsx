@@ -183,7 +183,7 @@ export function FitPicker() {
             {WALKRUN_RATIOS.map((item) => <button key={item.id} type="button" className="ui-chip" aria-pressed={ratio === item.id} onClick={() => setView({ ratio: item.id })}>{item.label}</button>)}
           </div>
         )}
-        <button type="button" className="ui-chip fp-kmh" aria-pressed={speedUnit} onClick={() => saveDisplayPrefs({ ...prefs, pace: speedUnit ? "per" : "speed" })}>{mile ? "mph" : "km/h"} 로 보기</button>
+        <button type="button" className="ui-chip fp-kmh" aria-pressed={speedUnit} onClick={() => saveDisplayPrefs({ ...prefs, pace: speedUnit ? "per" : "speed" })}>{`${mile ? "mph" : "km/h"} 로 보기`}</button>
         {mine != null && easyScreenDefault(mine) && !easy && <button type="button" className="ui-chip" onClick={() => setView({ screen: "easy" })}>쉬운 화면</button>}
         {!easy && <div className="fp-optstep"><span>직접</span><Stepper value={custom} onChange={(value) => { setCustom(value); setTime("custom"); setSel(null); }} small /></div>}
       </div>

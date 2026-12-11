@@ -136,9 +136,11 @@ try {
     counts.fit += 1;
     counts.center += 1;
     // 트랙 그림은 4크기만: 칩 56×36 · 카드 120×76 · 크게 320×200(폭이 좁으면 같은 비율로 줄임).
-    const sizes = await page.evaluate(() => [...document.querySelectorAll(".tr [data-size]")].map((el) => { const r = el.getBoundingClientRect(); return { size: el.dataset.size, w: Math.round(r.width), h: Math.round(r.height) }; }).filter((item) => item.w > 0));
+    // PC(1024+) 표 칸의 카드만 칸 폭에 맞춰 같은 비율로 48~72px(총괄 12-12 결정: 표가 가로로 밀리지 않게).
+    const sizes = await page.evaluate(() => [...document.querySelectorAll(".tr [data-size]")].map((el) => { const r = el.getBoundingClientRect(); return { size: el.dataset.size, w: Math.round(r.width), h: Math.round(r.height), table: !!el.closest(".fp-table") && window.innerWidth >= 1024 }; }).filter((item) => item.w > 0));
     for (const item of sizes) {
-      if (item.size === "card") assert.deepEqual([item.w, item.h], [120, 76], `${width}: 카드 크기`);
+      if (item.size === "card" && item.table) assert.ok(item.w >= 48 && item.w <= 72 && Math.abs(item.h / item.w - 76 / 120) < 0.03, `${width}: 표 칸 카드 ${item.w}×${item.h}`);
+      else if (item.size === "card") assert.deepEqual([item.w, item.h], [120, 76], `${width}: 카드 크기`);
       else if (item.size === "chip") assert.deepEqual([item.w, item.h], [56, 36], `${width}: 칩 크기`);
       else if (item.size === "large") assert.ok(item.w <= 320 && Math.abs(item.h / item.w - 200 / 320) < 0.02, `${width}: 크게 ${item.w}×${item.h}`);
       else assert.fail(`${width}: 모르는 크기 ${item.size}`);
