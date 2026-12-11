@@ -5,7 +5,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { useBackClose } from "@/lib/back-close";
 import { IconClose } from "../icons";
 
-export function Modal({ open, onClose, title, children, wide, labelledBy = "modal-title", className, backClose = true }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean; labelledBy?: string; className?: string; backClose?: boolean }) {
+export function Modal({ open, onClose, title, children, wide, labelledBy = "modal-title", className, backClose = true, headExtra }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean; labelledBy?: string; className?: string; backClose?: boolean; /** 제목 옆(✕ 앞) 작은 것 하나 — 예: ⓘ */ headExtra?: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   useBackClose(open, onClose, backClose);
 
@@ -28,6 +28,7 @@ export function Modal({ open, onClose, title, children, wide, labelledBy = "moda
         <>
           <div className="ui-modal-head">
             <h2 id={labelledBy}>{title}</h2>
+            {headExtra}
             <button type="button" className="ui-modal-close" onClick={onClose} aria-label="닫기" title="닫기"><IconClose size={20} /></button>
           </div>
           <div className="ui-modal-body">{children}</div>
