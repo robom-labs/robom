@@ -1,7 +1,7 @@
 // v2 틀 공용 훅 e2e(12/11): ① 창·시트 뒤로 = 닫기 ② 위치 한 창구(같은 창에서 두 화면 → 위치 요청 1번).
 // ① 폰 390: 오늘 쪽에서 셸 겹창(전체 시트 = ui Modal · 로그인 시트 = ds Sheet · 동네 고르기)을 열고
 //    뒤로 → 창만 닫히고 주소·문서 그대로 / ✕·Esc 로 닫기 → 뒤로 → 이전 쪽 / 앞으로 가기에 유령 칸 없음 / 전체 → 찾기 바꿔 열기는 칸 하나.
-// ② 위치 허락(가짜 위치 함수가 부름을 센다): 오늘(동네 고르기 › 내 위치로 찾기) → 대회 → 코스 "내 위치 켜기" → 코스 다시 = 1번.
+// ② 위치 허락(가짜 위치 함수가 부름을 센다): 오늘(동네 고르기 2판 › 현재 위치로 찾기 → 내 구 골라진 채 + 근처 3) → 대회 → 코스 "내 위치 켜기" → 코스 다시 = 1번.
 //    거절: 오늘에서 거절 → 코스 "내 위치 켜기" 두 번 = 1번(다시 조르지 않음). 새 창(탭)은 따로 묻는다(sessionStorage).
 // BROWSER=webkit 로 웹킷. 포트 E2E_FRAME_PORT(기본 5180).
 import assert from "node:assert/strict";
@@ -144,11 +144,32 @@ for (const answer of ["granted", "denied"]) {
   await ready(page);
   assert.equal(calls.length, 0, "쪽이 열릴 때 묻지 않음");
   await page.evaluate(() => window.dispatchEvent(new CustomEvent("robom:overlay", { detail: "region" })));
-  await page.locator("dialog[open] .loc-btn--main").click();
-  await page.waitForFunction(() => document.querySelector("dialog[open] .loc-box")?.getAttribute("data-state") !== "asking", null, { timeout: 10_000 });
+  // 동네 고르기 2판(⑯-3): 위치를 모르면 서울이 첫 탭(내 지역 없음), 맨 위 [현재 위치로 찾기].
+  await page.locator("dialog[open] .rg-find").waitFor();
+  assert.equal(await page.locator('dialog[open] .rg-tab[aria-selected="true"]').innerText(), "서울", `${name}: 위치를 모르면 서울 첫 탭`);
+  assert.equal(await page.locator("dialog[open] .rg-tab").count(), 3, `${name}: 위치를 모르면 내 지역 탭 없음`);
+  await page.locator("dialog[open] .rg-find").click();
+  await page.waitForFunction(() => document.querySelector("dialog[open] .rg-loc")?.getAttribute("data-state") !== "asking", null, { timeout: 10_000 });
   await settle(page, 600);
   assert.equal(calls.length, 1, `${name} ${answer}: 동네 고르기에서 한 번`);
   if (answer === "granted") {
+    // 위치 허락 → 내 지역 탭에 내 구(마포구)가 골라진 채 + 가까운 동네 3 + [마포구로 정하기].
+    await page.waitForSelector('dialog[open] .rg-mine[aria-pressed="true"]');
+    assert.equal(await page.locator('dialog[open] .rg-tab[aria-selected="true"]').innerText(), "내 지역");
+    assert.match(await page.locator("dialog[open] .rg-mine").innerText(), /마포구/, `${name}: 내 구가 골라진 채`);
+    assert.equal(await page.locator("dialog[open] .rg-panel .rg-grid button").count(), 3, `${name}: 가까운 동네 3`);
+    assert.equal((await page.locator("dialog[open] .rg-ok").innerText()).trim(), "마포구로 정하기");
+    const hitBox = await page.locator("dialog[open] .rg-ok").boundingBox();
+    assert.ok(hitBox && hitBox.y + hitBox.height <= 844, `${name}: 폰에서 [정하기]가 화면 안`);
+    await page.locator("dialog[open] .rg-ok").click();
+    await settle(page);
+    assert.equal(await openDialogs(page), 0, `${name}: 정하면 닫힘`);
+    // 한 번 정하면 다시 안 물음: 다시 열어도 위치를 묻지 않고 내 지역이 먼저.
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent("robom:overlay", { detail: "region" })));
+    await page.waitForSelector('dialog[open] .rg-mine[aria-pressed="true"]');
+    assert.equal(calls.length, 1, `${name}: 다시 열어도 묻지 않음`);
+    await page.keyboard.press("Escape");
+    await settle(page);
     const saved = await page.evaluate(() => JSON.parse(sessionStorage.getItem("robom:loc:here") || "null"));
     assert.ok(saved && saved.mode === "found", "이 창에 기억");
     assert.equal(saved.lat, 37.567, "좌표는 소수 셋째 자리로 줄여서");
