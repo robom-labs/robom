@@ -1,0 +1,228 @@
+// 대개편 v2 8 모임·톡방 1차를 브라우저에서 본다(폰 390 · 아이패드 820 · PC 1440, 가로 넘침 0 · 접근성(axe) 0 · 콘솔 오류 0).
+// 1) 손님(로그인 창구가 붙은 빌드처럼 가짜 로그인 · 로그인 안 함): 정모 열기 · 참석 · 방 만들기를 누르면 그 자리에서 공용 로그인 시트(지금 쪽으로 돌아옴).
+//    미리 보기 정모는 "예시" 꼬리표, 저장 안 되는 "생기면 알림" · 피드 "글쓰기" 없음, 0개 시·도 칩은 접힘.
+// 2) 회원(가짜 서버 창구): 톡방 목록 = list_room_groups 한 번으로 마지막 말 + 안 읽은 수 · 방 = 처음 50개 + [이전 말 더 보기] 50개씩 ·
+//    사진·코스·투표 단추와 알림 스위치(새 앱 알림) 없음 · 머리 설명 줄 없음.
+// 3) 서버 스위치 meet.room_min_members 켜짐(min 1): 크루방 만들기 글에 "3명" 없음 · 혼자인 방에서 말하기. 꺼짐이면 옛 3명 글(위 2).
+// 먼저 build + prerender(`npm run test:e2e` 가 함께 돌린다). 가짜 창구는 lib/live 의 LiveDb 모양(rpc · query · insert · listen)을 메모리 안 표로 흉내 낸다.
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { chromium } from "playwright";
+import { startStaticServer } from "./serve-static.mjs";
+import { stubKmaWeather } from "./e2e-weather-stub.mjs";
+import { pinPreviewDay } from "./e2e-preview-day.mjs";
+
+const externalBase = process.env.BASE_URL;
+const port = Number(process.env.E2E_MEET_V2_PORT ?? 4203);
+const baseUrl = (externalBase || `http://127.0.0.1:${port}`).replace(/\/$/, "");
+const axeSource = await readFile(new URL("../node_modules/axe-core/axe.min.js", import.meta.url), "utf8");
+const ME = "00000000-0000-4000-8000-00000000a11c"; // 가짜 로그인 기본 id(lib/auth/mock-backend)
+const SHEET = 'dialog[open]:has-text("로그인하고 저장해요")';
+
+/** 브라우저 안에서 도는 가짜 서버 창구. 바깥 변수를 쓰지 않는다(직렬화돼서 들어감). */
+function installFakeLiveDb({ me, roomMin }) {
+  const now = Date.now();
+  const H = 3_600_000;
+  const iso = (offsetMs) => new Date(now + offsetMs).toISOString();
+  const P = { 한강토끼: "00000000-0000-4000-8000-0000000000b1", 연남토끼: "00000000-0000-4000-8000-0000000000b2", 새벽솔: "00000000-0000-4000-8000-0000000000b3" };
+  const ROOM = "c-mangwondawnlivecrewx";
+  const SOLO = "c-solomangwonlivecrew";
+  const room = (id, title, members, status) => ({ id, title, kind: "crew", is_official: false, status, owner_id: me, sido: "서울", region_code: "서울 마포구", description: "", rules: "", member_count: members, recruit_deadline: null, close_at: null, pinned_message_id: null, created_at: iso(-10 * 24 * H) });
+  const old = Array.from({ length: 60 }, (_, i) => ({ id: `o${i + 1}`, room_id: ROOM, sender_id: i % 2 ? P.한강토끼 : P.새벽솔, body: `옛 말 ${i + 1}번`, sticker_id: null, masked: false, mask_kinds: [], status: "ACTIVE", created_at: iso(-48 * H + i * 60_000) }));
+  const tables = {
+    profiles: [{ user_id: me, nickname: "새벽러너" }, ...Object.entries(P).map(([nickname, user_id]) => ({ user_id, nickname }))],
+    feature_flags: [{ key: "meet.room_min_members", enabled: roomMin !== 3, payload: { min: roomMin } }],
+    chat_rooms: [room(ROOM, "망원 새벽 크루", 4, "open"), ...(roomMin === 1 ? [room(SOLO, "망원 혼자 시작", 1, "open")] : [])],
+    chat_members: [
+      { room_id: ROOM, user_id: me, role: "leader", muted_until: null, last_read_at: iso(-3.5 * H), joined_at: iso(-10 * 24 * H) },
+      { room_id: ROOM, user_id: P.한강토끼, role: "member", muted_until: null, last_read_at: null, joined_at: iso(-9 * 24 * H) },
+      { room_id: ROOM, user_id: P.연남토끼, role: "member", muted_until: null, last_read_at: null, joined_at: iso(-8 * 24 * H) },
+      { room_id: ROOM, user_id: P.새벽솔, role: "co_leader", muted_until: null, last_read_at: null, joined_at: iso(-7 * 24 * H) },
+      ...(roomMin === 1 ? [{ room_id: SOLO, user_id: me, role: "leader", muted_until: null, last_read_at: null, joined_at: iso(-H) }] : []),
+    ],
+    chat_messages: [
+      ...old,
+      { id: "m1", room_id: ROOM, sender_id: P.새벽솔, body: "내일 7시 망원나들목 앞이에요", sticker_id: null, masked: false, mask_kinds: [], status: "ACTIVE", created_at: iso(-3 * H) },
+      { id: "m2", room_id: ROOM, sender_id: P.한강토끼, body: "좋아요", sticker_id: null, masked: false, mask_kinds: [], status: "ACTIVE", created_at: iso(-2 * H) },
+      { id: "m3", room_id: ROOM, sender_id: P.연남토끼, body: "장갑 챙길게요", sticker_id: null, masked: false, mask_kinds: [], status: "ACTIVE", created_at: iso(-1 * H) },
+    ],
+  };
+  const calls = [];
+  const match = (row, [col, op, value]) => {
+    const cell = row[col];
+    if (op === "eq") return cell === value;
+    if (op === "neq") return cell !== value;
+    if (op === "in") return value.includes(cell);
+    if (op === "is") return cell === value || (value === null && cell === undefined);
+    if (cell === null || cell === undefined) return false;
+    return op === "gt" ? cell > value : op === "gte" ? cell >= value : op === "lt" ? cell < value : cell <= value;
+  };
+  let seq = 100;
+  const ok = (data) => ({ data, error: null });
+  const nick = (id) => tables.profiles.find((row) => row.user_id === id)?.nickname ?? null;
+  const rpcs = {
+    get_meet_eligibility: () => ok({ meet_age_ok: true, birth_year_set: true, needs_birthday_check: false, sanctioned: false, sanction_until: null, meetup_join_banned_until: null, temp: 36.8, level: 1, runs: 0, account_days: 20, is_premium: false, crew_conditions_on: false, meet_min_temp_on: false, limits: { crew_rooms_owned: { used: 0, limit: 1 }, chat_rooms: { used: 1, limit: 3 } }, can_create_room: true, room_blockers: [], can_open_meetup: true, meetup_blockers: [] }),
+    get_my_temp_history: () => ok([]),
+    get_running_temps: (args) => ok(args.p_users.map((user_id) => ({ user_id, temp: user_id === me ? 36.8 : 38.4 }))),
+    get_room_events: () => ok([]),
+    touch_room: (args) => { for (const row of tables.chat_members) if (row.room_id === args.p_room_id && row.user_id === me) row.last_read_at = new Date().toISOString(); return ok(null); },
+    // 톡방 4묶음(20261211090100_v2s_meet_core): 내 방 = 안 읽은 수(99에서 멈춤) · 마지막 말(닉네임).
+    list_room_groups: () => ok(tables.chat_members.filter((row) => row.user_id === me).map((member) => {
+      const r = tables.chat_rooms.find((item) => item.id === member.room_id);
+      const msgs = tables.chat_messages.filter((item) => item.room_id === r.id && item.status === "ACTIVE").sort((a, b) => (a.created_at < b.created_at ? -1 : 1));
+      const last = msgs.at(-1);
+      const unread = msgs.filter((item) => item.sender_id !== me && (!member.last_read_at || item.created_at > member.last_read_at)).length;
+      return { grp: "mine", room_id: r.id, title: r.title, room_type: "crew", status: r.status, member_count: r.member_count, joined: true, unread: Math.min(99, unread), last_body: last?.body ?? null, last_sender: last ? nick(last.sender_id) : null, last_at: last?.created_at ?? null };
+    })),
+    send_chat: (args) => {
+      const row = { id: `m${(seq += 1)}`, room_id: args.p_room_id, sender_id: me, body: args.p_body, sticker_id: null, masked: false, mask_kinds: [], status: "ACTIVE", created_at: new Date().toISOString() };
+      tables.chat_messages.push(row);
+      return ok({ id: row.id, body: row.body, masked: false, mask_kinds: [], warning: null });
+    },
+  };
+  window.__liveCalls = calls;
+  window.__robomLiveDb = {
+    async rpc(fn, args = {}) { calls.push({ rpc: fn, args }); return (rpcs[fn] ?? (() => ok(null)))(args); },
+    async query(table, spec) {
+      calls.push({ from: table, filters: spec.filters ?? [] });
+      let rows = (tables[table] ?? []).filter((row) => (spec.filters ?? []).every((filter) => match(row, [filter.col, filter.op, filter.value])));
+      if (spec.order) rows = [...rows].sort((a, b) => (a[spec.order.col] < b[spec.order.col] ? -1 : a[spec.order.col] > b[spec.order.col] ? 1 : 0) * (spec.order.ascending ? 1 : -1));
+      if (spec.limit) rows = rows.slice(0, spec.limit);
+      return ok(rows.map((row) => ({ ...row })));
+    },
+    async insert(table, row) { calls.push({ insert: table, row }); (tables[table] ??= []).push(row); return ok(null); },
+    listen(name, spec, onRow, onStatus) { onStatus?.("SUBSCRIBED"); return () => {}; },
+  };
+}
+
+const noOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
+async function axe(page, name) {
+  await page.addScriptTag({ content: axeSource });
+  const violations = await page.evaluate(async () => (await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa"] } })).violations.map(({ id, nodes }) => ({ id, targets: nodes.slice(0, 5).map((node) => node.target) })));
+  assert.deepEqual(violations, [], `${name} 접근성 위반: ${JSON.stringify(violations)}`);
+}
+const rpcCalls = (page, name) => page.evaluate((fn) => window.__liveCalls.filter((call) => call.rpc === fn).length, name);
+
+const server = externalBase ? null : await startStaticServer({ port });
+const browser = await chromium.launch(process.env.PW_EXECUTABLE_PATH ? { executablePath: process.env.PW_EXECUTABLE_PATH } : {});
+pinPreviewDay(browser);
+
+/** seed = 가짜 로그인(손님은 signedIn false) · roomMin = 서버 스위치 값(3 = 꺼짐). */
+async function withPage(width, height, { signedIn, roomMin = 3 }, run) {
+  const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: "reduce" });
+  await ctx.route(/open-meteo\.com/, (route) => route.fulfill({ status: 503, body: "" }));
+  await stubKmaWeather(ctx);
+  await ctx.addInitScript((seed) => { window.__robomAuthMock = seed; }, signedIn ? { signedIn: true, state: { termsOk: true, profileOk: true, quizOk: true, appSeen: true } } : { signedIn: false });
+  await ctx.addInitScript(installFakeLiveDb, { me: ME, roomMin });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => { if (message.type() === "error" && !/open-meteo|503/.test(message.text())) errors.push(message.text()); });
+  try { await run(page); } finally { await ctx.close(); }
+  assert.deepEqual(errors, [], `${width}: 콘솔 오류`);
+}
+async function open(page, path, ready) {
+  await page.goto(`${baseUrl}${path}`, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')].every((link) => link.sheet));
+  await page.waitForSelector(ready, { timeout: 20_000 });
+}
+/** 로그인 시트: 이유 한 줄 · 지금 쪽으로 돌아오는 주소. 닫고 끝낸다. */
+async function expectSheet(page, why, next, label) {
+  const sheet = page.locator(SHEET);
+  await sheet.waitFor();
+  assert.match(await sheet.innerText(), new RegExp(`${why} 로그인이 필요해요`), `${label}: 이유 한 줄`);
+  assert.equal(await sheet.locator(`a[href="/login/?next=${encodeURIComponent(next)}"]`).count(), 1, `${label}: 로그인 뒤 돌아올 주소`);
+  await page.keyboard.press("Escape");
+  await sheet.waitFor({ state: "hidden" });
+}
+/** 고르지 않은 0개 시·도 칩 수(접혀야 0). */
+const zeroChips = (page, scope) => page.locator(`${scope} .mt-fchip[data-zero]:not([aria-pressed="true"])`).count();
+
+try {
+  for (const [width, height] of [[1440, 1000], [820, 1180], [390, 844]]) {
+    // ── 1) 손님 ──
+    await withPage(width, height, { signedIn: false }, async (page) => {
+      await open(page, "/meet/", ".mt-l1 .mt-card");
+      await page.waitForFunction(() => document.documentElement.dataset.shellKeys === "ready");
+      assert.ok(await page.locator(".mt-l1 .mt-card .mt-chip--sample").count() >= 1, `${width}: 손님 정모 카드는 예시`);
+      await page.locator('.ui-head-actions button:has-text("정모 열기")').click();
+      await expectSheet(page, "정모를 열려면", "/meet/", `${width} 정모 열기`);
+      assert.equal(await page.locator('dialog[open]:has-text("거점")').count(), 0, `${width}: 정모 열기 창은 안 열림`);
+      await page.locator(".mt-l1 .mt-card .mt-att").first().click();
+      await expectSheet(page, "정모에 참석하려면", "/meet/", `${width} 참석`);
+      assert.equal(await page.getByRole("button", { name: "생기면 알림" }).count(), 0, `${width}: 생기면 알림 없음`);
+      assert.equal(await zeroChips(page, ".mt-l3"), 0, `${width}: 전국 0개 칩 접힘`);
+      await page.locator('.mt-tabs button:has-text("피드")').click();
+      assert.equal(await page.getByRole("button", { name: /글쓰기/ }).count(), 0, `${width}: 피드 글쓰기(새 앱 알림) 없음`);
+      assert.equal(await noOverflow(page), true, `${width}: 손님 모임 가로 넘침`);
+
+      await open(page, "/meet/chat/", ".mc-roombtn");
+      await page.waitForFunction(() => document.documentElement.dataset.shellKeys === "ready");
+      await page.locator('.ui-head-actions button:has-text("방 만들기")').click();
+      await expectSheet(page, "크루방을 만들려면", "/meet/chat/", `${width} 방 만들기`);
+      assert.equal(await page.locator(".mc-head .ui-head-meta").count(), 0, `${width}: 톡방 머리 설명 줄 없음`);
+      await page.locator('.mc-tabs button:has-text("방 찾기")').click();
+      assert.equal(await page.getByRole("button", { name: "생기면 알림" }).count(), 0, `${width}: 방 찾기 생기면 알림 없음`);
+      assert.equal(await zeroChips(page, ".mc-sido"), 0, `${width}: 톡방 0개 칩 접힘`);
+      assert.equal(await noOverflow(page), true, `${width}: 손님 톡방 가로 넘침`);
+      if (width === 1440 || width === 390) await axe(page, `손님 톡방 ${width}`);
+    });
+
+    // ── 2) 회원 · 스위치 꺼짐(옛 3명) ──
+    await withPage(width, height, { signedIn: true }, async (page) => {
+      await open(page, "/meet/chat/", ".mc-roombtn");
+      const row = page.locator(".mc-chatrow", { hasText: "망원 새벽 크루" });
+      await row.locator(".mc-roombtn-last", { hasText: "장갑 챙길게요" }).waitFor();
+      assert.equal((await row.locator(".mc-roombtn-last").innerText()).trim(), "연남토끼: 장갑 챙길게요", `${width}: 마지막 말 한 줄`);
+      assert.equal((await row.locator(".mc-unread").innerText()).trim(), "3", `${width}: 안 읽은 수(서버 묶음)`);
+      assert.ok(await rpcCalls(page, "list_room_groups") >= 1, `${width}: 목록은 list_room_groups`);
+      assert.equal(await page.evaluate(() => window.__liveCalls.filter((call) => call.from === "chat_messages").length), 0, `${width}: 안 읽은 수를 방마다 따로 세지 않음`);
+      assert.equal(await page.locator(".mc-head .ui-head-meta").count(), 0, `${width}: 톡방 머리 설명 줄 없음`);
+      await page.locator('.ui-head-actions button:has-text("방 만들기")').click();
+      const crew = page.locator("dialog.ui-modal[open]");
+      await crew.waitFor();
+      assert.match(await crew.locator(".mc-crew-rules").innerText(), /만든 사람 포함 3명이면 열림/, `${width}: 스위치 꺼짐 = 옛 3명`);
+      assert.doesNotMatch(await crew.locator(".mc-crew-rules").innerText(), /1:1/, `${width}: 1:1 줄 지움`);
+      await page.keyboard.press("Escape");
+      assert.equal(await noOverflow(page), true, `${width}: 회원 톡방 목록 가로 넘침`);
+      if (width === 1440 || width === 390) await axe(page, `회원 톡방 목록 ${width}`);
+
+      await open(page, "/meet/chat/room/?room=c-mangwondawnlivecrewx", ".mc-log .mc-msg");
+      await page.locator(".mc-log").getByText("장갑 챙길게요").waitFor();
+      const shown = () => page.locator(".mc-log .mc-msg").count();
+      assert.equal(await shown(), 50, `${width}: 처음 50개`);
+      assert.equal(await page.locator(".mc-attach").count(), 0, `${width}: 사진·코스·정모·투표 단추(새 앱 알림) 없음`);
+      await page.locator(".mc-older").click();
+      await page.locator(".mc-log").getByText("옛 말 1번", { exact: true }).waitFor();
+      assert.equal(await shown(), 63, `${width}: 이전 말 더 보기 → 63개 전부`);
+      assert.equal(await page.locator(".mc-older").count(), 0, `${width}: 더 없으면 단추 없음`);
+      const before = await page.evaluate(() => window.__liveCalls.filter((call) => call.from === "chat_messages" && call.filters.some((f) => f.col === "created_at" && f.op === "lt")).length);
+      assert.equal(before, 1, `${width}: 옛 말은 before 로 한 번`);
+      assert.equal(await page.locator(".mc-newbelow").count(), 0, `${width}: 옛 말을 붙여도 "새 말 ↓" 없음`);
+      await page.locator(".mc-infobtn").first().click();
+      assert.equal(await page.locator("#mc-info .mc-switch").count(), 0, `${width}: 저장 안 되는 알림 스위치 없음`);
+      assert.equal(await noOverflow(page), true, `${width}: 방 가로 넘침`);
+      if (width === 1440 || width === 390) await axe(page, `회원 방 ${width}`);
+    });
+
+    // ── 3) 회원 · 스위치 켜짐(min 1): 글이 서버 값을 따라감 · 혼자인 방에서 말하기 ──
+    await withPage(width, height, { signedIn: true, roomMin: 1 }, async (page) => {
+      await open(page, "/meet/chat/", ".mc-roombtn");
+      await page.locator('.ui-head-actions button:has-text("방 만들기")').click();
+      const crew = page.locator("dialog.ui-modal[open]");
+      await crew.locator(".mc-crew-rules", { hasText: "만들면 바로 열림" }).waitFor();
+      assert.doesNotMatch(await crew.locator(".mc-crew-rules").innerText(), /3명|1:1/, `${width}: 1명부터면 3명 글 없음`);
+      await page.keyboard.press("Escape");
+      await open(page, "/meet/chat/room/?room=c-solomangwonlivecrew", ".mc-compose");
+      assert.equal(await page.locator(".mc-compose--recruit").count(), 0, `${width}: 혼자인 방도 입력 칸`);
+      await page.locator("#mc-input").fill("첫 말이에요");
+      await page.locator(".mc-send").click();
+      await page.locator(".mc-log").getByText("첫 말이에요").waitFor();
+      assert.ok(await rpcCalls(page, "send_chat") >= 1, `${width}: send_chat 부름`);
+    });
+  }
+  console.log("e2e-page-meet-v2: 손님 문 · 0개 칩 · 버튼 숨김 · 마지막 말 + 안 읽은 수 · 이전 말 · 1명부터 글 — 390/820/1440 통과");
+} finally {
+  await browser.close();
+  server?.close?.();
+}
