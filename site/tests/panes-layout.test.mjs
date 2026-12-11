@@ -20,7 +20,7 @@ test("폭 기준 768 · 1024 · 1440 · 1680 이 부품과 CSS 에서 같다", (
 test("앱 틀: 태블릿 세로·가로(768–1439)는 아이콘 줄, PC 1440 부터 13줄", () => {
   assert.ok(shell.includes("@media (max-width: 1439px) {\n  .sh-main { margin-left: var(--rail-w); }"), "1439 까지 아이콘 줄");
   assert.ok(!/\((?:max-width: 1279px|min-width: 1280px)\)/.test(shell), "옛 1280 경계 없음");
-  assert.ok(shell.includes("@media (min-width: 1440px) and (max-height: 820px)"), "PC 13줄 촘촘(높이 820 이하)");
+  assert.ok(shell.includes("@media (min-width: 1440px) and (max-height: 930px)"), "PC 13줄 촘촘(높이 930 이하 — 821~930 에서 러닝 사전이 나 칸 밑에 깔리지 않게)");
 });
 
 test("곁칸은 한 번만 그린다(폭마다 두 벌 없음) · 열린 동안 뒤로 = 닫기", () => {
