@@ -487,12 +487,15 @@ try {
     await page.locator("dialog[open] .rg-info-btn").click();
     assert.match(await page.locator("dialog[open] .rg-info-pop").innerText(), /찾은 동네 이름/, "ⓘ: 무엇을 기억하는지");
     assert.equal(await page.locator('dialog[open] .rg-info-pop a[href="/terms/location/"]').count(), 1, "ⓘ: 위치 약관 링크");
-    // ⓘ 말풍선은 다시 누르면 닫힌다(열린 채로는 [내 위치 찾기]를 덮을 수 있음).
+    // ⓘ 안내는 다시 누르면 닫히고, 열린 채로도 [현재 위치로 찾기]를 누를 수 있다(누르면 안내는 닫힘 · e2e-page-frame 에 폭 3개).
     await page.locator("dialog[open] .rg-info-btn").click();
     assert.equal(await page.locator("dialog[open] .rg-info-pop").count(), 0, "ⓘ: 다시 누르면 닫힘");
+    await page.locator("dialog[open] .rg-info-btn").click();
+    await page.locator("dialog[open] .rg-info-pop").waitFor();
     await page.locator("dialog[open] .rg-find").click();
     await page.waitForFunction(() => window.__locAsk);
     assert.equal(await asks(), 1, "누르면 한 번 묻기");
+    assert.equal(await page.locator("dialog[open] .rg-info-pop").count(), 0, "ⓘ: 찾기를 누르면 안내는 닫힘");
     await page.evaluate(() => window.__locAsk.ok({ coords: { latitude: 35.1631, longitude: 129.1636 } }));
     await page.waitForFunction(() => document.querySelector("dialog[open] .rg-loc[data-state=on]")?.textContent?.includes("부산 해운대구"));
     // 위치를 알면: 내 지역 탭이 먼저, 내 동네가 골라진 채 + 가까운 동네 3, 맨 아래 [해운대구로 정하기].
