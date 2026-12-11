@@ -70,6 +70,8 @@ export const TALK_ERROR_TEXT: Record<string, string> = {
   INVITE_CODE_WRONG: "초대 링크 확인",
   JOIN_ALREADY_PENDING: "승인 기다리는 중",
   JOIN_REQUEST_NONE: "없는 요청",
+  JOIN_REJECTED: "7일 뒤 다시",
+  CREW_ROOM_ONLY: "크루방만",
   ROOM_BANNED: "이 방은 다시 못 들어감",
   MESSAGE_NOT_FOUND: "없는 말",
   NOT_ROOM_MEMBER: "방 멤버만",
@@ -84,7 +86,7 @@ export const TALK_ERROR_TEXT: Record<string, string> = {
   LEADER_OFFER_NONE: "물어본 적 없음",
   NOT_READY: "준비 중",
 };
-const HINT_FIRST = new Set(["SLOW_MODE", "CO_LEADER_LIMIT", "MUTED"]);
+const HINT_FIRST = new Set(["SLOW_MODE", "CO_LEADER_LIMIT", "NOTICE_LIMIT", "MUTED", "ROOM_CREATE_TOO_NEW", "ROOM_LEADER_LIMIT", "MEETUP_LEADER_LIMIT"]);
 
 function talkError(error: DbResult<unknown>["error"]): LiveError {
   const base = toLiveError(error)!;

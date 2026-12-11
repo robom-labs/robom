@@ -971,6 +971,43 @@ test("lib/live + lib/auth 를 진짜 SQL(저장소 migration 전부)에", { skip
     assert.equal(ok(await m2.listFeed(dbFor(P2), { scope: "region", region: "서울", limit: 50 }), "지운 뒤").posts.some((p) => p.id === post.id), false);
   });
 
+  // ── v2s ⑱ 톡 창구(lib/live/talk-v2.ts) — 방장 · 부방장 · 왕관 · 가림 · 들어오는 방식 · 접힌 창 숫자를 진짜 SQL 에 ──
+  await t.test("v2s ⑱ 톡 창구(talk-v2): 손님 막힘 · 왕관 · @불림 숫자 · 가리기(글 남음) · 멤버는 관리 못 함 · 승인 방 · 딱지 찾기", async () => {
+    const tk = await import("../lib/live/talk-v2.ts");
+    for (const sql of ["select * from public.talk_unread_counts()", "select * from public.talk_find_rooms()", "select public.talk_room_info('daily')"]) {
+      await assert.rejects(guestRows(sql), /permission denied/, sql);
+    }
+    const room = yes(await call(P1, "create_crew_room", { p_title: "톡 창구 시험", p_description: "", p_rules: "", p_region_code: "서울 마포구", p_rules_agreed: true }), "P1 크루방").room_id;
+    for (const uid of [P2, P3, P4]) assert.equal(ok(await tk.talkJoin(dbFor(uid), room, true), "들어가기").state, "joined");
+    assert.equal(ok(await tk.talkSetCoLeader(dbFor(P1), room, P2, true), "부방장").limit, 3);
+    no(await tk.talkSetCoLeader(dbFor(P2), room, P3, true), "ROOM_LEADER_REQUIRED", "부방장은 부방장 못 세움");
+    const badges = ok(await tk.talkBadges(dbFor(P4), { roomId: room }), "왕관");
+    assert.deepEqual([badges.get(P1).crown, badges.get(P2).crown, badges.get(P4).crown], ["gold", "silver", null]);
+    await ageMessages();
+    await pg.query("update public.chat_members set last_read_at = now() - interval '1 minute' where user_id = $1 and room_id = $2", [P4, room]);
+    const sent = yes(await call(P3, "send_chat", { p_room_id: room, p_body: "@오버피사 내일 7시 어때요" }), "P3 말");
+    const [count] = ok(await tk.talkUnreadCounts(dbFor(P4), [room]), "P4 숫자");
+    assert.equal(count.unread >= 1 && count.mentioned, true, "@불림 · 안 읽은 수(실시간 없이)");
+    no(await tk.talkHideMessage(dbFor(P3), sent.id), "ROOM_MANAGER_REQUIRED", "멤버는 가리기 못 함");
+    assert.equal(ok(await tk.talkHideMessage(dbFor(P2), sent.id, true, "시험"), "부방장 가리기").hidden, true);
+    const msgs = await dbFor(P4).query("chat_messages", { select: tk.TALK_MESSAGE_COLUMNS, filters: [{ col: "id", op: "eq", value: sent.id }] });
+    assert.equal(msgs.data.length, 1, "글은 남음");
+    assert.equal(msgs.data[0].body, tk.HIDDEN_BODY);
+    assert.equal(tk.isHidden(msgs.data[0]), true);
+    assert.equal(ok(await tk.talkModLog(dbFor(P2), room), "관리 기록").some((line) => line.action === "hide" && line.source === "talk"), true);
+    no(await tk.talkModLog(dbFor(P4), room), "ROOM_MANAGER_REQUIRED", "멤버는 관리 기록 못 봄");
+    assert.deepEqual(ok(await tk.talkSetRoomTags(dbFor(P1), room, ["slow", "beginner"]), "딱지"), ["beginner", "slow"]);
+    assert.equal(ok(await tk.talkFindRooms(dbFor(P4), { tags: ["beginner"] }), "찾기").some((card) => card.roomId === room), true);
+    assert.equal(ok(await tk.talkSetJoinMode(dbFor(P1), room, "approval"), "승인 방").joinMode, "approval");
+    ok(await tk.talkKick(dbFor(P2), room, P4, "other"), "부방장 내보내기");
+    no(await live.joinRoom(dbFor(P4), room, true), "ROOM_JOIN_APPROVAL", "옛 들어가기는 승인 방에서 막힘");
+    assert.equal(ok(await tk.talkJoin(dbFor(P4), room, true), "요청").state, "pending");
+    assert.equal(ok(await tk.talkJoinRequests(dbFor(P2), room), "요청 목록")[0].userId, P4);
+    assert.equal(ok(await tk.talkDecideJoin(dbFor(P2), room, P4, true), "받기").state, "joined");
+    const info = ok(await tk.talkRoomInfo(dbFor(P4), room), "창 머리");
+    assert.deepEqual([info.myRole, info.joinMode, info.inviteCode, info.pendingJoins], ["member", "approval", null, null]);
+  });
+
   await t.test("ov13 탈퇴: 계정 지우기 요청 → 처리 → 새 표의 내 자료가 모두 같이 지워짐", async () => {
     yes(await call(P1, "request_account_deletion", {}), "지우기 요청");
     nope(await call(P1, "log_run", { p: { completed_at: new Date().toISOString(), duration_sec: 900 } }), "AUTH_REQUIRED", "요청 뒤에는 쓰기 막힘");
