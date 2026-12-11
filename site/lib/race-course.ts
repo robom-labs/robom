@@ -253,3 +253,31 @@ export function elevationAt(elevation: readonly LatLng[], km: number) {
   }
   return elevation[elevation.length - 1][1];
 }
+
+// ── 선이 없는 종목의 지도 범위(v2 5 대회 1차): 종목 거리만큼 반지름 원 ──
+/** 종목 이름 → km. "5K" 5 · "하프" 21.0975 · "풀" 42.195 · "트레일 28K" 28 · "7.5K" 7.5. 거리가 없는 이름("건강달리기"·"챌린지")은 null. */
+export function labelKm(label: string): number | null {
+  if (/^하프/.test(label)) return 21.0975;
+  if (/^풀/.test(label)) return 42.195;
+  const hit = label.match(/(\d+(?:\.\d+)?)\s*k/i);
+  const km = hit ? Number(hit[1]) : NaN;
+  return Number.isFinite(km) && km > 0 ? km : null;
+}
+
+/** 거리(km) → 지도 반지름(km): 5K 1.5 · 10K 2.5 · 하프 5 · 풀 10, 그 사이는 곧게 잇고, 풀보다 길면 천천히(최대 20). */
+export function radiusKmFor(km: number): number {
+  const table: readonly (readonly [number, number])[] = [[0, 1], [5, 1.5], [10, 2.5], [21.0975, 5], [42.195, 10]];
+  if (km >= 42.195) return Math.min(20, Math.round((10 + (km - 42.195) * 0.1) * 10) / 10);
+  for (let i = 1; i < table.length; i += 1) {
+    const [k0, r0] = table[i - 1], [k1, r1] = table[i];
+    if (km <= k1) return Math.round((r0 + ((r1 - r0) * (km - k0)) / (k1 - k0)) * 10) / 10;
+  }
+  return 10;
+}
+
+/** 가운데 점에서 반지름(km) 원이 들어가는 범위 [남, 서, 북, 동](여백 pad 배). */
+export function circleBounds(lat: number, lng: number, radiusKm: number, pad = 1.12): [number, number, number, number] {
+  const dLat = (radiusKm * pad) / 111.32;
+  const dLng = dLat / Math.max(0.2, Math.cos((lat * Math.PI) / 180));
+  return [lat - dLat, lng - dLng, lat + dLat, lng + dLng];
+}

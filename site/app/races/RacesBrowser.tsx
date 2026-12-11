@@ -3,13 +3,14 @@
 // 위: 고르기 한 줄(지역 · 거리 · 접수 중만) → 달력(칸 안에 대회 이름 3개 + "+N개") | 곁 칸(마감 임박 · 내 대회)
 // → 바로 아래 목록(처음 = 오늘부터 이번 달 대회 전부, 내 동네·위치가 있으면 가까운 순) | 오른쪽 "고른 대회" 칸.
 // 대개편 5 1단계: "가까운 순"은 정말 거리순(상태는 배지로만). 동네·위치가 없을 때 "가까운 순"을 누르면 그때만 위치를 묻는다(findMyRegion).
-// 결과가 0개면 버튼 하나(넓히기·다음 달·고르기 풀기). 손님이 보는 내 대회·알림이 예시 러너 값이면 '예시' 표시. 거리는 표시 설정(km·마일)대로.
+// 결과가 0개면 버튼 하나(넓히기·다음 달·고르기 풀기). 손님에게는 예시 러너의 내 대회·알림을 내 것처럼 보이지 않는다(v2 5 대회 B-6:
+// 고른 적 없으면 빈 "내 대회 정하기" 칸 · 알림 0). 거리는 표시 설정(km·마일)대로. 모르는 접수 일정은 글 없이 공식 사이트 아이콘 하나(B-10).
 // 칸 안 이름을 누르면 오른쪽 칸이 그 대회로, 아래 목록이 그날로 바뀌고 목록이 보이게 내려 준다. 목록·오른쪽 칸의 대회 이름 = 상세 링크.
 // 모두 브라우저 안에서만 움직인다(위치는 lib/region-store, 서버로 보내지 않음).
 import { Fragment, useMemo, useState, type MouseEvent } from "react";
 import { Button, EmptyState } from "@/components/ui/ds";
 import { LocateChip } from "@/components/region/LocateChip";
-import { IconBell, IconCalendar, IconChevronDown, IconChevronLeft, IconChevronRight, IconClock, IconClose, IconFlag, IconMap, IconPin } from "@/components/icons";
+import { IconBell, IconCalendar, IconChevronDown, IconChevronLeft, IconChevronRight, IconClock, IconClose, IconExternal, IconFlag, IconMap, IconPin } from "@/components/icons";
 import { sidoLabelPoint } from "@/components/KoreaMap";
 import { WebMap, type MapPin } from "@/components/WebMap";
 import { A, Card, DistanceChip, Segmented, toast } from "@/components/ui";
@@ -33,6 +34,7 @@ type Sort = "date" | "near";
 export type BrowserRow = RaceRow & { checked: string };
 type Item = BrowserRow & { badge: Badge; km: number; short: string; tiny: string };
 
+const NO_ALERTS: string[] = [];
 /** 무료 대회 접수 알림 개수(24판 §0). 웹은 미리 보기: 이 브라우저에만 기억하고, 진짜 알림은 앱에서 온다. */
 const ALERT_LIMIT = 3;
 /** "내 근처" = 내 동네(현재 위치)에서 곧은 거리 이만큼 안. */
@@ -89,6 +91,20 @@ function BadgeView({ badge }: { badge: Badge }) {
   return <span className="rc-badge" data-k={badge.key}>{badge.label}</span>;
 }
 
+/** 접수 칸: 배지 + 마감 글. 접수 일정을 모르면 글 없이 공식 사이트 아이콘 하나(줄마다 같은 말을 되풀이하지 않음). */
+function RegCell({ race }: { race: Item }) {
+  const line = race.badge.key === "ended" ? "" : regLine(race, race.badge);
+  if (race.badge.key === "unknown") {
+    return (
+      <>
+        {line && <strong><Parts text={line} /></strong>}
+        <A className="rc-reg-unknown" href={race.officialUrl} aria-label={`${race.name} 접수 일정 · 공식 사이트`} title="접수 일정 · 공식 사이트"><IconExternal size={15} /></A>
+      </>
+    );
+  }
+  return <><BadgeView badge={race.badge} />{line && <strong data-hot={race.badge.key === "closing" || undefined}><Parts text={line} /></strong>}</>;
+}
+
 function Bell({ race, on, onToggle }: { race: Item; on: boolean; onToggle: (race: Item) => void }) {
   if (race.badge.key === "ended" || race.badge.key === "closed") return <span className="rc-bell-none" aria-hidden="true" />;
   return (
@@ -119,8 +135,11 @@ export function RacesBrowser({ rows }: { rows: BrowserRow[] }) {
   const [sortPick, setSortPick] = useState<Sort | null>(null);
   const [folded, setFolded] = useState(false);
   const [showEnded, setShowEnded] = useState(false);
-  const alerts = useRaceAlerts();
-  const myRace = useMyRace();
+  // 손님이 아직 고르지 않았으면 예시 러너 값 대신 빈 값(내 것으로 보이지 않게).
+  const savedAlerts = useRaceAlerts();
+  const savedMine = useMyRace();
+  const alerts = example.alerts ? NO_ALERTS : savedAlerts;
+  const myRace = example.mine ? "" : savedMine;
   const [sel, setSel] = useState<string | null>(null);
   const [sheet, setSheet] = useState(false);
 
@@ -300,14 +319,14 @@ export function RacesBrowser({ rows }: { rows: BrowserRow[] }) {
           <div className="rc-where">
             <IconPin size={15} />
             {nation
-              ? <><span>동네를 고르면 가까운 대회부터 보여 드려요</span><button type="button" className="rc-where-btn" onClick={() => openOverlay("region")}>동네 고르기</button></>
+              ? <button type="button" className="rc-where-btn" onClick={() => openOverlay("region")}>동네 고르기</button>
               : <><span><b>{region.label}</b> 기준 · {sort === "near" ? "가까운 대회부터" : "날짜순"}</span><button type="button" className="rc-where-btn" onClick={() => openOverlay("region")}>바꾸기</button></>}
             {/* §47 현재 위치: 켜면 그 동네가 기준(위치는 이 브라우저 안에서만 쓰고 보내거나 저장하지 않음). */}
             <LocateChip className="rc-loc" />
           </div>
         </div>
         <div className="ui-head-actions">
-          {mine?.date && <A className="rc-mine-chip" href={`/races/${mine.id}/`} aria-label={example.mine ? `예시 러너의 내 대회 ${mine.name}` : undefined}>{example.mine && <span className="rc-ex">예시</span>}내 대회 <b className="num">{daysUntil(mine.date, today) > 0 ? `D-${daysUntil(mine.date, today)}` : daysUntil(mine.date, today) === 0 ? "D-DAY" : "끝남"}</b></A>}
+          {mine?.date && <A className="rc-mine-chip" href={`/races/${mine.id}/`}>내 대회 <b className="num">{daysUntil(mine.date, today) > 0 ? `D-${daysUntil(mine.date, today)}` : daysUntil(mine.date, today) === 0 ? "D-DAY" : "끝남"}</b></A>}
           <Segmented label="보기 방식" options={VIEWS} value={view} onChange={setView} />
         </div>
       </header>
@@ -393,11 +412,10 @@ export function RacesBrowser({ rows }: { rows: BrowserRow[] }) {
             })}</ul> : <p className="rc-sc-none">{CLOSING_DAYS}일 안 마감 없음</p>}
           </Card>
           <Card as="section" className="rc-sc rc-minec" aria-labelledby="rc-mine">
-            <h2 id="rc-mine" className="rc-sc-t"><span className="ic"><IconFlag size={16} /></span>내 대회 · 알림{(example.mine || example.alerts) && <span className="rc-ex">예시</span>}<small className="num">알림 {alerts.length}/{ALERT_LIMIT}</small></h2>
-            {(example.mine || example.alerts) && <p className="rc-ex-note">예시 러너의 대회 · 고르면 내 것으로</p>}
+            <h2 id="rc-mine" className="rc-sc-t"><span className="ic"><IconFlag size={16} /></span>내 대회 · 알림{alerts.length > 0 && <small className="num">알림 {alerts.length}/{ALERT_LIMIT}</small>}</h2>
             <ul>
               {mine ? <li><A href={`/races/${mine.id}/`}><em className="num rc-minenum">{mine.date ? (daysUntil(mine.date, today) >= 0 ? `D-${daysUntil(mine.date, today)}` : "끝남") : "미정"}</em><span><b>{mine.name}</b><small>내 대회 · {mine.date ? `${formatShortDay(mine.date)} ${weekday(mine.date)}` : "날짜 공개 전"}</small></span></A></li>
-                : <li className="rc-sc-none">대회를 고른 뒤 &lsquo;내 대회로 정하기&rsquo;</li>}
+                : <li className="rc-mine-empty"><IconFlag size={16} />내 대회 정하기</li>}
               {alertRaces.filter((race) => race.id !== mine?.id).map((race) => <li key={race.id}><A href={`/races/${race.id}/`}><em className="rc-bellmark" aria-label="알림 켬"><IconBell size={15} /></em><span><b>{race.name}</b><small>{race.badge.label} · {placeText(race)}</small></span></A></li>)}
             </ul>
           </Card>
@@ -423,7 +441,7 @@ export function RacesBrowser({ rows }: { rows: BrowserRow[] }) {
                     <tr key={race.id} id={`rc-row-${race.id}`} data-ended={isEnded(race) || undefined} data-closed={race.badge.key === "closed" || undefined} data-date={race.date} data-sel={panelRace?.id === race.id || undefined} onClick={rowClick(race)}>
                       <th scope="row" className="rc-td-date"><b className="num">{formatShortDay(race.date!)}</b><small data-wd={wdIndex(race.date!)}>{weekday(race.date!)}</small>{race.date === today && <em>오늘</em>}</th>
                       <td className="rc-td-name"><a href={`/races/${race.id}/`}>{race.name}</a><Dists race={race} />{race.organizerCheck && <small className="rc-check">{ORGANIZER_CHECK_NOTE}</small>}<Stale race={race} today={today} /><small className="rc-td-place">{placeText(race)}{nation ? "" : ` · ${kmText(race)}`}</small></td>
-                      <td className="rc-td-reg"><BadgeView badge={race.badge} /><strong data-hot={race.badge.key === "closing" || undefined}><Parts text={regLine(race, race.badge)} /></strong></td>
+                      <td className="rc-td-reg"><RegCell race={race} /></td>
                       <td className="rc-td-bell"><Bell race={race} on={alerts.includes(race.id)} onToggle={toggleAlert} /></td>
                     </tr>
                   ))}
@@ -436,7 +454,7 @@ export function RacesBrowser({ rows }: { rows: BrowserRow[] }) {
                 <article key={race.id} className="rc-card" data-ended={isEnded(race) || undefined} data-closed={race.badge.key === "closed" || undefined} onClick={rowClick(race)}>
                   <p className="rc-card-day"><b className="num" data-wd={wdIndex(race.date!)}>{formatShortDay(race.date!)} {weekday(race.date!)}</b>{race.date === today && <em>오늘</em>}{!nation && <span>{kmText(race)}</span>}</p>
                   <a href={`/races/${race.id}/`} className="rc-card-link"><b>{race.name}</b></a>
-                  <p className="rc-card-meta"><BadgeView badge={race.badge} />{race.badge.key !== "ended" && <strong data-hot={race.badge.key === "closing" || undefined}><Parts text={regLine(race, race.badge)} /></strong>}</p>
+                  <p className="rc-card-meta"><RegCell race={race} /></p>
                   <p className="rc-card-foot"><span>{placeText(race)}</span><span className="rc-card-fee">{race.feeFrom != null ? `${won(race.feeFrom)}~` : "참가비 공개 전"}</span></p>
                   <Dists race={race} />
                   {race.organizerCheck && <small className="rc-check">{ORGANIZER_CHECK_NOTE}</small>}

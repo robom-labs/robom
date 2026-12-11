@@ -26,6 +26,8 @@ export const SCRIPT_ROUTES = {
   "e2e-page-coursemap.mjs": /^\/(races\/[^/]+|places)\//,
   // v2 틀: 창·시트 뒤로 = 닫기(셸 겹창) · 위치 한 창구(오늘 → 대회 → 코스).
   "e2e-page-frame.mjs": /^\/(today|races|places)\//,
+  // 14: 러닝 사전 모음·낱말 쪽(검색·탭·아픈 낱말 줄·밑줄 팝업·183쪽 세기).
+  "e2e-page-dict.mjs": /^\/dict\//,
   "e2e-page-hash.mjs": /^\/(places|races)\//,
   "e2e-page-live.mjs": /^\/(me|meet|premium|train)\//,
   // 0-B: 위치 물음 세기(누르기 전 0번) — 동네 알약·위치 칩이 있는 쪽을 돈다.
@@ -226,6 +228,8 @@ const SCRIPT_SECONDS = { "e2e-page-admin.mjs": 15, "e2e-page-auth.mjs": 49, "e2e
 // fitcheck 한 쪽(6폭)에 드는 초: 12/9 전체 764쪽 크로미움 1832초·웹킷 3202초(탭 3개) → 쪽당 2.4초·4.2초.
 const FIT_SECONDS = { chromium: 2.4, webkit: 4.2 };
 const TARGET_SECONDS = 330; // 일 하나가 준비(약 2분) 뒤 5분 남짓에 끝나게
+// 14(사전): 위 표와 같은 값 표(다른 묶음 PR 과 같은 줄을 고치지 않게 따로 한 줄). 웹킷 실행 초.
+SCRIPT_SECONDS["e2e-page-dict.mjs"] = 45;
 
 export async function sampleCount() {
   const r = await import("./site-routes.mjs");

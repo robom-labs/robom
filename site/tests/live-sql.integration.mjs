@@ -923,6 +923,54 @@ test("lib/live + lib/auth 를 진짜 SQL(저장소 migration 전부)에", { skip
     nope(await call(P4, "send_chat", { p_room_id: dong.room_id, p_body: "2명 방" }), "ROOM_NOT_OPEN", "스위치 꺼짐 = 3명부터(옛 동작)");
   });
 
+  // ── 8 모임·톡방 창구(lib/live/meet-v2.ts) — 화면이 부를 함수 그대로 진짜 SQL 에 ──
+  await t.test("8 창구(meet-v2): 정모 열기 2단계 → 참석하면 정모 방 · 4묶음 · 동네 방 · 피드 쪽 나누기 · 응원 · 댓글", async () => {
+    const m2 = await import("../lib/live/meet-v2.ts");
+    const startsAt = await sqlDate("to_char(((runningbom_private.kst_today() + 4) + time '06:30') at time zone 'Asia/Seoul' at time zone 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"')");
+    const input = { pin: { lat: 37.5175, lon: 126.9707, label: "이촌 한강공원  입구" }, regionCode: "서울 용산구", startsAt, title: "창구 시험 정모", capacity: 6, minMembers: 3, distanceM: 10_000, paceGroups: ["6:00", "4:30"], withRoom: true };
+    // 보내기 전 검사에 걸리면 서버까지 안 감 · 서버도 같은 코드로 막음
+    assert.equal((await m2.createMeetupAt(dbFor(P4), { ...input, capacity: 101 })).error.code, "MEETUP_CAPACITY");
+    nope(await call(P4, "create_meetup_at", { p: m2.meetupV2Payload({ ...input, capacity: 101 }) }), "MEETUP_CAPACITY", "서버도 같은 코드");
+    nope(await call(P4, "create_meetup_at", { p: m2.meetupV2Payload({ ...input, paceGroups: ["2:29"] }) }), "MEETUP_PACE", "서버 페이스 경계");
+    const made = ok(await m2.createMeetupAt(dbFor(P4), input), "P4 정모(창구)");
+    assert.match(made.roomId, live.V2S_ROOM_ID);
+    assert.deepEqual(made.pin, { lat: 37.5175, lon: 126.9707, label: "이촌 한강공원 입구" }, "빈칸 하나로");
+    assert.equal(made.regionCode, "서울 용산구");
+    // 참석 → 정모 방에 저절로 · 4묶음 '정모·대회' 에 보임
+    ok(await live.joinMeetup(dbFor(P3), made.meetupId), "P3 참석");
+    const p3 = ok(await m2.listRoomGroups(dbFor(P3), "서울 용산구"), "P3 4묶음");
+    assert.ok(p3.meetup_race.some((line) => line.roomId === made.roomId && line.roomType === "meetup" && line.joined), "정모 방(참석자)");
+    assert.ok(p3.mine.some((line) => line.roomId === made.roomId), "내 방에도");
+    const dongLine = (groups) => groups.dong.find((line) => line.roomType === "dong" && line.regionCode === "서울 용산구");
+    assert.equal(dongLine(p3)?.roomId, null, "용산 동네 방은 아직 없음(빈 줄)");
+    // 동네 방: 처음 들어가는 사람이 만듦 · 다음 사람은 같은 방
+    const d1 = ok(await m2.joinDongRoom(dbFor(P3), "서울 용산구", true), "P3 용산 동네 방");
+    assert.match(d1.roomId, live.V2S_ROOM_ID);
+    assert.equal(ok(await m2.joinDongRoom(dbFor(P4), "서울 용산구", true), "P4 같은 방").roomId, d1.roomId);
+    assert.equal(dongLine(ok(await m2.listRoomGroups(dbFor(P3), "서울 용산구"), "다시 4묶음"))?.roomId, d1.roomId, "만든 뒤엔 그 방");
+    assert.equal((await m2.joinDongRoom(dbFor(P3), "없는 동네", true)).error.code, "INVALID_REGION");
+    assert.equal((await m2.joinRaceRoom(dbFor(P3), "no-such-race", true)).error.code, "ROOM_NOT_FOUND");
+    // 남의 정모 방은 안 보임(참석 안 한 P1)
+    assert.equal(ok(await m2.listRoomGroups(dbFor(P1)), "P1 4묶음").meetup_race.some((line) => line.roomId === made.roomId), false);
+    // 피드: 쓰기 → 쪽 나누기(겹침 0) → 응원 켜고 끄기 → 댓글 → 지우기
+    const post = ok(await m2.createFeedPost(dbFor(P3), { body: "창구 시험 글 이촌 10km", topic: "러닝일상", region: "서울" }), "P3 글");
+    assert.equal(post.masked, false);
+    const first = ok(await m2.listFeed(dbFor(P2), { limit: 2 }), "P2 첫 쪽");
+    assert.equal(first.posts.length, 2);
+    assert.ok(first.next, "다음 쪽 있음");
+    const second = ok(await m2.listFeed(dbFor(P2), { limit: 2, cursor: first.next }), "P2 다음 쪽");
+    assert.equal(second.posts.some((p) => first.posts.some((q) => q.id === p.id)), false, "겹치지 않음");
+    assert.ok(ok(await m2.listFeed(dbFor(P2), { scope: "region", region: "서울", limit: 50 }), "서울").posts.some((p) => p.id === post.id));
+    assert.deepEqual(ok(await m2.cheerPost(dbFor(P2), post.id, true), "응원"), { cheered: true, cheerCount: 1 });
+    assert.deepEqual(ok(await m2.cheerPost(dbFor(P2), post.id, false), "응원 끄기"), { cheered: false, cheerCount: 0 });
+    const comment = ok(await m2.addFeedComment(dbFor(P2), post.id, "같이 뛰어요"), "댓글");
+    const comments = ok(await m2.listFeedComments(dbFor(P3), post.id), "댓글 목록");
+    assert.deepEqual(comments.map((c) => [c.id, c.body, c.mine]), [[comment.id, "같이 뛰어요", false]]);
+    assert.equal(ok(await m2.deleteFeedComment(dbFor(P2), comment.id), "댓글 지우기"), true);
+    assert.equal(ok(await m2.deleteFeedPost(dbFor(P3), post.id), "글 지우기"), true);
+    assert.equal(ok(await m2.listFeed(dbFor(P2), { scope: "region", region: "서울", limit: 50 }), "지운 뒤").posts.some((p) => p.id === post.id), false);
+  });
+
   await t.test("ov13 탈퇴: 계정 지우기 요청 → 처리 → 새 표의 내 자료가 모두 같이 지워짐", async () => {
     yes(await call(P1, "request_account_deletion", {}), "지우기 요청");
     nope(await call(P1, "log_run", { p: { completed_at: new Date().toISOString(), duration_sec: 900 } }), "AUTH_REQUIRED", "요청 뒤에는 쓰기 막힘");

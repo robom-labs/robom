@@ -303,9 +303,6 @@
 @media (prefers-reduced-motion: reduce) { .rc-fold svg, .rc-ended-btn svg { transition: none; } }
 
 /* ── 대개편 5 1단계(12/10): 예시 표시 · 확인한 날 · 위치 찾는 중 · 결과 0개 · 정렬 버튼 크기 ── */
-.rc-ex { display: inline-flex; align-items: center; margin-right: var(--sp-1); padding: 0 var(--sp-2); border-radius: var(--rad-pill); background: var(--c-warn-tint); color: var(--c-warn); font-size: var(--fs-tag); font-weight: var(--fw-heavy); }
-.rc-sc-t .rc-ex { margin-left: var(--sp-2); }
-.rc-ex-note { margin: calc(-1 * var(--sp-1)) 0 var(--sp-2); color: var(--c-text-2); font-size: var(--fs-tag); font-weight: var(--fw-bold); word-break: keep-all; text-wrap: balance; }
 .rc-locsay { word-break: keep-all; text-wrap: pretty; margin: 0 0 var(--sp-3); color: var(--c-text-2); font-size: var(--fs-sub); font-weight: var(--fw-bold); }
 .rc-stale { word-break: keep-all; text-wrap: pretty; display: block; margin-top: var(--sp-1); color: var(--c-warn); font-size: var(--fs-tag); font-weight: var(--fw-bold); }
 .rc-note { word-break: keep-all; text-wrap: pretty; margin: var(--sp-3) 0 0; color: var(--c-text-2); font-size: var(--fs-tag); font-weight: var(--fw-bold); line-height: var(--lh-body); }
@@ -314,3 +311,9 @@
 .rp-checked b { color: var(--c-text); font-weight: var(--fw-heavy); }
 .rp-checked[data-stale] { color: var(--c-warn); }
 .rc-count-r .ui-seg button { min-height: var(--tap); }
+/* 접수 일정을 모를 때: 글 없이 공식 사이트 아이콘 하나(누르는 자리 44px, 보이는 동그라미 30px). */
+.rc-reg-unknown { position: relative; display: inline-grid; place-items: center; width: var(--tap); height: var(--tap); margin: calc(-1 * var(--sp-2)); color: var(--c-text-2); }
+.rc-reg-unknown::after { content: ""; position: absolute; inset: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--line-2); }
+.rc-reg-unknown:hover { color: var(--navy); }
+/* 손님·고른 적 없음: 빈 "내 대회 정하기" 칸(점선). */
+.rc-mine-empty { display: flex; align-items: center; gap: var(--sp-2); min-height: 48px; padding: 0 var(--sp-3); border: 1.5px dashed var(--line-2); border-radius: var(--rad-md); color: var(--sub); font-size: var(--fs-sub); font-weight: var(--fw-heavy); }

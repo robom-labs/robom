@@ -2,14 +2,15 @@
 // 위 띠: 머리줄(주 버튼 "오픈하면 알림 받기") → 히어로 2/3(약속 3개 + 값 한 줄) + 1/3 "사전 체험 · 남은 개수".
 // 그 아래: 무료·사전 체험·프리미엄 표(한 줄 가득) → 값(연·월 같은 크기 + 평생 얇은 띠) + 7일 환불 + 창립 러너 배지 → 질문 + 더 궁금하면.
 // §56: 약속 카드("지금은 사전 체험 기간")·"정식 오픈하면 1·2·3" 띠는 히어로 3줄·질문과 같은 말이라 뺐다. "새 로봄 앱" 말 없음(§47 앱은 이미 나와 있음).
-// 결제는 웹에서 하지 않는다("앱에서 프리미엄 보기"). 휴대폰은 히어로 → 남은 개수 → 값 → 환불 → 표 → 질문, 주 버튼은 아래 고정.
+// 결정 2(12/10): 새 앱 전까지 웹으로 끝까지 → "앱에서 프리미엄 보기"·사전 체험 안내 버튼(누르면 "앱에서" 알림만 뜨던 것)은 내렸다. 결제 방법은 정식 오픈 때 안내.
+// 휴대폰은 히어로 → 남은 개수 → 값 → 환불 → 표 → 질문, 주 버튼은 아래 탭 위에 고정(아래 탭·안전 영역과 겹치지 않게).
 import { BreadcrumbLd } from "@/components/seo/JsonLd";
 import type { Metadata } from "next";
-import { IconCheck, IconChevronRight, IconHelp, IconMail, IconPhone, IconPremium, IconRefund } from "@/components/icons";
-import { AppShell, NoticeButton, OverlayButton } from "@/components/shell";
+import { IconCheck, IconChevronRight, IconHelp, IconMail, IconPremium, IconRefund } from "@/components/icons";
+import { AppShell } from "@/components/shell";
 import { A, Accordion, Card, CardTitle, PageHeader, SectionTitle, buttonClass } from "@/components/ui";
 import { pageMeta } from "@/lib/seo";
-import { PREMIUM_EVENT_CHIP, PREMIUM_NAME, PREMIUM_PERK_LINE, PREMIUM_PLANS, PREMIUM_STATUS, REFUND_PROMISE, SUPPORT_EMAIL, TASTE_LIMIT, TASTE_ROWS, mailto, tasteTryLabel, won, type PremiumPlan } from "@/lib/site";
+import { PREMIUM_EVENT_CHIP, PREMIUM_NAME, PREMIUM_PERK_LINE, PREMIUM_PLANS, PREMIUM_STATUS, REFUND_PROMISE, SUPPORT_EMAIL, TASTE_LIMIT, TASTE_ROWS, mailto, won, type PremiumPlan } from "@/lib/site";
 import { NotifyToggle } from "./NotifyToggle";
 import "./premium.css";
 
@@ -44,7 +45,7 @@ const FAQS: { q: string; a: string; link?: { href: string; label: string } }[] =
   { q: "지금 돈을 내야 하나요?", a: "아니요. 사전 체험 이벤트 기간 · 돈·카드 정보 받지 않음 · 끝나도 자동 결제 없음." },
   { q: "정식 오픈은 언제예요?", a: "곧 정식 오픈 예정 · 오픈 날 미정 · 정해지면 2주 전·3일 전 알림." },
   { q: "사전 체험이 끝나면 내 기록은?", a: "기록은 잠그지 않음 · 레벨·배지·모임 그대로 · 사전 체험 대회 플랜은 대회 날까지 · 사전 체험으로 연 기능만 잠금 · 프리미엄 시작하면 다시 열림." },
-  { q: "웹에서 결제하나요?", a: "아니요. 결제는 로봄 앱에서 Google Play로 · 웹은 값·혜택 보기만." },
+  { q: "결제는 어디서 하나요?", a: "지금은 결제 없음 · 결제 방법은 정식 오픈 때 이 쪽과 고객센터에서 먼저 안내." },
   { q: "환불은 어떻게 받나요?", a: `${REFUND_PROMISE} · 월·연·평생 같음 · Google Play 또는 ${SUPPORT_EMAIL} · 요청 받은 날부터 3영업일 안 처리.`, link: { href: "/refund/", label: "환불 안내" } },
   { q: "평생은 언제까지 사나요?", a: `첫 1,000명까지 ${won(lifetime.price)} · 그 뒤 ${won(LIFETIME_LATER)} · 한 번 결제 · 자동 결제 없음.` },
 ];
@@ -86,7 +87,7 @@ export default function PremiumPage() {
           <p className="pm-eb"><i aria-hidden="true" />{PREMIUM_EVENT_CHIP}</p>
           <h2 id="pm-hero-title">프리미엄 사전 체험 이벤트<em>곧 정식 오픈 예정</em></h2>
           <ul className="pm-trust">
-            <li data-k><IconCheck size={16} />웹 결제 없음 · 앱에서 결제</li>
+            <li><IconCheck size={16} />지금은 결제 없음</li>
             <li><IconCheck size={16} />자동 결제 없음</li>
             <li><IconCheck size={16} />내 기록은 언제나 그대로</li>
           </ul>
@@ -96,7 +97,7 @@ export default function PremiumPage() {
         <section className="pm-left" aria-labelledby="pm-left-title">
           <div className="pm-left-head">
             <h2 id="pm-left-title">사전 체험 · 남은 개수</h2>
-            <span>처음 개수</span>
+            <span>처음 받는 개수</span>
           </div>
           <ul className="pm-left-list">
             {TASTE_LEFT.map((item) => (
@@ -110,10 +111,7 @@ export default function PremiumPage() {
             ))}
           </ul>
           <p className="pm-left-open"><b>사전 체험 동안 열림</b>{TASTE_OPEN.join(" · ")}</p>
-          <div className="pm-left-foot">
-            <NoticeButton className={buttonClass({ variant: "light", size: "sm" })} message="사전 체험은 로봄 앱에서">{tasteTryLabel(TASTE_LIMIT)}</NoticeButton>
-            <span>개수는 로봄 앱에서 세요</span>
-          </div>
+          <p className="pm-left-foot">처음 받는 개수 · 정식 오픈 전까지 이만큼 써 보기</p>
         </section>
       </section>
 
@@ -169,10 +167,7 @@ export default function PremiumPage() {
             </Card>
           </div>
           <p className="pm-perk"><IconPremium size={17} /><b>프리미엄 혜택</b>{PREMIUM_PERK_LINE}</p>
-          <div className="pm-app">
-            <p><IconPhone size={17} />결제는 로봄 앱에서 · Google Play</p>
-            <OverlayButton overlay="phone" className={buttonClass({ variant: "secondary", size: "sm" })}>앱에서 프리미엄 보기</OverlayButton>
-          </div>
+          <p className="pm-app"><IconCheck size={17} />결제 방법은 정식 오픈 때 먼저 안내해요 · 지금은 결제 없음</p>
         </section>
 
         <div className="grid pm-sec pm-sec--faq">

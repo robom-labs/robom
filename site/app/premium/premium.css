@@ -16,8 +16,6 @@
 .pm-trust { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 22px; font-size: 14px; font-weight: 900; }
 .pm-trust li { display: inline-flex; align-items: center; gap: 7px; }
 .pm-trust li svg { color: #8fdcb6; }
-.pm-trust li[data-k] { min-height: 34px; padding: 0 14px 0 11px; border-radius: 999px; background: #fff; color: var(--navy); }
-.pm-trust li[data-k] svg { color: var(--green-ink); }
 .pm-line { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 6px; margin-top: 22px; padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, .14); color: #c9d4e3; font-size: 15px; font-weight: 700; }
 .pm-line b { color: #fff; font-weight: 900; }
 .pm-line .num { font-size: 26px; }
@@ -122,7 +120,6 @@
   .pm-refund-ic { grid-row: span 2; }
   .pm-refund .pm-tlink { grid-column: 3; grid-row: 1 / span 2; margin: 0; }
   .pm-life, .pm-prices .pm-badgecard { grid-column: 1 / -1; }
-  .pm-app .ui-btn, .pm-left-foot .ui-btn { min-height: 44px; }
 }
 
 /* ── 휴대폰: 히어로 + 값 한 줄 → 남은 개수 → 값 카드 → 7일 환불 → 표 → 약속 → 질문, 주 버튼은 아래 고정 ── */
@@ -149,13 +146,12 @@
   .pm-refund .pm-tlink { grid-column: 2; grid-row: auto; }
   .pm-life { flex-wrap: wrap; padding: 14px 16px; }
   .pm-life p { flex-basis: calc(100% - 54px); }
-  .pm-app .ui-btn { width: 100%; }
   .pm-taste-scroll { padding: 0 12px; }
   .pm-taste table { min-width: 0; font-size: 12.5px; }
   .pm-taste th, .pm-taste td { padding: 9px 4px; }
   .pm-taste th[scope="row"] { width: 34%; }
   .pm-taste .pm-tcol { width: 24%; }
-  .pm-dock { position: sticky; bottom: calc(var(--tabs-h) + 10px); z-index: 6; display: block; margin: 24px -4px 0; filter: drop-shadow(0 6px 16px rgba(29, 48, 71, .18)); }
+  .pm-dock { position: sticky; bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom, 0px) + var(--sp-2)); z-index: 6; display: block; margin: 24px -4px 0; filter: drop-shadow(0 6px 16px rgba(29, 48, 71, .18)); }
   .pm-dock .ui-btn { min-height: 52px; }
 }
 

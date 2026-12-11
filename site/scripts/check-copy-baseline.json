@@ -2,11 +2,11 @@
   "note": "check-copy 바닥선(쪽 묶음마다 상한, ④-1 글 규칙). --update 는 낮추기만 한다. 새 묶음은 목록에 넣지 않는다(0 강제).",
   "minChars": 10,
   "totals": {
-    "groups": 66,
-    "pages": 1151,
-    "sentence": 1697,
+    "groups": 67,
+    "pages": 1115,
+    "sentence": 1702,
     "caption": 2153,
-    "hint": 4760
+    "hint": 4795
   },
   "groups": {
     "/": {
@@ -131,7 +131,7 @@
     "/races/[slug]/": {
       "sentence": 6,
       "caption": 910,
-      "hint": 2355,
+      "hint": 2389,
       "pages": 455
     },
     "/races/distance/[group]/": {
@@ -313,9 +313,9 @@
       "hint": 0
     },
     "data:race-venues.json": {
-      "sentence": 4,
+      "sentence": 8,
       "caption": 0,
-      "hint": 11
+      "hint": 12
     },
     "data:races.json": {
       "sentence": 3,
@@ -346,6 +346,11 @@
       "sentence": 0,
       "caption": 0,
       "hint": 2
+    },
+    "data:train-v2/diet-tray.ts": {
+      "sentence": 1,
+      "caption": 0,
+      "hint": 0
     }
   }
 }

@@ -1,0 +1,15 @@
+/* ⓘ 단추 하나(components/InfoDot.tsx). 누르는 자리 44px(--tap), 보이는 동그라미 30px. 펼친 글은 꼬리표 크기(13px). 색은 토큰만. */
+.idot { position: relative; display: inline-flex; align-items: center; }
+.idot-btn { position: relative; display: inline-grid; place-items: center; width: var(--tap); height: var(--tap); margin: calc(-1 * var(--sp-2)); padding: 0; border: 0; background: transparent; color: var(--c-text-2); cursor: pointer; }
+.idot-btn::after { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: var(--c-surface); box-shadow: 0 0 0 1px var(--c-line), var(--elev-1); }
+.idot-btn svg { position: relative; z-index: 1; }
+.idot-btn:hover, .idot[data-open] .idot-btn { color: var(--c-text); }
+.idot-btn:focus-visible { outline: 2px solid var(--c-accent); outline-offset: -4px; border-radius: 50%; }
+.idot-body { position: absolute; z-index: 30; top: calc(100% + var(--sp-2)); right: 0; width: max-content; max-width: min(300px, 80vw); padding: var(--sp-2) var(--sp-3); border-radius: var(--rad-md); background: var(--c-surface); box-shadow: 0 0 0 1px var(--c-line), var(--elev-2); color: var(--c-text-2); font-size: var(--fs-tag); font-weight: var(--fw-bold); line-height: 1.5; text-align: left; white-space: normal; word-break: keep-all; }
+.idot-body[hidden] { display: none; }
+.idot-body a { color: var(--c-text); font-weight: var(--fw-heavy); text-decoration: underline; text-underline-offset: 2px; }
+.idot-body > * { display: block; }
+.idot-body > * + * { margin-top: var(--sp-1); }
+/* 지도 위: 오른쪽 아래 모서리, 펼친 글은 단추 위로. */
+.idot--map { position: absolute; right: var(--sp-3); bottom: var(--sp-3); z-index: 6; }
+.idot--map .idot-body { top: auto; bottom: calc(100% + var(--sp-2)); }
