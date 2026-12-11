@@ -4,8 +4,10 @@
 // ② 위치 허락(가짜 위치 함수가 부름을 센다): 오늘(동네 고르기 2판 › 현재 위치로 찾기 → 내 구 골라진 채 + 근처 3) → 대회 → 코스 "내 위치 켜기" → 코스 다시 = 1번.
 //    거절: 오늘에서 거절 → 코스 "내 위치 켜기" 두 번 = 1번(다시 조르지 않음). 새 창(탭)은 따로 묻는다(sessionStorage).
 // ③ 폰 하단바 가림 0(맨 아래까지 내려도 글·버튼이 바·가운데 ＋ 아래에 숨지 않음) · 앱 안(UA RobomApp/)이면 아래 5칸 숨김 + 윗줄 ▦.
+// ⑥ 손가락 PC(1440 · pointer coarse): 메뉴 줄 44 · 넘침 0 · 겹침 0(높이 900·1000·1200) · [더보기] 키보드 · 글자 맞춤 1440×900 coarse.
 // BROWSER=webkit 로 웹킷. 포트 E2E_FRAME_PORT(기본 5180).
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { chromium, webkit } from "playwright";
 import { startStaticServer } from "./serve-static.mjs";
 import { stubKmaWeather } from "./e2e-weather-stub.mjs";
@@ -361,6 +363,92 @@ for (const answer of ["granted", "denied"]) {
   }
   await context.close();
   console.log(`${name}: ⑱-15 배치 틀 10개 — 세로·폰 아래 시트 · 가로 60 : 40 · 1440 본문 1,080 + 서랍 · 1440 플랜 옵션 본문 1,040+ · 1680/1920 3단 본문 1,072+ · 톡 창 겹침 0`);
+}
+
+// ── ⑥ 손가락 PC(1440 · hasTouch 로 pointer coarse 흉내, isMobile 아님) ──
+// 마우스 촘촘 간격(38)은 pointer: fine 에서만 → 손가락 화면은 줄 44 를 지키고 넘치는 아래 줄을 [더보기]로 접는다.
+// 높이 900: 접힘 + 키보드로 펼치기·접기 · 지금 쪽(러닝 사전)이 접힌 줄이면 처음부터 펼침. 1000·1200: 13줄 그대로. 모두 넘침 0 · 겹침 0.
+// 글자 맞춤(fitcheck) 1440×900 coarse 도 여기서 잰다 — #174(크기 목록 파일)가 합쳐지면 그 목록으로 옮긴다(REQUESTS).
+{
+  const fitSource = await readFile(new URL("./lib/fitcheck.js", import.meta.url), "utf8");
+  const sideState = (page) => page.evaluate(() => {
+    const side = document.querySelector(".sh-side");
+    const scroll = side.querySelector(".sh-scroll");
+    const fold = side.querySelector(".sh-fold");
+    const items = [...scroll.querySelectorAll(".sh-it:not(.sh-rail):not(.sh-fold)")].filter((el) => el.getBoundingClientRect().height > 0);
+    const shown = fold && !fold.hidden ? [...items, fold] : items;
+    const last = shown.at(-1).getBoundingClientRect();
+    const who = side.querySelector(".sh-who").getBoundingClientRect();
+    return {
+      coarse: matchMedia("(pointer: coarse)").matches,
+      lines: items.map((el) => el.getAttribute("href")),
+      minH: Math.min(...shown.map((el) => el.getBoundingClientRect().height)),
+      over: scroll.scrollHeight - scroll.clientHeight,
+      open: side.hasAttribute("data-open"),
+      gap: who.top - last.bottom,
+      fold: fold && !fold.hidden ? { expanded: fold.getAttribute("aria-expanded"), name: fold.getAttribute("aria-label"), controls: fold.getAttribute("aria-controls"), text: fold.textContent.trim() } : null,
+    };
+  });
+  const context = await newContext({ viewport: { width: 1440, height: 900 }, hasTouch: true });
+  const page = await context.newPage();
+  page.on("pageerror", (error) => errors.push(`${name} ${error.message}`));
+  for (const height of [900, 1000, 1200]) {
+    await page.setViewportSize({ width: 1440, height });
+    await page.goto(`${baseUrl}/races/`, { waitUntil: "load" });
+    await ready(page);
+    if (height === 900) await page.locator(".sh-side .sh-fold:not([hidden])").waitFor();
+    else await settle(page, 500);
+    const state = await sideState(page);
+    assert.equal(state.coarse, true, `${name} ${height}: pointer coarse 흉내`);
+    assert.ok(state.minH >= 44, `${name} ${height}: 손가락 화면 메뉴 줄 44 이상(${state.minH})`);
+    assert.ok(state.over <= 0, `${name} ${height}: 메뉴 넘침 0(${state.over})`);
+    assert.ok(state.gap >= 0, `${name} ${height}: 마지막 줄과 나 칸 겹침 0(${state.gap})`);
+    if (height === 900) {
+      assert.ok(state.fold && state.lines.length < 13, `${name} 900: 아래 줄을 [더보기]로 접음`);
+      assert.equal(state.fold.expanded, "false", `${name} 900: 접힌 채 시작(지금 쪽 대회는 접히지 않음)`);
+      assert.equal(state.fold.controls, "sh-scroll", `${name} 900: 더보기가 가리키는 메뉴`);
+      assert.match(state.fold.name, /^메뉴 \d+줄 더보기$/, `${name} 900: 더보기 접근성 이름`);
+      assert.equal(state.lines.length + Number(state.fold.name.match(/\d+/)[0]), 13, `${name} 900: 보이는 줄 + 접힌 줄 = 13`);
+      // 키보드로 펼치기 → 13줄 다(메뉴 전체 스크롤, 나 칸은 목록 뒤) → 다시 접기.
+      await page.locator(".sh-side .sh-fold").focus();
+      await page.keyboard.press("Enter");
+      await page.waitForFunction(() => document.querySelector(".sh-side .sh-fold")?.getAttribute("aria-expanded") === "true");
+      const opened = await sideState(page);
+      assert.equal(opened.lines.length, 13, `${name} 900: 펼치면 13줄`);
+      assert.equal(opened.open, true, `${name} 900: 펼치면 메뉴 전체 스크롤`);
+      assert.equal(opened.fold.name, "메뉴 접기", `${name} 900: 펼친 뒤 이름 = 메뉴 접기`);
+      assert.ok(opened.gap >= 0 && opened.minH >= 44, `${name} 900: 펼쳐도 겹침 0 · 줄 44`);
+      await page.keyboard.press(" ");
+      await page.waitForFunction(() => document.querySelector(".sh-side .sh-fold")?.getAttribute("aria-expanded") === "false");
+      assert.deepEqual((await sideState(page)).lines, state.lines, `${name} 900: 다시 접기`);
+    } else {
+      assert.equal(state.fold, null, `${name} ${height}: 넉넉하면 더보기 없음`);
+      assert.equal(state.lines.length, 13, `${name} ${height}: 13줄 그대로`);
+    }
+  }
+  // 지금 쪽(러닝 사전)이 접힌 줄이면 처음부터 펼침.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${baseUrl}/dict/`, { waitUntil: "load" });
+  await ready(page);
+  await page.waitForFunction(() => document.querySelector(".sh-side .sh-fold")?.getAttribute("aria-expanded") === "true");
+  const dict = await sideState(page);
+  assert.equal(dict.lines.length, 13, `${name} 900 /dict/: 지금 쪽이 접힌 줄이라 처음부터 펼침`);
+  assert.ok(dict.gap >= 0 && dict.minH >= 44, `${name} 900 /dict/: 겹침 0 · 줄 44`);
+  assert.equal(await page.locator('.sh-side a[href="/dict/"][aria-current="page"]').isVisible(), true, `${name} 900 /dict/: 러닝 사전 칸 보임`);
+  // 글자 맞춤 1440×900 coarse: e2e-fitcheck 와 같게 쪽이 길면 창을 쪽 높이까지 늘린 뒤 문서 전체를 잰다.
+  for (const path of ["/dict/aerobic/", "/dict/", "/tools/", "/races/", "/today/"]) {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${baseUrl}${path}`, { waitUntil: "load" });
+    await ready(page);
+    await page.evaluate(() => document.fonts && document.fonts.ready);
+    await settle(page, 400);
+    const full = await page.evaluate(() => Math.min(document.documentElement.scrollHeight, 16_000));
+    if (full > 900) { await page.setViewportSize({ width: 1440, height: full }); await settle(page, 400); }
+    const issues = await page.evaluate((src) => { if (!window.__fitcheck) (0, eval)(src); return window.__fitcheck(); }, fitSource);
+    assert.deepEqual(issues.slice(0, 5), [], `${name} ${path} 1440×900 coarse: 글자 맞춤 문제 0`);
+  }
+  await context.close();
+  console.log(`${name}: 손가락 PC 메뉴 줄 44 · 넘침 0 · 겹침 0 · 더보기 · 글자 맞춤 1440×900 coarse`);
 }
 
 await browser.close();
