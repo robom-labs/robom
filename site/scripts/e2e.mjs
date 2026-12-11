@@ -313,6 +313,21 @@ try {
       if (!phone) assert.match(await page.locator(".rc-minec .rc-sc-t small").innerText(), /알림 3\/3/, `${width}: 알림 3/3`);
       if (!phone) assert.equal(await page.locator(".rc-minec .rc-bellmark").count() >= 2, true, `${width}: 알림 켠 대회 곁 칸에`);
     }
+    // v2 5 대회 2차: 두 탭 — "곧 나올 대회"는 접지 않고 시·도마다 펼친다(탭 숫자 = 카드 수). 찾기는 달과 상관없이 다가오는 대회 전부.
+    await page.locator("#rc-tab-tba").click();
+    const tbaTab = Number(await page.locator("#rc-tab-tba b").innerText());
+    assert.ok(tbaTab > 0, `${width}: 곧 나올 대회 ${tbaTab}`);
+    assert.equal(await page.locator(".rc-tba-card").count(), tbaTab, `${width}: 곧 나올 대회 카드 = 탭 숫자`);
+    await page.locator("#rc-tab-dated").click();
+    assert.equal(await shownCount(), total, `${width}: 날짜 나온 대회 탭으로 돌아옴`);
+    const firstName = (await page.locator(phone ? ".rc-card-link b" : ".rc-td-name a").first().innerText()).trim();
+    await page.locator('.rc-search input').fill(firstName);
+    await page.waitForFunction(() => /"/.test(document.querySelector(".rc-count h2")?.textContent ?? ""), null, { timeout: 5_000 });
+    assert.ok(await page.locator(rowsSel).count() >= 1, `${width}: 찾기 ${firstName}`);
+    assert.equal(await page.locator(rowsSel).count(), await shownCount(), `${width}: 찾기 결과 수`);
+    await page.locator('.rc-search input').fill("");
+    await waitCount(total);
+    assert.equal(await shownCount(), total, `${width}: 찾기 비우기`);
     // 맨 아래 접은 목록: 날짜 발표 전 대회.
     const tbaFold = page.locator(".rc-index details").first();
     const tbaCount = Number(await tbaFold.locator("summary b").innerText());
