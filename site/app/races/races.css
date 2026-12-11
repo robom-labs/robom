@@ -319,30 +319,30 @@
 .rc-mine-empty { display: flex; align-items: center; gap: var(--sp-2); min-height: 48px; padding: 0 var(--sp-3); border: 1.5px dashed var(--line-2); border-radius: var(--rad-md); color: var(--sub); font-size: var(--fs-sub); font-weight: var(--fw-heavy); }
 
 /* ── v2 5 대회 2차: 찾기 · 두 탭(날짜 나온 대회 · 곧 나올 대회) · 곧 나올 대회 시·도 묶음 ── */
-.rc-search { display: flex; align-items: center; gap: 10px; min-height: 48px; margin-bottom: 10px; padding: 0 16px; border-radius: 999px; background: #fff; box-shadow: var(--shadow), inset 0 0 0 1.5px var(--line); color: var(--sub); }
+.rc-search { display: flex; align-items: center; gap: 10px; min-height: 48px; margin-bottom: 10px; padding: 0 16px; border-radius: var(--rad-pill); background: var(--c-surface); box-shadow: var(--shadow), inset 0 0 0 1.5px var(--line); color: var(--sub); }
 .rc-search:focus-within { box-shadow: var(--shadow), inset 0 0 0 2px var(--navy); }
-.rc-search input { flex: 1; min-width: 0; min-height: 46px; border: 0; background: none; color: var(--navy); font: inherit; font-size: 16px; font-weight: 700; outline: none; }
-.rc-search input::placeholder { color: var(--sub); font-weight: 700; }
+.rc-search input { flex: 1; min-width: 0; min-height: 46px; border: 0; background: none; color: var(--navy); font: inherit; font-size: var(--fs-body); font-weight: var(--fw-bold); outline: none; }
+.rc-search input::placeholder { color: var(--sub); font-weight: var(--fw-bold); }
 .rc-tabs { display: flex; gap: 20px; margin: 0 0 var(--gutter); border-bottom: 1.5px solid var(--line); }
-.rc-tab { display: inline-flex; align-items: baseline; gap: 6px; min-height: 46px; margin-bottom: -1.5px; padding: 0 2px; border-bottom: 3px solid transparent; color: var(--sub); font-size: 15.5px; font-weight: 900; white-space: nowrap; cursor: pointer; }
-.rc-tab b { color: inherit; font-size: 17px; }
+.rc-tab { display: inline-flex; align-items: baseline; gap: 6px; min-height: 46px; margin-bottom: -1.5px; padding: 0 2px; border-bottom: 3px solid transparent; color: var(--sub); font-size: var(--fs-body); font-weight: var(--fw-heavy); white-space: nowrap; cursor: pointer; }
+.rc-tab b { color: inherit; font-size: var(--fs-body); }
 .rc-tab[aria-selected="true"] { border-bottom-color: var(--coral-strong); color: var(--navy); }
 .rc-tab[aria-selected="true"] b { color: var(--coral-ink); }
 .rc-tba { display: grid; gap: var(--gutter); }
-.rc-tba-g h3 { display: flex; align-items: baseline; gap: 6px; margin: 0 0 10px; color: var(--navy); font-size: 17px; font-weight: 900; }
-.rc-tba-g h3 b { color: var(--coral-ink); font-size: 15px; }
+.rc-tba-g h3 { display: flex; align-items: baseline; gap: 6px; margin: 0 0 10px; color: var(--navy); font-size: var(--fs-body); font-weight: var(--fw-heavy); }
+.rc-tba-g h3 b { color: var(--coral-ink); font-size: var(--fs-sub); }
 .rc-tba-g ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
-.rc-tba-card { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 4px 12px; align-items: start; padding: 12px 14px; border-radius: 16px; background: #fff; box-shadow: var(--shadow); }
-.rc-tba-when { display: grid; justify-items: center; grid-row: span 2; margin: 0; padding: 6px 0; border-radius: 12px; background: #f6f2ef; color: var(--navy); }
-.rc-tba-when b { font-size: 16px; font-weight: 900; }
-.rc-tba-when small { color: var(--sub); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.rc-tba-card { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 4px 12px; align-items: start; padding: 12px 14px; border-radius: var(--rad-md); background: var(--c-surface); box-shadow: var(--shadow); }
+.rc-tba-when { display: grid; justify-items: center; grid-row: span 2; margin: 0; padding: 6px 0; border-radius: var(--rad-sm); background: var(--c-sunken); color: var(--navy); }
+.rc-tba-when b { font-size: var(--fs-body); font-weight: var(--fw-heavy); }
+.rc-tba-when small { color: var(--sub); font-size: var(--fs-tag); font-weight: var(--fw-bold); white-space: nowrap; }
 .rc-tba-link { display: grid; gap: 2px; min-width: 0; }
-.rc-tba-link b { color: var(--navy); font-size: 15px; font-weight: 900; line-height: 1.35; word-break: keep-all; text-wrap: balance; }
+.rc-tba-link b { color: var(--navy); font-size: var(--fs-sub); font-weight: var(--fw-heavy); line-height: 1.35; word-break: keep-all; text-wrap: balance; }
 .rc-tba-link:hover b { text-decoration: underline; text-underline-offset: 3px; }
-.rc-tba-link small { color: var(--sub); font-size: 13px; font-weight: 700; }
+.rc-tba-link small { color: var(--sub); font-size: var(--fs-tag); font-weight: var(--fw-bold); }
 .rc-tba-card .rc-dists, .rc-tba-card .rc-none-chip { grid-column: 2; }
 @media (max-width: 767px) {
   .rc-tabs { gap: 16px; margin-bottom: 12px; }
-  .rc-tab { font-size: 15px; }
+  .rc-tab { font-size: var(--fs-sub); }
   .rc-tba-g ul { grid-template-columns: minmax(0, 1fr); }
 }
