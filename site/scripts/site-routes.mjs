@@ -74,7 +74,10 @@ export const connectRoutes = ["/connect/garmin/callback/"];
 /** 러닝 사전(대개편 14): 모음 쪽과 낱말 쪽 하나씩. data/dict/terms.ts 의 id 를 그대로 읽는다(낱말을 더해도 이 파일은 그대로). */
 const dictSource = await readFile(new URL("data/dict/terms.ts", siteRoot), "utf8");
 export const dictTermRoutes = [...dictSource.matchAll(/^\s+id: "([a-z0-9-]+)", word:/gm)].map((match) => `/dict/${match[1]}/`);
-export const dictRoutes = ["/dict/", ...dictTermRoutes];
+/** 사전 "동작" 칸 · 동작 쪽 · 루틴 쪽(⑱-17). data/moves/moves.json 의 id 를 그대로 읽는다. */
+export const moveRoutes = (await readJson("data/moves/moves.json")).moves.map((move) => `/dict/moves/${move.id}/`);
+export const dictMoveRoutes = ["/dict/moves/", ...moveRoutes, "/dict/routines/"];
+export const dictRoutes = ["/dict/", ...dictTermRoutes, ...dictMoveRoutes];
 
 /** 검색엔진에 알리는 주소(순서 고정). */
 export const sitemapRoutes = [...publicRoutes.filter((path) => !sitemapSkipRoutes.includes(path)), ...collectionRoutes, ...placeRoutes, ...placeDetailRoutes, ...raceRoutes, ...dictRoutes, ...legacyRoutes];

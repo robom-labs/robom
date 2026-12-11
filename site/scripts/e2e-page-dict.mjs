@@ -31,7 +31,8 @@ const topicCount = (topic) => TERMS.filter((term) => term.topic === topic).lengt
 if (!externalBase) {
   const dictDir = join(staticDir, "dict");
   assert.ok(existsSync(join(dictDir, "index.html")), "dist/static/dict/index.html 없음 — 빌드·프리렌더 먼저");
-  const built = readdirSync(dictDir, { withFileTypes: true }).filter((entry) => entry.isDirectory() && existsSync(join(dictDir, entry.name, "index.html"))).map((entry) => entry.name);
+  // 동작 칸 · 루틴 쪽(/dict/moves/ · /dict/routines/, ⑱-17)은 e2e-page-moves.mjs 가 봐요.
+  const built = readdirSync(dictDir, { withFileTypes: true }).filter((entry) => entry.isDirectory() && !["moves", "routines"].includes(entry.name) && existsSync(join(dictDir, entry.name, "index.html"))).map((entry) => entry.name);
   assert.equal(built.length, TERMS.length, `낱말 쪽 ${built.length}/${TERMS.length}`);
   for (const term of TERMS) {
     const html = readFileSync(join(dictDir, term.id, "index.html"), "utf8");

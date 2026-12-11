@@ -64,3 +64,9 @@
 .ui-crumb:has(~ .dict-term) a { min-width: var(--tap); justify-content: center; }
 /* 폰: 긴 설명은 양쪽 맞춤(낱말 단위 줄바꿈이라 오른쪽 끝이 들쭉날쭉해 줄을 더 쓰는 것을 막는다). */
 @media (max-width: 599px) { .dict-term-long p:not(.dict-term-source) { text-align: justify; } }
+
+/* 사전 안 넘김: 낱말 · 동작 · 루틴(⑱-17). 세 칸이 폰에서도 한 줄. */
+.dict-switch { width: 100%; max-width: 560px; margin: calc(-1 * var(--sp-3)) 0 var(--sp-5); }
+.dict-switch .ds-tab { flex: 1 1 0; min-width: 0; padding: 0 var(--sp-2); }
+.dict-switch + .dict-lead { margin-top: 0; }
+.ui-crumb:has(~ .dict-switch) a { min-width: var(--tap); min-height: var(--tap); justify-content: center; }

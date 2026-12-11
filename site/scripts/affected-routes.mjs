@@ -28,6 +28,8 @@ export const SCRIPT_ROUTES = {
   "e2e-page-frame.mjs": /^\/(today|races|places)\//,
   // 14: 러닝 사전 모음·낱말 쪽(검색·탭·아픈 낱말 줄·밑줄 팝업·183쪽 세기).
   "e2e-page-dict.mjs": /^\/dict\//,
+  // ⑱-17: 사전 동작 칸 · 동작 쪽 · 루틴 고치기(11폭 겹침 · 잘림, 거르기 · 쉽게/어렵게 · 순서 바꾸기 · 원래대로).
+  "e2e-page-moves.mjs": /^\/dict\/(moves|routines)\//,
   "e2e-page-hash.mjs": /^\/(places|races)\//,
   "e2e-page-live.mjs": /^\/(me|meet|premium|train)\//,
   // 0-B: 위치 물음 세기(누르기 전 0번) — 동네 알약·위치 칩이 있는 쪽을 돈다.
@@ -230,6 +232,7 @@ const FIT_SECONDS = { chromium: 2.4, webkit: 4.2 };
 const TARGET_SECONDS = 330; // 일 하나가 준비(약 2분) 뒤 5분 남짓에 끝나게
 // 14(사전): 위 표와 같은 값 표(다른 묶음 PR 과 같은 줄을 고치지 않게 따로 한 줄). 웹킷 실행 초.
 SCRIPT_SECONDS["e2e-page-dict.mjs"] = 45;
+SCRIPT_SECONDS["e2e-page-moves.mjs"] = 90;
 
 export async function sampleCount() {
   const r = await import("./site-routes.mjs");
