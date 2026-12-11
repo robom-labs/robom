@@ -189,7 +189,10 @@ try {
     await page.waitForFunction(() => document.querySelector(".wc-loc-say b")?.textContent === "서울 구로구");
     assert.equal(await page.evaluate(() => window.__geoAsks), 1, `${width}: 누르면 1번`);
     assert.equal(await page.locator('.wc-sgg .wc-chip[aria-pressed="true"]').innerText(), "구로구", `${width}: 위치로 고른 동네가 눌린 칩`);
-    assert.doesNotMatch(await page.evaluate(() => JSON.stringify({ ...localStorage })), /(?<![\d:])37\.49|126\.86/, `${width}: 좌표를 남기지 않음`);
+    assert.doesNotMatch(await page.evaluate(() => JSON.stringify({ ...localStorage })), /(?<!\d\d:\d\d:)37\.49|126\.86/, `${width}: 좌표를 남기지 않음`);
+    // 검사가 느슨해지지 않았는지: 시각(hh:mm:37.489Z)만 빼고 진짜 좌표(JSON 숫자 "lat":37.49 포함)는 여전히 잡는다.
+    for (const real of ['{"p":"37.4982,126.8672"}', '{"lat":37.49}', '{"lng":126.867}', '"[37.498,126.867]"']) assert.match(real, /(?<!\d\d:\d\d:)37\.49|126\.86/, `좌표 검사: ${real}`);
+    assert.doesNotMatch('{"at":"2026-12-11T04:59:37.489Z"}', /(?<!\d\d:\d\d:)37\.49|126\.86/, "좌표 검사: 시각은 좌표 아님");
     await shot(page, "welcome-profile-located");
     // 직접 고르기도 그대로(위치를 못 쓰는 사람)
     await page.locator(".wc-sido .wc-chip", { hasText: "인천" }).click();
