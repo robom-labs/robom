@@ -54,6 +54,13 @@ const arrayLiteral = (items) => `{${items.map((item) => (item === null ? "NULL" 
 
 /** uid 로 로그인한 사람의 요청 하나(PostgREST 처럼 거래 하나 + authenticated 역할 + JWT 값). */
 async function as(uid, work) {
+  if (uid === null) {   // 손님(로그인 안 함): 빈 JWT + anon 역할
+    return pg.transaction(async (tx) => {
+      await tx.query("select set_config('request.jwt.claims', '', true), set_config('request.jwt.claim.sub', '', true)");
+      await tx.exec("set local role anon");
+      return work(tx);
+    });
+  }
   return pg.transaction(async (tx) => {
     await tx.query("select set_config('request.jwt.claims', $1, true), set_config('request.jwt.claim.sub', $2, true)", [JSON.stringify({ sub: uid, role: "authenticated" }), uid]);
     await tx.exec("set local role authenticated");
@@ -971,6 +978,79 @@ test("lib/live + lib/auth 를 진짜 SQL(저장소 migration 전부)에", { skip
     assert.equal(ok(await m2.listFeed(dbFor(P2), { scope: "region", region: "서울", limit: 50 }), "지운 뒤").posts.some((p) => p.id === post.id), false);
   });
 
+  // ── v2s 2차 나머지(피드 2판 · 사진 1장 · 저절로 올리기 · 웹 알림 바탕) — 손님 / 다른 회원 / 본인 ──
+  await t.test("v2s 피드 2차(feed-v2) · 알림 바탕 웹 + 앱(notify-v2): 스위치 꺼짐 = 옛 동작 · 사진 1장 · 신고 숨김 · 손님은 프리미엄 오픈만 · 앱 기기는 회원만", async () => {
+    const f2 = await import("../lib/live/feed-v2.ts");
+    const n2 = await import("../lib/live/notify-v2.ts");
+    const m2 = await import("../lib/live/meet-v2.ts");
+    const guest = dbFor(null);
+    await pg.query("update public.posts set created_at = created_at - interval '5 minutes' where created_at > now() - interval '1 day'");
+    // 피드 설정: 기본 꺼짐 · 스위치 꺼짐이면 설정을 켜도 기록이 글이 되지 않음(옛 동작)
+    assert.deepEqual(ok(await f2.getFeedPrefs(dbFor(P2)), "P2 설정"), { autoPostRuns: false, autoRegion: null, switchOn: false });
+    ok(await f2.setFeedPrefs(dbFor(P2), { autoPostRuns: true, autoRegion: "서울" }), "P2 저절로 켬");
+    ok(await f2.setFeedPrefs(dbFor(P1), { autoPostRuns: true }), "P1 저절로 켬(탈퇴 시험용)");
+    const off = yes(await call(P2, "log_run", { p: { completed_at: new Date(Date.now() - 3_600_000).toISOString(), duration_sec: 1800, distance_km: 5 } }), "꺼짐 기록");
+    assert.equal(ok(await f2.listFeedV2(dbFor(P2), { scope: "mine", limit: 50 }), "P2 내 글").posts.some((p) => p.activityId === off.id), false, "꺼짐 → 글 없음");
+    // 저절로 올리기(스위치 켬): 본인 기록 → 공개 글 하나 · 기록 id 는 본인만 · 다시 끔
+    await pg.query("update public.feature_flags set enabled = true where key = 'feed.auto_post_runs'");
+    const on = yes(await call(P2, "log_run", { p: { completed_at: new Date(Date.now() - 3_600_000).toISOString(), duration_sec: 2730, distance_km: 9.1, title: "망원 저녁" } }), "켜짐 기록");
+    await pg.query("update public.feature_flags set enabled = false where key = 'feed.auto_post_runs'");
+    const autoMine = ok(await f2.listFeedV2(dbFor(P2), { scope: "mine", limit: 50 }), "P2 내 글 2").posts.find((p) => p.activityId === on.id);
+    assert.deepEqual([autoMine?.autoPosted, autoMine?.body, autoMine?.region], [true, "망원 저녁 9.1km · 45:30 · 5:00/km", "서울"]);
+    const autoSeen = ok(await f2.listFeedV2(dbFor(P3), { limit: 50 }), "P3 피드").posts.find((p) => p.id === autoMine.id);
+    assert.deepEqual([autoSeen?.autoPosted, autoSeen?.activityId, autoSeen?.mine], [true, null, false], "남에게는 기록 id 없음");
+    // 사진 1장: 글 → 올림(Storage 흉내) → 붙임 → 2판 목록 · 손님 공개 보기
+    const post = ok(await m2.createFeedPost(dbFor(P3), { body: "사진 시험 글 성산 7km", region: "서울" }), "P3 글");
+    const path = f2.feedPhotoPath(P3, post.id, "0f0f0f0f-1111-4222-8333-444444444444");
+    await pg.query("insert into storage.objects(bucket_id, name, metadata) values ('runningbom-posts', $1, '{\"size\":120000,\"mimetype\":\"image/jpeg\"}')", [path]);
+    assert.equal((await f2.attachFeedPhoto(dbFor(P3), { postId: post.id, objectPath: path, width: 2049, height: 10, byteSize: 120_000 })).error.code, "FEED_PHOTO_INVALID", "보내기 전 검사");
+    assert.equal((await f2.attachFeedPhoto(dbFor(P3), { postId: post.id, objectPath: path, width: 1600, height: 1200, byteSize: 99 })).error.code, "FEED_PHOTO_NOT_UPLOADED", "크기 다름");
+    ok(await f2.attachFeedPhoto(dbFor(P3), { postId: post.id, objectPath: path, width: 1600, height: 1200, byteSize: 120_000, alt: "성산 다리" }), "사진 붙임");
+    assert.equal((await f2.attachFeedPhoto(dbFor(P3), { postId: post.id, objectPath: path, width: 1600, height: 1200, byteSize: 120_000 })).error.code, "FEED_PHOTO_ONE");
+    const otherPath = f2.feedPhotoPath(P4, post.id, "0f0f0f0f-1111-4222-8333-555555555555");
+    assert.equal((await f2.attachFeedPhoto(dbFor(P4), { postId: post.id, objectPath: otherPath, width: 10, height: 10, byteSize: 10 })).error.code, "NOT_FOUND", "남의 글에 붙이기");
+    assert.equal((await f2.removeFeedPhoto(dbFor(P4), post.id)).error.code, "NOT_FOUND", "남의 사진 떼기");
+    const seen = ok(await f2.listFeedV2(dbFor(P4), { limit: 50 }), "P4 피드").posts.find((p) => p.id === post.id);
+    assert.deepEqual(seen?.photo, { objectPath: path, width: 1600, height: 1200, alt: "성산 다리" });
+    assert.equal((await guestRows("select media from public.public_posts where id = $1", [post.id]))[0].media.length, 1, "손님 공개 보기에도 1장");
+    assert.equal((await f2.listFeedV2(guest, {})).error.code, "NOT_ALLOWED", "손님은 피드 2판 못 부름(권한 없음)");
+    // 신고하면 신고한 사람 목록에서만 빠짐
+    ok(await f2.reportFeed(dbFor(P4), { type: "POST", id: post.id }, "광고"), "P4 신고");
+    assert.equal(ok(await f2.listFeedV2(dbFor(P4), { limit: 50 }), "신고 뒤 P4").posts.some((p) => p.id === post.id), false);
+    assert.equal(ok(await f2.listFeedV2(dbFor(P2), { limit: 50 }), "신고 뒤 P2").posts.some((p) => p.id === post.id), true);
+    assert.deepEqual(ok(await f2.removeFeedPhoto(dbFor(P3), post.id), "사진 떼기"), [path]);
+
+    // 웹 알림 바탕: 손님은 프리미엄 오픈만 · 회원 고르기 · 남의 구독 못 건드림 · 스위치 꺼짐이라 보낼 줄 0
+    const keys = (tag) => ({ endpoint: `https://fcm.googleapis.com/fcm/send/live-${tag}-0123456789abcdef`, p256dh: "B" + tag.padEnd(86, "A"), auth: tag.padEnd(22, "k") });
+    assert.deepEqual(ok(await n2.pushSubscribe(guest, keys("g1"), { guest: true }), "손님 구독"), { guest: true, topics: ["premium_open"] });
+    nope(await dbFor(null).rpc("push_subscribe", { p_endpoint: keys("g2").endpoint, p_p256dh: keys("g2").p256dh, p_auth: keys("g2").auth, p_topics: ["meetup_eve"] }), "GUEST_TOPIC", "손님 정모 알림");
+    assert.equal((await n2.getNotifyPrefs(guest)).error.code, "NOT_ALLOWED", "손님 고르기 읽기 막힘(권한 없음)");
+    assert.equal((await n2.pushSubscribe(guest, { ...keys("g3"), endpoint: "https://evil.example.com/push/0123456789abcdef01" })).error.code, "PUSH_INVALID");
+    assert.deepEqual(ok(await n2.pushSubscribe(dbFor(P2), keys("p2"), { topics: ["meetup_eve", "dong_meetup"] }), "P2 구독"), { guest: false, topics: ["dong_meetup", "meetup_eve"] });
+    ok(await n2.pushSubscribe(dbFor(P1), keys("p1"), { topics: ["premium_open"] }), "P1 구독(탈퇴 시험용)");
+    const mine = ok(await n2.getNotifyPrefs(dbFor(P2), keys("p2").endpoint), "P2 고르기");
+    assert.deepEqual([mine.prefs.meetup_eve, mine.prefs.good_time, mine.devices, mine.thisDevice, mine.switchOn], [true, false, 1, true, false]);
+    assert.equal(ok(await n2.getNotifyPrefs(dbFor(P3), keys("p2").endpoint), "P3 고르기").thisDevice, false, "남의 기기 아님");
+    assert.equal(ok(await n2.pushUnsubscribe(dbFor(P3), { endpoint: keys("p2").endpoint, auth: keys("zz").auth }), "P3 끊기"), false, "남의 구독 못 끊음");
+    assert.equal((await n2.pushSubscribe(dbFor(P3), { ...keys("zz"), endpoint: keys("p2").endpoint })).error.code, "PUSH_INVALID", "남의 구독 못 덮음");
+    assert.deepEqual(ok(await n2.setNotifyPrefs(dbFor(P2), { good_time: true, goodTimeHour: 6 }), "P2 고르기 바꿈"), { good_time: true, race_open: false, meetup_eve: true, dong_meetup: true, premium_open: false, goodTimeHour: 6 });
+    assert.equal((await n2.setNotifyPrefs(dbFor(P2), { goodTimeHour: 4 })).error.code, "INVALID_INPUT");
+    assert.equal((await pg.query("select runningbom_private.push_enqueue_premium_open() as n")).rows[0].n, 0, "스위치 꺼짐 → 쌓지 않음");
+    assert.equal((await pg.query("select count(*)::integer as n from runningbom_private.push_outbox")).rows[0].n, 0, "보낼 줄 0");
+    await assert.rejects(rows(P2, "select * from runningbom_private.push_subscriptions"), /permission denied/, "구독 표 직접 읽기 막힘");
+    assert.equal(ok(await n2.pushUnsubscribe(dbFor(P2), { endpoint: keys("p2").endpoint, auth: null }), "P2 끊기"), true);
+    // 앱 기기(FCM 토큰): 회원만 · 고르기는 웹과 같은 표 · 남의 기기 못 지움
+    const token = (tag) => `live-${tag}:APA91b${"x".repeat(140)}`;
+    assert.equal((await n2.appPushRegister(guest, token("g"))).error.code, "NOT_ALLOWED", "손님은 앱 기기 등록 못 함");
+    assert.deepEqual(ok(await n2.appPushRegister(dbFor(P2), token("p2"), { appVersion: "0.24.0", topics: ["race_open"] }), "P2 앱 등록"), { topics: ["race_open"] });
+    const both = ok(await n2.getNotifyPrefs(dbFor(P2)), "P2 고르기(앱 뒤)");
+    assert.deepEqual([both.prefs.race_open, both.prefs.meetup_eve, both.appDevices, both.appSwitchOn], [true, false, 1, false], "앱에서 고르면 웹 고르기도 같이");
+    ok(await n2.appPushRegister(dbFor(P1), token("p1")), "P1 앱 등록(탈퇴 시험용)");
+    assert.equal(ok(await n2.appPushUnregister(dbFor(P3), token("p2")), "P3 앱 해지"), false, "남의 기기 못 지움");
+    assert.equal((await pg.query("select runningbom_private.push_enqueue('race_open', 'live-app', '시험') as n")).rows[0].n, 0, "앱 스위치 꺼짐 → 0");
+    assert.equal(ok(await n2.appPushUnregister(dbFor(P2), token("p2")), "P2 앱 해지"), true);
+  });
+
   await t.test("ov13 탈퇴: 계정 지우기 요청 → 처리 → 새 표의 내 자료가 모두 같이 지워짐", async () => {
     yes(await call(P1, "request_account_deletion", {}), "지우기 요청");
     nope(await call(P1, "log_run", { p: { completed_at: new Date().toISOString(), duration_sec: 900 } }), "AUTH_REQUIRED", "요청 뒤에는 쓰기 막힘");
@@ -979,6 +1059,10 @@ test("lib/live + lib/auth 를 진짜 SQL(저장소 migration 전부)에", { skip
     assert.ok(result.completed >= 1, JSON.stringify(result));
     for (const [table, column] of [["plans", "user_id"], ["plan_sessions", "user_id"], ["activities", "user_id"], ["my_races", "user_id"], ["posts", "author_id"], ["comments", "author_id"], ["reactions", "user_id"], ["profiles", "user_id"], ["user_settings", "user_id"]]) {
       assert.equal((await pg.query(`select count(*)::integer as n from public.${table} where ${column} = $1`, [P1])).rows[0].n, 0, `${table} 남음`);
+    }
+    // v2s 2차 나머지: 피드 설정 · 웹 구독 · 앱 기기 · 고르기도 같이 지워짐
+    for (const table of ["public.feed_prefs", "runningbom_private.push_subscriptions", "runningbom_private.app_push_devices", "runningbom_private.notify_prefs"]) {
+      assert.equal((await pg.query(`select count(*)::integer as n from ${table} where user_id = $1`, [P1])).rows[0].n, 0, `${table} 남음`);
     }
   });
 
