@@ -54,7 +54,9 @@ const organization = {
 // 배열이 아직 없어 정적 배포에 없는 <쪽>.rsc 를 받으려다 404 → 한 번 새로 읽기가 된다(12/10 가입 e2e 웹킷 8번 중 2번, 사파리 사용자도 같음).
 // 머리에서 빈 배열을 먼저 만들어 두면 vinext 가 "쪽 안 자료를 기다리는 길"(createProgressiveRscStream)로 간다.
 const RSC_CHUNKS_EARLY = "self.__VINEXT_RSC_CHUNKS__=self.__VINEXT_RSC_CHUNKS__||[]";
-const HASH_NAV_GUARD = `(function(){var k=function(){return location.pathname+location.search};var c=k();["pushState","replaceState"].forEach(function(m){var o=history[m];history[m]=function(){var r=o.apply(this,arguments);c=k();return r}});addEventListener("popstate",function(e){var n=k();if(n===c){e.stopImmediatePropagation();var id=decodeURIComponent(location.hash.slice(1));var el=id&&document.getElementById(id);if(el)el.scrollIntoView()}c=n},true)})();`;
+// v2 틀: 창·시트 뒤로 = 닫기(lib/back-close)도 주소가 같은 칸을 쓴다. 여기서 막은 popstate 는 "robom:pop"(state 를 detail 로)으로 알려 주고,
+// 주소가 해시까지 완전히 같으면(창 칸 사이를 오감) 스크롤하지 않는다. 해시만 바뀐 때는 전처럼 그 자리로 스크롤.
+const HASH_NAV_GUARD = `(function(){var k=function(){return location.pathname+location.search};var c=k(),h=location.hash;["pushState","replaceState"].forEach(function(m){var o=history[m];history[m]=function(){var r=o.apply(this,arguments);c=k();h=location.hash;return r}});addEventListener("hashchange",function(){h=location.hash});addEventListener("popstate",function(e){var n=k();if(n===c){e.stopImmediatePropagation();if(location.hash!==h){var id=decodeURIComponent(location.hash.slice(1));var el=id&&document.getElementById(id);if(el)el.scrollIntoView()}dispatchEvent(new CustomEvent("robom:pop",{detail:e.state}))}c=n;h=location.hash},true)})();`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
