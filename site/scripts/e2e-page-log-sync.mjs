@@ -60,6 +60,8 @@ async function open(page, path) {
 }
 /** 기기 기록 화면이 다 그려질 때까지(뼈대가 빠짐). */
 const ready = (page) => page.waitForFunction(() => document.querySelector(".lgs") && !document.querySelector('.lgs [aria-busy="true"]'));
+/** 창을 Esc · ✕ · 지우기로 닫으면 쌓았던 history 칸을 스스로 되돌려요(lib/back-close). 그 되돌리기가 끝난 뒤에 새로고침 · 다시 열기. */
+const settled = (page) => page.waitForFunction(() => !history.state?.__robomLayer);
 const seed = (page, runs) => page.evaluate(([key, value]) => { localStorage.setItem(key, value); }, [LOG_KEY, JSON.stringify({ v: 1, runs })]);
 
 /** 칩 · 버튼 · 표 칸 · 숫자 칸 글자가 가로 · 세로 가운데인지(1px). 어긋난 것 목록. */
@@ -216,6 +218,7 @@ try {
       await page.keyboard.press("Escape");
       await page.waitForFunction(() => !document.querySelector("dialog.lgs-sheet[open]"));
     }
+    await settled(page);
     await page.reload({ waitUntil: "domcontentloaded" });
     await ready(page);
     await page.waitForFunction(() => document.querySelectorAll(".lgs-card").length === 2);
@@ -235,6 +238,7 @@ try {
     await page.waitForFunction(() => document.querySelectorAll(".lgs-card").length === 5);
     const detail = wide ? page.locator(".lgs-side") : page.locator("dialog.lgs-sheet[open]");
     const openFirst = async () => {
+      await settled(page);
       await page.locator(".lgs-card").first().click();
       if (!wide) await detail.waitFor({ state: "visible" });
     };
@@ -257,6 +261,7 @@ try {
     if (axeHere) await axe(page, `공유 창 ${width}`);
     await page.keyboard.press("Escape");
     await page.waitForFunction(() => !document.querySelector("dialog[open]"));
+    await settled(page);
 
     // ── 6. 지우기: 기기 기록에서 빠짐 → 5초 안 되돌리기 → 다시 지우고 새로고침해도 없음 ──
     const stored = () => page.evaluate((key) => JSON.parse(localStorage.getItem(key)).runs.length, LOG_KEY);
@@ -270,6 +275,7 @@ try {
     await openFirst();
     await detail.locator('button:has-text("지우기")').click();
     await page.waitForFunction(() => document.querySelectorAll(".lgs-card").length === 4);
+    await settled(page);
     await page.reload({ waitUntil: "domcontentloaded" });
     await ready(page);
     await page.waitForFunction(() => document.querySelectorAll(".lgs-card").length === 4);

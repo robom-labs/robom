@@ -347,7 +347,8 @@ function MonthBox({ runs, today }: { runs: Parameters<typeof monthCells>[0] & Pa
             <tr key={row}>
               {Array.from({ length: 7 }, (_, col) => {
                 const cell = cells[row * 7 + col];
-                return <td key={col}>{cell && <span className="lgs-cal-day" data-kind={cell.chip ?? undefined} data-today={cell.date === today || undefined}>{cell.day}<span className="sr-only">{cell.chip ? ` ${CHIP_LABEL[cell.chip]}` : ""}</span></span>}</td>;
+                // 읽어 주는 말(달리기 · 걷기)은 동그라미 밖에 둬요 — 안에 두면 숨은 글이 숫자 가운데 맞춤을 흔들어요.
+                return <td key={col}>{cell && <><span className="lgs-cal-day" data-kind={cell.chip ?? undefined} data-today={cell.date === today || undefined}>{cell.day}</span>{cell.chip && <span className="sr-only"> {CHIP_LABEL[cell.chip]}</span>}</>}</td>;
               })}
             </tr>
           ))}
