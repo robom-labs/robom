@@ -93,6 +93,17 @@ export function gridCell(input: Omit<GridInput, "mins" | "planKind">, choice: Fi
   return { min, ok, near, workout, label: fitLabel(workout) };
 }
 
+/** 표 칸 글: 줄 머리에 종류가 있으니 앞 종류 말(이지 · 템포 · 회복 · 롱런 · 걷기 · 목표 페이스)은 빼고 "×" 둘레 빈칸도 붙여요. 폰 카드 · 읽어 주는 말은 원래 글 그대로. */
+export function tableLabel(label: string): string {
+  return label.replace(/^(?:이지|템포|회복|롱런|걷기|목표 페이스) (?=\S)/, "").replace(/ × /g, "×");
+}
+
+/** 종류 이름을 두 줄로 나눌 자리(마지막 빈칸): "오르막 · 계단 걷기" → ["오르막 · 계단", "걷기"]. 빈칸 없으면 한 덩이. */
+export function nameLines(name: string): [string] | [string, string] {
+  const at = name.lastIndexOf(" ");
+  return at > 0 ? [name.slice(0, at), name.slice(at + 1)] : [name];
+}
+
 /** 표 전체: 종류(줄) × 시간(칸). */
 export function buildGrid(input: GridInput): GridRow[] {
   const mins = input.mins ?? TIME_CELLS;

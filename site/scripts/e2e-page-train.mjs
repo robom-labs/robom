@@ -201,6 +201,11 @@ try {
         assert.ok(fully >= 3 && fully <= 5, `${width}: 보이는 시간 칸 ${fully}`);
         assert.equal(scrollable, true, `${width}: 가로 밀기`);
       } else {
+        // 태블릿 가로 · PC: 7시간 칸이 다 보임(몰래 가로로 밀리지 않음 · 총괄 12-12), 칸 그림은 칸 폭에 맞춰 작게(72px 까지).
+        assert.equal(swipe.over, false, `${width}: PC 표는 가로 밀기 없이 다 보임 ${JSON.stringify(swipe)}`);
+        const art = await page.locator(".fp-table [data-size=card]").first().boundingBox();
+        assert.ok(art && art.width >= 48 && art.width <= 72.5, `${width}: 표 칸 그림 폭 ${art?.width}`);
+        if (width === 1024 || width === 1440) await page.screenshot({ path: resolve(outputDir, `train-fit-table-${width}.png`) });
         // 태블릿 가로 · PC: 표 60 : 자세히 40, 자세히 트랙은 크게.
         const side = await rect(page, ".fp-side");
         const body = await rect(page, ".fp-body");
@@ -318,7 +323,7 @@ try {
   }
 
   // ── 아주 넓은 폭(검사용 1680 · 1920): 넘침 표시가 실제와 같고, 7칸이 다 들어가면 가로 막대 · 밀기 힌트가 없다 ──
-  // 쪽 폭은 틀(.sh-page 1192px)이 막아서 60 : 40 표는 여기서도 넘친다. 그래서 자세히를 표 아래로 내린 상태로 "다 들어감"을 따로 잰다.
+  // 60 : 40 에서도 이제 다 들어가요(PC 칸은 칸 폭에 맞춤). 자세히를 표 아래로 내린 넓은 표에서도 "다 들어감"을 따로 잰다.
   for (const [width, height] of [[1680, 1000], [1920, 1080]]) {
     const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: "reduce" });
     await stubKmaWeather(context);

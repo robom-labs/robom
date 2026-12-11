@@ -131,6 +131,10 @@ test("자세히: 구간 줄(번호 · 이름 · 반복 · 시간)과 본운동 �
   assert.equal(F.paceText([300, 300], true).value, "12.0");
   assert.equal(F.paceText([300, 360], true).value, "10.0~12.0", "km/h 는 작은 것부터");
   assert.equal(F.kmh(360), 10);
+  // 마일 설정: 5:00/km = 8:03/mi · 12.0km/h = 7.5mph
+  assert.deepEqual(F.paceText([300, 330], false, true), { value: "8:03~8:51", unit: "/mi" });
+  assert.deepEqual(F.paceText([300, 300], true, true), { value: "7.5", unit: "mph" });
+  assert.equal(F.paceText([300, 330], false).unit, "/km");
   const walk = F.fitToTime({ mode: "walk", kind: "brisk", min: 30, speed: "brisk" });
   assert.deepEqual(F.mainPace(walk), [600, 600]);
   assert.equal(F.clockMin(1.5), "1:30");
@@ -179,4 +183,24 @@ test("쉬운 화면 프로그램 · 날짜 칩", () => {
   assert.ok(F.programsFor(1, PROGRAMS).every((p) => Math.abs(p.level - 1) <= 1));
   assert.ok(F.programsFor(2, PROGRAMS, "walk").every((p) => p.groups.includes("walk")));
   assert.deepEqual(F.dayChoices("2026-12-31"), ["2026-12-31", "2027-01-01", "2027-01-02"]);
+});
+
+test("표 칸 글 · 줄 머리 이름: 종류 말은 줄 머리에 있으니 칸에서는 빼고, 긴 이름은 두 덩이", () => {
+  assert.equal(F.tableLabel("이지 12분"), "12분");
+  assert.equal(F.tableLabel("목표 페이스 1km"), "1km");
+  assert.equal(F.tableLabel("롱런 40분"), "40분");
+  assert.equal(F.tableLabel("400m × 7"), "400m×7");
+  assert.equal(F.tableLabel("8분 × 3"), "8분×3");
+  assert.equal(F.tableLabel("60분부터"), "60분부터");
+  assert.equal(F.tableLabel("1:2 × 4"), "1:2×4");
+  assert.deepEqual(F.nameLines("오르막 · 계단 걷기"), ["오르막 · 계단", "걷기"]);
+  assert.deepEqual(F.nameLines("LSD"), ["LSD"]);
+  // 표에 나오는 모든 칸 글이 짧아요(PC 좁은 칸 · 1024 에서 한 줄, 숫자 글꼴 기준 "1.2km×27" 이 가장 긴 꼴): 8글자 · 한글 4자까지.
+  const mins = Array.from({ length: 46 }, (_, i) => 15 + i * 5); // 직접 15 ~ 240분
+  for (const mode of ["run", "walk"]) for (const level of [0, 1, 2, 3, 4, 5, 6, 7, 8]) {
+    for (const row of F.buildGrid({ level, mode, mins })) for (const cell of row.cells) {
+      const text = F.tableLabel(cell.label);
+      assert.ok(text.length <= 8 && (text.match(/[가-힣]/g) ?? []).length <= 4, `${mode} ${level} ${row.kind}: ${text}`);
+    }
+  }
 });

@@ -11,7 +11,7 @@ import { IconChevronDown } from "@/components/icons";
 import { dayLines, readDays, writeDays, type Edit } from "@/lib/blocks/store";
 import { BLOCK_COLOR, RUN_KIND_NAME, TIME_CELLS, WALK_KIND_NAME, WALK_SPEED_NAME, easyScreenDefault, isFirstStep, type Block, type BlockWorkout, type FitLevel, type WalkKind } from "@/lib/blocks/types";
 import {
-  WALKRUN_RATIOS, WALK_SPEEDS, addStrengthToDay, addWorkoutToDay, buildGrid, customMin, dayChoices, defaultRatio, fitTitle, gridCell, levelChip, pacesFor, resolveLevel, usualMinutes,
+  WALKRUN_RATIOS, WALK_SPEEDS, addStrengthToDay, addWorkoutToDay, buildGrid, customMin, dayChoices, defaultRatio, fitTitle, gridCell, levelChip, nameLines, pacesFor, resolveLevel, tableLabel, usualMinutes,
   type FitKind, type FitMode, type GridCell,
 } from "@/lib/fit";
 import { saveMe, type MeValues } from "@/lib/me-values";
@@ -185,6 +185,7 @@ export function FitPicker() {
         )}
         <button type="button" className="ui-chip fp-kmh" aria-pressed={speedUnit} onClick={() => saveDisplayPrefs({ ...prefs, pace: speedUnit ? "per" : "speed" })}>{mile ? "mph" : "km/h"} 로 보기</button>
         {mine != null && easyScreenDefault(mine) && !easy && <button type="button" className="ui-chip" onClick={() => setView({ screen: "easy" })}>쉬운 화면</button>}
+        {!easy && <div className="fp-optstep"><span>직접</span><Stepper value={custom} onChange={(value) => { setCustom(value); setTime("custom"); setSel(null); }} small /></div>}
       </div>
 
       {todayBlocks.length > 0 && (
@@ -263,21 +264,25 @@ export function FitPicker() {
                     ))}
                     <th scope="col" data-on={shownTime === "custom" || undefined} className="fp-customcol">
                       <Stepper value={custom} onChange={(value) => { setCustom(value); setTime("custom"); setSel(null); }} small />
+                      {/* PC(1024+): 표가 다 보이게 칸이 좁아 늘이고 줄이기는 위 줄(.fp-optstep)로, 여기는 고르기만 */}
+                      <button type="button" className="fp-colbtn fp-cbtn" aria-pressed={shownTime === "custom"} onClick={() => { setTime("custom"); setSel(null); }}>
+                        <span className="num">{custom}</span><span>분</span><small className="fp-cbtn-k">직접</small>
+                      </button>
                     </th>
                   </tr>
                 </thead>
                 <tbody>
                   {grid.map((row) => (
                     <tr key={`${row.mode}:${row.kind}`}>
-                      <th scope="row"><span className="fp-rowh">{row.star && <span className="fp-star" aria-label="오늘 플랜">★</span>}{kindName(row.mode, row.kind)}</span></th>
+                      <th scope="row"><span className="fp-rowh">{row.star && <span className="fp-star" aria-label="오늘 플랜">★</span>}<RowName name={kindName(row.mode, row.kind)} /></span></th>
                       {row.cells.map((cell, index) => {
                         const column: Time = index === cols.length - 1 ? "custom" : cols[index];
                         const on = sel != null && sel.at === "cell" && sel.kind === row.kind && sel.mode === row.mode && cell.ok && sel.min === cell.min && column === shownTime;
                         return (
                           <td key={index} data-on={column === shownTime || undefined}>
                             <button type="button" className="fp-cell" data-off={!cell.ok || undefined} aria-pressed={on} aria-label={`${kindName(row.mode, row.kind)} ${cell.min}분 · ${cell.label}`} onClick={() => pickCell(row, cell, column)}>
-                              <CellArt cell={cell} paces={paces} />
-                              <small>{cell.label}</small>
+                              <CellArt cell={cell} paces={paces} inTable />
+                              <small>{tableLabel(cell.label)}</small>
                             </button>
                           </td>
                         );
@@ -327,9 +332,17 @@ function watchTableOverflow(box: HTMLDivElement | null) {
   return () => { observer.disconnect(); wrap.removeEventListener("scroll", measure); };
 }
 
-function CellArt({ cell, paces, label }: { cell: GridCell; paces: ReturnType<typeof pacesFor>; label?: string }) {
+/** 표 칸(inTable)은 시간이 열 머리에 있어 그림 가운데 "N분"을 빼요(PC 에서 그림이 작아져도 글자가 작아지지 않게). */
+function CellArt({ cell, paces, label, inTable }: { cell: GridCell; paces: ReturnType<typeof pacesFor>; label?: string; inTable?: boolean }) {
   if (!cell.workout) return <span className="fp-ghost" aria-hidden="true" />;
-  return <TrackArt size="card" steps={cell.workout.steps} paces={paces} mid={`${cell.min}분`} still label={label ? `${label} ${cell.min}분` : undefined} />;
+  return <TrackArt size="card" steps={cell.workout.steps} paces={paces} mid={inTable ? "" : `${cell.min}분`} still label={label ? `${label} ${cell.min}분` : undefined} />;
+}
+
+/** 줄 머리 종류 이름: 빈칸이 있으면 두 덩이(PC 좁은 칸에서 두 줄, 그 밖엔 한 줄). */
+function RowName({ name }: { name: string }) {
+  const parts = nameLines(name);
+  if (parts.length === 1) return <>{name}</>;
+  return <><span className="fp-rn">{parts[0]}</span> <span className="fp-rn">{parts[1]}</span></>;
 }
 
 function Stepper({ value, onChange, small }: { value: number; onChange: (value: number) => void; small?: boolean }) {
