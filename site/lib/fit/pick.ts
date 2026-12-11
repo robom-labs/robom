@@ -6,6 +6,7 @@
 //  4. 아니면 느낌 "쉬웠어요"면 강한 것 먼저, 그 밖엔 편한 것 먼저. 어제와 같은 종류는 뒤로.
 //  5. 오늘 시간이 그 종류의 가장 짧은 시간보다 짧으면 후보에서 뺌(LSD 30분은 없음).
 //  6. 오늘 시간이 그 종류의 가장 긴 시간보다 길면 거기까지 하고, 남은 시간이 10분 넘으면 "근력 10분 더하기".
+//  7. 오늘 플랜 회차가 완주 날(거리 회차)이면 그 거리 그대로 추천(★) — 시간은 준비 · 마무리만 맞춤.
 import type { BlockWorkout, Feel, FitLevel, WalkSpeed } from "../blocks/types";
 import type { PaceSet } from "../plan-engine/paces";
 import { fitKinds, fitToTime, nearestTime, timeRange, type FitChoice, type FitKind, type FitMode } from "./fit";
@@ -17,6 +18,8 @@ export type QuickPickInput = {
   mode?: FitMode;
   speed?: WalkSpeed;
   planKind?: FitKind | null;
+  /** 오늘 플랜 회차(있으면). 완주 날(goalKm)이면 거리 그대로 추천. */
+  planWorkout?: BlockWorkout | null;
   yesterday?: FitKind | "strength" | "rest" | null;
   /** 지난 훈련 끝 느낌. */
   feel?: Feel | null;
@@ -66,6 +69,12 @@ export function quickPick(input: QuickPickInput): QuickPick {
     const workout = fitToTime({ mode: choice.mode, kind: choice.kind, min: at, level, speed: input.speed, paces: input.paces });
     return { mode: choice.mode, kind: choice.kind, min: workout.min, workout, star: !!input.planKind && choice.kind === input.planKind };
   });
+  const plan = input.planWorkout;
+  if (plan?.goalKm != null) {
+    const workout = { ...fitToTime({ mode: plan.mode, kind: plan.kind, min, level: plan.level ?? level, paces: input.paces, goalKm: plan.goalKm }), source: plan.source, ...(plan.ref ? { ref: plan.ref } : {}) };
+    const others = options.filter((option) => !(option.kind === plan.kind && option.mode === plan.mode)).slice(0, 2);
+    return { pick: { mode: plan.mode, kind: plan.kind, min: workout.min, workout, star: true }, others, addStrength: null };
+  }
   const pick = options[0];
   return { pick, others: options.slice(1), addStrength: min - pick.min >= 10 ? { min: 10, routineId: "strength-10" } : null };
 }

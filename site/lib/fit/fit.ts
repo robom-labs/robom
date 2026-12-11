@@ -151,6 +151,8 @@ export type FitInput = {
   ratio?: WalkRunRatio;
   /** 힘든 몫을 몇 단계 낮출지(0~2, 느낌 조절). */
   ease?: 0 | 1 | 2;
+  /** 거리 회차(완주 날): 있으면 본운동은 이 거리 그대로, 분은 준비 · 마무리(3~5분)만 바꿈. */
+  goalKm?: number;
 };
 
 type Ctx = { T: number; warm: number; cool: number; M: number; pace: PaceOf; budget: number; warmKind: StepKind; coolKind: StepKind; filler: StepKind };
@@ -260,6 +262,9 @@ const SPEED_ORDER: Record<WalkSpeed, number> = { easy: 0, brisk: 1, fast: 2 };
 
 /** 종류 × 분 × 수준(또는 빠르기) → 블록 안 훈련(steps[] = 준비 + 본운동 + 마무리). 어떤 조합에도 훈련이 나와요. */
 export function fitToTime(input: FitInput): BlockWorkout {
+  if (input.goalKm != null && input.goalKm > 0) {
+    return finishWorkout({ km: input.goalKm, level: input.level, paces: input.paces, style: input.kind === "walkrun" ? "walkrun" : "run", min: input.min });
+  }
   const T = clampMin(input.min);
   const { warm, cool } = warmCool(T);
   const ease = Math.max(0, Math.min(2, input.ease ?? 0));
@@ -283,6 +288,37 @@ export function fitToTime(input: FitInput): BlockWorkout {
     warmKind: firstStep ? "walk" : "warmup", coolKind: firstStep ? "walk" : "cooldown", filler: firstStep ? "walk" : "easy",
   };
   return { mode: "run", kind, min: T, level, steps: assemble(ctx, runMain(ctx, kind, level, input.ratio)), source: "fit" };
+}
+
+// ── 완주 날: 거리로 정하는 회차(⑱-2) ──
+/** 준비 · 마무리 기본 5분(줄여도 3분까지). [걷뛰로 가기]는 4분 달리고 1분 걷기. */
+export const FINISH_SIDE = 5;
+export const FINISH_SIDE_MIN = 3;
+export const FINISH_WALKRUN = { run: 4, walk: 1 } as const;
+export type FinishStyle = "run" | "walkrun";
+
+/**
+ * 완주 회차: 준비(걷기) → 거리 본운동(편하게) → 마무리(걷기). min 은 어림 분이고, 본운동은 거리를 채우면 끝.
+ * min 을 주면(오늘 N분 · 블록 줄 줄이기) 준비 · 마무리만 3~5분 안에서 바꾸고 거리는 그대로.
+ */
+export function finishWorkout(o: { km: number; level?: FitLevel; paces?: PaceSet | null; style?: FinishStyle; min?: number }): BlockWorkout {
+  const level = o.level ?? 3;
+  const pace = paceOf(o.paces ?? levelPaces(level));
+  const m = Math.round(o.km * 1000);
+  let main: Step = { kind: "easy", m, effort: 1 };
+  if (o.style === "walkrun") {
+    const cycleM = ((FINISH_WALKRUN.run * 60) / pace("easy") + (FINISH_WALKRUN.walk * 60) / pace("walk")) * 1000;
+    const n = Math.min(40, Math.max(2, Math.ceil(m / cycleM)));
+    main = { kind: "easy", min: FINISH_WALKRUN.run, effort: 1, reps: n, rest: walkRest(FINISH_WALKRUN.walk) };
+  }
+  const mainMin = flatten([main], pace).reduce((sum, item) => sum + item.sec, 0) / 60;
+  const side = o.min != null && Number.isFinite(o.min) ? Math.min(FINISH_SIDE, Math.max(FINISH_SIDE_MIN, Math.floor((o.min - mainMin) / 2))) : FINISH_SIDE;
+  const steps: Step[] = [{ kind: "walk", min: side, effort: 1 }, main, { kind: "walk", min: side, effort: 1 }];
+  return { mode: "run", kind: o.style === "walkrun" ? "walkrun" : "easy", min: Math.round(side * 2 + mainMin), level, steps, source: "fit", goalKm: o.km };
+}
+/** 걸릴 시간은 넓게만("40~50분쯤"): 어림 분의 −10% ~ +15%, 5분 단위. */
+export function finishTimeRange(workout: Pick<BlockWorkout, "min">): [number, number] {
+  return [Math.floor((workout.min * 0.9) / 5) * 5, Math.ceil((workout.min * 1.15) / 5) * 5];
 }
 
 // ── 글자 ──
