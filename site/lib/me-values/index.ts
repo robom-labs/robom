@@ -1,0 +1,87 @@
+// "내 값"(MASTER_PLAN_V2 ⑥-4) — 한 번 넣은 최근 기록 · 최대심박 · 안정심박 · 몸무게 · 나이를 모든 도구 · 플랜 · 훈련이 같이 쓴다.
+// 기기(localStorage `robom:me:v1`)가 먼저고, 회원 프로필 값이 있으면 빈 칸만 채운다. 전부 서버 없이 계산.
+import { tanakaMaxHr } from "@/lib/insights/zones";
+import { paceSetFromRace, vdotOf, type PaceSet } from "@/lib/plan-engine/paces";
+
+export const ME_STORAGE_KEY = "robom:me:v1";
+
+export type MeRace = { km: number; sec: number; /** 달린 날(YYYY-MM-DD). 없어도 됨. */ date?: string };
+export type MeValues = { race?: MeRace; hrMax?: number; hrRest?: number; weightKg?: number; age?: number };
+
+/** 받는 범위(밖이면 그 칸만 버린다). */
+export const ME_RANGE = {
+  km: [1, 100],
+  /** 페이스(초/km) 2:00~15:00 */
+  pace: [120, 900],
+  hrMax: [120, 230],
+  hrRest: [30, 110],
+  weightKg: [30, 200],
+  age: [10, 90],
+} as const;
+
+const within = (value: unknown, [lo, hi]: readonly [number, number]): value is number => typeof value === "number" && Number.isFinite(value) && value >= lo && value <= hi;
+
+/** 아무 값이나 받아 올바른 칸만 남긴다. */
+export function cleanMe(input: unknown): MeValues {
+  if (!input || typeof input !== "object") return {};
+  const raw = input as Record<string, unknown>;
+  const out: MeValues = {};
+  const race = raw.race as Record<string, unknown> | undefined;
+  if (race && within(race.km, ME_RANGE.km) && typeof race.sec === "number" && race.sec > 0 && within(race.sec / race.km, ME_RANGE.pace)) {
+    out.race = { km: race.km, sec: Math.round(race.sec) };
+    if (typeof race.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(race.date)) out.race.date = race.date;
+  }
+  if (within(raw.hrMax, ME_RANGE.hrMax)) out.hrMax = Math.round(raw.hrMax);
+  if (within(raw.hrRest, ME_RANGE.hrRest)) out.hrRest = Math.round(raw.hrRest);
+  if (out.hrMax != null && out.hrRest != null && out.hrRest >= out.hrMax) delete out.hrRest;
+  if (within(raw.weightKg, ME_RANGE.weightKg)) out.weightKg = Math.round(raw.weightKg * 10) / 10;
+  if (within(raw.age, ME_RANGE.age)) out.age = Math.round(raw.age);
+  return out;
+}
+
+export function parseMe(raw: string | null | undefined): MeValues {
+  if (!raw) return {};
+  try { return cleanMe(JSON.parse(raw)); } catch { return {}; }
+}
+
+/** 기기 값이 먼저. 프로필은 빈 칸만 채운다. */
+export function mergeMe(device: MeValues, profile: MeValues | null | undefined): MeValues {
+  return cleanMe({ ...(profile ?? {}), ...device });
+}
+
+// ── 기기 저장(브라우저에서만) ──
+const EVENT = "robom:me";
+let memory: string | null = null;
+
+export function readMe(): MeValues {
+  if (memory !== null) return parseMe(memory);
+  if (typeof window === "undefined") return {};
+  try { return parseMe(window.localStorage.getItem(ME_STORAGE_KEY)); } catch { return {}; }
+}
+
+/** 저장한다. 브라우저 저장에 실패하면 false(이번 화면에서는 바뀐 값을 쓴다). */
+export function saveMe(values: MeValues): boolean {
+  const raw = JSON.stringify(cleanMe(values));
+  let ok = true;
+  try { window.localStorage.setItem(ME_STORAGE_KEY, raw); memory = null; } catch { ok = false; memory = raw; }
+  window.dispatchEvent(new Event(EVENT));
+  return ok;
+}
+
+export function subscribeMe(onChange: () => void) {
+  window.addEventListener(EVENT, onChange);
+  window.addEventListener("storage", onChange);
+  return () => { window.removeEventListener(EVENT, onChange); window.removeEventListener("storage", onChange); };
+}
+
+// ── 내 값에서 나오는 것 ──
+/** 최근 기록의 VDOT. 기록이 없으면 null. */
+export const meVdot = (me: MeValues) => (me.race ? vdotOf(me.race.km, me.race.sec) : null);
+/** 내 훈련 페이스 한 벌. 기록이 없으면 null(화면은 범위만 보인다). */
+export const mePaces = (me: MeValues): PaceSet | null => (me.race ? paceSetFromRace(me.race.km, me.race.sec) : null);
+/** 최대심박: 직접 넣은 값 → 없으면 나이로(208 − 0.7 × 나이). */
+export const meHrMax = (me: MeValues) => me.hrMax ?? (me.age != null ? Math.round(tanakaMaxHr(me.age)) : null);
+/** 빈 칸 이름(도구가 "이 값이 필요해요" 한 줄을 고를 때). */
+export function meMissing(me: MeValues, need: readonly (keyof MeValues)[]) {
+  return need.filter((key) => (key === "hrMax" ? meHrMax(me) == null : me[key] == null));
+}
