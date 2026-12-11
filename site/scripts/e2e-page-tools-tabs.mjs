@@ -120,11 +120,11 @@ try {
       const body = await old.text();
       assert.match(body, new RegExp(`<link rel="canonical" href="https://robom.kr${to}"`), `${from} → ${to} canonical`);
       assert.match(body, /<meta name="robots" content="noindex, follow"/, `${from} noindex`);
-      await page.goto(`${baseUrl}${from}?d=10k&t=50:00`, { waitUntil: "domcontentloaded" });
-      assert.equal(await page.locator("h1").count(), 1, `${from} 제목`);
-      const link = page.locator(`main a[href="${to}"]`);
-      await page.waitForFunction((href) => { const el = document.querySelector(`main a[href="${href}"]`); return Boolean(el) && Object.keys(el).some((key) => key.startsWith("__react")); }, to);
-      await Promise.all([page.waitForURL(`**${to}?d=10k&t=50:00`), link.click()]);
+      // 열리자마자 새 주소로 저절로 넘어감(값 그대로, location.replace 라 뒤로 가기에 옛 주소가 안 남음)
+      await Promise.all([page.waitForURL(`**${to}?d=10k&t=50:00`), page.goto(`${baseUrl}${from}?d=10k&t=50:00`, { waitUntil: "commit" })]);
+      await page.waitForLoadState("domcontentloaded");
+      assert.equal(await page.locator("h1").count(), 1, `${to} 제목`);
+      assert.match(body, new RegExp(`<a[^>]+href="${to}"`), `${from} 스크립트 없이도 새 주소 링크`);
       assert.ok(page.url().endsWith(`${to}?d=10k&t=50:00`), `${from} → ${to} ?값 그대로`);
     }
     await open(page, "/tools/");

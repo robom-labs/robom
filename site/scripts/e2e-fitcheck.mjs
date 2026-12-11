@@ -67,7 +67,9 @@ async function builtRoutes() {
   }
   await walk(staticDir);
   found.sort((a, b) => a.localeCompare(b));
-  return [...found, "/404.html"].filter((route) => !routeFilter || routeFilter.test(route));
+  // 옛 도구 주소는 열리자마자 새 주소로 넘어가는 안내 쪽이라 잴 것이 없다(새 주소 쪽은 따로 다 잼).
+  const { movedToolRoutes } = await import("./site-routes.mjs");
+  return [...found, "/404.html"].filter((route) => !movedToolRoutes.includes(route)).filter((route) => !routeFilter || routeFilter.test(route));
 }
 
 // ── 쪽 고르기(12/10 0-C): 전체(기본) · 대표(sample) · 바뀐 쪽 더하기 · 여러 일로 나누기 ──
