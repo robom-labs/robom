@@ -233,3 +233,70 @@ button.ds-week-cell[aria-pressed="true"] { background: var(--c-surface); box-sha
 .ds-confetti[data-big] { height: 100vh; }
 @keyframes ds-fall { to { transform: translate(var(--drift, 0), 58vh) rotate(var(--spin, 360deg)); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .ds-confetti { display: none; } }
+
+/* ── 배치 틀 Panes(⑱-15 · 판 Layout): 폰 1단 · 태블릿 세로 위아래 + 아래 시트 · 태블릿 가로 60 : 40 + 밀려 나오는 서랍 · PC 3단 ──
+   components/ui/ds/Panes.tsx 와 짝. 폭 기준 768 · 1024 · 1440 = PANES_BP. 토큰만 쓴다. */
+.ly { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: var(--sp-5); align-content: start; }
+/* 줄 사이는 margin 으로(빈 줄이 생겨도 틈이 늘지 않게). */
+.ly > * + * { margin-top: var(--sp-5); }
+.ly-bar + * { margin-top: var(--sp-3); }
+.ly-main, .ly-detail, .ly-tray, .ly-aside-body { min-width: 0; }
+.ly-bar { display: flex; justify-content: flex-end; }
+.ly-ic { display: inline-grid; place-items: center; flex: none; }
+.ly-aside-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-height: var(--tap); padding: 0 var(--sp-4); border: 1px solid var(--c-line-strong); border-radius: var(--rad-pill); background: var(--c-surface); color: var(--c-text); font-size: var(--fs-sub); font-weight: var(--fw-bold); line-height: var(--lh-tight); cursor: pointer; }
+.ly-aside-btn[aria-expanded="true"] { background: var(--c-accent-tint); color: var(--c-accent-ink); }
+.ly-tray-h { margin: 0; font-size: var(--fs-subtitle); font-weight: var(--fw-heavy); line-height: var(--lh-tight); }
+.ly-tray-t { display: flex; align-items: center; gap: var(--sp-2); min-height: var(--tap); }
+.ly-tray-btn { justify-content: center; width: 100%; min-height: var(--btn-lg); padding: 0 var(--sp-4); border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.ly-tray-chev { flex: none; transition: transform var(--dur-open) var(--ease); }
+.ly-tray[data-open] .ly-tray-chev { transform: rotate(180deg); }
+.ly-tray-body { margin-top: var(--sp-3); }
+.ly-aside { background: var(--c-surface); color: var(--c-text); }
+.ly-aside:focus { outline: none; }
+.ly-aside-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: var(--btn-lg); padding: var(--sp-2) var(--sp-3) var(--sp-2) var(--sp-5); }
+.ly-aside-head h2 { font-size: var(--fs-subtitle); line-height: var(--lh-tight); }
+.ly-aside-body { padding: 0 var(--sp-5) var(--sp-5); }
+.ly-scrim { position: fixed; inset: 0; z-index: calc(var(--z-sheet) - 1); width: 100%; min-height: var(--tap); padding: 0; border: 0; background: var(--c-scrim); cursor: pointer; }
+
+/* 폰 · 태블릿 세로(<1024): 서랍 = 아래에 붙은 시트. 접으면 제목 줄만, 누르면 펼침. 본문은 시트 높이만큼 아래 여백. */
+@media (max-width: 1023px) {
+  .ly--tray { padding-bottom: calc(var(--btn-lg) + var(--sp-4)); }
+  .ly-tray { position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-sticky); display: flex; flex-direction: column; max-height: 60dvh; padding-bottom: env(safe-area-inset-bottom, 0px); border-radius: var(--rad-lg) var(--rad-lg) 0 0; background: var(--c-surface); box-shadow: var(--elev-2); }
+  .ly-tray:not([data-open]) .ly-tray-body { display: none; }
+  .ly-tray-body { margin-top: 0; padding: 0 var(--sp-4) var(--sp-4); overflow-y: auto; overscroll-behavior: contain; }
+  /* 곁칸 = 아래에서 올라오는 시트 */
+  .ly-aside { position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-sheet); display: none; max-height: 85dvh; padding-bottom: env(safe-area-inset-bottom, 0px); overflow-y: auto; overscroll-behavior: contain; border-radius: var(--rad-lg) var(--rad-lg) 0 0; box-shadow: var(--elev-2); }
+  .ly-aside[data-open] { display: block; }
+}
+/* 폰: 시트는 하단바 뒤까지 내려가고(하단바가 위), 가운데 ＋ 동그라미가 솟은 만큼 더 띄운다 — 하단바·＋에 가린 글 0. */
+@media (max-width: 767px) {
+  .ly-tray { padding-bottom: calc(var(--tabs-h) + var(--sp-5) + env(safe-area-inset-bottom, 0px)); }
+  html[data-robom-app] .ly-tray { padding-bottom: env(safe-area-inset-bottom, 0px); }
+}
+/* 태블릿 세로: 시트는 왼쪽 아이콘 줄 오른쪽부터. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .ly-tray, .ly-aside { left: var(--rail-w); }
+}
+/* 태블릿 가로(1024–1439): 2단 60 : 40 — 왼쪽 주인공 + 서랍, 오른쪽 자세히(따라 내려옴). 곁칸 = 오른쪽에서 밀려 나오는 서랍. */
+@media (min-width: 1024px) {
+  .ly--detail { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
+  .ly--detail .ly-bar { grid-column: 1 / -1; }
+  .ly--detail .ly-bar ~ .ly-detail { margin-top: var(--sp-3); }
+  .ly--detail .ly-main, .ly--detail .ly-tray { grid-column: 1; }
+  .ly--detail .ly-detail { grid-column: 2; grid-row: span 2; margin-top: 0; position: sticky; top: calc(var(--top-h) + var(--sp-4)); }
+}
+@media (min-width: 1024px) and (max-width: 1439px) {
+  .ly-aside { position: fixed; top: 0; right: 0; bottom: 0; z-index: var(--z-sheet); width: min(40vw, calc(var(--rail-w) * 6)); overflow-y: auto; overscroll-behavior: contain; box-shadow: var(--elev-2); transform: translateX(100%); visibility: hidden; transition: transform var(--dur-open) var(--ease), visibility 0s linear var(--dur-open); }
+  .ly-aside[data-open] { transform: none; visibility: visible; transition: transform var(--dur-open) var(--ease); }
+}
+/* PC(1440~): 3단 — 왼쪽 메뉴 + 본문(가운데 1,080px까지, 주인공 → 자세히 → 서랍) + 곁칸(늘 보임, 단추 없음). 곁칸이 없으면 60 : 40 그대로. */
+@media (min-width: 1440px) {
+  .ly { width: 100%; max-width: 1080px; margin-inline: auto; }
+  .ly--aside { grid-template-columns: minmax(0, 1fr) calc(var(--rail-w) * 4); max-width: calc(1080px + var(--rail-w) * 4 + var(--sp-5)); }
+  .ly--aside .ly-main, .ly--aside .ly-detail, .ly--aside .ly-tray { grid-column: 1; }
+  .ly--aside .ly-detail { grid-row: auto; position: static; margin-top: var(--sp-5); }
+  .ly--aside .ly-aside { grid-column: 2; grid-row: 1 / span 3; margin-top: 0; align-self: start; position: sticky; top: calc(var(--top-h) + var(--sp-4)); max-height: calc(100dvh - var(--top-h) - var(--sp-6)); overflow-y: auto; border-radius: var(--rad-lg); box-shadow: var(--elev-1); }
+  .ly--aside .ly-aside-head { padding-left: var(--sp-4); }
+  .ly--aside .ly-aside-body { padding: 0 var(--sp-4) var(--sp-4); }
+}
+@media (prefers-reduced-motion: reduce) { .ly-tray-chev, .ly-aside, .ly-aside[data-open] { transition: none; } }

@@ -8,6 +8,7 @@ export { Card } from "./Card";
 export { Chip, ToggleChip, type DsChipTone } from "./Chip";
 export { Tabs, TabPanel, LinkTabs, type TabItem } from "./Tabs";
 export { Sheet } from "./Sheet";
+export { Panes, useMedia, PANES_BP, type PaneSlot } from "./Panes";
 export { ListRow, ListGroup } from "./ListRow";
 export { StatNumber } from "./StatNumber";
 export { Skeleton, SkeletonBox } from "./Skeleton";
