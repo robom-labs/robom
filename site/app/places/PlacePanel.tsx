@@ -16,7 +16,7 @@ import { formatFullDay } from "@/lib/dates";
 import { INDOOR_NOTE, sourceLinkText, type CourseBoxCard } from "@/data/course-credits";
 import type { PlaceLine } from "@/data/place-lines";
 import type { PanelPlace } from "@/data/place-panel";
-import type { PlaceInfoMeta } from "@/data/place-info-core";
+import type { PlaceInfoMeta } from "@/data/place-info";
 import { CourseBox } from "./course-box";
 import { DataOthers, type DataSourceLine } from "./DataPanel";
 import type { DataAttach } from "@/data/data-places";
@@ -48,7 +48,7 @@ export function PlaceDetail({ place, line, indoor, panel, meta, others = [], km,
         <PlaceGallery place={place} slides={slides} />
         <CourseBox card={card} />
         <PlaceScore place={place} />
-        <PlaceInfoView place={place} info={panel?.info ?? null} meta={meta} />
+        <PlaceInfoView place={place} info={panel?.info ?? null} facts={panel?.facts ?? []} meta={meta} />
         <DataOthers items={others} />
         <div className="pl-inline-actions">
           {route}
@@ -79,7 +79,7 @@ export function PlaceDetail({ place, line, indoor, panel, meta, others = [], km,
             {place.sharedRoad && <div><dt>조심</dt><dd className="pl-warn">차와 같이 쓰는 길</dd></div>}
           </dl>
         )}
-        <PlaceInfoView place={place} info={panel?.info ?? null} meta={meta} />
+        <PlaceInfoView place={place} info={panel?.info ?? null} facts={panel?.facts ?? []} meta={meta} />
         <DataOthers items={others} />
         {slug && <A className="pl-panel-link" href={`/places/${slug}/${place.id}/`}>이 코스 쪽 따로 열기<IconArrowRight size={15} /></A>}
         {slug && <A className="pl-panel-link" href={`/places/${slug}/#${place.id}`}>{place.sido} 장소 모두 보기<IconArrowRight size={15} /></A>}

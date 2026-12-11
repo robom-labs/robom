@@ -1,12 +1,12 @@
-// 장소 안내 칸(주소·개방 시간·쉬는 날·요금·주차·화장실·문의) — 값(info)과 출처 글(meta)은 부르는 쪽이 넘긴다.
+// 장소 안내 칸(주소·개방 시간·쉬는 날·요금·주차·화장실·문의) — 값(info) · 안내 줄(facts) · 출처 글(meta)은 부르는 쪽이 넘긴다.
 // 서버 쪽은 place-parts.tsx 의 PlaceInfoList(원본 전체), 찾기 화면의 고른 코스 칸은 시·도 몫만 받은 값(data/place-panel.ts, v2 6+7 2차).
 import { IconExternal, IconInfo } from "@/components/icons";
 import { A } from "@/components/ui";
-import { factsOf, PLACE_FACT_EMPTY, type PlaceFact, type PlaceInfo, type PlaceInfoMeta } from "@/data/place-info-core";
+import type { PlaceFact, PlaceInfo, PlaceInfoMeta } from "@/data/place-info";
 import type { Place } from "@/data/places";
 
 /** 공식 안내가 없는 줄(주소 말고)은 둘 넘으면 맨 아래 한 줄로 모은다: "쉬는 날·주차·문의 · 공식 안내 없음"(12/9 점검: '없음' 줄이 두세 개씩).
- *  주소 줄은 시·군·구가 들어 있어 따로 둔다. 자료(factsOf)는 그대로 — 화면에서만 모은다. */
+ *  주소 줄은 시·군·구가 들어 있어 따로 둔다. 자료(placeFacts)는 그대로 — 화면에서만 모은다. */
 function mergeEmpty(facts: readonly PlaceFact[]) {
   const bare = facts.filter((fact) => fact.empty && fact.key !== "address");
   if (bare.length < 2) return { rows: facts, none: null };
@@ -35,9 +35,8 @@ function FactValue({ value }: { value: string }) {
  * 장소 안내(주소·개방 시간·쉬는 날·요금·주차·화장실·문의, 모든 장소에 같은 차례). 공식 안내가 없는 줄이 둘 넘으면 맨 아래 한 줄로 모은다.
  * 출처는 한국관광공사 TourAPI(공공누리 제1유형) · 관리 기관 공식 안내 · 행정동 경계 · 공공 표준데이터.
  */
-export function PlaceInfoView({ place, info: given, meta }: { place: Pick<Place, "name" | "sido" | "city" | "fee" | "hours">; info: PlaceInfo | null; meta: PlaceInfoMeta }) {
+export function PlaceInfoView({ place, info: given, facts, meta }: { place: Pick<Place, "name">; info: PlaceInfo | null; facts: readonly PlaceFact[]; meta: PlaceInfoMeta }) {
   const info: PlaceInfo = given ?? { found: false, checked: meta.asOf };
-  const facts = factsOf(place, info, meta);
   const { rows, none } = mergeEmpty(facts);
   const officialUrl = Object.values(info.official ?? {})[0];
   const byArea = facts.some((fact) => fact.basis === "area");
@@ -53,7 +52,7 @@ export function PlaceInfoView({ place, info: given, meta }: { place: Pick<Place,
         ))}
         {none && (
           <div data-key="none" data-empty>
-            <dt>{PLACE_FACT_EMPTY}</dt>
+            <dt>{meta.empty}</dt>
             <dd>{none}</dd>
           </div>
         )}

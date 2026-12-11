@@ -131,6 +131,6 @@ export function dataSourceLine(item: Pick<DataPlace, "src" | "tier" | "org">, so
   if (item.tier === "osm") return { text: `${OSM_ATTRIBUTION} · ODbL`, url: OSM_COPYRIGHT };
   const source = sources.public[item.src];
   if (!source) return { text: "공공데이터포털", url: "https://www.data.go.kr/" };
-  const org = item.org ?? source.org;
-  return { text: `${source.dataset.replace(/^[^_]+_/, "")}${org ? ` · ${org}` : ""} · 공공데이터포털`, url: source.url };
+  const dataset = source.dataset.replace(/^[^_]+_/, "");
+  return { text: [dataset, item.org ?? source.org, "공공데이터포털"].filter(Boolean).join(" · "), url: source.url };
 }
