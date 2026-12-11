@@ -26,6 +26,8 @@ const axeSource = await readFile(new URL("../node_modules/axe-core/axe.min.js", 
 const RACE = "/races/ahn-jung-geun-peace-marathon/";
 const SPARSE = "/races/kim-dae-jung-peace-marathon/";
 const NO_EVENTS = "/races/goheung-nuriho-marathon/";
+// 장소 좌표를 확인 못 한 대회(천안 유관순): 핀·장소 이름 없이 시·군·구 둘레 점 원 + "?" + "장소 미정".
+const UNKNOWN_VENUE = "/races/cheonan-yugwansun-peace-marathon/";
 // 장소 코스 시험 장소: 일산호수공원(한 바퀴 선이 있는 곳, data/places-courses.json).
 const PLACE = JSON.parse(await readFile(new URL("../data/places.json", import.meta.url), "utf8")).places.find((place) => place.id === "ilsan-lake");
 
@@ -210,6 +212,13 @@ try {
     assert.match(await sparse.locator(".rcx-wait").innerText(), /공식 코스 발표 전 · 출발·도착 장소[\s\S]*뚝섬[\s\S]*공식 코스도 보기[\s\S]*코스 공개 알림/);
     await ready(page, ".rcx-wait .rcx-map");
     assert.match(await page.locator(mapOf(".rcx-wait .rcx-map")).getAttribute("data-line"), /^5K:venue$/, "장소 핀 지도");
+    // 선이 없는 종목: 장소를 알면 종목 거리 반지름 점선 원(5K → 1.5km) + 칩, 지도 아래 출처 글 없음(ⓘ 안).
+    assert.equal(await page.locator(mapOf(".rcx-wait .rcx-map")).getAttribute("data-ring"), "dash", "5K: 반지름 원");
+    if (engine === "drawn") assert.match(await sparse.locator(".rcx-map .kmap-ring-chip").textContent(), /5K · 반지름 1\.5km/, "반지름 칩");
+    assert.equal(await sparse.locator(".rcx-src").isVisible(), false, "출처는 ⓘ 안(처음엔 접힘)");
+    await sparse.locator('.rcx-map .idot-btn').click();
+    assert.equal(await sparse.locator(".rcx-src").isVisible(), true, "ⓘ 누르면 출처");
+    await page.keyboard.press("Escape");
     const venueBox = await sparse.locator(".rcx-map").boundingBox();
     assert.ok(Math.abs(venueBox.height - mapBox.height) < 2 && Math.abs(venueBox.width - mapBox.width) < 2, "선 있는 종목과 같은 지도 크기");
     await page.screenshot({ path: resolve(outputDir, `course-venue-1440-${engine}.png`) });
@@ -226,6 +235,18 @@ try {
     await page.locator(".rd-course .rcx-wait").scrollIntoViewIfNeeded();
     assert.match(await page.locator(".rd-course .rcx-wait").innerText(), /공식 코스 발표 전 · 출발·도착 장소/);
     assert.equal(await page.locator(".rd-course .rcx-map").count(), 1, "종목 없어도 지도 상자");
+    // 장소 미정: 대회장 이름을 지도 위 핀에 달지 않고 점 원 + "?" + "장소 미정", "핀: ○○ 중심" 글 없음.
+    await open(page, UNKNOWN_VENUE);
+    await page.locator(".rd-course .rcx-wait").scrollIntoViewIfNeeded();
+    const unknownEngine = await ready(page, ".rcx-wait .rcx-map");
+    assert.equal(await page.locator(mapOf(".rcx-wait .rcx-map")).getAttribute("data-ring"), "dot", "장소 미정 원");
+    if (unknownEngine === "drawn") {
+      assert.match(await page.locator(".rcx-map .kmap-ring-chip").textContent(), /^장소 미정$/, "칩 장소 미정");
+      assert.equal(await page.locator(".rcx-map .kmap-pin").count(), 0, "장소 미정이면 핀 없음");
+    }
+    assert.doesNotMatch(await page.locator(".rd-course").innerText(), /핀:|중심 · 모이는 곳/, "핀 풀이 글 없음");
+    await page.screenshot({ path: resolve(outputDir, `course-unknown-1440-${unknownEngine}.png`) });
+    await axe(page, "장소 미정 1440");
     assert.equal(await noOverflow(page), true, "1440 가로 넘침");
   });
 

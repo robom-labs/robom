@@ -67,12 +67,15 @@ try {
     // §53: 모아 보기 길잡이는 맨 아래 접은 목록 "다가오는 대회 전체" 안(.rc-index-links)으로 옮겼다.
     assert.ok(await page.locator('.cx-index .rc-index-links a[href="/races/weekend/"]').count(), "이번 주말 길잡이");
 
-    // 대회 목록: 0개 거리 칩은 숨김(눌러 둔 것만 남김) · 손님에게 보이는 예시 러너의 내 대회·알림에는 "예시" 꼬리표.
+    // 대회 목록: 0개 거리 칩은 숨김(눌러 둔 것만 남김) · 손님에게는 예시 러너의 내 대회·알림을 보이지 않는다(v2 5 대회 B-6: 빈 "내 대회 정하기" 칸).
     // 고르기 칸에 React 가 붙은 뒤에 고른다(붙기 전에 바꾸면 화면 상태가 안 바뀜).
     await page.waitForFunction(() => { const select = document.querySelector('select[aria-label="지역 고르기"]'); return Boolean(select) && Object.keys(select).some((key) => key.startsWith("__react")); });
     assert.equal(await page.locator('.rc-dchip[data-zero]:not([aria-pressed="true"])').count(), 0, `${width}: 0개 거리 칩 숨김`);
-    if (await page.locator(".rc-mine-chip").count()) assert.match(await page.locator(".rc-mine-chip").innerText(), /예시/, `${width}: 예시 내 대회 꼬리표`);
-    if (width >= 1024) assert.match(await page.locator(".rc-minec .rc-sc-t").innerText(), /예시/, `${width}: 곁 칸 예시 꼬리표`);
+    assert.equal(await page.locator(".rc-mine-chip").count(), 0, `${width}: 손님에게 내 대회 D-day 없음`);
+    if (width >= 1024) {
+      assert.doesNotMatch(await page.locator(".rc-minec").innerText(), /예시|D-\d|\d\/3/, `${width}: 곁 칸에 예시 러너 값 없음`);
+      assert.match(await page.locator(".rc-minec .rc-mine-empty").innerText(), /내 대회 정하기/, `${width}: 빈 내 대회 칸`);
+    }
     // 결과 0개: 대회 없는 시·도(아래 묶음)를 고르면 빈 표 대신 EmptyState + 주 버튼 하나, 누르면 다시 대회가 보인다.
     const zeroSido = await page.locator('select[aria-label="지역 고르기"] optgroup option').evaluateAll((items) => items.map((item) => item.value)[0] ?? null);
     if (zeroSido) {
