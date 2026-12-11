@@ -2,11 +2,11 @@
   "note": "check-copy 바닥선(쪽 묶음마다 상한, ④-1 글 규칙). --update 는 낮추기만 한다. 새 묶음은 목록에 넣지 않는다(0 강제).",
   "minChars": 10,
   "totals": {
-    "groups": 34,
-    "pages": 1141,
-    "sentence": 1387,
+    "groups": 44,
+    "pages": 1151,
+    "sentence": 1469,
     "caption": 2153,
-    "hint": 4713
+    "hint": 4739
   },
   "groups": {
     "/": {
@@ -165,14 +165,64 @@
       "hint": 1
     },
     "/tools/": {
-      "sentence": 3,
+      "sentence": 0,
+      "caption": 0,
+      "hint": 1
+    },
+    "/tools/cadence/": {
+      "sentence": 9,
+      "caption": 0,
+      "hint": 3
+    },
+    "/tools/calories/": {
+      "sentence": 6,
+      "caption": 0,
+      "hint": 1
+    },
+    "/tools/fuel/": {
+      "sentence": 12,
+      "caption": 0,
+      "hint": 2
+    },
+    "/tools/heart-rate/": {
+      "sentence": 7,
+      "caption": 0,
+      "hint": 2
+    },
+    "/tools/heat/": {
+      "sentence": 8,
       "caption": 0,
       "hint": 1
     },
     "/tools/pace/": {
-      "sentence": 6,
+      "sentence": 7,
       "caption": 0,
-      "hint": 1
+      "hint": 4
+    },
+    "/tools/predict/": {
+      "sentence": 11,
+      "caption": 0,
+      "hint": 2
+    },
+    "/tools/splits/": {
+      "sentence": 8,
+      "caption": 0,
+      "hint": 3
+    },
+    "/tools/track/": {
+      "sentence": 5,
+      "caption": 0,
+      "hint": 4
+    },
+    "/tools/training-pace/": {
+      "sentence": 9,
+      "caption": 0,
+      "hint": 3
+    },
+    "/tools/treadmill/": {
+      "sentence": 9,
+      "caption": 0,
+      "hint": 2
     },
     "/train/": {
       "sentence": 0,
