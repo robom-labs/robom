@@ -9,7 +9,7 @@ import { fitLabel, fitTitle, mainPace, paceText, programBlock, programsFor, quic
 import type { PaceSet } from "@/lib/plan-engine/paces";
 import { TrackArt } from "../TrackArt";
 
-export function EasyView({ level, min, mode, speed, planKind, paces, speedUnit, onAdd, onQuick, onProgram, onAll }: {
+export function EasyView({ level, min, mode, speed, planKind, paces, speedUnit, mile, onAdd, onQuick, onProgram, onAll }: {
   level: FitLevel;
   min: number;
   mode: FitMode;
@@ -17,6 +17,7 @@ export function EasyView({ level, min, mode, speed, planKind, paces, speedUnit, 
   planKind: FitKind | null;
   paces: PaceSet;
   speedUnit: boolean;
+  mile?: boolean;
   onAdd: (workout: BlockWorkout) => void;
   onQuick: () => void;
   onProgram: (block: Block) => void;
@@ -25,7 +26,7 @@ export function EasyView({ level, min, mode, speed, planKind, paces, speedUnit, 
   const [showPace, setShowPace] = useState(false);
   const { pick } = quickPick({ min, level, mode, speed, planKind, paces });
   const workout = pick.workout;
-  const pace = paceText(mainPace(workout, paces), speedUnit);
+  const pace = paceText(mainPace(workout, paces), speedUnit, mile);
   const breath = isFirstStep(level);
   const programs = programsFor(level, PROGRAMS, mode);
   return (

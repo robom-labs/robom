@@ -270,7 +270,7 @@ try {
       if (wide) {
         assert.match(await page.locator(".fp-side .fp-pv").innerText(), /\/km/);
         await page.locator(".fp-kmh").click();
-        assert.equal(await page.locator(".fp-kmh").getAttribute("aria-checked"), "true");
+        assert.equal(await page.locator(".fp-kmh").getAttribute("aria-pressed"), "true");
         assert.match(await page.locator(".fp-side .fp-pv").innerText(), /km\/h/, `${width}: km/h`);
         await page.locator(".fp-kmh").click();
       }

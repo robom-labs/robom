@@ -182,14 +182,18 @@ export function mainPace(workout: Pick<BlockWorkout, "mode" | "level" | "speed" 
 /** 초/km → km/h(소수 한 자리). */
 export const kmh = (secPerKm: number) => Math.round((3600 / secPerKm) * 10) / 10;
 const mmss = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.round(sec) % 60).padStart(2, "0")}`;
-/** 페이스 글: "5:10~5:20" + "/km", km/h 면 빠른 쪽이 큰 숫자라 작은 것부터. */
-export function paceText([fast, slow]: [number, number], speed: boolean): { value: string; unit: string } {
+const MILE_KM = 1.609344;
+/** 페이스 글: "5:10~5:20" + "/km", km/h 면 빠른 쪽이 큰 숫자라 작은 것부터. 마일 설정(mile)이면 "/mi" · "mph". */
+export function paceText([fast, slow]: [number, number], speed: boolean, mile = false): { value: string; unit: string } {
   if (speed) {
-    const a = kmh(slow);
-    const b = kmh(fast);
-    return { value: a === b ? a.toFixed(1) : `${a.toFixed(1)}~${b.toFixed(1)}`, unit: "km/h" };
+    const per = (sec: number) => (mile ? Math.round((3600 / sec / MILE_KM) * 10) / 10 : kmh(sec));
+    const a = per(slow);
+    const b = per(fast);
+    return { value: a === b ? a.toFixed(1) : `${a.toFixed(1)}~${b.toFixed(1)}`, unit: mile ? "mph" : "km/h" };
   }
-  return { value: fast === slow ? mmss(fast) : `${mmss(fast)}~${mmss(slow)}`, unit: "/km" };
+  const f = mile ? fast * MILE_KM : fast;
+  const s = mile ? slow * MILE_KM : slow;
+  return { value: fast === slow ? mmss(f) : `${mmss(f)}~${mmss(s)}`, unit: mile ? "/mi" : "/km" };
 }
 
 // ── 넣기(블록 줄 저장) ──

@@ -56,6 +56,7 @@ export function FitPicker() {
   const speed = view.speed;
   const ratio = view.ratio ?? defaultRatio(level, "walkrun");
   const speedUnit = prefs.pace === "speed";
+  const mile = prefs.unit === "mile";
   const easy = view.screen === "easy" || (view.screen == null && view.browse == null && mine != null && easyScreenDefault(mine));
 
   const [time, setTime] = useState<Time | null>(null);
@@ -138,6 +139,7 @@ export function FitPicker() {
       paces={paces}
       breath={isFirstStep(level)}
       speedUnit={speedUnit}
+      mile={mile}
       days={dayChoices(today)}
       addedOn={added?.key === detail.key ? added.date : null}
       onAdd={(date) => addBlock(detail.block, detail.key, date)}
@@ -181,7 +183,7 @@ export function FitPicker() {
             {WALKRUN_RATIOS.map((item) => <button key={item.id} type="button" className="ui-chip" aria-pressed={ratio === item.id} onClick={() => setView({ ratio: item.id })}>{item.label}</button>)}
           </div>
         )}
-        <button type="button" className="ui-chip fp-kmh" role="switch" aria-checked={speedUnit} onClick={() => saveDisplayPrefs({ ...prefs, pace: speedUnit ? "per" : "speed" })}>km/h 로 보기</button>
+        <button type="button" className="ui-chip fp-kmh" aria-pressed={speedUnit} onClick={() => saveDisplayPrefs({ ...prefs, pace: speedUnit ? "per" : "speed" })}>{mile ? "mph" : "km/h"} 로 보기</button>
         {mine != null && easyScreenDefault(mine) && !easy && <button type="button" className="ui-chip" onClick={() => setView({ screen: "easy" })}>쉬운 화면</button>}
       </div>
 
@@ -208,6 +210,7 @@ export function FitPicker() {
           planKind={planKind}
           paces={paces}
           speedUnit={speedUnit}
+          mile={mile}
           onAdd={(workout) => addBlock(blockOf(workout), cellKey(workout.mode, workout.kind, workout.min), today)}
           onQuick={() => setSheet("quick")}
           onProgram={(block) => { setSel({ at: "block", key: `program:${block.program?.id}`, block: { ...block, title: block.title } }); setSheet("detail"); }}
@@ -254,7 +257,7 @@ export function FitPicker() {
                     {TIME_CELLS.map((min) => (
                       <th key={min} scope="col" data-on={shownTime === min || undefined}>
                         <button type="button" className="fp-colbtn" aria-pressed={shownTime === min} onClick={() => { setTime(min); setSel(null); }}>
-                          <span className="num">{min}</span>분{min === 90 ? "+" : ""}{min === usual && <span className="fp-usual">평소</span>}
+                          <span className="num">{min}</span><span>분{min === 90 ? "+" : ""}</span>{min === usual && <span className="fp-usual">평소</span>}
                         </button>
                       </th>
                     ))}

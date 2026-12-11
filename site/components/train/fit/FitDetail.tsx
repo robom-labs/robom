@@ -19,6 +19,8 @@ export type FitDetailProps = {
   /** 첫걸음: 페이스 숫자 대신 숨. */
   breath: boolean;
   speedUnit: boolean;
+  /** 표시 설정이 마일이면 /mi · mph */
+  mile?: boolean;
   days: readonly string[];
   /** 넣은 뒤 그날(넣음 표시). */
   addedOn: string | null;
@@ -28,11 +30,11 @@ export type FitDetailProps = {
   hideTitle?: boolean;
 };
 
-export function FitDetail({ workout, title, star, paces, breath, speedUnit, days, addedOn, onAdd, headingId, hideTitle }: FitDetailProps) {
+export function FitDetail({ workout, title, star, paces, breath, speedUnit, mile, days, addedOn, onAdd, headingId, hideTitle }: FitDetailProps) {
   const [date, setDate] = useState(days[0]);
   const [showPace, setShowPace] = useState(false);
   const rows = stepRows(workout, paces);
-  const pace = paceText(mainPace(workout, paces), speedUnit);
+  const pace = paceText(mainPace(workout, paces), speedUnit, mile);
   const added = addedOn === date;
   return (
     <div className="fp-detail" data-mode={workout.mode}>

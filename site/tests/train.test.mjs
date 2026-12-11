@@ -71,7 +71,11 @@ test("훈련 쪽(⑱-1 판 Fit): 수준 칩 · 달리기|걷기 · 종류 × 시
   const off = count(visible, 'class="fp-cell" data-off="true"');
   assert.ok(off >= 5 && off < 42, `범위 밖 칸 ${off}`);
   assert.match(visible, /class="fp-cell" data-off="true"[^>]*aria-label="LSD 20분 · 60분부터"/, "범위 밖 칸 글");
-  assert.ok(count(visible, 'data-size="card"') >= 6 + 42 - off, "카드 크기 트랙 그림");
+  // 폰 카드도 같은 규칙: 고른 시간(평소 30분)이 범위 밖인 종류(LSD 60분부터 등)는 흐린 칸.
+  const phoneOff = count(visible, 'class="fp-card" data-off="true"');
+  assert.ok(phoneOff >= 1 && phoneOff < 6, `폰 범위 밖 카드 ${phoneOff}`);
+  assert.equal(count(visible, 'class="fp-ghost"'), off + phoneOff, "범위 밖 칸 · 카드는 흐린 칸");
+  assert.ok(count(visible, 'data-size="card"') >= 6 - phoneOff + 42 - off, "카드 크기 트랙 그림");
   assert.ok(!visible.includes('data-size="mini"') && !visible.includes('data-size="big"'), "트랙 그림은 4크기 이름만");
   // 오늘 플랜 ★ 은 LSD 줄(미리 보기 러너의 오늘 롱런).
   assert.match(visible, /class="fp-rowh"><span class="fp-star" aria-label="오늘 플랜">★<\/span>LSD</, "★ LSD");
