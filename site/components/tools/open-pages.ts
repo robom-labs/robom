@@ -4,6 +4,7 @@ import { toolHref } from "@/lib/tools-engine/registry";
 
 export const OPEN_TOOL_SLUGS: readonly string[] = [
   "pace", "predict", "splits", "heart-rate", "fuel", "heat", "cadence", "treadmill", "vdot", "calorie", "convert",
+  "walk-run", "easy-pace", "walk-tap", "week-days", "first-kit", "shoe-pick", "laps", "to-30min", "my-5k", "first-race", "daylight", "after-meal", "walk-vs-run", "steps-km", "warmup",
 ];
 
 /** ⑥-4 주소 → 이미 있는 쪽. */
