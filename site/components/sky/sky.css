@@ -102,10 +102,6 @@
 .sky-axis > span { position: absolute; top: 0; white-space: nowrap; }
 .sky-axis .nwl { top: -1px; padding: 0 7px; border-radius: 999px; background: var(--bk); color: var(--c-on-accent); font-weight: 900; line-height: 18px; }
 .sky[data-sky="rain"] .sky-axis .nwl, .sky[data-sky="night"] .sky-axis .nwl { color: var(--dark-1); }
-.sky-rleg { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; font-size: 12px; font-weight: 700; color: var(--pnsub); line-height: 1; }
-.sky-rleg b { font-weight: 900; color: var(--pntx); }
-.sky-rleg span { display: inline-flex; align-items: flex-end; gap: 4px; }
-.sky-rleg i { display: block; width: 6px; border-radius: 1.5px 1.5px 0 0; background: var(--rbar); }
 @media (max-width: 767px) {
   .sky-axis .minor { display: none; }
   .sky-band .srow i { height: 24px; border-radius: 4px; }

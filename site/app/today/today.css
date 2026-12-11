@@ -101,8 +101,10 @@
 .td-segs .lb span[data-tone="warm"]::before { background: #2fd38c; }
 .td-segs .lb span[data-tone="cool"]::before { background: #a98bff; }
 .td-segs .lb span[data-tone="gym"]::before { background: var(--blue); }
-.td-coach { display: flex; align-items: flex-start; gap: 12px; max-width: 460px; margin-top: 16px; padding: 14px 16px; border-radius: 18px; background: color-mix(in srgb, var(--card) 6%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--card) 10%, transparent); font-size: 15px; font-weight: 700; line-height: 1.5; }
-.td-coach small { display: block; color: #ffb39f; font-size: 12px; font-weight: 900; }
+.td-coach { max-width: 460px; margin-top: 16px; padding: 0 16px; border-radius: 18px; background: color-mix(in srgb, var(--card) 6%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--card) 10%, transparent); font-size: 15px; font-weight: 700; line-height: 1.5; }
+.td-coach summary { display: flex; align-items: center; gap: var(--sp-3); min-height: var(--tap); color: #ffb39f; font-weight: var(--fw-bold); cursor: pointer; list-style: none; }
+.td-coach summary::-webkit-details-marker { display: none; }
+.td-coach p { margin: 0; padding: 0 0 var(--sp-3); }
 .td-coach .av { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(160deg, #ff8566, var(--coral-strong)); font-size: 13px; font-weight: 900; }
 .td-moved { max-width: 460px; margin-top: var(--sp-3); color: color-mix(in srgb, var(--c-on-accent) 55%, var(--dark-sub)); font-size: var(--fs-sub); font-weight: var(--fw-bold); }
 .td-moved b { color: var(--c-on-accent); }
@@ -210,7 +212,6 @@
 .td-part { white-space: nowrap; }
 .td-wxrain { margin-top: 10px; padding: 9px 12px; border-radius: 12px; background: #fbf6f2; color: var(--sub); font-size: 14px; font-weight: 900; letter-spacing: -.02em; }
 .td-wxrain[data-wet] { background: #eaf1ff; color: #1f4fb8; }
-.td-wxleg { margin-top: 8px; color: var(--sub); font-size: 13px; font-weight: 700; }
 
 /* 배지 */
 .td-next ul { display: grid; gap: 14px; }

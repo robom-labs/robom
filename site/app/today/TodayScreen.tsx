@@ -9,7 +9,7 @@ import { IconChevronLeft, IconChevronRight } from "@/components/icons";
 import { UtilIcon } from "@/components/nav-icons";
 import { WebMap } from "@/components/WebMap";
 import { openOverlay } from "@/components/shell/overlay-bus";
-import { bandLabel, RainLegend, ScoreBand, ScoreGauge, SkyScene, rainLevel, rainStep } from "@/components/sky/Sky";
+import { bandLabel, ScoreBand, ScoreGauge, SkyScene, rainLevel, rainStep } from "@/components/sky/Sky";
 import { A, Chip, PremiumChip, buttonClass, toast } from "@/components/ui";
 import { Button } from "@/components/ui/ds";
 import { ReadinessLine } from "@/components/insights/Today";
@@ -200,7 +200,6 @@ export function TodayScreen() {
               <div className="td-bh"><b>{tomorrow ? "내일 달리기 좋은 시간" : "오늘 달리기 좋은 시간"}</b></div>
               <ScoreBand narrow={phone} day={tomorrow ? view.days[1] : view.days[0]} now={tomorrow ? null : nowFrac} best={best} label={bandLabel(best, `${rain.head}. 시간마다 비 확률과 양`)} />
               <div className="td-pfoot">
-                <RainLegend />
                 <div className="td-rk3">
                   {top.ranks.map((run, index) => (
                     <button key={run.a} type="button" aria-pressed={pick === run.a} onClick={() => setPick(pick === run.a ? null : run.a)} aria-label={`${index + 1}등 ${tomorrow ? "내일 " : ""}${rangeLabel(run.a, run.b)} 평균 ${run.avg}점, 옷차림과 날씨를 이 시간으로`}>
@@ -264,7 +263,8 @@ function Workout({ session, indoor, original, extra, best, example }: { session:
         </div>
       )}
       {!indoor && <ReadinessLine session={session} />}
-      <p className="td-coach"><span className="av" aria-hidden="true">봄</span><span><small>코치의 한마디 · 봄</small>{indoor && indoor !== "비" ? "오늘은 바깥 공기·날씨가 달리기에 안 좋아요. 경사 1%로 맞추면 길에서 달리는 느낌과 비슷해요." : session.coach}</span></p>
+      {/* 코치 말은 눌렀을 때만(v2 ④-1 · 1-1 C). */}
+      <details className="td-coach"><summary><span className="av" aria-hidden="true">봄</span>코치의 한마디</summary><p>{indoor && indoor !== "비" ? "오늘은 바깥 공기·날씨가 달리기에 안 좋아요. 경사 1%로 맞추면 길에서 달리는 느낌과 비슷해요." : session.coach}</p></details>
       {indoor && <p className="td-moved"><span>원래 훈련 <b>{original.title}</b>은 {indoor === "비" ? "비가 그친 날로" : "날씨 좋은 날로"}</span></p>}
       <p className="td-tail"><b>헬스·식단</b>{extra.length ? `${extra.map((item) => item.title).join(" · ")} · ` : ""}{session.tail}</p>
       <Button variant="primary" size="lg" block className="td-start" href={workoutHref(session)} iconEnd={<IconChevronRight size={18} />}>{rest ? "다른 훈련 둘러보기" : "이 훈련 하는 법"}</Button>
@@ -383,7 +383,7 @@ function Outfit({ view, best, tomorrow, pick, todayIso, note }: { view: { now: S
                   {sits.map((item) => (
                     <li key={item.id} data-kind={item.id}>
                       <b>{SIT_NAME[item.id]}</b>
-                      <span>{[item.wear.slice(0, 2).map((wear) => splitNote(wear)[0]).join(" · "), item.tips[0]].filter(Boolean).join(". ")}</span>
+                      <span>{item.wear.slice(0, 2).map((wear) => splitNote(wear)[0]).join(" · ")}</span>
                     </li>
                   ))}
                 </ul>
@@ -401,6 +401,8 @@ function Outfit({ view, best, tomorrow, pick, todayIso, note }: { view: { now: S
 function Carry({ todayIso, items }: { todayIso: string; items: string[] }) {
   const carry = useCarry(todayIso);
   const [text, setText] = useState("");
+  // 괄호 덧말은 ⓘ 를 눌렀을 때만(1-1 C).
+  const [open, setOpen] = useState<string | null>(null);
   const auto = [...new Set(items.map((item) => splitNote(item)[0]))].slice(0, 8);
   const notes = new Map(items.map((item) => splitNote(item)));
   const list = [...auto.map((name) => ({ name, mine: false })), ...carry.mine.filter((name) => !auto.includes(name)).map((name) => ({ name, mine: true }))];
@@ -418,8 +420,9 @@ function Carry({ todayIso, items }: { todayIso: string; items: string[] }) {
           <li key={item.name} data-mine={item.mine || undefined}>
             <label>
               <input type="checkbox" checked={carry.done.includes(item.name)} onChange={() => carry.toggle(item.name)} />
-              <span><b>{item.name}</b>{item.mine ? <small>내가 적음</small> : notes.get(item.name) ? <small>{notes.get(item.name)}</small> : null}</span>
+              <span><b>{item.name}</b>{item.mine ? <small>내가 적음</small> : open === item.name && notes.get(item.name) ? <small>{notes.get(item.name)}</small> : null}</span>
             </label>
+            {!item.mine && notes.get(item.name) && <button type="button" className="td-carry-x td-carry-i" aria-expanded={open === item.name} aria-label={`${item.name} 더 보기`} onClick={() => setOpen(open === item.name ? null : item.name)}>ⓘ</button>}
             {item.mine && <button type="button" className="td-carry-x" aria-label={`${item.name} 지우기`} onClick={() => carry.remove(item.name)}>×</button>}
           </li>
         ))}
@@ -483,7 +486,6 @@ function WeatherDetail({ days, nowHour, focus, startDay, tomorrowFocus, todayIso
           </div>
           <p className="td-hx" aria-hidden="true"><span>자정</span><span>오전 6시</span><span>정오</span><span>오후 6시</span><span>자정</span></p>
           <p className="td-wxrain" data-wet={wet || undefined}><Parts text={`${names[dayIndex]} ${dayRain}`} /></p>
-          <p className="td-wxleg">위 막대 = 러닝 점수 · 아래 파란 막대 = 비 양. 막대를 누르면 그 시간을 자세히 봐요.</p>
         </>
       ) : note ? <p className="td-skel">{note}</p> : <div className="td-skel td-wx-wait" role="status" aria-busy="true"><span className="sr-only">시간별 날씨 불러오는 중</span></div>}
     </section>
