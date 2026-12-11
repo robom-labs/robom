@@ -485,3 +485,5 @@
   .pn-goal-input { width: 130px; font-size: 26px; }
   .pn-swap-acts, .pn-acts { grid-template-columns: minmax(0, 1fr); }
 }
+/* 내 답이 없을 때: 추천 대신 한 줄 + 목표 고르기 */
+.plan-gask { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2) var(--sp-3); margin: 0 0 var(--sp-4); padding: var(--sp-3) var(--sp-4); border-radius: var(--rad-md); background: var(--c-sunken); color: var(--c-text-2); font-weight: var(--fw-bold); }

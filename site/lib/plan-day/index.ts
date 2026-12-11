@@ -5,3 +5,4 @@ export * from "./drawer";
 export * from "./edit";
 export * from "./adapter";
 export * from "./prefs";
+export * from "./gallery";

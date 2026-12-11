@@ -183,6 +183,10 @@ try {
       const minFont = await page.evaluate(() => Math.min(...[...document.querySelectorAll(".pd *")].filter((el) => el.childNodes.length && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && el.getBoundingClientRect().width > 0).map((el) => parseFloat(getComputedStyle(el).fontSize))));
       assert.ok(minFont >= 13, `${width}: 폰 글자 13px 이상(${minFont})`);
     }
+    // 플랜 고르기: 내 답이 없으면 추천 딱지 없이 수준 순서 + [목표 고르기]
+    assert.equal(await page.locator('.plan-gask a[href="/plan/new/"]').count(), 1, `${width}: 목표 고르기`);
+    assert.equal(await page.locator('.plan-gfilters button:has-text("추천")').count(), 0, `${width}: 답이 없으면 추천 없음`);
+    assert.equal(await page.locator('.plan-g-tags .ui-chip:has-text("내 등급")').count(), 0, `${width}: 내 등급 딱지 0`);
     await fit(page, `/plan ${width}`);
     if (width === 1440 || width === 1920 || width === 390 || width === 820) await axe(page, `/plan ${width}`);
     assert.deepEqual(errors, [], `${width}: 콘솔 오류`);
@@ -288,6 +292,8 @@ try {
     await page.locator(".pd-grid").waitFor();
     await page.waitForFunction(() => /10K/.test(document.querySelector(".pd-head-meta")?.textContent ?? ""));
     const stored = await page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? "null"), PLAN_KEY);
+    await page.locator('.plan-gfilters button:has-text("추천")').waitFor();
+    assert.equal(await page.locator(".plan-gask").count(), 0, `${width}: 내 답이 있으면 추천`);
     assert.equal(stored?.v, 2, `${width}: 기기 플랜 저장`);
     const programBlocks = await page.evaluate((key) => (JSON.parse(localStorage.getItem(key) ?? "{}").lines ?? []).flatMap((line) => line.blocks).filter((block) => block.program).length, DAYS_KEY);
     const thisWeek = stored.plan.weeks.find((week) => week.sunday === sunday)?.sessions.length ?? 0;

@@ -212,3 +212,27 @@ test("수준 이름 한 벌: 플랜 시작하기 = 플랜 엔진 이름(입문 �
   assert.ok(made.ok, "시작 값으로 기기 플랜이 만들어짐");
   assert.equal(made.stored.plan.weeks.length, 10);
 });
+
+test("플랜 고르기 추천: 내 답이 없으면 추천 딱지 0 · 있으면 그 답(거리 · 목표 · 수준 · 주 횟수) 기준", async () => {
+  const { GALLERY } = await import("../data/plan.ts");
+  assert.equal(P.myAnswers(null, {}), null);
+  assert.deepEqual(P.recommendMine(GALLERY, null), [], "답이 없으면 추천 0");
+  const sorted = P.byLevel(GALLERY);
+  assert.ok(sorted.every((plan, at) => at === 0 || sorted[at - 1].min <= plan.min), "수준 순서");
+  // 기기 플랜: 하프 기록 목표 · 중급(2) · 주 4회
+  const answers = P.myAnswers({ km: 21.0975, goal: "record", goalSec: 7140, level: 2, mode: "period", weeks: 12, weekdays: [1, 3, 5, 6], today: "2026-12-08" }, {});
+  assert.deepEqual(answers, { goals: ["record"], level: 2, weekdays: [1, 3, 5, 6], group: "하프" });
+  const rec = P.recommendMine(GALLERY, answers);
+  assert.ok(rec.length > 0);
+  assert.equal(rec[0].plan.group, "하프", "같은 거리 먼저");
+  assert.equal(rec[0].goal, "record");
+  assert.ok(rec.every((item) => item.plan.min <= 2 && item.plan.max >= 2 || item.goal === null && item.plan.min <= 2), "내 수준에 맞음");
+  // 대회 날짜 맞추기 · 완주 · 입문 → 대회 + 완주 딱지
+  const race = P.recommendMine(GALLERY, P.myAnswers({ km: 10, goal: "finish", goalSec: null, level: 0, mode: "race", raceDate: "2027-03-01", weekdays: [1, 3, 5], today: "2026-12-08" }, null));
+  assert.ok(race.some((item) => item.goal === "finish" && /완주/.test(item.plan.name)));
+  assert.ok(race.every((item) => item.plan.min <= 0 || item.goal === "finish" || item.goal === "race"));
+  // 내 값 기록만(플랜 없음): 목표 딱지 없이 수준만
+  const me = P.myAnswers(null, { race: { km: 10, sec: 50 * 60 } });
+  assert.equal(me.goals.length, 0);
+  assert.ok(P.recommendMine(GALLERY, me).every((item) => item.goal === null));
+});
