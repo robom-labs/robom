@@ -328,9 +328,9 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
               })}
               <Row title="날씨 동네" sub="러닝 점수·대회 순서·장소"><span className="st-val">{region.label}</span><OverlayButton overlay="region" className="ui-btn ui-btn--secondary ui-btn--sm">바꾸기</OverlayButton></Row>
               {WEB_LOCATE_ENABLED && loc.status !== "unsupported" && (
-                // 0-B 위치 한 창구: 누를 때만 묻고, 좌표는 보내거나 저장하지 않고 찾은 동네 이름만 이 브라우저에. 막혔으면 "허락하는 법".
+                // 0-B 위치 한 창구: 누를 때만 묻고, 좌표는 이 기기에서만 · 서버엔 시·군·구만. 막혔으면 "허락하는 법".
                 <li className="st-row st-row--col st-loc">
-                  <div className="st-row-t"><b>현재 위치로 동네 찾기</b><small>좌표는 보내거나 저장하지 않고, 찾은 동네 이름만 이 브라우저에</small></div>
+                  <div className="st-row-t"><b>현재 위치로 동네 찾기</b><small>좌표는 이 기기에서만 · 서버엔 시·군·구만</small></div>
                   <LocateChip variant="full" />
                 </li>
               )}
