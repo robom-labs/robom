@@ -595,6 +595,41 @@ test("12/12 보이는 분 = 잰 분: 틀 전부(프로그램 포함) × 수준 9
   assert.ok(count > 1000, `본 수 ${count}`);
 });
 
+// ⑱-1 탑 결정: 블록은 가장 짧아도 3분. 60날 이어 뽑기 — 41날째(2027-01-22) 걷기 전 3분이 수준 4 ~ 8에서 170초였던 날을 잡아요.
+test("⑱-1 블록은 가장 짧아도 3분: 틀 전부(프로그램 포함) × 수준 9 × 조합 4 × 60날 이어 뽑기 → 잰 시간 3분 이상 · 보이는 분 3 이상", () => {
+  const R = KIT_ROUTINES_ALL;
+  let count = 0;
+  const chain = (where, build) => {
+    let recent = [];
+    for (let n = 0; n < 60; n += 1) {
+      const out = build({ date: day(n), recent });
+      assert.ok(out.items.length, `${where} ${day(n)}: 빈 목록`);
+      assert.ok(out.seconds >= 180 && out.minutes >= 3, `${where} ${day(n)}: ${out.seconds}초 · ${out.minutes}분`);
+      recent = [KIT.picksOf(out.items), ...recent].slice(0, 2);
+      count += 1;
+    }
+  };
+  for (const template of R.easy)
+    for (const level of LEVELS) {
+      const build = template.kind === "warmup" ? KIT.buildWarmup : KIT.buildCooldown;
+      chain(`${template.id} ${level}`, (input) => build({ moves, routines: R, template: template.id, minutes: template.minutes, level, ...input }));
+    }
+  for (const template of R.strength)
+    for (const setup of K.KIT_SETUPS) {
+      if (template.band && !setup.band) continue;
+      for (const level of LEVELS)
+        chain(`${template.id} ${K.setupKey(setup)} ${level}`, (input) => KIT.buildStrength({ moves, routines: R, template: template.id, focus: template.focus, minutes: template.minutes, setup, level, ...input }));
+    }
+  // 3분보다 짧게 달라고 해도 블록은 3분(걷기 · 달리기 · 근력 앞 준비 · 마무리 1 ~ 2분).
+  for (const next of ["walk", "run", "strength"])
+    for (const minutes of [1, 2])
+      for (const level of LEVELS) {
+        chain(`준비 ${next} ${minutes}분 ${level}`, (input) => KIT.buildWarmup({ moves, routines: R, minutes, level, next, ...input }));
+        chain(`마무리 ${next} ${minutes}분 ${level}`, (input) => KIT.buildCooldown({ moves, routines: R, minutes, level, next, ...input }));
+      }
+  assert.ok(count > 50000, `본 수 ${count}`);
+});
+
 test("12/12 분 맞추기 순서(첫걸음 ~ 입문): 같은 칸 다음 후보 → 쉬기 60초까지 → 세트(첫걸음 1 · 입문 2) · 위 선은 안 넘김", () => {
   const byMove = new Map(moves.map((move) => [move.id, move]));
   // 값을 크게 잡아 3분 아래 선(lowLine)보다 길게.

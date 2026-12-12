@@ -1,6 +1,6 @@
 // 근력 짜기(§64-3 나): buildStrength(분, 자리 · 도구, 초점, 수준, 최근 기록).
 // 오늘 조합 안 동작만 · 칸(부위 · 꼴) · 최근 2번 빼기 · 꼴 번갈아 · 밴드 1/3 이상 · 수준 문 · 목표 분 ±20%.
-import { fitItems, growLow, itemOf, lowLine, lowMaxSets, LOW_MAX_REST, shownMinutes, totalSeconds, type ExtraItem } from "./dose";
+import { fitItems, growLow, growToFloor, itemOf, lowLine, lowMaxSets, LOW_MAX_REST, shownMinutes, totalSeconds, type ExtraItem } from "./dose";
 import { byId as sortById, indexMoves, setsFor, strengthOk } from "./filter";
 import { drawOne, freshStep, picksOf, placesOf, prefer, previousAt, type SlotPlace } from "./pick";
 import { kitSeed, seededRandom } from "./rng";
@@ -165,7 +165,8 @@ function drawStrength(input: StrengthInput, table: StrengthTemplate, byId: Map<s
       taken.add(next.id);
     }
   });
-  return growLow(fitted, target, byId, { ...limits, extras });
+  // 블록은 가장 짧아도 3분(⑱-1): 그래도 3분 아래면 같은 순서(다음 후보 → 쉬기 60초까지)로 3분까지.
+  return growToFloor(growLow(fitted, target, byId, { ...limits, extras }), target, byId, { ...limits, extras });
 }
 
 /** 근력 한 줄: 칸에 세트 · 쉬기가 있으면 그 값, 없으면 수준 규칙(setsFor) · 동작 기준. */
