@@ -38,14 +38,16 @@ export function BoardList() {
 function BoardListOn() {
   const { db } = useBoardSwitch();
   const me = useBoardMe();
-  const [view, setView] = useState<View>({ tab: "latest", cat: "전체", query: "" });
-  const [rows, setRows] = useState<BoardRow[] | null>(null);
-  const [cursor, setCursor] = useState<BoardCursor | null>(null);
-  const [more, setMore] = useState(false);
+  // 보던 자리(글을 보고 뒤로 왔을 때)는 처음 값으로 한 번만 읽는다(effect 안에서 상태를 다시 쓰지 않게).
+  const [back] = useState(readBack);
+  const [view, setView] = useState<View>(() => (back ? { tab: back.tab, cat: back.cat, query: back.query } : { tab: "latest", cat: "전체", query: "" }));
+  const [rows, setRows] = useState<BoardRow[] | null>(back?.rows ?? null);
+  const [cursor, setCursor] = useState<BoardCursor | null>(back?.cursor ?? null);
+  const [more, setMore] = useState(back?.more ?? false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [bestShown, setBestShown] = useState(false);
-  const [draft, setDraft] = useState("");
+  const [bestShown, setBestShown] = useState(back?.bestShown ?? false);
+  const [draft, setDraft] = useState(back?.query ?? "");
   const [now, setNow] = useState(() => Date.now());
   const restored = useRef(false);
 
@@ -68,18 +70,15 @@ function BoardListOn() {
   useEffect(() => {
     if (!db || restored.current) return;
     restored.current = true;
-    const back = readBack();
     if (back) {
-      setView({ tab: back.tab, cat: back.cat, query: back.query });
-      setDraft(back.query);
-      setRows(back.rows); setCursor(back.cursor); setMore(back.more); setBestShown(back.bestShown);
       requestAnimationFrame(() => window.scrollTo(0, back.y));
       sessionStorage.removeItem(BACK_KEY);
       return;
     }
-    void load(db, { tab: "latest", cat: "전체", query: "" }, null);
+    // 불러오기는 effect 가 끝난 뒤에 시작(상태는 비동기로만 바뀜).
+    void Promise.resolve().then(() => load(db, { tab: "latest", cat: "전체", query: "" }, null));
     void listBoard(db, { tab: "best", limit: 1 }).then((result) => setBestShown(result.ok && result.data.length > 0));
-  }, [db, load]);
+  }, [db, load, back]);
 
   const change = (next: Partial<View>) => {
     if (!db) return;

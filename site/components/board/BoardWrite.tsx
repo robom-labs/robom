@@ -48,8 +48,11 @@ function WriteOn() {
       return;
     }
     const draft = readDraft(localStorage.getItem(BOARD_DRAFT_KEY));
-    if (draft) { setCat(draft.cat); setTitle(draft.title); setBody(draft.body); setSavedAt(draft.at); }
-    setReady(true);
+    // 쓰던 글 채우기는 effect 가 끝난 뒤에(상태는 비동기로만 바뀜).
+    void Promise.resolve().then(() => {
+      if (draft) { setCat(draft.cat); setTitle(draft.title); setBody(draft.body); setSavedAt(draft.at); }
+      setReady(true);
+    });
   }, [db, editId, me.status]);
 
   // 쓰던 글 저장(새 글만, 0.6초 쉬면).
