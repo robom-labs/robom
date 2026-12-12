@@ -3,7 +3,7 @@
 // 그리기(SVG · 그림 파일)는 시안 오케이(20-C3) 뒤에 따로.
 export * from "./types";
 export { dayText, kmCardText, kmTitleText, minutesText, paceText, parseDay, timeText, weekdayKo } from "./format";
-export { autoTitle, cleanText, clipTitle, KIND_LABEL, TITLE_MAX, type TitleInput, type TitleItem } from "./title";
+export { autoTitle, cleanText, clipTitle, KIND_LABEL, raceTitleText, TITLE_MAX, type TitleInput, type TitleItem } from "./title";
 export { extraTrim, fnv1a, maskRoute, DEFAULT_TRIM, ROUTE_MAX_POINTS, ROUTE_MIN_LEFT, ROUTE_MIN_M, SIMPLIFY_M, type DevicePoint, type MaskOptions, type MaskReason, type MaskResult } from "./route";
 export { CARD_MAX_BYTES, checkCard, DATE_MIN, forbiddenKey, koreaDay, LABEL_MAX, utf8Bytes, type CheckOptions, type CheckResult } from "./check";
 export { CARD_SIZES, layoutCard, ROUTE_FILL, routeToCard, sideInk, type CardFace, type CardLayout, type CardSize, type LayoutInput, type Rect } from "./layout";
