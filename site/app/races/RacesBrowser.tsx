@@ -121,7 +121,9 @@ function Row({ race, group, today, kmText, onPick }: { race: Item; group: GroupK
 }
 
 /** 묶음 하나: 머리(이름 + 개수 + [더 보기 N]) + 줄. 접힌 묶음(⑥⑦⑧)은 머리가 펼치기 단추. 0개 묶음은 그리지 않는다. */
-function Group({ def, races, more, onMore, row }: { def: GroupDef; races: Item[]; more: boolean; onMore: () => void; row: (race: Item) => ReactNode }) {
+type RowCtx = { today: string; kmText: (race: Item) => string | null; onPick: (race: Item) => void };
+
+function Group({ def, races, more, onMore, ctx }: { def: GroupDef; races: Item[]; more: boolean; onMore: () => void; ctx: RowCtx }) {
   const folded = def.first === 0;
   const first = folded ? FOLD_FIRST : def.first === "all" ? races.length : def.first;
   const [open, setOpen] = useState(false);
@@ -139,7 +141,7 @@ function Group({ def, races, more, onMore, row }: { def: GroupDef; races: Item[]
           {hidden > 0 && <button type="button" className="rc-more" aria-expanded={more} aria-controls={`${id}-l`} onClick={onMore}>{more ? "접기" : <>더 보기 <b className="num">{hidden}</b></>}<IconChevronRight size={15} /></button>}
         </div>
       )}
-      {shown.length > 0 && <ul id={`${id}-l`} className="rc-rows">{shown.map(row)}</ul>}
+      {shown.length > 0 && <ul id={`${id}-l`} className="rc-rows">{shown.map((race) => <Row key={race.id} race={race} group={def.key} {...ctx} />)}</ul>}
       {folded && open && hidden > 0 && <button type="button" className="rc-more rc-more-foot" aria-expanded={more} aria-controls={`${id}-l`} onClick={onMore}>{more ? "접기" : <>더 보기 <b className="num">{hidden}</b></>}<IconChevronRight size={15} /></button>}
     </section>
   );
@@ -290,9 +292,9 @@ export function RacesBrowser({ rows }: { rows: BrowserRow[] }) {
   };
 
   const kmText = (race: Item) => (race.km == null ? null : race.km < 5 ? "내 동네" : units.kmText(race.km));
-  const row = (group: GroupKey) => (race: Item) => <Row key={race.id} race={race} group={group} today={today} kmText={kmText} onPick={pick} />;
+  const ctx: RowCtx = { today, kmText, onPick: pick };
   const groupView = (def: GroupDef) => (grouped[def.key].length > 0
-    ? <Group key={def.key} def={def} races={grouped[def.key]} more={Boolean(more[def.key])} onMore={() => setMore((now) => ({ ...now, [def.key]: !now[def.key] }))} row={row(def.key)} />
+    ? <Group key={def.key} def={def} races={grouped[def.key]} more={Boolean(more[def.key])} onMore={() => setMore((now) => ({ ...now, [def.key]: !now[def.key] }))} ctx={ctx} />
     : null);
   const side = RACE_GROUPS.filter((def) => SIDE_GROUPS.includes(def.key));
   const rest = RACE_GROUPS.filter((def) => !SIDE_GROUPS.includes(def.key) && def.first !== 0);
@@ -377,7 +379,7 @@ export function RacesBrowser({ rows }: { rows: BrowserRow[] }) {
                   <h2 id="rc-day-title">{Number(day.slice(5, 7))}월 {Number(day.slice(8, 10))}일 대회 <b className="num">{dayRaces.length}</b></h2>
                   <button type="button" className="rc-day-x" onClick={() => setDay(null)} aria-label={`${dayLabel(day)} 고른 것 풀기`}><IconClose size={18} /></button>
                 </div>
-                <ul className="rc-rows">{dayRaces.map((race) => <Row key={race.id} race={race} group={groupOf(race, today)} today={today} kmText={kmText} onPick={pick} />)}</ul>
+                <ul className="rc-rows">{dayRaces.map((race) => <Row key={race.id} race={race} group={groupOf(race, today)} {...ctx} />)}</ul>
               </Card>
             )}
           </div>
