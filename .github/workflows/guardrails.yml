@@ -202,6 +202,10 @@ jobs:
       - name: 글 규칙(check-copy)
         if: matrix.part == 'core' && matrix.browser == 'chromium'
         run: node scripts/check-copy.mjs
+      # 첫 화면("/") JS 크기: 폰 폭에서 내려받는 같은 출처 JS 의 gzip 합이 바닥선(700KB, 처음 잰 값이 넘으면 그 값)을 넘지 않는지. 바닥선은 내려가기만.
+      - name: 첫 화면 JS 크기(check-first-js)
+        if: matrix.part == 'core' && matrix.browser == 'chromium'
+        run: node scripts/check-first-js.mjs
       - name: 화면 시험 ${{ matrix.scripts }}
         if: matrix.part == 'pages'
         env:
