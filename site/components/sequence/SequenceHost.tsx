@@ -11,7 +11,13 @@ import { moveOf } from "./moves";
 import { BLOCK_SHORT, resumeModel } from "./screen";
 import { SeqRunner } from "./SeqRunner";
 import { unlock } from "./sound";
-import { BLOCK_COLOR } from "@/lib/blocks/types";
+import { BLOCK_COLOR, type BlockLine } from "@/lib/blocks/types";
+import { KitPreview } from "@/components/kit/KitPreview";
+import { kitLevelOf, startLine, type KitBuilt } from "@/lib/blocks/kit";
+import { KIT_DATA } from "@/lib/blocks/kit-data";
+import { readRecent, rememberRecent, todaySetup, toggleKitChip } from "@/lib/blocks/kit-store";
+import { picksOf } from "@/lib/kit";
+import type { KitRunCtx } from "./KitActions";
 import "./sequence.css";
 
 const APP_UA = /\bRobomApp\/\d/;
@@ -34,10 +40,56 @@ function takeRunParam() {
   return id;
 }
 
+type KitReady = { line: BlockLine; built: (KitBuilt & { title: string })[]; setup: ReturnType<typeof todaySetup> };
+
+/**
+ * 시작하는 기기에서 틀 블록의 동작 목록을 만들어 진행 상태를 만들어요(§64-3 다): 이 기기의 자리 · 도구 · 오늘 날짜 · 최근 목록.
+ * 만든 목록은 진행 상태(기기 저장)에만 — 블록 줄(robom:days:v1) · 서버에는 틀 id 만 남아요. 만든 목록은 최근 목록으로 남겨요(돌려 뽑기).
+ */
+function prepare(line: BlockLine, today: string): { seq: SeqState; ready: KitReady; kit: KitRunCtx } {
+  const setup = todaySetup(today);
+  const level = kitLevelOf(line);
+  const made = startLine(line, { data: KIT_DATA, setup, date: today, level, recent: (kind, salt) => readRecent(kind, today, salt) });
+  for (const block of made.built) if (block.kind !== "fixed") rememberRecent(block.kind, today, block.blockId, picksOf(block.items));
+  const titles = new Map(line.blocks.map((block) => [block.id, block.title]));
+  return {
+    seq: newSequence(made.line, { day: today, now: Date.now(), moveOf }),
+    ready: { line, built: made.built.map((block) => ({ ...block, title: titles.get(block.blockId) ?? "" })), setup },
+    kit: { setup, level },
+  };
+}
+
+/** 이어 하기 · 저장된 진행: 그 줄의 수준 · 오늘 자리 · 도구(줄을 못 찾으면 입문). */
+function kitFor(lineId: string, today: string): KitRunCtx {
+  const line = readDays().lines.find((item) => item.id === lineId);
+  return { setup: todaySetup(today), level: line ? kitLevelOf(line) : 3 };
+}
+
 export function SequenceHost() {
   const raw = useSyncExternalStore(subscribeSeq, readRaw, () => null);
   const saved = useMemo(() => parseSeq(raw), [raw]);
   const [running, setRunning] = useState<SeqState | null>(null);
+  const [ready, setReady] = useState<KitReady | null>(null);
+  const [kit, setKit] = useState<KitRunCtx | null>(null);
+  /** 새 진행 상태 + 미리보기 + 바꾸기 값(시작 전 칩을 누르면 다시 만듦). */
+  const begin = useCallback((line: BlockLine) => {
+    const made = prepare(line, todayInKorea());
+    setReady(made.ready);
+    setKit(made.kit);
+    setRunning(made.seq);
+  }, []);
+  /** 이어 하기 · 저장된 진행: 목록은 그대로 · 바꾸기 값만. */
+  const keep = useCallback((state: SeqState) => {
+    setReady(null);
+    setKit(kitFor(state.lineId, todayInKorea()));
+    setRunning(state);
+  }, []);
+  /** 시작 전 칩: 오늘만 바꾸고 그 기기 목록을 다시 만들어요(근력 블록만 바뀜). */
+  const toggle = useCallback((which: "floor" | "band") => {
+    if (!ready) return;
+    toggleKitChip(which, todayInKorea());
+    begin(ready.line);
+  }, [ready, begin]);
 
   // 주소 ?run= 으로 열기(effect 안에서 바로 setState 하지 않게 한 틈 뒤에).
   useEffect(() => {
@@ -55,16 +107,16 @@ export function SequenceHost() {
       }
       const kept = parseSeq(readRaw());
       if (kept && kept.lineId === id) {
-        setRunning(kept);
+        keep(kept);
         return;
       }
       if (!line || !line.blocks.some((block) => !block.suggested)) {
         toast("이 운동 줄을 이 기기에서 찾지 못했어요");
         return;
       }
-      setRunning(newSequence(line, { day: todayInKorea(), now: Date.now(), moveOf }));
+      begin(line);
     }
-  }, []);
+  }, [begin, keep]);
 
   const close = useCallback(() => setRunning(null), []);
 
@@ -75,12 +127,20 @@ export function SequenceHost() {
           state={saved}
           onResume={() => {
             unlock();
-            setRunning(continueToday(saved, todayInKorea(), Date.now()).state);
+            keep(continueToday(saved, todayInKorea(), Date.now()).state);
           }}
-          onStop={() => setRunning(stopHere(saved, Date.now()).state)}
+          onStop={() => keep(stopHere(saved, Date.now()).state)}
         />
       )}
-      {running && <SeqRunner key={running.id} initial={running} onClose={close} />}
+      {running && (
+        <SeqRunner
+          key={running.id}
+          initial={running}
+          onClose={close}
+          kit={kit}
+          preview={ready && running.status === "ready" ? <KitPreview built={ready.built} setup={ready.setup} chips={ready.built.some((block) => block.kind === "strength")} onToggle={toggle} dark /> : null}
+        />
+      )}
     </>
   );
 }

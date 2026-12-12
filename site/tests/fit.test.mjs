@@ -272,17 +272,19 @@ test("fitLine: 걷뛰 비율 · 걷기 빠르기를 지켜서 다시 만듦", ()
   assert.equal(fitted.blocks[1].workout.speed, "fast");
 });
 
-test("suggestAround: 조깅 → 5분 가볍게 · 인터벌/템포 → 동적 12분 · 걷기 → 3분", () => {
+test("suggestAround: 조깅 → 5분 가볍게 · 인터벌/템포 → 동적 12분 · 걷기 → 3분(블록에는 lib/kit 틀 id 만)", () => {
   const easy = F.suggestAround(runBlock("a", "easy", 30));
-  assert.equal(easy.before.routineId, "warmup-5");
+  assert.equal(easy.before.routineId, "warmup-easy-5");
+  assert.equal(easy.after.routineId, "cooldown-stretch-5");
   assert.equal(easy.before.min, 5);
   assert.ok(easy.before.suggested && easy.after.suggested);
   assert.equal(easy.before.kind, "warmup");
   assert.equal(easy.after.kind, "cooldown");
   for (const kind of ["interval", "tempo"]) {
     const hard = F.suggestAround(runBlock("b", kind, 40));
-    assert.equal(hard.before.routineId, "warmup-12");
+    assert.equal(hard.before.routineId, "warmup-interval-12");
     assert.equal(hard.before.min, 12);
+    assert.equal(hard.after.routineId, "cooldown-full-10");
   }
   const walk = F.suggestAround({ id: "c", kind: "walk", title: "걷기", min: 30, workout: F.fitToTime({ mode: "walk", kind: "easy", min: 30 }) });
   assert.equal(walk.before.min, 3);
@@ -291,7 +293,11 @@ test("suggestAround: 조깅 → 5분 가볍게 · 인터벌/템포 → 동적 12
   // 입문 · 초급은 기본으로 들어가 있음(suggested 아님).
   assert.equal(F.suggestAround(runBlock("e", "easy", 30), { auto: true }).before.suggested, false);
   assert.ok(F.autoInsertDefault(4) && !F.autoInsertDefault(5));
-  for (const id of F.SUGGEST_ROUTINE_IDS) assert.ok(F.ROUTINE_SLOTS[id]);
+  // 블록에는 틀 id 만: 동작 줄 · 자리 · 도구 칸이 없어요(§64-3 다 · 64-8).
+  for (const block of [easy.before, easy.after, walk.before, walk.after]) {
+    assert.deepEqual(Object.keys(block).sort(), ["id", "kind", "min", "routineId", "suggested", "title"]);
+    assert.ok(!/\d+분/.test(block.title), `제목에 목표 분 없음: ${block.title}`);
+  }
 });
 
 test("withSuggestions: 앞뒤에 이미 준비 · 마무리가 있으면 넣지 않음", () => {
@@ -330,7 +336,7 @@ test("오늘 N분: 짧은 시간이면 LSD 빠짐 · 시간이 남으면 근력 
   const long = F.quickPick({ min: 60, level: 5, feel: "hard" });
   assert.equal(long.pick.kind, "recovery");
   assert.equal(long.pick.min, 40);
-  assert.deepEqual(long.addStrength, { min: 10, routineId: "strength-10" });
+  assert.deepEqual(long.addStrength, { min: 10, routineId: "strength-beginner-10" });
   assert.equal(F.quickPick({ min: 30, level: 5 }).addStrength, null);
   const first = F.quickPick({ min: 20, level: 0 });
   assert.equal(first.pick.mode, "walk");

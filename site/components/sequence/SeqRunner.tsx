@@ -3,7 +3,7 @@
 // 위 블록 점 줄 → 가운데(달리기: 트랙 + 큰 숫자 / 동작: 큰 타이머 + 세트 점 + 동작) → 아래 단추. 블록 사이는 넘어가기 창.
 // 탭 숨김 = 저절로 멈춤(돌아오면 이어짐) · 닫기 · 새로 고침 = 멈춘 자리 기기 저장. 진동 없음.
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { RobomMascot } from "@/components/brand/RobomLogo";
 import { TrackArt } from "@/components/train/TrackArt";
 import { toast } from "@/components/ui";
@@ -12,6 +12,8 @@ import { BLOCK_COLOR, FEEL_NAME, type BlockKind, type Feel } from "@/lib/blocks/
 import type { DeviceRun } from "@/lib/records/quick";
 import { todayInKorea } from "@/lib/dates";
 import { clearSeq, continueToday, recordWorkout, saveSeq, shouldAutoResume, step, summarize, view as seqView, type SeqCue, type SeqEvent, type SeqState, type StepResult } from "@/lib/sequence";
+import type { SwapPhase } from "@/lib/sequence/swap";
+import { KitActions, type KitRunCtx } from "./KitActions";
 import { moveLook } from "./moves";
 import { cardRunOf, setRunFeel } from "./record";
 import { BLOCK_SHORT, clock, countdownShow, cueBeep, cueSpeech, dotRow, gapModel, isMoveBlock, METRO_BPM, moveNumbers, phaseTone, runNumbers, blockProgress, stepsOf, summaryValue } from "./screen";
@@ -43,9 +45,10 @@ function useReduced() {
   );
 }
 
-type Props = { initial: SeqState; onClose: () => void };
+/** kit = 이 기기의 자리 · 도구 · 수준([다른 동작으로] · [쉬운 걸로]) · preview = 시작 전 동작 미리보기(칩). */
+type Props = { initial: SeqState; onClose: () => void; kit?: KitRunCtx | null; preview?: ReactNode };
 
-export function SeqRunner({ initial, onClose }: Props) {
+export function SeqRunner({ initial, onClose, kit, preview }: Props) {
   const [state, setState] = useState(initial);
   const [now, setNow] = useState(() => Date.now());
   const [sound, setSound] = useState(readSound);
@@ -229,8 +232,9 @@ export function SeqRunner({ initial, onClose }: Props) {
             </div>
           </header>
 
+          {state.status === "ready" && preview}
           {state.status === "ready" && <Ready state={state} onStart={start} />}
-          {state.status === "block" && block && v.phase && (isMoveBlock(block.kind) ? <MoveBody v={v} block={block} phaseIndex={state.phase} /> : <RunBody v={v} block={block} phaseIndex={state.phase} now={blockProgress(block, state.phase, doneInPhase)} reduced={reduced} />)}
+          {state.status === "block" && block && v.phase && (isMoveBlock(block.kind) ? <MoveBody v={v} block={block} phaseIndex={state.phase} actions={kit ? <KitActions state={state} kit={kit} onChange={(result) => apply(result, Date.now())} /> : null} /> : <RunBody v={v} block={block} phaseIndex={state.phase} now={blockProgress(block, state.phase, doneInPhase)} reduced={reduced} />)}
           {state.status === "gap" && v.gap && <GapBody v={v} total={total} onAuto={(on) => send({ type: "setAuto", on, now: Date.now() })} />}
           {state.status === "paused" && <PauseBody state={state} v={v} />}
           {state.status === "done" && <DoneBody state={state} record={record} feel={feel} onFeel={(value) => { setFeel(value); if (record) setRunFeel(record.id, value); }} />}
@@ -350,9 +354,10 @@ function RunBody({ v, block, phaseIndex, now, reduced }: { v: ReturnType<typeof 
   );
 }
 
-function MoveBody({ v, block, phaseIndex }: { v: ReturnType<typeof seqView>; block: SeqState["blocks"][number]; phaseIndex: number }) {
+function MoveBody({ v, block, phaseIndex, actions }: { v: ReturnType<typeof seqView>; block: SeqState["blocks"][number]; phaseIndex: number; actions?: ReactNode }) {
   const nums = moveNumbers(v, block, phaseIndex);
   const phase = v.phase!;
+  const was = phase.type === "work" ? (phase as SwapPhase).was : undefined;
   const look = phase.moveId ? moveLook(phase.moveId) : undefined;
   const nextLook = nums.next?.moveId ? moveLook(nums.next.moveId) : undefined;
   const r = 46;
@@ -366,7 +371,7 @@ function MoveBody({ v, block, phaseIndex }: { v: ReturnType<typeof seqView>; blo
         </svg>
         <div className="sq-ring-t">
           <span className="sq-ring-l">{phase.type === "rest" ? "쉬기" : nums.unit ? "횟수" : "남은 시간"}</span>
-          <span className="sq-big">{nums.big}{nums.unit && <small>{nums.unit}</small>}</span>
+          <span className="sq-big">{was && nums.unit ? <s className="sq-was">{was}</s> : null}{nums.big}{nums.unit && <small>{nums.unit}</small>}</span>
           {nums.unit && <span className="sq-ring-l">{nums.timer}</span>}
         </div>
       </div>
@@ -379,6 +384,7 @@ function MoveBody({ v, block, phaseIndex }: { v: ReturnType<typeof seqView>; blo
         <h3>{phase.type === "rest" ? "쉬기" : phase.name}</h3>
         {nums.side && <span className="sq-chip sq-chip--side">{nums.side}</span>}
       </div>
+      {phase.type === "work" && actions}
       {phase.type === "work" && look && look.art.length > 0 && (
         <div className="sq-art">
           {look.art.slice(0, 2).map((src) => (
