@@ -6,12 +6,13 @@ import { BLOCK_KINDS, RUN_KINDS, WALK_KINDS, type BlockKind, type BlockLine } fr
 import { repSec } from "../../data/moves/tempo";
 
 /** 앱 검사와 같은 한도(robom-app run/workout.ts okPart · parseSiteRun). */
-export const DAY_LIMITS = { steps: 60, min: 600, m: 100_000, reps: 40, title: 40, lines: 2, blocks: 20, moves: 40, sets: 20, moveSec: 3600, restSec: 600, repSec: 10, chars: 100_000 } as const;
+export const DAY_LIMITS = { steps: 60, min: 600, m: 100_000, reps: 40, title: 40, lines: 2, blocks: 20, moves: 40, sets: 20, moveSec: 3600, restSec: 600, repSec: 10, moveM: 1000, chars: 100_000 } as const;
 
 type Part = { kind: StepKind; min?: number; m?: number; effort: 1 | 2 | 3 };
 export type DayStep = Part & { reps?: number; rest?: Part; build?: boolean };
 /** repSec = 횟수 동작의 1회 시간(초, 한쪽 기준 · data/moves/tempo). 앱 타이머는 reps × repSec 를 써요(없으면 3초). */
-export type DayMove = { moveId: string; name: string; reps?: number; repSec?: number; sec?: number; sets: number; restSec: number; sides?: boolean };
+/** reps · sec · m(거리 드릴, 1m = 1초) 중 꼭 하나. */
+export type DayMove = { moveId: string; name: string; reps?: number; repSec?: number; sec?: number; m?: number; sets: number; restSec: number; sides?: boolean };
 export type DayBlock = {
   id: string;
   kind: BlockKind;
@@ -46,7 +47,8 @@ function okMove(value: unknown): value is DayMove {
   const move = value as Record<string, unknown>;
   if (typeof move.moveId !== "string" || !move.moveId || typeof move.name !== "string" || !move.name.trim()) return false;
   if (!isInt(move.sets, 1, DAY_LIMITS.sets) || !(typeof move.restSec === "number" && isInt(move.restSec, 0, DAY_LIMITS.restSec))) return false;
-  if ((move.reps === undefined) === (move.sec === undefined)) return false;
+  if ([move.reps, move.sec, move.m].filter((value) => value !== undefined).length !== 1) return false;
+  if (move.m !== undefined && !isInt(move.m, 1, DAY_LIMITS.moveM)) return false;
   if (move.reps !== undefined && !isInt(move.reps, 1, DAY_LIMITS.reps)) return false;
   if (move.sec !== undefined && !isInt(move.sec, 1, DAY_LIMITS.moveSec)) return false;
   if (move.repSec !== undefined && (move.reps === undefined || typeof move.repSec !== "number" || !(move.repSec > 0 && move.repSec <= DAY_LIMITS.repSec))) return false;
@@ -88,7 +90,7 @@ export function toDayMessage(date: string, lines: readonly BlockLine[], moveName
       if (block.moves?.length) {
         out.moves = block.moves.map((ref) => {
           const info = moveName(ref.moveId);
-          return { moveId: ref.moveId, name: cut(info?.name ?? ref.moveId), sets: ref.sets, restSec: ref.restSec, ...(ref.reps !== undefined ? { reps: ref.reps, repSec: repSec(info?.repSec) } : { sec: ref.sec }), ...(info?.sides ? { sides: true } : {}) };
+          return { moveId: ref.moveId, name: cut(info?.name ?? ref.moveId), sets: ref.sets, restSec: ref.restSec, ...(ref.reps !== undefined ? { reps: ref.reps, repSec: repSec(info?.repSec) } : ref.sec !== undefined ? { sec: ref.sec } : { m: ref.m }), ...(info?.sides ? { sides: true } : {}) };
         });
       }
       if (!okBlock(out)) return { ok: false, reason: "bad-block", blockId: block.id };

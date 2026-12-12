@@ -1,5 +1,5 @@
 // 블록 줄 → 차례대로 진행할 블록 · 차례(⑱-16). 달리기 · 걷기는 train-timer 의 구간, 동작 블록은 동작 · 세트 · 쉬는 초.
-import { repWorkSec } from "../../data/moves/tempo";
+import { SEC_PER_METER, repWorkSec } from "../../data/moves/tempo";
 import { WALK_PACE } from "../plan-engine/paces";
 import type { PaceOf } from "../plan-engine/steps";
 import { runPhases, type Phase } from "../train-timer";
@@ -28,10 +28,11 @@ export function movePhases(moves: readonly MoveRef[], moveOf?: BuildOptions["mov
   moves.forEach((ref, group) => {
     const info = moveOf?.(ref.moveId);
     const name = info?.name ?? ref.moveId;
-    const sec = whole(ref.sec ?? repWorkSec(ref.reps ?? 0, info?.repSec));
+    // 초 · 횟수(1회 시간) · 거리 드릴(1m = 1초) 중 하나 — data/moves/tempo 한 곳.
+    const sec = whole(ref.sec ?? (ref.reps != null ? repWorkSec(ref.reps, info?.repSec) : (ref.m ?? 0) * SEC_PER_METER));
     const sets = Math.max(1, Math.round(ref.sets));
     for (let set = 1; set <= sets; set += 1) {
-      const work = { type: "work" as const, name, sec, group, rep: set, reps: sets, moveId: ref.moveId, ...(ref.reps ? { count: ref.reps } : {}) };
+      const work = { type: "work" as const, name, sec, group, rep: set, reps: sets, moveId: ref.moveId, ...(ref.reps ? { count: ref.reps } : {}), ...(ref.m ? { m: ref.m } : {}) };
       if (info?.sides) out.push({ ...work, side: "left" }, { ...work, side: "right" });
       else out.push(work);
       if (ref.restSec > 0) out.push({ type: "rest", name: "쉬기", sec: whole(ref.restSec), group, rep: set, reps: sets, moveId: ref.moveId });
