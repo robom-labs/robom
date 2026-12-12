@@ -20,10 +20,10 @@ import { useSession } from "@/lib/auth/session";
 import { daysUntil, monthKey, monthLabel, weekday } from "@/lib/dates";
 import { useBasePoint, useHere } from "@/lib/here";
 import { useUnits } from "@/lib/prefs/display";
-import { raceAlertFull, raceAlertLimitText } from "@/lib/race-alert-limit";
+import { FREE_RACE_ALERTS, raceAlertFull, raceAlertLimitText } from "@/lib/race-alert-limit";
 import { setMyRace, setRaceAlerts, useMyRace, useRaceAlerts, useRacePrefsExample } from "@/lib/race-prefs";
 import { raceCellName, raceCellTiny } from "@/lib/race-short-name";
-import { WEB_LOCATE_ENABLED } from "@/lib/site";
+import { PREMIUM_LIMITS, PREMIUM_VISIBLE, WEB_LOCATE_ENABLED, premiumHas } from "@/lib/site";
 import { useToday } from "@/lib/use-today";
 import { RaceSheet } from "./RacePanel";
 import { RACE_GROUPS, SIDE_GROUPS, groupOf, groupRaces, monthScope, type GroupDef, type GroupKey } from "./race-groups";
@@ -213,11 +213,12 @@ export function RacesBrowser({ rows }: { rows: BrowserRow[] }) {
 
   const toggleAlert = (race: Item) => {
     if (alerts.includes(race.id)) { setRaceAlerts(alerts.filter((id) => id !== race.id)); toast(`알림 끔 · ${race.name}`); return; }
-    // 접수 알림은 한도를 보여 주지 않는다(㉒). 숨은 천장(lib/race-alert-limit)에 닿았을 때만 한 줄.
+    // ㉒ open: 접수 알림은 한도를 보여 주지 않는다 · 숨은 천장(lib/race-alert-limit)에 닿았을 때만 한 줄.
+    //    paid(PREMIUM_VISIBLE): 옛 화면 그대로 — 무료 3개까지 · n/3 · 프리미엄 안내(웹은 미리 보기: 이 브라우저에만 기억, 진짜 알림은 앱).
     const full = raceAlertFull(alerts.length);
-    if (full !== null) { toast(raceAlertLimitText(full)); return; }
+    if (full !== null) { toast(PREMIUM_VISIBLE ? `무료 알림 ${full}개까지 · ${premiumHas(PREMIUM_LIMITS.raceAlerts)}(곧 오픈)` : raceAlertLimitText(full)); return; }
     setRaceAlerts([...alerts, race.id]);
-    toast("접수 알림 켬 · 실제 알림은 앱에서");
+    toast(PREMIUM_VISIBLE ? `접수 알림 ${alerts.length + 1}/${FREE_RACE_ALERTS} · 실제 알림은 앱에서` : "접수 알림 켬 · 실제 알림은 앱에서");
   };
   const toggleMine = (race: Item) => {
     if (myRace === race.id) { setMyRace(""); toast("내 대회 지움"); return; }
