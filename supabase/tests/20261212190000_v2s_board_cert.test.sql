@@ -115,15 +115,20 @@ update public.feature_flags set enabled = true where key = 'board.enabled';
 -- ===== 1. 인증 스위치 꺼짐 = 거절 · 안 보임 =====
 select pg_temp.login(pg_temp.uid('1a1')::text); set local role authenticated;
 do $$ begin
-  perform pg_temp.expect_error(format('select public.create_board_cert_post(%L, %L, %L::jsonb)', '12/12 토 · 러닝 5.2km', '', pg_temp.card()), 'CERT_OFF');
-  perform pg_temp.expect_error($q$select public.list_board('러닝인증')$q$, 'CERT_OFF');
-  perform pg_temp.expect_error($q$select public.search_board('러닝', '러닝인증')$q$, 'CERT_OFF');
+  perform pg_temp.expect_error(format('select public.create_board_cert_post(%L, %L, %L::jsonb)', '12/12 토 · 러닝 5.2km', '', pg_temp.card()), 'BOARD_OFF');
+  perform pg_temp.expect_error($q$select public.list_board('러닝인증')$q$, 'BOARD_OFF');
+  perform pg_temp.expect_error($q$select public.search_board('러닝', '러닝인증')$q$, 'BOARD_OFF');
   perform pg_temp.expect_error($q$select public.create_board_post('러닝인증', '옛 함수로 인증', '본문')$q$, 'INVALID_INPUT');
   perform pg_temp.ok(not exists (select 1 from public.board_categories() where cat = '러닝인증')
                      and (select array_agg(cat) from public.board_categories()) = array['질문', '잡담', '훈련', '장비', '대회', '공지'], '1 꺼짐 = 말머리 목록에 인증 없음');
   perform pg_temp.ok((select c.can_write from public.board_categories() c where c.cat = '공지') = false
                      and (select bool_and(c.can_write) from public.board_categories() c where c.cat <> '공지'), '1 공지 쓰기는 운영만 · 나머지는 회원');
-  perform pg_temp.expect_error(format('select public.update_board_cert_post(%L, %L)', gen_random_uuid(), '제목'), 'CERT_OFF');
+  perform pg_temp.expect_error(format('select public.update_board_cert_post(%L, %L)', gen_random_uuid(), '제목'), 'BOARD_OFF');
+end $$;
+reset role;
+select pg_temp.login(pg_temp.uid('1f9')::text); set local role authenticated;
+do $$ begin
+  perform pg_temp.ok(exists (select 1 from public.board_categories() where cat = '러닝인증'), '1 꺼짐이어도 운영은 미리 보기(게시판 꺼짐과 같은 규칙)');
 end $$;
 reset role;
 update public.feature_flags set enabled = false where key = 'board.enabled';
@@ -224,9 +229,25 @@ do $$ declare c jsonb := pg_temp.card(); b text[]; begin
       array['{fields,laps}', '[99]'], array['{fields,monthKm}', '7']] loop
     perform pg_temp.expect_error(format('select public.create_board_cert_post(%L, %L, %L::jsonb)', '숫자 시험', '', jsonb_set(c, b[1]::text[], b[2]::jsonb)), 'CARD_INVALID');
   end loop;
+  -- 날짜: 2000-01-01 ~ 한국 오늘 + 1일
+  perform pg_temp.expect_error(format('select public.create_board_cert_post(%L, %L, %L::jsonb)', '날짜 시험', '', jsonb_set(c, '{date}', '"1999-12-31"')), 'CARD_INVALID');
+  perform pg_temp.expect_error(format('select public.create_board_cert_post(%L, %L, %L::jsonb)', '날짜 시험', '',
+                                      jsonb_set(c, '{date}', to_jsonb(to_char((now() at time zone 'Asia/Seoul')::date + 2, 'YYYY-MM-DD')))), 'CARD_INVALID');
+  perform pg_temp.expect_error(format('select public.create_board_cert_post(%L, %L, %L::jsonb)', '날짜 시험', '', jsonb_set(c, '{date}', '"2099-01-01"')), 'CARD_INVALID');
   perform pg_temp.expect_error(format('select public.create_board_cert_post(%L, %L, %L::jsonb)', '긴 이름', '', jsonb_set(c, '{items,0,label}', to_jsonb(repeat('가', 21)))), 'CARD_INVALID');
 end $$;
 reset role;
+-- 날짜 끝(2000-01-01 · 내일)은 됨 · hint = check.ts 까닭 'date'
+do $$ declare v_hint text; begin
+  perform pg_temp.ok(runningbom_private.board_card_clean(jsonb_set(pg_temp.card(), '{date}', '"2000-01-01"'), pg_temp.uid('1a1')) ->> 'date' = '2000-01-01'
+                     and runningbom_private.board_card_clean(jsonb_set(pg_temp.card(), '{date}', to_jsonb(to_char((now() at time zone 'Asia/Seoul')::date + 1, 'YYYY-MM-DD'))), pg_temp.uid('1a1')) is not null,
+                     '5 날짜 2000-01-01 · 한국 내일 됨');
+  begin
+    perform runningbom_private.board_card_clean(jsonb_set(pg_temp.card(), '{date}', '"1999-12-31"'), pg_temp.uid('1a1'));
+  exception when others then get stacked diagnostics v_hint = pg_exception_hint;
+  end;
+  perform pg_temp.ok(v_hint = 'date', '5 날짜 거절 hint = date');
+end $$;
 -- 묶음(러닝 + 근력) · 거리 없는 실내는 됨
 select pg_temp.login(pg_temp.uid('1a1')::text); set local role authenticated;
 do $$ declare j jsonb; begin
@@ -296,11 +317,12 @@ end $$;
 reset role;
 select pg_temp.aged(pg_temp.uid('1a1'));
 
--- ===== 7-2. check.ts 와 같은 판정(PR #238 site/lib/runcard/check.ts · f453fa34) =====
--- 아래 고정 카드 142개는 check.ts 의 checkCard(카드, { board: true }) 로 돌린 결과를 그대로 적은 것(ok · 거절 까닭 r · 받을 때 바뀌는 곳 o · JSON 바이트 b).
+-- ===== 7-2. check.ts 와 같은 판정(PR #238 site/lib/runcard/check.ts · d872eee3) =====
+-- 아래 고정 카드 181개는 check.ts 의 checkCard(카드, { board: true, today: "2026-12-12" }) 로 돌린 결과를 그대로 적은 것(ok · 거절 까닭 r · 받을 때 바뀌는 곳 o · JSON 바이트 b).
 -- d = 기준 카드(good)에서 바뀐 곳 [[경로, 값]](값 없음 = 지움) · c = 카드 통째.
 -- 서버는 같은 카드를 같은 판정으로: 받음 = 같은 결과(닉네임만 글쓴이 것) · 거절 = 코드 + hint 가 check.ts 까닭 그대로.
--- 서버가 더 막는 것(서버만 · 동네는 시 · 군 · 구까지)은 server_only 에 적은 것만.
+-- 날짜는 1999-12-31 · 2000-01-01 · 2026-12-12 · 2026-12-13(그날 +1) · 2099 · 1900 만 → 서버가 2026-12-12 뒤 어느 날 돌아도 판정이 같음(오늘 +1 · +2 끝은 5번에서).
+-- server_only = check.ts 와 판정이 다른 카드(지금은 0개 — 다르면 여기 적고 까닭을 남김).
 create function pg_temp.fx_path(p jsonb) returns text[] language sql immutable as $$
   select coalesce(array_agg(e.v order by e.i), '{}') from jsonb_array_elements_text(p) with ordinality e(v, i) $$;
 create function pg_temp.fx_apply(p_base jsonb, p_diffs jsonb) returns jsonb language plpgsql immutable as $$
@@ -402,7 +424,7 @@ declare
 {"n":"too big","d":[[["junk"],"가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가"]],"b":4684,"ok":false,"r":"too_big"},
 {"n":"exactly 4096 bytes","d":[[["junk"],"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]],"b":4096,"ok":true,"o":[[["junk"]]]},
 {"n":"4097 bytes","d":[[["junk"],"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]],"b":4097,"ok":false,"r":"too_big"},
-{"n":"max real card","d":[[["items"],[{"kind":"run","label":"가가가가가가가가가가가가가가가가가가가가","km":50,"sec":28800,"pace":576},{"kind":"run","label":"가가가가가가가가가가가가가가가가가가가가","km":50,"sec":28800,"pace":576},{"kind":"run","label":"가가가가가가가가가가가가가가가가가가가가","km":50,"sec":28800,"pace":576},{"kind":"run","label":"가가가가가가가가가가가가가가가가가가가가","km":50,"sec":28800,"pace":576},{"kind":"run","label":"가가가가가가가가가가가가가가가가가가가가","km":50,"sec":28800,"pace":576},{"kind":"run","label":"가가가가가가가가가가가가가가가가가가가가","km":50,"sec":28800,"pace":576}]],[["total","km"],300],[["total","sec"],172800],[["fields","bestKm"]],[["fields","feel"]],[["fields","streak"]],[["fields","laps","0"],600],[["fields","laps","1"],600],[["fields","laps","2"],600],[["fields","laps","3"],600],[["fields","laps","4"],600],[["fields","region"],"가가가가가가가가가가가가가가가가가가가가"],[["fields","stamp"],"가가가가가가가가가가가가가가가가가가가가"],[["fields","nick"],"가가가가가가가가가가가가가가가가가가가가"],[["fields","cadence"],180],[["fields","monthKm"],300],[["route","pts"],[[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000]]]],"b":2562,"ok":true,"o":[]},
+{"n":"max real card","d":[[["items"],[{"kind":"run","label":"가가가가가가가가가가가가가가가가가가가가","km":50,"sec":28800,"pace":576},{"kind":"run","label":"가가가가가가가가가가가가가가가가가가가가","km":50,"sec":28800,"pace":576},{"kind":"run","label":"가가가가가가가가가가가가가가가가가가가가","km":50,"sec":28800,"pace":576},{"kind":"run","label":"가가가가가가가가가가가가가가가가가가가가","km":50,"sec":28800,"pace":576},{"kind":"run","label":"가가가가가가가가가가가가가가가가가가가가","km":50,"sec":28800,"pace":576},{"kind":"run","label":"가가가가가가가가가가가가가가가가가가가가","km":50,"sec":28800,"pace":576}]],[["total","km"],300],[["total","sec"],172800],[["fields","bestKm"]],[["fields","feel"]],[["fields","streak"]],[["fields","laps","0"],600],[["fields","laps","1"],600],[["fields","laps","2"],600],[["fields","laps","3"],600],[["fields","laps","4"],600],[["fields","region"],"가가가가가가가가가가가가가가가가가가가가"],[["fields","stamp"],"가가가가가가가가가가가가가가가가가가가가"],[["fields","nick"],"가가가가가가가가가가가가가가가가가가가가"],[["fields","cadence"],180],[["fields","monthKm"],300],[["route","pts"],[[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000],[1000,1000]]]],"b":2562,"ok":false,"r":"fields.region"},
 {"n":"km 301","d":[[["items","0","km"],301],[["total","km"],301]],"b":472,"ok":false,"r":"items[0].km"},
 {"n":"km -1","d":[[["items","0","km"],-1]],"b":472,"ok":false,"r":"items[0].km"},
 {"n":"pace 9% off","d":[[["items","0","pace"],300]],"b":474,"ok":false,"r":"items[0].pace"},
@@ -432,7 +454,7 @@ declare
 {"n":"top side=\"up\"","d":[[["side"],"up"]],"b":471,"ok":false,"r":"side"},
 {"n":"side missing","d":[[["side"]]],"b":459,"ok":false,"r":"side"},
 {"n":"theme with dash","d":[[["theme"],"night-run2"]],"b":479,"ok":true,"o":[]},
-{"n":"date far future","d":[[["date"],"2099-01-01"]],"b":474,"ok":true,"o":[]},
+{"n":"date far future","d":[[["date"],"2099-01-01"]],"b":474,"ok":false,"r":"date"},
 {"n":"kind bike","d":[[["items","0","kind"],"bike"]],"b":475,"ok":false,"r":"items[0].kind"},
 {"n":"not object null","c":null,"b":null,"ok":false,"r":"not_object"},
 {"n":"not object 5","c":5,"b":null,"ok":false,"r":"not_object"},
@@ -451,17 +473,56 @@ declare
 {"n":"fields region=\"가가가가가가가가가가가가가가가가가가가가가\"","d":[[["fields","cadence"]],[["fields","laps"]],[["fields","bestKm"]],[["fields","feel"]],[["fields","monthKm"]],[["fields","streak"]],[["fields","region"],"가가가가가가가가가가가가가가가가가가가가가"]],"b":453,"ok":false,"r":"fields.region"},
 {"n":"fields nick=3","d":[[["fields","cadence"]],[["fields","laps"]],[["fields","bestKm"]],[["fields","feel"]],[["fields","monthKm"]],[["fields","streak"]],[["fields","nick"],3]],"b":387,"ok":false,"r":"fields.nick"},
 {"n":"fields ok region=\"서울 마포구\"","d":[[["fields","cadence"]],[["fields","laps"]],[["fields","bestKm"]],[["fields","feel"]],[["fields","monthKm"]],[["fields","streak"]],[["fields","region"],"서울 마포구"]],"b":406,"ok":true,"o":[]},
-{"n":"fields ok region=\"마포구 망원동\"","d":[[["fields","cadence"]],[["fields","laps"]],[["fields","bestKm"]],[["fields","feel"]],[["fields","monthKm"]],[["fields","streak"]],[["fields","region"],"마포구 망원동"]],"b":409,"ok":true,"o":[]},
+{"n":"fields ok region=\"마포구 망원동\"","d":[[["fields","cadence"]],[["fields","laps"]],[["fields","bestKm"]],[["fields","feel"]],[["fields","monthKm"]],[["fields","streak"]],[["fields","region"],"마포구 망원동"]],"b":409,"ok":false,"r":"fields.region"},
 {"n":"fields ok stamp=\"첫 5K\"","d":[[["fields","cadence"]],[["fields","laps"]],[["fields","bestKm"]],[["fields","feel"]],[["fields","monthKm"]],[["fields","streak"]],[["fields","stamp"],"첫 5K"]],"b":395,"ok":true,"o":[]},
 {"n":"fields ok nick=\"아무 이름\"","d":[[["fields","cadence"]],[["fields","laps"]],[["fields","bestKm"]],[["fields","feel"]],[["fields","monthKm"]],[["fields","streak"]],[["fields","nick"],"아무 이름"]],"b":401,"ok":true,"o":[]},
 {"n":"fields ok streak=1000","d":[[["fields","cadence"]],[["fields","laps"]],[["fields","bestKm"]],[["fields","feel"]],[["fields","monthKm"]],[["fields","streak"],1000]],"b":392,"ok":true,"o":[]},
 {"n":"fields ok cadence=100","d":[[["fields","laps"]],[["fields","bestKm"]],[["fields","feel"]],[["fields","monthKm"]],[["fields","streak"]],[["fields","cadence"],100]],"b":392,"ok":true,"o":[]},
+{"n":"forbidden ko top 심박","d":[[["심박"],1]],"b":485,"ok":false,"r":"forbidden:심박"},
+{"n":"forbidden ko top 맥박","d":[[["맥박"],1]],"b":485,"ok":false,"r":"forbidden:맥박"},
+{"n":"forbidden ko top 칼로리","d":[[["칼로리"],1]],"b":488,"ok":false,"r":"forbidden:칼로리"},
+{"n":"forbidden ko top 열량","d":[[["열량"],1]],"b":485,"ok":false,"r":"forbidden:열량"},
+{"n":"forbidden ko top 몸무게","d":[[["몸무게"],1]],"b":488,"ok":false,"r":"forbidden:몸무게"},
+{"n":"forbidden ko top 체중","d":[[["체중"],1]],"b":485,"ok":false,"r":"forbidden:체중"},
+{"n":"forbidden ko top 체지방","d":[[["체지방"],1]],"b":488,"ok":false,"r":"forbidden:체지방"},
+{"n":"forbidden ko top 신장","d":[[["신장"],1]],"b":485,"ok":false,"r":"forbidden:신장"},
+{"n":"forbidden ko top 나이","d":[[["나이"],1]],"b":485,"ok":false,"r":"forbidden:나이"},
+{"n":"forbidden ko top 생일","d":[[["생일"],1]],"b":485,"ok":false,"r":"forbidden:생일"},
+{"n":"forbidden ko top 위도","d":[[["위도"],1]],"b":485,"ok":false,"r":"forbidden:위도"},
+{"n":"forbidden ko top 경도","d":[[["경도"],1]],"b":485,"ok":false,"r":"forbidden:경도"},
+{"n":"forbidden ko top 좌표","d":[[["좌표"],1]],"b":485,"ok":false,"r":"forbidden:좌표"},
+{"n":"forbidden ko top 주소","d":[[["주소"],1]],"b":485,"ok":false,"r":"forbidden:주소"},
+{"n":"forbidden ko top 위치","d":[[["위치"],1]],"b":485,"ok":false,"r":"forbidden:위치"},
+{"n":"forbidden ko top 평균심박수","d":[[["평균심박수"],1]],"b":494,"ok":false,"r":"forbidden:평균심박수"},
+{"n":"forbidden ko top 시작위치","d":[[["시작위치"],1]],"b":491,"ok":false,"r":"forbidden:시작위치"},
+{"n":"forbidden ko top 내나이","d":[[["내나이"],1]],"b":488,"ok":false,"r":"forbidden:내나이"},
+{"n":"forbidden ko fields 심박수","d":[[["fields","심박수"],150]],"b":490,"ok":false,"r":"forbidden:심박수"},
+{"n":"forbidden ko deep 위도","d":[[["extra"],[{"a":{"위도":37.5}}]]],"b":506,"ok":false,"r":"forbidden:위도"},
+{"n":"allowed ko name 기록","d":[[["기록"],1]],"b":485,"ok":true,"o":[[["기록"]]]},
+{"n":"allowed ko name 메모","d":[[["메모"],1]],"b":485,"ok":true,"o":[[["메모"]]]},
+{"n":"allowed ko name 구간","d":[[["구간"],1]],"b":485,"ok":true,"o":[[["구간"]]]},
+{"n":"region \"마포구 망원동\"","d":[[["fields","cadence"]],[["fields","laps"]],[["fields","bestKm"]],[["fields","feel"]],[["fields","monthKm"]],[["fields","streak"]],[["fields","region"],"마포구 망원동"]],"b":409,"ok":false,"r":"fields.region"},
+{"n":"region \"망원동\"","d":[[["fields","cadence"]],[["fields","laps"]],[["fields","bestKm"]],[["fields","feel"]],[["fields","monthKm"]],[["fields","streak"]],[["fields","region"],"망원동"]],"b":399,"ok":false,"r":"fields.region"},
+{"n":"region \"양평읍\"","d":[[["fields","cadence"]],[["fields","laps"]],[["fields","bestKm"]],[["fields","feel"]],[["fields","monthKm"]],[["fields","streak"]],[["fields","region"],"양평읍"]],"b":399,"ok":false,"r":"fields.region"},
+{"n":"region \"봉평면\"","d":[[["fields","cadence"]],[["fields","laps"]],[["fields","bestKm"]],[["fields","feel"]],[["fields","monthKm"]],[["fields","streak"]],[["fields","region"],"봉평면"]],"b":399,"ok":false,"r":"fields.region"},
+{"n":"region \"서울 마포구\"","d":[[["fields","cadence"]],[["fields","laps"]],[["fields","bestKm"]],[["fields","feel"]],[["fields","monthKm"]],[["fields","streak"]],[["fields","region"],"서울 마포구"]],"b":406,"ok":true,"o":[]},
+{"n":"region \"가평군\"","d":[[["fields","cadence"]],[["fields","laps"]],[["fields","bestKm"]],[["fields","feel"]],[["fields","monthKm"]],[["fields","streak"]],[["fields","region"],"가평군"]],"b":399,"ok":true,"o":[]},
+{"n":"region \"수원시\"","d":[[["fields","cadence"]],[["fields","laps"]],[["fields","bestKm"]],[["fields","feel"]],[["fields","monthKm"]],[["fields","streak"]],[["fields","region"],"수원시"]],"b":399,"ok":true,"o":[]},
+{"n":"region \"Seoul구\"","d":[[["fields","cadence"]],[["fields","laps"]],[["fields","bestKm"]],[["fields","feel"]],[["fields","monthKm"]],[["fields","streak"]],[["fields","region"],"Seoul구"]],"b":398,"ok":true,"o":[]},
+{"n":"region \"마포 2구\"","d":[[["fields","cadence"]],[["fields","laps"]],[["fields","bestKm"]],[["fields","feel"]],[["fields","monthKm"]],[["fields","streak"]],[["fields","region"],"마포 2구"]],"b":401,"ok":true,"o":[]},
+{"n":"region \"  마포구  \"","d":[[["fields","cadence"]],[["fields","laps"]],[["fields","bestKm"]],[["fields","feel"]],[["fields","monthKm"]],[["fields","streak"]],[["fields","region"],"  마포구  "]],"b":403,"ok":true,"o":[[["fields","region"],"마포구"]]},
+{"n":"date 1999-12-31","d":[[["date"],"1999-12-31"]],"b":474,"ok":false,"r":"date"},
+{"n":"date 2000-01-01","d":[[["date"],"2000-01-01"]],"b":474,"ok":true,"o":[]},
+{"n":"date 2026-12-12","d":[],"b":474,"ok":true,"o":[]},
+{"n":"date 2026-12-13","d":[[["date"],"2026-12-13"]],"b":474,"ok":true,"o":[]},
+{"n":"date 2099-01-01","d":[[["date"],"2099-01-01"]],"b":474,"ok":false,"r":"date"},
+{"n":"date 1900-01-01","d":[[["date"],"1900-01-01"]],"b":474,"ok":false,"r":"date"},
 {"n":"fields missing","d":[[["fields"]]],"b":367,"ok":true,"o":[[["fields"],{}]]},
 {"n":"fields null","d":[[["fields"],null]],"b":381,"ok":false,"r":"fields"},
 {"n":"total missing","d":[[["total"]]],"b":443,"ok":false,"r":"total"}
 ]}
 $fx$::jsonb;
-  server_only constant jsonb := '{"fields ok region=\"마포구 망원동\"": "fields.region", "max real card": "fields.region"}';
+  server_only constant jsonb := '{}';
   r jsonb; c jsonb; want_card jsonb; got jsonb; v_name text; v_code text; v_hint text; v_want text; v_want_code text;
   n_ok integer := 0; n_bad integer := 0; n_more integer := 0;
 begin
@@ -493,7 +554,7 @@ begin
       if server_only ? v_name then n_more := n_more + 1; else n_bad := n_bad + 1; end if;
     end if;
   end loop;
-  perform pg_temp.ok(n_ok + n_bad + n_more = jsonb_array_length(fx -> 'rows') and n_more = 2,
+  perform pg_temp.ok(n_ok + n_bad + n_more = jsonb_array_length(fx -> 'rows') and n_more = 0,
                      format('7-2 check.ts 고정 카드 %s개 같은 판정(받음 %s · 거절 %s · 서버만 더 막음 %s)', n_ok + n_bad + n_more, n_ok, n_bad, n_more));
 end $do$;
 
@@ -797,22 +858,104 @@ do $$ begin
   perform pg_temp.ok(not (pg_temp.card_of(pg_temp.get('cc1')) ? 'route') and pg_temp.route_of(pg_temp.get('cc1')) is null, '17 직접 쓰기로 온 길은 검사 뒤 버림(길은 함수로만)');
 end $$;
 
--- ===== 18. 인증 스위치 다시 끔 = 목록 · 찾기에서 빠짐 · 쓰기 막힘 =====
+-- ===== 18. 인증 스위치 다시 끔 = 인증 글은 어디서나 준비 중(BOARD_OFF · 게시판 꺼짐과 같음) · 댓글 · 추천 막힘 · 자료는 그대로 =====
+update public.feature_flags set enabled = true where key = 'board.cert.route';
+select pg_temp.aged(pg_temp.uid('1c1'));
+-- 켜져 있을 때: C 의 길 있는 인증 글에 K 가 댓글 · 추천 → 됨
+select pg_temp.login(pg_temp.uid('1c1')::text); set local role authenticated;
+do $$ declare j jsonb; begin
+  j := pg_temp.cert('12/12 토 · 꺼짐 시험', '', pg_temp.card(pg_temp.route()));
+  perform pg_temp.put('off1', j ->> 'id');
+  perform pg_temp.ok(j ->> 'route' = 'kept', '18 켜짐: C 인증 글 · 길 저장');
+end $$;
+reset role;
+select pg_temp.login(pg_temp.uid('1d1')::text); set local role authenticated;
+do $$ declare c jsonb; begin
+  c := public.add_board_comment(pg_temp.get('off1')::uuid, '켜짐 댓글');
+  perform pg_temp.put('off1c', c ->> 'id');
+  perform public.add_board_comment(pg_temp.get('off1')::uuid, '켜짐 답글', (c ->> 'id')::uuid);
+  perform pg_temp.ok((public.recommend_post(pg_temp.get('off1')::uuid) ->> 'up_count')::integer = 1, '18 켜짐: 댓글 · 답글 · 추천 됨');
+  perform pg_temp.ok((select count(*) from public.list_board_comments(pg_temp.get('off1')::uuid)) = 2
+                     and (select l.card ? 'route' from public.get_board_post(pg_temp.get('off1')::uuid) l), '18 켜짐: 댓글 목록 · 글(카드 · 길) 읽힘');
+end $$;
+reset role;
+create temp table n18 as select (select count(*) from public.comments) as comments, (select count(*) from public.reactions) as reactions,
+  coalesce((select count(*) from public.meet_notifications), 0) as notes;
+grant select on n18 to authenticated;
 update public.feature_flags set enabled = false where key = 'board.cert.enabled';
-select pg_temp.login(pg_temp.uid('1e1')::text); set local role authenticated;
+
+-- 꺼짐: 회원(K)
+select pg_temp.login(pg_temp.uid('1d1')::text); set local role authenticated;
 do $$ begin
   perform pg_temp.ok(not exists (select 1 from public.list_board(null, 'latest', null, null, 50) l where l.cat = '러닝인증')
                      and not exists (select 1 from public.list_board(null, 'best', null, null, 50) l where l.cat = '러닝인증')
                      and not exists (select 1 from public.search_board('12/12') l where l.cat = '러닝인증'), '18 꺼짐 → 목록 · 베스트 · 찾기에 인증 글 0');
-  perform pg_temp.expect_error(format('select public.create_board_cert_post(%L, %L, %L::jsonb)', '꺼짐', '', pg_temp.card()), 'CERT_OFF');
+  perform pg_temp.expect_error($q$select public.list_board('러닝인증')$q$, 'BOARD_OFF');
+  perform pg_temp.expect_error(format('select * from public.get_board_post(%L)', pg_temp.get('off1')), 'BOARD_OFF');
+  perform pg_temp.expect_error(format('select * from public.list_board_comments(%L)', pg_temp.get('off1')), 'BOARD_OFF');
+  perform pg_temp.expect_error(format('select public.add_board_comment(%L, %L)', pg_temp.get('off1'), '꺼짐 댓글'), 'BOARD_OFF');
+  perform pg_temp.expect_error(format('select public.add_board_comment(%L, %L, %L)', pg_temp.get('off1'), '꺼짐 답글', pg_temp.get('off1c')), 'BOARD_OFF');
+  perform pg_temp.expect_error(format('select public.recommend_post(%L, true)', pg_temp.get('off1')), 'BOARD_OFF');
+  perform pg_temp.expect_error(format('select public.create_board_cert_post(%L, %L, %L::jsonb)', '꺼짐', '', pg_temp.card()), 'BOARD_OFF');
+  perform pg_temp.expect_error(format('select public.update_board_cert_post(%L, %L)', pg_temp.get('k1'), '새 제목'), 'BOARD_OFF');
   perform pg_temp.ok(not exists (select 1 from public.board_categories() where cat = '러닝인증'), '18 말머리 목록에 인증 0');
   perform pg_temp.ok((public.drop_my_board_routes() ->> 'dropped')::integer = 0, '18 꺼져도 내 길 지우기는 됨');
+  -- 게시판 다른 글은 그대로
+  perform pg_temp.ok(exists (select 1 from public.list_board(null, 'latest', null, null, 50)), '18 꺼짐: 다른 말머리 목록은 그대로');
 end $$;
 reset role;
+-- 꺼짐: 손님
+select pg_temp.login(''); set local role anon;
+do $$ begin
+  perform pg_temp.expect_error(format('select * from public.get_board_post(%L)', pg_temp.get('off1')), 'BOARD_OFF');
+  perform pg_temp.expect_error(format('select * from public.list_board_comments(%L)', pg_temp.get('off1')), 'BOARD_OFF');
+  perform pg_temp.expect_error($q$select public.list_board('러닝인증')$q$, 'BOARD_OFF');
+  perform pg_temp.ok(not exists (select 1 from public.list_board(null, 'latest', null, null, 50) l where l.cat = '러닝인증'), '18 꺼짐: 손님 목록에 인증 0');
+end $$;
+reset role;
+-- 꺼짐: 운영은 읽기 미리 보기만 · 댓글 · 추천은 운영도 막힘(알림이 생기지 않게)
+select pg_temp.login(pg_temp.uid('1f9')::text); set local role authenticated;
+do $$ begin
+  perform pg_temp.ok((select count(*) from public.get_board_post(pg_temp.get('off1')::uuid)) = 1, '18 꺼짐: 운영은 주소로 읽기(미리 보기)');
+  perform pg_temp.expect_error(format('select public.add_board_comment(%L, %L)', pg_temp.get('off1'), '운영 댓글'), 'BOARD_OFF');
+  perform pg_temp.expect_error(format('select public.recommend_post(%L, true)', pg_temp.get('off1')), 'BOARD_OFF');
+end $$;
+reset role;
+-- 꺼짐: 표에 바로 넣는 길(트리거)도 막힘 — 댓글 · 답글 · 추천 · 인증 글
 do $$ begin
   perform pg_temp.login(pg_temp.uid('1e1')::text);
-  perform pg_temp.expect_error($q$insert into public.posts(author_id, kind, body, visibility, board_cat, title) values (auth.uid(), 'GENERAL', '직접', 'PUBLIC', '러닝인증', '직접 넣기')$q$, 'CERT_OFF');
+  perform pg_temp.expect_error($q$insert into public.posts(author_id, kind, body, visibility, board_cat, title) values (auth.uid(), 'GENERAL', '직접', 'PUBLIC', '러닝인증', '직접 넣기')$q$, 'BOARD_OFF');
+  perform pg_temp.expect_error(format($q$insert into public.comments(post_id, author_id, body) values (%L, auth.uid(), '직접 댓글')$q$, pg_temp.get('off1')), 'BOARD_OFF');
+  perform pg_temp.expect_error(format($q$insert into public.comments(post_id, author_id, body, parent_id) values (%L, auth.uid(), '직접 답글', %L)$q$, pg_temp.get('off1'), pg_temp.get('off1c')), 'BOARD_OFF');
+  perform pg_temp.expect_error(format($q$insert into public.reactions(post_id, user_id, kind) values (%L, auth.uid(), 'CHEER')$q$, pg_temp.get('off1')), 'BOARD_OFF');
+  perform pg_temp.login('');
+  perform pg_temp.expect_error(format($q$insert into public.comments(post_id, author_id, body) values (%L, %L, '운영 SQL 댓글')$q$, pg_temp.get('off1'), pg_temp.uid('1e1')), 'BOARD_OFF');
+  perform pg_temp.expect_error(format($q$update public.comments set body = '고침' where id = %L$q$, pg_temp.get('off1c')), 'BOARD_OFF');
+  perform pg_temp.ok((select comments from n18) = (select count(*) from public.comments) and (select reactions from n18) = (select count(*) from public.reactions)
+                     and (select notes from n18) = coalesce((select count(*) from public.meet_notifications), 0), '18 꺼짐: 댓글 · 추천 · 알림 줄 0개 늘어남');
+  perform pg_temp.ok(pg_temp.card_of(pg_temp.get('off1')) is not null and pg_temp.route_of(pg_temp.get('off1')) is not null, '18 꺼짐: 카드 · 길 자료는 그대로');
 end $$;
+-- 꺼진 동안 운영이 글을 지우면 댓글 상태 바꾸기(⑲ board_post_gone)는 막히지 않음 — 다른 글로 확인하지 않고 트리거 열만 봄
+do $$ begin
+  perform pg_temp.ok((select pg_get_triggerdef(t.oid) from pg_trigger t where t.tgname = 'board_cert_lock' and t.tgrelid = 'public.comments'::regclass) !~ 'status',
+                     '18 댓글 막기는 status 바꾸기에 안 걸림');
+end $$;
+
+-- 다시 켬 = 그대로 다시 보임 · 댓글 · 추천 됨
+update public.feature_flags set enabled = true where key = 'board.cert.enabled';
+select pg_temp.login(pg_temp.uid('1d1')::text); set local role authenticated;
+do $$ begin
+  perform pg_temp.ok((select l.card ? 'route' and l.comment_count = 2 and l.up_count = 1 from public.get_board_post(pg_temp.get('off1')::uuid) l), '18 다시 켬: 글 · 카드 · 길 · 댓글 수 · 추천 그대로');
+  perform pg_temp.ok(exists (select 1 from public.list_board('러닝인증') l where l.id = pg_temp.get('off1')::uuid), '18 다시 켬: 인증 목록에 다시 보임');
+  perform public.add_board_comment(pg_temp.get('off1')::uuid, '다시 켬 댓글');
+  perform pg_temp.ok((select count(*) from public.list_board_comments(pg_temp.get('off1')::uuid)) = 3, '18 다시 켬: 댓글 됨');
+end $$;
+reset role;
+select pg_temp.login(''); set local role anon;
+do $$ begin
+  perform pg_temp.ok((select not (l.card ? 'route') from public.get_board_post(pg_temp.get('off1')::uuid) l), '18 다시 켬: 손님은 읽기 · 길 없음');
+end $$;
+reset role;
 
 do $$ begin raise notice 'ALL PASS — v2s_board_cert'; end $$;
 rollback;

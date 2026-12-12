@@ -14,7 +14,7 @@
 --   비공개 표 2: board_cert_routes(위) · runningbom_private.board_route_log(누가 · 어느 글 · 올림/지움 · 때 — 길 모양 자료 없음 · 위치정보 이용 확인자료 · 6개월 보관)
 --   guard_social_insert: "1시간 안 같은 본문" 검사가 빈 본문('')은 건너뜀(본문 없는 인증 글 2개가 막히지 않게 · 피드 글은 빈 본문이 없어 그대로)
 -- 서버에 두지 않는 것: 좌표(위도 · 경도) · GPX · 점마다의 시각 · 심박 · 칼로리 · 몸무게(그런 이름이 카드 어디에 있어도 거절).
--- 카드 검사 = site/lib/runcard/check.ts(checkCard · board: true · PR #238)와 같은 규칙 · 같은 까닭 이름(오류 hint) + 서버만 더(한글 금지 이름 · 동네는 시 · 군 · 구까지 · 막는 말 · 연락처 가림 · 닉네임).
+-- 카드 검사 = site/lib/runcard/check.ts(checkCard · board: true · PR #238)와 같은 규칙 · 같은 까닭 이름(오류 hint) + 서버만 더(막는 말 · 연락처 가림 · 닉네임).
 -- 길 모양: 0~1000 칸 정수 점 2~120개 · ar 0.01~100 · 앞뒤 가림 trim 200 · 500 · 1000(폰이 보고 · 0 = 끔은 게시판 안 됨). 만 19세 미만(meet_age_ok_for) ·
 --   board.cert.route 꺼짐이면 서버가 빼고 저장 · 위치 약관(LBS) 지금 판 동의가 없으면 거절(ROUTE_CONSENT_REQUIRED).
 --   손님 · 차단 사이(어느 쪽이든) · 길 스위치 꺼짐 · 글쓴이가 LBS 동의를 거둔 뒤 → 읽는 답에 route 없음.
@@ -23,7 +23,7 @@ begin;
 
 -- 0. 스위치 ------------------------------------------------------------------------------------------------
 insert into public.feature_flags(key, enabled, payload) values
-  ('board.cert.enabled', false, '{"note":"꺼짐 = 말머리 인증 · [인증하기] · 인증 글 쓰기 없음(CERT_OFF) · 목록에서 인증 글 빠짐"}'),
+  ('board.cert.enabled', false, '{"note":"꺼짐 = 인증 글 전부 준비 중(게시판 꺼짐과 같은 BOARD_OFF · 운영은 미리 보기) · 말머리 인증 없음 · 목록 · 찾기 · 베스트에서 빠짐 · 댓글 · 추천 막힘 · 자료는 그대로"}'),
   ('board.cert.route', false, '{"note":"꺼짐 = 인증 글의 길 모양을 서버가 빼고 저장 · 이미 있는 길도 안 보임. 정책 PR 과 같은 날에만 켬"}')
 on conflict (key) do nothing;
 
@@ -93,10 +93,16 @@ language sql immutable set search_path = '' as $$
   select array['질문', '잡담', '훈련', '장비', '대회', '러닝인증', '공지']
 $$;
 
+-- 게시판 꺼짐(board_on)과 같은 규칙: 스위치 켜짐 또는 운영(미리 보기 · 읽기 · 쓰기). 꺼지면 인증 글은 어디서나 BOARD_OFF(준비 중) · 자료는 그대로.
 create or replace function runningbom_private.board_cert_on() returns boolean
 language sql stable security definer set search_path = '' as $$
-  select runningbom_private.flag_on('board.cert.enabled');
+  select runningbom_private.flag_on('board.cert.enabled') or (auth.uid() is not null and public.is_admin());
 $$;
+create or replace function runningbom_private.board_cert_require_on() returns void
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not runningbom_private.board_cert_on() then perform runningbom_private.fail('BOARD_OFF', '인증 준비 중'); end if;
+end $$;
 
 -- 위치 약관(LBS) 지금 판에 동의한 상태인가. 옛 표 user_consents + (있으면) 새 표 user_consent_events 를 한 시간 줄로 보고 마지막 것.
 -- 같은 시각이면 새 표가 이김(#233 consent_state_of 와 같은 규칙). 판은 consent_requirements('LBS').current_version.
@@ -154,7 +160,7 @@ do $$ begin
   end if;
 end $$;
 
--- 날짜 "YYYY-MM-DD" 가 진짜 있는 날인가(check.ts parseDay — 범위는 안 봄)
+-- 날짜 "YYYY-MM-DD" 가 진짜 있는 날인가(check.ts parseDay). 범위(2000-01-01 ~ 한국 오늘 + 1일)는 board_card_clean 이 봄.
 create or replace function runningbom_private.board_day_ok(p text) returns boolean
 language plpgsql immutable set search_path = '' as $$
 begin
@@ -166,8 +172,8 @@ end $$;
 -- ── 카드 검사: site/lib/runcard/check.ts(PR #238 · 20-P1)와 같은 규칙 · 같은 순서 · 같은 까닭 이름 ───────────────────────────────
 -- 오류 = 코드(CARD_TOO_BIG · CARD_BANNED_KEY · CARD_INVALID · ROUTE_INVALID · ROUTE_TRIM) + hint = check.ts 의 reason 글 그대로
 --   (too_big · too_deep · forbidden:<이름> · v · theme · date · side · items · items[0].pace · total.sec · fields.count · fields.cadence · route.pts · route.trim …).
--- check.ts 보다 서버가 더 막는 것(서버만): 한글 금지 이름(심박 · 칼로리 · 몸무게 · 위도 …) · 동네는 시 · 군 · 구로 끝나는 한글만(fields.region)
---   · 막는 말(BANNED_WORD) · 연락처 가림 · 닉네임은 글쓴이 것으로 · 스위치 · 19세 · 위치 동의.
+-- 한글 금지 이름(15 조각) · 동네 시 · 군 · 구 · 날짜 2000-01-01 ~ 한국 오늘 + 1일도 check.ts(#238 d872eee3)와 같음.
+-- check.ts 에 없는 것(서버만): 막는 말(BANNED_WORD) · 연락처 가림 · 닉네임은 글쓴이 것으로 · 스위치 · 19세 · 위치 동의.
 
 -- 좌표 · 몸 자료처럼 보이는 이름(check.ts forbiddenKey 그대로 + 한글 낱말)
 create or replace function runningbom_private.board_card_key_bad(p_key text) returns boolean
@@ -274,6 +280,10 @@ begin
      or not runningbom_private.board_day_ok(p_card ->> 'date') then
     perform runningbom_private.fail('CARD_INVALID', 'date');
   end if;
+  -- 2000-01-01 ~ 한국 날짜 오늘 + 1일(시간대 · 자정 넘김)
+  if (p_card ->> 'date')::date not between date '2000-01-01' and (now() at time zone 'Asia/Seoul')::date + 1 then
+    perform runningbom_private.fail('CARD_INVALID', 'date');
+  end if;
   if (p_card -> 'side') is distinct from '"left"'::jsonb and (p_card -> 'side') is distinct from '"right"'::jsonb then
     perform runningbom_private.fail('CARD_INVALID', 'side');
   end if;
@@ -360,9 +370,9 @@ begin
       v_fields := v_fields || jsonb_build_object('streak', f -> 'streak');
     end if;
     if f ? 'region' then
-      -- 서버만: 시 · 군 · 구까지(한글 · 빈칸 · 끝 글자 시/군/구). 동 · 읍 · 면 · 길 · 번지 · 숫자는 거절.
+      -- 시 · 군 · 구까지(끝 글자 시/군/구 — check.ts REGION_END 와 같음). 동 · 읍 · 면 단위는 거절.
       v_fields := v_fields || jsonb_build_object('region', runningbom_private.board_card_text(f -> 'region', 'fields.region', p_post, p_author));
-      if (v_fields ->> 'region') !~ '^[가-힣 ]{1,19}[시군구]$' then perform runningbom_private.fail('CARD_INVALID', 'fields.region'); end if;
+      if (v_fields ->> 'region') !~ '[시군구]$' then perform runningbom_private.fail('CARD_INVALID', 'fields.region'); end if;
     end if;
     if f ? 'stamp' then
       v_fields := v_fields || jsonb_build_object('stamp', runningbom_private.board_card_text(f -> 'stamp', 'fields.stamp', p_post, p_author));
@@ -440,7 +450,7 @@ language plpgsql security definer set search_path = '' as $$
 begin
   if tg_op = 'INSERT' then
     if new.board_cat = '러닝인증' and auth.uid() is not null and not runningbom_private.board_cert_on() then
-      perform runningbom_private.fail('CERT_OFF', '인증 준비 중');
+      perform runningbom_private.fail('BOARD_OFF', '인증 준비 중');
     end if;
   elsif new.board_cat is distinct from old.board_cat and '러닝인증' in (coalesce(new.board_cat, ''), coalesce(old.board_cat, '')) and auth.uid() is not null then
     perform runningbom_private.fail('INVALID_INPUT', '인증 글 말머리는 바꿀 수 없어요');
@@ -488,6 +498,72 @@ drop trigger if exists board_route_log on runningbom_private.board_cert_routes;
 create trigger board_route_log after insert or delete on runningbom_private.board_cert_routes
   for each row execute function runningbom_private.board_route_log_write();
 
+-- 3-2c. 인증 스위치가 꺼져 있으면 인증 글에 댓글 · 답글 · 추천(reactions)을 못 닮(어느 길이든 · 운영도 · 게시판 꺼짐과 같은 BOARD_OFF).
+--   BEFORE 라서 줄이 안 생김 → 알림 트리거(댓글 insert 뒤)도 안 돎. 글 지움에 따른 댓글 상태 바꾸기 · 추천 취소(delete)는 막지 않음.
+create or replace function runningbom_private.board_cert_lock() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not runningbom_private.flag_on('board.cert.enabled')
+     and exists (select 1 from public.posts p where p.id = new.post_id and p.board_cat = '러닝인증') then
+    perform runningbom_private.fail('BOARD_OFF', '인증 준비 중');
+  end if;
+  return new;
+end $$;
+drop trigger if exists board_cert_lock on public.comments;
+create trigger board_cert_lock before insert or update of body, parent_id, post_id on public.comments
+  for each row execute function runningbom_private.board_cert_lock();
+drop trigger if exists board_cert_lock on public.reactions;
+create trigger board_cert_lock before insert or update on public.reactions
+  for each row execute function runningbom_private.board_cert_lock();
+
+-- 3-2d. 댓글 목록 — ⑲ 원문 그대로 + 인증 글이면 인증 스위치 확인(꺼지면 BOARD_OFF · 준비 중)
+create or replace function public.list_board_comments(
+  p_post_id uuid, p_after timestamptz default null, p_after_id uuid default null, p_limit integer default 50
+) returns table (
+  id uuid, post_id uuid, parent_id uuid, author_id uuid, author_nickname text, author_color text, author_level integer,
+  body text, created_at timestamptz, edited_at timestamptz, deleted boolean, is_post_author boolean, mine boolean, link_ok boolean
+)
+language plpgsql stable security definer set search_path = '' as $$
+declare v_author uuid; v_lim integer;
+        v_min_id constant uuid := '00000000-0000-0000-0000-000000000000';
+begin
+  perform runningbom_private.board_require_on();
+  if exists (select 1 from public.posts p where p.id = p_post_id and p.board_cat = '러닝인증') then
+    perform runningbom_private.board_cert_require_on();
+  end if;
+  select p.author_id into v_author from public.posts p
+   where p.id = p_post_id and p.board_cat is not null and p.status = 'ACTIVE' and runningbom_private.board_seen(p.author_id, 'POST', p.id);
+  if not found then perform runningbom_private.fail('NOT_FOUND', '글 없음'); end if;
+  v_lim := least(greatest(coalesce(p_limit, runningbom_private.board_limit('comments_page')), 1), runningbom_private.board_limit('comments_page_max'));
+  return query
+  with roots as (
+    select c.id as rid, c.created_at as rat,
+           (c.status = 'ACTIVE' and runningbom_private.board_seen(c.author_id, 'COMMENT', c.id)) as shown
+      from public.comments c
+     where c.post_id = p_post_id and c.parent_id is null
+       and (p_after is null or (c.created_at, c.id) > (p_after, coalesce(p_after_id, v_min_id)))
+       and ((c.status = 'ACTIVE' and runningbom_private.board_seen(c.author_id, 'COMMENT', c.id))
+            or exists (select 1 from public.comments x where x.parent_id = c.id and x.status = 'ACTIVE'
+                         and runningbom_private.board_seen(x.author_id, 'COMMENT', x.id)))
+     order by c.created_at, c.id
+     limit v_lim
+  ), lines as (
+    select r.rid, r.rat, 0 as lvl, c.*, r.shown from roots r join public.comments c on c.id = r.rid
+    union all
+    select r.rid, r.rat, 1 as lvl, c.*, true from roots r join public.comments c on c.parent_id = r.rid
+     where c.status = 'ACTIVE' and runningbom_private.board_seen(c.author_id, 'COMMENT', c.id)
+  )
+  select l.id, l.post_id, l.parent_id,
+         case when not l.shown or auth.uid() is null then null else l.author_id end,
+         case when l.shown then pr.nickname end, case when l.shown then pr.avatar_color end,
+         case when l.shown then runningbom_private.level_for(l.author_id) end,
+         case when l.shown then l.body end, l.created_at, l.edited_at, not l.shown,
+         l.shown and l.author_id = v_author, l.shown and coalesce(l.author_id = auth.uid(), false),
+         l.shown and runningbom_private.board_link_ok(l.author_id, l.created_at)
+    from lines l left join public.profiles pr on pr.user_id = l.author_id
+   order by l.rat, l.rid, l.lvl, l.created_at, l.id;
+end $$;
+
 -- 3-3. 도배 막기(2026-10 member_chat_automation 원문) — "1시간 안 같은 본문"이 빈 본문('', 러닝인증 글만 가능)은 건너뜀. 나머지 그대로.
 create or replace function runningbom_private.guard_social_insert() returns trigger
 language plpgsql security definer set search_path = '' as $$
@@ -530,7 +606,7 @@ begin
   if v_tab not in ('latest', 'best') or (p_cat is not null and not (p_cat = any (runningbom_private.board_cats()))) then
     perform runningbom_private.fail('INVALID_INPUT', '보기 확인');
   end if;
-  if p_cat = '러닝인증' and not v_cert then perform runningbom_private.fail('CERT_OFF', '인증 준비 중'); end if;
+  if p_cat = '러닝인증' and not v_cert then perform runningbom_private.fail('BOARD_OFF', '인증 준비 중'); end if;
   v_lim := least(greatest(coalesce(p_limit, runningbom_private.board_limit('page')), 1), runningbom_private.board_limit('page_max'));
   if v_tab = 'latest' and p_cat is null and p_before is null then
     select array_agg(x.pid order by x.at desc, x.pid desc) into v_ids from (
@@ -579,7 +655,7 @@ begin
   if char_length(v_q) > 40 or (p_cat is not null and not (p_cat = any (runningbom_private.board_cats()))) then
     perform runningbom_private.fail('INVALID_INPUT', '찾는 말 확인');
   end if;
-  if p_cat = '러닝인증' and not v_cert then perform runningbom_private.fail('CERT_OFF', '인증 준비 중'); end if;
+  if p_cat = '러닝인증' and not v_cert then perform runningbom_private.fail('BOARD_OFF', '인증 준비 중'); end if;
   v_like := '%' || replace(replace(replace(v_q, '\', '\\'), '%', '\%'), '_', '\_') || '%';
   v_lim := least(greatest(coalesce(p_limit, runningbom_private.board_limit('page')), 1), runningbom_private.board_limit('page_max'));
   select array_agg(x.pid order by x.at desc, x.pid desc) into v_ids from (
@@ -594,7 +670,7 @@ begin
   return query select * from runningbom_private.board_card_rows(v_ids, false);
 end $$;
 
--- 글 하나 — ⑲ 그대로 + 줄 끝 card(손님 · 길 꺼짐이면 route 없음). 인증 글은 스위치가 꺼져도 주소로는 읽힘(알림 · 내 글에서 들어옴).
+-- 글 하나 — ⑲ 그대로 + 줄 끝 card(손님 · 길 꺼짐이면 route 없음). 인증 스위치가 꺼지면 인증 글은 주소로 들어와도 BOARD_OFF(준비 중 · 게시판 꺼짐과 같음).
 drop function if exists public.get_board_post(uuid);
 create function public.get_board_post(p_post_id uuid)
 returns table (
@@ -608,6 +684,9 @@ begin
   if not exists (select 1 from public.posts p where p.id = p_post_id and p.board_cat is not null and p.status = 'ACTIVE'
                    and runningbom_private.board_seen(p.author_id, 'POST', p.id)) then
     perform runningbom_private.fail('NOT_FOUND', '글 없음');
+  end if;
+  if exists (select 1 from public.posts p where p.id = p_post_id and p.board_cat = '러닝인증') then
+    perform runningbom_private.board_cert_require_on();
   end if;
   return query
   select r.id, r.cat, r.title, p.body, r.author_id, r.author_nickname, r.author_color, r.author_level,
@@ -640,7 +719,7 @@ declare v_uid uuid; v_title text := regexp_replace(trim(coalesce(p_title, '')), 
         v_id uuid := gen_random_uuid(); v_saved text; v_saved_title text; v_card jsonb; v_shape jsonb; v_route text; r record; n integer;
 begin
   perform runningbom_private.board_require_on();
-  if not runningbom_private.board_cert_on() then perform runningbom_private.fail('CERT_OFF', '인증 준비 중'); end if;
+  perform runningbom_private.board_cert_require_on();
   v_uid := runningbom_private.require_feed_writer();
   if char_length(v_title) not between 2 and 60 or char_length(v_body) > 2000 or (v_body = '' and (p_card is null or jsonb_typeof(p_card) = 'null')) then
     perform runningbom_private.fail('INVALID_INPUT', '제목 2~60자 · 본문 2,000자까지(카드가 없으면 본문 필요)');
@@ -685,7 +764,7 @@ language plpgsql security definer set search_path = '' as $$
 declare v_uid uuid; v record; v_title text; v_body text; v_saved text; v_saved_title text; r record;
 begin
   perform runningbom_private.board_require_on();
-  if not runningbom_private.board_cert_on() then perform runningbom_private.fail('CERT_OFF', '인증 준비 중'); end if;
+  perform runningbom_private.board_cert_require_on();
   v_uid := runningbom_private.require_feed_writer();
   select p.title, p.body, p.card into v from public.posts p
    where p.id = p_post_id and p.author_id = v_uid and p.board_cat = '러닝인증' and p.status = 'ACTIVE' for update;
@@ -741,7 +820,7 @@ begin
   for f in
     select p.oid::regprocedure as sig, n.nspname as ns, p.proname as name
       from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-     where (n.nspname = 'runningbom_private' and p.proname in ('board_cert_limit', 'board_cats', 'board_cert_on', 'board_card_key_bad', 'board_card_find_bad',
+     where (n.nspname = 'runningbom_private' and p.proname in ('board_cert_limit', 'board_cats', 'board_cert_on', 'board_cert_require_on', 'board_cert_lock', 'board_card_key_bad', 'board_card_find_bad',
               'board_json_bytes', 'board_num_in', 'board_near', 'board_day_ok', 'board_card_text', 'board_card_clean', 'board_card_view', 'board_card_rows', 'board_cert_guard', 'board_cert_clear',
               'board_lbs_ok', 'board_strip_routes', 'board_lbs_withdrawn', 'board_route_log_write'))
         or (n.nspname = 'public' and p.proname in ('list_board', 'search_board', 'get_board_post', 'board_categories', 'create_board_cert_post',

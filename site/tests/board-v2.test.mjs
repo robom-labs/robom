@@ -148,10 +148,12 @@ test("⑳ 러닝인증: 보내기 전 검사 · 카드 줄 · 오류 글", async
 
   const saved = await b.createBoardCertPost(fakeDb({ [LIVE_RPC.createBoardCertPost]: { data: { id: "p", masked: false, warning: null, route: "age" }, error: null } }), { title: "인증 제목", card });
   assert.deepEqual(saved.data, { id: "p", masked: false, warning: null, route: "age" });
-  for (const [code, hint] of [["CARD_BANNED_KEY", "forbidden:hr"], ["ROUTE_TRIM", "route.trim"], ["CARD_INVALID", "items[0].pace"], ["ROUTE_CONSENT_REQUIRED", "위치 약관 동의가 있어야 길 모양을 올려요"], ["CERT_OFF", "인증 준비 중"]]) {
+  for (const [code, hint] of [["CARD_BANNED_KEY", "forbidden:hr"], ["ROUTE_TRIM", "route.trim"], ["CARD_INVALID", "items[0].pace"], ["ROUTE_CONSENT_REQUIRED", "위치 약관 동의가 있어야 길 모양을 올려요"], ["CERT_RATE_LIMIT", "인증 글은 하루 5개까지"]]) {
     const out = await b.createBoardCertPost(fakeDb({ [LIVE_RPC.createBoardCertPost]: { data: null, error: { message: code, hint, code: "P0001" } } }), { title: "인증 제목", card });
     assert.deepEqual([out.error.code, out.error.text, out.error.hint], [code, b.BOARD_TEXT[code], hint], code);
   }
+  const off = await b.createBoardCertPost(fakeDb({ [LIVE_RPC.createBoardCertPost]: { data: null, error: { message: "BOARD_OFF", hint: "인증 준비 중", code: "P0001" } } }), { title: "인증 제목", card });
+  assert.deepEqual([off.error.code, off.error.text], ["BOARD_OFF", "인증 준비 중"], "인증 꺼짐 = 게시판 꺼짐과 같은 코드 · 글은 hint");
   const flags = await b.boardCertEnabled(fakeDb({ feature_flags: { data: [{ key: "board.cert.enabled", enabled: true }, { key: "board.cert.route", enabled: false }], error: null } }));
   assert.deepEqual(flags, { ok: true, data: { cert: true, route: false } });
   const cats = await b.boardCategories(fakeDb({ [LIVE_RPC.boardCategories]: { data: [{ cat: "러닝인증", chip: "인증", can_write: true }], error: null } }));

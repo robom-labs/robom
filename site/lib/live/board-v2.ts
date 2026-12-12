@@ -3,7 +3,8 @@
 // 스위치 board.enabled 가 꺼져 있으면(기본) 서버 함수가 BOARD_OFF → 화면은 메뉴 · 주소에서 게시판을 숨김(boardEnabled 로 먼저 봄).
 // 지우기 · 신고 · 차단은 새 함수가 아니라 지금 함수(delete_feed_post · delete_feed_comment · submit_report · blocks)를 그대로 부른다.
 // ⑳ 러닝인증(20261212190000_v2s_board_cert.sql): 말머리 "러닝인증"(칩 "인증") · 글에 카드 자료(card) · 스위치 board.cert.enabled · board.cert.route(둘 다 기본 꺼짐).
-//   카드 검사는 lib/runcard/check.ts(checkCard · board: true)와 서버가 같은 규칙 · 같은 까닭(서버 오류 hint = check.ts reason). 여기서는 크기만 미리 봄.
+//   카드 검사는 lib/runcard/check.ts(checkCard · board: true · today: koreaDay(Date.now()))와 서버가 같은 규칙 · 같은 까닭(서버 오류 hint = check.ts reason). 여기서는 크기만 미리 봄.
+//   board.cert.enabled 꺼짐 = 인증 글은 어디서나 BOARD_OFF(hint "인증 준비 중" · 게시판 꺼짐과 같음): 쓰기 · 글 · 댓글 목록 · 댓글 · 추천 · 말머리 목록에서 빠짐. 운영은 읽기 미리 보기.
 import type { DbResult, LiveDb } from "./db";
 import { toLiveError, type LiveError } from "./errors";
 import { LIVE_RPC, LIVE_TABLE } from "./api";
@@ -46,7 +47,6 @@ export const BOARD_TEXT = {
   SEARCH_TOO_SHORT: "두 글자부터",
   NOT_FOUND: "글 없음",
   // ⑳ 러닝인증 — 카드 오류의 hint 는 check.ts 까닭(items[0].pace · route.trim · forbidden:hr …)이라 화면 글은 여기 것을 씀
-  CERT_OFF: "인증 준비 중",
   CERT_RATE_LIMIT: "인증 글은 하루 5개까지",
   CARD_INVALID: "카드 내용 확인",
   CARD_TOO_BIG: "카드가 너무 커요",
@@ -235,12 +235,14 @@ export async function reportBoard(db: LiveDb, target: "POST" | "COMMENT", id: st
 }
 
 // ── ⑳ 러닝인증(20261212190000_v2s_board_cert) ──
-/** 카드 오류(CARD_* · ROUTE_* · CERT_*)는 화면 글을 BOARD_TEXT 로 · 서버 hint(check.ts 까닭)는 hint 에 그대로. */
+/** 카드 오류(CARD_* · ROUTE_* · CERT_RATE_LIMIT)는 화면 글을 BOARD_TEXT 로 · 서버 hint(check.ts 까닭)는 hint 에 그대로. */
 function doneCert<T, R>(result: DbResult<T>, map: (data: T) => R): LiveResult<R> {
   if (!result.error) return { ok: true, data: map(result.data as T) };
   const error = toLiveError(result.error)!;
   const code = (Object.keys(BOARD_TEXT) as BoardCode[]).find((key) => key === error.code || error.raw === key);
-  return { ok: false, error: code ? { ...error, code, text: BOARD_TEXT[code] } : error };
+  if (!code) return { ok: false, error };
+  // 인증 스위치 꺼짐 = 게시판 꺼짐과 같은 BOARD_OFF · hint "인증 준비 중"
+  return { ok: false, error: { ...error, code, text: code === "BOARD_OFF" && error.hint ? error.hint : BOARD_TEXT[code] } };
 }
 /** 스위치 board.cert.enabled(말머리 · 쓰기) · board.cert.route(길 모양) — feature_flags 는 손님도 읽음. */
 export async function boardCertEnabled(db: LiveDb): Promise<LiveResult<{ cert: boolean; route: boolean }>> {

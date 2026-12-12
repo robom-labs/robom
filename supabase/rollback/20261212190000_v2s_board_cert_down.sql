@@ -1,7 +1,7 @@
 -- 되돌리기: 20261212190000_v2s_board_cert.sql — 새 함수 · 트리거를 지우고 스위치를 끔. 자료는 하나도 지우지 않음.
 -- 남김: posts.card 칸 · 그 제약 2개(posts_card_check · posts_card_cat_check) · 안의 자료 · 비공개 표 2(board_cert_routes 길 모양 · board_route_log 확인자료 6개월)
 --   · 스위치 줄(꺼진 채). 되돌린 뒤에는 길 모양을 읽는 함수가 없어 아무에게도 안 보임.
--- list_board · search_board · get_board_post: ⑲(20261212130000_v2s_board) 원문 그대로(줄 끝 card 칸 없음).
+-- list_board · search_board · get_board_post · list_board_comments: ⑲(20261212130000_v2s_board) 원문 그대로(줄 끝 card 칸 없음 · 인증 스위치 확인 없음).
 -- guard_social_insert: 2026-10 member_chat_automation 원문 그대로.
 -- 말머리 제약 · 본문 제약: 인증 글이 하나도 없으면 ⑲ · 2026-10 모양 그대로 되돌림. 있으면 넓힌 제약을 남김(줄이 깨지지 않게) — NOTICE 로 알림.
 --   (되돌린 뒤 남은 인증 글은 ⑲ 목록의 "전체"에 카드 없이 보여요. 숨기려면 운영이 board.enabled 를 끄거나 글을 가림.)
@@ -13,6 +13,8 @@ drop trigger if exists board_cert_clear on public.posts;
 drop trigger if exists board_route_log on public.posts;
 drop trigger if exists board_lbs_withdrawn on public.user_consents;
 drop trigger if exists board_route_log on runningbom_private.board_cert_routes;
+drop trigger if exists board_cert_lock on public.comments;
+drop trigger if exists board_cert_lock on public.reactions;
 do $$ begin
   if to_regclass('public.user_consent_events') is not null then
     execute 'drop trigger if exists board_lbs_withdrawn on public.user_consent_events';
@@ -130,6 +132,51 @@ begin
   end loop;
 end $$;
 
+-- ⑲ 원문 그대로(20261212130000_v2s_board.sql · 같은 인자라 권한 그대로)
+create or replace function public.list_board_comments(
+  p_post_id uuid, p_after timestamptz default null, p_after_id uuid default null, p_limit integer default 50
+) returns table (
+  id uuid, post_id uuid, parent_id uuid, author_id uuid, author_nickname text, author_color text, author_level integer,
+  body text, created_at timestamptz, edited_at timestamptz, deleted boolean, is_post_author boolean, mine boolean, link_ok boolean
+)
+language plpgsql stable security definer set search_path = '' as $$
+declare v_author uuid; v_lim integer;
+        v_min_id constant uuid := '00000000-0000-0000-0000-000000000000';
+begin
+  perform runningbom_private.board_require_on();
+  select p.author_id into v_author from public.posts p
+   where p.id = p_post_id and p.board_cat is not null and p.status = 'ACTIVE' and runningbom_private.board_seen(p.author_id, 'POST', p.id);
+  if not found then perform runningbom_private.fail('NOT_FOUND', '글 없음'); end if;
+  v_lim := least(greatest(coalesce(p_limit, runningbom_private.board_limit('comments_page')), 1), runningbom_private.board_limit('comments_page_max'));
+  return query
+  with roots as (
+    select c.id as rid, c.created_at as rat,
+           (c.status = 'ACTIVE' and runningbom_private.board_seen(c.author_id, 'COMMENT', c.id)) as shown
+      from public.comments c
+     where c.post_id = p_post_id and c.parent_id is null
+       and (p_after is null or (c.created_at, c.id) > (p_after, coalesce(p_after_id, v_min_id)))
+       and ((c.status = 'ACTIVE' and runningbom_private.board_seen(c.author_id, 'COMMENT', c.id))
+            or exists (select 1 from public.comments x where x.parent_id = c.id and x.status = 'ACTIVE'
+                         and runningbom_private.board_seen(x.author_id, 'COMMENT', x.id)))
+     order by c.created_at, c.id
+     limit v_lim
+  ), lines as (
+    select r.rid, r.rat, 0 as lvl, c.*, r.shown from roots r join public.comments c on c.id = r.rid
+    union all
+    select r.rid, r.rat, 1 as lvl, c.*, true from roots r join public.comments c on c.parent_id = r.rid
+     where c.status = 'ACTIVE' and runningbom_private.board_seen(c.author_id, 'COMMENT', c.id)
+  )
+  select l.id, l.post_id, l.parent_id,
+         case when not l.shown or auth.uid() is null then null else l.author_id end,
+         case when l.shown then pr.nickname end, case when l.shown then pr.avatar_color end,
+         case when l.shown then runningbom_private.level_for(l.author_id) end,
+         case when l.shown then l.body end, l.created_at, l.edited_at, not l.shown,
+         l.shown and l.author_id = v_author, l.shown and coalesce(l.author_id = auth.uid(), false),
+         l.shown and runningbom_private.board_link_ok(l.author_id, l.created_at)
+    from lines l left join public.profiles pr on pr.user_id = l.author_id
+   order by l.rat, l.rid, l.lvl, l.created_at, l.id;
+end $$;
+
 -- 2026-10 member_chat_automation 원문 그대로
 create or replace function runningbom_private.guard_social_insert() returns trigger
 language plpgsql security definer set search_path = '' as $$
@@ -171,6 +218,8 @@ drop function if exists runningbom_private.board_near(numeric, numeric, numeric)
 drop function if exists runningbom_private.board_day_ok(text);
 drop function if exists runningbom_private.board_card_key_bad(text);
 drop function if exists runningbom_private.board_lbs_ok(uuid);
+drop function if exists runningbom_private.board_cert_lock();
+drop function if exists runningbom_private.board_cert_require_on();
 drop function if exists runningbom_private.board_cert_on();
 drop function if exists runningbom_private.board_cats();
 drop function if exists runningbom_private.board_cert_limit(text);
