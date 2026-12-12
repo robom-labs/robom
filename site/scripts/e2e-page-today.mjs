@@ -6,6 +6,7 @@
 // 5) 미세먼지: 자료가 없으면(지금 기상청 파일 pm25: null) 칸이 없고, 자료가 있으면 보인다(가짜 값 없음).
 // 6) 덜컥 밀림: 날씨가 늦게 와도 폰 CLS 0.1 이하.
 // v2 1차: 그림 아래 범례·쓰는 법 글 0 · 코치 말은 눌렀을 때만 · 알약 잘림 0(1번 단계에서).
+// 7) 로봄 앱 웹 화면(UA RobomApp/) 태블릿 800×1280: 왼쪽 메뉴 줄·휴대폰으로 보내기·앱 받기 없이 본문이 왼쪽 끝까지. 보통 브라우저는 그대로.
 // 모든 단계에서 위치 요청 0번. BROWSER=webkit 로 웹킷. E2E_TODAY_PORT 로 포트(기본 5000).
 import assert from "node:assert/strict";
 import { chromium, webkit } from "playwright";
@@ -41,8 +42,8 @@ function forecast(now = Date.now(), tune = () => ({})) {
   return { v: 1, provider: "kma", base: `${kst(0)}T05:00+09:00`, fetchedAt: now, grid: { nx: 59, ny: 127 }, hours };
 }
 
-async function open({ width = 390, height = 844, seed, hint = false, slowAuth = 0, display, region, clockAt, tune, weatherDelay = 0 } = {}) {
-  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: "reduce", locale: "ko-KR", timezoneId: "Asia/Seoul" });
+async function open({ width = 390, height = 844, userAgent, seed, hint = false, slowAuth = 0, display, region, clockAt, tune, weatherDelay = 0 } = {}) {
+  const context = await browser.newContext({ viewport: { width, height }, ...(userAgent ? { userAgent } : {}), deviceScaleFactor: 1, reducedMotion: "reduce", locale: "ko-KR", timezoneId: "Asia/Seoul" });
   const now = clockAt ? clockAt.getTime() : Date.now();
   await context.route(/open-meteo\.com/, (route) => route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: "{}" }));
   await context.route(KMA_FILE, async (route) => {
@@ -207,6 +208,28 @@ if (browserType === chromium) {
     assert.ok(mine <= 0.1, `${label}: 오늘 화면 CLS ${mine.toFixed(3)} > 0.1`);
     // 손님은 틀도 그대로라 전체가 0.1 이하여야 한다. 회원(로그인 표시)은 미리 보기 띠가 하이드레이션 뒤 사라지는 틀 몫이 있어 REQUESTS(0-B)로.
     if (label === "손님") assert.ok(all <= 0.1, `${label}: 폰 CLS ${all.toFixed(3)} > 0.1`);
+    await countLoc(page);
+    await context.close();
+  }
+}
+
+// 7) 로봄 앱 웹 화면: 태블릿 폭에서도 왼쪽 메뉴 줄·보내기 버튼 없음(앱이 자기 아래 탭을 가짐). 같은 폭 보통 브라우저는 그대로.
+{
+  const TABLET_UA = "Mozilla/5.0 (Linux; Android 14; SM-X710N; wv) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
+  for (const app of [true, false]) {
+    const { context, page } = await open({ width: 800, height: 1280, userAgent: app ? `${TABLET_UA} RobomApp/1` : TABLET_UA });
+    await page.goto(`${baseUrl}/today/`, { waitUntil: "load" });
+    await scoreShown(page);
+    const label = app ? "앱 800" : "브라우저 800";
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.robomApp ?? null), app ? "1" : null, `${label}: html data-robom-app`);
+    assert.equal(await page.locator(".sh-side").isVisible(), !app, `${label}: 왼쪽 메뉴 줄`);
+    const left = await page.locator(".sh-main").evaluate((node) => Math.round(node.getBoundingClientRect().left));
+    if (app) assert.equal(left, 0, `${label}: 본문이 왼쪽 끝까지`); else assert.ok(left > 0, `${label}: 레일 옆 본문`);
+    if (app) {
+      assert.equal(await page.getByText("휴대폰으로 보내기").filter({ visible: true }).count(), 0, `${label}: 휴대폰으로 보내기 없음`);
+      assert.equal(await page.locator('[data-overlay="phone"]').filter({ visible: true }).count(), 0, `${label}: QR·앱 받기 버튼 없음`);
+      assert.ok(await page.locator(".sh-top").isVisible(), `${label}: 위쪽 줄은 그대로`);
+    }
     await countLoc(page);
     await context.close();
   }
