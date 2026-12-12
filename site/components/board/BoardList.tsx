@@ -1,0 +1,165 @@
+"use client";
+// ⑲ 게시판 목록(62-6): 최신 | 베스트 · 말머리 칩(전체 + 5) · 공지(맨 위 2개까지) · 제목 찾기(두 글자부터) · 20줄씩 [더 보기] · 뒤로 오면 보던 자리.
+// 손님도 읽기. 글쓰기는 회원만(손님은 로그인 시트). 폰은 오른쪽 아래 떠 있는 [글쓰기] + 목록 아래 빈칸 64px(62-14 ⑦).
+import { useCallback, useEffect, useRef, useState } from "react";
+import { openLogin } from "@/components/auth/LoginSheet";
+import { SearchField } from "@/components/search/SearchField";
+import { A } from "@/components/ui/A";
+import { Button, EmptyState, ErrorState, Skeleton } from "@/components/ui/ds";
+import { PageHeader } from "@/components/ui/PageHeader";
+import {
+  BOARD_FILTERS, BOARD_LIMITS, boardErrorText, boardPostHref, listBoard, nextCursor, searchBoard,
+  type BoardCursor, type BoardFilter, type BoardRow, type BoardTab,
+} from "@/lib/live/board";
+import type { LiveDb } from "@/lib/live/db";
+import { BestBadge, BoardGate, Byline, CatChip, IcComment, IcPen, IcUp, MeetSwitch } from "./parts";
+import { useBoardMe, useBoardSwitch } from "./use-board";
+
+const BACK_KEY = "robom:board-list";
+type View = { tab: BoardTab; cat: BoardFilter; query: string };
+type Saved = View & { rows: BoardRow[]; cursor: BoardCursor | null; more: boolean; bestShown: boolean; y: number; at: number };
+
+function readBack(): Saved | null {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(BACK_KEY) ?? "null") as Saved | null;
+    return saved && Date.now() - saved.at < 30 * 60_000 ? saved : null;
+  } catch { return null; }
+}
+
+export function BoardList() {
+  return (
+    <>
+      <MeetSwitch here="board" />
+      <BoardGate><BoardListOn /></BoardGate>
+    </>
+  );
+}
+
+function BoardListOn() {
+  const { db } = useBoardSwitch();
+  const me = useBoardMe();
+  // 보던 자리(글을 보고 뒤로 왔을 때)는 처음 값으로 한 번만 읽는다(effect 안에서 상태를 다시 쓰지 않게).
+  const [back] = useState(readBack);
+  const [view, setView] = useState<View>(() => (back ? { tab: back.tab, cat: back.cat, query: back.query } : { tab: "latest", cat: "전체", query: "" }));
+  const [rows, setRows] = useState<BoardRow[] | null>(back?.rows ?? null);
+  const [cursor, setCursor] = useState<BoardCursor | null>(back?.cursor ?? null);
+  const [more, setMore] = useState(back?.more ?? false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [bestShown, setBestShown] = useState(back?.bestShown ?? false);
+  const [draft, setDraft] = useState(back?.query ?? "");
+  const [now, setNow] = useState(() => Date.now());
+  const restored = useRef(false);
+
+  const load = useCallback(async (dbx: LiveDb, next: View, after: BoardCursor | null) => {
+    setBusy(true);
+    setError(null);
+    const cat = next.cat === "전체" ? null : next.cat;
+    const result = next.query
+      ? await searchBoard(dbx, next.query, { cat, cursor: after })
+      : await listBoard(dbx, { cat, tab: next.tab, cursor: after });
+    setBusy(false);
+    setNow(Date.now());
+    if (!result.ok) { setError(boardErrorText(result.error)); if (!after) setRows([]); return; }
+    setRows((old) => (after ? [...(old ?? []), ...result.data] : result.data));
+    setMore(result.data.filter((row) => !row.pinned).length >= BOARD_LIMITS.page);
+    setCursor(nextCursor(result.data, next.query ? "latest" : next.tab));
+  }, []);
+
+  // 처음: 보던 자리(글을 보고 뒤로 왔을 때) 또는 첫 쪽 + 베스트가 하나라도 있나(0개면 탭 숨김).
+  useEffect(() => {
+    if (!db || restored.current) return;
+    restored.current = true;
+    if (back) {
+      requestAnimationFrame(() => window.scrollTo(0, back.y));
+      sessionStorage.removeItem(BACK_KEY);
+      return;
+    }
+    // 불러오기는 effect 가 끝난 뒤에 시작(상태는 비동기로만 바뀜).
+    void Promise.resolve().then(() => load(db, { tab: "latest", cat: "전체", query: "" }, null));
+    void listBoard(db, { tab: "best", limit: 1 }).then((result) => setBestShown(result.ok && result.data.length > 0));
+  }, [db, load, back]);
+
+  const change = (next: Partial<View>) => {
+    if (!db) return;
+    const merged = { ...view, ...next };
+    setView(merged);
+    setRows(null);
+    void load(db, merged, null);
+  };
+  const remember = () => {
+    try { sessionStorage.setItem(BACK_KEY, JSON.stringify({ ...view, rows: rows ?? [], cursor, more, bestShown, y: window.scrollY, at: Date.now() } satisfies Saved)); } catch { /* 저장 못 해도 이동은 그대로 */ }
+  };
+  const write = () => {
+    if (me.status === "member") { window.location.href = "/board/write/"; return; }
+    if (me.status === "incomplete") { window.location.href = me.redirect; return; }
+    openLogin("글을 쓰려면");
+  };
+  const search = (value: string) => {
+    const q = value.trim().replace(/\s+/g, " ");
+    if (q && [...q].length < BOARD_LIMITS.searchMin) { setError("두 글자부터"); return; }
+    change({ query: q, tab: "latest" });
+  };
+
+  return (
+    <div className="bd" data-board-list="">
+      <PageHeader title="게시판" action={<Button variant="primary" icon={<IcPen size={18} />} onClick={write} className="bd-write-top">글쓰기</Button>} />
+      <SearchField className="bd-find" value={draft} placeholder="게시판 찾기" label="제목 찾기" onSubmit={search}
+        onChange={(next) => { setDraft(next); if (!next && view.query) change({ query: "" }); }} />
+
+      {!view.query && (
+        <div className="bd-tabs" role="tablist" aria-label="게시판 보기">
+          <button type="button" role="tab" aria-selected={view.tab === "latest"} onClick={() => change({ tab: "latest" })}>최신</button>
+          {bestShown && <button type="button" role="tab" aria-selected={view.tab === "best"} onClick={() => change({ tab: "best" })}>베스트</button>}
+        </div>
+      )}
+      <div className="bd-chips" role="group" aria-label="말머리">
+        {BOARD_FILTERS.map((cat) => (
+          <button key={cat} type="button" className="bd-chip" aria-pressed={view.cat === cat} onClick={() => change({ cat })}>{cat}</button>
+        ))}
+      </div>
+
+      {error && <p className="bd-err" role="alert" data-copy="error">{error}</p>}
+      {rows === null ? <Skeleton lines={8} label="글 불러오는 중" className="bd-skel" />
+        : rows.length === 0 ? (
+          error ? <ErrorState title="못 불러왔어요" onRetry={() => db && void load(db, view, null)} />
+            : <div data-copy="empty"><EmptyState title={view.query ? "찾은 글 없음" : "아직 글이 없어요"} /></div>
+        ) : (
+          <ul className={`bd-list${view.tab === "best" && !view.query ? " bd-list--best" : ""}`}>
+            {rows.map((row) => <Row key={`${row.pinned ? "p" : "r"}${row.id}`} row={row} best={view.tab === "best" && !view.query} now={now} onOpen={remember} />)}
+          </ul>
+        )}
+      {more && rows && rows.length > 0 && (
+        <div className="bd-more"><Button busy={busy} onClick={() => db && void load(db, view, cursor)}>더 보기</Button></div>
+      )}
+      <button type="button" className="bd-fab" onClick={write}><IcPen size={20} />글쓰기</button>
+    </div>
+  );
+}
+
+function Row({ row, best, now, onOpen }: { row: BoardRow; best: boolean; now: number; onOpen: () => void }) {
+  if (row.pinned) return (
+    <li className="bd-row bd-row--pin">
+      <A href={boardPostHref(row.id)} onClick={onOpen}><CatChip cat="공지" /><span className="bd-title">{row.title}</span></A>
+    </li>
+  );
+  return (
+    <li className="bd-row">
+      <A href={boardPostHref(row.id)} onClick={onOpen} aria-label={`${row.cat} · ${row.title} · 댓글 ${row.commentCount} · 추천 ${row.upCount}`}>
+        {best && <span className="bd-upbox" aria-hidden="true"><IcUp size={14} /><b>{row.upCount}</b></span>}
+        <span className="bd-row-main">
+          <span className="bd-row-1">
+            <CatChip cat={row.cat} />
+            <span className="bd-title">{row.title}</span>
+            {!best && row.commentCount > 0 && <span className="bd-cc" aria-hidden="true"><IcComment size={15} />{row.commentCount}</span>}
+          </span>
+          <span className="bd-row-2" aria-hidden="true">
+            {!best && row.bestAt && <BestBadge />}
+            <Byline name={row.authorNickname} level={row.authorLevel} at={row.createdAt} now={now} />
+            {best ? <span className="bd-cc"><IcComment size={15} />{row.commentCount}</span> : <span className="bd-up"><IcUp size={12} />{row.upCount}</span>}
+          </span>
+        </span>
+      </A>
+    </li>
+  );
+}

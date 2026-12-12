@@ -2,17 +2,23 @@
 // 묶음: 달리기(오늘·훈련·기록) / 둘러보기(대회·러닝 코스·모임) / 도움(러닝 도구·러닝 사전) / 나(내 정보·설정·고객센터).
 // "플랜"과 "훈련"은 메뉴에서 "훈련" 하나(안에 내 플랜·러닝·근력·식단). 주소 /plan/ /train/ 은 그대로.
 import type { NavIconName } from "../nav-icons";
+import { BOARD_SITE_OFF, type BoardGateName } from "@/lib/live/board-site";
 
-export type NavKey = "today" | "log" | "train" | "plan" | "races" | "places" | "meet" | "chat" | "tools" | "dict" | "me" | "premium" | "help" | "settings";
+export type NavKey = "today" | "log" | "train" | "plan" | "races" | "places" | "meet" | "chat" | "board" | "tools" | "dict" | "me" | "premium" | "help" | "settings";
 /** 메뉴 칸 안의 작은 칸(훈련 › 내 플랜·러닝·근력·식단, 모임 › 정모·톡방). PC 왼쪽 메뉴에서 그 묶음을 볼 때만 펼친다. */
-export type NavSub = { key: string; label: string; href: string; on?: NavKey };
-export type NavItem = { key: NavKey; label: string; href: string; icon: NavIconName | "dict"; also?: readonly NavKey[]; subs?: readonly NavSub[]; hidden?: boolean };
+/** gate = 서버 스위치를 따르는 칸(지금 "board" = board.enabled). 틀(AppShell · "나" 메뉴)이 GatedLink 로 그려 꺼짐 · 첫 그림에서 숨긴다. */
+export type NavSub = { key: string; label: string; href: string; on?: NavKey; gate?: BoardGateName };
+/** tabLabel = 폰 아래 탭에서만 쓰는 이름(없으면 label). 틀(AppShell 아래 탭)이 읽는다. */
+export type NavItem = { key: NavKey; label: string; tabLabel?: string; href: string; icon: NavIconName | "dict"; also?: readonly NavKey[]; subs?: readonly NavSub[]; hidden?: boolean };
 export type NavGroup = { label: string; items: readonly NavItem[] };
 
 const item = (key: NavKey, label: string, href: string, more: Partial<NavItem> = {}): NavItem => ({ key, label, href, icon: key === "dict" ? "dict" : (key as NavIconName), ...more });
 
 /** 러닝 사전 쪽(14번 묶음)이 생기면 true 로 바꾼다. 그 전에는 메뉴에 칸을 그리지 않는다(없는 쪽으로 보내지 않게). */
 export const DICT_READY = true;
+
+/** ⑲ 게시판(62-6): 모임 묶음 맨 위. gate = 서버 스위치 board.enabled(기본 꺼짐)를 따름 · 사이트 설정 NEXT_PUBLIC_BOARD=0 이면 줄 자체가 없음. */
+const BOARD_SUBS: readonly NavSub[] = !BOARD_SITE_OFF ? [{ key: "board", label: "게시판", href: "/board/", on: "board", gate: "board" }] : [];
 
 export const NAV_GROUPS: readonly NavGroup[] = [
   {
@@ -32,9 +38,9 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   },
   {
     label: "둘러보기", items: [
-      item("races", "대회", "/races/"),
+      item("races", "대회", "/races/", { tabLabel: "대회·코스" }),
       item("places", "러닝 코스", "/places/"),
-      item("meet", "모임", "/meet/", { also: ["chat"], subs: [{ key: "meet", label: "정모", href: "/meet/", on: "meet" }, { key: "chat", label: "톡방", href: "/meet/chat/", on: "chat" }] }),
+      item("meet", "모임", "/meet/", { also: ["chat", "board"], subs: [...BOARD_SUBS, { key: "meet", label: "정모", href: "/meet/", on: "meet" }, { key: "chat", label: "톡방", href: "/meet/chat/", on: "chat" }] }),
     ],
   },
   { label: "도움", items: [item("tools", "러닝 도구", "/tools/"), item("dict", "러닝 사전", "/dict/", { hidden: !DICT_READY })] },

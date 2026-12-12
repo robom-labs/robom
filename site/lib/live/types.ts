@@ -133,7 +133,9 @@ export type RoomActionReportReason = "abuse" | "unfair_kick" | "harassment" | "o
 export type NotificationKind =
   | "meetup_confirmed" | "meetup_cancelled" | "room_opened" | "room_paused" | "room_closed" | "room_close_notice" | "room_kicked" | "room_muted"
   | "room_leader_changed" | "sanction" | "meetup_join_ban" | "appeal_result" | "place_request_result"
-  | "meetup_reminder" | "room_member_joined" | "room_recruit_expiring" | "meetup_at_risk";
+  | "meetup_reminder" | "room_member_joined" | "room_recruit_expiring" | "meetup_at_risk"
+  // v2s ⑲ 게시판(20261212160000): refId = 글 id · payload { post_id, title, comments, replies, last_at, last_comment_id, last_nickname } · 글 · 사람마다 1시간에 한 줄
+  | "board_comment" | "board_reply";
 export type LiveNotification = { id: number; kind: NotificationKind | string; refId: string | null; payload: Record<string, unknown>; createdAt: string; readAt: string | null };
 
 export type RoomSettingsInput = { title: string; description: string; regionCode: string | null; paceLabel: string | null; rules: string[] };
