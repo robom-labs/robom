@@ -60,7 +60,9 @@ export function keyFacts(race: Race, course: RaceCourse | null): Fact[] {
     {
       key: "course", icon: <IconRoute size={18} />, label: "코스",
       value: course ? course.summary : <Tbd>코스 공개 전</Tbd>,
-      sub: course ? `${course.elevation ? `오르막 다 합쳐 +${totalClimb(course.elevation)}m · ` : ""}${course.edition} 대회 기준` : undefined,
+      // "○○ 기준" 줄은 바로 아래 코스 칸 머리에 한 번만(같은 기준 줄 두 번 X). 여기는 몇 년 코스인지만 짧게 — 아랫줄이 늘 있어야
+      // 코스 요약(dd)의 꼴이 next 와 같다(아랫줄을 빼면 긴 요약이 줄 수·외톨이 낱말 검사에 걸림, fitcheck run 48918605202).
+      sub: course ? `${course.elevation ? `오르막 다 합쳐 +${totalClimb(course.elevation)}m · ` : ""}${course.edition} 대회 코스` : undefined,
       empty: !course,
     },
   ];
