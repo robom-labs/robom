@@ -2,6 +2,7 @@
 // 동작 이름은 data/train-gym.ts 의 MOVES 이름, 부위(part)는 그 Muscle 키(gmax · gmed · quads · hams · add · calf · shin · foot · core · lowb · lats · sho)를 그대로 쓴다.
 // 양쪽 동작의 reps · sec 는 두 쪽을 합친 값. 동작 시간 ≈ 세트 × (횟수 × 3초 또는 초 + 쉬는 초) — 합이 minutes 와 ±30% 안.
 import type { LevelIndex } from "../../lib/plan-engine/levels";
+import { DEFAULT_TEMPO_SEC } from "../moves/tempo";
 
 export type GymMove = { name: string; part: string; sets: number; reps?: number; sec?: number; restSec: number };
 
@@ -14,8 +15,8 @@ export type GymRoutine = {
   moves: GymMove[];
 };
 
-/** 1회 = 3초로 셈. */
-export const SEC_PER_REP = 3;
+/** 1회 = 3초로 셈(동작 사전 기본 1회 시간과 같은 값 · data/moves/tempo). */
+export const SEC_PER_REP = DEFAULT_TEMPO_SEC;
 
 const r = (name: string, part: string, sets: number, reps: number, restSec: number): GymMove => ({ name, part, sets, reps, restSec });
 const s = (name: string, part: string, sets: number, sec: number, restSec: number): GymMove => ({ name, part, sets, sec, restSec });
