@@ -5,7 +5,7 @@
 -- 사람: A …a1 · B …b1(어른, 가입 30일) · E …e1(만 19세 미만) · X …f9 관리자
 -- 번호: 0 칸 · 제약 · 인자에 위도 · 경도 없음 · 1 옛 동작(hint 없음) · 핀 넷째 자리 · 2 hint 저장 · 3 hint 경계값 · 오류
 --       4 장소 고르기 + hint · 제약 · 5 여러 동네 목록 · 6 만 19세 미만 · 숨김 · 7 권한 · 8 핀 반올림 트리거 · 있던 줄 그대로
---       9 손님용 정모 수(수만 · 손님은 여전히 정모 못 읽음)
+--       9 손님용 정모 수(동네마다 7일 합 한 줄 · 1~2개는 수 없이 "있어요" · 기간 고정 · 손님은 여전히 정모 못 읽음)
 -- =====================================================================================
 begin;
 
@@ -234,8 +234,8 @@ do $$ declare f text; begin
   foreach f in array array['public.create_meetup_at(jsonb)', 'public.list_meetups_in(text[],timestamptz,integer)'] loop
     perform pg_temp.ok(not has_function_privilege('anon', f, 'execute') and has_function_privilege('authenticated', f, 'execute'), '7 회원만 ' || f);
   end loop;
-  perform pg_temp.ok(has_function_privilege('anon', 'public.meetup_counts_in(text[],date,integer)', 'execute')
-                     and has_function_privilege('authenticated', 'public.meetup_counts_in(text[],date,integer)', 'execute'), '7 정모 수는 손님도');
+  perform pg_temp.ok(has_function_privilege('anon', 'public.meetup_counts_in(text[])', 'execute')
+                     and has_function_privilege('authenticated', 'public.meetup_counts_in(text[])', 'execute'), '7 정모 수는 손님도');
   perform pg_temp.ok(not has_function_privilege('anon', 'runningbom_private.v2s_meetup_pin_round()', 'execute')
                      and not has_function_privilege('authenticated', 'runningbom_private.v2s_meetup_pin_round()', 'execute'), '7 밖에서 못 부름 v2s_meetup_pin_round');
   perform pg_temp.ok((select not prosecdef from pg_proc where oid = 'public.list_meetups_in(text[],timestamptz,integer)'::regprocedure), '7 list_meetups_in = security invoker(RLS 그대로)');
@@ -267,29 +267,44 @@ reset role;
 
 -- ===== 9. 손님용 정모 수 =====
 do $$ begin
-  perform pg_temp.ok(pg_get_function_result('public.meetup_counts_in(text[],date,integer)'::regprocedure)
-                     = 'TABLE(region_code text, day date, weekday smallint, meetups integer)', '9 내주는 칸 = 동네 · 날짜 · 요일 · 수뿐');
-  perform pg_temp.ok((select prosecdef from pg_proc where oid = 'public.meetup_counts_in(text[],date,integer)'::regprocedure), '9 security definer(수만 셈)');
-  perform pg_temp.put('EXP', (select count(*)::text from public.meetups m
-                               where m.region_code in ('서울 마포구', pg_temp.get('RP')) and m.status in ('recruiting', 'confirmed') and m.starts_at >= now()
-                                 and (m.starts_at at time zone 'Asia/Seoul')::date < (now() at time zone 'Asia/Seoul')::date + 14));
-  perform pg_temp.put('TODAY', ((now() at time zone 'Asia/Seoul')::date)::text);
+  perform pg_temp.ok(pg_get_function_identity_arguments('public.meetup_counts_in(text[])'::regprocedure) = 'p_region_codes text[]'
+                     and (select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname = 'meetup_counts_in') = 1,
+                     '9 인자는 동네 목록 하나뿐(기간을 못 옮김)');
+  perform pg_temp.ok(pg_get_function_result('public.meetup_counts_in(text[])'::regprocedure)
+                     = 'TABLE(region_code text, meetups integer, few boolean)', '9 내주는 칸 = 동네 · 수 · 적음뿐(날짜 · 요일 없음)');
+  perform pg_temp.ok((select prosecdef from pg_proc where oid = 'public.meetup_counts_in(text[])'::regprocedure), '9 security definer(수만 셈)');
 end $$;
+-- 수 맞추기: 부산 2개(7일 안) · 서대문 1개(7일 안) + 9일 뒤 1개(기간 밖)
+select pg_temp.login('00000000-0000-4000-8000-0000000000b1'); set local role authenticated;
+do $$ begin
+  perform public.create_meetup_at(pg_temp.mj(jsonb_build_object('starts_at', pg_temp.kst_at(5, '08:00'), 'title', '광안리 저녁', 'region_code', pg_temp.get('RP'),
+         'pin', jsonb_build_object('lat', 35.1533, 'lon', 129.1187, 'label', '광안리 해변 중앙'))));
+end $$;
+reset role;
+select pg_temp.login('00000000-0000-4000-8000-0000000000a1'); set local role authenticated;
+do $$ begin
+  perform public.create_meetup_at(pg_temp.mj(jsonb_build_object('starts_at', pg_temp.kst_at(9, '07:00'), 'title', '홍제천 먼 정모', 'region_code', '서울 서대문구',
+         'pin', jsonb_build_object('lat', 37.5791, 'lon', 126.9369, 'label', '홍제천 폭포마당'))));
+end $$;
+reset role;
 select pg_temp.login(''); set local role anon;
-do $$ declare n integer; r record; begin
-  select sum(x.meetups)::integer into n from public.meetup_counts_in(array['서울 마포구', pg_temp.get('RP')], pg_temp.get('TODAY')::date, 14) x;
-  perform pg_temp.ok(n = pg_temp.get('EXP')::integer and n = 8, '9 손님: 마포 7(숨김 1 빠짐) + 부산 1 = 8');
-  select * into r from public.meetup_counts_in(array[pg_temp.get('RP')], pg_temp.get('TODAY')::date, 14) x;
-  perform pg_temp.ok(r.region_code = pg_temp.get('RP') and r.day = pg_temp.get('TODAY')::date + 2 and r.meetups = 1
-                     and r.weekday = extract(dow from pg_temp.get('TODAY')::date + 2)::smallint, '9 부산: 모레 · 요일 · 1개');
-  perform pg_temp.ok((select x.meetups from public.meetup_counts_in(array['서울 마포구'], pg_temp.get('TODAY')::date, 14) x
-                      where x.day = pg_temp.get('TODAY')::date + 3) = 3, '9 마포 사흘 뒤 = 3(숨긴 정모 빠짐)');
-  perform pg_temp.ok((select count(*) from public.meetup_counts_in(array['서울 마포구'], pg_temp.get('TODAY')::date, 3)) = 0, '9 기간 밖 = 0줄');
-  perform pg_temp.ok((select count(*) from public.meetup_counts_in(array['서울 서대문구'])) = 1, '9 기본값(오늘부터 7일)');
-  perform pg_temp.expect_error($q$select * from public.meetup_counts_in(array['서울 마포구'], null, 15)$q$, 'INVALID_INPUT');
-  perform pg_temp.expect_error($q$select * from public.meetup_counts_in(array['서울 마포구'], null, 0)$q$, 'INVALID_INPUT');
-  perform pg_temp.expect_error(format('select * from public.meetup_counts_in(array[%L], %L::date, 7)', '서울 마포구', pg_temp.get('TODAY')::date + 20), 'INVALID_INPUT');
-  perform pg_temp.expect_error(format('select * from public.meetup_counts_in(array[%L], %L::date, 7)', '서울 마포구', pg_temp.get('TODAY')::date - 30), 'INVALID_INPUT');
+do $$ declare r record; n integer; begin
+  select count(*) into n from public.meetup_counts_in(array['서울 마포구', pg_temp.get('RP'), '서울 서대문구', '없는 동네']);
+  perform pg_temp.ok(n = 3, '9 손님: 동네마다 한 줄 · 0개 동네는 줄 없음');
+  select * into r from public.meetup_counts_in(array['서울 마포구']) x;
+  perform pg_temp.ok(r.region_code = '서울 마포구' and r.meetups = 7 and not r.few, '9 마포 7개(숨김 1 빠짐) = 정확한 수 · few false');
+  select * into r from public.meetup_counts_in(array[pg_temp.get('RP')]) x;
+  perform pg_temp.ok(r.meetups is null and r.few, '9 부산 2개 = 수 없이 few(있어요)');
+  select * into r from public.meetup_counts_in(array['서울 서대문구']) x;
+  perform pg_temp.ok(r.meetups is null and r.few, '9 서대문 1개(9일 뒤 정모는 기간 밖) = 수 없이 few');
+  perform pg_temp.ok(not exists (select 1 from public.meetup_counts_in(array['서울 마포구', pg_temp.get('RP'), '서울 서대문구']) x
+                                 where (x.few and x.meetups is not null) or (not x.few and (x.meetups is null or x.meetups < 3)) or x.meetups in (1, 2)),
+                     '9 1~2 는 어떤 줄에도 숫자로 안 나옴');
+  -- 기간을 못 옮김: 날짜 인자를 주면 함수가 없음
+  perform pg_temp.expect_error(format('select * from public.meetup_counts_in(array[%L], current_date + 1)', '서울 마포구'), '42883');
+  perform pg_temp.expect_error(format('select * from public.meetup_counts_in(array[%L], current_date, 1)', '서울 마포구'), '42883');
+  perform pg_temp.expect_error($q$select * from public.meetup_counts_in(array[]::text[])$q$, 'INVALID_INPUT');
+  perform pg_temp.expect_error($q$select * from public.meetup_counts_in(null)$q$, 'INVALID_INPUT');
   perform pg_temp.expect_error($q$select * from public.meetup_counts_in(array(select '서울 ' || g from generate_series(1, 31) g))$q$, 'INVALID_INPUT');
   -- 손님은 여전히 정모 내용을 못 읽음
   perform pg_temp.expect_error($q$select * from public.list_meetups_in(array['서울 마포구'])$q$, '42501');
@@ -301,9 +316,24 @@ do $$ declare n integer; r record; begin
   end;
 end $$;
 reset role;
+-- 경계 3: 서대문에 7일 안 정모 2개 더 → 3개 = 정확한 수
+select pg_temp.login('00000000-0000-4000-8000-0000000000a1'); set local role authenticated;
+do $$ begin
+  perform public.create_meetup_at(pg_temp.mj(jsonb_build_object('starts_at', pg_temp.kst_at(4, '19:00'), 'title', '홍제천 저녁 둘', 'region_code', '서울 서대문구',
+         'pin', jsonb_build_object('lat', 37.5792, 'lon', 126.9370, 'label', '홍제천 폭포마당'))));
+  perform public.create_meetup_at(pg_temp.mj(jsonb_build_object('starts_at', pg_temp.kst_at(6, '19:00'), 'title', '홍제천 저녁 셋', 'region_code', '서울 서대문구',
+         'pin', jsonb_build_object('lat', 37.5793, 'lon', 126.9371, 'label', '홍제천 폭포마당'))));
+end $$;
+reset role;
+select pg_temp.login(''); set local role anon;
+do $$ declare r record; begin
+  select * into r from public.meetup_counts_in(array['서울 서대문구']) x;
+  perform pg_temp.ok(r.meetups = 3 and not r.few, '9 서대문 3개 = 정확한 수(경계)');
+end $$;
+reset role;
 select pg_temp.login('00000000-0000-4000-8000-0000000000e1'); set local role authenticated;
 do $$ begin
-  perform pg_temp.ok((select sum(x.meetups) from public.meetup_counts_in(array['서울 마포구'], null, 14) x) = 7, '9 만 19세 미만 회원도 수는 봄(내용은 0줄 그대로)');
+  perform pg_temp.ok((select x.meetups from public.meetup_counts_in(array['서울 마포구']) x) = 7, '9 만 19세 미만 회원도 수는 봄(내용은 0줄 그대로)');
 end $$;
 reset role;
 

@@ -15,8 +15,9 @@
 -- 4. list_meetups_in(p_region_codes text[], p_from, p_limit): 기기가 기준점 둘레로 고른 시 · 군 · 구 1~30곳의 정모(모집 중 · 확정, 날짜순, 200개까지).
 --    좌표는 받지 않음(거리 · 거르기는 기기 안). security invoker = 옛 표 읽기와 같은 RLS(meetups_read: 회원 · 만 19세 · 숨김 X · 차단 X).
 --    핀은 소수 넷째 자리로 줄여 내줌(있던 줄도). 손님(anon)은 못 부름(옛 정모 표도 손님은 못 읽음).
--- 5. meetup_counts_in(p_region_codes text[], p_from date, p_days int): 손님도 부름 — 동네 · 날짜별 정모 "수"만
---    ("구로구 이번 주 정모 5개" → 가입하고 보기). 제목 · 시각 · 핀 · 연 사람 · id 는 안 내줌. 손님은 나이를 모르니 내용은 여전히 못 봄.
+-- 5. meetup_counts_in(p_region_codes text[]): 손님도 부름 — 시 · 군 · 구마다 오늘부터 7일 정모 수 한 줄(날짜별 수 없음 · 기간 고정).
+--    3개 이상이면 수, 1~2개면 "있어요"(수 없음), 0이면 줄 없음 ("구로구 이번 주 정모 5개" → 가입하고 보기).
+--    제목 · 시각 · 핀 · 연 사람 · id 는 안 내줌. 손님은 나이를 모르니 내용은 여전히 못 봄.
 -- 스위치: 없음(새 칸이 비면 옛 동작). 운영 적용 전에는 화면이 "눈에 띄는 것" 칸을 숨김(WORK_PACKAGES_V2 9-5).
 -- 되돌리기: supabase/rollback/20261212140000_v2s_meet_pin_hint_down.sql
 begin;
@@ -239,37 +240,33 @@ grant execute on function public.list_meetups_in(text[], timestamptz, integer) t
 
 
 -- 5. 손님용 정모 수 ----------------------------------------------------------------------------------------
--- p_region_codes: 1~30곳 · p_from: 이 날(한국 날짜)부터 · p_days: 1~14일(정모는 2주 안에만 열림).
--- 내주는 것 = (동네, 한국 날짜, 요일 0=일~6=토, 정모 수) — 정모가 있는 칸만. 모집 중 · 확정만(숨김 · 취소 · 끝남 X).
--- 제목 · 시각 · 핀 · 장소 · 연 사람 · id 는 안 내줌. security definer(손님은 정모 표를 못 읽음) — 이 함수가 수만 셈.
-create or replace function public.meetup_counts_in(p_region_codes text[], p_from date default current_date, p_days integer default 7)
-returns table (region_code text, day date, weekday smallint, meetups integer)
+-- 시 · 군 · 구마다 한 줄: 오늘(한국 날짜)부터 7일 안 정모 수 합. 날짜 · 요일별 수는 내주지 않음.
+-- 기간은 고정(인자 없음) — 기간을 옮겨 가며 빼서 날짜별 수를 알아내는 길을 막음.
+-- 합이 3 이상이면 meetups = 정확한 수 · few = false / 1~2 면 meetups = null · few = true(화면 "있어요") / 0 이면 줄 없음.
+-- 모집 중 · 확정 · 아직 시작 안 한 정모만(숨김 · 취소 · 끝남 X). 제목 · 시각 · 핀 · 장소 · 연 사람 · id 는 안 내줌.
+-- security definer(손님은 정모 표를 못 읽음) — 이 함수가 수만 셈.
+create or replace function public.meetup_counts_in(p_region_codes text[])
+returns table (region_code text, meetups integer, few boolean)
 language plpgsql stable security definer set search_path = '' as $$
 #variable_conflict use_column
-declare v_today date := (now() at time zone 'Asia/Seoul')::date; v_from date; v_days integer;
+declare v_today date := (now() at time zone 'Asia/Seoul')::date;
 begin
   if p_region_codes is null or cardinality(p_region_codes) not between 1 and 30
      or exists (select 1 from unnest(p_region_codes) c where c is null or char_length(c) not between 2 and 40) then
     raise exception 'INVALID_INPUT' using errcode = 'P0001', hint = '동네 1~30곳';
   end if;
-  v_from := coalesce(p_from, v_today);
-  v_days := coalesce(p_days, 7);
-  if v_days not between 1 and 14 or v_from not between v_today - 1 and v_today + 14 then
-    raise exception 'INVALID_INPUT' using errcode = 'P0001', hint = '오늘부터 14일 안';
-  end if;
   return query
-  select m.region_code, (m.starts_at at time zone 'Asia/Seoul')::date as d,
-         extract(dow from (m.starts_at at time zone 'Asia/Seoul'))::smallint, count(*)::integer
-  from public.meetups m
-  where m.region_code = any(p_region_codes)
-    and m.status in ('recruiting', 'confirmed')
-    and m.starts_at >= now()
-    and (m.starts_at at time zone 'Asia/Seoul')::date >= v_from
-    and (m.starts_at at time zone 'Asia/Seoul')::date < v_from + v_days
-  group by 1, 2, 3
-  order by 1, 2;
+  select t.region_code, case when t.n >= 3 then t.n end, t.n < 3
+  from (select m.region_code, count(*)::integer as n
+        from public.meetups m
+        where m.region_code = any(p_region_codes)
+          and m.status in ('recruiting', 'confirmed')
+          and m.starts_at >= now()
+          and (m.starts_at at time zone 'Asia/Seoul')::date < v_today + 7
+        group by m.region_code) t
+  order by t.region_code;
 end $$;
-revoke all on function public.meetup_counts_in(text[], date, integer) from public, anon, authenticated;
-grant execute on function public.meetup_counts_in(text[], date, integer) to anon, authenticated;
+revoke all on function public.meetup_counts_in(text[]) from public, anon, authenticated;
+grant execute on function public.meetup_counts_in(text[]) to anon, authenticated;
 
 commit;

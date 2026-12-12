@@ -59,7 +59,6 @@ test("부르는 함수 이름 · 인자 이름이 migration 정의와 맞음(필
   await v2.listRoomGroups(db, "서울 마포구");
   await v2.listMeetupsIn(db, ["서울 마포구", "서울 서대문구"], { from: "2026-12-11T00:00:00Z", limit: 50 });
   await v2.createMeetupAt(db, { ...base(), pin: { ...base().pin, hint: "편의점 앞" } }, NOW);
-  await v2.meetupCountsIn(db, ["서울 구로구"], { from: "2026-12-11", days: 7 });
   await v2.meetupCountsIn(db, ["서울 구로구"]);
   await v2.joinDongRoom(db, "서울 마포구", true);
   await v2.joinRaceRoom(db, "seoul-marathon-2027", true);
@@ -361,22 +360,24 @@ test("장소 고르기 + 눈에 띄는 것: 맨 위 hint 로 보냄 · 핀이면
   assert.equal(row.pin, null); assert.equal(row.hint, "남문 앞");
 });
 
-test("meetupCountsIn(손님용): 동네 이름 · 날짜만 보냄 · 수만 받음 · 합 · 동네별 합", async () => {
+test("meetupCountsIn(손님용): 동네 이름만 보냄(기간 고정) · 동네마다 한 줄 · 1~2 는 수 없이 few", async () => {
   const db = fakeDb({ [LIVE_RPC.meetupCountsIn]: { data: [
-    { region_code: "서울 구로구", day: "2026-12-12", weekday: 6, meetups: 2 },
-    { region_code: "서울 구로구", day: "2026-12-13", weekday: 0, meetups: 3 },
-    { region_code: "서울 양천구", day: "2026-12-13", weekday: 0, meetups: 1 },
+    { region_code: "서울 구로구", meetups: 5, few: false },
+    { region_code: "서울 양천구", meetups: null, few: true },
+    { region_code: "서울 금천구", meetups: 2, few: false },   // 서버가 실수로 숫자를 줘도 화면엔 안 씀
   ], error: null } });
-  const r = await v2.meetupCountsIn(db, [" 서울 구로구", "서울 구로구", "서울 양천구"], { days: 99 });
+  const r = await v2.meetupCountsIn(db, [" 서울 구로구", "서울 구로구", "서울 양천구", "서울 금천구"]);
   assert.ok(r.ok);
-  assert.deepEqual(db.calls[0].args, { p_region_codes: ["서울 구로구", "서울 양천구"], p_days: 14 });
-  assert.equal(r.data.total, 6);
-  assert.deepEqual(r.data.byRegion, { "서울 구로구": 5, "서울 양천구": 1 });
-  assert.deepEqual(r.data.lines[0], { regionCode: "서울 구로구", day: "2026-12-12", weekday: 6, meetups: 2 });
-  for (const line of r.data.lines) assert.deepEqual(Object.keys(line).sort(), ["day", "meetups", "regionCode", "weekday"], "수 말고 다른 칸 없음");
-  assert.equal((await v2.meetupCountsIn(fakeDb(), ["서울 구로구"], { from: "12/12" })).error.code, "INVALID_INPUT");
+  assert.deepEqual(db.calls[0].args, { p_region_codes: ["서울 구로구", "서울 양천구", "서울 금천구"] }, "기간 인자 없음");
+  assert.deepEqual(r.data, { regions: [
+    { code: "서울 구로구", meetups: 5, few: false },
+    { code: "서울 양천구", meetups: null, few: true },
+    { code: "서울 금천구", meetups: null, few: true },
+  ] });
   const none = fakeDb();
-  assert.deepEqual(await v2.meetupCountsIn(none, []), { ok: true, data: { lines: [], total: 0, byRegion: {} } });
+  assert.deepEqual(await v2.meetupCountsIn(none, []), { ok: true, data: { regions: [] } });
   assert.equal(none.calls.length, 0);
-  assert.ok(SQL.includes("returns table (region_code text, day date, weekday smallint, meetups integer)"), "서버 모양과 같음");
+  assert.equal((await v2.meetupCountsIn(fakeDb(), Array.from({ length: 31 }, (_, i) => `서울 ${i}구`))).error.code, "INVALID_INPUT");
+  assert.equal(v2.meetupCountsIn.length, 2, "기간 옵션 없음");
+  assert.ok(SQL.includes("function public.meetup_counts_in(p_region_codes text[])\nreturns table (region_code text, meetups integer, few boolean)"), "서버 모양과 같음");
 });

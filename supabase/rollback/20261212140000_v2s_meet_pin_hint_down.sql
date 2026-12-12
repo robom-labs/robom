@@ -6,7 +6,7 @@
 -- 순서: 이 파일 하나(다른 v2s 파일보다 먼저 되돌림 — 20261211090100 의 _down 이 create_meetup_at 을 지우므로).
 begin;
 
-drop function if exists public.meetup_counts_in(text[], date, integer);
+drop function if exists public.meetup_counts_in(text[]);
 drop function if exists public.list_meetups_in(text[], timestamptz, integer);
 drop trigger if exists meetups_v2s_pin_round on public.meetups;
 drop function if exists runningbom_private.v2s_meetup_pin_round();

@@ -241,25 +241,22 @@ export async function listMeetupsIn(db: LiveDb, regionCodes: readonly string[], 
 }
 
 // ── 손님용 정모 수(meetup_counts_in · ⑲) ───────────────────────────────────────────────────────────
-// 손님도 부름. 동네 · 날짜별 "수"만(제목 · 시각 · 핀 · 연 사람 · id 없음) → "구로구 이번 주 정모 5개" · 가입하고 보기.
+// 손님도 부름. 시 · 군 · 구마다 오늘부터 7일(고정) 정모 수 한 줄 — 3개 이상이면 수, 1~2개면 few(화면 "있어요"), 0개면 줄 없음.
+// 날짜 · 요일별 수 · 제목 · 시각 · 핀 · 연 사람 · id 는 없음 → "구로구 이번 주 정모 5개" · 가입하고 보기.
 
-export type MeetupCountLine = { regionCode: string; day: string; weekday: number; meetups: number };
-export type MeetupCounts = { lines: MeetupCountLine[]; total: number; byRegion: Record<string, number> };
+export type MeetupCountRegion = { code: string; meetups: number | null; few: boolean };
 
-export async function meetupCountsIn(db: LiveDb, regionCodes: readonly string[], options: { from?: string | null; days?: number } = {}): Promise<LiveResult<MeetupCounts>> {
+export async function meetupCountsIn(db: LiveDb, regionCodes: readonly string[]): Promise<LiveResult<{ regions: MeetupCountRegion[] }>> {
   const codes = [...new Set(regionCodes.map((c) => String(c ?? "").trim()).filter((c) => c.length >= 2 && c.length <= 40))];
-  if (codes.length === 0) return { ok: true, data: { lines: [], total: 0, byRegion: {} } };
+  if (codes.length === 0) return { ok: true, data: { regions: [] } };
   if (codes.length > MEETUP_V2_LIMITS.listRegionsMax) return fail("INVALID_INPUT", "동네 1~30곳");
-  if (options.from && !/^\d{4}-\d{2}-\d{2}$/.test(options.from)) return fail("INVALID_INPUT", "오늘부터 14일 안");
-  const days = Math.min(Math.max(Math.trunc(options.days ?? 7), 1), 14);
-  const args: Record<string, unknown> = { p_region_codes: codes, p_days: days };
-  if (options.from) args.p_from = options.from;
-  return done(await db.rpc<Row[]>(LIVE_RPC.meetupCountsIn, args), (rows) => {
-    const lines = (rows ?? []).map((row) => ({ regionCode: String(row.region_code), day: String(row.day).slice(0, 10), weekday: num(row.weekday), meetups: num(row.meetups) }));
-    const byRegion: Record<string, number> = {};
-    for (const line of lines) byRegion[line.regionCode] = (byRegion[line.regionCode] ?? 0) + line.meetups;
-    return { lines, total: lines.reduce((a, b) => a + b.meetups, 0), byRegion };
-  });
+  return done(await db.rpc<Row[]>(LIVE_RPC.meetupCountsIn, { p_region_codes: codes }), (rows) => ({
+    regions: (rows ?? []).map((row) => {
+      const few = row.few === true;
+      const n = numOrNull(row.meetups);
+      return { code: String(row.region_code), meetups: few || n === null || n < 3 ? null : n, few: few || n === null || n < 3 };
+    }),
+  }));
 }
 
 // ── 톡방 4묶음(list_room_groups) · 동네 방 · 대회 방 ─────────────────────────────────────────────────
