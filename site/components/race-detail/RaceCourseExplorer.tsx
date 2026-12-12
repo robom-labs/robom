@@ -8,7 +8,7 @@
 // 지도 오른쪽 아래 ⓘ 하나에(v2 규칙 8). 선이 없는 종목: 장소를 알면 핀 + 종목 거리 반지름 원, 모르면 핀 이름 없이 "?" 원 + "장소 미정".
 import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import type { RaceCourse, VenueNote } from "@/data/race-detail-courses";
+import type { RaceCourse, VenueBasis, VenueNote } from "@/data/race-detail-courses";
 import { courseCredit, courseOptions, kmText, labelKm, pickCourse, radiusKmFor, segmentKms, elevationAt, totalClimb } from "@/lib/race-course";
 import { useMyRaceDistance } from "@/lib/race-prefs";
 import { A } from "@/components/ui";
@@ -45,7 +45,11 @@ export type VenueSpot = {
   reason: string | null;
   /** 종목마다 이유·출발 장소. */
   events: Readonly<Record<string, VenueNote>>;
+  /** 좌표 근거(race-venues.json basis). 없으면 공식으로 본다. */
+  basis?: VenueBasis | null;
 };
+/** 공식이 아닌 좌표에 붙이는 작은 칩. 확인된 공식 장소는 칩 없음. */
+const BASIS_CHIP: Partial<Record<VenueBasis, string>> = { "last-year": "지난 대회 기준", approx: "대략 위치" };
 export const VENUE_HEADLINE = "공식 코스 발표 전 · 출발·도착 장소";
 const DEFAULT_REASON = "주최 측 코스 발표 전";
 
@@ -79,6 +83,8 @@ function venueView(raceId: string, label: string, spot: VenueSpot) {
     ring,
     exact,
     name,
+    // 종목 자기 좌표가 있으면 그 종목은 공식 안내에서 온 것으로 본다.
+    basisChip: exact && !own?.lat && spot.basis ? BASIS_CHIP[spot.basis] ?? null : null,
     reason: own?.reason ?? spot.reason ?? DEFAULT_REASON,
     url: own?.url ?? spot.url,
     credit,
@@ -302,7 +308,7 @@ function VenueBody({ spot, label, raceName, live, command, send, onBig, bigOpene
 }) {
   return (
     <div className="rcx-wait" data-venue="">
-      <p className="rcx-sum"><b>{VENUE_HEADLINE}</b>{spot.name && <span>{spot.name}</span>}</p>
+      <p className="rcx-sum"><b>{VENUE_HEADLINE}</b>{spot.name && <span>{spot.name}</span>}{spot.basisChip && <em className="rcx-basis" data-basis="">{spot.basisChip}</em>}</p>
       <div className="rcx-map">
         <CourseMap course={spot.course} venue={{ label: spot.pin, ring: spot.ring }} label={`${raceName} ${label} ${spot.exact ? "출발·도착 장소" : "장소 미정"} 지도`} wheel="cooperative" hoverKm={null} onHoverKm={noHover} command={command} credit={venueCreditNode(spot)} />
         <div className="rcx-mapbtns">
@@ -361,7 +367,7 @@ function BigCourse({ course, venue, credit, raceName, tabs, hoverKm, setHoverKm,
       </div>
       <div className="rcx-dialog-foot">
         {venue ? (
-          <p className="rcx-sum rcx-dialog-venue"><b>{VENUE_HEADLINE}</b>{venue.name && <span>{venue.name}</span>}</p>
+          <p className="rcx-sum rcx-dialog-venue"><b>{VENUE_HEADLINE}</b>{venue.name && <span>{venue.name}</span>}{venue.basisChip && <em className="rcx-basis" data-basis="">{venue.basisChip}</em>}</p>
         ) : (
           <Segments course={course} total={geo.total} hoverKm={hoverKm} onPick={(km) => { setHoverKm(Math.round(km * 10) / 10); send({ kind: "focus", km }); }} />
         )}

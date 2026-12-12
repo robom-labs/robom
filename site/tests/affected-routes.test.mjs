@@ -1,7 +1,7 @@
 // 바뀐 화면 고르기(scripts/affected-routes.mjs)가 시험을 덜 보게 만들지 않는지: 공용 파일은 전체, 화면 파일은 그 화면, 문서는 없음.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { affected, buildMatrix, SCRIPT_ROUTES } from "../scripts/affected-routes.mjs";
+import { affected, buildMatrix, keyedChanges, SCRIPT_ROUTES } from "../scripts/affected-routes.mjs";
 
 const run = (...changed) => affected({ changed, base: "HEAD" });
 
@@ -35,6 +35,22 @@ test("대회 상세 틀이 바뀌면 대회 상세 모든 쪽", async () => {
 test("대회 자료가 바뀌면 모아 보기·목록·첫 화면은 꼭 본다", async () => {
   const result = await run("site/data/races.json");
   for (const route of ["/", "/races/", "/races/weekend/"]) assert.ok(result.routes.includes(route), `${route} 빠짐`);
+});
+
+test("대회 장소 · 코스 선 자료: 바뀐 대회 id 만 고른다(값 바뀜 · 새로 생김 · 빠짐)", () => {
+  const before = JSON.stringify({ a: { lat: 1 }, b: { lat: 2 }, c: { lat: 3 } });
+  const after = JSON.stringify({ a: { lat: 1 }, b: { lat: 9 }, d: { lat: 4 } });
+  assert.deepEqual(keyedChanges(before, after).sort(), ["b", "c", "d"]);
+  assert.deepEqual(keyedChanges(before, before), []);
+});
+
+test("대회 장소 자료가 그대로면 대회 상세 쪽을 고르지 않는다(대표 쪽과 next 뒤 전체가 봄)", async () => {
+  const races = new Set((await import("../scripts/site-routes.mjs")).raceRoutes);
+  for (const path of ["site/data/race-venues.json", "site/data/race-courses.json"]) {
+    const result = await run(path);
+    assert.notEqual(result.mode, "full", path);
+    assert.equal(result.routes.filter((route) => races.has(route)).length, 0, `${path} → 대회 상세 ${result.routes.length}쪽`);
+  }
 });
 
 test("코스 사진 → 그 코스 쪽", async () => {
