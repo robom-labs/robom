@@ -1,6 +1,7 @@
 // 루틴 틀 판 2(data/moves/routines.json, ㉑ 21-D2 · REVISION §64-2 · 64-3 다):
-// 준비 7 · 마무리 6 · 드릴 4 · 근력 8 · 풀어 주기 3 + 옛 프로그램 6 · 칸(부위 · 꼴) + 먼저 쓸 동작 · 옛 루틴 id 24 · 프로그램 id 6 이 풀림 ·
-// 이 자료가 lib/kit 의 하나뿐인 틀 원본(12/12 탑 결정 · lib/kit 은 표 없이 tests/support/routines-kit.mjs 어댑터로 받음) ·
+// 준비 7 · 마무리 6 · 드릴 4 · 근력 12(옛 8 + §64-3 나 표의 온몸 15 · 30 · 다리 10 · 상체 10) · 풀어 주기 3 + 옛 프로그램 6 · 칸(부위 · 꼴) + 먼저 쓸 동작 · 옛 루틴 id 24 · 프로그램 id 6 이 풀림 ·
+// 이 자료가 lib/kit 의 하나뿐인 틀 원본(12/12 탑 결정 · 부위 · 초점 = 사전 이름 · 제자리 only · 칸 세트 · 쉬기 · 고르는 규칙까지 자료에 ·
+// tests/support/routines-kit.mjs 는 꼴만 바꾸고 메우는 값 없음) ·
 // 준비 · 마무리 후보는 서서 · 맨몸 · 꼭 필요한 것 없음(5분 이상 틀 칸마다 4개 · 3분 틀 3개) ·
 // lib/kit 으로 14날 이어 뽑기(준비 · 마무리 다른 목록 10 · 3분 틀 7 · 연달아 같은 목록 0 / 근력은 연달아 같은 목록 0만) ·
 // 잰 분 = 목표 분 ±20% · 3분 이상(수준 9 × 조합 4 · 못 닿는 곳은 tests/support/kit-time.mjs 의 정확한 목록) · 5분 틀 부위 4 · 10분 틀 5.
@@ -24,7 +25,8 @@ const { timeMisses, TIME_SHORT } = await import("./support/kit-time.mjs");
 const byId = new Map(moves.map((move) => [move.id, move]));
 // lib/kit 이 받는 틀 묶음(프로그램 포함). 부위 이름은 사전 이름(hip · foot)으로 — 자료의 glute · calf 는 어댑터가 바꿔요(자료 방이 고칠 것).
 const R = kitRoutines(doc);
-const PART = (name) => ({ glute: "hip", calf: "foot" })[name] ?? name;
+/** 사전 부위 이름(hip · foot …) — 자료의 부위 · 초점은 전부 이 이름. */
+const DICT_PARTS = new Set(Object.keys(KIT_PART));
 // §64-2 나 · 다 표(첫 판 lib/kit a0c01344)의 칸마다 후보 수 — 이 뒤에 더한 후보는 칸 부위와 같은 동작이어야 해요.
 const TABLE_LENGTH = {
   warmup: { P: 5, A: 4, H: 7, B: 4, F: 5, T: 3, D: 6, S: 1 },
@@ -49,7 +51,7 @@ const OLD_IDS = [
   "drill-basic-6", "drill-cadence-5", "drill-hill-6", "drill-speed-8",
   "strength-beginner-10", "strength-core-10", "strength-glute-12", "strength-calf-8", "strength-ankle-8", "strength-knee-12", "strength-full-20", "strength-gear-15",
 ];
-const KIND_COUNTS = { warmup: 7, cooldown: 6, drill: 4, strength: 8, release: 3 };
+const KIND_COUNTS = { warmup: 7, cooldown: 6, drill: 4, strength: 12, release: 3 };
 // 줄이 정해진 루틴에 넣어도 되는 동작 묶음.
 const ALLOWED = { drill: ["drill", "warmup", "strength"], release: ["stretch", "foam"] };
 // 준비 · 마무리 칸 후보에 넣어도 되는 동작 묶음(준비 = 움직이는 동작 · 마무리 = 늘이기 · 걷기 · 숨).
@@ -57,7 +59,7 @@ const SLOT_GROUPS = { warmup: ["warmup", "drill", "strength"], cooldown: ["stret
 
 // ── 모양 · 옛 id ──
 
-test("루틴 판 2: 준비 7 · 마무리 6 · 드릴 4 · 근력 8 · 풀어 주기 3 · id 겹침 없음(kebab) · 이름 10자 안 · 분은 양의 정수", () => {
+test("루틴 판 2: 준비 7 · 마무리 6 · 드릴 4 · 근력 12 · 풀어 주기 3 · id 겹침 없음(kebab) · 이름 10자 안 · 분은 양의 정수", () => {
   assert.equal(doc.version, 2);
   assert.deepEqual(doc.kinds.map((kind) => kind.id), Object.keys(KIND_COUNTS));
   for (const [kind, count] of Object.entries(KIND_COUNTS)) assert.equal(routines.filter((routine) => routine.kind === kind).length, count, kind);
@@ -108,15 +110,23 @@ test("하나뿐인 원본: 준비 · 마무리 틀이 lib/kit 에 그대로 넘�
   assert.deepEqual(R.easy.filter((template) => !template.id.startsWith("program-")).map((template) => template.id), easy.map((routine) => routine.id));
   for (const routine of easy) {
     const template = K.easyTemplateById(R, routine.id);
-    // 어댑터가 더하는 것: 근력 전 · 제자리 P 칸의 only(§64-2 나 "팔 벌려 딛기 · 제자리 걷기" · 자료에 칸 없음).
-    const slots = template.slots.map(({ only, ...slot }) => slot);
-    assert.deepEqual({ id: template.id, kind: template.kind, name: template.name, minutes: template.minutes, slots, ...(template.spot ? { spot: true } : {}) }, { id: routine.id, kind: routine.kind, name: routine.name, minutes: routine.minutes, slots: routine.slots, ...(routine.spot ? { spot: true } : {}) }, routine.id);
+    assert.deepEqual({ id: template.id, kind: template.kind, name: template.name, minutes: template.minutes, slots: template.slots, ...(template.spot ? { spot: true } : {}) }, { id: routine.id, kind: routine.kind, name: routine.name, minutes: routine.minutes, slots: routine.slots, ...(routine.spot ? { spot: true } : {}) }, routine.id);
   }
-  assert.deepEqual(K.easyTemplateById(R, "warmup-spot-5").slots[0].only, ["step-jack", "brisk-walk"]);
+  // 근력 전 · 제자리(§64-2 나): P = 팔 벌려 딛기 · 제자리 걷기 · 다른 칸 = 칸 후보 중 서서 · 맨몸 · 꼭 필요 없음 · 길(lane) 아님 전부(후보 순서 그대로).
+  const spot = routineOf("warmup-spot-5");
+  assert.deepEqual(spot.slots[0].only, ["step-jack", "brisk-walk"]);
+  for (const step of spot.slots) {
+    assert.ok(step.only?.length, `제자리 ${step.slot} only`);
+    const ids = slots.warmup[step.slot].moves.map(idOf);
+    for (const id of step.only) assert.ok(ids.includes(id) && easyOk(byId.get(id)) && byId.get(id).space !== "lane", `제자리 ${step.slot} ${id}`);
+    if (step.slot !== "P") assert.deepEqual(step.only, ids.filter((id) => easyOk(byId.get(id)) && byId.get(id).space !== "lane"), `제자리 ${step.slot} 전부`);
+  }
+  for (const routine of easy.filter((item) => item.id !== "warmup-spot-5")) assert.ok(routine.slots.every((step) => !step.only), `${routine.id} only 는 제자리 틀만`);
   for (const kind of ["warmup", "cooldown"]) {
     assert.deepEqual(Object.keys(R.slots[kind]), Object.keys(slots[kind]), kind);
     for (const [slot, spec] of Object.entries(slots[kind])) {
-      assert.deepEqual(R.slots[kind][slot].parts, spec.parts.map(PART), `${kind} ${slot} 부위`);
+      assert.deepEqual(R.slots[kind][slot].parts, spec.parts, `${kind} ${slot} 부위`);
+      for (const part of spec.parts) assert.ok(DICT_PARTS.has(part), `${kind} ${slot} 부위 ${part} = 사전 이름`);
       assert.deepEqual(K.slotCandidates(R, kind, slot, 8), spec.moves.map(idOf), `${kind} ${slot} 후보 = 자료 그대로`);
     }
   }
@@ -124,16 +134,54 @@ test("하나뿐인 원본: 준비 · 마무리 틀이 lib/kit 에 그대로 넘�
   assert.equal(K.cooldownTemplateFor({ routines: R, minutes: 9, next: "run", run: "long" }).id, "cooldown-long-15");
 });
 
-test("하나뿐인 원본: 근력 8 = lib/kit 근력 틀(초점 · 분으로 고르면 그 틀) · 칸(이름 · 부위 · 꼴 · 번갈아) 그대로", () => {
+// 고르는 규칙(pick): 지금은 lib/kit templates.ts 상수와 같아야 해요(lib/kit 이 pick 을 읽게 바뀌면 상수 대신 이 값).
+test("고르는 규칙(pick) = lib/kit 상수 그대로 · 가리키는 틀이 있고 종류가 맞음", () => {
+  const { warmup, cooldown, strength } = doc.pick;
+  assert.deepEqual(warmup.ladder, [...K.WARMUP_LADDER]);
+  assert.deepEqual(warmup.walk, [...K.WALK_LADDER]);
+  assert.equal(warmup.strength, K.SPOT_WARMUP);
+  assert.equal(warmup.race, K.RACE_WARMUP);
+  assert.equal(warmup.cold, K.COLD_WARMUP);
+  assert.equal(warmup.coldBelowC, K.COLD_BELOW_C);
+  assert.deepEqual(cooldown.ladder, [...K.COOLDOWN_LADDER]);
+  assert.equal(cooldown.long, K.LONG_COOLDOWN);
+  for (const id of [...warmup.ladder, ...warmup.walk, warmup.strength, warmup.race, warmup.cold]) assert.equal(routineOf(id)?.kind, "warmup", id);
+  for (const id of [...cooldown.ladder, cooldown.long]) assert.equal(routineOf(id)?.kind, "cooldown", id);
+  for (const ladder of [warmup.ladder, warmup.walk, cooldown.ladder]) assert.deepEqual(ladder.map((id) => routineOf(id).minutes), ladder.map((id) => routineOf(id).minutes).sort((a, b) => a - b), "사다리 = 분 순서");
+  assert.equal(routineOf(warmup.strength).spot, true);
+  assert.ok(routines.some((routine) => routine.kind === "strength" && routine.focus === strength.fallback), "초점 틀이 없을 때 쓸 초점");
+});
+
+test("하나뿐인 원본: 근력 12 = lib/kit 근력 틀(초점 · 분으로 고르면 그 틀) · 칸(이름 · 부위 · 꼴 · 번갈아 · 세트 · 쉬기) 그대로 · 부위 · 초점 = 사전 이름", () => {
   const strength = routines.filter((routine) => routine.kind === "strength");
-  assert.equal(strength.length, 8);
+  assert.equal(strength.length, 12);
   for (const routine of strength) {
-    const table = K.strengthTableFor(R, PART(routine.focus), routine.minutes, { floor: true, band: true });
+    assert.ok(!["glute", "calf"].includes(routine.focus), `${routine.id} 초점 ${routine.focus}`);
+    const table = K.strengthTableFor(R, routine.focus, routine.minutes, { floor: true, band: true });
     assert.equal(table.id, routine.id, routine.id);
-    const shape = routine.slots.map(({ prefer, ...slot }) => ({ ...slot, part: PART(slot.part) }));
+    const shape = routine.slots.map(({ prefer, ...slot }) => slot);
     assert.deepEqual(JSON.parse(JSON.stringify(table.slots)), shape, routine.id);
+    for (const slot of routine.slots) {
+      assert.ok(DICT_PARTS.has(slot.part) && slot.part !== "whole", `${routine.id} ${slot.slot} 부위 ${slot.part} = 사전 이름`);
+      if (slot.sets != null) assert.ok(Number.isInteger(slot.sets) && slot.sets >= 1 && slot.sets <= 3, `${routine.id} ${slot.slot} 세트`);
+      if (slot.restSec != null) assert.ok(Number.isInteger(slot.restSec) && slot.restSec >= 15 && slot.restSec <= 45 && slot.sets >= 2, `${routine.id} ${slot.slot} 쉬기`);
+    }
   }
   assert.equal(K.strengthTableFor(R, "band", 15, { floor: true, band: false }), null, "밴드 15분은 밴드일 때만");
+  // §64-3 나 표: 온몸 10 · 15 · 20 · 30 칸 부위 · 부위 하나 4칸(번갈아 · 번갈아 뒤집기 · 자유 · 자유).
+  const parts = (id) => routineOf(id).slots.map((slot) => slot.part);
+  assert.deepEqual(parts("strength-beginner-10"), ["leg", "hip", "core", "foot"]);
+  assert.deepEqual(parts("strength-full-15"), ["leg", "hip", "core", "foot", "upper"]);
+  assert.deepEqual(parts("strength-full-20"), ["leg", "hip", "hip", "core", "core", "foot", "upper"]);
+  assert.deepEqual(parts("strength-full-30"), ["leg", "leg", "hip", "hip", "core", "core", "foot", "foot", "upper"]);
+  for (const [id, part] of [["strength-leg-10", "leg"], ["strength-upper-10", "upper"], ["strength-core-10", "core"], ["strength-glute-12", "hip"], ["strength-calf-8", "foot"]]) {
+    const four = routineOf(id).slots;
+    assert.deepEqual(four.map((slot) => [slot.part, !!slot.alt, !!slot.flip, !!slot.patterns]), [[part, true, false, false], [part, true, true, false], [part, false, false, false], [part, false, false, false]], id);
+  }
+  for (const focus of ["full", "leg", "hip", "core", "upper", "foot", "knee", "ankle", "band"]) assert.ok(strength.some((routine) => routine.focus === focus), `초점 ${focus} 틀`);
+  // 세트 · 쉬기 = 옛 판 1 같은 칸 동작 값(초보 10분 · 코어 10분 몇 줄).
+  assert.deepEqual(routineOf("strength-beginner-10").slots.map((slot) => [slot.sets, slot.restSec]), [[2, 30], [2, 30], [2, 30], [2, 30]]);
+  assert.deepEqual(routineOf("strength-core-10").slots.map((slot) => [slot.sets, slot.restSec]), [[2, 20], [2, 20], [2, 20], [2, 20]]);
 });
 
 // ── 준비 · 마무리 후보 ──
@@ -150,7 +198,7 @@ test("준비 · 마무리 칸 후보: 사전에 있음 · 서서 · 맨몸 · �
         assert.ok(easyOk(move), `${kind} ${slot} ${move.id} 서서 · 맨몸 · 꼭 필요 없음`);
         assert.ok(SLOT_GROUPS[kind].includes(move.group), `${kind} ${slot} ${move.id} 묶음 ${move.group}`);
         if (typeof item !== "string") assert.ok(LEVELS.includes(item[1]), `${slot} ${move.id} 수준 문`);
-        if (i >= kitLength) assert.ok(spec.parts.map(PART).includes(KIT_PART[move.part]), `${kind} ${slot} 더한 ${move.id} 부위 ${move.part}`);
+        if (i >= kitLength) assert.ok(spec.parts.includes(KIT_PART[move.part]), `${kind} ${slot} 더한 ${move.id} 부위 ${move.part}`);
       });
     }
 });
@@ -199,13 +247,13 @@ function checkPrefer(where, slot, prefer, band) {
       assert.ok(move, `${where} → 없는 동작 ${id}`);
       assert.ok(K.inSetup(move, setup), `${where} ${key} ${id} 조합 밖`);
       assert.ok(move.group === "strength" && K.autoOk(move, "strength", 8), `${where} ${id} 자동 근력 아님`);
-      assert.equal(move.part, PART(slot.part), `${where} ${id} 부위`);
+      assert.equal(move.part, slot.part, `${where} ${id} 부위`);
       if (slot.patterns) assert.ok(slot.patterns.includes(move.pattern), `${where} ${id} 꼴 ${move.pattern}`);
     }
   }
 }
 
-test("근력 8: 칸마다 조합별 먼저 쓸 동작 = 사전에 있음 · 조합 안 · 자동 근력 · 같은 부위 · 정한 꼴 안 · §64-3 다 표의 첫 동작", () => {
+test("근력 12: 칸마다 조합별 먼저 쓸 동작 = 사전에 있음 · 조합 안 · 자동 근력 · 같은 부위 · 정한 꼴 안 · §64-3 다 표의 첫 동작", () => {
   for (const routine of routines.filter((item) => item.kind === "strength"))
     for (const slot of routine.slots) checkPrefer(`${routine.id} ${slot.slot}`, slot, slot.prefer, routine.band);
   // §64-3 다 표에서 몇 줄(초보 10분 · 밴드 15분)을 그대로.
@@ -238,14 +286,25 @@ test("옛 프로그램 6 = 같은 틀: 근력은 날(A · B)마다 칸(부위 ·
     assert.equal(program.phases.length, old.phases.length, old.id);
     program.phases.forEach((phase, i) => {
       for (const [d, oldDay] of [["A", old.phases[i][0]], ["B", old.phases[i][1]]]) {
-        const steps = phase[d];
+        const all = phase[d];
+        // 옛 동작 칸(앞) + 첫걸음 ~ 입문에서 분이 모자라 더한 칸 하나(뒤 · 옛 동작 · 값 · 먼저 쓸 동작 없음).
+        const steps = all.filter((step) => step.from);
+        const added = all.slice(steps.length);
         assert.equal(steps.length, oldDay.length, `${old.id} ${i}${d}`);
-        assert.equal(new Set(steps.map((step) => step.slot)).size, steps.length, `${old.id} ${i}${d} 칸 이름`);
+        assert.deepEqual(all.slice(0, steps.length), steps, `${old.id} ${i}${d} 옛 칸 먼저`);
+        assert.equal(added.length, 1, `${old.id} ${i}${d} 더한 칸`);
+        for (const step of added) {
+          assert.deepEqual(Object.keys(step).filter((key) => !["slot", "part", "patterns", "alt"].includes(key)), [], `${old.id} ${i}${d} 더한 칸 ${step.slot}`);
+          assert.ok(DICT_PARTS.has(step.part) && (step.alt === true) !== !!step.patterns, `${old.id} ${i}${d} 더한 칸 ${step.slot}`);
+          // 정한 꼴 칸이면 그날 같은 부위 칸에 없던 꼴(돌려 쓰기 칸은 부위 칸 하나 더 · 엉덩이 6주 = 엉덩이 12분처럼).
+          if (step.patterns) assert.ok(!steps.some((each) => each.part === step.part && step.patterns.some((pattern) => each.patterns.includes(pattern))), `${old.id} ${i}${d} 더한 칸 ${step.slot} = 그날 없던 꼴`);
+        }
+        assert.equal(new Set(all.map((step) => step.slot)).size, all.length, `${old.id} ${i}${d} 칸 이름`);
         steps.forEach((step, j) => {
           const [name, value] = oldDay[j];
           const from = kitById.get(step.from);
           assert.equal(step.from, doc.names[name] ?? moves.find((move) => move.name === name)?.id, `${old.id} ${name}`);
-          assert.equal(PART(step.part), from.part, `${old.id} ${name} 부위`);
+          assert.equal(step.part, from.part, `${old.id} ${name} 부위`);
           assert.equal(step.patterns[0], from.pattern, `${old.id} ${name} 꼴(첫째 = 옛 동작 꼴 · 뒤 = 대신 쓸 동작 꼴)`);
           assert.equal(step[from.dose.unit], parse(value), `${old.id} ${name} 값 · 단위`);
           checkPrefer(`${old.id} ${i}${d} ${step.slot}`, step, step.prefer, false);
@@ -367,7 +426,7 @@ test("5분 틀 = 부위 4곳 이상 · 10분 틀 = 5곳(준비 · 마무리 틀 
 
 // 근력 · 프로그램: lib/kit buildStrength 그대로(칸 = 위에서 lib/kit 과 같음을 본 표 · 프로그램 날은 부은 표).
 const STRENGTH = [
-  ...routines.filter((item) => item.kind === "strength").map((item) => ({ key: item.id, focus: PART(item.focus), minutes: item.minutes, band: item.band })),
+  ...routines.filter((item) => item.kind === "strength").map((item) => ({ key: item.id, focus: item.focus, minutes: item.minutes, band: item.band })),
   ...programs.filter((item) => item.kind === "strength").flatMap((program) =>
     program.phases.flatMap((_, i) => ["A", "B"].map((d) => ({ key: `${program.id}:${i}${d}`, focus: programFocus(program.id, i, d), minutes: program.minutes, program: true }))),
   ),
@@ -380,7 +439,7 @@ const buildStrength = (item, setup, input) => K.buildStrength({ moves: kitMoves,
 // (lib/kit 은 최근 2번 빼기를 꼴보다 먼저 봐요 — 정한 꼴 동작이 다 최근에 쓰였으면 다른 꼴이 나올 수 있음, 보고에 적음.)
 const tableOf = (item) => R.strength.find((table) => table.id === item.key);
 
-test("근력 8 · 프로그램 날 × 조합 4 × 수준 9 — 14날 이어 뽑기 → 연달아 같은 목록 0 · 꼴 돌려 쓰기 · 정한 꼴 안 · 조합 밖 0", () => {
+test("근력 12 · 프로그램 날 × 조합 4 × 수준 9 — 14날 이어 뽑기 → 연달아 같은 목록 0 · 꼴 돌려 쓰기 · 정한 꼴 안 · 조합 밖 0", () => {
   let turns = 0;
   for (const item of STRENGTH)
     for (const setup of K.KIT_SETUPS) {
@@ -433,6 +492,6 @@ test("근력 8 · 프로그램 날 × 조합 4 × 수준 9 — 14날 이어 뽑�
 
 // 12/12 탑 결정: 모자라면 같은 칸 다음 후보 → 쉬기 60초 → 세트(첫걸음 1 · 입문 2) → 그래도 모자라면 그 시간 그대로.
 // 그 마지막 경우만 tests/support/kit-time.mjs 의 TIME_SHORT 에 [틀, 수준, 조합, 밖인 날 수, 가장 짧은 분, 가장 긴 분]으로 정확히 적어 둬요.
-test("틀 전부(준비 · 마무리 · 근력 8 · 프로그램) × 수준 9 × 조합 4 × 14날: 잰 분 = 목표 ±20% · 3분 이상 — 밖인 곳 = TIME_SHORT 그대로", () => {
+test("틀 전부(준비 · 마무리 · 근력 12 · 프로그램) × 수준 9 × 조합 4 × 14날: 잰 분 = 목표 ±20% · 3분 이상 — 밖인 곳 = TIME_SHORT 그대로", () => {
   assert.deepEqual(timeMisses(K, R, kitMoves), TIME_SHORT);
 });
