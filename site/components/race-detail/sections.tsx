@@ -60,7 +60,8 @@ export function keyFacts(race: Race, course: RaceCourse | null): Fact[] {
     {
       key: "course", icon: <IconRoute size={18} />, label: "코스",
       value: course ? course.summary : <Tbd>코스 공개 전</Tbd>,
-      sub: course ? `${course.elevation ? `오르막 다 합쳐 +${totalClimb(course.elevation)}m · ` : ""}${course.edition} 대회 기준` : undefined,
+      // 몇 년 대회 코스인지는 바로 아래 코스 칸 머리("2027 대회 기준")에 한 번만 적는다(같은 기준 줄 두 번 X).
+      sub: course?.elevation ? `오르막 다 합쳐 +${totalClimb(course.elevation)}m` : undefined,
       empty: !course,
     },
   ];
