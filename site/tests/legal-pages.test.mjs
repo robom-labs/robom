@@ -83,3 +83,17 @@ test("위치기반서비스 이용약관: 새 주소, 웹 현재 위치는 브�
 test("가입 화면 링크(약관·처리방침·위치 약관)가 모두 열린다", async () => {
   for (const path of ["/terms/", "/privacy/", "/terms/location/"]) assert.equal((await render(path)).status, 200, path);
 });
+
+test("12/12 사실 고침: 헬스 커넥트는 운동·거리·걸음만 · 앱 메뉴는 실제 이름 · 줄인 길 서버 저장 없음 · 탈퇴 경로", () => {
+  const privacy = JSON.stringify(PRIVACY);
+  const terms = JSON.stringify(TERMS);
+  const location = JSON.stringify(LOCATION_TERMS);
+  assert.ok(privacy.includes("운동 기록, 거리, 걸음(읽기만 · 심박·경로는 읽지 않음)"), "헬스 커넥트 읽는 것");
+  assert.ok(privacy.includes("앱 내 계정 › 워치 기록"), "워치 연결 메뉴");
+  assert.ok(terms.includes("로봄 앱 › 내 계정 › 계정 지우기"), "약관 제7조 앱 경로");
+  for (const [name, text] of [["privacy", privacy], ["terms", terms], ["location", location]]) {
+    for (const old of ["심박, 걸음, 경로", "앱 설정 › 기기 연결", "앱 설정 › 계정 › 탈퇴", "위치 사용 잠시 멈춤", "서버에는 줄인 길만", "앱에서 기록하면 줄인 달린 길", "64점 이하로 줄인 길", "계정 없는 지금의 러닝봄"]) {
+      assert.ok(!text.includes(old), `${name} 옛 말: ${old}`);
+    }
+  }
+});
