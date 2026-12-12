@@ -9,6 +9,7 @@ import { moveOf } from "@/components/sequence/moves";
 import { unlock } from "@/components/sequence/sound";
 import { MoveFigure } from "@/components/moves/MoveFigure";
 import { buttonClass } from "@/components/ui";
+import { Skeleton } from "@/components/ui/ds";
 import { moveById } from "@/data/moves";
 import { KIT_DATA, KIT_MOVES, KIT_ROUTINES } from "@/lib/blocks/kit-data";
 import { MUSCLES, muscleImg, type Muscle } from "@/data/train-gym";
@@ -16,7 +17,8 @@ import { picksOf, setupFor, type KitSetup } from "@/lib/kit";
 import { newSequence, type SeqState } from "@/lib/sequence";
 import { KitIcon } from "./KitIcon";
 import { KitPreview } from "./KitPreview";
-import { FOCUS_CHIPS, MINUTE_CHIPS, SITE_LEVEL, itemDose, musclesOfList, strengthDay, type DayBuilt, type SiteFocus, type SiteMinutes } from "./model";
+import { FOCUS_CHIPS, MINUTE_CHIPS, itemDose, musclesOfList, strengthDay, type DayBuilt, type SiteFocus, type SiteMinutes } from "./model";
+import { useMemberLevel } from "./member-level";
 import { SetupChips } from "./SetupChips";
 import { rememberKitStrength, toggleKit, useKitSetup, useKitToday, useStrengthRecent } from "./store";
 import "./kit.css";
@@ -53,10 +55,13 @@ export function StrengthTab() {
   const [open, setOpen] = useState<Open>(null);
   const { setup } = view;
 
+  // 회원이면 서버 fit_level(읽기만 · 메모리), 손님 · 값 없음 = 입문(3).
+  // 회원은 값을 최대 400ms 기다려요(pending 동안 목록 자리만 뼈대). 늦으면 3 으로 그리고 뒤에 온 값으로 다시 그리지 않아요.
+  const { level, pending } = useMemberLevel();
   const recent = useStrengthRecent(date);
   const day = useMemo(
-    () => (date ? strengthDay({ data: KIT_DATA, moves: KIT_MOVES, routines: KIT_ROUTINES, setup, focus, minutes, date, reroll, recent }) : null),
-    [date, setup, focus, minutes, reroll, recent],
+    () => (date && !pending ? strengthDay({ data: KIT_DATA, moves: KIT_MOVES, routines: KIT_ROUTINES, setup, focus, minutes, date, reroll, recent, level }) : null),
+    [date, pending, setup, focus, minutes, reroll, recent, level],
   );
   const routine = day?.routine ?? null;
   const around = day ? { warmup: day.built.find((block) => block.kind === "warmup"), cooldown: day.built.find((block) => block.kind === "cooldown") } : null;
@@ -77,7 +82,7 @@ export function StrengthTab() {
     if (!date) return;
     const result = toggleKit(which, date);
     const now = setupFor(result.state, date);
-    const made = strengthDay({ data: KIT_DATA, moves: KIT_MOVES, routines: KIT_ROUTINES, setup: now, focus, minutes, date, reroll, recent });
+    const made = strengthDay({ data: KIT_DATA, moves: KIT_MOVES, routines: KIT_ROUTINES, setup: now, focus, minutes, date, reroll, recent, level });
     rememberKitStrength(date, picksOf(made.routine.items));
     start(made, date, { ...now, today: true });
   };
@@ -112,7 +117,7 @@ export function StrengthTab() {
       </div>
 
       <div className="kt-body">
-        <ol className="kt-list" aria-label="동작" aria-busy={!routine || undefined} data-setup={`${setup.floor ? "floor" : "stand"}-${setup.band ? "band" : "none"}`}>
+        {pending ? <Skeleton lines={5} height={240} label="내 수준 불러오는 중" /> : <ol className="kt-list" aria-label="동작" aria-busy={!routine || undefined} data-setup={`${setup.floor ? "floor" : "stand"}-${setup.band ? "band" : "none"}`}>
           {items.map((item, index) => {
             const name = nameOf(item.move);
             return (
@@ -126,7 +131,7 @@ export function StrengthTab() {
               </li>
             );
           })}
-        </ol>
+        </ol>}
         <MuscleMap keys={glow} />
       </div>
       {around?.warmup && around.cooldown && routine && (
@@ -153,7 +158,7 @@ export function StrengthTab() {
           key={running.seq.id + running.built.map((block) => block.items.map((item) => item.move).join()).join("|")}
           initial={running.seq}
           onClose={() => setRunning(null)}
-          kit={{ setup: running.setup, level: SITE_LEVEL }}
+          kit={{ setup: running.setup, level }}
           preview={<KitPreview built={running.built} setup={running.setup} chips onToggle={toggle} dark />}
         />
       )}

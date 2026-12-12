@@ -8,7 +8,7 @@ import { buildStrength, inSetup, type KitGear, type KitLevel, type KitMove, type
 /** 기기 안 한 칸(앱과 같은 이름 · lib/kit KitSetupState 꼴). */
 export const KIT_SETUP_KEY = "robom:strength:setup:v1";
 
-/** 사이트에는 동기화된 수준 값이 아직 없어요(서버 sync_pull settings.fit_level 을 읽는 곳 0) → 초보 먼저(§64-8): 입문(★2 까지 · 1세트 · 뜀 0). */
+/** 손님 · 값 없음 수준 = 입문(★2 까지 · 1세트 · 뜀 0 · §64-8). 회원은 sync_pull settings.fit_level(components/kit/member-level · 읽기만). */
 export const SITE_LEVEL: KitLevel = 3;
 
 /** 칩 낱말(어디서나 같은 넷 · §64-1). */
@@ -30,11 +30,11 @@ export type SiteFocus = (typeof FOCUS_CHIPS)[number]["value"];
 export const MINUTE_CHIPS = [10, 15, 20, 30] as const;
 export type SiteMinutes = (typeof MINUTE_CHIPS)[number];
 
-export type StrengthAsk = { moves: readonly KitMove[]; routines: KitRoutines; setup: KitSetup; focus: SiteFocus; minutes: number; date: string; reroll?: number; recent?: KitRecent };
+export type StrengthAsk = { moves: readonly KitMove[]; routines: KitRoutines; setup: KitSetup; focus: SiteFocus; minutes: number; date: string; reroll?: number; recent?: KitRecent; level?: KitLevel };
 
-/** 근력 목록 한 벌(lib/kit buildStrength · 사이트 수준). recent = 이 기기 최근 목록(robom:kit:recent:v1 근력 · 오늘 이 블록 것 빼고) → 최근 2개에 나온 동작은 뒤로. */
+/** 근력 목록 한 벌(lib/kit buildStrength · 회원 수준, 없으면 입문). recent = 이 기기 최근 목록(robom:kit:recent:v1 근력 · 오늘 이 블록 것 빼고) → 최근 2개에 나온 동작은 뒤로. */
 export function strengthList(ask: StrengthAsk): StrengthRoutine {
-  return buildStrength({ moves: ask.moves, routines: ask.routines, date: ask.date, minutes: ask.minutes, setup: ask.setup, focus: ask.focus, level: SITE_LEVEL, reroll: ask.reroll ?? 0, recent: ask.recent ?? [] });
+  return buildStrength({ moves: ask.moves, routines: ask.routines, date: ask.date, minutes: ask.minutes, setup: ask.setup, focus: ask.focus, level: ask.level ?? SITE_LEVEL, reroll: ask.reroll ?? 0, recent: ask.recent ?? [] });
 }
 
 export type DayBuilt = KitBuilt & { title: string };
@@ -54,7 +54,7 @@ export function strengthDay(ask: StrengthAsk & { data: KitData }): StrengthDay {
       { id: "kit-cooldown", kind: "cooldown", title: "마무리", min: ask.minutes >= 30 ? 5 : 3 },
     ],
   };
-  const made = startLine(base, { data: ask.data, setup: ask.setup, date: ask.date, level: SITE_LEVEL });
+  const made = startLine(base, { data: ask.data, setup: ask.setup, date: ask.date, level: ask.level ?? SITE_LEVEL });
   const strength: KitBuilt = { blockId: "kit-strength", kind: "strength", template: routine.template, minutes: routine.minutes, items: routine.items, moves: routine.items.map(moveRefOf) };
   const title = (id: string) => base.blocks.find((block) => block.id === id)?.title ?? "";
   const built = [made.built.find((block) => block.kind === "warmup"), strength, made.built.find((block) => block.kind === "cooldown")]

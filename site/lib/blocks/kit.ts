@@ -183,10 +183,10 @@ export function startLine<L extends Pick<BlockLine, "blocks">>(line: L, ctx: Kit
   return { line: { ...line, blocks }, built };
 }
 
-/** 줄의 수준: 달리기 · 걷기 블록이 만든 수준 중 가장 높은 것, 없으면 입문(3 · ★2 · 1세트). */
-export function kitLevelOf(line: Pick<BlockLine, "blocks">): KitLevel {
+/** 줄의 수준: 달리기 · 걷기 블록이 만든 수준 중 가장 높은 것, 없으면 fallback(회원 수준 · 기본 입문 3 · ★2 · 1세트). */
+export function kitLevelOf(line: Pick<BlockLine, "blocks">, fallback: KitLevel = 3): KitLevel {
   const levels = line.blocks.map((block) => block.workout?.level).filter((level): level is NonNullable<typeof level> => typeof level === "number");
-  return (levels.length ? Math.max(...levels) : 3) as KitLevel;
+  return (levels.length ? Math.max(...levels) : fallback) as KitLevel;
 }
 
 /** 틀이 맡는 블록인가(동작 줄 없이 틀 id 로 시작할 때 목록을 만드는 블록). */

@@ -234,5 +234,5 @@ test("메뉴: 위 메뉴 \"근력\" = /train/#strength(헬스 탭 #gym 은 근�
   assert.doesNotMatch(nav, /href: "\/train\/#gym"/);
   const tab = readFileSync(new URL("../components/kit/StrengthTab.tsx", import.meta.url), "utf8");
   assert.match(tab, /<a className="kt-gym" href="\/train\/#gym">헬스 기록<\/a>/);
-  assert.match(tab, /kit=\{\{ setup: running\.setup, level: SITE_LEVEL \}\}/, "따라 하기 = 21-P2 화면([다른 동작으로] · [쉬운 걸로])");
+  assert.match(tab, /kit=\{\{ setup: running\.setup, level \}\}/, "따라 하기 = 21-P2 화면([다른 동작으로] · [쉬운 걸로]) · 수준 = 회원 수준(손님 3)");
 });
