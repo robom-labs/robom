@@ -23,6 +23,8 @@ type NaverMapLike = {
   getCenter(): { lat(): number; lng(): number }; setCenter(center: unknown): void; getZoom(): number; setZoom(zoom: number, effect?: boolean): void;
   panTo(center: unknown): void; destroy(): void;
 };
+/** 지금 화면 + 사람이 옮겼나(끌기 · 집기 · 휠 · ＋− · 키). 코드가 옮긴 것(맞춤 · 고른 핀으로)은 false. */
+type Shown = View & { byUser: boolean };
 type NaverMarkerLike = { setMap(map: unknown): void };
 type NaverEvents = { addListener(target: unknown, type: string, listener: () => void): unknown; removeListener(listener: unknown): void };
 
@@ -90,7 +92,6 @@ export function MeetMap({
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
-  const [view, setView] = useState<View | null>(null);
   const [maps, setMaps] = useState<NaverMaps | null>(null);
   const [broken, setBroken] = useState(false);
   const mapRef = useRef<NaverMapLike | null>(null);
@@ -98,22 +99,18 @@ export function MeetMap({
   /** 사람이 지도를 옮겼나(끌기 · 집기 · 휠 · ＋−). 멈출 때(idle) 한 번 읽고 지운다. 코드가 옮긴 것(맞춤 · 고른 핀으로)은 false. */
   const userRef = useRef(false);
   const quietUntil = useRef(0);
-  const viewRef = useRef<View | null>(null);
-  const tappedRef = useRef<string | null>(null);
   const boundsRef = useRef(onBounds);
   const selectRef = useRef(onSelect);
-  useEffect(() => { boundsRef.current = onBounds; selectRef.current = onSelect; viewRef.current = view; });
   const useNaver = Boolean(maps) && !broken;
-  const hasView = view !== null;
 
-  // 상자 크기
+  // 상자 크기(ResizeObserver 가 처음 한 번 + 바뀔 때마다 알려 줌)
   useEffect(() => {
     const node = rootRef.current;
-    if (!node) return;
-    const read = () => { const r = node.getBoundingClientRect(); if (r.width > 0 && r.height > 0) setSize((prev) => (prev && Math.abs(prev.width - r.width) < 1 && Math.abs(prev.height - r.height) < 1 ? prev : { width: Math.round(r.width), height: Math.round(r.height) })); };
-    read();
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(read);
+    if (!node || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => {
+      const r = node.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) setSize((prev) => (prev && Math.abs(prev.width - r.width) < 1 && Math.abs(prev.height - r.height) < 1 ? prev : { width: Math.round(r.width), height: Math.round(r.height) }));
+    });
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
@@ -133,23 +130,38 @@ export function MeetMap({
     return () => { alive = false; stop(); observer.disconnect(); };
   }, []);
 
-  // 맞춤: 기준점 + 가까운 핀 8개(없으면 기준점 배율 14)
+  // 맞춤: 기준점 + 가까운 핀 8개(없으면 기준점 배율 14). fitKey 가 바뀔 때만 다시 맞춘다.
+  const noItems = items.length === 0;
+  const centerLat = center?.lat;
+  const centerLng = center?.lng;
   const fitTarget = useMemo(() => {
     const near = items.filter((item) => item.kind === "meet").slice(0, 8) as MeetMapItem[];
-    const pts = [...(center ? [center] : []), ...(near.length ? near : items.slice(0, 12))];
-    return pts;
-    // fitKey 가 바뀔 때만 다시 맞춘다.
+    return [...(center ? [center] : []), ...(near.length ? near : items.slice(0, 12))];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fitKey, center?.lat, center?.lng, items.length === 0]);
-  useEffect(() => {
-    if (!size) return;
+  }, [fitKey, centerLat, centerLng, noItems]);
+  const fitted: View | null = useMemo(() => {
+    if (!size) return null;
     const fit = fitTarget.length > 1 ? fitView(fitTarget, size.width, size.height, 56) : { center: fitTarget[0] ?? { lat: 36.35, lng: 127.85 }, zoom: fitTarget.length ? 14 : 7 };
+    return { ...fit, ...size };
+  }, [fitTarget, size]);
+  /** 맞춘 뒤 옮긴 화면(base = 그때의 맞춤 — 다시 맞추면 버림). byUser = 사람이 옮김(→ [이 지역에서 다시 찾기]). */
+  const [own, setOwn] = useState<{ base: View; view: Shown } | null>(null);
+  const view: Shown | null = useMemo(() => (own && own.base === fitted ? own.view : fitted ? { ...fitted, byUser: false } : null), [own, fitted]);
+  const moveTo = (next: Shown) => { if (fitted) setOwn({ base: fitted, view: next }); };
+  const fittedRef = useRef(fitted);
+  const viewRef = useRef(view);
+  useEffect(() => { boundsRef.current = onBounds; selectRef.current = onSelect; fittedRef.current = fitted; viewRef.current = view; });
+  const hasView = view !== null;
+
+  // 네이버: 맞춘 화면으로
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!fitted || !map || !maps) return;
     userRef.current = false;
     quietUntil.current = Date.now() + 900;
-    setView({ ...fit, ...size });
-    const map = mapRef.current;
-    if (map && maps) { map.setZoom(fit.zoom, false); map.setCenter(new maps.LatLng(fit.center.lat, fit.center.lng)); }
-  }, [fitTarget, size, maps]);
+    map.setZoom(fitted.zoom, false);
+    map.setCenter(new maps.LatLng(fitted.center.lat, fitted.center.lng));
+  }, [fitted, maps]);
 
   // 네이버 지도 만들기
   useEffect(() => {
@@ -167,12 +179,12 @@ export function MeetMap({
       listeners.push(events.addListener(map, "idle", () => {
         const c = map.getCenter();
         const node = rootRef.current?.getBoundingClientRect();
-        if (!node) return;
-        const next: View = { center: { lat: c.lat(), lng: c.lng() }, zoom: map.getZoom(), width: Math.round(node.width), height: Math.round(node.height) };
-        const byUser = userRef.current;
+        const base = fittedRef.current;
+        if (!node || !base) return;
+        const next: Shown = { center: { lat: c.lat(), lng: c.lng() }, zoom: map.getZoom(), width: Math.round(node.width), height: Math.round(node.height), byUser: userRef.current };
         userRef.current = false;
-        setView(next);
-        boundsRef.current?.({ ...viewBounds(next), zoom: next.zoom }, byUser);
+        setOwn({ base, view: next });
+        boundsRef.current?.({ ...viewBounds(next), zoom: next.zoom }, next.byUser);
       }));
     } catch {
       queueMicrotask(() => setBroken(true));
@@ -181,6 +193,29 @@ export function MeetMap({
     return () => { listeners.forEach((listener) => events.removeListener(listener)); mapRef.current?.destroy(); mapRef.current = null; };
   }, [maps, broken, hasView]);
   useEffect(() => () => { markersRef.current.forEach((marker) => marker.setMap(null)); }, []);
+
+  // 목록에서 고르면 그 핀을 가운데로(핀을 눌러 고른 것은 그대로) — 고른 값이 바뀐 그 렌더에서 바로.
+  const [tapped, setTapped] = useState<string | null>(null);
+  const [seen, setSeen] = useState<string | null>(selectedId);
+  const [focus, setFocus] = useState<{ lat: number; lng: number; seq: number } | null>(null);
+  if (seen !== selectedId) {
+    setSeen(selectedId);
+    if (tapped) setTapped(null);
+    const item = selectedId && tapped !== selectedId ? items.find((entry) => entry.id === selectedId) : undefined;
+    if (item && useNaver) setFocus((prev) => ({ lat: item.lat, lng: item.lng, seq: (prev?.seq ?? 0) + 1 }));
+    else if (item && view) moveTo({ ...view, center: { lat: item.lat, lng: item.lng }, zoom: Math.max(view.zoom, 14), byUser: false });
+  }
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!focus || !map || !maps) return;
+    userRef.current = false;
+    quietUntil.current = Date.now() + 900;
+    map.panTo(new maps.LatLng(focus.lat, focus.lng));
+  }, [focus, maps]);
+  /** 핀을 눌러 고름(그 핀은 그 자리 그대로). */
+  const press = (ids: string[]) => { setTapped(ids[0]); selectRef.current(ids); };
+  const pressRef = useRef(press);
+  useEffect(() => { pressRef.current = press; });
 
   const pins = useMemo(() => (view ? layoutPins(items, view, selectedId, !useNaver) : []), [items, view, selectedId, useNaver]);
 
@@ -194,38 +229,25 @@ export function MeetMap({
     markersRef.current = pins.map((pin) => {
       const at = fromScreen(pin.x, pin.y, view);
       const marker = new maps.Marker({ position: new maps.LatLng(at.lat, at.lng), map: map as never, icon: { content: `<div class="mm-at">${pinHtml(pin)}</div>`, anchor: new maps.Point(0, 0) }, zIndex: pin.selected ? 300 : pin.content.kind === "group" ? 200 : 100 }) as unknown as NaverMarkerLike;
-      listeners.push(events.addListener(marker, "click", () => { tappedRef.current = pin.ids[0]; selectRef.current(pin.ids); }));
+      listeners.push(events.addListener(marker, "click", () => pressRef.current(pin.ids)));
       return marker;
     });
     return () => { listeners.forEach((listener) => events.removeListener(listener)); };
   }, [pins, useNaver, maps, view]);
 
-  // 목록에서 고르면 그 핀을 가운데로(핀을 눌러 고른 것은 그대로)
-  useEffect(() => {
-    if (!selectedId || !view) return;
-    if (tappedRef.current === selectedId) { tappedRef.current = null; return; }
-    const item = items.find((entry) => entry.id === selectedId);
-    if (!item) return;
-    userRef.current = false;
-    quietUntil.current = Date.now() + 900;
-    const map = mapRef.current;
-    if (useNaver && map && maps) { map.panTo(new maps.LatLng(item.lat, item.lng)); return; }
-    setView((prev) => (prev ? { ...prev, center: { lat: item.lat, lng: item.lng }, zoom: Math.max(prev.zoom, 14) } : prev));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedId]);
-
   // 그린 지도: 멈춘 범위를 알림
+  const viewLat = view?.center.lat;
+  const viewLng = view?.center.lng;
+  const viewZoom = view?.zoom;
   useEffect(() => {
-    if (useNaver || !view) return;
-    const byUser = userRef.current;
-    userRef.current = false;
-    boundsRef.current?.({ ...viewBounds(view), zoom: view.zoom }, byUser);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view?.center.lat, view?.center.lng, view?.zoom, useNaver]);
+    const now = viewRef.current;
+    if (useNaver || !now) return;
+    boundsRef.current?.({ ...viewBounds(now), zoom: now.zoom }, now.byUser);
+  }, [viewLat, viewLng, viewZoom, useNaver]);
 
   // 그린 지도 끌기 · 키
-  const drag = useRef<{ x: number; y: number; start: View } | null>(null);
-  const [dragView, setDragView] = useState<View | null>(null);
+  const drag = useRef<{ x: number; y: number; start: Shown } | null>(null);
+  const [dragView, setDragView] = useState<Shown | null>(null);
   const shown = dragView ?? view;
   const onDown = (event: PointerEvent<HTMLDivElement>) => {
     if (useNaver || !view || (event.target as HTMLElement).closest("button")) return;
@@ -235,26 +257,24 @@ export function MeetMap({
   const onMove = (event: PointerEvent<HTMLDivElement>) => {
     const d = drag.current;
     if (!d) return;
-    setDragView({ ...d.start, center: fromScreen(d.start.width / 2 - (event.clientX - d.x), d.start.height / 2 - (event.clientY - d.y), d.start) });
+    setDragView({ ...d.start, center: fromScreen(d.start.width / 2 - (event.clientX - d.x), d.start.height / 2 - (event.clientY - d.y), d.start), byUser: true });
   };
   const onUp = () => {
     if (!drag.current) return;
     drag.current = null;
-    if (dragView) { userRef.current = true; setView(dragView); }
+    if (dragView) moveTo(dragView);
     setDragView(null);
   };
   const zoomBy = (step: number) => {
     const map = mapRef.current;
-    userRef.current = true;
-    quietUntil.current = 0;
-    if (useNaver && map) { map.setZoom(map.getZoom() + step, true); return; }
-    setView((prev) => (prev ? { ...prev, zoom: Math.min(18, Math.max(7, prev.zoom + step)) } : prev));
+    if (useNaver && map) { userRef.current = true; quietUntil.current = 0; map.setZoom(map.getZoom() + step, true); return; }
+    if (view) moveTo({ ...view, zoom: Math.min(18, Math.max(7, view.zoom + step)), byUser: true });
   };
   const onKey = (event: KeyboardEvent<HTMLDivElement>) => {
     if (useNaver || !view) return;
     const step = 64;
     const keys: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
-    if (keys[event.key]) { event.preventDefault(); userRef.current = true; setView({ ...view, center: fromScreen(view.width / 2 + keys[event.key][0], view.height / 2 + keys[event.key][1], view) }); }
+    if (keys[event.key]) { event.preventDefault(); moveTo({ ...view, center: fromScreen(view.width / 2 + keys[event.key][0], view.height / 2 + keys[event.key][1], view), byUser: true }); }
     else if (event.key === "+" || event.key === "=") { event.preventDefault(); zoomBy(1); }
     else if (event.key === "-") { event.preventDefault(); zoomBy(-1); }
   };
@@ -270,7 +290,7 @@ export function MeetMap({
       {!useNaver && drawnPins.map((pin) => (
         <button key={pin.key} type="button" className="mm-at mm-hit" style={{ left: pin.x, top: pin.y, zIndex: pin.selected ? 3 : 2 }} aria-pressed={pin.selected}
           aria-label={pin.content.kind === "meet" ? pin.content.item.label : pin.content.kind === "group" ? `정모 ${pin.content.count}개` : `${pin.content.item.name} 정모 ${pin.content.item.count ?? "있어요"}`}
-          onClick={() => { tappedRef.current = pin.ids[0]; onSelect(pin.ids); }}>
+          onClick={() => press(pin.ids)}>
           <PinFace pin={pin} />
         </button>
       ))}
@@ -299,8 +319,8 @@ function DrawnGround({ view }: { view: View }) {
   return (
     <svg className="mm-ground" width={view.width} height={view.height} viewBox={`0 0 ${view.width} ${view.height}`} aria-hidden="true">
       <rect width={view.width} height={view.height} className="mm-ground-bg" />
-      {lines.filter((line) => !line.major).map(({ major: _m, ...line }, index) => <line key={`n${index}`} {...line} className="mm-road-s" />)}
-      {lines.filter((line) => line.major).map(({ major: _m, ...line }, index) => <line key={`j${index}`} {...line} className="mm-road" />)}
+      {lines.filter((line) => !line.major).map((line, index) => <line key={`n${index}`} x1={line.x1} y1={line.y1} x2={line.x2} y2={line.y2} className="mm-road-s" />)}
+      {lines.filter((line) => line.major).map((line, index) => <line key={`j${index}`} x1={line.x1} y1={line.y1} x2={line.x2} y2={line.y2} className="mm-road" />)}
     </svg>
   );
 }

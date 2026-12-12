@@ -5,7 +5,7 @@
 // - 손님(로그인 창구가 붙은 빌드 · 로그인 안 함): 정모 내용 없이 시·군·구마다 이번 주 개수만 + [가입하고 보기](62-15 ⑩ · meetup_counts_in).
 // - 미리 보기(로그인 창구 없는 빌드): 예시 정모로 같은 화면.
 // 좌표 · 지도 범위는 서버로 보내지 않는다(서버엔 시·군·구 이름만).
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { buttonClass } from "@/components/ui";
 import { openLogin } from "@/components/auth/LoginSheet";
 import { useBasePoint, type BasePoint } from "@/lib/here";
@@ -15,14 +15,14 @@ import type { Place } from "@/data/places";
 import { readMe, subscribeMe, mePaces } from "@/lib/me-values";
 import {
   DAY_OPTIONS, EMPTY_FILTER, FILTER_GROUPS, GROUP_LABEL, PACE_OPTIONS, RADIUS_OPTIONS, RUN_OPTIONS, TIME_OPTIONS,
-  applyFilter, awayText, chipLabel, dateBlock, filterCount, filterWords, groupOn, kstDate, paceMark, paceOptionOf, paceRange, readFilter, regionsNear, regionChunks,
+  applyFilter, awayText, chipLabel, dateBlock, filterCount, filterWords, groupOn, kstDate, paceMark, paceOptionOf, paceRange, FIND_STORAGE_KEY, parseFilter, regionsNear, regionChunks,
   runKmTag, saveFilter, sortItems, timeRange, toggleIn, widerRadius,
   type FilterGroup, type FindItem, type MeetDate, type MeetFilter, type PaceOption, type Sort,
 } from "@/lib/meet-find";
 import { countMeetupsIn, listMeetupsNear, type FoundMeetup, type RegionCount } from "@/lib/live/meet-find";
 import { splitRegion, placeKindOf } from "@/lib/live/view";
 import type { LiveDb } from "@/lib/live";
-import { MeetMap, type MapBounds, type MeetMapItem } from "./MeetMap";
+import { MeetMap, type MeetMapItem } from "./MeetMap";
 import { Sheet } from "./Sheet";
 import { IcCheck, IcPin, IcPlus, IcRoute, IcUsers, naverDirectionsUrl } from "./parts";
 
@@ -68,13 +68,12 @@ export function foundToMeet(found: FoundMeetup, now = new Date()): FindMeet {
 
 /** 내 페이스(편한 페이스 가운데 · 초/km). 내 값에 기록이 없으면 null(칩 없음). */
 function useMyPace(): number | null {
-  const [sec, setSec] = useState<number | null>(null);
-  useEffect(() => {
-    const read = () => { const set = mePaces(readMe()); setSec(set ? Math.round((set.easy[0] + set.easy[1]) / 2) : null); };
-    read();
-    return subscribeMe(read);
-  }, []);
-  return sec;
+  return useSyncExternalStore(subscribeMe, () => { const set = mePaces(readMe()); return set ? Math.round((set.easy[0] + set.easy[1]) / 2) : null; }, () => null);
+}
+const noSubscribe = () => () => {};
+/** 지난 거르기(이 기기 · 글 한 줄). 서버 렌더 · 첫 렌더는 null. */
+function useStoredFilter(): string | null {
+  return useSyncExternalStore(noSubscribe, () => { try { return localStorage.getItem(FIND_STORAGE_KEY); } catch { return null; } }, () => null);
 }
 
 type Mode = "preview" | "member" | "guest";
@@ -102,8 +101,9 @@ export function MeetFind({
   const myPaceSec = useMyPace();
   const myPace: PaceOption | null = myPaceSec ? paceOptionOf(myPaceSec) : null;
 
-  const [filter, setFilterState] = useState<MeetFilter>(EMPTY_FILTER);
-  useEffect(() => { setFilterState(readFilter()); }, []);
+  const storedFilter = useStoredFilter();
+  const [chosenFilter, setFilterState] = useState<MeetFilter | null>(null);
+  const filter = useMemo(() => chosenFilter ?? parseFilter(storedFilter), [chosenFilter, storedFilter]);
   const setFilter = useCallback((next: MeetFilter) => { setFilterState(next); saveFilter(next); }, []);
   const [sort, setSort] = useState<Sort>("near");
   const [view, setView] = useState<"list" | "map">("list");
@@ -168,7 +168,7 @@ export function MeetFind({
     // 목록이 옆에 있으면(PC) 그 카드가 보이게.
     requestAnimationFrame(() => document.getElementById(`mf-${row.id}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
   };
-  const onBounds = useCallback((_bounds: MapBounds, _byUser: boolean) => { /* ⑳ 20-M1: 지도 범위 → 시·군·구 → [이 지역에서 다시 찾기] */ }, []);
+  const onBounds = useCallback(() => { /* ⑳ 20-M1: 지도 범위 → 시·군·구 → [이 지역에서 다시 찾기] */ }, []);
 
   if (mode === "guest") return <GuestCounts db={db} base={base} />;
 
