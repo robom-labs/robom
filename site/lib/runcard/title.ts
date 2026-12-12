@@ -1,7 +1,10 @@
 // 인증 글 자동 제목(REVISION_v24 §63-4 나 · 표 7줄). 60자 안 · 날짜는 달린 날 · 짧고 고치기 쉽게.
 //
 // 앞섬(정한 것): 내 대회 날 > 도장 > 훈련 이름 > 그냥 종류.
-//   - race  : 그날이 "내 대회"면 그 이름(20-D1 의 대회 이름 함수가 줌 · 예 "○○마라톤 하프") → `12/12 토 · ○○마라톤 하프`
+//   - race  : 그날의 대회 이름 + 종목(예 "○○마라톤 하프") → `12/12 토 · ○○마라톤 하프`.
+//             부르는 쪽이 `raceTitleText(raceForRun({ …, auto: true }, races))` 로 만들어 넘겨요(lib/race-of-run.ts · #239).
+//             raceForRun: 내 대회를 먼저 · 아니면 그날 그 시·군·구 확정 대회가 딱 하나일 때만 · 길 없는 기록은 내 대회일 때만.
+//             #239 가 들어가기 전에는 넘기지 않아요(대회 이름 없는 제목).
 //   - stamp : 그 기록으로 받은 도장(예 "첫 5K") → `12/12 토 · 첫 5K`
 //   - 아니면 기록 줄마다 `이름 거리` 또는 `이름 시간`을 " + " 로 이어요. 이름 = 훈련 이름(label)이 있으면 그것, 없으면 종류 이름.
 //     거리가 있으면(근력 아님) 소수 첫째 km(`러닝 5.2km`), 없으면 분(`러닝 30분` · `근력 30분`).
@@ -12,6 +15,13 @@ import type { ItemKind } from "./types";
 export const TITLE_MAX = 60;
 
 export const KIND_LABEL: Record<ItemKind, string> = { run: "러닝", walk: "걷기", walkrun: "걷뛰", strength: "근력" };
+
+/** raceForRun(…) 의 답(#239 RunRace 중 쓰는 두 칸) → 제목의 대회 자리 글. 없으면 null. 이 폴더 밖을 불러오지 않으려고 모양만 받아요. */
+export function raceTitleText(race: { titleName: string; distance?: string | null } | null | undefined): string | null {
+  if (!race) return null;
+  const text = cleanText([race.titleName, race.distance ?? ""].join(" "));
+  return text || null;
+}
 
 export type TitleItem = { kind: ItemKind; label?: string | null; km?: number | null; sec: number };
 export type TitleInput = {
