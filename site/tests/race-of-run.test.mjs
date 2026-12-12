@@ -68,8 +68,6 @@ test("내 대회 날 = 이름 · 종목, 아니면 null(합격선)", () => {
   assert.equal(raceForRun({ start: "2026-12-13", regions: "경기 성남시", km: 10, ...mine }, RACES), null, "다음 날");
   assert.equal(raceForRun({ start: "2026-12-11", regions: "경기 성남시", km: 10, ...mine }, RACES), null, "전날");
   assert.equal(raceForRun({ start: "2026-12-12", regions: "서울 송파구", km: 10, ...mine }, RACES), null, "다른 시·군·구(달리지 않은 대회를 붙이지 않음)");
-  assert.equal(raceForRun({ start: "2026-12-12", regions: null, km: 10, ...mine }, RACES), null, "시·군·구 모름(길 없는 기록)");
-  assert.equal(raceForRun({ start: "2026-12-12", regions: [], km: 10, ...mine }, RACES), null);
   // 내 대회 종목: 고른 것 → (그 대회 종목이 아니면) 달린 거리 → 없으면 null
   assert.equal(raceForRun({ start: "2026-12-12", regions: "경기 성남시", km: 5.2, myRaceId: "seongnam-heritage-run", myDistance: "하프" }, RACES).distance, "5K");
   assert.equal(raceForRun({ start: "2026-12-12", regions: "경기 성남시", km: 5.2, myRaceId: "seongnam-heritage-run", myDistance: "10K" }, RACES).distance, "10K", "고른 종목이 먼저");
@@ -167,4 +165,36 @@ test("지금 대회 자료 전부: 확정 · 예정 대회는 그날 그 시·�
     checked += 1;
   }
   assert.ok(checked >= 50, `날짜 있는 대회 ${checked}개`);
+});
+
+test("길 없는 기록(시·군·구 모름): 내 대회 날 + 거리 ±15% 일 때만 · auto 없음", () => {
+  const base = { start: "2026-12-12T09:20:00+09:00", regions: null, myRaceId: "seongnam-heritage-run" };
+  // 고른 종목(10K) 기준: 8.5 ~ 11.5km
+  assert.deepEqual(raceForRun({ ...base, km: 8.6, myDistance: "10K" }, RACES), {
+    raceId: "seongnam-heritage-run", name: "2026 성남 헤리티지 런", titleName: "성남 헤리티지 런", distance: "10K", mine: true,
+  });
+  assert.equal(raceForRun({ ...base, regions: [], km: 11.5, myDistance: "10K" }, RACES)?.distance, "10K", "빈 목록도 길 없음");
+  assert.equal(raceForRun({ ...base, km: 8.4, myDistance: "10K" }, RACES), null, "15% 밖(아래)");
+  assert.equal(raceForRun({ ...base, km: 11.6, myDistance: "10K" }, RACES), null, "15% 밖(위)");
+  assert.equal(raceForRun({ ...base, km: 5.2, myDistance: "10K" }, RACES), null, "고른 종목과 거리가 다르면 다른 종목으로 바꾸지 않음");
+  // 종목을 안 골랐으면 km 에 가장 가까운 종목 기준
+  assert.equal(raceForRun({ ...base, km: 5.4 }, RACES)?.distance, "5K");
+  assert.equal(raceForRun({ ...base, km: 7.5 }, RACES), null, "가장 가까운 5K 의 15% 밖");
+  assert.equal(raceForRun({ ...base, km: null }, RACES), null, "거리 모름");
+  // 내 대회 없음 → auto 도 없음
+  assert.equal(raceForRun({ ...base, myRaceId: null, km: 10 }, RACES), null);
+  assert.equal(raceForRun({ ...base, myRaceId: "", km: 10, auto: true }, RACES), null);
+  // 날짜 다름(한국 자정 경계 포함)
+  assert.equal(raceForRun({ ...base, start: "2026-12-13", km: 10 }, RACES), null);
+  assert.equal(raceForRun({ ...base, start: "2026-12-11T23:50:00+09:00", km: 10 }, RACES), null);
+  // 날짜 없는 내 대회 · 예정 날짜 내 대회
+  assert.equal(raceForRun({ start: "2027-04-04", regions: null, km: 10, myRaceId: "cheonan-yugwansun-peace-marathon" }, RACES), null);
+  assert.equal(raceForRun({ start: "2027-02-28", regions: null, km: 21, myRaceId: "busan-hoedongho-trail-run" }, RACES)?.distance, "트레일 20K");
+});
+
+test("기본값 auto = true(내 대회 없이도 확정 대회 하나면 붙음) · false 면 꺼짐", () => {
+  const q = { start: "2026-12-12", regions: "경기 성남시", km: 10 };
+  assert.equal(raceForRun(q, RACES)?.raceId, "seongnam-heritage-run");
+  assert.equal(raceForRun({ ...q, auto: undefined }, RACES)?.raceId, "seongnam-heritage-run");
+  assert.equal(raceForRun({ ...q, auto: false }, RACES), null);
 });

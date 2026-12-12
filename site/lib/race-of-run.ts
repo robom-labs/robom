@@ -4,11 +4,12 @@
 //
 // 규칙(달리지 않은 대회를 붙이지 않는 쪽으로):
 //  1) 날짜: 대회 날(date)이 달린 날(한국 날짜)과 같아야 한다. 날짜 없는 대회(date null · 날짜 미정 tba)는 절대 안 맞는다. prevDate(지난 대회 날)는 보지 않는다.
-//  2) 곳: 대회의 시·군·구(`${sido} ${city}`)가 달린 길의 시·군·구 가운데 하나여야 한다. 시·군·구를 모르면(길 없는 기록) 대회 없음.
+//  2) 곳: 대회의 시·군·구(`${sido} ${city}`)가 달린 길의 시·군·구 가운데 하나여야 한다.
+//     길 없는 기록(시·군·구 모름)은 내 대회일 때만: 내 대회 날 + 달린 km 가 내 대회 거리(고른 종목, 없으면 km 에 가장 가까운 종목)의 ±15% 안. auto 없음.
 //     대회 쪽 city 가 비었으면 시·군·구가 하나뿐인 시·도(세종)만 맞춘다 — 그 밖은 내 대회일 때만 시·도로 맞춘다.
 //     출발 장소 자료(race-venues.json)의 basis(official · last-year · approx)는 보지 않는다: 좌표로 맞추지 않으므로 장소가 대략이어도 결과가 같다.
 //  3) 내 대회(myRaceId)가 1)·2)에 맞으면 그 대회(날짜 확정 · 예정 모두). 종목 = 내가 고른 종목(그 대회 종목일 때) → 아니면 달린 거리에 맞는 종목 → 없으면 null.
-//  4) 내 대회가 아니면(auto): 날짜 "확정"(confirmed) 대회 가운데 달린 거리에 맞는 종목이 있는 대회가 **딱 하나**일 때만 그 대회.
+//  4) 내 대회가 아니면(auto · 기본 켬): 날짜 "확정"(confirmed) 대회 가운데 달린 거리에 맞는 종목이 있는 대회가 **딱 하나**일 때만 그 대회.
 //     같은 날 같은 곳에 맞는 대회가 둘 이상이면 고르지 않는다(null) — 화면이 racesOnRunDay 목록으로 물어볼 수 있다. 거리를 모르면 auto 없음.
 //  5) 거리 맞음: 종목 거리 d(km)에 대해 0.9d ≤ 달린 km ≤ 1.1d + 0.3(트레일은 0.8d ~ 1.2d + 0.5 — 산길 GPS 오차). 이름에 거리가 없는 종목(건강달리기 등)은 거리로 못 맞춘다.
 
@@ -27,7 +28,7 @@ export type RunRaceQuery = {
   myRaceId?: string | null;
   /** 내 대회에서 고른 종목 이름(예: "하프"). */
   myDistance?: string | null;
-  /** false 면 내 대회만 본다(규칙 4 끔). 기본 true. */
+  /** 기본 true(내 대회 먼저, 아니면 확정 대회가 딱 하나 맞을 때). false 면 내 대회만 본다. 길 없는 기록은 늘 내 대회만. */
   auto?: boolean;
 };
 
@@ -138,13 +139,36 @@ export function racesOnRunDay<T extends RaceLite>(query: Pick<RunRaceQuery, "sta
 }
 
 /** 인증 제목에 쓸 대회 하나(규칙 1~5). 없으면 null(= 제목은 보통 꼴). */
+/** 길 없는 기록의 거리 비교 폭(내 대회 거리 ±15%). */
+export const NO_ROUTE_TOLERANCE = 0.15;
+
 export function raceForRun(query: RunRaceQuery, races: readonly RaceLite[]): RunRace | null {
   const day = runDayKst(query.start);
+  if (!day) return null;
   const keys = regionList(query.regions);
-  if (!day || !keys.length) return null;
   const km = query.km != null && Number.isFinite(query.km) && query.km > 0 ? query.km : null;
 
   const pack = (race: RaceLite, distance: string | null, mine: boolean): RunRace => ({ raceId: race.id, name: race.name, titleName: raceTitleName(race.name), distance, mine });
+
+  // 길 없는 기록(실내 · 사이트 기록 · 시·군·구 모름): 내 대회 날 + 거리가 내 대회 거리 ±15% 일 때만. auto 없음.
+  if (!keys.length) {
+    const myId = query.myRaceId?.trim();
+    const race = myId ? races.find((item) => item.id === myId) : undefined;
+    if (!race || race.date !== day || race.status === "tba" || km == null) return null;
+    const chosen = query.myDistance?.trim();
+    const picked = chosen ? race.distances.find((item) => item.label === chosen) : undefined;
+    let target = picked && distanceKmOf(picked) != null ? picked : undefined;
+    if (!target) {
+      let gap = Infinity;
+      for (const item of race.distances) {
+        const d = distanceKmOf(item);
+        if (d != null && Math.abs(d - km) < gap) { gap = Math.abs(d - km); target = item; }
+      }
+    }
+    const d = target ? distanceKmOf(target) : null;
+    if (!target || d == null || Math.abs(km - d) > d * NO_ROUTE_TOLERANCE) return null;
+    return pack(race, target.label, true);
+  }
 
   // 3) 내 대회
   const myId = query.myRaceId?.trim();
