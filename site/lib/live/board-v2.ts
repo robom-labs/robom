@@ -2,6 +2,8 @@
 // 약속(이름 · 인자 · 모양 · 오류): 서버 방 work/v2-server/BOARD_API.md. 서버가 다시 검사하므로 여기 검사는 "보내기 전에 미리 막기"용.
 // 스위치 board.enabled 가 꺼져 있으면(기본) 서버 함수가 BOARD_OFF → 화면은 메뉴 · 주소에서 게시판을 숨김(boardEnabled 로 먼저 봄).
 // 지우기 · 신고 · 차단은 새 함수가 아니라 지금 함수(delete_feed_post · delete_feed_comment · submit_report · blocks)를 그대로 부른다.
+// ⑳ 러닝인증(20261212190000_v2s_board_cert.sql): 말머리 "러닝인증"(칩 "인증") · 글에 카드 자료(card) · 스위치 board.cert.enabled · board.cert.route(둘 다 기본 꺼짐).
+//   카드 검사는 lib/runcard/check.ts(checkCard · board: true)와 서버가 같은 규칙 · 같은 까닭(서버 오류 hint = check.ts reason). 여기서는 크기만 미리 봄.
 import type { DbResult, LiveDb } from "./db";
 import { toLiveError, type LiveError } from "./errors";
 import { LIVE_RPC, LIVE_TABLE } from "./api";
@@ -11,7 +13,10 @@ type Row = Record<string, unknown>;
 
 /** 말머리 5(쓰기 칩 순서) + 공지(운영만 · 목록 맨 위 2개까지). */
 export const BOARD_CATS = ["질문", "잡담", "훈련", "장비", "대회"] as const;
-export type BoardCat = (typeof BOARD_CATS)[number] | "공지";
+export type BoardCat = (typeof BOARD_CATS)[number] | "공지" | typeof BOARD_CERT_CAT;
+/** ⑳ 러닝인증 말머리(칩 "인증") — 글은 createBoardCertPost 로만(카드 · 본문 0자 됨). 목록 · 찾기 거르기에는 씀. */
+export const BOARD_CERT_CAT = "러닝인증" as const;
+export const BOARD_CERT_CHIP = "인증" as const;
 export type BoardTab = "latest" | "best";
 
 /** 서버와 같은 한도(runningbom_private.board_limit · 62-6). 베스트 문턱 N 은 스위치 board.best_min_up(기본 5) — 화면은 쓰지 않음. */
@@ -19,6 +24,9 @@ export const BOARD_LIMITS = {
   titleMin: 2, titleMax: 60, bodyMax: 2000, commentMax: 500, searchMin: 2, searchMax: 40, page: 20, pageMax: 50, commentsPage: 50,
   postPerMin: 1, postPerDay: 10, newPostPerDay: 2, newCommentPerDay: 20, commentPerMin: 10, recommendPerMin: 20, newDays: 7,
 } as const;
+
+/** ⑳ 서버와 같은 한도(runningbom_private.board_cert_limit · lib/runcard/check.ts). 카드 크기 = JSON UTF-8 바이트(모르는 이름을 버리기 전). */
+export const BOARD_CERT_LIMITS = { perDay: 5, cardBytes: 4096, routePoints: 120, grid: 1000, boardMinTrim: 200, items: 6, label: 20, fields: 6 } as const;
 
 /** 신고 사유 칩(submit_report reason 에 글 그대로). */
 export const BOARD_REPORT_REASONS = ["광고 · 도배", "욕설 · 비방", "음란", "개인정보", "위험한 조언", "기타"] as const;
@@ -37,6 +45,15 @@ export const BOARD_TEXT = {
   OWN_POST: "내 글은 추천 못 함",
   SEARCH_TOO_SHORT: "두 글자부터",
   NOT_FOUND: "글 없음",
+  // ⑳ 러닝인증 — 카드 오류의 hint 는 check.ts 까닭(items[0].pace · route.trim · forbidden:hr …)이라 화면 글은 여기 것을 씀
+  CERT_OFF: "인증 준비 중",
+  CERT_RATE_LIMIT: "인증 글은 하루 5개까지",
+  CARD_INVALID: "카드 내용 확인",
+  CARD_TOO_BIG: "카드가 너무 커요",
+  CARD_BANNED_KEY: "심박 · 칼로리 · 몸무게 · 위치 자료는 못 올려요",
+  ROUTE_INVALID: "길 모양 확인",
+  ROUTE_TRIM: "앞뒤 가림 200m 이상",
+  ROUTE_CONSENT_REQUIRED: "위치 약관 동의가 있어야 길 모양을 올려요",
 } as const;
 export type BoardCode = keyof typeof BOARD_TEXT;
 
@@ -49,7 +66,21 @@ export type BoardRow = {
   pinned: boolean; recommended: boolean; mine: boolean;
   /** false = 글을 쓸 때 가입 7일 안 → 링크는 글자로만(눌러지지 않게). */
   linkOk: boolean;
+  /** ⑳ 인증 글의 카드(아니면 null). route 는 회원 · 길 스위치 켜짐 · 차단 사이 아님 · 글쓴이 위치 동의일 때만 있음(손님은 늘 없음). */
+  card: BoardCard | null;
 };
+/** ⑳ 카드 자료 판 1(서버가 손질해 돌려준 모양 · 전체 자료형은 lib/runcard/types.ts RunCard). 몸 자료 · 좌표 칸은 없음. */
+export type BoardCard = {
+  v: 1; theme: string; date: string; side: "left" | "right";
+  items: { kind: "run" | "walk" | "walkrun" | "strength"; label: string; km?: number; sec: number; pace?: number }[];
+  total: { km?: number; sec: number };
+  fields: { cadence?: number; laps?: number[]; bestKm?: number; feel?: "easy" | "good" | "hard"; monthKm?: number; streak?: number; region?: string; stamp?: string; nick?: string };
+  /** 0~1000 정수 칸 점(2~120개) · 가로 ÷ 세로 · 쓴 가림(200 · 500 · 1000) */
+  route?: { pts: [number, number][]; ar: number; trim: 200 | 500 | 1000 };
+};
+/** 인증 글 올리기 답: route = kept(저장) · off(길 스위치 꺼짐 → 뺌) · age(만 19세 미만 → 뺌) · null(길 안 보냄) */
+export type BoardCertSaved = BoardSaved & { route: "kept" | "off" | "age" | null };
+export type BoardCategory = { cat: BoardCat; chip: string; canWrite: boolean };
 export type BoardPost = Omit<BoardRow, "pinned"> & { body: string };
 export type BoardComment = {
   id: string; postId: string; parentId: string | null; authorId: string | null; authorNickname: string | null; authorColor: string | null; authorLevel: number | null;
@@ -69,6 +100,11 @@ const num = (value: unknown, fallback = 0) => (value === null || value === undef
 const obj = (value: unknown): Row => (value && typeof value === "object" && !Array.isArray(value) ? (value as Row) : {});
 const chars = (text: string) => [...text].length;
 const isCat = (cat: unknown, notice = false): cat is BoardCat => (BOARD_CATS as readonly unknown[]).includes(cat) || (notice && cat === "공지");
+/** 목록 · 찾기 거르기: 말머리 5 + 공지 + 러닝인증 */
+const isListCat = (cat: unknown): cat is BoardCat => isCat(cat, true) || cat === BOARD_CERT_CAT;
+/** UTF-8 바이트(JSON.stringify 기준 · check.ts utf8Bytes 와 같음) */
+const utf8Bytes = (text: string) => { let n = 0; for (const ch of text) { const c = ch.codePointAt(0) ?? 0; n += c < 0x80 ? 1 : c < 0x800 ? 2 : c < 0x10000 ? 3 : 4; } return n; };
+const toCard = (value: unknown): BoardCard | null => (value && typeof value === "object" && !Array.isArray(value) ? (value as BoardCard) : null);
 
 function toRow(row: Row): BoardRow {
   return {
@@ -76,6 +112,7 @@ function toRow(row: Row): BoardRow {
     authorId: str(row.author_id), authorNickname: str(row.author_nickname), authorColor: str(row.author_color), authorLevel: num(row.author_level, 1),
     createdAt: String(row.created_at), editedAt: str(row.edited_at), upCount: num(row.up_count), commentCount: num(row.comment_count), bestAt: str(row.best_at),
     pinned: row.pinned === true, recommended: row.recommended === true, mine: row.mine === true, linkOk: row.link_ok === true,
+    card: toCard(row.card),
   };
 }
 function toComment(row: Row): BoardComment {
@@ -119,7 +156,7 @@ export async function boardEnabled(db: LiveDb): Promise<LiveResult<boolean>> {
 
 // ── 읽기(손님도) ──
 export async function listBoard(db: LiveDb, options: { cat?: BoardCat | null; tab?: BoardTab; cursor?: BoardCursor | null; limit?: number } = {}): Promise<LiveResult<BoardRow[]>> {
-  if (options.cat && !isCat(options.cat, true)) return fail("INVALID_INPUT");
+  if (options.cat && !isListCat(options.cat)) return fail("INVALID_INPUT");
   return done(await db.rpc<Row[]>(LIVE_RPC.listBoard, {
     p_cat: options.cat ?? null, p_tab: options.tab ?? "latest", p_before: options.cursor?.before ?? null, p_before_id: options.cursor?.beforeId ?? null,
     p_limit: options.limit ?? BOARD_LIMITS.page,
@@ -128,7 +165,7 @@ export async function listBoard(db: LiveDb, options: { cat?: BoardCat | null; ta
 export async function searchBoard(db: LiveDb, query: string, options: { cat?: BoardCat | null; cursor?: BoardCursor | null; limit?: number } = {}): Promise<LiveResult<BoardRow[]>> {
   const q = query.trim().replace(/\s+/g, " ");
   if (chars(q) < BOARD_LIMITS.searchMin) return fail("SEARCH_TOO_SHORT");
-  if (chars(q) > BOARD_LIMITS.searchMax) return fail("INVALID_INPUT");
+  if (chars(q) > BOARD_LIMITS.searchMax || (options.cat && !isListCat(options.cat))) return fail("INVALID_INPUT");
   return done(await db.rpc<Row[]>(LIVE_RPC.searchBoard, {
     p_query: q, p_cat: options.cat ?? null, p_before: options.cursor?.before ?? null, p_before_id: options.cursor?.beforeId ?? null, p_limit: options.limit ?? BOARD_LIMITS.page,
   }), (rows) => (rows ?? []).map(toRow));
@@ -195,4 +232,60 @@ export async function reportBoard(db: LiveDb, target: "POST" | "COMMENT", id: st
   if (reason.trim().length < 2) return { ok: false, error: { code: "INVALID_INPUT", text: "신고 사유 선택" } };
   return done(await db.rpc<string>(LIVE_RPC.reportContent, { next_target_type: target, next_target_id: id, next_reason: reason.trim().slice(0, 100), next_details: details.trim().slice(0, 1000) }),
     (reportId) => ({ reportId: String(reportId) }));
+}
+
+// ── ⑳ 러닝인증(20261212190000_v2s_board_cert) ──
+/** 카드 오류(CARD_* · ROUTE_* · CERT_*)는 화면 글을 BOARD_TEXT 로 · 서버 hint(check.ts 까닭)는 hint 에 그대로. */
+function doneCert<T, R>(result: DbResult<T>, map: (data: T) => R): LiveResult<R> {
+  if (!result.error) return { ok: true, data: map(result.data as T) };
+  const error = toLiveError(result.error)!;
+  const code = (Object.keys(BOARD_TEXT) as BoardCode[]).find((key) => key === error.code || error.raw === key);
+  return { ok: false, error: code ? { ...error, code, text: BOARD_TEXT[code] } : error };
+}
+/** 스위치 board.cert.enabled(말머리 · 쓰기) · board.cert.route(길 모양) — feature_flags 는 손님도 읽음. */
+export async function boardCertEnabled(db: LiveDb): Promise<LiveResult<{ cert: boolean; route: boolean }>> {
+  return done(await db.query<Row>(LIVE_TABLE.featureFlags, { select: "key,enabled", filters: [{ col: "key", op: "in", value: ["board.cert.enabled", "board.cert.route"] }], limit: 2 }),
+    (rows) => ({ cert: (rows ?? []).some((row) => row.key === "board.cert.enabled" && row.enabled === true), route: (rows ?? []).some((row) => row.key === "board.cert.route" && row.enabled === true) }));
+}
+/** 말머리 목록(서버가 줌 · 러닝인증은 스위치 켜짐일 때만 · 공지 쓰기는 운영만 · 손님은 쓰기 false). */
+export async function boardCategories(db: LiveDb): Promise<LiveResult<BoardCategory[]>> {
+  return done(await db.rpc<Row[]>(LIVE_RPC.boardCategories, {}), (rows) => (rows ?? []).map((row) => ({ cat: String(row.cat) as BoardCat, chip: String(row.chip), canWrite: row.can_write === true })));
+}
+/** 보내기 전 검사(제목 2~60 · 본문 0~2,000 · 본문이 비면 카드 필요 · 카드 4KB). 카드 내용 검사는 lib/runcard checkCard(board: true). */
+export function certProblem(input: { title: string; body?: string; card?: unknown }): BoardCode | null {
+  const title = input.title.trim().replace(/\s+/g, " ");
+  const body = (input.body ?? "").trim();
+  const hasCard = input.card !== undefined && input.card !== null;
+  if (chars(title) < BOARD_LIMITS.titleMin || chars(title) > BOARD_LIMITS.titleMax || chars(body) > BOARD_LIMITS.bodyMax || (!body && !hasCard)) return "INVALID_INPUT";
+  if (hasCard && (typeof input.card !== "object" || Array.isArray(input.card))) return "CARD_INVALID";
+  if (hasCard && utf8Bytes(JSON.stringify(input.card)) > BOARD_CERT_LIMITS.cardBytes) return "CARD_TOO_BIG";
+  return null;
+}
+/** 인증 글 올리기. 길 모양은 서버가 스위치 · 나이로 빼고 저장할 수 있음(답 route). 위치 동의가 없으면 ROUTE_CONSENT_REQUIRED(길을 빼고 다시). */
+export async function createBoardCertPost(db: LiveDb, input: { title: string; body?: string; card?: unknown }): Promise<LiveResult<BoardCertSaved>> {
+  const problem = certProblem(input);
+  if (problem) return fail(problem);
+  return doneCert(await db.rpc<Row>(LIVE_RPC.createBoardCertPost, { p_title: input.title.trim(), p_body: (input.body ?? "").trim(), p_card: input.card ?? null }), (raw) => {
+    const route = obj(raw).route;
+    return { ...toSaved(raw), route: route === "kept" || route === "off" || route === "age" ? route : null };
+  });
+}
+/** 내 인증 글 고치기(제목 · 본문 · 길 모양 빼기). 카드 숫자는 못 고침. 빈 칸(undefined)은 그대로. */
+export async function updateBoardCertPost(db: LiveDb, postId: string, patch: { title?: string; body?: string; dropRoute?: boolean }): Promise<LiveResult<BoardSaved>> {
+  if (patch.title !== undefined && (chars(patch.title.trim()) < BOARD_LIMITS.titleMin || chars(patch.title.trim()) > BOARD_LIMITS.titleMax)) return fail("INVALID_INPUT");
+  if (patch.body !== undefined && chars(patch.body.trim()) > BOARD_LIMITS.bodyMax) return fail("INVALID_INPUT");
+  return doneCert(await db.rpc<Row>(LIVE_RPC.updateBoardCertPost, {
+    p_post_id: postId, p_title: patch.title?.trim() ?? null, p_body: patch.body?.trim() ?? null, p_drop_route: patch.dropRoute === true,
+  }), toSaved);
+}
+/** 내가 올린 길 모양 전부 지우기(스위치 · 제재와 상관없이 됨). */
+export async function dropMyBoardRoutes(db: LiveDb): Promise<LiveResult<{ dropped: number }>> {
+  return done(await db.rpc<Row>(LIVE_RPC.dropMyBoardRoutes, {}), (raw) => ({ dropped: num(obj(raw).dropped) }));
+}
+/** 길 모양을 올릴 수 있나: reason = off(스위치) · age(만 19세 미만) · consent(위치 약관 지금 판 동의 없음). */
+export async function boardCertRouteOk(db: LiveDb): Promise<LiveResult<{ ok: boolean; reason: "off" | "age" | "consent" | null }>> {
+  return done(await db.rpc<Row>(LIVE_RPC.boardCertRouteOk, {}), (raw) => {
+    const r = obj(raw);
+    return { ok: r.ok === true, reason: r.reason === "off" || r.reason === "age" || r.reason === "consent" ? r.reason : null };
+  });
 }
