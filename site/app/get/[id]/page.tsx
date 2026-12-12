@@ -1,6 +1,6 @@
 // 로봄 설치 안내 주소(/get/runningbom/ — QR·바깥에 적힌 바뀌지 않는 주소라 살린다).
 // 결정 2(12/10): 새 앱이 나올 때까지 "앱 받기"는 내리고 웹만으로 끝까지 → 이 쪽은 "홈 화면에 두기" 안내.
-// 브라우저가 설치 창을 줄 수 있으면 진짜 [홈 화면에 두기] 버튼(InstallNow), 아니면 기기별 방법 글. 예전 러닝봄 앱 사용자는 그대로 써도 된다고만 알린다.
+// 브라우저가 설치 창을 줄 수 있으면 진짜 [홈 화면에 두기] 버튼(InstallNow), 아니면 기기별 방법 글. 예전 러닝봄 앱 사용자는 그대로 써도 된다고만 알린다(옛 앱은 계정이 없어 "같은 계정" 말은 하지 않는다).
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { IconArrowRight } from "@/components/icons";
@@ -46,7 +46,7 @@ export default async function InstallLanding({ params }: { params: Promise<{ id:
           <h2 id="gt-steps-title">기기마다 이렇게 해요</h2>
           <HomeSteps />
         </Card>
-        <p className="gt-note">예전 러닝봄 앱(안드로이드)을 쓰던 분은 그대로 써도 돼요. 같은 계정으로 웹에서도 이어져요.</p>
+        <p className="gt-note">예전 러닝봄 앱(안드로이드)을 쓰던 분은 그대로 써도 돼요.</p>
         <Button variant="secondary" size="lg" href="/" iconEnd={<IconArrowRight size={18} />}>로봄 첫 화면으로</Button>
       </section>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdSafe(installLandingStructuredData(app)) }} />

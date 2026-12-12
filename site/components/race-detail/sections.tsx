@@ -7,7 +7,7 @@ import { A, DistanceChip, SectionTitle } from "@/components/ui";
 import { totalClimb, venueOf, type RaceCourse } from "@/data/race-detail-courses";
 import { ORGANIZER_CHECK_NOTE, RACES_TODAY, type Race } from "@/data/races";
 import { checkedInfo } from "@/app/races/race-status";
-import { formatDay } from "@/lib/dates";
+import { formatDay, formatFullDay } from "@/lib/dates";
 import { getRaceWeather, RACE_WEATHER_CREDIT } from "@/lib/weather/race-weather";
 import { SUPPORT_EMAIL } from "@/lib/site";
 import { kmOf } from "./pace";
@@ -45,7 +45,7 @@ export function keyFacts(race: Race, course: RaceCourse | null): Fact[] {
     {
       key: "date", icon: <IconCalendar size={18} />, label: race.status === "tentative" ? "대회 날 · 예정" : "대회 날",
       value: race.date ? formatDay(race.date) : race.prevDate ? "날짜 미정" : <Tbd />,
-      sub: race.date ? (race.startTime ? `${startText(race.startTime)} 출발` : "출발 시각 공개 전") : race.prevDate ? `작년엔 ${formatDay(race.prevDate)}` : undefined,
+      sub: race.date ? (race.startTime ? `${startText(race.startTime)} 출발` : "출발 시각 공개 전") : race.prevDate ? `지난 대회 ${formatFullDay(race.prevDate)}` : undefined,
       empty: !race.date && !race.prevDate,
     },
     { key: "venue", icon: <IconPin size={18} />, label: "장소", value: race.venue ?? <Tbd>장소 공개 전</Tbd>, sub: placeOf(race), empty: !race.venue },
@@ -60,7 +60,9 @@ export function keyFacts(race: Race, course: RaceCourse | null): Fact[] {
     {
       key: "course", icon: <IconRoute size={18} />, label: "코스",
       value: course ? course.summary : <Tbd>코스 공개 전</Tbd>,
-      sub: course ? `${course.elevation ? `오르막 다 합쳐 +${totalClimb(course.elevation)}m · ` : ""}${course.edition} 대회 기준` : undefined,
+      // "○○ 기준" 줄은 바로 아래 코스 칸 머리에 한 번만(같은 기준 줄 두 번 X). 여기는 몇 년 코스인지만 짧게 — 아랫줄이 늘 있어야
+      // 코스 요약(dd)의 꼴이 next 와 같다(아랫줄을 빼면 긴 요약이 줄 수·외톨이 낱말 검사에 걸림, fitcheck run 48918605202).
+      sub: course ? `${course.elevation ? `오르막 다 합쳐 +${totalClimb(course.elevation)}m · ` : ""}${course.edition} 대회 코스` : undefined,
       empty: !course,
     },
   ];
@@ -151,9 +153,9 @@ export function WeatherSection({ race }: { race: Race }) {
   const { summary, years } = weather;
   const startHour = Number(weather.start.slice(0, 2));
   const hours = years[0]?.hours.map((cell) => cell.hour) ?? [];
-  // basis "date" = 올해 날짜(예정이면 그렇게 적음), "prevDate" = 작년 대회날 기준.
+  // basis "date" = 올해 날짜(예정이면 그렇게 적음), "prevDate" = 지난 대회 날 기준(연도는 자료의 지난 대회 날짜에서만).
   const basis = weather.basis === "prevDate"
-    ? `작년 대회날 ${race.prevDate ? formatDay(race.prevDate) : md(weather.monthDay)} 기준`
+    ? `지난 대회 ${race.prevDate ? formatFullDay(race.prevDate) : md(weather.monthDay)} 기준`
     : `${race.status === "tentative" ? "예정 날짜 " : ""}${race.date ? formatDay(race.date) : md(weather.monthDay)} 기준`;
   return (
     <section className="ui-card rd-card rd-wx" aria-labelledby="rd-wx-t">
