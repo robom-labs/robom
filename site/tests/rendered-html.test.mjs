@@ -448,7 +448,7 @@ test("대회 자료와 대회 쪽은 공식 출처가 있는 진짜 대회만 �
   assert.ok(!races.some((race) => race.sido === "광주" || race.sido === "전남"), "예전 시·도 이름 없음");
 
   // 자료 점검(2026-12-06) 바로잡기: current 가 같을 때만 적용.
-  // mara1080(전국마라톤협회 공식 접수 시스템) 근거 줄은 피리님이 2026-12-08 사용을 정해 corrections 에 via 표시와 확인한 날을 달고 넣었다.
+  // 2026-12-12 리드 결정: mara1080 은 근거로 쓰지 않는다. 주최 측 공지(run1080.com)로 확인한 칸만 남기고 나머지는 지웠다.
   const byId = new Map(races.map((race) => [race.id, race]));
   assert.deepEqual(byId.get("jeonbuk-31-marathon").distances.map((item) => item.label), ["31K", "하프", "10K", "5K"]);
   assert.deepEqual(byId.get("jeonbuk-31-marathon").fee, { "31K": 60000, "하프": 55000, "10K": 50000, "5K": 45000 });
@@ -457,17 +457,16 @@ test("대회 자료와 대회 쪽은 공식 출처가 있는 진짜 대회만 �
   assert.equal(byId.get("geumsan-ginseng-wellbeing-marathon").startTime, "09:00");
   assert.equal(byId.get("season-end-marathon-incheon").city, "서해구");
   for (const id of ["goheung-nuriho-marathon", "yeonggwang-gwangpung-marathon"]) {
-    assert.deepEqual(byId.get(id).distances.map((item) => item.label), ["하프", "10K", "5K"], `${id}: 전마협 접수 시스템 종목`);
-    assert.ok(byId.get(id).sources.some((source) => /mara1080|run1080/.test(source.url) && source.checked === "2026-12-07"), `${id}: 전마협 근거·확인한 날`);
+    assert.deepEqual(byId.get(id).distances.map((item) => item.label), ["하프", "10K", "5K"], `${id}: 전마협 일정표 종목`);
+    assert.ok(byId.get(id).sources.some((source) => source.url.includes("run1080.com")), `${id}: 주최 측(전마협) 근거`);
   }
-  // mara1080 출처는 사람이 승인한 바로잡기 줄(via 표시)에서만 들어온다.
+  // mara1080 은 출처로 쓰지 않는다: 바로잡기 줄의 근거 주소에도, 대회 출처에도 없다(접수 링크 값은 주최 측 공지가 거는 주소 그대로).
   const raceFixes = JSON.parse(await readFile(new URL("../data/corrections/races.json", import.meta.url), "utf8"));
-  const approved = new Set(raceFixes.filter((item) => item.source_url.includes("mara1080")).map((item) => {
-    assert.match(item.via ?? "", /^mara1080 .*승인 \d{4}-\d{2}-\d{2}/, `${item.id}.${item.field}: mara1080 줄은 승인 표시`);
-    assert.match(item.checked ?? "", /^\d{4}-\d{2}-\d{2}$/, `${item.id}.${item.field}: 확인한 날`);
-    return item.source_url;
-  }));
-  for (const race of races) for (const source of race.sources) if (source.url.includes("mara1080")) assert.ok(approved.has(source.url), `${race.id}: 승인 안 된 mara1080 출처 ${source.url}`);
+  for (const item of raceFixes) {
+    assert.ok(!item.source_url.includes("mara1080"), `${item.id}.${item.field}: 근거 주소에 mara1080 없음`);
+    if (item.via) assert.doesNotMatch(item.via, /mara1080/, `${item.id}.${item.field}: via 에 mara1080 없음`);
+  }
+  for (const race of races) for (const source of race.sources) assert.ok(!source.url.includes("mara1080"), `${race.id}: mara1080 출처 ${source.url}`);
   const organizerCheck = races.filter((race) => race.organizerCheck).map((race) => race.id).sort();
   assert.deepEqual(organizerCheck, ["busan-hoedongho-trail-run", "busan-yeongdo-taejongdae-trail-run", "daegu-bungeoppang-trail-run", "gyeongju-tongpo-trail-run", "seoul-buramsan-trail-run"]);
   const tongpo = visibleHtml(await (await render("/races/gyeongju-tongpo-trail-run/")).text());
@@ -634,7 +633,7 @@ test("네이버 소유확인과 검색엔진 접근 계약은 빌드 결과에 �
 test("지원·정책·라이선스 경로를 유지한다", async () => {
   const routes = [
     ["/support", "고객센터"], ["/privacy", "개인정보처리방침"], ["/privacy/outbom", "야외봄 개인정보처리방침"],
-    ["/privacy/homebom", "청약봄 개인정보처리방침"], ["/privacy/runningbom", "러닝봄 개인정보처리방침"],
+    ["/privacy/homebom", "청약봄 개인정보처리방침"], ["/privacy/runningbom", "로봄 앱 개인정보처리방침"],
     ["/privacy/certbom", "자격증봄 개인정보처리방침"],
     ["/terms", "이용약관"], ["/licenses", "오픈소스 라이선스"], ["/open-source", "오픈소스 라이선스"],
     ["/auth/callback", "계정 없이 계속 이용"],

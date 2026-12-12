@@ -226,3 +226,19 @@ test("대회 상세: 주 버튼은 상태를 따른다(접수 전·접수 중)",
   assert.match(html, /rd-cta--hero"[^>]*>(?:<svg[\s\S]*?<\/svg>)?접수 열리면 알림/, `${soon.id}: 접수 전`);
   assert.match(sectionOf(html, "rd-join-t"), /접수 열리기 전날/, `${soon.id}: 알림 내용`);
 });
+
+test("대회 상세: 지난 대회 · 대략 위치 장소는 작은 칩, 공식 장소는 칩 없음", async () => {
+  const venues = JSON.parse(await readFile(new URL("../data/race-venues.json", import.meta.url), "utf8"));
+  const CHIP = { "last-year": "지난 대회", approx: "대략 위치" };
+  let chipped = 0;
+  for (const [id, venue] of Object.entries(venues)) {
+    if (id.startsWith("_") || !byId.has(id) || !venue.name) continue;
+    const html = visibleHtml(await (await render(`/races/${id}/`)).text());
+    if (!html.includes("data-venue=")) continue;
+    const want = CHIP[venue.basis];
+    if (want && Object.values(venue.events ?? {}).some((e) => e.lat)) continue; // 종목 자기 장소는 공식 안내
+    if (want) { assert.ok(html.includes(`data-basis="">${want}</em>`), `${id} 칩 ${want}`); chipped += 1; }
+    else assert.ok(!html.includes('class="rcx-basis"'), `${id} 공식 장소에 칩 없음`);
+  }
+  assert.ok(chipped >= 1, "칩이 붙은 대회가 하나 이상");
+});
