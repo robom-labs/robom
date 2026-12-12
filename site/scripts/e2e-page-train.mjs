@@ -210,6 +210,14 @@ try {
       assert.equal(await page.locator(".tr-fbody").isVisible(), true, `${width}: 거르기 펼침`);
       for (const box of await page.locator(".tr-frow .ui-chip").evaluateAll((els) => els.slice(0, 6).map((el) => el.getBoundingClientRect().height))) assert.ok(box >= 44, `${width}: 칩 높이 ${box}`);
       await page.locator(".tr-ftoggle").click();
+      // 맨 위 찾기 칸(공용 SearchField · 19-P2): 두 글자만 쳐도 결과, 지우면 다시 다
+      const all = await page.locator(".tr-cards .tr-card").count();
+      await page.locator(".tr-search input").fill("롱런");
+      await page.locator(".tr-card-pick", { hasText: "롱런" }).first().waitFor();
+      const found = await page.locator(".tr-cards .tr-card").count();
+      assert.ok(found >= 1 && found < all, `${width}: 찾기 칸 두 글자 결과 ${found}/${all}`);
+      await page.locator(".tr-search .sf-x").click();
+      await page.waitForFunction((n) => document.querySelectorAll(".tr-cards .tr-card").length === n, all);
     }
     await page.locator(".tr-card-pick").nth(2).click();
     const sheet = page.locator("dialog.tr-sheet[open]");

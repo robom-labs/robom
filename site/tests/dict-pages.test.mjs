@@ -29,6 +29,14 @@ test("메뉴 스위치: 러닝 사전 칸이 켜져 있음(DICT_READY)", async (
   assert.match(source, /export const DICT_READY = true;/);
 });
 
+test("찾기 칸 두 글자 결과: 두 글자만 쳐도 낱말이 나옴(맨 위 찾기 칸 · 19-P2)", () => {
+  assert.equal(top("페이"), "pace");
+  assert.equal(top("ㅍㅇ"), "pace", "첫소리 두 글자");
+  assert.equal(top("인터"), "interval");
+  assert.equal(top("lt"), "lactate-threshold", "영문 두 글자");
+  assert.equal(top("케이"), "cadence");
+});
+
 test("검색: 첫소리(초성)·섞어 치기·영문 대소문자·빈칸 무시", () => {
   assert.equal(S.chosungText("페이스"), "ㅍㅇㅅ");
   assert.equal(top("ㅍㅇㅅ"), "pace");

@@ -113,11 +113,15 @@ async function fontAtLeast(page, selector, px, where) {
   await page.locator("#dict-tab-body").press("ArrowRight");
   assert.equal(await page.locator('#dict-tab-beginner[aria-selected="true"]').count(), 1, "← → 키로 탭 옮김(끝에서 처음으로)");
   await tapSizes(page, "모음 390");
-  await fontAtLeast(page, ".dict-panel:not([hidden]) .ds-row-title, .dict-hint, .dict-today-short, .dict-search-input, .dict-lead", 16, "모음 390");
+  await fontAtLeast(page, ".dict-panel:not([hidden]) .ds-row-title, .dict-hint, .dict-today-short, .dict-search .sf input, .dict-lead", 16, "모음 390");
   await fontAtLeast(page, ".dict-panel:not([hidden]) .ds-row-sub", 14, "모음 390 보조");
 
   // 검색: 초성 → 페이스가 맨 위, 주소에 ?q=
-  const input = page.locator(".dict-search-input");
+  const input = page.locator(".dict-search .sf input");
+  // 찾기 칸 두 글자 결과(19-P2): 두 글자만 쳐도 결과
+  await input.fill("페이");
+  await page.locator(".dict-results").waitFor();
+  assert.equal(await page.locator(".dict-results a.ds-row").first().getAttribute("href"), "/dict/pace/", "두 글자 검색");
   await input.fill("ㅍㅇㅅ");
   await page.locator(".dict-results").waitFor();
   assert.equal(await page.locator(".dict-results a.ds-row").first().getAttribute("href"), "/dict/pace/", "초성 검색");
@@ -136,7 +140,7 @@ async function fontAtLeast(page, selector, px, where) {
   assert.doesNotMatch(page.url(), /\?q=/, "지우면 주소에서도 빠짐");
   // 지우개(x) 버튼
   await input.fill("lsd");
-  await page.locator(".dict-search-x").click();
+  await page.locator(".dict-search .sf-x").click();
   assert.equal(await input.inputValue(), "");
   // "나" 전체 메뉴에 러닝 사전(⑲ 62-2: 옛 "전체" 시트를 "나"로 합침)
   await go(page, `${baseUrl}/me/`, { waitUntil: "load" });
@@ -150,7 +154,7 @@ async function fontAtLeast(page, selector, px, where) {
   const { context, page } = await open();
   await go(page, `${baseUrl}/dict/?q=lsd`, { waitUntil: "load" });
   await ready(page);
-  assert.equal(await page.locator(".dict-search-input").inputValue(), "lsd");
+  assert.equal(await page.locator(".dict-search .sf input").inputValue(), "lsd");
   assert.equal(await page.locator(".dict-results a.ds-row").first().getAttribute("href"), "/dict/lsd/", "?q= 로 들어오면 바로 결과");
   await go(page, `${baseUrl}/dict/#training`, { waitUntil: "load" });
   await ready(page);
@@ -167,7 +171,7 @@ async function fontAtLeast(page, selector, px, where) {
 {
   const { context, page } = await open({ noScript: true });
   await go(page, `${baseUrl}/dict/`, { waitUntil: "load" });
-  assert.equal(await page.locator('.dict-search-input[aria-busy="true"]').count(), 1, "검색 칸 aria-busy");
+  assert.equal(await page.locator('.dict-search[aria-busy="true"] .sf input').count(), 1, "검색 칸 aria-busy");
   assert.match(await page.locator(".dict-search-hint").innerText(), /준비 중/);
   assert.equal(await visibleRows(page).count(), beginnerCount, "목록은 서버에서 그려 바로 보임");
   await context.close();

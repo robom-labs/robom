@@ -3,8 +3,9 @@
 // 목록은 서버에서 다 그려 두고(검색엔진이 183개 주소를 모두 봄) 안 보이는 탭은 hidden 으로만 숨긴다.
 // 네 상태: 준비 중(하이드레이션 전 — 검색 칸 aria-busy · "검색 준비 중") · 비어 있음(검색 0개 → 버튼 하나 "검색 지우기")
 //          · 오류(이 부분만 ErrorState + 다시 시도) · 정상.
-import { Component, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
-import { Glyph, IconArrowRight, IconClose, IconSearch } from "@/components/icons";
+import { Component, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Glyph, IconArrowRight, IconSearch } from "@/components/icons";
+import { SearchField } from "@/components/search/SearchField";
 import { Button, Card, Chip, EmptyState, ErrorState, ListGroup, ListRow, Tabs, TERM_TOPIC, termHref, type TabItem } from "@/components/ui/ds";
 import { DICT_TOPICS, type DictTopic } from "@/data/dict/types";
 import { pickTermOfDay } from "@/data/dict/today";
@@ -72,9 +73,10 @@ function DictBrowserInner({ items, todayId }: { items: DictListItem[]; todayId: 
   const [query, setQuery] = useState("");
   const [tab, setTab] = useState<DictTab>("beginner");
   const [today, setToday] = useState<{ id: string; label: string | null }>({ id: todayId, label: null });
-  const input = useRef<HTMLInputElement>(null);
+  // 찾기 칸은 공용 부품(SearchField)이라 칸 묶음에서 input 을 찾아 써요.
+  const box = useRef<HTMLDivElement>(null);
+  const field = () => box.current?.querySelector("input") ?? null;
   const topicsRef = useRef<HTMLElement>(null);
-  const hintId = useId();
   const index = useMemo(() => prepareIndex(items), [items]);
   const byTab = useMemo(() => {
     const map = { beginner: items.filter((item) => item.level === "beginner") } as Record<DictTab, DictListItem[]>;
@@ -87,7 +89,7 @@ function DictBrowserInner({ items, todayId }: { items: DictListItem[]; todayId: 
   // 처음 한 번: 주소의 ?q= · #탭 읽기, 하이드레이션 전에 친 글 살리기, 오늘 날짜(한국)로 오늘의 용어 다시 고르기(쪽은 굽는 날 기준).
   useEffect(() => {
     const url = new URL(window.location.href);
-    const typed = input.current?.value ?? "";
+    const typed = field()?.value ?? "";
     const fromUrl = url.searchParams.get("q") ?? "";
     if (typed || fromUrl) setQuery(typed || fromUrl);
     const hash = decodeURIComponent(url.hash.slice(1));
@@ -118,7 +120,7 @@ function DictBrowserInner({ items, todayId }: { items: DictListItem[]; todayId: 
     url.hash = next;
     window.history.replaceState(window.history.state, "", url);
   };
-  const clear = () => { setQuery(""); input.current?.focus(); };
+  const clear = () => { setQuery(""); field()?.focus(); };
 
   const todayItem = items.find((item) => item.id === today.id) ?? items[0];
   const tabs: TabItem<DictTab>[] = TAB_IDS.map((id) => ({
@@ -130,33 +132,12 @@ function DictBrowserInner({ items, todayId }: { items: DictListItem[]; todayId: 
 
   return (
     <div className="dict">
-      <form className="dict-search" role="search" aria-label="러닝 사전 찾기" onSubmit={(event) => { event.preventDefault(); input.current?.blur(); }}>
-        <label className="dict-search-box">
-          <span className="sr-only">찾을 낱말</span>
-          <IconSearch size={22} className="dict-search-ic" />
-          <input
-            ref={input}
-            className="dict-search-input"
-            type="search"
-            name="q"
-            inputMode="search"
-            enterKeyHint="search"
-            autoComplete="off"
-            spellCheck={false}
-            placeholder="예: 페이스, ㅍㅇㅅ, LSD"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            aria-describedby={hintId}
-            aria-busy={!ready || undefined}
-          />
-          {searching && (
-            <button type="button" className="dict-search-x" aria-label="검색 지우기" onClick={clear}><IconClose size={20} /></button>
-          )}
-        </label>
-        <p className="dict-search-hint" id={hintId} aria-live="polite">
+      <div className="dict-search" ref={box} aria-busy={!ready || undefined}>
+        <SearchField value={query} onChange={setQuery} onSubmit={() => field()?.blur()} label="찾을 낱말" placeholder="예: 페이스, ㅍㅇㅅ, LSD" />
+        <p className="dict-search-hint" aria-live="polite">
           {ready ? `낱말 ${items.length}개 · 첫소리(ㅍㅇㅅ)로도 찾아요` : "검색 준비 중이에요…"}
         </p>
-      </form>
+      </div>
 
       {searching ? (
         <section className="dict-results" aria-labelledby="dict-results-t">

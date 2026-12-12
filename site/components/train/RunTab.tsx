@@ -1,10 +1,11 @@
 "use client";
-// 훈련 › 러닝 (REVISION §50·§57, 보드 PcTrain25Run·PcTrain26Detail): 거르기 줄(목적 · 난이도 별 · 시간 · 장소 · 찾기) → 카드 40개
+// 훈련 › 러닝 (REVISION §50·§57, 보드 PcTrain25Run·PcTrain26Detail): 맨 위 찾기 칸(공용 SearchField · 19-P2) → 거르기 줄(목적 · 난이도 별 · 시간 · 장소) → 카드 40개
 // → 내 훈련(로그인한 회원만). 카드를 누르면 자세히 보기가 크게 열린다(PC 가운데 큰 창 · 휴대폰 꽉 찬 화면).
 // 오른쪽에 붙어 따라오던 좁은 칸은 없앴다(§57: 잘 안 보이고 쓰는 법이 안 읽힘). 모두 브라우저 안에서만 움직인다(미리 보기).
 import { useUnits } from "@/lib/prefs/display";
 import { useEffect, useMemo, useState, type MouseEvent } from "react";
-import { IconChevronDown, IconClose, IconFilter, IconLock, IconSearch } from "@/components/icons";
+import { IconChevronDown, IconClose, IconFilter, IconLock } from "@/components/icons";
+import { SearchField } from "@/components/search/SearchField";
 import { NoticeButton } from "@/components/shell";
 import { buttonClass, Segmented, toast } from "@/components/ui";
 import { previewRunner } from "@/data/preview-runner";
@@ -167,15 +168,12 @@ export function RunTab({ hash }: { hash: string }) {
 
   return (
     <>
+      <SearchField className="tr-search" value={query} onChange={setQuery} placeholder="훈련 이름 찾기" />
       <section className="tr-filters" aria-label="훈련 거르기">
         <div className="tr-fhead">
           <button type="button" className="tr-ftoggle" aria-expanded={filtersOpen} aria-controls="tr-fbody" onClick={() => setFiltersOpen((now) => !now)}>
             <IconFilter size={17} />거르기{activeCount > 0 && <b className="num">{activeCount}</b>}<IconChevronDown size={16} />
           </button>
-          <label className="ui-search tr-q">
-            <IconSearch size={17} />
-            <input className="ui-input" type="search" placeholder="훈련 이름 찾기" aria-label="훈련 이름 찾기" value={query} onChange={(event) => setQuery(event.target.value)} />
-          </label>
         </div>
         <div className="tr-fbody" id="tr-fbody" data-open={filtersOpen || undefined}>
           <div className="tr-frow" role="group" aria-label="목적">

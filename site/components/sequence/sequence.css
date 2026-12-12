@@ -155,6 +155,50 @@
 .sq-count { position: absolute; inset: 0; display: grid; place-items: center; color: var(--sq-ink); font-family: var(--ff-num); font-size: min(52vw, 16rem); font-style: italic; font-weight: 800; line-height: 1; opacity: .9; pointer-events: none; text-shadow: 0 8px 40px color-mix(in srgb, var(--dark-2) 60%, transparent); animation: sq-pop .9s var(--ease) both; }
 @keyframes sq-pop { from { opacity: 0; transform: scale(1.35); } 30% { opacity: .95; transform: scale(1); } to { opacity: .55; transform: scale(.94); } }
 
+/* ── 시작 카운트다운(19-C4 "Go" · 고리 규칙): 달리기 · 걷기를 눌러 시작할 때 3 · 2 · 1 · START! ──
+   치수는 screen.ts countdownSizes() 와 같은 식이에요(cqw · cqh = 겹침 폭 · 높이의 1%).
+   고리 하나 = 지름 min(폭 92%, 높이 48%) · 가운데 높이 42% · 3 · 2 · 1 내내 그대로. 숫자 잉크 = 고리의 76%. 쿵은 숫자만.
+   바탕은 3 → 2 → 1 로 갈수록 밝아지고, START! 는 밝은 코랄 바탕 + 짙은 글자(폭 90%). 카운트다운 동안 뒤 화면은 숨겨요(큰 숫자는 하나만). */
+.sq[data-go] .sq-frame { visibility: hidden; }
+.sq-go {
+  --go-ring: min(92cqw, 48cqh);
+  --go-digit: calc(var(--go-ring) * .76 / .709);
+  --go-start: calc(90cqw / 2.4545);
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--dark-2), var(--dark-1));
+  color: var(--c-on-accent);
+}
+.sq-go[data-beat="2"] { background: linear-gradient(180deg, color-mix(in srgb, var(--blue) 12%, var(--dark-2)), color-mix(in srgb, var(--blue) 18%, var(--dark-1))); }
+.sq-go[data-beat="1"] { background: linear-gradient(180deg, color-mix(in srgb, var(--blue) 24%, var(--dark-2)), color-mix(in srgb, var(--blue) 34%, var(--dark-1))); }
+.sq-go[data-beat="0"] { background: color-mix(in srgb, var(--coral) 70%, var(--c-on-accent)); color: var(--dark-2); }
+.sq-go-top { position: absolute; top: max(env(safe-area-inset-top), var(--sp-3)); right: var(--sp-4); left: var(--sp-4); display: flex; align-items: center; gap: var(--sp-2); }
+.sq-go-title { min-width: 0; font-size: var(--fs-body); font-weight: var(--fw-heavy); overflow-wrap: anywhere; }
+.sq-go-ring { position: absolute; top: 42cqh; left: 50%; width: var(--go-ring); aspect-ratio: 1; border-radius: 50%; box-shadow: inset 0 0 0 calc(var(--go-ring) * .018) var(--gold); transform: translate(-50%, -50%); }
+.sq-go-ring::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 calc(var(--go-ring) * .012) var(--gold); opacity: 0; animation: sq-go-halo .6s var(--ease); }
+.sq-go-n { position: absolute; top: 42cqh; left: 50%; font-family: var(--ff-num); font-size: var(--go-digit); font-style: italic; font-weight: 800; line-height: 1; white-space: nowrap; transform: translate(calc(-50% - .0255em), calc(-50% - .0526em)); }
+.sq-go-n span { display: inline-block; transform: scaleX(.9); animation: sq-go-pop .2s var(--ease) both; }
+.sq-go-n[data-start] { font-size: var(--go-start); transform: translate(-50%, calc(-50% - .0526em)); }
+.sq-go-n[data-start] span { transform: none; animation-name: sq-go-pop-start; }
+.sq-go-line { position: absolute; top: 81.3cqh; right: 0; left: 0; height: 4px; background: var(--c-on-accent); }
+.sq-go[data-beat="0"] .sq-go-line { opacity: .5; }
+.sq-go-runner { position: absolute; top: 66.4cqh; left: 6.1cqw; height: 15.3cqh; transform-origin: 50% 100%; transition: transform .25s var(--ease); }
+.sq-go-runner img { display: block; width: auto; height: 100%; }
+.sq-go-runner[data-beat="2"] { transform: translateY(.4cqh) rotate(7deg); }
+.sq-go-runner[data-beat="1"] { transform: translateY(.8cqh) rotate(13deg) scaleY(.95); }
+.sq-go-runner[data-beat="0"] { transform: translateY(.8cqh) rotate(13deg) scaleY(.95); animation: sq-go-dash .65s ease-in forwards; }
+.sq-go-now { position: absolute; bottom: max(env(safe-area-inset-bottom), var(--sp-6)); left: 50%; min-height: var(--tap); padding: 0 var(--sp-5); border: 0; border-radius: var(--rad-pill); background: color-mix(in srgb, var(--dark-2) 26%, transparent); box-shadow: inset 0 0 0 1.5px var(--sq-glass-2); color: inherit; font: inherit; font-size: var(--fs-sub); font-weight: var(--fw-heavy); cursor: pointer; transform: translateX(-50%); }
+@keyframes sq-go-halo { from { opacity: .22; transform: scale(1); } to { opacity: 0; transform: scale(1.32); } }
+@keyframes sq-go-pop { from { transform: scale(1.26, 1.4); } 60% { transform: scale(.864, .96); } to { transform: scaleX(.9); } }
+@keyframes sq-go-pop-start { from { transform: scale(1.08); } 60% { transform: scale(.97); } to { transform: none; } }
+@keyframes sq-go-dash { to { transform: translate(110cqw, -.8cqh) rotate(13deg) scaleY(.95); } }
+/* 움직임 줄이기: 쿵 · 퍼지는 고리 · 러너 움직임 없이 숫자와 바탕 색만 바뀌어요. */
+.sq-go[data-still] .sq-go-n span, .sq-go[data-still] .sq-go-runner { animation: none; transition: none; }
+.sq-go[data-still] .sq-go-ring::after { display: none; }
+.sq-go[data-still] .sq-go-runner[data-beat] { transform: none; }
+
 /* ── 블록 줄 시트(점 줄을 누르면) ── */
 .sq-sheet-wrap { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; background: var(--c-scrim); }
 .sq-sheet { display: grid; gap: var(--sp-3); width: 100%; max-width: 480px; max-height: 80%; padding: var(--sp-4) var(--sp-4) max(env(safe-area-inset-bottom), var(--sp-5)); overflow-y: auto; border-radius: var(--rad-lg) var(--rad-lg) 0 0; background: var(--dark-1); }
