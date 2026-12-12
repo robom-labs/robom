@@ -1,5 +1,5 @@
 // 바꾸기 — 조합 안에서만(§64-3 라 · 다): [다른 동작으로] 후보 3개까지 · [쉬운 걸로](없으면 횟수 · 초 절반) · 내 루틴 [맞추기].
-// 순서는 씨앗 없이 늘 같아요(같은 꼴 → ★ 가까운 것 → id).
+// 순서는 씨앗 없이 늘 같아요(같은 꼴 → 다른 꼴 → 모으기 ↔ 벌리기 → ★ 가까운 것 → id).
 import { halfValue } from "./dose";
 import { autoOk, byId as sortById, easyOk, inSetup, indexMoves, strengthOk, type KitKind } from "./filter";
 import { allCandidates, slotCandidates } from "./templates";
@@ -23,6 +23,13 @@ function kindOk(move: KitMove, ctx: Pick<SwapContext, "setup" | "level" | "kind"
   return easyOk(move) && autoOk(move, ctx.kind, ctx.level) && allCandidates(ctx.kind).includes(move.id);
 }
 
+/** 꼴 가까움: 같은 꼴 0 · 다른 꼴 1 · 모으기 ↔ 벌리기는 반대 움직임이라 2(같은 부위 다른 동작 뒤로). */
+function patternRank(base: KitMove["pattern"], other: KitMove["pattern"]): number {
+  if (base && other === base) return 0;
+  const pair = new Set([base, other]);
+  return pair.has("adduct") && pair.has("abduct") ? 2 : 1;
+}
+
 /** [다른 동작으로]: 같은 부위(같은 꼴 먼저) · 오늘 조합 안 · 내 수준 안 · 이 루틴에 없는 동작 3개까지. */
 export function swapCandidates(id: string, ctx: SwapContext, limit = 3): string[] {
   const all = indexMoves(ctx.moves);
@@ -31,7 +38,7 @@ export function swapCandidates(id: string, ctx: SwapContext, limit = 3): string[
   const skip = new Set([id, ...(ctx.exclude ?? [])]);
   const inSlot = ctx.kind !== "strength" && ctx.slot ? new Set(slotCandidates(ctx.kind, ctx.slot, ctx.level)) : null;
   const pool = ctx.moves.filter((move) => !skip.has(move.id) && kindOk(move, ctx) && (move.part === base.part || !!inSlot?.has(move.id)));
-  const rank = (move: KitMove) => [inSlot?.has(move.id) ? 0 : 1, move.pattern && move.pattern === base.pattern ? 0 : 1, Math.abs(move.stars - base.stars)];
+  const rank = (move: KitMove) => [inSlot?.has(move.id) ? 0 : 1, patternRank(base.pattern, move.pattern), Math.abs(move.stars - base.stars)];
   return [...pool]
     .sort((x, y) => {
       const rx = rank(x);

@@ -13,12 +13,13 @@ export type KitSpace = "spot" | "lane" | "both";
 /** 부위 5곳(moves.json 판 2 값): 다리 · 엉덩이(hip) · 코어 · 상체 · 종아리 · 발(foot). 준비 · 마무리의 걷기 · 조깅 · 숨 고르기는 온몸(whole). */
 export type KitPart = "leg" | "hip" | "core" | "upper" | "foot";
 export const KIT_PARTS: readonly KitPart[] = ["leg", "hip", "core", "upper", "foot"];
-/** 움직임 꼴(돌려 뽑기에 씀, §64-A 의 15가지). */
+/** 움직임 꼴(돌려 뽑기에 씀): §64-A 의 15가지 + 모으기(adduct · 12/12 탑 결정 — 누워 안쪽 다리 들기처럼 안쪽으로 모으는 다리 동작). */
 export type KitPattern =
   | "squat" // 앉기
   | "hinge" // 접기
   | "lunge" // 런지
   | "abduct" // 옆 벌리기
+  | "adduct" // 모으기(안쪽으로)
   | "extend" // 뒤로 밀기
   | "knee-drive" // 무릎 올리기
   | "front-hold" // 앞 버티기

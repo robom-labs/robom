@@ -14,11 +14,15 @@ export const KIT_FOCUSES: readonly Exclude<KitFocus, "band">[] = ["full", "leg",
 export type StrengthSlot = { slot: string; part: KitPart; patterns?: readonly KitPattern[]; alt?: boolean; flip?: boolean; band?: true };
 type Table = { minutes: number; slots: readonly StrengthSlot[] };
 
-/** 부위마다 번갈아 쓰는 꼴: 다리(앉기 · 런지 ↔ 접기) · 엉덩이(옆 ↔ 뒤) · 코어(앞 ↔ 옆 · 돌리기) · 상체(밀기 ↔ 당기기) · 종아리 · 발(뒤꿈치 ↔ 발끝 · 발 · 균형). */
-export const ALTERNATE: Readonly<Record<KitPart, readonly [readonly KitPattern[], readonly KitPattern[]]>> = {
-  leg: [["squat", "lunge"], ["hinge"]],
+/**
+ * 부위마다 돌려 쓰는 꼴 무리(차례대로 돌아요): 다리(앉기 · 런지 → 접기 → 모으기) · 엉덩이(옆 ↔ 뒤) ·
+ * 코어(앞 버티기 → 옆 버티기 · 돌리기 → 뒤로 밀기) · 상체(밀기 ↔ 당기기) · 종아리 · 발(뒤꿈치 ↔ 발끝 · 발 · 균형).
+ * 오늘 조합 · 수준에 동작이 없는 무리는 건너뛰어요 → 서서만이면 다리 · 코어도 두 무리 번갈아(모으기 · 뒤로 밀기는 바닥 동작뿐).
+ */
+export const ALTERNATE: Readonly<Record<KitPart, readonly (readonly KitPattern[])[]>> = {
+  leg: [["squat", "lunge"], ["hinge"], ["adduct"]],
   hip: [["abduct"], ["extend", "hinge", "knee-drive"]],
-  core: [["front-hold"], ["side-hold", "rotate"]],
+  core: [["front-hold"], ["side-hold", "rotate"], ["extend"]],
   upper: [["push"], ["pull"]],
   foot: [["heel-raise"], ["toe-raise", "foot", "balance"]],
 };
@@ -93,11 +97,18 @@ export function strengthTableFor(focus: KitFocus, minutes: number, setup: KitSet
   return best;
 }
 
-const groupOf = (part: KitPart, pattern: KitPattern | null | undefined) => {
-  if (!pattern) return -1;
-  const [first, second] = ALTERNATE[part];
-  return first.includes(pattern) ? 0 : second.includes(pattern) ? 1 : -1;
-};
+/** 이 꼴이 부위의 몇 번째 무리인지(없으면 -1). */
+export const groupOf = (part: KitPart, pattern: KitPattern | null | undefined) => (pattern ? ALTERNATE[part].findIndex((group) => group.includes(pattern)) : -1);
+
+/**
+ * 이번 칸이 쓸 무리: 직전에 이 칸이 쓴 무리의 다음(동작이 있는 무리만 돌아요 · 끝이면 처음으로).
+ * 처음이면 씨앗 동전(0 · 1)번째 무리, flip 칸은 그 다음 — 무리가 둘이면 예전 "번갈아"와 같아요.
+ */
+export function nextGroup(available: readonly number[], last: number, coin: number, flip: boolean): number {
+  if (!available.length) return -1;
+  if (last < 0) return available[(coin + (flip ? 1 : 0)) % available.length];
+  return available.find((group) => group > last) ?? available[0];
+}
 
 /** 칸마다 밴드로 채울 칸 고르기: 칸 수의 1/3(올림), 엉덩이 · 상체 먼저, 밴드 후보가 있는 칸만. */
 function bandSlots(slots: readonly StrengthSlot[], focus: KitFocus, pools: KitMove[][], setup: KitSetup): Set<number> {
@@ -132,21 +143,24 @@ function drawStrength(input: StrengthInput, table: Table, byId: Map<string, KitM
   const places = placesOf(table.slots.map((slot) => slot.slot));
   const taken = new Set<string>();
   const used = new Set<string>();
+  const usedGroup = new Set<string>();
   const items: KitItem[] = [];
   table.slots.forEach((slot, i) => {
     const before = byId.get(previousAt(recent[0], places[i]) ?? "");
-    // 꼴 번갈아: 직전에 이 칸이 쓴 꼴 무리의 반대쪽. 처음이면 씨앗 동전(flip 칸은 거꾸로).
-    let phase = (coin + (slot.flip ? 1 : 0)) % 2;
-    const last = before ? groupOf(slot.part, before.pattern) : -1;
-    if (last >= 0) phase = 1 - last;
+    // 꼴 돌려 쓰기: 직전에 이 칸이 쓴 무리의 다음 무리(오늘 후보에 동작이 있는 무리만).
+    const groups = ALTERNATE[slot.part];
+    const available = groups.map((_, g) => g).filter((g) => pools[i].some((move) => groupOf(slot.part, move.pattern) === g));
+    const phase = nextGroup(available, before ? groupOf(slot.part, before.pattern) : -1, coin, !!slot.flip);
     const fixed = (move: KitMove) => !slot.patterns || (!!move.pattern && slot.patterns.includes(move.pattern));
-    const turn = (move: KitMove) => !slot.alt || (!!move.pattern && ALTERNATE[slot.part][phase].includes(move.pattern));
+    const turn = (move: KitMove) => !slot.alt || phase < 0 || groupOf(slot.part, move.pattern) === phase;
     // 바닥 OK 면 코어는 바닥 먼저: 바닥 코어가 이 꼴에 하나뿐이어도(옆 버티기 = 사이드 플랭크) 최근 2번 빼기보다 바닥을 앞에 둬요(직전과 다름은 지킴).
     const want = (move: KitMove) => fixed(move) && turn(move);
     const floorWant = (move: KitMove) => want(move) && move.stance === "floor";
     const floorFirst = setup.floor && slot.part === "core" && pools[i].some((move) => floorWant(move) && !taken.has(move.id));
     const fresh = poolFor(pools[i], recent, places[i], taken, bands.has(i), floorFirst ? floorWant : want);
     const wishes: ((move: KitMove) => boolean)[] = [fixed, turn];
+    // 칸이 여럿인 부위는 이 목록에서 아직 안 쓴 무리를 먼저(다리 3칸이면 앉기 · 접기 · 모으기가 다 나올 수 있게).
+    wishes.push((move) => !usedGroup.has(`${slot.part}:${groupOf(slot.part, move.pattern)}`));
     wishes.push((move) => !move.pattern || !used.has(`${slot.part}:${move.pattern}`));
     if (setup.floor && slot.part === "core") wishes.push((move) => move.stance === "floor");
     if (setup.floor && slot.part === "hip") {
@@ -157,6 +171,8 @@ function drawStrength(input: StrengthInput, table: Table, byId: Map<string, KitM
     if (!move) return;
     taken.add(move.id);
     if (move.pattern) used.add(`${slot.part}:${move.pattern}`);
+    const group = groupOf(slot.part, move.pattern);
+    if (group >= 0) usedGroup.add(`${slot.part}:${group}`);
     items.push(itemOf(slot.slot, move, move.dose.value, setsFor(level, move.dose.sets)));
   });
   const maxSets = level <= 3 ? 0 : level === 4 ? 3 : 4;

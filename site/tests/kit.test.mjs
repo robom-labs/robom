@@ -425,7 +425,8 @@ test("64-3 나: 꼴 번갈아 — 다리 칸이 앉기 · 런지 ↔ 접기 · �
     for (let n = 0; n < 6; n += 1) {
       const routine = K.buildStrength({ moves, date: day(n), minutes: 10, setup, focus: "full", level: 6, recent });
       const find = (slot) => byId.get(routine.items.find((item) => item.slot === slot).move);
-      const now = { leg: K.ALTERNATE.leg[0].includes(find("leg").pattern) ? 0 : 1, hip: K.ALTERNATE.hip[0].includes(find("hip").pattern) ? 0 : 1 };
+      // 무리 번호로 봐요(다리 · 코어가 세 무리가 되어 0 · 1 로 접으면 접기 → 모으기를 못 가림).
+      const now = { leg: K.groupOf("leg", find("leg").pattern), hip: K.groupOf("hip", find("hip").pattern) };
       if (prev) {
         assert.notEqual(now.leg, prev.leg, `${K.setupKey(setup)} 다리 ${n}`);
         assert.notEqual(now.hip, prev.hip, `${K.setupKey(setup)} 엉덩이 ${n}`);
@@ -435,6 +436,103 @@ test("64-3 나: 꼴 번갈아 — 다리 칸이 앉기 · 런지 ↔ 접기 · �
       recent = [K.picksOf(routine.items), ...recent].slice(0, 2);
     }
   }
+});
+
+// 12/12 탑 결정: 다리 무리에 모으기(adduct) · 코어 무리에 뒤로 밀기(extend)를 더해 차례대로 돌려요.
+// 21-D1 고침 전까지: 진짜 사전은 아직 누워 안쪽 다리 들기(side-lying-adductor)를 abduct 로 적어 둬서, 시험 안에서만 adduct 로 고친 사본을 써요.
+// 자료 방이 moves.json 을 고치면 이 사본 없이 진짜 자료로 같은 시험이 지나야 해요.
+const ADDUCT_FIXED = moves.map((move) => (move.id === "side-lying-adductor" ? { ...move, pattern: "adduct" } : move));
+
+test("64-3 나: 무리 돌려 쓰기 — 다음 무리 · 동작 없는 무리 건너뜀 · 처음은 동전(flip 은 다음)", () => {
+  assert.deepEqual(K.ALTERNATE.leg, [["squat", "lunge"], ["hinge"], ["adduct"]]);
+  assert.deepEqual(K.ALTERNATE.core, [["front-hold"], ["side-hold", "rotate"], ["extend"]]);
+  assert.equal(K.groupOf("leg", "adduct"), 2);
+  assert.equal(K.groupOf("core", "extend"), 2);
+  assert.equal(K.groupOf("leg", "abduct"), -1);
+  const all = [0, 1, 2];
+  assert.deepEqual([0, 1, 2].map((last) => K.nextGroup(all, last, 0, false)), [1, 2, 0]);
+  assert.deepEqual([0, 1].map((last) => K.nextGroup([0, 1], last, 0, false)), [1, 0], "무리 둘이면 예전처럼 번갈아");
+  assert.equal(K.nextGroup([0, 2], 0, 0, false), 2, "가운데 무리에 동작이 없으면 건너뜀");
+  assert.equal(K.nextGroup([0, 1], 2, 0, false), 0, "직전 무리가 오늘 없으면 처음으로");
+  assert.equal(K.nextGroup(all, -1, 1, false), 1);
+  assert.equal(K.nextGroup(all, -1, 1, true), 2);
+  assert.equal(K.nextGroup([], -1, 0, false), -1);
+});
+
+test("64-3 나: 다리 앉기 · 런지 → 접기 → 모으기 · 코어 앞 → 옆 · 돌리기 → 뒤로 밀기(바닥 · 맨몸 온몸 10분은 정확히 차례대로)", () => {
+  for (const level of [4, 6, 8]) {
+    const byFixed = new Map(ADDUCT_FIXED.map((move) => [move.id, move]));
+    let recent = [];
+    let prev = null;
+    for (let n = 0; n < 9; n += 1) {
+      const routine = K.buildStrength({ moves: ADDUCT_FIXED, date: day(n), minutes: 10, setup: FN, focus: "full", level, recent });
+      const find = (slot) => byFixed.get(routine.items.find((item) => item.slot === slot).move);
+      const now = { leg: K.groupOf("leg", find("leg").pattern), core: K.groupOf("core", find("core").pattern) };
+      if (prev) {
+        assert.equal(now.leg, (prev.leg + 1) % 3, `다리 ${level} ${n}일째`);
+        assert.equal(now.core, (prev.core + 1) % 3, `코어 ${level} ${n}일째`);
+      }
+      prev = now;
+      recent = [K.picksOf(routine.items), ...recent].slice(0, 2);
+    }
+  }
+  // 서서만이면 모으기 · 뒤로 밀기 동작이 없어 두 무리 번갈아(예전 그대로).
+  for (const setup of [SN, SB])
+    for (const focus of ["full", "core", "leg"]) {
+      let recent = [];
+      for (let n = 0; n < 6; n += 1) {
+        const routine = K.buildStrength({ moves: ADDUCT_FIXED, date: day(n), minutes: 10, setup, focus, level: 6, recent });
+        for (const item of routine.items) assert.notEqual(ADDUCT_FIXED.find((move) => move.id === item.move).pattern, "adduct", `${K.setupKey(setup)} ${focus}`);
+        recent = [K.picksOf(routine.items), ...recent].slice(0, 2);
+      }
+    }
+});
+
+test("64-3 나: 모으기 동작은 바닥 다리 칸에서 3일에 한 번 이상(사본 · 21-D1 고침 전까지)", () => {
+  for (const setup of [FN, FB])
+    for (const focus of ["leg", "full"])
+      for (const level of [4, 6, 8]) {
+        let recent = [];
+        const days = [];
+        for (let n = 0; n < 9; n += 1) {
+          const routine = K.buildStrength({ moves: ADDUCT_FIXED, date: day(n), minutes: focus === "full" ? 30 : 10, setup, focus, level, recent });
+          days.push(routine.items.some((item) => item.move === "side-lying-adductor"));
+          recent = [K.picksOf(routine.items), ...recent].slice(0, 2);
+        }
+        for (let n = 0; n + 3 <= days.length; n += 1) assert.ok(days.slice(n, n + 3).some(Boolean), `${K.setupKey(setup)} ${focus} ${level} ${n}~${n + 2}일째`);
+      }
+});
+
+test("64-3 나: 바닥 OK 면 코어 칸이 있는 루틴(코어 10분 · 온몸 10 · 30분)에 뒤로 밀기 동작이 3일에 한 번 이상(진짜 자료)", () => {
+  for (const setup of [FN, FB])
+    for (const [focus, minutes] of [["core", 10], ["full", 10], ["full", 30]])
+      for (const level of LEVELS) {
+        let recent = [];
+        const days = [];
+        for (let n = 0; n < 9; n += 1) {
+          const routine = K.buildStrength({ moves, date: day(n), minutes, setup, focus, level, recent });
+          days.push(routine.items.some((item) => byId.get(item.move).part === "core" && byId.get(item.move).pattern === "extend"));
+          recent = [K.picksOf(routine.items), ...recent].slice(0, 2);
+        }
+        for (let n = 0; n + 3 <= days.length; n += 1) assert.ok(days.slice(n, n + 3).some(Boolean), `${K.setupKey(setup)} ${focus} ${minutes} ${level} ${n}~${n + 2}일째`);
+      }
+});
+
+test("64-3 라: [다른 동작으로] 모으기는 모으기 먼저 · 벌리기는 같은 부위 다른 동작 뒤", () => {
+  // 사본(21-D1 고침 전까지): 진짜 바닥 다리 후보 + 꼴 순위만 보려고 누워 안쪽 다리 들기를 복사한 두 줄(모으기 · 벌리기).
+  const base = ADDUCT_FIXED.find((move) => move.id === "side-lying-adductor");
+  const mini = [...ADDUCT_FIXED, { ...base, id: "zz-adduct-copy" }, { ...base, id: "aa-abduct-copy", pattern: "abduct" }];
+  const list = K.swapCandidates("side-lying-adductor", { moves: mini, setup: FN, level: 8, kind: "strength" }, 99);
+  assert.equal(list[0], "zz-adduct-copy", "같은 모으기가 맨 앞(id 가 뒤라도)");
+  assert.equal(list.at(-1), "aa-abduct-copy", "벌리기는 다른 다리 동작 모두 뒤");
+  assert.ok(list.length > 3);
+  // 기본 3개에는 벌리기가 안 들어가요(다리 바닥 후보가 넉넉).
+  assert.ok(!K.swapCandidates("side-lying-adductor", { moves: mini, setup: FN, level: 8, kind: "strength" }).includes("aa-abduct-copy"));
+  // 진짜 사본 그대로: 벌리기 꼴 동작이 다른 다리 동작보다 앞에 없음.
+  const real = K.swapCandidates("side-lying-adductor", { moves: ADDUCT_FIXED, setup: FB, level: 8, kind: "strength" }, 99);
+  const pats = real.map((id) => ADDUCT_FIXED.find((move) => move.id === id).pattern);
+  const firstAbduct = pats.indexOf("abduct");
+  if (firstAbduct >= 0) assert.ok(pats.slice(firstAbduct).every((pattern) => pattern === "abduct"));
 });
 
 test("64-3 나: 분 = 목표 분 ±20%(초급부터 · 첫걸음 ~ 입문은 1세트라 12분 틀까지) · 같은 입력 = 같은 목록 · 동작 순서가 달라도 같음", () => {
