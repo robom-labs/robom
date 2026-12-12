@@ -31,10 +31,6 @@
 /* 0-B: 훈련·모임 묶음 안의 쪽(러닝·톡방 등)에 있으면 큰 칸은 같은 색, 작은 칸이 그 쪽을 가리킨다. PC 왼쪽 메뉴(≥1280)에서만 펼친다. */
 .sh-it[aria-current="true"] { background: var(--c-accent-tint); color: var(--c-accent-ink); font-weight: var(--fw-heavy); }
 .sh-it[aria-current="true"] .sh-ic { color: var(--c-accent); }
-.sh-subs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-1); margin: 0 0 var(--sp-1) var(--sp-6); padding-left: var(--sp-2); box-shadow: inset 2px 0 0 var(--c-line); }
-.sh-subs a { display: flex; align-items: center; min-height: var(--tap); padding: 0 var(--sp-3); white-space: nowrap; border-radius: var(--rad-pill); color: var(--c-text-2); font-size: var(--fs-sub); font-weight: var(--fw-bold); }
-.sh-subs a:hover { background: var(--c-hover); color: var(--c-text); }
-.sh-subs a[aria-current="page"] { color: var(--c-accent-ink); font-weight: var(--fw-heavy); background: var(--c-accent-tint); }
 .sh-sfoot { flex: none; margin: 0 -2px; padding: 12px 2px 0; box-shadow: inset 0 1px 0 var(--line-soft); }
 /* §56: 메뉴 아래 작은 줄(고객센터 · 앱 받기). 큰 QR 카드는 뺐다 — 앱 받기를 누르면 QR 창. */
 .sh-slinks { display: flex; gap: 4px; }
@@ -48,14 +44,21 @@
 .sh-who-t { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .sh-who b { font-size: 14.5px; font-weight: 900; line-height: 1.2; letter-spacing: -.02em; }
 .sh-who small { color: var(--sub); font-size: 12px; font-weight: 700; line-height: 1.3; }
-/* 0-B: 훈련·모임 안 칸이 펼쳐지는 만큼, 보통 노트북 높이(≤960)에서는 칸 높이(44)는 두고 사이만 좁혀 "나" 묶음까지 한 화면에. */
-@media (min-width: 1280px) and (max-height: 960px) {
+/* 0-B: 13줄 기본 간격은 높이 990 이 있어야 다 들어간다 → 마우스 화면 1000 이하에서는 칸 높이(44)는 두고 사이만 좁혀 "나" 칸까지 한 화면에(이때 922 필요).
+   손가락 화면(pointer: coarse)은 간격·칸 44 그대로 두고 넘치는 아래 줄을 [더보기](SideFold)로 접는다. */
+@media (min-width: 1280px) and (max-height: 1000px) and (pointer: fine) {
   .sh-cap { height: 22px; }
   .sh-grp { gap: 2px; }
   .sh-grp + .sh-grp { margin-top: 6px; padding-top: 6px; }
 }
-@media (min-width: 1280px) and (max-height: 820px) {
-  .sh-it { height: 40px; }
+/* v2 틀 1차: 마우스 화면 높이 930 이하 = 13줄 촘촘(칸 38 · 묶음 이름·사이 줄·나 칸을 줄여 800 안에). 920 대에서 "러닝 사전"이 나 칸 밑으로 깔리지 않게. */
+@media (min-width: 1280px) and (max-height: 930px) and (pointer: fine) {
+  .sh-it { height: 38px; }
+  .sh-cap { height: 18px; }
+  .sh-grp + .sh-grp { margin-top: 4px; padding-top: 4px; }
+  .sh-scroll { margin-top: 6px; }
+  .sh-sfoot { padding-top: 6px; }
+  .sh-who { margin-top: 0; padding-top: 4px; padding-bottom: 4px; }
 }
 @media (min-width: 1280px) and (max-height: 700px) { .sh-who { margin-top: 0; } }
 
@@ -178,7 +181,6 @@
   .sh-brand .wm-rail { display: block; }
   .sh-scroll { margin: 8px -8px 0; padding: 0 8px 6px; }
   .sh-cap { display: none; }
-  .sh-subs { display: none; }
   .sh-grp { gap: 2px; }
   .sh-grp + .sh-grp { margin-top: 6px; padding-top: 6px; }
   .sh-it { flex-direction: column; justify-content: center; gap: 3px; height: 58px; padding: 0 2px; border-radius: 16px; font-size: 12px; letter-spacing: -.04em; text-align: center; }
@@ -250,3 +252,52 @@
 @keyframes sh-pop { 0% { transform: translateY(0) scale(.84); } 45% { transform: translateY(-4px) scale(1.1); } 100% { transform: translateY(0) scale(1); } }
 @media (prefers-reduced-motion: reduce) { .sh-tabs a[aria-current="page"] .sh-tab-ic { animation: none; } }
 @media (max-width: 359px) { .sh-wx .wx-place { max-width: 56px; } .sh-tab-lb { font-size: 12px; letter-spacing: -.05em; } }
+
+/* ── v2 틀 1차(판 Frames): PC 5묶음 13줄 · 아이패드 8칸 + 옆으로 펼침 · "나" 메뉴 · 폰 아래 5칸 A안 · 윗줄 ▦ · 앱 안 ── */
+.sh-rail, .sh-lb-s { display: none; }
+.sh-full { display: contents; }
+/* PC 메뉴 [더보기](손가락 화면, SideFold): 접힌 줄·묶음은 숨긴다. */
+.sh-fold { width: 100%; margin-top: var(--sp-1); color: var(--c-text-2); }
+.sh-fold[hidden], .sh-scroll [data-fold] { display: none; }
+.sh-fold[aria-expanded="true"] svg { transform: rotate(.5turn); }
+/* 펼침: 13줄(44)을 다 보이되 묶음 이름은 숨기고 사이를 좁혀 1440×900 에서도 한 화면에, 더 낮으면 메뉴 전체가 스크롤. */
+.sh-side[data-open] { overflow-y: auto; }
+.sh-side[data-open] .sh-scroll { flex: none; overflow: visible; }
+.sh-side[data-open] .sh-cap { display: none; }
+.sh-side[data-open] .sh-grp + .sh-grp { margin-top: var(--sp-1); padding-top: var(--sp-1); }
+.sh-who { width: 100%; text-align: left; }
+.sh-who[aria-current="true"] { background: var(--c-accent-tint); }
+.sh-fly, .sh-me-pop { margin: 0; padding: var(--sp-2); border: 0; border-radius: var(--rad-md); background: var(--c-surface); color: var(--c-text); box-shadow: var(--shadow-pop); }
+.sh-fly:popover-open, .sh-me-pop:popover-open { display: grid; gap: var(--sp-1); }
+.sh-fly a, .sh-me-pop a, .sh-me-pop button { display: flex; align-items: center; gap: var(--sp-3); width: 100%; min-height: var(--tap); padding: 0 var(--sp-3); border-radius: var(--rad-sm); color: var(--c-text); font-size: var(--fs-body); font-weight: var(--fw-bold); white-space: nowrap; text-align: left; }
+.sh-fly a:hover, .sh-me-pop a:hover, .sh-me-pop button:hover { background: var(--c-hover); }
+.sh-fly a[aria-current="page"], .sh-me-pop a[aria-current="page"] { background: var(--c-accent-tint); color: var(--c-accent-ink); font-weight: var(--fw-heavy); }
+.sh-fly-cap { margin: 0; padding: var(--sp-1) var(--sp-3); color: var(--c-text-2); font-size: var(--fs-tag); font-weight: var(--fw-heavy); }
+.sh-me-login { color: var(--c-accent-ink); font-weight: var(--fw-heavy); }
+.sh-me-pop { position: fixed; inset: auto auto calc(var(--sp-8) * 2) var(--sp-3); width: calc(var(--side-w) - var(--sp-6)); }
+.sh-fly { position: fixed; inset: calc(var(--top-h) + var(--sp-8)) auto auto calc(var(--rail-w) + var(--sp-2)); min-width: calc(var(--rail-w) * 2.4); }
+@supports (anchor-name: --a) {
+  .sh-grp[data-grp="train"] .sh-rail { anchor-name: --sh-fly-train; }
+  .sh-grp[data-grp="meet"] .sh-rail { anchor-name: --sh-fly-meet; }
+  .sh-fly[data-grp="train"] { position-anchor: --sh-fly-train; }
+  .sh-fly[data-grp="meet"] { position-anchor: --sh-fly-meet; }
+  .sh-fly { inset: auto; top: anchor(top); left: calc(anchor(right) + var(--sp-2)); }
+}
+.sh-top .sh-tab-more { display: none; }
+@media (min-width: 768px) and (max-width: 1279px) {
+  .sh-full { display: none; }
+  .sh-rail { display: flex; width: 100%; }
+  .sh-it:has(.sh-lb-s) .sh-lb { display: none; }
+  .sh-it .sh-lb-s { display: inline; }
+  .sh-me-pop { inset: auto auto var(--sp-3) calc(var(--rail-w) + var(--sp-2)); width: auto; min-width: calc(var(--rail-w) * 2.4); }
+}
+@media (max-width: 767px) {
+  .sh-top .sh-tab-more { display: grid; place-items: center; flex: none; width: var(--tap); height: var(--tap); border-radius: var(--rad-pill); color: var(--c-text-2); }
+  .sh-top .sh-tab-more[data-on] { color: var(--c-accent); background: var(--c-accent-tint); }
+  .sh-tabs .sh-tab-add .sh-tab-ic { display: grid; place-items: center; width: calc(var(--tap) + var(--sp-2)); height: calc(var(--tap) + var(--sp-2)); margin-top: calc(var(--sp-5) * -1); border-radius: var(--rad-pill); background: var(--c-accent); color: var(--c-on-accent); box-shadow: var(--shadow-pop); }
+  .sh-tabs .sh-tab-add[aria-current="page"] .sh-tab-ic { color: var(--c-on-accent); animation: none; }
+  .sh-tabs .sh-tab-add[aria-current="page"]::after { content: none; }
+  .sh-main { padding-bottom: calc(var(--tabs-h) + var(--sp-5) + env(safe-area-inset-bottom, 0px)); }
+  html[data-robom-app] .sh-tabs { display: none; }
+  html[data-robom-app] .sh-main { padding-bottom: env(safe-area-inset-bottom, 0px); }
+}

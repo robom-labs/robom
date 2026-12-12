@@ -21,7 +21,7 @@
 
 /* ── 탭 ── */
 .tr-tabs { margin-bottom: 18px; }
-.tr-tabs .ui-seg button { min-height: 44px; padding: 0 22px; font-size: 16px; }
+.tr-tabs .ui-seg a { min-height: 44px; padding: 0 22px; font-size: 16px; }
 
 /* ── 칩·별 ── */
 .tr-chips { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 24px; }
@@ -40,7 +40,7 @@
 .tr-fbody { display: flex; flex-direction: column; gap: 2px; margin-top: -44px; }
 .tr-frow { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; padding: 4px 0; }
 .tr-fbody .tr-frow:first-child { padding-right: 260px; }
-.tr-fk { width: 48px; flex: none; color: var(--navy); font-size: 14px; font-weight: 900; }
+.tr-fk { min-width: 48px; flex: none; color: var(--navy); font-size: 14px; font-weight: 900; white-space: nowrap; }
 .tr-fk-gap { margin-left: 12px; }
 .tr-starchip { gap: 3px; }
 .tr-starchip > span:first-child { color: var(--coral-ink); }
@@ -293,7 +293,7 @@
 .tr-dd[data-dow="sun"] { color: #c62828; }
 .tr-dd[data-dow="sat"] { color: #2563eb; }
 .tr-dtr { font-size: 13.5px; font-weight: 700; line-height: 1.35; }
-.tr-dfo { margin-top: auto; padding: 2px 8px; border-radius: 8px; background: var(--tr-chip); color: var(--sub); font-size: 12.5px; font-weight: 900; }
+.tr-dfo { margin-top: auto; padding: 2px 8px; border-radius: 8px; background: var(--tr-chip); color: var(--sub); font-size: 12.5px; font-weight: 900; white-space: nowrap; }
 .tr-dfo[data-f="탄수 많이"] { background: #ffe3d6; color: #7a2410; }
 .tr-dfo[data-f="탄수 조금 더"] { background: #fff0e8; color: #9a3412; }
 .tr-dfo[data-f="단백질"] { background: #eef0f3; color: var(--navy); }
@@ -352,6 +352,8 @@
   .tr-diet { grid-template-columns: minmax(0, 1fr) 320px; }
   .tr-dweek { gap: 6px; }
   .tr-dweek button { padding: 10px; }
+  /* 1440 아래에서는 오른쪽 칸(320) 옆 왼쪽 칸이 좁아 7칸이면 "이지런 40분 · 헬스 B"가 꺾인다 → 4칸. */
+  .tr-dweek { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 /* ── 태블릿 (768~1199): 오른쪽 칸 없음, 카드를 누르면 시트 ── */
@@ -364,7 +366,7 @@
 /* ── 휴대폰 (<768): 한 줄 ── */
 @media (max-width: 767px) {
   .tr-tabs .ui-seg { width: 100%; }
-  .tr-tabs .ui-seg button { flex: 1; justify-content: center; padding: 0 8px; }
+  .tr-tabs .ui-seg a { flex: 1; justify-content: center; padding: 0 8px; }
   .tr-filters { padding: 6px 14px; }
   .tr-fhead { flex-wrap: wrap; }
   .tr-fhead .tr-q { order: 2; width: 100%; margin: 0 0 8px; }
@@ -406,7 +408,7 @@
   .tr-detail-acts > .ui-btn { flex: 1 1 100%; }
   .tr-detail-acts > .tr-save { flex: 1 1 0; min-height: 48px; padding: 0 10px; }
   .tr-routine .tr-frow, .tr-tt .tr-frow { flex-wrap: wrap; overflow: visible; margin: 0; padding: 4px 0; }
-  .tr-pchips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  /* 부위 칩은 옆으로 넘기지 않고 줄을 바꾼다(카드 밖으로 넘쳐 보이지 않게). */
   .tr-pchips .ui-chip { flex: none; min-height: 44px; }
   .tr-gband { padding: 16px; }
   .tr-gband > * { flex: 1; justify-content: center; }
@@ -415,7 +417,8 @@
   .tr-mis, .tr-ab, .tr-pgs { grid-template-columns: minmax(0, 1fr); }
   .tr-mtb th { width: 76px; }
   .tr-dweek { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 4px 10px; margin: -4px -4px 0; }
-  .tr-dweek li { flex: 0 0 31%; scroll-snap-align: start; }
+  /* 한 칸 = 화면의 46%(두 칸 + 다음 칸 끝): 31% 면 360 에서 "이지런 40분 · 헬스 B"·"탄수 조금 더"가 꺾인다. */
+  .tr-dweek li { flex: 0 0 46%; scroll-snap-align: start; }
   .tr-tl li { grid-template-columns: 52px minmax(0, 1fr); gap: 8px; }
   .tr-snack { margin-left: 12px; }
   .tr-glow-btn, .tr-eh button, .tr-view button { min-height: 44px; }

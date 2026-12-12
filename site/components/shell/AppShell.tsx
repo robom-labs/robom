@@ -1,65 +1,56 @@
-// 앱 틀: 왼쪽 메뉴(≥1280) · 아이콘 줄(768–1279) · 아래 탭(<768) + 윗줄 + 본문(대개편 0-B, OVERHAUL_PLAN ④-6 · 결정 1).
+// 앱 틀(v2 틀 1차 · 판 Frames): 왼쪽 메뉴 5묶음 13줄(≥1280, 늘 펼침) · 아이콘 줄 8칸 + 옆으로 펼침(768–1279) · 아래 5칸 A안(<768) + 윗줄 + 본문.
 // 쓰는 법: <AppShell active="races">…</AppShell>   회원 화면(미리 보기)은 preview 를 켠다. 약관·404 처럼 메뉴 칸이 없는 쪽은 active 없이.
 // preview 화면은 MemberGate 가 감싼다: 손님은 미리 보기 그대로, 로그인한 회원은 내 자료·빈 상태(components/auth).
+// 앱 안(UA "RobomApp/" → html[data-robom-app], app/layout 머리 스크립트)에서는 아래 5칸을 숨기고 윗줄 ▦(전체)만 둔다 — 앱이 제 탭을 그린다.
 import type { ReactNode } from "react";
-import { SITE_BUILD_SHA, SITE_VERSION } from "@/app/app-data";
+import { SITE_BUILD_SHA } from "@/app/app-data";
 import "@/components/auth/auth.css";
 import { MemberGate } from "@/components/auth/MemberGate";
 import { MemberHint } from "@/components/auth/SessionHint";
-import { ShellAccount } from "@/components/auth/ShellAuth";
-import { PREMIUM_STATUS_SHORT, SUPPORT_EMAIL } from "@/lib/site";
+import { PREMIUM_STATUS_SHORT } from "@/lib/site";
 import { RobomLogo, RobomMascot } from "../brand/RobomLogo";
-import { IconMenu } from "../icons";
+import { IconGrid, IconPlus } from "../icons";
 import { NavIcon, UtilIcon } from "../nav-icons";
 import { A } from "../ui/A";
-import { NAV_ALL, NAV_GROUPS, NAV_TABS, inMoreTab, isOn, type NavItem, type NavKey } from "./nav";
+import { NAV_GROUPS, NAV_TAB_ITEMS, inMoreTab, isOn, type NavItem, type NavKey } from "./nav";
 import { MenuIcon } from "./MenuIcon";
+import { MeMenu } from "./MeMenu";
 import { NotifyBell } from "./NotifyBell";
 import { OverlayButton, ShortcutHint } from "./OverlayButton";
 import { OfflineBand } from "@/components/states/States";
 import { PreviewBanner } from "./PreviewBanner";
+import { RailFly } from "./RailFly";
 import { RegionPill } from "./RegionPill";
 import { ShellOverlays } from "./ShellOverlays";
+import { SideFold } from "./SideFold";
 
 function NavLink({ item, active }: { item: NavItem; active?: NavKey }) {
-  const on = isOn(item, active);
-  // 묶음 안의 다른 쪽(훈련 › 러닝, 모임 › 톡방)에 있으면 큰 칸은 "true"(그 묶음 안), 작은 칸이 "page".
-  const subHere = item.subs?.find((sub) => sub.on === active);
-  const current = on ? (!subHere || subHere.href === item.href ? "page" : "true") : undefined;
   return (
-    <>
-      <A className="sh-it" href={item.href} aria-current={current}>
-        <span className="sh-ic"><MenuIcon item={item} on={on} size={22} /></span><span className="sh-lb">{item.label}</span>
-      </A>
-      {on && item.subs && (
-        <div className="sh-subs" role="group" aria-label={`${item.label} 안`}>
-          {item.subs.map((sub) => <A key={sub.key} href={sub.href} aria-current={sub.on && sub.on === active ? "page" : undefined}>{sub.label}</A>)}
-        </div>
-      )}
-    </>
+    <A className="sh-it" href={item.href} aria-current={item.key === active ? "page" : undefined}>
+      <span className="sh-ic"><MenuIcon item={item} on={item.key === active} size={22} /></span><span className="sh-lb">{item.label}</span>
+      {item.short && <span className="sh-lb-s">{item.short}</span>}
+    </A>
   );
 }
 
+/** 바닥글(v2 틀 1차): 법 3개 + 환불 안내(결제 전 늘 보이게) + 검색으로 많이 찾는 쪽 3개 + 출처 한 줄. 빌드 번호는 화면에 쓰지 않고 표시(data-build-sha)로만.
+ *  고객센터·계정 지우기는 "나" 메뉴·설정에서. */
 export function LegalFooter({ className = "sh-foot" }: { className?: string }) {
   return (
     <footer className={className}>
+      <A href="/terms/">이용약관</A>
+      <A href="/privacy/"><b>개인정보 처리방침</b></A>
+      <A href="/terms/location/">위치기반서비스 이용약관</A>
+      <A href="/refund/">환불 안내</A>
       <A href="/races/weekend/">이번 주말 대회</A>
       <A href="/tools/pace/">페이스 계산기</A>
       <A href="/guide/what-to-wear/">기온별 러닝 복장</A>
-      <A href="/terms/">이용약관</A>
-      <A href="/privacy/">개인정보 처리방침</A>
-      <A href="/terms/location/">위치기반서비스 이용약관</A>
-      <A href="/refund/">환불 안내</A>
-      <A href="/help/">고객센터</A>
-      <A href="/account/delete/">계정 지우기</A>
-      <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
-      <span className="sh-foot-meta" data-copy="legal" data-nosnippet data-build-sha={SITE_BUILD_SHA}>날씨 자료: 기상청 · © 2026 로봄 · 웹 v{SITE_VERSION} · build {SITE_BUILD_SHA.slice(0, 7)}</span>
+      <span className="sh-foot-meta" data-copy="legal" data-nosnippet data-build-sha={SITE_BUILD_SHA}>날씨: 기상청 · © 2026 로봄</span>
     </footer>
   );
 }
 
 export function AppShell({ active, children, preview = false, bleed = false, mainClassName }: { active?: NavKey; children: ReactNode; preview?: boolean; bleed?: boolean; mainClassName?: string }) {
-  const tabs = NAV_TABS.map((key) => NAV_ALL.find((entry) => entry.key === key)!);
   const moreOn = !!active && inMoreTab(active);
   return (
     <div className="sh">
@@ -67,21 +58,23 @@ export function AppShell({ active, children, preview = false, bleed = false, mai
         <A className="sh-brand" href="/" aria-label="로봄 첫 화면">
           <RobomLogo className="wm-full" width={98} title={null} />
           <RobomMascot className="wm-rail" height={40} />
-          <small>러닝 코치</small>
         </A>
-        <div className="sh-scroll">
+        <div className="sh-scroll" id="sh-scroll">
           {NAV_GROUPS.map((group) => (
-            <nav key={group.label} className="sh-grp" aria-label={group.label}>
+            <nav key={group.key} className="sh-grp" aria-label={group.label} data-grp={group.key}>
               <div className="sh-cap" aria-hidden="true">{group.label}</div>
-              {group.items.map((entry) => <NavLink key={entry.key} item={entry} active={active} />)}
+              {group.rail ? (
+                <>
+                  <div className="sh-full">{group.items.map((entry) => <NavLink key={entry.key} item={entry} active={active} />)}</div>
+                  <RailFly group={group} active={active} on={isOn(group.rail, active)} />
+                </>
+              ) : group.items.map((entry) => <NavLink key={entry.key} item={entry} active={active} />)}
             </nav>
           ))}
+          <SideFold />
         </div>
         <div className="sh-sfoot">
-          <nav className="sh-slinks" aria-label="앱">
-            <OverlayButton overlay="phone" className="sh-phone" aria-label="로봄 앱 받기: QR 보기"><UtilIcon name="phone" size={16} /><span>앱 받기</span></OverlayButton>
-          </nav>
-          <ShellAccount />
+          <MeMenu active={active} />
         </div>
       </aside>
 
@@ -95,6 +88,10 @@ export function AppShell({ active, children, preview = false, bleed = false, mai
             <RegionPill />
             <NotifyBell />
             <A className="sh-pm" href="/premium/" aria-label={`프리미엄 · ${PREMIUM_STATUS_SHORT}`} aria-current={active === "premium" ? "page" : undefined}><NavIcon name="premium" on size={17} />프리미엄<span>{PREMIUM_STATUS_SHORT}</span></A>
+            {/* 폰·앱: 윗줄 ▦ = 전체(도움·나·나머지). 아래 5칸에 없는 쪽이면 켜짐. */}
+            <OverlayButton overlay="more" className="sh-tab-more" aria-label={moreOn ? "전체 메뉴 (지금 화면 포함)" : "전체 메뉴"} data-on={moreOn || undefined}>
+              <IconGrid size={24} />
+            </OverlayButton>
           </div>
         </header>
         {preview && <MemberHint />}
@@ -104,15 +101,17 @@ export function AppShell({ active, children, preview = false, bleed = false, mai
         <LegalFooter />
       </div>
 
-      {/* 휴대폰 아래 5칸(④-6): 오늘 · 훈련 · 대회 · 모임 · 전체(☰ 시트). 손님도 다섯 칸 모두 열린다. */}
+      {/* 폰 아래 5칸 A안: 오늘 · 훈련 · ＋기록(가운데 큰 동그라미) · 대회·코스 · 모임. 앱 안에서는 숨김(앱이 제 탭을 그린다). */}
       <nav className="sh-tabs" aria-label="아래 메뉴">
-        {tabs.map((entry) => {
+        {NAV_TAB_ITEMS.map((entry) => {
           const on = isOn(entry, active);
-          return <A key={entry.key} href={entry.href} aria-current={on ? "page" : undefined}><span className="sh-tab-ic"><MenuIcon item={entry} on={on} size={28} /></span><span className="sh-tab-lb">{entry.label}</span></A>;
+          return (
+            <A key={entry.key} href={entry.href} aria-current={on ? "page" : undefined} className={entry.center ? "sh-tab-add" : undefined} aria-label={entry.center ? "기록 남기기" : undefined}>
+              <span className="sh-tab-ic">{entry.center ? <IconPlus size={28} strokeWidth={2.4} /> : <MenuIcon item={entry} on={on} size={28} />}</span>
+              <span className="sh-tab-lb">{entry.label}</span>
+            </A>
+          );
         })}
-        <OverlayButton overlay="more" className="sh-tab-more" aria-label={moreOn ? "전체 메뉴 (지금 화면 포함)" : "전체 메뉴"} data-on={moreOn || undefined}>
-          <span className="sh-tab-ic"><IconMenu size={28} strokeWidth={2} /></span><span className="sh-tab-lb">전체</span>
-        </OverlayButton>
       </nav>
       <ShellOverlays active={active} />
     </div>

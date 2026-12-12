@@ -39,6 +39,27 @@ def fav(n):
 fbig=fav(512); fbig.save('out/robom-favicon-512.png')
 for n in (96,48,32,16): fav(n).save(f'out/favicon-{n}.png')
 fav(48).save('out/favicon.ico',sizes=[(16,16),(32,32),(48,48)])
+# v2 틀 1차(12/11): 윗줄 로고 다시 자르기 — 예전 robom-logo-96/192 는 왼쪽(노란 잔상·속도선)이 잘려 있었다.
+# 러너 + 잔상 + 속도선 + 반짝 줄 "통째로"(memory: 어디서든 통째로), 투명 바탕, 둘레 3% 여백. 높이 기준(96·192 = 화면 48·96 의 1x/2x).
+bbox=cut.getchannel('A').point(lambda a: 255 if a>24 else 0).getbbox()
+whole=cut.crop(bbox)
+def logo(h):
+    pad=int(round(h*0.03)); inner=h-2*pad
+    w=int(round(whole.size[0]*inner/whole.size[1]))
+    im=Image.new('RGBA',(w+2*pad,h),(0,0,0,0))
+    im.alpha_composite(whole.resize((w,inner),Image.LANCZOS),(pad,pad))
+    return im
+for h in (96,192):
+    lg=logo(h); lg.save(f'out/robom-logo-{h}.png'); lg.save(f'out/robom-logo-{h}.webp',quality=90,method=6)
+# 작은 탭 아이콘(16·32·48): 바탕 타일 없이 투명, 통째로를 칸에 꽉 차게(가로가 길어 가운데 정렬) + 아주 약한 선명하게.
+def tab(n):
+    big=512; w=big; h=int(round(whole.size[1]*big/whole.size[0]))
+    im=Image.new('RGBA',(big,big),(0,0,0,0))
+    im.alpha_composite(whole.resize((w,h),Image.LANCZOS),(0,(big-h)//2))
+    small=im.resize((n,n),Image.LANCZOS)
+    return small.filter(ImageFilter.UnsharpMask(radius=0.6,percent=60,threshold=2)) if n<=32 else small
+for n in (16,32,48,96): tab(n).save(f'out/tab-icon-{n}.png')
+tab(48).save('out/tab-icon.ico',sizes=[(16,16),(32,32),(48,48)])
 # hi-res mascot (transparent) for in-app use
 cut.save('out/robom-mascot.png')
 cut.resize((cut.size[0]*2,cut.size[1]*2),Image.LANCZOS).save('out/robom-mascot@2x.png')
@@ -53,4 +74,4 @@ x=420
 for n in (96,48,32,16):
     f=fbig.resize((n,n),Image.LANCZOS); sheet.paste(f,(x,260),f); x+=n+30
 sheet.paste(Image.open('out/robom-icon-maskable-512.png').resize((160,160)),(900,330))
-sheet.save('/private/tmp/claude-501/-Users-pikkyung---/c17e1b1b-ab97-4abf-9fe2-747c163abd96/scratchpad/icon_sheet.png')
+sheet.save('out/icon-sheet.png')

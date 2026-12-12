@@ -274,7 +274,7 @@ try {
 
   // ── 회원에게 예시 러너(피리) 자료가 내 것처럼 보이지 않음(QA 2): 훈련 · 프리미엄 · 설정 ──
   await withMember(1440, 1000, async (page) => {
-    await open(page, "/train/", "#tr-mine-title");
+    await open(page, "/train/run/", "#tr-mine-title");
     const train = await page.locator("main").innerText();
     assert.doesNotMatch(train, /Lv\.23|10K 50분 깨기|4\/10주|피리|오늘 플랜/, "훈련: 예시 러너 값 없음");
     assert.match(await page.locator(".tr-mine .tr-sec-head").innerText(), /담은 0/, "훈련: 내 훈련은 회원만 · 처음엔 0개");
