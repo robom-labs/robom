@@ -16,7 +16,6 @@ import { PHONE_TABS } from "@/components/shell/phone-tabs";
 import { openSearch } from "@/components/shell/overlay-bus";
 import { AppLink } from "@/components/shell/OverlayButton";
 import { A } from "@/components/ui/A";
-import { useMyRace } from "@/lib/race-prefs";
 import { signOut } from "@/lib/auth/session";
 import { LevelFrame } from "./LevelFrame";
 import { memberLevel } from "./level";
@@ -58,9 +57,8 @@ function ProfileCard() {
 
 export function MeHub() {
   const view = useMemberView();
-  // 내 대회: 대회 화면은 아직 주소로 거르기를 받지 않는다(☆내 대회 거르기는 19-R1 뒤) — 회원이 고른 내 대회가 있으면 그 대회로 바로.
-  const myRace = useMyRace();
-  const raceHref = view.status === "member" && myRace ? `/races/${myRace}/` : "/races/";
+  // 내 대회: 회원은 대회 화면을 ☆내 대회 거르기가 켜진 채로 연다(19-R1 · /races/?mine=1). 손님은 대회 화면 그대로.
+  const raceHref = view.status === "member" ? "/races/?mine=1" : "/races/";
   const [query, setQuery] = useState("");
   const shown = filterByWords(MENU, query, (item) => item.label);
   const searching = searchWords(query) !== null;

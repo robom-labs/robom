@@ -83,7 +83,8 @@ test('"나" 화면(폰) 순서 5묶음: 프로필 → 알림 → 내 것 → 찾
   for (const href of ["/settings/", "/help/", "/premium/"]) assert.ok(hub.includes(`"${href}"`), href);
   const foot = hub.slice(hub.indexOf('aria-label="설정 · 고객센터"'));
   assert.match(foot, /<AppLink>[^\n]*앱 받기<\/AppLink>/, "⑤ 줄 앱 받기 = AppLink(data-overlay=\"phone\" → 앱 안에서는 숨김)");
-  assert.match(hub, /href=\{raceHref\}/, "내 대회 = 고른 내 대회로 바로");
+  assert.match(hub, /href=\{raceHref\}/, "내 대회 링크");
+  assert.match(hub, /"\/races\/\?mine=1"/, "내 대회 = ☆내 대회 거르기 켠 대회 화면(19-R1)");
   assert.match(read("components/me/MeScreen.tsx"), /<MeHub \/>/);
 });
 
