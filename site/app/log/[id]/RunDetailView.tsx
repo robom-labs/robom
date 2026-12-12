@@ -10,11 +10,15 @@ import { RunMap } from "@/components/log/RunMap";
 import { SCENES } from "@/components/log/scenes";
 import { openOverlay } from "@/components/shell/overlay-bus";
 import { A, Chip, Modal, PremiumChip, Segmented, buttonClass, toast } from "@/components/ui";
-import { HR_ZONES, RUN_TYPES, SHOES, clock, fullDate, shiftDetail, toSec, WEEKDAYS, type RunDetail, type Split } from "@/data/log";
+import { HR_ZONES, LOG_ALL, RUN_TYPES, SHOES, clock, fullDate, shiftDetail, toSec, WEEKDAYS, type RunDetail, type Split } from "@/data/log";
 import { dowOf } from "@/lib/preview-clock";
 import { usePreviewClock } from "@/lib/use-preview-clock";
 import { previewRunner } from "@/data/preview-runner";
 import { ChartToggles, ExtraCharts, RunWatchCards } from "@/components/insights/RunWatch";
+import { CertBox } from "@/components/board/CertBox";
+import { sameDayRecords } from "@/lib/board/cert-records";
+import { useToday } from "@/lib/use-today";
+import { detailCertRecords } from "./cert-records";
 
 /** 피리의 연속 주(오늘 화면과 같은 이야기) */
 const STREAK_WEEKS = 6;
@@ -55,6 +59,9 @@ export function RunDetailView({ detail: storyDetail }: { detail: RunDetail }) {
     setCursor(d.series.km.findIndex((km) => km >= mid - 1e-9));
   };
   const typeLabel = RUN_TYPES[r.type].split("·")[0];
+  // ⑳ 인증 카드(20-P2): 이 기록 + 같은 날 기록(6개까지 · 짧은 기록 빼고). 길 · 심박 · 칼로리는 카드에 없어요.
+  const today = useToday();
+  const certRecords = useMemo(() => sameDayRecords(detailCertRecords(r, d.splits, storyDetail.run.date, LOG_ALL, RUN_TYPES), r.date), [r, d.splits, storyDetail.run.date]);
   const meta = `${fullDate(r.date)} · ${r.start} · ${r.place}`;
 
   return (
@@ -124,6 +131,13 @@ export function RunDetailView({ detail: storyDetail }: { detail: RunDetail }) {
           <DeeperCard d={d} />
         </div>
         <div className="lgd-right">
+          {certRecords.length > 0 && (
+            <section className="ui-card lgd-cert" aria-labelledby="lgd-cert-title">
+              <div className="lgd-card-head"><h2 id="lgd-cert-title" className="ui-card-title">기록 카드</h2></div>
+              {/* 이 화면 기록은 미리 보기(예시 러너) 자료라 [인증] 없음 — 진짜 내 기록 화면이 생기면 mine 을 켜요. */}
+              <CertBox records={certRecords} today={today} mine={false} />
+            </section>
+          )}
           <CoachCard d={d} />
           <WeatherCard d={d} />
           <ShoeCard d={d} />

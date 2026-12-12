@@ -52,7 +52,9 @@ test("넘기기: 좋은 메시지 → 말머리 인증 · 제목 · 카드 2장(
   assert.equal(out.ok, true);
   assert.equal(out.dropped, 0);
   assert.equal(out.draft.cards.length, 2);
-  assert.deepEqual(out.draft.cards[0], { ...ROUTE_CARD });
+  // #238 checkCard 가 faces 를 늘 채워요(옛 카드 = 길 있으면 route · stats).
+  assert.deepEqual(out.draft.cards[0], { ...ROUTE_CARD, faces: ["route", "stats"] });
+  assert.deepEqual(out.draft.cards[1].faces, ["stats"]);
   assert.equal(out.draft.title, "12/12 토 · 템포런 5.2km");
   assert.equal(out.draft.autoTitle, "12/12 토 · 템포런 5.2km", "[자동 제목]은 앱이 준 제목(내 대회 이름이 들어 있을 수 있음)");
   assert.equal(out.draft.day, "2026-12-12");
