@@ -117,6 +117,8 @@
 
 /* 시작 전 */
 .sq-ready { justify-content: center; }
+/* 미리보기가 있으면 위에서부터(길면 이 칸 하나만 넘겨 봐요) */
+.sq-ready--pv { justify-content: flex-start; }
 .sq-plan, .sq-list, .sq-sum { display: grid; gap: var(--sp-2); width: 100%; margin: 0; padding: 0; list-style: none; text-align: left; }
 .sq-plan li, .sq-list li, .sq-sum li { display: flex; align-items: center; gap: var(--sp-3); min-height: 52px; padding: var(--sp-2) var(--sp-3); border-left: 4px solid var(--sq-c); border-radius: var(--rad-md); background: var(--sq-glass); }
 .sq-plan-no, .sq-list-no { display: inline-grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--sq-glass-2); font-family: var(--ff-num); font-weight: 800; }

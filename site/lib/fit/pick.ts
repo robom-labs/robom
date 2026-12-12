@@ -26,7 +26,7 @@ export type QuickPickInput = {
   paces?: PaceSet | null;
 };
 export type QuickOption = { mode: FitMode; kind: FitKind; min: number; workout: BlockWorkout; star: boolean };
-export type QuickPick = { pick: QuickOption; others: QuickOption[]; addStrength: { min: 10; routineId: "strength-10" } | null };
+export type QuickPick = { pick: QuickOption; others: QuickOption[]; addStrength: { min: 10; routineId: "strength-beginner-10" } | null };
 
 const HARD = new Set<string>(["run:tempo", "run:interval", "run:race", "walk:interval", "walk:hill"]);
 const LONG = new Set<string>(["run:lsd", "run:walkrunLong", "walk:long"]);
@@ -76,5 +76,5 @@ export function quickPick(input: QuickPickInput): QuickPick {
     return { pick: { mode: plan.mode, kind: plan.kind, min: workout.min, workout, star: true }, others, addStrength: null };
   }
   const pick = options[0];
-  return { pick, others: options.slice(1), addStrength: min - pick.min >= 10 ? { min: 10, routineId: "strength-10" } : null };
+  return { pick, others: options.slice(1), addStrength: min - pick.min >= 10 ? { min: 10, routineId: "strength-beginner-10" } : null };
 }

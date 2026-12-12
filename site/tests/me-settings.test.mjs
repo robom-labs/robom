@@ -118,10 +118,10 @@ test("/settings/ 는 목차(알림 먼저)·연결 3줄·표시 저장을 갖춘
   const { main } = await page("/settings/");
   const toc = block(main, '<nav class="ui-card st-toc"');
   const labels = [...toc.matchAll(/<a href="#([a-z]+)"[^>]*>[\s\S]*?<span>([^<]+)<\/span>/g)].map((match) => [match[1], match[2]]);
-  assert.deepEqual(labels.map(([, label]) => label), ["알림", "기록·연결", "계정", "개인정보·공개 범위", "표시", "프리미엄·결제", "데이터 내보내기", "고객센터·약관", "로그아웃·탈퇴"]);
+  assert.deepEqual(labels.map(([, label]) => label), ["알림", "기록·연결", "계정", "개인정보·공개 범위", "표시", "근력", "프리미엄·결제", "데이터 내보내기", "고객센터·약관", "로그아웃·탈퇴"]);
   assert.match(toc, /<a href="#notify" aria-current="true"/, "처음 열린 칸은 알림");
   // 칸은 모두 그려 두고 지금 칸만 보인다(알림).
-  for (const key of ["notify", "connect", "account", "privacy", "display", "premium", "export", "help", "leave"]) {
+  for (const key of ["notify", "connect", "account", "privacy", "display", "strength", "premium", "export", "help", "leave"]) {
     const panel = block(main, `<section class="ui-card st-panel" id="st-${key}"`);
     const opening = panel.slice(0, panel.indexOf(">"));
     if (key === "notify") assert.doesNotMatch(opening, /hidden/, "알림 칸 보임");
