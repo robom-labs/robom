@@ -1,7 +1,7 @@
 // 대회 코스 지도(MASTER_PLAN §15-23) 계산만 하는 곳: 자료 읽기, 종목 주소 이름(?course=), 기본 종목 고르기,
 // 선 위 km → 자리, 자리 → 가장 가까운 km, 반환점, 구간 목록. 화면·지도 없이 시험한다(tests/race-course.test.mjs).
 // 여기서는 "@/..." 를 쓰지 않는다(node 시험이 바로 읽게).
-import type { CourseDirection, CourseSource, RaceCourse, RaceVenue, VenueNote } from "../data/race-detail-courses";
+import type { CourseDirection, CourseSource, RaceCourse, RaceVenue, VenueBasis, VenueNote } from "../data/race-detail-courses";
 
 export type LatLng = readonly [number, number];
 type Line = readonly LatLng[];
@@ -97,6 +97,7 @@ export function parseRaceCourses(raw: unknown): Record<string, RaceCourse[]> {
 }
 
 const inKorea = (lat: number, lng: number) => lat > 33 && lat < 39 && lng > 124 && lng < 132;
+const VENUE_BASES: ReadonlySet<string> = new Set<VenueBasis>(["official-2027", "official-same", "last-year", "approx"]);
 const https = (value: unknown) => { const url = str(value); return url && /^https?:\/\//.test(url) ? url : undefined; };
 
 /**
@@ -128,6 +129,7 @@ export function parseRaceVenues(raw: unknown): Record<string, RaceVenue> {
     }
     out[key] = {
       raceId: key, ...spot, checked, events,
+      basis: (VENUE_BASES.has(str(entry.basis) ?? "") ? str(entry.basis) : "official-2027") as VenueBasis,
       ...(https(entry.url) ? { url: https(entry.url) } : {}),
       ...(str(entry.reason) ? { reason: str(entry.reason) } : {}),
     };

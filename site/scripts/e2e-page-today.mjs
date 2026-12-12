@@ -5,6 +5,7 @@
 // 4) 표시 설정 마일: 오늘 화면 거리·페이스가 mi.
 // 5) 미세먼지: 자료가 없으면(지금 기상청 파일 pm25: null) 칸이 없고, 자료가 있으면 보인다(가짜 값 없음).
 // 6) 덜컥 밀림: 날씨가 늦게 와도 폰 CLS 0.1 이하.
+// v2 1차: 그림 아래 범례·쓰는 법 글 0 · 코치 말은 눌렀을 때만 · 알약 잘림 0(1번 단계에서).
 // 모든 단계에서 위치 요청 0번. BROWSER=webkit 로 웹킷. E2E_TODAY_PORT 로 포트(기본 5000).
 import assert from "node:assert/strict";
 import { chromium, webkit } from "playwright";
@@ -21,6 +22,8 @@ const MEMBER = { signedIn: true, nickname: "새벽러너", regionLabel: "서울 
 const PIRI = /피리|롱런 90분|10K 50분 깨기|러너 엉덩이|6:20~6:50|주 연속|Lv\.24/;
 /** 웹에서 아직 안 되는 일로 가던 버튼(막다른 길)·저장 안 되는 몸 상태. */
 const DEAD = /앱에서 시작|앱에서 실내 훈련|휴대폰으로 보내기|실내 훈련 보내기|알림 받기|오늘 몸 어때요|내일로 옮기기/;
+/** 그림 아래 범례·쓰는 법 풀이 글(v2 ④-1 · 1-1 C) — 하나도 없어야 한다. */
+const EXPLAIN = /마우스를 올리면|막대를 누르면|위 막대 =|물방울이 있는 때만|새 앱에서 내 기록으로/;
 
 const server = externalBase ? null : await startStaticServer({ port });
 const browser = pinPreviewDay(await browserType.launch(process.env.PW_EXECUTABLE_PATH ? { executablePath: process.env.PW_EXECUTABLE_PATH } : {}));
@@ -86,6 +89,16 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   assert.match(await page.locator(".td-place").innerText(), /기본 동네 서울 마포구/, `${width}: 기본 동네로 바로`);
   assert.equal(await page.locator(".td-fail").count(), 0, `${width}: 동네 고르기·실패 안내 없이 점수`);
   assert.doesNotMatch(main, DEAD, `${width}: 막다른 버튼 없음`);
+  assert.doesNotMatch(main, EXPLAIN, `${width}: 그림 아래 풀이·범례 글 없음`);
+  assert.equal(await page.locator(".sky-rleg, .td-wxleg").count(), 0, `${width}: 범례 칸 없음`);
+  assert.equal(await page.locator(".td-coach[open]").count(), 0, `${width}: 코치 말은 눌렀을 때만`);
+  // 알약 잘림 0: 점수 카드 알약·1·2·3등 알약 글이 칸 밖으로 넘치거나 말줄임 되지 않음
+  const clipped = await page.evaluate(() => [...document.querySelectorAll(".td-hero .sky-chip, .td-hero .sky-grade, .td-rk3 b, .td-work-chips span, .td-place")].filter((el) => {
+    const box = el.getBoundingClientRect();
+    const card = (el.closest("section, header") ?? document.body).getBoundingClientRect();
+    return el.scrollWidth > el.clientWidth + 1 || box.right > card.right + 1 || box.left < card.left - 1;
+  }).map((el) => el.textContent));
+  assert.deepEqual(clipped, [], `${width}: 잘린 알약 없음`);
   assert.equal(await page.locator(".td-body, .td-hd .ui-btn--primary").count(), 0, `${width}: 몸 상태 칸·머리줄 앱 버튼 없음`);
   assert.doesNotMatch(main, /미세먼지 (좋음|보통|나쁨|매우 나쁨)|초미세먼지/, `${width}: 미세먼지 자료가 없으면 칸 없음(가짜 값 없음)`);
   const h1 = (await page.locator(".td-hd h1").innerText()).trim();
