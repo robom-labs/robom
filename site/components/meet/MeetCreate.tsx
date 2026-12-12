@@ -1,26 +1,24 @@
 "use client";
-// 정모 열기(24판 §15-5·§15-7): 거점(네이버 지도 공공장소 핀) · 거리 칩 · 페이스 조 · 2주 날짜 타일 · 시각 칩 · 인원 · 초보 환영.
-// 최소 3명(만든 사람 포함), 출발 2시간 전까지 3명 미만이면 자동 취소. 인원 4~30명. 모이는 시각 05:00~22:00. 러닝 온도 38°부터.
-// 로그인 회원(live): 거점은 로봄 "좋은 장소"(data/places.json, 서버 meet_places 씨앗과 같은 id)에서 고름 — 네이버 장소 검색 없음(§16-2).
-// 목록에 없으면 "장소 추가 요청"(request_meet_place, 운영자 확인 뒤 알림) — 지도에서 핀을 움직여 자리를 고름(PinPicker). 지도 표시는 네이버 지도 그대로.
-const CHIP_MAX = 8;
+// 정모 열기 두 단계(⑮ 흐름 · ⑲ 19-M1 · REVISION_v24 §62-5 가): ① 장소 = 가운데 핀 + 장소 이름 + 눈에 띄는 것(MeetPlaceStep) ② 거리 · 페이스 조 · 2주 날짜 · 시각 · 인원 · 초보 환영.
+// 최소 3명(만든 사람 포함), 출발 2시간 전까지 3명 미만이면 자동 취소. 인원 4~30명. 모이는 시각 05:00~22:00. 러닝 온도 38°부터(서버 스위치가 켜졌을 때만).
+// 로그인 회원(live): create_meetup_at(핀 + 장소 이름 + 눈에 띄는 것 · 화면이 아는 시·군·구). 서버에 그 함수가 아직 없으면(운영 적용 전)
+//   핀 300m 안 로봄 장소로 옛 create_meetup — 그것도 없으면 이유 한 줄. "눈에 띄는 것" 칸은 서버에 pin_hint 가 있을 때만 보임(가짜 동작 금지).
 import { usePreviewClock } from "@/lib/use-preview-clock";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Modal, buttonClass } from "@/components/ui";
 import {
-  DISTANCE_CHOICES, MEET_PLACE_CHOICES, MEET_RULES, PACE_CHOICES, TIME_CHOICES, clockWord, meetPreview, whenOf, type Meet,
+  DISTANCE_CHOICES, MEET_RULES, PACE_CHOICES, TIME_CHOICES, meetPreview, whenOf, type Meet,
 } from "@/data/meet-preview";
-import { PLACES } from "@/data/places";
 import { maskContacts } from "@/data/meet-mask";
 import { flagOn } from "@/data/meet-config";
-import { PLACE_KINDS, type Place } from "@/data/places";
 import { SIDO, findRegion } from "@/data/regions";
-import { createMeetup, errorText, requestMeetPlace, resolvePlace } from "@/lib/live";
+import { createMeetup, errorText, resolvePlace } from "@/lib/live";
+import { createMeetupHere, hintSupported } from "@/lib/live/meet-find";
+import { clock12 } from "@/lib/meet-find";
+import { useBasePoint } from "@/lib/here";
 import type { LiveMeetState } from "./live";
-import { SpotMap } from "./SpotMap";
-import { PinPicker, type LatLng } from "./PinPicker";
+import { MeetPlaceStep, FILL_KM, placesNear, type PlaceDraft } from "./MeetPlaceStep";
 
-const placeById = (id: string) => PLACES.find((place) => place.id === id)!;
 const WEEK = ["일", "월", "화", "수", "목", "금", "토"] as const;
 type Tile = { month: number; day: number; weekday: (typeof WEEK)[number]; label: string; dateKey?: string; diff?: number };
 
@@ -34,9 +32,13 @@ function realTiles(): Tile[] {
   });
 }
 
-/** live 가 있으면(로그인 회원) 서버 장소·진짜 날짜로 열고 create_meetup 을 부른다. 없으면 미리 보기 그대로. */
+/** 미리 보기의 첫 핀: 예시 동네(마포 망원) 가운데. */
+const PREVIEW_PIN = { lat: 37.5547, lng: 126.8956 };
+
+/** live 가 있으면(로그인 회원) 서버로 연다. 없으면 미리 보기 그대로. */
 export function MeetCreate({ open, onClose, onCreate, temp, live }: { open: boolean; onClose: () => void; onCreate: (meet: Meet) => void; temp: number; live?: LiveMeetState }) {
-  const [placeIdx, setPlaceIdx] = useState(0);
+  const [step, setStep] = useState<1 | 2>(1);
+  const [openSeq, setOpenSeq] = useState(0);
   const [km, setKm] = useState<number | "custom">(5);
   const [customKm, setCustomKm] = useState("8");
   const [paces, setPaces] = useState<string[]>(["6:30"]);
@@ -49,37 +51,34 @@ export function MeetCreate({ open, onClose, onCreate, temp, live }: { open: bool
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  const [reqOpen, setReqOpen] = useState(false);
-  const [req, setReq] = useState({ name: "", kind: "공원" as string, note: "", url: "" });
-  const [reqState, setReqState] = useState<{ busy: boolean; done: boolean; error: string }>({ busy: false, done: false, error: "" });
+  // 첫 핀 = 기준점(62-A ③ · 동 가운데 · 시·군·구 가운데) → 없으면 가입 동네 가운데 → 미리 보기 예시 동네.
+  // 지금 위치로 보는 중이면 그 점 대신 그 시·군·구 가운데(손대지 않은 핀이 내 자리를 서버로 보내지 않게 · 내 자리는 ◎ 를 눌렀을 때만).
+  const base = useBasePoint();
+  const baseAt = base ? (base.level === "here" ? findRegion(base.key) ?? null : base) : null;
+  const home = live ? findRegion(live.me.regionKey ?? "") ?? null : null;
+  const homeCenter = baseAt ?? (home ? { lat: home.lat, lng: home.lng } : live ? SIDO.find((item) => item.name === live.me.sido) ?? null : null) ?? PREVIEW_PIN;
+  const [draft, setDraft] = useState<PlaceDraft>(() => ({ pin: { lat: homeCenter.lat, lng: homeCenter.lng }, name: "", hint: "", regionKey: null, dong: null, place: null }));
+  // 눈에 띄는 것: 미리 보기는 보임 · 회원은 서버에 칸이 있을 때만.
+  const [hintOn, setHintOn] = useState(!live);
+  useEffect(() => {
+    if (!open || !live) return;
+    let alive = true;
+    void hintSupported(live.db).then((ok) => { if (alive) setHintOn(ok); });
+    return () => { alive = false; };
+  }, [open, live]);
+  // 열 때마다 새로: 첫 핀은 그때의 기준점(회원 자료가 늦게 와도 내 동네에서 시작).
+  useEffect(() => {
+    if (!open) { setStep(1); setError(""); return; }
+    setDraft({ pin: { lat: homeCenter.lat, lng: homeCenter.lng }, name: "", hint: "", regionKey: null, dong: null, place: null });
+    setOpenSeq((n) => n + 1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
-  // 회원: 내 시·도의 로봄 장소(내 구·시 먼저, 이름순). 미리 보기: 예시 마포구 7곳.
-  const choices: { placeId: string; spot: string; place: Place }[] = live
-    ? PLACES.filter((item) => item.sido === live.me.sido)
-        .sort((a, b) => Number(b.city === live.me.city) - Number(a.city === live.me.city) || a.name.localeCompare(b.name, "ko"))
-        .map((item) => ({ placeId: item.id, spot: `${item.city} · ${item.kind}`, place: item }))
-    : MEET_PLACE_CHOICES.map((item) => ({ placeId: item.placeId, spot: item.spot, place: placeById(item.placeId) }));
-  const home = live ? findRegion(live.me.regionKey) ?? null : null;
-  const homeCenter = home ? { lat: home.lat, lng: home.lng } : live ? SIDO.find((item) => item.name === live.me.sido) ?? null : null;
-  // 핀: 처음엔 내 동네 가운데, 지도를 움직여 맞춘 자리를 보낸다(보드 PcMeet 4).
-  const [pin, setPin] = useState<LatLng | null>(null);
-  const reqPin = pin ?? (homeCenter ? { lat: homeCenter.lat, lng: homeCenter.lng } : null);
-  const sendRequest = async () => {
-    if (!live || !reqPin) return;
-    setReqState({ busy: true, done: false, error: "" });
-    const result = await requestMeetPlace(live.db, { name: req.name, kind: req.kind, lat: reqPin.lat, lon: reqPin.lng, regionCode: home?.key ?? null, note: req.note, sourceUrl: req.url || null });
-    if (!result.ok) { setReqState({ busy: false, done: false, error: result.error.text }); return; }
-    setReqState({ busy: false, done: true, error: "" });
-    setReq({ name: "", kind: "공원", note: "", url: "" });
-    setPin(null);
-    setReqOpen(false);
-  };
   const [liveTiles] = useState(() => (live ? realTiles() : null));
   // 미리 보기 날짜 타일은 미리 보기 시계의 오늘부터 14일(meetPreview).
   const previewTiles = meetPreview(usePreviewClock()).DATE_TILES;
   const tiles: Tile[] = liveTiles ?? previewTiles;
-  const choice = choices[Math.min(placeIdx, Math.max(0, choices.length - 1))];
-  const place = choice?.place;
+  const placeName = draft.name.trim().replace(/\s+/g, " ");
   const tile = tiles[dateIdx];
   const pickedTime = customTime || time;
   const timeOk = pickedTime >= MEET_RULES.openFrom && pickedTime <= MEET_RULES.openTo;
@@ -87,84 +86,63 @@ export function MeetCreate({ open, onClose, onCreate, temp, live }: { open: bool
   const distanceOk = Number.isFinite(distance) && distance >= 1 && distance <= 42;
   // 러닝 온도 조건은 서버 스위치 meet.create_min_temp 가 켜졌을 때만(처음엔 꺼짐).
   const tempOk = !(live ? live.eligibility?.meetMinTempOn : flagOn("meet.create_min_temp")) || temp >= MEET_RULES.tempToOpen;
-  const ready = Boolean(place) && tempOk && timeOk && distanceOk && paces.length > 0 && !busy;
+  const ready = placeName.length >= 2 && tempOk && timeOk && distanceOk && paces.length > 0 && !busy;
   const preview = whenOf({ month: tile.month, day: tile.day, weekday: tile.weekday, time: pickedTime, diff: tile.diff });
+  const hint = hintOn ? draft.hint.trim().replace(/\s+/g, " ") : "";
+  const region = draft.regionKey ? findRegion(draft.regionKey) ?? null : null;
 
   const submit = async () => {
-    if (!ready || !place) return;
-    const name = maskContacts(title.trim()).parts.map((part) => (part.t === "text" ? part.v : part.label)).join("") || `${tile.label === "오늘" || tile.label === "내일" ? tile.label : `${tile.weekday}요일`} ${place.name} ${distance}K`;
+    if (!ready) return;
+    const name = maskContacts(title.trim()).parts.map((part) => (part.t === "text" ? part.v : part.label)).join("") || `${tile.label === "오늘" || tile.label === "내일" ? tile.label : `${tile.weekday}요일`} ${placeName} ${distance}K`;
+    const startsAt = `${tile.dateKey}T${pickedTime}:00+09:00`;
     if (live) {
-      // 가림은 서버가 다시 한다(정모 글 연락처 가림). 페이스 조가 여럿이면 첫 조를 대표로, 나머지는 소개 한 줄.
       setBusy(true);
       setError("");
-      const found = await resolvePlace(live.db, place.id);
-      if (!found.ok || !found.data) { setBusy(false); setError(found.ok ? errorText("PLACE_NOT_READY") : found.error.text); return; }
-      const result = await createMeetup(live.db, {
-        placeId: found.data.id, startsAt: `${tile.dateKey}T${pickedTime}:00+09:00`, capacity: cap, title: name.slice(0, 40),
-        description: paces.length > 1 ? `페이스 조 ${paces.join(" · ")}` : "", distanceM: Math.round(distance * 1000), paceLabel: paces[0] ?? null, beginnerWelcome: beginner,
-      });
+      // 1) 핀 + 장소 이름 + 눈에 띄는 것(create_meetup_at · 좌표는 정모 장소 · 소수 넷째 자리는 서버가 줄임)
+      const at = await createMeetupHere(live.db, {
+        pin: { lat: draft.pin.lat, lon: draft.pin.lng, label: placeName }, regionCode: draft.regionKey, startsAt, title: name.slice(0, 40), capacity: cap,
+        description: paces.length > 1 ? `페이스 조 ${paces.join(" · ")}` : "", distanceM: Math.round(distance * 1000), paceGroups: paces, beginnerWelcome: beginner,
+      }, hint || null);
+      let meetupId: string | null = at.ok ? at.data.meetupId : null;
+      if (!at.ok && !at.missing) { setBusy(false); setError(at.error.text); return; }
+      // 2) 서버에 create_meetup_at 이 아직 없으면: 핀 300m 안 로봄 장소로 옛 길
+      if (!at.ok) {
+        const place = draft.place ?? placesNear(draft.pin, FILL_KM)[0]?.place ?? null;
+        if (!place) { setBusy(false); setError("로봄 장소 300m 안에서만"); return; }
+        const found = await resolvePlace(live.db, place.id);
+        if (!found.ok || !found.data) { setBusy(false); setError(found.ok ? errorText("PLACE_NOT_READY") : found.error.text); return; }
+        const result = await createMeetup(live.db, {
+          placeId: found.data.id, startsAt, capacity: cap, title: name.slice(0, 40),
+          description: paces.length > 1 ? `페이스 조 ${paces.join(" · ")}` : "", distanceM: Math.round(distance * 1000), paceLabel: paces[0] ?? null, beginnerWelcome: beginner,
+        });
+        if (!result.ok) { setBusy(false); setError(result.error.text); return; }
+        meetupId = result.data.meetupId;
+      }
       setBusy(false);
-      if (!result.ok) { setError(result.error.text); return; }
       await live.refresh();
-      onCreate({ id: result.data.meetupId, title: name, month: tile.month, day: tile.day, weekday: tile.weekday, time: pickedTime, placeId: place.id, spot: choice.spot, sido: place.sido, city: place.city, km: distance, paces, host: live.me.nickname, going: 1, cap, room: "", tags: [], recruiting: true });
+      onCreate(madeMeet(meetupId!, name, live.me.nickname));
       return;
     }
-    onCreate({
-      id: `my-${tile.month}-${tile.day}-${pickedTime}-${place.id}`, title: name, month: tile.month, day: tile.day, weekday: tile.weekday, time: pickedTime, placeId: place.id, spot: choice.spot,
-      sido: "서울", city: "마포구", km: distance, paces, host: "피리", going: 1, cap, room: "", tags: [...(beginner ? (["초보 환영"] as const) : []), ...(tile.weekday === "토" || tile.weekday === "일" ? (["주말"] as const) : []), ...(pickedTime >= "18:00" && tile.weekday !== "토" && tile.weekday !== "일" ? (["평일 저녁"] as const) : [])],
-      away: "내가 연 정모", recruiting: true,
-    });
+    onCreate(madeMeet(`my-${tile.month}-${tile.day}-${pickedTime}-${draft.pin.lat}-${draft.pin.lng}`, name, "피리"));
   };
+  /** 방금 연 정모(목록 맨 앞 · 상세). 장소 = 핀 자리 · 핀 이름. */
+  const madeMeet = (id: string, name: string, host: string): Meet & { hint: string | null; livePlace: unknown } => ({
+    id, title: name, month: tile.month, day: tile.day, weekday: tile.weekday, time: pickedTime, placeId: draft.place?.id ?? `pin-${id}`, spot: hint,
+    sido: region?.sido ?? "서울", city: region?.city ?? "마포구", km: distance, paces, host, going: 1, cap, room: "",
+    tags: [...(beginner ? (["초보 환영"] as const) : []), ...(tile.weekday === "토" || tile.weekday === "일" ? (["주말"] as const) : []), ...(pickedTime >= "18:00" && tile.weekday !== "토" && tile.weekday !== "일" ? (["평일 저녁"] as const) : [])],
+    away: "내가 연 정모", recruiting: true, diff: tile.diff, hint: hint || null,
+    livePlace: { id: draft.place?.id ?? `pin-${id}`, name: placeName, kind: draft.place?.kind ?? "공원", sido: region?.sido ?? "서울", city: region?.city ?? "마포구", lat: draft.pin.lat, lng: draft.pin.lng, course: null },
+  });
 
   return (
     <Modal open={open} onClose={onClose} title="정모 열기" wide labelledBy="mt-create-title">
-      <form className="mt-create" onSubmit={(event) => { event.preventDefault(); void submit(); }}>
+      <div className="mc-steps" role="tablist" aria-label="정모 열기 단계">
+        <button type="button" role="tab" aria-selected={step === 1} onClick={() => setStep(1)}><b className="num">1</b>장소</button>
+        <button type="button" role="tab" aria-selected={step === 2} disabled={placeName.length < 2} onClick={() => setStep(2)}><b className="num">2</b>시간 · 페이스</button>
+      </div>
+      {step === 1 && <MeetPlaceStep key={openSeq} draft={draft} setDraft={setDraft} hintOn={hintOn} onNext={() => setStep(2)} />}
+      {step === 2 && <form className="mt-create" onSubmit={(event) => { event.preventDefault(); void submit(); }}>
         {!tempOk && <p className="mt-create-block">러닝 온도 {MEET_RULES.tempToOpen}°부터 · 지금 {temp.toFixed(1)}°</p>}
-        {live && choices.length === 0 && <p className="mt-create-block">내 시·도 정모 장소 준비 중 · 추가 요청</p>}
-
-        <fieldset className="mt-fs">
-          <legend>거점 <small>공공장소만</small></legend>
-          <div className="mt-create-place">
-            <div className="mt-chiprow" role="radiogroup" aria-label="거점">
-              {(live ? choices.slice(0, CHIP_MAX) : choices).map((item, index) => (
-                <button key={item.placeId} type="button" role="radio" aria-checked={index === placeIdx} className="mt-fchip" onClick={() => setPlaceIdx(index)}>{item.place.name}</button>
-              ))}
-              {live && choices.length > CHIP_MAX && (
-                <label className="mt-inline">다른 장소
-                  <select className="ui-input mt-place-more" value={placeIdx >= CHIP_MAX ? choice?.placeId : ""} onChange={(event) => { const index = choices.findIndex((item) => item.placeId === event.target.value); if (index >= 0) setPlaceIdx(index); }} aria-label="다른 장소 고르기">
-                    <option value="">{live.me.sido} {choices.length - CHIP_MAX}곳 더</option>
-                    {choices.slice(CHIP_MAX).map((item) => <option key={item.placeId} value={item.placeId}>{item.place.city} · {item.place.name}</option>)}
-                  </select>
-                </label>
-              )}
-            </div>
-            {place && <SpotMap place={place} spot={choice.spot} height={150} />}
-          </div>
-          {live && (
-            <div className="mt-req">
-              {reqState.done ? <p className="mt-req-done" role="status">요청 보냄 · 확인 뒤 알림</p> : null}
-              {!reqOpen ? (
-                <button type="button" className={buttonClass({ size: "sm", variant: "quiet" })} aria-expanded={false} onClick={() => { setReqOpen(true); setReqState((prev) => ({ ...prev, done: false })); }}>장소 추가 요청</button>
-              ) : (
-                <div className="mt-req-form" role="group" aria-labelledby="mt-req-h">
-                  <p className="mt-legend" id="mt-req-h">장소 추가 요청</p>
-                  {reqPin && <PinPicker value={reqPin} onChange={setPin} label="요청할 장소 핀" />}
-                  <label className="ui-field"><span className="ui-label">장소 이름 <small>2~60자</small></span><input className="ui-input" value={req.name} maxLength={60} onChange={(event) => setReq({ ...req, name: event.target.value })} placeholder="예: 성미산 둘레길" /></label>
-                  <div className="mt-chiprow" role="radiogroup" aria-label="장소 종류">
-                    {PLACE_KINDS.map((kind) => <button key={kind} type="button" role="radio" aria-checked={req.kind === kind} className="mt-fchip" onClick={() => setReq({ ...req, kind })}>{kind}</button>)}
-                  </div>
-                  <label className="ui-field"><span className="ui-label">어디쯤 <small>선택 · 300자 · 연락처·주소 없이</small></span><input className="ui-input" value={req.note} maxLength={300} onChange={(event) => setReq({ ...req, note: event.target.value })} placeholder="예: 정문 앞 광장" /></label>
-                  <label className="ui-field"><span className="ui-label">지도 링크 <small>선택 · https</small></span><input className="ui-input" type="url" inputMode="url" value={req.url} maxLength={500} onChange={(event) => setReq({ ...req, url: event.target.value })} placeholder="https://map.naver.com/…" /></label>
-                  {reqState.error && <p className="mt-create-block" role="alert">{reqState.error}</p>}
-                  <span className="row">
-                    <button type="button" className={buttonClass({ size: "sm" })} onClick={() => { setReqOpen(false); setReqState({ busy: false, done: false, error: "" }); }}>닫기</button>
-                    <button type="button" className={buttonClass({ size: "sm", variant: "dark" })} disabled={reqState.busy || req.name.trim().length < 2} onClick={() => void sendRequest()}>{reqState.busy ? "보내는 중" : "요청 보내기"}</button>
-                  </span>
-                </div>
-              )}
-            </div>
-          )}
-        </fieldset>
 
         <fieldset className="mt-fs">
           <legend>거리</legend>
@@ -222,20 +200,20 @@ export function MeetCreate({ open, onClose, onCreate, temp, live }: { open: bool
 
         <label className="mt-fs mt-fs--name">
           <span className="mt-legend">이름 <small>선택 · 연락처 자동 가림</small></span>
-          <input className="ui-input" value={title} maxLength={24} onChange={(event) => setTitle(event.target.value)} placeholder={`${tile.label === "오늘" || tile.label === "내일" ? tile.label : `${tile.weekday}요일`} ${place?.name ?? ""} ${distanceOk ? distance : ""}K`} />
+          <input className="ui-input" value={title} maxLength={24} onChange={(event) => setTitle(event.target.value)} placeholder={`${tile.label === "오늘" || tile.label === "내일" ? tile.label : `${tile.weekday}요일`} ${placeName} ${distanceOk ? distance : ""}K`} />
         </label>
 
         <div className="mt-create-sum">
           <p><b>{preview.big}</b><small>{preview.small}</small></p>
-          <p>{place ? `${place.name} · ${choice.spot}` : "장소 선택"} · {distanceOk ? `${distance}km` : "거리 확인"} · {paces.join(" · ") || "페이스 조 선택"}</p>
+          <p>{placeName}{hint ? ` · ${hint}` : ""} · {distanceOk ? `${distance}km` : "거리 확인"} · {paces.join(" · ") || "페이스 조 선택"}</p>
           <p className="mt-create-rule">최소 {MEET_RULES.minPeople}명 · 출발 {MEET_RULES.cancelBeforeHours}시간 전 {MEET_RULES.minPeople}명 미만이면 자동 취소</p>
           {error && <p className="mt-create-block" role="alert">{error}</p>}
         </div>
         <div className="mt-create-acts">
           <button type="button" className={buttonClass({ size: "lg" })} onClick={onClose}>취소</button>
-          <button type="submit" className="ui-btn ui-btn--primary ui-btn--lg" disabled={!ready}>{busy ? "여는 중" : `열기 · ${clockWord(pickedTime)}`}</button>
+          <button type="submit" className="ui-btn ui-btn--primary ui-btn--lg" disabled={!ready}>{busy ? "여는 중" : `열기 · ${clock12(pickedTime)}`}</button>
         </div>
-      </form>
+      </form>}
     </Modal>
   );
 }

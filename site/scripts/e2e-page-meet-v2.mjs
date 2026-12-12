@@ -1,6 +1,7 @@
 // 대개편 v2 8 모임·톡방 1차를 브라우저에서 본다(폰 390 · 아이패드 820 · PC 1440, 가로 넘침 0 · 접근성(axe) 0 · 콘솔 오류 0).
 // 1) 손님(로그인 창구가 붙은 빌드처럼 가짜 로그인 · 로그인 안 함): 정모 열기 · 참석 · 방 만들기를 누르면 그 자리에서 공용 로그인 시트(지금 쪽으로 돌아옴).
-//    미리 보기 정모는 "예시" 꼬리표, 저장 안 되는 "생기면 알림" · 피드 "글쓰기" 없음, 0개 시·도 칩은 접힘.
+//    ⑲ 62-15 ⑩: 손님 정모 화면은 동네별 이번 주 개수만(제목 · 시각 · 핀 0) + [가입하고 보기]. 저장 안 되는 "생기면 알림" · 피드 "글쓰기" 없음.
+// 1-b) 회원 정모 찾기(⑲ 19-M1): list_meetups_in 에 시·군·구 이름만(좌표 0) · 서버 정모 카드 · 눈에 띄는 것 · 정모 열기 = create_meetup_at(핀 · 이름 · 눈에 띄는 것).
 // 2) 회원(가짜 서버 창구): 톡방 목록 = list_room_groups 한 번으로 마지막 말 + 안 읽은 수 · 방 = 처음 50개 + [이전 말 더 보기] 50개씩 ·
 //    사진·코스·투표 단추와 알림 스위치(새 앱 알림) 없음 · 머리 설명 줄 없음.
 // 3) 서버 스위치 meet.room_min_members 켜짐(min 1): 크루방 만들기 글에 "3명" 없음 · 혼자인 방에서 말하기. 꺼짐이면 옛 3명 글(위 2).
@@ -63,6 +64,10 @@ function installFakeLiveDb({ me, roomMin }) {
   const rpcs = {
     get_meet_eligibility: () => ok({ meet_age_ok: true, birth_year_set: true, needs_birthday_check: false, sanctioned: false, sanction_until: null, meetup_join_banned_until: null, temp: 36.8, level: 1, runs: 0, account_days: 20, is_premium: false, crew_conditions_on: false, meet_min_temp_on: false, limits: { crew_rooms_owned: { used: 0, limit: 1 }, chat_rooms: { used: 1, limit: 3 } }, can_create_room: true, room_blockers: [], can_open_meetup: true, meetup_blockers: [] }),
     get_my_temp_history: () => ok([]),
+    // ⑲ #228 창구(손님 개수 · 여러 동네 정모 · 핀 정모 열기)
+    meetup_counts_in: () => ok([{ region_code: "서울 마포구", meetups: 5, few: false }, { region_code: "서울 서대문구", meetups: null, few: true }]),
+    list_meetups_in: () => ok([{ id: "f-1", host_id: "00000000-0000-4000-8000-0000000000b1", room_id: null, meet_place_id: null, region_code: "서울 마포구", title: "망원 핀 정모 6K", description: "", starts_at: iso(2 * 24 * H), distance_m: null, pace_label: null, beginner_welcome: true, capacity: null, going_count: null, status: "recruiting", masked: false, attendance_checked_at: null, pin_lat: 37.5553, pin_lon: 126.8951, pin_label: "망원나들목 앞", pin_hint: "파란 벤치", pace_groups: ["6:00", "6:30"], distance_m2: 6000, capacity2: 12, min_members2: 3, going_count2: 4, place_name: null, place_category: null, place_lat: null, place_lon: null, my_status: null }]),
+    create_meetup_at: (args) => ok({ meetup_id: "f-new", status: "recruiting", region_code: args.p.region_code ?? "서울 마포구" }),
     get_running_temps: (args) => ok(args.p_users.map((user_id) => ({ user_id, temp: user_id === me ? 36.8 : 38.4 }))),
     get_room_events: () => ok([]),
     touch_room: (args) => { for (const row of tables.chat_members) if (row.room_id === args.p_room_id && row.user_id === me) row.last_read_at = new Date().toISOString(); return ok(null); },
@@ -142,20 +147,28 @@ try {
   for (const [width, height] of [[1440, 1000], [820, 1180], [390, 844]]) {
     // ── 1) 손님 ──
     await withPage(width, height, { signedIn: false }, async (page) => {
-      await open(page, "/meet/", ".mt-l1 .mt-card");
+      await open(page, "/meet/", ".mf--guest");
       await page.waitForFunction(() => document.documentElement.dataset.shellKeys === "ready");
-      assert.ok(await page.locator(".mt-l1 .mt-card .mt-chip--sample").count() >= 1, `${width}: 손님 정모 카드는 예시`);
+      // 62-15 ⑩: 동네별 이번 주 개수만 — 정모 제목 · 시각 · 정모 핀 0, 1~2개는 "있어요"
+      const counts = page.locator(".mf-counts");
+      await counts.waitFor();
+      assert.match(await counts.innerText(), /마포구 이번 주 정모\s*5개/, `${width}: 손님 개수`);
+      assert.match(await counts.innerText(), /서대문구 이번 주 정모\s*있어요/, `${width}: 1~2개는 있어요`);
+      const main = await page.locator("main").innerText();
+      assert.doesNotMatch(main, /(오전|오후|낮|밤)\s*\d{1,2}:\d{2}|일요일 새벽|토요일 한강|망원 핀 정모/, `${width}: 손님 화면에 정모 제목 · 시각 0`);
+      assert.equal(await page.locator(".mf-card, .mm-pin--meet, .mm-pin--group, .mf-chips").count(), 0, `${width}: 정모 카드 · 핀 · 거르기 0`);
+      assert.equal(await page.locator(".mt-rooms, .mt-me").count(), 0, `${width}: 손님은 내 톡방 · 내 온도 칸 없음`);
+      await page.locator('.mf--guest button:has-text("가입하고 보기")').click();
+      await expectSheet(page, "정모를 보려면", "/meet/", `${width} 가입하고 보기`);
       await page.locator('.ui-head-actions button:has-text("정모 열기")').click();
       await expectSheet(page, "정모를 열려면", "/meet/", `${width} 정모 열기`);
-      assert.equal(await page.locator('dialog[open]:has-text("거점")').count(), 0, `${width}: 정모 열기 창은 안 열림`);
-      await page.locator(".mt-l1 .mt-card .mt-att").first().click();
-      await expectSheet(page, "정모에 참석하려면", "/meet/", `${width} 참석`);
+      assert.equal(await page.locator("dialog.ui-modal[open]").count(), 0, `${width}: 정모 열기 창은 안 열림`);
       assert.equal(await page.getByRole("button", { name: "생기면 알림" }).count(), 0, `${width}: 생기면 알림 없음`);
-      assert.equal(await zeroChips(page, ".mt-l3"), 0, `${width}: 전국 0개 칩 접힘`);
+      assert.ok(!(await page.evaluate(() => JSON.stringify(window.__liveCalls))).match(/\b\d{2,3}\.\d{3,}\b/), `${width}: 손님 서버 부름에 좌표 0`);
       await page.locator('.mt-tabs button:has-text("피드")').click();
       assert.equal(await page.getByRole("button", { name: /글쓰기/ }).count(), 0, `${width}: 피드 글쓰기(새 앱 알림) 없음`);
       assert.equal(await noOverflow(page), true, `${width}: 손님 모임 가로 넘침`);
-
+      if (width === 1440 || width === 390) await axe(page, `손님 모임 ${width}`);
       await open(page, "/meet/chat/", ".mc-roombtn");
       await page.waitForFunction(() => document.documentElement.dataset.shellKeys === "ready");
       await page.locator('.ui-head-actions button:has-text("방 만들기")').click();
@@ -168,6 +181,43 @@ try {
       if (width === 1440 || width === 390) await axe(page, `손님 톡방 ${width}`);
     });
 
+    // ── 1-b) 회원 정모 찾기: 시·군·구 이름만 서버로(좌표 0) · 핀 정모 카드 · 정모 열기 = create_meetup_at ──
+    await withPage(width, height, { signedIn: true }, async (page) => {
+      await open(page, "/meet/", ".mb-live .mf-list");
+      const card = page.locator(".mf-list .mf-card", { hasText: "망원 핀 정모 6K" });
+      await card.waitFor();
+      assert.match(await card.innerText(), /망원나들목 앞[\s\S]*파란 벤치/, `${width}: 핀 이름 · 눈에 띄는 것`);
+      assert.match(await card.innerText(), /4\s*\/12명/, `${width}: 인원`);
+      assert.match(await card.innerText(), /6'00"~6'30"/, `${width}: 페이스 띠`);
+      assert.doesNotMatch(await page.locator(".mf-list").innerText(), /\b(1[3-9]|2[0-3]):[0-5]\d\b/, `${width}: 24시 표기 0`);
+      const lists = await page.evaluate(() => window.__liveCalls.filter((call) => call.rpc === "list_meetups_in").map((call) => call.args));
+      assert.ok(lists.length >= 1, `${width}: list_meetups_in 부름`);
+      assert.ok(lists.every((args) => Array.isArray(args.p_region_codes) && args.p_region_codes.length >= 1 && args.p_region_codes.length <= 30), `${width}: 동네 1~30곳`);
+      await card.locator(".mf-main").click();
+      const detail = page.locator("dialog.mt-sheet[open]");
+      await detail.waitFor();
+      assert.match(await detail.locator(".mt-maplink--way").getAttribute("href"), /^https:\/\/map\.naver\.com\/p\/directions\/-\/14125\d{3}\.\d,45\d{5}\.\d,/, `${width}: 길찾기 = 핀 자리`);
+      await detail.locator('button[aria-label="닫기"]').click();
+      // 정모 열기: 핀 + 장소 이름 + 눈에 띄는 것 → create_meetup_at 하나
+      await page.locator('.ui-head-actions button:has-text("정모 열기")').click();
+      const create = page.locator("dialog.ui-modal[open]");
+      await create.locator(".mc1 .pp-map").waitFor();
+      await create.getByLabel("장소 이름", { exact: true }).fill("망원나들목 앞");
+      await create.getByLabel("눈에 띄는 것", { exact: true }).fill("파란 벤치");
+      await create.locator(".mc1-next").click();
+      await create.locator(".ui-btn--primary").click();
+      await page.waitForFunction(() => window.__liveCalls.some((call) => call.rpc === "create_meetup_at"));
+      const made = await page.evaluate(() => window.__liveCalls.find((call) => call.rpc === "create_meetup_at").args.p);
+      assert.equal(made.pin.label, "망원나들목 앞");
+      assert.equal(made.pin.hint, "파란 벤치");
+      assert.ok(Number.isFinite(made.pin.lat) && Number.isFinite(made.pin.lon), `${width}: 핀 좌표(정모 장소)`);
+      assert.equal(await page.evaluate(() => window.__liveCalls.filter((call) => call.rpc === "create_meetup").length), 0, `${width}: 옛 create_meetup 안 부름`);
+      // 정모 열기 말고는 서버로 간 좌표 0(정모 장소 핀 빼고): 동네 이름만
+      const others = await page.evaluate(() => JSON.stringify(window.__liveCalls.filter((call) => call.rpc !== "create_meetup_at")));
+      assert.doesNotMatch(others, /\b\d{2,3}\.\d{3,}\b/, `${width}: 내 좌표 · 지도 범위 0`);
+      assert.equal(await noOverflow(page), true, `${width}: 회원 정모 가로 넘침`);
+      if (width === 1440 || width === 390) await axe(page, `회원 정모 찾기 ${width}`);
+    });
     // ── 2) 회원 · 스위치 꺼짐(옛 3명) ──
     await withPage(width, height, { signedIn: true }, async (page) => {
       await open(page, "/meet/chat/", ".mc-roombtn");
@@ -221,7 +271,7 @@ try {
       assert.ok(await rpcCalls(page, "send_chat") >= 1, `${width}: send_chat 부름`);
     });
   }
-  console.log("e2e-page-meet-v2: 손님 문 · 0개 칩 · 버튼 숨김 · 마지막 말 + 안 읽은 수 · 이전 말 · 1명부터 글 — 390/820/1440 통과");
+  console.log("e2e-page-meet-v2: 손님 개수만 · 회원 정모 찾기(좌표 0) · 손님 문 · 0개 칩 · 버튼 숨김 · 마지막 말 + 안 읽은 수 · 이전 말 · 1명부터 글 — 390/820/1440 통과");
 } finally {
   await browser.close();
   server?.close?.();
