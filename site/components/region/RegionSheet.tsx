@@ -49,7 +49,7 @@ function SheetBody({ onClose }: { onClose: () => void }) {
   };
   return (
     <>
-      <RegionPicker onPick={pick} />
+      <RegionPicker onPick={pick} value={where.home ? { key: where.home.region.key, dong: where.home.dong } : null} />
       <div className="rg-foot">
         <button type="button" className="rg-nation" onClick={() => { setView("nation"); onClose(); }}><IconMap size={16} />전국으로 보기</button>
         <LocInfo />

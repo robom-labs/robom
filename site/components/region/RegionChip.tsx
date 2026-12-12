@@ -88,7 +88,7 @@ export function RegionNotice() {
   if (autoOn && !hasLocTerms() && !where.here && locState.status === "idle" && where.view !== "nation" && !asked) {
     body = (
       <div className="rg-note" data-kind="terms" role="status">
-        <button type="button" className="rg-note-yes" onClick={() => { acceptLocTerms(); markAsked(); void findMyRegion(); }}><IconLocate size={18} />내 위치 쓰기</button>
+        <button type="button" className="rg-note-yes" onClick={() => { acceptLocTerms(); void findMyRegion(); }}><IconLocate size={18} />내 위치 쓰기</button>
         <TermsLink />
         <button type="button" className="rg-note-x" aria-label="닫기" onClick={markAsked}><IconClose size={16} /></button>
       </div>

@@ -20,7 +20,7 @@ export const HOME_DEFAULT = "서울 마포구";
 export function HeroScore() {
   const chosen = useRegion();
   const where = useWhere();
-  const here = where.fromHere && Boolean(where.home);
+  const here = where.fromHere;
   const nation = isNation(chosen);
   const region: Region = nation ? findRegion(HOME_DEFAULT) ?? chosen : chosen;
   const weather = useWeather(region);
@@ -33,10 +33,11 @@ export function HeroScore() {
 
   return (
     <section className="ld-score sky" data-sky={view ? kind : "wait"} data-state={weather.status} data-default={nation || undefined} aria-labelledby="ld-score-title">
+      {/* 화면 읽기용 제목은 카드 맨 앞(왼쪽 위 빈 하늘): 동네 칩 글자와 같은 자리에 겹치지 않게 */}
+      <h2 id="ld-score-title" className="sr-only">내 동네 오늘 러닝 점수</h2>
       <SkyScene kind={kind} seed={seedOf(region.key)} tower={region.sido === "서울"} wide={false} />
       <div className="ld-sc-in">
         <div className="ld-sc-head">
-          <h2 id="ld-score-title" className="sr-only">내 동네 오늘 러닝 점수</h2>
           <RegionChip className="ld-region" />
         </div>
 

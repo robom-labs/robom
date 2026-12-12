@@ -82,8 +82,11 @@ try {
     await page.waitForSelector("#wc-nick");
     const next = page.locator(".wc-actions .wc-next");
     // 동네·출생연도를 먼저 채워 "다음"이 닉네임 하나로만 잠기게
-    await page.locator(".wc-sido .wc-chip", { hasText: "부산" }).click();
-    await page.locator(".wc-sgg .wc-chip", { hasText: "해운대구" }).click();
+    // 동네 고르기 3판(⑲ 62-3): 찾기 칸 → 줄. 동 목록이 있으면 "해운대구 전체".
+    await page.locator(".wc-region .rg-search input").fill("해운대");
+    await page.locator(".wc-region .rg-row", { hasText: "해운대구" }).first().click();
+    await page.waitForFunction(() => /해운대구/.test(document.querySelector(".wc-region-now")?.textContent ?? "") || document.querySelector('.wc-region .rg-row[data-kind="all"]'));
+    if (await page.locator('.wc-region .rg-row[data-kind="all"]').count()) await page.locator('.wc-region .rg-row[data-kind="all"]').click();
     await page.selectOption("#wc-year", "1994");
     assert.equal(await page.locator(".nk-msg").getAttribute("aria-live"), "polite", `${tag}: 결과 한 줄은 aria-live`);
     assert.equal(await page.locator(".nk-msg").getAttribute("role"), "status");
