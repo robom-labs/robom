@@ -594,7 +594,8 @@ try {
     assert.equal(await page.locator(".td-hero .sky-gauge").count(), 0, "오늘: 점수 없이 게이지 숨김");
     assert.equal(await page.locator(".td-nowrain").count(), 0, "오늘: 지금 비 줄 대신 점수 카드 안내");
     await open(page, "/races/");
-    await page.waitForFunction(() => document.querySelector(".sh-wx .wx-place")?.textContent === "서울 마포구");
+    // ⑲ 62-1: 머리줄 알약 = 구 이름(REVISION §62 "동네 칩 '구로구'"). 날씨를 못 받아도 같은 이름.
+    await page.waitForFunction(() => document.querySelector(".sh-wx .wx-place")?.textContent === "마포구");
     assert.doesNotMatch(await page.locator(".sh-wx").innerText(), /못 불러왔어요/, "윗줄 칩은 실패 문장을 되풀이하지 않음");
     assert.deepEqual(pageErrors, [], "날씨 실패 때 화면 오류 없음");
     await context.close();
