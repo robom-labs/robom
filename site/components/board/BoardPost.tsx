@@ -19,11 +19,15 @@ import type { LiveError } from "@/lib/live/errors";
 import { ActionSheet, Avatar, BestBadge, BoardGate, BodyText, Byline, CatChip, IcReply, IcSend, IcUp } from "./parts";
 import { RulesSheet } from "./RulesSheet";
 import { CardSwipe } from "./RunCardView";
-import { useBoardMe, useBoardSwitch, type BoardMe } from "./use-board";
+import { useBoardMe, useBoardSwitch, useCertRouteOn, type BoardMe } from "./use-board";
 
 export function BoardPost() {
   return <BoardGate skeleton={10}><PostOn /></BoardGate>;
 }
+
+/** 보내는 중인 댓글의 화면 id(이벤트 처리 안에서만 늘림 · 렌더 중 시계 안 읽음). */
+let pendingSeq = 0;
+const nextPendingId = () => `p${(pendingSeq += 1)}`;
 
 type Target = { kind: "post" } | { kind: "comment"; comment: BoardComment };
 type Pending = { id: string; body: string; parentId: string | null };
@@ -31,6 +35,7 @@ type Pending = { id: string; body: string; parentId: string | null };
 function PostOn() {
   const { db } = useBoardSwitch();
   const me = useBoardMe();
+  const routeOn = useCertRouteOn(db);
   const id = useQueryParam("id");
   const [post, setPost] = useState<Post | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -52,8 +57,7 @@ function PostOn() {
   }, []);
 
   useEffect(() => {
-    if (!db) return;
-    if (!id) { setError("글 없음"); return; }
+    if (!db || !id) return; // 주소에 글 id 가 없으면 아래에서 "글 없음"(렌더 중 계산)
     let alive = true;
     void getBoardPost(db, id).then((result) => {
       if (!alive) return;
@@ -139,7 +143,8 @@ function PostOn() {
   };
   const openActions = (next: Target) => { if (guestStop("신고 · 차단하려면")) return; setTarget(next); };
 
-  if (error) return <div data-copy="empty"><EmptyState title={error} action={<Button href="/board/">게시판으로</Button>} /></div>;
+  const shownError = id ? error : "글 없음";
+  if (shownError) return <div data-copy="empty"><EmptyState title={shownError} action={<Button href="/board/">게시판으로</Button>} /></div>;
   if (!post) return <Skeleton lines={10} label="글 불러오는 중" className="bd-skel" />;
 
   const targetMine = target ? (target.kind === "post" ? post.mine : target.comment.mine) : false;
@@ -160,7 +165,7 @@ function PostOn() {
         <h1 id="bd-post-title">{post.title}</h1>
         <span className="bd-author"><Avatar name={post.authorNickname} color={post.authorColor} size={36} /><Byline name={post.authorNickname} level={post.authorLevel} at={post.createdAt} edited={Boolean(post.editedAt)} now={now} /></span>
       </header>
-      {post.card && <CardSwipe card={post.card} viewer={me.status === "member" ? "member" : "guest"} onJoin={() => { if (me.status === "incomplete") window.location.href = me.redirect; else openLogin("길 모양을 보려면"); }} />}
+      {post.card && <CardSwipe card={post.card} viewer={me.status === "member" ? "member" : "guest"} routeOn={routeOn} onJoin={() => { if (me.status === "incomplete") window.location.href = me.redirect; else openLogin("길 모양을 보려면"); }} />}
       {post.body && <BodyText text={post.body} linkOk={post.linkOk} />}
 
       <div className="bd-upline">
@@ -259,7 +264,7 @@ function Composer({ me, db, post, replyTo, onCancelReply, onPending, onSettled, 
     setError(null);
     const check = await boardTextOk(db, null, body);
     if (check.ok && !check.data.ok) { setBusy(false); setError("다시 써 주세요"); return; }
-    const pendingId = `p${Date.now()}`;
+    const pendingId = nextPendingId();
     onPending({ id: pendingId, body, parentId: replyTo?.id ?? null });
     setText("");
     const result = await addBoardComment(db, post.id, body, replyTo?.id ?? null);

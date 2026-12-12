@@ -2,8 +2,10 @@
 // 설정 › 기록·연결의 기기 줄(MASTER_PLAN §17-6·§17-8). 기기마다 연결 흐름 + "가져오는 항목"(있음·계산·이 기기는 안 줌).
 // 가민: "가민 연결"(OAuth 2.0 PKCE, 빌드 값 NEXT_PUBLIC_GARMIN_CLIENT_ID 가 있을 때만) → 연결됨 · 새 달리기부터 자동 · 지금 가져오기 · 연결 끊기.
 // 갤럭시·삼성: 웹은 "휴대폰 앱에서 1번 연결"(QR) → 연결되면 "연결됨 · 앱을 열 때마다 자동".
+// 로봄 앱 웹 화면(useRobomApp)에서는 QR 대신 앱 다리(lib/app/bridge): 연결 안 됨 → 헬스 커넥트 연결, 연결됨 → 지금 가져오기.
 // 기록 화면 "기록 가져오기" 창과 설정 › 기록·연결이 이 한 부품을 같이 쓴다(§49). 받은 시각·애플워치 줄은 두지 않는다(§47·§48: 앱은 안드로이드뿐).
 import { useState, type ReactNode } from "react";
+import { HealthButton, useRobomApp } from "@/components/app/HealthButton";
 import { IconCheck } from "@/components/icons";
 import { toast } from "@/components/ui";
 import { DEVICE_ITEMS, DEVICE_NAMES, METRIC_ITEMS, NOT_GIVEN, type Availability } from "@/lib/insights/devices";
@@ -44,6 +46,7 @@ export function ConnectList({ onQr }: { onQr: (title: string, where: string) => 
   const [garminBusy, setGarminBusy] = useState(false);
   const link = (kind: Exclude<DeviceKind, "robom">): DeviceLink => src.devices.find((d) => d.kind === kind) ?? { kind, state: "off", lastSync: null, model: null };
   const preview = src.mode === "preview";
+  const app = useRobomApp();
 
   const connectGarmin = async () => {
     if (preview) { toast("미리 보기 · 로그인 뒤 가민 연결"); return; }
@@ -62,15 +65,19 @@ export function ConnectList({ onQr }: { onQr: (title: string, where: string) => 
         let status: string;
         let actions: ReactNode;
         if (kind === "galaxy") {
-          status = on ? (l.state === "backfilling" ? "지난 30일 가져오는 중" : "앱을 열 때마다 자동으로 들어와요") : "휴대폰 로봄 앱에서 한 번 연결하면 지난 30일도 같이 들어와요";
-          actions = on ? null : <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => onQr("갤럭시 워치 · 삼성 헬스 연결", "설정 › 기록·연결")}>앱에서 연결하기</button>;
+          status = on ? (l.state === "backfilling" ? "지난 30일 가져오는 중" : "앱을 열 때마다 자동으로 들어와요") : app ? "헬스 커넥트로 한 번 연결하면 지난 30일도 같이 들어와요" : "휴대폰 로봄 앱에서 한 번 연결하면 지난 30일도 같이 들어와요";
+          if (app) actions = on
+            ? <HealthButton action="import" className="ui-btn ui-btn--quiet ui-btn--sm">지금 가져오기</HealthButton>
+            : <HealthButton action="connect" className="ui-btn ui-btn--secondary ui-btn--sm">헬스 커넥트 연결</HealthButton>;
+          else actions = on ? null : <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => onQr("갤럭시 워치 · 삼성 헬스 연결", "설정 › 기록·연결")}>앱에서 연결하기</button>;
         } else {
           if (on) {
             status = `${l.model ?? "Garmin"} · 새 달리기부터 자동으로 들어와요`;
             actions = <button type="button" className="ui-btn ui-btn--quiet ui-btn--sm" onClick={stopGarmin}>연결 끊기</button>;
           } else if (!GARMIN_CLIENT_ID) {
             status = "준비 중 · 열리면 알림";
-            actions = <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => onQr("가민 연결 · 열리면 알림", "설정 › 기록·연결")}>{PREMIUM_NOTIFY}</button>;
+            // 앱 안에서는 QR 로 넘기는 [열리면 알림]을 두지 않는다(앱으로 가라는 버튼 0).
+            actions = app ? null : <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => onQr("가민 연결 · 열리면 알림", "설정 › 기록·연결")}>{PREMIUM_NOTIFY}</button>;
           } else {
             status = "가민 계정으로 연결하면 새 달리기부터 자동으로 들어와요";
             actions = <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={connectGarmin} disabled={garminBusy}>가민 연결</button>;
@@ -85,7 +92,8 @@ export function ConnectList({ onQr }: { onQr: (title: string, where: string) => 
               <small className="ins-conn-via">{VIA[kind]}</small>
               <Items kind={kind} />
             </div>
-            <div className="st-row-v">{actions}</div>
+            {/* 앱 안에서 버튼이 빠진 줄은 빈 칸을 두지 않는다(보통 브라우저는 전과 같이 늘 둔다). */}
+            {(actions || !app) && <div className="st-row-v">{actions}</div>}
           </li>
         );
       })}

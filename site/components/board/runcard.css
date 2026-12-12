@@ -23,7 +23,6 @@
 .rc-route--thumb { stroke-width: 7; }
 .rc-lane { fill: none; stroke: var(--rc-lane); stroke-width: 96; }
 .rc-track-done { fill: none; stroke: var(--rc-track-done); stroke-width: 56; stroke-linecap: butt; }
-.rc-track-rest { fill: none; stroke: var(--rc-track-rest); stroke-width: 56; stroke-linecap: butt; }
 .rc-track--thumb { stroke-width: 9; }
 
 /* 손님 길 자리: 회원만 + [가입하고 보기] */

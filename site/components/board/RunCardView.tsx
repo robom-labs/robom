@@ -105,7 +105,7 @@ function RouteFace({ card }: { card: RunCard }) {
 
 function TrackFace({ card }: { card: RunCard }) {
   const n = numbers(card);
-  // 트랙(실내 · 길 없음): 바깥 둥근 띠 + 한 바퀴 몫 칠하기. 지도 · 길 0.
+  // 트랙(길 모양 대신 장식): 한 바퀴 전체를 둥근 띠로. 지도 · 길 0 · 부분 채움 없음.
   const t = { x: 150, y: 300, w: 780, h: 400 };
   const r = t.h / 2;
   const d = `M${t.x + r} ${t.y}H${t.x + t.w - r}A${r} ${r} 0 0 1 ${t.x + t.w - r} ${t.y + t.h}H${t.x + r}A${r} ${r} 0 0 1 ${t.x + r} ${t.y}Z`;
@@ -113,8 +113,7 @@ function TrackFace({ card }: { card: RunCard }) {
     <Frame card={card} label={`트랙 카드 · ${n.time}${n.km ? ` · ${n.km}km` : ""}`}>
       <Head card={card} right={<g><rect x={W - 64 - 150} y="70" width="150" height="80" rx="40" className="rc-chip" /><text x={W - 64 - 75} y="124" textAnchor="middle" className="rc-ink rc-t rc-heavy" fontSize="46">실내</text></g>} />
       <path d={d} className="rc-lane" />
-      <path d={d} className="rc-track-done" pathLength="100" strokeDasharray="72 100" />
-      <path d={d} className="rc-track-rest" pathLength="100" strokeDasharray="0 74 22 100" />
+      <path d={d} className="rc-track-done" />
       <Stat x={64} y={960} label="시간" value={n.time} size={180} hero />
       {n.km && <Stat x={W - 64} y={1030} label="거리" value={n.km} unit="km" anchor="end" />}
       <Mark x={64} y={H - 150} />
@@ -201,8 +200,8 @@ function LockedFace({ card, onJoin }: { card: RunCard; onJoin: () => void }) {
 }
 
 /** 넘겨 보는 카드(글 화면): 폰 = 한 장씩 옆으로 · PC = 두 장 나란히. 점 표시. */
-export function CardSwipe({ card, viewer, onJoin }: { card: RunCard; viewer: "member" | "guest"; onJoin: () => void }) {
-  const faces = cardFaces(card, viewer);
+export function CardSwipe({ card, viewer, routeOn, onJoin }: { card: RunCard; viewer: "member" | "guest"; routeOn: boolean; onJoin: () => void }) {
+  const faces = cardFaces(card, { viewer, routeOn });
   const [at, setAt] = useState(0);
   const strip = useRef<HTMLDivElement>(null);
   const onScroll = () => {

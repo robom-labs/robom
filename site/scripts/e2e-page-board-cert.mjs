@@ -92,9 +92,12 @@ try {
       // 본문 0자 인증 글: 본문 칸 없이 카드 → 추천
       await open(page, "/board/post/?id=cert-2", "[data-cert-cards]");
       assert.equal(await page.locator(".bd-body").count(), 0, `${width}: 빈 본문은 칸 없음`);
-      // 묶음(러닝 + 근력) · 길 없음 = 트랙 카드 + 묶음 카드
+      // 묶음(러닝 + 근력) · 길 안 고름(faces = stats) = 묶음 카드만
       await open(page, "/board/post/?id=cert-3", "[data-cert-cards]");
-      assert.deepEqual(await page.locator(".rc-slide").evaluateAll((els) => els.map((el) => el.dataset.face)), ["track", "combo"], `${width}: 묶음 = 트랙 + 묶음 카드`);
+      assert.deepEqual(await page.locator(".rc-slide").evaluateAll((els) => els.map((el) => el.dataset.face)), ["combo"], `${width}: 묶음 = 묶음 카드만`);
+      // 기록 카드 한 장(실내 · GPS 꺼짐) = 기록 면만
+      await open(page, "/board/post/?id=cert-5", "[data-cert-cards]");
+      assert.deepEqual(await page.locator(".rc-slide").evaluateAll((els) => els.map((el) => el.dataset.face)), ["record"], `${width}: 기록 카드 한 장 = 기록 면만`);
       assert.ok(requests.every(noCoords), `${width}: 네트워크에 위도 · 경도 0`);
     });
 
@@ -114,6 +117,13 @@ try {
       await page.locator("[data-cert-gallery] .bd-tile").first().waitFor();
       assert.equal(await page.locator("[data-cert-gallery] .rc-route").count(), 0, `${width}: 손님 모아 보기에 길 선 0`);
       assert.equal(await noOverflow(page), true, `${width}: 손님 모아 보기 가로 넘침`);
+    });
+
+    // ── 4) 길 스위치 꺼짐 · 손님 = 잠김 자리도 없음 ──
+    await withPage(width, height, { signedIn: false, routeOn: false }, async (page) => {
+      await open(page, "/board/post/?id=cert-1", "[data-cert-cards]");
+      assert.deepEqual(await page.locator(".rc-slide").evaluateAll((els) => els.map((el) => el.dataset.face)), ["record"], `${width}: 길 스위치 꺼짐 = 기록 카드만`);
+      assert.equal(await page.getByRole("button", { name: "가입하고 보기" }).count(), 0, `${width}: 잠김 자리 0`);
     });
   }
   console.log("e2e-page-board-cert: 인증 꺼짐 = 칩 0 · 게시판 꺼짐 = 카드 0 · 인증 칩(서버 목록) · 작은 카드 44px · 모아 보기 2/3/5열 · 카드 2장 넘김 · 손님 길 자리 잠김 · 좌표 0 — 390/820/1440 통과");

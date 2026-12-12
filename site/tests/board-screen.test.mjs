@@ -39,26 +39,52 @@ test("스위치: board.enabled 한 줄만 읽고, 켜짐일 때만 true", async 
   assert.equal(siteOff.calls.length, 0, "사이트 설정 꺼짐 = 서버를 부르지 않음");
 });
 
-test("사이트 설정: 기본(값 없음) = 메뉴 줄 없음 · 1 = 메뉴 줄 · 0 = 어디서든 끔", async () => {
-  assert.equal(board.BOARD_MENU, false);
-  assert.equal(board.BOARD_SITE_OFF, false);
-  process.env.NEXT_PUBLIC_BOARD = "1";
-  const one = await import("../lib/live/board-site.ts?menu=1");
-  assert.equal(one.BOARD_MENU, true);
+test("판정 한 곳(board-site): 첫 그림 = 숨김 · 서버 켜짐을 알면 보임 · 사이트 설정 0 이면 늘 숨김", async () => {
+  const site = await import("../lib/live/board-site.ts?gate=1");
+  assert.equal(site.BOARD_SITE_OFF, false, "기본 = 서버 스위치를 따름");
+  assert.equal(site.boardMenuServerSnapshot(), false, "서버 렌더 · 첫 그림 = 숨김(하이드레이션 같음)");
+  assert.equal(site.boardMenuSnapshot(), false, "묻기 전 = 숨김");
+  assert.equal(site.gateOpen(undefined, false), true, "gate 없는 칸은 늘 보임");
+  assert.equal(site.gateOpen("board", true, true), false, "사이트 설정 꺼짐이면 서버가 켜져도 숨김");
+  let heard = 0;
+  const stop = site.subscribeBoardMenu(() => { heard += 1; });
+  let asked = 0;
+  site.boardMenuCheck(async () => { asked += 1; return true; });
+  site.boardMenuCheck(async () => { asked += 1; return true; });
+  await new Promise((done) => setTimeout(done, 0));
+  assert.equal(asked, 1, "서버는 한 번만 물음");
+  assert.equal(site.boardMenuSnapshot(), true);
+  assert.equal(heard, 1);
+  site.setBoardServerOn(false);
+  assert.equal(site.boardMenuSnapshot(), false, "꺼짐을 알면 다시 숨김");
+  stop();
   process.env.NEXT_PUBLIC_BOARD = "0";
-  const zero = await import("../lib/live/board-site.ts?menu=0");
-  assert.equal(zero.BOARD_MENU, false);
-  assert.equal(zero.BOARD_SITE_OFF, true);
+  const off = await import("../lib/live/board-site.ts?gate=0");
+  assert.equal(off.BOARD_SITE_OFF, true);
+  let offAsked = 0;
+  off.boardMenuCheck(async () => { offAsked += 1; return true; });
+  assert.equal(offAsked, 0, "사이트 설정 0 = 서버를 묻지 않음");
   delete process.env.NEXT_PUBLIC_BOARD;
 });
 
-test("메뉴 자리: 모임 묶음 맨 위 게시판 줄은 BOARD_MENU 일 때만 · 모임 탭이 게시판 쪽에서 켜짐", () => {
+test("메뉴 자리: 모임 묶음 맨 위 게시판(gate) · 틀 · 나 메뉴가 gate 를 따름 · 폰 탭 이름만 대회·코스", () => {
   const nav = src("components/shell/nav.tsx");
-  assert.match(nav, /import \{ BOARD_MENU \} from "@\/lib\/live\/board-site";/, "메뉴는 작은 조각만 부름(모든 쪽에 실림)");
-  assert.match(nav, /const BOARD_SUBS: readonly NavSub\[\] = BOARD_MENU \? \[\{ key: "board", label: "게시판", href: "\/board\/", on: "board", gate: "board" \}\] : \[\];/);
+  assert.match(nav, /import \{ BOARD_SITE_OFF, type BoardGateName \} from "@\/lib\/live\/board-site";/, "메뉴는 작은 조각만 부름(모든 쪽에 실림)");
+  assert.match(nav, /const BOARD_SUBS: readonly NavSub\[\] = !BOARD_SITE_OFF \? \[\{ key: "board", label: "게시판", href: "\/board\/", on: "board", gate: "board" \}\] : \[\];/);
   assert.match(nav, /item\("meet", "모임", "\/meet\/", \{ also: \["chat", "board"\], subs: \[\.\.\.BOARD_SUBS, \{ key: "meet"/, "게시판이 모임 묶음 맨 위");
+  assert.match(nav, /item\("races", "대회", "\/races\/", \{ tabLabel: "대회·코스" \}\)/, "PC · 태블릿 이름은 대회");
   assert.doesNotMatch(src("lib/live/board-site.ts"), /^import /m, "board-site 는 아무것도 부르지 않음");
-  assert.match(nav, /item\("races", "대회", "\/races\/", \{ tabLabel: "대회·코스" \}\)/, "폰 아래 탭 이름만 대회·코스(PC · 태블릿은 대회)");
+  const shell = src("components/shell/AppShell.tsx");
+  assert.match(shell, /<GatedLink key=\{sub\.key\} gate=\{sub\.gate\}/, "PC · 태블릿 메뉴 칸이 gate 를 따름");
+  assert.match(shell, /<span className="sh-tab-lb">\{phoneTabLabel\(entry\)\}<\/span>/, "폰 아래 탭 = tabLabel ?? label");
+  assert.match(src("components/shell/phone-tabs.ts"), /export const phoneTabLabel = \(entry: Pick<NavItem, "label" \| "tabLabel">\) => entry\.tabLabel \?\? entry\.label;/);
+  const gate = src("components/shell/board-gate.tsx");
+  assert.match(gate, /useSyncExternalStore\(subscribeBoardMenu, boardMenuSnapshot, boardMenuServerSnapshot\)/, "첫 그림은 서버 값(숨김)");
+  assert.match(gate, /import\("@\/lib\/live\/board"\)/, "서버 창구는 나중에 불러옴(틀 가볍게)");
+  const hub = src("components/me/MeHub.tsx");
+  assert.match(hub, /MENU\.filter\(\(item\) => !item\.gate \|\| boardOpen\)/, "나 메뉴도 gate");
+  assert.match(hub, /\{BOARD && boardOpen && <A href=\{BOARD\.href\}>/, "내 글도 gate");
+  assert.match(src("components/board/use-board.ts"), /setBoardServerOn\(on\)/, "게시판 화면이 안 값도 같은 판정에");
 });
 
 test("모임 3칸: 게시판 칸은 스위치 켜짐일 때만 · 정모 화면 탭 줄에 한 줄", () => {

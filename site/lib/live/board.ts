@@ -7,7 +7,7 @@ import { boardCategories, boardEnabled, BOARD_CATS, BOARD_CERT_CAT, BOARD_CERT_C
 import { BOARD_SITE_OFF } from "./board-site";
 
 export * from "./board-v2";
-export { BOARD_MENU, BOARD_SITE_OFF } from "./board-site";
+export { BOARD_SITE_OFF } from "./board-site";
 /** 차단 · 사람 신고는 지금 함수 그대로(blocks · submit_report). */
 export { blockUser, reportUser } from "./api";
 

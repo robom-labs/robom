@@ -105,7 +105,7 @@
   --rc-robom-bg-0: #0f1a2b; --rc-robom-bg-1: #13243a; --rc-robom-ink: #fff; --rc-robom-sub: #b8c4d6; --rc-robom-line: #f35f46; --rc-robom-lane: #1f2f4c; --rc-robom-rule: rgba(255, 255, 255, .22); --rc-robom-chip: rgba(255, 255, 255, .10);
   --rc-midnight-bg-0: #000; --rc-midnight-bg-1: #000; --rc-midnight-ink: #fff; --rc-midnight-sub: #ababab; --rc-midnight-line: #fff; --rc-midnight-lane: #1a1a1a; --rc-midnight-rule: rgba(255, 255, 255, .22); --rc-midnight-chip: rgba(255, 255, 255, .12);
   --rc-peach-bg-0: #fff4ea; --rc-peach-bg-1: #ffd9c7; --rc-peach-ink: #1d3047; --rc-peach-sub: #5b4650; --rc-peach-line: #e8452c; --rc-peach-lane: #fbe6da; --rc-peach-rule: rgba(29, 48, 71, .16); --rc-peach-chip: rgba(29, 48, 71, .07);
-  --rc-track-done: #ee8a1f; --rc-track-rest: #8fd9b0;
+  --rc-track-done: #ee8a1f;
 
   /* ── 글자 6단계(rem — 브라우저 글자 키우기가 먹음). 12px 이하는 없다 ── */
   --fs-display: 2.5rem;   /* 40 큰 숫자 */

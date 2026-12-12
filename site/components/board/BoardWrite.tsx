@@ -13,7 +13,7 @@ import { Button, EmptyState, Skeleton } from "@/components/ui/ds";
 import { toast } from "@/components/ui/Toast";
 import { todayInKorea } from "@/lib/dates";
 import {
-  CERT_TAG, clearCertDraft, listenCertDraft, postCard, readCertDraft, saveCertDraft,
+  CERT_TAG, clearCertDraft, facesProblem, listenCertDraft, postCard, readCertDraft, saveCertDraft,
   type CertDraft, type CertParse,
 } from "@/lib/board/cert";
 import {
@@ -144,6 +144,8 @@ function WriteOn() {
     if (isCert) {
       if (titleBad) { setError({ field: "title", text: `제목 ${BOARD_LIMITS.titleMin}~${BOARD_LIMITS.titleMax}자` }); return; }
       if (!card && !body.trim() && !certEdit) { setError({ field: "body", text: `본문 1~${BOARD_LIMITS.bodyMax.toLocaleString("ko-KR")}자` }); return; }
+      // 서버와 같은 검사: 뺀 길 카드의 route 자료가 남아 있으면 보내지 않음(ROUTE_NOT_CHOSEN).
+      if (card && facesProblem(card)) { setError({ field: null, text: boardErrorText({ code: "CARD_INVALID", text: "" }, "post") }); return; }
     } else {
       const problem = postProblem({ cat, title, body });
       if (problem) {
@@ -163,7 +165,12 @@ function WriteOn() {
       if (result.error.code === "RULES_REQUIRED" || result.error.code === "COMMUNITY_RULES_REQUIRED") { setRulesOpen(true); return; }
       if (result.error.code === "AUTH_REQUIRED") { openLogin("글을 쓰려면"); return; }
       // 위치 약관 동의가 없으면 길 모양을 빼고 다시 올릴 수 있게(카드 숫자는 그대로).
-      if (result.error.code === "ROUTE_CONSENT_REQUIRED") setCards((list) => list.map((item) => { const next = { ...item }; delete next.route; return next; }));
+      // 길 카드(route 자료가 있는 카드)를 빼요. 기록 카드가 없으면 길 카드의 숫자만 기록 카드로 남겨요.
+      if (result.error.code === "ROUTE_CONSENT_REQUIRED") setCards((list) => {
+        const rest = list.filter((item) => !item.route);
+        if (rest.length > 0) return rest;
+        return list.slice(0, 1).map((item) => { const next = { ...item }; delete next.route; return next; });
+      });
       setError({ field: null, text: boardErrorText(result.error, "post") });
       return;
     }

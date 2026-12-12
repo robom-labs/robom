@@ -7,7 +7,8 @@
 //   - 모양: { v: 1, cards: RunCard[](lib/runcard · 2장까지), title, day: 'YYYY-MM-DD', kinds: ['run' | 'walk' | 'walkrun' | 'strength'] }.
 //   - 카드마다 서버(#240)와 같은 검사: checkCard(board: true) + 날짜 2000-01-01 ~ 한국 오늘 + 1일. 틀린 카드 · 좌표 · GPX 가 든 카드는 버려요.
 //     메시지 모양이 틀리면(v ≠ 1 · cards 가 배열 아님 · 객체 아님) 카드 없이 열어요.
-//   - 로그인 전이면 초안을 이 기기(localStorage)에만 두고, 로그인 뒤 다시 열어요. 서버로 보내는 것은 [올리기] 때 카드 한 장(서버 posts.card 는 한 칸).
+//   - 로그인 전이면 초안을 이 기기(localStorage)에만 두고, 로그인 뒤 다시 열어요. 서버로 보내는 것은 [올리기] 때 카드 한 장(서버 posts.card 는 한 칸) + faces.
+//   - 길 카드 = route 자료가 있는 카드(순서로 고르지 않음). 길 없는 기록은 cards = [기록 카드] 한 장.
 import { autoTitle, checkCard, cleanText, clipTitle, forbiddenKey, parseDay, type ItemKind, type RunCard } from "../runcard";
 
 export const CERT_DRAFT_EVENT = "robom:cert-draft";
@@ -72,11 +73,13 @@ export function parseCertDraft(input: unknown, today: string): CertParse {
   if (!Array.isArray(raw.cards)) return { ok: false, reason: "cards" };
   const cards: RunCard[] = [];
   let dropped = 0;
+  // 길 카드(route 자료 있음) 한 장 + 기록 카드(route 없음) 한 장까지. 순서가 바뀌어 와도 같게: 늘 [길, 기록].
   for (const item of raw.cards.slice(0, 8)) {
-    const card = cards.length < CERT_CARDS_MAX ? certCard(item, today) : null;
-    if (card) cards.push(card);
+    const card = certCard(item, today);
+    if (card && cards.length < CERT_CARDS_MAX && !cards.some((kept) => Boolean(kept.route) === Boolean(card.route))) cards.push(card);
     else dropped += 1;
   }
+  cards.sort((a, b) => Number(Boolean(b.route)) - Number(Boolean(a.route)));
   dropped += Math.max(0, raw.cards.length - 8);
   const day = typeof raw.day === "string" && DAY_RE.test(raw.day) && parseDay(raw.day) ? raw.day : cards[0]?.date ?? null;
   const kinds = Array.isArray(raw.kinds) ? [...new Set(raw.kinds.filter((kind): kind is ItemKind => (KINDS as readonly unknown[]).includes(kind)))] : [];
@@ -86,9 +89,49 @@ export function parseCertDraft(input: unknown, today: string): CertParse {
   return { ok: true, draft: { cards, title, autoTitle: title || auto, day, kinds }, dropped };
 }
 
-/** 올릴 카드 한 장(서버 posts.card 는 한 칸): 길이 든 카드가 있으면 그것, 아니면 첫 카드. */
-export function postCard(cards: readonly RunCard[]): RunCard | null {
-  return cards.find((card) => card.route) ?? cards[0] ?? null;
+// ── 카드 면 고르기(faces · §63 "올릴 때마다 스스로 고름") ──
+// 글 카드(posts.card jsonb) = RunCard + faces. faces 이름은 둘뿐: "route"(길 카드) · "stats"(기록 카드).
+//   - 빈 배열 안 됨 · 겹침 안 됨 · 모르는 이름 안 됨(= 틀린 카드). 순서는 뜻 없음(보낼 때 늘 route → stats 로 맞춤).
+//   - faces 가 없는 옛 카드 = route 칸이 있으면 ["route", "stats"], 없으면 ["stats"].
+//   - faces 에 route 가 없으면 route 칸은 아예 없음(있으면 ROUTE_NOT_CHOSEN). 길 모양 비율 ar 은 route 안에만 있어 같이 빠짐.
+// 길 카드 알아보기 = route 자료가 있는 카드(자리 0번 · 1번이 아님). 앱이 순서를 바꿔 보내도, 길 없는 기록(실내 · 근력 · GPS 꺼짐)이 한 장만 와도 맞게.
+export const CARD_FACES = ["route", "stats"] as const;
+export type CardFace = (typeof CARD_FACES)[number];
+export type CertPostCard = RunCard & { faces: CardFace[] };
+
+/** faces 읽기: 없으면 route 유무로 · 틀리면(배열 아님 · 빔 · 겹침 · 모르는 이름) null. 맞으면 route → stats 순서. */
+export function readFaces(raw: unknown, hasRoute: boolean): CardFace[] | null {
+  if (raw === undefined || raw === null) return hasRoute ? ["route", "stats"] : ["stats"];
+  if (!Array.isArray(raw) || raw.length < 1 || raw.length > CARD_FACES.length) return null;
+  if (raw.some((name) => !(CARD_FACES as readonly unknown[]).includes(name)) || new Set(raw).size !== raw.length) return null;
+  return CARD_FACES.filter((name) => raw.includes(name));
+}
+
+/** 보내기 전 검사(서버와 같은 규칙): faces 틀림 = CARD_INVALID · faces 에 route 가 없는데 route 자료 있음 = ROUTE_NOT_CHOSEN. */
+export function facesProblem(card: unknown): "CARD_INVALID" | "ROUTE_NOT_CHOSEN" | null {
+  if (!isObj(card)) return "CARD_INVALID";
+  const faces = readFaces(card.faces, card.route !== undefined);
+  if (!faces) return "CARD_INVALID";
+  if (!faces.includes("route") && card.route !== undefined) return "ROUTE_NOT_CHOSEN";
+  return null;
+}
+
+/**
+ * 올릴 카드 한 장(서버 posts.card 는 한 칸) — 글쓰기에 남은 카드(✕로 뺀 것은 빠진 목록)로 만들어요.
+ *   길 카드(route 자료가 있는 카드) 남음 → faces 에 route, 기록 카드(route 없는 카드) 남음 → faces 에 stats.
+ *   숫자 · 칸은 기록 카드 것을 먼저(없으면 길 카드 것). 길 카드를 뺐으면 route 칸 자체가 없어요(자료 0).
+ */
+export function postCard(cards: readonly RunCard[]): CertPostCard | null {
+  const routeCard = cards.find((card) => card.route);
+  const statsCard = cards.find((card) => !card.route);
+  const base = statsCard ?? routeCard;
+  if (!base) return null;
+  const out: RunCard = { v: 1, theme: base.theme, items: base.items, total: base.total, date: base.date, fields: base.fields, side: base.side };
+  if (routeCard?.route) out.route = routeCard.route;
+  const faces: CardFace[] = [];
+  if (routeCard) faces.push("route");
+  if (statsCard) faces.push("stats");
+  return { ...out, faces };
 }
 
 // ── 이 기기에 남기는 초안(로그인 전 · 쪽을 다시 열 때) ──
@@ -166,14 +209,36 @@ export function listenCertDraft(win: CertBridgeWindow | undefined, today: () => 
 
 // ── 카드 보이기 ──
 export type CardFaceKind = "route" | "track" | "record" | "combo" | "locked";
+export type CardView = { viewer: "member" | "guest"; /** 길 스위치(board.cert.route) */ routeOn: boolean };
+type ShownCard = Pick<RunCard, "items" | "total"> & { route?: unknown; faces?: unknown };
 
-/** 글 화면 · 글쓰기에서 넘겨 볼 카드 면: [길 카드(길 없으면 트랙 · 손님이면 가입하고 보기)] + [기록 카드(묶음이면 묶음 카드)]. */
-export function cardFaces(card: RunCard, viewer: "member" | "guest"): CardFaceKind[] {
-  const record: CardFaceKind = card.items.length > 1 ? "combo" : "record";
+const statsFace = (card: ShownCard): "record" | "combo" => (card.items.length > 1 ? "combo" : "record");
+/** 글 카드의 faces(틀리면 route 유무로). */
+export const cardFaceNames = (card: ShownCard): CardFace[] => readFaces(card.faces, card.route !== undefined) ?? (card.route !== undefined ? ["route", "stats"] : ["stats"]);
+
+/**
+ * 글 화면에서 넘겨 볼 면 — faces 대로만:
+ *   route → 길 자료가 있으면 길 카드. 없을 때 [가입하고 보기] 잠김은 "글쓴이가 길을 골랐고(faces 에 route) · 길 스위치 켜짐 · 손님"일 때만.
+ *   stats → 기록 카드(묶음이면 묶음 카드). 남는 면이 없으면 기록 카드 하나.
+ */
+export function cardFaces(card: ShownCard, view: CardView): CardFaceKind[] {
+  const names = cardFaceNames(card);
+  const out: CardFaceKind[] = [];
+  if (names.includes("route")) {
+    if (card.route !== undefined) out.push("route");
+    else if (view.viewer === "guest" && view.routeOn && card.faces !== undefined) out.push("locked");
+  }
+  if (names.includes("stats") || out.length === 0) out.push(statsFace(card));
+  return out;
+}
+
+/** 모아 보기 한 칸의 그림: 길이 보이면 길 · 길을 골랐지만 안 보이면(손님 · 스위치) 트랙 장식 · 아니면 기록. */
+export function tileFace(card: ShownCard, view: CardView): Exclude<CardFaceKind, "locked"> {
+  const faces = cardFaces(card, view);
+  if (faces.includes("route")) return "route";
   const outdoor = card.total.km !== undefined && card.total.km > 0 && card.items.some((item) => item.kind !== "strength");
-  if (card.route) return ["route", record];
-  if (viewer === "guest") return outdoor ? ["locked", record] : [record];
-  return outdoor ? ["track", record] : [record];
+  if (cardFaceNames(card).includes("route") && outdoor) return "track";
+  return faces.find((face): face is "record" | "combo" => face === "record" || face === "combo") ?? statsFace(card);
 }
 
 /** 목록 작은 카드(44px)의 그림: 길 · 트랙 · 숫자. */

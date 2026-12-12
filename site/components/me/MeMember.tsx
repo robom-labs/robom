@@ -11,6 +11,7 @@ import { MemberGoals } from "@/components/auth/MemberGoals";
 import { badgeById } from "@/data/me-preview";
 import type { MemberToday } from "@/lib/auth";
 import { BadgeArt } from "./BadgeArt";
+import { memberLevel } from "./level";
 
 // 러닝 온도 칸은 서버 창구가 있는 빌드에서만 그려지고 모임 코드를 끌고 와서 늦게 받는다(0-B 와 같은 방식).
 const MemberTemp = lazy(() => import("@/components/auth/MemberTemp").then((mod) => ({ default: mod.MemberTemp })));
@@ -44,7 +45,7 @@ export function MeMember({ me }: { me: MemberToday }) {
               <span className="me-first-ava" aria-hidden="true">{name.slice(0, 1)}</span>
               <div className="me-first-id">
                 <h2 id="me-first-name">{name}</h2>
-                <p className="me-first-meta">{me.regionLabel && <><IconPin size={16} /><span>{me.regionLabel}</span><span aria-hidden="true">·</span></>}<span>Lv. 1</span></p>
+                <p className="me-first-meta">{me.regionLabel && <><IconPin size={16} /><span>{me.regionLabel}</span><span aria-hidden="true">·</span></>}<span>Lv. {memberLevel().level}</span></p>
               </div>
             </div>
             <p className="me-first-lead">레벨·배지·누적 거리는 첫 달리기를 하면 생겨요.</p>

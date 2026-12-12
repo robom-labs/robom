@@ -56,6 +56,8 @@ try {
       assert.equal(sent[0].args.p_body, "", `${width}: 본문 0자`);
       assert.equal(sent[0].args.p_title, TITLE);
       assert.equal(sent[0].args.p_card.route.trim, 200, `${width}: 길 카드(앞뒤 200m 가림)`);
+      assert.deepEqual(sent[0].args.p_card.faces, ["route"], `${width}: 기록 카드 ✕ = faces 길만`);
+      assert.deepEqual(await page.locator(".rc-slide").evaluateAll((els) => els.map((el) => el.dataset.face)), ["route"], `${width}: 글 화면 = 길 면만`);
       assert.ok(noCoords(JSON.stringify(sent[0].args)), `${width}: 올린 카드에 좌표 0`);
       assert.equal(await page.evaluate(() => localStorage.getItem("robom:cert-draft")), null, `${width}: 올리면 초안 지움`);
       assert.ok(requests.every(noCoords), `${width}: 네트워크에 위도 · 경도 0`);
@@ -97,6 +99,31 @@ try {
       await page.locator('.bd-cards[data-cert-attached="2"]').waitFor();
       assert.equal(await page.locator("#bd-title").inputValue(), TITLE, `${width}: 로그인 뒤 초안 그대로`);
       await page.waitForFunction(() => document.activeElement?.id === "bd-body");
+      // 길 카드 ✕ → 보내는 값에 route 자료 0 · faces 기록만 · 글 화면 = 기록 면만
+      await page.getByRole("button", { name: "카드 1 빼기" }).click();
+      await page.locator('.bd-cards[data-cert-attached="1"]').waitFor();
+      await page.getByRole("button", { name: "올리기" }).click();
+      await page.waitForURL(/\/board\/post\/\?id=mine-/);
+      await page.locator("[data-cert-cards]").waitFor();
+      const sent = await calls(page, "create_board_cert_post");
+      assert.deepEqual(sent[0].args.p_card.faces, ["stats"], `${width}: 길 카드 ✕ = faces 기록만`);
+      assert.doesNotMatch(JSON.stringify(sent[0].args), /"route"|"pts"|"ar"|"trim"/, `${width}: 길 카드 ✕ = route 자료 0`);
+      assert.deepEqual(await page.locator(".rc-slide").evaluateAll((els) => els.map((el) => el.dataset.face)), ["record"], `${width}: 글 화면 = 기록 면만`);
+    });
+
+    // ── 4) 길 없는 기록(기록 카드 한 장 · 순서 상관없음) ──
+    await withPage(width, height, { signedIn: true, ua: APP_UA }, async (page) => {
+      await bridge(page);
+      await open(page, PATH, "#bd-title");
+      await appSends(page, message([recordCard()]));
+      await page.locator('.bd-cards[data-cert-attached="1"]').waitFor();
+      await page.getByRole("button", { name: "올리기" }).click();
+      await page.waitForURL(/\/board\/post\/\?id=mine-/);
+      await page.locator("[data-cert-cards]").waitFor();
+      const sent = await calls(page, "create_board_cert_post");
+      assert.deepEqual(sent[0].args.p_card.faces, ["stats"], `${width}: 기록 카드 한 장 = 길 카드 아님`);
+      assert.equal(sent[0].args.p_card.route, undefined);
+      assert.deepEqual(await page.locator(".rc-slide").evaluateAll((els) => els.map((el) => el.dataset.face)), ["record"], `${width}: 길 면 0`);
     });
   }
   console.log("e2e-page-board-cert-write: 앱 메시지 하나 → 인증 · 자동 제목 · 카드 2장 · 커서 본문 · 주소 자료 0 · 제목 ✕/[자동 제목] · 카드 ✕ · 본문 0자 올리기 · 틀린 메시지 · 좌표 카드 버림 · 손님 초안 → 로그인 뒤 — 390/820/1440 통과");

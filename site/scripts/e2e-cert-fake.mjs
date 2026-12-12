@@ -33,7 +33,7 @@ export function comboCard(theme = "peach", date = todayKst()) {
 }
 
 /** 브라우저 안에서 도는 가짜 서버 창구. 바깥 변수를 쓰지 않는다(직렬화돼서 들어감). */
-export function installFakeCert({ me, enabled, cert, cards }) {
+export function installFakeCert({ me, enabled, cert, routeOn = true, cards }) {
   const KEY = "__fakeCert";
   const now = Date.now();
   const iso = (ms) => new Date(now + ms).toISOString();
@@ -51,7 +51,7 @@ export function installFakeCert({ me, enabled, cert, cards }) {
   const calls = [];
   const ok = (data) => ({ data, error: null });
   const bad = (code, hint) => ({ data: null, error: { message: code, code: "P0001", hint } });
-  const view = (card) => { if (!card) return null; const out = JSON.parse(JSON.stringify(card)); if (!me) delete out.route; return out; };
+  const view = (card) => { if (!card) return null; const out = JSON.parse(JSON.stringify(card)); if (!me || !routeOn) delete out.route; return out; };
   const visible = (s) => s.posts.filter((p) => p.status === "ACTIVE" && (cert || p.cat !== "러닝인증"));
   const row = (p) => ({ id: p.id, cat: p.cat, title: p.title, author_id: me ? p.author : null, author_nickname: nick[p.author] ?? "새벽러너", author_color: null, author_level: 7, created_at: p.created_at, edited_at: null, up_count: p.up, comment_count: p.comments, best_at: null, pinned: false, recommended: false, mine: p.author === me, link_ok: true, card: view(p.card) });
   const cats = () => [["질문", "질문"], ["잡담", "잡담"], ["훈련", "훈련"], ["장비", "장비"], ["대회", "대회"], ...(cert ? [["러닝인증", "인증"]] : []), ["공지", "공지"]].map(([cat, chip]) => ({ cat, chip, can_write: Boolean(me) && cat !== "공지" }));
@@ -69,6 +69,9 @@ export function installFakeCert({ me, enabled, cert, cards }) {
     create_board_cert_post: (s, a) => {
       if (!me) return bad("AUTH_REQUIRED");
       if (!cert) return bad("BOARD_OFF", "인증 준비 중");
+      const faces = a.p_card?.faces;
+      if (a.p_card && (!Array.isArray(faces) || faces.length < 1 || faces.some((f) => f !== "route" && f !== "stats") || new Set(faces).size !== faces.length)) return bad("CARD_INVALID");
+      if (a.p_card && a.p_card.route && !faces.includes("route")) return bad("ROUTE_NOT_CHOSEN");
       const id = `mine-${(s.seq += 1)}`;
       s.posts.push({ id, cat: "러닝인증", title: a.p_title, body: a.p_body, author: me, card: a.p_card, created_at: new Date().toISOString(), up: 0, comments: 0, status: "ACTIVE" });
       return ok({ id, masked: false, warning: null, route: a.p_card?.route ? "kept" : null });
@@ -92,7 +95,7 @@ export function installFakeCert({ me, enabled, cert, cards }) {
     },
     async query(table, spec) {
       calls.push({ from: table, filters: spec.filters ?? [] });
-      if (table === "feature_flags") return ok([{ key: "board.enabled", enabled }, { key: "board.cert.enabled", enabled: cert }].filter((r) => (spec.filters ?? []).every((f) => (f.op === "eq" ? r[f.col] === f.value : f.op === "in" ? f.value.includes(r[f.col]) : true))));
+      if (table === "feature_flags") return ok([{ key: "board.enabled", enabled }, { key: "board.cert.enabled", enabled: cert }, { key: "board.cert.route", enabled: routeOn }].filter((r) => (spec.filters ?? []).every((f) => (f.op === "eq" ? r[f.col] === f.value : f.op === "in" ? f.value.includes(r[f.col]) : true))));
       return ok([]);
     },
     async insert(table, row) { calls.push({ insert: table, row }); return ok(null); },
@@ -100,7 +103,12 @@ export function installFakeCert({ me, enabled, cert, cards }) {
   };
 }
 
-export const fakeCards = () => ({ route: routeCard("robom"), mid: routeCard("midnight", todayKst(), 1.2), combo: comboCard("peach"), route2: routeCard("robom", todayKst(), 2.4), record: recordCard("midnight"), peach: routeCard("peach", todayKst(), 0.6) });
+/** 글에 저장된 카드 = 카드 + faces(고른 면). 길 카드는 route 자료가 있는 카드. */
+const posted = (card, faces) => ({ ...card, faces });
+export const fakeCards = () => ({
+  route: posted(routeCard("robom"), ["route", "stats"]), mid: posted(routeCard("midnight", todayKst(), 1.2), ["route", "stats"]), combo: posted(comboCard("peach"), ["stats"]),
+  route2: posted(routeCard("robom", todayKst(), 2.4), ["route", "stats"]), record: posted(recordCard("midnight"), ["stats"]), peach: posted(routeCard("peach", todayKst(), 0.6), ["route", "stats"]),
+});
 
 export async function openBrowser(port) {
   const externalBase = process.env.BASE_URL;
@@ -111,12 +119,12 @@ export async function openBrowser(port) {
   const browser = await chromium.launch(process.env.PW_EXECUTABLE_PATH ? { executablePath: process.env.PW_EXECUTABLE_PATH } : {});
   pinPreviewDay(browser);
 
-  async function withPage(width, height, { signedIn, enabled = true, cert = true, ua, storage }, run) {
+  async function withPage(width, height, { signedIn, enabled = true, cert = true, routeOn = true, ua, storage }, run) {
     const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: "reduce", ...(ua ? { userAgent: ua } : {}) });
     await ctx.route(/open-meteo\.com/, (route) => route.fulfill({ status: 503, body: "" }));
     await stubKmaWeather(ctx);
     await ctx.addInitScript((seed) => { window.__robomAuthMock = seed; }, signedIn ? { signedIn: true, state: { termsOk: true, profileOk: true, quizOk: true, appSeen: true } } : { signedIn: false });
-    await ctx.addInitScript(installFakeCert, { me: signedIn ? ME : null, enabled, cert, cards: fakeCards() });
+    await ctx.addInitScript(installFakeCert, { me: signedIn ? ME : null, enabled, cert, routeOn, cards: fakeCards() });
     if (storage) await ctx.addInitScript((items) => { if (!sessionStorage.getItem("__seeded")) { sessionStorage.setItem("__seeded", "1"); for (const [k, v] of Object.entries(items)) localStorage.setItem(k, v); } }, storage);
     const page = await ctx.newPage();
     const errors = [];

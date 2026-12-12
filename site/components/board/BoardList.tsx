@@ -1,9 +1,9 @@
 "use client";
 // ⑲ 게시판 목록(62-6): 최신 | 베스트 · 말머리 칩(전체 + 5) · 공지(맨 위 2개까지) · 제목 찾기(두 글자부터) · 20줄씩 [더 보기] · 뒤로 오면 보던 자리.
 // 손님도 읽기. 글쓰기는 회원만(손님은 로그인 시트). 폰은 오른쪽 아래 떠 있는 [글쓰기] + 목록 아래 빈칸 64px(62-14 ⑦).
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { openLogin } from "@/components/auth/LoginSheet";
-import { IconSearch } from "@/components/icons";
+import { SearchField } from "@/components/search/SearchField";
 import { A } from "@/components/ui/A";
 import { Button, EmptyState, ErrorState, Skeleton } from "@/components/ui/ds";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -12,10 +12,10 @@ import {
   type BoardCursor, type BoardFilter, type BoardRow, type BoardTab,
 } from "@/lib/live/board";
 import type { LiveDb } from "@/lib/live/db";
-import { cardFaces, type CardFaceKind } from "@/lib/board/cert";
+import { tileFace } from "@/lib/board/cert";
 import { BestBadge, BoardGate, Byline, CatChip, IcComment, IcPen, IcUp, MeetSwitch } from "./parts";
 import { CardThumb, RunCardFace } from "./RunCardView";
-import { useBoardCats, useBoardMe, useBoardSwitch } from "./use-board";
+import { useBoardCats, useBoardMe, useBoardSwitch, useCertRouteOn } from "./use-board";
 
 const BACK_KEY = "robom:board-list";
 type View = { tab: BoardTab; cat: BoardFilter; query: string; /** 인증 칩: 모아 보기(카드 격자) ↔ 목록 */ grid?: boolean };
@@ -40,17 +40,20 @@ export function BoardList() {
 function BoardListOn() {
   const { db } = useBoardSwitch();
   const me = useBoardMe();
-  const [view, setView] = useState<View>({ tab: "latest", cat: "전체", query: "" });
-  const [rows, setRows] = useState<BoardRow[] | null>(null);
-  const [cursor, setCursor] = useState<BoardCursor | null>(null);
-  const [more, setMore] = useState(false);
+  // 보던 자리(글을 보고 뒤로 왔을 때)는 처음 값으로 한 번만 읽는다(effect 안에서 상태를 다시 쓰지 않게).
+  const [back] = useState(readBack);
+  const [view, setView] = useState<View>(() => (back ? { tab: back.tab, cat: back.cat, query: back.query, grid: back.grid } : { tab: "latest", cat: "전체", query: "" }));
+  const [rows, setRows] = useState<BoardRow[] | null>(back?.rows ?? null);
+  const [cursor, setCursor] = useState<BoardCursor | null>(back?.cursor ?? null);
+  const [more, setMore] = useState(back?.more ?? false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [bestShown, setBestShown] = useState(false);
-  const [draft, setDraft] = useState("");
+  const [bestShown, setBestShown] = useState(back?.bestShown ?? false);
+  const [draft, setDraft] = useState(back?.query ?? "");
   const [now, setNow] = useState(() => Date.now());
   const restored = useRef(false);
   const cats = useBoardCats(db);
+  const routeOn = useCertRouteOn(db);
   const filters = cats === undefined ? [...BOARD_FILTERS] : boardFilterList(cats);
 
   const load = useCallback(async (dbx: LiveDb, next: View, after: BoardCursor | null) => {
@@ -72,18 +75,15 @@ function BoardListOn() {
   useEffect(() => {
     if (!db || restored.current) return;
     restored.current = true;
-    const back = readBack();
     if (back) {
-      setView({ tab: back.tab, cat: back.cat, query: back.query, grid: back.grid });
-      setDraft(back.query);
-      setRows(back.rows); setCursor(back.cursor); setMore(back.more); setBestShown(back.bestShown);
       requestAnimationFrame(() => window.scrollTo(0, back.y));
       sessionStorage.removeItem(BACK_KEY);
       return;
     }
-    void load(db, { tab: "latest", cat: "전체", query: "" }, null);
+    // 불러오기는 effect 가 끝난 뒤에 시작(상태는 비동기로만 바뀜).
+    void Promise.resolve().then(() => load(db, { tab: "latest", cat: "전체", query: "" }, null));
     void listBoard(db, { tab: "best", limit: 1 }).then((result) => setBestShown(result.ok && result.data.length > 0));
-  }, [db, load]);
+  }, [db, load, back]);
 
   const change = (next: Partial<View>) => {
     if (!db) return;
@@ -100,9 +100,8 @@ function BoardListOn() {
     if (me.status === "incomplete") { window.location.href = me.redirect; return; }
     openLogin("글을 쓰려면");
   };
-  const search = (event: FormEvent) => {
-    event.preventDefault();
-    const q = draft.trim().replace(/\s+/g, " ");
+  const search = (value: string) => {
+    const q = value.trim().replace(/\s+/g, " ");
     if (q && [...q].length < BOARD_LIMITS.searchMin) { setError("두 글자부터"); return; }
     change({ query: q, tab: "latest" });
   };
@@ -111,12 +110,8 @@ function BoardListOn() {
   return (
     <div className="bd" data-board-list="">
       <PageHeader title="게시판" action={<Button variant="primary" icon={<IcPen size={18} />} onClick={write} className="bd-write-top">글쓰기</Button>} />
-      {/* 찾기 칸: #234 합친 뒤 SearchField로(components/search/SearchField · 19-F2). */}
-      <form className="bd-find" role="search" onSubmit={search}>
-        <IconSearch size={20} />
-        <input type="search" value={draft} onChange={(event) => { setDraft(event.target.value); if (!event.target.value && view.query) change({ query: "" }); }}
-          placeholder="게시판 찾기" aria-label="제목 찾기" maxLength={BOARD_LIMITS.searchMax} enterKeyHint="search" />
-      </form>
+      <SearchField className="bd-find" value={draft} placeholder="게시판 찾기" label="제목 찾기" onSubmit={search}
+        onChange={(next) => { setDraft(next); if (!next && view.query) change({ query: "" }); }} />
 
       {!view.query && (
         <div className="bd-tabs" role="tablist" aria-label="게시판 보기">
@@ -146,7 +141,7 @@ function BoardListOn() {
             : <div data-copy="empty"><EmptyState title={view.query ? "찾은 글 없음" : "아직 글이 없어요"} /></div>
         ) : cert && view.grid ? (
           <ul className="bd-gallery" data-cert-gallery="">
-            {rows.map((row) => <Tile key={row.id} row={row} guest={me.status !== "member"} onOpen={remember} />)}
+            {rows.map((row) => <Tile key={row.id} row={row} guest={me.status !== "member"} routeOn={routeOn} onOpen={remember} />)}
           </ul>
         ) : (
           <ul className={`bd-list${view.tab === "best" && !view.query ? " bd-list--best" : ""}`}>
@@ -193,9 +188,9 @@ const IcList = ({ size = 20 }: { size?: number }) => <svg width={size} height={s
 const IcGrid = ({ size = 20 }: { size?: number }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 4.5h6v6h-6zM13.5 4.5h6v6h-6zM4.5 13.5h6v6h-6zM13.5 13.5h6v6h-6z" /></svg>;
 
 /** 인증 모아 보기 한 칸: 카드(첫 면 · 손님은 기록 카드) · 닉네임 · 댓글 · ▲ */
-function Tile({ row, guest, onOpen }: { row: BoardRow; guest: boolean; onOpen: () => void }) {
+function Tile({ row, guest, routeOn, onOpen }: { row: BoardRow; guest: boolean; routeOn: boolean; onOpen: () => void }) {
   const card = row.card;
-  const face = card ? cardFaces(card, guest ? "guest" : "member").find((item): item is Exclude<CardFaceKind, "locked"> => item !== "locked") ?? "record" : null;
+  const face = card ? tileFace(card, { viewer: guest ? "guest" : "member", routeOn }) : null;
   return (
     <li className="bd-tile">
       <A href={boardPostHref(row.id)} onClick={onOpen} aria-label={`${row.title} · ${row.authorNickname ?? ""} · 댓글 ${row.commentCount} · 추천 ${row.upCount}`}>
