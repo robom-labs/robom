@@ -91,14 +91,10 @@
 .wc-chip[aria-pressed="true"] { background: var(--c-inverse); color: var(--c-on-inverse); box-shadow: none; }
 .wc-chip--sm { padding: 0 var(--sp-3); }
 .wc-region { padding: 14px; border-radius: var(--rad-md); background: var(--c-surface); box-shadow: var(--elev-1); }
-.wc-sido, .wc-sgg { display: flex; flex-wrap: wrap; gap: 6px; }
-.wc-sgg .wc-chip[aria-pressed="true"] { background: var(--c-accent-strong); color: var(--c-on-accent); }
 .wc-loc-find { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); margin-bottom: var(--sp-3); }
 .wc-loc-say { min-width: 0; margin: 0; color: var(--c-text-2); font-size: var(--fs-sub); font-weight: var(--fw-bold); line-height: 1.5; text-wrap: balance; }
 .wc-loc-say b { color: var(--c-text); font-weight: var(--fw-heavy); }
 .wc-loc-say a { color: var(--c-text); text-decoration: underline; text-underline-offset: 2px; }
-.wc-region-cap { display: flex; justify-content: space-between; margin: 14px 0 var(--sp-2); padding-top: var(--sp-3); border-top: 1px solid var(--c-line); font-size: var(--fs-sub); font-weight: var(--fw-heavy); }
-.wc-region-cap small { color: var(--c-text-2); font-size: var(--fs-sub); font-weight: var(--fw-bold); }
 /* 출생연도 고르기: 사파리도 칸으로 보이게(테두리·바탕·화살표를 직접) */
 .wc-select-wrap { position: relative; display: inline-flex; align-items: center; min-width: 220px; }
 .wc-select-wrap > svg { position: absolute; right: 14px; color: var(--c-text-2); pointer-events: none; }
