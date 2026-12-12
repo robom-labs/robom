@@ -3,28 +3,29 @@
 // PC · 태블릿은 오른쪽 근육 지도에 그날 동작의 근육이 빛나요. 손님 기본 = 서서만 · 맨몸. 막는 창 없음(처음엔 칩 테두리만 빛남).
 // 동작 목록은 날짜 씨앗이라 브라우저에서만 그려요(굽는 날 ≠ 보는 날). 자리 · 도구 · 동작 id 는 주소 · 서버로 안 나가요(§64-8).
 /* eslint-disable @next/next/no-img-element -- 정적 배포라 이미지 최적화 런타임이 없다. 미리 줄여 둔 webp 를 그대로 쓴다. */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { SeqRunner } from "@/components/sequence/SeqRunner";
 import { moveOf } from "@/components/sequence/moves";
 import { unlock } from "@/components/sequence/sound";
 import { MoveFigure } from "@/components/moves/MoveFigure";
 import { buttonClass } from "@/components/ui";
 import { moveById } from "@/data/moves";
-import { KIT_MOVES, KIT_ROUTINES } from "@/data/moves/kit-data";
+import { KIT_DATA, KIT_MOVES, KIT_ROUTINES } from "@/lib/blocks/kit-data";
 import { MUSCLES, muscleImg, type Muscle } from "@/data/train-gym";
-import type { KitItem } from "@/lib/kit";
+import { picksOf, setupFor, type KitSetup } from "@/lib/kit";
 import { newSequence, type SeqState } from "@/lib/sequence";
 import { KitIcon } from "./KitIcon";
-import { FOCUS_CHIPS, MINUTE_CHIPS, easyAround, itemDose, musclesOfList, strengthList, type SiteFocus, type SiteMinutes } from "./model";
+import { KitPreview } from "./KitPreview";
+import { FOCUS_CHIPS, MINUTE_CHIPS, SITE_LEVEL, itemDose, musclesOfList, strengthDay, type DayBuilt, type SiteFocus, type SiteMinutes } from "./model";
 import { SetupChips } from "./SetupChips";
-import { useKitSetup, useKitToday } from "./store";
+import { pruneKitStrength, rememberKitStrength, toggleKit, useKitSetup, useKitToday, useStrengthRecent } from "./store";
 import "./kit.css";
 
 const musclesOf = (id: string) => moveById(id)?.muscles;
 const nameOf = (id: string) => moveById(id)?.name ?? id;
-const minOf = (seconds: number) => Math.max(1, Math.round(seconds / 60));
-const refsOf = (items: readonly KitItem[]) => items.map((item) => ({ moveId: item.move, reps: item.reps, sec: item.sec ?? item.m, sets: item.sets, restSec: item.restSec ?? 0 }));
 type Open = "warmup" | "cooldown" | null;
+/** 따라 하기(21-P2 진행 화면 · [다른 동작으로] · [쉬운 걸로]) 한 번: 시작 상태 + 미리보기 목록 + 그때 자리 · 도구. */
+type Run = { seq: SeqState; built: DayBuilt[]; setup: KitSetup & { today: boolean } };
 
 function MuscleMap({ keys }: { keys: readonly string[] }) {
   const on = MUSCLES.filter((item) => keys.includes(item.key));
@@ -48,30 +49,41 @@ export function StrengthTab() {
   const [focus, setFocus] = useState<SiteFocus>("full");
   const [minutes, setMinutes] = useState<SiteMinutes>(15);
   const [reroll, setReroll] = useState(0);
-  const [running, setRunning] = useState<SeqState | null>(null);
+  const [running, setRunning] = useState<Run | null>(null);
   const [open, setOpen] = useState<Open>(null);
   const { setup } = view;
 
-  const routine = useMemo(
-    () => (date ? strengthList({ moves: KIT_MOVES, routines: KIT_ROUTINES, setup, focus, minutes, date, reroll }) : null),
-    [date, setup, focus, minutes, reroll],
+  const recent = useStrengthRecent(date);
+  // 3일 넘은 최근 목록은 탭을 열 때 지워요(저장만 · 화면 값은 위 hook 이 다시 읽음).
+  useEffect(() => { if (date) pruneKitStrength(date); }, [date]);
+  const day = useMemo(
+    () => (date ? strengthDay({ data: KIT_DATA, moves: KIT_MOVES, routines: KIT_ROUTINES, setup, focus, minutes, date, reroll, recent }) : null),
+    [date, setup, focus, minutes, reroll, recent],
   );
-  const around = useMemo(() => (date ? easyAround({ moves: KIT_MOVES, routines: KIT_ROUTINES, minutes, date }) : null), [date, minutes]);
+  const routine = day?.routine ?? null;
+  const around = day ? { warmup: day.built.find((block) => block.kind === "warmup"), cooldown: day.built.find((block) => block.kind === "cooldown") } : null;
   const items = routine?.items ?? [];
   const glow = musclesOfList(items.map((item) => item.move), musclesOf) as Muscle[];
 
-  // [따라 하기] = 준비(제자리 · 서서 맨몸) → 근력 → 마무리(서서 늘이기). 이 기기 안 진행 화면(⑱-16)으로 바로.
+  // [따라 하기] = 준비(제자리 · 서서 맨몸) → 근력 → 마무리. 21-P2 따라 하기 화면([다른 동작으로] · [쉬운 걸로] · 시작 전 미리보기 칩).
+  const start = (made: NonNullable<typeof day>, at: string, now: KitSetup & { today: boolean }) =>
+    setRunning({ seq: newSequence(made.line, { day: at, now: Date.now(), moveOf }), built: made.built, setup: now });
   const follow = () => {
-    if (!routine || !around || !date || !items.length) return;
+    if (!day || !date || !items.length) return;
     unlock();
-    const blocks = [
-      { id: "kit-warmup", kind: "warmup" as const, title: "준비", min: minOf(around.warmup.seconds), moves: refsOf(around.warmup.items) },
-      { id: "kit-strength", kind: "strength" as const, title: "근력", min: minOf(routine.seconds), moves: refsOf(items) },
-      { id: "kit-cooldown", kind: "cooldown" as const, title: "마무리", min: minOf(around.cooldown.seconds), moves: refsOf(around.cooldown.items) },
-    ];
-    setRunning(newSequence({ id: `kit-${date}`, date, blocks, name: `근력 ${minutes}분` }, { day: date, now: Date.now(), moveOf }));
+    rememberKitStrength(date, day.routine.template, picksOf(day.routine.items));
+    start(day, date, { ...setup, today: view.today });
   };
-  const side = open && around ? around[open] : null;
+  // 시작 전 미리보기 칩: 오늘만 바꾸고 그 조합으로 다시 짜요(탭 목록도 같이 바뀜).
+  const toggle = (which: "floor" | "band") => {
+    if (!date) return;
+    const result = toggleKit(which, date);
+    const now = setupFor(result.state, date);
+    const made = strengthDay({ data: KIT_DATA, moves: KIT_MOVES, routines: KIT_ROUTINES, setup: now, focus, minutes, date, reroll, recent });
+    rememberKitStrength(date, made.routine.template, picksOf(made.routine.items));
+    start(made, date, { ...now, today: true });
+  };
+  const side = open && around ? around[open] ?? null : null;
 
   return (
     <section className="ui-card kt" aria-labelledby="kt-title">
@@ -119,12 +131,12 @@ export function StrengthTab() {
         </ol>
         <MuscleMap keys={glow} />
       </div>
-      {around && routine && (
+      {around?.warmup && around.cooldown && routine && (
         <div className="kt-blocks">
           <ol className="kt-blocks-row" aria-label="블록 줄">
-            <li><button type="button" className="ui-chip kt-pick kt-block" data-k="warmup" aria-expanded={open === "warmup"} aria-controls="kt-easy" onClick={() => setOpen(open === "warmup" ? null : "warmup")}>준비 <b className="num">{minOf(around.warmup.seconds)}</b>분</button></li>
-            <li><span className="kt-block kt-block--now" data-k="strength">근력 <b className="num">{minOf(routine.seconds)}</b>분</span></li>
-            <li><button type="button" className="ui-chip kt-pick kt-block" data-k="cooldown" aria-expanded={open === "cooldown"} aria-controls="kt-easy" onClick={() => setOpen(open === "cooldown" ? null : "cooldown")}>마무리 <b className="num">{minOf(around.cooldown.seconds)}</b>분</button></li>
+            <li><button type="button" className="ui-chip kt-pick kt-block" data-k="warmup" aria-expanded={open === "warmup"} aria-controls="kt-easy" onClick={() => setOpen(open === "warmup" ? null : "warmup")}>준비 <b className="num">{around.warmup.minutes}</b>분</button></li>
+            <li><span className="kt-block kt-block--now" data-k="strength">근력 <b className="num">{routine.minutes}</b>분</span></li>
+            <li><button type="button" className="ui-chip kt-pick kt-block" data-k="cooldown" aria-expanded={open === "cooldown"} aria-controls="kt-easy" onClick={() => setOpen(open === "cooldown" ? null : "cooldown")}>마무리 <b className="num">{around.cooldown.minutes}</b>분</button></li>
           </ol>
           {side && (
             <ul className="kt-easy" id="kt-easy" data-k={open ?? undefined} aria-label={open === "warmup" ? "준비" : "마무리"}>
@@ -137,7 +149,16 @@ export function StrengthTab() {
       <button type="button" className={buttonClass({ variant: "primary", block: true, className: "kt-follow kt-follow--bottom" })} onClick={follow} disabled={!items.length}>
         <KitIcon kind="play" size={15} />따라 하기
       </button>
-      {running && <SeqRunner key={running.id} initial={running} onClose={() => setRunning(null)} />}
+      <a className="kt-gym" href="/train/#gym">헬스 기록</a>
+      {running && (
+        <SeqRunner
+          key={running.seq.id + running.built.map((block) => block.items.map((item) => item.move).join()).join("|")}
+          initial={running.seq}
+          onClose={() => setRunning(null)}
+          kit={{ setup: running.setup, level: SITE_LEVEL }}
+          preview={<KitPreview built={running.built} setup={running.setup} chips onToggle={toggle} dark />}
+        />
+      )}
     </section>
   );
 }

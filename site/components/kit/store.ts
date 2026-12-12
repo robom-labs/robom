@@ -3,11 +3,16 @@
 // 칩 = 오늘만 · [계속 이렇게] = 기본 · 같은 쪽 3일 = 기본(되돌리기) — 규칙은 lib/kit setup.ts 그대로.
 // 주소 · 서버 요청에는 넣지 않아요. 저장이 막힌 브라우저는 이번 화면 안에서만 기억해요.
 import { useMemo, useSyncExternalStore } from "react";
-import { chooseToday, isTodayOnly, keepToday, readSetup, setDefault, setupFor, toggleToday, undoPromote, type KitSetup, type KitSetupState, type ToggleResult } from "@/lib/kit";
+import { chooseToday, isTodayOnly, keepToday, readSetup, setDefault, setupFor, toggleToday, undoPromote, type KitSetup, type KitPick, type KitRecent, type KitSetupState, type ToggleResult } from "@/lib/kit";
 import { todayInKorea } from "@/lib/dates";
+import { KIT_EVENT } from "@/lib/blocks/kit-store";
 import { KIT_SETUP_KEY } from "./model";
+import { STRENGTH_RECENT_KEY, parseRecent, pruneStrength, recentFor, rememberStrength } from "./recent";
 
-const EVENT = "robom:kit-setup";
+const RECENT_EVENT = "robom:strength-recent";
+
+/** 따라 하기 화면(lib/blocks/kit-store)과 같은 알림 — 거기서 칩을 바꿔도 탭이 따라와요. */
+const EVENT = KIT_EVENT;
 let memory: string | null = null;
 
 function readRaw(): string {
@@ -66,3 +71,30 @@ export const keepKit = (date: string) => write(keepToday(current(), date));
 export const undoKit = (previous: KitSetup, date: string) => write(undoPromote(current(), previous, date));
 /** 설정 › 근력: 기본값 */
 export const setKitDefault = (setup: KitSetup) => write(setDefault(current(), setup));
+
+// ── 최근 3일(robom:strength:recent:v1 · components/kit/recent.ts) ──
+
+function readRecentRaw(): string {
+  try { return window.localStorage.getItem(STRENGTH_RECENT_KEY) ?? ""; } catch { return ""; }
+}
+function subscribeRecent(onChange: () => void) {
+  const onStorage = (event: StorageEvent) => { if (event.key === null || event.key === STRENGTH_RECENT_KEY) onChange(); };
+  window.addEventListener(RECENT_EVENT, onChange);
+  window.addEventListener("storage", onStorage);
+  return () => { window.removeEventListener(RECENT_EVENT, onChange); window.removeEventListener("storage", onStorage); };
+}
+
+/** lib/kit 에 넘길 최근 목록(오늘 것 · 3일 넘은 것 빼고). */
+export function useStrengthRecent(date: string | null): KitRecent {
+  const raw = useSyncExternalStore(subscribeRecent, readRecentRaw, () => "");
+  return useMemo(() => (date ? recentFor(parseRecent(raw, date), date) : []), [raw, date]);
+}
+
+const storage = () => { try { return window.localStorage; } catch { return null; } };
+/** [따라 하기]: 고른 틀 id · 동작 id 를 남기고 3일 넘은 것은 지워요. */
+export function rememberKitStrength(date: string, template: string | null, picks: readonly KitPick[]) {
+  if (!template) return;
+  if (rememberStrength(date, template, picks, storage())) window.dispatchEvent(new Event(RECENT_EVENT));
+}
+/** 탭을 열 때 3일 넘은 것 지우기. */
+export const pruneKitStrength = (date: string) => pruneStrength(date, storage());

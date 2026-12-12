@@ -163,3 +163,7 @@
 .kt-easy { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
 .kt-easy li { display: inline-flex; align-items: baseline; gap: 6px; padding: var(--sp-1) var(--sp-3); border-radius: var(--rad-pill); background: var(--c-sunken); color: var(--c-text); font-size: var(--fs-sub); font-weight: var(--fw-bold); }
 .kt-easy small { color: var(--c-text-2); font-family: var(--ff-num); }
+
+/* 근력 탭 맨 아래 [헬스 기록](헬스 탭 #gym 으로) */
+.kt-gym { display: inline-flex; align-items: center; align-self: center; min-height: var(--tap); padding: 0 var(--sp-3); color: var(--c-text-2); font-size: var(--fs-sub); font-weight: var(--fw-bold); text-decoration: underline; text-underline-offset: 3px; }
+.kt-gym:hover { color: var(--c-text); }

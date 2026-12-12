@@ -4,7 +4,7 @@
 // 카드 = 그림 + 이름 + 아이콘(자리 · 도구 · 짚어도 됨 · 꼭 필요한 것). 맨 아래 "아프면 멈춤" 한 줄.
 import { useMemo, useState } from "react";
 import { MoveFigure } from "@/components/moves/MoveFigure";
-import { KIT_MOVES } from "@/data/moves/kit-data";
+import { KIT_MOVES } from "@/lib/blocks/kit-data";
 import type { KitMove } from "@/lib/kit";
 import { KitIcon } from "./KitIcon";
 import { ALL_FILTER, DICT_GEARS, DICT_GROUPS, DICT_PARTS, DICT_STANCES, cardIcons, isAllFilter, matchDict, mySetupFilter, toggleIn, type DictFilter } from "./model";

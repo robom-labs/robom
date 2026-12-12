@@ -23,7 +23,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
         subs: [
           { key: "plan", label: "내 플랜", href: "/plan/", on: "plan" },
           { key: "run", label: "러닝", href: "/train/", on: "train" },
-          { key: "gym", label: "근력", href: "/train/#gym" },
+          { key: "gym", label: "근력", href: "/train/#strength" },
           { key: "diet", label: "식단", href: "/train/#diet" },
         ],
       }),

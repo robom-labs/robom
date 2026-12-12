@@ -1,12 +1,14 @@
 // 사이트 근력 탭 · 사전 동작 거르기(21-W1 · REVISION §64-7 · 64-8)의 계산 — 순수 함수만(자료는 부르는 쪽이 넘겨요).
 // 짜기 · 거르기 규칙은 lib/kit 한 벌을 그대로 써요. 여기는 화면 말(칩 낱말) · 사전 거르기 · 카드 아이콘 고르기뿐.
 // 자리 · 도구 값은 기기 안(robom:strength:setup:v1)에만 — 주소 · 요청에 넣지 않아요(§64-8).
-import { buildCooldown, buildStrength, buildWarmup, inSetup, type EasyRoutine, type KitGear, type KitLevel, type KitMove, type KitNeed, type KitPart, type KitRoutines, type KitSetup, type StrengthRoutine } from "@/lib/kit";
+import { startLine, moveRefOf, type KitBuilt, type KitData } from "@/lib/blocks/kit";
+import type { BlockLine } from "@/lib/blocks/types";
+import { buildStrength, inSetup, type KitGear, type KitLevel, type KitMove, type KitNeed, type KitPart, type KitRecent, type KitRoutines, type KitSetup, type StrengthRoutine } from "@/lib/kit";
 
 /** 기기 안 한 칸(앱과 같은 이름 · lib/kit KitSetupState 꼴). */
 export const KIT_SETUP_KEY = "robom:strength:setup:v1";
 
-/** 사이트에는 수준 값이 없어요 → 초보 먼저(§64-8): 입문(★2 까지 · 1세트 · 뜀 0). */
+/** 사이트에는 동기화된 수준 값이 아직 없어요(서버 sync_pull settings.fit_level 을 읽는 곳 0) → 초보 먼저(§64-8): 입문(★2 까지 · 1세트 · 뜀 0). */
 export const SITE_LEVEL: KitLevel = 3;
 
 /** 칩 낱말(어디서나 같은 넷 · §64-1). */
@@ -28,20 +30,37 @@ export type SiteFocus = (typeof FOCUS_CHIPS)[number]["value"];
 export const MINUTE_CHIPS = [10, 15, 20, 30] as const;
 export type SiteMinutes = (typeof MINUTE_CHIPS)[number];
 
-export type StrengthAsk = { moves: readonly KitMove[]; routines: KitRoutines; setup: KitSetup; focus: SiteFocus; minutes: number; date: string; reroll?: number };
+export type StrengthAsk = { moves: readonly KitMove[]; routines: KitRoutines; setup: KitSetup; focus: SiteFocus; minutes: number; date: string; reroll?: number; recent?: KitRecent };
 
-/** 근력 목록 한 벌(lib/kit buildStrength · 사이트 수준). 최근 기록은 사이트에서 안 써요 → 같은 날 · 같은 조합이면 앱과 같은 첫 목록. */
+/** 근력 목록 한 벌(lib/kit buildStrength · 사이트 수준). recent = 이 기기 최근 3일(오늘 것 빼고) → 최근 2개에 나온 동작은 뒤로. */
 export function strengthList(ask: StrengthAsk): StrengthRoutine {
-  return buildStrength({ moves: ask.moves, routines: ask.routines, date: ask.date, minutes: ask.minutes, setup: ask.setup, focus: ask.focus, level: SITE_LEVEL, reroll: ask.reroll ?? 0 });
+  return buildStrength({ moves: ask.moves, routines: ask.routines, date: ask.date, minutes: ask.minutes, setup: ask.setup, focus: ask.focus, level: SITE_LEVEL, reroll: ask.reroll ?? 0, recent: ask.recent ?? [] });
 }
 
+export type DayBuilt = KitBuilt & { title: string };
+export type StrengthDay = { routine: StrengthRoutine; line: BlockLine; built: DayBuilt[] };
+
 /**
- * 근력만 하는 날의 앞뒤(§64-2 · 64-9 ①): 준비 = 제자리 틀(5분 · 서서 · 맨몸 · 길 동작 0) · 마무리 = 서서 늘이기(30분이면 5분 · 아니면 3분).
- * 자리 · 도구 대답과 상관없어요(늘 서서 · 맨몸).
+ * 근력 탭 하루 줄(§64-2 · 64-9 ①): 준비(제자리 · 서서 맨몸) → 근력(탭에 보이는 목록 그대로) → 마무리(서서 늘이기, 30분이면 5분 · 아니면 3분).
+ * 준비 · 마무리는 따라 하기(21-P2)와 같은 lib/blocks startLine 으로 만들어요 — 자리 · 도구 대답과 상관없이 늘 서서 · 맨몸.
  */
-export function easyAround(ask: Pick<StrengthAsk, "moves" | "routines" | "minutes" | "date">): { warmup: EasyRoutine; cooldown: EasyRoutine } {
-  const base = { moves: ask.moves, routines: ask.routines, date: ask.date, level: SITE_LEVEL, next: "strength" as const };
-  return { warmup: buildWarmup({ ...base, minutes: 5 }), cooldown: buildCooldown({ ...base, minutes: ask.minutes >= 30 ? 5 : 3 }) };
+export function strengthDay(ask: StrengthAsk & { data: KitData }): StrengthDay {
+  const routine = strengthList(ask);
+  const base: BlockLine = {
+    id: `kit-${ask.date}`, date: ask.date, slot: null, name: `근력 ${ask.minutes}분`, updatedAt: 0,
+    blocks: [
+      { id: "kit-warmup", kind: "warmup", title: "준비", min: 5 },
+      { id: "kit-strength", kind: "strength", title: "근력", min: routine.minutes || ask.minutes, ...(routine.template ? { routineId: routine.template } : {}), moves: routine.items.map(moveRefOf) },
+      { id: "kit-cooldown", kind: "cooldown", title: "마무리", min: ask.minutes >= 30 ? 5 : 3 },
+    ],
+  };
+  const made = startLine(base, { data: ask.data, setup: ask.setup, date: ask.date, level: SITE_LEVEL });
+  const strength: KitBuilt = { blockId: "kit-strength", kind: "strength", template: routine.template, minutes: routine.minutes, items: routine.items, moves: routine.items.map(moveRefOf) };
+  const title = (id: string) => base.blocks.find((block) => block.id === id)?.title ?? "";
+  const built = [made.built.find((block) => block.kind === "warmup"), strength, made.built.find((block) => block.kind === "cooldown")]
+    .filter((block): block is KitBuilt => !!block)
+    .map((block) => ({ ...block, title: title(block.blockId) }));
+  return { routine, line: made.line, built };
 }
 
 /** 한 줄 기준 글: "2 × 10회" · "1 × 30초" · "2 × 20m". */

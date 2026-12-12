@@ -409,7 +409,8 @@ test("앱 틀은 묶음 4개(달리기·둘러보기·도움·나)의 메뉴·�
   const trainSide = train.slice(train.indexOf('<aside class="sh-side"'), train.indexOf("</aside>"));
   assert.match(trainSide, /<a href="\/plan\/" class="sh-it" aria-current="true"/);
   assert.match(trainSide, /<div class="sh-subs" role="group" aria-label="훈련 안">[\s\S]*<a href="\/train\/" aria-current="page">러닝</);
-  assert.match(trainSide, /<a href="\/train\/#gym">근력</);
+  assert.match(trainSide, /<a href="\/train\/#strength">근력</, "메뉴 근력 = 근력 탭(21-W1)");
+  assert.doesNotMatch(trainSide, /<a href="\/train\/#gym">/, "헬스 탭은 메뉴에 없고 근력 탭 아래 [헬스 기록]으로");
   assert.match(trainSide, /<a href="\/train\/#diet">식단</);
 });
 
