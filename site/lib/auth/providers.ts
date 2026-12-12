@@ -19,6 +19,9 @@ const ALL: readonly ProviderInfo[] = [
 
 export const PROVIDERS: readonly ProviderInfo[] = ALL.filter((item) => item.key !== "naver" || NAVER_ENABLED);
 
+/** 화면 글에 쓰는 켜진 로그인 방법 이름(예: "카카오·Google"). 글에 이름을 박지 말고 이것을 쓴다 — 꺼진 방법이 글에 남지 않게. */
+export const PROVIDER_NAMES = PROVIDERS.map((item) => item.name).join("·");
+
 export function providerInfo(key: string | null | undefined): ProviderInfo | null {
   return ALL.find((item) => item.key === key) ?? null;
 }

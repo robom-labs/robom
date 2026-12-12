@@ -39,22 +39,16 @@ function previewItems(now: number): LiveNotification[] {
   ];
 }
 
-export function NotifyBell() {
+/** 내 알림 창구(회원 · 서버 있는 빌드만, 아니면 null). 종 · 폰 머리줄 프로필 점 · "나" 알림 줄이 같이 쓴다. */
+export function useNotifyDb(): LiveDb | null {
   const view = useMemberView();
   const liveDb = useLiveDb();
-  const db: LiveDb | null = view.status === "member" && liveDb ? liveDb : null;
-  const [open, setOpen] = useState(false);
-  const [items, setItems] = useState<LiveNotification[] | null>(null);
-  const [unread, setUnread] = useState(0);
-  const [tab, setTab] = useState<"all" | NotifyGroup>("all");
-  const [state, setState] = useState<"idle" | "loading" | "error">("idle");
-  const [now, setNow] = useState(0);
-  const rootRef = useRef<HTMLDivElement>(null);
-  const headRef = useRef<HTMLHeadingElement>(null);
-  const bellRef = useRef<HTMLButtonElement>(null);
-  const panelId = useId();
+  return view.status === "member" && liveDb ? liveDb : null;
+}
 
-  // 회원: 안 읽은 수(처음 한 번 + 1분마다). 화면이 숨으면 쉼.
+/** 안 읽은 알림 수(처음 한 번 + 1분마다, 화면이 숨으면 쉼). 손님 · 서버 없는 빌드는 0. */
+export function useUnreadCount(db: LiveDb | null): [number, (next: number | ((value: number) => number)) => void] {
+  const [unread, setUnread] = useState(0);
   useEffect(() => {
     if (!db) return;
     let alive = true;
@@ -63,6 +57,22 @@ export function NotifyBell() {
     const timer = window.setInterval(tick, 60_000);
     return () => { alive = false; window.clearInterval(timer); };
   }, [db]);
+  return [db ? unread : 0, setUnread];
+}
+
+/** variant "row" = "나" 화면(폰) 알림 줄(⑲ 62-2 — 폰 머리줄에는 종이 없고 프로필 점만). 펼친 창은 같다. */
+export function NotifyBell({ variant = "bell" }: { variant?: "bell" | "row" }) {
+  const db = useNotifyDb();
+  const [open, setOpen] = useState(false);
+  const [items, setItems] = useState<LiveNotification[] | null>(null);
+  const [unread, setUnread] = useUnreadCount(db);
+  const [tab, setTab] = useState<"all" | NotifyGroup>("all");
+  const [state, setState] = useState<"idle" | "loading" | "error">("idle");
+  const [now, setNow] = useState(0);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const headRef = useRef<HTMLHeadingElement>(null);
+  const bellRef = useRef<HTMLButtonElement>(null);
+  const panelId = useId();
 
   const load = useCallback(async () => {
     setNow(Date.now());
@@ -73,7 +83,7 @@ export function NotifyBell() {
     setItems(result.data);
     setUnread(result.data.filter((item) => !item.readAt).length);
     setState("idle");
-  }, [db]);
+  }, [db, setUnread]);
 
   const toggle = () => {
     const next = !open;
@@ -113,11 +123,20 @@ export function NotifyBell() {
   const preview = !db;
 
   return (
-    <div className="nb" ref={rootRef}>
-      <button ref={bellRef} type="button" className="sh-bell" aria-label={dot ? `알림 · 새 알림 ${unread}개` : "알림"} title="알림" aria-expanded={open} aria-controls={open ? panelId : undefined} onClick={toggle}>
-        <UtilIcon name="bell" size={19} />
-        {dot && <i className="nb-dot" aria-hidden="true" />}
-      </button>
+    <div className={variant === "row" ? "nb nb--row" : "nb"} ref={rootRef}>
+      {variant === "row" ? (
+        <button ref={bellRef} type="button" className="nb-row" aria-label={dot ? `알림 · 새 알림 ${unread}개` : "알림"} aria-expanded={open} aria-controls={open ? panelId : undefined} onClick={toggle}>
+          <span className="nb-row-ic"><UtilIcon name="bell" size={22} /></span>
+          <b>알림</b>
+          {dot && <span className="nb-row-n num" aria-hidden="true">{unread > 99 ? "99+" : unread}</span>}
+          <UtilIcon name="chev" size={20} />
+        </button>
+      ) : (
+        <button ref={bellRef} type="button" className="sh-bell" aria-label={dot ? `알림 · 새 알림 ${unread}개` : "알림"} title="알림" aria-expanded={open} aria-controls={open ? panelId : undefined} onClick={toggle}>
+          <UtilIcon name="bell" size={19} />
+          {dot && <i className="nb-dot" aria-hidden="true" />}
+        </button>
+      )}
       {open && (
         <div className="nb-panel" id={panelId} role="dialog" aria-labelledby={`${panelId}-h`}>
           <div className="nb-hd">
