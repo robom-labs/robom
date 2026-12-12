@@ -70,14 +70,17 @@ const subscribeAsked = (onChange: () => void) => { window.addEventListener("robo
 
 /** 알약 아래 띠 하나(처음 확인 · 위치 쓰기 · 여행 칩 · 내 동네로). 셸의 알약(RegionPill)이 그린다.
  *  화면이 열릴 때 위치를 묻지 않는다 — 스위치 켜짐 + 위치 약관 동의 기록 + 브라우저 허락이 다 있을 때만 조용히 한 번(autoLocateOnce). */
+const noopSubscribe = () => () => {};
+
 export function RegionNotice() {
   const where = useWhere();
   const asked = useSyncExternalStore(subscribeAsked, readAsked, () => true);
   const autoOn = useSyncExternalStore(subscribeLocAuto, locAutoSnapshot, locAutoServerSnapshot);
   const locState = useLocation();
-  const [mounted, setMounted] = useState(false);
+  // 마운트 뒤에만 그린다(서버 렌더 · 첫 하이드레이션은 false) — effect 안 setState 대신 외부 저장소로 읽는다.
+  const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
   const [hideAway, setHideAway] = useState<string | null>(null);
-  useEffect(() => { setMounted(true); locAutoCheck(askServer); }, []);
+  useEffect(() => { locAutoCheck(askServer); }, []);
   useEffect(() => { if (autoOn) void autoLocateOnce(); }, [autoOn]);
   if (!mounted) return null;
 
