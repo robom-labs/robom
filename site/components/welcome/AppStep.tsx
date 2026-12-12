@@ -36,7 +36,8 @@ export function AppStep() {
         <Chip tone="ok" icon={<IconCheck size={12} strokeWidth={3} />}>가입 완료</Chip>
       </div>
 
-      <div className="wc-phone">
+      {/* 로봄 앱 웹 화면에서는 이 QR·Play 칸을 숨긴다(styles/shell.css [data-app-off]). */}
+      <div className="wc-phone" data-app-off="">
         <div className="wc-qr">
           <img src={INSTALL_QR_SRC} alt="로봄 앱 받는 곳 QR" width={132} height={132} />
           <small>휴대폰으로 찍기</small>
