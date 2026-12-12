@@ -1,7 +1,7 @@
 // 로봄 앱 웹 화면(UA 에 RobomApp/)에서는 사이트 왼쪽 메뉴 줄과 휴대폰으로 보내기·앱 받기(QR)를 숨긴다.
 // app/layout.tsx 머리 인라인 스크립트가 <html data-robom-app="1"> 을 달고, styles/shell.css 끝 규칙이 숨긴다. 보통 브라우저는 그대로.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { register } from "node:module";
 import test from "node:test";
 import vm from "node:vm";
@@ -65,9 +65,22 @@ test("CSS: 앱일 때만 왼쪽 메뉴 줄·보내기 버튼을 숨기고 본문
   for (const sel of ['[data-overlay="phone"]', ".rd-phone", ".plan-send-note"]) assert.ok(hide[1].includes(`html[data-robom-app] ${sel}`), sel);
   // 앱 규칙은 모두 html[data-robom-app] 아래에만 — 다른 overlay(찾기·동네·전체 메뉴)는 숨기지 않는다.
   const appRules = shell.split("\n").filter((line) => line.startsWith("html[data-robom-app]"));
-  assert.equal(appRules.length, 3);
+  assert.equal(appRules.length, 5);
   assert.ok(!/data-overlay="(search|region|more|menu)"/.test(shell));
-  assert.ok(!/sh-top|sh-tabs/.test(appRules.join("\n")), "위 줄·아래 탭은 건드리지 않음");
+  assert.ok(!/sh-top/.test(appRules.join("\n")), "위 줄은 건드리지 않음");
+});
+
+test("CSS: 앱일 때만 사이트 아래 탭을 숨기고 탭 몫 여백(--tabs-h)을 0 으로", () => {
+  assert.match(shell, /^html\[data-robom-app\] \.sh-tabs \{ display: none; \}$/m);
+  assert.match(shell, /^html\[data-robom-app\] \{ --tabs-h: 0px; \}$/m);
+  // 아래 여백은 --tabs-h 로만 잡는다: 휴대폰 폭 본문 아래 여백과 아래 탭 높이 모두 그 값을 쓴다.
+  assert.match(shell, /@media \(max-width: 767px\) \{\n  :root \{ --top-h: 56px; --tabs-h: 66px; \}\n  \.sh-side \{ display: none; \}\n  \.sh-main \{ margin-left: 0; padding-bottom: calc\(var\(--tabs-h\) \+ env\(safe-area-inset-bottom, 0px\)\); \}/);
+  assert.match(shell, /\n  \.sh-tabs \{ position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid;/);
+  // html[data-robom-app](특정도 0,1,1)이 :root(0,1,0)보다 세서 휴대폰 폭 --tabs-h: 66px 을 이긴다. 다른 곳은 --tabs-h 를 다시 정하지 않는다.
+  const css = ["app", "components", "styles"].flatMap((dir) => readdirSync(new URL(dir + "/", root), { recursive: true }).filter((f) => f.endsWith(".css")).map((f) => `${dir}/${f}`));
+  const setters = css.filter((f) => /--tabs-h\s*:/.test(read(f))).sort();
+  assert.deepEqual(setters, ["styles/shell.css", "styles/tokens.css"]);
+  assert.equal(read("styles/shell.css").match(/--tabs-h\s*:/g).length, 2);
 });
 
 test("보통 규칙(data 없음)은 그대로: 왼쪽 메뉴 248/76, 768 아래에서만 숨김", () => {
