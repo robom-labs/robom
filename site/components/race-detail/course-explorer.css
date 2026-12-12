@@ -92,3 +92,5 @@
   .rcx-dialog-sp { display: none; }
   .rcx-dialog-head .rcx-tabs { order: 5; flex: 1 1 100%; }
 }
+/* v2 5 대회 2차: 공식이 아닌 장소 좌표 칩(지난 대회 기준 · 대략 위치). */
+.rcx-basis { align-self: center; margin-left: 8px; padding: 2px 8px; border-radius: var(--rad-pill); background: var(--c-warn-tint); color: var(--c-warn); font-size: var(--fs-tag); font-style: normal; font-weight: var(--fw-bold); line-height: 1.4; white-space: nowrap; }

@@ -82,6 +82,16 @@ test("출발·도착 장소 자료 읽기: 좌표·확인 날·종목 이유", (
   assert.deepEqual(parseRaceVenues(null), {});
 });
 
+test("장소 좌표 근거(basis): 없거나 모르는 값이면 올해 공식", () => {
+  const v = parseRaceVenues({
+    a: { name: "광장", lat: 37.5, lng: 127, checked: "2026-12-10", basis: "last-year" },
+    b: { name: "광장", lat: 37.5, lng: 127, checked: "2026-12-10", basis: "approx" },
+    c: { name: "광장", lat: 37.5, lng: 127, checked: "2026-12-10" },
+    d: { name: "광장", lat: 37.5, lng: 127, checked: "2026-12-10", basis: "guess" },
+  });
+  assert.deepEqual([v.a.basis, v.b.basis, v.c.basis, v.d.basis], ["last-year", "approx", "official-2027", "official-2027"]);
+});
+
 test("공식 코스 기간(12/8~4/30) 대회: 모든 종목이 선 또는 출발·도착 장소(이유·공식 쪽)로 정해져 있다", async () => {
   const courses = parseRaceCourses(JSON.parse(await readFile(new URL("../data/race-courses.json", import.meta.url), "utf8")));
   const venues = parseRaceVenues(JSON.parse(await readFile(new URL("../data/race-venues.json", import.meta.url), "utf8")));
