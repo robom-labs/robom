@@ -227,9 +227,9 @@ test("대회 상세: 주 버튼은 상태를 따른다(접수 전·접수 중)",
   assert.match(sectionOf(html, "rd-join-t"), /접수 열리기 전날/, `${soon.id}: 알림 내용`);
 });
 
-test("대회 상세: 지난 대회 기준 · 대략 위치 장소는 작은 칩, 공식 장소는 칩 없음", async () => {
+test("대회 상세: 지난 대회 · 대략 위치 장소는 작은 칩, 공식 장소는 칩 없음", async () => {
   const venues = JSON.parse(await readFile(new URL("../data/race-venues.json", import.meta.url), "utf8"));
-  const CHIP = { "last-year": "지난 대회 기준", approx: "대략 위치" };
+  const CHIP = { "last-year": "지난 대회", approx: "대략 위치" };
   let chipped = 0;
   for (const [id, venue] of Object.entries(venues)) {
     if (id.startsWith("_") || !byId.has(id) || !venue.name) continue;
