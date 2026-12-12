@@ -11,7 +11,7 @@
 //  3) 내 대회(myRaceId)가 1)·2)에 맞으면 그 대회(날짜 확정 · 예정 모두). 종목 = 내가 고른 종목(그 대회 종목일 때) → 아니면 달린 거리에 맞는 종목 → 없으면 null.
 //  4) 내 대회가 아니면(auto · 기본 켬): 날짜 "확정"(confirmed) 대회 가운데 달린 거리에 맞는 종목이 있는 대회가 **딱 하나**일 때만 그 대회.
 //     같은 날 같은 곳에 맞는 대회가 둘 이상이면 고르지 않는다(null) — 화면이 racesOnRunDay 목록으로 물어볼 수 있다. 거리를 모르면 auto 없음.
-//  5) 거리 맞음: 종목 거리 d(km)에 대해 0.9d ≤ 달린 km ≤ 1.1d + 0.3(트레일은 0.8d ~ 1.2d + 0.5 — 산길 GPS 오차). 이름에 거리가 없는 종목(건강달리기 등)은 거리로 못 맞춘다.
+//  5) 거리 맞음: 종목 거리 d(km)에 대해 |달린 km − d| ≤ 15%·d(모든 종목 같음 · 트레일도). 이름에 거리가 없는 종목(건강달리기 등)은 거리로 못 맞춘다.
 
 import type { Race } from "../data/races";
 
@@ -95,12 +95,16 @@ export function distanceKmOf(item: { label: string; group?: string }): number | 
   return null;
 }
 
+/** 거리 비교 폭(종목 거리의 ±15% — 길 있는 기록 · 길 없는 기록 모두). */
+export const DISTANCE_TOLERANCE = 0.15;
+
+const within = (km: number, d: number) => Math.abs(km - d) <= d * DISTANCE_TOLERANCE + 1e-9;
+
 /** 달린 km 가 종목에 맞는가(규칙 5). */
 export function fitsDistance(item: { label: string; group?: string }, km: number): boolean {
   const d = distanceKmOf(item);
   if (d == null || !(km > 0)) return false;
-  const trail = item.group === "trail" || /트레일/.test(item.label);
-  return trail ? km >= d * 0.8 && km <= d * 1.2 + 0.5 : km >= d * 0.9 && km <= d * 1.1 + 0.3;
+  return within(km, d);
 }
 
 /** 맞는 종목 가운데 거리가 가장 가까운 것의 이름. 없으면 null. */
@@ -139,9 +143,6 @@ export function racesOnRunDay<T extends RaceLite>(query: Pick<RunRaceQuery, "sta
 }
 
 /** 인증 제목에 쓸 대회 하나(규칙 1~5). 없으면 null(= 제목은 보통 꼴). */
-/** 길 없는 기록의 거리 비교 폭(내 대회 거리 ±15%). */
-export const NO_ROUTE_TOLERANCE = 0.15;
-
 export function raceForRun(query: RunRaceQuery, races: readonly RaceLite[]): RunRace | null {
   const day = runDayKst(query.start);
   if (!day) return null;
@@ -166,7 +167,7 @@ export function raceForRun(query: RunRaceQuery, races: readonly RaceLite[]): Run
       }
     }
     const d = target ? distanceKmOf(target) : null;
-    if (!target || d == null || Math.abs(km - d) > d * NO_ROUTE_TOLERANCE) return null;
+    if (!target || d == null || !within(km, d)) return null;
     return pack(race, target.label, true);
   }
 

@@ -36,19 +36,20 @@ test("시·군·구 열쇠: 긴 시·도 이름 · 통합 이름 · 세종, 시�
   assert.equal(regionKey(null), null);
 });
 
-test("종목 거리 · 거리 맞음(0.9d ~ 1.1d+0.3 · 트레일 0.8d ~ 1.2d+0.5)", () => {
+test("종목 거리 · 거리 맞음(모든 종목 ±15%)", () => {
   assert.equal(distanceKmOf({ label: "풀", group: "full" }), 42.195);
   assert.equal(distanceKmOf({ label: "하프", group: "half" }), 21.0975);
   assert.equal(distanceKmOf({ label: "10K", group: "10k" }), 10);
   assert.equal(distanceKmOf({ label: "트레일 28K", group: "trail" }), 28);
   assert.equal(distanceKmOf({ label: "7.5K", group: "etc" }), 7.5);
   assert.equal(distanceKmOf({ label: "건강달리기", group: "etc" }), null);
-  assert.ok(fitsDistance({ label: "10K", group: "10k" }, 9.0));
-  assert.ok(fitsDistance({ label: "10K", group: "10k" }, 11.3));
-  assert.ok(!fitsDistance({ label: "10K", group: "10k" }, 8.9));
-  assert.ok(!fitsDistance({ label: "10K", group: "10k" }, 11.4));
+  assert.ok(fitsDistance({ label: "10K", group: "10k" }, 8.5));
+  assert.ok(fitsDistance({ label: "10K", group: "10k" }, 11.5));
+  assert.ok(!fitsDistance({ label: "10K", group: "10k" }, 8.4));
+  assert.ok(!fitsDistance({ label: "10K", group: "10k" }, 11.6));
   assert.ok(fitsDistance({ label: "하프", group: "half" }, 21.43));
-  assert.ok(fitsDistance({ label: "트레일 28K", group: "trail" }, 23));
+  assert.ok(fitsDistance({ label: "트레일 28K", group: "trail" }, 23.8), "트레일도 같은 ±15%");
+  assert.ok(!fitsDistance({ label: "트레일 28K", group: "trail" }, 23.7));
   assert.ok(!fitsDistance({ label: "건강달리기", group: "etc" }, 5));
   assert.ok(!fitsDistance({ label: "5K", group: "5k" }, 0));
 });
@@ -197,4 +198,14 @@ test("기본값 auto = true(내 대회 없이도 확정 대회 하나면 붙음)
   assert.equal(raceForRun(q, RACES)?.raceId, "seongnam-heritage-run");
   assert.equal(raceForRun({ ...q, auto: undefined }, RACES)?.raceId, "seongnam-heritage-run");
   assert.equal(raceForRun({ ...q, auto: false }, RACES), null);
+});
+
+test("길 있는 기록도 ±15% 끝값: 10K = 8.5 · 11.5 맞음 · 8.4 · 11.6 안 맞음", () => {
+  const q = { start: "2026-12-12", regions: "경기 성남시" };
+  assert.equal(raceForRun({ ...q, km: 8.5 }, RACES)?.distance, "10K");
+  assert.equal(raceForRun({ ...q, km: 11.5 }, RACES)?.distance, "10K");
+  assert.equal(raceForRun({ ...q, km: 8.4 }, RACES), null);
+  assert.equal(raceForRun({ ...q, km: 11.6 }, RACES), null);
+  // 내 대회여도 거리가 15% 밖이면 종목은 비움(이름은 붙음)
+  assert.equal(raceForRun({ ...q, km: 11.6, myRaceId: "seongnam-heritage-run" }, RACES)?.distance, null);
 });
