@@ -1,5 +1,5 @@
 "use client";
-// 기록 상세(24판 PcRunDetail·RunDetail, LAYOUT_MAP §3). 틀 E: 빵부스러기 → 머리(이름·칩·날짜·장소, 코랄 "공유 카드 만들기") →
+// 기록 상세(24판 PcRunDetail·RunDetail, LAYOUT_MAP §3). 틀 E: 빵부스러기 → 머리(이름·칩·날짜·장소, 코랄 "기록 카드"(20-P2 [저장] · [인증] 칸으로)) →
 // 지도 2/3 + 핵심 숫자 1/3 → 왼쪽(목표와 실제 · 1km마다 · 심박 구간/케이던스 · 더 깊이(프리미엄)) / 오른쪽(코치 · 그때 날씨 · 신발 · 기록 출처).
 // 그래프 세 개(페이스·심박·고도)와 지도 위 점은 같은 위치를 함께 따라간다. 숫자는 예시 러너 피리의 기록(미리 보기)이다.
 import { useMemo, useState, type PointerEvent } from "react";
@@ -8,8 +8,7 @@ import { IconRobom, IconShare, IconWatch } from "@/components/log/LogIcons";
 import { HIDE_KM, type RouteBand } from "@/components/log/RouteMap";
 import { RunMap } from "@/components/log/RunMap";
 import { SCENES } from "@/components/log/scenes";
-import { openOverlay } from "@/components/shell/overlay-bus";
-import { A, Chip, Modal, PremiumChip, Segmented, buttonClass, toast } from "@/components/ui";
+import { A, Chip, PremiumChip, Segmented, buttonClass, toast } from "@/components/ui";
 import { HR_ZONES, LOG_ALL, RUN_TYPES, SHOES, clock, fullDate, shiftDetail, toSec, WEEKDAYS, type RunDetail, type Split } from "@/data/log";
 import { dowOf } from "@/lib/preview-clock";
 import { usePreviewClock } from "@/lib/use-preview-clock";
@@ -20,8 +19,6 @@ import { sameDayRecords } from "@/lib/board/cert-records";
 import { useToday } from "@/lib/use-today";
 import { detailCertRecords } from "./cert-records";
 
-/** 피리의 연속 주(오늘 화면과 같은 이야기) */
-const STREAK_WEEKS = 6;
 const PREVIEW_NOTE = "미리 보기 · 새 앱에서 가능";
 const ZONE_COLORS = ["#c3cedd", "var(--blue)", "var(--green)", "var(--gold)", "var(--coral)"];
 const naverSearch = (query: string) => `https://map.naver.com/p/search/${encodeURIComponent(query)}`;
@@ -44,7 +41,6 @@ export function RunDetailView({ detail: storyDetail }: { detail: RunDetail }) {
   const r = d.run;
   const [cursor, setCursor] = useState(() => d.series.km.findIndex((km) => km >= Math.min(3.5, r.km / 2)));
   const [zoneTab, setZoneTab] = useState<"hr" | "cad">(d.zones || !d.cadence ? "hr" : "cad");
-  const [share, setShare] = useState(false);
 
   const cursorKm = d.series.km[cursor];
   const activeSplit = d.splits.findIndex((s) => cursorKm <= s.to + 1e-9);
@@ -80,7 +76,7 @@ export function RunDetailView({ detail: storyDetail }: { detail: RunDetail }) {
           <p className="ui-head-meta">{meta}</p>
         </div>
         <div className="ui-head-actions">
-          <button type="button" className={buttonClass({ variant: "primary" })} onClick={() => setShare(true)} aria-haspopup="dialog"><IconShare size={18} />공유 카드 만들기</button>
+          <a className={buttonClass({ variant: "primary" })} href="#lgd-cert"><IconShare size={18} />기록 카드</a>
         </div>
       </header>
 
@@ -132,7 +128,7 @@ export function RunDetailView({ detail: storyDetail }: { detail: RunDetail }) {
         </div>
         <div className="lgd-right">
           {certRecords.length > 0 && (
-            <section className="ui-card lgd-cert" aria-labelledby="lgd-cert-title">
+            <section id="lgd-cert" className="ui-card lgd-cert" aria-labelledby="lgd-cert-title">
               <div className="lgd-card-head"><h2 id="lgd-cert-title" className="ui-card-title">기록 카드</h2></div>
               {/* 이 화면 기록은 미리 보기(예시 러너) 자료라 [인증] 없음 — 진짜 내 기록 화면이 생기면 mine 을 켜요. */}
               <CertBox records={certRecords} today={today} mine={false} />
@@ -157,10 +153,8 @@ export function RunDetailView({ detail: storyDetail }: { detail: RunDetail }) {
         </nav>
       </div>
 
-      {/* 휴대폰: 코랄은 화면 맨 아래 고정 버튼 하나 */}
-      <div className="lgd-fab"><button type="button" className={buttonClass({ variant: "primary", size: "lg", block: true })} onClick={() => setShare(true)} aria-haspopup="dialog"><IconShare size={18} />공유 카드 만들기</button></div>
-
-      <ShareModal d={d} open={share} onClose={() => setShare(false)} />
+      {/* 휴대폰: 코랄은 화면 맨 아래 고정 버튼 하나 — 기록 카드([저장] · [인증]) 칸으로 */}
+      <div className="lgd-fab"><a className={buttonClass({ variant: "primary", size: "lg", block: true })} href="#lgd-cert"><IconShare size={18} />기록 카드</a></div>
     </div>
   );
 }
@@ -486,67 +480,6 @@ function SourceCard({ d }: { d: RunDetail }) {
       </ul>
       {merged && <p className="lgd-src-xp"><span>XP · 거리 · 배지는 한 번만</span><b className="num">+{d.xp} XP</b></p>}
     </section>
-  );
-}
-
-// ── 공유 카드 창 ──
-function ShareModal({ d, open, onClose }: { d: RunDetail; open: boolean; onClose: () => void }) {
-  const r = d.run;
-  const [show, setShow] = useState({ route: true, pace: true, date: true });
-  const [design, setDesign] = useState<"map" | "num">("map");
-  const scene = SCENES[r.scene];
-  // 공유 카드에도 출발·도착 200m 는 그리지 않는다. 길을 카드 칸에 맞춰 줄인다.
-  const route = useMemo(() => {
-    const pts = scene.route;
-    const k0 = Math.floor((HIDE_KM / r.km) * pts.length);
-    const k1 = Math.ceil((1 - HIDE_KM / r.km) * pts.length);
-    const vis = pts.slice(k0, k1);
-    const xs = vis.map((p) => p[0]);
-    const ys = vis.map((p) => p[1]);
-    const minX = Math.min(...xs); const maxX = Math.max(...xs); const minY = Math.min(...ys); const maxY = Math.max(...ys);
-    const scale = Math.min(220 / (maxX - minX || 1), 110 / (maxY - minY || 1));
-    const ox = 20 + (220 - (maxX - minX) * scale) / 2;
-    const oy = 15 + (110 - (maxY - minY) * scale) / 2;
-    return vis.map(([x, y]) => `${(ox + (x - minX) * scale).toFixed(1)},${(oy + (y - minY) * scale).toFixed(1)}`).join(" ");
-  }, [scene, r.km]);
-  const flip = (key: keyof typeof show) => setShow({ ...show, [key]: !show[key] });
-  const send = () => { onClose(); openOverlay("phone"); };
-
-  return (
-    <Modal open={open} onClose={onClose} title="공유 카드 만들기" wide labelledBy="lgd-share-title">
-      <div className="lgd-share">
-        <figure className="lgd-card-prev" data-design={design} aria-label="공유 카드 미리 보기">
-          <div className="lgd-card-top"><b>로봄</b>{show.date && <span className="num">{r.date.replaceAll("-", ".")}</span>}</div>
-          {design === "map" && show.route && <svg viewBox="0 0 260 140" aria-hidden="true"><polyline points={route} className="lgd-card-route" /></svg>}
-          {design === "num" && <p className="lgd-card-big num">{r.pace}<small>/km</small></p>}
-          <figcaption>
-            <small>{d.title} · {r.place}</small>
-            <p className="lgd-card-km"><b className="num">{r.km.toFixed(2)}</b><span>km</span></p>
-            <p className="lgd-card-sub"><span><small>시간</small><b className="num">{r.time}</b></span>{show.pace && <span><small>평균</small><b className="num">{r.pace}</b></span>}<em>{STREAK_WEEKS}주 연속</em></p>
-          </figcaption>
-        </figure>
-        <div className="lgd-share-opts">
-          <p className="ui-label" id="lgd-design-l">디자인</p>
-          <div className="lgd-designs" role="group" aria-labelledby="lgd-design-l">
-            <button type="button" aria-pressed={design === "map"} onClick={() => setDesign("map")}>지도</button>
-            <button type="button" aria-pressed={design === "num"} onClick={() => setDesign("num")}>숫자</button>
-            <button type="button" disabled>사진 <PremiumChip /></button>
-            <button type="button" disabled>영상 <PremiumChip /></button>
-          </div>
-          <p className="ui-label" id="lgd-show-l">넣을 것</p>
-          <div className="lgd-shows" role="group" aria-labelledby="lgd-show-l">
-            <button type="button" className="ui-chip" aria-pressed={show.route} onClick={() => flip("route")}>달린 길</button>
-            <button type="button" className="ui-chip" aria-pressed={show.pace} onClick={() => flip("pace")}>평균 페이스</button>
-            <button type="button" className="ui-chip" aria-pressed={show.date} onClick={() => flip("date")}>날짜</button>
-          </div>
-          <p className="lgd-share-note">출발·도착 200m 가림</p>
-          <div className="lgd-share-acts">
-            <button type="button" className={buttonClass({ variant: "primary" })} data-overlay="phone" onClick={send}>휴대폰으로 보내기</button>
-            <button type="button" className={buttonClass({ variant: "secondary" })} onClick={() => toast(PREVIEW_NOTE)}>링크 복사</button>
-          </div>
-        </div>
-      </div>
-    </Modal>
   );
 }
 
