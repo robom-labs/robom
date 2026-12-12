@@ -54,7 +54,7 @@ test("끝까지: 준비 → (눌러야) 달리기 → (눌러야) 근력 → (10
   assert.equal(r.state.status, "gap", "눌러야 하는 창은 오래 있어도 그대로");
   r = go(r.state, { type: "go", now: at(400) });
   assert.equal(r.state.status, "block");
-  assert.deepEqual(r.cues.filter((cue) => cue.type === "metronome"), [{ type: "metronome", on: true }], "달리기 구간에서 메트로놈 켬");
+  assert.deepEqual(r.cues.filter((cue) => cue.type === "metronome"), [{ type: "metronome", on: true }], "달리기 구간에서 케이던스 소리 켬");
   r = go(r.state, { type: "tick", now: at(1000) });
   assert.equal(r.state.status, "gap");
   assert.deepEqual([r.state.gap.auto, r.state.gap.locate], [false, false], "달리기 바로 뒤도 눌러야");
@@ -91,7 +91,7 @@ test("저절로 넘어가기 끔 · 걷기도 눌러야 · 화면이 오래 멈�
   let w = go(Q.newSequence(walkLine, { day: "2026-12-09", now: T0 }), { type: "start", now: T0 }, { type: "tick", now: at(60) });
   assert.deepEqual([w.state.gap.auto, w.state.gap.locate], [false, true]);
   w = go(w.state, { type: "go", now: at(60) });
-  assert.ok(!w.cues.some((cue) => cue.type === "metronome"), "걷기에는 메트로놈 안 켬");
+  assert.ok(!w.cues.some((cue) => cue.type === "metronome"), "걷기에는 케이던스 소리 안 켬");
   // 걷기가 끝나고 마무리 → 눌러야
   w = go(w.state, { type: "tick", now: at(120) });
   assert.equal(w.state.gap.auto, false);
@@ -232,7 +232,7 @@ test("진행 중 남은 블록 순서 바꾸기(지금 · 끝난 블록은 못 �
   assert.deepEqual(moved.cues, []);
 });
 
-test("소리 cue: 블록 시작 · 동작 이름 · 반대쪽 · 절반 · 3 2 1 · 다음은 ○○ · 메트로놈은 달리기 구간만", () => {
+test("소리 cue: 블록 시작 · 동작 이름 · 반대쪽 · 절반 · 3 2 1 · 다음은 ○○ · 케이던스 소리는 달리기 구간만", () => {
   const r = go(fresh(), { type: "start", now: T0 }, { type: "tick", now: at(165) });
   const types = kinds(r.cues);
   assert.deepEqual(types.slice(0, 2), ["block", "phase"]);
@@ -248,11 +248,11 @@ test("소리 cue: 블록 시작 · 동작 이름 · 반대쪽 · 절반 · 3 2 1
   const two = { id: "t", date: "2026-12-09", blocks: [{ id: "g", kind: "strength", title: "근력", min: 2, moves: [{ moveId: "squat", reps: 10, sets: 1, restSec: 20 }, { moveId: "lunge", reps: 10, sets: 1, restSec: 0 }] }] };
   const n = go(Q.newSequence(two, { day: "2026-12-09", now: T0, moveOf }), { type: "start", now: T0 }, { type: "tick", now: at(31) });
   assert.deepEqual(n.cues.filter((cue) => cue.type === "nextUp"), [{ type: "nextUp", name: "런지" }]);
-  // 걷뛰: 걷는 구간엔 메트로놈 끔
+  // 걷뛰: 걷는 구간엔 케이던스 소리 끔
   const wr = { id: "wr", date: "2026-12-09", blocks: [{ id: "x", kind: "run", title: "걷뛰", min: 4, workout: { mode: "run", kind: "walkrun", min: 4, steps: [{ kind: "jog", min: 1, effort: 1, reps: 2, rest: { kind: "walk", min: 1, effort: 1 } }], source: "fit" } }] };
   const w = go(Q.newSequence(wr, { day: "2026-12-09", now: T0 }), { type: "start", now: T0 }, { type: "tick", now: at(180) });
   assert.deepEqual(w.cues.filter((cue) => cue.type === "metronome").map((cue) => cue.on), [true, false, true, false]);
-  // 멈추면 메트로놈 끔, 이으면 다시 켬
+  // 멈추면 케이던스 소리 끔, 이으면 다시 켬
   const pz = go(Q.newSequence(wr, { day: "2026-12-09", now: T0 }), { type: "start", now: T0 }, { type: "pause", now: at(10) }, { type: "resume", now: at(20) });
   assert.deepEqual(pz.cues.filter((cue) => cue.type === "metronome").map((cue) => cue.on), [true, false, true]);
 });
