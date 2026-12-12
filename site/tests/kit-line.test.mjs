@@ -82,11 +82,13 @@ test("fitLine: 틀 블록은 분만 바뀌고 사다리 틀이면 그 분의 틀
 // ── ② 옛 블록 ──
 
 const V1_IDS = ["warmup-easy-5", "warmup-dynamic-8", "warmup-interval-12", "warmup-cold-10", "warmup-walk-3", "warmup-race-15", "cooldown-stretch-5", "cooldown-full-10", "cooldown-foam-8", "cooldown-calf-foot-6", "cooldown-hip-8", "cooldown-long-15", "drill-basic-6", "drill-cadence-5", "drill-hill-6", "drill-speed-8", "strength-beginner-10", "strength-core-10", "strength-glute-12", "strength-calf-8", "strength-ankle-8", "strength-knee-12", "strength-full-20", "strength-gear-15"];
+// 옛 블록 자리 id 9: 6개는 routines.json aliases, 3개(warmup-walk-3 · cooldown-long-15 · cooldown-walk-3)는 틀 id 그대로.
+const OLD_SLOT_IDS = ["warmup-5", "warmup-8", "warmup-12", "warmup-walk-3", "cooldown-5", "cooldown-10", "cooldown-long-15", "cooldown-walk-3", "strength-10"];
 const PROGRAM_IDS = ["first", "stretch", "hip", "knee", "calf", "glute"];
 const kindOfId = (id) => (id.startsWith("warmup") ? "warmup" : id.startsWith("cooldown") ? "cooldown" : id.startsWith("drill") ? "drill" : id === "stretch" || id === "hip" ? "cooldown" : "strength");
 
 test("옛 블록이 열림: 옛 자리 id 9 · 옛 루틴 id 24 · 프로그램 id 6 → 시작하면 동작 줄이 생김(네 조합)", () => {
-  const ids = [...Object.keys(K.OLD_SLOT_IDS), ...V1_IDS, ...PROGRAM_IDS];
+  const ids = [...OLD_SLOT_IDS, ...V1_IDS, ...PROGRAM_IDS];
   assert.equal(ids.length, 39);
   for (const setup of SETUPS) {
     for (const id of ids) {
