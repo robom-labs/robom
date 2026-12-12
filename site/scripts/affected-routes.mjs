@@ -28,6 +28,9 @@ export const SCRIPT_ROUTES = {
   "e2e-page-frame.mjs": /^\/(today|races|places)\//,
   // 14: 러닝 사전 모음·낱말 쪽(검색·탭·아픈 낱말 줄·밑줄 팝업·183쪽 세기).
   "e2e-page-dict.mjs": /^\/dict\//,
+  // ㉑ 21-W1: 훈련 › 근력 탭(칩 2 · 목록 · 준비 바닥 0 · 요청에 자리 · 도구 0) · 러닝 사전 › 동작 거르기 · 설정 › 근력.
+  "e2e-page-kit-strength.mjs": /^\/(train|settings)\//,
+  "e2e-page-kit-dict.mjs": /^\/dict\//,
   "e2e-page-hash.mjs": /^\/(places|races)\//,
   "e2e-page-live.mjs": /^\/(me|meet|premium|train)\//,
   // 0-B: 위치 물음 세기(누르기 전 0번) — 동네 알약·위치 칩이 있는 쪽을 돈다.
@@ -255,6 +258,8 @@ const TARGET_SECONDS = 330; // 일 하나가 준비(약 2분) 뒤 5분 남짓에
 SCRIPT_SECONDS["e2e-page-dict.mjs"] = 45;
 // 8(모임) 1차: 3폭 × 손님·회원·스위치 켬.
 SCRIPT_SECONDS["e2e-page-meet-v2.mjs"] = 60;
+SCRIPT_SECONDS["e2e-page-kit-strength.mjs"] = 60;
+SCRIPT_SECONDS["e2e-page-kit-dict.mjs"] = 40;
 
 export async function sampleCount() {
   const r = await import("./site-routes.mjs");

@@ -6,7 +6,7 @@
 // 메일은 로그인한 방법 이름으로. 차단 목록은 서버에 읽기·풀기 창구가 없어 버튼을 만들지 않았다(work/9/PROGRESS.md).
 // 표시는 화면이 실제로 따르는 것(거리 단위·페이스·주 시작)만 보인다. 위치는 0-B 한 창구(LocateChip → findMyRegion).
 import { StoryDate } from "@/components/ui/StoryDate";
-import { useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { lazy, Suspense, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { SITE_VERSION } from "@/app/app-data";
 import { OverlayButton } from "@/components/shell/OverlayButton";
 import { A, Modal, toast } from "@/components/ui";
@@ -25,12 +25,16 @@ import { NicknameChange } from "./NicknameChange";
 import { ConnectList } from "@/components/insights/ConnectList";
 import { DEFAULT_DISPLAY, DISPLAY_OPTIONS, samePrefs, saveDisplayPrefs, useDisplayPrefs, type DisplayPrefs } from "./display-prefs";
 
+// 설정 › 근력 그림 4칸(사전 동작 그림)은 그 칸을 열 때만 받아요.
+const SetupTiles = lazy(() => import("@/components/kit/SetupTiles").then((mod) => ({ default: mod.SetupTiles })));
+
 export const SECTIONS = [
   { key: "notify", label: "알림", icon: "M6 16.5V11a6 6 0 1 1 12 0v5.5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0" },
   { key: "connect", label: "기록·연결", icon: "M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM9.5 6.5l.7-4h3.6l.7 4M9.5 17.5l.7 4h3.6l.7-4M12 9.5V12l1.7 1.2" },
   { key: "account", label: "계정", icon: "M12 12.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c.8-4 3.8-6 7.5-6s6.7 2 7.5 6" },
   { key: "privacy", label: "개인정보·공개 범위", icon: "M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6zM9 12l2 2 4-4" },
   { key: "display", label: "표시", icon: "M4 6.5h10M18 6.5h2M4 12h3M11 12h9M4 17.5h8M16 17.5h4M16 4.5v4M9 10v4M14 15.5v4" },
+  { key: "strength", label: "근력", icon: "M8 12h8M5 8.5v7M8 7v10M16 7v10M19 8.5v7M3 12h2M19 12h2" },
   { key: "premium", label: "프리미엄·결제", icon: "M12 3.2l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.5l6-.8z" },
   { key: "export", label: "데이터 내보내기", icon: "M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14" },
   { key: "help", label: "고객센터·약관", icon: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.4 9.3a2.7 2.7 0 1 1 3.9 2.4c-.8.5-1.3 1-1.3 2M12 17.2v.1" },
@@ -336,6 +340,13 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
               )}
             </ul>
             {!samePrefs(current, DEFAULT_DISPLAY) && !dirty && <p className="st-links"><button type="button" className="st-link" onClick={() => setDraft({ ...DEFAULT_DISPLAY })}>처음 값으로</button></p>}
+          </Panel>
+
+          {/* 5-2 근력(21-W1 · Kit ⑩) — 자리 · 도구 기본값, 이 브라우저에 바로 저장 */}
+          <Panel k="strength" active={active} title="근력">
+            <Group title="자리 · 도구">
+              <li className="st-row st-row--col">{active === "strength" && <Suspense fallback={null}><SetupTiles /></Suspense>}</li>
+            </Group>
           </Panel>
 
           {/* 6 프리미엄·결제 */}
