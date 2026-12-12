@@ -110,7 +110,7 @@ const TAG = {
   need: [null, "step", "chair", "frame", "anchor"],
   space: ["spot", "lane", "both"],
   part: ["leg", "hip", "core", "upper", "foot", "whole"],
-  pattern: ["squat", "hinge", "lunge", "abduct", "extend", "knee-drive", "front-hold", "side-hold", "rotate", "push", "pull", "heel-raise", "toe-raise", "foot", "balance"],
+  pattern: ["squat", "hinge", "lunge", "abduct", "adduct", "extend", "knee-drive", "front-hold", "side-hold", "rotate", "push", "pull", "heel-raise", "toe-raise", "foot", "balance"],
 };
 const GEAR_OF = { 없음: "none", 밴드: "band", 덤벨: "dumbbell", 폼롤러: "foam" };
 /** 부위 5곳은 쓰는 근육 첫째로(근력 묶음은 늘 이 규칙). */
