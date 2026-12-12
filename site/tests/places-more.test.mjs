@@ -23,13 +23,13 @@ const byId = new Map(places.map((place) => [place.id, place]));
 const SHARED_ROAD = ["taejongdae-loop-road", "gobok-nature-park", "hwangnyeongsan"];
 const todayKr = new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10);
 
-test("장소 자료: 기존 162곳 + 새 96곳 + §54 새 204곳(서울 83 · 다른 지역 121) + 대개편 D2 새 65곳 = 527곳, 목포 보조경기장은 뺌, 새 곳은 공식 출처와 확인 날짜", () => {
-  assert.equal(count, 527);
-  assert.equal(places.length, 527);
+test("장소 자료: 기존 162곳 + 새 96곳 + §54 새 204곳(서울 83 · 다른 지역 121) + 대개편 D2 새 65곳 + 74곳 = 601곳, 목포 보조경기장은 뺌, 새 곳은 공식 출처와 확인 날짜", () => {
+  assert.equal(count, 601);
+  assert.equal(places.length, 601);
   assert.ok(places.filter((place) => place.sido === "서울").length >= 100, "서울 100곳 넘게(§54)");
   assert.ok(!byId.has("mokpo-stadium-sub-track"), "목포 보조경기장(공식 페이지 404) 뺌");
   const checked = places.filter((place) => place.checkedAt);
-  assert.equal(checked.length, 96 + 204 + 65);
+  assert.equal(checked.length, 96 + 204 + 65 + 74);
   for (const place of checked) {
     assert.match(place.sourceUrl, /^https?:\/\//, `${place.id}: 공식 출처`);
     assert.match(place.checkedAt, /^\d{4}-\d{2}-\d{2}$/, `${place.id}: 확인 날짜`);

@@ -6,10 +6,10 @@ import { closeText, raceBadge, regLine, type Badge } from "@/app/races/race-stat
 import { IconBell, IconCalendar, IconCheck, IconExternal, IconPremium } from "@/components/icons";
 import { A, DistanceChip, toast } from "@/components/ui";
 import { PREMIUM_LIMITS } from "@/lib/site";
-import type { DistanceGroup, Race, RaceRow } from "@/data/races";
+import type { Race, RaceRow } from "@/data/races";
 import { daysUntil, dday, formatDay, formatFullDay, weekday } from "@/lib/dates";
 import { useToday } from "@/lib/use-today";
-import { setRaceAlerts, useMyRace, useRaceAlerts } from "@/lib/race-prefs";
+import { setRaceAlerts, useMyRace, useRaceAlerts, useRacePrefsExample } from "@/lib/race-prefs";
 
 /** 브라우저로 보내는 대회 칸(가볍게). */
 export type LiveRace = Pick<Race, "id" | "name" | "date" | "regOpen" | "regClose" | "status" | "officialUrl" | "registrationUrl">;
@@ -126,7 +126,7 @@ export function RaceHeroDate({ race, year, prevDate, start }: { race: Pick<LiveR
   if (race.date) {
     return <p><IconCalendar size={18} /><b>{formatFullDay(race.date)}</b>{race.status === "tentative" && <span className="rd-hero-tent">예정</span>}<span>{start ? `${start} 출발` : "출발 시각 공개 전"}</span></p>;
   }
-  return <p><IconCalendar size={18} /><b>{year}년 날짜 발표 전</b>{prevDate && <span>작년엔 {formatDay(prevDate)}</span>}</p>;
+  return <p><IconCalendar size={18} /><b>{year}년 날짜 발표 전</b>{prevDate && <span>지난 대회 {formatFullDay(prevDate)}</span>}</p>;
 }
 
 /** 끝난 대회: 머리 위 한 줄. */
@@ -177,6 +177,8 @@ export function AlertBox({ race, hasCourse }: { race: LiveRace; hasCourse: boole
   const today = useToday();
   const { on, used, toggle } = useAlert(race);
   const mine = useMyRace() === race.id;
+  // 손님에게 보이는 내 대회가 예시 러너 값이면 "예시"(대개편 5 1단계 · 목록과 같은 말).
+  const example = useRacePrefsExample();
   const status = useStatus(race);
   const ended = status.key === "ended";
   const what: { when?: string; text: string }[] = [];
@@ -202,7 +204,7 @@ export function AlertBox({ race, hasCourse }: { race: LiveRace; hasCourse: boole
           <span className="sr-only">{on ? "켜짐" : "꺼짐"}</span>
         </button>
       </div>
-      {mine && <p className="rd-alert-mine"><span className="ui-chip ui-chip--coral">내 대회{race.date ? ` · ${dday(race.date, today)}` : ""}</span></p>}
+      {mine && <p className="rd-alert-mine"><span className="ui-chip ui-chip--coral">내 대회{race.date ? ` · ${dday(race.date, today)}` : ""}</span>{example.mine && <small className="rd-ex">예시 러너의 대회</small>}</p>}
       <ul className="rd-alert-list">
         {what.slice(0, 4).map((item) => <li key={`${item.when ?? ""}${item.text}`}>{item.when && <b>{item.when}</b>}{item.text}</li>)}
       </ul>
@@ -224,34 +226,15 @@ export function CourseAlertButton({ race }: { race: LiveRace }) {
   );
 }
 
-// ── 비슷한 대회: 같은 종목·비슷한 달을 먼저, 한 시·도에 몰리지 않게 섞는다(지방 섞기). ──
+// ── 비슷한 대회: 서버가 같은 종목·같은 계절(±45일)만 가까운 곳 순으로 골라 보낸다(page.tsx similarCandidates).
+//    브라우저는 오늘 기준으로 끝난 대회만 빼고 앞에서 5개, 보여 줄 때는 날짜 순. ──
 export type SimilarInput = Pick<RaceRow, "id" | "name" | "date" | "sido" | "city" | "venue" | "distances" | "regOpen" | "regClose">;
 
-export function SimilarRaces({ rows, groups, month }: { rows: readonly SimilarInput[]; groups: readonly DistanceGroup[]; month: number | null }) {
+export function SimilarRaces({ rows }: { rows: readonly SimilarInput[] }) {
   const today = useToday();
-  const pool = rows
-    .filter((race) => race.date && daysUntil(race.date, today) >= 0)
-    .map((race) => {
-      const m = Number(race.date!.slice(5, 7));
-      const gap = month ? Math.min(Math.abs(m - month), 12 - Math.abs(m - month)) : 0;
-      const same = race.distances.some((item) => groups.includes(item.group));
-      return { race, score: gap + (same ? 0 : 2) };
-    })
-    .sort((a, b) => a.score - b.score || (a.race.date! < b.race.date! ? -1 : 1));
-  const picked: SimilarInput[] = [];
-  const used = new Set<string>();
-  for (const { race } of pool) {
-    if (picked.length >= 5) break;
-    if (used.has(race.sido)) continue;
-    used.add(race.sido);
-    picked.push(race);
-  }
-  for (const { race } of pool) {
-    if (picked.length >= 5) break;
-    if (!picked.includes(race)) picked.push(race);
-  }
+  const picked = rows.filter((race) => race.date && daysUntil(race.date, today) >= 0).slice(0, 5);
   picked.sort((a, b) => (a.date! < b.date! ? -1 : 1));
-  if (!picked.length) return <p className="ui-meta rd-similar-empty">다가오는 비슷한 대회 없음</p>;
+  if (!picked.length) return <p className="ui-meta rd-similar-empty">같은 종목·같은 계절의 다가오는 대회 없음</p>;
   return (
     <ul className="rd-similar">
       {picked.map((race) => {

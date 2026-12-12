@@ -97,9 +97,10 @@
 .rd-course-tag { position: absolute; left: 12px; top: 12px; padding: 4px 10px; border-radius: 999px; background: #fff; color: var(--navy); font-size: 12px; font-weight: 900; box-shadow: var(--shadow); }
 .rd-course-credit { display: block; padding: 8px 12px; color: var(--sub); font-size: 12px; font-weight: 500; text-align: right; }
 .rd-elev { margin-top: 16px; }
-.rd-elev figcaption { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin-bottom: 6px; }
+.rd-elev figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 4px 12px; margin-bottom: 6px; }
 .rd-elev figcaption b { font-size: 14.5px; font-weight: 900; }
 .rd-elev figcaption small { color: var(--sub); font-size: 12px; font-weight: 500; }
+.rd-elev figcaption .idot { margin-left: auto; }
 .rd-elev svg { display: block; width: 100%; height: auto; }
 .rd-elev-fill { fill: rgba(243, 95, 70, .12); }
 .rd-elev-line { fill: none; stroke: var(--coral); stroke-width: 2.5; }
@@ -136,7 +137,7 @@
 .rd-wx-cell b { display: block; font-size: 15px; font-weight: 700; line-height: 1.1; }
 .rd-wx-cell small { display: block; color: var(--blue-ink); font-size: 12px; font-weight: 700; line-height: 1.1; }
 .rd-wx-cell[data-wet] { background: #eaf0fb; }
-.rd-wx-far { margin-top: 10px; color: var(--coral-ink); font-size: 12.5px; font-weight: 700; }
+.rd-wx-far { color: var(--coral-ink); font-weight: 700; }
 .rd-wx-h, .rd-wx-y { display: flex; align-items: center; justify-content: center; min-height: 22px; color: var(--sub); font-size: 12px; font-weight: 700; }
 .rd-wx-y { justify-content: flex-start; font-family: var(--font-num); font-style: italic; font-size: 14px; font-weight: 700; }
 .rd-wx-h[data-start] { color: var(--coral-ink); font-weight: 900; }
@@ -145,8 +146,6 @@
 .rd-wx-state b { font-size: 16px; font-weight: 900; letter-spacing: -.02em; }
 .rd-wx-state small { color: var(--sub); font-size: 12.5px; font-weight: 500; line-height: 1.5; }
 .rd-wx-ic { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 14px; background: #eaf0fb; color: var(--blue-ink); }
-.rd-wx-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin-top: 12px; color: var(--sub); font-size: 12.5px; font-weight: 500; }
-.rd-wx-foot span { font-weight: 700; }
 .rd-wx-none { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 16px; background: #f8f5f2; }
 .rd-wx-none p { display: grid; gap: 2px; }
 .rd-wx-none b { font-size: 15px; font-weight: 900; }
@@ -210,6 +209,7 @@
 .rd-alert-pm { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; color: var(--coral-ink); font-weight: 900; }
 .rd-join-link { display: flex; align-items: center; gap: 10px; min-height: 52px; margin-top: 12px; padding: 0 14px; border-radius: 14px; box-shadow: inset 0 0 0 1.5px var(--line-2); font-size: 14px; }
 .rd-join-link b { font-weight: 900; word-break: keep-all; white-space: nowrap; }
+/* 주소는 사람이 읽는 이름(한글 도메인은 한글로, 12/9 "xn--…" 그대로 보이던 것). 긴 주소는 자르지 않고 칸 안에서 줄을 바꾼다(PR #125 CI: 한 줄 줄임은 글자 잘림). */
 .rd-join-link span { flex: 1; min-width: 0; overflow-wrap: anywhere; color: var(--sub); font-size: 12.5px; font-weight: 700; }
 .rd-join-link:hover { background: var(--hover); }
 
@@ -340,12 +340,13 @@
   .rd-sources { grid-template-columns: minmax(0, 1fr); margin-top: 14px; }
   .rd-sources li a { min-height: 44px; }
   .rd-fee-table th:nth-child(2), .rd-fee-table td:nth-child(2) { display: none; }
-  .rd-dock { position: fixed; left: 12px; right: 12px; bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom, 0px) + 10px); z-index: 35; display: block; }
+  /* 아래 탭 막대 위 + 가운데 솟은 탭(약 16px)이 덮지 않을 만큼 더 띄운다(12/9 "다음 대회 알림"을 솟은 "훈련" 동그라미가 덮음). */
+  .rd-dock { position: fixed; left: var(--sp-3); right: var(--sp-3); bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom, 0px) + var(--sp-5)); z-index: 35; display: block; }
   .rd-dock .rd-cta { width: 100%; box-shadow: 0 10px 24px rgba(217, 61, 34, .28); }
   .rd-dock .rd-cta[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--coral-strong), 0 10px 24px rgba(29, 48, 71, .16); }
   /* 아래 붙은 버튼에 마지막 칸·바닥글이 가리지 않게 */
   .rd-sources { margin-bottom: 16px; }
-  .sh-main:has(.rd-dock) .sh-foot { padding-bottom: 84px; }
+  .sh-main:has(.rd-dock) .sh-foot { padding-bottom: calc(var(--tap) + var(--sp-7) + var(--sp-2)); }
   /* 좁은 화면: "준비 중" 상자는 표 위에 덮지 않고 표 아래에 둔다 */
   .rd-wx-state { position: static; transform: none; width: auto; margin-top: 10px; box-shadow: inset 0 0 0 1px var(--line); }
 }
@@ -399,3 +400,13 @@
 .rd-hero-warn > svg { flex: none; margin-top: 3px; }
 .rd-hero-warn b { font-weight: 900; white-space: nowrap; }
 .rd-plan-link { margin-top: 12px; min-height: 48px; }
+
+/* ── 대개편 5 1단계(12/10): 공식 사이트에서 확인한 날(핵심 6칸 아래 한 줄) ── */
+.rd-checked { word-break: keep-all; text-wrap: pretty; display: flex; align-items: center; gap: var(--sp-2); margin: 0; padding: var(--sp-3) var(--sp-4); border-top: 1px solid var(--c-line); color: var(--c-text-2); font-size: var(--fs-tag); font-weight: var(--fw-bold); }
+.rd-checked svg { flex: none; color: var(--c-ok); }
+.rd-checked b { color: var(--c-text); font-weight: var(--fw-heavy); }
+.rd-checked[data-stale] { color: var(--c-warn); }
+.rd-checked[data-stale] svg { color: var(--c-warn); }
+.rd-alert-mine .rd-ex { margin-left: var(--sp-2); color: var(--c-warn); font-size: var(--fs-tag); font-weight: var(--fw-bold); }
+/* 빈 칸 안내의 "OO 러닝 코스 보기" 링크는 통째로(가운데서 꺾이지 않게 다음 줄로). */
+.rd-similar-empty a { display: inline-block; white-space: nowrap; }

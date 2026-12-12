@@ -1,0 +1,66 @@
+/* 러닝 사전(/dict/ · /dict/<id>/, 대개편 14). 토큰만 쓴다(styles/tokens.css). 폭 기준: 폰 ~599 · 태블릿 600~1023 · PC 1024~ */
+.dict-lead { margin: calc(-1 * var(--sp-3)) 0 var(--sp-5); color: var(--c-text-2); font-size: var(--fs-body); line-height: var(--lh-body); text-wrap: pretty; }
+.dict { display: grid; gap: var(--sp-5); max-width: 960px; }
+.dict-h2 { margin: 0 0 var(--sp-3); color: var(--c-text); font-size: var(--fs-subtitle); font-weight: var(--fw-heavy); line-height: var(--lh-tight); }
+.dict-hint { margin: var(--sp-3) 0; color: var(--c-text-2); font-size: var(--fs-body); line-height: var(--lh-body); text-wrap: pretty; }
+.dict-foot { max-width: 960px; margin: var(--sp-6) 0 0; color: var(--c-text-2); font-size: var(--fs-sub); line-height: var(--lh-body); text-wrap: pretty; }
+
+/* 검색 칸 */
+.dict-search { display: grid; gap: var(--sp-2); }
+.dict-search-box { position: relative; display: flex; align-items: center; min-height: var(--btn-lg); border: 2px solid var(--c-line); border-radius: var(--rad-md); background: var(--c-surface); }
+.dict-search-box:focus-within { border-color: var(--c-accent); }
+.dict-search-ic { flex: none; margin-left: var(--sp-4); color: var(--c-text-2); }
+.dict-search-input { flex: 1 1 auto; min-width: 0; min-height: var(--btn-lg); padding: 0 var(--sp-3); border: 0; background: transparent; color: var(--c-text); font: inherit; font-size: var(--fs-body); font-weight: var(--fw-bold); outline: none; }
+.dict-search-input::placeholder { color: var(--c-text-2); font-weight: var(--fw-regular); }
+.dict-search-input::-webkit-search-cancel-button { appearance: none; }
+.dict-search-x { display: grid; place-items: center; flex: none; width: var(--tap); height: var(--tap); margin-right: var(--sp-1); border-radius: var(--rad-pill); color: var(--c-text-2); cursor: pointer; }
+.dict-search-x:hover { background: var(--c-hover); color: var(--c-text); }
+.dict-search-hint { margin: 0; color: var(--c-text-2); font-size: var(--fs-sub); line-height: var(--lh-tight); }
+
+/* 오늘의 러닝 용어 */
+.dict-today { display: grid; justify-items: start; gap: var(--sp-2); }
+.dict-today-eyebrow { display: inline-flex; align-items: center; gap: var(--sp-2); margin: 0; color: var(--c-accent-ink); font-size: var(--fs-sub); font-weight: var(--fw-heavy); }
+.dict-today-date { color: var(--c-text-2); font-weight: var(--fw-bold); }
+.dict-today-word { margin: 0; color: var(--c-text); font-size: var(--fs-title); font-weight: var(--fw-heavy); line-height: var(--lh-tight); }
+.dict-today-short { margin: 0 0 var(--sp-1); color: var(--c-text); font-size: var(--fs-body); line-height: var(--lh-body); text-wrap: pretty; }
+
+/* 묶음 탭과 목록 */
+.dict-topics { scroll-margin-top: var(--sp-8); }
+.dict-tabs { width: 100%; }
+/* 탭 6칸: PC 는 한 줄, 태블릿은 3칸 × 2줄, 폰은 2칸 × 3줄(옆으로 밀어 숨기지 않고 모두 보이게 · 누르는 칸 44 그대로). */
+@media (max-width: 1023px) { .dict-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; } }
+@media (max-width: 599px) { .dict-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.dict-tab-n { color: var(--c-text-2); font-size: var(--fs-sub); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+.dict-panel:focus-visible { outline: 2px solid var(--c-accent); outline-offset: var(--sp-1); border-radius: var(--rad-md); }
+.dict-rows .ds-row-sub { text-wrap: pretty; }
+.dict-results .dict-h2 { overflow-wrap: anywhere; }
+@media (min-width: 600px) {
+  .dict-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 0; }
+  .dict-rows > .ds-row:nth-child(2) { border-top: 0; }
+  .dict-rows > .ds-row:nth-child(even) { border-left: 1px solid var(--c-line); }
+}
+
+/* 낱말 쪽 */
+.dict-term { display: grid; gap: var(--sp-5); max-width: 720px; }
+.dict-term-tags { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: calc(-1 * var(--sp-3)) 0 0; }
+.dict-term-short { margin: 0; color: var(--c-text); font-size: var(--fs-subtitle); font-weight: var(--fw-bold); line-height: var(--lh-body); text-wrap: pretty; }
+.dict-term-alias { margin: calc(-1 * var(--sp-3)) 0 0; color: var(--c-text-2); font-size: var(--fs-body); line-height: var(--lh-body); text-wrap: balance; word-break: keep-all; }
+.dict-term-long p { margin: 0; color: var(--c-text); font-size: var(--fs-body); line-height: var(--lh-body); text-wrap: pretty; }
+.dict-term-long p + p { margin-top: var(--sp-3); }
+.dict-term-long .dict-term-source { color: var(--c-text-2); font-size: var(--fs-sub); }
+.dict-term-more { margin: 0; }
+
+/* 아픈 낱말 알림 줄 */
+.dict-care { display: flex; align-items: flex-start; gap: var(--sp-3); padding: var(--sp-4); border-radius: var(--rad-lg); border-left: var(--sp-1) solid var(--c-warn); background: var(--c-warn-tint); color: var(--c-text); }
+.dict-care[data-care="emergency"] { border-left-color: var(--c-bad); background: var(--c-bad-tint); }
+.dict-care-ic { flex: none; display: inline-flex; margin-top: 2px; color: var(--c-warn); }
+.dict-care[data-care="emergency"] .dict-care-ic { color: var(--c-bad); }
+.dict-care-body { display: grid; justify-items: start; gap: var(--sp-1); min-width: 0; }
+.dict-care-title { font-size: var(--fs-body); font-weight: var(--fw-heavy); line-height: var(--lh-tight); }
+.dict-care-text { margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); text-wrap: pretty; }
+.dict-care-call { margin-top: var(--sp-2); }
+
+/* 낱말 쪽 위 길 안내: 짧은 주제 이름("몸 낱말")도 누르는 칸 44. */
+.ui-crumb:has(~ .dict-term) a { min-width: var(--tap); justify-content: center; }
+/* 폰: 긴 설명은 양쪽 맞춤(낱말 단위 줄바꿈이라 오른쪽 끝이 들쭉날쭉해 줄을 더 쓰는 것을 막는다). */
+@media (max-width: 599px) { .dict-term-long p:not(.dict-term-source) { text-align: justify; } }

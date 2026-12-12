@@ -8,11 +8,14 @@ import koreaMap from "./korea-map.json";
 import { placeInfo } from "./place-info";
 import type { Place } from "./places";
 import { placePhotos, type PlacePhoto } from "./place-photos";
-import { courseText, placeCourse, type PlaceCourse } from "./places-courses";
+import { courseText, type CourseOrigin } from "./course-credits";
+
+/** 그림에 쓰는 코스 선(서버는 places-courses, 찾기 화면은 받은 시·도 선 — 이 파일은 선 자료 묶음을 부르지 않는다). */
+export type SlideCourse = { path: readonly (readonly [number, number])[]; km: number; loop: boolean; origin: CourseOrigin };
 
 export type PlaceSlide =
   | { kind: "photo"; photo: PlacePhoto }
-  | { kind: "course"; course: PlaceCourse }
+  | { kind: "course"; course: SlideCourse }
   | { kind: "info" }
   | { kind: "where" };
 
@@ -27,10 +30,9 @@ export const SLIDE_LABEL: Record<Exclude<PlaceSlide["kind"], "photo">, string> =
 };
 
 /** 큰 그림 줄: 진짜 사진(최대 4장) → 모자라면 코스 그림 → 장소 한눈에 → 어디쯤, 3장이 될 때까지. */
-export function placeSlides(place: Pick<Place, "id">): PlaceSlide[] {
+export function placeSlides(place: Pick<Place, "id">, course: SlideCourse | null): PlaceSlide[] {
   const slides: PlaceSlide[] = placePhotos(place.id).slice(0, SLIDES_MAX).map((photo) => ({ kind: "photo", photo }));
   if (slides.length >= SLIDES_MIN) return slides;
-  const course = placeCourse(place.id);
   if (course) slides.push({ kind: "course", course });
   for (const kind of ["info", "where"] as const) if (slides.length < SLIDES_MIN) slides.push({ kind });
   return slides;
@@ -46,7 +48,7 @@ export function slideCredit(slide: Exclude<PlaceSlide, { kind: "photo" }>) {
 export type ProjectedCourse = { d: string; start: [number, number]; end: [number, number]; loop: boolean };
 
 /** 코스 선을 w×h 틀 안에 맞춰 그린다(위가 북쪽, 가로·세로 같은 비율 — 모양을 바꾸지 않는다). */
-export function projectCourse(course: Pick<PlaceCourse, "path" | "loop">, w: number, h: number, pad: number): ProjectedCourse {
+export function projectCourse(course: Pick<SlideCourse, "path" | "loop">, w: number, h: number, pad: number): ProjectedCourse {
   const lat0 = course.path.reduce((sum, [lat]) => sum + lat, 0) / course.path.length;
   const kx = Math.cos((lat0 * Math.PI) / 180);
   const pts = course.path.map(([lat, lng]) => [lng * kx, -lat] as const);
@@ -62,8 +64,7 @@ export function projectCourse(course: Pick<PlaceCourse, "path" | "loop">, w: num
 }
 
 /** 장소 한눈에 카드의 줄(짧은 사실만 — 긴 안내는 아래 안내 칸에). */
-export function placeGlance(place: Pick<Place, "id" | "kind" | "sido" | "city" | "course">) {
-  const course = placeCourse(place.id);
+export function placeGlance(place: Pick<Place, "id" | "kind" | "sido" | "city" | "course">, course: Pick<SlideCourse, "km" | "loop"> | null) {
   const area = placeInfo(place.id).area;
   const rows: { label: string; value: string }[] = [
     { label: "지역", value: area && area.length <= 16 ? area : `${place.sido} ${place.city}` },

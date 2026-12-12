@@ -44,7 +44,7 @@ test("개인정보 처리방침: 가입·탈퇴 15분·만 14세·모임 만 19�
   for (const text of [
     "카카오", "네이버", "Google", `보통 ${LEGAL_NUMBERS.deleteMinutes}분 안`, `만 ${LEGAL_NUMBERS.signupAge}세 미만은 가입 불가`,
     `만 ${LEGAL_NUMBERS.meetAge}세 이상만`, "자동으로 가려짐", `${LEGAL_NUMBERS.maskedOriginalDays}일 뒤 자동 삭제`, "운영자만",
-    "기상청 단기예보", "네이버 지도", "Supabase", "국외 이전", "robom-auth", "위치(좌표)는 서버로 보내거나 <b class=\"lgl-nw\">저장·기록하지 않음</b>", "현재 위치 쓰지 않기", "사람이 판단", `판 ${LEGAL_VERSION}`,
+    "기상청 단기예보", "네이버 지도", "Supabase", "국외 이전", "robom-auth", "위치(좌표)는 서버로 보내거나 서버에 <b class=\"lgl-nw\">저장·기록하지 않음</b>", "현재 위치 쓰지 않기", "사람이 판단", `판 ${LEGAL_VERSION}`,
     'href="/terms/location/"',
   ]) assert.ok(html.includes(text), `privacy: ${text}`);
   for (const old of ["기기 위치 안 씀", "회원가입, 로그인, 결제, 위치 추적, 광고 추적 기능이 없습니다", "sb-…-auth-token", "Open-Meteo에 직접"]) assert.ok(!html.includes(old), `privacy 옛 말: ${old}`);
@@ -71,7 +71,7 @@ test("위치기반서비스 이용약관: 새 주소, 웹 현재 위치는 브�
   const raw = await response.text();
   const html = visible(raw);
   assert.match(html, /<h1[^>]*>위치기반서비스 이용약관<\/h1>/);
-  for (const text of ["웹(robom.kr)의 현재 위치", "좌표는 서버로 보내거나 저장·기록하지 않음", "2026년 12월 8일 시작", "웹 가입에서 받지 않고", "따로 한 줄로 동의", "제공하지 않음", "6개월", "일시 중지"]) assert.ok(html.includes(text), `location: ${text}`);
+  for (const text of ["웹(robom.kr)의 현재 위치", "좌표는 서버로 보내거나 서버에 저장·기록하지 않음", "2026년 12월 8일 시작", "웹 가입에서 받지 않고", "따로 한 줄로 동의", "제공하지 않음", "6개월", "일시 중지"]) assert.ok(html.includes(text), `location: ${text}`);
   assert.ok(!html.includes("기기 위치를 쓰지 않음"), "location: 옛 말(웹은 위치 안 씀) 없음");
   assert.match(raw, /<link rel="canonical" href="https:\/\/robom\.kr\/terms\/location\/"/);
   const { sitemapRoutes, prerenderRoutes } = await import("../scripts/site-routes.mjs");
@@ -82,4 +82,91 @@ test("위치기반서비스 이용약관: 새 주소, 웹 현재 위치는 브�
 
 test("가입 화면 링크(약관·처리방침·위치 약관)가 모두 열린다", async () => {
   for (const path of ["/terms/", "/privacy/", "/terms/location/"]) assert.equal((await render(path)).status, 200, path);
+});
+
+test("12/12 사실 고침: 헬스 커넥트는 운동·거리·걸음만 · 앱 메뉴는 실제 이름 · 줄인 길 서버 저장 없음 · 탈퇴 경로", () => {
+  const privacy = JSON.stringify(PRIVACY);
+  const terms = JSON.stringify(TERMS);
+  const location = JSON.stringify(LOCATION_TERMS);
+  assert.ok(privacy.includes("운동 기록, 거리, 걸음(읽기만 · 심박·경로는 읽지 않음)"), "헬스 커넥트 읽는 것");
+  assert.ok(privacy.includes("앱 내 계정 › 워치 기록"), "워치 연결 메뉴");
+  assert.ok(terms.includes("로봄 앱 › 내 계정 › 계정 지우기"), "약관 제7조 앱 경로");
+  for (const [name, text] of [["privacy", privacy], ["terms", terms], ["location", location]]) {
+    for (const old of ["심박, 걸음, 경로", "앱 설정 › 기기 연결", "앱 설정 › 계정 › 탈퇴", "위치 사용 잠시 멈춤", "서버에는 줄인 길만", "앱에서 기록하면 줄인 달린 길", "64점 이하로 줄인 길", "계정 없는 지금의 러닝봄"]) {
+      assert.ok(!text.includes(old), `${name} 옛 말: ${old}`);
+    }
+  }
+});
+
+test("12/12 사실 고침 2: 네이버 로그인 꺼짐 · 기록은 이 기기 · 앱 위치는 달리는 동안만(첫 기록 때 위치 약관 동의는 그대로)", () => {
+  const privacy = JSON.stringify(PRIVACY);
+  const terms = JSON.stringify(TERMS);
+  const location = JSON.stringify(LOCATION_TERMS);
+  for (const [name, text] of [["privacy", privacy], ["terms", terms], ["location", location]]) {
+    for (const old of ["카카오·네이버·Google", "네이버 고유 ID", "이메일 제공을 거절해도", "주변 장소를 볼 때", "위치로 동네를 고를 때", "동네 자동 선택", "주변 달리기 장소", "동네 중심 또는 최근 위치"]) {
+      assert.ok(!text.includes(old), `${name} 옛 말: ${old}`);
+    }
+  }
+  assert.ok(privacy.includes("카카오·Google 로그인(앱은 이메일도)"), "처리방침 로그인 방법");
+  assert.ok(terms.includes("카카오·Google(앱은 이메일도)로 로그인"), "약관 제5조 로그인 방법");
+  assert.ok(privacy.includes("기록은 **이 기기**에 저장"), "기록은 이 기기");
+  assert.ok(privacy.includes("처음 기록할 때 위치기반서비스 약관 동의를 따로 받음"), "앱 첫 기록 위치 약관 동의(처리방침) 그대로");
+  assert.ok(terms.includes("④ 위치기반서비스 이용약관 동의는 웹 가입에서 받지 않고, 앱에서 처음 기록할 때 따로 받음."), "앱 첫 기록 위치 약관 동의(약관) 그대로");
+});
+
+test("12/12 사실 고침 3: 서버에 두는 가입 질문·첫 플랜·닉네임 기록·차단 목록이 처리방침에 있다", () => {
+  const privacy = JSON.stringify(PRIVACY);
+  for (const text of [
+    "목표 답(선택 · 목표 1~3개·목표 대회·지금 실력·한 달 거리·주 몇 번·요일)", "플랜 만들기(첫 플랜 추천)",
+    "플랜(선택 · 주차별 훈련·기간)", "바꾸기 전 닉네임과 바꾼 때", "차단 목록(내가 차단한 회원, 차단한 때)",
+    "출생연도", "동의 기록", "내 동네(시·군·구)", "톡 메시지", "신고한 사람",
+  ]) assert.ok(privacy.includes(text), `privacy: ${text}`);
+});
+
+test("12/12 사실 고침 4: 운영 DB 에 아직 없는 것(플랜 진행 · 내가 만든 훈련 · 피드 기록 카드)은 방침에 없다", () => {
+  // 원문은 저장소 밖 POLICY_ON_DB_APPLY.md — ov13·v2s 를 운영에 넣는 날 되살리고 이 검사도 같이 고친다.
+  const privacy = JSON.stringify(PRIVACY);
+  const terms = JSON.stringify(TERMS);
+  for (const [name, text] of [["privacy", privacy], ["terms", terms]]) {
+    for (const old of ["훈련·기간·진행", "내가 만든 훈련", "기록 카드"]) assert.ok(!text.includes(old), `${name}: ${old}`);
+  }
+  assert.ok(privacy.includes("플랜(선택 · 주차별 훈련·기간)"), "플랜 줄은 남음");
+  assert.ok(terms.includes("정모 글, 후기 등"), "게시물 정의는 남음");
+});
+
+test("⑲-S3 사실: 웹 현재 위치는 찾은 시·군·구(브라우저) + 약 100m 점(이 탭 30분) · 키·시간이 코드와 같다 · 아직 안 켠 ⑲ 기능은 방침에 없다", async () => {
+  const store = await readFile(new URL("../lib/region-store.ts", import.meta.url), "utf8");
+  const session = await readFile(new URL("../lib/auth/session.ts", import.meta.url), "utf8");
+  // 방침이 적은 숫자·이름이 코드 값 그대로인지(코드를 바꾸면 방침도 같이).
+  assert.match(store, /HERE_KEY = "robom:loc:here"/, "탭 점 키");
+  assert.match(store, /HERE_TTL_MS = 30 \* 60_000/, "탭 점 30분");
+  assert.match(store, /HERE_DIGITS = 3;/, "소수 셋째 자리 ≈ 100m");
+  assert.match(store, /window\.sessionStorage\.setItem\(HERE_KEY/, "점은 이 탭(sessionStorage)에만");
+  assert.match(store, /type HereRecord = \{ mode: "found"; key: string; lat: number; lng: number; at: number \} \| \{ mode: "denied"; at: number \}/, "탭 점 = 점 · 시·군·구 · 찾은 때, 또는 거절");
+  assert.match(store, /LOC_V2 = "robom:loc:v2"/, "찾은 시·군·구 키");
+  assert.match(store, /window\.localStorage\.setItem\(LOC_V2/, "찾은 시·군·구는 이 브라우저(localStorage)");
+  assert.match(store, /STORAGE_KEY = "robom:region:v1"/, "고른 동네 키");
+  for (const prefix of ['"robom:region:"', '"robom:loc:"']) assert.ok(session.includes(prefix), `로그아웃 때 지움: ${prefix}`);
+  const privacy = JSON.stringify(PRIVACY);
+  const location = JSON.stringify(LOCATION_TERMS);
+  for (const text of ["약 100m로 줄인 점은 **이 탭에만 30분**", "robom:loc:v2", "robom:loc:here", "그 점의 시·군·구와 찾은 때, 또는 이 탭에서 거절한 것", "탭을 닫거나 로그아웃할 때(점은 30분이 지나면 쓰지 않음)"]) {
+    assert.ok(privacy.includes(text), `privacy: ${text}`);
+  }
+  assert.ok(location.includes("약 100m로 줄인 점은 이 탭에만 30분"), "location: 탭 점");
+  for (const [name, text] of [["privacy", privacy], ["location", location]]) {
+    for (const old of ["시·군·구 이름만", "보내거나 저장·기록하지 않음", "보내거나 저장하지 않음"]) assert.ok(!text.includes(old), `${name} 옛 말: ${old}`);
+    // loc.auto(쪽을 열 때 묻지 않고 한 번 · 동 이름 · 새 키)는 공지 30일 뒤 켜는 날에만 방침에 넣는다.
+    for (const later of ["물음창 없이 한 번", "robom:region:dong:v1", "robom:loc:terms", "robom:loc:auto", "시·군·구·동"]) assert.ok(!text.includes(later), `${name}: loc.auto 글은 켜는 날까지 없음 — ${later}`);
+    // #237 의 새 키는 지금 코드(lib/region-store)에 없다 → #237 이 들어오는 날 방침과 함께 바꾼다.
+    for (const key of ["robom:loc:v3", "robom:loc:view", "robom:loc:asked"]) {
+      assert.ok(!store.includes(`"${key}"`) && !text.includes(key), `${name}: 지금 코드에 없는 키 — ${key}`);
+    }
+  }
+  // 첫 기록 때 위치 약관 동의 문장은 그대로(⑲ 동의 한 번은 앱이 나간 날 — 저장소 밖 POLICY_ON_DB_APPLY.md ⑲-4).
+  assert.ok(privacy.includes("처음 기록할 때 위치기반서비스 약관 동의를 따로 받음"), "앱 첫 기록 위치 약관 동의 그대로");
+  // 게시판(board.enabled 꺼짐 · 운영 DB 전) · 정모 핀 "눈에 띄는 것"(pin_hint 운영 DB 전)은 아직 쓰지 않는다.
+  const terms = JSON.stringify(TERMS);
+  for (const [name, text] of [["privacy", privacy], ["terms", terms], ["location", location]]) {
+    for (const notYet of ["게시판", "베스트", "말머리", "눈에 띄는 것"]) assert.ok(!text.includes(notYet), `${name}: 아직 안 켠 ⑲ — ${notYet}`);
+  }
 });

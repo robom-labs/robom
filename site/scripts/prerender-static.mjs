@@ -36,6 +36,8 @@ function check(path, html) {
   if (!html.includes('<html lang="ko"')) throw new Error(`prerender sanity check failed for ${path}: lang="ko" 없음`);
   if (!/<script id="_R_">import\("\/assets\//.test(html)) throw new Error(`prerender sanity check failed for ${path}: 하이드레이션 스크립트 없음`);
   if (/(?:href|src)="(?:https?:)?\/\/(?:localhost|127\.0\.0\.1)/.test(html)) throw new Error(`prerender sanity check failed for ${path}: 로컬 주소가 남음`);
+  // 정적 배포(GitHub Pages)에는 워커가 없다 → 빌드 때 워커가 <head> 바로 뒤에 끼운 회원 넘김이 index.html 에 박혀 있어야 한다.
+  if (path === "/" && !/^[\s\S]*?<head><script>try\{if\(location\.pathname==="\/"&&localStorage\.getItem\(/.test(html.slice(0, html.indexOf("<head>") + 80))) throw new Error("prerender sanity check failed for /: 회원 넘김 스크립트가 <head> 바로 뒤에 없음");
 }
 
 for (const path of routes) {
@@ -58,7 +60,7 @@ const notFound = await render("/__not-found__");
 if (notFound.status !== 404) throw new Error(`404 쪽 렌더 실패: HTTP ${notFound.status}`);
 // 404 쪽은 검색에 올리지 않고, 제목도 "없는 쪽"으로 굽는다(프레임워크가 not-found 의 metadata 를 싣지 않아 여기서 맞춘다).
 const notFoundHtml = (await notFound.text())
-  .replace(/<title>[^<]*<\/title>/, "<title>찾는 쪽이 없어요 | 로봄</title>")
+  .replace(/<title>[^<]*<\/title>/, "<title>길을 잘못 들었어요 | 로봄</title>")
   .replace(/<meta name="robots"[^>]*>/, '<meta name="robots" content="noindex, follow"/>')
   .replace(/<link rel="canonical"[^>]*>/, "");
 check("/404.html", notFoundHtml);

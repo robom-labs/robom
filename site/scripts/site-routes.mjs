@@ -33,7 +33,10 @@ export const raceRegionRoutes = Object.entries(sidoSlugOf).filter(([name]) => ra
 export const raceDistanceRoutes = ["full", "half", "10k", "5k", "trail"].map((key) => `/races/distance/${key}/`);
 /** 이번 주말 대회 · 페이스 계산기 · 기온별 러닝 복장(주소 하나, 안은 굽는 날 기준). */
 export const toolRoutes = ["/races/weekend/", "/tools/pace/", "/guide/what-to-wear/"];
-export const collectionRoutes = [...toolRoutes, ...raceDistanceRoutes, ...raceMonthRoutes, ...raceRegionRoutes];
+/** 러닝 도구 쪽(대개편 11b): components/tools/tools.ts 목록의 /tools/<도구>/ 를 그대로 읽는다(도구를 더해도 이 파일은 그대로). */
+const toolsSource = await readFile(new URL("components/tools/tools.ts", siteRoot), "utf8");
+export const runningToolRoutes = [...toolsSource.matchAll(/href: "(\/tools\/[a-z-]+\/)"/g)].map((match) => match[1]).filter((path) => !toolRoutes.includes(path));
+export const collectionRoutes = [...toolRoutes, ...runningToolRoutes, ...raceDistanceRoutes, ...raceMonthRoutes, ...raceRegionRoutes];
 export const movedPlaceRoutes = movedSidoSlugs.map((slug) => `/places/${slug}/`);
 /** 회원 화면 미리 보기(예시 자료). 검색에는 올리지 않는다. */
 export const previewRoutes = ["/today/", "/log/", "/plan/", "/plan/new/", "/train/", "/meet/", "/meet/chat/", "/me/", "/settings/"];
@@ -68,8 +71,12 @@ export const adminRoutes = ["/admin/"];
 export const legacyHiddenRoutes = ["/open-source", "/auth/callback"];
 /** 기기 연결에서 돌아오는 곳(가민 OAuth). 검색·사이트맵에서 뺀다. */
 export const connectRoutes = ["/connect/garmin/callback/"];
+/** 러닝 사전(대개편 14): 모음 쪽과 낱말 쪽 하나씩. data/dict/terms.ts 의 id 를 그대로 읽는다(낱말을 더해도 이 파일은 그대로). */
+const dictSource = await readFile(new URL("data/dict/terms.ts", siteRoot), "utf8");
+export const dictTermRoutes = [...dictSource.matchAll(/^\s+id: "([a-z0-9-]+)", word:/gm)].map((match) => `/dict/${match[1]}/`);
+export const dictRoutes = ["/dict/", ...dictTermRoutes];
 
 /** 검색엔진에 알리는 주소(순서 고정). */
-export const sitemapRoutes = [...publicRoutes.filter((path) => !sitemapSkipRoutes.includes(path)), ...collectionRoutes, ...placeRoutes, ...placeDetailRoutes, ...raceRoutes, ...legacyRoutes];
+export const sitemapRoutes = [...publicRoutes.filter((path) => !sitemapSkipRoutes.includes(path)), ...collectionRoutes, ...placeRoutes, ...placeDetailRoutes, ...raceRoutes, ...dictRoutes, ...legacyRoutes];
 /** 정적 파일로 만드는 모든 주소. */
-export const prerenderRoutes = [...publicRoutes, ...collectionRoutes, ...placeRoutes, ...placeDetailRoutes, ...movedPlaceRoutes, ...raceRoutes, ...previewRoutes, ...chatRoomRoutes, ...logRoutes, ...welcomeRoutes, ...connectRoutes, ...legacyRoutes, ...oldAppRoutes, ...legacyHiddenRoutes, ...adminRoutes];
+export const prerenderRoutes = [...publicRoutes, ...collectionRoutes, ...placeRoutes, ...placeDetailRoutes, ...movedPlaceRoutes, ...raceRoutes, ...previewRoutes, ...chatRoomRoutes, ...logRoutes, ...welcomeRoutes, ...connectRoutes, ...legacyRoutes, ...oldAppRoutes, ...legacyHiddenRoutes, ...adminRoutes, ...dictRoutes];

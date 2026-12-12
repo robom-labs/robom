@@ -1,7 +1,7 @@
 // 대회 코스 지도(MASTER_PLAN §15-23) 계산만 하는 곳: 자료 읽기, 종목 주소 이름(?course=), 기본 종목 고르기,
 // 선 위 km → 자리, 자리 → 가장 가까운 km, 반환점, 구간 목록. 화면·지도 없이 시험한다(tests/race-course.test.mjs).
 // 여기서는 "@/..." 를 쓰지 않는다(node 시험이 바로 읽게).
-import type { CourseSource, RaceCourse, RaceVenue, VenueNote } from "../data/race-detail-courses";
+import type { CourseDirection, CourseSource, RaceCourse, RaceVenue, VenueBasis, VenueNote } from "../data/race-detail-courses";
 
 export type LatLng = readonly [number, number];
 type Line = readonly LatLng[];
@@ -47,7 +47,7 @@ const isPair = (value: unknown): value is [number, number] => Array.isArray(valu
 const str = (value: unknown) => (typeof value === "string" && value.trim() ? value.trim() : undefined);
 
 /**
- * 코스 자료(race-courses.json 모양: { "<대회 id>": [ { raceId, source, edition, checked, distanceLabel, distanceKm, summary, line, elevation?, water?, gpxUrl?, officialCourseUrl? } ] })
+ * 코스 자료(race-courses.json 모양: { "<대회 id>": [ { raceId, source, edition, checked, distanceLabel, distanceKm, summary, line, direction, turnarounds?, laps?, elevation?, water?, gpxUrl?, officialCourseUrl? } ] })
  * 를 읽어 대회마다 코스 목록으로. 모자란 항목(선 2점 미만, 모르는 출처, 거리 없음)은 버린다. 그 밖의 칸(waypoints·notes)은 읽지 않는다.
  */
 export function parseRaceCourses(raw: unknown): Record<string, RaceCourse[]> {
@@ -71,10 +71,19 @@ export function parseRaceCourses(raw: unknown): Record<string, RaceCourse[]> {
       seen.add(distanceLabel);
       const elevation = Array.isArray(entry.elevation) ? entry.elevation.filter(isPair).map((p) => [Number(p[0]), Number(p[1])] as const) : [];
       const water = Array.isArray(entry.water) ? entry.water.filter(isPoint).map((p) => [Number(p[0]), Number(p[1])] as const) : [];
+      // 방향: 공식 자료로 확인한 것만 known(모르면 unknown — 화살표를 그리지 않음). 반환점은 처음·끝이 아닌 선 위 점 번호만.
+      const direction: CourseDirection = entry.direction === "known" ? "known" : "unknown";
+      const turnarounds = Array.isArray(entry.turnarounds)
+        ? [...new Set(entry.turnarounds.filter((i): i is number => Number.isInteger(i) && i > 0 && i < line.length - 1))].sort((a, b) => a - b)
+        : [];
+      const laps = Number(entry.laps);
       const course: RaceCourse = {
         raceId, source, edition, checked, distanceLabel, distanceKm,
         summary: str(entry.summary) ?? "",
         line,
+        direction,
+        ...(turnarounds.length ? { turnarounds } : {}),
+        ...(Number.isInteger(laps) && laps >= 2 ? { laps } : {}),
         ...(elevation.length > 1 ? { elevation } : {}),
         ...(water.length ? { water } : {}),
         ...(str(entry.gpxUrl) ? { gpxUrl: str(entry.gpxUrl) } : {}),
@@ -88,6 +97,7 @@ export function parseRaceCourses(raw: unknown): Record<string, RaceCourse[]> {
 }
 
 const inKorea = (lat: number, lng: number) => lat > 33 && lat < 39 && lng > 124 && lng < 132;
+const VENUE_BASES: ReadonlySet<string> = new Set<VenueBasis>(["official-2027", "official-same", "last-year", "approx"]);
 const https = (value: unknown) => { const url = str(value); return url && /^https?:\/\//.test(url) ? url : undefined; };
 
 /**
@@ -119,6 +129,7 @@ export function parseRaceVenues(raw: unknown): Record<string, RaceVenue> {
     }
     out[key] = {
       raceId: key, ...spot, checked, events,
+      basis: (VENUE_BASES.has(str(entry.basis) ?? "") ? str(entry.basis) : "official-2027") as VenueBasis,
       ...(https(entry.url) ? { url: https(entry.url) } : {}),
       ...(str(entry.reason) ? { reason: str(entry.reason) } : {}),
     };
@@ -244,3 +255,63 @@ export function elevationAt(elevation: readonly LatLng[], km: number) {
   }
   return elevation[elevation.length - 1][1];
 }
+
+// ── 선이 없는 종목의 지도 범위(v2 5 대회 1차): 종목 거리만큼 반지름 원 ──
+/** 종목 이름 → km. "5K" 5 · "하프" 21.0975 · "풀" 42.195 · "트레일 28K" 28 · "7.5K" 7.5. 거리가 없는 이름("건강달리기"·"챌린지")은 null. */
+export function labelKm(label: string): number | null {
+  if (/^하프/.test(label)) return 21.0975;
+  if (/^풀/.test(label)) return 42.195;
+  const hit = label.match(/(\d+(?:\.\d+)?)\s*k/i);
+  const km = hit ? Number(hit[1]) : NaN;
+  return Number.isFinite(km) && km > 0 ? km : null;
+}
+
+/** 거리(km) → 지도 반지름(km): 5K 1.5 · 10K 2.5 · 하프 5 · 풀 10, 그 사이는 곧게 잇고, 풀보다 길면 천천히(최대 20). */
+export function radiusKmFor(km: number): number {
+  const table: readonly (readonly [number, number])[] = [[0, 1], [5, 1.5], [10, 2.5], [21.0975, 5], [42.195, 10]];
+  if (km >= 42.195) return Math.min(20, Math.round((10 + (km - 42.195) * 0.1) * 10) / 10);
+  for (let i = 1; i < table.length; i += 1) {
+    const [k0, r0] = table[i - 1], [k1, r1] = table[i];
+    if (km <= k1) return Math.round((r0 + ((r1 - r0) * (km - k0)) / (k1 - k0)) * 10) / 10;
+  }
+  return 10;
+}
+
+/** 가운데 점에서 반지름(km) 원이 들어가는 범위 [남, 서, 북, 동](여백 pad 배). */
+export function circleBounds(lat: number, lng: number, radiusKm: number, pad = 1.12): [number, number, number, number] {
+  const dLat = (radiusKm * pad) / 111.32;
+  const dLng = dLat / Math.max(0.2, Math.cos((lat * Math.PI) / 180));
+  return [lat - dLat, lng - dLng, lat + dLat, lng + dLng];
+}
+
+// ── 종목 버튼 작은 코스 그림(v2 5 대회 2차) ──
+/** 종목 색 무리(styles/tokens.css --d-*): 트레일 · 풀 · 하프 · 10K · 5K · 그 밖. */
+export type DistGroup = "trail" | "full" | "half" | "10k" | "5k" | "etc";
+
+export function distGroup(label: string, km?: number | null): DistGroup {
+  if (/트레일|울트라|산악/.test(label)) return "trail";
+  const d = labelKm(label) ?? km ?? null;
+  if (/^풀/.test(label) || (d != null && d >= 40)) return "full";
+  if (/^하프/.test(label) || (d != null && d >= 20)) return "half";
+  if (d != null && d >= 8 && d < 20) return "10k";
+  if (d != null && d <= 6) return "5k";
+  return "etc";
+}
+
+export const THUMB_W = 40, THUMB_H = 24;
+const W = THUMB_W, H = THUMB_H, PAD = 2.5;
+
+/** 코스 선을 작은 칸(40×24)에 맞춘 점들. 위도에 따라 경도를 줄여 모양을 지킨다. 지어낸 선 없음: 받은 선만 줄여 그린다. */
+export function thumbPoints(line: readonly LatLng[]): (readonly [number, number])[] {
+  if (line.length < 2) return [];
+  const step = Math.max(1, Math.floor(line.length / 60));
+  const pts = line.filter((_, i) => i % step === 0 || i === line.length - 1);
+  const k = Math.cos((pts[0][0] * Math.PI) / 180);
+  const xs = pts.map((p) => p[1] * k), ys = pts.map((p) => -p[0]);
+  const minX = Math.min(...xs), minY = Math.min(...ys);
+  const w = Math.max(...xs) - minX || 1e-9, h = Math.max(...ys) - minY || 1e-9;
+  const s = Math.min((W - PAD * 2) / w, (H - PAD * 2) / h);
+  const ox = (W - w * s) / 2, oy = (H - h * s) / 2;
+  return pts.map((_, i) => [ox + (xs[i] - minX) * s, oy + (ys[i] - minY) * s] as const);
+}
+

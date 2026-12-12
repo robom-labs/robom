@@ -1,0 +1,551 @@
+{
+  "batch": "d1-r2-honam-trail",
+  "races": [
+    {
+      "id": "busan-gadeokdo-trail-run",
+      "name": "부산 가덕도트레일런",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "부산",
+      "city": "강서구",
+      "venue": null,
+      "type": "트레일",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "명품트레일런 주최·주관",
+      "official_url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=324",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=324",
+          "fields": [
+            "organizer",
+            "prev_edition",
+            "city"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "2027 일정 아직 없음. 2026은 8/1 가덕도 천가교 출발(17K·10K). 50명 선착순 소규모·비경쟁 대회. 구는 2026 요강의 대회장소(가덕도 천가교)·코스가 모두 가덕도(부산 강서구) 안이라 그 기준",
+      "prev_edition": {
+        "date": "2026-08-01",
+        "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=324"
+      }
+    },
+    {
+      "id": "gunpo-surisan-trail-run",
+      "name": "군포 수리산트레일런 (한반도코스)",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "경기",
+      "city": "군포시",
+      "venue": null,
+      "type": "트레일",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "명품트레일런 주최·주관",
+      "official_url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=323",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=323",
+          "fields": [
+            "organizer",
+            "prev_edition",
+            "city"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "2027 일정 아직 없음. 2026은 7/5 반월호수공원 출발 16K. 50명 선착순 소규모·비경쟁 대회",
+      "prev_edition": {
+        "date": "2026-07-05",
+        "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=323"
+      }
+    },
+    {
+      "id": "namhansanseong-mtr-trail-run",
+      "name": "남한산성 트레일런 (명품트레일런)",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "경기",
+      "city": null,
+      "venue": null,
+      "type": "트레일",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "명품트레일런 주최·주관",
+      "official_url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=332",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=332",
+          "fields": [
+            "organizer",
+            "prev_edition"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "2027 일정 아직 없음. 2026은 5/3, 11/7 두 번 열림(산성로타리 출발 20K·10K). 한국산악마라톤연맹의 남한산성 1222계단 대회와 다른 대회. 요강에 시·군 이름 없음",
+      "prev_edition": {
+        "date": "2026-11-07",
+        "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=332"
+      }
+    },
+    {
+      "id": "busan-igidae-trail-run",
+      "name": "부산 이기대트레일런",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "부산",
+      "city": "남구",
+      "venue": null,
+      "type": "트레일",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "명품트레일런 주최·주관",
+      "official_url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=318",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=318",
+          "fields": [
+            "organizer",
+            "prev_edition",
+            "city"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "2027 일정 아직 없음. 2026은 4/18 이기대 수변공원 입구 출발 11km. 소규모·비경쟁 대회. 구는 2026 요강의 대회장소(이기대 수변공원 입구, 이기대공원로)·코스(이기대~오륙도)가 모두 부산 남구 안이라 그 기준",
+      "prev_edition": {
+        "date": "2026-04-18",
+        "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=318"
+      }
+    },
+    {
+      "id": "busan-songdo-coastal-trail",
+      "name": "부산 송도해안트레일",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "부산",
+      "city": null,
+      "venue": null,
+      "type": "트레일",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "명품트레일런 주최·주관",
+      "official_url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=321",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=321",
+          "fields": [
+            "organizer",
+            "prev_edition"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "2027 일정 아직 없음. 2026은 6/13 남항대교 수변야외공연장 출발 13km. 요강에 구 이름 없음. 소규모·비경쟁 대회",
+      "prev_edition": {
+        "date": "2026-06-13",
+        "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=321"
+      }
+    },
+    {
+      "id": "gyeongju-namsan-trail-run",
+      "name": "경주남산 트레일런대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "경북",
+      "city": "경주시",
+      "venue": null,
+      "type": "트레일",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "명품트레일런 주최·주관",
+      "official_url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=322",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=322",
+          "fields": [
+            "organizer",
+            "prev_edition",
+            "city"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "2027 일정 아직 없음. 2026은 6/20 서남산주차장 삼릉입구 출발 15K·10K. 소규모·비경쟁 대회",
+      "prev_edition": {
+        "date": "2026-06-20",
+        "url": "http://mtrailrun.kr/run/1000.asp?T=3&wgu=1&wma=322"
+      }
+    },
+    {
+      "id": "naju-geumseongsan-forest-marathon",
+      "name": "전국 나주 금성산 숲길마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "전남",
+      "city": "나주시",
+      "venue": null,
+      "type": "트레일",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "나주시체육회 주최·주관",
+      "official_url": "https://geumsungsan.kr/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://geumsungsan.kr/sub0102",
+          "fields": [
+            "organizer",
+            "prev_edition"
+          ],
+          "checked": "2026-12-10"
+        },
+        {
+          "url": "https://geumsungsan.kr/",
+          "fields": [
+            "city"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "2027(제25회) 일정 아직 없음. 2026 제24회는 11/8 동신대 운동장 출발, 금성산 숲길 하프·11km·6km. 산 숲길 코스라 트레일로 분류",
+      "prev_edition": {
+        "date": "2026-11-08",
+        "url": "https://geumsungsan.kr/sub0102"
+      }
+    },
+    {
+      "id": "jeju-oreum-trail-running",
+      "name": "제주오름트레일러닝",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "제주",
+      "city": "서귀포시",
+      "venue": null,
+      "type": "트레일",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "에이플랜",
+      "official_url": "https://www.jejuoreumtrailrunning.com/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://www.jejuoreumtrailrunning.com/",
+          "fields": [
+            "city",
+            "organizer",
+            "prev_edition"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "2027 일정 아직 없음. 2026은 6/13 서귀포시 10K·30K. 주최는 홈페이지 사업자 정보(에이플랜)로 적음",
+      "prev_edition": {
+        "date": "2026-06-13",
+        "url": "https://www.jejuoreumtrailrunning.com/"
+      }
+    },
+    {
+      "id": "jinju-gwangjesan-trail-run",
+      "name": "진주시육상연맹회장배 광제산 트레일 런 대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "경남",
+      "city": "진주시",
+      "venue": null,
+      "type": "트레일",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "진주시육상연맹 주최·주관",
+      "official_url": "https://trailrun.kr/ko/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "https://trailrun.kr/ko/",
+          "fields": [
+            "city",
+            "organizer",
+            "prev_edition"
+          ],
+          "checked": "2026-12-10"
+        },
+        {
+          "url": "https://trailrun.kr/ko/sub1_2.html",
+          "fields": [
+            "prev_edition"
+          ],
+          "checked": "2026-12-10"
+        },
+        {
+          "url": "https://trailrun.kr/bbs/board.php?bo_table=record_inquiry",
+          "fields": [],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "2027 일정 아직 없음. 2026은 7/12 진주시 명석면 홍지소류지 일원(하프·10km·5km). 기록 조회에 2025년도 있어 해마다 열리는 대회로 봄",
+      "prev_edition": {
+        "date": "2026-07-12",
+        "url": "https://trailrun.kr/ko/sub1_2.html"
+      }
+    },
+    {
+      "id": "kumf-12h-24h-championship",
+      "name": "KUMF 12H/24H 시간주 대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "부산",
+      "city": "금정구",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "(사)대한울트라마라톤연맹(KUMF)",
+      "official_url": "http://kumf.kr/main/ra/race/list_K/view.php?idx1=race&idx2=0&rakind2=8",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://kumf.kr/main/ra/race/list_K/view.php?idx1=race&idx2=0&rakind2=8",
+          "fields": [
+            "organizer",
+            "prev_edition",
+            "city"
+          ],
+          "checked": "2026-12-10"
+        },
+        {
+          "url": "http://kumf.kr/main/ra/race/list_A/list.php?idx1=race&idx2=1",
+          "fields": [
+            "prev_edition"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "2027 일정 아직 없음. 2026은 5/2 10:00~5/3 10:00 부산 금정체육공원(스포원) 순환 코스 12·24시간 달리기. 시상 부상으로 2027 대회 참가권을 걸어 다음 대회 예정. 장소는 해마다 바뀔 수 있음. 구는 2026 요강의 대회장소(부산 금정체육공원 스포원 순환코스) 기준, 장소는 바뀔 수 있다고 적힘",
+      "prev_edition": {
+        "date": "2026-05-02",
+        "url": "http://kumf.kr/main/ra/race/list_K/view.php?idx1=race&idx2=0&rakind2=8"
+      }
+    },
+    {
+      "id": "peace-ultra-marathon-paju",
+      "name": "평화 울트라마라톤대회",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "경기",
+      "city": "파주시",
+      "venue": null,
+      "type": "로드",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "(사)대한울트라마라톤연맹(KUMF)",
+      "official_url": "http://kumf.kr/main/ra/race/list_K/view.php?idx1=race&idx2=0&rakind2=13",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://kumf.kr/main/ra/race/list_K/view.php?idx1=race&idx2=0&rakind2=13",
+          "fields": [
+            "city",
+            "organizer",
+            "prev_edition"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "KUMF 주관 대회. 연맹 페이지에 2025 제5회(11/8 17:00 파주 운정호수공원 출발)만 있고 2026·2027 안내 없음. 2026 개최 여부 확인 못 함",
+      "prev_edition": {
+        "date": "2025-11-08",
+        "url": "http://kumf.kr/main/ra/race/list_K/view.php?idx1=race&idx2=0&rakind2=13"
+      }
+    },
+    {
+      "id": "geoje-aengsan-trail-race",
+      "name": "거제시체육회장배 거제앵산 트레일레이스",
+      "year": 2027,
+      "date": null,
+      "start_time": null,
+      "sido": "경남",
+      "city": "거제시",
+      "venue": null,
+      "type": "트레일",
+      "distances": null,
+      "registration": {
+        "open": null,
+        "close": null
+      },
+      "fee": null,
+      "capacity": null,
+      "organizer": "하청면체육회 주최, 거제앵산 트레일런협회·거제트레일런(GTRB) 주관",
+      "official_url": "http://www.xn--v69ax3ta679frncr7fk7d1bz7fc91d.com/",
+      "registration_url": null,
+      "sources": [
+        {
+          "url": "http://www.xn--v69ax3ta679frncr7fk7d1bz7fc91d.com/bbs/content.php?co_id=about_race",
+          "fields": [
+            "organizer",
+            "prev_edition"
+          ],
+          "checked": "2026-12-10"
+        },
+        {
+          "url": "http://www.xn--v69ax3ta679frncr7fk7d1bz7fc91d.com/",
+          "fields": [
+            "city",
+            "organizer"
+          ],
+          "checked": "2026-12-10"
+        }
+      ],
+      "status": "미정",
+      "verify": "2027(제6회) 일정 아직 없음. 2026 제5회는 11/8 09:00 거제 하청면 일대(산악 28K·17K, 임도숲길 18K·10K). 시는 사무국 주소(거제시 하청면)로 적음",
+      "prev_edition": {
+        "date": "2026-11-08",
+        "url": "http://www.xn--v69ax3ta679frncr7fk7d1bz7fc91d.com/bbs/content.php?co_id=about_race"
+      }
+    }
+  ],
+  "blocked": [
+    {
+      "host": "mokporun.com",
+      "why": "접속 안 됨(연결 실패, 2026-12-10)"
+    },
+    {
+      "host": "snrun.kr",
+      "why": "접속 안 됨(연결 실패)"
+    },
+    {
+      "host": "wjrun.kr",
+      "why": "접속 안 됨(연결 실패)"
+    },
+    {
+      "host": "run518.com",
+      "why": "접속 안 됨(연결 실패)"
+    },
+    {
+      "host": "spiritrun.kr",
+      "why": "접속 안 됨(연결 실패)"
+    },
+    {
+      "host": "jejubbangrun.com",
+      "why": "접속 안 됨(연결 실패)"
+    },
+    {
+      "host": "jjrun.kr",
+      "why": "HTTP 403"
+    },
+    {
+      "host": "jjrun1.kr",
+      "why": "HTTP 403"
+    },
+    {
+      "host": "www.runnerking.com",
+      "why": "대회 페이지(내장산·고창·금수산 트레일) 본문이 스크립트라 글로 읽히지 않음"
+    },
+    {
+      "host": "projectruntrip.com",
+      "why": "순천·담양 트레일런 페이지가 이미지·스크립트뿐이라 읽을 수 없음"
+    }
+  ],
+  "unconfirmed_names": [
+    "지리산단감레이스 (jirisanrace.com 열림, 2027 대회 날짜 글 없음, 상품 페이지에 봄꽃레이스 글이 섞여 있어 넣지 않음)",
+    "교룡산성 백야드 (samsam3315.imweb.me/62: 2026-08-23 남원 교룡산국민관광단지, 삼삼이즈. 다음 대회 여부 글 없음)",
+    "마르 백야드울트라6 (events.maar-adv.com/backyardultra: 2026-11-22 제주시 월각로 783, (주)마르어드벤처. 다음 대회 여부 글 없음)",
+    "순천 치유 미식 트레일런 / 담양 트레일런 데이브레이크 / 순천만 윷놀이런 (projectruntrip.com, 이미지·스크립트라 읽기 불가)",
+    "무주 베리 로드 트레일 (rocknrun 프로그램, 기록 없는 투어형이라 대회로 보지 않음)",
+    "K-거상 트레일 러닝 (kpioneertrailrun.co.kr, 2026-11-21 의령 제1회뿐, 다음 대회 글 없음)",
+    "북한강 울트라 (ktra.kr/51, 2026 대회 취소, 2027 글 없음)",
+    "천안 흥타령 울트라 (chultra.kr, 2026 취소, 2027 글 없음)",
+    "여수 낭도트레일 (mtrailrun wma=329, 2026-09-19 한 번뿐, 반복 여부 글 없음)",
+    "밀양아리랑 트레일 (mtrailrun wma=320, 2025 날짜와 요일이 맞지 않아 넣지 않음)",
+    "2027 월드런 마라톤 페스타 04-10 (run1080.com에서 글로 찾지 못함, 호남 아님)",
+    "서둘 100마일 겨울 버전 (osk.run 공지: '대회아님'이라 적혀 있어 넣지 않음)",
+    "금오산 트레일·천안 대한독립 트레일런·GETR 구미 에코 트레일 (공식 링크가 네이버 카페뿐)",
+    "내장산 트레일·고창 운곡 에코 트레일런 (runnerking.com, 본문이 스크립트라 읽기 불가)",
+    "제4회 제주시체육회장배 장거리육상대회 (jaaf.kr 2026-11-22 제주종합경기장, 동호인부 육상대회. 거리·다음 대회 글 없어 넣지 않음)",
+    "전국무등산무돌길완주대회 (걷기 섞인 완주 행사·출발 구 불명이라 보류, 공식 http://mudolgil518.or.kr/page.php?id=48&sid=47)"
+  ]
+}

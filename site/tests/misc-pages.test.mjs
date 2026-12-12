@@ -61,7 +61,7 @@ test("시·도별 장소 쪽: 맨 위 지역 바로가기(전국 + 16), 지금 �
 
 test("프리미엄: 사전 체험 문구·승인된 값·표·값 카드·환불·코랄 하나", async () => {
   const html = await page("/premium/");
-  for (const text of ["프리미엄 사전 체험 이벤트 · 곧 정식 오픈 예정", "웹 결제 없음 · 앱에서 결제", "오픈하면 알림 받기", "사전 체험 · 남은 개수", "무료 · 사전 체험 · 프리미엄", "정식 오픈 뒤", "오픈하면 내는 값", "세 가지 모두 같은 기능", "<b>프리미엄 혜택</b>톡방 30개 · 크루방 운영 5개", "창립 러너 평생", "첫 1,000명, 그 뒤 129,000원", "전액 환불", "앱에서 프리미엄 보기", "자주 묻는 질문"]) assert.ok(html.includes(text), `premium: ${text}`);
+  for (const text of ["프리미엄 사전 체험 이벤트 · 곧 정식 오픈 예정", "지금은 결제 없음", "결제 방법은 정식 오픈 때 먼저 안내", "오픈하면 알림 받기", "사전 체험 · 남은 개수", "무료 · 사전 체험 · 프리미엄", "정식 오픈 뒤", "오픈하면 내는 값", "세 가지 모두 같은 기능", "<b>프리미엄 혜택</b>톡방 30개 · 크루방 운영 5개", "창립 러너 평생", "첫 1,000명, 그 뒤 129,000원", "전액 환불", "처음 받는 개수", "자주 묻는 질문"]) assert.ok(html.includes(text), `premium: ${text}`);
   // 히어로 값 한 줄: 연·월.
   assert.match(html, /오픈하면 <b>연 <span class="num">59,900<\/span>원<\/b>/);
   assert.match(html, /월 <span class="num">11,900<\/span>원/);
@@ -84,7 +84,8 @@ test("프리미엄: 사전 체험 문구·승인된 값·표·값 카드·환불
   // 코랄 채움: 머리줄 1 + 휴대폰 아래 고정 1(같은 행동 반복).
   assert.equal(primaries(html), 2);
   for (const word of FORBIDDEN) assert.ok(!html.includes(word), `premium: ${word}`);
-  assert.doesNotMatch(html, /D-\d/);
+  // D-day 글은 어디에도 없다. 빌드가 붙이는 파일 이름(/assets/hooks-D-4s122M.js 같은 내용 해시)은 글이 아니라서 그 주소만 빼고 본다.
+  assert.doesNotMatch(html.replace(/\/assets\/[\w.-]+\.(?:js|css|woff2|webp|png|svg)/g, "/assets/…"), /D-\d/);
 });
 
 test("고객센터: 찾기·분류·문의하기(메일 주소), 코랄 하나 · 위쪽 칩 줄 없음(§56)", async () => {
@@ -119,6 +120,19 @@ test("환불·계정 지우기: 약관·처리방침과 같은 숫자(7일 전�
   const remove = await page("/account/delete/");
   for (const text of ["계정 지우기", "보통 15분 안 삭제", "되살리기 없음", 'href="/settings/"', "hello.robom@gmail.com"]) assert.ok(remove.includes(text), `account/delete: ${text}`);
   for (const old of ["30일 보관", "되돌리기", "최종 문구 검토 중"]) assert.ok(!remove.includes(old), `account/delete 옛 말: ${old}`);
+  // 새 로봄 앱(Play 계정 삭제 신고)과 같은 말: 앱 경로 · 가입 방법은 운영에서 켜진 것만(웹 카카오·Google, 앱 이메일 · 네이버 꺼짐) · 계정 없는 앱 안내 없음 · 심박 없음.
+  const removeMain = remove.slice(remove.indexOf("<main"), remove.indexOf("</main>"));
+  for (const text of ["앱 › 내 계정 › 계정 지우기", "카카오·Google · 앱은 이메일도"]) assert.ok(removeMain.includes(text), `account/delete: ${text}`);
+  for (const old of ["설정 › 계정 › 탈퇴", "지울 계정이 없", "대회 달력 앱", "계정 없음", "네이버", "심박"]) assert.ok(!removeMain.includes(old), `account/delete 옛 말: ${old}`);
+});
+
+test("로봄 앱 개인정보처리방침(/privacy/runningbom/): 새 앱 계정 · 위치는 휴대폰 안 · 헬스 커넥트 읽기만 · 계정 지우기 링크", async () => {
+  const html = await page("/privacy/runningbom/");
+  const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
+  assert.match(main, /<h1[^>]*>로봄 앱 개인정보처리방침<\/h1>/);
+  assert.match(main, /<article class="legal-page" data-copy="legal">/, "법 문구 칸 표시");
+  for (const text of ["카카오, Google, 이메일", "이메일, 닉네임, 계정 번호", "백그라운드 위치 권한은 요청하지 않습니다", "로봄 서버로 보내지 않습니다", "헬스 커넥트", "심박수는 읽지 않으며", "제3자에게 제공하지 않습니다", 'href="/account/delete/"', "hello.robom@gmail.com"]) assert.ok(main.includes(text), `privacy/runningbom: ${text}`);
+  for (const old of ["회원 계정은 운영하지 않습니다", "러닝봄 개인정보처리방침"]) assert.ok(!main.includes(old), `privacy/runningbom 옛 말: ${old}`);
 });
 
 test("없는 주소: 찾기, 뒤로, 오늘로 가기(코랄), 대회", async () => {

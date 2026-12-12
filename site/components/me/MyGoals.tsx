@@ -1,19 +1,28 @@
 "use client";
 // 내 목표 줄(MASTER_PLAN §15-3): 목표 1~3개 · 지금 실력 · 주 몇 번+요일. "바꾸기"로 창을 열어 고치고 저장한다.
 // 가입 질문과 같은 답을 쓴다(data/me-goals.ts). 창 안 주 버튼은 "저장" 하나.
+// 대개편 9: 회원은 서버 답만(읽기 전·없으면 "선택 전", 예시 러너 답 0) · 확인 중은 뼈대 · 못 읽으면 쉬운 말 + 다시 시도.
+// 요일 순서는 설정 › 표시의 주 시작 요일, 한 달 거리는 km/마일 설정을 따른다(입력은 km).
 import { useState } from "react";
 import { Modal, toast } from "@/components/ui";
-import { GOAL_OPTIONS, GOAL_USES, LEVEL_OPTIONS, MAX_DAYS, MAX_GOALS, MIN_DAYS, MONTH_KM_MAX, MONTH_KM_MIN, PREVIEW_ANSWERS, WEEKDAYS, daysLabel, goalsLabel, goalsValid, levelLabel, parseMonthKm, sameGoals, type GoalAnswers, type GoalKey } from "@/data/me-goals";
-
-/** 요일 버튼은 일요일부터(§48 1절). 저장 번호는 그대로(월 = 0 … 일 = 6). */
-const SUN_FIRST = [6, 0, 1, 2, 3, 4, 5];
+import { ErrorState, Skeleton } from "@/components/ui/ds";
+import { GOAL_OPTIONS, GOAL_USES, LEVEL_OPTIONS, MAX_DAYS, MAX_GOALS, MIN_DAYS, MONTH_KM_MAX, MONTH_KM_MIN, PREVIEW_ANSWERS, WEEKDAYS, dayOrder, daysLabel, goalsLabel, goalsValid, levelLabel, parseMonthKm, sameGoals, type GoalAnswers, type GoalKey } from "@/data/me-goals";
+import { useUnits } from "@/lib/prefs/display";
+import { useRunner } from "@/lib/runner";
 import { usePreviewClock } from "@/lib/use-preview-clock";
-import { saveGoals, useGoalBackendForSession, useGoals } from "./goal-store";
+import { retryGoals, saveGoals, useGoalBackendForSession, useMyGoals } from "./goal-store";
+import { useDist } from "./Units";
 
 export function MyGoals() {
   useGoalBackendForSession();
-  // 저장한 답이 없으면 예시 러너의 가입 답 — 요일은 미리 보기 시계로 민 요일(플랜 달력과 같은 요일).
-  const stored = useGoals();
+  const runner = useRunner();
+  const member = runner.status === "member";
+  const u = useUnits();
+  const d = useDist();
+  const order = dayOrder(u.prefs.weekStart);
+  // 손님: 저장한 답이 없으면 예시 러너의 가입 답 — 요일은 미리 보기 시계로 민 요일(플랜 달력과 같은 요일).
+  const goals = useMyGoals(member);
+  const stored = goals.answers;
   const shift = usePreviewClock().offset % 7;
   const answers = stored === PREVIEW_ANSWERS && shift ? { ...stored, days: stored.days.map((day) => (day + shift) % 7).sort((a, b) => a - b) } : stored;
   const [draft, setDraft] = useState<GoalAnswers | null>(null);
@@ -46,16 +55,19 @@ export function MyGoals() {
     close();
     setOpen(false);
   };
+  if (runner.status === "checking" || (member && goals.state === "loading")) return <Skeleton lines={4} height={176} label="내 목표 불러오는 중" />;
+  if (member && goals.state === "error") return <ErrorState compact text="잠깐 뒤에 다시 해 볼게요." onRetry={retryGoals} />;
+  const empty = !answers.goals.length && !answers.level && !answers.days.length;
   return (
     <>
       <div className="me-mg">
         <dl>
           <div><dt>목표</dt><dd>{goalsLabel(answers.goals) || "선택 전"}</dd></div>
           <div><dt>지금 실력</dt><dd>{levelLabel(answers.level) || "선택 전"}</dd></div>
-          <div><dt>달리는 날</dt><dd>{answers.days.length ? daysLabel(answers.days) : "선택 전"}</dd></div>
-          <div><dt>한 달 거리</dt><dd>{answers.monthKm ? `${answers.monthKm}km` : "정하지 않음"}</dd></div>
+          <div><dt>달리는 날</dt><dd>{answers.days.length ? daysLabel(answers.days, order) : "선택 전"}</dd></div>
+          <div><dt>한 달 거리</dt><dd>{answers.monthKm ? `${d.value(answers.monthKm)}${d.unit}` : "정하지 않음"}</dd></div>
         </dl>
-        <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm me-mg-edit" onClick={() => setOpen(true)} aria-haspopup="dialog">목표 바꾸기</button>
+        <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm me-mg-edit" onClick={() => setOpen(true)} aria-haspopup="dialog">{empty ? "목표 정하기" : "목표 바꾸기"}</button>
       </div>
       <Modal open={open} onClose={() => { close(); setOpen(false); }} title="내 목표 바꾸기" labelledBy="me-mg-title" wide>
         <div className="me-mg-form">
@@ -85,7 +97,7 @@ export function MyGoals() {
           <fieldset>
             <legend><b>달리는 날</b><span className="me-mg-n">주 {edit.days.length}회</span><small className="me-mg-use">{GOAL_USES.days}</small></legend>
             <div className="me-mg-week">
-              {SUN_FIRST.map((day) => (
+              {order.map((day) => (
                 <button key={day} type="button" className="me-mg-day" data-dow={day === 6 ? "sun" : day === 5 ? "sat" : undefined} aria-pressed={edit.days.includes(day)} disabled={!edit.days.includes(day) && edit.days.length >= MAX_DAYS} onClick={() => toggleDay(day)}>{WEEKDAYS[day]}</button>
               ))}
             </div>

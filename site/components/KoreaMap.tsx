@@ -4,7 +4,7 @@
 // 네이버 지도처럼 움직인다(MASTER_PLAN §15-19): 휠 확대(커서 자리 중심) · 끌어서 이동 · 두 번 눌러 확대 · 손가락 모으기 · +/− · 키보드,
 // 배율 6~19, 배율마다 보이는 것(components/map/lod.ts) — 시·도 동그라미 → 묶음 → 핀 → 이름표 → 코스 선 굵게·1km·편의 시설.
 // 핀과 글자는 px 크기로 그린 뒤 배율만큼 줄여(scale) 어느 배율에서도 같은 눈 크기(글자 12~14px)로 또렷하게 보인다.
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent, type ReactNode } from "react";
 import map from "@/data/korea-map.json";
 import { AMENITIES, AMENITY_COLOR, AMENITY_GLYPH, type AmenityId } from "./map/glyphs";
 import {
@@ -12,6 +12,9 @@ import {
   type LodItem, type MapBounds, type MapFrame, type MapLine, type MapPin, type MapView,
 } from "./map/lod";
 import { attachMapUX, type WheelMode } from "./map/ux";
+import { flowSvg } from "./map/course-flow-svg";
+import { flowShape } from "@/lib/course-flow";
+import { InfoDot } from "./InfoDot";
 import "./korea-map.css";
 
 export type { MapFrame, MapLine, MapPin, MapView } from "./map/lod";
@@ -19,6 +22,8 @@ export type { MapFrame, MapLine, MapPin, MapView } from "./map/lod";
 export type MapPadding = { top?: number; right?: number; bottom?: number; left?: number };
 /** 지도가 멈췄을 때 알려 주는 자리와 보이는 범위. */
 export type MapViewState = { view: MapView; bounds: MapBounds };
+/** 지도 위 원 하나(km 반지름). dash = 종목 거리 반지름(장소를 앎), dot = 장소를 모름(시·군·구 둘레, 가운데 "?"). chip 은 원 위 칩 글. */
+export type MapRing = { id: string; lat: number; lng: number; radiusKm: number; tone: "dash" | "dot"; chip?: string };
 
 const { kx, ox, ky, oy } = map.projection;
 const [BOX_W, BOX_H] = map.box;
@@ -74,7 +79,7 @@ type Motion = { target: View; sizeKey: string; frameKey: string; from: View | nu
 
 export function KoreaMap({
   pins, selectedId, onSelect, sido, fit = "korea", label, className, names, padding, frame, lod = false, wheel = "cooperative",
-  lines, amenities, onView, onHome, controls = "full", interactive = true, credits,
+  lines, amenities, onView, onHome, controls = "full", interactive = true, credits, creditInfo, rings,
 }: {
   pins: readonly MapPin[];
   selectedId?: string | null;
@@ -105,6 +110,10 @@ export function KoreaMap({
   interactive?: boolean;
   /** 지도 출처 줄 앞에 더 적을 글(코스 선을 그렸을 때 "코스 © OpenStreetMap 기여자" 등). */
   credits?: readonly string[];
+  /** 있으면 출처 상자 대신 ⓘ 단추 하나(누르면 이 글 + 경계 출처). 지도 위를 가리지 않는다(v2 5 대회 B-8). */
+  creditInfo?: ReactNode;
+  /** 원(선이 없는 종목의 반지름 · 장소 미정 둘레). */
+  rings?: readonly MapRing[];
 }) {
   const figureRef = useRef<HTMLElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
@@ -565,6 +574,17 @@ export function KoreaMap({
         ))}
         {drawnLines.map((line) => {
           const d = line.path.map(([lat, lng], index) => { const [x, y] = project(lat, lng); return `${index ? "L" : "M"}${x.toFixed(4)} ${y.toFixed(4)}`; }).join("");
+          if (line.direction) {
+            // 달리는 방향이 있는 선: 화면 px 로 그려(화살표 간격이 배율과 상관없이 같게) scale(unit) 으로 지도 평면에 얹는다.
+            const px = ([lat, lng]: readonly [number, number]) => { const [x, y] = project(lat, lng); return [x / unit, y / unit] as const; };
+            const html = flowSvg(flowShape({ line: line.path, direction: line.direction, turnarounds: line.turnarounds, laps: line.laps }), px, { width: Math.max(lineWidth, 7), color: line.color });
+            return (
+              <g key={line.id} className="kmap-line" aria-hidden="true">
+                {line.id === selectedId && <path d={d} className="kmap-line-halo" strokeWidth={(lineWidth + 12) * unit} style={line.color ? { stroke: line.color } : undefined} />}
+                <g transform={`scale(${unit.toFixed(6)})`} dangerouslySetInnerHTML={{ __html: html }} />
+              </g>
+            );
+          }
           return (
             <g key={line.id} className="kmap-line" aria-hidden="true">
               {line.id === selectedId && <path d={d} className="kmap-line-halo" strokeWidth={(lineWidth + 12) * unit} style={line.color ? { stroke: line.color } : undefined} />}
@@ -582,7 +602,7 @@ export function KoreaMap({
             </g>
           );
         }))}
-        {features.start && drawnLines.map((line) => {
+        {features.start && drawnLines.filter((line) => !line.direction).map((line) => {
           const [x, y] = project(line.path[0][0], line.path[0][1]);
           // 출발점이 고른 핀 바로 밑이면(28px 안) 알약을 오른쪽으로 비켜 핀에 가리지 않게.
           const dx = selected && line.id === selectedId && Math.hypot(selected.x - x, selected.y - y) / unit < 28 ? 40 : 0;
@@ -590,6 +610,29 @@ export function KoreaMap({
             <g key={`${line.id}-start`} className="kmap-start" transform={place({ x, y })} aria-hidden="true">
               <rect x={dx - 22} y={-12} width={44} height={24} rx={12} />
               <text textAnchor="middle" dominantBaseline="central" x={dx} y={0.5} fontSize={12}>출발</text>
+            </g>
+          );
+        })}
+        {(rings ?? []).map((ring) => {
+          const [cx, cy] = project(ring.lat, ring.lng);
+          const ry = (ring.radiusKm / 111.32) * Math.abs(ky);
+          const rx = (ring.radiusKm / (111.32 * Math.cos((ring.lat * Math.PI) / 180))) * Math.abs(kx);
+          const chipW = ring.chip ? textWidth(ring.chip, 12.5) + 22 : 0;
+          return (
+            <g key={ring.id} className="kmap-ring-area" data-tone={ring.tone} aria-hidden="true">
+              <ellipse cx={cx} cy={cy} rx={rx} ry={ry} strokeWidth={2 * unit} strokeDasharray={ring.tone === "dot" ? `${1.5 * unit} ${5 * unit}` : `${8 * unit} ${6 * unit}`} />
+              {ring.tone === "dot" && (
+                <g className="kmap-ring-q" transform={place({ x: cx, y: cy })}>
+                  <circle r={17} />
+                  <text textAnchor="middle" dominantBaseline="central" y={0.5} fontSize={19}>?</text>
+                </g>
+              )}
+              {ring.chip && (
+                <g className="kmap-ring-chip" transform={place({ x: cx, y: cy - ry })}>
+                  <rect x={-chipW / 2} y={-14} width={chipW} height={28} rx={14} />
+                  <text textAnchor="middle" dominantBaseline="central" y={0.5} fontSize={12.5}>{ring.chip}</text>
+                </g>
+              )}
             </g>
           );
         })}
@@ -652,7 +695,12 @@ export function KoreaMap({
         {hovered && tag(hovered, "hover")}
       </svg>
       {/* 출처는 꼭 적는다. 지도가 낮으면(260px 미만) 한 줄 + "ⓘ 출처" 로 접고, 누르면 전체 글을 펼친다. */}
-      {compactCredit ? (
+      {creditInfo ? (
+        <InfoDot place="map" label="지도 출처">
+          {creditInfo}
+          <span className="kmap-credit-info">{KOREA_MAP_CREDIT}</span>
+        </InfoDot>
+      ) : compactCredit ? (
         <figcaption className="kmap-credit kmap-credit--compact" data-open={creditOpen || undefined}>
           {extraCredit && <span className="kmap-credit-extra">{extraCredit}</span>}
           <span className="kmap-credit-full" id={creditId} hidden={!creditOpen}>{KOREA_MAP_CREDIT}</span>

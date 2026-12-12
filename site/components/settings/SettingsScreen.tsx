@@ -2,6 +2,9 @@
 // 설정(24판 PcSettings·Settings·DeviceConnect, LAYOUT_MAP §13). 틀 D: 왼쪽 목차(자주 쓰는 순, 처음은 알림) + 오른쪽 내용.
 // 태블릿은 목차가 위 가로 탭, 휴대폰은 목차 화면 → 누르면 내용 화면. 주소 끝(#connect 등)으로 칸을 바로 열 수 있다.
 // 웹에서 진짜로 바뀌는 것은 "표시"(이 브라우저에 저장)와 날씨 동네뿐이다. 나머지는 예시 러너의 상태를 보여 주고, 바꾸기는 앱(QR)으로 넘긴다.
+// 대개편 9(1단계): 회원에게는 모르는 값을 지어내지 않는다 — 알림·가져오기·공개 범위 "켜짐"·"친구" 같은 예시 값 대신 "앱에서",
+// 메일은 로그인한 방법 이름으로. 차단 목록은 서버에 읽기·풀기 창구가 없어 버튼을 만들지 않았다(work/9/PROGRESS.md).
+// 표시는 화면이 실제로 따르는 것(거리 단위·페이스·주 시작)만 보인다. 위치는 0-B 한 창구(LocateChip → findMyRegion).
 import { StoryDate } from "@/components/ui/StoryDate";
 import { useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { SITE_VERSION } from "@/app/app-data";
@@ -12,7 +15,8 @@ import { exampleOf, useRunner } from "@/lib/runner";
 import { AccountActions } from "@/components/auth/AccountActions";
 import { providerInfo } from "@/lib/auth";
 import { useSession } from "@/lib/auth/session";
-import { startLocating, stopLocating, useLocation, useRegion } from "@/lib/region-store";
+import { useLocation, useRegion } from "@/lib/region-store";
+import { LocateChip } from "@/components/region/LocateChip";
 import { WEB_LOCATE_ENABLED } from "@/lib/site";
 import { PREMIUM_EVENT_CHIP, PREMIUM_STATUS, REFUND_PROMISE, SUPPORT_EMAIL, mailto } from "@/lib/site";
 import type { DataNoteGroup } from "@/data/data-notes";
@@ -62,15 +66,12 @@ function Icon({ d, size = 20 }: { d: string; size?: number }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d={d} /></svg>;
 }
 
-const LOC_SAY: Partial<Record<string, string>> = {
-  denied: "브라우저에서 위치 허락이 꺼져 있어요",
-  far: "위치는 국내에서만 찾을 수 있어요",
-  error: "위치를 못 찾았어요",
-};
-
+/** 켜짐·꺼짐 상태(누르는 스위치가 아니라 글자 — 12/9: 초록 알약이 스위치처럼 보여 눌러 봄). */
 function State({ on, children }: { on: boolean; children?: ReactNode }) {
-  return <span className={on ? "ui-chip ui-chip--green" : "ui-chip"}>{children ?? (on ? "켜짐" : "꺼짐")}</span>;
+  return <span className="st-val st-state" data-on={on || undefined}>{on && <IconCheck size={16} />}{children ?? (on ? "켜짐" : "꺼짐")}</span>;
 }
+/** 회원의 모르는 값: 앱에서 정하고 앱에서 보인다(웹은 지어내지 않는다). */
+const AppValue = () => <span className="st-val st-app">앱에서</span>;
 
 function Row({ title, sub, children, tone }: { title: ReactNode; sub?: ReactNode; children?: ReactNode; tone?: "danger" }) {
   return (
@@ -106,7 +107,9 @@ function Group({ title, children, aside }: { title: string; children: ReactNode;
 /** 자료 기준일은 실제 날(미리 보기 시계로 밀지 않음): "2026. 12. 8" */
 const dotDay = (iso: string) => { const [y, m, d] = iso.slice(0, 10).split("-").map(Number); return `${y}. ${m}. ${d}`; };
 
-const InApp = () => <span className="ui-chip">앱에서 변경</span>;
+const InApp = () => <span className="ui-chip st-inapp">앱에서 변경</span>;
+/** 설정 › 표시에서 보이는 줄 — 지금 화면이 실제로 따르는 것만(시간 표시·옷차림은 읽는 화면이 생기면 다시 넣는다 · REQUESTS). */
+const SHOWN_DISPLAY: readonly (keyof DisplayPrefs)[] = ["unit", "pace", "weekStart"];
 
 // ── 기록·연결: 연결 3줄(24판 §6)은 components/insights/ConnectList(기기마다 연결 흐름·가져오는 항목). 코랄 없음. ──
 
@@ -121,19 +124,15 @@ function DisplayPreview({ prefs }: { prefs: DisplayPrefs }) {
   const pace = speed ? (mile ? "7.1" : "11.5") : mile ? "8:24" : "5:13";
   const paceUnit = speed ? (mile ? "mph" : "km/h") : mile ? "/mi" : "/km";
   const days = prefs.weekStart === "mon" ? ["월", "화", "수", "목", "금", "토", "일"] : ["일", "월", "화", "수", "목", "금", "토"];
-  const start = prefs.clock === "24h" ? "07:12" : "오전 7:12";
-  const outfit = DISPLAY_OPTIONS.outfit.options.find((option) => option.value === prefs.outfit)!.label;
-  const coach = DISPLAY_OPTIONS.coach.options.find((option) => option.value === prefs.coach)!.label;
   return (
     <figure className="st-pv" aria-label="표시 미리 보기">
-      <figcaption><span className="ui-chip">미리 보기</span><StoryDate iso="2026-11-20" format="mdw" /> {start} · 10K 기록 측정</figcaption>
+      <figcaption><span className="ui-chip">미리 보기</span><StoryDate iso="2026-11-20" format="mdw" /> · 10K 기록 측정</figcaption>
       <div className="st-pv-nums">
         <span><b className="num">{dist}</b>{mile ? "mi" : "km"}</span>
         <span><b className="num">52:10</b>시간</span>
         <span><b className="num">{pace}</b>{paceUnit}</span>
       </div>
       <ol className="st-pv-week" aria-label="한 주">{days.map((day) => <li key={day} data-today={day === "토" || undefined}>{day}</li>)}</ol>
-      <p className="st-pv-outfit">옷차림 · {coach} · {outfit}</p>
     </figure>
   );
 }
@@ -168,7 +167,7 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
   const ex = exampleOf(runner);
   const provider = providerInfo(useSession().user?.provider)?.name ?? "소셜";
   return (
-    <div className="st" data-view={hash ? "content" : "list"}>
+    <div className="st" data-view={hash ? "content" : "list"} data-runner={runner.status}>
       <header className="ui-head st-head">
         <div><h1 id="page-title">설정</h1><p className="ui-head-meta">알림 · 기록 연결 · 계정 · 표시</p></div>
       </header>
@@ -206,17 +205,17 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
           {/* 1 알림 */}
           <Panel k="notify" active={active} title="알림" head={<><InApp /><button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => openQr("앱에서 알림 정하기", "설정 › 알림")}>앱에서 알림 정하기</button></>}>
             <Group title="달리기">
-              <Row title="달리기 전 비 알림" sub="정한 시각 2시간 전 · 비 가능성 '보통' 이상"><State on /></Row>
-              <Row title="오늘 훈련 알림" sub="훈련 날 오전 7:00"><State on /></Row>
-              <Row title="대회 접수 알림" sub={member ? "하루 전 · 10분 전 · 대회는 앱에서 고르기" : (ex ? `하루 전 · 10분 전 · ${ex.raceAlerts.length} / ${ex.limits.raceAlerts}개 사용 중` : "하루 전 · 10분 전")}><State on /></Row>
+              <Row title="달리기 전 비 알림" sub="정한 시각 2시간 전 · 비 가능성 '보통' 이상">{ex ? <State on /> : <AppValue />}</Row>
+              <Row title="오늘 훈련 알림" sub="훈련 날 아침">{ex ? <State on /> : <AppValue />}</Row>
+              <Row title="대회 접수 알림" sub={member ? "하루 전 · 10분 전 · 대회는 앱에서 고르기" : (ex ? `하루 전 · 10분 전 · ${ex.raceAlerts.length} / ${ex.limits.raceAlerts}개 사용 중` : "하루 전 · 10분 전")}>{ex ? <State on /> : <AppValue />}</Row>
             </Group>
             <Group title="모임">
-              <Row title="톡방·정모" sub={member ? "새 톡 · 정모 하루 전" : (ex ? `참여 중인 톡방 ${ex.chatRooms.length} / ${ex.limits.chatRooms}개 · 정모 하루 전` : "새 톡 · 정모 하루 전")}><State on /></Row>
+              <Row title="톡방·정모" sub={member ? "새 톡 · 정모 하루 전" : (ex ? `참여 중인 톡방 ${ex.chatRooms.length} / ${ex.limits.chatRooms}개 · 정모 하루 전` : "새 톡 · 정모 하루 전")}>{ex ? <State on /> : <AppValue />}</Row>
             </Group>
             <Group title="로봄 소식">
-              <Row title="프리미엄 오픈 알림" sub="오픈 날이 정해지면 2주 전 · 3일 전"><State on /></Row>
-              <Row title="소식·혜택" sub="선택 · 새 기능과 할인"><State on={false} /></Row>
-              <Row title="방해 금지 시간" sub="소리 없이 모아 두기"><span className="st-val">밤 10시 ~ 아침 7시</span></Row>
+              <Row title="프리미엄 오픈 알림" sub="오픈 날이 정해지면 2주 전 · 3일 전">{ex ? <State on /> : <AppValue />}</Row>
+              <Row title="소식·혜택" sub="선택 · 새 기능과 할인">{ex ? <State on={false} /> : <AppValue />}</Row>
+              <Row title="방해 금지 시간" sub="소리 없이 모아 두기">{ex ? <span className="st-val">밤 10시 ~ 아침 7시</span> : <AppValue />}</Row>
             </Group>
           </Panel>
 
@@ -246,8 +245,8 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
               </div>
             </div>}
             <Group title="가져오기" aside={<InApp />}>
-              <Row title="자동으로 가져오기"><State on /></Row>
-              <Row title="겹치는 기록 하나로 합치기" sub={ex ? "갤럭시 워치 + 로봄" : "워치 + 로봄"}><State on /></Row>
+              <Row title="자동으로 가져오기">{ex ? <State on /> : <AppValue />}</Row>
+              <Row title="겹치는 기록 하나로 합치기" sub={ex ? "갤럭시 워치 + 로봄" : "워치 + 로봄"}>{ex ? <State on /> : <AppValue />}</Row>
             </Group>
             <Group title="내 몸" aside={<InApp />}>
               <Row title="키">{ex ? <span className="st-val"><b className="num">162</b>cm</span> : <span className="st-val">앱에서</span>}</Row>
@@ -270,7 +269,7 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
               <NicknameChange key={member ? `m:${member.nickname ?? ""}` : "preview"} current={member ? member.nickname ?? "" : ex?.nickname ?? ""} member={Boolean(member)} />
             </Group>
             <Group title="프로필" aside={<InApp />}>
-              <Row title="알림 받는 메일"><span className="st-val">카카오 계정 메일</span></Row>
+              <Row title="알림 받는 메일"><span className="st-val">{ex ? "카카오 계정 메일" : member ? `${provider} 계정 메일` : ""}</span></Row>
               <Row title="내 동네"><span className="st-val">{member ? member.regionLabel ?? "선택 전" : ex?.region ?? ""}</span></Row>
               <Row title="출생연도"><span className="st-val">{ex ? "1994년" : "가입 때 입력 · 변경 불가"}</span></Row>
             </Group>
@@ -283,18 +282,19 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
           {/* 4 개인정보·공개 범위 */}
           <Panel k="privacy" active={active} title="개인정보·공개 범위" head={<InApp />}>
             <Group title="공개 범위">
-              <Row title="기록 공개 범위" sub="전체 · 친구 · 나만"><span className="st-val">친구</span></Row>
-              <Row title="1:1 톡 받기"><span className="st-val">친구만</span></Row>
-              <Row title="집 주변 가리기" sub="출발·도착 둘레 300m"><State on /></Row>
+              <Row title="기록 공개 범위" sub="전체 · 친구 · 나만">{ex ? <span className="st-val">친구</span> : <AppValue />}</Row>
+              <Row title="1:1 톡 받기">{ex ? <span className="st-val">친구만</span> : <AppValue />}</Row>
+              <Row title="집 주변 가리기" sub="출발·도착 둘레 300m">{ex ? <State on /> : <AppValue />}</Row>
             </Group>
             <Group title="프로필에 보이는 것">
-              <Row title="레벨·러닝 온도"><State on /></Row>
-              <Row title="배지"><State on /></Row>
-              <Row title="달린 길 지도"><State on /></Row>
+              <Row title="레벨·러닝 온도">{ex ? <State on /> : <AppValue />}</Row>
+              <Row title="배지">{ex ? <State on /> : <AppValue />}</Row>
+              <Row title="달린 길 지도">{ex ? <State on /> : <AppValue />}</Row>
             </Group>
             <Group title="모임">
-              <Row title="차단한 러너"><span className="st-val">없음</span></Row>
-              <Row title="이용 제한"><span className="st-val">없음</span></Row>
+              {/* 차단한 사람 보기·풀기: 서버에 내 차단 목록을 이름과 함께 읽는 창구·풀기 창구가 아직 없어(work/9 · REQUESTS 13·8) 버튼을 만들지 않는다. */}
+              <Row title="차단한 러너" sub={ex ? undefined : "톡방에서 말 옆 신고 › 차단 · 목록 보기·풀기는 준비 중"}>{ex ? <span className="st-val">없음</span> : null}</Row>
+              {ex && <Row title="이용 제한"><span className="st-val">없음</span></Row>}
             </Group>
             <p className="st-links"><A className="st-link" href="/privacy/">개인정보 처리방침<IconChevronRight size={15} /></A></p>
           </Panel>
@@ -311,7 +311,7 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
             {saveFailed && <p className="st-err" role="alert">저장하지 못했어요 <button type="button" className="st-link" onClick={save}>다시</button></p>}
             <DisplayPreview prefs={current} />
             <ul className="st-rows">
-              {(Object.keys(DISPLAY_OPTIONS) as (keyof DisplayPrefs)[]).map((key) => {
+              {SHOWN_DISPLAY.map((key) => {
                 const field = DISPLAY_OPTIONS[key];
                 return (
                   <li key={key} className="st-row">
@@ -328,12 +328,11 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
               })}
               <Row title="날씨 동네" sub="러닝 점수·대회 순서·장소"><span className="st-val">{region.label}</span><OverlayButton overlay="region" className="ui-btn ui-btn--secondary ui-btn--sm">바꾸기</OverlayButton></Row>
               {WEB_LOCATE_ENABLED && loc.status !== "unsupported" && (
-                <Row title="현재 위치로 동네 찾기" sub={<>{LOC_SAY[loc.status] ?? "이 브라우저 안에서만 쓰고 저장하거나 보내지 않아요"} · <A href="/terms/location/">위치기반서비스 이용약관</A></>}>
-                  <State on={loc.status === "on"} />
-                  {loc.status === "on"
-                    ? <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => stopLocating(true)}>끄기</button>
-                    : <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => startLocating(true)} disabled={loc.status === "asking"}>{loc.status === "asking" ? "찾는 중" : "켜기"}</button>}
-                </Row>
+                // 0-B 위치 한 창구: 누를 때만 묻고, 좌표는 이 기기에서만 · 서버엔 시·군·구만. 막혔으면 "허락하는 법".
+                <li className="st-row st-row--col st-loc">
+                  <div className="st-row-t"><b>현재 위치로 동네 찾기</b><small>좌표는 이 기기에서만 · 서버엔 시·군·구만</small></div>
+                  <LocateChip variant="full" />
+                </li>
               )}
             </ul>
             {!samePrefs(current, DEFAULT_DISPLAY) && !dirty && <p className="st-links"><button type="button" className="st-link" onClick={() => setDraft({ ...DEFAULT_DISPLAY })}>처음 값으로</button></p>}
@@ -364,7 +363,7 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
               <Row title="프로필·배지" sub="JSON"><span className="st-val">1개</span></Row>
             </Group>
             <Group title="받는 법">
-              <Row title="메일 링크" sub="링크 7일 유지"><span className="st-val">카카오 계정 메일</span></Row>
+              <Row title="메일 링크" sub="링크 7일 유지"><span className="st-val">{ex ? "카카오 계정 메일" : member ? `${provider} 계정 메일` : ""}</span></Row>
             </Group>
             <p className="st-links"><A className="st-link" href="/account/delete/">계정 지우기 안내<IconChevronRight size={15} /></A></p>
           </Panel>

@@ -1,4 +1,6 @@
 // 러닝 코스 한 곳(/places/busan/gwangalli-beach/). 258곳 모두 같은 모양: 지도(네이버) · 코스 · 사진 · 지금 러닝 점수 · 안내 7줄 · 가까운 대회 · 같은 지역 코스.
+// 대개편 6+7 1단계: 사진·코스 칸·안내는 이 곳 몫만 서버에서 그린다(사진 출처·코스 선 자료 묶음을 화면 스크립트에 싣지 않음). 폰 첫 화면은 사진 첫 장이 먼저(지도는 아래, 보일 때 받음).
+// 거리 글은 설정의 단위(km·마일)대로(units.tsx). 주 버튼(코랄)은 "네이버 지도 길찾기" 하나.
 // 시·도 쪽의 카드(#장소)는 그대로 두고, 카드 이름이 이 쪽으로 온다(SEO_PLAN 5-8). 자료에 없는 것은 지어내지 않는다. 쪽 아래 자료 기준일·후기 준비 중 글은 두지 않는다(§54, 설정 맨 아래 "자료 안내").
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -9,18 +11,22 @@ import { AppShell } from "@/components/shell";
 import { A, Card, PageHeader, SectionTitle } from "@/components/ui";
 import { amenitiesOf } from "@/data/place-info";
 import { PLACES, placeArea, placesOf, type Place } from "@/data/places";
-import { placeCourse } from "@/data/places-courses";
+import { placeCourse, placeCourseCard } from "@/data/places-courses";
 import { RACES_TODAY } from "@/data/races";
 import { SIDO, distanceKm, sidoBySlug } from "@/data/regions";
-import { formatDay, formatFullDay } from "@/lib/dates";
-import { kmLabel, placePath, racesNearPlace } from "@/lib/race-collections";
+import { formatFullDay } from "@/lib/dates";
+import { placePath, racesNearPlace } from "@/lib/race-collections";
 import { breadcrumbList, pageMeta } from "@/lib/seo";
 import { SITE_ORIGIN } from "@/lib/site";
 import { CourseText, KIND_COLOR, KIND_GLYPH, KindLabel, kindIconOf, kindName } from "../../kinds";
-import { placeLengthText, placeSummary, sourceLinkText } from "@/data/place-summary";
+import { placeSummary, sourceLinkText } from "@/data/place-summary";
+import { lenOf } from "../../card-data";
+import { gallerySlides } from "../../gallery-data";
 import { naverRouteUrl } from "../../naver-route";
-import { CourseBox, PlaceInfoList, PlaceScore } from "../../PlacePanel";
+import { CourseBox, PlaceInfoList } from "../../place-parts";
 import { PlaceGallery } from "../../PlacePhotos";
+import { PlaceScore } from "../../PlaceScore";
+import { KmAbout, LengthLine } from "../../units";
 import { PlaceMap } from "./PlaceMap";
 import "../../places.css";
 import "@/components/seo/collections.css";
@@ -77,7 +83,7 @@ export default async function PlaceDetailPage({ params }: Params) {
       <PageHeader
         breadcrumb={[{ label: "러닝 코스", href: "/places/" }, { label: sido.name, href: `/places/${sido.slug}/` }, { label: place.name }]}
         title={place.name}
-        meta={<span className="cx-place-meta"><KindLabel kind={place.kind} /><span>{placeArea(place)}</span><span>{placeLengthText(place)}</span>{place.course && <CourseText text={place.course} />}</span>}
+        meta={<span className="cx-place-meta"><KindLabel kind={place.kind} /><span>{placeArea(place)}</span><span><LengthLine len={lenOf(place)} kind={place.kind} /></span>{place.course && <CourseText text={place.course} />}</span>}
         action={<A className="ui-btn ui-btn--primary" href={naverRouteUrl(place)}><IconRoute size={17} />네이버 지도 길찾기<IconExternal size={15} /></A>}
       />
 
@@ -88,8 +94,8 @@ export default async function PlaceDetailPage({ params }: Params) {
           </Card>
           <p className="pl-note pl-r-credit">{KOREA_MAP_CREDIT}</p>
           <p className="cx-place-say">{placeSummary(place)}</p>
-          <CourseBox place={place} />
-          <PlaceGallery place={place} />
+          <CourseBox card={placeCourseCard(place)} />
+          <PlaceGallery place={place} slides={gallerySlides(place, course)} eager />
         </div>
         <div className="cx-place-side">
           <PlaceScore place={place} />
@@ -101,12 +107,11 @@ export default async function PlaceDetailPage({ params }: Params) {
         <SectionTitle id="cx-races-t">가까운 대회</SectionTitle>
         {races.length ? (
           <>
-            <p className="cx-lead">이곳에서 50km 안에서 열리는 다가오는 대회예요({formatDay(RACES_TODAY)} 기준). 거리는 출발 장소, 모르면 시·군·구 가운데까지 곧은 거리예요.</p>
             <ul className="cx-list">
               {races.map(({ race, km, basis }) => (
                 <li key={race.id}>
                   <A href={`/races/${race.id}/`}>{race.name}</A>
-                  <span>{formatFullDay(race.date!)} · {race.sido}{race.city ? ` ${race.city}` : ""} · {basis === "venue" ? "출발 장소까지" : `${race.city} 가운데까지`} {kmLabel(km)}</span>
+                  <span>{formatFullDay(race.date!)} · {race.sido}{race.city ? ` ${race.city}` : ""} · {basis === "venue" ? "출발 장소까지" : `${race.city} 가운데까지`} <KmAbout km={km} /></span>
                 </li>
               ))}
             </ul>
@@ -122,7 +127,7 @@ export default async function PlaceDetailPage({ params }: Params) {
             {near.map(({ item, km }) => (
               <li key={item.id}>
                 <A href={placePath(item)}>{item.name}</A>
-                <span>{kindName(item.kind)} · {placeArea(item)} · 여기서 {kmLabel(km)}</span>
+                <span>{kindName(item.kind)} · {placeArea(item)} · 여기서 <KmAbout km={km} /></span>
               </li>
             ))}
           </ul>

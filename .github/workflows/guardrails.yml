@@ -198,6 +198,10 @@ jobs:
       - name: 공개 쪽 11폭(e2e.mjs)
         if: matrix.part == 'core'
         run: node scripts/e2e.mjs
+      # v2 틀: 글 규칙(check-copy, ④-1) — 빌드한 정적 쪽의 설명 문장·그림/지도 아래 풀이 글이 쪽 묶음마다 바닥선보다 늘지 않았는지(바닥선은 줄어들기만).
+      - name: 글 규칙(check-copy)
+        if: matrix.part == 'core' && matrix.browser == 'chromium'
+        run: node scripts/check-copy.mjs
       - name: 화면 시험 ${{ matrix.scripts }}
         if: matrix.part == 'pages'
         env:
@@ -248,7 +252,7 @@ jobs:
       - run: npm ci
       # 예전에는 외장 하드(PGlite·마이그레이션)를 찾다가 CI 에서 늘 건너뛰었다. PGlite 는 이제 devDependency.
       # 마이그레이션·흉내(stubs)는 13번 묶음(서버)이 저장소 supabase/ 로 옮긴다(work/REQUESTS.md). 그 전에는 경고만 남긴다.
-      - name: PGlite 로 마이그레이션 + lib/live 시험
+      - name: PGlite 로 마이그레이션 + lib/live 시험 + supabase/tests SQL 시험(sql-files)
         env:
           LIVE_SQL_PGLITE: ${{ github.workspace }}/site/node_modules/@electric-sql/pglite/dist
         run: |

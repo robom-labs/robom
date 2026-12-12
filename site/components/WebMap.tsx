@@ -14,6 +14,7 @@
 // - lines: 코스 선. 선을 그리는 동안 선의 credit(OSM → "코스 © OpenStreetMap 기여자")을 지도 출처 줄에 적는다.
 // - frame: 어디를 보일지(key 가 바뀔 때만 옮긴다), onView: 지도가 멈추면 자리·범위(목록 따라 바꾸기·주소 저장).
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { preconnect } from "react-dom";
 import { KoreaMap, sidoBubblePoint, type MapPadding, type MapViewState } from "./KoreaMap";
 import { AMENITIES, AMENITY_GLYPH, AMENITY_LABEL, type AmenityId } from "./map/glyphs";
 import {
@@ -21,6 +22,8 @@ import {
   type LabelBox, type LayerId, type LodItem, type MapBounds, type MapFrame, type MapLine, type MapPin, type MapTypeId, type MapView,
 } from "./map/lod";
 import { attachNaverUX, type WheelMode } from "./map/ux";
+import { addFlowOverlay } from "./map/flow-overlay";
+import { flowShape } from "@/lib/course-flow";
 import "./web-map.css";
 
 export type { MapPadding, MapViewState } from "./KoreaMap";
@@ -216,17 +219,30 @@ export function WebMap({
   const focusLng = focus?.lng;
   const focusZoom = focus?.zoom ?? 12;
   const pinKey = fit === "pins" ? pins.map((pin) => pin.id).join(",") : "";
+  // fit="pins" 는 코스 선 전체도 범위에 넣는다(핀만 맞추면 선이 지도 밖으로 나감 — 2-1 B-4). 선이 있으면 짧은 트랙도 보이게 16배율까지.
+  const fitLines = fit === "pins" ? (lines ?? []).filter((line) => line.path.length > 1) : [];
+  const lineKey = fitLines.map((line) => `${line.id}:${line.path.length}`).join(",");
   const baseFrame = useMemo<MapFrame>(() => {
     if (frameProp) return frameProp;
     if (focusLat !== undefined && focusLng !== undefined) return { key: `focus:${focusLat},${focusLng},${focusZoom}`, view: { lat: focusLat, lng: focusLng, zoom: focusZoom } };
-    if (fit === "pins" && pins.length) return { key: `pins:${pinKey}`, bounds: boundsOf(pins) ?? KOREA_BOUNDS, maxZoom: 14 };
+    if (fit === "pins" && pins.length) {
+      if (!fitLines.length) return { key: `pins:${pinKey}`, bounds: boundsOf(pins) ?? KOREA_BOUNDS, maxZoom: 14 };
+      const points = [...pins, ...fitLines.flatMap((line) => line.path.map(([lat, lng]) => ({ lat, lng })))];
+      return { key: `pins:${pinKey}|${lineKey}`, bounds: boundsOf(points, 0.0015) ?? KOREA_BOUNDS, maxZoom: 16 };
+    }
     return { key: "korea", korea: true };
-    // pinKey 로 핀이 바뀐 때를 안다.
+    // pinKey · lineKey 로 핀·선이 바뀐 때를 안다.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [frameProp, focusLat, focusLng, focusZoom, fit, pinKey]);
+  }, [frameProp, focusLat, focusLng, focusZoom, fit, pinKey, lineKey]);
   const [jump, setJump] = useState<{ base: string; frame: MapFrame } | null>(null);
   const frame = jump && jump.base === baseFrame.key ? jump.frame : baseFrame;
 
+  // 0) 열쇠가 있는 빌드는 네이버 지도 스크립트·지도 조각 주소에 미리 연결만 해 둔다(받지는 않음 — 받는 것은 아래 1)처럼 보일 때).
+  //    연결(DNS·TLS)이 지도보다 먼저 끝나 있어 휴대폰 첫 화면 지도가 덜 늦다(대개편 6+7 1단계). 조각 그림은 crossorigin 으로 온다.
+  if (NAVER_KEY_ID) {
+    preconnect("https://oapi.map.naver.com");
+    preconnect("https://nrbe.pstatic.net", { crossOrigin: "anonymous" });
+  }
   // 1) 열쇠가 있을 때만, 지도 상자가 화면에 들어오면 네이버 지도 스크립트를 부른다.
   // 지도 여백(고른 장소 칸 자리). 지도를 만드는 효과보다 먼저 두어야 그 안에서 읽을 수 있다(react-hooks 규칙).
   const padRef = useRef({ padTop, padRight, padBottom, padLeft });
@@ -484,7 +500,11 @@ export function WebMap({
         new maps.Polyline({ map, path, strokeColor, strokeWeight, strokeOpacity, strokeLineCap: "round", strokeLineJoin: "round", zIndex, clickable: false });
       if (on) {
         const weight = deep ? (bold ? 8 : 7) : bold ? 6 : 5;
-        drawn.push(stroke(color, weight + 12, 0.26, 40), stroke("#ffffff", weight + 4, 1, 41), stroke(color, weight, 1, 42));
+        drawn.push(stroke(color, weight + 12, 0.26, 40));
+        // 달리는 방향이 있는 선(v2 ⑯-5): 흰 테두리 · 선 · 흐르는 화살표 · ▶ · 깃발 · ↩ 를 덧그림 하나로. 못 만들면 폴리라인.
+        const flow = line.direction ? addFlowOverlay(maps, map, [{ shape: flowShape({ line: line.path, direction: line.direction, turnarounds: line.turnarounds, laps: line.laps }), options: { width: Math.max(weight, 7), color } }]) : null;
+        if (flow) drawn.push(flow);
+        else drawn.push(stroke("#ffffff", weight + 4, 1, 41), stroke(color, weight, 1, 42));
       } else {
         const weight = deep ? 4 : 3;
         drawn.push(stroke("#ffffff", weight + 3, 0.8, 36), stroke(color, weight, 0.7, 37));
@@ -492,7 +512,7 @@ export function WebMap({
       // 출발 알약은 출발점 가운데에. 고른 핀 바로 밑이면(28px 안) 오른쪽으로 비켜 핀에 가리지 않게.
       const pin = line.id === selectedId ? selectedPoint : null;
       const under = pin && meters([pin.lat, pin.lng], line.path[0]) / metersPerPx(pin.lat, zoom) < 28;
-      if (features.start) drawn.push(new maps.Marker({ map, position: path[0], clickable: false, zIndex: on ? 46 : 45, icon: { content: `<div class="wmap-start">출발</div>`, anchor: new maps.Point(under ? -18 : 22, 12) } }));
+      if (features.start && !(line.direction && on)) drawn.push(new maps.Marker({ map, position: path[0], clickable: false, zIndex: on ? 46 : 45, icon: { content: `<div class="wmap-start">출발</div>`, anchor: new maps.Point(under ? -18 : 22, 12) } }));
       if (features.kmTicks && on) for (const mark of kmTicks(line.path)) drawn.push(new maps.Marker({ map, position: new maps.LatLng(mark.at[0], mark.at[1]), clickable: false, zIndex: 44, title: `${mark.km}km`, icon: { content: `<div class="wmap-km">${mark.km}</div>`, anchor: new maps.Point(12, 12) } }));
     }
     return () => drawn.forEach((item) => item.setMap(null));

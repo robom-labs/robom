@@ -24,20 +24,31 @@ export const SCRIPT_ROUTES = {
   "e2e-page-admin.mjs": /^\/(admin|meet)\//,
   "e2e-page-auth.mjs": /^\/(login|auth|welcome|today|log)\//,
   "e2e-page-coursemap.mjs": /^\/(races\/[^/]+|places)\//,
+  // v2 틀: 창·시트 뒤로 = 닫기(셸 겹창) · 위치 한 창구(오늘 → 대회 → 코스).
+  "e2e-page-frame.mjs": /^\/(today|races|places)\//,
+  // 14: 러닝 사전 모음·낱말 쪽(검색·탭·아픈 낱말 줄·밑줄 팝업·183쪽 세기).
+  "e2e-page-dict.mjs": /^\/dict\//,
   "e2e-page-hash.mjs": /^\/(places|races)\//,
   "e2e-page-live.mjs": /^\/(me|meet|premium|train)\//,
   // 0-B: 위치 물음 세기(누르기 전 0번) — 동네 알약·위치 칩이 있는 쪽을 돈다.
   "e2e-page-loc.mjs": /^\/($|(today|places|races|meet|welcome|settings|plan|login|train|tools)\/)/,
+  "e2e-page-today.mjs": /^\/today\//,
   "e2e-page-gate.mjs": /^\/(today|plan|races|meet|log|me|settings|train)\//,
   "e2e-page-log.mjs": /^\/log\//,
   "e2e-page-map.mjs": /^\/($|places\/)/,
   "e2e-page-me-settings.mjs": /^\/(me|settings)\//,
   "e2e-page-meet.mjs": /^\/meet\//,
+  // 8 모임·톡방 1차: 손님 문 · 마지막 말+안 읽은 수 · 이전 말 · 1명부터 글(가짜 로그인 + 가짜 서버).
+  "e2e-page-meet-v2.mjs": /^\/meet\//,
   "e2e-page-misc.mjs": /^\/($|help\/|places\/$|premium\/|today\/|404)/,
   "e2e-page-nickname.mjs": /^\/(welcome|settings)\//,
   "e2e-page-plan.mjs": /^\/plan\//,
   "e2e-page-seo.mjs": /^\/(guide|places|races|tools)\//,
+  "e2e-page-sequence.mjs": /^\/(train|today)\//,
   "e2e-page-train.mjs": /^\/train\//,
+  // 11b: 러닝 도구 모음·도구 쪽 전부(값 기억·공유·마일·회원).
+  "e2e-page-tools.mjs": /^\/tools\//,
+  "e2e-page-welcome.mjs": /^\/(login|welcome|auth|today)\//,
 };
 
 // ── 2. 화면에 닿지 않는 파일(바뀌어도 e2e 를 고르지 않음). 단위 시험·lint·형 검사는 늘 돈다. ──
@@ -55,6 +66,7 @@ const SHARED = [
   /^ops\//, /^\.github\//, /^brand\//, /^VERSION$/,
 ];
 
+const RACE_KEYED = new Set(["data/race-venues.json", "data/race-courses.json"]);
 const ITEM_PAGES = /^app\/(races\/\[[^/]+\]|places\/\[[^/]+\]\/\[[^/]+\])\/page\.tsx$/;
 const exts = [".tsx", ".ts", ".css", ".json", ".mjs", ".js", "/index.ts", "/index.tsx"];
 const IMPORT = /(?:import|export)\s[^'"]*?from\s*['"]([^'"]+)['"]|import\s*['"]([^'"]+)['"]|import\(\s*['"]([^'"]+)['"]\s*\)/g;
@@ -104,6 +116,16 @@ function templateRegex(pageFile) {
 
 const jsonIds = (text, key, idOf) => { try { return new Map(JSON.parse(text)[key].map((item) => [idOf(item), JSON.stringify(item)])); } catch { return new Map(); } };
 const gitShow = (ref, path) => { try { return execFileSync("git", ["show", `${ref}:${path}`], { cwd: repoRoot, encoding: "utf8", maxBuffer: 1 << 28 }); } catch { return ""; } };
+/** 대회 id 를 열쇠로 한 자료(race-venues.json · race-courses.json: { "<대회 id>": … }) → 값이 바뀌거나 빠지거나 새로 생긴 id. */
+export function keyedChanges(beforeText, afterText) {
+  const parse = (text) => { try { return new Map(Object.entries(JSON.parse(text)).map(([id, value]) => [id, JSON.stringify(value)])); } catch { return new Map(); } };
+  const before = parse(beforeText);
+  const after = parse(afterText);
+  const ids = new Set();
+  for (const [id, value] of after) if (before.get(id) !== value) ids.add(id);
+  for (const id of before.keys()) if (!after.has(id)) ids.add(id);
+  return [...ids];
+}
 function changedIds(path, key, idOf, base) {
   const before = jsonIds(gitShow(base, path), key, idOf);
   const after = jsonIds(readFileSync(join(repoRoot, path), "utf8"), key, idOf);
@@ -155,6 +177,15 @@ export async function affected({ changed, base }) {
     if (SHARED.some((rule) => rule.test(path))) { markFull(`공용 ${path}`); continue; }
     if (!path.startsWith("site/")) { markFull(`사이트 밖 ${path}`); continue; }
     const file = path.slice("site/".length);
+    if (RACE_KEYED.has(file)) {
+      // 대회마다 따로인 자료(장소 · 코스 선): 바뀐 대회의 상세 쪽만 + 이 자료를 부르는 다른 쪽. 대회 상세 나머지 쪽은 대표 쪽이 보고,
+      // 전체는 next 에 들어온 뒤 · 밤 검사 · main PR 이 본다(races.json 과 같은 규칙). 40개가 넘게 바뀌면 예전처럼 그 틀의 모든 쪽.
+      const ids = keyedChanges(gitShow(base, path), readFileSync(join(repoRoot, path), "utf8"));
+      if (ids.length > 40) { addUsers(file, /^$/); continue; }
+      ids.map((id) => `/races/${id}/`).filter((route) => allRoutes.includes(route)).forEach((route) => routes.add(route));
+      addUsers(file, ITEM_PAGES);
+      continue;
+    }
     if (file === "data/races.json") {
       const ids = changedIds(path, "races", (race) => race.id, base);
       if (ids.length > 40) { markFull(`대회 자료 ${ids.length}개 바뀜`); continue; }
@@ -216,10 +247,14 @@ export async function affected({ changed, base }) {
 
 // ── CI 일 나누기(matrix): 브라우저 둘 × {공개 쪽 e2e.mjs · e2e-page 스크립트 묶음 · fitcheck 조각} 이 동시에 돈다 ──
 // 스크립트 무게 = 12/9 WebKit 실행 초(guardrails 기록). 크로미움은 약 절반. 모르는 스크립트는 60초로 본다.
-const SCRIPT_SECONDS = { "e2e-page-admin.mjs": 15, "e2e-page-auth.mjs": 49, "e2e-page-coursemap.mjs": 40, "e2e-page-hash.mjs": 28, "e2e-page-live.mjs": 12, "e2e-page-loc.mjs": 40, "e2e-page-gate.mjs": 30, "e2e-page-log.mjs": 52, "e2e-page-map.mjs": 12, "e2e-page-me-settings.mjs": 30, "e2e-page-meet.mjs": 60, "e2e-page-misc.mjs": 130, "e2e-page-nickname.mjs": 70, "e2e-page-plan.mjs": 26, "e2e-page-seo.mjs": 26, "e2e-page-train.mjs": 60 };
+const SCRIPT_SECONDS = { "e2e-page-admin.mjs": 15, "e2e-page-auth.mjs": 49, "e2e-page-coursemap.mjs": 40, "e2e-page-frame.mjs": 45, "e2e-page-gate.mjs": 30, "e2e-page-hash.mjs": 28, "e2e-page-live.mjs": 12, "e2e-page-loc.mjs": 40, "e2e-page-log.mjs": 52, "e2e-page-map.mjs": 12, "e2e-page-me-settings.mjs": 30, "e2e-page-meet.mjs": 60, "e2e-page-misc.mjs": 130, "e2e-page-nickname.mjs": 70, "e2e-page-plan.mjs": 26, "e2e-page-seo.mjs": 26, "e2e-page-today.mjs": 45, "e2e-page-tools.mjs": 60, "e2e-page-train.mjs": 60, "e2e-page-welcome.mjs": 170 };
 // fitcheck 한 쪽(6폭)에 드는 초: 12/9 전체 764쪽 크로미움 1832초·웹킷 3202초(탭 3개) → 쪽당 2.4초·4.2초.
 const FIT_SECONDS = { chromium: 2.4, webkit: 4.2 };
 const TARGET_SECONDS = 330; // 일 하나가 준비(약 2분) 뒤 5분 남짓에 끝나게
+// 14(사전): 위 표와 같은 값 표(다른 묶음 PR 과 같은 줄을 고치지 않게 따로 한 줄). 웹킷 실행 초.
+SCRIPT_SECONDS["e2e-page-dict.mjs"] = 45;
+// 8(모임) 1차: 3폭 × 손님·회원·스위치 켬.
+SCRIPT_SECONDS["e2e-page-meet-v2.mjs"] = 60;
 
 export async function sampleCount() {
   const r = await import("./site-routes.mjs");

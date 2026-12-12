@@ -88,6 +88,25 @@ export const LIVE_RPC = {
   weekStreak: "get_week_streak",
   // ov13_safety_realtime (방 채널 이름: "room:<방 id>", private 채널로 구독)
   unreadByRoom: "count_my_unread_by_room",
+  // ── 대개편 v2 서버 2차(v2s) — 쓰는 법: work/13/API.md ⑨~⑪. 스위치를 안 켜면 옛 화면은 그대로 ──
+  createMeetupAt: "create_meetup_at",
+  roomGroups: "list_room_groups",
+  joinDongRoom: "join_dong_room",
+  joinRaceRoom: "join_race_room",
+  // v2s ⑱ 맞추기 (20261212090000_v2s_sync · 창구 lib/live/sync-v2.ts)
+  syncPull: "sync_pull",
+  syncPutLines: "sync_put_lines",
+  syncRevertLine: "sync_revert_line",
+  syncPutItem: "sync_put_item",
+  syncRevertItem: "sync_revert_item",
+  syncSetFavorite: "sync_set_favorite",
+  syncPutSettings: "sync_put_settings",
+  syncPutResume: "sync_put_resume",
+  syncClearResume: "sync_clear_resume",
+  mergeRuns: "merge_runs",
+  splitRuns: "split_runs",
+  syncSetRestDay: "sync_set_rest_day",
+  syncRevertRestDay: "sync_revert_rest_day",
 } as const;
 
 export const LIVE_TABLE = {
@@ -109,6 +128,8 @@ export const LIVE_TABLE = {
   planSessions: "plan_sessions",
   activities: "activities",
   myRaces: "my_races",
+  // 대개편 v2 8 — 누구나 읽기(스위치 meet.room_min_members 등). 쓰기는 운영 화면(admin RPC)만.
+  featureFlags: "feature_flags",
 } as const;
 
 /** 앱 0.23.8 부터 있던 "소통 이용 규칙" 동의(톡 보내기 트리거가 본다). 웹은 방 규칙 3줄 동의 때 같이 남긴다. */
@@ -300,8 +321,13 @@ export function toRoom(row: Row): LiveRoom {
 export async function listRooms(db: LiveDb, options: { sido?: string | null; limit?: number } = {}): Promise<LiveResult<LiveRoom[]>> {
   const filters: Filter[] = [{ col: "kind", op: "in", value: ["official", "crew"] }, { col: "status", op: "neq", value: "closed" }];
   if (options.sido) filters.push({ col: "sido", op: "eq", value: options.sido });
-  return done(await db.query<Row>(LIVE_TABLE.rooms, { select: ROOM_COLUMNS, filters, order: { col: "member_count", ascending: false }, limit: options.limit ?? 200 }), (rows) => (rows ?? []).map(toRoom));
+  // v2s 새 방(동네 d- · 대회 r- · 주제 t- · 정모 m-)은 옛 목록에 안 섞음 — 새 목록은 list_room_groups
+  return done(await db.query<Row>(LIVE_TABLE.rooms, { select: ROOM_COLUMNS, filters, order: { col: "member_count", ascending: false }, limit: options.limit ?? 200 }),
+    (rows) => (rows ?? []).filter((row) => !V2S_ROOM_ID.test(String(row.id))).map(toRoom));
 }
+
+/** v2s 가 만드는 방 id(동네 · 대회 · 주제 · 정모). 옛 방(o-* · c-* · daily 등)과 안 겹침. */
+export const V2S_ROOM_ID = /^[drtm]-[a-z]{20}$/;
 
 /** 내가 들어간 방(역할·말 막기 포함). 옛 앱 방은 뺀다. */
 export async function listMyRooms(db: LiveDb, userId: string): Promise<LiveResult<MyRoom[]>> {

@@ -7,6 +7,9 @@ import type { AuthBackend, AuthUser, BackendError } from "./backend";
 import { SESSION_STORAGE_KEY, SUPABASE_ANON_KEY, SUPABASE_URL } from "./config";
 import { providerFromIdentity } from "./providers";
 
+/** 앱이 넘긴 세션의 갱신 열쇠 자리에 넣는 값(진짜 열쇠 아님 — 서버가 늘 거절한다). */
+const APP_HANDOFF_NO_REFRESH = "robom-app-handoff";
+
 function toError(error: { message?: string; code?: string } | null | undefined): BackendError | null {
   return error ? { message: error.message ?? "unknown", code: error.code } : null;
 }
@@ -38,6 +41,12 @@ export function createSupabaseBackend(): AuthBackend {
     },
     async exchangeCode(code) {
       const { error } = await client.auth.exchangeCodeForSession(code);
+      return { error: toError(error) };
+    },
+    async adoptAccessToken(accessToken) {
+      // 앱 안 웹 화면: 앱의 갱신 열쇠를 웹에 두지 않는다(둘이 같이 갱신하면 세션 전체가 끊길 수 있음). 자리만 채우는 값을 넣어
+      // 웹은 갱신에 늘 실패 → 열쇠가 끝나면 조용히 손님 화면 → 앱이 새 열쇠로 다시 부름. 서버가 열쇠를 확인(getUser)한 뒤에만 저장된다.
+      const { error } = await client.auth.setSession({ access_token: accessToken, refresh_token: APP_HANDOFF_NO_REFRESH });
       return { error: toError(error) };
     },
     async signOut(scope) {

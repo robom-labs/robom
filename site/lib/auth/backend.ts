@@ -19,6 +19,8 @@ export interface AuthBackend {
   rpc<T>(name: string, args?: Record<string, unknown>): Promise<Result<T>>;
   /** 내 줄만 읽기(RLS가 본인 것만 돌려준다). eq 는 열=값 조건. */
   select<T>(table: string, columns: string, eq?: Record<string, string | boolean>): Promise<Result<T[]>>;
+  /** 진짜 창구만: 앱이 넘긴 짧게 사는 열쇠(access_token)로 이 화면을 로그인시킨다(lib/auth/app-handoff.ts). 갱신 열쇠는 받지 않는다. */
+  adoptAccessToken?(accessToken: string): Promise<{ error: BackendError | null }>;
   /** 진짜 창구만: 같은 세션의 Supabase 클라이언트(모임·톡방 자료·Realtime, lib/live). 가짜 창구에는 없다. */
   readonly client?: unknown;
 }

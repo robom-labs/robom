@@ -62,7 +62,9 @@ try {
     await page.locator(".pl-card").first().click();
     const panel = page.locator(".pl-panel");
     await panel.waitFor();
-    assert.equal(await panel.locator(".ui-btn--primary").innerText(), "휴대폰으로 보내기");
+    // 대개편 6+7 1단계: 고른 코스 칸의 주 버튼(코랄)은 길찾기, 휴대폰으로 보내기는 흰 버튼(12/9 점검 · §52·§54).
+    assert.match(await panel.locator(".ui-btn--primary").innerText(), /네이버 지도 길찾기/);
+    assert.equal(await panel.locator('.ui-btn--secondary:has-text("휴대폰으로 보내기")').count(), 1);
     assert.match(await panel.locator('a:has-text("네이버 지도 길찾기")').getAttribute("href"), /^https:\/\/map\.naver\.com\//);
     assert.doesNotMatch(await panel.innerText(), /후기|자료 기준일/, "후기 준비 중·자료 기준일 줄 없음(§54)");
     await page.waitForFunction(() => document.querySelector(".pl-panel .pl-score[data-level]"));

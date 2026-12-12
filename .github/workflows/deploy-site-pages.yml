@@ -152,7 +152,6 @@ jobs:
           # 사이트가 설치 안내(/get/<id>/)를 싣는 앱은 로봄(러닝봄) 하나다(SITE_APP_IDS). 예전 패밀리 앱은 registry 에만 남는다.
           SITE_IDS="$(node --input-type=module -e 'import { readFile } from "node:fs/promises"; import { parseRegistry, siteApps } from "./ops/scripts/lib/registry.mjs"; const apps=siteApps(parseRegistry(await readFile("ops/registry/apps.yml", "utf8"))); process.stdout.write(apps.map((app) => app.id).join(" "))')"
           OLD_IDS="$(node --input-type=module -e 'import { readFile } from "node:fs/promises"; import { parseRegistry, SITE_APP_IDS } from "./ops/scripts/lib/registry.mjs"; const apps=parseRegistry(await readFile("ops/registry/apps.yml", "utf8")); process.stdout.write(apps.filter((app) => !SITE_APP_IDS.includes(app.id)).map((app) => app.id).join(" "))')"
-          LIVE_IDS="$(node --input-type=module -e 'import { readFile } from "node:fs/promises"; import { parseRegistry } from "./ops/scripts/lib/registry.mjs"; const apps=parseRegistry(await readFile("ops/registry/apps.yml", "utf8")); process.stdout.write(apps.filter((app) => app.google_play_status === "live").map((app) => app.id).join(" "))')"
           test "${SITE_IDS}" = "runningbom"
           test "$(wc -w <<<"${OLD_IDS}" | tr -d ' ')" -eq 3
 
@@ -179,11 +178,13 @@ jobs:
             test "${APPS_STATUS}" = "404" || ok=false
             test "${MISSING_STATUS}" = "404" || ok=false
 
-            # 첫 화면은 로봄(러닝 코치) 랜딩이고, 다른 앱은 보여 주지 않는다.
-            grep -q "<title>로봄 | 전국 마라톤 대회 일정·러닝 코스·러닝 플랜</title>" <<<"${HOME_HTML}" || ok=false
+            # 첫 화면은 로봄 "3초 판"(대개편 11a: 점수 카드 + 버튼 하나)이고, 다른 앱은 보여 주지 않는다(tests/rendered-html.test.mjs 와 같은 글).
+            # "달리는 모든 날의"·Play 주소는 모든 쪽 머리의 Organization 구조화 자료(설명·sameAs)에 있다.
+            grep -qF "<title>로봄 | 오늘 뛰어도 될까? 러닝 점수·마라톤 대회 일정·러닝 코스</title>" <<<"${HOME_HTML}" || ok=false
             grep -q "달리는 모든 날의" <<<"${HOME_HTML}" || ok=false
             grep -q "play.google.com/store/apps/details?id=kr.robom.runningbom" <<<"${HOME_HTML}" || ok=false
-            grep -q "내 동네, 지금 달리기 몇 점" <<<"${HOME_HTML}" || ok=false
+            grep -q "달리기 전에 여는 로봄" <<<"${HOME_HTML}" || ok=false
+            grep -qF "오늘 뛰어도 될까? 보기" <<<"${HOME_HTML}" || ok=false
             grep -q '"@type":"WebSite"' <<<"${HOME_HTML}" || ok=false
             grep -q 'lang="ko"' <<<"${HOME_HTML}" || ok=false
             grep -q "${GITHUB_SHA::7}" <<<"${HOME_HTML}" || ok=false
@@ -227,14 +228,9 @@ jobs:
               QR="$(curl -fsS --max-time 25 "${BASE}install/qr/${id}.svg" || true)"
               PRIVACY_HTML="$(curl -fsS --max-time 25 "${BASE}privacy/${id}/" || true)"
               test -n "${PRIVACY_HTML}" || ok=false
-              if [[ " ${LIVE_IDS} " == *" ${id} "* ]]; then
-                grep -q "정식 출시" <<<"${INSTALL}" || ok=false
-                grep -q "Google Play에서 설치" <<<"${INSTALL}" || ok=false
-                grep -q "play.google.com/store/apps/details?id=kr.robom.${id}" <<<"${INSTALL}" || ok=false
-              else
-                grep -q "출시 준비 중" <<<"${INSTALL}" || ok=false
-                grep -q "2026년 8월 출시 예정" <<<"${INSTALL}" || ok=false
-              fi
+              # 결정 2(12/10): 설치 안내는 "홈 화면에 두기" 안내다(스토어 버튼·출시 예정 문구 없음, tests/rendered-html.test.mjs 와 같은 글).
+              grep -q "로봄을 홈 화면에 두기" <<<"${INSTALL}" || ok=false
+              grep -q "출시 예정" <<<"${INSTALL}" && ok=false
               grep -q "robom.kr/get/${id}" <<<"${INSTALL}" || ok=false
               grep -q "<svg" <<<"${QR}" || ok=false
               grep -q 'name="robots" content="noindex' <<<"${INSTALL}" && ok=false

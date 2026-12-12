@@ -23,8 +23,8 @@ const eslintConfig = defineConfig([
   // 옮기는 중(각 화면 묶음이 자기 PR 에서 useRunner 로 바꾸고 이 목록에서 지운다 · work/REQUESTS.md).
   {
     files: [
-      "app/today/TodayScreen.tsx", "app/plan/PlanScreen.tsx", "app/plan/new/PlanMaker.tsx", "app/log/LogAnalysis.tsx", "app/log/[[]id]/RunDetailView.tsx",
-      "components/landing/art.tsx", "components/me/MeLive.tsx", "components/me/MeScreen.tsx", "components/train/DietTab.tsx", "components/train/RunTab.tsx",
+      "app/plan/PlanScreen.tsx", "app/plan/new/PlanMaker.tsx", "app/log/LogAnalysis.tsx", "app/log/[[]id]/RunDetailView.tsx",
+      "components/train/DietTab.tsx", "components/train/RunTab.tsx",
     ],
     rules: { "no-restricted-imports": "off" },
   },

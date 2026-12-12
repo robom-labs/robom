@@ -12,7 +12,7 @@ import test from "node:test";
 register("./support/ts-resolve.mjs", import.meta.url);
 
 const repo = (path) => fileURLToPath(new URL(`../../${path}`, import.meta.url));
-const PGLITE = process.env.LIVE_SQL_PGLITE ?? [repo("site/node_modules/@electric-sql/pglite/dist"), "/Volumes/RunningbomBuild38/source-v57/node_modules/@electric-sql/pglite/dist"].find((path) => existsSync(`${path}/index.js`)) ?? "";
+const PGLITE = process.env.LIVE_SQL_PGLITE ?? [repo("site/node_modules/@electric-sql/pglite/dist")].find((path) => existsSync(`${path}/index.js`)) ?? "";
 const MIGRATIONS = process.env.LIVE_SQL_MIGRATIONS ?? repo("supabase/migrations");
 const STUBS = process.env.LIVE_SQL_STUBS ?? repo("supabase/tests/stubs.sql");
 const ready = [`${PGLITE}/index.js`, `${MIGRATIONS}/20261207090000_v24_web_signup.sql`, STUBS].every((path) => existsSync(path));
@@ -70,7 +70,8 @@ function dbFor(uid) {
       const params = [];
       const named = Object.entries(args).map(([key, value]) => {
         if (value === null || value === undefined) return `${ident(key)} => null`;
-        params.push(Array.isArray(value) ? arrayLiteral(value) : typeof value === "object" ? JSON.stringify(value) : value);
+        // 글자 · 숫자 배열은 Postgres 배열(text[]), 객체가 든 배열은 jsonb(PostgREST 와 같음)
+        params.push(Array.isArray(value) && !value.some((item) => item && typeof item === "object") ? arrayLiteral(value) : typeof value === "object" ? JSON.stringify(value) : value);
         return `${ident(key)} => $${params.length}`;
       });
       try {
@@ -873,13 +874,180 @@ test("lib/live + lib/auth 를 진짜 SQL(저장소 migration 전부)에", { skip
     await assert.rejects(guestRows("select * from public.count_my_unread_by_room()"), /permission denied/);
   });
 
+  // ── v2s(대개편 v2 서버 2차): 정모 열기 2단계 · 톡방 4묶음 · 동네·대회 방 — 손님 / 다른 회원 / 본인 ──
+  await t.test("v2s 정모 열기(핀) · 정모 방은 참석자만 · 톡방 4묶음 · 동네·대회 방 · 옛 목록엔 안 섞임", async () => {
+    for (const uid of [P2, P3, P4]) yes(await rules(uid), "규칙 동의");
+    const startsAt = await sqlDate("((runningbom_private.kst_today() + 3) + time '07:00') at time zone 'Asia/Seoul'");
+    const input = { pin: { lat: 37.5501, lon: 126.9101, label: "망원 유수지 입구" }, region_code: "서울 마포구", starts_at: startsAt, title: "v2s 망원 새벽", capacity: 12, min_members: 2, distance_m: 8000, pace_groups: ["5:30", "walkrun"], with_room: true };
+    // 손님은 새 함수 못 부름
+    for (const sql of ["select public.create_meetup_at('{}'::jsonb)", "select * from public.list_room_groups()", "select public.join_dong_room('서울 마포구', true)", "select public.join_race_room('x', true)"]) {
+      await assert.rejects(guestRows(sql), /permission denied/, sql);
+    }
+    nope(await call(P2, "create_meetup_at", { p: { ...input, capacity: 1 } }), "MEETUP_CAPACITY", "인원 1");
+    nope(await call(P2, "create_meetup_at", { p: { ...input, pin: { lat: 37.55, lon: 126.9, label: "010-1234-5678 앞" } } }), "PIN_LABEL_PRIVATE", "연락처 핀");
+    nope(await call(P2, "create_meetup_at", { p: { ...input, home: "x" } }), "INVALID_INPUT", "모르는 칸");
+    const made = yes(await call(P2, "create_meetup_at", { p: input }), "P2 정모 열기");
+    assert.match(made.room_id, live.V2S_ROOM_ID);
+    const [meetup] = await rows(P3, "select pin_label, capacity2, min_members2, going_count2, pace_groups, distance_m2 from public.meetups where id = $1", [made.meetup_id]);
+    assert.deepEqual(meetup, { pin_label: "망원 유수지 입구", capacity2: 12, min_members2: 2, going_count2: 1, pace_groups: ["5:30", "walkrun"], distance_m2: 8000 }, "남도 새 칸을 읽음");
+    nope(await call(P3, "join_room", { p_room_id: made.room_id, p_rules_agreed: true }), "MEETUP_ROOM_ONLY", "참석 전 정모 방");
+    await pg.query("update public.feature_flags set enabled = true where key = 'meet.room_min_members'");   // 켜면 1명부터 대화
+    yes(await call(P3, "join_meetup", { p_meetup_id: made.meetup_id }), "P3 참석");
+    yes(await call(P3, "send_chat", { p_room_id: made.room_id, p_body: "정모 방 첫 말" }), "P3 정모 방 말(2명)");
+    await pg.query("update public.feature_flags set enabled = false where key = 'meet.room_min_members'");
+    assert.equal((await rows(P3, "select count(*)::integer as n from public.chat_messages where room_id = $1", [made.room_id]))[0].n, 1, "참석자는 읽음");
+    assert.equal((await rows(P4, "select count(*)::integer as n from public.chat_messages where room_id = $1", [made.room_id]))[0].n, 0, "다른 회원은 0줄");
+    // 톡방 4묶음
+    const p3 = yes(await call(P3, "list_room_groups", {}), "P3 목록");
+    const mine = p3.find((line) => line.grp === "mine" && line.room_id === made.room_id);
+    assert.equal(mine.last_body, "정모 방 첫 말");
+    assert.ok(p3.some((line) => line.grp === "meetup_race" && line.room_id === made.room_id), "정모·대회 묶음");
+    assert.ok(p3.some((line) => line.grp === "topic" && line.room_id === "daily"), "주제 묶음(옛 앱 방)");
+    assert.ok(p3.some((line) => line.grp === "dong" && line.room_id === null && line.title === "서울 마포구 러너"), "아직 없는 동네 방은 빈 줄");
+    const p4 = yes(await call(P4, "list_room_groups", {}), "P4 목록");
+    assert.equal(p4.some((line) => line.room_id === made.room_id), false, "남의 정모 방은 안 보임");
+    assert.equal(p4.filter((line) => line.joined === false).every((line) => line.last_body === null && line.unread === null), true, "안 들어간 방은 글 내용 없음");
+    // 동네 · 대회 방
+    const dong = yes(await call(P2, "join_dong_room", { p_region_code: "서울 마포구", p_rules_agreed: true }), "P2 동네 방");
+    assert.equal(yes(await call(P4, "join_dong_room", { p_region_code: "서울 마포구", p_rules_agreed: true }), "P4 동네 방").room_id, dong.room_id, "같은 동네 = 같은 방");
+    nope(await call(P4, "join_dong_room", { p_region_code: "없는 동네", p_rules_agreed: true }), "INVALID_REGION", "없는 동네");
+    const raceId = (await pg.query("select race_id from public.chat_rooms where room_type = 'race' order by race_date, race_id limit 1")).rows[0].race_id;
+    assert.match(yes(await call(P4, "join_race_room", { p_race_id: raceId, p_rules_agreed: true }), "P4 대회 방").room_id, live.V2S_ROOM_ID);
+    nope(await call(P4, "join_race_room", { p_race_id: "no-such-race", p_rules_agreed: true }), "ROOM_NOT_FOUND", "없는 대회");
+    nope(await call(P4, "admin_upsert_race_room", { p_race_id: "fake", p_title: "가짜", p_race_date: TODAY }), "ADMIN_REQUIRED", "운영자만 대회 방");
+    nope(await call(P4, "admin_create_topic_room", { p_title: "가짜 주제" }), "ADMIN_REQUIRED", "운영자만 주제 방");
+    // 옛 화면(lib/live listRooms)에는 새 방이 안 섞임 · 옛 함수 그대로
+    const old = ok(await live.listRooms(dbFor(P4)), "옛 방 목록");
+    assert.ok(old.length > 0 && old.every((room) => !live.V2S_ROOM_ID.test(room.id)), "옛 목록에 새 방 없음");
+    assert.equal((await pg.query("select count(*)::integer as n from public.chat_rooms where room_type = 'race'")).rows[0].n > 0, true, "대회 방 씨앗 있음");
+    await ageMessages();
+    nope(await call(P4, "send_chat", { p_room_id: dong.room_id, p_body: "2명 방" }), "ROOM_NOT_OPEN", "스위치 꺼짐 = 3명부터(옛 동작)");
+  });
+
+  // ── 8 모임·톡방 창구(lib/live/meet-v2.ts) — 화면이 부를 함수 그대로 진짜 SQL 에 ──
+  await t.test("8 창구(meet-v2): 정모 열기 2단계 → 참석하면 정모 방 · 4묶음 · 동네 방 · 피드 쪽 나누기 · 응원 · 댓글", async () => {
+    const m2 = await import("../lib/live/meet-v2.ts");
+    const startsAt = await sqlDate("to_char(((runningbom_private.kst_today() + 4) + time '06:30') at time zone 'Asia/Seoul' at time zone 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"')");
+    const input = { pin: { lat: 37.5175, lon: 126.9707, label: "이촌 한강공원  입구" }, regionCode: "서울 용산구", startsAt, title: "창구 시험 정모", capacity: 6, minMembers: 3, distanceM: 10_000, paceGroups: ["6:00", "4:30"], withRoom: true };
+    // 보내기 전 검사에 걸리면 서버까지 안 감 · 서버도 같은 코드로 막음
+    assert.equal((await m2.createMeetupAt(dbFor(P4), { ...input, capacity: 101 })).error.code, "MEETUP_CAPACITY");
+    nope(await call(P4, "create_meetup_at", { p: m2.meetupV2Payload({ ...input, capacity: 101 }) }), "MEETUP_CAPACITY", "서버도 같은 코드");
+    nope(await call(P4, "create_meetup_at", { p: m2.meetupV2Payload({ ...input, paceGroups: ["2:29"] }) }), "MEETUP_PACE", "서버 페이스 경계");
+    const made = ok(await m2.createMeetupAt(dbFor(P4), input), "P4 정모(창구)");
+    assert.match(made.roomId, live.V2S_ROOM_ID);
+    assert.deepEqual(made.pin, { lat: 37.5175, lon: 126.9707, label: "이촌 한강공원 입구" }, "빈칸 하나로");
+    assert.equal(made.regionCode, "서울 용산구");
+    // 참석 → 정모 방에 저절로 · 4묶음 '정모·대회' 에 보임
+    ok(await live.joinMeetup(dbFor(P3), made.meetupId), "P3 참석");
+    const p3 = ok(await m2.listRoomGroups(dbFor(P3), "서울 용산구"), "P3 4묶음");
+    assert.ok(p3.meetup_race.some((line) => line.roomId === made.roomId && line.roomType === "meetup" && line.joined), "정모 방(참석자)");
+    assert.ok(p3.mine.some((line) => line.roomId === made.roomId), "내 방에도");
+    const dongLine = (groups) => groups.dong.find((line) => line.roomType === "dong" && line.regionCode === "서울 용산구");
+    assert.equal(dongLine(p3)?.roomId, null, "용산 동네 방은 아직 없음(빈 줄)");
+    // 동네 방: 처음 들어가는 사람이 만듦 · 다음 사람은 같은 방
+    const d1 = ok(await m2.joinDongRoom(dbFor(P3), "서울 용산구", true), "P3 용산 동네 방");
+    assert.match(d1.roomId, live.V2S_ROOM_ID);
+    assert.equal(ok(await m2.joinDongRoom(dbFor(P4), "서울 용산구", true), "P4 같은 방").roomId, d1.roomId);
+    assert.equal(dongLine(ok(await m2.listRoomGroups(dbFor(P3), "서울 용산구"), "다시 4묶음"))?.roomId, d1.roomId, "만든 뒤엔 그 방");
+    assert.equal((await m2.joinDongRoom(dbFor(P3), "없는 동네", true)).error.code, "INVALID_REGION");
+    assert.equal((await m2.joinRaceRoom(dbFor(P3), "no-such-race", true)).error.code, "ROOM_NOT_FOUND");
+    // 남의 정모 방은 안 보임(참석 안 한 P1)
+    assert.equal(ok(await m2.listRoomGroups(dbFor(P1)), "P1 4묶음").meetup_race.some((line) => line.roomId === made.roomId), false);
+    // 피드: 쓰기 → 쪽 나누기(겹침 0) → 응원 켜고 끄기 → 댓글 → 지우기
+    const post = ok(await m2.createFeedPost(dbFor(P3), { body: "창구 시험 글 이촌 10km", topic: "러닝일상", region: "서울" }), "P3 글");
+    assert.equal(post.masked, false);
+    const first = ok(await m2.listFeed(dbFor(P2), { limit: 2 }), "P2 첫 쪽");
+    assert.equal(first.posts.length, 2);
+    assert.ok(first.next, "다음 쪽 있음");
+    const second = ok(await m2.listFeed(dbFor(P2), { limit: 2, cursor: first.next }), "P2 다음 쪽");
+    assert.equal(second.posts.some((p) => first.posts.some((q) => q.id === p.id)), false, "겹치지 않음");
+    assert.ok(ok(await m2.listFeed(dbFor(P2), { scope: "region", region: "서울", limit: 50 }), "서울").posts.some((p) => p.id === post.id));
+    assert.deepEqual(ok(await m2.cheerPost(dbFor(P2), post.id, true), "응원"), { cheered: true, cheerCount: 1 });
+    assert.deepEqual(ok(await m2.cheerPost(dbFor(P2), post.id, false), "응원 끄기"), { cheered: false, cheerCount: 0 });
+    const comment = ok(await m2.addFeedComment(dbFor(P2), post.id, "같이 뛰어요"), "댓글");
+    const comments = ok(await m2.listFeedComments(dbFor(P3), post.id), "댓글 목록");
+    assert.deepEqual(comments.map((c) => [c.id, c.body, c.mine]), [[comment.id, "같이 뛰어요", false]]);
+    assert.equal(ok(await m2.deleteFeedComment(dbFor(P2), comment.id), "댓글 지우기"), true);
+    assert.equal(ok(await m2.deleteFeedPost(dbFor(P3), post.id), "글 지우기"), true);
+    assert.equal(ok(await m2.listFeed(dbFor(P2), { scope: "region", region: "서울", limit: 50 }), "지운 뒤").posts.some((p) => p.id === post.id), false);
+  });
+
+  await t.test("⑱ 맞추기 창구(sync-v2): 블록 줄 · 두 기기 나중 것 · 되돌리기 · 가져오기 · 내 것 · 즐겨찾기 · 설정 · 이어 하기 · 합친 기록 · 남 안 섞임", async () => {
+    const sv = await import("../lib/live/sync-v2.ts");
+    const now = Date.now();
+    const run = { id: "b2", kind: "run", title: "템포런", min: 30, workout: { mode: "run", kind: "tempo", min: 30, source: "fit", steps: [{ kind: "main", min: 20, effort: "tempo" }] } };
+    const pcBlocks = [{ id: "b1", kind: "warmup", title: "준비", min: 8, moves: [{ moveId: "leg-swing", sec: 30, sets: 1, restSec: 0 }] }, run, { id: "b3", kind: "strength", title: "근력", min: 15 }];
+    const phoneBlocks = [pcBlocks[2], pcBlocks[0], pcBlocks[1]];
+    // 보내기 전 바이트 셈 = 서버 octet_length(jsonb::text)
+    const bytes = (await pg.query("select octet_length($1::jsonb::text) as n", [JSON.stringify(pcBlocks)])).rows[0].n;
+    assert.equal(sv.jsonbBytes(pcBlocks), bytes, "jsonbBytes = 서버 바이트");
+    // PC 가 짬 → 폰이 가져옴 → 폰이 순서 바꿈 → PC 의 늦은 옛 고침은 버려지고 서버 줄을 받음
+    assert.equal(ok(await sv.putLines(dbFor(P1), [{ id: "day-1", date: TODAY, slot: "am", blocks: pcBlocks, updatedAt: now - 20_000 }], TODAY), "PC 넣기")[0].applied, true);
+    const first = ok(await sv.pullSync(dbFor(P1)), "폰 처음 가져오기");
+    assert.deepEqual(first.lines.map((l) => [l.id, l.rev, l.blocks.length]), [["day-1", 1, 3]]);
+    assert.equal(ok(await sv.putLines(dbFor(P1), [{ id: "day-1", date: TODAY, slot: "am", blocks: phoneBlocks, updatedAt: now - 10_000 }], TODAY), "폰 고침")[0].applied, true);
+    const late = ok(await sv.putLines(dbFor(P1), [{ id: "day-1", date: TODAY, slot: "am", blocks: [run], updatedAt: now - 15_000 }], TODAY), "PC 늦은 고침")[0];
+    assert.deepEqual([late.applied, late.line.rev, late.line.blocks.map((b) => b.id)], [false, 2, ["b3", "b1", "b2"]], "나중 것(폰)이 남음");
+    const back = ok(await sv.revertLine(dbFor(P1), "day-1"), "되돌리기");
+    assert.deepEqual([back.rev, back.blocks.map((b) => b.id), back.canRevert], [3, ["b1", "b2", "b3"], true]);
+    const since = ok(await sv.pullSync(dbFor(P1), first.nextSince), "since 가져오기");
+    assert.deepEqual(since.lines.map((l) => [l.id, l.rev]), [["day-1", 3]]);
+    assert.equal(since.full, false);
+    // 서버도 몸 자료 · 위치를 막음(창구를 거치지 않아도)
+    nope(await call(P1, "sync_put_lines", { p_lines: [{ id: "x", date: TODAY, blocks: [{ id: "a", kind: "run", workout: { weight_kg: 70 } }], client_ms: now }] }), "BODY_DATA_NOT_STORED", "서버 몸 자료");
+    nope(await call(P1, "sync_put_lines", { p_lines: [{ id: "x", date: TODAY, blocks: [{ id: "a", kind: "fly" }], client_ms: now }] }), "INVALID_INPUT", "서버 블록 종류");
+    // 하루 2줄(아침 · 저녁)까지
+    ok(await sv.putLines(dbFor(P1), [{ id: "day-2", date: TODAY, slot: "pm", seq: 1, blocks: [{ id: "w", kind: "walk", title: "걷기", min: 20 }], updatedAt: now }], TODAY), "저녁 줄");
+    assert.equal((await sv.putLines(dbFor(P1), [{ id: "day-3", date: TODAY, slot: null, blocks: [], updatedAt: now }], TODAY)).error.code, "SYNC_DAY_FULL");
+    // 내 것 · 즐겨찾기 · 설정 · 이어 하기
+    assert.equal(ok(await sv.putItem(dbFor(P1), { kind: "day", id: "my-day", name: "퇴근 런 하루", body: { blocks: phoneBlocks }, updatedAt: now }), "내 하루 저장").applied, true);
+    ok(await sv.putItem(dbFor(P1), { kind: "routine", id: "knee", name: "무릎 지킴", body: { group: "strength", min: 10, moves: [{ moveId: "bridge", reps: 12, sets: 2, restSec: 30 }] }, updatedAt: now }), "내 루틴");
+    ok(await sv.putItem(dbFor(P1), { kind: "workout", id: "hill6", name: "언덕 6개", body: run.workout, updatedAt: now }), "내 훈련");
+    assert.equal(ok(await sv.setFavorite(dbFor(P1), "course", "hangang-banpo-5k", true), "코스 즐겨찾기").on, true);
+    assert.equal(ok(await sv.putSettings(dbFor(P1), { metronome_bpm: 180, auto_blocks: "ask", voice_on: true }), "설정").settings.metronome_bpm, 180);
+    assert.equal((await sv.putSettings(dbFor(P1), { metronome_bpm: 221 })).error.code, "INVALID_INPUT");
+    nope(await call(P1, "sync_put_settings", { p_patch: { metronome_bpm: 221 } }), "INVALID_INPUT", "서버 bpm 경계");
+    assert.equal(ok(await sv.putResume(dbFor(P1), { lineId: "day-1", date: TODAY, blockIndex: 1, stepIndex: 0, sec: 95, summary: { left_blocks: 2 }, updatedAt: now }), "멈춘 자리").resume.sec, 95);
+    const all = ok(await sv.pullSync(dbFor(P1)), "다른 기기 처음 가져오기");
+    assert.deepEqual([all.lines.length, all.items.length, all.favorites.length, all.settings.settings.auto_blocks, all.resume.blockIndex], [2, 3, 1, "ask", 1]);
+    assert.equal(ok(await sv.clearResume(dbFor(P1)), "자리 비움").resume.cleared, true);
+    // 합친 기록: 타이머 + 워치(파일) → 한 카드 → [워치 거리로] → [따로 두기]
+    const at = new Date(Date.now() - 3 * 3_600_000);
+    const timer = yes(await call(P1, "log_run", { p: { completed_at: at.toISOString(), duration_sec: 1800, distance_km: 4.85 } }), "타이머 기록").id;
+    const watchAt = new Date(at.getTime() + 41_000).toISOString();
+    const watch = yes(await call(P1, "log_run", { p: { completed_at: watchAt, duration_sec: 1841, distance_km: 5.03, source: "FILE_IMPORT", file_kind: "fit", import_hash: "b".repeat(64), avg_hr: 158, cadence_spm: 176, elevation_gain_m: 12 } }), "워치 기록").id;
+    const rule = sv.sameRun({ completedAt: at.toISOString(), durationSec: 1800 }, { completedAt: watchAt, durationSec: 1841 });
+    const merged = ok(await sv.mergeRuns(dbFor(P1), timer, watch), "합치기");
+    assert.deepEqual([rule.same, rule.overlapPct, rule.startGapSec], [true, merged.overlapPct, merged.startGapSec], "창구 규칙 = 서버 규칙");
+    assert.deepEqual([merged.merged.distanceKm, merged.merged.durationSec, merged.merged.avgHr, merged.merged.cadenceSpm, merged.merged.elevationGainM], [4.85, 1800, 158, 176, 12]);
+    assert.equal(ok(await sv.mergeRuns(dbFor(P1), timer, watch, "watch"), "워치 거리로").merged.distanceKm, 5.03);
+    assert.equal(ok(await sv.splitRuns(dbFor(P1), timer), "따로 두기").split, true);
+    assert.equal(ok(await sv.pullSync(dbFor(P1)), "따로 둔 뒤").merges.length, 0);
+    ok(await sv.mergeRuns(dbFor(P1), timer, watch), "다시 묶기");
+    // 다른 회원 · 손님
+    const other = ok(await sv.pullSync(dbFor(P2)), "P2 가져오기");
+    assert.deepEqual([other.lines.length, other.items.length, other.favorites.length, other.settings, other.resume, other.merges.length], [0, 0, 0, null, null, 0]);
+    assert.equal((await sv.revertLine(dbFor(P2), "day-1")).error.code, "NOT_FOUND");
+    assert.equal((await sv.mergeRuns(dbFor(P2), timer, watch)).error.code, "NOT_FOUND");
+    // [오늘은 쉬기]: 폰에서 켬 → PC 가 가져와 연속 기록 날짜로 · 늦은 옛 고침 버림 · 되돌리기 · 남은 못 봄
+    assert.equal(ok(await sv.setRestDay(dbFor(P1), TODAY, true, now - 5_000, TODAY), "쉬기").day.rest, true);
+    assert.equal(ok(await sv.setRestDay(dbFor(P1), TODAY, false, now - 9_000, TODAY), "늦은 옛 고침").applied, false);
+    assert.deepEqual(sv.restDates(ok(await sv.pullSync(dbFor(P1)), "쉬는 날 가져오기").restDays), [TODAY], "YYYY-MM-DD 그대로");
+    assert.equal(ok(await sv.setRestDay(dbFor(P1), TODAY, false, now, TODAY), "쉬기 풂").day.rev, 2);
+    assert.equal(ok(await sv.revertRestDay(dbFor(P1), TODAY), "되돌리기").rest, true);
+    assert.equal(ok(await sv.pullSync(dbFor(P2)), "P2").restDays.length, 0);
+    assert.equal((await sv.revertRestDay(dbFor(P2), TODAY)).error.code, "NOT_FOUND");
+    const guest = await pg.transaction(async (tx) => { await tx.exec("set local role anon"); try { await tx.query("select public.sync_pull(null)"); return "통과"; } catch (error) { return error.code; } });
+    assert.equal(guest, "42501", "손님은 못 부름");
+  });
+
   await t.test("ov13 탈퇴: 계정 지우기 요청 → 처리 → 새 표의 내 자료가 모두 같이 지워짐", async () => {
     yes(await call(P1, "request_account_deletion", {}), "지우기 요청");
     nope(await call(P1, "log_run", { p: { completed_at: new Date().toISOString(), duration_sec: 900 } }), "AUTH_REQUIRED", "요청 뒤에는 쓰기 막힘");
     await pg.query("update public.deletion_jobs set next_attempt_at = now() - interval '1 minute' where user_id = $1", [P1]);
     const result = (await pg.query("select runningbom_private.process_account_deletions() as r")).rows[0].r;
     assert.ok(result.completed >= 1, JSON.stringify(result));
-    for (const [table, column] of [["plans", "user_id"], ["plan_sessions", "user_id"], ["activities", "user_id"], ["my_races", "user_id"], ["posts", "author_id"], ["comments", "author_id"], ["reactions", "user_id"], ["profiles", "user_id"], ["user_settings", "user_id"]]) {
+    for (const [table, column] of [["plans", "user_id"], ["plan_sessions", "user_id"], ["activities", "user_id"], ["my_races", "user_id"], ["posts", "author_id"], ["comments", "author_id"], ["reactions", "user_id"], ["profiles", "user_id"], ["user_settings", "user_id"], ["sync_lines", "user_id"], ["sync_items", "user_id"], ["sync_favorites", "user_id"], ["sync_settings", "user_id"], ["sync_resume", "user_id"], ["run_merges", "user_id"], ["sync_rest_days", "user_id"]]) {
       assert.equal((await pg.query(`select count(*)::integer as n from public.${table} where ${column} = $1`, [P1])).rows[0].n, 0, `${table} 남음`);
     }
   });

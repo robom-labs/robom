@@ -1,16 +1,19 @@
 // 대회 상세의 칸들(서버에서 그린다). 자료가 진짜로 있는 것만 보여 주고, 없는 칸은 "공개 전"이나 다른 정보로 바꾼다(R1 §7·§8).
 import type { ReactNode } from "react";
-import { IconCalendar, IconClock, IconExternal, IconInfo, IconList, IconMap, IconMe, IconPhone, IconPin, IconRoute, IconStar } from "@/components/icons";
+import { IconCalendar, IconCheck, IconClock, IconExternal, IconInfo, IconList, IconMap, IconMe, IconPhone, IconPin, IconRoute, IconStar } from "@/components/icons";
 import { OverlayButton } from "@/components/shell";
+import { InfoDot } from "@/components/InfoDot";
 import { A, DistanceChip, SectionTitle } from "@/components/ui";
 import { totalClimb, venueOf, type RaceCourse } from "@/data/race-detail-courses";
-import { ORGANIZER_CHECK_NOTE, type Race } from "@/data/races";
-import { formatDay } from "@/lib/dates";
+import { ORGANIZER_CHECK_NOTE, RACES_TODAY, type Race } from "@/data/races";
+import { checkedInfo } from "@/app/races/race-status";
+import { formatDay, formatFullDay } from "@/lib/dates";
 import { getRaceWeather, RACE_WEATHER_CREDIT } from "@/lib/weather/race-weather";
 import { SUPPORT_EMAIL } from "@/lib/site";
 import { kmOf } from "./pace";
 import type { LiveRace } from "./live";
 import { RaceCourseExplorer, type VenueSpot } from "./RaceCourseExplorer";
+import { RaceKm } from "./units";
 
 /** "08:00" → "오전 8시", "13:30" → "오후 1시 30분" */
 export function startText(time: string) {
@@ -42,7 +45,7 @@ export function keyFacts(race: Race, course: RaceCourse | null): Fact[] {
     {
       key: "date", icon: <IconCalendar size={18} />, label: race.status === "tentative" ? "대회 날 · 예정" : "대회 날",
       value: race.date ? formatDay(race.date) : race.prevDate ? "날짜 미정" : <Tbd />,
-      sub: race.date ? (race.startTime ? `${startText(race.startTime)} 출발` : "출발 시각 공개 전") : race.prevDate ? `작년엔 ${formatDay(race.prevDate)}` : undefined,
+      sub: race.date ? (race.startTime ? `${startText(race.startTime)} 출발` : "출발 시각 공개 전") : race.prevDate ? `지난 대회 ${formatFullDay(race.prevDate)}` : undefined,
       empty: !race.date && !race.prevDate,
     },
     { key: "venue", icon: <IconPin size={18} />, label: "장소", value: race.venue ?? <Tbd>장소 공개 전</Tbd>, sub: placeOf(race), empty: !race.venue },
@@ -57,15 +60,19 @@ export function keyFacts(race: Race, course: RaceCourse | null): Fact[] {
     {
       key: "course", icon: <IconRoute size={18} />, label: "코스",
       value: course ? course.summary : <Tbd>코스 공개 전</Tbd>,
-      sub: course ? `${course.elevation ? `오르막 다 합쳐 +${totalClimb(course.elevation)}m · ` : ""}${course.edition} 대회 기준` : undefined,
+      // "○○ 기준" 줄은 바로 아래 코스 칸 머리에 한 번만(같은 기준 줄 두 번 X). 여기는 몇 년 코스인지만 짧게 — 아랫줄이 늘 있어야
+      // 코스 요약(dd)의 꼴이 next 와 같다(아랫줄을 빼면 긴 요약이 줄 수·외톨이 낱말 검사에 걸림, fitcheck run 48918605202).
+      sub: course ? `${course.elevation ? `오르막 다 합쳐 +${totalClimb(course.elevation)}m · ` : ""}${course.edition} 대회 코스` : undefined,
       empty: !course,
     },
   ];
 }
 
-/** 핵심 6칸. 모든 대회에 같은 6칸이 같은 차례로 나온다(빈 칸은 회색 "공개 전" 칩 · 칸이 사라지거나 한 문장으로 바뀌지 않는다). */
-export function KeyFacts({ race, course }: { race: Race; course: RaceCourse | null; asOf?: string }) {
+/** 핵심 6칸. 모든 대회에 같은 6칸이 같은 차례로 나온다(빈 칸은 회색 "공개 전" 칩 · 칸이 사라지거나 한 문장으로 바뀌지 않는다).
+ *  아래 한 줄: 공식 사이트에서 확인한 날(자료의 checked · 대개편 5 1단계). 30일 넘으면 "바뀌었을 수 있음". */
+export function KeyFacts({ race, course, asOf }: { race: Race; course: RaceCourse | null; asOf?: string }) {
   const facts = keyFacts(race, course);
+  const checked = checkedInfo(asOf, RACES_TODAY);
   return (
     <section className="ui-card rd-facts-card" aria-label="핵심 정보">
       <dl className="rd-facts">
@@ -76,22 +83,33 @@ export function KeyFacts({ race, course }: { race: Race; course: RaceCourse | nu
           </div>
         ))}
       </dl>
+      {checked && (
+        <p className="rd-checked" data-stale={checked.stale || undefined}>
+          <IconCheck size={15} />
+          <span>공식 사이트 확인 <b>{checked.text}</b>{checked.stale ? ` · ${checked.ago}일 지남 · 바뀌었을 수 있음` : " · 신청 전 공식 사이트에서 한 번 더"}</span>
+        </p>
+      )}
     </section>
   );
 }
 
 // ── L1 코스: 종목 버튼 · 코스 지도(네이버 지도 위 선) · 구간 · 출처(RaceCourseExplorer, MASTER_PLAN §15-23) ──
 // 선이 없는 종목도 같은 틀(같은 크기 지도에 출발·도착 장소 핀). 장소 좌표는 data/race-venues.json(확인한 것),
-// 없으면 시·군·구 자리 + 네이버 주소 찾기(장소 이름).
+// 없으면 장소 미정: 시·군·구(모르면 시·도) 둘레 점 원 + "?"(그 자리를 장소처럼 가리키지 않음, v2 5 대회 B-1).
+/** 장소 미정 둘레 원 반지름(km): 시·군·구 가운데 · 시·도 가운데. */
+const AREA_CITY_KM = 5;
+const AREA_SIDO_KM = 20;
+
 export function CourseSection({ race, live, courses, pinLat, pinLng, exact }: { race: Race; live: LiveRace; courses: readonly RaceCourse[]; pinLat: number; pinLng: number; exact: boolean }) {
   const longest = courses[0] ?? null;
   const known = venueOf(race.id);
-  const rough = { name: race.venue, lat: pinLat, lng: pinLng, exact: false, query: race.venue ? `${placeOf(race)} ${race.venue}` : null, placeLabel: exact ? placeOf(race) : race.sido, checked: null };
+  const rough = { name: race.venue, lat: pinLat, lng: pinLng, exact: false, placeLabel: exact ? placeOf(race) : race.sido, areaKm: exact ? AREA_CITY_KM : AREA_SIDO_KM, checked: null };
   const venue: VenueSpot = {
-    ...(known?.name != null && known.lat != null && known.lng != null ? { name: known.name, lat: known.lat, lng: known.lng, exact: true, query: null, placeLabel: placeOf(race), checked: known.checked } : rough),
+    ...(known?.name != null && known.lat != null && known.lng != null ? { name: known.name, lat: known.lat, lng: known.lng, exact: true, placeLabel: placeOf(race), areaKm: AREA_CITY_KM, checked: known.checked } : rough),
     url: known?.url ?? race.officialUrl,
     reason: known?.reason ?? null,
     events: known?.events ?? {},
+    basis: known?.basis ?? null,
   };
   return (
     <section className="ui-card rd-card rd-course" aria-labelledby="rd-course-t">
@@ -123,7 +141,7 @@ export function WeatherSection({ race }: { race: Race }) {
   if (!weather) {
     return (
       <section className="ui-card rd-card rd-wx" data-empty="" aria-labelledby="rd-wx-t">
-        <SectionTitle id="rd-wx-t" action={<span className="rd-head-meta">{RACE_WEATHER_CREDIT.text}</span>}>지난 5년 같은 날 날씨</SectionTitle>
+        <SectionTitle id="rd-wx-t" action={<InfoDot label="날씨 출처"><A href={RACE_WEATHER_CREDIT.url}>{RACE_WEATHER_CREDIT.text} · {RACE_WEATHER_CREDIT.licence}</A></InfoDot>}>지난 5년 같은 날 날씨</SectionTitle>
         <div className="rd-wx-empty">
           <span className="rd-wx-empty-ic" aria-hidden="true"><IconCalendar size={22} /></span>
           <p><b>대회 날짜 발표 전</b><small>날짜 나오면 그날 앞뒤 5년 날씨 표시</small></p>
@@ -135,14 +153,22 @@ export function WeatherSection({ race }: { race: Race }) {
   const { summary, years } = weather;
   const startHour = Number(weather.start.slice(0, 2));
   const hours = years[0]?.hours.map((cell) => cell.hour) ?? [];
-  // basis "date" = 올해 날짜(예정이면 그렇게 적음), "prevDate" = 작년 대회날 기준.
+  // basis "date" = 올해 날짜(예정이면 그렇게 적음), "prevDate" = 지난 대회 날 기준(연도는 자료의 지난 대회 날짜에서만).
   const basis = weather.basis === "prevDate"
-    ? `작년 대회날 ${race.prevDate ? formatDay(race.prevDate) : md(weather.monthDay)} 기준`
+    ? `지난 대회 ${race.prevDate ? formatFullDay(race.prevDate) : md(weather.monthDay)} 기준`
     : `${race.status === "tentative" ? "예정 날짜 " : ""}${race.date ? formatDay(race.date) : md(weather.monthDay)} 기준`;
   return (
     <section className="ui-card rd-card rd-wx" aria-labelledby="rd-wx-t">
-      <SectionTitle id="rd-wx-t" action={<span className="rd-head-meta">{RACE_WEATHER_CREDIT.text}</span>}>지난 5년 같은 날 날씨</SectionTitle>
-      <p className="rd-wx-basis">{basis} · 출발 {startText(weather.start)}{weather.startAssumed ? " 가정(출발 시각 미정)" : ""} 앞뒤 · {weather.station.name} 관측소 {Math.round(weather.station.km)}km</p>
+      <SectionTitle id="rd-wx-t" action={(
+        // 기준·관측소·가정·출처는 ⓘ 하나에(v2 규칙 8: 날씨 그림 아래 풀이 글 0). 법적 출처(기상청 · 공공누리)는 지우지 않는다.
+        <InfoDot label="날씨 기준 · 출처">
+          <span>{years.at(-1)?.year}~{years[0]?.year}년 같은 날 · 출발 1시간 전부터 4시간 뒤{weather.startAssumed ? " · 출발 시각 미정 → 가정" : ""}</span>
+          <span>{weather.station.name} 관측소 {Math.round(weather.station.km)}km · 파란 숫자 비(mm)</span>
+          {weather.station.far && <span className="rd-wx-far">관측소가 멀어 실제와 다를 수 있음</span>}
+          <A href={RACE_WEATHER_CREDIT.url}>{RACE_WEATHER_CREDIT.text} · {RACE_WEATHER_CREDIT.licence}</A>
+        </InfoDot>
+      )}>지난 5년 같은 날 날씨</SectionTitle>
+      <p className="rd-wx-basis">{basis} · 출발 {startText(weather.start)}</p>
       <p className="rd-wx-sum">
         <span>출발 때 평균 <b className="num">{deg(summary.tempStart)}</b></span>
         <span>최저 <b className="num">{deg(summary.tempMin)}</b> · 최고 <b className="num">{deg(summary.tempMax)}</b></span>
@@ -172,8 +198,6 @@ export function WeatherSection({ race }: { race: Race }) {
           </tbody>
         </table>
       </div>
-      {weather.station.far && <p className="rd-wx-far">관측소가 멀어 실제와 다를 수 있음</p>}
-      <p className="rd-wx-foot">{years.at(-1)?.year}~{years[0]?.year}년 같은 날 · 출발 1시간 전부터 4시간 뒤 · 파란 숫자 비(mm) <A href={RACE_WEATHER_CREDIT.url}>{RACE_WEATHER_CREDIT.text} · {RACE_WEATHER_CREDIT.licence}</A></p>
     </section>
   );
 }
@@ -200,7 +224,7 @@ export function FeeSection({ race }: { race: Race }) {
               return (
                 <tr key={item.label}>
                   <td><DistanceChip label={item.label} group={item.group} /></td>
-                  <td className="r">{km ? <span className="num">{km === 42.195 ? "42.195" : km === 21.0975 ? "21.1" : km}km</span> : <Tbd />}</td>
+                  <td className="r">{km ? <RaceKm km={km} /> : <Tbd />}</td>
                   <td className="r">{fee != null ? <b className="num">{fee.toLocaleString("ko-KR")}<small>원</small></b> : <Tbd />}</td>
                   <td className="r"><Tbd /></td>
                 </tr>

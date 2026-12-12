@@ -2,10 +2,11 @@
 // ② 프로필(보드 PcWelcome 2): 닉네임("중복 확인" 버튼 → nickname_check, §15-24) · 내 동네("내 위치 확인하기" 또는 시·도 → 시군구, regions.ts) · 출생연도(기본 1990, §57).
 // 닉네임은 확인해서 "쓸 수 있는 닉네임"이어야 "다음"이 열린다. 저장 때 서버가 다시 확인하고, 그사이 남이 가져갔으면 "방금 다른 분이…".
 // 만 14세 확인(§32): 경계 해에 태어났으면 "생일이 지났나요?"를 한 번 더 묻고, 아니면 가입을 멈춘다.
-import { useCallback, useMemo, useState } from "react";
-import { IconArrowRight, IconPin } from "@/components/icons";
+// 대개편 10: "다음"이 꺼져 있으면 왜 꺼졌는지 한 줄(닉네임 확인 · 출생연도 · 생일). 위치 안내는 실제 동작 그대로(누를 때만 · 좌표는 이 기기에서만 · 서버엔 시·군·구만).
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { IconArrowRight, IconChevronDown, IconPin } from "@/components/icons";
 import { NicknameField, useNicknameCheck } from "@/components/auth/NicknameField";
-import { Button } from "@/components/ui";
+import { Button } from "@/components/ui/ds";
 import { SIDO, findRegion, regionsOf, type SidoName } from "@/data/regions";
 import { ageCheck, completeSignup, requestDeletion } from "@/lib/auth";
 import { nicknameCheck } from "@/lib/live/api";
@@ -49,6 +50,13 @@ export function ProfileStep() {
   const years = useMemo(() => Array.from({ length: thisYear - 7 - 1930 + 1 }, (_, index) => thisYear - 7 - index), [thisYear]);
 
   const ready = nick === "ok" && age === "ok" && Boolean(findRegion(regionKey));
+  // "다음"이 꺼진 이유(빠진 것만, 위에서부터).
+  const need = nick !== "ok" ? "닉네임 중복 확인을 눌러 주세요" : birthYear === "" ? "출생연도를 골라 주세요" : age === "ask-birthday" && birthdayPassed === null ? "올해 생일이 지났는지 골라 주세요" : !findRegion(regionKey) ? "동네를 골라 주세요" : null;
+  // 확인한 닉네임은 오른쪽 미리 보기 카드에 바로 보이게 초안에 둔다(다음 단계 전까지 "?" 로 두지 않음).
+  const okNickname = nick === "ok" ? cleanNickname(nickname) : null;
+  useEffect(() => {
+    if (okNickname && draft.nickname !== okNickname) setDraft((prev) => ({ ...prev, nickname: okNickname }));
+  }, [okNickname, draft.nickname, setDraft]);
 
   function pickRegion(key: string) {
     setRegionKey(key);
@@ -97,9 +105,9 @@ export function ProfileStep() {
     return (
       <section className="wc-step" aria-labelledby="wc-h">
         <h1 id="wc-h">만 14세부터 가입</h1>
-        <p className="wc-why">가입 없이 대회 · 장소 보기 · 로그인 정보 저장 안 함</p>
+        <p className="wc-why">가입 없이도 대회 · 러닝 코스는 볼 수 있어요 · 받은 로그인 정보는 지워요</p>
         <div className="wc-actions">
-          <Button variant="primary" size="lg" disabled={status === "leaving"} onClick={() => void leave()}>{status === "leaving" ? "나가는 중" : "나가기"}</Button>
+          <Button variant="primary" size="lg" className="wc-next" busy={status === "leaving"} onClick={() => void leave()}>{status === "leaving" ? "나가는 중" : "나가기"}</Button>
           <button type="button" className="wc-link" onClick={() => { setBirthYear(""); setBirthdayPassed(null); }}>출생연도 다시 선택</button>
         </div>
       </section>
@@ -109,7 +117,7 @@ export function ProfileStep() {
   return (
     <section className="wc-step" aria-labelledby="wc-h">
       <h1 id="wc-h">프로필 만들기</h1>
-      <p className="wc-why">닉네임 → 모임·톡방 · 동네 → 날씨·가까운 대회</p>
+      <p className="wc-why">닉네임은 모임·톡방에, 동네는 날씨·가까운 대회에 써요</p>
 
       <div className="wc-field">
         <div className="wc-field-head"><label htmlFor="wc-nick">닉네임</label><small>{NICK_RULE}</small></div>
@@ -123,11 +131,11 @@ export function ProfileStep() {
         <div className="wc-field-head"><legend>내 동네</legend><small>{region.label}</small></div>
         {WEB_LOCATE_ENABLED && (
           <div className="wc-loc-find">
-            <button type="button" className="wc-chip wc-loc-btn" onClick={() => void locate()} disabled={locating === "asking"} aria-busy={locating === "asking" || undefined}>
-              <IconPin size={16} />{locating === "asking" ? "위치 찾는 중" : "내 위치 확인하기"}
-            </button>
+            <Button variant="secondary" size="md" className="wc-loc-btn" busy={locating === "asking"} onClick={() => void locate()} icon={<IconPin size={16} />}>
+              {locating === "asking" ? "위치 찾는 중" : "내 위치 확인하기"}
+            </Button>
             <p className="wc-loc-say" role="status">
-              {locating === "found" ? <>지금 위치 · <b>{region.label}</b></> : locating !== "idle" && locating !== "asking" ? LOC_SAY[locating] : <>위치는 이 브라우저 안에서만 쓰고 저장하지 않아요 · <a href="/terms/location/">위치 약관</a></>}
+              {locating === "found" ? <>지금 위치 · <b>{region.label}</b></> : locating !== "idle" && locating !== "asking" ? LOC_SAY[locating] : <>위치는 이 버튼을 누를 때만 써요 · 좌표는 이 기기에서만 쓰고, 서버엔 시·군·구만 가요 · <a href="/terms/location/">위치 약관</a></>}
             </p>
           </div>
         )}
@@ -144,11 +152,14 @@ export function ProfileStep() {
 
       <div className="wc-field">
         <div className="wc-field-head"><label htmlFor="wc-year">출생연도</label></div>
-        <select id="wc-year" className="wc-select" value={birthYear} onChange={(event) => { setBirthYear(event.target.value ? Number(event.target.value) : ""); setBirthdayPassed(null); }}>
-          <option value="">선택</option>
-          {years.map((year) => <option key={year} value={year}>{year}년</option>)}
-        </select>
-        {status === "birth-locked" && <p className="wc-err" role="alert">출생연도 변경 불가 · 고객센터 문의</p>}
+        <span className="wc-select-wrap">
+          <select id="wc-year" className="wc-select" value={birthYear} onChange={(event) => { setBirthYear(event.target.value ? Number(event.target.value) : ""); setBirthdayPassed(null); }}>
+            <option value="">선택</option>
+            {years.map((year) => <option key={year} value={year}>{year}년</option>)}
+          </select>
+          <IconChevronDown size={18} />
+        </span>
+        {status === "birth-locked" && <p className="wc-err" role="alert">출생연도는 바꿀 수 없어요 · 고객센터에 물어봐 주세요</p>}
         {age === "ask-birthday" && (
           <div className="wc-bday" role="group" aria-labelledby="wc-bday-q">
             <p id="wc-bday-q">올해 생일 지났나요?</p>
@@ -160,12 +171,12 @@ export function ProfileStep() {
         )}
       </div>
 
-      {status === "error" && <p className="wc-err" role="alert">저장 실패 · 다시 시도</p>}
+      {status === "error" && <p className="wc-err" role="alert">저장하지 못했어요 · 다시 눌러 주세요</p>}
       <div className="wc-actions">
-        <Button variant="primary" size="lg" disabled={!ready || status === "saving"} aria-describedby={nick !== "ok" ? "wc-nick-need" : undefined} onClick={() => void submit()}>
-          {status === "saving" ? <><span className="au-spin" aria-hidden="true" />저장 중</> : <>다음<IconArrowRight size={18} /></>}
+        <Button variant="primary" size="lg" className="wc-next" disabled={!ready} busy={status === "saving"} aria-describedby={need ? "wc-need" : undefined} onClick={() => void submit()} iconEnd={status === "saving" ? undefined : <IconArrowRight size={18} />}>
+          {status === "saving" ? "저장 중" : "다음"}
         </Button>
-        {nick !== "ok" && <span className="wc-need" id="wc-nick-need">중복 확인을 눌러 주세요</span>}
+        {need && <p className="wc-need" id="wc-need" aria-live="polite">{need}</p>}
       </div>
     </section>
   );

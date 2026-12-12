@@ -44,6 +44,16 @@ function start() {
     backend?.onChange(() => void refresh());
     return refresh();
   });
+  // 로봄 앱 안 웹 화면(UA 에 RobomApp/)일 때만: 앱이 로그인을 넘겨줄 함수를 연다. 보통 브라우저는 이 묶음을 받지도 않는다.
+  if (/\bRobomApp\/\d/.test(window.navigator.userAgent)) {
+    void import("./app-handoff").then(({ installAppHandoff }) => installAppHandoff({
+      win: window as unknown as Parameters<typeof installAppHandoff>[0]["win"],
+      getBackend: getAuthBackend,
+      currentUserId: () => snapshot.user?.id ?? null,
+      forgetPerson: () => forgetThisBrowser(false),
+      refresh,
+    })).catch(() => { /* 못 열어도 손님 화면 그대로 */ });
+  }
 }
 
 function subscribe(listener: () => void) {
@@ -97,6 +107,8 @@ const PERSON_KEYS = [
   "robom:welcome-draft:", "robom:me-goals:", "robom:my-race:", "robom:my-race-distance:", "robom:race-alerts:",
   "robom:chat-stealth:", "robom:meet-preview-rooms:", "robom:display:", "robom:insights:", "robom:premium-notify:",
   "robom:train-pick", "robom:region:", "robom:loc:", "robom:settings-hash", "robom:log-url", "robom.outfit.who", "robom.carry.",
+  // 계산기 값(robom:tool:<도구>:v1 — 몸무게·나이·심박), 기기 훈련 기록 · 날짜별 블록 줄 · 멈춘 자리(방침 8번 표).
+  "robom:tool:", "robom:log:", "robom:days:", "robom:seq:",
 ];
 const isPersonKey = (key: string) => key === SESSION_STORAGE_KEY || PERSON_KEYS.some((prefix) => key.startsWith(prefix));
 
@@ -111,6 +123,8 @@ export function forgetThisBrowser(all = false) {
       }
     }
   } catch { /* 저장 막힘 */ }
+  // 이 화면 메모리의 동네·현재 위치(이 창에서 찾은 점 포함, lib/region-store)도 처음으로.
+  try { window.dispatchEvent(new Event("robom:forget")); } catch { /* 서버 */ }
 }
 
 /** 로그아웃: 이 브라우저(local) 또는 모든 기기(global). 사람에 딸린 저장은 지우고, 지난번 로그인 방법은 남긴다(R5 §4-4). */

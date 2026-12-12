@@ -1,0 +1,219 @@
+// 오늘 화면(/today/) 쪽 전용 e2e — 대개편 묶음 1 1단계.
+// 1) 손님·동네 안 고름: 기본 동네(서울 마포구)로 바로 점수·옷차림, 위치는 묻지 않음, 큰 버튼은 진짜 갈 곳(/train/#훈련)으로, 안 되는 버튼 없음.
+// 2) 밤 10시 반(가짜 시계): 지난 시각이 아니라 "내일 아침 …"을 권한다.
+// 3) 회원(플랜 없음): 예시 러너 값 0, 주 버튼은 "플랜 시작하기". 회원 확인 중: 예시 대신 뼈대.
+// 4) 표시 설정 마일: 오늘 화면 거리·페이스가 mi.
+// 5) 미세먼지: 자료가 없으면(지금 기상청 파일 pm25: null) 칸이 없고, 자료가 있으면 보인다(가짜 값 없음).
+// 6) 덜컥 밀림: 날씨가 늦게 와도 폰 CLS 0.1 이하.
+// v2 1차: 그림 아래 범례·쓰는 법 글 0 · 코치 말은 눌렀을 때만 · 알약 잘림 0(1번 단계에서).
+// 모든 단계에서 위치 요청 0번. BROWSER=webkit 로 웹킷. E2E_TODAY_PORT 로 포트(기본 5000).
+import assert from "node:assert/strict";
+import { chromium, webkit } from "playwright";
+import { startStaticServer } from "./serve-static.mjs";
+import { KMA_FILE, KMA_MID_FILE, midFixture } from "./e2e-weather-stub.mjs";
+import { pinPreviewDay } from "./e2e-preview-day.mjs";
+
+const browserType = process.env.BROWSER === "webkit" ? webkit : chromium;
+const port = Number(process.env.E2E_TODAY_PORT ?? 5000);
+const externalBase = process.env.BASE_URL;
+const baseUrl = (externalBase || `http://127.0.0.1:${port}`).replace(/\/$/, "");
+const MEMBER = { signedIn: true, nickname: "새벽러너", regionLabel: "서울 마포구", state: { termsOk: true, profileOk: true, quizOk: true, planOk: true, appSeen: true } };
+/** 예시 러너(피리)의 글자·숫자 — 회원·확인 중에는 하나도 보이면 안 된다. */
+const PIRI = /피리|롱런 90분|10K 50분 깨기|러너 엉덩이|6:20~6:50|주 연속|Lv\.24/;
+/** 웹에서 아직 안 되는 일로 가던 버튼(막다른 길)·저장 안 되는 몸 상태. */
+const DEAD = /앱에서 시작|앱에서 실내 훈련|휴대폰으로 보내기|실내 훈련 보내기|알림 받기|오늘 몸 어때요|내일로 옮기기/;
+/** 그림 아래 범례·쓰는 법 풀이 글(v2 ④-1 · 1-1 C) — 하나도 없어야 한다. */
+const EXPLAIN = /마우스를 올리면|막대를 누르면|위 막대 =|물방울이 있는 때만|새 앱에서 내 기록으로/;
+
+const server = externalBase ? null : await startStaticServer({ port });
+const browser = pinPreviewDay(await browserType.launch(process.env.PW_EXECUTABLE_PATH ? { executablePath: process.env.PW_EXECUTABLE_PATH } : {}));
+const errors = [];
+let locAsks = 0;
+
+/** 한국 시각 now 기준 오늘·내일 시간별 예보. tune(hour, dayIndex) 로 칸을 바꾼다. */
+function forecast(now = Date.now(), tune = () => ({})) {
+  const kst = (offsetH) => new Date(now + (9 + offsetH) * 3_600_000).toISOString().slice(0, 10);
+  const wave = (hour) => Math.round(6 * Math.sin(((hour - 8) / 24) * Math.PI * 2));
+  const hours = [kst(0), kst(24)].flatMap((date, dayIndex) => Array.from({ length: 24 }, (_, hour) => ({
+    time: `${date}T${String(hour).padStart(2, "0")}:00`, hour, temp: 8 + wave(hour), feel: 6 + wave(hour), humidity: 55, dew: -3,
+    pop: 0, rain: 0, wind: 2, uv: 1, code: 1, pm25: null, light: hour >= 8 && hour <= 17, ...tune(hour, dayIndex),
+  })));
+  return { v: 1, provider: "kma", base: `${kst(0)}T05:00+09:00`, fetchedAt: now, grid: { nx: 59, ny: 127 }, hours };
+}
+
+async function open({ width = 390, height = 844, seed, hint = false, slowAuth = 0, display, region, clockAt, tune, weatherDelay = 0 } = {}) {
+  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: "reduce", locale: "ko-KR", timezoneId: "Asia/Seoul" });
+  const now = clockAt ? clockAt.getTime() : Date.now();
+  await context.route(/open-meteo\.com/, (route) => route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: "{}" }));
+  await context.route(KMA_FILE, async (route) => {
+    if (weatherDelay) await new Promise((ok) => setTimeout(ok, weatherDelay));
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(forecast(now, tune)) });
+  });
+  await context.route(KMA_MID_FILE, (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(midFixture(route.request().url())) }));
+  // 위치 함수를 감싸 센다(쪽을 열 때 묻지 않아야 한다 · e2e-page-loc 과 같은 방식).
+  await context.addInitScript(() => {
+    const geo = {
+      getCurrentPosition(_ok, fail) { window.__todayLoc = (window.__todayLoc ?? 0) + 1; setTimeout(() => fail?.({ code: 1, PERMISSION_DENIED: 1 }), 30); },
+      watchPosition() { window.__todayLoc = (window.__todayLoc ?? 0) + 1; return 0; },
+      clearWatch() {},
+    };
+    Object.defineProperty(navigator, "geolocation", { configurable: true, get: () => geo });
+    // 덜컥 밀림(CLS): 사람이 누르기 전의 밀림만 더한다. __clsShell = 그중 공용 틀(윗줄·미리 보기 띠가 사라지며 main 통째로 올라감) 몫.
+    window.__cls = 0;
+    window.__clsShell = 0;
+    const shell = (node) => node?.nodeType === 1 && node.matches(".sh-page, .sh-top, .sh-top *, .sh-preview, .sh-preview *");
+    try { new PerformanceObserver((list) => { for (const entry of list.getEntries()) if (!entry.hadRecentInput) { window.__cls += entry.value; if (entry.sources.some((source) => shell(source.node))) window.__clsShell += entry.value; } }).observe({ type: "layout-shift", buffered: true }); } catch { /* 웹킷은 layout-shift 를 모름 */ }
+  });
+  if (seed) await context.addInitScript((value) => { window.__robomAuthMock = value; }, seed);
+  if (hint) await context.addInitScript(() => { try { localStorage.setItem("robom-auth", "{}"); } catch { /* 없음 */ } });
+  if (display) await context.addInitScript((value) => { try { localStorage.setItem("robom:display:v1", value); } catch { /* 없음 */ } }, JSON.stringify(display));
+  if (region) await context.addInitScript((value) => { try { localStorage.setItem("robom:region:v1", value); } catch { /* 없음 */ } }, region);
+  if (slowAuth) await context.route(/mock-backend-[^/]*\.js/, async (route) => { await new Promise((ok) => setTimeout(ok, slowAuth)); await route.continue(); });
+  const page = await context.newPage();
+  if (clockAt) await page.clock.install({ time: clockAt });
+  page.on("console", (message) => { if (message.type() === "error" && !/Failed to load resource/.test(message.text())) errors.push(`${page.url()}: ${message.text()}`); });
+  page.on("pageerror", (error) => errors.push(`${page.url()}: ${error.message}`));
+  return { context, page };
+}
+
+const scoreShown = (page) => page.waitForFunction(() => /^\d+$/.test(document.querySelector(".td-hero .sky-gin .num")?.textContent ?? ""));
+const countLoc = async (page) => { locAsks += await page.evaluate(() => window.__todayLoc ?? 0); };
+
+// 1) 손님 · 동네 안 고름 · 폰과 PC
+for (const [width, height] of [[390, 844], [1440, 900]]) {
+  const { context, page } = await open({ width, height });
+  await page.goto(`${baseUrl}/today/`, { waitUntil: "load" });
+  await scoreShown(page);
+  await page.waitForSelector(".td-wear .td-seg");
+  const main = await page.locator("main").innerText();
+  assert.match(await page.locator(".td-place").innerText(), /기본 동네 서울 마포구/, `${width}: 기본 동네로 바로`);
+  assert.equal(await page.locator(".td-fail").count(), 0, `${width}: 동네 고르기·실패 안내 없이 점수`);
+  assert.doesNotMatch(main, DEAD, `${width}: 막다른 버튼 없음`);
+  assert.doesNotMatch(main, EXPLAIN, `${width}: 그림 아래 풀이·범례 글 없음`);
+  assert.equal(await page.locator(".sky-rleg, .td-wxleg").count(), 0, `${width}: 범례 칸 없음`);
+  assert.equal(await page.locator(".td-coach[open]").count(), 0, `${width}: 코치 말은 눌렀을 때만`);
+  // 알약 잘림 0: 점수 카드 알약·1·2·3등 알약 글이 칸 밖으로 넘치거나 말줄임 되지 않음
+  const clipped = await page.evaluate(() => [...document.querySelectorAll(".td-hero .sky-chip, .td-hero .sky-grade, .td-rk3 b, .td-work-chips span, .td-place")].filter((el) => {
+    const box = el.getBoundingClientRect();
+    const card = (el.closest("section, header") ?? document.body).getBoundingClientRect();
+    return el.scrollWidth > el.clientWidth + 1 || box.right > card.right + 1 || box.left < card.left - 1;
+  }).map((el) => el.textContent));
+  assert.deepEqual(clipped, [], `${width}: 잘린 알약 없음`);
+  assert.equal(await page.locator(".td-body, .td-hd .ui-btn--primary").count(), 0, `${width}: 몸 상태 칸·머리줄 앱 버튼 없음`);
+  assert.doesNotMatch(main, /미세먼지 (좋음|보통|나쁨|매우 나쁨)|초미세먼지/, `${width}: 미세먼지 자료가 없으면 칸 없음(가짜 값 없음)`);
+  const h1 = (await page.locator(".td-hd h1").innerText()).trim();
+  assert.doesNotMatch(h1, /\.\s\S/, `${width}: 추천은 한 문장 (${h1})`);
+  assert.equal(await page.locator("main .ds-btn--primary:visible, main .ui-btn--primary:visible").count(), 1, `${width}: 주 버튼은 하나`);
+  const start = page.locator(".td-start");
+  const href = await start.getAttribute("href");
+  assert.match(href ?? "", /^\/train\/#[a-z0-9-]+$/, `${width}: 훈련 하는 법은 훈련 사전으로 (${href})`);
+  // 기본 동네 바꾸기 = 동네 고르기 창(위치는 묻지 않음)
+  await page.locator(".td-place").click();
+  await page.waitForSelector("dialog[open]");
+  await page.keyboard.press("Escape");
+  await countLoc(page);
+  // 큰 버튼을 누르면 그 훈련 설명이 열린다(막다른 길 아님)
+  await start.click();
+  await page.waitForURL(/\/train\/#/);
+  await page.waitForSelector("dialog[open]");
+  assert.match(await page.locator("dialog[open]").innerText(), /롱런|이지|템포|인터벌|회복|러닝머신/, `${width}: 훈련 설명이 열림`);
+  await countLoc(page);
+  await context.close();
+}
+
+// 2) 밤 10시 반: 내일 아침을 권한다(지난 시각 "밤 10~11시" 아님)
+{
+  const clockAt = new Date("2026-12-10T13:30:00Z"); // 한국 22:30
+  const morning = (hour, dayIndex) => (dayIndex === 1 && hour >= 6 && hour <= 8 ? { feel: 10, temp: 12, wind: 1 } : {});
+  const { context, page } = await open({ clockAt, tune: morning, region: "서울 마포구" });
+  await page.goto(`${baseUrl}/today/`, { waitUntil: "load" });
+  await scoreShown(page);
+  const h1 = (await page.locator(".td-hd h1").innerText()).trim();
+  assert.match(h1, /^내일 (새벽|오전) \d+시에 /, `밤: 내일 아침 (${h1})`);
+  assert.doesNotMatch(h1, /밤 1[01]시|오늘/, `밤: 지난 시각을 권하지 않음 (${h1})`);
+  assert.equal(await page.locator(".td-hd h1[data-night]").count(), 1);
+  assert.match(await page.locator(".td-bh").innerText(), /내일 달리기 좋은 시간/);
+  assert.match(await page.locator(".td-vd").innerText(), /오늘은 푹 쉬어요/);
+  assert.match(await page.locator(".td-seg button[aria-pressed=true]").innerText(), /내일/, "밤: 옷차림도 내일 그 시간");
+  await countLoc(page);
+  await context.close();
+}
+
+// 3) 회원(플랜 없음) · 회원 확인 중
+{
+  const { context, page } = await open({ seed: MEMBER, hint: true });
+  await page.goto(`${baseUrl}/today/`, { waitUntil: "load" });
+  await page.waitForSelector(".mb-view .td-hd");
+  await scoreShown(page);
+  const main = await page.locator("main").innerText();
+  assert.doesNotMatch(main, PIRI, "회원: 예시 러너 값 없음");
+  assert.doesNotMatch(main, DEAD, "회원: 막다른 버튼 없음");
+  assert.equal(await page.locator(".td-work").count(), 0, "회원: 예시 훈련 카드 없음");
+  const action = page.locator(".td-acts .ds-btn--primary");
+  assert.equal(await action.innerText(), "플랜 시작하기");
+  assert.equal(await action.getAttribute("href"), "/plan/");
+  assert.match(await page.locator(".td-hd h1").innerText(), /가볍게 20분|오늘 날씨/);
+  await countLoc(page);
+  await context.close();
+}
+{
+  const { context, page } = await open({ seed: MEMBER, hint: true, slowAuth: 2500 });
+  await page.goto(`${baseUrl}/today/`, { waitUntil: "load" });
+  await page.waitForFunction(() => document.documentElement.dataset.member === "1");
+  await page.waitForTimeout(600);
+  const visible = await page.evaluate(() => [...document.querySelectorAll("main *")].filter((el) => el.children.length === 0 && getComputedStyle(el).visibility !== "hidden" && el.getClientRects().length).map((el) => el.textContent).join(" "));
+  assert.doesNotMatch(visible, PIRI, "확인 중: 예시 러너 값이 보이지 않음");
+  await page.waitForSelector(".mb-view .td-hd", { timeout: 15000 });
+  assert.doesNotMatch(await page.locator("main").innerText(), PIRI, "확인 뒤: 예시 러너 값 없음");
+  await countLoc(page);
+  await context.close();
+}
+
+// 4) 표시 설정 마일
+{
+  const { context, page } = await open({ display: { unit: "mile", pace: "per", weekStart: "sun", clock: "ampm", coach: "bom", outfit: "fit" } });
+  await page.goto(`${baseUrl}/today/`, { waitUntil: "load" });
+  await scoreShown(page);
+  await page.waitForSelector(".td-work-p");
+  assert.match(await page.locator(".td-work-p").innerText(), /\/mi/, "마일: 페이스 /mi");
+  assert.match(await page.locator(".td-work-p").innerText(), /약 [\d.]+mi/, "마일: 거리 mi");
+  assert.match(await page.locator(".td-stats").innerText(), /mi/, "마일: 이번 주 거리");
+  assert.match(await page.locator(".td-near-list").innerText(), /mi/, "마일: 가까운 코스 거리");
+  assert.doesNotMatch(await page.locator(".td-near-list").innerText(), /\dkm/, "마일: km 없음");
+  await countLoc(page);
+  await context.close();
+}
+
+// 5) 미세먼지 자료가 있으면 보인다(자료 길이 생겼을 때 그대로 쓰는지)
+{
+  const { context, page } = await open({ region: "서울 마포구", tune: () => ({ pm25: 60 }) });
+  await page.goto(`${baseUrl}/today/`, { waitUntil: "load" });
+  await scoreShown(page);
+  assert.match(await page.locator(".sky-air").innerText(), /미세먼지 나쁨/);
+  await countLoc(page);
+  await context.close();
+}
+
+// 6) 덜컥 밀림: 날씨가 1.2초 늦게 와도 폰 CLS 0.1 이하(크로미움만 잼)
+if (browserType === chromium) {
+  for (const [label, options] of [["손님", {}], ["회원", { seed: MEMBER, hint: true }]]) {
+    const { context, page } = await open({ weatherDelay: 1200, ...options });
+    await page.goto(`${baseUrl}/today/`, { waitUntil: "load" });
+    await scoreShown(page);
+    await page.waitForTimeout(1500);
+    const { all, shell } = await page.evaluate(() => ({ all: window.__cls, shell: window.__clsShell }));
+    const mine = all - shell;
+    console.log(`  ${label} 폰 CLS ${all.toFixed(3)} (오늘 화면 ${mine.toFixed(3)} · 공용 틀 ${shell.toFixed(3)})`);
+    assert.ok(mine <= 0.1, `${label}: 오늘 화면 CLS ${mine.toFixed(3)} > 0.1`);
+    // 손님은 틀도 그대로라 전체가 0.1 이하여야 한다. 회원(로그인 표시)은 미리 보기 띠가 하이드레이션 뒤 사라지는 틀 몫이 있어 REQUESTS(0-B)로.
+    if (label === "손님") assert.ok(all <= 0.1, `${label}: 폰 CLS ${all.toFixed(3)} > 0.1`);
+    await countLoc(page);
+    await context.close();
+  }
+}
+
+assert.equal(locAsks, 0, "오늘 화면은 위치를 묻지 않는다(누를 때만)");
+assert.deepEqual(errors, [], "콘솔 오류 없음");
+await browser.close();
+await server?.close();
+console.log(`e2e-page-today: 통과 (${process.env.BROWSER ?? "chromium"})`);

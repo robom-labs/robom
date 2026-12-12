@@ -7,15 +7,17 @@ import { StartForecast } from "@/components/race-detail/forecast";
 import { PaceCalculator } from "@/components/race-detail/PaceCalculator";
 import { MyRaceForecast } from "@/components/insights/RaceForecast";
 import { paceDistances } from "@/components/race-detail/pace";
+import { NearKm } from "@/components/race-detail/units";
 import { AlertBox, CopyLinkButton, CtaDock, EndedNotice, OfficialLink, RaceBadge, RaceCta, RaceDday, RaceHeroDate, RegTimeline, SimilarRaces, type LiveRace, type SimilarInput } from "@/components/race-detail/live";
 import { CourseSection, FeeSection, KeyFacts, PhoneSection, ReviewSection, WaySection, WeatherSection, placeOf, startText } from "@/components/race-detail/sections";
 import { AppShell } from "@/components/shell";
 import { A, Breadcrumb, DistanceChip, SectionTitle } from "@/components/ui";
 import { courseOf, coursesOf, venueOf } from "@/data/race-detail-courses";
 import { getRace, ORGANIZER_CHECK_NOTE, RACES, RACES_TODAY, registrationState, regText, toRow, type Race } from "@/data/races";
-import { locate, sidoByName } from "@/data/regions";
+import { distanceKm, locate, sidoByName } from "@/data/regions";
 import { daysUntil, formatFullDay } from "@/lib/dates";
-import { RACE_DISTANCES, RACE_MONTHS, hasDistance, kmLabel, placePath, placesNearRace } from "@/lib/race-collections";
+import { NEAR_PLACE_KM, RACE_DISTANCES, RACE_MONTHS, hasDistance, placePath, placesNearRace, racePoint } from "@/lib/race-collections";
+import { readableHost } from "@/lib/race-host";
 import { raceTitle } from "@/lib/race-seo";
 import { breadcrumbList, jsonLdSafe, pageMeta } from "@/lib/seo";
 import { OG_IMAGE, SITE_ORIGIN, won } from "@/lib/site";
@@ -80,19 +82,32 @@ function structuredData(race: Race) {
   return { "@context": "https://schema.org", "@graph": [breadcrumb, event] };
 }
 
-/** 비슷한 대회 후보: 구운 날(RACES_TODAY) 뒤의 대회를 같은 종목·가까운 달 순으로 넉넉히 골라 브라우저로 보낸다(브라우저가 오늘 기준으로 거르고 지역을 섞는다). */
+/** 한 해 안의 날(1~366) — 해가 달라도 "같은 계절"을 재려고. */
+const dayOfYear = (iso: string) => (Date.parse(`2000${iso.slice(4, 10)}T00:00:00Z`) - Date.parse("2000-01-01T00:00:00Z")) / 86_400_000;
+/** 비슷한 대회로 보는 계절 폭(12/9 점검: 같은 종목 + 같은 계절 ±45일 + 가까운 곳). */
+const SIMILAR_DAYS = 45;
+
+/**
+ * 비슷한 대회 후보: 구운 날(RACES_TODAY) 뒤의 대회 가운데 같은 종목(없으면 같은 도로·트레일)이고 같은 계절(±45일, 해는 따지지 않음)인 것을
+ * 가까운 곳 순으로 넉넉히 골라 브라우저로 보낸다(브라우저는 오늘 기준으로 끝난 것만 빼고 이 차례대로 5개).
+ * 12/9 점검: 춘천(10월·풀) 옆에 12월 인천 하프·금산이 나와 비슷하지 않았음 → 종목·계절이 다르면 넣지 않는다.
+ */
 function similarCandidates(race: Race): SimilarInput[] {
   const groups = new Set(race.distances.map((item) => item.group));
-  const month = Number((race.date ?? race.prevDate ?? "").slice(5, 7)) || null;
+  const anchor = race.date ?? race.prevDate;
+  const from = racePoint(race) ?? locate(race.sido, race.city);
   return RACES
     .filter((item) => item.id !== race.id && item.date && daysUntil(item.date, RACES_TODAY) >= 0)
     .map((item) => {
-      const m = Number(item.date!.slice(5, 7));
-      const gap = month ? Math.min(Math.abs(m - month), 12 - Math.abs(m - month)) : 0;
-      const same = item.distances.some((distance) => groups.has(distance.group)) || item.kind === race.kind;
-      return { item, score: gap + (same ? 0 : 2) };
+      const gapRaw = anchor ? Math.abs(dayOfYear(item.date!) - dayOfYear(anchor)) : 0;
+      const gap = Math.min(gapRaw, 366 - gapRaw);
+      const sameDist = groups.size ? item.distances.some((distance) => groups.has(distance.group)) : false;
+      const same = sameDist || (!groups.size && item.kind === race.kind);
+      const to = racePoint(item) ?? locate(item.sido, item.city);
+      return { item, gap, same, km: distanceKm(from, to) };
     })
-    .sort((a, b) => a.score - b.score || (a.item.date! < b.item.date! ? -1 : 1))
+    .filter(({ gap, same }) => same && gap <= SIMILAR_DAYS)
+    .sort((a, b) => a.km - b.km || a.gap - b.gap)
     .slice(0, 24)
     .map(({ item }) => {
       const row = toRow(item);
@@ -109,7 +124,6 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ slu
   const live: LiveRace = { id: race.id, name: race.name, date: race.date, regOpen: race.regOpen, regClose: race.regClose, status: race.status, officialUrl: race.officialUrl, registrationUrl: race.registrationUrl };
   // 위쪽 한 줄에는 주최만 짧게(셋 넘으면 "외 N곳"). 모르면 모든 대회에 같은 "주최 공개 전". 전체 글은 title 에 남긴다.
   const organizer = heroOrganizer(race.organizer);
-  const month = Number((race.date ?? race.prevDate ?? "").slice(5, 7)) || null;
 
   return (
     <AppShell active="races">
@@ -168,7 +182,7 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ slu
               <AlertBox race={live} hasCourse={Boolean(course)} />
               {/* 모든 대회에 같은 줄: 접수 페이지가 따로 있으면 그곳, 없으면 공식 사이트(접수 안내 공개 전). */}
               {race.registrationUrl
-                ? <A className="rd-join-link" href={race.registrationUrl}><b>접수 페이지</b><span>{race.registrationUrl.replace(/^https?:\/\/(www\.)?/, "").split(/[/?]/)[0]}</span><IconExternal size={15} /></A>
+                ? <A className="rd-join-link" href={race.registrationUrl}><b>접수 페이지</b><span title={readableHost(race.registrationUrl)}>{readableHost(race.registrationUrl)}</span><IconExternal size={15} /></A>
                 : <A className="rd-join-link" data-empty="" href={race.officialUrl}><b>접수 공개 전</b><span>공식 사이트 확인</span><IconExternal size={15} /></A>}
               <A className="ui-btn ui-btn--secondary ui-btn--block rd-plan-link" href={planHref(race)}>이 대회로 플랜 만들기</A>
             </section>
@@ -178,7 +192,7 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ slu
           <div className="rd-o-similar">
             <section className="ui-card rd-card" aria-labelledby="rd-similar-t">
               <SectionTitle id="rd-similar-t">비슷한 대회</SectionTitle>
-              <SimilarRaces rows={similarCandidates(race)} groups={[...new Set(race.distances.map((item) => item.group))]} month={month} />
+              <SimilarRaces rows={similarCandidates(race)} />
               <A className="ui-btn ui-btn--quiet ui-btn--block rd-similar-all" href="/races/">전국 대회 달력 보기</A>
             </section>
           </div>
@@ -223,11 +237,13 @@ function NearSection({ race }: { race: Race }) {
         <ul className="rd-near">
           {near.items.map(({ place, km }) => (
             <li key={place.id}>
-              <A href={placePath(place)}><b>{place.name}</b><small>{place.kind} · {place.city}{km !== null && from ? ` · ${from} ${kmLabel(km)}` : ""}</small></A>
+              <A href={placePath(place)}><b>{place.name}</b><small>{place.kind} · {place.city}{km !== null && from ? <> · {from} <NearKm km={km} /></> : ""}</small></A>
             </li>
           ))}
         </ul>
-      ) : <p className="ui-meta rd-similar-empty">{race.sido} 러닝 코스 준비 중</p>}
+      ) : (
+        <p className="ui-meta rd-similar-empty">{from ? `${NEAR_PLACE_KM}km 안 러닝 코스 아직 없음` : `${race.sido} 러닝 코스 준비 중`} <A href={sido ? `/places/${sido.slug}/` : "/places/"}>{race.sido} 러닝 코스 보기</A></p>
+      )}
       <p className="rd-near-k">이 대회가 든 모아 보기</p>
       <div className="rd-near-tags">
         {month && <A className="cx-chip" href={`/races/month/${month.key}/`}>{month.label} 대회</A>}

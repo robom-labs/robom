@@ -260,8 +260,8 @@ try {
     const create = page.locator("dialog[open]", { hasText: "정모 열기" });
     await create.waitFor();
     const chips = await create.getByRole("radiogroup", { name: "거점" }).locator(".mt-fchip").allInnerTexts();
-    // 해운대구 장소 6곳(동백섬·수영강·해운대 해변 + 러닝 코스 §54 에서 더한 송정해수욕장·APEC나루공원·블루라인파크)이 모두 다른 구보다 먼저
-    const haeundae = ["동백섬", "수영강", "해운대 해변", "송정해수욕장", "APEC나루공원", "해운대 블루라인파크 산책로"];
+    // 해운대구 장소 7곳(동백섬·수영강·해운대 해변 + 러닝 코스 §54 에서 더한 송정해수욕장·APEC나루공원·블루라인파크 + 대개편 D2 의 대천공원)이 모두 다른 구보다 먼저
+    const haeundae = ["동백섬", "수영강", "해운대 해변", "송정해수욕장", "APEC나루공원", "해운대 블루라인파크 산책로", "대천공원"];
     assert.deepEqual(chips.slice(0, haeundae.length).sort(), [...haeundae].sort(), `해운대구 장소 먼저: ${chips}`);
     assert.ok(!chips.includes("망원한강공원"), "마포 장소 없음");
     await page.keyboard.press("Escape");

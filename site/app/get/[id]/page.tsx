@@ -1,13 +1,18 @@
-// 로봄(러닝봄) 앱의 출시 상태에 따라 스토어 설치 또는 출시 준비 안내를 제공한다.
-/* eslint-disable @next/next/no-img-element -- 빌드 타임 QR SVG는 고정 크기이며 이미지 런타임을 싣지 않는다. */
+// 로봄 설치 안내 주소(/get/runningbom/ — QR·바깥에 적힌 바뀌지 않는 주소라 살린다).
+// 결정 2(12/10): 새 앱이 나올 때까지 "앱 받기"는 내리고 웹만으로 끝까지 → 이 쪽은 "홈 화면에 두기" 안내.
+// 브라우저가 설치 창을 줄 수 있으면 진짜 [홈 화면에 두기] 버튼(InstallNow), 아니면 기기별 방법 글. 예전 러닝봄 앱 사용자는 그대로 써도 된다고만 알린다(옛 앱은 계정이 없어 "같은 계정" 말은 하지 않는다).
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { A } from "@/components/ui";
+import { IconArrowRight } from "@/components/icons";
+import { HomeSteps, InstallNow } from "@/components/landing/AddToHome";
+import "@/components/landing/landing.css";
+import { AppShell } from "@/components/shell";
+import { Button, Card } from "@/components/ui/ds";
 import { jsonLdSafe } from "@/lib/seo";
 import { OG_IMAGE } from "@/lib/site";
-import { AppGlyph, PageShell, Wordmark } from "../../components";
 import { familyApps, getFamilyApp } from "../../app-data";
 import { installLandingStructuredData } from "../../structured-data";
+import "./get.css";
 
 export const dynamicParams = false;
 
@@ -15,13 +20,12 @@ export function generateStaticParams() {
   return familyApps.map((app) => ({ id: app.id }));
 }
 
-// 사이트에는 로봄(러닝봄) 앱 설치 안내만 있다. 예전 패밀리 앱의 /get/<id>/ 는 12/8 피리님 결정으로 지웠다(없는 주소 = 404).
+// 사이트에는 로봄(러닝봄) 설치 안내만 있다. 예전 패밀리 앱의 /get/<id>/ 는 12/8 피리님 결정으로 지웠다(없는 주소 = 404).
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const app = getFamilyApp((await params).id);
   if (!app) return {};
-  // 로봄(러닝봄) 앱 받기: "러닝 어플"·"러닝봄"으로 찾는 사람이 찾는 말을 앞에(SEO_PLAN 5-8).
-  const title = "로봄(러닝봄) 앱 받기 · 마라톤 대회·러닝 코스 | 로봄";
-  const description = "Google Play 로봄(예전 이름 러닝봄) 앱 받기. 전국 마라톤 대회 일정과 접수 알림, 동네 러닝 코스를 갤럭시·안드로이드 휴대폰에서. 바뀌지 않는 공식 QR 주소예요.";
+  const title = "로봄을 홈 화면에 두기 · 앱처럼 바로 열기 | 로봄";
+  const description = "따로 받을 것 없이 robom.kr 을 휴대폰 홈 화면에 두면 앱처럼 바로 열려요. 아이폰 사파리·안드로이드·PC 방법. 오늘 러닝 점수·마라톤 대회·러닝 코스·훈련.";
   return {
     title: { absolute: title }, description,
     alternates: { canonical: `${app.installPath}/` },
@@ -32,34 +36,20 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 export default async function InstallLanding({ params }: { params: Promise<{ id: string }> }) {
   const app = getFamilyApp((await params).id);
   if (!app) notFound();
-  const isGooglePlayLive = app.status === "live" && Boolean(app.googlePlayUrl);
-
   return (
-    <PageShell current="apps">
-      <section className={`install-page ${app.tone}`}>
-        <div className="install-appbar"><AppGlyph app={app} large /><div><Wordmark app={app} /><p>{app.description}</p></div></div>
-        <div className={`install-layout ${isGooglePlayLive ? "is-live" : "is-preparing"}`}>
-          <div className="install-copy">
-            <p className="prelaunch-status"><span className="status-pill">{app.statusLabel}</span><span className="launch-window">{app.launchWindow}</span></p>
-            <h1><em>{app.name}</em></h1>
-            <p>{isGooglePlayLive ? "Google Play에 정식 출시되었습니다. Android 휴대전화와 태블릿에서 지금 설치할 수 있습니다." : "2026년 8월 출시 예정입니다. 출시 뒤에도 이 주소와 QR에서 공식 설치 안내를 만날 수 있습니다."}</p>
-            {isGooglePlayLive ? (
-              <div className="install-actions">
-                <a className="store-action" href={app.googlePlayUrl}>Google Play에서 설치</a>
-                <p className="store-status">공식 Google Play 설치 페이지로 이동합니다.</p>
-              </div>
-            ) : (
-              <A className="button primary" href="/">로봄 홈으로 <span aria-hidden="true">→</span></A>
-            )}
-          </div>
-          <aside className="qr-card" aria-label={`${app.name} 설치 QR`}>
-            <img src={`/install/qr/${app.id}.svg`} alt={`${app.name} 공식 설치 주소 ${app.stableInstallUrl} QR 코드`} width={320} height={320} />
-            <strong>{isGooglePlayLive ? "휴대폰 카메라로 스캔해 설치" : "출시 뒤에도 같은 QR을 사용합니다"}</strong>
-            <p className="install-address">robom.kr/get/{app.id}</p>
-          </aside>
-        </div>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdSafe(installLandingStructuredData(app)) }} />
+    <AppShell>
+      <section className="gt" aria-labelledby="gt-title">
+        <h1 id="gt-title">로봄을 홈 화면에 두기</h1>
+        <p className="gt-lead">따로 받을 것 없이 이 사이트 그대로예요. 한 번 두면 아이콘을 눌러 앱처럼 바로 열려요.</p>
+        <InstallNow />
+        <Card as="section" className="gt-steps" aria-labelledby="gt-steps-title">
+          <h2 id="gt-steps-title">기기마다 이렇게 해요</h2>
+          <HomeSteps />
+        </Card>
+        <p className="gt-note">예전 러닝봄 앱(안드로이드)을 쓰던 분은 그대로 써도 돼요.</p>
+        <Button variant="secondary" size="lg" href="/" iconEnd={<IconArrowRight size={18} />}>로봄 첫 화면으로</Button>
       </section>
-    </PageShell>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdSafe(installLandingStructuredData(app)) }} />
+    </AppShell>
   );
 }

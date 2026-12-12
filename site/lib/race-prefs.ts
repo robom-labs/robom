@@ -1,10 +1,11 @@
 "use client";
 // 대회 접수 알림(미리 보기, 3개까지)과 "내 대회"를 이 브라우저에 기억한다(localStorage). 저장이 막혀 있으면 이번 화면에서만 기억한다.
 // 진짜 알림은 새 로봄 앱에서 온다. 웹은 고른 것을 기억해 두는 일만 한다.
-// 아직 아무것도 고른 적 없는 손님(미리 보기)은 예시 러너 피리의 내 대회·알림 2개(data/preview-runner)로 시작한다 — 오늘·대회·설정이 같은 값.
-// 로그인한 회원에게는 피리 값을 쓰지 않는다.
+// 아직 아무것도 고른 적 없는 손님(미리 보기)은 예시 러너 피리의 내 대회·알림 2개로 시작한다 — 오늘·대회·설정이 같은 값.
+// 예시 러너는 내 자료 한 창구 useRunner()(대개편 0-B)에서만 받는다: 회원·로그인 확인 중에는 피리 값을 쓰지 않는다(12/9 급한 것 4).
+// 화면은 useRacePrefsExample() 로 "지금 보이는 내 대회·알림이 예시인지"를 알고 '예시' 표시를 붙인다(12/9 대회 4번).
 import { useSyncExternalStore } from "react";
-import { previewRunner } from "@/data/preview-runner";
+import { exampleOf, useRunner } from "@/lib/runner";
 import { useSession } from "@/lib/auth/session";
 
 const ALERTS_KEY = "robom:race-alerts:v1";
@@ -31,21 +32,29 @@ function subscribe(onChange: () => void) {
 
 const useKey = (key: string) => useSyncExternalStore(subscribe, () => read(key), () => null);
 
-/** 미리 보기 손님인지(로그인 안 함 · 로그인 준비 전 빌드). */
-function usePreviewGuest() {
-  const status = useSession().status;
-  return status === "signed-out" || status === "unconfigured";
+/** 미리 보기 손님의 예시 러너(피리). 회원·확인 중이면 null. 로그인한 사람은 회원 자료를 못 받아도(useRunner 가 손님으로 보더라도) 예시를 쓰지 않는다. */
+function usePreviewExample() {
+  const example = exampleOf(useRunner());
+  const signedIn = useSession().status === "signed-in";
+  return signedIn ? null : example;
 }
 
-const PREVIEW_ALERTS: string[] = [...previewRunner.raceAlerts];
 const NONE: string[] = [];
 
 /** 알림을 켠 대회 id 목록(켠 차례대로). 고른 적 없는 손님은 피리의 알림 2개. */
 export function useRaceAlerts(): string[] {
   const raw = useKey(ALERTS_KEY);
-  const guest = usePreviewGuest();
-  if (raw === null) return guest ? PREVIEW_ALERTS : NONE;
+  const example = usePreviewExample();
+  if (raw === null) return example ? (example.raceAlerts as string[]) : NONE;
   return raw ? raw.split(",").filter(Boolean) : NONE;
+}
+
+/** 지금 보이는 내 대회·알림이 예시 러너 값인지(손님이 아직 아무것도 고르지 않음). 화면은 이때 '예시' 표시를 붙인다. */
+export function useRacePrefsExample(): { mine: boolean; alerts: boolean } {
+  const example = usePreviewExample();
+  const alerts = useKey(ALERTS_KEY);
+  const mine = useKey(MINE_KEY);
+  return { mine: Boolean(example) && mine === null, alerts: Boolean(example) && alerts === null };
 }
 
 export function setRaceAlerts(ids: string[]) {
@@ -55,8 +64,8 @@ export function setRaceAlerts(ids: string[]) {
 /** 내 대회 id. 없으면 "". 고른 적 없는 손님은 피리의 내 대회(안중근 하프). */
 export function useMyRace(): string {
   const raw = useKey(MINE_KEY);
-  const guest = usePreviewGuest();
-  if (raw === null) return guest ? previewRunner.myRace.raceId : "";
+  const example = usePreviewExample();
+  if (raw === null) return example ? example.myRace.raceId : "";
   return raw;
 }
 
@@ -70,10 +79,10 @@ const MINE_DISTANCE_KEY = "robom:my-race-distance:v1";
 export function useMyRaceDistance(raceId: string): string | null {
   const mine = useMyRace();
   const raw = useKey(MINE_DISTANCE_KEY);
-  const guest = usePreviewGuest();
+  const example = usePreviewExample();
   if (mine !== raceId) return null;
   if (raw) { const [id, label] = raw.split("|"); if (id === raceId && label) return label; }
-  return guest && raceId === previewRunner.myRace.raceId ? previewRunner.myRace.distance : null;
+  return example && raceId === example.myRace.raceId ? example.myRace.distance : null;
 }
 
 export function setMyRaceDistance(raceId: string, label: string) {
