@@ -1,7 +1,7 @@
 // 러닝 코스 찾기 화면(/places/)의 카드 자료를 서버(빌드)에서 한 번 만든다(대개편 6+7 1단계: 사진·코스 선 자료는 보일 때만 받기).
 // 코스 선(places-courses 648KB)·사진 출처(place-photos 910KB)·안내(place-info 298KB)를 화면 스크립트에 싣지 않고,
 // 카드에 쓰는 짧은 값(길이·한 줄 설명·작은 사진·편의 점)만 쪽 HTML 에 넣는다. 이 파일은 서버 쪽(page.tsx)에서만 부른다.
-import { amenitiesOf } from "@/data/place-info";
+import { amenitiesOf } from "@/data/place-info-data";
 import { placePhotos } from "@/data/place-photos";
 import { projectCourse } from "@/data/place-slides";
 import { LENGTH_FILTERS, placeRunKm, placeSummary } from "@/data/place-summary";

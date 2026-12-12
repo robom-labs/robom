@@ -2,7 +2,7 @@
 // 각 화면 세션(§53 대회 · §54 러닝 코스 · §55 모임 · §47 날씨)이 화면에서 지운 줄은
 // robom-site-work/NIGHT_UPGRADE_2026-12-08.md 맨 아래 "자료 안내 모음"에 적고, 여기에 한 줄씩 옮긴다.
 // 사진·지도 저작권처럼 법으로 그 자리에 있어야 하는 표시는 화면에도 작게 남는다(여기는 모아 보기).
-import { PLACE_AREA_CREDIT, PLACE_FACILITY_CREDIT, PLACE_INFO_CREDIT, PLACE_INFO_AS_OF } from "./place-info";
+import { PLACE_AREA_CREDIT, PLACE_FACILITY_CREDIT, PLACE_INFO_CREDIT, PLACE_INFO_AS_OF } from "./place-info-data";
 import { PLACES_AS_OF } from "./places";
 import { RACES_AS_OF } from "./races";
 

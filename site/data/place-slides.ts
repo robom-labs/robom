@@ -5,9 +5,8 @@
 //   ③ 어디쯤 — 시·도 경계 지도(통계청 SGIS) 위 그 장소 자리
 // 실내 트랙은 코스 선이 없어 ①을 건너뛴다. AI로 만든 사진·지어낸 그림은 넣지 않는다.
 import koreaMap from "./korea-map.json";
-import { placeInfo } from "./place-info";
 import type { Place } from "./places";
-import { placePhotos, type PlacePhoto } from "./place-photos";
+import type { PlacePhoto } from "./photo-credit";
 import { courseText, type CourseOrigin } from "./course-credits";
 
 /** 그림에 쓰는 코스 선(서버는 places-courses, 찾기 화면은 받은 시·도 선 — 이 파일은 선 자료 묶음을 부르지 않는다). */
@@ -30,8 +29,9 @@ export const SLIDE_LABEL: Record<Exclude<PlaceSlide["kind"], "photo">, string> =
 };
 
 /** 큰 그림 줄: 진짜 사진(최대 4장) → 모자라면 코스 그림 → 장소 한눈에 → 어디쯤, 3장이 될 때까지. */
-export function placeSlides(place: Pick<Place, "id">, course: SlideCourse | null): PlaceSlide[] {
-  const slides: PlaceSlide[] = placePhotos(place.id).slice(0, SLIDES_MAX).map((photo) => ({ kind: "photo", photo }));
+// photos = 그 곳 사진(서버는 data/place-photos.ts, 찾기 화면은 받은 시·도 조각) — 이 파일은 사진·안내 자료를 부르지 않는다.
+export function placeSlides(photos: readonly PlacePhoto[], course: SlideCourse | null): PlaceSlide[] {
+  const slides: PlaceSlide[] = photos.slice(0, SLIDES_MAX).map((photo) => ({ kind: "photo", photo }));
   if (slides.length >= SLIDES_MIN) return slides;
   if (course) slides.push({ kind: "course", course });
   for (const kind of ["info", "where"] as const) if (slides.length < SLIDES_MIN) slides.push({ kind });
@@ -64,8 +64,8 @@ export function projectCourse(course: Pick<SlideCourse, "path" | "loop">, w: num
 }
 
 /** 장소 한눈에 카드의 줄(짧은 사실만 — 긴 안내는 아래 안내 칸에). */
-export function placeGlance(place: Pick<Place, "id" | "kind" | "sido" | "city" | "course">, course: Pick<SlideCourse, "km" | "loop"> | null) {
-  const area = placeInfo(place.id).area;
+// area = 그 곳 안내의 행정동(place-info 의 area, 없으면 undefined).
+export function placeGlance(place: Pick<Place, "sido" | "city" | "course">, course: Pick<SlideCourse, "km" | "loop"> | null, area: string | undefined) {
   const rows: { label: string; value: string }[] = [
     { label: "지역", value: area && area.length <= 16 ? area : `${place.sido} ${place.city}` },
     { label: "코스", value: course ? courseText(course) : "실내 트랙" },

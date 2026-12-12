@@ -123,7 +123,7 @@ test("장소 안내 칸: 일대·가까운 곳 손질", async () => {
 });
 
 test("장소: 안내 7줄이 모든 장소에 같은 차례로 나온다(없으면 '공식 안내 없음')", async () => {
-  const { placeFacts, PLACE_FACT_EMPTY } = await import("../data/place-info.ts");
+  const { placeFacts, PLACE_FACT_EMPTY } = await import("../data/place-info-data.ts");
   const keys = ["address", "hours", "closed", "fee", "parking", "toilet", "tel"];
   for (const place of places) {
     const facts = placeFacts(place);

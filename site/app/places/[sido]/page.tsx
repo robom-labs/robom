@@ -9,7 +9,7 @@ import { IconMap } from "@/components/icons";
 import { KOREA_MAP_CREDIT } from "@/components/KoreaMap";
 import { AppShell } from "@/components/shell";
 import { A, Button, Card, PageHeader } from "@/components/ui";
-import { amenitiesOf } from "@/data/place-info";
+import { amenitiesOf } from "@/data/place-info-data";
 import { PLACES, placesOf, placesOn, type Place } from "@/data/places";
 import { placeSummary } from "@/data/place-summary";
 import { SIDO, SIDO_ALIASES, sidoBySlug, type Sido } from "@/data/regions";

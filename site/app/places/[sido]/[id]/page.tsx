@@ -9,7 +9,8 @@ import { KOREA_MAP_CREDIT } from "@/components/KoreaMap";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { AppShell } from "@/components/shell";
 import { A, Card, PageHeader, SectionTitle } from "@/components/ui";
-import { amenitiesOf } from "@/data/place-info";
+import { amenitiesOf, placeInfo, PLACE_INFO_CREDITS } from "@/data/place-info-data";
+import { placePhotos } from "@/data/place-photos";
 import { PLACES, placeArea, placesOf, type Place } from "@/data/places";
 import { placeCourse, placeCourseCard } from "@/data/places-courses";
 import { RACES_TODAY } from "@/data/races";
@@ -95,11 +96,11 @@ export default async function PlaceDetailPage({ params }: Params) {
           <p className="pl-note pl-r-credit">{KOREA_MAP_CREDIT}</p>
           <p className="cx-place-say">{placeSummary(place)}</p>
           <CourseBox card={placeCourseCard(place)} />
-          <PlaceGallery place={place} slides={gallerySlides(place, course)} eager />
+          <PlaceGallery place={place} slides={gallerySlides(place, course, placePhotos(place.id), placeInfo(place.id).area)} eager />
         </div>
         <div className="cx-place-side">
           <PlaceScore place={place} />
-          <PlaceInfoList place={place} />
+          <PlaceInfoList place={place} info={placeInfo(place.id)} credits={PLACE_INFO_CREDITS} />
         </div>
       </div>
 

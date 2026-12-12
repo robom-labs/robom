@@ -1,6 +1,6 @@
 // 러닝 코스 카드의 같은 틀(§54): 모든 장소에 "코스 길이" 한 줄과 "한 줄 설명"이 빈칸 없이 있다.
 // 글은 지어내지 않고 자료에서 만든다 — 종류(places.json) · 코스 선 길이와 모양(places-courses.json) · 화장실·조명·요금(place-info.json·amenities).
-import { placeInfo } from "./place-info";
+import { placeInfo } from "./place-info-data";
 import { placeCourse } from "./places-courses";
 
 export { sourceLinkText } from "./course-credits";
