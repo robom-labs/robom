@@ -1,7 +1,10 @@
 // 글자 맞춤 검사(fitcheck, MASTER_PLAN §3-2 · §9-2). 정적 결과(dist/static)의 모든 쪽을 여러 폭에서 열어
 // 글자 잘림(clip) · 짧은 말 두 줄 꺾임(wrap) · 글자가 상자 밖(spill) · 글자끼리 겹침(overlap) · 깨진 그림(img) ·
 // 12px 미만(small) · 다른 요소가 글자를 덮음(cover) · 쓸데없는 세 줄(lines) · 마지막 줄 한 낱말(orphan)을 찾는다.
-// 폭 순서: PC 1024 · 1280 · 1440 · 1920 먼저, 그다음 768 · 360. 하나라도 있으면 실패한다(아래 허용 목록만 뺀다).
+// ⑱-15 배치 검사도 함께: 칸 안 글자 가운데(center) · 글자와 버튼·하단바 겹침(bump) — scripts/lib/fitcheck.js 의 layout.
+// 폭: scripts/lib/fitcheck-widths.mjs(⑱-15 — 폰 320·360·390·430 / 태블릿 세로 768·800·820 / 가로 1024·1180·1280 / PC 1440·1920).
+// 합격: 쪽·폭·종류마다 기준선(scripts/fitcheck-baseline.json, 쪽 묶음 한 쪽당 상한) 이하. 기준선에 없는 칸은 0(아래 허용 목록만 뺀다).
+//       기준선은 줄기만 — 낮추기: CI 보고서를 받아 node scripts/fitcheck-baseline.mjs --from <폴더> --update.
 // 먼저 `npm run build && node scripts/prerender-static.mjs` 가 돌아 있어야 한다(`npm run test:e2e` 가 프리렌더를 함께 돌린다).
 //
 // 쪽 목록은 dist/static 에서 하이드레이션 스크립트가 든 index.html(= 프리렌더된 쪽)과 404.html 을 찾아 만든다.
@@ -14,12 +17,15 @@
 //   FITCHECK_PORT=4211, FITCHECK_STATIC_DIR(다른 정적 결과 폴더), BASE_URL, PW_EXECUTABLE_PATH, BROWSER=webkit
 //   FITCHECK_MODE=sample      쪽 종류별 대표만(아래 "쪽 고르기")   FITCHECK_ADD=<쉼표 목록>·FITCHECK_ADD_FILE=<파일>  꼭 볼 쪽 더하기(sample 일 때)
 //   FITCHECK_SHARD=1/6         고른 쪽을 6조각 중 1번째만(CI 동시 실행)
+//   FITCHECK_PATHS=/today/,/plan/  빌드 없이 이 주소만(BASE_URL 과 함께 — npm run dev 로 띄운 내 화면 검사)
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium, webkit } from "playwright";
 import { startStaticServer } from "./serve-static.mjs";
 import { pinPreviewDay } from "./e2e-preview-day.mjs";
+import { FIT_WIDTHS } from "./lib/fitcheck-widths.mjs";
+import { compare, readBaseline, routeGrouper } from "./lib/fitcheck-baseline.mjs";
 
 const siteRoot = fileURLToPath(new URL("..", import.meta.url));
 const staticDir = resolve(process.env.FITCHECK_STATIC_DIR ?? resolve(siteRoot, "dist", "static"));
@@ -27,7 +33,8 @@ const port = Number(process.env.FITCHECK_PORT ?? 4211);
 const baseUrl = (process.env.BASE_URL || `http://127.0.0.1:${port}`).replace(/\/$/, "");
 const reportPath = resolve(process.env.FITCHECK_REPORT ?? resolve(siteRoot, "screenshots", "fitcheck", "report.json"));
 const concurrency = Math.max(1, Number(process.env.FITCHECK_CONCURRENCY ?? 3));
-const ALL_WIDTHS = [[1024, 768], [1280, 800], [1440, 900], [1920, 1080], [768, 1024], [360, 800]];
+const ALL_WIDTHS = FIT_WIDTHS;
+const browserName = process.env.BROWSER === "webkit" ? "webkit" : "chromium";
 const pickWidths = process.env.FITCHECK_WIDTHS?.split(",").map(Number);
 const widths = pickWidths ? ALL_WIDTHS.filter(([width]) => pickWidths.includes(width)) : ALL_WIDTHS;
 const fold = process.env.FITCHECK_FOLD === "1";
@@ -53,6 +60,7 @@ const fitcheckSource = await readFile(new URL("./lib/fitcheck.js", import.meta.u
 
 // ── 쪽 목록: 프리렌더된 index.html(하이드레이션 스크립트 있음) + 404 ──
 async function builtRoutes() {
+  if (process.env.FITCHECK_PATHS) return process.env.FITCHECK_PATHS.split(",").map((route) => route.trim()).filter(Boolean);
   const found = [];
   async function walk(dir) {
     for (const entry of await readdir(dir, { withFileTypes: true })) {
@@ -151,13 +159,13 @@ async function settle(page, route, width, height) {
   return response;
 }
 
-const server = process.env.BASE_URL ? null : await startStaticServer({ port, root: staticDir });
-const browserType = process.env.BROWSER === "webkit" ? webkit : chromium;
+const server = process.env.BASE_URL || process.env.FITCHECK_PATHS ? null : await startStaticServer({ port, root: staticDir });
+const browserType = browserName === "webkit" ? webkit : chromium;
 const browser = await browserType.launch(process.env.PW_EXECUTABLE_PATH ? { executablePath: process.env.PW_EXECUTABLE_PATH } : {});
 pinPreviewDay(browser);
 const every = await builtRoutes();
 const routes = await pickRoutes(every);
-const report = { widths: widths.map(([w]) => w), routes: routes.length, mode, shard: shard ? `${shard[0]}/${shard[1]}` : null, results: [] };
+const report = { browser: browserName, widths: widths.map(([w]) => w), routes: routes.length, mode: process.env.FITCHECK_PATHS ? "paths" : mode, shard: shard ? `${shard[0]}/${shard[1]}` : null, results: [] };
 let failures = 0;
 const started = Date.now();
 console.log(`fitcheck: ${routes.length}개 쪽 × ${widths.length}개 폭 (${widths.map(([w]) => w).join("·")})${pickNote}`);
@@ -177,7 +185,7 @@ try {
           let issues;
           try {
             await settle(page, route, width, height);
-            issues = await page.evaluate(() => window.__fitcheck());
+            issues = await page.evaluate(() => window.__fitcheck(undefined, { layout: true }));
           } catch (error) {
             issues = [{ kind: "error", at: route, text: String(error.message).split("\n")[0].slice(0, 120) }];
           }
@@ -229,15 +237,31 @@ for (const [key, row] of [...grouped].sort((a, b) => a[0].localeCompare(b[0]))) 
   const label = row.pages > 1 ? `${key} (${row.failingPages.size}/${row.pages}쪽)` : key;
   console.log(`${label.padEnd(30)}${widthList.map((w) => String(row.perWidth[w]).padStart(6)).join("")}   ${Object.entries(row.kinds).map(([k, v]) => `${k} ${v}`).join(", ")}`);
 }
-if (failures) {
-  console.log("\n대표 문제(쪽·폭마다 앞 3개):");
+if (failures && routes.length <= 30) { // 쪽이 적을 때(내 화면 검사)만 다 보여 준다 — 많으면 아래 "기준선을 넘은 곳"만
+  console.log("\n대표 문제(쪽·폭마다 앞 3개, 기준선 안 포함):");
   for (const result of report.results.filter((r) => r.total).sort((a, b) => a.route.localeCompare(b.route) || a.width - b.width)) {
     if (/^\/races\/[^/]+\/$/.test(result.route) && result.route !== [...byRoute.keys()].find((r) => /^\/races\/[^/]+\/$/.test(r) && byRoute.get(r)[result.width]?.total)) continue;
-    for (const issue of result.issues.slice(0, 3)) console.log(`  ${result.route} @${result.width} ${issue.kind.padEnd(7)} ${issue.text ?? ""}  @ ${issue.at}${issue.with ? " / " + issue.with : ""}${issue.need ? ` w=${issue.w} need=${issue.need}` : ""}`);
+    for (const issue of result.issues.slice(0, 3)) console.log(`  ${result.route} @${result.width} ${issue.kind.padEnd(7)} ${issue.text ?? ""}  @ ${issue.at}${issue.with ? " / " + issue.with : ""}${issue.need ? ` w=${issue.w} need=${issue.need}` : ""}${issue.dx !== undefined ? ` dx=${issue.dx} dy=${issue.dy}` : ""}${issue.sub ? ` (${issue.sub})` : ""}`);
   }
 }
-console.log(`\nfitcheck: 문제 ${failures}개 · 보고서 ${relative(process.cwd(), reportPath)} · ${Math.round((Date.now() - started) / 1000)}초`);
-if (failures) {
-  console.error("fitcheck 실패: 글자 잘림·꺾임·넘침·겹침·깨진 그림을 고쳐야 한다(MASTER_PLAN §3-2).");
+// ── 기준선과 견줌(쪽마다): 넘은 곳만 실패 ──
+const baseline = readBaseline();
+const groupOfRoute = routeGrouper();
+const { worse, better } = compare(report.results, baseline?.browsers?.[browserName], groupOfRoute);
+const over = worse.reduce((sum, w) => sum + w.count - w.limit, 0);
+console.log(`\nfitcheck: 문제 ${failures}개 · 기준선 넘음 ${over}개(${worse.length}곳) · 보고서 ${relative(process.cwd(), reportPath)} · ${Math.round((Date.now() - started) / 1000)}초`);
+if (better.length && mode === "all" && !shard && !process.env.FITCHECK_PATHS) {
+  console.log(`\n줄었어요(${better.length}곳) — 기준선을 낮춰 주세요: node scripts/fitcheck-baseline.mjs --from <보고서 폴더> --update`);
+  for (const b of better.slice(0, 30)) console.log(`  ${b.group} @${b.width} ${b.kind} ${b.limit} → ${b.count}`);
+}
+if (worse.length) {
+  console.log(`\n기준선을 넘은 곳(${worse.length}곳, 쪽 묶음 한 쪽당 상한 — 없는 칸은 0):`);
+  for (const w of worse.slice(0, 60)) {
+    const result = report.results.find((r) => r.route === w.route && r.width === w.width);
+    const sample = result.issues.filter((issue) => issue.kind === w.kind).slice(0, 3);
+    console.log(`  ${w.route} @${w.width} ${w.kind} ${w.count} (상한 ${w.limit} · ${w.group})`);
+    for (const issue of sample) console.log(`      ${issue.text ?? ""}  @ ${issue.at}${issue.with ? " / " + issue.with : ""}${issue.dx !== undefined ? ` dx=${issue.dx} dy=${issue.dy}` : ""}${issue.sub ? ` (${issue.sub})` : ""}`);
+  }
+  console.error("fitcheck 실패: 글자 잘림·꺾임·넘침·겹침·깨진 그림·칸 안 가운데·버튼/하단바 겹침이 기준선보다 늘었다(MASTER_PLAN §3-2 · ⑱-15).");
   process.exit(1);
 }
