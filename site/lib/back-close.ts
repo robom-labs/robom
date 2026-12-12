@@ -91,7 +91,9 @@ export function createBackStack(host: BackHost, schedule: (run: () => void) => v
   let leaving = false;
   const markLeaving = () => { leaving = true; setTimeout(() => { leaving = false; }, 1500); };
   const onNavigate = (event: Event) => {
-    const nav = event as Event & { navigationType?: string; destination?: { url?: string } };
+    const nav = event as Event & { navigationType?: string; destination?: { url?: string }; downloadRequest?: string | null };
+    // 내려받기(a[download] · 그림 저장)도 navigate(push, blob 주소)로 오지만 쪽을 떠나지 않아요 → 떠남으로 보지 않음(12-12 #189).
+    if (nav.downloadRequest != null) return;
     if ((nav.navigationType === "push" || nav.navigationType === "replace") && nav.destination?.url && nav.destination.url !== host.location.href) markLeaving();
   };
   const onShow = () => { leaving = false; };

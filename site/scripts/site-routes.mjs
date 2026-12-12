@@ -39,7 +39,7 @@ export const runningToolRoutes = [...toolsSource.matchAll(/href: "(\/tools\/[a-z
 export const collectionRoutes = [...toolRoutes, ...runningToolRoutes, ...raceDistanceRoutes, ...raceMonthRoutes, ...raceRegionRoutes];
 export const movedPlaceRoutes = movedSidoSlugs.map((slug) => `/places/${slug}/`);
 /** 회원 화면 미리 보기(예시 자료). 검색에는 올리지 않는다. */
-export const previewRoutes = ["/today/", "/log/", "/plan/", "/plan/new/", "/train/", "/meet/", "/meet/chat/", "/me/", "/settings/"];
+export const previewRoutes = ["/today/", "/log/", "/log/new/", "/plan/", "/plan/new/", "/train/", "/meet/", "/meet/chat/", "/me/", "/settings/"];
 /** 톡방 방 창(§55, 공통 틀 없이 꽉 찬 대화 · 방은 ?room=). 검색·사이트맵에서 뺀다. */
 export const chatRoomRoutes = ["/meet/chat/room/"];
 /** 기록 상세 미리 보기(예시 러너의 최근 기록). data/log.ts 의 detail 값을 그대로 읽는다. 검색에는 올리지 않는다. */
