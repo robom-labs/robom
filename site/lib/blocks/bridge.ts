@@ -3,13 +3,15 @@
 // 몸 자료(몸무게 · 키 · 나이 · 심박)는 싣지 않아요.
 import { STEP_KINDS, type Step, type StepKind } from "../plan-engine/steps";
 import { BLOCK_KINDS, RUN_KINDS, WALK_KINDS, type BlockKind, type BlockLine } from "./types";
+import { repSec } from "../../data/moves/tempo";
 
 /** 앱 검사와 같은 한도(robom-app run/workout.ts okPart · parseSiteRun). */
-export const DAY_LIMITS = { steps: 60, min: 600, m: 100_000, reps: 40, title: 40, lines: 2, blocks: 20, moves: 40, sets: 20, moveSec: 3600, restSec: 600, chars: 100_000 } as const;
+export const DAY_LIMITS = { steps: 60, min: 600, m: 100_000, reps: 40, title: 40, lines: 2, blocks: 20, moves: 40, sets: 20, moveSec: 3600, restSec: 600, repSec: 10, chars: 100_000 } as const;
 
 type Part = { kind: StepKind; min?: number; m?: number; effort: 1 | 2 | 3 };
 export type DayStep = Part & { reps?: number; rest?: Part; build?: boolean };
-export type DayMove = { moveId: string; name: string; reps?: number; sec?: number; sets: number; restSec: number; sides?: boolean };
+/** repSec = 횟수 동작의 1회 시간(초, 한쪽 기준 · data/moves/tempo). 앱 타이머는 reps × repSec 를 써요(없으면 3초). */
+export type DayMove = { moveId: string; name: string; reps?: number; repSec?: number; sec?: number; sets: number; restSec: number; sides?: boolean };
 export type DayBlock = {
   id: string;
   kind: BlockKind;
@@ -47,6 +49,7 @@ function okMove(value: unknown): value is DayMove {
   if ((move.reps === undefined) === (move.sec === undefined)) return false;
   if (move.reps !== undefined && !isInt(move.reps, 1, DAY_LIMITS.reps)) return false;
   if (move.sec !== undefined && !isInt(move.sec, 1, DAY_LIMITS.moveSec)) return false;
+  if (move.repSec !== undefined && (move.reps === undefined || typeof move.repSec !== "number" || !(move.repSec > 0 && move.repSec <= DAY_LIMITS.repSec))) return false;
   return move.sides === undefined || typeof move.sides === "boolean";
 }
 function okBlock(value: unknown): value is DayBlock {
@@ -71,7 +74,7 @@ export type ToDayResult = { ok: true; msg: DayMessage; json: string } | { ok: fa
  * 그날 블록 줄 → 앱 메시지. 흐린 제안 블록은 빼요. 제목은 40자로 자르고,
  * 앱 한도를 넘는 블록(구간 60개 · 분 600 · m 100000 · 반복 40)은 몰래 고치지 않고 실패로 돌려줘요.
  */
-export function toDayMessage(date: string, lines: readonly BlockLine[], moveName: (moveId: string) => { name: string; sides?: boolean } | undefined = () => undefined): ToDayResult {
+export function toDayMessage(date: string, lines: readonly BlockLine[], moveName: (moveId: string) => { name: string; sides?: boolean; repSec?: number } | undefined = () => undefined): ToDayResult {
   const day = lines.filter((line) => line.date === date).map((line) => ({ ...line, blocks: line.blocks.filter((block) => !block.suggested) })).filter((line) => line.blocks.length > 0);
   if (day.length === 0) return { ok: false, reason: "no-blocks" };
   if (day.length > DAY_LIMITS.lines || day.some((line) => line.blocks.length > DAY_LIMITS.blocks)) return { ok: false, reason: "too-many" };
@@ -85,7 +88,7 @@ export function toDayMessage(date: string, lines: readonly BlockLine[], moveName
       if (block.moves?.length) {
         out.moves = block.moves.map((ref) => {
           const info = moveName(ref.moveId);
-          return { moveId: ref.moveId, name: cut(info?.name ?? ref.moveId), sets: ref.sets, restSec: ref.restSec, ...(ref.reps !== undefined ? { reps: ref.reps } : { sec: ref.sec }), ...(info?.sides ? { sides: true } : {}) };
+          return { moveId: ref.moveId, name: cut(info?.name ?? ref.moveId), sets: ref.sets, restSec: ref.restSec, ...(ref.reps !== undefined ? { reps: ref.reps, repSec: repSec(info?.repSec) } : { sec: ref.sec }), ...(info?.sides ? { sides: true } : {}) };
         });
       }
       if (!okBlock(out)) return { ok: false, reason: "bad-block", blockId: block.id };
