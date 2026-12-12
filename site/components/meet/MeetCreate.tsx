@@ -66,13 +66,16 @@ export function MeetCreate({ open, onClose, onCreate, temp, live }: { open: bool
     void hintSupported(live.db).then((ok) => { if (alive) setHintOn(ok); });
     return () => { alive = false; };
   }, [open, live]);
-  // 열 때마다 새로: 첫 핀은 그때의 기준점(회원 자료가 늦게 와도 내 동네에서 시작).
-  useEffect(() => {
-    if (!open) { setStep(1); setError(""); return; }
-    setDraft({ pin: { lat: homeCenter.lat, lng: homeCenter.lng }, name: "", hint: "", regionKey: null, dong: null, place: null });
-    setOpenSeq((n) => n + 1);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  // 열 때마다 새로: 첫 핀은 그때의 기준점(회원 자료가 늦게 와도 내 동네에서 시작). 열림이 바뀐 그 렌더에서 바로.
+  const [wasOpen, setWasOpen] = useState(open);
+  if (wasOpen !== open) {
+    setWasOpen(open);
+    if (!open) { setStep(1); setError(""); }
+    else {
+      setDraft({ pin: { lat: homeCenter.lat, lng: homeCenter.lng }, name: "", hint: "", regionKey: null, dong: null, place: null });
+      setOpenSeq((n) => n + 1);
+    }
+  }
 
   const [liveTiles] = useState(() => (live ? realTiles() : null));
   // 미리 보기 날짜 타일은 미리 보기 시계의 오늘부터 14일(meetPreview).

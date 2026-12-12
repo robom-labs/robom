@@ -5,17 +5,19 @@
 // - 손님(로그인 창구가 붙은 빌드 · 로그인 안 함): 정모 내용 없이 시·군·구마다 이번 주 개수만 + [가입하고 보기](62-15 ⑩ · meetup_counts_in).
 // - 미리 보기(로그인 창구 없는 빌드): 예시 정모로 같은 화면.
 // 좌표 · 지도 범위는 서버로 보내지 않는다(서버엔 시·군·구 이름만).
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent, type ReactNode } from "react";
 import { buttonClass } from "@/components/ui";
 import { openLogin } from "@/components/auth/LoginSheet";
-import { useBasePoint, type BasePoint } from "@/lib/here";
+import { useBasePoint, useHere, type BasePoint } from "@/lib/here";
+import { setView as setRegionView } from "@/lib/region-store";
+import { inBounds, type Bounds } from "@/lib/meet-map";
 import { findRegion, distanceKm } from "@/data/regions";
 import { meetPlace, whenOf, type Meet } from "@/data/meet-preview";
 import type { Place } from "@/data/places";
 import { readMe, subscribeMe, mePaces } from "@/lib/me-values";
 import {
   DAY_OPTIONS, EMPTY_FILTER, FILTER_GROUPS, GROUP_LABEL, PACE_OPTIONS, RADIUS_OPTIONS, RUN_OPTIONS, TIME_OPTIONS,
-  applyFilter, awayText, chipLabel, dateBlock, filterCount, filterWords, groupOn, kstDate, paceMark, paceOptionOf, paceRange, readFilter, regionsNear, regionChunks,
+  FIND_STORAGE_KEY, applyFilter, awayText, chipLabel, dateBlock, dateLine, filterCount, filterWords, groupOn, kstDate, paceMark, paceOptionOf, paceRange, parseFilter, regionsInBounds, regionsNear, regionChunks,
   runKmTag, saveFilter, sortItems, timeRange, toggleIn, widerRadius,
   type FilterGroup, type FindItem, type MeetDate, type MeetFilter, type PaceOption, type Sort,
 } from "@/lib/meet-find";
@@ -35,6 +37,7 @@ const IcMapFold = ({ size = 16 }: { size?: number }) => <svg viewBox="0 0 24 24"
 const IcDown = ({ size = 14 }: { size?: number }) => <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>;
 const IcReset = ({ size = 15 }: { size?: number }) => <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4" /></svg>;
 const IcRuler = ({ size = 16 }: { size?: number }) => <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden="true"><path d="M3 15h18v4H3zM7 15v2M11 15v2M15 15v2M19 15v2" /></svg>;
+const IcLocate = ({ size = 22 }: { size?: number }) => <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5" /><circle cx="12" cy="12" r="2" /><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" /></svg>;
 const IcFunnel = ({ size = 14 }: { size?: number }) => <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>;
 
 /** 정모 → 찾기 한 줄. 미리 보기 정모는 장소 안 자세한 자리(spot)가 "눈에 띄는 것". */
@@ -68,16 +71,28 @@ export function foundToMeet(found: FoundMeetup, now = new Date()): FindMeet {
 
 /** 내 페이스(편한 페이스 가운데 · 초/km). 내 값에 기록이 없으면 null(칩 없음). */
 function useMyPace(): number | null {
-  const [sec, setSec] = useState<number | null>(null);
-  useEffect(() => {
-    const read = () => { const set = mePaces(readMe()); setSec(set ? Math.round((set.easy[0] + set.easy[1]) / 2) : null); };
-    read();
-    return subscribeMe(read);
-  }, []);
-  return sec;
+  return useSyncExternalStore(subscribeMe, () => { const set = mePaces(readMe()); return set ? Math.round((set.easy[0] + set.easy[1]) / 2) : null; }, () => null);
+}
+const noSubscribe = () => () => {};
+const subscribeMinute = (onChange: () => void) => { const timer = setInterval(onChange, 60_000); return () => clearInterval(timer); };
+/** 지난 거르기(이 기기 · 글 한 줄). 서버 렌더 · 첫 렌더는 null. */
+function useStoredFilter(): string | null {
+  return useSyncExternalStore(noSubscribe, () => { try { return localStorage.getItem(FIND_STORAGE_KEY); } catch { return null; } }, () => null);
+}
+/** 오늘 KST 분(1분마다). 서버 렌더 · 첫 렌더는 null(이미 시작한 정모를 빼지 않음). */
+function useKstMinutes(): number | null {
+  return useSyncExternalStore(subscribeMinute, () => kstMinutes(), () => null);
 }
 
 type Mode = "preview" | "member" | "guest";
+type Stage = "peek" | "half" | "full";
+const STAGES: readonly Stage[] = ["peek", "half", "full"];
+/** "이 지역에서 다시 찾기"로 고른 지도 칸(이 기기 안) + 그 칸이 걸치는 시·군·구 이름(서버로 가는 건 이것뿐). */
+type Area = { bounds: Bounds; codes: string[]; seq: number };
+
+/** 오늘 KST 분(이미 시작한 오늘 정모를 핀 · 목록에서 뺄 때). */
+const kstMinutes = (now = new Date()) => ((now.getUTCHours() + 9) % 24) * 60 + now.getUTCMinutes();
+const minutesOf = (hhmm: string) => { const [h, m] = hhmm.split(":").map(Number); return (h || 0) * 60 + (m || 0); };
 
 export function MeetFind({
   mode, meets, going, isJoined, db, homeKey, mine, onOpen, onCreate, canCreate,
@@ -97,59 +112,96 @@ export function MeetFind({
   canCreate: boolean;
 }) {
   const basePoint = useBasePoint();
+  const here = useHere();
   const home = homeKey ? findRegion(homeKey) ?? null : null;
   const base: (BasePoint | (BasePoint & { level: "region" })) | null = basePoint ?? (home ? { lat: home.lat, lng: home.lng, level: "region", key: home.key } : null);
   const myPaceSec = useMyPace();
   const myPace: PaceOption | null = myPaceSec ? paceOptionOf(myPaceSec) : null;
 
-  const [filter, setFilterState] = useState<MeetFilter>(EMPTY_FILTER);
-  useEffect(() => { setFilterState(readFilter()); }, []);
-  const setFilter = useCallback((next: MeetFilter) => { setFilterState(next); saveFilter(next); }, []);
+  const storedFilter = useStoredFilter();
+  const [chosenFilter, setFilterState] = useState<MeetFilter | null>(null);
+  const filter = useMemo(() => chosenFilter ?? parseFilter(storedFilter), [chosenFilter, storedFilter]);
   const [sort, setSort] = useState<Sort>("near");
   const [view, setView] = useState<"list" | "map">("list");
   const [sheet, setSheet] = useState<FilterGroup | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   /** 반경 "전국"에서 0개 → [반경 넓히기] = 모든 시·군·구(회원). */
   const [wide, setWide] = useState(false);
+  // ⑳ 20-M1: 지도 2판
+  const [area, setArea] = useState<Area | null>(null);
+  /** 사람이 지도를 옮긴 뒤의 칸(→ [이 지역에서 다시 찾기]). */
+  const [moved, setMoved] = useState<Bounds | null>(null);
+  /** 지금 지도 칸(시트 목록 · 개수 · 가장 가까운 정모). */
+  const [shownArea, setShownArea] = useState<Bounds | null>(null);
+  const [stage, setStage] = useState<Stage>("peek");
+  /** 핀 · 묶음을 눌러 고른 정모들(시트 맨 위). */
+  const [picked, setPicked] = useState<string[]>([]);
+  const [hoverId, setHoverId] = useState<string | null>(null);
+  const [fitSeq, setFitSeq] = useState(0);
+  const [frozenFit, setFrozenFit] = useState<string | null>(null);
+  const [locating, setLocating] = useState(false);
+  const nowMin = useKstMinutes();
 
-  // 회원: 기준점 둘레 시·군·구 → list_meetups_in(이름만 보냄)
-  const [found, setFound] = useState<{ key: string; rows: FoundMeetup[] } | "missing" | null>(null);
-  const fetchKey = mode === "member" && db && base ? `${base.key}|${filter.radius ?? "all"}|${wide ? "wide" : ""}` : "";
+  const leaveArea = useCallback(() => { setArea(null); setMoved(null); setFrozenFit(null); }, []);
+  const setFilter = useCallback((next: MeetFilter) => { setFilterState(next); saveFilter(next); }, []);
+  /** 반경 칩을 고르면 "지도 안"에서 나와 기준점 둘레로. */
+  const setFilterFromSheet = useCallback((next: MeetFilter, radiusPicked = false) => {
+    if (area && radiusPicked) leaveArea();
+    setFilter(next);
+  }, [area, leaveArea, setFilter]);
+
+  // 회원: 기준점 둘레(또는 다시 찾은 지도 칸) 시·군·구 이름 → list_meetups_in. 받은 정모는 모아 둔다(가장 가까운 정모 · 칸을 옮겨도 그대로).
+  const [found, setFound] = useState<Map<string, FoundMeetup> | "missing" | null>(null);
+  const fetchKey = mode === "member" && db ? (area ? `area|${area.seq}` : base ? `${base.key}|${filter.radius ?? "all"}|${wide ? "wide" : ""}` : "") : "";
   useEffect(() => {
-    if (!fetchKey || !db || !base) return;
+    if (!fetchKey || !db) return;
     let alive = true;
-    const codes = wide ? regionChunks().flat() : regionsNear(base, filter.radius);
+    const codes = area ? area.codes : wide ? regionChunks().flat() : base ? regionsNear(base, filter.radius) : [];
     void listMeetupsNear(db, codes).then((result) => {
       if (!alive) return;
-      if (result.ok) setFound({ key: fetchKey, rows: result.data });
+      if (result.ok) setFound((prev) => new Map([...(prev && prev !== "missing" ? prev : []), ...result.data.map((row) => [row.id, row] as const)]));
       else if (result.missing) setFound("missing");
     });
     return () => { alive = false; };
-    // base 좌표가 아니라 열쇠 · 반경이 바뀔 때만 다시 받는다.
+    // 기준점 좌표가 아니라 열쇠 · 반경 · 다시 찾은 칸이 바뀔 때만 다시 받는다.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fetchKey]);
 
   const all: FindRow[] = useMemo(() => {
     const preview = mode === "preview";
-    const fromServer = found && found !== "missing" ? found.rows.filter((row) => row.status === "recruiting" || row.status === "confirmed").map((row) => foundToMeet(row)) : null;
+    const fromServer = found && found !== "missing" ? [...found.values()].filter((row) => row.status === "recruiting" || row.status === "confirmed").map((row) => foundToMeet(row)) : null;
     const merged = new Map<string, FindMeet>();
     for (const meet of fromServer ?? []) merged.set(meet.id, meet);
     for (const meet of meets) if (!merged.has(meet.id)) merged.set(meet.id, { ...meet });
-    return [...merged.values()].map((meet) => rowOf(meet, going(meet), preview)).filter((row) => row.date.diff >= 0);
-  }, [meets, found, going, mode]);
+    return [...merged.values()].map((meet) => rowOf(meet, going(meet), preview))
+      .filter((row) => row.date.diff >= 0 && !(nowMin !== null && row.date.diff === 0 && minutesOf(row.date.time) < nowMin));
+  }, [meets, found, going, mode, nowMin]);
 
   const pool = mine ? all.filter((row) => isJoined(row.meet)) : all;
-  const filtered = mine ? pool : applyFilter(pool, filter, base);
+  /** 반경을 뺀 거르기(지도 안 · 가장 가까운 정모). */
+  const loose = mine ? pool : applyFilter(pool, { ...filter, radius: null }, base);
+  const filtered = mine ? pool : area ? loose.filter((row) => inBounds(row, area.bounds)) : applyFilter(pool, filter, base);
   const rows = sortItems(filtered, base, mine ? "date" : sort);
-  const selected = rows.find((row) => row.item.id === selectedId)?.item ?? null;
   const count = filterCount(filter);
+  const inView = (row: FindRow) => !shownArea || inBounds(row, shownArea);
+  const rowIds = rows.map(({ item }) => item.id).join("|");
+  const viewRows = useMemo(() => {
+    const shown = rows.filter(({ item }) => inView(item));
+    const first = shown.filter(({ item }) => picked.includes(item.id)).sort((a, b) => picked.indexOf(a.item.id) - picked.indexOf(b.item.id));
+    return [...first, ...shown.filter(({ item }) => !picked.includes(item.id))];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rowIds, shownArea, picked]);
+  const center = shownArea ? { lat: (shownArea.north + shownArea.south) / 2, lng: (shownArea.east + shownArea.west) / 2 } : base;
+  const nearest = viewRows.length > 0 || !center ? null
+    : loose.filter((row) => !inView(row)).map((row) => ({ row, km: distanceKm(center, row) })).sort((a, b) => a.km - b.km)[0] ?? null;
 
   const select = (row: FindRow, open: boolean) => {
     setSelectedId(row.id);
     if (open) onOpen(row.meet);
   };
-  const reset = () => { setFilter(EMPTY_FILTER); setWide(false); };
+  const reset = () => { setFilter(EMPTY_FILTER); setWide(false); leaveArea(); };
   const wider = () => {
+    leaveArea();
     const next = widerRadius(filter.radius);
     if (next === "nation") setFilter({ ...filter, radius: null });
     else if (next !== null) setFilter({ ...filter, radius: next });
@@ -159,27 +211,71 @@ export function MeetFind({
 
   // 지도 핀은 보이는 정모가 바뀔 때만 다시(매번 새 배열이면 네이버 표지를 계속 다시 그림)
   const mapKey = rows.map(({ item }) => `${item.id}@${item.lat},${item.lng},${item.date.time},${item.date.diff}`).join("|");
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const mapItems: MeetMapItem[] = useMemo(() => rows.map(({ item }) => ({ kind: "meet" as const, id: item.id, lat: item.lat, lng: item.lng, time: item.date.time, label: `${dateBlock(item.date).top} ${item.title}` })), [mapKey]);
+  const mapItems: MeetMapItem[] = useMemo(() => rows.map(({ item }) => ({
+    kind: "meet" as const, id: item.id, lat: item.lat, lng: item.lng, time: item.date.time, weekday: item.date.weekday, month: item.date.month, day: item.date.day, diff: item.date.diff,
+    label: `${dateLine(item.date)} ${item.title}`,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  })), [mapKey]);
+  const liveFit = `${base?.key ?? ""}|${base ? `${base.lat},${base.lng}` : ""}|${JSON.stringify(filter)}|${wide}|${fitSeq}|${found ? 1 : 0}`;
+  const fitKey = frozenFit ?? liveFit;
+
   const onPins = (ids: string[]) => {
     const row = rows.find((entry) => entry.item.id === ids[0])?.item;
     if (!row) return;
     setSelectedId(row.id);
-    // 목록이 옆에 있으면(PC) 그 카드가 보이게.
-    requestAnimationFrame(() => document.getElementById(`mf-${row.id}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
+    setPicked(ids);
+    setStage((now) => (now === "peek" ? "half" : now));
+    requestAnimationFrame(() => {
+      // 시트(폰 · 태블릿)는 맨 위로, 옆 목록(PC)은 그 카드가 보이게.
+      document.querySelector(".mf-sheet .mf-sheet-list")?.scrollTo({ top: 0 });
+      if (window.matchMedia("(min-width: 1024px)").matches) document.getElementById(`mf-${row.id}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    });
   };
-  const onBounds = useCallback((_bounds: MapBounds, _byUser: boolean) => { /* ⑳ 20-M1: 지도 범위 → 시·군·구 → [이 지역에서 다시 찾기] */ }, []);
+  const onBounds = useCallback((bounds: MapBounds, byUser: boolean) => {
+    const box: Bounds = { north: bounds.north, south: bounds.south, east: bounds.east, west: bounds.west };
+    setShownArea(box);
+    if (byUser) setMoved(box);
+  }, []);
+  const searchHere = () => {
+    if (!moved) return;
+    setFrozenFit(fitKey);
+    setArea((prev) => ({ bounds: moved, codes: regionsInBounds(moved), seq: (prev?.seq ?? 0) + 1 }));
+    setMoved(null);
+    setPicked([]);
+    setSelectedId(null);
+  };
+  const locateHere = async () => {
+    setLocating(true);
+    const result = await here.locate();
+    setLocating(false);
+    if (!result.ok) return;
+    setRegionView("here");
+    leaveArea();
+    setPicked([]);
+    setFitSeq((n) => n + 1);
+  };
+  const goNearest = (row: FindRow) => {
+    leaveArea();
+    if (filter.radius !== null && base && distanceKm(base, row) > filter.radius) setFilter({ ...filter, radius: null });
+    setSelectedId(row.id);
+    setPicked([row.id]);
+    setStage("half");
+  };
 
+  const grab = useSheetDrag(stage, setStage);
   if (mode === "guest") return <GuestCounts db={db} base={base} />;
 
-  const card = ({ item, km }: { item: FindRow; km: number | null }) => {
+  const card = ({ item, km }: { item: FindRow; km: number | null }, inSheet = false) => {
     const block = dateBlock(item.date);
     const on = item.id === selectedId;
     const pace = paceRange(item.paces);
     const run = runKmTag(item.km);
+    // 시트: 처음 누르면 그 핀으로(지도가 따라감) · 고른 카드를 한 번 더 누르면 상세. 목록: 바로 상세(지도도 따라감).
+    const press = () => { if (inSheet && !on) { setSelectedId(item.id); return; } select(item, true); };
     return (
-      <li key={item.id} id={`mf-${item.id}`} className="mf-card" data-on={on || undefined}>
-        <button type="button" className="mf-main" aria-pressed={on} onClick={() => select(item, true)}>
+      <li key={item.id} id={inSheet ? undefined : `mf-${item.id}`} className="mf-card" data-id={item.id} data-on={on || undefined}
+        onMouseEnter={inSheet ? undefined : () => setHoverId(item.id)} onMouseLeave={inSheet ? undefined : () => setHoverId(null)}>
+        <button type="button" className="mf-main" aria-pressed={on} onClick={press}>
           <span className="mf-date" data-weekend={block.weekend || undefined} data-today={block.today || undefined}>
             <span className="mf-date-top nowrap">{block.top}</span>
             <span className="mf-date-time nowrap"><small>{block.word}</small><b className="num">{block.clock}</b></span>
@@ -208,7 +304,18 @@ export function MeetFind({
     );
   };
 
-  const empty = (
+  /** 지도 안 0개(63-1 다): 가장 가까운 정모 · 정모 열기. */
+  const zero = (
+    <div className="mf-empty mf-zero" data-copy="empty">
+      <span className="mf-empty-ic" aria-hidden="true"><IcUsers size={26} /></span>
+      <p>이 지도 안엔 없어요</p>
+      <span className="mf-empty-acts">
+        {nearest && <button type="button" className={buttonClass({ variant: "primary" })} onClick={() => goNearest(nearest.row)}><IcPin size={16} />가장 가까운 정모 <b className="num">{awayText(nearest.km)}</b></button>}
+        {canCreate && <button type="button" className={buttonClass({ variant: nearest ? "secondary" : "primary" })} onClick={onCreate}><IcPlus size={16} />정모 열기</button>}
+      </span>
+    </div>
+  );
+  const empty = area ? zero : (
     <div className="mf-empty" data-copy="empty">
       <span className="mf-empty-ic" aria-hidden="true"><IcUsers size={26} /></span>
       <p>맞는 정모가 없어요</p>
@@ -220,27 +327,56 @@ export function MeetFind({
     </div>
   );
 
+  const sortButton = (
+    <button type="button" className="mf-sort" onClick={() => setSort(sort === "near" ? "date" : "near")} aria-label={sort === "near" ? "가까운 순 · 날짜순으로 바꾸기" : "날짜순 · 가까운 순으로 바꾸기"}>
+      <IcRuler size={15} />{sort === "near" ? "가까운 순" : "날짜순"}<IcDown />
+    </button>
+  );
   const list = (
     <section className="mf-list" aria-labelledby="mf-list-h">
       <div className="mf-listhead">
-        <h2 id="mf-list-h">{mine ? "내 정모" : "정모"} <b className="num">{rows.length}</b></h2>
-        {!mine && base && (
-          <button type="button" className="mf-sort" onClick={() => setSort(sort === "near" ? "date" : "near")} aria-label={sort === "near" ? "가까운 순 · 날짜순으로 바꾸기" : "날짜순 · 가까운 순으로 바꾸기"}>
-            <IcRuler size={15} />{sort === "near" ? "가까운 순" : "날짜순"}<IcDown />
-          </button>
-        )}
+        <h2 id="mf-list-h">{mine ? "내 정모" : area ? "이 지도 안 정모" : "정모"} <b className="num">{rows.length}</b></h2>
+        {!mine && base && sortButton}
       </div>
-      {rows.length > 0 ? <ul className="mf-cards">{rows.map(card)}</ul> : empty}
+      {rows.length > 0 ? <ul className="mf-cards">{rows.map((row) => card(row))}</ul> : empty}
+    </section>
+  );
+
+  // 폰 · 태블릿 지도 보기: 아래 시트 3단(한 줄 96px · 반 · 가득). PC 는 옆 목록이 그 일을 한다.
+  const top = viewRows[0];
+  const sheetLabel = !area && base?.level === "here" ? "내 위치 둘레 정모" : "이 지도 안 정모";
+  const sheetBox = (
+    <section className="mf-sheet" data-stage={viewRows.length === 0 && stage === "peek" ? "zero" : stage} aria-label={sheetLabel}>
+      <div className="mf-sheet-head">
+        <button type="button" className="mf-grab nowrap" aria-expanded={stage !== "peek"} {...grab}><i aria-hidden="true" />{sheetLabel} <b className="num">{viewRows.length}</b></button>
+        {base && sortButton}
+      </div>
+      {stage === "peek" && top && (
+        <button type="button" className="mf-peek" onClick={() => { setSelectedId(top.item.id); setStage("half"); }}>
+          <span className="mf-peek-tag nowrap" data-weekend={dateBlock(top.item.date).weekend || undefined} data-today={dateBlock(top.item.date).today || undefined}>{dateLine(top.item.date)}</span>
+          <b className="mf-peek-title">{top.item.title}</b>
+          {top.km !== null && <span className="mf-peek-km num nowrap"><IcPin size={13} />{awayText(top.km)}</span>}
+        </button>
+      )}
+      {stage !== "peek" && (viewRows.length > 0
+        ? <ul className="mf-cards mf-sheet-list">{viewRows.map((row) => card(row, true))}</ul>
+        : <div className="mf-sheet-list">{zero}</div>)}
+      {stage === "peek" && !top && <div className="mf-sheet-zero">{zero}</div>}
     </section>
   );
 
   const map = (
-    <div className="mf-mapbox">
+    <div className="mf-mapbox" data-stage={stage}>
       <MeetMap items={mapItems} selectedId={selectedId} onSelect={onPins} onBounds={onBounds} center={base} me={base?.level === "here" ? base : null}
-        fitKey={`${base?.key ?? ""}|${rows.length}|${JSON.stringify(filter)}`} className="mf-map" />
+        fitKey={fitKey} hoverId={hoverId} className="mf-map" />
+      {moved && <button type="button" className="mf-again" onClick={searchHere}><IcReset size={17} />이 지역에서 다시 찾기</button>}
+      <button type="button" className="mf-locate" aria-label="현재 위치에서 찾기" aria-busy={locating || undefined} data-on={base?.level === "here" || undefined} onClick={() => void locateHere()}><IcLocate /></button>
+      {sheetBox}
     </div>
   );
 
+  const radiusChip = area ? "지도 안" : null;
+  const words = filterWords(filter, myPace, Boolean(area));
   return (
     <div className="mf" data-view={view}>
       {!mine && (
@@ -251,14 +387,14 @@ export function MeetFind({
           </div>
           <div className="mf-chips" role="group" aria-label="정모 거르기">
             {FILTER_GROUPS.map((group) => {
-              const on = groupOn(filter, group);
+              const on = groupOn(filter, group) || (group === "radius" && Boolean(area));
               if (group === "beginner") return <button key={group} type="button" className="mf-fchip" aria-pressed={on} onClick={() => setFilter({ ...filter, beginner: !filter.beginner })}>{GROUP_LABEL.beginner}</button>;
-              return <button key={group} type="button" className="mf-fchip" data-on={on || undefined} aria-haspopup="dialog" onClick={() => setSheet(group)}>{chipLabel(filter, group, myPace)}<IcDown /></button>;
+              return <button key={group} type="button" className="mf-fchip" data-on={on || undefined} aria-haspopup="dialog" onClick={() => setSheet(group)}>{(group === "radius" && radiusChip) || chipLabel(filter, group, myPace)}<IcDown /></button>;
             })}
-            {count > 0 && <button type="button" className="mf-reset mf-reset--row" onClick={reset}><IcReset />처음대로</button>}
+            {(count > 0 || area) && <button type="button" className="mf-reset mf-reset--row" onClick={reset}><IcReset />처음대로</button>}
           </div>
-          {count > 0 && (
-            <p className="mf-sum"><IcFunnel /><span className="nowrap">{filterWords(filter, myPace).join(" · ")} · <b className="num">{rows.length}</b></span>
+          {(count > 0 || area) && (
+            <p className="mf-sum"><IcFunnel /><span className="nowrap">{words.join(" · ")} · <b className="num">{rows.length}</b></span>
               <button type="button" className="mf-reset" onClick={reset}><IcReset />처음대로</button></p>
           )}
         </>
@@ -266,19 +402,40 @@ export function MeetFind({
       <div className="mf-body">
         {list}
         {!mine && map}
-        {!mine && view === "map" && selected && (
-          <ul className="mf-cards mf-under">{card({ item: selected, km: base ? distanceKm(base, selected) : null })}</ul>
-        )}
       </div>
-      {sheet && <FilterSheet group={sheet} filter={filter} setFilter={setFilter} onClose={() => setSheet(null)} myPace={myPace} myPaceSec={myPaceSec} total={applyFilter(pool, filter, base).length} onReset={reset} />}
+      {sheet && <FilterSheet group={sheet} filter={filter} setFilter={setFilterFromSheet} onClose={() => setSheet(null)} myPace={myPace} myPaceSec={myPaceSec} total={(area ? loose.filter((row) => inBounds(row, area.bounds)) : applyFilter(pool, filter, base)).length} onReset={reset} inArea={Boolean(area)} />}
     </div>
   );
 }
 
+/** 시트 손잡이: 누르면 한 단씩 올리고(가득이면 한 줄로), 끌면 위 · 아래로 한 단. */
+function useSheetDrag(stage: Stage, setStage: (next: Stage) => void) {
+  const from = useRef<number | null>(null);
+  const dragged = useRef(false);
+  const step = (dir: 1 | -1) => setStage(STAGES[Math.min(STAGES.length - 1, Math.max(0, STAGES.indexOf(stage) + dir))]);
+  return {
+    onPointerDown: (event: PointerEvent<HTMLButtonElement>) => { from.current = event.clientY; dragged.current = false; event.currentTarget.setPointerCapture(event.pointerId); },
+    onPointerUp: (event: PointerEvent<HTMLButtonElement>) => {
+      const start = from.current;
+      from.current = null;
+      if (start === null) return;
+      const dy = event.clientY - start;
+      if (Math.abs(dy) > 32) { dragged.current = true; step(dy < 0 ? 1 : -1); }
+    },
+    onPointerCancel: () => { from.current = null; },
+    onClick: () => {
+      if (dragged.current) { dragged.current = false; return; }
+      setStage(stage === "full" ? "peek" : STAGES[STAGES.indexOf(stage) + 1]);
+    },
+  };
+}
+
 /** 거르기 시트: 누른 묶음이 맨 위, 나머지 묶음도 같이(요일+시간대+페이스를 한 시트에서 — 4번 안에). 고르면 바로 걸림. */
-function FilterSheet({ group, filter, setFilter, onClose, myPace, myPaceSec, total, onReset }: {
-  group: FilterGroup; filter: MeetFilter; setFilter: (next: MeetFilter) => void; onClose: () => void;
+function FilterSheet({ group, filter, setFilter, onClose, myPace, myPaceSec, total, onReset, inArea = false }: {
+  group: FilterGroup; filter: MeetFilter; setFilter: (next: MeetFilter, radiusPicked?: boolean) => void; onClose: () => void;
   myPace: PaceOption | null; myPaceSec: number | null; total: number; onReset: () => void;
+  /** "이 지역에서 다시 찾기" 뒤(반경 = 지도 안): 반경을 고르면 기준점 둘레로 돌아감. */
+  inArea?: boolean;
 }) {
   const order: FilterGroup[] = [group, ...FILTER_GROUPS.filter((item) => item !== group && item !== "beginner")].filter((item) => item !== "beginner");
   const first = useRef<HTMLDivElement>(null);
@@ -299,8 +456,9 @@ function FilterSheet({ group, filter, setFilter, onClose, myPace, myPaceSec, tot
     if (item === "runs") body = RUN_OPTIONS.map(({ key }) => chip(key, filter.runs.includes(key), () => setFilter({ ...filter, runs: toggleIn(filter.runs, key) }), key));
     if (item === "radius") body = (
       <>
-        {RADIUS_OPTIONS.map((km) => chip(`${km}km`, filter.radius === km, () => setFilter({ ...filter, radius: filter.radius === km ? null : km }), String(km)))}
-        {chip("전국", filter.radius === null, () => setFilter({ ...filter, radius: null }), "all")}
+        {inArea && chip("지도 안", true, () => setFilter({ ...filter, radius: null }, true), "area")}
+        {RADIUS_OPTIONS.map((km) => chip(`${km}km`, !inArea && filter.radius === km, () => setFilter({ ...filter, radius: !inArea && filter.radius === km ? null : km }, true), String(km)))}
+        {chip("전국", !inArea && filter.radius === null, () => setFilter({ ...filter, radius: null }, true), "all")}
       </>
     );
     return (
@@ -333,7 +491,8 @@ function GuestCounts({ db, base }: { db: LiveDb | null; base: BasePoint | null }
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [db, key]);
-  const shown = (rows ?? []).map((row) => ({ row, region: findRegion(row.code) })).filter((entry) => entry.region)
+  // 0개 동네는 그리지 않음(서버도 줄을 안 주지만 한 번 더).
+  const shown = (rows ?? []).filter((row) => row.meetups !== 0).map((row) => ({ row, region: findRegion(row.code) })).filter((entry) => entry.region)
     .sort((a, b) => (base ? distanceKm(base, a.region!) - distanceKm(base, b.region!) : 0));
   const items: MeetMapItem[] = shown.map(({ row, region }) => ({ kind: "count", id: row.code, lat: region!.lat, lng: region!.lng, name: region!.city, count: row.meetups }));
   return (

@@ -2,6 +2,7 @@
 // ① 시각 말(오전 · 오후 · 낮 12 · 밤 12, 24시 없음) ② 날짜 칸(오늘 · 내일 · 주말) ③ 거르기 6(묶음끼리 AND · 안은 OR)
 // ④ 서버로 보내는 것은 시·군·구 이름뿐(좌표 0) ⑤ 핀 묶기(겹침 0 · 합 = 개수) ⑥ #228 함수 인자 이름 · 눈에 띄는 것 실어 보내기
 // ⑦ 함수가 없으면(PGRST202) 숨김. (data/meet-preview clockWord 는 같은 규칙 — 화면 글은 e2e 가 봄)
+// ⑳ 20-M1: ⑧ 핀 2판 자리(390 · 820 · 1440 · 40개 · 고른 핀 · 겹친 상자 0 · 합 = 칸 안 수 · 단추 줄 밖) ⑨ 지도 칸 → 시·군·구 이름만
 import assert from "node:assert/strict";
 import { register } from "node:module";
 import test from "node:test";
@@ -9,6 +10,7 @@ import test from "node:test";
 register("./support/ts-resolve.mjs", import.meta.url);
 const find = await import("../lib/meet-find.ts");
 const map = await import("../lib/meet-map.ts");
+const pins = await import("../lib/meet-pins.ts");
 const live = await import("../lib/live/meet-find.ts");
 const { REGIONS, findRegion } = await import("../data/regions.ts");
 
@@ -166,4 +168,78 @@ test("손님 개수: 1~2개는 수 없이 '있어요'(null) · 0개 동네는 �
   return live.countMeetupsIn(db, ["서울 마포구", "경기 광명시", "서울 중구"]).then((result) => {
     assert.deepEqual(result.data.map((row) => [row.code, row.meetups]), [["서울 마포구", 9], ["경기 광명시", null]]);
   });
+});
+
+// ── ⑳ 20-M1 지도 2판 ──
+
+/** 마포 둘레 40개(같은 자리 3개 묶음 하나 포함) — e2e 와 같은 모양의 시험 자료. */
+function forty() {
+  const days = [["토", 0], ["일", 1], ["월", 2], ["수", 4], ["금", 6], ["토", 7]];
+  return Array.from({ length: 40 }, (_, i) => {
+    const [weekday, diff] = days[i % days.length];
+    const same = i < 3; // 0~2 = 같은 자리
+    return {
+      kind: "meet", id: `m${i}`, lat: same ? 37.5563 : 37.5563 + Math.sin(i * 1.7) * 0.02, lng: same ? 126.9236 : 126.9236 + Math.cos(i * 2.3) * 0.03,
+      time: `${String(5 + (i % 17)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`, weekday, month: 12, day: 19 + diff, diff, label: `정모 ${i}`,
+    };
+  });
+}
+const boxOfPin = (pin) => {
+  if (pin.content.kind === "group") return { x: pin.x, y: pin.y, w: 50, h: 50 };
+  const w = pins.pillWidth(pin.content.item, pin.selected, pin.content.more);
+  const h = (pin.selected ? 40 : 32) + 6;
+  return { x: pin.x + pin.dx, y: pin.y - h / 2, w, h };
+};
+
+test("핀 2판 자리: 390 · 820 · 1440 × 배율 3개 — 겹친 상자 0 · 묶음 합 = 칸 안 정모 수 · 단추 줄 · 지도 밖으로 안 나감", () => {
+  const items = forty();
+  for (const [width, height] of [[390, 420], [820, 560], [1440, 620]]) {
+    for (const zoom of [11, 13, 15]) {
+      for (const selectedId of [null, "m5"]) {
+        const view = { center: { lat: 37.5563, lng: 126.9236 }, zoom, width, height };
+        const laid = pins.layoutPins(items, view, selectedId);
+        const bounds = pins.areaBounds(view);
+        const inside = items.filter((item) => map.inBounds(item, bounds)).length;
+        assert.equal(laid.reduce((sum, pin) => sum + pin.ids.length, 0), inside, `${width}/${zoom}: 합`);
+        const boxes = laid.map(boxOfPin);
+        for (let a = 0; a < boxes.length; a += 1) {
+          const box = boxes[a];
+          assert.ok(box.x - box.w / 2 >= 3 && box.x + box.w / 2 <= width - pins.CONTROL_STRIP + 1, `${width}/${zoom}: 단추 줄 · 가장자리 밖 ${JSON.stringify(box)}`);
+          for (let b = a + 1; b < boxes.length; b += 1) assert.ok(!map.boxesOverlap(box, boxes[b]), `${width}/${zoom}: 겹침 ${laid[a].key} · ${laid[b].key}`);
+        }
+        if (selectedId && laid.some((pin) => pin.ids.includes(selectedId))) {
+          const on = laid.find((pin) => pin.ids.includes(selectedId));
+          assert.equal(on.content.kind, "meet", "고른 핀은 묶음이 아니라 알약");
+          assert.equal(on.selected, true);
+          assert.equal(on.content.item.id, selectedId, "고른 핀이 그 자리 맨 앞");
+        }
+      }
+    }
+  }
+});
+
+test("핀 2판 글: 요일 동그라미 · 오늘 · 오전/오후 · 고르면 날짜 · 같은 자리 +2 · 묶음", () => {
+  const items = forty();
+  const close = pins.layoutPins(items, { center: { lat: 37.5563, lng: 126.9236 }, zoom: 17, width: 1440, height: 620 }, null);
+  const spot = close.find((pin) => pin.ids.includes("m0"));
+  assert.equal(spot.content.kind, "meet", "같은 자리 = 알약 하나");
+  assert.equal(spot.content.more, 2, "+2");
+  const a = pins.pinParts({ ...items[0], diff: 0 }, false);
+  assert.equal(a.day, "오늘");
+  assert.equal(a.today, true);
+  const b = pins.pinParts({ ...items[1], weekday: "일", diff: 1, time: "18:30" }, true);
+  assert.deepEqual([b.day, b.date, b.word, b.clock, b.weekend], ["일", "12/20 ·", "오후", "6:30"].concat(true));
+  assert.equal(pins.pinParts({ ...items[2], weekday: "수", diff: 4, time: "12:00" }, false).word, "낮");
+  const far = pins.layoutPins(items, { center: { lat: 37.5563, lng: 126.9236 }, zoom: 11, width: 390, height: 420 }, null);
+  assert.ok(far.some((pin) => pin.content.kind === "group"), "멀리서 = 숫자 묶음");
+});
+
+test("지도 칸 → 시·군·구 이름만(좌표 0) · 가운데에서 가까운 순 · 걸친 곳 포함", () => {
+  const view = { center: { lat: 37.5563, lng: 126.9236 }, zoom: 14, width: 390, height: 420 };
+  const codes = find.regionsInBounds(pins.areaBounds(view));
+  assert.equal(codes[0], "서울 마포구");
+  assert.ok(codes.length >= 2 && codes.length <= 90);
+  for (const code of codes) { assert.ok(findRegion(code), code); assert.doesNotMatch(code, COORD); }
+  const nation = find.regionsInBounds({ north: 38.6, south: 33.1, west: 124.6, east: 131.9 });
+  assert.equal(nation.length, 90, "전국 칸이어도 90곳까지");
 });
