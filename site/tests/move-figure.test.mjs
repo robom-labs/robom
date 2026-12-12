@@ -1,5 +1,5 @@
 // 동작 그림(⑰ · ⑱-17) 시험 — components/moves/figure/{body,draw,poses}.ts.
-// 사전 60동작 빠짐 0 · 이상한 자세 0(무릎 · 팔꿈치 반대로 꺾임 · 바닥 아래로 뚫림 · 몸 마디 길이 바뀜) · 컷끼리 같은 틀.
+// 사전 옛 60동작 빠짐 0(㉑ 새 73은 21-F1 이 채움) · 이상한 자세 0(무릎 · 팔꿈치 반대로 꺾임 · 바닥 아래로 뚫림 · 몸 마디 길이 바뀜) · 컷끼리 같은 틀.
 //   node --experimental-strip-types --test tests/move-figure.test.mjs
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -35,12 +35,15 @@ function everyPose(spec) {
 
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
-test("사전 60동작 모두 그림이 있고 남는 그림도 없다(id 로 묶음)", () => {
-  assert.equal(MOVES.length, 60);
+// ㉑ 판 2 에서 사전에 들어온 73동작(새 70 + 옛 근력에서 옮긴 3)은 그림 방(21-F1)이 그려 넣을 때까지 그림 없음(MoveFigure 는 null).
+// 그림 60개가 하나라도 빠지거나 사전에 없는 그림이 생기면 실패. 21-F1 이 그림을 더하면 60 · 73 숫자를 133 · 0 으로.
+test("사전 옛 60동작 모두 그림이 있고 남는 그림도 없다(id 로 묶음) · 그림 없는 동작은 ㉑ 새 73뿐", () => {
+  assert.equal(MOVES.length, 133);
   const ids = MOVES.map((move) => move.id);
   const missing = ids.filter((id) => !Object.hasOwn(FIGURES, id));
   const extra = Object.keys(FIGURES).filter((id) => !ids.includes(id));
-  assert.deepEqual(missing, [], `그림 없는 동작: ${missing.join(", ")}`);
+  assert.equal(Object.keys(FIGURES).length, 60);
+  assert.equal(missing.length, 73, `그림 없는 동작 ${missing.length}개`);
   assert.deepEqual(extra, [], `사전에 없는 그림: ${extra.join(", ")}`);
 });
 
