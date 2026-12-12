@@ -76,7 +76,8 @@ export function ConnectList({ onQr }: { onQr: (title: string, where: string) => 
             actions = <button type="button" className="ui-btn ui-btn--quiet ui-btn--sm" onClick={stopGarmin}>연결 끊기</button>;
           } else if (!GARMIN_CLIENT_ID) {
             status = "준비 중 · 열리면 알림";
-            actions = <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => onQr("가민 연결 · 열리면 알림", "설정 › 기록·연결")}>{PREMIUM_NOTIFY}</button>;
+            // 앱 안에서는 QR 로 넘기는 [열리면 알림]을 두지 않는다(앱으로 가라는 버튼 0).
+            actions = app ? null : <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => onQr("가민 연결 · 열리면 알림", "설정 › 기록·연결")}>{PREMIUM_NOTIFY}</button>;
           } else {
             status = "가민 계정으로 연결하면 새 달리기부터 자동으로 들어와요";
             actions = <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={connectGarmin} disabled={garminBusy}>가민 연결</button>;
@@ -91,7 +92,8 @@ export function ConnectList({ onQr }: { onQr: (title: string, where: string) => 
               <small className="ins-conn-via">{VIA[kind]}</small>
               <Items kind={kind} />
             </div>
-            <div className="st-row-v">{actions}</div>
+            {/* 앱 안에서 버튼이 빠진 줄은 빈 칸을 두지 않는다(보통 브라우저는 전과 같이 늘 둔다). */}
+            {(actions || !app) && <div className="st-row-v">{actions}</div>}
           </li>
         );
       })}

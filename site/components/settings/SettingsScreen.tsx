@@ -139,7 +139,7 @@ function DisplayPreview({ prefs }: { prefs: DisplayPrefs }) {
 }
 
 export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNoteGroup[] }) {
-  // 로봄 앱 웹 화면: 내보내기는 맞는 앱 다리가 없어 목차·칸을 통째로 빼고(#export 로 와도 목차로), 계정 고치기는 /account/(앱이 자기 창을 띄움).
+  // 로봄 앱 웹 화면: 알림 [앱에서 알림 정하기] QR 은 빼고, 내보내기는 맞는 앱 다리가 없어 목차·칸을 통째로 빼고(#export 로 와도 목차로), 계정 고치기는 /account/(앱이 자기 창을 띄움).
   const app = useRobomApp();
   const rawHash = useSyncExternalStore(subscribeHash, readHash, () => "");
   const hash = app && rawHash === "export" ? "" : rawHash;
@@ -208,7 +208,7 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
 
         <div className="st-content">
           {/* 1 알림 */}
-          <Panel k="notify" active={active} title="알림" head={<><InApp /><button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => openQr("앱에서 알림 정하기", "설정 › 알림")}>앱에서 알림 정하기</button></>}>
+          <Panel k="notify" active={active} title="알림" head={<><InApp />{!app && <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => openQr("앱에서 알림 정하기", "설정 › 알림")}>앱에서 알림 정하기</button>}</>}>
             <Group title="달리기">
               <Row title="달리기 전 비 알림" sub="정한 시각 2시간 전 · 비 가능성 '보통' 이상">{ex ? <State on /> : <AppValue />}</Row>
               <Row title="오늘 훈련 알림" sub="훈련 날 아침">{ex ? <State on /> : <AppValue />}</Row>

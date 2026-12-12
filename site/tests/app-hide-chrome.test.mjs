@@ -2,6 +2,7 @@
 // app/layout.tsx 머리 인라인 스크립트가 <html data-robom-app="1"> 을 달고, styles/shell.css 끝 규칙이 숨긴다. 보통 브라우저는 그대로.
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { register } from "node:module";
 import test from "node:test";
 import vm from "node:vm";
@@ -62,7 +63,7 @@ test("CSS: 앱일 때만 왼쪽 메뉴 줄·보내기 버튼을 숨기고 본문
   assert.match(shell, /^html\[data-robom-app\] \.sh-main \{ margin-left: 0; \}$/m);
   const hide = shell.match(/^(html\[data-robom-app\] \[data-overlay="phone"\][^{]*)\{ display: none !important; \}$/m);
   assert.ok(hide, "보내기 숨김 규칙");
-  for (const sel of ['[data-overlay="phone"]', ".rd-phone", ".plan-send-note"]) assert.ok(hide[1].includes(`html[data-robom-app] ${sel}`), sel);
+  for (const sel of ['[data-overlay="phone"]', "[data-app-off]", ".rd-phone", ".plan-send-note"]) assert.ok(hide[1].includes(`html[data-robom-app] ${sel}`), sel);
   // 앱 규칙은 모두 html[data-robom-app] 아래에만 — 다른 overlay(찾기·동네·전체 메뉴)는 숨기지 않는다.
   const appRules = shell.split("\n").filter((line) => line.startsWith("html[data-robom-app]"));
   assert.equal(appRules.length, 5);
@@ -90,4 +91,37 @@ test("보통 규칙(data 없음)은 그대로: 왼쪽 메뉴 248/76, 768 아래�
   assert.match(shell, /@media \(max-width: 767px\) \{[\s\S]*?\n  \.sh-side \{ display: none; \}/);
   // data-robom-app 없는 규칙이 data-overlay 로 무엇을 숨기지 않는다.
   for (const line of shell.split("\n")) if (line.includes("data-overlay")) assert.ok(line.includes("html[data-robom-app]"), line);
+});
+
+test("앱 안에서는 '앱으로 가라'는 QR·앱 받기·Play 링크가 하나도 없다(소스 훑기)", () => {
+  // 앱으로 넘기는 것을 그리는 줄을 모두 찾아, 각각 숨김 표시가 있거나 앱일 때 안 그리도록 막혔는지 본다. 새 줄이 생기면 여기서 걸린다.
+  const PATTERN = String.raw`openOverlay\("phone"\)|overlay="phone"|<AppLink|href=\{PLAY_URL\}|INSTALL_QR_SRC|openQr\(|onQr\(`;
+  const out = execFileSync("git", ["grep", "-n", "-E", PATTERN, "--", "app/*.tsx", "components/*.tsx"], { cwd: new URL(".", root), encoding: "utf8" });
+  const hits = out.split("\n").filter(Boolean).filter((line) => !/^[^:]+:\d+:\s*(\/\/|\/\*|\{\/\*|import )/.test(line));
+  /** 줄마다 왜 앱 안에서 안 보이는지. 값: 줄에 있어야 하는 글(정규식). */
+  const OK = [
+    [/overlay="phone"/, "OverlayButton → data-overlay=\"phone\" → CSS 숨김"],
+    [/data-overlay="phone"/, "직접 단 data-overlay=\"phone\" → CSS 숨김"],
+    [/<AppLink/, "AppLink → data-overlay=\"phone\" → CSS 숨김"],
+    [/^components\/shell\/OverlayButton\.tsx:/, "AppLink 정의(위 data-overlay)"],
+    [/^components\/shell\/ShellOverlays\.tsx:\d+:.*(INSTALL_QR_SRC|href=\{PLAY_URL\}>Google Play 열기)/, "휴대폰 QR 창 안쪽 — 여는 버튼이 모두 숨음"],
+    [/^components\/settings\/AppQrModal\.tsx:/, "설정 QR 창 안쪽 — 여는 버튼은 앱이면 안 그림"],
+    [/^components\/welcome\/AppStep\.tsx:/, "가입 마지막 단계 QR·Play 칸 — data-app-off"],
+    [/^app\/log\/LogScreen\.tsx:.*<ConnectList onQr=/, "ConnectList 가 앱이면 onQr 을 안 부름"],
+    [/^app\/log\/\[id\]\/RunDetailView\.tsx:\d+:\s*const send = /, "보내기 버튼(data-overlay=\"phone\")만 부름"],
+    [/^components\/insights\/ConnectList\.tsx:\d+:\s*(else actions = on \? null : <button|actions = app \? null : <button)/, "앱이면 다리 버튼 또는 없음"],
+    [/^components\/settings\/SettingsScreen\.tsx:\d+:.*(\{!app && <button|^\S+\s*: <button|\{!app && <Panel k="export")/, "앱이면 안 그림"],
+    [/^components\/settings\/SettingsScreen\.tsx:\d+:\s+: <button[^\n]*openQr\("앱에서 프로필 고치기"/, "앱이면 /account/ 링크"],
+  ];
+  assert.ok(hits.length >= 20, `훑은 줄 ${hits.length}`);
+  for (const line of hits) assert.ok(OK.some(([re]) => re.test(line)), `앱 안에서 보일 수 있는 앱 넘기기: ${line}`);
+  // 손으로 막은 곳은 지금 그대로인지.
+  const read2 = (path) => readFileSync(new URL(path, root), "utf8");
+  assert.match(read2("components/settings/SettingsScreen.tsx"), /head=\{<><InApp \/>\{!app && <button[^\n]*openQr\("앱에서 알림 정하기"/);
+  assert.match(read2("components/insights/ConnectList.tsx"), /actions = app \? null : <button[^\n]*onQr\("가민 연결 · 열리면 알림"/);
+  assert.match(read2("components/insights/ConnectList.tsx"), /\{\(actions \|\| !app\) && <div className="st-row-v">\{actions\}<\/div>\}/, "앱 안 빈 칸 없음 · 보통 브라우저는 전과 같음");
+  assert.match(read2("components/welcome/AppStep.tsx"), /<div className="wc-phone" data-app-off="">/);
+  const sheet = read2("components/shell/ShellOverlays.tsx");
+  assert.match(sheet, /<a href=\{PLAY_URL\} target="_blank" rel="noopener noreferrer" data-overlay="phone">/);
+  assert.match(sheet, /<button type="button" data-overlay="phone" onClick=\{\(\) => openOverlay\("phone"\)\}>앱 받기<\/button>/);
 });
