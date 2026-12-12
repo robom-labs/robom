@@ -1,0 +1,178 @@
+// 근력 짜기(§64-3 나): buildStrength(분, 자리 · 도구, 초점, 수준, 최근 기록).
+// 오늘 조합 안 동작만 · 칸(부위 · 꼴) · 최근 2번 빼기 · 꼴 번갈아 · 밴드 1/3 이상 · 수준 문 · 목표 분 ±20%.
+import { fitItems, itemOf, totalSeconds } from "./dose";
+import { byId as sortById, indexMoves, setsFor, strengthOk } from "./filter";
+import { drawOne, freshStep, picksOf, placesOf, prefer, previousAt, type SlotPlace } from "./pick";
+import { kitSeed, seededRandom } from "./rng";
+import type { KitItem, KitLevel, KitMove, KitPart, KitPattern, KitRecent, KitSetup } from "./types";
+
+/** 초점 8(온몸 · 부위 5 · 무릎 지킴 · 발목) + 밴드 15분(밴드일 때만). */
+export type KitFocus = "full" | "leg" | "glute" | "core" | "upper" | "calf" | "knee" | "ankle" | "band";
+export const KIT_FOCUSES: readonly Exclude<KitFocus, "band">[] = ["full", "leg", "glute", "core", "upper", "calf", "knee", "ankle"];
+
+/** 칸: 부위 · (있으면) 꼴 · 번갈아 쓸 꼴 두 무리(flip 이면 거꾸로 시작). */
+export type StrengthSlot = { slot: string; part: KitPart; patterns?: readonly KitPattern[]; alt?: boolean; flip?: boolean; band?: true };
+type Table = { minutes: number; slots: readonly StrengthSlot[] };
+
+/** 부위마다 번갈아 쓰는 꼴: 다리(앉기 · 런지 ↔ 접기) · 엉덩이(옆 ↔ 뒤) · 코어(앞 ↔ 옆 · 돌리기) · 상체(밀기 ↔ 당기기) · 종아리 · 발(뒤꿈치 ↔ 발끝 · 발 · 균형). */
+export const ALTERNATE: Readonly<Record<KitPart, readonly [readonly KitPattern[], readonly KitPattern[]]>> = {
+  leg: [["squat", "lunge"], ["hinge"]],
+  glute: [["abduct"], ["extend", "hinge", "knee-drive"]],
+  core: [["front-hold"], ["side-hold", "rotate"]],
+  upper: [["push"], ["pull"]],
+  calf: [["heel-raise"], ["toe-raise", "foot", "balance"]],
+};
+
+const a = (slot: string, part: KitPart, flip = false): StrengthSlot => ({ slot, part, alt: true, ...(flip ? { flip } : {}) });
+const p = (slot: string, part: KitPart, ...patterns: KitPattern[]): StrengthSlot => ({ slot, part, patterns });
+const four = (part: KitPart): Table => ({ minutes: 10, slots: [a(`${part}-1`, part), a(`${part}-2`, part, true), { slot: `${part}-3`, part }, { slot: `${part}-4`, part }] });
+
+/** 초점 × 분 → 칸(§64-3 나 표). */
+export const STRENGTH_TABLES: Readonly<Record<KitFocus, readonly Table[]>> = {
+  full: [
+    { minutes: 10, slots: [a("leg", "leg"), a("glute", "glute"), a("core", "core"), a("calf", "calf")] },
+    { minutes: 15, slots: [a("leg", "leg"), a("glute", "glute"), a("core", "core"), a("calf", "calf"), a("upper", "upper")] },
+    {
+      minutes: 20,
+      slots: [a("leg", "leg"), p("glute-side", "glute", "abduct"), p("glute-back", "glute", "extend", "hinge", "knee-drive"), p("core-front", "core", "front-hold"), p("core-side", "core", "side-hold", "rotate"), p("calf", "calf", "heel-raise"), a("upper", "upper")],
+    },
+    {
+      minutes: 30,
+      slots: [a("leg", "leg"), a("leg-2", "leg", true), a("glute", "glute"), a("glute-2", "glute", true), a("core", "core"), a("core-2", "core", true), p("calf", "calf", "heel-raise"), p("foot", "calf", "foot", "toe-raise", "balance"), a("upper", "upper")],
+    },
+  ],
+  leg: [four("leg")],
+  glute: [four("glute")],
+  core: [four("core")],
+  upper: [four("upper")],
+  calf: [four("calf")],
+  knee: [{ minutes: 12, slots: [p("leg-squat", "leg", "squat"), p("glute-side", "glute", "abduct"), p("glute-back", "glute", "extend", "hinge"), p("balance", "calf", "balance"), p("leg-lunge", "leg", "lunge")] }],
+  ankle: [{ minutes: 8, slots: [p("balance", "calf", "balance"), p("toe", "calf", "toe-raise"), p("heel", "calf", "heel-raise"), p("foot", "calf", "foot")] }],
+  // 밴드 15분(옛 "장비 있는 날 15분"): 칸 전부 밴드 먼저.
+  band: [{ minutes: 15, slots: [a("glute", "glute"), a("glute-2", "glute", true), a("leg", "leg"), p("glute-3", "glute", "extend"), a("upper", "upper"), a("upper-2", "upper", true)] }],
+};
+
+/** 옛 근력 루틴 id → 초점 · 분(저장해 둔 블록을 열 때). 밴드 15분은 밴드일 때만. */
+export const STRENGTH_ROUTINES: Readonly<Record<string, { focus: KitFocus; minutes: number }>> = {
+  "strength-beginner-10": { focus: "full", minutes: 10 },
+  "strength-core-10": { focus: "core", minutes: 10 },
+  "strength-glute-12": { focus: "glute", minutes: 12 },
+  "strength-calf-8": { focus: "calf", minutes: 8 },
+  "strength-ankle-8": { focus: "ankle", minutes: 8 },
+  "strength-knee-12": { focus: "knee", minutes: 12 },
+  "strength-full-20": { focus: "full", minutes: 20 },
+  "strength-gear-15": { focus: "band", minutes: 15 },
+};
+
+/** 밴드 칸을 먼저 채울 부위 순서(엉덩이 · 상체 먼저). */
+const BAND_ORDER: Record<KitPart, number> = { glute: 0, upper: 1, leg: 2, core: 3, calf: 9 };
+/** 밴드 몫을 따지지 않는 초점(종아리 · 발목). */
+const NO_BAND_SHARE: readonly KitFocus[] = ["calf", "ankle"];
+
+export type StrengthInput = {
+  moves: readonly KitMove[];
+  date: string;
+  minutes: number;
+  setup: KitSetup;
+  focus: KitFocus;
+  level: KitLevel;
+  /** 최근 근력 목록(새것 먼저, 앞 2개만 봄) */
+  recent?: KitRecent;
+  reroll?: number;
+  salt?: string;
+};
+
+export type StrengthRoutine = { focus: KitFocus; minutes: number; items: KitItem[]; seconds: number };
+
+/** 초점 · 분 → 칸 표(그 분 이하에서 가장 긴 표, 없으면 가장 짧은 표). 밴드 15분은 밴드가 없으면 null. */
+export function strengthTableFor(focus: KitFocus, minutes: number, setup: KitSetup): Table | null {
+  if (focus === "band" && !setup.band) return null;
+  const tables = STRENGTH_TABLES[focus] ?? STRENGTH_TABLES.full;
+  let best = tables[0];
+  for (const table of tables) if (table.minutes <= minutes && table.minutes >= best.minutes) best = table;
+  return best;
+}
+
+const groupOf = (part: KitPart, pattern: KitPattern | null | undefined) => {
+  if (!pattern) return -1;
+  const [first, second] = ALTERNATE[part];
+  return first.includes(pattern) ? 0 : second.includes(pattern) ? 1 : -1;
+};
+
+/** 칸마다 밴드로 채울 칸 고르기: 칸 수의 1/3(올림), 엉덩이 · 상체 먼저, 밴드 후보가 있는 칸만. */
+function bandSlots(slots: readonly StrengthSlot[], focus: KitFocus, pools: KitMove[][], setup: KitSetup): Set<number> {
+  const out = new Set<number>();
+  if (!setup.band || NO_BAND_SHARE.includes(focus)) return out;
+  const need = focus === "band" ? slots.length : Math.ceil(slots.length / 3);
+  const order = slots.map((slot, i) => ({ i, r: BAND_ORDER[slot.part] })).filter(({ i }) => pools[i].some((move) => move.gear === "band"));
+  order.sort((x, y) => x.r - y.r || x.i - y.i);
+  for (const { i } of order.slice(0, need)) out.add(i);
+  return out;
+}
+
+/**
+ * 칸 후보 고르기. 밴드 칸은 밴드 후보가 3단계(직전 같은 칸과 다름) 안에서 남으면 그쪽, 아니면 칸 후보 전부.
+ * wish(정한 꼴 · 번갈아 꼴)에 맞는 동작이 남는 가장 엄한 단계를 먼저 — 꼴 무리에 동작이 하나뿐이어도 번갈아 지켜요.
+ */
+function poolFor(pool: KitMove[], recent: KitRecent, place: SlotPlace, taken: Set<string>, band: boolean, wish: (move: KitMove) => boolean): KitMove[] {
+  if (band) {
+    const banded = freshStep(pool.filter((move) => move.gear === "band"), recent, place, taken, wish);
+    if (banded.pool.length && banded.step <= 3) return banded.pool;
+  }
+  return freshStep(pool, recent, place, taken, wish).pool;
+}
+
+function drawStrength(input: StrengthInput, table: Table, byId: Map<string, KitMove>, recent: KitRecent, reroll: number): KitItem[] {
+  const { setup, level, focus } = input;
+  const rand = seededRandom(kitSeed(input.date, `strength-${focus}-${table.minutes}`, input.salt, reroll));
+  const coin = rand() < 0.5 ? 0 : 1;
+  const all = input.moves.filter((move) => strengthOk(move, setup, level)).sort(sortById);
+  const pools = table.slots.map((slot) => all.filter((move) => move.part === slot.part));
+  const bands = bandSlots(table.slots, focus, pools, setup);
+  const places = placesOf(table.slots.map((slot) => slot.slot));
+  const taken = new Set<string>();
+  const used = new Set<string>();
+  const items: KitItem[] = [];
+  table.slots.forEach((slot, i) => {
+    const before = byId.get(previousAt(recent[0], places[i]) ?? "");
+    // 꼴 번갈아: 직전에 이 칸이 쓴 꼴 무리의 반대쪽. 처음이면 씨앗 동전(flip 칸은 거꾸로).
+    let phase = (coin + (slot.flip ? 1 : 0)) % 2;
+    const last = before ? groupOf(slot.part, before.pattern) : -1;
+    if (last >= 0) phase = 1 - last;
+    const fixed = (move: KitMove) => !slot.patterns || (!!move.pattern && slot.patterns.includes(move.pattern));
+    const turn = (move: KitMove) => !slot.alt || (!!move.pattern && ALTERNATE[slot.part][phase].includes(move.pattern));
+    const fresh = poolFor(pools[i], recent, places[i], taken, bands.has(i), (move) => fixed(move) && turn(move));
+    const wishes: ((move: KitMove) => boolean)[] = [fixed, turn];
+    wishes.push((move) => !move.pattern || !used.has(`${slot.part}:${move.pattern}`));
+    if (setup.floor && slot.part === "core") wishes.push((move) => move.stance === "floor");
+    if (setup.floor && slot.part === "glute") {
+      const stance = before ? (before.stance === "floor" ? "stand" : "floor") : coin ? "floor" : "stand";
+      wishes.push((move) => move.stance === stance);
+    }
+    const move = drawOne(prefer(fresh, wishes), rand);
+    if (!move) return;
+    taken.add(move.id);
+    if (move.pattern) used.add(`${slot.part}:${move.pattern}`);
+    items.push(itemOf(slot.slot, move, move.dose.value, setsFor(level, move.dose.sets)));
+  });
+  const maxSets = level <= 3 ? 0 : level === 4 ? 3 : 4;
+  return fitItems(items, input.minutes * 60, byId, { maxSets, minSets: 1, minItems: Math.min(3, items.length), maxRest: 90, keepHead: 1 });
+}
+
+/** 근력 목록. 표가 없으면(밴드 15분인데 밴드가 없음) 빈 목록. */
+export function buildStrength(input: StrengthInput): StrengthRoutine {
+  const minutes = Math.max(5, input.minutes);
+  const table = strengthTableFor(input.focus, minutes, input.setup);
+  if (!table) return { focus: input.focus, minutes, items: [], seconds: 0 };
+  const byId = indexMoves(input.moves);
+  const base = input.recent ?? [];
+  const run = { ...input, minutes };
+  // [↻]: 준비 · 마무리와 같은 방법(앞서 뽑은 목록을 최근으로).
+  const shown: KitRecent[number][] = [];
+  let items = drawStrength(run, table, byId, base, 0);
+  for (let r = 1; r <= Math.max(0, Math.floor(input.reroll ?? 0)); r += 1) {
+    shown.unshift(picksOf(items));
+    items = drawStrength(run, table, byId, [...shown, ...base], r);
+  }
+  return { focus: input.focus, minutes, items, seconds: totalSeconds(items, byId) };
+}

@@ -1,0 +1,1022 @@
+{
+ "note": "lib/kit 시험 값 40개(§64-7 · 64-10 5): 사이트 · 앱이 같은 입력이면 같은 목록. 동작 자료 = tests/support/kit-moves.mjs(임시 133동작) — 21-D1 moves.json 판 2가 나오면 그 자료로 다시 만들어요. 날짜 · 씨앗 · 최근 기록 · [↻] 수는 input 에 다 들어 있어요.",
+ "moves": "tests/support/kit-moves.mjs",
+ "cases": [
+  {
+   "id": "01-warmup",
+   "fn": "warmup",
+   "input": {
+    "date": "2026-12-12",
+    "minutes": 5,
+    "level": 3,
+    "next": "run"
+   },
+   "expect": {
+    "template": "warmup-easy-5",
+    "moves": [
+     "brisk-walk",
+     "heel-toe-walk",
+     "leg-cradle",
+     "butt-kicks",
+     "walking-lunge"
+    ],
+    "seconds": 306,
+    "suggest": null
+   }
+  },
+  {
+   "id": "02-warmup",
+   "fn": "warmup",
+   "input": {
+    "date": "2026-12-12",
+    "minutes": 5,
+    "level": 3,
+    "next": "run",
+    "reroll": 1
+   },
+   "expect": {
+    "template": "warmup-easy-5",
+    "moves": [
+     "step-jack",
+     "calf-raise",
+     "knee-hug",
+     "toy-soldier",
+     "side-lunge"
+    ],
+    "seconds": 302,
+    "suggest": null
+   }
+  },
+  {
+   "id": "03-warmup",
+   "fn": "warmup",
+   "input": {
+    "date": "2026-12-13",
+    "minutes": 8,
+    "level": 4,
+    "next": "run"
+   },
+   "expect": {
+    "template": "warmup-dynamic-8",
+    "moves": [
+     "easy-jog",
+     "ankle-circle",
+     "leg-swing-side",
+     "leg-cradle",
+     "butt-kicks",
+     "side-lunge",
+     "lunge-twist"
+    ],
+    "seconds": 485,
+    "suggest": null
+   }
+  },
+  {
+   "id": "04-warmup",
+   "fn": "warmup",
+   "input": {
+    "date": "2026-12-14",
+    "minutes": 12,
+    "level": 5,
+    "next": "run",
+    "run": "interval"
+   },
+   "expect": {
+    "template": "warmup-interval-12",
+    "moves": [
+     "easy-jog",
+     "ankle-circle",
+     "knee-hug",
+     "leg-swing-front",
+     "walking-lunge",
+     "torso-twist",
+     "a-march",
+     "butt-kicks",
+     "strides"
+    ],
+    "seconds": 719,
+    "suggest": null
+   }
+  },
+  {
+   "id": "05-warmup",
+   "fn": "warmup",
+   "input": {
+    "date": "2026-12-15",
+    "minutes": 15,
+    "level": 6,
+    "next": "run",
+    "run": "race"
+   },
+   "expect": {
+    "template": "warmup-race-15",
+    "moves": [
+     "easy-jog",
+     "calf-pump",
+     "knee-hug",
+     "leg-swing-side",
+     "toy-soldier",
+     "quad-pull",
+     "lunge-twist",
+     "a-march",
+     "butt-kicks",
+     "strides"
+    ],
+    "seconds": 904,
+    "suggest": null
+   }
+  },
+  {
+   "id": "06-warmup",
+   "fn": "warmup",
+   "input": {
+    "date": "2026-12-16",
+    "minutes": 5,
+    "level": 0,
+    "next": "strength"
+   },
+   "expect": {
+    "template": "warmup-spot-5",
+    "moves": [
+     "step-jack",
+     "calf-raise",
+     "side-shuffle",
+     "good-morning",
+     "side-lunge",
+     "arm-circle"
+    ],
+    "seconds": 342,
+    "suggest": null
+   }
+  },
+  {
+   "id": "07-warmup",
+   "fn": "warmup",
+   "input": {
+    "date": "2026-12-16",
+    "minutes": 5,
+    "level": 7,
+    "next": "strength",
+    "salt": "b2"
+   },
+   "expect": {
+    "template": "warmup-spot-5",
+    "moves": [
+     "brisk-walk",
+     "ankle-circle",
+     "hip-circle",
+     "toy-soldier",
+     "reverse-lunge",
+     "arm-circle"
+    ],
+    "seconds": 342,
+    "suggest": null
+   }
+  },
+  {
+   "id": "08-warmup",
+   "fn": "warmup",
+   "input": {
+    "date": "2026-12-17",
+    "minutes": 3,
+    "level": 1,
+    "next": "walk"
+   },
+   "expect": {
+    "template": "warmup-walk-3",
+    "moves": [
+     "heel-toe-walk",
+     "hip-circle",
+     "butt-kicks"
+    ],
+    "seconds": 172,
+    "suggest": null
+   }
+  },
+  {
+   "id": "09-warmup",
+   "fn": "warmup",
+   "input": {
+    "date": "2026-12-18",
+    "minutes": 10,
+    "level": 4,
+    "template": "warmup-cold-10",
+    "tempC": 2
+   },
+   "expect": {
+    "template": "warmup-cold-10",
+    "moves": [
+     "brisk-walk",
+     "calf-pump",
+     "hip-circle",
+     "leg-swing-side",
+     "toy-soldier",
+     "squat",
+     "lunge-twist",
+     "step-jack"
+    ],
+    "seconds": 607,
+    "suggest": null
+   }
+  },
+  {
+   "id": "10-warmup",
+   "fn": "warmup",
+   "input": {
+    "date": "2026-12-19",
+    "minutes": 6,
+    "level": 2,
+    "next": "run",
+    "tempC": 3
+   },
+   "expect": {
+    "template": "warmup-easy-5",
+    "moves": [
+     "brisk-walk",
+     "calf-pump",
+     "hip-circle",
+     "toy-soldier",
+     "squat"
+    ],
+    "seconds": 360,
+    "suggest": "warmup-cold-10"
+   }
+  },
+  {
+   "id": "11-warmup",
+   "fn": "warmup",
+   "input": {
+    "date": "2026-12-20",
+    "minutes": 8,
+    "level": 8,
+    "next": "run",
+    "recent": [
+     [
+      {
+       "slot": "P",
+       "move": "brisk-walk"
+      },
+      {
+       "slot": "A",
+       "move": "ankle-circle"
+      },
+      {
+       "slot": "H",
+       "move": "hip-circle"
+      },
+      {
+       "slot": "H",
+       "move": "knee-hug"
+      },
+      {
+       "slot": "B",
+       "move": "leg-swing-front"
+      },
+      {
+       "slot": "F",
+       "move": "squat"
+      },
+      {
+       "slot": "T",
+       "move": "torso-twist"
+      }
+     ]
+    ]
+   },
+   "expect": {
+    "template": "warmup-dynamic-8",
+    "moves": [
+     "step-jack",
+     "calf-pump",
+     "leg-cradle",
+     "lunge-reach",
+     "good-morning",
+     "reverse-lunge",
+     "lunge-twist"
+    ],
+    "seconds": 481,
+    "suggest": null
+   }
+  },
+  {
+   "id": "12-warmup",
+   "fn": "warmup",
+   "input": {
+    "date": "2026-12-21",
+    "minutes": 20,
+    "level": 5,
+    "next": "run",
+    "reroll": 3
+   },
+   "expect": {
+    "template": "warmup-interval-12",
+    "moves": [
+     "easy-jog",
+     "ankle-circle",
+     "leg-cradle",
+     "butt-kicks",
+     "walking-lunge",
+     "arm-circle",
+     "carioca",
+     "high-knees",
+     "strides"
+    ],
+    "seconds": 1194,
+    "suggest": null
+   }
+  },
+  {
+   "id": "13-cooldown",
+   "fn": "cooldown",
+   "input": {
+    "date": "2026-12-12",
+    "minutes": 5,
+    "level": 3,
+    "next": "run"
+   },
+   "expect": {
+    "template": "cooldown-stretch-5",
+    "moves": [
+     "slow-walk",
+     "soleus-stretch",
+     "quad-stretch",
+     "standing-hamstring-stretch",
+     "standing-figure-four"
+    ],
+    "seconds": 300
+   }
+  },
+  {
+   "id": "14-cooldown",
+   "fn": "cooldown",
+   "input": {
+    "date": "2026-12-12",
+    "minutes": 5,
+    "level": 3,
+    "next": "run",
+    "reroll": 2
+   },
+   "expect": {
+    "template": "cooldown-stretch-5",
+    "moves": [
+     "slow-walk",
+     "soleus-stretch",
+     "quad-stretch",
+     "standing-hamstring-stretch",
+     "standing-figure-four"
+    ],
+    "seconds": 300
+   }
+  },
+  {
+   "id": "15-cooldown",
+   "fn": "cooldown",
+   "input": {
+    "date": "2026-12-13",
+    "minutes": 3,
+    "level": 0,
+    "next": "walk"
+   },
+   "expect": {
+    "template": "cooldown-walk-3",
+    "moves": [
+     "slow-walk",
+     "calf-stretch",
+     "quad-stretch"
+    ],
+    "seconds": 185
+   }
+  },
+  {
+   "id": "16-cooldown",
+   "fn": "cooldown",
+   "input": {
+    "date": "2026-12-14",
+    "minutes": 10,
+    "level": 4,
+    "next": "run",
+    "run": "interval"
+   },
+   "expect": {
+    "template": "cooldown-full-10",
+    "moves": [
+     "slow-walk",
+     "calf-stretch",
+     "soleus-stretch",
+     "standing-shin-stretch",
+     "standing-figure-four",
+     "quad-stretch",
+     "standing-hamstring-stretch",
+     "wide-fold",
+     "side-bend-stretch"
+    ],
+    "seconds": 600
+   }
+  },
+  {
+   "id": "17-cooldown",
+   "fn": "cooldown",
+   "input": {
+    "date": "2026-12-15",
+    "minutes": 15,
+    "level": 6,
+    "next": "run",
+    "run": "long"
+   },
+   "expect": {
+    "template": "cooldown-long-15",
+    "moves": [
+     "slow-walk",
+     "soleus-stretch",
+     "standing-shin-stretch",
+     "standing-hip-flexor-stretch",
+     "standing-hamstring-stretch",
+     "adductor-stretch",
+     "it-band-stretch",
+     "cross-arm-stretch",
+     "quad-stretch",
+     "forward-fold",
+     "standing-figure-four",
+     "side-bend-stretch",
+     "deep-breath"
+    ],
+    "seconds": 895
+   }
+  },
+  {
+   "id": "18-cooldown",
+   "fn": "cooldown",
+   "input": {
+    "date": "2026-12-16",
+    "minutes": 6,
+    "level": 2,
+    "template": "cooldown-calf-foot-6"
+   },
+   "expect": {
+    "template": "cooldown-calf-foot-6",
+    "moves": [
+     "deep-breath",
+     "soleus-stretch",
+     "calf-stretch",
+     "ankle-circle",
+     "standing-shin-stretch"
+    ],
+    "seconds": 358
+   }
+  },
+  {
+   "id": "19-cooldown",
+   "fn": "cooldown",
+   "input": {
+    "date": "2026-12-17",
+    "minutes": 8,
+    "level": 5,
+    "template": "cooldown-hip-8"
+   },
+   "expect": {
+    "template": "cooldown-hip-8",
+    "moves": [
+     "deep-breath",
+     "quad-stretch",
+     "standing-hip-flexor-stretch",
+     "standing-figure-four",
+     "it-band-stretch",
+     "adductor-stretch",
+     "side-bend-stretch"
+    ],
+    "seconds": 490
+   }
+  },
+  {
+   "id": "20-cooldown",
+   "fn": "cooldown",
+   "input": {
+    "date": "2026-12-18",
+    "minutes": 7,
+    "level": 4,
+    "next": "run"
+   },
+   "expect": {
+    "template": "cooldown-stretch-5",
+    "moves": [
+     "slow-walk",
+     "calf-stretch",
+     "quad-stretch",
+     "standing-hamstring-stretch",
+     "it-band-stretch"
+    ],
+    "seconds": 425
+   }
+  },
+  {
+   "id": "21-cooldown",
+   "fn": "cooldown",
+   "input": {
+    "date": "2026-12-19",
+    "minutes": 12,
+    "level": 8,
+    "next": "run",
+    "run": "hill"
+   },
+   "expect": {
+    "template": "cooldown-full-10",
+    "moves": [
+     "slow-walk",
+     "calf-stretch",
+     "soleus-stretch",
+     "standing-toe-stretch",
+     "it-band-stretch",
+     "quad-stretch",
+     "standing-hamstring-stretch",
+     "wide-fold",
+     "standing-twist"
+    ],
+    "seconds": 720
+   }
+  },
+  {
+   "id": "22-cooldown",
+   "fn": "cooldown",
+   "input": {
+    "date": "2026-12-20",
+    "minutes": 5,
+    "level": 4,
+    "next": "run",
+    "recent": [
+     [
+      {
+       "slot": "W",
+       "move": "slow-walk"
+      },
+      {
+       "slot": "C",
+       "move": "calf-stretch"
+      },
+      {
+       "slot": "Q",
+       "move": "quad-stretch"
+      },
+      {
+       "slot": "M",
+       "move": "forward-fold"
+      },
+      {
+       "slot": "G",
+       "move": "it-band-stretch"
+      }
+     ]
+    ]
+   },
+   "expect": {
+    "template": "cooldown-stretch-5",
+    "moves": [
+     "slow-walk",
+     "soleus-stretch",
+     "standing-hip-flexor-stretch",
+     "standing-hamstring-stretch",
+     "standing-figure-four"
+    ],
+    "seconds": 320
+   }
+  },
+  {
+   "id": "23-strength",
+   "fn": "strength",
+   "input": {
+    "date": "2026-12-12",
+    "minutes": 10,
+    "setup": {
+     "floor": false,
+     "band": false
+    },
+    "focus": "full",
+    "level": 0
+   },
+   "expect": {
+    "moves": [
+     "good-morning",
+     "standing-kickback",
+     "standing-wood-chop",
+     "toe-yoga"
+    ],
+    "seconds": 554
+   }
+  },
+  {
+   "id": "24-strength",
+   "fn": "strength",
+   "input": {
+    "date": "2026-12-12",
+    "minutes": 15,
+    "setup": {
+     "floor": false,
+     "band": true
+    },
+    "focus": "full",
+    "level": 4
+   },
+   "expect": {
+    "moves": [
+     "split-squat",
+     "band-walk",
+     "knee-drive-hold",
+     "calf-raise",
+     "band-pull-apart"
+    ],
+    "seconds": 920
+   }
+  },
+  {
+   "id": "25-strength",
+   "fn": "strength",
+   "input": {
+    "date": "2026-12-12",
+    "minutes": 20,
+    "setup": {
+     "floor": true,
+     "band": false
+    },
+    "focus": "full",
+    "level": 5
+   },
+   "expect": {
+    "moves": [
+     "hamstring-walkout",
+     "side-leg-raise",
+     "bridge-march",
+     "leg-lower",
+     "side-plank",
+     "single-calf-raise",
+     "prone-y"
+    ],
+    "seconds": 1204
+   }
+  },
+  {
+   "id": "26-strength",
+   "fn": "strength",
+   "input": {
+    "date": "2026-12-12",
+    "minutes": 30,
+    "setup": {
+     "floor": true,
+     "band": true
+    },
+    "focus": "full",
+    "level": 7
+   },
+   "expect": {
+    "moves": [
+     "split-squat",
+     "hamstring-walkout",
+     "band-standing-abduction",
+     "band-kickback",
+     "bear-hold",
+     "side-plank",
+     "calf-raise",
+     "single-leg-balance",
+     "band-pull-apart"
+    ],
+    "seconds": 1794
+   }
+  },
+  {
+   "id": "27-strength",
+   "fn": "strength",
+   "input": {
+    "date": "2026-12-13",
+    "minutes": 10,
+    "setup": {
+     "floor": false,
+     "band": false
+    },
+    "focus": "leg",
+    "level": 3
+   },
+   "expect": {
+    "moves": [
+     "side-lunge",
+     "good-morning",
+     "squat",
+     "reverse-lunge"
+    ],
+    "seconds": 580
+   }
+  },
+  {
+   "id": "28-strength",
+   "fn": "strength",
+   "input": {
+    "date": "2026-12-13",
+    "minutes": 10,
+    "setup": {
+     "floor": true,
+     "band": true
+    },
+    "focus": "glute",
+    "level": 4
+   },
+   "expect": {
+    "moves": [
+     "band-bridge",
+     "clamshell",
+     "band-knee-drive",
+     "single-leg-rdl"
+    ],
+    "seconds": 590
+   }
+  },
+  {
+   "id": "29-strength",
+   "fn": "strength",
+   "input": {
+    "date": "2026-12-14",
+    "minutes": 10,
+    "setup": {
+     "floor": true,
+     "band": false
+    },
+    "focus": "core",
+    "level": 6
+   },
+   "expect": {
+    "moves": [
+     "dead-bug",
+     "bird-dog",
+     "side-plank",
+     "superman"
+    ],
+    "seconds": 604
+   }
+  },
+  {
+   "id": "30-strength",
+   "fn": "strength",
+   "input": {
+    "date": "2026-12-14",
+    "minutes": 10,
+    "setup": {
+     "floor": false,
+     "band": true
+    },
+    "focus": "upper",
+    "level": 5
+   },
+   "expect": {
+    "moves": [
+     "band-row",
+     "band-pull-down",
+     "palm-press",
+     "band-external-rotation"
+    ],
+    "seconds": 592
+   }
+  },
+  {
+   "id": "31-strength",
+   "fn": "strength",
+   "input": {
+    "date": "2026-12-15",
+    "minutes": 8,
+    "setup": {
+     "floor": false,
+     "band": false
+    },
+    "focus": "calf",
+    "level": 4
+   },
+   "expect": {
+    "moves": [
+     "pogo",
+     "heel-toe-walk",
+     "short-foot",
+     "single-leg-balance"
+    ],
+    "seconds": 470
+   }
+  },
+  {
+   "id": "32-strength",
+   "fn": "strength",
+   "input": {
+    "date": "2026-12-15",
+    "minutes": 12,
+    "setup": {
+     "floor": true,
+     "band": true
+    },
+    "focus": "knee",
+    "level": 2
+   },
+   "expect": {
+    "moves": [
+     "squat",
+     "clamshell",
+     "band-bridge",
+     "single-leg-balance",
+     "reverse-lunge"
+    ],
+    "seconds": 722
+   }
+  },
+  {
+   "id": "33-strength",
+   "fn": "strength",
+   "input": {
+    "date": "2026-12-16",
+    "minutes": 8,
+    "setup": {
+     "floor": true,
+     "band": false
+    },
+    "focus": "ankle",
+    "level": 8
+   },
+   "expect": {
+    "moves": [
+     "single-leg-balance",
+     "heel-toe-walk",
+     "bent-knee-calf-raise",
+     "toe-yoga"
+    ],
+    "seconds": 475
+   }
+  },
+  {
+   "id": "34-strength",
+   "fn": "strength",
+   "input": {
+    "date": "2026-12-16",
+    "minutes": 15,
+    "setup": {
+     "floor": true,
+     "band": true
+    },
+    "focus": "band",
+    "level": 5
+   },
+   "expect": {
+    "moves": [
+     "band-walk",
+     "band-knee-drive",
+     "band-squat",
+     "band-kickback",
+     "band-pull-down",
+     "band-row"
+    ],
+    "seconds": 888
+   }
+  },
+  {
+   "id": "35-strength",
+   "fn": "strength",
+   "input": {
+    "date": "2026-12-17",
+    "minutes": 15,
+    "setup": {
+     "floor": false,
+     "band": false
+    },
+    "focus": "full",
+    "level": 4,
+    "reroll": 1
+   },
+   "expect": {
+    "moves": [
+     "good-morning",
+     "standing-kickback",
+     "standing-knee-elbow",
+     "single-leg-balance",
+     "w-pull"
+    ],
+    "seconds": 899
+   }
+  },
+  {
+   "id": "36-strength",
+   "fn": "strength",
+   "input": {
+    "date": "2026-12-18",
+    "minutes": 10,
+    "setup": {
+     "floor": true,
+     "band": false
+    },
+    "focus": "full",
+    "level": 4,
+    "recent": [
+     [
+      {
+       "slot": "leg",
+       "move": "squat"
+      },
+      {
+       "slot": "glute",
+       "move": "bridge"
+      },
+      {
+       "slot": "core",
+       "move": "plank"
+      },
+      {
+       "slot": "calf",
+       "move": "calf-raise"
+      }
+     ]
+    ]
+   },
+   "expect": {
+    "moves": [
+     "good-morning",
+     "standing-abduction",
+     "side-plank",
+     "toe-yoga"
+    ],
+    "seconds": 592
+   }
+  },
+  {
+   "id": "37-swap",
+   "fn": "swap",
+   "input": {
+    "id": "squat",
+    "setup": {
+     "floor": false,
+     "band": false
+    },
+    "level": 4,
+    "kind": "strength",
+    "exclude": [
+     "squat",
+     "bridge"
+    ]
+   },
+   "expect": {
+    "moves": [
+     "lunge",
+     "reverse-lunge",
+     "side-lunge"
+    ]
+   }
+  },
+  {
+   "id": "38-swap",
+   "fn": "swap",
+   "input": {
+    "id": "calf-stretch",
+    "setup": {
+     "floor": true,
+     "band": true
+    },
+    "level": 3,
+    "kind": "cooldown",
+    "slot": "C"
+   },
+   "expect": {
+    "moves": [
+     "soleus-stretch",
+     "ankle-circle",
+     "standing-shin-stretch"
+    ]
+   }
+  },
+  {
+   "id": "39-easier",
+   "fn": "easier",
+   "input": {
+    "id": "side-leg-raise",
+    "setup": {
+     "floor": true,
+     "band": false
+    },
+    "level": 4,
+    "kind": "strength",
+    "value": 15
+   },
+   "expect": {
+    "moves": [
+     "side-leg-raise"
+    ],
+    "half": 8
+   }
+  },
+  {
+   "id": "40-easier",
+   "fn": "easier",
+   "input": {
+    "id": "single-leg-rdl",
+    "setup": {
+     "floor": false,
+     "band": false
+    },
+    "level": 6,
+    "kind": "strength"
+   },
+   "expect": {
+    "moves": [
+     "good-morning"
+    ]
+   }
+  }
+ ]
+}
