@@ -106,6 +106,7 @@ function installFakeDb({ me, admin, kick: KICK }) {
     get_room_action_log: () => ok(log.map((line) => ({ ...line }))),
     report_room_action: (args) => { const line = log.find((row) => row.id === args.p_action_id); if (line) { line.reported = true; line.reportable = false; } return ok("rep-1"); },
     request_meet_place: () => ok("req-9"),
+    create_meetup_at: (args) => ok({ meetup_id: "u-at", status: "recruiting", region_code: args.p.region_code ?? "서울 마포구" }),
     admin_list_place_requests: (args) => ok(requests.filter((row) => row.status === args.p_status).map((row) => ({ ...row }))),
     admin_approve_place_request: (args) => { const row = requests.find((item) => item.id === args.p_request_id); row.status = "APPROVED"; return ok("place-new"); },
     admin_reject_place_request: (args) => { const row = requests.find((item) => item.id === args.p_request_id); row.status = "REJECTED"; row.decision_note = args.p_reason; return ok(null); },
@@ -272,30 +273,28 @@ try {
     assert.equal((await calls(page, "report_room_action"))[0].p_action_id, KICK_ID);
   });
 
-  // ── 장소 추가 요청: 지도에서 핀 고르기 → 그 좌표로 요청 ──
+  // ── 정모 열기 1단계(⑲ 19-M1): 지도 가운데 핀을 화살표로 옮김 → 장소 이름 → [다음] → create_meetup_at(핀 소수 넷째 자리 · 이름) ──
   for (const [width, height] of [[1024, 900], [1280, 900], [1440, 1000], [1920, 1080]]) {
     await withPage(width, height, async (page) => {
-      await open(page, "/meet/", ".mb-live .mt-l1");
+      await open(page, "/meet/", ".mb-live .mf-list");
       await page.getByRole("button", { name: "정모 열기" }).first().click();
       const create = dialog(page, "정모 열기");
-      await create.getByRole("button", { name: "장소 추가 요청" }).click();
-      const map = create.getByRole("group", { name: /요청할 장소 핀/ });
+      const map = create.getByRole("group", { name: /정모 장소 핀/ });
       await map.waitFor();
-      const before = await create.locator(".pp-xy").innerText();
       await map.focus();
       await page.keyboard.press("ArrowRight");
       await page.keyboard.press("ArrowUp");
-      const after = (await create.locator(".pp-xy").innerText()).trim();
-      assert.notEqual(after, before.trim(), `${width}: 화살표로 핀 옮김`);
-      assert.match(await create.locator(".pp-pub").innerText(), /공공장소만/);
-      await fit(page, ".mt-req-form", `장소 요청 핀 ${width}`);
-      if (width === 1440) await axe(page, "장소 요청 핀");
-      await create.getByLabel(/장소 이름/).fill("성미산 둘레길 입구");
-      await create.getByRole("button", { name: "요청 보내기" }).click();
-      await create.getByText("요청 보냄 · 확인 뒤 알림").waitFor();
-      const sent = (await calls(page, "request_meet_place"))[0];
-      assert.equal(`${sent.p_lat.toFixed(4)}, ${sent.p_lon.toFixed(4)}`, after, `${width}: 핀 좌표로 보냄`);
-      assert.equal(sent.p_region_code, "서울 마포구");
+      assert.match(await create.locator(".mc1-chips").innerText(), /공공장소만/);
+      await create.getByLabel("장소 이름", { exact: true }).fill("성미산 둘레길 입구");
+      await fit(page, ".mc1", `정모 장소 핀 ${width}`);
+      if (width === 1440) await axe(page, "정모 장소 핀");
+      await create.locator(".mc1-next").click();
+      await create.locator('button[type="submit"]').click();
+      await waitCall(page, "create_meetup_at");
+      const sent = (await calls(page, "create_meetup_at"))[0].p;
+      assert.equal(sent.pin.label, "성미산 둘레길 입구", `${width}: 핀 이름`);
+      for (const v of [sent.pin.lat, sent.pin.lon]) assert.equal(Math.round(v * 1e4) / 1e4, v, `${width}: 핀 소수 넷째 자리`);
+      assert.ok(sent.pin.lat > 33 && sent.pin.lat < 39 && sent.pin.lon > 124 && sent.pin.lon < 132, `${width}: 한국 안`);
     });
   }
 

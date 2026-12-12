@@ -1,6 +1,6 @@
 // 로그인 회원 화면(16단계 "실제로 작동")을 가짜 로그인(window.__robomAuthMock) + 가짜 서버 창구(window.__robomLiveDb)로 브라우저에서 확인한다.
 // 빌드에는 서버 값이 없으므로 진짜 서버에는 붙지 않는다. 가짜 창구는 lib/live 의 LiveDb 모양(rpc · query · insert · listen)을 메모리 안 표로 흉내 낸다.
-// 본다: /meet/ 정모 상태(출석 확인 · 함께 뛴 사람 칭찬 +0.1) · 온도 이의 신청 · 정모 열기(로봄 장소 고르기 · 장소 추가 요청 → "요청 보냄 · 확인 뒤 알림")
+// 본다: /meet/ 정모 상태(출석 확인 · 함께 뛴 사람 칭찬 +0.1) · 온도 이의 신청 · 정모 열기(1단계 핀 · 찾기 칸 로봄 장소 → 옛 서버면 create_meetup)
 //       /meet/chat/ 목록 안 읽은 수 · /meet/chat/room/ 방 창 · 서버가 가린 말 · 보내기 경고 · 실시간 새 말 · 이모티콘 id · /me/ 내 목표 · 모임에서 보이는 나.
 // 폭 1440·834·390, 가로 넘침 0 · 접근성(axe) 0 · 콘솔 오류 0. 먼저 build + prerender(`npm run test:e2e` 가 함께 돌린다).
 import assert from "node:assert/strict";
@@ -163,7 +163,8 @@ try {
       await open(page, "/meet/", ".mb-live .mt-sts");
       const body = await page.locator("main").innerText();
       assert.doesNotMatch(body, /미리 보기 화면|피리/, `${width}: 회원 화면에 미리 보기 상태·예시 러너 없음`);
-      assert.match(await page.locator(".mt-l1").innerText(), /일요일 새벽 8K/, `${width}: 내 동네 정모(서버)`);
+      await page.locator(".mf-list .mf-card", { hasText: "일요일 새벽 8K" }).waitFor();
+      assert.match(await page.locator(".mf-list").innerText(), /일요일 새벽 8K/, `${width}: 정모 찾기 목록(서버)`);
       assert.match(await page.locator(".mt-rooms").innerText(), /망원 새벽 크루/, `${width}: 내 톡방(서버)`);
       assert.equal((await page.locator(".mt-rooms .mt-badge").first().innerText()).trim(), "3", `${width}: 안 읽은 수`);
       // 출석 확인(연 사람): 둘 다 고르기 전에는 저장 잠김
@@ -195,24 +196,18 @@ try {
       assert.deepEqual(await calls(page, "appeal_temp_change"), [{ p_ledger_id: 11, p_body: "그날은 출발 3시간 전에 취소했어요" }]);
       assert.equal(await noOverflow(page), true, `${width}: 모임 가로 넘침`);
       await axe(page, `회원 모임 ${width}`);
-      // 정모 열기: 로봄 장소(마포구 먼저) · 장소 추가 요청 · 서버 장소 id 로 열기
+      // 정모 열기(⑲ 19-M1 1단계 = 핀): 찾기 칸에서 로봄 장소 → 핀이 그 자리 · 이름 채움 → [다음] → 열기.
+      // 서버에 create_meetup_at 이 아직 없으면(이 가짜 창구) 핀 300m 안 로봄 장소로 옛 create_meetup — 서버 장소 id 로 열림.
       await page.getByRole("button", { name: "정모 열기" }).first().click();
       const create = page.locator("dialog[open]", { hasText: "정모 열기" });
-      await create.waitFor();
-      const firstPlaces = await create.getByRole("radiogroup", { name: "거점" }).locator(".mt-fchip").allInnerTexts();
-      assert.ok(firstPlaces.includes("망원한강공원"), `${width}: 마포구 장소 먼저 ${firstPlaces}`);
-      await create.getByRole("button", { name: "장소 추가 요청" }).click();
-      await create.getByLabel(/장소 이름/).fill("성미산 둘레길");
-      await create.getByRole("radiogroup", { name: "장소 종류" }).getByRole("radio", { name: "언덕" }).click();
-      await create.getByRole("button", { name: "요청 보내기" }).click();
-      await create.getByText("요청 보냄 · 확인 뒤 알림").waitFor();
-      const request = (await calls(page, "request_meet_place"))[0];
-      assert.equal(request.p_name, "성미산 둘레길");
-      assert.equal(request.p_category, "hill");
-      assert.equal(request.p_region_code, "서울 마포구");
-      await create.getByRole("radio", { name: "망원한강공원" }).click();
+      await create.locator(".mc1 .pp-map").waitFor();
+      await create.getByRole("textbox", { name: /로봄 코스 · 장소 이름 찾기/ }).fill("망원");
+      await create.getByRole("option", { name: /망원한강공원/ }).first().click();
+      assert.equal(await create.getByLabel("장소 이름", { exact: true }).inputValue(), "망원한강공원", `${width}: 로봄 장소 이름 채움`);
+      await create.locator(".mc1-next").click();
       await create.locator('button[type="submit"]').click();
       await page.waitForFunction(() => window.__liveCalls.some((call) => call.rpc === "create_meetup"));
+      assert.equal((await calls(page, "create_meetup_at")).length, 1, `${width}: 핀 정모 열기 먼저 부름`);
       const made = (await calls(page, "create_meetup"))[0];
       assert.equal(made.p_meet_place_id, "p-mangwon", `${width}: 로봄 장소 id → 서버 장소`);
       assert.match(made.p_starts_at, /^\d{4}-\d{2}-\d{2}T07:00:00\+09:00$/);
@@ -253,17 +248,18 @@ try {
 
   // ── 내 동네가 부산 해운대구인 회원(QA 9): 머리줄·정모 열기 장소·추천 톡방이 내 동네 기준 ──
   await withMember(1280, 900, async (page) => {
-    await open(page, "/meet/", ".mb-live .mt-l1");
-    assert.match(await page.locator(".mt-where").innerText(), /부산 해운대구\s*기준/, "맨 위 내 위치 줄 = 회원 동네(§55)");
-    assert.doesNotMatch(await page.locator(".mt-l1").innerText(), /일요일 새벽 8K/, "마포 정모는 내 동네 칸에 없음");
+    await open(page, "/meet/", ".mb-live .mf-list");
+    assert.match(await page.locator(".mf-base").innerText(), /해운대구/, "맨 위 기준 칩 = 회원 동네(§55)");
+    const mapo = page.locator(".mf-list .mf-card", { hasText: "일요일 새벽 8K" });
+    await mapo.waitFor();
+    assert.ok(Number((await mapo.locator(".mf-where b").innerText()).replace(/km$/, "")) > 200, "마포 정모는 멀리(가까운 순 뒤)");
     await page.getByRole("button", { name: "정모 열기" }).first().click();
     const create = page.locator("dialog[open]", { hasText: "정모 열기" });
-    await create.waitFor();
-    const chips = await create.getByRole("radiogroup", { name: "거점" }).locator(".mt-fchip").allInnerTexts();
-    // 해운대구 장소 7곳(동백섬·수영강·해운대 해변 + 러닝 코스 §54 에서 더한 송정해수욕장·APEC나루공원·블루라인파크 + 대개편 D2 의 대천공원)이 모두 다른 구보다 먼저
-    const haeundae = ["동백섬", "수영강", "해운대 해변", "송정해수욕장", "APEC나루공원", "해운대 블루라인파크 산책로", "대천공원"];
-    assert.deepEqual(chips.slice(0, haeundae.length).sort(), [...haeundae].sort(), `해운대구 장소 먼저: ${chips}`);
-    assert.ok(!chips.includes("망원한강공원"), "마포 장소 없음");
+    await create.locator(".mc1 .pp-map").waitFor();
+    // 첫 핀 = 내 동네(해운대구) 가운데 → 찾기 결과도 가까운 순: 해운대구 장소가 마포보다 먼저
+    await create.getByRole("textbox", { name: /로봄 코스 · 장소 이름 찾기/ }).fill("공원");
+    const first = (await create.getByRole("option").first().innerText()).trim();
+    assert.match(first, /부산|해운대|APEC|대천|동백|수영|송정/, `해운대구 장소 먼저: ${first}`);
     await page.keyboard.press("Escape");
     await open(page, "/meet/chat/", ".mb-live .mc-list");
     assert.match(await page.locator(".mt-where").innerText(), /부산 해운대구\s*기준/, "톡방 맨 위 내 동네");
@@ -298,7 +294,7 @@ try {
     await axe(page, "회원 내 정보");
   });
 
-  console.log("live e2e (가짜 로그인 + 가짜 서버): 모임·톡방 1440·834·390 · 정모 상태(출석 확인·칭찬 +0.1) · 온도 이의 신청 · 로봄 장소 고르기·장소 추가 요청 · 안 읽은 수 · 가림 · 실시간 · 이모티콘 id · 내 정보 — 통과");
+  console.log("live e2e (가짜 로그인 + 가짜 서버): 모임·톡방 1440·834·390 · 정모 상태(출석 확인·칭찬 +0.1) · 온도 이의 신청 · 정모 열기 핀 · 로봄 장소 찾기 · 안 읽은 수 · 가림 · 실시간 · 이모티콘 id · 내 정보 — 통과");
 } finally {
   await browser.close();
   server?.close?.();

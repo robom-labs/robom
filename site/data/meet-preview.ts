@@ -64,6 +64,10 @@ export type Meet = {
   recruiting?: boolean;
   /** 오늘에서 며칠 뒤인지(서버 정모·민 미리 보기 정모가 들고 온다). */
   diff?: number;
+  /** 눈에 띄는 것(#228 pin_hint · 골라서 · 30자). 미리 보기는 spot 을 씀. */
+  hint?: string | null;
+  /** 나와 이 정모(서버 my_status: going · host …). */
+  mine?: string | null;
 };
 
 const placeOf = (id: string): Place => {
@@ -129,11 +133,12 @@ export const DEFAULT_MEET = "mapo-sat-10k";
 /** 미리 보기 속 오늘(이야기 날짜 12월 6일 일요일). 화면은 meetPreview(clock).PREVIEW_TODAY. */
 export const PREVIEW_TODAY = { month: previewClock().day.month, day: previewClock().day.day, weekday: previewClock().day.weekday };
 
-/** "07:00" → "오전 7:00", "13:30" → "오후 1:30", "19:30" → "저녁 7:30". */
+/** 정모 시각 말(9-6 · 63-A ⑤ — 24시 표기 없음): "07:00" → "오전 7:00", "19:30" → "오후 7:30", "12:00" → "낮 12:00", "00:00" → "밤 12:00". lib/meet-find clock12 와 같음. */
 export function clockWord(hhmm: string) {
-  const [hour, minute] = hhmm.split(":").map(Number);
-  const word = hour < 12 ? "오전" : hour < 17 ? "오후" : "저녁";
-  return `${word} ${hour % 12 || 12}:${String(minute).padStart(2, "0")}`;
+  const [h, m] = hhmm.split(":").map(Number);
+  const hour = ((Number.isFinite(h) ? h : 0) % 24 + 24) % 24;
+  const word = hour === 0 ? "밤" : hour === 12 ? "낮" : hour < 12 ? "오전" : "오후";
+  return `${word} ${hour % 12 || 12}:${String(Number.isFinite(m) ? m : 0).padStart(2, "0")}`;
 }
 
 /** 정모 날짜 보기(24판 §15-7): 큰 글씨 "토 오전 7:00"(오늘·내일은 "오늘 저녁 7:30"), 작은 글씨 "12월 14일 · 3일 뒤". */
@@ -160,7 +165,7 @@ export const MEET_PLACE_CHOICES = [
 ] as const;
 export const DISTANCE_CHOICES = [3, 5, 7, 10] as const;
 export const PACE_CHOICES = ["5:30", "6:00", "6:30", "7:00", "7:30"] as const;
-export const TIME_CHOICES = [{ label: "오전 6", value: "06:00" }, { label: "오전 7", value: "07:00" }, { label: "오전 8", value: "08:00" }, { label: "저녁 7", value: "19:00" }, { label: "저녁 8", value: "20:00" }] as const;
+export const TIME_CHOICES = [{ label: "오전 6", value: "06:00" }, { label: "오전 7", value: "07:00" }, { label: "오전 8", value: "08:00" }, { label: "오후 7", value: "19:00" }, { label: "오후 8", value: "20:00" }] as const;
 /** 2주 날짜 타일(미리 보기 속 오늘부터 14일). */
 const dateTiles = (today: string) => Array.from({ length: 14 }, (_, index) => {
   const iso = isoPlus(today, index);
