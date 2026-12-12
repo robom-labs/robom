@@ -686,7 +686,7 @@
     "date": "2026-12-13",
     "minutes": 10,
     "setup": {
-     "floor": false,
+     "floor": true,
      "band": false
     },
     "focus": "leg",
@@ -696,10 +696,10 @@
     "moves": [
      "side-lunge",
      "good-morning",
-     "squat",
-     "reverse-lunge"
+     "side-lying-adductor",
+     "squat"
     ],
-    "seconds": 580
+    "seconds": 592
    }
   },
   {

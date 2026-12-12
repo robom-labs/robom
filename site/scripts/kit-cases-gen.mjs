@@ -37,7 +37,7 @@ add("strength", { date: "2026-12-12", minutes: 10, setup: S.sn, focus: "full", l
 add("strength", { date: "2026-12-12", minutes: 15, setup: S.sb, focus: "full", level: 4 });
 add("strength", { date: "2026-12-12", minutes: 20, setup: S.fn, focus: "full", level: 5 });
 add("strength", { date: "2026-12-12", minutes: 30, setup: S.fb, focus: "full", level: 7 });
-add("strength", { date: "2026-12-13", minutes: 10, setup: S.sn, focus: "leg", level: 3 });
+add("strength", { date: "2026-12-13", minutes: 10, setup: S.fn, focus: "leg", level: 3 }); // 바닥 다리 = 모으기(adduct) 무리까지 앱과 맞춰 봄
 add("strength", { date: "2026-12-13", minutes: 10, setup: S.fb, focus: "hip", level: 4 });
 add("strength", { date: "2026-12-14", minutes: 10, setup: S.fn, focus: "core", level: 6 });
 add("strength", { date: "2026-12-14", minutes: 10, setup: S.sb, focus: "upper", level: 5 });
