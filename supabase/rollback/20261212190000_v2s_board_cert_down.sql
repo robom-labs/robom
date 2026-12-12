@@ -211,6 +211,7 @@ drop function if exists runningbom_private.board_strip_routes(uuid, text);
 drop function if exists runningbom_private.board_card_rows(uuid[], boolean);
 drop function if exists runningbom_private.board_card_view(jsonb, text, uuid, jsonb);
 drop function if exists runningbom_private.board_card_clean(jsonb, uuid, uuid);
+drop function if exists runningbom_private.board_card_noroute(jsonb);
 drop function if exists runningbom_private.board_card_text(jsonb, text, uuid, uuid);
 drop function if exists runningbom_private.board_card_find_bad(jsonb, integer);
 drop function if exists runningbom_private.board_json_bytes(jsonb);

@@ -54,6 +54,7 @@ export const BOARD_TEXT = {
   ROUTE_INVALID: "길 모양 확인",
   ROUTE_TRIM: "앞뒤 가림 200m 이상",
   ROUTE_CONSENT_REQUIRED: "위치 약관 동의가 있어야 길 모양을 올려요",
+  ROUTE_NOT_CHOSEN: "길 면을 고르지 않았어요",
 } as const;
 export type BoardCode = keyof typeof BOARD_TEXT;
 
@@ -77,6 +78,9 @@ export type BoardCard = {
   fields: { cadence?: number; laps?: number[]; bestKm?: number; feel?: "easy" | "good" | "hard"; monthKm?: number; streak?: number; region?: string; stamp?: string; nick?: string };
   /** 0~1000 정수 칸 점(2~120개) · 가로 ÷ 세로 · 쓴 가림(200 · 500 · 1000) */
   route?: { pts: [number, number][]; ar: number; trim: 200 | 500 | 1000 };
+  /** 보일 면(겹침 없이 1개 이상 · 순서 뜻 없음). 보낼 때 "route" 가 없으면 route 도 보내지 않음(ROUTE_NOT_CHOSEN).
+   *  서버 답에는 늘 있음(route → stats 순) · 서버가 길을 빼면(스위치 · 나이 · 지움 · 읽는 사람) "route" 도 빠지고, 남는 게 없으면 [](기록 면 하나로). */
+  faces?: ("route" | "stats")[];
 };
 /** 인증 글 올리기 답: route = kept(저장) · off(길 스위치 꺼짐 → 뺌) · age(만 19세 미만 → 뺌) · null(길 안 보냄) */
 export type BoardCertSaved = BoardSaved & { route: "kept" | "off" | "age" | null };
@@ -263,7 +267,7 @@ export function certProblem(input: { title: string; body?: string; card?: unknow
   if (hasCard && utf8Bytes(JSON.stringify(input.card)) > BOARD_CERT_LIMITS.cardBytes) return "CARD_TOO_BIG";
   return null;
 }
-/** 인증 글 올리기. 길 모양은 서버가 스위치 · 나이로 빼고 저장할 수 있음(답 route). 위치 동의가 없으면 ROUTE_CONSENT_REQUIRED(길을 빼고 다시). */
+/** 인증 글 올리기. 길 모양은 서버가 스위치 · 나이로 빼고 저장할 수 있음(답 route). 위치 동의가 없으면 ROUTE_CONSENT_REQUIRED(길을 빼고 다시) · faces 에 "route" 없이 길을 보내면 ROUTE_NOT_CHOSEN. */
 export async function createBoardCertPost(db: LiveDb, input: { title: string; body?: string; card?: unknown }): Promise<LiveResult<BoardCertSaved>> {
   const problem = certProblem(input);
   if (problem) return fail(problem);

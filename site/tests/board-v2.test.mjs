@@ -138,7 +138,7 @@ test("⑳ 러닝인증: 보내기 전 검사 · 카드 줄 · 오류 글", async
   assert.equal((await b.createBoardCertPost(db, { title: "인증 제목", body: "" })).error.code, "INVALID_INPUT");
   assert.equal(db.calls.length, 0, "막힌 것은 서버로 안 보냄");
 
-  const card = { v: 1, theme: "robom", date: "2026-12-12", side: "left", items: [{ kind: "run", label: "템포런", km: 5.21, sec: 1720 }], total: { km: 5.21, sec: 1720 }, fields: {} };
+  const card = { v: 1, theme: "robom", date: "2026-12-12", side: "left", items: [{ kind: "run", label: "템포런", km: 5.21, sec: 1720 }], total: { km: 5.21, sec: 1720 }, fields: {}, faces: ["stats"] };
   const rows = fakeDb({ [LIVE_RPC.listBoard]: { data: [{ id: "a", cat: "러닝인증", title: "t", created_at: "c", card }, { id: "b", cat: "질문", title: "t", created_at: "c", card: null }], error: null } });
   const list = await b.listBoard(rows, { cat: "러닝인증" });
   assert.equal(list.ok, true);
@@ -148,7 +148,7 @@ test("⑳ 러닝인증: 보내기 전 검사 · 카드 줄 · 오류 글", async
 
   const saved = await b.createBoardCertPost(fakeDb({ [LIVE_RPC.createBoardCertPost]: { data: { id: "p", masked: false, warning: null, route: "age" }, error: null } }), { title: "인증 제목", card });
   assert.deepEqual(saved.data, { id: "p", masked: false, warning: null, route: "age" });
-  for (const [code, hint] of [["CARD_BANNED_KEY", "forbidden:hr"], ["ROUTE_TRIM", "route.trim"], ["CARD_INVALID", "items[0].pace"], ["ROUTE_CONSENT_REQUIRED", "위치 약관 동의가 있어야 길 모양을 올려요"], ["CERT_RATE_LIMIT", "인증 글은 하루 5개까지"]]) {
+  for (const [code, hint] of [["CARD_BANNED_KEY", "forbidden:hr"], ["ROUTE_TRIM", "route.trim"], ["CARD_INVALID", "items[0].pace"], ["ROUTE_CONSENT_REQUIRED", "위치 약관 동의가 있어야 길 모양을 올려요"], ["CERT_RATE_LIMIT", "인증 글은 하루 5개까지"], ["ROUTE_NOT_CHOSEN", "route.face"], ["CARD_INVALID", "faces"]]) {
     const out = await b.createBoardCertPost(fakeDb({ [LIVE_RPC.createBoardCertPost]: { data: null, error: { message: code, hint, code: "P0001" } } }), { title: "인증 제목", card });
     assert.deepEqual([out.error.code, out.error.text, out.error.hint], [code, b.BOARD_TEXT[code], hint], code);
   }
