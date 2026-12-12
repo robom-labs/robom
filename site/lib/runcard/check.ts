@@ -60,7 +60,30 @@ export function utf8Bytes(text: string): number {
   return bytes;
 }
 
-export type CheckOptions = { /** 게시판에 올리는 카드(가림 200m 이상) */ board?: boolean };
+export type CheckOptions = {
+  /** 게시판에 올리는 카드(가림 200m 이상) */
+  board?: boolean;
+  /** 한국 날짜 오늘("YYYY-MM-DD" — koreaDay(Date.now())). 주면 date 는 이날 +1일까지만(서버와 같음). */
+  today?: string;
+};
+
+/** 카드 date 가장 이른 날(서버와 같음) */
+export const DATE_MIN = "2000-01-01";
+const KST_MS = 9 * 3600 * 1000;
+const DAY_MS = 24 * 3600 * 1000;
+const isoDay = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+
+/** 시각(ms) → 한국 날짜 "YYYY-MM-DD". 시계는 부르는 쪽이 줘요. */
+export function koreaDay(ms: number): string {
+  return isoDay(ms + KST_MS);
+}
+
+/** "YYYY-MM-DD" 다음 날 */
+function nextDay(day: string): string | null {
+  const parts = parseDay(day);
+  if (!parts) return null;
+  return isoDay(Date.UTC(parts[0], parts[1] - 1, parts[2]) + DAY_MS);
+}
 export type CheckResult = { ok: true; card: RunCard } | { ok: false; reason: string };
 
 class Reject {
@@ -205,10 +228,14 @@ function checkRoute(value: unknown, board: boolean): CardRoute {
   return { pts: clean, ar: ar as number, trim: trim as TrimOption };
 }
 
-function build(input: Obj, board: boolean): RunCard {
+function build(input: Obj, board: boolean, today?: string): RunCard {
   if (input.v !== 1) fail("v");
   if (typeof input.theme !== "string" || !THEME_RE.test(input.theme)) fail("theme");
-  if (typeof input.date !== "string" || !parseDay(input.date)) fail("date");
+  if (typeof input.date !== "string" || !parseDay(input.date) || input.date < DATE_MIN) fail("date");
+  if (today !== undefined) {
+    const latest = nextDay(today);
+    if (!latest || (input.date as string) > latest) fail("date");
+  }
   if (input.side !== "left" && input.side !== "right") fail("side");
   if (!Array.isArray(input.items) || input.items.length < 1 || input.items.length > ITEMS_MAX) fail("items");
   const items = (input.items as unknown[]).map(checkItem);
@@ -231,7 +258,7 @@ export function checkCard(input: unknown, options: CheckOptions = {}): CheckResu
   const forbidden = findForbidden(input, 0);
   if (forbidden) return { ok: false, reason: forbidden };
   try {
-    return { ok: true, card: build(input, options.board === true) };
+    return { ok: true, card: build(input, options.board === true, options.today) };
   } catch (error) {
     if (error instanceof Reject) return { ok: false, reason: error.reason };
     throw error;

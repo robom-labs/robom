@@ -199,6 +199,27 @@ test("동네는 시 · 군 · 구로 끝나는 이름만(서버와 같음 — �
   }
 });
 
+test("날짜: 2000-01-01 부터 한국 날짜 오늘 +1일까지(서버와 같음 · 시차 · 자정 여유)", () => {
+  const at = (date, today) => {
+    const c = clone(GOOD);
+    c.date = date;
+    return RC.checkCard(c, today === undefined ? {} : { today });
+  };
+  assert.equal(at("1999-12-31").ok, false);
+  assert.equal(at("1999-12-31").reason, "date");
+  assert.equal(at("2000-01-01").ok, true);
+  assert.equal(at("2026-12-12", "2026-12-12").ok, true, "오늘");
+  assert.equal(at("2026-12-13", "2026-12-12").ok, true, "내일까지 여유");
+  assert.equal(at("2026-12-14", "2026-12-12").reason, "date", "모레는 거절");
+  assert.equal(at("2027-01-01", "2026-12-31").ok, true, "해 넘김");
+  assert.equal(at("2027-01-02", "2026-12-31").reason, "date");
+  assert.equal(at("2026-12-12", "12/12").reason, "date", "오늘 값이 이상하면 거절");
+  // 한국 날짜: UTC 12/12 15:00 = 한국 12/13 00:00
+  assert.equal(RC.koreaDay(Date.UTC(2026, 11, 12, 14, 59)), "2026-12-12");
+  assert.equal(RC.koreaDay(Date.UTC(2026, 11, 12, 15, 0)), "2026-12-13");
+  assert.equal(RC.DATE_MIN, "2000-01-01");
+});
+
 test("고르는 칸: 6칸까지 · 값 범위", () => {
   const seven = clone(GOOD);
   seven.fields = { cadence: 170, laps: [300], bestKm: 300, feel: "easy", monthKm: 10, streak: 1, nick: "봄" };
