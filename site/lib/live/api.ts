@@ -107,6 +107,22 @@ export const LIVE_RPC = {
   splitRuns: "split_runs",
   syncSetRestDay: "sync_set_rest_day",
   syncRevertRestDay: "sync_revert_rest_day",
+  // v2s ⑲ 게시판 (20261212130000_v2s_board · 창구 lib/live/board-v2.ts · 스위치 board.enabled 꺼짐 = BOARD_OFF)
+  listBoard: "list_board",
+  searchBoard: "search_board",
+  getBoardPost: "get_board_post",
+  listBoardComments: "list_board_comments",
+  createBoardPost: "create_board_post",
+  updateBoardPost: "update_board_post",
+  addBoardComment: "add_board_comment",
+  recommendPost: "recommend_post",
+  boardTextOk: "board_text_ok",
+  // v2s ⑳ 러닝인증 (20261212190000_v2s_board_cert · 스위치 board.cert.enabled · board.cert.route 꺼짐 = 인증 글 BOARD_OFF · 길 뺌)
+  boardCategories: "board_categories",
+  createBoardCertPost: "create_board_cert_post",
+  updateBoardCertPost: "update_board_cert_post",
+  dropMyBoardRoutes: "drop_my_board_routes",
+  boardCertRouteOk: "board_cert_route_ok",
 } as const;
 
 export const LIVE_TABLE = {
