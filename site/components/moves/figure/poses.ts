@@ -212,13 +212,13 @@ export const FIGURES: Record<string, FigureSpec> = {
       { yaw: 15, pel: 14, tor: 16, ...legs([30, -46], [-54, -6]), ft: [0, -150], ua: both(0), fa: both(4), touch: ["heelR", "toeR"] },
     ],
   },
-  "calf-raise": { props: [{ kind: "wall" }], marks: [{ at: "heelR", kind: "up", dx: -9, dy: 10, len: 16 }], cuts: [{ ...STAND, tor: 4, ua: both(70), fa: both(80) }, { ...STAND, tor: 4, ft: both(-42), ua: both(70), fa: both(80), touch: ["toeR", "toeL"] }] },
+  // need 없는 서서 동작은 벽을 그리지 않음(짚기는 "짚어도 됨" 아이콘으로만) — 손은 허리.
+  "calf-raise": { marks: [{ at: "heelR", kind: "up", dx: -9, dy: 10, len: 16 }], cuts: [{ ...STAND, tor: 4, ...HIPS, ...lean(4, HIPS.ua, HIPS.fa) }, { ...STAND, tor: 4, ft: both(-42), ...HIPS, ...lean(4, HIPS.ua, HIPS.fa), touch: ["toeR", "toeL"] }] },
   "single-calf-raise": {
-    props: [{ kind: "wall" }],
     marks: [{ at: "heelR", kind: "up", dx: -9, dy: 10, len: 16 }],
     cuts: [
-      { yaw: 18, tor: 4, th: [0, -4], sh: [0, -76], ft: [0, -90], ua: both(70), fa: both(80), touch: ["heelR", "toeR"] },
-      { yaw: 18, tor: 4, th: [0, -4], sh: [0, -76], ft: [-44, -90], ua: both(70), fa: both(80), touch: ["toeR"] },
+      { yaw: 18, tor: 4, th: [0, -4], sh: [0, -76], ft: [0, -90], ...HIPS, ...lean(4, HIPS.ua, HIPS.fa), touch: ["heelR", "toeR"] },
+      { yaw: 18, tor: 4, th: [0, -4], sh: [0, -76], ft: [-44, -90], ...HIPS, ...lean(4, HIPS.ua, HIPS.fa), touch: ["toeR"] },
     ],
   },
   "bent-knee-calf-raise": {
@@ -265,18 +265,16 @@ export const FIGURES: Record<string, FigureSpec> = {
   "calf-stretch": {
     anchor: "ankleR",
     marks: [{ at: "neck", kind: "right", dx: -26, dy: 4, len: 18 }],
-    props: [{ kind: "wall" }],
     cuts: [
-      { yaw: 12, pel: 10, tor: 14, th: [14.3, -12.5], sh: [10.5, -12.5], ft: [0, 0], ua: both(76), fa: both(84), touch: ["heelR", "heelL", "toeL"] },
-      { yaw: 12, pel: 22, tor: 24, th: [35.8, -9.7], sh: [-3.5, -34.3], ft: [0, 0], ua: both(66), fa: both(80), touch: ["heelR", "heelL", "toeL"] },
+      { yaw: 12, pel: 10, tor: 14, th: [14.3, -12.5], sh: [10.5, -12.5], ft: [0, 0], ...HIPS, ...lean(14, HIPS.ua, HIPS.fa), touch: ["heelR", "heelL", "toeL"] },
+      { yaw: 12, pel: 22, tor: 24, th: [35.8, -9.7], sh: [-3.5, -34.3], ft: [0, 0], ...HIPS, ...lean(24, HIPS.ua, HIPS.fa), touch: ["heelR", "heelL", "toeL"] },
     ],
   },
   "soleus-stretch": {
     anchor: "ankleR",
-    props: [{ kind: "wall" }],
     cuts: [
-      { yaw: 12, pel: 8, tor: 10, ...legs([16, -82], [-26, -80]), ft: [0, 0], ua: both(76), fa: both(84), touch: ["heelR", "heelL", "toeL"] },
-      { yaw: 12, pel: 8, tor: 10, ...legs([26, -62], [-18, -60]), ft: [0, 0], ua: both(76), fa: both(84), touch: ["heelR", "heelL", "toeL"] },
+      { yaw: 12, pel: 8, tor: 10, ...legs([16, -82], [-26, -80]), ft: [0, 0], ...HIPS, ...lean(10, HIPS.ua, HIPS.fa), touch: ["heelR", "heelL", "toeL"] },
+      { yaw: 12, pel: 8, tor: 10, ...legs([26, -62], [-18, -60]), ft: [0, 0], ...HIPS, ...lean(10, HIPS.ua, HIPS.fa), touch: ["heelR", "heelL", "toeL"] },
     ],
   },
   "quad-stretch": {
@@ -458,10 +456,10 @@ export const FIGURES: Record<string, FigureSpec> = {
     anchor: "ankleL",
     rollT: [0.95, 0.05],
     marks: [{ at: "roller", kind: "lr", dy: 30, len: 24, cuts: [0, 1] }],
-    props: [{ kind: "roller", under: "footR" }, { kind: "wall" }],
+    props: [{ kind: "roller", under: "footR" }],
     cuts: [
-      { ...STAND, th: [49.8, 0], sh: [-6.2, 0], ft: [0, 0], ua: both(72), fa: both(80), touch: ["heelL", "toeL"] },
-      { ...STAND, th: [58, 0], sh: [6, 0], ft: [0, 0], ua: both(72), fa: both(80), touch: ["heelL", "toeL"] },
+      { ...STAND, th: [49.8, 0], sh: [-6.2, 0], ft: [0, 0], ...HIPS, touch: ["heelL", "toeL"] },
+      { ...STAND, th: [58, 0], sh: [6, 0], ft: [0, 0], ...HIPS, touch: ["heelL", "toeL"] },
     ],
   },
 
@@ -562,10 +560,9 @@ export const FIGURES: Record<string, FigureSpec> = {
   },
   "standing-kickback": {
     anchor: "ankleL",
-    props: [{ kind: "wall" }],
     cuts: [
-      { yaw: 12, pel: 8, tor: 12, ft: both(0), ua: both(68), fa: both(78), touch: FEET },
-      { yaw: 12, pel: 14, tor: 18, th: [-34, 2], sh: [-38, 2], ft: [-60, 0], ua: both(66), fa: both(76), touch: ["heelL", "toeL"] },
+      { yaw: 12, pel: 8, tor: 12, ft: both(0), ...HIPS, ...lean(12, HIPS.ua, HIPS.fa), touch: FEET },
+      { yaw: 12, pel: 14, tor: 18, th: [-34, 2], sh: [-38, 2], ft: [-60, 0], ...HIPS, ...lean(18, HIPS.ua, HIPS.fa), touch: ["heelL", "toeL"] },
     ],
   },
   "single-leg-rdl": {
@@ -663,10 +660,10 @@ export const FIGURES: Record<string, FigureSpec> = {
   },
   "band-kickback": {
     anchor: "ankleL",
-    props: [{ kind: "band", at: "ankle" }, { kind: "wall" }],
+    props: [{ kind: "band", at: "ankle" }],
     cuts: [
-      { yaw: 12, pel: 8, tor: 12, ft: both(0), ua: both(68), fa: both(78), touch: FEET },
-      { yaw: 12, pel: 12, tor: 16, th: [-28, 2], sh: [-30, 2], ft: [-50, 0], ua: both(66), fa: both(76), touch: ["heelL", "toeL"] },
+      { yaw: 12, pel: 8, tor: 12, ft: both(0), ...HIPS, ...lean(12, HIPS.ua, HIPS.fa), touch: FEET },
+      { yaw: 12, pel: 12, tor: 16, th: [-28, 2], sh: [-30, 2], ft: [-50, 0], ...HIPS, ...lean(16, HIPS.ua, HIPS.fa), touch: ["heelL", "toeL"] },
     ],
   },
   "band-knee-drive": {
@@ -683,10 +680,10 @@ export const FIGURES: Record<string, FigureSpec> = {
   },
   "band-hamstring-curl": {
     anchor: "ankleL",
-    props: [{ kind: "band", at: "ankle" }, { kind: "wall" }],
+    props: [{ kind: "band", at: "ankle" }],
     cuts: [
-      { yaw: 12, pel: 6, tor: 8, ua: both(72), fa: both(82), touch: FEET },
-      { yaw: 12, pel: 6, tor: 8, th: [-2, 0], sh: [-115, 0], ft: [-135, 0], ua: both(72), fa: both(82), touch: ["heelL", "toeL"] },
+      { yaw: 12, pel: 6, tor: 8, ...HIPS, ...lean(8, HIPS.ua, HIPS.fa), touch: FEET },
+      { yaw: 12, pel: 6, tor: 8, th: [-2, 0], sh: [-115, 0], ft: [-135, 0], ...HIPS, ...lean(8, HIPS.ua, HIPS.fa), touch: ["heelL", "toeL"] },
     ],
   },
   "band-overhead-march": (() => {

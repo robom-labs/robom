@@ -1,6 +1,6 @@
 // 동작 그림(⑰ · ⑱-17) 시험 — components/moves/figure/{body,draw,poses}.ts.
 // 사전 133동작 빠짐 0(㉑ 21-F1 이 새 73을 채움) · 이상한 자세 0(무릎 · 팔꿈치 반대로 꺾임 · 바닥 아래로 뚫림 · 몸 마디 길이 바뀜) · 컷끼리 같은 틀.
-// 발 확대 그림(발 아치 세우기 · 발가락 따로 들기) · 브리지 어깨 · 위팔이 매트에 · 클램쉘 옆으로 누움 · 밴드 = 코랄.
+// 발 확대 그림(발 아치 세우기 · 발가락 따로 들기) · 브리지 어깨 · 위팔이 매트에 · 클램쉘 옆으로 누움 · 밴드 = 코랄 · need 없으면 벽 · 기둥 · 의자 0.
 //   node --experimental-strip-types --test tests/move-figure.test.mjs
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -60,6 +60,18 @@ test("발 확대 그림은 발 아치 세우기 · 발가락 따로 들기 둘�
       for (const k of ["heel", "ball", "big", "toe2", "toe3", "toe4", "toe5"]) assert.ok(d.points[k][1] <= frame.floorY + 0.5, `${id} ${k} 바닥 아래`);
     }
   }
+});
+
+// 짚기는 "짚어도 됨"(aid) 아이콘으로만 보여 준다: need 가 비어 있는 동작의 그림에는 벽 · 기둥(문틀) · 의자(벤치) · 발판 같은 놓인 소품이 0.
+// 가져 다니는 도구(밴드 · 덤벨 · 폼롤러)는 소품이 아니라 gear 라서 따로 셈.
+test("need 가 없는 동작의 그림에는 벽 · 기둥 · 의자 · 발판 소품이 0(짚기는 아이콘으로만)", () => {
+  const PLACED = ["wall", "post", "bench", "box"];
+  assert.ok(MOVES.some((m) => !m.need) && MOVES.some((m) => m.need), "need 있는 동작 · 없는 동작이 모두 있어야 함");
+  const bad = MOVES.filter((m) => !m.need).flatMap((m) =>
+    (FIGURES[m.id].props ?? []).filter((p) => !["band", "dumbbell", "roller"].includes(p.kind)).map((p) => `${m.id}: ${p.kind}`));
+  // 알려진 소품 말고 다른 소품이 생겨도 여기서 걸리도록 PLACED 밖의 것도 모두 셈
+  assert.deepEqual(bad, [], `need 없는데 그린 소품: ${bad.join(", ")}`);
+  for (const m of MOVES) for (const p of FIGURES[m.id].props ?? []) assert.ok(PLACED.includes(p.kind) || ["band", "dumbbell", "roller"].includes(p.kind), `${m.id} 모르는 소품 ${p.kind}`);
 });
 
 test("천천히 걷기는 빠르게 걷기 그림을 같이 쓴다", () => {
