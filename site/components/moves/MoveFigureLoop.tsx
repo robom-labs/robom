@@ -5,7 +5,8 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { moveById } from "@/data/moves";
 import { drawTween } from "./figure/draw";
 import { FIGURES } from "./figure/poses";
-import { FigureSvg, figureOf, glowOf } from "./MoveFigure";
+import { hasMovePhoto, movePhotoCount } from "./figure/photos";
+import { FigureSvg, MovePhoto, figureOf, glowOf } from "./MoveFigure";
 
 export type MoveFigureLoopProps = {
   id: string;
@@ -34,7 +35,7 @@ export default function MoveFigureLoop({ id, beat = 1600, paused, label, decorat
     let seen = true;
     let raf = 0;
     let start = 0;
-    const n = FIGURES[id].cuts.length;
+    const n = hasMovePhoto(id) ? movePhotoCount(id) : FIGURES[id].cuts.length;
     const tick = (now: number) => {
       if (!start) start = now;
       const beats = (now - start) / beat;
@@ -77,6 +78,18 @@ export default function MoveFigureLoop({ id, beat = 1600, paused, label, decorat
 
   if (!fig || !drawn) return null;
   const name = decorative ? undefined : (label ?? `${moveById(id)?.name ?? id} 동작 그림`);
+  if (hasMovePhoto(id)) {
+    // 실사: 시작 · 중간 · 끝을 겹쳐 두고 차례로 보여 줌(멈춰 있으면 첫 장).
+    const total = movePhotoCount(id);
+    const on = live && !paused ? Math.floor(t) % total : 0;
+    return (
+      <div ref={ref} className={className ? `mf-loop mf-loop-photo ${className}` : "mf-loop mf-loop-photo"} role={name ? "img" : undefined} aria-label={name}>
+        {Array.from({ length: total }, (_, k) => (
+          <MovePhoto key={k} id={id} n={k + 1} eager={k === 0} className={k === on ? "is-on" : undefined} />
+        ))}
+      </div>
+    );
+  }
   return (
     <div ref={ref} className={className ? `mf-loop ${className}` : "mf-loop"}>
       <FigureSvg drawn={drawn} frame={fig.frame} uid={uid} label={name} />
