@@ -16,7 +16,7 @@ export function RaceCard({ race, today }: { race: RaceRow; today: string }) {
           <small>{Number(race.date.slice(5, 7))}월</small><b className="num">{Number(race.date.slice(8, 10))}</b><small>{weekday(race.date)}</small>
         </span>
       ) : (
-        <span className="rcard-date rcard-date--tba"><small>날짜</small><b>미정</b>{race.prevDate && <small>작년 {Number(race.prevDate.slice(5, 7))}월</small>}</span>
+        <span className="rcard-date rcard-date--tba"><small>날짜</small><b>미정</b>{race.prevDate && <><small>지난 대회</small><small>{race.prevDate.slice(0, 4)}.{Number(race.prevDate.slice(5, 7))}</small></>}</span>
       )}
       <span className="rcard-main">
         <b>{race.name}</b>
