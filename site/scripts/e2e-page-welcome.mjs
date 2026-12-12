@@ -3,7 +3,7 @@
 // ② 가짜 창구(window.__robomAuthMock, 서버에 아무것도 안 보냄): 카카오 → 약관 → 프로필 → 질문 4개 → 휴대폰 → 오늘 첫 방문,
 //    다시 온 사람 / → /today/, 로그아웃까지(PC 1440·1280·1920·1024, 태블릿 820·768, 폰 390·360). 모든 상태에서 글자 맞춤 검사.
 //    + 가입 중간에 나갔다 오면 빠진 단계부터, 끝낸 회원이 약관·프로필을 열면 오늘(또는 휴대폰 안내)로.
-// 새로 지키는 것(대개편 10 1단계): 약관 위치 문구(누를 때만 묻기 · 허락이 있으면 한 번 · 좌표는 이 기기에서만 · 서버엔 시·군·구만), "다음"이 꺼지면 이유 한 줄,
+// 새로 지키는 것(대개편 10 1단계): 약관 위치 문구(누를 때만 · 좌표는 이 기기에서만 · 서버엔 시·군·구만), "다음"이 꺼지면 이유 한 줄,
 //   질문 4개(목표 · 지금 실력 · 주 몇 번 · 요일), 쓰는 곳 안내는 알약 아닌 글자, 폰은 아래 버튼 하나와 "질문 n / 4" 숫자 하나,
 //   답이 서버(가짜 창구)에 그대로, 마지막 단계에 "나중에"·"앱 준비 중" 없음, 용어 권하기가 보이고 사전(/dict/#beginner)으로 이어짐.
 // BROWSER=webkit 로 웹킷. E2E_WELCOME_PORT 로 포트. SHOTS=1 이면 SHOTS_DIR(없으면 screenshots/welcome)에 쪽마다 사진.
@@ -140,13 +140,13 @@ try {
     assert.ok((await page.locator(".wc-term-lb").allInnerTexts()).includes("건강 정보 · 심박 · 몸무게"), `${width}: 건강 정보 줄`);
     assert.equal(await page.locator(".wc-terms .wc-term").count(), 6, `${width}: 필수 3 + 선택 3`);
     assert.equal(await page.getByText("위치기반서비스 이용약관", { exact: true }).count(), 1, `${width}: 위치정보는 안내 링크만(동의 줄 아님)`);
-    // 위치 문구(법): 실제 동작 그대로(방침과 같은 뜻 · ⑲ #237) — 물음창은 누를 때만 · 허락이 이미 있으면 한 번 · 좌표는 이 기기에서만 · 서버엔 시·군·구만. "웹은 사용 안 함"(틀린 말) 없음.
+    // 위치 문구(법): 실제 동작 그대로(방침과 같은 뜻 · loc.auto 꺼짐) — 누를 때만 · 좌표는 이 기기에서만 · 서버엔 시·군·구만. "웹은 사용 안 함"(틀린 말) 없음.
     const loc = await page.locator(".wc-loc").innerText();
-    assert.match(loc, /누를 때만 묻고/, `${width}: 물음창은 누를 때만`);
-    assert.match(loc, /이미 허락했다면 쪽을 열 때 한 번/, `${width}: 허락이 이미 있으면 한 번`);
+    assert.match(loc, /누를 때만/, `${width}: 위치는 누를 때만`);
     assert.match(loc, /좌표는 이 기기에서만/, `${width}: 좌표는 이 기기에서만`);
     assert.match(loc, /서버엔 시·군·구만/, `${width}: 서버엔 시·군·구만`);
     assert.doesNotMatch(loc, /시·군·구 이름만 이 브라우저에|서버로 보내거나 저장하지 않/, `${width}: 방침과 다른 옛 말 없음`);
+    assert.doesNotMatch(loc, /쪽을 열 때 한 번/, `${width}: loc.auto 글은 켜는 날까지 없음`);
     assert.doesNotMatch(loc, /사용 안 함/, `${width}: 틀린 위치 문구 없음`);
     const next = page.locator(".wc-actions .wc-next");
     assert.equal(await next.isDisabled(), true, `${width}: 필수 전엔 잠김`);
