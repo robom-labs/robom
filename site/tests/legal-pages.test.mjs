@@ -135,25 +135,28 @@ test("12/12 사실 고침 4: 운영 DB 에 아직 없는 것(플랜 진행 · �
 });
 
 test("⑲-S3 사실: 웹 현재 위치는 찾은 시·군·구(브라우저) + 약 100m 점(이 탭 30분) · 키·시간이 코드와 같다 · 아직 안 켠 ⑲ 기능은 방침에 없다", async () => {
-  const store = await readFile(new URL("../lib/region-store.ts", import.meta.url), "utf8");
+  // 키 이름은 #237 부터 lib/region-keys.ts 한 곳(없으면 region-store 안). 둘을 이어 읽는다.
+  const keyFile = await readFile(new URL("../lib/region-keys.ts", import.meta.url), "utf8").catch(() => "");
+  const store = keyFile + await readFile(new URL("../lib/region-store.ts", import.meta.url), "utf8");
   const session = await readFile(new URL("../lib/auth/session.ts", import.meta.url), "utf8");
   // 방침이 적은 숫자·이름이 코드 값 그대로인지(코드를 바꾸면 방침도 같이).
   assert.match(store, /HERE_KEY = "robom:loc:here"/, "탭 점 키");
   assert.match(store, /HERE_TTL_MS = 30 \* 60_000/, "탭 점 30분");
   assert.match(store, /HERE_DIGITS = 3;/, "소수 셋째 자리 ≈ 100m");
   assert.match(store, /window\.sessionStorage\.setItem\(HERE_KEY/, "점은 이 탭(sessionStorage)에만");
-  assert.match(store, /LOC_V2 = "robom:loc:v2"/, "찾은 시·군·구 키");
+  assert.ok(store.includes('"robom:loc:v2"'), "옛 키 robom:loc:v2(읽고 옮기기)");
   for (const prefix of ['"robom:region:"', '"robom:loc:"']) assert.ok(session.includes(prefix), `로그아웃 때 지움: ${prefix}`);
   const privacy = JSON.stringify(PRIVACY);
   const location = JSON.stringify(LOCATION_TERMS);
-  for (const text of ["약 100m로 줄인 점은 **이 탭에만 30분**", "robom:loc:v2", "robom:loc:here", "30분이 지나거나 탭을 닫거나 로그아웃할 때"]) {
+  // 키 목록 자체는 #237 의 region-keys-policy 시험(KEYS_WHEN_OFF = 방침 표)이 맞춰 본다. 여기서는 loc.auto 꺼짐 글의 사실만.
+  for (const text of ["약 100m로 줄인 점은 **이 탭에만 30분**", "robom:loc:v2", "robom:loc:here", "robom:loc:v3", "robom:loc:view", "robom:loc:asked", "30분이 지나거나 탭을 닫거나 로그아웃할 때", "서버(회원)에는 **시·군·구만**"]) {
     assert.ok(privacy.includes(text), `privacy: ${text}`);
   }
   assert.ok(location.includes("약 100m로 줄인 점은 이 탭에만 30분"), "location: 탭 점");
   for (const [name, text] of [["privacy", privacy], ["location", location]]) {
     for (const old of ["시·군·구 이름만", "보내거나 저장·기록하지 않음", "보내거나 저장하지 않음"]) assert.ok(!text.includes(old), `${name} 옛 말: ${old}`);
     // loc.auto(쪽을 열 때 묻지 않고 한 번 · 동 이름 · 새 키)는 공지 7일 뒤 켜는 날에만 방침에 넣는다.
-    for (const later of ["물음창 없이 한 번", "robom:region:dong:v1", "robom:loc:v3", "robom:loc:auto"]) assert.ok(!text.includes(later), `${name}: loc.auto 글은 켜는 날까지 없음 — ${later}`);
+    for (const later of ["물음창 없이 한 번", "robom:region:dong:v1", "robom:loc:terms", "robom:loc:auto", "시·군·구·동"]) assert.ok(!text.includes(later), `${name}: loc.auto 글은 켜는 날까지 없음 — ${later}`);
   }
   // 첫 기록 때 위치 약관 동의 문장은 그대로(⑲ 동의 한 번은 앱이 나간 날 — 저장소 밖 POLICY_ON_DB_APPLY.md ⑲-4).
   assert.ok(privacy.includes("처음 기록할 때 위치기반서비스 약관 동의를 따로 받음"), "앱 첫 기록 위치 약관 동의 그대로");
