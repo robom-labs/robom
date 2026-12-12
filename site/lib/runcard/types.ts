@@ -45,6 +45,11 @@ export const BOARD_MIN_TRIM = 200;
 /** 길 모양: 0~1000 칸의 정수 점(긴 변이 0~1000 · 북쪽이 위 · y 는 아래로 커짐) · 가로 ÷ 세로(ar) · 쓴 가림 */
 export type CardRoute = { pts: [number, number][]; ar: number; trim: TrimOption };
 
+/** 카드 면: 길 그림(route) · 숫자(stats). 사용자가 길 면을 ✕ 로 빼면 길 자료가 아예 안 가요(§63). */
+export type CardFace = "route" | "stats";
+/** 면 이름(이 순서로 다듬어 돌려줘요 · 받는 쪽 순서에는 뜻이 없음) */
+export const CARD_FACES: readonly CardFace[] = ["route", "stats"];
+
 /** 숫자 자리: 길 그림의 왼쪽 / 오른쪽 */
 export type Side = "left" | "right";
 
@@ -59,6 +64,8 @@ export type RunCard = {
   fields: CardFields;
   route?: CardRoute;
   side: Side;
+  /** 고른 면(검사가 늘 채워요 · faces 가 없는 옛 카드는 길이 있으면 ["route","stats"], 없으면 ["stats"]) */
+  faces: CardFace[];
 };
 
 /** 카드에 저장되는 고른 칸 이름(판 1) */

@@ -7,9 +7,11 @@
 //   - 숫자 범위: 거리 0~300km · 시간 1초~48시간(정수) · 페이스가 시간 ÷ 거리와 ±5% 안 · 합계가 줄들의 합과 ±5% 안.
 //   - label · 동네 · 도장 · 닉네임 20자 · 좌표처럼 보이는 숫자(소수 넷째 자리 이상) 거절. (막는 말 · 연락처 가림은 서버 몫)
 //   - 고른 칸 6칸까지 · 길 점 2~120개 · 0~1000 정수 · trim 은 0 · 200 · 500 · 1000(게시판이면 200 이상).
+//   - 면 faces: "route" · "stats" 중 1~2개(겹침 · 모르는 이름 · 빈 배열 = "faces"). 없으면 옛 카드(길 있으면 둘 다, 없으면 stats).
+//     faces 에 "route" 가 없는데 route 가 있으면 "route.face"(길 모양 검사보다 먼저). 순서: v · theme · date · side · faces · items · total · fields · route.face · route.
 import { parseDay } from "./format";
 import { cleanText } from "./title";
-import { BOARD_MIN_TRIM, CARD_FIELD_KEYS, FEELS, ITEM_KINDS, MAX_FIELDS, TRIM_OPTIONS, type CardFields, type CardItem, type CardRoute, type CardTotal, type ItemKind, type RunCard, type Side, type TrimOption } from "./types";
+import { BOARD_MIN_TRIM, CARD_FACES, CARD_FIELD_KEYS, FEELS, ITEM_KINDS, MAX_FIELDS, TRIM_OPTIONS, type CardFace, type CardFields, type CardItem, type CardRoute, type CardTotal, type ItemKind, type RunCard, type Side, type TrimOption } from "./types";
 
 export const CARD_MAX_BYTES = 4096;
 export const LABEL_MAX = 20;
@@ -228,6 +230,17 @@ function checkRoute(value: unknown, board: boolean): CardRoute {
   return { pts: clean, ar: ar as number, trim: trim as TrimOption };
 }
 
+/**
+ * 면(faces) 검사: "route" · "stats" 둘 중에서 1~2개 · 겹침 · 모르는 이름 · 빈 배열 · 배열 아님 = "faces".
+ * faces 가 없는 옛 카드는 길이 있으면 ["route","stats"], 없으면 ["stats"] 로 봐요. 돌려줄 때는 CARD_FACES 순서로.
+ */
+function checkFaces(value: unknown, hasRoute: boolean): CardFace[] {
+  if (value === undefined) return hasRoute ? ["route", "stats"] : ["stats"];
+  if (!Array.isArray(value) || value.length < 1 || value.length > CARD_FACES.length) return fail("faces");
+  if (!value.every((face) => (CARD_FACES as readonly unknown[]).includes(face)) || new Set(value).size !== value.length) return fail("faces");
+  return CARD_FACES.filter((face) => value.includes(face));
+}
+
 function build(input: Obj, board: boolean, today?: string): RunCard {
   if (input.v !== 1) fail("v");
   if (typeof input.theme !== "string" || !THEME_RE.test(input.theme)) fail("theme");
@@ -237,10 +250,15 @@ function build(input: Obj, board: boolean, today?: string): RunCard {
     if (!latest || (input.date as string) > latest) fail("date");
   }
   if (input.side !== "left" && input.side !== "right") fail("side");
+  const faces = checkFaces(input.faces, input.route !== undefined);
   if (!Array.isArray(input.items) || input.items.length < 1 || input.items.length > ITEMS_MAX) fail("items");
   const items = (input.items as unknown[]).map(checkItem);
-  const card: RunCard = { v: 1, theme: input.theme as string, items, total: checkTotal(input.total, items), date: input.date as string, fields: checkFields(input.fields), side: input.side as Side };
-  if (input.route !== undefined) card.route = checkRoute(input.route, board);
+  const card: RunCard = { v: 1, theme: input.theme as string, items, total: checkTotal(input.total, items), date: input.date as string, fields: checkFields(input.fields), side: input.side as Side, faces };
+  if (input.route !== undefined) {
+    // 길 면을 뺐으면 길 자료(점 · ar · trim 모두 route 안)가 아예 없어야 해요(§63) — 길 모양 검사보다 먼저.
+    if (!faces.includes("route")) fail("route.face");
+    card.route = checkRoute(input.route, board);
+  }
   return card;
 }
 
