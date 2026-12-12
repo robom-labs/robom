@@ -51,6 +51,7 @@ test("부르는 함수 이름 · 인자 이름이 migration 정의와 맞음(필
     [LIVE_RPC.createMeetupAt]: { data: { meetup_id: UUID, status: "recruiting" }, error: null },
     [LIVE_RPC.roomGroups]: { data: [], error: null },
     [LIVE_RPC.listMeetupsIn]: { data: [], error: null },
+    [LIVE_RPC.meetupCountsIn]: { data: [], error: null },
     [LIVE_RPC.listFeed]: { data: [], error: null },
     [LIVE_RPC.listFeedComments]: { data: [], error: null },
   });
@@ -58,6 +59,8 @@ test("부르는 함수 이름 · 인자 이름이 migration 정의와 맞음(필
   await v2.listRoomGroups(db, "서울 마포구");
   await v2.listMeetupsIn(db, ["서울 마포구", "서울 서대문구"], { from: "2026-12-11T00:00:00Z", limit: 50 });
   await v2.createMeetupAt(db, { ...base(), pin: { ...base().pin, hint: "편의점 앞" } }, NOW);
+  await v2.meetupCountsIn(db, ["서울 구로구"], { from: "2026-12-11", days: 7 });
+  await v2.meetupCountsIn(db, ["서울 구로구"]);
   await v2.joinDongRoom(db, "서울 마포구", true);
   await v2.joinRaceRoom(db, "seoul-marathon-2027", true);
   await v2.listFeed(db, { scope: "region", region: "서울", cursor: { before: "2026-12-11T00:00:00Z", beforeId: UUID }, limit: 10 });
@@ -68,7 +71,7 @@ test("부르는 함수 이름 · 인자 이름이 migration 정의와 맞음(필
   await v2.deleteFeedPost(db, UUID);
   await v2.deleteFeedComment(db, UUID);
   const used = new Set(db.calls.map((c) => c.fn));
-  for (const fn of ["create_meetup_at", "list_meetups_in", "list_room_groups", "join_dong_room", "join_race_room", "list_feed", "create_feed_post", "cheer_post", "add_feed_comment", "list_feed_comments", "delete_feed_post", "delete_feed_comment"]) {
+  for (const fn of ["create_meetup_at", "list_meetups_in", "meetup_counts_in", "list_room_groups", "join_dong_room", "join_race_room", "list_feed", "create_feed_post", "cheer_post", "add_feed_comment", "list_feed_comments", "delete_feed_post", "delete_feed_comment"]) {
     assert.ok(used.has(fn), `${fn} 을 부름`);
   }
   for (const { fn, args } of db.calls) {
@@ -338,4 +341,42 @@ test("listMeetupsIn: 동네 이름만 보냄(좌표 0) · 겹침 · 빈 값 빼�
   await v2.listMeetupsIn(big, ["서울 마포구"], { limit: 999 });
   assert.equal(big.calls[0].args.p_limit, 200);
   assert.ok(SQL.includes("cardinality(p_region_codes) not between 1 and 30") && SQL.includes("least(greatest(coalesce(p_limit, 200), 1), 200)"), "30곳 · 200줄 = 서버");
+});
+
+test("장소 고르기 + 눈에 띄는 것: 맨 위 hint 로 보냄 · 핀이면 pin.hint · 입력 30자 / 서버 40자 · 돌려받은 hint", async () => {
+  const place = { ...base(), pin: null, placeId: UUID };
+  assert.deepEqual(v2.meetupV2Payload({ ...place, hint: "  남문   앞 " }).hint, "남문 앞");
+  assert.equal(v2.meetupV2Payload({ ...place, hint: "  " }).hint, undefined, "빈 글이면 안 보냄");
+  assert.equal(v2.meetupV2Payload({ ...base(), hint: "2번 출구 쪽" }).pin.hint, "2번 출구 쪽", "핀이면 pin.hint 로");
+  assert.equal(v2.meetupV2Payload({ ...base(), hint: "2번 출구 쪽" }).hint, undefined, "두 칸에 다 보내지 않음(서버 INVALID_INPUT)");
+  assert.equal(v2.meetupV2Problem({ ...place, hint: "라".repeat(41) }, NOW).code, "PIN_HINT");
+  assert.equal(v2.meetupV2Problem({ ...place, hint: "라".repeat(40) }, NOW), null);
+  assert.equal(v2.MEETUP_V2_LIMITS.pinHintInputMax, 30);
+  assert.ok(SQL.includes("'with_room', 'hint')"), "create_meetup_at 이 hint 칸을 앎");
+  const db = fakeDb({ [LIVE_RPC.createMeetupAt]: { data: { meetup_id: UUID, status: "recruiting", pin: null, hint: "남문 앞" }, error: null } });
+  const r = await v2.createMeetupAt(db, { ...place, hint: "남문 앞" }, NOW);
+  assert.equal(r.ok && r.data.hint, "남문 앞");
+  assert.deepEqual(db.calls[0].args.p.hint, "남문 앞");
+  const row = v2.toMeetupInRegion({ id: UUID, host_id: UUID, meet_place_id: UUID, title: "t", starts_at: "2026-12-14T22:00:00Z", status: "recruiting", capacity: 10, going_count: 1, pin_lat: null, pin_lon: null, pin_hint: "남문 앞" });
+  assert.equal(row.pin, null); assert.equal(row.hint, "남문 앞");
+});
+
+test("meetupCountsIn(손님용): 동네 이름 · 날짜만 보냄 · 수만 받음 · 합 · 동네별 합", async () => {
+  const db = fakeDb({ [LIVE_RPC.meetupCountsIn]: { data: [
+    { region_code: "서울 구로구", day: "2026-12-12", weekday: 6, meetups: 2 },
+    { region_code: "서울 구로구", day: "2026-12-13", weekday: 0, meetups: 3 },
+    { region_code: "서울 양천구", day: "2026-12-13", weekday: 0, meetups: 1 },
+  ], error: null } });
+  const r = await v2.meetupCountsIn(db, [" 서울 구로구", "서울 구로구", "서울 양천구"], { days: 99 });
+  assert.ok(r.ok);
+  assert.deepEqual(db.calls[0].args, { p_region_codes: ["서울 구로구", "서울 양천구"], p_days: 14 });
+  assert.equal(r.data.total, 6);
+  assert.deepEqual(r.data.byRegion, { "서울 구로구": 5, "서울 양천구": 1 });
+  assert.deepEqual(r.data.lines[0], { regionCode: "서울 구로구", day: "2026-12-12", weekday: 6, meetups: 2 });
+  for (const line of r.data.lines) assert.deepEqual(Object.keys(line).sort(), ["day", "meetups", "regionCode", "weekday"], "수 말고 다른 칸 없음");
+  assert.equal((await v2.meetupCountsIn(fakeDb(), ["서울 구로구"], { from: "12/12" })).error.code, "INVALID_INPUT");
+  const none = fakeDb();
+  assert.deepEqual(await v2.meetupCountsIn(none, []), { ok: true, data: { lines: [], total: 0, byRegion: {} } });
+  assert.equal(none.calls.length, 0);
+  assert.ok(SQL.includes("returns table (region_code text, day date, weekday smallint, meetups integer)"), "서버 모양과 같음");
 });

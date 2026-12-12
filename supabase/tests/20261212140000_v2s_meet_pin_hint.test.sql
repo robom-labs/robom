@@ -3,8 +3,9 @@
 -- 맨 끝이 rollback 이라 시험 자료는 하나도 남지 않아요. 실패하면 'FAIL: …' 로 멈춤, 끝까지 가면 'ALL PASS — v2s pin_hint'.
 -- 앞에 적용돼 있어야 하는 것: 저장소 supabase/migrations 전부(20261212140000 까지).
 -- 사람: A …a1 · B …b1(어른, 가입 30일) · E …e1(만 19세 미만) · X …f9 관리자
--- 번호: 0 칸 · 제약 · 인자에 위도 · 경도 없음 · 1 옛 동작(hint 없음) · 2 hint 저장 · 3 hint 경계값 · 오류
---       4 장소 고르기 · 제약 · 5 여러 동네 목록 · 6 만 19세 미만 · 숨김 · 7 권한
+-- 번호: 0 칸 · 제약 · 인자에 위도 · 경도 없음 · 1 옛 동작(hint 없음) · 핀 넷째 자리 · 2 hint 저장 · 3 hint 경계값 · 오류
+--       4 장소 고르기 + hint · 제약 · 5 여러 동네 목록 · 6 만 19세 미만 · 숨김 · 7 권한 · 8 핀 반올림 트리거 · 있던 줄 그대로
+--       9 손님용 정모 수(수만 · 손님은 여전히 정모 못 읽음)
 -- =====================================================================================
 begin;
 
@@ -74,8 +75,8 @@ begin
                       where table_schema = 'public' and table_name = 'meetups' and column_name = 'pin_hint'), '0 meetups.pin_hint text · 빈 값 허용');
   perform pg_temp.ok(exists (select 1 from pg_constraint where conname = 'meetups_v2s_pin_hint_check'), '0 제약 meetups_v2s_pin_hint_check');
   perform pg_temp.ok((select count(*) from public.meetups where pin_hint is not null) = 0, '0 옛 정모는 pin_hint 빈 값');
-  perform pg_temp.ok((select count(*) from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('create_meetup_at', 'list_meetups_in')) = 2
-                     and not exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('create_meetup_at', 'list_meetups_in')
+  perform pg_temp.ok((select count(*) from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('create_meetup_at', 'list_meetups_in', 'meetup_counts_in')) = 3
+                     and not exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('create_meetup_at', 'list_meetups_in', 'meetup_counts_in')
                                        and pg_get_function_identity_arguments(p.oid) ~* '(lat|lon|lng|coord|geo)'),
                      '0 함수 인자(들어가는 것)에 위도 · 경도 0');
   perform pg_temp.ok((select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname = 'create_meetup_at') = 1
@@ -89,8 +90,9 @@ do $$ declare j jsonb; m public.meetups%rowtype; begin
   j := public.create_meetup_at(pg_temp.mj());
   perform pg_temp.put('M0', j->>'meetup_id');
   select * into m from public.meetups where id = (j->>'meetup_id')::uuid;
-  perform pg_temp.ok(m.pin_hint is null and m.pin_lat = 37.550123 and m.pin_lon = 126.910187 and m.pin_label = '망원 유수지 입구',
-                     '1 hint 없음: pin_hint 빈 값 · 핀은 옛 그대로(소수 여섯째)');
+  perform pg_temp.ok(m.pin_hint is null and m.pin_lat = 37.5501 and m.pin_lon = 126.9102 and m.pin_label = '망원 유수지 입구',
+                     '1 hint 없음: pin_hint 빈 값 · 새 핀은 소수 넷째 자리로 저장');
+  perform pg_temp.ok((j->'pin'->>'lat')::numeric = 37.5501 and (j->'pin'->>'lon')::numeric = 126.9102, '1 돌려주는 핀도 넷째 자리');
   perform pg_temp.ok((select array_agg(k order by k) from jsonb_object_keys(j->'pin') k) = array['label','lat','lon'],
                      '1 hint 없음: 돌려주는 pin 키 = lat · lon · label(옛 모양)');
   perform pg_temp.ok((select array_agg(k order by k) from jsonb_object_keys(j) k)
@@ -135,7 +137,8 @@ do $$ declare j jsonb; begin
   -- 옛 검사 그대로(hint 가 있어도)
   perform pg_temp.expect_error($q$select public.create_meetup_at(pg_temp.mj('{"pin":{"lat":37.55,"lon":126.91,"label":"가","hint":"편의점 앞"}}'))$q$, 'PIN_LABEL');
   perform pg_temp.expect_error($q$select public.create_meetup_at(pg_temp.mj('{"pin":{"lat":40.1,"lon":126.9,"label":"북쪽","hint":"편의점 앞"}}'))$q$, 'PIN_OUT_OF_AREA');
-  perform pg_temp.expect_error($q$select public.create_meetup_at(pg_temp.mj('{"hint":"편의점 앞"}'))$q$, 'INVALID_INPUT');   -- hint 는 pin 안에만
+  perform pg_temp.expect_error($q$select public.create_meetup_at(pg_temp.mj('{"hint":"편의점 앞","pin":{"lat":37.55,"lon":126.91,"label":"망원 유수지 입구","hint":"앞"}}'))$q$, 'INVALID_INPUT');   -- 두 칸에 다 보내면
+  perform pg_temp.expect_error($q$select public.create_meetup_at(pg_temp.mj('{"hint":12}'))$q$, 'PIN_HINT');
 end $$;
 reset role;
 
@@ -146,13 +149,23 @@ do $$ declare j jsonb; begin
   perform pg_temp.put('MB', j->>'meetup_id');
   perform pg_temp.ok((select pin_hint is null and pin_lat is null from public.meetups where id = (j->>'meetup_id')::uuid) and j->'pin' = 'null'::jsonb,
                      '4 장소 고르기: 핀 · hint 없음(옛 동작)');
+  perform pg_temp.ok(not (j ? 'hint'), '4 hint 없음: 돌려주는 값에 hint 키 없음(옛 모양)');
+  -- 장소 고르기 + 눈에 띄는 것(맨 위 hint)
+  j := public.create_meetup_at(pg_temp.mj('{"place_id":"00000000-0000-4000-8000-00000000ab01","title":"공원 남문 정모","hint":"  남문   앞 "}') - 'pin'
+         || jsonb_build_object('starts_at', pg_temp.kst_at(6, '07:00')));
+  perform pg_temp.put('MBH', j->>'meetup_id');
+  perform pg_temp.ok((select pin_hint = '남문 앞' and pin_lat is null from public.meetups where id = (j->>'meetup_id')::uuid)
+                     and j->>'hint' = '남문 앞' and j->'pin' = 'null'::jsonb, '4 장소 고르기 + hint: 저장 · 돌려줌(맨 위 hint)');
+  perform pg_temp.expect_error($q$select public.create_meetup_at(pg_temp.mj('{"place_id":"00000000-0000-4000-8000-00000000ab01","hint":"010-1234-5678 로 연락"}') - 'pin')$q$, 'PIN_HINT_PRIVATE');
+  perform pg_temp.expect_error($q$select public.create_meetup_at(pg_temp.mj('{"place_id":"00000000-0000-4000-8000-00000000ab01","hint":"입금 3만원 먼저"}') - 'pin')$q$, 'PIN_HINT_PRIVATE');
+  perform pg_temp.expect_error(format('select public.create_meetup_at(pg_temp.mj(%L) - %L)',
+    jsonb_build_object('place_id', '00000000-0000-4000-8000-00000000ab01', 'hint', repeat('라', 41)), 'pin'), 'PIN_HINT');
 end $$;
 reset role;
 do $$ begin
-  perform pg_temp.expect_error(format('update public.meetups set pin_hint = %L where id = %L', '편의점 앞', pg_temp.get('MB')), '23514');
   perform pg_temp.expect_error(format('update public.meetups set pin_hint = %L where id = %L', repeat('다', 41), pg_temp.get('M1')), '23514');
-  perform pg_temp.expect_error(format('update public.meetups set pin_hint = %L where id = %L', '', pg_temp.get('M1')), '23514');
-  perform pg_temp.ok(true, '4 제약: 핀 없는 정모 · 41자 · 빈 글 막음');
+  perform pg_temp.expect_error(format('update public.meetups set pin_hint = %L where id = %L', '', pg_temp.get('MB')), '23514');
+  perform pg_temp.ok(true, '4 제약: 41자 · 빈 글 막음(핀 없는 정모도 hint 됨)');
 end $$;
 
 -- 다른 동네 정모(목록 거르기용): 부산 · 서대문
@@ -174,8 +187,8 @@ select pg_temp.login('00000000-0000-4000-8000-0000000000b1'); set local role aut
 do $$ declare r record; n integer; v_ids uuid[]; begin
   select count(*), array_agg(x.id order by x.starts_at, x.id) into n, v_ids
   from public.list_meetups_in(array['서울 마포구', pg_temp.get('RP')]) x;
-  perform pg_temp.ok(n = 8 and pg_temp.get('MP')::uuid = any(v_ids) and not (pg_temp.get('MS')::uuid = any(v_ids)),
-                     '5 마포 7 + 부산 1 = 8 · 서대문 빠짐');
+  perform pg_temp.ok(n = 9 and pg_temp.get('MP')::uuid = any(v_ids) and not (pg_temp.get('MS')::uuid = any(v_ids)),
+                     '5 마포 8 + 부산 1 = 9 · 서대문 빠짐');
   perform pg_temp.ok(v_ids[1] = pg_temp.get('MP')::uuid, '5 날짜순(부산 정모가 가장 이름)');
   select * into r from public.list_meetups_in(array['서울 마포구']) x where x.id = pg_temp.get('M1')::uuid;
   perform pg_temp.ok(r.pin_lat = 37.5501 and r.pin_lon = 126.9102, '5 핀은 소수 넷째 자리로 줄여 내줌');
@@ -186,14 +199,16 @@ do $$ declare r record; n integer; v_ids uuid[]; begin
   perform pg_temp.ok(r.pin_lat is null and r.pin_hint is null and r.place_name = '핀시험 근린공원' and r.my_status = 'going',
                      '5 장소 고르기 정모: 기준 장소 · 내가 연 정모 = going');
   perform pg_temp.ok((select count(*) from public.list_meetups_in(array['서울 마포구'], null, 2)) = 2, '5 p_limit 2');
-  perform pg_temp.ok((select count(*) from public.list_meetups_in(array['서울 마포구'], null, 999)) = 7, '5 p_limit 큰 값 = 200까지');
-  perform pg_temp.ok((select count(*) from public.list_meetups_in(array['서울 마포구'], pg_temp.kst_at(4, '00:00'))) = 3, '5 p_from 이후만');
+  perform pg_temp.ok((select count(*) from public.list_meetups_in(array['서울 마포구'], null, 999)) = 8, '5 p_limit 큰 값 = 200까지');
+  perform pg_temp.ok((select pin_hint = '남문 앞' and pin_lat is null from public.list_meetups_in(array['서울 마포구']) x where x.id = pg_temp.get('MBH')::uuid),
+                     '5 장소 고르기 정모의 눈에 띄는 것도 내줌');
+  perform pg_temp.ok((select count(*) from public.list_meetups_in(array['서울 마포구'], pg_temp.kst_at(4, '00:00'))) = 4, '5 p_from 이후만');
   perform pg_temp.ok((select count(*) from public.list_meetups_in(array['없는 동네'])) = 0, '5 없는 동네 = 0줄');
   perform pg_temp.expect_error($q$select * from public.list_meetups_in(array[]::text[])$q$, 'INVALID_INPUT');
   perform pg_temp.expect_error($q$select * from public.list_meetups_in(null)$q$, 'INVALID_INPUT');
   perform pg_temp.expect_error($q$select * from public.list_meetups_in(array[null]::text[])$q$, 'INVALID_INPUT');
   perform pg_temp.expect_error($q$select * from public.list_meetups_in(array(select '서울 ' || g from generate_series(1, 31) g))$q$, 'INVALID_INPUT');
-  perform pg_temp.ok((select count(*) from public.list_meetups_in(array(select '서울 ' || g from generate_series(1, 29) g) || array['서울 마포구'])) = 7, '5 30곳까지 받음');
+  perform pg_temp.ok((select count(*) from public.list_meetups_in(array(select '서울 ' || g from generate_series(1, 29) g) || array['서울 마포구'])) = 8, '5 30곳까지 받음');
   -- 옛 표 읽기 길도 새 칸을 봄(같은 RLS)
   perform pg_temp.ok((select pin_hint from public.meetups where id = pg_temp.get('M1')::uuid) = '편의점 앞 · 2번 출구', '5 옛 표 읽기도 그대로');
   perform public.join_meetup(pg_temp.get('M1')::uuid);
@@ -219,12 +234,76 @@ do $$ declare f text; begin
   foreach f in array array['public.create_meetup_at(jsonb)', 'public.list_meetups_in(text[],timestamptz,integer)'] loop
     perform pg_temp.ok(not has_function_privilege('anon', f, 'execute') and has_function_privilege('authenticated', f, 'execute'), '7 회원만 ' || f);
   end loop;
+  perform pg_temp.ok(has_function_privilege('anon', 'public.meetup_counts_in(text[],date,integer)', 'execute')
+                     and has_function_privilege('authenticated', 'public.meetup_counts_in(text[],date,integer)', 'execute'), '7 정모 수는 손님도');
+  perform pg_temp.ok(not has_function_privilege('anon', 'runningbom_private.v2s_meetup_pin_round()', 'execute')
+                     and not has_function_privilege('authenticated', 'runningbom_private.v2s_meetup_pin_round()', 'execute'), '7 밖에서 못 부름 v2s_meetup_pin_round');
   perform pg_temp.ok((select not prosecdef from pg_proc where oid = 'public.list_meetups_in(text[],timestamptz,integer)'::regprocedure), '7 list_meetups_in = security invoker(RLS 그대로)');
   perform pg_temp.ok(not has_table_privilege('authenticated', 'public.meetups', 'update'), '7 정모 표 직접 쓰기 없음(그대로)');
 end $$;
 select pg_temp.login(''); set local role anon;
 do $$ begin
   perform pg_temp.expect_error($q$select * from public.list_meetups_in(array['서울 마포구'])$q$, '42501');
+end $$;
+reset role;
+
+-- ===== 8. 핀 반올림 트리거 · 있던 줄 그대로 =====
+do $$ begin
+  update public.meetups set pin_lat = 37.5512345, pin_lon = 126.9198765 where id = pg_temp.get('M1')::uuid;
+  perform pg_temp.ok((select pin_lat = 37.5512 and pin_lon = 126.9199 from public.meetups where id = pg_temp.get('M1')::uuid), '8 다른 길로 핀을 써도 넷째 자리');
+  -- 적용 전에 여섯째 자리로 적힌 줄 흉내(트리거를 잠시 끔): 핀이 아닌 칸을 바꿔도 그대로 · 목록은 넷째 자리로 내줌
+  alter table public.meetups disable trigger meetups_v2s_pin_round;
+  update public.meetups set pin_lat = 37.556789, pin_lon = 126.912345 where id = pg_temp.get('M1')::uuid;
+  alter table public.meetups enable trigger meetups_v2s_pin_round;
+  update public.meetups set description = '있던 줄 설명 고침' where id = pg_temp.get('M1')::uuid;
+  perform pg_temp.ok((select pin_lat = 37.556789 and pin_lon = 126.912345 from public.meetups where id = pg_temp.get('M1')::uuid), '8 있던 줄은 안 건드림(핀 아닌 칸 고침)');
+end $$;
+select pg_temp.login('00000000-0000-4000-8000-0000000000b1'); set local role authenticated;
+do $$ begin
+  perform pg_temp.ok((select pin_lat = 37.5568 and pin_lon = 126.9123 from public.list_meetups_in(array['서울 마포구']) x where x.id = pg_temp.get('M1')::uuid),
+                     '8 있던 여섯째 자리 줄도 목록은 넷째 자리');
+end $$;
+reset role;
+
+-- ===== 9. 손님용 정모 수 =====
+do $$ begin
+  perform pg_temp.ok(pg_get_function_result('public.meetup_counts_in(text[],date,integer)'::regprocedure)
+                     = 'TABLE(region_code text, day date, weekday smallint, meetups integer)', '9 내주는 칸 = 동네 · 날짜 · 요일 · 수뿐');
+  perform pg_temp.ok((select prosecdef from pg_proc where oid = 'public.meetup_counts_in(text[],date,integer)'::regprocedure), '9 security definer(수만 셈)');
+  perform pg_temp.put('EXP', (select count(*)::text from public.meetups m
+                               where m.region_code in ('서울 마포구', pg_temp.get('RP')) and m.status in ('recruiting', 'confirmed') and m.starts_at >= now()
+                                 and (m.starts_at at time zone 'Asia/Seoul')::date < (now() at time zone 'Asia/Seoul')::date + 14));
+  perform pg_temp.put('TODAY', ((now() at time zone 'Asia/Seoul')::date)::text);
+end $$;
+select pg_temp.login(''); set local role anon;
+do $$ declare n integer; r record; begin
+  select sum(x.meetups)::integer into n from public.meetup_counts_in(array['서울 마포구', pg_temp.get('RP')], pg_temp.get('TODAY')::date, 14) x;
+  perform pg_temp.ok(n = pg_temp.get('EXP')::integer and n = 8, '9 손님: 마포 7(숨김 1 빠짐) + 부산 1 = 8');
+  select * into r from public.meetup_counts_in(array[pg_temp.get('RP')], pg_temp.get('TODAY')::date, 14) x;
+  perform pg_temp.ok(r.region_code = pg_temp.get('RP') and r.day = pg_temp.get('TODAY')::date + 2 and r.meetups = 1
+                     and r.weekday = extract(dow from pg_temp.get('TODAY')::date + 2)::smallint, '9 부산: 모레 · 요일 · 1개');
+  perform pg_temp.ok((select x.meetups from public.meetup_counts_in(array['서울 마포구'], pg_temp.get('TODAY')::date, 14) x
+                      where x.day = pg_temp.get('TODAY')::date + 3) = 3, '9 마포 사흘 뒤 = 3(숨긴 정모 빠짐)');
+  perform pg_temp.ok((select count(*) from public.meetup_counts_in(array['서울 마포구'], pg_temp.get('TODAY')::date, 3)) = 0, '9 기간 밖 = 0줄');
+  perform pg_temp.ok((select count(*) from public.meetup_counts_in(array['서울 서대문구'])) = 1, '9 기본값(오늘부터 7일)');
+  perform pg_temp.expect_error($q$select * from public.meetup_counts_in(array['서울 마포구'], null, 15)$q$, 'INVALID_INPUT');
+  perform pg_temp.expect_error($q$select * from public.meetup_counts_in(array['서울 마포구'], null, 0)$q$, 'INVALID_INPUT');
+  perform pg_temp.expect_error(format('select * from public.meetup_counts_in(array[%L], %L::date, 7)', '서울 마포구', pg_temp.get('TODAY')::date + 20), 'INVALID_INPUT');
+  perform pg_temp.expect_error(format('select * from public.meetup_counts_in(array[%L], %L::date, 7)', '서울 마포구', pg_temp.get('TODAY')::date - 30), 'INVALID_INPUT');
+  perform pg_temp.expect_error($q$select * from public.meetup_counts_in(array(select '서울 ' || g from generate_series(1, 31) g))$q$, 'INVALID_INPUT');
+  -- 손님은 여전히 정모 내용을 못 읽음
+  perform pg_temp.expect_error($q$select * from public.list_meetups_in(array['서울 마포구'])$q$, '42501');
+  begin
+    select count(*) into n from public.meetups;
+    perform pg_temp.ok(n = 0, '9 손님: 정모 표 0줄');
+  exception when insufficient_privilege then
+    perform pg_temp.ok(true, '9 손님: 정모 표 못 읽음(권한 없음)');
+  end;
+end $$;
+reset role;
+select pg_temp.login('00000000-0000-4000-8000-0000000000e1'); set local role authenticated;
+do $$ begin
+  perform pg_temp.ok((select sum(x.meetups) from public.meetup_counts_in(array['서울 마포구'], null, 14) x) = 7, '9 만 19세 미만 회원도 수는 봄(내용은 0줄 그대로)');
 end $$;
 reset role;
 

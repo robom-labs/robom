@@ -30,7 +30,9 @@ export const MEETUP_V2_LIMITS = {
   distanceMinM: 500, distanceMaxM: 100_000,
   capacityMin: 2, capacityMax: 100,
   minMembersMin: 2, minMembersMax: 10, minMembersDefault: 2,
-  titleMin: 2, titleMax: 40, pinLabelMin: 2, pinLabelMax: 40, pinHintMax: 40,
+  titleMin: 2, titleMax: 40, pinLabelMin: 2, pinLabelMax: 40,
+  /** 눈에 띄는 것: 서버는 40자까지 받고, 화면 입력 칸은 30자. */
+  pinHintMax: 40, pinHintInputMax: 30,
   /** list_meetups_in: 한 번에 시 · 군 · 구 1~30곳 · 200줄까지. */
   listRegionsMax: 30, listMax: 200,
   lat: [33, 39], lon: [124, 132],
@@ -69,7 +71,7 @@ export function sortPaceGroups(groups: readonly string[]): string[] {
   return [...groups].sort((a, b) => (paceSeconds(a) ?? 10_000) - (paceSeconds(b) ?? 10_000));
 }
 
-/** hint = 눈에 띄는 것 한 줄(⑲ · 고를 수 있음 · 40자까지). 서버에 pin_hint 칸이 들어간 뒤에만 화면이 보냄. */
+/** hint = 눈에 띄는 것 한 줄(⑲ · 고를 수 있음 · 서버 40자 · 입력 30자). 서버에 pin_hint 칸이 들어간 뒤에만 화면이 보냄. */
 export type MeetupPin = { lat: number; lon: number; label: string; hint?: string | null };
 /** 빈칸 줄이기(서버와 같음). 빈 글이면 null = 보내지 않음. */
 export function cleanPinHint(hint: string | null | undefined): string | null {
@@ -80,6 +82,8 @@ export type CreateMeetupV2Input = {
   /** 정모 장소(meet_places) 고르기 또는 지도 핀 — 둘 중 하나만. */
   placeId?: string | null;
   pin?: MeetupPin | null;
+  /** 눈에 띄는 것("남문 앞" · "2번 출구 쪽") — 장소 고르기에도 핀에도. pin.hint 가 있으면 그것을 씀. */
+  hint?: string | null;
   /** 핀일 때 화면이 아는 동네('서울 마포구'). 없거나 틀리면 서버가 가장 가까운 동네. */
   regionCode?: string | null;
   startsAt: string;
@@ -98,7 +102,13 @@ export type CreateMeetupV2Input = {
 export type CreatedMeetupV2 = {
   meetupId: string; status: MeetupStatus; masked: boolean; maskKinds: string[];
   meetPlaceId: string | null; regionCode: string | null; roomId: string | null; pin: MeetupPin | null;
+  /** 눈에 띄는 것(있을 때만). */
+  hint?: string;
 };
+/** 보낼 눈에 띄는 것(pin.hint 먼저, 없으면 hint) — 빈칸 줄인 값 또는 null. */
+export function meetupHint(input: Pick<CreateMeetupV2Input, "pin" | "hint">): string | null {
+  return cleanPinHint(input.pin?.hint) ?? cleanPinHint(input.hint);
+}
 
 /** 보내기 전에 서버와 같은 줄로 검사. 문제 없으면 null. */
 export function meetupV2Problem(input: CreateMeetupV2Input, now = new Date()): LiveError | null {
@@ -114,9 +124,9 @@ export function meetupV2Problem(input: CreateMeetupV2Input, now = new Date()): L
     }
     const clean = String(label ?? "").trim().replace(/\s+/g, " ");
     if ([...clean].length < L.pinLabelMin || [...clean].length > L.pinLabelMax) return { code: "PIN_LABEL", text: MEETUP_V2_TEXT.PIN_LABEL };
-    const hint = cleanPinHint(input.pin.hint);
-    if (hint && [...hint].length > L.pinHintMax) return { code: "PIN_HINT", text: MEETUP_V2_TEXT.PIN_HINT };
   }
+  const hint = meetupHint(input);
+  if (hint && [...hint].length > L.pinHintMax) return { code: "PIN_HINT", text: MEETUP_V2_TEXT.PIN_HINT };
   const time = meetupTimeProblem(input.startsAt, now);
   if (time) return { code: "INVALID_INPUT", text: time };
   const title = String(input.title ?? "").trim();
@@ -140,10 +150,9 @@ export function meetupV2Problem(input: CreateMeetupV2Input, now = new Date()): L
 export function meetupV2Payload(input: CreateMeetupV2Input): Record<string, unknown> {
   const p: Record<string, unknown> = { starts_at: input.startsAt, title: input.title.trim(), capacity: input.capacity };
   if (input.placeId) p.place_id = input.placeId;
-  if (input.pin) {
-    const hint = cleanPinHint(input.pin.hint);
-    p.pin = { lat: input.pin.lat, lon: input.pin.lon, label: input.pin.label.trim().replace(/\s+/g, " "), ...(hint ? { hint } : {}) };
-  }
+  const hint = meetupHint(input);
+  if (input.pin) p.pin = { lat: input.pin.lat, lon: input.pin.lon, label: input.pin.label.trim().replace(/\s+/g, " "), ...(hint ? { hint } : {}) };
+  else if (hint) p.hint = hint;
   if (input.regionCode) p.region_code = input.regionCode;
   if (input.description) p.description = input.description;
   if (input.beginnerWelcome !== undefined) p.beginner_welcome = input.beginnerWelcome;
@@ -170,6 +179,7 @@ export async function createMeetupAt(db: LiveDb, input: CreateMeetupV2Input, now
       regionCode: str(raw?.region_code),
       roomId: str(raw?.room_id),
       pin: toPin(pin),
+      ...(str(raw?.hint) ? { hint: String(raw?.hint) } : {}),
     };
   });
 }
@@ -192,6 +202,8 @@ export type MeetupInRegion = {
   paceGroups: string[]; paceLabel: string | null;
   /** 지도 핀(서버가 소수 넷째 자리 ≈ 10m 로 줄여 줌 · hint 는 있을 때만) 또는 null = 기준 장소로 보여 줌. */
   pin: MeetupPin | null;
+  /** 눈에 띄는 것(핀 정모 · 장소 고르기 정모 둘 다). */
+  hint: string | null;
   place: { name: string; category: string | null; lat: number; lon: number } | null;
   mine: string | null;
   attendanceCheckedAt: string | null;
@@ -211,6 +223,7 @@ export function toMeetupInRegion(row: Row): MeetupInRegion {
     minMembers: numOrNull(row.min_members2), distanceM: numOrNull(row.distance_m2 ?? row.distance_m),
     paceGroups: groups.length ? groups : row.pace_label ? [String(row.pace_label)] : [], paceLabel: str(row.pace_label),
     pin: pinLat !== null && pinLon !== null ? toPin({ lat: pinLat, lon: pinLon, label: row.pin_label, hint: row.pin_hint }) : null,
+    hint: str(row.pin_hint),
     place: row.place_name && placeLat !== null && placeLon !== null ? { name: String(row.place_name), category: str(row.place_category), lat: placeLat, lon: placeLon } : null,
     mine: str(row.my_status),
     attendanceCheckedAt: str(row.attendance_checked_at),
@@ -225,6 +238,28 @@ export async function listMeetupsIn(db: LiveDb, regionCodes: readonly string[], 
   const limit = Math.min(Math.max(Math.trunc(options.limit ?? MEETUP_V2_LIMITS.listMax), 1), MEETUP_V2_LIMITS.listMax);
   return done(await db.rpc<Row[]>(LIVE_RPC.listMeetupsIn, { p_region_codes: codes, p_from: options.from ?? null, p_limit: limit }), (rows) =>
     (rows ?? []).map(toMeetupInRegion));
+}
+
+// ── 손님용 정모 수(meetup_counts_in · ⑲) ───────────────────────────────────────────────────────────
+// 손님도 부름. 동네 · 날짜별 "수"만(제목 · 시각 · 핀 · 연 사람 · id 없음) → "구로구 이번 주 정모 5개" · 가입하고 보기.
+
+export type MeetupCountLine = { regionCode: string; day: string; weekday: number; meetups: number };
+export type MeetupCounts = { lines: MeetupCountLine[]; total: number; byRegion: Record<string, number> };
+
+export async function meetupCountsIn(db: LiveDb, regionCodes: readonly string[], options: { from?: string | null; days?: number } = {}): Promise<LiveResult<MeetupCounts>> {
+  const codes = [...new Set(regionCodes.map((c) => String(c ?? "").trim()).filter((c) => c.length >= 2 && c.length <= 40))];
+  if (codes.length === 0) return { ok: true, data: { lines: [], total: 0, byRegion: {} } };
+  if (codes.length > MEETUP_V2_LIMITS.listRegionsMax) return fail("INVALID_INPUT", "동네 1~30곳");
+  if (options.from && !/^\d{4}-\d{2}-\d{2}$/.test(options.from)) return fail("INVALID_INPUT", "오늘부터 14일 안");
+  const days = Math.min(Math.max(Math.trunc(options.days ?? 7), 1), 14);
+  const args: Record<string, unknown> = { p_region_codes: codes, p_days: days };
+  if (options.from) args.p_from = options.from;
+  return done(await db.rpc<Row[]>(LIVE_RPC.meetupCountsIn, args), (rows) => {
+    const lines = (rows ?? []).map((row) => ({ regionCode: String(row.region_code), day: String(row.day).slice(0, 10), weekday: num(row.weekday), meetups: num(row.meetups) }));
+    const byRegion: Record<string, number> = {};
+    for (const line of lines) byRegion[line.regionCode] = (byRegion[line.regionCode] ?? 0) + line.meetups;
+    return { lines, total: lines.reduce((a, b) => a + b.meetups, 0), byRegion };
+  });
 }
 
 // ── 톡방 4묶음(list_room_groups) · 동네 방 · 대회 방 ─────────────────────────────────────────────────

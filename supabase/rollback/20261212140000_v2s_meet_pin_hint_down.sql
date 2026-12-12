@@ -1,10 +1,15 @@
--- 되돌리기: 20261212140000_v2s_meet_pin_hint.sql — 새 함수 list_meetups_in 을 지우고, create_meetup_at 을 20261211090100_v2s_meet_core 그대로 되돌림.
--- 남기는 것(지우면 자료가 사라짐): meetups.pin_hint 칸과 제약 meetups_v2s_pin_hint_check · 이미 적힌 "눈에 띄는 것" 글.
---   되돌린 뒤의 옛 함수는 pin.hint 를 모름(보내도 저장하지 않음) · 옛 표 읽기에는 칸이 그대로 보임(같은 RLS).
+-- 되돌리기: 20261212140000_v2s_meet_pin_hint.sql — 새 함수 list_meetups_in · meetup_counts_in · 핀 반올림 트리거를 지우고,
+--   create_meetup_at 을 20261211090100_v2s_meet_core 그대로 되돌림.
+-- 남기는 것(지우면 자료가 사라짐): meetups.pin_hint 칸과 제약 meetups_v2s_pin_hint_check · 이미 적힌 "눈에 띄는 것" 글 · 넷째 자리로 적힌 핀 값.
+--   되돌린 뒤의 옛 함수는 pin.hint · hint 를 모름(pin.hint 는 저장 안 함 · 맨 위 hint 는 INVALID_INPUT) · 새 핀은 다시 여섯째 자리.
+--   옛 표 읽기에는 칸이 그대로 보임(같은 RLS).
 -- 순서: 이 파일 하나(다른 v2s 파일보다 먼저 되돌림 — 20261211090100 의 _down 이 create_meetup_at 을 지우므로).
 begin;
 
+drop function if exists public.meetup_counts_in(text[], date, integer);
 drop function if exists public.list_meetups_in(text[], timestamptz, integer);
+drop trigger if exists meetups_v2s_pin_round on public.meetups;
+drop function if exists runningbom_private.v2s_meetup_pin_round();
 
 -- public.create_meetup_at: 20261211090100_v2s_meet_core 그대로
 -- 새 정모 열기(⑮ 2단계 화면이 부름). p = {
