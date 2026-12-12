@@ -15,7 +15,7 @@ import type { LiveDb } from "@/lib/live/db";
 import { tileFace } from "@/lib/board/cert";
 import { BestBadge, BoardGate, Byline, CatChip, IcComment, IcPen, IcUp, MeetSwitch } from "./parts";
 import { CardThumb, RunCardFace } from "./RunCardView";
-import { useBoardCats, useBoardMe, useBoardSwitch, useCertRouteOn } from "./use-board";
+import { useBoardCats, useBoardMe, useBoardSwitch } from "./use-board";
 
 const BACK_KEY = "robom:board-list";
 type View = { tab: BoardTab; cat: BoardFilter; query: string; /** 인증 칩: 모아 보기(카드 격자) ↔ 목록 */ grid?: boolean };
@@ -53,7 +53,6 @@ function BoardListOn() {
   const [now, setNow] = useState(() => Date.now());
   const restored = useRef(false);
   const cats = useBoardCats(db);
-  const routeOn = useCertRouteOn(db);
   const filters = cats === undefined ? [...BOARD_FILTERS] : boardFilterList(cats);
 
   const load = useCallback(async (dbx: LiveDb, next: View, after: BoardCursor | null) => {
@@ -141,7 +140,7 @@ function BoardListOn() {
             : <div data-copy="empty"><EmptyState title={view.query ? "찾은 글 없음" : "아직 글이 없어요"} /></div>
         ) : cert && view.grid ? (
           <ul className="bd-gallery" data-cert-gallery="">
-            {rows.map((row) => <Tile key={row.id} row={row} guest={me.status !== "member"} routeOn={routeOn} onOpen={remember} />)}
+            {rows.map((row) => <Tile key={row.id} row={row} onOpen={remember} />)}
           </ul>
         ) : (
           <ul className={`bd-list${view.tab === "best" && !view.query ? " bd-list--best" : ""}`}>
@@ -188,9 +187,9 @@ const IcList = ({ size = 20 }: { size?: number }) => <svg width={size} height={s
 const IcGrid = ({ size = 20 }: { size?: number }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 4.5h6v6h-6zM13.5 4.5h6v6h-6zM4.5 13.5h6v6h-6zM13.5 13.5h6v6h-6z" /></svg>;
 
 /** 인증 모아 보기 한 칸: 카드(첫 면 · 손님은 기록 카드) · 닉네임 · 댓글 · ▲ */
-function Tile({ row, guest, routeOn, onOpen }: { row: BoardRow; guest: boolean; routeOn: boolean; onOpen: () => void }) {
+function Tile({ row, onOpen }: { row: BoardRow; onOpen: () => void }) {
   const card = row.card;
-  const face = card ? tileFace(card, { viewer: guest ? "guest" : "member", routeOn }) : null;
+  const face = card ? tileFace(card) : null;
   return (
     <li className="bd-tile">
       <A href={boardPostHref(row.id)} onClick={onOpen} aria-label={`${row.title} · ${row.authorNickname ?? ""} · 댓글 ${row.commentCount} · 추천 ${row.upCount}`}>

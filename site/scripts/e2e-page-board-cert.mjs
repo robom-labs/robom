@@ -95,17 +95,21 @@ try {
       // 묶음(러닝 + 근력) · 길 안 고름(faces = stats) = 묶음 카드만
       await open(page, "/board/post/?id=cert-3", "[data-cert-cards]");
       assert.deepEqual(await page.locator(".rc-slide").evaluateAll((els) => els.map((el) => el.dataset.face)), ["combo"], `${width}: 묶음 = 묶음 카드만`);
-      // 기록 카드 한 장(실내 · GPS 꺼짐) = 기록 면만
+      // 실내(faces 에 route · 길 자료 0) = 길 없이 기록 면만
       await open(page, "/board/post/?id=cert-5", "[data-cert-cards]");
-      assert.deepEqual(await page.locator(".rc-slide").evaluateAll((els) => els.map((el) => el.dataset.face)), ["record"], `${width}: 기록 카드 한 장 = 기록 면만`);
+      assert.deepEqual(await page.locator(".rc-slide").evaluateAll((els) => els.map((el) => el.dataset.face)), ["record"], `${width}: 실내 = 기록 면만`);
       assert.ok(requests.every(noCoords), `${width}: 네트워크에 위도 · 경도 0`);
     });
 
     // ── 3) 켜짐 · 손님 ──
     await withPage(width, height, { signedIn: false }, async (page) => {
       await open(page, "/board/post/?id=cert-1", "[data-cert-cards]");
-      assert.deepEqual(await page.locator(".rc-slide").evaluateAll((els) => els.map((el) => el.dataset.face)), ["locked", "record"], `${width}: 손님 = 길 자리 잠김 + 기록 카드`);
+      assert.deepEqual(await page.locator(".rc-slide").evaluateAll((els) => els.map((el) => el.dataset.face)), ["locked", "record"], `${width}: 손님 + routeLocked = 길 자리 잠김 + 기록 카드`);
       assert.equal(await page.locator(".rc-route").count(), 0, `${width}: 손님 화면에 길 선 0`);
+      // 실내 글: routeLocked 없음 = 잠김 · 빈 길 자리 0
+      await open(page, "/board/post/?id=cert-5", "[data-cert-cards]");
+      assert.deepEqual(await page.locator(".rc-slide").evaluateAll((els) => els.map((el) => el.dataset.face)), ["record"], `${width}: 손님 실내 = 기록 면만`);
+      await open(page, "/board/post/?id=cert-1", "[data-cert-cards]");
       await page.getByRole("button", { name: "가입하고 보기" }).click();
       await page.locator(SHEET).waitFor();
       await page.keyboard.press("Escape");
@@ -119,7 +123,7 @@ try {
       assert.equal(await noOverflow(page), true, `${width}: 손님 모아 보기 가로 넘침`);
     });
 
-    // ── 4) 길 스위치 꺼짐 · 손님 = 잠김 자리도 없음 ──
+    // ── 4) 길 스위치 꺼짐 · 손님 = 잠김 자리도 없음(서버가 faces 에서 route 를 뺌 · routeLocked 없음) ──
     await withPage(width, height, { signedIn: false, routeOn: false }, async (page) => {
       await open(page, "/board/post/?id=cert-1", "[data-cert-cards]");
       assert.deepEqual(await page.locator(".rc-slide").evaluateAll((els) => els.map((el) => el.dataset.face)), ["record"], `${width}: 길 스위치 꺼짐 = 기록 카드만`);

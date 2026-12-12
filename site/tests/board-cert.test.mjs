@@ -178,15 +178,13 @@ test("자동 제목 · 올릴 카드 한 장(길 카드 먼저) · 카드 면", 
   const combo = { ...clone(RECORD_CARD), items: [{ kind: "run", label: "러닝", km: 5.21, sec: 1720 }, { kind: "strength", label: "근력", sec: 1800 }], total: { km: 5.21, sec: 3520 } };
   assert.equal(cert.cardsAutoTitle([combo]), "12/12 토 · 러닝 5.2km + 근력 30분");
   assert.equal(cert.cardsAutoTitle([{ ...clone(RECORD_CARD), fields: { stamp: "첫 5K" } }]), "12/12 토 · 첫 5K");
-  const M = { viewer: "member", routeOn: true };
-  const G = { viewer: "guest", routeOn: true };
   const strength = { ...clone(RECORD_CARD), items: [{ kind: "strength", label: "근력", sec: 1800 }], total: { sec: 1800 }, fields: {} };
   // 옛 카드(faces 없음) = route 칸 유무로
-  assert.deepEqual(cert.cardFaces(ROUTE_CARD, M), ["route", "record"]);
-  assert.deepEqual(cert.cardFaces(RECORD_CARD, M), ["record"], "길 없음 = 기록 면만");
-  assert.deepEqual(cert.cardFaces(RECORD_CARD, G), ["record"], "옛 카드 · 손님 = 길이 있었는지 모름 → 잠김 없음");
-  assert.deepEqual(cert.cardFaces(combo, M), ["combo"]);
-  assert.deepEqual(cert.cardFaces(strength, G), ["record"]);
+  assert.deepEqual(cert.cardFaces(ROUTE_CARD), ["route", "record"]);
+  assert.deepEqual(cert.cardFaces(RECORD_CARD), ["record"], "길 없음 = 기록 면만");
+  assert.deepEqual(cert.cardFaces(RECORD_CARD), ["record"], "옛 카드 · 손님 = 길이 있었는지 모름 → 잠김 없음");
+  assert.deepEqual(cert.cardFaces(combo), ["combo"]);
+  assert.deepEqual(cert.cardFaces(strength), ["record"]);
   assert.equal(cert.thumbKind(ROUTE_CARD), "route");
   assert.equal(cert.thumbKind(RECORD_CARD), "track");
   assert.equal(cert.thumbKind(strength), "number");
@@ -195,25 +193,24 @@ test("자동 제목 · 올릴 카드 한 장(길 카드 먼저) · 카드 면", 
 });
 
 test("faces: ✕로 뺀 면은 안 보내고 안 그림 · 길 카드 = route 자료가 있는 카드", () => {
-  const M = { viewer: "member", routeOn: true };
   // 둘 다 남김 → 길 + 기록
   const both = cert.postCard([RECORD_CARD, ROUTE_CARD]);
   assert.deepEqual(both.faces, ["route", "stats"]);
   assert.deepEqual(both.route, ROUTE_CARD.route);
   assert.equal(cert.facesProblem(both), null);
-  assert.deepEqual(cert.cardFaces(both, M), ["route", "record"]);
+  assert.deepEqual(cert.cardFaces(both), ["route", "record"]);
   // 길 카드 ✕ → 보내는 값에 route 자료 0(ar 도 route 안에 있어 같이 빠짐)
   const statsOnly = cert.postCard([RECORD_CARD]);
   assert.deepEqual(statsOnly.faces, ["stats"]);
   assert.equal("route" in statsOnly, false);
   assert.doesNotMatch(JSON.stringify(statsOnly), /"route"|"pts"|"ar"|"trim"/);
   assert.equal(cert.facesProblem(statsOnly), null);
-  assert.deepEqual(cert.cardFaces(statsOnly, M), ["record"], "stats 만 = 글 화면에 기록 면만");
-  assert.deepEqual(cert.cardFaces(statsOnly, { viewer: "guest", routeOn: true }), ["record"], "길을 안 골랐으면 손님에게도 잠김 없음");
+  assert.deepEqual(cert.cardFaces(statsOnly), ["record"], "stats 만 = 글 화면에 기록 면만");
+  assert.deepEqual(cert.cardFaces(statsOnly), ["record"], "길을 안 골랐으면 손님에게도 잠김 없음");
   // 기록 카드 ✕ → 길 면만
   const routeOnly = cert.postCard([ROUTE_CARD]);
   assert.deepEqual(routeOnly.faces, ["route"]);
-  assert.deepEqual(cert.cardFaces(routeOnly, M), ["route"]);
+  assert.deepEqual(cert.cardFaces(routeOnly), ["route"]);
   assert.equal(cert.postCard([]), null);
   // 서버와 같은 검사: faces 에 route 가 없는데 route 자료 있음 = ROUTE_NOT_CHOSEN
   assert.equal(cert.facesProblem({ ...clone(ROUTE_CARD), faces: ["stats"] }), "ROUTE_NOT_CHOSEN");
@@ -224,13 +221,12 @@ test("faces: ✕로 뺀 면은 안 보내고 안 그림 · 길 카드 = route �
 });
 
 test("앱이 기록 카드 한 장만(실내 · 근력 · GPS 꺼짐) · 순서가 바뀌어도 → 길 면 0, 기록 면만", () => {
-  const M = { viewer: "member", routeOn: true };
   const one = cert.parseCertDraft(message({ cards: [clone(RECORD_CARD)] }), TODAY);
   assert.equal(one.draft.cards.length, 1);
   const card = cert.postCard(one.draft.cards);
   assert.deepEqual(card.faces, ["stats"], "0번 자리여도 route 자료가 없으면 길 카드 아님");
   assert.equal("route" in card, false);
-  assert.deepEqual(cert.cardFaces(card, M), ["record"]);
+  assert.deepEqual(cert.cardFaces(card), ["record"]);
   const swapped = cert.parseCertDraft(message({ cards: [clone(RECORD_CARD), clone(ROUTE_CARD)] }), TODAY);
   assert.ok(swapped.draft.cards[0].route, "늘 [길, 기록]");
   assert.equal(swapped.draft.cards[1].route, undefined);
@@ -240,16 +236,27 @@ test("앱이 기록 카드 한 장만(실내 · 근력 · GPS 꺼짐) · 순서�
   assert.equal(twoRoutes.draft.cards.length, 1);
 });
 
-test("잠김(가입하고 보기)은 길이 실제로 있고 · 길 스위치 켜짐 · 손님일 때만", () => {
-  const chosen = { ...clone(RECORD_CARD), faces: ["route", "stats"] }; // 손님에게는 서버가 route 를 빼고 줌
-  assert.deepEqual(cert.cardFaces(chosen, { viewer: "guest", routeOn: true }), ["locked", "record"]);
-  assert.deepEqual(cert.cardFaces(chosen, { viewer: "guest", routeOn: false }), ["record"], "길 스위치 꺼짐 = 잠김 자리도 없음");
-  assert.deepEqual(cert.cardFaces(chosen, { viewer: "member", routeOn: true }), ["record"], "회원인데 길 자료 없음(차단 · 동의 없음) = 잠김 없음");
-  assert.deepEqual(cert.cardFaces({ ...clone(RECORD_CARD), faces: ["stats"] }, { viewer: "guest", routeOn: true }), ["record"], "길을 안 골랐으면 잠김 없음");
-  assert.deepEqual(cert.cardFaces({ ...clone(RECORD_CARD), faces: ["route"] }, { viewer: "guest", routeOn: false }), ["record"], "남는 면이 없으면 기록 면 하나");
-  assert.equal(cert.tileFace(chosen, { viewer: "guest", routeOn: true }), "track", "모아 보기 = 트랙 장식(길 모양 아님)");
-  assert.equal(cert.tileFace({ ...clone(RECORD_CARD), faces: ["stats"] }, { viewer: "guest", routeOn: true }), "record");
-  assert.equal(cert.tileFace(cert.postCard([ROUTE_CARD, RECORD_CARD]), { viewer: "member", routeOn: true }), "route");
+test("잠김(가입하고 보기)은 서버 routeLocked 일 때만 · 실내(route 면 · 자료 0) = 길 없이 · faces [] = 기록 면 · 오류 글", () => {
+  // 서버가 손님에게 주는 모양: route 자료 0 · faces 에 route 남김 · routeLocked true(손님 + 길 저장됨 + 길 스위치 켜짐 + 글쓴이 동의)
+  const locked = { ...clone(RECORD_CARD), faces: ["route", "stats"], routeLocked: true };
+  assert.deepEqual(cert.cardFaces(locked), ["locked", "record"], "routeLocked = 길 자리에 잠김");
+  assert.equal(cert.tileFace(locked), "track", "모아 보기 = 트랙 장식(길 모양 아님)");
+  // 실내: faces 에 route 는 있지만 길 자료 0 · routeLocked 없음 → 길 없이(잠김 · 빈 길 자리 0)
+  const indoor = { ...clone(RECORD_CARD), faces: ["route", "stats"] };
+  assert.deepEqual(cert.cardFaces(indoor), ["record"], "실내 = 기록 면만");
+  assert.deepEqual(cert.cardFaces({ ...clone(RECORD_CARD), faces: ["route"] }), ["record"], "남는 면이 없으면 기록 면 하나");
+  assert.equal(cert.tileFace(indoor), "record");
+  assert.deepEqual(cert.cardFaces({ ...clone(RECORD_CARD), faces: ["route", "stats"], routeLocked: false }), ["record"]);
+  // 서버가 길을 뺀 글(차단 · 스위치 꺼짐 · 동의 없음) = faces 에 route 없음
+  assert.deepEqual(cert.cardFaces({ ...clone(RECORD_CARD), faces: ["stats"] }), ["record"]);
+  // faces [] = 기록 면 하나
+  assert.deepEqual(cert.cardFaces({ ...clone(RECORD_CARD), faces: [] }), ["record"]);
+  assert.equal(cert.tileFace(cert.postCard([ROUTE_CARD, RECORD_CARD])), "route");
+  // 오류 글
+  assert.equal(board.boardErrorText({ code: "ROUTE_NOT_CHOSEN", text: "", hint: "route.face" }, "post"), "길 면을 고르지 않았어요");
+  const write = src("components/board/BoardWrite.tsx");
+  assert.match(write, /boardErrorText\(\{ code: facesBad/, "보내기 전 검사도 같은 글");
+  assert.doesNotMatch(src("components/board/BoardPost.tsx"), /routeOn|viewer=/, "사이트가 잠김 조건을 따로 계산하지 않음");
 });
 
 test("트랙 카드: 한 바퀴 전체를 장식으로(부분 채움 없음)", () => {
@@ -292,7 +299,7 @@ test("화면: 게시판 스위치 문 안 · 인증 칩은 서버 목록 · 글 
   assert.match(list, /data-cert-gallery/);
   assert.match(list, /<CardThumb card=\{row\.card\} \/>/, "목록 줄 작은 카드");
   const post = src("components/board/BoardPost.tsx");
-  assert.match(post, /<CardSwipe card=\{post\.card\} viewer=/);
+  assert.match(post, /<CardSwipe card=\{post\.card\} onJoin=/);
   const write = src("components/board/BoardWrite.tsx");
   assert.match(write, /<BoardGate skeleton=\{8\}><WriteOn \/><\/BoardGate>/);
   assert.match(write, /placeholder=\{isCert \? "한마디"/);

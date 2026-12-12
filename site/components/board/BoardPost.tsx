@@ -19,7 +19,7 @@ import type { LiveError } from "@/lib/live/errors";
 import { ActionSheet, Avatar, BestBadge, BoardGate, BodyText, Byline, CatChip, IcReply, IcSend, IcUp } from "./parts";
 import { RulesSheet } from "./RulesSheet";
 import { CardSwipe } from "./RunCardView";
-import { useBoardMe, useBoardSwitch, useCertRouteOn, type BoardMe } from "./use-board";
+import { useBoardMe, useBoardSwitch, type BoardMe } from "./use-board";
 
 export function BoardPost() {
   return <BoardGate skeleton={10}><PostOn /></BoardGate>;
@@ -35,7 +35,6 @@ type Pending = { id: string; body: string; parentId: string | null };
 function PostOn() {
   const { db } = useBoardSwitch();
   const me = useBoardMe();
-  const routeOn = useCertRouteOn(db);
   const id = useQueryParam("id");
   const [post, setPost] = useState<Post | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -165,7 +164,7 @@ function PostOn() {
         <h1 id="bd-post-title">{post.title}</h1>
         <span className="bd-author"><Avatar name={post.authorNickname} color={post.authorColor} size={36} /><Byline name={post.authorNickname} level={post.authorLevel} at={post.createdAt} edited={Boolean(post.editedAt)} now={now} /></span>
       </header>
-      {post.card && <CardSwipe card={post.card} viewer={me.status === "member" ? "member" : "guest"} routeOn={routeOn} onJoin={() => { if (me.status === "incomplete") window.location.href = me.redirect; else openLogin("길 모양을 보려면"); }} />}
+      {post.card && <CardSwipe card={post.card} onJoin={() => { if (me.status === "incomplete") window.location.href = me.redirect; else openLogin("길 모양을 보려면"); }} />}
       {post.body && <BodyText text={post.body} linkOk={post.linkOk} />}
 
       <div className="bd-upline">

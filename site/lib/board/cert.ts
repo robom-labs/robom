@@ -209,36 +209,38 @@ export function listenCertDraft(win: CertBridgeWindow | undefined, today: () => 
 
 // ── 카드 보이기 ──
 export type CardFaceKind = "route" | "track" | "record" | "combo" | "locked";
-export type CardView = { viewer: "member" | "guest"; /** 길 스위치(board.cert.route) */ routeOn: boolean };
-type ShownCard = Pick<RunCard, "items" | "total"> & { route?: unknown; faces?: unknown };
+type ShownCard = Pick<RunCard, "items" | "total"> & { route?: unknown; faces?: unknown; routeLocked?: unknown };
 
 const statsFace = (card: ShownCard): "record" | "combo" => (card.items.length > 1 ? "combo" : "record");
-/** 글 카드의 faces(틀리면 route 유무로). */
-export const cardFaceNames = (card: ShownCard): CardFace[] => readFaces(card.faces, card.route !== undefined) ?? (card.route !== undefined ? ["route", "stats"] : ["stats"]);
+/** 글 카드의 faces: 서버가 늘 채워 줌(옛 카드도) · [] = 기록 면 하나 · 없거나 틀리면 route 유무로. */
+export const cardFaceNames = (card: ShownCard): CardFace[] => {
+  if (Array.isArray(card.faces) && card.faces.length === 0) return ["stats"];
+  return readFaces(card.faces, card.route !== undefined) ?? (card.route !== undefined ? ["route", "stats"] : ["stats"]);
+};
 
 /**
  * 글 화면에서 넘겨 볼 면 — faces 대로만:
- *   route → 길 자료가 있으면 길 카드. 없을 때 [가입하고 보기] 잠김은 "글쓴이가 길을 골랐고(faces 에 route) · 길 스위치 켜짐 · 손님"일 때만.
+ *   route → 길 자료가 있으면 길 카드 · routeLocked(서버가 정함: 손님 + 길 저장됨 + 길 스위치 켜짐 + 글쓴이 동의)이면 잠김 + [가입하고 보기]
+ *           · 둘 다 아니면(실내 등) 길 자리 없음.
  *   stats → 기록 카드(묶음이면 묶음 카드). 남는 면이 없으면 기록 카드 하나.
  */
-export function cardFaces(card: ShownCard, view: CardView): CardFaceKind[] {
+export function cardFaces(card: ShownCard): CardFaceKind[] {
   const names = cardFaceNames(card);
   const out: CardFaceKind[] = [];
   if (names.includes("route")) {
     if (card.route !== undefined) out.push("route");
-    else if (view.viewer === "guest" && view.routeOn && card.faces !== undefined) out.push("locked");
+    else if (card.routeLocked === true) out.push("locked");
   }
   if (names.includes("stats") || out.length === 0) out.push(statsFace(card));
   return out;
 }
 
-/** 모아 보기 한 칸의 그림: 길이 보이면 길 · 길을 골랐지만 안 보이면(손님 · 스위치) 트랙 장식 · 아니면 기록. */
-export function tileFace(card: ShownCard, view: CardView): Exclude<CardFaceKind, "locked"> {
-  const faces = cardFaces(card, view);
+/** 모아 보기 한 칸의 그림: 길이 보이면 길 · 잠긴 길(routeLocked)이면 트랙 장식 · 아니면 기록. */
+export function tileFace(card: ShownCard): Exclude<CardFaceKind, "locked"> {
+  const faces = cardFaces(card);
   if (faces.includes("route")) return "route";
-  const outdoor = card.total.km !== undefined && card.total.km > 0 && card.items.some((item) => item.kind !== "strength");
-  if (cardFaceNames(card).includes("route") && outdoor) return "track";
-  return faces.find((face): face is "record" | "combo" => face === "record" || face === "combo") ?? statsFace(card);
+  if (faces.includes("locked")) return "track";
+  return statsFace(card);
 }
 
 /** 목록 작은 카드(44px)의 그림: 길 · 트랙 · 숫자. */

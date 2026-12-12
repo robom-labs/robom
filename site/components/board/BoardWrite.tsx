@@ -145,7 +145,8 @@ function WriteOn() {
       if (titleBad) { setError({ field: "title", text: `제목 ${BOARD_LIMITS.titleMin}~${BOARD_LIMITS.titleMax}자` }); return; }
       if (!card && !body.trim() && !certEdit) { setError({ field: "body", text: `본문 1~${BOARD_LIMITS.bodyMax.toLocaleString("ko-KR")}자` }); return; }
       // 서버와 같은 검사: 뺀 길 카드의 route 자료가 남아 있으면 보내지 않음(ROUTE_NOT_CHOSEN).
-      if (card && facesProblem(card)) { setError({ field: null, text: boardErrorText({ code: "CARD_INVALID", text: "" }, "post") }); return; }
+      const facesBad = card ? facesProblem(card) : null;
+      if (facesBad) { setError({ field: null, text: boardErrorText({ code: facesBad, text: "" }, "post") }); return; }
     } else {
       const problem = postProblem({ cat, title, body });
       if (problem) {

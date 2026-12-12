@@ -51,7 +51,16 @@ export function installFakeCert({ me, enabled, cert, routeOn = true, cards }) {
   const calls = [];
   const ok = (data) => ({ data, error: null });
   const bad = (code, hint) => ({ data: null, error: { message: code, code: "P0001", hint } });
-  const view = (card) => { if (!card) return null; const out = JSON.parse(JSON.stringify(card)); if (!me || !routeOn) delete out.route; return out; };
+  // 서버(#240)처럼: faces 는 늘 route → stats · 길 스위치 꺼짐 = 길 빼고 faces 에서도 route 뺌 · 손님 = 길 자료 0 + routeLocked(길 저장됨 · 스위치 켜짐 · 동의).
+  const view = (card) => {
+    if (!card) return null;
+    const out = JSON.parse(JSON.stringify(card));
+    const saved = Boolean(out.route);
+    out.faces = ["route", "stats"].filter((f) => (out.faces ?? (saved ? ["route", "stats"] : ["stats"])).includes(f));
+    if (saved && !routeOn) { delete out.route; out.faces = out.faces.filter((f) => f !== "route"); }
+    else if (saved && !me) { delete out.route; out.routeLocked = true; }
+    return out;
+  };
   const visible = (s) => s.posts.filter((p) => p.status === "ACTIVE" && (cert || p.cat !== "러닝인증"));
   const row = (p) => ({ id: p.id, cat: p.cat, title: p.title, author_id: me ? p.author : null, author_nickname: nick[p.author] ?? "새벽러너", author_color: null, author_level: 7, created_at: p.created_at, edited_at: null, up_count: p.up, comment_count: p.comments, best_at: null, pinned: false, recommended: false, mine: p.author === me, link_ok: true, card: view(p.card) });
   const cats = () => [["질문", "질문"], ["잡담", "잡담"], ["훈련", "훈련"], ["장비", "장비"], ["대회", "대회"], ...(cert ? [["러닝인증", "인증"]] : []), ["공지", "공지"]].map(([cat, chip]) => ({ cat, chip, can_write: Boolean(me) && cat !== "공지" }));
@@ -71,7 +80,7 @@ export function installFakeCert({ me, enabled, cert, routeOn = true, cards }) {
       if (!cert) return bad("BOARD_OFF", "인증 준비 중");
       const faces = a.p_card?.faces;
       if (a.p_card && (!Array.isArray(faces) || faces.length < 1 || faces.some((f) => f !== "route" && f !== "stats") || new Set(faces).size !== faces.length)) return bad("CARD_INVALID");
-      if (a.p_card && a.p_card.route && !faces.includes("route")) return bad("ROUTE_NOT_CHOSEN");
+      if (a.p_card && a.p_card.route && !faces.includes("route")) return bad("ROUTE_NOT_CHOSEN", "route.face");
       const id = `mine-${(s.seq += 1)}`;
       s.posts.push({ id, cat: "러닝인증", title: a.p_title, body: a.p_body, author: me, card: a.p_card, created_at: new Date().toISOString(), up: 0, comments: 0, status: "ACTIVE" });
       return ok({ id, masked: false, warning: null, route: a.p_card?.route ? "kept" : null });
@@ -107,7 +116,7 @@ export function installFakeCert({ me, enabled, cert, routeOn = true, cards }) {
 const posted = (card, faces) => ({ ...card, faces });
 export const fakeCards = () => ({
   route: posted(routeCard("robom"), ["route", "stats"]), mid: posted(routeCard("midnight", todayKst(), 1.2), ["route", "stats"]), combo: posted(comboCard("peach"), ["stats"]),
-  route2: posted(routeCard("robom", todayKst(), 2.4), ["route", "stats"]), record: posted(recordCard("midnight"), ["stats"]), peach: posted(routeCard("peach", todayKst(), 0.6), ["route", "stats"]),
+  route2: posted(routeCard("robom", todayKst(), 2.4), ["route", "stats"]), record: posted(recordCard("midnight"), ["route", "stats"]) /* 실내: route 면 · 길 자료 0 */, peach: posted(routeCard("peach", todayKst(), 0.6), ["route", "stats"]),
 });
 
 export async function openBrowser(port) {

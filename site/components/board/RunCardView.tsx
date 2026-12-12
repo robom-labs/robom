@@ -200,8 +200,8 @@ function LockedFace({ card, onJoin }: { card: RunCard; onJoin: () => void }) {
 }
 
 /** 넘겨 보는 카드(글 화면): 폰 = 한 장씩 옆으로 · PC = 두 장 나란히. 점 표시. */
-export function CardSwipe({ card, viewer, routeOn, onJoin }: { card: RunCard; viewer: "member" | "guest"; routeOn: boolean; onJoin: () => void }) {
-  const faces = cardFaces(card, { viewer, routeOn });
+export function CardSwipe({ card, onJoin }: { card: RunCard & { faces?: unknown; routeLocked?: boolean }; onJoin: () => void }) {
+  const faces = cardFaces(card);
   const [at, setAt] = useState(0);
   const strip = useRef<HTMLDivElement>(null);
   const onScroll = () => {
