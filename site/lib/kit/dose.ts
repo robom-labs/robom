@@ -136,6 +136,8 @@ export type GrowOptions = {
   /** 걷기 · 조깅 줄(분으로 맞춘 줄 — 쉬기 · 세트를 안 붙임) */
   isFill?: (item: KitItem) => boolean;
   extras: readonly ExtraItem[];
+  /** 아래 선(초) — 없으면 lowLine(target) */
+  lo?: number;
 };
 
 /**
@@ -145,7 +147,7 @@ export type GrowOptions = {
  */
 export function growLow(source: readonly KitItem[], target: number, byId: ReadonlyMap<string, KitMove>, opts: GrowOptions): KitItem[] {
   const items = source.map((item) => ({ ...item }));
-  const lo = lowLine(target);
+  const lo = opts.lo ?? lowLine(target);
   const hi = target * (1 + TIME_SLACK);
   const total = () => totalSeconds(items, byId);
   const fill = opts.isFill ?? (() => false);
@@ -181,4 +183,14 @@ export function growLow(source: readonly KitItem[], target: number, byId: Readon
     items[best].sets += 1;
   }
   return items;
+}
+
+/**
+ * 블록은 가장 짧아도 3분(⑱-1 탑 결정 · 수준과 상관없이): 채운 뒤에도 잰 시간이 3분(MIN_SECONDS) 아래면
+ * 같은 순서로 3분까지만 더 채워요 — 1) 같은 칸 다음 후보 → 2) 쉬기(15초씩 · 60초까지). 세트는 더하지 않고, 위 선(+20%)은 그대로.
+ * 그래서 블록의 보이는 분(shownMinutes)은 늘 3분 이상이에요(동작 한 줄의 분은 1 ~ 2분이어도 괜찮음).
+ */
+export function growToFloor(items: readonly KitItem[], target: number, byId: ReadonlyMap<string, KitMove>, opts: GrowOptions): KitItem[] {
+  if (totalSeconds(items, byId) >= MIN_SECONDS) return [...items];
+  return growLow(items, target, byId, { ...opts, lo: MIN_SECONDS, maxSets: 0, maxRest: LOW_MAX_REST });
 }

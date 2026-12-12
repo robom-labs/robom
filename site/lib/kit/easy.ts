@@ -1,6 +1,6 @@
 // 준비 운동 · 마무리 운동 짜기(§64-2): 늘 서서 · 맨몸 · 꼭 필요한 것 없음(자리 · 도구 대답과 상관없음).
 // 틀(칸 순서) + 칸마다 후보에서 돌려 뽑기 · 날짜 씨앗 · [↻] 다시 뽑기 · 목표 분 ±20%.
-import { fitItems, growLow, itemOf, lowLine, lowMaxSets, LOW_MAX_REST, shownMinutes, totalSeconds, type ExtraItem } from "./dose";
+import { fitItems, growLow, growToFloor, itemOf, lowLine, lowMaxSets, LOW_MAX_REST, shownMinutes, totalSeconds, type ExtraItem } from "./dose";
 import { autoOk, easyOk, indexMoves } from "./filter";
 import { drawOne, freshPool, picksOf, placesOf, previousAt } from "./pick";
 import { kitSeed, seededRandom } from "./rng";
@@ -231,7 +231,9 @@ function drawEasyOnce(input: EasyInput, template: EasyTemplate, byId: Map<string
     });
     const fillMove = filler != null ? items[filler]?.move : undefined;
     const limits = low ? { maxSets: lowMaxSets(level), maxRest: LOW_MAX_REST } : { maxSets: 2, maxRest: 0 };
-    fitted = growLow(fitted, target, byId, { ...limits, isFill: (item) => item.move === fillMove, extras });
+    const grow = { ...limits, isFill: (item: KitItem) => item.move === fillMove, extras };
+    // 블록은 가장 짧아도 3분(⑱-1): 그래도 3분 아래면 같은 순서(다음 후보 → 쉬기 60초까지)로 3분까지.
+    fitted = growToFloor(growLow(fitted, target, byId, grow), target, byId, grow);
   }
   const same = (list: readonly { move: string }[] | undefined) => !!list && list.length === fitted.length && list.every((pick, i) => pick.move === fitted[i].move);
   if (same(recent[0])) miss += 1;
