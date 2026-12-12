@@ -153,7 +153,13 @@ function bootLoc() {
   if (!WEB_LOCATE_ENABLED) { loc = { ...SERVER_LOC, status: "off" }; return; }
   if (!("geolocation" in navigator)) { loc = { ...SERVER_LOC, status: "unsupported" }; return; }
   const here = readHere();
-  if (here?.mode === "found") { loc = { status: "on", key: here.key, found: here.key, at: here.at }; return; }
+  if (here?.mode === "found") {
+    loc = { status: "on", key: here.key, found: here.key, at: here.at };
+    // 새로 고침 · 다른 쪽: 앞서 누른 점이 있을 때만 허락을 한 번 보고(막혔으면 바로 지움) change 감시도 건다. 점이 없으면 묻지 않는다.
+    watchPermission();
+    void permissionState().then((state) => { if (state === "denied") forgetHerePoint(); });
+    return;
+  }
   if (here?.mode === "denied") { loc = { ...SERVER_LOC, status: "denied" }; return; }
   const record = readLocRecord();
   if (record) loc = { ...SERVER_LOC, status: record.mode, at: record.at || null };

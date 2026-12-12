@@ -553,7 +553,7 @@ try {
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("robom:loc:v3")).mode), "denied", "거절 기억");
     await page.keyboard.press("Escape");
     await open(page, "/");
-    await page.waitForFunction(() => document.querySelector(".ld-score-line")?.textContent?.includes("서울 구로구"));
+    await page.waitForFunction(() => document.querySelector(".ld-score-line")?.textContent === "서울 구로구 동네 예보");
     await page.waitForTimeout(400);
     assert.equal(await asks(), 0, "거절한 뒤에는 쪽을 열어도 묻지 않음");
     // 오늘 화면도 같은 날씨 부품(§47·§48 "연장선"): 숫자 줄 없는 띠, 받은 시각 글자 없음, 출처는 바닥글 한 줄.

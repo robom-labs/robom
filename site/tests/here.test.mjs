@@ -178,6 +178,70 @@ test("허락이 막힘(change 이벤트)으로 바뀌면 바로 loc:here 를 지
   }
 });
 
+// 새로 고침 · 다른 쪽 = 모듈을 새로 읽음(bootLoc 이 한 번 돈다). 같은 저장소 · 새 메모리.
+const freshStore = (tag) => import(`../lib/region-store.ts?boot=${tag}`);
+const tick = () => new Promise((done) => setTimeout(done, 5));
+const savePoint = () => window.sessionStorage.setItem(store.HERE_KEY, JSON.stringify({ mode: "found", key: "서울 마포구", lat: 37.567, lng: 126.901, at: Date.now(), dong: null, near: [] }));
+const countingPermissions = (status) => {
+  const counter = { queries: 0 };
+  navigator.permissions = { query: async () => { counter.queries += 1; return status; } };
+  return counter;
+};
+
+test("새로 고침(boot) + 앞서 찾은 점 + 허락 막힘(denied) = 점을 바로 지움", async () => {
+  reset();
+  savePoint();
+  const before = navigator.permissions;
+  const counter = countingPermissions({ state: "denied" });
+  try {
+    const fresh = await freshStore("denied");
+    assert.equal(fresh.readLocation().status, "on", "읽을 때는 기억한 점");
+    await tick();
+    assert.ok(counter.queries >= 1, "점이 있으면 허락을 한 번 봄");
+    assert.equal(window.sessionStorage.getItem(store.HERE_KEY), null, "denied → loc:here 지움");
+    assert.equal(fresh.readLocation().status, "denied");
+    assert.equal(fresh.readHere(), null, "다시 쓰지 않음");
+  } finally {
+    navigator.permissions = before;
+  }
+});
+
+test("새로 고침(boot) + 점 + granted = 그대로 · change 감시가 걸려 그 뒤 막으면 지움", async () => {
+  reset();
+  savePoint();
+  const before = navigator.permissions;
+  const status = Object.assign(new EventTarget(), { state: "granted" });
+  countingPermissions(status);
+  try {
+    const fresh = await freshStore("granted");
+    assert.equal(fresh.readLocation().status, "on");
+    await tick();
+    assert.notEqual(window.sessionStorage.getItem(store.HERE_KEY), null, "granted → 점 유지");
+    assert.equal(fresh.readLocation().status, "on");
+    status.state = "denied";
+    status.dispatchEvent(new Event("change"));
+    assert.equal(window.sessionStorage.getItem(store.HERE_KEY), null, "change denied → 지움");
+    assert.equal(fresh.readLocation().status, "denied");
+  } finally {
+    navigator.permissions = before;
+  }
+});
+
+test("새로 고침(boot) + 점 없음 = permissions.query 0번 · 위치 함수 0번(누르기 전 요청 0)", async () => {
+  reset();
+  const before = navigator.permissions;
+  const counter = countingPermissions({ state: "granted" });
+  try {
+    const fresh = await freshStore("none");
+    assert.equal(fresh.readLocation().status, "idle");
+    await tick();
+    assert.equal(counter.queries, 0, "허락도 묻지 않음");
+    assert.equal(world.calls, 0, "위치도 묻지 않음");
+  } finally {
+    navigator.permissions = before;
+  }
+});
+
 test("Permissions API 가 없는 브라우저: 지금처럼 30분 안 점을 다시 씀 · 묻다가 PERMISSION_DENIED 면 점을 지움", async () => {
   reset();
   const before = navigator.permissions;
