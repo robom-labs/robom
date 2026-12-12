@@ -20,6 +20,7 @@ import { OfflineBand } from "@/components/states/States";
 import { PreviewBanner } from "./PreviewBanner";
 import { RegionPill } from "./RegionPill";
 import { ShellOverlays } from "./ShellOverlays";
+import AppRecordsInbox from "@/components/records/AppRecordsInbox";
 
 function NavLink({ item, active }: { item: NavItem; active?: NavKey }) {
   const on = isOn(item, active);
@@ -115,6 +116,8 @@ export function AppShell({ active, children, preview = false, bleed = false, mai
         </OverlayButton>
       </nav>
       <ShellOverlays active={active} />
+      {/* 앱 → 웹 기록 받기: 앱 UA(RobomApp/)일 때만 묶음을 불러요. 보통 브라우저는 아무 일도 안 해요. */}
+      <AppRecordsInbox />
     </div>
   );
 }
