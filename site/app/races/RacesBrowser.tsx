@@ -17,7 +17,7 @@ import { A, Card, DistanceChip, Segmented, toast } from "@/components/ui";
 import { DISTANCE_GROUPS, ORGANIZER_CHECK_NOTE, type DistanceGroup, type RaceRow } from "@/data/races";
 import { distanceKm, isNation, SIDO_NAMES, type SidoName } from "@/data/regions";
 import { openOverlay } from "@/components/shell/overlay-bus";
-import { daysUntil, formatShortDay, monthKey, monthLabel, weekday } from "@/lib/dates";
+import { daysUntil, formatDotDay, formatShortDay, monthKey, monthLabel, weekday } from "@/lib/dates";
 import { useUnits } from "@/lib/prefs/display";
 import { setMyRace, setRaceAlerts, useMyRace, useRaceAlerts, useRacePrefsExample } from "@/lib/race-prefs";
 import { raceCellName, raceCellTiny } from "@/lib/race-short-name";
@@ -516,7 +516,7 @@ export function RacesBrowser({ rows }: { rows: BrowserRow[] }) {
   );
 }
 
-/** "곧 나올 대회" 탭: 날짜 발표 전 대회를 시·도마다 펼쳐 둔다(접지 않음). 카드 = 작년 달 · 이름 · 지역 · 종목. 작년 날짜가 없으면 "미정". */
+/** "곧 나올 대회" 탭: 날짜 발표 전 대회를 시·도마다 펼쳐 둔다(접지 않음). 카드 = 지난 대회 달·날(연도까지) · 이름 · 지역 · 종목. 지난 대회 날짜가 없으면 "미정". */
 function TbaList({ races }: { races: Item[] }) {
   const groups = new Map<string, Item[]>();
   for (const race of races) groups.set(race.sido, [...(groups.get(race.sido) ?? []), race]);
@@ -530,7 +530,7 @@ function TbaList({ races }: { races: Item[] }) {
           <ul>
             {[...list].sort((a, b) => season(a).localeCompare(season(b)) || a.name.localeCompare(b.name)).map((race) => (
               <li key={race.id} className="rc-tba-card">
-                <p className="rc-tba-when">{race.prevDate ? <><b className="num">{Number(race.prevDate.slice(5, 7))}월</b><small>작년 {Number(race.prevDate.slice(8, 10))}일</small></> : <b>미정</b>}</p>
+                <p className="rc-tba-when">{race.prevDate ? <><b className="num">{Number(race.prevDate.slice(5, 7))}월</b><small>지난 대회</small><small>{formatDotDay(race.prevDate)}</small></> : <b>미정</b>}</p>
                 <a href={`/races/${race.id}/`} className="rc-tba-link"><b>{race.name}</b><small>{placeText(race)}</small></a>
                 <Dists race={race} max={3} />
               </li>
