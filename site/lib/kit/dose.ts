@@ -12,6 +12,12 @@ export const MIN_SECONDS = 180;
 /** 아래 선: 목표의 -20% 와 3분 중 긴 쪽. */
 export const lowLine = (target: number) => Math.max(target * (1 - TIME_SLACK), MIN_SECONDS);
 
+/**
+ * 화면에 보일 분 = 잰 분(12/12 탑 결정 · 목표 분이 아님): 초 ÷ 60 을 반올림(0.5 는 올림 · Math.round), 1분보다 적으면 1분 ·
+ * 목록이 비면(0초) 0분. 예: 410초 → 7분 · 450초 → 8분 · 20초 → 1분. 프로그램 · 틀 화면도 이 값을 써요.
+ */
+export const shownMinutes = (seconds: number) => (seconds > 0 ? Math.max(1, Math.round(seconds / 60)) : 0);
+
 /** 동작 한 줄의 시간(초): 세트 × (일 × 양쪽 + 쉬기) + 바꾸는 사이. */
 export function itemSeconds(item: Pick<KitItem, "reps" | "sec" | "m" | "sets" | "restSec">, dose: KitDose | undefined): number {
   const side = dose?.perSide ? 2 : 1;
