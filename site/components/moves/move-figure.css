@@ -34,3 +34,11 @@
 .mf-cuts > li { margin: 0; }
 
 .mf-loop { width: 100%; }
+
+/* 실사(public/train/<id>-<n>.webp): 같은 정사각형 틀, 근육 빛 판은 위에 겹침 */
+.mf-photo { position: relative; overflow: hidden; background: var(--c-sunken); }
+.mf-photo > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mf-loop-photo { position: relative; aspect-ratio: 1; }
+.mf-loop-photo > .mf-photo { position: absolute; inset: 0; opacity: 0; transition: opacity 0.35s ease; }
+.mf-loop-photo > .mf-photo.is-on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .mf-loop-photo > .mf-photo { transition: none; } }
