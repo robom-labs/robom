@@ -1,6 +1,6 @@
 // v2 틀 공용 훅 e2e(12/11): ① 창·시트 뒤로 = 닫기 ② 위치 한 창구(같은 창에서 두 화면 → 위치 요청 1번).
-// ① 폰 390: 오늘 쪽에서 셸 겹창(전체 시트 = ui Modal · 로그인 시트 = ds Sheet · 동네 고르기)을 열고
-//    뒤로 → 창만 닫히고 주소·문서 그대로 / ✕·Esc 로 닫기 → 뒤로 → 이전 쪽 / 앞으로 가기에 유령 칸 없음 / 전체 → 찾기 바꿔 열기는 칸 하나.
+// ① 폰 390: 오늘 쪽에서 셸 겹창(이어 하기 = ui Modal · 로그인 시트 = ds Sheet · 동네 고르기)을 열고
+//    뒤로 → 창만 닫히고 주소·문서 그대로 / ✕·Esc 로 닫기 → 뒤로 → 이전 쪽 / 앞으로 가기에 유령 칸 없음 / 동네 → 찾기 바꿔 열기는 칸 하나.
 // ② 위치 허락(가짜 위치 함수가 부름을 센다): 오늘(동네 고르기 2판 › 현재 위치로 찾기 → 내 구 골라진 채 + 근처 3) → 대회 → 코스 "내 위치 켜기" → 코스 다시 = 1번.
 //    거절: 오늘에서 거절 → 코스 "내 위치 켜기" 두 번 = 1번(다시 조르지 않음). 새 창(탭)은 따로 묻는다(sessionStorage).
 // BROWSER=webkit 로 웹킷. 포트 E2E_FRAME_PORT(기본 5180).
@@ -58,7 +58,7 @@ async function goForward(page) {
   await ready(page);
 
   const cases = [
-    { label: "전체 시트(ui Modal)", open: () => page.locator(".sh-tab-more").click() },
+    { label: "휴대폰에서 이어 하기(ui Modal)", open: () => page.evaluate(() => window.dispatchEvent(new CustomEvent("robom:overlay", { detail: "phone" }))) },
     { label: "로그인 시트(ds Sheet)", open: () => page.evaluate(() => window.dispatchEvent(new CustomEvent("robom:overlay", { detail: "login" }))) },
     { label: "동네 고르기", open: () => page.evaluate(() => window.dispatchEvent(new CustomEvent("robom:overlay", { detail: "region" }))) },
   ];
@@ -104,18 +104,18 @@ async function goForward(page) {
   await page.goForward({ waitUntil: "load" });
   await ready(page);
 
-  // 전체 → 찾기로 바꿔 열기: 칸은 하나(뒤로 한 번에 찾기 닫힘, 한 번 더 = 이전 쪽)
-  await cases[0].open();
+  // 동네 고르기 → 찾기로 바꿔 열기: 칸은 하나(뒤로 한 번에 찾기 닫힘, 한 번 더 = 이전 쪽). ⑲: "전체" 시트는 "나"로 합쳐 없어졌다.
+  await cases[2].open();
   await page.waitForSelector("dialog[open]");
-  await page.locator("dialog[open] .sh-more-find").click();
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent("robom:overlay", { detail: "search" })));
   await page.waitForSelector("dialog.sh-palette[open]");
   await settle(page);
-  assert.equal(await layerDepth(page), 1, `${name} 전체 → 찾기: 칸은 하나`);
+  assert.equal(await layerDepth(page), 1, `${name} 동네 → 찾기: 칸은 하나`);
   await goBack(page);
   assert.equal(await openDialogs(page), 0, `${name} 찾기: 뒤로 → 닫힘`);
   assert.equal(page.url(), today);
   await page.goBack({ waitUntil: "load" });
-  assert.equal(page.url(), races, `${name} 전체 → 찾기 → 뒤로 두 번 = 이전 쪽`);
+  assert.equal(page.url(), races, `${name} 동네 → 찾기 → 뒤로 두 번 = 이전 쪽`);
   await context.close();
   console.log(`${name}: 뒤로 = 닫기 — 셸 겹창 3가지 · ✕ · Esc · 바꿔 열기 · 유령 칸 없음`);
 }

@@ -123,5 +123,6 @@ test("앱 안에서는 '앱으로 가라'는 QR·앱 받기·Play 링크가 하�
   assert.match(read2("components/welcome/AppStep.tsx"), /<div className="wc-phone" data-app-off="">/);
   const sheet = read2("components/shell/ShellOverlays.tsx");
   assert.match(sheet, /<a href=\{PLAY_URL\} target="_blank" rel="noopener noreferrer" data-overlay="phone">/);
-  assert.match(sheet, /<button type="button" data-overlay="phone" onClick=\{\(\) => openOverlay\("phone"\)\}>앱 받기<\/button>/);
+  // ⑲ 62-2: 앱 틀 "전체" 시트(작은 줄 [앱 받기] 단추)는 "나"로 합쳐 없앴다 — 남은 공개 메뉴의 Play 링크만 위 줄.
+  assert.doesNotMatch(sheet, /openOverlay\("phone"\)/, "겹창 모음에 QR 여는 단추 없음");
 });

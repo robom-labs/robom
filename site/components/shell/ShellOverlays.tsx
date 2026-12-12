@@ -1,30 +1,31 @@
 "use client";
-// 겹침 화면 모음: 찾기(⌘K / Ctrl+K), 동네 고르기, 휴대폰에서 이어 하기(QR), 더보기(휴대폰 메뉴), 토스트.
+// 겹침 화면 모음: 찾기(⌘K / Ctrl+K · 찾기 칸), 동네 고르기, 휴대폰에서 이어 하기(QR), 공개 쪽 메뉴, 토스트.
+// ⑲ 62-2: 폰 "전체" 시트는 "나" 화면(/me/ 의 MeHub)으로 합쳤다 — 앱 틀에는 더 이상 시트가 없다.
 // 앱 틀과 첫 화면 틀이 한 번씩만 넣는다.
 /* eslint-disable @next/next/no-img-element -- 빌드 때 만든 고정 크기 QR SVG 라 이미지 런타임이 필요 없다. */
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ShellAccount } from "@/components/auth/ShellAuth";
 import { useBackClose } from "@/lib/back-close";
 import { RegionSheet } from "@/components/region/RegionSheet";
-import type { SearchItem } from "@/data/search-index";
+import type { SearchItem, SearchKind } from "@/data/search-index";
+import { orderByKind } from "@/components/search/order";
 import { INSTALL_QR_SRC, INSTALL_URL, PLAY_URL } from "@/lib/site";
-import { Glyph, IconExternal, IconPhone, IconPlaces, IconRaces, IconSearch, IconTrain } from "../icons";
-import { UtilIcon } from "../nav-icons";
+import { IconExternal, IconPhone, IconPlaces, IconRaces, IconSearch, IconTrain } from "../icons";
 import { A } from "../ui/A";
 import { Modal } from "../ui/Modal";
 import { Toaster } from "../ui/Toast";
 import { LoginSheet } from "@/components/auth/LoginSheet";
-import { MenuIcon } from "./MenuIcon";
-import { NAV_EXTRA, NAV_GROUPS, NAV_TABS, type NavKey, type NavSub } from "./nav";
-import { onOverlay, openOverlay, type OverlayName } from "./overlay-bus";
+import type { NavKey } from "./nav";
+import { onOverlay, takeSearchHint, type OverlayName, type SearchHint } from "./overlay-bus";
 
 type SearchModule = typeof import("@/data/search-index");
 
 const KIND_ICON = { race: IconRaces, place: IconPlaces, workout: IconTrain } as const;
 const KIND_LABEL = { race: "대회", place: "장소", workout: "훈련" } as const;
 
-function SearchPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const [query, setQuery] = useState("");
+function SearchPalette({ open, onClose, hint }: { open: boolean; onClose: () => void; hint: SearchHint | null }) {
+  // 찾기 칸에서 열면 그 종류 먼저 · 친 말 그대로(⑲ 62-2). ⌘K 는 힌트 없이. 열 때마다 새로 그린다(key).
+  const first: SearchKind | null = hint?.kind ?? null;
+  const [query, setQuery] = useState(hint?.query ?? "");
   const [active, setActive] = useState(0);
   const [index, setIndex] = useState<SearchModule | null>(null);
   const [failed, setFailed] = useState(false);
@@ -46,7 +47,7 @@ function SearchPalette({ open, onClose }: { open: boolean; onClose: () => void }
     return () => { alive = false; };
   }, [open, index]);
 
-  const results: SearchItem[] = useMemo(() => (index ? index.search(query) : []), [index, query]);
+  const results: SearchItem[] = useMemo(() => (index ? orderByKind(index.search(query), first) : []), [index, query, first]);
   const current = Math.min(active, Math.max(0, results.length - 1));
 
   return (
@@ -118,32 +119,13 @@ export function PhoneHandoff({ open, onClose }: { open: boolean; onClose: () => 
 
 type MoreItem = { key: string; label: string; href: string; icon?: React.ReactNode; current?: boolean };
 
-function MoreSheet({ open, onClose, active, title, items, groups, small, search, account }: { open: boolean; onClose: () => void; active?: NavKey; title: string; items?: MoreItem[]; groups?: { label: string; items: MoreItem[] }[]; small?: MoreItem[]; search?: boolean; account?: boolean }) {
+function MoreSheet({ open, onClose, active, title, items }: { open: boolean; onClose: () => void; active?: NavKey; title: string; items: MoreItem[] }) {
   return (
     <Modal open={open} onClose={onClose} title={title} labelledBy="more-title" className="sh-more">
-      {/* 맨 위: 로그인한 사람은 이름(내 정보로), 손님은 로그인 — 감사 "☰ 시트에 회원 이름 대신 로그인" 고침. */}
-      {account && <div className="sh-more-who"><ShellAccount /></div>}
-      {search && <button type="button" className="sh-more-find" onClick={() => openOverlay("search")}><UtilIcon name="search" size={18} />대회·장소·훈련 찾기</button>}
-      {groups?.map((group) => (
-        <nav key={group.label} className="sh-more-grp" aria-label={group.label}>
-          <p className="sh-more-cap">{group.label}</p>
-          <div className="sh-more-list">
-            {group.items.map((item) => <a key={item.key} href={item.href} aria-current={item.current ? "page" : undefined}>{item.icon}{item.label}</a>)}
-          </div>
-        </nav>
-      ))}
-      {items && (
-        <nav className="sh-more-list" aria-label={title}>
-          {items.map((item) => <a key={item.key} href={item.href} aria-current={item.key === active ? "page" : undefined}>{item.icon}{item.label}</a>)}
-          <a href={PLAY_URL} target="_blank" rel="noopener noreferrer" data-overlay="phone"><IconPhone size={20} />앱 받기</a>
-        </nav>
-      )}
-      {small && (
-        <nav className="sh-more-small" aria-label="그 밖에">
-          {small.map((item) => <a key={item.key} href={item.href} aria-current={item.key === active ? "page" : undefined}>{item.label}</a>)}
-          <button type="button" data-overlay="phone" onClick={() => openOverlay("phone")}>앱 받기</button>
-        </nav>
-      )}
+      <nav className="sh-more-list" aria-label={title}>
+        {items.map((item) => <a key={item.key} href={item.href} aria-current={item.key === active ? "page" : undefined}>{item.icon}{item.label}</a>)}
+        <a href={PLAY_URL} target="_blank" rel="noopener noreferrer" data-overlay="phone"><IconPhone size={20} />앱 받기</a>
+      </nav>
     </Modal>
   );
 }
@@ -159,11 +141,25 @@ const PUBLIC_MENU = [
 
 export function ShellOverlays({ active, variant = "app" }: { active?: NavKey; variant?: "app" | "public" }) {
   const [overlay, setOverlay] = useState<OverlayName | null>(null);
+  const [search, setSearch] = useState<{ n: number; hint: SearchHint | null }>({ n: 0, hint: null });
+  const shownRef = useRef<OverlayName | null>(null);
+  useEffect(() => { shownRef.current = overlay; }, [overlay]);
 
-  useEffect(() => onOverlay(setOverlay), []);
+  useEffect(() => onOverlay((name) => {
+    if (name === "search") {
+      const hint = takeSearchHint();
+      if (shownRef.current !== "search") setSearch((now) => ({ n: now.n + 1, hint }));
+    }
+    setOverlay(name);
+  }), []);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") { event.preventDefault(); setOverlay((now) => (now === "search" ? null : "search")); }
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        if (shownRef.current === "search") { setOverlay(null); return; }
+        setSearch((was) => ({ n: was.n + 1, hint: null }));
+        setOverlay("search");
+      }
     };
     window.addEventListener("keydown", onKey);
     // 단축키를 듣기 시작했다는 표시(e2e 가 이것을 보고 Ctrl+K 를 누른다 — 하이드레이션 전에 눌러 놓치지 않게).
@@ -172,25 +168,14 @@ export function ShellOverlays({ active, variant = "app" }: { active?: NavKey; va
   }, []);
 
   const close = () => setOverlay(null);
-  // 대개편 0-B(④-6): 휴대폰 아래 다섯째 칸 "전체" 시트 = 나(이름·로그인) → 찾기 → 묶음(아래 탭에 없는 칸 + 훈련·모임 안의 칸) → 작은 줄.
-  const subIcon = (sub: NavSub) => (sub.key === "gym" ? <Glyph name="strength" size={22} /> : sub.key === "diet" ? <Glyph name="fuel" size={22} /> : <MenuIcon item={{ icon: sub.key === "chat" ? "chat" : sub.key === "plan" ? "plan" : "train" }} on={!!sub.on && sub.on === active} size={22} />);
-  const moreGroups = NAV_GROUPS.map((group) => ({
-    label: group.label,
-    items: group.items.flatMap((entry) => (NAV_TABS.includes(entry.key)
-      ? (entry.subs ?? []).filter((sub) => sub.href !== entry.href).map((sub) => ({ key: `${entry.key}-${sub.key}`, label: sub.label, href: sub.href, current: !!sub.on && sub.on === active, icon: subIcon(sub) }))
-      : [{ key: entry.key, label: entry.label, href: entry.href, current: entry.key === active, icon: <MenuIcon item={entry} on={entry.key === active} size={22} /> }])),
-  })).filter((group) => group.items.length);
-  const moreSmall = NAV_EXTRA.map((item) => ({ key: item.key, label: item.label, href: item.href }));
 
   return (
     <>
-      <SearchPalette open={overlay === "search"} onClose={close} />
+      <SearchPalette key={search.n} open={overlay === "search"} onClose={close} hint={search.hint} />
       <RegionSheet open={overlay === "region"} onClose={close} />
       <PhoneHandoff open={overlay === "phone"} onClose={close} />
       <LoginSheet open={overlay === "login"} onClose={close} />
-      {variant === "app"
-        ? <MoreSheet open={overlay === "more"} onClose={() => setOverlay((now) => (now === "more" ? null : now))} active={active} title="전체" search account groups={moreGroups} small={moreSmall} />
-        : <MoreSheet open={overlay === "menu"} onClose={close} title="메뉴" items={PUBLIC_MENU} />}
+      {variant === "public" && <MoreSheet open={overlay === "menu"} onClose={close} active={active} title="메뉴" items={PUBLIC_MENU} />}
       <Toaster />
     </>
   );
