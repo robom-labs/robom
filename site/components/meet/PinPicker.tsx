@@ -53,7 +53,7 @@ export function PinPicker({ value, onChange, label = "장소 핀 고르기" }: {
     let idle: unknown = null;
     const events = maps.Event as unknown as NaverEvents;
     try {
-      const map = new maps.Map(canvas, { center: new maps.LatLng(startRef.current.lat, startRef.current.lng), zoom: 16, minZoom: 8, scaleControl: false, zoomControl: false, mapDataControl: false }) as unknown as NaverMapLike;
+      const map = new maps.Map(canvas, { center: new maps.LatLng(startRef.current.lat, startRef.current.lng), zoom: 16, minZoom: 8, scaleControl: false, zoomControl: false, mapDataControl: true }) as unknown as NaverMapLike;
       mapRef.current = map;
       idle = events.addListener(map, "idle", () => { const c = map.getCenter(); onChangeRef.current(clampKorea({ lat: c.lat(), lng: c.lng() })); });
     } catch {
