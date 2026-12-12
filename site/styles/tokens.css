@@ -98,6 +98,15 @@
   --t-easy-on: #fff; --t-tempo-on: #1d3047; --t-interval-on: #fff; --t-lsd-on: #fff;
   --t-rest-on: #fff; --t-strength-on: #fff; --t-race-on: #1d3047;
 
+  /* ── ⑳ 인증 말머리(청록) ── */
+  --c-cert: #0b6a62; --c-cert-tint: #dcf3f0;
+
+  /* ── ⑳ 인증 카드 테마 3(결제 전 · 시안 Cert · gen/theme_tokens.json) ── 카드는 화면 다크와 상관없이 같은 색 */
+  --rc-robom-bg-0: #0f1a2b; --rc-robom-bg-1: #13243a; --rc-robom-ink: #fff; --rc-robom-sub: #b8c4d6; --rc-robom-line: #f35f46; --rc-robom-lane: #1f2f4c; --rc-robom-rule: rgba(255, 255, 255, .22); --rc-robom-chip: rgba(255, 255, 255, .10);
+  --rc-midnight-bg-0: #000; --rc-midnight-bg-1: #000; --rc-midnight-ink: #fff; --rc-midnight-sub: #ababab; --rc-midnight-line: #fff; --rc-midnight-lane: #1a1a1a; --rc-midnight-rule: rgba(255, 255, 255, .22); --rc-midnight-chip: rgba(255, 255, 255, .12);
+  --rc-peach-bg-0: #fff4ea; --rc-peach-bg-1: #ffd9c7; --rc-peach-ink: #1d3047; --rc-peach-sub: #5b4650; --rc-peach-line: #e8452c; --rc-peach-lane: #fbe6da; --rc-peach-rule: rgba(29, 48, 71, .16); --rc-peach-chip: rgba(29, 48, 71, .07);
+  --rc-track-done: #ee8a1f;
+
   /* ── 글자 6단계(rem — 브라우저 글자 키우기가 먹음). 12px 이하는 없다 ── */
   --fs-display: 2.5rem;   /* 40 큰 숫자 */
   --fs-title: 1.5rem;     /* 24 제목 */
@@ -191,6 +200,7 @@
   --t-rest-ink: #b3bdcb;     --t-rest-tint: #253246;
   --t-strength-ink: #bda2ff; --t-strength-tint: #2a2347;
   --t-race-ink: #f0cb5a;     --t-race-tint: #3a3116;
+  --c-cert: #6fd8c9; --c-cert-tint: #173a36;
   --elev-1: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 18px rgba(0, 0, 0, .25);
   --elev-2: 0 8px 20px rgba(0, 0, 0, .4), 0 24px 60px rgba(0, 0, 0, .5);
 }

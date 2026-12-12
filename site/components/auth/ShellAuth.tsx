@@ -4,6 +4,7 @@
 import { NavIcon } from "@/components/nav-icons";
 import { AppLink } from "@/components/shell/OverlayButton";
 import { A } from "@/components/ui";
+import { PROVIDER_NAMES } from "@/lib/auth/providers";
 import { useAuthAvailable } from "./hooks";
 import { useMemberView } from "./member";
 
@@ -22,7 +23,7 @@ export function ShellAccount() {
   return (
     <A className="sh-who" href="/login/">
       <span className="sh-who-ava"><NavIcon name="me" size={22} /></span>
-      <span className="sh-who-t"><b>로그인</b><small>{available ? "카카오·네이버·Google" : "로그인 준비 중"}</small></span>
+      <span className="sh-who-t"><b>로그인</b><small>{available ? PROVIDER_NAMES : "로그인 준비 중"}</small></span>
     </A>
   );
 }
