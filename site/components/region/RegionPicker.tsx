@@ -9,6 +9,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { findRegion, type SidoName } from "@/data/regions";
 import { dongListStatus, loadDongList, peekDongList, subscribeDongData, type DongPick } from "@/lib/dong-data";
+import { locAutoServerSnapshot, locAutoSnapshot, subscribeLocAuto } from "@/lib/loc-auto-site";
 import { fullName, useHere, useWhere } from "@/lib/here";
 import { WEB_LOCATE_ENABLED } from "@/lib/site";
 import { DongShape } from "./DongShape";
@@ -49,11 +50,14 @@ function AllowHelp() {
 }
 
 type ListState = ReturnType<typeof dongListStatus>;
-const askList = () => { void loadDongList(); };
+// 스위치 loc.auto 가 꺼져 있으면(기본) 동 목록을 받지 않고 시·군·구까지만 찾는다.
+const askList = () => { if (locAutoSnapshot()) void loadDongList(); };
 
-/** 동 목록 상태(찾기 칸을 누를 때 받기 시작). */
+/** 동 목록 상태(찾기 칸을 누를 때 받기 시작). 꺼짐이면 "none"(구까지만). */
 function useDongList() {
-  const state = useSyncExternalStore(subscribeDongData, dongListStatus, () => "idle" as ListState);
+  const on = useSyncExternalStore(subscribeLocAuto, locAutoSnapshot, locAutoServerSnapshot);
+  const loaded = useSyncExternalStore(subscribeDongData, dongListStatus, () => "idle" as ListState);
+  const state: ListState = on ? loaded : "none";
   return { state, list: state === "ready" ? peekDongList() : null };
 }
 

@@ -114,6 +114,7 @@
 .rg-note-go span { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--c-text); }
 .rg-note-go em { display: inline-flex; align-items: center; font-style: normal; }
 .rg-note-x { padding: 0; color: var(--c-text-2); }
+.rg-note-terms { display: inline-flex; align-items: center; flex: none; min-height: var(--tap); padding: 0 var(--sp-1); color: var(--c-text-2); font-size: var(--fs-sub); font-weight: var(--fw-bold); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 @media (max-width: 599px) {
   .rg-note { left: var(--sp-3); right: var(--sp-3); top: calc(var(--top-h) + var(--sp-1)); }
 }

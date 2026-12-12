@@ -90,8 +90,7 @@ try {
       assert.equal(await noOverflow(page), true, `${width}: 0개 화면 가로 넘침`);
     }
 
-    // "가까운 순"(⑲ 62-1): 위치를 이미 허락한 브라우저(서울 마포)는 쪽이 열릴 때 조용히 한 번(chromium) → 처음부터 가까운 순.
-    // 허락을 미리 알 수 없는 브라우저(webkit)는 누를 때 한 번. 어느 쪽이든 위치 요청은 1번뿐이고 목록이 거리 글 차례대로.
+    // "가까운 순": 위치를 허락한 브라우저(서울 마포)에서 눌러야만 위치를 묻고(누르기 전 0번), 목록이 거리 글 차례대로.
     if (width === 1440) {
       const geoContext = await browser.newContext({ viewport: { width, height }, reducedMotion: "reduce", geolocation: { latitude: 37.5663, longitude: 126.9019 }, permissions: ["geolocation"] });
       await geoContext.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (route) => route.abort());
@@ -108,10 +107,7 @@ try {
       const near = geoPage.locator('.rc-count-r .ui-seg button:has-text("가까운 순")');
       await near.waitFor();
       await near.evaluate((node) => new Promise((done) => { const tick = () => (Object.keys(node).some((key) => key.startsWith("__react")) ? done() : setTimeout(tick, 50)); tick(); }));
-      if (engine === chromium) await geoPage.waitForFunction(() => window.__geoAsks === 1, null, { timeout: 10_000 });
-      else await geoPage.waitForTimeout(1500);
-      assert.ok(await geoPage.evaluate(() => window.__geoAsks) <= 1, "가까운 순: 누르기 전 위치 요청은 허락이 이미 있을 때만 1번");
-      await geoPage.waitForTimeout(600);
+      assert.equal(await geoPage.evaluate(() => window.__geoAsks), 0, "가까운 순: 누르기 전 위치 요청 0번");
       if (await near.getAttribute("aria-selected") !== "true" && await near.getAttribute("aria-pressed") !== "true") {
         await near.click();
         await geoPage.waitForFunction(() => window.__geoAsks >= 1, null, { timeout: 10_000 });
@@ -129,7 +125,6 @@ try {
       }));
       assert.ok(kms.length >= 3 && kms.every((km) => Number.isFinite(km)), `가까운 순: 거리 글 ${JSON.stringify(kms.slice(0, 8))}`);
       for (let index = 1; index < kms.length; index += 1) assert.ok(kms[index] >= kms[index - 1], `가까운 순 = 거리순 (${index}: ${kms[index - 1]} → ${kms[index]})`);
-      assert.equal(await geoPage.evaluate(() => window.__geoAsks), 1, "가까운 순: 위치 요청은 이 탭에서 1번");
       await geoContext.close();
     }
 

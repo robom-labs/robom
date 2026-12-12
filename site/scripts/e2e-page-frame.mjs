@@ -1,7 +1,7 @@
 // v2 틀 공용 훅 e2e(12/11): ① 창·시트 뒤로 = 닫기 ② 위치 한 창구(같은 창에서 두 화면 → 위치 요청 1번).
 // ① 폰 390: 오늘 쪽에서 셸 겹창(전체 시트 = ui Modal · 로그인 시트 = ds Sheet · 동네 고르기)을 열고
 //    뒤로 → 창만 닫히고 주소·문서 그대로 / ✕·Esc 로 닫기 → 뒤로 → 이전 쪽 / 앞으로 가기에 유령 칸 없음 / 전체 → 찾기 바꿔 열기는 칸 하나.
-// ② 위치 허락(가짜 위치 함수가 부름을 센다): 오늘(허락이 이미 있으면 조용히 한 번 — ⑲ 62-1, 아니면 동네 고르기 3판 › 현재 위치로 찾기)
+// ② 위치 허락(가짜 위치 함수가 부름을 센다): 오늘(스위치 loc.auto 기본 꺼짐 → 열 때 0번) → 동네 고르기 3판 › 현재 위치로 찾기
 //    → 확인 카드 "서울 마포구 · 현재 위치가 맞나요?" [맞아요] 한 번 → 대회 → 코스 "내 위치 켜기" → 코스 다시 = 1번.
 //    거절: 오늘에서 거절 → 코스 "내 위치 켜기" 두 번 = 1번(다시 조르지 않음). 새 창(탭)은 따로 묻는다(sessionStorage).
 // BROWSER=webkit 로 웹킷. 포트 E2E_FRAME_PORT(기본 5180).
@@ -144,8 +144,8 @@ for (const answer of ["granted", "denied"]) {
   await page.goto(`${baseUrl}/today/`, { waitUntil: "load" });
   await ready(page);
   await settle(page, 1200);
-  // ⑲ 62-1: 브라우저 위치 허락이 이미 있으면(chromium granted) 쪽이 열릴 때 조용히 한 번, 아니면 0번.
-  const auto = answer === "granted" && browserType === chromium;
+  // ⑲ 62-1: 조용히 한 번은 스위치 loc.auto 켜짐 + 위치 약관 동의 기록이 있을 때만(e2e-page-region). 여기는 기본(꺼짐) → 허락이 있어도 0번.
+  const auto = false;
   assert.equal(calls.length, auto ? 1 : 0, auto ? `${name}: 허락이 이미 있으면 조용히 한 번` : `${name}: 쪽이 열릴 때 묻지 않음`);
   await page.evaluate(() => window.dispatchEvent(new CustomEvent("robom:overlay", { detail: "region" })));
   if (!auto) {

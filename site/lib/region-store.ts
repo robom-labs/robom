@@ -7,18 +7,25 @@
 //  ② 지금 위치(이 탭): 위치 함수로 찾은 점(소수 셋째 자리 ≈ 100m)·그 점의 구·동·옆 동을 이 탭(sessionStorage)에만 30분. 탭을 닫으면 잊는다.
 //     [여기로 보기]를 누르면 이 탭에서만 지금 위치 동네로 보고(robom:loc:view), [내 동네로] 한 번에 돌아온다.
 // 보이는 동네 = 이 탭의 보기(전국 · 지금 위치) → 내 동네 → (내 동네가 없으면) 지금 위치 → 전국.
-// 위치를 묻는 곳은 findMyRegion 하나. 화면이 열릴 때 묻지 않는다 — 단 브라우저 위치 허락이 이미 있을 때만 autoLocateOnce 가
-// 조용히 한 번(이 탭에서 30분에 한 번 이하). 좌표는 서버 · 주소 · 저장 열쇠 어디에도 두지 않는다(localStorage 에는 좌표 0).
+// 위치를 묻는 곳은 findMyRegion 하나. 화면이 열릴 때 묻지 않는다 — 단 스위치 loc.auto 가 켜져 있고(lib/loc-auto-site) 이 기기에
+// 위치 약관 동의 기록(lib/loc-terms)과 브라우저 위치 허락이 다 있을 때만 autoLocateOnce 가 조용히 한 번(이 탭에서 30분에 한 번 이하).
+// 스위치가 꺼져 있으면(기본) 예전 동작: 누를 때만 · 시·군·구까지 — 동을 찾지도 기억하지도 않는다(동 저장 키 0).
+// 저장 키 목록은 lib/region-keys.ts 한 곳. 좌표는 서버 · 주소 · 저장 열쇠 어디에도 두지 않는다(localStorage 에는 좌표 0).
 import { useSyncExternalStore } from "react";
 import { NATION_KEY, NATION_REGION, REGIONS, findRegion, migrateRegionKey, type Region } from "@/data/regions";
 import { WEB_LOCATE_ENABLED } from "@/lib/site";
 import { decodeShapes, regionAt, type DecodedShapes, type RegionShapes } from "@/lib/region-shape";
 import { dongFromPoint, nearDongs, peekDongShapes, type DongPick } from "@/lib/dong-data";
+import { locAutoSnapshot, subscribeLocAuto } from "@/lib/loc-auto-site";
+import { forgetLocTerms, hasLocTerms } from "@/lib/loc-terms";
+import { AUTO_KEY, HERE_KEY, HOME_DONG_KEY, HOME_KEY, LOC_OLD_KEYS, LOC_RECORD_KEY, VIEW_KEY } from "@/lib/region-keys";
 
 export type { DongPick };
 
-const STORAGE_KEY = "robom:region:v1";
-const DONG_KEY = "robom:region:dong:v1";
+const STORAGE_KEY = HOME_KEY;
+const DONG_KEY = HOME_DONG_KEY;
+/** 스위치 loc.auto(동 · 조용히 찾기). 꺼짐이면 동을 읽지도 쓰지도 않는다. */
+const dongOn = () => locAutoSnapshot();
 const EVENT = "robom:region";
 
 // ── ① 내 동네 ──
@@ -32,6 +39,7 @@ function readKey() {
 }
 
 function readDong(key: string): DongPick | null {
+  if (!dongOn()) return null;
   let value = memoryDong;
   if (value === undefined) {
     try {
@@ -50,11 +58,13 @@ function subscribe(onChange: () => void) {
 
 function writeHome(key: string, dong: DongPick | null) {
   memoryKey = key;
-  memoryDong = dong ? { key, ...dong } : null;
+  const on = dongOn();
+  if (on) memoryDong = dong ? { key, ...dong } : null;
   try {
     window.localStorage.setItem(STORAGE_KEY, key);
-    if (dong) window.localStorage.setItem(DONG_KEY, JSON.stringify({ key, id: dong.id, name: dong.name }));
-    else window.localStorage.removeItem(DONG_KEY);
+    // 동 키는 스위치가 켜져 있을 때만 쓰고 지운다(꺼짐 = 동 저장 키 0).
+    if (on && dong) window.localStorage.setItem(DONG_KEY, JSON.stringify({ key, id: dong.id, name: dong.name }));
+    else if (on) window.localStorage.removeItem(DONG_KEY);
   } catch { /* 저장이 막혀 있으면 이번 화면에서만 바뀐다 */ }
 }
 
@@ -84,9 +94,8 @@ export function readHome(): { region: Region; dong: DongPick | null } | null {
 }
 
 // ── ② 지금 위치(이 탭) ──
-const LOC_V2 = "robom:loc:v2"; // 옛 기록: found(동네 이름) → 내 동네로 옮김, off·denied → v3
-const LOC_V1 = "robom:loc:v1";
-const LOC_V3 = "robom:loc:v3"; // "위치 쓰지 않기"·거절만(이름 · 좌표 없음)
+const [LOC_V2, LOC_V1, LOC_V1_ASKED] = LOC_OLD_KEYS; // 옛 기록: v2 found(동네 이름) → 내 동네로 옮김, off·denied → v3
+const LOC_V3 = LOC_RECORD_KEY; // "위치 쓰지 않기"·거절만(이름 · 좌표 없음)
 type LocRecord = { mode: "off" | "denied"; at: number };
 export type LocStatus = "idle" | "asking" | "on" | "off" | "denied" | "far" | "error" | "unsupported";
 /** key = 이 탭에서 찾은 지금 위치 동네(on 일 때만), found = 이 탭에서 마지막에 찾은 동네, at = 찾은 때. */
@@ -122,7 +131,7 @@ function writeLocRecord(record: LocRecord | null) {
 function migrateOld() {
   try {
     const raw = window.localStorage.getItem(LOC_V2);
-    window.localStorage.removeItem(`${LOC_V1}:asked`);
+    window.localStorage.removeItem(LOC_V1_ASKED);
     if (window.localStorage.getItem(LOC_V1) === "off" && !raw) writeLocRecord({ mode: "off", at: Date.now() });
     window.localStorage.removeItem(LOC_V1);
     if (!raw) return;
@@ -186,7 +195,7 @@ export function inKorea(lat: number, lng: number) {
 
 // ── 이 탭에서 찾은 점(v2 ⑥-1) ──
 // 키가 "robom:loc:" 로 시작 → 로그아웃 때 forgetThisBrowser(S9)가 지운다(그때 "robom:forget" 신호로 메모리도 지움).
-export const HERE_KEY = "robom:loc:here";
+export { HERE_KEY };
 /** 찾은 점을 다시 쓰는 시간(30분). 지나면 다음에 누를 때 새로 묻는다. */
 export const HERE_TTL_MS = 30 * 60_000;
 /** 좌표를 줄이는 자리 수: 소수 셋째 자리 ≈ 100m. */
@@ -219,8 +228,9 @@ export function readHere(now = Date.now()): HereRecord | null {
   if (record.mode === "denied") return { mode: "denied", at: Number(record.at) || now };
   if (record.mode !== "found" || !findRegion(record.key) || !Number.isFinite(record.lat) || !Number.isFinite(record.lng)) return null;
   if (!(now - record.at < HERE_TTL_MS && now >= record.at)) return null;
-  const near = Array.isArray(record.near) ? record.near.map(asPick).filter((item): item is DongPick => Boolean(item)) : [];
-  return { mode: "found", key: record.key, ...roundPoint(record.lat, record.lng), at: record.at, dong: asPick(record.dong), near };
+  // 스위치가 꺼져 있으면 동 · 옆 동은 없는 것으로(켜져 있을 때 남은 값이라도 보이지 않음).
+  const near = dongOn() && Array.isArray(record.near) ? record.near.map(asPick).filter((item): item is DongPick => Boolean(item)) : [];
+  return { mode: "found", key: record.key, ...roundPoint(record.lat, record.lng), at: record.at, dong: dongOn() ? asPick(record.dong) : null, near };
 }
 
 function writeHere(record: HereRecord | null) {
@@ -232,7 +242,6 @@ function writeHere(record: HereRecord | null) {
 }
 
 // ── 이 탭의 보기: 지금 위치 동네로 보기("여기로 보기") · 전국으로 보기. 없으면 내 동네. ──
-const VIEW_KEY = "robom:loc:view";
 export type RegionView = "home" | "here" | "nation";
 let viewMemory: RegionView = "home";
 
@@ -331,9 +340,9 @@ export function findMyRegion(options: { fresh?: boolean } = {}): Promise<FindRes
         if (!inKorea(latitude, longitude)) { done({ ok: false, reason: "far" }); return; }
         void regionFromPoint(latitude, longitude).then(async (region) => {
           if (!region) { done({ ok: false, reason: "error" }); return; }
-          // 동: 그 구의 동 경계 파일 하나(주소에는 동네 코드만). 파일이 없으면 null — 구까지만.
-          const dong = await dongFromPoint(region.key, latitude, longitude);
-          const shapes = peekDongShapes(region.key);
+          // 동: 스위치가 켜져 있을 때만 그 구의 동 경계 파일 하나(주소에는 동네 코드만). 꺼짐 · 파일 없음 = null — 구까지만.
+          const dong = dongOn() ? await dongFromPoint(region.key, latitude, longitude) : null;
+          const shapes = dongOn() ? peekDongShapes(region.key) : null;
           const near = shapes ? nearDongs(shapes, { lat: latitude, lng: longitude }, dong?.id ?? null, NEAR_DONGS) : [];
           done({ ok: true, region, point: roundPoint(latitude, longitude), dong, near });
         });
@@ -362,8 +371,7 @@ export function findMyRegion(options: { fresh?: boolean } = {}): Promise<FindRes
   return inflight;
 }
 
-// ── 처음 온 사람(§62-1 흐름 2): 위치 허락이 이미 있으면 조용히 한 번 ──
-const AUTO_KEY = "robom:loc:auto";
+// ── 처음 온 사람(§62-1 흐름 2): 스위치 켜짐 + 이 기기의 위치 약관 동의 + 브라우저 허락이 다 있으면 조용히 한 번 ──
 let autoTried = false;
 let autoMemory = 0;
 
@@ -371,11 +379,13 @@ function readAuto() {
   try { return Number(window.sessionStorage.getItem(AUTO_KEY)) || autoMemory; } catch { return autoMemory; }
 }
 
-/** 브라우저 위치 허락이 이미 "granted" 일 때만 조용히 한 번 찾는다(물음창 없음). 이 탭에서 30분에 한 번 이하.
- *  아직 묻지 않았거나(prompt) 막혔으면(denied) · "위치 쓰지 않기"·거절 기록이 있으면 아무것도 하지 않는다. */
+/** 조용히 한 번 찾는다(물음창 없음). 이 탭에서 30분에 한 번 이하. 셋 다 있을 때만:
+ *  ① 스위치 loc.auto 켜짐(기본 꺼짐) ② 이 기기에 지금 판 위치 약관 동의 기록 ③ 브라우저 위치 허락 "granted"(허락만으로는 아님).
+ *  "위치 쓰지 않기"·거절 기록이 있으면 아무것도 하지 않는다. 조건이 모자라면 시도로 치지 않는다(스위치가 나중에 켜질 수 있음). */
 export async function autoLocateOnce(now = Date.now()): Promise<FindResult | null> {
   if (typeof window === "undefined" || !WEB_LOCATE_ENABLED) return null;
   bootLoc();
+  if (!dongOn() || !hasLocTerms()) return null;
   if (autoTried) return null;
   autoTried = true;
   if (loc.status !== "idle") return null;
@@ -421,9 +431,10 @@ export function resumeLocation() {
 
 function subscribeAndLocate(onChange: () => void) {
   const offRegion = subscribe(onChange);
+  const offAuto = subscribeLocAuto(onChange); // 스위치가 켜지면 동이 보이기 시작
   window.addEventListener(LOC_EVENT, onChange);
   bootLoc(); // 기억한 상태만 읽는다. 위치는 묻지 않는다.
-  return () => { offRegion(); window.removeEventListener(LOC_EVENT, onChange); };
+  return () => { offRegion(); offAuto(); window.removeEventListener(LOC_EVENT, onChange); };
 }
 
 /** 위치·동네 바뀜을 듣는다(lib/here.ts 가 씀). */
@@ -439,6 +450,7 @@ function forgetAll() {
   memoryDong = undefined;
   viewMemory = "home";
   autoMemory = 0;
+  forgetLocTerms();
   loc = { ...SERVER_LOC, status: loc.status === "unsupported" || !WEB_LOCATE_ENABLED ? loc.status : "idle" };
   window.dispatchEvent(new Event(LOC_EVENT));
   window.dispatchEvent(new Event(EVENT));

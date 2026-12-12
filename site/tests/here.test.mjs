@@ -56,6 +56,9 @@ globalThis.fetch = async (url) => {
 const store = await import("../lib/region-store.ts");
 const { readHereNow, readWhereNow, basePointOf } = await import("../lib/here.ts");
 const dongData = await import("../lib/dong-data.ts");
+const site = await import("../lib/loc-auto-site.ts");
+const terms = await import("../lib/loc-terms.ts");
+const keys = await import("../lib/region-keys.ts");
 
 const reset = () => {
   window.sessionStorage.clear();
@@ -64,6 +67,7 @@ const reset = () => {
   Object.assign(world, { calls: 0, answer: "ok", permission: "prompt", dongFiles: false, coords: MAPO });
   dongData.resetDongData();
   window.sessionStorage.removeItem("robom:loc:view");
+  site.setLocAutoServerOn(false); // 스위치 loc.auto 기본 = 꺼짐
 };
 
 test("처음 누르면 한 번 묻고, 같은 창에서 다시 누르면(다른 화면이라도) 묻지 않고 같은 점", async () => {
@@ -162,12 +166,14 @@ test("위치 함수(getCurrentPosition)를 부르는 곳은 region-store 하나(
   assert.deepEqual(hits, ["lib/region-store.ts"]);
 });
 
-// ── ⑲ 19-F1: 동 · 내 동네 고정 · 기준점 4단 · 여행 칩 · 처음 온 사람(허락이 이미 있을 때 조용히 한 번) · 좌표 0 ──
+// ── ⑲ 19-F1: 동 · 내 동네 고정 · 기준점 4단 · 여행 칩 · 처음 온 사람 · 좌표 0 ──
+// 동 · 조용히 찾기는 스위치 loc.auto 가 켜졌을 때만(기본 꺼짐 = 예전 동작: 누를 때만 · 시·군·구까지).
 const COORD = /\b(3[3-8]\.\d{2,}|12[4-9]\.\d{2,}|13[01]\.\d{2,})/; // 한국 위도·경도 꼴 숫자
 const storedText = () => JSON.stringify({ ...Object.fromEntries([...Array(window.localStorage.length).keys()].map((i) => [window.localStorage.key(i), window.localStorage.getItem(window.localStorage.key(i))])) });
 
-test("동 자료가 있으면: 구 → 그 구의 동 파일 하나 → 동 + 같은 구의 옆 동 4(가까운 순) · 주소에는 동네 코드만", async () => {
+test("스위치 켜짐 + 동 자료가 있으면: 구 → 그 구의 동 파일 하나 → 동 + 같은 구의 옆 동 4(가까운 순) · 주소에는 동네 코드만", async () => {
   reset();
+  site.setLocAutoServerOn(true);
   Object.assign(world, { dongFiles: true, coords: GURO });
   fetched.length = 0;
   const found = await store.findMyRegion();
@@ -186,8 +192,9 @@ test("동 자료가 있으면: 구 → 그 구의 동 파일 하나 → 동 + �
   assert.ok(!COORD.test(storedText()), "localStorage 에 좌표 0");
 });
 
-test("동 자료가 없으면 구까지만(동을 지어내지 않음) · 근처 칩 0", async () => {
+test("스위치 켜짐이어도 동 자료가 없으면 구까지만(동을 지어내지 않음) · 근처 칩 0", async () => {
   reset();
+  site.setLocAutoServerOn(true);
   world.coords = GURO;
   const found = await store.findMyRegion();
   assert.ok(found.ok);
@@ -197,8 +204,38 @@ test("동 자료가 없으면 구까지만(동을 지어내지 않음) · 근처
   assert.equal(readHereNow().dong, null);
 });
 
-test("내 동네 고정([맞아요]) = 시·군·구 열쇠 + 동 id·이름만(좌표 없음) · 같은 구를 다시 고르면 동은 그대로", async () => {
+test("스위치 꺼짐(기본) = 예전 동작: 동 파일 0 · 동 0 · 동 저장 키 0 · 쓰는 키는 KEYS_WHEN_OFF 안", async () => {
   reset();
+  Object.assign(world, { dongFiles: true, coords: GURO });
+  fetched.length = 0;
+  const found = await store.findMyRegion();
+  assert.ok(found.ok);
+  assert.equal(found.region.key, "서울 구로구");
+  assert.equal(found.dong, null, "동을 찾지 않음");
+  assert.deepEqual(found.near, []);
+  assert.ok(!fetched.some((url) => url.startsWith("/geo/dong")), `동 파일을 받지 않음: ${fetched}`);
+  store.setHome("서울 구로구", { id: "1153052000", name: "구로동" });
+  assert.equal(window.localStorage.getItem("robom:region:v1"), "서울 구로구");
+  assert.equal(window.localStorage.getItem(keys.HOME_DONG_KEY), null, "동 저장 키 0");
+  assert.equal(store.readHome()?.dong, null);
+  assert.equal(readHereNow().dong, null);
+  assert.deepEqual(readHereNow().near, []);
+  // 켜져 있을 때 남은 동 키가 있어도 꺼짐이면 보이지 않음
+  window.localStorage.setItem(keys.HOME_DONG_KEY, JSON.stringify({ key: "서울 구로구", id: "1153052000", name: "구로동" }));
+  assert.equal(store.readHome()?.dong, null);
+  window.localStorage.removeItem(keys.HOME_DONG_KEY);
+  store.setView("here");
+  store.setView("home");
+  store.stopLocating();
+  const off = new Set(keys.KEYS_WHEN_OFF.map((item) => item.key));
+  const used = [...[...Array(window.localStorage.length).keys()].map((i) => window.localStorage.key(i)), ...[...Array(window.sessionStorage.length).keys()].map((i) => window.sessionStorage.key(i))];
+  assert.deepEqual(used.filter((key) => !off.has(key)), [], "꺼짐에서 쓴 키는 KEYS_WHEN_OFF 안");
+  for (const item of keys.KEYS_WHEN_ON_ONLY) assert.equal(window[`${item.storage}Storage`].getItem(item.key), null, `${item.key} 0`);
+});
+
+test("내 동네 고정([맞아요]) = 시·군·구 열쇠 + 동 id·이름만(좌표 없음, 스위치 켜짐) · 같은 구를 다시 고르면 동은 그대로", async () => {
+  reset();
+  site.setLocAutoServerOn(true);
   store.setHome("서울 구로구", { id: "1153052000", name: "구로동" });
   assert.equal(window.localStorage.getItem("robom:region:v1"), "서울 구로구");
   assert.deepEqual(JSON.parse(window.localStorage.getItem("robom:region:dong:v1")), { key: "서울 구로구", id: "1153052000", name: "구로동" });
@@ -209,11 +246,14 @@ test("내 동네 고정([맞아요]) = 시·군·구 열쇠 + 동 id·이름만(
   assert.equal(store.readHome()?.dong, null, "다른 구 → 동 지움");
   store.setHome("없는 동네");
   assert.equal(store.readHome()?.region.key, "서울 양천구", "없는 열쇠는 무시");
-  assert.ok(["robom:region:v1", "robom:region:dong:v1", "robom:loc:view", "robom:loc:auto", "robom:loc:here", "robom:loc:v3", "robom:loc:asked"].every((key) => key.startsWith("robom:region:") || key.startsWith("robom:loc:")), "모든 저장 열쇠가 로그아웃 때 지워지는 이름");
+  const all = [...keys.KEYS_WHEN_OFF, ...keys.KEYS_WHEN_ON_ONLY].map((item) => item.key);
+  assert.equal(all.length, new Set(all).size);
+  assert.ok([...all, ...keys.LOC_OLD_KEYS].every((key) => key.startsWith("robom:region:") || key.startsWith("robom:loc:")), "모든 저장 열쇠가 로그아웃 때 지워지는 이름");
 });
 
-test("기준점 4단: 지금 위치로 보기 → 내 동의 가운데 → 시·군·구 가운데 → 없음", async () => {
+test("기준점 4단(스위치 켜짐): 지금 위치로 보기 → 내 동의 가운데 → 시·군·구 가운데 → 없음", async () => {
   reset();
+  site.setLocAutoServerOn(true);
   assert.equal(basePointOf(readWhereNow(), null), null, "④ 아무것도 없으면 기준 없음");
   store.setHome("서울 구로구");
   let base = basePointOf(readWhereNow(), readHereNow().point);
@@ -258,13 +298,39 @@ test("내 동네가 없고 지금 위치를 찾았으면 그 동네로 보인다
   assert.equal(window.localStorage.getItem("robom:region:v1"), null, "[맞아요] 전에는 고정하지 않음");
 });
 
-test("처음 온 사람: 허락이 이미 있을 때만 조용히 한 번 · 아직 안 물었으면(prompt) 0번 · 이 탭에서 30분에 한 번 이하", async () => {
+test("처음 온 사람: 스위치 꺼짐 · 위치 약관 기록 없음 = 자동 찾기 0번(브라우저 허락이 있어도)", async () => {
   reset();
+  world.permission = "granted";
+  terms.acceptLocTerms();
+  const offSwitch = await import("../lib/region-store.ts?auto-switch-off");
+  assert.equal(await offSwitch.autoLocateOnce(), null);
+  assert.equal(world.calls, 0, "스위치 꺼짐 → 0번");
+  assert.equal(window.sessionStorage.getItem(keys.AUTO_KEY), null);
+  reset();
+  site.setLocAutoServerOn(true);
+  world.permission = "granted";
+  const noTerms = await import("../lib/region-store.ts?auto-no-terms");
+  assert.equal(terms.hasLocTerms(), false);
+  assert.equal(await noTerms.autoLocateOnce(), null);
+  assert.equal(world.calls, 0, "약관 기록 없음 → 0번(허락만으로는 아님)");
+  window.localStorage.setItem(keys.LOC_TERMS_KEY, JSON.stringify({ v: "2025-01-v0", at: 1 }));
+  assert.equal(terms.hasLocTerms(), false, "옛 판 기록은 없는 것");
+  assert.equal(await noTerms.autoLocateOnce(), null);
+  assert.equal(world.calls, 0);
+});
+
+test("처음 온 사람(스위치 켜짐 + 위치 약관 기록): 허락이 이미 있을 때만 조용히 한 번 · prompt 0번 · 이 탭에서 30분에 한 번 이하", async () => {
+  reset();
+  site.setLocAutoServerOn(true);
+  terms.acceptLocTerms();
   world.coords = GURO;
   const fresh = await import("../lib/region-store.ts?auto-prompt");
   assert.equal(await fresh.autoLocateOnce(), null);
   assert.equal(world.calls, 0, "prompt → 묻지 않음");
   reset();
+  site.setLocAutoServerOn(true);
+  terms.acceptLocTerms();
+  assert.equal(JSON.parse(window.localStorage.getItem(keys.LOC_TERMS_KEY)).v, terms.LOC_TERMS_VERSION);
   world.permission = "granted";
   const granted = await import("../lib/region-store.ts?auto-granted");
   const found = await granted.autoLocateOnce();
@@ -285,6 +351,8 @@ test("처음 온 사람: 허락이 이미 있을 때만 조용히 한 번 · 아
   assert.equal(world.calls, 2);
   // 거절 · "위치 쓰지 않기" 기록이 있으면 조르지 않음
   reset();
+  site.setLocAutoServerOn(true);
+  terms.acceptLocTerms();
   world.permission = "granted";
   window.localStorage.setItem("robom:loc:v3", JSON.stringify({ mode: "off", at: Date.now() }));
   const off = await import("../lib/region-store.ts?auto-off");

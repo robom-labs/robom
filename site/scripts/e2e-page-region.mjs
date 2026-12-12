@@ -25,7 +25,11 @@ const DEVICE = { latitude: 37.491_734, longitude: 126.872_816 };
 const LEAK = /37\.49[12]|37%2E49[12]|126\.87|126%2E87/i;
 const GEO_OK = /^\/geo\/(region-shapes-v1\.json|dongs-v1\.json|dong\/\d+\.json)$/;
 
-async function newContext(viewport, permission) {
+// 스위치 loc.auto(기본 꺼짐) 켜기: 가짜 로그인(손님) + 가짜 서버 창구가 feature_flags 에 loc.auto 켜짐을 돌려준다(게시판 e2e 와 같은 방법).
+// terms = 이 기기에 지금 판 위치 약관 동의 기록을 미리 둔다(lib/loc-terms).
+const TERMS_KEY = "robom:loc:terms:v1";
+const TERMS_VERSION = "2026-12-v1";
+async function newContext(viewport, permission, { auto = false, terms = false } = {}) {
   const context = await browser.newContext({ viewport, deviceScaleFactor: 1, reducedMotion: "reduce" });
   await context.route(/open-meteo\.com/, (route) => route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: "{}" }));
   await stubKmaWeather(context);
@@ -40,6 +44,19 @@ async function newContext(viewport, permission) {
     const query = async (what) => (what?.name === "geolocation" ? { state: permission, onchange: null, addEventListener() {}, removeEventListener() {} } : { state: "prompt" });
     Object.defineProperty(navigator, "permissions", { configurable: true, get: () => ({ query }) });
   }, { device: DEVICE, permission });
+  if (auto) {
+    await context.addInitScript(() => {
+      window.__robomAuthMock = { signedIn: false };
+      const ok = (data) => Promise.resolve({ data, error: null });
+      window.__robomLiveDb = {
+        rpc: () => ok(null),
+        query: (table, spec) => ok(table === "feature_flags" && (spec.filters ?? []).some((f) => f.value === "loc.auto") ? [{ key: "loc.auto", enabled: true }] : []),
+        insert: () => ok(null),
+        listen: () => () => {},
+      };
+    });
+  }
+  if (terms) await context.addInitScript(({ key, v }) => { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({ v, at: 1 })); }, { key: TERMS_KEY, v: TERMS_VERSION });
   const sent = [];
   context.on("request", (request) => sent.push({ url: request.url(), body: request.postData() ?? "" }));
   return { context, sent };
@@ -64,14 +81,14 @@ async function hasDongData(page) {
   return page.evaluate(async () => (await fetch("/geo/dong/11530.json", { method: "HEAD" }).catch(() => null))?.ok === true);
 }
 
-// ── ① 확인 카드 [맞아요] 한 번 · 근처 칩 폰 3 · PC 4 ──
-for (const [width, height, nearWant] of [[390, 844, 3], [1280, 800, 4]]) {
-  const { context, sent } = await newContext({ width, height }, "prompt");
+// ── ① 확인 카드 [맞아요] 한 번 · 근처 칩 폰 3 · PC 4 ── 스위치 꺼짐(기본 = 시·군·구까지 · 동 0) · 켜짐(동 자료가 있으면 동)
+for (const [width, height, nearWant, auto] of [[390, 844, 3, false], [1280, 800, 4, false], [390, 844, 3, true], [1280, 800, 4, true]]) {
+  const { context, sent } = await newContext({ width, height }, "prompt", { auto });
   const page = await context.newPage();
-  const at = `${name} ${width}`;
+  const at = `${name} ${width} 스위치 ${auto ? "켜짐" : "꺼짐"}`;
   await page.goto(`${baseUrl}/races/`, { waitUntil: "load" });
   await ready(page);
-  const dongs = await hasDongData(page);
+  const dongs = auto && await hasDongData(page);
   await page.waitForTimeout(400);
   assert.equal(await page.evaluate(() => window.__regionAsks), 0, `${at}: 열 때 위치 묻지 않음(허락 전)`);
   const before = sent.length;
@@ -115,6 +132,11 @@ for (const [width, height, nearWant] of [[390, 844, 3], [1280, 800, 4]]) {
   }
   assert.equal(await page.evaluate(() => window.__regionAsks), 1, `${at}: 다시 열어도 묻지 않음`);
   assert.doesNotMatch(await page.evaluate(() => JSON.stringify({ ...localStorage })), LEAK, `${at}: localStorage 에 좌표 0`);
+  if (!auto) {
+    // 꺼짐 = 예전 동작: 동 저장 키 0 · 동 파일 요청 0 · 약관 · 자동 찾기 키 0
+    assert.deepEqual(await page.evaluate(() => ["robom:region:dong:v1", "robom:loc:terms:v1"].map((key) => localStorage.getItem(key)).concat(sessionStorage.getItem("robom:loc:auto"))), [null, null, null], `${at}: 동 · 약관 · 자동 키 0`);
+    assert.deepEqual(geoAsked(sent).filter((path) => path.startsWith("/geo/dong")), [], `${at}: 동 파일 요청 0`);
+  }
   // 지금 위치 · 같은 구 = 여행 칩 없음
   assert.equal(await page.locator('.rg-note[data-kind="away"]').count(), 0, `${at}: 같은 구면 여행 칩 없음`);
 
@@ -139,6 +161,7 @@ for (const [width, height, nearWant] of [[390, 844, 3], [1280, 800, 4]]) {
   await settle();
   assert.equal(await rows.first().getAttribute("data-kind"), "all", `${at}: 대구 중구 → 맨 위 "중구 전체"`);
   if (dongs) assert.ok(await sheet.locator('.rg-row[data-kind="dong"]').count() >= 5, `${at}: 대구 중구 → 동 목록`);
+  else assert.equal(await sheet.locator('.rg-row[data-kind="dong"]').count(), 0, `${at}: 동 줄 0(시·군·구까지)`);
   await input.fill("구로");
   await settle();
   assert.match(await rows.first().innerText(), /구로구/, `${at}: 구로 → 구로구 먼저`);
@@ -155,25 +178,35 @@ for (const [width, height, nearWant] of [[390, 844, 3], [1280, 800, 4]]) {
   await settle();
   assert.equal(await sheet.locator(".rg-none").count(), 1, `${at}: 없으면 한 줄`);
   await page.keyboard.press("Escape");
+  if (!auto) assert.deepEqual(geoAsked(sent).filter((path) => path === "/geo/dongs-v1.json" || path.startsWith("/geo/dong/")), [], `${at}: 찾기에서도 동 목록 요청 0`);
   checkNoLeak(sent, at);
   await context.close();
   console.log(`${at}: 확인 카드 [맞아요] 한 번 · 근처 칩 ${dongs ? nearWant : "0(동 자료 전)"} · 자동완성 · 좌표 0`);
 }
 
-// ── ③ 처음 온 사람: 허락이 이미 있으면 조용히 한 번 → 띠 [맞아요] · 허락 전이면 0번 ──
-for (const permission of ["granted", "prompt"]) {
-  const { context, sent } = await newContext({ width: 390, height: 844 }, permission);
+// ── ③ 처음 온 사람(스위치 · 위치 약관 동의 기록 · 브라우저 허락) ──
+//   꺼짐 + 허락 + 약관 기록 = 0번 · 켜짐 + 허락 + 기록 없음 = 0번 → 띠 [내 위치 쓰기] · 위치 약관(누르면 그때 1번)
+//   켜짐 + 허락 + 기록 = 조용히 1번 → 띠 [맞아요] · 켜짐 + 허락 전 = 0번 · 꺼짐 + 허락 전 = 0번
+const FIRST = [
+  { permission: "granted", auto: false, terms: true, asks: 0 },
+  { permission: "granted", auto: true, terms: false, asks: 0 },
+  { permission: "granted", auto: true, terms: true, asks: 1 },
+  { permission: "prompt", auto: true, terms: true, asks: 0 },
+  { permission: "prompt", auto: false, terms: false, asks: 0 },
+];
+for (const { permission, auto, terms, asks: want } of FIRST) {
+  const { context, sent } = await newContext({ width: 390, height: 844 }, permission, { auto, terms });
   const page = await context.newPage();
-  const at = `${name} 처음(${permission})`;
+  const at = `${name} 처음(${permission} · 스위치 ${auto ? "켜짐" : "꺼짐"} · 약관 기록 ${terms ? "있음" : "없음"})`;
   await page.goto(`${baseUrl}/races/`, { waitUntil: "load" });
   await ready(page);
   await page.waitForTimeout(1200);
-  const asks = await page.evaluate(() => window.__regionAsks);
-  if (permission === "granted") {
-    assert.equal(asks, 1, `${at}: 조용히 한 번`);
+  assert.equal(await page.evaluate(() => window.__regionAsks), want, `${at}: 저절로 위치 요청 ${want}번`);
+  if (want === 1) {
     const note = page.locator('.rg-note[data-kind="first"]');
     await note.waitFor();
     assert.match(await note.innerText(), /서울 구로구/, `${at}: 띠 = 지금 동네`);
+    assert.equal(await note.locator('a.rg-note-terms[href="/terms/location/"]').count(), 1, `${at}: 띠에 위치 약관 링크`);
     await note.locator(".rg-note-yes").click();
     await page.waitForFunction(() => localStorage.getItem("robom:region:v1") === "서울 구로구");
     assert.equal(await note.count(), 0, `${at}: [맞아요] 뒤 띠 닫힘`);
@@ -182,15 +215,25 @@ for (const permission of ["granted", "prompt"]) {
     await ready(page);
     await page.waitForTimeout(800);
     assert.equal(await page.evaluate(() => window.__regionAsks), 0, `${at}: 같은 탭 다음 쪽에서 0번`);
+  } else if (auto && !terms && permission === "granted") {
+    // 약관 기록이 없으면 [내 위치 쓰기]만 · 위치 약관 링크. 누르면 그때 기록하고 한 번 묻는다.
+    const note = page.locator('.rg-note[data-kind="terms"]');
+    await note.waitFor();
+    assert.equal(await note.locator('a.rg-note-terms[href="/terms/location/"]').count(), 1, `${at}: 위치 약관 링크`);
+    assert.equal((await note.locator(".rg-note-yes").innerText()).trim(), "내 위치 쓰기");
+    await note.locator(".rg-note-yes").click();
+    await page.waitForFunction(() => window.__regionAsks === 1);
+    assert.equal(await page.evaluate((key) => JSON.parse(localStorage.getItem(key) || "null")?.v, TERMS_KEY), TERMS_VERSION, `${at}: 누르면 이 기기에 약관 판 기록`);
+    await page.locator('.rg-note[data-kind="first"]').waitFor();
   } else {
-    assert.equal(asks, 0, `${at}: 허락 전에는 0번`);
     assert.equal(await page.locator(".rg-note").count(), 0, `${at}: 띠 없음`);
-    assert.equal(await page.locator('.sh-wx[data-mode="none"]').count(), 1, `${at}: 알약 = "동네 설정"(코랄 테두리)`);
+    if (!auto) assert.equal(await page.evaluate(() => localStorage.getItem("robom:region:dong:v1") ?? sessionStorage.getItem("robom:loc:auto")), null, `${at}: 동 · 자동 키 0`);
+    if (permission === "prompt") assert.equal(await page.locator('.sh-wx[data-mode="none"]').count(), 1, `${at}: 알약 = "동네 설정"(코랄 테두리)`);
   }
   checkNoLeak(sent, at);
   await context.close();
 }
-console.log(`${name}: 처음 온 사람 — 허락 있음 = 조용히 1번 · 허락 전 = 0번`);
+console.log(`${name}: 처음 온 사람 — 스위치 꺼짐 0번 · 약관 기록 없음 0번([내 위치 쓰기]) · 켜짐 + 기록 + 허락 = 조용히 1번`);
 
 await browser.close();
 await server?.close?.();
