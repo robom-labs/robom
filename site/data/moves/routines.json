@@ -46,7 +46,7 @@
    },
    "A": {
     "parts": [
-     "calf"
+     "foot"
     ],
     "moves": [
      "ankle-circle",
@@ -57,7 +57,7 @@
    },
    "H": {
     "parts": [
-     "glute"
+     "hip"
     ],
     "moves": [
      "hip-circle",
@@ -152,7 +152,7 @@
    },
    "C": {
     "parts": [
-     "calf"
+     "foot"
     ],
     "moves": [
      "calf-stretch",
@@ -164,7 +164,7 @@
    },
    "K": {
     "parts": [
-     "calf"
+     "foot"
     ],
     "moves": [
      "standing-shin-stretch",
@@ -177,7 +177,7 @@
    "Q": {
     "parts": [
      "leg",
-     "glute"
+     "hip"
     ],
     "moves": [
      "quad-stretch",
@@ -211,7 +211,7 @@
    },
    "G": {
     "parts": [
-     "glute"
+     "hip"
     ],
     "moves": [
      "standing-figure-four",
@@ -367,10 +367,18 @@
      "slot": "T"
     },
     {
-     "slot": "D"
+     "slot": "D",
+     "sets": [
+      2,
+      2
+     ]
     },
     {
-     "slot": "D"
+     "slot": "D",
+     "sets": [
+      2,
+      2
+     ]
     },
     {
      "slot": "S",
@@ -411,10 +419,18 @@
      "slot": "T"
     },
     {
-     "slot": "D"
+     "slot": "D",
+     "sets": [
+      2,
+      2
+     ]
     },
     {
-     "slot": "D"
+     "slot": "D",
+     "sets": [
+      2,
+      2
+     ]
     },
     {
      "slot": "S",
@@ -433,22 +449,59 @@
    "slots": [
     {
      "slot": "P",
-     "fill": 1
+     "fill": 1,
+     "only": [
+      "step-jack",
+      "brisk-walk"
+     ]
     },
     {
-     "slot": "A"
+     "slot": "A",
+     "only": [
+      "ankle-circle",
+      "calf-pump",
+      "heel-toe-walk",
+      "calf-raise"
+     ]
     },
     {
-     "slot": "H"
+     "slot": "H",
+     "only": [
+      "hip-circle",
+      "leg-swing-side",
+      "knee-hug",
+      "leg-cradle",
+      "side-shuffle",
+      "lunge-reach"
+     ]
     },
     {
-     "slot": "B"
+     "slot": "B",
+     "only": [
+      "leg-swing-front",
+      "toy-soldier",
+      "good-morning",
+      "butt-kicks"
+     ]
     },
     {
-     "slot": "F"
+     "slot": "F",
+     "only": [
+      "walking-lunge",
+      "quad-pull",
+      "squat",
+      "reverse-lunge",
+      "side-lunge"
+     ]
     },
     {
-     "slot": "T"
+     "slot": "T",
+     "only": [
+      "torso-twist",
+      "lunge-twist",
+      "arm-circle",
+      "arm-swing"
+     ]
     }
    ],
    "spot": true
@@ -826,11 +879,13 @@
       "floor-band": [
        "squat"
       ]
-     }
+     },
+     "sets": 2,
+     "restSec": 30
     },
     {
      "slot": "glute",
-     "part": "glute",
+     "part": "hip",
      "alt": true,
      "prefer": {
       "stand-none": [
@@ -845,7 +900,9 @@
       "floor-band": [
        "band-bridge"
       ]
-     }
+     },
+     "sets": 2,
+     "restSec": 30
     },
     {
      "slot": "core",
@@ -864,11 +921,13 @@
       "floor-band": [
        "plank"
       ]
-     }
+     },
+     "sets": 2,
+     "restSec": 30
     },
     {
      "slot": "calf",
-     "part": "calf",
+     "part": "foot",
      "alt": true,
      "prefer": {
       "stand-none": [
@@ -883,7 +942,9 @@
       "floor-band": [
        "calf-raise"
       ]
-     }
+     },
+     "sets": 2,
+     "restSec": 30
     }
    ]
   },
@@ -911,7 +972,9 @@
       "floor-band": [
        "plank"
       ]
-     }
+     },
+     "sets": 2,
+     "restSec": 20
     },
     {
      "slot": "core-2",
@@ -931,7 +994,9 @@
       "floor-band": [
        "side-plank"
       ]
-     }
+     },
+     "sets": 2,
+     "restSec": 20
     },
     {
      "slot": "core-3",
@@ -949,7 +1014,9 @@
       "floor-band": [
        "band-dead-bug"
       ]
-     }
+     },
+     "sets": 2,
+     "restSec": 20
     },
     {
      "slot": "core-4",
@@ -967,7 +1034,9 @@
       "floor-band": [
        "bird-dog"
       ]
-     }
+     },
+     "sets": 2,
+     "restSec": 20
     }
    ]
   },
@@ -976,11 +1045,11 @@
    "kind": "strength",
    "name": "엉덩이",
    "minutes": 12,
-   "focus": "glute",
+   "focus": "hip",
    "slots": [
     {
      "slot": "glute-1",
-     "part": "glute",
+     "part": "hip",
      "alt": true,
      "prefer": {
       "stand-none": [
@@ -995,11 +1064,13 @@
       "floor-band": [
        "band-bridge"
       ]
-     }
+     },
+     "sets": 2,
+     "restSec": 30
     },
     {
      "slot": "glute-2",
-     "part": "glute",
+     "part": "hip",
      "alt": true,
      "flip": true,
      "prefer": {
@@ -1015,11 +1086,13 @@
       "floor-band": [
        "single-leg-bridge"
       ]
-     }
+     },
+     "sets": 2,
+     "restSec": 30
     },
     {
      "slot": "glute-3",
-     "part": "glute",
+     "part": "hip",
      "prefer": {
       "stand-none": [
        "standing-abduction"
@@ -1033,11 +1106,13 @@
       "floor-band": [
        "clamshell"
       ]
-     }
+     },
+     "sets": 2,
+     "restSec": 20
     },
     {
      "slot": "glute-4",
-     "part": "glute",
+     "part": "hip",
      "prefer": {
       "stand-none": [
        "hip-hike"
@@ -1054,7 +1129,9 @@
        "side-leg-raise",
        "band-walk"
       ]
-     }
+     },
+     "sets": 2,
+     "restSec": 20
     }
    ]
   },
@@ -1063,11 +1140,11 @@
    "kind": "strength",
    "name": "종아리",
    "minutes": 8,
-   "focus": "calf",
+   "focus": "foot",
    "slots": [
     {
      "slot": "calf-1",
-     "part": "calf",
+     "part": "foot",
      "alt": true,
      "prefer": {
       "stand-none": [
@@ -1082,11 +1159,13 @@
       "floor-band": [
        "calf-raise"
       ]
-     }
+     },
+     "sets": 2,
+     "restSec": 20
     },
     {
      "slot": "calf-2",
-     "part": "calf",
+     "part": "foot",
      "alt": true,
      "flip": true,
      "prefer": {
@@ -1110,11 +1189,12 @@
        "short-foot",
        "toe-yoga"
       ]
-     }
+     },
+     "sets": 1
     },
     {
      "slot": "calf-3",
-     "part": "calf",
+     "part": "foot",
      "prefer": {
       "stand-none": [
        "bent-knee-calf-raise"
@@ -1128,11 +1208,13 @@
       "floor-band": [
        "bent-knee-calf-raise"
       ]
-     }
+     },
+     "sets": 2,
+     "restSec": 20
     },
     {
      "slot": "calf-4",
-     "part": "calf",
+     "part": "foot",
      "prefer": {
       "stand-none": [
        "single-calf-raise"
@@ -1146,7 +1228,9 @@
       "floor-band": [
        "single-calf-raise"
       ]
-     }
+     },
+     "sets": 2,
+     "restSec": 20
     }
    ]
   },
@@ -1159,7 +1243,7 @@
    "slots": [
     {
      "slot": "balance",
-     "part": "calf",
+     "part": "foot",
      "patterns": [
       "balance"
      ],
@@ -1176,11 +1260,13 @@
       "floor-band": [
        "single-leg-balance"
       ]
-     }
+     },
+     "sets": 2,
+     "restSec": 15
     },
     {
      "slot": "toe",
-     "part": "calf",
+     "part": "foot",
      "patterns": [
       "toe-raise"
      ],
@@ -1197,11 +1283,13 @@
       "floor-band": [
        "toe-raise"
       ]
-     }
+     },
+     "sets": 2,
+     "restSec": 20
     },
     {
      "slot": "heel",
-     "part": "calf",
+     "part": "foot",
      "patterns": [
       "heel-raise"
      ],
@@ -1218,11 +1306,13 @@
       "floor-band": [
        "single-calf-raise"
       ]
-     }
+     },
+     "sets": 2,
+     "restSec": 20
     },
     {
      "slot": "foot",
-     "part": "calf",
+     "part": "foot",
      "patterns": [
       "foot"
      ],
@@ -1243,7 +1333,8 @@
        "short-foot",
        "toe-yoga"
       ]
-     }
+     },
+     "sets": 1
     }
    ]
   },
@@ -1273,11 +1364,13 @@
       "floor-band": [
        "squat"
       ]
-     }
+     },
+     "sets": 2,
+     "restSec": 30
     },
     {
      "slot": "glute-side",
-     "part": "glute",
+     "part": "hip",
      "patterns": [
       "abduct"
      ],
@@ -1294,11 +1387,13 @@
       "floor-band": [
        "clamshell"
       ]
-     }
+     },
+     "sets": 2,
+     "restSec": 20
     },
     {
      "slot": "glute-back",
-     "part": "glute",
+     "part": "hip",
      "patterns": [
       "extend",
       "hinge"
@@ -1316,11 +1411,13 @@
       "floor-band": [
        "single-leg-bridge"
       ]
-     }
+     },
+     "sets": 2,
+     "restSec": 30
     },
     {
      "slot": "balance",
-     "part": "calf",
+     "part": "foot",
      "patterns": [
       "balance"
      ],
@@ -1337,7 +1434,9 @@
       "floor-band": [
        "single-leg-balance"
       ]
-     }
+     },
+     "sets": 2,
+     "restSec": 15
     },
     {
      "slot": "leg-lunge",
@@ -1358,7 +1457,9 @@
       "floor-band": [
        "reverse-lunge"
       ]
-     }
+     },
+     "sets": 2,
+     "restSec": 30
     }
    ]
   },
@@ -1390,18 +1491,20 @@
        "squat",
        "lunge"
       ]
-     }
+     },
+     "sets": 3,
+     "restSec": 45
     },
     {
      "slot": "glute-side",
-     "part": "glute",
+     "part": "hip",
      "patterns": [
       "abduct"
      ]
     },
     {
      "slot": "glute-back",
-     "part": "glute",
+     "part": "hip",
      "patterns": [
       "extend",
       "hinge",
@@ -1414,7 +1517,9 @@
       "floor-band": [
        "single-leg-bridge"
       ]
-     }
+     },
+     "sets": 2,
+     "restSec": 30
     },
     {
      "slot": "core-front",
@@ -1431,7 +1536,9 @@
        "plank",
        "bird-dog"
       ]
-     }
+     },
+     "sets": 2,
+     "restSec": 30
     },
     {
      "slot": "core-side",
@@ -1447,11 +1554,13 @@
       "floor-band": [
        "side-plank"
       ]
-     }
+     },
+     "sets": 2,
+     "restSec": 20
     },
     {
      "slot": "calf",
-     "part": "calf",
+     "part": "foot",
      "patterns": [
       "heel-raise"
      ],
@@ -1468,7 +1577,9 @@
       "floor-band": [
        "calf-raise"
       ]
-     }
+     },
+     "sets": 2,
+     "restSec": 30
     },
     {
      "slot": "upper",
@@ -1487,7 +1598,7 @@
    "slots": [
     {
      "slot": "glute",
-     "part": "glute",
+     "part": "hip",
      "alt": true,
      "prefer": {
       "stand-band": [
@@ -1497,11 +1608,13 @@
        "band-walk",
        "clamshell"
       ]
-     }
+     },
+     "sets": 2,
+     "restSec": 30
     },
     {
      "slot": "glute-2",
-     "part": "glute",
+     "part": "hip",
      "alt": true,
      "flip": true,
      "prefer": {
@@ -1511,7 +1624,9 @@
       "floor-band": [
        "monster-walk"
       ]
-     }
+     },
+     "sets": 2,
+     "restSec": 20
     },
     {
      "slot": "leg",
@@ -1528,7 +1643,7 @@
     },
     {
      "slot": "glute-3",
-     "part": "glute",
+     "part": "hip",
      "patterns": [
       "extend"
      ],
@@ -1572,6 +1687,159 @@
    ]
   },
   {
+   "id": "strength-full-15",
+   "kind": "strength",
+   "name": "온몸 15분",
+   "minutes": 15,
+   "focus": "full",
+   "slots": [
+    {
+     "slot": "leg",
+     "part": "leg",
+     "alt": true
+    },
+    {
+     "slot": "glute",
+     "part": "hip",
+     "alt": true
+    },
+    {
+     "slot": "core",
+     "part": "core",
+     "alt": true
+    },
+    {
+     "slot": "calf",
+     "part": "foot",
+     "alt": true
+    },
+    {
+     "slot": "upper",
+     "part": "upper",
+     "alt": true
+    }
+   ]
+  },
+  {
+   "id": "strength-full-30",
+   "kind": "strength",
+   "name": "온몸 30분",
+   "minutes": 30,
+   "focus": "full",
+   "slots": [
+    {
+     "slot": "leg",
+     "part": "leg",
+     "alt": true
+    },
+    {
+     "slot": "leg-2",
+     "part": "leg",
+     "alt": true,
+     "flip": true
+    },
+    {
+     "slot": "glute",
+     "part": "hip",
+     "alt": true
+    },
+    {
+     "slot": "glute-2",
+     "part": "hip",
+     "alt": true,
+     "flip": true
+    },
+    {
+     "slot": "core",
+     "part": "core",
+     "alt": true
+    },
+    {
+     "slot": "core-2",
+     "part": "core",
+     "alt": true,
+     "flip": true
+    },
+    {
+     "slot": "calf",
+     "part": "foot",
+     "patterns": [
+      "heel-raise"
+     ]
+    },
+    {
+     "slot": "foot",
+     "part": "foot",
+     "patterns": [
+      "foot",
+      "toe-raise",
+      "balance"
+     ]
+    },
+    {
+     "slot": "upper",
+     "part": "upper",
+     "alt": true
+    }
+   ]
+  },
+  {
+   "id": "strength-leg-10",
+   "kind": "strength",
+   "name": "다리",
+   "minutes": 10,
+   "focus": "leg",
+   "slots": [
+    {
+     "slot": "leg-1",
+     "part": "leg",
+     "alt": true
+    },
+    {
+     "slot": "leg-2",
+     "part": "leg",
+     "alt": true,
+     "flip": true
+    },
+    {
+     "slot": "leg-3",
+     "part": "leg"
+    },
+    {
+     "slot": "leg-4",
+     "part": "leg"
+    }
+   ]
+  },
+  {
+   "id": "strength-upper-10",
+   "kind": "strength",
+   "name": "상체",
+   "minutes": 10,
+   "focus": "upper",
+   "slots": [
+    {
+     "slot": "upper-1",
+     "part": "upper",
+     "alt": true
+    },
+    {
+     "slot": "upper-2",
+     "part": "upper",
+     "alt": true,
+     "flip": true
+    },
+    {
+     "slot": "upper-3",
+     "part": "upper"
+    },
+    {
+     "slot": "upper-4",
+     "part": "upper"
+    }
+   ]
+  },
+  {
    "id": "release-foam-8",
    "kind": "release",
    "name": "폼롤러",
@@ -1580,7 +1848,7 @@
    "from": "cooldown-foam-8",
    "items": [
     {
-     "slot": "calf",
+     "slot": "foot",
      "move": "roll-calf",
      "sec": 45,
      "sets": 1
@@ -1598,7 +1866,7 @@
      "sets": 1
     },
     {
-     "slot": "glute",
+     "slot": "hip",
      "move": "roll-glute",
      "sec": 45,
      "sets": 1
@@ -1625,13 +1893,13 @@
      "sets": 2
     },
     {
-     "slot": "glute",
+     "slot": "hip",
      "move": "figure-four",
      "sec": 30,
      "sets": 2
     },
     {
-     "slot": "glute",
+     "slot": "hip",
      "move": "hip-flexor-stretch",
      "sec": 30,
      "sets": 2
@@ -1670,7 +1938,7 @@
    "floor": true,
    "items": [
     {
-     "slot": "glute",
+     "slot": "hip",
      "move": "pigeon",
      "sec": 30,
      "sets": 2
@@ -1682,13 +1950,13 @@
      "sets": 2
     },
     {
-     "slot": "glute",
+     "slot": "hip",
      "move": "hip-flexor-stretch",
      "sec": 30,
      "sets": 2
     },
     {
-     "slot": "glute",
+     "slot": "hip",
      "move": "figure-four",
      "sec": 30,
      "sets": 2
@@ -1731,7 +1999,7 @@
       },
       {
        "slot": "glute",
-       "part": "glute",
+       "part": "hip",
        "patterns": [
         "extend"
        ],
@@ -1774,6 +2042,13 @@
        },
        "from": "plank",
        "sec": 20
+      },
+      {
+       "slot": "calf",
+       "part": "foot",
+       "patterns": [
+        "heel-raise"
+       ]
       }
      ],
      "B": [
@@ -1826,7 +2101,7 @@
       },
       {
        "slot": "calf",
-       "part": "calf",
+       "part": "foot",
        "patterns": [
         "heel-raise"
        ],
@@ -1846,6 +2121,13 @@
        },
        "from": "calf-raise",
        "reps": 12
+      },
+      {
+       "slot": "glute",
+       "part": "hip",
+       "patterns": [
+        "abduct"
+       ]
       }
      ]
     },
@@ -1876,7 +2158,7 @@
       },
       {
        "slot": "glute",
-       "part": "glute",
+       "part": "hip",
        "patterns": [
         "extend"
        ],
@@ -1919,6 +2201,13 @@
        },
        "from": "plank",
        "sec": 30
+      },
+      {
+       "slot": "calf",
+       "part": "foot",
+       "patterns": [
+        "heel-raise"
+       ]
       }
      ],
      "B": [
@@ -1971,7 +2260,7 @@
       },
       {
        "slot": "calf",
-       "part": "calf",
+       "part": "foot",
        "patterns": [
         "heel-raise"
        ],
@@ -1991,6 +2280,13 @@
        },
        "from": "calf-raise",
        "reps": 15
+      },
+      {
+       "slot": "glute",
+       "part": "hip",
+       "patterns": [
+        "abduct"
+       ]
       }
      ]
     }
@@ -2089,7 +2385,7 @@
      "A": [
       {
        "slot": "glute",
-       "part": "glute",
+       "part": "hip",
        "patterns": [
         "abduct"
        ],
@@ -2112,7 +2408,7 @@
       },
       {
        "slot": "glute-2",
-       "part": "glute",
+       "part": "hip",
        "patterns": [
         "extend"
        ],
@@ -2135,7 +2431,7 @@
       },
       {
        "slot": "calf",
-       "part": "calf",
+       "part": "foot",
        "patterns": [
         "balance"
        ],
@@ -2155,12 +2451,19 @@
        },
        "from": "single-leg-balance",
        "sec": 30
+      },
+      {
+       "slot": "leg",
+       "part": "leg",
+       "patterns": [
+        "squat"
+       ]
       }
      ],
      "B": [
       {
        "slot": "glute",
-       "part": "glute",
+       "part": "hip",
        "patterns": [
         "abduct"
        ],
@@ -2200,7 +2503,7 @@
       },
       {
        "slot": "glute-2",
-       "part": "glute",
+       "part": "hip",
        "patterns": [
         "abduct"
        ],
@@ -2220,6 +2523,13 @@
        },
        "from": "side-leg-raise",
        "reps": 12
+      },
+      {
+       "slot": "calf",
+       "part": "foot",
+       "patterns": [
+        "balance"
+       ]
       }
      ]
     },
@@ -2227,7 +2537,7 @@
      "A": [
       {
        "slot": "glute",
-       "part": "glute",
+       "part": "hip",
        "patterns": [
         "abduct"
        ],
@@ -2250,7 +2560,7 @@
       },
       {
        "slot": "glute-2",
-       "part": "glute",
+       "part": "hip",
        "patterns": [
         "extend",
         "hinge"
@@ -2274,7 +2584,7 @@
       },
       {
        "slot": "calf",
-       "part": "calf",
+       "part": "foot",
        "patterns": [
         "balance"
        ],
@@ -2294,12 +2604,19 @@
        },
        "from": "single-leg-balance",
        "sec": 40
+      },
+      {
+       "slot": "leg",
+       "part": "leg",
+       "patterns": [
+        "squat"
+       ]
       }
      ],
      "B": [
       {
        "slot": "glute",
-       "part": "glute",
+       "part": "hip",
        "patterns": [
         "abduct"
        ],
@@ -2359,6 +2676,13 @@
        },
        "from": "squat",
        "reps": 12
+      },
+      {
+       "slot": "calf",
+       "part": "foot",
+       "patterns": [
+        "balance"
+       ]
       }
      ]
     }
@@ -2375,7 +2699,7 @@
      "A": [
       {
        "slot": "calf",
-       "part": "calf",
+       "part": "foot",
        "patterns": [
         "heel-raise"
        ],
@@ -2398,7 +2722,7 @@
       },
       {
        "slot": "calf-2",
-       "part": "calf",
+       "part": "foot",
        "patterns": [
         "toe-raise"
        ],
@@ -2421,7 +2745,7 @@
       },
       {
        "slot": "calf-3",
-       "part": "calf",
+       "part": "foot",
        "patterns": [
         "balance"
        ],
@@ -2441,12 +2765,19 @@
        },
        "from": "single-leg-balance",
        "sec": 30
+      },
+      {
+       "slot": "calf-4",
+       "part": "foot",
+       "patterns": [
+        "foot"
+       ]
       }
      ],
      "B": [
       {
        "slot": "calf",
-       "part": "calf",
+       "part": "foot",
        "patterns": [
         "heel-raise"
        ],
@@ -2469,7 +2800,7 @@
       },
       {
        "slot": "calf-2",
-       "part": "calf",
+       "part": "foot",
        "patterns": [
         "heel-raise"
        ],
@@ -2492,7 +2823,7 @@
       },
       {
        "slot": "calf-3",
-       "part": "calf",
+       "part": "foot",
        "patterns": [
         "toe-raise"
        ],
@@ -2512,6 +2843,13 @@
        },
        "from": "toe-raise",
        "reps": 20
+      },
+      {
+       "slot": "calf-4",
+       "part": "foot",
+       "patterns": [
+        "foot"
+       ]
       }
      ]
     },
@@ -2519,7 +2857,7 @@
      "A": [
       {
        "slot": "calf",
-       "part": "calf",
+       "part": "foot",
        "patterns": [
         "heel-raise"
        ],
@@ -2542,7 +2880,7 @@
       },
       {
        "slot": "calf-2",
-       "part": "calf",
+       "part": "foot",
        "patterns": [
         "toe-raise"
        ],
@@ -2565,7 +2903,7 @@
       },
       {
        "slot": "calf-3",
-       "part": "calf",
+       "part": "foot",
        "patterns": [
         "balance"
        ],
@@ -2585,12 +2923,19 @@
        },
        "from": "single-leg-balance",
        "sec": 45
+      },
+      {
+       "slot": "calf-4",
+       "part": "foot",
+       "patterns": [
+        "foot"
+       ]
       }
      ],
      "B": [
       {
        "slot": "calf",
-       "part": "calf",
+       "part": "foot",
        "patterns": [
         "heel-raise"
        ],
@@ -2613,7 +2958,7 @@
       },
       {
        "slot": "calf-2",
-       "part": "calf",
+       "part": "foot",
        "patterns": [
         "heel-raise"
        ],
@@ -2636,7 +2981,7 @@
       },
       {
        "slot": "calf-3",
-       "part": "calf",
+       "part": "foot",
        "patterns": [
         "toe-raise"
        ],
@@ -2656,6 +3001,13 @@
        },
        "from": "toe-raise",
        "reps": 25
+      },
+      {
+       "slot": "calf-4",
+       "part": "foot",
+       "patterns": [
+        "foot"
+       ]
       }
      ]
     }
@@ -2672,7 +3024,7 @@
      "A": [
       {
        "slot": "glute",
-       "part": "glute",
+       "part": "hip",
        "patterns": [
         "extend"
        ],
@@ -2695,7 +3047,7 @@
       },
       {
        "slot": "glute-2",
-       "part": "glute",
+       "part": "hip",
        "patterns": [
         "abduct"
        ],
@@ -2739,12 +3091,17 @@
        },
        "from": "dead-bug",
        "reps": 8
+      },
+      {
+       "slot": "glute-3",
+       "part": "hip",
+       "alt": true
       }
      ],
      "B": [
       {
        "slot": "glute",
-       "part": "glute",
+       "part": "hip",
        "patterns": [
         "abduct"
        ],
@@ -2761,7 +3118,7 @@
       },
       {
        "slot": "glute-2",
-       "part": "glute",
+       "part": "hip",
        "patterns": [
         "abduct"
        ],
@@ -2804,6 +3161,11 @@
        },
        "from": "plank",
        "sec": 30
+      },
+      {
+       "slot": "glute-3",
+       "part": "hip",
+       "alt": true
       }
      ]
     },
@@ -2811,7 +3173,7 @@
      "A": [
       {
        "slot": "glute",
-       "part": "glute",
+       "part": "hip",
        "patterns": [
         "extend"
        ],
@@ -2834,7 +3196,7 @@
       },
       {
        "slot": "glute-2",
-       "part": "glute",
+       "part": "hip",
        "patterns": [
         "abduct"
        ],
@@ -2877,12 +3239,17 @@
        },
        "from": "side-plank",
        "sec": 20
+      },
+      {
+       "slot": "glute-3",
+       "part": "hip",
+       "alt": true
       }
      ],
      "B": [
       {
        "slot": "glute",
-       "part": "glute",
+       "part": "hip",
        "patterns": [
         "abduct"
        ],
@@ -2943,6 +3310,11 @@
        },
        "from": "bird-dog",
        "reps": 8
+      },
+      {
+       "slot": "glute-2",
+       "part": "hip",
+       "alt": true
       }
      ]
     },
@@ -2950,7 +3322,7 @@
      "A": [
       {
        "slot": "glute",
-       "part": "glute",
+       "part": "hip",
        "patterns": [
         "extend",
         "hinge"
@@ -2974,7 +3346,7 @@
       },
       {
        "slot": "glute-2",
-       "part": "glute",
+       "part": "hip",
        "patterns": [
         "abduct"
        ],
@@ -2997,7 +3369,7 @@
       },
       {
        "slot": "glute-3",
-       "part": "glute",
+       "part": "hip",
        "patterns": [
         "abduct"
        ],
@@ -3020,7 +3392,7 @@
       },
       {
        "slot": "glute-4",
-       "part": "glute",
+       "part": "hip",
        "patterns": [
         "abduct"
        ],
@@ -3034,12 +3406,17 @@
        },
        "from": "side-plank-abduction",
        "reps": 10
+      },
+      {
+       "slot": "glute-5",
+       "part": "hip",
+       "alt": true
       }
      ],
      "B": [
       {
        "slot": "glute",
-       "part": "glute",
+       "part": "hip",
        "patterns": [
         "abduct"
        ],
@@ -3122,12 +3499,48 @@
        },
        "from": "plank",
        "sec": 40
+      },
+      {
+       "slot": "glute-2",
+       "part": "hip",
+       "alt": true
       }
      ]
     }
    ]
   }
  ],
+ "pick": {
+  "warmup": {
+   "ladder": [
+    "warmup-walk-3",
+    "warmup-easy-5",
+    "warmup-dynamic-8",
+    "warmup-interval-12"
+   ],
+   "walk": [
+    "warmup-walk-3",
+    "warmup-easy-5",
+    "warmup-dynamic-8"
+   ],
+   "strength": "warmup-spot-5",
+   "race": "warmup-race-15",
+   "cold": "warmup-cold-10",
+   "coldBelowC": 5
+  },
+  "cooldown": {
+   "ladder": [
+    "cooldown-walk-3",
+    "cooldown-stretch-5",
+    "cooldown-full-10",
+    "cooldown-long-15"
+   ],
+   "long": "cooldown-long-15"
+  },
+  "strength": {
+   "fallback": "full"
+  }
+ },
  "aliases": {
   "cooldown-foam-8": "release-foam-8"
  },
