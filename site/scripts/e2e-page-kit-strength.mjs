@@ -23,8 +23,8 @@ const SETUP_KEY = "robom:strength:setup:v1";
 /** 오늘 조합 안(lib/kit inSetup 과 같은 뜻 · 바닥 OK ⊃ 서서 · 밴드 ⊃ 맨몸). */
 const inSetup = (move, setup) => (setup.floor || move.stance === "stand") && (move.gear === "none" || (setup.band && move.gear === "band"));
 /** 자리 · 도구 값이 요청에 실렸나: 주소의 물음 · 조각 · 본문만 본다(그림 파일 이름은 그대로). */
-const SETUP_WORDS = /floor|band|stand|setup|recent|robom:strength|서서|바닥|맨몸|밴드|%EC%84%9C%EC%84%9C|%EB%B0%94%EB%8B%A5/i;
-const RECENT_KEY = "robom:strength:recent:v1";
+const SETUP_WORDS = /floor|band|stand|setup|recent|robom:strength|robom:kit|서서|바닥|맨몸|밴드|%EC%84%9C%EC%84%9C|%EB%B0%94%EB%8B%A5/i;
+const RECENT_KEY = "robom:kit:recent:v1";
 /** 따라 하기로 고른 동작 id(요청에 실리면 안 됨). */
 const picked = new Set();
 
@@ -171,10 +171,10 @@ try {
     assert.deepEqual(await runner.locator(".kit-pv-block").evaluateAll((els) => els.map((el) => el.dataset.kitBlock)), ["warmup", "strength", "cooldown"], `${where}: 미리보기 블록`);
     assert.equal(await runner.locator(".kit-pv .kit-chip").count(), 2, `${where}: 미리보기 칩 2`);
     const recent = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), RECENT_KEY);
-    assert.ok(recent?.list?.length >= 1, `${where}: 최근 3일 칸`);
-    for (const entry of recent.list) {
-      assert.deepEqual(Object.keys(entry).sort(), ["d", "p", "t"], `${where}: 틀 id · 칸 · 동작 id 만`);
-      for (const pick of entry.p) picked.add(pick.move);
+    assert.ok(recent?.strength?.length >= 1, `${where}: 최근 목록(근력)`);
+    for (const entry of recent.strength) {
+      assert.deepEqual(Object.keys(entry).sort(), ["date", "picks", "salt"], `${where}: 날 · 블록 · 칸 · 동작 id 만`);
+      for (const pick of entry.picks) picked.add(pick.move);
     }
     await runner.press("Escape");
     await runner.waitFor({ state: "detached" });

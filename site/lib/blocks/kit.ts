@@ -45,25 +45,9 @@ export type KitData = {
 
 // ── 옛 블록 id 풀기 ──
 
-/**
- * 옛 블록 자리 id(⑱-17 line.ts 가 블록에 담던 이름 · 오늘 N분의 근력 10분) → routines.json 판 2 틀 id.
- * routines.json aliases 에는 폼롤러 8분 하나만 있어서, 블록 자리 이름은 여기서 이어 줘요.
- */
-export const OLD_SLOT_IDS: Readonly<Record<string, string>> = {
-  "warmup-5": "warmup-easy-5",
-  "warmup-8": "warmup-dynamic-8",
-  "warmup-12": "warmup-interval-12",
-  "warmup-walk-3": "warmup-walk-3",
-  "cooldown-5": "cooldown-stretch-5",
-  "cooldown-10": "cooldown-full-10",
-  "cooldown-long-15": "cooldown-long-15",
-  "cooldown-walk-3": "cooldown-walk-3",
-  "strength-10": "strength-beginner-10",
-};
-
-/** 블록에 담긴 id → 지금 틀 id: aliases → 옛 블록 자리 → 프로그램(근력 = 첫 단계 A 날 · 마무리 = program-id) → 그대로. */
+/** 블록에 담긴 id → 지금 틀 id: routines.json aliases(옛 블록 자리 · 옛 루틴 id) → 프로그램(근력 = 첫 단계 A 날 · 마무리 = program-id) → 그대로. */
 export function templateIdOf(id: string, data: Pick<KitData, "aliases" | "programs">): string {
-  const alias = data.aliases[id] ?? OLD_SLOT_IDS[id];
+  const alias = data.aliases[id];
   if (alias) return alias;
   const program = data.programs[id];
   if (program === "strength") return `${id}:0A`;
