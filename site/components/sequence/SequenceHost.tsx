@@ -1,7 +1,7 @@
 "use client";
 // 훈련 · 오늘 쪽 맨 위에 한 줄로 다는 부품(⑱-16): "이어 하기" 카드 + 진행 화면(?run=<줄 id> 로 열림).
 // 앱 웹뷰 안이면 진행 화면 대신 그날 블록 줄을 앱에 robom:day 로 넘겨요(앱 타이머가 진행).
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { toast } from "@/components/ui";
 import { sendDayToApp, toDayMessage } from "@/lib/blocks/bridge";
 import { dayLines, daysBetween, readDays } from "@/lib/blocks/store";
@@ -73,21 +73,33 @@ export function SequenceHost() {
   const [running, setRunning] = useState<SeqState | null>(null);
   const [ready, setReady] = useState<KitReady | null>(null);
   const [kit, setKit] = useState<KitRunCtx | null>(null);
-  // 회원이면 sync_pull 의 fit_level(읽기만 · 메모리), 손님 · 값 없음 = 입문(3).
-  const member = useMemberLevel();
+  // 회원이면 서버 fit_level(읽기만 · 메모리), 손님 · 값 없음 = 입문(3).
+  // 아직 안 정해졌으면(pending · 최대 400ms) 시작을 그만큼만 미뤘다가 정해진 수준(늦으면 3)으로 시작해요.
+  const { level: member, pending } = useMemberLevel();
+  const waiting = useRef<((level: KitLevel) => void)[]>([]);
+  const withLevel = useCallback((run: (level: KitLevel) => void) => {
+    if (pending) waiting.current.push(run);
+    else run(member);
+  }, [pending, member]);
+  // 정해지면 미뤄 둔 시작을 한 틈 뒤에 해요(effect 안에서 바로 setState 하지 않게).
+  useEffect(() => {
+    if (pending || !waiting.current.length) return;
+    const runs = waiting.current.splice(0);
+    window.setTimeout(() => { for (const run of runs) run(member); }, 0);
+  }, [pending, member]);
   /** 새 진행 상태 + 미리보기 + 바꾸기 값(시작 전 칩을 누르면 다시 만듦). */
-  const begin = useCallback((line: BlockLine) => {
-    const made = prepare(line, todayInKorea(), member);
+  const begin = useCallback((line: BlockLine) => withLevel((level) => {
+    const made = prepare(line, todayInKorea(), level);
     setReady(made.ready);
     setKit(made.kit);
     setRunning(made.seq);
-  }, [member]);
+  }), [withLevel]);
   /** 이어 하기 · 저장된 진행: 목록은 그대로 · 바꾸기 값만. */
-  const keep = useCallback((state: SeqState) => {
+  const keep = useCallback((state: SeqState) => withLevel((level) => {
     setReady(null);
-    setKit(kitFor(state.lineId, todayInKorea(), member));
+    setKit(kitFor(state.lineId, todayInKorea(), level));
     setRunning(state);
-  }, [member]);
+  }), [withLevel]);
   /** 시작 전 칩: 오늘만 바꾸고 그 기기 목록을 다시 만들어요(근력 블록만 바뀜). */
   const toggle = useCallback((which: "floor" | "band") => {
     if (!ready) return;

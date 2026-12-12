@@ -1,6 +1,7 @@
 // 회원 수준(lib/fit/member-level.ts) 시험: 서버 sync_pull 의 settings.fit_level 을 읽기만 해서 근력 목록 수준으로 써요.
 // ① 회원 6 → 수준 6 규칙 목록(수준 3과 다른 예 하나) ② 손님 → 3 ③ 값 없음 · 틀린 값 → 3
 // ④ 서버로 보내는 값 0: 가짜 db 로 부른 이름이 sync_pull 하나뿐 · 인자 없음 ⑤ 줄 수준 → 회원 수준 → 3 차례.
+// ⑥ 깜빡임 막기 시간 규칙(levelStep): 400ms 안 → 그 값 · 늦음 · 실패 → 3 · 정해지면 뒤에 온 값 무시 · 손님은 기다림 없음.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { register } from "node:module";
@@ -63,6 +64,7 @@ test("값 없음 · 틀린 값 → 3 · 맞는 값 0~8 정수만", () => {
   for (const level of [0, 1, 2, 3, 4, 5, 6, 7, 8]) assert.equal(L.memberLevel(true, { fit_level: level }), level);
 });
 
+// 서버에 내 fit_level 만 주는 함수(my_fit_level 예정)가 생기면 이 시험의 sync_pull 은 그 이름으로 바뀌어요(readLevelSettings 한 곳).
 test("서버로 보내는 값 0: 가짜 db 에 부른 것 = sync_pull 하나 · 인자 {} · 쓰기 0", async () => {
   const db = fakeDb(pulled({ fit_level: 6, voice_on: true }));
   assert.deepEqual(await L.pullFitLevel(db), { ok: true, level: 6 });
@@ -79,6 +81,9 @@ test("서버로 보내는 값 0: 가짜 db 에 부른 것 = sync_pull 하나 · 
     const src = readFileSync(new URL(file, import.meta.url), "utf8").replace(/^\s*\/\/.*$/gm, "");
     assert.doesNotMatch(src, /\bput[A-Z]\w*\(|\bdeleteLine\(|\brevert\w*\(|\.rpc\(|\.insert\(|localStorage|sessionStorage/, file);
   }
+  // 어떤 서버 읽기를 쓰는지는 한 곳(readLevelSettings)뿐: 가져오기를 부르는 줄이 하나.
+  const lib = readFileSync(new URL("../lib/fit/member-level.ts", import.meta.url), "utf8").replace(/^\s*\/\/.*$/gm, "");
+  assert.equal(lib.match(/\bpullSync\(/g)?.length, 1);
 });
 
 test("수준 차례: 줄에 적힌 수준 → 회원 수준 → 3", () => {
@@ -88,4 +93,46 @@ test("수준 차례: 줄에 적힌 수준 → 회원 수준 → 3", () => {
   assert.equal(B.kitLevelOf(bare, L.memberLevel(true, { fit_level: 6 })), 6, "줄에 없으면 회원 수준");
   assert.equal(B.kitLevelOf(bare, L.memberLevel(false, null)), 3, "손님은 3");
   assert.equal(B.kitLevelOf(bare), 3, "인자 없으면 예전처럼 3");
+});
+
+test("시간 규칙: 200ms 에 값 6 → 6 으로 그림(기다림 끝)", () => {
+  assert.equal(L.LEVEL_WAIT_MS, 400);
+  const waiting = L.LEVEL_WAITING;
+  assert.deepEqual(L.levelView("member", waiting), { level: 3, pending: true }, "기다리는 동안은 뼈대만");
+  const got = L.levelStep(waiting, { type: "got", at: 200, level: 6 });
+  assert.deepEqual(got, { kind: "ready", level: 6 });
+  assert.deepEqual(L.levelView("member", got), { level: 6, pending: false });
+  // 400ms 가 다 돼도 이미 정해진 값은 그대로.
+  assert.equal(L.levelStep(got, { type: "timeout" }), got);
+  // 제때 왔지만 값이 없으면 3.
+  assert.deepEqual(L.levelStep(waiting, { type: "got", at: 120, level: null }), { kind: "ready", level: 3 });
+});
+
+test("시간 규칙: 600ms 에 값 → 3 · 뒤에 온 값은 무시(다시 안 그림)", () => {
+  // 시계가 먼저 끝난 경우.
+  const late = L.levelStep(L.LEVEL_WAITING, { type: "timeout" });
+  assert.deepEqual(late, { kind: "late", level: 3 });
+  assert.equal(L.levelStep(late, { type: "got", at: 600, level: 6 }), late);
+  assert.deepEqual(L.levelView("member", L.levelStep(late, { type: "got", at: 600, level: 6 })), { level: 3, pending: false });
+  // 시계보다 값이 먼저 들어와도(at 600) 늦은 값이라 3.
+  const lateGot = L.levelStep(L.LEVEL_WAITING, { type: "got", at: 600, level: 6 });
+  assert.deepEqual(lateGot, { kind: "late", level: 3 });
+  assert.equal(L.levelStep(lateGot, { type: "got", at: 700, level: 7 }), lateGot);
+  // 딱 400ms 는 제때.
+  assert.deepEqual(L.levelStep(L.LEVEL_WAITING, { type: "got", at: 400, level: 5 }), { kind: "ready", level: 5 });
+});
+
+test("시간 규칙: 실패 → 3 · 뒤에 온 값 무시", () => {
+  const failed = L.levelStep(L.LEVEL_WAITING, { type: "failed" });
+  assert.deepEqual(failed, { kind: "late", level: 3 });
+  assert.deepEqual(L.levelView("member", failed), { level: 3, pending: false });
+  assert.equal(L.levelStep(failed, { type: "got", at: 100, level: 6 }), failed);
+});
+
+test("시간 규칙: 손님 → 3 · 기다림 없음(상태와 상관없이)", () => {
+  for (const state of [L.LEVEL_WAITING, { kind: "ready", level: 6 }, { kind: "late", level: 3 }]) {
+    assert.deepEqual(L.levelView("guest", state), { level: 3, pending: false }, JSON.stringify(state));
+  }
+  // 아직 누군지 모를 때(세션 불러오는 중)는 회원처럼 최대 400ms 기다려요.
+  assert.deepEqual(L.levelView("unknown", L.LEVEL_WAITING), { level: 3, pending: true });
 });
