@@ -22,9 +22,14 @@ export function KitActions({ state, kit, onChange }: Props) {
   const [open, setOpen] = useState(false);
   const now = currentMove(state);
   const block = state.at >= 0 ? state.blocks[state.at] : null;
+  // 동작 · 값이 바뀔 때만 다시 셈: 의존 값은 단순한 이름으로(이 블록 다른 동작 = 줄 하나로 합친 글).
+  const moveId = now?.moveId;
+  const value = now?.reps ?? now?.sec;
+  const othersKey = now?.others.join("\n") ?? "";
+  const kind = block?.kind;
   const choices = useMemo(
-    () => (now && block ? moveChoices(now.moveId, block.kind, { data: KIT_DATA, setup: kit.setup, level: kit.level }, now.others, now.reps ?? now.sec) : null),
-    [now?.moveId, now?.reps, now?.sec, now?.others.join(), block?.kind, kit.setup, kit.level], // eslint-disable-line react-hooks/exhaustive-deps -- 동작 · 값이 바뀔 때만 다시 셈
+    () => (moveId && kind ? moveChoices(moveId, kind, { data: KIT_DATA, setup: kit.setup, level: kit.level }, othersKey ? othersKey.split("\n") : [], value) : null),
+    [moveId, value, othersKey, kind, kit.setup, kit.level],
   );
   useBackClose(open, () => setOpen(false));
   if (!now || !choices || (!choices.swap.length && !choices.easier)) return null;

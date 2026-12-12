@@ -43,8 +43,7 @@
 .kit-sheet-go { /* not-tap: 단추 안 아이콘 */ flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
 .sq-was { margin-right: var(--sp-1); color: var(--sq-ink-2); font-size: .45em; text-decoration-thickness: 3px; }
 .kit-acts button:focus-visible, .kit-sheet button:focus-visible, .kit-chip:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
-/* 따라 하기 시작 전: 미리보기가 길면 그 칸만 넘겨 봐요 */
-.sq-main > .kit-pv { flex: 0 1 auto; min-height: 0; max-height: 45%; padding-top: var(--sp-3); overflow-y: auto; }
+/* 따라 하기 시작 전: 미리보기는 블록 줄과 같은 칸(.sq-ready--pv) 안에서 함께 넘겨 봐요 */
 
 /* 훈련 › 근력 · 사전 동작 거르기 · 설정 › 근력(21-W1 · 시안 Kit ⑧ ⑨ ⑩). 색 · 글자 · 간격은 토큰만. 누르는 곳은 44 이상. */
 

@@ -232,8 +232,7 @@ export function SeqRunner({ initial, onClose, kit, preview }: Props) {
             </div>
           </header>
 
-          {state.status === "ready" && preview}
-          {state.status === "ready" && <Ready state={state} onStart={start} />}
+          {state.status === "ready" && <Ready state={state} onStart={start} top={preview} />}
           {state.status === "block" && block && v.phase && (isMoveBlock(block.kind) ? <MoveBody v={v} block={block} phaseIndex={state.phase} actions={kit ? <KitActions state={state} kit={kit} onChange={(result) => apply(result, Date.now())} /> : null} /> : <RunBody v={v} block={block} phaseIndex={state.phase} now={blockProgress(block, state.phase, doneInPhase)} reduced={reduced} />)}
           {state.status === "gap" && v.gap && <GapBody v={v} total={total} onAuto={(on) => send({ type: "setAuto", on, now: Date.now() })} />}
           {state.status === "paused" && <PauseBody state={state} v={v} />}
@@ -315,9 +314,11 @@ function SoundIcon({ on }: { on: boolean }) {
   );
 }
 
-function Ready({ state, onStart }: { state: SeqState; onStart: () => void }) {
+/** top = 시작 전 미리보기(칩 · 동작 줄). 블록 줄과 한 스크롤 안에 둬요(두 칸이 따로 넘기면 줄이 겹쳐 보임). */
+function Ready({ state, onStart, top }: { state: SeqState; onStart: () => void; top?: ReactNode }) {
   return (
-    <div className="sq-body sq-ready">
+    <div className={top ? "sq-body sq-ready sq-ready--pv" : "sq-body sq-ready"}>
+      {top}
       <ol className="sq-plan">
         {state.blocks.map((block, index) => (
           <li key={block.id} data-color={dotColor(block.kind)}>
