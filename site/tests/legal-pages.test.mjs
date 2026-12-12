@@ -175,6 +175,10 @@ test("⑲-S3 사실(#237): 웹 위치 키는 lib/region-keys KEYS_WHEN_OFF 와 �
   assert.match(store, /if \(!\(now - record\.at < HERE_TTL_MS && now >= record\.at\)\) return null;/, "30분이 지나면 쓰지 않음(지우지는 않음)");
   assert.match(store, /export function stopLocating[\s\S]*?writeHere\(null\);\n  writeView\(null\);\n  writeLocRecord\(\{ mode: "off"/, "[위치 쓰지 않기]: 탭 점 · 보기를 지우고 v3 에 기록");
   assert.match(store, /if \(keep && !findRegion\(migrateRegionKey\(readKey\(\)\)\)\) writeHome\(keep, keepDong\);/, "[위치 쓰지 않기]: 내 동네가 없으면 보던 곳을 내 동네로");
+  // 브라우저 위치 허락을 끄면(denied) 이 탭의 점을 지운다: 다시 쓰기 전에 허락을 보고, 처음 누른 뒤에는 바뀜을 듣는다(#237 661ea088).
+  assert.match(store, /if \(state !== "denied"\) return reuse\(\);\n\s*writeHere\(null\);/, "다시 쓰기 전 허락 확인 → 막혔으면 점 지움");
+  assert.match(store, /addEventListener\?\.\("change", \(\) => \{ if \(status\.state === "denied"\) forgetHerePoint\(\); \}\)/, "허락이 막힘으로 바뀌면 바로 지움");
+  assert.match(store, /if \(typeof navigator\.permissions\?\.query !== "function"\) return Promise\.resolve\(reuse\(\)\);/, "허락 상태를 모르는 브라우저는 다시 씀(방침에 그대로 적음)");
   assert.match(store, /type LocRecord = \{ mode: "off" \| "denied"; at: number \};/, "v3 = 쓰지 않기 · 거절과 그때만");
   assert.match(store, /window\.localStorage\.setItem\(LOC_V3/, "v3 는 이 브라우저(localStorage)");
   assert.match(store, /writeHere\(\{ mode: "found"[^\n]*\n\s*writeLocRecord\(null\);/, "현재 위치를 다시 찾으면 v3 지움");
@@ -187,10 +191,11 @@ test("⑲-S3 사실(#237): 웹 위치 키는 lib/region-keys KEYS_WHEN_OFF 와 �
   assert.match(chip, /window\.sessionStorage\.setItem\(ASKED_KEY, "1"\)/, "확인 띠는 이 탭(sessionStorage)");
   for (const text of [
     "약 100m로 줄인 점은 **이 탭에만 30분**", "서버(회원)에는 **시·군·구만**", "그 점의 시·군·구와 찾은 때, 또는 이 탭에서 거절한 것",
-    "탭을 닫거나 [위치 쓰지 않기]를 누르거나 로그아웃할 때(점은 30분이 지나면 쓰지 않음)", "현재 위치를 다시 찾거나 로그아웃하거나 사이트 데이터를 지울 때",
+    "탭을 닫거나 [위치 쓰지 않기]를 누르거나 브라우저 위치 허락을 끄거나 로그아웃할 때(점은 30분이 지나면 쓰지 않음)", "현재 위치를 다시 찾거나 로그아웃하거나 사이트 데이터를 지울 때",
     "내 동네 없이 현재 위치로 보다가 [위치 쓰지 않기]를 누를 때 보던 곳", "회원의 가입 동네",
+    "허락을 끄면 이 탭에 둔 점도 지움 · 허락 상태를 알려 주지 않는 브라우저에서는 다음에 위치를 새로 찾을 때",
   ]) assert.ok(privacy.includes(text), `privacy: ${text}`);
-  assert.ok(location.includes("약 100m로 줄인 점은 이 탭에만 30분"), "location: 탭 점");
+  for (const text of ["약 100m로 줄인 점은 이 탭에만 30분", "허락을 끄면 이 탭에 둔 점도 지움"]) assert.ok(location.includes(text), `location: ${text}`);
 
   // 위치를 묻는 버튼: 방침에 적은 이름이 화면에 그대로 있다(화면을 열 때는 묻지 않음 — 스위치 꺼짐).
   const buttons = {
