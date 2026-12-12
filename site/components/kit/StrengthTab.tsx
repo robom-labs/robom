@@ -3,7 +3,7 @@
 // PC · 태블릿은 오른쪽 근육 지도에 그날 동작의 근육이 빛나요. 손님 기본 = 서서만 · 맨몸. 막는 창 없음(처음엔 칩 테두리만 빛남).
 // 동작 목록은 날짜 씨앗이라 브라우저에서만 그려요(굽는 날 ≠ 보는 날). 자리 · 도구 · 동작 id 는 주소 · 서버로 안 나가요(§64-8).
 /* eslint-disable @next/next/no-img-element -- 정적 배포라 이미지 최적화 런타임이 없다. 미리 줄여 둔 webp 를 그대로 쓴다. */
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { SeqRunner } from "@/components/sequence/SeqRunner";
 import { moveOf } from "@/components/sequence/moves";
 import { unlock } from "@/components/sequence/sound";
@@ -18,7 +18,7 @@ import { KitIcon } from "./KitIcon";
 import { KitPreview } from "./KitPreview";
 import { FOCUS_CHIPS, MINUTE_CHIPS, SITE_LEVEL, itemDose, musclesOfList, strengthDay, type DayBuilt, type SiteFocus, type SiteMinutes } from "./model";
 import { SetupChips } from "./SetupChips";
-import { pruneKitStrength, rememberKitStrength, toggleKit, useKitSetup, useKitToday, useStrengthRecent } from "./store";
+import { rememberKitStrength, toggleKit, useKitSetup, useKitToday, useStrengthRecent } from "./store";
 import "./kit.css";
 
 const musclesOf = (id: string) => moveById(id)?.muscles;
@@ -54,8 +54,6 @@ export function StrengthTab() {
   const { setup } = view;
 
   const recent = useStrengthRecent(date);
-  // 3일 넘은 최근 목록은 탭을 열 때 지워요(저장만 · 화면 값은 위 hook 이 다시 읽음).
-  useEffect(() => { if (date) pruneKitStrength(date); }, [date]);
   const day = useMemo(
     () => (date ? strengthDay({ data: KIT_DATA, moves: KIT_MOVES, routines: KIT_ROUTINES, setup, focus, minutes, date, reroll, recent }) : null),
     [date, setup, focus, minutes, reroll, recent],
@@ -71,7 +69,7 @@ export function StrengthTab() {
   const follow = () => {
     if (!day || !date || !items.length) return;
     unlock();
-    rememberKitStrength(date, day.routine.template, picksOf(day.routine.items));
+    rememberKitStrength(date, picksOf(day.routine.items));
     start(day, date, { ...setup, today: view.today });
   };
   // 시작 전 미리보기 칩: 오늘만 바꾸고 그 조합으로 다시 짜요(탭 목록도 같이 바뀜).
@@ -80,7 +78,7 @@ export function StrengthTab() {
     const result = toggleKit(which, date);
     const now = setupFor(result.state, date);
     const made = strengthDay({ data: KIT_DATA, moves: KIT_MOVES, routines: KIT_ROUTINES, setup: now, focus, minutes, date, reroll, recent });
-    rememberKitStrength(date, made.routine.template, picksOf(made.routine.items));
+    rememberKitStrength(date, picksOf(made.routine.items));
     start(made, date, { ...now, today: true });
   };
   const side = open && around ? around[open] ?? null : null;

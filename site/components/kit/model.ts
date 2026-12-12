@@ -32,7 +32,7 @@ export type SiteMinutes = (typeof MINUTE_CHIPS)[number];
 
 export type StrengthAsk = { moves: readonly KitMove[]; routines: KitRoutines; setup: KitSetup; focus: SiteFocus; minutes: number; date: string; reroll?: number; recent?: KitRecent };
 
-/** 근력 목록 한 벌(lib/kit buildStrength · 사이트 수준). recent = 이 기기 최근 3일(오늘 것 빼고) → 최근 2개에 나온 동작은 뒤로. */
+/** 근력 목록 한 벌(lib/kit buildStrength · 사이트 수준). recent = 이 기기 최근 목록(robom:kit:recent:v1 근력 · 오늘 이 블록 것 빼고) → 최근 2개에 나온 동작은 뒤로. */
 export function strengthList(ask: StrengthAsk): StrengthRoutine {
   return buildStrength({ moves: ask.moves, routines: ask.routines, date: ask.date, minutes: ask.minutes, setup: ask.setup, focus: ask.focus, level: SITE_LEVEL, reroll: ask.reroll ?? 0, recent: ask.recent ?? [] });
 }
