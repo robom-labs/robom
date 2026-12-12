@@ -97,3 +97,19 @@ test("12/12 사실 고침: 헬스 커넥트는 운동·거리·걸음만 · 앱 
     }
   }
 });
+
+test("12/12 사실 고침 2: 네이버 로그인 꺼짐 · 기록은 이 기기 · 앱 위치는 달리는 동안만(첫 기록 때 위치 약관 동의는 그대로)", () => {
+  const privacy = JSON.stringify(PRIVACY);
+  const terms = JSON.stringify(TERMS);
+  const location = JSON.stringify(LOCATION_TERMS);
+  for (const [name, text] of [["privacy", privacy], ["terms", terms], ["location", location]]) {
+    for (const old of ["카카오·네이버·Google", "네이버 고유 ID", "이메일 제공을 거절해도", "주변 장소를 볼 때", "위치로 동네를 고를 때", "동네 자동 선택", "주변 달리기 장소", "동네 중심 또는 최근 위치"]) {
+      assert.ok(!text.includes(old), `${name} 옛 말: ${old}`);
+    }
+  }
+  assert.ok(privacy.includes("카카오·Google 로그인(앱은 이메일도)"), "처리방침 로그인 방법");
+  assert.ok(terms.includes("카카오·Google(앱은 이메일도)로 로그인"), "약관 제5조 로그인 방법");
+  assert.ok(privacy.includes("기록은 **이 기기**에 저장"), "기록은 이 기기");
+  assert.ok(privacy.includes("처음 기록할 때 위치기반서비스 약관 동의를 따로 받음"), "앱 첫 기록 위치 약관 동의(처리방침) 그대로");
+  assert.ok(terms.includes("④ 위치기반서비스 이용약관 동의는 웹 가입에서 받지 않고, 앱에서 처음 기록할 때 따로 받음."), "앱 첫 기록 위치 약관 동의(약관) 그대로");
+});
