@@ -117,6 +117,12 @@ export const LIVE_RPC = {
   addBoardComment: "add_board_comment",
   recommendPost: "recommend_post",
   boardTextOk: "board_text_ok",
+  // v2s ⑳ 러닝인증 (20261212190000_v2s_board_cert · 스위치 board.cert.enabled · board.cert.route 꺼짐 = 인증 글 BOARD_OFF · 길 뺌)
+  boardCategories: "board_categories",
+  createBoardCertPost: "create_board_cert_post",
+  updateBoardCertPost: "update_board_cert_post",
+  dropMyBoardRoutes: "drop_my_board_routes",
+  boardCertRouteOk: "board_cert_route_ok",
 } as const;
 
 export const LIVE_TABLE = {
