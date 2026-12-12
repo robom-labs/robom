@@ -97,3 +97,39 @@ test("12/12 사실 고침: 헬스 커넥트는 운동·거리·걸음만 · 앱 
     }
   }
 });
+
+test("12/12 사실 고침 2: 네이버 로그인 꺼짐 · 기록은 이 기기 · 앱 위치는 달리는 동안만(첫 기록 때 위치 약관 동의는 그대로)", () => {
+  const privacy = JSON.stringify(PRIVACY);
+  const terms = JSON.stringify(TERMS);
+  const location = JSON.stringify(LOCATION_TERMS);
+  for (const [name, text] of [["privacy", privacy], ["terms", terms], ["location", location]]) {
+    for (const old of ["카카오·네이버·Google", "네이버 고유 ID", "이메일 제공을 거절해도", "주변 장소를 볼 때", "위치로 동네를 고를 때", "동네 자동 선택", "주변 달리기 장소", "동네 중심 또는 최근 위치"]) {
+      assert.ok(!text.includes(old), `${name} 옛 말: ${old}`);
+    }
+  }
+  assert.ok(privacy.includes("카카오·Google 로그인(앱은 이메일도)"), "처리방침 로그인 방법");
+  assert.ok(terms.includes("카카오·Google(앱은 이메일도)로 로그인"), "약관 제5조 로그인 방법");
+  assert.ok(privacy.includes("기록은 **이 기기**에 저장"), "기록은 이 기기");
+  assert.ok(privacy.includes("처음 기록할 때 위치기반서비스 약관 동의를 따로 받음"), "앱 첫 기록 위치 약관 동의(처리방침) 그대로");
+  assert.ok(terms.includes("④ 위치기반서비스 이용약관 동의는 웹 가입에서 받지 않고, 앱에서 처음 기록할 때 따로 받음."), "앱 첫 기록 위치 약관 동의(약관) 그대로");
+});
+
+test("12/12 사실 고침 3: 서버에 두는 가입 질문·첫 플랜·닉네임 기록·차단 목록이 처리방침에 있다", () => {
+  const privacy = JSON.stringify(PRIVACY);
+  for (const text of [
+    "목표 답(선택 · 목표 1~3개·목표 대회·지금 실력·한 달 거리·주 몇 번·요일)", "플랜 만들기(첫 플랜 추천)",
+    "플랜(선택 · 주차별 훈련·기간)", "바꾸기 전 닉네임과 바꾼 때", "차단 목록(내가 차단한 회원, 차단한 때)",
+    "출생연도", "동의 기록", "내 동네(시·군·구)", "톡 메시지", "신고한 사람",
+  ]) assert.ok(privacy.includes(text), `privacy: ${text}`);
+});
+
+test("12/12 사실 고침 4: 운영 DB 에 아직 없는 것(플랜 진행 · 내가 만든 훈련 · 피드 기록 카드)은 방침에 없다", () => {
+  // 원문은 저장소 밖 POLICY_ON_DB_APPLY.md — ov13·v2s 를 운영에 넣는 날 되살리고 이 검사도 같이 고친다.
+  const privacy = JSON.stringify(PRIVACY);
+  const terms = JSON.stringify(TERMS);
+  for (const [name, text] of [["privacy", privacy], ["terms", terms]]) {
+    for (const old of ["훈련·기간·진행", "내가 만든 훈련", "기록 카드"]) assert.ok(!text.includes(old), `${name}: ${old}`);
+  }
+  assert.ok(privacy.includes("플랜(선택 · 주차별 훈련·기간)"), "플랜 줄은 남음");
+  assert.ok(terms.includes("정모 글, 후기 등"), "게시물 정의는 남음");
+});

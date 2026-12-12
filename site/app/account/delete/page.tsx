@@ -44,7 +44,7 @@ export default function AccountDeletePage() {
           <h2 id="ad-what">지워지는 것</h2>
           <ul className="ad-list">
             <li><b>프로필</b><span>닉네임, 동네, 출생연도, 설정, 동의 기록</span></li>
-            <li><b>기록·플랜</b><span>달린 기록, 줄인 길, 목표 답, 플랜, 내가 만든 훈련</span></li>
+            <li><b>기록·플랜</b><span>달린 기록, 목표 답, 플랜</span></li>
             <li><b>모임</b><span>톡·이모티콘, 정모 참석, 칭찬, 방장 기록</span></li>
             <li><b>성장·온도</b><span>레벨, 배지, 러닝 온도와 기록, 제재 기록</span></li>
           </ul>
