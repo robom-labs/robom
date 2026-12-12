@@ -33,12 +33,16 @@ const { toolStorageKey } = await import("../lib/tools/state.ts");
 const { LOG_STORAGE_KEY } = await import("../lib/records/quick.ts");
 const { DAYS_STORAGE_KEY } = await import("../lib/blocks/store.ts");
 const { SEQ_STORAGE_KEY } = await import("../lib/sequence/saved.ts");
+const { KIT_SETUP_KEY } = await import("../components/kit/model.ts");
+const { STRENGTH_RECENT_KEY } = await import("../components/kit/recent.ts");
+const { PRIVACY } = await import("../data/legal.ts");
 
 const TOOL_IDS = ["cadence", "calories", "fuel", "heart", "heat", "pace", "predict", "splits", "track", "training", "treadmill"];
 
 test("로그아웃: 계산기 값 · 기기 훈련 기록 · 날짜별 블록 줄 · 멈춘 자리를 지우고, 사람과 상관없는 값은 남긴다", async () => {
   const local = window.localStorage;
-  const gone = [...TOOL_IDS.map(toolStorageKey), LOG_STORAGE_KEY, DAYS_STORAGE_KEY, SEQ_STORAGE_KEY];
+  const gone = [...TOOL_IDS.map(toolStorageKey), LOG_STORAGE_KEY, DAYS_STORAGE_KEY, SEQ_STORAGE_KEY, KIT_SETUP_KEY, STRENGTH_RECENT_KEY];
+  assert.deepEqual([KIT_SETUP_KEY, STRENGTH_RECENT_KEY], ["robom:strength:setup:v1", "robom:strength:recent:v1"]);
   assert.deepEqual([LOG_STORAGE_KEY, DAYS_STORAGE_KEY, SEQ_STORAGE_KEY], ["robom:log:v1", "robom:days:v1", "robom:seq:v1"]);
   assert.equal(toolStorageKey("heart"), "robom:tool:heart:v1");
   const kept = ["robom:last-provider", "robom:seq-sound", "robom:weather:v3:seoul"];
@@ -48,4 +52,10 @@ test("로그아웃: 계산기 값 · 기기 훈련 기록 · 날짜별 블록 �
 
   for (const key of gone) assert.equal(local.getItem(key), null, `로그아웃 뒤 남음: ${key}`);
   for (const key of kept) assert.equal(local.getItem(key), "1", `지우면 안 됨: ${key}`);
+});
+
+test("방침 8번 표: 근력 두 칸(robom:strength:setup:v1 · robom:strength:recent:v1) = 이 기기에만 · 지우는 때", () => {
+  const rows = JSON.stringify(PRIVACY);
+  assert.match(rows, /\["robom:strength:setup:v1","[^"]*이 기기에만, 서버로 안 보냄","로그아웃하거나 사이트 데이터를 지울 때"\]/);
+  assert.match(rows, /\["robom:strength:recent:v1","[^"]*이 기기에만, 서버로 안 보냄","3일이 지나거나 로그아웃하거나 사이트 데이터를 지울 때"\]/);
 });

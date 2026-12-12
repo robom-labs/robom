@@ -8,19 +8,22 @@ import test from "node:test";
 register("./support/ts-resolve.mjs", import.meta.url);
 const K = await import("../lib/kit/index.ts");
 const M = await import("../components/kit/model.ts");
-const { kitRoutinesOf, toKitMoves } = await import("../data/moves/kit.ts");
+const R = await import("../components/kit/recent.ts");
+const D = await import("../lib/blocks/kit-data.ts");
+const { toKitMoves } = await import("../data/moves/kit.ts");
 const { FIGURES } = await import("../components/moves/figure/poses.ts");
 const { KIT_MOVES, ROUTINES_DOC, KIT_ROUTINES, KIT_ROUTINES_ALL } = await import("./support/kit-data.mjs");
 
 const MOVES = toKitMoves(KIT_MOVES);
-const ROUTINES = kitRoutinesOf(ROUTINES_DOC);
+const ROUTINES = K.kitRoutinesFrom(ROUTINES_DOC);
 const DATE = "2026-12-14";
 const key = (setup) => K.setupKey(setup);
 
-test("routines.json → KitRoutines: 사이트 어댑터 = 시험 어댑터(옛 루틴 · 프로그램 포함 둘 다)", () => {
-  assert.deepEqual(ROUTINES, KIT_ROUTINES);
-  assert.deepEqual(kitRoutinesOf(ROUTINES_DOC, { programs: true }), KIT_ROUTINES_ALL);
-  assert.throws(() => kitRoutinesOf({ ...ROUTINES_DOC, version: 1 }), /판 1/);
+test("자료 한 벌: 근력 탭 · 사전 = 따라 하기(21-P2)와 같은 lib/blocks/kit-data(동작 133 · 틀 = kitRoutinesFrom)", () => {
+  assert.deepEqual(D.KIT_ROUTINES, KIT_ROUTINES_ALL);
+  assert.equal(D.KIT_MOVES.length, 133);
+  assert.deepEqual(D.KIT_MOVES.map((move) => move.id), MOVES.map((move) => move.id));
+  assert.equal(KIT_ROUTINES.strength.length > 0, true);
 });
 
 test("근력 탭: 네 조합 × 부위 6 × 분 4 — 빈 목록 0 · 조합 밖 0 · 꼭 필요한 것 0 · 덤벨 · 폼롤러 0 · 뜀 0 · ★2 까지", () => {
@@ -54,7 +57,7 @@ test("근력 탭: 칩을 바꾸면 목록이 바뀜 · 같은 날 · 같은 칩�
   const stand = K.KIT_SETUPS[0];
   assert.notEqual(ids(stand, { reroll: 1 }), ids(stand), "[↻] = 다시 뽑기");
   // 사이트 = lib/kit 그대로(앱과 같은 셈): 사이트 수준 · 최근 기록 없음
-  const direct = K.buildStrength({ moves: MOVES, routines: ROUTINES, date: DATE, minutes: 15, setup: stand, focus: "full", level: M.SITE_LEVEL, reroll: 0 });
+  const direct = K.buildStrength({ moves: MOVES, routines: ROUTINES, date: DATE, minutes: 15, setup: stand, focus: "full", level: M.SITE_LEVEL, reroll: 0, recent: [] });
   assert.deepEqual(M.strengthList({ ...ask, setup: stand }), direct);
 });
 
@@ -144,6 +147,11 @@ test("화면 파일: 자리 · 도구를 주소 · 요청에 넣지 않음 · �
   }
   const store = readFileSync(new URL("store.ts", dir), "utf8");
   assert.match(store, /localStorage\.setItem\(KIT_SETUP_KEY/, "기기 안 한 칸");
+  // 두 칸(자리 · 도구 · 최근 3일)은 기기 저장 말고는 어디로도: 키 이름이 나오는 파일은 저장 · 시험 · 방침 · 로그아웃뿐.
+  for (const name of readdirSync(dir).filter((file) => /\.(ts|tsx)$/.test(file))) {
+    const source = readFileSync(new URL(name, dir), "utf8");
+    if (/STRENGTH_RECENT_KEY|KIT_SETUP_KEY/.test(source)) assert.ok(["model.ts", "store.ts", "recent.ts"].includes(name), `${name}: 키를 쓰는 곳`);
+  }
   for (const name of ["StrengthTab.tsx", "DictMoves.tsx", "SetupTiles.tsx", "SetupChips.tsx"]) {
     const source = readFileSync(new URL(name, dir), "utf8").replace(/\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "");
     assert.doesNotMatch(source, /심박|칼로리|kcal|bpm/i, `${name}: 심박 · 칼로리 0`);
@@ -151,20 +159,76 @@ test("화면 파일: 자리 · 도구를 주소 · 요청에 넣지 않음 · �
   }
 });
 
-test("근력만 하는 날의 준비 · 마무리: 바닥 동작 0 · 도구 0 · 꼭 필요한 것 0 · 준비는 제자리(길 동작 0) · 날짜 14일 × 분 4", () => {
-  for (let day = 1; day <= 14; day += 1) {
-    const date = `2026-12-${String(day).padStart(2, "0")}`;
-    for (const minutes of M.MINUTE_CHIPS) {
-      const { warmup, cooldown } = M.easyAround({ moves: MOVES, routines: ROUTINES, minutes, date });
-      assert.equal(warmup.template, K.SPOT_WARMUP, `${date}: 제자리 틀`);
-      assert.ok(warmup.items.length >= 3 && cooldown.items.length >= 2, `${date} ${minutes}: 빈 블록`);
-      for (const [kind, list] of [["준비", warmup], ["마무리", cooldown]]) {
-        for (const item of list.items) {
-          const move = MOVES.find((m) => m.id === item.move);
-          assert.ok(K.easyOk(move), `${date} ${kind}: ${move.id} 서서 · 맨몸 · 꼭 필요한 것 없음`);
-          if (kind === "준비") assert.notEqual(move.space, "lane", `${date} 준비: ${move.id} 길 동작`);
+test("근력만 하는 날의 준비 · 마무리(따라 하기와 같은 startLine): 바닥 동작 0 · 도구 0 · 꼭 필요한 것 0 · 준비는 제자리 · 네 조합 × 14일 × 분 4", () => {
+  for (const setup of K.KIT_SETUPS) {
+    for (let day = 1; day <= 14; day += 1) {
+      const date = `2026-12-${String(day).padStart(2, "0")}`;
+      for (const minutes of M.MINUTE_CHIPS) {
+        const where = `${key(setup)} ${date} ${minutes}분`;
+        const made = M.strengthDay({ data: D.KIT_DATA, moves: MOVES, routines: ROUTINES, setup, focus: "full", minutes, date });
+        assert.deepEqual(made.built.map((block) => block.kind), ["warmup", "strength", "cooldown"], `${where}: 블록 줄`);
+        assert.deepEqual(made.line.blocks.map((block) => block.kind), ["warmup", "strength", "cooldown"]);
+        const [warmup, strength, cooldown] = made.built;
+        assert.equal(warmup.template, ROUTINES.pick.warmup.strength, `${where}: 제자리 틀`);
+        assert.deepEqual(strength.items, made.routine.items, `${where}: 근력 = 탭 목록 그대로`);
+        assert.deepEqual(made.line.blocks[1].moves.map((ref) => ref.moveId), made.routine.items.map((item) => item.move));
+        assert.ok(warmup.items.length >= 3 && cooldown.items.length >= 2, `${where}: 빈 블록`);
+        for (const [kind, block] of [["준비", warmup], ["마무리", cooldown]]) {
+          for (const item of block.items) {
+            const move = MOVES.find((m) => m.id === item.move);
+            assert.equal(move.stance, "stand", `${where} ${kind}: ${move.id} 바닥 동작`);
+            assert.ok(K.easyOk(move), `${where} ${kind}: ${move.id} 서서 · 맨몸 · 꼭 필요한 것 없음`);
+            if (kind === "준비") assert.notEqual(move.space, "lane", `${where} 준비: ${move.id} 길 동작`);
+          }
         }
       }
     }
   }
+});
+
+class MemoryStorage {
+  #map = new Map();
+  getItem(key) { return this.#map.has(key) ? this.#map.get(key) : null; }
+  setItem(key, value) { this.#map.set(key, String(value)); }
+  removeItem(key) { this.#map.delete(key); }
+}
+
+test("최근 3일 빼기: robom:strength:recent:v1 · 틀 id · 칸 · 동작 id 만 · 3일 넘은 것은 지움 · 오늘 것은 빼고 넘김", () => {
+  assert.equal(R.STRENGTH_RECENT_KEY, "robom:strength:recent:v1");
+  const store = new MemoryStorage();
+  const ask = { moves: MOVES, routines: ROUTINES, setup: K.KIT_SETUPS[0], focus: "full", minutes: 15 };
+  const first = M.strengthList({ ...ask, date: "2026-12-10" });
+  R.rememberStrength("2026-12-10", first.template, K.picksOf(first.items), store);
+  const doc = JSON.parse(store.getItem(R.STRENGTH_RECENT_KEY));
+  assert.deepEqual(Object.keys(doc.list[0]).sort(), ["d", "p", "t"]);
+  for (const pick of doc.list[0].p) assert.deepEqual(Object.keys(pick).sort(), ["move", "slot"], "칸 · 동작 id 만");
+  // 같은 날: 넘기는 최근 목록 0 → 다시 열어도 같은 목록
+  assert.deepEqual(R.recentFor(R.parseRecent(store.getItem(R.STRENGTH_RECENT_KEY), "2026-12-10"), "2026-12-10"), []);
+  // 다음 날 · 그다음 날: 들어감 → lib/kit 이 어제 동작을 뒤로
+  for (const today of ["2026-12-11", "2026-12-12"]) {
+    const recent = R.recentFor(R.parseRecent(store.getItem(R.STRENGTH_RECENT_KEY), today), today);
+    assert.equal(recent.length, 1, `${today}: 최근 1개`);
+    const fresh = M.strengthList({ ...ask, date: today, recent });
+    const direct = K.buildStrength({ moves: MOVES, routines: ROUTINES, date: today, minutes: 15, setup: ask.setup, focus: "full", level: M.SITE_LEVEL, reroll: 0, recent });
+    assert.deepEqual(fresh, direct, "lib/kit 그대로");
+  }
+  // 3일 넘음: 읽을 때 빠지고 지우기로 칸째 사라짐
+  assert.deepEqual(R.parseRecent(store.getItem(R.STRENGTH_RECENT_KEY), "2026-12-13"), [], "3일 넘은 것은 버림");
+  R.pruneStrength("2026-12-13", store);
+  assert.equal(store.getItem(R.STRENGTH_RECENT_KEY), null, "지움");
+  // 같은 날 · 같은 틀은 바꿔 씀 · 틀린 글은 무시
+  R.rememberStrength("2026-12-13", "t1", [{ slot: "A", move: "squat" }], store);
+  R.rememberStrength("2026-12-13", "t1", [{ slot: "A", move: "lunge" }], store);
+  assert.equal(JSON.parse(store.getItem(R.STRENGTH_RECENT_KEY)).list.length, 1);
+  assert.deepEqual(R.parseRecent("{나쁜 글", "2026-12-13"), []);
+  assert.equal(R.isFresh({ d: "2026-12-14" }, "2026-12-13"), false, "앞날 것은 버림");
+});
+
+test("메뉴: 위 메뉴 \"근력\" = /train/#strength(헬스 탭 #gym 은 근력 탭 맨 아래 [헬스 기록])", () => {
+  const nav = readFileSync(new URL("../components/shell/nav.tsx", import.meta.url), "utf8");
+  assert.match(nav, /\{ key: "gym", label: "근력", href: "\/train\/#strength" \}/);
+  assert.doesNotMatch(nav, /href: "\/train\/#gym"/);
+  const tab = readFileSync(new URL("../components/kit/StrengthTab.tsx", import.meta.url), "utf8");
+  assert.match(tab, /<a className="kt-gym" href="\/train\/#gym">헬스 기록<\/a>/);
+  assert.match(tab, /kit=\{\{ setup: running\.setup, level: SITE_LEVEL \}\}/, "따라 하기 = 21-P2 화면([다른 동작으로] · [쉬운 걸로])");
 });

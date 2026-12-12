@@ -23,7 +23,10 @@ const SETUP_KEY = "robom:strength:setup:v1";
 /** 오늘 조합 안(lib/kit inSetup 과 같은 뜻 · 바닥 OK ⊃ 서서 · 밴드 ⊃ 맨몸). */
 const inSetup = (move, setup) => (setup.floor || move.stance === "stand") && (move.gear === "none" || (setup.band && move.gear === "band"));
 /** 자리 · 도구 값이 요청에 실렸나: 주소의 물음 · 조각 · 본문만 본다(그림 파일 이름은 그대로). */
-const SETUP_WORDS = /floor|band|stand|setup|서서|바닥|맨몸|밴드|%EC%84%9C%EC%84%9C|%EB%B0%94%EB%8B%A5/i;
+const SETUP_WORDS = /floor|band|stand|setup|recent|robom:strength|서서|바닥|맨몸|밴드|%EC%84%9C%EC%84%9C|%EB%B0%94%EB%8B%A5/i;
+const RECENT_KEY = "robom:strength:recent:v1";
+/** 따라 하기로 고른 동작 id(요청에 실리면 안 됨). */
+const picked = new Set();
 
 const server = externalBase ? null : await startStaticServer({ port });
 const browser = pinPreviewDay(await (browserName === "webkit" ? webkit : chromium).launch(process.env.PW_EXECUTABLE_PATH ? { executablePath: process.env.PW_EXECUTABLE_PATH } : {}));
@@ -108,6 +111,7 @@ try {
     assert.deepEqual(await setupOf(page), { floor: false, band: false });
     for (const id of first) assert.equal(MOVES.get(id).stance, "stand", `${where}: 서서만인데 ${id}`);
     assert.equal(await page.locator(".kt-stop").innerText(), "아프면 멈춤");
+    assert.equal(await page.locator('a.kt-gym[href="/train/#gym"]').innerText(), "헬스 기록", `${where}: [헬스 기록]`);
     assert.deepEqual(await visiblePrimary(page), ["따라 하기"], `${where}: 보이는 코랄 1개`);
     assert.equal(await page.locator(".kt-map").isVisible(), width >= 600, `${where}: 근육 지도`);
     if (width >= 600) assert.ok(await page.locator(".kt-map-glow").count() >= 1, `${where}: 근육 빛`);
@@ -163,6 +167,15 @@ try {
     const runner = page.locator('.sq[role="dialog"]');
     await runner.waitFor();
     assert.match(await runner.innerText(), /블록 3개/, `${where}: 블록 3`);
+    // 21-P2 따라 하기 화면: 시작 전 미리보기(칩 2 + 준비 · 근력 · 마무리)
+    assert.deepEqual(await runner.locator(".kit-pv-block").evaluateAll((els) => els.map((el) => el.dataset.kitBlock)), ["warmup", "strength", "cooldown"], `${where}: 미리보기 블록`);
+    assert.equal(await runner.locator(".kit-pv .kit-chip").count(), 2, `${where}: 미리보기 칩 2`);
+    const recent = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), RECENT_KEY);
+    assert.ok(recent?.list?.length >= 1, `${where}: 최근 3일 칸`);
+    for (const entry of recent.list) {
+      assert.deepEqual(Object.keys(entry).sort(), ["d", "p", "t"], `${where}: 틀 id · 칸 · 동작 id 만`);
+      for (const pick of entry.p) picked.add(pick.move);
+    }
     await runner.press("Escape");
     await runner.waitFor({ state: "detached" });
     await context.close();
@@ -199,7 +212,9 @@ try {
 }
 
 // 네트워크 기록: 자리 · 도구 값이 든 요청 0
-const leaks = sent.filter(({ url, body }) => { const u = new URL(url); return SETUP_WORDS.test(decodeURIComponent(u.search + u.hash)) || SETUP_WORDS.test(body); });
+const carries = (text) => SETUP_WORDS.test(text) || [...picked].some((id) => text.includes(id));
+const leaks = sent.filter(({ url, body }) => { const u = new URL(url); return carries(decodeURIComponent(u.search)) || SETUP_WORDS.test(decodeURIComponent(u.hash)) || carries(body); });
+assert.ok(picked.size > 0, "따라 하기로 고른 동작 기록");
 assert.deepEqual(leaks, [], `자리 · 도구가 요청에 실림: ${JSON.stringify(leaks.slice(0, 3))}`);
 assert.ok(sent.length > 0, "요청 기록");
 assert.deepEqual(errors, [], "콘솔 오류");
