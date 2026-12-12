@@ -50,7 +50,7 @@ export function makeAppUploader(options: { now?: () => number; coolMs?: number }
       let tried = 0;
       let sent = 0;
       for (const run of pending.slice(0, APP_UPLOAD_BATCH)) {
-        const result = await uploadAppRun(args.db as LiveDb, run, args.userId, { store: args.store, now: now() });
+        const result = await uploadAppRun(args.db as LiveDb, run, args.userId, { blockResults: run.blockResults, store: args.store, now: now() });
         if (result.ok) {
           tried += 1;
           sent += 1;

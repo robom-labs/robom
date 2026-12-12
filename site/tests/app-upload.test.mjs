@@ -139,3 +139,16 @@ test("한 번이 도는 동안 또 부르면 겹치지 않음", async () => {
   assert.equal(db.calls.length, 1);
   assert.deepEqual([a.skipped, b.skipped], [null, "busy"]);
 });
+
+test("블록 줄 하루(mixed): 기기 기록의 블록 결과가 그대로 block_results 로 · 종류는 mixed", async () => {
+  const blockResults = [
+    { id: "warm-1", kind: "warmup", planned_sec: 600, actual_sec: 610, done: true },
+    { id: "run-1", kind: "run", planned_sec: 1800, actual_sec: 1850, done: true },
+  ];
+  const db = fakeDb();
+  const store = seed([run({ id: "app:t-seq1", blockResults })]);
+  await fresh().pass({ db, userId: USER, store });
+  assert.equal(db.calls.length, 1);
+  assert.equal(db.calls[0].args.p.kind, "mixed");
+  assert.deepEqual(db.calls[0].args.p.block_results, blockResults);
+});

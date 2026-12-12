@@ -8,7 +8,8 @@
 import { handoffAllowed, type HandoffWindow } from "../auth/app-handoff";
 import { addDaysIso, todayInKorea } from "../dates";
 import { mergeLog } from "./merge";
-import { putRecords, readLog, type DeviceRun } from "./quick";
+import { putRecords, readLog, type DeviceRun, type RecordKind } from "./quick";
+import { blockResultsOk, type BlockResult } from "./upload";
 
 export const RECORDS_FN = "robomAppRecords";
 export const RECORDS_READY_EVENT = "robom:app-records-ready";
@@ -40,8 +41,17 @@ export function parseAppRecord(input: unknown, today: string, nowMs: number): De
   if (raw.from !== "timer" && raw.from !== "watch") return null;
   if (raw.origin !== undefined && raw.origin !== raw.from) return null;
   const origin = raw.from;
-  const kind = raw.kind === undefined ? "run" : raw.kind;
-  if (kind !== "run" && kind !== "walk" && kind !== "strength") return null;
+  // 블록 줄 하루(앱 빌드 19): kind "mixed" + blockResults(서버 block_results 와 같은 검사). 다른 종류에 붙어 와도 받아요(거절 뒤 앱이 kind 만 바꿔 다시 보냄).
+  let blocks: BlockResult[] | null = null;
+  if (raw.blockResults !== undefined) {
+    if (!blockResultsOk(raw.blockResults)) return null;
+    blocks = raw.blockResults.map(({ id, kind: blockKind, planned_sec, actual_sec, done }) => ({ id, kind: blockKind, planned_sec, actual_sec, done }));
+  }
+  const sent = raw.kind === undefined ? "run" : raw.kind;
+  if (sent === "mixed" && !blocks) return null;
+  // 기기 기록 종류는 셋 중 하나: mixed 는 움직인 블록으로(달리기 > 걷기 > 근력). 계정에 올릴 때는 블록 결과로 다시 mixed.
+  const kind: RecordKind | null = sent === "mixed" ? (blocks!.some((b) => b.kind === "run") ? "run" : blocks!.some((b) => b.kind === "walk") ? "walk" : "strength") : sent === "run" || sent === "walk" || sent === "strength" ? sent : null;
+  if (!kind) return null;
   if (!num(raw.km, 0, APP_RECORD_LIMITS.km)) return null;
   if (!int(raw.sec, APP_RECORD_LIMITS.secMin, APP_RECORD_LIMITS.secMax)) return null;
   if (raw.km > 0 && kind !== "strength" && raw.sec / raw.km < 120) return null; // 1km 2분보다 빠름
@@ -92,6 +102,7 @@ export function parseAppRecord(input: unknown, today: string, nowMs: number): De
     }
     run.splits = splits;
   }
+  if (blocks) run.blockResults = blocks;
   // hrAvg · hrMax · line · points · lat · lon 등은 옮겨 담지 않아요(버림).
   return run;
 }
