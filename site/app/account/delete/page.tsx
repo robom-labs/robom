@@ -1,5 +1,6 @@
 // 계정 지우기 안내(Google Play 가 요구하는 공개 주소). 서버 실제 동작과 같은 말: 탈퇴 요청 → 보통 15분 안 삭제, 되살리기 없음
 // (deletion_jobs + 15분 cron, MASTER_PLAN §2-7 · §7-4). 웹은 설정 › 계정(components/auth/AccountActions)에서 바로 지운다.
+// 가입 방법: 운영 웹은 카카오·Google(네이버는 운영 빌드 값 NEXT_PUBLIC_AUTH_NAVER=0 이라 꺼짐 — 켜면 여기에 더함), 앱은 이메일 로그인도 있음.
 import type { Metadata } from "next";
 import { IconInfo, IconMail, IconSettings } from "@/components/icons";
 import { AppShell } from "@/components/shell";
@@ -34,7 +35,7 @@ export default function AccountDeletePage() {
           <ol className="steps">
             <li><b>웹에서</b> — 로그인 › <A href="/settings/">설정</A> › 계정 › 계정 지우기</li>
             <li><b>앱에서</b> — 로봄 앱 › 내 계정 › 계정 지우기</li>
-            <li><b>메일로</b> — <a href={mailto("계정 지우기")}>{SUPPORT_EMAIL}</a> · 제목 “계정 지우기” · 가입 방법(카카오·Google·이메일) · 닉네임 · 평일 2일 안 처리</li>
+            <li><b>메일로</b> — <a href={mailto("계정 지우기")}>{SUPPORT_EMAIL}</a> · 제목 “계정 지우기” · 가입 방법(카카오·Google · 앱은 이메일도) · 닉네임 · 평일 2일 안 처리</li>
           </ol>
           <p className="ad-quiet">비밀번호·인증번호는 빼고 · 기록만 지우기는 기록 화면 또는 같은 메일로</p>
         </section>

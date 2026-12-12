@@ -120,9 +120,9 @@ test("환불·계정 지우기: 약관·처리방침과 같은 숫자(7일 전�
   const remove = await page("/account/delete/");
   for (const text of ["계정 지우기", "보통 15분 안 삭제", "되살리기 없음", 'href="/settings/"', "hello.robom@gmail.com"]) assert.ok(remove.includes(text), `account/delete: ${text}`);
   for (const old of ["30일 보관", "되돌리기", "최종 문구 검토 중"]) assert.ok(!remove.includes(old), `account/delete 옛 말: ${old}`);
-  // 새 로봄 앱(Play 계정 삭제 신고)과 같은 말: 앱 경로 · 가입 방법 카카오·Google·이메일 · 계정 없는 앱 안내 없음 · 심박 없음.
+  // 새 로봄 앱(Play 계정 삭제 신고)과 같은 말: 앱 경로 · 가입 방법은 운영에서 켜진 것만(웹 카카오·Google, 앱 이메일 · 네이버 꺼짐) · 계정 없는 앱 안내 없음 · 심박 없음.
   const removeMain = remove.slice(remove.indexOf("<main"), remove.indexOf("</main>"));
-  for (const text of ["앱 › 내 계정 › 계정 지우기", "카카오·Google·이메일"]) assert.ok(removeMain.includes(text), `account/delete: ${text}`);
+  for (const text of ["앱 › 내 계정 › 계정 지우기", "카카오·Google · 앱은 이메일도"]) assert.ok(removeMain.includes(text), `account/delete: ${text}`);
   for (const old of ["설정 › 계정 › 탈퇴", "지울 계정이 없", "대회 달력 앱", "계정 없음", "네이버", "심박"]) assert.ok(!removeMain.includes(old), `account/delete 옛 말: ${old}`);
 });
 
