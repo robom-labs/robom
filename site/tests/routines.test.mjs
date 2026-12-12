@@ -380,82 +380,49 @@ const STRENGTH = [
 ];
 const buildStrength = (item, setup, input) => K.buildStrength({ moves: kitMoves, minutes: item.minutes, setup, focus: item.focus, ...input });
 
-// 14날 다른 목록이 10개가 안 되는 곳(lib/kit 근력 뽑기 · 사전 동작 수 — 자료로는 못 고침, 보고에 적음): [조합 초점, 수준 → 잰 수].
-// 앞 수 = 첫걸음 ~ 입문(★2 까지), 뒤 수 = 초급부터. 이 수보다 줄면 실패(늘면 표를 줄여요).
-const DISTINCT_SHORT = {
-"stand-none strength-core-10": [9,9],
-  "floor-none strength-core-10": [8,8],
-  "stand-none strength-glute-12": [4,10],
-  "stand-band strength-glute-12": [4,10],
-  "stand-none strength-ankle-8": [5,10],
-  "stand-band strength-ankle-8": [5,10],
-  "floor-none strength-ankle-8": [5,10],
-  "floor-band strength-ankle-8": [5,10],
-  "stand-none strength-full-20": [9,10],
-  "stand-band strength-gear-15": [8,8],
-  "floor-band strength-gear-15": [8,8],
-  "stand-none first:0A": [8,8],
-  "stand-band first:0A": [5,5],
-  "floor-band first:0A": [10,8],
-  "stand-none first:0B": [9,10],
-  "stand-band first:0B": [8,10],
-  "floor-band first:0B": [7,10],
-  "stand-none first:1A": [7,7],
-  "stand-band first:1A": [5,5],
-  "floor-band first:1A": [8,10],
-  "stand-none first:1B": [10,9],
-  "stand-band first:1B": [8,10],
-  "floor-band first:1B": [8,10],
-  "stand-none knee:0A": [5,6],
-  "stand-band knee:0A": [9,9],
-  "stand-none knee:0B": [7,7],
-  "stand-none knee:1A": [5,6],
-  "stand-band knee:1A": [9,9],
-  "floor-none knee:1A": [10,7],
-  "floor-none knee:1B": [9,10],
-  "stand-none calf:0A": [6,9],
-  "stand-band calf:0A": [6,9],
-  "floor-none calf:0A": [6,9],
-  "floor-band calf:0A": [6,9],
-  "stand-none calf:0B": [5,7],
-  "stand-band calf:0B": [5,7],
-  "floor-none calf:0B": [5,7],
-  "floor-band calf:0B": [5,7],
-  "stand-none calf:1A": [6,10],
-  "stand-band calf:1A": [6,10],
-  "floor-none calf:1A": [6,10],
-  "floor-band calf:1A": [6,10],
-  "stand-none calf:1B": [4,7],
-  "stand-band calf:1B": [4,7],
-  "floor-none calf:1B": [4,7],
-  "floor-band calf:1B": [4,7],
-  "stand-none glute:0A": [6,6],
-  "stand-none glute:0B": [4,4],
-  "stand-none glute:1A": [4,7],
-  "floor-band glute:1A": [8,8],
-  "stand-none glute:2A": [5,2],
-  "stand-none glute:2B": [9,9],
-};
+// 근력 합격선(12/12 총괄): 다른 목록 수는 보지 않고 — 연달아 같은 목록 0 · 꼴 번갈아(번갈아 칸 = 직전에 쓴 꼴 무리의 반대쪽,
+// 반대쪽 무리에 오늘 조합 · 수준에서 되는 동작이 남아 있을 때) · 정한 꼴 칸은 그 꼴 안(되는 동작이 있을 때) · 조합 밖 0.
+const tableOf = (item, setup) => K.strengthTableFor(item.focus, Math.max(5, item.minutes), setup);
+const groupOf = (part, pattern) => (K.ALTERNATE[part][0].includes(pattern) ? 0 : K.ALTERNATE[part][1].includes(pattern) ? 1 : -1);
 
-test("근력 8 · 프로그램 날 × 조합 4 × 수준 9 — 14날 이어 뽑기 → 연달아 같은 목록 0 · 조합 밖 0 · 다른 목록 10개 이상(못 닿는 곳은 표의 수 이상)", () => {
+test("근력 8 · 프로그램 날 × 조합 4 × 수준 9 — 14날 이어 뽑기 → 연달아 같은 목록 0 · 꼴 번갈아 · 정한 꼴 안 · 조합 밖 0", () => {
+  let alternations = 0;
   for (const item of STRENGTH)
     for (const setup of K.KIT_SETUPS) {
       if (item.band && !setup.band) {
         assert.equal(buildStrength(item, setup, { date: day(0), level: 5 }).items.length, 0, "밴드 15분은 밴드일 때만");
         continue;
       }
+      const table = tableOf(item, setup);
       for (const level of LEVELS) {
-        const { distinct, repeats } = fortnight((input) => {
+        const where = `${K.setupKey(setup)} ${item.key} ${level}`;
+        let prev = null;
+        const { repeats } = fortnight((input) => {
           const out = buildStrength(item, setup, { ...input, level });
-          for (const row of out.items) assert.ok(K.strengthOk(kitById.get(row.move), setup, level), `${item.key} ${K.setupKey(setup)} ${level} ${row.move}`);
+          const pool = kitMoves.filter((move) => K.strengthOk(move, setup, level));
+          out.items.forEach((row, i) => {
+            const move = kitById.get(row.move);
+            assert.ok(K.strengthOk(move, setup, level), `${where} ${row.move} 조합 밖`);
+            const slot = table.slots.find((each) => each.slot === row.slot);
+            const earlier = new Set(out.items.slice(0, i).map((each) => each.move));
+            const free = pool.filter((each) => each.part === slot.part && !earlier.has(each.id) && (move.gear !== "band" || each.gear === "band"));
+            const before = prev && kitById.get(prev.find((each) => each.slot === row.slot)?.move ?? "");
+            // 정한 꼴 칸: 그 꼴 동작이 직전 같은 칸 동작 말고도 있으면 그 꼴(하나뿐이면 lib/kit 이 직전과 다른 동작을 먼저 — 발목 균형 칸 등).
+            if (slot.patterns && free.some((each) => slot.patterns.includes(each.pattern) && each.id !== before?.id))
+              assert.ok(slot.patterns.includes(move.pattern), `${where} ${row.slot} ${row.move} 꼴 ${move.pattern}`);
+            const last = before ? groupOf(slot.part, before.pattern) : -1;
+            if (!slot.alt || last < 0) return;
+            if (!free.some((each) => groupOf(slot.part, each.pattern) === 1 - last)) return;
+            assert.equal(groupOf(slot.part, move.pattern), 1 - last, `${where} ${input.date} ${row.slot}: ${before.id} → ${row.move} 꼴 번갈아`);
+            alternations += 1;
+          });
+          prev = out.items;
           return out;
         });
-        assert.equal(repeats, 0, `${item.key} ${K.setupKey(setup)} ${level}`);
-        const short = DISTINCT_SHORT[`${K.setupKey(setup)} ${item.key}`];
-        const floor = short ? short[level <= 3 ? 0 : 1] : 10;
-        assert.ok(distinct >= floor, `${K.setupKey(setup)} ${item.key} ${level}: 다른 목록 ${distinct}`);
+        assert.equal(repeats, 0, `${where}: 연달아 같은 목록`);
       }
     }
+  assert.ok(alternations > 1000, `번갈아 본 수 ${alternations}`);
 });
 
 // 분이 ±20% 밖인 곳(lib/kit 분 맞추기 — 첫걸음 ~ 입문 1세트 · 세트 안 늘림 · 쉬기 90초까지): 보고에 적음.
