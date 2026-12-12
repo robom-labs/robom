@@ -66,6 +66,7 @@ const SHARED = [
   /^ops\//, /^\.github\//, /^brand\//, /^VERSION$/,
 ];
 
+const RACE_KEYED = new Set(["data/race-venues.json", "data/race-courses.json"]);
 const ITEM_PAGES = /^app\/(races\/\[[^/]+\]|places\/\[[^/]+\]\/\[[^/]+\])\/page\.tsx$/;
 const exts = [".tsx", ".ts", ".css", ".json", ".mjs", ".js", "/index.ts", "/index.tsx"];
 const IMPORT = /(?:import|export)\s[^'"]*?from\s*['"]([^'"]+)['"]|import\s*['"]([^'"]+)['"]|import\(\s*['"]([^'"]+)['"]\s*\)/g;
@@ -115,6 +116,16 @@ function templateRegex(pageFile) {
 
 const jsonIds = (text, key, idOf) => { try { return new Map(JSON.parse(text)[key].map((item) => [idOf(item), JSON.stringify(item)])); } catch { return new Map(); } };
 const gitShow = (ref, path) => { try { return execFileSync("git", ["show", `${ref}:${path}`], { cwd: repoRoot, encoding: "utf8", maxBuffer: 1 << 28 }); } catch { return ""; } };
+/** 대회 id 를 열쇠로 한 자료(race-venues.json · race-courses.json: { "<대회 id>": … }) → 값이 바뀌거나 빠지거나 새로 생긴 id. */
+export function keyedChanges(beforeText, afterText) {
+  const parse = (text) => { try { return new Map(Object.entries(JSON.parse(text)).map(([id, value]) => [id, JSON.stringify(value)])); } catch { return new Map(); } };
+  const before = parse(beforeText);
+  const after = parse(afterText);
+  const ids = new Set();
+  for (const [id, value] of after) if (before.get(id) !== value) ids.add(id);
+  for (const id of before.keys()) if (!after.has(id)) ids.add(id);
+  return [...ids];
+}
 function changedIds(path, key, idOf, base) {
   const before = jsonIds(gitShow(base, path), key, idOf);
   const after = jsonIds(readFileSync(join(repoRoot, path), "utf8"), key, idOf);
@@ -166,6 +177,15 @@ export async function affected({ changed, base }) {
     if (SHARED.some((rule) => rule.test(path))) { markFull(`공용 ${path}`); continue; }
     if (!path.startsWith("site/")) { markFull(`사이트 밖 ${path}`); continue; }
     const file = path.slice("site/".length);
+    if (RACE_KEYED.has(file)) {
+      // 대회마다 따로인 자료(장소 · 코스 선): 바뀐 대회의 상세 쪽만 + 이 자료를 부르는 다른 쪽. 대회 상세 나머지 쪽은 대표 쪽이 보고,
+      // 전체는 next 에 들어온 뒤 · 밤 검사 · main PR 이 본다(races.json 과 같은 규칙). 40개가 넘게 바뀌면 예전처럼 그 틀의 모든 쪽.
+      const ids = keyedChanges(gitShow(base, path), readFileSync(join(repoRoot, path), "utf8"));
+      if (ids.length > 40) { addUsers(file, /^$/); continue; }
+      ids.map((id) => `/races/${id}/`).filter((route) => allRoutes.includes(route)).forEach((route) => routes.add(route));
+      addUsers(file, ITEM_PAGES);
+      continue;
+    }
     if (file === "data/races.json") {
       const ids = changedIds(path, "races", (race) => race.id, base);
       if (ids.length > 40) { markFull(`대회 자료 ${ids.length}개 바뀜`); continue; }
