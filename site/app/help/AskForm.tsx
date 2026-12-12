@@ -4,12 +4,13 @@
 import { useState } from "react";
 import { IconExternal, IconMail } from "@/components/icons";
 import { Button } from "@/components/ui/ds";
-import { SUPPORT_EMAIL, mailto } from "@/lib/site";
+import { PREMIUM_VISIBLE, SUPPORT_EMAIL, mailto } from "@/lib/site";
 import { copyAddress } from "./ContactButton";
 
 // 메일 주소 줄(mailto)은 길이에 한계가 있어 짧게 받는다. 긴 이야기는 열린 메일에서 이어 쓴다.
 const MAX = 400;
-const KINDS = ["계정·로그인", "기록·기기 연결", "훈련·플랜", "프리미엄·결제", "환불", "대회·장소 정보", "모임·신고", "그 밖의 문의"];
+// ㉒ §65-3: open 단계에는 "프리미엄·결제" · "환불" 문의 종류 없음.
+const KINDS = ["계정·로그인", "기록·기기 연결", "훈련·플랜", "프리미엄·결제", "환불", "대회·장소 정보", "모임·신고", "그 밖의 문의"].filter((kind) => PREMIUM_VISIBLE || (kind !== "프리미엄·결제" && kind !== "환불"));
 
 export function AskForm() {
   const [kind, setKind] = useState(KINDS[0]);

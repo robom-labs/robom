@@ -3,7 +3,7 @@
 // 내 동네: 서버(회원)에는 시·군·구만(regionCode), 동은 이 기기에만(§62-A ①).
 // 닉네임은 확인해서 "쓸 수 있는 닉네임"이어야 "다음"이 열린다. 저장 때 서버가 다시 확인하고, 그사이 남이 가져갔으면 "방금 다른 분이…".
 // 만 14세 확인(§32): 경계 해에 태어났으면 "생일이 지났나요?"를 한 번 더 묻고, 아니면 가입을 멈춘다.
-// 대개편 10: "다음"이 꺼져 있으면 왜 꺼졌는지 한 줄(닉네임 확인 · 출생연도 · 생일). 위치 안내는 실제 동작 그대로(누를 때만 · 시·군·구 이름만 이 브라우저에).
+// 대개편 10: "다음"이 꺼져 있으면 왜 꺼졌는지 한 줄(닉네임 확인 · 출생연도 · 생일). 위치 안내는 실제 동작 그대로(누를 때만 · 좌표는 이 기기에서만 · 서버엔 시·군·구만).
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { IconArrowRight, IconChevronDown, IconPin } from "@/components/icons";
 import { NicknameField, useNicknameCheck } from "@/components/auth/NicknameField";
@@ -138,7 +138,7 @@ export function ProfileStep() {
               {locating === "asking" ? "위치 찾는 중" : "내 위치 확인하기"}
             </Button>
             <p className="wc-loc-say" role="status">
-              {locating === "found" ? <>지금 위치 · <b>{region.label}</b></> : locating !== "idle" && locating !== "asking" ? LOC_SAY[locating] : <>위치는 이 버튼을 누를 때만 써요 · 좌표는 보내지 않고 찾은 시·군·구 이름만 이 브라우저에 기억해요 · <a href="/terms/location/">위치 약관</a></>}
+              {locating === "found" ? <>지금 위치 · <b>{region.label}</b></> : locating !== "idle" && locating !== "asking" ? LOC_SAY[locating] : <>위치는 이 버튼을 누를 때만 써요 · 좌표는 이 기기에서만 쓰고, 서버엔 시·군·구만 가요 · <a href="/terms/location/">위치 약관</a></>}
             </p>
           </div>
         )}
