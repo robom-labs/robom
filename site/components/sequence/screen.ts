@@ -71,6 +71,45 @@ export function countdownShow(view: Pick<SeqView, "status" | "phase" | "left">, 
   return view.left;
 }
 
+// ── 시작 카운트다운(19-C4 "Go" · 고리 규칙 63-5 가) ──
+/** 3 · 2 · 1 은 1초씩, START! 는 0.7초. 블록 시간은 START! 가 끝난 뒤에 흘러요. */
+export const GO_BEAT_MS = 1000;
+export const GO_START_MS = 700;
+/** 3 · 2 · 1 · 0(= START!) */
+export type GoBeat = 3 | 2 | 1 | 0;
+/** 누른 뒤 지난 시간 → 지금 박자. 다 끝났으면 null(그때 블록을 시작해요). */
+export function goBeat(elapsedMs: number): GoBeat | null {
+  const ms = Math.max(0, elapsedMs);
+  if (ms < 3 * GO_BEAT_MS) return (3 - Math.floor(ms / GO_BEAT_MS)) as GoBeat;
+  return ms < 3 * GO_BEAT_MS + GO_START_MS ? 0 : null;
+}
+/** 카운트다운은 눌러서 달리기 · 걷기 블록에 들어갈 때만. */
+export const needsGo = (kind: BlockKind | null | undefined) => kind === "run" || kind === "walk";
+
+/** 글자 잉크 비율(시안 Go-meas.json inkRatio): 글자 크기 대비 잉크 높이 · 위아래 치우침 · 옆 치우침 · START! 폭. */
+export const GO_INK = { H: 0.709, DY: 0.0526, DX: 0.0255, ST_W: 2.4545 } as const;
+/**
+ * 카운트다운 치수(px). 고리 하나 = 지름 min(폭 92%, 높이 48%) · 가운데 높이 42% · 3 · 2 · 1 내내 그대로.
+ * 숫자 잉크 높이 = 고리 지름의 76% → 글자 크기 = 잉크 ÷ INK_H. 글자 칸을 dx · dy 만큼 옮기면 잉크가 고리 한가운데에 와요.
+ * START! 글자 폭 = 화면 폭 90%. sequence.css 의 .sq-go 가 같은 식을 cqw · cqh 로 써요.
+ */
+export function countdownSizes(w: number, h: number) {
+  const ring = Math.min(w * 0.92, h * 0.48);
+  const ink = ring * 0.76;
+  const digit = ink / GO_INK.H;
+  const start = (w * 0.9) / GO_INK.ST_W;
+  return { ring, cx: w / 2, cy: h * 0.42, ink, digit, dx: -digit * GO_INK.DX, dy: -digit * GO_INK.DY, start, startDy: -start * GO_INK.DY };
+}
+
+/**
+ * 화면에 큰 숫자는 하나만(화면에 숫자 둘 0): 시작 카운트다운이 보이면 끝 10초 숫자(.sq-count)와
+ * 본문(달리기 시계 · 넘어가기 숫자 · 멈춤 시계)을 그리지 않아요.
+ */
+export function bigLayers(view: Pick<SeqView, "status" | "phase" | "left">, reduced: boolean, go: GoBeat | null) {
+  if (go !== null) return { go, count: null, body: false };
+  return { go: null, count: countdownShow(view, reduced), body: true };
+}
+
 export type Tone = "easy" | "tempo" | "fast" | "rest" | "walk" | BlockKind;
 const FAST: readonly StepKind[] = ["interval", "repeat", "stride", "hill", "race"];
 const TEMPO: readonly StepKind[] = ["tempo", "marathon"];

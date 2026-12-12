@@ -2,6 +2,7 @@
 // 기기(localStorage `robom:me:v1`)가 먼저고, 회원 프로필 값이 있으면 빈 칸만 채운다. 전부 서버 없이 계산.
 import { tanakaMaxHr } from "@/lib/insights/zones";
 import { paceSetFromRace, vdotOf, type PaceSet } from "@/lib/plan-engine/paces";
+import { solvePace } from "@/lib/tools-engine/pace";
 
 export const ME_STORAGE_KEY = "robom:me:v1";
 
@@ -79,6 +80,15 @@ export function subscribeMe(onChange: () => void) {
 export const meVdot = (me: MeValues) => (me.race ? vdotOf(me.race.km, me.race.sec) : null);
 /** 내 훈련 페이스 한 벌. 기록이 없으면 null(화면은 범위만 보인다). */
 export const mePaces = (me: MeValues): PaceSet | null => (me.race ? paceSetFromRace(me.race.km, me.race.sec) : null);
+/**
+ * "내 페이스" 한 값(초/km): 최근 기록(거리 · 시간)을 도구 엔진의 페이스 계산(solvePace)에 그대로 넣은 값.
+ * 도구 화면 "내 페이스"(제한시간 체크 · me: race)와 같은 값이에요. 정모 거르기 [내 페이스]가 써요. 기록이 없으면 null.
+ */
+export function mePace(me: MeValues): number | null {
+  if (!me.race) return null;
+  const solved = solvePace({ km: me.race.km, sec: me.race.sec });
+  return solved.ok ? solved.pace : null;
+}
 /** 최대심박: 직접 넣은 값 → 없으면 나이로(208 − 0.7 × 나이). */
 export const meHrMax = (me: MeValues) => me.hrMax ?? (me.age != null ? Math.round(tanakaMaxHr(me.age)) : null);
 /** 빈 칸 이름(도구가 "이 값이 필요해요" 한 줄을 고를 때). */

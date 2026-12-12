@@ -72,6 +72,48 @@ test("큰 카운트다운: 끝 10초만 · 짧은 차례 · 움직임 줄이기�
   assert.equal(S.countdownShow({ status: "block", phase: { ...phase, sec: 10 }, left: 5 }, false), null, "10초 이하 차례는 늘 카운트다운이 되니 안 띄움");
 });
 
+test("시작 카운트다운 박자: 3 · 2 · 1 은 1초씩, START! 0.7초 뒤 끝 · 달리기 · 걷기만", () => {
+  assert.deepEqual([0, 999, 1000, 1999, 2000, 2999, 3000, 3699, 3700].map(S.goBeat), [3, 3, 2, 2, 1, 1, 0, 0, null]);
+  assert.equal(S.goBeat(-50), 3, "누르기 전 시각이면 3");
+  assert.deepEqual(["run", "walk", "warmup", "strength", "cooldown", "drill", "rest", null, undefined].map(S.needsGo), [true, true, false, false, false, false, false, false, false]);
+});
+
+test("카운트다운 고리 규칙: 360×780 은 고리 331 · 가운데 328 · 숫자 잉크 76%, 968×680 은 높이 48%", () => {
+  const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg} ${a} ≠ ${b}`);
+  const phone = S.countdownSizes(360, 780);
+  near(phone.ring, 331, 0.5, "고리 지름 = 폭 92%");
+  near(phone.cy, 328, 0.5, "고리 가운데 = 높이 42%");
+  near(phone.cx, 180, 0, "고리 가운데 = 폭 절반");
+  near(phone.ink / phone.ring, 0.76, 1e-9, "숫자 잉크 = 고리 76%");
+  near(phone.digit * S.GO_INK.H, phone.ink, 1e-9, "글자 크기 × 잉크 비율 = 잉크");
+  near(phone.digit, 354, 1.5, "시안 글자 크기(Go-meas fs 354)");
+  near(phone.start, 132, 0.5, "START! 글자 크기(Go-meas fs 132)");
+  near(phone.start * S.GO_INK.ST_W, 360 * 0.9, 1e-9, "START! 폭 = 화면 90%");
+  near(phone.dx, -9.03, 0.1, "숫자 3 옆 치우침(시안 9.03px)");
+  near(phone.dy, -18.6, 0.3, "숫자 위아래 치우침");
+  const pc = S.countdownSizes(968, 680);
+  near(pc.ring, 680 * 0.48, 1e-9, "넓은 화면은 높이 48% 가 고리를 정함");
+  near(pc.cy, 680 * 0.42, 1e-9);
+  near(pc.ink / pc.ring, 0.76, 1e-9);
+  near(pc.start * S.GO_INK.ST_W, 968 * 0.9, 1e-9);
+  // 박자가 바뀌어도 고리는 같은 함수 · 같은 값(3 · 2 · 1 내내 그대로)
+  assert.deepEqual(S.countdownSizes(360, 780), phone);
+});
+
+test("화면에 큰 숫자는 하나: 시작 카운트다운 동안 끝 10초 숫자 · 본문 숫자 없음", () => {
+  const phase = { type: "work", name: "이지", sec: 1200, group: 0, rep: 1, reps: 1 };
+  const big = (layers) => (layers.go !== null ? 1 : 0) + (layers.count !== null ? 1 : 0) + (layers.body ? 1 : 0);
+  for (const view of [{ status: "block", phase, left: 5 }, { status: "gap", phase: null, left: 0 }, { status: "ready", phase: null, left: 0 }, { status: "paused", phase, left: 5 }]) {
+    for (const beat of [3, 2, 1, 0]) {
+      const layers = S.bigLayers(view, false, beat);
+      assert.deepEqual(layers, { go: beat, count: null, body: false }, `${view.status} · ${beat}`);
+      assert.equal(big(layers), 1, "숫자 둘 0");
+    }
+  }
+  assert.deepEqual(S.bigLayers({ status: "block", phase, left: 5 }, false, null), { go: null, count: 5, body: true }, "카운트다운이 없으면 그대로");
+  assert.deepEqual(S.bigLayers({ status: "block", phase, left: 5 }, true, null), { go: null, count: null, body: true });
+});
+
 test("이어 하기 카드 글: 어제 멈춤 · 남은 블록 · 남은 분 · 어디부터", () => {
   let s = go(fresh(), { type: "start", now: T0 }, { type: "tick", now: at(135) }, { type: "go", now: at(140) }, { type: "tick", now: at(140 + 600) }, { type: "pause", now: at(740) });
   const card = Q.resumeCard(s);

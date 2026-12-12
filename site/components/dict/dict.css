@@ -7,14 +7,6 @@
 
 /* 검색 칸 */
 .dict-search { display: grid; gap: var(--sp-2); }
-.dict-search-box { position: relative; display: flex; align-items: center; min-height: var(--btn-lg); border: 2px solid var(--c-line); border-radius: var(--rad-md); background: var(--c-surface); }
-.dict-search-box:focus-within { border-color: var(--c-accent); }
-.dict-search-ic { flex: none; margin-left: var(--sp-4); color: var(--c-text-2); }
-.dict-search-input { flex: 1 1 auto; min-width: 0; min-height: var(--btn-lg); padding: 0 var(--sp-3); border: 0; background: transparent; color: var(--c-text); font: inherit; font-size: var(--fs-body); font-weight: var(--fw-bold); outline: none; }
-.dict-search-input::placeholder { color: var(--c-text-2); font-weight: var(--fw-regular); }
-.dict-search-input::-webkit-search-cancel-button { appearance: none; }
-.dict-search-x { display: grid; place-items: center; flex: none; width: var(--tap); height: var(--tap); margin-right: var(--sp-1); border-radius: var(--rad-pill); color: var(--c-text-2); cursor: pointer; }
-.dict-search-x:hover { background: var(--c-hover); color: var(--c-text); }
 .dict-search-hint { margin: 0; color: var(--c-text-2); font-size: var(--fs-sub); line-height: var(--lh-tight); }
 
 /* 오늘의 러닝 용어 */
