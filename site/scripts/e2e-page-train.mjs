@@ -1,6 +1,8 @@
-// 훈련(/train/) 쪽을 실제 배포 결과(dist/static)에서 브라우저로 눌러 본다(REVISION §50, 보드 PcTrain25Run·Gym·Diet).
-// PC(1440·1280): 카드 40 → 오른쪽 자세히 보기(따라옴), 거르기(목적·별 여러 개·장소)·정렬·결과 수, 프리미엄 3개(숫자 없음) · 태블릿(834)·휴대폰(390): 시트·거르기 접기.
-// 헬스(몸 지도 확대·동작 자세히 틀·프로그램 주차)·식단(일~토 칸·달리기 시각 규칙·장보기), 가로 넘침·접근성(axe)·콘솔 오류·화면에 보이는 코랄 주 버튼 1개.
+// 훈련(/train/) 쪽을 실제 배포 결과(dist/static)에서 브라우저로 눌러 본다(⑱-1 판 Fit · ⑱-15).
+// 11 폭(320 · 360 · 390 · 430 · 768 · 800 · 820 · 1024 · 1180 · 1280 · 1440): fitcheck 0 · 칩/칸 글자 가운데(1px) · 누르는 곳 44px · 하단바 가림 0 ·
+// 가로 넘침 0 · 보이는 코랄 주 버튼 1 · 트랙 그림 4크기 · 폭마다 배치(폰 카드 / 태블릿 세로 표 4칸 + 첫 칸 붙잡기 / 가로 · PC 표 60 : 자세히 40).
+// 390 · 820 · 1440: 범위 밖 칸 → 가까운 시간 · [+ 넣기] → 새로 고친 뒤 남음 · [오늘 N분] · 걷기 · km/h · 유명 훈련 · 수준 칩 → 쉬운 화면.
+// 옛 주소 /train/#id 창의 [+ 오늘에 넣기] · 근력 · 식단(1차 고침), 접근성(axe) · 콘솔 오류.
 // 먼저 `npm run build && node scripts/prerender-static.mjs` 가 돌아 있어야 한다(`npm run test:e2e` 가 함께 돌린다).
 import assert from "node:assert/strict";
 import { mkdir, readFile } from "node:fs/promises";
@@ -17,6 +19,10 @@ const baseUrl = (externalBase || `http://127.0.0.1:${port}`).replace(/\/$/, "");
 const outputDir = process.env.SHOTS_DIR || fileURLToPath(new URL("../screenshots/train/", import.meta.url));
 const axeSource = await readFile(new URL("../node_modules/axe-core/axe.min.js", import.meta.url), "utf8");
 
+const fitcheckSource = await readFile(new URL("./lib/fitcheck.js", import.meta.url), "utf8");
+const DAYS_KEY = "robom:days:v1";
+const ME_KEY = "robom:me:v1";
+
 const noOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
 const visiblePrimary = (page) => page.evaluate(() => [...document.querySelectorAll(".ui-btn--primary")].filter((el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return r.width > 0 && r.height > 0 && s.visibility !== "hidden" && !el.closest("dialog:not([open])"); }).map((el) => el.textContent.trim()));
 async function axe(page, name) {
@@ -26,14 +32,20 @@ async function axe(page, name) {
   const violations = await page.evaluate(async () => (await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa"] } })).violations.map(({ id, nodes }) => ({ id, targets: nodes.slice(0, 5).map((node) => node.target) })));
   assert.deepEqual(violations, [], `${name} 접근성 위반: ${JSON.stringify(violations)}`);
 }
+/** 하이드레이션이 끝날 때까지(고르기 화면의 수준 칩 또는 옛 #id 창). */
 async function open(page, path) {
   const response = await page.goto(`${baseUrl}${path}`, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')].every((link) => link.sheet));
-  await page.waitForFunction(() => { const button = document.querySelector(".tr-card-pick"); return Boolean(button) && Object.keys(button).some((key) => key.startsWith("__react")); });
+  await page.waitForFunction(() => { const button = document.querySelector(".fp-level, .tr-tabs button"); return Boolean(button) && Object.keys(button).some((key) => key.startsWith("__react")); });
   return response;
 }
 const tab = (page, name) => page.locator(`.tr-tabs .ui-seg button:has-text("${name}")`).click();
-const shownCount = async (page) => Number(await page.locator(".tr-count .num").innerText());
+const readStore = (page, key) => page.evaluate((name) => JSON.parse(localStorage.getItem(name) || "null"), key);
+/** 저장된 블록 제목(모든 날 · 모든 줄). */
+const savedTitles = async (page) => {
+  const days = await readStore(page, DAYS_KEY);
+  return (days?.lines ?? []).flatMap((line) => line.blocks.map((block) => `${block.suggested ? "~" : ""}${block.title}`));
+};
 const watchErrors = (page) => {
   const errors = [];
   page.on("console", (message) => { if (message.type() === "error") errors.push(`${message.text()} @ ${message.location().url || "inline"}`); });
@@ -43,6 +55,53 @@ const watchErrors = (page) => {
   page.on("requestfailed", (request) => { if (!/ERR_ABORTED|cancel/i.test(request.failure()?.errorText ?? "")) errors.push(`request failed: ${request.url()}`); });
   return errors;
 };
+/** 글자 맞춤(scripts/lib/fitcheck.js): 쪽 전체 높이로 늘려서 root 안을 잰다. */
+async function fit(page, selector) {
+  await page.evaluate(() => document.fonts?.ready);
+  const size = page.viewportSize();
+  const full = await page.evaluate(() => Math.min(document.documentElement.scrollHeight, 16000));
+  if (full > size.height) { await page.setViewportSize({ width: size.width, height: full }); await page.waitForTimeout(300); }
+  const found = await page.evaluate(({ src, sel }) => { if (!window.__fitcheck) (0, eval)(src); const root = document.querySelector(sel); return root ? window.__fitcheck(root) : [{ kind: "missing", text: sel }]; }, { src: fitcheckSource, sel: selector });
+  if (full > size.height) { await page.setViewportSize(size); await page.waitForTimeout(150); }
+  return found;
+}
+/** 칩 · 버튼 · 칸 글자가 상자 가운데(1px 안). 보이는 것만 잰다. */
+const offCenter = (page, selector, axis = "xy") => page.evaluate(({ sel, axis }) => {
+  const out = [];
+  for (const el of document.querySelectorAll(sel)) {
+    const box = el.getBoundingClientRect();
+    if (box.width < 1 || box.height < 1 || getComputedStyle(el).visibility === "hidden" || el.closest("dialog:not([open])")) continue;
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const parts = [...range.getClientRects()].filter((r) => r.width >= 1);
+    if (!parts.length) continue;
+    const left = Math.min(...parts.map((r) => r.left)), right = Math.max(...parts.map((r) => r.right));
+    const top = Math.min(...parts.map((r) => r.top)), bottom = Math.max(...parts.map((r) => r.bottom));
+    const cs = getComputedStyle(el);
+    const bl = parseFloat(cs.borderLeftWidth), br = parseFloat(cs.borderRightWidth), bt = parseFloat(cs.borderTopWidth), bb = parseFloat(cs.borderBottomWidth);
+    const dx = (left + right) / 2 - (box.left + bl + box.right - br) / 2;
+    const dy = (top + bottom) / 2 - (box.top + bt + box.bottom - bb) / 2;
+    if ((axis.includes("x") && Math.abs(dx) > 1) || (axis.includes("y") && Math.abs(dy) > 1)) out.push(`${el.className} "${el.textContent.trim().slice(0, 16)}" dx ${dx.toFixed(1)} dy ${dy.toFixed(1)}`);
+  }
+  return out;
+}, { sel: selector, axis });
+/** 보이는 버튼은 44px 이상 · 폰 글자는 13px 이상(svg 글자는 fitcheck 가 12px 로 잰다). */
+const smallTaps = (page) => page.evaluate(() => [...document.querySelectorAll(".fp button, .fp summary")].filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !el.closest("dialog:not([open])") && (r.height < 43.5 || r.width < 43.5); }).map((el) => `${el.className} "${el.textContent.trim().slice(0, 12)}" ${Math.round(el.getBoundingClientRect().width)}×${Math.round(el.getBoundingClientRect().height)}`));
+const smallText = (page) => page.evaluate(() => [...document.querySelectorAll(".fp *")].filter((el) => {
+  if (el.closest("svg") || el.closest(".sr-only")) return false;
+  const own = [...el.childNodes].some((node) => node.nodeType === 3 && node.textContent.trim());
+  const r = el.getBoundingClientRect();
+  return own && r.width > 2 && r.height > 2 && parseFloat(getComputedStyle(el).fontSize) < 12.95;
+}).map((el) => `${el.className || el.tagName} "${el.textContent.trim().slice(0, 12)}" ${getComputedStyle(el).fontSize}`));
+/** 표 상자: 실제 넘침 · data-overflow · 밀기 힌트 보임 · 가로 막대 높이. */
+const tableSwipe = (page) => page.evaluate(() => {
+  const box = document.querySelector(".fp-tablebox");
+  const wrap = box.querySelector(".fp-tablewrap");
+  const hint = box.querySelector(".fp-swipe").getBoundingClientRect();
+  return { over: wrap.scrollWidth > wrap.clientWidth + 1, flag: box.dataset.overflow, hint: hint.width > 0 && hint.height > 0, bar: wrap.offsetHeight - wrap.clientHeight, overflowX: getComputedStyle(wrap).overflowX };
+});
+const shown = (page, selector) => page.locator(selector).first().evaluate((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden"; }).catch(() => false);
+const rect = (page, selector) => page.locator(selector).first().evaluate((el) => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, right: r.right, bottom: r.bottom }; });
 
 const server = externalBase ? null : await startStaticServer({ port });
 await mkdir(outputDir, { recursive: true });
@@ -51,202 +110,324 @@ const browser = await (browserName === "webkit" ? webkit : chromium).launch(proc
 pinPreviewDay(browser);
 
 try {
-  // ── PC ──
-  for (const [width, height] of [[1440, 1000], [1280, 800]]) {
-    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: "reduce" });
+  const SIZES = [[320, 640], [360, 800], [390, 844], [430, 932], [768, 1024], [800, 1280], [820, 1180], [1024, 768], [1180, 820], [1280, 800], [1440, 900]];
+  const FLOW = new Set([390, 820, 1440]);
+  const counts = { fit: 0, center: 0, sizes: 0 };
+  for (const [width, height] of SIZES) {
+    const phone = width < 768;
+    const wide = width >= 1024;
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: "reduce", hasTouch: phone });
     await stubKmaWeather(context); // 윗줄 날씨 칩: 기상청 예보 파일(합친 뒤 404 콘솔 오류 막기)
     const page = await context.newPage();
     const errors = watchErrors(page);
     await open(page, "/train/");
+
+    // ── 모든 폭: 겹침 · 잘림 · 글자 가운데 · 하단바 가림 0, 가로 넘침 0, 주 버튼 하나 ──
     assert.equal(await noOverflow(page), true, `${width}: 가로 스크롤`);
-    assert.equal(await page.locator(".tr-card").count(), 40, `${width}: 카드 40`);
-    // 카드 그림은 모두 높이 44px(같은 바닥선).
-    const heights = await page.locator(".tr-card .tr-mini").evaluateAll((els) => [...new Set(els.map((el) => Math.round(el.getBoundingClientRect().height)))]);
-    assert.deepEqual(heights, [44], `${width}: 그림 높이 ${heights}`);
-    // 오른쪽 좁은 칸은 없다(§57). 카드는 넓게, 누르면 가운데 큰 창.
-    assert.equal(await page.locator(".tr-panel").count(), 0, `${width}: 오른쪽 칸 없음`);
-    const cols = await page.locator(".tr-cards").first().evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").length);
-    assert.ok(cols >= 3, `${width}: 카드 ${cols}줄`);
-    assert.deepEqual(await visiblePrimary(page), [], `${width}: 닫힌 목록에 코랄 없음`);
-    const sheet = page.locator("dialog.tr-sheet[open]");
-    await page.locator('.tr-card:has(.tr-card-pick:text-is("파틀렉")) .tr-card-pick').click();
-    await sheet.waitFor();
-    assert.equal(await sheet.locator("h2").innerText(), "파틀렉", `${width}: 고른 훈련`);
-    assert.doesNotMatch(page.url(), /\.rsc/, `${width}: 고르기는 쪽 이동이 아니다`);
-    const box = await sheet.boundingBox();
-    assert.ok(box && box.width >= 900 && Math.abs(box.x + box.width / 2 - width / 2) < 4 && box.y >= 20, `${width}: 가운데 큰 창 ${JSON.stringify(box)}`);
-    for (const label of ["시간", "거리", "장소", "난이도"]) assert.equal(await sheet.locator(`dt:text-is("${label}")`).count(), 1, `${width}: 요약 ${label}`);
-    for (const label of ["예시 세션", "이렇게 해요", "왜 좋아요", "조심할 점", "이런 분께", "비슷한 훈련"]) assert.equal(await sheet.locator("h3", { hasText: label }).count(), 1, `${width}: ${label}`);
-    assert.equal(await sheet.locator(".tr-scene").isVisible(), true, `${width}: 큰 그림`);
-    assert.equal(await sheet.locator(".tr-flow li[data-main]").count(), 1, `${width}: 예시 세션 본 훈련`);
-    assert.match(await sheet.locator(".tr-flow").innerText(), /빠르게 2분 \+ 편하게 2분\s*× \d+/, `${width}: 예시 세션`);
-    assert.match(await sheet.innerText(), /10K 52:10 기준/);
-    assert.deepEqual(await visiblePrimary(page), ["내 플랜에 넣기"], `${width}: 창의 코랄 주 버튼 1개`);
-    // 버튼 줄은 창 맨 아래에 늘 보인다.
-    const acts = await sheet.locator(".tr-detail-acts").boundingBox();
-    assert.ok(acts && Math.abs(acts.y + acts.height - (box.y + box.height)) <= 2, `${width}: 버튼 줄이 창 맨 아래`);
-    // 시간 고르기 → 요약 칸의 시간이 바뀐다
-    const quick = sheet.locator('.tr-time-quick button[aria-pressed="false"]').first();
-    const label = await quick.innerText();
-    await quick.click();
-    assert.equal(await sheet.locator(".tr-sum dd").first().innerText(), label, `${width}: 시간 바꾸기`);
-    // 내 플랜에 넣기 → 넣음
-    await sheet.locator(".ui-btn--primary").click();
-    assert.match(await sheet.locator(".ui-btn--primary").innerText(), /내 플랜에 넣음/);
-    if (width === 1440) {
-      await axe(page, "훈련 자세히 보기 창 1440");
-      await page.screenshot({ path: resolve(outputDir, `train-detail-${width}.png`) });
+    assert.deepEqual(await fit(page, ".tr"), [], `${width}: 글자 맞춤(fitcheck)`);
+    const center = [
+      ...(await offCenter(page, ".fp .ui-chip, .fp-mode button, .fp-today, .fp-colbtn, .tr-tabs .ui-seg button")),
+      ...(phone ? [] : await offCenter(page, ".fp-table .fp-cell")),
+    ];
+    assert.deepEqual(center, [], `${width}: 칩 · 칸 글자 가운데`);
+    assert.deepEqual(await smallTaps(page), [], `${width}: 누르는 곳 44px`);
+    if (phone) assert.deepEqual(await smallText(page), [], `${width}: 폰 글자 13px`);
+    assert.equal((await visiblePrimary(page)).length, 1, `${width}: 보이는 코랄 주 버튼 1 ${await visiblePrimary(page)}`);
+    counts.fit += 1;
+    counts.center += 1;
+    // 트랙 그림은 4크기만: 칩 56×36 · 카드 120×76 · 크게 320×200(폭이 좁으면 같은 비율로 줄임).
+    // PC(1024+) 표 칸의 카드만 칸 폭에 맞춰 같은 비율로 48~72px(총괄 12-12 결정: 표가 가로로 밀리지 않게).
+    const sizes = await page.evaluate(() => [...document.querySelectorAll(".tr [data-size]")].map((el) => { const r = el.getBoundingClientRect(); return { size: el.dataset.size, w: Math.round(r.width), h: Math.round(r.height), table: !!el.closest(".fp-table") && window.innerWidth >= 1024 }; }).filter((item) => item.w > 0));
+    for (const item of sizes) {
+      if (item.size === "card" && item.table) assert.ok(item.w >= 48 && item.w <= 72 && Math.abs(item.h / item.w - 76 / 120) < 0.03, `${width}: 표 칸 카드 ${item.w}×${item.h}`);
+      else if (item.size === "card") assert.deepEqual([item.w, item.h], [120, 76], `${width}: 카드 크기`);
+      else if (item.size === "chip") assert.deepEqual([item.w, item.h], [56, 36], `${width}: 칩 크기`);
+      else if (item.size === "large") assert.ok(item.w <= 320 && Math.abs(item.h / item.w - 200 / 320) < 0.02, `${width}: 크게 ${item.w}×${item.h}`);
+      else assert.fail(`${width}: 모르는 크기 ${item.size}`);
     }
-    // 비슷한 훈련 → 창 내용이 바뀐다, Esc 로 닫으면 목록으로
-    await sheet.locator(".tr-sim button").first().click();
-    assert.notEqual(await sheet.locator("h2").innerText(), "파틀렉", `${width}: 비슷한 훈련으로`);
-    if (width === 1280) await page.screenshot({ path: resolve(outputDir, `train-detail-${width}.png`) });
-    await page.keyboard.press("Escape");
-    assert.equal(await page.locator("dialog.tr-sheet[open]").count(), 0, `${width}: Esc 로 닫기`);
-    // 거르기: 목적 회복 → 개수 = 카드 수
-    assert.equal(await shownCount(page), 40);
-    await page.locator('[aria-label="목적"] button:has-text("회복")').click();
-    const recN = await shownCount(page);
-    assert.ok(recN > 0 && recN < 40, `${width}: 회복 ${recN}`);
-    assert.equal(await page.locator(".tr-card").count(), recN);
-    for (const text of await page.locator(".tr-card .tr-pur").allInnerTexts()) assert.equal(text, "회복");
-    await page.locator(".tr-clear").click();
-    // 별 여러 개: ★4 + ★5 = 14 + 7
-    await page.locator('[aria-label="별 4개 · 힘들게"]').click();
-    await page.locator('[aria-label="별 5개 · 아주 힘들게"]').click();
-    assert.equal(await shownCount(page), 21, `${width}: 별 4·5`);
-    await page.locator('[aria-label="장소"] button:has-text("러닝머신")').click();
-    assert.equal(await shownCount(page), 0);
-    assert.match(await page.locator(".tr-empty").innerText(), /조건 하나를 빼 볼까요/);
-    await page.locator(".tr-empty button").click();
-    assert.equal(await shownCount(page), 21, `${width}: 장소 조건 빼기`);
-    await page.locator(".tr-clear").click();
-    assert.equal(await shownCount(page), 40, `${width}: 조건 지우기`);
-    // 정렬: 짧은 순 → 첫 카드가 가장 짧다
-    await page.locator('.ui-seg[aria-label="정렬"] button:has-text("짧은 순")').click();
-    assert.match(await page.locator(".tr-card .tr-card-foot b").first().innerText(), /^(15|20)분$/, `${width}: 짧은 순`);
-    await page.locator('.ui-seg[aria-label="정렬"] button:has-text("기본순")').click();
-    // 프리미엄 3개: 자물쇠, 본 훈련 페이스 숫자는 화면에 없다
-    assert.equal(await page.locator(".tr-card[data-locked]").count(), 3);
-    await page.locator('.tr-card:has(.tr-card-pick:text-is("레이스 페이스런")) .tr-card-pick').click();
-    await sheet.waitFor();
-    assert.match(await sheet.locator(".ui-btn--primary").innerText(), /내 대회 페이스로 열기/);
-    assert.match(await sheet.locator(".tr-steps").innerText(), /프리미엄/);
-    assert.doesNotMatch(await sheet.innerText(), /5:00\/km/, `${width}: 잠긴 페이스 숫자 없음`);
-    await sheet.locator('button[aria-label="설명 닫기"]').click();
-    assert.equal(await page.locator("dialog.tr-sheet[open]").count(), 0, `${width}: 닫기 단추`);
-    // 찾기 주소(#id)로 들어오면 그 훈련이 열린다.
-    await page.goto("about:blank");
-    await open(page, "/train/#yasso-800");
-    await sheet.waitFor();
-    assert.equal(await sheet.locator("h2").innerText(), "야소 800", `${width}: #id 로 열기`);
-    await page.keyboard.press("Escape");
-    if (width === 1440) {
+    counts.sizes += sizes.length;
+    // 수준 칩은 위 왼쪽(맨 처음).
+    const level = await rect(page, ".fp-level");
+    const top = await rect(page, ".fp-top");
+    assert.ok(Math.abs(level.x - top.x) <= 1 && Math.abs(level.y - top.y) <= 1, `${width}: 수준 칩 위 왼쪽`);
+
+    if (phone) {
+      // 폰: 시간 칩 한 줄(가로 밀기) → 종류 카드 6(세로) → [오늘 30분] 하단바 바로 위.
+      assert.equal(await shown(page, ".fp-tablewrap"), false, `${width}: 표 숨김`);
+      assert.equal(await shown(page, ".fp-side"), false);
+      assert.equal(await page.locator(".fp-cards .fp-card").count(), 6);
+      const tops = await page.locator(".fp-times .ui-chip").evaluateAll((els) => [...new Set(els.map((el) => Math.round(el.getBoundingClientRect().top)))]);
+      assert.equal(tops.length, 1, `${width}: 시간 칩 한 줄`);
+      const xs = await page.locator(".fp-card").evaluateAll((els) => [...new Set(els.map((el) => Math.round(el.getBoundingClientRect().left)))]);
+      assert.equal(xs.length, 1, `${width}: 카드 세로 한 줄`);
+      const dock = await rect(page, ".fp-dock");
+      const tabs = await rect(page, ".sh-tabs");
+      assert.ok(Math.abs(dock.bottom - tabs.y) <= 1, `${width}: [오늘 N분] 하단바 바로 위 ${dock.bottom} / ${tabs.y}`);
+      assert.match(await page.locator(".fp-dock .fp-today").innerText(), /오늘\s*30\s*분/);
+      // 맨 아래까지 내려도 마지막 줄(유명 훈련)이 [오늘 N분] · 하단바에 가리지 않는다.
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await page.waitForTimeout(100);
+      const last = await rect(page, ".fp-famous");
+      const dockNow = await rect(page, ".fp-dock");
+      assert.ok(last.bottom <= dockNow.y + 1, `${width}: 하단바 가림 ${last.bottom} > ${dockNow.y}`);
+      await page.evaluate(() => window.scrollTo(0, 0));
+    } else {
+      assert.equal(await shown(page, ".fp-cards"), false, `${width}: 카드 숨김`);
+      assert.equal(await shown(page, ".fp-tablewrap"), true, `${width}: 표`);
+      assert.equal(await page.locator(".fp-table tbody tr").count(), 6);
+      // 첫 칸(종류)은 붙잡고 가로로 민다.
+      assert.equal(await page.locator('.fp-table th[scope="row"]').first().evaluate((el) => getComputedStyle(el).position), "sticky");
+      const scrollable = await page.locator(".fp-tablewrap").evaluate((el) => el.scrollWidth > el.clientWidth + 1);
+      if (scrollable) {
+        const before = await rect(page, '.fp-table th[scope="row"]');
+        await page.locator(".fp-tablewrap").evaluate((el) => { el.scrollLeft = 240; });
+        const after = await rect(page, '.fp-table th[scope="row"]');
+        assert.ok(Math.abs(before.x - after.x) <= 1, `${width}: 첫 칸 붙잡기`);
+        await page.locator(".fp-tablewrap").evaluate((el) => { el.scrollLeft = 0; });
+      }
+      // 밀기 힌트는 실제로 넘칠 때만(첫 화면: 넘치면 보임), 끝까지 밀면 사라짐.
+      const swipe = await tableSwipe(page);
+      assert.equal(swipe.flag, String(swipe.over), `${width}: 넘침 표시 ${JSON.stringify(swipe)}`);
+      assert.equal(swipe.hint, swipe.over, `${width}: 넘칠 때만 밀기 힌트 ${JSON.stringify(swipe)}`);
+      if (swipe.over) {
+        await page.locator(".fp-tablewrap").evaluate((el) => { el.scrollLeft = el.scrollWidth; });
+        await page.waitForTimeout(100);
+        assert.equal((await tableSwipe(page)).hint, false, `${width}: 끝까지 밀면 힌트 없음`);
+        await page.locator(".fp-tablewrap").evaluate((el) => { el.scrollLeft = 0; });
+        await page.waitForTimeout(100);
+      }
+      if (!wide) {
+        // 태블릿 세로: 보이는 시간 칸 4쯤 + 가로 밀기, 자세히는 아래 시트.
+        assert.equal(await shown(page, ".fp-side"), false, `${width}: 오른쪽 자세히 없음`);
+        const fully = await page.evaluate(() => { const wrap = document.querySelector(".fp-tablewrap").getBoundingClientRect(); return [...document.querySelectorAll(".fp-table thead th:not(.fp-corner)")].filter((th) => { const r = th.getBoundingClientRect(); return r.left >= wrap.left - 1 && r.right <= wrap.right + 1; }).length; });
+        assert.ok(fully >= 3 && fully <= 5, `${width}: 보이는 시간 칸 ${fully}`);
+        assert.equal(scrollable, true, `${width}: 가로 밀기`);
+      } else {
+        // 태블릿 가로 · PC: 7시간 칸이 다 보임(몰래 가로로 밀리지 않음 · 총괄 12-12), 칸 그림은 칸 폭에 맞춰 작게(72px 까지).
+        assert.equal(swipe.over, false, `${width}: PC 표는 가로 밀기 없이 다 보임 ${JSON.stringify(swipe)}`);
+        const art = await page.locator(".fp-table [data-size=card]").first().boundingBox();
+        assert.ok(art && art.width >= 48 && art.width <= 72.5, `${width}: 표 칸 그림 폭 ${art?.width}`);
+        if (width === 1024 || width === 1440) await page.screenshot({ path: resolve(outputDir, `train-fit-table-${width}.png`) });
+        // 태블릿 가로 · PC: 표 60 : 자세히 40, 자세히 트랙은 크게.
+        const side = await rect(page, ".fp-side");
+        const body = await rect(page, ".fp-body");
+        const share = side.w / body.w;
+        assert.ok(share > 0.36 && share < 0.44, `${width}: 자세히 몫 ${share.toFixed(2)}`);
+        assert.equal(await page.locator(".fp-side [data-size=large]").count(), 1);
+        assert.deepEqual(await visiblePrimary(page), ["+ 오늘에 넣기"], `${width}: 주 버튼은 자세히의 [넣기]`);
+      }
+    }
+
+    if (FLOW.has(width)) {
+      const sheet = page.locator("dialog.fp-sheet[open]");
+      const detailTitle = async () => (await (wide ? page.locator(".fp-side .fp-dtitle") : sheet.locator(".ui-modal-head h2")).innerText()).replace(/^★/, "").trim();
+      // ── 범위 밖 칸 → 가장 가까운 시간(LSD 20분 → 60분) ──
+      if (phone) {
+        await page.locator('.fp-times .ui-chip:text-is("20분")').click();
+        const off = page.locator(".fp-card[data-off]").filter({ hasText: "LSD" });
+        assert.match(await off.innerText(), /60분부터/);
+        await off.click();
+        assert.equal(await page.locator('.fp-times .ui-chip[aria-pressed="true"]').innerText(), "60분", `${width}: 가까운 시간으로`);
+      } else {
+        const row = page.locator(".fp-table tbody tr").filter({ has: page.locator('th:has-text("LSD")') });
+        await row.locator(".fp-cell[data-off]").first().click();
+        assert.match(await page.locator('.fp-colbtn[aria-pressed="true"]').innerText(), /60/, `${width}: 가까운 시간 칸으로`);
+      }
+      if (!wide) await sheet.waitFor();
+      assert.equal(await detailTitle(), "LSD 60분", `${width}: 가까운 시간 자세히`);
+      if (!wide) {
+        assert.equal(await sheet.locator("[data-size=large]").count(), 1, `${width}: 시트 트랙 크게`);
+        if (width === 390) await axe(page, `자세히 시트 ${width}`);
+        await page.screenshot({ path: resolve(outputDir, `train-fit-detail-${width}.png`) });
+      }
+      // ── [+ 오늘에 넣기] → 블록 줄에 진짜 저장(준비 · 마무리 제안은 흐리게) → 새로 고쳐도 남음 ──
+      const addIn = wide ? page.locator(".fp-side .fp-add") : sheet.locator(".fp-add");
+      await addIn.click();
+      await page.waitForFunction((key) => (localStorage.getItem(key) || "").includes("LSD 60분"), DAYS_KEY);
+      assert.match(await addIn.innerText(), /넣었어요/, `${width}: 넣음 표시`);
+      if (!wide) { await page.keyboard.press("Escape"); await sheet.waitFor({ state: "detached" }).catch(() => {}); }
+      const titles = await savedTitles(page);
+      assert.ok(titles.includes("LSD 60분"), `${width}: 저장 ${titles}`);
+      assert.ok(titles.some((title) => title.startsWith("~")), `${width}: 준비 · 마무리 제안 ${titles}`);
+      const line = await page.locator(".fp-todayline li").count();
+      assert.equal(line, titles.length, `${width}: 오늘 줄`);
+      assert.ok(await page.locator(".fp-todayline li[data-suggested]").count() >= 1, `${width}: 제안은 흐리게`);
+      await page.reload({ waitUntil: "domcontentloaded" });
       await open(page, "/train/");
-      await axe(page, "훈련 1440");
-      await page.screenshot({ path: resolve(outputDir, `train-run-${width}.png`), fullPage: true });
-      // ── 헬스: 몸 지도 → 확대 → 전신, 동작 자세히 틀, 프로그램 주차 ──
-      await tab(page, "헬스");
-      await page.waitForSelector(".tr-stage .tr-full");
-      await page.waitForFunction(() => { const img = document.querySelector(".tr-stage .tr-full"); return img.complete && img.naturalWidth > 0; });
-      assert.ok(await page.locator(".tr-dot").count() >= 5, "몸 지도 점");
-      await page.locator('.tr-dot[aria-label="종아리 보기"]').click();
-      await page.waitForSelector(".tr-zimg img");
-      assert.equal(await page.locator("#tr-part-title").innerText(), "종아리");
-      await page.locator('.tr-zc button[aria-label="더 크게"]').click();
-      assert.match(await page.locator(".tr-zimg").getAttribute("style"), /scale\(1\.5\)/);
-      await page.locator(".tr-inset").click();
-      await page.waitForSelector(".tr-stage .tr-full");
-      assert.match(await page.locator(".tr-movelist").innerText(), /카프레이즈/);
-      assert.equal(await page.locator(".tr-mtb tr").count(), 7, "동작 자세히: 같은 틀 7줄");
-      assert.equal(await page.locator(".tr-ph").count(), 0, "사진 준비 중 칸 없음");
-      await page.locator('.tr-pchips button:has-text("허벅지 앞")').click();
-      await page.locator(".tr-movelist button").filter({ has: page.locator(".tr-mv-t b", { hasText: /^스쿼트/ }) }).click();
-      await page.waitForFunction(() => [...document.querySelectorAll(".tr-seq img")].length === 3 && [...document.querySelectorAll(".tr-seq img")].every((img) => img.complete && img.naturalWidth > 0));
-      await page.locator(".tr-glow-btn").click();
-      assert.equal(await page.locator(".tr-shot-glow").count(), 3, "근육 빛 판");
-      await page.locator('.tr-pgs button:has-text("러너 종아리 강화")').click();
-      assert.equal(await page.locator(".tr-wk button").count(), 4, "4주 프로그램");
-      await page.locator('.tr-wk button:has-text("3주")').click();
-      assert.match(await page.locator(".tr-ab").innerText(), /3주 · A/);
-      assert.deepEqual(await visiblePrimary(page), ["휴대폰으로 따라 하기"], "헬스: 코랄 1개");
-      await axe(page, "헬스 1440");
-      await page.screenshot({ path: resolve(outputDir, `train-gym-${width}.png`), fullPage: true });
-      // ── 식단: 일~토 칸, 달리기 시각을 바꾸면 시간표가 다시 계산된다 ──
-      await tab(page, "식단");
-      assert.equal(await page.locator(".tr-dweek li").count(), 7, "일~토 7칸");
-      assert.match(await page.locator('.tr-dweek button[aria-pressed="true"]').innerText(), /오늘/);
-      assert.match(await page.locator(".tr-tl").innerText(), /롱런 90분/);
-      assert.match(await page.locator(".tr-tl").innerText(), /꿀물·젤/, "75분 넘는 달리기: 달리는 중 간식");
-      const before = await page.locator(".tr-tl").innerText();
-      await page.locator('[aria-label="달리기 시각"] button:has-text("오전 7:00")').click();
-      const after = await page.locator(".tr-tl").innerText();
-      assert.notEqual(after, before, "시각을 바꾸면 시간표가 바뀐다");
-      assert.match(after, /아침밥은 끝난 뒤에 먹어요/, "아침 달리기: 전 간식");
-      await page.locator(".tr-dweek button").nth(3).click();
-      assert.ok(await page.locator(".tr-tl li").count() >= 4);
-      assert.ok(await page.locator(".tr-shop li").count() >= 8, "장보기 목록");
-      await axe(page, "식단 1440");
-      await page.screenshot({ path: resolve(outputDir, `train-diet-${width}.png`), fullPage: true });
+      assert.equal(await page.locator(".fp-todayline li").count(), line, `${width}: 새로 고친 뒤 남음`);
+      assert.deepEqual(await savedTitles(page), titles, `${width}: 저장 그대로`);
+      // ── [오늘 N분]: 추천 1 + 다른 것 2 → 넣기 ──
+      await page.locator(".fp-today").click();
+      await sheet.waitFor();
+      assert.equal(await sheet.locator(".ui-modal-head h2").innerText(), "오늘 쓸 시간");
+      assert.equal(await sheet.locator(".fp-qopt").count(), 3, `${width}: 추천 1 + 다른 것 2`);
+      assert.match(await sheet.locator(".fp-qopt").first().innerText(), /추천/);
+      await sheet.locator('button[aria-label="5분 늘리기"]').click();
+      assert.match(await sheet.locator(".fp-stepper b").innerText(), /35/);
+      await sheet.locator(".fp-add").click();
+      await sheet.waitFor({ state: "detached" });
+      assert.ok((await savedTitles(page)).length > titles.length, `${width}: 오늘 N분 넣기`);
+      // ── 달리기 | 걷기: 걷기 빠르기 3단계 ──
+      await page.locator('.fp-mode button:text-is("걷기")').click();
+      assert.equal(await page.locator('[aria-label="걷기 빠르기"] button').count(), 3, `${width}: 걷기 빠르기 3`);
+      assert.equal(await page.locator(phone ? ".fp-card" : ".fp-table tbody tr").count(), 6, `${width}: 걷기 6종류`);
+      if (width === 1440) await page.screenshot({ path: resolve(outputDir, `train-fit-walk-${width}.png`), fullPage: true });
+      await page.locator('.fp-mode button:text-is("달리기")').click();
+      // ── km/h 로 보기 ──
+      if (wide) {
+        assert.match(await page.locator(".fp-side .fp-pv").innerText(), /\/km/);
+        await page.locator(".fp-kmh").click();
+        assert.equal(await page.locator(".fp-kmh").getAttribute("aria-pressed"), "true");
+        assert.match(await page.locator(".fp-side .fp-pv").innerText(), /km\/h/, `${width}: km/h`);
+        await page.locator(".fp-kmh").click();
+      }
+      // ── 유명 훈련(접힘) → 고르면 자세히 ──
+      await page.locator(".fp-famous summary").click();
+      assert.ok(await page.locator(".fp-fam").count() > 0, `${width}: 유명 훈련 목록`);
+      const famous = (await page.locator(".fp-fam b").first().innerText()).trim();
+      await page.locator(".fp-fam").first().click();
+      if (!wide) await sheet.waitFor();
+      assert.equal(await detailTitle(), famous, `${width}: 유명 훈련 자세히`);
+      if (!wide) await page.keyboard.press("Escape");
+      await page.locator(".fp-famous summary").click();
+      await axe(page, `훈련 고르기 ${width}`);
+      await page.screenshot({ path: resolve(outputDir, `train-fit-${width}.png`), fullPage: true });
+      // ── 수준 칩 → 그림 답 5개 → "1~5분" = 첫걸음 2(기기에 수준만 저장) → 쉬운 화면 ──
+      await page.locator(".fp-level").click();
+      await sheet.waitFor();
+      assert.equal(await sheet.locator(".fp-answer").count(), 5, `${width}: 그림 답 5`);
+      assert.equal(await sheet.locator(".fp-answer [data-size=chip]").count(), 5, `${width}: 답마다 칩 그림`);
+      if (width === 390) await axe(page, `수준 시트 ${width}`);
+      await sheet.locator('.fp-answer:has-text("1~5분")').click();
+      await sheet.waitFor({ state: "detached" });
+      assert.deepEqual(await readStore(page, ME_KEY), { fitLevel: 1 }, `${width}: 수준만 저장`);
+      await page.locator(".fp-one").waitFor();
+      assert.match(await page.locator(".fp-level").innerText(), /내 수준\s*첫걸음 2/);
+      assert.equal(await page.locator(".fp-one .fp-breath").isVisible(), true, `${width}: 숨 기준`);
+      assert.equal(await page.locator(".fp-one .fp-pv").count(), 0, `${width}: 숫자는 눌러야`);
+      await page.locator('.fp-one button:text-is("숫자 보기")').click();
+      assert.equal(await page.locator(".fp-one .fp-pv").isVisible(), true);
+      assert.ok(await page.locator(".fp-prog").count() >= 1, `${width}: 내 프로그램`);
+      assert.deepEqual(await fit(page, ".tr"), [], `${width}: 쉬운 화면 글자 맞춤`);
+      assert.equal((await visiblePrimary(page)).length, 1, `${width}: 쉬운 화면 주 버튼 1`);
+      if (width === 390) await axe(page, `쉬운 화면 ${width}`);
+      await page.screenshot({ path: resolve(outputDir, `train-fit-easy-${width}.png`), fullPage: true });
+      // [전체 보기] → 표, 첫걸음은 그 단계 종류만 + 걷뛰 비율 칩.
+      await page.locator('.fp-progs button:text-is("전체 보기")').click();
+      assert.equal(await page.locator('[aria-label="걷뛰 비율"]').isVisible(), true, `${width}: 걷뛰 비율 칩`);
+      const rows = await page.locator(phone ? ".fp-card" : ".fp-table tbody tr").count();
+      assert.ok(rows >= 1 && rows < 6, `${width}: 첫걸음 단계 종류만 ${rows}`);
+      assert.deepEqual(await fit(page, ".tr"), [], `${width}: 첫걸음 표 글자 맞춤`);
     }
     assert.equal(await noOverflow(page), true, `${width}: 끝 가로 스크롤`);
     assert.deepEqual(errors, [], `${width}: 콘솔 오류`);
     await context.close();
   }
 
-  // ── 태블릿·휴대폰: 시트 ──
-  for (const [width, height] of [[834, 1112], [768, 1024], [390, 844], [360, 800]]) {
-    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: "reduce", hasTouch: width < 768 });
-    await stubKmaWeather(context); // 윗줄 날씨 칩: 기상청 예보 파일(합친 뒤 404 콘솔 오류 막기)
+  // ── 아주 넓은 폭(검사용 1680 · 1920): 넘침 표시가 실제와 같고, 7칸이 다 들어가면 가로 막대 · 밀기 힌트가 없다 ──
+  // 60 : 40 에서도 이제 다 들어가요(PC 칸은 칸 폭에 맞춤). 자세히를 표 아래로 내린 넓은 표에서도 "다 들어감"을 따로 잰다.
+  for (const [width, height] of [[1680, 1000], [1920, 1080]]) {
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: "reduce" });
+    await stubKmaWeather(context);
     const page = await context.newPage();
     const errors = watchErrors(page);
     await open(page, "/train/");
-    assert.equal(await noOverflow(page), true, `${width}: 가로 스크롤`);
-    assert.equal(await page.locator(".tr-panel").count(), 0, `${width}: 오른쪽 칸 없음`);
-    assert.deepEqual(await visiblePrimary(page), [], `${width}: 코랄은 시트에만`);
-    if (width < 768) {
-      assert.equal(await page.locator(".tr-fbody").isVisible(), false, `${width}: 거르기 접힘`);
-      await page.locator(".tr-ftoggle").click();
-      assert.equal(await page.locator(".tr-fbody").isVisible(), true, `${width}: 거르기 펼침`);
-      for (const box of await page.locator(".tr-frow .ui-chip").evaluateAll((els) => els.slice(0, 6).map((el) => el.getBoundingClientRect().height))) assert.ok(box >= 44, `${width}: 칩 높이 ${box}`);
-      await page.locator(".tr-ftoggle").click();
-    }
-    await page.locator(".tr-card-pick").nth(2).click();
-    const sheet = page.locator("dialog.tr-sheet[open]");
-    await sheet.waitFor();
-    const title = await sheet.locator("h2").innerText();
-    assert.ok(title.length > 0, `${width}: 시트 제목`);
-    assert.deepEqual(await visiblePrimary(page), [await sheet.locator(".ui-btn--primary").innerText()], `${width}: 시트 주 버튼`);
-    const box = await sheet.boundingBox();
-    if (width < 768) assert.ok(box && Math.round(box.x) === 0 && Math.round(box.y) === 0 && Math.round(box.width) === width && Math.round(box.height) === height, `${width}: 꽉 찬 화면 ${JSON.stringify(box)}`);
-    else assert.ok(box && Math.abs(box.x + box.width / 2 - width / 2) < 4 && box.width >= width - 60, `${width}: 가운데 큰 창 ${JSON.stringify(box)}`);
-    assert.equal(await sheet.locator(".tr-scene").isVisible(), true, `${width}: 큰 그림`);
-    // 버튼 줄은 화면(창) 맨 아래에 늘 보인다.
-    const acts = await sheet.locator(".tr-detail-acts").boundingBox();
-    assert.ok(acts && Math.abs(acts.y + acts.height - (box.y + box.height)) <= 2, `${width}: 버튼 줄이 맨 아래`);
-    if (width === 390) await page.screenshot({ path: resolve(outputDir, `train-detail-${width}.png`) });
-    if (width === 390 || width === 834) await axe(page, `훈련 시트 ${width}`);
-    // 시트 안 비슷한 훈련 → 내용 바뀜
-    await sheet.locator(".tr-sim button").first().click();
-    assert.notEqual(await sheet.locator("h2").innerText(), title, `${width}: 비슷한 훈련으로`);
-    await sheet.locator('button[aria-label="설명 닫기"]').click();
-    assert.equal(await page.locator("dialog.tr-sheet[open]").count(), 0, `${width}: 시트 닫기`);
-    if (width === 390 || width === 834) {
-      await axe(page, `훈련 ${width}`);
-      await page.screenshot({ path: resolve(outputDir, `train-run-${width}.png`), fullPage: true });
-      await tab(page, "헬스");
-      assert.equal(await noOverflow(page), true, `${width}: 헬스 가로 스크롤`);
-      await axe(page, `헬스 ${width}`);
-      await page.screenshot({ path: resolve(outputDir, `train-gym-${width}.png`), fullPage: true });
-      await tab(page, "식단");
-      assert.equal(await noOverflow(page), true, `${width}: 식단 가로 스크롤`);
-      await axe(page, `식단 ${width}`);
-      await page.screenshot({ path: resolve(outputDir, `train-diet-${width}.png`), fullPage: true });
-    }
+    const now = await tableSwipe(page);
+    assert.equal(now.overflowX, "auto", `${width}: 표 상자 overflow-x auto`);
+    assert.equal(now.flag, String(now.over), `${width}: 넘침 표시 ${JSON.stringify(now)}`);
+    assert.equal(now.hint, now.over, `${width}: 넘칠 때만 밀기 힌트 ${JSON.stringify(now)}`);
+    await page.addStyleTag({ content: ".fp-body { grid-template-columns: minmax(0, 1fr) !important; }" });
+    await page.waitForFunction(() => document.querySelector(".fp-tablebox").dataset.overflow === "false");
+    const fits = await tableSwipe(page);
+    assert.equal(fits.over, false, `${width}: 7칸이 다 들어감 ${JSON.stringify(fits)}`);
+    assert.equal(fits.hint, false, `${width}: 다 들어가면 밀기 힌트 없음`);
+    assert.ok(fits.bar <= 0, `${width}: 다 들어가면 가로 막대 없음 ${fits.bar}`);
     assert.deepEqual(errors, [], `${width}: 콘솔 오류`);
     await context.close();
   }
-  console.log(`train (${browserName}): 1440·1280·834·768·390·360 · 자세히 보기 큰 창(PC 가운데·휴대폰 꽉 찬 화면) · 거르기(별 여러 개)·정렬 · 프리미엄 3 · 헬스 몸 지도·동작 틀·주차 · 식단 규칙·장보기 · axe 0 · console error 0`);
+
+  // ── 찾기(⌘K)의 옛 주소 /train/#id → 그 훈련법 창, [+ 오늘에 넣기] 진짜 저장 ──
+  for (const [width, height] of [[1440, 900], [390, 844]]) {
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: "reduce", hasTouch: width < 768 });
+    await stubKmaWeather(context);
+    const page = await context.newPage();
+    const errors = watchErrors(page);
+    await open(page, "/train/#yasso-800");
+    const sheet = page.locator("dialog.tr-sheet[open]");
+    await sheet.waitFor();
+    assert.equal(await sheet.locator("h2").innerText(), "야소 800", `${width}: #id 로 열기`);
+    for (const label of ["예시 세션", "이렇게 해요", "왜 좋아요", "조심할 점", "이런 분께", "비슷한 훈련"]) assert.equal(await sheet.locator("h3", { hasText: label }).count(), 1, `${width}: ${label}`);
+    assert.equal(await sheet.locator("[data-size=large]").count(), 1, `${width}: 트랙 그림 크게`);
+    assert.equal(await sheet.locator(".tr-chart, .tr-mini, .tr-big").count(), 0, `${width}: 막대 그림 없음`);
+    assert.match(await sheet.innerText(), /10K \d+:\d+ 기준/);
+    assert.deepEqual(await visiblePrimary(page), ["+ 오늘에 넣기"], `${width}: 창의 주 버튼`);
+    assert.equal(await sheet.getByText("내 훈련에 담기").count(), 0, `${width}: 안 되는 버튼 없음`);
+    await sheet.locator(".ui-btn--primary").click();
+    await page.waitForFunction((key) => (localStorage.getItem(key) || "").includes("야소 800"), DAYS_KEY);
+    assert.match(await sheet.locator(".ui-btn--primary").innerText(), /오늘에 넣음/);
+    const acts = await sheet.locator(".tr-detail-acts").boundingBox();
+    const box = await sheet.boundingBox();
+    assert.ok(acts && box && Math.abs(acts.y + acts.height - (box.y + box.height)) <= 2, `${width}: 버튼 줄이 맨 아래`);
+    await axe(page, `훈련법 창 ${width}`);
+    await sheet.locator(".tr-sim button").first().click();
+    assert.notEqual(await sheet.locator("h2").innerText(), "야소 800", `${width}: 비슷한 훈련으로`);
+    await page.keyboard.press("Escape");
+    assert.equal(await page.locator("dialog.tr-sheet[open]").count(), 0, `${width}: Esc 로 닫기`);
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await open(page, "/train/");
+    assert.ok((await savedTitles(page)).includes("야소 800"), `${width}: 새로 고친 뒤 남음`);
+    assert.deepEqual(errors, [], `${width}: 콘솔 오류`);
+    await context.close();
+  }
+
+  // ── 근력 · 식단(1차 고침: 이름 "근력" · 안 되는 버튼 숨김 · 없는 설정 글 없음) ──
+  for (const [width, height] of [[1440, 900], [820, 1180], [390, 844]]) {
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: "reduce", hasTouch: width < 768 });
+    await stubKmaWeather(context);
+    const page = await context.newPage();
+    const errors = watchErrors(page);
+    await open(page, "/train/");
+    await tab(page, "근력");
+    await page.waitForSelector(".tr-stage .tr-full");
+    assert.equal(await noOverflow(page), true, `${width}: 근력 가로 스크롤`);
+    const gymText = await page.locator(".tr-gym").innerText();
+    for (const gone of ["오늘 플랜의 헬스", "헬스 루틴", "러너 헬스", "이 루틴 시작", "이 프로그램 시작", "누르면", "설정에서"]) assert.ok(!gymText.includes(gone), `${width}: 근력에 ${gone} 없음`);
+    if (width === 1440) {
+      await page.waitForFunction(() => { const img = document.querySelector(".tr-stage .tr-full"); return img.complete && img.naturalWidth > 0; });
+      assert.ok(await page.locator(".tr-dot").count() >= 5, "몸 지도 점");
+      await page.locator('.tr-dot[aria-label="종아리 보기"]').click();
+      await page.waitForSelector(".tr-zimg img");
+      assert.equal(await page.locator("#tr-part-title").innerText(), "종아리");
+      await page.locator(".tr-inset").click();
+      await page.waitForSelector(".tr-stage .tr-full");
+      assert.equal(await page.locator(".tr-mtb tr").count(), 7, "동작 자세히: 같은 틀 7줄");
+      await page.locator('.tr-pgs button:has-text("러너 종아리 강화")').click();
+      assert.equal(await page.locator(".tr-wk button").count(), 4, "4주 프로그램");
+      assert.deepEqual(await visiblePrimary(page), ["휴대폰으로 따라 하기"], "근력: 코랄 1개");
+    }
+    // 루틴 [+ 오늘에 넣기]는 진짜 저장.
+    await page.locator('.tr-routine button:has-text("+ 오늘에 넣기")').click();
+    await page.waitForFunction((key) => (localStorage.getItem(key) || "").includes("근력"), DAYS_KEY);
+    await axe(page, `근력 ${width}`);
+    await page.screenshot({ path: resolve(outputDir, `train-gym-${width}.png`), fullPage: true });
+    await tab(page, "식단");
+    assert.equal(await noOverflow(page), true, `${width}: 식단 가로 스크롤`);
+    const dietText = await page.locator(".tr").innerText();
+    for (const gone of ["설정에서 바꿔요", "내 정보에서 바꿔요", "누르면"]) assert.ok(!dietText.includes(gone), `${width}: 식단에 ${gone} 없음`);
+    assert.equal(await page.locator(".tr-mac i, .tr-mac s").count(), 0, `${width}: 막대 없음`);
+    if (width === 1440) {
+      assert.equal(await page.locator(".tr-dweek li").count(), 7, "일~토 7칸");
+      const before = await page.locator(".tr-tl").innerText();
+      await page.locator('[aria-label="달리기 시각"] button:has-text("오전 7:00")').click();
+      assert.notEqual(await page.locator(".tr-tl").innerText(), before, "시각을 바꾸면 시간표가 바뀐다");
+      assert.ok(await page.locator(".tr-shop li").count() >= 8, "장보기 목록");
+    }
+    await axe(page, `식단 ${width}`);
+    await page.screenshot({ path: resolve(outputDir, `train-diet-${width}.png`), fullPage: true });
+    assert.deepEqual(errors, [], `${width}: 콘솔 오류`);
+    await context.close();
+  }
+  console.log(`train (${browserName}): ${SIZES.map(([w]) => w).join("·")} · fitcheck 0 ×${counts.fit} · 글자 가운데 ×${counts.center} · 트랙 크기 ${counts.sizes}개 · 밀기 힌트는 넘칠 때만(+1680 · 1920 다 들어감) · 범위 밖 → 가까운 시간 · 넣기 → 새로 고침 뒤 남음 · 오늘 N분 · 수준 칩 → 쉬운 화면 · #id 창 넣기 · 근력 · 식단 · axe 0 · console error 0`);
 } finally {
   await browser.close();
   server?.close();

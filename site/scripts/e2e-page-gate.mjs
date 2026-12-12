@@ -104,10 +104,16 @@ for (const path of ["/settings/", "/me/"]) {
 {
   const { context, page } = await contextFor({ display: { unit: "mile" } });
   await page.goto(`${baseUrl}/train/`, { waitUntil: "load" });
-  const foot = page.locator(".tr-card-foot").first();
-  await foot.waitFor();
-  await page.waitForFunction(() => /mi/.test(document.querySelector(".tr-card-foot")?.textContent ?? ""));
-  assert.doesNotMatch(await foot.innerText(), /km/, "마일 설정: 훈련 카드에 km 없음");
+  // 훈련(⑱-1 판 Fit · 폰): 카드를 누르면 자세히 시트의 페이스가 /mi, 단위 칩도 mph.
+  const card = page.locator(".fp-card:not([data-off])").first();
+  await card.waitFor();
+  await page.waitForFunction(() => { const el = document.querySelector(".fp-card"); return Boolean(el) && Object.keys(el).some((key) => key.startsWith("__react")); });
+  await card.click();
+  const pace = page.locator(".fp-dsheet .fp-pv");
+  await pace.waitFor();
+  await page.waitForFunction(() => /\/mi$/.test(document.querySelector(".fp-dsheet .fp-pv")?.textContent ?? ""));
+  assert.doesNotMatch(await pace.innerText(), /km/, "마일 설정: 훈련 페이스에 km 없음");
+  assert.equal((await page.locator(".fp-kmh").innerText()).trim(), "mph 로 보기", "마일 설정: 단위 칩 mph");
   await context.close();
 }
 

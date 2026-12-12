@@ -1,6 +1,6 @@
 "use client";
-// 훈련 › 헬스 (REVISION §50, 보드 PcTrain25Gym): 오늘 플랜의 헬스 띠 → 몸 지도(앞·뒤, 점 13개, 누르면 확대·빛, + − 1~2.5배)와 고른 부위의 동작
-// → 헬스 루틴 만들기 → 동작 자세히(모든 동작이 같은 틀) → 러너 헬스 프로그램(누르면 주차표, 주차를 누르면 A·B).
+// 훈련 › 근력 (REVISION §50, 보드 PcTrain25Gym): 오늘 플랜의 근력 띠 → 몸 지도(앞·뒤, 점 13개, 누르면 확대·빛, + − 1~2.5배)와 고른 부위의 동작
+// → 근력 루틴 만들기([+ 오늘에 넣기] = 블록 줄 저장) → 동작 자세히(모든 동작이 같은 틀) → 러너 근력 프로그램(누르면 주차표, 주차를 누르면 A·B).
 // 그림이 없는 동작은 "사진 준비 중" 대신 그 동작의 근육 그림을 크게 보여 준다. 진짜 사람 사진은 쓰지 않는다.
 /* eslint-disable @next/next/no-img-element -- 정적 배포라 이미지 최적화 런타임이 없다. 미리 줄여 둔 webp 를 그대로 쓴다. */
 import { useState } from "react";
@@ -8,6 +8,8 @@ import { IconLock, IconPhone } from "@/components/icons";
 import { NoticeButton, OverlayButton } from "@/components/shell";
 import { buttonClass, toast } from "@/components/ui";
 import { useMemberView } from "@/components/auth/member";
+import { insertBlock, readDays, writeDays } from "@/lib/blocks/store";
+import { useToday } from "@/lib/use-today";
 import {
   MOVES, MOVE_STAR_LABEL, MUSCLES, PREMIUM_PROGRAMS, PROGRAMS, ROUTINE_TIMES, SQUAT_PHOTOS, TODAY_GYM,
   easierHarder, moveText, muscleImg, muscleOf, movesFor, programWeek, routineFor, type Move, type Muscle,
@@ -28,7 +30,6 @@ function BodyMap({ part, onPart }: { part: Muscle; onPart: (key: Muscle) => void
     <section className="ui-card tr-map" aria-labelledby="tr-map-title">
       <div className="tr-dsec-head">
         <h2 id="tr-map-title" className="tr-h">몸 지도</h2>
-        <span className="tr-small">점을 누르면 그 부위로 확대돼요</span>
         <div className="ui-seg tr-view" role="group" aria-label="앞 뒤">
           <button type="button" aria-pressed={shown === "front"} onClick={() => { setView("front"); setZoom(false); }}>앞</button>
           <button type="button" aria-pressed={shown === "back"} onClick={() => { setView("back"); setZoom(false); }}>뒤</button>
@@ -107,7 +108,6 @@ function MoveDetail({ move, onMove }: { move: Move; onMove: (id: string) => void
         <ul className="tr-mis">
           {text.mistakes.map((item) => <li key={item.bad}><b>실수 · {item.bad}</b><span>{item.fix}</span></li>)}
         </ul>
-        <p className="tr-credit">{move.photos ? "그림은 로봄이 그린 그림이에요(시범 · 봄). 진짜 사람 사진은 쓰지 않아요." : CREDIT}</p>
       </div>
       <table className="tr-mtb">
         <tbody>
@@ -129,6 +129,7 @@ function MoveDetail({ move, onMove }: { move: Move; onMove: (id: string) => void
 
 export function GymTab() {
   const member = useMemberView().status === "member";
+  const today = useToday();
   const [part, setPart] = useState<Muscle>("gmed");
   const [moveId, setMoveId] = useState("clamshell");
   const [minutes, setMinutes] = useState<number>(20);
@@ -144,16 +145,22 @@ export function GymTab() {
   const todayProg = PROGRAMS.find((item) => item.id === TODAY_GYM.program)!;
   const onPart = (key: Muscle) => { setPart(key); const first = movesFor(key)[0]; if (first) setMoveId(first.id); };
   const showMove = (id: string) => { setMoveId(id); document.getElementById("tr-move-title")?.scrollIntoView({ block: "start", behavior: "smooth" }); };
+  // 루틴을 오늘 블록 줄에 근력 블록으로(기기 먼저 · ⑱-16).
+  const addRoutine = () => {
+    const edit = insertBlock(readDays(), { kind: "strength", title: `${p.name} 근력 ${routine.minutes}분`, min: routine.minutes }, { date: today }, Date.now());
+    if (!edit.ok || !writeDays(edit.days)) { toast(edit.ok ? "이 브라우저에 저장이 막혀 있어요" : "오늘은 운동이 2개로 꽉 찼어요"); return; }
+    toast(`${p.name} 근력 ${routine.minutes}분 · 오늘에 넣었어요`);
+  };
   const openProgram = () => { setProgId(TODAY_GYM.program); setWeek(TODAY_GYM.week - 1); document.getElementById("tr-prog-title")?.scrollIntoView({ block: "start", behavior: "smooth" }); };
 
   return (
     <div className="tr-gym">
-      <section className="tr-gband" aria-label="오늘 플랜의 헬스">
+      <section className="tr-gband" aria-label="오늘 플랜의 근력">
         {member ? (
-          <p><small>오늘 플랜의 헬스</small><b>아직 플랜이 없어요 · 아래 프로그램을 골라 시작해요</b></p>
+          <p><small>오늘 플랜의 근력</small><b>아직 플랜이 없어요</b></p>
         ) : (
           <>
-            <p><small>오늘 플랜의 헬스</small><b>{todayProg.name} · {TODAY_GYM.week}주차 {TODAY_GYM.day} · {TODAY_GYM.minutes}분</b></p>
+            <p><small>오늘 플랜의 근력</small><b>{todayProg.name} · {TODAY_GYM.week}주차 {TODAY_GYM.day} · {TODAY_GYM.minutes}분</b></p>
             <button type="button" className="tr-gband-sec" onClick={openProgram}>동작 보기</button>
             <OverlayButton overlay="phone" className={buttonClass({ variant: "primary" })}><IconPhone size={17} />휴대폰으로 따라 하기</OverlayButton>
           </>
@@ -181,13 +188,13 @@ export function GymTab() {
         </section>
       </div>
 
-      <div className="tr-sec-head"><h2 className="ui-h2">헬스 루틴 만들기</h2><span className="tr-small">따로 더 하고 싶을 때 · 부위와 시간을 고르면 동작이 정해져요</span></div>
-      <section className="ui-card tr-routine" aria-label="헬스 루틴 만들기">
+      <div className="tr-sec-head"><h2 className="ui-h2">근력 루틴 만들기</h2></div>
+      <section className="ui-card tr-routine" aria-label="근력 루틴 만들기">
         <div className="tr-frow" role="group" aria-label="루틴 시간">
           <span className="tr-fk">부위</span><span className="ui-chip" aria-current="true">{p.name}</span>
           <span className="tr-fk tr-fk-gap">시간</span>
           {ROUTINE_TIMES.map((value) => <button key={value} type="button" className="ui-chip" aria-pressed={value === minutes} onClick={() => setMinutes(value)}>{value}분</button>)}
-          <button type="button" className={buttonClass({ variant: "secondary", size: "sm", className: "tr-push" })} onClick={() => toast(`${p.name} ${routine.minutes}분 루틴 · 따라 하기 타이머는 앱에서`)}>이 루틴 시작</button>
+          <button type="button" className={buttonClass({ variant: "secondary", size: "sm", className: "tr-push" })} onClick={addRoutine}>+ 오늘에 넣기</button>
         </div>
         <ol className="tr-rlist">
           {routine.moves.map((item) => <li key={item.id}><button type="button" onClick={() => showMove(item.id)}><b>{item.name}</b><span>{item.reps} × {routine.sets}세트</span></button></li>)}
@@ -195,10 +202,10 @@ export function GymTab() {
         <p className="tr-small">동작 <b>{routine.moves.length}개</b> · <b>{routine.sets}세트</b> · 세트 사이 쉼 <b>{routine.rest}</b> · 약 <b>{routine.minutes}분</b></p>
       </section>
 
-      <div className="tr-sec-head"><h2 className="ui-h2">동작 자세히</h2><span className="tr-small">모든 동작이 같은 틀이에요 · {MOVE_STAR_LABEL[move.stars]}</span></div>
+      <div className="tr-sec-head"><h2 className="ui-h2">동작 자세히</h2><span className="tr-small">{MOVE_STAR_LABEL[move.stars]}</span></div>
       <MoveDetail key={move.id} move={move} onMove={showMove} />
 
-      <div className="tr-sec-head"><h2 className="ui-h2" id="tr-prog-title">러너 헬스 프로그램</h2><span className="tr-small">누르면 주차표가 열려요</span></div>
+      <div className="tr-sec-head"><h2 className="ui-h2" id="tr-prog-title">러너 근력 프로그램</h2></div>
       <ul className="tr-pgs">
         {PROGRAMS.map((item) => (
           <li key={item.id}>
@@ -213,7 +220,6 @@ export function GymTab() {
       <section className="ui-card tr-prog" aria-label={`${prog.name} 주차표`}>
         <div className="tr-prog-head">
           <b>{prog.name}</b><span className="tr-pg-star">{prog.stars}</span><span className="tr-small">{prog.meta}</span>
-          <button type="button" className={buttonClass({ variant: "secondary", size: "sm", className: "tr-push" })} onClick={() => toast(`${prog.name} · 플랜에 넣음 · 요일은 플랜 쪽에서 옮겨요`)}>이 프로그램 시작 · 플랜에 넣기</button>
         </div>
         <div className="tr-wk" role="group" aria-label="주차">
           {prog.weekNames.map((name, index) => <button key={index} type="button" aria-pressed={index === week} onClick={() => setWeek(index)}><b>{prog.weeks > 1 ? `${index + 1}주` : "매일"}</b><span>{name}</span></button>)}

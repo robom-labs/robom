@@ -1,12 +1,21 @@
 // "내 값"(MASTER_PLAN_V2 ⑥-4) — 한 번 넣은 최근 기록 · 최대심박 · 안정심박 · 몸무게 · 나이를 모든 도구 · 플랜 · 훈련이 같이 쓴다.
 // 기기(localStorage `robom:me:v1`)가 먼저고, 회원 프로필 값이 있으면 빈 칸만 채운다. 전부 서버 없이 계산.
 import { tanakaMaxHr } from "@/lib/insights/zones";
+import { isFitLevel, type FitLevel } from "@/lib/blocks/types";
 import { paceSetFromRace, vdotOf, type PaceSet } from "@/lib/plan-engine/paces";
 
 export const ME_STORAGE_KEY = "robom:me:v1";
 
 export type MeRace = { km: number; sec: number; /** 달린 날(YYYY-MM-DD). 없어도 됨. */ date?: string };
-export type MeValues = { race?: MeRace; hrMax?: number; hrRest?: number; weightKg?: number; age?: number };
+export type MeValues = {
+  race?: MeRace;
+  hrMax?: number;
+  hrRest?: number;
+  weightKg?: number;
+  age?: number;
+  /** 내가 고른 수준 9단계(⑱-1 · ⑱-2 수준 칩). 없으면 기록으로 정해요. */
+  fitLevel?: FitLevel;
+};
 
 /** 받는 범위(밖이면 그 칸만 버린다). */
 export const ME_RANGE = {
@@ -36,6 +45,7 @@ export function cleanMe(input: unknown): MeValues {
   if (out.hrMax != null && out.hrRest != null && out.hrRest >= out.hrMax) delete out.hrRest;
   if (within(raw.weightKg, ME_RANGE.weightKg)) out.weightKg = Math.round(raw.weightKg * 10) / 10;
   if (within(raw.age, ME_RANGE.age)) out.age = Math.round(raw.age);
+  if (isFitLevel(raw.fitLevel)) out.fitLevel = raw.fitLevel;
   return out;
 }
 

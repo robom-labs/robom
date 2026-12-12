@@ -40,7 +40,7 @@ test("훈련법 자료: 40가지, id 가 겹치지 않고, 별 1~5개, 프리미
   assert.deepEqual(premium, ["fast-finish-long-run", "marathon-pace-run", "race-pace-run"]);
 });
 
-test("훈련 쪽: 탭 하나 · 거르기 줄(목적·난이도 별·시간·장소) · 카드 40개 · 자세히 보기는 크게 여는 창(§57)", async () => {
+test("훈련 쪽(⑱-1 판 Fit): 수준 칩 · 달리기|걷기 · 종류 × 시간 표 · 폰 카드 · [오늘 N분] 하나 · 유명 훈련 접기 · 옛 #id 창", async () => {
   const response = await render("/train/");
   assert.equal(response.status, 200);
   const html = await response.text();
@@ -51,27 +51,49 @@ test("훈련 쪽: 탭 하나 · 거르기 줄(목적·난이도 별·시간·장
   assert.equal(count(visible, "<h1"), 1);
   assert.match(visible, /<h1 class="sr-only"[^>]*>훈련<\/h1>/, "쪽 제목은 화면 읽기용");
   assert.match(visible, /class="sh-preview"/, "미리 보기 띠");
-  // 머리 글·오늘 띠·추천 3장·하트·사전 체험·흐림은 없앴다.
-  for (const gone of ["class=\"tr-today\"", "tr-rec", "지금 나에게 맞는 훈련", "좋아요 수는", "tr-taste", "tr-blur", "같이 챙겨요", "tr-more"]) assert.ok(!visible.includes(gone), `없앤 것 ${gone}`);
-  for (const label of ["목적", "난이도 \\(여러 개 고르기\\)", "시간", "장소"]) assert.match(visible, new RegExp(`role="group" aria-label="${label}"`), `거르기 ${label}`);
-  for (const label of ["기본순", "짧은 순"]) assert.ok(visible.includes(label), `정렬 ${label}`);
-  assert.match(visible, /훈련 <!-- -->?<b class="num">40<\/b>개|훈련 <b class="num">40<\/b>개/, "결과 수 40");
-  // 카드 40개 모두, 카드마다 그림 · 별 · "시간 · 거리 · 장소".
-  assert.equal(count(visible, 'class="tr-card"'), 40, "카드 40");
-  assert.ok(count(visible, 'class="tr-mini"') >= 40, "카드마다 그림");
-  assert.ok(count(visible, "난이도 별 ") >= 40, "카드마다 별");
-  assert.equal(count(visible, 'class="tr-card-foot"'), 40);
-  assert.match(visible, /class="tr-brk"[^>]*><b>× \d+<\/b>/, "반복 괄호");
-  assert.equal(count(visible, "오늘 플랜"), 1, "오늘 플랜 표시는 롱런 하나");
-  assert.equal(count(visible, 'data-locked="true"'), 3, "프리미엄 카드 3개");
-  for (const forbidden of ["가오픈", "맛보기", "곧 열려요", "열리면 알림", "무료 체험", "1월 오픈"]) assert.ok(!visible.includes(forbidden), `금지 문구 ${forbidden}`);
-  // 자세히 보기(§57): 오른쪽 좁은 칸은 없고, 카드를 누르면 크게 여는 창 하나(내용은 e2e-page-train 이 연 뒤에 본다).
-  assert.ok(!visible.includes("tr-panel"), "오른쪽 칸 없음");
+  // 탭 이름은 "근력"(헬스 아님).
+  assert.match(visible, /aria-label="훈련 종류"[\s\S]*?>러닝<[\s\S]*?>근력<[\s\S]*?>식단</, "탭 러닝 · 근력 · 식단");
+  // 옛 40장 목록 · 거르기 · 막대 그림 · 가짜 버튼은 없앴다.
+  for (const gone of ["class=\"tr-card\"", "tr-mini", "tr-rec", "tr-blur", "기본순", "짧은 순", "내 훈련에 담기", "내 플랜에 넣기", "aria-label=\"목적\"", "aria-label=\"장소\""]) assert.ok(!visible.includes(gone), `없앤 것 ${gone}`);
+  // 수준 칩(위 왼쪽 · 아직 안 골랐으면 예시 중급 10K 55:00) → 달리기 | 걷기.
+  assert.match(visible, /class="fp-level"[^>]*aria-haspopup="dialog"[^>]*>[\s\S]*?예시[\s\S]*?<b>중급<\/b>[\s\S]*?10K (?:<!-- -->)?55:00/, "수준 칩");
+  assert.ok(visible.indexOf('class="fp-level"') < visible.indexOf('aria-label="달리기 · 걷기"'), "수준 칩이 먼저");
+  assert.match(visible, /aria-label="달리기 · 걷기"[\s\S]*?aria-pressed="true"[^>]*>달리기</);
+  // 폰: 시간 칩 7개(20 · 30 · 40 · 50 · 60 · 90분+ · 직접) · 평소 30분이 골라짐 · 종류 카드 6장.
+  const times = visible.slice(visible.indexOf('aria-label="오늘 쓸 시간"'), visible.indexOf('class="fp-cards"'));
+  assert.equal(count(times, "<button"), 7, "시간 칩 7");
+  assert.match(times, /aria-pressed="true"[^>]*>30분</, "평소 30분");
+  assert.equal(count(visible, 'class="fp-card"'), 6, "종류 카드 6");
+  // 태블릿 · PC 표: 6줄 × 7칸, 칸마다 트랙 그림(카드 크기) 또는 흐린 칸.
+  assert.equal(count(visible, '<th scope="row"'), 6, "표 6줄");
+  assert.equal(count(visible, 'class="fp-cell"'), 42, "표 42칸");
+  assert.match(visible, /class="fp-usual">평소</, "평소 시간 머리");
+  const off = count(visible, 'class="fp-cell" data-off="true"');
+  assert.ok(off >= 5 && off < 42, `범위 밖 칸 ${off}`);
+  assert.match(visible, /class="fp-cell" data-off="true"[^>]*aria-label="LSD 20분 · 60분부터"/, "범위 밖 칸 글");
+  // 폰 카드도 같은 규칙: 고른 시간(평소 30분)이 범위 밖인 종류(LSD 60분부터 등)는 흐린 칸.
+  const phoneOff = count(visible, 'class="fp-card" data-off="true"');
+  assert.ok(phoneOff >= 1 && phoneOff < 6, `폰 범위 밖 카드 ${phoneOff}`);
+  assert.equal(count(visible, 'class="fp-ghost"'), off + phoneOff, "범위 밖 칸 · 카드는 흐린 칸");
+  assert.ok(count(visible, 'data-size="card"') >= 6 - phoneOff + 42 - off, "카드 크기 트랙 그림");
+  assert.ok(!visible.includes('data-size="mini"') && !visible.includes('data-size="big"'), "트랙 그림은 4크기 이름만");
+  // 오늘 플랜 ★ 은 LSD 줄(미리 보기 러너의 오늘 롱런).
+  assert.match(visible, /class="fp-rowh"><span class="fp-star" aria-label="오늘 플랜">★<\/span>LSD</, "★ LSD");
+  assert.equal(count(visible, 'class="fp-rowh"><span class="fp-star"'), 1, "★ 줄은 하나");
+  // 오른쪽 자세히(≥1024에서 보임): 트랙 크게 · 구간 줄 · [+ 오늘에 넣기].
+  assert.match(visible, /<aside class="fp-side"[\s\S]*?data-size="large"[\s\S]*?class="fp-steps"[\s\S]*?\+ 오늘에 넣기/, "오른쪽 자세히");
+  // 코랄 주 버튼: [오늘 N분] 하나 + 오른쪽 자세히 [넣기] 하나(폭마다 하나만 보임 · e2e 가 잰다).
+  assert.equal(count(visible, "ui-btn--primary"), 2, "주 버튼 2(폭마다 하나만 보임)");
+  assert.match(visible, /class="fp-dock"><button[^>]*class="[^"]*fp-today[^"]*"[^>]*>[\s\S]*?오늘 <span class="num">30<\/span>분/, "[오늘 30분]");
+  // km/h 칩(눌림 단추 · 스위치가 아님: 한 화면 switch 는 차례대로 하나) · 유명 훈련 접힘(90).
+  assert.match(visible, /class="ui-chip fp-kmh" aria-pressed="false"[^>]*>km\/h 로 보기</, "km/h 칩");
+  assert.match(visible, /<details class="fp-famous"><summary><span>유명 훈련<\/span><b class="num">90<\/b><\/summary>/, "유명 훈련 접힘");
+  // 구간 띠 · 막대 · 점(●●○)은 쓰지 않는다.
+  assert.doesNotMatch(visible, /[●○]/, "점");
+  // 찾기(⌘K)의 옛 주소 /train/#id 를 여는 창은 하나.
   assert.equal(count(visible, 'id="tr-sheet"'), 1, "자세히 보기 창 하나");
   assert.match(visible, /<dialog[^>]*id="tr-sheet"[^>]*aria-labelledby="tr-detail-title"/);
-  assert.equal(count(visible, "ui-btn--primary"), 0, "닫힌 목록에는 코랄 주 버튼이 없다");
-  // 내 훈련은 로그인한 회원만(미리 보기에는 없다).
-  assert.ok(!visible.includes("tr-mine-title"));
-  // 이모지 아이콘을 쓰지 않는다(★ 글자는 난이도 표시라 뺀다).
+  for (const forbidden of ["가오픈", "맛보기", "곧 열려요", "열리면 알림", "무료 체험", "1월 오픈"]) assert.ok(!visible.includes(forbidden), `금지 문구 ${forbidden}`);
+  // 이모지 아이콘을 쓰지 않는다(★ 글자는 오늘 플랜 표시라 뺀다).
   assert.doesNotMatch(visible, /[\u{1F300}-\u{1FAFF}\u{2600}-\u{2604}\u{2606}-\u{27BF}]/u, "이모지");
 });
