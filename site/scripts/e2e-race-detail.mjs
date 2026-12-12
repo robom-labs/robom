@@ -105,22 +105,22 @@ export async function checkRaceDetail({ page, width, open, noOverflow, axe, race
     }
     assert.equal(await page.locator(".rd-ended").count(), want.ended ? 1 : 0, `${name}: 끝난 대회 띠`);
 
-    // 알림 스위치(미리 보기)는 켜고 끌 수 있다. 피리의 내 대회(안중근 하프)는 미리 보기에서 알림이 켜진 채 시작(QA 6).
+    // 알림 스위치(미리 보기)는 켜고 끌 수 있다. v2 5 대회 2차: 손님에게는 예시 러너(피리)의 내 대회·알림을 보이지 않는다(/races/ 와 같은 규칙) —
+    // 안중근 하프도 알림 0/3 · 내 대회 표시 없음으로 시작한다(바뀐 화면에 맞춰 바꾼 단언).
     const sw = page.locator(".rd-switch");
-    const piri = race.id === "ahn-jung-geun-peace-marathon";
-    if (piri) {
-      await page.waitForFunction(() => document.querySelector(".rd-switch")?.getAttribute("aria-checked") === "true", null, { timeout: 5000 });
-      assert.match(await page.locator(".rd-alert-foot").innerText(), /2\s*\/3/, `${name}: 무료 알림 2/3`);
-      assert.match(await page.locator(".rd-alert-mine").innerText(), /내 대회 · D-/, `${name}: 내 대회 표시`);
+    if (race.id === "ahn-jung-geun-peace-marathon") {
+      assert.match(await page.locator(".rd-alert-foot").innerText(), /0\s*\/3/, `${name}: 손님 알림 0/3`);
+      assert.equal(await page.locator(".rd-alert-mine").count(), 0, `${name}: 손님에게 예시 러너 내 대회 없음`);
     }
     // 바쁜 기계에서는 스위치에 React 가 늦게 붙는다(12/10 412폭에서 붙기 전에 눌려 안 바뀜): 붙은 뒤 누른다.
     await sw.evaluate((node) => new Promise((done) => { const tick = () => (Object.keys(node).some((key) => key.startsWith("__react")) ? done() : setTimeout(tick, 50)); tick(); }));
     await sw.click();
-    assert.equal(await sw.getAttribute("aria-checked"), piri ? "false" : "true", `${name}: 알림 바꾸기`);
+    assert.equal(await sw.getAttribute("aria-checked"), "true", `${name}: 알림 바꾸기`);
     await sw.click();
-    assert.equal(await sw.getAttribute("aria-checked"), piri ? "true" : "false", `${name}: 알림 되돌리기`);
+    assert.equal(await sw.getAttribute("aria-checked"), "false", `${name}: 알림 되돌리기`);
 
-    // 페이스 계산기: 목표를 바꾸면 평균 페이스와 구간 통과 시각이 바뀐다.
+    // 페이스 계산기: 목표를 바꾸면 평균 페이스와 구간 통과 시각이 바뀐다. v2 5 대회 2차: 접힌 줄을 열고 본다.
+    await page.locator('.rd-fold[data-fold="pace"] > summary').click();
     const pace = page.locator(".rd-pace");
     await pace.scrollIntoViewIfNeeded();
     const presets = pace.locator(".rd-pace-chip");
@@ -139,7 +139,15 @@ export async function checkRaceDetail({ page, width, open, noOverflow, axe, race
 
     // 지난 5년 같은 날 날씨: 기상청 자료가 있으면 표(해마다 한 줄), 없으면 같은 칸에 "대회 날짜 발표 전". 후기는 첫 후기.
     assert.equal(await page.locator(".rd-wx").count(), 1, `${name}: 날씨 칸은 늘 하나`);
-    if (hasWeather(race.id)) assert.ok((await page.locator(".rd-wx-table tbody tr").count()) >= 4, `${name}: 지난 날씨 표`);
+    if (hasWeather(race.id)) {
+      // v2 5 대회 2차: 해마다 날씨 그림 카드(표 없음). 시간별 숫자는 카드를 눌렀을 때만.
+      const cards = page.locator(".rd-wxc-card");
+      assert.ok((await cards.count()) >= 4, `${name}: 해마다 날씨 카드`);
+      assert.equal(await page.locator(".rd-wxc-hours li").count(), 0, `${name}: 시간별 숫자는 처음엔 닫힘`);
+      await cards.first().click();
+      assert.ok((await page.locator(".rd-wxc-hours li").count()) >= 4, `${name}: 카드를 누르면 시간별 숫자`);
+      await cards.first().click();
+    }
     else assert.match(await page.locator(".rd-wx").innerText(), /대회 날짜 발표 전/, `${name}: 날씨 자료 없으면 안내`);
     assert.match(await page.locator(".rd-reviews").innerText(), /아직 후기 없음/, `${name}: 후기 0`);
     assert.equal(await page.locator(".rd-phone").isVisible(), !phone, `${name}: 휴대폰으로 보내기는 넓은 화면에서만`);
@@ -155,6 +163,7 @@ export async function checkRaceDetail({ page, width, open, noOverflow, axe, race
     await open(page, `/races/${rich.id}/`);
     const name = `${width} ${rich.id} 마일`;
     try {
+      await page.locator('.rd-fold[data-fold="pace"] > summary').click();
       const pace = page.locator(".rd-pace");
       await pace.scrollIntoViewIfNeeded();
       await page.waitForFunction(() => /\/mi/.test(document.querySelector(".rd-pace-pace")?.textContent ?? ""), null, { timeout: 10_000 })

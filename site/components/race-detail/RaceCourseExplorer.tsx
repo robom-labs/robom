@@ -10,7 +10,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExtern
 import { createPortal } from "react-dom";
 import type { RaceCourse, VenueBasis, VenueNote } from "@/data/race-detail-courses";
 import { courseCredit, courseOptions, kmText, labelKm, pickCourse, radiusKmFor, segmentKms, elevationAt, totalClimb } from "@/lib/race-course";
-import { useMyRaceDistance } from "@/lib/race-prefs";
+import { useMyRaceDistance, useRacePrefsExample } from "@/lib/race-prefs";
 import { A } from "@/components/ui";
 import { InfoDot } from "@/components/InfoDot";
 import { CourseMap, useCourseGeometry, type CourseMapAction, type CourseMapCommand, type CourseRing } from "./CourseMap";
@@ -116,7 +116,10 @@ function useUrlCourse() {
 
 export function RaceCourseExplorer({ raceId, raceName, officialUrl, distances, courses, live, venue }: Props) {
   const options = useMemo(() => courseOptions(distances, courses), [distances, courses]);
-  const mine = useMyRaceDistance(raceId);
+  // 손님(고른 적 없음)에게는 예시 러너의 종목을 "내 종목"으로 고르지 않는다(v2 5 대회 2차 · /races/ 와 같은 규칙).
+  const example = useRacePrefsExample().mine;
+  const savedMine = useMyRaceDistance(raceId);
+  const mine = example ? null : savedMine;
   const query = useUrlCourse();
   const [picked, setPicked] = useState<string | null>(null);
   const auto = pickCourse(options, { query, mine });

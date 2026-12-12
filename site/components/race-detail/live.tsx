@@ -19,8 +19,11 @@ const ALERT_LIMIT = 3;
 
 // ── 알림 미리 보기: 웹은 진짜 알림을 보내지 않는다. 대회 목록과 같은 저장(lib/race-prefs, 3개까지)을 쓴다 —
 //    미리 보기 손님은 피리의 알림 2개(안중근 하프 포함)로 시작한다. ──
+// v2 5 대회 2차: 손님이 아직 고르지 않았으면 예시 러너의 알림을 내 것처럼 켜 두지 않는다(/races/ 와 같은 규칙 · 처음은 0개).
+const NO_ALERTS: string[] = [];
 function useAlert(race: Pick<LiveRace, "id" | "name">) {
-  const alerts = useRaceAlerts();
+  const saved = useRaceAlerts();
+  const alerts = useRacePrefsExample().alerts ? NO_ALERTS : saved;
   const on = alerts.includes(race.id);
   const toggle = () => {
     if (on) { setRaceAlerts(alerts.filter((id) => id !== race.id)); toast(`${race.name} 알림 끔`); return; }
@@ -176,9 +179,10 @@ export function RegTimeline({ race }: { race: LiveRace }) {
 export function AlertBox({ race, hasCourse }: { race: LiveRace; hasCourse: boolean }) {
   const today = useToday();
   const { on, used, toggle } = useAlert(race);
-  const mine = useMyRace() === race.id;
-  // 손님에게 보이는 내 대회가 예시 러너 값이면 "예시"(대개편 5 1단계 · 목록과 같은 말).
+  // 손님에게 예시 러너의 내 대회를 보이지 않는다(v2 5 대회 2차 · /races/ 와 같은 규칙 — 고른 적 없으면 내 대회 없음).
   const example = useRacePrefsExample();
+  const myRace = useMyRace();
+  const mine = !example.mine && myRace === race.id;
   const status = useStatus(race);
   const ended = status.key === "ended";
   const what: { when?: string; text: string }[] = [];
@@ -204,7 +208,7 @@ export function AlertBox({ race, hasCourse }: { race: LiveRace; hasCourse: boole
           <span className="sr-only">{on ? "켜짐" : "꺼짐"}</span>
         </button>
       </div>
-      {mine && <p className="rd-alert-mine"><span className="ui-chip ui-chip--coral">내 대회{race.date ? ` · ${dday(race.date, today)}` : ""}</span>{example.mine && <small className="rd-ex">예시 러너의 대회</small>}</p>}
+      {mine && <p className="rd-alert-mine"><span className="ui-chip ui-chip--coral">내 대회{race.date ? ` · ${dday(race.date, today)}` : ""}</span></p>}
       <ul className="rd-alert-list">
         {what.slice(0, 4).map((item) => <li key={`${item.when ?? ""}${item.text}`}>{item.when && <b>{item.when}</b>}{item.text}</li>)}
       </ul>

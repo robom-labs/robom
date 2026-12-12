@@ -410,3 +410,74 @@
 .rd-alert-mine .rd-ex { margin-left: var(--sp-2); color: var(--c-warn); font-size: var(--fs-tag); font-weight: var(--fw-bold); }
 /* 빈 칸 안내의 "OO 러닝 코스 보기" 링크는 통째로(가운데서 꺾이지 않게 다음 줄로). */
 .rd-similar-empty a { display: inline-block; white-space: nowrap; }
+
+/* ── v2 5 대회 2차: 5년 날씨 = 날씨 그림 카드 5장 + 위 한 줄 결론. 시간별 숫자는 카드를 눌렀을 때만(표 없음) ── */
+.rd-wx-line { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: var(--c-warn-tint); color: var(--navy); font-size: var(--fs-sub); font-weight: var(--fw-heavy); line-height: 1.45; word-break: keep-all; text-wrap: pretty; }
+.rd-wxc-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.rd-wxc-card { display: grid; justify-items: center; gap: 2px; width: 100%; padding: 10px 4px 12px; border: 0; border-radius: 14px; background: linear-gradient(180deg, var(--c-info-tint) 0%, var(--c-surface) 70%); color: var(--navy); font: inherit; cursor: pointer; box-shadow: inset 0 0 0 1px var(--c-line); }
+.rd-wxc-card:hover { box-shadow: inset 0 0 0 2px var(--c-line-strong); }
+.rd-wxc-card[aria-expanded="true"] { box-shadow: inset 0 0 0 2px var(--navy); }
+.rd-wxc-card[data-wet] { background: linear-gradient(180deg, color-mix(in srgb, var(--c-info) 30%, var(--c-surface)) 0%, var(--c-info-tint) 75%); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-info) 45%, var(--c-surface)); }
+.rd-wxc-art { width: 44px; height: 40px; }
+.rd-wxc-art .wx-sun { fill: var(--t-race-tint); stroke: var(--t-race); stroke-width: 2; stroke-linecap: round; }
+.rd-wxc-art .wx-cloud { fill: var(--c-surface); stroke: var(--c-text-3); stroke-width: 1.5; }
+.rd-wxc-art .wx-cloud--back { fill: var(--c-sunken); }
+.rd-wxc-art .wx-cloud--dark { fill: var(--t-rest-tint); stroke: var(--t-rest); }
+.rd-wxc-art .wx-cloud--line { fill: none; stroke: var(--t-rest); stroke-dasharray: 3 3; }
+.rd-wxc-art .wx-drop { stroke: var(--c-info); stroke-width: 2.4; stroke-linecap: round; }
+.rd-wxc-art .wx-flake { fill: var(--c-surface); stroke: var(--t-rest); stroke-width: 1.2; }
+.rd-wxc-y { color: var(--c-text-2); font-size: var(--fs-tag); font-weight: var(--fw-bold); }
+.rd-wxc-t { font-size: var(--fs-title); font-weight: 800; line-height: 1.05; letter-spacing: -.02em; }
+.rd-wxc-w { display: inline-flex; align-items: center; gap: 3px; color: var(--c-text-2); font-size: var(--fs-tag); font-weight: 800; white-space: nowrap; }
+.rd-wxc-card[data-wet] .rd-wxc-w { color: var(--c-info); }
+.rd-wxc-flag { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.rd-wxc-dropic { width: 8px; height: 10px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: var(--c-info); }
+.rd-wxc-hours ol { display: flex; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; overflow-x: auto; scrollbar-width: none; }
+.rd-wxc-hours li { flex: 1 0 52px; display: grid; justify-items: center; gap: 1px; padding: 6px 4px; border-radius: 10px; background: var(--c-sunken); }
+.rd-wxc-hours li[data-start] { box-shadow: inset 0 0 0 2px var(--coral-strong); }
+.rd-wxc-hours li[data-wet] { background: var(--c-info-tint); }
+.rd-wxc-hours small { color: var(--sub); font-size: var(--fs-tag); font-weight: var(--fw-bold); }
+.rd-wxc-hours b { font-size: var(--fs-sub); font-weight: 800; }
+.rd-wxc-hours em { color: var(--blue-ink); font-size: var(--fs-tag); font-style: normal; font-weight: 800; }
+@media (max-width: 767px) {
+  .rd-wxc-row { gap: 5px; }
+  .rd-wxc-card { padding: 8px 2px 10px; border-radius: 12px; }
+  .rd-wxc-art { width: 36px; height: 32px; }
+  .rd-wxc-t { font-size: var(--fs-subtitle); }
+  .rd-wxc-w { letter-spacing: -.03em; }
+}
+
+/* ── v2 5 대회 2차: 준비 칸은 한 줄로 접기(<details>) · 같이 뛰기 줄 ── */
+.rd-fold { border-radius: var(--r-card); background: var(--c-surface); box-shadow: var(--shadow); }
+.rd-fold-sum { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 18px; color: var(--navy); cursor: pointer; list-style: none; }
+.rd-fold-sum::-webkit-details-marker { display: none; }
+.rd-fold-sum b { font-size: var(--fs-body); font-weight: var(--fw-heavy); white-space: nowrap; }
+.rd-fold-ic { display: inline-flex; color: var(--sub); }
+.rd-fold-hint { min-width: 0; margin-left: auto; overflow: hidden; color: var(--c-text-2); font-size: var(--fs-tag); font-weight: var(--fw-bold); text-overflow: ellipsis; white-space: nowrap; }
+.rd-fold-sum > svg:last-child { flex: none; margin-left: auto; color: var(--sub); transition: transform .15s ease; }
+.rd-fold-hint + svg:last-child { margin-left: 0; }
+.rd-fold[open] > .rd-fold-sum > svg:last-child { transform: rotate(180deg); }
+.rd-fold-sum:hover { background: var(--hover); border-radius: var(--r-card); }
+/* 펼친 칸: 줄 아래에 원래 칸을 그림자 없이(이름은 줄에 있으니 칸 안 제목은 화면 읽기용으로만). */
+.rd-fold-body > .ui-card { box-shadow: none; padding-top: 4px; }
+.rd-fold-body > .ui-card > .ui-section-head, .rd-fold-body > .ui-card > .rd-card-pad > .ui-section-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.rd-together { display: grid; gap: 8px; padding: 8px; }
+.rd-together-row { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 12px; border-radius: 14px; color: var(--navy); }
+.rd-together-row:hover { background: var(--hover); }
+.rd-together-row b { font-size: var(--fs-body); font-weight: var(--fw-heavy); }
+.rd-together-ic { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--green-tint); color: var(--green-ink); }
+.rd-together-go { margin-left: auto; color: var(--sub); font-size: var(--fs-subtitle); font-weight: var(--fw-bold); }
+@media (prefers-reduced-motion: reduce) { .rd-fold-sum > svg:last-child { transition: none; } }
+@media (max-width: 1099px) {
+  .rd-layout { row-gap: 10px; }
+  .rd-layout .rd-o-fee, .rd-layout .rd-o-way, .rd-layout .rd-o-review, .rd-layout .rd-o-together, .rd-layout .rd-o-phone { grid-column: 1 / -1; }
+  .rd-layout [class^="rd-o-"] > .rd-fold { height: auto; }
+  .rd-layout .rd-o-together { order: 5; }
+  .rd-layout .rd-o-fee { order: 6; }
+  .rd-layout .rd-o-pace { order: 7; }
+  .rd-layout .rd-o-way { order: 8; }
+  .rd-layout .rd-o-similar { order: 9; }
+  .rd-layout .rd-o-near { order: 10; }
+  .rd-layout .rd-o-review { order: 11; }
+  .rd-layout .rd-o-phone { order: 12; }
+}
