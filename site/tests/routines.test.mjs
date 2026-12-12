@@ -79,6 +79,28 @@ test("루틴 판 2: 준비 7 · 마무리 6 · 드릴 4 · 근력 12 · 풀어 �
   assert.equal(routineOf("strength-gear-15").band, true);
 });
 
+// 옛 블록 자리 id 9(⑱-17 line.ts 가 블록에 담던 이름) → 판 2 틀 id. 원본 = routines.json aliases(같은 이름 3개는 그대로 풀림).
+const OLD_SLOT_IDS = {
+  "warmup-5": "warmup-easy-5",
+  "warmup-8": "warmup-dynamic-8",
+  "warmup-12": "warmup-interval-12",
+  "warmup-walk-3": "warmup-walk-3",
+  "cooldown-5": "cooldown-stretch-5",
+  "cooldown-10": "cooldown-full-10",
+  "cooldown-long-15": "cooldown-long-15",
+  "cooldown-walk-3": "cooldown-walk-3",
+  "strength-10": "strength-beginner-10",
+};
+
+test("옛 블록 자리 id 9 가 aliases 로 판 2 틀에 풀림", () => {
+  assert.equal(Object.keys(OLD_SLOT_IDS).length, 9);
+  for (const [from, to] of Object.entries(OLD_SLOT_IDS)) {
+    const routine = routineOf(from);
+    assert.ok(routine, `${from} 가 안 풀림`);
+    assert.equal(routine.id, to, from);
+  }
+});
+
 test("옛 루틴 id 24 · 옛 프로그램 id 6 이 전부 풀림 · 폼롤러 8분은 풀어 주기로 이어짐", () => {
   assert.equal(OLD_IDS.length, 24);
   for (const id of OLD_IDS) {
@@ -90,7 +112,7 @@ test("옛 루틴 id 24 · 옛 프로그램 id 6 이 전부 풀림 · 폼롤러 8
     } else assert.equal(routine.id, id, "같은 id 그대로");
   }
   for (const [from, to] of Object.entries(doc.aliases)) {
-    assert.ok(OLD_IDS.includes(from) && !routines.some((routine) => routine.id === from), `${from} 이어 주기`);
+    assert.ok((OLD_IDS.includes(from) || from in OLD_SLOT_IDS) && !routines.some((routine) => routine.id === from), `${from} 이어 주기`);
     assert.ok(routines.some((routine) => routine.id === to), to);
   }
   assert.equal(GYM_PROGRAMS.length, 6);
