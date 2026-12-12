@@ -1,8 +1,9 @@
 // 회원 수준(근력 탭 · 따라 하기 동작 목록 고르기용): 서버에서 settings.fit_level 을 읽기만 해요.
-// 서버로 보내는 값 0(새 upsert · rpc 칸 없음). 읽은 값은 부르는 쪽 메모리에만 — 새 기기 저장 칸 없음.
+// 서버로 보내는 값 0(읽기 my_fit_level · 없으면 sync_pull 만, 쓰기 0). 읽은 값은 부르는 쪽 메모리에만 — 새 기기 저장 칸 없음.
 // 손님 · 값 없음 · 틀린 값 · 가져오기 실패 = 입문(3).
 // 깜빡임 막기: 회원은 값을 최대 400ms 기다려요. 늦거나 실패면 3 으로 정하고, 그 탭에서는 뒤에 온 값으로 다시 그리지 않아요(levelStep).
 import { isFitLevel, type FitLevel } from "../blocks/types";
+import { LIVE_RPC_LATER } from "../live/api";
 import { pullSync } from "../live/sync-v2";
 import type { LiveDb } from "../live/db";
 
@@ -26,10 +27,13 @@ export function memberLevel(signedIn: boolean, settings: unknown): FitLevel {
 }
 
 /**
- * 수준을 읽는 서버 함수는 여기 한 곳이에요. 오늘 = 이미 있는 가져오기(sync_pull) 의 settings.
- * 서버에 내 fit_level 만 주는 작은 함수(이름 미정 · my_fit_level 예정)가 생기면 이 함수만 바꿔요.
+ * 수준을 읽는 서버 함수는 여기 한 곳이에요: 먼저 내 fit_level 만 주는 my_fit_level(인자 없음 · 본인 값 · 없으면 null).
+ * 그 함수가 아직 서버에 없으면(PGRST202 · 1차 배포 전) 이미 있는 가져오기(sync_pull)의 settings 로 넘어가요.
  */
 async function readLevelSettings(db: LiveDb): Promise<{ ok: true; settings: unknown } | { ok: false }> {
+  const small = await db.rpc<unknown>(LIVE_RPC_LATER.myFitLevel);
+  if (!small.error) return { ok: true, settings: { fit_level: small.data } };
+  if (small.error.code !== "PGRST202") return { ok: false };
   const result = await pullSync(db);
   return result.ok ? { ok: true, settings: result.data.settings?.settings } : { ok: false };
 }

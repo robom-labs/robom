@@ -13,7 +13,7 @@ const K = await import("../lib/kit/index.ts");
 const M = await import("../components/kit/model.ts");
 const B = await import("../lib/blocks/kit.ts");
 const { KIT_DATA, KIT_MOVES, KIT_ROUTINES } = await import("../lib/blocks/kit-data.ts");
-const { LIVE_RPC } = await import("../lib/live/api.ts");
+const { LIVE_RPC, LIVE_RPC_LATER } = await import("../lib/live/api.ts");
 
 const DATE = "2026-12-14";
 const ask = (extra) => ({ moves: KIT_MOVES, routines: KIT_ROUTINES, setup: { floor: true, band: true }, focus: "full", minutes: 20, date: DATE, ...extra });
@@ -23,7 +23,7 @@ function fakeDb(answer) {
   const calls = [];
   return {
     calls,
-    async rpc(fn, args = {}) { calls.push({ fn, args }); return typeof answer === "function" ? answer() : answer; },
+    async rpc(fn, args = {}) { calls.push({ fn, args }); return typeof answer === "function" ? answer(fn) : answer; },
     async query() { throw new Error("query 를 쓰면 안 됨"); },
     async insert() { throw new Error("insert 를 쓰면 안 됨"); },
     listen() { throw new Error("listen 을 쓰면 안 됨"); },
@@ -64,26 +64,46 @@ test("값 없음 · 틀린 값 → 3 · 맞는 값 0~8 정수만", () => {
   for (const level of [0, 1, 2, 3, 4, 5, 6, 7, 8]) assert.equal(L.memberLevel(true, { fit_level: level }), level);
 });
 
-// 서버에 내 fit_level 만 주는 함수(my_fit_level 예정)가 생기면 이 시험의 sync_pull 은 그 이름으로 바뀌어요(readLevelSettings 한 곳).
-test("서버로 보내는 값 0: 가짜 db 에 부른 것 = sync_pull 하나 · 인자 {} · 쓰기 0", async () => {
-  const db = fakeDb(pulled({ fit_level: 6, voice_on: true }));
+const NO_FN = { data: null, error: { code: "PGRST202", message: "Could not find the function public.my_fit_level" } };
+const byFn = (answers) => (fn) => answers[fn];
+
+test("서버 읽기: my_fit_level 하나(인자 없음) · 쓰기 0", async () => {
+  assert.equal(LIVE_RPC_LATER.myFitLevel, "my_fit_level");
+  assert.ok(!Object.values(LIVE_RPC).includes("my_fit_level"), "서버에 들어오기 전에는 LIVE_RPC 에 없음(live-sql 시험)");
+  const db = fakeDb(byFn({ my_fit_level: { data: 6, error: null } }));
   assert.deepEqual(await L.pullFitLevel(db), { ok: true, level: 6 });
-  assert.deepEqual(db.calls, [{ fn: LIVE_RPC.syncPull, args: {} }]);
+  assert.deepEqual(db.calls, [{ fn: "my_fit_level", args: {} }]);
+  // 없음(null) · 틀린 값 → null(→ 3), sync_pull 로 넘어가지 않음.
+  for (const data of [null, 12, "6", 2.5]) {
+    const one = fakeDb(byFn({ my_fit_level: { data, error: null } }));
+    assert.deepEqual(await L.pullFitLevel(one), { ok: true, level: null }, JSON.stringify(data));
+    assert.deepEqual(one.calls.map((call) => call.fn), ["my_fit_level"]);
+  }
+  // 다른 오류(로그인 끊김 등)는 실패 → 3, sync_pull 로 넘어가지 않음.
+  const denied = fakeDb(byFn({ my_fit_level: { data: null, error: { code: "42501", message: "AUTH_REQUIRED" } } }));
+  assert.deepEqual(await L.pullFitLevel(denied), { ok: false, level: null });
+  assert.deepEqual(denied.calls.map((call) => call.fn), ["my_fit_level"]);
+});
+
+test("함수가 아직 없으면(PGRST202) sync_pull 로 넘어감 · 부른 것 = my_fit_level → sync_pull · 쓰기 0", async () => {
+  const db = fakeDb(byFn({ my_fit_level: NO_FN, sync_pull: pulled({ fit_level: 6, voice_on: true }) }));
+  assert.deepEqual(await L.pullFitLevel(db), { ok: true, level: 6 });
+  assert.deepEqual(db.calls, [{ fn: "my_fit_level", args: {} }, { fn: LIVE_RPC.syncPull, args: {} }]);
   assert.equal(LIVE_RPC.syncPull, "sync_pull");
-  // 설정 줄이 없거나 · 값이 틀리면 null(→ 3) · 실패도 null.
-  assert.deepEqual(await L.pullFitLevel(fakeDb(pulled(undefined))), { ok: true, level: null });
-  assert.deepEqual(await L.pullFitLevel(fakeDb(pulled({ fit_level: 12 }))), { ok: true, level: null });
-  const failed = fakeDb({ data: null, error: { code: "42501", message: "AUTH_REQUIRED" } });
+  assert.deepEqual(await L.pullFitLevel(fakeDb(byFn({ my_fit_level: NO_FN, sync_pull: pulled(undefined) }))), { ok: true, level: null });
+  assert.deepEqual(await L.pullFitLevel(fakeDb(byFn({ my_fit_level: NO_FN, sync_pull: pulled({ fit_level: 12 }) }))), { ok: true, level: null });
+  const failed = fakeDb(byFn({ my_fit_level: NO_FN, sync_pull: { data: null, error: { code: "42501", message: "AUTH_REQUIRED" } } }));
   assert.deepEqual(await L.pullFitLevel(failed), { ok: false, level: null });
-  assert.deepEqual(failed.calls.map((call) => call.fn), ["sync_pull"]);
-  // 새 코드 두 파일은 가져오기(pullSync)만 부르고 · 기기 저장 칸을 새로 만들지 않아요.
+  assert.deepEqual(failed.calls.map((call) => call.fn), ["my_fit_level", "sync_pull"]);
+  // 새 코드 두 파일: 쓰기 함수 · 기기 저장 칸 0, rpc 는 my_fit_level 읽기 한 줄뿐.
   for (const file of ["../lib/fit/member-level.ts", "../components/kit/member-level.ts"]) {
-    const src = readFileSync(new URL(file, import.meta.url), "utf8").replace(/^\s*\/\/.*$/gm, "");
+    const src = readFileSync(new URL(file, import.meta.url), "utf8").replace(/^\s*\/\/.*$/gm, "").replace("db.rpc<unknown>(LIVE_RPC_LATER.myFitLevel)", "");
     assert.doesNotMatch(src, /\bput[A-Z]\w*\(|\bdeleteLine\(|\brevert\w*\(|\.rpc\(|\.insert\(|localStorage|sessionStorage/, file);
   }
-  // 어떤 서버 읽기를 쓰는지는 한 곳(readLevelSettings)뿐: 가져오기를 부르는 줄이 하나.
+  // 어떤 서버 읽기를 쓰는지는 한 곳(readLevelSettings)뿐.
   const lib = readFileSync(new URL("../lib/fit/member-level.ts", import.meta.url), "utf8").replace(/^\s*\/\/.*$/gm, "");
   assert.equal(lib.match(/\bpullSync\(/g)?.length, 1);
+  assert.equal(lib.match(/LIVE_RPC_LATER\.myFitLevel/g)?.length, 1);
 });
 
 test("수준 차례: 줄에 적힌 수준 → 회원 수준 → 3", () => {
