@@ -51,7 +51,7 @@ test("모르는 이름은 버려요(맨 위 · items · total · fields · route
 });
 
 test("몸 자료 · 좌표 이름은 어디에 있든 거절(lat · lon · lng · gpx · hr · kcal · weight 와 비슷한 이름)", () => {
-  const names = ["lat", "lon", "lng", "gpx", "hr", "kcal", "weight", "latitude", "longitude", "Lat", "LNG", "startLat", "start_lon", "avgHr", "hr_max", "maxHR", "heartRate", "heart_rate", "heartbeat", "calories", "calorie", "Kcal", "bodyWeight", "weightKg", "body-weight", "bpm", "age", "birthYear"];
+  const names = ["lat", "lon", "lng", "gpx", "hr", "kcal", "weight", "latitude", "longitude", "Lat", "LNG", "startLat", "start_lon", "avgHr", "hr_max", "maxHR", "heartRate", "heart_rate", "heartbeat", "calories", "calorie", "Kcal", "bodyWeight", "weightKg", "body-weight", "bpm", "age", "birthYear", "심박", "평균심박수", "맥박", "칼로리", "소모열량", "몸무게", "체중", "체지방률", "신장", "나이", "생일", "위도", "경도", "시작좌표", "주소", "위치"];
   for (const name of names) {
     const top = clone(GOOD);
     top[name] = 1;
@@ -122,7 +122,7 @@ test("크기 4KB 이하", () => {
   max.route.pts = Array.from({ length: 120 }, () => [1000, 1000]);
   max.items = Array.from({ length: 6 }, () => ({ kind: "run", label: "가".repeat(20), km: 50, sec: 28800, pace: 576 }));
   max.total = { km: 300, sec: 172800 };
-  max.fields = { laps: [600, 600, 600, 600, 600], region: "가".repeat(20), stamp: "가".repeat(20), nick: "가".repeat(20), cadence: 180, monthKm: 300 };
+  max.fields = { laps: [600, 600, 600, 600, 600], region: "가".repeat(19) + "구", stamp: "가".repeat(20), nick: "가".repeat(20), cadence: 180, monthKm: 300 };
   const out = RC.checkCard(max, { board: true });
   assert.equal(out.ok, true, out.reason);
   assert.ok(RC.utf8Bytes(JSON.stringify(out.card)) <= 4096);
@@ -189,11 +189,21 @@ test("이름 20자 · 종류 · 날짜 · 판 · 테마 · 숫자 자리", () =>
   for (const notObj of [null, 5, "card", [], undefined]) bad(notObj, "");
 });
 
+test("동네는 시 · 군 · 구로 끝나는 이름만(서버와 같음 — 동 단위 거절)", () => {
+  for (const region of ["마포구", "서울특별시 마포구", "수원시", "양평군"]) {
+    const c = clone(GOOD);
+    c.fields = { region };
+    const r = RC.checkCard(c);
+    assert.equal(r.ok, true, region);
+    assert.equal(r.card.fields.region, region);
+  }
+});
+
 test("고르는 칸: 6칸까지 · 값 범위", () => {
   const seven = clone(GOOD);
   seven.fields = { cadence: 170, laps: [300], bestKm: 300, feel: "easy", monthKm: 10, streak: 1, nick: "봄" };
   bad(seven, "fields");
-  for (const [key, value] of [["cadence", 20], ["cadence", 400], ["laps", [300, 300, 300, 300, 300, 300]], ["laps", [10]], ["bestKm", 5], ["feel", "great"], ["monthKm", -1], ["streak", 1.5], ["region", "가".repeat(21)], ["nick", 3]]) {
+  for (const [key, value] of [["cadence", 20], ["cadence", 400], ["laps", [300, 300, 300, 300, 300, 300]], ["laps", [10]], ["bestKm", 5], ["feel", "great"], ["monthKm", -1], ["streak", 1.5], ["region", "가".repeat(21)], ["region", "마포구 망원동"], ["region", "망원동"], ["region", "양평읍"], ["nick", 3]]) {
     const c = clone(GOOD);
     c.fields = { [key]: value };
     bad(c, "fields");

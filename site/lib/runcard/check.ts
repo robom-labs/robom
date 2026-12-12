@@ -32,9 +32,14 @@ const FORBIDDEN_TOKENS = new Set([
 ]);
 /** 이 조각이 이름 어디에든 있으면 거절 */
 const FORBIDDEN_PARTS = /heart|calori|kcal|weight|latitude|longitude|gpx|birth/;
+/** 한글 이름 조각(서버 BOARD_API §8-2 와 같은 목록) */
+const FORBIDDEN_KO = /심박|맥박|칼로리|열량|몸무게|체중|체지방|신장|나이|생일|위도|경도|좌표|주소|위치/;
+/** 동네는 시 · 군 · 구까지만(동 · 읍 · 면 단위 거절 — 서버와 같음) */
+const REGION_END = /[시군구]$/;
 
-/** 좌표 · 몸 자료처럼 보이는 이름인가(startLat · avg_hr · maxHR · heartRate · bodyWeight · Kcal …) */
+/** 좌표 · 몸 자료처럼 보이는 이름인가(startLat · avg_hr · maxHR · heartRate · bodyWeight · Kcal · 심박수 · 위도 …) */
 export function forbiddenKey(name: string): boolean {
+  if (FORBIDDEN_KO.test(String(name))) return true;
   const flat = String(name).toLowerCase().replace(/[^a-z0-9]/g, "");
   if (FORBIDDEN_PARTS.test(flat)) return true;
   const tokens = String(name)
@@ -170,7 +175,12 @@ function checkFields(value: unknown): CardFields {
         if (!isInt(v) || v < 0 || v > 1000) fail(where);
         out.streak = v as number;
         break;
-      case "region":
+      case "region": {
+        const region = text(v, where);
+        if (!REGION_END.test(region)) fail(where);
+        out.region = region;
+        break;
+      }
       case "stamp":
       case "nick":
         out[key] = text(v, where);
