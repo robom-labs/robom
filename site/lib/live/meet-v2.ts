@@ -30,7 +30,9 @@ export const MEETUP_V2_LIMITS = {
   distanceMinM: 500, distanceMaxM: 100_000,
   capacityMin: 2, capacityMax: 100,
   minMembersMin: 2, minMembersMax: 10, minMembersDefault: 2,
-  titleMin: 2, titleMax: 40, pinLabelMin: 2, pinLabelMax: 40,
+  titleMin: 2, titleMax: 40, pinLabelMin: 2, pinLabelMax: 40, pinHintMax: 40,
+  /** list_meetups_in: 한 번에 시 · 군 · 구 1~30곳 · 200줄까지. */
+  listRegionsMax: 30, listMax: 200,
   lat: [33, 39], lon: [124, 132],
 } as const;
 /** 걷뛰(걷기 + 뛰기) 조. */
@@ -44,6 +46,8 @@ export const MEETUP_V2_TEXT = {
   MEETUP_PACE: "페이스 2:30~12:59 · 6조까지",
   PIN_OUT_OF_AREA: "국내 지도 안에서만",
   PIN_LABEL: "장소 이름 2~40자",
+  PIN_HINT: "눈에 띄는 것 40자까지",
+  PIN_HINT_PRIVATE: "공공장소 설명만(연락처·집 주소 X)",
   TITLE: "제목 2~40자",
 } as const;
 
@@ -65,7 +69,13 @@ export function sortPaceGroups(groups: readonly string[]): string[] {
   return [...groups].sort((a, b) => (paceSeconds(a) ?? 10_000) - (paceSeconds(b) ?? 10_000));
 }
 
-export type MeetupPin = { lat: number; lon: number; label: string };
+/** hint = 눈에 띄는 것 한 줄(⑲ · 고를 수 있음 · 40자까지). 서버에 pin_hint 칸이 들어간 뒤에만 화면이 보냄. */
+export type MeetupPin = { lat: number; lon: number; label: string; hint?: string | null };
+/** 빈칸 줄이기(서버와 같음). 빈 글이면 null = 보내지 않음. */
+export function cleanPinHint(hint: string | null | undefined): string | null {
+  const clean = String(hint ?? "").trim().replace(/\s+/g, " ");
+  return clean ? clean : null;
+}
 export type CreateMeetupV2Input = {
   /** 정모 장소(meet_places) 고르기 또는 지도 핀 — 둘 중 하나만. */
   placeId?: string | null;
@@ -104,6 +114,8 @@ export function meetupV2Problem(input: CreateMeetupV2Input, now = new Date()): L
     }
     const clean = String(label ?? "").trim().replace(/\s+/g, " ");
     if ([...clean].length < L.pinLabelMin || [...clean].length > L.pinLabelMax) return { code: "PIN_LABEL", text: MEETUP_V2_TEXT.PIN_LABEL };
+    const hint = cleanPinHint(input.pin.hint);
+    if (hint && [...hint].length > L.pinHintMax) return { code: "PIN_HINT", text: MEETUP_V2_TEXT.PIN_HINT };
   }
   const time = meetupTimeProblem(input.startsAt, now);
   if (time) return { code: "INVALID_INPUT", text: time };
@@ -128,7 +140,10 @@ export function meetupV2Problem(input: CreateMeetupV2Input, now = new Date()): L
 export function meetupV2Payload(input: CreateMeetupV2Input): Record<string, unknown> {
   const p: Record<string, unknown> = { starts_at: input.startsAt, title: input.title.trim(), capacity: input.capacity };
   if (input.placeId) p.place_id = input.placeId;
-  if (input.pin) p.pin = { lat: input.pin.lat, lon: input.pin.lon, label: input.pin.label.trim().replace(/\s+/g, " ") };
+  if (input.pin) {
+    const hint = cleanPinHint(input.pin.hint);
+    p.pin = { lat: input.pin.lat, lon: input.pin.lon, label: input.pin.label.trim().replace(/\s+/g, " "), ...(hint ? { hint } : {}) };
+  }
   if (input.regionCode) p.region_code = input.regionCode;
   if (input.description) p.description = input.description;
   if (input.beginnerWelcome !== undefined) p.beginner_welcome = input.beginnerWelcome;
@@ -154,9 +169,62 @@ export async function createMeetupAt(db: LiveDb, input: CreateMeetupV2Input, now
       meetPlaceId: str(raw?.meet_place_id),
       regionCode: str(raw?.region_code),
       roomId: str(raw?.room_id),
-      pin: pin && typeof pin === "object" ? { lat: num(pin.lat), lon: num(pin.lon), label: String(pin.label ?? "") } : null,
+      pin: toPin(pin),
     };
   });
+}
+
+/** 서버 pin → 화면 모양. hint 는 있을 때만 붙임(옛 모양 그대로). */
+function toPin(pin: Row | null | undefined): MeetupPin | null {
+  if (!pin || typeof pin !== "object") return null;
+  const hint = str(pin.hint);
+  return { lat: num(pin.lat), lon: num(pin.lon), label: String(pin.label ?? ""), ...(hint ? { hint } : {}) };
+}
+
+// ── 여러 동네 정모 목록(list_meetups_in · ⑲) ─────────────────────────────────────────────────────────
+// 내 좌표는 보내지 않음: 기기 안에서 기준점 둘레의 시 · 군 · 구 이름(1~30곳)만 보내고, 거리 · 거르기는 받은 뒤 기기 안에서.
+
+export type MeetupInRegion = {
+  id: string; hostId: string; roomId: string | null; placeId: string; regionCode: string | null;
+  title: string; description: string; startsAt: string; status: MeetupStatus; masked: boolean; beginnerWelcome: boolean;
+  /** 새 칸이 비면(옛 정모) 옛 칸 값. */
+  capacity: number; goingCount: number; minMembers: number | null; distanceM: number | null;
+  paceGroups: string[]; paceLabel: string | null;
+  /** 지도 핀(서버가 소수 넷째 자리 ≈ 10m 로 줄여 줌 · hint 는 있을 때만) 또는 null = 기준 장소로 보여 줌. */
+  pin: MeetupPin | null;
+  place: { name: string; category: string | null; lat: number; lon: number } | null;
+  mine: string | null;
+  attendanceCheckedAt: string | null;
+};
+
+export function toMeetupInRegion(row: Row): MeetupInRegion {
+  const groups = Array.isArray(row.pace_groups) ? row.pace_groups.map(String) : [];
+  const pinLat = numOrNull(row.pin_lat);
+  const pinLon = numOrNull(row.pin_lon);
+  const placeLat = numOrNull(row.place_lat);
+  const placeLon = numOrNull(row.place_lon);
+  return {
+    id: String(row.id), hostId: String(row.host_id), roomId: str(row.room_id), placeId: String(row.meet_place_id), regionCode: str(row.region_code),
+    title: String(row.title ?? ""), description: String(row.description ?? ""), startsAt: String(row.starts_at),
+    status: (row.status as MeetupStatus) ?? "recruiting", masked: row.masked === true, beginnerWelcome: row.beginner_welcome === true,
+    capacity: num(row.capacity2 ?? row.capacity), goingCount: num(row.going_count2 ?? row.going_count),
+    minMembers: numOrNull(row.min_members2), distanceM: numOrNull(row.distance_m2 ?? row.distance_m),
+    paceGroups: groups.length ? groups : row.pace_label ? [String(row.pace_label)] : [], paceLabel: str(row.pace_label),
+    pin: pinLat !== null && pinLon !== null ? toPin({ lat: pinLat, lon: pinLon, label: row.pin_label, hint: row.pin_hint }) : null,
+    place: row.place_name && placeLat !== null && placeLon !== null ? { name: String(row.place_name), category: str(row.place_category), lat: placeLat, lon: placeLon } : null,
+    mine: str(row.my_status),
+    attendanceCheckedAt: str(row.attendance_checked_at),
+  };
+}
+
+/** 시 · 군 · 구 여러 곳의 정모(모집 중 · 확정, 날짜순). 회원만 · 만 19세 미만은 0줄(서버 RLS). */
+export async function listMeetupsIn(db: LiveDb, regionCodes: readonly string[], options: { from?: string | null; limit?: number } = {}): Promise<LiveResult<MeetupInRegion[]>> {
+  const codes = [...new Set(regionCodes.map((c) => String(c ?? "").trim()).filter((c) => c.length >= 2 && c.length <= 40))];
+  if (codes.length === 0) return { ok: true, data: [] };
+  if (codes.length > MEETUP_V2_LIMITS.listRegionsMax) return fail("INVALID_INPUT", "동네 1~30곳");
+  const limit = Math.min(Math.max(Math.trunc(options.limit ?? MEETUP_V2_LIMITS.listMax), 1), MEETUP_V2_LIMITS.listMax);
+  return done(await db.rpc<Row[]>(LIVE_RPC.listMeetupsIn, { p_region_codes: codes, p_from: options.from ?? null, p_limit: limit }), (rows) =>
+    (rows ?? []).map(toMeetupInRegion));
 }
 
 // ── 톡방 4묶음(list_room_groups) · 동네 방 · 대회 방 ─────────────────────────────────────────────────

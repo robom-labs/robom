@@ -90,6 +90,7 @@ export const LIVE_RPC = {
   unreadByRoom: "count_my_unread_by_room",
   // ── 대개편 v2 서버 2차(v2s) — 쓰는 법: work/13/API.md ⑨~⑪. 스위치를 안 켜면 옛 화면은 그대로 ──
   createMeetupAt: "create_meetup_at",
+  listMeetupsIn: "list_meetups_in",
   roomGroups: "list_room_groups",
   joinDongRoom: "join_dong_room",
   joinRaceRoom: "join_race_room",
