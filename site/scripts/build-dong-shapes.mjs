@@ -6,7 +6,7 @@
 //   → public/geo/dongs-v1.json      동 찾기 목록(찾기 칸을 처음 누를 때 받음)
 //     public/geo/dong/<코드>.json   시·군·구 하나의 동 경계(현재 위치를 찾을 때 그 구 하나만 받음)
 //     lib/dong-files.ts             동네 열쇠 → 경계 파일 코드
-// 1) 번호만 다른 행정동을 한 동으로 묶고(scripts/lib/dong-merge.mjs 규칙) 묶음 안의 맞닿은 변을 지운다.
+// 1) 같은 이름에 번호만 다른 행정동을 한 동으로 묶고(scripts/lib/dong-merge.mjs 규칙 · 이름을 지어내지 않음) 묶음 안의 맞닿은 변을 지운다.
 // 2) 전국 동 테두리를 이웃 동과 나누는 "변 조각"(갈림점에서 갈림점까지)으로 자르고, 조각마다 한 번만 약 tol m 로 줄인다
 //    (Douglas-Peucker, 선분까지 거리). 이웃 두 동이 같은 선을 쓰므로 줄인 뒤에도 틈 · 겹침이 없다.
 // 3) 동마다 가운데 점 = 줄인 경계 안에서 테두리와 가장 먼 점(묶음의 가운데).
@@ -307,7 +307,7 @@ console.log(JSON.stringify({
   entries: groups.length,
   mergedGroups: merged.length,
   mergedMembers: merged.reduce((s, g) => s + g.members.length, 0),
-  rules: Object.fromEntries(["number", "plain", "composite", "single"].map((r) => [r, groups.filter((g) => g.rule === r).length])),
+  rules: Object.fromEntries(["number", "plain", "composite", "ga", "single"].map((r) => [r, groups.filter((g) => g.rule === r).length])),
   arcs: arcCount, arcPtsIn, arcPtsOut, fallbackRings, points: pts,
   listBytes: Buffer.byteLength(listBody),
   files: sizes.length, filesBytes: total, largest: sizes.slice(0, 5),

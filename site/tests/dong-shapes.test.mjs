@@ -22,7 +22,7 @@ const decoded = new Map();
 const decodedOf = (key) => { if (!decoded.has(key)) decoded.set(key, decodeDongs(dongsOf(key))); return decoded.get(key); };
 const rowsOf = (key, name) => list.d.filter((d) => list.sgg[d[2]][0] === key && d[1] === name);
 
-test("묶음 밑이름: 숫자 · 제+숫자 · 여러 번호 · 숫자+가", () => {
+test("묶음 밑이름: 숫자 · 제+숫자 · 여러 번호만(이름을 지어내지 않음)", () => {
   assert.equal(numberedBase("남산1동"), "남산");
   assert.equal(numberedBase("구로5동"), "구로");
   assert.equal(numberedBase("상일제1동"), "상일");
@@ -31,10 +31,7 @@ test("묶음 밑이름: 숫자 · 제+숫자 · 여러 번호 · 숫자+가", ()
   assert.equal(numberedBase("거제3동"), "거제");
   assert.equal(numberedBase("상계3·4동"), "상계");
   assert.equal(numberedBase("두류1,2동"), "두류");
-  assert.equal(numberedBase("종로1·2·3·4가동"), "종로");
-  assert.equal(numberedBase("금호2·3가동"), "금호");
-  assert.equal(numberedBase("성수1가1동"), "성수");
-  assert.equal(numberedBase("용산2가동"), "용산");
+  for (const ga of ["종로1·2·3·4가동", "종로5·6가동", "금호2·3가동", "성수1가1동", "성수2가3동", "용산2가동", "수성4가동"]) assert.equal(numberedBase(ga), null, `${ga}: 숫자+가 동은 공식 이름 그대로`);
   assert.equal(numberedBase("중1동"), "중");
   for (const plain of ["가양동", "가좌동", "신당동", "왕십리도선동", "영등포본동", "애월읍", "연곡면"]) assert.equal(numberedBase(plain), null, plain);
   assert.equal(numberedBase("불로·봉무동"), null, "다른 이름을 이은 동은 번호 동이 아님");
@@ -60,7 +57,7 @@ test("묶기: 같은 구 안에서만 · 번호 없는 같은 이름도 같이 �
   assert.deepEqual(byName["11140 신당동"].members.map((m) => m.name).sort(), ["신당5동", "신당동"]);
   assert.equal(byName["11140 신당동"].rule, "number");
   assert.equal(byName["11140 다산동"].rule, "plain");
-  assert.equal(byName["11170 용산2가동"].rule, "single");
+  assert.equal(byName["11170 용산2가동"].rule, "ga");
   assert.deepEqual(byName["27110 남산동"].members.map((m) => m.name), ["남산1동", "남산2동"]);
   assert.equal(byName["26410 남산동"].members.length, 1, "다른 구의 남산동과는 묶지 않음");
   assert.deepEqual(aliasesOf(byName["27110 남산동"]), ["남산1동", "남산2동"]);
@@ -68,11 +65,11 @@ test("묶기: 같은 구 안에서만 · 번호 없는 같은 이름도 같이 �
   assert.equal(groups.length, 6);
 });
 
-test("동 찾기 목록: 묶은 뒤 2,861곳 · 묶음 예 · 원본 행정동 3,559개가 한 번씩", () => {
+test("동 찾기 목록: 묶은 뒤 2,869곳 · 묶음 예 · 원본 행정동 3,559개가 한 번씩", () => {
   assert.equal(list.v, 1);
   assert.equal(list.source.version, "ver20261001");
   assert.equal(list.source.commit, "3bc00489b76696db864bdbea4b19985cdfa8b403");
-  assert.equal(list.d.length, 2861);
+  assert.equal(list.d.length, 2869);
   const codes = list.d.flatMap((d) => [d[0], ...(d[6] ?? [])]);
   assert.equal(codes.length, 3559);
   assert.equal(new Set(codes).size, 3559);
@@ -80,7 +77,9 @@ test("동 찾기 목록: 묶은 뒤 2,861곳 · 묶음 예 · 원본 행정동 3
   const [namsan] = rowsOf("대구 중구", "남산동");
   assert.deepEqual(namsan[5], ["남산1동", "남산2동", "남산3동", "남산4동"]);
   assert.deepEqual(rowsOf("서울 구로구", "구로동")[0][5], ["구로1동", "구로2동", "구로3동", "구로4동", "구로5동"]);
-  assert.deepEqual(rowsOf("서울 성동구", "성수동")[0][5], ["성수1가1동", "성수1가2동", "성수2가1동", "성수2가3동"]);
+  // 숫자+가 동은 묶지 않고 공식 이름 그대로 한 줄씩
+  for (const [key, name] of [["서울 종로구", "종로1·2·3·4가동"], ["서울 종로구", "종로5·6가동"], ["서울 성동구", "성수1가1동"], ["서울 성동구", "성수2가3동"], ["서울 성동구", "금호2·3가동"], ["대구 수성구", "수성4가동"]]) assert.equal(rowsOf(key, name).length, 1, name);
+  for (const [key, name] of [["서울 종로구", "종로동"], ["서울 성동구", "성수동"], ["서울 성동구", "금호동"], ["대구 수성구", "수성동"]]) assert.equal(rowsOf(key, name).length, 0, `${name}: 지어낸 이름 없음`);
   assert.equal(rowsOf("서울 서대문구", "홍제동").length, 1);
   assert.equal(rowsOf("경기 부천시", "중동")[0][5].length, 4);
   assert.equal(rowsOf("서울 용산구", "용산2가동").length, 1);
@@ -89,6 +88,20 @@ test("동 찾기 목록: 묶은 뒤 2,861곳 · 묶음 예 · 원본 행정동 3
   const seen = new Set();
   for (const d of list.d) { const k = `${list.sgg[d[2]][0]}|${d[1]}`; assert.ok(!seen.has(k), k); seen.add(k); }
   assert.deepEqual(list.d.filter((d) => d[1] === "남산동").map((d) => list.sgg[d[2]][0]).sort(), ["대구 중구", "부산 금정구"]);
+});
+
+test("묶은 줄의 이름 = 묶인 원래 이름에서 번호만 뺀 것(지어낸 이름 0)", () => {
+  const merged = list.d.filter((d) => d[6]);
+  assert.ok(merged.length > 300);
+  for (const d of merged) {
+    const members = d[5].filter((a) => !a.includes("·") || /\d·\d|\d,\d/.test(a));
+    for (const m of members) {
+      const plain = m.replace(/\d+(?:[·,.]\d+)*(?=동$)/, "");
+      const noJe = m.replace(/제\d+(?:[·,.]\d+)*(?=동$)/, "");
+      assert.ok(m === d[1] || plain === d[1] || noJe === d[1], `${d[1]} ← ${m}`);
+      assert.ok(!/\d가/.test(m), `${m}: 숫자+가 동은 묶지 않음`);
+    }
+  }
 });
 
 test("목록의 동 = 경계 파일의 동(동네마다 같은 id · 이름 · 가운데 점, 남는 파일 없음)", () => {
