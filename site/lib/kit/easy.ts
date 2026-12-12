@@ -1,6 +1,6 @@
 // 준비 운동 · 마무리 운동 짜기(§64-2): 늘 서서 · 맨몸 · 꼭 필요한 것 없음(자리 · 도구 대답과 상관없음).
 // 틀(칸 순서) + 칸마다 후보에서 돌려 뽑기 · 날짜 씨앗 · [↻] 다시 뽑기 · 목표 분 ±20%.
-import { fitItems, itemOf, totalSeconds } from "./dose";
+import { fitItems, growLow, itemOf, lowLine, lowMaxSets, LOW_MAX_REST, totalSeconds, type ExtraItem } from "./dose";
 import { autoOk, easyOk, indexMoves } from "./filter";
 import { drawOne, freshPool, picksOf, placesOf, previousAt } from "./pick";
 import { kitSeed, seededRandom } from "./rng";
@@ -8,6 +8,8 @@ import {
   COLD_BELOW_C,
   COLD_WARMUP,
   COOLDOWN_LADDER,
+  LONG_COOLDOWN,
+  RACE_WARMUP,
   SPOT_WARMUP,
   WALK_LADDER,
   WARMUP_LADDER,
@@ -15,11 +17,14 @@ import {
   slotCandidates,
   type EasySlot,
   type EasyTemplate,
+  type KitRoutines,
 } from "./templates";
 import type { KitItem, KitLevel, KitMove, KitNext, KitRecent } from "./types";
 
 export type EasyInput = {
   moves: readonly KitMove[];
+  /** 틀 묶음(routines.json 판 2에서 부르는 쪽이 만들어 넘김) */
+  routines: KitRoutines;
   /** 그날("YYYY-MM-DD") — 같은 날 · 같은 블록은 다시 열어도 같은 목록 */
   date: string;
   /** 블록 분(fitToTime 이 준 분) */
@@ -56,10 +61,15 @@ const WALK_FILL = new Set(["brisk-walk", "step-jack"]);
 
 /**
  * 그 분 이하에서 가장 긴 틀. 그 틀에 걷기 칸(P · W)이 없고 분이 더 길면 한 칸 위 틀을 써서
- * 마지막 칸을 빼거나 걷기 분을 줄여 맞춰요(사이 분 4 · 6 · 7분 …).
+ * 마지막 칸을 빼거나 걷기 분을 줄여 맞춰요(사이 분 4 · 6 · 7분 …). 자료에 없는 id 는 건너뜀.
  */
-function ladderPick(ids: readonly string[], minutes: number): EasyTemplate {
-  const list = ids.map((id) => easyTemplateById(id)!);
+function ladderPick(routines: KitRoutines, kind: EasyTemplate["kind"], ids: readonly string[], minutes: number): EasyTemplate {
+  const list = ids.map((id) => easyTemplateById(routines, id)).filter((item): item is EasyTemplate => item?.kind === kind);
+  if (!list.length) {
+    const any = routines.easy.find((item) => item.kind === kind);
+    if (!any) throw new Error(`lib/kit: ${kind} 틀이 없어요(routines 를 넘겨 주세요)`);
+    return any;
+  }
   let at = 0;
   list.forEach((item, i) => {
     if (item.minutes <= minutes) at = i;
@@ -69,22 +79,30 @@ function ladderPick(ids: readonly string[], minutes: number): EasyTemplate {
   return best;
 }
 
+type TemplateQuery = Pick<EasyInput, "routines" | "minutes" | "next" | "run" | "template">;
+const byKind = (routines: KitRoutines, id: string | undefined, kind: EasyTemplate["kind"]) => {
+  const found = id ? easyTemplateById(routines, id) : undefined;
+  return found?.kind === kind ? found : undefined;
+};
+
 /** 준비 틀 고르기: 블록 틀 id → 근력뿐 = 제자리 → 걷기 = 3분(5분부터는 동적 8분까지) → 대회 날 → 그 분 이하에서 가장 긴 틀. */
-export function warmupTemplateFor(input: Pick<EasyInput, "minutes" | "next" | "run" | "template">): EasyTemplate {
-  const saved = input.template ? easyTemplateById(input.template) : undefined;
-  if (saved?.kind === "warmup") return saved;
-  if (input.next === "strength") return easyTemplateById(SPOT_WARMUP)!;
-  if (input.next === "walk") return ladderPick(WALK_LADDER, input.minutes);
-  if (input.run === "race") return easyTemplateById("warmup-race-15")!;
-  return ladderPick(WARMUP_LADDER, input.minutes);
+export function warmupTemplateFor(input: TemplateQuery): EasyTemplate {
+  const { routines } = input;
+  const saved = byKind(routines, input.template, "warmup");
+  if (saved) return saved;
+  if (input.next === "strength") return byKind(routines, SPOT_WARMUP, "warmup") ?? ladderPick(routines, "warmup", WARMUP_LADDER, input.minutes);
+  if (input.next === "walk") return ladderPick(routines, "warmup", WALK_LADDER, input.minutes);
+  if (input.run === "race") return byKind(routines, RACE_WARMUP, "warmup") ?? ladderPick(routines, "warmup", WARMUP_LADDER, input.minutes);
+  return ladderPick(routines, "warmup", WARMUP_LADDER, input.minutes);
 }
 
 /** 마무리 틀 고르기: 블록 틀 id → 긴 달리기 = 장거리 뒤 → 그 분 이하에서 가장 긴 틀(걷기 뒤 3분이 맨 아래). */
-export function cooldownTemplateFor(input: Pick<EasyInput, "minutes" | "next" | "run" | "template">): EasyTemplate {
-  const saved = input.template ? easyTemplateById(input.template) : undefined;
-  if (saved?.kind === "cooldown") return saved;
-  if (input.run === "long") return easyTemplateById("cooldown-long-15")!;
-  return ladderPick(COOLDOWN_LADDER, input.minutes);
+export function cooldownTemplateFor(input: TemplateQuery): EasyTemplate {
+  const { routines } = input;
+  const saved = byKind(routines, input.template, "cooldown");
+  if (saved) return saved;
+  if (input.run === "long") return byKind(routines, LONG_COOLDOWN, "cooldown") ?? ladderPick(routines, "cooldown", COOLDOWN_LADDER, input.minutes);
+  return ladderPick(routines, "cooldown", COOLDOWN_LADDER, input.minutes);
 }
 
 /** 인터벌 · 언덕 뒤: 걷기 다음에 종아리 · 발 · 엉덩이 칸(C · K · G)을 먼저. */
@@ -105,7 +123,14 @@ const fillIndex = (slots: readonly EasySlot[]) => slots.findIndex((slot) => slot
  * 걷기 날 P 는 걷기 · 팔 벌려 딛기 · 걷기 분을 맡는 첫 칸은 걷기 · 조깅 · 팔 벌려 딛기 · 틀이 정한 only.
  * 화면 서랍 · 시험이 같은 거르기를 쓰게 내보내요.
  */
-export function easySlotPool(template: EasyTemplate, index: number, level: KitLevel, moves: readonly KitMove[] | ReadonlyMap<string, KitMove>, next?: KitNext): KitMove[] {
+export function easySlotPool(
+  routines: KitRoutines,
+  template: EasyTemplate,
+  index: number,
+  level: KitLevel,
+  moves: readonly KitMove[] | ReadonlyMap<string, KitMove>,
+  next?: KitNext,
+): KitMove[] {
   const byId = moves instanceof Map ? (moves as ReadonlyMap<string, KitMove>) : indexMoves(moves as readonly KitMove[]);
   const spec = template.slots[index];
   const kind = template.kind;
@@ -124,14 +149,24 @@ export function easySlotPool(template: EasyTemplate, index: number, level: KitLe
     !(isFill && !FILL_MOVES.has(move.id));
   const fixed = spec.fixed ? byId.get(spec.fixed) : undefined;
   if (ok(fixed)) return [fixed];
-  return slotCandidates(kind, spec.slot, level)
+  return slotCandidates(routines, kind, spec.slot, level)
     .filter((id) => !spec.only || spec.only.includes(id))
     .map((id) => byId.get(id))
     .filter(ok);
 }
 
+/** 걷기 칸이 아닌 칸의 한 줄: 첫걸음 ~ 입문 횟수 0.8배 · 늘이기 20초(초급부터 30초) · 틀의 세트 · 쉬기. */
+function easyItem(spec: EasySlot, move: KitMove, level: KitLevel): KitItem {
+  const dose = move.dose;
+  let value = dose.value;
+  if (dose.unit === "reps" && level <= 3) value = Math.max(1, Math.round(value * 0.8));
+  if (dose.unit === "sec" && move.group === "stretch") value = level <= 3 ? 20 : 30;
+  const sets = spec.sets ? (level >= 5 ? spec.sets[1] : spec.sets[0]) : dose.sets;
+  return { ...itemOf(spec.slot, move, value, sets), ...(spec.restSec ? { restSec: spec.restSec } : {}) };
+}
+
 /** 다시 해 볼 횟수: 칸끼리 후보를 나눠 써서 뒤 칸에 직전 동작만 남으면 씨앗을 바꿔 다시(같은 입력 = 같은 결과). */
-const DRAW_TRIES = 8;
+const DRAW_TRIES = 16;
 
 /**
  * 한 번 뽑기(다시 뽑기 없이). 후보 2개 이상인 칸이 직전과 같은 동작이 되거나 목록이 직전과 똑같으면
@@ -159,9 +194,11 @@ function drawEasyOnce(input: EasyInput, template: EasyTemplate, byId: Map<string
   const fillAt = fillIndex(slots);
   const taken = new Set<string>();
   const items: KitItem[] = [];
+  const pools: KitMove[][] = [];
   let filler: number | undefined;
   slots.forEach((spec, i) => {
-    const pool = easySlotPool(ordered, i, level, byId, input.next);
+    const pool = easySlotPool(input.routines, ordered, i, level, byId, input.next);
+    pools.push(pool);
     const move = spec.fixed && pool.length === 1 && pool[0].id === spec.fixed && !taken.has(spec.fixed) ? pool[0] : drawOne(freshPool(pool, recent, places[i], taken, true), rand);
     if (!move) return;
     if (pool.length >= 2 && move.id === previousAt(recent[0], places[i])) miss += 1;
@@ -172,15 +209,38 @@ function drawEasyOnce(input: EasyInput, template: EasyTemplate, byId: Map<string
     if (dose.unit === "sec" && move.group === "stretch") value = level <= 3 ? 20 : 30;
     let sets = dose.sets;
     if (spec.sets) sets = level >= 5 ? spec.sets[1] : spec.sets[0];
+    const rest = spec.restSec;
     if (spec.fill && FILL_MOVES.has(move.id) && dose.unit !== "m") {
       // 걷기 칸: 분을 채움(횟수 동작이면 1회 시간으로 나눠 횟수로).
       value = dose.unit === "sec" ? spec.fill * 60 : Math.max(1, Math.round((spec.fill * 60) / (dose.tempoSec ?? 3)));
       sets = 1;
       if (i === fillAt) filler = items.length;
     }
-    items.push(itemOf(spec.slot, move, value, sets));
+    items.push({ ...itemOf(spec.slot, move, value, sets), ...(rest ? { restSec: rest } : {}) });
   });
-  const fitted = fitItems(items, input.minutes * 60, byId, { filler, maxSets: 2, minSets: 1, minItems: 3, maxRest: 0, keepHead: 1 });
+  const target = input.minutes * 60;
+  const low = level <= 3;
+  // 초급부터: 세트 2까지(쉬기 없음). 첫걸음 ~ 입문: 넘칠 때만 줄이고, 모자라면 growLow 순서로.
+  let fitted = fitItems(items, target, byId, { filler, maxSets: low ? 0 : 2, minSets: 1, minItems: 3, maxRest: 0, keepHead: 1 });
+  // 그래도 모자라면(초급부터는 세트 2까지 다 쓴 뒤 · 3분 틀이 3분 아래 등) 같은 칸 다음 후보부터 같은 순서로.
+  if (low || totalSeconds(fitted, byId) < lowLine(target)) {
+    // 더할 동작: 최근 2번에 없던 것 → ★ 낮은 것 → 칸 후보 순서(정렬이 안정이라 후보 순서가 남음).
+    const recentIds = recent.slice(0, 2).map((list) => new Set(list.map((pick) => pick.move)));
+    const stale = (move: KitMove) => recentIds.filter((ids) => ids.has(move.id)).length;
+    const used = new Set(fitted.map((item) => item.move));
+    const extras: ExtraItem[] = [];
+    slots.forEach((spec, i) => {
+      if (spec.fill || spec.fixed || spec.slot === "D" || spec.slot === "S") return;
+      const next = [...pools[i]].filter((move) => !used.has(move.id)).sort((x, y) => stale(x) - stale(y) || x.stars - y.stars)[0];
+      if (next) {
+        extras.push({ slot: spec.slot, item: easyItem(spec, next, level) });
+        used.add(next.id);
+      }
+    });
+    const fillMove = filler != null ? items[filler]?.move : undefined;
+    const limits = low ? { maxSets: lowMaxSets(level), maxRest: LOW_MAX_REST } : { maxSets: 2, maxRest: 0 };
+    fitted = growLow(fitted, target, byId, { ...limits, isFill: (item) => item.move === fillMove, extras });
+  }
   const same = (list: readonly { move: string }[] | undefined) => !!list && list.length === fitted.length && list.every((pick, i) => pick.move === fitted[i].move);
   if (same(recent[0])) miss += 1;
   return { items: fitted, miss };
@@ -197,7 +257,7 @@ function buildEasy(input: EasyInput, template: EasyTemplate): EasyRoutine {
     shown.unshift(picksOf(items));
     items = drawEasy(input, template, byId, [...shown, ...base], r);
   }
-  const cold = template.kind === "warmup" && input.tempC != null && input.tempC < COLD_BELOW_C && !template.spot && template.id !== COLD_WARMUP;
+  const cold = template.kind === "warmup" && !!easyTemplateById(input.routines, COLD_WARMUP) && input.tempC != null && input.tempC < COLD_BELOW_C && !template.spot && template.id !== COLD_WARMUP;
   return { template: template.id, kind: template.kind, items, seconds: totalSeconds(items, byId), suggest: cold ? COLD_WARMUP : null };
 }
 

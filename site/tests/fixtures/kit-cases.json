@@ -1,6 +1,7 @@
 {
- "note": "lib/kit 시험 값 40개(§64-7 · 64-10 5): 사이트 · 앱이 같은 입력이면 같은 목록. 동작 자료 = data/moves/moves.json 판 2(21-D1 · 133동작) — 사전이 바뀌면 scripts/kit-cases-gen.mjs 로 다시 만들어요. 날짜 · 씨앗 · 최근 기록 · [↻] 수는 input 에 다 들어 있어요.",
+ "note": "lib/kit 시험 값 40개(§64-7 · 64-10 5): 사이트 · 앱이 같은 입력이면 같은 목록. 동작 = data/moves/moves.json 판 2(21-D1 · 133동작) · 틀 = data/moves/routines.json 판 2(21-D2 · 어댑터 tests/support/routines-kit.mjs) — 자료가 바뀌면 scripts/kit-cases-gen.mjs 로 다시 만들어요. 날짜 · 씨앗 · 최근 기록 · [↻] 수는 input 에 다 들어 있어요.",
  "moves": "data/moves/moves.json",
+ "routines": "data/moves/routines.json",
  "cases": [
   {
    "id": "01-warmup",
@@ -117,12 +118,12 @@
      "leg-swing-side",
      "toy-soldier",
      "quad-pull",
-     "arm-swing",
+     "arm-circle",
      "a-march",
      "butt-kicks",
      "strides"
     ],
-    "seconds": 894,
+    "seconds": 899,
     "suggest": null
    }
   },
@@ -166,9 +167,9 @@
      "hip-circle",
      "toy-soldier",
      "squat",
-     "standing-knee-elbow"
+     "arm-swing"
     ],
-    "seconds": 352,
+    "seconds": 332,
     "suggest": null
    }
   },
@@ -185,10 +186,12 @@
     "template": "warmup-walk-3",
     "moves": [
      "heel-toe-walk",
+     "ankle-circle",
      "hip-circle",
+     "leg-swing-side",
      "butt-kicks"
     ],
-    "seconds": 162,
+    "seconds": 194,
     "suggest": null
    }
   },
@@ -211,10 +214,10 @@
      "leg-swing-side",
      "toy-soldier",
      "squat",
-     "arm-swing",
+     "arm-circle",
      "step-jack"
     ],
-    "seconds": 597,
+    "seconds": 602,
     "suggest": null
    }
   },
@@ -315,12 +318,12 @@
      "leg-cradle",
      "butt-kicks",
      "walking-lunge",
-     "standing-knee-elbow",
+     "arm-swing",
      "fast-feet",
      "high-knees",
      "strides"
     ],
-    "seconds": 1204,
+    "seconds": 1199,
     "suggest": null
    }
   },
@@ -340,7 +343,7 @@
      "standing-shin-stretch",
      "quad-stretch",
      "standing-hamstring-stretch",
-     "it-band-stretch"
+     "standing-figure-four"
     ],
     "seconds": 300
    }
@@ -361,7 +364,7 @@
      "slow-walk",
      "calf-stretch",
      "standing-hip-flexor-stretch",
-     "adductor-stretch",
+     "quad-stretch",
      "standing-figure-four"
     ],
     "seconds": 300
@@ -426,20 +429,20 @@
     "template": "cooldown-long-15",
     "moves": [
      "slow-walk",
-     "standing-toe-stretch",
+     "ankle-circle",
      "standing-shin-stretch",
-     "standing-figure-four",
-     "standing-hamstring-stretch",
      "adductor-stretch",
-     "leg-cradle",
-     "cross-arm-stretch",
-     "it-band-stretch",
+     "standing-hamstring-stretch",
      "wide-fold",
      "standing-hip-flexor-stretch",
+     "cross-arm-stretch",
+     "it-band-stretch",
+     "quad-stretch",
+     "standing-figure-four",
      "side-bend-stretch",
      "deep-breath"
     ],
-    "seconds": 901
+    "seconds": 895
    }
   },
   {
@@ -455,12 +458,13 @@
     "template": "cooldown-calf-foot-6",
     "moves": [
      "deep-breath",
+     "slow-walk",
      "standing-shin-stretch",
-     "calf-stretch",
      "soleus-stretch",
+     "calf-stretch",
      "standing-toe-stretch"
     ],
-    "seconds": 354
+    "seconds": 364
    }
   },
   {
@@ -476,14 +480,14 @@
     "template": "cooldown-hip-8",
     "moves": [
      "deep-breath",
-     "it-band-stretch",
+     "standing-hamstring-stretch",
      "standing-hip-flexor-stretch",
      "standing-figure-four",
-     "leg-cradle",
+     "it-band-stretch",
      "adductor-stretch",
      "side-bend-stretch"
     ],
-    "seconds": 472
+    "seconds": 490
    }
   },
   {
@@ -500,11 +504,11 @@
     "moves": [
      "slow-walk",
      "calf-stretch",
-     "it-band-stretch",
+     "standing-hamstring-stretch",
      "forward-fold",
-     "leg-cradle"
+     "standing-hip-flexor-stretch"
     ],
-    "seconds": 416
+    "seconds": 425
    }
   },
   {
@@ -524,13 +528,13 @@
      "soleus-stretch",
      "standing-shin-stretch",
      "ankle-circle",
-     "leg-cradle",
      "standing-hip-flexor-stretch",
+     "quad-stretch",
      "forward-fold",
      "standing-hamstring-stretch",
      "standing-twist"
     ],
-    "seconds": 726
+    "seconds": 720
    }
   },
   {
@@ -571,8 +575,8 @@
     "moves": [
      "slow-walk",
      "soleus-stretch",
-     "it-band-stretch",
-     "adductor-stretch",
+     "standing-hamstring-stretch",
+     "quad-stretch",
      "standing-figure-four"
     ],
     "seconds": 320
@@ -594,11 +598,15 @@
    "expect": {
     "moves": [
      "good-morning",
+     "lunge",
      "standing-kickback",
+     "standing-abduction",
      "standing-wood-chop",
-     "toe-yoga"
+     "standing-knee-elbow",
+     "toe-yoga",
+     "calf-raise"
     ],
-    "seconds": 598
+    "seconds": 495
    }
   },
   {
@@ -616,13 +624,12 @@
    },
    "expect": {
     "moves": [
-     "split-squat",
-     "band-walk",
-     "knee-drive-hold",
-     "calf-raise",
-     "band-pull-apart"
+     "band-hamstring-curl",
+     "band-kickback",
+     "standing-wood-chop",
+     "toe-yoga"
     ],
-    "seconds": 920
+    "seconds": 922
    }
   },
   {
@@ -666,17 +673,15 @@
    },
    "expect": {
     "moves": [
-     "split-squat",
-     "hamstring-walkout",
-     "band-standing-abduction",
-     "band-kickback",
-     "bear-hold",
+     "good-morning",
+     "clamshell",
+     "band-bridge",
+     "dead-bug",
      "side-plank",
-     "calf-raise",
-     "single-leg-balance",
+     "single-calf-raise",
      "band-pull-apart"
     ],
-    "seconds": 1800
+    "seconds": 1782
    }
   },
   {
@@ -689,17 +694,41 @@
      "floor": true,
      "band": false
     },
-    "focus": "leg",
-    "level": 3
+    "focus": "full",
+    "level": 3,
+    "recent": [
+     [
+      {
+       "slot": "leg",
+       "move": "good-morning"
+      },
+      {
+       "slot": "glute",
+       "move": "bridge"
+      },
+      {
+       "slot": "core",
+       "move": "plank"
+      },
+      {
+       "slot": "calf",
+       "move": "calf-raise"
+      }
+     ]
+    ]
    },
    "expect": {
     "moves": [
-     "side-lunge",
-     "good-morning",
      "side-lying-adductor",
-     "squat"
+     "lunge",
+     "standing-abduction",
+     "donkey-kick",
+     "side-plank",
+     "bird-dog",
+     "heel-toe-walk",
+     "short-foot"
     ],
-    "seconds": 592
+    "seconds": 510
    }
   },
   {
@@ -717,12 +746,12 @@
    },
    "expect": {
     "moves": [
-     "monster-walk",
+     "band-walk",
      "band-kickback",
-     "band-knee-drive",
-     "single-leg-rdl"
+     "single-leg-rdl",
+     "band-knee-drive"
     ],
-    "seconds": 592
+    "seconds": 600
    }
   },
   {
@@ -763,12 +792,12 @@
    },
    "expect": {
     "moves": [
-     "band-row",
-     "band-pull-down",
-     "palm-press",
-     "band-external-rotation"
+     "band-squat",
+     "band-standing-abduction",
+     "band-overhead-march",
+     "bent-knee-calf-raise"
     ],
-    "seconds": 592
+    "seconds": 606
    }
   },
   {
@@ -786,10 +815,10 @@
    },
    "expect": {
     "moves": [
+     "short-foot",
      "pogo",
-     "heel-toe-walk",
-     "toe-raise",
-     "single-leg-balance"
+     "single-leg-balance",
+     "toe-raise"
     ],
     "seconds": 480
    }
@@ -810,12 +839,16 @@
    "expect": {
     "moves": [
      "squat",
+     "band-squat",
      "clamshell",
+     "band-standing-abduction",
      "band-bridge",
+     "band-kickback",
      "single-leg-balance",
-     "reverse-lunge"
+     "reverse-lunge",
+     "lunge"
     ],
-    "seconds": 722
+    "seconds": 612
    }
   },
   {
@@ -883,12 +916,11 @@
    "expect": {
     "moves": [
      "good-morning",
-     "standing-kickback",
-     "standing-knee-elbow",
-     "single-leg-balance",
-     "arm-swing"
+     "single-leg-rdl",
+     "standing-side-crunch",
+     "heel-toe-walk"
     ],
-    "seconds": 899
+    "seconds": 892
    }
   },
   {
@@ -910,7 +942,7 @@
        "move": "squat"
       },
       {
-       "slot": "hip",
+       "slot": "glute",
        "move": "bridge"
       },
       {

@@ -1,12 +1,14 @@
 // 바꾸기 — 조합 안에서만(§64-3 라 · 다): [다른 동작으로] 후보 3개까지 · [쉬운 걸로](없으면 횟수 · 초 절반) · 내 루틴 [맞추기].
-// 순서는 씨앗 없이 늘 같아요(같은 꼴 → 다른 꼴 → 모으기 ↔ 벌리기 → ★ 가까운 것 → id).
+// 순서는 씨앗 없이 늘 같아요(같은 칸 후보 순서 → 같은 꼴 → 다른 꼴 → 모으기 ↔ 벌리기 → ★ 가까운 것 → id).
 import { halfValue } from "./dose";
 import { autoOk, byId as sortById, easyOk, inSetup, indexMoves, strengthOk, type KitKind } from "./filter";
-import { allCandidates, slotCandidates } from "./templates";
+import { allCandidates, slotCandidates, type KitRoutines } from "./templates";
 import type { KitDose, KitLevel, KitMove, KitSetup } from "./types";
 
 export type SwapContext = {
   moves: readonly KitMove[];
+  /** 틀 묶음(준비 · 마무리 칸 후보를 읽음) */
+  routines: KitRoutines;
   /** 근력은 오늘 조합, 준비 · 마무리는 무엇을 넣어도 서서 · 맨몸 */
   setup: KitSetup;
   level: KitLevel;
@@ -18,9 +20,9 @@ export type SwapContext = {
 };
 
 /** 이 종류의 자동 문을 지나는가(근력 = 조합 안 · 준비 · 마무리 = 서서 · 맨몸 후보). */
-function kindOk(move: KitMove, ctx: Pick<SwapContext, "setup" | "level" | "kind">): boolean {
+function kindOk(move: KitMove, ctx: Pick<SwapContext, "routines" | "setup" | "level" | "kind">): boolean {
   if (ctx.kind === "strength") return strengthOk(move, ctx.setup, ctx.level);
-  return easyOk(move) && autoOk(move, ctx.kind, ctx.level) && allCandidates(ctx.kind).includes(move.id);
+  return easyOk(move) && autoOk(move, ctx.kind, ctx.level) && allCandidates(ctx.routines, ctx.kind).includes(move.id);
 }
 
 /** 꼴 가까움: 같은 꼴 0 · 다른 꼴 1 · 모으기 ↔ 벌리기는 반대 움직임이라 2(같은 부위 다른 동작 뒤로). */
@@ -36,14 +38,17 @@ export function swapCandidates(id: string, ctx: SwapContext, limit = 3): string[
   const base = all.get(id);
   if (!base) return [];
   const skip = new Set([id, ...(ctx.exclude ?? [])]);
-  const inSlot = ctx.kind !== "strength" && ctx.slot ? new Set(slotCandidates(ctx.kind, ctx.slot, ctx.level)) : null;
+  const slotList = ctx.kind !== "strength" && ctx.slot ? slotCandidates(ctx.routines, ctx.kind, ctx.slot, ctx.level) : null;
+  const inSlot = slotList ? new Set(slotList) : null;
+  // 같은 칸 후보는 자료(routines.json)의 후보 순서대로.
+  const slotRank = (move: KitMove) => (slotList ? (slotList.includes(move.id) ? slotList.indexOf(move.id) : slotList.length) : 0);
   const pool = ctx.moves.filter((move) => !skip.has(move.id) && kindOk(move, ctx) && (move.part === base.part || !!inSlot?.has(move.id)));
   const rank = (move: KitMove) => [inSlot?.has(move.id) ? 0 : 1, patternRank(base.pattern, move.pattern), Math.abs(move.stars - base.stars)];
   return [...pool]
     .sort((x, y) => {
       const rx = rank(x);
       const ry = rank(y);
-      return rx[0] - ry[0] || rx[1] - ry[1] || rx[2] - ry[2] || sortById(x, y);
+      return rx[0] - ry[0] || slotRank(x) - slotRank(y) || rx[1] - ry[1] || rx[2] - ry[2] || sortById(x, y);
     })
     .slice(0, limit)
     .map((move) => move.id);
