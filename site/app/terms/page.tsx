@@ -3,6 +3,7 @@
 import type { Metadata } from "next";
 import { LegalDoc } from "@/components/legal/LegalDoc";
 import { TERMS } from "@/data/legal";
+import { PREMIUM_VISIBLE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: TERMS.title,
@@ -11,5 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default function TermsPage() {
-  return <LegalDoc doc={TERMS} related={[{ href: "/privacy/", label: "개인정보 처리방침" }, { href: "/terms/location/", label: "위치기반서비스 이용약관" }, { href: "/refund/", label: "환불 안내" }, { href: "/help/", label: "고객센터" }]} />;
+  // ㉒ §65-3 나: open 단계에는 /refund/ 로 가는 링크를 두지 않는다(약관 글 자체는 data/legal.ts · 22-L1).
+  const related = [{ href: "/privacy/", label: "개인정보 처리방침" }, { href: "/terms/location/", label: "위치기반서비스 이용약관" }, { href: "/refund/", label: "환불 안내" }, { href: "/help/", label: "고객센터" }].filter((link) => PREMIUM_VISIBLE || link.href !== "/refund/");
+  return <LegalDoc doc={TERMS} related={related} />;
 }

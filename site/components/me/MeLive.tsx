@@ -11,6 +11,7 @@ import { useUnits } from "@/lib/prefs/display";
 import { formatDay } from "@/lib/dates";
 import { PREVIEW_WEEK } from "@/lib/preview-story";
 import { usePreviewClock } from "@/lib/use-preview-clock";
+import { PREMIUM_VISIBLE } from "@/lib/site";
 import { BadgeArt } from "./BadgeArt";
 import { selectBadge } from "./badge-store";
 import { MyGoals } from "./MyGoals";
@@ -118,7 +119,8 @@ export function GoalCard() {
           <b className="num me-goal-big">{hms(g.target)}</b>
         </div>
         <div className="me-goal-now">
-          <small className="ui-label">지금 예상 <span className="ui-pchip">사전 체험</span></small>
+          {/* ㉒ §65-3: open 단계에는 "사전 체험" 칩 없음(자리에 아무것도 넣지 않음 · 안내 글은 22-W1). */}
+          <small className="ui-label">지금 예상{PREMIUM_VISIBLE && <> <span className="ui-pchip">사전 체험</span></>}</small>
           <b className="num">{hms(g.now)}</b>
         </div>
       </div>

@@ -40,6 +40,10 @@ export default defineConfig(async () => {
   // 시험에서 날을 고정하려면 NEXT_PUBLIC_BUILD_DAY=YYYY-MM-DD 를 주고 빌드한다.
   process.env.NEXT_PUBLIC_BUILD_DAY ??= new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10);
 
+  // ㉒ 여는 단계(lib/site.ts 의 LAUNCH_PHASE · open|notice|paid): 주지 않으면 빈 글자를 넣어 site.ts 의 기본값("open")을 따른다.
+  // 빈 글자라도 넣어 두어야 브라우저 묶음에 process.env 가 남지 않는다. 옛 화면을 보려면 NEXT_PUBLIC_LAUNCH_PHASE=paid 로 빌드한다.
+  process.env.NEXT_PUBLIC_LAUNCH_PHASE ??= "";
+
   // Keep Wrangler and Miniflare state project-local. These are non-secret tool
   // settings; application environment belongs in ignored `.env*` files.
   process.env.WRANGLER_WRITE_LOGS ??= "false";

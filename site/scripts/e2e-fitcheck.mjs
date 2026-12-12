@@ -167,6 +167,8 @@ try {
     const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: "reduce" });
     await context.route((url) => !url.href.startsWith(baseUrl) && /^https?:/.test(url.href), (route) => route.abort());
     await context.addInitScript({ content: fitcheckSource });
+    // ㉒: open 단계의 /premium/ · /refund/ 는 그리자마자 넘긴다(lib/launch.ts). 넘기기 전 화면 자체를 재려고 넘김만 멈춘다(글자 맞춤 검사는 그대로).
+    await context.addInitScript({ content: "window.__robomStay = true;" });
     let next = 0;
     let widthIssues = 0;
     const worker = async () => {
