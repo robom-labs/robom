@@ -8,18 +8,18 @@ const T = await import("../lib/tools-engine/index.ts");
 const M = await import("../lib/me-values/index.ts");
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg ?? ""} ${a} ≠ ${b}`);
 
-test("도구 20개 · 5묶음 · 주소는 기획안 표 그대로 · 입력 3개 이하", () => {
-  assert.equal(T.TOOLS.length, 20);
-  assert.deepEqual(T.TOOLS.map((tool) => tool.slug), ["pace", "predict", "splits", "convert", "vdot", "heart-rate", "vo2max", "load", "fuel", "carb-load", "taper", "cutoff", "heat", "sweat", "calorie", "age-grade", "cadence", "treadmill", "gap", "shoes"]);
-  assert.equal(new Set(T.TOOLS.map((tool) => tool.slug)).size, 20);
+test("⑥-4 도구 20개는 그대로(주소 · 묶음) · 입력 3개 이하 · 나머지는 ⑱-9 새 도구", () => {
+  const OLD = ["pace", "predict", "splits", "convert", "vdot", "heart-rate", "vo2max", "load", "fuel", "carb-load", "taper", "cutoff", "heat", "sweat", "calorie", "age-grade", "cadence", "treadmill", "gap", "shoes"];
+  assert.deepEqual(T.TOOLS.slice(0, 20).map((tool) => tool.slug), OLD);
+  assert.equal(new Set(T.TOOLS.map((tool) => tool.slug)).size, T.TOOLS.length);
   for (const tool of T.TOOLS) {
     assert.ok(tool.inputs.length >= 1 && tool.inputs.length <= 3, tool.slug);
     assert.ok(T.TOOL_GROUP_NAME[tool.group], tool.slug);
     assert.equal(T.toolHref(tool.slug), `/tools/${tool.slug}/`);
     if (!tool.ready) assert.ok(tool.note, `${tool.slug} 닫힌 까닭`);
   }
-  assert.deepEqual(Object.keys(T.TOOL_GROUP_NAME).map((group) => T.toolsOf(group).length), [4, 4, 4, 4, 4]);
-  assert.deepEqual(T.TOOLS.filter((tool) => !tool.ready).map((tool) => tool.slug), ["age-grade"]);
+  assert.deepEqual(["pace", "intensity", "race", "body", "gear"].map((group) => T.toolsOf(group).filter((tool) => OLD.includes(tool.slug)).length), [4, 4, 4, 4, 4]);
+  assert.ok(T.TOOLS.filter((tool) => OLD.includes(tool.slug) && !tool.ready).every((tool) => tool.slug === "age-grade"));
   assert.equal(T.TOOL_REDIRECTS["/tools/race-time/"], "/tools/predict/");
 });
 
