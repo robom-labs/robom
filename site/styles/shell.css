@@ -250,3 +250,12 @@
 @keyframes sh-pop { 0% { transform: translateY(0) scale(.84); } 45% { transform: translateY(-4px) scale(1.1); } 100% { transform: translateY(0) scale(1); } }
 @media (prefers-reduced-motion: reduce) { .sh-tabs a[aria-current="page"] .sh-tab-ic { animation: none; } }
 @media (max-width: 359px) { .sh-wx .wx-place { max-width: 56px; } .sh-tab-lb { font-size: 12px; letter-spacing: -.05em; } }
+
+/* 로봄 앱 웹 화면(app/layout.tsx 가 UA RobomApp/ 일 때 <html data-robom-app>): 앱이 자기 아래 탭을 가지므로
+   폭과 상관없이 왼쪽 메뉴 줄·사이트 아래 탭을 빼고 본문을 왼쪽 끝까지, 휴대폰으로 보내기·앱 받기(QR)는 모두 숨긴다(버튼은 휴대폰 overlay 표시 · 앱으로 가라는 칸은 [data-app-off]). 보통 브라우저는 그대로.
+   아래 탭 몫 여백·떠 있는 버튼 높이(.sh-main padding-bottom, 토스트·독·톡 입력칸 등)는 모두 --tabs-h 를 쓰므로 그 값을 0 으로(:root 보다 셈). */
+html[data-robom-app] { --tabs-h: 0px; }
+html[data-robom-app] .sh-tabs { display: none; }
+html[data-robom-app] .sh-side { display: none; }
+html[data-robom-app] .sh-main { margin-left: 0; }
+html[data-robom-app] [data-overlay="phone"], html[data-robom-app] [data-app-off], html[data-robom-app] .rd-phone, html[data-robom-app] .plan-send-note { display: none !important; }

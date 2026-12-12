@@ -135,13 +135,13 @@ function MoreSheet({ open, onClose, active, title, items, groups, small, search,
       {items && (
         <nav className="sh-more-list" aria-label={title}>
           {items.map((item) => <a key={item.key} href={item.href} aria-current={item.key === active ? "page" : undefined}>{item.icon}{item.label}</a>)}
-          <a href={PLAY_URL} target="_blank" rel="noopener noreferrer"><IconPhone size={20} />앱 받기</a>
+          <a href={PLAY_URL} target="_blank" rel="noopener noreferrer" data-overlay="phone"><IconPhone size={20} />앱 받기</a>
         </nav>
       )}
       {small && (
         <nav className="sh-more-small" aria-label="그 밖에">
           {small.map((item) => <a key={item.key} href={item.href} aria-current={item.key === active ? "page" : undefined}>{item.label}</a>)}
-          <button type="button" onClick={() => openOverlay("phone")}>앱 받기</button>
+          <button type="button" data-overlay="phone" onClick={() => openOverlay("phone")}>앱 받기</button>
         </nav>
       )}
     </Modal>
