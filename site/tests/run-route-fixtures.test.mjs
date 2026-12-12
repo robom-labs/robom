@@ -15,7 +15,7 @@ const SHAPES = JSON.parse(await readFile(new URL("../public/geo/region-shapes-v1
 test("파일 = 만드는 코드 그대로(씨앗 고정 · 두 번 만들어도 같음)", () => {
   // regions 는 시·군·구 경계 파일(public/geo/region-shapes-v1.json — 19-D1 이 다시 만들 수 있음)로 세는 값이라 여기선 빼고 견줌.
   // 경계가 바뀌면 node scripts/make-route-fixtures.mjs 로 다시 만들면 돼요(점은 그대로).
-  const strip = (all) => ({ ...all, routes: all.routes.map(({ regions: _regions, ...rest }) => rest) });
+  const strip = (all) => ({ ...all, routes: all.routes.map((route) => Object.fromEntries(Object.entries(route).filter(([key]) => key !== "regions"))) });
   const once = buildFixtures();
   assert.deepEqual(strip(once), strip(data));
   assert.equal(serialize(once), serialize(buildFixtures()));
