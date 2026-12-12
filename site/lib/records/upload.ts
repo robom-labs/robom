@@ -7,7 +7,7 @@
 import type { LiveDb } from "../live/db";
 import { LIVE_RPC } from "../live/api";
 import { jsonbBytes } from "../live/sync-v2";
-import { kindOf, markSynced, originOf, type DeviceRun } from "./quick";
+import { FEELING_SCORE, kindOf, markSynced, originOf, type DeviceRun } from "./quick";
 
 /** log_run 이 받는 출처. 앞 둘은 옛것, 뒤 둘은 앱 기록(20261212110000). */
 export const LOG_RUN_SOURCES = ["SELF_LOGGED", "FILE_IMPORT", "APP_TIMER", "HEALTH_CONNECT"] as const;
@@ -84,7 +84,7 @@ export async function appRunUuid(userId: string, runId: string): Promise<string>
 /**
  * 앱 기록 한 줄 → log_run 입력. 서버가 받지 않을 모양이면 null(올리지 않음).
  * 종류: 블록 결과가 둘 이상 = mixed · 하나면 그 블록 종류(쉬기 블록은 기록 아님) · 없으면 기록 종류(run · walk · strength).
- * 심박 · 길 · 구간(splits) · 느낌(feeling)은 싣지 않아요.
+ * 심박 · 길 · 구간(splits)은 싣지 않아요. 느낌(feeling)은 FEELING_SCORE 눈금(1~5)으로 실어요(총괄 12/12).
  */
 export function appRunInput(run: DeviceRun, id: string, blockResults?: readonly BlockResult[] | null, nowMs: number = Date.now()): LogRunInput | null {
   const source = appSourceOf(run);
@@ -106,6 +106,8 @@ export function appRunInput(run: DeviceRun, id: string, blockResults?: readonly 
     if (run.km > 300) return null;
     input.distance_km = Number(run.km.toFixed(3));
   }
+  const feel = run.feeling ? FEELING_SCORE[run.feeling] : undefined;
+  if (feel) input.feel = feel;
   if (typeof run.cadence === "number" && run.cadence >= 60 && run.cadence <= 260) input.cadence_spm = Math.round(run.cadence);
   if (typeof run.elevGainM === "number" && run.elevGainM >= 0 && run.elevGainM <= 10_000) input.elevation_gain_m = Math.round(run.elevGainM);
   if (blocks) input.block_results = blocks.map(({ id: blockId, kind: blockKind, planned_sec, actual_sec, done }) => ({ id: blockId, kind: blockKind, planned_sec, actual_sec, done }));
