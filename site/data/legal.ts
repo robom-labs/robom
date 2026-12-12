@@ -39,6 +39,19 @@ export const LEGAL_OFFICER = "이연주";
 export const LEGAL_DB_REGION = "대한민국 서울(AWS ap-northeast-2)";
 export const LEGAL_EMAIL = "hello.robom@gmail.com";
 
+/** 공지 "위치 사용 방식이 바뀌어요"(웹 loc.auto). 위치 약관 제3조② · 방침 15번의 30일 전 알림으로 함(총괄 12/12) — 시행일 전에는 loc.auto 를 켜지 않는다.
+ *  TODO(merge-day): 이 공지가 main 에 올라가는 날로 LOC_AUTO_NOTICE_POSTED 를 맞출 것(시행일은 그 날 + 30일로 저절로). */
+export const LOC_AUTO_NOTICE_POSTED = "2026-12-12";
+export const LOC_AUTO_NOTICE_DAYS = 30;
+const isoPlusDays = (iso: string, days: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+const koreanDate = (iso: string) => iso.split("-").map(Number).map((n, i) => `${n}${"년월일"[i]}`).join(" ");
+export const LOC_AUTO_NOTICE = {
+  title: "위치 사용 방식이 바뀌어요",
+  posted: LOC_AUTO_NOTICE_POSTED,
+  effective: isoPlusDays(LOC_AUTO_NOTICE_POSTED, LOC_AUTO_NOTICE_DAYS),
+} as const;
+const locAutoNotice = p(`**[공지 ${koreanDate(LOC_AUTO_NOTICE.posted)}] ${LOC_AUTO_NOTICE.title}** — 시행 ${koreanDate(LOC_AUTO_NOTICE.effective)}. 웹(robom.kr)에서 위치기반서비스 이용약관에 동의하고 브라우저가 위치를 허락했다면, 쪽을 열 때 위치를 한 번 찾음 · 찾은 동 이름을 이 기기에 기억 · 좌표는 지금처럼 서버로 보내지 않음 · "현재 위치 쓰지 않기"로 언제든 멈춤.`);
+
 /** 약속 숫자(사이트·서버·문서가 같아야 함, OPS M24). */
 export const LEGAL_NUMBERS = {
   deleteMinutes: 15,
@@ -304,6 +317,10 @@ export const PRIVACY: LegalDocument = {
           ["robom:race-prefs, robom:my-race:v1, robom:race-alerts:v1", "대회 목록 보기 설정, 로그인 전 찜·알림", "사이트 데이터를 지울 때"],
           ["robom:display:v1, robom:me-goals:v1, robom:seen:v1, robom:overlay", "화면 표시 설정, 로그인 전 목표 초안, 안내 창 본 여부", "사이트 데이터를 지울 때"],
           ["robom:train:taste:v1, robom:premium-notify:v1", "사전 체험으로 연 훈련, 오픈 알림 받기 표시", "사이트 데이터를 지울 때"],
+          ["robom:tool:…:v1", "계산기에 넣은 값(몸무게·나이·심박 포함) · 이 기기에만, 서버로 안 보냄", "로그아웃하거나 사이트 데이터를 지울 때"],
+          ["robom:log:v1", "훈련 기록(날짜·종류·거리·시간·느낌) · 이 기기에만, 서버로 안 보냄", "로그아웃하거나 사이트 데이터를 지울 때"],
+          ["robom:days:v1", "날짜별 훈련 블록 줄, 저장한 루틴 · 이 기기에만, 서버로 안 보냄", "로그아웃하거나 사이트 데이터를 지울 때"],
+          ["robom:seq:v1", "차례대로 진행하다 멈춘 자리(이어 하기) · 이 기기에만, 서버로 안 보냄", "운동을 마치거나 로그아웃하거나 사이트 데이터를 지울 때"],
         ]),
         p("방문 통계 자리(robom:analytics-consent:v1, robom:anonymous-id:v1)는 **꺼져 있음**. 지우는 법: 브라우저 설정 › 개인정보 › 사이트 데이터 삭제(robom.kr)."),
       ],
@@ -401,6 +418,7 @@ export const PRIVACY: LegalDocument = {
       id: "changes",
       title: "15. 이 방침이 바뀔 때",
       blocks: [
+        locAutoNotice,
         p("시행 **7일 전** robom.kr·앱 공지로 알림. 받는 항목이 늘거나 맡기는 곳·국외 이전이 바뀌거나 이용자에게 불리하면 **30일 전** 알리고 필요하면 다시 동의를 받음."),
         table("바뀐 기록", ["판", "시행일", "바뀐 것"], [
           ["1판", "2026년 7월 17일(12월 6일 고침)", "사이트 소개용. 회원가입·로그인 없음, 동네는 브라우저에만, 날씨는 기상청 자료(처음에는 Open-Meteo), 문의 메일"],
@@ -693,6 +711,7 @@ export const LOCATION_TERMS: LegalDocument = {
         list([
           "**제3조(효력과 변경)** ① 이 약관은 **웹 가입에서 받지 않고**, 새 로봄 앱에서 위치 기능(달린 길 기록 등)을 처음 쓸 때 **따로 한 줄로 동의**하면 효력이 생김(위치정보법 제19조제1항). 동의하지 않아도 위치 없는 기능(시간만 재기, 대회·장소 보기)은 사용. 웹의 \"현재 위치\"는 위치가 브라우저 밖으로 나가지 않아 **웹 가입에서 받지 않고**, 브라우저의 위치 허락으로 쓰며 처음 물을 때 이 약관을 함께 보여 줌. ② 바꿀 때는 시행 7일 전(불리하면 30일 전) 알리고 필요하면 다시 동의.",
         ]),
+        locAutoNotice,
       ],
       review: [
         "위치기반서비스사업 \"시작일\": 웹 \"현재 위치\"를 2026-12-08에 켬 → 1개월 신고 기한을 이날부터 세는 것이 맞는지(사업자등록·소상공인확인서 먼저).",
