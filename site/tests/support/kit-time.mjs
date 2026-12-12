@@ -39,7 +39,7 @@ export function timeMisses(K, routines, moves) {
   return rows;
 }
 
-// ── TIME_SHORT(정확한 목록 · 207곳 · scripts/kit-cases-gen.mjs 가 다시 씀) ──
+// ── TIME_SHORT(정확한 목록 · 198곳 · scripts/kit-cases-gen.mjs 가 다시 씀) ──
 // 12/12 탑 결정 4단계(그 시간 그대로)까지 간 곳: [틀, 수준, 조합, 14날 중 밖인 날 수, 가장 짧은 분, 가장 긴 분] · 끝 주석 = 목표 분.
 // 새로 생기거나 없어지면 시험이 실패해요(자료 방이 ±20% 시험을 이 목록으로 조임).
 export const TIME_SHORT = [
@@ -193,32 +193,27 @@ export const TIME_SHORT = [
   ["glute:0A", 0, "floor-band", 14, 15.1, 17.77], // 25분
   ["glute:0A", 1, "floor-band", 14, 15.1, 17.77], // 25분
   ["glute:0A", 2, "floor-band", 14, 15.1, 17.77], // 25분
-  ["glute:0B", 0, "stand-none", 14, 8.93, 11.1], // 25분
-  ["glute:0B", 1, "stand-none", 14, 8.93, 11.1], // 25분
-  ["glute:0B", 2, "stand-none", 14, 8.93, 11.1], // 25분
-  ["glute:0B", 3, "stand-none", 7, 17.2, 17.2], // 25분
-  ["glute:0B", 0, "stand-band", 14, 16.27, 16.47], // 25분
-  ["glute:0B", 1, "stand-band", 14, 16.27, 16.47], // 25분
-  ["glute:0B", 2, "stand-band", 14, 16.27, 16.47], // 25분
-  ["glute:0B", 0, "floor-none", 14, 14.87, 18.97], // 25분
-  ["glute:0B", 1, "floor-none", 14, 14.87, 18.97], // 25분
-  ["glute:0B", 2, "floor-none", 14, 14.87, 18.97], // 25분
-  ["glute:0B", 0, "floor-band", 14, 15.23, 17.17], // 25분
-  ["glute:0B", 1, "floor-band", 14, 15.23, 17.17], // 25분
-  ["glute:0B", 2, "floor-band", 14, 15.23, 17.17], // 25분
-  ["glute:1A", 0, "stand-none", 14, 8.93, 11.1], // 25분
-  ["glute:1A", 1, "stand-none", 14, 8.93, 11.1], // 25분
-  ["glute:1A", 2, "stand-none", 14, 8.93, 11.1], // 25분
-  ["glute:1A", 3, "stand-none", 7, 17.2, 17.2], // 25분
-  ["glute:1A", 0, "stand-band", 14, 14.43, 16.6], // 25분
-  ["glute:1A", 1, "stand-band", 14, 14.43, 16.6], // 25분
-  ["glute:1A", 2, "stand-band", 14, 14.43, 16.6], // 25분
-  ["glute:1A", 0, "floor-none", 14, 17.23, 17.97], // 25분
-  ["glute:1A", 1, "floor-none", 14, 17.23, 17.97], // 25분
-  ["glute:1A", 2, "floor-none", 14, 17.23, 17.97], // 25분
-  ["glute:1A", 0, "floor-band", 14, 15.23, 17.77], // 25분
-  ["glute:1A", 1, "floor-band", 14, 15.23, 17.77], // 25분
-  ["glute:1A", 2, "floor-band", 14, 15.23, 17.77], // 25분
+  ["glute:0B", 0, "stand-none", 14, 12.67, 15.23], // 25분
+  ["glute:0B", 1, "stand-none", 14, 12.67, 15.23], // 25분
+  ["glute:0B", 2, "stand-none", 14, 12.67, 15.23], // 25분
+  ["glute:0B", 0, "stand-band", 2, 19.8, 19.8], // 25분
+  ["glute:0B", 1, "stand-band", 2, 19.8, 19.8], // 25분
+  ["glute:0B", 2, "stand-band", 2, 19.8, 19.8], // 25분
+  ["glute:0B", 0, "floor-none", 4, 19, 19.37], // 25분
+  ["glute:0B", 1, "floor-none", 4, 19, 19.37], // 25분
+  ["glute:0B", 2, "floor-none", 4, 19, 19.37], // 25분
+  ["glute:0B", 0, "floor-band", 3, 18.77, 19.97], // 25분
+  ["glute:0B", 1, "floor-band", 3, 18.77, 19.97], // 25분
+  ["glute:0B", 2, "floor-band", 3, 18.77, 19.97], // 25분
+  ["glute:1A", 0, "stand-none", 14, 12.67, 15.03], // 25분
+  ["glute:1A", 1, "stand-none", 14, 12.67, 15.03], // 25분
+  ["glute:1A", 2, "stand-none", 14, 12.67, 15.03], // 25분
+  ["glute:1A", 0, "stand-band", 10, 18.97, 19.83], // 25분
+  ["glute:1A", 1, "stand-band", 10, 18.97, 19.83], // 25분
+  ["glute:1A", 2, "stand-band", 10, 18.97, 19.83], // 25분
+  ["glute:1A", 0, "floor-band", 5, 18.77, 19.7], // 25분
+  ["glute:1A", 1, "floor-band", 5, 18.77, 19.7], // 25분
+  ["glute:1A", 2, "floor-band", 5, 18.77, 19.7], // 25분
   ["glute:1B", 0, "stand-none", 14, 12.53, 15.03], // 25분
   ["glute:1B", 1, "stand-none", 14, 12.53, 15.03], // 25분
   ["glute:1B", 2, "stand-none", 14, 12.53, 15.03], // 25분
@@ -231,16 +226,12 @@ export const TIME_SHORT = [
   ["glute:1B", 0, "floor-band", 14, 14.5, 17.17], // 25분
   ["glute:1B", 1, "floor-band", 14, 14.5, 17.17], // 25분
   ["glute:1B", 2, "floor-band", 14, 14.5, 17.17], // 25분
-  ["glute:2A", 0, "stand-none", 14, 7.1, 7.1], // 25분
-  ["glute:2A", 1, "stand-none", 14, 7.1, 7.1], // 25분
-  ["glute:2A", 2, "stand-none", 14, 7.1, 7.1], // 25분
-  ["glute:2A", 3, "stand-none", 14, 13.7, 13.7], // 25분
-  ["glute:2A", 0, "stand-band", 14, 17.33, 17.33], // 25분
-  ["glute:2A", 1, "stand-band", 14, 17.33, 17.33], // 25분
-  ["glute:2A", 2, "stand-band", 14, 17.33, 17.33], // 25분
-  ["glute:2A", 0, "floor-none", 14, 16.27, 16.27], // 25분
-  ["glute:2A", 1, "floor-none", 14, 16.27, 16.27], // 25분
-  ["glute:2A", 2, "floor-none", 14, 16.27, 16.27], // 25분
+  ["glute:2A", 0, "stand-none", 14, 10.83, 11.43], // 25분
+  ["glute:2A", 1, "stand-none", 14, 10.83, 11.43], // 25분
+  ["glute:2A", 2, "stand-none", 14, 10.83, 11.43], // 25분
+  ["glute:2A", 0, "floor-none", 1, 19.8, 19.8], // 25분
+  ["glute:2A", 1, "floor-none", 1, 19.8, 19.8], // 25분
+  ["glute:2A", 2, "floor-none", 1, 19.8, 19.8], // 25분
   ["glute:2B", 0, "stand-none", 14, 14.9, 17.27], // 25분
   ["glute:2B", 1, "stand-none", 14, 14.9, 17.27], // 25분
   ["glute:2B", 2, "stand-none", 14, 14.9, 17.27], // 25분

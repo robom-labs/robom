@@ -287,12 +287,13 @@ test("옛 프로그램 6 = 같은 틀: 근력은 날(A · B)마다 칸(부위 ·
     program.phases.forEach((phase, i) => {
       for (const [d, oldDay] of [["A", old.phases[i][0]], ["B", old.phases[i][1]]]) {
         const all = phase[d];
-        // 옛 동작 칸(앞) + 첫걸음 ~ 입문에서 분이 모자라 더한 칸 하나(뒤 · 옛 동작 · 값 · 먼저 쓸 동작 없음).
+        // 옛 동작 칸(앞) + 첫걸음 ~ 입문에서 분이 모자라 더한 칸(뒤 · 옛 동작 · 값 · 먼저 쓸 동작 없음).
         const steps = all.filter((step) => step.from);
         const added = all.slice(steps.length);
         assert.equal(steps.length, oldDay.length, `${old.id} ${i}${d}`);
         assert.deepEqual(all.slice(0, steps.length), steps, `${old.id} ${i}${d} 옛 칸 먼저`);
-        assert.equal(added.length, 1, `${old.id} ${i}${d} 더한 칸`);
+        // 엉덩이 6주 0B · 1A · 2A 는 다리 칸 하나 더(수준 3 서서 · 맨몸 분 맞추기).
+        assert.equal(added.length, old.id === "glute" && ["0B", "1A", "2A"].includes(`${i}${d}`) ? 2 : 1, `${old.id} ${i}${d} 더한 칸`);
         for (const step of added) {
           assert.deepEqual(Object.keys(step).filter((key) => !["slot", "part", "patterns", "alt"].includes(key)), [], `${old.id} ${i}${d} 더한 칸 ${step.slot}`);
           assert.ok(DICT_PARTS.has(step.part) && (step.alt === true) !== !!step.patterns, `${old.id} ${i}${d} 더한 칸 ${step.slot}`);
@@ -494,4 +495,6 @@ test("근력 12 · 프로그램 날 × 조합 4 × 수준 9 — 14날 이어 뽑
 // 그 마지막 경우만 tests/support/kit-time.mjs 의 TIME_SHORT 에 [틀, 수준, 조합, 밖인 날 수, 가장 짧은 분, 가장 긴 분]으로 정확히 적어 둬요.
 test("틀 전부(준비 · 마무리 · 근력 12 · 프로그램) × 수준 9 × 조합 4 × 14날: 잰 분 = 목표 ±20% · 3분 이상 — 밖인 곳 = TIME_SHORT 그대로", () => {
   assert.deepEqual(timeMisses(K, R, kitMoves), TIME_SHORT);
+  // 12/12 탑 결정: 수준 규칙(0~2 = 1세트 · 쉬기 60초까지)은 그대로 — 못 닿는 곳은 첫걸음(수준 0~2)만(화면엔 잰 분).
+  for (const row of TIME_SHORT) assert.ok(row[1] <= 2, `TIME_SHORT 수준 ${row[1]}: ${row.join(" ")}`);
 });

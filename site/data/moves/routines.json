@@ -3166,6 +3166,11 @@
        "slot": "glute-3",
        "part": "hip",
        "alt": true
+      },
+      {
+       "slot": "leg",
+       "part": "leg",
+       "alt": true
       }
      ]
     },
@@ -3243,6 +3248,11 @@
       {
        "slot": "glute-3",
        "part": "hip",
+       "alt": true
+      },
+      {
+       "slot": "leg",
+       "part": "leg",
        "alt": true
       }
      ],
@@ -3410,6 +3420,11 @@
       {
        "slot": "glute-5",
        "part": "hip",
+       "alt": true
+      },
+      {
+       "slot": "leg",
+       "part": "leg",
        "alt": true
       }
      ],
