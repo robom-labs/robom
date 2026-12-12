@@ -3,12 +3,12 @@
 // 장 수는 코드 그림 컷 수(poses.ts)와 같음 — 스쿼트만 예전 사진 3장(시작 · 중간 · 끝).
 // 여기 있는 id 는 부품이 실사를 쓰고, 없는 id 는 코드 그림(자리표)을 쓴다. 파일 빠짐은 tests/move-photo.test.mjs 가 막음.
 // 한 동작은 모든 컷 사진이 다 있을 때만 여기에 넣는다(한 컷이라도 빠지면 통째로 코드 그림 — 한 동작 안에서 사진 · 그림 섞지 않기).
-// 아직 그림으로 남은 근력 동작: clamshell · band-walk · bridge · single-leg-bridge(다시 그리는 중).
+// 아직 그림으로 남은 근력 동작: clamshell · bridge · single-leg-bridge.
 export const MOVE_PHOTOS: Readonly<Record<string, number>> = {
   squat: 3,
   lunge: 2, "step-up": 2, rdl: 2, "single-leg-balance": 2, "hip-thrust": 2, "bulgarian-split-squat": 2,
   "calf-raise": 2, "single-calf-raise": 2, "bent-knee-calf-raise": 2, "toe-raise": 2,
-  plank: 2, "side-plank": 2, "dead-bug": 2, "bird-dog": 2, "side-leg-raise": 2,
+  plank: 2, "side-plank": 2, "dead-bug": 2, "bird-dog": 2, "side-leg-raise": 2, "band-walk": 2,
 };
 export const hasMovePhoto = (id: string): boolean => Object.hasOwn(MOVE_PHOTOS, id);
 export const movePhotoCount = (id: string): number => MOVE_PHOTOS[id] ?? 0;
