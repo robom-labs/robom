@@ -26,7 +26,7 @@ export type ChipMode = "home" | "here" | "none";
 /** 칩 글자와 꼴. */
 export function chipOf(where: Where): { mode: ChipMode; label: string } {
   if (!where.shown) return { mode: "none", label: where.view === "nation" ? "전국" : "동네 설정" };
-  return { mode: where.fromHere && where.home ? "here" : "home", label: shortName(where.shown) ?? where.shown.region.city };
+  return { mode: where.fromHere ? "here" : "home", label: shortName(where.shown) ?? where.shown.region.city };
 }
 
 export function ChipIcon({ mode, size = 16 }: { mode: ChipMode; size?: number }) {
