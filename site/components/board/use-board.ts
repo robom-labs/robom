@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { useMemberView } from "@/components/auth/member";
 import { useLiveDb } from "@/components/meet/live-db";
 import { useSession } from "@/lib/auth/session";
-import { boardOn } from "@/lib/live/board";
+import { boardCats, boardOn, type BoardCategory } from "@/lib/live/board";
 import type { LiveDb } from "@/lib/live/db";
 
 let asked: { db: LiveDb; on: Promise<boolean> } | null = null;
@@ -42,4 +42,23 @@ export function useBoardMe(): BoardMe {
   if (view.status === "guest") return { status: "guest" };
   if (view.status === "incomplete") return { status: "incomplete", redirect: view.redirect };
   return session.user ? { status: "member", id: session.user.id } : { status: "guest" };
+}
+
+// ⑳ 말머리 목록(서버 board_categories — 러닝인증은 board.cert.enabled 켜짐일 때만). 쪽 안에서 한 번만 묻는다.
+let catsAsked: { db: LiveDb; cats: Promise<BoardCategory[] | null> } | null = null;
+function askCats(db: LiveDb) {
+  if (!catsAsked || catsAsked.db !== db) catsAsked = { db, cats: boardCats(db) };
+  return catsAsked.cats;
+}
+/** 서버 말머리 목록: undefined = 묻는 중 · null = 목록 없음(인증 서버 전 · 오류 → 말머리 5) · 목록. */
+export function useBoardCats(db: LiveDb | null): BoardCategory[] | null | undefined {
+  const [got, setGot] = useState<{ db: LiveDb; cats: BoardCategory[] | null } | null>(null);
+  useEffect(() => {
+    if (!db) return;
+    let alive = true;
+    void askCats(db).then((cats) => { if (alive) setGot({ db, cats }); });
+    return () => { alive = false; };
+  }, [db]);
+  if (!db) return null;
+  return got && got.db === db ? got.cats : undefined;
 }

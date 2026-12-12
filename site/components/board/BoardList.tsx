@@ -8,15 +8,17 @@ import { A } from "@/components/ui/A";
 import { Button, EmptyState, ErrorState, Skeleton } from "@/components/ui/ds";
 import { PageHeader } from "@/components/ui/PageHeader";
 import {
-  BOARD_FILTERS, BOARD_LIMITS, boardErrorText, boardPostHref, listBoard, nextCursor, searchBoard,
+  BOARD_CERT_CAT, BOARD_FILTERS, BOARD_LIMITS, boardCatLabel, boardErrorText, boardFilterList, boardPostHref, listBoard, nextCursor, searchBoard,
   type BoardCursor, type BoardFilter, type BoardRow, type BoardTab,
 } from "@/lib/live/board";
 import type { LiveDb } from "@/lib/live/db";
+import { cardFaces, type CardFaceKind } from "@/lib/board/cert";
 import { BestBadge, BoardGate, Byline, CatChip, IcComment, IcPen, IcUp, MeetSwitch } from "./parts";
-import { useBoardMe, useBoardSwitch } from "./use-board";
+import { CardThumb, RunCardFace } from "./RunCardView";
+import { useBoardCats, useBoardMe, useBoardSwitch } from "./use-board";
 
 const BACK_KEY = "robom:board-list";
-type View = { tab: BoardTab; cat: BoardFilter; query: string };
+type View = { tab: BoardTab; cat: BoardFilter; query: string; /** 인증 칩: 모아 보기(카드 격자) ↔ 목록 */ grid?: boolean };
 type Saved = View & { rows: BoardRow[]; cursor: BoardCursor | null; more: boolean; bestShown: boolean; y: number; at: number };
 
 function readBack(): Saved | null {
@@ -48,6 +50,8 @@ function BoardListOn() {
   const [draft, setDraft] = useState("");
   const [now, setNow] = useState(() => Date.now());
   const restored = useRef(false);
+  const cats = useBoardCats(db);
+  const filters = cats === undefined ? [...BOARD_FILTERS] : boardFilterList(cats);
 
   const load = useCallback(async (dbx: LiveDb, next: View, after: BoardCursor | null) => {
     setBusy(true);
@@ -70,7 +74,7 @@ function BoardListOn() {
     restored.current = true;
     const back = readBack();
     if (back) {
-      setView({ tab: back.tab, cat: back.cat, query: back.query });
+      setView({ tab: back.tab, cat: back.cat, query: back.query, grid: back.grid });
       setDraft(back.query);
       setRows(back.rows); setCursor(back.cursor); setMore(back.more); setBestShown(back.bestShown);
       requestAnimationFrame(() => window.scrollTo(0, back.y));
@@ -103,6 +107,7 @@ function BoardListOn() {
     change({ query: q, tab: "latest" });
   };
 
+  const cert = view.cat === BOARD_CERT_CAT && !view.query;
   return (
     <div className="bd" data-board-list="">
       <PageHeader title="게시판" action={<Button variant="primary" icon={<IcPen size={18} />} onClick={write} className="bd-write-top">글쓰기</Button>} />
@@ -119,10 +124,19 @@ function BoardListOn() {
           {bestShown && <button type="button" role="tab" aria-selected={view.tab === "best"} onClick={() => change({ tab: "best" })}>베스트</button>}
         </div>
       )}
-      <div className="bd-chips" role="group" aria-label="말머리">
-        {BOARD_FILTERS.map((cat) => (
-          <button key={cat} type="button" className="bd-chip" aria-pressed={view.cat === cat} onClick={() => change({ cat })}>{cat}</button>
-        ))}
+      <div className="bd-chiprow">
+        <div className="bd-chips" role="group" aria-label="말머리">
+          {filters.map((cat) => (
+            <button key={cat} type="button" className="bd-chip" aria-pressed={view.cat === cat} data-cat={cat}
+              onClick={() => change({ cat, grid: cat === BOARD_CERT_CAT })}>{cat === "전체" ? cat : boardCatLabel(cat)}</button>
+          ))}
+        </div>
+        {cert && (
+          <div className="bd-viewsw" role="group" aria-label="인증 보기">
+            <button type="button" className="bd-icbtn" aria-pressed={!view.grid} aria-label="목록" onClick={() => setView({ ...view, grid: false })}><IcList size={20} /></button>
+            <button type="button" className="bd-icbtn" aria-pressed={Boolean(view.grid)} aria-label="모아 보기" onClick={() => setView({ ...view, grid: true })}><IcGrid size={20} /></button>
+          </div>
+        )}
       </div>
 
       {error && <p className="bd-err" role="alert" data-copy="error">{error}</p>}
@@ -130,6 +144,10 @@ function BoardListOn() {
         : rows.length === 0 ? (
           error ? <ErrorState title="못 불러왔어요" onRetry={() => db && void load(db, view, null)} />
             : <div data-copy="empty"><EmptyState title={view.query ? "찾은 글 없음" : "아직 글이 없어요"} /></div>
+        ) : cert && view.grid ? (
+          <ul className="bd-gallery" data-cert-gallery="">
+            {rows.map((row) => <Tile key={row.id} row={row} guest={me.status !== "member"} onOpen={remember} />)}
+          </ul>
         ) : (
           <ul className={`bd-list${view.tab === "best" && !view.query ? " bd-list--best" : ""}`}>
             {rows.map((row) => <Row key={`${row.pinned ? "p" : "r"}${row.id}`} row={row} best={view.tab === "best" && !view.query} now={now} onOpen={remember} />)}
@@ -151,8 +169,9 @@ function Row({ row, best, now, onOpen }: { row: BoardRow; best: boolean; now: nu
   );
   return (
     <li className="bd-row">
-      <A href={boardPostHref(row.id)} onClick={onOpen} aria-label={`${row.cat} · ${row.title} · 댓글 ${row.commentCount} · 추천 ${row.upCount}`}>
+      <A href={boardPostHref(row.id)} onClick={onOpen} aria-label={`${boardCatLabel(row.cat)} · ${row.title} · 댓글 ${row.commentCount} · 추천 ${row.upCount}`}>
         {best && <span className="bd-upbox" aria-hidden="true"><IcUp size={14} /><b>{row.upCount}</b></span>}
+        {!best && row.card && <CardThumb card={row.card} />}
         <span className="bd-row-main">
           <span className="bd-row-1">
             <CatChip cat={row.cat} />
@@ -164,6 +183,27 @@ function Row({ row, best, now, onOpen }: { row: BoardRow; best: boolean; now: nu
             <Byline name={row.authorNickname} level={row.authorLevel} at={row.createdAt} now={now} />
             {best ? <span className="bd-cc"><IcComment size={15} />{row.commentCount}</span> : <span className="bd-up"><IcUp size={12} />{row.upCount}</span>}
           </span>
+        </span>
+      </A>
+    </li>
+  );
+}
+
+const IcList = ({ size = 20 }: { size?: number }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden="true" focusable="false"><path d="M5 7h14M5 12h14M5 17h14" /></svg>;
+const IcGrid = ({ size = 20 }: { size?: number }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 4.5h6v6h-6zM13.5 4.5h6v6h-6zM4.5 13.5h6v6h-6zM13.5 13.5h6v6h-6z" /></svg>;
+
+/** 인증 모아 보기 한 칸: 카드(첫 면 · 손님은 기록 카드) · 닉네임 · 댓글 · ▲ */
+function Tile({ row, guest, onOpen }: { row: BoardRow; guest: boolean; onOpen: () => void }) {
+  const card = row.card;
+  const face = card ? cardFaces(card, guest ? "guest" : "member").find((item): item is Exclude<CardFaceKind, "locked"> => item !== "locked") ?? "record" : null;
+  return (
+    <li className="bd-tile">
+      <A href={boardPostHref(row.id)} onClick={onOpen} aria-label={`${row.title} · ${row.authorNickname ?? ""} · 댓글 ${row.commentCount} · 추천 ${row.upCount}`}>
+        {card && face ? <RunCardFace card={card} face={face} /> : <span className="bd-tile-empty">{row.title}</span>}
+        <span className="bd-tile-by" aria-hidden="true">
+          <b>{row.authorNickname ?? "알 수 없음"}</b>
+          {row.commentCount > 0 && <span className="bd-cc"><IcComment size={13} />{row.commentCount}</span>}
+          <span className="bd-up"><IcUp size={12} />{row.upCount}</span>
         </span>
       </A>
     </li>

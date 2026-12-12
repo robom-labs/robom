@@ -18,6 +18,7 @@ import type { LiveDb } from "@/lib/live/db";
 import type { LiveError } from "@/lib/live/errors";
 import { ActionSheet, Avatar, BestBadge, BoardGate, BodyText, Byline, CatChip, IcReply, IcSend, IcUp } from "./parts";
 import { RulesSheet } from "./RulesSheet";
+import { CardSwipe } from "./RunCardView";
 import { useBoardMe, useBoardSwitch, type BoardMe } from "./use-board";
 
 export function BoardPost() {
@@ -159,7 +160,8 @@ function PostOn() {
         <h1 id="bd-post-title">{post.title}</h1>
         <span className="bd-author"><Avatar name={post.authorNickname} color={post.authorColor} size={36} /><Byline name={post.authorNickname} level={post.authorLevel} at={post.createdAt} edited={Boolean(post.editedAt)} now={now} /></span>
       </header>
-      <BodyText text={post.body} linkOk={post.linkOk} />
+      {post.card && <CardSwipe card={post.card} viewer={me.status === "member" ? "member" : "guest"} onJoin={() => { if (me.status === "incomplete") window.location.href = me.redirect; else openLogin("길 모양을 보려면"); }} />}
+      {post.body && <BodyText text={post.body} linkOk={post.linkOk} />}
 
       <div className="bd-upline">
         <button type="button" className="bd-upbtn" aria-pressed={post.recommended} onClick={() => void recommend()} disabled={upBusy} aria-label={`추천 ${post.upCount}`}>

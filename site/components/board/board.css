@@ -19,6 +19,7 @@
 .bd-cat--purple { color: var(--t-strength-ink); background: var(--t-strength-tint); }
 .bd-cat--orange { color: var(--t-tempo-ink); background: var(--t-tempo-tint); }
 .bd-cat--navy { color: var(--c-on-inverse); background: var(--c-inverse); }
+.bd-cat--teal { color: var(--c-cert); background: var(--c-cert-tint); }
 .bd-best { display: inline-flex; align-items: center; gap: 2px; flex: none; padding: 0 7px; border: 1.5px solid var(--t-race); border-radius: var(--rad-pill); color: var(--t-race-ink); background: var(--t-race-tint); font-size: var(--fs-tag); font-weight: var(--fw-heavy); line-height: 1.5; white-space: nowrap; }
 
 /* 글쓴이 줄 */
@@ -56,6 +57,20 @@
 .bd-upbox { display: grid; place-items: center; flex: none; width: 52px; min-height: 52px; border: 1.5px solid var(--t-race); border-radius: var(--rad-md); background: var(--t-race-tint); color: var(--t-race-ink); }
 .bd-upbox b { font-family: var(--ff-num); font-size: var(--fs-subtitle); line-height: 1; }
 .bd-more { display: flex; justify-content: center; margin: var(--sp-4) 0; }
+
+/* ⑳ 인증: 칩 줄 옆 [목록 | 모아 보기] · 모아 보기(폰 2열 · 태블릿 3열 · PC 5열) · 목록 줄 작은 카드 */
+.bd-chiprow { display: flex; align-items: flex-start; gap: var(--sp-2); min-width: 0; }
+.bd-chiprow .bd-chips { flex: 1; min-width: 0; }
+.bd-viewsw { display: flex; flex: none; gap: 2px; padding: 2px; border-radius: var(--rad-md); background: var(--c-sunken); }
+.bd-viewsw .bd-icbtn[aria-pressed="true"] { background: var(--c-surface); color: var(--c-text); box-shadow: var(--elev-1); }
+.bd-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4) var(--sp-3); margin: 0; padding: 0; list-style: none; }
+.bd-tile > a { display: grid; gap: var(--sp-2); min-width: 0; color: inherit; text-decoration: none; }
+.bd-tile-empty { display: grid; place-items: center; aspect-ratio: 4 / 5; padding: var(--sp-3); border-radius: var(--rad-lg); background: var(--c-sunken); color: var(--c-text); font-size: var(--fs-sub); font-weight: var(--fw-bold); text-align: center; }
+.bd-tile-by { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; font-size: var(--fs-sub); }
+.bd-tile-by b { flex: 1; min-width: 0; overflow: hidden; color: var(--c-text); font-weight: var(--fw-bold); text-overflow: ellipsis; white-space: nowrap; }
+.bd-tile-by .bd-cc { font-size: var(--fs-sub); }
+@media (min-width: 600px) { .bd-gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .bd-gallery { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 .bd-fab { display: none; }
 
 /* 글 화면 */
@@ -135,6 +150,19 @@
 .bd-catbtn[aria-checked="true"] { border-color: var(--c-text); box-shadow: inset 0 0 0 1px var(--c-text); }
 .bd-catbtn .bd-cat { font-size: var(--fs-sub); }
 .bd-saved { margin: 0; color: var(--c-ok); font-size: var(--fs-sub); font-weight: var(--fw-bold); }
+/* ⑳ 인증 글쓰기: 제목 ✕ · [자동 제목] · 붙인 카드(카드마다 ✕) · 본문 짧게 */
+.bd-labelrow { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+.bd-labelrow label { display: flex; flex: 1; justify-content: space-between; color: var(--c-text); font-size: var(--fs-sub); font-weight: var(--fw-heavy); }
+.bd-autotitle { display: inline-flex; align-items: center; gap: var(--sp-1); flex: none; min-height: var(--tap); padding: 0 var(--sp-2); color: var(--c-accent-ink); font-size: var(--fs-sub); font-weight: var(--fw-bold); }
+.bd-inputwrap { position: relative; display: block; }
+.bd-field .bd-inputwrap input { padding-right: 52px; }
+.bd-clear { position: absolute; top: 50%; right: 2px; transform: translateY(-50%); }
+.bd-cards { display: flex; gap: var(--sp-3); margin: 0 0 var(--sp-4); padding: var(--sp-1) 0; overflow-x: auto; list-style: none; scrollbar-width: none; }
+.bd-cardthumb { position: relative; flex: none; width: 132px; }
+.bd-cardx { position: absolute; top: -6px; right: -6px; display: grid; place-items: center; width: var(--tap); height: var(--tap); border-radius: 50%; background: transparent; color: var(--c-on-inverse); isolation: isolate; }
+.bd-cardx::before { content: ""; position: absolute; inset: 9px; z-index: -1; border: 2px solid var(--c-surface); border-radius: 50%; background: var(--c-inverse); }
+.bd-cardx svg { position: relative; }
+.bd-write[data-cert] .bd-field textarea { min-height: 120px; }
 
 @media (max-width: 767px) {
   .bd-write-top { display: none; }

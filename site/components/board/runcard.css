@@ -1,0 +1,49 @@
+/* ⑳ 인증 카드(20-B1 · 시안 Cert). 색은 토큰(--rc-* · --c-*)만 · 글자 크기는 SVG 칸 안(그림)이라 viewBox 단위. */
+.rc--robom { --rc-bg0: var(--rc-robom-bg-0); --rc-bg1: var(--rc-robom-bg-1); --rc-ink: var(--rc-robom-ink); --rc-sub: var(--rc-robom-sub); --rc-line: var(--rc-robom-line); --rc-lane: var(--rc-robom-lane); --rc-rule: var(--rc-robom-rule); --rc-chip: var(--rc-robom-chip); }
+.rc--midnight { --rc-bg0: var(--rc-midnight-bg-0); --rc-bg1: var(--rc-midnight-bg-1); --rc-ink: var(--rc-midnight-ink); --rc-sub: var(--rc-midnight-sub); --rc-line: var(--rc-midnight-line); --rc-lane: var(--rc-midnight-lane); --rc-rule: var(--rc-midnight-rule); --rc-chip: var(--rc-midnight-chip); }
+.rc--peach { --rc-bg0: var(--rc-peach-bg-0); --rc-bg1: var(--rc-peach-bg-1); --rc-ink: var(--rc-peach-ink); --rc-sub: var(--rc-peach-sub); --rc-line: var(--rc-peach-line); --rc-lane: var(--rc-peach-lane); --rc-rule: var(--rc-peach-rule); --rc-chip: var(--rc-peach-chip); }
+
+.rc { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; border-radius: var(--rad-lg); box-shadow: var(--elev-1); }
+.rc .rc-bg0 { stop-color: var(--rc-bg0); }
+.rc .rc-bg1 { stop-color: var(--rc-bg1); }
+.rc-bg0-fill { fill: var(--rc-bg0); }
+.rc-ink { fill: var(--rc-ink); }
+.rc-hero { fill: var(--rc-ink); }
+.rc-sub { fill: var(--rc-sub); }
+.rc-line { fill: var(--rc-line); }
+.rc-chip { fill: var(--rc-chip); }
+.rc-t { font-family: var(--ff-text); font-weight: var(--fw-regular); letter-spacing: -.02em; }
+.rc-bold { font-weight: var(--fw-bold); }
+.rc-heavy { font-weight: var(--fw-heavy); }
+.rc-n { font-family: var(--ff-num); font-weight: var(--fw-heavy); font-style: italic; }
+.rc-rule { stroke: var(--rc-rule); stroke-width: 4; }
+.rc-route, .rc-route-glow { fill: none; stroke: var(--rc-line); stroke-linejoin: round; stroke-linecap: round; }
+.rc-route { stroke-width: 20; }
+.rc-route-glow { stroke-width: 64; opacity: .16; }
+.rc-route--thumb { stroke-width: 7; }
+.rc-lane { fill: none; stroke: var(--rc-lane); stroke-width: 96; }
+.rc-track-done { fill: none; stroke: var(--rc-track-done); stroke-width: 56; stroke-linecap: butt; }
+.rc-track-rest { fill: none; stroke: var(--rc-track-rest); stroke-width: 56; stroke-linecap: butt; }
+.rc-track--thumb { stroke-width: 9; }
+
+/* 손님 길 자리: 회원만 + [가입하고 보기] */
+.rc-lock { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-3); width: 100%; aspect-ratio: 4 / 5; border-radius: var(--rad-lg); background: linear-gradient(180deg, var(--rc-bg0), var(--rc-bg1)); color: var(--rc-ink); box-shadow: var(--elev-1); }
+.rc-lock b { font-size: var(--fs-body); font-weight: var(--fw-heavy); }
+.rc-lock-ic { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--rc-chip); }
+.rc-join { display: inline-flex; align-items: center; min-height: var(--btn-md); padding: 0 var(--sp-5); border-radius: var(--rad-pill); background: var(--c-accent-strong); color: var(--c-on-accent); font-size: var(--fs-body); font-weight: var(--fw-heavy); }
+
+/* 넘겨 보기: 폰 한 장씩(옆 카드 살짝) · PC 두 장 나란히 */
+.rc-swipe { margin: var(--sp-4) 0; }
+.rc-strip { display: grid; grid-auto-flow: column; grid-auto-columns: 82%; gap: var(--sp-3); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.rc-strip::-webkit-scrollbar { display: none; }
+.rc-slide { scroll-snap-align: start; min-width: 0; max-width: 360px; }
+.rc-dots { display: flex; justify-content: center; gap: 6px; margin-top: var(--sp-2); }
+.rc-dots i { display: block; width: 7px; height: 7px; border-radius: 4px; background: var(--c-line); }
+.rc-dots i[data-on] { width: 20px; background: var(--c-text); }
+@media (min-width: 600px) {
+  .rc-strip { grid-auto-columns: minmax(0, 300px); overflow: visible; }
+  .rc-dots { display: none; }
+}
+
+/* 목록 작은 카드 */
+.rc-thumb { display: block; flex: none; border-radius: 10px; }

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { A } from "@/components/ui/A";
 import { Button, EmptyState, Sheet, Skeleton } from "@/components/ui/ds";
-import { BOARD_CAT_TONE, BOARD_REPORT_REASONS, boardAgo, linkParts, type BoardCat } from "@/lib/live/board";
+import { BOARD_REPORT_REASONS, boardAgo, boardCatLabel, boardCatTone, linkParts, type BoardCat } from "@/lib/live/board";
 import { useBoardSwitch } from "./use-board";
 
 const svg = (children: ReactNode) => function Icon({ size = 20 }: { size?: number }) {
@@ -18,9 +18,9 @@ export const IcReply = svg(<path d="M6 6v6.5A2.5 2.5 0 0 0 8.5 15H18M14.5 11.5L1
 export const IcBlock = svg(<><circle cx="12" cy="12" r="8" /><path d="M6.5 6.5l11 11" /></>);
 export const IcFlag = svg(<path d="M6 21V4.5M6 5h11l-2.2 3.7L17 12.5H6" />);
 
-/** 말머리 칩(색은 62-14). */
+/** 말머리 칩(색은 62-14 · 러닝인증 = 청록 "인증"). */
 export function CatChip({ cat, size = "sm" }: { cat: BoardCat; size?: "sm" | "md" }) {
-  return <span className={`bd-cat bd-cat--${BOARD_CAT_TONE[cat]}${size === "md" ? " bd-cat--md" : ""}`}>{cat}</span>;
+  return <span className={`bd-cat bd-cat--${boardCatTone(cat)}${size === "md" ? " bd-cat--md" : ""}`}>{boardCatLabel(cat)}</span>;
 }
 /** 베스트 딱지(금색은 여기만). */
 export function BestBadge() {
