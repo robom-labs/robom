@@ -382,7 +382,7 @@ test("회원 화면은 미리 보기 띠와 함께 틀 안에서 열리고 검�
   for (const provider of ["카카오로 시작하기", "네이버로 시작하기", "Google로 시작하기"]) assert.match(login, new RegExp(provider));
 });
 
-test("앱 틀은 묶음 4개(달리기·둘러보기·도움·나)의 메뉴·찾기·동네·종과 아래 5칸(오늘·훈련·대회·모임·전체)을 제공한다(대개편 0-B ④-6)", async () => {
+test("앱 틀은 묶음 4개(달리기·둘러보기·도움·나)의 메뉴·찾기·동네·종·프로필과 아래 5칸(오늘·훈련·기록·대회·모임)을 제공한다(대개편 0-B ④-6 · ⑲ 62-2)", async () => {
   const visible = visibleHtml(await (await render("/races/")).text());
   const side = visible.slice(visible.indexOf('<aside class="sh-side"'), visible.indexOf("</aside>"));
   const order = [...side.matchAll(/<a href="([^"]+)" class="sh-it"/g)].map((match) => match[1]);
@@ -393,11 +393,12 @@ test("앱 틀은 묶음 4개(달리기·둘러보기·도움·나)의 메뉴·�
   assert.doesNotMatch(side, /class="sh-subs"/, "대회 쪽에서는 훈련·모임 안 칸을 펼치지 않음");
   const tabs = visible.slice(visible.indexOf('<nav class="sh-tabs"'));
   const tabBar = tabs.slice(0, tabs.indexOf("</nav>"));
-  assert.deepEqual([...tabBar.matchAll(/<a href="([^"]+)"/g)].map((match) => match[1]), ["/today/", "/plan/", "/races/", "/meet/"], "아래 탭 4칸 + 전체");
-  assert.match(tabBar, /<button type="button" class="sh-tab-more" aria-label="전체 메뉴"/, "다섯째 칸 = 전체 시트");
-  assert.match(tabBar, />전체</);
+  assert.deepEqual([...tabBar.matchAll(/<a href="([^"]+)"/g)].map((match) => match[1]), ["/today/", "/plan/", "/log/", "/races/", "/meet/"], "아래 탭 5칸(가운데 기록)");
+  assert.match(tabBar, /<a href="\/log\/" class="sh-tab-rec"/, "가운데 = 기록(코랄)");
+  assert.doesNotMatch(tabBar, /<button|>전체</, '"전체" 칸 없음(⑲ — "나"로 합침)');
   assert.equal(countOccurrences(tabBar, 'width="28" height="28"'), 5, "아래 탭 아이콘 28px");
-  assert.doesNotMatch(visible, /class="sh-menu"/, "윗줄 메뉴 버튼은 없앰(전체는 아래 탭)");
+  assert.doesNotMatch(visible, /class="sh-menu"/, "윗줄 메뉴 버튼은 없앰");
+  assert.match(visible, /<a href="\/login\/" class="sh-me" aria-label="로그인" data-guest/, "윗줄 프로필(손님 = 로그인)");
   assert.match(visible, /aria-label="대회·장소·훈련 찾기"/);
   assert.match(visible, /class="sh-wx"/);
   assert.match(visible, /<a href="\/premium\/" class="sh-pm" aria-label="프리미엄 · 곧 오픈"/);
