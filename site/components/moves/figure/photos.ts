@@ -9,6 +9,10 @@ export const MOVE_PHOTOS: Readonly<Record<string, number>> = {
   lunge: 2, "step-up": 2, rdl: 2, "single-leg-balance": 2, "hip-thrust": 2, "bulgarian-split-squat": 2,
   "calf-raise": 2, "single-calf-raise": 2, "bent-knee-calf-raise": 2, "toe-raise": 2,
   plank: 2, "side-plank": 2, "dead-bug": 2, "bird-dog": 2, "side-leg-raise": 2, "band-walk": 2,
+  // 준비 · 마무리(㉑ 물결 A · E): chest-stretch 는 문틀이 있어야 해서 사전 전용
+  "brisk-walk": 2, "easy-jog": 2, "leg-swing-side": 2, "leg-swing-front": 2, "a-march": 2, "a-skip": 2, "butt-kicks": 2, "high-knees": 2,
+  strides: 2, "lunge-twist": 2, "adductor-stretch": 2, "quad-stretch": 2, "side-bend-stretch": 2, "chest-stretch": 2,
+  "hip-flexor-stretch": 2, inchworm: 3,
 };
 export const hasMovePhoto = (id: string): boolean => Object.hasOwn(MOVE_PHOTOS, id);
 export const movePhotoCount = (id: string): number => MOVE_PHOTOS[id] ?? 0;
