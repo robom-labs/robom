@@ -56,11 +56,14 @@ export function fitItems(source: readonly KitItem[], target: number, byId: Reado
   const hi = target * (1 + TIME_SLACK);
   const total = () => totalSeconds(items, byId);
   const fill = opts.filler != null ? items[opts.filler] : undefined;
-  if (fill && fill.sec != null) {
-    const rest = total() - itemSeconds(fill, byId.get(fill.move)?.dose);
+  if (fill && (fill.sec != null || fill.reps != null)) {
     const dose = byId.get(fill.move)?.dose;
+    const rest = total() - itemSeconds(fill, dose);
     const per = (dose?.perSide ? 2 : 1) * fill.sets;
-    fill.sec = Math.min(900, Math.max(30, Math.round((target - rest - SWITCH_SEC) / per / 15) * 15));
+    const sec = Math.min(900, Math.max(30, (target - rest - SWITCH_SEC) / per));
+    // 초 동작은 15초 단위, 횟수 동작(팔 벌려 딛기)은 1회 시간으로 나눈 횟수.
+    if (fill.sec != null) fill.sec = Math.round(sec / 15) * 15;
+    else fill.reps = Math.max(1, Math.round(sec / (dose?.tempoSec ?? DEFAULT_TEMPO_SEC)));
   }
   // 넘침: 뒤 칸부터 빼기(걷기 줄 · 앞머리는 남김).
   const keep = opts.keepHead ?? 1;

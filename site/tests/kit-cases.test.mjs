@@ -1,6 +1,6 @@
 // lib/kit 시험 값 40개(§64-7 · 64-10 5): 사이트 · 앱이 같은 날 · 같은 조합 · 같은 최근 기록이면 같은 목록.
 // fixtures/kit-cases.json 의 input → 지금 코드의 결과가 expect 와 꼭 같아야 해요. 앱 복사본도 같은 파일을 돌려요.
-// ⚠ 동작 자료 = tests/support/kit-moves.mjs(임시) — 21-D1 moves.json 판 2가 나오면 그 자료로 값을 다시 만들어요.
+// 동작 자료 = data/moves/moves.json 판 2 — 사전이 바뀌면 scripts/kit-cases-gen.mjs 로 값을 다시 만들어요.
 //   node --experimental-strip-types --test tests/kit*.test.mjs
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -9,7 +9,7 @@ import test from "node:test";
 
 register("./support/ts-resolve.mjs", import.meta.url);
 const K = await import("../lib/kit/index.ts");
-const { KIT_MOVES: moves } = await import("./support/kit-moves.mjs");
+const { KIT_MOVES: moves } = await import("./support/kit-data.mjs");
 const { cases } = JSON.parse(await readFile(new URL("./fixtures/kit-cases.json", import.meta.url), "utf8"));
 
 /** 한 경우를 돌려 비교할 값으로. */

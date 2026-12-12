@@ -1,6 +1,6 @@
 // 근력 · 준비 · 마무리 계산(lib/kit, REVISION §64 · 21-P1) 시험.
 // 합격선: 64-1 라(오늘만 · 하루 넘김 · 3일 · 되돌리기) · 64-2 바 · 64-3 마의 계산 줄 · 64-10 10(수준 9 × 조합 4 × 초점 8).
-// ⚠ 동작 자료는 임시 133동작(tests/support/kit-moves.mjs) — 21-D1 moves.json 판 2가 나오면 그 자료로 바꿔요.
+// 동작 자료 = 진짜 사전 data/moves/moves.json 판 2(21-D1 · tests/support/kit-data.mjs 로 읽음).
 //   node --experimental-strip-types --test tests/kit*.test.mjs
 import assert from "node:assert/strict";
 import { register } from "node:module";
@@ -8,7 +8,7 @@ import test from "node:test";
 
 register("./support/ts-resolve.mjs", import.meta.url);
 const K = await import("../lib/kit/index.ts");
-const { KIT_MOVES: moves } = await import("./support/kit-moves.mjs");
+const { KIT_MOVES: moves } = await import("./support/kit-data.mjs");
 
 const byId = new Map(moves.map((move) => [move.id, move]));
 const LEVELS = [0, 1, 2, 3, 4, 5, 6, 7, 8];
@@ -119,12 +119,12 @@ test("거르기: 조합은 포함 관계(바닥 OK ⊃ 서서 · 밴드 ⊃ 맨�
   }
 });
 
-test("거르기(임시 자료): 네 조합 × 부위 5 = 27 · 39 · 46 · 61(§64-3 가 표)", () => {
+test("거르기(사전 판 2): 네 조합 × 부위 5 = 27 · 39 · 46 · 61(§64-3 가 표)", () => {
   const want = {
-    "stand-none": { leg: 6, glute: 4, core: 4, upper: 4, calf: 9 },
-    "stand-band": { leg: 8, glute: 9, core: 5, upper: 8, calf: 9 },
-    "floor-none": { leg: 8, glute: 11, core: 11, upper: 7, calf: 9 },
-    "floor-band": { leg: 10, glute: 18, core: 13, upper: 11, calf: 9 },
+    "stand-none": { leg: 6, hip: 4, core: 4, upper: 4, foot: 9 },
+    "stand-band": { leg: 8, hip: 9, core: 5, upper: 8, foot: 9 },
+    "floor-none": { leg: 8, hip: 11, core: 11, upper: 7, foot: 9 },
+    "floor-band": { leg: 10, hip: 18, core: 13, upper: 11, foot: 9 },
   };
   const sums = { "stand-none": 27, "stand-band": 39, "floor-none": 46, "floor-band": 61 };
   for (const setup of K.KIT_SETUPS) {
@@ -141,16 +141,16 @@ test("거르기: 자동 문 — 꼭 필요한 것 · 걸 곳 · 덤벨 · 폼롤
     for (const level of LEVELS) {
       if (move.need || move.gear === "dumbbell" || move.gear === "foam") for (const kind of ["warmup", "cooldown", "strength"]) assert.equal(K.autoOk(move, kind, level), false, move.id);
       if (move.jump && level <= 3) assert.equal(K.autoOk(move, "warmup", level), false, move.id);
-      if (move.jump && move.part !== "calf") assert.equal(K.autoOk(move, "strength", level), false, move.id);
+      if (move.jump && move.part !== "foot") assert.equal(K.autoOk(move, "strength", level), false, move.id);
       if (move.stars > K.maxStars(level)) assert.equal(K.autoOk(move, "strength", level), false, move.id);
     }
   assert.equal(K.autoOk(byId.get("pogo"), "strength", 3), false);
   assert.equal(K.autoOk(byId.get("pogo"), "strength", 4), true, "pogo 는 초급부터 종아리 칸");
 });
 
-test("준비 · 마무리 후보: 준비 31 · 마무리 20 · 전부 서서 · 맨몸 · 꼭 필요한 것 없음", () => {
-  assert.equal(K.allCandidates("warmup").length, 31);
-  assert.equal(K.allCandidates("cooldown").length, 20);
+test("준비 · 마무리 후보: 준비 33(표 31 + T 칸 2) · 마무리 22(표 20 + G 칸 2) · 전부 서서 · 맨몸 · 꼭 필요한 것 없음", () => {
+  assert.equal(K.allCandidates("warmup").length, 33);
+  assert.equal(K.allCandidates("cooldown").length, 22);
   for (const kind of ["warmup", "cooldown"])
     for (const id of K.allCandidates(kind)) {
       const move = byId.get(id);
@@ -183,32 +183,49 @@ test("64-2 바: 준비 7틀 · 마무리 6틀 × 수준 9 × 100번 → 바닥 �
   assert.ok(count > 50_000);
 });
 
-test("64-2 바: 같은 틀 14번 이어 뽑기 → 연달아 같은 목록 0 · 서로 다른 목록 10개 이상 · 칸마다 직전과 같은 동작 0", () => {
+// 12/12 총괄 결정: 5분 넘는 틀(준비 · 마무리 모두)은 칸마다 후보 4개 이상. 모자란 칸은 까닭이 정해진 칸만:
+//   P(온몸 데우기 = 걷기 · 조깅 · 팔 벌려 딛기 3개 · 제자리 틀은 2개 · 중급부터 하이 니 · 잔발 더해 5개) · W(온몸 정리 동작 2개) ·
+//   D(첫걸음 ~ 입문은 A 마치만) · S(가속 1개) · 고정 칸.
+
+test("64-2 라: 5분 넘는 틀은 칸마다 후보 4개 이상(걷기 분 칸 · W · D · S · 고정 칸만 예외)", () => {
+  for (const template of K.EASY_TEMPLATES) {
+    if (template.minutes < 5) continue;
+    const fillAt = template.slots.findIndex((slot) => slot.fill);
+    for (const level of LEVELS)
+      template.slots.forEach((spec, i) => {
+        if (spec.fixed || i === fillAt || spec.slot === "W" || spec.slot === "S") return;
+        if (spec.slot === "P" && level <= 4) return;
+        if (spec.slot === "D" && level <= 3) return;
+        const pool = K.easySlotPool(template, i, level, moves);
+        assert.ok(pool.length >= 4, `${template.id} ${level} ${spec.slot}#${i}: 후보 ${pool.length}`);
+      });
+  }
+});
+
+test("64-2 바: 모든 틀 14번 이어 뽑기 → 연달아 같은 목록 0 · 다른 목록 10개 이상(3분 틀은 7개) · 칸마다 직전과 같은 동작 0", () => {
   for (const template of K.EASY_TEMPLATES)
-    for (const level of [0, 3, 4, 6, 8]) {
-      let recent = [];
-      const seen = new Set();
-      let prev = null;
-      for (let n = 0; n < 14; n += 1) {
-        const routine = build(template, { date: day(n), level, recent });
-        const picks = K.picksOf(routine.items);
-        if (prev) {
-          assert.notEqual(ids(routine), prev.map((pick) => pick.move).join(","), `${template.id} ${level} ${n}일째`);
-          for (const [place, before, now] of sameSpots(prev, picks)) {
-            if (template.slots.filter((slot) => slot.slot === place.slot)[place.nth]?.fixed) continue;
-            const pool = K.slotCandidates(template.kind, place.slot, level).filter((id) => K.autoOk(byId.get(id), template.kind, level) && !(template.spot && byId.get(id).space === "lane"));
-            if (pool.length >= 2) assert.notEqual(now, before, `${template.id} ${level} ${place.slot}#${place.nth} ${n}일째`);
+    for (const level of LEVELS)
+      for (const start of [0, 30, 60]) {
+        let recent = [];
+        const seen = new Set();
+        let prev = null;
+        for (let n = 0; n < 14; n += 1) {
+          const routine = build(template, { date: day(start + n), level, recent });
+          const picks = K.picksOf(routine.items);
+          if (prev) {
+            assert.notEqual(ids(routine), prev.map((pick) => pick.move).join(","), `${template.id} ${level} ${start + n}일째`);
+            for (const [place, before, now] of sameSpots(prev, picks)) {
+              const at = template.slots.findIndex((slot, i) => slot.slot === place.slot && template.slots.slice(0, i).filter((other) => other.slot === place.slot).length === place.nth);
+              if (K.easySlotPool(template, at, level, moves).length >= 2) assert.notEqual(now, before, `${template.id} ${level} ${place.slot}#${place.nth} ${start + n}일째`);
+            }
           }
+          seen.add(ids(routine));
+          prev = picks;
+          recent = [picks, ...recent].slice(0, 2);
         }
-        seen.add(ids(routine));
-        prev = picks;
-        recent = [picks, ...recent].slice(0, 2);
+        const bound = template.minutes >= 5 ? 10 : 7;
+        assert.ok(seen.size >= bound, `${template.id} ${level} ${start}: 다른 목록 ${seen.size} < ${bound}`);
       }
-      // 마무리 칸은 후보가 2~3개뿐이고 후보 2개인 칸은 번갈아 뽑아(§64-2 라) 날마다 같은 박자로 돌아요.
-      // 그래서 14번에 다른 목록 10개는 준비 7틀 · 장거리 뒤 15분만 되고, 나머지 마무리 5틀은 "연달아 같은 목록 0"(2개 이상)만 봐요.
-      const bound = template.kind === "warmup" || template.id === "cooldown-long-15" ? 10 : 2;
-      assert.ok(seen.size >= bound, `${template.id} ${level}: 다른 목록 ${seen.size}`);
-    }
 });
 
 test("64-2 바: 틀마다 잰 분 = 목표 분 ±20%(수준 9 × 날 5) · 사이 분 3~20분도", () => {
@@ -383,7 +400,7 @@ test("64-3 마: 같은 초점 · 같은 분 8번 이어 뽑기 → 연달아 같
 test("64-3 나 · 마: 밴드 조합이면 밴드 동작 1/3 이상(종아리 · 발목 빼고 · 서서 코어는 밴드 동작이 1개뿐이라 그 1개 · 첫 뽑기만)", () => {
   for (const setup of [SB, FB])
     for (const { focus, minutes } of FOCUS_MINUTES) {
-      if (focus === "calf" || focus === "ankle") continue;
+      if (focus === "foot" || focus === "ankle") continue;
       for (const level of [0, 4, 7]) {
         let recent = [];
         const table = K.strengthTableFor(focus, minutes, setup);
@@ -408,10 +425,10 @@ test("64-3 나: 꼴 번갈아 — 다리 칸이 앉기 · 런지 ↔ 접기 · �
     for (let n = 0; n < 6; n += 1) {
       const routine = K.buildStrength({ moves, date: day(n), minutes: 10, setup, focus: "full", level: 6, recent });
       const find = (slot) => byId.get(routine.items.find((item) => item.slot === slot).move);
-      const now = { leg: K.ALTERNATE.leg[0].includes(find("leg").pattern) ? 0 : 1, glute: K.ALTERNATE.glute[0].includes(find("glute").pattern) ? 0 : 1 };
+      const now = { leg: K.ALTERNATE.leg[0].includes(find("leg").pattern) ? 0 : 1, hip: K.ALTERNATE.hip[0].includes(find("hip").pattern) ? 0 : 1 };
       if (prev) {
         assert.notEqual(now.leg, prev.leg, `${K.setupKey(setup)} 다리 ${n}`);
-        assert.notEqual(now.glute, prev.glute, `${K.setupKey(setup)} 엉덩이 ${n}`);
+        assert.notEqual(now.hip, prev.hip, `${K.setupKey(setup)} 엉덩이 ${n}`);
       }
       if (setup.floor) assert.equal(find("core").stance, "floor", `${K.setupKey(setup)} 코어 바닥 먼저`);
       prev = now;

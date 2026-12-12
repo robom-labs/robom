@@ -7,8 +7,8 @@ import { kitSeed, seededRandom } from "./rng";
 import type { KitItem, KitLevel, KitMove, KitPart, KitPattern, KitRecent, KitSetup } from "./types";
 
 /** 초점 8(온몸 · 부위 5 · 무릎 지킴 · 발목) + 밴드 15분(밴드일 때만). */
-export type KitFocus = "full" | "leg" | "glute" | "core" | "upper" | "calf" | "knee" | "ankle" | "band";
-export const KIT_FOCUSES: readonly Exclude<KitFocus, "band">[] = ["full", "leg", "glute", "core", "upper", "calf", "knee", "ankle"];
+export type KitFocus = "full" | "leg" | "hip" | "core" | "upper" | "foot" | "knee" | "ankle" | "band";
+export const KIT_FOCUSES: readonly Exclude<KitFocus, "band">[] = ["full", "leg", "hip", "core", "upper", "foot", "knee", "ankle"];
 
 /** 칸: 부위 · (있으면) 꼴 · 번갈아 쓸 꼴 두 무리(flip 이면 거꾸로 시작). */
 export type StrengthSlot = { slot: string; part: KitPart; patterns?: readonly KitPattern[]; alt?: boolean; flip?: boolean; band?: true };
@@ -17,10 +17,10 @@ type Table = { minutes: number; slots: readonly StrengthSlot[] };
 /** 부위마다 번갈아 쓰는 꼴: 다리(앉기 · 런지 ↔ 접기) · 엉덩이(옆 ↔ 뒤) · 코어(앞 ↔ 옆 · 돌리기) · 상체(밀기 ↔ 당기기) · 종아리 · 발(뒤꿈치 ↔ 발끝 · 발 · 균형). */
 export const ALTERNATE: Readonly<Record<KitPart, readonly [readonly KitPattern[], readonly KitPattern[]]>> = {
   leg: [["squat", "lunge"], ["hinge"]],
-  glute: [["abduct"], ["extend", "hinge", "knee-drive"]],
+  hip: [["abduct"], ["extend", "hinge", "knee-drive"]],
   core: [["front-hold"], ["side-hold", "rotate"]],
   upper: [["push"], ["pull"]],
-  calf: [["heel-raise"], ["toe-raise", "foot", "balance"]],
+  foot: [["heel-raise"], ["toe-raise", "foot", "balance"]],
 };
 
 const a = (slot: string, part: KitPart, flip = false): StrengthSlot => ({ slot, part, alt: true, ...(flip ? { flip } : {}) });
@@ -30,34 +30,34 @@ const four = (part: KitPart): Table => ({ minutes: 10, slots: [a(`${part}-1`, pa
 /** 초점 × 분 → 칸(§64-3 나 표). */
 export const STRENGTH_TABLES: Readonly<Record<KitFocus, readonly Table[]>> = {
   full: [
-    { minutes: 10, slots: [a("leg", "leg"), a("glute", "glute"), a("core", "core"), a("calf", "calf")] },
-    { minutes: 15, slots: [a("leg", "leg"), a("glute", "glute"), a("core", "core"), a("calf", "calf"), a("upper", "upper")] },
+    { minutes: 10, slots: [a("leg", "leg"), a("hip", "hip"), a("core", "core"), a("calf", "foot")] },
+    { minutes: 15, slots: [a("leg", "leg"), a("hip", "hip"), a("core", "core"), a("calf", "foot"), a("upper", "upper")] },
     {
       minutes: 20,
-      slots: [a("leg", "leg"), p("glute-side", "glute", "abduct"), p("glute-back", "glute", "extend", "hinge", "knee-drive"), p("core-front", "core", "front-hold"), p("core-side", "core", "side-hold", "rotate"), p("calf", "calf", "heel-raise"), a("upper", "upper")],
+      slots: [a("leg", "leg"), p("hip-side", "hip", "abduct"), p("hip-back", "hip", "extend", "hinge", "knee-drive"), p("core-front", "core", "front-hold"), p("core-side", "core", "side-hold", "rotate"), p("calf", "foot", "heel-raise"), a("upper", "upper")],
     },
     {
       minutes: 30,
-      slots: [a("leg", "leg"), a("leg-2", "leg", true), a("glute", "glute"), a("glute-2", "glute", true), a("core", "core"), a("core-2", "core", true), p("calf", "calf", "heel-raise"), p("foot", "calf", "foot", "toe-raise", "balance"), a("upper", "upper")],
+      slots: [a("leg", "leg"), a("leg-2", "leg", true), a("hip", "hip"), a("hip-2", "hip", true), a("core", "core"), a("core-2", "core", true), p("calf", "foot", "heel-raise"), p("foot", "foot", "foot", "toe-raise", "balance"), a("upper", "upper")],
     },
   ],
   leg: [four("leg")],
-  glute: [four("glute")],
+  hip: [four("hip")],
   core: [four("core")],
   upper: [four("upper")],
-  calf: [four("calf")],
-  knee: [{ minutes: 12, slots: [p("leg-squat", "leg", "squat"), p("glute-side", "glute", "abduct"), p("glute-back", "glute", "extend", "hinge"), p("balance", "calf", "balance"), p("leg-lunge", "leg", "lunge")] }],
-  ankle: [{ minutes: 8, slots: [p("balance", "calf", "balance"), p("toe", "calf", "toe-raise"), p("heel", "calf", "heel-raise"), p("foot", "calf", "foot")] }],
+  foot: [four("foot")],
+  knee: [{ minutes: 12, slots: [p("leg-squat", "leg", "squat"), p("hip-side", "hip", "abduct"), p("hip-back", "hip", "extend", "hinge"), p("balance", "foot", "balance"), p("leg-lunge", "leg", "lunge")] }],
+  ankle: [{ minutes: 8, slots: [p("balance", "foot", "balance"), p("toe", "foot", "toe-raise"), p("heel", "foot", "heel-raise"), p("foot", "foot", "foot")] }],
   // 밴드 15분(옛 "장비 있는 날 15분"): 칸 전부 밴드 먼저.
-  band: [{ minutes: 15, slots: [a("glute", "glute"), a("glute-2", "glute", true), a("leg", "leg"), p("glute-3", "glute", "extend"), a("upper", "upper"), a("upper-2", "upper", true)] }],
+  band: [{ minutes: 15, slots: [a("hip", "hip"), a("hip-2", "hip", true), a("leg", "leg"), p("hip-3", "hip", "extend"), a("upper", "upper"), a("upper-2", "upper", true)] }],
 };
 
 /** 옛 근력 루틴 id → 초점 · 분(저장해 둔 블록을 열 때). 밴드 15분은 밴드일 때만. */
 export const STRENGTH_ROUTINES: Readonly<Record<string, { focus: KitFocus; minutes: number }>> = {
   "strength-beginner-10": { focus: "full", minutes: 10 },
   "strength-core-10": { focus: "core", minutes: 10 },
-  "strength-glute-12": { focus: "glute", minutes: 12 },
-  "strength-calf-8": { focus: "calf", minutes: 8 },
+  "strength-glute-12": { focus: "hip", minutes: 12 },
+  "strength-calf-8": { focus: "foot", minutes: 8 },
   "strength-ankle-8": { focus: "ankle", minutes: 8 },
   "strength-knee-12": { focus: "knee", minutes: 12 },
   "strength-full-20": { focus: "full", minutes: 20 },
@@ -65,9 +65,9 @@ export const STRENGTH_ROUTINES: Readonly<Record<string, { focus: KitFocus; minut
 };
 
 /** 밴드 칸을 먼저 채울 부위 순서(엉덩이 · 상체 먼저). */
-const BAND_ORDER: Record<KitPart, number> = { glute: 0, upper: 1, leg: 2, core: 3, calf: 9 };
+const BAND_ORDER: Record<KitPart, number> = { hip: 0, upper: 1, leg: 2, core: 3, foot: 9 };
 /** 밴드 몫을 따지지 않는 초점(종아리 · 발목). */
-const NO_BAND_SHARE: readonly KitFocus[] = ["calf", "ankle"];
+const NO_BAND_SHARE: readonly KitFocus[] = ["foot", "ankle"];
 
 export type StrengthInput = {
   moves: readonly KitMove[];
@@ -141,11 +141,15 @@ function drawStrength(input: StrengthInput, table: Table, byId: Map<string, KitM
     if (last >= 0) phase = 1 - last;
     const fixed = (move: KitMove) => !slot.patterns || (!!move.pattern && slot.patterns.includes(move.pattern));
     const turn = (move: KitMove) => !slot.alt || (!!move.pattern && ALTERNATE[slot.part][phase].includes(move.pattern));
-    const fresh = poolFor(pools[i], recent, places[i], taken, bands.has(i), (move) => fixed(move) && turn(move));
+    // 바닥 OK 면 코어는 바닥 먼저: 바닥 코어가 이 꼴에 하나뿐이어도(옆 버티기 = 사이드 플랭크) 최근 2번 빼기보다 바닥을 앞에 둬요(직전과 다름은 지킴).
+    const want = (move: KitMove) => fixed(move) && turn(move);
+    const floorWant = (move: KitMove) => want(move) && move.stance === "floor";
+    const floorFirst = setup.floor && slot.part === "core" && pools[i].some((move) => floorWant(move) && !taken.has(move.id));
+    const fresh = poolFor(pools[i], recent, places[i], taken, bands.has(i), floorFirst ? floorWant : want);
     const wishes: ((move: KitMove) => boolean)[] = [fixed, turn];
     wishes.push((move) => !move.pattern || !used.has(`${slot.part}:${move.pattern}`));
     if (setup.floor && slot.part === "core") wishes.push((move) => move.stance === "floor");
-    if (setup.floor && slot.part === "glute") {
+    if (setup.floor && slot.part === "hip") {
       const stance = before ? (before.stance === "floor" ? "stand" : "floor") : coin ? "floor" : "stand";
       wishes.push((move) => move.stance === stance);
     }

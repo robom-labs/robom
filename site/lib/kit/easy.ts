@@ -2,7 +2,7 @@
 // 틀(칸 순서) + 칸마다 후보에서 돌려 뽑기 · 날짜 씨앗 · [↻] 다시 뽑기 · 목표 분 ±20%.
 import { fitItems, itemOf, totalSeconds } from "./dose";
 import { autoOk, easyOk, indexMoves } from "./filter";
-import { drawOne, freshPool, picksOf, placesOf } from "./pick";
+import { drawOne, freshPool, picksOf, placesOf, previousAt } from "./pick";
 import { kitSeed, seededRandom } from "./rng";
 import {
   COLD_BELOW_C,
@@ -13,6 +13,7 @@ import {
   WARMUP_LADDER,
   easyTemplateById,
   slotCandidates,
+  type EasySlot,
   type EasyTemplate,
 } from "./templates";
 import type { KitItem, KitLevel, KitMove, KitNext, KitRecent } from "./types";
@@ -96,36 +97,74 @@ function weighted(template: EasyTemplate, run: string | undefined): EasyTemplate
     .map((item) => item.slot);
 }
 
-/** 한 번 뽑기(다시 뽑기 없이). */
-function drawEasy(input: EasyInput, template: EasyTemplate, byId: Map<string, KitMove>, recent: KitRecent, reroll: number): KitItem[] {
+/** 걷기 분을 맡는 칸(틀에서 fill 이 있는 첫 칸)의 차례. */
+const fillIndex = (slots: readonly EasySlot[]) => slots.findIndex((slot) => slot.fill);
+
+/**
+ * 한 칸에 넣을 수 있는 후보(씨앗 · 최근 기록 전): 서서 · 맨몸 · 꼭 필요한 것 없음 · 수준 문 · 제자리 틀은 길 동작 0 ·
+ * 걷기 날 P 는 걷기 · 팔 벌려 딛기 · 걷기 분을 맡는 첫 칸은 걷기 · 조깅 · 팔 벌려 딛기 · 틀이 정한 only.
+ * 화면 서랍 · 시험이 같은 거르기를 쓰게 내보내요.
+ */
+export function easySlotPool(template: EasyTemplate, index: number, level: KitLevel, moves: readonly KitMove[] | ReadonlyMap<string, KitMove>, next?: KitNext): KitMove[] {
+  const byId = moves instanceof Map ? (moves as ReadonlyMap<string, KitMove>) : indexMoves(moves as readonly KitMove[]);
+  const spec = template.slots[index];
   const kind = template.kind;
+  if (!spec) return [];
+  if (spec.slot === "S" && level < 4) return [];
+  if (next === "walk" && (spec.slot === "D" || spec.slot === "S")) return [];
+  const walkDay = next === "walk" && kind === "warmup";
+  const isFill = index === fillIndex(template.slots);
+  const ok = (move: KitMove | undefined): move is KitMove =>
+    !!move &&
+    easyOk(move) &&
+    autoOk(move, kind, level) &&
+    !(template.spot && move.space === "lane") &&
+    !(walkDay && spec.slot === "P" && !WALK_FILL.has(move.id)) &&
+    // 걷기 분을 맡는 첫 P · W 칸은 걷기 · 조깅 · 팔 벌려 딛기만(하이 니 · 잔발은 둘째 P 칸에서).
+    !(isFill && !FILL_MOVES.has(move.id));
+  const fixed = spec.fixed ? byId.get(spec.fixed) : undefined;
+  if (ok(fixed)) return [fixed];
+  return slotCandidates(kind, spec.slot, level)
+    .filter((id) => !spec.only || spec.only.includes(id))
+    .map((id) => byId.get(id))
+    .filter(ok);
+}
+
+/** 다시 해 볼 횟수: 칸끼리 후보를 나눠 써서 뒤 칸에 직전 동작만 남으면 씨앗을 바꿔 다시(같은 입력 = 같은 결과). */
+const DRAW_TRIES = 8;
+
+/**
+ * 한 번 뽑기(다시 뽑기 없이). 후보 2개 이상인 칸이 직전과 같은 동작이 되거나 목록이 직전과 똑같으면
+ * 씨앗 끝에 "#1 · #2 …"를 붙여 다시 뽑아요(§64-2 바). 다 안 되면 직전과 같은 칸이 가장 적은 목록.
+ */
+function drawEasy(input: EasyInput, template: EasyTemplate, byId: Map<string, KitMove>, recent: KitRecent, reroll: number): KitItem[] {
+  let best: KitItem[] = [];
+  let bestMiss = Infinity;
+  for (let attempt = 0; attempt < DRAW_TRIES; attempt += 1) {
+    const { items, miss } = drawEasyOnce(input, template, byId, recent, reroll, attempt);
+    if (miss === 0) return items;
+    if (miss < bestMiss) [best, bestMiss] = [items, miss];
+  }
+  return best;
+}
+
+function drawEasyOnce(input: EasyInput, template: EasyTemplate, byId: Map<string, KitMove>, recent: KitRecent, reroll: number, attempt: number): { items: KitItem[]; miss: number } {
   const level = input.level;
-  const rand = seededRandom(kitSeed(input.date, template.id, input.salt, reroll));
+  const salt = attempt ? `${input.salt ?? ""}#${attempt}` : input.salt;
+  const rand = seededRandom(kitSeed(input.date, template.id, salt, reroll));
+  let miss = 0;
   const slots = weighted(template, input.run);
+  const ordered: EasyTemplate = { ...template, slots };
   const places = placesOf(slots.map((item) => item.slot));
+  const fillAt = fillIndex(slots);
   const taken = new Set<string>();
   const items: KitItem[] = [];
   let filler: number | undefined;
   slots.forEach((spec, i) => {
-    if (spec.slot === "S" && level < 4) return;
-    if (input.next === "walk" && (spec.slot === "D" || spec.slot === "S")) return;
-    const walkDay = input.next === "walk" && kind === "warmup";
-    const ok = (move: KitMove | undefined): move is KitMove =>
-      !!move &&
-      easyOk(move) &&
-      autoOk(move, kind, level) &&
-      !(template.spot && move.space === "lane") &&
-      !(walkDay && spec.slot === "P" && !WALK_FILL.has(move.id)) &&
-      // 걷기 분을 맡는 첫 P · W 칸은 걷기 · 조깅 · 팔 벌려 딛기만(하이 니 · 잔발은 둘째 P 칸에서).
-      !(spec.fill && filler == null && !FILL_MOVES.has(move.id));
-    const fixed = spec.fixed ? byId.get(spec.fixed) : undefined;
-    let move: KitMove | undefined;
-    if (ok(fixed) && !taken.has(fixed.id)) move = fixed;
-    else {
-      const pool = slotCandidates(kind, spec.slot, level).map((id) => byId.get(id)).filter(ok);
-      move = drawOne(freshPool(pool, recent, places[i], taken), rand);
-    }
+    const pool = easySlotPool(ordered, i, level, byId, input.next);
+    const move = spec.fixed && pool.length === 1 && pool[0].id === spec.fixed && !taken.has(spec.fixed) ? pool[0] : drawOne(freshPool(pool, recent, places[i], taken, true), rand);
     if (!move) return;
+    if (pool.length >= 2 && move.id === previousAt(recent[0], places[i])) miss += 1;
     taken.add(move.id);
     const dose = move.dose;
     let value = dose.value;
@@ -133,14 +172,18 @@ function drawEasy(input: EasyInput, template: EasyTemplate, byId: Map<string, Ki
     if (dose.unit === "sec" && move.group === "stretch") value = level <= 3 ? 20 : 30;
     let sets = dose.sets;
     if (spec.sets) sets = level >= 5 ? spec.sets[1] : spec.sets[0];
-    if (spec.fill && dose.unit === "sec" && FILL_MOVES.has(move.id)) {
-      value = spec.fill * 60;
+    if (spec.fill && FILL_MOVES.has(move.id) && dose.unit !== "m") {
+      // 걷기 칸: 분을 채움(횟수 동작이면 1회 시간으로 나눠 횟수로).
+      value = dose.unit === "sec" ? spec.fill * 60 : Math.max(1, Math.round((spec.fill * 60) / (dose.tempoSec ?? 3)));
       sets = 1;
-      filler ??= items.length;
+      if (i === fillAt) filler = items.length;
     }
     items.push(itemOf(spec.slot, move, value, sets));
   });
-  return fitItems(items, input.minutes * 60, byId, { filler, maxSets: 2, minSets: 1, minItems: 3, maxRest: 0, keepHead: 1 });
+  const fitted = fitItems(items, input.minutes * 60, byId, { filler, maxSets: 2, minSets: 1, minItems: 3, maxRest: 0, keepHead: 1 });
+  const same = (list: readonly { move: string }[] | undefined) => !!list && list.length === fitted.length && list.every((pick, i) => pick.move === fitted[i].move);
+  if (same(recent[0])) miss += 1;
+  return { items: fitted, miss };
 }
 
 function buildEasy(input: EasyInput, template: EasyTemplate): EasyRoutine {
