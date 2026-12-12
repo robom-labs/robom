@@ -13,6 +13,7 @@ drop trigger if exists board_cert_clear on public.posts;
 drop trigger if exists board_route_log on public.posts;
 drop trigger if exists board_lbs_withdrawn on public.user_consents;
 drop trigger if exists board_route_log on runningbom_private.board_cert_routes;
+drop policy if exists posts_cert_switch_gate on public.posts;
 drop trigger if exists board_cert_lock on public.comments;
 drop trigger if exists board_cert_lock on public.reactions;
 do $$ begin
@@ -219,6 +220,7 @@ drop function if exists runningbom_private.board_day_ok(text);
 drop function if exists runningbom_private.board_card_key_bad(text);
 drop function if exists runningbom_private.board_lbs_ok(uuid);
 drop function if exists runningbom_private.board_cert_lock();
+drop function if exists runningbom_private.posts_cert_gate_open();
 drop function if exists runningbom_private.board_cert_require_on();
 drop function if exists runningbom_private.board_cert_on();
 drop function if exists runningbom_private.board_cats();

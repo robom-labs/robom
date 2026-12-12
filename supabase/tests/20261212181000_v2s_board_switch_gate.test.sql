@@ -68,7 +68,8 @@ begin
   perform pg_temp.ok((select count(*) = 4 from pg_policies where schemaname = 'public' and tablename = 'posts'
                         and policyname in ('posts_visible_read', 'posts_owner_deleted_receipt', 'posts_own_insert', 'posts_own_update') and permissive = 'PERMISSIVE'),
                      '0 지금 정책 4개 그대로(PERMISSIVE)');
-  perform pg_temp.ok((select count(*) = 1 from pg_policies where schemaname = 'public' and tablename = 'posts' and permissive = 'RESTRICTIVE'), '0 제한 정책은 이것 하나');
+  perform pg_temp.ok((select count(*) = 1 from pg_policies where schemaname = 'public' and tablename = 'posts' and permissive = 'RESTRICTIVE'
+                        and policyname <> 'posts_cert_switch_gate'), '0 제한 정책은 이것 하나(⑳ 인증 스위치 posts_cert_switch_gate 는 빼고 셈)');
   perform pg_temp.ok(has_function_privilege('anon', 'runningbom_private.posts_board_gate_open()', 'execute')
                      and has_function_privilege('authenticated', 'runningbom_private.posts_board_gate_open()', 'execute')
                      and (select pronargs = 0 and prorettype = 'boolean'::regtype and prosecdef from pg_proc where oid = 'runningbom_private.posts_board_gate_open()'::regprocedure),

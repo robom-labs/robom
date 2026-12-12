@@ -7,6 +7,7 @@
 --   말머리 하나 더: 러닝인증(칩 글 "인증") — posts_board_cat_check 를 같은 이름으로 넓힘(옛 6개 + 1)
 --   본문 0자: 러닝인증 글만 본문 '' 허용 — posts 본문 길이 제약을 넓힌 새 제약으로 바꿈(옛 글 · 피드 글은 그대로 1~2,000자)
 --   스위치 2(둘 다 꺼짐): board.cert.enabled(말머리 · 인증 글 쓰기) · board.cert.route(길 모양을 게시판에 저장 · 보임)
+--   읽기 정책(RESTRICTIVE) 1: posts_cert_switch_gate(손님 · 회원 · 운영은 미리 보기) — 인증 스위치 꺼짐 = 표로 바로 읽어도 러닝인증 줄 0
 --   함수(public): create_board_cert_post · update_board_cert_post · drop_my_board_routes · board_cert_route_ok · board_categories(손님도)
 --   다시 만듦(같은 인자 · 줄 끝에 card 한 칸 더함): list_board · search_board · get_board_post — card.route 는 붙여도 될 때만
 --   지키미(트리거): board_cert_guard(카드는 어느 길로 들어와도 같은 검사 · 손질) · board_cert_clear(글쓴이 지움 = 카드 전부 · 운영 지움 = 길 모양 지움)
@@ -563,6 +564,20 @@ begin
     from lines l left join public.profiles pr on pr.user_id = l.author_id
    order by l.rat, l.rid, l.lvl, l.created_at, l.id;
 end $$;
+
+-- 3-2e. 표를 바로 읽기(PostgREST /posts · 손님 · 회원): 인증 스위치가 꺼지면 러닝인증 줄은 안 나옴(RESTRICTIVE = 다른 읽기 정책과 AND).
+--   ⑲ posts_board_switch_gate(20261212181000 · 게시판 스위치)와 같은 꼴. 피드 · 다른 말머리 줄은 그대로 통과 · 운영은 미리 보기(board_cert_on 과 같음).
+--   함수(security definer)는 표 주인으로 읽어서 이 정책과 상관없음 — 함수 쪽 규칙은 board_cert_require_on.
+create or replace function runningbom_private.posts_cert_gate_open() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select runningbom_private.flag_on('board.cert.enabled') or (auth.uid() is not null and public.is_admin());
+$$;
+revoke all on function runningbom_private.posts_cert_gate_open() from public, anon, authenticated;
+grant execute on function runningbom_private.posts_cert_gate_open() to anon, authenticated;
+drop policy if exists posts_cert_switch_gate on public.posts;
+create policy posts_cert_switch_gate on public.posts
+  as restrictive for select to anon, authenticated
+  using (board_cat is distinct from '러닝인증' or (select runningbom_private.posts_cert_gate_open()));
 
 -- 3-3. 도배 막기(2026-10 member_chat_automation 원문) — "1시간 안 같은 본문"이 빈 본문('', 러닝인증 글만 가능)은 건너뜀. 나머지 그대로.
 create or replace function runningbom_private.guard_social_insert() returns trigger

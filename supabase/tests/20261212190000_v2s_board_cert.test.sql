@@ -5,7 +5,7 @@
 -- 사람: A(어른 · 위치 동의) · B(어른 · 위치 동의 · 차단 시험) · Y(만 19세 미만 · 위치 동의) · K(어른 · 위치 동의 없음) · AD(운영) · 손님(anon)
 -- 번호: 0 기본값 · 1 스위치 꺼짐 · 2 인증 글 · 카드 손질 · 3 크기 · 4 금지 이름 · 5 숫자 · 글 칸 · 6 길 스위치 꺼짐 · 7 길 모양 검사
 --       8 19세 · 위치 동의 · 9 손님 읽기 · 10 차단 양쪽 · 11 하루 5개 · 빈 본문 · 12 지우기 · 13 위치 동의 거둠 · 14 고치기 · 내 길 지우기
---       15 피드와 따로 · 16 권한 · 17 직접 쓰는 길 · 18 인증 스위치 다시 끔
+--       15 피드와 따로 · 16 권한 · 17 직접 쓰는 길 · 18 인증 스위치 다시 끔 · 19 표를 바로 읽기(RESTRICTIVE 정책)
 -- 한 거래 안이라 now() 가 멈춰 있음 → "1분에 1개" 한도는 pg_temp.age() 로 앞 글을 2분 앞으로 옮겨 넘김.
 -- =====================================================================================
 begin;
@@ -956,6 +956,68 @@ do $$ begin
   perform pg_temp.ok((select not (l.card ? 'route') from public.get_board_post(pg_temp.get('off1')::uuid) l), '18 다시 켬: 손님은 읽기 · 길 없음');
 end $$;
 reset role;
+
+-- ===== 19. 표를 바로 읽기(손님 · 회원 · RESTRICTIVE 정책): 인증 꺼짐 = 러닝인증 줄 0 · 피드 · 다른 말머리는 그대로 =====
+select pg_temp.aged(pg_temp.uid('1d1'));
+select pg_temp.login(pg_temp.uid('1d1')::text); set local role authenticated;
+do $$ begin perform pg_temp.put('q19', public.create_board_post('질문', '표 읽기 시험 질문', '질문 본문') ->> 'id'); end $$;
+reset role;
+insert into public.posts(author_id, kind, body, visibility) values (pg_temp.uid('1d1'), 'GENERAL', '표 읽기 시험 피드 글', 'PUBLIC');
+create function pg_temp.seen19() returns table (cert bigint, board bigint, feed bigint) language sql as $$
+  select count(*) filter (where board_cat = '러닝인증'), count(*) filter (where board_cat is not null and board_cat <> '러닝인증'), count(*) filter (where board_cat is null)
+    from public.posts $$;
+grant execute on function pg_temp.seen19() to anon, authenticated;
+-- 켜짐
+create temp table s19 as select 'x'::text as who, 0::bigint as cert, 0::bigint as board, 0::bigint as feed limit 0;
+grant select, insert on s19 to anon, authenticated;
+select pg_temp.login(''); set local role anon;
+insert into s19 select 'anon_on', * from pg_temp.seen19();
+reset role;
+select pg_temp.login(pg_temp.uid('1d1')::text); set local role authenticated;
+insert into s19 select 'member_on', * from pg_temp.seen19();
+reset role;
+update public.feature_flags set enabled = false where key = 'board.cert.enabled';
+select pg_temp.login(''); set local role anon;
+insert into s19 select 'anon_off', * from pg_temp.seen19();
+reset role;
+select pg_temp.login(pg_temp.uid('1d1')::text); set local role authenticated;
+insert into s19 select 'member_off', * from pg_temp.seen19();
+do $$ begin
+  perform pg_temp.ok(not exists (select 1 from public.posts where id = pg_temp.get('k1')::uuid), '19 꺼짐: 내 인증 글도 표로는 안 나옴');
+end $$;
+reset role;
+select pg_temp.login(pg_temp.uid('1f9')::text); set local role authenticated;
+insert into s19 select 'admin_off', * from pg_temp.seen19();
+reset role;
+update public.feature_flags set enabled = true where key = 'board.cert.enabled';
+-- 게시판 꺼짐(⑲ posts_board_switch_gate)과 함께: 인증 켜짐이어도 게시판 꺼짐이면 0 · 피드는 그대로
+update public.feature_flags set enabled = false where key = 'board.enabled';
+select pg_temp.login(''); set local role anon;
+insert into s19 select 'anon_boardoff', * from pg_temp.seen19();
+reset role;
+update public.feature_flags set enabled = true where key = 'board.enabled';
+select pg_temp.login(''); set local role anon;
+insert into s19 select 'anon_on2', * from pg_temp.seen19();
+reset role;
+select pg_temp.login(pg_temp.uid('1d1')::text); set local role authenticated;
+insert into s19 select 'member_on2', * from pg_temp.seen19();
+reset role;
+do $$
+declare a record; m record; ao record; mo record; ad record; a2 record; m2 record;
+begin
+  select * into a from s19 where who = 'anon_on'; select * into m from s19 where who = 'member_on';
+  select * into ao from s19 where who = 'anon_off'; select * into mo from s19 where who = 'member_off';
+  select * into ad from s19 where who = 'admin_off'; select * into a2 from s19 where who = 'anon_on2'; select * into m2 from s19 where who = 'member_on2';
+  perform pg_temp.ok(a.cert > 0 and m.cert > 0 and a.board > 0 and a.feed > 0, format('19 둘 다 켜짐: 손님 · 회원 표 읽기에 인증 줄 있음(손님 %s · 회원 %s)', a.cert, m.cert));
+  perform pg_temp.ok(ao.cert = 0 and mo.cert = 0, '19 인증 꺼짐 · 게시판 켜짐: 손님 · 회원 표 읽기 인증 줄 0');
+  perform pg_temp.ok(ao.board = a.board and mo.board = m.board, format('19 인증 꺼짐: 다른 게시판 줄은 그대로(손님 %s · 회원 %s)', ao.board, mo.board));
+  perform pg_temp.ok(ao.feed = a.feed and mo.feed = m.feed, '19 인증 꺼짐: 피드 줄 그대로');
+  perform pg_temp.ok(ad.cert > 0, '19 인증 꺼짐: 운영은 미리 보기');
+  perform pg_temp.ok((select cert = 0 and board = 0 and feed = a.feed from s19 where who = 'anon_boardoff'), '19 게시판 꺼짐 · 인증 켜짐: 손님 표 읽기 게시판 · 인증 0 · 피드 그대로');
+  perform pg_temp.ok(a2 = row(a2.who, a.cert, a.board, a.feed)::s19 and m2 = row(m2.who, m.cert, m.board, m.feed)::s19, '19 다시 켬: 같은 줄 수');
+  perform pg_temp.ok((select count(*) from pg_policies where tablename = 'posts' and policyname = 'posts_cert_switch_gate' and permissive = 'RESTRICTIVE' and cmd = 'SELECT'
+                        and roles @> array['anon', 'authenticated']::name[]) = 1, '19 RESTRICTIVE 읽기 정책 posts_cert_switch_gate(손님 · 회원)');
+end $$;
 
 do $$ begin raise notice 'ALL PASS — v2s_board_cert'; end $$;
 rollback;
