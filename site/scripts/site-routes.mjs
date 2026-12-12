@@ -39,7 +39,9 @@ export const runningToolRoutes = [...toolsSource.matchAll(/href: "(\/tools\/[a-z
 export const collectionRoutes = [...toolRoutes, ...runningToolRoutes, ...raceDistanceRoutes, ...raceMonthRoutes, ...raceRegionRoutes];
 export const movedPlaceRoutes = movedSidoSlugs.map((slug) => `/places/${slug}/`);
 /** 회원 화면 미리 보기(예시 자료). 검색에는 올리지 않는다. */
-export const previewRoutes = ["/today/", "/log/", "/plan/", "/plan/new/", "/train/", "/meet/", "/meet/chat/", "/me/", "/settings/"];
+export const previewRoutes = ["/today/", "/log/", "/plan/", "/plan/new/", "/train/run/", "/train/gym/", "/train/diet/", "/meet/", "/meet/feed/", "/meet/chat/", "/me/", "/settings/"];
+/** v2 틀 1차: 진짜 주소로 옮긴 예전 주소(정적 배포라 쪽 안 한 줄이 넘긴다). /train/ · /train/#gym · /train/#diet → /train/run|gym|diet/. 검색·사이트맵에서 뺀다. */
+export const movedFrameRoutes = ["/train/"];
 /** 톡방 방 창(§55, 공통 틀 없이 꽉 찬 대화 · 방은 ?room=). 검색·사이트맵에서 뺀다. */
 export const chatRoomRoutes = ["/meet/chat/room/"];
 /** 기록 상세 미리 보기(예시 러너의 최근 기록). data/log.ts 의 detail 값을 그대로 읽는다. 검색에는 올리지 않는다. */
@@ -79,4 +81,4 @@ export const dictRoutes = ["/dict/", ...dictTermRoutes];
 /** 검색엔진에 알리는 주소(순서 고정). */
 export const sitemapRoutes = [...publicRoutes.filter((path) => !sitemapSkipRoutes.includes(path)), ...collectionRoutes, ...placeRoutes, ...placeDetailRoutes, ...raceRoutes, ...dictRoutes, ...legacyRoutes];
 /** 정적 파일로 만드는 모든 주소. */
-export const prerenderRoutes = [...publicRoutes, ...collectionRoutes, ...placeRoutes, ...placeDetailRoutes, ...movedPlaceRoutes, ...raceRoutes, ...previewRoutes, ...chatRoomRoutes, ...logRoutes, ...welcomeRoutes, ...connectRoutes, ...legacyRoutes, ...oldAppRoutes, ...legacyHiddenRoutes, ...adminRoutes, ...dictRoutes];
+export const prerenderRoutes = [...publicRoutes, ...collectionRoutes, ...placeRoutes, ...placeDetailRoutes, ...movedPlaceRoutes, ...raceRoutes, ...previewRoutes, ...movedFrameRoutes, ...chatRoomRoutes, ...logRoutes, ...welcomeRoutes, ...connectRoutes, ...legacyRoutes, ...oldAppRoutes, ...legacyHiddenRoutes, ...adminRoutes, ...dictRoutes];

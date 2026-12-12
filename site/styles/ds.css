@@ -181,12 +181,16 @@
 .ds-offline span::before { content: "· "; }
 
 /* ── 토스트 ── */
-.ds-toasts { position: fixed; left: 50%; bottom: var(--sp-6); z-index: var(--z-toast); display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); width: max-content; max-width: calc(100vw - var(--sp-6)); transform: translateX(-50%); pointer-events: none; }
+.ds-toasts { position: fixed; left: 50%; bottom: calc(var(--sp-6) + var(--dock-h, 0px)); z-index: var(--z-toast); display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); width: max-content; max-width: calc(100vw - var(--sp-6)); transform: translateX(-50%); pointer-events: none; }
 .ds-toast { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: var(--tap); padding: var(--sp-2) var(--sp-4); border-radius: var(--rad-md); background: var(--c-inverse); color: var(--c-on-inverse); font-size: var(--fs-sub); font-weight: var(--fw-bold); box-shadow: var(--elev-2); }
 .ds-toast[data-tone="ok"] svg { color: var(--c-ok-tint); }
 .ds-toast[data-tone="bad"] svg { color: var(--c-bad-tint); }
 @media (prefers-reduced-motion: no-preference) { .ds-toast { animation: ds-pop var(--dur-open) var(--ease); } }
-@media (max-width: 599px) { .ds-toasts { bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom, 0px) + var(--sp-3)); } }
+/* 폰(<768, 하단바 있음): 하단바 + 아래 고정 막대(--dock-h, components/ui/ds/dock.ts) + 안전 영역 위. 앱 안(하단바 없음)은 막대 위. */
+@media (max-width: 767px) {
+  .ds-toasts { bottom: calc(var(--tabs-h) + var(--dock-h, 0px) + env(safe-area-inset-bottom, 0px) + var(--sp-3)); }
+  html[data-robom-app] .ds-toasts { bottom: calc(var(--dock-h, 0px) + env(safe-area-inset-bottom, 0px) + var(--sp-3)); }
+}
 
 /* ── 낱말 팝업 ── */
 .ds-term { position: relative; display: inline; }
@@ -233,3 +237,94 @@ button.ds-week-cell[aria-pressed="true"] { background: var(--c-surface); box-sha
 .ds-confetti[data-big] { height: 100vh; }
 @keyframes ds-fall { to { transform: translate(var(--drift, 0), 58vh) rotate(var(--spin, 360deg)); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .ds-confetti { display: none; } }
+
+/* ── 배치 틀 Panes(⑱-15 · 판 Layout): 폰 1단 · 태블릿 세로 위아래 + 아래 시트 · 태블릿 가로 60 : 40 + 밀려 나오는 서랍 · PC 3단 ──
+   components/ui/ds/Panes.tsx 와 짝. 폭 기준 768 · 1024 · 1440 = PANES_BP. 토큰만 쓴다. */
+/* 배치 칫수: 본문 최대 1,080 · 곁칸 304 · 3단 사이 20 · 톡 창 오른쪽 끝(--frame-right, 아래). */
+:root { --ly-body-max: 1080px; --ly-aside-w: calc(var(--rail-w) * 4); --ly-gap3: calc(var(--sp-2) + var(--sp-3)); --frame-right: 0px; }
+.ly { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: var(--sp-5); align-content: start; }
+/* 줄 사이는 margin 으로(빈 줄이 생겨도 틈이 늘지 않게). */
+.ly > * + * { margin-top: var(--sp-5); }
+.ly-bar + * { margin-top: var(--sp-3); }
+.ly-main, .ly-detail, .ly-tray, .ly-aside-body { min-width: 0; }
+.ly-bar { display: flex; justify-content: flex-end; }
+.ly-ic { display: inline-grid; place-items: center; flex: none; }
+.ly-aside-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-height: var(--tap); padding: 0 var(--sp-4); border: 1px solid var(--c-line-strong); border-radius: var(--rad-pill); background: var(--c-surface); color: var(--c-text); font-size: var(--fs-sub); font-weight: var(--fw-bold); line-height: var(--lh-tight); cursor: pointer; }
+.ly-aside-btn[aria-expanded="true"] { background: var(--c-accent-tint); color: var(--c-accent-ink); }
+.ly-tray-h { margin: 0; font-size: var(--fs-subtitle); font-weight: var(--fw-heavy); line-height: var(--lh-tight); }
+.ly-tray-t { display: flex; align-items: center; gap: var(--sp-2); min-height: var(--tap); }
+.ly-tray-btn { justify-content: center; width: 100%; min-height: var(--btn-lg); padding: 0 var(--sp-4); border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.ly-tray-chev { flex: none; transition: transform var(--dur-open) var(--ease); }
+.ly-tray[data-open] .ly-tray-chev { transform: rotate(180deg); }
+.ly-tray-body { margin-top: var(--sp-3); }
+.ly-aside { background: var(--c-surface); color: var(--c-text); }
+.ly-aside:focus { outline: none; }
+.ly-aside-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: var(--btn-lg); padding: var(--sp-2) var(--sp-3) var(--sp-2) var(--sp-5); }
+.ly-aside-head h2 { font-size: var(--fs-subtitle); line-height: var(--lh-tight); }
+.ly-aside-body { padding: 0 var(--sp-5) var(--sp-5); }
+.ly-scrim { position: fixed; inset: 0; z-index: calc(var(--z-sheet) - 1); width: 100%; min-height: var(--tap); padding: 0; border: 0; background: var(--c-scrim); cursor: pointer; }
+
+/* 폰 · 태블릿 세로(<1024): 서랍 = 아래에 붙은 시트. 접으면 제목 줄만, 누르면 펼침. 본문은 시트 높이만큼 아래 여백. */
+@media (max-width: 1023px) {
+  .ly--tray { padding-bottom: calc(var(--btn-lg) + var(--sp-4)); }
+  .ly-tray { position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-sticky); display: flex; flex-direction: column; max-height: 60dvh; padding-bottom: env(safe-area-inset-bottom, 0px); border-radius: var(--rad-lg) var(--rad-lg) 0 0; background: var(--c-surface); box-shadow: var(--elev-2); }
+  .ly-tray:not([data-open]) .ly-tray-body { display: none; }
+  .ly-tray-body { margin-top: 0; padding: 0 var(--sp-4) var(--sp-4); overflow-y: auto; overscroll-behavior: contain; }
+  /* 곁칸 = 아래에서 올라오는 시트 */
+  .ly-aside { position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-sheet); display: none; max-height: 85dvh; padding-bottom: env(safe-area-inset-bottom, 0px); overflow-y: auto; overscroll-behavior: contain; border-radius: var(--rad-lg) var(--rad-lg) 0 0; box-shadow: var(--elev-2); }
+  .ly-aside[data-open] { display: block; }
+}
+/* 폰: 시트는 하단바 뒤까지 내려가고(하단바가 위), 가운데 ＋ 동그라미가 솟은 만큼 더 띄운다 — 하단바·＋에 가린 글 0. */
+@media (max-width: 767px) {
+  .ly-tray { padding-bottom: calc(var(--tabs-h) + var(--sp-5) + env(safe-area-inset-bottom, 0px)); }
+  html[data-robom-app] .ly-tray { padding-bottom: env(safe-area-inset-bottom, 0px); }
+}
+/* 태블릿 세로: 시트는 왼쪽 아이콘 줄 오른쪽부터. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .ly-tray, .ly-aside { left: var(--rail-w); }
+}
+/* 태블릿 가로(1024–1439): 2단 60 : 40 — 왼쪽 주인공 + 서랍, 오른쪽 자세히(따라 내려옴). 곁칸 = 오른쪽에서 밀려 나오는 서랍. */
+@media (min-width: 1024px) {
+  .ly--detail { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
+  .ly--detail .ly-bar { grid-column: 1 / -1; }
+  .ly--detail .ly-bar ~ .ly-detail { margin-top: var(--sp-3); }
+  .ly--detail .ly-main, .ly--detail .ly-tray { grid-column: 1; }
+  .ly--detail .ly-detail { grid-column: 2; grid-row: span 2; margin-top: 0; position: sticky; top: calc(var(--top-h) + var(--sp-4)); }
+}
+/* 곁칸 = 오른쪽에서 밀려 나오는 서랍: 태블릿 가로 1024–1439 · PC 1440–1679(기본). */
+@media (min-width: 1024px) and (max-width: 1679px) {
+  .ly-aside { position: fixed; top: 0; right: 0; bottom: 0; z-index: var(--z-sheet); width: min(40vw, calc(var(--ly-aside-w) + var(--sp-6))); overflow-y: auto; overscroll-behavior: contain; box-shadow: var(--elev-2); transform: translateX(100%); visibility: hidden; transition: transform var(--dur-open) var(--ease), visibility 0s linear var(--dur-open); }
+  .ly-aside[data-open] { transform: none; visibility: visible; transition: transform var(--dur-open) var(--ease); }
+}
+/* PC 1440~: 본문은 가운데 1,080 까지. */
+@media (min-width: 1440px) {
+  .ly { width: 100%; max-width: var(--ly-body-max); margin-inline: auto; }
+}
+/* 3단(곁칸 늘 보임): 1680~ 기본 · 1440–1679 는 compactRailFrom1440(.ly--rail1440, 메뉴가 아이콘 줄로 접힘)일 때만.
+   본문(주인공 → 자세히 → 서랍) | 사이 20 | 곁칸 304. 곁칸은 본문 바깥. */
+@media (min-width: 1680px) {
+  .ly--aside { grid-template-columns: minmax(0, 1fr) var(--ly-aside-w); column-gap: var(--ly-gap3); max-width: calc(var(--ly-body-max) + var(--ly-gap3) + var(--ly-aside-w)); }
+  .ly--aside .ly-main, .ly--aside .ly-detail, .ly--aside .ly-tray { grid-column: 1; }
+  .ly--aside .ly-detail { grid-row: auto; position: static; margin-top: var(--sp-5); }
+  .ly--aside .ly-aside { grid-column: 2; grid-row: 1 / span 3; margin-top: 0; align-self: start; position: sticky; top: calc(var(--top-h) + var(--sp-4)); max-height: calc(100dvh - var(--top-h) - var(--sp-6)); overflow-y: auto; border-radius: var(--rad-lg); box-shadow: var(--elev-1); }
+  .ly--aside .ly-aside-head { padding-left: var(--sp-4); }
+  .ly--aside .ly-aside-body { padding: 0 var(--sp-4) var(--sp-4); }
+}
+@media (min-width: 1440px) and (max-width: 1679px) {
+  .ly--rail1440.ly--aside { grid-template-columns: minmax(0, 1fr) var(--ly-aside-w); column-gap: var(--ly-gap3); max-width: calc(var(--ly-body-max) + var(--ly-gap3) + var(--ly-aside-w)); }
+  .ly--rail1440.ly--aside .ly-main, .ly--rail1440.ly--aside .ly-detail, .ly--rail1440.ly--aside .ly-tray { grid-column: 1; }
+  .ly--rail1440.ly--aside .ly-detail { grid-row: auto; position: static; margin-top: var(--sp-5); }
+  .ly--rail1440.ly--aside .ly-aside { position: sticky; top: calc(var(--top-h) + var(--sp-4)); right: auto; bottom: auto; z-index: auto; width: auto; grid-column: 2; grid-row: 1 / span 3; margin-top: 0; align-self: start; max-height: calc(100dvh - var(--top-h) - var(--sp-6)); border-radius: var(--rad-lg); box-shadow: var(--elev-1); transform: none; visibility: visible; transition: none; }
+  .ly--rail1440.ly--aside .ly-aside-head { padding-left: var(--sp-4); }
+  .ly--rail1440.ly--aside .ly-aside-body { padding: 0 var(--sp-4) var(--sp-4); }
+}
+/* 곁칸이 늘 보이는 동안 오른쪽 아래 톡 창은 곁칸 왼쪽 끝까지만 — 폰 미리보기와 겹침 0.
+   --frame-right = 화면 오른쪽 끝 ~ 곁칸 왼쪽(곁칸 + 사이 절반 + 바깥 여백). 다른 화면은 0.
+   톡 창(components/talk/TalkDock)은 오른쪽을 right: calc(var(--frame-right, 0px) + 여백) 으로 둔다. */
+@media (min-width: 1680px) {
+  :root:has(.ly--aside) { --frame-right: calc(var(--sp-4) + max(0px, (100vw - var(--side-w) - var(--sp-4) * 2 - var(--ly-body-max) - var(--ly-gap3) - var(--ly-aside-w)) / 2) + var(--ly-aside-w) + var(--ly-gap3) / 2); }
+}
+@media (min-width: 1440px) and (max-width: 1679px) {
+  :root:has(.ly--rail1440.ly--aside) { --frame-right: calc(var(--ly-aside-w) + var(--ly-gap3) / 2); }
+}
+@media (prefers-reduced-motion: reduce) { .ly-tray-chev, .ly-aside, .ly-aside[data-open] { transition: none; } }

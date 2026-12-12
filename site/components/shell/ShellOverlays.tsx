@@ -8,14 +8,14 @@ import { useBackClose } from "@/lib/back-close";
 import { RegionSheet } from "@/components/region/RegionSheet";
 import type { SearchItem } from "@/data/search-index";
 import { INSTALL_QR_SRC, INSTALL_URL, PLAY_URL } from "@/lib/site";
-import { Glyph, IconExternal, IconPhone, IconPlaces, IconRaces, IconSearch, IconTrain } from "../icons";
+import { IconExternal, IconPhone, IconPlaces, IconRaces, IconSearch, IconTrain } from "../icons";
 import { UtilIcon } from "../nav-icons";
 import { A } from "../ui/A";
 import { Modal } from "../ui/Modal";
 import { Toaster } from "../ui/Toast";
 import { LoginSheet } from "@/components/auth/LoginSheet";
 import { MenuIcon } from "./MenuIcon";
-import { NAV_EXTRA, NAV_GROUPS, NAV_TABS, type NavKey, type NavSub } from "./nav";
+import { NAV_GROUPS, NAV_ME, NAV_TAB_ITEMS, type NavItem, type NavKey } from "./nav";
 import { onOverlay, openOverlay, type OverlayName } from "./overlay-bus";
 
 type SearchModule = typeof import("@/data/search-index");
@@ -172,15 +172,13 @@ export function ShellOverlays({ active, variant = "app" }: { active?: NavKey; va
   }, []);
 
   const close = () => setOverlay(null);
-  // 대개편 0-B(④-6): 휴대폰 아래 다섯째 칸 "전체" 시트 = 나(이름·로그인) → 찾기 → 묶음(아래 탭에 없는 칸 + 훈련·모임 안의 칸) → 작은 줄.
-  const subIcon = (sub: NavSub) => (sub.key === "gym" ? <Glyph name="strength" size={22} /> : sub.key === "diet" ? <Glyph name="fuel" size={22} /> : <MenuIcon item={{ icon: sub.key === "chat" ? "chat" : sub.key === "plan" ? "plan" : "train" }} on={!!sub.on && sub.on === active} size={22} />);
-  const moreGroups = NAV_GROUPS.map((group) => ({
-    label: group.label,
-    items: group.items.flatMap((entry) => (NAV_TABS.includes(entry.key)
-      ? (entry.subs ?? []).filter((sub) => sub.href !== entry.href).map((sub) => ({ key: `${entry.key}-${sub.key}`, label: sub.label, href: sub.href, current: !!sub.on && sub.on === active, icon: subIcon(sub) }))
-      : [{ key: entry.key, label: entry.label, href: entry.href, current: entry.key === active, icon: <MenuIcon item={entry} on={entry.key === active} size={22} /> }])),
-  })).filter((group) => group.items.length);
-  const moreSmall = NAV_EXTRA.map((item) => ({ key: item.key, label: item.label, href: item.href }));
+  // v2 틀 1차: 폰 윗줄 ▦(전체) 시트 = 나(이름·로그인) → 찾기 → 다섯 묶음(아래 5칸이 곧바로 여는 칸은 뺌) → 나 → 앱 받기.
+  const tabHrefs = new Set(NAV_TAB_ITEMS.map((entry) => entry.href));
+  const toMore = (entry: NavItem) => ({ key: entry.key, label: entry.label, href: entry.href, current: entry.key === active, icon: <MenuIcon item={entry} on={entry.key === active} size={22} /> });
+  const moreGroups = [
+    ...NAV_GROUPS.map((group) => ({ label: group.label, items: group.items.filter((entry) => !tabHrefs.has(entry.href)).map(toMore) })),
+    { label: "나", items: NAV_ME.map(toMore) },
+  ].filter((group) => group.items.length);
 
   return (
     <>
@@ -189,7 +187,7 @@ export function ShellOverlays({ active, variant = "app" }: { active?: NavKey; va
       <PhoneHandoff open={overlay === "phone"} onClose={close} />
       <LoginSheet open={overlay === "login"} onClose={close} />
       {variant === "app"
-        ? <MoreSheet open={overlay === "more"} onClose={() => setOverlay((now) => (now === "more" ? null : now))} active={active} title="전체" search account groups={moreGroups} small={moreSmall} />
+        ? <MoreSheet open={overlay === "more"} onClose={() => setOverlay((now) => (now === "more" ? null : now))} active={active} title="전체" search account groups={moreGroups} small={[]} />
         : <MoreSheet open={overlay === "menu"} onClose={close} title="메뉴" items={PUBLIC_MENU} />}
       <Toaster />
     </>

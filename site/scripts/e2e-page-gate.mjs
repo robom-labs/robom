@@ -39,7 +39,7 @@ async function contextFor({ seed, hint = false, slowAuth = 0, display } = {}) {
 // 1) 손님
 {
   const { context, page } = await contextFor({ seed: { signedIn: false } });
-  for (const [path, label] of [["/today/", "오늘"], ["/plan/", "훈련"], ["/races/", "대회"], ["/meet/", "모임"]]) {
+  for (const [path, label] of [["/today/", "오늘"], ["/plan/", "훈련"], ["/races/", "대회"], ["/meet/feed/", "모임"]]) {
     await page.goto(`${baseUrl}${path}`, { waitUntil: "load" });
     await page.waitForFunction(() => document.documentElement.dataset.shellKeys === "ready");
     await page.waitForTimeout(600);
@@ -57,12 +57,12 @@ async function contextFor({ seed, hint = false, slowAuth = 0, display } = {}) {
     assert.doesNotMatch(await page.locator("main").innerText(), PIRI, `손님 ${path}: 예시 러너 숫자 없음`);
   }
   // 저장할 때만 로그인 시트: 화면이 openLogin("…") 을 부르면 셸이 띄운다(여기서는 같은 신호를 직접).
-  await page.goto(`${baseUrl}/train/`, { waitUntil: "load" });
+  await page.goto(`${baseUrl}/train/run/`, { waitUntil: "load" });
   await page.waitForFunction(() => document.documentElement.dataset.shellKeys === "ready");
   await page.evaluate(() => window.dispatchEvent(new CustomEvent("robom:overlay", { detail: "login" })));
   const sheet = page.locator('dialog[open]:has-text("로그인하고 저장해요")');
   await sheet.waitFor();
-  assert.equal(await sheet.locator('a[href="/login/?next=%2Ftrain%2F"]').count(), 1, "로그인 시트: 지금 쪽으로 돌아오는 주소");
+  assert.equal(await sheet.locator('a[href="/login/?next=%2Ftrain%2Frun%2F"]').count(), 1, "로그인 시트: 지금 쪽으로 돌아오는 주소");
   await page.keyboard.press("Escape");
   await context.close();
 }
@@ -103,7 +103,7 @@ for (const path of ["/settings/", "/me/"]) {
 // 3) 표시 설정: 마일
 {
   const { context, page } = await contextFor({ display: { unit: "mile" } });
-  await page.goto(`${baseUrl}/train/`, { waitUntil: "load" });
+  await page.goto(`${baseUrl}/train/run/`, { waitUntil: "load" });
   const foot = page.locator(".tr-card-foot").first();
   await foot.waitFor();
   await page.waitForFunction(() => /mi/.test(document.querySelector(".tr-card-foot")?.textContent ?? ""));

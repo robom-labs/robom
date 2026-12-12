@@ -11,7 +11,6 @@ const errors = validateRegistryShape(apps);
 if (errors.length) throw new Error(errors.join("\n"));
 
 const familyVersion = JSON.parse(await readFile(resolve(root, "ops/family/family-version.json"), "utf8"));
-const canonicalBom = await readFile(resolve(root, "ops/family/brand/bom.svg"), "utf8");
 const outputs = new Map();
 
 // 사이트 생성물(홈페이지 앱 메타데이터·워드마크)은 robom.kr 이 싣는 앱만 만든다. 예전 앱용 /family/apps.json·/family/icons.svg 는 더 만들지 않는다.
@@ -62,13 +61,7 @@ const appIds = [
 ].join("\n");
 outputs.set("ops/family/store/app-ids.yml", appIds);
 
-for (const app of siteApps(apps)) {
-  const tokens = JSON.parse(await readFile(resolve(root, `ops/family/design/apps/${app.id}.json`), "utf8"));
-  outputs.set(
-    `site/public/brand/bom-${app.id}.svg`,
-    canonicalBom.replace("__INK__", tokens.ink).replaceAll("__ACCENT__", tokens.brand),
-  );
-}
+// 예전 봄 글자 표식(site/public/brand/bom-<앱>.svg)은 더 만들지 않는다 — 로봄 표식은 로봄 러너(brand/mascot) 하나(틀 1차 B).
 
 let changed = 0;
 for (const [relative, desired] of outputs) {
