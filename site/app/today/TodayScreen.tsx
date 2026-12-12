@@ -8,6 +8,7 @@ import { useState, useSyncExternalStore, type FormEvent } from "react";
 import { IconChevronLeft, IconChevronRight } from "@/components/icons";
 import { UtilIcon } from "@/components/nav-icons";
 import { WebMap } from "@/components/WebMap";
+import { SequenceHost } from "@/components/sequence/SequenceHost";
 import { openOverlay } from "@/components/shell/overlay-bus";
 import { bandLabel, ScoreBand, ScoreGauge, SkyScene, rainLevel, rainStep } from "@/components/sky/Sky";
 import { A, Chip, PremiumChip, buttonClass, toast } from "@/components/ui";
@@ -34,6 +35,7 @@ import { OUTFIT_ALWAYS, OUTFIT_CONDITIONS, outfitFor, type Who } from "@/lib/out
 import { useKoreaClock, useToday } from "@/lib/use-today";
 import { useSignupGoals } from "./first-visit";
 import { useCarry } from "./carry-store";
+import { DayCard } from "./DayCard";
 import { useMemberTodaySlots } from "@/components/auth/member-today-slots";
 import { useWeather, weatherFailText, weatherLastText } from "@/lib/use-weather";
 import { rainIntensity, rainShort, rainWindow } from "@/lib/weather/rain-text";
@@ -151,6 +153,8 @@ export function TodayScreen() {
 
   return (
     <div className="td">
+      {/* 이어 하기 카드 + 진행 화면(?run=<줄 id>, ⑱-16) */}
+      <SequenceHost />
       {closingToday.map((race) => race && (
         <p key={race.id} className="td-urgent" role="status"><b>오늘 접수 마감</b><A href={`/races/${race.id}/`}>{race.name}</A><span>{race.regClose && race.regClose.length > 10 ? `${race.regClose.slice(11, 16)}까지` : "오늘까지"}</span><A className="td-urgent-go" href={race.registrationUrl ?? race.officialUrl}>공식 사이트</A></p>
       ))}
@@ -214,6 +218,9 @@ export function TodayScreen() {
           )}
         </div>
       </section>
+
+      {/* 오늘 훈련 = 블록 줄 ① ② ③ + 큰 시작(⑱-3 · ⑱-16 · 판 `Day`) */}
+      <DayCard todayIso={todayIso} />
 
       <div className="td-main" data-solo={side ? undefined : true}>
         <Outfit view={view} best={best} tomorrow={tomorrow} pick={pick} todayIso={todayIso} note={failed ? (weather.pending ? "예보가 들어오면 옷차림" : "날씨를 받으면 옷차림") : null} />
