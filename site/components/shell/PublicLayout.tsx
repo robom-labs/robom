@@ -12,13 +12,15 @@ import { ShellOverlays } from "./ShellOverlays";
 
 export type PublicNavKey = "features" | "races" | "places" | "premium" | "help" | "login";
 
-const LINKS: { key: PublicNavKey; label: string; href: string }[] = [
+const ALL_LINKS: { key: PublicNavKey; label: string; href: string }[] = [
   { key: "features", label: "기능", href: "/#features" },
   { key: "races", label: "대회", href: "/races/" },
   { key: "places", label: "러닝 코스", href: "/places/" },
   { key: "premium", label: "프리미엄", href: "/premium/" },
   { key: "help", label: "고객센터", href: "/help/" },
-].filter((link) => PREMIUM_VISIBLE || link.key !== "premium"); // ㉒ §65-3: open 단계에는 프리미엄 칸 없음
+];
+// ㉒ §65-3: paid 가 아니면 프리미엄 칸 없음(형을 적은 배열을 거른다 · 형이 string 으로 넓어지지 않게).
+const LINKS = ALL_LINKS.filter((link) => PREMIUM_VISIBLE || link.key !== "premium");
 
 export function PublicNav({ current, bare = false }: { current?: PublicNavKey; bare?: boolean }) {
   return (
