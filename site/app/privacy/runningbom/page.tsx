@@ -63,7 +63,7 @@ export default function RobomAppPrivacy() {
 
           <section>
             <h2>7. 웹 화면과 모임</h2>
-            <p>앱의 오늘·훈련·대회·코스·모임 탭은 로봄 웹사이트(robom.kr)를 앱 안에서 보여 주는 화면입니다. 그 화면에서 입력·저장하는 정보는 <a href="/privacy/">로봄 개인정보처리방침</a>을 따릅니다.</p>
+            <p>앱의 오늘·훈련·대회·코스·모임 탭은 로봄 웹사이트(robom.kr)를 앱 안에서 보여 주는 화면입니다. 그 화면에서 입력·저장하는 정보는 <a className="nowrap" href="/privacy/">로봄 개인정보처리방침</a>을 따릅니다.</p>
             <p>모임(톡방·정모)을 이용하면 톡 메시지, 정모 글, 참석 기록, 신고·차단 기록이 로봄 서버에 저장되고, 닉네임과 내가 쓴 글이 다른 회원에게 보입니다. 이메일과 기록은 다른 회원에게 보이지 않습니다.</p>
           </section>
 
@@ -74,19 +74,19 @@ export default function RobomAppPrivacy() {
 
           <section>
             <h2>9. 광고·분석·제3자 제공</h2>
-            <p>광고 SDK, 사용자 행동 분석 SDK, 오류 수집 SDK를 사용하지 않으며 광고 ID를 쓰지 않습니다. 개인정보를 판매하거나 제3자에게 제공하지 않습니다. 계정 정보는 처리 위탁사 Supabase(서버 위치 대한민국 서울)에 저장하며, 위탁과 국외 이전은 <a href="/privacy/">로봄 개인정보처리방침</a> 6·7번을 따릅니다. 모든 전송은 암호화 통신(HTTPS)으로 합니다.</p>
+            <p>광고 SDK, 사용자 행동 분석 SDK, 오류 수집 SDK를 사용하지 않으며 광고 ID를 쓰지 않습니다. 개인정보를 판매하거나 제3자에게 제공하지 않습니다. 계정 정보는 처리 위탁사 Supabase(서버 위치 대한민국 서울)에 저장하며, 위탁과 국외 이전은 <a className="nowrap" href="/privacy/">로봄 개인정보처리방침</a> 6·7번을 따릅니다. 모든 전송은 암호화 통신(HTTPS)으로 합니다.</p>
           </section>
 
           <section>
             <h2>10. 보관 기간과 삭제</h2>
-            <p>계정 정보와 서버에 저장한 정보는 탈퇴할 때까지 보관합니다. 계정은 웹에서 로그인 › 설정 › 계정 › 계정 지우기로, 앱에서 내 계정 › 계정 지우기로, 또는 메일로 지울 수 있습니다. 자세한 방법은 <a href="/account/delete/">계정 지우기 안내</a>에 있습니다.</p>
+            <p>계정 정보와 서버에 저장한 정보는 탈퇴할 때까지 보관합니다. 계정은 웹에서 로그인 › 설정 › 계정 › 계정 지우기로, 앱에서 내 계정 › 계정 지우기로, 또는 메일로 지울 수 있습니다. 자세한 방법은 <a className="nowrap" href="/account/delete/">계정 지우기 안내</a>에 있습니다.</p>
             <p>{`요청하면 바로 로그아웃되고, 서버 정보는 보통 ${deleteMinutes}분 안에, 서버 장애가 있어도 늦어도 ${deleteMaxDays}일 안에 삭제하며 되살릴 수 없습니다. 사고 대비 암호화 백업은 최대 ${backupDays}일 뒤 자동 삭제하고, 로그인 기록(접속 일시·IP)은 통신비밀보호법에 따라 ${loginLogMonths}개월 보관합니다.`}</p>
             <p>휴대폰 안 기록·달린 길은 앱을 지우거나 앱 데이터를 삭제하면 함께 지워집니다.</p>
           </section>
 
           <section>
             <h2>11. 문의</h2>
-            <p>개인정보 보호책임자는 {LEGAL_OFFICER}(로봄 대표)입니다. 개인정보 문의는 <a href={`mailto:${LEGAL_EMAIL}`}>{LEGAL_EMAIL}</a>으로 보내 주세요.</p>
+            <p>개인정보 보호책임자는 {LEGAL_OFFICER}(로봄 대표)입니다. 개인정보 문의는 <a className="nowrap" href={`mailto:${LEGAL_EMAIL}`}>{LEGAL_EMAIL}</a>으로 보내 주세요.</p>
           </section>
         </article>
       </PageShell>

@@ -107,6 +107,7 @@ export function CourseSection({ race, live, courses, pinLat, pinLng, exact }: { 
     url: known?.url ?? race.officialUrl,
     reason: known?.reason ?? null,
     events: known?.events ?? {},
+    basis: known?.basis ?? null,
   };
   return (
     <section className="ui-card rd-card rd-course" aria-labelledby="rd-course-t">
