@@ -37,6 +37,7 @@ import { useCarry } from "./carry-store";
 import { useMemberTodaySlots } from "@/components/auth/member-today-slots";
 import { useWeather, weatherFailText, weatherLastText } from "@/lib/use-weather";
 import { rainIntensity, rainShort, rainWindow } from "@/lib/weather/rain-text";
+import { TodayCertChip } from "@/components/board/TodayCertChip";
 
 const DAY_MS = 86_400_000;
 const isoPlus = (iso: string, days: number) => new Date(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) + days * DAY_MS).toISOString().slice(0, 10);
@@ -154,6 +155,8 @@ export function TodayScreen() {
       {closingToday.map((race) => race && (
         <p key={race.id} className="td-urgent" role="status"><b>오늘 접수 마감</b><A href={`/races/${race.id}/`}>{race.name}</A><span>{race.regClose && race.regClose.length > 10 ? `${race.regClose.slice(11, 16)}까지` : "오늘까지"}</span><A className="td-urgent-go" href={race.registrationUrl ?? race.officialUrl}>공식 사이트</A></p>
       ))}
+      {/* ⑳ 오늘 운동 인증 칩(20-P2 · 오늘 기록이 있고 인증이 켜져 있을 때만) */}
+      <TodayCertChip className="td-cert" />
 
       {/* 머리줄: 추천 한 문장 + 진짜로 갈 곳 버튼 하나 */}
       <header className="td-hd">

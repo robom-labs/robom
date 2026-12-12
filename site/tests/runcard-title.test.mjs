@@ -94,3 +94,13 @@ test("표기 한 벌(§63-A ⑤): 카드 거리 소수 둘째 · 제목 소수 �
   assert.equal(RC.minutesText(3600), "1시간");
   assert.equal(RC.minutesText(10), "1분");
 });
+
+test("대회 자리 글: raceForRun(#239) 답 → '이름 종목' · 없으면 대회 없는 제목", () => {
+  const items = [{ kind: "run", km: 21.2, sec: 6930 }];
+  assert.equal(RC.raceTitleText({ titleName: "성남 헤리티지 런", distance: "하프" }), "성남 헤리티지 런 하프");
+  assert.equal(RC.raceTitleText({ titleName: "성남 헤리티지 런", distance: null }), "성남 헤리티지 런");
+  assert.equal(RC.raceTitleText(null), null, "맞는 대회 없음(raceForRun → null)");
+  assert.equal(RC.raceTitleText({ titleName: "  ", distance: null }), null);
+  assert.equal(RC.autoTitle({ date: D, items, race: RC.raceTitleText({ titleName: "성남 헤리티지 런", distance: "하프" }) }), "12/12 토 · 성남 헤리티지 런 하프");
+  assert.equal(RC.autoTitle({ date: D, items, race: RC.raceTitleText(null) }), "12/12 토 · 러닝 21.2km");
+});
