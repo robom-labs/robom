@@ -13,7 +13,7 @@ const { deleteMinutes, deleteMaxDays, backupDays, loginLogMonths } = LEGAL_NUMBE
 
 export const metadata: Metadata = pageMeta({
   title: "계정 지우기",
-  description: `로봄 계정 지우기 안내 · 설정 › 계정 또는 메일 · 요청 뒤 보통 ${deleteMinutes}분 안 삭제 · 되살리기 없음 · 기록·플랜·톡·정모·러닝 온도 · 법정 보관 기록만 기간 동안.`,
+  description: `로봄 계정 지우기 안내 · 웹 설정 › 계정 · 앱 내 계정 › 계정 지우기 · 메일 · 요청 뒤 보통 ${deleteMinutes}분 안 삭제 · 되살리기 없음 · 기록·플랜·톡·정모·러닝 온도 · 법정 보관 기록만 기간 동안.`,
   path: "/account/delete/",
 });
 
@@ -28,17 +28,13 @@ export default function AccountDeletePage() {
           <IconInfo size={20} />
           <p><b>지우면 되살릴 수 없음</b>{` · 요청 뒤 보통 ${deleteMinutes}분 안 삭제 · 필요한 기록은 먼저 내려받기`}</p>
         </div>
-        <div className="doc-note" role="note">
-          <IconInfo size={20} />
-          <p><b>Google Play의 대회 달력 앱(러닝봄)은 계정 없음</b> · 아래는 로봄 계정(웹 · 새 로봄 앱)</p>
-        </div>
 
         <section aria-labelledby="ad-how">
           <h2 id="ad-how">지우는 방법</h2>
           <ol className="steps">
             <li><b>웹에서</b> — 로그인 › <A href="/settings/">설정</A> › 계정 › 계정 지우기</li>
-            <li><b>앱에서</b> — 새 로봄 앱 설정 › 계정 › 탈퇴</li>
-            <li><b>메일로</b> — <a href={mailto("계정 지우기")}>{SUPPORT_EMAIL}</a> · 제목 “계정 지우기” · 가입 방법(카카오·네이버·Google) · 닉네임 · 평일 2일 안 처리</li>
+            <li><b>앱에서</b> — 로봄 앱 › 내 계정 › 계정 지우기</li>
+            <li><b>메일로</b> — <a href={mailto("계정 지우기")}>{SUPPORT_EMAIL}</a> · 제목 “계정 지우기” · 가입 방법(카카오·Google·이메일) · 닉네임 · 평일 2일 안 처리</li>
           </ol>
           <p className="ad-quiet">비밀번호·인증번호는 빼고 · 기록만 지우기는 기록 화면 또는 같은 메일로</p>
         </section>
@@ -60,6 +56,7 @@ export default function AccountDeletePage() {
             <li>{`서버 탈퇴 처리 ${deleteMinutes}분마다 · 보통 ${deleteMinutes}분 안 삭제`}</li>
             <li>{`서버 장애 때도 늦어도 ${deleteMaxDays}일 안`}</li>
             <li>되살리기 없음 · 같은 로그인으로 다시 오면 새 빈 계정</li>
+            <li>휴대폰 안 앱 기록·달린 길: 앱 지우기 또는 앱 데이터 삭제 때</li>
             <li>프리미엄 정기 결제는 Google Play › 정기 결제에서 따로 해지</li>
           </ul>
         </section>
@@ -70,7 +67,7 @@ export default function AccountDeletePage() {
             <li>{`로그인 기록(접속 일시·IP): 통신비밀보호법 ${loginLogMonths}개월`}</li>
             <li>결제·환불 기록: 유료 판매 시작 뒤 전자상거래법 5년 · 지금은 결제 없음</li>
             <li>{`사고 대비 암호화 백업: 최대 ${backupDays}일 뒤 자동 삭제`}</li>
-            <li>로그인 연결 끊기: 카카오·네이버·Google 계정 설정 › 연결된 서비스 › 로봄</li>
+            <li>로그인 연결 끊기: 카카오·Google 계정 설정 › 연결된 서비스 › 로봄</li>
           </ul>
         </section>
 
