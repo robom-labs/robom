@@ -254,14 +254,17 @@ begin
 end $$;
 
 -- 카드 손질(쓰기 함수 · 트리거 둘 다 이것 하나). 거절할 것은 거절하고, 모르는 이름은 버리고, 길은 스위치 · 나이로 뺌(동의 없음은 거절).
--- 판 1 모양: { v, theme, items[{kind, label, km?, sec, pace?}], total{km?, sec}, date, fields{...}, route{pts, ar, trim}?, side }
+-- 판 1 모양: { v, theme, items[{kind, label, km?, sec, pace?}], total{km?, sec}, date, fields{...}, route{pts, ar, trim}?, side, faces? }
+-- faces = 보일 면 ["route", "stats"] 중 겹침 없이 1개 이상(순서 뜻 없음 · 저장은 route → stats 순). 없으면 route 가 있을 때 둘 다 · 없으면 stats 만.
+-- 답 faces 는 늘 route → stats 순. 길 없이 "route" 를 고른 것(실내)은 그대로 받음(check.ts 와 같음).
+-- 서버가 보낸 길을 뺄 때(스위치 꺼짐 · 만 19세 미만)만 "route" 도 뺌(다 빠지면 []).
 create or replace function runningbom_private.board_card_clean(p_card jsonb, p_author uuid, p_post uuid default null) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare
   v_items jsonb := '[]'::jsonb; v_fields jsonb := '{}'::jsonb; v_route jsonb; v_total jsonb; v_out jsonb;
   it jsonb; f jsonb; r jsonb; v_bad text; v_at text; v_i integer := 0; v_n integer; v_ok boolean;
   v_item jsonb; v_km numeric; v_sec numeric; v_sum_sec numeric := 0; v_sum_km numeric := 0; v_has_km boolean := false;
-  v_nick text;
+  v_nick text; v_faces jsonb;
   v_known constant text[] := array['cadence', 'laps', 'bestKm', 'feel', 'monthKm', 'streak', 'region', 'stamp', 'nick'];
 begin
   if p_card is null then return null; end if;
@@ -287,6 +290,17 @@ begin
   end if;
   if (p_card -> 'side') is distinct from '"left"'::jsonb and (p_card -> 'side') is distinct from '"right"'::jsonb then
     perform runningbom_private.fail('CARD_INVALID', 'side');
+  end if;
+  -- 보일 면(faces): 배열 · 1개 이상 · "route" / "stats" 만 · 겹침 없음. 없으면(옛 카드) route 유무로 채움.
+  if p_card ? 'faces' then
+    v_faces := p_card -> 'faces';
+    if jsonb_typeof(v_faces) is distinct from 'array' or jsonb_array_length(v_faces) = 0
+       or exists (select 1 from jsonb_array_elements(v_faces) x where x.value not in ('"route"'::jsonb, '"stats"'::jsonb))
+       or (select count(distinct x.value) from jsonb_array_elements(v_faces) x) <> jsonb_array_length(v_faces) then
+      perform runningbom_private.fail('CARD_INVALID', 'faces');
+    end if;
+  else
+    v_faces := case when p_card ? 'route' then '["route", "stats"]'::jsonb else '["stats"]'::jsonb end;
   end if;
 
   -- 기록 줄(1~6)
@@ -388,6 +402,8 @@ begin
 
   -- 길 모양(선택): 검사는 늘(거절할 것은 거절), 저장은 스위치 켜짐 + 만 19세 이상 + 위치 동의일 때만
   if p_card ? 'route' then
+    -- 길 면을 뺐는데 길 자료가 왔으면 받지 않음(길 자료는 서버에 하나도 안 옴)
+    if not (v_faces ? 'route') then perform runningbom_private.fail('ROUTE_NOT_CHOSEN', 'route.face'); end if;
     r := p_card -> 'route';
     if jsonb_typeof(r) <> 'object' then perform runningbom_private.fail('ROUTE_INVALID', 'route'); end if;
     if jsonb_typeof(r -> 'pts') is distinct from 'array' or jsonb_array_length(r -> 'pts') not between 2 and runningbom_private.board_cert_limit('route_pts') then
@@ -411,17 +427,34 @@ begin
   end if;
 
   v_out := jsonb_build_object('v', 1, 'theme', p_card -> 'theme', 'items', v_items, 'total', v_total, 'date', p_card -> 'date',
-                              'fields', v_fields, 'side', p_card -> 'side');
+                              'fields', v_fields, 'side', p_card -> 'side',
+                              'faces', (case when v_faces ? 'route' and (v_route is not null or not (p_card ? 'route')) then '["route"]'::jsonb else '[]'::jsonb end)
+                                       || (case when v_faces ? 'stats' then '["stats"]'::jsonb else '[]'::jsonb end));
   if v_route is not null then v_out := v_out || jsonb_build_object('route', v_route); end if;
   return v_out;
 end $$;
 
+-- 길을 뺀 카드: route 칸을 지우고 faces 에서 "route" 를 뺌(남는 게 없으면 []). 서버가 길을 지우는 모든 길에서 이것 하나.
+create or replace function runningbom_private.board_card_noroute(p_card jsonb) returns jsonb
+language sql immutable set search_path = '' as $$
+  select case when p_card is null then null
+              when jsonb_typeof(p_card -> 'faces') = 'array' then
+                (p_card - 'route') || jsonb_build_object('faces', coalesce(
+                  (select jsonb_agg(x.value order by x.n) from jsonb_array_elements(p_card -> 'faces') with ordinality x(value, n)
+                    where x.value <> '"route"'::jsonb), '[]'::jsonb))
+              else p_card - 'route' end
+$$;
+
 -- 읽을 때: 길(p_route)은 회원 · 길 스위치 켜짐 · 차단 사이 아님(어느 쪽이든) · 글쓴이 LBS 동의 있음일 때만 붙임 · 닉네임 칸은 지금 닉네임으로
+-- 저장된 길을 이 사람에게 안 붙이면 faces 에서도 "route" 뺌. 저장된 길이 없는 글(실내 등)은 faces 그대로.
+-- 손님 + 길 스위치 켜짐 + 글쓴이 동의 있음 = 길 자료 0 · faces 의 "route" 는 남기고 routeLocked: true(잠긴 길 칸 · [가입하고 보기]). 답에만 있는 이름(받을 때는 모르는 이름으로 버림).
 create or replace function runningbom_private.board_card_view(p_card jsonb, p_nick text, p_author uuid, p_route jsonb) returns jsonb
 language sql stable security definer set search_path = '' as $$
   select case when p_card is null then null else
-    (case when p_route is null or auth.uid() is null or not runningbom_private.flag_on('board.cert.route') or not public.can_view_user(p_author)
-               or not runningbom_private.board_lbs_ok(p_author) then p_card - 'route'
+    (case when p_route is null then p_card - 'route'
+          when not runningbom_private.flag_on('board.cert.route') or not runningbom_private.board_lbs_ok(p_author) then runningbom_private.board_card_noroute(p_card)
+          when auth.uid() is null then (p_card - 'route') || jsonb_build_object('routeLocked', true)
+          when not public.can_view_user(p_author) then runningbom_private.board_card_noroute(p_card)
           else (p_card - 'route') || jsonb_build_object('route', p_route) end)
     || case when p_card -> 'fields' ? 'nick' then jsonb_build_object('fields', (p_card -> 'fields') || jsonb_build_object('nick', p_nick)) else '{}'::jsonb end
   end
@@ -448,6 +481,7 @@ $$;
 -- 3-1. 카드는 어느 길(함수 · 직접 쓰기)로 와도 같은 손질. 러닝인증 글로 들어오기 · 나가기는 회원이면 스위치 확인 · 직접 옮기기 막음.
 create or replace function runningbom_private.board_cert_guard() returns trigger
 language plpgsql security definer set search_path = '' as $$
+declare v_card jsonb;
 begin
   if tg_op = 'INSERT' then
     if new.board_cat = '러닝인증' and auth.uid() is not null and not runningbom_private.board_cert_on() then
@@ -459,7 +493,17 @@ begin
   if new.card is not null and (tg_op = 'INSERT' or new.card is distinct from old.card) then
     if new.board_cat is distinct from '러닝인증' then perform runningbom_private.fail('INVALID_INPUT', '카드는 인증 글만'); end if;
     -- 길은 posts 에 두지 않음(인증 글 함수가 board_cert_routes 에 따로 넣음). 다른 길로 온 route 는 검사만 하고 버림.
-    new.card := runningbom_private.board_card_clean(new.card, new.author_id, new.id) - 'route';
+    if tg_op = 'INSERT' and current_setting('runningbom.cert_card', true) = new.id::text then
+      new.card := new.card - 'route';   -- 인증 글 함수가 방금 손질한 카드(길 줄은 바로 뒤에 넣음 · faces 그대로)
+    elsif tg_op = 'UPDATE' and old.card is not null and new.card = runningbom_private.board_card_noroute(old.card)
+          and not exists (select 1 from runningbom_private.board_cert_routes c where c.post_id = new.id) then
+      null;                              -- 서버가 길을 지운 뒤 faces 에서 "route" 만 뺌
+    else
+      -- 이 길로 온 route 는 버림 → 그 글에 저장된 길이 없으면 faces 에서도 "route" 뺌. route 를 안 보냈으면 faces 그대로.
+      v_card := runningbom_private.board_card_clean(new.card, new.author_id, new.id);
+      new.card := case when v_card ? 'route' and not exists (select 1 from runningbom_private.board_cert_routes c where c.post_id = new.id)
+                       then runningbom_private.board_card_noroute(v_card) else v_card - 'route' end;
+    end if;
   end if;
   return new;
 end $$;
@@ -474,7 +518,7 @@ begin
   perform set_config('runningbom.route_reason', case when new.status = 'AUTHOR_DELETED' then 'removed_author_delete' else 'removed_admin' end, true);
   delete from runningbom_private.board_cert_routes where post_id = new.id;
   perform set_config('runningbom.route_reason', '', true);
-  if new.status = 'AUTHOR_DELETED' then new.card := null; end if;
+  if new.status = 'AUTHOR_DELETED' then new.card := null; else new.card := runningbom_private.board_card_noroute(new.card); end if;
   return new;
 end $$;
 drop trigger if exists board_cert_clear on public.posts;
@@ -492,6 +536,11 @@ begin
   else
     insert into runningbom_private.board_route_log(user_id, post_id, action)
     values (old.user_id, old.post_id, case when v_reason in ('removed_author_delete', 'removed_admin', 'removed_consent', 'removed_by_user') then v_reason else 'removed_row' end);
+    -- 길이 지워지면 저장된 카드 faces 에서도 "route" 를 뺌. 글 지움(작성자 · 운영)은 board_cert_clear 가 같은 줄에서 이미 함.
+    if v_reason is distinct from 'removed_author_delete' and v_reason is distinct from 'removed_admin' then
+      update public.posts set card = runningbom_private.board_card_noroute(card)
+       where id = old.post_id and card -> 'faces' ? 'route';
+    end if;
   end if;
   return null;
 end $$;
@@ -758,9 +807,11 @@ begin
   v_saved_title := r.o_text;
   if char_length(v_saved_title) not between 2 and 60 then v_saved_title := left(rpad(v_saved_title, 2, '*'), 60); end if;
   v_shape := v_card -> 'route';
+  perform set_config('runningbom.cert_card', v_id::text, true);
   insert into public.posts(id, author_id, kind, body, visibility, board_cat, title, card)
   values (v_id, v_uid, 'GENERAL', v_body, 'PUBLIC', '러닝인증', v_saved_title, v_card - 'route')
   returning body into v_saved;
+  perform set_config('runningbom.cert_card', '', true);
   if v_shape is not null then
     insert into runningbom_private.board_cert_routes(post_id, user_id, route) values (v_id, v_uid, v_shape);
   end if;
@@ -836,7 +887,7 @@ begin
     select p.oid::regprocedure as sig, n.nspname as ns, p.proname as name
       from pg_proc p join pg_namespace n on n.oid = p.pronamespace
      where (n.nspname = 'runningbom_private' and p.proname in ('board_cert_limit', 'board_cats', 'board_cert_on', 'board_cert_require_on', 'board_cert_lock', 'board_card_key_bad', 'board_card_find_bad',
-              'board_json_bytes', 'board_num_in', 'board_near', 'board_day_ok', 'board_card_text', 'board_card_clean', 'board_card_view', 'board_card_rows', 'board_cert_guard', 'board_cert_clear',
+              'board_json_bytes', 'board_num_in', 'board_near', 'board_day_ok', 'board_card_text', 'board_card_clean', 'board_card_noroute', 'board_card_view', 'board_card_rows', 'board_cert_guard', 'board_cert_clear',
               'board_lbs_ok', 'board_strip_routes', 'board_lbs_withdrawn', 'board_route_log_write'))
         or (n.nspname = 'public' and p.proname in ('list_board', 'search_board', 'get_board_post', 'board_categories', 'create_board_cert_post',
               'update_board_cert_post', 'drop_my_board_routes', 'board_cert_route_ok'))

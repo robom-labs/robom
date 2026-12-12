@@ -54,6 +54,7 @@ export const BOARD_TEXT = {
   ROUTE_INVALID: "길 모양 확인",
   ROUTE_TRIM: "앞뒤 가림 200m 이상",
   ROUTE_CONSENT_REQUIRED: "위치 약관 동의가 있어야 길 모양을 올려요",
+  ROUTE_NOT_CHOSEN: "길 면을 고르지 않았어요",
 } as const;
 export type BoardCode = keyof typeof BOARD_TEXT;
 
@@ -66,7 +67,7 @@ export type BoardRow = {
   pinned: boolean; recommended: boolean; mine: boolean;
   /** false = 글을 쓸 때 가입 7일 안 → 링크는 글자로만(눌러지지 않게). */
   linkOk: boolean;
-  /** ⑳ 인증 글의 카드(아니면 null). route 는 회원 · 길 스위치 켜짐 · 차단 사이 아님 · 글쓴이 위치 동의일 때만 있음(손님은 늘 없음). */
+  /** ⑳ 인증 글의 카드(아니면 null). route 는 회원 · 길 스위치 켜짐 · 차단 사이 아님 · 글쓴이 위치 동의일 때만 있음(손님은 늘 없음 · 대신 routeLocked). */
   card: BoardCard | null;
 };
 /** ⑳ 카드 자료 판 1(서버가 손질해 돌려준 모양 · 전체 자료형은 lib/runcard/types.ts RunCard). 몸 자료 · 좌표 칸은 없음. */
@@ -77,6 +78,11 @@ export type BoardCard = {
   fields: { cadence?: number; laps?: number[]; bestKm?: number; feel?: "easy" | "good" | "hard"; monthKm?: number; streak?: number; region?: string; stamp?: string; nick?: string };
   /** 0~1000 정수 칸 점(2~120개) · 가로 ÷ 세로 · 쓴 가림(200 · 500 · 1000) */
   route?: { pts: [number, number][]; ar: number; trim: 200 | 500 | 1000 };
+  /** 보일 면(겹침 없이 1개 이상 · 순서 뜻 없음). 보낼 때 "route" 가 없으면 route 도 보내지 않음(ROUTE_NOT_CHOSEN).
+   *  서버 답에는 늘 있음(route → stats 순) · 서버가 길을 빼면(스위치 · 나이 · 지움 · 읽는 사람) "route" 도 빠지고, 남는 게 없으면 [](기록 면 하나로). */
+  faces?: ("route" | "stats")[];
+  /** 답에만: 손님 · 길 스위치 켜짐 · 글쓴이 위치 동의 있음 · 저장된 길 있음 → 길 자료 없이 true(잠긴 길 칸 · [가입하고 보기]). 보내면 서버가 버림. */
+  routeLocked?: boolean;
 };
 /** 인증 글 올리기 답: route = kept(저장) · off(길 스위치 꺼짐 → 뺌) · age(만 19세 미만 → 뺌) · null(길 안 보냄) */
 export type BoardCertSaved = BoardSaved & { route: "kept" | "off" | "age" | null };
@@ -263,7 +269,7 @@ export function certProblem(input: { title: string; body?: string; card?: unknow
   if (hasCard && utf8Bytes(JSON.stringify(input.card)) > BOARD_CERT_LIMITS.cardBytes) return "CARD_TOO_BIG";
   return null;
 }
-/** 인증 글 올리기. 길 모양은 서버가 스위치 · 나이로 빼고 저장할 수 있음(답 route). 위치 동의가 없으면 ROUTE_CONSENT_REQUIRED(길을 빼고 다시). */
+/** 인증 글 올리기. 길 모양은 서버가 스위치 · 나이로 빼고 저장할 수 있음(답 route). 위치 동의가 없으면 ROUTE_CONSENT_REQUIRED(길을 빼고 다시) · faces 에 "route" 없이 길을 보내면 ROUTE_NOT_CHOSEN. */
 export async function createBoardCertPost(db: LiveDb, input: { title: string; body?: string; card?: unknown }): Promise<LiveResult<BoardCertSaved>> {
   const problem = certProblem(input);
   if (problem) return fail(problem);
