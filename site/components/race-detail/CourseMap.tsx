@@ -137,7 +137,7 @@ export function CourseMap({ course, label, wheel, hoverKm, onHoverKm, command, c
     let map: NMap;
     try {
       const first = live.current.course.line[0];
-      map = new maps.Map(canvas, { center: new maps.LatLng(first[0], first[1]), zoom: 13, scaleControl: false, zoomControl: false, mapDataControl: false });
+      map = new maps.Map(canvas, { center: new maps.LatLng(first[0], first[1]), zoom: 13, scaleControl: false, zoomControl: false, mapDataControl: true });
     } catch {
       queueMicrotask(() => setBroken(true));
       return;
