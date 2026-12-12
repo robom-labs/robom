@@ -175,6 +175,13 @@ export function pickCourse(options: readonly CourseOption[], prefer: { query?: s
   return options[0];
 }
 
+/** 종목 버튼을 누른 것을 "내 종목"으로 기억할지(lib/race-prefs 의 같은 저장 robom:my-race-distance:v1).
+ *  손님(로그인 안 함 · 로그인 기능 없는 빌드)이 지금 보이는 내 대회(예시 러너의 대회 포함)에서 고를 때만 — 대회 목록에서 손님이 내 대회를 고르듯(v2 5 대회).
+ *  로그인한 사람·로그인 확인 중에는 기억하지 않는다(회원 동작 그대로). */
+export function remembersDistancePick(session: string, mine: string, raceId: string): boolean {
+  return (session === "signed-out" || session === "unconfigured") && Boolean(raceId) && mine === raceId;
+}
+
 // ── 선 위 거리 ──
 /** 점마다 출발에서 km(누적). */
 export function cumulativeKm(line: Line): number[] {
