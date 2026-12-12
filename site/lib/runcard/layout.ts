@@ -17,8 +17,8 @@ export const CARD_SIZES = {
   sticker: { w: 1080, h: 1080 },
 } as const;
 export type CardSize = keyof typeof CARD_SIZES;
-/** 어떤 카드를 그릴지: 길 카드(길이 없으면 트랙 카드) · 기록 카드 */
-export type CardFace = "route" | "record";
+/** 어떤 카드를 그릴지: 길 카드(길이 없으면 트랙 카드) · 기록 카드. 카드 자료의 면 이름(types CardFace = "route" · "stats")과 다른 것이에요. */
+export type LayoutFace = "route" | "record";
 
 export const ROUTE_FILL = 0.7;
 const PAD = 64;
@@ -34,7 +34,7 @@ const FIELD_COLS = 2;
 const FIELD_MAX = 6;
 
 export type LayoutInput = {
-  face: CardFace;
+  face: LayoutFace;
   size: CardSize;
   /** 길 모양(maskRoute 결과). 없으면 트랙 카드 */
   route?: CardRoute | null;
