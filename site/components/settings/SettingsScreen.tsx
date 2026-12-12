@@ -23,6 +23,7 @@ import type { DataNoteGroup } from "@/data/data-notes";
 import { AppQrModal, type QrTarget } from "./AppQrModal";
 import { NicknameChange } from "./NicknameChange";
 import { ConnectList } from "@/components/insights/ConnectList";
+import { useRobomApp } from "@/components/app/HealthButton";
 import { DEFAULT_DISPLAY, DISPLAY_OPTIONS, samePrefs, saveDisplayPrefs, useDisplayPrefs, type DisplayPrefs } from "./display-prefs";
 
 export const SECTIONS = [
@@ -138,7 +139,11 @@ function DisplayPreview({ prefs }: { prefs: DisplayPrefs }) {
 }
 
 export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNoteGroup[] }) {
-  const hash = useSyncExternalStore(subscribeHash, readHash, () => "");
+  // 로봄 앱 웹 화면: 내보내기는 맞는 앱 다리가 없어 목차·칸을 통째로 빼고(#export 로 와도 목차로), 계정 고치기는 /account/(앱이 자기 창을 띄움).
+  const app = useRobomApp();
+  const rawHash = useSyncExternalStore(subscribeHash, readHash, () => "");
+  const hash = app && rawHash === "export" ? "" : rawHash;
+  const sections = app ? SECTIONS.filter((section) => section.key !== "export") : SECTIONS;
   const active = (hash || "notify") as PanelKey;
   const [qr, setQr] = useState<QrTarget>(null);
   const [leaveOpen, setLeaveOpen] = useState(false);
@@ -176,7 +181,7 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
         <nav className="ui-card st-toc" aria-labelledby="st-toc-title">
           <h2 className="sr-only" id="st-toc-title" tabIndex={-1}>설정 목차</h2>
           <ul>
-            {SECTIONS.map((section) => (
+            {sections.map((section) => (
               <li key={section.key} data-tone={section.key === "leave" ? "danger" : undefined}>
                 <a
                   href={`#${section.key}`}
@@ -259,7 +264,9 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
           </Panel>
 
           {/* 3 계정 */}
-          <Panel k="account" active={active} title="계정" head={<button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => openQr("앱에서 프로필 고치기", "내 정보 › 프로필 고치기")}>앱에서 고치기</button>}>
+          <Panel k="account" active={active} title="계정" head={app
+            ? <a className="ui-btn ui-btn--secondary ui-btn--sm" href="/account/">내 계정에서 고치기</a>
+            : <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => openQr("앱에서 프로필 고치기", "내 정보 › 프로필 고치기")}>앱에서 고치기</button>}>
             <Group title="로그인">
               <Row title="로그인 방법" sub={ex ? "2024. 9. 7 가입" : "휴대폰 앱과 같은 계정"}><span className="st-val">{ex ? "카카오" : member ? provider : ""}</span></Row>
               <Row title="회원 번호"><span className="st-val">앱에서 확인</span></Row>
@@ -355,8 +362,8 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
             <p className="st-links"><A className="st-link" href="/refund/">환불 안내<IconChevronRight size={15} /></A></p>
           </Panel>
 
-          {/* 7 데이터 내보내기 */}
-          <Panel k="export" active={active} title="데이터 내보내기" head={<button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => openQr("앱에서 내 기록 내려받기", "설정 › 데이터 내보내기")}>앱에서 내보내기</button>}>
+          {/* 7 데이터 내보내기(앱 안에서는 뺌) */}
+          {!app && <Panel k="export" active={active} title="데이터 내보내기" head={<button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => openQr("앱에서 내 기록 내려받기", "설정 › 데이터 내보내기")}>앱에서 내보내기</button>}>
             <Group title="담을 것">
               <Row title="달리기 기록" sub="달린 길·시간·심박 · GPX 묶음 또는 CSV"><span className="st-val">{ex ? "352개" : "앱에서 확인"}</span></Row>
               <Row title="헬스 기록" sub="CSV"><span className="st-val">{ex ? "119개" : "앱에서 확인"}</span></Row>
@@ -366,7 +373,7 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
               <Row title="메일 링크" sub="링크 7일 유지"><span className="st-val">{ex ? "카카오 계정 메일" : member ? `${provider} 계정 메일` : ""}</span></Row>
             </Group>
             <p className="st-links"><A className="st-link" href="/account/delete/">계정 지우기 안내<IconChevronRight size={15} /></A></p>
-          </Panel>
+          </Panel>}
 
           {/* 8 고객센터·약관 */}
           <Panel k="help" active={active} title="고객센터·약관">
