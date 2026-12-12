@@ -5,8 +5,8 @@ import "./drag.css";
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import {
-  applyMenu, autoScroll, canDrop, CHANGE_SHORT, describeChange, describeRefusal, gestureStep, GESTURE_IDLE, insertItem, itemAt, KEY_IDLE, keyOf, keyStep,
-  LONG_PRESS_MS, menuEntries, moveItem, previewLists, removeItem, sameTarget, targetAt, undoChange, UNDO_MS,
+  applyMenu, autoScroll, canDrop, CHANGE_SHORT, describeChange, describeRefusal, edgeScroll, gestureStep, GESTURE_IDLE, insertItem, itemAt, KEY_IDLE, keyOf, keyStep,
+  LONG_PRESS_MS, menuEntries, moveItem, previewLists, reboxZones, removeItem, sameTarget, targetAt, undoChange, UNDO_MS,
   type Change, type CopyOptions, type DragFrom, type DragItem, type Gesture, type KeyState, type Labels, type ListRule, type Lists, type Measured,
   type MenuAction, type PointerKind, type Pos, type Result, type RuleOf, type Span, type Target,
 } from "@/lib/drag";
@@ -90,6 +90,7 @@ function measureList(reg: ListReg): { box: Measured["box"]; geo: ListGeo } {
   for (const child of Array.from(el.children)) {
     if (!(child instanceof HTMLElement) || !child.hasAttribute("data-drag-row")) continue;
     const r = child.getBoundingClientRect();
+    if (r.width === 0 && r.height === 0) continue; // 접어 둔 줄(display: none, 예: 칸 안 3개 넘는 블록)은 놓일 자리에서 빼요 — 보이는 줄 뒤에만 있어요.
     spans.push(y ? { start: r.top - rect.top, size: r.height } : { start: r.left - rect.left, size: r.width });
   }
   const inset = y ? el.clientTop : el.clientLeft;
@@ -121,7 +122,7 @@ export function DragBoard<T extends DragItem>(props: DragBoardProps<T>) {
   const drag = useRef<{
     g: Gesture; pointerId: number; src: Source; el: HTMLElement; touch: boolean;
     x0: number; y0: number; x: number; y: number; alt: boolean;
-    ghost: HTMLElement | null; zones: Measured[]; timer: number; frame: number; cleanup: () => void;
+    ghost: HTMLElement | null; zones: Measured[]; scrollers: HTMLElement[]; timer: number; frame: number; cleanup: () => void;
   } | null>(null);
 
   useLayoutEffect(() => { propsRef.current = props; });
@@ -278,21 +279,39 @@ export function DragBoard<T extends DragItem>(props: DragBoardProps<T>) {
     setSession(next);
   }, [ruleOf]);
 
-  // 한 프레임: 따라오는 줄 · 놓일 곳, 화면 끝이면 저절로 스크롤하며 다음 프레임.
+  // 안쪽 스크롤 상자가 움직이면 놓는 곳 상자를 다시 재요(#188 남은 것: 가로로 미는 주간 판에서 놓는 자리 어긋남).
+  const rebox = useCallback(() => {
+    const d = drag.current;
+    if (!d) return;
+    d.zones = reboxZones(d.zones, (zone) => {
+      const el = zone.kind === "list" ? listsReg.current.get(zone.id)?.el : zonesReg.current.get(zone.id)?.el;
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return { left: r.left + window.scrollX, top: r.top + window.scrollY, width: r.width, height: r.height };
+    });
+  }, []);
+
+  // 한 프레임: 따라오는 줄 · 놓일 곳, 화면 끝 · 안쪽 상자 끝이면 저절로 스크롤하며 다음 프레임.
   const frame = useCallback(() => {
     const tick = () => {
       const d = drag.current;
       if (!d) return;
       d.frame = 0;
+      let moved = false;
+      for (const box of d.scrollers) {
+        const r = box.getBoundingClientRect();
+        if (d.y < r.top || d.y > r.bottom) continue;
+        const dx = edgeScroll(d.x, r.left, r.width, box.scrollLeft, box.scrollWidth - box.clientWidth);
+        if (dx) { box.scrollLeft += dx; moved = true; }
+      }
+      if (moved) rebox();
       retarget();
       const dy = autoScroll(d.y, window.innerHeight);
-      if (dy) {
-        window.scrollBy(0, dy);
-        d.frame = requestAnimationFrame(tick);
-      }
+      if (dy) window.scrollBy(0, dy);
+      if (dy || moved) d.frame = requestAnimationFrame(tick);
     };
     tick();
-  }, [retarget]);
+  }, [rebox, retarget]);
 
   const begin = useCallback(() => {
     const d = drag.current;
@@ -319,6 +338,10 @@ export function DragBoard<T extends DragItem>(props: DragBoardProps<T>) {
       if (reg.accepts?.(item, fromId) ?? true) ok.add(id);
     }
     d.zones = zones;
+    // 안쪽 가로 스크롤 상자: 목록 조상 가운데 data-drag-scroll 이 붙은 것.
+    const scrollers = new Set<HTMLElement>();
+    for (const reg of listsReg.current.values()) { const box = reg.el.closest<HTMLElement>("[data-drag-scroll]"); if (box) scrollers.add(box); }
+    d.scrollers = [...scrollers];
     const rect = d.el.getBoundingClientRect();
     const ghost = d.el.cloneNode(true) as HTMLElement;
     ghost.querySelectorAll("[id]").forEach((node) => node.removeAttribute("id"));
@@ -394,6 +417,13 @@ export function DragBoard<T extends DragItem>(props: DragBoardProps<T>) {
     // 끄는 동안 · 미는 동안은 손가락 스크롤을 막아요(그 전에는 브라우저에 맡김 — 스크롤과 안 싸움).
     const onTouchMove = (ev: TouchEvent) => { const p = drag.current?.g.phase; if (p === "drag" || p === "swipe") ev.preventDefault(); };
     const onMenu = (ev: Event) => { if (drag.current?.touch) ev.preventDefault(); };
+    // 끄는 동안 안쪽 상자가 스크롤되면(손 · 휠 · 저절로) 다시 재고 놓일 곳을 맞춰요. 창 스크롤은 문서 기준이라 그대로.
+    const onScroll = (ev: Event) => {
+      const d = drag.current;
+      if (!d || d.g.phase !== "drag" || ev.target === document || ev.target === window) return;
+      rebox();
+      if (!d.frame) d.frame = requestAnimationFrame(frame);
+    };
 
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
@@ -402,12 +432,13 @@ export function DragBoard<T extends DragItem>(props: DragBoardProps<T>) {
     window.addEventListener("keyup", onKey);
     window.addEventListener("touchmove", onTouchMove, { passive: false });
     window.addEventListener("contextmenu", onMenu);
+    document.addEventListener("scroll", onScroll, true);
     const timer = touch ? window.setTimeout(() => run({ type: "timer", t: now() + 1 }), LONG_PRESS_MS) : 0;
     el.setAttribute("data-pressing", "");
 
     drag.current = {
       g: step.g, pointerId, src, el, touch, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, alt: e.altKey,
-      ghost: null, zones: [], timer, frame: 0,
+      ghost: null, zones: [], scrollers: [], timer, frame: 0,
       cleanup: () => {
         const d = drag.current;
         window.clearTimeout(timer);
@@ -421,9 +452,10 @@ export function DragBoard<T extends DragItem>(props: DragBoardProps<T>) {
         window.removeEventListener("keyup", onKey);
         window.removeEventListener("touchmove", onTouchMove);
         window.removeEventListener("contextmenu", onMenu);
+        document.removeEventListener("scroll", onScroll, true);
       },
     };
-  }, [begin, commitRemove, finish, frame]);
+  }, [begin, commitRemove, finish, frame, rebox]);
 
   useEffect(() => () => { drag.current?.cleanup(); drag.current = null; }, []);
 
