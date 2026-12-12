@@ -418,3 +418,31 @@ main.sh-page--bleed:has(> .pl) { padding: 0; }
 /* 코스 상세: 휴대폰 첫 화면은 사진 첫 장이 먼저(지도는 그 아래, 보일 때 받음). 넓은 화면은 오른쪽 칸(점수·안내)이 따라 내려온다(12/9 점검 "오른쪽 아래가 빔"). */
 @media (max-width: 767px) { .cx-place-main > .pl-gal { order: -1; } }
 @media (min-width: 1280px) { .cx-place-side { position: sticky; top: calc(var(--top-h) + var(--sp-4)); } }
+
+/* v2 6+7 2차 두 등급: 검수한 코스 · 자료로만 있는 곳(검수 전). 같은 카드 틀, 자료 카드는 사진 · 설명 없이 가볍게. */
+.pl-tiers { display: flex; flex-wrap: wrap; gap: 6px; }
+.pl-tiers .ui-chip { padding: 0 12px; gap: 5px; }
+.pl-tag { display: inline-flex; align-items: center; height: 20px; margin-left: 6px; padding: 0 7px; border-radius: 999px; font-size: var(--fs-tag); font-weight: 800; line-height: 1; vertical-align: 1px; white-space: nowrap; }
+.pl-tag[data-tier="checked"] { color: var(--c-on-accent); background: var(--coral-ink); }
+.pl-tag[data-tier="data"] { color: var(--sub); background: transparent; box-shadow: inset 0 0 0 1.5px var(--line-soft); }
+.pl-tags { display: flex; gap: 6px; margin: -4px 0 0; }
+.pl-tags .pl-tag { margin-left: 0; }
+.pl-item[data-tier="data"] .pl-card-name { color: var(--sub); }
+.pl-item[data-tier="data"] .pl-thumb { opacity: .72; }
+.pl-data-facts { grid-template-columns: 1fr; }
+.pl-data-facts > div:nth-child(2n) { border-left: 0; }
+.pl-data-facts > div + div { border-top: 1px solid var(--line-soft); }
+.pl-others { display: grid; gap: 6px; }
+.pl-others h3 { color: var(--navy); font-size: var(--fs-sub); font-weight: 900; }
+.pl-others h3 .num { color: var(--sub); }
+.pl-others ul { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.pl-others li { display: flex; align-items: center; gap: 8px; min-height: 36px; color: var(--navy); font-size: var(--fs-sub); }
+.pl-others li b { overflow: hidden; font-weight: 800; white-space: nowrap; text-overflow: ellipsis; }
+.pl-others li .num { color: var(--sub); white-space: nowrap; }
+.pl-others li .pl-info-src { margin-left: auto; }
+@media (max-width: 767px) {
+  .pl-tiers { flex-wrap: nowrap; margin: -3px -16px; padding: 3px 16px; overflow-x: auto; scrollbar-width: none; }
+  .pl-tiers::-webkit-scrollbar { display: none; }
+  .pl-tiers > * { flex: none; }
+  .pl-tiers .ui-chip { min-height: 44px; }
+}

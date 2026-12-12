@@ -4,17 +4,20 @@
 //   ② 장소 한눈에 — 종류 · 지역(행정동) · 코스 길이 · 시설(트랙 레인 등)을 정리한 카드
 //   ③ 어디쯤 — 시·도 경계 지도(통계청 SGIS) 위 그 장소 자리
 // 실내 트랙은 코스 선이 없어 ①을 건너뛴다. AI로 만든 사진·지어낸 그림은 넣지 않는다.
+// 이 파일은 자료 파일(사진 출처 · 안내)을 부르지 않는다 — 사진과 행정동은 부르는 쪽이 넘긴다(서버는 원본, 찾기 화면은 시·도 몫, v2 6+7 2차).
 import koreaMap from "./korea-map.json";
-import { placeInfo } from "./place-info";
 import type { Place } from "./places";
-import { placePhotos, type PlacePhoto } from "./place-photos";
+import type { PlacePhoto } from "./place-photo-credit";
 import { courseText, type CourseOrigin } from "./course-credits";
 
 /** 그림에 쓰는 코스 선(서버는 places-courses, 찾기 화면은 받은 시·도 선 — 이 파일은 선 자료 묶음을 부르지 않는다). */
 export type SlideCourse = { path: readonly (readonly [number, number])[]; km: number; loop: boolean; origin: CourseOrigin };
 
+/** 그림 줄에 쓰는 사진 칸(출처 글까지). */
+export type SlidePhoto = Pick<PlacePhoto, "src" | "w" | "h" | "thumb" | "page" | "fit" | "author" | "license" | "source">;
+
 export type PlaceSlide =
-  | { kind: "photo"; photo: PlacePhoto }
+  | { kind: "photo"; photo: SlidePhoto }
   | { kind: "course"; course: SlideCourse }
   | { kind: "info" }
   | { kind: "where" };
@@ -30,8 +33,8 @@ export const SLIDE_LABEL: Record<Exclude<PlaceSlide["kind"], "photo">, string> =
 };
 
 /** 큰 그림 줄: 진짜 사진(최대 4장) → 모자라면 코스 그림 → 장소 한눈에 → 어디쯤, 3장이 될 때까지. */
-export function placeSlides(place: Pick<Place, "id">, course: SlideCourse | null): PlaceSlide[] {
-  const slides: PlaceSlide[] = placePhotos(place.id).slice(0, SLIDES_MAX).map((photo) => ({ kind: "photo", photo }));
+export function placeSlides(photos: readonly SlidePhoto[], course: SlideCourse | null): PlaceSlide[] {
+  const slides: PlaceSlide[] = photos.slice(0, SLIDES_MAX).map((photo) => ({ kind: "photo", photo }));
   if (slides.length >= SLIDES_MIN) return slides;
   if (course) slides.push({ kind: "course", course });
   for (const kind of ["info", "where"] as const) if (slides.length < SLIDES_MIN) slides.push({ kind });
@@ -64,8 +67,7 @@ export function projectCourse(course: Pick<SlideCourse, "path" | "loop">, w: num
 }
 
 /** 장소 한눈에 카드의 줄(짧은 사실만 — 긴 안내는 아래 안내 칸에). */
-export function placeGlance(place: Pick<Place, "id" | "kind" | "sido" | "city" | "course">, course: Pick<SlideCourse, "km" | "loop"> | null) {
-  const area = placeInfo(place.id).area;
+export function placeGlance(place: Pick<Place, "kind" | "sido" | "city" | "course">, course: Pick<SlideCourse, "km" | "loop"> | null, area: string | undefined) {
   const rows: { label: string; value: string }[] = [
     { label: "지역", value: area && area.length <= 16 ? area : `${place.sido} ${place.city}` },
     { label: "코스", value: course ? courseText(course) : "실내 트랙" },
