@@ -2,7 +2,7 @@
 // 장소 추가 요청의 "지도에서 핀 고르기"(보드 PcMeet 4). 가운데 핀은 그대로, 지도를 움직여 맞춘다(끌기 · 화살표 키 · +/−).
 // 빌드에 네이버 지도 열쇠가 있으면 네이버 지도 위에서, 없거나 못 불러오면 그린 지도(내 동네 로봄 장소 점 + 길 격자)에서 고른다.
 // 공공장소만(공원 · 강변 · 트랙 · 역 출구). 집 · 건물 안 · 숙소는 안 됨 — 운영팀이 좌표를 보고 승인·거절한다.
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { PLACES } from "@/data/places";
 import { NAVER_KEY_ID, loadNaver, onNaverRefused, type NaverMaps } from "../WebMap";
 import { IcShield } from "./parts";
@@ -17,10 +17,12 @@ const round = (value: number) => Math.round(value * 10_000) / 10_000;
 export const clampKorea = (point: LatLng): LatLng => ({ lat: round(Math.min(38.9, Math.max(33.1, point.lat))), lng: round(Math.min(131.9, Math.max(124.1, point.lng))) });
 export const naverMapLink = (point: LatLng) => `https://map.naver.com/p/?c=${point.lng.toFixed(5)},${point.lat.toFixed(5)},17,0,0,0,dh`;
 
-type NaverMapLike = { getCenter(): { lat(): number; lng(): number }; setCenter(center: unknown): void; getZoom(): number; setZoom(zoom: number): void; destroy(): void };
+type NaverMapLike = { getCenter(): { lat(): number; lng(): number }; setCenter(center: unknown): void; panTo?(center: unknown): void; getZoom(): number; setZoom(zoom: number): void; destroy(): void };
 type NaverEvents = { addListener(target: unknown, type: string, listener: () => void): unknown; removeListener(listener: unknown): void };
 
-export function PinPicker({ value, onChange, label = "장소 핀 고르기" }: { value: LatLng; onChange: (point: LatLng) => void; label?: string }) {
+/** ⑲ 정모 열기 1단계(62-5 가)에서 더 받는 것: top = 지도 위 찾기 칸 · onLocate = [현재 위치] 단추 · bare = 아래 두 줄(공공장소 · 네이버 지도 링크)과 좌표 글을 빼고 부른 쪽이 칩으로.
+ *  지도를 한 번 누르면 그 점이 가운데로(그린 지도 · 네이버 지도 둘 다). jump = 이 값이 바뀌면 그 점으로 옮김(찾기 칸에서 고른 장소). */
+export function PinPicker({ value, onChange, label = "장소 핀 고르기", top, onLocate, bare = false, jump }: { value: LatLng; onChange: (point: LatLng) => void; label?: string; top?: ReactNode; onLocate?: () => void; bare?: boolean; jump?: LatLng | null }) {
   const [zoom, setZoom] = useState(1);
   const svgRef = useRef<SVGSVGElement>(null);
   const drag = useRef<{ x: number; y: number; start: LatLng } | null>(null);
@@ -33,6 +35,8 @@ export function PinPicker({ value, onChange, label = "장소 핀 고르기" }: {
   const onChangeRef = useRef(onChange);
   useEffect(() => { onChangeRef.current = onChange; });
   const startRef = useRef(value);
+  const clickRef = useRef<unknown>(null);
+  const tapRef = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     const node = rootRef.current;
@@ -56,13 +60,21 @@ export function PinPicker({ value, onChange, label = "장소 핀 고르기" }: {
       const map = new maps.Map(canvas, { center: new maps.LatLng(startRef.current.lat, startRef.current.lng), zoom: 16, minZoom: 8, scaleControl: false, zoomControl: false, mapDataControl: true }) as unknown as NaverMapLike;
       mapRef.current = map;
       idle = events.addListener(map, "idle", () => { const c = map.getCenter(); onChangeRef.current(clampKorea({ lat: c.lat(), lng: c.lng() })); });
+      clickRef.current = events.addListener(map, "click", ((event: { coord?: { lat(): number; lng(): number } }) => { if (event?.coord) map.panTo?.(event.coord); }) as unknown as () => void);
     } catch {
       queueMicrotask(() => setBroken(true));
       return;
     }
-    return () => { if (idle) events.removeListener(idle); mapRef.current?.destroy(); mapRef.current = null; };
+    return () => { if (idle) events.removeListener(idle); if (clickRef.current) events.removeListener(clickRef.current); mapRef.current?.destroy(); mapRef.current = null; };
   }, [maps, broken]);
   const useNaver = Boolean(maps) && !broken;
+  useEffect(() => {
+    if (!jump) return;
+    const next = clampKorea(jump);
+    if (useNaver && mapRef.current && maps) mapRef.current.setCenter(new maps.LatLng(next.lat, next.lng));
+    onChangeRef.current(next);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [jump?.lat, jump?.lng]);
 
   // 그린 지도: 한 칸 = 몇 도
   const lngPerUnit = SPANS[zoom] / W;
@@ -79,6 +91,7 @@ export function PinPicker({ value, onChange, label = "장소 핀 고르기" }: {
   };
   const onDown = (event: PointerEvent<SVGSVGElement>) => {
     drag.current = { x: event.clientX, y: event.clientY, start: value };
+    tapRef.current = { x: event.clientX, y: event.clientY };
     event.currentTarget.setPointerCapture(event.pointerId);
   };
   const onMove = (event: PointerEvent<SVGSVGElement>) => {
@@ -90,7 +103,20 @@ export function PinPicker({ value, onChange, label = "장소 핀 고르기" }: {
     const dy = (event.clientY - d.y) * scale;
     onChange(clampKorea({ lat: d.start.lat + dy * latPerUnit, lng: d.start.lng - dx * lngPerUnit }));
   };
-  const onUp = () => { drag.current = null; };
+  const onUp = (event?: PointerEvent<SVGSVGElement>) => {
+    const tap = tapRef.current;
+    const start = drag.current?.start;
+    drag.current = null;
+    tapRef.current = null;
+    const rect = svgRef.current?.getBoundingClientRect();
+    // 끌지 않고 한 번 누름 → 그 점이 가운데로
+    if (event && tap && start && rect && Math.hypot(event.clientX - tap.x, event.clientY - tap.y) < 6) {
+      const scale = Math.max(W / rect.width, H / rect.height);
+      const dx = (event.clientX - (rect.left + rect.width / 2)) * scale;
+      const dy = (event.clientY - (rect.top + rect.height / 2)) * scale;
+      onChange(clampKorea({ lat: start.lat - dy * latPerUnit, lng: start.lng + dx * lngPerUnit }));
+    }
+  };
   const onKey = (event: KeyboardEvent<HTMLDivElement>) => {
     const step = 24;
     const keys: Record<string, [number, number]> = { ArrowLeft: [step, 0], ArrowRight: [-step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] };
@@ -116,7 +142,7 @@ export function PinPicker({ value, onChange, label = "장소 핀 고르기" }: {
     <div className="pp">
       <div ref={rootRef} className="pp-map" data-engine={useNaver ? "naver" : "drawn"} role="group" aria-label={`${label} · 지도를 끌거나 화살표 키로 옮기기`} tabIndex={0} onKeyDown={onKey}>
         {!useNaver && (
-          <svg ref={svgRef} className="pp-svg" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
+          <svg ref={svgRef} className="pp-svg" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => onUp()}>
             <rect width={W} height={H} fill="#f6efe8" />
             {lines(minor).map((line, index) => <line key={`n${index}`} {...line} stroke="#ece3da" strokeWidth={1.2} />)}
             {lines(major).map((line, index) => <line key={`j${index}`} {...line} stroke="#e3d8cd" strokeWidth={9} />)}
@@ -125,13 +151,15 @@ export function PinPicker({ value, onChange, label = "장소 핀 고르기" }: {
           </svg>
         )}
         {NAVER_KEY_ID && !broken && <div ref={canvasRef} className="pp-canvas" data-fitcheck-skip hidden={!useNaver} />}
-        <span className="pp-hint" aria-hidden="true">지도를 움직여 핀 맞추기</span>
+        {top && <div className="pp-top">{top}</div>}
+        {!bare && <span className="pp-hint" aria-hidden="true">지도를 움직여 핀 맞추기</span>}
         <span className="pp-pin" aria-hidden="true"><i /><svg width="34" height="42" viewBox="0 0 34 42"><path d="M17 40C17 40 3 25 3 16A14 14 0 0 1 31 16C31 25 17 40 17 40Z" fill="#e5482e" stroke="#fff" strokeWidth="2.5" /><circle cx="17" cy="16" r="5" fill="#fff" /></svg></span>
         <span className="pp-zoom"><button type="button" onClick={() => zoomBy(1)} aria-label="지도 크게" disabled={!useNaver && zoom >= SPANS.length - 1}>+</button><button type="button" onClick={() => zoomBy(-1)} aria-label="지도 작게" disabled={!useNaver && zoom <= 0}>−</button></span>
-        <span className="pp-xy num" aria-live="polite">{value.lat.toFixed(4)}, {value.lng.toFixed(4)}</span>
+        {onLocate && <button type="button" className="pp-locate" onClick={onLocate} aria-label="현재 위치"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /><circle cx="12" cy="12" r="8" /></svg></button>}
+        {!bare && <span className="pp-xy num" aria-live="polite">{value.lat.toFixed(4)}, {value.lng.toFixed(4)}</span>}
       </div>
-      <p className="pp-pub"><IcShield size={15} /><span><b>공공장소만</b> · 집·건물 안 안 됨</span></p>
-      <p className="pp-row"><a href={naverMapLink(value)} target="_blank" rel="noopener noreferrer">네이버 지도로 확인</a></p>
+      {!bare && <p className="pp-pub"><IcShield size={15} /><span><b>공공장소만</b> · 집·건물 안 안 됨</span></p>}
+      {!bare && <p className="pp-row"><a href={naverMapLink(value)} target="_blank" rel="noopener noreferrer">네이버 지도로 확인</a></p>}
     </div>
   );
 }

@@ -50,6 +50,11 @@ export const SCRIPT_ROUTES = {
   "e2e-page-tools.mjs": /^\/tools\//,
   "e2e-page-welcome.mjs": /^\/(login|welcome|auth|today)\//,
 };
+// ⑲ 19-F1 동네 고르기 3판(region-pick): 확인 카드 · 근처 칩 · 자동완성 · 처음 온 사람 · 네트워크 좌표 0(대회 · 코스 쪽에서).
+SCRIPT_ROUTES["e2e-page-region.mjs"] = /^\/(races|places)\//;
+// ⑳ 20-M1 정모 지도 2판: 핀 40개(겹침 · 묶음 합 · 시트 · 가운데) · 다시 찾기 · ◎ · 지도 안 0개 · 손님 개수(좌표 0).
+SCRIPT_ROUTES["e2e-page-meet-map.mjs"] = /^\/meet\//;
+SCRIPT_ROUTES["e2e-page-meet-search.mjs"] = /^\/meet\//;
 
 // ── 2. 화면에 닿지 않는 파일(바뀌어도 e2e 를 고르지 않음). 단위 시험·lint·형 검사는 늘 돈다. ──
 const NO_RENDER = [
@@ -255,6 +260,11 @@ const TARGET_SECONDS = 330; // 일 하나가 준비(약 2분) 뒤 5분 남짓에
 SCRIPT_SECONDS["e2e-page-dict.mjs"] = 45;
 // 8(모임) 1차: 3폭 × 손님·회원·스위치 켬.
 SCRIPT_SECONDS["e2e-page-meet-v2.mjs"] = 60;
+// ⑲ 19-F1 동네 고르기 3판(region-pick): 2폭 × 확인 카드 · 자동완성 + 처음 온 사람 2.
+SCRIPT_SECONDS["e2e-page-region.mjs"] = 40;
+// ⑳ 20-M1 정모 지도 2판: 3폭 × 회원 · 2폭 × (다시 찾기 · ◎ · 손님).
+SCRIPT_SECONDS["e2e-page-meet-map.mjs"] = 45;
+SCRIPT_SECONDS["e2e-page-meet-search.mjs"] = 50;
 
 export async function sampleCount() {
   const r = await import("./site-routes.mjs");

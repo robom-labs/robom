@@ -22,6 +22,7 @@ import { useUnits } from "@/lib/prefs/display";
 import { setMyRace, setRaceAlerts, useMyRace, useRaceAlerts, useRacePrefsExample } from "@/lib/race-prefs";
 import { raceCellName, raceCellTiny } from "@/lib/race-short-name";
 import { findMyRegion, useLocation, useRegion } from "@/lib/region-store";
+import { useBasePoint } from "@/lib/here";
 import { PREMIUM_LIMITS, WEB_LOCATE_ENABLED, premiumHas, won } from "@/lib/site";
 import { useToday } from "@/lib/use-today";
 import { RacePanel, RaceSheet } from "./RacePanel";
@@ -131,7 +132,9 @@ export function RacesBrowser({ rows }: { rows: BrowserRow[] }) {
   // "가까운 순"을 눌러 찾은 자리(이 화면 메모리에만, 저장·전송 안 함). 그때 찾은 동네가 지금 동네일 때만 쓴다.
   const [here, setHere] = useState<{ key: string; lat: number; lng: number } | null>(null);
   const [locSay, setLocSay] = useState<string | null>(null);
-  const spot = here && here.key === region.key ? here : region;
+  // 기준점 4단(⑲ 62-A ③ · lib/here useBasePoint): 지금 위치로 보는 중 → 내 동의 가운데 → 시·군·구 가운데.
+  const basePoint = useBasePoint();
+  const spot = here && here.key === region.key ? here : basePoint && basePoint.key === region.key ? basePoint : region;
   const [view, setView] = useState<View>("calendar");
   const [tab, setTab] = useState<Tab>("dated");
   const [query, setQuery] = useState("");

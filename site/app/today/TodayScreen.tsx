@@ -1,14 +1,13 @@
 "use client";
 // 오늘 화면(§57 · Claude Design 시안 "로봄 오늘 화면 새 시안"). 머리줄 추천 한 문장 → 점수 카드(지금 비 mm 먼저) →
 // 옷차림이 주인공(큰 그림 · 비·밤·추위 나눠 보기 · 챙길 것 체크) + 오른쪽 오늘 훈련·이번 주·배지 → 날씨 자세히 보기(전체 폭) → 가까운 코스.
-// 날씨·점수·옷차림은 고른 동네의 진짜 예보(안 골랐으면 기본 동네 서울 마포구 — 위치는 사람이 누를 때만, lib/region-store).
+// 날씨·점수·옷차림은 보이는 동네의 진짜 예보(동네가 없으면 기본 동네 서울 마포구 + 머리 아래 동네 고르기 첫 칸 — lib/region-store · ⑲ 62-1).
 // 내 자료는 useRunner() 하나(대개편 0-B): 손님 = 예시 러너 피리(미리 보기), 회원 = 내 플랜, 확인 중 = 뼈대. 거리·페이스는 useUnits().
 // 대개편 1단계(묶음 1): 밤에는 내일 아침을 권하고, 앱·알림처럼 웹에서 아직 안 되는 버튼(막다른 길)과 저장 안 되는 "몸 상태"는 뺐다.
 import { useState, useSyncExternalStore, type FormEvent } from "react";
 import { IconChevronLeft, IconChevronRight } from "@/components/icons";
 import { UtilIcon } from "@/components/nav-icons";
 import { WebMap } from "@/components/WebMap";
-import { openOverlay } from "@/components/shell/overlay-bus";
 import { bandLabel, ScoreBand, ScoreGauge, SkyScene, rainLevel, rainStep } from "@/components/sky/Sky";
 import { A, Chip, PremiumChip, buttonClass, toast } from "@/components/ui";
 import { Button } from "@/components/ui/ds";
@@ -20,7 +19,8 @@ import { weekday } from "@/lib/dates";
 import { PREVIEW_ANCHOR, dowOf, shortDayLabel } from "@/lib/preview-clock";
 import { PREVIEW_WEEK, previewSeason, previewYear } from "@/lib/preview-story";
 import { usePreviewClock } from "@/lib/use-preview-clock";
-import { useRegion } from "@/lib/region-store";
+import { setHome, useRegion } from "@/lib/region-store";
+import { RegionPicker } from "@/components/region/RegionPicker";
 import { exampleOf, useRunner, type RunnerView } from "@/lib/runner";
 import { useUnits } from "@/lib/prefs/display";
 import type { ScoredHour } from "@/lib/score";
@@ -160,8 +160,9 @@ export function TodayScreen() {
         <div>
           <p className="td-dt">
             <span>{dateText}</span>
-            {!picked && <button type="button" className="td-place" onClick={() => openOverlay("region")}>기본 동네 {region.label} · <u>내 동네로 바꾸기</u></button>}
           </p>
+          {/* 동네가 없으면 그 자리에 동네 고르기 3판 첫 칸([현재 위치로 찾기] + 찾기 칸) — ⑲ 62-1 */}
+          {!picked && <RegionPicker variant="first" className="td-pick" onPick={({ key, dong }) => setHome(key, dong)} />}
           <h1 data-night={(tomorrow && nowHour >= NIGHT_FROM) || undefined}><em>{answer.em}</em>{answer.rest}</h1>
         </div>
         {action && (

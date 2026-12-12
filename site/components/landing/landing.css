@@ -17,9 +17,6 @@
 .ld-sc-in { position: relative; display: flex; flex-direction: column; gap: var(--sp-2); min-height: 330px; box-sizing: border-box; padding: var(--sp-5); color: var(--tx); }
 .ld-sc-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
 .ld-region { display: inline-flex; min-width: 0; max-width: 100%; }
-.ld-region-box { position: relative; display: inline-flex; align-items: center; gap: var(--sp-1); min-height: var(--tap); max-width: 100%; box-sizing: border-box; padding: 0 var(--sp-3); border-radius: var(--rad-pill); background: var(--chip); color: var(--chiptx); box-shadow: inset 0 0 0 1.5px var(--tk); }
-.ld-region-select { appearance: none; min-height: var(--tap); min-width: 0; max-width: 100%; border: 0; background: transparent; color: inherit; font: inherit; font-size: var(--fs-body); font-weight: var(--fw-heavy); text-overflow: ellipsis; cursor: pointer; }
-.ld-region-select:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: var(--rad-sm); }
 .ld-sc-body { display: flex; flex-direction: column; gap: var(--sp-1); }
 .ld-sc-now { margin: 0; font-size: var(--fs-body); font-weight: var(--fw-bold); color: var(--tx2); }
 .ld-sc-score { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--sp-2); margin: 0; }
