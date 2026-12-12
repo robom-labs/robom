@@ -30,7 +30,8 @@ export default function LicensesPage() {
         </section>
         <section>
           <h2>지도·자료</h2>
-          <p>코스 선은 © OpenStreetMap contributors(ODbL), 장소 안내는 한국관광공사 TourAPI(공공누리 제1유형), 지도는 네이버 지도예요. 장소 사진의 지은이와 라이선스는 사진 출처 쪽에 모두 적었어요(가입 목표 칸 사진도 이 장소 사진 중 반포한강·구덕 운동장·서울숲·제황산 365계단·안양 종합운동장이에요). 현재 위치로 시·군·구를 찾는 경계는 통계청 SGIS 행정동 경계(공공누리 제1유형, 가공 vuski/admdongkor · CC BY 4.0)예요.</p>
+          <p>코스 선은 © OpenStreetMap contributors(ODbL), 장소 안내는 한국관광공사 TourAPI(공공누리 제1유형), 지도는 네이버 지도예요. 장소 사진의 지은이와 라이선스는 사진 출처 쪽에 모두 적었어요(가입 목표 칸 사진도 이 장소 사진 중 반포한강·구덕 운동장·서울숲·제황산 365계단·안양 종합운동장이에요).</p>
+          <p data-copy="legal">현재 위치로 시·군·구와 동을 찾는 경계는 통계청 SGIS 행정동 경계(공공누리 제1유형, 가공 vuski/admdongkor · CC BY 4.0)예요.</p>
           <p><A href="/places/photo-credits/">장소 사진 출처 보기</A></p>
         </section>
       </article>

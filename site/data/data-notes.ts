@@ -43,7 +43,7 @@ export const DATA_NOTES: readonly DataNoteGroup[] = [
     title: "지도",
     notes: [
       { what: "모든 지도", source: "네이버 지도" },
-      { what: "그린 지도(네이버 지도를 못 불러올 때만)", source: "행정구역 경계: 통계청 SGIS(vuski/admdongkor, CC BY 4.0)" },
+      { what: "그린 지도(네이버 지도를 못 불러올 때만)", source: "행정구역 경계: 통계청 SGIS(vuski/admdongkor · 로봄이 합치고 단순화함)", link: { href: "https://creativecommons.org/licenses/by/4.0/", label: "CC BY 4.0" } },
     ],
   },
 ];
