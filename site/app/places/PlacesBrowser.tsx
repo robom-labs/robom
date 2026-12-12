@@ -21,6 +21,7 @@ import { WebMap, type MapFrame, type MapLine, type MapPin, type MapViewState } f
 import { boundsOf, inBounds, parseViewQuery, viewQuery, type MapBounds } from "@/components/map/lod";
 import { placeArea, placesOn, type Place } from "@/data/places";
 import { LINE_CREDIT, loadSidoLines, type PlaceLine } from "@/data/place-lines";
+import { loadSidoPanel } from "@/data/place-panel";
 import { distanceKm, REGIONS, SIDO, sidoByName, type SidoName } from "@/data/regions";
 import { useLocation, useRegion } from "@/lib/region-store";
 import { useToday } from "@/lib/use-today";
@@ -183,6 +184,11 @@ export function PlacesBrowser({ cards, lengths, courseCredit }: PlacesBrowserPro
       loadSidoLines(sido).then((lines) => setCourses((prev) => ({ ...prev, ...lines }))).catch(() => { sidoAsked.current.delete(sido); });
     }
   }, []);
+  // 고른 코스 칸의 사진 출처·안내도 고른 곳의 시·도 조각만(data/place-panel.ts). 고르는 순간 칸 코드와 나란히 받기 시작한다(칸 코드를 받은 뒤 또 기다리지 않게 — 여기 실리는 건 시·도 이름표뿐).
+  const needPanel = useCallback((sidos: Iterable<string>) => {
+    void loadPanel().catch(() => {});
+    for (const sido of sidos) loadSidoPanel(sido).catch(() => {});
+  }, []);
   const courseOf = useCallback((id: string): PlaceLine | null => courses[id] ?? null, [courses]);
   const cardOf = useCallback((id: string): PlaceCardData | undefined => cards[id], [cards]);
   // 선이 있는 곳인데 그 시·도 선을 아직 받는 중이면 고른 곳 칸 대신 뼈대(코스 칸·코스 그림이 선 없이 먼저 그려졌다 바뀌지 않게).
@@ -292,14 +298,16 @@ export function PlacesBrowser({ cards, lengths, courseCredit }: PlacesBrowserPro
 
   const selectFromMap = useCallback((id: string) => {
     needLines(sidoOf(id));
+    needPanel(sidoOf(id));
     expectMove.current = true;
     setSelectedId(id);
     if (!window.matchMedia("(min-width: 768px)").matches) { setPeekId(id); return; }
     // 지도에서 고르면 목록의 그 카드가 보이게(목록에 있으면).
     requestAnimationFrame(() => cardRefs.current.get(id)?.scrollIntoView({ block: "nearest" }));
-  }, [needLines, sidoOf]);
+  }, [needLines, needPanel, sidoOf]);
   const selectFromList = (id: string, on: boolean) => {
     needLines(sidoOf(id));
+    if (!on) needPanel(sidoOf(id));
     expectMove.current = true;
     setPeekId(null);
     setSelectedId(on ? null : id);
