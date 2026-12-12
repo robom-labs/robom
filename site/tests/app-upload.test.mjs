@@ -46,7 +46,7 @@ test("손님(로그인 안 함)은 아무것도 올리지 않음", async () => {
   assert.equal(Q.readLog(store)[0].serverId, undefined);
 });
 
-test("타이머 · 워치 기록만 · 이미 올린 것은 빼고 · 요약만(심박 · 길 · 구간 · 느낌 없음)", async () => {
+test("타이머 · 워치 기록만 · 이미 올린 것은 빼고 · 요약만(심박 · 길 · 구간 없음 · 느낌은 눈금으로)", async () => {
   const db = fakeDb();
   const store = seed([
     run({ hrAvg: 150, hrMax: 180, splits: [{ sec: 300, elev: 1 }], line: [[37.5, 127]] }),
@@ -61,8 +61,9 @@ test("타이머 · 워치 기록만 · 이미 올린 것은 빼고 · 요약만(
   assert.deepEqual(db.calls.map((c) => c.args.p.source).sort(), ["APP_TIMER", "HEALTH_CONNECT"]);
   for (const { args } of db.calls) {
     const keys = Object.keys(args.p);
-    for (const banned of ["avg_hr", "max_hr", "splits", "line", "feel", "feeling", "hrAvg"]) assert.equal(keys.includes(banned), false, banned);
+    for (const banned of ["avg_hr", "max_hr", "splits", "line", "feeling", "hrAvg"]) assert.equal(keys.includes(banned), false, banned);
   }
+  assert.deepEqual(db.calls.map((c) => c.args.p.feel), [3, 3], "느낌 right → 3");
   const byId = new Map(Q.readLog(store).map((r) => [r.id, r]));
   assert.match(byId.get("app:t-1").serverId, /^[0-9a-f-]{36}$/);
   assert.match(byId.get("app:w-1").serverId, /^[0-9a-f-]{36}$/);
@@ -110,6 +111,15 @@ test("서버가 받지 않을 모양(시작 시각 없음 등)은 건너뛰고 �
   const result = await fresh().pass({ db, userId: USER, store });
   assert.equal(db.calls.length, 1);
   assert.deepEqual(result, { tried: 1, sent: 1, kept: 1, skipped: null });
+});
+
+test("느낌 눈금 한 곳(FEELING_SCORE): easy 2 · right 3 · hard 4 · 없으면 안 실음", async () => {
+  assert.deepEqual({ ...Q.FEELING_SCORE }, { easy: 2, right: 3, hard: 4 });
+  const db = fakeDb();
+  const store = seed([run({ id: "app:e", feeling: "easy", startAt: T0 - 3e6 }), run({ id: "app:h", feeling: "hard", startAt: T0 - 2e6 }), run({ id: "app:n", feeling: undefined, startAt: T0 - 1e6 })]);
+  await fresh().pass({ db, userId: USER, store });
+  assert.deepEqual(db.calls.map((c) => c.args.p.feel), [2, 4, undefined]);
+  assert.equal("feel" in db.calls[2].args.p, false);
 });
 
 test("한 번에 올리는 수에 한도(오래된 것부터)", async () => {

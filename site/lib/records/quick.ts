@@ -115,6 +115,8 @@ export type DeviceRun = RunLite & {
 
 /** 옛 기록은 from 으로 출처를 정해요. */
 export const originOf = (run: Pick<DeviceRun, "from" | "origin">): RecordOrigin => run.origin ?? (run.from === "quick" ? "manual" : run.from === "timer" ? "timer" : run.from === "watch" ? "watch" : "file");
+/** 느낌(쉬움 · 알맞음 · 힘듦) → 서버 feel 눈금(1~5). 바꾸는 표는 여기 한 곳(총괄 12/12). */
+export const FEELING_SCORE = { easy: 2, right: 3, hard: 4 } as const satisfies Record<NonNullable<DeviceRun["feeling"]>, 1 | 2 | 3 | 4 | 5>;
 export const kindOf = (run: Pick<DeviceRun, "kind">): RecordKind => run.kind ?? "run";
 
 type Store = Pick<Storage, "getItem" | "setItem">;
