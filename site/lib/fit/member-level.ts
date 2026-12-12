@@ -26,21 +26,29 @@ export function memberLevel(signedIn: boolean, settings: unknown): FitLevel {
   return levelFromSettings(settings) ?? GUEST_LEVEL;
 }
 
+/** my_fit_level 이 서버에 없다(PGRST202)는 것을 한 번 알면 기억해 두는 칸. */
+export type LevelReadMemo = { missing: boolean };
+/** 이 페이지(브라우저 탭 · 사이트 안 이동 포함) 메모리에만 — 기기 저장 칸 없음. 새로 고치면 한 번 다시 물어봐요. */
+const pageMemo: LevelReadMemo = { missing: false };
+
 /**
  * 수준을 읽는 서버 함수는 여기 한 곳이에요: 먼저 내 fit_level 만 주는 my_fit_level(인자 없음 · 본인 값 · 없으면 null).
- * 그 함수가 아직 서버에 없으면(PGRST202 · 1차 배포 전) 이미 있는 가져오기(sync_pull)의 settings 로 넘어가요.
+ * 그 함수가 아직 서버에 없으면(PGRST202 · 1차 배포 전) 기억해 두고, 그 뒤로는 바로 가져오기(sync_pull)의 settings 로 가요.
  */
-async function readLevelSettings(db: LiveDb): Promise<{ ok: true; settings: unknown } | { ok: false }> {
-  const small = await db.rpc<unknown>(LIVE_RPC_LATER.myFitLevel);
-  if (!small.error) return { ok: true, settings: { fit_level: small.data } };
-  if (small.error.code !== "PGRST202") return { ok: false };
+async function readLevelSettings(db: LiveDb, memo: LevelReadMemo): Promise<{ ok: true; settings: unknown } | { ok: false }> {
+  if (!memo.missing) {
+    const small = await db.rpc<unknown>(LIVE_RPC_LATER.myFitLevel);
+    if (!small.error) return { ok: true, settings: { fit_level: small.data } };
+    if (small.error.code !== "PGRST202") return { ok: false };
+    memo.missing = true;
+  }
   const result = await pullSync(db);
   return result.ok ? { ok: true, settings: result.data.settings?.settings } : { ok: false };
 }
 
-/** 서버에서 fit_level 만 한 번 읽어요. 실패면 null. 다른 서버 함수는 부르지 않아요. */
-export async function pullFitLevel(db: LiveDb): Promise<{ ok: boolean; level: FitLevel | null }> {
-  const result = await readLevelSettings(db);
+/** 서버에서 fit_level 만 한 번 읽어요. 실패면 null. 읽기만 하고 다른 서버 함수는 부르지 않아요(memo 는 시험용으로 바꿔 끼울 수 있어요). */
+export async function pullFitLevel(db: LiveDb, memo: LevelReadMemo = pageMemo): Promise<{ ok: boolean; level: FitLevel | null }> {
+  const result = await readLevelSettings(db, memo);
   if (!result.ok) return { ok: false, level: null };
   return { ok: true, level: levelFromSettings(result.settings) };
 }

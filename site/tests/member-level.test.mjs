@@ -71,29 +71,29 @@ test("서버 읽기: my_fit_level 하나(인자 없음) · 쓰기 0", async () =
   assert.equal(LIVE_RPC_LATER.myFitLevel, "my_fit_level");
   assert.ok(!Object.values(LIVE_RPC).includes("my_fit_level"), "서버에 들어오기 전에는 LIVE_RPC 에 없음(live-sql 시험)");
   const db = fakeDb(byFn({ my_fit_level: { data: 6, error: null } }));
-  assert.deepEqual(await L.pullFitLevel(db), { ok: true, level: 6 });
+  assert.deepEqual(await L.pullFitLevel(db, { missing: false }), { ok: true, level: 6 });
   assert.deepEqual(db.calls, [{ fn: "my_fit_level", args: {} }]);
   // 없음(null) · 틀린 값 → null(→ 3), sync_pull 로 넘어가지 않음.
   for (const data of [null, 12, "6", 2.5]) {
     const one = fakeDb(byFn({ my_fit_level: { data, error: null } }));
-    assert.deepEqual(await L.pullFitLevel(one), { ok: true, level: null }, JSON.stringify(data));
+    assert.deepEqual(await L.pullFitLevel(one, { missing: false }), { ok: true, level: null }, JSON.stringify(data));
     assert.deepEqual(one.calls.map((call) => call.fn), ["my_fit_level"]);
   }
   // 다른 오류(로그인 끊김 등)는 실패 → 3, sync_pull 로 넘어가지 않음.
   const denied = fakeDb(byFn({ my_fit_level: { data: null, error: { code: "42501", message: "AUTH_REQUIRED" } } }));
-  assert.deepEqual(await L.pullFitLevel(denied), { ok: false, level: null });
+  assert.deepEqual(await L.pullFitLevel(denied, { missing: false }), { ok: false, level: null });
   assert.deepEqual(denied.calls.map((call) => call.fn), ["my_fit_level"]);
 });
 
 test("함수가 아직 없으면(PGRST202) sync_pull 로 넘어감 · 부른 것 = my_fit_level → sync_pull · 쓰기 0", async () => {
   const db = fakeDb(byFn({ my_fit_level: NO_FN, sync_pull: pulled({ fit_level: 6, voice_on: true }) }));
-  assert.deepEqual(await L.pullFitLevel(db), { ok: true, level: 6 });
+  assert.deepEqual(await L.pullFitLevel(db, { missing: false }), { ok: true, level: 6 });
   assert.deepEqual(db.calls, [{ fn: "my_fit_level", args: {} }, { fn: LIVE_RPC.syncPull, args: {} }]);
   assert.equal(LIVE_RPC.syncPull, "sync_pull");
-  assert.deepEqual(await L.pullFitLevel(fakeDb(byFn({ my_fit_level: NO_FN, sync_pull: pulled(undefined) }))), { ok: true, level: null });
-  assert.deepEqual(await L.pullFitLevel(fakeDb(byFn({ my_fit_level: NO_FN, sync_pull: pulled({ fit_level: 12 }) }))), { ok: true, level: null });
+  assert.deepEqual(await L.pullFitLevel(fakeDb(byFn({ my_fit_level: NO_FN, sync_pull: pulled(undefined) })), { missing: false }), { ok: true, level: null });
+  assert.deepEqual(await L.pullFitLevel(fakeDb(byFn({ my_fit_level: NO_FN, sync_pull: pulled({ fit_level: 12 }) })), { missing: false }), { ok: true, level: null });
   const failed = fakeDb(byFn({ my_fit_level: NO_FN, sync_pull: { data: null, error: { code: "42501", message: "AUTH_REQUIRED" } } }));
-  assert.deepEqual(await L.pullFitLevel(failed), { ok: false, level: null });
+  assert.deepEqual(await L.pullFitLevel(failed, { missing: false }), { ok: false, level: null });
   assert.deepEqual(failed.calls.map((call) => call.fn), ["my_fit_level", "sync_pull"]);
   // 새 코드 두 파일: 쓰기 함수 · 기기 저장 칸 0, rpc 는 my_fit_level 읽기 한 줄뿐.
   for (const file of ["../lib/fit/member-level.ts", "../components/kit/member-level.ts"]) {
@@ -104,6 +104,20 @@ test("함수가 아직 없으면(PGRST202) sync_pull 로 넘어감 · 부른 것
   const lib = readFileSync(new URL("../lib/fit/member-level.ts", import.meta.url), "utf8").replace(/^\s*\/\/.*$/gm, "");
   assert.equal(lib.match(/\bpullSync\(/g)?.length, 1);
   assert.equal(lib.match(/LIVE_RPC_LATER\.myFitLevel/g)?.length, 1);
+});
+
+test("PGRST202 를 한 번 받으면 기억: 다음부터는 my_fit_level 없이 바로 sync_pull", async () => {
+  const memo = { missing: false };
+  const db = fakeDb(byFn({ my_fit_level: NO_FN, sync_pull: pulled({ fit_level: 5 }) }));
+  assert.deepEqual(await L.pullFitLevel(db, memo), { ok: true, level: 5 });
+  assert.equal(memo.missing, true);
+  assert.deepEqual(await L.pullFitLevel(db, memo), { ok: true, level: 5 });
+  assert.deepEqual(await L.pullFitLevel(db, memo), { ok: true, level: 5 });
+  assert.deepEqual(db.calls.map((call) => call.fn), ["my_fit_level", "sync_pull", "sync_pull", "sync_pull"], "없는 함수는 한 번만");
+  // 다른 오류는 기억하지 않아요(다음에 다시 my_fit_level).
+  const other = { missing: false };
+  await L.pullFitLevel(fakeDb(byFn({ my_fit_level: { data: null, error: { code: "42501", message: "AUTH_REQUIRED" } } })), other);
+  assert.equal(other.missing, false);
 });
 
 test("수준 차례: 줄에 적힌 수준 → 회원 수준 → 3", () => {
