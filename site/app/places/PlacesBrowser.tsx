@@ -10,6 +10,7 @@
 // 대개편 6+7 1단계(보일 때만 받기): 카드 값(길이·한 줄 설명·작은 사진·편의 점)은 page.tsx 가 서버에서 만들어 넘긴다(card-data.ts).
 //   고른 코스 칸(사진·안내·코스 칸)은 처음 고를 때 늦게 받고(그동안 뼈대), 코스 선은 고른 곳의 시·도 몫만 받는다(v2 6+7 1차:
 //   data/place-lines.ts — 선 600줄을 통째로 싣지 않음). 지도를 14배율 넘게 당기면 화면 안 시·도 몫을 받는다("코스 선" 층).
+//   고른 코스 칸의 사진 · 안내도 고른 곳의 시·도 몫만 받는다(v2 6+7 2차: data/place-panel.ts — 사진 출처 1MB · 안내 337KB 를 통째로 싣지 않음).
 import { useUnits } from "@/lib/prefs/display";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { IconArrowRight, IconClose, IconPin, IconPlaces, IconRoute, IconSearch } from "@/components/icons";
@@ -21,6 +22,7 @@ import { WebMap, type MapFrame, type MapLine, type MapPin, type MapViewState } f
 import { boundsOf, inBounds, parseViewQuery, viewQuery, type MapBounds } from "@/components/map/lod";
 import { placeArea, placesOn, type Place } from "@/data/places";
 import { LINE_CREDIT, loadSidoLines, type PlaceLine } from "@/data/place-lines";
+import { loadSidoPanel, type PanelSido } from "@/data/place-panel";
 import { distanceKm, REGIONS, SIDO, sidoByName, type SidoName } from "@/data/regions";
 import { useLocation, useRegion } from "@/lib/region-store";
 import { useToday } from "@/lib/use-today";
@@ -185,8 +187,18 @@ export function PlacesBrowser({ cards, lengths, courseCredit }: PlacesBrowserPro
   }, []);
   const courseOf = useCallback((id: string): PlaceLine | null => courses[id] ?? null, [courses]);
   const cardOf = useCallback((id: string): PlaceCardData | undefined => cards[id], [cards]);
-  // 선이 있는 곳인데 그 시·도 선을 아직 받는 중이면 고른 곳 칸 대신 뼈대(코스 칸·코스 그림이 선 없이 먼저 그려졌다 바뀌지 않게).
-  const lineWait = (id: string) => Boolean(cards[id]?.line) && !courses[id];
+  // 고른 코스 칸의 사진 · 안내: 고른 곳의 시·도 몫만 받는다(받은 시·도는 모아 둔다).
+  const [panels, setPanels] = useState<Readonly<Record<string, PanelSido>>>({});
+  const panelAsked = useRef(new Set<string>());
+  const needPanel = useCallback((sidos: Iterable<string>) => {
+    for (const sido of sidos) {
+      if (panelAsked.current.has(sido)) continue;
+      panelAsked.current.add(sido);
+      loadSidoPanel(sido).then((panel) => { if (panel) setPanels((prev) => ({ ...prev, [sido]: panel })); }).catch(() => { panelAsked.current.delete(sido); });
+    }
+  }, []);
+  // 선이 있는 곳인데 그 시·도 선을 아직 받는 중이거나, 그 시·도 사진 · 안내를 받는 중이면 고른 곳 칸 대신 뼈대(코스 칸·사진이 늦게 바뀌지 않게).
+  const lineWait = (place: Place) => (Boolean(cards[place.id]?.line) && !courses[place.id]) || !panels[place.sido];
 
   // 지도: 지금 자리(다시 찾기에 씀)와 "움직였나".
   const [mapState, setMapState] = useState<MapViewState | null>(null);
@@ -292,14 +304,16 @@ export function PlacesBrowser({ cards, lengths, courseCredit }: PlacesBrowserPro
 
   const selectFromMap = useCallback((id: string) => {
     needLines(sidoOf(id));
+    needPanel(sidoOf(id));
     expectMove.current = true;
     setSelectedId(id);
     if (!window.matchMedia("(min-width: 768px)").matches) { setPeekId(id); return; }
     // 지도에서 고르면 목록의 그 카드가 보이게(목록에 있으면).
     requestAnimationFrame(() => cardRefs.current.get(id)?.scrollIntoView({ block: "nearest" }));
-  }, [needLines, sidoOf]);
+  }, [needLines, needPanel, sidoOf]);
   const selectFromList = (id: string, on: boolean) => {
     needLines(sidoOf(id));
+    needPanel(sidoOf(id));
     expectMove.current = true;
     setPeekId(null);
     setSelectedId(on ? null : id);
@@ -527,7 +541,7 @@ export function PlacesBrowser({ cards, lengths, courseCredit }: PlacesBrowserPro
                         </span>
                         {showKm && <span className="pl-km"><b className="num">{units.km(km).value}</b>{units.km(km).unit}</span>}
                       </button>
-                      {on && !wide && (lineWait(place.id) ? <DetailSkeleton variant="inline" /> : <Suspense fallback={<DetailSkeleton variant="inline" />}><PlaceDetail place={place} line={courseOf(place.id)} indoor={cardOf(place.id)?.indoor ?? null} km={showKm ? km : null} onClose={() => setSelectedId(null)} variant="inline" /></Suspense>)}
+                      {on && !wide && (lineWait(place) ? <DetailSkeleton variant="inline" /> : <Suspense fallback={<DetailSkeleton variant="inline" />}><PlaceDetail place={place} line={courseOf(place.id)} indoor={cardOf(place.id)?.indoor ?? null} panel={panels[place.sido].places[place.id] ?? null} meta={panels[place.sido].meta} km={showKm ? km : null} onClose={() => setSelectedId(null)} variant="inline" /></Suspense>)}
                     </li>
                   );
                 })}
@@ -572,9 +586,9 @@ export function PlacesBrowser({ cards, lengths, courseCredit }: PlacesBrowserPro
               </div>
             </article>
           )}
-          {selected && wide && (lineWait(selected.place.id) ? <DetailSkeleton variant={desk ? "panel" : "sheet"} /> : (
+          {selected && wide && (lineWait(selected.place) ? <DetailSkeleton variant={desk ? "panel" : "sheet"} /> : (
             <Suspense fallback={<DetailSkeleton variant={desk ? "panel" : "sheet"} />}>
-              <PlaceDetail key={selected.place.id} place={selected.place} line={courseOf(selected.place.id)} indoor={cardOf(selected.place.id)?.indoor ?? null} km={showKm ? selected.km : null} onClose={() => setSelectedId(null)} variant={desk ? "panel" : "sheet"} onFitCourse={() => fitCourse(selected.place.id)} onBig={() => { fitCourse(selected.place.id); setBig(true); }} />
+              <PlaceDetail key={selected.place.id} place={selected.place} line={courseOf(selected.place.id)} indoor={cardOf(selected.place.id)?.indoor ?? null} panel={panels[selected.place.sido].places[selected.place.id] ?? null} meta={panels[selected.place.sido].meta} km={showKm ? selected.km : null} onClose={() => setSelectedId(null)} variant={desk ? "panel" : "sheet"} onFitCourse={() => fitCourse(selected.place.id)} onBig={() => { fitCourse(selected.place.id); setBig(true); }} />
             </Suspense>
           ))}
           {bigCourse && selected && (
