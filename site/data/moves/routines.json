@@ -3557,7 +3557,13 @@
   }
  },
  "aliases": {
-  "cooldown-foam-8": "release-foam-8"
+  "cooldown-foam-8": "release-foam-8",
+  "warmup-5": "warmup-easy-5",
+  "warmup-8": "warmup-dynamic-8",
+  "warmup-12": "warmup-interval-12",
+  "cooldown-5": "cooldown-stretch-5",
+  "cooldown-10": "cooldown-full-10",
+  "strength-10": "strength-beginner-10"
  },
  "names": {
   "밴드 로우": "band-row",
