@@ -90,6 +90,28 @@ test("동 찾기 목록: 묶은 뒤 2,869곳 · 묶음 예 · 원본 행정동 3
   assert.deepEqual(list.d.filter((d) => d[1] === "남산동").map((d) => list.sgg[d[2]][0]).sort(), ["대구 중구", "부산 금정구"]);
 });
 
+test("묶기는 같은 시·군·구 안에서만: 서울 강동구 성내1~3동 · 대구 중구 성내1~3동 · 강원 삼척시 성내동은 서로 다른 줄", () => {
+  // 실제 자료의 행정기관코드(admdongkor ver20261001)
+  const d = (code, name) => ({ code, name, sgg: code.slice(0, 5) });
+  const groups = groupDongs([
+    d("1174064000", "성내1동"), d("1174065000", "성내2동"), d("1174066000", "성내3동"),
+    d("2711056500", "성내1동"), d("2711057500", "성내2동"), d("2711058500", "성내3동"),
+    d("5123057000", "성내동"),
+  ]);
+  assert.equal(groups.length, 3);
+  assert.deepEqual(groups.map((g) => `${g.sgg} ${g.name} ${g.members.length}`).sort(), ["11740 성내동 3", "27110 성내동 3", "51230 성내동 1"]);
+  // 만든 목록에서도 같음
+  const rows = list.d.filter((r) => r[1] === "성내동").map((r) => [list.sgg[r[2]][0], r[0], ...(r[6] ?? [])]);
+  assert.deepEqual(rows.sort(), [
+    ["강원 삼척시", "5123057000"],
+    ["대구 중구", "2711056500", "2711057500", "2711058500"],
+    ["서울 강동구", "1174064000", "1174065000", "1174066000"],
+  ]);
+  // 모든 줄: 묶인 행정동 코드가 전부 그 줄의 시·군·구 코드로 시작
+  const cross = list.d.filter((r) => ![r[0], ...(r[6] ?? [])].every((c) => c.startsWith(list.sgg[r[2]][2]))).map((r) => r[1]);
+  assert.deepEqual(cross, []);
+});
+
 test("묶은 줄의 이름 = 묶인 원래 이름에서 번호만 뺀 것(지어낸 이름 0)", () => {
   const merged = list.d.filter((d) => d[6]);
   assert.ok(merged.length > 300);
