@@ -3,32 +3,31 @@
 // 상태를 따르는 산호색 주 버튼, 끝난 대회 띠, 접수 일정, 알림 미리 보기, 비슷한 대회, 주소 복사.
 // 정적 HTML 은 자료 기준일로 그려지고 브라우저에서 오늘로 바뀐다(useToday).
 import { closeText, raceBadge, regLine, type Badge } from "@/app/races/race-status";
-import { IconBell, IconCalendar, IconCheck, IconExternal, IconPremium } from "@/components/icons";
+import { IconBell, IconCalendar, IconCheck, IconExternal } from "@/components/icons";
 import { A, DistanceChip, toast } from "@/components/ui";
-import { PREMIUM_LIMITS } from "@/lib/site";
 import type { Race, RaceRow } from "@/data/races";
 import { daysUntil, dday, formatDay, formatFullDay, weekday } from "@/lib/dates";
 import { useToday } from "@/lib/use-today";
+import { raceAlertFull, raceAlertLimitText } from "@/lib/race-alert-limit";
 import { setRaceAlerts, useMyRace, useRaceAlerts, useRacePrefsExample } from "@/lib/race-prefs";
 
 /** 브라우저로 보내는 대회 칸(가볍게). */
 export type LiveRace = Pick<Race, "id" | "name" | "date" | "regOpen" | "regClose" | "status" | "officialUrl" | "registrationUrl">;
 
-/** 무료 대회 알림 개수(24판 §0, 대회 목록과 같은 값). */
-const ALERT_LIMIT = 3;
-
-// ── 알림 미리 보기: 웹은 진짜 알림을 보내지 않는다. 대회 목록과 같은 저장(lib/race-prefs, 3개까지)을 쓴다 —
+// ── 알림 미리 보기: 웹은 진짜 알림을 보내지 않는다. 대회 목록과 같은 저장(lib/race-prefs)을 쓴다 —
+//    한도는 화면에 보여 주지 않고, 숨은 천장(lib/race-alert-limit)에 닿았을 때만 한 줄(㉒) —
 //    미리 보기 손님은 피리의 알림 2개(안중근 하프 포함)로 시작한다. ──
 function useAlert(race: Pick<LiveRace, "id" | "name">) {
   const alerts = useRaceAlerts();
   const on = alerts.includes(race.id);
   const toggle = () => {
     if (on) { setRaceAlerts(alerts.filter((id) => id !== race.id)); toast(`${race.name} 알림 끔`); return; }
-    if (alerts.length >= ALERT_LIMIT) { toast(`무료 알림 ${ALERT_LIMIT}개까지 · 프리미엄 무제한(곧 오픈)`); return; }
+    const full = raceAlertFull(alerts.length);
+    if (full !== null) { toast(raceAlertLimitText(full)); return; }
     setRaceAlerts([...alerts, race.id]);
-    toast(`${race.name} 알림 미리 보기 ${alerts.length + 1}/${ALERT_LIMIT} · 실제 알림은 새 로봄 앱`);
+    toast(`${race.name} 알림 미리 보기 켬 · 실제 알림은 새 로봄 앱`);
   };
-  return { on, used: alerts.length, toggle };
+  return { on, toggle };
 }
 
 /** 대회 목록의 상태 묶음(MASTER_PLAN §15-9)과 같은 말·색: 오늘 열림 · 오늘 마감 · 접수 중 · 접수 예정 · 끝남.
@@ -175,7 +174,7 @@ export function RegTimeline({ race }: { race: LiveRace }) {
 /** 이 대회 알림(미리 보기) 상자. 무엇을 알려 줄지는 아직 모르는 칸에 따라 바뀐다. */
 export function AlertBox({ race, hasCourse }: { race: LiveRace; hasCourse: boolean }) {
   const today = useToday();
-  const { on, used, toggle } = useAlert(race);
+  const { on, toggle } = useAlert(race);
   const mine = useMyRace() === race.id;
   // 손님에게 보이는 내 대회가 예시 러너 값이면 "예시"(대개편 5 1단계 · 목록과 같은 말).
   const example = useRacePrefsExample();
@@ -209,8 +208,7 @@ export function AlertBox({ race, hasCourse }: { race: LiveRace; hasCourse: boole
         {what.slice(0, 4).map((item) => <li key={`${item.when ?? ""}${item.text}`}>{item.when && <b>{item.when}</b>}{item.text}</li>)}
       </ul>
       <p className="rd-alert-foot">
-        <span aria-label={`무료 알림 ${used}/${ALERT_LIMIT} · 미리 보기`}>무료 알림 <b className="num">{used}</b>/{ALERT_LIMIT}<i aria-hidden="true">{Array.from({ length: ALERT_LIMIT }, (_, index) => <em key={index} data-on={index < used || undefined} />)}</i><small>미리 보기</small></span>
-        <A className="rd-alert-pm" href="/premium/"><IconPremium size={14} />프리미엄 {PREMIUM_LIMITS.raceAlerts}개</A>
+        <span>실제 알림은 새 로봄 앱<small>미리 보기</small></span>
       </p>
     </div>
   );

@@ -2,8 +2,8 @@
   "note": "check-tokens 기준선(파일마다 상한). 줄어든 뒤에만 --update 로 다시 쓴다. 새 파일은 목록에 넣지 않는다(0 강제).",
   "totals": {
     "files": 48,
-    "pxFont": 1968,
-    "rawColor": 1957,
+    "pxFont": 1965,
+    "rawColor": 1956,
     "smallTap": 129,
     "breakpoint": 161
   },
@@ -74,8 +74,8 @@
       "smallTap": 1
     },
     "app/races/[slug]/race-detail.css": {
-      "pxFont": 97,
-      "rawColor": 99,
+      "pxFont": 94,
+      "rawColor": 98,
       "smallTap": 2
     },
     "app/races/races.css": {

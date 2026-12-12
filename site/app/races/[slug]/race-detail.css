@@ -201,12 +201,7 @@
 .rd-alert-list b { color: var(--navy); font-weight: 900; }
 .rd-alert-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(29, 48, 71, .08); color: var(--sub); font-size: 13px; font-weight: 700; }
 .rd-alert-foot > span { display: inline-flex; align-items: center; gap: 4px; }
-.rd-alert-foot .num { color: var(--navy); font-size: 16px; }
-.rd-alert-foot i { display: inline-flex; gap: 3px; margin-left: 4px; }
-.rd-alert-foot em { width: 7px; height: 7px; border-radius: 50%; background: #d7dde5; }
-.rd-alert-foot em[data-on] { background: var(--coral); }
 .rd-alert-foot small { margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: #fff; font-size: 12px; font-weight: 800; }
-.rd-alert-pm { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; color: var(--coral-ink); font-weight: 900; }
 .rd-join-link { display: flex; align-items: center; gap: 10px; min-height: 52px; margin-top: 12px; padding: 0 14px; border-radius: 14px; box-shadow: inset 0 0 0 1.5px var(--line-2); font-size: 14px; }
 .rd-join-link b { font-weight: 900; word-break: keep-all; white-space: nowrap; }
 /* 주소는 사람이 읽는 이름(한글 도메인은 한글로, 12/9 "xn--…" 그대로 보이던 것). 긴 주소는 자르지 않고 칸 안에서 줄을 바꾼다(PR #125 CI: 한 줄 줄임은 글자 잘림). */
