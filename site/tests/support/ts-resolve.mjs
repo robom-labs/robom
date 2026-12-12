@@ -20,5 +20,11 @@ export async function resolve(specifier, context, next) {
     const found = withTs(new URL(specifier, context.parentURL));
     if (found) return { url: found, shortCircuit: true };
   }
+  // .ts 가 JSON 을 그냥 불러도(빌드와 같은 꼴) 시험에서 읽히게: JSON 꼬리표를 붙여 넘겨요.
+  if (specifier.endsWith(".json") && context.parentURL?.endsWith(".ts")) {
+    const importAttributes = { ...context.importAttributes, type: "json" };
+    const found = await next(specifier, { ...context, importAttributes });
+    return { ...found, importAttributes };
+  }
   return next(specifier, context);
 }

@@ -1,7 +1,7 @@
 // 루틴 틀 판 2(data/moves/routines.json, ㉑ 21-D2 · REVISION §64-2 · 64-3 다):
 // 준비 7 · 마무리 6 · 드릴 4 · 근력 12(옛 8 + §64-3 나 표의 온몸 15 · 30 · 다리 10 · 상체 10) · 풀어 주기 3 + 옛 프로그램 6 · 칸(부위 · 꼴) + 먼저 쓸 동작 · 옛 루틴 id 24 · 프로그램 id 6 이 풀림 ·
 // 이 자료가 lib/kit 의 하나뿐인 틀 원본(12/12 탑 결정 · 부위 · 초점 = 사전 이름 · 제자리 only · 칸 세트 · 쉬기 · 고르는 규칙까지 자료에 ·
-// tests/support/routines-kit.mjs 는 꼴만 바꾸고 메우는 값 없음) ·
+// lib/kit kitRoutinesFrom 은 꼴만 바꾸고 메우는 값 없음 · 고르는 규칙도 lib/kit 이 pick 을 그대로 읽음) ·
 // 준비 · 마무리 후보는 서서 · 맨몸 · 꼭 필요한 것 없음(5분 이상 틀 칸마다 4개 · 3분 틀 3개) ·
 // lib/kit 으로 14날 이어 뽑기(준비 · 마무리 다른 목록 10 · 3분 틀 7 · 연달아 같은 목록 0 / 근력은 연달아 같은 목록 0만) ·
 // 잰 분 = 목표 분 ±20% · 3분 이상(수준 9 × 조합 4 · 못 닿는 곳은 tests/support/kit-time.mjs 의 정확한 목록) · 5분 틀 부위 4 · 10분 틀 5.
@@ -19,12 +19,12 @@ const K = await import("../lib/kit/index.ts");
 const { toKitMoves, KIT_PART } = await import("../data/moves/kit.ts");
 const { MOVES: GYM_MOVES, PROGRAMS: GYM_PROGRAMS } = await import("../data/train-gym.ts");
 const { GYM_ROUTINES } = await import("../data/train-v2/gym-routines.ts");
-const { kitRoutines, programFocus, programTemplate } = await import("./support/routines-kit.mjs");
+const { kitRoutinesFrom, programFocus, programTemplate } = K;
 const { timeMisses, TIME_SHORT } = await import("./support/kit-time.mjs");
 
 const byId = new Map(moves.map((move) => [move.id, move]));
-// lib/kit 이 받는 틀 묶음(프로그램 포함). 부위 이름은 사전 이름(hip · foot)으로 — 자료의 glute · calf 는 어댑터가 바꿔요(자료 방이 고칠 것).
-const R = kitRoutines(doc);
+// lib/kit 이 받는 틀 묶음(프로그램 포함 · 사이트 · 앱 같은 함수 kitRoutinesFrom).
+const R = kitRoutinesFrom(doc);
 /** 사전 부위 이름(hip · foot …) — 자료의 부위 · 초점은 전부 이 이름. */
 const DICT_PARTS = new Set(Object.keys(KIT_PART));
 // §64-2 나 · 다 표(첫 판 lib/kit a0c01344)의 칸마다 후보 수 — 이 뒤에 더한 후보는 칸 부위와 같은 동작이어야 해요.
@@ -156,17 +156,21 @@ test("하나뿐인 원본: 준비 · 마무리 틀이 lib/kit 에 그대로 넘�
   assert.equal(K.cooldownTemplateFor({ routines: R, minutes: 9, next: "run", run: "long" }).id, "cooldown-long-15");
 });
 
-// 고르는 규칙(pick): 지금은 lib/kit templates.ts 상수와 같아야 해요(lib/kit 이 pick 을 읽게 바뀌면 상수 대신 이 값).
-test("고르는 규칙(pick) = lib/kit 상수 그대로 · 가리키는 틀이 있고 종류가 맞음", () => {
+// 고르는 규칙(pick): lib/kit 은 상수 없이 이 값을 그대로 읽어요(틀 묶음 pick = 자료 pick · 고르는 함수가 이 값대로 고름).
+test("고르는 규칙(pick) = lib/kit 이 읽는 값 그대로 · 가리키는 틀이 있고 종류가 맞음", () => {
   const { warmup, cooldown, strength } = doc.pick;
-  assert.deepEqual(warmup.ladder, [...K.WARMUP_LADDER]);
-  assert.deepEqual(warmup.walk, [...K.WALK_LADDER]);
-  assert.equal(warmup.strength, K.SPOT_WARMUP);
-  assert.equal(warmup.race, K.RACE_WARMUP);
-  assert.equal(warmup.cold, K.COLD_WARMUP);
-  assert.equal(warmup.coldBelowC, K.COLD_BELOW_C);
-  assert.deepEqual(cooldown.ladder, [...K.COOLDOWN_LADDER]);
-  assert.equal(cooldown.long, K.LONG_COOLDOWN);
+  assert.deepEqual(R.pick, doc.pick);
+  const top = (ladder) => ladder[ladder.length - 1];
+  assert.equal(K.warmupTemplateFor({ routines: R, minutes: 30, next: "run" }).id, top(warmup.ladder));
+  assert.equal(K.warmupTemplateFor({ routines: R, minutes: 30, next: "walk" }).id, top(warmup.walk));
+  assert.equal(K.warmupTemplateFor({ routines: R, minutes: 30, next: "strength" }).id, warmup.strength);
+  assert.equal(K.warmupTemplateFor({ routines: R, minutes: 8, next: "run", run: "race" }).id, warmup.race);
+  assert.equal(K.cooldownTemplateFor({ routines: R, minutes: 30, next: "run" }).id, top(cooldown.ladder));
+  assert.equal(K.cooldownTemplateFor({ routines: R, minutes: 5, next: "run", run: "long" }).id, cooldown.long);
+  const warm = (tempC) => K.buildWarmup({ moves: kitMoves, routines: R, date: "2026-12-12", minutes: 5, level: 3, next: "run", tempC });
+  assert.equal(warm(warmup.coldBelowC - 1).suggest, warmup.cold);
+  assert.equal(warm(warmup.coldBelowC).suggest, null);
+  assert.equal(K.strengthTableFor(R, "no-such-focus", 30, { floor: true, band: true }).focus, strength.fallback);
   for (const id of [...warmup.ladder, ...warmup.walk, warmup.strength, warmup.race, warmup.cold]) assert.equal(routineOf(id)?.kind, "warmup", id);
   for (const id of [...cooldown.ladder, cooldown.long]) assert.equal(routineOf(id)?.kind, "cooldown", id);
   for (const ladder of [warmup.ladder, warmup.walk, cooldown.ladder]) assert.deepEqual(ladder.map((id) => routineOf(id).minutes), ladder.map((id) => routineOf(id).minutes).sort((a, b) => a - b), "사다리 = 분 순서");

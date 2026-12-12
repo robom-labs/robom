@@ -1,7 +1,8 @@
 // lib/kit 시험 · 시험 값 만들기에 쓰는 자료 = 진짜 사전 data/moves/moves.json 판 2(21-D1) + 루틴 틀 routines.json 판 2(21-D2).
-// lib/kit 은 data/ 를 직접 안 읽어요 — 동작은 꼬리표 이름 · 값이 KitMove 와 같아 그대로, 틀은 routines-kit.mjs 어댑터로 넘겨요.
+// lib/kit 은 data/ 를 직접 안 읽어요 — 동작은 꼬리표 이름 · 값이 KitMove 와 같아 그대로, 틀은 lib/kit kitRoutinesFrom(사이트 · 앱 같은 함수)으로 바꿔 넘겨요.
+// (이 파일은 ts-resolve 를 등록한 뒤에 불러요.)
 import { readFileSync } from "node:fs";
-import { kitRoutines } from "./routines-kit.mjs";
+import { kitRoutinesFrom } from "../../lib/kit/templates.ts";
 
 const read = (name) => JSON.parse(readFileSync(new URL(`../../data/moves/${name}`, import.meta.url), "utf8"));
 const moves = read("moves.json");
@@ -10,7 +11,7 @@ if (moves.version !== 2) throw new Error(`moves.json 판 ${moves.version} — li
 export const KIT_MOVES = moves.moves;
 export const ROUTINES_DOC = read("routines.json");
 /** 원본 틀 묶음: 옛 루틴 · 제자리 틀만(프로그램은 KIT_ROUTINES_ALL). */
-export const KIT_ROUTINES_ALL = kitRoutines(ROUTINES_DOC);
+export const KIT_ROUTINES_ALL = kitRoutinesFrom(ROUTINES_DOC);
 export const KIT_ROUTINES = {
   ...KIT_ROUTINES_ALL,
   easy: KIT_ROUTINES_ALL.easy.filter((item) => !item.id.startsWith("program-")),
