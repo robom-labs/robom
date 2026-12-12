@@ -1,6 +1,6 @@
 // 근력 · 준비 · 마무리 계산 한 벌(REVISION §64 · 21-P1)의 자료형. 사이트와 앱이 같은 파일을 써요.
-// 꼬리표 이름은 §64-A 그대로(stance · gear · need · aid · space · jump · part · pattern) + ★ 은 stars(옛 train-gym 과 같은 이름).
-// 자료 방의 moves.json 판 2(21-D1)가 나오면 이 꼴과 맞춰요 — 이 폴더는 다른 사이트 파일을 불러오지 않아요(앱이 그대로 복사).
+// 꼬리표 이름 · 값은 자료 방 moves.json 판 2(21-D1 · data/moves/index.ts 의 MoveEntry)와 같아요: stance · gear · need · aid · space · jump · part · pattern · stars.
+// 이 폴더는 data/ 를 불러오지 않아요 — 동작 목록은 부르는 쪽이 넘겨요(앱이 이 폴더를 그대로 복사).
 
 /** 자리: 서서(발만 땅에 닿음) · 바닥(손 · 무릎 · 엉덩이 · 등이 닿음). */
 export type KitStance = "stand" | "floor";
@@ -10,15 +10,16 @@ export type KitGear = "none" | "band" | "dumbbell" | "foam";
 export type KitNeed = "step" | "chair" | "frame" | "anchor";
 /** 곳: 제자리 · 길(20m~) · 둘 다. */
 export type KitSpace = "spot" | "lane" | "both";
-/** 부위 5곳. 준비 · 마무리의 걷기 · 조깅 · 숨 고르기는 온몸(whole). */
-export type KitPart = "leg" | "glute" | "core" | "upper" | "calf";
-export const KIT_PARTS: readonly KitPart[] = ["leg", "glute", "core", "upper", "calf"];
-/** 움직임 꼴(돌려 뽑기에 씀, §64-A 의 15가지). */
+/** 부위 5곳(moves.json 판 2 값): 다리 · 엉덩이(hip) · 코어 · 상체 · 종아리 · 발(foot). 준비 · 마무리의 걷기 · 조깅 · 숨 고르기는 온몸(whole). */
+export type KitPart = "leg" | "hip" | "core" | "upper" | "foot";
+export const KIT_PARTS: readonly KitPart[] = ["leg", "hip", "core", "upper", "foot"];
+/** 움직임 꼴(돌려 뽑기에 씀): §64-A 의 15가지 + 모으기(adduct · 12/12 탑 결정 — 누워 안쪽 다리 들기처럼 안쪽으로 모으는 다리 동작). */
 export type KitPattern =
   | "squat" // 앉기
   | "hinge" // 접기
   | "lunge" // 런지
   | "abduct" // 옆 벌리기
+  | "adduct" // 모으기(안쪽으로)
   | "extend" // 뒤로 밀기
   | "knee-drive" // 무릎 올리기
   | "front-hold" // 앞 버티기
@@ -48,13 +49,13 @@ export type KitMove = {
   group: KitGroup;
   stance: KitStance;
   gear: KitGear;
-  need?: KitNeed | null;
+  need: KitNeed | null;
   /** 짚어도 됨(벽 · 나무 · 난간) — 화면에는 손 아이콘 하나. */
   aid: boolean;
   space: KitSpace;
   jump: boolean;
   part: KitPart | "whole";
-  pattern?: KitPattern | null;
+  pattern: KitPattern | null;
   stars: KitStars;
   dose: KitDose;
   easier?: KitAlt | null;
@@ -65,7 +66,7 @@ export type KitSetup = { floor: boolean; band: boolean };
 
 /** 루틴 한 줄(data/moves/routines.ts 의 RoutineItem 꼴 + 칸 이름). */
 export type KitItem = {
-  /** 칸 이름(준비 P · A · H … / 근력 leg · glute-side …). 돌려 뽑기 기록에 써요. */
+  /** 칸 이름(준비 P · A · H … / 근력 leg · hip-side …). 돌려 뽑기 기록에 써요. */
   slot: string;
   move: string;
   reps?: number;

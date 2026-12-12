@@ -1,73 +1,41 @@
-// 준비 · 마무리 틀(§64-2 나 · 다): 칸(부위) 순서 + 칸마다 후보. 루틴 id 는 옛 id 그대로(저장해 둔 블록이 안 깨짐).
-// 자료 방의 routines.json 판 2(21-D2)가 나오면 이 표를 그 자료에서 읽게 바꿔요 — id · 칸 · 후보는 같게.
-import type { KitLevel } from "./types";
+// 틀(§64-2 나 · 다 · 64-3 나): 칸 순서 + 칸마다 후보. 표 값은 lib/kit 에 없어요 — 자료 방 routines.json 판 2(21-D2)가 하나뿐인 원본이고,
+// 부르는 쪽이 동작 목록처럼 틀 묶음(KitRoutines)을 넘겨요(이 폴더는 data/ 를 불러오지 않음 · 앱이 그대로 복사).
+// 여기에는 틀의 꼴(자료형)과 틀을 읽는 계산만 있어요.
+import type { KitLevel, KitPart, KitPattern } from "./types";
 
 /** 후보 한 개: id, 또는 [id, 이 수준부터]. */
-export type SlotCandidate = string | readonly [string, KitLevel];
+export type SlotCandidate = string | readonly [string, number];
 
-/** 준비 칸 8개 · 후보 31동작. */
-export const WARMUP_SLOTS: Readonly<Record<string, readonly SlotCandidate[]>> = {
-  // P 몸 데우기(온몸): 잔발 · 하이 니는 중급부터(§64-2 라).
-  P: ["brisk-walk", "easy-jog", "step-jack", ["high-knees", 5], ["fast-feet", 5]],
-  // A 발목 · 종아리
-  A: ["ankle-circle", "calf-pump", "heel-toe-walk", "calf-raise"],
-  // H 고관절 · 엉덩이
-  H: ["hip-circle", "leg-swing-side", "knee-hug", "leg-cradle", "side-shuffle", "lunge-reach", "carioca"],
-  // B 다리 뒤
-  B: ["leg-swing-front", "toy-soldier", "good-morning", "butt-kicks"],
-  // F 다리 앞
-  F: ["walking-lunge", "quad-pull", "squat", "reverse-lunge", "side-lunge"],
-  // T 몸통 · 팔
-  T: ["torso-twist", "lunge-twist", "arm-circle"],
-  // D 드릴: 첫걸음 ~ 입문은 A 마치만 · 스킵 등은 초급부터 · 잔발은 중급부터.
-  D: ["a-march", ["a-skip", 4], ["high-knees", 4], ["butt-kicks", 4], ["carioca", 4], ["fast-feet", 5]],
-  // S 가속: 초급부터.
-  S: [["strides", 4]],
-};
+/** 준비 · 마무리 칸 한 개: 맡는 부위(온몸 = whole · 드릴 · 가속은 없음) · 후보(앞이 먼저). */
+export type KitSlotSpec = { parts: readonly (KitPart | "whole")[]; moves: readonly SlotCandidate[] };
 
-/** 마무리 칸 8개 · 후보 20동작. */
-export const COOLDOWN_SLOTS: Readonly<Record<string, readonly SlotCandidate[]>> = {
-  W: ["slow-walk", "deep-breath"],
-  C: ["calf-stretch", "soleus-stretch"],
-  K: ["standing-shin-stretch", "standing-toe-stretch", "ankle-circle"],
-  Q: ["quad-stretch", "standing-hip-flexor-stretch"],
-  M: ["standing-hamstring-stretch", "forward-fold"],
-  N: ["adductor-stretch", "wide-fold"],
-  G: ["standing-figure-four", "it-band-stretch"],
-  U: ["side-bend-stretch", "standing-twist", "standing-cat-cow", "chest-opener", "cross-arm-stretch"],
-};
-
-/** 틀의 칸 하나: fill = 걷기 · 조깅으로 채울 분 · fixed = 이 동작으로 · sets = 가속 횟수 [초급, 중급부터]. */
-export type EasySlot = { slot: string; fill?: number; fixed?: string; sets?: readonly [number, number] };
+/**
+ * 준비 · 마무리 틀의 칸: fill = 걷기 · 조깅으로 채울 분 · fixed = 이 동작으로 · only = 이 틀에서는 이 후보만 ·
+ * sets = 세트 [초급까지, 중급부터] · restSec = 쉬기(초). sets · restSec 이 없으면 동작 기준 값.
+ */
+export type EasySlot = { slot: string; fill?: number; fixed?: string; only?: readonly string[]; sets?: readonly [number, number]; restSec?: number };
 export type EasyTemplate = { id: string; kind: "warmup" | "cooldown"; name: string; minutes: number; slots: readonly EasySlot[]; spot?: true };
 
-const s = (slot: string, extra: Omit<EasySlot, "slot"> = {}): EasySlot => ({ slot, ...extra });
-const list = (text: string) => text.split(" ").map((slot) => s(slot));
+/**
+ * 근력 칸: 부위 · (있으면) 정한 꼴 · alt = 꼴 무리 돌려 쓰기(flip 이면 다음 무리부터) ·
+ * sets · restSec = 이 칸의 세트 · 쉬기(없으면 수준 규칙 · 동작 기준).
+ */
+export type StrengthSlot = { slot: string; part: KitPart; patterns?: readonly KitPattern[]; alt?: boolean; flip?: boolean; sets?: number; restSec?: number };
+/** 근력 틀: 초점(full · core …) · 분 · 칸 · band = 밴드일 때만(칸 전부 밴드 먼저). */
+export type StrengthTemplate = { id: string; name?: string; focus: string; minutes: number; slots: readonly StrengthSlot[]; band?: true };
 
-export const WARMUP_TEMPLATES: readonly EasyTemplate[] = [
-  { id: "warmup-walk-3", kind: "warmup", name: "걷기 전", minutes: 3, slots: list("A H B") },
-  { id: "warmup-easy-5", kind: "warmup", name: "가볍게", minutes: 5, slots: [s("P", { fill: 1 }), ...list("A H B F")] },
-  { id: "warmup-dynamic-8", kind: "warmup", name: "동적", minutes: 8, slots: [s("P", { fill: 2 }), ...list("A H H B F T")] },
-  { id: "warmup-cold-10", kind: "warmup", name: "추운 날", minutes: 10, slots: [s("P", { fill: 3 }), ...list("A H H B F T"), s("P", { fill: 1 })] },
-  { id: "warmup-interval-12", kind: "warmup", name: "인터벌 전", minutes: 12, slots: [s("P", { fill: 4, fixed: "easy-jog" }), ...list("A H B F T D D"), s("S", { sets: [2, 3] })] },
-  { id: "warmup-race-15", kind: "warmup", name: "대회 날", minutes: 15, slots: [s("P", { fill: 6, fixed: "easy-jog" }), ...list("A H H B F T D D"), s("S", { sets: [4, 4] })] },
-  // 근력만 하는 날(새 틀): 제자리 동작만 — P 는 팔 벌려 딛기 · 제자리 걷기.
-  { id: "warmup-spot-5", kind: "warmup", name: "근력 전", minutes: 5, slots: [s("P", { fill: 1 }), ...list("A H B F T")], spot: true },
-];
+/** 틀 묶음 — 부르는 쪽이 routines.json 에서 만들어 넘겨요. */
+export type KitRoutines = {
+  slots: { warmup: Readonly<Record<string, KitSlotSpec>>; cooldown: Readonly<Record<string, KitSlotSpec>> };
+  easy: readonly EasyTemplate[];
+  strength: readonly StrengthTemplate[];
+};
 
-export const COOLDOWN_TEMPLATES: readonly EasyTemplate[] = [
-  { id: "cooldown-walk-3", kind: "cooldown", name: "걷기 뒤", minutes: 3, slots: [s("W", { fill: 1, fixed: "slow-walk" }), ...list("C Q")] },
-  { id: "cooldown-stretch-5", kind: "cooldown", name: "스트레칭", minutes: 5, slots: [s("W", { fill: 1, fixed: "slow-walk" }), ...list("C Q M G")] },
-  { id: "cooldown-calf-foot-6", kind: "cooldown", name: "종아리 · 발", minutes: 6, slots: list("W C C K K") },
-  { id: "cooldown-hip-8", kind: "cooldown", name: "고관절", minutes: 8, slots: list("W Q Q G G N U") },
-  { id: "cooldown-full-10", kind: "cooldown", name: "온몸", minutes: 10, slots: [s("W", { fill: 2, fixed: "slow-walk" }), ...list("C C K Q M N G U")] },
-  // 장거리 뒤: 걷기 3분 · 모든 칸 한 번 + Q · M · G 둘째 동작 · U 둘 · 숨 고르기.
-  { id: "cooldown-long-15", kind: "cooldown", name: "장거리 뒤", minutes: 15, slots: [s("W", { fill: 3, fixed: "slow-walk" }), ...list("C K Q M N G U Q M G U"), s("W", { fixed: "deep-breath" })] },
-];
-
-/** 근력만 하는 날 준비 틀 · 추운 날 틀(5℃ 아래 흐린 제안). */
+/** 근력만 하는 날 준비 틀 · 추운 날 틀(5℃ 아래 흐린 제안) · 대회 날 · 장거리 뒤 틀 id(§64-2 나 · 다 고르는 규칙). */
 export const SPOT_WARMUP = "warmup-spot-5";
 export const COLD_WARMUP = "warmup-cold-10";
+export const RACE_WARMUP = "warmup-race-15";
+export const LONG_COOLDOWN = "cooldown-long-15";
 export const COLD_BELOW_C = 5;
 /** 분으로 고르는 사다리(그 분 이하에서 가장 긴 틀). 대회 날 틀은 대회 날에만, 종아리 · 고관절 · 추운 날은 id 로만. */
 export const WARMUP_LADDER = ["warmup-walk-3", "warmup-easy-5", "warmup-dynamic-8", "warmup-interval-12"] as const;
@@ -75,23 +43,20 @@ export const WARMUP_LADDER = ["warmup-walk-3", "warmup-easy-5", "warmup-dynamic-
 export const WALK_LADDER = ["warmup-walk-3", "warmup-easy-5", "warmup-dynamic-8"] as const;
 export const COOLDOWN_LADDER = ["cooldown-walk-3", "cooldown-stretch-5", "cooldown-full-10", "cooldown-long-15"] as const;
 
-/** 칸이 맡는 부위(§64-2 나 · 다 표의 "부위" 칸). 드릴 · 가속은 자세 · 속도라 부위 없음. */
-export const SLOT_PARTS: Readonly<Record<string, readonly string[]>> = {
-  P: ["whole"], A: ["calf"], H: ["glute"], B: ["leg"], F: ["leg"], T: ["core", "upper"], D: [], S: [],
-  W: ["whole"], C: ["calf"], K: ["calf"], Q: ["leg", "glute"], M: ["leg"], N: ["leg"], G: ["glute"], U: ["core", "upper"],
-};
+export const easyTemplateById = (routines: KitRoutines, id: string) => routines.easy.find((item) => item.id === id);
+export const strengthTemplateById = (routines: KitRoutines, id: string) => routines.strength.find((item) => item.id === id);
 
-export const EASY_TEMPLATES: readonly EasyTemplate[] = [...WARMUP_TEMPLATES, ...COOLDOWN_TEMPLATES];
-export const easyTemplateById = (id: string) => EASY_TEMPLATES.find((item) => item.id === id);
+const idOf = (item: SlotCandidate) => (typeof item === "string" ? item : item[0]);
 
-/** 칸의 후보 id(그 수준에서 열린 것만). */
-export function slotCandidates(kind: "warmup" | "cooldown", slot: string, level: KitLevel): string[] {
-  const table = kind === "warmup" ? WARMUP_SLOTS : COOLDOWN_SLOTS;
-  return (table[slot] ?? []).filter((item) => typeof item === "string" || level >= item[1]).map((item) => (typeof item === "string" ? item : item[0]));
+/** 칸의 후보 id(그 수준에서 열린 것만 · 앞이 먼저). */
+export function slotCandidates(routines: KitRoutines, kind: "warmup" | "cooldown", slot: string, level: KitLevel): string[] {
+  return (routines.slots[kind][slot]?.moves ?? []).filter((item) => typeof item === "string" || level >= item[1]).map(idOf);
 }
 
-/** 준비(31) · 마무리(20) 후보 전부(수준 문 없이). */
-export function allCandidates(kind: "warmup" | "cooldown"): string[] {
-  const table = kind === "warmup" ? WARMUP_SLOTS : COOLDOWN_SLOTS;
-  return [...new Set(Object.values(table).flatMap((items) => items.map((item) => (typeof item === "string" ? item : item[0]))))];
+/** 칸이 맡는 부위(§64-2 나 · 다 표의 "부위" 칸). */
+export const slotParts = (routines: KitRoutines, kind: "warmup" | "cooldown", slot: string): readonly string[] => routines.slots[kind][slot]?.parts ?? [];
+
+/** 준비 · 마무리 후보 전부(수준 문 없이). */
+export function allCandidates(routines: KitRoutines, kind: "warmup" | "cooldown"): string[] {
+  return [...new Set(Object.values(routines.slots[kind]).flatMap((spec) => spec.moves.map(idOf)))];
 }

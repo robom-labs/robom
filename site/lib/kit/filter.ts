@@ -34,7 +34,7 @@ export const setsFor = (level: KitLevel, base: number) => (level <= 3 ? 1 : leve
 export function jumpOk(move: KitMove, kind: KitKind, level: KitLevel): boolean {
   if (!move.jump) return true;
   if (level <= 3) return false;
-  return kind !== "strength" || move.part === "calf";
+  return kind !== "strength" || move.part === "foot";
 }
 
 /** 자동 루틴에 들어가도 되나: 꼭 필요한 것(계단 · 의자 · 문틀 · 걸 곳) 없음 · 맨몸이나 밴드 · ★ 문 · 뜀 문. */

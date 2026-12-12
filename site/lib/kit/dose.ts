@@ -7,6 +7,10 @@ export const SEC_PER_METER = 1;
 export const DEFAULT_TEMPO_SEC = 3;
 /** 목표 분 ± 몫. */
 export const TIME_SLACK = 0.2;
+/** 루틴은 가장 짧아도 3분(12/12 탑 결정 · 걷기 전 3분도 3분 아래로 안 내려감). */
+export const MIN_SECONDS = 180;
+/** 아래 선: 목표의 -20% 와 3분 중 긴 쪽. */
+export const lowLine = (target: number) => Math.max(target * (1 - TIME_SLACK), MIN_SECONDS);
 
 /** 동작 한 줄의 시간(초): 세트 × (일 × 양쪽 + 쉬기) + 바꾸는 사이. */
 export function itemSeconds(item: Pick<KitItem, "reps" | "sec" | "m" | "sets" | "restSec">, dose: KitDose | undefined): number {
@@ -52,15 +56,18 @@ export type FitOptions = {
  */
 export function fitItems(source: readonly KitItem[], target: number, byId: ReadonlyMap<string, KitMove>, opts: FitOptions): KitItem[] {
   const items = source.map((item) => ({ ...item }));
-  const lo = target * (1 - TIME_SLACK);
+  const lo = lowLine(target);
   const hi = target * (1 + TIME_SLACK);
   const total = () => totalSeconds(items, byId);
   const fill = opts.filler != null ? items[opts.filler] : undefined;
-  if (fill && fill.sec != null) {
-    const rest = total() - itemSeconds(fill, byId.get(fill.move)?.dose);
+  if (fill && (fill.sec != null || fill.reps != null)) {
     const dose = byId.get(fill.move)?.dose;
+    const rest = total() - itemSeconds(fill, dose);
     const per = (dose?.perSide ? 2 : 1) * fill.sets;
-    fill.sec = Math.min(900, Math.max(30, Math.round((target - rest - SWITCH_SEC) / per / 15) * 15));
+    const sec = Math.min(900, Math.max(30, (target - rest - SWITCH_SEC) / per));
+    // 초 동작은 15초 단위, 횟수 동작(팔 벌려 딛기)은 1회 시간으로 나눈 횟수.
+    if (fill.sec != null) fill.sec = Math.round(sec / 15) * 15;
+    else fill.reps = Math.max(1, Math.round(sec / (dose?.tempoSec ?? DEFAULT_TEMPO_SEC)));
   }
   // 넘침: 뒤 칸부터 빼기(걷기 줄 · 앞머리는 남김).
   const keep = opts.keepHead ?? 1;
@@ -106,4 +113,66 @@ const indexOfFill = (items: KitItem[], fill: KitItem | undefined) => (fill ? ite
 function lastIndex<T>(list: readonly T[], test: (item: T) => boolean): number {
   for (let i = list.length - 1; i >= 0; i -= 1) if (test(list[i])) return i;
   return -1;
+}
+
+/** 첫걸음 ~ 입문이 모자랄 때 쓸 한도: 첫걸음(0~2) 1세트 · 입문(3) 2세트까지 · 쉬기 60초까지(12/12 탑 결정). */
+export const LOW_MAX_REST = 60;
+export const lowMaxSets = (level: number) => (level <= 2 ? 1 : 2);
+
+/** 같은 칸에서 더할 동작 한 줄(slot = 그 칸 · 칸 순서 · ★ 낮은 것 먼저로 부르는 쪽이 줄 세움). */
+export type ExtraItem = { slot: string; item: KitItem };
+
+export type GrowOptions = {
+  /** 늘릴 수 있는 가장 많은 세트 */
+  maxSets: number;
+  /** 늘릴 수 있는 가장 긴 쉬기(초) */
+  maxRest: number;
+  /** 걷기 · 조깅 줄(분으로 맞춘 줄 — 쉬기 · 세트를 안 붙임) */
+  isFill?: (item: KitItem) => boolean;
+  extras: readonly ExtraItem[];
+};
+
+/**
+ * 첫걸음 ~ 입문이 목표 분의 아래 선(-20%)에 못 미칠 때 채우는 순서(12/12 탑 결정) — 아래 선에 닿으면 바로 멈춰요.
+ * 1) 같은 칸의 다음 후보(★ 낮은 것) 한 줄 더하기 → 2) 쉬기 늘리기(15초씩 · 60초까지) → 3) 세트 더하기(첫걸음 1 · 입문 2까지).
+ * 4) 그래도 모자라면 그 시간 그대로(억지로 늘리지 않음 · ⑱ 초보 부담 없게). 어느 단계도 위 선(+20%)을 넘기지 않아요.
+ */
+export function growLow(source: readonly KitItem[], target: number, byId: ReadonlyMap<string, KitMove>, opts: GrowOptions): KitItem[] {
+  const items = source.map((item) => ({ ...item }));
+  const lo = lowLine(target);
+  const hi = target * (1 + TIME_SLACK);
+  const total = () => totalSeconds(items, byId);
+  const fill = opts.isFill ?? (() => false);
+  // 1) 같은 칸 다음 후보.
+  for (const extra of opts.extras) {
+    if (total() >= lo) break;
+    if (items.some((item) => item.move === extra.item.move)) continue;
+    if (total() + itemSeconds(extra.item, byId.get(extra.item.move)?.dose) > hi) continue;
+    const at = lastIndex(items, (item) => item.slot === extra.slot);
+    items.splice(at < 0 ? items.length : at + 1, 0, { ...extra.item });
+  }
+  // 2) 쉬기(앞 줄부터 돌아가며 15초씩).
+  for (let guard = 0, i = 0; opts.maxRest > 0 && total() < lo && guard < 400; guard += 1, i += 1) {
+    if (items.every((each) => fill(each) || (each.restSec ?? 0) >= opts.maxRest)) break;
+    const item = items[i % items.length];
+    if (fill(item) || (item.restSec ?? 0) >= opts.maxRest) continue;
+    if (total() + 15 * item.sets > hi) continue;
+    item.restSec = (item.restSec ?? 0) + 15;
+  }
+  // 3) 세트(더했을 때 목표에 가장 가까운 줄 · 같으면 앞 줄).
+  for (let guard = 0; total() < lo && guard < 100; guard += 1) {
+    const now = total();
+    let best = -1;
+    let bestGap = Infinity;
+    items.forEach((item, i) => {
+      if (fill(item) || item.sets >= opts.maxSets) return;
+      const one = (itemSeconds(item, byId.get(item.move)?.dose) - SWITCH_SEC) / item.sets;
+      if (now + one > hi) return;
+      const gap = Math.abs(now + one - target);
+      if (gap < bestGap) [best, bestGap] = [i, gap];
+    });
+    if (best < 0) break;
+    items[best].sets += 1;
+  }
+  return items;
 }
