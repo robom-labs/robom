@@ -14,7 +14,9 @@ import { hubMenu } from "@/components/shell/hub-menu";
 import { NAV_ALL, NAV_GROUPS } from "@/components/shell/nav";
 import { PHONE_TABS } from "@/components/shell/phone-tabs";
 import { openSearch } from "@/components/shell/overlay-bus";
+import { AppLink } from "@/components/shell/OverlayButton";
 import { A } from "@/components/ui/A";
+import { useMyRace } from "@/lib/race-prefs";
 import { signOut } from "@/lib/auth/session";
 import { LevelFrame } from "./LevelFrame";
 import { memberLevel } from "./level";
@@ -56,6 +58,9 @@ function ProfileCard() {
 
 export function MeHub() {
   const view = useMemberView();
+  // 내 대회: 대회 화면은 아직 주소로 거르기를 받지 않는다(☆내 대회 거르기는 19-R1 뒤) — 회원이 고른 내 대회가 있으면 그 대회로 바로.
+  const myRace = useMyRace();
+  const raceHref = view.status === "member" && myRace ? `/races/${myRace}/` : "/races/";
   const [query, setQuery] = useState("");
   const shown = filterByWords(MENU, query, (item) => item.label);
   const searching = searchWords(query) !== null;
@@ -68,8 +73,10 @@ export function MeHub() {
       {/* ③ 내 것 */}
       <nav className="me-hub-mine" aria-label="내 것">
         <A href="/log/"><span><NavIcon name="log" size={24} /></span>기록</A>
+        {/* 러닝 여권: 따로 쪽이 없어 내 정보 칸(#me-passport)으로. */}
         <A href="/me/#me-passport"><span><NavIcon name="me" size={24} /></span>러닝 여권</A>
-        <A href="/races/"><span><IconFlag size={24} /></span>내 대회</A>
+        <A href={raceHref}><span><IconFlag size={24} /></span>내 대회</A>
+        {/* 내 정모: 모임에 "내 정모" 거르기가 아직 없어 모임 화면으로(19-M1 뒤 그 거르기로). */}
         <A href="/meet/"><span><NavIcon name="meet" size={24} /></span>내 정모</A>
         {BOARD && <A href={BOARD.href}><span><IconList size={24} /></span>내 글</A>}
       </nav>
@@ -86,6 +93,8 @@ export function MeHub() {
         <A href="/settings/"><NavIcon name="settings" size={22} />설정</A>
         <A href="/help/"><NavIcon name="help" size={22} />고객센터</A>
         <A href="/premium/"><NavIcon name="premium" size={22} />프리미엄</A>
+        {/* 앱 받기: 폰 웹은 Google Play 로 바로. 앱 안에서는 data-overlay="phone" 규칙(#225)으로 숨는다. */}
+        <AppLink><UtilIcon name="phone" size={22} />앱 받기</AppLink>
         {view.status === "member" && <button type="button" onClick={() => { void signOut("local").then(() => window.location.assign("/")); }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 4.5h4.5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H14M10 8l-4 4 4 4M6 12h9.5" /></svg>로그아웃</button>}
       </nav>
     </div>

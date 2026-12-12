@@ -81,6 +81,9 @@ test('"나" 화면(폰) 순서 5묶음: 프로필 → 알림 → 내 것 → 찾
   const order = [at('className="me-hub-card"'), at('<NotifyBell variant="row"'), at('aria-label="내 것"'), at("<SearchField"), at('aria-label="전체 메뉴"'), at('aria-label="설정 · 고객센터"')];
   assert.deepEqual([...order].sort((a, b) => a - b), order);
   for (const href of ["/settings/", "/help/", "/premium/"]) assert.ok(hub.includes(`"${href}"`), href);
+  const foot = hub.slice(hub.indexOf('aria-label="설정 · 고객센터"'));
+  assert.match(foot, /<AppLink>[^\n]*앱 받기<\/AppLink>/, "⑤ 줄 앱 받기 = AppLink(data-overlay=\"phone\" → 앱 안에서는 숨김)");
+  assert.match(hub, /href=\{raceHref\}/, "내 대회 = 고른 내 대회로 바로");
   assert.match(read("components/me/MeScreen.tsx"), /<MeHub \/>/);
 });
 
