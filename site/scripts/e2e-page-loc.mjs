@@ -1,6 +1,6 @@
-// 위치 물음 세기(대개편 0-B 끝난 기준 "누르기 전 위치 요청 0번", flow-new "위치 반복 묻기" 재현과 같은 방식).
+// 위치 물음 세기(대개편 0-B "누르기 전 위치 요청 0번" → ⑲ 62-1 합격선 "화면을 열 때 0번(허락이 이미 있을 때만 조용히 1번) · 탭 하나에서 30분에 1번 이하").
 // 브라우저 위치 함수(getCurrentPosition·watchPosition)를 감싸 쪽마다 몇 번 불렀는지 센다. 아무것도 누르지 않고
-// 손님·회원 × 위치 권한(묻기·허락·거절) × 9쪽을 돌아 모두 0이어야 한다. 허락된 브라우저에서도 묻지 않는다(눌러야만).
+// 손님·회원 × 위치 권한(묻기·허락·거절) × 12쪽을 돈다: 묻기·거절 = 모두 0번, 허락이 이미 있는 탭 = 탭 전체에서 딱 1번(첫 쪽에서만).
 // 결과는 LOC_REPORT(기본 없음)에 JSON 으로 남길 수 있다. BROWSER=webkit 로 웹킷.
 import assert from "node:assert/strict";
 import { writeFile } from "node:fs/promises";
@@ -21,6 +21,7 @@ const server = externalBase ? null : await startStaticServer({ port });
 const browser = pinPreviewDay(await browserType.launch(process.env.PW_EXECUTABLE_PATH ? { executablePath: process.env.PW_EXECUTABLE_PATH } : {}));
 const report = {};
 let total = 0;
+const problems = [];
 
 for (const mode of ["prompt", "granted", "denied"]) {
   for (const who of ["guest", "member"]) {
@@ -63,7 +64,14 @@ for (const mode of ["prompt", "granted", "denied"]) {
       per[path] = now - seen;
       seen = now;
     }
-    total += seen;
+    // 허락이 이미 있는 탭(chromium 만 권한을 미리 줄 수 있음) = 조용히 딱 1번 · 그 뒤 쪽은 0번. 나머지 = 0번.
+    const silent = mode === "granted" && browserType === chromium;
+    const want = silent ? 1 : 0;
+    if (seen !== want) problems.push(`${mode}-${who}: ${seen}번(기대 ${want})`);
+    const after = Object.values(per).slice(1).reduce((a, b) => a + b, 0);
+    if (silent && Object.values(per)[0] !== 1) problems.push(`${mode}-${who}: 첫 쪽이 아닌 곳에서 물음 ${JSON.stringify(per)}`);
+    if (after > 0) problems.push(`${mode}-${who}: 두 번째 쪽부터 물음 ${JSON.stringify(per)}`);
+    total += silent ? 0 : seen;
     report[`${browserType.name()}-${mode}-${who}`] = per;
     await context.close();
   }
@@ -73,6 +81,7 @@ await browser.close();
 await server?.close?.();
 if (process.env.LOC_REPORT) await writeFile(process.env.LOC_REPORT, JSON.stringify(report, null, 2));
 for (const [name, per] of Object.entries(report)) console.log(`${name}: ${Object.values(per).reduce((a, b) => a + b, 0)}번`);
-assert.equal(total, 0, `누르기 전 위치 요청이 있었음: ${JSON.stringify(report)}`);
-console.log(`${browserType.name()}: 누르기 전 위치 요청 0번 (${ROUTES.length}쪽 × 권한 3 × 손님·회원)`);
+assert.deepEqual(problems, [], `위치 요청 규칙 어김: ${JSON.stringify(report)}`);
+assert.equal(total, 0, `허락이 없는데 누르기 전 위치 요청이 있었음: ${JSON.stringify(report)}`);
+console.log(`${browserType.name()}: 묻기·거절 = 누르기 전 위치 요청 0번 · 허락이 이미 있는 탭 = 조용히 1번 (${ROUTES.length}쪽 × 권한 3 × 손님·회원)`);
 process.exit(0);
