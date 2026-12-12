@@ -137,6 +137,33 @@ try {
       }
       await context.close();
     }
+    // 태블릿 폭(앱 안 웹 화면 960dp): 머리줄 프리미엄 버튼(.sh-pm)은 CSS 로 767 이하에서만 숨겨져 768 이상(태블릿)에서 보였다.
+    // open 에서는 아예 그리지 않는다 — 손님 / · 회원 /today/ 를 보통 브라우저와 앱 웹 화면(UA RobomApp/)으로 연다.
+    const APP_UA = "Mozilla/5.0 (Linux; Android 14; SM-X710) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.0.0 Safari/537.36 RobomApp/57";
+    const MEMBER = { signedIn: true, provider: "google", nickname: "새벽러너", regionLabel: "서울 마포구", state: { termsOk: true, profileOk: true, quizOk: true, planOk: true, appSeen: true } };
+    for (const userAgent of [undefined, APP_UA]) {
+      for (const [path, member] of [["/", false], ["/today/", true]]) {
+        const label = `960 ${userAgent ? "앱 웹 화면" : "브라우저"} ${path}(${member ? "회원" : "손님"})`;
+        const context = await browser.newContext({ viewport: { width: 960, height: 1400 }, reducedMotion: "reduce", ...(userAgent ? { userAgent } : {}) });
+        await context.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (route) => route.abort());
+        await context.route(/\/weather-data\/kma\/\d+-\d+\.json$/, (route) => route.fulfill({ status: 503, body: "" }));
+        if (member) await context.addInitScript((seed) => { window.__robomAuthMock = seed; }, MEMBER);
+        const page = await context.newPage();
+        await page.goto(`${baseUrl}${path}`, { waitUntil: "domcontentloaded" });
+        await page.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')].every((link) => link.sheet));
+        await page.locator("main h1").first().waitFor({ timeout: 20000 });
+        if (member) await page.waitForFunction(() => !document.querySelector('main [role="status"][aria-busy="true"]'), null, { timeout: 20000 });
+        assert.equal(page.url(), `${baseUrl}${path}`, `${label}: 그 쪽에 머묾`);
+        assert.equal(await page.locator(".sh-pm").count(), 0, `${label}: 머리줄 프리미엄 버튼 0`);
+        assert.equal(await page.locator('a[href^="/premium"]:visible, a[href^="/refund"]:visible').count(), 0, `${label}: 보이는 프리미엄 · 환불 링크 0`);
+        // 틀(머리줄 · 왼쪽 메뉴 · 아래 메뉴 · 손님 윗줄)은 어디서나 0. 쪽 글은 / 는 0, /today/ 는 22-P1 몫(준비도 잠금)이라 틀만 본다(OPEN_PENDING).
+        const shellText = await page.locator(".sh-top, .sh-side, .sh-tabs, .pub-nav").evaluateAll((nodes) => nodes.map((node) => node.innerText).join("\n"));
+        assert.doesNotMatch(shellText, /프리미엄|사전\s*체험|곧\s*오픈|오픈하면\s*알림/, `${label}: 틀에 프리미엄 글 0`);
+        if (!member) assert.doesNotMatch(await page.locator("body").innerText(), /프리미엄/, `${label}: 보이는 글 프리미엄 0`);
+        console.log(`  ${label}: 머리줄 버튼 0 · 링크 0 · 틀 글 0`);
+        await context.close();
+      }
+    }
   } else {
     const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: "reduce" });
     const page = await context.newPage();
@@ -145,6 +172,12 @@ try {
     assert.equal(page.url(), `${baseUrl}/premium/`, "paid: /premium/ 에 머묾");
     assert.match(await page.locator("main").innerText(), /59,900/, "paid: 값 보임");
     await context.close();
+    // paid: 태블릿 폭(960)에서 머리줄 프리미엄 버튼이 보인다(768 이상).
+    const tablet = await browser.newContext({ viewport: { width: 960, height: 1400 }, reducedMotion: "reduce" });
+    const tabletPage = await tablet.newPage();
+    await tabletPage.goto(`${baseUrl}/races/`, { waitUntil: "domcontentloaded" });
+    await tabletPage.locator(".sh-pm").waitFor({ state: "visible", timeout: 10000 });
+    await tablet.close();
   }
 } finally {
   await browser.close();
