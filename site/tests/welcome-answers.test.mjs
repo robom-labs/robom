@@ -93,8 +93,12 @@ test("가입 화면 글: 질문 4개 · 위치 문구는 실제 동작대로 · 
   const terms = read("components/welcome/TermsStep.tsx");
   assert.doesNotMatch(terms, /웹은 사용 안 함/);
   assert.match(terms, /누를 때만/);
-  assert.match(terms, /위치는 이 기기 안에서만 쓰고 서버로 보내거나 저장하지 않아요/);
-  assert.doesNotMatch(terms, /시·군·구 이름만 이 브라우저에/, "방침(#227)과 다른 옛 말 없음");
+  assert.match(terms, /이미 허락했다면 쪽을 열 때 한 번 찾아요/, "허락이 이미 있으면 조용히 한 번(#237)");
+  assert.match(terms, /좌표는 이 기기에서만 · 서버엔 시·군·구만/);
+  assert.doesNotMatch(terms, /시·군·구 이름만 이 브라우저에|누를 때만 브라우저에서 써요|서버로 보내거나 저장하지 않아요/, "방침과 다른 옛 말 없음");
+  const profile = read("components/welcome/ProfileStep.tsx");
+  assert.match(profile, /좌표는 이 기기에서만 쓰고, 서버엔 시·군·구만 가요/, "프로필 위치 안내 = 약관 화면과 같은 뜻");
+  assert.doesNotMatch(profile, /시·군·구 이름만 이 브라우저에/, "프로필: 옛 말 없음");
   assert.match(read("components/welcome/QuizStep.tsx"), /네 가지만 알려 주세요/);
   assert.doesNotMatch(read("components/welcome/WelcomeFrame.tsx"), /앱 준비 중|질문 3개/);
   assert.doesNotMatch(read("components/welcome/meta.ts"), /질문 3개/);
