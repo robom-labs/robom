@@ -19,9 +19,9 @@ export type MoveNeed = "step" | "chair" | "frame" | "anchor";
 export type MoveSpace = "spot" | "lane" | "both";
 /** 부위 5곳(근력은 쓰는 근육 첫째로 정함) + 온몸(걷기 · 조깅 · 숨 고르기). */
 export type MovePart = "leg" | "hip" | "core" | "upper" | "foot" | "whole";
-/** 움직임 꼴(근력 돌려 뽑기): 앉기 · 접기 · 런지 · 옆 벌리기 · 뒤로 밀기 · 무릎 올리기 · 앞 버티기 · 옆 버티기 · 돌리기 · 밀기 · 당기기 · 뒤꿈치 들기 · 발끝 들기 · 발 · 균형. */
+/** 움직임 꼴(근력 돌려 뽑기): 앉기 · 접기 · 런지 · 옆 벌리기 · 안으로 모으기 · 뒤로 밀기 · 무릎 올리기 · 앞 버티기 · 옆 버티기 · 돌리기 · 밀기 · 당기기 · 뒤꿈치 들기 · 발끝 들기 · 발 · 균형. */
 export type MovePattern =
-  | "squat" | "hinge" | "lunge" | "abduct" | "extend" | "knee-drive" | "front-hold" | "side-hold"
+  | "squat" | "hinge" | "lunge" | "abduct" | "adduct" | "extend" | "knee-drive" | "front-hold" | "side-hold"
   | "rotate" | "push" | "pull" | "heel-raise" | "toe-raise" | "foot" | "balance";
 
 /** 기준: 횟수(reps) · 초(sec) · 거리(m) × 세트. perSide = 한쪽마다 그만큼. tempoSec = 횟수 동작의 1회 시간(초). */
