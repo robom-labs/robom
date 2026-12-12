@@ -95,7 +95,7 @@ test("가입 화면 글: 질문 4개 · 위치 문구는 실제 동작대로 · 
   assert.match(terms, /누를 때만/);
   assert.match(terms, /좌표는 이 기기에서만 · 서버엔 시·군·구만/);
   assert.doesNotMatch(terms, /시·군·구 이름만 이 브라우저에|서버로 보내거나 저장하지 않아요/, "방침과 다른 옛 말 없음");
-  assert.doesNotMatch(terms, /쪽을 열 때 한 번|이미 허락했다면/, "loc.auto 글은 켜는 날까지 없음(공지 7일 뒤)");
+  assert.doesNotMatch(terms, /쪽을 열 때 한 번|이미 허락했다면/, "loc.auto 글은 켜는 날까지 없음(공지 30일 뒤)");
   const profile = read("components/welcome/ProfileStep.tsx");
   assert.match(profile, /좌표는 이 기기에서만 쓰고, 서버엔 시·군·구만 가요/, "프로필 위치 안내 = 약관 화면과 같은 뜻");
   assert.doesNotMatch(profile, /시·군·구 이름만 이 브라우저에|쪽을 열 때 한 번/, "프로필: 옛 말 · loc.auto 글 없음");

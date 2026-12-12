@@ -155,7 +155,7 @@ test("⑲-S3 사실: 웹 현재 위치는 찾은 시·군·구(브라우저) + �
   assert.ok(location.includes("약 100m로 줄인 점은 이 탭에만 30분"), "location: 탭 점");
   for (const [name, text] of [["privacy", privacy], ["location", location]]) {
     for (const old of ["시·군·구 이름만", "보내거나 저장·기록하지 않음", "보내거나 저장하지 않음"]) assert.ok(!text.includes(old), `${name} 옛 말: ${old}`);
-    // loc.auto(쪽을 열 때 묻지 않고 한 번 · 동 이름 · 새 키)는 공지 7일 뒤 켜는 날에만 방침에 넣는다.
+    // loc.auto(쪽을 열 때 묻지 않고 한 번 · 동 이름 · 새 키)는 공지 30일 뒤 켜는 날에만 방침에 넣는다.
     for (const later of ["물음창 없이 한 번", "robom:region:dong:v1", "robom:loc:terms", "robom:loc:auto", "시·군·구·동"]) assert.ok(!text.includes(later), `${name}: loc.auto 글은 켜는 날까지 없음 — ${later}`);
   }
   // 첫 기록 때 위치 약관 동의 문장은 그대로(⑲ 동의 한 번은 앱이 나간 날 — 저장소 밖 POLICY_ON_DB_APPLY.md ⑲-4).
