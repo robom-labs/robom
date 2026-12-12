@@ -1,5 +1,5 @@
 // Google Play 로봄 앱(옛 러닝봄 등록 정보, kr.robom.runningbom)의 개인정보처리방침. Play 등록 정보·헬스 커넥트 권한 설명 화면이 이 주소를 가리킨다.
-// 앱이 실제로 하는 것만 적는다: 계정(카카오·Google·이메일), 달린 길은 휴대폰 안에만, 앞에서만 위치, 헬스 커넥트 읽기(운동·거리·걸음), 몸 자료·심박은 서버에 안 둠.
+// 앱이 실제로 하는 것만 적는다: 계정(카카오·Google·이메일), 달린 길은 휴대폰 안에만, 앞에서만 위치, 헬스 커넥트 읽기(운동·거리·걸음), 몸 자료·심박은 서버에 안 둠(출생연도는 계정과 함께 서버 — legal.ts 1번과 같게).
 // 기록: 지금은 이 기기에만 저장(앱 저장소 + 앱 안 웹 화면 robom:log:v1, 서버 log_run 을 부르는 화면 없음) · 달린 길·심박은 기기에만. 계정 저장이 실제로 켜지는 날 이 글도 같이 고친다. 헬스 커넥트는 운동·거리·걸음 읽기만.
 // Play 에는 아직 예전 판(러닝봄 0.23.8 · 앱 방이 APK 권한·코드로 확인)이 있다: 이메일·네이버 계정, 커뮤니티·크루·고침 제안·저장 항목은 서버, 기록은 휴대폰(동기화 누를 때만 직접 적은 기록을 서버로), 알림 예약·로그인 정보는 휴대폰, 위치·건강 권한 없음.
 // 둘 다 하는 일(계정·커뮤니티)은 표시 없이, 새 판에만 있는 것은 "앱 새 판(1.0)부터"로 표시한다.
@@ -9,7 +9,7 @@ import { BreadcrumbLd } from "@/components/seo/JsonLd";
 import { LEGAL_EMAIL, LEGAL_NUMBERS, LEGAL_OFFICER } from "@/data/legal";
 import { PageShell } from "../../components";
 
-const { deleteMinutes, deleteMaxDays, backupDays, loginLogMonths } = LEGAL_NUMBERS;
+const { deleteMinutes, deleteMaxDays, backupDays, loginLogMonths, meetAge, signupAge } = LEGAL_NUMBERS;
 
 export const metadata: Metadata = {
   title: "로봄 앱 개인정보처리방침",
@@ -62,8 +62,9 @@ export default function RobomAppPrivacy() {
           </section>
 
           <section>
-            <h2>6. 몸 자료</h2>
-            <p>몸무게, 키, 나이, 심박 같은 몸 자료는 로봄 서버에 저장하지 않습니다. 기록에 심박 값이 있더라도 휴대폰 안에만 두고 서버나 웹 화면으로 보내지 않습니다.</p>
+            <h2>6. 몸 자료와 출생연도</h2>
+            <p>몸무게, 키, 심박 같은 몸 자료는 로봄 서버에 저장하지 않습니다. 기록에 심박 값이 있더라도 휴대폰 안에만 두고 서버나 웹 화면으로 보내지 않습니다.</p>
+            <p>{`앱 새 판(1.0)부터 가입할 때(예전 계정은 모임을 처음 쓸 때) 한 번 받는 출생연도는 계정과 함께 로봄 서버에 저장하며, 만 ${signupAge}세 가입 확인, 만 ${meetAge}세 모임 확인, 훈련 강도·심박 구간 계산에 씁니다. 예전 판은 출생연도를 받지 않습니다. 자세한 내용은 `}<a className="nowrap" href="/privacy/#collect">로봄 개인정보처리방침</a> 1번에 있습니다.</p>
           </section>
 
           <section>
