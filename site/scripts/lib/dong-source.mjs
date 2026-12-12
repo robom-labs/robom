@@ -5,6 +5,9 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { groupDongs } from "./dong-merge.mjs";
+import { dissolve, pack } from "./shared-borders.mjs";
+
+export { pack };
 
 export const SOURCE = {
   name: "통계청 SGIS 행정동 경계(공공누리 제1유형) · 가공 vuski/admdongkor(CC BY 4.0)",
@@ -46,8 +49,6 @@ export function keyOf(p) {
 export const sggLabel = (sggnm) => String(sggnm).replace(/\s+/g, "").replace(/^(.+?시)(.+구)$/, "$1 $2");
 
 export const Q = 1e5; // 1e-5도 ≈ 1.1m
-/** 정수 좌표 [위도, 경도] 하나를 수 하나로(Map 열쇠용). 경도 정수는 2^25 보다 작다. */
-export const pack = (p) => p[0] * 33554432 + p[1];
 
 /** 원본 sha256 이 SOURCE 와 같은지. */
 export function checkSource(path) {
@@ -57,52 +58,8 @@ export function checkSource(path) {
   return buf;
 }
 
-/** 같은 묶음 안에서 두 번(서로 반대 방향) 나오는 변은 안쪽 경계 → 지운다. 남은 변을 이어 닫힌 고리로(build-region-shapes.mjs 의 dissolve). */
-export function dissolve(rings) {
-  const count = new Map();
-  const edges = [];
-  for (const ring of rings) {
-    for (let i = 0; i + 1 < ring.length; i++) {
-      const a = ring[i], b = ring[i + 1];
-      const ka = pack(a), kb = pack(b);
-      if (ka === kb) continue;
-      const k = ka < kb ? `${ka}|${kb}` : `${kb}|${ka}`;
-      count.set(k, (count.get(k) ?? 0) + 1);
-      edges.push([a, b, k]);
-    }
-  }
-  const out = new Map();
-  let kept = 0;
-  for (const [a, b, k] of edges) {
-    if (count.get(k) !== 1) continue;
-    kept++;
-    const s = pack(a);
-    if (!out.has(s)) out.set(s, { p: a, next: [] });
-    out.get(s).next.push(b);
-  }
-  const result = [];
-  let used = 0;
-  for (const [start, node] of out) {
-    while (node.next.length) {
-      const ring = [node.p];
-      let cur = start;
-      for (let guard = 0; guard < 1e7; guard++) {
-        const n = out.get(cur);
-        if (!n || !n.next.length) break;
-        const nb = n.next.pop();
-        ring.push(nb);
-        used++;
-        cur = pack(nb);
-        if (cur === start) break;
-      }
-      if (ring.length >= 4 && pack(ring[ring.length - 1]) === start) result.push(ring);
-    }
-  }
-  return { rings: result, lostEdges: kept - used };
-}
-
 /**
- * 원본 geojson → { groups, dongCount }. groups: 묶은 동 [{ id, name, key, sgg, sggName, rule, members:[{code,name}], rings(닫힌 정수 고리) }]
+ * 원본 geojson → { groups, dongCount }. groups: 묶은 동 [{ id, name, key, sgg, sggName, rule, members:[{code,name}], rings(묶은 원본 닫힌 정수 고리), raw(묶기 전 행정동 고리) }]
  */
 export function loadSource(path, { verify = true } = {}) {
   const buf = verify ? checkSource(path) : readFileSync(path);
@@ -131,7 +88,8 @@ export function loadSource(path, { verify = true } = {}) {
     const members = g.members;
     const keySet = new Set(members.map((m) => m.key));
     if (keySet.size !== 1) throw new Error(`묶음이 두 동네에 걸쳐요: ${g.name} ${[...keySet]}`);
-    let rings = members.flatMap((m) => m.rings);
+    const raw = members.flatMap((m) => m.rings);
+    let rings = raw;
     let lostEdges = 0;
     if (members.length > 1) ({ rings, lostEdges } = dissolve(rings));
     return {
@@ -143,6 +101,7 @@ export function loadSource(path, { verify = true } = {}) {
       rule: g.rule,
       members: members.map((m) => ({ code: m.code, name: m.name })),
       rings,
+      raw,
       lostEdges,
     };
   });
