@@ -19,6 +19,7 @@ test("1회 시간: 동작 값이 있으면 그 값, 없으면 3초 · 헬스 루
   for (const bad of [undefined, null, 0, -1, Number.NaN]) assert.equal(T.repSec(bad), 3);
   assert.equal(G.SEC_PER_REP, T.DEFAULT_TEMPO_SEC);
   assert.equal(R.DEFAULT_TEMPO_SEC, T.DEFAULT_TEMPO_SEC);
+  assert.equal(R.SEC_PER_METER, T.SEC_PER_METER);
 });
 
 test("다리 앞뒤 흔들기 10번: 짐작 · 타이머 모두 한쪽 15초(왼 · 오른 따로)", () => {
