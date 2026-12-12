@@ -150,3 +150,48 @@ test("화면 글: 예시 동네 0 · 설명 글 없음 · 위치는 useHere 한 
   assert.match(css, /\.rg-row \{[^}]*min-height: 56px/, "줄 높이 56px");
   assert.match(css, /\.rg-no, \.rg-yes \{[^}]*min-height: 56px/, "[맞아요] 56px");
 });
+
+test("확인 카드 작은 동 모양: 받아 둔 경계로 SVG path · 없으면 그림 0 · 점은 모양 상자 안 · 새 요청 0", async () => {
+  const { decodeDongs, outlineFor } = await import("../lib/dong-shape.ts");
+  const file = JSON.parse(await readFile(new URL("./fixtures/dong/11530.json", import.meta.url), "utf8"));
+  const shapes = decodeDongs(file);
+  const realFetch = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = () => { calls += 1; throw new Error("fetch 금지"); };
+  try {
+    const inBox = (shape, [x, y]) => x >= shape.box[0] && x <= shape.box[2] && y >= shape.box[1] && y <= shape.box[3];
+    for (const dong of shapes) {
+      const shape = outlineFor(shapes, dong.id, null, 80);
+      assert.ok(shape, `${dong.name}: 모양`);
+      assert.match(shape.d, /^M[\d.]+ [\d.]+(L[\d.]+ [\d.]+){2,}Z/, `${dong.name}: SVG path`);
+      const nums = shape.d.match(/[\d.]+/g).map(Number);
+      assert.ok(nums.every((n) => n >= 0 && n <= 80), `${dong.name}: 80px 칸 안`);
+      const raw = dong.rings.reduce((sum, ring) => sum + ring.length / 2, 0);
+      assert.ok(nums.length / 2 <= raw, `${dong.name}: 점 수는 원래보다 많지 않음`);
+      assert.ok(inBox(shape, shape.dot), `${dong.name}: 동 가운데 점이 상자 안`);
+      const far = outlineFor(shapes, dong.id, { lat: dong.box[2] + 1, lng: dong.box[1] - 1 }, 80);
+      assert.ok(inBox(far, far.dot), `${dong.name}: 먼 점도 상자 끝으로`);
+      assert.deepEqual(far.dot, [far.box[0], far.box[1]], `${dong.name}: 북서쪽 먼 점 = 왼쪽 위(북쪽이 위)`);
+    }
+    const guro = shapes.find((dong) => dong.name === "구로동");
+    const here = outlineFor(shapes, guro.id, { lat: guro.lat, lng: guro.lng }, 80);
+    assert.deepEqual(here.dot, outlineFor(shapes, guro.id, null, 80).dot, "지금 위치를 쓰면 그 자리");
+    assert.equal(outlineFor(null, guro.id, null), null, "경계 파일이 없으면 그림 0");
+    assert.equal(outlineFor(shapes, null, null), null, "동을 모르면 그림 0");
+    assert.equal(outlineFor(shapes, "없는 id", null), null);
+    assert.equal(calls, 0, "모양 그리기는 fetch 0");
+  } finally { globalThis.fetch = realFetch; }
+
+  const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
+  const part = await read("components/region/DongShape.tsx");
+  const code = part.replace(/^\s*\/\/.*$/gm, "");
+  assert.doesNotMatch(code, /fetch\(|loadDong|XMLHttpRequest|navigator\.|map\.naver|naver\.maps|localStorage|sessionStorage/, "받아 둔 경계만 읽음(새 요청 · 지도 · 저장 0)");
+  assert.match(code, /peekDongShapes\(/);
+  assert.match(code, /if \(!shape\) return null;/, "없으면 빈 상자도 없이 null");
+  assert.doesNotMatch(code, /<(p|span|text|figcaption)\b/, "그림 아래 풀이 글 0");
+  const picker = await read("components/region/RegionPicker.tsx");
+  assert.match(picker, /<DongShape regionKey=\{card\.region\.key\}/, "확인 카드 안");
+  assert.doesNotMatch(picker, /naver|NaverMap/i, "확인 카드에 네이버 지도 없음");
+  const css = await read("components/region/region.css");
+  assert.match(css, /\.rg-shape-area \{ fill: var\(--c-surface\); stroke: var\(--c-accent\); \}/, "선은 코랄 토큰");
+});

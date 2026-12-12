@@ -3,6 +3,11 @@
 
 /* ① 확인 카드 */
 .rg-card { display: grid; gap: var(--sp-2); padding: var(--sp-4); border-radius: var(--rad-md); background: var(--c-accent-tint); box-shadow: inset 0 0 0 1.5px var(--c-accent); }
+.rg-card-top { display: flex; align-items: center; gap: var(--sp-3); min-width: 0; }
+.rg-card-text { display: grid; gap: var(--sp-2); flex: 1; min-width: 0; }
+.rg-shape { flex: none; }
+.rg-shape-area { fill: var(--c-surface); stroke: var(--c-accent); }
+.rg-shape-dot { fill: var(--c-accent-strong); stroke: var(--c-surface); }
 .rg-card-name { display: flex; align-items: center; gap: var(--sp-2); margin: 0; color: var(--c-text); font-size: var(--fs-subtitle); font-weight: var(--fw-heavy); line-height: var(--lh-tight); }
 .rg-card-name svg { flex: none; color: var(--c-accent); }
 .rg-card-name b { color: var(--c-accent-ink); }

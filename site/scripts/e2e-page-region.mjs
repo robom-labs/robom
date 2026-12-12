@@ -1,5 +1,5 @@
 // ⑲ 19-F1 동네 고르기 3판 e2e("region-pick" · REVISION_v24 §62-1 · 62-3 합격선).
-// ① 폰 390 · PC 1280: 동네 고르기를 열 때 받는 파일 0 → [현재 위치로 찾기] → 확인 카드 "서울 구로구(…동) · 현재 위치가 맞나요?"
+// ① 폰 390 · PC 1280: 동네 고르기를 열 때 받는 파일 0 → [현재 위치로 찾기] → 확인 카드(뜰 때 새 요청 0 · 작은 동 모양) "서울 구로구(…동) · 현재 위치가 맞나요?"
 //    [맞아요] 한 번 = 내 동네 고정(알약 = 구 이름). 동 자료(19-D1 public/geo/dong/*.json)가 있으면 근처 동 칩 폰 3 · PC 4, 없으면 0(동을 지어내지 않음).
 // ② 자동완성: 대구 → 구·군 9 · 대구 중구 → "중구 전체"(+ 동) · 구로 → 구로구 먼저 · ㄱㄹ → 구로구 · 한 글자 0 · 남산(동 자료가 있을 때) 여러 시·도.
 // ③ 처음 온 사람: 위치 허락이 이미 있으면 조용히 한 번 → 알약 아래 띠 "서울 구로구 …" [맞아요] · 허락 전(prompt)이면 0번.
@@ -9,7 +9,7 @@
 import assert from "node:assert/strict";
 import { chromium, webkit } from "playwright";
 import { startStaticServer } from "./serve-static.mjs";
-import { stubKmaWeather } from "./e2e-weather-stub.mjs";
+import { KMA_FILE, KMA_MID_FILE, stubKmaWeather } from "./e2e-weather-stub.mjs";
 import { pinPreviewDay } from "./e2e-preview-day.mjs";
 
 const browserType = process.env.BROWSER === "webkit" ? webkit : chromium;
@@ -85,6 +85,12 @@ for (const [width, height, nearWant] of [[390, 844, 3], [1280, 800, 4]]) {
   else assert.ok(box && box.y + box.height >= height - 2, `${at}: 아래 시트 ${JSON.stringify(box)}`);
   await sheet.locator(".rg-find").click();
   await sheet.locator(".rg-card").waitFor({ timeout: 10_000 });
+  const atCard = sent.length;
+  await page.waitForTimeout(400);
+  // 지금 동네가 바뀌어 화면 뒤에서 다시 받는 날씨(가짜로 막아 둔 것)만 빼고 0.
+  const weather = (url) => KMA_FILE.test(new URL(url).pathname) || KMA_MID_FILE.test(new URL(url).pathname) || /open-meteo\.com/.test(url);
+  assert.deepEqual(sent.slice(atCard).map((item) => item.url).filter((url) => !weather(url)), [], `${at}: 확인 카드가 뜰 때 새 요청 0(작은 동 모양은 받아 둔 경계만)`);
+  assert.equal(await sheet.locator(".rg-card .rg-shape").count(), dongs ? 1 : 0, `${at}: 동 모양 ${dongs ? "1" : "0(동 자료 전 · 빈 자리 없음)"}`);
   assert.equal(await page.evaluate(() => window.__regionAsks), 1, `${at}: 위치 한 번`);
   const cardName = (await sheet.locator(".rg-card-name").innerText()).trim();
   if (dongs) assert.match(cardName, /^서울 구로구 \S+동$/, `${at}: 확인 카드 = 구 + 동 (${cardName})`);

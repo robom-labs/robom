@@ -4,12 +4,14 @@
 //   ② 근처 칩: 같은 구의 옆 동(폰 3 · PC 4) — GPS 가 옆 동으로 잡혔을 때 한 번에.
 //   ③ 찾기 칸(늘 보임): 대구 → 구·군 / 대구 중구 → 동 / 구로 · 남산 · ㄱㄹ (region-model.searchPlaces).
 //   ④ 위치를 모를 때: [현재 위치로 찾기](누를 때만 물음) + 찾기 칸 + 시·도 칩(서울 · 경기 · 그 외).
+// 확인 카드의 작은 동 모양(DongShape)은 받아 둔 경계만 — 지도 · 새 요청 0.
 // 위치는 useHere 한 창구. 동 목록은 찾기 칸을 처음 누를 때만 받는다(열 때 받는 파일 0). 설명 글 없음.
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { findRegion, type SidoName } from "@/data/regions";
 import { dongListStatus, loadDongList, peekDongList, subscribeDongData, type DongPick } from "@/lib/dong-data";
 import { fullName, useHere, useWhere } from "@/lib/here";
 import { WEB_LOCATE_ENABLED } from "@/lib/site";
+import { DongShape } from "./DongShape";
 import { IconCheck, IconChevronDown, IconChevronRight, IconClose, IconSearch } from "../icons";
 import { FIRST_SIDO, OTHER_SIDO, PAGE, SEARCH_MIN, fillFor, kmText, mark, searchPlaces, sortSido, tagOf, type Point, type Row } from "./region-model";
 import "./region.css";
@@ -133,8 +135,13 @@ export function RegionPicker({ onPick, value = null, variant = "full", findButto
     <div className={`rg rg--${variant}${className ? ` ${className}` : ""}`}>
       {card ? (
         <section className="rg-card" aria-label="현재 위치">
-          <p className="rg-card-name"><IconLocate size={18} /><span>{card.region.label}{card.dong && <> <b>{card.dong.name}</b></>}</span></p>
-          <p className="rg-card-q">현재 위치가 맞나요?</p>
+          <div className="rg-card-top">
+            <div className="rg-card-text">
+              <p className="rg-card-name"><IconLocate size={18} /><span>{card.region.label}{card.dong && <> <b>{card.dong.name}</b></>}</span></p>
+              <p className="rg-card-q">현재 위치가 맞나요?</p>
+            </div>
+            <DongShape regionKey={card.region.key} dongId={card.dong?.id ?? null} at={here.point} />
+          </div>
           <div className="rg-card-acts">
             <button type="button" className="rg-no" onClick={() => { setNoCard(true); focusSearch(); }}>아니에요</button>
             <button type="button" className="rg-yes" aria-pressed={isValue(card.region.key, card.dong?.id ?? null) || undefined} onClick={() => onPick({ key: card.region.key, dong: card.dong })}><IconCheck size={20} />맞아요</button>
