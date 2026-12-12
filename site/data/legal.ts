@@ -39,15 +39,16 @@ export const LEGAL_OFFICER = "이연주";
 export const LEGAL_DB_REGION = "대한민국 서울(AWS ap-northeast-2)";
 export const LEGAL_EMAIL = "hello.robom@gmail.com";
 
-/** 공지 "위치 사용 방식이 바뀌어요"(웹 loc.auto). 위치 약관 제3조② · 방침 15번: 시행 7일 전 알림 — 시행일 전에는 loc.auto 를 켜지 않는다.
- *  TODO(merge-day): 이 공지가 main 에 올라가는 날로 LOC_AUTO_NOTICE_POSTED 를 맞출 것(시행일은 그 날 + 7일로 저절로). */
+/** 공지 "위치 사용 방식이 바뀌어요"(웹 loc.auto). 위치 약관 제3조② · 방침 15번의 30일 전 알림으로 함(총괄 12/12) — 시행일 전에는 loc.auto 를 켜지 않는다.
+ *  TODO(merge-day): 이 공지가 main 에 올라가는 날로 LOC_AUTO_NOTICE_POSTED 를 맞출 것(시행일은 그 날 + 30일로 저절로). */
 export const LOC_AUTO_NOTICE_POSTED = "2026-12-12";
+export const LOC_AUTO_NOTICE_DAYS = 30;
 const isoPlusDays = (iso: string, days: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
 const koreanDate = (iso: string) => iso.split("-").map(Number).map((n, i) => `${n}${"년월일"[i]}`).join(" ");
 export const LOC_AUTO_NOTICE = {
   title: "위치 사용 방식이 바뀌어요",
   posted: LOC_AUTO_NOTICE_POSTED,
-  effective: isoPlusDays(LOC_AUTO_NOTICE_POSTED, 7),
+  effective: isoPlusDays(LOC_AUTO_NOTICE_POSTED, LOC_AUTO_NOTICE_DAYS),
 } as const;
 const locAutoNotice = p(`**[공지 ${koreanDate(LOC_AUTO_NOTICE.posted)}] ${LOC_AUTO_NOTICE.title}** — 시행 ${koreanDate(LOC_AUTO_NOTICE.effective)}. 웹(robom.kr)에서 위치기반서비스 이용약관에 동의하고 브라우저가 위치를 허락했다면, 쪽을 열 때 위치를 한 번 찾음 · 찾은 동 이름을 이 기기에 기억 · 좌표는 지금처럼 서버로 보내지 않음 · "현재 위치 쓰지 않기"로 언제든 멈춤.`);
 

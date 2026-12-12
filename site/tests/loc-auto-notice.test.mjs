@@ -1,4 +1,4 @@
-// 공지 "위치 사용 방식이 바뀌어요"(웹 loc.auto): 방침 15번 · 위치 약관 제3조 자리에 있고, 시행일은 게시일 + 7일 이상(위치 약관 제3조②).
+// 공지 "위치 사용 방식이 바뀌어요"(웹 loc.auto): 방침 15번 · 위치 약관 제3조 자리에 있고, 시행일은 게시일 + 30일 이상(위치 약관 제3조② · 방침 15번의 30일 전 알림, 총괄 12/12).
 // 빌드 없이 data/legal.ts 를 바로 읽는다.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -9,12 +9,12 @@ const DAY = 86_400_000;
 const korean = (iso) => { const [y, m, d] = iso.split("-").map(Number); return `${y}년 ${m}월 ${d}일`; };
 const textOf = (doc, id) => JSON.stringify(doc.sections.find((section) => section.id === id)?.blocks ?? []);
 
-test("공지: 위치 사용 방식이 바뀌어요 — 시행일은 게시일 + 7일 이상", () => {
+test("공지: 위치 사용 방식이 바뀌어요 — 시행일은 게시일 + 30일 이상", () => {
   assert.equal(LOC_AUTO_NOTICE.title, "위치 사용 방식이 바뀌어요");
   assert.equal(LOC_AUTO_NOTICE.posted, LOC_AUTO_NOTICE_POSTED);
   for (const iso of [LOC_AUTO_NOTICE_POSTED, LOC_AUTO_NOTICE.effective]) assert.match(iso, /^\d{4}-\d{2}-\d{2}$/);
   const days = (Date.parse(LOC_AUTO_NOTICE.effective) - Date.parse(LOC_AUTO_NOTICE_POSTED)) / DAY;
-  assert.ok(days >= 7, `시행일은 게시일 + 7일 이상: ${days}일`);
+  assert.ok(days >= 30, `시행일은 게시일 + 30일 이상: ${days}일`);
   // 게시일은 한 곳(TODO(merge-day) 바로 아래)에서만 정한다.
   const source = readFileSync(new URL("../data/legal.ts", import.meta.url), "utf8");
   assert.match(source, /TODO\(merge-day\)[^\n]*\n\s*export const LOC_AUTO_NOTICE_POSTED = "\d{4}-\d{2}-\d{2}";/);
