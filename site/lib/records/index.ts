@@ -10,4 +10,4 @@ export { dayLevel, monthTotals, monthView, shiftMonth, type DayCell, type MonthT
 export { addImported, addQuick, addRecord, kindOf, originOf, patchRun, type RecordKind, type RecordOrigin, LOG_EVENT, LOG_KEEP, LOG_STORAGE_KEY, markSynced, parseDuration, parseKm, parseLog, QUICK_ERROR, quickRun, readLog, removeRun, subscribeLog, type DeviceRun, type QuickRun } from "./quick";
 export { addManual, formFromBlock, LAP_M, MANUAL_ERROR, MANUAL_SAVE_ERROR, manualEntry, recordFromEntry, recordKindOf, type ManualEntry, type ManualForm } from "./manual";
 export { keepApart, MERGE_DISTANCE_GAP, MERGE_OVERLAP, MERGE_START_GAP_SEC, mergeLog, mergeTwo, overlapOf, sameActivity, chooseWatchDistance, type DistanceChoice, type LogCard } from "./merge";
-export { answerMatch, doneBlocks, MATCH_TIME_GAP, matchCandidate, type MatchCandidate } from "./match";
+export { answerMatch, doneBlocks, linkedBlocks, MATCH_TIME_GAP, matchCandidate, type MatchCandidate } from "./match";

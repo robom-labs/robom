@@ -14,7 +14,8 @@ export type MatchCandidate = { lineId: string; block: Block; /** 계획 분 대�
  */
 export function matchCandidate(run: DeviceRun, lines: readonly BlockLine[], doneBlockIds: ReadonlySet<string> = new Set()): MatchCandidate | null {
   const origin = originOf(run);
-  if (origin === "manual" || run.blockId || run.matchAsked || run.sec <= 0) return null;
+  // 블록 줄 하루(blockResults)는 이미 블록마다 이어져 있어 묻지 않아요.
+  if (origin === "manual" || run.blockId || run.blockResults?.length || run.matchAsked || run.sec <= 0) return null;
   const kind = kindOf(run);
   let best: MatchCandidate | null = null;
   for (const line of lines) {
@@ -30,8 +31,14 @@ export function matchCandidate(run: DeviceRun, lines: readonly BlockLine[], done
   return best;
 }
 
+/** 기록 하나가 이은 블록 id: 한 블록 기록(blockId) + 앱 블록 줄 하루의 done 블록(쉬기 · 건너뛴 블록은 빼요). */
+export const linkedBlocks = (run: Pick<DeviceRun, "blockId" | "blockResults">): string[] => [
+  ...(run.blockId ? [run.blockId] : []),
+  ...(run.blockResults ?? []).filter((block) => block.done && block.kind !== "rest").map((block) => block.id),
+];
+
 /** 기록들에서 이미 이어진 블록 id. */
-export const doneBlocks = (runs: readonly DeviceRun[]) => new Set(runs.flatMap((run) => (run.blockId ? [run.blockId] : [])));
+export const doneBlocks = (runs: readonly DeviceRun[]) => new Set(runs.flatMap(linkedBlocks));
 
 type Store = Pick<Storage, "getItem" | "setItem">;
 
