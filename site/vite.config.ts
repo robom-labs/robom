@@ -2,6 +2,9 @@ import vinext from "vinext";
 import { defineConfig } from "vite";
 import hostingConfig from "./.openai/hosting.json";
 import { placeLines } from "./build/place-lines-plugin";
+import { placePanel } from "./build/place-panel-plugin";
+import { dataPlaces } from "./build/data-places-plugin";
+import { PLACE_INFO_META, placeFacts } from "./data/place-info";
 import { sites } from "./build/sites-vite-plugin";
 
 const SITE_CREATOR_PLACEHOLDER_DATABASE_ID =
@@ -56,6 +59,8 @@ export default defineConfig(async () => {
     plugins: [
       vinext(),
       placeLines(),
+      placePanel({ facts: placeFacts, meta: PLACE_INFO_META }),
+      dataPlaces(),
       sites(),
       cloudflare({
         viteEnvironment: { name: "rsc", childEnvironments: ["ssr"] },
