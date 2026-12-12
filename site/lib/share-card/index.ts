@@ -29,8 +29,8 @@ export type CardModel = {
   title: string | null;
   /** 큰 숫자: 거리 */
   big: { value: string; unit: string };
-  /** 아래 숫자 2칸: 시간 · 페이스 */
-  stats: [CardStat, CardStat];
+  /** 아래 숫자 0~2칸(시간 · 페이스). 보여 줄 것(CardShow)에 따라 줄어요 */
+  stats: CardStat[];
   /** 개인 최고 이름표 */
   badge: string | null;
   /** 길 모양: 카드 좌표의 점들(없으면 빈 배열) · 그 상자 */
@@ -66,9 +66,22 @@ export function fitLine(line: readonly (readonly [number, number])[], box: { x: 
   return xs.map((x, index) => [Math.round((offX + (x - minX) * scale) * 10) / 10, Math.round((offY + (ys[index] - minY) * scale) * 10) / 10]);
 }
 
+/** 카드에 보여 줄 것(⑱-9 기록): 시간만 · 시간 + 거리 · 전부(시간 · 거리 · 페이스). 몸 자료(심박 등)는 어느 것에도 안 실어요. */
+export type CardShow = "time" | "timeKm" | "all";
+export const CARD_SHOWS: readonly CardShow[] = ["time", "timeKm", "all"];
+export const CARD_SHOW_NAME: Record<CardShow, string> = { time: "시간만", timeKm: "시간 + 거리", all: "전부" };
+/** show · line(지도 선, 기본 꺼짐) · kind(대체 글의 종류 이름). opts 를 안 주면 예전 그대로(거리 · 시간 · 페이스 · 선). */
+export type CardOptions = { show?: CardShow; line?: boolean; kind?: string };
+
+/** 이 기록으로 만들 수 있는 보기(거리가 없으면 시간만). */
+export const cardShowsFor = (run: Pick<CardRun, "km" | "sec">): CardShow[] => (!(run.sec > 0) ? [] : run.km > 0 ? [...CARD_SHOWS] : ["time"]);
+
 /** 기록 → 카드에 놓을 것. 거리 · 시간이 말이 안 되면 null(가짜 카드를 만들지 않아요). */
-export function cardModel(run: CardRun, shape: CardShape = "square"): CardModel | null {
-  if (!(run.km > 0) || !(run.sec > 0) || !/^\d{4}-\d{2}-\d{2}$/.test(run.date)) return null;
+export function cardModel(run: CardRun, shape: CardShape = "square", opts?: CardOptions): CardModel | null {
+  const show = opts?.show ?? "all";
+  if (!(run.sec > 0) || !/^\d{4}-\d{2}-\d{2}$/.test(run.date)) return null;
+  if (show === "time") return timeModel(run, shape, opts);
+  if (!(run.km > 0)) return null;
   const { w, h } = CARD_SIZES[shape];
   const pad = 96;
   const box = shape === "square" ? { x: pad, y: 440, w: w - pad * 2, h: 340 } : { x: pad, y: 760, w: w - pad * 2, h: 620 };
@@ -79,13 +92,34 @@ export function cardModel(run: CardRun, shape: CardShape = "square"): CardModel 
   return {
     shape, w, h, date, title,
     big: { value: kmText(run.km), unit: "km" },
-    stats: [{ label: "시간", value: time, unit: "" }, { label: "페이스", value: pace, unit: "/km" }],
+    stats: show === "timeKm" ? [{ label: "시간", value: time, unit: "" }] : [{ label: "시간", value: time, unit: "" }, { label: "페이스", value: pace, unit: "/km" }],
     badge: run.best?.trim() ? `개인 최고 · ${run.best.trim()}` : null,
-    path: run.line ? fitLine(run.line, box) : [],
+    path: run.line && (!opts || opts.line) ? fitLine(run.line, box) : [],
     box,
     mark: "로봄 · robom.kr",
     file: `robom-${run.date}-${kmText(run.km)}km.png`,
-    alt: `${date} 달리기 ${kmText(run.km)}km, 시간 ${time}, 1km 페이스 ${pace}`,
+    alt: show === "timeKm" ? `${date} ${opts?.kind ?? "달리기"} ${kmText(run.km)}km, 시간 ${time}` : `${date} ${opts?.kind ?? "달리기"} ${kmText(run.km)}km, 시간 ${time}, 1km 페이스 ${pace}`,
+  };
+}
+
+/** 시간만: 큰 숫자 = 시간, 거리 · 페이스 · 선 없음. */
+function timeModel(run: CardRun, shape: CardShape, opts?: CardOptions): CardModel {
+  const { w, h } = CARD_SIZES[shape];
+  const pad = 96;
+  const box = shape === "square" ? { x: pad, y: 440, w: w - pad * 2, h: 340 } : { x: pad, y: 760, w: w - pad * 2, h: 620 };
+  const date = formatFullDay(run.date);
+  const time = clockText(run.sec);
+  const title = run.title?.trim() ? run.title.trim().slice(0, 20) : null;
+  return {
+    shape, w, h, date, title,
+    big: { value: time, unit: "" },
+    stats: [],
+    badge: null,
+    path: [],
+    box,
+    mark: "로봄 · robom.kr",
+    file: `robom-${run.date}-${time.replace(/:/g, "-")}.png`,
+    alt: `${date} ${opts?.kind ?? "달리기"} ${time}`,
   };
 }
 
@@ -126,7 +160,7 @@ export function drawCard(ctx: Ctx, model: CardModel, theme: CardTheme) {
   if (model.title) text(model.title, pad, top + 64, 48, 700, theme.ink);
   const bigY = top + (model.shape === "square" ? 250 : 330);
   const bigW = text(model.big.value, pad, bigY, model.shape === "square" ? 200 : 240, 800, theme.ink, w - pad * 2 - 140);
-  text(model.big.unit, pad + bigW + 18, bigY, 64, 700, theme.soft, 120);
+  if (model.big.unit) text(model.big.unit, pad + bigW + 18, bigY, 64, 700, theme.soft, 120);
 
   if (model.path.length >= 2) {
     ctx.strokeStyle = theme.accent;
@@ -168,7 +202,8 @@ export function drawCard(ctx: Ctx, model: CardModel, theme: CardTheme) {
 }
 
 /** 무엇을 할 수 있나: 파일 공유가 되면 share(폰), 아니면 save(PC · 공유가 막힌 곳). */
-export function shareWay(nav: { canShare?: (data: { files: unknown[] }) => boolean; share?: unknown } | null | undefined, file: unknown): "share" | "save" {
+/** nav 는 브라우저 Navigator(canShare(data: ShareData)) 그대로 받아요 — 메서드 꼴이라 File[] 쪽도 맞아요. 시험은 가짜 nav. */
+export function shareWay(nav: { canShare?(data: { files: File[] }): boolean; share?: unknown } | null | undefined, file: File): "share" | "save" {
   try {
     return nav && typeof nav.share === "function" && typeof nav.canShare === "function" && nav.canShare({ files: [file] }) ? "share" : "save";
   } catch {

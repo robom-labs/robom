@@ -35,6 +35,7 @@ export const SCRIPT_ROUTES = {
   "e2e-page-today.mjs": /^\/today\//,
   "e2e-page-gate.mjs": /^\/(today|plan|races|meet|log|me|settings|train)\//,
   "e2e-page-log.mjs": /^\/log\//,
+  "e2e-page-log-sync.mjs": /^\/log\//,
   "e2e-page-map.mjs": /^\/($|places\/)/,
   "e2e-page-me-settings.mjs": /^\/(me|settings)\//,
   "e2e-page-meet.mjs": /^\/meet\//,

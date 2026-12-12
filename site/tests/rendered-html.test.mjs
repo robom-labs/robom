@@ -358,7 +358,7 @@ test("자료로 만드는 새 쪽(러닝 코스 곳마다·대회 모아 보기�
 });
 
 test("회원 화면은 미리 보기 띠와 함께 틀 안에서 열리고 검색에 올리지 않는다", async () => {
-  assert.deepEqual(previewRoutes, ["/today/", "/log/", "/plan/", "/plan/new/", "/train/", "/meet/", "/meet/chat/", "/me/", "/settings/"]);
+  assert.deepEqual(previewRoutes, ["/today/", "/log/", "/log/new/", "/plan/", "/plan/new/", "/train/", "/meet/", "/meet/chat/", "/me/", "/settings/"]);
   const titles = new Set();
   for (const path of previewRoutes) {
     const response = await render(path);
