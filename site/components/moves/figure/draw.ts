@@ -1,16 +1,19 @@
 // 동작 그림 — 뼈대(body.ts)를 화면 모양(SVG path)으로. React 없이 계산만(시험 · 확인 그림에서 같이 씀).
 // 색은 로봄 토큰(CSS 변수)만. 선 없는 납작한 면 + 같은 색 계열의 옅은 테두리 · 먼 쪽 팔다리는 조금 어둡게.
 import { FOOT, HEAD, SEG, add, apply, at, fillPose, mixPose, pose3d, type FullPose, type PoseSpec, type Rig, type V3 } from "./body";
+import { drawFoot, footAt, footFrame, type FootPose } from "./foot";
+import { arrowShapes, circlePath, f1, hull, smooth, type P2 } from "./shape";
 
 export type Prop =
   | { kind: "roller"; under: string; t?: number }
   | { kind: "box"; under: "R" | "L"; h: number; w?: number }
   | { kind: "bench"; under: string; h: number; w?: number }
   | { kind: "wall" }
-  /** 문틀 기둥: 그 관절(팔뚝) 바로 뒤에 세로 기둥. */
-  | { kind: "post"; at: string }
+  /** 문틀 기둥: 그 관절(팔뚝) 바로 뒤에 세로 기둥. side(cm) 가 있으면 그 관절 높이 · 몸 오른쪽(+z)으로 그만큼 떨어진 기둥(밴드를 거는 곳). */
+  | { kind: "post"; at: string; side?: number }
   | { kind: "dumbbell" }
-  | { kind: "band"; at: "knee" | "ankle" | "thigh" };
+  /** 고리 밴드(코랄): 허벅지 · 무릎 아래 · 발목 · 발 가운데(두 발에 걸기) · 두 손(손에 쥐고 벌리기) · 기둥(side 기둥 ↔ 두 손). */
+  | { kind: "band"; at: "knee" | "ankle" | "thigh" | "foot" | "hand" | "post" };
 
 export type FigureSpec = {
   /** 핵심 자세 2~3컷(시작 · 중간 · 끝). */
@@ -24,6 +27,8 @@ export type FigureSpec = {
   rollT?: readonly number[];
   /** 움직임이 작은 동작: 바뀌는 곳에 작은 화살표(글 없음). */
   marks?: readonly Mark[];
+  /** 발 확대 그림(컷마다 발 자세 하나, cuts 와 같은 수): 온몸으로는 안 보이는 발 동작. 몸 cuts 는 바로 선 자세(시험용 뼈대). 화살표 거리 단위는 mm. */
+  foot?: readonly FootPose[];
 };
 
 /** 화살표: at = 관절 이름 또는 "roller". dx · dy = 그 자리에서 비킨 거리(cm, 위 +). cuts = 그릴 컷(빈 칸 = 첫 컷). */
@@ -92,49 +97,6 @@ const FLOOR_Y = 216;
 /** 칸 채움(몸 + 소품이 차지하는 긴 쪽 / 칸). */
 export const FILL = 0.76;
 const MARGIN = 12;
-
-type P2 = [number, number];
-
-// ── 모양 도구 ──
-function hull(pts: P2[]): P2[] {
-  const p = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  if (p.length < 3) return p;
-  const cross = (o: P2, a: P2, b: P2) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
-  const lo: P2[] = [];
-  for (const q of p) { while (lo.length >= 2 && cross(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
-  const up: P2[] = [];
-  for (let i = p.length - 1; i >= 0; i--) { const q = p[i]; while (up.length >= 2 && cross(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
-  return lo.slice(0, -1).concat(up.slice(0, -1));
-}
-
-/** 닫힌 매끈한 선(꼭짓점 사이 가운데를 지나는 2차 곡선). 너무 가까운 점은 뺀다. */
-function smooth(poly: P2[]): string {
-  let pts: P2[] = [];
-  for (const q of poly) { const last = pts[pts.length - 1]; if (!last || Math.hypot(q[0] - last[0], q[1] - last[1]) > 1.4) pts.push(q); }
-  if (pts.length > 2 && Math.hypot(pts[0][0] - pts[pts.length - 1][0], pts[0][1] - pts[pts.length - 1][1]) < 1.4) pts.pop();
-  // 거의 곧은 곳의 점은 뺀다(세 점이 만드는 삼각형이 아주 작으면) — 글 크기를 줄이고 모양은 그대로.
-  for (let pass = 0; pass < 2 && pts.length > 6; pass++) {
-    const keep: P2[] = [];
-    for (let i = 0; i < pts.length; i++) {
-      const a = keep.length ? keep[keep.length - 1] : pts[(i + pts.length - 1) % pts.length], b = pts[i], c = pts[(i + 1) % pts.length];
-      const area = Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) / 2;
-      if (area > 0.35 || pts.length - (i - keep.length) <= 6) keep.push(b);
-    }
-    pts = keep;
-  }
-  if (pts.length < 3) return "";
-  const f = (n: number) => (Math.round(n * 10) / 10).toString();
-  const mid = (a: P2, b: P2): P2 => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-  const n = pts.length;
-  let d = "";
-  const m0 = mid(pts[n - 1], pts[0]);
-  d += `M${f(m0[0])} ${f(m0[1])}`;
-  for (let i = 0; i < n; i++) {
-    const m = mid(pts[i], pts[(i + 1) % n]);
-    d += `Q${f(pts[i][0])} ${f(pts[i][1])} ${f(m[0])} ${f(m[1])}`;
-  }
-  return d + "Z";
-}
 
 const lerpProfile = (prof: readonly (readonly [number, number])[], t: number) => {
   for (let i = 1; i < prof.length; i++) if (t <= prof[i][0]) { const [t0, r0] = prof[i - 1]; const [t1, r1] = prof[i]; return r0 + ((r1 - r0) * (t - t0)) / (t1 - t0 || 1); }
@@ -431,12 +393,23 @@ export function placeFull(full: FullPose, props: readonly Prop[] = []): Posed {
     } else if (prop.kind === "band") {
       const j = rig.joints;
       const pt = (s: "R" | "L"): V3 => prop.at === "thigh" ? add(j["knee" + s], apply(rig.frames["T" + s], [0, SEG.thigh * 0.2, 0]))
-        : prop.at === "knee" ? add(j["knee" + s], apply(rig.frames["S" + s], [0, -SEG.shin * 0.25, 0])) : add(j["ankle" + s], [0, 1.5, 0]);
-      const pa = pt("R"), pb = pt("L");
-      posed.props.push({ kind: "band", a: pa, b: pb });
+        : prop.at === "knee" ? add(j["knee" + s], apply(rig.frames["S" + s], [0, -SEG.shin * 0.25, 0]))
+        : prop.at === "hand" ? limbs["hand" + s].centers[2]
+        : prop.at === "foot" ? at(rig.frames["F" + s], j["ankle" + s], [FOOT.ball - 5, FOOT.sole + 2.5, 0]) : add(j["ankle" + s], [0, 1.5, 0]);
+      const post = props.find((q): q is Extract<Prop, { kind: "post" }> => q.kind === "post");
+      if (prop.at === "post" && post) {
+        // 두 손 가운데 ↔ 옆 기둥(손 높이)
+        const hR = limbs.handR.centers[2], hL = limbs.handL.centers[2], mid: V3 = [(hR[0] + hL[0]) / 2, (hR[1] + hL[1]) / 2, (hR[2] + hL[2]) / 2];
+        const p = rig.joints[post.at] ?? rig.joints.wristR;
+        posed.props.push({ kind: "band", a: mid, b: [p[0], mid[1], p[2] + (post.side ?? 0)] });
+      } else {
+        const pa = pt("R"), pb = pt("L");
+        posed.props.push({ kind: "band", a: pa, b: pb });
+      }
     } else if (prop.kind === "post") {
       const p = rig.joints[prop.at] ?? rig.joints.wristR;
-      posed.props.push({ kind: "post", center: [p[0] - 3, 0, p[2]], x0: p[0] - 3 });
+      if (prop.side !== undefined) posed.props.push({ kind: "post", center: [p[0], 0, p[2] + prop.side] });
+      else posed.props.push({ kind: "post", center: [p[0] - 3, 0, p[2]], x0: p[0] - 3 });
     } else if (prop.kind === "wall") {
       const hands = [limbs.handR, limbs.handL].flatMap((l) => l.centers.map((cc, i) => cc[0] + l.radii[i]));
       posed.props.push({ kind: "wall", x0: Math.max(...hands) + 0.4 });
@@ -447,6 +420,7 @@ export function placeFull(full: FullPose, props: readonly Prop[] = []): Posed {
 
 /** 한 동작의 모든 컷(+ 컷 사이 자세)을 같은 틀에 넣는 틀 계산. 컷마다 크기 · 바닥 높이가 같다. */
 export function frameFor(spec: FigureSpec, steps = 4): Frame {
+  if (spec.foot) return footFrame(VIEW);
   let x0 = Infinity, x1 = -Infinity, top = -Infinity;
   for (const { posed, ax } of allPoses(spec, steps)) {
     const b = rawBox(posed);
@@ -507,6 +481,7 @@ export function rawBox(posed: Posed): { x0: number; x1: number; top: number } {
     if (pr.a) addPt(pr.a, 5.2);
     if (pr.b) addPt(pr.b, 5.2);
     if (pr.x0 !== undefined && pr.kind !== "wall") { xs.push(pr.x0, pr.x1 ?? pr.x0); }
+    else if (pr.kind === "post" && pr.center) addPt(pr.center, 3.5);
   }
   return { x0: Math.min(...xs), x1: Math.max(...xs), top };
 }
@@ -677,34 +652,6 @@ export function drawPosed(posed: Posed, frame: Frame, anchorShift: number, opts:
   return { shapes: shapes.filter((s) => s.d), box, marks: mbox, points, floorY: fy };
 }
 
-const f1 = (n: number) => n.toFixed(1);
-/** 화살표(코랄 선 + 끝 삼각형). spin = 3/4 바퀴 돌아가는 화살표. */
-function arrowShapes(p: P2, kind: Mark["kind"], len: number): Shape[] {
-  const W = 2.8, H = 5.2;
-  const head = (tip: P2, dir: P2): Shape => {
-    const n: P2 = [-dir[1], dir[0]];
-    const b: P2 = [tip[0] - dir[0] * H * 1.3, tip[1] - dir[1] * H * 1.3];
-    return { d: `M${f1(tip[0])} ${f1(tip[1])}L${f1(b[0] + n[0] * H)} ${f1(b[1] + n[1] * H)}L${f1(b[0] - n[0] * H)} ${f1(b[1] - n[1] * H)}Z`, paint: "arrow" };
-  };
-  if (kind === "spin") {
-    const r = len / 2, a0 = (200 * Math.PI) / 180, a1 = (-70 * Math.PI) / 180;
-    const s0: P2 = [p[0] + Math.cos(a0) * r, p[1] + Math.sin(a0) * r], s1: P2 = [p[0] + Math.cos(a1) * r, p[1] + Math.sin(a1) * r];
-    const dir: P2 = [-Math.sin(a1), Math.cos(a1)];
-    const tip: P2 = [s1[0] + dir[0] * 2, s1[1] + dir[1] * 2];
-    return [{ d: `M${f1(s0[0])} ${f1(s0[1])}A${f1(r)} ${f1(r)} 0 1 1 ${f1(s1[0])} ${f1(s1[1])}`, paint: "arrow", line: true, width: W }, head(tip, dir)];
-  }
-  const dir: P2 = kind === "up" || kind === "ud" ? [0, -1] : kind === "down" ? [0, 1] : kind === "left" ? [-1, 0] : [1, 0];
-  const a: P2 = [p[0] - (dir[0] * len) / 2, p[1] - (dir[1] * len) / 2], b: P2 = [p[0] + (dir[0] * len) / 2, p[1] + (dir[1] * len) / 2];
-  const both = kind === "lr" || kind === "ud";
-  const a2: P2 = both ? [a[0] + dir[0] * H, a[1] + dir[1] * H] : a, b2: P2 = [b[0] - dir[0] * H, b[1] - dir[1] * H];
-  const out: Shape[] = [{ d: `M${f1(a2[0])} ${f1(a2[1])}L${f1(b2[0])} ${f1(b2[1])}`, paint: "arrow", line: true, width: W }, head(b, dir)];
-  if (both) out.push(head(a, [-dir[0], -dir[1]]));
-  return out;
-}
-
-function circlePath(p: P2, r: number) {
-  return `M${(p[0] - r).toFixed(1)} ${p[1].toFixed(1)}a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(2 * r).toFixed(1)} 0a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(-2 * r).toFixed(1)} 0Z`;
-}
 
 /** 매트가 필요한 동작: 발 말고 다른 곳이 바닥에 닿는 컷이 있으면. */
 export const needsMat = (spec: FigureSpec): boolean => spec.mat ?? spec.cuts.some((c) => (c.touch ?? []).some((t) => !/^(heel|toe|ball)/.test(t)));
@@ -714,6 +661,7 @@ export function drawFigure(spec: FigureSpec, opts: { glow?: readonly string[]; f
   const frame = opts.frame ?? frameFor(spec);
   const idx = opts.only === undefined ? spec.cuts.map((_, i) => i) : [Math.max(0, Math.min(spec.cuts.length - 1, opts.only))];
   const cuts = idx.map((i) => {
+    if (spec.foot) return drawFoot(spec.foot[i], frame, { glow: opts.glow, marks: opts.marks === false ? [] : (spec.marks ?? []).filter((m) => (m.cuts ?? [0]).includes(i)) });
     const posed = placeFull(fillPose(spec.cuts[i]), propsAt(spec, i));
     const marks = opts.marks === false ? [] : (spec.marks ?? []).filter((m) => (m.cuts ?? [0]).includes(i));
     return drawPosed(posed, frame, anchorX(posed, spec.anchor), { glow: opts.glow, mat: !!frame.mat, matX: frame.mat, marks });
@@ -723,6 +671,7 @@ export function drawFigure(spec: FigureSpec, opts: { glow?: readonly string[]; f
 
 /** 움직이는 그림 한 장면: t = 0 ~ 컷 수(컷 사이는 천천히 시작해 천천히 멈춤). */
 export function drawTween(spec: FigureSpec, t: number, frame: Frame, opts: { glow?: readonly string[] } = {}): Drawn {
+  if (spec.foot) return drawFoot(footAt(spec, t), frame, { glow: opts.glow });
   const posed = tweenPose(spec, t);
   return drawPosed(posed, frame, anchorX(posed, spec.anchor), { glow: opts.glow, mat: !!frame.mat, matX: frame.mat });
 }

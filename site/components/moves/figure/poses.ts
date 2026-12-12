@@ -40,7 +40,6 @@ const stride1: PoseSpec = { yaw: 15, pel: 4, tor: 9, head: 5, th: [34, -26], sh:
 // ── 근력 ──
 const squatLow = { pel: 38, tor: 40, th: both(88), sh: both(-28), ft: both(0), head: 20 } satisfies PoseSpec;
 const bridgeDown = legs([52, -4], [52, -4]);
-const bridgeUp = legs([40, -33], [40, -33]);
 const supine: PoseSpec = { pel: -90, tor: -90, head: -90, ua: both(92), fa: both(92) };
 const sideLie: PoseSpec = { pel: 90, tor: 90, head: 90, roll: -90, tilt: -4.2 };
 const quad: PoseSpec = { pel: 90, tor: 62, head: 72, th: both(0), sh: both(-90), ft: both(-175), ua: both(0), fa: both(0), touch: ["kneeR", "handR"] };
@@ -51,8 +50,26 @@ const hinge = { pel: 70, tor: 74, head: 62, th: both(6), sh: both(-8), ft: both(
 const halfR = ik(42, -41);
 const kneelHalf: PoseSpec = { yaw: 15, th: [halfR[0], 0], sh: [halfR[1], -88], ft: [0, -178], touch: ["heelR", "kneeL"] };
 
+// ── ㉑ 새 동작(21-F1) ──
+/** 팔을 몸통에 붙여 적은 각도(rel) → 몸통이 tor 만큼 숙었을 때의 화면 각도. */
+const lean = (tor: number, ua: Pair, fa: Pair): Pick<PoseSpec, "ua" | "fa"> => ({ ua: [ua[0] - tor, ua[1] - tor], fa: [fa[0] - tor, fa[1] - tor] });
+/** 손 허리 · 손 머리 뒤 · W(팔꿈치 옆구리 · 손 위) · 가슴 앞 깍지. */
+const HIPS = { sa: both(45), ua: both(0), fa: both(110), sr: both(-90) } satisfies PoseSpec;
+const HEAD = { sa: both(75), ua: both(20), fa: both(165), sr: both(70) } satisfies PoseSpec;
+const WARMS = { sa: both(40), ua: both(0), fa: both(110), sr: both(90) } satisfies PoseSpec;
+const CHEST = { sa: both(30), ua: both(15), fa: both(130), sr: both(-70) } satisfies PoseSpec;
+const SOFT = { th: both(10), sh: both(-6), ft: both(0) } satisfies PoseSpec;
+// 브리지: 어깨 · 위팔은 매트에(사진 뼈대와 같이), 엉덩이만 듦. 팔은 몸 옆 바닥에 손바닥을 대고 발 쪽으로.
+const bridgeArms = { ua: both(77), fa: both(90) } satisfies PoseSpec;
+const bridgeTop: PoseSpec = { pel: -122, tor: -122, head: -78, ...legs([40, -26], [40, -26]), ft: both(0), ...bridgeArms, touch: ["back", "head", "elbowR", "handR", "heelR", "toeR"] };
+const bridgeLow: PoseSpec = { ...supine, ...bridgeDown, ft: both(0), ...bridgeArms, touch: ["back", "elbowR", "handR", "heelR", "toeR"] };
+const prone: PoseSpec = { pel: 90, tor: 90, head: 96, th: both(-90), sh: both(-90), ft: both(-172), ua: both(88), fa: both(88), touch: ["front"] };
+const highPlank: PoseSpec = { pel: 67, tor: 67, head: 71, th: both(-67), sh: both(-67), ft: both(-125), ua: both(0), fa: both(0), touch: ["toeR", "handR"] };
+const quadToes: PoseSpec = { ...quad, ft: both(-150) };
+const brisk: FigureSpec = { anchor: "pelvis", cuts: [walk1, mirror(walk1)] };
+
 export const FIGURES: Record<string, FigureSpec> = {
-  "brisk-walk": { anchor: "pelvis", cuts: [walk1, mirror(walk1)] },
+  "brisk-walk": brisk,
   "easy-jog": { anchor: "pelvis", cuts: [jog1, mirror(jog1)] },
   "leg-swing-front": {
     anchor: "ankleL",
@@ -136,28 +153,24 @@ export const FIGURES: Record<string, FigureSpec> = {
       { yaw: 15, th: [2, 88], sh: [2, -2], ft: [0, 0], ua: [-16, 18], fa: [0, 40], touch: [] },
     ],
   },
-  bridge: {
-    anchor: "ankleR",
-    cuts: [
-      { ...supine, ...bridgeDown, ft: both(0), touch: ["back", "heelR", "toeR"] },
-      { ...supine, pel: -122, tor: -122, head: -100, ...bridgeUp, ft: both(0), ua: both(90), fa: both(90), touch: ["head", "heelR", "toeR"] },
-    ],
-  },
+  // 브리지 2컷(12/12 고침): 어깨 · 위팔이 매트에 닿고 엉덩이만 듦(전에는 머리만 닿고 어깨 · 팔이 떠 있었음). 사진 자세 뼈대.
+  bridge: { anchor: "ankleR", cuts: [bridgeLow, bridgeTop] },
   "single-leg-bridge": {
     anchor: "ankleR",
     cuts: [
-      { ...supine, th: [bridgeDown.th![0], 125], sh: [bridgeDown.sh![0], 125], ft: [0, 120], touch: ["back", "heelR", "toeR"] },
-      { ...supine, pel: -122, tor: -122, head: -100, th: [bridgeUp.th![0], 128], sh: [bridgeUp.sh![0], 128], ft: [0, 122], ua: both(90), fa: both(90), touch: ["head", "heelR", "toeR"] },
+      { ...bridgeLow, th: [bridgeDown.th![0], 125], sh: [bridgeDown.sh![0], 125], ft: [0, 120] },
+      { ...bridgeTop, th: [bridgeTop.th![0], 124], sh: [bridgeTop.sh![0], 124], ft: [0, 118] },
     ],
   },
   clamshell: {
     anchor: "pelvis",
     marks: [{ at: "kneeR", kind: "up", dx: 8, dy: 12, len: 16 }],
     props: [{ kind: "band", at: "thigh" }],
-    // 엉덩이 60° · 무릎 95° 굽혀 무릎은 앞, 발은 몸과 한 줄로 붙임. 밴드는 무릎 위 허벅지. 2컷 = 위 무릎만 열림.
+    // 옆으로 누움(12/12 고침): 아래 어깨 · 옆구리가 매트에, 아래 팔은 머리 밑 베개 · 위 손은 가슴 앞 바닥을 짚음.
+    // 엉덩이 55° · 무릎 95° 굽혀 무릎은 앞, 발은 몸과 한 줄로 붙임. 밴드는 무릎 위 허벅지. 2컷 = 위 무릎만 열림.
     cuts: [
-      { ...sideLie, yaw: 30, th: both(60), sh: both(-35), ft: both(-35), ua: [-87, 90], fa: [-80, 210], touch: ["side"] },
-      { ...sideLie, yaw: 30, th: both(60), sh: both(-35), ft: both(-35), ha: [30, 0], hr: [40, 0], ua: [-87, 90], fa: [-80, 210], touch: ["side"] },
+      { ...sideLie, yaw: 20, th: both(55), sh: both(-40), ft: both(-40), ua: [60, 175], fa: [70, 320], sa: [-30, 7], touch: ["side", "shoulderL"] },
+      { ...sideLie, yaw: 20, th: both(55), sh: both(-40), ft: both(-40), ha: [32, 0], hr: [40, 0], ua: [60, 175], fa: [70, 320], sa: [-30, 7], touch: ["side", "shoulderL"] },
     ],
   },
   "side-leg-raise": {
@@ -449,6 +462,440 @@ export const FIGURES: Record<string, FigureSpec> = {
     cuts: [
       { ...STAND, th: [49.8, 0], sh: [-6.2, 0], ft: [0, 0], ua: both(72), fa: both(80), touch: ["heelL", "toeL"] },
       { ...STAND, th: [58, 0], sh: [6, 0], ft: [0, 0], ua: both(72), fa: both(80), touch: ["heelL", "toeL"] },
+    ],
+  },
+
+  // ── ㉑ 새 동작(21-F1) — 준비 · 드릴 ──
+  "arm-circle": {
+    marks: [{ at: "handR", kind: "spin", dx: 0, dy: 0, len: 30, cuts: [0, 1] }],
+    cuts: [{ ...STAND, yaw: 60, sa: both(66), ua: both(60), fa: both(60) }, { ...STAND, yaw: 60, sa: both(66), ua: both(-55), fa: both(-55) }],
+  },
+  "torso-twist": {
+    anchor: "pelvis",
+    cuts: [
+      { yaw: 75, ...SOFT, ha: both(8), fr: both(8), twist: 45, sa: both(30), ua: both(20), fa: both(70), touch: FEET },
+      { yaw: 75, ...SOFT, ha: both(8), fr: both(8), twist: -45, sa: both(30), ua: both(20), fa: both(70), touch: FEET },
+    ],
+  },
+  "knee-hug": {
+    anchor: "ankleL",
+    cuts: [
+      { yaw: 18, th: [62, 0], sh: [-16, 0], ft: [0, 0], ua: both(30), fa: both(60), touch: ["heelL", "toeL"] },
+      { yaw: 18, tor: -3, th: [124, -2], sh: [-6, -2], ft: [-24, 0], ua: both(15), fa: both(85), touch: ["heelL", "toeL"] },
+    ],
+  },
+  "quad-pull": {
+    anchor: "ankleL",
+    cuts: [
+      { yaw: 22, th: [-12, 0], sh: [-44, 0], ft: [-62, 0], ua: [12, -12], fa: [24, 0], touch: ["toeR", "heelL", "toeL"] },
+      { yaw: 22, th: [-4, 0], sh: [-146, 0], ft: [-170, 0], ua: [-32, 165], fa: [-16, 170], sa: [7, 14], touch: ["heelL", "toeL"] },
+    ],
+  },
+  "toy-soldier": {
+    anchor: "ankleL",
+    cuts: [
+      { ...STAND, ua: both(88), fa: both(90) },
+      { yaw: 18, th: [80, -2], sh: [80, -2], ft: [68, 0], ua: both(88), fa: both(90), touch: ["heelL", "toeL"] },
+    ],
+  },
+  "side-shuffle": {
+    anchor: "pelvis",
+    marks: [{ at: "ankleL", kind: "left", dx: -26, dy: 6, len: 22, cuts: [0, 1] }],
+    cuts: [
+      { yaw: 90, pel: 14, tor: 16, th: both(32), sh: both(-12), ft: both(0), ha: both(18), fr: both(18), ua: both(30), fa: both(100), touch: FEET },
+      { yaw: 90, pel: 14, tor: 16, th: both(32), sh: both(-12), ft: both(0), ha: both(4), fr: both(4), ua: both(30), fa: both(100), touch: FEET },
+    ],
+  },
+  "calf-pump": {
+    marks: [{ at: "heelR", kind: "up", dx: -9, dy: 10, len: 16, cuts: [0] }, { at: "heelL", kind: "up", dx: -9, dy: 10, len: 16, cuts: [1] }],
+    cuts: [
+      { ...STAND, th: [22, 0], sh: [-22, 0], ft: [-24, 0], ua: [8, -8], fa: [20, 4], touch: ["toeR", "heelL", "toeL"] },
+      { ...STAND, th: [0, 22], sh: [0, -22], ft: [0, -24], ua: [-8, 8], fa: [4, 20], touch: ["toeL", "heelR", "toeR"] },
+    ],
+  },
+  "leg-cradle": {
+    anchor: "ankleL",
+    cuts: [
+      { yaw: 70, th: [60, 0], sh: [-20, 0], ft: [0, 0], hr: [30, 0], ha: [10, 0], ua: both(20), fa: both(60), touch: ["heelL", "toeL"] },
+      { yaw: 70, th: [88, -2], sh: [0, -2], ft: [10, 0], hr: [75, 0], ha: [25, 0], ua: [30, 35], fa: [80, 95], sa: [20, -10], touch: ["heelL", "toeL"] },
+    ],
+  },
+  "lunge-reach": {
+    anchor: "ballL",
+    cuts: [{ ...lunge2, yaw: 18, ua: both(-6), fa: both(6) }, { ...lunge2, yaw: 18, tor: -8, head: -4, ua: [-6, 172], fa: [6, 176] }],
+  },
+  "step-jack": {
+    anchor: "pelvis",
+    cuts: [{ yaw: 90, touch: FEET }, { yaw: 90, ha: both(14), fr: both(14), sa: both(165), ua: both(0), fa: both(0), touch: FEET }],
+  },
+  "slow-walk": brisk,
+  "fast-feet": {
+    anchor: "pelvis",
+    cuts: [
+      { yaw: 30, pel: 12, tor: 16, th: [44, 14], sh: [0, -14], ft: [-10, -25], ...runArms(-30, 40, false), touch: ["ballL"] },
+      { yaw: 30, pel: 12, tor: 16, th: [14, 44], sh: [-14, 0], ft: [-25, -10], ...runArms(-30, 40, true), touch: ["ballR"] },
+    ],
+  },
+
+  // ── ㉑ 새 동작 — 근력 · 서서 맨몸 ──
+  "reverse-lunge": {
+    anchor: "ankleL",
+    cuts: [{ ...STAND, ...CHEST }, { ...mirror(lunge2), yaw: 18, ...CHEST }],
+  },
+  "side-lunge": {
+    anchor: "pelvis",
+    cuts: [
+      { yaw: 90, ha: both(28), fr: both(28), ...CHEST, touch: FEET },
+      { yaw: 90, pel: 30, tor: 32, th: [50, 0], sh: [-30, 0], ft: [-5, 0], ha: [28, 44], fr: [28, 44], ...CHEST, ...lean(32, CHEST.ua, CHEST.fa), touch: FEET },
+    ],
+  },
+  "split-squat": { anchor: "ankleR", cuts: [{ ...lunge1, yaw: 25, ...HIPS }, { ...lunge2, yaw: 25, ...HIPS }] },
+  "good-morning": {
+    cuts: [
+      { ...STAND, ...SOFT, ...CHEST },
+      { ...STAND, pel: 68, tor: 72, head: 62, th: both(12), sh: both(-8), ft: both(0), ...CHEST, ...lean(72, CHEST.ua, CHEST.fa) },
+    ],
+  },
+  "standing-abduction": {
+    anchor: "ankleL",
+    cuts: [{ yaw: 90, ...HIPS, touch: FEET }, { yaw: 90, ...HIPS, ha: [34, 0], touch: ["heelL", "toeL"] }],
+  },
+  "standing-kickback": {
+    anchor: "ankleL",
+    props: [{ kind: "wall" }],
+    cuts: [
+      { yaw: 12, pel: 8, tor: 12, ft: both(0), ua: both(68), fa: both(78), touch: FEET },
+      { yaw: 12, pel: 14, tor: 18, th: [-34, 2], sh: [-38, 2], ft: [-60, 0], ua: both(66), fa: both(76), touch: ["heelL", "toeL"] },
+    ],
+  },
+  "single-leg-rdl": {
+    anchor: "ankleL",
+    cuts: [
+      { yaw: 15, th: [-6, 4], sh: [-60, -2], ft: [-70, 0], ua: both(0), fa: both(4), touch: ["heelL", "toeL"] },
+      { yaw: 15, pel: 80, tor: 82, head: 72, th: [-84, 10], sh: [-84, -6], ft: [-90, 0], ua: both(0), fa: both(4), touch: ["heelL", "toeL"] },
+    ],
+  },
+  "hip-hike": {
+    anchor: "ankleL",
+    marks: [{ at: "hipR", kind: "ud", dx: 0, dy: 16, len: 18, cuts: [0, 1] }],
+    cuts: [
+      // 골반 기울기 = 몸 전체 굴림(roll) + 디딘 다리 · 몸통을 거꾸로 세움(ha · bend). 든 다리는 무릎을 살짝 굽혀 바닥에서 띄움.
+      { yaw: 90, roll: 18, bend: -18, ha: [18, -18], th: [20, 0], sh: [-26, 0], ft: [0, 0], ...HIPS, touch: ["heelL", "toeL"] },
+      { yaw: 90, roll: -18, bend: 18, ha: [-18, 18], th: [20, 0], sh: [-26, 0], ft: [0, 0], ...HIPS, touch: ["heelL", "toeL"] },
+    ],
+  },
+  "standing-knee-elbow": {
+    anchor: "ankleL",
+    cuts: [
+      { yaw: 50, ...HEAD, touch: FEET },
+      { yaw: 50, tor: 22, twist: -30, th: [100, 0], sh: [10, 0], ft: [20, 0], ...lean(22, HEAD.ua, HEAD.fa), sa: HEAD.sa, sr: HEAD.sr, touch: ["heelL", "toeL"] },
+    ],
+  },
+  "knee-drive-hold": {
+    anchor: "ankleL",
+    cuts: [{ ...STAND }, { yaw: 18, th: [92, 0], sh: [2, 0], ft: [10, 0], ...runArms(-30, 60, false), touch: ["heelL", "toeL"] }],
+  },
+  "standing-side-crunch": {
+    anchor: "ankleL",
+    cuts: [
+      { yaw: 90, sa: [75, 45], ua: [20, 0], fa: [165, 110], sr: [70, -90], touch: FEET },
+      { yaw: 90, bend: 22, th: [70, 0], sh: [-10, 0], ft: [0, 0], ha: [45, 0], hr: [20, 0], sa: [75, 45], ua: [20, 0], fa: [165, 110], sr: [70, -90], touch: ["heelL", "toeL"] },
+    ],
+  },
+  "standing-wood-chop": {
+    anchor: "pelvis",
+    cuts: [
+      { yaw: 70, twist: 35, ha: both(8), fr: both(8), ua: both(150), fa: both(152), sa: [-25, 45], touch: FEET },
+      { yaw: 70, twist: -35, pel: 16, tor: 30, th: both(40), sh: both(-14), ft: both(0), ha: both(8), fr: both(8), ua: both(30), fa: both(32), sa: [40, -25], touch: FEET },
+    ],
+  },
+  "arm-swing": (() => {
+    const c: PoseSpec = { yaw: 12, ...SOFT, ...runArms(-45, 55, true), touch: FEET };
+    return { cuts: [c, mirror(c)] };
+  })(),
+  "ytw-raise": {
+    cuts: [
+      { yaw: 40, pel: 55, tor: 58, head: 46, th: both(22), sh: both(-10), ft: both(0), ...lean(58, both(170), both(172)), sa: both(30), touch: FEET },
+      { yaw: 40, pel: 55, tor: 58, head: 46, th: both(22), sh: both(-10), ft: both(0), ...lean(58, both(0), both(0)), sa: both(90), touch: FEET },
+    ],
+  },
+  "w-pull": {
+    cuts: [{ ...STAND, yaw: 80, sa: both(168), ua: both(0), fa: both(0) }, { ...STAND, yaw: 80, ...WARMS }],
+  },
+  "palm-press": {
+    cuts: [{ ...STAND, yaw: 55 }, { ...STAND, yaw: 55, sa: both(70), ua: both(20), fa: both(115), sr: both(-85) }],
+  },
+  "short-foot": {
+    marks: [{ at: "arch", kind: "up", dx: 0, dy: 26, len: 26, cuts: [1] }],
+    foot: [{ arch: 10, draw: 0, big: 0, rest: 0 }, { arch: 24, draw: 6, big: 0, rest: 0 }],
+    cuts: [{ ...STAND }, { ...STAND }],
+  },
+  "toe-yoga": {
+    marks: [{ at: "big", kind: "up", dx: -12, dy: 18, len: 26, cuts: [0] }, { at: "toe3", kind: "up", dx: -10, dy: 22, len: 26, cuts: [1] }],
+    foot: [{ arch: 12, draw: 0, big: 40, rest: 0 }, { arch: 12, draw: 0, big: 0, rest: 38 }],
+    cuts: [{ ...STAND }, { ...STAND }],
+  },
+  "heel-toe-walk": {
+    anchor: "pelvis",
+    cuts: [
+      { ...STAND, th: [10, -6], sh: [10, -6], ft: [-40, -46], ua: [-15, 15], fa: [0, 25], touch: ["toeR", "toeL"] },
+      { ...STAND, th: [8, -6], sh: [8, -6], ft: [36, 30], ua: [15, -15], fa: [25, 0], touch: ["heelR", "heelL"] },
+    ],
+  },
+  pogo: {
+    anchor: "pelvis",
+    marks: [{ at: "ankleR", kind: "ud", dx: 14, dy: 4, len: 18, cuts: [1] }],
+    cuts: [
+      { yaw: 18, th: both(8), sh: both(-6), ft: both(-28), ua: both(-10), fa: both(40), touch: ["ballR", "ballL"] },
+      { yaw: 18, th: both(4), sh: both(-2), ft: both(-45), ua: both(-14), fa: both(36), air: 10, touch: [] },
+    ],
+  },
+
+  // ── ㉑ 새 동작 — 근력 · 서서 밴드(코랄 고리 밴드) ──
+  "monster-walk": (() => {
+    const c: PoseSpec = { yaw: 35, pel: 18, tor: 22, th: [44, 6], sh: [-4, -42], ft: both(0), ha: both(14), fr: both(14), ua: both(30), fa: both(100), touch: FEET };
+    return { anchor: "pelvis", props: [{ kind: "band", at: "knee" }], cuts: [c, mirror(c)] } satisfies FigureSpec;
+  })(),
+  "band-standing-abduction": {
+    anchor: "ankleL",
+    props: [{ kind: "band", at: "ankle" }],
+    cuts: [{ yaw: 90, ...HIPS, touch: FEET }, { yaw: 90, ...HIPS, ha: [30, 0], touch: ["heelL", "toeL"] }],
+  },
+  "band-kickback": {
+    anchor: "ankleL",
+    props: [{ kind: "band", at: "ankle" }, { kind: "wall" }],
+    cuts: [
+      { yaw: 12, pel: 8, tor: 12, ft: both(0), ua: both(68), fa: both(78), touch: FEET },
+      { yaw: 12, pel: 12, tor: 16, th: [-28, 2], sh: [-30, 2], ft: [-50, 0], ua: both(66), fa: both(76), touch: ["heelL", "toeL"] },
+    ],
+  },
+  "band-knee-drive": {
+    anchor: "ankleL",
+    props: [{ kind: "band", at: "foot" }],
+    cuts: [{ ...STAND, ...HIPS }, { yaw: 18, ...HIPS, th: [92, 0], sh: [0, 0], ft: [5, 0], touch: ["heelL", "toeL"] }],
+  },
+  "band-squat": {
+    props: [{ kind: "band", at: "thigh" }],
+    cuts: [
+      { ...STAND, yaw: 35, ha: both(6), fr: both(6), ua: both(80), fa: both(86) },
+      { ...STAND, yaw: 35, ...squatLow, ha: both(14), fr: both(14), ua: both(92), fa: both(95) },
+    ],
+  },
+  "band-hamstring-curl": {
+    anchor: "ankleL",
+    props: [{ kind: "band", at: "ankle" }, { kind: "wall" }],
+    cuts: [
+      { yaw: 12, pel: 6, tor: 8, ua: both(72), fa: both(82), touch: FEET },
+      { yaw: 12, pel: 6, tor: 8, th: [-2, 0], sh: [-115, 0], ft: [-135, 0], ua: both(72), fa: both(82), touch: ["heelL", "toeL"] },
+    ],
+  },
+  "band-overhead-march": (() => {
+    const c: PoseSpec = { yaw: 35, th: [90, 0], sh: [0, 0], ft: [8, 0], sa: both(150), ua: both(0), fa: both(0), touch: ["heelL", "toeL"] };
+    return { anchor: "pelvis", props: [{ kind: "band", at: "hand" }], cuts: [c, mirror(c)] } satisfies FigureSpec;
+  })(),
+  "band-pull-apart": {
+    props: [{ kind: "band", at: "hand" }],
+    cuts: [{ ...STAND, yaw: 55, ua: both(90), fa: both(90), sa: both(12) }, { ...STAND, yaw: 55, ua: both(0), fa: both(0), sa: both(90) }],
+  },
+  "band-pull-down": {
+    props: [{ kind: "band", at: "hand" }],
+    cuts: [{ ...STAND, yaw: 80, sa: both(150), ua: both(0), fa: both(0) }, { ...STAND, yaw: 80, ...WARMS }],
+  },
+  "band-external-rotation": {
+    props: [{ kind: "band", at: "hand" }],
+    cuts: [{ ...STAND, yaw: 75, ua: both(0), fa: both(90), sr: both(-10) }, { ...STAND, yaw: 75, ua: both(0), fa: both(90), sr: both(55) }],
+  },
+  "band-row": {
+    props: [{ kind: "band", at: "hand" }],
+    cuts: [
+      { ...STAND, yaw: 25, ua: both(90), fa: both(90), sa: both(8) },
+      { ...STAND, yaw: 25, ua: [-40, 90], fa: [92, 90], sa: [20, 8] },
+    ],
+  },
+
+  // ── ㉑ 새 동작 — 근력 · 바닥 ──
+  "fire-hydrant": { anchor: "kneeL", cuts: [{ ...quad, yaw: -45, touch: ["kneeR", "kneeL", "handR"] }, { ...quad, yaw: -45, ha: [60, 0], touch: ["kneeL", "handR"] }] },
+  "donkey-kick": { anchor: "kneeL", cuts: [{ ...quad, yaw: 10 }, { ...quad, yaw: 10, th: [-88, 0], sh: [-178, -90], ft: [-178, -175], touch: ["kneeL", "handR"] }] },
+  "bridge-march": {
+    anchor: "ankleL",
+    cuts: [
+      { ...bridgeTop, touch: ["back", "head", "elbowR", "heelL", "toeL"] },
+      { ...bridgeTop, th: [122, bridgeTop.th![1]], sh: [36, bridgeTop.sh![1]], ft: [36, 0], touch: ["back", "head", "elbowR", "heelL", "toeL"] },
+    ],
+  },
+  "side-plank-abduction": {
+    anchor: "ankleR",
+    cuts: [
+      { pel: -90, tor: -90, head: -90, roll: 90, yaw: -20, tilt: 14, th: both(90), ft: both(90), sa: [90, 0], ua: [90, 88], fa: [180, 98], touch: ["elbowR"] },
+      { pel: -90, tor: -90, head: -90, roll: 90, yaw: -20, tilt: 14, th: both(90), ft: both(90), ha: [0, 34], sa: [90, 0], ua: [90, 88], fa: [180, 98], touch: ["elbowR"] },
+    ],
+  },
+  "hamstring-walkout": {
+    anchor: "neck",
+    cuts: [
+      { ...bridgeTop },
+      { ...bridgeTop, pel: -110, tor: -114, head: -80, ...legs([60, -18], [60, -18]), ft: both(20), touch: ["back", "head", "elbowR", "heelR"] },
+    ],
+  },
+  "side-lying-adductor": {
+    anchor: "pelvis",
+    cuts: [
+      { ...sideLie, tilt: -3, th: [-10, -90], sh: [-100, -90], ft: [-100, -90], ha: [-20, 0], ua: [-87, 90], fa: [-80, 210], touch: ["side", "shoulderL"] },
+      { ...sideLie, tilt: -3, th: [-10, -90], sh: [-100, -90], ft: [-100, -90], ha: [-20, -22], ua: [-87, 90], fa: [-80, 210], touch: ["side", "shoulderL"] },
+    ],
+  },
+  "bear-hold": {
+    anchor: "handR",
+    marks: [{ at: "kneeR", kind: "up", dx: 0, dy: -8, len: 14, cuts: [1] }],
+    cuts: [{ ...quadToes, touch: ["kneeR", "handR", "toeR"] }, { ...quadToes, pel: 96, tor: 72, head: 78, th: both(24), sh: both(-84), ft: both(-130), touch: ["toeR", "handR"] }],
+  },
+  "leg-lower": {
+    anchor: "pelvis",
+    cuts: [
+      { ...supine, th: both(180), sh: both(180), ft: both(160), ...bridgeArms, touch: ["back", "elbowR", "handR"] },
+      { ...supine, th: [108, 180], sh: [108, 180], ft: [88, 160], ...bridgeArms, touch: ["back", "elbowR", "handR"] },
+    ],
+  },
+  superman: {
+    anchor: "pelvis",
+    cuts: [prone, { ...prone, tor: 66, head: 62, th: both(-110), sh: both(-110), ft: both(-178), ua: both(96), fa: both(96), touch: ["seat"] }],
+  },
+  "push-up": {
+    anchor: "ballR",
+    cuts: [highPlank, { ...highPlank, pel: 80, tor: 80, head: 82, th: both(-80), sh: both(-80), ft: both(-110), ua: both(-70), fa: both(35) }],
+  },
+  "prone-y": {
+    anchor: "pelvis",
+    cuts: [
+      { ...prone, yaw: 40, ua: both(77), fa: both(83), sa: both(30), touch: ["front", "handR"] },
+      { ...prone, yaw: 40, tor: 82, head: 86, ua: both(104), fa: both(104), sa: both(30), touch: ["seat"] },
+    ],
+  },
+  "shoulder-tap": {
+    anchor: "ballR",
+    cuts: [
+      { ...highPlank, yaw: 20, pel: 69, tor: 69, head: 73, th: both(-69), sh: both(-69), ft: both(-105), ha: both(10), fr: both(10) },
+      { ...highPlank, yaw: 20, pel: 69, tor: 69, head: 73, th: both(-69), sh: both(-69), ft: both(-105), ha: both(10), fr: both(10), ua: [70, 0], fa: [170, 0], sa: [-30, 7], touch: ["toeR", "handL"] },
+    ],
+  },
+  "band-bridge": {
+    anchor: "ankleR",
+    props: [{ kind: "band", at: "thigh" }],
+    cuts: [{ ...bridgeLow, ha: both(4) }, { ...bridgeTop, ha: both(9) }],
+  },
+  "band-dead-bug": {
+    anchor: "pelvis",
+    props: [{ kind: "band", at: "hand" }],
+    cuts: [
+      { ...supine, yaw: 20, th: both(180), sh: both(90), ft: both(90), ua: both(180), fa: both(180), sa: both(14), touch: ["back"] },
+      { ...supine, yaw: 20, th: [100, 180], sh: [100, 90], ft: [80, 90], ua: both(180), fa: both(180), sa: both(14), touch: ["back"] },
+    ],
+  },
+  "pallof-press": {
+    // 가슴 높이 기둥에 건 밴드를 옆에 두고 섬: 기둥 ↔ 두 손. 몸이 돌아가지 않게 버팀.
+    props: [{ kind: "post", at: "neck", side: -70 }, { kind: "band", at: "post" }],
+    cuts: [
+      { yaw: 60, ...SOFT, ha: both(8), fr: both(8), ua: both(20), fa: both(150), touch: FEET },
+      { yaw: 60, ...SOFT, ha: both(8), fr: both(8), ua: both(86), fa: both(88), touch: FEET },
+    ],
+  },
+  "nordic-curl": {
+    anchor: "kneeR",
+    cuts: [
+      { yaw: 15, th: both(0), sh: both(-90), ft: both(-178), ua: both(0), fa: both(6), touch: ["kneeR", "shinR"] },
+      { yaw: 15, pel: 55, tor: 55, head: 50, th: both(55), sh: both(-90), ft: both(-178), ua: both(70), fa: both(80), touch: ["kneeR", "shinR"] },
+    ],
+  },
+  "copenhagen-plank": {
+    anchor: "elbowR",
+    props: [{ kind: "bench", under: "footL", h: 40 }],
+    cuts: [
+      { pel: -90, tor: -90, head: -90, roll: 90, yaw: -20, tilt: 2, bend: -36, th: [90, 90], ft: both(90), ha: [-12, 12], sa: [90, 0], ua: [90, 88], fa: [180, 98], touch: ["side", "elbowR"] },
+      { pel: -90, tor: -90, head: -90, roll: 90, yaw: -20, tilt: 6, th: [90, 90], ft: both(90), sa: [90, 0], ua: [90, 88], fa: [180, 98], touch: ["elbowR"] },
+    ],
+  },
+
+  // ── ㉑ 새 동작 — 마무리 늘이기(서서) ──
+  "deep-breath": {
+    marks: [{ at: "waist", kind: "right", dx: 14, dy: 0, len: 12, cuts: [1] }],
+    cuts: [
+      { ...STAND, yaw: 30, tor: 4, head: 6, sa: both(30), ua: both(10), fa: both(100), sr: both(-80) },
+      { ...STAND, yaw: 30, tor: -6, head: -6, sa: both(30), ua: both(4), fa: both(94), sr: both(-80) },
+    ],
+  },
+  "standing-hamstring-stretch": {
+    anchor: "ankleR",
+    cuts: [
+      { yaw: 15, ...legs([30, -78], [-8, -82]), ft: [60, 0], ...HIPS, touch: ["heelR", "heelL", "toeL"] },
+      { yaw: 15, pel: 48, tor: 52, head: 44, ...legs([38, -60], [2, -62]), ft: [60, 0], ...lean(52, both(40), both(70)), touch: ["heelR", "heelL", "toeL"] },
+    ],
+  },
+  "standing-figure-four": {
+    anchor: "ankleL",
+    cuts: [
+      { yaw: 30, pel: 8, tor: 12, th: [95, 22], sh: [-5, -12], ft: [5, 0], hr: [75, 0], ...lean(12, both(80), both(90)), touch: ["heelL", "toeL"] },
+      { yaw: 30, pel: 34, tor: 40, th: [105, 56], sh: [0, -22], ft: [10, 0], hr: [75, 0], ...lean(40, both(90), both(100)), touch: ["heelL", "toeL"] },
+    ],
+  },
+  "standing-hip-flexor-stretch": {
+    anchor: "ankleR",
+    marks: [{ at: "pelvis", kind: "right", dx: 16, dy: 0, len: 14, cuts: [1] }],
+    cuts: [
+      { yaw: 18, th: [20.1, -23.5], sh: [20.1, -46.1], ft: [0, -50], ...HIPS, touch: ["heelR", "toeR", "toeL"] },
+      { yaw: 18, tor: -4, ...legs([30, -70], [-48, -58]), ft: [0, -55], ...HIPS, touch: ["heelR", "toeR", "toeL"] },
+    ],
+  },
+  "it-band-stretch": {
+    anchor: "pelvis",
+    cuts: [
+      { yaw: 90, ha: [-8, 6], touch: FEET },
+      { yaw: 90, ha: [-8, 6], bend: -20, sa: [168, 7], ua: [0, 0], fa: [0, 10], touch: FEET },
+    ],
+  },
+  "forward-fold": {
+    cuts: [
+      { ...STAND, ...SOFT },
+      { ...STAND, pel: 86, tor: 122, head: 150, th: both(14), sh: both(-6), ft: both(0), ua: both(4), fa: both(6) },
+    ],
+  },
+  "wide-fold": {
+    anchor: "pelvis",
+    cuts: [
+      { yaw: 45, ha: both(24), fr: both(24), ...HIPS, touch: FEET },
+      { yaw: 45, pel: 80, tor: 100, head: 120, th: both(4), sh: both(4), ft: both(0), ha: both(24), fr: both(24), ua: both(0), fa: both(2), sa: both(14), touch: FEET },
+    ],
+  },
+  "standing-shin-stretch": {
+    anchor: "ankleL",
+    cuts: [{ ...STAND, ...HIPS }, { yaw: 18, ...HIPS, th: [-16, 6], sh: [-36, -4], ft: [-110, 0], touch: ["toeR", "heelL", "toeL"] }],
+  },
+  "standing-toe-stretch": {
+    anchor: "ankleL",
+    cuts: [{ ...STAND, ...HIPS }, { yaw: 18, ...HIPS, th: [-20, 6], sh: [-40, -4], ft: [-55, 0], touch: ["toeR", "heelL", "toeL"] }],
+  },
+  "chest-opener": {
+    cuts: [
+      { ...STAND, yaw: 30, ua: both(-20), fa: both(-20), sa: both(4) },
+      { ...STAND, yaw: 30, tor: -8, head: -10, ua: both(-55), fa: both(-55), sa: both(4) },
+    ],
+  },
+  "cross-arm-stretch": {
+    cuts: [
+      { ...STAND, yaw: 75 },
+      { ...STAND, yaw: 75, ua: [90, 50], fa: [90, 130], sa: [-80, -30] },
+    ],
+  },
+  "standing-twist": {
+    anchor: "pelvis",
+    cuts: [
+      { yaw: 75, ...SOFT, sa: both(20), ua: both(45), fa: both(120), sr: both(-60), touch: FEET },
+      { yaw: 75, ...SOFT, sa: both(20), ua: both(45), fa: both(120), sr: both(-60), twist: -55, touch: FEET },
+    ],
+  },
+  "standing-cat-cow": {
+    cuts: [
+      { ...STAND, pel: 40, tor: 74, head: 110, th: both(42), sh: both(-18), ft: both(0), ...lean(74, both(70), both(70)) },
+      { ...STAND, pel: 40, tor: 40, head: 18, th: both(42), sh: both(-18), ft: both(0), ...lean(40, both(30), both(30)) },
     ],
   },
 };

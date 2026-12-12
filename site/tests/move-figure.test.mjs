@@ -1,5 +1,6 @@
 // 동작 그림(⑰ · ⑱-17) 시험 — components/moves/figure/{body,draw,poses}.ts.
-// 사전 옛 60동작 빠짐 0(㉑ 새 73은 21-F1 이 채움) · 이상한 자세 0(무릎 · 팔꿈치 반대로 꺾임 · 바닥 아래로 뚫림 · 몸 마디 길이 바뀜) · 컷끼리 같은 틀.
+// 사전 133동작 빠짐 0(㉑ 21-F1 이 새 73을 채움) · 이상한 자세 0(무릎 · 팔꿈치 반대로 꺾임 · 바닥 아래로 뚫림 · 몸 마디 길이 바뀜) · 컷끼리 같은 틀.
+// 발 확대 그림(발 아치 세우기 · 발가락 따로 들기) · 브리지 어깨 · 위팔이 매트에 · 클램쉘 옆으로 누움 · 밴드 = 코랄.
 //   node --experimental-strip-types --test tests/move-figure.test.mjs
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -35,16 +36,70 @@ function everyPose(spec) {
 
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
-// ㉑ 판 2 에서 사전에 들어온 73동작(새 70 + 옛 근력에서 옮긴 3)은 그림 방(21-F1)이 그려 넣을 때까지 그림 없음(MoveFigure 는 null).
-// 그림 60개가 하나라도 빠지거나 사전에 없는 그림이 생기면 실패. 21-F1 이 그림을 더하면 60 · 73 숫자를 133 · 0 으로.
-test("사전 옛 60동작 모두 그림이 있고 남는 그림도 없다(id 로 묶음) · 그림 없는 동작은 ㉑ 새 73뿐", () => {
+// ㉑ 21-F1: 사전 133동작(옛 60 + 새 70 + 옛 근력에서 옮긴 3) 모두 그림이 있다. 하나라도 빠지거나 사전에 없는 그림이 생기면 실패.
+test("사전 133동작 모두 그림이 있고 남는 그림도 없다(id 로 묶음) · 그림 없는 동작 0", () => {
   assert.equal(MOVES.length, 133);
   const ids = MOVES.map((move) => move.id);
   const missing = ids.filter((id) => !Object.hasOwn(FIGURES, id));
   const extra = Object.keys(FIGURES).filter((id) => !ids.includes(id));
-  assert.equal(Object.keys(FIGURES).length, 60);
-  assert.equal(missing.length, 73, `그림 없는 동작 ${missing.length}개`);
+  assert.equal(Object.keys(FIGURES).length, 133);
+  assert.equal(missing.length, 0, `그림 없는 동작 ${missing.length}개: ${missing.join(", ")}`);
   assert.deepEqual(extra, [], `사전에 없는 그림: ${extra.join(", ")}`);
+});
+
+test("발 확대 그림은 발 아치 세우기 · 발가락 따로 들기 둘뿐 · 컷마다 발 자세 하나", () => {
+  const foot = ENTRIES.filter(([, spec]) => spec.foot).map(([id]) => id).sort();
+  assert.deepEqual(foot, ["short-foot", "toe-yoga"]);
+  for (const id of foot) {
+    const spec = FIGURES[id];
+    assert.equal(spec.foot.length, spec.cuts.length, id);
+    const { frame, cuts } = D.drawFigure(spec);
+    // 발 확대 = 발끝 · 아치 · 엄지 점이 있고, 어느 컷이든 발가락 · 발바닥이 바닥선 위
+    for (const d of cuts) {
+      for (const k of ["heel", "arch", "ball", "big", "toe2", "toe5"]) assert.ok(d.points[k], `${id} ${k}`);
+      for (const k of ["heel", "ball", "big", "toe2", "toe3", "toe4", "toe5"]) assert.ok(d.points[k][1] <= frame.floorY + 0.5, `${id} ${k} 바닥 아래`);
+    }
+  }
+});
+
+test("천천히 걷기는 빠르게 걷기 그림을 같이 쓴다", () => {
+  assert.equal(FIGURES["slow-walk"], FIGURES["brisk-walk"]);
+});
+
+// 코드 그림은 사진의 자세 뼈대이기도 하다: 눕는 브리지 꼴은 어깨(등 위) · 위팔(팔꿈치) · 손이 매트에 닿고 엉덩이만 든다.
+test("브리지 꼴 동작: 모든 컷에서 등 위 · 팔꿈치 · 손이 매트에 닿는다(어깨 · 팔이 뜨지 않음)", () => {
+  const bad = [];
+  for (const id of ["bridge", "single-leg-bridge", "bridge-march", "band-bridge", "hamstring-walkout"]) {
+    FIGURES[id].cuts.forEach((cut, i) => {
+      for (const t of ["back", "elbowR"]) if (!(cut.touch ?? []).includes(t)) bad.push(`${id} 컷${i + 1} ${t} 없음`);
+      const h = D.contactHeights(D.placeFull(B.fillPose(cut), FIGURES[id].props ?? []));
+      for (const t of ["back", "elbowR", "handR"]) if (Math.abs(h[t]) > TOUCH_GAP) bad.push(`${id} 컷${i + 1} ${t} ${h[t].toFixed(1)}cm 뜸`);
+    });
+    // 2컷(위) = 엉덩이가 매트에서 뜸
+    const top = D.contactHeights(D.placeFull(B.fillPose(FIGURES[id].cuts[1]), FIGURES[id].props ?? []));
+    if (top.seat < 15) bad.push(`${id} 2컷 엉덩이 ${top.seat.toFixed(1)}cm`);
+  }
+  assert.deepEqual(bad, []);
+});
+
+test("클램쉘 · 옆으로 누운 동작: 몸을 옆으로 굴려 눕고 옆구리 · 아래 어깨가 매트에", () => {
+  const bad = [];
+  for (const id of ["clamshell", "side-leg-raise", "side-lying-adductor"]) {
+    FIGURES[id].cuts.forEach((cut, i) => {
+      if (Math.abs(Math.abs(cut.roll ?? 0) - 90) > 1e-9) bad.push(`${id} 컷${i + 1} 옆으로 안 누움(roll ${cut.roll})`);
+      for (const t of ["side", "shoulderL"]) if (!(cut.touch ?? []).includes(t)) bad.push(`${id} 컷${i + 1} ${t} 없음`);
+    });
+  }
+  assert.deepEqual(bad, []);
+});
+
+test("밴드 동작은 그림에 밴드가 있고 밴드 색은 코랄 토큰(사진의 고리 밴드와 같음)", async () => {
+  const noBand = MOVES.filter((m) => m.gear === "band" && !(FIGURES[m.id].props ?? []).some((p) => p.kind === "band")).map((m) => m.id);
+  assert.deepEqual(noBand, []);
+  const css = await readFile(new URL("../components/moves/move-figure.css", import.meta.url), "utf8");
+  assert.match(css, /--mf-band:\s*var\(--coral[a-z-]*\);/);
+  assert.doesNotMatch(css, /--mf-band:[^;]*green/);
+  assert.equal(D.PAINT.band, "var(--mf-band)");
 });
 
 test("동작마다 핵심 자세 2~3컷", () => {
