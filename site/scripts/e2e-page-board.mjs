@@ -1,5 +1,5 @@
 // ⑲ 게시판 화면(19-B1 · REVISION §62-6 · 62-14)을 브라우저에서 본다(폰 390 · 아이패드 820 · PC 1440, 가로 넘침 0 · 접근성(axe) 0 · 콘솔 오류 0 · 글자 맞춤 0).
-// 1) 스위치 꺼짐(board.enabled false): /board/ · /board/post/ · /board/write/ = "준비 중"만, 게시판 함수 0번 · 모임 탭 줄 · 3칸 · 메뉴 어디에도 /board/ 링크 0.
+// 1) 스위치 꺼짐(board.enabled false): /board/ · /board/post/ · /board/write/ = "준비 중"만, 게시판 함수 0번 · 모임 탭 줄 · 3칸 · PC 메뉴(gate) 어디에도 /board/ 링크 0.
 // 2) 켜짐 · 손님: 읽기 됨(공지 맨 위 · 베스트 딱지 · 말머리 칩 · 더 보기 20줄) · 글쓰기 · 추천 · 댓글 · ⋯ 를 누르면 공용 로그인 시트.
 // 3) 켜짐 · 회원: 글쓰기(말머리 → 제목 → 본문 · 쓰던 글 저장 · 막는 말 미리 거름) → 목록 맨 위 · 추천 누름/취소가 수에 바로 · 소통 규칙 동의 한 번 →
 //    댓글 바로 보임 · 답글 1단(@닉네임) · 신고 시트 사유 6 · 폰: 떠 있는 [글쓰기]와 마지막 글 겹침 0 · 댓글 칸이 아래 탭에 안 가림 · 모임 3칸 [정모 · 게시판 · 피드].
@@ -179,6 +179,8 @@ try {
     await withPage(width, height, { signedIn: false, enabled: true }, async (page) => {
       await open(page, "/board/", ".bd-row");
       assert.equal((await page.locator(".bd-meetsw a").allInnerTexts()).join(" · "), "정모 · 게시판 · 피드", `${width}: 모임 3칸`);
+      if (width >= 1280) await page.locator('.sh-subs a[href="/board/"][aria-current="page"]').waitFor({ timeout: 10_000 }); // 켜짐 = PC 메뉴 모임 맨 위 게시판(마운트 뒤)
+      if (width >= 1280) assert.equal(await page.locator(".sh-subs a").first().innerText(), "게시판", `${width}: 모임 묶음 맨 위`);
       assert.equal(await page.locator(".bd-row").first().locator(".bd-cat").innerText(), "공지", `${width}: 공지 맨 위`);
       assert.ok(await page.locator(".bd-row .bd-best").count() >= 1, `${width}: 베스트 딱지`);
       assert.equal(await page.locator(".bd-list > .bd-row:not(.bd-row--pin)").count(), 20, `${width}: 20줄`);
@@ -319,6 +321,7 @@ try {
   await withPage(320, 640, { signedIn: false, enabled: true }, async (page) => {
     await open(page, "/board/", ".bd-row");
     const clipped = await page.evaluate(() => [...document.querySelectorAll(".sh-tabs .sh-tab-lb")].filter((el) => el.scrollWidth > el.clientWidth + 1 || el.getBoundingClientRect().right > window.innerWidth).map((el) => el.textContent));
+    assert.ok((await page.locator(".sh-tabs .sh-tab-lb").allInnerTexts()).includes("대회·코스"), "320: 폰 아래 탭 이름 대회·코스");
     assert.deepEqual(clipped, [], "320: 아래 탭 글자 잘림 0");
     assert.equal(await noOverflow(page), true, "320: 게시판 가로 넘침");
   });

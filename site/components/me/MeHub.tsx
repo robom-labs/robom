@@ -10,6 +10,7 @@ import { SearchField } from "@/components/search/SearchField";
 import { filterByWords, searchWords } from "@/components/search/order";
 import { MenuIcon } from "@/components/shell/MenuIcon";
 import { NotifyBell } from "@/components/shell/NotifyBell";
+import { useGateOpen } from "@/components/shell/board-gate";
 import { hubMenu } from "@/components/shell/hub-menu";
 import { NAV_ALL, NAV_GROUPS } from "@/components/shell/nav";
 import { PHONE_TABS } from "@/components/shell/phone-tabs";
@@ -23,7 +24,7 @@ import { memberLevel } from "./level";
 import "./me-hub.css";
 
 const MENU = hubMenu(NAV_GROUPS, PHONE_TABS, { skip: ["me", "settings", "help"], subsOf: ["meet"] });
-/** 게시판(19-B1 이 메뉴 목록에 넣음)이 생기면 "내 글"이 그쪽으로. 그 전에는 칸을 그리지 않는다(없는 쪽으로 보내지 않게). */
+/** 게시판(19-B1 이 메뉴 목록에 넣음)이 생기면 "내 글"이 그쪽으로. 서버 스위치(gate)가 꺼져 있으면 칸을 그리지 않는다(없는 쪽으로 보내지 않게). */
 const BOARD = NAV_ALL.flatMap((entry) => [entry, ...(entry.subs ?? [])]).find((entry) => entry.href.startsWith("/board/")) ?? null;
 
 function MenuGlyph({ item }: { item: (typeof MENU)[number] }) {
@@ -62,7 +63,9 @@ export function MeHub() {
   const myRace = useMyRace();
   const raceHref = view.status === "member" && myRace ? `/races/${myRace}/` : "/races/";
   const [query, setQuery] = useState("");
-  const shown = filterByWords(MENU, query, (item) => item.label);
+  // ⑲ 게시판 칸은 서버 스위치를 따름(첫 그림 = 숨김 · 판정은 lib/live/board-site 한 곳).
+  const boardOpen = useGateOpen("board");
+  const shown = filterByWords(MENU.filter((item) => !item.gate || boardOpen), query, (item) => item.label);
   const searching = searchWords(query) !== null;
   return (
     <div className="me-hub">
@@ -78,7 +81,7 @@ export function MeHub() {
         <A href={raceHref}><span><IconFlag size={24} /></span>내 대회</A>
         {/* 내 정모: 모임에 "내 정모" 거르기가 아직 없어 모임 화면으로(19-M1 뒤 그 거르기로). */}
         <A href="/meet/"><span><NavIcon name="meet" size={24} /></span>내 정모</A>
-        {BOARD && <A href={BOARD.href}><span><IconList size={24} /></span>내 글</A>}
+        {BOARD && boardOpen && <A href={BOARD.href}><span><IconList size={24} /></span>내 글</A>}
       </nav>
       {/* ④ 찾기 칸 + 전체 메뉴(아래 탭에 없는 곳) */}
       <SearchField value={query} onChange={setQuery} placeholder="메뉴 찾기" onSubmit={(value) => { if (searchWords(value) && !shown.length) openSearch({ query: value }); }} />

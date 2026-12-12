@@ -14,8 +14,9 @@ import { RobomLogo, RobomMascot } from "../brand/RobomLogo";
 import { NavIcon, UtilIcon } from "../nav-icons";
 import { A } from "../ui/A";
 import { NAV_ALL, NAV_GROUPS, isOn, type NavItem, type NavKey } from "./nav";
-import { PHONE_TABS, PHONE_TAB_CENTER } from "./phone-tabs";
+import { PHONE_TABS, PHONE_TAB_CENTER, phoneTabLabel } from "./phone-tabs";
 import { ProfileButton } from "./ProfileButton";
+import { GatedLink } from "./board-gate";
 import { MenuIcon } from "./MenuIcon";
 import { NotifyBell } from "./NotifyBell";
 import { OverlayButton, ShortcutHint } from "./OverlayButton";
@@ -37,7 +38,7 @@ function NavLink({ item, active }: { item: NavItem; active?: NavKey }) {
       </A>
       {on && item.subs && (
         <div className="sh-subs" role="group" aria-label={`${item.label} 안`}>
-          {item.subs.map((sub) => <A key={sub.key} href={sub.href} aria-current={sub.on && sub.on === active ? "page" : undefined}>{sub.label}</A>)}
+          {item.subs.map((sub) => <GatedLink key={sub.key} gate={sub.gate} href={sub.href} aria-current={sub.on && sub.on === active ? "page" : undefined}>{sub.label}</GatedLink>)}
         </div>
       )}
     </>
@@ -116,7 +117,7 @@ export function AppShell({ active, children, preview = false, bleed = false, mai
           return (
             <A key={entry.key} href={entry.href} aria-current={on ? "page" : undefined} className={center ? "sh-tab-rec" : undefined}>
               <span className="sh-tab-ic">{center ? <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true" focusable="false"><path d="M12 5.5v13M5.5 12h13" /></svg> : <MenuIcon item={entry} on={on} size={28} />}</span>
-              <span className="sh-tab-lb">{entry.label}</span>
+              <span className="sh-tab-lb">{phoneTabLabel(entry)}</span>
             </A>
           );
         })}

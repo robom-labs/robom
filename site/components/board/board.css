@@ -29,9 +29,7 @@
 .bd-av { display: inline-grid; place-items: center; flex: none; border: 2px solid var(--c-accent); border-radius: 50%; background: var(--c-accent-tint); color: var(--c-accent-ink); font-size: var(--fs-sub); font-weight: var(--fw-heavy); }
 
 /* 목록 머리: 찾기 · 탭 · 칩 */
-.bd-find { display: flex; align-items: center; gap: var(--sp-2); min-height: var(--btn-md); margin: 0 0 var(--sp-3); padding: 0 var(--sp-4); border: 1.5px solid var(--c-line); border-radius: var(--rad-md); background: var(--c-surface); color: var(--c-text-2); }
-.bd-find:focus-within { border-color: var(--c-accent); }
-.bd-find input { flex: 1; min-width: 0; min-height: var(--tap); border: 0; outline: 0; background: transparent; color: var(--c-text); font: inherit; font-size: var(--fs-body); }
+.bd-find { margin: 0 0 var(--sp-3); } /* 공용 찾기 칸(components/search/SearchField)에 자리만 */
 .bd-tabs { display: flex; gap: var(--sp-4); margin: var(--sp-2) 0 var(--sp-2); }
 .bd-tabs button { position: relative; min-height: var(--tap); padding: 0 2px; color: var(--c-text-3); font-size: var(--fs-subtitle); font-weight: var(--fw-heavy); }
 .bd-tabs button[aria-selected="true"] { color: var(--c-text); }

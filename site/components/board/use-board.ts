@@ -6,11 +6,12 @@ import { useMemberView } from "@/components/auth/member";
 import { useLiveDb } from "@/components/meet/live-db";
 import { useSession } from "@/lib/auth/session";
 import { boardOn } from "@/lib/live/board";
+import { setBoardServerOn } from "@/lib/live/board-site";
 import type { LiveDb } from "@/lib/live/db";
 
 let asked: { db: LiveDb; on: Promise<boolean> } | null = null;
 function askOn(db: LiveDb) {
-  if (!asked || asked.db !== db) asked = { db, on: boardOn(db) };
+  if (!asked || asked.db !== db) asked = { db, on: boardOn(db).then((on) => { setBoardServerOn(on); return on; }) };
   return asked.on;
 }
 

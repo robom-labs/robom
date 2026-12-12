@@ -1,9 +1,9 @@
 "use client";
 // ⑲ 게시판 목록(62-6): 최신 | 베스트 · 말머리 칩(전체 + 5) · 공지(맨 위 2개까지) · 제목 찾기(두 글자부터) · 20줄씩 [더 보기] · 뒤로 오면 보던 자리.
 // 손님도 읽기. 글쓰기는 회원만(손님은 로그인 시트). 폰은 오른쪽 아래 떠 있는 [글쓰기] + 목록 아래 빈칸 64px(62-14 ⑦).
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { openLogin } from "@/components/auth/LoginSheet";
-import { IconSearch } from "@/components/icons";
+import { SearchField } from "@/components/search/SearchField";
 import { A } from "@/components/ui/A";
 import { Button, EmptyState, ErrorState, Skeleton } from "@/components/ui/ds";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -96,9 +96,8 @@ function BoardListOn() {
     if (me.status === "incomplete") { window.location.href = me.redirect; return; }
     openLogin("글을 쓰려면");
   };
-  const search = (event: FormEvent) => {
-    event.preventDefault();
-    const q = draft.trim().replace(/\s+/g, " ");
+  const search = (value: string) => {
+    const q = value.trim().replace(/\s+/g, " ");
     if (q && [...q].length < BOARD_LIMITS.searchMin) { setError("두 글자부터"); return; }
     change({ query: q, tab: "latest" });
   };
@@ -106,12 +105,8 @@ function BoardListOn() {
   return (
     <div className="bd" data-board-list="">
       <PageHeader title="게시판" action={<Button variant="primary" icon={<IcPen size={18} />} onClick={write} className="bd-write-top">글쓰기</Button>} />
-      {/* 찾기 칸: #234 합친 뒤 SearchField로(components/search/SearchField · 19-F2). */}
-      <form className="bd-find" role="search" onSubmit={search}>
-        <IconSearch size={20} />
-        <input type="search" value={draft} onChange={(event) => { setDraft(event.target.value); if (!event.target.value && view.query) change({ query: "" }); }}
-          placeholder="게시판 찾기" aria-label="제목 찾기" maxLength={BOARD_LIMITS.searchMax} enterKeyHint="search" />
-      </form>
+      <SearchField className="bd-find" value={draft} placeholder="게시판 찾기" label="제목 찾기" onSubmit={search}
+        onChange={(next) => { setDraft(next); if (!next && view.query) change({ query: "" }); }} />
 
       {!view.query && (
         <div className="bd-tabs" role="tablist" aria-label="게시판 보기">
