@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { SITE_BUILD_SHA, SITE_VERSION } from "@/app/app-data";
 import { PublicAccountLink } from "@/components/auth/ShellAuth";
-import { SUPPORT_EMAIL } from "@/lib/site";
+import { PREMIUM_VISIBLE, SUPPORT_EMAIL } from "@/lib/site";
 import { RobomLogo } from "../brand/RobomLogo";
 import { IconMore } from "../icons";
 import { A } from "../ui/A";
@@ -18,7 +18,7 @@ const LINKS: { key: PublicNavKey; label: string; href: string }[] = [
   { key: "places", label: "러닝 코스", href: "/places/" },
   { key: "premium", label: "프리미엄", href: "/premium/" },
   { key: "help", label: "고객센터", href: "/help/" },
-];
+].filter((link) => PREMIUM_VISIBLE || link.key !== "premium"); // ㉒ §65-3: open 단계에는 프리미엄 칸 없음
 
 export function PublicNav({ current, bare = false }: { current?: PublicNavKey; bare?: boolean }) {
   return (
@@ -58,7 +58,8 @@ export function PublicFooter() {
           <A href="/terms/">이용약관</A>
           <A href="/privacy/">개인정보 처리방침</A>
           <A href="/terms/location/">위치기반서비스 이용약관</A>
-          <A href="/refund/">환불 안내</A>
+          {/* ㉒ §65-3 나: open 단계에는 바닥글에서도 /refund/ 를 뺀다. */}
+          {PREMIUM_VISIBLE && <A href="/refund/">환불 안내</A>}
           <A href="/help/">고객센터</A>
           <A href="/account/delete/">계정 지우기</A>
           <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>

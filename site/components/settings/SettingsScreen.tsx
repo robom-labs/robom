@@ -18,14 +18,14 @@ import { useSession } from "@/lib/auth/session";
 import { useLocation, useRegion } from "@/lib/region-store";
 import { LocateChip } from "@/components/region/LocateChip";
 import { WEB_LOCATE_ENABLED } from "@/lib/site";
-import { PREMIUM_EVENT_CHIP, PREMIUM_STATUS, REFUND_PROMISE, SUPPORT_EMAIL, mailto } from "@/lib/site";
+import { PREMIUM_EVENT_CHIP, PREMIUM_STATUS, PREMIUM_VISIBLE, REFUND_PROMISE, SUPPORT_EMAIL, mailto } from "@/lib/site";
 import type { DataNoteGroup } from "@/data/data-notes";
 import { AppQrModal, type QrTarget } from "./AppQrModal";
 import { NicknameChange } from "./NicknameChange";
 import { ConnectList } from "@/components/insights/ConnectList";
 import { DEFAULT_DISPLAY, DISPLAY_OPTIONS, samePrefs, saveDisplayPrefs, useDisplayPrefs, type DisplayPrefs } from "./display-prefs";
 
-export const SECTIONS = [
+const ALL_SECTIONS = [
   { key: "notify", label: "알림", icon: "M6 16.5V11a6 6 0 1 1 12 0v5.5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0" },
   { key: "connect", label: "기록·연결", icon: "M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM9.5 6.5l.7-4h3.6l.7 4M9.5 17.5l.7 4h3.6l.7-4M12 9.5V12l1.7 1.2" },
   { key: "account", label: "계정", icon: "M12 12.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c.8-4 3.8-6 7.5-6s6.7 2 7.5 6" },
@@ -36,7 +36,9 @@ export const SECTIONS = [
   { key: "help", label: "고객센터·약관", icon: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.4 9.3a2.7 2.7 0 1 1 3.9 2.4c-.8.5-1.3 1-1.3 2M12 17.2v.1" },
   { key: "leave", label: "로그아웃·탈퇴", icon: "M14 4.5h4.5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H14M10 8l-4 4 4 4M6 12h9.5" },
 ] as const;
-export type SectionKey = (typeof SECTIONS)[number]["key"];
+export type SectionKey = (typeof ALL_SECTIONS)[number]["key"];
+/** ㉒ §65-3: open 단계에는 "프리미엄·결제" 칸을 목차 · 주소(#premium)에서 뺀다(칸은 PREMIUM_VISIBLE 이 참일 때만). */
+export const SECTIONS = ALL_SECTIONS.filter((section) => PREMIUM_VISIBLE || section.key !== "premium");
 /** 목차 목록에는 없고 목차 맨 아래 작은 글자로만 여는 칸: 자료 안내(§56). */
 const EXTRA_KEYS = ["data"] as const;
 type PanelKey = SectionKey | (typeof EXTRA_KEYS)[number];
@@ -213,8 +215,9 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
               <Row title="톡방·정모" sub={member ? "새 톡 · 정모 하루 전" : (ex ? `참여 중인 톡방 ${ex.chatRooms.length} / ${ex.limits.chatRooms}개 · 정모 하루 전` : "새 톡 · 정모 하루 전")}>{ex ? <State on /> : <AppValue />}</Row>
             </Group>
             <Group title="로봄 소식">
-              <Row title="프리미엄 오픈 알림" sub="오픈 날이 정해지면 2주 전 · 3일 전">{ex ? <State on /> : <AppValue />}</Row>
-              <Row title="소식·혜택" sub="선택 · 새 기능과 할인">{ex ? <State on={false} /> : <AppValue />}</Row>
+              {PREMIUM_VISIBLE && <Row title="프리미엄 오픈 알림" sub="오픈 날이 정해지면 2주 전 · 3일 전">{ex ? <State on /> : <AppValue />}</Row>}
+              {/* ㉒ §65-3: open 단계에는 "할인" 낱말 없이 "소식 · 새 기능". */}
+              <Row title={PREMIUM_VISIBLE ? "소식·혜택" : "소식"} sub={PREMIUM_VISIBLE ? "선택 · 새 기능과 할인" : "선택 · 새 기능"}>{ex ? <State on={false} /> : <AppValue />}</Row>
               <Row title="방해 금지 시간" sub="소리 없이 모아 두기">{ex ? <span className="st-val">밤 10시 ~ 아침 7시</span> : <AppValue />}</Row>
             </Group>
           </Panel>
@@ -338,8 +341,8 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
             {!samePrefs(current, DEFAULT_DISPLAY) && !dirty && <p className="st-links"><button type="button" className="st-link" onClick={() => setDraft({ ...DEFAULT_DISPLAY })}>처음 값으로</button></p>}
           </Panel>
 
-          {/* 6 프리미엄·결제 */}
-          <Panel k="premium" active={active} title="프리미엄·결제" head={<span className="ui-chip ui-chip--coral">{REFUND_PROMISE}</span>}>
+          {/* 6 프리미엄·결제 — ㉒ §65-3: open 단계에는 칸 전체를 그리지 않는다(값 · 7일 환불 칩 · [값·혜택 보기] 포함). */}
+          {PREMIUM_VISIBLE && <Panel k="premium" active={active} title="프리미엄·결제" head={<span className="ui-chip ui-chip--coral">{REFUND_PROMISE}</span>}>
             <div className="st-prem">
               <div>
                 <p className="row"><b className="st-prem-name">무료 회원</b><span className="ui-pchip">{PREMIUM_EVENT_CHIP}</span></p>
@@ -353,7 +356,7 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
               <Row title="결제 내역"><span className="st-val">없음</span></Row>
             </Group>
             <p className="st-links"><A className="st-link" href="/refund/">환불 안내<IconChevronRight size={15} /></A></p>
-          </Panel>
+          </Panel>}
 
           {/* 7 데이터 내보내기 */}
           <Panel k="export" active={active} title="데이터 내보내기" head={<button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => openQr("앱에서 내 기록 내려받기", "설정 › 데이터 내보내기")}>앱에서 내보내기</button>}>
@@ -371,9 +374,10 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
           {/* 8 고객센터·약관 */}
           <Panel k="help" active={active} title="고객센터·약관">
             <Group title="고객센터" aside={<span className="ui-meta">평일 2일 안 답변</span>}>
-              <Row title="자주 묻는 질문" sub="기록·연결·결제"><A className="st-link" href="/help/">보기<IconChevronRight size={15} /></A></Row>
+              <Row title="자주 묻는 질문" sub={PREMIUM_VISIBLE ? "기록·연결·결제" : "기록·연결"}><A className="st-link" href="/help/">보기<IconChevronRight size={15} /></A></Row>
               <Row title="문의하기" sub={SUPPORT_EMAIL}><a className="st-link" href={mailto(`설정 문의 · 웹 v${SITE_VERSION}`)}>메일 쓰기<IconChevronRight size={15} /></a></Row>
-              <Row title="환불 안내와 요청" sub={REFUND_PROMISE}><A className="st-link" href="/refund/">보기<IconChevronRight size={15} /></A></Row>
+              {/* ㉒ §65-3: open 단계에는 결제가 없어 환불 줄도 없음(/refund/ 로 들어오는 링크 0). */}
+              {PREMIUM_VISIBLE && <Row title="환불 안내와 요청" sub={REFUND_PROMISE}><A className="st-link" href="/refund/">보기<IconChevronRight size={15} /></A></Row>}
             </Group>
             <Group title="약관·정책">
               <Row title="이용약관"><A className="st-link" href="/terms/">보기<IconChevronRight size={15} /></A></Row>

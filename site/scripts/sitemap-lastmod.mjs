@@ -2,6 +2,7 @@
 // - 매 배포마다 날짜를 바꾸지 않는다: 구글은 날짜가 정확할 때만 믿는다. 같은 자료면 같은 날짜가 나온다(빌드 날과 무관).
 // - 대회 상세 = 그 대회 checked(공식 페이지 확인한 날), 대회 목록·모음 = 대회 자료 기준일,
 //   장소 = 장소·안내·코스·사진 자료 중 가장 늦은 날, 약관·방침 = 시행일. 근거가 없는 쪽(프리미엄·고객센터 등)은 lastmod 를 적지 않는다.
+// - ㉒(REVISION §65-3): 사이트맵에 넣을 주소는 site-routes.mjs 의 sitemapRoutes 하나 — open 단계에는 /premium/ 이 빠진다(sitemapSkipRoutes).
 import { readFile } from "node:fs/promises";
 
 const siteRoot = new URL("..", import.meta.url);

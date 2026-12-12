@@ -17,6 +17,26 @@ export const INSTALL_QR_SRC = "/install/qr/runningbom.svg";
  *  켠 날부터 1개월 안에 위치기반서비스사업 신고(OPS I3). 끄면 동네는 직접 고르기만 남는다. */
 export const WEB_LOCATE_ENABLED = true;
 
+/**
+ * ㉒(REVISION §65-3 가): 여는 단계 스위치 하나. 사이트는 정적 파일이라 빌드할 때 정해진다(서버 스위치를 읽고 그리면 옛 화면이 번쩍임).
+ *   open   = 지금. 전부 무료 · 프리미엄 화면 · 값 · 버튼 · 칩 · 메뉴를 통째로 가림(지우지 않음).
+ *   notice = 나중. 무료 그대로 · 바뀔 것 알림(프리미엄 화면 보임).
+ *   paid   = 나중. 일부 유료(옛 프리미엄 화면 그대로).
+ * 빌드 때 NEXT_PUBLIC_LAUNCH_PHASE=paid 를 주면 그 값으로 굽는다(검수 · 시험용). 다른 곳은 PREMIUM_VISIBLE 만 읽는다.
+ * PREMIUM_OPEN · PREMIUM_PLANS · PREMIUM_LIMITS · TASTE_ROWS · TASTE_LIMIT 값은 그대로 두고 읽는 곳만 감싼다.
+ */
+export type LaunchPhase = "open" | "notice" | "paid";
+export const LAUNCH_PHASES: readonly LaunchPhase[] = ["open", "notice", "paid"];
+/** 빌드 값 → 단계. 모르는 값 · 빈 값은 fallback(기본 "open"). */
+export function pickLaunchPhase(raw: string | undefined | null, fallback: LaunchPhase = "open"): LaunchPhase {
+  const value = (raw ?? "").trim().toLowerCase();
+  return (LAUNCH_PHASES as readonly string[]).includes(value) ? (value as LaunchPhase) : fallback;
+}
+/** 프리미엄이 보이는 단계인가(open 이 아니면 보임). */
+export const premiumVisibleIn = (phase: LaunchPhase) => phase !== "open";
+export const LAUNCH_PHASE: LaunchPhase = pickLaunchPhase(process.env.NEXT_PUBLIC_LAUNCH_PHASE, "open");
+export const PREMIUM_VISIBLE = LAUNCH_PHASE !== "open";
+
 export const PREMIUM_NAME = "로봄 프리미엄";
 export const REFUND_PROMISE = "결제 후 7일 안 전액 환불";
 

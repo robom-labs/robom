@@ -3,15 +3,19 @@
 // 탈퇴·환불·모임 안전 숫자는 data/legal.ts(처리방침·약관)와 같다.
 // 답은 명사형으로 짧게(MASTER_PLAN §15-2). 모임 안전은 §15-5(1:1 대화 없음, 만 19세, 크루방 3명, 연락처 가림, 제재).
 // 프리미엄은 "프리미엄 사전 체험 이벤트 · 곧 정식 오픈 예정"(날짜·D-day 없음). 연결은 갤럭시 워치·삼성 헬스 / 가민 / 애플워치 세 가지뿐.
-import { PREMIUM_PLANS, REFUND_PROMISE, SUPPORT_EMAIL, won } from "@/lib/site";
+// ㉒ §65-3: open 단계에는 "프리미엄·결제" · "환불" 두 묶음과 프리미엄 숫자만 말하는 답(m4)을 숨기고, 섞인 답은 프리미엄 말을 뺀 글로 보인다.
+// 지우지 않는다: PREMIUM_VISIBLE 이 참이면(paid · notice) 옛 목록 그대로(faqFor(true)).
+import { PREMIUM_PLANS, PREMIUM_VISIBLE, REFUND_PROMISE, SUPPORT_EMAIL, won } from "@/lib/site";
 
-export const FAQ_CATS = ["계정·로그인", "기록·기기 연결", "훈련·플랜", "프리미엄·결제", "환불", "대회·장소", "모임·신고"] as const;
-export type FaqCat = (typeof FAQ_CATS)[number];
+const ALL_FAQ_CATS = ["계정·로그인", "기록·기기 연결", "훈련·플랜", "프리미엄·결제", "환불", "대회·장소", "모임·신고"] as const;
+export type FaqCat = (typeof ALL_FAQ_CATS)[number];
+/** 프리미엄이 보일 때만 있는 묶음. */
+export const PREMIUM_FAQ_CATS: readonly FaqCat[] = ["프리미엄·결제", "환불"];
 export type Faq = { id: string; cat: FaqCat; hot?: boolean; q: string; a: string; words?: string; link?: { href: string; label: string } };
 
 const price = (id: string) => won(PREMIUM_PLANS.find((plan) => plan.id === id)!.price);
 
-export const FAQS: readonly Faq[] = [
+const ALL_FAQS: readonly Faq[] = [
   { id: "a1", cat: "계정·로그인", hot: true, q: "앱처럼 쓰려면?", a: "받을 것 없이 robom.kr 을 홈 화면에 두면 앱처럼 바로 열림(아이폰 사파리: 공유 › 홈 화면에 추가 · 안드로이드: ⋮ › 홈 화면에 추가) · 예전 러닝봄 앱(안드로이드)을 쓰던 분은 그대로 · 같은 계정.", words: "출시 다운로드 설치 앱 받기 플레이 홈 화면 바로가기", link: { href: "/get/runningbom/", label: "홈 화면에 두는 법" } },
   { id: "a2", cat: "계정·로그인", q: "아이폰에서도 쓸 수 있나요?", a: "네. 아이폰 사파리에서 robom.kr · 홈 화면에 두면 앱처럼 · 같은 계정으로 오늘·대회·러닝 코스·훈련·기록.", words: "아이폰 iOS 애플 러닝봄 설치 사파리" },
   { id: "a3", cat: "계정·로그인", q: "로그인이 안 돼요", a: "카카오·Google로 로그인 · 네이버는 검수 뒤 열림 · 카카오톡·네이버 앱 안에서 막히면 기본 브라우저로 열기 · 계속 안 되면 문의하기.", words: "가입 카카오 네이버 구글", link: { href: "/races/", label: "대회 보기" } },
@@ -54,5 +58,26 @@ export const FAQS: readonly Faq[] = [
   { id: "m8", cat: "모임·신고", q: "러닝 온도는 무엇인가요?", a: "다른 러너가 보는 매너 점수 · 36.5°에서 시작 · 정모 참석·칭찬으로 오르고 노쇼·신고 확정으로 내림 · 모임에서만 보임 · 내린 줄마다 이의 신청 1번 · 레벨(내 성장)과 따로.", words: "온도 매너 레벨" },
 ];
 
-/** 많이 찾는 말(검색 칩). */
-export const FAQ_KEYWORDS = ["환불", "워치", "해지", "플랜", "톡방", "탈퇴"];
+/** 프리미엄 숫자만 말하는 답: open 단계에는 숨김(이용 한도 안내는 22-W1 이 새로 넣음). */
+const PREMIUM_ONLY_IDS: readonly string[] = ["m4"];
+/** 프리미엄 말이 섞인 답: open 단계에는 그 말을 뺀 글. */
+const OPEN_ANSWERS: Readonly<Record<string, string>> = {
+  t1: "플랜에서 목표 대회·거리 고르기 → 주마다 플랜.",
+  c5: "로봄 앱에서 · 웹은 접수 날짜·공식 링크 보기.",
+};
+const ALL_FAQ_KEYWORDS = ["환불", "워치", "해지", "플랜", "톡방", "탈퇴"];
+const PREMIUM_FAQ_KEYWORDS: readonly string[] = ["환불", "해지"];
+
+/** 단계마다 고객센터 목록. visible = 프리미엄이 보이는가(PREMIUM_VISIBLE). 시험이 두 갈래를 다 본다. */
+export function faqFor(visible: boolean) {
+  if (visible) return { cats: [...ALL_FAQ_CATS] as FaqCat[], faqs: ALL_FAQS, keywords: ALL_FAQ_KEYWORDS };
+  const cats = ALL_FAQ_CATS.filter((cat) => !PREMIUM_FAQ_CATS.includes(cat));
+  const faqs = ALL_FAQS.filter((item) => !PREMIUM_FAQ_CATS.includes(item.cat) && !PREMIUM_ONLY_IDS.includes(item.id)).map((item) => (OPEN_ANSWERS[item.id] ? { ...item, a: OPEN_ANSWERS[item.id] } : item));
+  return { cats, faqs, keywords: ALL_FAQ_KEYWORDS.filter((word) => !PREMIUM_FAQ_KEYWORDS.includes(word)) };
+}
+
+const NOW = faqFor(PREMIUM_VISIBLE);
+export const FAQ_CATS: readonly FaqCat[] = NOW.cats;
+export const FAQS: readonly Faq[] = NOW.faqs;
+/** 많이 찾는 말(검색 칩). 옛 목록: "환불", "워치", "해지", "플랜", "톡방", "탈퇴". */
+export const FAQ_KEYWORDS: readonly string[] = NOW.keywords;

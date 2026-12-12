@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { access, readdir, readFile } from "node:fs/promises";
 import test from "node:test";
 import { parseRegistry, siteApps } from "../../ops/scripts/lib/registry.mjs";
-import { collectionRoutes, legacyHiddenRoutes, legacyRoutes, movedPlaceRoutes, oldAppIds, oldAppRoutes, placeDetailRoutes, placeRoutes, raceDistanceRoutes, raceMonthRoutes, raceRegionRoutes, toolRoutes, prerenderRoutes, previewRoutes, publicRoutes, raceRoutes, sidoSlugs, sitemapRoutes } from "../scripts/site-routes.mjs";
+import { collectionRoutes, legacyHiddenRoutes, legacyRoutes, movedPlaceRoutes, oldAppIds, oldAppRoutes, placeDetailRoutes, placeRoutes, raceDistanceRoutes, raceMonthRoutes, raceRegionRoutes, toolRoutes, prerenderRoutes, premiumVisible, previewRoutes, publicRoutes, raceRoutes, sidoSlugs, sitemapPremiumVisible, sitemapRoutes } from "../scripts/site-routes.mjs";
+// ㉒ 22-W0: premiumVisible = 이번 빌드의 여는 단계(open 이면 거짓). 프리미엄 글을 기대하던 줄은 두 갈래로 나눠 둘 다 지킨다.
 
 const ACTIVE_IDS = ["outbom", "homebom", "runningbom", "certbom"];
 
@@ -99,7 +100,8 @@ test("첫 화면은 3초 판(점수 카드·타일 4개·곧 접수 대회·홈 
   // 조금 내리면 검색 길: 대회·러닝 코스·도구·고객센터 링크.
   for (const href of ["/races/", "/places/", "/tools/pace/", "/help/"]) assert.match(visible, new RegExp(`class="ld-guide[\\s\\S]*href="${href}`), `바로 보기 ${href}`);
   // 바닥글 안내 링크와 문의 주소.
-  for (const href of ["/terms/", "/privacy/", "/refund/", "/help/"]) assert.match(visible, new RegExp(`href="${href}"`), href);
+  for (const href of ["/terms/", "/privacy/", ...(premiumVisible ? ["/refund/"] : []), "/help/"]) assert.match(visible, new RegExp(`href="${href}"`), href);
+  if (!premiumVisible) assert.doesNotMatch(visible, /href="\/(refund|premium)\/"/, "open: 바닥글 · 메뉴에 /refund/ · /premium/ 없음");
   assert.match(visible, /hello\.robom@gmail\.com/);
 
   // 다른 패밀리 앱은 첫 화면과 메뉴에 나오지 않는다.
@@ -225,7 +227,9 @@ test("공개 검색 경로는 고유 title·description·canonical과 경로 목
   const sitemap = await readFile(new URL("../public/sitemap.xml", import.meta.url), "utf8");
   const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
   assert.deepEqual(sitemapUrls, sitemapRoutes.map((path) => `https://robom.kr${path}`));
-  for (const path of ["/races/", "/places/", "/premium/", "/help/", ...legacyRoutes]) assert.ok(sitemapUrls.includes(`https://robom.kr${path}`), `sitemap: ${path}`);
+  for (const path of ["/races/", "/places/", ...(sitemapPremiumVisible ? ["/premium/"] : []), "/help/", ...legacyRoutes]) assert.ok(sitemapUrls.includes(`https://robom.kr${path}`), `sitemap: ${path}`);
+  // ㉒ §65-3: open 단계(저장소 기본값)에는 /premium/ 도 사이트맵에 없다.
+  if (!sitemapPremiumVisible) assert.ok(!sitemapUrls.includes("https://robom.kr/premium/"), "sitemap 제외: /premium/(open)");
   // 검색으로 찾아올 까닭이 없는 쪽·옛 패밀리 앱 쪽은 사이트맵에 없다(열리기는 한다). 예전 주소는 / 붙은 진짜 주소로만 적는다(301 주소 없음).
   for (const path of ["/login/", "/account/delete/", "/refund/", "/terms/location/", "/places/photo-credits/", ...oldAppRoutes]) assert.ok(!sitemapUrls.includes(`https://robom.kr${path}`), `sitemap 제외: ${path}`);
   for (const url of sitemapUrls) assert.ok(url.endsWith("/"), `sitemap 주소는 / 로 끝남: ${url}`);
@@ -400,7 +404,13 @@ test("앱 틀은 묶음 4개(달리기·둘러보기·도움·나)의 메뉴·�
   assert.doesNotMatch(visible, /class="sh-menu"/, "윗줄 메뉴 버튼은 없앰(전체는 아래 탭)");
   assert.match(visible, /aria-label="대회·장소·훈련 찾기"/);
   assert.match(visible, /class="sh-wx"/);
-  assert.match(visible, /<a href="\/premium\/" class="sh-pm" aria-label="프리미엄 · 곧 오픈"/);
+  if (premiumVisible) assert.match(visible, /<a href="\/premium\/" class="sh-pm" aria-label="프리미엄 · 곧 오픈"/);
+  else {
+    // 대회 쪽 본문의 알림 한도 글은 22-D1 몫 — 여기서는 틀(머리줄 · 왼쪽 메뉴 · 아래 탭)만 본다.
+    assert.doesNotMatch(visible, /class="sh-pm"/, "open: 머리줄 프리미엄 버튼 없음");
+    const top = visible.slice(visible.indexOf('<header class="sh-top"'), visible.indexOf("</header>", visible.indexOf('<header class="sh-top"')));
+    for (const [name, part] of [["머리줄", top], ["왼쪽 메뉴", side], ["아래 탭", tabBar]]) assert.doesNotMatch(part, /프리미엄|href="\/premium\/"/, `open: ${name}에 프리미엄 없음`);
+  }
   assert.doesNotMatch(visible, /class="sh-preview"/, "공개 쪽에는 미리 보기 띠가 없다");
   assert.doesNotMatch(side, /class="sh-qr"/, "왼쪽 메뉴 QR 카드 없음");
   assert.match(side, /class="sh-phone"[^>]*>[\s\S]{0,400}앱 받기/, "메뉴 아래 작은 줄: 앱 받기");
@@ -414,7 +424,8 @@ test("앱 틀은 묶음 4개(달리기·둘러보기·도움·나)의 메뉴·�
 });
 
 test("약관·404·환불·계정 지우기도 앱 틀(왼쪽 메뉴·아래 탭) 안에서 연다(대개편 0-B)", async () => {
-  for (const path of ["/terms/", "/privacy/", "/terms/location/", "/refund/", "/account/delete/", "/support/", "/no-such-page/"]) {
+  // ㉒: open 단계의 /refund/ 는 틀 없이 넘기는 화면(misc-pages 시험)이라 뺀다.
+  for (const path of ["/terms/", "/privacy/", "/terms/location/", ...(premiumVisible ? ["/refund/"] : []), "/account/delete/", "/support/", "/no-such-page/"]) {
     const response = await render(path);
     const visible = visibleHtml(await response.text());
     assert.match(visible, /class="sh-side"/, `${path}: 왼쪽 메뉴`);
@@ -505,7 +516,7 @@ test("대회 자료와 대회 쪽은 공식 출처가 있는 진짜 대회만 �
   // 프리미엄 남은 개수는 누구 것도 아님 → 예시 러너 대회 이름을 쓰지 않는다(로그인한 사람에게 내 대회처럼 보임, QA 2).
   const premiumHtml = visibleHtml(await (await render("/premium/")).text());
   assert.doesNotMatch(premiumHtml, /안중근 평화 마라톤/);
-  assert.match(premiumHtml, /대회 맞춤 플랜/);
+  if (premiumVisible) assert.match(premiumHtml, /대회 맞춤 플랜/);
   assert.equal(jsonLdNodes(list).filter((node) => node["@type"] === "ItemList").length, 1);
 
   // 날짜가 있는 대회 쪽은 Event 구조화 데이터를, 날짜 미정 대회는 지난 대회 날을 보여 준다.
@@ -585,7 +596,17 @@ test("장소 자료와 장소 쪽은 16개 시·도 모두의 진짜 장소를 �
   assert.match(busan, /SGIS/, "지도 경계 출처 표시");
 });
 
-test("프리미엄·고객센터·환불·계정 지우기 쪽은 값과 환불 약속을 그대로 보여 준다", async () => {
+test("㉒ open: 첫 화면 · 고객센터 · 계정 지우기에 프리미엄 글 · 값 · 링크가 없다", { skip: premiumVisible && "paid · notice 빌드" }, async () => {
+  for (const path of ["/", "/help/", "/support/", "/account/delete/", "/places/", "/tools/", "/login/"]) {
+    const html = visibleHtml(await (await render(path)).text());
+    for (const word of ["프리미엄", "사전 체험", "곧 오픈", "오픈하면 알림"]) assert.ok(!html.includes(word), `${path}: ${word}`);
+    for (const price of ["11,900", "59,900", "129,000"]) assert.ok(!html.includes(price), `${path}: ${price}`);
+    assert.doesNotMatch(html, /(?<![\d,])99,000(?!\d)/, `${path}: 99,000`);
+    assert.doesNotMatch(html, /href="\/(premium|refund)\/"/, `${path}: /premium/ · /refund/ 링크`);
+  }
+});
+
+test("프리미엄·고객센터·환불·계정 지우기 쪽은 값과 환불 약속을 그대로 보여 준다", { skip: !premiumVisible && "open 빌드(프리미엄 가림)" }, async () => {
   const premium = visibleHtml(await (await render("/premium/")).text());
   for (const text of ["로봄 프리미엄", "11,900", "59,900", "99,000", "129,000", "결제 후 7일 안 전액 환불", "결제 방법은 정식 오픈 때 먼저 안내"]) assert.ok(premium.includes(text), `premium: ${text}`);
   // 결정 2(12/10): 웹만으로 끝까지 — 앱으로 보내는 버튼·누르면 "앱에서" 알림만 뜨던 가짜 버튼은 없다.

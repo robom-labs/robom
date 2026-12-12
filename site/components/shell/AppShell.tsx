@@ -7,7 +7,7 @@ import "@/components/auth/auth.css";
 import { MemberGate } from "@/components/auth/MemberGate";
 import { MemberHint } from "@/components/auth/SessionHint";
 import { ShellAccount } from "@/components/auth/ShellAuth";
-import { PREMIUM_STATUS_SHORT, SUPPORT_EMAIL } from "@/lib/site";
+import { PREMIUM_STATUS_SHORT, PREMIUM_VISIBLE, SUPPORT_EMAIL } from "@/lib/site";
 import { RobomLogo, RobomMascot } from "../brand/RobomLogo";
 import { IconMenu } from "../icons";
 import { NavIcon, UtilIcon } from "../nav-icons";
@@ -49,7 +49,8 @@ export function LegalFooter({ className = "sh-foot" }: { className?: string }) {
       <A href="/terms/">이용약관</A>
       <A href="/privacy/">개인정보 처리방침</A>
       <A href="/terms/location/">위치기반서비스 이용약관</A>
-      <A href="/refund/">환불 안내</A>
+      {/* ㉒ §65-3 나: open 단계에는 바닥글에서도 /refund/ 를 뺀다. */}
+      {PREMIUM_VISIBLE && <A href="/refund/">환불 안내</A>}
       <A href="/help/">고객센터</A>
       <A href="/account/delete/">계정 지우기</A>
       <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
@@ -94,7 +95,8 @@ export function AppShell({ active, children, preview = false, bleed = false, mai
           <div className="sh-top-r">
             <RegionPill />
             <NotifyBell />
-            <A className="sh-pm" href="/premium/" aria-label={`프리미엄 · ${PREMIUM_STATUS_SHORT}`} aria-current={active === "premium" ? "page" : undefined}><NavIcon name="premium" on size={17} />프리미엄<span>{PREMIUM_STATUS_SHORT}</span></A>
+            {/* ㉒ §65-3: open 단계에는 머리줄 프리미엄 버튼을 그리지 않는다(PREMIUM_VISIBLE 이 참일 때만). */}
+            {PREMIUM_VISIBLE && <A className="sh-pm" href="/premium/" aria-label={`프리미엄 · ${PREMIUM_STATUS_SHORT}`} aria-current={active === "premium" ? "page" : undefined}><NavIcon name="premium" on size={17} />프리미엄<span>{PREMIUM_STATUS_SHORT}</span></A>}
           </div>
         </header>
         {preview && <MemberHint />}

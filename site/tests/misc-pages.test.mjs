@@ -3,6 +3,9 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+// ㉒ 22-W0: 여는 단계(open · paid)를 빌드와 같은 값으로 읽어 두 갈래를 다 지킨다.
+import { premiumVisible } from "../scripts/site-routes.mjs";
+import { findForbidden, visibleParts } from "../scripts/lib/open-scan.mjs";
 
 const workerPath = (path) => (path === "/" ? "/" : path.replace(/\/$/, ""));
 const workerUrl = new URL("../dist/server/index.js", import.meta.url);
@@ -59,7 +62,24 @@ test("시·도별 장소 쪽: 맨 위 지역 바로가기(전국 + 16), 지금 �
   assert.match(html, /href="\/places\/jeonnam-gwangju\/"/);
 });
 
-test("프리미엄: 사전 체험 문구·승인된 값·표·값 카드·환불·코랄 하나", async () => {
+test("㉒ open: /premium/ · /refund/ = noindex + 곧바로 넘김 · 로봄 러너 + [오늘로 가기] 하나 · 글 · 값 0", { skip: premiumVisible && "paid · notice 빌드" }, async () => {
+  for (const [path, to] of [["/premium/", '"/today/"'], ["/refund/", '"/help/"']]) {
+    const full = await (await render(path)).text();
+    assert.match(full, /<meta name="robots" content="noindex, follow"/, `${path} noindex`);
+    assert.match(full, /<title>로봄<\/title>/, `${path} 탭 제목`);
+    assert.ok(full.includes("location.replace(") && full.includes(to), `${path} → ${to}`);
+    const html = visibleHtml(full);
+    assert.deepEqual(findForbidden(visibleParts(html)), [], `${path} 보이는 곳에 프리미엄 글 · 값 없음`);
+    const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
+    assert.match(main, /<h1 class="lr-mark"><img[^>]*alt="로봄"/, `${path} 로봄 러너`);
+    assert.equal(count(main, "<a "), 1, `${path} 누를 것 하나`);
+    assert.match(main, /<a href="\/today\/" class="ui-btn ui-btn--primary ui-btn--lg">오늘로 가기<\/a>/, `${path} 오늘로 가기`);
+    assert.equal(main.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(), "오늘로 가기", `${path} 글 없음`);
+    for (const word of ["준비 중", "곧 오픈", "결제", "환불"]) assert.ok(!main.includes(word), `${path}: ${word} 없음`);
+  }
+});
+
+test("프리미엄: 사전 체험 문구·승인된 값·표·값 카드·환불·코랄 하나", { skip: !premiumVisible && "open 빌드(프리미엄 가림)" }, async () => {
   const html = await page("/premium/");
   for (const text of ["프리미엄 사전 체험 이벤트 · 곧 정식 오픈 예정", "지금은 결제 없음", "결제 방법은 정식 오픈 때 먼저 안내", "오픈하면 알림 받기", "사전 체험 · 남은 개수", "무료 · 사전 체험 · 프리미엄", "정식 오픈 뒤", "오픈하면 내는 값", "세 가지 모두 같은 기능", "<b>프리미엄 혜택</b>톡방 30개 · 크루방 운영 5개", "창립 러너 평생", "첫 1,000명, 그 뒤 129,000원", "전액 환불", "처음 받는 개수", "자주 묻는 질문"]) assert.ok(html.includes(text), `premium: ${text}`);
   // 히어로 값 한 줄: 연·월.
@@ -96,7 +116,13 @@ test("고객센터: 찾기·분류·문의하기(메일 주소), 코랄 하나 �
   for (const word of ["환불", "워치", "해지", "플랜", "톡방", "탈퇴"]) assert.ok(new RegExp(`FAQ_KEYWORDS[^\\n]*"${word}"`).test(faqSrc), `결과 0개일 때 칩 ${word}`);
   // §47·§56: 앱은 이미 나와 있음 — "새 로봄 앱"·"준비 중 · 아직 Google Play에 없음" 말 없음.
   assert.doesNotMatch(faqSrc, /새 로봄 앱|아직 Google Play에 없음/, "고객센터 낡은 앱 말");
-  for (const cat of ["많이 찾는", "전체", "계정·로그인", "기록·기기 연결", "훈련·플랜", "프리미엄·결제", "환불", "대회·장소", "모임·신고"]) assert.ok(html.includes(`<span>${cat}</span>`), `분류 ${cat}`);
+  for (const cat of ["많이 찾는", "전체", "계정·로그인", "기록·기기 연결", "훈련·플랜", ...(premiumVisible ? ["프리미엄·결제", "환불"] : []), "대회·장소", "모임·신고"]) assert.ok(html.includes(`<span>${cat}</span>`), `분류 ${cat}`);
+  // ㉒ §65-3: open 단계에는 "프리미엄·결제" · "환불" 두 묶음 · 문의 종류 · 환불 카드가 없다.
+  if (!premiumVisible) {
+    for (const cat of ["프리미엄·결제", "환불"]) assert.ok(!html.includes(`<span>${cat}</span>`) && !html.includes(`<option>${cat}</option>`), `open: 분류 · 문의 종류 ${cat} 없음`);
+    assert.deepEqual(findForbidden(visibleParts(html)), [], "open: 고객센터 보이는 곳에 프리미엄 글 · 값 없음");
+    assert.ok(!html.includes('href="/refund/"') && !html.includes('href="/premium/"'), "open: /refund/ · /premium/ 링크 없음");
+  }
   assert.ok(html.includes("hello.robom@gmail.com"));
   assert.ok(html.includes("답을 못 찾았나요?"));
   // 모임 안전(§15-5) 질문이 모임·신고 분류에 있다.
@@ -108,18 +134,22 @@ test("고객센터: 찾기·분류·문의하기(메일 주소), 코랄 하나 �
   assert.doesNotMatch(faq, /프리미엄 10개|프리미엄 2개|무제한/);
   assert.equal(primaries(html), 1, "코랄 문의하기 하나");
   for (const word of FORBIDDEN) assert.ok(!html.includes(word), `help: ${word}`);
-  // 환불 카드: §2-1 "48시간" 길 없음, 7일 · 3영업일만.
+  // 환불 카드: §2-1 "48시간" 길 없음, 7일 · 3영업일만(paid · notice 에서만 보임).
   assert.ok(!html.includes("48시간"), "help: 48시간 문구 없음");
-  assert.ok(html.includes("결제 후 7일 안") && html.includes("3영업일 안 처리"), "help: 7일 전액 · 3영업일");
+  if (premiumVisible) assert.ok(html.includes("결제 후 7일 안") && html.includes("3영업일 안 처리"), "help: 7일 전액 · 3영업일");
+  else assert.ok(!html.includes('id="refund"'), "open: 환불 카드 없음");
 });
 
 test("환불·계정 지우기: 약관·처리방침과 같은 숫자(7일 전액 · 3영업일 · 보통 15분 안 삭제)", async () => {
   const refund = await page("/refund/");
-  for (const text of ["7일", "전액 환불", "3영업일 안", "지금 결제 없음"]) assert.ok(refund.includes(text), `refund: ${text}`);
+  // ㉒: open 단계의 /refund/ 는 넘기는 화면(위 시험) · paid 는 예전 환불 안내.
+  if (premiumVisible) for (const text of ["7일", "전액 환불", "3영업일 안", "지금 결제 없음"]) assert.ok(refund.includes(text), `refund: ${text}`);
   for (const old of ["48시간", "최종 문구 검토 중"]) assert.ok(!refund.includes(old), `refund 옛 말: ${old}`);
   const remove = await page("/account/delete/");
   for (const text of ["계정 지우기", "보통 15분 안 삭제", "되살리기 없음", 'href="/settings/"', "hello.robom@gmail.com"]) assert.ok(remove.includes(text), `account/delete: ${text}`);
   for (const old of ["30일 보관", "되돌리기", "최종 문구 검토 중"]) assert.ok(!remove.includes(old), `account/delete 옛 말: ${old}`);
+  // ㉒ §65-3: open 단계에는 "프리미엄 정기 결제 … 따로 해지" 줄이 없다 · paid 는 그대로.
+  assert.equal(remove.includes("프리미엄 정기 결제는 Google Play › 정기 결제에서 따로 해지"), premiumVisible, "account/delete 프리미엄 해지 줄");
   // 새 로봄 앱(Play 계정 삭제 신고)과 같은 말: 앱 경로 · 가입 방법은 운영에서 켜진 것만(웹 카카오·Google, 앱 이메일 · 네이버 꺼짐) · 계정 없는 앱 안내 없음 · 심박 없음.
   const removeMain = remove.slice(remove.indexOf("<main"), remove.indexOf("</main>"));
   for (const text of ["앱 › 내 계정 › 계정 지우기", "카카오·Google · 앱은 이메일도"]) assert.ok(removeMain.includes(text), `account/delete: ${text}`);
