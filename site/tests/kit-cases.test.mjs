@@ -1,6 +1,6 @@
 // lib/kit 시험 값 40개(§64-7 · 64-10 5): 사이트 · 앱이 같은 날 · 같은 조합 · 같은 최근 기록이면 같은 목록.
 // fixtures/kit-cases.json 의 input → 지금 코드의 결과가 expect 와 꼭 같아야 해요. 앱 복사본도 같은 파일을 돌려요.
-// 자료 = data/moves/moves.json 판 2 + routines.json 판 2(어댑터 tests/support/routines-kit.mjs) — 자료가 바뀌면 scripts/kit-cases-gen.mjs 로 값을 다시 만들어요.
+// 자료 = data/moves/moves.json 판 2 + routines.json 판 2(lib/kit kitRoutinesFrom 으로 바꿔 넘김) — 자료가 바뀌면 scripts/kit-cases-gen.mjs 로 값을 다시 만들어요.
 //   node --experimental-strip-types --test tests/kit*.test.mjs
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";

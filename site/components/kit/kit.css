@@ -1,3 +1,51 @@
+/* 근력 칩 · 미리보기 · 서랍 · 따라 하기 바꾸기(㉑ 21-P2 · 판 Kit ⑦ ⑧). 색은 토큰만. */
+.kit-chips { --kit-ink: var(--c-text); --kit-ink-2: var(--c-text-2); --kit-bg: var(--c-surface); --kit-line: var(--c-line-strong); display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+.kit-chips[data-dark], .kit-pv[data-dark] .kit-chips { --kit-ink: var(--sq-ink); --kit-ink-2: var(--sq-ink-2); --kit-bg: var(--sq-glass); --kit-line: var(--sq-glass-2); }
+.kit-chip { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: var(--tap); padding: 0 var(--sp-3); border: 2px solid var(--kit-line); border-radius: var(--rad-pill); background: var(--kit-bg); color: var(--kit-ink); font: inherit; font-size: var(--fs-sub); font-weight: var(--fw-bold); line-height: 1.2; cursor: pointer; }
+.kit-chip svg { /* not-tap: 단추 안 아이콘 */ width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.kit-chip .kit-swap-i { /* not-tap: 단추 안 아이콘 */ width: 14px; height: 14px; color: var(--kit-ink-2); }
+.kit-today { /* not-tap: 보기만 하는 표시 */ display: inline-flex; align-items: center; min-height: 24px; padding: 0 var(--sp-2); border-radius: var(--rad-pill); background: var(--c-accent-strong); color: var(--c-on-accent); font-size: var(--fs-tag); font-weight: var(--fw-heavy); }
+
+/* 시작 전 미리보기 */
+.kit-pv { --kit-ink: var(--c-text); --kit-ink-2: var(--c-text-2); --kit-row: var(--c-sunken); display: grid; gap: var(--sp-3); width: 100%; text-align: left; }
+.kit-pv[data-dark] { --kit-ink: var(--sq-ink); --kit-ink-2: var(--sq-ink-2); --kit-row: var(--sq-glass); }
+.kit-pv-block { display: grid; gap: var(--sp-2); }
+.kit-pv-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-2); margin: 0; color: var(--kit-ink); font-size: var(--fs-body); }
+.kit-pv-head strong { font-weight: var(--fw-heavy); overflow-wrap: anywhere; }
+.kit-pv-min { flex: none; font-family: var(--ff-num); font-weight: 800; }
+.kit-pv-list { display: grid; gap: var(--sp-1); margin: 0; padding: 0; list-style: none; }
+.kit-pv-list li { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); min-height: 40px; padding: var(--sp-1) var(--sp-3); border-radius: var(--rad-md); background: var(--kit-row); color: var(--kit-ink); font-size: var(--fs-sub); }
+.kit-pv-name { min-width: 0; font-weight: var(--fw-bold); overflow-wrap: anywhere; }
+.kit-pv-dose { flex: none; color: var(--kit-ink-2); font-family: var(--ff-num); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* 편집기 서랍 */
+.kit-dr { --kit-ink: var(--c-text); --kit-ink-2: var(--c-text-2); display: grid; gap: var(--sp-3); }
+.kit-tabs { display: flex; gap: var(--sp-2); }
+.kit-tab { min-height: var(--tap); padding: 0 var(--sp-4); border: 0; border-radius: var(--rad-pill); background: var(--c-sunken); color: var(--c-text-2); font: inherit; font-size: var(--fs-sub); font-weight: var(--fw-bold); cursor: pointer; }
+.kit-tab[aria-selected="true"] { background: var(--c-accent-strong); color: var(--c-on-accent); }
+.kit-btn { justify-self: start; min-height: var(--tap); padding: 0 var(--sp-4); border: 1px solid var(--c-line-strong); border-radius: var(--rad-pill); background: var(--c-surface); color: var(--c-text); font: inherit; font-size: var(--fs-sub); font-weight: var(--fw-bold); cursor: pointer; }
+.kit-btn[aria-pressed="true"] { background: var(--c-sunken); }
+.kit-dr-list { display: grid; gap: var(--sp-1); margin: 0; padding: 0; list-style: none; }
+.kit-dr-list li[data-outside] { opacity: .6; }
+.kit-dr-item { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); width: 100%; min-height: var(--tap); padding: var(--sp-1) var(--sp-3); border: 0; border-radius: var(--rad-md); background: var(--c-sunken); color: var(--c-text); font: inherit; font-size: var(--fs-sub); text-align: left; cursor: pointer; }
+.kit-dot { display: inline-block; width: 8px; height: 8px; margin-left: var(--sp-1); border-radius: 50%; background: var(--c-accent); vertical-align: middle; }
+
+/* 따라 하기 [다른 동작으로] · [쉬운 걸로](어두운 바탕) */
+.kit-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); }
+.kit-act { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: var(--tap); padding: 0 var(--sp-3); border: 2px solid var(--sq-glass-2); border-radius: var(--rad-pill); background: var(--sq-glass); color: var(--sq-ink); font: inherit; font-size: var(--fs-sub); font-weight: var(--fw-bold); cursor: pointer; }
+.kit-act svg, .kit-sheet h3 svg { /* not-tap: 단추 안 아이콘 */ width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.kit-sheet h3 { display: inline-flex; align-items: center; gap: var(--sp-1); }
+.kit-sheet-tags { display: inline-flex; flex: 1 1 auto; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-1); }
+.kit-sheet-list { display: grid; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.kit-sheet-item { display: flex; align-items: center; gap: var(--sp-3); width: 100%; min-height: 56px; padding: var(--sp-2) var(--sp-3); border: 0; border-radius: var(--rad-md); background: var(--sq-glass); color: var(--sq-ink); font: inherit; text-align: left; cursor: pointer; }
+.kit-sheet-name { flex: 1 1 auto; min-width: 0; font-size: var(--fs-body); font-weight: var(--fw-heavy); overflow-wrap: anywhere; }
+.kit-sheet-dose { flex: none; color: var(--sq-ink-2); font-family: var(--ff-num); font-size: var(--fs-sub); font-weight: 700; }
+.kit-sheet-go { /* not-tap: 단추 안 아이콘 */ flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
+.sq-was { margin-right: var(--sp-1); color: var(--sq-ink-2); font-size: .45em; text-decoration-thickness: 3px; }
+.kit-acts button:focus-visible, .kit-sheet button:focus-visible, .kit-chip:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+/* 따라 하기 시작 전: 미리보기가 길면 그 칸만 넘겨 봐요 */
+.sq-main > .kit-pv { flex: 0 1 auto; min-height: 0; max-height: 45%; padding-top: var(--sp-3); overflow-y: auto; }
+
 /* 훈련 › 근력 · 사전 동작 거르기 · 설정 › 근력(21-W1 · 시안 Kit ⑧ ⑨ ⑩). 색 · 글자 · 간격은 토큰만. 누르는 곳은 44 이상. */
 
 .kt-wait { min-height: 240px; }
