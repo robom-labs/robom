@@ -1,7 +1,7 @@
 // ㉒ 22-W0(REVISION §65-3 · §65-10 ① ②): "전부 무료 오픈" 스위치(lib/site.ts LAUNCH_PHASE)를 빌드 결과(dist/static)에서 본다.
 //   open(기본): 모든 쪽의 보이는 곳(글 · alt · aria · title · 탭 제목 · 검색 설명)에 프리미엄 낱말 · 값 0, 사이트맵 0, /premium/ · /refund/ 로 가는 링크 0,
 //               /premium/ · /refund/ 는 noindex + 곧바로 넘김(손님 → / · 회원 → /today/ · 환불 → /help/), 넘기기 전 화면 = 로봄 러너 + [오늘로 가기] 하나.
-//   paid · notice(NEXT_PUBLIC_LAUNCH_PHASE=paid 로 빌드): 옛 프리미엄 화면 · 머리줄 버튼이 그대로 나옴.
+//   notice: open 과 같음(한도가 open 과 같아 가림). paid(NEXT_PUBLIC_LAUNCH_PHASE=paid 로 빌드): 옛 프리미엄 화면 · 머리줄 버튼이 그대로 나옴.
 // 예외(§65-A ①): /admin/. 다른 묶음이 고칠 쪽(OPEN_PENDING)은 찾은 것을 보여 주되 막지 않는다 — 그 묶음이 들어오면 줄을 지운다(줄기만).
 // 먼저 `npm run build && node scripts/prerender-static.mjs` 가 돌아 있어야 한다(`npm run test:e2e` 가 함께 돌린다).
 import assert from "node:assert/strict";
@@ -101,7 +101,7 @@ if (!premiumVisible) {
   }
   console.log(`open e2e: 정적 ${pages.length}쪽 훑음 · 막는 쪽 찾은 것 0 · 사이트맵 0 · 링크 0`);
 } else {
-  // paid · notice: 옛 화면이 그대로(§65-10 ⑧).
+  // paid: 옛 화면이 그대로(§65-10 ⑧).
   const premium = pages.find((item) => item.route === "/premium/")?.html ?? "";
   for (const text of ["11,900", "59,900", "99,000", "129,000", "결제 후 7일 안 전액 환불"]) assert.ok(premium.includes(text), `paid: /premium/ ${text}`);
   assert.doesNotMatch(premium, /<meta name="robots" content="noindex/, "paid: /premium/ 검색 허용");

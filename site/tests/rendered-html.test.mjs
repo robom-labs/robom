@@ -596,7 +596,7 @@ test("장소 자료와 장소 쪽은 16개 시·도 모두의 진짜 장소를 �
   assert.match(busan, /SGIS/, "지도 경계 출처 표시");
 });
 
-test("㉒ open: 첫 화면 · 고객센터 · 계정 지우기에 프리미엄 글 · 값 · 링크가 없다", { skip: premiumVisible && "paid · notice 빌드" }, async () => {
+test("㉒ open: 첫 화면 · 고객센터 · 계정 지우기에 프리미엄 글 · 값 · 링크가 없다", { skip: premiumVisible && "paid 빌드" }, async () => {
   for (const path of ["/", "/help/", "/support/", "/account/delete/", "/places/", "/tools/", "/login/"]) {
     const html = visibleHtml(await (await render(path)).text());
     for (const word of ["프리미엄", "사전 체험", "곧 오픈", "오픈하면 알림"]) assert.ok(!html.includes(word), `${path}: ${word}`);

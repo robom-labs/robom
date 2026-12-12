@@ -54,20 +54,24 @@ function inPhase(phase) {
 
 const open = inPhase("");
 const paid = inPhase("paid");
+const notice = inPhase("notice");
 
-test("스위치: 기본은 open · 모르는 값은 기본으로 · PREMIUM_VISIBLE = open 이 아님", async () => {
+test("스위치: 기본은 open · 모르는 값은 기본으로 · PREMIUM_VISIBLE = paid 일 때만", async () => {
   const site = await import("../lib/site.ts");
   assert.match(src("lib/site.ts"), /export const LAUNCH_PHASE: LaunchPhase = pickLaunchPhase\(process\.env\.NEXT_PUBLIC_LAUNCH_PHASE, "open"\);/, "저장소 기본값 open");
-  assert.match(src("lib/site.ts"), /export const PREMIUM_VISIBLE = LAUNCH_PHASE !== "open";/);
+  assert.match(src("lib/site.ts"), /export const PREMIUM_VISIBLE = LAUNCH_PHASE === "paid";/);
   assert.deepEqual(["open", "notice", "paid", "", "PAID", " notice ", "free", undefined].map((raw) => site.pickLaunchPhase(raw)), ["open", "notice", "paid", "open", "paid", "notice", "open", "open"]);
   assert.equal(site.pickLaunchPhase("x", "paid"), "paid", "fallback");
-  assert.deepEqual(site.LAUNCH_PHASES.map(site.premiumVisibleIn), [false, true, true]);
+  assert.deepEqual(site.LAUNCH_PHASES.map(site.premiumVisibleIn), [false, false, true]);
   assert.equal(site.LAUNCH_PHASE, site.pickLaunchPhase(process.env.NEXT_PUBLIC_LAUNCH_PHASE));
   assert.equal(open.phase, "open");
   assert.equal(open.visible, false);
   assert.equal(paid.phase, "paid");
   assert.equal(paid.visible, true);
-  assert.equal(inPhase("notice").visible, true, "notice 도 보임(§65-3 가)");
+  assert.equal(notice.phase, "notice");
+  assert.equal(notice.visible, false, "notice 는 한도가 open 과 같아 가림");
+  assert.equal(notice.routesPhase, "notice");
+  assert.equal(notice.routesVisible, false);
   // 빌드 묶음에 process.env 가 남지 않게 vite 가 빈 값이라도 넣는다.
   assert.match(src("vite.config.ts"), /process\.env\.NEXT_PUBLIC_LAUNCH_PHASE \?\?= "";/);
 });
@@ -152,6 +156,25 @@ test("부품: open 은 프리미엄 칩 0 · 가린 값은 그냥 보임 · 찾�
   assert.equal(paid.lockedPlain, '<span class="ui-locked" role="img" aria-label="프리미엄 전용 값"><span class="ui-locked-value" aria-hidden="true">90 → 80분</span></span>');
   assert.deepEqual(paid.navExtra, ["/premium/"]);
   assert.ok(paid.navAll.includes("/premium/"));
+});
+
+test("notice: 프리미엄은 open 과 똑같이 가림 — 칩 · LockedValue · NAV_EXTRA · 고객센터 · 넘기기 · 사이트맵이 open 과 같고 옛 화면이 안 나온다", () => {
+  assert.equal(notice.visible, false);
+  assert.equal(notice.routesVisible, false);
+  assert.deepEqual(notice.faqCats, open.faqCats);
+  assert.deepEqual(notice.faqIds, open.faqIds);
+  assert.equal(notice.faqText, open.faqText);
+  assert.deepEqual(notice.skip, open.skip);
+  assert.ok(notice.skip.includes("/premium/"));
+  assert.deepEqual(notice.redirectMeta, open.redirectMeta);
+  assert.deepEqual(notice.redirectMeta.robots, { index: false, follow: true });
+  if (CAN_RENDER) {
+    assert.equal(notice.chip, "");
+    assert.equal(notice.locked, open.locked);
+    assert.equal(notice.lockedPlain, open.lockedPlain);
+    assert.deepEqual(notice.navExtra, []);
+    assert.deepEqual(notice.navAll, open.navAll);
+  }
 });
 
 test("가릴 곳(§65-3 다 · 22-W0 표)은 모두 PREMIUM_VISIBLE 하나만 읽는다 · 아이콘 파일은 둔다", () => {

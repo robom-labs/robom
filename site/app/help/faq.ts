@@ -4,7 +4,7 @@
 // 답은 명사형으로 짧게(MASTER_PLAN §15-2). 모임 안전은 §15-5(1:1 대화 없음, 만 19세, 크루방 3명, 연락처 가림, 제재).
 // 프리미엄은 "프리미엄 사전 체험 이벤트 · 곧 정식 오픈 예정"(날짜·D-day 없음). 연결은 갤럭시 워치·삼성 헬스 / 가민 / 애플워치 세 가지뿐.
 // ㉒ §65-3: open 단계에는 "프리미엄·결제" · "환불" 두 묶음과 프리미엄 숫자만 말하는 답(m4)을 숨기고, 섞인 답은 프리미엄 말을 뺀 글로 보인다.
-// 지우지 않는다: PREMIUM_VISIBLE 이 참이면(paid · notice) 옛 목록 그대로(faqFor(true)).
+// 지우지 않는다: PREMIUM_VISIBLE 이 참이면(paid) 옛 목록 그대로(faqFor(true)).
 import { PREMIUM_PLANS, PREMIUM_VISIBLE, REFUND_PROMISE, SUPPORT_EMAIL, won } from "@/lib/site";
 
 const ALL_FAQ_CATS = ["계정·로그인", "기록·기기 연결", "훈련·플랜", "프리미엄·결제", "환불", "대회·장소", "모임·신고"] as const;

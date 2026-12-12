@@ -19,11 +19,11 @@ export const defaultLaunchPhase = siteSource.match(/pickLaunchPhase\(process\.en
 const envPhase = (process.env.NEXT_PUBLIC_LAUNCH_PHASE ?? "").trim().toLowerCase();
 /** 이번 빌드의 단계(빌드 값 NEXT_PUBLIC_LAUNCH_PHASE 가 있으면 그것 · 없으면 기본). 시험 · e2e 가 빌드와 같은 갈래를 본다. */
 export const launchPhase = LAUNCH_PHASES.includes(envPhase) ? envPhase : defaultLaunchPhase;
-export const premiumVisible = launchPhase !== "open";
+export const premiumVisible = launchPhase === "paid";
 /** open 단계에 noindex + 곧바로 넘기는 쪽(프리미엄 · 환불). 파일은 그대로 굽는다. */
 export const premiumRoutes = ["/premium/", "/refund/"];
 /** 사이트맵은 저장소에 든 파일(public/sitemap.xml)이라 기본 단계를 따른다 — 시험용 paid 빌드도 같은 파일로 빌드 앞 확인을 지난다. */
-export const sitemapPremiumVisible = defaultLaunchPhase !== "open";
+export const sitemapPremiumVisible = defaultLaunchPhase === "paid";
 
 /** 로봄 새 사이트의 쪽(끝에 / 를 붙인 주소가 실제 주소다). */
 export const publicRoutes = ["/", "/races/", "/places/", "/tools/", "/places/photo-credits/", "/premium/", "/help/", "/refund/", "/account/delete/", "/login/", "/terms/location/"];

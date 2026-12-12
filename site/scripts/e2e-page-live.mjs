@@ -279,7 +279,7 @@ try {
     const train = await page.locator("main").innerText();
     assert.doesNotMatch(train, /Lv\.23|10K 50분 깨기|4\/10주|피리|오늘 플랜/, "훈련: 예시 러너 값 없음");
     assert.match(await page.locator(".tr-mine .tr-sec-head").innerText(), /담은 0/, "훈련: 내 훈련은 회원만 · 처음엔 0개");
-    // ㉒ §65-3: open 단계에는 /premium/ 화면이 없다(곧바로 넘김). paid · notice 로 구우면 예전 그대로 본다.
+    // ㉒ §65-3: open 단계에는 /premium/ 화면이 없다(곧바로 넘김). paid 로 구우면 예전 그대로 본다.
     if (premiumVisible) {
       await open(page, "/premium/", "#pm-left-title");
       assert.doesNotMatch(await page.locator("main").innerText(), /안중근/, "프리미엄: 예시 러너 대회 없음");

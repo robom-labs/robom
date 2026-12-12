@@ -62,7 +62,7 @@ test("시·도별 장소 쪽: 맨 위 지역 바로가기(전국 + 16), 지금 �
   assert.match(html, /href="\/places\/jeonnam-gwangju\/"/);
 });
 
-test("㉒ open: /premium/ · /refund/ = noindex + 곧바로 넘김 · 로봄 러너 + [오늘로 가기] 하나 · 글 · 값 0", { skip: premiumVisible && "paid · notice 빌드" }, async () => {
+test("㉒ open: /premium/ · /refund/ = noindex + 곧바로 넘김 · 로봄 러너 + [오늘로 가기] 하나 · 글 · 값 0", { skip: premiumVisible && "paid 빌드" }, async () => {
   for (const [path, to] of [["/premium/", '"/today/"'], ["/refund/", '"/help/"']]) {
     const full = await (await render(path)).text();
     assert.match(full, /<meta name="robots" content="noindex, follow"/, `${path} noindex`);
@@ -134,7 +134,7 @@ test("고객센터: 찾기·분류·문의하기(메일 주소), 코랄 하나 �
   assert.doesNotMatch(faq, /프리미엄 10개|프리미엄 2개|무제한/);
   assert.equal(primaries(html), 1, "코랄 문의하기 하나");
   for (const word of FORBIDDEN) assert.ok(!html.includes(word), `help: ${word}`);
-  // 환불 카드: §2-1 "48시간" 길 없음, 7일 · 3영업일만(paid · notice 에서만 보임).
+  // 환불 카드: §2-1 "48시간" 길 없음, 7일 · 3영업일만(paid 에서만 보임).
   assert.ok(!html.includes("48시간"), "help: 48시간 문구 없음");
   if (premiumVisible) assert.ok(html.includes("결제 후 7일 안") && html.includes("3영업일 안 처리"), "help: 7일 전액 · 3영업일");
   else assert.ok(!html.includes('id="refund"'), "open: 환불 카드 없음");

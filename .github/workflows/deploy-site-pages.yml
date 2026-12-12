@@ -202,12 +202,12 @@ jobs:
             done
             test "${APP_ADS}" = "${APP_ADS_EXPECTED}" || ok=false
             # ㉒(REVISION §65-3 나): 여는 단계(site/lib/site.ts 의 LAUNCH_PHASE 기본값 · 운영 빌드는 바꿔 넣지 않음)에 따라 /premium/ 을 본다.
-            #   open = 값 글(11,900 · 59,900 · 99,000 · 129,000 · 7일 환불) 없음 + noindex 있음 · paid/notice = 예전처럼 환불 약속이 보임.
+            #   open · notice = 값 글(11,900 · 59,900 · 99,000 · 129,000 · 7일 환불) 없음 + noindex 있음 · paid = 예전처럼 환불 약속이 보임.
             # curl | grep -q 는 grep 이 먼저 끝나 curl 이 (23) 실패 → pipefail 로 늘 실패. 다 받은 뒤 찾는다.
             LAUNCH_PHASE_BUILT="$(grep -oE 'pickLaunchPhase\(process\.env\.NEXT_PUBLIC_LAUNCH_PHASE, "[a-z]+"\)' site/lib/site.ts | grep -oE '"[a-z]+"' | tr -d '"' || true)"
             PREMIUM_HTML="$(curl -fsS --max-time 25 "${BASE}premium/" || true)"
             test -n "${PREMIUM_HTML}" || ok=false
-            if test "${LAUNCH_PHASE_BUILT:-open}" = "open"; then
+            if test "${LAUNCH_PHASE_BUILT:-open}" != "paid"; then
               grep -q '<meta name="robots" content="noindex' <<<"${PREMIUM_HTML}" || ok=false
               grep -Eq '11,900|59,900|99,000|129,000|결제 후 7일 안 전액 환불' <<<"${PREMIUM_HTML}" && ok=false
             else
