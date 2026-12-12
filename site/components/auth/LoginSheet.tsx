@@ -6,6 +6,7 @@ import { useCallback } from "react";
 import { Sheet } from "@/components/ui/ds";
 import { buttonClass } from "@/components/ui";
 import { openOverlay } from "@/components/shell/overlay-bus";
+import { PROVIDER_NAMES } from "@/lib/auth/providers";
 import { useAuthAvailable } from "./hooks";
 import { useMemberView } from "./member";
 
@@ -42,7 +43,7 @@ export function LoginSheet({ open, onClose }: { open: boolean; onClose: () => vo
         ? <a className={buttonClass({ variant: "primary", size: "lg" })} href={`/login/?next=${encodeURIComponent(next)}`}>로그인·가입하기</a>
         : <button type="button" className={buttonClass({ variant: "secondary", size: "lg" })} onClick={onClose}>닫기</button>}
     >
-      <p className="mb-login-sheet">{available ? "카카오·네이버·Google 로 3초면 가입돼요. 로그인한 뒤 이 화면으로 돌아와요." : "로그인을 준비하고 있어요. 지금은 둘러보기만 할 수 있어요."}</p>
+      <p className="mb-login-sheet">{available ? `${PROVIDER_NAMES}로 3초면 가입돼요. 로그인한 뒤 이 화면으로 돌아와요.` : "로그인을 준비하고 있어요. 지금은 둘러보기만 할 수 있어요."}</p>
     </Sheet>
   );
 }
