@@ -298,9 +298,6 @@
 /* ── 대개편 1단계(묶음 1): 뼈대·기본 동네·주 버튼. 새 규칙은 토큰만(check-tokens). ── */
 /* 추천 한 문장은 두 줄 자리를 미리 잡아 날씨가 들어와도 아래가 밀리지 않게(CLS). */
 .td-hd h1 { min-height: 2.6em; }
-.td-place { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0; border: 0; background: none; color: var(--c-text-2); font: inherit; font-size: var(--fs-sub); font-weight: var(--fw-bold); cursor: pointer; }
-.td-place u { text-underline-offset: 3px; }
-.td-place:hover u { color: var(--c-text); }
 .td-acts-wait { display: block; width: 168px; height: var(--btn-md); border-radius: var(--rad-md); background: var(--c-sunken); }
 /* 날씨 받는 동안: 칩·등급 자리와 패널 높이를 받은 뒤와 같게 */
 .sky-chip.td-chip-wait { width: 96px; } /* not-tap */
@@ -318,7 +315,6 @@
 .td-nowrain b { min-width: 0; overflow-wrap: anywhere; }
 /* 폰: 시계가 붙어 날짜 줄이 길어져도 "기본 동네" 버튼이 줄을 바꾸며 아래를 밀지 않게 늘 둘째 줄 */
 @media (max-width: 767px) {
-  .td-place { flex-basis: 100%; justify-content: flex-start; }
 }
 @media (max-width: 599px) {
   .td-wear-wait { min-height: 900px; }

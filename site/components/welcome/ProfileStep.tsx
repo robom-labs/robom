@@ -1,5 +1,6 @@
 "use client";
-// ② 프로필(보드 PcWelcome 2): 닉네임("중복 확인" 버튼 → nickname_check, §15-24) · 내 동네("내 위치 확인하기" 또는 시·도 → 시군구, regions.ts) · 출생연도(기본 1990, §57).
+// ② 프로필(보드 PcWelcome 2): 닉네임("중복 확인" 버튼 → nickname_check, §15-24) · 내 동네(동네 고르기 3판 RegionPicker — ⑲ 62-3) · 출생연도(기본 1990, §57).
+// 내 동네: 서버(회원)에는 시·군·구만(regionCode), 동은 이 기기에만(§62-A ①).
 // 닉네임은 확인해서 "쓸 수 있는 닉네임"이어야 "다음"이 열린다. 저장 때 서버가 다시 확인하고, 그사이 남이 가져갔으면 "방금 다른 분이…".
 // 만 14세 확인(§32): 경계 해에 태어났으면 "생일이 지났나요?"를 한 번 더 묻고, 아니면 가입을 멈춘다.
 // 대개편 10: "다음"이 꺼져 있으면 왜 꺼졌는지 한 줄(닉네임 확인 · 출생연도 · 생일). 위치 안내는 실제 동작 그대로(누를 때만 · 시·군·구 이름만 이 브라우저에).
@@ -7,13 +8,14 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { IconArrowRight, IconChevronDown, IconPin } from "@/components/icons";
 import { NicknameField, useNicknameCheck } from "@/components/auth/NicknameField";
 import { Button } from "@/components/ui/ds";
-import { SIDO, findRegion, regionsOf, type SidoName } from "@/data/regions";
+import { findRegion } from "@/data/regions";
 import { ageCheck, completeSignup, requestDeletion } from "@/lib/auth";
 import { nicknameCheck } from "@/lib/live/api";
 import { cleanNickname, nicknameRuleProblem, previewNicknameVerdict, type NicknameVerdict } from "@/lib/live/nickname";
 import { signOut } from "@/lib/auth/session";
-import { locateRegionOnce, setRegion, useRegion } from "@/lib/region-store";
+import { locateRegionOnce, readHome, setHome, useRegion, type DongPick } from "@/lib/region-store";
 import { WEB_LOCATE_ENABLED } from "@/lib/site";
+import { RegionPicker, choiceName } from "@/components/region/RegionPicker";
 import { useWelcome } from "./context";
 
 const NICK_RULE = "2~10자 · 한글, 영문, 숫자";
@@ -40,7 +42,8 @@ export function ProfileStep() {
   const nick = nickField.status;
   const [regionKey, setRegionKey] = useState(draft.regionKey ?? siteRegion.key);
   const region = findRegion(regionKey) ?? siteRegion;
-  const [sido, setSido] = useState<SidoName>(region.sido);
+  // 동(이 기기에만): 내 동네와 같은 구면 그 동으로 시작.
+  const [dong, setDong] = useState<DongPick | null>(() => { const home = readHome(); return home && home.region.key === regionKey ? home.dong : null; });
   const [birthYear, setBirthYear] = useState<number | "">(DEFAULT_BIRTH_YEAR);
   const [locating, setLocating] = useState<"idle" | "asking" | "found" | keyof typeof LOC_SAY>("idle");
   const [birthdayPassed, setBirthdayPassed] = useState<boolean | null>(null);
@@ -58,8 +61,9 @@ export function ProfileStep() {
     if (okNickname && draft.nickname !== okNickname) setDraft((prev) => ({ ...prev, nickname: okNickname }));
   }, [okNickname, draft.nickname, setDraft]);
 
-  function pickRegion(key: string) {
+  function pickRegion(key: string, next: DongPick | null) {
     setRegionKey(key);
+    setDong(next);
     setDraft((prev) => ({ ...prev, regionKey: key }));
   }
 
@@ -68,8 +72,7 @@ export function ProfileStep() {
     setLocating("asking");
     const result = await locateRegionOnce();
     if (!result.ok) { setLocating(result.reason); return; }
-    setSido(result.region.sido);
-    pickRegion(result.region.key);
+    pickRegion(result.region.key, result.dong);
     setLocating("found");
   }
 
@@ -78,7 +81,7 @@ export function ProfileStep() {
     setStatus("saving");
     const result = await completeSignup(backend, { nickname: cleanNickname(nickname), birthYear, birthdayPassed, regionCode: regionKey });
     if (result.ok) {
-      setRegion(regionKey);
+      setHome(regionKey, dong);
       setDraft((prev) => ({ ...prev, nickname: cleanNickname(nickname), regionKey }));
       markSaved();
       await reload();
@@ -128,7 +131,7 @@ export function ProfileStep() {
       </div>
 
       <fieldset className="wc-field">
-        <div className="wc-field-head"><legend>내 동네</legend><small>{region.label}</small></div>
+        <div className="wc-field-head"><legend>내 동네</legend><small className="wc-region-now">{choiceName(findRegion(regionKey) ? { key: regionKey, dong } : null) ?? "선택 전"}</small></div>
         {WEB_LOCATE_ENABLED && (
           <div className="wc-loc-find">
             <Button variant="secondary" size="md" className="wc-loc-btn" busy={locating === "asking"} onClick={() => void locate()} icon={<IconPin size={16} />}>
@@ -139,15 +142,7 @@ export function ProfileStep() {
             </p>
           </div>
         )}
-        <div className="wc-region">
-          <div className="wc-sido" role="group" aria-label="시·도">
-            {SIDO.map((item) => <button key={item.name} type="button" className="wc-chip" aria-pressed={sido === item.name} onClick={() => setSido(item.name)}>{item.name}</button>)}
-          </div>
-          <p className="wc-region-cap"><span>{SIDO.find((item) => item.name === sido)?.fullName}</span><small>{regionsOf(sido).length}곳</small></p>
-          <div className="wc-sgg" role="group" aria-label="시·군·구">
-            {regionsOf(sido).map((item) => <button key={item.key} type="button" className="wc-chip wc-chip--sm" aria-pressed={regionKey === item.key} onClick={() => pickRegion(item.key)}>{item.city}</button>)}
-          </div>
-        </div>
+        <RegionPicker className="wc-region" findButton={false} value={findRegion(regionKey) ? { key: regionKey, dong } : null} onPick={({ key, dong: next }) => pickRegion(key, next)} />
       </fieldset>
 
       <div className="wc-field">

@@ -15,7 +15,8 @@ import { exampleOf, useRunner } from "@/lib/runner";
 import { AccountActions } from "@/components/auth/AccountActions";
 import { providerInfo } from "@/lib/auth";
 import { useSession } from "@/lib/auth/session";
-import { useLocation, useRegion } from "@/lib/region-store";
+import { useLocation } from "@/lib/region-store";
+import { fullName, useWhere } from "@/lib/here";
 import { LocateChip } from "@/components/region/LocateChip";
 import { WEB_LOCATE_ENABLED } from "@/lib/site";
 import { PREMIUM_EVENT_CHIP, PREMIUM_STATUS, REFUND_PROMISE, SUPPORT_EMAIL, mailto } from "@/lib/site";
@@ -142,7 +143,9 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
   const active = (hash || "notify") as PanelKey;
   const [qr, setQr] = useState<QrTarget>(null);
   const [leaveOpen, setLeaveOpen] = useState(false);
-  const region = useRegion();
+  const where = useWhere();
+  // 날씨 동네 글: 내 동네(동까지) · 지금 위치로 보는 중이면 그 동네 · 전국.
+  const region = { label: fullName(where.shown) ?? (where.view === "nation" ? "전국" : "선택 전") };
   const loc = useLocation();
 
   // 표시: 저장된 값 + 고치는 중인 값. 바꾼 것이 있을 때만 코랄 "저장"이 보인다.
