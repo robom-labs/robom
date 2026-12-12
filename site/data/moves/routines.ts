@@ -3,6 +3,9 @@
 // 고친 루틴은 "내 루틴"으로 따로 저장 — 여기 id 는 바꾸지 않는다(저장 키).
 import raw from "./routines.json";
 import { moveById } from "./index";
+import { DEFAULT_TEMPO_SEC, SEC_PER_METER, repWorkSec } from "./tempo";
+
+export { DEFAULT_TEMPO_SEC, SEC_PER_METER };
 
 export type RoutineKind = "warmup" | "cooldown" | "drill" | "strength";
 /** 동작 한 줄: reps · sec · m 중 하나(그 동작 기준의 단위). 양쪽 동작은 한쪽 값. */
@@ -20,8 +23,6 @@ export const ROUTINE_KINDS: readonly { id: RoutineKind; name: string }[] = [
 
 /** 동작 바꾸는 사이(초) · m 동작 1m 당 초(가고 걸어 돌아오기) · 횟수 동작 기본 1회 초. */
 export const SWITCH_SEC = 10;
-export const SEC_PER_METER = 1;
-export const DEFAULT_TEMPO_SEC = 3;
 
 export const routineById = (id: string) => ROUTINES.find((routine) => routine.id === id);
 export const routinesOf = (kind: RoutineKind) => ROUTINES.filter((routine) => routine.kind === kind);
@@ -30,7 +31,7 @@ export const routinesOf = (kind: RoutineKind) => ROUTINES.filter((routine) => ro
 export function itemSeconds(item: RoutineItem): number {
   const dose = moveById(item.move)?.dose;
   const side = dose?.perSide ? 2 : 1;
-  const work = item.sec ?? (item.reps != null ? item.reps * (dose?.tempoSec ?? DEFAULT_TEMPO_SEC) : (item.m ?? 0) * SEC_PER_METER);
+  const work = item.sec ?? (item.reps != null ? repWorkSec(item.reps, dose?.tempoSec) : (item.m ?? 0) * SEC_PER_METER);
   return item.sets * (work * side + (item.restSec ?? 0)) + SWITCH_SEC;
 }
 
