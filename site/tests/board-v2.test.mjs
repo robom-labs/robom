@@ -144,6 +144,8 @@ test("⑳ 러닝인증: 보내기 전 검사 · 카드 줄 · 오류 글", async
   assert.equal(list.ok, true);
   assert.deepEqual(list.data.map((r) => [r.cat, r.card]), [["러닝인증", card], ["질문", null]]);
   assert.equal(rows.calls[0].args.p_cat, "러닝인증");
+  const locked = await b.listBoard(fakeDb({ [LIVE_RPC.listBoard]: { data: [{ id: "c", cat: "러닝인증", title: "t", created_at: "c", card: { ...card, faces: ["route", "stats"], routeLocked: true } }], error: null } }), { cat: "러닝인증" });
+  assert.deepEqual([locked.data[0].card.routeLocked, locked.data[0].card.faces, "route" in locked.data[0].card], [true, ["route", "stats"], false], "손님 잠긴 길 칸");
   assert.equal((await b.listBoard(fakeDb(), { cat: "부상" })).error.code, "INVALID_INPUT");
 
   const saved = await b.createBoardCertPost(fakeDb({ [LIVE_RPC.createBoardCertPost]: { data: { id: "p", masked: false, warning: null, route: "age" }, error: null } }), { title: "인증 제목", card });

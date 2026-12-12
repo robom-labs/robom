@@ -67,7 +67,7 @@ export type BoardRow = {
   pinned: boolean; recommended: boolean; mine: boolean;
   /** false = 글을 쓸 때 가입 7일 안 → 링크는 글자로만(눌러지지 않게). */
   linkOk: boolean;
-  /** ⑳ 인증 글의 카드(아니면 null). route 는 회원 · 길 스위치 켜짐 · 차단 사이 아님 · 글쓴이 위치 동의일 때만 있음(손님은 늘 없음). */
+  /** ⑳ 인증 글의 카드(아니면 null). route 는 회원 · 길 스위치 켜짐 · 차단 사이 아님 · 글쓴이 위치 동의일 때만 있음(손님은 늘 없음 · 대신 routeLocked). */
   card: BoardCard | null;
 };
 /** ⑳ 카드 자료 판 1(서버가 손질해 돌려준 모양 · 전체 자료형은 lib/runcard/types.ts RunCard). 몸 자료 · 좌표 칸은 없음. */
@@ -81,6 +81,8 @@ export type BoardCard = {
   /** 보일 면(겹침 없이 1개 이상 · 순서 뜻 없음). 보낼 때 "route" 가 없으면 route 도 보내지 않음(ROUTE_NOT_CHOSEN).
    *  서버 답에는 늘 있음(route → stats 순) · 서버가 길을 빼면(스위치 · 나이 · 지움 · 읽는 사람) "route" 도 빠지고, 남는 게 없으면 [](기록 면 하나로). */
   faces?: ("route" | "stats")[];
+  /** 답에만: 손님 · 길 스위치 켜짐 · 글쓴이 위치 동의 있음 · 저장된 길 있음 → 길 자료 없이 true(잠긴 길 칸 · [가입하고 보기]). 보내면 서버가 버림. */
+  routeLocked?: boolean;
 };
 /** 인증 글 올리기 답: route = kept(저장) · off(길 스위치 꺼짐 → 뺌) · age(만 19세 미만 → 뺌) · null(길 안 보냄) */
 export type BoardCertSaved = BoardSaved & { route: "kept" | "off" | "age" | null };

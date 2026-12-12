@@ -1091,6 +1091,7 @@ create function pg_temp.faces_of(p_id text) returns jsonb language sql security 
 do $$ declare v jsonb; f jsonb; v_bad jsonb; begin
   perform pg_temp.login(pg_temp.uid('1c1')::text);
   perform pg_temp.ok(runningbom_private.board_card_clean(pg_temp.card() || '{"faces":["stats"]}', pg_temp.uid('1c1')) -> 'faces' = '["stats"]', '20 faces ["stats"] 그대로');
+  perform pg_temp.ok(not (runningbom_private.board_card_clean(pg_temp.card(pg_temp.route()) || '{"routeLocked":true}', pg_temp.uid('1c1')) ? 'routeLocked'), '20 보낸 routeLocked 는 모르는 이름으로 버림');
   perform pg_temp.ok(runningbom_private.board_card_clean(pg_temp.card(pg_temp.route()) || '{"faces":["stats","route"]}', pg_temp.uid('1c1')) -> 'faces' = '["route","stats"]',
                      '20 faces 순서 뜻 없음 → 저장은 route · stats 순');
   perform pg_temp.ok(runningbom_private.board_card_clean(pg_temp.card(pg_temp.route()) || '{"faces":["route"]}', pg_temp.uid('1c1')) -> 'faces' = '["route"]', '20 faces ["route"] 그대로(길 있음)');
@@ -1151,33 +1152,56 @@ do $$ declare j jsonb; n integer := (select count(*) from public.posts); m integ
   perform pg_temp.put('f5', j ->> 'id');
   perform pg_temp.ok(j ->> 'route' is null and pg_temp.faces_of(j ->> 'id') = '["route","stats"]' and pg_temp.route_of(j ->> 'id') is null, '20 실내 + faces ["route","stats"] 저장 그대로');
   perform pg_temp.aged(pg_temp.uid('1c1'));
-  j := pg_temp.cert('12/12 토 · 기록 면만', '', pg_temp.card() || '{"faces":["stats"]}');
+  j := pg_temp.cert('12/12 토 · 기록 면만', '', pg_temp.card() || '{"faces":["stats"],"routeLocked":true}');
   perform pg_temp.put('f3', j ->> 'id');
   perform pg_temp.ok(pg_temp.faces_of(j ->> 'id') = '["stats"]' and pg_temp.route_of(j ->> 'id') is null
                      and (select array_agg(k order by k) from jsonb_object_keys(pg_temp.card_of(j ->> 'id')) k) = array['date', 'faces', 'fields', 'items', 'side', 'theme', 'total', 'v'],
-                     '20 faces ["stats"] 저장 · 맨 위 이름');
+                     '20 faces ["stats"] 저장 · 맨 위 이름(보낸 routeLocked 버림)');
 end $$;
--- 읽기: 길을 안 붙이면 faces 에서도 "route" 뺌(손님 · 차단 · 길 꺼짐) · 회원은 그대로
+-- 읽기: 손님 + 길 스위치 켜짐 + 글쓴이 동의 = 잠긴 길 칸(routeLocked · faces 에 "route" 남김 · 길 자료 0)
+--       차단 · 길 꺼짐 · 글쓴이 동의 없음 = faces 에서도 "route" 뺌 · routeLocked 없음 · 회원은 길 그대로(routeLocked 없음)
+create function pg_temp.no_route_data(c jsonb) returns boolean language sql immutable as $$
+  select not (c ? 'route') and (c::text !~ '"(pts|ar|trim)"') $$;
 select pg_temp.login(''); set local role anon;
 do $$ begin
-  perform pg_temp.ok((select g.card -> 'faces' = '["stats"]' and not (g.card ? 'route') from public.get_board_post(pg_temp.get('f1')::uuid) g), '20 손님 읽기 faces ["stats"](길 0)');
-  perform pg_temp.ok((select g.card -> 'faces' = '[]' from public.get_board_post(pg_temp.get('f2')::uuid) g), '20 손님 읽기 faces ["route"] 글 → [](기록 면 하나로)');
-  perform pg_temp.ok((select bool_and(not coalesce(l.card -> 'faces' ? 'route', false)) from public.list_board('러닝인증') l
-                        where pg_temp.route_of(l.id::text) is not null), '20 손님 목록: 길 있는 글 faces 에 route 0');
-  perform pg_temp.ok((select g.card -> 'faces' = '["route","stats"]' and not (g.card ? 'route') from public.get_board_post(pg_temp.get('f5')::uuid) g), '20 손님 읽기 실내 글 faces 그대로');
+  perform pg_temp.ok((select g.card -> 'faces' = '["route","stats"]' and g.card -> 'routeLocked' = 'true' and pg_temp.no_route_data(g.card)
+                        from public.get_board_post(pg_temp.get('f1')::uuid) g), '20 손님 읽기(조건 다 맞음): routeLocked · faces ["route","stats"] · 길 자료 0');
+  perform pg_temp.ok((select g.card -> 'faces' = '["route"]' and g.card -> 'routeLocked' = 'true' and pg_temp.no_route_data(g.card)
+                        from public.get_board_post(pg_temp.get('f2')::uuid) g), '20 손님 읽기 faces ["route"] 글: 잠긴 길 칸 · 길 자료 0');
+  perform pg_temp.ok((select count(*) = 2 and bool_and(l.card -> 'routeLocked' = 'true' and l.card -> 'faces' ? 'route' and pg_temp.no_route_data(l.card))
+                        from public.list_board('러닝인증') l where l.id in (pg_temp.get('f1')::uuid, pg_temp.get('f2')::uuid)), '20 손님 목록: 잠긴 길 칸 · 길 자료 0');
+  perform pg_temp.ok((select bool_and(pg_temp.no_route_data(l.card)) from public.list_board('러닝인증') l), '20 손님 목록 전체 길 자료 0');
+  perform pg_temp.ok((select bool_and(pg_temp.no_route_data(l.card)) from public.search_board('12/12', '러닝인증') l), '20 손님 찾기 길 자료 0');
+  perform pg_temp.ok((select g.card -> 'faces' = '["route","stats"]' and not (g.card ? 'routeLocked') and not (g.card ? 'route') from public.get_board_post(pg_temp.get('f5')::uuid) g),
+                     '20 손님 읽기 실내 글(저장된 길 없음): faces 그대로 · routeLocked 없음');
+  perform pg_temp.ok((select g.card -> 'faces' = '["stats"]' and not (g.card ? 'routeLocked') from public.get_board_post(pg_temp.get('f3')::uuid) g), '20 손님 읽기 기록 면만: routeLocked 없음');
 end $$;
 reset role;
+-- 손님 + 글쓴이 동의 없음(K) = routeLocked 없음 · route 뺌
+do $$ begin
+  perform pg_temp.login('');
+  perform pg_temp.ok((select not (v ? 'routeLocked') and v -> 'faces' = '["stats"]' and pg_temp.no_route_data(v)
+                        from runningbom_private.board_card_view(pg_temp.card() || '{"faces":["route","stats"]}', 'x', pg_temp.uid('1d1'), pg_temp.route()) v),
+                     '20 손님 · 글쓴이 동의 없음: routeLocked 없음 · faces ["stats"]');
+  perform pg_temp.ok((select v -> 'routeLocked' = 'true' and v -> 'faces' = '["route","stats"]' and pg_temp.no_route_data(v)
+                        from runningbom_private.board_card_view(pg_temp.card() || '{"faces":["route","stats"]}', 'x', pg_temp.uid('1c1'), pg_temp.route()) v),
+                     '20 손님 · 글쓴이 동의 있음: routeLocked');
+end $$;
 select pg_temp.login(pg_temp.uid('1b1')::text); set local role authenticated;
 do $$ begin
-  perform pg_temp.ok((select g.card -> 'faces' = '["route","stats"]' and g.card ? 'route' from public.get_board_post(pg_temp.get('f1')::uuid) g), '20 회원 읽기 faces ["route","stats"] · 길');
+  perform pg_temp.ok((select g.card -> 'faces' = '["route","stats"]' and g.card ? 'route' and not (g.card ? 'routeLocked') from public.get_board_post(pg_temp.get('f1')::uuid) g),
+                     '20 회원 읽기 faces ["route","stats"] · 길 · routeLocked 없음');
+  perform pg_temp.ok((select bool_and(not (l.card ? 'routeLocked')) from public.list_board('러닝인증') l), '20 회원 목록 routeLocked 0');
 end $$;
 reset role;
--- 차단 사이(A 가 C 를 막음): 카드를 만들어도 faces 에 route 0
+-- 차단 사이(A 가 C 를 막음 · 어느 쪽이든): faces 에 route 0 · routeLocked 없음
 insert into public.blocks(blocker_id, blocked_id) values (pg_temp.uid('1a1'), pg_temp.uid('1c1'));
-do $$ begin
-  perform pg_temp.login(pg_temp.uid('1a1')::text);
-  perform pg_temp.ok(runningbom_private.board_card_view(pg_temp.card_of(pg_temp.get('f1')), 'x', pg_temp.uid('1c1'), pg_temp.route_of(pg_temp.get('f1'))) -> 'faces' = '["stats"]',
-                     '20 차단 사이 읽기 faces ["stats"]');
+do $$ declare v jsonb; v_who text; begin
+  foreach v_who in array array['1a1', '1c1'] loop
+    perform pg_temp.login(pg_temp.uid(v_who)::text);
+    v := runningbom_private.board_card_view(pg_temp.card_of(pg_temp.get('f1')), 'x', pg_temp.uid(case when v_who = '1a1' then '1c1' else '1a1' end), pg_temp.route());
+    perform pg_temp.ok(v -> 'faces' = '["stats"]' and not (v ? 'routeLocked') and pg_temp.no_route_data(v), '20 차단 사이(' || v_who || ' 가 읽음) faces ["stats"] · routeLocked 없음');
+  end loop;
 end $$;
 delete from public.blocks where blocker_id = pg_temp.uid('1a1');
 -- 20-6 서버가 길을 빼는 길마다 저장 faces 도
@@ -1186,6 +1210,10 @@ update public.feature_flags set enabled = false where key = 'board.cert.route';
 do $$ declare j jsonb; begin
   perform pg_temp.login(pg_temp.uid('1c1')::text);
   perform pg_temp.ok((select g.card -> 'faces' = '["stats"]' from public.get_board_post(pg_temp.get('f1')::uuid) g), '20 길 꺼짐: 회원 읽기도 faces ["stats"]');
+  perform pg_temp.login('');
+  perform pg_temp.ok((select g.card -> 'faces' = '["stats"]' and not (g.card ? 'routeLocked') and pg_temp.no_route_data(g.card) from public.get_board_post(pg_temp.get('f1')::uuid) g),
+                     '20 길 꺼짐: 손님 routeLocked 없음 · faces ["stats"]');
+  perform pg_temp.login(pg_temp.uid('1c1')::text);
   perform pg_temp.aged(pg_temp.uid('1c1'));
   j := pg_temp.cert('12/12 토 · 꺼짐 둘', '', pg_temp.card(pg_temp.route()));
   perform pg_temp.ok(j ->> 'route' = 'off' and pg_temp.faces_of(j ->> 'id') = '["stats"]' and pg_temp.route_of(j ->> 'id') is null, '20 길 꺼짐 올리기 → 저장 faces ["stats"]');
@@ -1245,6 +1273,10 @@ do $$ declare v_ver text := (select current_version from public.consent_requirem
                      and not exists (select 1 from runningbom_private.board_cert_routes where user_id = pg_temp.uid('1b1'))
                      and not exists (select 1 from public.posts where author_id = pg_temp.uid('1b1') and card -> 'faces' ? 'route'), '20 위치 동의 거둠 → faces 에서 route 0(가린 글 포함)');
   perform pg_temp.ok(pg_temp.log_n(pg_temp.get('g1'), 'removed_consent') = 1 and pg_temp.log_n(pg_temp.get('g2'), 'removed_consent') = 1, '20 거둠 기록 한 줄씩');
+  perform pg_temp.login('');
+  perform pg_temp.ok((select g.card -> 'faces' = '["stats"]' and not (g.card ? 'routeLocked') and pg_temp.no_route_data(g.card) from public.get_board_post(pg_temp.get('g1')::uuid) g)
+                     and (select g.card -> 'faces' = '[]' and not (g.card ? 'routeLocked') from public.get_board_post(pg_temp.get('g2')::uuid) g),
+                     '20 글쓴이 동의 거둔 뒤 손님: routeLocked 없음 · route 없음');
 end $$;
 -- (사) 글쓴이 지움 = 카드 통째 0
 do $$ begin

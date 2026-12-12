@@ -447,12 +447,14 @@ $$;
 
 -- 읽을 때: 길(p_route)은 회원 · 길 스위치 켜짐 · 차단 사이 아님(어느 쪽이든) · 글쓴이 LBS 동의 있음일 때만 붙임 · 닉네임 칸은 지금 닉네임으로
 -- 저장된 길을 이 사람에게 안 붙이면 faces 에서도 "route" 뺌. 저장된 길이 없는 글(실내 등)은 faces 그대로.
+-- 손님 + 길 스위치 켜짐 + 글쓴이 동의 있음 = 길 자료 0 · faces 의 "route" 는 남기고 routeLocked: true(잠긴 길 칸 · [가입하고 보기]). 답에만 있는 이름(받을 때는 모르는 이름으로 버림).
 create or replace function runningbom_private.board_card_view(p_card jsonb, p_nick text, p_author uuid, p_route jsonb) returns jsonb
 language sql stable security definer set search_path = '' as $$
   select case when p_card is null then null else
     (case when p_route is null then p_card - 'route'
-          when auth.uid() is null or not runningbom_private.flag_on('board.cert.route') or not public.can_view_user(p_author)
-               or not runningbom_private.board_lbs_ok(p_author) then runningbom_private.board_card_noroute(p_card)
+          when not runningbom_private.flag_on('board.cert.route') or not runningbom_private.board_lbs_ok(p_author) then runningbom_private.board_card_noroute(p_card)
+          when auth.uid() is null then (p_card - 'route') || jsonb_build_object('routeLocked', true)
+          when not public.can_view_user(p_author) then runningbom_private.board_card_noroute(p_card)
           else (p_card - 'route') || jsonb_build_object('route', p_route) end)
     || case when p_card -> 'fields' ? 'nick' then jsonb_build_object('fields', (p_card -> 'fields') || jsonb_build_object('nick', p_nick)) else '{}'::jsonb end
   end
