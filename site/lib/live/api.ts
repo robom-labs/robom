@@ -107,6 +107,16 @@ export const LIVE_RPC = {
   splitRuns: "split_runs",
   syncSetRestDay: "sync_set_rest_day",
   syncRevertRestDay: "sync_revert_rest_day",
+  // v2s ⑲ 게시판 (20261212130000_v2s_board · 창구 lib/live/board-v2.ts · 스위치 board.enabled 꺼짐 = BOARD_OFF)
+  listBoard: "list_board",
+  searchBoard: "search_board",
+  getBoardPost: "get_board_post",
+  listBoardComments: "list_board_comments",
+  createBoardPost: "create_board_post",
+  updateBoardPost: "update_board_post",
+  addBoardComment: "add_board_comment",
+  recommendPost: "recommend_post",
+  boardTextOk: "board_text_ok",
 } as const;
 
 export const LIVE_TABLE = {
