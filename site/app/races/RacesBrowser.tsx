@@ -464,7 +464,7 @@ export function RacesBrowser({ rows }: { rows: BrowserRow[] }) {
           {day && <button type="button" className="rc-daychip" onClick={() => setDay(null)} aria-label={`${dayLabel(day)} 고른 것 지우기`}>{dayLabel(day)}<IconClose size={14} /></button>}
           <span className="rc-count-r"><Segmented label="정렬" options={SORTS} value={sort} onChange={chooseSort} /></span>
         </div>
-        {(asking || locSay) && <p className="rc-locsay" role="status">{asking ? "내 위치로 가까운 대회를 찾는 중 · 찾은 동네 이름만 기억해요" : locSay}</p>}
+        {(asking || locSay) && <p className="rc-locsay" role="status">{asking ? "내 위치로 가까운 대회를 찾는 중" : locSay}</p>}
 
         <div className="rc-body">
           <div className="rc-main">

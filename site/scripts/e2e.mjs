@@ -495,7 +495,7 @@ try {
     assert.equal(await asks(), 0, "창을 열어도 묻지 않음");
     assert.equal(await page.locator("dialog[open] .rg-info-pop").count(), 0, "설명 글은 눌렀을 때만");
     await page.locator("dialog[open] .rg-info-btn").click();
-    assert.match(await page.locator("dialog[open] .rg-info-pop").innerText(), /찾은 동네 이름/, "ⓘ: 무엇을 기억하는지");
+    assert.match(await page.locator("dialog[open] .rg-info-pop").innerText(), /찾은 위치는 이 탭에서 30분만 · 내 동네는 \[맞아요\]·직접 고를 때만 저장/, "ⓘ: 무엇을 기억하는지(이 탭 30분 · 내 동네는 맞아요·직접 고를 때만)");
     assert.equal(await page.locator('dialog[open] .rg-info-pop a[href="/terms/location/"]').count(), 1, "ⓘ: 위치 약관 링크");
     // ⓘ 안내는 다시 누르면 닫히고, 열린 채로도 [현재 위치로 찾기]를 누를 수 있다(누르면 안내는 닫힘 · e2e-page-frame 에 폭 3개).
     await page.locator("dialog[open] .rg-info-btn").click();
