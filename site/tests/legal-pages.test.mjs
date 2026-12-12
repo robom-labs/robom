@@ -118,7 +118,18 @@ test("12/12 사실 고침 3: 서버에 두는 가입 질문·첫 플랜·닉네�
   const privacy = JSON.stringify(PRIVACY);
   for (const text of [
     "목표 답(선택 · 목표 1~3개·목표 대회·지금 실력·한 달 거리·주 몇 번·요일)", "플랜 만들기(첫 플랜 추천)",
-    "플랜(선택 · 주차별 훈련·기간·진행)", "바꾸기 전 닉네임과 바꾼 때", "차단 목록(내가 차단한 회원, 차단한 때)",
+    "플랜(선택 · 주차별 훈련·기간)", "바꾸기 전 닉네임과 바꾼 때", "차단 목록(내가 차단한 회원, 차단한 때)",
     "출생연도", "동의 기록", "내 동네(시·군·구)", "톡 메시지", "신고한 사람",
   ]) assert.ok(privacy.includes(text), `privacy: ${text}`);
+});
+
+test("12/12 사실 고침 4: 운영 DB 에 아직 없는 것(플랜 진행 · 내가 만든 훈련 · 피드 기록 카드)은 방침에 없다", () => {
+  // 원문은 저장소 밖 POLICY_ON_DB_APPLY.md — ov13·v2s 를 운영에 넣는 날 되살리고 이 검사도 같이 고친다.
+  const privacy = JSON.stringify(PRIVACY);
+  const terms = JSON.stringify(TERMS);
+  for (const [name, text] of [["privacy", privacy], ["terms", terms]]) {
+    for (const old of ["훈련·기간·진행", "내가 만든 훈련", "기록 카드"]) assert.ok(!text.includes(old), `${name}: ${old}`);
+  }
+  assert.ok(privacy.includes("플랜(선택 · 주차별 훈련·기간)"), "플랜 줄은 남음");
+  assert.ok(terms.includes("정모 글, 후기 등"), "게시물 정의는 남음");
 });
