@@ -16,7 +16,8 @@ import { picksOf, setupFor, type KitSetup } from "@/lib/kit";
 import { newSequence, type SeqState } from "@/lib/sequence";
 import { KitIcon } from "./KitIcon";
 import { KitPreview } from "./KitPreview";
-import { FOCUS_CHIPS, MINUTE_CHIPS, SITE_LEVEL, itemDose, musclesOfList, strengthDay, type DayBuilt, type SiteFocus, type SiteMinutes } from "./model";
+import { FOCUS_CHIPS, MINUTE_CHIPS, itemDose, musclesOfList, strengthDay, type DayBuilt, type SiteFocus, type SiteMinutes } from "./model";
+import { useMemberLevel } from "./member-level";
 import { SetupChips } from "./SetupChips";
 import { pruneKitStrength, rememberKitStrength, toggleKit, useKitSetup, useKitToday, useStrengthRecent } from "./store";
 import "./kit.css";
@@ -53,12 +54,14 @@ export function StrengthTab() {
   const [open, setOpen] = useState<Open>(null);
   const { setup } = view;
 
+  // 회원이면 sync_pull 의 fit_level(읽기만 · 메모리), 손님 · 값 없음 = 입문(3).
+  const level = useMemberLevel();
   const recent = useStrengthRecent(date);
   // 3일 넘은 최근 목록은 탭을 열 때 지워요(저장만 · 화면 값은 위 hook 이 다시 읽음).
   useEffect(() => { if (date) pruneKitStrength(date); }, [date]);
   const day = useMemo(
-    () => (date ? strengthDay({ data: KIT_DATA, moves: KIT_MOVES, routines: KIT_ROUTINES, setup, focus, minutes, date, reroll, recent }) : null),
-    [date, setup, focus, minutes, reroll, recent],
+    () => (date ? strengthDay({ data: KIT_DATA, moves: KIT_MOVES, routines: KIT_ROUTINES, setup, focus, minutes, date, reroll, recent, level }) : null),
+    [date, setup, focus, minutes, reroll, recent, level],
   );
   const routine = day?.routine ?? null;
   const around = day ? { warmup: day.built.find((block) => block.kind === "warmup"), cooldown: day.built.find((block) => block.kind === "cooldown") } : null;
@@ -79,7 +82,7 @@ export function StrengthTab() {
     if (!date) return;
     const result = toggleKit(which, date);
     const now = setupFor(result.state, date);
-    const made = strengthDay({ data: KIT_DATA, moves: KIT_MOVES, routines: KIT_ROUTINES, setup: now, focus, minutes, date, reroll, recent });
+    const made = strengthDay({ data: KIT_DATA, moves: KIT_MOVES, routines: KIT_ROUTINES, setup: now, focus, minutes, date, reroll, recent, level });
     rememberKitStrength(date, made.routine.template, picksOf(made.routine.items));
     start(made, date, { ...now, today: true });
   };
@@ -155,7 +158,7 @@ export function StrengthTab() {
           key={running.seq.id + running.built.map((block) => block.items.map((item) => item.move).join()).join("|")}
           initial={running.seq}
           onClose={() => setRunning(null)}
-          kit={{ setup: running.setup, level: SITE_LEVEL }}
+          kit={{ setup: running.setup, level }}
           preview={<KitPreview built={running.built} setup={running.setup} chips onToggle={toggle} dark />}
         />
       )}
