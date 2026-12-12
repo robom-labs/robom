@@ -49,6 +49,15 @@ test("검색: 별칭·검색 전용 말로도 찾고, 대표 낱말이 같으면
   assert.ok(ids("페이스").length >= 2, "이름에 '페이스'가 든 다른 낱말도 나옴");
 });
 
+test("검색: 케이던스는 '메트로놈'·'박자'로도 찾지만 화면의 같은 말(aliases)에는 안 보인다(62-8)", () => {
+  assert.equal(top("케이던스"), "cadence");
+  assert.equal(top("메트로놈"), "cadence", "검색 전용 말");
+  assert.equal(top("박자"), "cadence", "검색 전용 말");
+  const item = items.find((entry) => entry.id === "cadence");
+  assert.deepEqual(item.searchOnly, ["메트로놈", "박자"]);
+  assert.ok(!item.aliases.includes("메트로놈") && !item.aliases.includes("박자"), "같은 말 줄에 안 보임");
+});
+
 test("검색: 빈 검색어·없는 말은 빈 목록(빈 화면 → '검색 지우기' 하나)", () => {
   assert.deepEqual(ids(""), []);
   assert.deepEqual(ids("   "), []);

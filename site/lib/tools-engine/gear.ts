@@ -1,7 +1,7 @@
-// 달리기 · 장비 묶음(⑥-4): 케이던스 · 메트로놈 · 트레드밀 변환 · 언덕 보정(GAP) · 러닝화 주행거리.
+// 달리기 · 장비 묶음(⑥-4): 케이던스(박자 소리 포함) · 트레드밀 변환 · 언덕 보정(GAP) · 러닝화 주행거리.
 import { LIMIT, fail, num, ok, type Result } from "./result";
 
-/** 케이던스 · 메트로놈: 분당 걸음 → 똑딱 간격(ms). 페이스를 주면 보폭(m)도. 소리는 화면이 Web Audio 로. */
+/** 케이던스(박자 소리): 분당 걸음 → 똑딱 간격(ms). 페이스를 주면 보폭(m)도. 소리는 화면이 Web Audio 로. */
 export function cadence(spm: number, pace?: number | null): Result<{ intervalMs: number; strideM: number | null }> {
   if (!num(spm, 120, 230)) return fail("케이던스는 120~230");
   if (pace != null && !num(pace, ...LIMIT.pace)) return fail("페이스는 2:00~15:00");
