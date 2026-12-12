@@ -319,18 +319,57 @@ export function findMyRegion(options: { fresh?: boolean } = {}): Promise<FindRes
   bootLoc();
   if (!("geolocation" in navigator)) { setLoc({ ...loc, status: "unsupported", key: null }); return Promise.resolve({ ok: false, reason: "unsupported" }); }
   if (inflight) return inflight;
+  watchPermission();
   if (!options.fresh) {
     const saved = readHere();
     const region = saved?.mode === "found" ? findRegion(saved.key) : undefined;
     if (saved?.mode === "found" && region) {
-      if (loc.status !== "on" || loc.key !== region.key) setLoc({ status: "on", key: region.key, found: region.key, at: saved.at });
-      return Promise.resolve({ ok: true, region, point: { lat: saved.lat, lng: saved.lng }, dong: saved.dong, near: saved.near });
+      const reuse = (): FindResult => {
+        if (loc.status !== "on" || loc.key !== region.key) setLoc({ status: "on", key: region.key, found: region.key, at: saved.at });
+        return { ok: true, region, point: { lat: saved.lat, lng: saved.lng }, dong: saved.dong, near: saved.near };
+      };
+      // 30분 안 점을 다시 쓰기 전에 브라우저 허락을 본다: 그사이 막았으면(denied) 점을 지우고 묻는 길로(거절 흐름).
+      // Permissions API 가 없는 브라우저는 그대로 다시 쓴다(묻다가 PERMISSION_DENIED 면 그때 지움).
+      if (typeof navigator.permissions?.query !== "function") return Promise.resolve(reuse());
+      inflight = permissionState().then((state) => {
+        inflight = null;
+        if (state !== "denied") return reuse();
+        writeHere(null);
+        return askNow();
+      });
+      return inflight;
     }
     if (saved?.mode === "denied") {
       setLoc({ ...loc, status: "denied", key: null });
       return Promise.resolve({ ok: false, reason: "denied" });
     }
   }
+  return askNow();
+}
+
+// 브라우저 위치 허락이 "막음"으로 바뀌면(설정에서 끔) 이 탭의 점을 바로 지운다. 처음 누른 뒤에만 건다(누르기 전에는 아무것도 묻지 않음).
+// change 이벤트를 모르는 브라우저는 누를 때 확인(findMyRegion)으로 충분.
+let permissionWatched = false;
+function watchPermission() {
+  if (permissionWatched) return;
+  permissionWatched = true;
+  void Promise.resolve()
+    .then(() => navigator.permissions?.query({ name: "geolocation" as PermissionName }))
+    .then((status) => {
+      status?.addEventListener?.("change", () => { if (status.state === "denied") forgetHerePoint(); });
+    })
+    .catch(() => { /* 모름: 누를 때 확인 */ });
+}
+
+/** 위치 허락이 막혔을 때: 이 탭의 점(loc:here)과 거기서 나온 지금 위치를 지운다. 내 동네는 그대로. */
+function forgetHerePoint() {
+  const saved = readHere();
+  if (saved?.mode === "found") writeHere(null);
+  if (loc.status === "on") setLoc({ ...loc, status: "denied", key: null });
+  window.dispatchEvent(new Event(EVENT));
+}
+
+function askNow(): Promise<FindResult> {
   const before = loc;
   setLoc({ ...loc, status: "asking" });
   inflight = permissionState().then((state) => (state === "denied" ? { ok: false as const, reason: "denied" as const } : new Promise<FindResult>((done) => {
@@ -450,6 +489,7 @@ function forgetAll() {
   memoryDong = undefined;
   viewMemory = "home";
   autoMemory = 0;
+  permissionWatched = false; // 다음에 누르면 다시 건다
   forgetLocTerms();
   loc = { ...SERVER_LOC, status: loc.status === "unsupported" || !WEB_LOCATE_ENABLED ? loc.status : "idle" };
   window.dispatchEvent(new Event(LOC_EVENT));
