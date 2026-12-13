@@ -139,6 +139,8 @@ try {
       const near = geoPage.locator(".rc-near");
       await near.waitFor();
       await near.evaluate((node) => new Promise((done) => { const tick = () => (Object.keys(node).some((key) => key.startsWith("__react")) ? done() : setTimeout(tick, 50)); tick(); }));
+      // #273(next): 옛 달력 목록은 "이번 달 남은 대회"라 달 끝에 2줄뿐일 수 있어 목록 보기로 옮겼다. ⑲ 묶음은 달과 상관없이
+      // 다가오는 대회 전부를 묶으니 그 걱정이 없다 — 같은 뜻(누르기 전 요청 0 · 줄마다 거리 · 거리순)을 묶음에서 본다.
       assert.equal(await geoPage.evaluate(() => window.__geoAsks), 0, "[내 주변]: 누르기 전 위치 요청 0번");
       await near.click();
       await geoPage.waitForFunction(() => document.querySelector(".rc-near")?.getAttribute("aria-pressed") === "true", null, { timeout: 15_000 });
