@@ -7,6 +7,7 @@
 // 배지 · 7일 기준 · 날짜 계산은 race-status.ts 그대로. 줄을 누르면 고른 대회 시트(알림 · 내 대회는 시트에서), 이름 = 상세 링크.
 // 모두 브라우저 안에서만 움직인다(기준점 좌표는 거리 계산에만 — 주소 · 저장 · 서버로 보내지 않음).
 import { useMemo, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { Button, EmptyState } from "@/components/ui/ds";
 import { IconCalendar, IconCheck, IconChevronDown, IconChevronLeft, IconChevronRight, IconClock, IconClose, IconExternal, IconFlag, IconInfo, IconList, IconMap, IconPin, IconStar } from "@/components/icons";
 import { sidoLabelPoint } from "@/components/KoreaMap";
@@ -261,7 +262,8 @@ export function RacesBrowser({ rows }: { rows: BrowserRow[] }) {
 
   const picked = (sel ? items.find((race) => race.id === sel) : null) ?? null;
   const pick = (race: Item) => { setSel(race.id); setSheet(true); };
-  const scrollToDay = () => requestAnimationFrame(() => {
+  // 그날 줄을 그린 바로 그 자리에서 맞춘다(다음 그림 틀(rAF)로 미루면 줄이 막 생긴 때와 스크롤 사이에 위치가 한 번 바뀐다).
+  const scrollToDay = () => {
     const box = document.getElementById("rc-day");
     if (!box) return;
     const rect = box.getBoundingClientRect();
@@ -269,8 +271,13 @@ export function RacesBrowser({ rows }: { rows: BrowserRow[] }) {
     if (rect.top >= 0 && rect.bottom <= window.innerHeight) return;
     const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     box.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "nearest" });
-  });
-  const pickDay = (iso: string) => { const next = day === iso ? null : iso; setDay(next); if (next) scrollToDay(); };
+  };
+  const pickDay = (iso: string) => {
+    const next = day === iso ? null : iso;
+    if (!next) { setDay(null); return; }
+    flushSync(() => setDay(next));
+    scrollToDay();
+  };
   // 달력 칸 안 이름(PC): 그날 줄 + 그 대회 시트.
   const pickFromCal = (race: Item) => { setDay(race.date!); pick(race); };
 
