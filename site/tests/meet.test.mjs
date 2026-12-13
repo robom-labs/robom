@@ -1,5 +1,5 @@
-// 모임(/meet/)·톡방 목록(/meet/chat/)·방 창(/meet/chat/room/) 렌더 결과 계약(§55): 맨 위 내 위치 줄, 배치(내 동네 → 가까운 곳 → 전국),
-// 행정 순서 시·도, 산호 주 버튼 1개, 러닝 온도는 모임·톡방에서만(레벨과 나란히 두지 않음), 톡방 목록(카톡처럼)과 방 창의 거른 말·전화번호 가림.
+// 모임(/meet/ — ⑲ 정모 찾기)·톡방 목록(/meet/chat/)·방 창(/meet/chat/room/) 렌더 결과 계약: 정모 제목 + 기준 칩, 거르기 6 · 가까운 순 카드,
+// 산호 주 버튼 1개, 러닝 온도는 모임·톡방에서만(레벨과 나란히 두지 않음), 톡방 목록(카톡처럼)과 방 창의 거른 말·전화번호 가림.
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -18,10 +18,9 @@ async function render(path) {
 const visibleHtml = (html) => html.replace(/<script(?![^>]*type="application\/ld\+json")[^>]*>[\s\S]*?<\/script>/g, "");
 const textOf = (html) => visibleHtml(html).replace(/<!-- -->/g, "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ");
 const count = (haystack, needle) => haystack.split(needle).length - 1;
-const ADMIN_ORDER = ["부산", "대구", "인천", "대전", "울산", "세종", "경기", "강원", "충북", "충남", "전북", "전남광주", "경북", "경남", "제주"];
 const FORBIDDEN = ["맛보기", "가오픈", "무료 체험", "곧 열려요", "Lv."];
 
-test("모임: 미리 보기 틀, 내 동네 → 가까운 곳 → 전국, 산호 '참석해요' 하나", async () => {
+test("모임: 정모 찾기(⑲ 19-M1) — 제목 정모 + 기준 칩, 가까운 순 카드, 거르기 6, 목록 | 지도, 산호 '정모 열기' 하나", async () => {
   const response = await render("/meet/");
   assert.equal(response.status, 200);
   const html = await response.text();
@@ -30,81 +29,45 @@ test("모임: 미리 보기 틀, 내 동네 → 가까운 곳 → 전국, 산호
   assert.match(html, /<meta name="robots" content="noindex, follow"/);
   assert.match(visible, /class="sh-preview"/);
   assert.match(text, /예시 러너의 화면 · 앱에서 달리면 내 기록으로/);
-  assert.match(visible, /<h1[^>]*>모임<\/h1>/);
+  assert.match(visible, /<h1[^>]*>정모<\/h1>/);
   assert.equal(count(visible, "<h1"), 1);
-  // 맨 위 내 위치 줄(§55): 기준 동네 + 바꾸기(동네 고르기 창). 손님은 예시 동네.
-  assert.ok(visible.indexOf('class="mt-where"') < visible.indexOf("<h1"), "내 위치 줄이 제목 위");
-  assert.match(text, /서울 마포구 기준 예시 동네 · 가까운 정모 먼저 바꾸기/);
-  assert.match(text, /이번 주 내 동네 정모 4 · 가까운 곳 \d+/);
-  // 톡방은 머리줄 버튼(안 읽은 톡 16)으로 따로.
-  assert.match(visible, /<a class="[^"]*mt-chatbtn"[^>]*href="\/meet\/chat\/"|<a href="\/meet\/chat\/"[^>]*class="[^"]*mt-chatbtn"/);
-  assert.match(visible, /aria-label="안 읽은 톡 16"/);
-
-  // 탭은 정모·피드 둘(장소는 러닝 코스로, 톡방은 따로).
+  // 기준 칩(📍 동네 → 동네 고르기 창). 손님 미리 보기는 예시 동네.
+  assert.match(visible, /aria-label="기준 서울 마포구 · 바꾸기"/);
+  // 탭은 정모 · 피드 둘(톡방은 아래 "내 톡방" 칸 · 톡방 목록).
   const tabs = visible.slice(visible.indexOf('class="mt-tabs"'), visible.indexOf("</nav>", visible.indexOf('class="mt-tabs"')));
   for (const label of ["정모", "피드"]) assert.ok(tabs.includes(label), `탭 ${label}`);
   for (const label of ["톡방", "장소"]) assert.ok(!tabs.includes(label), `탭 ${label} 없음`);
-
-  // 배치 순서와 비 칩.
-  const order = ["mt-local", "mt-near", "mt-nation"].map((id) => visible.indexOf(`id="${id}"`));
-  assert.ok(order.every((at) => at > 0) && order[0] < order[1] && order[1] < order[2], `순서 ${order}`);
-  const local = visible.slice(order[0], order[1]);
-  assert.equal(count(local, 'class="mt-card"'), 4, "내 동네 정모 4개");
-  assert.match(local, /class="mt-rain"/, "내 동네 정모 비 칩");
-  // 정모 시각 예보 칩(§15-18): 목요일 저녁(4일 뒤, 중기예보)은 확률만 + "양은 3일 전부터", 오늘 새벽은 "비 10%"(회색).
-  assert.match(text, /비 60% 양은 3일 전부터/);
-  assert.match(local, /class="mt-fc"[^>]*>(?:<svg[\s\S]*?<\/svg>)?비 10%/);
-  // 정모 날짜(§15-7): 큰 "토 오전 7:00" + 작은 "12월 12일 · 6일 뒤"(미리 보기 오늘 12월 6일), 오늘·내일은 말로.
-  // QA 1: 미리 보기 오늘은 12월 6일(일) — 그날 정모는 "내일"이 아니라 "오늘".
-  assert.match(text, /오늘 오전 7:00 12월 6일 \(일\)/);
-  assert.match(text, /목 저녁 8:00 12월 10일 · 4일 뒤/);
-  assert.match(text, /토 오전 7:00 12월 12일 · 6일 뒤/);
-  // 안전·조건(§15-5): 만 19세 이상, 정모 최소 3명·4~30명, 톡방 3개·운영 1개, 1:1 대화 없음. 미리 보기 화면 상태 칸은 손님 화면에 없음(§15-22 A, 주소로만).
-  // 처음 기간에는 정모 열기 온도 조건 없음(meet.create_min_temp 꺼짐).
-  assert.doesNotMatch(text, /러닝 온도 38° · 최소/);
-  // 러닝 온도(§15-12): 원장으로 계산한 38.2°, 색 구간 한 단어, 왜 바뀌었나.
-  for (const line of ["따뜻 구간 · 38.0~41.9°", "왜 바뀌었나", "하루 최대 +0.6 · 칭찬 30일 1번 · 제재 중 안 오름"]) assert.ok(text.includes(line), line);
-  for (const line of ["만 19세 이상", "최소 3명 · 4~30명", "네이버 지도 공공장소 · 05:00~22:00", "3개 · 프리미엄 30개", "1개 · 프리미엄 5개", "1:1 대화 없음"]) assert.ok(text.includes(line), line);
-  // v2 8 1차(3-1 C): 모임 규칙은 19세 한 줄만 보이고 나머지는 ⓘ 안(누르기 전 hidden). 러닝 온도 규칙도 ⓘ.
+  // 거르기 6 칩(62-5 나): 요일 · 시간대 · 페이스 · 거리 · 반경 · 초보 환영. "처음 환영"은 0번(62-14 ④).
+  const chipRow = visible.slice(visible.indexOf('aria-label="정모 거르기"'), visible.indexOf("</div>", visible.indexOf('aria-label="정모 거르기"')));
+  assert.equal(count(chipRow, 'class="mf-fchip"'), 6, "거르기 6");
+  for (const label of ["요일", "시간대", "페이스", "거리", "반경", "초보 환영"]) assert.ok(chipRow.includes(label), `거르기 ${label}`);
+  assert.ok(!text.includes("처음 환영"), "처음 환영 0");
+  // 목록 | 지도 · 가까운 순.
+  assert.match(visible, /role="group" aria-label="보기"/);
+  assert.match(text, /가까운 순/);
+  // 카드: 날짜 칸(오늘 · 내일 · 요일 날짜) · 오전/오후 시각 · 장소 · 길찾기(네이버 지도 길찾기, 핀 자리) · 예시 꼬리표.
+  const list = visible.slice(visible.indexOf('class="mf-cards"'), visible.indexOf('class="mt-below"'));
+  assert.ok(count(list, 'class="mf-card"') >= 6, "정모 카드");
+  assert.match(list, /class="mf-date"/);
+  assert.match(list, /data-weekend="true"/);
+  assert.match(textOf(list), /(오전|오후|낮|밤) \d{1,2}:\d{2}/);
+  assert.doesNotMatch(textOf(list), /\b(1[3-9]|2[0-3]):[0-5]\d\b/, "24시 표기 0");
+  assert.match(list, /class="mf-way" href="https:\/\/map\.naver\.com\/p\/directions\//);
+  assert.ok(count(list, "mf-tag--sample") >= 6, "예시 꼬리표");
+  assert.doesNotMatch(text, /생기면 알림/);
+  assert.ok(!text.includes("미리 보기 화면"), "미리 보기 화면 상태 칸 없음");
+  // 산호 채움은 머리줄 "정모 열기" 하나(참석은 상세 시트).
+  assert.equal(count(visible, "ui-btn--primary"), 1, "산호 주 버튼 1개");
+  assert.match(visible, /ui-btn--primary"[^>]*>(?:<svg[\s\S]*?<\/svg>)?정모 열기</);
+  // 아래 칸: 내 톡방(안 읽은 톡 16) · 모임에서 보이는 나 · 모임 규칙(19세 한 줄만 보임).
+  assert.match(visible, /aria-label="안 읽은 톡 16"/);
   const rules = visible.slice(visible.indexOf('id="mt-rules-h"'), visible.indexOf("</section>", visible.indexOf('id="mt-rules-h"')));
   assert.match(rules, /aria-label="모임 규칙 더 보기"/);
   assert.match(rules, /class="idot-body mt-rulemore" hidden=""/);
   assert.equal(count(rules.slice(rules.indexOf('class="mt-rulelist"')), "<li"), 1, "보이는 규칙은 19세 한 줄");
-  assert.doesNotMatch(text, /3명 이상 방만/);
-  // 손님 미리 보기 정모는 "예시" 꼬리표, 저장 안 되는 "생기면 알림" · 피드 "글쓰기" 없음.
-  assert.ok(count(visible, "mt-chip--sample") >= 4, "예시 꼬리표");
-  assert.doesNotMatch(text, /생기면 알림/);
-  assert.ok(!text.includes("미리 보기 화면"), "미리 보기 화면 상태 칸 없음");
-
-  // 산호 채움은 고른 정모의 "참석해요" 하나. 목록은 테두리 "참석", 참석한 정모는 "참석함".
-  assert.equal(count(visible, "ui-btn--primary"), 1, "산호 주 버튼 1개");
-  assert.match(visible, /ui-btn--primary"[^>]*>참석해요</);
-  assert.ok(count(visible, "mt-att\"") >= 8, "흰 바탕 산호 테두리 참석");
-  assert.match(visible, /mt-att mt-att--on/);
-  assert.match(text, /참석함/);
-
-  // 고른 정모: 진짜 장소 지도·연 사람 온도.
-  const pick = visible.slice(visible.indexOf('id="mt-pick-h"'), visible.indexOf('id="mt-rooms-h"'));
-  assert.match(pick, /role="img" aria-label="망원한강공원 망원나들목 앞 위치 그림 지도 \(위도 37\.555, 경도 126\.896\)"/);
-  assert.match(pick, /href="https:\/\/map\.naver\.com\/p\/search\//);
-  assert.match(pick, /href="\/places\/seoul\/mangwon-hangang\/"[^>]*>(?:<svg[\s\S]*?<\/svg>)?이 코스 보기</, "정모 장소 → 러닝 코스 상세(§55)");
-  assert.match(pick, /class="mt-temp"/);
-
-  // 전국 시·도 칩은 행정 순서(서울부터), 지방 방이 있다.
-  const sidoGroup = visible.slice(visible.indexOf('aria-label="시·도 고르기"'));
-  const chips = [...sidoGroup.slice(0, sidoGroup.indexOf("</div>")).matchAll(/>([가-힣]+)(?:<!-- -->)? <small>/g)].map((match) => match[1]);
-  // v2 8 1차(3-1 B-5): 0개 시·도는 접고(고른 칩만 남김) 남은 칩은 행정 순서 그대로.
-  const sidoOrder = ["전체", "서울", ...ADMIN_ORDER];
-  assert.equal(chips[0], "전체");
-  assert.ok(chips.length >= 2 && chips.every((name, index) => sidoOrder.includes(name) && (index === 0 || sidoOrder.indexOf(chips[index - 1]) < sidoOrder.indexOf(name))), `시·도 행정 순서 ${chips}`);
-  const chipCounts = [...sidoGroup.slice(0, sidoGroup.indexOf("</div>")).matchAll(/<small>(\d+)<\/small>/g)].map((match) => Number(match[1]));
-  assert.equal(chipCounts.length, chips.length);
-  assert.ok(chipCounts.slice(1).every((n) => n >= 1), "보이는 시·도 칩은 1개 이상");
-  assert.equal(chipCounts.slice(1).reduce((sum, n) => sum + n, 0), chipCounts[0], "빠진 시·도 없음(합 = 전체)");
-  for (const where of ["부산 수영구", "대구 수성구", "전남광주 서구", "전북 전주시", "대전 유성구", "제주 제주시", "강원 춘천시"]) assert.ok(text.includes(where), `지방 정모 ${where}`);
-  assert.doesNotMatch(sidoGroup.slice(0, sidoGroup.indexOf("</div>")), /data-zero/, "0개 지역은 접힘");
-
-  // 내 톡방 한도·모임에서 보이는 나(온도 크게, 36.5° 시작).
+  for (const line of ["만 19세 이상", "최소 3명 · 4~30명", "네이버 지도 공공장소 · 05:00~22:00", "3개 · 프리미엄 30개", "1개 · 프리미엄 5개", "1:1 대화 없음"]) assert.ok(text.includes(line), line);
+  assert.doesNotMatch(text, /러닝 온도 38° · 최소/);
+  for (const line of ["따뜻 구간 · 38.0~41.9°", "왜 바뀌었나", "하루 최대 +0.6 · 칭찬 30일 1번 · 제재 중 안 오름"]) assert.ok(text.includes(line), line);
   assert.match(text, /사전 체험 톡방 참여 2 \/ 3개/);
   assert.match(text, /운영 0 \/ 1개/);
   assert.match(text, /빈자리 1개 · 톡방 찾기/);
