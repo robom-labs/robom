@@ -7,6 +7,7 @@ import test from "node:test";
 
 register("./support/ts-resolve.mjs", import.meta.url);
 const A = await import("../lib/records/app-upload.ts");
+const S = await import("../lib/live/server-save.ts");
 const Q = await import("../lib/records/quick.ts");
 
 const USER = "00000000-0000-4000-8000-0000000000a1";
@@ -35,7 +36,8 @@ function fakeDb(mode = "ok") {
     },
   };
 }
-const fresh = () => A.makeAppUploader({ now: () => NOW, coolMs: 5 * 60_000 });
+// 켜짐(시행일 뒤) = 옛 그대로. 기본값(꺼짐)은 아래 "스위치" 시험이 봐요.
+const fresh = () => A.makeAppUploader({ now: () => NOW, coolMs: 5 * 60_000, on: () => true });
 
 test("손님(로그인 안 함)은 아무것도 올리지 않음", async () => {
   const db = fakeDb();
@@ -91,7 +93,7 @@ for (const mode of ["invalid", "throw"]) {
     const store = seed([run(), run({ id: "app:t-2", startAt: T0 + 60_000 })]);
     const before = store.getItem(Q.LOG_STORAGE_KEY);
     let clock = NOW;
-    const up = A.makeAppUploader({ now: () => clock, coolMs: 5 * 60_000 });
+    const up = A.makeAppUploader({ now: () => clock, coolMs: 5 * 60_000, on: () => true });
     const first = await up.pass({ db, userId: USER, store });
     assert.equal(db.calls.length, 1, "첫 실패에서 멈춤(서버를 두드리지 않음)");
     assert.deepEqual(first, { tried: 1, sent: 0, kept: 2, skipped: null });
@@ -151,4 +153,32 @@ test("블록 줄 하루(mixed): 기기 기록의 블록 결과가 그대로 bloc
   assert.equal(db.calls.length, 1);
   assert.equal(db.calls[0].args.p.kind, "mixed");
   assert.deepEqual(db.calls[0].args.p.block_results, blockResults);
+});
+
+test("스위치: 새 서버 저장은 기본 꺼짐(방침 30일 알림 전) → 회원이어도 rpc 0건 · 기기 기록 그대로", async () => {
+  assert.equal(S.SERVER_SAVE_ON, false);
+  assert.equal(S.serverSaveOn(), false);
+  const db = fakeDb();
+  const store = seed([run(), run({ id: "app:w-1", from: "watch", origin: "watch" })]);
+  const before = JSON.stringify(Q.readLog(store));
+  const result = await A.makeAppUploader({ now: () => NOW }).pass({ db, userId: USER, store });
+  assert.deepEqual(result, { tried: 0, sent: 0, kept: 0, skipped: "off" });
+  assert.equal(db.calls.length, 0, "서버 호출 0");
+  assert.equal(JSON.stringify(Q.readLog(store)), before, "기기 기록 그대로(serverId 없음)");
+});
+
+test("스위치: 켜면 옛 그대로 올려요(같은 기록 둘 → log_run 둘)", async () => {
+  const db = fakeDb();
+  const store = seed([run(), run({ id: "app:w-1", from: "watch", origin: "watch" })]);
+  const result = await A.makeAppUploader({ now: () => NOW, on: () => true }).pass({ db, userId: USER, store });
+  assert.equal(result.sent, 2);
+  assert.deepEqual(db.calls.map((c) => c.fn), ["log_run", "log_run"]);
+});
+
+test("스위치: 앱 기록 받는 부품은 꺼져 있으면 서버 쪽(getLiveDb · 올리기)을 열지 않아요", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const src = await readFile(new URL("../components/records/AppRecordsInbox.tsx", import.meta.url), "utf8");
+  const guard = src.indexOf("if (!serverSaveOn() || !userId || !inApp()) return;");
+  assert.ok(guard > 0, "스위치 먼저 봄");
+  assert.ok(guard < src.indexOf("getLiveDb"), "스위치가 서버 열기보다 먼저");
 });
