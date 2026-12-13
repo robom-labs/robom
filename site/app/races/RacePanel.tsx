@@ -13,7 +13,8 @@ import { daysUntil, formatDay } from "@/lib/dates";
 import { won } from "@/lib/site";
 import { checkedInfo, closeText, type Badge } from "./race-status";
 
-export type PanelRace = RaceRow & { badge: Badge; km: number; checked?: string };
+/** km: 기준점에서 거리(기준점이 없으면 null) — 시트는 거리를 쓰지 않으니 목록 줄(Item) 그대로 받는다. */
+export type PanelRace = RaceRow & { badge: Badge; km: number | null; checked?: string };
 
 const naverSearch = (race: RaceRow) => `https://map.naver.com/p/search/${encodeURIComponent(`${race.sido} ${race.city ?? ""} ${race.venue ?? race.name}`.replace(/\s+/g, " ").trim())}`;
 

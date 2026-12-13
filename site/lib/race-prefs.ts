@@ -77,14 +77,15 @@ export function setMyRace(id: string) {
 
 const MINE_DISTANCE_KEY = "robom:my-race-distance:v1";
 
-/** 내 대회에서 고른 종목(예: "하프"). 그 대회가 내 대회가 아니면 null. 고른 적 없는 손님은 피리의 종목(안중근 하프). */
+/** 내 대회에서 고른 종목(예: "하프"). 그 대회가 내 대회가 아니면 null.
+ *  고른 적 없는 손님에게는 예시 러너(피리)의 종목을 "내 종목"으로 보이지 않는다(v2 5 대회 2차 · /races/ 와 같은 규칙) —
+ *  손님이 내 대회(예시 러너의 대회 포함)에서 종목 버튼을 눌러 고르면(useGuestDistancePick) 그때부터 그 종목이 내 종목. */
 export function useMyRaceDistance(raceId: string): string | null {
   const mine = useMyRace();
   const raw = useKey(MINE_DISTANCE_KEY);
-  const example = usePreviewExample();
-  if (mine !== raceId) return null;
-  if (raw) { const [id, label] = raw.split("|"); if (id === raceId && label) return label; }
-  return example && raceId === example.myRace.raceId ? example.myRace.distance : null;
+  if (mine !== raceId || !raw) return null;
+  const [id, label] = raw.split("|");
+  return id === raceId && label ? label : null;
 }
 
 export function setMyRaceDistance(raceId: string, label: string) {
