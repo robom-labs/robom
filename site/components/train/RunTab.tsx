@@ -2,6 +2,7 @@
 // 훈련 › 러닝 (REVISION §50·§57, 보드 PcTrain25Run·PcTrain26Detail): 거르기 줄(목적 · 난이도 별 · 시간 · 장소 · 찾기) → 카드 40개
 // → 내 훈련(로그인한 회원만). 카드를 누르면 자세히 보기가 크게 열린다(PC 가운데 큰 창 · 휴대폰 꽉 찬 화면).
 // 오른쪽에 붙어 따라오던 좁은 칸은 없앴다(§57: 잘 안 보이고 쓰는 법이 안 읽힘). 모두 브라우저 안에서만 움직인다(미리 보기).
+// 22-P1(§65-1): 잠금이 꺼져 있으면(LOCKS_ON 거짓 · 지금) 대회 속도 훈련 3개도 열리고, 내 훈련 개수 한도 · 한도 글이 없다.
 import { useUnits } from "@/lib/prefs/display";
 import { useEffect, useMemo, useState, type MouseEvent } from "react";
 import { IconChevronDown, IconClose, IconFilter, IconLock, IconSearch } from "@/components/icons";
@@ -12,6 +13,7 @@ import { useMemberView } from "@/components/auth/member";
 import { compose, minutesLabel } from "@/data/train-compose";
 import { PLACES, PURPOSE_ORDER, PURPOSES, STAR_LABEL, WORKOUT_LIBRARY, workoutById, type Place, type Purpose, type Stars as StarN, type Workout } from "@/data/train-library";
 import { PREMIUM_LIMITS, premiumHas } from "@/lib/site";
+import { LOCKS_ON, canSaveMore, workoutLocked } from "@/lib/unlock";
 import { PurposeChip, Stars } from "./bits";
 import { setHash } from "./stores";
 import { MiniChart } from "./WorkoutChart";
@@ -84,7 +86,7 @@ export function RunTab({ hash }: { hash: string }) {
   };
   const toggleSave = (w: Workout) => {
     const on = !saved.includes(w.id);
-    if (on && saved.length >= MY_FREE) { toast(`내 훈련은 무료 ${MY_FREE}개까지 · ${premiumHas(PREMIUM_LIMITS.savedWorkouts)}`); return; }
+    if (on && !canSaveMore(saved.length, MY_FREE)) { toast(`내 훈련은 무료 ${MY_FREE}개까지 · ${premiumHas(PREMIUM_LIMITS.savedWorkouts)}`); return; }
     setSaved((now) => (on ? [...now, w.id] : now.filter((id) => id !== w.id)));
     toast(on ? `${w.name} · 내 훈련에 담음${member ? "" : " · 로그인하면 계속 남아요"}` : `${w.name} · 내 훈련에서 뺌`);
   };
@@ -129,7 +131,7 @@ export function RunTab({ hash }: { hash: string }) {
       title={w.name}
       minutes={minutesOf(w)}
       setMinutes={(value) => setMinutesFor((now) => ({ ...now, [w.id]: value }))}
-      locked={Boolean(w.premium)}
+      locked={workoutLocked(w)}
       inPlan={Boolean(planned[w.id])}
       onPlan={() => togglePlan(w)}
       saved={saved.includes(w.id)}
@@ -145,14 +147,15 @@ export function RunTab({ hash }: { hash: string }) {
   const card = (w: Workout, sub?: string) => {
     const comp = compose(w, w.minutes);
     const on = shown?.id === w.id;
+    const locked = workoutLocked(w);
     return (
-      <li key={w.id} id={w.id} className="tr-card" data-on={on || undefined} data-locked={w.premium || undefined} onClick={(event) => onCardClick(event, w.id)}>
+      <li key={w.id} id={w.id} className="tr-card" data-on={on || undefined} data-locked={locked || undefined} onClick={(event) => onCardClick(event, w.id)}>
         <div className="tr-chips">
           <PurposeChip purpose={w.purpose} />
           <Stars n={w.stars} />
           {sub ? <span className="tr-src tr-push">{sub}</span>
             : w.id === todayId ? <span className="tr-today-tag tr-push">오늘 플랜</span>
-            : w.premium ? <span className="tr-lock tr-push"><IconLock size={13} strokeWidth={2.4} />프리미엄</span> : null}
+            : locked ? <span className="tr-lock tr-push"><IconLock size={13} strokeWidth={2.4} />프리미엄</span> : null}
         </div>
         <h3 className="tr-card-title"><button type="button" className="tr-card-pick" onClick={() => pick(w.id)} aria-current={on ? "true" : undefined}>{w.name}</button></h3>
         <p className="tr-card-desc">{w.desc}</p>
@@ -221,7 +224,7 @@ export function RunTab({ hash }: { hash: string }) {
 
           {member && (
             <section className="tr-mine" aria-labelledby="tr-mine-title">
-              <div className="tr-sec-head"><h2 className="ui-h2" id="tr-mine-title">내 훈련</h2><span className="tr-small">담은 {mine.length} · 만든 0 ({MY_FREE}개까지 무료)</span></div>
+              <div className="tr-sec-head"><h2 className="ui-h2" id="tr-mine-title">내 훈련</h2><span className="tr-small">담은 {mine.length} · 만든 0{LOCKS_ON && ` (${MY_FREE}개까지 무료)`}</span></div>
               <ul className="tr-cards">
                 {mine.map((w) => card(w, "담음"))}
                 <li className="tr-add"><NoticeButton className="tr-add-btn" message="내 훈련 만들기는 새 로봄 앱에서 · 구간을 골라 저장하면 여기에도 보여요"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" /></svg>내 훈련 만들기</NoticeButton></li>

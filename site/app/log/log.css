@@ -390,7 +390,8 @@ button.lg-wcol[aria-pressed="true"] { background: #fbf3ee; box-shadow: inset 0 0
   .lg-phone { display: none; }
   .lg-sheet { width: 100vw; height: auto; max-height: 88dvh; margin: auto 0 0; border-radius: 24px 24px 0 0; }
   .lg-wchart { gap: 4px; height: 220px; grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .lg-wchart .lg-wcol:nth-child(-n+9) { display: none; }
+  /* 휴대폰은 마지막 5주만(앞 칸 수가 바뀌어도 같게: 22-P1 에서 잠금 띠가 빠질 수 있음) */
+  .lg-wchart .lg-wcol:not(:nth-last-child(-n+5)) { display: none; }
   .lg-wlock { display: none; }
   .lg-wval { font-size: 13px; }
   .lg-flow-plot { height: 240px; }

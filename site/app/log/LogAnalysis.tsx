@@ -2,6 +2,7 @@
 // 기록 › 분석 탭(24판 PcHistory 분석 보기, LAYOUT_MAP §2 아래): 주간 거리 · 기록 예측(잰 거리 1개 무료) · 페이스 흐름 · 신발 누적 · 심박 구간 분석(프리미엄).
 // 무료는 최근 4주 분석(24판 §0 표), 그보다 앞 주는 흐린 값 + "프리미엄" 칩으로 그 자리에 둔다.
 // 워치·건강 분석(실력 예측·목표·추세·자세 등, MASTER_PLAN §17)은 components/insights 가 배치하고, 이 파일의 칸은 자리만 넘긴다.
+// 22-P1(§65-1): 잠금이 꺼져 있으면(LOCKS_ON 거짓 · 지금) 12주 모두 보이고, 정해 둔 그림뿐인 "심박 구간 분석" 안내 칸은 숨긴다.
 import { useState } from "react";
 import { IconChevronRight } from "@/components/icons";
 import { InsightsAnalysis, ShoeSignalLine } from "@/components/insights/AnalysisCards";
@@ -9,6 +10,7 @@ import { A, PremiumChip } from "@/components/ui";
 import { DAILY_KM, LOG_RUNS, RUN_TYPES, SHOES, TODAY_DAY, clock, dayOf, logView, toSec, weekdayOf, type RunType } from "@/data/log";
 import { usePreviewClock } from "@/lib/use-preview-clock";
 import { previewRunner } from "@/data/preview-runner";
+import { LOCKS_ON, weekLocked } from "@/lib/unlock";
 
 const FIRST_MONDAY = dayOf("2026-09-14");
 const WEEKS = 12;
@@ -18,14 +20,15 @@ const SCALE_KM = 36;
 const PLAN_KM = 30.3;
 const THIS_MONDAY = TODAY_DAY - weekdayOf(TODAY_DAY);
 
-type Week = { index: number; monday: number; km: number; runs: number; sec: number; locked: boolean; now: boolean };
+type Week = { index: number; monday: number; km: number; runs: number; sec: number; locked: boolean; recent: boolean; now: boolean };
 const WEEK_LIST: Week[] = Array.from({ length: WEEKS }, (_, index) => {
   const monday = FIRST_MONDAY + index * 7;
   const days = DAILY_KM.slice(monday, monday + 7);
   const runs = LOG_RUNS.filter((r) => dayOf(r.date) >= monday && dayOf(r.date) < monday + 7);
-  return { index, monday, km: days.reduce((s, v) => s + v, 0), runs: days.filter((v) => v > 0).length, sec: runs.reduce((s, r) => s + toSec(r.time), 0), locked: index < WEEKS - FREE_WEEKS, now: monday === THIS_MONDAY };
+  return { index, monday, km: days.reduce((s, v) => s + v, 0), runs: days.filter((v) => v > 0).length, sec: runs.reduce((s, r) => s + toSec(r.time), 0), locked: weekLocked(index, WEEKS, FREE_WEEKS), recent: index >= WEEKS - FREE_WEEKS, now: monday === THIS_MONDAY };
 });
-const AVG4 = WEEK_LIST.filter((w) => !w.locked && !w.now).reduce((s, w) => s + w.km, 0) / 4;
+/** 4주 평균은 잠금과 상관없이 이번 주 앞 4주로 센다. */
+const AVG4 = WEEK_LIST.filter((w) => w.recent && !w.now).reduce((s, w) => s + w.km, 0) / 4;
 // 주·점 자리는 이야기 날짜(플랜 주)로 계산하고, 글자만 미리 보기 시계로 민 날짜를 쓴다(useLabels).
 const useLabels = () => {
   const L = logView(usePreviewClock());
@@ -58,7 +61,7 @@ export function LogAnalysis({ selectedId, onSelect }: { selectedId: string; onSe
         </div>
         <div className="lg-wchart">
           <div className="lg-wavg" style={{ bottom: `calc(24px + (100% - 52px) * ${(AVG4 / SCALE_KM).toFixed(4)})` }} aria-hidden="true" />
-          <div className="lg-wlock" aria-hidden="true"><PremiumChip /><span>4주보다 앞 기록 분석</span></div>
+          {LOCKS_ON && <div className="lg-wlock" aria-hidden="true"><PremiumChip /><span>4주보다 앞 기록 분석</span></div>}
           {WEEK_LIST.map((w) => {
             const height = `calc((100% - 52px) * ${(w.km / SCALE_KM).toFixed(4)})`;
             const label = w.now ? "이번 주" : md(w.monday);
@@ -151,7 +154,7 @@ export function LogAnalysis({ selectedId, onSelect }: { selectedId: string; onSe
         <p className="lg-shoes-foot"><span>바꿀 때 알림 켜짐</span><span>신발 추가는 앱에서</span></p>
       </section>
       }
-      hrLock={
+      hrLock={LOCKS_ON &&
       <section className="ui-card lg-hrlock" aria-labelledby="lg-hrlock-title">
         <div className="lg-hrlock-art" aria-hidden="true">
           {[[14, 30, 34, 18, 4], [10, 34, 30, 22, 4], [12, 28, 36, 20, 4], [8, 32, 36, 21, 3]].map((row, i) => (

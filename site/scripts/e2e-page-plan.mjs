@@ -7,6 +7,7 @@ import { chromium, webkit } from "playwright";
 import { startStaticServer } from "./serve-static.mjs";
 import { stubKmaWeather } from "./e2e-weather-stub.mjs";
 import { pinPreviewDay } from "./e2e-preview-day.mjs";
+import { PREMIUM_VISIBLE } from "../lib/site.ts";
 
 const browserType = process.env.BROWSER === "webkit" ? webkit : chromium;
 const externalBase = process.env.BASE_URL;
@@ -91,11 +92,11 @@ try {
     assert.equal(await page.locator(".plan-race-weeks li").count(), raceWeeks, `${width}: 대회 맞춤 ${raceWeeks}주`);
     await page.locator(".plan-pcard").nth(2).click();
     assert.match(await page.locator(".plan-day-title").innerText(), /헬스 A/);
-    // 플랜 고르기: 하프 8개, 헬스 20개.
+    // 플랜 고르기: 하프 8개, 헬스 20개(열림이면 주차표가 있는 6개만 · 22-P1).
     await page.locator('.plan-gfilters button:has-text("하프")').click();
     assert.equal(await page.locator(".plan-gcard").count(), 8);
     await page.locator('.plan-gfilters button:has-text("헬스")').click();
-    assert.equal(await page.locator(".plan-gcard").count(), 20);
+    assert.equal(await page.locator(".plan-gcard").count(), PREMIUM_VISIBLE ? 20 : 6);
     assert.equal(await noOverflow(page), true, `${width}: /plan 누른 뒤 가로 스크롤`);
     if (width !== 834) await axe(page, `/plan ${width}`);
 
@@ -161,7 +162,7 @@ try {
     // 모든 주 보기.
     await page.locator(".pn-all-btn").click();
     assert.ok(await page.locator(".pn-all ol > li").count() >= 6, `${width}: 모든 주`);
-    // 저장: 무료 1/1 → "지금 플랜과 바꾸기" 창 → 미리 보기 토스트.
+    // 저장: (옛 길 무료 1/1) → "지금 플랜과 바꾸기" 창 → 미리 보기 토스트.
     await page.locator('.pn-acts button:has-text("저장하기")').click();
     const dialog = page.locator("dialog[open]");
     assert.match(await dialog.locator("h2").innerText(), /지금 플랜과 바꾸기/);

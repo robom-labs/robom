@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { PREMIUM_VISIBLE } from "../lib/site.ts";
 import { previewRoutes } from "../scripts/site-routes.mjs";
 
 const workerUrl = new URL("../dist/server/index.js", import.meta.url);
@@ -42,10 +43,12 @@ test("플랜과 맞춤 플랜 만들기는 미리 보기 쪽이고 검색에 올
 
 test("/plan 은 위 띠·10주 달력·주간 거리·고른 날·자동 조정·내 페이스·플랜 고르기를 보드 순서로 그린다", async () => {
   const visible = visibleHtml(await (await render("/plan/")).text());
-  // 머리줄: 오늘 한 줄 + 무료 맞춤 플랜 1/1 + 보조 "맞춤 플랜 만들기"(코랄은 고른 날의 "휴대폰으로 보내기").
+  // 머리줄: 오늘 한 줄 + (옛 길만) 무료 맞춤 플랜 1/1 + 보조 "맞춤 플랜 만들기"(코랄은 고른 날의 "휴대폰으로 보내기").
   assert.match(visible, /<h1 id="page-title">플랜<\/h1>/);
   assert.match(visible, /10K 50분 깨기 · 10주 중 4주차 · 오늘은 롱런 90분/);
-  assert.match(visible, /무료 맞춤 플랜 <b class="num">1\/1<\/b>/);
+  // 22-P1(§65-1): 열림이면 한도 글 없음 · 옛 길(paid)이면 그대로.
+  if (PREMIUM_VISIBLE) assert.match(visible, /무료 맞춤 플랜 <b class="num">1\/1<\/b>/);
+  else assert.doesNotMatch(visible, /무료 맞춤 플랜/);
   assert.match(visible, /<a href="\/plan\/new\/" class="ui-btn ui-btn--secondary">맞춤 플랜 만들기<\/a>/);
   // 진행 중 플랜 카드 3장: 10K 50분 깨기 4/10 · 안중근 하프 준비(대회 맞춤, 프리미엄) · 러너 엉덩이 6주 3/6.
   assert.equal(count(visible, "plan-pcard"), 3);
@@ -71,14 +74,23 @@ test("/plan 은 위 띠·10주 달력·주간 거리·고른 날·자동 조정�
   assert.match(visible, /class="plan-send-wide ui-btn ui-btn--primary ui-btn--block"[^>]*>.*휴대폰으로 보내기/);
   // 코랄 주 버튼은 하나(넓은 화면 "휴대폰으로 보내기" · 휴대폰 "앱에서 시작하기"는 같은 자리를 크기별로 나눠 쓴다).
   assert.equal(count(visible, "ui-btn--primary"), 2);
-  // 매주 자동 조정(프리미엄 잠금 + 사전 체험하기), 내 페이스.
+  // 매주 자동 조정(옛 길: 프리미엄 잠금 + 사전 체험하기 · 열림: 값 그대로), 내 페이스.
   assert.match(visible, /매주 자동 조정/);
-  assert.match(visible, /사전 체험하기 \(남은 3\/3\)/);
-  assert.ok(count(visible, 'class="ui-locked"') >= 3, "잠긴 값");
+  if (PREMIUM_VISIBLE) {
+    assert.match(visible, /사전 체험하기 \(남은 3\/3\)/);
+    assert.ok(count(visible, 'class="ui-locked"') >= 3, "잠긴 값");
+  } else {
+    // 진행 중 플랜 카드 · 고른 날 · 자동 조정 칸(머리줄 · 메뉴는 22-W0 몫이라 여기서는 보지 않음)
+    const main = visible.slice(visible.indexOf('class="plan-cards"'), visible.indexOf('plan-pace-title'));
+    assert.ok(main.length > 1000, "플랜 본문");
+    for (const gone of ["사전 체험", "프리미엄", "class=\"ui-locked\"", "class=\"ui-pchip\"", "plan-adj-cmp", "plan-adj-more"]) assert.equal(count(main, gone), 0, `열림: ${gone} 없음`);
+    assert.match(visible, /90 → 80분/, "자동 조정 값이 보임");
+    assert.match(visible, /지금 예상 [^<]*\d:\d\d/, "대회 예상 기록이 보임");
+  }
   assert.match(visible, /내 페이스/);
   for (const pace of ["6:20~6:50", "5:25~5:35", "4:45", "5:00"]) assert.ok(visible.includes(pace), pace);
-  // 플랜 고르기: 57개, 추천 8장.
-  assert.match(visible, /플랜 고르기 <span class="plan-count num">57<\/span>/);
+  // 플랜 고르기: 57개(열림이면 이름뿐인 헬스 14개를 숨겨 43개), 추천 8장.
+  assert.match(visible, new RegExp(`플랜 고르기 <span class="plan-count num">${PREMIUM_VISIBLE ? 57 : 43}</span>`));
   assert.equal(count(visible, "ui-card plan-gcard\""), 8);
   assert.match(visible, /href="\/plan\/new\/\?dist=%ED%95%98%ED%94%84&amp;goal=1%3A54%3A59/);
   assert.match(visible, /href="\/plan\/\?view=empty"/);

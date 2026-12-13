@@ -17,6 +17,11 @@ export const INSTALL_QR_SRC = "/install/qr/runningbom.svg";
  *  켠 날부터 1개월 안에 위치기반서비스사업 신고(OPS I3). 끄면 동네는 직접 고르기만 남는다. */
 export const WEB_LOCATE_ENABLED = true;
 
+// 22-W0 와 같은 이름 · 22-W0 가 들어오면 그쪽 것으로(REVISION §65-3 가).
+export type LaunchPhase = "open" | "notice" | "paid";
+export const LAUNCH_PHASE: LaunchPhase = "open";
+export const PREMIUM_VISIBLE = LAUNCH_PHASE !== "open";
+
 export const PREMIUM_NAME = "로봄 프리미엄";
 export const REFUND_PROMISE = "결제 후 7일 안 전액 환불";
 

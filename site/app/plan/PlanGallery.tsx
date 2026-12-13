@@ -1,12 +1,15 @@
 "use client";
 // 아래 "플랜 고르기": 목표별 갤러리(추천·5K·10K·하프·풀·평소·헬스). 고르면 맞춤 플랜 만들기에 그 값이 채워진다.
+// 22-P1(§65-1): 잠금이 꺼져 있으면(LOCKS_ON 거짓 · 지금) 헬스는 주차표가 있는 6개만 보인다 — 나머지는 이름뿐이라 숨긴다.
 import { useState } from "react";
 import { A, Chip, DistanceChip, PremiumChip, SectionTitle, buttonClass } from "@/components/ui";
 import { DAY_SETS, formatTime, goalTitles, type GoalKey } from "@/data/plan-maker";
 import { GALLERY, GYM_GALLERY, MY_LEVEL, PREVIEW_ANSWERS, levelRange, previewAnswers, recommendFor, type GalleryGroup, type GalleryPlan, type GymPlan } from "@/data/plan";
 import { usePreviewClock } from "@/lib/use-preview-clock";
+import { LOCKS_ON, shownGymPlans } from "@/lib/unlock";
 
 type Filter = "rec" | GalleryGroup | "헬스";
+const GYM_SHOWN = shownGymPlans(GYM_GALLERY);
 const GROUPS: readonly GalleryGroup[] = ["5K", "10K", "하프", "풀", "평소"];
 const DIST_GROUP = { "5K": "5k", "10K": "10k", 하프: "half", 풀: "full", 평소: "etc" } as const;
 const BASE_KM: Record<GalleryGroup, number> = { "5K": 20, "10K": 26, 하프: 30, 풀: 38, 평소: 22 };
@@ -55,9 +58,9 @@ export function PlanGallery({ current }: { current: string | null }) {
   const filters: { key: Filter; label: string; count: number }[] = [
     { key: "rec", label: "추천", count: 8 },
     ...GROUPS.map((group) => ({ key: group as Filter, label: group, count: GALLERY.filter((plan) => plan.group === group).length })),
-    { key: "헬스", label: "헬스", count: GYM_GALLERY.length },
+    { key: "헬스", label: "헬스", count: GYM_SHOWN.length },
   ];
-  const total = GALLERY.length + GYM_GALLERY.length;
+  const total = GALLERY.length + GYM_SHOWN.length;
   const fit = (min: number, max: number) => MY_LEVEL >= min && MY_LEVEL <= max;
   let runs: GalleryPlan[] = [];
   let gyms: GymPlan[] = [];
@@ -68,7 +71,7 @@ export function PlanGallery({ current }: { current: string | null }) {
     runs = rec.runs.map((item) => item.plan);
     gyms = [rec.gym];
   }
-  else if (filter === "헬스") gyms = [...GYM_GALLERY];
+  else if (filter === "헬스") gyms = [...GYM_SHOWN];
   else { const list = GALLERY.filter((plan) => plan.group === filter); runs = [...list.filter((plan) => plan.name === current || fit(plan.min, plan.max)), ...list.filter((plan) => plan.name !== current && !fit(plan.min, plan.max))]; }
 
   return (
@@ -101,7 +104,7 @@ export function PlanGallery({ current }: { current: string | null }) {
             <div className="plan-g-tags">
               <Chip tone="green">헬스</Chip>
               {plan.name === "러너 엉덩이 6주" && current ? <Chip tone="green">진행 중</Chip> : fit(plan.min, plan.max) && <Chip tone="blue">내 등급</Chip>}
-              {!plan.free && <PremiumChip />}
+              {LOCKS_ON && !plan.free && <PremiumChip />}
             </div>
             <h3>{plan.name}</h3>
             <p className="ui-meta">{plan.weeks}주 · {plan.perWeek === 7 ? "매일" : `주 ${plan.perWeek}회`} · {plan.minutes}분 · {levelRange(plan.min, plan.max)}</p>

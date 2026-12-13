@@ -1,6 +1,8 @@
 "use client";
 // 맞춤 플랜 만들기: 왼쪽 고르기(폼) · 오른쪽 미리 보기. 값이 바뀔 때마다 브라우저에서 플랜을 다시 짠다(data/plan-maker).
 // 저장은 미리 보기: 무료 맞춤 플랜은 1개라 "지금 플랜과 바꾸기" 창을 띄우고, 실제 저장은 새 앱에서 한다.
+// 22-P1(§65-1): 잠금이 꺼져 있으면(LOCKS_ON 거짓 · 지금) "무료 맞춤 플랜 1/1" · "사전 체험" 칩 · 흐린 예상 기록 · 프리미엄 버튼이 없다.
+// 기기에 두는 내 플랜(lib/plan-store)은 하나라서 "지금 플랜과 바꾸기"는 그대로 둔다(요금과 상관없는 화면 설계 · §65-1 나).
 import { useId, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { IconCalendar, IconCheck, IconInfo } from "@/components/icons";
 import { A, Button, Card, Chip, LockedValue, Modal, PageHeader, toast } from "@/components/ui";
@@ -11,6 +13,7 @@ import {
   MAX_DAYS, MIN_DAYS, addDays, formatPace, formatTime, goalTitles, makePlan, parseTime, shortDate, type Dist, type GoalKey, type MadePlan, type MakerInput,
 } from "@/data/plan-maker";
 import { previewRunner } from "@/data/preview-runner";
+import { LOCKS_ON } from "@/lib/unlock";
 import { SUNDAY_FIRST, calendarWeekNumber, dayTone, daysUntil, formatDay, mondayToSunday, sundayToMonday, weekSunday } from "@/lib/dates";
 
 export type RacePick = { id: string; name: string; date: string; place: string };
@@ -127,7 +130,7 @@ export function PlanMaker({ races }: { races: Record<Dist, RacePick[]> }) {
       <PageHeader
         breadcrumb={[{ label: "플랜", href: "/plan/" }, { label: "맞춤 플랜 만들기" }]}
         title="맞춤 플랜 만들기"
-        meta={`무료 맞춤 플랜 1/1 · ${previewRunner.plan.name} 사용 중`}
+        meta={`${LOCKS_ON ? "무료 맞춤 플랜 1/1 · " : ""}${previewRunner.plan.name} 사용 중`}
       />
       <div className="pn-layout">
         <Card as="section" className="pn-form" aria-labelledby="pn-form-title">
@@ -135,7 +138,7 @@ export function PlanMaker({ races }: { races: Record<Dist, RacePick[]> }) {
 
           <Field label="만드는 방법">
             <div className="pn-modes">
-              <Opt on={form.mode === "race"} onClick={() => set({ mode: "race" })}><b>대회 날짜에 맞추기</b><small>대회에서 거꾸로 · 줄이기 2주</small><Chip tone="coral">사전 체험</Chip></Opt>
+              <Opt on={form.mode === "race"} onClick={() => set({ mode: "race" })}><b>대회 날짜에 맞추기</b><small>대회에서 거꾸로 · 줄이기 2주</small>{LOCKS_ON && <Chip tone="coral">사전 체험</Chip>}</Opt>
               <Opt on={form.mode === "period"} onClick={() => set({ mode: "period" })}><b>기간으로 만들기</b><small>8 · 10 · 12 · 16주</small></Opt>
             </div>
           </Field>
@@ -161,7 +164,7 @@ export function PlanMaker({ races }: { races: Record<Dist, RacePick[]> }) {
                 <button type="button" className="pn-step" aria-label="목표 기록 당기기" onClick={() => step(-1)}>−</button>
                 <input id={ids.goal} className="ui-input pn-goal-input num" inputMode="numeric" autoComplete="off" value={form.goal} aria-invalid={goalBad} aria-describedby={`${ids.goal}-now`} onChange={(event) => set({ goal: event.target.value })} />
                 <button type="button" className="pn-step" aria-label="목표 기록 늦추기" onClick={() => step(1)}>+</button>
-                <span className="pn-now" id={`${ids.goal}-now`}>지금 예상 {form.dist === "10K" ? <b className="num">{formatTime(basis)}</b> : <LockedValue>{formatTime(basis)}</LockedValue>}</span>
+                <span className="pn-now" id={`${ids.goal}-now`}>지금 예상 {form.dist === "10K" || !LOCKS_ON ? <b className="num">{formatTime(basis)}</b> : <LockedValue>{formatTime(basis)}</LockedValue>}</span>
               </div>
               {goalBad && <p className="pn-err" role="alert">예: 1:55:00 · 49:59</p>}
             </Field>
@@ -228,7 +231,7 @@ export function PlanMaker({ races }: { races: Record<Dist, RacePick[]> }) {
       <Modal open={saving} onClose={() => setSaving(false)} title="지금 플랜과 바꾸기">
         {result.ok && (
           <div className="pn-swap">
-            <p className="ui-meta">무료 맞춤 플랜 1개</p>
+            {LOCKS_ON && <p className="ui-meta">무료 맞춤 플랜 1개</p>}
             <ul>
               <li><small>지금</small><b>{previewRunner.plan.name}</b><span className="ui-meta">{previewRunner.plan.week}/{previewRunner.plan.weeks}주</span></li>
               <li><small>새 플랜</small><b>{result.name}</b><span className="ui-meta">{result.weeks.length}주 · {shortDate(result.start)} 시작</span></li>
@@ -237,7 +240,7 @@ export function PlanMaker({ races }: { races: Record<Dist, RacePick[]> }) {
               <Button onClick={() => setSaving(false)}>그대로 두기</Button>
               <Button variant="primary" onClick={() => { setSaving(false); toast("미리 보기 · 저장은 새 로봄 앱에서"); }}>지금 플랜과 바꾸기</Button>
             </div>
-            <p className="pn-swap-more"><A href="/premium/">프리미엄은 플랜 여러 개</A></p>
+            {LOCKS_ON && <p className="pn-swap-more"><A href="/premium/">프리미엄은 플랜 여러 개</A></p>}
           </div>
         )}
       </Modal>
@@ -301,9 +304,9 @@ function Preview({ plan, form, onSave }: { plan: MadePlan; form: Form; onSave: (
         </ol>}
       </div>
 
-      <p className="pn-quota"><span>무료 맞춤 플랜 <b className="num">1/1</b></span><span>{previewRunner.plan.name} 사용 중</span></p>
-      <div className="pn-acts">
-        <Button variant="light" href="/premium/">프리미엄 보기</Button>
+      <p className="pn-quota">{LOCKS_ON && <span>무료 맞춤 플랜 <b className="num">1/1</b></span>}<span>{previewRunner.plan.name} 사용 중</span></p>
+      <div className="pn-acts" data-one={!LOCKS_ON || undefined}>
+        {LOCKS_ON && <Button variant="light" href="/premium/">프리미엄 보기</Button>}
         <Button variant="primary" onClick={onSave}><IconCheck size={18} />저장하기</Button>
       </div>
       <p className="pn-foot">미리 보기 · 저장은 새 앱에서</p>

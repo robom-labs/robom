@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { PREMIUM_VISIBLE } from "../lib/site.ts";
 
 const workerUrl = new URL("../dist/server/index.js", import.meta.url);
 workerUrl.searchParams.set("test", `train-${process.pid}-${Date.now()}`);
@@ -63,7 +64,9 @@ test("훈련 쪽: 탭 하나 · 거르기 줄(목적·난이도 별·시간·장
   assert.equal(count(visible, 'class="tr-card-foot"'), 40);
   assert.match(visible, /class="tr-brk"[^>]*><b>× \d+<\/b>/, "반복 괄호");
   assert.equal(count(visible, "오늘 플랜"), 1, "오늘 플랜 표시는 롱런 하나");
-  assert.equal(count(visible, 'data-locked="true"'), 3, "프리미엄 카드 3개");
+  // 22-P1(§65-1): 열림이면 잠긴 카드 · 자물쇠 줄 0 · 옛 길(paid)이면 대회 속도 훈련 3개.
+  assert.equal(count(visible, 'data-locked="true"'), PREMIUM_VISIBLE ? 3 : 0, "잠긴 카드");
+  if (!PREMIUM_VISIBLE) for (const gone of ["class=\"tr-lock", "tr-pglk", "까지 무료"]) assert.equal(count(visible, gone), 0, `열림: ${gone} 없음`);
   for (const forbidden of ["가오픈", "맛보기", "곧 열려요", "열리면 알림", "무료 체험", "1월 오픈"]) assert.ok(!visible.includes(forbidden), `금지 문구 ${forbidden}`);
   // 자세히 보기(§57): 오른쪽 좁은 칸은 없고, 카드를 누르면 크게 여는 창 하나(내용은 e2e-page-train 이 연 뒤에 본다).
   assert.ok(!visible.includes("tr-panel"), "오른쪽 칸 없음");

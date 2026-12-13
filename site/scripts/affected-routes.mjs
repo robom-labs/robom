@@ -42,6 +42,8 @@ export const SCRIPT_ROUTES = {
   "e2e-page-meet-v2.mjs": /^\/meet\//,
   "e2e-page-misc.mjs": /^\/($|help\/|places\/$|premium\/|today\/|404)/,
   "e2e-page-nickname.mjs": /^\/(welcome|settings)\//,
+  // 22-P1: 잠금 풀기(훈련 · 플랜 · 기록 · 분석 · 오늘 준비도) — 열림이면 자물쇠 · 흐림 · 사전 체험 0.
+  "e2e-page-open.mjs": /^\/(train|plan|log|today)\//,
   "e2e-page-plan.mjs": /^\/plan\//,
   "e2e-page-seo.mjs": /^\/(guide|places|races|tools)\//,
   "e2e-page-sequence.mjs": /^\/(train|today)\//,
@@ -255,6 +257,8 @@ const TARGET_SECONDS = 330; // 일 하나가 준비(약 2분) 뒤 5분 남짓에
 SCRIPT_SECONDS["e2e-page-dict.mjs"] = 45;
 // 8(모임) 1차: 3폭 × 손님·회원·스위치 켬.
 SCRIPT_SECONDS["e2e-page-meet-v2.mjs"] = 60;
+// 22-P1 잠금 풀기: 2폭 × 쪽 6개.
+SCRIPT_SECONDS["e2e-page-open.mjs"] = 40;
 
 export async function sampleCount() {
   const r = await import("./site-routes.mjs");
