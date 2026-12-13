@@ -133,15 +133,18 @@ async function newPage(width, height, { seed = true } = {}) {
   if (seed) await context.addInitScript(([key, value]) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, value); } catch { /* 없음 */ } }, [DAYS_KEY, SEED]);
   const page = await context.newPage();
   const errors = [];
-  page.on("console", (message) => { if (message.type() === "error" && !/open-meteo|503/.test(message.text())) errors.push(message.text()); });
+  // 오류 글 뒤에 그 요청 주소를 붙여요(거르는 것 없음 — 알려 주기만). 400 넘는 응답은 따로 모아 오류 단언 글에 같이 보여요.
+  const http = [];
+  page.on("console", (message) => { if (message.type() === "error" && !/open-meteo|503/.test(message.text())) errors.push(message.location()?.url ? `${message.text()} @ ${message.location().url}` : message.text()); });
   page.on("pageerror", (error) => errors.push(error.message));
-  return { context, page, errors };
+  page.on("response", (response) => { if (response.status() >= 400) http.push(`${response.status()} ${response.url()}`); });
+  return { context, page, errors, http };
 }
 
 try {
   // ── 1) 11폭 화면 꼴 · 하루 3개 · 겹침 · 잘림 · 가운데 · 하단바 ──
   for (const [width, height] of SIZES) {
-    const { context, page, errors } = await newPage(width, height);
+    const { context, page, errors, http } = await newPage(width, height);
     const layout = layoutOf(width);
     assert.equal((await openBoard(page))?.status(), 200);
     assert.equal(await page.locator("h1").innerText(), "내 플랜");
@@ -189,13 +192,13 @@ try {
     assert.equal(await page.locator('.plan-g-tags .ui-chip:has-text("내 등급")').count(), 0, `${width}: 내 등급 딱지 0`);
     await fit(page, `/plan ${width}`);
     if (width === 1440 || width === 1920 || width === 390 || width === 820) await axe(page, `/plan ${width}`);
-    assert.deepEqual(errors, [], `${width}: 콘솔 오류`);
+    assert.deepEqual(errors, [], `${width}: 콘솔 오류 · 400 넘는 응답 ${JSON.stringify(http)}`);
     await context.close();
   }
 
   // ── 2) 옮기기 · 되돌리기 · 서랍 넣기 · 마우스 끌기 ──
   for (const [width, height] of [[1440, 900], [1180, 820], [820, 1180], [390, 844]]) {
-    const { context, page, errors } = await newPage(width, height);
+    const { context, page, errors, http } = await newPage(width, height);
     const layout = layoutOf(width);
     await openBoard(page);
     const names = () => page.locator(".pd-line .pd-row .pd-row-t b").allInnerTexts();
@@ -246,23 +249,41 @@ try {
       const target = page.locator(".pd-day:not([data-today]) .pd-cell").first();
       const a = await card.boundingBox();
       const b = await target.boundingBox();
+      const [tx, ty] = [b.x + b.width / 2, b.y + Math.min(b.height - 8, 30)];
+      // 실패하면 무엇이 막았는지 남겨요: 끌기 상태 · 칸 테두리(data-drop) · 놓는 점 아래 요소 · 읽어 준 말 · 토스트.
+      const state = () => page.evaluate(([x, y]) => {
+        const cell = document.querySelector(".pd-day:not([data-today]) .pd-cell");
+        const path = [];
+        for (let el = document.elementFromPoint(x, y); el && path.length < 4; el = el.parentElement) path.push(`${el.tagName.toLowerCase()}.${String(el.className).trim().replace(/\s+/g, ".")}`);
+        return {
+          dragging: !!document.querySelector(".drag-board[data-dragging]"), ghost: !!document.querySelector(".drag-ghost"),
+          drop: cell?.getAttribute("data-drop") ?? null, rows: cell?.querySelectorAll(":scope > .drag-row").length ?? -1, at: path.join(" < "),
+          said: document.querySelector('.drag-board p[role="status"]')?.textContent ?? "", toast: [...document.querySelectorAll(".ui-toast")].map((el) => el.textContent).join(" | "),
+          scroll: [window.scrollX, window.scrollY], point: [x, y],
+        };
+      }, [tx, ty]);
+      const step = async (what, fn, arg) => {
+        try { await page.waitForFunction(fn, arg); } catch (error) { throw new Error(`${width}: 마우스 끌기 — ${what}: ${JSON.stringify(await state())}`, { cause: error }); }
+      };
       await page.mouse.move(a.x + a.width / 3, a.y + a.height / 2);
       await page.mouse.down();
       await page.mouse.move(a.x + a.width / 3 + 20, a.y + a.height / 2 + 10, { steps: 4 });
-      await page.mouse.move(b.x + b.width / 2, b.y + Math.min(b.height - 8, 30), { steps: 12 });
-      await page.waitForTimeout(100);
+      // 사람처럼: 카드가 들린 것을 보고 옮기고, 칸이 놓일 곳으로 밝아진 것을 보고 손을 떼요.
+      await step("끌기 시작", () => !!document.querySelector(".drag-board[data-dragging] .drag-ghost"));
+      await page.mouse.move(tx, ty, { steps: 12 });
+      await step("칸 위", () => document.querySelector(".pd-day:not([data-today]) .pd-cell")?.getAttribute("data-drop") === "over");
       await page.mouse.up();
-      await page.waitForFunction(([n]) => document.querySelector(".pd-day:not([data-today]) .pd-cell").querySelectorAll(":scope > .drag-row").length === n + 1, [before]);
+      await step("놓은 뒤 한 줄 더", ([n]) => document.querySelector(".pd-day:not([data-today]) .pd-cell").querySelectorAll(":scope > .drag-row").length === n + 1, [before]);
     }
     assert.equal(await noOverflow(page), true, `${width}: 넣은 뒤 가로 넘침`);
     assert.deepEqual(await overlaps(page), [], `${width}: 넣은 뒤 겹침`);
-    assert.deepEqual(errors, [], `${width}: 콘솔 오류`);
+    assert.deepEqual(errors, [], `${width}: 콘솔 오류 · 400 넘는 응답 ${JSON.stringify(http)}`);
     await context.close();
   }
 
   // ── 3) 플랜 1차 고침: 단계 주소 · ✕ · Esc · 기기 저장 · 그만두기 · 예시 러너 · 수준 이름 ──
   for (const [width, height] of [[1440, 900], [390, 844]]) {
-    const { context, page, errors } = await newPage(width, height, { seed: false });
+    const { context, page, errors, http } = await newPage(width, height, { seed: false });
     await openBoard(page);
     assert.equal(await page.locator(".pd-line .pd-row").count(), 0, `${width}: 빈 판`);
     await page.locator('.ui-head a:has-text("플랜 시작하기")').click();
@@ -274,9 +295,12 @@ try {
     assert.deepEqual(await page.locator(".plan-go-opt b").allInnerTexts(), ["입문", "초급", "중급", "고급"], `${width}: 수준 이름 한 벌`);
     await page.locator('.plan-go-opt:has(b:text-is("초급"))').click();
     await page.waitForURL(/step=3/);
+    await page.evaluate(() => { window.__planStay = 1; });
     await page.goBack();
     await page.waitForURL(/step=2/);
+    await page.waitForFunction(() => document.querySelector("#plan-go-q")?.textContent === "지금 얼마나 달려요?");
     assert.equal(await page.locator("#plan-go-q").innerText(), "지금 얼마나 달려요?", `${width}: 뒤로 = 앞 단계`);
+    assert.equal(await page.evaluate(() => window.__planStay), 1, `${width}: 뒤로 = 같은 쪽 안에서(라우터 .rsc 요청 → 404 · 새로 읽기 없음)`);
     await page.reload({ waitUntil: "domcontentloaded" });
     await page.locator("#plan-go-q").waitFor();
     assert.equal(await page.locator("#plan-go-q").innerText(), "지금 얼마나 달려요?", `${width}: 새로고침해도 그 단계`);
@@ -327,7 +351,7 @@ try {
     assert.equal(await page.locator('.ui-head button:has-text("그만두기")').count(), 0, `${width}: 그만둔 뒤 새로고침`);
     assert.equal(await page.evaluate((key) => localStorage.getItem(key), PLAN_KEY), null);
     assert.equal(await page.evaluate((key) => (JSON.parse(localStorage.getItem(key) ?? "{}").lines ?? []).flatMap((line) => line.blocks).filter((block) => block.program).length, DAYS_KEY), 0, `${width}: 플랜 블록 빠짐`);
-    assert.deepEqual(errors, [], `${width}: 콘솔 오류`);
+    assert.deepEqual(errors, [], `${width}: 콘솔 오류 · 400 넘는 응답 ${JSON.stringify(http)}`);
     await context.close();
   }
   console.log("plan e2e: 11폭 화면 꼴 · 하루 3개 · 겹침 · 잘림 · 가운데 · 하단바 0 · 키보드 옮기기 → 새로고침 · 되돌리기 · 서랍 ＋ · 마우스 끌기 · 단계 주소 · ✕ · Esc · 기기 저장 · 그만두기 · axe 0 · console error 0");
