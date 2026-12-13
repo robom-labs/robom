@@ -488,16 +488,20 @@ test("대회 자료와 대회 쪽은 공식 출처가 있는 진짜 대회만 �
 
   const list = await (await render("/races/")).text();
   assert.match(visibleHtml(list), /<h1[^>]*>대회<\/h1>/);
-  // §53(12/8 밤): 작은 글씨(자료 기준일)·요일 나누기·"거르기" 말을 뺐다. 고르기는 한 줄(지역 select · 종목 · 접수 중만),
-  // 달력이 먼저(칸 안에 대회 이름), 상태 색 설명, 날짜 발표 전 대회는 맨 아래 접은 목록.
-  assert.doesNotMatch(visibleHtml(list), /자료 기준일|거르기|모든 요일/);
-  assert.match(visibleHtml(list), /class="rc-cal-grid"/);
-  assert.match(visibleHtml(list), /<select[^>]*aria-label="지역 고르기"/);
-  assert.match(visibleHtml(list), /role="group" aria-label="대회 고르기"/);
-  assert.match(visibleHtml(list), /class="rc-openonly" aria-pressed="false">.*?접수 중만/);
-  assert.match(visibleHtml(list), /class="rc-cal-name"/);
+  // §53(12/8 밤): 작은 글씨(자료 기준일)·요일 나누기·"거르기" 말을 뺐다.
+  // ⑲ §62-4(#245): 구운 HTML(자바스크립트 전)에도 고르는 줄 · 달력 · 묶음이 다 있다. 고르는 줄 = [내 주변](안 눌린 채 — 열 때 위치를 묻지 않음)
+  // · 거리 칩 묶음 · 보기 [달력 | 지도 | 목록](달력이 눌린 채). 옛 지역 select · "대회 고르기" 묶음 · 접수 중만 · 탭 줄은 없다.
+  // 날짜 발표 전 대회는 맨 아래 접힌 "날짜 미정" 묶음.
+  const listHtml = visibleHtml(list);
+  assert.doesNotMatch(listHtml, /자료 기준일|거르기|모든 요일/);
+  assert.match(listHtml, /class="rc-cal-grid"/);
+  assert.match(listHtml, /class="rc-near" aria-pressed="false">.*?내 주변<\/button>/);
+  assert.match(listHtml, /role="group" aria-label="거리"><button type="button" class="ui-dist rc-dchip" data-g="[a-z]+"/);
+  assert.match(listHtml, /role="group" aria-label="보기 방식"><button type="button" aria-pressed="true">.*?달력<\/button>/);
+  assert.doesNotMatch(listHtml, /aria-label="지역 고르기"|aria-label="대회 고르기"|class="rc-openonly"|접수 중만|class="rc-tabs"/);
+  assert.match(listHtml, /class="rc-cal-name"/);
   for (const label of ["접수 중", "마감 임박", "접수 전·확인 필요", "마감·끝"]) assert.match(list, new RegExp(`class="rc-lgd" data-k="[a-z]+">${label}<`), `색 설명 ${label}`);
-  assert.match(visibleHtml(list), /날짜 발표 전 대회/);
+  assert.match(listHtml, /<section class="rc-grp" data-g="tba" data-n="[1-9]\d*" data-fold="true"[^>]*><h2 class="rc-grp-h"><button type="button"[^>]*class="rc-grp-fold" aria-expanded="false">.*?날짜 미정(?:<!-- -->)?\s*<b class="num">[1-9]\d*<\/b>/);
   // 모아 보기 쪽(달·지역·거리·이번 주말)도 작은 글씨(자료 기준일)와 "도구" 줄을 뺐다 — 도구는 메뉴 "러닝 도구"(/tools/, §56).
   for (const path of ["/races/weekend/", raceMonthRoutes[0], raceDistanceRoutes[0], raceRegionRoutes[0]]) {
     const page = visibleHtml(await (await render(path)).text());
