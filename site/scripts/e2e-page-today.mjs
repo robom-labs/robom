@@ -464,7 +464,10 @@ for (const [width, height] of [[360, 780], [390, 844], [430, 932]]) {
   // 접힌 동안 지도 · 큰 그림 요청 0, 6칸은 어디에도 보이지 않음
   assert.equal(await page.locator(MAP_DOM).count(), 0, `폰 ${width}: 접힌 동안 지도 그리지 않음`);
   assert.deepEqual(mapAsks, [], `폰 ${width}: 접힌 동안 지도 요청 0`);
-  assert.equal(await page.locator(".td-next:visible, .td-near-map:visible, .ins-rdl:visible, .td-coach:visible, .td-stats:visible, .td-tail:visible, .td-work:visible, a[href='/guide/what-to-wear/']:visible").count(), 0, `폰 ${width}: 접힌 동안 6칸 · 훈련 카드 안 보임`);
+  // 오늘 화면(.td) 안만 본다 — 바닥글의 "기온별 러닝 복장"(/guide/what-to-wear/) 링크는 공용 틀이라 셈 밖.
+  const shownFolded = await page.locator(".td :is(.td-next, .td-near-map, .ins-rdl, .td-coach, .td-stats, .td-tail, .td-work, a[href='/guide/what-to-wear/'], a[href='/places/'])").filter({ visible: true })
+    .evaluateAll((els) => els.map((el) => `${el.tagName.toLowerCase()}.${[...el.classList].join(".")}${el.getAttribute("href") ? `[${el.getAttribute("href")}]` : ""}`));
+  assert.deepEqual(shownFolded, [], `폰 ${width}: 접힌 동안 6칸 · 훈련 카드 안 보임`);
   // 키보드로 펼치기(단추에 초점 → Enter)
   await foldBtn.focus();
   await page.keyboard.press("Enter");

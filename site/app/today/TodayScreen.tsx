@@ -4,12 +4,12 @@
 // 날씨·점수·옷차림은 보이는 동네의 진짜 예보(동네가 없으면 기본 동네 서울 마포구 + 머리 아래 동네 고르기 첫 칸 — lib/region-store · ⑲ 62-1).
 // 하늘 창의 때 · 하루 띠 자료 · 마네킹 이름표 계산은 lib/today-sky · lib/outfit(T2-P), 여기는 그리기만. 표 · 막대 그래프 · 그림 아래 풀이 글 없음.
 // 폰(≤767)은 배지 칸 · 코스 지도 · 준비도 줄 · 코치 말(+ 헬스·식단) · 이번 주 통계 줄 · 옷 "모두 보기"를 맨 아래 접힌 [더 보기] 하나에 둔다.
-// 펼칠 때만 그린다(지도는 동적 import · 열릴 때 마운트). PC · 태블릿(≥768)은 접힘 없이 원래 자리.
+// 펼칠 때만 그린다(지도는 열릴 때 마운트). PC · 태블릿(≥768)은 접힘 없이 원래 자리.
 // 내 자료는 useRunner() 하나(대개편 0-B): 손님 = 예시 러너 피리(미리 보기), 회원 = 내 플랜, 확인 중 = 뼈대. 거리·페이스는 useUnits().
-import dynamic from "next/dynamic";
 import { useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { IconChevronRight } from "@/components/icons";
 import { UtilIcon } from "@/components/nav-icons";
+import { WebMap } from "@/components/WebMap";
 import { SequenceHost } from "@/components/sequence/SequenceHost";
 import { SkyWindow } from "@/components/sky/SkyWindow";
 import { DayBand } from "@/components/sky/DayBand";
@@ -46,8 +46,8 @@ import { DayCard } from "./DayCard";
 import { useMemberTodaySlots } from "@/components/auth/member-today-slots";
 import { useWeather, weatherFailText, weatherLastText } from "@/lib/use-weather";
 
-// 지도는 무거워서 그릴 때만 불러온다(폰은 [더 보기]를 펼칠 때, PC 는 화면이 뜬 뒤).
-const WebMap = dynamic(() => import("@/components/WebMap").then((mod) => mod.WebMap), { ssr: false });
+// 지도는 그릴 때만 마운트한다(폰은 [더 보기]를 펼칠 때, PC 는 화면이 뜬 뒤) — 그 전엔 지도 스크립트 · 타일 요청 0.
+// 동적 import 는 쓰지 않는다: 실행 중 CSS 미리 받기(InfoDot css)가 쪽을 떠나며 끊기면 webkit 이 "Unable to preload CSS" 오류를 낸다(b4x).
 
 // 폰(≤767) 여부: 서버 · 첫 그림 때는 모름(null) — 그동안 원래 자리 칸은 CSS 가 폰에서 가리고, 지도는 그리지 않는다.
 const PHONE_QUERY = "(max-width: 767px)";

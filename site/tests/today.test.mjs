@@ -85,6 +85,8 @@ test("오늘 화면: 예시 러너 파일을 직접 부르지 않고(useRunner),
   assert.match(screen, /useUnits\(\)/);
   assert.doesNotMatch(screen, /AppLink|OverlayButton|NoticeButton|오늘 몸 어때요|내일로 옮기기|알림 받기/, "앱·알림·몸 상태 같은 안 되는 버튼 없음");
   assert.doesNotMatch(screen, /findMyRegion|getCurrentPosition|startLocating/, "쪽이 위치를 묻지 않음");
+  // 지도는 열릴 때 마운트만(동적 import 없음): 실행 중 CSS 미리 받기가 쪽을 떠나며 끊기면 webkit 이 "Unable to preload CSS" 콘솔 오류(b4x)
+  assert.doesNotMatch(screen, /next\/dynamic|\bimport\(\s*["']/, "오늘 화면은 동적 import 를 쓰지 않는다");
   assert.doesNotMatch(screen, /RainLegend|td-wxleg|위 막대 =|막대를 누르면|새 앱에서 내 기록으로/, "그림 아래 범례·쓰는 법 글 없음(v2 ④-1)");
   for (const part of ["../components/sky/DayBand.tsx", "../components/sky/SkyWindow.tsx", "../components/outfit/Mannequin.tsx"]) {
     const code = await readFile(new URL(part, import.meta.url), "utf8");

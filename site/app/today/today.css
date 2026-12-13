@@ -201,9 +201,8 @@
   .td-sum .td-week { margin-top: var(--sp-2); }
   .td-sum .td-week li { gap: 0; padding: var(--sp-1) 0; }
   .td-sum .td-week b { font-size: var(--fs-body); }
-  /* 가까운 코스: 제목 한 줄 · 한 곳만 · "러닝 코스 더 보기"는 [더 보기] 안 */
-  .td-near .td-r-hd { flex-wrap: nowrap; margin-bottom: var(--sp-2); }
-  .td-near .td-r-hd .ui-meta { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* 가까운 코스: 제목 · 부제 두 줄로 쌓기(잘림 · 줄바꿈 없이) · 한 곳만 · "러닝 코스 더 보기"는 [더 보기] 안 */
+  .td-near .td-r-hd { flex-direction: column; align-items: flex-start; gap: 0; margin-bottom: var(--sp-2); }
   .td-near .td-near-more { display: none; }
   .td-race { margin-top: var(--sp-3); }
   .td-sky { margin-bottom: var(--sp-3); }
