@@ -2,6 +2,8 @@
 .fp { --fp-card: 120px; display: flex; flex-direction: column; gap: 16px; }
 .fp button.ui-chip { min-height: 44px; justify-content: center; }
 .fp .num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+/* 훈련법 창(#tr-sheet · .fp 바깥 형제)이 열리면 코랄은 창에만: 뒤 고르기의 주 버튼은 자리만 두고 숨겨요. */
+:root:has(dialog.tr-sheet[open]) .fp .ui-btn--primary { visibility: hidden; }
 
 /* ── 위 줄: 수준 칩(위 왼쪽) · 달리기 | 걷기 · [오늘 N분] ── */
 .fp-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
