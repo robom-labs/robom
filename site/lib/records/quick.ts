@@ -2,6 +2,7 @@
 // 기기 저장(robom:log:v1): 손님도, 회원도 먼저 기기에 적어요(계정 저장은 서버 함수 log_run 이 준비되면 같이).
 import { fail, ok, type Result } from "../tools-engine/result";
 import type { ImportedRun, RunLite, WorkoutLite } from "./types";
+import type { BlockResult } from "./upload";
 
 export const QUICK_ERROR = {
   km: "거리를 숫자로 적어 주세요(예: 5 또는 5.2).",
@@ -111,10 +112,14 @@ export type DeviceRun = RunLite & {
   matchAsked?: boolean;
   /** 차례대로 진행으로 한 운동(블록마다 요약, from = timer) */
   workout?: WorkoutLite;
+  /** 앱 블록 줄 하루(빌드 19 · kind "mixed"로 받음): 블록마다 계획 · 한 초 · 했는지. 계정에 block_results 로 올려요. */
+  blockResults?: BlockResult[];
 };
 
 /** 옛 기록은 from 으로 출처를 정해요. */
 export const originOf = (run: Pick<DeviceRun, "from" | "origin">): RecordOrigin => run.origin ?? (run.from === "quick" ? "manual" : run.from === "timer" ? "timer" : run.from === "watch" ? "watch" : "file");
+/** 느낌(쉬움 · 알맞음 · 힘듦) → 서버 feel 눈금(1~5). 바꾸는 표는 여기 한 곳(총괄 12/12). */
+export const FEELING_SCORE = { easy: 2, right: 3, hard: 4 } as const satisfies Record<NonNullable<DeviceRun["feeling"]>, 1 | 2 | 3 | 4 | 5>;
 export const kindOf = (run: Pick<DeviceRun, "kind">): RecordKind => run.kind ?? "run";
 
 type Store = Pick<Storage, "getItem" | "setItem">;
