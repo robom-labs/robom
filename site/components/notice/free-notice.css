@@ -1,0 +1,12 @@
+/* ㉒ 22-W1 안내 글(시안 Free ① ②). 토큰만: 글자 --fs-* · 여백 --sp-* · 색 --c-*.
+   쪽(app/me/page.tsx · app/settings/page.tsx)이 부른다 — 부품(FreeNotice)이 부르지 않는다: 서버 · 클라이언트 양쪽에서 쓰는 부품이 CSS 를 부르면
+   빌드가 CSS 만 든 조각(free-notice-*.js)을 가리키고 그 조각은 out 에 없어 404(CI run 49157638925). tests/free-notice.test.mjs 가 지킨다. */
+.fn { display: flex; flex-direction: column; gap: var(--sp-1); text-wrap: balance; }
+.fn-lead { color: var(--c-text); font-size: var(--fs-body); font-weight: 900; line-height: 1.45; letter-spacing: -.02em; }
+.fn-sub { color: var(--c-text-2); font-size: var(--fs-sub); font-weight: 700; line-height: 1.45; }
+.fn[data-place="me"] { align-items: center; text-align: center; padding: var(--sp-3) var(--sp-2) var(--sp-1); }
+.fn[data-place="settings"] { padding: var(--sp-4) 0 var(--sp-3); }
+@media (min-width: 1024px) {
+  .fn[data-place="me"] .fn-lead { font-size: var(--fs-subtitle); }
+  .fn[data-place="me"] .fn-sub { font-size: var(--fs-body); }
+}

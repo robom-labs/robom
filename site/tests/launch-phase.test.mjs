@@ -107,7 +107,9 @@ test("고객센터: open 은 프리미엄·결제 · 환불 두 묶음과 프리
   // paid = 예전 그대로(값 · 환불 · 숫자 답).
   assert.deepEqual(paid.keywords, ["환불", "워치", "해지", "플랜", "톡방", "탈퇴"]);
   for (const text of ["월 11,900원", "연 59,900원", "평생 99,000원", "결제 후 7일 안 전액 환불", "프리미엄은 매주 내 기록에 맞춰 조정", "무료 3개 · 프리미엄 30개"]) assert.ok(paid.faqText.includes(text), `paid: ${text}`);
-  assert.equal(paid.faqIds.length, open.faqIds.length + 9);
+  // 22-W1: open 맨 앞에 "로봄은 무료인가요?" · "이용 한도가 있나요?"(f1 · f2) — 숨긴 9개 대신 2개(tests/free-notice.test.mjs 가 글을 봄).
+  assert.deepEqual(open.faqIds.slice(0, 2), ["f1", "f2"]);
+  assert.equal(paid.faqIds.length, open.faqIds.length + 9 - 2);
   // faqFor(true) = 숨기기 전 목록과 같다(지우지 않음).
   const faq = await import("../app/help/faq.ts");
   assert.deepEqual(faq.faqFor(true).faqs.map((item) => item.id), paid.faqIds);
@@ -184,14 +186,14 @@ test("가릴 곳(§65-3 다 · 22-W0 표)은 모두 PREMIUM_VISIBLE 하나만 �
     "components/shell/ShellOverlays.tsx": [/PREMIUM_VISIBLE \|\| entry\.key !== "premium"/],
     "components/shell/nav.tsx": [/NAV_EXTRA: readonly NavItem\[\] = PREMIUM_VISIBLE \? \[item\("premium", "프리미엄", "\/premium\/"\)\] : \[\]/],
     "components/ui/Chip.tsx": [/if \(!PREMIUM_VISIBLE\) return null;/, /if \(!PREMIUM_VISIBLE\) return <>\{children\}<\/>;/],
-    "components/settings/SettingsScreen.tsx": [/PREMIUM_VISIBLE \|\| section\.key !== "premium"/, /\{PREMIUM_VISIBLE && <Panel k="premium"/, /\{PREMIUM_VISIBLE && <Row title="프리미엄 오픈 알림"/, /sub=\{PREMIUM_VISIBLE \? "선택 · 새 기능과 할인" : "선택 · 새 기능"\}/, /\{PREMIUM_VISIBLE && <Row title="환불 안내와 요청"/],
+    "components/settings/SettingsScreen.tsx": [/section\.key === "premium" \? PREMIUM_VISIBLE :/, /\{PREMIUM_VISIBLE && <Panel k="premium"/, /\{PREMIUM_VISIBLE && <Row title="프리미엄 오픈 알림"/, /sub=\{PREMIUM_VISIBLE \? "선택 · 새 기능과 할인" : "선택"\}/, /\{PREMIUM_VISIBLE && <Row title="환불 안내와 요청"/],
     "app/account/delete/page.tsx": [/\{PREMIUM_VISIBLE && <li>프리미엄 정기 결제는/],
     "components/auth/AccountActions.tsx": [/PREMIUM_VISIBLE \? "보통 15분 안 삭제 · 되살릴 수 없음 · 프리미엄은 Google Play에서 따로 해지"/],
     "app/help/faq.ts": [/const NOW = faqFor\(PREMIUM_VISIBLE\);/],
     "app/help/HelpScreen.tsx": [/export const HELP_DESCRIPTION = PREMIUM_VISIBLE/, /\{PREMIUM_VISIBLE && <Card className="col-5 col-md-12 hp-refund"/],
     "app/help/AskForm.tsx": [/PREMIUM_VISIBLE \|\| \(kind !== "프리미엄·결제" && kind !== "환불"\)/],
     "components/me/MeLive.tsx": [/\{PREMIUM_VISIBLE && <> <span className="ui-pchip">사전 체험<\/span><\/>\}/],
-    "components/insights/ConnectList.tsx": [/actions = PREMIUM_VISIBLE \? <button[^\n]*\{PREMIUM_NOTIFY\}<\/button> : null;/],
+    "components/insights/ConnectList.tsx": [/actions = PREMIUM_VISIBLE\s*\? <button[^\n]*\{PREMIUM_NOTIFY\}<\/button>\s*: <button[^\n]*>앱에서 연결하기<\/button>;/],
     "app/premium/page.tsx": [/!PREMIUM_VISIBLE \? launchRedirectMeta\("\/premium\/"\)/, /if \(!PREMIUM_VISIBLE\) return <LaunchRedirectScreen kind="premium" \/>;/],
     "app/refund/page.tsx": [/!PREMIUM_VISIBLE \? launchRedirectMeta\("\/refund\/"\)/, /if \(!PREMIUM_VISIBLE\) return <LaunchRedirectScreen kind="refund" \/>;/],
     "app/terms/page.tsx": [/PREMIUM_VISIBLE \|\| link\.href !== "\/refund\/"/],
