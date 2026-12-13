@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { previewRoutes } from "../scripts/site-routes.mjs";
+import { premiumVisible, previewRoutes } from "../scripts/site-routes.mjs";
 
 const workerUrl = new URL("../dist/server/index.js", import.meta.url);
 workerUrl.searchParams.set("test", `plan-${process.pid}-${Date.now()}`);
@@ -74,7 +74,9 @@ test("/plan 은 위 띠·10주 달력·주간 거리·고른 날·자동 조정�
   // 매주 자동 조정(프리미엄 잠금 + 사전 체험하기), 내 페이스.
   assert.match(visible, /매주 자동 조정/);
   assert.match(visible, /사전 체험하기 \(남은 3\/3\)/);
-  assert.ok(count(visible, 'class="ui-locked"') >= 3, "잠긴 값");
+  // ㉒ 22-W0: 가린 값(LockedValue)은 open 단계에 그냥 보인다(흐림 · 칩 0) · paid 는 예전처럼 가림. 잠금 풀기 전체는 22-P1.
+  if (premiumVisible) assert.ok(count(visible, 'class="ui-locked"') >= 3, "잠긴 값");
+  else assert.equal(count(visible, "ui-locked-value") + count(visible, 'class="ui-pchip"'), 0, "open: 가린 값 · 프리미엄 칩 없음");
   assert.match(visible, /내 페이스/);
   for (const pace of ["6:20~6:50", "5:25~5:35", "4:45", "5:00"]) assert.ok(visible.includes(pace), pace);
   // 플랜 고르기: 57개, 추천 8장.

@@ -1,5 +1,5 @@
 // 서버 오류 → 화면 한 줄(MASTER_PLAN §15-2: 명사형으로 짧게).
-// 서버 규칙(v24_meet_safety runningbom_private.fail): message = 코드(예 ROOM_NOT_OPEN), hint = 화면 한 줄(예 "3명 모이면 열림").
+// 서버 규칙(v24_meet_safety runningbom_private.fail): message = 코드(예 ROOM_NOT_OPEN), hint = 화면 한 줄(예 "3명 모이면 열림" — 숫자는 서버 값).
 // 옛 서버 함수는 한국어 문장을 message 로 던지거나(도배 막기·규칙 동의) Postgres 코드(22023 등)만 준다 → 아래에서 코드로 바꾼다.
 import type { DbError } from "./db";
 
@@ -20,8 +20,10 @@ export const ERROR_TEXT: Record<string, string> = {
   RULES_REQUIRED: "규칙 3줄 동의 필요",
   ROOM_NOT_FOUND: "없는 방",
   ROOM_CLOSED: "닫힌 방",
-  ROOM_NOT_OPEN: "3명 모이면 대화 시작",
-  ROOM_NEEDS_3: "3명 이상 방만 대화",
+  // 몇 명부터인지는 서버 스위치(meet.room_min_members)가 정한다 → 숫자는 서버 hint 로만(HINT_FIRST).
+  ROOM_NOT_OPEN: "인원이 모이면 대화 시작",
+  ROOM_NEEDS_3: "인원이 모여야 대화",
+  SOLO_RATE_LIMIT: "혼자인 방은 1분에 3개까지",
   NOT_ROOM_MEMBER: "방 멤버만",
   MUTED: "말 막기 중",
   ROOM_BANNED: "이 방 다시 입장 불가",
@@ -99,7 +101,7 @@ export const ERROR_TEXT: Record<string, string> = {
 };
 
 /** 서버 hint 에 날짜·온도처럼 그때그때 다른 값이 들어 있는 코드. */
-const HINT_FIRST = new Set(["SANCTIONED", "MUTED", "MEETUP_JOIN_BANNED", "TEMP_TOO_LOW", "ROOM_NOT_OPEN", "MEETUP_HOST_LIMIT"]);
+const HINT_FIRST = new Set(["SANCTIONED", "MUTED", "MEETUP_JOIN_BANNED", "TEMP_TOO_LOW", "ROOM_NOT_OPEN", "ROOM_NEEDS_3", "SOLO_RATE_LIMIT", "MEETUP_HOST_LIMIT"]);
 
 /** 옛 함수가 던지는 한국어 문장·영어 문장 → 코드. */
 const SENTENCE_CODES: [RegExp, string][] = [

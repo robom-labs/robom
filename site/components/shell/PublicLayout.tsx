@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { SITE_BUILD_SHA, SITE_VERSION } from "@/app/app-data";
 import { PublicAccountLink } from "@/components/auth/ShellAuth";
-import { SUPPORT_EMAIL } from "@/lib/site";
+import { PREMIUM_VISIBLE, SUPPORT_EMAIL } from "@/lib/site";
 import { RobomLogo } from "../brand/RobomLogo";
 import { IconMore } from "../icons";
 import { A } from "../ui/A";
@@ -12,13 +12,15 @@ import { ShellOverlays } from "./ShellOverlays";
 
 export type PublicNavKey = "features" | "races" | "places" | "premium" | "help" | "login";
 
-const LINKS: { key: PublicNavKey; label: string; href: string }[] = [
+const ALL_LINKS: { key: PublicNavKey; label: string; href: string }[] = [
   { key: "features", label: "기능", href: "/#features" },
   { key: "races", label: "대회", href: "/races/" },
   { key: "places", label: "러닝 코스", href: "/places/" },
   { key: "premium", label: "프리미엄", href: "/premium/" },
   { key: "help", label: "고객센터", href: "/help/" },
 ];
+// ㉒ §65-3: paid 가 아니면 프리미엄 칸 없음(형을 적은 배열을 거른다 · 형이 string 으로 넓어지지 않게).
+const LINKS = ALL_LINKS.filter((link) => PREMIUM_VISIBLE || link.key !== "premium");
 
 export function PublicNav({ current, bare = false }: { current?: PublicNavKey; bare?: boolean }) {
   return (
@@ -58,12 +60,13 @@ export function PublicFooter() {
           <A href="/terms/">이용약관</A>
           <A href="/privacy/">개인정보 처리방침</A>
           <A href="/terms/location/">위치기반서비스 이용약관</A>
-          <A href="/refund/">환불 안내</A>
+          {/* ㉒ §65-3 나: open 단계에는 바닥글에서도 /refund/ 를 뺀다. */}
+          {PREMIUM_VISIBLE && <A href="/refund/">환불 안내</A>}
           <A href="/help/">고객센터</A>
           <A href="/account/delete/">계정 지우기</A>
           <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
         </nav>
-        <p className="pub-foot-meta" data-nosnippet data-build-sha={SITE_BUILD_SHA}>날씨 자료: 기상청 · © 2026 로봄 · 웹 v{SITE_VERSION} · build {SITE_BUILD_SHA.slice(0, 7)}</p>
+        <p className="pub-foot-meta" data-copy="legal" data-nosnippet data-build-sha={SITE_BUILD_SHA}>날씨 자료: 기상청 · © 2026 로봄 · 웹 v{SITE_VERSION} · build {SITE_BUILD_SHA.slice(0, 7)}</p>
       </div>
     </footer>
   );
