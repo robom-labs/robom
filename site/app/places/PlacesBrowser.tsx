@@ -23,6 +23,7 @@ import { placeArea, placesOn, type Place } from "@/data/places";
 import { LINE_CREDIT, loadSidoLines, type PlaceLine } from "@/data/place-lines";
 import { distanceKm, REGIONS, SIDO, sidoByName, type SidoName } from "@/data/regions";
 import { useLocation, useRegion } from "@/lib/region-store";
+import { useBasePoint } from "@/lib/here";
 import { useToday } from "@/lib/use-today";
 import { KIND_COLOR, KIND_FILTERS, KIND_GLYPH, KindIcon, KindLabel, kindFilter, kindIconOf, type KindFilterId } from "./kinds";
 import { courseLine, type LengthBand, type PlaceCardData } from "./card-types";
@@ -126,6 +127,8 @@ export function PlacesBrowser({ cards, lengths, courseCredit }: PlacesBrowserPro
   const chosen = useRegionChosen() || located;
   const hydrated = useHydrated();
   const here = useHere();
+  // 기준점 4단(⑲ 62-A ③ · lib/here useBasePoint): 지금 위치로 보는 중 → 내 동의 가운데 → 시·군·구 가운데.
+  const basePoint = useBasePoint();
   const wide = useMedia("(min-width: 768px)");
   const desk = useMedia("(min-width: 1200px)");
 
@@ -141,8 +144,8 @@ export function PlacesBrowser({ cards, lengths, courseCredit }: PlacesBrowserPro
   const useMe = Boolean(me) && !preferRegion;
   const regionOn = hydrated && chosen;
   const origin = useMemo(
-    () => (useMe && here.lat !== null && here.lng !== null ? { lat: here.lat, lng: here.lng } : regionOn ? { lat: region.lat, lng: region.lng } : SEOUL),
-    [useMe, here.lat, here.lng, regionOn, region.lat, region.lng],
+    () => (useMe && here.lat !== null && here.lng !== null ? { lat: here.lat, lng: here.lng } : regionOn ? { lat: (basePoint ?? region).lat, lng: (basePoint ?? region).lng } : SEOUL),
+    [useMe, here.lat, here.lng, regionOn, basePoint, region],
   );
   const originName = useMe ? "내 위치" : regionOn ? region.label : "서울";
   /** 거리를 카드에 적을지(기준점이 사람 것일 때만 — 정하지 않은 서울시청 기준 거리는 적지 않는다). */
