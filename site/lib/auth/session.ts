@@ -107,6 +107,8 @@ const PERSON_KEYS = [
   "robom:welcome-draft:", "robom:me-goals:", "robom:my-race:", "robom:my-race-distance:", "robom:race-alerts:",
   "robom:chat-stealth:", "robom:meet-preview-rooms:", "robom:display:", "robom:insights:", "robom:premium-notify:",
   "robom:train-pick", "robom:region:", "robom:loc:", "robom:settings-hash", "robom:log-url", "robom.outfit.who", "robom.carry.",
+  // 계산기 값(robom:tool:<도구>:v1 — 몸무게·나이·심박), 기기 훈련 기록 · 날짜별 블록 줄 · 멈춘 자리(방침 8번 표).
+  "robom:tool:", "robom:log:", "robom:days:", "robom:seq:",
 ];
 const isPersonKey = (key: string) => key === SESSION_STORAGE_KEY || PERSON_KEYS.some((prefix) => key.startsWith(prefix));
 
