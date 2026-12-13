@@ -18,6 +18,7 @@ import { AppLink } from "@/components/shell/OverlayButton";
 import { A } from "@/components/ui/A";
 import { useMyRace } from "@/lib/race-prefs";
 import { signOut } from "@/lib/auth/session";
+import { PREMIUM_VISIBLE } from "@/lib/site";
 import { LevelFrame } from "./LevelFrame";
 import { memberLevel } from "./level";
 import "./me-hub.css";
@@ -92,7 +93,8 @@ export function MeHub() {
       <nav className="me-hub-foot" aria-label="설정 · 고객센터">
         <A href="/settings/"><NavIcon name="settings" size={22} />설정</A>
         <A href="/help/"><NavIcon name="help" size={22} />고객센터</A>
-        <A href="/premium/"><NavIcon name="premium" size={22} />프리미엄</A>
+        {/* ㉒ §65-3: open 단계에는 프리미엄 줄을 그리지 않는다(PREMIUM_VISIBLE 이 참일 때만 · 옛 시트 작은 줄과 같음). */}
+        {PREMIUM_VISIBLE && <A href="/premium/"><NavIcon name="premium" size={22} />프리미엄</A>}
         {/* 앱 받기: 폰 웹은 Google Play 로 바로. 앱 안에서는 data-overlay="phone" 규칙(#225)으로 숨는다. */}
         <AppLink><UtilIcon name="phone" size={22} />앱 받기</AppLink>
         {view.status === "member" && <button type="button" onClick={() => { void signOut("local").then(() => window.location.assign("/")); }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 4.5h4.5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H14M10 8l-4 4 4 4M6 12h9.5" /></svg>로그아웃</button>}

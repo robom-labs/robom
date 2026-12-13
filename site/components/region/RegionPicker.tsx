@@ -107,9 +107,10 @@ export function RegionPicker({ onPick, value = null, variant = "full", findButto
   const [otherSido, setOtherSido] = useState(false);
   const input = useRef<HTMLInputElement>(null);
 
-  // 한글 조합 중인 글자도 바로 · 80ms 모아 찾기.
+  // 한글 조합 중인 글자도 바로 · 80ms 모아 찾기. 타이머는 찾을 글자만 맞춘다(같으면 다시 그리지 않음).
+  // "더 보기"를 접는 것은 사람이 글자를 바꿀 때(onChange · fill)만 — 타이머가 접으면 시·도 칩 바로 뒤 [더 보기]가 80ms 뒤 풀려 줄이 사라짐.
   useEffect(() => {
-    const id = window.setTimeout(() => { setTerm(query); setMore(false); }, 80);
+    const id = window.setTimeout(() => setTerm(query), 80);
     return () => window.clearTimeout(id);
   }, [query]);
 
@@ -179,7 +180,7 @@ export function RegionPicker({ onPick, value = null, variant = "full", findButto
         <IconSearch size={18} />
         <span className="sr-only">구 · 동 찾기</span>
         <input ref={input} type="search" value={query} placeholder="구 · 동 이름" autoComplete="off" enterKeyHint="search"
-          onFocus={askList} onChange={(event) => { askList(); setQuery(event.target.value); }}
+          onFocus={askList} onChange={(event) => { askList(); setQuery(event.target.value); setMore(false); }}
           onKeyDown={(event) => { if (event.key === "Enter" && result.rows[0]) { event.preventDefault(); choose(result.rows[0]); } }} />
         {query && <button type="button" className="rg-clear" aria-label="찾기 지우기" onClick={() => fill("")}><IconClose size={16} /></button>}
       </label>
