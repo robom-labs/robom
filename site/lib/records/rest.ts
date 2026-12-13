@@ -2,6 +2,7 @@
 // 손님(또는 서버에 못 보낸 때)은 이 기기 robom:rest:v1 에 날짜만 둬요. 로그인하면 아직 안 보낸 날을 한 번 서버(setRestDay)로 보내요.
 // 회원의 쉬는 날 = 서버 pullSync().restDays → restDates() + 이 기기에서 아직 안 보낸 날.
 import type { LiveDb } from "../live/db";
+import { serverSaveOn } from "../live/server-save";
 import { kstToday, setRestDay, type SyncRestDay } from "../live/sync-v2";
 import { activeStreak, type ActiveDay, type Streak } from "./streak";
 
@@ -79,8 +80,10 @@ export function restCard(runs: readonly { date: string; km: number; sec: number 
  * 로그인한 뒤 이 기기에서 아직 안 보낸 쉬는 날을 한 번 서버로 보내요(날짜 차례로). 받은 줄은 days 로.
  * 날짜가 서버 범위 밖이라 영영 못 보내는 날은 보낸 것으로 쳐서 다시 안 보내요(기기 기록에는 남음).
  * 그 밖의 오류(로그인 풀림 · 연결)는 거기서 멈추고 error 코드를 줘요 — 다음에 다시.
+ * 새 서버 저장 스위치가 꺼져 있으면 아무것도 안 보내요(기기 날짜 그대로 · 보낸 표시도 안 함).
  */
-export async function pushDeviceRest(db: LiveDb, rest: DeviceRest, today = kstToday()): Promise<{ rest: DeviceRest; days: SyncRestDay[]; error: string | null }> {
+export async function pushDeviceRest(db: LiveDb, rest: DeviceRest, today = kstToday(), on: () => boolean = serverSaveOn): Promise<{ rest: DeviceRest; days: SyncRestDay[]; error: string | null }> {
+  if (!on()) return { rest, days: [], error: null };
   const sent: string[] = [];
   const days: SyncRestDay[] = [];
   let error: string | null = null;

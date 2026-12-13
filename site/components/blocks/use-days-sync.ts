@@ -5,6 +5,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { useSession } from "@/lib/auth/session";
 import { getLiveDb } from "@/lib/live";
+import { serverSaveOn } from "@/lib/live/server-save";
 import { mergeDays, readDays, subscribeDays, writeDays } from "@/lib/blocks/store";
 import { daysSyncText, readSyncMeta, syncDays, writeSyncMeta, type DaysSyncStatus } from "@/lib/blocks/sync";
 
@@ -27,6 +28,8 @@ const subscribe = (listener: () => void) => {
 
 /** 한 번 맞추기(겹치면 끝난 뒤 한 번 더). 기다리는 동안 기기 줄이 바뀌었으면 그 위에 합쳐요(나중 updatedAt 이 남음). */
 export function runDaysSync(): Promise<void> {
+  // 새 서버 저장 스위치가 꺼져 있으면(방침 30일 알림 전) 서버를 안 불러요 — 블록 줄은 기기에만.
+  if (!serverSaveOn()) return Promise.resolve();
   if (running) {
     again = true;
     return running;
@@ -57,7 +60,8 @@ export function runDaysSync(): Promise<void> {
 /** 블록 줄 맞추기를 켜고 지금 상태를 돌려줘요. 플랜 판처럼 robom:days:v1 을 쓰는 화면에서 한 번 부르면 돼요. */
 export function useDaysSync(): DaysSyncView {
   const session = useSession();
-  const signedIn = session.status === "signed-in";
+  // 스위치가 꺼져 있으면 손님처럼(기기에만 · "이 기기에 저장됨") — "폰과 맞춰짐"은 안 나와요.
+  const signedIn = session.status === "signed-in" && serverSaveOn();
   useEffect(() => {
     if (!signedIn) return;
     void runDaysSync();

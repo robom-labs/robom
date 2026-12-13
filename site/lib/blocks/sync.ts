@@ -3,6 +3,7 @@
 // 맞춤 기억(robom:days-sync:v1)에는 since 와 줄 id → 보낸 updatedAt 만 둬요(몸 자료 없음).
 // "폰과 맞춰짐 ✓"는 pushDays 가 ok 로 돌아오고 못 보낸 것이 하나도 없을 때(status "synced")만이에요. 그 밖은 "이 기기에 저장됨".
 import type { LiveDb } from "../live/db";
+import { serverSaveOn } from "../live/server-save";
 import { kstToday, lineProblem, pullDays, pushDays, SYNC_ID, type DaysGone, type DaysLine, type SyncBlock, type SyncCode, type SyncLineInput } from "../live/sync-v2";
 import { mergeDays, parseDays, type Days } from "./store";
 import type { BlockLine } from "./types";
@@ -79,10 +80,11 @@ const GUEST_CODES = new Set(["AUTH_REQUIRED", "NOT_SIGNED_IN"]);
 /**
  * 한 번 맞추기: 가져오기(since) → 합치기 → 바뀐 줄 · 지운 표시 보내기 → 서버가 이긴 것 다시 합치기.
  * 보내기 전 검사(lineProblem)에 걸린 줄은 빼고 skipped 로 알려요(멈추지 않음). 손님이면 기기 그대로.
+ * 새 서버 저장 스위치(lib/live/server-save.ts)가 꺼져 있으면 받기 · 보내기 모두 안 하고 "local"(이 기기에 저장됨).
  */
-export async function syncDays(db: LiveDb | null, days: Days, meta: DaysSyncMeta, now: number, today = kstToday(new Date(now))): Promise<DaysSyncResult> {
+export async function syncDays(db: LiveDb | null, days: Days, meta: DaysSyncMeta, now: number, today = kstToday(new Date(now)), on: () => boolean = serverSaveOn): Promise<DaysSyncResult> {
   const base = { days, meta, skipped: [] as DaysSkip[], lost: [] as BlockLine[] };
-  if (!db) return { ...base, status: "local" };
+  if (!on() || !db) return { ...base, status: "local" };
   const pulled = await pullDays(db, meta.since);
   if (!pulled.ok) return { ...base, status: GUEST_CODES.has(pulled.error.code) ? "guest" : "error", error: pulled.error.code };
 

@@ -7,6 +7,8 @@ register("./support/ts-resolve.mjs", import.meta.url);
 const R = await import("../lib/records/rest.ts");
 const { LIVE_RPC } = await import("../lib/live/api.ts");
 const { restDates } = await import("../lib/live/sync-v2.ts");
+// 켜짐(시행일 뒤) = 옛 그대로. 기본값(꺼짐)은 맨 아래 "스위치" 시험이 봐요.
+const ON = () => true;
 
 const TODAY = "2026-12-11"; // 금요일(주: 12/6 일 ~ 12/12 토)
 const memStore = () => {
@@ -51,7 +53,7 @@ test("로그인 뒤 한 번 보내기: 차례로 setRestDay · 범위 밖은 다
     },
   };
   const rest = R.markRestPushed(R.addRest(R.addRest(R.addRest(R.emptyRest(), "2026-12-08"), "2026-12-09"), "2024-01-01"), ["2026-12-08"]);
-  const out = await R.pushDeviceRest(db, rest, TODAY);
+  const out = await R.pushDeviceRest(db, rest, TODAY, ON);
   assert.deepEqual(calls.map((c) => [c.fn, c.args]), [[LIVE_RPC.syncSetRestDay, { p_date: "2026-12-09", p_rest: true }]], "보낸 날 · 범위 밖은 서버를 안 부름");
   assert.deepEqual(out.rest.pushed, ["2024-01-01", "2026-12-08", "2026-12-09"]);
   assert.deepEqual(out.days.map((d) => [d.date, d.rest]), [["2026-12-09", true]]);
@@ -59,7 +61,7 @@ test("로그인 뒤 한 번 보내기: 차례로 setRestDay · 범위 밖은 다
   assert.deepEqual(R.unpushedRest(out.rest), [], "두 번째엔 보낼 것 없음");
 
   const guest = { async rpc() { return { data: null, error: { code: "42501", message: "AUTH_REQUIRED" } }; } };
-  const stopped = await R.pushDeviceRest(guest, R.addRest(R.addRest(R.emptyRest(), "2026-12-09"), TODAY), TODAY);
+  const stopped = await R.pushDeviceRest(guest, R.addRest(R.addRest(R.emptyRest(), "2026-12-09"), TODAY), TODAY, ON);
   assert.equal(stopped.error, "AUTH_REQUIRED");
   assert.deepEqual(stopped.rest.pushed, [], "못 보낸 날은 다음에 다시");
 });
@@ -92,4 +94,14 @@ test("[오늘은 쉬기] 자리: 오늘 기록 있으면 숨김 · 쉬는 날이
   assert.equal(R.restCard([], [TODAY], TODAY), "resting");
   assert.equal(R.restCard([{ date: TODAY, km: 0, sec: 600 }], [TODAY], TODAY), "hidden");
   assert.equal(R.movedOn([{ date: TODAY, km: 0, sec: 0 }], TODAY), false);
+});
+
+test("스위치: 새 서버 저장은 기본 꺼짐 → 쉬는 날 보내기 0건 · 기기 날짜 그대로(보낸 표시 안 함)", async () => {
+  const calls = [];
+  const db = { async rpc(fn) { calls.push(fn); return { data: null, error: null }; } };
+  const rest = R.addRest(R.emptyRest(), TODAY);
+  const out = await R.pushDeviceRest(db, rest, TODAY);
+  assert.equal(calls.length, 0, "서버 호출 0");
+  assert.deepEqual(out, { rest, days: [], error: null });
+  assert.deepEqual(R.unpushedRest(out.rest), [TODAY], "켜진 뒤에 보낼 날로 남음");
 });

@@ -5,6 +5,7 @@
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { useSession } from "@/lib/auth/session";
 import { getLiveDb } from "@/lib/live";
+import { serverSaveOn } from "@/lib/live/server-save";
 import { pullSync, restDates, setRestDay, type SyncRestDay } from "@/lib/live/sync-v2";
 import { addRest, dropRest, mergeRestDays, parseRest, pushDeviceRest, readRest, REST_STORAGE_KEY, restDaysFor, subscribeRest, writeRest } from "@/lib/records/rest";
 
@@ -67,7 +68,8 @@ export type RestDaysView = {
 
 export function useRestDays(): RestDaysView {
   const session = useSession();
-  const user = session.status === "signed-in" ? session.user?.id ?? null : null;
+  // 새 서버 저장 스위치가 꺼져 있으면(방침 30일 알림 전) 회원도 손님처럼 이 기기에만 적어요(서버 받기 · 보내기 0).
+  const user = serverSaveOn() && session.status === "signed-in" ? session.user?.id ?? null : null;
   const signedIn = user !== null;
   const text = useSyncExternalStore<string | null | undefined>(subscribeRest, rawRest, () => undefined);
   const snapshot = useSyncExternalStore(subscribeServer, () => server, () => null);
