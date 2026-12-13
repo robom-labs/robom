@@ -26,9 +26,15 @@ concurrency:
 
 jobs:
   merge:
+    # 12/12: 모든 PR(next 대상 · 취소된 것까지)의 Guardrails 가 끝날 때마다 main 에서 떠서 무료 CI 자리를 먹었다.
+    # 자료 자동 PR 은 main 대상뿐이라 main 대상(또는 목록이 빈 경우 — 스크립트가 sha 로 다시 찾음)이고
+    # 검사가 끝까지 돈 것(성공 · 실패 — 실패 때 까닭 댓글은 그대로)만 잡을 띄운다. 나머지는 잡이 건너뜀(러너 안 씀).
     if: >-
       github.repository == 'robom-labs/robom' &&
-      (github.event_name != 'workflow_run' || github.event.workflow_run.event == 'pull_request')
+      (github.event_name != 'workflow_run' || (
+        github.event.workflow_run.event == 'pull_request' &&
+        (github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'failure') &&
+        (contains(github.event.workflow_run.pull_requests.*.base.ref, 'main') || toJSON(github.event.workflow_run.pull_requests) == '[]')))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

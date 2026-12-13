@@ -1,5 +1,5 @@
 // 블록 줄 → 차례대로 진행할 블록 · 차례(⑱-16). 달리기 · 걷기는 train-timer 의 구간, 동작 블록은 동작 · 세트 · 쉬는 초.
-import { SEC_PER_REP } from "../../data/train-v2/gym-routines";
+import { repWorkSec } from "../../data/moves/tempo";
 import { WALK_PACE } from "../plan-engine/paces";
 import type { PaceOf } from "../plan-engine/steps";
 import { runPhases, type Phase } from "../train-timer";
@@ -10,7 +10,8 @@ export type SeqPhase = Phase & { side?: "left" | "right"; moveId?: string; extra
 
 export type SeqBlock = { id: string; kind: BlockKind; title: string; min: number; phases: SeqPhase[] };
 
-export type MoveInfo = { name: string; sides?: boolean };
+/** 동작 사전에서: 이름 · 양쪽 여부 · 1회 시간(초, 없으면 기본 3초 — data/moves/tempo). */
+export type MoveInfo = { name: string; sides?: boolean; repSec?: number };
 export type BuildOptions = {
   /** 구간 종류 → 초/km(m 로 적힌 구간 · 거리 짐작). 없으면 달리기 390 · 걷기 WALK_PACE. */
   paceOf?: PaceOf;
@@ -27,7 +28,7 @@ export function movePhases(moves: readonly MoveRef[], moveOf?: BuildOptions["mov
   moves.forEach((ref, group) => {
     const info = moveOf?.(ref.moveId);
     const name = info?.name ?? ref.moveId;
-    const sec = whole(ref.sec ?? (ref.reps ?? 0) * SEC_PER_REP);
+    const sec = whole(ref.sec ?? repWorkSec(ref.reps ?? 0, info?.repSec));
     const sets = Math.max(1, Math.round(ref.sets));
     for (let set = 1; set <= sets; set += 1) {
       const work = { type: "work" as const, name, sec, group, rep: set, reps: sets, moveId: ref.moveId, ...(ref.reps ? { count: ref.reps } : {}) };

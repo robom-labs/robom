@@ -7,6 +7,8 @@
 // 6) 덜컥 밀림: 날씨가 늦게 와도 폰 CLS 0.1 이하.
 // 7) 오늘 훈련 블록 줄 카드: 바로 넣기 → ① ② ③ · 했어요 · 큰 시작(?run=) → 진행 화면.
 // v2 1차: 그림 아래 범례·쓰는 법 글 0 · 코치 말은 눌렀을 때만 · 알약 잘림 0(1번 단계에서).
+// 8) 로봄 앱 웹 화면(UA RobomApp/) 태블릿 800×1280: 왼쪽 메뉴 줄·휴대폰으로 보내기·앱 받기 없이 본문이 왼쪽 끝까지,
+//    휴대폰 390×844: 사이트 아래 탭과 그 몫 아래 여백 없음. 보통 브라우저는 그대로.
 // 모든 단계에서 위치 요청 0번. BROWSER=webkit 로 웹킷. E2E_TODAY_PORT 로 포트(기본 5000).
 import assert from "node:assert/strict";
 import { chromium, webkit } from "playwright";
@@ -42,8 +44,8 @@ function forecast(now = Date.now(), tune = () => ({})) {
   return { v: 1, provider: "kma", base: `${kst(0)}T05:00+09:00`, fetchedAt: now, grid: { nx: 59, ny: 127 }, hours };
 }
 
-async function open({ width = 390, height = 844, seed, hint = false, slowAuth = 0, display, region, clockAt, tune, weatherDelay = 0 } = {}) {
-  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: "reduce", locale: "ko-KR", timezoneId: "Asia/Seoul" });
+async function open({ width = 390, height = 844, userAgent, seed, hint = false, slowAuth = 0, display, region, clockAt, tune, weatherDelay = 0 } = {}) {
+  const context = await browser.newContext({ viewport: { width, height }, ...(userAgent ? { userAgent } : {}), deviceScaleFactor: 1, reducedMotion: "reduce", locale: "ko-KR", timezoneId: "Asia/Seoul" });
   const now = clockAt ? clockAt.getTime() : Date.now();
   await context.route(/open-meteo\.com/, (route) => route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: "{}" }));
   await context.route(KMA_FILE, async (route) => {
@@ -251,6 +253,40 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   assert.doesNotMatch(page.url(), /run=/, `${width}: 진행 화면은 주소에 남지 않음`);
   await countLoc(page);
   await context.close();
+}
+
+// 8) 로봄 앱 웹 화면: 태블릿 폭에서도 왼쪽 메뉴 줄·보내기 버튼 없음(앱이 자기 아래 탭을 가짐). 같은 폭 보통 브라우저는 그대로.
+{
+  const TABLET_UA = "Mozilla/5.0 (Linux; Android 14; SM-X710N; wv) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
+  for (const app of [true, false]) {
+    const { context, page } = await open({ width: 800, height: 1280, userAgent: app ? `${TABLET_UA} RobomApp/1` : TABLET_UA });
+    await page.goto(`${baseUrl}/today/`, { waitUntil: "load" });
+    await scoreShown(page);
+    const label = app ? "앱 800" : "브라우저 800";
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.robomApp ?? null), app ? "1" : null, `${label}: html data-robom-app`);
+    assert.equal(await page.locator(".sh-side").isVisible(), !app, `${label}: 왼쪽 메뉴 줄`);
+    const left = await page.locator(".sh-main").evaluate((node) => Math.round(node.getBoundingClientRect().left));
+    if (app) assert.equal(left, 0, `${label}: 본문이 왼쪽 끝까지`); else assert.ok(left > 0, `${label}: 레일 옆 본문`);
+    if (app) {
+      assert.equal(await page.getByText("휴대폰으로 보내기").filter({ visible: true }).count(), 0, `${label}: 휴대폰으로 보내기 없음`);
+      assert.equal(await page.locator('[data-overlay="phone"]').filter({ visible: true }).count(), 0, `${label}: QR·앱 받기 버튼 없음`);
+      assert.ok(await page.locator(".sh-top").isVisible(), `${label}: 위쪽 줄은 그대로`);
+    }
+    await countLoc(page);
+    await context.close();
+  }
+  // 휴대폰 폭 390×844: 앱이면 사이트 아래 탭이 없고, 본문 아래 여백(.sh-main padding-bottom)도 탭 높이만큼 남지 않는다.
+  const pad = {};
+  for (const app of [true, false]) {
+    const { context, page } = await open({ userAgent: app ? `${TABLET_UA} RobomApp/1` : TABLET_UA });
+    await page.goto(`${baseUrl}/today/`, { waitUntil: "load" });
+    await scoreShown(page);
+    assert.equal(await page.locator(".sh-tabs").isVisible(), !app, `${app ? "앱" : "브라우저"} 390: 사이트 아래 탭`);
+    pad[app ? "app" : "web"] = await page.locator(".sh-main").evaluate((node) => parseFloat(getComputedStyle(node).paddingBottom));
+    await countLoc(page);
+    await context.close();
+  }
+  assert.ok(pad.web >= 60 && pad.app < pad.web - 60, `앱 390: 본문 아래 여백 ${pad.app}px (브라우저 ${pad.web}px) — 탭 몫 빈 띠 없음`);
 }
 
 assert.equal(locAsks, 0, "오늘 화면은 위치를 묻지 않는다(누를 때만)");
