@@ -10,7 +10,7 @@ import { chromium, webkit } from "playwright";
 import { startStaticServer } from "./serve-static.mjs";
 import { stubKmaWeather } from "./e2e-weather-stub.mjs";
 import { pinPreviewDay } from "./e2e-preview-day.mjs";
-import { PREMIUM_VISIBLE } from "../lib/site.ts";
+import { premiumVisible } from "./site-routes.mjs";
 
 const externalBase = process.env.BASE_URL;
 const port = Number(process.env.E2E_TRAIN_PORT ?? 4197);
@@ -128,10 +128,10 @@ try {
     assert.match(await page.locator(".tr-card .tr-card-foot b").first().innerText(), /^(15|20)분$/, `${width}: 짧은 순`);
     await page.locator('.ui-seg[aria-label="정렬"] button:has-text("기본순")').click();
     // 대회 속도 훈련 3개: 옛 길(paid)은 자물쇠 · 본 훈련 페이스 숫자 없음, 열림(22-P1)은 잠금 없이 페이스 숫자 · 플랜에 넣기.
-    assert.equal(await page.locator(".tr-card[data-locked]").count(), PREMIUM_VISIBLE ? 3 : 0);
+    assert.equal(await page.locator(".tr-card[data-locked]").count(), premiumVisible ? 3 : 0);
     await page.locator('.tr-card:has(.tr-card-pick:text-is("레이스 페이스런")) .tr-card-pick').click();
     await sheet.waitFor();
-    if (PREMIUM_VISIBLE) {
+    if (premiumVisible) {
       assert.match(await sheet.locator(".ui-btn--primary").innerText(), /내 대회 페이스로 열기/);
       assert.match(await sheet.locator(".tr-steps").innerText(), /프리미엄/);
       assert.doesNotMatch(await sheet.innerText(), /5:00\/km/, `${width}: 잠긴 페이스 숫자 없음`);

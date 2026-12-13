@@ -7,7 +7,7 @@ import { chromium, webkit } from "playwright";
 import { startStaticServer } from "./serve-static.mjs";
 import { stubKmaWeather } from "./e2e-weather-stub.mjs";
 import { pinPreviewDay } from "./e2e-preview-day.mjs";
-import { PREMIUM_VISIBLE } from "../lib/site.ts";
+import { premiumVisible } from "./site-routes.mjs";
 
 const browserType = process.env.BROWSER === "webkit" ? webkit : chromium;
 const externalBase = process.env.BASE_URL;
@@ -96,7 +96,7 @@ try {
     await page.locator('.plan-gfilters button:has-text("하프")').click();
     assert.equal(await page.locator(".plan-gcard").count(), 8);
     await page.locator('.plan-gfilters button:has-text("헬스")').click();
-    assert.equal(await page.locator(".plan-gcard").count(), PREMIUM_VISIBLE ? 20 : 6);
+    assert.equal(await page.locator(".plan-gcard").count(), premiumVisible ? 20 : 6);
     assert.equal(await noOverflow(page), true, `${width}: /plan 누른 뒤 가로 스크롤`);
     if (width !== 834) await axe(page, `/plan ${width}`);
 

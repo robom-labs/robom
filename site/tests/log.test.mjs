@@ -2,8 +2,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { PREMIUM_VISIBLE } from "../lib/site.ts";
-import { logRoutes, prerenderRoutes, sitemapRoutes } from "../scripts/site-routes.mjs";
+import { logRoutes, premiumVisible, prerenderRoutes, sitemapRoutes } from "../scripts/site-routes.mjs";
 
 const workerPath = (path) => (path === "/" ? "/" : path.replace(/\/$/, ""));
 const workerUrl = new URL("../dist/server/index.js", import.meta.url);
@@ -107,7 +106,7 @@ test("기록 상세는 빵부스러기·200m 가린 지도·숫자·목표·1km�
     assert.equal(count(visible, "ui-btn--primary"), 2, `${path}: 코랄`);
     assert.equal(count(text, "공유 카드 만들기"), 2, `${path}: 공유 버튼`);
     // 잠긴 카드는 옛 길(paid)에서만 하나 · 열림이면 정해 둔 그림뿐이라 숨김(22-P1)
-    assert.equal(count(visible, 'class="ui-card lgd-deep"'), PREMIUM_VISIBLE ? 1 : 0, `${path}: 더 깊이 카드`);
+    assert.equal(count(visible, 'class="ui-card lgd-deep"'), premiumVisible ? 1 : 0, `${path}: 더 깊이 카드`);
     // 오른쪽 칸 순서: 코치 → 날씨 → 신발 → 출처
     const order = ["코치 한마디", "그때 날씨", "신발", "기록 출처"].map((word) => text.indexOf(word));
     assert.ok(order.every((at, i) => at > 0 && (i === 0 || at > order[i - 1])), `${path}: 오른쪽 순서 ${order}`);

@@ -1,8 +1,7 @@
 // 워치·건강 분석 화면(MASTER_PLAN §17) 렌더 계약. `npm test` 가 빌드한 워커로 쪽을 그려 본다.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { PREMIUM_VISIBLE } from "../lib/site.ts";
-import { connectRoutes, prerenderRoutes, sitemapRoutes } from "../scripts/site-routes.mjs";
+import { connectRoutes, premiumVisible, prerenderRoutes, sitemapRoutes } from "../scripts/site-routes.mjs";
 
 const workerUrl = new URL("../dist/server/index.js", import.meta.url);
 workerUrl.searchParams.set("test", `insights-${process.pid}-${Date.now()}`);
@@ -19,7 +18,7 @@ test("기록 상세: 달리기 자세(로봄 타이머 케이던스) · 자세 �
   const h = await html("/log/2026-12-03-tempo/");
   const t = text(h);
   // 22-P1(§65-1): 열림이면 자세 점수가 흐림 · 버튼 없이 바로 보이고, 옛 길(paid)이면 "사전 체험하기 (남은 3/3)".
-  if (PREMIUM_VISIBLE) assert.ok(t.includes("사전 체험하기 (남은 3/3)"), "사전 체험 버튼");
+  if (premiumVisible) assert.ok(t.includes("사전 체험하기 (남은 3/3)"), "사전 체험 버튼");
   else for (const gone of ["사전 체험", "프리미엄 전용", "ins-blur", "ins-locked"]) assert.ok(!h.includes(gone), `열림: ${gone} 없음`);
   for (const word of ["달리기 자세", "로봄 타이머", "자세 점수 · 고칠 점 1개", "심폐", "VO2max", "잠잘 때 최저 심박", "갤럭시 기준", "그래프 더 보기", "이 기기는 안 줌"]) assert.ok(t.includes(word), word);
   assert.doesNotMatch(t, /부상|위험|진단/);

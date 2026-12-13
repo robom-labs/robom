@@ -1,10 +1,10 @@
 // 22-P1(REVISION §65-1 · 65-3): 훈련 · 플랜 · 기록 · 분석의 잠금을 스위치 하나로 풀어요.
-// 열림(PREMIUM_VISIBLE 이 거짓)이면 흐린 값 · 자물쇠 · "사전 체험" · 남은 개수 · 무료 한도가 없어요.
-// 옛 잠금 길은 지우지 않고 그대로 둬요 — LAUNCH_PHASE 를 되돌리면 옛 화면이 다시 나와요.
+// 잠금은 LAUNCH_PHASE 가 "paid" 일 때만 켜져요. "open" · "notice" 는 흐린 값 · 자물쇠 · "사전 체험" · 남은 개수 · 무료 한도가 없어요.
+// 옛 잠금 길은 지우지 않고 그대로 둬요 — "paid" 로 빌드하면 옛 화면이 다시 나와요.
 // 화면은 이 파일의 값만 읽어요. 이 브라우저 저장 칸은 여기서 읽지도 쓰지도 않아요.
 import { PREMIUM_VISIBLE, TASTE_LIMIT } from "./site";
 
-/** 잠금을 켜 둘지. 지금은 PREMIUM_VISIBLE 과 같아요("open" 이면 꺼짐). */
+/** 잠금을 켜 둘지. PREMIUM_VISIBLE(= LAUNCH_PHASE === "paid")과 같아요. 화면은 단계를 직접 읽지 않고 이것만 봐요. */
 export const LOCKS_ON: boolean = PREMIUM_VISIBLE;
 
 /** 분석 칸 하나가 열렸는지 + 사전 체험 남은 수. 잠금이 꺼져 있으면 늘 열림이고 센 칸(taste)은 보지 않아요. */
