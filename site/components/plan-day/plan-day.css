@@ -74,7 +74,7 @@
 .pd-more { min-height: var(--tap); padding: 0; border: 0; border-radius: var(--rad-sm); background: var(--c-sunken); color: var(--c-text); font: var(--fw-heavy) var(--fs-sub)/1 var(--ff-text); cursor: pointer; }
 .pd-day-f { display: flex; align-items: center; justify-content: center; gap: var(--sp-1); min-height: 28px; margin: var(--sp-1) 0 0; color: var(--c-text-2); font: var(--fw-bold) var(--fs-sub)/1 var(--ff-text); white-space: nowrap; }
 .pd-day-f b { color: var(--c-text); }
-.pd-day-none { color: var(--c-text-3); }
+.pd-day-none { color: var(--c-text-2); }
 .pd-warn { display: inline-flex; align-items: center; justify-content: center; width: 1.25rem; height: 1.25rem; border-radius: var(--rad-pill); background: var(--c-warn-tint); color: var(--c-warn); font: var(--fw-heavy) var(--fs-tag)/1 var(--ff-text); }
 
 /* 하루 2줄: 얇은 나눔 선 + 시간대 칩 */
