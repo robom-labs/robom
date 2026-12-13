@@ -551,8 +551,16 @@ try {
     assert.equal(await asks(), 0, "다른 쪽에서는 다시 묻지 않음");
     assert.equal(await page.locator('.sh-wx[data-mode="here"]').count(), 1, "윗줄 알약 = 지금 위치");
     // §53: 대회 화면도 현재 위치가 기준. 화면 안 위치 칩은 없음(⑯).
-    await page.waitForFunction(() => document.querySelector(".rc-where")?.textContent?.includes("부산 해운대구 기준"));
-    assert.equal(await page.locator(".rc-where .loc-chip, .rc-where .loc-on, .rc-where .loc-here").count(), 0, "대회 머리줄에 위치 칩 없음");
+    // ⑲ 19-R1(§62-4): "○○ 기준" 머리줄(.rc-where)은 없어지고 기준점(lib/here useBasePoint)은 줄마다 거리(data-km · 📍글)로 보인다.
+    // 같은 뜻을 새 화면에서: 고른 동네가 없는 손님에게 거리가 붙는다 = 지금 위치가 기준 · 그 기준이 해운대(부산 줄은 가깝고 서울 줄은 멀다).
+    await page.waitForFunction(() => document.querySelector(".rc-grp .rc-row[data-km]"), null, { timeout: 15_000 });
+    const raceSido = new Map(races.map((race) => [race.id, race.sido]));
+    const kmRows = await page.locator(".rc-grp .rc-row[data-km]").evaluateAll((rows) => rows.map((row) => ({ id: row.querySelector(".rc-row-name")?.getAttribute("href")?.split("/")[2], km: Number(row.dataset.km) })));
+    const bySido = (sido) => kmRows.filter((row) => raceSido.get(row.id) === sido);
+    assert.ok(bySido("부산").length + bySido("서울").length >= 1, `대회: 부산 · 서울 줄이 하나는 있어야 기준을 잴 수 있음 ${JSON.stringify(kmRows.slice(0, 6))}`);
+    for (const row of bySido("부산")) assert.ok(row.km < 40, `대회 기준 = 지금 위치(해운대): 부산 줄은 가까움 ${row.id} ${row.km}`);
+    for (const row of bySido("서울")) assert.ok(row.km > 250, `대회 기준 = 지금 위치(해운대): 서울 줄은 멂 ${row.id} ${row.km}`);
+    assert.equal(await page.locator(".rc-tools .loc-chip, .rc-tools .loc-on, .rc-tools .loc-here").count(), 0, "대회 도구줄에 위치 칩 없음");
     // 처음 온 사람 띠(62-1 ②): "부산 해운대구" [바꾸기] → 동네 고르기.
     const first = page.locator('.rg-note[data-kind="first"]');
     await first.waitFor();

@@ -190,6 +190,10 @@ export async function checkRaceDetail({ page, width, open, noOverflow, axe, race
       await cards.first().click();
     }
     else assert.match(await page.locator(".rd-wx").innerText(), /대회 날짜 발표 전/, `${name}: 날씨 자료 없으면 안내`);
+    // v2 5 대회 2차: 후기는 접힌 줄(Fold "review") 안 — 접힌 채로도 HTML 에 있고(검색 · 자바스크립트 없이), 열면 보인다.
+    const reviewFold = page.locator('.rd-fold[data-fold="review"]');
+    assert.match(await reviewFold.locator(".rd-reviews").evaluate((node) => node.textContent ?? ""), /아직 후기 없음/, `${name}: 후기 0(접힌 채 HTML)`);
+    await page.locator('.rd-fold[data-fold="review"] > summary').click();
     assert.match(await page.locator(".rd-reviews").innerText(), /아직 후기 없음/, `${name}: 후기 0`);
     assert.equal(await page.locator(".rd-phone").isVisible(), !phone, `${name}: 휴대폰으로 보내기는 넓은 화면에서만`);
 
