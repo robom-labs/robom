@@ -522,7 +522,7 @@ try {
     assert.equal(await asks(), 0, "창을 열어도 묻지 않음");
     assert.equal(await page.locator("dialog[open] .rg-info-pop").count(), 0, "설명 글은 눌렀을 때만");
     await page.locator("dialog[open] .rg-info-btn").click();
-    assert.match(await page.locator("dialog[open] .rg-info-pop").innerText(), /찾은 동네 이름/, "ⓘ: 무엇을 기억하는지");
+    assert.match(await page.locator("dialog[open] .rg-info-pop").innerText(), /찾은 위치는 이 탭에서 30분만 · 내 동네는 \[맞아요\]·직접 고를 때만 저장/, "ⓘ: 무엇을 기억하는지(이 탭 30분 · 내 동네는 맞아요·직접 고를 때만)");
     assert.equal(await page.locator('dialog[open] .rg-info-pop a[href="/terms/location/"]').count(), 1, "ⓘ: 위치 약관 링크");
     // ⓘ 안내는 다시 누르면 닫히고, 열린 채로도 [현재 위치로 찾기]를 누를 수 있다(누르면 안내는 닫힘 · e2e-page-frame 에 폭 3개).
     await page.locator("dialog[open] .rg-info-btn").click();
@@ -580,7 +580,7 @@ try {
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("robom:loc:v3")).mode), "denied", "거절 기억");
     await page.keyboard.press("Escape");
     await open(page, "/");
-    await page.waitForFunction(() => document.querySelector(".ld-score-line")?.textContent?.includes("서울 구로구"));
+    await page.waitForFunction(() => document.querySelector(".ld-score-line")?.textContent === "서울 구로구 동네 예보");
     await page.waitForTimeout(400);
     assert.equal(await asks(), 0, "거절한 뒤에는 쪽을 열어도 묻지 않음");
     // 오늘 화면도 같은 날씨 부품(§47·§48 "연장선"): 숫자 줄 없는 띠, 받은 시각 글자 없음, 출처는 바닥글 한 줄.
@@ -621,7 +621,8 @@ try {
     assert.equal(await page.locator(".td-hero .sky-gauge").count(), 0, "오늘: 점수 없이 게이지 숨김");
     assert.equal(await page.locator(".td-nowrain").count(), 0, "오늘: 지금 비 줄 대신 점수 카드 안내");
     await open(page, "/races/");
-    await page.waitForFunction(() => document.querySelector(".sh-wx .wx-place")?.textContent === "서울 마포구");
+    // ⑲ 62-1: 머리줄 알약 = 구 이름(REVISION §62 "동네 칩 '구로구'"). 날씨를 못 받아도 같은 이름.
+    await page.waitForFunction(() => document.querySelector(".sh-wx .wx-place")?.textContent === "마포구");
     assert.doesNotMatch(await page.locator(".sh-wx").innerText(), /못 불러왔어요/, "윗줄 칩은 실패 문장을 되풀이하지 않음");
     assert.deepEqual(pageErrors, [], "날씨 실패 때 화면 오류 없음");
     await context.close();

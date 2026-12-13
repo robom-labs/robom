@@ -26,7 +26,7 @@ export type ChipMode = "home" | "here" | "none";
 /** 칩 글자와 꼴. */
 export function chipOf(where: Where): { mode: ChipMode; label: string } {
   if (!where.shown) return { mode: "none", label: where.view === "nation" ? "전국" : "동네 설정" };
-  return { mode: where.fromHere && where.home ? "here" : "home", label: shortName(where.shown) ?? where.shown.region.city };
+  return { mode: where.fromHere ? "here" : "home", label: shortName(where.shown) ?? where.shown.region.city };
 }
 
 export function ChipIcon({ mode, size = 16 }: { mode: ChipMode; size?: number }) {
@@ -70,14 +70,17 @@ const subscribeAsked = (onChange: () => void) => { window.addEventListener("robo
 
 /** 알약 아래 띠 하나(처음 확인 · 위치 쓰기 · 여행 칩 · 내 동네로). 셸의 알약(RegionPill)이 그린다.
  *  화면이 열릴 때 위치를 묻지 않는다 — 스위치 켜짐 + 위치 약관 동의 기록 + 브라우저 허락이 다 있을 때만 조용히 한 번(autoLocateOnce). */
+const noopSubscribe = () => () => {};
+
 export function RegionNotice() {
   const where = useWhere();
   const asked = useSyncExternalStore(subscribeAsked, readAsked, () => true);
   const autoOn = useSyncExternalStore(subscribeLocAuto, locAutoSnapshot, locAutoServerSnapshot);
   const locState = useLocation();
-  const [mounted, setMounted] = useState(false);
+  // 마운트 뒤에만 그린다(서버 렌더 · 첫 하이드레이션은 false) — effect 안 setState 대신 외부 저장소로 읽는다.
+  const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
   const [hideAway, setHideAway] = useState<string | null>(null);
-  useEffect(() => { setMounted(true); locAutoCheck(askServer); }, []);
+  useEffect(() => { locAutoCheck(askServer); }, []);
   useEffect(() => { if (autoOn) void autoLocateOnce(); }, [autoOn]);
   if (!mounted) return null;
 
@@ -85,7 +88,7 @@ export function RegionNotice() {
   if (autoOn && !hasLocTerms() && !where.here && locState.status === "idle" && where.view !== "nation" && !asked) {
     body = (
       <div className="rg-note" data-kind="terms" role="status">
-        <button type="button" className="rg-note-yes" onClick={() => { acceptLocTerms(); markAsked(); void findMyRegion(); }}><IconLocate size={18} />내 위치 쓰기</button>
+        <button type="button" className="rg-note-yes" onClick={() => { acceptLocTerms(); void findMyRegion(); }}><IconLocate size={18} />내 위치 쓰기</button>
         <TermsLink />
         <button type="button" className="rg-note-x" aria-label="닫기" onClick={markAsked}><IconClose size={16} /></button>
       </div>

@@ -238,7 +238,8 @@ test("공개 검색 경로는 고유 title·description·canonical과 경로 목
   const racesData = JSON.parse(await readFile(new URL("../data/races.json", import.meta.url), "utf8"));
   for (const race of racesData.races) assert.equal(lastmods.get(`/races/${race.id}/`), race.checked, `lastmod ${race.id}`);
   for (const path of [...placeRoutes, "/", "/races/", "/places/", "/privacy/", "/terms/"]) assert.match(lastmods.get(path) ?? "", /^\d{4}-\d{2}-\d{2}$/, `lastmod ${path}`);
-  assert.equal(lastmods.get("/premium/"), null, "근거 없는 쪽은 lastmod 없음");
+  // ㉒: open 에서는 /premium/ 이 사이트맵에 없다(위 "sitemap 제외" 확인). paid 일 때만 lastmod 없음을 본다.
+  if (sitemapPremiumVisible) assert.equal(lastmods.get("/premium/"), null, "근거 없는 쪽은 lastmod 없음");
   assert.doesNotMatch(sitemap, /\/apps\//);
   assert.doesNotMatch(sitemap, /\/open-source|\/auth\/callback/);
   for (const path of previewRoutes) assert.ok(!sitemapUrls.includes(`https://robom.kr${path}`), `sitemap 에 미리 보기 쪽 ${path}`);
