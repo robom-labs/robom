@@ -158,16 +158,6 @@
       "rawColor": 4,
       "smallTap": 0
     },
-    "components/region/locate.css": {
-      "pxFont": 6,
-      "rawColor": 9,
-      "smallTap": 0
-    },
-    "components/region/region-pick.css": {
-      "pxFont": 3,
-      "rawColor": 5,
-      "smallTap": 0
-    },
     "components/seo/collections.css": {
       "pxFont": 27,
       "rawColor": 10,
@@ -209,9 +199,9 @@
       "smallTap": 3
     },
     "styles/shell.css": {
-      "pxFont": 38,
-      "rawColor": 54,
-      "smallTap": 7
+      "pxFont": 37,
+      "rawColor": 43,
+      "smallTap": 5
     },
     "styles/ui.css": {
       "pxFont": 29,
