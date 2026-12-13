@@ -182,3 +182,21 @@ export function autoScroll(p: number, viewport: number, edgeStart = 56, edgeEnd 
   if (p > viewport - edgeEnd) return Math.ceil(max * Math.min(1, (p - (viewport - edgeEnd)) / edgeEnd));
   return 0;
 }
+
+// ── 안쪽 스크롤 상자(좁은 화면에서 가로로 미는 주간 판 등) ──
+/** 끄는 동안 안쪽 상자가 스크롤되면 놓는 곳 상자만 다시 재요. 아이템 칸(spans)은 목록 기준이라 그대로(비켜 주기 transform 이 섞이지 않게). */
+export function reboxZones(zones: readonly Measured[], boxOf: (zone: Measured) => Box | null): Measured[] {
+  return zones.map((zone) => {
+    const box = boxOf(zone);
+    return box ? { ...zone, box } : zone;
+  });
+}
+
+/** 안쪽 상자 끝 가까이 끌면 그 상자를 저절로 스크롤(px/프레임). 더 갈 곳이 없으면 0. */
+export function edgeScroll(p: number, start: number, size: number, scrolled: number, room: number, edge = 40, max = 14): number {
+  if (room <= 0 || p < start || p > start + size) return 0;
+  const step = autoScroll(p - start, size, edge, edge, max);
+  if (step < 0) return scrolled > 0 ? Math.max(step, -scrolled) : 0;
+  if (step > 0) return scrolled < room ? Math.min(step, room - scrolled) : 0;
+  return 0;
+}
