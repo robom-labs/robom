@@ -17,7 +17,7 @@ import { DISTANCE_GROUPS, ORGANIZER_CHECK_NOTE, type DistanceGroup, type RaceRow
 import { distanceKm, type SidoName } from "@/data/regions";
 import { openOverlay } from "@/components/shell/overlay-bus";
 import { useSession } from "@/lib/auth/session";
-import { daysUntil, monthKey, monthLabel, weekday } from "@/lib/dates";
+import { daysUntil, formatDotDay, monthKey, monthLabel, weekday } from "@/lib/dates";
 import { useBasePoint, useHere } from "@/lib/here";
 import { useUnits } from "@/lib/prefs/display";
 import { setMyRace, setRaceAlerts, useMyRace, useRaceAlerts, useRacePrefsExample } from "@/lib/race-prefs";
@@ -94,7 +94,7 @@ function Tag({ race, group, today }: { race: Item; group: GroupKey; today: strin
     case "soon": return race.regOpen ? <span className="rc-tag" data-k="soon">{md(race.regOpen)} 시작</span> : <span className="rc-tag" data-k="soon">{race.badge.label}</span>;
     case "check": return <A className="rc-tag rc-tag-link" data-k="check" href={race.officialUrl} aria-label={`${race.name} 접수 일정 · 공식 사이트`}>공식<IconExternal size={13} /></A>;
     case "closed": return <span className="rc-tag" data-k="closed">{race.regClose ? `${md(race.regClose)} 마감` : race.badge.label}</span>;
-    case "tba": return race.prevDate ? <span className="rc-tag" data-k="tba">작년 {Number(race.prevDate.slice(5, 7))}월</span> : null;
+    case "tba": return race.prevDate ? <span className="rc-tag" data-k="tba">지난 대회 {formatDotDay(race.prevDate)}</span> : null;
     default: return <span className="rc-tag" data-k="ended">끝남</span>;
   }
 }
