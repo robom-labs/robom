@@ -1,6 +1,6 @@
 // v2 틀 공용 훅 e2e(12/11): ① 창·시트 뒤로 = 닫기 ② 위치 한 창구(같은 창에서 두 화면 → 위치 요청 1번).
-// ① 폰 390: 오늘 쪽에서 셸 겹창(전체 시트 = ui Modal · 로그인 시트 = ds Sheet · 동네 고르기)을 열고
-//    뒤로 → 창만 닫히고 주소·문서 그대로 / ✕·Esc 로 닫기 → 뒤로 → 이전 쪽 / 앞으로 가기에 유령 칸 없음 / 전체 → 찾기 바꿔 열기는 칸 하나.
+// ① 폰 390: 오늘 쪽에서 셸 겹창(이어 하기 = ui Modal · 로그인 시트 = ds Sheet · 동네 고르기)을 열고
+//    뒤로 → 창만 닫히고 주소·문서 그대로 / ✕·Esc 로 닫기 → 뒤로 → 이전 쪽 / 앞으로 가기에 유령 칸 없음 / 동네 → 찾기 바꿔 열기는 칸 하나.
 // ② 위치 허락(가짜 위치 함수가 부름을 센다): 오늘(스위치 loc.auto 기본 꺼짐 → 열 때 0번) → 동네 고르기 3판 › 현재 위치로 찾기
 //    → 확인 카드 "서울 마포구 · 현재 위치가 맞나요?" [맞아요] 한 번 → 대회 → 코스 "내 위치 켜기" → 코스 다시 = 1번.
 //    거절: 오늘에서 거절 → 코스 "내 위치 켜기" 두 번 = 1번(다시 조르지 않음). 새 창(탭)은 따로 묻는다(sessionStorage).
@@ -62,7 +62,7 @@ async function goForward(page) {
   await ready(page);
 
   const cases = [
-    { label: "전체 시트(ui Modal)", open: () => page.locator(".sh-tab-more").click() },
+    { label: "휴대폰에서 이어 하기(ui Modal)", open: () => page.evaluate(() => window.dispatchEvent(new CustomEvent("robom:overlay", { detail: "phone" }))) },
     { label: "로그인 시트(ds Sheet)", open: () => page.evaluate(() => window.dispatchEvent(new CustomEvent("robom:overlay", { detail: "login" }))) },
     { label: "동네 고르기", open: () => page.evaluate(() => window.dispatchEvent(new CustomEvent("robom:overlay", { detail: "region" }))) },
   ];
@@ -108,18 +108,18 @@ async function goForward(page) {
   await page.goForward({ waitUntil: "load" });
   await ready(page);
 
-  // 전체 → 찾기로 바꿔 열기: 칸은 하나(뒤로 한 번에 찾기 닫힘, 한 번 더 = 이전 쪽)
-  await cases[0].open();
+  // 동네 고르기 → 찾기로 바꿔 열기: 칸은 하나(뒤로 한 번에 찾기 닫힘, 한 번 더 = 이전 쪽). ⑲: "전체" 시트는 "나"로 합쳐 없어졌다.
+  await cases[2].open();
   await page.waitForSelector("dialog[open]");
-  await page.locator("dialog[open] .sh-more-find").click();
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent("robom:overlay", { detail: "search" })));
   await page.waitForSelector("dialog.sh-palette[open]");
   await settle(page);
-  assert.equal(await layerDepth(page), 1, `${name} 전체 → 찾기: 칸은 하나`);
+  assert.equal(await layerDepth(page), 1, `${name} 동네 → 찾기: 칸은 하나`);
   await goBack(page);
   assert.equal(await openDialogs(page), 0, `${name} 찾기: 뒤로 → 닫힘`);
   assert.equal(page.url(), today);
   await page.goBack({ waitUntil: "load" });
-  assert.equal(page.url(), races, `${name} 전체 → 찾기 → 뒤로 두 번 = 이전 쪽`);
+  assert.equal(page.url(), races, `${name} 동네 → 찾기 → 뒤로 두 번 = 이전 쪽`);
   await context.close();
   console.log(`${name}: 뒤로 = 닫기 — 셸 겹창 3가지 · ✕ · Esc · 바꿔 열기 · 유령 칸 없음`);
 }
@@ -211,7 +211,7 @@ for (const answer of ["granted", "denied"]) {
   console.log(`${name} ${answer}: 같은 창 두 화면 → 위치 요청 1번`);
 }
 
-// ── ③ 폰 하단바(A안: 가운데 ＋기록 동그라미 포함)에 가린 글·버튼 0 · 앱 안(UA RobomApp/)이면 아래 5칸 숨김 + 윗줄 ▦ ──
+// ── ③ 폰 하단바(A안: 가운데 ＋기록 동그라미 포함)에 가린 글·버튼 0 · 앱 안(UA RobomApp/)이면 아래 5칸 숨김 + 윗줄 프로필 → "나" ──
 {
   const context = await newContext();
   const page = await context.newPage();
@@ -244,18 +244,22 @@ for (const answer of ["granted", "denied"]) {
     assert.deepEqual(hidden, [], `${name} ${path}: 맨 아래까지 내려도 하단바에 가린 글·버튼 없음`);
   }
   await context.close();
-  // 앱 안: 아래 5칸은 앱이 그린다 → 사이트 .sh-tabs 숨김, 윗줄 ▦(전체)로 나머지.
+  // 앱 안: 아래 5칸은 앱이 그린다 → 사이트 .sh-tabs 숨김, 윗줄 프로필 → "나"로 나머지.
   const app = await newContext({ userAgent: "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36 RobomApp/1.0" });
   const appPage = await app.newPage();
   await appPage.goto(`${baseUrl}/today/`, { waitUntil: "load" });
   await ready(appPage);
   assert.equal(await appPage.evaluate(() => document.documentElement.hasAttribute("data-robom-app")), true, "앱 표시(html[data-robom-app])");
   assert.equal(await appPage.locator(".sh-tabs").isVisible(), false, "앱 안: 아래 5칸 숨김");
-  assert.equal(await appPage.locator(".sh-top .sh-tab-more").isVisible(), true, "앱 안: 윗줄 ▦");
-  await appPage.locator(".sh-top .sh-tab-more").click();
-  await appPage.locator("dialog[open] .sh-more-cap").first().waitFor();
+  // ⑲ 62-2: 옛 윗줄 ▦(전체)는 프로필 → "나"(MeHub)로 합쳤다 — 앱 안에서도 윗줄 프로필 하나로 나머지 메뉴에 간다.
+  assert.equal(await appPage.locator(".sh-top .sh-me").isVisible(), true, "앱 안: 윗줄 프로필");
+  assert.equal(await appPage.locator(".sh-top .sh-tab-more").count(), 0, "앱 안: 윗줄 ▦ 없음(프로필과 두 번 그리지 않음)");
+  await appPage.goto(`${baseUrl}/me/`, { waitUntil: "load" });
+  await ready(appPage);
+  assert.equal(await appPage.locator(".me-hub-menu a").count(), 8, "앱 안: \"나\" 전체 메뉴 8칸");
+  assert.equal(await appPage.locator('.me-hub [data-overlay="phone"]').isVisible(), false, "앱 안: \"나\"의 앱 받기 숨김");
   await app.close();
-  console.log(`${name}: 하단바 가림 0 · 앱 안 아래 5칸 숨김`);
+  console.log(`${name}: 하단바 가림 0 · 앱 안 아래 5칸 숨김 · 프로필 → 나`);
 }
 
 // ── ④ ⑱-15 틀 배치: 폰 320·360·390·430 = 아래 5칸 · 태블릿 세로 768·800·820 · 가로 1024·1180·1280 = 76px 아이콘 줄 · PC 1440 = 13줄.

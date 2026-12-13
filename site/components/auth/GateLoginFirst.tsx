@@ -6,6 +6,7 @@ import { IconArrowRight, IconMe } from "@/components/icons";
 import type { NavKey } from "@/components/shell/nav";
 import { A } from "@/components/ui/A";
 import { EmptyState, buttonClass } from "@/components/ui";
+import { PROVIDER_NAMES } from "@/lib/auth/providers";
 
 const noSubscribe = () => () => {};
 const LOGIN_COPY: Partial<Record<NavKey, string>> = {
@@ -26,7 +27,7 @@ export function LoginFirst({ page }: { page: NavKey }) {
         title="로그인하고 시작해요"
         icon={<IconMe size={28} />}
         action={<a className={buttonClass({ variant: "primary", size: "lg" })} href={`/login/?next=${encodeURIComponent(next)}`}>로그인·가입하기<IconArrowRight size={18} /></a>}
-      >{`${LOGIN_COPY[page] ?? "내 자료는 로그인한 뒤에 보여요."} 카카오·네이버·Google로 3초면 가입돼요.`}</EmptyState>
+      >{`${LOGIN_COPY[page] ?? "내 자료는 로그인한 뒤에 보여요."} ${PROVIDER_NAMES}로 3초면 가입돼요.`}</EmptyState>
       <p className="mb-login-open">로그인 없이도 <A href="/races/">대회 달력</A>·<A href="/places/">러닝 코스</A>·<A href="/meet/">모임</A>은 볼 수 있어요.</p>
     </div>
   );

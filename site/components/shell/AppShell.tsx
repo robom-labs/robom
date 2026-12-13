@@ -1,7 +1,9 @@
-// 앱 틀(v2 틀 1차 · 판 Frames): 왼쪽 메뉴 5묶음 13줄(≥1440, 늘 펼침) · 아이콘 줄 8칸 + 옆으로 펼침(768–1439, 태블릿 세로·가로) · 아래 5칸 A안(<768) + 윗줄 + 본문.
+// 앱 틀(v2 틀 1차 · 판 Frames · ⑱-15): 왼쪽 메뉴 5묶음 13줄(≥1440, 늘 펼침) · 아이콘 줄 8칸 + 옆으로 펼침(768–1439, 태블릿 세로·가로) · 아래 5칸 A안(<768) + 윗줄 + 본문.
+// ⑲ 62-2: 폰 윗줄 = [로고] … [동네 칩] [프로필 동그라미] 3덩어리(찾기 · 종 · ▦ 없음). 프로필 → "나"(/me/, 옛 "전체" 시트 · 틀 1차 ▦ 를 합침).
+//   태블릿·PC 윗줄은 그대로(찾기 칸 ⌘K · 동네 알약 · 종 · 프리미엄). PC "나" = 왼쪽 맨 아래 이름(MeMenu) 하나.
 // 쓰는 법: <AppShell active="races">…</AppShell>   회원 화면(미리 보기)은 preview 를 켠다. 약관·404 처럼 메뉴 칸이 없는 쪽은 active 없이.
 // preview 화면은 MemberGate 가 감싼다: 손님은 미리 보기 그대로, 로그인한 회원은 내 자료·빈 상태(components/auth).
-// 앱 안(UA "RobomApp/" → html[data-robom-app], app/layout 머리 스크립트)에서는 아래 5칸을 숨기고 윗줄 ▦(전체)만 둔다 — 앱이 제 탭을 그린다.
+// 앱 안(UA "RobomApp/" → html[data-robom-app], app/layout 머리 스크립트)에서는 아래 5칸 · 왼쪽 메뉴를 숨긴다 — 앱이 제 탭을 그리고, 나머지는 윗줄 프로필 → "나".
 import type { ReactNode } from "react";
 import { SITE_BUILD_SHA } from "@/app/app-data";
 import "@/components/auth/auth.css";
@@ -9,10 +11,10 @@ import { MemberGate } from "@/components/auth/MemberGate";
 import { MemberHint } from "@/components/auth/SessionHint";
 import { PREMIUM_STATUS_SHORT, PREMIUM_VISIBLE } from "@/lib/site";
 import { RobomLogo, RobomMascot } from "../brand/RobomLogo";
-import { IconGrid, IconPlus } from "../icons";
 import { NavIcon, UtilIcon } from "../nav-icons";
 import { A } from "../ui/A";
-import { NAV_GROUPS, NAV_TAB_ITEMS, inMoreTab, isOn, type NavItem, type NavKey } from "./nav";
+import { NAV_GROUPS, NAV_TAB_ITEMS, isOn, type NavItem, type NavKey } from "./nav";
+import { ProfileButton } from "./ProfileButton";
 import { MenuIcon } from "./MenuIcon";
 import { MeMenu } from "./MeMenu";
 import { NotifyBell } from "./NotifyBell";
@@ -23,6 +25,7 @@ import { RailFly } from "./RailFly";
 import { RegionPill } from "./RegionPill";
 import { ShellOverlays } from "./ShellOverlays";
 import { SideFold } from "./SideFold";
+import AppRecordsInbox from "@/components/records/AppRecordsInbox";
 
 function NavLink({ item, active }: { item: NavItem; active?: NavKey }) {
   return (
@@ -52,7 +55,6 @@ export function LegalFooter({ className = "sh-foot" }: { className?: string }) {
 }
 
 export function AppShell({ active, children, preview = false, bleed = false, mainClassName }: { active?: NavKey; children: ReactNode; preview?: boolean; bleed?: boolean; mainClassName?: string }) {
-  const moreOn = !!active && inMoreTab(active);
   return (
     <div className="sh">
       <aside className="sh-side" aria-label="로봄 메뉴">
@@ -88,12 +90,9 @@ export function AppShell({ active, children, preview = false, bleed = false, mai
           <div className="sh-top-r">
             <RegionPill />
             <NotifyBell />
+            <ProfileButton current={active === "me"} />
             {/* ㉒ §65-3: open 단계에는 머리줄 프리미엄 버튼을 그리지 않는다(PREMIUM_VISIBLE 이 참일 때만). */}
             {PREMIUM_VISIBLE && <A className="sh-pm" href="/premium/" aria-label={`프리미엄 · ${PREMIUM_STATUS_SHORT}`} aria-current={active === "premium" ? "page" : undefined}><NavIcon name="premium" on size={17} />프리미엄<span>{PREMIUM_STATUS_SHORT}</span></A>}
-            {/* 폰·앱: 윗줄 ▦ = 전체(도움·나·나머지). 아래 5칸에 없는 쪽이면 켜짐. */}
-            <OverlayButton overlay="more" className="sh-tab-more" aria-label={moreOn ? "전체 메뉴 (지금 화면 포함)" : "전체 메뉴"} data-on={moreOn || undefined}>
-              <IconGrid size={24} />
-            </OverlayButton>
           </div>
         </header>
         {preview && <MemberHint />}
@@ -103,19 +102,21 @@ export function AppShell({ active, children, preview = false, bleed = false, mai
         <LegalFooter />
       </div>
 
-      {/* 폰 아래 5칸 A안: 오늘 · 훈련 · ＋기록(가운데 큰 동그라미) · 대회·코스 · 모임. 앱 안에서는 숨김(앱이 제 탭을 그린다). */}
+      {/* 폰 아래 5칸(틀 1차 A안 · ⑲ 62-2 시안 Top): 오늘 · 훈련 · ＋기록(가운데 코랄 동그라미) · 대회 · 모임. "전체"는 머리줄 프로필 → "나". 앱 안에서는 숨김(앱이 제 탭을 그린다). */}
       <nav className="sh-tabs" aria-label="아래 메뉴">
         {NAV_TAB_ITEMS.map((entry) => {
           const on = isOn(entry, active);
           return (
-            <A key={entry.key} href={entry.href} aria-current={on ? "page" : undefined} className={entry.center ? "sh-tab-add" : undefined} aria-label={entry.center ? "기록 남기기" : undefined}>
-              <span className="sh-tab-ic">{entry.center ? <IconPlus size={28} strokeWidth={2.4} /> : <MenuIcon item={entry} on={on} size={28} />}</span>
+            <A key={entry.key} href={entry.href} aria-current={on ? "page" : undefined} className={entry.center ? "sh-tab-rec" : undefined}>
+              <span className="sh-tab-ic">{entry.center ? <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true" focusable="false"><path d="M12 5.5v13M5.5 12h13" /></svg> : <MenuIcon item={entry} on={on} size={28} />}</span>
               <span className="sh-tab-lb">{entry.label}</span>
             </A>
           );
         })}
       </nav>
       <ShellOverlays active={active} />
+      {/* 앱 → 웹 기록 받기: 앱 UA(RobomApp/)일 때만 묶음을 불러요. 보통 브라우저는 아무 일도 안 해요. */}
+      <AppRecordsInbox />
     </div>
   );
 }

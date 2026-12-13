@@ -2,7 +2,7 @@
 // PC 왼쪽 = 5묶음 13줄을 늘 펼침: 달리기(오늘·기록) / 훈련(내 플랜·러닝·근력·식단) / 둘러보기(대회·러닝 코스) /
 //   모임(피드·톡방·정모) / 도움(러닝 도구·러닝 사전). "나"(내 정보·설정·고객센터·(결제 단계에만 프리미엄)·앱 받기·로그아웃)는 맨 아래 내 이름을 누르면.
 // 태블릿(768–1439) = 아이콘 + 이름 8줄(오늘·기록·훈련·대회·코스·모임·도구·사전), 훈련·모임은 누르면 옆으로 펼침.
-// 폰(<768) = 아래 5칸 A안: 오늘 · 훈련 · ＋기록(가운데 큰 동그라미) · 대회·코스 · 모임. "전체"는 윗줄 ▦.
+// 폰(<768) = 아래 5칸 A안: 오늘 · 훈련 · ＋기록(가운데 코랄 동그라미) · 대회 · 모임. "전체"는 윗줄 프로필 → "나"(MeHub).
 import { PREMIUM_VISIBLE } from "@/lib/site";
 import type { NavIconName } from "../nav-icons";
 
@@ -58,7 +58,7 @@ export const NAV_TAB_ITEMS: readonly TabItem[] = [
   item("today", "오늘", "/today/"),
   item("train", "훈련", "/plan/", { also: ["plan", "gym", "diet"] }),
   { ...item("log", "기록", "/log/"), center: true },
-  item("races", "대회·코스", "/races/", { also: ["places"] }),
+  item("races", "대회", "/races/", { also: ["places"] }),
   item("meet", "모임", "/meet/feed/", { also: ["feed", "chat"] }),
 ];
 /** 예전 이름(아래 탭 열쇠). */
@@ -66,5 +66,3 @@ export const NAV_TABS: readonly NavKey[] = NAV_TAB_ITEMS.map((entry) => entry.ke
 
 /** 지금 쪽(active)이 이 메뉴 칸에 드는가. */
 export const isOn = (entry: Pick<NavItem, "key" | "also">, active: NavKey | undefined) => !!active && (entry.key === active || !!entry.also?.includes(active));
-/** 지금 쪽이 아래 5칸 중 하나가 아니면 윗줄 ▦(전체)가 켜진다. */
-export const inMoreTab = (active: NavKey | undefined) => !NAV_TAB_ITEMS.some((entry) => isOn(entry, active));

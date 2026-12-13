@@ -387,7 +387,7 @@ test("회원 화면은 미리 보기 띠와 함께 틀 안에서 열리고 검�
   for (const provider of ["카카오로 시작하기", "네이버로 시작하기", "Google로 시작하기"]) assert.match(login, new RegExp(provider));
 });
 
-test("앱 틀(v2 틀 1차 · 판 Frames): PC 5묶음 13줄 · 아이패드 8칸(훈련·모임은 옆으로 펼침) · 나 메뉴 · 폰 아래 5칸 A안 · 윗줄 ▦", async () => {
+test("앱 틀(v2 틀 1차 · 판 Frames · ⑲ 62-2): PC 5묶음 13줄 · 아이패드 8칸(훈련·모임은 옆으로 펼침) · 나 메뉴 · 폰 아래 5칸 A안 · 윗줄 프로필", async () => {
   const visible = visibleHtml(await (await render("/races/")).text());
   const side = visible.slice(visible.indexOf('<aside class="sh-side"'), visible.indexOf("</aside>"));
   const order = [...side.matchAll(/<a href="([^"]+)" class="sh-it"/g)].map((match) => match[1]);
@@ -403,16 +403,19 @@ test("앱 틀(v2 틀 1차 · 판 Frames): PC 5묶음 13줄 · 아이패드 8칸(
   for (const href of ["/me/", "/settings/", "/help/", ...(premiumVisible ? ["/premium/"] : [])]) assert.ok(me.includes(`href="${href}"`), `나 메뉴 → ${href}`);
   if (!premiumVisible) assert.doesNotMatch(me, /프리미엄|href="\/premium\/"/, "open: 나 메뉴에 프리미엄 없음");
   assert.match(me, /앱 받기/);
-  // 폰 아래 5칸 A안: 오늘 · 훈련 · ＋기록(가운데) · 대회·코스 · 모임. 전체는 윗줄 ▦.
+  // 폰 아래 5칸 A안: 오늘 · 훈련 · ＋기록(가운데) · 대회 · 모임. 전체는 윗줄 프로필 → "나".
   const tabs = visible.slice(visible.indexOf('<nav class="sh-tabs"'));
   const tabBar = tabs.slice(0, tabs.indexOf("</nav>"));
-  assert.deepEqual([...tabBar.matchAll(/<a href="([^"]+)"/g)].map((match) => match[1]), ["/today/", "/plan/", "/log/", "/races/", "/meet/feed/"], "아래 5칸");
-  assert.equal(countOccurrences(tabBar, 'class="sh-tab-add"'), 1, "가운데 ＋기록");
-  assert.doesNotMatch(tabBar, /<button/, "아래 칸에 시트 단추 없음");
+  assert.deepEqual([...tabBar.matchAll(/<a href="([^"]+)"/g)].map((match) => match[1]), ["/today/", "/plan/", "/log/", "/races/", "/meet/feed/"], "아래 5칸(가운데 기록)");
+  assert.match(tabBar, /<a href="\/log\/" class="sh-tab-rec"/, "가운데 = ＋기록(코랄)");
+  assert.equal(countOccurrences(tabBar, 'class="sh-tab-rec"'), 1, "가운데 칸 하나");
+  assert.doesNotMatch(tabBar, /<button|>전체</, '아래 칸에 시트 단추 · "전체" 없음(⑲ — "나"로 합침)');
   assert.equal(countOccurrences(tabBar, 'width="28" height="28"'), 5, "아래 탭 아이콘 28px");
   const top = visible.slice(visible.indexOf('<header class="sh-top"'), visible.indexOf("</header>"));
-  assert.match(top, /<button type="button" class="sh-tab-more" aria-label="전체 메뉴"/, "윗줄 ▦ = 전체 시트");
-  assert.doesNotMatch(visible, /class="sh-menu"/);
+  assert.doesNotMatch(top, /sh-tab-more|overlay="more"/, "윗줄 ▦ 없음(프로필 → 나로 합침 · 두 번 그리지 않음)");
+  assert.doesNotMatch(visible, /class="sh-menu"/, "윗줄 메뉴 버튼은 없앰");
+  assert.match(top, /<a href="\/login\/" class="sh-me" aria-label="로그인" data-guest/, "윗줄 프로필(손님 = 로그인)");
+  assert.equal(countOccurrences(visible, 'class="sh-me"'), 1, "프로필 동그라미 하나");
   assert.match(visible, /aria-label="대회·장소·훈련 찾기"/);
   assert.match(visible, /class="sh-wx"/);
   if (premiumVisible) assert.match(visible, /<a href="\/premium\/" class="sh-pm" aria-label="프리미엄 · 곧 오픈"/);

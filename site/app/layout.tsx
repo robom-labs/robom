@@ -1,5 +1,6 @@
 // 로봄(robom.kr) 전역 문서 구조·글꼴·기본 메타데이터를 정한다.
 import type { Metadata, Viewport } from "next";
+import { APP_UA } from "@/lib/auth/app-handoff";
 import { jsonLdSafe } from "@/lib/seo";
 import { OG_IMAGE, PLAY_URL, SITE_NAME, SITE_ORIGIN, SITE_TAGLINE, SUPPORT_EMAIL } from "@/lib/site";
 import { PwaCleanup } from "./PwaRegistration";
@@ -61,9 +62,13 @@ const HASH_NAV_GUARD = `(function(){var k=function(){return location.pathname+lo
 // 윗줄 ▦(전체)만 둔다(styles/shell.css). 그리기 전에 붙여 깜빡임이 없다.
 const APP_MODE = `try{if(/RobomApp\\//.test(navigator.userAgent))document.documentElement.setAttribute("data-robom-app","")}catch(e){}`;
 
+// 로봄 앱 웹 화면(UA 에 RobomApp/)이면 첫 그림 전에 <html data-robom-app="1"> 을 단다. 앱은 자기 아래 탭이 있어
+// 사이트 왼쪽 메뉴 줄과 휴대폰으로 보내기·앱 받기(QR)를 CSS(styles/shell.css 끝)로 숨긴다. 판별은 lib/auth/app-handoff 의 APP_UA 그대로.
+export const APP_FLAG = `try{if(${APP_UA}.test(navigator.userAgent))document.documentElement.dataset.robomApp="1"}catch(e){}`;
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="ko">
+    <html lang="ko" suppressHydrationWarning>
       <head>
         {/* 글꼴은 같은 주소에서 직접 준다(외부 요청 없음). 숫자용 Barlow Condensed 는 첫 화면에 바로 쓰여 미리 받는다. */}
         {/* 아이콘은 같은 주소 기준 경로로 직접 적는다(메타데이터로 주면 robom.kr 절대 주소가 되어 미리보기 환경에서 바깥 요청이 생긴다). */}
@@ -77,6 +82,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdSafe(organization) }} />
         {/* 같은 쪽 안에서 주소의 # 만 바뀌면(건너뛰기 링크·#장소 링크·뒤로) 앱 라우터가 <쪽>.rsc 를 다시 받으려다 정적 배포에서 404 를 되풀이한다.
             라우터보다 먼저(이 줄은 모듈 스크립트보다 앞서 돈다) popstate 를 잡아 # 만 바뀐 때는 라우터에 넘기지 않고 그 자리로 스크롤만 한다. */}
+        <script dangerouslySetInnerHTML={{ __html: APP_FLAG }} />
         <script dangerouslySetInnerHTML={{ __html: RSC_CHUNKS_EARLY }} />
         <script dangerouslySetInnerHTML={{ __html: HASH_NAV_GUARD }} />
         <script dangerouslySetInnerHTML={{ __html: APP_MODE }} />

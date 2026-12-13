@@ -4,6 +4,7 @@
 import { useState } from "react";
 import { useAuthAvailable } from "@/components/auth/hooks";
 import { useMemberView } from "@/components/auth/member";
+import { PROVIDER_NAMES } from "@/lib/auth/providers";
 import { signOut } from "@/lib/auth/session";
 import { NavIcon, UtilIcon } from "../nav-icons";
 import { A } from "../ui/A";
@@ -24,14 +25,14 @@ export function MeMenu({ active }: { active?: NavKey }) {
         {member
           ? <span className="sh-who-ava mb-ava" aria-hidden="true">{name.slice(0, 1)}</span>
           : <span className="sh-who-ava"><NavIcon name="me" size={22} /></span>}
-        <span className="sh-who-t"><b>{name}</b><small>{member ? view.data.regionLabel ?? "내 정보" : available ? "카카오·네이버·Google" : "로그인 준비 중"}</small></span>
+        <span className="sh-who-t"><b>{name}</b><small>{member ? view.data.regionLabel ?? "내 정보" : available ? PROVIDER_NAMES : "로그인 준비 중"}</small></span>
       </button>
       <div className="sh-me-pop" id="sh-me-pop" popover="auto" role="group" aria-label="나">
         {!member && <A className="sh-me-login" href="/login/">로그인</A>}
         {NAV_ME.map((entry) => (
           <A key={entry.key} href={entry.href} aria-current={entry.key === active ? "page" : undefined}><MenuIcon item={entry} on={entry.key === active} size={20} />{entry.label}</A>
         ))}
-        <button type="button" onClick={() => { close(); openOverlay("phone"); }}><UtilIcon name="phone" size={20} />앱 받기</button>
+        <button type="button" data-overlay="phone" onClick={() => { close(); openOverlay("phone"); }}><UtilIcon name="phone" size={20} />앱 받기</button>
         {member && (
           <button type="button" disabled={busy} onClick={() => { setBusy(true); void signOut("local").then(() => window.location.assign("/")); }}>
             <NavIcon name="settings" size={20} />{busy ? "로그아웃 중" : "로그아웃"}

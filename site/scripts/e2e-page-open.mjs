@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { chromium, webkit } from "playwright";
 import { startStaticServer } from "./serve-static.mjs";
 import { pinPreviewDay } from "./e2e-preview-day.mjs";
-import { findForbidden, premiumLinks, visibleParts } from "./lib/open-scan.mjs";
+import { pendingOver, scanOpenPages } from "./lib/open-scan.mjs";
 import { launchPhase, premiumRoutes, premiumVisible, sitemapPremiumVisible } from "./site-routes.mjs";
 
 const siteRoot = fileURLToPath(new URL("..", import.meta.url));
@@ -25,14 +25,21 @@ const SESSION_KEY = (await readFile(new URL("../lib/auth/config.ts", import.meta
 
 /** 늘 예외(§65-A ①): 운영 화면. */
 const EXEMPT = [/^\/admin\//];
-/** 다른 묶음이 고칠 쪽(9-8 표). 들어오면 줄을 지운다. 여기 없는 쪽에서 하나라도 찾으면 실패. */
+/**
+ * 다른 묶음이 고칠 쪽(9-8 표). 들어오면 줄을 지운다. 여기 없는 쪽에서 하나라도 찾으면 실패.
+ * max = #262 CI(run 48983386917 · chromium · webkit 같음)에서 이 시험이 센 개수. 늘면 실패(줄기만 · "<=") — 줄면 숫자도 줄여 적는다.
+ * 대회(22-D1)만 대회 자료가 저절로 늘어 쪽 수가 는다: 늘어난 대회 쪽마다 같은 틀 몫(프리미엄 1 · 링크 1)만 더 허용.
+ */
 const OPEN_PENDING = [
-  { routes: /^\/(today|log|plan|train|me)\//, owner: "22-P1 잠금 풀기(insights · LogAnalysis · RunDetailView · Plan · Train · Today)" },
-  { routes: /^\/races\//, owner: "22-D1 대회 알림(RacesBrowser · race-detail/live)" },
-  { routes: /^\/meet\//, owner: "22-M1 모임 · 톡 막대(parts · MeetBoard · ChatBoard · meet-preview)" },
-  { routes: /^\/(terms|privacy)\/|^\/welcome\/terms\//, owner: "22-L1 약관 · 방침(data/legal.ts)" },
+  { routes: /^\/(today|log|plan|train|me)\//, owner: "22-P1 잠금 풀기(insights · LogAnalysis · RunDetailView · Plan · Train · Today)",
+    max: { pages: 13, words: { "프리미엄": 28, "사전 체험": 16 }, links: 10 } },
+  { routes: /^\/races\//, owner: "22-D1 대회 알림(RacesBrowser · race-detail/live)",
+    max: { pages: 455, words: { "프리미엄": 456, "사전 체험": 1 }, links: 455, perExtraPage: { words: { "프리미엄": 1 }, links: 1 } } },
+  { routes: /^\/meet\//, owner: "22-M1 모임 · 톡 막대(parts · MeetBoard · ChatBoard · meet-preview)",
+    max: { pages: 2, words: { "프리미엄": 2, "사전 체험": 2 }, links: 0 } },
+  { routes: /^\/(terms|privacy)\/|^\/welcome\/terms\//, owner: "22-L1 약관 · 방침(data/legal.ts)",
+    max: { pages: 2, words: { "프리미엄": 18, "사전 체험": 6, "11,900": 1, "59,900": 1, "99,000": 1, "129,000": 1 }, links: 3 } },
 ];
-const pendingOf = (route) => OPEN_PENDING.find((item) => item.routes.test(route));
 
 async function builtPages() {
   const found = [];
@@ -63,33 +70,13 @@ for (const path of premiumRoutes) {
 
 // ── 1. 정적 결과 훑기 ──
 if (!premiumVisible) {
-  const failures = [];
-  const pending = new Map();
-  for (const { route, html } of pages) {
-    if (EXEMPT.some((re) => re.test(route))) continue;
-    const hits = findForbidden(visibleParts(html));
-    const links = premiumLinks(html);
-    // 22-W0 이 가린 부품은 어느 쪽에도 없어야 한다(다른 묶음 쪽 포함): 머리줄 버튼 · 프리미엄 칩 · 가린 값.
-    for (const marker of ['class="sh-pm"', 'class="ui-pchip"', 'aria-label="프리미엄 전용 값"', 'class="ui-locked-value"']) {
-      if (html.includes(marker) && !(marker.includes("ui-locked") && pendingOf(route))) failures.push(`${route}: ${marker}`);
-    }
-    if (!hits.length && !links.length) continue;
-    const owner = pendingOf(route);
-    if (owner) {
-      const row = pending.get(owner.owner) ?? { pages: 0, words: new Map(), links: 0 };
-      row.pages += 1;
-      row.links += links.length;
-      for (const hit of hits) row.words.set(hit.word, (row.words.get(hit.word) ?? 0) + 1);
-      pending.set(owner.owner, row);
-      continue;
-    }
-    for (const hit of hits.slice(0, 5)) failures.push(`${route}: "${hit.word}" (${hit.where}) … ${hit.near}`);
-    for (const link of links) failures.push(`${route}: ${link} 로 가는 링크`);
+  const { failures, tally } = scanOpenPages(pages, { exempt: EXEMPT, pending: OPEN_PENDING });
+  if (tally.size) {
+    console.log("다른 묶음 몫(적어 둔 개수보다 늘면 실패 · 그 묶음이 들어오면 OPEN_PENDING 줄을 지움):");
+    for (const [owner, row] of tally) console.log(`  ${owner}: ${row.pages}쪽 · ${Object.entries(row.words).map(([w, n]) => `${w} ${n}`).join(" · ")}${row.links ? ` · 링크 ${row.links}` : ""}`);
   }
-  if (pending.size) {
-    console.log("다른 묶음 몫(막지 않음 · 그 묶음이 들어오면 OPEN_PENDING 줄을 지움):");
-    for (const [owner, row] of pending) console.log(`  ${owner}: ${row.pages}쪽 · ${[...row.words].map(([w, n]) => `${w} ${n}`).join(" · ")}${row.links ? ` · 링크 ${row.links}` : ""}`);
-  }
+  const grown = OPEN_PENDING.flatMap((row) => tally.has(row.owner) ? pendingOver(row.owner, tally.get(row.owner), row.max) : []);
+  assert.deepEqual(grown, [], `open: 다른 묶음 몫의 프리미엄 글 · 값 · 링크가 늘었음(줄기만)\n${grown.join("\n")}`);
   assert.deepEqual(failures, [], `open: 보이는 곳에 프리미엄 글 · 값 · 링크가 남음\n${failures.join("\n")}`);
   // 넘기는 쪽 자체: noindex · 값 0 · 글 0(로봄 러너 + 오늘로 가기).
   for (const path of premiumRoutes) {
@@ -150,6 +137,33 @@ try {
       }
       await context.close();
     }
+    // 태블릿 폭(앱 안 웹 화면 960dp): 머리줄 프리미엄 버튼(.sh-pm)은 CSS 로 767 이하에서만 숨겨져 768 이상(태블릿)에서 보였다.
+    // open 에서는 아예 그리지 않는다 — 손님 / · 회원 /today/ 를 보통 브라우저와 앱 웹 화면(UA RobomApp/)으로 연다.
+    const APP_UA = "Mozilla/5.0 (Linux; Android 14; SM-X710) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.0.0 Safari/537.36 RobomApp/57";
+    const MEMBER = { signedIn: true, provider: "google", nickname: "새벽러너", regionLabel: "서울 마포구", state: { termsOk: true, profileOk: true, quizOk: true, planOk: true, appSeen: true } };
+    for (const userAgent of [undefined, APP_UA]) {
+      for (const [path, member] of [["/", false], ["/today/", true]]) {
+        const label = `960 ${userAgent ? "앱 웹 화면" : "브라우저"} ${path}(${member ? "회원" : "손님"})`;
+        const context = await browser.newContext({ viewport: { width: 960, height: 1400 }, reducedMotion: "reduce", ...(userAgent ? { userAgent } : {}) });
+        await context.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (route) => route.abort());
+        await context.route(/\/weather-data\/kma\/\d+-\d+\.json$/, (route) => route.fulfill({ status: 503, body: "" }));
+        if (member) await context.addInitScript((seed) => { window.__robomAuthMock = seed; }, MEMBER);
+        const page = await context.newPage();
+        await page.goto(`${baseUrl}${path}`, { waitUntil: "domcontentloaded" });
+        await page.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')].every((link) => link.sheet));
+        await page.locator("main h1").first().waitFor({ timeout: 20000 });
+        if (member) await page.waitForFunction(() => !document.querySelector('main [role="status"][aria-busy="true"]'), null, { timeout: 20000 });
+        assert.equal(page.url(), `${baseUrl}${path}`, `${label}: 그 쪽에 머묾`);
+        assert.equal(await page.locator(".sh-pm").count(), 0, `${label}: 머리줄 프리미엄 버튼 0`);
+        assert.equal(await page.locator('a[href^="/premium"]:visible, a[href^="/refund"]:visible').count(), 0, `${label}: 보이는 프리미엄 · 환불 링크 0`);
+        // 틀(머리줄 · 왼쪽 메뉴 · 아래 메뉴 · 손님 윗줄)은 어디서나 0. 쪽 글은 / 는 0, /today/ 는 22-P1 몫(준비도 잠금)이라 틀만 본다(OPEN_PENDING).
+        const shellText = await page.locator(".sh-top, .sh-side, .sh-tabs, .pub-nav").evaluateAll((nodes) => nodes.map((node) => node.innerText).join("\n"));
+        assert.doesNotMatch(shellText, /프리미엄|사전\s*체험|곧\s*오픈|오픈하면\s*알림/, `${label}: 틀에 프리미엄 글 0`);
+        if (!member) assert.doesNotMatch(await page.locator("body").innerText(), /프리미엄/, `${label}: 보이는 글 프리미엄 0`);
+        console.log(`  ${label}: 머리줄 버튼 0 · 링크 0 · 틀 글 0`);
+        await context.close();
+      }
+    }
   } else {
     const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: "reduce" });
     const page = await context.newPage();
@@ -158,6 +172,12 @@ try {
     assert.equal(page.url(), `${baseUrl}/premium/`, "paid: /premium/ 에 머묾");
     assert.match(await page.locator("main").innerText(), /59,900/, "paid: 값 보임");
     await context.close();
+    // paid: 태블릿 폭(960)에서 머리줄 프리미엄 버튼이 보인다(768 이상).
+    const tablet = await browser.newContext({ viewport: { width: 960, height: 1400 }, reducedMotion: "reduce" });
+    const tabletPage = await tablet.newPage();
+    await tabletPage.goto(`${baseUrl}/races/`, { waitUntil: "domcontentloaded" });
+    await tabletPage.locator(".sh-pm").waitFor({ state: "visible", timeout: 10000 });
+    await tablet.close();
   }
 } finally {
   await browser.close();
