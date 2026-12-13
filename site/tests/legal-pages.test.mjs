@@ -123,15 +123,20 @@ test("12/12 사실 고침 3: 서버에 두는 가입 질문·첫 플랜·닉네�
   ]) assert.ok(privacy.includes(text), `privacy: ${text}`);
 });
 
-test("12/12 사실 고침 4 → DB 적용 날: 운영 DB 와 그 함수를 부르는 화면이 다 된 것만 방침에 있다(플랜 진행 · 내가 만든 훈련 · 피드 기록 카드)", () => {
+test("12/12 사실 고침 4 → DB 적용 날: 운영 DB 와 그 함수를 부르는 화면이 다 된 것만 방침에 있다(플랜 진행 · 내가 만든 훈련 · 피드 기록 카드)", async () => {
   // 원문은 저장소 밖 POLICY_ON_DB_APPLY.md — ov13·v2s 를 운영에 넣고 화면이 그 함수를 부르는 날 되살리고, 여기서 "아직"을 "있음"으로 옮긴다.
   const privacy = JSON.stringify(PRIVACY);
   const terms = JSON.stringify(TERMS);
   // 있음: 플랜 진행 = 20261210090200_ov13_plan_sessions(plan_sessions · put_plan_sessions · mark_session — 끝냄·건너뜀·옮김·자동 조정)
   assert.ok(privacy.includes("플랜(선택 · 주차별 훈련·기간·진행)"), "플랜 줄: 진행");
+  // 있음: 내가 만든 훈련 = 20261212090000_v2s_sync(sync_items kind workout · sync_put_item, 탈퇴 때 auth.users 를 따라 지워짐)
+  assert.ok(privacy.includes("플랜(선택 · 주차별 훈련·기간·진행), 내가 만든 훈련"), "플랜 줄: 내가 만든 훈련");
+  const deletePage = await readFile(new URL("../app/account/delete/page.tsx", import.meta.url), "utf8");
+  assert.ok(deletePage.includes("<span>달린 기록, 목표 답, 플랜, 내가 만든 훈련</span>"), "계정 지우기: 내가 만든 훈련도 지움");
+  assert.ok(!deletePage.includes("줄인 길"), "계정 지우기: 줄인 길은 서버에 두는 곳이 없어 되살리지 않음");
   // 아직: 운영 DB 또는 화면 전
   for (const [name, text] of [["privacy", privacy], ["terms", terms]]) {
-    for (const old of ["내가 만든 훈련", "기록 카드"]) assert.ok(!text.includes(old), `${name}: ${old}`);
+    for (const old of ["기록 카드"]) assert.ok(!text.includes(old), `${name}: ${old}`);
   }
   assert.ok(terms.includes("정모 글, 후기 등"), "게시물 정의는 남음");
 });
