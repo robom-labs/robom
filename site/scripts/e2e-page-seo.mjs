@@ -67,30 +67,62 @@ try {
     // §53: 모아 보기 길잡이는 맨 아래 접은 목록 "다가오는 대회 전체" 안(.rc-index-links)으로 옮겼다.
     assert.ok(await page.locator('.cx-index .rc-index-links a[href="/races/weekend/"]').count(), "이번 주말 길잡이");
 
-    // 대회 목록: 0개 거리 칩은 숨김(눌러 둔 것만 남김) · 손님에게는 예시 러너의 내 대회·알림을 보이지 않는다(v2 5 대회 B-6: 빈 "내 대회 정하기" 칸).
-    // 고르기 칸에 React 가 붙은 뒤에 고른다(붙기 전에 바꾸면 화면 상태가 안 바뀜).
-    await page.waitForFunction(() => { const select = document.querySelector('select[aria-label="지역 고르기"]'); return Boolean(select) && Object.keys(select).some((key) => key.startsWith("__react")); });
+    // 대회 목록(⑲ §62-4): 0개 거리 칩은 숨김(눌러 둔 것만 남김) · 손님에게는 ☆내 대회 칩 · 예시 러너 값 없음.
+    // 머리 칸에 React 가 붙은 뒤에 고른다(붙기 전에 누르면 화면 상태가 안 바뀜).
+    const reactReady = (target, selector) => target.waitForFunction((sel) => { const node = document.querySelector(sel); return Boolean(node) && Object.keys(node).some((key) => key.startsWith("__react")); }, selector);
+    const totalOf = (target) => target.evaluate(() => Number(document.querySelector(".rc-layout")?.dataset.total));
+    await reactReady(page, ".rc-near");
     assert.equal(await page.locator('.rc-dchip[data-zero]:not([aria-pressed="true"])').count(), 0, `${width}: 0개 거리 칩 숨김`);
-    assert.equal(await page.locator(".rc-mine-chip").count(), 0, `${width}: 손님에게 내 대회 D-day 없음`);
-    if (width >= 1024) {
-      assert.doesNotMatch(await page.locator(".rc-minec").innerText(), /예시|D-\d|\d\/3/, `${width}: 곁 칸에 예시 러너 값 없음`);
-      assert.match(await page.locator(".rc-minec .rc-mine-empty").innerText(), /내 대회 정하기/, `${width}: 빈 내 대회 칸`);
-    }
-    // 결과 0개: 대회 없는 시·도(아래 묶음)를 고르면 빈 표 대신 EmptyState + 주 버튼 하나, 누르면 다시 대회가 보인다.
-    const zeroSido = await page.locator('select[aria-label="지역 고르기"] optgroup option').evaluateAll((items) => items.map((item) => item.value)[0] ?? null);
-    if (zeroSido) {
-      await page.locator('select[aria-label="지역 고르기"]').selectOption(zeroSido);
-      const empty = page.locator(".rc-empty");
-      await empty.waitFor();
-      assert.equal(await page.locator(".rc-table:visible, .rc-cards > *:visible").count(), 0, `${width}: 0개면 빈 표 없음`);
-      assert.equal(await empty.locator("button").count(), 1, `${width}: 0개 → 버튼 하나`);
-      await empty.locator("button").click();
-      await page.waitForFunction(() => !document.querySelector(".rc-empty"));
-      assert.ok(Number(await page.locator(".rc-count .num").innerText()) > 0, `${width}: 버튼을 누르면 대회가 다시 보임`);
-      assert.equal(await noOverflow(page), true, `${width}: 0개 화면 가로 넘침`);
+    assert.equal(await page.locator(".rc-mine, .rc-mine-chip").count(), 0, `${width}: 손님에게 ☆내 대회 · D-day 없음`);
+    const allTotal = await totalOf(page);
+    assert.ok(allTotal > 0, `${width}: 대회 ${allTotal}`);
+
+    // ?mine=1 = ☆내 대회를 켠 채로 열기. 손님(고른 대회 없음)은 0개 → 빈 표 대신 한 줄 + [처음대로] 하나(내 주변을 안 켰으니 [전국으로] 없음).
+    await open(page, "/races/?mine=1");
+    await reactReady(page, ".rc-near");
+    assert.equal(await page.locator(".rc-mine").getAttribute("aria-pressed"), "true", `${width}: ?mine=1 → ☆내 대회 켜짐`);
+    const empty = page.locator(".rc-empty");
+    await empty.waitFor();
+    assert.equal(await page.locator(".rc-grp:visible").count(), 0, `${width}: 0개면 묶음 없음`);
+    assert.deepEqual((await empty.locator("button").allInnerTexts()).map((text) => text.trim()), ["처음대로"], `${width}: 0개 → [처음대로] 하나`);
+    await empty.locator("button").click();
+    await page.waitForFunction(() => !document.querySelector(".rc-empty"));
+    assert.equal(await totalOf(page), allTotal, `${width}: [처음대로] → 대회가 다시 보임`);
+    assert.equal(await page.locator(".rc-mine").count(), 0, `${width}: 끄면 손님 칩은 다시 숨김`);
+    assert.equal(await noOverflow(page), true, `${width}: 0개 화면 가로 넘침`);
+
+    // [전국으로](§62-14 ⑤): 내 동네가 먼 섬(울릉군 — 기준점 = 시·군·구 가운데)이고 ☆내 대회 0 + [내 주변] → 0개 화면에 [전국으로] · [처음대로].
+    // [내 주변]은 기준점이 있으면 위치를 묻지 않는다. [전국으로]는 내 주변만 풀고(내 대회는 그대로 0) → [처음대로] 하나.
+    {
+      const farContext = await browser.newContext({ viewport: { width, height }, reducedMotion: "reduce" });
+      await farContext.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (route) => route.abort());
+      await farContext.addInitScript(() => {
+        localStorage.setItem("robom:region:v1", "경북 울릉군");
+        window.__geoAsks = 0;
+        const geo = navigator.geolocation;
+        for (const key of ["getCurrentPosition", "watchPosition"]) { const real = geo[key].bind(geo); geo[key] = (...args) => { window.__geoAsks += 1; return real(...args); }; }
+      });
+      const far = await farContext.newPage();
+      await open(far, "/races/?mine=1");
+      await reactReady(far, ".rc-near");
+      await far.locator(".rc-near").click();
+      assert.equal(await far.locator(".rc-near").getAttribute("aria-pressed"), "true", `${width}: [내 주변] 켜짐`);
+      assert.equal(await far.evaluate(() => window.__geoAsks), 0, `${width}: 기준점이 있으면 [내 주변]이 위치를 묻지 않음`);
+      const farEmpty = far.locator(".rc-empty");
+      assert.deepEqual((await farEmpty.locator("button").allInnerTexts()).map((text) => text.trim()), ["전국으로", "처음대로"], `${width}: 0개 → [전국으로] · [처음대로]`);
+      await farEmpty.locator('button:has-text("전국으로")').click();
+      assert.equal(await far.locator(".rc-near").getAttribute("aria-pressed"), "false", `${width}: [전국으로] → 내 주변 풀림`);
+      assert.deepEqual((await farEmpty.locator("button").allInnerTexts()).map((text) => text.trim()), ["처음대로"], `${width}: 내 대회만 남으면 [처음대로] 하나`);
+      // 줄마다 거리(기준점 = 울릉군): 내 주변을 다시 켜면 남은 줄은 전부 50km 안.
+      await farEmpty.locator("button").click();
+      await far.waitForFunction(() => !document.querySelector(".rc-empty"));
+      assert.ok(await far.locator(".rc-row .rc-row-place b").count() > 0, `${width}: 줄마다 거리 글`);
+      await far.locator(".rc-near").click();
+      for (const km of await far.locator(".rc-grp .rc-row[data-km]").evaluateAll((rows) => rows.map((row) => Number(row.dataset.km)))) assert.ok(km <= 50, `${width}: 내 주변 = 50km 안 (${km})`);
+      await farContext.close();
     }
 
-    // "가까운 순": 위치를 허락한 브라우저(서울 마포)에서 눌러야만 위치를 묻고(누르기 전 0번), 목록이 거리 글 차례대로.
+    // [내 주변]: 동네 · 위치가 없으면 누를 때만 위치를 묻고(누르기 전 0번), 찾으면 줄마다 거리 글 · 50km 안만.
     if (width === 1440) {
       const geoContext = await browser.newContext({ viewport: { width, height }, reducedMotion: "reduce", geolocation: { latitude: 37.5663, longitude: 126.9019 }, permissions: ["geolocation"] });
       await geoContext.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (route) => route.abort());
@@ -104,27 +136,17 @@ try {
       });
       const geoPage = await geoContext.newPage();
       await open(geoPage, "/races/");
-      const near = geoPage.locator('.rc-count-r .ui-seg button:has-text("가까운 순")');
+      const near = geoPage.locator(".rc-near");
       await near.waitFor();
       await near.evaluate((node) => new Promise((done) => { const tick = () => (Object.keys(node).some((key) => key.startsWith("__react")) ? done() : setTimeout(tick, 50)); tick(); }));
-      assert.equal(await geoPage.evaluate(() => window.__geoAsks), 0, "가까운 순: 누르기 전 위치 요청 0번");
-      if (await near.getAttribute("aria-selected") !== "true" && await near.getAttribute("aria-pressed") !== "true") {
-        await near.click();
-        await geoPage.waitForFunction(() => window.__geoAsks >= 1, null, { timeout: 10_000 });
-      }
-      // 찾은 뒤: 정렬 버튼이 "가까운 순"으로 눌리고, 목록 줄마다 거리 글(… · 20km / 내 동네)이 붙는다.
-      await geoPage.waitForFunction(() => {
-        const on = document.querySelector('.rc-count-r .ui-seg button[aria-pressed="true"]')?.textContent === "가까운 순";
-        const place = document.querySelector(".rc-table tbody tr .rc-td-place")?.textContent ?? "";
-        return on && /· (내 동네|[\d.]+(km|mi))$/.test(place);
-      }, null, { timeout: 15_000 });
-      assert.match(await geoPage.locator(".rc-where").innerText(), /기준 · 가까운 대회부터/, "가까운 순: 머리 글");
-      const kms = await geoPage.locator(".rc-table tbody tr .rc-td-place").evaluateAll((cells) => cells.map((cell) => {
-        const tail = (cell.textContent ?? "").split("·").at(-1).trim();
-        return tail === "내 동네" ? 0 : Number.parseFloat(tail);
-      }));
-      assert.ok(kms.length >= 3 && kms.every((km) => Number.isFinite(km)), `가까운 순: 거리 글 ${JSON.stringify(kms.slice(0, 8))}`);
-      for (let index = 1; index < kms.length; index += 1) assert.ok(kms[index] >= kms[index - 1], `가까운 순 = 거리순 (${index}: ${kms[index - 1]} → ${kms[index]})`);
+      assert.equal(await geoPage.evaluate(() => window.__geoAsks), 0, "[내 주변]: 누르기 전 위치 요청 0번");
+      await near.click();
+      await geoPage.waitForFunction(() => document.querySelector(".rc-near")?.getAttribute("aria-pressed") === "true", null, { timeout: 15_000 });
+      await geoPage.waitForFunction(() => document.querySelector(".rc-grp .rc-row[data-km]"), null, { timeout: 15_000 });
+      const kms = await geoPage.locator(".rc-grp .rc-row").evaluateAll((rows) => rows.map((row) => Number(row.dataset.km)));
+      assert.ok(kms.length >= 1 && kms.every((km) => Number.isFinite(km) && km <= 50), `[내 주변]: 줄마다 거리 · 50km 안 ${JSON.stringify(kms.slice(0, 8))}`);
+      const todayKms = await geoPage.locator('.rc-grp[data-g="today"] .rc-row').evaluateAll((rows) => rows.map((row) => Number(row.dataset.km)));
+      for (let index = 1; index < todayKms.length; index += 1) assert.ok(todayKms[index] >= todayKms[index - 1], "오늘 대회 = 가까운 순");
       await geoContext.close();
     }
 

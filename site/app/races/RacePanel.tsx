@@ -1,5 +1,5 @@
 "use client";
-// 대회 목록에서 고른 대회의 미리 보기(LAYOUT_MAP §6 오른쪽 상세 칸). PC는 화면에 붙어 따라오는 오른쪽 칸, 태블릿·폰은 아래에서 올라오는 시트.
+// 대회 목록에서 고른 대회의 미리 보기 — 아래에서 올라오는 시트(⑲ 62-4 뒤로 PC 도 시트: 오른쪽 칸은 묶음 ①②가 씀).
 // 주 버튼(산호색)은 이 칸에만 하나: 접수 전 "접수 열리면 알림" · 접수 중 "공식 사이트에서 접수" · 끝남 "다음 대회 알림".
 // §53: 대회 이름 = 상세 화면 링크, 출발 장소 지도는 크게(PC 240px, 시·군·구 가까이). 날짜는 머리줄에, 종목·참가비는 옆으로 이어 써서
 // 가장 긴 대회도 칸 안에서 따로 스크롤하지 않는다(높이 800 화면에서 한 번에 보임, WebKit fitcheck 흔들림 없앰).
@@ -78,16 +78,7 @@ function Body({ race, today, idp, alertOn, onAlert, mine, onMine, onClose, showM
 
 type Props = { race: PanelRace | null; today: string; alertOn: boolean; onAlert: () => void; mine: boolean; onMine: () => void; onClose: () => void; showMap?: boolean };
 
-/** PC 오른쪽 칸(≥1100). 아무것도 안 고르면 짧은 안내. */
-export function RacePanel(props: Props) {
-  return (
-    <aside className="rp-panel" aria-label="고른 대회" id="rc-panel">
-      {props.race ? <Body {...props} race={props.race} idp="rp" /> : <p className="rp-empty"><b>고른 대회</b>목록에서 대회를 누르면 여기에 상세</p>}
-    </aside>
-  );
-}
-
-/** 태블릿·폰 아래 시트(<1100). dialog 라 초점 가두기·Esc 닫기가 된다. */
+/** 고른 대회 시트(모든 너비 · ⑲ 62-4: PC 오른쪽 칸은 오늘 · 마감 임박 묶음이 쓴다). dialog 라 초점 가두기·Esc 닫기가 된다. */
 export function RaceSheet(props: Props & { open: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
