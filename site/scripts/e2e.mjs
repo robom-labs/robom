@@ -473,9 +473,9 @@ try {
     assert.deepEqual(order.map((name) => String(name).split(" ")[0]), ["me-hub-card", "nb", "me-hub-mine", "sf", "me-hub-menu", "me-hub-foot"], `"나" 순서 ${JSON.stringify(order)}`);
     for (const label of ["러닝 코스", "톡방", "러닝 도구", "러닝 사전"]) assert.equal(await hub.locator(`.me-hub-menu a:has-text("${label}")`).count(), 1, `전체 메뉴: ${label}`);
     assert.equal(await hub.locator('.me-hub-menu a[href="/today/"], .me-hub-menu a[href="/races/"], .me-hub-menu a[href="/plan/"], .me-hub-menu a[href="/meet/"], .me-hub-menu a[href="/log/"]').count(), 0, "아래 탭 칸은 전체 메뉴에 없음");
-    // ㉒ §65-3: open 단계에는 설정 줄에 프리미엄이 없다(옛 시트 작은 줄과 같음 · paid 는 그대로).
+    // ㉒ §65-3: open 단계에는 "나" 화면에도 프리미엄 칸이 없다(paid 일 때만).
     for (const href of ["/settings/", "/help/", ...(premiumVisible ? ["/premium/"] : [])]) assert.equal(await hub.locator(`.me-hub-foot a[href="${href}"]`).count(), 1, `설정 줄: ${href}`);
-    if (!premiumVisible) assert.equal(await hub.locator('a[href="/premium/"]').count(), 0, "open: \"나\" 화면에 /premium/ 길 없음");
+    if (!premiumVisible) assert.equal(await hub.locator('a:has-text("프리미엄"), a[href="/premium/"]').count(), 0, "open: 나 화면에 프리미엄 없음");
     for (const box of await hub.locator(".me-hub-menu a, .me-hub-foot a, .me-hub-mine a").evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().height))) assert.ok(box >= 48, "칸 48px");
     // 찾기 칸: 두 글자부터 메뉴를 거르고, 메뉴에 없으면 통합 찾기로
     const field = hub.locator(".sf input");

@@ -77,8 +77,8 @@ export function ConnectList({ onQr }: { onQr: (title: string, where: string) => 
           } else if (!GARMIN_CLIENT_ID) {
             status = "준비 중 · 열리면 알림";
             // ㉒ §65-3: open 단계에는 "오픈하면 알림 받기" 버튼 없음(바꿀 글은 22-W1).
+            // 앱 안에서는 QR 로 넘기는 [열리면 알림]을 두지 않는다(앱으로 가라는 버튼 0) — 바로 아래 줄.
             actions = PREMIUM_VISIBLE ? <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => onQr("가민 연결 · 열리면 알림", "설정 › 기록·연결")}>{PREMIUM_NOTIFY}</button> : null;
-            // 앱 안에서는 QR 로 넘기는 [열리면 알림]을 두지 않는다(앱으로 가라는 버튼 0).
             if (app) actions = null;
           } else {
             status = "가민 계정으로 연결하면 새 달리기부터 자동으로 들어와요";
