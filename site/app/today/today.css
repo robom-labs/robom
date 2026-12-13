@@ -167,10 +167,12 @@
   .td-work-t { font-size: 28px; }
   .td-work-p .num { font-size: 28px; }
   .td-near-in { grid-template-columns: minmax(0, 1fr); }
-  /* 오늘 2차: 폰은 오늘 화면 2,400px 안 — 코스 지도 · 배지 칸 · 훈련 꼬리 줄은 폰에서 빼고(코스 · 배지는 [더 보기] 쪽에서), 코스는 두 곳만 */
-  .td-near-map, .td-side > .td-next, .td-tail, .td-work .ins-rdl, .td-work .td-coach, .td-sum .td-streak, .td-sum .td-shield, .td-sum .td-stats { display: none; }
+  /* 오늘 2차: 폰은 오늘 화면 2,400px 안(접힌 채로) — 코스 목록은 한 곳만 */
+  /* 원래 자리 칸은 폰에서 가리고, 맨 아래 접힌 [더 보기](.td-fold) 안에서 펼칠 때만 그린다. */
+  .td-near .td-near-map, .td-side > .td-next, .td-main .td-tail, .td-main .td-work .ins-rdl, .td-main .td-work .td-coach, .td-main .td-sum .td-streak, .td-main .td-sum .td-shield, .td-main .td-sum .td-stats { display: none; }
   .td-near-list > li:nth-child(n + 2) { display: none; }
   .td-wear .td-more { display: none; }
+  .td .td-fold { display: block; }
   .td-race { margin-top: var(--sp-3); }
   .td-sky { margin-bottom: var(--sp-3); }
   .td .db { margin-bottom: var(--sp-3); }
@@ -236,3 +238,15 @@
   .td-day { margin-bottom: var(--sp-4); }
   .td-day-quick, .td-day-wait { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* 폰 [더 보기](오늘 2차): 맨 아래 접힌 칸 하나 — 배지 칸 · 코스 지도 · 준비도 줄 · 코치 말 · 헬스·식단 · 이번 주 통계 줄 · 옷 모두 보기. PC · 태블릿은 없음. */
+.td-fold { display: none; margin-top: var(--sp-3); }
+.td-fold > summary { display: flex; align-items: center; justify-content: center; gap: var(--sp-1); min-height: var(--tap); border-radius: var(--r-card); background: var(--card); box-shadow: var(--shadow); color: var(--sub); font-weight: var(--fw-bold); cursor: pointer; list-style: none; }
+.td-fold > summary::-webkit-details-marker { display: none; }
+.td-fold > summary svg { transform: rotate(90deg); }
+.td-fold[open] > summary svg { transform: rotate(-90deg); }
+.td-fold-in { display: grid; gap: var(--sp-3); margin-top: var(--sp-3); }
+.td-fold-in .td-fold-map { padding: 0; overflow: hidden; }
+.td-fold-in .td-fold-sum .td-streak { margin-top: 0; }
+.td-fold-in .td-fold-work .ins-rdl:first-child, .td-fold-in .td-fold-work .td-coach:first-child { margin-top: 0; }
+.td-fold-link { display: flex; align-items: center; justify-content: center; gap: var(--sp-1); min-height: var(--tap); color: var(--sub); font-weight: var(--fw-bold); }

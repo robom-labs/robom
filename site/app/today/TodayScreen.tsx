@@ -3,11 +3,13 @@
 // 오늘 훈련(블록 줄) → 옷차림 마네킹(이름표 5 · 챙길 것 알약 3) + 오른쪽(예시 훈련 · 이번 주 · 배지) → 가까운 코스.
 // 날씨·점수·옷차림은 보이는 동네의 진짜 예보(동네가 없으면 기본 동네 서울 마포구 + 머리 아래 동네 고르기 첫 칸 — lib/region-store · ⑲ 62-1).
 // 하늘 창의 때 · 하루 띠 자료 · 마네킹 이름표 계산은 lib/today-sky · lib/outfit(T2-P), 여기는 그리기만. 표 · 막대 그래프 · 그림 아래 풀이 글 없음.
+// 폰(≤767)은 배지 칸 · 코스 지도 · 준비도 줄 · 코치 말(+ 헬스·식단) · 이번 주 통계 줄 · 옷 "모두 보기"를 맨 아래 접힌 [더 보기] 하나에 둔다.
+// 펼칠 때만 그린다(지도는 동적 import · 열릴 때 마운트). PC · 태블릿(≥768)은 접힘 없이 원래 자리.
 // 내 자료는 useRunner() 하나(대개편 0-B): 손님 = 예시 러너 피리(미리 보기), 회원 = 내 플랜, 확인 중 = 뼈대. 거리·페이스는 useUnits().
-import { useState, useSyncExternalStore, type FormEvent } from "react";
+import dynamic from "next/dynamic";
+import { useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { IconChevronRight } from "@/components/icons";
 import { UtilIcon } from "@/components/nav-icons";
-import { WebMap } from "@/components/WebMap";
 import { SequenceHost } from "@/components/sequence/SequenceHost";
 import { SkyWindow } from "@/components/sky/SkyWindow";
 import { DayBand } from "@/components/sky/DayBand";
@@ -44,6 +46,20 @@ import { DayCard } from "./DayCard";
 import { useMemberTodaySlots } from "@/components/auth/member-today-slots";
 import { useWeather, weatherFailText, weatherLastText } from "@/lib/use-weather";
 
+// 지도는 무거워서 그릴 때만 불러온다(폰은 [더 보기]를 펼칠 때, PC 는 화면이 뜬 뒤).
+const WebMap = dynamic(() => import("@/components/WebMap").then((mod) => mod.WebMap), { ssr: false });
+
+// 폰(≤767) 여부: 서버 · 첫 그림 때는 모름(null) — 그동안 원래 자리 칸은 CSS 가 폰에서 가리고, 지도는 그리지 않는다.
+const PHONE_QUERY = "(max-width: 767px)";
+function phoneSubscribe(listener: () => void) {
+  const query = window.matchMedia(PHONE_QUERY);
+  query.addEventListener("change", listener);
+  return () => query.removeEventListener("change", listener);
+}
+const phoneRead = () => window.matchMedia(PHONE_QUERY).matches;
+const phoneServer = () => null;
+const usePhone = (): boolean | null => useSyncExternalStore<boolean | null>(phoneSubscribe, phoneRead, phoneServer);
+
 const DAY_MS = 86_400_000;
 const isoPlus = (iso: string, days: number) => new Date(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) + days * DAY_MS).toISOString().slice(0, 10);
 /** 이번 주 7칸의 요일 이름(첫 칸 날짜부터). */
@@ -78,6 +94,11 @@ export function TodayScreen() {
   const member = useMemberTodaySlots();
   const isMember = runner.status === "member" || member !== null;
   const first = signup !== null || isMember;
+  const phone = usePhone();
+  const fold = phone === true;
+  const near = nearPlaces(region);
+  const [placeId, setPlaceId] = useState<string | null>(null);
+  const chosenPlace = near.find((item) => item.place.id === placeId)?.place.id ?? near[0]?.place.id ?? null;
 
   const view = weather.status === "ready" ? weather.view : null;
   // 날씨를 못 받으면(§4-1·§4-18) 안내는 하늘 창 한 곳에만.
@@ -132,16 +153,19 @@ export function TodayScreen() {
     : first ? { href: "/plan/", text: "플랜 시작하기" }
     : null;
   // 오른쪽 칸: 손님 미리 보기 = 예시 러너, 회원 = 회원 자료(없으면 옷차림이 전체 폭), 확인 중 = 뼈대.
+  const exampleSide = !checking && !member && !first && ex && session && main ? { ex, session, main } : null;
+  const indoorWhy = indoor ? (rainy ? "비" : "바깥이 별로") : null;
   const side = checking ? <div className="td-side-wait" role="status" aria-busy="true"><span className="sr-only">내 자료 불러오는 중</span><i /><i /></div>
     : member ? member.left
-    : first || !ex || !session || !main ? null
+    : !exampleSide ? null
     : (
       <>
-        <Workout session={session} indoor={indoor ? (rainy ? "비" : "바깥이 별로") : null} original={main} extra={todays.slice(1)} best={best && !tomorrow ? best : null} example={ex} />
-        <WeekSummary monday={monday} dow={dow} example={ex} />
-        <Upcoming example={ex} />
+        <Workout session={exampleSide.session} indoor={indoorWhy} original={exampleSide.main} extra={todays.slice(1)} best={best && !tomorrow ? best : null} example={exampleSide.ex} fold={fold} />
+        <WeekSummary monday={monday} dow={dow} example={exampleSide.ex} fold={fold} />
+        {!fold && <Upcoming example={exampleSide.ex} />}
       </>
     );
+  const mapOf = (key: string) => <WebMap key={key} pins={near.map(({ place }) => ({ id: place.id, lat: place.lat, lng: place.lng, label: place.name }))} selectedId={chosenPlace} onSelect={setPlaceId} fit="pins" sido={region.sido} label={`${region.label} 근처 달리기 장소 ${near.length}곳 지도`} />;
 
   return (
     <div className="td">
@@ -201,12 +225,22 @@ export function TodayScreen() {
       <DayCard todayIso={todayIso} />
 
       <div className="td-main" data-solo={side ? undefined : true}>
-        <Outfit view={view} best={best} tomorrow={tomorrow} pick={pick} todayIso={todayIso} note={failed ? (weather.pending ? "예보가 들어오면 옷차림" : "날씨를 받으면 옷차림") : null} />
+        <Outfit fold={fold} view={view} best={best} tomorrow={tomorrow} pick={pick} todayIso={todayIso} note={failed ? (weather.pending ? "예보가 들어오면 옷차림" : "날씨를 받으면 옷차림") : null} />
         {side && <div className="td-side">{side}</div>}
       </div>
       {/* 가까운 코스 · 이번 주말 대회(기획 순서 끝) */}
-      <NearCourses region={region} picked={picked} />
+      <NearCourses region={region} picked={picked} near={near} chosen={chosenPlace} onPick={setPlaceId} map={phone === true ? null : phone === false ? mapOf("main") : false} />
       <WeekendRace region={region} todayIso={todayIso} />
+      {/* 폰: 접힌 [더 보기] 하나(펼칠 때만 그림). PC · 태블릿은 없음. 첫 그림(폰 여부 모름)에는 두고 CSS 가 ≥768 에서 가린다. */}
+      {phone !== false && (
+        <Fold>
+          {exampleSide && <Upcoming example={exampleSide.ex} />}
+          {near.length > 0 && <section className="ui-card td-fold-map" aria-label={`${region.label} 근처 달리기 장소 지도`}><div className="td-near-map" data-fitcheck-skip>{mapOf("fold")}</div></section>}
+          {exampleSide && <WorkoutMore session={exampleSide.session} indoor={indoorWhy} extra={todays.slice(1)} card />}
+          {exampleSide && <WeekStats example={exampleSide.ex} card />}
+          <A className="td-fold-link" href="/guide/what-to-wear/">기온별 옷차림 모두 보기<IconChevronRight size={15} /></A>
+        </Fold>
+      )}
     </div>
   );
 }
@@ -225,7 +259,31 @@ function verdict(now: ScoredHour, rain: { wet: boolean; now: boolean; soon: bool
 }
 
 // ── L1 오늘 훈련(손님 미리 보기 · 예시 러너) ──
-function Workout({ session, indoor, original, extra, best, example }: { session: ExampleSession; indoor: string | null; original: ExampleSession; extra: ExampleSession[]; best: Run | null; example: NonNullable<ReturnType<typeof exampleOf>> }) {
+/** 폰 [더 보기]: 누르면 펼쳐지는 칸 하나. 안의 칸은 열 때만 그린다(접힌 동안 지도 · 그림 요청 0). 접힘 상태는 저장하지 않는다. */
+function Fold({ children }: { children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <details className="td-fold" onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <summary>더 보기<IconChevronRight size={16} /></summary>
+      {open && <div className="td-fold-in">{children}</div>}
+    </details>
+  );
+}
+
+/** 훈련 카드의 덧칸: 준비도 줄 · 코치 말(눌렀을 때만) · 헬스·식단. 폰은 [더 보기] 안(card = 따로 어두운 카드). */
+function WorkoutMore({ session, indoor, extra, card = false }: { session: ExampleSession; indoor: string | null; extra: ExampleSession[]; card?: boolean }) {
+  const body = (
+    <>
+      {!indoor && <ReadinessLine session={session} />}
+      {/* 코치 말은 눌렀을 때만(v2 ④-1 · 1-1 C). */}
+      <details className="td-coach"><summary><span className="av" aria-hidden="true">봄</span>코치의 한마디</summary><p>{indoor && indoor !== "비" ? "오늘은 바깥 공기·날씨가 달리기에 안 좋아요. 경사 1%로 맞추면 길에서 달리는 느낌과 비슷해요." : session.coach}</p></details>
+      <p className="td-tail"><b>헬스·식단</b>{extra.length ? `${extra.map((item) => item.title).join(" · ")} · ` : ""}{session.tail}</p>
+    </>
+  );
+  return card ? <section className="td-work td-fold-work" data-indoor={indoor || undefined} aria-label={`오늘 훈련 ${session.title}`}>{body}</section> : body;
+}
+
+function Workout({ session, indoor, original, extra, best, example, fold }: { session: ExampleSession; indoor: string | null; original: ExampleSession; extra: ExampleSession[]; best: Run | null; example: NonNullable<ReturnType<typeof exampleOf>>; fold: boolean }) {
   const rest = session.kind === "rest";
   const pc = usePreviewClock();
   const units = useUnits();
@@ -243,33 +301,23 @@ function Workout({ session, indoor, original, extra, best, example }: { session:
       ) : !rest && <p className="td-work-p"><span>{example.strengthProgram.name} · {example.strengthProgram.week}주차</span></p>}
       {/* 구간은 색 글자 한 줄(판 Today "워밍업 · 템포 · 쿨다운") — 막대 띠 없음 */}
       {session.segs.length > 0 && <p className="td-segs">{session.segs.map((seg, index) => <span key={seg.label} data-tone={seg.tone}>{index > 0 && <i aria-hidden="true"> · </i>}{seg.label}</span>)}</p>}
-      {!indoor && <ReadinessLine session={session} />}
-      {/* 코치 말은 눌렀을 때만(v2 ④-1 · 1-1 C). */}
-      <details className="td-coach"><summary><span className="av" aria-hidden="true">봄</span>코치의 한마디</summary><p>{indoor && indoor !== "비" ? "오늘은 바깥 공기·날씨가 달리기에 안 좋아요. 경사 1%로 맞추면 길에서 달리는 느낌과 비슷해요." : session.coach}</p></details>
       {indoor && <p className="td-moved"><span>원래 훈련 <b>{original.title}</b>은 {indoor === "비" ? "비가 그친 날로" : "날씨 좋은 날로"}</span></p>}
-      <p className="td-tail"><b>헬스·식단</b>{extra.length ? `${extra.map((item) => item.title).join(" · ")} · ` : ""}{session.tail}</p>
+      {!fold && <WorkoutMore session={session} indoor={indoor} extra={extra} />}
       <Button variant="primary" size="lg" block className="td-start" href={workoutHref(session)} iconEnd={<IconChevronRight size={18} />}>{rest ? "다른 훈련 둘러보기" : "이 훈련 하는 법"}</Button>
     </section>
   );
 }
 
 // ── L3 이번 주 요약 ──
-function WeekSummary({ monday, dow, example }: { monday: string; dow: number; example: NonNullable<ReturnType<typeof exampleOf>> }) {
-  const names = weekNames(monday);
+/** 이번 주 통계 줄: 연속 칸 · 쉬는 날 보호권 · 횟수 · 거리 · 시간. 폰은 [더 보기] 안(card = 따로 카드). */
+function WeekStats({ example, card = false }: { example: NonNullable<ReturnType<typeof exampleOf>>; card?: boolean }) {
   const units = useUnits();
-  // 이번 주 = 예시 플랜의 한 주(이야기 속 월~일, 오늘이 마지막 칸). 달력 주가 아니라 플랜 주라 주 시작 설정으로 순서를 바꾸지 않는다.
-  const per = Array.from({ length: 7 }, (_, day) => exampleDay(example, day).filter((item) => item.run));
-  const km = per.map((list) => list.reduce((sum, item) => sum + (item.km ?? 0), 0));
   const doneRuns = PREVIEW_WEEK.runsDone;
   const doneKm = PREVIEW_WEEK.kmDone;
   const doneMin = PREVIEW_WEEK.minutesDone;
   const streak = example.streakWeeks;
-  return (
-    <section className="ui-card td-sum" aria-labelledby="td-sum-title">
-      <div className="td-sum-hd">
-        <span className="td-flame" aria-hidden="true">{streak}</span>
-        <div><h2 id="td-sum-title" className="ui-card-title">{streak}주 연속 주 3회</h2><p className="ui-meta">{doneRuns >= 3 ? `이번 주 3회 채웠어요 · ${streak + 1}주째` : `이번 주 ${doneRuns}/3 · 3회 채우면 ${streak + 1}주째`}</p></div>
-      </div>
+  const body = (
+    <>
       <div className="td-streak" aria-hidden="true">{Array.from({ length: streak + 1 }, (_, index) => <i key={index} data-on={index < streak || undefined} />)}</div>
       <p className="td-shield"><span>쉬는 날 보호권 1장</span><span className="ui-meta">매달 2장 <PremiumChip /></span></p>
       <dl className="td-stats">
@@ -277,6 +325,27 @@ function WeekSummary({ monday, dow, example }: { monday: string; dow: number; ex
         <div><dt>거리</dt><dd><b className="num">{units.km(doneKm).value}</b>{units.km(doneKm).unit}</dd></div>
         <div><dt>시간</dt><dd><b className="num">{Math.floor(doneMin / 60)}:{String(doneMin % 60).padStart(2, "0")}</b></dd></div>
       </dl>
+    </>
+  );
+  return card ? <section className="ui-card td-sum td-fold-sum" aria-label={`${streak}주 연속 주 3회 · 이번 주 통계`}>{body}</section> : body;
+}
+
+function WeekSummary({ monday, dow, example, fold }: { monday: string; dow: number; example: NonNullable<ReturnType<typeof exampleOf>>; fold: boolean }) {
+  const names = weekNames(monday);
+  const units = useUnits();
+  // 이번 주 = 예시 플랜의 한 주(이야기 속 월~일, 오늘이 마지막 칸). 달력 주가 아니라 플랜 주라 주 시작 설정으로 순서를 바꾸지 않는다.
+  const per = Array.from({ length: 7 }, (_, day) => exampleDay(example, day).filter((item) => item.run));
+  const km = per.map((list) => list.reduce((sum, item) => sum + (item.km ?? 0), 0));
+  const doneRuns = PREVIEW_WEEK.runsDone;
+  const doneKm = PREVIEW_WEEK.kmDone;
+  const streak = example.streakWeeks;
+  return (
+    <section className="ui-card td-sum" aria-labelledby="td-sum-title">
+      <div className="td-sum-hd">
+        <span className="td-flame" aria-hidden="true">{streak}</span>
+        <div><h2 id="td-sum-title" className="ui-card-title">{streak}주 연속 주 3회</h2><p className="ui-meta">{doneRuns >= 3 ? `이번 주 3회 채웠어요 · ${streak + 1}주째` : `이번 주 ${doneRuns}/3 · 3회 채우면 ${streak + 1}주째`}</p></div>
+      </div>
+      {!fold && <WeekStats example={example} />}
       {/* 이번 주 7칸(판 Today): 요일 · 거리(쉬는 날은 "쉼") · 한 날은 ✓ — 막대 그래프 없음 */}
       <ol className="td-week" aria-label={`이번 주 요일별 거리. 지금까지 ${units.kmText(doneKm)}`}>
         {km.map((value, index) => (
@@ -309,7 +378,7 @@ function whoRead(): Who {
 }
 type Slot = { day: 0 | 1; hour: number; name: string };
 
-function Outfit({ view, best, tomorrow, pick, todayIso, note }: { view: { now: ScoredHour; days: ScoredHour[][] } | null; best: Run | null; tomorrow: boolean; pick: number | null; todayIso: string; note: string | null }) {
+function Outfit({ fold, view, best, tomorrow, pick, todayIso, note }: { fold: boolean; view: { now: ScoredHour; days: ScoredHour[][] } | null; best: Run | null; tomorrow: boolean; pick: number | null; todayIso: string; note: string | null }) {
   // 옷 두께(가볍게 · 알맞게 · 따뜻하게)는 설정 › 표시의 "옷차림 고르기" 하나로.
   const sense = useDisplayPrefs().outfit;
   const who = useSyncExternalStore(whoSubscribe, whoRead, () => "w" as Who);
@@ -331,7 +400,7 @@ function Outfit({ view, best, tomorrow, pick, todayIso, note }: { view: { now: S
         <div className="td-who" role="group" aria-label="그림 속 러너">
           {(["w", "m"] as const).map((key) => <button key={key} type="button" aria-pressed={who === key} aria-label={key === "w" ? "여자 러너" : "남자 러너"} onClick={() => whoWrite(key)}>{key === "w" ? "여" : "남"}</button>)}
         </div>
-        <A className="td-more" href="/guide/what-to-wear/" aria-label="기온별 옷차림 모두 보기">모두 보기<IconChevronRight size={15} /></A>
+        {!fold && <A className="td-more" href="/guide/what-to-wear/" aria-label="기온별 옷차림 모두 보기">모두 보기<IconChevronRight size={15} /></A>}
       </div>
       {fit && hour && look ? (
         <div className="td-wear-in">
@@ -434,18 +503,19 @@ function Upcoming({ example }: { example: NonNullable<ReturnType<typeof exampleO
 }
 
 // ── 가까운 달리기 코스(진짜 장소 자료, 네이버 지도 · 열쇠가 없으면 그린 지도) ──
-function NearCourses({ region, picked }: { region: Region; picked: boolean }) {
+type Near = { place: (typeof PLACES)[number]; km: number };
+/** 동네에서 가까운 달리기 장소 4곳. */
+const nearPlaces = (region: Region): Near[] => [...PLACES].map((place) => ({ place, km: distanceKm(region, place) })).sort((a, b) => a.km - b.km).slice(0, 4);
+
+/** map: 지도(PC) · false = 자리만(폰 여부를 아직 모름, 폰이면 CSS 가 가림) · null = 지도 칸 없음(폰 — [더 보기] 안). */
+function NearCourses({ region, picked, near, chosen, onPick, map }: { region: Region; picked: boolean; near: Near[]; chosen: string | null; onPick: (id: string) => void; map: ReactNode | false | null }) {
   const units = useUnits();
-  const near = [...PLACES].map((place) => ({ place, km: distanceKm(region, place) })).sort((a, b) => a.km - b.km).slice(0, 4);
-  const [pickId, setPickId] = useState<string | null>(null);
-  const chosen = near.find((item) => item.place.id === pickId)?.place.id ?? near[0]?.place.id ?? null;
+  const setPickId = onPick;
   return (
     <section className="ui-card td-near" aria-labelledby="td-near-title">
       <div className="td-r-hd"><h2 id="td-near-title" className="ui-card-title">가까운 달리기 코스</h2><span className="ui-meta">{picked ? `${region.label}에서 가까운 순` : `기본 동네 ${region.label}에서 가까운 순`}</span></div>
       <div className="td-near-in">
-        <div className="td-near-map" data-fitcheck-skip>
-          <WebMap pins={near.map(({ place }) => ({ id: place.id, lat: place.lat, lng: place.lng, label: place.name }))} selectedId={chosen} onSelect={setPickId} fit="pins" sido={region.sido} label={`${region.label} 근처 달리기 장소 ${near.length}곳 지도`} />
-        </div>
+        {map !== null && <div className="td-near-map" data-fitcheck-skip>{map || null}</div>}
         <ul className="td-near-list">
           {near.map(({ place, km }) => {
             const slug = sidoByName(place.sido)?.slug;
