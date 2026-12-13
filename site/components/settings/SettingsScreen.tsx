@@ -20,6 +20,8 @@ import { fullName, useWhere } from "@/lib/here";
 import { LocateChip } from "@/components/region/LocateChip";
 import { WEB_LOCATE_ENABLED } from "@/lib/site";
 import { PREMIUM_EVENT_CHIP, PREMIUM_STATUS, PREMIUM_VISIBLE, REFUND_PROMISE, SUPPORT_EMAIL, mailto } from "@/lib/site";
+import { FREE_NOTICE_VISIBLE } from "@/lib/free-notice";
+import { FreeNotice } from "@/components/notice/FreeNotice";
 import type { DataNoteGroup } from "@/data/data-notes";
 import { AppQrModal, type QrTarget } from "./AppQrModal";
 import { NicknameChange } from "./NicknameChange";
@@ -34,13 +36,15 @@ const ALL_SECTIONS = [
   { key: "privacy", label: "개인정보·공개 범위", icon: "M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6zM9 12l2 2 4-4" },
   { key: "display", label: "표시", icon: "M4 6.5h10M18 6.5h2M4 12h3M11 12h9M4 17.5h8M16 17.5h4M16 4.5v4M9 10v4M14 15.5v4" },
   { key: "premium", label: "프리미엄·결제", icon: "M12 3.2l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.5l6-.8z" },
+  { key: "usage", label: "이용 안내", icon: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5.5M12 7.6v.1" },
   { key: "export", label: "데이터 내보내기", icon: "M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14" },
   { key: "help", label: "고객센터·약관", icon: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.4 9.3a2.7 2.7 0 1 1 3.9 2.4c-.8.5-1.3 1-1.3 2M12 17.2v.1" },
   { key: "leave", label: "로그아웃·탈퇴", icon: "M14 4.5h4.5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H14M10 8l-4 4 4 4M6 12h9.5" },
 ] as const;
 export type SectionKey = (typeof ALL_SECTIONS)[number]["key"];
-/** ㉒ §65-3: open 단계에는 "프리미엄·결제" 칸을 목차 · 주소(#premium)에서 뺀다(칸은 PREMIUM_VISIBLE 이 참일 때만). */
-export const SECTIONS = ALL_SECTIONS.filter((section) => PREMIUM_VISIBLE || section.key !== "premium");
+/** ㉒ §65-3: open 단계에는 "프리미엄·결제" 칸을 목차 · 주소(#premium)에서 뺀다(칸은 PREMIUM_VISIBLE 이 참일 때만).
+ *  22-W1 §65-4: 그 자리에 "이용 안내" 칸(안내 글 + [약관 보기]) — 프리미엄이 보이는 단계(paid)에는 없음. */
+export const SECTIONS = ALL_SECTIONS.filter((section) => (section.key === "premium" ? PREMIUM_VISIBLE : section.key === "usage" ? FREE_NOTICE_VISIBLE : true));
 /** 목차 목록에는 없고 목차 맨 아래 작은 글자로만 여는 칸: 자료 안내(§56). */
 const EXTRA_KEYS = ["data"] as const;
 type PanelKey = SectionKey | (typeof EXTRA_KEYS)[number];
@@ -224,8 +228,8 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
             </Group>
             <Group title="로봄 소식">
               {PREMIUM_VISIBLE && <Row title="프리미엄 오픈 알림" sub="오픈 날이 정해지면 2주 전 · 3일 전">{ex ? <State on /> : <AppValue />}</Row>}
-              {/* ㉒ §65-3: open 단계에는 "할인" 낱말 없이 "소식 · 새 기능". */}
-              <Row title={PREMIUM_VISIBLE ? "소식·혜택" : "소식"} sub={PREMIUM_VISIBLE ? "선택 · 새 기능과 할인" : "선택 · 새 기능"}>{ex ? <State on={false} /> : <AppValue />}</Row>
+              {/* ㉒ §65-3 · 22-W1: open 단계에는 "할인" 낱말 없이 "소식 · 새 기능"(시안 Free ②). */}
+              <Row title={PREMIUM_VISIBLE ? "소식·혜택" : "소식 · 새 기능"} sub={PREMIUM_VISIBLE ? "선택 · 새 기능과 할인" : "선택"}>{ex ? <State on={false} /> : <AppValue />}</Row>
               <Row title="방해 금지 시간" sub="소리 없이 모아 두기">{ex ? <span className="st-val">밤 10시 ~ 아침 7시</span> : <AppValue />}</Row>
             </Group>
           </Panel>
@@ -366,6 +370,12 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
               <Row title="결제 내역"><span className="st-val">없음</span></Row>
             </Group>
             <p className="st-links"><A className="st-link" href="/refund/">환불 안내<IconChevronRight size={15} /></A></p>
+          </Panel>}
+
+          {/* 6 이용 안내 — ㉒ 22-W1 §65-4: 옛 "프리미엄·결제" 칸 자리. 안내 글 + 다른 칸과 같은 [약관 보기]. 알림 줄 없음(§65-3 다). */}
+          {FREE_NOTICE_VISIBLE && <Panel k="usage" active={active} title="이용 안내">
+            <FreeNotice place="settings" />
+            <p className="st-links"><a className="st-link" href="/terms/">약관 보기<IconChevronRight size={15} /></a></p>
           </Panel>}
 
           {/* 7 데이터 내보내기(앱 안에서는 뺌) */}

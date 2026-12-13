@@ -299,10 +299,11 @@ export const TERMS: readonly DictTerm[] = [
     related: ["full-marathon", "pb", "race-pace"],
   },
   {
-    id: "cadence", word: "케이던스", aliases: ["발걸음 수", "분당 걸음 수"], topic: "record", level: "beginner",
+    id: "cadence", word: "케이던스", aliases: ["발걸음 수", "분당 걸음 수"], searchOnly: ["메트로놈", "박자"], topic: "record", level: "beginner",
     short: "1분 동안 발이 땅에 닿는 횟수예요",
-    long: "양발을 합쳐 세며 spm(분당 걸음)으로 나타내요. 같은 빠르기에서 케이던스가 너무 낮으면 발을 멀리 내딛게 되어 무릎에 부담이 커질 수 있어요. 지금 숫자에서 5% 정도만 올려 보는 게 안전해요(예: 160 → 168). '180이 정답'은 아니고 키와 빠르기에 따라 달라요.",
+    long: "양발을 합쳐 세며 spm(분당 걸음)으로 나타내요. 같은 빠르기에서 케이던스가 너무 낮으면 발을 멀리 내딛게 되어 무릎에 부담이 커질 수 있어요. 지금 숫자에서 5% 정도만 올려 보는 게 안전해요(예: 160 → 168). '180이 정답'은 아니고 키와 빠르기에 따라 달라요. 로봄에서는 이 빠르기로 울리는 박자 소리도 케이던스라고 불러요.",
     related: ["stride-length", "overstriding", "foot-strike"],
+    source: "가민(Garmin) 케이던스 정의",
   },
   {
     id: "stride-length", word: "보폭", aliases: [], topic: "record", level: "intermediate", autoLink: true,
