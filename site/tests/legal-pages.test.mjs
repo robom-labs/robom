@@ -62,17 +62,15 @@ test("이용약관: 1:1 없음 · 3명 · 러닝 온도 · 방장 · 제재 사�
     "기상청", "네이버 지도", "만 14세 미만은 가입 불가",
   ]) assert.ok(html.includes(text), `terms: ${text}`);
   assert.ok(!html.includes("48시간"), "terms: 48시간 약속 없음");
-  // ㉒ 22-L1: 알리기 전에는 지금 약관(제7장 환불 7일 · 3영업일) 그대로 · 알린 뒤에는 새 제11조 본문 + 바뀌기 전 약관 접힘(환불 글은 접힘 안에만).
+  // ㉒ 22-L1: 2026년 12월 14일에 알림 → 본문은 새 제11조(시행 2026년 12월 21일) + 바뀌기 전 약관 접힘(지금 약관 · 환불 글은 접힘 안에만).
+  assert.ok(TERMS_22_NOTICE, "알린 날이 들어감");
   const prevFold = html.match(/<details[^>]*data-legal-prev[^>]*>[\s\S]*?<\/details>/)?.[0] ?? "";
-  if (!TERMS_22_NOTICE) {
-    assert.equal(prevFold, "", "알리기 전: 접힘 없음");
-    for (const text of ["제11조(무료 한도)", "전액", "3영업일 안"]) assert.ok(html.includes(text), `terms(지금 약관): ${text}`);
-    for (const text of ["제11조(이용 요금과 한도)", "고친 곳 나란히 보기", "이용약관이 바뀌어요"]) assert.ok(!html.includes(text), `terms: 알리기 전 ${text} 없음`);
-  } else {
-    const main = html.replace(prevFold, "");
-    for (const text of ["제11조(이용 요금과 한도)", "로봄의 모든 기능은 <b class=\"lgl-nw\">지금 무료</b>", "고친 곳 나란히 보기", TERMS_22_NOTICE.title]) assert.ok(main.includes(text), `terms(새 약관): ${text}`);
-    for (const text of ["전액", "3영업일 안", "제7장 프리미엄"]) assert.ok(!main.includes(text) && prevFold.includes(text), `terms: ${text} 는 접힘 안에만`);
-  }
+  assert.notEqual(prevFold, "", "알린 뒤: 바뀌기 전 약관 접힘 있음");
+  assert.ok(prevFold.includes("2026년 12월 20일까지 적용"), "접힘 이름: 시행 전날까지 적용");
+  const main = html.replace(prevFold, "");
+  for (const text of ["제11조(이용 요금과 한도)", "로봄의 모든 기능은 <b class=\"lgl-nw\">지금 무료</b>", "고친 곳 나란히 보기", TERMS_22_NOTICE.title, "시행 2026년 12월 21일", "시행일 2026년 12월 21일"]) assert.ok(main.includes(text), `terms(새 약관): ${text}`);
+  for (const text of ["전액", "3영업일 안", "제7장 프리미엄"]) assert.ok(!main.includes(text) && prevFold.includes(text), `terms: ${text} 는 접힘 안에만`);
+  assert.ok(prevFold.includes("제11조(무료 한도)"), "접힘: 지금 약관 제11조 그대로");
   for (const section of TERMS.sections) for (const line of section.review ?? []) assert.ok(!html.includes(line), `review 메모 노출: ${line.slice(0, 20)}`);
 });
 
