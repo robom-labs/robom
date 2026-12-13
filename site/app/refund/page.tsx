@@ -1,22 +1,26 @@
 // 환불 안내(2판): 결제 후 7일 안 전액 환불, 요청 받은 날부터 3영업일 안 처리. 지금은 결제 없음(프리미엄 사전 체험 이벤트).
 // "결제 후 48시간 안 구글 플레이에서 바로" 줄은 뺐다 — Google 공식 안내에서 확인되지 않은 약속(OPS I9). 약관 제25조와 같은 숫자.
+// ㉒(REVISION §65-3 나): open 단계(PREMIUM_VISIBLE 거짓)에는 이 화면 대신 넘기는 화면(→ /help/) + noindex. 아래 옛 화면은 지우지 않고 그대로 둔다.
 import { BreadcrumbLd } from "@/components/seo/JsonLd";
 import type { Metadata } from "next";
 import { IconInfo, IconMail } from "@/components/icons";
+import { LaunchRedirectScreen } from "@/components/launch/LaunchRedirect";
 import { AppShell } from "@/components/shell";
 import { A, Button } from "@/components/ui";
 import { LEGAL_EFFECTIVE, LEGAL_NUMBERS } from "@/data/legal";
+import { launchRedirectMeta } from "@/lib/launch";
 import { pageMeta } from "@/lib/seo";
-import { PREMIUM_NAME, REFUND_PROMISE, SUPPORT_EMAIL, mailto } from "@/lib/site";
+import { PREMIUM_NAME, PREMIUM_VISIBLE, REFUND_PROMISE, SUPPORT_EMAIL, mailto } from "@/lib/site";
 import "./refund.css";
 
-export const metadata: Metadata = pageMeta({
+export const metadata: Metadata = !PREMIUM_VISIBLE ? launchRedirectMeta("/refund/") : pageMeta({
   title: "환불 안내",
   description: `로봄 프리미엄 환불 안내 · 결제 후 7일 안 전액 환불 · 월·연·평생 같음 · 요청 뒤 ${LEGAL_NUMBERS.refundBusinessDays}영업일 안 처리 · 메일 또는 Google Play · 7일 뒤 해지.`,
   path: "/refund/",
 });
 
 export default function RefundPage() {
+  if (!PREMIUM_VISIBLE) return <LaunchRedirectScreen kind="refund" />;
   return (
     <AppShell>
       <article className="doc">

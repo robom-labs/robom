@@ -255,7 +255,8 @@ function MatchAsk({ ask, plan }: { ask: NonNullable<ReturnType<typeof matchQuest
 
 function SourceIcon({ card }: { card: LogCard }) {
   const source = sourceOf(card);
-  if (source === "merged" || source === "watch") return <span className="lgs-src" title={SOURCE_NAME[source]}><IconWatch size={16} /><span className="sr-only">{SOURCE_NAME[source]}</span></span>;
+  // 숨은 글(sr-only) 대신 aria-label: 숨은 글 네모가 날짜 글자와 겹친다고 잡혀서요.
+  if (source === "merged" || source === "watch") return <span className="lgs-src" role="img" aria-label={SOURCE_NAME[source]} title={SOURCE_NAME[source]}><IconWatch size={16} /></span>;
   return null;
 }
 
