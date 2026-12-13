@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { circleBounds, courseCredit, courseOptions, courseSlug, cumulativeKm, elevationAt, kmText, labelKm, lineBounds, radiusKmFor, meters, nearestKm, parseRaceCourses, parseRaceVenues, pickCourse, pointAtKm, segmentKms, turnaround } from "../lib/race-course.ts";
+import { circleBounds, courseCredit, courseOptions, courseSlug, cumulativeKm, elevationAt, kmText, labelKm, lineBounds, radiusKmFor, meters, nearestKm, parseRaceCourses, parseRaceVenues, pickCourse, pointAtKm, remembersDistancePick, segmentKms, turnaround } from "../lib/race-course.ts";
 
 const fixture = JSON.parse(await readFile(new URL("./fixtures/race-courses.fixture.json", import.meta.url), "utf8"));
 const near = (a, b, eps, msg) => assert.ok(Math.abs(a - b) <= eps, `${msg}: ${a} vs ${b}`);
@@ -82,6 +82,16 @@ test("출발·도착 장소 자료 읽기: 좌표·확인 날·종목 이유", (
   assert.deepEqual(parseRaceVenues(null), {});
 });
 
+test("장소 좌표 근거(basis): 없거나 모르는 값이면 올해 공식", () => {
+  const v = parseRaceVenues({
+    a: { name: "광장", lat: 37.5, lng: 127, checked: "2026-12-10", basis: "last-year" },
+    b: { name: "광장", lat: 37.5, lng: 127, checked: "2026-12-10", basis: "approx" },
+    c: { name: "광장", lat: 37.5, lng: 127, checked: "2026-12-10" },
+    d: { name: "광장", lat: 37.5, lng: 127, checked: "2026-12-10", basis: "guess" },
+  });
+  assert.deepEqual([v.a.basis, v.b.basis, v.c.basis, v.d.basis], ["last-year", "approx", "official-2027", "official-2027"]);
+});
+
 test("공식 코스 기간(12/8~4/30) 대회: 모든 종목이 선 또는 출발·도착 장소(이유·공식 쪽)로 정해져 있다", async () => {
   const courses = parseRaceCourses(JSON.parse(await readFile(new URL("../data/race-courses.json", import.meta.url), "utf8")));
   const venues = parseRaceVenues(JSON.parse(await readFile(new URL("../data/race-venues.json", import.meta.url), "utf8")));
@@ -156,6 +166,15 @@ test("종목 버튼과 기본 종목: 주소 → 내 종목 → 코스 있는 �
   assert.equal(pickCourse([]), null);
   const extra = courseOptions([{ label: "하프" }], courses);
   assert.deepEqual(extra.map((o) => o.label), ["하프", "10K"], "종목 목록에 없는 코스는 뒤에");
+});
+
+test("종목 버튼 → 내 종목 기억: 손님이 지금 보이는 내 대회에서 고를 때만(회원·확인 중은 그대로)", () => {
+  assert.equal(remembersDistancePick("signed-out", "race-a", "race-a"), true, "손님 · 내 대회(예시 러너의 대회 포함)");
+  assert.equal(remembersDistancePick("unconfigured", "race-a", "race-a"), true, "로그인 기능 없는 빌드 = 손님");
+  assert.equal(remembersDistancePick("signed-in", "race-a", "race-a"), false, "회원은 그대로");
+  assert.equal(remembersDistancePick("loading", "race-a", "race-a"), false, "확인 중에는 기억하지 않음");
+  assert.equal(remembersDistancePick("signed-out", "race-b", "race-a"), false, "내 대회가 아닌 대회");
+  assert.equal(remembersDistancePick("signed-out", "", ""), false, "내 대회 없음");
 });
 
 test("선 위 km → 자리(보간), 자리 → 가장 가까운 km", () => {

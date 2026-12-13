@@ -7,7 +7,7 @@ import { A, Button, Card } from "@/components/ui";
 import { Button as DsButton } from "@/components/ui/ds";
 import { getAuthBackend, providerInfo, requestDeletion } from "@/lib/auth";
 import { forgetThisBrowser, signOut, useSession } from "@/lib/auth/session";
-import { mailto } from "@/lib/site";
+import { PREMIUM_VISIBLE, mailto } from "@/lib/site";
 import { useMemberView } from "./member";
 
 export function AccountActions() {
@@ -22,7 +22,8 @@ export function AccountActions() {
     return (
       <Card as="section" className="mb-account" aria-labelledby="mb-acc-h">
         <h2 className="ui-card-title" id="mb-acc-h">탈퇴를 요청했어요</h2>
-        <p className="mb-detail">보통 15분 안 삭제 · 되살릴 수 없음 · 프리미엄은 Google Play에서 따로 해지</p>
+        {/* ㉒ §65-3: open 단계에는 프리미엄 해지 안내 없음. */}
+        <p className="mb-detail">{PREMIUM_VISIBLE ? "보통 15분 안 삭제 · 되살릴 수 없음 · 프리미엄은 Google Play에서 따로 해지" : "보통 15분 안 삭제 · 되살릴 수 없음"}</p>
         <Button href="/">첫 화면으로</Button>
       </Card>
     );
