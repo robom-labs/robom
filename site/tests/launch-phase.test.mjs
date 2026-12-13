@@ -1,0 +1,233 @@
+// ㉒ 22-W0(REVISION §65-3 · §65-10 ① ⑧): "전부 무료 오픈" 스위치 하나(lib/site.ts LAUNCH_PHASE)로 프리미엄을 통째로 가리고,
+// paid 로 돌리면 옛 화면이 그대로 나오는지 두 갈래를 다 본다. 빌드 없이 돈다: 단계마다 새 node 를 띄워 빌드 값(NEXT_PUBLIC_LAUNCH_PHASE)을 바꿔 넣는다.
+// 쪽 전체(빌드 결과)는 rendered-html · misc-pages · me-settings 시험과 scripts/e2e-page-open.mjs 가 같은 갈래로 본다.
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import { register } from "node:module";
+import test from "node:test";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import vm from "node:vm";
+import { findForbidden, premiumLinks, visibleParts } from "../scripts/lib/open-scan.mjs";
+
+register("./support/ts-resolve.mjs", import.meta.url);
+
+const SITE = fileURLToPath(new URL("..", import.meta.url));
+const at = (path) => pathToFileURL(`${SITE}${path}`).href;
+const src = (path) => readFileSync(`${SITE}${path}`, "utf8");
+/** 부품 그리기(.tsx)는 react · esbuild 가 깔려 있을 때만(npm ci 뒤). */
+const CAN_RENDER = existsSync(`${SITE}node_modules/react-dom/server.js`) && existsSync(`${SITE}node_modules/esbuild/package.json`);
+
+/** 단계 하나로 새 node 를 띄워 모듈을 불러온 결과(JSON)를 받는다. */
+function inPhase(phase) {
+  const code = `
+    import { register } from "node:module";
+    register(${JSON.stringify(at("tests/support/ts-resolve.mjs"))});
+    ${CAN_RENDER ? `register(${JSON.stringify(at("tests/support/tsx-load.mjs"))});` : ""}
+    const site = await import(${JSON.stringify(at("lib/site.ts"))});
+    const faq = await import(${JSON.stringify(at("app/help/faq.ts"))});
+    const routes = await import(${JSON.stringify(at("scripts/site-routes.mjs"))});
+    const launch = await import(${JSON.stringify(at("lib/launch.ts"))});
+    const out = {
+      phase: site.LAUNCH_PHASE, visible: site.PREMIUM_VISIBLE, premiumOpen: site.PREMIUM_OPEN,
+      prices: site.PREMIUM_PLANS.map((plan) => plan.price), limits: { ...site.PREMIUM_LIMITS }, tasteLimit: site.TASTE_LIMIT, tasteRows: site.TASTE_ROWS.length,
+      faqCats: faq.FAQ_CATS, faqIds: faq.FAQS.map((item) => item.id), faqText: faq.FAQS.map((item) => item.q + " " + item.a + " " + (item.link?.label ?? "") + " " + (item.link?.href ?? "")).join("\\n"),
+      keywords: faq.FAQ_KEYWORDS, routesPhase: routes.launchPhase, routesVisible: routes.premiumVisible, skip: routes.sitemapSkipRoutes,
+      redirectMeta: launch.launchRedirectMeta("/premium/"),
+    };
+    ${CAN_RENDER ? `
+    const { createElement: h } = await import("react");
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const chip = await import(${JSON.stringify(at("components/ui/Chip.tsx"))});
+    const nav = await import(${JSON.stringify(at("components/shell/nav.tsx"))});
+    out.chip = renderToStaticMarkup(h(chip.PremiumChip));
+    out.locked = renderToStaticMarkup(h(chip.LockedValue, null, "4:55"));
+    out.lockedPlain = renderToStaticMarkup(h(chip.LockedValue, { chip: false }, "90 → 80분"));
+    out.navExtra = nav.NAV_EXTRA.map((item) => item.href);
+    out.navAll = nav.NAV_ALL.map((item) => item.href);` : ""}
+    process.stdout.write(JSON.stringify(out));
+  `;
+  const env = { ...process.env, NEXT_PUBLIC_LAUNCH_PHASE: phase };
+  const stdout = execFileSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "--input-type=module", "-e", code], { cwd: SITE, env, encoding: "utf8" });
+  return JSON.parse(stdout);
+}
+
+const open = inPhase("");
+const paid = inPhase("paid");
+const notice = inPhase("notice");
+
+test("스위치: 기본은 open · 모르는 값은 기본으로 · PREMIUM_VISIBLE = paid 일 때만", async () => {
+  const site = await import("../lib/site.ts");
+  assert.match(src("lib/site.ts"), /export const LAUNCH_PHASE: LaunchPhase = pickLaunchPhase\(process\.env\.NEXT_PUBLIC_LAUNCH_PHASE, "open"\);/, "저장소 기본값 open");
+  assert.match(src("lib/site.ts"), /export const PREMIUM_VISIBLE = LAUNCH_PHASE === "paid";/);
+  assert.deepEqual(["open", "notice", "paid", "", "PAID", " notice ", "free", undefined].map((raw) => site.pickLaunchPhase(raw)), ["open", "notice", "paid", "open", "paid", "notice", "open", "open"]);
+  assert.equal(site.pickLaunchPhase("x", "paid"), "paid", "fallback");
+  assert.deepEqual(site.LAUNCH_PHASES.map(site.premiumVisibleIn), [false, false, true]);
+  assert.equal(site.LAUNCH_PHASE, site.pickLaunchPhase(process.env.NEXT_PUBLIC_LAUNCH_PHASE));
+  assert.equal(open.phase, "open");
+  assert.equal(open.visible, false);
+  assert.equal(paid.phase, "paid");
+  assert.equal(paid.visible, true);
+  assert.equal(notice.phase, "notice");
+  assert.equal(notice.visible, false, "notice 는 한도가 open 과 같아 가림");
+  assert.equal(notice.routesPhase, "notice");
+  assert.equal(notice.routesVisible, false);
+  // 빌드 묶음에 process.env 가 남지 않게 vite 가 빈 값이라도 넣는다.
+  assert.match(src("vite.config.ts"), /process\.env\.NEXT_PUBLIC_LAUNCH_PHASE \?\?= "";/);
+});
+
+test("값은 그대로: PREMIUM_OPEN · PREMIUM_PLANS · PREMIUM_LIMITS · TASTE_ROWS · TASTE_LIMIT 은 두 갈래에서 같다(지우지 않음)", () => {
+  for (const phase of [open, paid]) {
+    assert.equal(phase.premiumOpen, false);
+    assert.deepEqual(phase.prices, [11900, 59900, 99000]);
+    assert.deepEqual(phase.limits, { chatRooms: 30, crewRoomsOwned: 5, meetupsHosting: 7, activePlans: 5, raceAlerts: 30, savedWorkouts: 100, placeRequests: 5 });
+    assert.equal(phase.tasteLimit, 3);
+    assert.equal(phase.tasteRows, 18);
+  }
+});
+
+test("사이트맵 · 길 목록: 단계를 빌드와 같은 규칙으로 읽고, open 이면 /premium/ 을 사이트맵에서 뺀다", () => {
+  assert.equal(open.routesPhase, "open");
+  assert.equal(open.routesVisible, false);
+  assert.equal(paid.routesPhase, "paid");
+  assert.equal(paid.routesVisible, true);
+  // 사이트맵 파일은 저장소에 든 것 하나 — 기본 단계(open)를 따른다(시험용 paid 빌드도 빌드 앞 확인을 지난다).
+  for (const phase of [open, paid]) assert.ok(phase.skip.includes("/premium/") && phase.skip.includes("/refund/"), "/premium/ · /refund/ 사이트맵 제외");
+  assert.ok(!src("public/sitemap.xml").includes("https://robom.kr/premium/"), "public/sitemap.xml 에 /premium/ 없음");
+  assert.ok(!src("public/sitemap.xml").includes("https://robom.kr/refund/"), "public/sitemap.xml 에 /refund/ 없음");
+});
+
+test("고객센터: open 은 프리미엄·결제 · 환불 두 묶음과 프리미엄 숫자 답을 숨기고, paid 는 옛 목록 그대로", async () => {
+  assert.deepEqual(open.faqCats, ["계정·로그인", "기록·기기 연결", "훈련·플랜", "대회·장소", "모임·신고"]);
+  assert.deepEqual(paid.faqCats, ["계정·로그인", "기록·기기 연결", "훈련·플랜", "프리미엄·결제", "환불", "대회·장소", "모임·신고"]);
+  assert.deepEqual(findForbidden([{ where: "faq", text: open.faqText }]), [], "open: 질문 · 답 · 링크에 프리미엄 글 · 값 없음");
+  assert.ok(!/\/premium\/|\/refund\/|결제|환불|할인/.test(open.faqText), "open: 결제 · 환불 · 할인 말 · 링크 없음");
+  for (const id of ["p1", "p2", "p3", "p4", "p5", "r1", "r2", "r3", "m4"]) assert.ok(!open.faqIds.includes(id), `open: ${id} 숨김`);
+  assert.deepEqual(open.keywords, ["워치", "플랜", "톡방", "탈퇴"]);
+  // paid = 예전 그대로(값 · 환불 · 숫자 답).
+  assert.deepEqual(paid.keywords, ["환불", "워치", "해지", "플랜", "톡방", "탈퇴"]);
+  for (const text of ["월 11,900원", "연 59,900원", "평생 99,000원", "결제 후 7일 안 전액 환불", "프리미엄은 매주 내 기록에 맞춰 조정", "무료 3개 · 프리미엄 30개"]) assert.ok(paid.faqText.includes(text), `paid: ${text}`);
+  assert.equal(paid.faqIds.length, open.faqIds.length + 9);
+  // faqFor(true) = 숨기기 전 목록과 같다(지우지 않음).
+  const faq = await import("../app/help/faq.ts");
+  assert.deepEqual(faq.faqFor(true).faqs.map((item) => item.id), paid.faqIds);
+  assert.deepEqual(faq.faqFor(false).faqs.map((item) => item.id), open.faqIds);
+});
+
+test("넘기기: /premium/ 손님 → / · 회원 → /today/ · /refund/ → /help/ · 멈춤 표시가 있으면 그대로 · noindex", async () => {
+  const launch = await import("../lib/launch.ts");
+  const run = (kind, { member = false, stay = false, blocked = false } = {}) => {
+    let to = null;
+    const context = {
+      window: stay ? { __robomStay: true } : {},
+      localStorage: { getItem: (key) => { if (blocked) throw new Error("막힘"); return member && key === "robom-auth" ? "{}" : null; } },
+      location: { replace: (url) => { to = url; } },
+    };
+    vm.runInNewContext(launch.launchRedirectScript(kind), context);
+    return to;
+  };
+  assert.equal(run("premium"), "/");
+  assert.equal(run("premium", { member: true }), "/today/");
+  assert.equal(run("premium", { blocked: true }), "/", "저장 막힘 → 손님 길");
+  assert.equal(run("refund"), "/help/");
+  assert.equal(run("refund", { member: true }), "/help/");
+  assert.equal(run("premium", { stay: true }), null);
+  assert.equal(run("refund", { stay: true }), null);
+  assert.deepEqual(open.redirectMeta.robots, { index: false, follow: true });
+  assert.deepEqual(open.redirectMeta.title, { absolute: "로봄" });
+  assert.deepEqual(findForbidden([{ where: "meta", text: `${open.redirectMeta.description}` }]), []);
+  assert.equal(open.redirectMeta.alternates.canonical, "/premium/");
+  // 넘기기 전 화면: 로봄 러너 + [오늘로 가기] 하나 · "준비 중 · 곧 오픈" 글 없음.
+  const screen = src("components/launch/LaunchRedirect.tsx");
+  assert.match(screen, /<RobomMascot height=\{120\} alt=\{SITE_NAME\} \/>/);
+  assert.equal((screen.match(/<A /g) ?? []).length, 1, "누를 것 하나");
+  assert.match(screen, />오늘로 가기<\/A>/);
+  assert.doesNotMatch(screen.replace(/^\s*\/\/.*$/gm, ""), /준비 중|곧 오픈|결제|환불|프리미엄/, "화면 글 없음");
+});
+
+test("부품: open 은 프리미엄 칩 0 · 가린 값은 그냥 보임 · 찾기 NAV_EXTRA 빈 목록 / paid 는 옛 모양", { skip: !CAN_RENDER && "react · esbuild 없음(npm ci 전)" }, () => {
+  assert.equal(open.chip, "");
+  assert.equal(open.locked, "4:55");
+  assert.equal(open.lockedPlain, "90 → 80분");
+  assert.deepEqual(open.navExtra, []);
+  assert.ok(!open.navAll.includes("/premium/"));
+  assert.equal(paid.chip, '<span class="ui-pchip">프리미엄</span>');
+  assert.equal(paid.locked, '<span class="ui-locked" role="img" aria-label="프리미엄 전용 값"><span class="ui-locked-value" aria-hidden="true">4:55</span><span class="ui-pchip">프리미엄</span></span>');
+  assert.equal(paid.lockedPlain, '<span class="ui-locked" role="img" aria-label="프리미엄 전용 값"><span class="ui-locked-value" aria-hidden="true">90 → 80분</span></span>');
+  assert.deepEqual(paid.navExtra, ["/premium/"]);
+  assert.ok(paid.navAll.includes("/premium/"));
+});
+
+test("notice: 프리미엄은 open 과 똑같이 가림 — 칩 · LockedValue · NAV_EXTRA · 고객센터 · 넘기기 · 사이트맵이 open 과 같고 옛 화면이 안 나온다", () => {
+  assert.equal(notice.visible, false);
+  assert.equal(notice.routesVisible, false);
+  assert.deepEqual(notice.faqCats, open.faqCats);
+  assert.deepEqual(notice.faqIds, open.faqIds);
+  assert.equal(notice.faqText, open.faqText);
+  assert.deepEqual(notice.skip, open.skip);
+  assert.ok(notice.skip.includes("/premium/"));
+  assert.deepEqual(notice.redirectMeta, open.redirectMeta);
+  assert.deepEqual(notice.redirectMeta.robots, { index: false, follow: true });
+  if (CAN_RENDER) {
+    assert.equal(notice.chip, "");
+    assert.equal(notice.locked, open.locked);
+    assert.equal(notice.lockedPlain, open.lockedPlain);
+    assert.deepEqual(notice.navExtra, []);
+    assert.deepEqual(notice.navAll, open.navAll);
+  }
+});
+
+test("가릴 곳(§65-3 다 · 22-W0 표)은 모두 PREMIUM_VISIBLE 하나만 읽는다 · 아이콘 파일은 둔다", () => {
+  const places = {
+    "components/shell/AppShell.tsx": [/\{PREMIUM_VISIBLE && <A className="sh-pm"/, /\{PREMIUM_VISIBLE && <A href="\/refund\/">/],
+    "components/shell/PublicLayout.tsx": [/PREMIUM_VISIBLE \|\| link\.key !== "premium"/, /\{PREMIUM_VISIBLE && <A href="\/refund\/">/],
+    "components/shell/ShellOverlays.tsx": [/PREMIUM_VISIBLE \|\| entry\.key !== "premium"/],
+    "components/shell/nav.tsx": [/NAV_EXTRA: readonly NavItem\[\] = PREMIUM_VISIBLE \? \[item\("premium", "프리미엄", "\/premium\/"\)\] : \[\]/],
+    "components/ui/Chip.tsx": [/if \(!PREMIUM_VISIBLE\) return null;/, /if \(!PREMIUM_VISIBLE\) return <>\{children\}<\/>;/],
+    "components/settings/SettingsScreen.tsx": [/PREMIUM_VISIBLE \|\| section\.key !== "premium"/, /\{PREMIUM_VISIBLE && <Panel k="premium"/, /\{PREMIUM_VISIBLE && <Row title="프리미엄 오픈 알림"/, /sub=\{PREMIUM_VISIBLE \? "선택 · 새 기능과 할인" : "선택 · 새 기능"\}/, /\{PREMIUM_VISIBLE && <Row title="환불 안내와 요청"/],
+    "app/account/delete/page.tsx": [/\{PREMIUM_VISIBLE && <li>프리미엄 정기 결제는/],
+    "components/auth/AccountActions.tsx": [/PREMIUM_VISIBLE \? "보통 15분 안 삭제 · 되살릴 수 없음 · 프리미엄은 Google Play에서 따로 해지"/],
+    "app/help/faq.ts": [/const NOW = faqFor\(PREMIUM_VISIBLE\);/],
+    "app/help/HelpScreen.tsx": [/export const HELP_DESCRIPTION = PREMIUM_VISIBLE/, /\{PREMIUM_VISIBLE && <Card className="col-5 col-md-12 hp-refund"/],
+    "app/help/AskForm.tsx": [/PREMIUM_VISIBLE \|\| \(kind !== "프리미엄·결제" && kind !== "환불"\)/],
+    "components/me/MeLive.tsx": [/\{PREMIUM_VISIBLE && <> <span className="ui-pchip">사전 체험<\/span><\/>\}/],
+    "components/insights/ConnectList.tsx": [/actions = PREMIUM_VISIBLE \? <button[^\n]*\{PREMIUM_NOTIFY\}<\/button> : null;/],
+    "app/premium/page.tsx": [/!PREMIUM_VISIBLE \? launchRedirectMeta\("\/premium\/"\)/, /if \(!PREMIUM_VISIBLE\) return <LaunchRedirectScreen kind="premium" \/>;/],
+    "app/refund/page.tsx": [/!PREMIUM_VISIBLE \? launchRedirectMeta\("\/refund\/"\)/, /if \(!PREMIUM_VISIBLE\) return <LaunchRedirectScreen kind="refund" \/>;/],
+    "app/terms/page.tsx": [/PREMIUM_VISIBLE \|\| link\.href !== "\/refund\/"/],
+  };
+  for (const [path, patterns] of Object.entries(places)) for (const pattern of patterns) assert.match(src(path), pattern, `${path}: ${pattern}`);
+  // 아이콘 파일 · 아이콘 이름은 그대로(§65-3 다 "아이콘 파일은 둠").
+  assert.match(src("components/nav-icons.tsx"), /\n {2}premium: \{/);
+  assert.match(src("components/icons.tsx"), /export const IconPremium = fromNav\("premium"\);/);
+});
+
+test("지운 것 0: 옛 프리미엄 · 환불 화면 · 알림 버튼 · 스타일 · 값이 그대로 남아 paid 에서 나온다", () => {
+  for (const path of ["app/premium/page.tsx", "app/premium/NotifyToggle.tsx", "app/premium/premium.css", "app/refund/page.tsx", "app/refund/refund.css"]) assert.ok(existsSync(`${SITE}${path}`), path);
+  const premium = src("app/premium/page.tsx");
+  for (const text of ["<AppShell active=\"premium\">", "PriceCard", "NotifyToggle", "TASTE_ROWS", "REFUND_PROMISE", "LIFETIME_LATER = 129000", "pm-dock"]) assert.ok(premium.includes(text), `premium: ${text}`);
+  const refund = src("app/refund/page.tsx");
+  for (const text of ["<h1>환불 안내</h1>", "결제 후 7일 안", "LEGAL_NUMBERS.refundBusinessDays"]) assert.ok(refund.includes(text), `refund: ${text}`);
+  assert.match(src("app/premium/NotifyToggle.tsx"), /robom:premium-notify:v1/);
+  const site = src("lib/site.ts");
+  for (const name of ["PREMIUM_NAME", "REFUND_PROMISE", "PREMIUM_PLANS", "PREMIUM_STATUS", "PREMIUM_EVENT_CHIP", "PREMIUM_STATUS_SHORT", "PREMIUM_NOTIFY", "PREMIUM_OPEN", "PREMIUM_LIMITS", "premiumHas", "PREMIUM_PERK_LINE", "TASTE_LIMIT", "tasteTryLabel", "TASTE_ROWS"]) assert.match(site, new RegExp(`export (const|function) ${name}\\b`), name);
+});
+
+test("보이는 곳 찾기(open-scan): 글 · alt · aria · title · 검색 설명에서 찾고, 스크립트 · 참가비 599,000원은 넘긴다", () => {
+  const html = `<html><head><title>로봄 프리미엄 | 로봄</title><meta name="description" content="연 59,900원"><meta property="og:description" content="사전 체험"></head>
+    <body><main><img alt="프리미엄 배지"><a href="/premium/" aria-label="곧 오픈">x</a><p title="오픈하면 알림 받기">참가비 599,000원 · 129,000원</p>
+    <section hidden>월 11,900원 · 평생 99,000원</section><script>self.__next_f.push("프리미엄 11,900")</script><script type="application/ld+json">{"name":"프리미엄"}</script>
+    <!-- 프리미엄 --><a href="/refund/">환불</a></main></body></html>`;
+  const hits = findForbidden(visibleParts(html));
+  const byWhere = (where) => hits.filter((hit) => hit.where === where).map((hit) => hit.word);
+  assert.deepEqual(byWhere("tab title"), ["프리미엄"]);
+  assert.deepEqual(byWhere("meta description"), ["59,900"]);
+  assert.deepEqual(byWhere("meta og:description"), ["사전 체험"]);
+  assert.deepEqual(byWhere("alt"), ["프리미엄"]);
+  assert.deepEqual(byWhere("aria-label"), ["곧 오픈"]);
+  assert.deepEqual(byWhere("title"), ["오픈하면 알림"]);
+  assert.deepEqual(byWhere("text"), ["11,900", "99,000", "129,000"], "글: 숨은 칸은 세고 · 스크립트 · 주석 · 599,000 은 넘김");
+  assert.deepEqual(premiumLinks(html), ["/premium/", "/refund/"]);
+  assert.deepEqual(findForbidden(visibleParts("<body><p>참가비 599,000원 · 1,129,000원 · 지금은 로봄의 모든 기능을 무료로 마음껏 경험해 보세요!</p></body>")), []);
+  assert.deepEqual(findForbidden(visibleParts("<body><p>곧 정식 오픈 예정</p></body>")).map((hit) => hit.word), ["곧 오픈"]);
+});

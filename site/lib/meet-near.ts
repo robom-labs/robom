@@ -3,6 +3,7 @@
 // → 없으면 회원 가입 동네 / 미리 보기 예시 동네. 좌표는 브라우저 안에서만 쓴다(서버로 보내지 않음).
 // 줄 세우기: 같은 시·군·구 = 내 동네 → 40km 안 = 가까운 곳(가까운 순) → 나머지 = 전국.
 import { useRegion } from "@/lib/region-store";
+import { useBasePoint } from "@/lib/here";
 import { NATION_KEY, SIDO_NAMES, distanceKm, locate, type SidoName } from "@/data/regions";
 
 export const NEAR_KM = 40;
@@ -26,7 +27,10 @@ export function homeOf(sido: string, city: string, label: string, picked: boolea
 /** 기준 동네. fallback = 회원 가입 동네(또는 미리 보기 예시 동네). */
 export function useMeetHome(fallback: { sido: string; city: string; label: string }): MeetHome {
   const region = useRegion();
-  if (region.key !== NATION_KEY) return { sido: region.sido, city: region.city, label: region.label, lat: region.lat, lng: region.lng, picked: true };
+  // 기준점 4단(⑲ 62-A ③): 지금 위치로 보는 중 → 내 동의 가운데 → 시·군·구 가운데.
+  const base = useBasePoint();
+  const at = base && base.key === region.key ? base : region;
+  if (region.key !== NATION_KEY) return { sido: region.sido, city: region.city, label: region.label, lat: at.lat, lng: at.lng, picked: true };
   return homeOf(fallback.sido, fallback.city, fallback.label, false);
 }
 
