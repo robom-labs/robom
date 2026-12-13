@@ -6,9 +6,11 @@
 //   <MoveFigure id="squat" cut={1} />    둘째 컷
 //   <MoveFigureCuts id="squat" />        컷 전부 나란히(사전 동작 쪽)
 //   <MoveFigureLoop id="squat" />        컷 사이를 천천히 오가는 그림(진행 화면 타이머 아래) — MoveFigureLoop.tsx
+// 실사 그림(figure/photos.ts, public/train/<id>-<n>.webp)이 있는 동작은 실사를 쓰고, 없으면 이 코드 그림(자리표)을 쓴다.
 // 그림이 없는 id 는 null(자리만 비움).
 import { moveById } from "@/data/moves";
 import { PAINT, drawFigure, type Drawn, type Frame, type Shape } from "./figure/draw";
+import { hasMovePhoto, movePhotoCount, movePhotoSrc, photoOfCut } from "./figure/photos";
 import { FIGURES } from "./figure/poses";
 import "./move-figure.css";
 
@@ -93,6 +95,21 @@ export function FigureSvg({ drawn, frame, uid, label, lite, className }: FigureS
 
 const safe = (id: string) => id.replace(/[^a-z0-9-]/gi, "");
 
+/** 실사 한 장(+ 근력 동작은 근육 빛 판을 겹침). 480 정사각형, 부모 너비에 맞춤. */
+export function MovePhoto({ id, n, label, className, eager }: { id: string; n: number; label?: string; className?: string; eager?: boolean }) {
+  const glow = glowOf(id).length > 0;
+  return (
+    <span className={className ? `mf mf-photo ${className}` : "mf mf-photo"} role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- 정적 내보내기(이미지 최적화 없음), 크기 고정 480 */}
+      <img src={movePhotoSrc(id, n)} alt="" width={480} height={480} loading={eager ? "eager" : "lazy"} decoding="async" />
+      {glow ? (
+        // eslint-disable-next-line @next/next/no-img-element -- 위와 같음
+        <img className="mf-glow" src={movePhotoSrc(id, n, true)} alt="" width={480} height={480} loading={eager ? "eager" : "lazy"} decoding="async" />
+      ) : null}
+    </span>
+  );
+}
+
 export type MoveFigureProps = {
   id: string;
   /** 몇째 컷(0부터). 없으면 첫 컷. */
@@ -110,6 +127,7 @@ export function MoveFigure({ id, cut = 0, label, decorative, lite, className }: 
   if (!fig) return null;
   const i = Math.max(0, Math.min(fig.cuts.length - 1, cut));
   const name = decorative ? undefined : (label ?? `${moveById(id)?.name ?? id} 자세 그림`);
+  if (hasMovePhoto(id)) return <MovePhoto id={id} n={photoOfCut(id, i, fig.cuts.length)} label={name} className={className} />;
   return <FigureSvg drawn={fig.cuts[i]} frame={fig.frame} uid={`${safe(id)}-${i}`} label={name} lite={lite} className={className} />;
 }
 
@@ -118,6 +136,19 @@ export function MoveFigureCuts({ id, className }: { id: string; className?: stri
   const fig = figureOf(id);
   if (!fig) return null;
   const name = moveById(id)?.name ?? id;
+  if (hasMovePhoto(id)) {
+    const total = movePhotoCount(id);
+    const ns = Array.from({ length: total }, (_, k) => k + 1);
+    return (
+      <ol className={className ? `mf-cuts ${className}` : "mf-cuts"} data-n={total}>
+        {ns.map((k) => (
+          <li key={k}>
+            <MovePhoto id={id} n={k} label={`${name} ${k}/${total}`} />
+          </li>
+        ))}
+      </ol>
+    );
+  }
   const n = fig.cuts.length;
   return (
     <ol className={className ? `mf-cuts ${className}` : "mf-cuts"} data-n={n}>
