@@ -25,12 +25,18 @@ const SESSION_KEY = (await readFile(new URL("../lib/auth/config.ts", import.meta
 
 /** 늘 예외(§65-A ①): 운영 화면. */
 const EXEMPT = [/^\/admin\//];
+/** 22-L1: 이용약관은 고친 약관을 알린 날(data/legal.ts TERMS_22_NOTICE_POSTED)까지만 지금 약관 그대로 둬요(§65-5).
+ *  알린 뒤에는 /terms/ 도 막고, 바뀌기 전 약관 접힘(data-legal-prev)만 예외로 빼고 훑어요(§65-A ①). */
+const TERMS_22_NOTICE_POSTED = (await readFile(new URL("../data/legal.ts", import.meta.url), "utf8")).match(/export const TERMS_22_NOTICE_POSTED: string \| null = (null|"\d{4}-\d{2}-\d{2}");/)?.[1];
+assert.ok(TERMS_22_NOTICE_POSTED, "data/legal.ts 의 TERMS_22_NOTICE_POSTED 줄");
+const withoutPrevTerms = (route, html) => (route === "/terms/" ? html.replace(/<details\b[^>]*\bdata-legal-prev\b[^>]*>[\s\S]*?<\/details>/g, "") : html);
 /** 다른 묶음이 고칠 쪽(9-8 표). 들어오면 줄을 지운다. 여기 없는 쪽에서 하나라도 찾으면 실패. */
 const OPEN_PENDING = [
   { routes: /^\/(today|log|plan|train|me)\//, owner: "22-P1 잠금 풀기(insights · LogAnalysis · RunDetailView · Plan · Train · Today)" },
   { routes: /^\/races\//, owner: "22-D1 대회 알림(RacesBrowser · race-detail/live)" },
   { routes: /^\/meet\//, owner: "22-M1 모임 · 톡 막대(parts · MeetBoard · ChatBoard · meet-preview)" },
-  { routes: /^\/(terms|privacy)\/|^\/welcome\/terms\//, owner: "22-L1 약관 · 방침(data/legal.ts)" },
+  ...(TERMS_22_NOTICE_POSTED === "null" ? [{ routes: /^\/terms\/$/, owner: "22-L1 이용약관 — 알린 날(TERMS_22_NOTICE_POSTED)까지 지금 약관 그대로" }] : []),
+  { routes: /^\/privacy\/|^\/welcome\/terms\//, owner: "22-L1 처리방침(#268 · data/legal.ts PRIVACY)" },
 ];
 const pendingOf = (route) => OPEN_PENDING.find((item) => item.routes.test(route));
 
@@ -67,8 +73,9 @@ if (!premiumVisible) {
   const pending = new Map();
   for (const { route, html } of pages) {
     if (EXEMPT.some((re) => re.test(route))) continue;
-    const hits = findForbidden(visibleParts(html));
-    const links = premiumLinks(html);
+    const scanned = withoutPrevTerms(route, html);
+    const hits = findForbidden(visibleParts(scanned));
+    const links = premiumLinks(scanned);
     // 22-W0 이 가린 부품은 어느 쪽에도 없어야 한다(다른 묶음 쪽 포함): 머리줄 버튼 · 프리미엄 칩 · 가린 값.
     for (const marker of ['class="sh-pm"', 'class="ui-pchip"', 'aria-label="프리미엄 전용 값"', 'class="ui-locked-value"']) {
       if (html.includes(marker) && !(marker.includes("ui-locked") && pendingOf(route))) failures.push(`${route}: ${marker}`);

@@ -52,6 +52,23 @@ export const LOC_AUTO_NOTICE = {
 } as const;
 const locAutoNotice = p(`**[공지 ${koreanDate(LOC_AUTO_NOTICE.posted)}] ${LOC_AUTO_NOTICE.title}** — 시행 ${koreanDate(LOC_AUTO_NOTICE.effective)}. 웹(robom.kr)에서 위치기반서비스 이용약관에 동의하고 브라우저가 위치를 허락했다면, 쪽을 열 때 위치를 한 번 찾음 · 찾은 동 이름을 이 기기에 기억 · 좌표는 지금처럼 서버로 보내지 않음 · "현재 위치 쓰지 않기"로 언제든 멈춤.`);
 
+/** ㉒ 22-L1 이용약관 고침(제11조 이용 요금과 한도 · 제7장 뺌)을 알린 날. 시행일은 이 날 + 7일로 저절로 정해져요(약관 제4조②).
+ *  null 이면 아직 안 알린 것 — 약관 화면은 지금 약관(2026-12-v1)을 그대로 보여 주고, 새 약관(TERMS_22)은 준비만 해 둬요.
+ *  TODO(notice-day): 서버 방이 첫 화면 알림을 켜는 날 "YYYY-MM-DD" 로 넣어요. 날짜를 미리 넣지 않아요(알림보다 시행일이 먼저 오면 안 됨). */
+export const TERMS_22_NOTICE_POSTED: string | null = null;
+export const TERMS_22_NOTICE_DAYS = 7;
+/** 새 약관의 판 이름(화면 · 부칙 표시). 가입 동의 판(CONSENT_VERSION)은 이 PR 에서 바꾸지 않아요. */
+export const TERMS_22_VERSION = "2026-12-v2";
+export type TermsNotice = { title: string; posted: string; effective: string; prevUntil: string };
+/** 알린 날(ISO) → 알림 · 시행일(알린 날 + 7일) · 바뀌기 전 약관이 적용되는 마지막 날. null = 아직 안 알림. */
+export function termsNotice(posted: string | null): TermsNotice | null {
+  if (posted === null) return null;
+  const effective = isoPlusDays(posted, TERMS_22_NOTICE_DAYS);
+  return { title: "이용약관이 바뀌어요", posted, effective, prevUntil: isoPlusDays(effective, -1) };
+}
+export const TERMS_22_NOTICE = termsNotice(TERMS_22_NOTICE_POSTED);
+export const koreanDateOf = koreanDate;
+
 /** 약속 숫자(사이트·서버·문서가 같아야 함, OPS M24). */
 export const LEGAL_NUMBERS = {
   deleteMinutes: 15,
@@ -431,7 +448,8 @@ export const PRIVACY: LegalDocument = {
 // ─────────────────────────────────────────────────────────────────────────────
 // 이용약관
 // ─────────────────────────────────────────────────────────────────────────────
-export const TERMS: LegalDocument = {
+/** 지금 약관(2026-12-v1). 글은 지우지 않아요 — 새 약관(TERMS_22)이 이 글에서 고친 곳만 바꿔 만들고, 알린 뒤에는 약관 화면의 접힘("지금 약관" → 시행 뒤 "이전 약관")에 그대로 나와요. */
+export const TERMS_V1: LegalDocument = {
   consentType: "TERMS",
   path: "/terms/",
   title: "이용약관",
@@ -682,6 +700,121 @@ export const TERMS: LegalDocument = {
     },
   ],
 };
+
+// ── ㉒ 22-L1 새 이용약관(REVISION §65-5): 지금 약관에서 고친 곳만 바꿔요. 바꿀 글을 못 찾으면(옛 글이 바뀌면) 바로 멈춰요. ──
+type TermsFix = readonly [from: string, to: string | null];
+/** 절 안 글에서 from 을 꼭 한 번 찾아 to 로 바꿔요. to = null 이면 그 줄(목록 한 줄 · 표 한 줄 · 문단)을 뺌. */
+function rewrite(section: LegalSection, fixes: readonly TermsFix[]): LegalSection {
+  const hits = fixes.map(() => 0);
+  const fix = (text: string): string | null => {
+    let out: string | null = text;
+    fixes.forEach(([from, to], i) => {
+      if (out === null || !out.includes(from)) return;
+      hits[i] += out.split(from).length - 1;
+      out = to === null ? null : out.split(from).join(to);
+    });
+    return out;
+  };
+  const blocks: LegalBlock[] = [];
+  for (const block of section.blocks) {
+    if (block.kind === "list") blocks.push({ ...block, items: block.items.map(fix).filter((item): item is string => item !== null) });
+    else if (block.kind === "table") {
+      const rows = block.table.rows.map((row) => row.map(fix)).filter((row): row is string[] => row.every((cell) => cell !== null));
+      blocks.push({ ...block, table: { head: block.table.head, rows } });
+    } else {
+      const text = fix(block.text);
+      if (text !== null) blocks.push({ ...block, text });
+    }
+  }
+  fixes.forEach(([from], i) => {
+    if (hits[i] !== 1) throw new Error(`약관 고침 자리를 ${hits[i]}번 찾음(한 번이어야 함): ${from.slice(0, 40)}`);
+  });
+  return { ...section, blocks };
+}
+const termsSection = (id: string) => {
+  const found = TERMS_V1.sections.find((section) => section.id === id);
+  if (!found) throw new Error(`약관 절 없음: ${id}`);
+  return found;
+};
+
+/** 고친 곳 나란히 보기(알림과 함께 보여 줌). 상품 이름 · 값은 쓰지 않아요(§65-A ①). */
+export const TERMS_22_CHANGES: readonly (readonly [string, string, string])[] = [
+  ["제2조(운영자 정보)", "통신판매업 신고번호 등은 사업자등록 뒤 기재(판매를 시작하기 전까지)", "사업자등록 뒤 기재(결제를 열기 전까지)"],
+  ["제3조(말의 뜻)", "결제 상품의 뜻을 풀이한 줄이 있음 · 러닝 온도는 제14조로 가리킴", "그 줄을 뺌 · 러닝 온도는 제16조로 바로잡음"],
+  ["제7조(탈퇴)", "④ 앱 정기 결제는 탈퇴로 해지되지 않음", "④를 뺌(결제가 없음)"],
+  ["제11조", "제11조(무료 한도): 무료로 쓰는 개수(맞춤 플랜 1개, 대회 접수 알림 3개, 톡방 참여 3개, 크루방 운영 1개)를 따로 표에 표시 · 한도를 줄일 때는 30일 전 알림", "제11조(이용 요금과 한도): 모든 기능 지금 무료 · 요금을 매기거나 무료 범위를 줄일 때는 30일 전부터 알리고 전과 뒤를 나란히 보여 줌 · 저절로 결제되지 않음 · 달린 기록은 지우지 않음 · 이용 한도는 모두에게 같게, 요금과 상관없음"],
+  ["제12조 · 제16조", "이용 제한은 제15조, 이의 신청은 제18조로 가리킴", "제20조 · 제21조로 바로잡음"],
+  ["제13조(톡방과 크루방) 한도", "참여 3개 · 크루방 운영 1개(결제하면 늘어남) · 공식 동네방은 한도 밖", "내가 방장인 방 5개 · 들어가기는 100개까지(공식 동네방은 한도 밖)"],
+  ["제7장(제24조 · 제25조)", "체험 이벤트, 요금 · 환불 · 해지 · 가격 인상, 만 19세 미만 결제 취소", "장을 뺌(결제가 없음) · 제8장은 제7장으로, 그 뒤 조 번호는 두 칸씩 당김"],
+  ["제26조(광고) → 제24조", "지금 광고 없음 · 사업자등록 뒤 앱 화면 일부에 넣을 수 있음", "지금 광고 없음 · 넣게 되면 그 전에 이 약관과 처리방침을 고쳐 알림"],
+  ["제27조~제30조 · 제32조 → 제25조~제28조 · 제30조", "—", "글은 같고 번호만 당김"],
+  ["제31조(다른 문서) → 제29조", "위치정보 · 개인정보 · 환불 문서", "위치정보 · 개인정보 문서(환불 문서는 뺌)"],
+  ["부칙", "결제 조항을 판매 시작 날부터 적용하는 줄", "그 줄을 뺌"],
+];
+
+const TERMS_22_ARTICLE_11 = "**제11조(이용 요금과 한도)** ① 로봄의 모든 기능은 **지금 무료**. ② 로봄은 서비스를 오래 운영하기 위해 **일부 기능을 유료로 바꿀 수 있음**. ③ 유료로 바꾸거나 무료로 쓰는 범위를 줄일 때는 **적용 30일 전부터** 첫 화면과 알림으로 알리고, 바뀌기 전과 뒤를 나란히 보여 줌. ④ **무료가 저절로 유료로 넘어가지 않음** · 회원이 직접 고르고 결제할 때만 유료가 시작됨 · 결제 정보를 미리 받지 않음. ⑤ 유료로 바뀌어도 그 전에 남긴 **달린 기록은 지우지 않고** 계속 볼 수 있음 · 범위를 넘는 것(저장한 훈련·루틴·플랜, 만든 방 등)은 지우지 않고 잠가 두며, 회원이 열어 둘 것을 고를 수 있음. ⑥ 도배·부정 이용을 막고 서비스를 안정되게 운영하기 위한 **이용 한도**(만들 수 있는 방 수, 글·톡을 올리는 속도 등)는 모두에게 같게 적용하고 고객센터에 적음 · 이 한도는 요금과 상관없음.";
+const TERMS_22_ARTICLE_24 = "**제24조(광고)** 지금 광고 없음. 광고를 넣게 되면 그 전에 이 약관과 처리방침을 고쳐 알림.";
+
+/** 새 이용약관(㉒ — 판 2026-12-v2). notice 가 있으면 제4조 아래에 알림 + 고친 곳 나란히 보기가 붙어요. */
+export function terms22(notice: TermsNotice | null): LegalDocument {
+  const effective = notice ? koreanDate(notice.effective) : "알린 날 + 7일(알릴 때 정함)";
+  const t1 = rewrite(termsSection("t1"), [
+    ["사업자등록 뒤 기재(유료 판매 시작 전까지)", "사업자등록 뒤 기재(결제를 열기 전까지)"],
+    ["**프리미엄**: ", null],
+    ["규칙으로 계산한 값(제14조).", "규칙으로 계산한 값(제16조)."],
+  ]);
+  const noticeBlocks: LegalBlock[] = notice
+    ? [
+        p(`**[공지 ${koreanDate(notice.posted)}] ${notice.title}** — 시행 ${koreanDate(notice.effective)}. 지금은 로봄의 모든 기능이 무료라서 이용 요금과 한도(제11조)를 새로 적고 결제 조항(옛 제7장)을 뺌 · 그 뒤 조 번호를 당김 · 한도가 풀리는 쪽이라 회원에게 불리한 변경이 아님 · ${koreanDate(notice.prevUntil)}까지는 바뀌기 전 약관(이 화면 아래 접힘)이 적용됨.`),
+        table("고친 곳 나란히 보기", ["고친 곳", "지금 약관", "바뀐 약관"], TERMS_22_CHANGES),
+      ]
+    : [];
+  const t2 = rewrite(termsSection("t2"), [
+    [" ④ 유료 판매 뒤: Google Play 정기 결제는 탈퇴로 해지되지 않음 · Google Play에서 먼저 해지.", ""],
+  ]);
+  const t3 = rewrite(termsSection("t3"), [
+    ["**제11조(무료 한도)** 무료 개수(예: 맞춤 플랜 1개, 대회 접수 알림 3개, 톡방 참여 3개, 크루방 운영 1개)는 [프리미엄](/premium/) 표에 표시. 한도를 줄일 때는 30일 전 알리고 저장한 자료는 지우지 않음(넘는 것은 읽기 전용으로 잠글 수 있음).", TERMS_22_ARTICLE_11],
+  ]);
+  const t4 = rewrite(termsSection("t4"), [
+    ["이용 제한(제15조) 중에는", "이용 제한(제20조) 중에는"],
+    ["참여 무료 3개 · 프리미엄 10개(크루방만 셈) · 운영 무료 1개 · 프리미엄 2개 · 공식 동네방은 한도 밖", "내가 방장인 방 5개 · 들어가기는 100개까지(공식 동네방은 한도 밖)"],
+    ["이의 신청 1번**(제18조)", "이의 신청 1번**(제21조)"],
+  ]);
+  // 제7장(프리미엄)은 통째로 뺌. 옛 제8장이 제7장이 되고, 광고(옛 제26조)가 그 맨 앞 제24조로 와요. 뒤 조는 두 칸씩 당김.
+  const t8 = rewrite(termsSection("t8"), [
+    ["**제27조(", "**제25조("],
+    ["제27조를 따르지", "제25조를 따르지"],
+    ["**제28조(", "**제26조("],
+    ["**제29조(", "**제27조("],
+    ["**제30조(", "**제28조("],
+    ["**제31조(다른 문서)** 위치정보는 [위치기반서비스 이용약관](/terms/location/), 개인정보는 [개인정보 처리방침](/privacy/), 환불은 [환불 안내](/refund/).", "**제29조(다른 문서)** 위치정보는 [위치기반서비스 이용약관](/terms/location/), 개인정보는 [개인정보 처리방침](/privacy/)."],
+    ["**제32조(", "**제30조("],
+    [`${LEGAL_EFFECTIVE}(판 ${LEGAL_VERSION})`, `${effective}(판 ${TERMS_22_VERSION})`],
+    ["2026년 7월 16일 시행", `${LEGAL_EFFECTIVE} 시행 판(${LEGAL_VERSION})은 시행 전날까지 적용(이 화면 아래 접힘에서 봄) · 2026년 7월 16일 시행`],
+    ["유료 조항", null],
+  ]);
+  const [chapter8List, ...chapter8Rest] = t8.blocks;
+  if (chapter8List?.kind !== "list") throw new Error("약관 제8장 첫 칸은 목록이어야 함");
+  const t7: LegalSection = {
+    id: "t7",
+    title: "제7장 책임과 그 밖의 것",
+    blocks: [{ ...chapter8List, items: [TERMS_22_ARTICLE_24, ...chapter8List.items] }, ...chapter8Rest],
+    review: [...(t8.review ?? []), "유료 전환 알림 조항(제11조): 30일 전 알림 · 전후 나란히 보기 · 저절로 결제 없음 · 기록 남김으로 충분한지."],
+  };
+  return {
+    ...TERMS_V1,
+    lead: "로봄 웹(robom.kr)과 새 로봄 앱 공통 · 가입 · 모임 규칙 · 제재 · 이용 요금",
+    description: `로봄 이용약관 · 만 ${N.signupAge}세 이상 가입 · 모임 만 ${N.meetAge}세 이상 · 1:1 대화 없음 · 3명 규칙 · 연락처 자동 가림 · 러닝 온도 · 방장 권한 · 제재와 이의 신청 · 이모티콘 · 이용 요금과 한도.`,
+    version: TERMS_22_VERSION,
+    effective,
+    sections: [{ ...t1, blocks: [...t1.blocks, ...noticeBlocks] }, t2, t3, t4, termsSection("t5"), termsSection("t6"), t7],
+  };
+}
+export const TERMS_22 = terms22(TERMS_22_NOTICE);
+/** 약관 화면 본문: 알리기 전에는 지금 약관 그대로, 알린 날부터는 새 약관(시행일 표시) + 접힘에 바뀌기 전 약관. */
+export const TERMS: LegalDocument = TERMS_22_NOTICE ? TERMS_22 : TERMS_V1;
+/** 접힘에 둘 바뀌기 전 약관(알리기 전에는 없음). */
+export const TERMS_PREV: LegalDocument | null = TERMS_22_NOTICE ? TERMS_V1 : null;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 위치기반서비스 이용약관

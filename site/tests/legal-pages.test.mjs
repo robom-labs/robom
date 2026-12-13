@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { LEGAL_DOCS, LEGAL_EMAIL, LEGAL_NUMBERS, LEGAL_VERSION, LOCATION_TERMS, PRIVACY, TERMS } from "../data/legal.ts";
+import { LEGAL_DOCS, LEGAL_EMAIL, LEGAL_NUMBERS, LEGAL_VERSION, LOCATION_TERMS, PRIVACY, TERMS, TERMS_22_NOTICE } from "../data/legal.ts";
 
 const workerPath = (path) => (path === "/" ? "/" : path.replace(/\/$/, ""));
 const workerUrl = new URL("../dist/server/index.js", import.meta.url);
@@ -52,16 +52,27 @@ test("개인정보 처리방침: 가입·탈퇴 15분·만 14세·모임 만 19�
   for (const section of PRIVACY.sections) for (const line of section.review ?? []) assert.ok(!html.includes(line), `review 메모 노출: ${line.slice(0, 20)}`);
 });
 
-test("이용약관: 1:1 없음 · 3명 · 러닝 온도 · 방장 · 제재 사다리 · 이의 신청 · 이모티콘 · 환불 7일/3영업일", async () => {
+test("이용약관: 1:1 없음 · 3명 · 러닝 온도 · 방장 · 제재 사다리 · 이의 신청 · 이모티콘 · 제11조와 제7장은 알린 날 기준(22-L1)", async () => {
   const html = await page("/terms/");
   assert.match(html, /<h1[^>]*>이용약관<\/h1>/);
   for (const text of [
     "1:1 대화(개인 메시지·2명 방)는 없음", "만 19세 이상만", "3명", "7일 안", "36.5°에서 시작", "−1.0", "+0.2", "+0.6",
     "공지 고정 1개", "사유 필수", "○○님이 내보냈어요", "경고", "영구", "최근 180일", "한 건마다 1번", "줄마다 1번",
     "연속 3개까지", "로봄 이모티콘·캐릭터의 권리는 로봄에 있음", "05:00~22:00", "공공장소만",
-    "7일 안", "전액", "3영업일 안", "기상청", "네이버 지도", "만 14세 미만은 가입 불가",
+    "기상청", "네이버 지도", "만 14세 미만은 가입 불가",
   ]) assert.ok(html.includes(text), `terms: ${text}`);
   assert.ok(!html.includes("48시간"), "terms: 48시간 약속 없음");
+  // ㉒ 22-L1: 알리기 전에는 지금 약관(제7장 환불 7일 · 3영업일) 그대로 · 알린 뒤에는 새 제11조 본문 + 바뀌기 전 약관 접힘(환불 글은 접힘 안에만).
+  const prevFold = html.match(/<details[^>]*data-legal-prev[^>]*>[\s\S]*?<\/details>/)?.[0] ?? "";
+  if (!TERMS_22_NOTICE) {
+    assert.equal(prevFold, "", "알리기 전: 접힘 없음");
+    for (const text of ["제11조(무료 한도)", "전액", "3영업일 안"]) assert.ok(html.includes(text), `terms(지금 약관): ${text}`);
+    for (const text of ["제11조(이용 요금과 한도)", "고친 곳 나란히 보기", "이용약관이 바뀌어요"]) assert.ok(!html.includes(text), `terms: 알리기 전 ${text} 없음`);
+  } else {
+    const main = html.replace(prevFold, "");
+    for (const text of ["제11조(이용 요금과 한도)", "로봄의 모든 기능은 <b class=\"lgl-nw\">지금 무료</b>", "고친 곳 나란히 보기", TERMS_22_NOTICE.title]) assert.ok(main.includes(text), `terms(새 약관): ${text}`);
+    for (const text of ["전액", "3영업일 안", "제7장 프리미엄"]) assert.ok(!main.includes(text) && prevFold.includes(text), `terms: ${text} 는 접힘 안에만`);
+  }
   for (const section of TERMS.sections) for (const line of section.review ?? []) assert.ok(!html.includes(line), `review 메모 노출: ${line.slice(0, 20)}`);
 });
 
