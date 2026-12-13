@@ -71,7 +71,7 @@ test("대회 상세: 207개 모두 같은 틀로 그려지고 지어낸 숫자�
       assert.ok(wx.includes(`${weather.stnName} 관측소`), `${race.id}: 관측소`);
       assert.match(wx, /기상청 자료 · 공공누리 제1유형/, `${race.id}: 출처`);
       assert.equal(count(wx, '<th scope="row" class="rd-wx-y">'), weather.years.length, `${race.id}: 해마다 한 줄`);
-      if (weather.basis === "prevDate") assert.match(wx, /작년 대회날 [^<]* 기준/, `${race.id}: 작년 대회날 기준`);
+      if (weather.basis === "prevDate") assert.match(wx, /지난 대회 [^<]* 기준/, `${race.id}: 지난 대회 날 기준`);
       assert.equal(wx.includes("관측소가 멀어 실제와 다를 수 있음"), weather.far, `${race.id}: 먼 관측소 안내`);
     } else {
       assert.ok(!race.date && !race.prevDate, `${race.id}: 날짜를 아는 대회는 날씨 자료가 있어야 함`);
@@ -172,14 +172,14 @@ test("대회 상세: 자료가 적은 지방 대회(예시 B)도 같은 틀, 빈
   // 장소만 있고 정원·제한 시간·코스가 비면 핵심 칸은 "공개 전"으로 남는다(4칸 미만이면 6칸 그대로).
   assert.match(geumsan, /주최 측 공개 전/);
 
-  // 날짜도 장소도 아직 없는 대회: 핵심 6칸은 다른 대회와 같은 틀(빈 칸은 "공개 전" 칩), 날씨는 작년 대회날 기준.
+  // 날짜도 장소도 아직 없는 대회: 핵심 6칸은 다른 대회와 같은 틀(빈 칸은 "공개 전" 칩), 날씨는 지난 대회 날 기준.
   const sparse = races.find((race) => !race.date && race.prevDate && !race.venue && !race.regOpen && !race.regClose && !race.capacity);
   assert.ok(sparse, "날짜·장소 없는 대회");
   const html = visibleHtml(await (await render(`/races/${sparse.id}/`)).text());
   assert.doesNotMatch(html, /rd-facts-sparse/, "한 문장으로 바꾸지 않음");
   assert.equal(count(html, 'data-empty="true"') >= 3, true, "빈 칸은 같은 자리에 공개 전");
   assert.match(html, /날짜 발표 전/);
-  assert.match(sectionOf(html, "rd-wx-t"), /작년 대회날 \d+월 \d+일\(.\) 기준/);
+  assert.match(sectionOf(html, "rd-wx-t"), /지난 대회 \d{4}년 \d+월 \d+일\(.\) 기준/);
   assert.doesNotMatch(html, /class="rd-dday"/, "날짜가 없으면 D-day 없음");
   assert.match(html, /날짜 나오면 알림/, "주 버튼: 날짜 나오면 알림");
 });
@@ -227,9 +227,9 @@ test("대회 상세: 주 버튼은 상태를 따른다(접수 전·접수 중)",
   assert.match(sectionOf(html, "rd-join-t"), /접수 열리기 전날/, `${soon.id}: 알림 내용`);
 });
 
-test("대회 상세: 지난 대회 기준 · 대략 위치 장소는 작은 칩, 공식 장소는 칩 없음", async () => {
+test("대회 상세: 지난 대회 · 대략 위치 장소는 작은 칩, 공식 장소는 칩 없음", async () => {
   const venues = JSON.parse(await readFile(new URL("../data/race-venues.json", import.meta.url), "utf8"));
-  const CHIP = { "last-year": "지난 대회 기준", approx: "대략 위치" };
+  const CHIP = { "last-year": "지난 대회", approx: "대략 위치" };
   let chipped = 0;
   for (const [id, venue] of Object.entries(venues)) {
     if (id.startsWith("_") || !byId.has(id) || !venue.name) continue;
