@@ -249,13 +249,31 @@ try {
       const target = page.locator(".pd-day:not([data-today]) .pd-cell").first();
       const a = await card.boundingBox();
       const b = await target.boundingBox();
+      const [tx, ty] = [b.x + b.width / 2, b.y + Math.min(b.height - 8, 30)];
+      // 실패하면 무엇이 막았는지 남겨요: 끌기 상태 · 칸 테두리(data-drop) · 놓는 점 아래 요소 · 읽어 준 말 · 토스트.
+      const state = () => page.evaluate(([x, y]) => {
+        const cell = document.querySelector(".pd-day:not([data-today]) .pd-cell");
+        const path = [];
+        for (let el = document.elementFromPoint(x, y); el && path.length < 4; el = el.parentElement) path.push(`${el.tagName.toLowerCase()}.${String(el.className).trim().replace(/\s+/g, ".")}`);
+        return {
+          dragging: !!document.querySelector(".drag-board[data-dragging]"), ghost: !!document.querySelector(".drag-ghost"),
+          drop: cell?.getAttribute("data-drop") ?? null, rows: cell?.querySelectorAll(":scope > .drag-row").length ?? -1, at: path.join(" < "),
+          said: document.querySelector('.drag-board p[role="status"]')?.textContent ?? "", toast: [...document.querySelectorAll(".ui-toast")].map((el) => el.textContent).join(" | "),
+          scroll: [window.scrollX, window.scrollY], point: [x, y],
+        };
+      }, [tx, ty]);
+      const step = async (what, fn, arg) => {
+        try { await page.waitForFunction(fn, arg); } catch (error) { throw new Error(`${width}: 마우스 끌기 — ${what}: ${JSON.stringify(await state())}`, { cause: error }); }
+      };
       await page.mouse.move(a.x + a.width / 3, a.y + a.height / 2);
       await page.mouse.down();
       await page.mouse.move(a.x + a.width / 3 + 20, a.y + a.height / 2 + 10, { steps: 4 });
-      await page.mouse.move(b.x + b.width / 2, b.y + Math.min(b.height - 8, 30), { steps: 12 });
-      await page.waitForTimeout(100);
+      // 사람처럼: 카드가 들린 것을 보고 옮기고, 칸이 놓일 곳으로 밝아진 것을 보고 손을 떼요.
+      await step("끌기 시작", () => !!document.querySelector(".drag-board[data-dragging] .drag-ghost"));
+      await page.mouse.move(tx, ty, { steps: 12 });
+      await step("칸 위", () => document.querySelector(".pd-day:not([data-today]) .pd-cell")?.getAttribute("data-drop") === "over");
       await page.mouse.up();
-      await page.waitForFunction(([n]) => document.querySelector(".pd-day:not([data-today]) .pd-cell").querySelectorAll(":scope > .drag-row").length === n + 1, [before]);
+      await step("놓은 뒤 한 줄 더", ([n]) => document.querySelector(".pd-day:not([data-today]) .pd-cell").querySelectorAll(":scope > .drag-row").length === n + 1, [before]);
     }
     assert.equal(await noOverflow(page), true, `${width}: 넣은 뒤 가로 넘침`);
     assert.deepEqual(await overlaps(page), [], `${width}: 넣은 뒤 겹침`);
