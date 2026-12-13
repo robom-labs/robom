@@ -4,15 +4,18 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { IconClose } from "@/components/icons";
 import { A } from "@/components/ui";
+import { QUERY_NAV_EVENT } from "@/lib/query-nav";
 import { PlanStart } from "@/components/plan/PlanStart";
 import { saveDevicePlan } from "@/components/plan-day/save-plan";
 import { startInput, type StartChoice } from "@/data/plan-start";
 import { PlanMaker, type RacePick } from "./PlanMaker";
 import type { Dist } from "@/data/plan-maker";
 
+// ? 만 바뀐 뒤로 · 앞으로는 틀이 popstate 를 막고 QUERY_NAV_EVENT 로 알려요(다루는 표시는 PlanStart 가 떠 있을 때만 붙어요).
 const subscribe = (callback: () => void) => {
   window.addEventListener("popstate", callback);
-  return () => window.removeEventListener("popstate", callback);
+  window.addEventListener(QUERY_NAV_EVENT, callback);
+  return () => { window.removeEventListener("popstate", callback); window.removeEventListener(QUERY_NAV_EVENT, callback); };
 };
 const useStepMode = () => useSyncExternalStore(subscribe, () => new URLSearchParams(window.location.search).has("step"), () => false);
 

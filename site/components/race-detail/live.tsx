@@ -5,28 +5,32 @@
 import { closeText, raceBadge, regLine, type Badge } from "@/app/races/race-status";
 import { IconBell, IconCalendar, IconCheck, IconExternal, IconPremium } from "@/components/icons";
 import { A, DistanceChip, toast } from "@/components/ui";
-import { PREMIUM_LIMITS } from "@/lib/site";
+import { PREMIUM_LIMITS, PREMIUM_VISIBLE } from "@/lib/site";
 import type { Race, RaceRow } from "@/data/races";
 import { daysUntil, dday, formatDay, formatFullDay, weekday } from "@/lib/dates";
 import { useToday } from "@/lib/use-today";
+import { FREE_RACE_ALERTS, raceAlertFull, raceAlertLimitText } from "@/lib/race-alert-limit";
 import { setRaceAlerts, useMyRace, useRaceAlerts, useRacePrefsExample } from "@/lib/race-prefs";
 
 /** 브라우저로 보내는 대회 칸(가볍게). */
 export type LiveRace = Pick<Race, "id" | "name" | "date" | "regOpen" | "regClose" | "status" | "officialUrl" | "registrationUrl">;
 
-/** 무료 대회 알림 개수(24판 §0, 대회 목록과 같은 값). */
-const ALERT_LIMIT = 3;
-
-// ── 알림 미리 보기: 웹은 진짜 알림을 보내지 않는다. 대회 목록과 같은 저장(lib/race-prefs, 3개까지)을 쓴다 —
+// ── 알림 미리 보기: 웹은 진짜 알림을 보내지 않는다. 대회 목록과 같은 저장(lib/race-prefs)을 쓴다 —
+//    open 단계: 한도는 화면에 보여 주지 않고, 숨은 천장(lib/race-alert-limit)에 닿았을 때만 한 줄(㉒).
+//    paid 단계(PREMIUM_VISIBLE): 옛 화면 그대로 — 무료 3개까지 · n/3 막대 · 프리미엄 안내.
 //    미리 보기 손님은 피리의 알림 2개(안중근 하프 포함)로 시작한다. ──
+// v2 5 대회 2차: 손님이 아직 고르지 않았으면 예시 러너의 알림을 내 것처럼 켜 두지 않는다(/races/ 와 같은 규칙 · 처음은 0개).
+const NO_ALERTS: string[] = [];
 function useAlert(race: Pick<LiveRace, "id" | "name">) {
-  const alerts = useRaceAlerts();
+  const saved = useRaceAlerts();
+  const alerts = useRacePrefsExample().alerts ? NO_ALERTS : saved;
   const on = alerts.includes(race.id);
   const toggle = () => {
     if (on) { setRaceAlerts(alerts.filter((id) => id !== race.id)); toast(`${race.name} 알림 끔`); return; }
-    if (alerts.length >= ALERT_LIMIT) { toast(`무료 알림 ${ALERT_LIMIT}개까지 · 프리미엄 무제한(곧 오픈)`); return; }
+    const full = raceAlertFull(alerts.length);
+    if (full !== null) { toast(PREMIUM_VISIBLE ? `무료 알림 ${full}개까지 · 프리미엄 무제한(곧 오픈)` : raceAlertLimitText(full)); return; }
     setRaceAlerts([...alerts, race.id]);
-    toast(`${race.name} 알림 미리 보기 ${alerts.length + 1}/${ALERT_LIMIT} · 실제 알림은 새 로봄 앱`);
+    toast(PREMIUM_VISIBLE ? `${race.name} 알림 미리 보기 ${alerts.length + 1}/${FREE_RACE_ALERTS} · 실제 알림은 새 로봄 앱` : `${race.name} 알림 미리 보기 켬 · 실제 알림은 새 로봄 앱`);
   };
   return { on, used: alerts.length, toggle };
 }
@@ -176,9 +180,10 @@ export function RegTimeline({ race }: { race: LiveRace }) {
 export function AlertBox({ race, hasCourse }: { race: LiveRace; hasCourse: boolean }) {
   const today = useToday();
   const { on, used, toggle } = useAlert(race);
-  const mine = useMyRace() === race.id;
-  // 손님에게 보이는 내 대회가 예시 러너 값이면 "예시"(대개편 5 1단계 · 목록과 같은 말).
+  // 손님에게 예시 러너의 내 대회를 보이지 않는다(v2 5 대회 2차 · /races/ 와 같은 규칙 — 고른 적 없으면 내 대회 없음).
   const example = useRacePrefsExample();
+  const myRace = useMyRace();
+  const mine = !example.mine && myRace === race.id;
   const status = useStatus(race);
   const ended = status.key === "ended";
   const what: { when?: string; text: string }[] = [];
@@ -204,13 +209,14 @@ export function AlertBox({ race, hasCourse }: { race: LiveRace; hasCourse: boole
           <span className="sr-only">{on ? "켜짐" : "꺼짐"}</span>
         </button>
       </div>
-      {mine && <p className="rd-alert-mine"><span className="ui-chip ui-chip--coral">내 대회{race.date ? ` · ${dday(race.date, today)}` : ""}</span>{example.mine && <small className="rd-ex">예시 러너의 대회</small>}</p>}
+      {mine && <p className="rd-alert-mine"><span className="ui-chip ui-chip--coral">내 대회{race.date ? ` · ${dday(race.date, today)}` : ""}</span></p>}
       <ul className="rd-alert-list">
         {what.slice(0, 4).map((item) => <li key={`${item.when ?? ""}${item.text}`}>{item.when && <b>{item.when}</b>}{item.text}</li>)}
       </ul>
       <p className="rd-alert-foot">
-        <span aria-label={`무료 알림 ${used}/${ALERT_LIMIT} · 미리 보기`}>무료 알림 <b className="num">{used}</b>/{ALERT_LIMIT}<i aria-hidden="true">{Array.from({ length: ALERT_LIMIT }, (_, index) => <em key={index} data-on={index < used || undefined} />)}</i><small>미리 보기</small></span>
-        <A className="rd-alert-pm" href="/premium/"><IconPremium size={14} />프리미엄 {PREMIUM_LIMITS.raceAlerts}개</A>
+        {/* ㉒: paid 단계만 옛 n/3 막대 · 프리미엄 길. open 단계는 한도 없이 한 줄. */}
+        {PREMIUM_VISIBLE ? <span aria-label={`무료 알림 ${used}/${FREE_RACE_ALERTS} · 미리 보기`}>무료 알림 <b className="num">{used}</b>/{FREE_RACE_ALERTS}<i aria-hidden="true">{Array.from({ length: FREE_RACE_ALERTS }, (_, index) => <em key={index} data-on={index < used || undefined} />)}</i><small>미리 보기</small></span> : <span>실제 알림은 새 로봄 앱<small>미리 보기</small></span>}
+        {PREMIUM_VISIBLE && <A className="rd-alert-pm" href="/premium/"><IconPremium size={14} />프리미엄 {PREMIUM_LIMITS.raceAlerts}개</A>}
       </p>
     </div>
   );
