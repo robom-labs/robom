@@ -259,14 +259,15 @@ function verdict(now: ScoredHour, rain: { wet: boolean; now: boolean; soon: bool
 }
 
 // ── L1 오늘 훈련(손님 미리 보기 · 예시 러너) ──
-/** 폰 [더 보기]: 누르면 펼쳐지는 칸 하나. 안의 칸은 열 때만 그린다(접힌 동안 지도 · 그림 요청 0). 접힘 상태는 저장하지 않는다. */
+/** 폰 [더 보기]: 누르면 펼쳐지는 칸 하나(aria-expanded 단추 — 모든 브라우저에서 키보드 · 화면 읽기 같게).
+ *  안의 칸은 열 때만 그린다(접힌 동안 지도 · 그림 요청 0). 접힘 상태는 저장하지 않는다. */
 function Fold({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
-    <details className="td-fold" onToggle={(event) => setOpen(event.currentTarget.open)}>
-      <summary>더 보기<IconChevronRight size={16} /></summary>
-      {open && <div className="td-fold-in">{children}</div>}
-    </details>
+    <div className="td-fold">
+      <button type="button" className="td-fold-btn" aria-expanded={open} aria-controls="td-fold-in" onClick={() => setOpen((value) => !value)}>더 보기<IconChevronRight size={16} /></button>
+      {open && <div id="td-fold-in" className="td-fold-in">{children}</div>}
+    </div>
   );
 }
 

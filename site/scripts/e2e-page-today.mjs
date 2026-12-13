@@ -105,7 +105,11 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   await page.waitForSelector(".td-wear .mq-tags li");
   const main = await page.locator("main").innerText();
   // 하늘 창 = 점수 한 줄 + 알약(기온 · 바람 · 비) + 로봄 러너, 하루 하늘 띠, 마네킹 이름표 5 · 챙길 것 알약 3
-  assert.match(await page.locator(".td-sky .tw-score").innerText(), /^\d+점 · \S+/, `${width}: 점수 한 줄`);
+  // 점수 줄은 flex(숫자 · "점 · 등급" 두 칸)라 innerText 는 칸마다 줄을 바꿔 읽는다 → 글은 textContent, 한 줄은 실제 자리로 본다.
+  const score = page.locator(".td-sky .tw-score");
+  assert.match(((await score.textContent()) ?? "").trim(), /^\d+점 · \S+/, `${width}: 점수 글`);
+  const scoreRows = await score.evaluate((el) => { const boxes = [...el.children].map((child) => child.getBoundingClientRect()); return boxes.length === 2 && boxes.every((box) => box.top < boxes[0].bottom && box.bottom > boxes[0].top) && boxes[1].left >= boxes[0].right - 1; });
+  assert.ok(scoreRows, `${width}: 점수 한 줄(숫자 옆에 "점 · 등급")`);
   assert.equal(await page.locator(".td-sky .tw-pills .tw-t, .td-sky .tw-pills .tw-w, .td-sky .tw-pills .tw-rain").count(), 3, `${width}: 하늘 창 알약 3`);
   assert.equal(await page.locator(".td-sky .tw-mascot").count(), 1, `${width}: 로봄 러너`);
   assert.equal(await page.locator(".td-sky .tw-art img[fetchpriority=high]").count(), 1, `${width}: 첫 화면 하늘 그림 한 장만 먼저`);
@@ -230,7 +234,7 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   assert.match(await page.locator(".td-work-p").innerText(), /\/mi/, "마일: 페이스 /mi");
   assert.match(await page.locator(".td-work-p").innerText(), /약 [\d.]+mi/, "마일: 거리 mi");
   // 폰: 이번 주 통계 줄은 맨 아래 [더 보기] 안
-  await page.locator(".td-fold > summary").click();
+  await page.locator(".td-fold-btn").click();
   assert.match(await page.locator(".td-fold .td-stats").innerText(), /mi/, "마일: 이번 주 거리");
   assert.match(await page.locator(".td-near-list").innerText(), /mi/, "마일: 가까운 코스 거리");
   assert.doesNotMatch(await page.locator(".td-near-list").innerText(), /\dkm/, "마일: km 없음");
@@ -399,7 +403,8 @@ for (const [width, height] of [[360, 780], [390, 844], [430, 932]]) {
     parts: [...document.querySelectorAll(".td > *, .td-main > *, .td-side > *")].map((el) => `${(el.className || el.tagName).toString().split(" ").find((name) => name.startsWith("td") || name === "tw" || name === "db") ?? el.tagName}:${Math.round(el.getBoundingClientRect().height)}`).join(" "),
   }));
   console.log(`  폰 ${width}: 쪽 전체 길이 ${tall}px (${parts})`);
-  assert.equal(await page.locator(".td-fold:not([open])").count(), 1, `폰 ${width}: [더 보기]는 접힌 채로 잼`);
+  assert.equal(await page.locator(".td-fold-btn[aria-expanded=false]").count(), 1, `폰 ${width}: [더 보기]는 접힌 채로 잼`);
+  assert.equal(await page.locator(".td-fold-in").count(), 0, `폰 ${width}: 접힌 칸은 그리지 않은 채로 잼`);
   assert.ok(tall <= 2400, `폰 ${width}: 쪽 전체 길이 ${tall}px > 2400`);
   await context.close();
 }
@@ -419,8 +424,12 @@ for (const [width, height] of [[360, 780], [390, 844], [430, 932]]) {
   await page.waitForLoadState("networkidle", { timeout: 10_000 }).catch(() => {});
   const fold = page.locator(".td-fold");
   assert.equal(await fold.count(), 1, `폰 ${width}: [더 보기] 하나`);
-  assert.equal((await fold.locator(":scope > summary").innerText()).trim(), "더 보기", `폰 ${width}: 설명 없이 "더 보기" 한 낱말`);
-  assert.equal(await page.locator(".td-fold[open], .td-fold-in").count(), 0, `폰 ${width}: 처음은 접힘`);
+  const foldBtn = fold.locator(".td-fold-btn");
+  assert.equal(await foldBtn.count(), 1, `폰 ${width}: [더 보기] 단추 하나`);
+  assert.equal(((await foldBtn.textContent()) ?? "").trim(), "더 보기", `폰 ${width}: 설명 없이 "더 보기" 한 낱말`);
+  assert.equal(await foldBtn.getAttribute("aria-expanded"), "false", `폰 ${width}: 처음은 접힘(화면 읽기)`);
+  assert.equal(await foldBtn.getAttribute("aria-controls"), "td-fold-in", `폰 ${width}: 펼칠 칸을 가리킴`);
+  assert.equal(await page.locator(".td-fold-in").count(), 0, `폰 ${width}: 처음은 접힘`);
   const foldTop = await fold.evaluate((el) => el.getBoundingClientRect().top);
   for (const sel of [".td-near", ".td-wear", ".td-sum"]) assert.ok(foldTop > await page.locator(sel).first().evaluate((el) => el.getBoundingClientRect().bottom), `폰 ${width}: [더 보기]는 맨 아래(${sel} 다음)`);
   if (await page.locator(".td-race").count()) assert.ok(foldTop > await page.locator(".td-race").evaluate((el) => el.getBoundingClientRect().bottom), `폰 ${width}: 주말 대회 다음`);
@@ -428,10 +437,11 @@ for (const [width, height] of [[360, 780], [390, 844], [430, 932]]) {
   assert.equal(await page.locator(MAP_DOM).count(), 0, `폰 ${width}: 접힌 동안 지도 그리지 않음`);
   assert.deepEqual(mapAsks, [], `폰 ${width}: 접힌 동안 지도 요청 0`);
   assert.equal(await page.locator(".td-next:visible, .td-near-map:visible, .ins-rdl:visible, .td-coach:visible, .td-stats:visible, .td-tail:visible, a[href='/guide/what-to-wear/']:visible").count(), 0, `폰 ${width}: 접힌 동안 6칸 안 보임`);
-  // 키보드로 펼치기(summary 에 초점 → Enter)
-  await fold.locator(":scope > summary").focus();
+  // 키보드로 펼치기(단추에 초점 → Enter)
+  await foldBtn.focus();
   await page.keyboard.press("Enter");
-  await page.locator(".td-fold[open] .td-fold-in").waitFor();
+  await page.locator("#td-fold-in.td-fold-in").waitFor();
+  assert.equal(await foldBtn.getAttribute("aria-expanded"), "true", `폰 ${width}: 펼침(화면 읽기)`);
   const inFold = (sel) => page.locator(`.td-fold .td-fold-in ${sel}`).filter({ visible: true }).count();
   assert.equal(await inFold(".td-next"), 1, `폰 ${width}: 펼치면 배지 칸`);
   await page.locator(`.td-fold .td-near-map :is(${MAP_DOM})`).first().waitFor();
@@ -445,9 +455,11 @@ for (const [width, height] of [[360, 780], [390, 844], [430, 932]]) {
   assert.equal(await inFold("a[href='/guide/what-to-wear/']"), 1, `폰 ${width}: 펼치면 옷 모두 보기`);
   assert.equal(await page.locator(".td-main .td-coach:visible, .td-main .td-stats:visible, .td-near > .td-near-in .td-near-map:visible, .td-wear .td-more:visible").count(), 0, `폰 ${width}: 원래 자리에는 그대로 없음`);
   assert.equal(await page.locator("main .ds-btn--primary:visible, main .ui-btn--primary:visible").count(), 1, `폰 ${width}: 펼쳐도 주 버튼은 하나`);
-  // 다시 누르면 접힘
-  await fold.locator(":scope > summary").click();
-  assert.equal(await page.locator(".td-fold[open], .td-fold-in").count(), 0, `폰 ${width}: 다시 누르면 접힘`);
+  // 다시 누르면(Space) 접힘
+  await foldBtn.focus();
+  await page.keyboard.press("Space");
+  await page.locator(".td-fold-in").waitFor({ state: "detached" });
+  assert.equal(await foldBtn.getAttribute("aria-expanded"), "false", `폰 ${width}: 다시 누르면 접힘`);
   await countLoc(page);
   await context.close();
 }
@@ -457,7 +469,7 @@ for (const [width, height] of [[768, 1024], [1440, 900]]) {
   await scoreShown(page);
   await page.waitForSelector(".td-main .td-work");
   await page.locator(`.td-near .td-near-map :is(${MAP_DOM})`).first().waitFor();
-  assert.equal(await page.locator(".td-fold, .td-fold-link").count(), 0, `${width}: [더 보기] 없음`);
+  assert.equal(await page.locator(".td-fold, .td-fold-btn, .td-fold-link").count(), 0, `${width}: [더 보기] 없음`);
   const placed = async (sel) => page.locator(sel).filter({ visible: true }).count();
   assert.equal(await placed(".td-side > .td-next"), 1, `${width}: 배지 칸 원래 자리`);
   assert.equal(await placed(".td-near > .td-near-in > .td-near-map"), 1, `${width}: 코스 지도 원래 자리`);

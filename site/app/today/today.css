@@ -241,10 +241,9 @@
 
 /* 폰 [더 보기](오늘 2차): 맨 아래 접힌 칸 하나 — 배지 칸 · 코스 지도 · 준비도 줄 · 코치 말 · 헬스·식단 · 이번 주 통계 줄 · 옷 모두 보기. PC · 태블릿은 없음. */
 .td-fold { display: none; margin-top: var(--sp-3); }
-.td-fold > summary { display: flex; align-items: center; justify-content: center; gap: var(--sp-1); min-height: var(--tap); border-radius: var(--r-card); background: var(--card); box-shadow: var(--shadow); color: var(--sub); font-weight: var(--fw-bold); cursor: pointer; list-style: none; }
-.td-fold > summary::-webkit-details-marker { display: none; }
-.td-fold > summary svg { transform: rotate(90deg); }
-.td-fold[open] > summary svg { transform: rotate(-90deg); }
+.td-fold-btn { display: flex; align-items: center; justify-content: center; gap: var(--sp-1); width: 100%; min-height: var(--tap); border: 0; border-radius: var(--r-card); background: var(--card); box-shadow: var(--shadow); color: var(--sub); font: inherit; font-weight: var(--fw-bold); cursor: pointer; }
+.td-fold-btn svg { transform: rotate(90deg); }
+.td-fold-btn[aria-expanded="true"] svg { transform: rotate(-90deg); }
 .td-fold-in { display: grid; gap: var(--sp-3); margin-top: var(--sp-3); }
 .td-fold-in .td-fold-map { padding: 0; overflow: hidden; }
 .td-fold-in .td-fold-sum .td-streak { margin-top: 0; }
