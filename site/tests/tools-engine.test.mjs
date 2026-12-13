@@ -192,3 +192,18 @@ test("내 값: 올바른 칸만 남김 · 기기 먼저 · 훈련 페이스와 �
   for (const tool of T.TOOLS) for (const key of tool.me) assert.ok(["race", "hrMax", "hrRest", "weightKg", "age"].includes(key), tool.slug);
   assert.deepEqual(M.readMe(), {}, "서버에서는 빈 값");
 });
+
+test("내 페이스 한 값(정모 거르기): 도구 화면 \"내 페이스\"와 같은 값 · 기록 없으면 null", () => {
+  // 도구 화면에서 "내 페이스"를 받는 도구(제한시간 체크)는 내 값의 최근 기록(race)에서 채워요.
+  const cutoff = T.TOOLS.find((tool) => tool.slug === "cutoff");
+  assert.ok(cutoff.inputs.includes("내 페이스") && cutoff.me.includes("race"));
+  for (const race of [{ km: 10, sec: 3000 }, { km: 5, sec: 1499 }, { km: 21.0975, sec: 6543 }, { km: 42.195, sec: 14_400 }]) {
+    const me = M.cleanMe({ race });
+    const tool = T.solvePace({ km: me.race.km, sec: me.race.sec });
+    assert.ok(tool.ok);
+    assert.equal(M.mePace(me), tool.pace, `${race.km}km ${race.sec}초`);
+  }
+  assert.equal(M.mePace(M.cleanMe({ race: { km: 10, sec: 3000 } })), 300);
+  assert.equal(M.mePace({}), null);
+  assert.equal(M.mePace({ hrMax: 190 }), null);
+});

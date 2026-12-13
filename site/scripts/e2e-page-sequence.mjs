@@ -161,6 +161,19 @@ try {
     await forward(page, 15);
     assert.equal(await status(page), "gap", "눌러야 하는 창은 기다림");
     await page.getByRole("button", { name: "▶ 시작" }).click();
+    // 시작 카운트다운(19-P2): 3 · 2 · 1 · START! 동안 블록 시간은 안 흐르고, 화면에 큰 숫자는 하나(숫자 둘 0)
+    const goNum = page.locator(".sq-go .sq-go-n");
+    await goNum.waitFor();
+    assert.equal(await goNum.innerText(), "3");
+    assert.equal(await status(page), "gap", "카운트다운 동안은 아직 넘어가기 창");
+    assert.equal(await page.locator(".sq-count, .sq-big, .sq-track").evaluateAll((els) => els.filter((el) => el.checkVisibility({ visibilityProperty: true })).length), 0, "화면에 숫자 둘 0");
+    await page.getByRole("button", { name: "카운트다운 취소" }).click();
+    await page.locator(".sq-go").waitFor({ state: "detached" });
+    assert.equal(await status(page), "gap", "취소하면 블록을 시작하지 않음");
+    await page.getByRole("button", { name: "▶ 시작" }).click();
+    await page.locator(".sq-go").waitFor();
+    await forward(page, 4);
+    await page.locator(".sq-go").waitFor({ state: "detached" });
     await waitStatus(page, "block");
     assert.equal(await page.locator(".sq-track .ta-live").count(), 1, "달리기: 트랙(달리는 중)");
     assert.equal(await page.locator(".sq").getAttribute("data-tone"), "easy");
@@ -230,6 +243,8 @@ try {
     soft += await check(page, `넘어가기 ${tag}`); checks += 1;
     if (width === 390 || width === 820) await page.screenshot({ path: resolve(shotsDir, `gap-${tag}.png`) });
     await page.getByRole("button", { name: "▶ 시작" }).click();
+    await page.locator(".sq-go").waitFor();
+    await forward(page, 4);
     await waitStatus(page, "block");
     soft += await check(page, `달리기 ${tag}`); checks += 1;
     await page.getByRole("button", { name: "멈춤" }).click();

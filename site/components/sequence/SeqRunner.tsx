@@ -14,7 +14,7 @@ import { todayInKorea } from "@/lib/dates";
 import { clearSeq, continueToday, recordWorkout, saveSeq, shouldAutoResume, step, summarize, view as seqView, type SeqCue, type SeqEvent, type SeqState, type StepResult } from "@/lib/sequence";
 import { moveLook } from "./moves";
 import { cardRunOf, setRunFeel } from "./record";
-import { BLOCK_SHORT, clock, countdownShow, cueBeep, cueSpeech, dotRow, gapModel, isMoveBlock, METRO_BPM, moveNumbers, phaseTone, runNumbers, blockProgress, stepsOf, summaryValue } from "./screen";
+import { BLOCK_SHORT, bigLayers, clock, cueBeep, cueSpeech, dotRow, gapModel, GO_BEAT_MS, GO_START_MS, isMoveBlock, METRO_BPM, moveNumbers, phaseTone, runNumbers, blockProgress, stepsOf, summaryValue, needsGo, type GoBeat } from "./screen";
 import { shareCard } from "./share";
 import { beep, hush, keepAwake, metronome, say, unlock } from "./sound";
 import "./sequence.css";
@@ -58,6 +58,10 @@ export function SeqRunner({ initial, onClose }: Props) {
   const stopMetro = useRef<(() => void) | null>(null);
   const recorded = useRef(false);
   const dialog = useRef<HTMLDivElement>(null);
+  // 시작 카운트다운(화면만): 달리기 · 걷기 블록을 눌러 시작할 때 3 · 2 · 1 · START! 뒤에 블록을 시작해요.
+  const [go, setGo] = useState<{ beat: GoBeat; title: string; fire: () => void } | null>(null);
+  const goTimers = useRef<number[]>([]);
+  const goCancel = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     soundRef.current = sound;
@@ -92,6 +96,36 @@ export function SeqRunner({ initial, onClose }: Props) {
   }, [play]);
   const send = useCallback((event: SeqEvent) => apply(step(stateRef.current, event), event.now), [apply]);
   const act = useCallback((type: Exclude<SeqEvent["type"], "reorder" | "distance" | "setAuto" | "pause">) => send({ type, now: Date.now() } as SeqEvent), [send]);
+
+  /** 카운트다운 그만(닫기 · 멈춤 · 탭 숨김 · ✕). 블록은 시작하지 않아요. */
+  const stopGo = useCallback(() => {
+    for (const id of goTimers.current) window.clearTimeout(id);
+    goTimers.current = [];
+    setGo(null);
+  }, []);
+  /** 3 · 2 · 1 · START! 를 보이고(소리가 켜져 있으면 박자마다 삑 한 번) 끝나면 fire. */
+  const startGo = (title: string, fire: () => void) => {
+    unlock();
+    stopGo();
+    const show = (beat: GoBeat) => {
+      setGo({ beat, title, fire });
+      if (soundRef.current) beep(beat === 0 ? "start" : "tick");
+    };
+    show(3);
+    goTimers.current = [
+      window.setTimeout(() => show(2), GO_BEAT_MS),
+      window.setTimeout(() => show(1), 2 * GO_BEAT_MS),
+      window.setTimeout(() => show(0), 3 * GO_BEAT_MS),
+      window.setTimeout(() => { goTimers.current = []; setGo(null); fire(); }, 3 * GO_BEAT_MS + GO_START_MS),
+    ];
+  };
+  useEffect(() => {
+    const timers = goTimers;
+    return () => { for (const id of timers.current) window.clearTimeout(id); };
+  }, []);
+  const goOn = go !== null;
+  // 카운트다운이 뜨면 ✕ 에, 끝나면(취소 · 시작) 다시 화면에 초점.
+  useEffect(() => (goOn ? goCancel.current : dialog.current)?.focus(), [goOn]);
 
   // 시계: 가는 동안 0.25초마다 센다.
   useEffect(() => {
@@ -128,6 +162,7 @@ export function SeqRunner({ initial, onClose }: Props) {
     const onVisible = () => {
       const at = Date.now();
       if (document.visibilityState === "hidden") {
+        stopGo();
         send({ type: "pause", now: at, by: "interrupt" });
         return;
       }
@@ -150,12 +185,13 @@ export function SeqRunner({ initial, onClose }: Props) {
       stopMetro.current = null;
       hush();
     };
-  }, [send]);
+  }, [send, stopGo]);
 
   useEffect(() => dialog.current?.focus(), []);
 
   /** 닫기(✕ · 뒤로 · 나중에): 가는 중이면 멈추고 자리 저장. */
   const close = useCallback(() => {
+    stopGo();
     const s = stateRef.current;
     if (s.status === "block" || s.status === "gap") {
       const result = step(s, { type: "pause", now: Date.now(), by: "user" });
@@ -163,7 +199,7 @@ export function SeqRunner({ initial, onClose }: Props) {
       saveSeq(result.state, Date.now());
     }
     onClose();
-  }, [onClose]);
+  }, [onClose, stopGo]);
   useBackClose(true, close);
   useBackClose(listOpen, () => setListOpen(false));
 
@@ -172,12 +208,21 @@ export function SeqRunner({ initial, onClose }: Props) {
   const dots = dotRow(v.dots, state.at);
   const block = v.block ?? (state.at >= 0 ? state.blocks[state.at] : null);
   const tone = state.status === "gap" || (state.status === "paused" && state.paused?.from === "gap") ? phaseTone(v.gap?.nextBlock ?? null, null) : state.status === "ready" ? phaseTone(state.blocks[0] ?? null, null) : phaseTone(block, v.phase);
-  const big = countdownShow(v, reduced);
+  const layers = bigLayers(v, reduced, go?.beat ?? null);
   const doneInPhase = v.phase ? v.phase.sec - v.left : 0;
 
   const start = () => {
     unlock();
-    act("start");
+    const first = stateRef.current.blocks[0];
+    if (needsGo(first?.kind)) startGo(first.title, () => stateRef.current.status === "ready" && act("start"));
+    else act("start");
+  };
+  /** 넘어가기 창 [시작]: 달리기 · 걷기로 가면 카운트다운 뒤에. */
+  const goNext = () => {
+    unlock();
+    const next = v.gap?.nextBlock;
+    if (next && needsGo(next.kind)) startGo(next.title, () => stateRef.current.status === "gap" && act("go"));
+    else act("go");
   };
   const toggleSound = () => {
     unlock();
@@ -202,8 +247,8 @@ export function SeqRunner({ initial, onClose }: Props) {
   const headSub = state.status === "block" || (state.status === "paused" && state.paused?.from === "block") ? `${state.at + 1}/${total} 블록 · 남은 ${v.minLeft}분` : state.status === "ready" ? `블록 ${total}개 · ${v.minLeft}분` : null;
 
   return (
-    <div ref={dialog} className="sq" data-tone={tone} data-status={state.status} role="dialog" aria-modal="true" aria-labelledby="sq-title" tabIndex={-1} onKeyDown={(event) => event.key === "Escape" && (listOpen ? setListOpen(false) : close())}>
-      <div className="sq-frame">
+    <div ref={dialog} className="sq" data-tone={tone} data-status={state.status} role="dialog" aria-modal="true" aria-labelledby="sq-title" tabIndex={-1} data-go={goOn || undefined} onKeyDown={(event) => event.key === "Escape" && (goOn ? stopGo() : listOpen ? setListOpen(false) : close())}>
+      <div className="sq-frame" inert={goOn}>
         <div className="sq-main">
           <header className="sq-top">
             <button type="button" className="sq-dots" data-labels={dots.labels || undefined} aria-label={`블록 줄 보기 · ${dots.label}`} aria-expanded={listOpen} onClick={() => setListOpen(true)}>
@@ -229,10 +274,10 @@ export function SeqRunner({ initial, onClose }: Props) {
             </div>
           </header>
 
-          {state.status === "ready" && <Ready state={state} onStart={start} />}
-          {state.status === "block" && block && v.phase && (isMoveBlock(block.kind) ? <MoveBody v={v} block={block} phaseIndex={state.phase} /> : <RunBody v={v} block={block} phaseIndex={state.phase} now={blockProgress(block, state.phase, doneInPhase)} reduced={reduced} />)}
-          {state.status === "gap" && v.gap && <GapBody v={v} total={total} onAuto={(on) => send({ type: "setAuto", on, now: Date.now() })} />}
-          {state.status === "paused" && <PauseBody state={state} v={v} />}
+          {layers.body && state.status === "ready" && <Ready state={state} onStart={start} />}
+          {layers.body && state.status === "block" && block && v.phase && (isMoveBlock(block.kind) ? <MoveBody v={v} block={block} phaseIndex={state.phase} /> : <RunBody v={v} block={block} phaseIndex={state.phase} now={blockProgress(block, state.phase, doneInPhase)} reduced={reduced} />)}
+          {layers.body && state.status === "gap" && v.gap && <GapBody v={v} total={total} onAuto={(on) => send({ type: "setAuto", on, now: Date.now() })} />}
+          {layers.body && state.status === "paused" && <PauseBody state={state} v={v} />}
           {state.status === "done" && <DoneBody state={state} record={record} feel={feel} onFeel={(value) => { setFeel(value); if (record) setRunFeel(record.id, value); }} />}
 
           <footer className="sq-ctrl">
@@ -251,7 +296,7 @@ export function SeqRunner({ initial, onClose }: Props) {
             )}
             {state.status === "gap" && v.gap && (
               <>
-                <button type="button" className="sq-btn sq-btn--primary" onClick={() => { unlock(); act("go"); }}>▶ {gapModel(v.gap, total).primary}</button>
+                <button type="button" className="sq-btn sq-btn--primary" onClick={goNext}>▶ {gapModel(v.gap, total).primary}</button>
                 <div className="sq-row3 sq-row3--small">
                   <button type="button" className="sq-btn sq-btn--ghost" onClick={() => act("moreRest")}>30초 더 쉬기</button>
                   <button type="button" className="sq-btn sq-btn--ghost" onClick={() => act("skipNext")}>건너뛰기</button>
@@ -285,7 +330,22 @@ export function SeqRunner({ initial, onClose }: Props) {
         </aside>
       </div>
 
-      {big !== null && <div className="sq-count" aria-hidden="true" key={big}>{big}</div>}
+      {layers.count !== null && <div className="sq-count" aria-hidden="true" key={layers.count}>{layers.count}</div>}
+
+      {go && (
+        <div className="sq-go" data-beat={go.beat} data-still={reduced || undefined} role="group" aria-label="시작 카운트다운">
+          <div className="sq-go-top">
+            <button ref={goCancel} type="button" className="sq-ibtn" aria-label="카운트다운 취소" onClick={stopGo}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+            <b className="sq-go-title">{go.title}</b>
+          </div>
+          {go.beat > 0 && <div className="sq-go-ring" aria-hidden="true" key={`r${go.beat}`} />}
+          <b className="sq-go-n" data-start={go.beat === 0 || undefined} key={go.beat} aria-hidden="true"><span>{go.beat === 0 ? "START!" : go.beat}</span></b>
+          <p className="sr-only" aria-live="assertive">{go.beat === 0 ? "시작" : go.beat}</p>
+          <div className="sq-go-line" aria-hidden="true" />
+          <div className="sq-go-runner" data-beat={go.beat} aria-hidden="true"><RobomMascot height={119} /></div>
+          <button type="button" className="sq-go-now" onClick={() => { const fire = go.fire; stopGo(); fire(); }}>바로 시작</button>
+        </div>
+      )}
 
       {listOpen && (
         <div className="sq-sheet-wrap" onClick={(event) => event.target === event.currentTarget && setListOpen(false)}>
