@@ -201,7 +201,7 @@ test("⑲-S3 사실(#237): 웹 위치 키는 lib/region-keys KEYS_WHEN_OFF 와 �
   const buttons = {
     "현재 위치로 찾기": "../components/region/RegionPicker.tsx", "내 위치로 찾기": "../components/region/LocateChip.tsx",
     "내 위치 켜기": "../app/places/PlacesBrowser.tsx", "내 위치 확인하기": "../components/welcome/ProfileStep.tsx",
-    "가까운 순": "../app/races/RacesBrowser.tsx", "위치 쓰지 않기": "../components/region/LocateChip.tsx",
+    "내 주변": "../app/races/RacesBrowser.tsx", "위치 쓰지 않기": "../components/region/LocateChip.tsx",
   };
   for (const [label, path] of Object.entries(buttons)) {
     assert.ok((await read(path)).includes(label), `화면에 ${label}`);
