@@ -2,10 +2,10 @@
 // 처음 온 사람이 3초 안에 "오늘 뛰어도 되는지 알려 주는 곳 → 버튼 하나"를 알게: 앱 틀(손님도 같은 메뉴) 안에
 // ① 오늘 점수 카드 + [오늘 뛰어도 될까? 보기](코랄은 이것 하나) ② 큰 타일 4개(오늘·대회·러닝 코스·훈련)
 // ③ 곧 접수하는 대회 3개 ④ "홈 화면에 두기" 한 줄. 로그인은 오른쪽 위 작은 글자 버튼. 결정 2: 앱 받기(Play·QR)는 내렸다.
-// 그 아래 "대회·러닝 코스 바로 보기"는 검색 로봇이 대회·코스 쪽을 찾는 길(§46, 첫 HTML 에 진짜 링크).
+// 맨 아래 "지역·달별 대회 모아 보기"는 검색 로봇이 대회·코스 쪽을 찾는 길(§46, 첫 HTML 에 진짜 링크) — 사람 눈엔 접어 둠(v2 11a 1차 · 시안 Home).
 // 로그인했던 브라우저는 /today/ 로 바로 간다(worker/index.ts 가 <head> 바로 뒤에 끼우는 SIGNED_IN_HOME_SCRIPT).
 import type { Metadata } from "next";
-import { IconChevronRight, IconPlaces, IconRaces, IconToday, IconTrain } from "@/components/icons";
+import { IconChevronDown, IconChevronRight, IconPlaces, IconRaces, IconToday, IconTrain } from "@/components/icons";
 import { AddToHome } from "@/components/landing/AddToHome";
 import { HeroScore } from "@/components/landing/HeroScore";
 import "@/components/landing/landing.css";
@@ -37,10 +37,7 @@ export default function Home() {
   return (
     <AppShell mainClassName="ld">
       <header className="ld-head">
-        <div>
-          <h1>달리기 전에 여는 로봄</h1>
-          <p>오늘 뛰기 좋은 때·옷차림·훈련, 대회와 러닝 코스까지 가입 없이</p>
-        </div>
+        <h1>달리기 전에 여는 로봄</h1>
         <Button variant="text" size="sm" href="/login/" className="ld-login">로그인</Button>
       </header>
 
@@ -66,8 +63,8 @@ export default function Home() {
         </aside>
       </div>
 
-      <section className="ld-guide" aria-labelledby="ld-guide-title">
-        <h2 id="ld-guide-title">대회·러닝 코스 바로 보기</h2>
+      <details className="ld-guide">
+        <summary><h2 id="ld-guide-title">지역·달별 대회 모아 보기</h2><IconChevronDown size={18} /></summary>
         <ul className="ld-glinks">
           <li><A href="/races/">전국 대회 달력 <IconChevronRight size={16} /></A></li>
           <li><A href="/races/weekend/">이번 주말 대회 <IconChevronRight size={16} /></A></li>
@@ -81,7 +78,7 @@ export default function Home() {
           {RACE_MONTHS.filter((month) => month.key >= RACES_TODAY.slice(0, 7)).slice(0, 4).map((month) => <A key={month.key} className="ld-chip" href={`/races/month/${month.key}/`}>{Number(month.key.slice(5))}월 대회</A>)}
           {SIDO.slice(0, 6).map((sido) => <A key={sido.slug} className="ld-chip" href={`/places/${sido.slug}/`}>{sido.name} 러닝 코스</A>)}
         </nav>
-      </section>
+      </details>
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdSafe(homeStructuredData(DESCRIPTION)) }} />
     </AppShell>

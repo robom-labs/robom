@@ -281,7 +281,7 @@ try {
     assert.match(await page.locator(".tr-mine .tr-sec-head").innerText(), /담은 0/, "훈련: 내 훈련은 회원만 · 처음엔 0개");
     // ㉒ §65-3: open 단계에는 /premium/ 화면이 없다(곧바로 넘김). paid 로 구우면 예전 그대로 본다.
     if (premiumVisible) {
-      await open(page, "/premium/", "#pm-left-title");
+      await open(page, "/premium/", "#pm-perks-title");
       assert.doesNotMatch(await page.locator("main").innerText(), /안중근/, "프리미엄: 예시 러너 대회 없음");
     }
     await open(page, "/settings/#account", "#st-account");

@@ -3,7 +3,7 @@
 // 쪽 전체(빌드 결과)는 rendered-html · misc-pages · me-settings 시험과 scripts/e2e-page-open.mjs 가 같은 갈래로 본다.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { register } from "node:module";
 import test from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -44,7 +44,12 @@ function inPhase(phase) {
     out.locked = renderToStaticMarkup(h(chip.LockedValue, null, "4:55"));
     out.lockedPlain = renderToStaticMarkup(h(chip.LockedValue, { chip: false }, "90 → 80분"));
     out.navExtra = nav.NAV_EXTRA.map((item) => item.href);
-    out.navAll = nav.NAV_ALL.map((item) => item.href);` : ""}
+    out.navAll = nav.NAV_ALL.map((item) => item.href);
+    const premiumPage = await import(${JSON.stringify(at("app/premium/page.tsx"))});
+    const premiumRoot = premiumPage.default();
+    out.premiumRoot = typeof premiumRoot.type === "function" ? premiumRoot.type.name : String(premiumRoot.type);
+    out.premiumRobots = premiumPage.metadata.robots ?? null;
+    out.premiumHtml = renderToStaticMarkup(premiumRoot);` : ""}
     process.stdout.write(JSON.stringify(out));
   `;
   const env = { ...process.env, NEXT_PUBLIC_LAUNCH_PHASE: phase };
@@ -158,6 +163,24 @@ test("부품: open 은 프리미엄 칩 0 · 가린 값은 그냥 보임 · 찾�
   assert.ok(paid.navAll.includes("/premium/"));
 });
 
+test("/premium/ 11a 값 3장: open 은 넘기는 화면만(값 · 결제 없음 한 줄 · 프리미엄 글 0) · paid 는 한 달 → 1년 → 평생 · 결제 없음 한 줄", { skip: !CAN_RENDER && "react · esbuild 없음(npm ci 전)" }, () => {
+  for (const phase of [open, notice]) {
+    assert.equal(phase.premiumRoot, "LaunchRedirectScreen", `${phase.phase}: 넘기는 화면`);
+    assert.deepEqual(phase.premiumRobots, { index: false, follow: true }, `${phase.phase}: noindex`);
+    assert.deepEqual(findForbidden(visibleParts(phase.premiumHtml)), [], `${phase.phase}: 프리미엄 글 · 값 0`);
+    for (const gone of ["pm-plan", "pm-perks", "pm-foot", "결제 없음", "11,900", "59,900", "99,000", "129,000", "142,800", "119,800", "무료 › 프리미엄"]) assert.ok(!phase.premiumHtml.includes(gone), `${phase.phase}: ${gone} 없음`);
+  }
+  assert.equal(paid.premiumRoot, "AppShell");
+  assert.equal(paid.premiumRobots, null, "paid: 검색 허용(robots 없음)");
+  const html = paid.premiumHtml;
+  assert.deepEqual([...html.matchAll(/class="pm-plan" data-plan="(\w+)"/g)].map((match) => match[1]), ["monthly", "yearly", "lifetime"], "paid: 값 카드 순서");
+  for (const price of ["11,900", "59,900", "99,000", "142,800", "119,800"]) assert.ok(html.includes(`<span class="num">${price}</span>`), `paid: ${price}`);
+  assert.ok(html.includes("그 뒤 129,000원"), "paid: 평생 그 뒤 값");
+  const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
+  assert.equal(main.replaceAll("자동 결제 없음", "").split("결제 없음").length - 1, 1, "paid: 결제 없음 한 줄");
+  for (const gone of ["남은 개수", "처음 받는 개수", "남은 자리", "pm-left", "pm-dots"]) assert.ok(!html.includes(gone), `paid: 못 세는 숫자 ${gone} 없음`);
+});
+
 test("notice: 프리미엄은 open 과 똑같이 가림 — 칩 · LockedValue · NAV_EXTRA · 고객센터 · 넘기기 · 사이트맵이 open 과 같고 옛 화면이 안 나온다", () => {
   assert.equal(notice.visible, false);
   assert.equal(notice.routesVisible, false);
@@ -204,8 +227,15 @@ test("가릴 곳(§65-3 다 · 22-W0 표)은 모두 PREMIUM_VISIBLE 하나만 �
 
 test("지운 것 0: 옛 프리미엄 · 환불 화면 · 알림 버튼 · 스타일 · 값이 그대로 남아 paid 에서 나온다", () => {
   for (const path of ["app/premium/page.tsx", "app/premium/NotifyToggle.tsx", "app/premium/premium.css", "app/refund/page.tsx", "app/refund/refund.css"]) assert.ok(existsSync(`${SITE}${path}`), path);
-  const premium = src("app/premium/page.tsx");
-  for (const text of ["<AppShell active=\"premium\">", "PriceCard", "NotifyToggle", "TASTE_ROWS", "REFUND_PROMISE", "LIFETIME_LATER = 129000", "pm-dock"]) assert.ok(premium.includes(text), `premium: ${text}`);
+  // 11a 1차(#164): 값 카드는 PremiumPlans(한 달 → 1년 → 평생)로, 평생 뒤 값은 premium-values.ts 로 옮겼다 — 프리미엄 폴더 안에 그대로 있고 paid 에서만 나온다.
+  for (const path of ["app/premium/PremiumPlans.tsx", "app/premium/premium-values.ts"]) assert.ok(existsSync(`${SITE}${path}`), path);
+  const premium = ["app/premium/page.tsx", "app/premium/PremiumPlans.tsx", "app/premium/premium-values.ts"].map(src).join("\n");
+  for (const text of ["<AppShell active=\"premium\">", "<PremiumPlans />", "NotifyToggle", "TASTE_ROWS", "REFUND_PROMISE", "LIFETIME_LATER = 129000", "pm-go"]) assert.ok(premium.includes(text), `premium: ${text}`);
+  // PremiumPlans 는 /premium/ 쪽(가린 갈래 뒤)에서만 부른다.
+  assert.ok(src("app/premium/page.tsx").indexOf("if (!PREMIUM_VISIBLE) return <LaunchRedirectScreen") < src("app/premium/page.tsx").indexOf("<PremiumPlans />"), "PremiumPlans 는 PREMIUM_VISIBLE 뒤");
+  const callers = ["app", "components", "lib"].flatMap((dir) => readdirSync(`${SITE}${dir}`, { recursive: true }).map((name) => `${dir}/${name}`))
+    .filter((path) => /\.(tsx?|mjs)$/.test(path) && src(path).includes("PremiumPlans")).sort();
+  assert.deepEqual(callers, ["app/premium/PremiumPlans.tsx", "app/premium/page.tsx"], "PremiumPlans 를 부르는 곳");
   const refund = src("app/refund/page.tsx");
   for (const text of ["<h1>환불 안내</h1>", "결제 후 7일 안", "LEGAL_NUMBERS.refundBusinessDays"]) assert.ok(refund.includes(text), `refund: ${text}`);
   assert.match(src("app/premium/NotifyToggle.tsx"), /robom:premium-notify:v1/);
