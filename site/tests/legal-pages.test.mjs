@@ -141,7 +141,7 @@ test("12/12 사실 고침 4 → DB 적용 날: 운영 DB 와 그 함수를 부�
   // 있음: 내가 만든 훈련 = 20261212090000_v2s_sync(sync_items kind workout · sync_put_item, 탈퇴 때 auth.users 를 따라 지워짐)
   assert.ok(privacy.includes("플랜(선택 · 주차별 훈련·기간·진행), 내가 만든 훈련"), "플랜 줄: 내가 만든 훈련");
   const deletePage = await readFile(new URL("../app/account/delete/page.tsx", import.meta.url), "utf8");
-  assert.ok(deletePage.includes("<span>달린 기록, 목표 답, 플랜, 내가 만든 훈련</span>"), "계정 지우기: 내가 만든 훈련도 지움");
+  assert.ok(deletePage.includes("<span>달린 기록, 목표 답, 플랜, 내가 만든 훈련, 훈련 블록 줄, 쉬는 날</span>"), "계정 지우기: 내가 만든 훈련 · 훈련 블록 줄 · 쉬는 날도 지움");
   assert.ok(!deletePage.includes("줄인 길"), "계정 지우기: 줄인 길은 서버에 두는 곳이 없어 되살리지 않음");
   // 있음: 기록 카드 = 20261210090500_ov13_feed(posts 의 달린 기록 칸 run_km · run_sec · run_pace_sec · activity_id, create_feed_post · add_feed_comment · cheer_post)
   assert.ok(terms.includes("**게시물**: 회원이 올린 톡, 이모티콘, 방 소개·규칙·공지, 정모 글, 후기, 기록 카드 등."), "게시물 정의: 기록 카드");
@@ -150,11 +150,19 @@ test("12/12 사실 고침 4 → DB 적용 날: 운영 DB 와 그 함수를 부�
   // 있음: 서버 기록 = 20261210090300_ov13_activities_log(log_run) + 20261212110000_v2s_log_run_app(APP_TIMER · HEALTH_CONNECT · block_results, 앱 출처 심박 거절)
   const runCaptions = PRIVACY.sections.find((section) => section.id === "collect").blocks.filter((block) => block.kind === "table").map((block) => block.caption);
   assert.ok(runCaptions.includes("달리기 기록(새 로봄 앱)") && !runCaptions.some((caption) => caption.includes("이 기기에 저장)")), "달리기 기록 표 이름: 서버에도 둠");
-  assert.ok(privacy.includes("로그인하면 앱 기록(타이머·워치)의 **요약**(끝난 시각·종류·거리·시간·느낌·케이던스·오르막·블록 결과)을 계정에도 저장 · 달린 길(좌표)·심박은 **기기에만** 둠 · 서버로 안 보냄."), "기록 요약은 계정에 · 길·심박은 기기에만");
+  // 계정 저장은 30일 알림 시행일(2027년 1월 13일)부터 — 날짜 없이 "로그인하면 … 계정에도 저장"이라고 쓰지 않아요.
+  assert.ok(privacy.includes("기록은 **이 기기**에 저장 · 2027년 1월 13일부터 로그인하면 앱 기록(타이머·워치)의 **요약**(끝난 시각·종류·거리·시간·느낌·케이던스·오르막·블록 결과)을 계정에도 저장 · 달린 길(좌표)·심박은 **기기에만** 둠 · 서버로 안 보냄."), "기록 요약은 시행일부터 계정에 · 길·심박은 기기에만");
   const logRunApp = await readFile(new URL("../../supabase/migrations/20261212110000_v2s_log_run_app.sql", import.meta.url), "utf8");
   assert.match(logRunApp, /activities_app_no_hr_check\s+check \(source not in \('APP_TIMER', 'HEALTH_CONNECT'\) or \(avg_hr is null and max_hr is null\)\)/, "앱 기록 심박은 서버가 거절(방침 \"심박은 기기에만\")");
   const appPrivacy = await readFile(new URL("../app/privacy/runningbom/page.tsx", import.meta.url), "utf8");
-  assert.ok(appPrivacy.includes("로그인하면 이 기록의 요약(끝난 시각, 운동 종류, 거리, 시간, 느낌, 케이던스, 오르막, 블록별 계획·실제 시간)을 로봄 계정에도 저장하고, 달린 길·심박은 보내지 않습니다."), "로봄 앱 방침: 계정 저장 문장");
+  assert.ok(appPrivacy.includes("{`${koreanDateOf(ACCOUNT_SAVE_NOTICE.effective)}부터 로그인하면 이 기록의 요약(끝난 시각, 운동 종류, 거리, 시간, 느낌, 케이던스, 오르막, 블록별 계획·실제 시간)을 로봄 계정에도 저장하고, 달린 길·심박은 보내지 않습니다."), "로봄 앱 방침: 계정 저장 문장(시행일로 시작)");
+});
+
+test("방침 30일 알림(2026년 12월 14일 → 2027년 1월 13일): 화면에 날짜가 붙은 계정 저장 글", async () => {
+  const appHtml = await page("/privacy/runningbom/");
+  assert.ok(appHtml.includes("2027년 1월 13일부터 로그인하면 이 기록의 요약(끝난 시각, 운동 종류, 거리, 시간, 느낌, 케이던스, 오르막, 블록별 계획·실제 시간)을 로봄 계정에도 저장하고"), "로봄 앱 방침 화면: 날짜가 붙은 문장");
+  const html = await page("/privacy/");
+  for (const text of ["계정에 저장하는 것이 늘어요", "시행 2027년 1월 13일", "2027년 1월 13일부터 계정에 저장", "robom:days-sync:v1", "robom:rest:v1"]) assert.ok(html.includes(text), `privacy 화면: ${text}`);
 });
 
 test("⑲-S3 사실(#237): 웹 위치 키는 lib/region-keys KEYS_WHEN_OFF 와 방침 8번 표가 똑같다 · 저장소·시간·지우는 때가 코드와 같다 · 아직 안 켠 ⑲ 기능은 방침에 없다", async () => {
