@@ -84,7 +84,6 @@ function Art({ time, cond, dark, rain }: { time: SkyTime; cond: SkyCond; dark: b
       <SkyDiorama time={time} snow={cond === "snow"} rain={rain} />
       <picture className="tw-art-pic">
         {pic.sources.map((source) => <source key={source.media} media={source.media} type={source.type} srcSet={source.srcSet} sizes={pic.sizes} />)}
-        {/* eslint-disable-next-line @next/next/no-img-element -- 정적 배포라 next/image 최적화를 쓰지 않는다. */}
         <img className="tw-art-img" src={pic.src} sizes={pic.sizes} alt="" width={1920} height={1080} loading="eager" fetchPriority="high" decoding="async" draggable={false} />
       </picture>
     </>
