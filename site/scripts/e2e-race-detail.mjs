@@ -5,6 +5,8 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { domainToUnicode } from "node:url";
+// ㉒ 여는 단계: 빌드와 같은 규칙(NEXT_PUBLIC_LAUNCH_PHASE · 없으면 lib/site.ts 기본값)으로 읽어 알림 칸을 그 갈래로 본다.
+import { premiumVisible } from "./site-routes.mjs";
 
 const koreaToday = () => new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10);
 const daysUntil = (iso, today) => (Date.parse(`${iso.slice(0, 10)}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000;
@@ -44,15 +46,17 @@ export async function checkRaceDetail({ page, width, open, noOverflow, axe, race
 
   for (const race of [...new Set(targets)]) {
     await open(page, `/races/${race.id}/`);
-    // 앞 시험(대회 목록 알림 3/3)이 남긴 저장을 지우고 미리 보기 손님의 처음 상태(피리 알림 2개)에서 본다.
+    // 앞 시험(대회 목록)이 남긴 알림 저장을 지우고 미리 보기 손님의 처음 상태(피리 알림 2개)에서 본다.
     await page.evaluate(() => { window.localStorage.removeItem("robom:race-alerts:v1"); window.dispatchEvent(new Event("robom:race-prefs")); });
     const name = `${width} ${race.id}`;
-    // 바쁜 기계(fitcheck 와 동시)에서는 지운 뒤 화면이 다시 그려지기 전(알림 3/3 그대로)에 주 버튼을 눌러 '3개까지' 안내만 뜰 수 있다(0-A 12/10).
-    // 알림 칸이 '무료 알림 3/3' 이 아닐 때까지 기다린다(알림 칸이 없는 쪽이면 바로 지나감).
-    await page.waitForFunction(() => {
-      const label = document.querySelector(".rd-alert-foot [aria-label^='무료 알림']")?.getAttribute("aria-label");
-      return !label || !/^무료 알림 3\//.test(label);
-    }, null, { timeout: 10_000 }).catch(() => { throw new Error(`${name}: 알림 저장을 지운 뒤에도 '무료 알림 3/3' 그대로(10초)`); });
+    // paid: 바쁜 기계(fitcheck 와 동시)에서는 지운 뒤 화면이 다시 그려지기 전(알림 3/3 그대로)에 주 버튼을 눌러 '3개까지' 안내만 뜰 수 있다(0-A 12/10).
+    // 알림 칸이 '무료 알림 3/3' 이 아닐 때까지 기다린다(알림 칸이 없는 쪽이면 바로 지나감). open 은 n/3 이 없어 기다릴 것이 없다.
+    if (premiumVisible) {
+      await page.waitForFunction(() => {
+        const label = document.querySelector(".rd-alert-foot [aria-label^='무료 알림']")?.getAttribute("aria-label");
+        return !label || !/^무료 알림 3\//.test(label);
+      }, null, { timeout: 10_000 }).catch(() => { throw new Error(`${name}: 알림 저장을 지운 뒤에도 '무료 알림 3/3' 그대로(10초)`); });
+    }
     assert.equal(await page.locator("h1").innerText(), race.name, `${name}: 대회 이름`);
     assert.match(await page.locator(".ui-crumb").innerText(), /대회/, `${name}: 돌아가는 길`);
 
@@ -110,7 +114,7 @@ export async function checkRaceDetail({ page, width, open, noOverflow, axe, race
     const piri = race.id === "ahn-jung-geun-peace-marathon";
     if (piri) {
       await page.waitForFunction(() => document.querySelector(".rd-switch")?.getAttribute("aria-checked") === "true", null, { timeout: 5000 });
-      assert.match(await page.locator(".rd-alert-foot").innerText(), /2\s*\/3/, `${name}: 무료 알림 2/3`);
+      if (premiumVisible) assert.match(await page.locator(".rd-alert-foot").innerText(), /2\s*\/3/, `${name}: 무료 알림 2/3`);
       assert.match(await page.locator(".rd-alert-mine").innerText(), /내 대회 · D-/, `${name}: 내 대회 표시`);
     }
     // 바쁜 기계에서는 스위치에 React 가 늦게 붙는다(12/10 412폭에서 붙기 전에 눌려 안 바뀜): 붙은 뒤 누른다.
@@ -119,6 +123,41 @@ export async function checkRaceDetail({ page, width, open, noOverflow, axe, race
     assert.equal(await sw.getAttribute("aria-checked"), piri ? "false" : "true", `${name}: 알림 바꾸기`);
     await sw.click();
     assert.equal(await sw.getAttribute("aria-checked"), piri ? "true" : "false", `${name}: 알림 되돌리기`);
+
+    // ㉒ paid: 옛 화면 그대로 — n/3 막대 · 프리미엄 30개 길 · 3개 켠 뒤 4번째는 막히고 "무료 알림 3개까지" 안내.
+    if (premiumVisible) {
+      assert.match(await page.locator(".rd-alert-foot").innerText(), /무료 알림\s*\d\s*\/3/, `${name}: paid 무료 알림 n/3`);
+      assert.equal(await page.locator(".rd-alert-foot em").count(), 3, `${name}: paid 막대 3칸`);
+      assert.equal(await page.locator(".rd-alert a.rd-alert-pm[href='/premium/']").count(), 1, `${name}: paid 프리미엄 길`);
+      assert.match(await page.locator(".rd-alert-pm").innerText(), /프리미엄 30개/, `${name}: paid 프리미엄 30개`);
+      if (!piri) {
+        await page.evaluate(() => { window.localStorage.setItem("robom:race-alerts:v1", "e2e-a,e2e-b,e2e-c"); window.dispatchEvent(new Event("robom:race-prefs")); });
+        await page.waitForFunction(() => /^무료 알림 3\//.test(document.querySelector(".rd-alert-foot [aria-label^='무료 알림']")?.getAttribute("aria-label") ?? ""), null, { timeout: 5000 });
+        await sw.click();
+        assert.equal(await sw.getAttribute("aria-checked"), "false", `${name}: paid 4번째 알림은 안 켜짐`);
+        await page.getByText("무료 알림 3개까지 · 프리미엄 무제한(곧 오픈)").first().waitFor({ timeout: 5000 });
+        await page.evaluate(() => { window.localStorage.removeItem("robom:race-alerts:v1"); window.dispatchEvent(new Event("robom:race-prefs")); });
+      }
+    }
+    // ㉒ open: 알림 한도는 화면에 없다: 숫자 · 프리미엄 글 0, 다른 대회 3개를 켠 뒤 4번째도 켜진다.
+    if (!premiumVisible) {
+      assert.doesNotMatch(await page.locator(".rd-alert").innerText(), /프리미엄|무료|곧 오픈|\d+\s*\/\s*\d+/, `${name}: 알림 칸에 한도 · 프리미엄 글 없음`);
+      assert.equal(await page.locator(".rd-alert a[href='/premium/']").count(), 0, `${name}: 알림 칸에서 /premium/ 길 없음`);
+    }
+    if (!premiumVisible && !piri) {
+      await page.evaluate(() => { window.localStorage.setItem("robom:race-alerts:v1", "e2e-a,e2e-b,e2e-c"); window.dispatchEvent(new Event("robom:race-prefs")); });
+      await page.waitForFunction(() => document.querySelector(".rd-switch")?.getAttribute("aria-checked") === "false", null, { timeout: 5000 });
+      await sw.click();
+      assert.equal(await sw.getAttribute("aria-checked"), "true", `${name}: 4번째 알림 켜짐`);
+      assert.equal(await page.evaluate(() => window.localStorage.getItem("robom:race-alerts:v1").split(",").length), 4, `${name}: 알림 4개 저장`);
+      // 숨은 천장(30)에 닿았을 때만 한 줄 — 숫자는 천장(서버가 주면 그 숫자).
+      await page.evaluate(() => { window.localStorage.setItem("robom:race-alerts:v1", Array.from({ length: 30 }, (_, i) => `e2e-${i}`).join(",")); window.dispatchEvent(new Event("robom:race-prefs")); });
+      await page.waitForFunction(() => document.querySelector(".rd-switch")?.getAttribute("aria-checked") === "false", null, { timeout: 5000 });
+      await sw.click();
+      assert.equal(await sw.getAttribute("aria-checked"), "false", `${name}: 천장에서는 안 켜짐`);
+      await page.getByText("알림은 30개까지 켤 수 있어요").first().waitFor({ timeout: 5000 });
+      await page.evaluate(() => { window.localStorage.removeItem("robom:race-alerts:v1"); window.dispatchEvent(new Event("robom:race-prefs")); });
+    }
 
     // 페이스 계산기: 목표를 바꾸면 평균 페이스와 구간 통과 시각이 바뀐다.
     const pace = page.locator(".rd-pace");
