@@ -1,41 +1,37 @@
-// 러닝 도구 모음(/tools/, 대개편 11b). 아이콘 + 이름 격자(계산기 11 + 기온별 러닝 복장). 목록은 components/tools/tools.ts 하나.
+// 러닝 도구 모음(/tools/, ⑱-9): 탭 3개(입문 · 공통 · 고수) → 칸. 목록은 lib/tools-engine/registry.ts(쪽이 열린 것만 — components/tools/open-pages.ts).
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { AppShell } from "@/components/shell";
-import { Glyph } from "@/components/icons";
 import { PageHeader } from "@/components/ui";
-import { Card } from "@/components/ui/ds";
-import { RUNNING_TOOLS, TOOL_LINKS } from "@/components/tools/tools";
+import { copyOf } from "@/components/tools/engine-copy";
+import { isOpenTool, openToolHref } from "@/components/tools/open-pages";
+import { ToolTabs, type ToolTile } from "@/components/tools/ToolTabs";
+import { TOOL_TIERS, toolsOfTier, type ToolTier } from "@/lib/tools-engine/registry";
 import { breadcrumbList, pageMeta } from "@/lib/seo";
 import { SITE_ORIGIN } from "@/lib/site";
 import "@/components/tools/page.css";
 
 const PATH = "/tools/";
-const ALL = [...RUNNING_TOOLS, ...TOOL_LINKS];
+
+const TILES = Object.fromEntries(TOOL_TIERS.map((tier) => [tier, toolsOfTier(tier).filter((tool) => isOpenTool(tool.slug)).map((tool): ToolTile => {
+  const copy = copyOf(tool.slug);
+  return { slug: tool.slug, href: openToolHref(tool.slug), title: tool.title, sub: copy.sub, glyph: copy.glyph, ...(tool.tier !== tier ? { from: tool.tier } : {}) };
+})])) as Record<ToolTier, ToolTile[]>;
+const ALL = [...new Map(TOOL_TIERS.flatMap((tier) => TILES[tier]).map((tile) => [tile.href, tile])).values()];
 
 export const metadata: Metadata = pageMeta({
-  title: "러닝 도구 · 페이스 계산기·기록 예측·심박 구간·구간표",
-  description: "페이스 계산기, 기록 예측, 훈련 페이스, 심박 구간, 대회 구간표, 물·젤 계획, 러닝머신 속도, 더위 페이스, 트랙 랩타임, 케이던스, 칼로리, 기온별 복장. 가입 없이 무료로 쓰는 로봄 러닝 도구 모음이에요.",
+  title: "러닝 도구 · 걷뛰 타이머 · 페이스 계산기 · 기록 예측 · 심박 구간",
+  description: "처음 달리는 사람을 위한 걷뛰 타이머 · 몇 바퀴 · 해 지기 전에부터 페이스 계산기 · 기록 예측 · 훈련 페이스 · 심박 구간까지. 입문 · 공통 · 고수 탭으로 나눈 로봄 러닝 도구, 가입 없이 무료예요.",
   path: PATH,
 });
 
 export default function ToolsPage() {
   return (
     <AppShell active="tools">
-      <PageHeader title="러닝 도구" meta={`${ALL.length}가지 · 가입 없이 무료 · 넣은 값 기억`} />
-      <ul className="tl-grid">
-        {ALL.map((tool) => (
-          <li key={tool.href}>
-            <Card className="tl-card" href={tool.href}>
-              <span className="tl-card-ic" aria-hidden="true"><Glyph name={tool.glyph} size={26} /></span>
-              <b className="tl-card-t">{tool.title}</b>
-              <span className="tl-card-s">{tool.sub}</span>
-            </Card>
-          </li>
-        ))}
-      </ul>
+      <PageHeader title="러닝 도구" meta={`${ALL.length}가지 · 가입 없이 무료`} />
+      <ToolTabs tiles={TILES} />
       <JsonLd graph={[
-        { "@type": "CollectionPage", "@id": `${SITE_ORIGIN}${PATH}#page`, name: "러닝 도구", url: `${SITE_ORIGIN}${PATH}`, inLanguage: "ko-KR", hasPart: ALL.map((tool) => ({ "@type": "WebPage", name: tool.title, url: `${SITE_ORIGIN}${tool.href}` })) },
+        { "@type": "CollectionPage", "@id": `${SITE_ORIGIN}${PATH}#page`, name: "러닝 도구", url: `${SITE_ORIGIN}${PATH}`, inLanguage: "ko-KR", hasPart: ALL.map((tile) => ({ "@type": "WebPage", name: tile.title, url: `${SITE_ORIGIN}${tile.href}` })) },
         breadcrumbList([{ name: "러닝 도구", path: PATH }]),
       ]} />
     </AppShell>
