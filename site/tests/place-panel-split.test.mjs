@@ -50,6 +50,8 @@ test("칸 조각: 시·도마다 하나 · 모든 장소의 사진 · 안내가 
     assert.ok(code.length < 200_000, `${name} 조각 ${code.length}B`);
     const part = JSON.parse(code.replace(/^export default /, "").replace(/;$/, ""));
     assert.deepEqual(part.meta, meta);
+    // 조각에는 그 시·도 장소만(빠짐 0 · 다른 시·도 섞임 0 → 조각 합 = 원본 · 겹침 0).
+    assert.deepEqual(Object.keys(part.places).sort(), places.filter((item) => item.sido === name).map((place) => place.id).sort(), `${name} 조각 장소 = 그 시·도 장소`);
     for (const place of places.filter((item) => item.sido === name)) {
       const entry = part.places[place.id];
       assert.ok(entry, `${place.id} 조각에 있음`);

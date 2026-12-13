@@ -69,7 +69,10 @@ test("가입 4단계 쪽(§39): 정적 HTML 은 확인 중 모습, 검색 제외
 
 test("첫 화면·회원 화면의 작은 스크립트는 세션 값을 읽지 않고 있는지만 본다", async () => {
   const home = (await page("/")).html;
-  assert.match(home, /try\{if\(localStorage\.getItem\("robom-auth"\)\)location\.replace\("\/today\/"\)\}catch\(e\)\{\}/);
+  const go = '<script>try{if(location.pathname==="/"&&localStorage.getItem("robom-auth"))location.replace("/today/")}catch(e){}</script>';
+  assert.ok(home.includes(go), "첫 화면 넘김: \"/\" 에서 세션 표시가 있는지만 본다");
+  // 머리 맨 앞(스타일·글꼴보다 먼저) — 스타일을 기다리지 않아 회원이 첫 화면을 보지 않는다(12/11).
+  assert.ok(home.indexOf(go) < home.indexOf('rel="stylesheet"'), "넘김 스크립트는 스타일보다 앞");
   const today = await page("/today/");
   assert.match(today.html, /try\{if\(localStorage\.getItem\("robom-auth"\)\)document\.documentElement\.dataset\.member="1"\}catch\(e\)\{\}/);
   assert.match(today.visible, /예시 러너의 화면 · 앱에서 달리면 내 기록으로/, "로그인 값이 없는 빌드는 지금 미리 보기 띠 그대로");
