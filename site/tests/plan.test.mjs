@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { ownBoardRoutes, previewRoutes } from "../scripts/site-routes.mjs";
+import { ownBoardRoutes, premiumVisible, previewRoutes } from "../scripts/site-routes.mjs";
 
 const workerUrl = new URL("../dist/server/index.js", import.meta.url);
 workerUrl.searchParams.set("test", `plan-${process.pid}-${Date.now()}`);
@@ -58,6 +58,8 @@ test("/plan 은 머리줄(내 플랜 · 이번 주 분 · 만들기 둘) · 판 
   assert.ok(!visible.includes('class="pd-grid"'), "판은 하이드레이션 뒤");
   // 예시 러너 플랜 화면(10주 달력 · 주간 거리 · 고른 날 · 자동 조정 · 내 페이스)은 없다.
   for (const gone of ["plan-pcard", "plan-cal-card", "plan-chart", "plan-daycard", "plan-adj", "plan-pace", "무료 맞춤 플랜", "휴대폰으로 보내기", "안중근", "4주차"]) assert.ok(!visible.includes(gone), `옛 화면 ${gone} 없음`);
+  // ㉒ 22-W0: open 단계에는 가린 값 · 프리미엄 칩이 없다(paid 쪽 잠금 풀기 전체는 22-P1).
+  if (!premiumVisible) assert.equal(count(visible, "ui-locked-value") + count(visible, 'class="ui-pchip"'), 0, "open: 가린 값 · 프리미엄 칩 없음");
   // 플랜 고르기: 57개(달리기 37 + 헬스 20). 내 답이 없으면 추천 · 내 등급 딱지 없이 [목표 고르기] + 전체(수준 순서).
   assert.match(visible, /플랜 고르기 <span class="plan-count num">57<\/span>/);
   assert.match(visible, /<p class="plan-gask"><span data-copy="empty">목표를 고르면 맞는 플랜을 골라 드려요<\/span><a href="\/plan\/new\/" class="ui-btn ui-btn--secondary ui-btn--sm">목표 고르기<\/a><\/p>/);
