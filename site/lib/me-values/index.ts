@@ -8,8 +8,12 @@ export const ME_STORAGE_KEY = "robom:me:v1";
 
 export type MeRace = { km: number; sec: number; /** 달린 날(YYYY-MM-DD). 없어도 됨. */ date?: string };
 export type MeValues = {
-  race?: MeRace; hrMax?: number; hrRest?: number; weightKg?: number; age?: number;
-  /** 내 수준(⑱-2 9단계 0~8). 기록 화면 "○○로 올릴까요?" [네] · 훈련 화면이 같이 써요. */
+  race?: MeRace;
+  hrMax?: number;
+  hrRest?: number;
+  weightKg?: number;
+  age?: number;
+  /** 내 수준 9단계(⑱-1 · ⑱-2, 0~8). 수준 칩으로 고르거나 기록 화면 "○○로 올릴까요?" [네]로 정해요. 없으면 기록으로 정해요. */
   fitLevel?: FitLevel;
 };
 
