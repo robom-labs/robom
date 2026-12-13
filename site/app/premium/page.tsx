@@ -3,13 +3,16 @@
 // 순서: 머리(이벤트 칩 + 이름) → 값 3장(한 달 → 1년 → 창립 러너 평생) → 무료 › 프리미엄 → 결제·환불 한 줄 → 질문.
 // 12/11 지움: 어두운 히어로(약속 3줄 · 값 한 줄 — 값 카드와 같은 말), "사전 체험 · 남은 개수"(웹은 늘 처음 개수 — 못 세는 숫자),
 // 19줄 비교표(무료 › 프리미엄 줄로), "결제 없음" 네 번(맨 아래 한 줄로), 질문 중 그 한 줄과 같은 말 둘.
+// ㉒(REVISION §65-3 나): open 단계(PREMIUM_VISIBLE 거짓)에는 이 화면 대신 넘기는 화면(components/launch) + noindex. 아래 화면은 paid 갈래에서만 보인다.
 import { BreadcrumbLd } from "@/components/seo/JsonLd";
 import type { Metadata } from "next";
 import { IconChevronRight, IconHelp, IconInfo, IconMail } from "@/components/icons";
+import { LaunchRedirectScreen } from "@/components/launch/LaunchRedirect";
 import { AppShell } from "@/components/shell";
 import { A, Accordion, Card, CardTitle, PageHeader, SectionTitle } from "@/components/ui";
+import { launchRedirectMeta } from "@/lib/launch";
 import { pageMeta } from "@/lib/seo";
-import { PREMIUM_NAME, PREMIUM_PLANS, PREMIUM_STATUS, REFUND_PROMISE, SUPPORT_EMAIL, mailto, won, type PremiumPlan } from "@/lib/site";
+import { PREMIUM_NAME, PREMIUM_PLANS, PREMIUM_VISIBLE, PREMIUM_STATUS, REFUND_PROMISE, SUPPORT_EMAIL, mailto, won, type PremiumPlan } from "@/lib/site";
 import { PremiumPlans } from "./PremiumPlans";
 import { LIFETIME_LATER } from "./premium-values";
 import "./premium.css";
@@ -19,7 +22,7 @@ const monthly = plan("monthly");
 const yearly = plan("yearly");
 const lifetime = plan("lifetime");
 
-export const metadata: Metadata = pageMeta({
+export const metadata: Metadata = !PREMIUM_VISIBLE ? launchRedirectMeta("/premium/") : pageMeta({
   title: PREMIUM_NAME,
   description: `${PREMIUM_STATUS}. 지금은 결제 없음. 오픈하면 한 달 ${won(monthly.price)} · 1년 ${won(yearly.price)} · 창립 러너 평생 ${won(lifetime.price)}(첫 1,000명, 그 뒤 ${won(LIFETIME_LATER)}), ${REFUND_PROMISE}.`,
   path: "/premium/",
@@ -33,6 +36,7 @@ const FAQS: { q: string; a: string; link?: { href: string; label: string } }[] =
 ];
 
 export default function PremiumPage() {
+  if (!PREMIUM_VISIBLE) return <LaunchRedirectScreen kind="premium" />;
   return (
     <AppShell active="premium">
       <p className="pm-eb"><i aria-hidden="true" />{PREMIUM_STATUS}</p>
