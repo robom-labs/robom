@@ -1,12 +1,15 @@
 "use client";
 // 아래 "플랜 고르기": 목표별 갤러리(추천·5K·10K·하프·풀·평소·헬스). 고르면 맞춤 플랜 만들기에 그 값이 채워진다.
-import { useState } from "react";
+// 추천 · "내 등급"은 이 기기의 내 답(만들기에서 저장한 플랜 입력 · 내 값 기록)으로만. 답이 없으면 딱지 없이 수준 순서 + [목표 고르기].
+import { useEffect, useMemo, useState } from "react";
 import { A, Chip, DistanceChip, PremiumChip, SectionTitle, buttonClass } from "@/components/ui";
+import { useStoredPlan } from "@/components/plan-day/stores";
 import { DAY_SETS, formatTime, goalTitles, type GoalKey } from "@/data/plan-maker";
-import { GALLERY, GYM_GALLERY, MY_LEVEL, PREVIEW_ANSWERS, levelRange, previewAnswers, recommendFor, type GalleryGroup, type GalleryPlan, type GymPlan } from "@/data/plan";
-import { usePreviewClock } from "@/lib/use-preview-clock";
+import { GALLERY, GYM_GALLERY, levelRange, type GalleryGroup, type GalleryPlan, type GymPlan } from "@/data/plan";
+import { ME_STORAGE_KEY, parseMe } from "@/lib/me-values";
+import { byLevel, myAnswers, recommendMine, type MyAnswers } from "@/lib/plan-day/gallery";
 
-type Filter = "rec" | GalleryGroup | "헬스";
+type Filter = "rec" | "all" | GalleryGroup | "헬스";
 const GROUPS: readonly GalleryGroup[] = ["5K", "10K", "하프", "풀", "평소"];
 const DIST_GROUP = { "5K": "5k", "10K": "10k", 하프: "half", 풀: "full", 평소: "etc" } as const;
 const BASE_KM: Record<GalleryGroup, number> = { "5K": 20, "10K": 26, 하프: 30, 풀: 38, 평소: 22 };
@@ -36,44 +39,65 @@ function goalOf(name: string): number | null {
   return null;
 }
 
-/** 맞춤 플랜 만들기로 넘기는 값: 거리·목표 기록·기간·가입 목표·요일(주 횟수가 같으면 가입 요일, 아니면 기본 묶음)·등급.
- *  가입 요일은 미리 보기 시계로 민 요일(previewAnswers)을 넘긴다. */
-export function makerHref(plan: GalleryPlan, answerDays: readonly number[] = PREVIEW_ANSWERS.weekdays) {
+/** 맞춤 플랜 만들기로 넘기는 값: 거리·목표 기록·기간·요일(주 횟수가 내 요일 수와 같으면 내 요일, 아니면 기본 묶음)·등급(내 등급, 없으면 플랜 기준). */
+export function makerHref(plan: GalleryPlan, answers: MyAnswers | null = null) {
   const dist = plan.group === "평소" ? "10K" : plan.group;
   const seconds = plan.group === "평소" ? null : goalOf(plan.name);
   const goal = seconds === null ? "none" : formatTime(seconds);
-  const level = Math.min(3, Math.max(0, Math.max(plan.min, Math.min(plan.max, PREVIEW_ANSWERS.level))));
+  const level = Math.min(3, Math.max(0, Math.max(plan.min, Math.min(plan.max, answers?.level ?? plan.min))));
   const count = Math.min(6, Math.max(3, plan.perWeek));
-  const weekdays = answerDays.length === count ? answerDays : DAY_SETS[count];
-  const params = new URLSearchParams({ dist, goal, mode: "period", weeks: String(plan.weeks), days: weekdays.join(","), level: String(level), goals: PREVIEW_ANSWERS.goals.join(",") });
+  const weekdays = answers?.weekdays.length === count ? answers.weekdays : DAY_SETS[count];
+  const goals: GoalKey[] = seconds === null ? ["finish"] : ["record"];
+  const params = new URLSearchParams({ dist, goal, mode: "period", weeks: String(plan.weeks), days: weekdays.join(","), level: String(level), goals: goals.join(",") });
   return `/plan/new/?${params.toString()}`;
 }
 
+/** 이 기기의 내 값(최근 기록). 정적 HTML 에서는 없음. */
+function useMeRaw() {
+  const [raw, setRaw] = useState<string | null>(null);
+  useEffect(() => {
+    const read = () => { try { setRaw(window.localStorage.getItem(ME_STORAGE_KEY)); } catch { setRaw(null); } };
+    read();
+    window.addEventListener("robom:me", read);
+    window.addEventListener("storage", read);
+    return () => { window.removeEventListener("robom:me", read); window.removeEventListener("storage", read); };
+  }, []);
+  return raw;
+}
+
 export function PlanGallery({ current }: { current: string | null }) {
-  const [filter, setFilter] = useState<Filter>("rec");
-  const answerDays = previewAnswers(usePreviewClock()).weekdays;
+  const stored = useStoredPlan();
+  const meRaw = useMeRaw();
+  const answers = useMemo(() => myAnswers(stored?.input, parseMe(meRaw)), [stored, meRaw]);
+  const rec = useMemo(() => recommendMine(GALLERY, answers), [answers]);
+  const [picked, setPicked] = useState<Filter | null>(null);
+  const filter: Filter = picked ?? (rec.length ? "rec" : "all");
+  const level = answers?.level ?? null;
   const filters: { key: Filter; label: string; count: number }[] = [
-    { key: "rec", label: "추천", count: 8 },
+    ...(rec.length ? [{ key: "rec" as Filter, label: "추천", count: rec.length }] : [{ key: "all" as Filter, label: "전체", count: GALLERY.length }]),
     ...GROUPS.map((group) => ({ key: group as Filter, label: group, count: GALLERY.filter((plan) => plan.group === group).length })),
     { key: "헬스", label: "헬스", count: GYM_GALLERY.length },
   ];
   const total = GALLERY.length + GYM_GALLERY.length;
-  const fit = (min: number, max: number) => MY_LEVEL >= min && MY_LEVEL <= max;
+  const fit = (min: number, max: number) => level !== null && level >= min && level <= max;
   let runs: GalleryPlan[] = [];
   let gyms: GymPlan[] = [];
   const reasons = new Map<string, GoalKey | null>();
   if (filter === "rec") {
-    const rec = recommendFor(PREVIEW_ANSWERS.goals, PREVIEW_ANSWERS.level, PREVIEW_ANSWERS.weekdays.length);
-    rec.runs.forEach((item) => reasons.set(item.plan.name, item.goal));
-    runs = rec.runs.map((item) => item.plan);
-    gyms = [rec.gym];
+    rec.forEach((item) => reasons.set(item.plan.name, item.goal));
+    runs = rec.map((item) => item.plan);
   }
-  else if (filter === "헬스") gyms = [...GYM_GALLERY];
-  else { const list = GALLERY.filter((plan) => plan.group === filter); runs = [...list.filter((plan) => plan.name === current || fit(plan.min, plan.max)), ...list.filter((plan) => plan.name !== current && !fit(plan.min, plan.max))]; }
+  else if (filter === "all") runs = byLevel(GALLERY);
+  else if (filter === "헬스") gyms = level === null ? [...GYM_GALLERY] : [...GYM_GALLERY.filter((plan) => fit(plan.min, plan.max)), ...GYM_GALLERY.filter((plan) => !fit(plan.min, plan.max))];
+  else { const list = byLevel(GALLERY.filter((plan) => plan.group === filter)); runs = [...list.filter((plan) => plan.name === current || fit(plan.min, plan.max)), ...list.filter((plan) => plan.name !== current && !fit(plan.min, plan.max))]; }
+  const setFilter = setPicked;
 
   return (
     <section className="plan-gallery" aria-labelledby="plan-gallery-title">
-      <SectionTitle id="plan-gallery-title" action={<span className="ui-meta">{filter === "rec" ? `목표 ${goalTitles(PREVIEW_ANSWERS.goals)} · 주 ${PREVIEW_ANSWERS.weekdays.length}회 먼저` : "내 등급 먼저"}</span>}>플랜 고르기 <span className="plan-count num">{total}</span></SectionTitle>
+      <SectionTitle id="plan-gallery-title" action={answers ? <span className="ui-meta">{answers.goals.length ? `목표 ${goalTitles(answers.goals)}` : "내 등급 먼저"}</span> : undefined}>플랜 고르기 <span className="plan-count num">{total}</span></SectionTitle>
+      {answers ? null : (
+        <p className="plan-gask"><span data-copy="empty">목표를 고르면 맞는 플랜을 골라 드려요</span><A className={buttonClass({ variant: "secondary", size: "sm" })} href="/plan/new/">목표 고르기</A></p>
+      )}
       <div className="plan-gfilters" role="group" aria-label="목표">
         {filters.map((item) => <button key={item.key} type="button" className="ui-chip" aria-pressed={filter === item.key} onClick={() => setFilter(item.key)}>{item.label} <span className="num">{item.count}</span></button>)}
       </div>
@@ -92,7 +116,7 @@ export function PlanGallery({ current }: { current: string | null }) {
               <h3>{plan.name}</h3>
               <p className="ui-meta">{plan.weeks}주 · 주 {plan.perWeek}회 · {levelRange(plan.min, plan.max)}</p>
               <span className="plan-spark" data-g={DIST_GROUP[plan.group]} aria-hidden="true">{shape(plan.weeks, plan.perWeek, plan.group).map((h, i, all) => <i key={i} className={i >= all.length - 2 ? "is-taper" : ""} style={{ height: `${h}%` }} />)}</span>
-              {mine ? <A className={buttonClass({ variant: "secondary", block: true })} href="#plan-cal">달력 보기</A> : <A className={buttonClass({ variant: "secondary", block: true })} href={makerHref(plan, answerDays)}>이 플랜으로 만들기</A>}
+              {mine ? <A className={buttonClass({ variant: "secondary", block: true })} href="#plan-cal">달력 보기</A> : <A className={buttonClass({ variant: "secondary", block: true })} href={makerHref(plan, answers)}>이 플랜으로 만들기</A>}
             </li>
           );
         })}
@@ -100,7 +124,7 @@ export function PlanGallery({ current }: { current: string | null }) {
           <li key={plan.name} className="ui-card plan-gcard">
             <div className="plan-g-tags">
               <Chip tone="green">헬스</Chip>
-              {plan.name === "러너 엉덩이 6주" && current ? <Chip tone="green">진행 중</Chip> : fit(plan.min, plan.max) && <Chip tone="blue">내 등급</Chip>}
+              {fit(plan.min, plan.max) && <Chip tone="blue">내 등급</Chip>}
               {!plan.free && <PremiumChip />}
             </div>
             <h3>{plan.name}</h3>
