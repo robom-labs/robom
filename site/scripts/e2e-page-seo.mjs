@@ -107,6 +107,10 @@ try {
       const near = geoPage.locator('.rc-count-r .ui-seg button:has-text("가까운 순")');
       await near.waitFor();
       await near.evaluate((node) => new Promise((done) => { const tick = () => (Object.keys(node).some((key) => key.startsWith("__react")) ? done() : setTimeout(tick, 50)); tick(); }));
+      // 달력 보기 목록은 "이번 달 남은 대회"라 달 끝이면 2개뿐일 수 있다(12/14: 19일·27일 → [170,281]).
+      // 날짜와 상관없이 다가오는 대회 전부가 나오는 "목록" 보기에서 같은 것(3줄 이상 · 거리순)을 본다.
+      await geoPage.locator('.ui-seg[aria-label="보기 방식"] button:has-text("목록")').click();
+      await geoPage.waitForFunction(() => document.querySelector('.ui-seg[aria-label="보기 방식"] button[aria-pressed="true"]')?.textContent?.includes("목록"));
       assert.equal(await geoPage.evaluate(() => window.__geoAsks), 0, "가까운 순: 누르기 전 위치 요청 0번");
       if (await near.getAttribute("aria-selected") !== "true" && await near.getAttribute("aria-pressed") !== "true") {
         await near.click();
