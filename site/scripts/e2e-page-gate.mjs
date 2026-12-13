@@ -1,5 +1,5 @@
 // 손님/회원 문·내 자료 창구·표시 설정(대개편 0-B 끝난 기준 "폰 탭 5칸 모두 손님이 열림" · 12/9 급한 것 4·5).
-// 1) 손님(로그인 켜진 빌드처럼 가짜 창구 · 로그인 안 함): 오늘·훈련·대회·모임이 로그인 안내 없이 열리고 "전체" 시트가 열린다.
+// 1) 손님(로그인 켜진 빌드처럼 가짜 창구 · 로그인 안 함): 오늘·훈련·대회·모임이 로그인 안내 없이 열리고 머리줄 프로필은 로그인(⑲ — "전체" 시트는 "나"로 합침).
 //    기록·내 정보·설정은 로그인 안내. 저장할 때 뜨는 로그인 시트(신호 "login")는 지금 쪽으로 돌아오는 주소를 단다.
 // 2) 회원 확인 중(로그인 표시 있음 · 창구가 늦게 옴): 설정·내 정보에 예시 러너(피리) 글·숫자 대신 뼈대. 확인 뒤에도 피리 숫자 없음.
 // 3) 표시 설정 마일: 훈련 카드 거리가 mi 로. 4) 끊김 띠가 어느 쪽에서나 한 줄.
@@ -47,10 +47,10 @@ async function contextFor({ seed, hint = false, slowAuth = 0, display } = {}) {
     assert.ok((await page.locator("main").innerText()).trim().length > 40, `손님 ${label}: 내용 있음`);
     assert.equal(await page.locator(`.sh-tabs a[href="${path}"][aria-current="page"]`).count(), 1, `손님 ${label}: 아래 칸 켜짐`);
   }
-  await page.locator(".sh-tab-more").click();
-  await page.locator(".sh-more-who").waitFor();
-  assert.equal(await page.locator('.sh-more-who a[href="/login/"]').count(), 1, "손님 전체 시트: 맨 위 로그인");
-  await page.keyboard.press("Escape");
+  // ⑲ 62-2: "전체" 칸 대신 머리줄 프로필 — 손님은 사람 동그라미 → 로그인(레벨 · 닉네임 0).
+  assert.equal(await page.locator(".sh-tabs button").count(), 0, "손님: 아래 탭에 전체 단추 없음");
+  assert.equal(await page.locator('.sh-top .sh-me[href="/login/"][aria-label="로그인"]').count(), 1, "손님 머리줄 프로필 = 로그인");
+  assert.equal(await page.locator(".sh-top .sh-me-lv, .sh-top .sh-me .me-frame").count(), 0, "손님 머리줄: 레벨 0");
   for (const path of ["/log/", "/me/", "/settings/"]) {
     await page.goto(`${baseUrl}${path}`, { waitUntil: "load" });
     await page.locator(".mb-login-first").waitFor();
@@ -81,6 +81,17 @@ for (const path of ["/settings/", "/me/"]) {
     const html = await page.locator("main").innerHTML();
     assert.equal(html.match(PIRI)?.[0] ?? null, null, `${path} 회원: 숨은 칸까지 예시 러너 숫자 없음`);
     if (path === "/me/") assert.match(await page.locator("main").innerText(), /새벽러너/, "내 정보: 내 닉네임");
+    // ⑲ 62-2: 회원 머리줄 프로필 = 내 레벨 숫자 딱지(내 정보의 레벨과 같음) → "나"(1번) → 설정(2번).
+    const me = page.locator(".sh-top .sh-me[data-member]");
+    await me.waitFor();
+    assert.equal(await me.getAttribute("href"), "/me/", "프로필 한 번 = 나");
+    const tab = (await me.locator(".sh-me-lv").innerText()).trim();
+    assert.match(tab, /^\d+$/, "40px 딱지는 숫자만");
+    if (path === "/me/") {
+      assert.match(await page.locator("main").innerText(), new RegExp(`Lv\\. ${tab}\\b`), "머리줄 레벨 = 내 정보 레벨");
+      assert.equal(await page.locator('.me-hub-foot a[href="/settings/"]').count(), 1, "나 → 설정(2번)");
+      assert.equal(await page.locator(".me-hub-card h2").innerText(), "새벽러너", "나 프로필 카드: 내 닉네임");
+    }
   }
   await context.close();
 }
@@ -114,5 +125,5 @@ for (const path of ["/settings/", "/me/"]) {
 await browser.close();
 await server?.close?.();
 assert.deepEqual(errors.filter((text) => !/Failed to load resource|net::ERR|favicon/.test(text)), [], "콘솔 오류 없음");
-console.log(`gate e2e (${process.env.BROWSER || "chromium"}): 손님 4칸+전체·로그인 안내 3쪽·로그인 시트 · 회원 확인 중 뼈대(피리 0) · 끊김 띠 · 마일 — 통과`);
+console.log(`gate e2e (${process.env.BROWSER || "chromium"}): 손님 5칸·프로필 로그인·로그인 안내 3쪽·로그인 시트 · 회원 확인 중 뼈대(피리 0) · 회원 머리줄 레벨 = 내 정보 · 끊김 띠 · 마일 — 통과`);
 process.exit(0);
