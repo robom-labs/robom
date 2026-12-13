@@ -21,7 +21,7 @@ import { Button } from "@/components/ui/ds";
 import { ReadinessLine } from "@/components/insights/Today";
 import { PLACES, naverMapUrl } from "@/data/places";
 import { getRace } from "@/data/races";
-import { distanceKm, findRegion, isNation, sidoByName, type Region } from "@/data/regions";
+import { REGIONS, distanceKm, findRegion, isNation, migrateRegionKey, sidoByName, type Region } from "@/data/regions";
 import { weekday } from "@/lib/dates";
 import { PREVIEW_ANCHOR, dowOf, shortDayLabel } from "@/lib/preview-clock";
 import { PREVIEW_WEEK, previewSeason, previewYear } from "@/lib/preview-story";
@@ -77,17 +77,19 @@ function memberSession(runner: RunnerView, day: string): MemberSession | null {
 
 export function TodayScreen() {
   const chosen = useRegion();
+  // 내 자료 한 창구: 손님 = 예시(ex), 회원 = 내 플랜, 확인 중 = 뼈대(예시가 잠깐이라도 보이지 않게).
+  const runner = useRunner();
+  // 회원은 가입 때 고른 내 동네를 바로(MemberGate adoptRegion 이 저장하기 전 첫 그림부터) — 동네 고르기 칸이 떴다 사라지며 아래를 밀지 않게.
+  const memberRegion = runner.status === "member" && runner.me.regionLabel ? findRegion(migrateRegionKey(runner.me.regionLabel)) ?? REGIONS.find((item) => item.label === runner.me.regionLabel) ?? null : null;
   // 동네를 안 골랐으면("전국") 기본 동네로 바로 보여 준다(위치 없이도 바로 · 첫 화면과 같은 기본값, 저장하지 않음).
-  const picked = !isNation(chosen);
-  const region: Region = picked ? chosen : findRegion(TODAY_DEFAULT_REGION) ?? chosen;
+  const picked = !isNation(chosen) || memberRegion !== null;
+  const region: Region = !isNation(chosen) ? chosen : memberRegion ?? findRegion(TODAY_DEFAULT_REGION) ?? chosen;
   const weather = useWeather(region);
   const todayIso = useToday();
   const clock = useKoreaClock();
   const [pick, setPick] = useState<number | null>(null);
   const alertIds = useRaceAlerts();
   const signup = useSignupGoals();
-  // 내 자료 한 창구: 손님 = 예시(ex), 회원 = 내 플랜, 확인 중 = 뼈대(예시가 잠깐이라도 보이지 않게).
-  const runner = useRunner();
   const ex = exampleOf(runner);
   const checking = runner.status === "checking";
   // 회원(§4-17·§57): 위 칸은 그대로, 오른쪽 칸은 회원 자료(플랜이 있으면 오늘 할 일 하나). MemberGate 가 넣는다.

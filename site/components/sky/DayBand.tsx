@@ -43,6 +43,10 @@ export function DayBand({ strip, sun, ranks, now, selected, onSelect, title, fro
   });
 
   const pick = (hour: number) => onSelect(Math.max(0, Math.min(23, hour)));
+  // [숫자] 줄: 3시간마다 + 띠에서 고른 시각. 줄을 누를 때는 줄 목록이 그대로(누른 줄 위 칸이 빠지며 밀리지 않게) — 그때 있던 덧칸을 붙들어 둔다.
+  const [pinned, setPinned] = useState<number | null>(null);
+  const baseRows = numberRows(from, null);
+  const extraRow = selected != null && !baseRows.includes(selected) ? selected : pinned;
   const fromPointer = (event: PointerEvent<HTMLDivElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
     pick(Math.floor(((event.clientX - box.left) / Math.max(1, box.width)) * 24));
@@ -114,11 +118,11 @@ export function DayBand({ strip, sun, ranks, now, selected, onSelect, title, fro
         <>
           <div className="db-rows">
             <p className="db-row db-row-hd" aria-hidden="true"><span>시각</span><span /><span>기온</span><span>바람</span><span>비</span><span>점수</span></p>
-            {numberRows(from, selected).map((hour) => {
+            {numberRows(from, extraRow).map((hour) => {
               const cell = at(hour);
               if (!cell) return null;
               return (
-                <button key={hour} type="button" className="db-row" aria-pressed={selected === hour} onClick={() => pick(hour)} aria-label={hourSay(cell)}>
+                <button key={hour} type="button" className="db-row" aria-pressed={selected === hour} onClick={() => { setPinned(extraRow); pick(hour); }} aria-label={hourSay(cell)}>
                   <b>{hour}시</b><Glyph name={skyGlyph(cell.cond, isDark(hour + 0.5, sun))} size={20} /><span className="num">{Math.round(cell.temp)}°</span><span>{Math.round(cell.wind)}m/s</span><span>{Math.round(cell.pop)}%</span><b className="num" data-level={cell.level}>{cell.score}</b>
                 </button>
               );

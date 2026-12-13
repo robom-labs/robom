@@ -80,7 +80,21 @@ async function open({ width = 390, height = 844, userAgent, seed, hint = false, 
     window.__cls = 0;
     window.__clsShell = 0;
     const shell = (node) => node?.nodeType === 1 && node.matches(".sh-page, .sh-top, .sh-top *, .sh-preview, .sh-preview *");
-    try { new PerformanceObserver((list) => { for (const entry of list.getEntries()) if (!entry.hadRecentInput) { window.__cls += entry.value; if (entry.sources.some((source) => shell(source.node))) window.__clsShell += entry.value; } }).observe({ type: "layout-shift", buffered: true }); } catch { /* 웹킷은 layout-shift 를 모름 */ }
+    // 밀림마다 무엇이 얼마나 움직였는지(sources)도 적어 둔다 — CLS 가 넘으면 시험 로그에 바로 보이게.
+    window.__clsLog = [];
+    const name = (node) => {
+      if (!node) return "?";
+      const el = node.nodeType === 1 ? node : node.parentElement;
+      if (!el) return "?";
+      const cls = typeof el.className === "string" ? el.className.trim().split(/\s+/).filter(Boolean).slice(0, 2).join(".") : "";
+      return `${node.nodeType === 1 ? "" : "글@"}${el.tagName.toLowerCase()}${cls ? `.${cls}` : ""}`;
+    };
+    try { new PerformanceObserver((list) => { for (const entry of list.getEntries()) if (!entry.hadRecentInput) {
+      const inShell = entry.sources.some((source) => shell(source.node));
+      window.__cls += entry.value;
+      if (inShell) window.__clsShell += entry.value;
+      window.__clsLog.push({ at: Math.round(entry.startTime), value: entry.value, shell: inShell, sources: entry.sources.map((source) => `${name(source.node)} y${Math.round(source.previousRect.y)}→${Math.round(source.currentRect.y)} h${Math.round(source.previousRect.height)}→${Math.round(source.currentRect.height)}`) });
+    } }).observe({ type: "layout-shift", buffered: true }); } catch { /* 웹킷은 layout-shift 를 모름 */ }
   });
   if (seed) await context.addInitScript((value) => { window.__robomAuthMock = value; }, seed);
   if (hint) await context.addInitScript(() => { try { localStorage.setItem("robom-auth", "{}"); } catch { /* 없음 */ } });
@@ -185,9 +199,9 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   const h1 = (await page.locator(".td-hd h1").innerText()).trim();
   assert.match(h1, /^내일 (새벽|오전) \d+시에 /, `밤: 내일 아침 (${h1})`);
   assert.doesNotMatch(h1, /밤 1[01]시|오늘/, `밤: 지난 시각을 권하지 않음 (${h1})`);
-  assert.equal(await page.locator(".td-hd h1[data-night]").count(), 1);
-  assert.match(await page.locator(".td-bh").innerText(), /내일 하루/);
-  assert.match(await page.locator(".td-vd").innerText(), /오늘은 푹 쉬어요/);
+  assert.equal(await page.locator(".td-hd h1[data-night]").count(), 1, "밤: 추천 줄은 밤 모습");
+  assert.match(await page.locator(".td-bh").innerText(), /내일 하루/, "밤: 하루 띠는 내일 하루");
+  assert.match(await page.locator(".td-vd").innerText(), /오늘은 푹 쉬어요/, "밤: 하늘 창 한마디");
   assert.match(await page.locator(".td-wear-at").innerText(), /^내일 /, "밤: 옷차림도 내일 그 시간");
   assert.equal(await page.locator(".db-now").count(), 0, "밤: 내일 띠에는 지금 바늘 없음");
   assert.equal(await page.locator(".td-sky[data-time=night]").count(), 1, "밤 10시 반: 하늘 창은 밤");
@@ -208,7 +222,7 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   const action = page.locator(".td-acts .ds-btn--primary");
   assert.equal(await action.innerText(), "플랜 시작하기");
   assert.equal(await action.getAttribute("href"), "/plan/");
-  assert.match(await page.locator(".td-hd h1").innerText(), /가볍게 20분|오늘 날씨/);
+  assert.match(await page.locator(".td-hd h1").innerText(), /가볍게 20분|오늘 날씨/, "회원: 추천 한 문장");
   await countLoc(page);
   await context.close();
 }
@@ -247,7 +261,7 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   const { context, page } = await open({ region: "서울 마포구", tune: () => ({ pm25: 60 }) });
   await page.goto(`${baseUrl}/today/`, { waitUntil: "load" });
   await scoreShown(page);
-  assert.match(await page.locator(".td-sky .tw-air").innerText(), /미세먼지 나쁨/);
+  assert.match(await page.locator(".td-sky .tw-air").innerText(), /미세먼지 나쁨/, "미세먼지 자료가 있으면 알약");
   await countLoc(page);
   await context.close();
 }
@@ -259,10 +273,13 @@ if (browserType === chromium) {
     await page.goto(`${baseUrl}/today/`, { waitUntil: "load" });
     await scoreShown(page);
     await page.waitForTimeout(1500);
-    const { all, shell } = await page.evaluate(() => ({ all: window.__cls, shell: window.__clsShell }));
+    const { all, shell, log } = await page.evaluate(() => ({ all: window.__cls, shell: window.__clsShell, log: window.__clsLog }));
     const mine = all - shell;
     console.log(`  ${label} 폰 CLS ${all.toFixed(3)} (오늘 화면 ${mine.toFixed(3)} · 공용 틀 ${shell.toFixed(3)})`);
-    assert.ok(mine <= 0.1, `${label}: 오늘 화면 CLS ${mine.toFixed(3)} > 0.1`);
+    // 밀림 하나하나(0.001 이상): 시각 · 값 · 틀 몫인지 · 움직인 요소(위치 y · 높이 h 전→후)
+    const shifts = log.filter((entry) => entry.value >= 0.001).map((entry) => `    ${entry.at}ms ${entry.value.toFixed(3)}${entry.shell ? " [틀]" : ""} ${entry.sources.join(" | ")}`);
+    if (shifts.length) console.log(shifts.join("\n"));
+    assert.ok(mine <= 0.1, `${label}: 오늘 화면 CLS ${mine.toFixed(3)} > 0.1\n${shifts.filter((line) => !line.includes("[틀]")).join("\n")}`);
     // 손님은 틀도 그대로라 전체가 0.1 이하여야 한다. 회원(로그인 표시)은 미리 보기 띠가 하이드레이션 뒤 사라지는 틀 몫이 있어 REQUESTS(0-B)로.
     if (label === "손님") assert.ok(all <= 0.1, `${label}: 폰 CLS ${all.toFixed(3)} > 0.1`);
     await countLoc(page);
@@ -354,7 +371,7 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   assert.match(tip, /-?\d+°/, `${width}: 기온`);
   assert.match(tip, /바람 \d+m\/s/, `${width}: 바람`);
   assert.match(tip, /비 \d+%/, `${width}: 비`);
-  assert.equal(await band.getAttribute("aria-valuenow"), "15");
+  assert.equal(await band.getAttribute("aria-valuenow"), "15", `${width}: 누른 시각 = 슬라이더 값`);
   assert.match(await band.getAttribute("aria-valuetext") ?? "", /^오후 3시 \d+점 .+, 기온 -?\d+도, 바람 [\d.]+m\/s, 비 \d+%$/, `${width}: 화면 읽기 글`);
   assert.match(await page.locator(".td-wear-at").innerText(), /오후 3시/, `${width}: 옷차림도 그 시각`);
   // 풍선이 화면 · 카드 밖으로 넘치지 않음
@@ -373,8 +390,11 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   const rows = page.locator(".db-rows button.db-row");
   assert.ok(await rows.count() >= 2, `${width}: 숫자 줄`);
   assert.equal(await page.locator(".db table, .db [role=table], .db [role=grid]").count(), 0, `${width}: 숫자 보기도 표 아님`);
+  const rowHours = await rows.locator("b").allInnerTexts();
   await rows.nth(1).click();
-  assert.equal(await rows.nth(1).getAttribute("aria-pressed"), "true");
+  assert.deepEqual(await rows.locator("b").allInnerTexts(), rowHours, `${width}: 줄을 눌러도 줄 목록은 그대로(밀림 없음)`);
+  assert.equal(await rows.nth(1).getAttribute("aria-pressed"), "true", `${width}: 누른 줄(${rowHours[1]})이 골라짐`);
+  assert.equal(await page.locator(".db-rows button.db-row[aria-pressed=true]").count(), 1, `${width}: 고른 줄은 하나`);
   assert.equal(await page.locator(OLD_BARS).count(), 0, `${width}: 눌러 본 뒤에도 표 · 막대 0`);
   assert.deepEqual(await captionsUnder(page), [], `${width}: 눌러 본 뒤에도 그림 아래 풀이 줄 0`);
   // 챙길 것: 알약을 누르면 챙김, [+] → 적어서 더하기
@@ -385,7 +405,7 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   await page.locator("#td-carry-in").fill("이어폰");
   await page.locator(".td-carry-add button[type=submit]").click();
   await page.locator(".td-carry li[data-mine]").first().waitFor();
-  assert.match(await page.locator(".td-carry li[data-mine]").first().innerText(), /이어폰/);
+  assert.match(await page.locator(".td-carry li[data-mine]").first().innerText(), /이어폰/, `${width}: 적은 챙길 것이 알약으로`);
   await countLoc(page);
   await context.close();
 }

@@ -162,6 +162,8 @@
   .td-main > .td-wear { order: 1; }
   .td-main .td-work { order: 0; }
   .td-main .td-sum { order: 2; }
+  /* 회원 확인 중 뼈대는 옷차림 다음 자리(회원 칸이 들어올 자리) — 옷차림 위에 서서 사라지며 밀지 않게 */
+  .td-main .td-side-wait { order: 2; }
   .td-carry ul { grid-template-columns: minmax(0, 1fr); }
   .td-work { padding: 20px 18px 18px; border-radius: 20px; }
   .td-work-t { font-size: 28px; }
@@ -249,3 +251,6 @@
 .td-fold-in .td-fold-sum .td-streak { margin-top: 0; }
 .td-fold-in .td-fold-work .ins-rdl:first-child, .td-fold-in .td-fold-work .td-coach:first-child { margin-top: 0; }
 .td-fold-link { display: flex; align-items: center; justify-content: center; gap: var(--sp-1); min-height: var(--tap); color: var(--sub); font-weight: var(--fw-bold); }
+
+/* 로그인 표시가 있는 브라우저(회원 확인 중 · 첫 그림 전 SessionHint)는 동네 고르기 첫 칸을 그리지 않는다 — 회원은 내 동네로 바로 들어와 칸이 떴다 사라지며 밀지 않게. */
+html[data-member="1"] .mb-preview .td-pick { display: none; }
