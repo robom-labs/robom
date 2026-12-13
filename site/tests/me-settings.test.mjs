@@ -149,8 +149,9 @@ test("/settings/ 는 목차(알림 먼저)·연결 3줄·표시 저장을 갖춘
   for (const word of ["거리 단위", "페이스 표시", "주 시작 요일", "이 브라우저에 저장됨", "날씨 동네"]) assert.ok(display.includes(word), `표시: ${word}`);
   // 대개편 9: 어느 화면도 읽지 않는 줄(시간 표시·옷차림)은 저장해도 바뀌는 것이 없어 보이지 않는다(가짜 동작 금지).
   for (const word of ["시간 표시", "옷차림 캐릭터", "옷차림 고르기"]) assert.ok(!display.includes(word), `표시: ${word} 없음`);
-  // 위치 문구(0-B 부탁): 좌표는 보내거나 저장하지 않고, 찾은 동네 이름만 이 브라우저에.
-  assert.ok(display.includes("좌표는 보내거나 저장하지 않고, 찾은 동네 이름만 이 브라우저에"), "표시: 위치 문구");
+  // 위치 문구(0-B 부탁 · ⑲ #237): 좌표는 이 기기에서만 · 서버엔 시·군·구만(방침과 같은 뜻).
+  assert.ok(display.includes("좌표는 이 기기에서만 · 서버엔 시·군·구만"), "표시: 위치 문구");
+  assert.ok(!display.includes("찾은 동네 이름만 이 브라우저에"), "표시: 방침과 다른 옛 위치 문구 없음");
   // 켜짐·꺼짐은 누르는 알약이 아니라 글자(12/9: 초록 알약이 스위치처럼 보임).
   const notify = block(main, '<section class="ui-card st-panel" id="st-notify"');
   assert.equal(count(notify, "ui-chip--green"), 0, "알림: 초록 알약 없음");

@@ -634,7 +634,7 @@ test("네이버 소유확인과 검색엔진 접근 계약은 빌드 결과에 �
 test("지원·정책·라이선스 경로를 유지한다", async () => {
   const routes = [
     ["/support", "고객센터"], ["/privacy", "개인정보처리방침"], ["/privacy/outbom", "야외봄 개인정보처리방침"],
-    ["/privacy/homebom", "청약봄 개인정보처리방침"], ["/privacy/runningbom", "러닝봄 개인정보처리방침"],
+    ["/privacy/homebom", "청약봄 개인정보처리방침"], ["/privacy/runningbom", "로봄 앱 개인정보처리방침"],
     ["/privacy/certbom", "자격증봄 개인정보처리방침"],
     ["/terms", "이용약관"], ["/licenses", "오픈소스 라이선스"], ["/open-source", "오픈소스 라이선스"],
     ["/auth/callback", "계정 없이 계속 이용"],
