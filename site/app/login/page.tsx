@@ -3,6 +3,7 @@
 import type { Metadata } from "next";
 import { RobomLogo } from "@/components/brand/RobomLogo";
 import { LoginPanel } from "@/components/auth/LoginPanel";
+import { PROVIDER_NAMES } from "@/lib/auth/providers";
 import "@/components/auth/auth.css";
 import { PublicLayout } from "@/components/shell";
 import { PLACES } from "@/data/places";
@@ -14,7 +15,7 @@ import "./login.css";
 
 export const metadata: Metadata = pageMeta({
   title: "로그인",
-  description: "카카오·네이버·Google로 로봄을 시작해요. 휴대폰 앱과 같은 계정이고, 가입 없이도 전국 마라톤 대회와 러닝 코스를 볼 수 있어요.",
+  description: `${PROVIDER_NAMES}로 로봄을 시작해요. 휴대폰 앱과 같은 계정이고, 가입 없이도 전국 마라톤 대회와 러닝 코스를 볼 수 있어요.`,
   path: "/login/",
 });
 
