@@ -6,6 +6,7 @@ import { IconArrowRight, IconClose, IconInfo, IconLock } from "@/components/icon
 import { A, Button, Chip } from "@/components/ui";
 import { PROVIDERS, callbackDestination, getAuthBackend, getOnboardingStep, loginErrorFrom, providerInfo, safeNext, stepPath, type LoginError, type ProviderInfo, type ProviderKey } from "@/lib/auth";
 import { LAST_PROVIDER_KEY, PENDING_PROVIDER_KEY } from "@/lib/auth/config";
+import { PROVIDER_NAMES } from "@/lib/auth/providers";
 import { signInWith, signOut, useSession } from "@/lib/auth/session";
 import { mailto } from "@/lib/site";
 import { useAuthAvailable, useInAppBrowser, useQueryParam } from "./hooks";
@@ -85,7 +86,7 @@ export function LoginPanel({ where = "login" }: { where?: "login" | "home" }) {
       <div className="lgi-card au-card" data-state="unconfigured">
         <Chip tone="coral"><IconLock size={13} />로그인 준비 중</Chip>
         <Title id="lgi-title">로봄 시작하기</Title>
-        <p className="au-sub">{where === "home" ? "카카오·네이버·Google로 3초 가입" : "지금은 가입 없이 둘러보기"}</p>
+        <p className="au-sub">{where === "home" ? `${PROVIDER_NAMES}로 3초 가입` : "지금은 가입 없이 둘러보기"}</p>
         <div className="au-sso">
           {PROVIDERS.map((item) => (
             <button key={item.key} type="button" className="au-btn" data-p={item.key} aria-disabled="true" disabled>

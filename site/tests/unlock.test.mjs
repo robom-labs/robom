@@ -95,19 +95,21 @@ test("화면 파일: 잠금 · 칩 · 사전 체험 · 한도 글은 모두 LOCK
   const files = {
     "components/insights/Premium.tsx": ["if (!LOCKS_ON) return null;", "LOCKS_ON ? useInsightTaste : () => NO_TASTE", "tasteTryLabel(left)"],
     "components/insights/AnalysisCards.tsx": ["{LOCKS_ON && <span className=\"ins-free\">무료</span>}", "{LOCKS_ON && <Row k=\"템포 목표\""],
-    "app/log/LogAnalysis.tsx": ["{LOCKS_ON && <div className=\"lg-wlock\"", "hrLock={LOCKS_ON &&", "weekLocked(index, WEEKS, FREE_WEEKS)"],
     "app/log/[id]/RunDetailView.tsx": ["{LOCKS_ON && <DeeperCard d={d} />}"],
-    "components/train/RunTab.tsx": ["!canSaveMore(saved.length, MY_FREE)", "locked={workoutLocked(w)}", "{LOCKS_ON && ` (${MY_FREE}개까지 무료)`}"],
+    "components/train/RunTab.tsx": ["locked={workoutLocked(shown)}"],
     "components/train/GymTab.tsx": ["{LOCKS_ON && <li className=\"tr-pglk\">"],
     "components/train/DietTab.tsx": ["{LOCKS_ON && <NoticeButton", "{!LOCKS_ON && <em className=\"tr-carb-g\">"],
-    "app/plan/PlanScreen.tsx": ["{LOCKS_ON && <span className=\"plan-quota\">", "{LOCKS_ON && <PremiumChip />}", "return LOCKS_ON ? <LockedValue"],
     "app/plan/PlanGallery.tsx": ["shownGymPlans(GYM_GALLERY)", "{LOCKS_ON && !plan.free && <PremiumChip />}"],
-    "app/plan/new/PlanMaker.tsx": ["{LOCKS_ON && <Chip tone=\"coral\">사전 체험</Chip>}", "{LOCKS_ON && <p className=\"pn-swap-more\">", "{LOCKS_ON && <Button variant=\"light\" href=\"/premium/\">"],
+    "app/plan/new/PlanMaker.tsx": ["{LOCKS_ON && <Chip tone=\"coral\">사전 체험</Chip>}", "form.dist === \"10K\" || !LOCKS_ON ?"],
   };
   for (const [path, needles] of Object.entries(files)) {
     const src = await read(path);
     for (const needle of needles) assert.ok(src.includes(needle), `${path}: ${needle}`);
   }
+  // 새 판(⑱)에서 통째로 빠진 잠금은 갈래와 상관없이 없어야 해요: 만들기의 무료 1/1 · 프리미엄 버튼 · 훈련 개수 한도.
+  const maker = await read("app/plan/new/PlanMaker.tsx");
+  for (const gone of ["무료 맞춤 플랜", "/premium/", "pn-swap-more"]) assert.ok(!maker.includes(gone), `PlanMaker: ${gone} 없음`);
+  assert.doesNotMatch(await read("components/train/RunTab.tsx"), /개까지 무료|PREMIUM_LIMITS|Boolean\(\w+\.premium\)/, "RunTab: 한도 글 · 날 잠금 없음");
   // 새 저장 칸을 만들지 않음: 잠금 풀기 파일에 localStorage 쓰기 없음.
   assert.doesNotMatch(await read("lib/unlock.ts"), /localStorage|sessionStorage/);
 });
