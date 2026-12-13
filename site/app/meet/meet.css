@@ -389,3 +389,10 @@
 .mt-chatbtn .mt-badge { margin-left: 2px; }
 @media (max-width: 1099px) { .mt-rules { order: 6; width: 100%; min-width: 0; } }
 @media (max-width: 767px) { .mt-where { margin-bottom: 10px; } .mt-where-btn { min-height: 48px; } }
+
+/* 대개편 v2 8 1차: 손님 미리 보기 정모는 "예시" 꼬리표 · 모임 규칙은 19세 한 줄 + ⓘ. 색은 토큰만. */
+.mt-chip--sample { background: var(--c-sunken); box-shadow: none; color: var(--c-text-2); font-size: var(--fs-tag); }
+.mt-row-name .mt-chip--sample { margin-left: var(--sp-1); }
+.mt-rulemore b { margin-right: var(--sp-2); color: var(--c-text); font-weight: var(--fw-heavy); }
+.mt-why-dot { margin-top: var(--sp-2); }
+.mt-pdot { align-self: flex-start; }

@@ -41,7 +41,7 @@ export function SpotMap({ place, spot, height = 150 }: { place: Place; spot: str
     if (!maps || !canvas || broken) return;
     let ux: ReturnType<typeof attachNaverUX> | null = null;
     try {
-      mapRef.current = new maps.Map(canvas, { center: new maps.LatLng(place.lat, place.lng), zoom: 15, minZoom: 8, scaleControl: false, zoomControl: false, mapDataControl: false });
+      mapRef.current = new maps.Map(canvas, { center: new maps.LatLng(place.lat, place.lng), zoom: 15, minZoom: 8, scaleControl: false, zoomControl: false, mapDataControl: true });
       // 공통 움직임(§15-19): 작은 지도라 +/− 만, 휠은 쪽 스크롤(⌘/Ctrl+휠·누른 뒤 확대).
       if (rootRef.current) ux = attachNaverUX(maps, mapRef.current, rootRef.current, { wheel: "cooperative", controls: "zoom" });
     } catch {

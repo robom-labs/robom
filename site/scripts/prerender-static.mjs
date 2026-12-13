@@ -36,6 +36,8 @@ function check(path, html) {
   if (!html.includes('<html lang="ko"')) throw new Error(`prerender sanity check failed for ${path}: lang="ko" 없음`);
   if (!/<script id="_R_">import\("\/assets\//.test(html)) throw new Error(`prerender sanity check failed for ${path}: 하이드레이션 스크립트 없음`);
   if (/(?:href|src)="(?:https?:)?\/\/(?:localhost|127\.0\.0\.1)/.test(html)) throw new Error(`prerender sanity check failed for ${path}: 로컬 주소가 남음`);
+  // 정적 배포(GitHub Pages)에는 워커가 없다 → 빌드 때 워커가 <head> 바로 뒤에 끼운 회원 넘김이 index.html 에 박혀 있어야 한다.
+  if (path === "/" && !/^[\s\S]*?<head><script>try\{if\(location\.pathname==="\/"&&localStorage\.getItem\(/.test(html.slice(0, html.indexOf("<head>") + 80))) throw new Error("prerender sanity check failed for /: 회원 넘김 스크립트가 <head> 바로 뒤에 없음");
 }
 
 for (const path of routes) {
