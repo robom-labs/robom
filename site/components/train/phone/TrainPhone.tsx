@@ -15,7 +15,7 @@ import { useBackClose } from "@/lib/back-close";
 import { readDays, undoDays, writeDays, type Days } from "@/lib/blocks/store";
 import type { Block } from "@/lib/blocks/types";
 import { boardLists, parseKey } from "@/lib/plan-day";
-import "@/components/plan-day/plan-day.css";
+// 폰 미리보기 모양(plan-day.css)은 쪽(app/train/page.tsx)이 불러요 — 부품이 부르면 CSS 만 든 조각이 생겨요(tests/css-chunk).
 import { phoneChange } from "./phone-list";
 
 /** 훈련 화면의 [+ 넣기]들이 폰 그림에 알리는 길. 폰 그림이 없는 곳(폰 · 태블릿 세로)에서는 아무 일도 안 해요. */
