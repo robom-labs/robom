@@ -1,15 +1,4 @@
-/* 현재 위치 칸(대개편 0-B): 작은 칩(첫 화면·대회) + 동네 고르기 창 맨 위 칸. 값은 디자인 규칙(styles/tokens.css)만 쓴다. */
-.loc-chip { display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--sp-1) var(--sp-2); min-width: 0; }
-.loc-chip button { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: var(--tap); padding: 0 var(--sp-3); border-radius: var(--rad-pill); font-size: var(--fs-sub); font-weight: var(--fw-heavy); cursor: pointer; white-space: nowrap; }
-.loc-chip .loc-on { background: var(--c-surface); color: var(--c-text); box-shadow: inset 0 0 0 1.5px var(--c-line-strong); }
-.loc-chip .loc-on svg, .loc-here svg, .loc-line svg { color: var(--c-accent); }
-.loc-chip .loc-on:hover { background: var(--c-inverse); color: var(--c-on-inverse); box-shadow: none; }
-.loc-chip .loc-on:hover svg { color: var(--c-on-inverse); }
-.loc-chip .loc-on:disabled { cursor: progress; opacity: .75; }
-.loc-here { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: var(--tap); padding: 0 var(--sp-3); border-radius: var(--rad-pill); background: var(--c-surface); color: var(--c-text); font-size: var(--fs-sub); font-weight: var(--fw-heavy); white-space: nowrap; }
-.loc-chip .loc-off { padding: 0 var(--sp-1); background: none; color: var(--c-text-2); font-size: var(--fs-tag); font-weight: var(--fw-bold); text-decoration: underline; text-underline-offset: 3px; }
-.loc-chip .loc-off:hover { color: var(--c-text); }
-.loc-chip button:focus-visible, .loc-box button:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+/* 현재 위치 칸(설정 › 동네). 작은 칩은 v2 ⑯ 에서 없앰(위치 상태는 윗줄 알약 하나). 값은 디자인 규칙(styles/tokens.css)만 쓴다. */
 .loc-say { color: var(--c-text-2); font-size: var(--fs-tag); font-weight: var(--fw-bold); }
 
 .loc-box { display: grid; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4); border-radius: var(--rad-md); background: var(--c-sunken); color: var(--c-text); }
@@ -28,6 +17,5 @@
 .loc-steps b { color: var(--c-text); }
 .loc-box .loc-say { margin: 0; }
 
-.sh-region-loc { margin-bottom: var(--sp-3); }
 .wx-here { margin-right: var(--sp-1); color: var(--c-text-2); font-size: var(--fs-tag); font-weight: var(--fw-heavy); white-space: nowrap; }
 @media (max-width: 767px) { .wx-here { display: none; } }

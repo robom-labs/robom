@@ -3,6 +3,7 @@
 // 옮기는 칸: raceId·source·edition·checked·distanceLabel·distanceKm·summary·line·elevation·water·gpxUrl·officialCourseUrl (경유점·메모는 뺀다).
 // 같은 폴더에 race-venues.json(대회 출발·도착 장소 + 선이 없는 종목의 이유)이 있으면 data/race-venues.json 으로 함께 옮긴다(전체 옮길 때만).
 // 확인 기록은 작업 폴더 race-courses/CHECK_NOTES.md·REPORT.md.
+// 장소 basis(좌표가 있는 장소만): official-2027(올해 공식 안내) · official-same(공식 쪽에 "출발/도착 변동 없음") · last-year(지난 대회 공식 장소) · approx(대략 위치). 없으면 official-2027.
 //
 // 3차(12/11, 선 + 달리는 방향): node scripts/import-race-courses.mjs --v3 <.course-work/v3 폴더>
 //   v3/existing-direction.json(있는 선의 방향 · 반환점 km · 바퀴 · 거꾸로면 뒤집기) → v3/venues · v3/events(새 선 또는 선이 없는 이유)를 더한다.
@@ -50,7 +51,7 @@ console.log(`data/race-courses.json: 대회 ${Object.keys(out).length}개 · 코
 const venuesPath = join(dirname(src), "race-venues.json");
 if (!keep && existsSync(venuesPath)) {
   const venues = JSON.parse(await readFile(venuesPath, "utf8"));
-  const VFIELDS = ["name", "lat", "lng", "checked", "url", "reason", "events"];
+  const VFIELDS = ["name", "lat", "lng", "basis", "checked", "url", "reason", "events"];
   const rows = Object.entries(venues).map(([id, item]) => {
     const row = {};
     for (const key of VFIELDS) if (item[key] != null && !(typeof item[key] === "object" && !Object.keys(item[key]).length)) row[key] = item[key];
@@ -72,7 +73,7 @@ async function writeCourses(courses) {
 }
 
 async function writeVenues(venues) {
-  const VFIELDS = ["name", "lat", "lng", "checked", "url", "reason", "events"];
+  const VFIELDS = ["name", "lat", "lng", "basis", "checked", "url", "reason", "events"];
   const rows = Object.entries(venues).map(([id, item]) => {
     const row = {};
     for (const key of VFIELDS) if (item[key] != null && !(typeof item[key] === "object" && !Object.keys(item[key]).length)) row[key] = item[key];
@@ -120,7 +121,7 @@ async function importFromFactory() {
     if (!inKorea(lat, lng) && !Object.keys(notes).length) continue;
     const venue = venues[race.id] ?? { checked, url, events: {} };
     const before = JSON.stringify(venue);
-    if (inKorea(lat, lng) && race.venue && (!venue.checked || checked >= venue.checked)) Object.assign(venue, { name: race.venue, lat, lng });
+    if (inKorea(lat, lng) && race.venue && (!venue.checked || checked >= venue.checked)) Object.assign(venue, { name: race.venue, lat, lng, basis: race.venue_basis ?? venue.basis ?? "official-2027" });
     venue.events ??= {};
     for (const [raw, reason] of Object.entries(notes)) {
       const label = siteDistance(raw).label;
@@ -223,7 +224,7 @@ async function importV3(folder) {
     if (!byId.has(v.raceId)) continue;
     const venue = venues[v.raceId] ?? { checked: "2026-12-11", url: v.url, events: {} };
     const before = JSON.stringify(venue);
-    Object.assign(venue, { name: v.name, lat: v.lat, lng: v.lng });
+    Object.assign(venue, { name: v.name, lat: v.lat, lng: v.lng, basis: v.basis ?? venue.basis ?? "official-2027" });
     venue.url ??= v.url ?? byId.get(v.raceId).officialUrl;
     if (!venue.checked || venue.checked < "2026-12-11") venue.checked = "2026-12-11";
     if (JSON.stringify(venue) !== before) { venues[v.raceId] = venue; counts.venues += 1; }

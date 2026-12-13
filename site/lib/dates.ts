@@ -83,6 +83,12 @@ export function formatFullDay(iso: string) {
   return `${iso.slice(0, 4)}년 ${formatDay(iso)}`;
 }
 
+/** "2027-03-21" → "2027.3.21" (좁은 칸의 연도 있는 날짜 · 지난 대회 날) */
+export function formatDotDay(iso: string) {
+  const [year, month, day] = ymd(iso);
+  return `${year}.${month + 1}.${day}`;
+}
+
 /** "2027-03-21" → "3.21" (표 안의 짧은 날짜) */
 export function formatShortDay(iso: string) {
   const [, month, day] = ymd(iso);
