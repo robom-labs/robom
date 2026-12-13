@@ -1,6 +1,8 @@
 // ㉒ 22-W1: 고객센터 "이용 한도가 있나요?"에 적는 숫자는 여기 한 곳에서만 읽는다(약관 제11조 ⑥ 은 숫자 없이 "고객센터에 적음" — 숫자가 적히는 곳은 여기뿐).
-// 지금(LIMITS_FREE_OPEN = false) = 운영 서버 값(supabase/migrations · origin/main 과 next 같음):
-//   plan_limits 무료 행 — 20261207100000_v24_meet_safety.sql:88-90(chat_rooms 3 · crew_rooms_owned 1 · meetups_hosting 2)
+// 지금(LIMITS_FREE_OPEN = false) = 운영 서버 값(supabase/migrations 가운데 가장 늦은 값):
+//   plan_limits 무료 행 — 20261207100000_v24_meet_safety.sql:88-89(chat_rooms 3 · crew_rooms_owned 1)
+//   meetups_hosting 3 — 처음 값은 같은 파일 :90 의 2. 서버 방이 DB 적용(A회차) 끝에 약관 v1("동시에 여는 정모 3개까지")에 맞춰 3으로 올린다(총괄 12/14).
+//   그 마이그레이션이 이 PR 보다 먼저 들어가야 시험(tests/free-notice.test.mjs — 가장 늦은 마이그레이션 값과 비교)이 맞는다.
 //   톡 30초 6개 — 20261018090407_member_chat_automation.sql:96-97(guard_social_insert)
 //   피드 글 1분 3 · 하루 30 · 댓글 1분 10 · 하루 200 — 20261210090500_ov13_feed.sql:80-83 · 169-172
 // plan_limits 는 무료 · 패스 행이 따로라(30 · 5 · 7) 지금은 "요금과 상관없이 모두에게 같게" 줄을 쓰지 않는다.
@@ -12,7 +14,7 @@ export const LIMITS_FREE_OPEN = false;
 
 /** plan_limits 열쇠마다 숫자. now = 지금 운영 무료 행 · open = ㉒ 값(§65-1 나). */
 export const ROOM_LIMITS = {
-  now: { meetupsHosting: 2, chatRooms: 3, crewRoomsOwned: 1 },
+  now: { meetupsHosting: 3, chatRooms: 3, crewRoomsOwned: 1 },
   open: { meetupsHosting: 7, chatRooms: 100, crewRoomsOwned: 5 },
 } as const;
 

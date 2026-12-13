@@ -98,10 +98,22 @@ test("자리(§65-4 표): 내 정보 맨 아래(손님 · 회원) · 설정 이�
 
 test("한도 숫자(lib/limits.ts) = 서버 마이그레이션의 지금 운영 값(무료 행 · 트리거) — 화면과 서버가 어긋나지 않게", async () => {
   const limits = await import("../lib/limits.ts");
-  const meet = sql("20261207100000_v24_meet_safety.sql");
-  const free = (key) => Number(meet.match(new RegExp(`\\('${key}', (\\d+), (\\d+|null),`))[1]);
-  assert.deepEqual({ ...limits.ROOM_LIMITS.now }, { meetupsHosting: free("meetups_hosting"), chatRooms: free("chat_rooms"), crewRoomsOwned: free("crew_rooms_owned") });
-  assert.deepEqual({ ...limits.ROOM_LIMITS.now }, { meetupsHosting: 2, chatRooms: 3, crewRoomsOwned: 1 }, "총괄이 정한 꼭 들어갈 값");
+  // 무료 행 값 = 마이그레이션을 파일 이름(시간) 순으로 읽어 가장 늦은 값: 처음 insert 값 → 뒤의 "update public.plan_limits set free_limit = N … key = 'K'" 가 덮음.
+  //   (insert … on conflict do nothing 은 있는 행을 바꾸지 않으니 처음 값만 센다.)
+  const files = readdirSync(`${REPO}supabase/migrations`).filter((name) => name.endsWith(".sql")).sort();
+  const free = (key) => {
+    let value = null;
+    for (const name of files) {
+      const text = sql(name).replace(/--[^\n]*/g, "");
+      const insert = text.match(new RegExp(`\\('${key}', (\\d+), (\\d+|null),`));
+      if (insert && value === null) value = Number(insert[1]);
+      for (const update of text.matchAll(new RegExp(`update public\\.plan_limits set free_limit = (\\d+)[^;]*where key = '${key}'`, "g"))) value = Number(update[1]);
+    }
+    return value;
+  };
+  assert.deepEqual({ ...limits.ROOM_LIMITS.now }, { meetupsHosting: free("meetups_hosting"), chatRooms: free("chat_rooms"), crewRoomsOwned: free("crew_rooms_owned") },
+    "가장 늦은 마이그레이션 값(정모 3 은 서버 방의 A회차 마이그레이션이 먼저 들어가야 맞음)");
+  assert.deepEqual({ ...limits.ROOM_LIMITS.now }, { meetupsHosting: 3, chatRooms: 3, crewRoomsOwned: 1 }, "총괄이 정한 꼭 들어갈 값");
   const chat = sql("20261018090407_member_chat_automation.sql");
   assert.match(chat, new RegExp(`chat_messages where sender_id=actor and created_at>now\\(\\)-interval '${limits.RATE_LIMITS.chat.seconds} seconds';\\s*if n>=${limits.RATE_LIMITS.chat.count} then`));
   const feed = sql("20261210090500_ov13_feed.sql");
@@ -120,7 +132,7 @@ test("이용 한도 글: 지금 = 운영 값 · 그 줄 없음 / 켜는 날 = �
   const on = limits.helpLimitRows(true);
   const row = (rows, label) => rows.find((item) => item.label === label)?.value;
   // 약관 제13 · 14조(#271)가 "이용 한도로 정하며 고객센터에 적음" — 정모 · 톡방 · 크루방 숫자가 여기 꼭 있어야 한다.
-  assert.equal(row(now, "동시에 여는 정모"), "2개");
+  assert.equal(row(now, "동시에 여는 정모"), "3개");
   assert.equal(row(now, "들어갈 수 있는 톡방"), "3개 · 공식 동네방은 한도 밖");
   assert.equal(row(now, "운영할 수 있는 크루방"), "1개");
   assert.equal(row(on, "동시에 여는 정모"), "7개");
