@@ -71,8 +71,13 @@ export function courseOf(raceId: string): RaceCourse | null {
 export type VenueNote = { reason: string; url?: string; name?: string; lat?: number; lng?: number };
 
 /** 대회 출발·도착 장소(지도 핀). 공식 안내의 모이는 곳을 OSM·공식 코스도로 찾은 좌표. */
+/** 장소 좌표의 근거: 올해 공식 · 공식(해마다 같음) · 지난 대회 · 대략. */
+export type VenueBasis = "official-2027" | "official-same" | "last-year" | "approx";
+
 export type RaceVenue = {
   raceId: string;
+  /** 좌표 근거(자료에 없으면 official-2027). */
+  basis: VenueBasis;
   /** 장소 이름과 좌표. 주최 측이 장소를 아직 발표하지 않았으면 없다. */
   name?: string;
   lat?: number;
