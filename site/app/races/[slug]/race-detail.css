@@ -201,6 +201,7 @@
 .rd-alert-list b { color: var(--navy); font-weight: 900; }
 .rd-alert-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(29, 48, 71, .08); color: var(--sub); font-size: 13px; font-weight: 700; }
 .rd-alert-foot > span { display: inline-flex; align-items: center; gap: 4px; }
+/* ㉒: 아래 .num · 막대(i · em) · .rd-alert-pm 은 paid 단계(PREMIUM_VISIBLE)에서만 그려진다(지우지 않고 가림). */
 .rd-alert-foot .num { color: var(--navy); font-size: 16px; }
 .rd-alert-foot i { display: inline-flex; gap: 3px; margin-left: 4px; }
 .rd-alert-foot em { width: 7px; height: 7px; border-radius: 50%; background: #d7dde5; }
