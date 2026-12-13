@@ -1,7 +1,7 @@
 // 훈련 화면 옆 내 폰 미리보기(⑱-4)의 순수 계산: 넣기 · 빼기 · 순서 → 폰 그림 목록.
 // 자료는 플랜 화면과 같은 한 곳(lib/blocks/store 의 하루 줄)이에요. 새 저장 칸은 없어요.
 import type { Change } from "@/lib/drag";
-import { dayLines, findBlock, removeBlock, type Days, type Edit } from "@/lib/blocks/store";
+import { dayLines, removeBlock, type Days, type Edit } from "@/lib/blocks/store";
 import type { Block } from "@/lib/blocks/types";
 import { applyDrag } from "@/lib/plan-day";
 
@@ -27,26 +27,10 @@ export function newMainId(before: Pick<Days, "lines">, after: Pick<Days, "lines"
 /** 넣은 블록이 아직 저장에 있나(폰 그림에서 빼면 카드가 다시 [+ 넣기]로). */
 export const stillIn = (days: Pick<Days, "lines">, id: string | null | undefined) => Boolean(id) && days.lines.some((line) => line.blocks.some((block) => block.id === id));
 
-/** × 로 빼기: 그 블록과 바로 앞뒤의 흐린 제안(준비 · 마무리)도 같이. 되돌리기는 빼기 전 모습 하나로. */
-export function dropFromPhone(days: Days, id: string, now: number): Edit {
-  const found = findBlock(days, id);
-  if (!found) return removeBlock(days, id, now);
-  const at = found.line.blocks.findIndex((block) => block.id === id);
-  const prev = found.line.blocks[at - 1];
-  const next = found.line.blocks[at + 1];
-  const extras = [prev?.suggested && prev.kind === "warmup" ? prev.id : null, next?.suggested && next.kind === "cooldown" ? next.id : null].filter((item): item is string => Boolean(item));
-  const first = removeBlock(days, id, now);
-  if (!first.ok || !extras.length) return first;
-  let out: Edit = first;
-  for (const extra of extras) {
-    const more = removeBlock(out.days, extra, now);
-    if (more.ok) out = more;
-  }
-  return { ok: true, days: { ...out.days, undo: first.days.undo } };
-}
+/** × 로 빼기: 플랜 화면과 똑같이 그 블록만(앞뒤 흐린 준비 · 마무리 제안은 남겨요). */
+export const dropFromPhone = (days: Days, id: string, now: number): Edit => removeBlock(days, id, now);
 
-/** 폰 그림 속 끌기 · 메뉴가 알려 준 한 일 → 저장 고치기(빼기는 제안까지 같이, 나머지는 플랜 화면과 같은 applyDrag). */
+/** 폰 그림 속 끌기 · 메뉴가 알려 준 한 일 → 저장 고치기(플랜 화면과 같은 applyDrag). */
 export function phoneChange(days: Days, change: Change<Block>, now: number): Edit {
-  if (change.kind === "remove") return dropFromPhone(days, change.item.id, now);
   return applyDrag(days, change, now);
 }

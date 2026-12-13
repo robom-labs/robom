@@ -1,4 +1,4 @@
-// 훈련 화면 옆 내 폰 미리보기(⑱-4) 시험: 넣기 → 폰 그림 목록(① ②) · × 빼기(앞뒤 흐린 제안까지) · 끌어 순서 바꾸기 ·
+// 훈련 화면 옆 내 폰 미리보기(⑱-4) 시험: 넣기 → 폰 그림 목록(① ②) · × 빼기(플랜 화면과 같게 그 블록만) · 끌어 순서 바꾸기 ·
 // 뺀 훈련은 다시 [+ 넣기] · 플랜 화면과 같은 저장 한 곳 · 화면 규칙(폭마다 · 가짜 표시 · 서버로 보내는 값 0)은 소스로.
 //   node --experimental-strip-types --test tests/train-phone.test.mjs
 import assert from "node:assert/strict";
@@ -54,12 +54,13 @@ test("새로 넣은 주 블록 id(제안 아님) · 빼면 stillIn 이 false →
   assert.equal(T.stillIn(gone, null), false);
 });
 
-test("× 빼기: 그 훈련과 바로 앞뒤 흐린 제안까지 · 다른 훈련 · 받아들인 준비는 그대로 · 되돌리기 한 번", () => {
+test("× 빼기: 플랜 화면과 똑같이 그 훈련만 — 앞뒤 흐린 제안 · 다른 훈련 · 받아들인 준비는 그대로 · 되돌리기 한 번", () => {
   const one = ok(F.addWorkoutToDay(S.emptyDays(), tempo(), DATE, 1000));
   const two = ok(gym(one, 2000));
   const runId = T.phoneItems(two, DATE)[0].id;
   const out = ok(T.dropFromPhone(two, runId, 3000));
-  assert.deepEqual(kinds(out), ["strength"]);
+  assert.deepEqual(kinds(out), ["warmup?", "cooldown?", "strength"], "흐린 제안은 남음");
+  assert.deepEqual(out.lines, ok(P.applyDrag(two, { kind: "remove", item: { id: runId }, from: { list: P.firstKey(two, DATE), index: 1 } }, 3000)).lines, "플랜 화면 빼기와 같음");
   assert.deepEqual(T.phoneItems(out, DATE).map((item) => item.no), [1], "남은 근력이 ① 로");
   assert.deepEqual(S.undoDays(out).lines, two.lines, "되돌리기는 빼기 전 그대로");
   // 받아들인(흐리지 않은) 준비 · 마무리는 남겨요.
