@@ -145,7 +145,7 @@
 .pd-tab { min-height: var(--tap); padding: 0 var(--sp-3); border: 1px solid var(--c-line); border-radius: var(--rad-pill); background: var(--c-surface); color: var(--c-text-2); font: var(--fw-bold) var(--fs-sub)/1 var(--ff-text); white-space: nowrap; cursor: pointer; }
 .pd-tab[aria-selected="true"] { border-color: var(--c-inverse); background: var(--c-inverse); color: var(--c-on-inverse); }
 .pd-cards { display: flex; flex-direction: column; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
-.pd-cards-empty { padding: var(--sp-4) 0; color: var(--c-text-3); text-align: center; }
+.pd-cards-empty { padding: var(--sp-4) 0; color: var(--c-text-2); text-align: center; }
 .pd-card { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-2); border: 1px solid var(--c-line); border-left: 4px solid var(--blk); border-radius: var(--rad-md); background: var(--c-surface); cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
 .pd-card:hover { border-color: var(--blk); }
 .pd-card-top { display: flex; align-items: center; gap: var(--sp-2); }
@@ -187,7 +187,7 @@
 .pd-phone-flow i { font-style: normal; color: var(--c-text-3); }
 .pd-phone-part { display: flex; flex-direction: column; gap: var(--sp-1); }
 .pd-prows { gap: var(--sp-1); }
-.pd-prows-empty { color: var(--c-text-3); }
+.pd-prows-empty { color: var(--c-text-2); }
 .pd-prow { display: flex; align-items: center; gap: 2px; padding: 2px; border-left: 4px solid var(--blk); border-radius: var(--rad-sm); background: var(--c-surface); }
 .pd-prow[data-suggested] { border-left-style: dashed; background: transparent; color: var(--c-text-2); }
 .pd-prow .pd-art { width: 40px; height: 28px; }
