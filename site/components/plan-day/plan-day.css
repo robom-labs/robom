@@ -51,7 +51,7 @@
 .pd-week { display: grid; grid-template-columns: repeat(7, minmax(72px, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
 .pd-day { display: flex; flex-direction: column; min-width: 0; padding: var(--sp-1); border: 1px solid var(--c-line); border-radius: var(--rad-md); background: var(--c-surface); }
 .pd-day[data-picked] { border-color: var(--c-inverse); box-shadow: inset 0 0 0 1px var(--c-inverse); }
-.pd-day[data-today] .pd-day-h b { background: var(--c-accent); color: var(--c-on-accent); }
+.pd-day[data-today] .pd-day-h b { background: var(--c-accent-strong); color: var(--c-on-accent); }
 .pd-day-h { display: flex; align-items: center; justify-content: center; gap: var(--sp-1); width: 100%; min-height: var(--tap); padding: 0; border: 0; border-radius: var(--rad-sm); background: transparent; color: var(--c-text); font: var(--fw-bold) var(--fs-sub)/1 var(--ff-text); cursor: pointer; }
 .pd-day-h:hover { background: var(--c-hover); }
 .pd-day-h b { display: inline-flex; align-items: center; justify-content: center; min-width: 1.9em; height: 1.9em; border-radius: var(--rad-pill); font-size: var(--fs-sub); }
@@ -194,7 +194,7 @@
 .pd-prow .pd-art .ta-wrap { width: 36px; }
 .pd-prow-t { flex: 1; min-width: 0; padding-left: var(--sp-1); font-size: var(--fs-sub); }
 .pd-prow-m { color: var(--c-text-2); font: var(--fw-bold) var(--fs-sub)/1 var(--ff-text); white-space: nowrap; }
-.pd-phone-start { display: flex; align-items: center; justify-content: center; min-height: 52px; margin-top: auto; border-radius: var(--rad-pill); background: var(--c-accent); color: var(--c-on-accent); font: var(--fw-heavy) var(--fs-subtitle)/1 var(--ff-text); }
+.pd-phone-start { display: flex; align-items: center; justify-content: center; min-height: 52px; margin-top: auto; border-radius: var(--rad-pill); background: var(--c-accent-strong); color: var(--c-on-accent); font: var(--fw-heavy) var(--fs-subtitle)/1 var(--ff-text); }
 
 /* ── 폰(~599): 날짜 칩 줄 · 블록 줄 · 아래 ＋ ── */
 .pd-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; margin: 0 calc(var(--sp-3) * -1); padding: 0; list-style: none; }
