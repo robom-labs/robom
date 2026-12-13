@@ -7,7 +7,7 @@ import { SITE_BUILD_SHA } from "@/app/app-data";
 import "@/components/auth/auth.css";
 import { MemberGate } from "@/components/auth/MemberGate";
 import { MemberHint } from "@/components/auth/SessionHint";
-import { PREMIUM_STATUS_SHORT } from "@/lib/site";
+import { PREMIUM_STATUS_SHORT, PREMIUM_VISIBLE } from "@/lib/site";
 import { RobomLogo, RobomMascot } from "../brand/RobomLogo";
 import { IconGrid, IconPlus } from "../icons";
 import { NavIcon, UtilIcon } from "../nav-icons";
@@ -33,7 +33,7 @@ function NavLink({ item, active }: { item: NavItem; active?: NavKey }) {
   );
 }
 
-/** 바닥글(v2 틀 1차): 법 3개 + 환불 안내(결제 전 늘 보이게) + 검색으로 많이 찾는 쪽 3개 + 출처 한 줄. 빌드 번호는 화면에 쓰지 않고 표시(data-build-sha)로만.
+/** 바닥글(v2 틀 1차): 법 3개 + 환불 안내(결제 단계에만 · PREMIUM_VISIBLE) + 검색으로 많이 찾는 쪽 3개 + 출처 한 줄. 빌드 번호는 화면에 쓰지 않고 표시(data-build-sha)로만.
  *  고객센터·계정 지우기는 "나" 메뉴·설정에서. */
 export function LegalFooter({ className = "sh-foot" }: { className?: string }) {
   return (
@@ -41,7 +41,8 @@ export function LegalFooter({ className = "sh-foot" }: { className?: string }) {
       <A href="/terms/">이용약관</A>
       <A href="/privacy/"><b>개인정보 처리방침</b></A>
       <A href="/terms/location/">위치기반서비스 이용약관</A>
-      <A href="/refund/">환불 안내</A>
+      {/* ㉒ §65-3 나: open 단계에는 바닥글에서도 /refund/ 를 뺀다. */}
+      {PREMIUM_VISIBLE && <A href="/refund/">환불 안내</A>}
       <A href="/races/weekend/">이번 주말 대회</A>
       <A href="/tools/pace/">페이스 계산기</A>
       <A href="/guide/what-to-wear/">기온별 러닝 복장</A>
@@ -87,7 +88,8 @@ export function AppShell({ active, children, preview = false, bleed = false, mai
           <div className="sh-top-r">
             <RegionPill />
             <NotifyBell />
-            <A className="sh-pm" href="/premium/" aria-label={`프리미엄 · ${PREMIUM_STATUS_SHORT}`} aria-current={active === "premium" ? "page" : undefined}><NavIcon name="premium" on size={17} />프리미엄<span>{PREMIUM_STATUS_SHORT}</span></A>
+            {/* ㉒ §65-3: open 단계에는 머리줄 프리미엄 버튼을 그리지 않는다(PREMIUM_VISIBLE 이 참일 때만). */}
+            {PREMIUM_VISIBLE && <A className="sh-pm" href="/premium/" aria-label={`프리미엄 · ${PREMIUM_STATUS_SHORT}`} aria-current={active === "premium" ? "page" : undefined}><NavIcon name="premium" on size={17} />프리미엄<span>{PREMIUM_STATUS_SHORT}</span></A>}
             {/* 폰·앱: 윗줄 ▦ = 전체(도움·나·나머지). 아래 5칸에 없는 쪽이면 켜짐. */}
             <OverlayButton overlay="more" className="sh-tab-more" aria-label={moreOn ? "전체 메뉴 (지금 화면 포함)" : "전체 메뉴"} data-on={moreOn || undefined}>
               <IconGrid size={24} />

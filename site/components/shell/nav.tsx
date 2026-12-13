@@ -1,8 +1,9 @@
 // 메뉴 한곳 정의(v2 틀 1차, MASTER_PLAN_V2 3-1 · 판 Frames). 왼쪽 메뉴·아이콘 줄·아래 탭·전체 시트가 모두 이 목록을 쓴다.
 // PC 왼쪽 = 5묶음 13줄을 늘 펼침: 달리기(오늘·기록) / 훈련(내 플랜·러닝·근력·식단) / 둘러보기(대회·러닝 코스) /
-//   모임(피드·톡방·정모) / 도움(러닝 도구·러닝 사전). "나"(내 정보·설정·고객센터·프리미엄·앱 받기·로그아웃)는 맨 아래 내 이름을 누르면.
+//   모임(피드·톡방·정모) / 도움(러닝 도구·러닝 사전). "나"(내 정보·설정·고객센터·(결제 단계에만 프리미엄)·앱 받기·로그아웃)는 맨 아래 내 이름을 누르면.
 // 아이패드(768–1279) = 아이콘 + 이름 8줄(오늘·기록·훈련·대회·코스·모임·도구·사전), 훈련·모임은 누르면 옆으로 펼침.
 // 폰(<768) = 아래 5칸 A안: 오늘 · 훈련 · ＋기록(가운데 큰 동그라미) · 대회·코스 · 모임. "전체"는 윗줄 ▦.
+import { PREMIUM_VISIBLE } from "@/lib/site";
 import type { NavIconName } from "../nav-icons";
 
 export type NavKey = "today" | "log" | "train" | "gym" | "diet" | "plan" | "races" | "places" | "feed" | "meet" | "chat" | "tools" | "dict" | "me" | "premium" | "help" | "settings";
@@ -39,11 +40,12 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   { key: "help", label: "도움", items: [item("tools", "러닝 도구", "/tools/", { short: "도구" }), item("dict", "러닝 사전", "/dict/", { short: "사전", hidden: !DICT_READY })] },
 ].map((group) => ({ ...group, items: group.items.filter((entry) => !entry.hidden) }));
 
-/** 맨 아래 내 이름을 누르면 여는 "나" 메뉴(PC) · 전체 시트의 "나" 묶음. 앱 받기·로그아웃은 그 메뉴가 따로 붙인다. */
-export const NAV_ME: readonly NavItem[] = [item("me", "내 정보", "/me/"), item("settings", "설정", "/settings/"), item("help", "고객센터", "/help/"), item("premium", "프리미엄", "/premium/")];
+/** 메뉴 칸은 아니지만 켜짐·찾기에 쓰는 곳: 프리미엄. ㉒ §65-3: open 단계에는 빈 목록(아이콘 파일은 그대로 둠). */
+export const NAV_EXTRA: readonly NavItem[] = PREMIUM_VISIBLE ? [item("premium", "프리미엄", "/premium/")] : [];
 
-/** 예전 이름: 메뉴 칸은 아니지만 켜짐·찾기에 쓰는 곳(프리미엄). */
-export const NAV_EXTRA: readonly NavItem[] = NAV_ME.filter((entry) => entry.key === "premium");
+/** 맨 아래 내 이름을 누르면 여는 "나" 메뉴(PC) · 전체 시트의 "나" 묶음. 앱 받기·로그아웃은 그 메뉴가 따로 붙인다.
+ *  프리미엄 칸은 NAV_EXTRA 에서만 온다(open 단계엔 없음 · 같은 칸을 두 번 정의하지 않게). */
+export const NAV_ME: readonly NavItem[] = [item("me", "내 정보", "/me/"), item("settings", "설정", "/settings/"), item("help", "고객센터", "/help/"), ...NAV_EXTRA];
 
 export const NAV_ALL: readonly NavItem[] = [...NAV_GROUPS.flatMap((group) => group.items), ...NAV_ME];
 /** 예전 이름(앞 묶음 / 나). */

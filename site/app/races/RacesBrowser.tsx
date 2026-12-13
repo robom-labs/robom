@@ -22,6 +22,7 @@ import { useUnits } from "@/lib/prefs/display";
 import { setMyRace, setRaceAlerts, useMyRace, useRaceAlerts, useRacePrefsExample } from "@/lib/race-prefs";
 import { raceCellName, raceCellTiny } from "@/lib/race-short-name";
 import { findMyRegion, useLocation, useRegion } from "@/lib/region-store";
+import { useBasePoint } from "@/lib/here";
 import { PREMIUM_LIMITS, WEB_LOCATE_ENABLED, premiumHas, won } from "@/lib/site";
 import { useToday } from "@/lib/use-today";
 import { RacePanel, RaceSheet } from "./RacePanel";
@@ -131,7 +132,9 @@ export function RacesBrowser({ rows }: { rows: BrowserRow[] }) {
   // "가까운 순"을 눌러 찾은 자리(이 화면 메모리에만, 저장·전송 안 함). 그때 찾은 동네가 지금 동네일 때만 쓴다.
   const [here, setHere] = useState<{ key: string; lat: number; lng: number } | null>(null);
   const [locSay, setLocSay] = useState<string | null>(null);
-  const spot = here && here.key === region.key ? here : region;
+  // 기준점 4단(⑲ 62-A ③ · lib/here useBasePoint): 지금 위치로 보는 중 → 내 동의 가운데 → 시·군·구 가운데.
+  const basePoint = useBasePoint();
+  const spot = here && here.key === region.key ? here : basePoint && basePoint.key === region.key ? basePoint : region;
   const [view, setView] = useState<View>("calendar");
   const [tab, setTab] = useState<Tab>("dated");
   const [query, setQuery] = useState("");
@@ -461,7 +464,7 @@ export function RacesBrowser({ rows }: { rows: BrowserRow[] }) {
           {day && <button type="button" className="rc-daychip" onClick={() => setDay(null)} aria-label={`${dayLabel(day)} 고른 것 지우기`}>{dayLabel(day)}<IconClose size={14} /></button>}
           <span className="rc-count-r"><Segmented label="정렬" options={SORTS} value={sort} onChange={chooseSort} /></span>
         </div>
-        {(asking || locSay) && <p className="rc-locsay" role="status">{asking ? "내 위치로 가까운 대회를 찾는 중 · 찾은 동네 이름만 기억해요" : locSay}</p>}
+        {(asking || locSay) && <p className="rc-locsay" role="status">{asking ? "내 위치로 가까운 대회를 찾는 중" : locSay}</p>}
 
         <div className="rc-body">
           <div className="rc-main">
