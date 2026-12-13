@@ -77,9 +77,18 @@ const LOC_SAY: Record<string, string> = {
 const noop = () => () => {};
 const readMineUrl = () => new URLSearchParams(window.location.search).get("mine") === "1";
 
-function Dists({ race, max = 3 }: { race: RaceRow; max?: number }) {
-  if (!race.distances.length) return null;
-  return <span className="rc-dists">{race.distances.slice(0, max).map((item) => <DistanceChip key={item.label} label={item.label} group={item.group} />)}{race.distances.length > max && <span className="ui-meta">+{race.distances.length - max}</span>}</span>;
+/** 줄 아랫줄 종목: PC·태블릿 두 개 + "+N", 폰(<768) 한 개 + "+N"(races.css 가 둘째 칩 · 맞는 +N 하나만 보임). 나머지는 시트 · 상세에 다.
+ *  320 폭에서도 날짜 · 종목 · 장소가 대개 한 줄에 들어가게(자르지 않고 · 폰 길이 3,000 안). */
+function Dists({ race }: { race: RaceRow }) {
+  const n = race.distances.length;
+  if (!n) return null;
+  return (
+    <span className="rc-dists">
+      {race.distances.slice(0, 2).map((item) => <DistanceChip key={item.label} label={item.label} group={item.group} />)}
+      {n > 2 && <span className="ui-meta rc-dn-pc">+{n - 2}</span>}
+      {n > 1 && <span className="ui-meta rc-dn-ph">+{n - 1}</span>}
+    </span>
+  );
 }
 
 /** 줄 오른쪽 한 칸: 묶음마다 그 묶음에서 가장 궁금한 것 하나(§62-4 시안 · 상태 규칙은 race-status 그대로). */
@@ -105,7 +114,7 @@ function Row({ race, group, today, kmText, onPick }: { race: Item; group: GroupK
   return (
     <li className="rc-row" data-k={race.badge.key} data-g={group} data-date={race.date ?? undefined} data-km={race.km == null ? undefined : race.km.toFixed(1)} onClick={click}>
       <span className="rc-row-d" data-today={race.date === today || undefined}>
-        {race.date ? <><small>{Number(race.date.slice(5, 7))}월</small><b className="num">{Number(race.date.slice(8, 10))}</b></> : <b>미정</b>}
+        {race.date ? <b className="num">{Number(race.date.slice(5, 7))}/{Number(race.date.slice(8, 10))}</b> : <b>미정</b>}
       </span>
       <span className="rc-row-m">
         <a className="rc-row-name" href={`/races/${race.id}/`}>{race.name}</a>
