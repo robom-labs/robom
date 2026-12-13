@@ -49,8 +49,9 @@ export type VenueSpot = {
   /** 좌표 근거(race-venues.json basis). 없으면 공식으로 본다. */
   basis?: VenueBasis | null;
 };
-/** 공식이 아닌 좌표에 붙이는 작은 칩. 확인된 공식 장소는 칩 없음. */
-const BASIS_CHIP: Partial<Record<VenueBasis, string>> = { "last-year": "지난 대회 기준", approx: "대략 위치" };
+/** 공식이 아닌 좌표에 붙이는 작은 칩(이름표만 짧게). 확인된 공식 장소는 칩 없음. 풀이("지난 대회 장소 기준")는 지도 ⓘ 안에(④-1). */
+const BASIS_CHIP: Partial<Record<VenueBasis, string>> = { "last-year": "지난 대회", approx: "대략 위치" };
+const BASIS_NOTE: Partial<Record<VenueBasis, string>> = { "last-year": "지난 대회 장소 기준" };
 export const VENUE_HEADLINE = "공식 코스 발표 전 · 출발·도착 장소";
 const DEFAULT_REASON = "주최 측 코스 발표 전";
 
@@ -69,8 +70,11 @@ function venueView(raceId: string, label: string, spot: VenueSpot) {
   const exact = Boolean(own?.lat) || spot.exact;
   const credit: string[] = [];
   let ring: CourseRing | null;
+  // 종목 자기 좌표가 있으면 그 종목은 공식 안내에서 온 것으로 본다.
+  const basis = exact && !own?.lat && spot.basis ? spot.basis : null;
   if (exact) {
     credit.push("출발·도착 장소 핀");
+    if (basis && BASIS_NOTE[basis]) credit.push(BASIS_NOTE[basis]);
     if (spot.checked) { const [, m, d] = spot.checked.split("-").map(Number); credit.push(`${m}/${d} 확인`); }
     credit.push("© OpenStreetMap 기여자");
     const km = labelKm(label);
@@ -84,8 +88,7 @@ function venueView(raceId: string, label: string, spot: VenueSpot) {
     ring,
     exact,
     name,
-    // 종목 자기 좌표가 있으면 그 종목은 공식 안내에서 온 것으로 본다.
-    basisChip: exact && !own?.lat && spot.basis ? BASIS_CHIP[spot.basis] ?? null : null,
+    basisChip: basis ? BASIS_CHIP[basis] ?? null : null,
     reason: own?.reason ?? spot.reason ?? DEFAULT_REASON,
     url: own?.url ?? spot.url,
     credit,

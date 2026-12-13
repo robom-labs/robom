@@ -76,3 +76,40 @@ export function dongAt(dongs: DecodedDong[], lat: number, lng: number): DecodedD
   }
   return best;
 }
+
+/** 확인 카드의 작은 동 모양(SVG 안 계산만 — 좌표를 저장 · 전송하지 않는다). 북쪽이 위. */
+export type DongOutline = { size: number; d: string; dot: [number, number]; box: [number, number, number, number] };
+
+/** 받아 둔 경계에서 그 동의 모양을 size×size 칸에 맞춰 그린다. 화면에서 min 픽셀보다 가까운 점은 줄인다.
+ *  점(at)은 지금 위치(없으면 동 가운데) — 모양 상자 밖이면 상자 끝으로 붙인다. 경계가 없거나 그 동이 없으면 null. */
+export function outlineFor(dongs: readonly DecodedDong[] | null, id: string | null | undefined, at: { lat: number; lng: number } | null, size = 80, pad = 6, min = 1.5): DongOutline | null {
+  const dong = dongs && id ? dongs.find((item) => item.id === id) : null;
+  if (!dong || !dong.rings.length) return null;
+  const [minY, minX, maxY, maxX] = dong.box;
+  const k = Math.cos((((minY + maxY) / 2) * Math.PI) / 180);
+  const w = (maxX - minX) * k, h = maxY - minY;
+  if (!(w > 0) || !(h > 0)) return null;
+  const scale = (size - 2 * pad) / Math.max(w, h);
+  const ox = (size - w * scale) / 2, oy = (size - h * scale) / 2;
+  const px = (lng: number) => ox + (lng - minX) * k * scale;
+  const py = (lat: number) => oy + (maxY - lat) * scale;
+  const r1 = (n: number) => Math.round(n * 10) / 10;
+  const parts: string[] = [];
+  for (const ring of dong.rings) {
+    const kept: [number, number][] = [];
+    for (let i = 0; i < ring.length; i += 2) {
+      const x = px(ring[i + 1]), y = py(ring[i]);
+      const last = kept[kept.length - 1];
+      if (!last || Math.hypot(x - last[0], y - last[1]) >= min) kept.push([x, y]);
+    }
+    if (kept.length >= 3) parts.push(`M${kept.map(([x, y]) => `${r1(x)} ${r1(y)}`).join("L")}Z`);
+  }
+  if (!parts.length) return null;
+  const box: [number, number, number, number] = [r1(ox), r1(oy), r1(ox + w * scale), r1(oy + h * scale)];
+  const spot = at ?? { lat: dong.lat, lng: dong.lng };
+  const dot: [number, number] = [
+    r1(Math.min(box[2], Math.max(box[0], px(spot.lng)))),
+    r1(Math.min(box[3], Math.max(box[1], py(spot.lat)))),
+  ];
+  return { size, d: parts.join(""), dot, box };
+}
