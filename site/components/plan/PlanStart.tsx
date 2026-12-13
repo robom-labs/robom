@@ -55,10 +55,18 @@ export function PlanStart({ onStart }: Props) {
       return next;
     });
   }, []);
+  // 단계 주소끼리 뒤로 · 앞으로는 여기서 먼저 받아 라우터에 넘기지 않아요. 넘기면 앱 라우터가 /plan/new.rsc?… 를
+  // 받으러 가는데 정적 배포에는 없어 404 + 쪽 새로 읽기가 돼요. (app/layout.tsx HASH_NAV_GUARD 는 경로+? 가 같을 때만 막음)
   useEffect(() => {
-    const onPop = () => setState(readStartQuery(window.location.search));
-    window.addEventListener("popstate", onPop);
-    return () => window.removeEventListener("popstate", onPop);
+    const path = window.location.pathname;
+    const onPop = (e: PopStateEvent) => {
+      if (window.location.pathname !== path || !new URLSearchParams(window.location.search).has("step")) return;
+      e.stopImmediatePropagation();
+      setState(readStartQuery(window.location.search));
+      window.history.replaceState(window.history.state, "", window.location.href); // 라우터 · 틀이 아는 지금 주소도 맞춰요
+    };
+    window.addEventListener("popstate", onPop, true);
+    return () => window.removeEventListener("popstate", onPop, true);
   }, []);
   const setStep = (value: number) => (value < step ? window.history.back() : go({ step: value }));
   const setWeekdays = (value: number[]) => go({ weekdays: value }, false);

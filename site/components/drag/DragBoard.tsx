@@ -406,7 +406,17 @@ export function DragBoard<T extends DragItem>(props: DragBoardProps<T>) {
       if (d) d.alt = ev.altKey;
       run({ type: "move", x: ev.clientX, y: ev.clientY, t: now() });
     };
-    const onUp = (ev: PointerEvent) => { if (ev.pointerId === pointerId) { if (drag.current) drag.current.alt = ev.altKey; run({ type: "up" }); } };
+    const onUp = (ev: PointerEvent) => {
+      if (ev.pointerId !== pointerId) return;
+      const d = drag.current;
+      if (d) {
+        d.alt = ev.altKey;
+        // 놓는 곳은 손 뗀 자리로 바로 다시 찾아요. 다음 프레임(retarget)을 기다리면, 포인터 이벤트를 프레임에 맞추지 않는
+        // WebKit 이나 바쁜 화면에서 떼기가 먼저 와 지난 자리(또는 빈 곳)에 놓여요.
+        if (d.g.phase === "drag") { d.x = ev.clientX; d.y = ev.clientY; retarget(); }
+      }
+      run({ type: "up" });
+    };
     const onCancel = (ev: PointerEvent) => { if (ev.pointerId === pointerId) run({ type: "cancel" }); };
     const onKey = (ev: KeyboardEvent) => {
       const d = drag.current;
@@ -455,7 +465,7 @@ export function DragBoard<T extends DragItem>(props: DragBoardProps<T>) {
         document.removeEventListener("scroll", onScroll, true);
       },
     };
-  }, [begin, commitRemove, finish, frame, rebox]);
+  }, [begin, commitRemove, finish, frame, rebox, retarget]);
 
   useEffect(() => () => { drag.current?.cleanup(); drag.current = null; }, []);
 
