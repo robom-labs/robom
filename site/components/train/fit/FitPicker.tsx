@@ -8,7 +8,7 @@ import { useMemo, useState } from "react";
 import { Modal, buttonClass, toast } from "@/components/ui";
 import { useMemberView } from "@/components/auth/member";
 import { IconChevronDown } from "@/components/icons";
-import { dayLines, readDays, writeDays, type Edit } from "@/lib/blocks/store";
+import { dayLines, readDays, writeDays, type Days, type Edit } from "@/lib/blocks/store";
 import { BLOCK_COLOR, RUN_KIND_NAME, TIME_CELLS, WALK_KIND_NAME, WALK_SPEED_NAME, easyScreenDefault, isFirstStep, type Block, type BlockWorkout, type FitLevel, type WalkKind } from "@/lib/blocks/types";
 import {
   WALKRUN_RATIOS, WALK_SPEEDS, addStrengthToDay, addWorkoutToDay, buildGrid, customMin, dayChoices, defaultRatio, fitTitle, gridCell, levelChip, nameLines, pacesFor, resolveLevel, tableLabel, usualMinutes,
@@ -17,6 +17,8 @@ import {
 import { saveMe, type MeValues } from "@/lib/me-values";
 import { saveDisplayPrefs, useDisplayPrefs } from "@/lib/prefs/display";
 import { useToday } from "@/lib/use-today";
+import { newMainId, stillIn } from "../phone/phone-list";
+import { useTrainPhone } from "../phone/TrainPhone";
 import { TrackArt } from "../TrackArt";
 import { EasyView } from "./EasyView";
 import { FamousRow } from "./FamousRow";
@@ -47,6 +49,7 @@ export function FitPicker() {
   const guest = useMemberView().status !== "member";
   const [view, setView] = useFitView();
   const wide = useWide("(min-width: 1024px)");
+  const phone = useTrainPhone();
 
   const mine = resolveLevel(me);
   const level: FitLevel = view.browse ?? mine ?? 5;
@@ -63,7 +66,8 @@ export function FitPicker() {
   const [custom, setCustom] = useState(CUSTOM_START);
   const [picked, setPicked] = useState<Sel | null>(null);
   const [sheet, setSheet] = useState<"detail" | "level" | "quick" | null>(null);
-  const [added, setAdded] = useState<{ key: string; date: string } | null>(null);
+  // 넣은 것(id): 폰 그림 · 플랜에서 빼면 카드가 다시 [+ 넣기]로 돌아와요.
+  const [added, setAdded] = useState<{ key: string; date: string; id: string | null } | null>(null);
   const shownTime: Time = time ?? usual;
   const shownMin = shownTime === "custom" ? custom : shownTime;
 
@@ -107,21 +111,26 @@ export function FitPicker() {
     if (!wide) setSheet("detail");
   };
 
-  const save = (edit: Edit, key: string, date: string, title: string) => {
+  const save = (before: Days, edit: Edit, key: string, date: string, title: string, from: Element | null = null) => {
     if (!edit.ok) { toast(edit.reason === "day-full" ? "그날은 운동이 2개로 꽉 찼어요" : "넣지 못했어요"); return false; }
-    if (!writeDays(edit.days)) { toast("이 브라우저에 저장이 막혀 있어요"); return false; }
-    setAdded({ key, date });
+    if (!writeDays(edit.days)) { phone.failed(); toast("이 브라우저에 저장이 막혀 있어요"); return false; }
+    setAdded({ key, date, id: newMainId(before, edit.days) });
+    phone.landed(from, date);
     toast(`${title} · ${DAY_NAME[dayChoices(today).indexOf(date)] ?? date}에 넣었어요`);
     return true;
   };
-  const addBlock = (block: Block, key: string, date: string) => save(addWorkoutToDay(readDays(), block, date, clock()), key, date, block.title);
+  const addBlock = (block: Block, key: string, date: string, from?: Element | null) => {
+    const before = readDays();
+    return save(before, addWorkoutToDay(before, block, date, clock()), key, date, block.title, from);
+  };
   const addQuick = ({ option, strength }: QuickAdd) => {
-    let edit = addWorkoutToDay(readDays(), option.workout, today, clock());
+    const before = readDays();
+    let edit = addWorkoutToDay(before, option.workout, today, clock());
     if (edit.ok && strength) {
       const more = addStrengthToDay(edit.days, today, clock());
       if (more.ok) edit = { ok: true, days: { ...more.days, undo: edit.days.undo } };
     }
-    if (save(edit, cellKey(option.mode, option.kind, option.min), today, fitTitle(option.workout))) setSheet(null);
+    if (save(before, edit, cellKey(option.mode, option.kind, option.min), today, fitTitle(option.workout))) setSheet(null);
   };
   const saveLevel = (next: MeValues) => {
     saveMe(next);
@@ -141,8 +150,8 @@ export function FitPicker() {
       speedUnit={speedUnit}
       mile={mile}
       days={dayChoices(today)}
-      addedOn={added?.key === detail.key ? added.date : null}
-      onAdd={(date) => addBlock(detail.block, detail.key, date)}
+      addedOn={added?.key === detail.key && stillIn(days, added.id) ? added.date : null}
+      onAdd={(date, from) => addBlock(detail.block, detail.key, date, from)}
       headingId={inSheet ? "fp-sheet-title" : "fp-detail-title"}
       hideTitle={inSheet}
     />
@@ -212,7 +221,7 @@ export function FitPicker() {
           paces={paces}
           speedUnit={speedUnit}
           mile={mile}
-          onAdd={(workout) => addBlock(blockOf(workout), cellKey(workout.mode, workout.kind, workout.min), today)}
+          onAdd={(workout, from) => addBlock(blockOf(workout), cellKey(workout.mode, workout.kind, workout.min), today, from)}
           onQuick={() => setSheet("quick")}
           onProgram={(block) => { setSel({ at: "block", key: `program:${block.program?.id}`, block: { ...block, title: block.title } }); setSheet("detail"); }}
           onAll={() => setView({ screen: "all" })}

@@ -3,7 +3,7 @@
 // → 근력 루틴 만들기([+ 오늘에 넣기] = 블록 줄 저장) → 동작 자세히(모든 동작이 같은 틀) → 러너 근력 프로그램(누르면 주차표, 주차를 누르면 A·B).
 // 그림이 없는 동작은 "사진 준비 중" 대신 그 동작의 근육 그림을 크게 보여 준다. 진짜 사람 사진은 쓰지 않는다.
 /* eslint-disable @next/next/no-img-element -- 정적 배포라 이미지 최적화 런타임이 없다. 미리 줄여 둔 webp 를 그대로 쓴다. */
-import { useState } from "react";
+import { useState, type MouseEvent } from "react";
 import { IconLock, IconPhone } from "@/components/icons";
 import { NoticeButton, OverlayButton } from "@/components/shell";
 import { buttonClass, toast } from "@/components/ui";
@@ -16,6 +16,7 @@ import {
 } from "@/data/train-gym";
 import { PREMIUM_NOTIFY_MESSAGE } from "@/lib/site";
 import { Stars } from "./bits";
+import { useTrainPhone } from "./phone/TrainPhone";
 
 const CREDIT = "근육 그림: BodyParts3D, © DBCLS, CC BY 4.0 · 로봄이 다시 그림";
 
@@ -130,6 +131,7 @@ function MoveDetail({ move, onMove }: { move: Move; onMove: (id: string) => void
 export function GymTab() {
   const member = useMemberView().status === "member";
   const today = useToday();
+  const phone = useTrainPhone();
   const [part, setPart] = useState<Muscle>("gmed");
   const [moveId, setMoveId] = useState("clamshell");
   const [minutes, setMinutes] = useState<number>(20);
@@ -146,9 +148,11 @@ export function GymTab() {
   const onPart = (key: Muscle) => { setPart(key); const first = movesFor(key)[0]; if (first) setMoveId(first.id); };
   const showMove = (id: string) => { setMoveId(id); document.getElementById("tr-move-title")?.scrollIntoView({ block: "start", behavior: "smooth" }); };
   // 루틴을 오늘 블록 줄에 근력 블록으로(기기 먼저 · ⑱-16).
-  const addRoutine = () => {
+  // 러닝 다음에 넣으면 그날 줄 아래에 쌓여요(폰 미리보기에 ② 로).
+  const addRoutine = (event: MouseEvent<HTMLButtonElement>) => {
     const edit = insertBlock(readDays(), { kind: "strength", title: `${p.name} 근력 ${routine.minutes}분`, min: routine.minutes }, { date: today }, Date.now());
-    if (!edit.ok || !writeDays(edit.days)) { toast(edit.ok ? "이 브라우저에 저장이 막혀 있어요" : "오늘은 운동이 2개로 꽉 찼어요"); return; }
+    if (!edit.ok || !writeDays(edit.days)) { if (edit.ok) phone.failed(); toast(edit.ok ? "이 브라우저에 저장이 막혀 있어요" : "오늘은 운동이 2개로 꽉 찼어요"); return; }
+    phone.landed(event.currentTarget, today);
     toast(`${p.name} 근력 ${routine.minutes}분 · 오늘에 넣었어요`);
   };
   const openProgram = () => { setProgId(TODAY_GYM.program); setWeek(TODAY_GYM.week - 1); document.getElementById("tr-prog-title")?.scrollIntoView({ block: "start", behavior: "smooth" }); };

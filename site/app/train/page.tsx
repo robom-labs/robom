@@ -16,7 +16,7 @@ export const metadata: Metadata = pageMeta({
 
 export default function TrainPage() {
   return (
-    <AppShell active="train" preview>
+    <AppShell active="train" preview mainClassName="tr-main">
       <TrainScreen />
     </AppShell>
   );
