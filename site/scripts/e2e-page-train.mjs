@@ -25,6 +25,14 @@ const ME_KEY = "robom:me:v1";
 
 const noOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
 const visiblePrimary = (page) => page.evaluate(() => [...document.querySelectorAll(".ui-btn--primary")].filter((el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return r.width > 0 && r.height > 0 && s.visibility !== "hidden" && !el.closest("dialog:not([open])"); }).map((el) => el.textContent.trim()));
+/** 모달 창이 열렸을 때 주 버튼: 창 안 것(inSheet) · 뒤 화면 것 수(behind) · 뒤 화면 것 중 눌리는 것(pressable — 가운데 점이 그 버튼에 닿음). */
+const layerPrimary = (page, selector) => page.evaluate((selector) => {
+  const sheet = document.querySelector(selector);
+  const shown = [...document.querySelectorAll(".ui-btn--primary")].filter((el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return r.width > 0 && r.height > 0 && s.visibility !== "hidden" && !el.closest("dialog:not([open])"); });
+  const behind = shown.filter((el) => !sheet?.contains(el));
+  const pressable = behind.filter((el) => { const r = el.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return Boolean(hit) && el.contains(hit); });
+  return { modal: Boolean(sheet?.matches(":modal")), inSheet: shown.filter((el) => sheet?.contains(el)).map((el) => el.textContent.trim()), behind: behind.length, pressable: pressable.map((el) => el.textContent.trim()) };
+}, selector);
 async function axe(page, name) {
   // 칩·버튼 색 바뀜(0.12초)이 끝난 뒤에 잰다(바뀌는 중간 색을 대비 위반으로 읽지 않게).
   await page.waitForTimeout(300);
@@ -363,7 +371,13 @@ try {
     assert.equal(await sheet.locator("[data-size=large]").count(), 1, `${width}: 트랙 그림 크게`);
     assert.equal(await sheet.locator(".tr-chart, .tr-mini, .tr-big").count(), 0, `${width}: 막대 그림 없음`);
     assert.match(await sheet.innerText(), /10K \d+:\d+ 기준/);
-    assert.deepEqual(await visiblePrimary(page), ["+ 오늘에 넣기"], `${width}: 창의 주 버튼`);
+    // 뒤 화면(고르기)에도 제 주 버튼이 하나 있어요(PC 오른쪽 자세히 · 폰 하단 [오늘 N분]). 창은 모달이라 뒤는 막히고 어둡게 가려지니,
+    // 창 안 주 버튼 하나 + 뒤 화면 주 버튼은 하나까지 · 하나도 눌리지 않음을 봐요.
+    const layer = await layerPrimary(page, "dialog.tr-sheet[open]");
+    assert.equal(layer.modal, true, `${width}: 창은 모달(뒤 화면 막힘)`);
+    assert.deepEqual(layer.inSheet, ["+ 오늘에 넣기"], `${width}: 창의 주 버튼`);
+    assert.ok(layer.behind <= 1, `${width}: 뒤 화면 주 버튼 하나까지 ${layer.behind}`);
+    assert.deepEqual(layer.pressable, [], `${width}: 창 뒤 주 버튼은 눌리지 않음`);
     assert.equal(await sheet.getByText("내 훈련에 담기").count(), 0, `${width}: 안 되는 버튼 없음`);
     await sheet.locator(".ui-btn--primary").click();
     await page.waitForFunction((key) => (localStorage.getItem(key) || "").includes("야소 800"), DAYS_KEY);
