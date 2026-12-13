@@ -111,7 +111,7 @@
 .pd-row-acts { display: inline-flex; flex: none; align-items: center; gap: var(--sp-1); margin-left: auto; }
 .pd-row-min { color: var(--c-text-2); font: var(--fw-bold) var(--fs-sub)/1 var(--ff-text); white-space: nowrap; }
 .pd-row-min b { color: var(--c-text); font-size: var(--fs-subtitle); }
-.pd-then { display: flex; justify-content: center; padding: 2px 0; color: var(--c-text-3); font: var(--fw-bold) var(--fs-sub)/1 var(--ff-text); }
+.pd-then { display: flex; justify-content: center; padding: 2px 0; color: var(--c-text-2); font: var(--fw-bold) var(--fs-sub)/1 var(--ff-text); }
 .drag-board[data-dragging] .pd-then { visibility: hidden; }
 
 /* 펼친 블록: 시간 · 세트 · 동작 순서 */
@@ -184,7 +184,7 @@
 .pd-phone-day span { color: var(--c-text-2); font-size: var(--fs-sub); }
 .pd-phone-sum { margin-left: auto; color: var(--c-text) !important; font-weight: var(--fw-heavy); }
 .pd-phone-flow { margin: 0; color: var(--c-text-2); font: var(--fw-bold) var(--fs-sub)/1.5 var(--ff-text); }
-.pd-phone-flow i { font-style: normal; color: var(--c-text-3); }
+.pd-phone-flow i { font-style: normal; color: var(--c-text-2); }
 .pd-phone-part { display: flex; flex-direction: column; gap: var(--sp-1); }
 .pd-prows { gap: var(--sp-1); }
 .pd-prows-empty { color: var(--c-text-2); }
