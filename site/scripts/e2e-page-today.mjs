@@ -6,9 +6,12 @@
 // 5) 미세먼지: 자료가 없으면(지금 기상청 파일 pm25: null) 칸이 없고, 자료가 있으면 보인다(가짜 값 없음).
 // 6) 덜컥 밀림: 날씨가 늦게 와도 폰 CLS 0.1 이하.
 // 7) 오늘 훈련 블록 줄 카드: 바로 넣기 → ① ② ③ · 했어요 · 큰 시작(?run=) → 진행 화면.
-// v2 1차: 그림 아래 범례·쓰는 법 글 0 · 코치 말은 눌렀을 때만 · 알약 잘림 0(1번 단계에서).
 // 8) 로봄 앱 웹 화면(UA RobomApp/) 태블릿 800×1280: 왼쪽 메뉴 줄·휴대폰으로 보내기·앱 받기 없이 본문이 왼쪽 끝까지,
 //    휴대폰 390×844: 사이트 아래 탭과 그 몫 아래 여백 없음. 보통 브라우저는 그대로.
+// 9) 오늘 2차 하루 하늘 띠: 누르면 풍선 · 화살표 키 · 화면 읽기 · [숫자] 줄 단추(표 아님) · 고른 시각 = 옷차림 시각 · 챙길 것.
+// 10) 오늘 2차: 폰 360 · 390 · 430 에서 쪽 전체 길이(머리줄 · 하단바 · 바닥글 포함) 2,400px 이하.
+// v2 1차: 그림 아래 범례·쓰는 법 글 0 · 코치 말은 눌렀을 때만 · 알약 잘림 0(1번 단계에서).
+// 오늘 2차: 하늘 창(점수 한 줄 · 알약 3 · 로봄 러너 · 첫 화면 그림 한 장) · 마네킹 이름표 5 · 챙길 것 3 · 표 · 막대 · 반원 0 · 그림 아래 풀이 줄 0(1번 단계에서).
 // 모든 단계에서 위치 요청 0번. BROWSER=webkit 로 웹킷. E2E_TODAY_PORT 로 포트(기본 5000).
 import assert from "node:assert/strict";
 import { chromium, webkit } from "playwright";
@@ -26,7 +29,19 @@ const PIRI = /피리|롱런 90분|10K 50분 깨기|러너 엉덩이|6:20~6:50|�
 /** 웹에서 아직 안 되는 일로 가던 버튼(막다른 길)·저장 안 되는 몸 상태. */
 const DEAD = /앱에서 시작|앱에서 실내 훈련|휴대폰으로 보내기|실내 훈련 보내기|알림 받기|오늘 몸 어때요|내일로 옮기기/;
 /** 그림 아래 범례·쓰는 법 풀이 글(v2 ④-1 · 1-1 C) — 하나도 없어야 한다. */
-const EXPLAIN = /마우스를 올리면|막대를 누르면|위 막대 =|물방울이 있는 때만|새 앱에서 내 기록으로/;
+const EXPLAIN = /마우스를 올리면|막대를 누르면|위 막대 =|물방울이 있는 때만|새 앱에서 내 기록으로|띠를 누르면|그림을 누르면|자료:|출처|기상청 제공|범례/;
+// 오늘 2차(T2-W): 옛 반원 게이지 · 24칸 막대 띠 · 시간별 막대 그래프 · 이번 주 막대 · 훈련 구간 막대 · 표 — 하나도 없어야 한다.
+const OLD_BARS = "table, .sky-gauge, .sky-band, .sky-band .srow, .td-hch, .td-hcol, .td-bars, .td-segs .bar, .td-seg, .td-sense, .td-sits, [role=table], [role=grid]";
+// 그림(svg · img · picture) 바로 다음 형제가 글이면 "그림 아래 풀이 줄"(scripts/check-copy caption 과 같은 기준, 클라이언트에서 그린 뒤 다시 본다).
+const captionsUnder = (page) => page.evaluate(() => [...document.querySelectorAll(".td svg, .td img, .td picture")].map((art) => {
+  const holder = art.closest("picture") ?? art;
+  if (holder.closest("button, a, [role=slider]")) return null; // 단추 · 링크 안 작은 그림(아이콘)은 글과 한 덩이
+  if (holder.closest("[aria-hidden=true]") && holder.closest("[aria-hidden=true]") !== holder) return null;
+  const next = holder.nextElementSibling;
+  if (!next || next.getAttribute("aria-hidden") === "true" || next.matches("svg, img, picture, button, a, ol, ul, form, input")) return null;
+  const text = (next.textContent ?? "").trim();
+  return /[가-힣]{2,}.*[.。]$|[가-힣]{6,}\s[가-힣]{2,}/.test(text) ? text : null;
+}).filter(Boolean));
 
 const server = externalBase ? null : await startStaticServer({ port });
 const browser = pinPreviewDay(await browserType.launch(process.env.PW_EXECUTABLE_PATH ? { executablePath: process.env.PW_EXECUTABLE_PATH } : {}));
@@ -79,7 +94,7 @@ async function open({ width = 390, height = 844, userAgent, seed, hint = false, 
   return { context, page };
 }
 
-const scoreShown = (page) => page.waitForFunction(() => /^\d+$/.test(document.querySelector(".td-hero .sky-gin .num")?.textContent ?? ""));
+const scoreShown = (page) => page.waitForFunction(() => /^\d+$/.test(document.querySelector(".td-sky .tw-score .num")?.textContent ?? ""));
 const countLoc = async (page) => { locAsks += await page.evaluate(() => window.__todayLoc ?? 0); };
 
 // 1) 손님 · 동네 안 고름 · 폰과 PC
@@ -87,8 +102,31 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   const { context, page } = await open({ width, height });
   await page.goto(`${baseUrl}/today/`, { waitUntil: "load" });
   await scoreShown(page);
-  await page.waitForSelector(".td-wear .td-seg");
+  await page.waitForSelector(".td-wear .mq-tags li");
   const main = await page.locator("main").innerText();
+  // 하늘 창 = 점수 한 줄 + 알약(기온 · 바람 · 비) + 로봄 러너, 하루 하늘 띠, 마네킹 이름표 5 · 챙길 것 알약 3
+  assert.match(await page.locator(".td-sky .tw-score").innerText(), /^\d+점 · \S+/, `${width}: 점수 한 줄`);
+  assert.equal(await page.locator(".td-sky .tw-pills .tw-t, .td-sky .tw-pills .tw-w, .td-sky .tw-pills .tw-rain").count(), 3, `${width}: 하늘 창 알약 3`);
+  assert.equal(await page.locator(".td-sky .tw-mascot").count(), 1, `${width}: 로봄 러너`);
+  assert.equal(await page.locator(".td-sky .tw-art img[fetchpriority=high]").count(), 1, `${width}: 첫 화면 하늘 그림 한 장만 먼저`);
+  assert.equal(await page.locator(".db [role=slider]").count(), 1, `${width}: 하루 하늘 띠`);
+  assert.equal(await page.locator(".td-wear .mq-tags li").count(), 5, `${width}: 이름표 5`);
+  assert.deepEqual(await page.locator(".td-wear .mq-tags li span").allInnerTexts(), ["머리", "윗옷", "장갑", "아래", "양말"], `${width}: 이름표 차례`);
+  assert.ok(await page.locator(".td-wear .td-carry li:not([data-mine]) .td-carry-pill").count() >= 3, `${width}: 챙길 것 알약 3`);
+  assert.equal(await page.locator(OLD_BARS).count(), 0, `${width}: 표 · 막대 띠 · 반원 0`);
+  // 기획 순서(MASTER 3-4): 하늘 창 → 하루 띠 → 오늘 할 일 → 옷차림 → 이번 주 → 가까운 코스(· 주말 대회는 그 주말 대회가 있을 때만)
+  const order = await page.evaluate(() => [".td-sky", ".db", ".td-day", ".td-wear", ".td-sum", ".td-near"].map((sel) => Math.round(document.querySelector(sel)?.getBoundingClientRect().top ?? -1)));
+  assert.ok(order.every((top) => top >= 0), `${width}: 여섯 칸 다 있음 (${order})`);
+  assert.deepEqual([...order].sort((a, b) => a - b), order, `${width}: 칸 차례 (${order})`);
+  if (width < 768) {
+    const work = await page.evaluate(() => Math.round(document.querySelector(".td-work")?.getBoundingClientRect().top ?? -1));
+    assert.ok(work > order[2] && work < order[3], `${width}: 예시 훈련(오늘 할 일)은 옷차림 앞`);
+    assert.equal(await page.locator(".td-next:visible, .td-near-map:visible").count(), 0, `${width}: 폰은 배지 칸 · 코스 지도 없음`);
+    assert.equal(await page.locator(".td-near-list li:visible").count(), 1, `${width}: 폰은 가까운 코스 한 곳`);
+  }
+  assert.deepEqual(await captionsUnder(page), [], `${width}: 그림 아래 풀이 줄 0`);
+  // 옷 그림은 첫 화면 밖이라 늦게, 하늘 그림 말고 먼저 받는 그림 없음
+  assert.equal(await page.locator(".td-wear img[loading=eager]").count(), 0, `${width}: 옷 그림은 lazy`);
   // ⑲ 62-1: 동네가 없으면 그 자리에 동네 고르기 3판 첫 칸([현재 위치로 찾기] + 찾기 칸)만 · 예시 동네 목록 0
   assert.equal(await page.locator(".td-pick .rg-find").count(), 1, `${width}: 첫 칸 [현재 위치로 찾기]`);
   assert.equal(await page.locator(".td-pick .rg-search input").count(), 1, `${width}: 첫 칸 찾기 칸`);
@@ -99,7 +137,7 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   assert.equal(await page.locator(".sky-rleg, .td-wxleg").count(), 0, `${width}: 범례 칸 없음`);
   assert.equal(await page.locator(".td-coach[open]").count(), 0, `${width}: 코치 말은 눌렀을 때만`);
   // 알약 잘림 0: 점수 카드 알약·1·2·3등 알약 글이 칸 밖으로 넘치거나 말줄임 되지 않음
-  const clipped = await page.evaluate(() => [...document.querySelectorAll(".td-hero .sky-chip, .td-hero .sky-grade, .td-rk3 b, .td-work-chips span, .td-pick .rg-find")].filter((el) => {
+  const clipped = await page.evaluate(() => [...document.querySelectorAll(".td-sky .tw-pills li, .td-sky .tw-score, .db-rank, .db-seg button, .db-axis span, .mq-tags li, .td-carry-pill, .td-work-chips span, .td-pick .rg-find")].filter((el) => {
     const box = el.getBoundingClientRect();
     const card = (el.closest("section, header") ?? document.body).getBoundingClientRect();
     return el.scrollWidth > el.clientWidth + 1 || box.right > card.right + 1 || box.left < card.left - 1;
@@ -144,9 +182,11 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   assert.match(h1, /^내일 (새벽|오전) \d+시에 /, `밤: 내일 아침 (${h1})`);
   assert.doesNotMatch(h1, /밤 1[01]시|오늘/, `밤: 지난 시각을 권하지 않음 (${h1})`);
   assert.equal(await page.locator(".td-hd h1[data-night]").count(), 1);
-  assert.match(await page.locator(".td-bh").innerText(), /내일 달리기 좋은 시간/);
+  assert.match(await page.locator(".td-bh").innerText(), /내일 하루/);
   assert.match(await page.locator(".td-vd").innerText(), /오늘은 푹 쉬어요/);
-  assert.match(await page.locator(".td-seg button[aria-pressed=true]").innerText(), /내일/, "밤: 옷차림도 내일 그 시간");
+  assert.match(await page.locator(".td-wear-at").innerText(), /^내일 /, "밤: 옷차림도 내일 그 시간");
+  assert.equal(await page.locator(".db-now").count(), 0, "밤: 내일 띠에는 지금 바늘 없음");
+  assert.equal(await page.locator(".td-sky[data-time=night]").count(), 1, "밤 10시 반: 하늘 창은 밤");
   await countLoc(page);
   await context.close();
 }
@@ -189,7 +229,9 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   await page.waitForSelector(".td-work-p");
   assert.match(await page.locator(".td-work-p").innerText(), /\/mi/, "마일: 페이스 /mi");
   assert.match(await page.locator(".td-work-p").innerText(), /약 [\d.]+mi/, "마일: 거리 mi");
-  assert.match(await page.locator(".td-stats").innerText(), /mi/, "마일: 이번 주 거리");
+  // 폰: 이번 주 통계 줄은 맨 아래 [더 보기] 안
+  await page.locator(".td-fold > summary").click();
+  assert.match(await page.locator(".td-fold .td-stats").innerText(), /mi/, "마일: 이번 주 거리");
   assert.match(await page.locator(".td-near-list").innerText(), /mi/, "마일: 가까운 코스 거리");
   assert.doesNotMatch(await page.locator(".td-near-list").innerText(), /\dkm/, "마일: km 없음");
   await countLoc(page);
@@ -201,7 +243,7 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   const { context, page } = await open({ region: "서울 마포구", tune: () => ({ pm25: 60 }) });
   await page.goto(`${baseUrl}/today/`, { waitUntil: "load" });
   await scoreShown(page);
-  assert.match(await page.locator(".sky-air").innerText(), /미세먼지 나쁨/);
+  assert.match(await page.locator(".td-sky .tw-air").innerText(), /미세먼지 나쁨/);
   await countLoc(page);
   await context.close();
 }
@@ -287,6 +329,146 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
     await context.close();
   }
   assert.ok(pad.web >= 60 && pad.app < pad.web - 60, `앱 390: 본문 아래 여백 ${pad.app}px (브라우저 ${pad.web}px) — 탭 몫 빈 띠 없음`);
+}
+
+// 9) 오늘 2차: 하루 하늘 띠 — 누르면 그 시각 풍선(시각 · 점수 · 기온 · 바람 · 비), 화살표 키 · 화면 읽기, [숫자]는 표가 아닌 줄 단추, 고른 시각 = 옷차림 시각
+for (const [width, height] of [[390, 844], [1440, 900]]) {
+  const clockAt = new Date("2026-12-10T01:10:00Z"); // 한국 오전 10:10
+  const { context, page } = await open({ width, height, clockAt, region: "서울 마포구" });
+  await page.goto(`${baseUrl}/today/`, { waitUntil: "load" });
+  await scoreShown(page);
+  const band = page.locator(".db [role=slider]");
+  assert.equal(await page.locator(".db-tip").count(), 0, `${width}: 처음엔 풍선 없음`);
+  assert.equal(await page.locator(".db-now").count(), 1, `${width}: 지금 바늘`);
+  assert.equal(await page.locator(".td-sky[data-time=day]").count(), 1, `${width}: 오전 10시 맑은 날 하늘 창은 낮`);
+  const box = await band.boundingBox();
+  await page.mouse.click(box.x + box.width * (15.5 / 24), box.y + box.height / 2);
+  await page.locator(".db-tip").waitFor();
+  const tip = await page.locator(".db-tip").innerText();
+  assert.match(tip, /오후 3시/, `${width}: 누른 시각 (${tip})`);
+  assert.match(tip, /\d+점/, `${width}: 점수`);
+  assert.match(tip, /-?\d+°/, `${width}: 기온`);
+  assert.match(tip, /바람 \d+m\/s/, `${width}: 바람`);
+  assert.match(tip, /비 \d+%/, `${width}: 비`);
+  assert.equal(await band.getAttribute("aria-valuenow"), "15");
+  assert.match(await band.getAttribute("aria-valuetext") ?? "", /^오후 3시 \d+점 .+, 기온 -?\d+도, 바람 [\d.]+m\/s, 비 \d+%$/, `${width}: 화면 읽기 글`);
+  assert.match(await page.locator(".td-wear-at").innerText(), /오후 3시/, `${width}: 옷차림도 그 시각`);
+  // 풍선이 화면 · 카드 밖으로 넘치지 않음
+  const spill = await page.evaluate(() => { const tipBox = document.querySelector(".db-tip").getBoundingClientRect(); const card = document.querySelector(".db").getBoundingClientRect(); return tipBox.left < card.left - 1 || tipBox.right > card.right + 1 || tipBox.right > innerWidth; });
+  assert.equal(spill, false, `${width}: 풍선 넘침 없음`);
+  // 키보드: → 한 칸 · End 23시 · Home 0시
+  await band.focus();
+  await page.keyboard.press("ArrowRight");
+  assert.equal(await band.getAttribute("aria-valuenow"), "16", `${width}: → 한 시간`);
+  await page.keyboard.press("End");
+  assert.equal(await band.getAttribute("aria-valuenow"), "23", `${width}: End`);
+  await page.keyboard.press("Home");
+  assert.equal(await band.getAttribute("aria-valuenow"), "0", `${width}: Home`);
+  // [숫자]: 3시간마다 줄 단추(표 아님), 누르면 그 시각
+  await page.locator(".db-seg button", { hasText: "숫자" }).click();
+  const rows = page.locator(".db-rows button.db-row");
+  assert.ok(await rows.count() >= 2, `${width}: 숫자 줄`);
+  assert.equal(await page.locator(".db table, .db [role=table], .db [role=grid]").count(), 0, `${width}: 숫자 보기도 표 아님`);
+  await rows.nth(1).click();
+  assert.equal(await rows.nth(1).getAttribute("aria-pressed"), "true");
+  assert.equal(await page.locator(OLD_BARS).count(), 0, `${width}: 눌러 본 뒤에도 표 · 막대 0`);
+  assert.deepEqual(await captionsUnder(page), [], `${width}: 눌러 본 뒤에도 그림 아래 풀이 줄 0`);
+  // 챙길 것: 알약을 누르면 챙김, [+] → 적어서 더하기
+  const pill = page.locator(".td-carry li:not([data-mine]) .td-carry-pill").first();
+  await pill.click();
+  assert.equal(await pill.getAttribute("aria-pressed"), "true", `${width}: 챙김`);
+  await page.locator(".td-carry-plus").click();
+  await page.locator("#td-carry-in").fill("이어폰");
+  await page.locator(".td-carry-add button[type=submit]").click();
+  await page.locator(".td-carry li[data-mine]").first().waitFor();
+  assert.match(await page.locator(".td-carry li[data-mine]").first().innerText(), /이어폰/);
+  await countLoc(page);
+  await context.close();
+}
+
+// 10) 오늘 2차: 폰 길이 2,400px 이하(MASTER 3-4) — 머리줄 · 하단바 · 바닥글까지 쪽 전체(document.scrollingElement.scrollHeight), 동네를 고른 손님 · 날씨 받은 뒤
+for (const [width, height] of [[360, 780], [390, 844], [430, 932]]) {
+  const { context, page } = await open({ width, height, region: "서울 마포구" });
+  await page.goto(`${baseUrl}/today/`, { waitUntil: "load" });
+  await scoreShown(page);
+  await page.waitForSelector(".td-wear .mq-tags li");
+  await page.waitForSelector(".td-near-list");
+  await page.waitForLoadState("networkidle", { timeout: 10_000 }).catch(() => {});
+  const { tall, parts } = await page.evaluate(() => ({
+    tall: document.scrollingElement.scrollHeight,
+    parts: [...document.querySelectorAll(".td > *, .td-main > *, .td-side > *")].map((el) => `${(el.className || el.tagName).toString().split(" ").find((name) => name.startsWith("td") || name === "tw" || name === "db") ?? el.tagName}:${Math.round(el.getBoundingClientRect().height)}`).join(" "),
+  }));
+  console.log(`  폰 ${width}: 쪽 전체 길이 ${tall}px (${parts})`);
+  assert.equal(await page.locator(".td-fold:not([open])").count(), 1, `폰 ${width}: [더 보기]는 접힌 채로 잼`);
+  assert.ok(tall <= 2400, `폰 ${width}: 쪽 전체 길이 ${tall}px > 2400`);
+  await context.close();
+}
+
+// 11) 오늘 2차: 폰은 맨 아래 접힌 [더 보기] 하나 — 펼치면 6칸(배지 · 코스 지도 · 준비도 · 코치 말 · 이번 주 통계 · 옷 모두 보기), 접힌 동안 지도 0.
+//     PC · 태블릿은 [더 보기] 없이 6칸이 원래 자리.
+const MAP_URL = /oapi\.map\.naver\.com|navermaps|map\.pstatic\.net/;
+const MAP_DOM = ".wmap, .kmap, .wmap-canvas";
+for (const [width, height] of [[360, 780], [390, 844], [430, 932]]) {
+  const { context, page } = await open({ width, height, region: "서울 마포구" });
+  const mapAsks = [];
+  page.on("request", (request) => { if (MAP_URL.test(request.url())) mapAsks.push(request.url()); });
+  await page.goto(`${baseUrl}/today/`, { waitUntil: "load" });
+  await scoreShown(page);
+  await page.waitForSelector(".td-near-list");
+  await page.waitForSelector(".td-main .td-work");
+  await page.waitForLoadState("networkidle", { timeout: 10_000 }).catch(() => {});
+  const fold = page.locator(".td-fold");
+  assert.equal(await fold.count(), 1, `폰 ${width}: [더 보기] 하나`);
+  assert.equal((await fold.locator(":scope > summary").innerText()).trim(), "더 보기", `폰 ${width}: 설명 없이 "더 보기" 한 낱말`);
+  assert.equal(await page.locator(".td-fold[open], .td-fold-in").count(), 0, `폰 ${width}: 처음은 접힘`);
+  const foldTop = await fold.evaluate((el) => el.getBoundingClientRect().top);
+  for (const sel of [".td-near", ".td-wear", ".td-sum"]) assert.ok(foldTop > await page.locator(sel).first().evaluate((el) => el.getBoundingClientRect().bottom), `폰 ${width}: [더 보기]는 맨 아래(${sel} 다음)`);
+  if (await page.locator(".td-race").count()) assert.ok(foldTop > await page.locator(".td-race").evaluate((el) => el.getBoundingClientRect().bottom), `폰 ${width}: 주말 대회 다음`);
+  // 접힌 동안 지도 · 큰 그림 요청 0, 6칸은 어디에도 보이지 않음
+  assert.equal(await page.locator(MAP_DOM).count(), 0, `폰 ${width}: 접힌 동안 지도 그리지 않음`);
+  assert.deepEqual(mapAsks, [], `폰 ${width}: 접힌 동안 지도 요청 0`);
+  assert.equal(await page.locator(".td-next:visible, .td-near-map:visible, .ins-rdl:visible, .td-coach:visible, .td-stats:visible, .td-tail:visible, a[href='/guide/what-to-wear/']:visible").count(), 0, `폰 ${width}: 접힌 동안 6칸 안 보임`);
+  // 키보드로 펼치기(summary 에 초점 → Enter)
+  await fold.locator(":scope > summary").focus();
+  await page.keyboard.press("Enter");
+  await page.locator(".td-fold[open] .td-fold-in").waitFor();
+  const inFold = (sel) => page.locator(`.td-fold .td-fold-in ${sel}`).filter({ visible: true }).count();
+  assert.equal(await inFold(".td-next"), 1, `폰 ${width}: 펼치면 배지 칸`);
+  await page.locator(`.td-fold .td-near-map :is(${MAP_DOM})`).first().waitFor();
+  assert.equal(await inFold(".td-near-map"), 1, `폰 ${width}: 펼치면 코스 지도`);
+  const indoorNow = await page.locator(".td-main .td-work[data-indoor]").count();
+  assert.equal(await inFold(".ins-rdl"), indoorNow ? 0 : 1, `폰 ${width}: 펼치면 준비도 줄(실내로 바꾼 날은 없음)`);
+  assert.equal(await inFold(".td-coach"), 1, `폰 ${width}: 펼치면 코치 말`);
+  assert.equal(await inFold(".td-coach[open]"), 0, `폰 ${width}: 코치 말은 눌렀을 때만`);
+  assert.equal(await inFold(".td-tail"), 1, `폰 ${width}: 펼치면 헬스·식단`);
+  assert.equal(await inFold(".td-stats"), 1, `폰 ${width}: 펼치면 이번 주 통계 줄`);
+  assert.equal(await inFold("a[href='/guide/what-to-wear/']"), 1, `폰 ${width}: 펼치면 옷 모두 보기`);
+  assert.equal(await page.locator(".td-main .td-coach:visible, .td-main .td-stats:visible, .td-near > .td-near-in .td-near-map:visible, .td-wear .td-more:visible").count(), 0, `폰 ${width}: 원래 자리에는 그대로 없음`);
+  assert.equal(await page.locator("main .ds-btn--primary:visible, main .ui-btn--primary:visible").count(), 1, `폰 ${width}: 펼쳐도 주 버튼은 하나`);
+  // 다시 누르면 접힘
+  await fold.locator(":scope > summary").click();
+  assert.equal(await page.locator(".td-fold[open], .td-fold-in").count(), 0, `폰 ${width}: 다시 누르면 접힘`);
+  await countLoc(page);
+  await context.close();
+}
+for (const [width, height] of [[768, 1024], [1440, 900]]) {
+  const { context, page } = await open({ width, height, region: "서울 마포구" });
+  await page.goto(`${baseUrl}/today/`, { waitUntil: "load" });
+  await scoreShown(page);
+  await page.waitForSelector(".td-main .td-work");
+  await page.locator(`.td-near .td-near-map :is(${MAP_DOM})`).first().waitFor();
+  assert.equal(await page.locator(".td-fold, .td-fold-link").count(), 0, `${width}: [더 보기] 없음`);
+  const placed = async (sel) => page.locator(sel).filter({ visible: true }).count();
+  assert.equal(await placed(".td-side > .td-next"), 1, `${width}: 배지 칸 원래 자리`);
+  assert.equal(await placed(".td-near > .td-near-in > .td-near-map"), 1, `${width}: 코스 지도 원래 자리`);
+  const indoorNow = await page.locator(".td-main .td-work[data-indoor]").count();
+  assert.equal(await placed(".td-main .td-work .ins-rdl"), indoorNow ? 0 : 1, `${width}: 준비도 줄 원래 자리`);
+  assert.equal(await placed(".td-main .td-work .td-coach"), 1, `${width}: 코치 말 원래 자리`);
+  assert.equal(await placed(".td-main .td-work .td-tail"), 1, `${width}: 헬스·식단 원래 자리`);
+  assert.equal(await placed(".td-main .td-sum .td-stats"), 1, `${width}: 이번 주 통계 줄 원래 자리`);
+  assert.equal(await placed(".td-wear .td-r-hd .td-more[href='/guide/what-to-wear/']"), 1, `${width}: 옷 모두 보기 원래 자리`);
+  await countLoc(page);
+  await context.close();
 }
 
 assert.equal(locAsks, 0, "오늘 화면은 위치를 묻지 않는다(누를 때만)");
