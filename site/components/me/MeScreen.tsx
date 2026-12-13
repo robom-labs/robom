@@ -10,6 +10,7 @@ import { BadgeArt } from "./BadgeArt";
 import { BadgeBoard } from "./BadgeBoard";
 import { BadgeDetail } from "./BadgeDetail";
 import { LevelFrame } from "./LevelFrame";
+import { FreeNotice } from "@/components/notice/FreeNotice";
 import { BadgesGot, GoalCard, NextUp, RepBadges, SeasonCard, Shortcuts, TotalsCard, YearCard } from "./MeLive";
 import { MeView } from "./MeView";
 import { DistNum, DistUnit, PaceNum, PaceUnit } from "./Units";
@@ -280,6 +281,8 @@ export function MeScreen() {
       <div className="me-bottom">
         <LevelRoad />
         <Shortcuts />
+        {/* ㉒ 22-W1 §65-4: 맨 아래 안내 글(옛 "사전 체험" 칩 · 프리미엄 줄 자리). */}
+        <FreeNotice place="me" />
       </div>
     </div>
     </MeView>

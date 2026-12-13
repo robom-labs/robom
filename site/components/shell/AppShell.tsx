@@ -17,6 +17,7 @@ import { MenuIcon } from "./MenuIcon";
 import { NotifyBell } from "./NotifyBell";
 import { OverlayButton, ShortcutHint } from "./OverlayButton";
 import { OfflineBand } from "@/components/states/States";
+import { TermsNoticeBand } from "@/components/notice/TermsNoticeBand";
 import { PreviewBanner } from "./PreviewBanner";
 import { RegionPill } from "./RegionPill";
 import { ShellOverlays } from "./ShellOverlays";
@@ -59,7 +60,8 @@ export function LegalFooter({ className = "sh-foot" }: { className?: string }) {
   );
 }
 
-export function AppShell({ active, children, preview = false, bleed = false, mainClassName }: { active?: NavKey; children: ReactNode; preview?: boolean; bleed?: boolean; mainClassName?: string }) {
+/** termsNotice: 첫 화면(/) · 오늘(/today/)만 켠다 — 약관이 바뀐다는 알림 한 줄(#271 TERMS_22_NOTICE · 없으면 안 그림). */
+export function AppShell({ active, children, preview = false, bleed = false, mainClassName, termsNotice = false }: { active?: NavKey; children: ReactNode; preview?: boolean; bleed?: boolean; mainClassName?: string; termsNotice?: boolean }) {
   const tabs = NAV_TABS.map((key) => NAV_ALL.find((entry) => entry.key === key)!);
   const moreOn = !!active && inMoreTab(active);
   return (
@@ -102,6 +104,7 @@ export function AppShell({ active, children, preview = false, bleed = false, mai
         {preview && <MemberHint />}
         {preview && <PreviewBanner />}
         <OfflineBand />
+        {termsNotice && <TermsNoticeBand />}
         <main id="main" className={`sh-page${bleed ? " sh-page--bleed" : ""}${mainClassName ? ` ${mainClassName}` : ""}`}>{preview && active ? <MemberGate page={active}>{children}</MemberGate> : children}</main>
         <LegalFooter />
       </div>

@@ -67,7 +67,8 @@ export default function AccountDeletePage() {
           <h2 id="ad-law">따로 남는 것</h2>
           <ul className="dots">
             <li>{`로그인 기록(접속 일시·IP): 통신비밀보호법 ${loginLogMonths}개월`}</li>
-            <li>결제·환불 기록: 유료 판매 시작 뒤 전자상거래법 5년 · 지금은 결제 없음</li>
+            {/* ㉒ 22-W1: open 단계에는 결제가 없어 남는 결제 기록도 없음(이 줄 없음 · paid 는 옛 줄 그대로). */}
+            {PREMIUM_VISIBLE && <li>결제·환불 기록: 유료 판매 시작 뒤 전자상거래법 5년 · 지금은 결제 없음</li>}
             <li>{`사고 대비 암호화 백업: 최대 ${backupDays}일 뒤 자동 삭제`}</li>
             <li>로그인 연결 끊기: 카카오·Google 계정 설정 › 연결된 서비스 › 로봄</li>
           </ul>
