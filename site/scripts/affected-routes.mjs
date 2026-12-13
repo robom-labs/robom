@@ -55,6 +55,8 @@ export const SCRIPT_ROUTES = {
 };
 // ⑲ 19-F1 동네 고르기 3판(region-pick): 확인 카드 · 근처 칩 · 자동완성 · 처음 온 사람 · 네트워크 좌표 0(대회 · 코스 쪽에서).
 SCRIPT_ROUTES["e2e-page-region.mjs"] = /^\/(races|places)\//;
+// 묶음 4 서버 저장 스위치 꺼짐: 회원이 플랜 · 훈련 · 기록 · 오늘을 눌러도 새 서버 저장 요청 0(lib/live/server-save · blocks · log · records 가 닿는 쪽).
+SCRIPT_ROUTES["e2e-page-save-off.mjs"] = /^\/(plan|train|log|today)\//;
 
 // ── 2. 화면에 닿지 않는 파일(바뀌어도 e2e 를 고르지 않음). 단위 시험·lint·형 검사는 늘 돈다. ──
 const NO_RENDER = [
@@ -262,6 +264,7 @@ SCRIPT_SECONDS["e2e-page-dict.mjs"] = 45;
 SCRIPT_SECONDS["e2e-page-meet-v2.mjs"] = 60;
 // ⑲ 19-F1 동네 고르기 3판(region-pick): 2폭 × 확인 카드 · 자동완성 + 처음 온 사람 2.
 SCRIPT_SECONDS["e2e-page-region.mjs"] = 40;
+SCRIPT_SECONDS["e2e-page-save-off.mjs"] = 60;
 
 export async function sampleCount() {
   const r = await import("./site-routes.mjs");
