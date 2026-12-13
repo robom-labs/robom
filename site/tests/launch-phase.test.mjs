@@ -193,7 +193,7 @@ test("가릴 곳(§65-3 다 · 22-W0 표)은 모두 PREMIUM_VISIBLE 하나만 �
     "app/help/HelpScreen.tsx": [/export const HELP_DESCRIPTION = PREMIUM_VISIBLE/, /\{PREMIUM_VISIBLE && <Card className="col-5 col-md-12 hp-refund"/],
     "app/help/AskForm.tsx": [/PREMIUM_VISIBLE \|\| \(kind !== "프리미엄·결제" && kind !== "환불"\)/],
     "components/me/MeLive.tsx": [/\{PREMIUM_VISIBLE && <> <span className="ui-pchip">사전 체험<\/span><\/>\}/],
-    "components/insights/ConnectList.tsx": [/actions = PREMIUM_VISIBLE\s*\? <button[^\n]*\{PREMIUM_NOTIFY\}<\/button>\s*: <button[^\n]*>앱에서 연결하기<\/button>;/],
+    "components/insights/ConnectList.tsx": [/actions = PREMIUM_VISIBLE \? <button[^\n]*\{PREMIUM_NOTIFY\}<\/button> : null;\n\s*if \(app\) actions = null;\n[^\n]*\n\s*if \(!PREMIUM_VISIBLE\) \{\n\s*actions = app \? null : <button[^\n]*>앱에서 연결하기<\/button>;/],
     "app/premium/page.tsx": [/!PREMIUM_VISIBLE \? launchRedirectMeta\("\/premium\/"\)/, /if \(!PREMIUM_VISIBLE\) return <LaunchRedirectScreen kind="premium" \/>;/],
     "app/refund/page.tsx": [/!PREMIUM_VISIBLE \? launchRedirectMeta\("\/refund\/"\)/, /if \(!PREMIUM_VISIBLE\) return <LaunchRedirectScreen kind="refund" \/>;/],
     "app/terms/page.tsx": [/PREMIUM_VISIBLE \|\| link\.href !== "\/refund\/"/],

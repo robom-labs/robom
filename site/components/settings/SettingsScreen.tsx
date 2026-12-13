@@ -375,7 +375,7 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
           {/* 6 이용 안내 — ㉒ 22-W1 §65-4: 옛 "프리미엄·결제" 칸 자리. 안내 글 + 다른 칸과 같은 [약관 보기]. 알림 줄 없음(§65-3 다). */}
           {FREE_NOTICE_VISIBLE && <Panel k="usage" active={active} title="이용 안내">
             <FreeNotice place="settings" />
-            <p className="st-links"><A className="st-link" href="/terms/">약관 보기<IconChevronRight size={15} /></A></p>
+            <p className="st-links"><a className="st-link" href="/terms/">약관 보기<IconChevronRight size={15} /></a></p>
           </Panel>}
 
           {/* 7 데이터 내보내기(앱 안에서는 뺌) */}
