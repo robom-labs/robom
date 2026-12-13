@@ -1,7 +1,7 @@
 // "내 값"(MASTER_PLAN_V2 ⑥-4) — 한 번 넣은 최근 기록 · 최대심박 · 안정심박 · 몸무게 · 나이를 모든 도구 · 플랜 · 훈련이 같이 쓴다.
 // 기기(localStorage `robom:me:v1`)가 먼저고, 회원 프로필 값이 있으면 빈 칸만 채운다. 전부 서버 없이 계산.
-import { tanakaMaxHr } from "@/lib/insights/zones";
 import { isFitLevel, type FitLevel } from "@/lib/blocks/types";
+import { tanakaMaxHr } from "@/lib/insights/zones";
 import { paceSetFromRace, vdotOf, type PaceSet } from "@/lib/plan-engine/paces";
 
 export const ME_STORAGE_KEY = "robom:me:v1";
@@ -13,7 +13,7 @@ export type MeValues = {
   hrRest?: number;
   weightKg?: number;
   age?: number;
-  /** 내가 고른 수준 9단계(⑱-1 · ⑱-2 수준 칩). 없으면 기록으로 정해요. */
+  /** 내 수준 9단계(⑱-1 · ⑱-2, 0~8). 수준 칩으로 고르거나 기록 화면 "○○로 올릴까요?" [네]로 정해요. 없으면 기록으로 정해요. */
   fitLevel?: FitLevel;
 };
 
