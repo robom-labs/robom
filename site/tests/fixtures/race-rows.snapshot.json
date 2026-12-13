@@ -1,0 +1,296 @@
+{
+ "note": "data/races.json 의 진짜 대회 줄 일부를 그대로 옮긴 것(대회 이름 찾기 시험용 · 자료가 날마다 바뀌어도 시험이 안 흔들리게). 칸은 lib/race-of-run.ts 가 읽는 것만.",
+ "from": "data/races.json",
+ "asOf": "2026-12-11",
+ "races": [
+  {
+   "id": "seongnam-heritage-run",
+   "name": "2026 성남 헤리티지 런",
+   "date": "2026-12-12",
+   "status": "confirmed",
+   "sido": "경기",
+   "city": "성남시",
+   "distances": [
+    {
+     "label": "10K",
+     "group": "10k"
+    },
+    {
+     "label": "5K",
+     "group": "5k"
+    }
+   ],
+   "prevDate": null
+  },
+  {
+   "id": "yonhap-hanam-international-trail-run",
+   "name": "2026 연합뉴스 하남 국제 트레일런 페스티벌",
+   "date": "2026-12-12",
+   "status": "confirmed",
+   "sido": "경기",
+   "city": "하남시",
+   "distances": [
+    {
+     "label": "트레일 28K",
+     "group": "trail"
+    },
+    {
+     "label": "트레일 15K",
+     "group": "trail"
+    },
+    {
+     "label": "10K",
+     "group": "trail"
+    },
+    {
+     "label": "5K",
+     "group": "trail"
+    }
+   ],
+   "prevDate": null
+  },
+  {
+   "id": "pyeongchang-snow-run",
+   "name": "2026 평창 스노우런",
+   "date": "2026-12-12",
+   "status": "confirmed",
+   "sido": "강원",
+   "city": "평창군",
+   "distances": [
+    {
+     "label": "15K",
+     "group": "etc"
+    },
+    {
+     "label": "7.5K",
+     "group": "etc"
+    }
+   ],
+   "prevDate": null
+  },
+  {
+   "id": "bamseom-marathon",
+   "name": "제5회 밤섬 마라톤",
+   "date": "2026-12-13",
+   "status": "confirmed",
+   "sido": "서울",
+   "city": "마포구",
+   "distances": [
+    {
+     "label": "하프",
+     "group": "half"
+    },
+    {
+     "label": "10K",
+     "group": "10k"
+    },
+    {
+     "label": "5K",
+     "group": "5k"
+    }
+   ],
+   "prevDate": null
+  },
+  {
+   "id": "season-end-marathon-incheon",
+   "name": "2026 시즌마감마라톤대회",
+   "date": "2026-12-13",
+   "status": "confirmed",
+   "sido": "인천",
+   "city": "서해구",
+   "distances": [
+    {
+     "label": "하프",
+     "group": "half"
+    },
+    {
+     "label": "10K",
+     "group": "10k"
+    },
+    {
+     "label": "5K",
+     "group": "5k"
+    }
+   ],
+   "prevDate": null
+  },
+  {
+   "id": "cheongju-musimcheon-sunset-marathon",
+   "name": "2027 전마협 청주 무심천 노을 마라톤",
+   "date": "2027-02-20",
+   "status": "confirmed",
+   "sido": "충북",
+   "city": "청주시",
+   "distances": [
+    {
+     "label": "10K",
+     "group": "10k"
+    },
+    {
+     "label": "5K",
+     "group": "5k"
+    }
+   ],
+   "prevDate": "2026-02-21"
+  },
+  {
+   "id": "cheongju-musimcheon-today-sat",
+   "name": "2027 전마협 청주 무심천 투데이 마라톤대회(토)",
+   "date": "2027-02-20",
+   "status": "confirmed",
+   "sido": "충북",
+   "city": "청주시",
+   "distances": [
+    {
+     "label": "하프",
+     "group": "half"
+    },
+    {
+     "label": "10K",
+     "group": "10k"
+    },
+    {
+     "label": "5K",
+     "group": "5k"
+    }
+   ],
+   "prevDate": "2026-02-21"
+  },
+  {
+   "id": "cheongju-musimcheon-today-sun",
+   "name": "2027 전마협 청주 무심천 투데이 마라톤대회(일)",
+   "date": "2027-02-21",
+   "status": "confirmed",
+   "sido": "충북",
+   "city": "청주시",
+   "distances": [
+    {
+     "label": "풀",
+     "group": "full"
+    },
+    {
+     "label": "하프",
+     "group": "half"
+    },
+    {
+     "label": "10K",
+     "group": "10k"
+    },
+    {
+     "label": "5K",
+     "group": "5k"
+    }
+   ],
+   "prevDate": "2026-02-22"
+  },
+  {
+   "id": "just-run10-sejong-spring",
+   "name": "JUST RUN10 세종 상반기",
+   "date": "2027-02-27",
+   "status": "confirmed",
+   "sido": "세종",
+   "city": null,
+   "distances": [
+    {
+     "label": "10K",
+     "group": "10k"
+    },
+    {
+     "label": "5K",
+     "group": "5k"
+    }
+   ],
+   "prevDate": "2026-02-28"
+  },
+  {
+   "id": "daegu-marathon",
+   "name": "2027 대구마라톤",
+   "date": "2027-02-28",
+   "status": "confirmed",
+   "sido": "대구",
+   "city": null,
+   "distances": [
+    {
+     "label": "풀",
+     "group": "full"
+    },
+    {
+     "label": "10K",
+     "group": "10k"
+    },
+    {
+     "label": "건강달리기",
+     "group": "etc"
+    }
+   ],
+   "prevDate": null
+  },
+  {
+   "id": "iljasan-trail-running",
+   "name": "일자산 트레일러닝대회",
+   "date": "2026-12-13",
+   "status": "confirmed",
+   "sido": "서울",
+   "city": "강동구",
+   "distances": [
+    {
+     "label": "트레일 8K",
+     "group": "trail"
+    },
+    {
+     "label": "트레일 4K",
+     "group": "trail"
+    }
+   ],
+   "prevDate": null
+  },
+  {
+   "id": "busan-hoedongho-trail-run",
+   "name": "부산 회동호 트레일런",
+   "date": "2027-02-28",
+   "status": "tentative",
+   "sido": "부산",
+   "city": "금정구",
+   "distances": [
+    {
+     "label": "트레일 20K",
+     "group": "trail"
+    },
+    {
+     "label": "트레일 12K",
+     "group": "trail"
+    }
+   ],
+   "prevDate": "2026-02-01"
+  },
+  {
+   "id": "cheonan-yugwansun-peace-marathon",
+   "name": "2026 유관순 평화 마라톤 대회",
+   "date": null,
+   "status": "tba",
+   "sido": "충남",
+   "city": "천안시",
+   "distances": [
+    {
+     "label": "10K",
+     "group": "10k"
+    },
+    {
+     "label": "5K",
+     "group": "5k"
+    }
+   ],
+   "prevDate": null
+  },
+  {
+   "id": "geoje-sanbangsan-imdorun",
+   "name": "거제 산방산 임도런 (GEOJE IMDO-RUN)",
+   "date": null,
+   "status": "tba",
+   "sido": "경남",
+   "city": "거제시",
+   "distances": [],
+   "prevDate": "2026-01-03"
+  }
+ ]
+}
