@@ -96,7 +96,7 @@
 .pd-line-total b { color: var(--c-text); font-size: var(--fs-subtitle); }
 .pd-line-part { display: flex; flex-direction: column; gap: var(--sp-2); }
 .pd-rows { gap: 0; }
-.pd-rows-empty { color: var(--c-text-3); }
+.pd-rows-empty { color: var(--c-text-2); }
 .pd-rows--extra { min-height: var(--tap); border: 1px dashed var(--c-line); }
 .pd-row-li { display: flex; flex-direction: column; }
 .pd-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1); min-height: 64px; padding: var(--sp-1); border: 1px solid var(--c-line); border-left: 4px solid var(--blk); border-radius: var(--rad-md); background: var(--c-surface); }
