@@ -16,6 +16,7 @@ const PATHS = {
   bag: <><path d="M5 8h14l-1 12H6z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></>,
   plus: <path d="M12 5v14M5 12h14" />,
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
+  flag: <><path d="M6 21V4" /><path d="M6 4.5h10.5l-2 4 2 4H6" /></>,
 } as const;
 export type GlyphName = keyof typeof PATHS;
 

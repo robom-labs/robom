@@ -175,11 +175,16 @@
   --sky-far-dusk: #7d6a9c;  --sky-city-dusk: #6a5f93;  --sky-city2-dusk: #54497a;  --sky-river-dusk: #f2a183;  --sky-lawn-dusk: #8fae8a;  --sky-path-dusk: #f8dccb;  --sky-tree-dusk: #5f8f68;
   --sky-far-night: #1b2945; --sky-city-night: #22314f; --sky-city2-night: #18243c; --sky-river-night: #22365c; --sky-lawn-night: #1f3a3a; --sky-path-night: #3a4a68; --sky-tree-night: #1d3b36;
   --sky-far-rain: #8d9bb0;  --sky-city-rain: #9aa7b9;  --sky-city2-rain: #8492a6;  --sky-river-rain: #93a6bd;  --sky-lawn-rain: #a4bfa6;  --sky-path-rain: #dfe4ea;  --sky-tree-rain: #6d9a78;
+  --sky-river2-day: #d9effb;  --sky-lawn2-day: #9fd392;  --sky-tree2-day: #4fa565;
+  --sky-river2-dawn: #ffe7d8; --sky-lawn2-dawn: #c2c48c; --sky-tree2-dawn: #7fa062;
+  --sky-river2-dusk: #f9d3b6; --sky-lawn2-dusk: #73966f; --sky-tree2-dusk: #487a54;
+  --sky-river2-night: #31487a; --sky-lawn2-night: #183030; --sky-tree2-night: #16302c;
+  --sky-river2-rain: #c3cfdc; --sky-lawn2-rain: #8cab8f; --sky-tree2-rain: #598465;
   --sky-sun: #fffaf0;     --sky-moon: #f6efd9;    --sky-star: #fff;      --sky-window-lit: #ffd98a;
-  --sky-cloud: #fff;      --sky-cloud-rain: #93a2bb; --sky-drop: #eef3f8;
+  --sky-cloud: #fff;      --sky-cloud-rain: #93a2bb; --sky-cloud-gray: #c3ccd9; --sky-drop: #eef3f8;
   --sky-ink: #1d3047;     --sky-ink-on-dark: #fff;   --sky-pill: rgba(255, 255, 255, .94);
   --sky-band-night: #0f1a33;  --sky-band-deep: #24345a;  --sky-band-dawn: #e9967f; --sky-band-peach: #ffd9bf;
-  --sky-band-light: #bfe2f8;  --sky-band-day: #8fcdf3;   --sky-band-dusk: #ef8a69; --sky-band-violet: #3a3f73;
+  --sky-band-light: #bfe2f8;  --sky-band-day: #8fcdf3;   --sky-band-amber: #ffc9a3; --sky-band-dusk: #ef8a69; --sky-band-violet: #3a3f73; --sky-band-late: #18274a;
   --sky-band-ground: #eadfd6; --sky-band-rain: #8fb0e0;  --sky-tip: #1d3047;
 }
 

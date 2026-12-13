@@ -60,6 +60,26 @@ test("하늘 창 5가지 때: 낮 · 새벽 · 노을 · 밤 · 비, 그림 시�
   for (const mode of sky.SKY_MODES) assert.equal(sky.SKY_WINDOW[mode].palette.sky.length, 3);
 });
 
+test("하늘 색은 한 벌: 하늘 창 5겹 · 하루 띠 · 띠 표시 색은 모두 tokens.css 의 --sky-* 토큰 이름(hex 없음)", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const tokens = await readFile(new URL("../styles/tokens.css", import.meta.url), "utf8");
+  const defined = new Set([...tokens.matchAll(/(--sky-[a-z0-9-]+)\s*:/g)].map((hit) => hit[1]));
+  const colors = [
+    ...sky.SKY_MODES.flatMap((mode) => Object.values(sky.SKY_WINDOW[mode].palette).flat()),
+    ...sky.DAY_STRIP_STOPS.map(([, color]) => color),
+    ...Object.values(sky.STRIP_MARKS).map((mark) => mark.cloud).filter(Boolean),
+    sky.STRIP_RAIN_LINE,
+  ];
+  assert.ok(colors.length > 60);
+  for (const color of colors) {
+    const name = /^var\((--sky-[a-z0-9-]+)\)$/.exec(color)?.[1];
+    assert.ok(name, `토큰 이름이 아님: ${color}`);
+    assert.ok(defined.has(name), `tokens.css 에 없음: ${name}`);
+  }
+  const source = await readFile(new URL("../lib/sky-art.ts", import.meta.url), "utf8");
+  assert.doesNotMatch(source, /#[0-9a-f]{3,8}\b|rgba?\(/i, "lib/sky-art.ts 에 날 색 없음");
+});
+
 test("그림 날씨: 비·눈은 skyKind 와 같은 기준, 흐림·안개·구름은 WMO 코드", () => {
   const hour = (code, rain = 0, pop = 0) => ({ code, rain, pop, light: true, hour: 12 });
   for (const h of [hour(0), hour(2), hour(3), hour(45), hour(61), hour(73), hour(0, 0.3), hour(0, 0, 60), hour(95), hour(81), hour(86)]) {

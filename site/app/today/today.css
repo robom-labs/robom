@@ -95,6 +95,14 @@
   .td-carry ul { flex-direction: column; align-items: flex-start; }
 }
 
+/* 오늘 2차: 이번 주말 대회 한 줄(카드 전체가 링크) */
+.td-race { display: flex; align-items: center; gap: var(--sp-3); min-height: var(--tap); margin-top: var(--sp-4); padding: var(--sp-3) var(--sp-4); color: var(--c-text); }
+.td-race-ic { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--rad-md); background: var(--g-best-tint); color: var(--g-best-ink); }
+.td-race-t { display: grid; min-width: 0; }
+.td-race-t small { color: var(--c-text-2); font-size: var(--fs-sub); font-weight: var(--fw-bold); }
+.td-race-t b { font-size: var(--fs-body); font-weight: var(--fw-heavy); line-height: var(--lh-tight); overflow-wrap: anywhere; }
+.td-race-d { flex: none; margin-left: auto; font-size: var(--fs-subtitle); }
+
 /* 오늘 2차: 하늘 창 · 하루 하늘 띠 자리(띠는 날씨가 오기 전에도 같은 높이 — CLS) */
 .td-sky { margin-bottom: var(--sp-4); }
 .td .db { margin-bottom: var(--sp-4); min-height: 262px; }
@@ -149,15 +157,21 @@
   .td-acts { width: 100%; }
   .td-acts .ds-btn { flex: 1; }
   .td-main { gap: 14px; margin-bottom: 14px; }
-  .td-side { display: flex; gap: 14px; }
+  /* 오늘 2차 기획 순서(MASTER 3-4): 하늘 창 → 하루 띠 → 오늘 할 일(훈련) → 옷차림 → 이번 주 → 가까운 코스 · 주말 대회 */
+  .td-side { display: contents; }
+  .td-main > .td-wear { order: 1; }
+  .td-main .td-work { order: 0; }
+  .td-main .td-sum { order: 2; }
   .td-carry ul { grid-template-columns: minmax(0, 1fr); }
   .td-work { padding: 20px 18px 18px; border-radius: 20px; }
   .td-work-t { font-size: 28px; }
   .td-work-p .num { font-size: 28px; }
   .td-near-in { grid-template-columns: minmax(0, 1fr); }
   /* 오늘 2차: 폰은 오늘 화면 2,400px 안 — 코스 지도 · 배지 칸 · 훈련 꼬리 줄은 폰에서 빼고(코스 · 배지는 [더 보기] 쪽에서), 코스는 두 곳만 */
-  .td-near-map, .td-side > .td-next, .td-tail { display: none; }
-  .td-near-list > li:nth-child(n + 3) { display: none; }
+  .td-near-map, .td-side > .td-next, .td-tail, .td-work .ins-rdl, .td-work .td-coach, .td-sum .td-streak, .td-sum .td-shield, .td-sum .td-stats { display: none; }
+  .td-near-list > li:nth-child(n + 2) { display: none; }
+  .td-wear .td-more { display: none; }
+  .td-race { margin-top: var(--sp-3); }
   .td-sky { margin-bottom: var(--sp-3); }
   .td .db { margin-bottom: var(--sp-3); }
 }

@@ -7,7 +7,7 @@
 // 6) 덜컥 밀림: 날씨가 늦게 와도 폰 CLS 0.1 이하.
 // 7) 오늘 훈련 블록 줄 카드: 바로 넣기 → ① ② ③ · 했어요 · 큰 시작(?run=) → 진행 화면.
 // 8) 오늘 2차 하루 하늘 띠: 누르면 풍선 · 화살표 키 · 화면 읽기 · [숫자] 줄 단추(표 아님) · 고른 시각 = 옷차림 시각 · 챙길 것.
-// 9) 오늘 2차: 폰 360 · 390 · 430 에서 오늘 화면 높이 2,400px 이하.
+// 9) 오늘 2차: 폰 360 · 390 · 430 에서 쪽 전체 길이(머리줄 · 하단바 · 바닥글 포함) 2,400px 이하.
 // v2 1차: 그림 아래 범례·쓰는 법 글 0 · 코치 말은 눌렀을 때만 · 알약 잘림 0(1번 단계에서).
 // 오늘 2차: 하늘 창(점수 한 줄 · 알약 3 · 로봄 러너 · 첫 화면 그림 한 장) · 마네킹 이름표 5 · 챙길 것 3 · 표 · 막대 · 반원 0 · 그림 아래 풀이 줄 0(1번 단계에서).
 // 모든 단계에서 위치 요청 0번. BROWSER=webkit 로 웹킷. E2E_TODAY_PORT 로 포트(기본 5000).
@@ -112,6 +112,16 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   assert.deepEqual(await page.locator(".td-wear .mq-tags li span").allInnerTexts(), ["머리", "윗옷", "장갑", "아래", "양말"], `${width}: 이름표 차례`);
   assert.ok(await page.locator(".td-wear .td-carry li:not([data-mine]) .td-carry-pill").count() >= 3, `${width}: 챙길 것 알약 3`);
   assert.equal(await page.locator(OLD_BARS).count(), 0, `${width}: 표 · 막대 띠 · 반원 0`);
+  // 기획 순서(MASTER 3-4): 하늘 창 → 하루 띠 → 오늘 할 일 → 옷차림 → 이번 주 → 가까운 코스(· 주말 대회는 그 주말 대회가 있을 때만)
+  const order = await page.evaluate(() => [".td-sky", ".db", ".td-day", ".td-wear", ".td-sum", ".td-near"].map((sel) => Math.round(document.querySelector(sel)?.getBoundingClientRect().top ?? -1)));
+  assert.ok(order.every((top) => top >= 0), `${width}: 여섯 칸 다 있음 (${order})`);
+  assert.deepEqual([...order].sort((a, b) => a - b), order, `${width}: 칸 차례 (${order})`);
+  if (width < 768) {
+    const work = await page.evaluate(() => Math.round(document.querySelector(".td-work")?.getBoundingClientRect().top ?? -1));
+    assert.ok(work > order[2] && work < order[3], `${width}: 예시 훈련(오늘 할 일)은 옷차림 앞`);
+    assert.equal(await page.locator(".td-next:visible, .td-near-map:visible").count(), 0, `${width}: 폰은 배지 칸 · 코스 지도 없음`);
+    assert.equal(await page.locator(".td-near-list li:visible").count(), 1, `${width}: 폰은 가까운 코스 한 곳`);
+  }
   assert.deepEqual(await captionsUnder(page), [], `${width}: 그림 아래 풀이 줄 0`);
   // 옷 그림은 첫 화면 밖이라 늦게, 하늘 그림 말고 먼저 받는 그림 없음
   assert.equal(await page.locator(".td-wear img[loading=eager]").count(), 0, `${width}: 옷 그림은 lazy`);
@@ -338,16 +348,20 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   await context.close();
 }
 
-// 9) 오늘 2차: 폰에서 오늘 화면(.td, 공용 머리 · 바닥 틀 제외) 높이 2,400px 이하 — 동네를 고른 손님 · 날씨 받은 뒤
+// 9) 오늘 2차: 폰 길이 2,400px 이하(MASTER 3-4) — 머리줄 · 하단바 · 바닥글까지 쪽 전체(document.scrollingElement.scrollHeight), 동네를 고른 손님 · 날씨 받은 뒤
 for (const [width, height] of [[360, 780], [390, 844], [430, 932]]) {
   const { context, page } = await open({ width, height, region: "서울 마포구" });
   await page.goto(`${baseUrl}/today/`, { waitUntil: "load" });
   await scoreShown(page);
   await page.waitForSelector(".td-wear .mq-tags li");
   await page.waitForSelector(".td-near-list");
-  const tall = await page.evaluate(() => Math.round(document.querySelector(".td").getBoundingClientRect().height));
-  console.log(`  폰 ${width}: 오늘 화면 높이 ${tall}px`);
-  assert.ok(tall <= 2400, `폰 ${width}: 오늘 화면 높이 ${tall}px > 2400`);
+  await page.waitForLoadState("networkidle", { timeout: 10_000 }).catch(() => {});
+  const { tall, parts } = await page.evaluate(() => ({
+    tall: document.scrollingElement.scrollHeight,
+    parts: [...document.querySelectorAll(".td > *, .td-main > *, .td-side > *")].map((el) => `${(el.className || el.tagName).toString().split(" ").find((name) => name.startsWith("td") || name === "tw" || name === "db") ?? el.tagName}:${Math.round(el.getBoundingClientRect().height)}`).join(" "),
+  }));
+  console.log(`  폰 ${width}: 쪽 전체 길이 ${tall}px (${parts})`);
+  assert.ok(tall <= 2400, `폰 ${width}: 쪽 전체 길이 ${tall}px > 2400`);
   await context.close();
 }
 

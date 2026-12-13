@@ -35,6 +35,7 @@ import {
 } from "@/lib/today-model";
 import { dayStrip, isDark, rainLevel, skyCond, skyTime, sunHours } from "@/lib/today-sky";
 import { useRaceAlerts } from "@/lib/race-prefs";
+import { weekendRaceNear } from "@/lib/weekend-race";
 import { carryPills, mannequinFor, outfitFor, type Who } from "@/lib/outfit";
 import { useKoreaClock, useToday } from "@/lib/use-today";
 import { useSignupGoals } from "./first-visit";
@@ -203,7 +204,9 @@ export function TodayScreen() {
         <Outfit view={view} best={best} tomorrow={tomorrow} pick={pick} todayIso={todayIso} note={failed ? (weather.pending ? "예보가 들어오면 옷차림" : "날씨를 받으면 옷차림") : null} />
         {side && <div className="td-side">{side}</div>}
       </div>
+      {/* 가까운 코스 · 이번 주말 대회(기획 순서 끝) */}
       <NearCourses region={region} picked={picked} />
+      <WeekendRace region={region} todayIso={todayIso} />
     </div>
   );
 }
@@ -353,8 +356,8 @@ function Carry({ todayIso, items }: { todayIso: string; items: string[] }) {
   };
   return (
     <div className="td-carry">
-      <h3 className="td-carry-hd">챙길 것</h3>
-      <ul>
+      <h3 className="sr-only">챙길 것</h3>
+      <ul aria-label="챙길 것">
         {list.map((item) => {
           const on = carry.done.includes(item.name);
           return (
@@ -376,6 +379,20 @@ function Carry({ todayIso, items }: { todayIso: string; items: string[] }) {
         </form>
       )}
     </div>
+  );
+}
+
+// ── 이번 주말 대회 한 줄(판 Today "이번 주말 대회 · D-3"): 내 동네에서 가장 가까운 이번 주말 대회, 없으면 다음 주말, 그것도 없으면 칸 없음 ──
+function WeekendRace({ region, todayIso }: { region: Region; todayIso: string }) {
+  const hit = weekendRaceNear(todayIso, region);
+  if (!hit) return null;
+  const { race, next, days } = hit;
+  return (
+    <A className="ui-card td-race" href={`/races/${race.id}/`}>
+      <span className="td-race-ic" aria-hidden="true"><Glyph name="flag" size={22} strokeWidth={2} /></span>
+      <span className="td-race-t"><small>{next ? "다음 주말 대회" : "이번 주말 대회"}</small><b>{race.name}</b></span>
+      <b className="num td-race-d">{days === 0 ? "오늘" : `D-${days}`}</b>
+    </A>
   );
 }
 

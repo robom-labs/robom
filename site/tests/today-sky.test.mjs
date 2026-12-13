@@ -108,7 +108,7 @@ test("dayStrip: 시간마다 하늘 · 점수 · 비를 예보 그대로, 좋은
   assert.equal(sky.flagsOf(top.ranks)[0].at, (top.ranks[0].a + top.ranks[0].b) / 2);
 });
 
-test("bandStops · sunAt: 하늘 띠 색은 해 뜨고 지는 시각을 따라가고, 해는 밤에 없다", () => {
+test("bandStops · sunAt: 하늘 띠 색은 해 뜨고 지는 시각을 따라가고, 해는 밤에 없다", async () => {
   const sun = { rise: 7.7, set: 17.25 };
   const stops = sky.bandStops(sun);
   assert.equal(stops[0].at, 0);
@@ -123,6 +123,8 @@ test("bandStops · sunAt: 하늘 띠 색은 해 뜨고 지는 시각을 따라�
   assert.equal(sky.sunAt(7.7, sun).y, 1, "해 뜰 때 바닥");
   // 백야 같은 극단 좌표에서도 멈춤점이 0..24 밖으로 나가지 않음
   for (const stop of sky.bandStops({ rise: -1, set: 25 })) assert.ok(stop.at >= 0 && stop.at <= 24);
+  const tokens = await readFile(new URL("../styles/tokens.css", import.meta.url), "utf8");
+  for (const stop of stops) assert.match(tokens, new RegExp(`--sky-band-${stop.tone}\\s*:`), `--sky-band-${stop.tone} 토큰`);
 });
 
 test("numberRows: [숫자로 보기] 줄은 3시간마다 + 고른 시각", () => {
@@ -222,4 +224,22 @@ test("오늘 화면 2차: 반원 게이지 · 24칸 막대 띠 · 시간별 막�
   assert.match(screen, /<SkyWindow/);
   assert.match(screen, /<DayBand/);
   assert.match(screen, /<Mannequin/);
+});
+
+test("이번 주말 대회: race-collections weekendsFrom 과 같은 주말, 동네에서 가까운 것, 없으면 다음 주말, 그것도 없으면 null", async () => {
+  const weekend = await import("../lib/weekend-race.ts");
+  const { weekendsFrom } = await import("../lib/race-collections.ts");
+  for (const today of ["2026-12-14", "2026-12-18", "2026-12-19", "2026-12-20", "2027-01-01"]) assert.deepEqual(weekend.weekendPair(today), weekendsFrom(today), today);
+  const race = (id, date, sido, city) => ({ id, name: id, date, sido, city, distances: [] });
+  const seoul = { lat: 37.5665, lng: 126.978, sido: "서울" };
+  const list = [race("busan", "2026-12-19", "부산", "해운대구"), race("mapo", "2026-12-20", "서울", "마포구"), race("old", "2026-12-12", "서울", "마포구")];
+  const hit = weekend.weekendRaceNear("2026-12-14", seoul, list);
+  assert.equal(hit.race.id, "mapo", "가까운 대회");
+  assert.equal(hit.next, false);
+  assert.equal(hit.days, 6);
+  const later = weekend.weekendRaceNear("2026-12-14", seoul, [race("next", "2026-12-26", "부산", "해운대구")]);
+  assert.equal(later.race.id, "next");
+  assert.equal(later.next, true, "이번 주말이 비면 다음 주말");
+  assert.equal(weekend.weekendRaceNear("2026-12-14", seoul, [race("far", "2027-01-09", "서울", "마포구"), race("tba", null, "서울", null)]), null, "두 주말 다 없으면 칸 없음");
+  assert.equal(weekend.weekendRaceNear("2026-12-20", seoul, [race("sat", "2026-12-19", "서울", "마포구")]), null, "지난 토요일 대회는 안 보임");
 });

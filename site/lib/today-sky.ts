@@ -114,7 +114,7 @@ export function dayStrip(day: readonly ScoredHour[], sun: SunHours, ranks: reado
 export const flagsOf = (ranks: readonly Run[]) => ranks.slice(0, 3).map((run, index) => ({ no: (index + 1) as 1 | 2 | 3, at: (run.a + run.b) / 2, a: run.a, b: run.b, avg: run.avg }));
 
 /** 하늘 띠 색 이름(tokens.css 의 --sky-band-<이름>). */
-export type BandTone = "night" | "deep" | "dawn" | "peach" | "light" | "day" | "dusk" | "violet";
+export type BandTone = "night" | "deep" | "dawn" | "peach" | "light" | "day" | "amber" | "dusk" | "violet" | "late";
 
 /** 하루 띠의 하늘 색 멈춤점: 해 뜨고 지는 시각을 따라 밤 → 새벽 → 낮 → 노을 → 밤. at = 0..24 시. */
 export function bandStops(sun: SunHours): { at: number; tone: BandTone }[] {
@@ -127,10 +127,10 @@ export function bandStops(sun: SunHours): { at: number; tone: BandTone }[] {
     { at: sun.rise + 2.2, tone: "light" },
     { at: mid, tone: "day" },
     { at: sun.set - 2.2, tone: "light" },
-    { at: sun.set - 0.9, tone: "peach" },
+    { at: sun.set - 0.9, tone: "amber" },
     { at: sun.set, tone: "dusk" },
     { at: sun.set + 1, tone: "violet" },
-    { at: sun.set + 2.4, tone: "deep" },
+    { at: sun.set + 2.4, tone: "late" },
     { at: 24, tone: "night" },
   ];
   // 멈춤점은 0..24 안에서 앞으로만 간다(극단 좌표에서도 SVG 가 깨지지 않게).
