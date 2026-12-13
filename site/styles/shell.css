@@ -234,14 +234,6 @@
   .sh-wx > i, .sh-wx em, .sh-wx .wx-tp, .sh-wx .wx-rain, .sh-wx .sc, .sh-wx .wx-here, .sh-wx .wx-sido { display: none; }
   .sh-wx .wx-loc { gap: var(--sp-1); }
   .sh-wx .wx-place { max-width: 84px; font-size: var(--fs-sub); }
-  /* 프로필 동그라미(ProfileButton): 40 그림 + 오른쪽 아래 숫자 딱지 + 오른쪽 위 코랄 점 · 누르는 칸 48. */
-  .sh-me { position: relative; display: grid; place-items: center; flex: none; width: var(--btn-md); height: var(--btn-md); border-radius: var(--rad-pill); -webkit-tap-highlight-color: transparent; }
-  .sh-me-ava { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--rad-pill); }
-  .sh-me[data-guest] .sh-me-ava { background: var(--c-sunken); box-shadow: inset 0 0 0 1.5px var(--c-line); color: var(--c-text-2); }
-  .sh-me .me-frame { display: block; }
-  .sh-me-lv { position: absolute; right: -6px; bottom: -4px; display: flex; align-items: center; height: 17px; padding: 0 var(--sp-1); border-radius: var(--rad-pill); background: var(--c-inverse); color: var(--c-on-inverse); font-family: var(--font-num); font-size: var(--fs-tag); font-style: italic; font-weight: var(--fw-bold); line-height: 1; white-space: nowrap; box-shadow: 0 0 0 2px var(--c-bg); }
-  .sh-me-dot { position: absolute; right: 0; top: 0; width: 10px; height: 10px; border-radius: var(--rad-pill); background: var(--c-accent); box-shadow: 0 0 0 2px var(--c-bg); }
-  .sh-me[aria-current="page"] .sh-me-ava { box-shadow: 0 0 0 2px var(--c-accent-tint); }
   .sh-page { padding: 18px 16px 40px; }
   .sh-page--bleed { padding: 0; }
   .sh-preview { padding: 8px 16px; font-size: 12.5px; }
@@ -262,10 +254,21 @@
   .sh-tabs .sh-tab-rec[aria-current="page"] .sh-tab-ic { color: var(--c-on-accent); background: var(--c-accent-strong); }
   .sh-tabs .sh-tab-rec[aria-current="page"]::after { display: none; }
 }
-/* ⑲ 62-2: 태블릿·PC 윗줄은 그대로 — 프로필 동그라미는 폰에만, 알약 글자는 구 이름("구로구")만(시 · 도 이름은 고르기 창 안). */
+/* 프로필 동그라미(ProfileButton): 40 그림 + 오른쪽 아래 숫자 딱지 + 오른쪽 위 코랄 점 · 누르는 칸 48.
+   폰에서 보이고, 앱 안에서는 폭과 상관없이 보인다(아래 768 이상 규칙). 꼴은 한 곳(여기)에서만 정한다. */
+.sh-me { position: relative; display: grid; place-items: center; flex: none; width: var(--btn-md); height: var(--btn-md); border-radius: var(--rad-pill); -webkit-tap-highlight-color: transparent; }
+.sh-me-ava { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--rad-pill); }
+.sh-me[data-guest] .sh-me-ava { background: var(--c-sunken); box-shadow: inset 0 0 0 1.5px var(--c-line); color: var(--c-text-2); }
+.sh-me .me-frame { display: block; }
+.sh-me-lv { position: absolute; right: -6px; bottom: -4px; display: flex; align-items: center; height: 17px; padding: 0 var(--sp-1); border-radius: var(--rad-pill); background: var(--c-inverse); color: var(--c-on-inverse); font-family: var(--font-num); font-size: var(--fs-tag); font-style: italic; font-weight: var(--fw-bold); line-height: 1; white-space: nowrap; box-shadow: 0 0 0 2px var(--c-bg); }
+.sh-me-dot { position: absolute; right: 0; top: 0; width: 10px; height: 10px; border-radius: var(--rad-pill); background: var(--c-accent); box-shadow: 0 0 0 2px var(--c-bg); }
+.sh-me[aria-current="page"] .sh-me-ava { box-shadow: 0 0 0 2px var(--c-accent-tint); }
+/* ⑲ 62-2: 태블릿·PC 윗줄은 그대로 — 프로필 동그라미는 폰에만, 알약 글자는 구 이름("구로구")만(시 · 도 이름은 고르기 창 안).
+   앱 안(data-robom-app)은 왼쪽 메뉴 · 아래 탭이 모든 폭에서 숨으므로, 메뉴로 가는 길 = 윗줄 프로필(→ "나") 하나를 768 이상에도 둔다. */
 @media (min-width: 768px) {
   .sh-me { display: none; }
   .sh-wx .wx-sido { display: none; }
+  html[data-robom-app] .sh-me { display: grid; }
 }
 @media (max-width: 389px) { .sh-top { padding: 0 8px 0 12px; gap: 6px; } .sh-top-brand .wm { width: 58px; height: auto; } .sh-top-brand .rb-mascot { width: 27px; height: auto; } }
 @keyframes sh-pop { 0% { transform: translateY(0) scale(.84); } 45% { transform: translateY(-4px) scale(1.1); } 100% { transform: translateY(0) scale(1); } }
