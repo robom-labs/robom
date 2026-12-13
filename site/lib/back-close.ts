@@ -10,6 +10,7 @@
 // - app/layout.tsx 의 HASH_NAV_GUARD 가 주소(경로+?)가 같은 popstate 를 라우터보다 먼저 막는다(stopImmediatePropagation).
 //   우리 칸은 주소가 같으므로 window popstate 로는 못 듣는다 → guard 가 막을 때 "robom:pop" 을 쏘고, 여기서 그것을 듣는다.
 //   (guard 가 없는 곳 — 부품 갤러리·단위 시험 — 에서는 popstate 를 그대로 듣는다. 둘은 동시에 오지 않는다.)
+//   경로가 같고 ? 만 다른 칸도 guard 가 막는다: 다루는 화면(lib/query-nav)이 있으면 "robom:pop" 도 쏘고, 없으면 쪽을 새로 읽는다.
 // - 칸을 쌓을 때 지금 history.state(앱 라우터가 넣은 값)를 그대로 복사하고 표시(__robomLayer)만 더한다.
 // - 같은 순간에 창 A 를 닫고 창 B 를 열면(전체 → 찾기 등) A 의 칸을 B 가 물려받는다(칸이 늘지도 줄지도 않음).
 // - 앞으로 가기로 이미 닫힌 창의 칸(유령 칸)에 오면 곧바로 뒤로 되돌린다. 새로 읽은 쪽이 유령 칸에서 시작해도 같다.
