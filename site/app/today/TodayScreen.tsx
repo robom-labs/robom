@@ -10,6 +10,7 @@ import { UtilIcon } from "@/components/nav-icons";
 import { WebMap } from "@/components/WebMap";
 import { bandLabel, ScoreBand, ScoreGauge, SkyScene, rainLevel, rainStep } from "@/components/sky/Sky";
 import { A, Chip, PremiumChip, buttonClass, toast } from "@/components/ui";
+import { PREMIUM_VISIBLE } from "@/lib/site";
 import { Button } from "@/components/ui/ds";
 import { ReadinessLine } from "@/components/insights/Today";
 import { PLACES, naverMapUrl } from "@/data/places";
@@ -292,7 +293,8 @@ function WeekSummary({ monday, dow, example }: { monday: string; dow: number; ex
         <div><h2 id="td-sum-title" className="ui-card-title">{streak}주 연속 주 3회</h2><p className="ui-meta">{doneRuns >= 3 ? `이번 주 3회 채웠어요 · ${streak + 1}주째` : `이번 주 ${doneRuns}/3 · 3회 채우면 ${streak + 1}주째`}</p></div>
       </div>
       <div className="td-streak" aria-hidden="true">{Array.from({ length: streak + 1 }, (_, index) => <i key={index} data-on={index < streak || undefined} />)}</div>
-      <p className="td-shield"><span>쉬는 날 보호권 1장</span><span className="ui-meta">매달 2장 <PremiumChip /></span></p>
+      {/* ㉒ 22-W1 §65-1: open 은 매달 2장 · 칩 없음(paid 는 옛 줄). */}
+      <p className="td-shield">{PREMIUM_VISIBLE ? <><span>쉬는 날 보호권 1장</span><span className="ui-meta">매달 2장 <PremiumChip /></span></> : <><span>쉬는 날 보호권 2장</span><span className="ui-meta">매달 2장</span></>}</p>
       <dl className="td-stats">
         <div><dt>이번 주 횟수</dt><dd><b className="num">{doneRuns}</b>번</dd></div>
         <div><dt>거리</dt><dd><b className="num">{units.km(doneKm).value}</b>{units.km(doneKm).unit}</dd></div>

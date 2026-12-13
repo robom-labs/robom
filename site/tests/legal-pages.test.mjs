@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { LEGAL_DOCS, LEGAL_EMAIL, LEGAL_NUMBERS, LEGAL_VERSION, LOCATION_TERMS, PRIVACY, TERMS } from "../data/legal.ts";
+import { LEGAL_DOCS, LEGAL_EMAIL, LEGAL_NUMBERS, LEGAL_VERSION, LOCATION_TERMS, PRIVACY, TERMS, TERMS_22_NOTICE } from "../data/legal.ts";
 
 const workerPath = (path) => (path === "/" ? "/" : path.replace(/\/$/, ""));
 const workerUrl = new URL("../dist/server/index.js", import.meta.url);
@@ -52,16 +52,25 @@ test("개인정보 처리방침: 가입·탈퇴 15분·만 14세·모임 만 19�
   for (const section of PRIVACY.sections) for (const line of section.review ?? []) assert.ok(!html.includes(line), `review 메모 노출: ${line.slice(0, 20)}`);
 });
 
-test("이용약관: 1:1 없음 · 3명 · 러닝 온도 · 방장 · 제재 사다리 · 이의 신청 · 이모티콘 · 환불 7일/3영업일", async () => {
+test("이용약관: 1:1 없음 · 3명 · 러닝 온도 · 방장 · 제재 사다리 · 이의 신청 · 이모티콘 · 제11조와 제7장은 알린 날 기준(22-L1)", async () => {
   const html = await page("/terms/");
   assert.match(html, /<h1[^>]*>이용약관<\/h1>/);
   for (const text of [
     "1:1 대화(개인 메시지·2명 방)는 없음", "만 19세 이상만", "3명", "7일 안", "36.5°에서 시작", "−1.0", "+0.2", "+0.6",
     "공지 고정 1개", "사유 필수", "○○님이 내보냈어요", "경고", "영구", "최근 180일", "한 건마다 1번", "줄마다 1번",
     "연속 3개까지", "로봄 이모티콘·캐릭터의 권리는 로봄에 있음", "05:00~22:00", "공공장소만",
-    "7일 안", "전액", "3영업일 안", "기상청", "네이버 지도", "만 14세 미만은 가입 불가",
+    "기상청", "네이버 지도", "만 14세 미만은 가입 불가",
   ]) assert.ok(html.includes(text), `terms: ${text}`);
   assert.ok(!html.includes("48시간"), "terms: 48시간 약속 없음");
+  // ㉒ 22-L1: 2026년 12월 14일에 알림 → 본문은 새 제11조(시행 2026년 12월 21일) + 바뀌기 전 약관 접힘(지금 약관 · 환불 글은 접힘 안에만).
+  assert.ok(TERMS_22_NOTICE, "알린 날이 들어감");
+  const prevFold = html.match(/<details[^>]*data-legal-prev[^>]*>[\s\S]*?<\/details>/)?.[0] ?? "";
+  assert.notEqual(prevFold, "", "알린 뒤: 바뀌기 전 약관 접힘 있음");
+  assert.ok(prevFold.includes("2026년 12월 20일까지 적용"), "접힘 이름: 시행 전날까지 적용");
+  const main = html.replace(prevFold, "");
+  for (const text of ["제11조(이용 요금과 한도)", "로봄의 모든 기능은 <b class=\"lgl-nw\">지금 무료</b>", "고친 곳 나란히 보기", TERMS_22_NOTICE.title, "시행 2026년 12월 21일", "시행일 2026년 12월 21일"]) assert.ok(main.includes(text), `terms(새 약관): ${text}`);
+  for (const text of ["전액", "3영업일 안", "제7장 프리미엄"]) assert.ok(!main.includes(text) && prevFold.includes(text), `terms: ${text} 는 접힘 안에만`);
+  assert.ok(prevFold.includes("제11조(무료 한도)"), "접힘: 지금 약관 제11조 그대로");
   for (const section of TERMS.sections) for (const line of section.review ?? []) assert.ok(!html.includes(line), `review 메모 노출: ${line.slice(0, 20)}`);
 });
 
@@ -118,20 +127,42 @@ test("12/12 사실 고침 3: 서버에 두는 가입 질문·첫 플랜·닉네�
   const privacy = JSON.stringify(PRIVACY);
   for (const text of [
     "목표 답(선택 · 목표 1~3개·목표 대회·지금 실력·한 달 거리·주 몇 번·요일)", "플랜 만들기(첫 플랜 추천)",
-    "플랜(선택 · 주차별 훈련·기간)", "바꾸기 전 닉네임과 바꾼 때", "차단 목록(내가 차단한 회원, 차단한 때)",
+    "플랜(선택 · 주차별 훈련·기간·진행)", "바꾸기 전 닉네임과 바꾼 때", "차단 목록(내가 차단한 회원, 차단한 때)",
     "출생연도", "동의 기록", "내 동네(시·군·구)", "톡 메시지", "신고한 사람",
   ]) assert.ok(privacy.includes(text), `privacy: ${text}`);
 });
 
-test("12/12 사실 고침 4: 운영 DB 에 아직 없는 것(플랜 진행 · 내가 만든 훈련 · 피드 기록 카드)은 방침에 없다", () => {
-  // 원문은 저장소 밖 POLICY_ON_DB_APPLY.md — ov13·v2s 를 운영에 넣는 날 되살리고 이 검사도 같이 고친다.
+test("12/12 사실 고침 4 → DB 적용 날: 운영 DB 와 그 함수를 부르는 화면이 다 된 것만 방침에 있다(플랜 진행 · 내가 만든 훈련 · 피드 기록 카드)", async () => {
+  // 원문은 저장소 밖 POLICY_ON_DB_APPLY.md — ov13·v2s 를 운영에 넣고 화면이 그 함수를 부르는 날 되살리고, 여기서 "아직"을 "있음"으로 옮긴다.
   const privacy = JSON.stringify(PRIVACY);
   const terms = JSON.stringify(TERMS);
-  for (const [name, text] of [["privacy", privacy], ["terms", terms]]) {
-    for (const old of ["훈련·기간·진행", "내가 만든 훈련", "기록 카드"]) assert.ok(!text.includes(old), `${name}: ${old}`);
-  }
-  assert.ok(privacy.includes("플랜(선택 · 주차별 훈련·기간)"), "플랜 줄은 남음");
-  assert.ok(terms.includes("정모 글, 후기 등"), "게시물 정의는 남음");
+  // 있음: 플랜 진행 = 20261210090200_ov13_plan_sessions(plan_sessions · put_plan_sessions · mark_session — 끝냄·건너뜀·옮김·자동 조정)
+  assert.ok(privacy.includes("플랜(선택 · 주차별 훈련·기간·진행)"), "플랜 줄: 진행");
+  // 있음: 내가 만든 훈련 = 20261212090000_v2s_sync(sync_items kind workout · sync_put_item, 탈퇴 때 auth.users 를 따라 지워짐)
+  assert.ok(privacy.includes("플랜(선택 · 주차별 훈련·기간·진행), 내가 만든 훈련"), "플랜 줄: 내가 만든 훈련");
+  const deletePage = await readFile(new URL("../app/account/delete/page.tsx", import.meta.url), "utf8");
+  assert.ok(deletePage.includes("<span>달린 기록, 목표 답, 플랜, 내가 만든 훈련, 훈련 블록 줄, 쉬는 날</span>"), "계정 지우기: 내가 만든 훈련 · 훈련 블록 줄 · 쉬는 날도 지움");
+  assert.ok(!deletePage.includes("줄인 길"), "계정 지우기: 줄인 길은 서버에 두는 곳이 없어 되살리지 않음");
+  // 있음: 기록 카드 = 20261210090500_ov13_feed(posts 의 달린 기록 칸 run_km · run_sec · run_pace_sec · activity_id, create_feed_post · add_feed_comment · cheer_post)
+  assert.ok(terms.includes("**게시물**: 회원이 올린 톡, 이모티콘, 방 소개·규칙·공지, 정모 글, 후기, 기록 카드 등."), "게시물 정의: 기록 카드");
+  // 처리방침에는 피드 글·댓글·응원 줄을 따로 두지 않음(원래 없었음 — "글" 로 덮음).
+  assert.ok(!privacy.includes("기록 카드"), "privacy: 기록 카드 줄 없음");
+  // 있음: 서버 기록 = 20261210090300_ov13_activities_log(log_run) + 20261212110000_v2s_log_run_app(APP_TIMER · HEALTH_CONNECT · block_results, 앱 출처 심박 거절)
+  const runCaptions = PRIVACY.sections.find((section) => section.id === "collect").blocks.filter((block) => block.kind === "table").map((block) => block.caption);
+  assert.ok(runCaptions.includes("달리기 기록(새 로봄 앱)") && !runCaptions.some((caption) => caption.includes("이 기기에 저장)")), "달리기 기록 표 이름: 서버에도 둠");
+  // 계정 저장은 30일 알림 시행일(2027년 1월 13일)부터 — 날짜 없이 "로그인하면 … 계정에도 저장"이라고 쓰지 않아요.
+  assert.ok(privacy.includes("기록은 **이 기기**에 저장 · 2027년 1월 13일부터 로그인하면 앱 기록(타이머·워치)의 **요약**(끝난 시각·종류·거리·시간·느낌·케이던스·오르막·블록 결과)을 계정에도 저장 · 달린 길(좌표)·심박은 **기기에만** 둠 · 서버로 안 보냄."), "기록 요약은 시행일부터 계정에 · 길·심박은 기기에만");
+  const logRunApp = await readFile(new URL("../../supabase/migrations/20261212110000_v2s_log_run_app.sql", import.meta.url), "utf8");
+  assert.match(logRunApp, /activities_app_no_hr_check\s+check \(source not in \('APP_TIMER', 'HEALTH_CONNECT'\) or \(avg_hr is null and max_hr is null\)\)/, "앱 기록 심박은 서버가 거절(방침 \"심박은 기기에만\")");
+  const appPrivacy = await readFile(new URL("../app/privacy/runningbom/page.tsx", import.meta.url), "utf8");
+  assert.ok(appPrivacy.includes("{`${koreanDateOf(ACCOUNT_SAVE_NOTICE.effective)}부터 로그인하면 이 기록의 요약(끝난 시각, 운동 종류, 거리, 시간, 느낌, 케이던스, 오르막, 블록별 계획·실제 시간)을 로봄 계정에도 저장하고, 달린 길·심박은 보내지 않습니다."), "로봄 앱 방침: 계정 저장 문장(시행일로 시작)");
+});
+
+test("방침 30일 알림(2026년 12월 14일 → 2027년 1월 13일): 화면에 날짜가 붙은 계정 저장 글", async () => {
+  const appHtml = await page("/privacy/runningbom/");
+  assert.ok(appHtml.includes("2027년 1월 13일부터 로그인하면 이 기록의 요약(끝난 시각, 운동 종류, 거리, 시간, 느낌, 케이던스, 오르막, 블록별 계획·실제 시간)을 로봄 계정에도 저장하고"), "로봄 앱 방침 화면: 날짜가 붙은 문장");
+  const html = await page("/privacy/");
+  for (const text of ["계정에 저장하는 것이 늘어요", "시행 2027년 1월 13일", "2027년 1월 13일부터 계정에 저장", "robom:days-sync:v1", "robom:rest:v1"]) assert.ok(html.includes(text), `privacy 화면: ${text}`);
 });
 
 test("⑲-S3 사실(#237): 웹 위치 키는 lib/region-keys KEYS_WHEN_OFF 와 방침 8번 표가 똑같다 · 저장소·시간·지우는 때가 코드와 같다 · 아직 안 켠 ⑲ 기능은 방침에 없다", async () => {
