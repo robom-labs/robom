@@ -1,5 +1,5 @@
 "use client";
-// PC 왼쪽 메뉴 맨 아래 "나": 내 이름(손님은 로그인)을 누르면 위로 작은 메뉴 — 내 정보 · 설정 · 고객센터 · 프리미엄 · 앱 받기 · 로그아웃.
+// PC 왼쪽 메뉴 맨 아래 "나": 내 이름(손님은 로그인)을 누르면 위로 작은 메뉴 — 내 정보 · 설정 · 고객센터 · (결제 단계에만 프리미엄) · 앱 받기 · 로그아웃.
 // 브라우저 popover 라 바깥 누르기·Esc 로 닫힌다. 서버 렌더는 손님 모습.
 import { useState } from "react";
 import { useAuthAvailable } from "@/components/auth/hooks";
