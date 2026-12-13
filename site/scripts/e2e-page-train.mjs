@@ -283,7 +283,10 @@ try {
       }
       // ── 유명 훈련(접힘) → 고르면 자세히 ──
       await page.locator(".fp-famous summary").click();
+      // 목록은 details toggle(비동기) → React 상태 뒤에 그려진다. count() 는 기다리지 않으니 첫 카드가 뜰 때까지 기다린 뒤 센다.
+      await page.locator(".fp-fam").first().waitFor({ timeout: 5000 }).catch(() => {});
       assert.ok(await page.locator(".fp-fam").count() > 0, `${width}: 유명 훈련 목록`);
+      assert.equal(await page.locator('.fp-famous [aria-label="유명 훈련 종류"] button[aria-pressed="true"]').innerText(), "전체", `${width}: 유명 훈련 처음은 전체`);
       const famous = (await page.locator(".fp-fam b").first().innerText()).trim();
       await page.locator(".fp-fam").first().click();
       if (!wide) await sheet.waitFor();
