@@ -82,6 +82,16 @@ test("출발·도착 장소 자료 읽기: 좌표·확인 날·종목 이유", (
   assert.deepEqual(parseRaceVenues(null), {});
 });
 
+test("장소 좌표 근거(basis): 없거나 모르는 값이면 올해 공식", () => {
+  const v = parseRaceVenues({
+    a: { name: "광장", lat: 37.5, lng: 127, checked: "2026-12-10", basis: "last-year" },
+    b: { name: "광장", lat: 37.5, lng: 127, checked: "2026-12-10", basis: "approx" },
+    c: { name: "광장", lat: 37.5, lng: 127, checked: "2026-12-10" },
+    d: { name: "광장", lat: 37.5, lng: 127, checked: "2026-12-10", basis: "guess" },
+  });
+  assert.deepEqual([v.a.basis, v.b.basis, v.c.basis, v.d.basis], ["last-year", "approx", "official-2027", "official-2027"]);
+});
+
 test("공식 코스 기간(12/8~4/30) 대회: 모든 종목이 선 또는 출발·도착 장소(이유·공식 쪽)로 정해져 있다", async () => {
   const courses = parseRaceCourses(JSON.parse(await readFile(new URL("../data/race-courses.json", import.meta.url), "utf8")));
   const venues = parseRaceVenues(JSON.parse(await readFile(new URL("../data/race-venues.json", import.meta.url), "utf8")));
@@ -105,6 +115,24 @@ test("공식 코스 기간(12/8~4/30) 대회: 모든 종목이 선 또는 출발
     }
   }
   assert.equal(lines + spots, races.reduce((n, r) => n + r.distances.length, 0));
+});
+
+test("장소 자료: 좌표가 있는 장소마다 basis(어디서 온 장소인지)와 짧은 이름", async () => {
+  const raw = JSON.parse(await readFile(new URL("../data/race-venues.json", import.meta.url), "utf8"));
+  const BASIS = new Set(["official-2027", "official-same", "last-year", "approx"]);
+  let spots = 0;
+  for (const [id, v] of Object.entries(raw)) {
+    if (v.lat == null || v.lng == null || !v.name) {
+      assert.equal(v.basis, undefined, `${id}: 좌표 없는 장소엔 basis 없음`);
+      continue;
+    }
+    spots += 1;
+    assert.ok(BASIS.has(v.basis), `${id}: basis ${v.basis}`);
+    assert.ok(v.name.length <= 24, `${id}: 이름은 짧은 명사구(${v.name})`);
+    assert.doesNotMatch(v.name, /[()"'“”‘’]|대략|지난 대회|예정/, `${id}: 이름에 괄호·따옴표·바탕 말 없음 → basis 로(${v.name})`);
+    assert.match(v.url ?? "", /^https?:\/\//, `${id}: 공식 쪽 링크`);
+  }
+  assert.ok(spots >= 100);
 });
 
 test("출처 줄: 따라 그린 선은 OSM 기여자, GPX 는 없음", () => {

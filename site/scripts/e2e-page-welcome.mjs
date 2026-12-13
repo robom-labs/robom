@@ -3,7 +3,7 @@
 // ② 가짜 창구(window.__robomAuthMock, 서버에 아무것도 안 보냄): 카카오 → 약관 → 프로필 → 질문 4개 → 휴대폰 → 오늘 첫 방문,
 //    다시 온 사람 / → /today/, 로그아웃까지(PC 1440·1280·1920·1024, 태블릿 820·768, 폰 390·360). 모든 상태에서 글자 맞춤 검사.
 //    + 가입 중간에 나갔다 오면 빠진 단계부터, 끝낸 회원이 약관·프로필을 열면 오늘(또는 휴대폰 안내)로.
-// 새로 지키는 것(대개편 10 1단계): 약관 위치 문구(누를 때만 · 시·군·구 이름만 이 브라우저에), "다음"이 꺼지면 이유 한 줄,
+// 새로 지키는 것(대개편 10 1단계): 약관 위치 문구(누를 때만 · 좌표는 이 기기에서만 · 서버엔 시·군·구만), "다음"이 꺼지면 이유 한 줄,
 //   질문 4개(목표 · 지금 실력 · 주 몇 번 · 요일), 쓰는 곳 안내는 알약 아닌 글자, 폰은 아래 버튼 하나와 "질문 n / 4" 숫자 하나,
 //   답이 서버(가짜 창구)에 그대로, 마지막 단계에 "나중에"·"앱 준비 중" 없음, 용어 권하기가 보이고 사전(/dict/#beginner)으로 이어짐.
 // BROWSER=webkit 로 웹킷. E2E_WELCOME_PORT 로 포트. SHOTS=1 이면 SHOTS_DIR(없으면 screenshots/welcome)에 쪽마다 사진.
@@ -140,11 +140,13 @@ try {
     assert.ok((await page.locator(".wc-term-lb").allInnerTexts()).includes("건강 정보 · 심박 · 몸무게"), `${width}: 건강 정보 줄`);
     assert.equal(await page.locator(".wc-terms .wc-term").count(), 6, `${width}: 필수 3 + 선택 3`);
     assert.equal(await page.getByText("위치기반서비스 이용약관", { exact: true }).count(), 1, `${width}: 위치정보는 안내 링크만(동의 줄 아님)`);
-    // 위치 문구(법): 실제 동작 그대로 — 누를 때만 · 좌표는 보내거나 저장하지 않음 · 시·군·구 이름만 이 브라우저에. "웹은 사용 안 함"(틀린 말) 없음.
+    // 위치 문구(법): 실제 동작 그대로(방침과 같은 뜻 · loc.auto 꺼짐) — 누를 때만 · 좌표는 이 기기에서만 · 서버엔 시·군·구만. "웹은 사용 안 함"(틀린 말) 없음.
     const loc = await page.locator(".wc-loc").innerText();
     assert.match(loc, /누를 때만/, `${width}: 위치는 누를 때만`);
-    assert.match(loc, /좌표는 보내거나 저장하지 않/, `${width}: 좌표 저장·전송 없음`);
-    assert.match(loc, /시·군·구 이름만 이 브라우저에/, `${width}: 동네 이름만 기억`);
+    assert.match(loc, /좌표는 이 기기에서만/, `${width}: 좌표는 이 기기에서만`);
+    assert.match(loc, /서버엔 시·군·구만/, `${width}: 서버엔 시·군·구만`);
+    assert.doesNotMatch(loc, /시·군·구 이름만 이 브라우저에|서버로 보내거나 저장하지 않/, `${width}: 방침과 다른 옛 말 없음`);
+    assert.doesNotMatch(loc, /쪽을 열 때 한 번/, `${width}: loc.auto 글은 켜는 날까지 없음`);
     assert.doesNotMatch(loc, /사용 안 함/, `${width}: 틀린 위치 문구 없음`);
     const next = page.locator(".wc-actions .wc-next");
     assert.equal(await next.isDisabled(), true, `${width}: 필수 전엔 잠김`);
@@ -166,6 +168,10 @@ try {
     assert.equal(await page.locator(".wc-actions .wc-next").isDisabled(), true, `${width}: 닉네임 확인 전 잠김`);
     assert.match(await page.locator("#wc-need").innerText(), /닉네임 중복 확인/, `${width}: 꺼진 이유(닉네임)`);
     assert.match(await page.locator(".wc-loc-say").innerText(), /누를 때만/, `${width}: 프로필 위치 안내도 실제 동작대로`);
+    // ⑲ 62-3: 동네 칸 = 동네 고르기 3판(같은 부품 · 위치 찾기 버튼은 위 "내 위치 확인하기" 하나) — 찾기 칸 + 시·도 칩 · 예시 동네 0
+    assert.equal(await page.locator(".wc-region .rg-find").count(), 0, `${width}: 위치 버튼은 하나`);
+    assert.equal(await page.locator(".wc-region .rg-search input").count(), 1, `${width}: 찾기 칸`);
+    assert.equal(await page.locator(".wc-region .rg-row").count(), 0, `${width}: 예시 동네 목록 없음`);
     await page.fill("#wc-nick", "피리");
     assert.equal(await page.locator('.nk-msg[data-s="idle"]').count(), 1, `${width}: 확인 전`);
     await page.locator(".nk-check").click();
@@ -180,20 +186,30 @@ try {
     assert.equal(await page.locator(".wc-select-wrap svg").count(), 1, `${width}: 출생연도 칸 화살표`);
     // 확인한 닉네임은 오른쪽 미리 보기 카드에 바로(다음 단계 전까지 "?" 아님)
     if (width >= 1024) await page.waitForFunction(() => document.querySelector(".wc-pcard-name b")?.textContent === "새벽러너");
-    // §57: "내 위치 확인하기" → 지금 위치가 든 시·군·구(구로구 고척동 = 양천구청이 더 가까운 자리)로 동네가 채워짐
+    // §57 · ⑲ 62-3: "내 위치 확인하기" → 지금 위치가 든 시·군·구(구로구 고척동 = 양천구청이 더 가까운 자리)로 채워지고 확인 카드 [맞아요]가 눌린 채
     await page.evaluate(() => {
       const geo = { getCurrentPosition(ok) { window.__geoAsks += 1; setTimeout(() => ok({ coords: { latitude: 37.4982, longitude: 126.8672 } }), 50); }, watchPosition() { return 0; }, clearWatch() {} };
       Object.defineProperty(navigator, "geolocation", { configurable: true, get: () => geo });
     });
     await page.locator(".wc-loc-btn").click();
     await page.waitForFunction(() => document.querySelector(".wc-loc-say b")?.textContent === "서울 구로구");
+    await page.locator(".wc-region .rg-card").waitFor();
+    assert.match(await page.locator(".wc-region .rg-card-name").innerText(), /^서울 구로구/, `${width}: 확인 카드 = 서울 구로구(…동)`);
     assert.equal(await page.evaluate(() => window.__geoAsks), 1, `${width}: 누르면 1번`);
-    assert.equal(await page.locator('.wc-sgg .wc-chip[aria-pressed="true"]').innerText(), "구로구", `${width}: 위치로 고른 동네가 눌린 칩`);
-    assert.doesNotMatch(await page.evaluate(() => JSON.stringify({ ...localStorage })), /37\.49|126\.86/, `${width}: 좌표를 남기지 않음`);
+    assert.match(await page.locator(".wc-region-now").innerText(), /^서울 구로구/, `${width}: 위치로 동네가 채워짐`);
+    assert.equal(await page.locator('.wc-region .rg-yes[aria-pressed="true"]').count(), 1, `${width}: 확인 카드 [맞아요]가 눌린 채`);
+    assert.doesNotMatch(await page.evaluate(() => JSON.stringify({ ...localStorage })), /(?<!\d\d:\d\d:)37\.49|126\.86/, `${width}: 좌표를 남기지 않음`);
+    // 검사가 느슨해지지 않았는지: 시각(hh:mm:37.489Z)만 빼고 진짜 좌표(JSON 숫자 "lat":37.49 포함)는 여전히 잡는다.
+    for (const real of ['{"p":"37.4982,126.8672"}', '{"lat":37.49}', '{"lng":126.867}', '"[37.498,126.867]"']) assert.match(real, /(?<!\d\d:\d\d:)37\.49|126\.86/, `좌표 검사: ${real}`);
+    assert.doesNotMatch('{"at":"2026-12-11T04:59:37.489Z"}', /(?<!\d\d:\d\d:)37\.49|126\.86/, "좌표 검사: 시각은 좌표 아님");
     await shot(page, "welcome-profile-located");
-    // 직접 고르기도 그대로(위치를 못 쓰는 사람)
-    await page.locator(".wc-sido .wc-chip", { hasText: "인천" }).click();
-    await page.locator(".wc-sgg .wc-chip", { hasText: "제물포구" }).click();
+    // 직접 고르기(위치를 못 쓰는 사람): [아니에요] → 찾기 칸 두 글자 → 구 줄(동 목록이 있으면 "제물포구 전체")
+    await page.locator(".wc-region .rg-no").click();
+    await page.locator(".wc-region .rg-search input").fill("제물포");
+    await page.locator(".wc-region .rg-row", { hasText: "제물포구" }).first().click();
+    await page.waitForFunction(() => /제물포구/.test(document.querySelector(".wc-region-now")?.textContent ?? "") || document.querySelector('.wc-region .rg-row[data-kind="all"]'));
+    if (await page.locator('.wc-region .rg-row[data-kind="all"]').count()) await page.locator('.wc-region .rg-row[data-kind="all"]').click();
+    assert.equal(await page.locator(".wc-region-now").innerText(), "인천 제물포구", `${width}: 찾기로 고른 동네`);
     const boundary = new Date().getFullYear() - 14;
     await page.selectOption("#wc-year", String(boundary));
     await page.waitForSelector(".wc-bday");
@@ -329,11 +345,12 @@ try {
       if (holding && route.request().frame().url() === `${baseUrl}/`) await page.waitForURL(/\/today\/$/, { timeout: 10_000 }).catch(() => {});
       await route.fallback().catch(() => {});
     };
-    await page.route(`${baseUrl}/assets/**`, holdLeaving);
+    // 붙잡는 것은 쪽 코드 조각(.js)만. 넘김 스크립트는 머리 맨 앞(SIGNED_IN_HOME_SCRIPT)이라 무엇도 기다리지 않는다.
+    await page.route(`${baseUrl}/assets/**/*.js`, holdLeaving);
     await page.goto(`${baseUrl}/`).catch(() => {});
     await page.waitForURL(/\/today\/$/);
     holding = false;
-    await page.unroute(`${baseUrl}/assets/**`, holdLeaving);
+    await page.unroute(`${baseUrl}/assets/**/*.js`, holdLeaving);
     await page.goto(`${baseUrl}/login/`).catch(() => {});
     await page.waitForURL(/\/today\/$/);
     // 오늘이 다 그려지고 받던 조각이 끝난 뒤에 떠난다: 받는 중에 떠나면 WebKit 이 떠나는 문서에 "Importing a module script failed." 를
@@ -341,7 +358,8 @@ try {
     await page.waitForFunction(() => /^\d+$/.test(document.querySelector(".td-hero .sky-gin .num")?.textContent ?? ""));
     await page.waitForLoadState("networkidle", { timeout: 10_000 }).catch(() => {});
     await go(page, "/log/");
-    await page.waitForSelector(".mb-view");
+    // 내 자료를 다 읽은 뒤의 빈 화면까지 기다린다("내 자료 불러오는 중"을 읽고 떨어지던 것 — 12/11 #139 CI). 기대 글은 그대로.
+    await page.locator(".mb-view", { hasText: "아직 기록이 없어요" }).waitFor();
     assert.match(await page.locator(".mb-view").innerText(), /아직 기록이 없어요/);
     // 설정 › 로그아웃 → 손님
     await go(page, "/settings/#leave");

@@ -20,7 +20,7 @@
     "prerender": "node scripts/prerender-static.mjs",
     "test:e2e": "node scripts/prerender-static.mjs && node scripts/e2e.mjs && for f in scripts/e2e-page-*.mjs; do node \"$f\" || exit 1; done && node scripts/e2e-fitcheck.mjs",
     "test:fitcheck": "node scripts/e2e-fitcheck.mjs",
-    "test:live-sql": "node --experimental-strip-types --test tests/live-sql.integration.mjs",
+    "test:live-sql": "node --experimental-strip-types --test tests/live-sql.integration.mjs tests/sql-files.integration.mjs",
     "screenshots": "node scripts/screenshots.mjs",
     "data:races": "node scripts/build-races.mjs",
     "data:place-info": "node scripts/fill-place-info.mjs",
@@ -29,6 +29,7 @@
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "affected": "node scripts/affected-routes.mjs",
+    "check:copy": "node scripts/check-copy.mjs",
     "audit:prod": "node ../ops/scripts/family/audit-production.mjs"
   },
   "dependencies": {

@@ -1,0 +1,316 @@
+{
+  "note": "check-copy 바닥선(쪽 묶음마다 상한, ④-1 글 규칙). --update 는 낮추기만 한다. 새 묶음은 목록에 넣지 않는다(0 강제).",
+  "minChars": 10,
+  "totals": {
+    "groups": 59,
+    "pages": 1115,
+    "sentence": 1705,
+    "caption": 1242,
+    "hint": 3644
+  },
+  "groups": {
+    "/": {
+      "sentence": 2,
+      "caption": 0,
+      "hint": 0
+    },
+    "/admin/": {
+      "sentence": 0,
+      "caption": 0,
+      "hint": 1
+    },
+    "/auth/callback/": {
+      "sentence": 2,
+      "caption": 0,
+      "hint": 0
+    },
+    "/connect/garmin/callback/": {
+      "sentence": 0,
+      "caption": 0,
+      "hint": 1
+    },
+    "/get/[id]/": {
+      "sentence": 6,
+      "caption": 0,
+      "hint": 0,
+      "pages": 1
+    },
+    "/help/": {
+      "sentence": 6,
+      "caption": 0,
+      "hint": 0
+    },
+    "/log/": {
+      "sentence": 1,
+      "caption": 0,
+      "hint": 0
+    },
+    "/log/[id]/": {
+      "sentence": 15,
+      "caption": 0,
+      "hint": 16,
+      "pages": 8
+    },
+    "/login/": {
+      "sentence": 1,
+      "caption": 0,
+      "hint": 0
+    },
+    "/meet/": {
+      "sentence": 2,
+      "caption": 1,
+      "hint": 0
+    },
+    "/meet/chat/": {
+      "sentence": 2,
+      "caption": 0,
+      "hint": 0
+    },
+    "/meet/chat/room/": {
+      "sentence": 11,
+      "caption": 0,
+      "hint": 0
+    },
+    "/places/": {
+      "sentence": 0,
+      "caption": 1,
+      "hint": 1
+    },
+    "/places/[sido]/": {
+      "sentence": 0,
+      "caption": 36,
+      "hint": 18,
+      "pages": 18
+    },
+    "/places/[sido]/[id]/": {
+      "sentence": 1191,
+      "caption": 1202,
+      "hint": 1622,
+      "pages": 601
+    },
+    "/places/photo-credits/": {
+      "sentence": 7,
+      "caption": 0,
+      "hint": 3
+    },
+    "/premium/": {
+      "sentence": 8,
+      "caption": 0,
+      "hint": 0
+    },
+    "/races/": {
+      "sentence": 3,
+      "caption": 1,
+      "hint": 0
+    },
+    "/races/[slug]/": {
+      "sentence": 6,
+      "caption": 0,
+      "hint": 1934,
+      "pages": 455
+    },
+    "/races/distance/[group]/": {
+      "sentence": 20,
+      "caption": 0,
+      "hint": 0,
+      "pages": 5
+    },
+    "/races/month/[month]/": {
+      "sentence": 22,
+      "caption": 0,
+      "hint": 11,
+      "pages": 11
+    },
+    "/races/region/[sido]/": {
+      "sentence": 64,
+      "caption": 0,
+      "hint": 0,
+      "pages": 16
+    },
+    "/races/weekend/": {
+      "sentence": 3,
+      "caption": 0,
+      "hint": 1
+    },
+    "/support/": {
+      "sentence": 6,
+      "caption": 0,
+      "hint": 0
+    },
+    "/today/": {
+      "sentence": 3,
+      "caption": 1,
+      "hint": 0
+    },
+    "/tools/cadence/": {
+      "sentence": 9,
+      "caption": 0,
+      "hint": 2
+    },
+    "/tools/calories/": {
+      "sentence": 6,
+      "caption": 0,
+      "hint": 0
+    },
+    "/tools/fuel/": {
+      "sentence": 12,
+      "caption": 0,
+      "hint": 1
+    },
+    "/tools/heart-rate/": {
+      "sentence": 7,
+      "caption": 0,
+      "hint": 1
+    },
+    "/tools/heat/": {
+      "sentence": 8,
+      "caption": 0,
+      "hint": 0
+    },
+    "/tools/pace/": {
+      "sentence": 7,
+      "caption": 0,
+      "hint": 3
+    },
+    "/tools/predict/": {
+      "sentence": 11,
+      "caption": 0,
+      "hint": 1
+    },
+    "/tools/splits/": {
+      "sentence": 8,
+      "caption": 0,
+      "hint": 2
+    },
+    "/tools/track/": {
+      "sentence": 5,
+      "caption": 0,
+      "hint": 3
+    },
+    "/tools/training-pace/": {
+      "sentence": 9,
+      "caption": 0,
+      "hint": 2
+    },
+    "/tools/treadmill/": {
+      "sentence": 9,
+      "caption": 0,
+      "hint": 1
+    },
+    "data:corrections/notes.json": {
+      "sentence": 1,
+      "caption": 0,
+      "hint": 0
+    },
+    "data:corrections/place-info-match.json": {
+      "sentence": 3,
+      "caption": 0,
+      "hint": 0
+    },
+    "data:course-credits.ts": {
+      "sentence": 1,
+      "caption": 0,
+      "hint": 0
+    },
+    "data:data-notes.ts": {
+      "sentence": 0,
+      "caption": 0,
+      "hint": 3
+    },
+    "data:log.ts": {
+      "sentence": 15,
+      "caption": 0,
+      "hint": 0
+    },
+    "data:meet-preview.ts": {
+      "sentence": 50,
+      "caption": 0,
+      "hint": 0
+    },
+    "data:outfit-v24.json": {
+      "sentence": 60,
+      "caption": 0,
+      "hint": 1
+    },
+    "data:place-info.ts": {
+      "sentence": 2,
+      "caption": 0,
+      "hint": 2
+    },
+    "data:place-photos.json": {
+      "sentence": 10,
+      "caption": 0,
+      "hint": 0
+    },
+    "data:place-slides.ts": {
+      "sentence": 1,
+      "caption": 0,
+      "hint": 0
+    },
+    "data:place-summary.ts": {
+      "sentence": 1,
+      "caption": 0,
+      "hint": 0
+    },
+    "data:places.json": {
+      "sentence": 0,
+      "caption": 0,
+      "hint": 1
+    },
+    "data:plan-maker.ts": {
+      "sentence": 3,
+      "caption": 0,
+      "hint": 0
+    },
+    "data:plan.ts": {
+      "sentence": 2,
+      "caption": 0,
+      "hint": 0
+    },
+    "data:preview-runner.ts": {
+      "sentence": 17,
+      "caption": 0,
+      "hint": 0
+    },
+    "data:race-venues.json": {
+      "sentence": 8,
+      "caption": 0,
+      "hint": 10
+    },
+    "data:races.json": {
+      "sentence": 3,
+      "caption": 0,
+      "hint": 0
+    },
+    "data:search-index.ts": {
+      "sentence": 2,
+      "caption": 0,
+      "hint": 0
+    },
+    "data:train-compose.ts": {
+      "sentence": 3,
+      "caption": 0,
+      "hint": 0
+    },
+    "data:train-diet.ts": {
+      "sentence": 3,
+      "caption": 0,
+      "hint": 1
+    },
+    "data:train-gym.ts": {
+      "sentence": 47,
+      "caption": 0,
+      "hint": 0
+    },
+    "data:train-library.ts": {
+      "sentence": 0,
+      "caption": 0,
+      "hint": 2
+    },
+    "data:train-v2/diet-tray.ts": {
+      "sentence": 1,
+      "caption": 0,
+      "hint": 0
+    }
+  }
+}
