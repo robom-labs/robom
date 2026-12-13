@@ -1,0 +1,36 @@
+/* 동작 그림(⑰ · ⑱-17) — components/moves/MoveFigure.tsx. 색은 토큰만(날 색 없음). 사람 모양의 색은 figure/draw.ts PAINT(토큰 이름). */
+/* 사람 · 소품 색은 테마와 상관없이 고정(코랄 윗옷 · 남색 반바지 · 흰 신발 · 남회색 소품). 다크에서는 바탕만 조금 밝혀 남색이 묻히지 않게. */
+.mf {
+  --mf-skin: color-mix(in srgb, var(--coral) 24%, color-mix(in srgb, var(--line) 90%, var(--navy)));
+  --mf-ink: var(--navy);
+  --mf-ink-far: var(--dark-2);
+  --mf-hair: var(--dark-2);
+  --mf-shoe: var(--card);
+  --mf-line: var(--navy);
+  --mf-prop: color-mix(in srgb, var(--navy) 86%, var(--faint));
+  --mf-bg: var(--c-sunken);
+  --mf-wall: color-mix(in srgb, var(--navy) 9%, var(--c-sunken));
+  --mf-band: var(--green);
+}
+/* 다크: 바탕은 그대로 어둡게, 남색 부분(반바지 · 머리카락 · 소품)에만 밝은 테두리 — 사람 색은 안 바꿈 */
+[data-theme="dark"] .mf {
+  --mf-bg: color-mix(in srgb, var(--dark-sub) 12%, var(--c-sunken));
+  --mf-wall: color-mix(in srgb, var(--dark-sub) 22%, var(--c-sunken));
+}
+[data-theme="dark"] .mf :is([data-p="shorts"], [data-p="shortsFar"], [data-p="hair"], [data-p="prop"], [data-p="propDark"]) {
+  stroke: var(--dark-sub);
+  stroke-opacity: 0.55;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+.mf { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: var(--r-input); }
+.mf-bg { fill: var(--mf-bg); }
+.mf-floor { fill: none; stroke: var(--c-line); stroke-width: 1.2; }
+
+/* 컷 나란히: 2컷 = 두 칸, 3컷 = 세 칸(좁은 화면도 그대로 — 컷끼리 같은 크기) */
+.mf-cuts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.mf-cuts[data-n="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mf-cuts > li { margin: 0; }
+
+.mf-loop { width: 100%; }
