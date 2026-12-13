@@ -363,7 +363,7 @@ test("자료로 만드는 새 쪽(러닝 코스 곳마다·대회 모아 보기�
 });
 
 test("회원 화면은 틀 안에서 열리고 검색에 올리지 않는다 · 미리 보기 띠는 내 플랜 판 두 쪽만 없다", async () => {
-  assert.deepEqual(previewRoutes, ["/today/", "/log/", "/plan/", "/plan/new/", "/train/", "/meet/", "/meet/chat/", "/me/", "/settings/"]);
+  assert.deepEqual(previewRoutes, ["/today/", "/log/", "/log/new/", "/plan/", "/plan/new/", "/train/", "/meet/", "/meet/chat/", "/me/", "/settings/"]);
   assert.deepEqual(ownBoardRoutes, ["/plan/", "/plan/new/"]);
   const titles = new Set();
   for (const path of previewRoutes) {
