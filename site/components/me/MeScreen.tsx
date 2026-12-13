@@ -13,6 +13,7 @@ import { LevelFrame } from "./LevelFrame";
 import { FreeNotice } from "@/components/notice/FreeNotice";
 import { BadgesGot, GoalCard, NextUp, RepBadges, SeasonCard, Shortcuts, TotalsCard, YearCard } from "./MeLive";
 import { MeView } from "./MeView";
+import { MeHub } from "./MeHub";
 import { DistNum, DistUnit, PaceNum, PaceUnit } from "./Units";
 import { StoryDate } from "@/components/ui/StoryDate";
 import { dottedIso } from "@/lib/preview-clock";
@@ -246,6 +247,10 @@ function LevelRoad() {
 
 export function MeScreen() {
   return (
+    <>
+    {/* ⑲ 62-2: 폰 "나" 한 화면(5묶음) — 태블릿·PC는 숨김. 아래 내 정보 칸 = 러닝 여권 자리. */}
+    <MeHub />
+    <div id="me-passport">
     <MeView>
     <div className="me">
       <PageHeader
@@ -286,5 +291,7 @@ export function MeScreen() {
       </div>
     </div>
     </MeView>
+    </div>
+    </>
   );
 }

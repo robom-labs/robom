@@ -18,18 +18,31 @@ const visibleText = (doc) => [doc.title, doc.lead, doc.description, `시행일 $
 const POSTED = "2026-12-20";
 const announced = terms22(termsNotice(POSTED));
 
-test("알리기 전(TERMS_22_NOTICE_POSTED = null): 약관 화면은 지금 약관 그대로 · 알림 · 접힘 · 바뀌어요 글 없음", () => {
-  assert.equal(TERMS_22_NOTICE_POSTED, null, "PR 에는 날짜를 넣지 않아요 — 서버 방이 알리는 날 넣음");
-  assert.equal(TERMS_22_NOTICE, null);
-  assert.equal(TERMS, TERMS_V1, "본문 = 지금 약관");
-  assert.equal(TERMS_PREV, null, "접힘 없음");
-  assert.equal(TERMS.version, LEGAL_VERSION);
-  for (const doc of [TERMS, TERMS_22]) {
-    const text = JSON.stringify(doc);
-    for (const word of ["바뀌어요", "고친 곳 나란히 보기", "[공지"]) assert.ok(!text.includes(word), `${doc.version}: ${word} 없음`);
-  }
+test("알린 날(TERMS_22_NOTICE_POSTED = 2026-12-14): 약관 화면은 새 약관 · 시행 2026년 12월 21일 · 접힘에 지금 약관", () => {
+  assert.equal(TERMS_22_NOTICE_POSTED, "2026-12-14", "이 공지가 main 에 올라간 날");
+  assert.deepEqual(TERMS_22_NOTICE, { title: "이용약관이 바뀌어요", posted: "2026-12-14", effective: "2026-12-21", prevUntil: "2026-12-20" });
+  assert.equal(TERMS, TERMS_22, "본문 = 새 약관");
+  assert.equal(TERMS_PREV, TERMS_V1, "접힘 = 지금 약관");
+  assert.equal(TERMS.version, TERMS_22_VERSION);
+  assert.equal(TERMS.effective, "2026년 12월 21일");
+  assert.equal(TERMS_PREV.version, LEGAL_VERSION);
+  const t1 = JSON.stringify(TERMS.sections.find((section) => section.id === "t1").blocks);
+  assert.ok(t1.includes("**[공지 2026년 12월 14일] 이용약관이 바뀌어요** — 시행 2026년 12월 21일."), "알림 글");
+  assert.ok(t1.includes("2026년 12월 20일까지는 바뀌기 전 약관"), "그 전날까지는 바뀌기 전 약관");
+  assert.ok(t1.includes("고친 곳 나란히 보기"), "나란히 보기");
+  // 지금 약관(접힘)에는 알림 · 나란히 보기가 붙지 않아요.
+  const prevJson = JSON.stringify(TERMS_PREV);
+  for (const word of ["바뀌어요", "고친 곳 나란히 보기", "[공지"]) assert.ok(!prevJson.includes(word), `${TERMS_PREV.version}: ${word} 없음`);
   const source = readFileSync(new URL("../data/legal.ts", import.meta.url), "utf8");
-  assert.match(source, /TODO\(notice-day\)[^\n]*\n\s*export const TERMS_22_NOTICE_POSTED: string \| null = null;/, "날짜는 한 곳(TODO(notice-day) 바로 아래)에서만");
+  assert.match(source, /TODO\(notice-day\)[^\n]*\n\s*export const TERMS_22_NOTICE_POSTED: string \| null = "2026-12-14";/, "날짜는 한 곳(TODO(notice-day) 바로 아래)에서만");
+});
+
+test("알리지 않았을 때(순수 함수에 null): 알림 없음 · 시행일은 아직 정하지 않음", () => {
+  assert.equal(termsNotice(null), null);
+  const unannounced = terms22(null);
+  assert.equal(unannounced.effective, "알린 날 + 7일(알릴 때 정함)");
+  const text = JSON.stringify(unannounced);
+  for (const word of ["바뀌어요", "고친 곳 나란히 보기", "[공지"]) assert.ok(!text.includes(word), `알리기 전: ${word} 없음`);
 });
 
 test("알린 날을 넣으면: 시행일 = 알린 날 + 7일 · 제4조 아래 알림 + 고친 곳 나란히 보기", () => {
@@ -119,7 +132,6 @@ test("조 번호: 제1조~제30조가 한 번씩 차례대로 · 약관 안 가�
     const all = visibleText(doc).filter((text) => !TERMS_22_CHANGES.flat().includes(text)).join("\n");
     for (const m of all.matchAll(/\(제(\d+)조\)/g)) assert.ok(Number(m[1]) >= 1 && Number(m[1]) <= 30, `가리킴 제${m[1]}조`);
     for (const [ref, title] of [["계산한 값(제16조)", "러닝 온도"], ["이용 제한(제20조)", "신고와 이용 제한"], ["이의 신청 1번**(제21조)", "이의 신청"], ["제25조를 따르지", "건강 안내는 의료 조언이 아님"], ["요금과 한도(제11조)", "이용 요금과 한도"]]) {
-      if (ref.includes("(제11조)") && doc === TERMS_22) continue; // 알림 글에만 있음
       assert.ok(all.includes(ref), `${doc.version}: ${ref}`);
       assert.equal(titles.get(Number(ref.match(/제(\d+)조/)[1])), title, `${ref} → ${title}`);
     }
