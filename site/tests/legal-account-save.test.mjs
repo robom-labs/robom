@@ -83,13 +83,16 @@ test("표에 적은 칸 = 코드가 보내는 칸: 블록 줄(pushDays · linePa
 });
 
 test("8번 저장소 표: 기록 · 블록 줄은 이 기기 + 시행일부터 계정 · 맞춤 기억 · 쉬는 날 키", () => {
-  const rows = tableOf("storage", "브라우저 저장소(이 브라우저 안에만, 서버로 안 보냄)").table.rows.map((row) => [...row]);
+  const rows = tableOf("storage", "브라우저 저장소(이 브라우저 안에 저장 · 계정에도 두는 것은 줄마다 적음)").table.rows.map((row) => [...row]);
   const row = (key) => rows.find(([name]) => name === key);
   assert.deepEqual(row("robom:log:v1"), ["robom:log:v1", `훈련 기록(날짜·종류·거리·시간·느낌 등) · 이 기기에 저장 · ${FROM}부터 로그인하면 앱 기록의 요약만 계정에도 저장`, "로그아웃하거나 사이트 데이터를 지울 때"]);
   assert.deepEqual(row("robom:days:v1"), ["robom:days:v1", `날짜별 훈련 블록 줄, 저장한 루틴 · 이 기기에 저장 · ${FROM}부터 로그인하면 블록 줄을 계정에도 저장`, "로그아웃하거나 사이트 데이터를 지울 때"]);
   // 맞춤 기억 · 쉬는 날 키는 로그아웃 목록(lib/auth/session.ts PERSON_KEYS)에 없어 로그아웃으로는 안 지워요 → 사이트 데이터를 지울 때(탈퇴하면 robom 저장을 모두 지움).
   assert.deepEqual(row("robom:days-sync:v1"), ["robom:days-sync:v1", "블록 줄을 계정과 맞춘 때(줄 번호와 고친 때만) · 이 기기에만", "사이트 데이터를 지울 때"]);
   assert.deepEqual(row("robom:rest:v1"), ["robom:rest:v1", `쉬는 날 날짜 · 이 기기에 저장 · ${FROM}부터 로그인하면 계정에도 저장`, "사이트 데이터를 지울 때"]);
+  // 표 이름은 "서버로 안 보냄"이라고 뭉뚱그리지 않아요(계정에도 두는 줄이 생겨서) · 화면 설정 키 세 개도 표에 있어요(로그아웃 목록에 없음).
+  assert.ok(!JSON.stringify(PRIVACY).includes("이 브라우저 안에만, 서버로 안 보냄"), "표 이름: 뭉뚱그린 말 없음");
+  assert.deepEqual(row("robom:plan-day:v1, robom:train-fit:v1, robom:relevel:v1"), ["robom:plan-day:v1, robom:train-fit:v1, robom:relevel:v1", "내 플랜 판 설정(운동을 저절로 넣을지 · 플랜을 넣은 주), 훈련 화면에서 고른 보기(달리기·걷기 · 걷기 빠르기 등), 수준을 바꿀지 물은 날과 답 · 이 기기에만", "사이트 데이터를 지울 때"]);
   const session = read("../lib/auth/session.ts");
   const personKeys = session.match(/const PERSON_KEYS = \[([\s\S]*?)\];/)[1];
   for (const prefix of ['"robom:log:"', '"robom:days:"']) assert.ok(personKeys.includes(prefix), `로그아웃 때 지움: ${prefix}`);

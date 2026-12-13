@@ -332,7 +332,7 @@ export const PRIVACY: LegalDocument = {
       title: "8. 쿠키와 브라우저 저장소",
       blocks: [
         p("robom.kr은 **로봄이 심는 쿠키 없음**, 광고·추적 쿠키 없음. 네이버 지도를 띄울 때 네이버 쪽 쿠키가 쓰일 수 있음(브라우저 설정으로 막아도 로봄은 쓸 수 있음)."),
-        table("브라우저 저장소(이 브라우저 안에만, 서버로 안 보냄)", ["이름", "무엇", "지워지는 때"], [
+        table("브라우저 저장소(이 브라우저 안에 저장 · 계정에도 두는 것은 줄마다 적음)", ["이름", "무엇", "지워지는 때"], [
           ["robom-auth", "로그인 세션", "로그아웃할 때"],
           ["robom:auth-next, robom:auth-pending", "로그인 뒤 돌아갈 곳, 누른 로그인 방법(이 탭에만)", "로그인이 끝나거나 탭을 닫을 때"],
           ["robom:last-provider", "마지막에 쓴 로그인 방법(\"최근 사용\" 표시)", "사이트 데이터를 지울 때"],
@@ -346,6 +346,7 @@ export const PRIVACY: LegalDocument = {
           ["robom:race-prefs, robom:my-race:v1, robom:race-alerts:v1", "대회 목록 보기 설정, 로그인 전 찜·알림", "사이트 데이터를 지울 때"],
           ["robom:display:v1, robom:me-goals:v1, robom:seen:v1, robom:overlay", "화면 표시 설정, 로그인 전 목표 초안, 안내 창 본 여부", "사이트 데이터를 지울 때"],
           ["robom:train:taste:v1, robom:premium-notify:v1", "사전 체험으로 연 훈련, 오픈 알림 받기 표시", "사이트 데이터를 지울 때"],
+          ["robom:plan-day:v1, robom:train-fit:v1, robom:relevel:v1", "내 플랜 판 설정(운동을 저절로 넣을지 · 플랜을 넣은 주), 훈련 화면에서 고른 보기(달리기·걷기 · 걷기 빠르기 등), 수준을 바꿀지 물은 날과 답 · 이 기기에만", "사이트 데이터를 지울 때"],
           ["robom:tool:…:v1", "계산기에 넣은 값(몸무게·나이·심박 포함) · 이 기기에만, 서버로 안 보냄", "로그아웃하거나 사이트 데이터를 지울 때"],
           ["robom:log:v1", `훈련 기록(날짜·종류·거리·시간·느낌 등) · 이 기기에 저장 · ${ACCOUNT_SAVE_FROM}부터 로그인하면 앱 기록의 요약만 계정에도 저장`, "로그아웃하거나 사이트 데이터를 지울 때"],
           ["robom:days:v1", `날짜별 훈련 블록 줄, 저장한 루틴 · 이 기기에 저장 · ${ACCOUNT_SAVE_FROM}부터 로그인하면 블록 줄을 계정에도 저장`, "로그아웃하거나 사이트 데이터를 지울 때"],
