@@ -1,0 +1,6 @@
+/* 바뀌기 전 약관 접힘(.lgl-prev). 토큰만 써요. */
+.lgl-prev { margin-top: var(--sp-6); padding: 0 var(--sp-4); border-radius: var(--r-card); background: var(--c-sunken); }
+.lgl-prev > summary { display: flex; align-items: center; min-height: 44px; color: var(--c-text); font-size: var(--fs-body); font-weight: 800; cursor: pointer; }
+.lgl-prev[open] { padding-bottom: var(--sp-4); }
+.lgl-prev section { margin-top: var(--sp-4); }
+.lgl-prev h3 { font-size: var(--fs-sub); font-weight: 800; }
