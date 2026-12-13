@@ -75,11 +75,14 @@ export function ConnectList({ onQr }: { onQr: (title: string, where: string) => 
             status = `${l.model ?? "Garmin"} · 새 달리기부터 자동으로 들어와요`;
             actions = <button type="button" className="ui-btn ui-btn--quiet ui-btn--sm" onClick={stopGarmin}>연결 끊기</button>;
           } else if (!GARMIN_CLIENT_ID) {
-            status = "준비 중 · 열리면 알림";
-            // ㉒ §65-3: open 단계에는 "오픈하면 알림 받기" 버튼 없음(바꿀 글은 22-W1).
-            // 앱 안에서는 QR 로 넘기는 [열리면 알림]을 두지 않는다(앱으로 가라는 버튼 0) — 바로 아래 줄.
+            // ㉒ 22-W1(총괄 결정): open 단계 웹은 "앱에서 연결"(갤럭시 줄과 같은 꼴 · QR). paid 는 옛 "준비 중 · 오픈하면 알림 받기" 그대로.
+            status = PREMIUM_VISIBLE ? "준비 중 · 열리면 알림" : "앱에서 연결";
             actions = PREMIUM_VISIBLE ? <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => onQr("가민 연결 · 열리면 알림", "설정 › 기록·연결")}>{PREMIUM_NOTIFY}</button> : null;
             if (app) actions = null;
+            // open: 갤럭시 줄과 같은 꼴 — 앱 안에서는 QR 로 넘기는 버튼을 두지 않는다(앱으로 가라는 버튼 0).
+            if (!PREMIUM_VISIBLE) {
+              actions = app ? null : <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => onQr("가민 연결", "설정 › 기록·연결")}>앱에서 연결하기</button>;
+            }
           } else {
             status = "가민 계정으로 연결하면 새 달리기부터 자동으로 들어와요";
             actions = <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={connectGarmin} disabled={garminBusy}>가민 연결</button>;
