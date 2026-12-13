@@ -156,14 +156,14 @@ export function MiniMap({ place, spot, height = 132 }: { place: Place; spot: str
 
 /** 톡방 한도 막대: 사전 체험 톡방 3개 중 몇 개 참여 + 운영 중인 크루방(1개). */
 export function RoomLimit({ used, run, limit = ROOM_LIMIT, runLimit = RUN_LIMIT }: { used: number; run?: number; limit?: number | null; runLimit?: number | null }) {
-  // limit null = 무제한(운영이 서버 표에서 비웠을 때): 막대 없이 "12개 · 무제한". 프리미엄 숫자(30·5)는 막대 없이 "12 / 30개".
+  // 프리미엄 한도 글은 무료 한도에 닿았을 때만(3-1 C). limit null = 무제한(운영이 서버 표에서 비웠을 때): 막대 없이 "12개 · 무제한". 프리미엄 숫자(30·5)는 막대 없이 "12 / 30개".
   return (
     <div className="mt-limit">
       <span className="mt-limit-tag">{limit === null || limit > ROOM_LIMIT ? "프리미엄" : "사전 체험"}</span>
       <span>톡방 참여</span>
       <span className="mt-limit-n">{limit === null ? <><b>{used}</b>개 · 무제한</> : <><b>{used}</b> / {limit}개</>}</span>
       {limit !== null && limit <= 10 && <span className="mt-limit-bar" aria-hidden="true">{Array.from({ length: limit }, (_, index) => <i key={index} data-on={index < used || undefined} />)}</span>}
-      {run !== undefined && <span className="mt-limit-run">운영 <b>{run}</b>{runLimit === null ? "개 · 무제한" : ` / ${runLimit}개`}{limit === ROOM_LIMIT && ` · 프리미엄 참여 ${ROOM_LIMIT_PREMIUM} · 운영 ${RUN_LIMIT_PREMIUM}`}</span>}
+      {run !== undefined && <span className="mt-limit-run">운영 <b>{run}</b>{runLimit === null ? "개 · 무제한" : ` / ${runLimit}개`}{limit === ROOM_LIMIT && used >= limit && ` · 프리미엄 참여 ${ROOM_LIMIT_PREMIUM} · 운영 ${RUN_LIMIT_PREMIUM}`}</span>}
     </div>
   );
 }

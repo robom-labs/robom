@@ -6,6 +6,7 @@ import { Modal, buttonClass, toast } from "@/components/ui";
 import type { Meet, Room } from "@/data/meet-preview";
 import { appealSanction, appealTempChange, confirmMeetBirthday, joinMeetup, leaveMeetup, setBirthYearOnce, type LiveDb } from "@/lib/live";
 import { colorOf, toMeetView, toRoomView, toTempLines, type LiveMeet, type LiveRoomView } from "@/lib/live/view";
+import { lastLine } from "@/lib/live/chat-list";
 import type { Runner } from "@/data/meet-preview";
 import { setLiveRunners, type PreviewState } from "./parts";
 import type { LiveMeetState } from "./live";
@@ -49,9 +50,18 @@ export function liveState(live: LiveMeetState): PreviewState {
 
 export function liveRoomViews(live: LiveMeetState, meets: LiveMeet[]): { mine: LiveRoomView[]; all: LiveRoomView[] } {
   const nextIn = (roomId: string) => meets.find((meet) => meet.room === roomId)?.id;
-  const mine = live.myRooms.map((room) => toRoomView(room, { meetId: nextIn(room.id), leaderName: room.role === "leader" ? live.me.nickname : null, unread: live.unread.get(room.id) ?? 0 }));
+  // 목록 한 줄(v2 8 1차): 서버 list_room_groups 의 마지막 말. 그 함수가 아직 없는 서버(운영 적용 전)면 안 읽은 수만 → "새 말 N".
+  const lastOf = (roomId: string, unread: number) => {
+    const last = live.lastByRoom.get(roomId);
+    if (last) return lastLine(last, live.me.nickname);
+    return unread > 0 ? { who: "", text: `새 말 ${unread > 99 ? "99+" : unread}`, time: "" } : undefined;
+  };
+  const mine = live.myRooms.map((room) => {
+    const unread = live.unread.get(room.id) ?? 0;
+    return toRoomView(room, { meetId: nextIn(room.id), leaderName: room.role === "leader" ? live.me.nickname : null, unread, last: lastOf(room.id, unread), roomMin: live.roomMin });
+  });
   const mineIds = new Set(mine.map((room) => room.id));
-  const others = live.rooms.filter((room) => !mineIds.has(room.id)).map((room) => toRoomView(room, { meetId: nextIn(room.id), leaderName: room.ownerId === live.me.id ? live.me.nickname : null }));
+  const others = live.rooms.filter((room) => !mineIds.has(room.id)).map((room) => toRoomView(room, { meetId: nextIn(room.id), leaderName: room.ownerId === live.me.id ? live.me.nickname : null, roomMin: live.roomMin }));
   return { mine, all: [...mine, ...others] };
 }
 

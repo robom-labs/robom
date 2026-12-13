@@ -141,3 +141,10 @@ test("자료 파일(site/data) 글도 파일마다 합계로: 한 줄 더하면 
   r = compare(scanData({ dir }), baseline);
   assert.ok(r.worse.some((w) => w.group === "data:new.ts" && w.rule === "hint" && w.isNew));
 });
+
+test("바닥 줄 출처·저작권(날씨 자료: 기상청 · ©)은 data-copy=legal 로 세지 않는다 — 표시를 빼면 다시 잡힌다", () => {
+  const line = "날씨 자료: 기상청 · © 2026 로봄 · 웹 v0.24.0 · build abc1234";
+  assert.equal(count(`<footer><a href="/terms/">이용약관</a><span class="sh-foot-meta" data-copy="legal">${line}</span></footer>`).hint, 0);
+  assert.equal(count(`<footer><p class="pub-foot-meta" data-copy="legal">${line}</p></footer>`).hint, 0);
+  assert.equal(count(`<footer><span class="sh-foot-meta">${line}</span></footer>`).hint, 1, "표시 없으면 풀이 꼴 1");
+});
