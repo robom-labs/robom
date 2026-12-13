@@ -25,6 +25,11 @@ const SESSION_KEY = (await readFile(new URL("../lib/auth/config.ts", import.meta
 
 /** 늘 예외(§65-A ①): 운영 화면. */
 const EXEMPT = [/^\/admin\//];
+/** 22-L1: 이용약관은 고친 약관을 알린 날(data/legal.ts TERMS_22_NOTICE_POSTED)까지만 지금 약관 그대로 둬요(§65-5).
+ *  알린 뒤에는 /terms/ 도 막고, 바뀌기 전 약관 접힘(data-legal-prev)만 예외로 빼고 훑어요(§65-A ①). */
+const TERMS_22_NOTICE_POSTED = (await readFile(new URL("../data/legal.ts", import.meta.url), "utf8")).match(/export const TERMS_22_NOTICE_POSTED: string \| null = (null|"\d{4}-\d{2}-\d{2}");/)?.[1];
+assert.ok(TERMS_22_NOTICE_POSTED, "data/legal.ts 의 TERMS_22_NOTICE_POSTED 줄");
+const withoutPrevTerms = (route, html) => (route === "/terms/" ? html.replace(/<details\b[^>]*\bdata-legal-prev\b[^>]*>[\s\S]*?<\/details>/g, "") : html);
 /**
  * 다른 묶음이 고칠 쪽(9-8 표). 들어오면 줄을 지운다. 여기 없는 쪽에서 하나라도 찾으면 실패.
  * max = #262 CI(run 48983386917 · chromium · webkit 같음)에서 이 시험이 센 개수. 늘면 실패(줄기만 · "<=") — 줄면 숫자도 줄여 적는다.
@@ -37,7 +42,8 @@ const OPEN_PENDING = [
     max: { pages: 455, words: { "프리미엄": 456, "사전 체험": 1 }, links: 455, perExtraPage: { words: { "프리미엄": 1 }, links: 1 } } },
   { routes: /^\/meet\//, owner: "22-M1 모임 · 톡 막대(parts · MeetBoard · ChatBoard · meet-preview)",
     max: { pages: 2, words: { "프리미엄": 2, "사전 체험": 2 }, links: 0 } },
-  { routes: /^\/(terms|privacy)\/|^\/welcome\/terms\//, owner: "22-L1 약관 · 방침(data/legal.ts)",
+  // 22-L1(#271): 고친 약관을 알린 뒤에는 /terms/ 도 막는다(바뀌기 전 약관 접힘만 예외 · withoutPrevTerms).
+  { routes: TERMS_22_NOTICE_POSTED === "null" ? /^\/(terms|privacy)\/|^\/welcome\/terms\// : /^\/privacy\/|^\/welcome\/terms\//, owner: "22-L1 약관 · 방침(data/legal.ts)",
     max: { pages: 2, words: { "프리미엄": 18, "사전 체험": 6, "11,900": 1, "59,900": 1, "99,000": 1, "129,000": 1 }, links: 3 } },
 ];
 
@@ -70,7 +76,7 @@ for (const path of premiumRoutes) {
 
 // ── 1. 정적 결과 훑기 ──
 if (!premiumVisible) {
-  const { failures, tally } = scanOpenPages(pages, { exempt: EXEMPT, pending: OPEN_PENDING });
+  const { failures, tally } = scanOpenPages(pages.map(({ route, html }) => ({ route, html: withoutPrevTerms(route, html) })), { exempt: EXEMPT, pending: OPEN_PENDING });
   if (tally.size) {
     console.log("다른 묶음 몫(적어 둔 개수보다 늘면 실패 · 그 묶음이 들어오면 OPEN_PENDING 줄을 지움):");
     for (const [owner, row] of tally) console.log(`  ${owner}: ${row.pages}쪽 · ${Object.entries(row.words).map(([w, n]) => `${w} ${n}`).join(" · ")}${row.links ? ` · 링크 ${row.links}` : ""}`);
