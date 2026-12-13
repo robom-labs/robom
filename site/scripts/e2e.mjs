@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { chromium, webkit } from "playwright";
 import { checkRaceDetail } from "./e2e-race-detail.mjs";
 import { startStaticServer } from "./serve-static.mjs";
-import { legacyHiddenRoutes, legacyRoutes, oldAppIds, oldAppRoutes, placeRoutes, previewRoutes, publicRoutes } from "./site-routes.mjs";
+import { legacyHiddenRoutes, legacyRoutes, oldAppIds, oldAppRoutes, placeRoutes, premiumRoutes, premiumVisible, previewRoutes, publicRoutes } from "./site-routes.mjs";
 import { readRegistry, siteApps } from "../../ops/scripts/lib/registry.mjs";
 import { pinPreviewDay } from "./e2e-preview-day.mjs";
 
@@ -340,7 +340,9 @@ try {
     await shot(page, resolve(outputDir, `places-${width}x${height}.png`));
 
     // ── 나머지 공개 쪽·미리 보기 쪽: 넘침과 접근성 ──
-    for (const path of [...publicRoutes.filter((item) => !["/", "/races/", "/places/"].includes(item)), placeRoutes[1], ...previewRoutes, "/support/", "/privacy/"]) {
+    // ㉒ §65-3: open 단계의 /premium/ · /refund/ 는 그리자마자 다른 쪽으로 넘긴다 → 여기서 빼고 scripts/e2e-page-open.mjs 가 넘김을 본다.
+    const shown = publicRoutes.filter((item) => !["/", "/races/", "/places/"].includes(item) && (premiumVisible || !premiumRoutes.includes(item)));
+    for (const path of [...shown, placeRoutes[1], ...previewRoutes, "/support/", "/privacy/"]) {
       const response = await open(page, path);
       assert.equal(response?.status(), 200, `${width}: ${path} 응답`);
       assert.equal(await noOverflow(page), true, `${width}: ${path} 가로 스크롤`);
@@ -441,9 +443,11 @@ try {
     const more = page.locator("dialog[open]");
     assert.equal(await more.locator('a[aria-current="page"]').innerText().then((text) => text.trim()), "러닝 코스", "메뉴에서 지금 쪽 표시");
     // 0-B: 시트 = 나(로그인·이름) → 찾기 → 달리기(러닝·근력·식단·기록) · 둘러보기(러닝 코스·톡방) · 도움 · 나 → 작은 줄(프리미엄 · 앱 받기).
+    // ㉒ §65-3: open 단계에는 작은 줄에 프리미엄이 없다(앱 받기만).
     assert.equal(await more.locator('.sh-more-who a[href="/login/"]').count(), 1, "손님은 맨 위에 로그인");
     assert.deepEqual(await more.locator(".sh-more-cap").allInnerTexts(), ["달리기", "둘러보기", "도움", "나"], "메뉴 묶음");
-    for (const label of ["러닝", "근력", "식단", "기록", "러닝 코스", "톡방", "러닝 도구", "내 정보", "설정", "고객센터", "프리미엄"]) assert.equal(await more.locator(`a:has-text("${label}")`).count() >= 1, true, `메뉴: ${label}`);
+    for (const label of ["러닝", "근력", "식단", "기록", "러닝 코스", "톡방", "러닝 도구", "내 정보", "설정", "고객센터", ...(premiumVisible ? ["프리미엄"] : [])]) assert.equal(await more.locator(`a:has-text("${label}")`).count() >= 1, true, `메뉴: ${label}`);
+    if (!premiumVisible) assert.equal(await more.locator('a:has-text("프리미엄"), a[href="/premium/"]').count(), 0, "open: 메뉴에 프리미엄 없음");
     assert.equal(await more.locator('.sh-more-list a[href="/today/"], .sh-more-list a[href="/races/"], .sh-more-list a[href="/plan/"], .sh-more-list a[href="/meet/"]').count(), 0, "아래 탭 칸은 시트에 없음");
     const sheetBox = await more.boundingBox();
     assert.ok(sheetBox && Math.abs(sheetBox.y + sheetBox.height - 844) <= 1, "휴대폰 메뉴는 아래에서 올라오는 시트");
