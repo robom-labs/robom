@@ -1,0 +1,74 @@
+/* 오늘 2차 하루 하늘 띠(.db-) — 판 Today "오늘 하루". 색은 토큰만(check-tokens 새 파일 0). */
+.db { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; }
+.db-hd { display: flex; align-items: center; gap: var(--sp-2); }
+.db-hd h2 { margin: 0 auto 0 0; }
+.db-seg { display: inline-flex; padding: 3px; border-radius: var(--rad-md); background: var(--c-sunken); }
+.db-seg button { min-height: var(--tap); min-width: var(--tap); padding: 0 var(--sp-3); border-radius: var(--rad-sm); color: var(--c-text-2); font-size: var(--fs-sub); font-weight: var(--fw-heavy); cursor: pointer; }
+.db-seg button[aria-pressed="true"] { background: var(--c-surface); color: var(--c-text); box-shadow: var(--elev-1); }
+.db-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--sp-2); }
+.db-rank { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: var(--tap); padding: 0; background: none; color: var(--g-good-ink); font-size: var(--fs-sub); font-weight: var(--fw-heavy); cursor: pointer; }
+.db-rank b { display: inline-grid; place-items: center; min-width: 26px; height: 26px; border-radius: var(--rad-pill); background: var(--g-good-tint); }
+.db-rank[data-no="1"] b { background: var(--g-good); color: var(--c-on-accent); }
+.db-rank[aria-pressed="true"] { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+.db-rain { display: inline-flex; align-items: center; gap: var(--sp-1); color: var(--c-info); font-size: var(--fs-sub); font-weight: var(--fw-heavy); }
+
+.db-wrap { position: relative; }
+.db-band { position: relative; padding-top: var(--sp-1); border-radius: var(--rad-md); cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.db-band:focus-visible { outline: 3px solid var(--c-info); outline-offset: 3px; }
+.db-sky { position: relative; height: 88px; overflow: hidden; border-radius: var(--rad-md); }
+.db-arc { position: absolute; inset: 0; width: 100%; height: 100%; }
+.db-arc path { fill: none; stroke: var(--sky-star); stroke-width: 1.6; stroke-dasharray: 2 7; stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: .8; }
+.db-sun { position: absolute; width: 20px; height: 20px; border-radius: 50%; background: var(--sky-sun); box-shadow: 0 0 0 6px color-mix(in srgb, var(--sky-sun) 35%, transparent), 0 0 22px 10px color-mix(in srgb, var(--sky-sun) 45%, transparent); transform: translate(-50%, -50%); }
+.db-moon { position: absolute; top: 30%; width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 5px -3px 0 0 var(--sky-moon); transform: translate(-50%, -50%) rotate(-20deg); }
+.db-mark { position: absolute; top: 48%; display: grid; place-items: center; color: var(--sky-cloud); transform: translate(-50%, -50%); }
+.db-mark[data-cond="overcast"], .db-mark[data-cond="fog"] { color: color-mix(in srgb, var(--sky-cloud) 55%, var(--sky-cloud-rain)); }
+.db-mark[data-cond="rain"] { color: var(--sky-drop); }
+.db-temp { position: absolute; top: var(--sp-1); color: var(--sky-ink); font-size: var(--fs-subtitle); transform: translateX(-50%); }
+.db-temp[data-dark] { color: var(--sky-ink-on-dark); }
+.db-pick { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--sky-star) 26%, transparent); box-shadow: inset 0 0 0 2px var(--sky-star); }
+.db-ground { position: relative; height: 12px; margin-top: var(--sp-2); border-radius: var(--rad-pill); background: var(--sky-band-ground); }
+.db-ground i { position: absolute; top: 0; bottom: 0; border-radius: var(--rad-pill); }
+.db-wet { background: var(--sky-band-rain); }
+.db-good { background: color-mix(in srgb, var(--g-good) 45%, var(--sky-band-ground)); }
+.db-good[data-no="1"] { background: var(--g-good); }
+.db-good[data-no="2"] { background: color-mix(in srgb, var(--g-good) 72%, var(--sky-band-ground)); }
+.db-flag { position: absolute; bottom: 6px; width: 3px; height: 40px; border-radius: 2px; background: var(--g-good); box-shadow: 0 0 0 1.5px var(--c-surface); transform: translateX(-50%); pointer-events: none; }
+.db-flag b { position: absolute; top: 0; left: 1px; display: grid; place-items: center; width: 24px; height: 18px; padding-right: 5px; background: var(--g-good); color: var(--c-on-accent); font-size: var(--fs-tag); font-weight: var(--fw-heavy); clip-path: polygon(0 0, 100% 0, 75% 50%, 100% 100%, 0 100%); }
+.db-flag[data-no="2"], .db-flag[data-no="2"] b { background: color-mix(in srgb, var(--g-good) 80%, var(--sky-ink)); }
+.db-flag[data-no="3"], .db-flag[data-no="3"] b { background: color-mix(in srgb, var(--g-good) 60%, var(--sky-ink)); }
+.db-now { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--sky-tip); transform: translateX(-50%); pointer-events: none; }
+.db-now::after { content: ""; position: absolute; bottom: 0; left: 50%; width: 12px; height: 12px; border-radius: 50%; background: var(--sky-tip); box-shadow: 0 0 0 2px var(--c-surface); transform: translateX(-50%); }
+.db-axis { position: relative; height: 20px; margin: var(--sp-1) 0 0; color: var(--c-text-2); font-size: var(--fs-tag); font-weight: var(--fw-heavy); }
+.db-axis span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.db-axis span:first-child { transform: none; }
+.db-axis span:last-child { transform: translateX(-100%); }
+
+/* 그 시각 풍선 */
+.db-tip { position: absolute; bottom: calc(100% + 8px); z-index: 5; display: grid; gap: var(--sp-1); width: 216px; max-width: 100%; padding: var(--sp-2) var(--sp-3); border-radius: var(--rad-md); background: var(--sky-tip); color: var(--sky-ink-on-dark); box-shadow: var(--elev-2); pointer-events: none; }
+.db-tip p { display: flex; align-items: baseline; gap: var(--sp-2) var(--sp-3); margin: 0; font-size: var(--fs-sub); font-weight: var(--fw-bold); white-space: nowrap; }
+.db-tip p b { font-size: var(--fs-body); font-weight: var(--fw-heavy); }
+.db-tip .num { font-size: var(--fs-subtitle); line-height: 1; }
+.db-tip-arrow { position: absolute; bottom: calc(100% + 3px); z-index: 5; width: 12px; height: 12px; background: var(--sky-tip); transform: translateX(-50%) rotate(45deg); pointer-events: none; }
+.db-sc { padding: 0 var(--sp-2); border-radius: var(--rad-pill); font-size: var(--fs-tag); font-weight: var(--fw-heavy); }
+[data-level="best"].db-sc { background: var(--g-best); color: var(--g-best-ink); }
+[data-level="good"].db-sc { background: var(--g-good); color: var(--c-on-accent); }
+[data-level="ok"].db-sc { background: var(--g-ok); color: var(--c-on-accent); }
+[data-level="hard"].db-sc { background: var(--g-hard); color: var(--sky-ink); }
+[data-level="rest"].db-sc { background: var(--g-rest); color: var(--sky-ink); }
+
+/* [숫자로 보기] 줄: 표가 아닌 줄 단추(시각 · 하늘 · 기온 · 바람 · 비 · 점수) */
+.db-rows { display: flex; flex-direction: column; margin-top: var(--sp-2); }
+.db-row { display: grid; grid-template-columns: 52px 28px repeat(3, minmax(0, 1fr)) 44px; align-items: center; gap: var(--sp-2); width: 100%; min-height: var(--tap); margin: 0; padding: 0 var(--sp-2); border-top: 1px solid var(--c-line); background: none; color: var(--c-text); font-size: var(--fs-sub); font-weight: var(--fw-bold); text-align: left; cursor: pointer; }
+.db-row .num { font-size: var(--fs-body); }
+.db-row b:last-child { text-align: right; color: var(--c-text); }
+.db-row b[data-level="best"], .db-row b[data-level="good"] { color: var(--g-good-ink); }
+.db-row b[data-level="hard"], .db-row b[data-level="rest"] { color: var(--c-bad); }
+.db-row[aria-pressed="true"] { border-radius: var(--rad-sm); background: var(--c-ok-tint); }
+.db-row-hd { border-top: 0; color: var(--c-text-2); font-size: var(--fs-tag); font-weight: var(--fw-heavy); cursor: default; }
+.db-row-hd span:last-child { text-align: right; }
+.db-wear { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-height: var(--btn-md); margin-top: var(--sp-2); border-radius: var(--rad-md); background: var(--c-surface); box-shadow: inset 0 0 0 1.5px var(--c-line-strong); color: var(--c-text); font-size: var(--fs-body); font-weight: var(--fw-heavy); }
+
+@media (min-width: 600px) {
+  .db-sky { height: 132px; }
+  .db-row { grid-template-columns: 64px 34px repeat(3, minmax(0, 1fr)) 54px; }
+}
