@@ -118,19 +118,21 @@ test("12/12 사실 고침 3: 서버에 두는 가입 질문·첫 플랜·닉네�
   const privacy = JSON.stringify(PRIVACY);
   for (const text of [
     "목표 답(선택 · 목표 1~3개·목표 대회·지금 실력·한 달 거리·주 몇 번·요일)", "플랜 만들기(첫 플랜 추천)",
-    "플랜(선택 · 주차별 훈련·기간)", "바꾸기 전 닉네임과 바꾼 때", "차단 목록(내가 차단한 회원, 차단한 때)",
+    "플랜(선택 · 주차별 훈련·기간·진행)", "바꾸기 전 닉네임과 바꾼 때", "차단 목록(내가 차단한 회원, 차단한 때)",
     "출생연도", "동의 기록", "내 동네(시·군·구)", "톡 메시지", "신고한 사람",
   ]) assert.ok(privacy.includes(text), `privacy: ${text}`);
 });
 
-test("12/12 사실 고침 4: 운영 DB 에 아직 없는 것(플랜 진행 · 내가 만든 훈련 · 피드 기록 카드)은 방침에 없다", () => {
-  // 원문은 저장소 밖 POLICY_ON_DB_APPLY.md — ov13·v2s 를 운영에 넣는 날 되살리고 이 검사도 같이 고친다.
+test("12/12 사실 고침 4 → DB 적용 날: 운영 DB 와 그 함수를 부르는 화면이 다 된 것만 방침에 있다(플랜 진행 · 내가 만든 훈련 · 피드 기록 카드)", () => {
+  // 원문은 저장소 밖 POLICY_ON_DB_APPLY.md — ov13·v2s 를 운영에 넣고 화면이 그 함수를 부르는 날 되살리고, 여기서 "아직"을 "있음"으로 옮긴다.
   const privacy = JSON.stringify(PRIVACY);
   const terms = JSON.stringify(TERMS);
+  // 있음: 플랜 진행 = 20261210090200_ov13_plan_sessions(plan_sessions · put_plan_sessions · mark_session — 끝냄·건너뜀·옮김·자동 조정)
+  assert.ok(privacy.includes("플랜(선택 · 주차별 훈련·기간·진행)"), "플랜 줄: 진행");
+  // 아직: 운영 DB 또는 화면 전
   for (const [name, text] of [["privacy", privacy], ["terms", terms]]) {
-    for (const old of ["훈련·기간·진행", "내가 만든 훈련", "기록 카드"]) assert.ok(!text.includes(old), `${name}: ${old}`);
+    for (const old of ["내가 만든 훈련", "기록 카드"]) assert.ok(!text.includes(old), `${name}: ${old}`);
   }
-  assert.ok(privacy.includes("플랜(선택 · 주차별 훈련·기간)"), "플랜 줄은 남음");
   assert.ok(terms.includes("정모 글, 후기 등"), "게시물 정의는 남음");
 });
 
