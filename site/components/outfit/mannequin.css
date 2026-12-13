@@ -1,5 +1,5 @@
 /* 오늘 2차 옷차림 마네킹(.mq-) — 그림 + 이름표 5. 색은 토큰만(check-tokens 새 파일 0). */
-.mq { --mq-h: 228px; position: relative; height: var(--mq-h); min-width: 0; }
+.mq { --mq-h: 200px; position: relative; height: var(--mq-h); min-width: 0; }
 .mq-fig { position: absolute; top: 0; left: 0; width: calc(var(--mq-h) * .6); height: var(--mq-h); overflow: hidden; border-radius: var(--rad-md); background: var(--c-sunken); }
 .mq-fig img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .mq-lines { position: absolute; top: 0; left: 0; width: calc(var(--mq-h) * .66); height: var(--mq-h); overflow: visible; pointer-events: none; }

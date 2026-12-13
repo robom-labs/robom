@@ -162,7 +162,7 @@ export function TodayScreen() {
     : !exampleSide ? null
     : (
       <>
-        <Workout session={exampleSide.session} indoor={indoorWhy} original={exampleSide.main} extra={todays.slice(1)} best={best && !tomorrow ? best : null} example={exampleSide.ex} fold={fold} />
+        {!fold && <Workout session={exampleSide.session} indoor={indoorWhy} original={exampleSide.main} extra={todays.slice(1)} best={best && !tomorrow ? best : null} example={exampleSide.ex} />}
         <WeekSummary monday={monday} dow={dow} example={exampleSide.ex} fold={fold} />
         {!fold && <Upcoming example={exampleSide.ex} />}
       </>
@@ -224,7 +224,8 @@ export function TodayScreen() {
       )}
 
       {/* 오늘 훈련 = 블록 줄 ① ② ③ + 큰 시작(⑱-3 · ⑱-16 · 판 `Day`) */}
-      <DayCard todayIso={todayIso} />
+      {/* 폰: "오늘 할 일"은 한 카드 — 예시 플랜의 오늘 훈련(한 줄 + 하는 법)을 블록 카드 맨 위에. 나머지(칩 · 구간 · 준비도 · 코치 말 · 헬스·식단)는 [더 보기]. PC 는 오른쪽 훈련 카드 그대로(CSS 가 가림). */}
+      <DayCard todayIso={todayIso} lead={phone !== false && exampleSide ? (quiet) => <WorkoutLead session={exampleSide.session} indoor={indoorWhy} example={exampleSide.ex} quiet={quiet} /> : undefined} />
 
       <div className="td-main" data-solo={side ? undefined : true}>
         <Outfit fold={fold} view={view} best={best} tomorrow={tomorrow} pick={pick} todayIso={todayIso} note={failed ? (weather.pending ? "예보가 들어오면 옷차림" : "날씨를 받으면 옷차림") : null} />
@@ -238,9 +239,10 @@ export function TodayScreen() {
         <Fold>
           {exampleSide && <Upcoming example={exampleSide.ex} />}
           {near.length > 0 && <section className="ui-card td-fold-map" aria-label={`${region.label} 근처 달리기 장소 지도`}><div className="td-near-map" data-fitcheck-skip>{mapOf("fold")}</div></section>}
-          {exampleSide && <WorkoutMore session={exampleSide.session} indoor={indoorWhy} extra={todays.slice(1)} card />}
+          {exampleSide && <WorkoutMore session={exampleSide.session} indoor={indoorWhy} extra={todays.slice(1)} card top={<><WorkoutChips example={exampleSide.ex} indoor={indoorWhy} best={best && !tomorrow ? best : null} /><WorkoutNotes session={exampleSide.session} indoor={indoorWhy} original={exampleSide.main} /></>} />}
           {exampleSide && <WeekStats example={exampleSide.ex} card />}
           <A className="td-fold-link" href="/guide/what-to-wear/">기온별 옷차림 모두 보기<IconChevronRight size={15} /></A>
+          <A className="td-fold-link" href="/places/">러닝 코스 더 보기<IconChevronRight size={15} /></A>
         </Fold>
       )}
     </div>
@@ -274,9 +276,10 @@ function Fold({ children }: { children: ReactNode }) {
 }
 
 /** 훈련 카드의 덧칸: 준비도 줄 · 코치 말(눌렀을 때만) · 헬스·식단. 폰은 [더 보기] 안(card = 따로 어두운 카드). */
-function WorkoutMore({ session, indoor, extra, card = false }: { session: ExampleSession; indoor: string | null; extra: ExampleSession[]; card?: boolean }) {
+function WorkoutMore({ session, indoor, extra, card = false, top }: { session: ExampleSession; indoor: string | null; extra: ExampleSession[]; card?: boolean; top?: ReactNode }) {
   const body = (
     <>
+      {top}
       {!indoor && <ReadinessLine session={session} />}
       {/* 코치 말은 눌렀을 때만(v2 ④-1 · 1-1 C). */}
       <details className="td-coach"><summary><span className="av" aria-hidden="true">봄</span>코치의 한마디</summary><p>{indoor && indoor !== "비" ? "오늘은 바깥 공기·날씨가 달리기에 안 좋아요. 경사 1%로 맞추면 길에서 달리는 느낌과 비슷해요." : session.coach}</p></details>
@@ -286,26 +289,60 @@ function WorkoutMore({ session, indoor, extra, card = false }: { session: Exampl
   return card ? <section className="td-work td-fold-work" data-indoor={indoor || undefined} aria-label={`오늘 훈련 ${session.title}`}>{body}</section> : body;
 }
 
-function Workout({ session, indoor, original, extra, best, example, fold }: { session: ExampleSession; indoor: string | null; original: ExampleSession; extra: ExampleSession[]; best: Run | null; example: NonNullable<ReturnType<typeof exampleOf>>; fold: boolean }) {
-  const rest = session.kind === "rest";
+/** 훈련 칩: 오늘 · 플랜 주차 · 실내로 바꿈 또는 좋은 때. */
+function WorkoutChips({ example, indoor, best }: { example: NonNullable<ReturnType<typeof exampleOf>>; indoor: string | null; best: Run | null }) {
   const pc = usePreviewClock();
+  return (
+    <div className="td-work-chips">
+      <span className="on">오늘 · {shortDayLabel(pc.today)}</span>
+      <span>{example.plan.name} · {example.plan.week}주차</span>
+      {indoor ? <span className="wet">{indoor === "비" && <UtilIcon name="rain" size={14} />}{indoor} · 실내로 바꿈</span> : best && best.avg >= 70 && <span className="best">{rangeLabel(best.a, best.b)} <b className="num">{best.avg}</b>점</span>}
+    </div>
+  );
+}
+
+/** 구간 색 글자 한 줄 · 실내로 옮긴 원래 훈련. */
+function WorkoutNotes({ session, indoor, original }: { session: ExampleSession; indoor: string | null; original: ExampleSession }) {
+  return (
+    <>
+      {/* 구간은 색 글자 한 줄(판 Today "워밍업 · 템포 · 쿨다운") — 막대 띠 없음 */}
+      {session.segs.length > 0 && <p className="td-segs">{session.segs.map((seg, index) => <span key={seg.label} data-tone={seg.tone}>{index > 0 && <i aria-hidden="true"> · </i>}{seg.label}</span>)}</p>}
+      {indoor && <p className="td-moved"><span>원래 훈련 <b>{original.title}</b>은 {indoor === "비" ? "비가 그친 날로" : "날씨 좋은 날로"}</span></p>}
+    </>
+  );
+}
+
+/** 폰 블록 카드 맨 위 한 줄: 예시 플랜의 오늘 훈련 이름 · 페이스 + [이 훈련 하는 법]. 블록 줄이 있으면(quiet) 단추는 보조로(주 버튼은 블록 [시작] 하나). */
+function WorkoutLead({ session, indoor, example, quiet }: { session: ExampleSession; indoor: string | null; example: NonNullable<ReturnType<typeof exampleOf>>; quiet: boolean }) {
+  const units = useUnits();
+  const rest = session.kind === "rest";
+  const pace = session.pace ? units.pace(session.pace) : null;
+  return (
+    <div className="td-day-lead" data-indoor={indoor || undefined}>
+      <p className="td-lead-t">
+        <b>{session.title}</b>
+        {pace ? <span className="td-lead-p">{session.feel} <b className="num">{pace.value}</b>{pace.unit}{session.km && ` · 약 ${units.kmText(session.km)}`}</span>
+          : !rest && <span className="td-lead-p">{example.strengthProgram.name} · {example.strengthProgram.week}주차</span>}
+        {indoor && <span className="td-lead-wet">{indoor} · 실내로 바꿈</span>}
+      </p>
+      <Button variant={quiet ? "secondary" : "primary"} className="td-lead-go" href={workoutHref(session)}>{rest ? "다른 훈련 둘러보기" : "이 훈련 하는 법"}</Button>
+    </div>
+  );
+}
+
+function Workout({ session, indoor, original, extra, best, example }: { session: ExampleSession; indoor: string | null; original: ExampleSession; extra: ExampleSession[]; best: Run | null; example: NonNullable<ReturnType<typeof exampleOf>> }) {
+  const rest = session.kind === "rest";
   const units = useUnits();
   const pace = session.pace ? units.pace(session.pace) : null;
   return (
     <section className="td-work" data-indoor={indoor || undefined} aria-labelledby="td-work-title">
-      <div className="td-work-chips">
-        <span className="on">오늘 · {shortDayLabel(pc.today)}</span>
-        <span>{example.plan.name} · {example.plan.week}주차</span>
-        {indoor ? <span className="wet">{indoor === "비" && <UtilIcon name="rain" size={14} />}{indoor} · 실내로 바꿈</span> : best && best.avg >= 70 && <span className="best">{rangeLabel(best.a, best.b)} <b className="num">{best.avg}</b>점</span>}
-      </div>
+      <WorkoutChips example={example} indoor={indoor} best={best} />
       <h2 id="td-work-title" className="td-work-t">{session.title}</h2>
       {pace ? (
         <p className="td-work-p"><span>{session.feel}</span><b className="num">{pace.value}</b><span>{pace.unit}</span>{session.km && <span>· 약 {units.kmText(session.km)}</span>}</p>
       ) : !rest && <p className="td-work-p"><span>{example.strengthProgram.name} · {example.strengthProgram.week}주차</span></p>}
-      {/* 구간은 색 글자 한 줄(판 Today "워밍업 · 템포 · 쿨다운") — 막대 띠 없음 */}
-      {session.segs.length > 0 && <p className="td-segs">{session.segs.map((seg, index) => <span key={seg.label} data-tone={seg.tone}>{index > 0 && <i aria-hidden="true"> · </i>}{seg.label}</span>)}</p>}
-      {indoor && <p className="td-moved"><span>원래 훈련 <b>{original.title}</b>은 {indoor === "비" ? "비가 그친 날로" : "날씨 좋은 날로"}</span></p>}
-      {!fold && <WorkoutMore session={session} indoor={indoor} extra={extra} />}
+      <WorkoutNotes session={session} indoor={indoor} original={original} />
+      <WorkoutMore session={session} indoor={indoor} extra={extra} />
       <Button variant="primary" size="lg" block className="td-start" href={workoutHref(session)} iconEnd={<IconChevronRight size={18} />}>{rest ? "다른 훈련 둘러보기" : "이 훈련 하는 법"}</Button>
     </section>
   );

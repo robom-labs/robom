@@ -105,7 +105,7 @@
 
 /* 오늘 2차: 하늘 창 · 하루 하늘 띠 자리(띠는 날씨가 오기 전에도 같은 높이 — CLS) */
 .td-sky { margin-bottom: var(--sp-4); }
-.td .db { margin-bottom: var(--sp-4); min-height: 262px; }
+.td .db { margin-bottom: var(--sp-4); min-height: 246px; }
 .db-wait { background: var(--c-sunken); box-shadow: none; }
 @media (min-width: 600px) {
   .td .db { min-height: 330px; }
@@ -175,6 +175,36 @@
   .td-near-list > li:nth-child(n + 2) { display: none; }
   .td-wear .td-more { display: none; }
   .td .td-fold { display: block; }
+  /* ── 오늘 2차 폰 길이(쪽 전체 ≤ 2,400 · 약관 줄 몫까지 2,350): PC · 태블릿은 그대로 ── */
+  .td .ui-card { padding: var(--sp-4); }
+  /* "오늘 할 일"은 한 카드: 예시 플랜의 오늘 훈련 한 줄을 블록 카드 맨 위에(오른쪽 훈련 카드는 [더 보기]로) */
+  .td-main .td-work { display: none; }
+  .td .td-day-lead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2) var(--sp-3); margin-top: var(--sp-3); padding: var(--sp-3); border-radius: var(--r-btn); background: var(--c-sunken); }
+  .td-lead-t { display: grid; flex: 1 1 9em; min-width: 0; margin: 0; line-height: var(--lh-tight); }
+  .td-lead-t > b { font-size: var(--fs-body); font-weight: var(--fw-heavy); overflow-wrap: anywhere; }
+  .td-lead-p { color: var(--c-text-2); font-size: var(--fs-sub); font-weight: var(--fw-bold); }
+  .td-lead-p .num { color: var(--c-text); font-size: var(--fs-body); }
+  .td-lead-wet { color: var(--c-info); font-size: var(--fs-sub); font-weight: var(--fw-heavy); }
+  .td-lead-go { flex: none; }
+  /* 블록 카드: 바로 넣기 3칸 한 줄 · 아래 단추 두 칸 한 줄 */
+  .td .td-day-quick, .td .td-day-wait { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .td .td-day-quick button { flex-direction: column; gap: 0; padding: var(--sp-2) var(--sp-1); font-size: var(--fs-sub); line-height: var(--lh-tight); text-align: center; }
+  .td .td-day-foot { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* 옷차림: 제목 · 시각 두 줄 + 여/남 오른쪽, 이름표는 마네킹 높이 안에 */
+  .td-wear .td-r-hd { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--sp-2); margin-bottom: var(--sp-2); }
+  .td-wear .td-r-hd .ui-card-title { grid-column: 1; grid-row: 1; }
+  .td-wear .td-wear-at { grid-column: 1; grid-row: 2; margin: 0; }
+  .td-wear .td-who { grid-column: 2; grid-row: 1 / span 2; }
+  .td-wear .mq-tags li { padding: var(--sp-1) var(--sp-2); }
+  .td-wear-in { gap: var(--sp-2); }
+  /* 이번 주: 머리 한 줄 · 7칸 낮게 */
+  .td-sum .td-week { margin-top: var(--sp-2); }
+  .td-sum .td-week li { gap: 0; padding: var(--sp-1) 0; }
+  .td-sum .td-week b { font-size: var(--fs-body); }
+  /* 가까운 코스: 제목 한 줄 · 한 곳만 · "러닝 코스 더 보기"는 [더 보기] 안 */
+  .td-near .td-r-hd { flex-wrap: nowrap; margin-bottom: var(--sp-2); }
+  .td-near .td-r-hd .ui-meta { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .td-near .td-near-more { display: none; }
   .td-race { margin-top: var(--sp-3); }
   .td-sky { margin-bottom: var(--sp-3); }
   .td .db { margin-bottom: var(--sp-3); }
@@ -254,3 +284,8 @@
 
 /* 로그인 표시가 있는 브라우저(회원 확인 중 · 첫 그림 전 SessionHint)는 동네 고르기 첫 칸을 그리지 않는다 — 회원은 내 동네로 바로 들어와 칸이 떴다 사라지며 밀지 않게. */
 html[data-member="1"] .mb-preview .td-pick { display: none; }
+
+/* 오늘 2차 폰 길이: 예시 훈련 한 줄(블록 카드 맨 위)은 폰에서만 */
+.td-day-lead { display: none; }
+/* 회원 확인 중(로그인 표시)에는 예시 훈련 한 줄을 그리지 않는다 — 떴다 사라지며 밀지 않게 */
+html[data-member="1"] .mb-preview .td-day-lead { display: none; }

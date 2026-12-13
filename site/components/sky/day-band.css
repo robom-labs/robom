@@ -15,7 +15,7 @@
 .db-wrap { position: relative; }
 .db-band { position: relative; padding-top: var(--sp-1); border-radius: var(--rad-md); cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .db-band:focus-visible { outline: 3px solid var(--c-info); outline-offset: 3px; }
-.db-sky { position: relative; height: 88px; overflow: hidden; border-radius: var(--rad-md); }
+.db-sky { position: relative; height: 72px; overflow: hidden; border-radius: var(--rad-md); }
 .db-arc { position: absolute; inset: 0; width: 100%; height: 100%; }
 .db-arc path { fill: none; stroke: var(--sky-star); stroke-width: 1.6; stroke-dasharray: 2 7; stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: .8; }
 .db-sun { position: absolute; width: 20px; height: 20px; border-radius: 50%; background: var(--sky-sun); box-shadow: 0 0 0 6px color-mix(in srgb, var(--sky-sun) 35%, transparent), 0 0 22px 10px color-mix(in srgb, var(--sky-sun) 45%, transparent); transform: translate(-50%, -50%); }
