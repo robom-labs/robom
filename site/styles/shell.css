@@ -52,7 +52,9 @@
    ① 아래 줄: 앱 받기 · 계정을 한 줄로(110 → 66). ② ≤960: 사이만 좁히고 칸 40. ③ ≤820: 묶음 제목 대신 가는 줄. ④ ≤780: 칸 38. */
 @media (min-width: 1280px) {
   .sh-sfoot { display: flex; align-items: center; gap: var(--sp-1); padding-top: var(--sp-2); }
-  .sh-sfoot .sh-who { order: -1; flex: 1 1 auto; min-width: 0; margin-top: 0; }
+  /* 한 줄에서 계정 글자 폭을 넉넉히(손님 "로그인 준비 중" · 켜진 방법 이름이 줄임표 없이): 계정 안쪽 · 그림 사이 · 앱 받기 안쪽을 한 단계씩 줄인다. */
+  .sh-sfoot .sh-who { order: -1; flex: 1 1 auto; min-width: 0; margin-top: 0; gap: var(--sp-2); padding-inline: var(--sp-1); }
+  .sh-sfoot .sh-slinks > a, .sh-sfoot .sh-slinks > button { padding: 0 var(--sp-2); }
   .sh-sfoot .sh-who-t { min-width: 0; }
   .sh-sfoot .sh-who b, .sh-sfoot .sh-who small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .sh-sfoot .sh-slinks { flex: none; }

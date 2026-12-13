@@ -167,15 +167,17 @@ export function ShellOverlays({ active, variant = "app" }: { active?: NavKey; va
     return () => { window.removeEventListener("keydown", onKey); delete document.documentElement.dataset.shellKeys; };
   }, []);
 
-  const close = () => setOverlay(null);
+  // 창마다 "내가 지금 떠 있을 때만" 닫는다. 창 A 에서 창 B 로 바꿔 열면(동네 → 찾기 등) A 의 <dialog> close 일은 B 가 뜬 뒤에
+  // 오는데, 그때 아무 조건 없이 닫으면 막 뜬 B 까지 닫혀 버린다(칸은 B 가 물려받았으니 B 는 그대로 있어야 한다).
+  const closeOf = (name: OverlayName) => () => setOverlay((now) => (now === name ? null : now));
 
   return (
     <>
-      <SearchPalette key={search.n} open={overlay === "search"} onClose={close} hint={search.hint} />
-      <RegionSheet open={overlay === "region"} onClose={close} />
-      <PhoneHandoff open={overlay === "phone"} onClose={close} />
-      <LoginSheet open={overlay === "login"} onClose={close} />
-      {variant === "public" && <MoreSheet open={overlay === "menu"} onClose={close} active={active} title="메뉴" items={PUBLIC_MENU} />}
+      <SearchPalette key={search.n} open={overlay === "search"} onClose={closeOf("search")} hint={search.hint} />
+      <RegionSheet open={overlay === "region"} onClose={closeOf("region")} />
+      <PhoneHandoff open={overlay === "phone"} onClose={closeOf("phone")} />
+      <LoginSheet open={overlay === "login"} onClose={closeOf("login")} />
+      {variant === "public" && <MoreSheet open={overlay === "menu"} onClose={closeOf("menu")} active={active} title="메뉴" items={PUBLIC_MENU} />}
       <Toaster />
     </>
   );
