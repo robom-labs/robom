@@ -57,9 +57,14 @@ test("알린 날을 넣으면: 시행일 = 알린 날 + 7일 · 제4조 아래 �
   const sideBySide = announced.sections[0].blocks.find((block) => block.kind === "table" && block.caption === "고친 곳 나란히 보기");
   assert.deepEqual(sideBySide.table.head, ["고친 곳", "지금 약관", "바뀐 약관"]);
   assert.equal(sideBySide.table.rows, TERMS_22_CHANGES);
-  for (const name of ["제11조", "제7장(제24조 · 제25조)", "제26조(광고) → 제24조", "제31조(다른 문서) → 제29조", "부칙", "제13조(톡방과 크루방) 한도", "제14조(정모) 인원"]) {
+  for (const name of ["제11조", "제7장(제24조 · 제25조)", "제26조(광고) → 제24조", "제31조(다른 문서) → 제29조", "부칙", "제13조(톡방과 크루방) 한도", "제14조(정모) 인원", "제3조(말의 뜻) 게시물"]) {
     assert.ok(TERMS_22_CHANGES.some(([where]) => where === name), `나란히 보기: ${name}`);
   }
+  assert.equal(TERMS_22_CHANGES.length, 13, "나란히 보기 13줄");
+  // 게시물(기록 카드) 줄은 제3조 바로 다음 — 조 차례대로.
+  assert.deepEqual(TERMS_22_CHANGES.slice(0, 3).map(([where]) => where), ["제2조(운영자 정보)", "제3조(말의 뜻)", "제3조(말의 뜻) 게시물"]);
+  assert.deepEqual([...TERMS_22_CHANGES.find(([where]) => where === "제3조(말의 뜻) 게시물")], ["제3조(말의 뜻) 게시물", "게시물: 톡, 이모티콘, 방 소개·규칙·공지, 정모 글, 후기 등", "게시물에 기록 카드를 더함"]);
+  assert.ok(t1.includes("그 뒤 조 번호를 당김 · 게시물 뜻에 기록 카드를 더함(제3조) · 한도가"), "알림 글: 게시물 뜻");
   assert.deepEqual(announced.sections.map((section) => section.id), ["t1", "t2", "t3", "t4", "t5", "t6", "t7"]);
 });
 
@@ -136,6 +141,14 @@ test("조 번호: 제1조~제30조가 한 번씩 차례대로 · 약관 안 가�
       assert.equal(titles.get(Number(ref.match(/제(\d+)조/)[1])), title, `${ref} → ${title}`);
     }
   }
+});
+
+test("제3조 게시물 뜻: 새 약관에만 기록 카드 · 지금 약관은 그대로", () => {
+  const item = (doc) => doc.sections.find((s) => s.id === "t1").blocks.flatMap((b) => (b.kind === "list" ? b.items : [])).find((text) => text.startsWith("**게시물**: "));
+  assert.equal(item(TERMS_22), "**게시물**: 회원이 올린 톡, 이모티콘, 방 소개·규칙·공지, 정모 글, 후기, 기록 카드 등.");
+  assert.equal(item(announced), item(TERMS_22));
+  assert.equal(item(TERMS_V1), "**게시물**: 회원이 올린 톡, 이모티콘, 방 소개·규칙·공지, 정모 글, 후기 등.");
+  assert.ok(!JSON.stringify(TERMS_V1).includes("기록 카드"), "지금 약관에는 기록 카드 없음");
 });
 
 test("지금 약관(2026-12-v1)은 그대로 남음: 제7장 · 제11조(무료 한도) · /refund/ · 부칙 유료 조항", () => {
