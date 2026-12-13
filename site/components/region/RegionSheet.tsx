@@ -31,7 +31,7 @@ function LocInfo() {
   return (
     <span className="rg-info" ref={box}>
       <button type="button" className="rg-info-btn" aria-expanded={open} aria-controls="rg-info-note" onClick={() => setOpen((now) => !now)}>위치 약관<IconInfo size={16} /></button>
-      {open && <span id="rg-info-note" className="rg-info-pop" role="note">위치는 이 기기 안에서만 · 기억은 찾은 동네 이름(대략의 위치는 이 창에서 30분) · <a href="/terms/location/">위치기반서비스 이용약관</a></span>}
+      {open && <span id="rg-info-note" className="rg-info-pop" role="note">위치는 이 기기 안에서만 · 찾은 위치는 이 탭에서 30분만 · 내 동네는 [맞아요]·직접 고를 때만 저장 · <a href="/terms/location/">위치기반서비스 이용약관</a></span>}
     </span>
   );
 }
@@ -49,7 +49,7 @@ function SheetBody({ onClose }: { onClose: () => void }) {
   };
   return (
     <>
-      <RegionPicker onPick={pick} />
+      <RegionPicker onPick={pick} value={where.home ? { key: where.home.region.key, dong: where.home.dong } : null} />
       <div className="rg-foot">
         <button type="button" className="rg-nation" onClick={() => { setView("nation"); onClose(); }}><IconMap size={16} />전국으로 보기</button>
         <LocInfo />
