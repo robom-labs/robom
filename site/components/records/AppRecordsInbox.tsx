@@ -13,7 +13,8 @@ export default function AppRecordsInbox() {
   const userId = session.status === "signed-in" ? session.user?.id ?? null : null;
 
   useEffect(() => {
-    if (!inApp()) return;
+    // 받기 묶음은 이 UA 검사 뒤에만 불러요(tests/app-records-mount 가 이 줄을 그대로 봐요).
+    if (!/\bRobomApp\/\d/.test(window.navigator.userAgent)) return;
     let close: (() => void) | null = null;
     let gone = false;
     void import("@/lib/records/app-inbox")
