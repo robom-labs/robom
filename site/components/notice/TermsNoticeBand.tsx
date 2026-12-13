@@ -4,7 +4,6 @@ import { IconChevronRight } from "@/components/icons";
 import { A } from "@/components/ui";
 import { TERMS_22_NOTICE, type TermsNotice } from "@/data/legal";
 import { termsNoticeLine } from "./terms-notice";
-import "./free-notice.css";
 
 export function TermsNoticeBand({ notice = TERMS_22_NOTICE }: { notice?: TermsNotice | null }) {
   const line = termsNoticeLine(notice);

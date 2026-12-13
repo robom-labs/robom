@@ -6,6 +6,7 @@
 import type { ReactNode } from "react";
 import { SITE_BUILD_SHA, SITE_VERSION } from "@/app/app-data";
 import "@/components/auth/auth.css";
+import "@/components/notice/terms-notice.css";
 import { MemberGate } from "@/components/auth/MemberGate";
 import { MemberHint } from "@/components/auth/SessionHint";
 import { ShellAccount } from "@/components/auth/ShellAuth";
