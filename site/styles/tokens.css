@@ -156,6 +156,36 @@
   /* ── 글꼴 ── */
   --ff-text: var(--font);
   --ff-num: var(--font-num);
+
+  /* ── 러닝 점수 5단계(today-model GRADE 와 같은 값) ── 띠 깃발·풍선 알약 */
+  --g-best: #ffb21a; --g-best-ink: #7a5200; --g-best-tint: #fff1c9;
+  --g-good: #1fbf75; --g-good-ink: #0a6a3c; --g-good-tint: #dcf6e7;
+  --g-ok: #5b8dff;   --g-ok-ink: #1d3f9e;   --g-ok-tint: #e2ebff;
+  --g-hard: #ff8648; --g-hard-ink: #a03b06; --g-hard-tint: #ffe8d8;
+  --g-rest: #c3cbd6; --g-rest-ink: #4c5a6d; --g-rest-tint: #eceff3;
+
+  /* ── 하늘 창(겹 그림 5가지 때) · 하루 하늘 띠 ── 그림 색이라 다크에서도 같은 값(하늘은 하늘색) */
+  --sky-day-1: #7cc4f0;   --sky-day-2: #cfe9fa;   --sky-day-3: #fff1e2;
+  --sky-dawn-1: #f7a488;  --sky-dawn-2: #ffd2b8;  --sky-dawn-3: #fff0e0;
+  --sky-dusk-1: #5d5596;  --sky-dusk-2: #f08a6a;  --sky-dusk-3: #fbd0a8;
+  --sky-night-1: #0c1730; --sky-night-2: #1c2b4d; --sky-night-3: #32456f;
+  --sky-rain-1: #7d8ca3;  --sky-rain-2: #aab6c6;  --sky-rain-3: #d5dce5;
+  --sky-far-day: #a9c4de;   --sky-city-day: #c6d6e6;   --sky-city2-day: #aebfd3;   --sky-river-day: #9ed2f2;   --sky-lawn-day: #bfe3b4;   --sky-path-day: #ffe9dc;   --sky-tree-day: #6fbf7c;
+  --sky-far-dawn: #d9a9a6;  --sky-city-dawn: #e3b9ae;  --sky-city2-dawn: #cf9f97;  --sky-river-dawn: #f9c7ad;  --sky-lawn-dawn: #d8d6a6;  --sky-path-dawn: #fff0e4;  --sky-tree-dawn: #9bb878;
+  --sky-far-dusk: #7d6a9c;  --sky-city-dusk: #6a5f93;  --sky-city2-dusk: #54497a;  --sky-river-dusk: #f2a183;  --sky-lawn-dusk: #8fae8a;  --sky-path-dusk: #f8dccb;  --sky-tree-dusk: #5f8f68;
+  --sky-far-night: #1b2945; --sky-city-night: #22314f; --sky-city2-night: #18243c; --sky-river-night: #22365c; --sky-lawn-night: #1f3a3a; --sky-path-night: #3a4a68; --sky-tree-night: #1d3b36;
+  --sky-far-rain: #8d9bb0;  --sky-city-rain: #9aa7b9;  --sky-city2-rain: #8492a6;  --sky-river-rain: #93a6bd;  --sky-lawn-rain: #a4bfa6;  --sky-path-rain: #dfe4ea;  --sky-tree-rain: #6d9a78;
+  --sky-river2-day: #d9effb;  --sky-lawn2-day: #9fd392;  --sky-tree2-day: #4fa565;
+  --sky-river2-dawn: #ffe7d8; --sky-lawn2-dawn: #c2c48c; --sky-tree2-dawn: #7fa062;
+  --sky-river2-dusk: #f9d3b6; --sky-lawn2-dusk: #73966f; --sky-tree2-dusk: #487a54;
+  --sky-river2-night: #31487a; --sky-lawn2-night: #183030; --sky-tree2-night: #16302c;
+  --sky-river2-rain: #c3cfdc; --sky-lawn2-rain: #8cab8f; --sky-tree2-rain: #598465;
+  --sky-sun: #fffaf0;     --sky-moon: #f6efd9;    --sky-star: #fff;      --sky-window-lit: #ffd98a;
+  --sky-cloud: #fff;      --sky-cloud-rain: #93a2bb; --sky-cloud-gray: #c3ccd9; --sky-drop: #eef3f8;
+  --sky-ink: #1d3047;     --sky-ink-on-dark: #fff;   --sky-pill: rgba(255, 255, 255, .94);
+  --sky-band-night: #0f1a33;  --sky-band-deep: #24345a;  --sky-band-dawn: #e9967f; --sky-band-peach: #ffd9bf;
+  --sky-band-light: #bfe2f8;  --sky-band-day: #8fcdf3;   --sky-band-amber: #ffc9a3; --sky-band-dusk: #ef8a69; --sky-band-violet: #3a3f73; --sky-band-late: #18274a;
+  --sky-band-ground: #eadfd6; --sky-band-rain: #8fb0e0;  --sky-tip: #1d3047;
 }
 
 /* 다크: 기기 설정·설정 화면 스위치가 html[data-theme="dark"] 를 붙일 때만(2단계). 같은 이름, 다른 값. */
