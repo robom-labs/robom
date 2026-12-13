@@ -44,7 +44,7 @@ test("알린 날을 넣으면: 시행일 = 알린 날 + 7일 · 제4조 아래 �
   const sideBySide = announced.sections[0].blocks.find((block) => block.kind === "table" && block.caption === "고친 곳 나란히 보기");
   assert.deepEqual(sideBySide.table.head, ["고친 곳", "지금 약관", "바뀐 약관"]);
   assert.equal(sideBySide.table.rows, TERMS_22_CHANGES);
-  for (const name of ["제11조", "제7장(제24조 · 제25조)", "제26조(광고) → 제24조", "제31조(다른 문서) → 제29조", "부칙", "제13조(톡방과 크루방) 한도"]) {
+  for (const name of ["제11조", "제7장(제24조 · 제25조)", "제26조(광고) → 제24조", "제31조(다른 문서) → 제29조", "부칙", "제13조(톡방과 크루방) 한도", "제14조(정모) 인원"]) {
     assert.ok(TERMS_22_CHANGES.some(([where]) => where === name), `나란히 보기: ${name}`);
   }
   assert.deepEqual(announced.sections.map((section) => section.id), ["t1", "t2", "t3", "t4", "t5", "t6", "t7"]);
@@ -74,10 +74,25 @@ test("제11조(이용 요금과 한도) 6항 · 제13조 한도 · 제24조(광�
     "**일부 기능을 유료로 바꿀 수 있음**", "**적용 30일 전부터** 첫 화면과 알림으로 알리고, 바뀌기 전과 뒤를 나란히 보여 줌",
     "**무료가 저절로 유료로 넘어가지 않음**", "회원이 직접 고르고 결제할 때만 유료가 시작됨", "결제 정보를 미리 받지 않음",
     "**달린 기록은 지우지 않고** 계속 볼 수 있음", "지우지 않고 잠가 두며, 회원이 열어 둘 것을 고를 수 있음",
-    "모두에게 같게 적용하고 고객센터에 적음", "이 한도는 요금과 상관없음",
+    "⑥ 도배·부정 이용을 막고 서비스를 안정되게 운영하기 위한 **이용 한도**(만들 수 있는 방 수, 글·톡을 올리는 속도 등)를 두며 고객센터에 적음.",
   ]) assert.ok(a11.includes(fact), `제11조: ${fact}`);
+  // "모두에게 같게 · 요금과 상관없음"은 서버 launch.free_open 을 켜는 날 ⑥ 에 되살려요(지금 운영 한도표는 등급별로 다름).
+  for (const doc of [TERMS_22, announced]) for (const later of ["요금과 상관없음", "모두에게 같게"]) assert.ok(!JSON.stringify(doc).includes(later), `${doc.version}: ${later} 없음`);
   const json = JSON.stringify(TERMS_22);
-  assert.ok(json.includes('["한도","내가 방장인 방 5개 · 들어가기는 100개까지(공식 동네방은 한도 밖)"]'), "제13조 한도 줄");
+  // 제13 · 14조: 한도 숫자는 약관에 적지 않고 고객센터 이용 한도로 돌려요(총괄 결정). 한도가 아닌 규칙 숫자는 그대로.
+  const rowOf = (caption, name) => TERMS_22.sections.find((s) => s.id === "t4").blocks.find((b) => b.kind === "table" && b.caption === caption).table.rows.find(([n]) => n === name)[1];
+  const a13 = rowOf("제13조(톡방과 크루방)", "한도");
+  const a14 = rowOf("제14조(정모)", "인원");
+  assert.equal(a13, "들어갈 수 있는 톡방 수 · 운영할 수 있는 크루방 수는 이용 한도로 정하며 고객센터에 적음 · 공식 동네방은 한도 밖");
+  assert.equal(a14, "최대 4~30명 중 고름 · 최소 3명(연 사람 포함) · 출발 **2시간 전** 3명이 안 되면 자동 취소 + 알림 · 한 사람이 동시에 열 수 있는 정모 수는 이용 한도로 정하며 고객센터에 적음");
+  for (const text of [a13, a14]) {
+    assert.ok(text.includes("이용 한도로 정하며 고객센터에 적음"), "고객센터로 돌림");
+    for (const n of ["참여 3개", "운영 1개", "정모 2개", "정모 3개", "5개", "100개", "7개", "10개", "2개"]) assert.ok(!text.includes(n), `한도 숫자 없음: ${n}`);
+  }
+  assert.ok(JSON.stringify(TERMS_22.sections.find((s) => s.id === "t4")).includes("연속 3개까지"), "한도가 아닌 규칙 숫자는 그대로");
+  assert.ok(JSON.stringify(TERMS_V1).includes("한 사람이 동시에 여는 정모 3개까지"), "지금 약관은 그대로");
+  // ㉒ 값(방장 5 · 들어가기 100 · 정모 7)도 새 약관에 없음 — launch.free_open 을 켜는 날에는 고객센터 숫자만 바꿔요.
+  for (const doc of [TERMS_22, announced]) for (const later of ["방장인 방 5개", "100개", "정모 7개", "정모 2개"]) assert.ok(!JSON.stringify(doc).includes(later), `${doc.version}: ${later} 없음`);
   assert.ok(items.includes("**제24조(광고)** 지금 광고 없음. 광고를 넣게 되면 그 전에 이 약관과 처리방침을 고쳐 알림."));
   assert.ok(items.includes("**제29조(다른 문서)** 위치정보는 [위치기반서비스 이용약관](/terms/location/), 개인정보는 [개인정보 처리방침](/privacy/)."));
   assert.equal(TERMS_22.lead, "로봄 웹(robom.kr)과 새 로봄 앱 공통 · 가입 · 모임 규칙 · 제재 · 이용 요금");
