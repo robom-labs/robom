@@ -3,10 +3,12 @@
 // 진짜 알림은 새 로봄 앱에서 온다. 웹은 고른 것을 기억해 두는 일만 한다.
 // 아직 아무것도 고른 적 없는 손님(미리 보기)은 예시 러너 피리의 내 대회·알림 2개로 시작한다 — 오늘·대회·설정이 같은 값.
 // 예시 러너는 내 자료 한 창구 useRunner()(대개편 0-B)에서만 받는다: 회원·로그인 확인 중에는 피리 값을 쓰지 않는다(12/9 급한 것 4).
+// 대회 상세에서 손님이 내 대회의 종목 버튼을 누르면 그 종목이 내 종목(useGuestDistancePick · 같은 저장).
 // 화면은 useRacePrefsExample() 로 "지금 보이는 내 대회·알림이 예시인지"를 알고 '예시' 표시를 붙인다(12/9 대회 4번).
 import { useSyncExternalStore } from "react";
 import { exampleOf, useRunner } from "@/lib/runner";
 import { useSession } from "@/lib/auth/session";
+import { remembersDistancePick } from "@/lib/race-course";
 
 const ALERTS_KEY = "robom:race-alerts:v1";
 const MINE_KEY = "robom:my-race:v1";
@@ -87,4 +89,12 @@ export function useMyRaceDistance(raceId: string): string | null {
 
 export function setMyRaceDistance(raceId: string, label: string) {
   write(MINE_DISTANCE_KEY, `${raceId}|${label}`);
+}
+
+/** 대회 상세 종목 버튼: 손님이 이 대회(내 대회 · 예시 러너의 대회 포함)에서 고른 종목을 내 종목으로 기억하는 함수. 아니면 null(회원은 그대로). */
+export function useGuestDistancePick(raceId: string): ((label: string) => void) | null {
+  const mine = useMyRace();
+  const session = useSession().status;
+  if (!remembersDistancePick(session, mine, raceId)) return null;
+  return (label: string) => setMyRaceDistance(raceId, label);
 }
