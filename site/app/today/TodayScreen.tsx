@@ -17,6 +17,7 @@ import { Glyph, carryGlyph } from "@/components/sky/glyphs";
 import { Mannequin } from "@/components/outfit/Mannequin";
 import { RobomMascot } from "@/components/brand/RobomLogo";
 import { A, PremiumChip, buttonClass, toast } from "@/components/ui";
+import { PREMIUM_VISIBLE } from "@/lib/site";
 import { Button } from "@/components/ui/ds";
 import { ReadinessLine } from "@/components/insights/Today";
 import { PLACES, naverMapUrl } from "@/data/places";
@@ -359,7 +360,8 @@ function WeekStats({ example, card = false }: { example: NonNullable<ReturnType<
   const body = (
     <>
       <div className="td-streak" aria-hidden="true">{Array.from({ length: streak + 1 }, (_, index) => <i key={index} data-on={index < streak || undefined} />)}</div>
-      <p className="td-shield"><span>쉬는 날 보호권 1장</span><span className="ui-meta">매달 2장 <PremiumChip /></span></p>
+      {/* ㉒ 22-W1 §65-1: open 은 매달 2장 · 칩 없음(paid 는 옛 줄). */}
+      <p className="td-shield">{PREMIUM_VISIBLE ? <><span>쉬는 날 보호권 1장</span><span className="ui-meta">매달 2장 <PremiumChip /></span></> : <><span>쉬는 날 보호권 2장</span><span className="ui-meta">매달 2장</span></>}</p>
       <dl className="td-stats">
         <div><dt>이번 주 횟수</dt><dd><b className="num">{doneRuns}</b>번</dd></div>
         <div><dt>거리</dt><dd><b className="num">{units.km(doneKm).value}</b>{units.km(doneKm).unit}</dd></div>

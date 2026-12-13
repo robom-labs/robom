@@ -2,7 +2,8 @@
 // 틀: 빵부스러기 → 머리 카드(상태·날짜·장소·종목·D-day·공식 사이트·주 버튼) → 왼쪽(핵심 6칸·코스·날씨·참가비·페이스·후기) + 오른쪽(접수·알림·가는 길·휴대폰·비슷한 대회).
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { IconExternal, IconInfo, IconPin } from "@/components/icons";
+import { IconClock, IconExternal, IconFlag, IconInfo, IconMeet, IconPin, IconRoute, IconStar } from "@/components/icons";
+import { Fold } from "@/components/race-detail/Fold";
 import { StartForecast } from "@/components/race-detail/forecast";
 import { PaceCalculator } from "@/components/race-detail/PaceCalculator";
 import { MyRaceForecast } from "@/components/insights/RaceForecast";
@@ -164,14 +165,17 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ slu
           <div className="rd-o-facts"><KeyFacts race={race} course={course} asOf={race.checked} /></div>
           <div className="rd-o-course"><CourseSection race={race} live={live} courses={courses} pinLat={spot.lat} pinLng={spot.lng} exact={spot.exact} /></div>
           <div className="rd-o-wx"><WeatherSection race={race} /></div>
-          <div className="rd-o-fee"><FeeSection race={race} /></div>
+          {/* v2 5 대회 2차: 준비 칸은 한 줄로 접는다(접수 · 날짜 · 코스 · 날씨만 펼침 · 폰 3,000px 이하). */}
+          <div className="rd-o-fee"><Fold name="fee" label="참가비 · 제한 시간" icon={<IconTicket />} hint={feeHint(race)}><FeeSection race={race} /></Fold></div>
           <div className="rd-o-pace">
-            <section className="ui-card rd-card" aria-labelledby="rd-pace-t">
-              <SectionTitle id="rd-pace-t" action={<span className="rd-head-meta">고른 페이스</span>}>목표 · 구간 페이스</SectionTitle>
-              <PaceCalculator distances={paceDistances(race.distances)} />
-            </section>
+            <Fold name="pace" label="목표 · 구간 페이스" icon={<IconClock size={17} />}>
+              <section className="ui-card rd-card" aria-labelledby="rd-pace-t">
+                <SectionTitle id="rd-pace-t" action={<span className="rd-head-meta">고른 페이스</span>}>목표 · 구간 페이스</SectionTitle>
+                <PaceCalculator distances={paceDistances(race.distances)} />
+              </section>
+            </Fold>
           </div>
-          <div className="rd-o-review"><ReviewSection /></div>
+          <div className="rd-o-review"><Fold name="review" label="로봄 러너 후기" icon={<IconStar size={17} />} hint="0"><ReviewSection /></Fold></div>
         </div>
         <aside className="rd-side" aria-label="접수와 가는 길">
           <div className="rd-o-join">
@@ -187,16 +191,19 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ slu
               <A className="ui-btn ui-btn--secondary ui-btn--block rd-plan-link" href={planHref(race)}>이 대회로 플랜 만들기</A>
             </section>
           </div>
-          <div className="rd-o-way"><WaySection race={race} /></div>
+          <div className="rd-o-together"><TogetherSection raceId={race.id} /></div>
+          <div className="rd-o-way"><Fold name="way" label="가는 길 · 짐 보관" icon={<IconPin size={17} />}><WaySection race={race} /></Fold></div>
           <div className="rd-o-phone"><PhoneSection /></div>
           <div className="rd-o-similar">
-            <section className="ui-card rd-card" aria-labelledby="rd-similar-t">
-              <SectionTitle id="rd-similar-t">비슷한 대회</SectionTitle>
-              <SimilarRaces rows={similarCandidates(race)} />
-              <A className="ui-btn ui-btn--quiet ui-btn--block rd-similar-all" href="/races/">전국 대회 달력 보기</A>
-            </section>
+            <Fold name="similar" label="비슷한 대회" icon={<IconFlag size={17} />}>
+              <section className="ui-card rd-card" aria-labelledby="rd-similar-t">
+                <SectionTitle id="rd-similar-t">비슷한 대회</SectionTitle>
+                <SimilarRaces rows={similarCandidates(race)} />
+                <A className="ui-btn ui-btn--quiet ui-btn--block rd-similar-all" href="/races/">전국 대회 달력 보기</A>
+              </section>
+            </Fold>
           </div>
-          <div className="rd-o-near"><NearSection race={race} /></div>
+          <div className="rd-o-near"><Fold name="near" label="가까운 러닝 코스" icon={<IconRoute size={17} />}><NearSection race={race} /></Fold></div>
         </aside>
       </div>
 
@@ -262,4 +269,32 @@ function planHref(race: Race) {
   if (race.date && daysUntil(race.date, RACES_TODAY) >= 7) q.set("date", race.date);
   const text = q.toString();
   return `/plan/new/${text ? `?${text}` : ""}`;
+}
+
+/** 접은 참가비 줄 오른쪽: 가장 싼 참가비 "30,000원부터"(모르면 비움). */
+function feeHint(race: Race) {
+  const fees = race.fee ? Object.values(race.fee) : [];
+  return fees.length ? `${won(Math.min(...fees))}부터` : undefined;
+}
+
+function IconTicket() {
+  return <svg width={17} height={17} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4zM14 7v10" /></svg>;
+}
+
+/**
+ * 같이 뛰기(v2 5 대회 2차 · 대회 방 · 정모 잇기): 지금 있는 주소만 잇는다 — 정모(/meet/).
+ * 대회 방(톡방 방 종류 "대회")은 서버 2차 자료가 아직 없어 숨은 자리만 둔다(data-race-room). 서버가 열리면 이 자리에 "방 들어가기".
+ */
+function TogetherSection({ raceId }: { raceId: string }) {
+  return (
+    <section className="ui-card rd-card rd-together" aria-labelledby="rd-together-t">
+      <h2 id="rd-together-t" className="sr-only">같이 뛰기</h2>
+      <div className="rd-together-room" data-race-room={raceId} hidden />
+      <A className="rd-together-row" href="/meet/">
+        <span className="rd-together-ic" aria-hidden="true"><IconMeet size={20} /></span>
+        <b>같이 뛸 정모 찾기</b>
+        <span className="rd-together-go" aria-hidden="true">›</span>
+      </A>
+    </section>
+  );
 }

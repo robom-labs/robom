@@ -1,11 +1,12 @@
 // 맞춤 플랜 만들기(/plan/new): 거리·목표 기록·대회 날·주 횟수·지금 실력을 고르면 브라우저에서 바로 플랜을 짜서 보여 준다.
-// 저장은 미리 보기(새 앱이 나오면 저장된다). LAYOUT_MAP "5. 플랜" · 보드 PlanMaker·PlanPreview.
+// ?step= 이면 플랜 시작하기 4단계. 저장은 이 기기(lib/plan-store) → 내 플랜 판. 회원도 같은 화면(미리 보기 가림 없음).
 import type { Metadata } from "next";
 import { AppShell } from "@/components/shell";
 import { DIST_GROUP, DISTS, type Dist } from "@/data/plan-maker";
 import { RACES, RACES_TODAY, upcomingRaces } from "@/data/races";
 import { pageMeta } from "@/lib/seo";
-import { PlanMaker, type RacePick } from "./PlanMaker";
+import type { RacePick } from "./PlanMaker";
+import { PlanNew } from "./PlanNew";
 import "../plan.css";
 
 export const metadata: Metadata = pageMeta({
@@ -21,8 +22,8 @@ const RACE_PICKS = Object.fromEntries(DISTS.map((dist) => [dist, upcoming.filter
 
 export default function PlanNewPage() {
   return (
-    <AppShell active="plan" preview>
-      <PlanMaker races={RACE_PICKS} />
+    <AppShell active="plan">
+      <PlanNew races={RACE_PICKS} />
     </AppShell>
   );
 }

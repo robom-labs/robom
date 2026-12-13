@@ -84,8 +84,7 @@ test("사이트 전체: CSS 만 든 조각이 생길 CSS 가 없다(있으면 �
   assert.deepEqual(pureCssChunks(readSite(SITE), SITE), []);
 });
 
-// components/notice 는 #275(v2/22-w1-notice)에서 들어온다 — 그 전 가지(#272 등)에서는 이 칸만 건너뛴다(사이트 전체 검사는 그대로).
-test("components/notice 부품은 CSS 를 부르지 않는다(쪽 · AppShell 이 부른다)", { skip: !existsSync(join(SITE, "components", "notice")) && "components/notice 없음(#275 전)" }, () => {
+test("components/notice 부품은 CSS 를 부르지 않는다(쪽 · AppShell 이 부른다)", () => {
   const dir = join(SITE, "components", "notice");
   for (const n of readdirSync(dir).filter((x) => x.endsWith(".tsx"))) {
     assert.doesNotMatch(readFileSync(join(dir, n), "utf8"), /import\s+["'][^"']+\.css["']/, n);

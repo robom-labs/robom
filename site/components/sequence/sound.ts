@@ -1,5 +1,5 @@
 "use client";
-// 차례대로 진행 소리(⑱-5): 코드로 만든 삑(Web Audio, 소리 파일 없음) · 브라우저 음성(speechSynthesis, 예비 안내) · 메트로놈 · 화면 꺼짐 막기.
+// 차례대로 진행 소리(⑱-5): 코드로 만든 삑(Web Audio, 소리 파일 없음) · 브라우저 음성(speechSynthesis, 예비 안내) · 케이던스 소리 · 화면 꺼짐 막기.
 // 진동은 없어요. 소리는 누르는 동작 안에서 처음 켜야 해요(브라우저 규칙) → unlock().
 import type { Beep } from "./screen";
 
@@ -61,7 +61,7 @@ export function hush() {
   }
 }
 
-/** 메트로놈: 박자를 미리 예약해서 치기. 멈출 함수를 돌려줘요. */
+/** 케이던스 소리: 박자를 미리 예약해서 치기. 멈출 함수를 돌려줘요. */
 export function metronome(bpm: number): () => void {
   if (!ctx || typeof window === "undefined") return () => {};
   const gap = 60 / bpm;
