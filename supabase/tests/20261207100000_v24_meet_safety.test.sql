@@ -743,33 +743,33 @@ begin
                      and not runningbom_private.is_premium(F), '4b 시험 프리미엄 P · 만 17세 M · 무료 F');
   perform pg_temp.ok((select string_agg(key || '=' || free_limit || '/' || pass_limit, ' ' order by key) from public.plan_limits
                       where key in ('active_plans', 'chat_rooms', 'crew_rooms_owned', 'meetups_hosting', 'place_requests_pending', 'race_alerts', 'saved_routines', 'saved_workouts'))
-                     = 'active_plans=1/5 chat_rooms=3/30 crew_rooms_owned=1/5 meetups_hosting=2/7 place_requests_pending=2/5 race_alerts=3/30 saved_routines=3/100 saved_workouts=3/100',
-                     '4b 한도표 §15-20: 무료 / 프리미엄 숫자 8줄');
+                     = 'active_plans=1/5 chat_rooms=3/30 crew_rooms_owned=1/5 meetups_hosting=3/7 place_requests_pending=2/5 race_alerts=3/30 saved_routines=3/100 saved_workouts=3/100',
+                     '4b 한도표 §15-20: 무료 / 프리미엄 숫자 8줄(정모 무료 3 = 20261214090000 뒤)');
   perform pg_temp.ok(runningbom_private.limit_for(P, 'chat_rooms') = 30 and runningbom_private.limit_for(P, 'crew_rooms_owned') = 5
                      and runningbom_private.limit_for(P, 'meetups_hosting') = 7 and runningbom_private.limit_for(P, 'place_requests_pending') = 5
                      and runningbom_private.limit_for(P, 'active_plans') = 5, '4b 프리미엄 limit_for = 30 · 5 · 7 · 5 · 5');
   perform pg_temp.ok(runningbom_private.limit_for(F, 'chat_rooms') = 3 and runningbom_private.limit_for(F, 'crew_rooms_owned') = 1
-                     and runningbom_private.limit_for(F, 'meetups_hosting') = 2 and runningbom_private.limit_for(F, 'place_requests_pending') = 2
-                     and runningbom_private.limit_for(F, 'active_plans') = 1, '4b 무료 limit_for = 3 · 1 · 2 · 2 · 1');
+                     and runningbom_private.limit_for(F, 'meetups_hosting') = 3 and runningbom_private.limit_for(F, 'place_requests_pending') = 2
+                     and runningbom_private.limit_for(F, 'active_plans') = 1, '4b 무료 limit_for = 3 · 1 · 3 · 2 · 1');
   perform pg_temp.ok(runningbom_private.limit_for(P, 'qa_unknown_key') = 0 and runningbom_private.limit_for(F, 'qa_unknown_key') = 0,
                      '4b 모르는 한도 키는 프리미엄도 0(닫힘)');
 end $$;
 
--- F(무료): 크루방 운영 1 · 정모 2 · 장소 요청 대기 2 · 진행 중 플랜 1 에서 막힘
+-- F(무료): 크루방 운영 1 · 정모 3 · 장소 요청 대기 2 · 진행 중 플랜 1 에서 막힘
 select pg_temp.login('00000000-0000-4000-8000-0000000000ca'); set local role authenticated;
 do $$ declare i integer; j jsonb; p uuid := '00000000-0000-4000-8000-00000000aa01'; begin
   perform pg_temp.put('RF', public.create_crew_room('무료 F 방', '', '', null, true)->>'room_id');
   perform pg_temp.expect_error($q$select public.create_crew_room('무료 F 둘째', '', '', null, true)$q$, 'LIMIT_CREW_ROOMS_OWNED');
-  for i in 2..3 loop perform public.create_meetup(p, pg_temp.kst_at(i, '07:00'), 8, '무료 정모 ' || i); end loop;
-  perform pg_temp.expect_error(format('select public.create_meetup(%L, %L, 8, %L)', p, pg_temp.kst_at(5, '07:00'), '무료 셋째'), 'MEETUP_HOST_LIMIT');
+  for i in 2..4 loop perform public.create_meetup(p, pg_temp.kst_at(i, '07:00'), 8, '무료 정모 ' || i); end loop;
+  perform pg_temp.expect_error(format('select public.create_meetup(%L, %L, 8, %L)', p, pg_temp.kst_at(5, '07:00'), '무료 넷째'), 'MEETUP_HOST_LIMIT');
   perform public.request_meet_place('무료 가 공원', 'park', 37.551, 126.901);
   perform public.request_meet_place('무료 나 공원', 'park', 37.552, 126.902);
   perform pg_temp.expect_error($q$select public.request_meet_place('무료 다 공원', 'park', 37.553, 126.903)$q$, 'PLACE_REQUEST_LIMIT');
   j := public.get_meet_eligibility();
   perform pg_temp.ok((j#>>'{limits,chat_rooms,limit}')::integer = 3 and (j#>>'{limits,crew_rooms_owned,limit}')::integer = 1
-                     and (j#>>'{limits,meetups_hosting,limit}')::integer = 2 and (j#>>'{limits,meetups_hosting,used}')::integer = 2
+                     and (j#>>'{limits,meetups_hosting,limit}')::integer = 3 and (j#>>'{limits,meetups_hosting,used}')::integer = 3
                      and (j#>>'{limits,place_requests_pending,limit}')::integer = 2 and (j#>>'{limits,place_requests_pending,used}')::integer = 2,
-                     '4b eligibility 무료: 한도 3 · 1 · 2 · 2');
+                     '4b eligibility 무료: 한도 3 · 1 · 3 · 2');
   perform pg_temp.ok(not (j->>'can_create_room')::boolean and j->'room_blockers' ? 'LIMIT_CREW_ROOMS_OWNED'
                      and not (j->>'can_open_meetup')::boolean and j->'meetup_blockers' ? 'MEETUP_HOST_LIMIT', '4b eligibility 무료: 크루방·정모 한도 막힘 표시');
   -- 플랜은 ov13 부터 직접 insert 가 막혀 save_plan 으로(한도는 같은 plans_limit 트리거가 봄 · p_replace false = 있던 플랜 그대로 두고 하나 더)
@@ -801,7 +801,7 @@ do $$ declare i integer; j jsonb; p uuid := '00000000-0000-4000-8000-00000000aa0
   perform pg_temp.expect_error(format('select public.create_meetup(%L, %L, 8, %L)', '00000000-0000-4000-8000-00000000aa02', pg_temp.kst_at(3, '07:00'), '프리미엄 숨긴 곳'), 'MEETUP_PLACE_NOT_PUBLIC');
   perform pg_temp.expect_error(format('select public.create_meetup(%L, %L, 31, %L)', p, pg_temp.kst_at(3, '07:00'), '프리미엄 많이'), 'MEETUP_CAPACITY');
   for i in 2..8 loop perform public.create_meetup(p, pg_temp.kst_at(i, '07:00'), 8, '프리미엄 정모 ' || i); end loop;
-  perform pg_temp.ok((select count(*) from public.meetups where host_id = auth.uid() and status in ('recruiting', 'confirmed')) = 7, '4b 프리미엄 정모 7개 동시에 엶(무료 2 넘음)');
+  perform pg_temp.ok((select count(*) from public.meetups where host_id = auth.uid() and status in ('recruiting', 'confirmed')) = 7, '4b 프리미엄 정모 7개 동시에 엶(무료 3 넘음)');
   perform pg_temp.expect_error(format('select public.create_meetup(%L, %L, 8, %L)', p, pg_temp.kst_at(9, '07:00'), '프리미엄 여덟째'), 'MEETUP_HOST_LIMIT');
   for i in 1..5 loop perform public.request_meet_place('프리미엄 공원 ' || chr(44032 + (i - 1) * 588), 'park', 37.56 + i * 0.001, 126.91); end loop;
   perform pg_temp.ok((select count(*) from public.meet_place_requests where user_id = auth.uid() and status = 'PENDING') = 5, '4b 프리미엄 장소 요청 대기 5개(무료 2 넘음)');
