@@ -139,3 +139,93 @@ export function outfitParts(level: OutfitLevel, sitItems: readonly string[] | nu
     return { key, label: PART_LABEL[key], item: item ?? "없어도 돼요", why: whyOf(key, index, item, rainy, night) };
   });
 }
+
+// ── 오늘 2차(T2-P): 마네킹 이름표 5 · 챙길 것 알약 3 ──
+// 그림은 v24 실사 그림 한 장(OutfitPic) 그대로, 이름표는 그림 속 옷 점(dots)에 선으로 잇는다(MASTER ④-2 "기존 그림 + 좌표").
+export type TagKey = "head" | "top" | "hand" | "bottom" | "feet";
+export const TAG_LABEL: Record<TagKey, string> = { head: "머리", top: "윗옷", hand: "장갑", bottom: "아래", feet: "양말" };
+export const TAG_ORDER: readonly TagKey[] = ["head", "top", "hand", "bottom", "feet"];
+/** 점이 없는 옷(양말·맨손 등)의 자리: 그림 상자 안 비율(0..1). 540×900 v24 그림의 사람 자리. */
+const TAG_HOME: Record<TagKey, [number, number]> = { head: [0.5, 0.06], top: [0.5, 0.3], hand: [0.31, 0.5], bottom: [0.45, 0.62], feet: [0.46, 0.95] };
+/** 이름표에 비어 있을 때 쓰는 말(옷이 없는 부위). */
+export const TAG_NONE = "없이";
+
+export type MannequinTag = { key: TagKey; label: string; text: string; none: boolean; at: [number, number] };
+
+/** 긴 옷 이름 → 이름표 한 마디: 괄호 덧말을 빼고, "A + B" 는 겉옷 B, "A · B" 는 A. */
+export function tagText(item: string): string {
+  const plain = item.replace(/\s*\([^)]*\)/g, "").trim();
+  const layers = plain.split(" + ");
+  const outer = layers[layers.length - 1];
+  return outer.split(" · ")[0].trim();
+}
+
+/** 옷 이름에 맞는 그림 점: 같은 이름 → 이름이 서로 들어 있음. 없으면 null. */
+function dotFor(pic: OutfitPic, items: readonly string[]): [number, number] | null {
+  for (const item of items) {
+    const name = item.replace(/\s*\([^)]*\)/g, "").trim();
+    const dot = pic.dots.find((d) => d.item === name) ?? pic.dots.find((d) => name.includes(d.item) || d.item.includes(name));
+    if (dot) return [dot.at[0], dot.at[1]];
+  }
+  return null;
+}
+
+/** 부위 다섯 줄(outfitParts) + 그림 한 장 → 이름표 다섯(머리 · 윗옷 · 장갑 · 아래 · 양말). 위에서 아래 순서. */
+export function mannequinTags(parts: readonly OutfitPart[], pic: OutfitPic | null): MannequinTag[] {
+  const part = (key: PartKey) => parts.find((item) => item.key === key) ?? null;
+  const items = (key: PartKey) => { const found = part(key); return found && found.item !== "없어도 돼요" ? found.item.split(" · ").map((piece) => piece.trim()).filter(Boolean) : []; };
+  const gear = items("gear");
+  const glove = gear.filter((item) => /장갑/.test(item));
+  const feet = items("feet").flatMap((item) => item.split(" + ")).map((item) => item.trim());
+  const sock = feet.filter((item) => /양말/.test(item));
+  const pieces: Record<TagKey, string[]> = {
+    head: items("head"),
+    top: items("top"),
+    hand: glove,
+    bottom: items("bottom"),
+    feet: sock.length ? sock : feet,
+  };
+  return TAG_ORDER.map((key) => {
+    const list = pieces[key];
+    const none = list.length === 0;
+    const at = (pic ? (key === "top" ? dotFor(pic, list.flatMap((item) => item.split(" + ")).reverse()) : dotFor(pic, list)) : null) ?? TAG_HOME[key];
+    return { key, label: TAG_LABEL[key], text: none ? TAG_NONE : tagText(key === "top" ? list.join(" + ") : list[0]), none, at };
+  });
+}
+
+/** 챙길 것 알약: 상황(비·밤·추위…)마다 가져갈 것 → 그 단계 기본 → 늘 챙길 것 순서로, 괄호 덧말을 뺀 이름 n개(겹침 없이). */
+export function carryPills(conds: readonly string[], level: Pick<OutfitLevel, "carry">, n = 3): string[] {
+  const fromConds = conds.flatMap((id) => data.conditions.find((item) => item.id === id)?.carry ?? []);
+  const names = [...fromConds, ...level.carry, ...data.always.carry].map((item) => item.replace(/\s*\([^)]*\)/g, "").trim()).filter(Boolean);
+  return [...new Set(names)].slice(0, n);
+}
+
+// ── 마네킹 그림 고르기(오늘 2차): 그 시각에 맞는 그림이 있으면 쓰고, 없으면 그림을 내보내지 않는다 ──
+// 비 오는 밤 = RN<비 띠 번호>, 눈 = SN<비 띠 번호>, 폭염(체감 31° 이상, 비 아님) = H1 — lib/outfit-grid OUTFIT_ART_MISSING 과 같은 id.
+// 그 그림이 data/outfit-v24.json 에 들어오기 전에는 R · L12 그림으로 대신하지 않는다(빈칸 · 깨진 그림 · 맞지 않는 옷 그림 0).
+type OutfitArtSource = { id: string; items: string[]; pics: Record<Who, OutfitPic> };
+const ART_SOURCES: readonly OutfitArtSource[] = [...data.situations, ...data.levels] as readonly OutfitArtSource[];
+
+/** 그 시각에 맞는 옷 그림 id(outfitFor 가 고른 것에 비 밤 · 눈 · 폭염을 더 나눈 것). */
+export function wantedArtId(fit: { level: { id: string }; sit: { id: string } | null; conds: readonly string[] }): string {
+  if (fit.sit && fit.sit.id.startsWith("R")) {
+    if (fit.conds.includes("snow_ice")) return `SN${fit.sit.id.slice(1)}`;
+    if (fit.conds.includes("night")) return `RN${fit.sit.id.slice(1)}`;
+  }
+  if (!fit.sit && fit.conds.includes("heat")) return "H1";
+  return fit.sit?.id ?? fit.level.id;
+}
+
+/** 그림 id → 자료에 있는 그림(여 · 남) 또는 null. */
+export const outfitArt = (id: string): OutfitArtSource | null => ART_SOURCES.find((item) => item.id === id) ?? null;
+
+/** 마네킹 한 벌: 맞는 그림이 있으면 그 그림 + 그 그림 옷 이름표, 없으면 그림 없이 그 단계 기본 옷 이름표만(그 그림에만 있을 옷은 뺌). */
+export function mannequinFor(fit: ReturnType<typeof outfitFor>, who: Who): { id: string; pic: OutfitPic | null; tags: MannequinTag[] } {
+  const id = wantedArtId(fit);
+  const art = outfitArt(id);
+  if (art) {
+    const parts = art.id === (fit.sit?.id ?? fit.level.id) ? fit.parts : outfitParts(fit.level, art.id === fit.level.id ? null : art.items, fit.conds);
+    return { id, pic: art.pics[who], tags: mannequinTags(parts, art.pics[who]) };
+  }
+  return { id, pic: null, tags: mannequinTags(outfitParts(fit.level, null, fit.conds), null) };
+}

@@ -1,0 +1,20 @@
+/* 오늘 2차 옷차림 마네킹(.mq-) — 그림 + 이름표 5. 색은 토큰만(check-tokens 새 파일 0). */
+.mq { --mq-h: 244px; position: relative; height: var(--mq-h); min-width: 0; }
+.mq-fig { position: absolute; top: 0; left: 0; width: calc(var(--mq-h) * .6); height: var(--mq-h); overflow: hidden; border-radius: var(--rad-md); background: var(--c-sunken); }
+.mq-fig img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.mq-lines { position: absolute; top: 0; left: 0; width: calc(var(--mq-h) * .66); height: var(--mq-h); overflow: visible; pointer-events: none; }
+.mq-lines path { fill: none; stroke: color-mix(in srgb, var(--c-text) 45%, transparent); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.mq-lines circle { fill: var(--c-surface); stroke: var(--c-text); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.mq-lines [data-none] path { stroke-dasharray: 3 4; }
+.mq-tags { position: absolute; top: 0; right: 0; bottom: 0; left: calc(var(--mq-h) * .66); margin: 0; padding: 0; list-style: none; }
+.mq-tags li { position: absolute; left: 0; max-width: 100%; display: grid; padding: var(--sp-1) var(--sp-3); border-radius: var(--rad-md); background: var(--c-surface); box-shadow: inset 0 0 0 1.5px var(--c-line); line-height: var(--lh-tight); transform: translateY(-50%); }
+.mq-tags span { color: var(--c-text-2); font-size: var(--fs-tag); font-weight: var(--fw-bold); }
+.mq-tags b { color: var(--c-text); font-size: var(--fs-body); font-weight: var(--fw-heavy); overflow-wrap: anywhere; }
+.mq-tags li[data-none] { background: transparent; }
+.mq-tags li[data-none] b { color: var(--c-text-2); }
+/* 그림 없는 칸: 이름표 다섯 줄만 */
+.mq-list { position: static; display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: var(--sp-2); }
+.mq-list li { position: static; transform: none; }
+@media (min-width: 600px) {
+  .mq { --mq-h: 320px; }
+}
