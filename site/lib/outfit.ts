@@ -75,7 +75,7 @@ const PART_ORDER: PartKey[] = ["head", "top", "bottom", "feet", "gear"];
 /** 옷 이름 → 부위. 그림 번호 점도 이 부위 번호를 쓴다. */
 export function partOf(item: string): PartKey {
   if (/양말|러닝화|신발/.test(item)) return "feet";
-  if (/장갑|팔밴드|선글라스|토시|라이트/.test(item)) return "gear";
+  if (/장갑|팔밴드|선글라스|토시|라이트|반사/.test(item)) return "gear";
   if (/비니|모자|헤어밴드|귀마개|넥워머|마스크/.test(item)) return "head";
   if (/타이츠|반바지|바지/.test(item)) return "bottom";
   return "top";
@@ -132,8 +132,10 @@ export function outfitParts(level: OutfitLevel, sitItems: readonly string[] | nu
     const bottom = wearOf(level, "아래옷"); if (bottom) text.bottom.push(bottom);
     const hand = wearOf(level, "손"); if (hand) text.gear.unshift(hand);
   }
-  const sock = wearOf(level, "발");
-  text.feet = [`흰 러닝화${sock ? ` + ${sock}` : ""}`];
+  // 신발·양말: 그림 옷에 있으면(눈 SN 의 방한 양말 · 미끄럼 방지 러닝화 …) 그것, 없으면 흰 러닝화 + 그 단계 양말.
+  const shoe = text.feet.find((item) => /러닝화|신발/.test(item)) ?? "흰 러닝화";
+  const sock = text.feet.filter((item) => /양말/.test(item)).join(" · ") || wearOf(level, "발");
+  text.feet = [`${shoe}${sock ? ` + ${sock}` : ""}`];
   return PART_ORDER.map((key) => {
     const item = text[key].length ? text[key].join(" · ") : null;
     return { key, label: PART_LABEL[key], item: item ?? "없어도 돼요", why: whyOf(key, index, item, rainy, night) };
@@ -201,8 +203,9 @@ export function carryPills(conds: readonly string[], level: Pick<OutfitLevel, "c
 }
 
 // ── 마네킹 그림 고르기(오늘 2차): 그 시각에 맞는 그림이 있으면 쓰고, 없으면 그림을 내보내지 않는다 ──
-// 비 오는 밤 = RN<비 띠 번호>, 눈 = SN<비 띠 번호>, 폭염(체감 31° 이상, 비 아님) = H1 — lib/outfit-grid OUTFIT_ART_MISSING 과 같은 id.
-// 그 그림이 data/outfit-v24.json 에 들어오기 전에는 R · L12 그림으로 대신하지 않는다(빈칸 · 깨진 그림 · 맞지 않는 옷 그림 0).
+// 비 오는 밤 = RN<비 띠 번호>, 눈 = SN<비 띠 번호>, 폭염(체감 31° 이상, 비·밤 아님) = H1 — lib/outfit-grid 와 같은 규칙.
+// 묶음 번호는 R 과 같다(levels.json: 1 = L01~L05, 2 = L06~L08, 3 = L09~L12). 12/14 부터 14장 모두 자료에 있다.
+// 자료에 없는 그림 id 가 나오면 R · L12 그림으로 대신하지 않는다(빈칸 · 깨진 그림 · 맞지 않는 옷 그림 0).
 type OutfitArtSource = { id: string; items: string[]; pics: Record<Who, OutfitPic> };
 const ART_SOURCES: readonly OutfitArtSource[] = [...data.situations, ...data.levels] as readonly OutfitArtSource[];
 

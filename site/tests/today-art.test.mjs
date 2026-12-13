@@ -11,6 +11,7 @@ register("./support/ts-resolve.mjs", import.meta.url);
 register("./support/json-resolve.mjs", import.meta.url);
 const sky = await import("../lib/sky-art.ts");
 const grid = await import("../lib/outfit-grid.ts");
+const { default: outfitData } = await import("../data/outfit-v24.json");
 const { skyKind } = await import("../lib/today-model.ts");
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), "..", "public");
@@ -102,16 +103,37 @@ test("마네킹: 체감 12단계 × 날씨 5칸 모두 그림 한 장 + 윗옷·
     for (const who of ["w", "m"]) assert.ok(existsSync(file(cell.pics[who].src)), `${where} ${cell.pics[who].src}`);
     assert.deepEqual(cell.tags.map((tag) => tag.slot), ["head", "top", "hand", "bottom", "feet"]);
     for (const slot of ["top", "bottom", "feet"]) assert.ok(cell.tags.find((tag) => tag.slot === slot).item, `${where} ${slot}`);
-    const kind = { day: "L", night: "N", rain: "R", rain_night: "R", snow: "R" }[cell.weather];
-    assert.equal(cell.pic[0], kind, `${where} → ${cell.pic}`);
+    const kind = { day: /^L(0[1-9]|1[0-2])$/, night: /^N[123]$/, rain: /^R[123]$/, rain_night: /^RN[123]$/, snow: /^SN[123]$/ }[cell.weather];
+    // 체감 0° 이하 비 = 빙판(lib/outfit conditionsOf snow_ice) → 눈·빙판 SN 그림
+    const icy = cell.weather.startsWith("rain") && (outfitData.levels.find((level) => level.id === cell.level).max ?? 99) <= 0;
+    assert.match(cell.pic, icy ? /^SN[123]$/ : kind, `${where} → ${cell.pic}`);
+    // 비·비 오는 밤·눈 묶음 번호 = levels.json 비 띠(1 = L01~L05, 2 = L06~L08, 3 = L09~L12)
+    if (/^(R|RN|SN)\d$/.test(cell.pic)) assert.ok(outfitData.bands.rain[`R${cell.pic.slice(-1)}`].includes(cell.level), `${where} → ${cell.pic}`);
+    for (const who of ["w", "m"]) assert.equal(cell.pics[who].src, `/outfit/v24/${who}_${cell.pic}.webp`, `${where} 그림 = 고른 id`);
+    assert.equal(cell.want, null, `${where}: 빠진 그림 칸 0`);
   }
+  assert.deepEqual([...new Set(grid.OUTFIT_GRID.filter((cell) => cell.weather === "rain_night").map((cell) => cell.pic))], ["SN1", "RN1", "RN2", "RN3"]);
+  assert.deepEqual([...new Set(grid.OUTFIT_GRID.filter((cell) => cell.weather === "snow").map((cell) => cell.pic))], ["SN1", "SN2", "SN3"]);
 });
 
-test("빠진 옷 그림 목록: 아직 파일이 없고, 그 칸들은 want 로 가리킨다", () => {
-  const wants = new Set(grid.OUTFIT_GRID.map((cell) => cell.want).filter(Boolean));
-  for (const art of grid.OUTFIT_ART_MISSING) {
-    for (const url of art.files) assert.ok(!existsSync(file(url)), `${url} 이 생겼으면 목록·자료를 고치기`);
-    if (art.id !== "H1") assert.ok(wants.has(art.id), art.id);
+test("옷 그림 자료: 빠진 그림 0, 모든 그림 파일이 있고 점 좌표는 0~1 안", () => {
+  assert.deepEqual(grid.OUTFIT_ART_MISSING, [], "빠진 옷 그림 목록은 비어 있다");
+  const ids = ["RN1", "RN2", "RN3", "SN1", "SN2", "SN3", "H1"];
+  for (const id of ids) assert.ok(outfitData.situations.some((sit) => sit.id === id), `${id} 자료`);
+  const arts = [...outfitData.levels, ...outfitData.situations];
+  assert.equal(arts.length, 12 + 13);
+  for (const art of arts) for (const who of ["w", "m"]) {
+    const pic = art.pics[who];
+    assert.equal(pic.src, `/outfit/v24/${who}_${art.id}.webp`);
+    assert.ok(existsSync(file(pic.src)), `${pic.src} 없음`);
+    assert.ok(pic.dots.length > 0, `${art.id}/${who} 점`);
+    for (const dot of pic.dots) {
+      assert.ok(art.items.includes(dot.item), `${art.id}/${who}: 점 "${dot.item}" 은 그림 옷`);
+      for (const v of dot.at) assert.ok(v >= 0 && v <= 1, `${art.id}/${who} ${dot.item} ${dot.at}`);
+    }
   }
-  for (const id of wants) assert.ok(grid.OUTFIT_ART_MISSING.some((art) => art.id === id), id);
+  for (const cell of grid.OUTFIT_GRID) for (const tag of cell.tags) for (const who of ["w", "m"]) {
+    const at = tag.at[who];
+    if (at) for (const v of at) assert.ok(v >= 0 && v <= 1, `${cell.level}/${cell.weather} ${tag.slot}`);
+  }
 });

@@ -161,32 +161,38 @@ test("mannequinTags: 이름표 5(머리 · 윗옷 · 장갑 · 아래 · 양말)
   assert.equal(outfit.tagText("기모 긴팔 + 패딩 러닝 재킷(지퍼 끝까지)"), "패딩 러닝 재킷");
 });
 
-test("마네킹 그림: 비 오는 밤 = RN · 눈 = SN · 폭염 = H1, 맞는 그림이 없으면 그림 없이 이름표만(R · L12 로 대신 안 씀)", () => {
+test("마네킹 그림: 비 오는 밤 = RN · 눈 = SN · 폭염 = H1 그림과 그 그림 옷 이름표(R · L12 로 대신 안 씀)", () => {
   const fitAt = (more) => outfit.outfitFor(scored(hourOf(12, { light: true, ...more })), "fit", "w");
   const rainNight = fitAt({ feel: 10, temp: 10, rain: 1, pop: 80, code: 61, light: false });
-  assert.match(outfit.wantedArtId(rainNight), /^RN[123]$/);
+  assert.equal(outfit.wantedArtId(rainNight), "RN2");
   const snow = fitAt({ feel: -2, temp: -2, snow: 1, pop: 80, code: 73 });
-  assert.match(outfit.wantedArtId(snow), /^SN[123]$/);
+  assert.equal(outfit.wantedArtId(snow), "SN1");
   const heat = fitAt({ feel: 33, temp: 32 });
   assert.equal(outfit.wantedArtId(heat), "H1");
   assert.equal(outfit.wantedArtId(fitAt({ feel: 10, temp: 10, rain: 1, pop: 80, code: 61 })), "R2", "낮 비는 R 그림 그대로");
   assert.equal(outfit.wantedArtId(fitAt({ feel: 10, temp: 10, light: false })), "N2", "맑은 밤은 N 그림 그대로");
-  for (const fit of [rainNight, snow, heat]) {
+  const want = {
+    RN2: { head: "챙 모자", top: "방수 재킷", bottom: "긴 타이츠" },
+    SN1: { head: "비니", top: "보온 방수 재킷", hand: "방한 장갑", bottom: "기모 타이츠", feet: "방한 양말" },
+    H1: { head: "모자", top: "메시 싱글렛", bottom: "짧은 스플릿 반바지" },
+  };
+  for (const fit of [rainNight, snow, heat]) for (const who of ["w", "m"]) {
     const id = outfit.wantedArtId(fit);
-    const look = outfit.mannequinFor(fit, "w");
-    if (outfit.outfitArt(id)) assert.ok(look.pic, `${id} 그림이 있으면 쓴다`);
-    else {
-      assert.equal(look.pic, null, `${id} 그림이 아직 없으면 그림을 내보내지 않는다`);
-      assert.equal(look.tags.length, 5, "이름표 5는 그 단계 기본 옷으로");
-      assert.deepEqual(look.tags.map((tag) => tag.text), outfit.mannequinTags(outfit.outfitParts(fit.level, null, fit.conds), null).map((tag) => tag.text), `${id}: 이름표는 그 단계 기본 옷`);
-      const base = outfit.outfitParts(fit.level, null, fit.conds).map((part) => part.item).join(" ");
-      const sitOnly = (fit.sit?.items ?? []).map((item) => outfit.tagText(item)).filter((name) => !base.includes(name));
-      for (const tag of look.tags) assert.ok(!sitOnly.includes(tag.text), `${id}: 대신 그림(${fit.sit?.id})에만 있는 "${tag.text}" 이름표 없음`);
-    }
+    const look = outfit.mannequinFor(fit, who);
+    assert.ok(outfit.outfitArt(id), `${id} 자료`);
+    assert.equal(look.pic?.src, `/outfit/v24/${who}_${id}.webp`, `${id}/${who} 그림`);
+    assert.equal(look.tags.length, 5);
+    for (const [key, text] of Object.entries(want[id])) assert.equal(look.tags.find((tag) => tag.key === key).text, text, `${id}/${who} ${key}`);
+    // 그림 옷 이름표는 그 그림 점 위에(점 없는 옷만 기본 자리), 모두 0~1 안
+    for (const tag of look.tags) for (const v of tag.at) assert.ok(v >= 0 && v <= 1, `${id}/${who} ${tag.key}`);
+    const dotted = look.tags.filter((tag) => look.pic.dots.some((dot) => dot.at[0] === tag.at[0] && dot.at[1] === tag.at[1]));
+    assert.ok(dotted.length >= 3, `${id}/${who}: 이름표 3개 이상이 그림 점에`);
   }
+  assert.equal(outfit.partOf("반사 띠"), "gear");
+  assert.equal(outfit.partOf("미끄럼 방지 러닝화"), "feet");
 });
 
-test("마네킹 그림: 모든 체감 · 날씨 · 두께 · 여남 칸이 가리키는 그림은 public 에 있고, 없는 그림을 가리키는 칸 0", async () => {
+test("마네킹 그림: 모든 체감 · 날씨 · 두께 · 여남 칸에 그림이 있고(빠진 칸 0), 가리키는 그림은 public 에 있다", async () => {
   const { existsSync } = await import("node:fs");
   const { execFileSync } = await import("node:child_process");
   const { fileURLToPath } = await import("node:url");
@@ -202,8 +208,8 @@ test("마네킹 그림: 모든 체감 · 날씨 · 두께 · 여남 칸이 가�
     const look = outfit.mannequinFor(outfit.outfitFor(hour, sense, who), who);
     cells += 1;
     assert.equal(look.tags.length, 5);
-    if (look.pic) assert.ok(has(look.pic.src), `${feel}°/${weather}/${sense}/${who}: ${look.pic.src} 없음`);
-    else assert.ok(!outfit.outfitArt(look.id), `${look.id}: 그림이 있는데 안 씀`);
+    assert.ok(look.pic, `${feel}°/${weather}/${sense}/${who}: ${look.id} 그림 빠짐`);
+    assert.ok(has(look.pic.src), `${feel}°/${weather}/${sense}/${who}: ${look.pic.src} 없음`);
   }
   assert.ok(cells > 500);
 });
