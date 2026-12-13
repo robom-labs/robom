@@ -6,6 +6,7 @@ import { IconCalendar, IconCheck, IconInfo } from "@/components/icons";
 import { Button, Card, Chip, LockedValue, Modal, PageHeader, toast } from "@/components/ui";
 import { saveDevicePlan } from "@/components/plan-day/save-plan";
 import { useStoredPlan } from "@/components/plan-day/stores";
+import { PREMIUM_VISIBLE } from "@/lib/site"; // ㉒ 22-W0: open 단계에는 "사전 체험" 칩을 안 그려요.
 import { usePreviewToday } from "@/lib/use-preview-clock";
 import type { GoalKind } from "@/lib/plan-engine/goals";
 import type { PlanInput } from "@/lib/plan-engine/make";
@@ -152,7 +153,7 @@ export function PlanMaker({ races, onSaved }: { races: Record<Dist, RacePick[]>;
 
           <Field label="만드는 방법">
             <div className="pn-modes">
-              <Opt on={form.mode === "race"} onClick={() => set({ mode: "race", raceDate: form.raceDate || picks[0]?.date || "" })}><b>대회 날짜에 맞추기</b><small>대회에서 거꾸로 · 줄이기 2주</small><Chip tone="coral">사전 체험</Chip></Opt>
+              <Opt on={form.mode === "race"} onClick={() => set({ mode: "race", raceDate: form.raceDate || picks[0]?.date || "" })}><b>대회 날짜에 맞추기</b><small>대회에서 거꾸로 · 줄이기 2주</small>{PREMIUM_VISIBLE && <Chip tone="coral">사전 체험</Chip>}</Opt>
               <Opt on={form.mode === "period"} onClick={() => set({ mode: "period" })}><b>기간으로 만들기</b><small>8 · 10 · 12 · 16주</small></Opt>
             </div>
           </Field>
