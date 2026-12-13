@@ -1,36 +1,74 @@
 "use client";
-// 플랜이 없을 때(§57, 12/9 피리님): "아직 플랜이 없어요" + 큰 "플랜 시작하기" 하나.
-// 누르면 처음 하는 사람 안내 4단계: ① 거리 → ② 지금 실력 → ③ 주 몇 번 · 요일 → ④ 확인하고 오늘부터 시작.
+// 플랜 시작하기(§57): 내 플랜 판의 "플랜 시작하기" → 처음 하는 사람 안내 4단계: ① 거리 → ② 지금 실력 → ③ 주 몇 번 · 요일 → ④ 확인하고 오늘부터 시작.
 // 플랜은 맞춤 플랜 만들기와 같은 엔진(makePlan, §51 7절)으로 짠다. 주는 일~토, 1주차는 오늘 ~ 이번 주 토요일.
-// 시작하면 이 화면(/plan/)에 그대로 남는다. 오늘 화면으로 보내지 않는다(예전 "플랜 고르기 → /today/" 잘못 고침).
-import { useMemo, useState } from "react";
-import { IconArrowRight, IconPlan } from "@/components/icons";
+// 단계는 주소에 남겨요(/plan/new/?step=2&dist=10K …): 뒤로 가기 = 앞 단계, 새로고침해도 그 단계(findings 4-1 P1).
+// 시작하면 이 기기에 저장하고 내 플랜(/plan/)으로 가요.
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { IconArrowRight } from "@/components/icons";
 import { A } from "@/components/ui/A";
 import { Button } from "@/components/ui";
 import { sundayToMonday } from "@/lib/dates";
-import { DAY_SETS, MAX_DAYS, MIN_DAYS, type Dist, type MadePlan } from "@/data/plan-maker";
+import { DAY_SETS, DISTS, MAX_DAYS, MIN_DAYS, type Dist, type MadePlan } from "@/data/plan-maker";
 import { REC_COUNT, START_DISTS, START_LEVELS, START_WEEKS, WEEK_ROW, buildStartPlan, toSundayIdx, type StartChoice } from "@/data/plan-start";
 
 export type { StartChoice } from "@/data/plan-start";
 export { startPlanJson } from "@/data/plan-start";
 
 type Props = {
-  /** 회원: 저장하고 true. 없으면(미리 보기) 맞춤 플랜 만들기로 그 값을 들고 간다. */
-  onStart?: (plan: MadePlan, choice: StartChoice) => Promise<boolean>;
+  /** 고른 값으로 플랜을 저장하고 true(이 기기 · 서버는 부르는 쪽이 정함). */
+  onStart: (plan: MadePlan, choice: StartChoice) => Promise<boolean> | boolean;
 };
 
+type StartState = { step: number; dist: Dist | null; level: 0 | 1 | 2 | 3 | null; weekdays: number[] };
+
+/** 주소 → 단계 · 고른 값. 앞 단계 값이 없으면 그 단계로 돌아가요. */
+export function readStartQuery(search: string): StartState {
+  const q = new URLSearchParams(search);
+  const dist = (DISTS as readonly string[]).includes(q.get("dist") ?? "") ? (q.get("dist") as Dist) : null;
+  const lv = Number(q.get("level"));
+  const level = q.has("level") && [0, 1, 2, 3].includes(lv) ? (lv as 0 | 1 | 2 | 3) : null;
+  const days = [...new Set((q.get("days") ?? "").split(",").filter(Boolean).map(Number).filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))].sort((a, b) => a - b);
+  const weekdays = days.length >= MIN_DAYS && days.length <= MAX_DAYS ? days : [...DAY_SETS[level !== null ? REC_COUNT[level] : 3]];
+  const asked = Math.min(4, Math.max(1, Number(q.get("step")) || 1));
+  const step = !dist ? 1 : level === null ? Math.min(asked, 2) : asked;
+  return { step, dist, level, weekdays };
+}
+
+function startQuery(state: StartState) {
+  const q = new URLSearchParams({ step: String(state.step) });
+  if (state.dist) q.set("dist", state.dist);
+  if (state.level !== null) q.set("level", String(state.level));
+  if (state.step >= 3) q.set("days", state.weekdays.join(","));
+  return `?${q.toString()}`;
+}
+
 export function PlanStart({ onStart }: Props) {
-  const [step, setStep] = useState(0);
-  const [dist, setDist] = useState<Dist | null>(null);
-  const [level, setLevel] = useState<0 | 1 | 2 | 3 | null>(null);
-  const [weekdays, setWeekdays] = useState<number[]>([...DAY_SETS[3]]);
+  const [state, setState] = useState<StartState>(() => readStartQuery(typeof window === "undefined" ? "" : window.location.search));
+  const { step, dist, level, weekdays } = state;
+  // 단계마다 주소 한 칸(뒤로 가기 = 앞 단계). 요일 바꾸기는 같은 칸을 고쳐 써요.
+  const go = useCallback((patch: Partial<StartState>, push = true) => {
+    setState((prev) => {
+      const next = { ...prev, ...patch };
+      const url = `${window.location.pathname}${startQuery(next)}`;
+      if (push && next.step !== prev.step) window.history.pushState(null, "", url);
+      else window.history.replaceState(window.history.state, "", url);
+      return next;
+    });
+  }, []);
+  useEffect(() => {
+    const onPop = () => setState(readStartQuery(window.location.search));
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+  const setStep = (value: number) => (value < step ? window.history.back() : go({ step: value }));
+  const setWeekdays = (value: number[]) => go({ weekdays: value }, false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
   const choice: StartChoice | null = dist && level !== null ? { dist, level, weekdays } : null;
   const plan = useMemo(() => (choice && step === 4 ? buildStartPlan(choice) : null), [choice?.dist, choice?.level, weekdays, step]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const pickLevel = (value: 0 | 1 | 2 | 3) => { setLevel(value); setWeekdays([...DAY_SETS[REC_COUNT[value]]]); setStep(3); };
+  const pickLevel = (value: 0 | 1 | 2 | 3) => go({ level: value, weekdays: [...DAY_SETS[REC_COUNT[value]]], step: 3 });
   const toggleDay = (mondayIdx: number) => {
     const on = weekdays.includes(mondayIdx);
     const next = on ? weekdays.filter((d) => d !== mondayIdx) : [...weekdays, mondayIdx];
@@ -41,22 +79,9 @@ export function PlanStart({ onStart }: Props) {
 
   async function start() {
     if (!plan || !choice) return;
-    if (!onStart) { window.location.assign(makerHref); return; }
     setBusy(true); setFailed(false);
     const ok = await onStart(plan, choice);
     if (!ok) { setBusy(false); setFailed(true); }
-  }
-
-  if (step === 0) {
-    return (
-      <section className="ui-card plan-go plan-go--empty" aria-labelledby="plan-go-title">
-        <span className="plan-go-icon" aria-hidden="true"><IconPlan size={36} /></span>
-        <h2 id="plan-go-title">아직 플랜이 없어요</h2>
-        <p>플랜은 목표까지 주마다 무엇을 얼마나 달릴지 짜 둔 달력이에요. 세 가지만 고르면 오늘부터 시작해요.</p>
-        <Button variant="primary" size="lg" onClick={() => setStep(1)}>플랜 시작하기<IconArrowRight size={18} /></Button>
-        <small>거리 → 지금 실력 → 주 몇 번 · 1분이면 끝나요</small>
-      </section>
-    );
   }
 
   return (
@@ -65,7 +90,7 @@ export function PlanStart({ onStart }: Props) {
         <ol className="plan-go-steps" aria-label="안내 단계">
           {["거리", "실력", "요일", "시작"].map((name, i) => <li key={name} className={i + 1 === step ? "is-on" : i + 1 < step ? "is-done" : ""} aria-current={i + 1 === step ? "step" : undefined}><span className="num">{i + 1}</span>{name}</li>)}
         </ol>
-        <Button size="sm" onClick={() => setStep(step - 1)}>이전으로</Button>
+        {step > 1 ? <Button size="sm" onClick={() => setStep(step - 1)}>이전으로</Button> : null}
       </div>
 
       {step === 1 && (
@@ -73,7 +98,7 @@ export function PlanStart({ onStart }: Props) {
           <h2 id="plan-go-q">어디까지 달려 볼까요?</h2>
           <div className="plan-go-grid">
             {START_DISTS.map((item) => (
-              <button key={item.dist} type="button" className="plan-go-opt" aria-pressed={dist === item.dist} onClick={() => { setDist(item.dist); setStep(2); }}>
+              <button key={item.dist} type="button" className="plan-go-opt" aria-pressed={dist === item.dist} onClick={() => go({ dist: item.dist, step: 2 })}>
                 <b>{item.dist}</b><small>{item.sub} · {START_WEEKS[item.dist]}주</small>
               </button>
             ))}
@@ -91,7 +116,7 @@ export function PlanStart({ onStart }: Props) {
               </button>
             ))}
           </div>
-          {dist && dist !== "5K" && <p className="plan-go-note">처음이면 {dist}보다 5K부터 시작하는 걸 권해요.</p>}
+          {dist && dist !== "5K" && <p className="plan-go-note">입문이면 {dist}보다 5K부터 권해요.</p>}
         </>
       )}
 
