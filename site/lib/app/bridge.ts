@@ -43,7 +43,6 @@ export function callHealth(action: HealthAction, { win = currentWindow(), timeou
   if (pending) return Promise.resolve({ ok: false, reason: "busy" });
   pending = true;
   return new Promise<HealthResult>((resolve) => {
-    let timer: ReturnType<typeof setTimeout> | undefined;
     const finish = (result: HealthResult) => {
       pending = false;
       clearTimeout(timer);
@@ -55,8 +54,9 @@ export function callHealth(action: HealthAction, { win = currentWindow(), timeou
       if (!detail || typeof detail !== "object" || (detail.action && detail.action !== action)) return;
       finish({ ok: true, reply: detail });
     }
+    // 시간 재기를 먼저 건 뒤 답을 듣는다(finish 가 부르는 clearTimeout(timer) 보다 timer 가 늘 먼저 있다).
+    const timer = setTimeout(() => finish({ ok: false, reason: "timeout" }), timeoutMs);
     win.addEventListener(HEALTH_EVENT, onReply);
-    timer = setTimeout(() => finish({ ok: false, reason: "timeout" }), timeoutMs);
     try {
       win.ReactNativeWebView!.postMessage(JSON.stringify({ type: HEALTH_EVENT, action }));
     } catch {
