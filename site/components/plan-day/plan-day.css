@@ -51,7 +51,7 @@
 .pd-week { display: grid; grid-template-columns: repeat(7, minmax(72px, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
 .pd-day { display: flex; flex-direction: column; min-width: 0; padding: var(--sp-1); border: 1px solid var(--c-line); border-radius: var(--rad-md); background: var(--c-surface); }
 .pd-day[data-picked] { border-color: var(--c-inverse); box-shadow: inset 0 0 0 1px var(--c-inverse); }
-.pd-day[data-today] .pd-day-h b { background: var(--c-accent); color: var(--c-on-accent); }
+.pd-day[data-today] .pd-day-h b { background: var(--c-accent-strong); color: var(--c-on-accent); }
 .pd-day-h { display: flex; align-items: center; justify-content: center; gap: var(--sp-1); width: 100%; min-height: var(--tap); padding: 0; border: 0; border-radius: var(--rad-sm); background: transparent; color: var(--c-text); font: var(--fw-bold) var(--fs-sub)/1 var(--ff-text); cursor: pointer; }
 .pd-day-h:hover { background: var(--c-hover); }
 .pd-day-h b { display: inline-flex; align-items: center; justify-content: center; min-width: 1.9em; height: 1.9em; border-radius: var(--rad-pill); font-size: var(--fs-sub); }
@@ -74,7 +74,7 @@
 .pd-more { min-height: var(--tap); padding: 0; border: 0; border-radius: var(--rad-sm); background: var(--c-sunken); color: var(--c-text); font: var(--fw-heavy) var(--fs-sub)/1 var(--ff-text); cursor: pointer; }
 .pd-day-f { display: flex; align-items: center; justify-content: center; gap: var(--sp-1); min-height: 28px; margin: var(--sp-1) 0 0; color: var(--c-text-2); font: var(--fw-bold) var(--fs-sub)/1 var(--ff-text); white-space: nowrap; }
 .pd-day-f b { color: var(--c-text); }
-.pd-day-none { color: var(--c-text-3); }
+.pd-day-none { color: var(--c-text-2); }
 .pd-warn { display: inline-flex; align-items: center; justify-content: center; width: 1.25rem; height: 1.25rem; border-radius: var(--rad-pill); background: var(--c-warn-tint); color: var(--c-warn); font: var(--fw-heavy) var(--fs-tag)/1 var(--ff-text); }
 
 /* 하루 2줄: 얇은 나눔 선 + 시간대 칩 */
@@ -96,7 +96,7 @@
 .pd-line-total b { color: var(--c-text); font-size: var(--fs-subtitle); }
 .pd-line-part { display: flex; flex-direction: column; gap: var(--sp-2); }
 .pd-rows { gap: 0; }
-.pd-rows-empty { color: var(--c-text-3); }
+.pd-rows-empty { color: var(--c-text-2); }
 .pd-rows--extra { min-height: var(--tap); border: 1px dashed var(--c-line); }
 .pd-row-li { display: flex; flex-direction: column; }
 .pd-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1); min-height: 64px; padding: var(--sp-1); border: 1px solid var(--c-line); border-left: 4px solid var(--blk); border-radius: var(--rad-md); background: var(--c-surface); }
@@ -111,7 +111,7 @@
 .pd-row-acts { display: inline-flex; flex: none; align-items: center; gap: var(--sp-1); margin-left: auto; }
 .pd-row-min { color: var(--c-text-2); font: var(--fw-bold) var(--fs-sub)/1 var(--ff-text); white-space: nowrap; }
 .pd-row-min b { color: var(--c-text); font-size: var(--fs-subtitle); }
-.pd-then { display: flex; justify-content: center; padding: 2px 0; color: var(--c-text-3); font: var(--fw-bold) var(--fs-sub)/1 var(--ff-text); }
+.pd-then { display: flex; justify-content: center; padding: 2px 0; color: var(--c-text-2); font: var(--fw-bold) var(--fs-sub)/1 var(--ff-text); }
 .drag-board[data-dragging] .pd-then { visibility: hidden; }
 
 /* 펼친 블록: 시간 · 세트 · 동작 순서 */
@@ -145,7 +145,7 @@
 .pd-tab { min-height: var(--tap); padding: 0 var(--sp-3); border: 1px solid var(--c-line); border-radius: var(--rad-pill); background: var(--c-surface); color: var(--c-text-2); font: var(--fw-bold) var(--fs-sub)/1 var(--ff-text); white-space: nowrap; cursor: pointer; }
 .pd-tab[aria-selected="true"] { border-color: var(--c-inverse); background: var(--c-inverse); color: var(--c-on-inverse); }
 .pd-cards { display: flex; flex-direction: column; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
-.pd-cards-empty { padding: var(--sp-4) 0; color: var(--c-text-3); text-align: center; }
+.pd-cards-empty { padding: var(--sp-4) 0; color: var(--c-text-2); text-align: center; }
 .pd-card { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-2); border: 1px solid var(--c-line); border-left: 4px solid var(--blk); border-radius: var(--rad-md); background: var(--c-surface); cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
 .pd-card:hover { border-color: var(--blk); }
 .pd-card-top { display: flex; align-items: center; gap: var(--sp-2); }
@@ -184,17 +184,17 @@
 .pd-phone-day span { color: var(--c-text-2); font-size: var(--fs-sub); }
 .pd-phone-sum { margin-left: auto; color: var(--c-text) !important; font-weight: var(--fw-heavy); }
 .pd-phone-flow { margin: 0; color: var(--c-text-2); font: var(--fw-bold) var(--fs-sub)/1.5 var(--ff-text); }
-.pd-phone-flow i { font-style: normal; color: var(--c-text-3); }
+.pd-phone-flow i { font-style: normal; color: var(--c-text-2); }
 .pd-phone-part { display: flex; flex-direction: column; gap: var(--sp-1); }
 .pd-prows { gap: var(--sp-1); }
-.pd-prows-empty { color: var(--c-text-3); }
+.pd-prows-empty { color: var(--c-text-2); }
 .pd-prow { display: flex; align-items: center; gap: 2px; padding: 2px; border-left: 4px solid var(--blk); border-radius: var(--rad-sm); background: var(--c-surface); }
 .pd-prow[data-suggested] { border-left-style: dashed; background: transparent; color: var(--c-text-2); }
 .pd-prow .pd-art { width: 40px; height: 28px; }
 .pd-prow .pd-art .ta-wrap { width: 36px; }
 .pd-prow-t { flex: 1; min-width: 0; padding-left: var(--sp-1); font-size: var(--fs-sub); }
 .pd-prow-m { color: var(--c-text-2); font: var(--fw-bold) var(--fs-sub)/1 var(--ff-text); white-space: nowrap; }
-.pd-phone-start { display: flex; align-items: center; justify-content: center; min-height: 52px; margin-top: auto; border-radius: var(--rad-pill); background: var(--c-accent); color: var(--c-on-accent); font: var(--fw-heavy) var(--fs-subtitle)/1 var(--ff-text); }
+.pd-phone-start { display: flex; align-items: center; justify-content: center; min-height: 52px; margin-top: auto; border-radius: var(--rad-pill); background: var(--c-accent-strong); color: var(--c-on-accent); font: var(--fw-heavy) var(--fs-subtitle)/1 var(--ff-text); }
 
 /* ── 폰(~599): 날짜 칩 줄 · 블록 줄 · 아래 ＋ ── */
 .pd-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; margin: 0 calc(var(--sp-3) * -1); padding: 0; list-style: none; }

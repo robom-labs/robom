@@ -4,6 +4,7 @@
 // 단계는 주소에 남겨요(/plan/new/?step=2&dist=10K …): 뒤로 가기 = 앞 단계, 새로고침해도 그 단계(findings 4-1 P1).
 // 시작하면 이 기기에 저장하고 내 플랜(/plan/)으로 가요.
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { subscribeQueryNav } from "@/lib/query-nav";
 import { IconArrowRight } from "@/components/icons";
 import { A } from "@/components/ui/A";
 import { Button } from "@/components/ui";
@@ -55,11 +56,15 @@ export function PlanStart({ onStart }: Props) {
       return next;
     });
   }, []);
-  useEffect(() => {
-    const onPop = () => setState(readStartQuery(window.location.search));
-    window.addEventListener("popstate", onPop);
-    return () => window.removeEventListener("popstate", onPop);
-  }, []);
+  // 단계 주소끼리 뒤로 · 앞으로는 틀(app/layout.tsx HASH_NAV_GUARD → lib/query-nav)이 라우터보다 먼저 막고 알려 줘요.
+  // 라우터에 넘어가면 /plan/new.rsc?… 를 받으러 가는데 정적 배포에는 없어 404 + 쪽 새로 읽기가 돼요.
+  // 화면에서 capture popstate 로 먼저 막는 길은 쓰지 않아요: Chromium 은 window 듣기를 붙인 순서대로 불러서(capture 여부와 무관)
+  // 먼저 붙은 라우터 듣기가 이미 돌아요. 머리에서 붙는 틀의 듣기만 두 엔진 모두에서 라우터보다 앞서요.
+  useEffect(() => subscribeQueryNav(() => {
+    if (!new URLSearchParams(window.location.search).has("step")) return; // 맞춤 플랜 만들기 주소면 PlanNew 가 화면을 바꿔요
+    setState(readStartQuery(window.location.search));
+    window.history.replaceState(window.history.state, "", window.location.href); // 라우터가 아는 지금 주소도 맞춰요
+  }), []);
   const setStep = (value: number) => (value < step ? window.history.back() : go({ step: value }));
   const setWeekdays = (value: number[]) => go({ weekdays: value }, false);
   const [busy, setBusy] = useState(false);

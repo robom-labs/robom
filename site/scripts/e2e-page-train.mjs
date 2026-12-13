@@ -26,6 +26,12 @@ const ME_KEY = "robom:me:v1";
 
 const noOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
 const visiblePrimary = (page) => page.evaluate(() => [...document.querySelectorAll(".ui-btn--primary")].filter((el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return r.width > 0 && r.height > 0 && s.visibility !== "hidden" && !el.closest("dialog:not([open])"); }).map((el) => el.textContent.trim()));
+/** 창이 모달인지 + 창 안에 보이는 주 버튼 글. */
+const sheetPrimary = (page, selector) => page.evaluate((selector) => {
+  const sheet = document.querySelector(selector);
+  const inSheet = sheet ? [...sheet.querySelectorAll(".ui-btn--primary")].filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden"; }).map((el) => el.textContent.trim()) : [];
+  return { modal: Boolean(sheet?.matches(":modal")), inSheet };
+}, selector);
 async function axe(page, name) {
   // 칩·버튼 색 바뀜(0.12초)이 끝난 뒤에 잰다(바뀌는 중간 색을 대비 위반으로 읽지 않게).
   await page.waitForTimeout(300);
@@ -290,7 +296,10 @@ try {
       }
       // ── 유명 훈련(접힘) → 고르면 자세히 ──
       await page.locator(".fp-famous summary").click();
+      // 목록은 details toggle(비동기) → React 상태 뒤에 그려진다. count() 는 기다리지 않으니 첫 카드가 뜰 때까지 기다린 뒤 센다.
+      await page.locator(".fp-fam").first().waitFor({ timeout: 5000 }).catch(() => {});
       assert.ok(await page.locator(".fp-fam").count() > 0, `${width}: 유명 훈련 목록`);
+      assert.equal(await page.locator('.fp-famous [aria-label="유명 훈련 종류"] button[aria-pressed="true"]').innerText(), "전체", `${width}: 유명 훈련 처음은 전체`);
       const famous = (await page.locator(".fp-fam b").first().innerText()).trim();
       await page.locator(".fp-fam").first().click();
       if (!wide) await sheet.waitFor();
@@ -367,7 +376,11 @@ try {
     assert.equal(await sheet.locator("[data-size=large]").count(), 1, `${width}: 트랙 그림 크게`);
     assert.equal(await sheet.locator(".tr-chart, .tr-mini, .tr-big").count(), 0, `${width}: 막대 그림 없음`);
     assert.match(await sheet.innerText(), /10K \d+:\d+ 기준/);
+    // 코랄은 창에만: 쪽 전체에 보이는 주 버튼 = 창의 [+ 오늘에 넣기] 하나(뒤 고르기의 자세히 [넣기] · 하단 [오늘 N분]은 숨김).
     assert.deepEqual(await visiblePrimary(page), ["+ 오늘에 넣기"], `${width}: 창의 주 버튼`);
+    const layer = await sheetPrimary(page, "dialog.tr-sheet[open]");
+    assert.equal(layer.modal, true, `${width}: 창은 모달(뒤 화면 막힘)`);
+    assert.deepEqual(layer.inSheet, ["+ 오늘에 넣기"], `${width}: 주 버튼은 창 안에`);
     assert.equal(await sheet.getByText("내 훈련에 담기").count(), 0, `${width}: 안 되는 버튼 없음`);
     await sheet.locator(".ui-btn--primary").click();
     await page.waitForFunction((key) => (localStorage.getItem(key) || "").includes("야소 800"), DAYS_KEY);
@@ -380,6 +393,10 @@ try {
     assert.notEqual(await sheet.locator("h2").innerText(), "야소 800", `${width}: 비슷한 훈련으로`);
     await page.keyboard.press("Escape");
     assert.equal(await page.locator("dialog.tr-sheet[open]").count(), 0, `${width}: Esc 로 닫기`);
+    // 창을 닫으면 고르기의 제 주 버튼이 다시 보여요(PC 자세히 [+ 오늘에 넣기] · 폰 하단 [오늘 N분]).
+    const back = await visiblePrimary(page);
+    assert.equal(back.length, 1, `${width}: 닫은 뒤 주 버튼 하나 ${back}`);
+    assert.match(back[0], width >= 1024 ? /^\+ 오늘에 넣기$/ : /^오늘 \d+분$/, `${width}: 닫은 뒤 고르기 주 버튼 다시 보임`);
     await page.reload({ waitUntil: "domcontentloaded" });
     await open(page, "/train/");
     assert.ok((await savedTitles(page)).includes("야소 800"), `${width}: 새로 고친 뒤 남음`);

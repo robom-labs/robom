@@ -2,6 +2,8 @@
 .fp { --fp-card: 120px; display: flex; flex-direction: column; gap: 16px; }
 .fp button.ui-chip { min-height: 44px; justify-content: center; }
 .fp .num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+/* 훈련법 창(#tr-sheet · .fp 바깥 형제)이 열리면 코랄은 창에만: 뒤 고르기의 주 버튼은 자리만 두고 숨겨요. */
+:root:has(dialog.tr-sheet[open]) .fp .ui-btn--primary { visibility: hidden; }
 
 /* ── 위 줄: 수준 칩(위 왼쪽) · 달리기 | 걷기 · [오늘 N분] ── */
 .fp-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -23,6 +25,7 @@
 .fp-todayline { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .fp-tl-k { flex: none; font-size: var(--fs-sub); font-weight: 900; color: var(--navy); }
 .fp-todayline ol { display: flex; gap: 8px; min-width: 0; margin: 0; padding: 0; list-style: none; overflow-x: auto; scrollbar-width: none; }
+.fp-todayline ol:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
 .fp-todayline li { display: inline-flex; flex: none; align-items: center; gap: 8px; min-height: 44px; padding: 4px 12px 4px 4px; border-radius: 14px; background: var(--c-surface); box-shadow: inset 0 0 0 1.5px var(--line-2); font-size: var(--fs-tag); font-weight: 800; color: var(--navy); white-space: nowrap; }
 .fp-todayline li[data-suggested] { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line-2); color: var(--sub); border: 0; outline: 1.5px dashed var(--line-2); outline-offset: -1.5px; }
 .fp-todayline li > i { flex: none; width: 12px; height: 12px; margin-left: 8px; border-radius: 4px; background: var(--t-rest); }

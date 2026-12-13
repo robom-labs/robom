@@ -200,7 +200,8 @@ export function FitPicker() {
       {todayBlocks.length > 0 && (
         <section className="fp-todayline" aria-label="오늘 넣은 운동">
           <span className="fp-tl-k">오늘</span>
-          <ol>
+          {/* 넘치면 옆으로 미는 줄 — 키보드로도 닿게(axe scrollable-region-focusable) */}
+          <ol tabIndex={0} aria-label={`오늘 넣은 운동 ${todayBlocks.length}개`}>
             {todayBlocks.map((block) => (
               <li key={block.id} data-suggested={block.suggested || undefined} data-c={BLOCK_COLOR[block.kind]}>
                 {block.workout ? <TrackArt size="chip" steps={block.workout.steps} paces={paces} still label={block.title} /> : <i aria-hidden="true" />}
