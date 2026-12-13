@@ -14,7 +14,7 @@ export const metadata: Metadata = pageMeta({
 
 export default function TodayPage() {
   return (
-    <AppShell active="today" preview>
+    <AppShell active="today" preview termsNotice>
       <TodayScreen />
     </AppShell>
   );
