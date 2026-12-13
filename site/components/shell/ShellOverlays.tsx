@@ -7,7 +7,7 @@ import { ShellAccount } from "@/components/auth/ShellAuth";
 import { useBackClose } from "@/lib/back-close";
 import { RegionSheet } from "@/components/region/RegionSheet";
 import type { SearchItem } from "@/data/search-index";
-import { INSTALL_QR_SRC, INSTALL_URL, PLAY_URL } from "@/lib/site";
+import { INSTALL_QR_SRC, INSTALL_URL, PLAY_URL, PREMIUM_VISIBLE } from "@/lib/site";
 import { Glyph, IconExternal, IconPhone, IconPlaces, IconRaces, IconSearch, IconTrain } from "../icons";
 import { UtilIcon } from "../nav-icons";
 import { A } from "../ui/A";
@@ -155,7 +155,7 @@ const PUBLIC_MENU = [
   { key: "premium", label: "프리미엄", href: "/premium/" },
   { key: "help", label: "고객센터", href: "/help/" },
   { key: "login", label: "로그인", href: "/login/" },
-];
+].filter((entry) => PREMIUM_VISIBLE || entry.key !== "premium"); // ㉒ §65-3: open 단계에는 프리미엄 칸 없음
 
 export function ShellOverlays({ active, variant = "app" }: { active?: NavKey; variant?: "app" | "public" }) {
   const [overlay, setOverlay] = useState<OverlayName | null>(null);

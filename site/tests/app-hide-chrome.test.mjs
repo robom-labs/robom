@@ -109,7 +109,7 @@ test("앱 안에서는 '앱으로 가라'는 QR·앱 받기·Play 링크가 하�
     [/^components\/welcome\/AppStep\.tsx:/, "가입 마지막 단계 QR·Play 칸 — data-app-off"],
     [/^app\/log\/LogScreen\.tsx:.*<ConnectList onQr=/, "ConnectList 가 앱이면 onQr 을 안 부름"],
     [/^app\/log\/\[id\]\/RunDetailView\.tsx:\d+:\s*const send = /, "보내기 버튼(data-overlay=\"phone\")만 부름"],
-    [/^components\/insights\/ConnectList\.tsx:\d+:\s*(else actions = on \? null : <button|actions = app \? null : <button)/, "앱이면 다리 버튼 또는 없음"],
+    [/^components\/insights\/ConnectList\.tsx:\d+:\s*(else actions = on \? null : <button|actions = PREMIUM_VISIBLE \? <button)/, "앱이면 다리 버튼 또는 없음(가민 [열리면 알림]은 다음 줄 if (app) actions = null)"],
     [/^components\/settings\/SettingsScreen\.tsx:\d+:.*(\{!app && <button|^\S+\s*: <button|\{!app && <Panel k="export")/, "앱이면 안 그림"],
     [/^components\/settings\/SettingsScreen\.tsx:\d+:\s+: <button[^\n]*openQr\("앱에서 프로필 고치기"/, "앱이면 /account/ 링크"],
   ];
@@ -118,7 +118,7 @@ test("앱 안에서는 '앱으로 가라'는 QR·앱 받기·Play 링크가 하�
   // 손으로 막은 곳은 지금 그대로인지.
   const read2 = (path) => readFileSync(new URL(path, root), "utf8");
   assert.match(read2("components/settings/SettingsScreen.tsx"), /head=\{<><InApp \/>\{!app && <button[^\n]*openQr\("앱에서 알림 정하기"/);
-  assert.match(read2("components/insights/ConnectList.tsx"), /actions = app \? null : <button[^\n]*onQr\("가민 연결 · 열리면 알림"/);
+  assert.match(read2("components/insights/ConnectList.tsx"), /actions = PREMIUM_VISIBLE \? <button[^\n]*onQr\("가민 연결 · 열리면 알림"[^\n]*: null;\n\s*if \(app\) actions = null;/);
   assert.match(read2("components/insights/ConnectList.tsx"), /\{\(actions \|\| !app\) && <div className="st-row-v">\{actions\}<\/div>\}/, "앱 안 빈 칸 없음 · 보통 브라우저는 전과 같음");
   assert.match(read2("components/welcome/AppStep.tsx"), /<div className="wc-phone" data-app-off="">/);
   const sheet = read2("components/shell/ShellOverlays.tsx");

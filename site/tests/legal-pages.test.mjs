@@ -44,7 +44,7 @@ test("개인정보 처리방침: 가입·탈퇴 15분·만 14세·모임 만 19�
   for (const text of [
     "카카오", "네이버", "Google", `보통 ${LEGAL_NUMBERS.deleteMinutes}분 안`, `만 ${LEGAL_NUMBERS.signupAge}세 미만은 가입 불가`,
     `만 ${LEGAL_NUMBERS.meetAge}세 이상만`, "자동으로 가려짐", `${LEGAL_NUMBERS.maskedOriginalDays}일 뒤 자동 삭제`, "운영자만",
-    "기상청 단기예보", "네이버 지도", "Supabase", "국외 이전", "robom-auth", "위치(좌표)는 서버로 보내거나 서버에 <b class=\"lgl-nw\">저장·기록하지 않음</b>", "현재 위치 쓰지 않기", "사람이 판단", `판 ${LEGAL_VERSION}`,
+    "기상청 단기예보", "네이버 지도", "Supabase", "국외 이전", "robom-auth", "위치(좌표)는 서버로 보내거나 서버에 <b class=\"lgl-nw\">저장·기록하지 않음</b>", "[위치 쓰지 않기]", "사람이 판단", `판 ${LEGAL_VERSION}`,
     'href="/terms/location/"',
   ]) assert.ok(html.includes(text), `privacy: ${text}`);
   for (const old of ["기기 위치 안 씀", "회원가입, 로그인, 결제, 위치 추적, 광고 추적 기능이 없습니다", "sb-…-auth-token", "Open-Meteo에 직접"]) assert.ok(!html.includes(old), `privacy 옛 말: ${old}`);
@@ -134,27 +134,81 @@ test("12/12 사실 고침 4: 운영 DB 에 아직 없는 것(플랜 진행 · �
   assert.ok(terms.includes("정모 글, 후기 등"), "게시물 정의는 남음");
 });
 
-test("⑲-S3 사실: 웹 현재 위치는 찾은 시·군·구(브라우저) + 약 100m 점(이 탭 30분) · 키·시간이 코드와 같다 · 아직 안 켠 ⑲ 기능은 방침에 없다", async () => {
-  // 키 이름은 #237 부터 lib/region-keys.ts 한 곳(없으면 region-store 안). 둘을 이어 읽는다.
-  const keyFile = await readFile(new URL("../lib/region-keys.ts", import.meta.url), "utf8").catch(() => "");
-  const store = keyFile + await readFile(new URL("../lib/region-store.ts", import.meta.url), "utf8");
-  const session = await readFile(new URL("../lib/auth/session.ts", import.meta.url), "utf8");
-  // 방침이 적은 숫자·이름이 코드 값 그대로인지(코드를 바꾸면 방침도 같이).
-  assert.match(store, /HERE_KEY = "robom:loc:here"/, "탭 점 키");
-  assert.match(store, /HERE_TTL_MS = 30 \* 60_000/, "탭 점 30분");
-  assert.match(store, /HERE_DIGITS = 3;/, "소수 셋째 자리 ≈ 100m");
-  assert.match(store, /window\.sessionStorage\.setItem\(HERE_KEY/, "점은 이 탭(sessionStorage)에만");
-  assert.ok(store.includes('"robom:loc:v2"'), "옛 키 robom:loc:v2(읽고 옮기기)");
-  for (const prefix of ['"robom:region:"', '"robom:loc:"']) assert.ok(session.includes(prefix), `로그아웃 때 지움: ${prefix}`);
+test("⑲-S3 사실(#237): 웹 위치 키는 lib/region-keys KEYS_WHEN_OFF 와 방침 8번 표가 똑같다 · 저장소·시간·지우는 때가 코드와 같다 · 아직 안 켠 ⑲ 기능은 방침에 없다", async () => {
+  const keys = await import("../lib/region-keys.ts");
+  const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
+  const store = await read("../lib/region-store.ts");
+  const session = await read("../lib/auth/session.ts");
+  const chip = await read("../components/region/RegionChip.tsx");
   const privacy = JSON.stringify(PRIVACY);
   const location = JSON.stringify(LOCATION_TERMS);
-  // 키 목록 자체는 #237 의 region-keys-policy 시험(KEYS_WHEN_OFF = 방침 표)이 맞춰 본다. 여기서는 loc.auto 꺼짐 글의 사실만.
-  for (const text of ["약 100m로 줄인 점은 **이 탭에만 30분**", "robom:loc:v2", "robom:loc:here", "robom:loc:v3", "robom:loc:view", "robom:loc:asked", "30분이 지나거나 탭을 닫거나 로그아웃할 때", "서버(회원)에는 **시·군·구만**"]) {
-    assert.ok(privacy.includes(text), `privacy: ${text}`);
+
+  // 방침 8번 표의 동네·위치 줄 = 스위치 loc.auto 꺼짐에서 쓰는 키(코드 한 곳). 더하거나 빼면 둘 다 고친다.
+  const rows = PRIVACY.sections.find((section) => section.id === "storage").blocks
+    .filter((block) => block.kind === "table").flatMap((block) => block.table.rows)
+    .filter((row) => /^robom:(region|loc):/.test(row[0]));
+  const off = keys.KEYS_WHEN_OFF;
+  assert.deepEqual(rows.map((row) => row[0]).sort(), off.map((item) => item.key).sort(), "방침 표 = KEYS_WHEN_OFF");
+  for (const { key, storage } of off) {
+    const row = rows.find((item) => item[0] === key);
+    // 이 탭(sessionStorage) 키만 "이 탭에만" · 탭을 닫을 때 지워짐. 이 브라우저(localStorage) 키는 아님.
+    assert.equal(row[1].includes("이 탭에만"), storage === "session", `${key}: 저장소(${storage})`);
+    assert.equal(row[2].includes("탭을 닫거나"), storage === "session", `${key}: 지워지는 때(${storage})`);
+    assert.ok(row[2].includes("로그아웃"), `${key}: 로그아웃 때 지움`);
+    // 로그아웃(forgetThisBrowser)은 localStorage · sessionStorage 둘 다에서 robom:region: · robom:loc: 를 지운다.
+    assert.ok(/^robom:(region|loc):/.test(key), `${key}: 로그아웃 접두사`);
   }
-  assert.ok(location.includes("약 100m로 줄인 점은 이 탭에만 30분"), "location: 탭 점");
+  for (const prefix of ['"robom:region:"', '"robom:loc:"']) assert.ok(session.includes(prefix), `로그아웃 때 지움: ${prefix}`);
+  assert.match(session, /for \(const store of \[window\.localStorage, window\.sessionStorage\]\)/, "로그아웃은 두 저장소 모두");
+  // 방침에 나오는 동네·위치 키는 모두 지금 쓰는 키 — 켜짐 전용 키(KEYS_WHEN_ON_ONLY) · 옛 키(LOC_OLD_KEYS: 읽고 옮긴 뒤 지우기만)는 어디에도 적지 않는다.
   for (const [name, text] of [["privacy", privacy], ["location", location]]) {
-    for (const old of ["시·군·구 이름만", "보내거나 저장·기록하지 않음", "보내거나 저장하지 않음"]) assert.ok(!text.includes(old), `${name} 옛 말: ${old}`);
+    const named = new Set(text.match(/robom:(?:region|loc):[a-z0-9:]+/g) ?? []);
+    for (const key of named) assert.ok(off.some((item) => item.key === key), `${name}: 꺼짐에서 쓰지 않는 키 — ${key}`);
+  }
+
+  // 줄마다 적은 사실이 코드 그대로인지(코드를 바꾸면 방침도 같이).
+  assert.match(store, /HERE_TTL_MS = 30 \* 60_000/, "탭 점 30분");
+  assert.match(store, /HERE_DIGITS = 3;/, "소수 셋째 자리 ≈ 100m");
+  assert.match(store, /window\.sessionStorage\.setItem\(HERE_KEY/, "점은 이 탭(sessionStorage)");
+  assert.match(store, /type HereFound = \{ mode: "found"; key: string; lat: number; lng: number; at: number; dong: DongPick \| null; near: DongPick\[\] \};\ntype HereRecord = HereFound \| \{ mode: "denied"; at: number \};/, "탭 점 = 점 · 시·군·구 · 찾은 때(동 · 옆 동은 켜짐에서만), 또는 거절");
+  assert.ok(store.includes("const dong = dongOn() ? await dongFromPoint(") && store.includes("const shapes = dongOn() ? peekDongShapes("), "꺼짐이면 동 · 옆 동을 찾지 않음");
+  assert.match(store, /if \(!\(now - record\.at < HERE_TTL_MS && now >= record\.at\)\) return null;/, "30분이 지나면 쓰지 않음(지우지는 않음)");
+  assert.match(store, /export function stopLocating[\s\S]*?writeHere\(null\);\n  writeView\(null\);\n  writeLocRecord\(\{ mode: "off"/, "[위치 쓰지 않기]: 탭 점 · 보기를 지우고 v3 에 기록");
+  assert.match(store, /if \(keep && !findRegion\(migrateRegionKey\(readKey\(\)\)\)\) writeHome\(keep, keepDong\);/, "[위치 쓰지 않기]: 내 동네가 없으면 보던 곳을 내 동네로");
+  // 브라우저 위치 허락을 끄면(denied) 이 탭의 점을 지운다: 다시 쓰기 전에 허락을 보고, 처음 누른 뒤에는 바뀜을 듣는다(#237 661ea088).
+  assert.match(store, /if \(state !== "denied"\) return reuse\(\);\n\s*writeHere\(null\);/, "다시 쓰기 전 허락 확인 → 막혔으면 점 지움");
+  assert.match(store, /addEventListener\?\.\("change", \(\) => \{ if \(status\.state === "denied"\) forgetHerePoint\(\); \}\)/, "허락이 막힘으로 바뀌면 바로 지움");
+  assert.match(store, /if \(typeof navigator\.permissions\?\.query !== "function"\) return Promise\.resolve\(reuse\(\)\);/, "허락 상태를 모르는 브라우저는 다시 씀(방침에 그대로 적음)");
+  assert.match(store, /type LocRecord = \{ mode: "off" \| "denied"; at: number \};/, "v3 = 쓰지 않기 · 거절과 그때만");
+  assert.match(store, /window\.localStorage\.setItem\(LOC_V3/, "v3 는 이 브라우저(localStorage)");
+  assert.match(store, /writeHere\(\{ mode: "found"[^\n]*\n\s*writeLocRecord\(null\);/, "현재 위치를 다시 찾으면 v3 지움");
+  assert.match(store, /const STORAGE_KEY = HOME_KEY;/, "내 동네 키");
+  assert.match(store, /window\.localStorage\.setItem\(STORAGE_KEY, key\)/, "내 동네는 이 브라우저(localStorage)");
+  assert.match(store, /export function adoptRegion/, "회원의 가입 동네를 내 동네로");
+  assert.match(store, /value\?\.mode === "found"[^\n]*\n\s*window\.localStorage\.setItem\(STORAGE_KEY, value\.key\);/, "예전 판에서 찾아 둔 시·군·구를 내 동네로 옮김");
+  assert.match(store, /window\.sessionStorage\.setItem\(VIEW_KEY, view\)/, "보기는 이 탭(sessionStorage)");
+  assert.match(store, /export function setHome[\s\S]*?writeView\(null\);/, "동네를 고르면 보기 지움");
+  assert.match(chip, /window\.sessionStorage\.setItem\(ASKED_KEY, "1"\)/, "확인 띠는 이 탭(sessionStorage)");
+  for (const text of [
+    "약 100m로 줄인 점은 **이 탭에만 30분**", "서버(회원)에는 **시·군·구만**", "그 점의 시·군·구와 찾은 때, 또는 이 탭에서 거절한 것",
+    "탭을 닫거나 [위치 쓰지 않기]를 누르거나 브라우저 위치 허락을 끄거나 로그아웃할 때(점은 30분이 지나면 쓰지 않음)", "현재 위치를 다시 찾거나 로그아웃하거나 사이트 데이터를 지울 때",
+    "내 동네 없이 현재 위치로 보다가 [위치 쓰지 않기]를 누를 때 보던 곳", "회원의 가입 동네",
+    "허락을 끄면 이 탭에 둔 점도 지움 · 허락 상태를 알려 주지 않는 브라우저에서는 다음에 위치를 새로 찾을 때",
+  ]) assert.ok(privacy.includes(text), `privacy: ${text}`);
+  for (const text of ["약 100m로 줄인 점은 이 탭에만 30분", "허락을 끄면 이 탭에 둔 점도 지움"]) assert.ok(location.includes(text), `location: ${text}`);
+
+  // 위치를 묻는 버튼: 방침에 적은 이름이 화면에 그대로 있다(화면을 열 때는 묻지 않음 — 스위치 꺼짐).
+  const buttons = {
+    "현재 위치로 찾기": "../components/region/RegionPicker.tsx", "내 위치로 찾기": "../components/region/LocateChip.tsx",
+    "내 위치 켜기": "../app/places/PlacesBrowser.tsx", "내 위치 확인하기": "../components/welcome/ProfileStep.tsx",
+    "가까운 순": "../app/races/RacesBrowser.tsx", "위치 쓰지 않기": "../components/region/LocateChip.tsx",
+  };
+  for (const [label, path] of Object.entries(buttons)) {
+    assert.ok((await read(path)).includes(label), `화면에 ${label}`);
+    assert.ok(privacy.includes(`[${label}]`), `privacy: [${label}]`);
+  }
+  for (const [name, text] of [["privacy", privacy], ["location", location]]) {
+    for (const old of ["시·군·구 이름만", "보내거나 저장·기록하지 않음", "보내거나 저장하지 않음", "[내 위치로 찾기]를 누를 때만", "처음 물을 때 이 약관을 함께 보여 줌", "찾은 시·군·구 이름은 이 브라우저에"]) assert.ok(!text.includes(old), `${name} 옛 말: ${old}`);
     // loc.auto(쪽을 열 때 묻지 않고 한 번 · 동 이름 · 새 키)는 공지 30일 뒤 켜는 날에만 방침에 넣는다.
     for (const later of ["물음창 없이 한 번", "robom:region:dong:v1", "robom:loc:terms", "robom:loc:auto", "시·군·구·동"]) assert.ok(!text.includes(later), `${name}: loc.auto 글은 켜는 날까지 없음 — ${later}`);
   }

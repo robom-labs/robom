@@ -2,6 +2,8 @@
 // 먼저 `npm run build` 가 돌아 있어야 한다(`npm test` 가 빌드한 뒤 tests/*.test.mjs 를 돌린다).
 import assert from "node:assert/strict";
 import test from "node:test";
+// ㉒ 22-W0: 여는 단계(open · paid)를 빌드와 같은 값으로 읽어 두 갈래를 다 지킨다(open = 프리미엄 칸 · 줄 없음 · paid = 예전 그대로).
+import { premiumVisible } from "../scripts/site-routes.mjs";
 
 const workerUrl = new URL("../dist/server/index.js", import.meta.url);
 workerUrl.searchParams.set("test", `me-${process.pid}-${Date.now()}`);
@@ -118,10 +120,11 @@ test("/settings/ 는 목차(알림 먼저)·연결 3줄·표시 저장을 갖춘
   const { main } = await page("/settings/");
   const toc = block(main, '<nav class="ui-card st-toc"');
   const labels = [...toc.matchAll(/<a href="#([a-z]+)"[^>]*>[\s\S]*?<span>([^<]+)<\/span>/g)].map((match) => [match[1], match[2]]);
-  assert.deepEqual(labels.map(([, label]) => label), ["알림", "기록·연결", "계정", "개인정보·공개 범위", "표시", "프리미엄·결제", "데이터 내보내기", "고객센터·약관", "로그아웃·탈퇴"]);
+  assert.deepEqual(labels.map(([, label]) => label), ["알림", "기록·연결", "계정", "개인정보·공개 범위", "표시", ...(premiumVisible ? ["프리미엄·결제"] : []), "데이터 내보내기", "고객센터·약관", "로그아웃·탈퇴"]);
   assert.match(toc, /<a href="#notify" aria-current="true"/, "처음 열린 칸은 알림");
   // 칸은 모두 그려 두고 지금 칸만 보인다(알림).
-  for (const key of ["notify", "connect", "account", "privacy", "display", "premium", "export", "help", "leave"]) {
+  if (!premiumVisible) assert.ok(!main.includes('id="st-premium"'), "open: 프리미엄·결제 칸 없음");
+  for (const key of ["notify", "connect", "account", "privacy", "display", ...(premiumVisible ? ["premium"] : []), "export", "help", "leave"]) {
     const panel = block(main, `<section class="ui-card st-panel" id="st-${key}"`);
     const opening = panel.slice(0, panel.indexOf(">"));
     if (key === "notify") assert.doesNotMatch(opening, /hidden/, "알림 칸 보임");
@@ -135,9 +138,10 @@ test("/settings/ 는 목차(알림 먼저)·연결 3줄·표시 저장을 갖춘
   // 갤럭시는 연결됨 · 앱을 열 때마다 자동(웹에서 누를 버튼 없음), 가민은 준비 중 · 열리면 알림, 줄마다 가져오는 항목
   assert.equal(count(rows[0], "<button"), 0, "갤럭시(연결됨)는 버튼 없음");
   assert.match(text(rows[0]), /앱을 열 때마다 자동으로 들어와요/);
-  assert.equal(count(rows[1], "<button"), 1, "가민 버튼 하나");
+  // ㉒: open 단계에는 "오픈하면 알림 받기" 버튼이 없다(바꿀 글은 22-W1) · paid 는 예전처럼 하나.
+  assert.equal(count(rows[1], "<button"), premiumVisible ? 1 : 0, "가민 버튼");
   assert.equal(count(connect, ">지금 가져오기</button>"), 0);
-  assert.equal(count(connect, ">오픈하면 알림 받기</button>"), 1);
+  assert.equal(count(connect, ">오픈하면 알림 받기</button>"), premiumVisible ? 1 : 0);
   assert.equal(count(text(connect), "가져오는 항목"), 2);
   assert.ok(!text(connect).includes("애플워치"), "애플워치 줄 없음");
   assert.ok(!/가져옴/.test(text(connect)), "받은 시각 없음");
@@ -156,9 +160,18 @@ test("/settings/ 는 목차(알림 먼저)·연결 3줄·표시 저장을 갖춘
   const notify = block(main, '<section class="ui-card st-panel" id="st-notify"');
   assert.equal(count(notify, "ui-chip--green"), 0, "알림: 초록 알약 없음");
   // §56: 프리미엄 값·혜택은 /premium/ 한 곳 — 설정 칸에는 내 상태·구독 관리·환불만, 값 카드 없음.
-  const premium = text(block(main, '<section class="ui-card st-panel" id="st-premium"'));
-  for (const word of ["결제 후 7일 안 전액 환불", "값·혜택 보기", "사전 체험 중", "구독 관리", "환불 안내"]) assert.ok(premium.includes(word), `프리미엄: ${word}`);
-  for (const word of ["11,900", "59,900", "99,000"]) assert.ok(!premium.includes(word), `설정에 값 없음: ${word}`);
+  if (premiumVisible) {
+    const premium = text(block(main, '<section class="ui-card st-panel" id="st-premium"'));
+    for (const word of ["결제 후 7일 안 전액 환불", "값·혜택 보기", "사전 체험 중", "구독 관리", "환불 안내"]) assert.ok(premium.includes(word), `프리미엄: ${word}`);
+    for (const word of ["11,900", "59,900", "99,000"]) assert.ok(!premium.includes(word), `설정에 값 없음: ${word}`);
+    assert.ok(text(notify).includes("프리미엄 오픈 알림"), "paid: 알림 › 프리미엄 오픈 알림");
+    assert.ok(text(notify).includes("새 기능과 할인"), "paid: 알림 › 소식·혜택");
+  } else {
+    // ㉒ §65-3: open 단계 — 칸 · 알림 줄 · 7일 환불 칩 · [값·혜택 보기] · 환불 줄 · "할인" 낱말 없음(자리에는 아무것도 넣지 않음 · 안내 글은 22-W1).
+    for (const word of ["프리미엄", "사전 체험", "곧 오픈", "오픈하면 알림", "결제 후 7일 안 전액 환불", "값·혜택 보기", "환불 안내", "할인"]) assert.ok(!text(main).includes(word), `open: 설정에 "${word}" 없음`);
+    assert.ok(!main.includes('href="/premium/"') && !main.includes('href="/refund/"'), "open: /premium/ · /refund/ 링크 없음");
+    assert.match(text(notify), /소식 선택 · 새 기능/, "open: 알림 › 소식 · 새 기능");
+  }
   // §56: 목차 맨 아래 "자료 안내" → 출처·기준일 모음(날씨 기상청 · 대회 공식 사이트 · 러닝 코스 · 지도 네이버).
   assert.match(main, /<p class="st-toc-data"><a href="#data"[^>]*>자료 안내<\/a>/);
   const data = text(block(main, '<section class="ui-card st-panel" id="st-data"'));

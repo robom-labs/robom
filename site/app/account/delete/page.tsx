@@ -7,7 +7,7 @@ import { AppShell } from "@/components/shell";
 import { A, Button } from "@/components/ui";
 import { LEGAL_EFFECTIVE, LEGAL_NUMBERS } from "@/data/legal";
 import { pageMeta } from "@/lib/seo";
-import { SUPPORT_EMAIL, mailto } from "@/lib/site";
+import { PREMIUM_VISIBLE, SUPPORT_EMAIL, mailto } from "@/lib/site";
 import "./delete.css";
 
 const { deleteMinutes, deleteMaxDays, backupDays, loginLogMonths } = LEGAL_NUMBERS;
@@ -58,7 +58,8 @@ export default function AccountDeletePage() {
             <li>{`서버 장애 때도 늦어도 ${deleteMaxDays}일 안`}</li>
             <li>되살리기 없음 · 같은 로그인으로 다시 오면 새 빈 계정</li>
             <li>휴대폰 안 앱 기록·달린 길: 앱 지우기 또는 앱 데이터 삭제 때</li>
-            <li>프리미엄 정기 결제는 Google Play › 정기 결제에서 따로 해지</li>
+            {/* ㉒ §65-3: open 단계에는 정기 결제가 없어 이 줄이 없음. */}
+            {PREMIUM_VISIBLE && <li>프리미엄 정기 결제는 Google Play › 정기 결제에서 따로 해지</li>}
           </ul>
         </section>
 
