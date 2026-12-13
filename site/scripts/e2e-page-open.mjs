@@ -37,7 +37,6 @@ const withoutPrevTerms = (route, html) => (route === "/terms/" ? html.replace(PR
  * 대회(22-D1)만 대회 자료가 저절로 늘어 쪽 수가 는다: 늘어난 대회 쪽마다 같은 틀 몫(프리미엄 1 · 링크 1)만 더 허용.
  * 22-L1 줄의 max 는 약관 · 방침을 함께 센 숫자 — 알린 뒤에는 /terms/ 가 빠져 같은 숫자로 더 좁게 막는다.
  */
-const LEGAL_MAX = { pages: 2, words: { "프리미엄": 18, "사전 체험": 6, "11,900": 1, "59,900": 1, "99,000": 1, "129,000": 1 }, links: 3 };
 const OPEN_PENDING = [
   { routes: /^\/(today|log|plan|train|me)\//, owner: "22-P1 잠금 풀기(insights · LogAnalysis · RunDetailView · Plan · Train · Today)",
     max: { pages: 13, words: { "프리미엄": 28, "사전 체험": 16 }, links: 10 } },
@@ -46,8 +45,10 @@ const OPEN_PENDING = [
   { routes: /^\/meet\//, owner: "22-M1 모임 · 톡 막대(parts · MeetBoard · ChatBoard · meet-preview)",
     max: { pages: 2, words: { "프리미엄": 2, "사전 체험": 2 }, links: 0 } },
   ...(TERMS_22_NOTICE_POSTED === "null"
-    ? [{ routes: /^\/(terms|privacy)\/|^\/welcome\/terms\//, owner: "22-L1 약관 · 방침(data/legal.ts) — 약관은 알린 날(TERMS_22_NOTICE_POSTED)까지 지금 약관 그대로", max: LEGAL_MAX }]
-    : [{ routes: /^\/privacy\/|^\/welcome\/terms\//, owner: "22-L1 처리방침(#268 · data/legal.ts PRIVACY)", max: LEGAL_MAX }]),
+    ? [{ routes: /^\/(terms|privacy)\/|^\/welcome\/terms\//, owner: "22-L1 약관 · 방침(data/legal.ts) — 약관은 알린 날(TERMS_22_NOTICE_POSTED)까지 지금 약관 그대로",
+        max: { pages: 2, words: { "프리미엄": 18, "사전 체험": 6, "11,900": 1, "59,900": 1, "99,000": 1, "129,000": 1 }, links: 3 } }]
+    : [{ routes: /^\/privacy\/|^\/welcome\/terms\//, owner: "22-L1 처리방침(#268 · data/legal.ts PRIVACY)",
+        max: { pages: 2, words: { "프리미엄": 18, "사전 체험": 6, "11,900": 1, "59,900": 1, "99,000": 1, "129,000": 1 }, links: 3 } }]),
 ];
 
 async function builtPages() {
