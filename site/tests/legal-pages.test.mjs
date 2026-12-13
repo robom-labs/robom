@@ -134,11 +134,10 @@ test("12/12 사실 고침 4 → DB 적용 날: 운영 DB 와 그 함수를 부�
   const deletePage = await readFile(new URL("../app/account/delete/page.tsx", import.meta.url), "utf8");
   assert.ok(deletePage.includes("<span>달린 기록, 목표 답, 플랜, 내가 만든 훈련</span>"), "계정 지우기: 내가 만든 훈련도 지움");
   assert.ok(!deletePage.includes("줄인 길"), "계정 지우기: 줄인 길은 서버에 두는 곳이 없어 되살리지 않음");
-  // 아직: 운영 DB 또는 화면 전
-  for (const [name, text] of [["privacy", privacy], ["terms", terms]]) {
-    for (const old of ["기록 카드"]) assert.ok(!text.includes(old), `${name}: ${old}`);
-  }
-  assert.ok(terms.includes("정모 글, 후기 등"), "게시물 정의는 남음");
+  // 있음: 기록 카드 = 20261210090500_ov13_feed(posts 의 달린 기록 칸 run_km · run_sec · run_pace_sec · activity_id, create_feed_post · add_feed_comment · cheer_post)
+  assert.ok(terms.includes("**게시물**: 회원이 올린 톡, 이모티콘, 방 소개·규칙·공지, 정모 글, 후기, 기록 카드 등."), "게시물 정의: 기록 카드");
+  // 처리방침에는 피드 글·댓글·응원 줄을 따로 두지 않음(원래 없었음 — "글" 로 덮음).
+  assert.ok(!privacy.includes("기록 카드"), "privacy: 기록 카드 줄 없음");
 });
 
 test("⑲-S3 사실(#237): 웹 위치 키는 lib/region-keys KEYS_WHEN_OFF 와 방침 8번 표가 똑같다 · 저장소·시간·지우는 때가 코드와 같다 · 아직 안 켠 ⑲ 기능은 방침에 없다", async () => {
