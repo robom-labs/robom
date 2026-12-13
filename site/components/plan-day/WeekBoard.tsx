@@ -53,7 +53,7 @@ export function WeekBoard({ days, dates, today, picked, visible, onPick }: Props
                 {hidden > 0 ? <button type="button" className="pd-more num" aria-label={`${dayLabel(date)} 블록 ${hidden}개 더 보기`} onClick={() => onPick(date)}>+{hidden}</button> : null}
               </div>
               <p className="pd-day-f">
-                {total > 0 ? <span><b className="num">{total}</b>분</span> : <span className="pd-day-none"><span aria-hidden="true">–</span><span className="sr-only">쉬는 날</span></span>}
+                {total > 0 ? <span><b className="num">{total}</b>분</span> : <span className="pd-day-none" role="img" aria-label="쉬는 날">–</span>}
                 {warnOn(warn) ? <Warn label={warnLabel(warn)} /> : null}
               </p>
             </li>
