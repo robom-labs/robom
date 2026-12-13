@@ -86,14 +86,17 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   await scoreShown(page);
   await page.waitForSelector(".td-wear .td-seg");
   const main = await page.locator("main").innerText();
-  assert.match(await page.locator(".td-place").innerText(), /기본 동네 서울 마포구/, `${width}: 기본 동네로 바로`);
+  // ⑲ 62-1: 동네가 없으면 그 자리에 동네 고르기 3판 첫 칸([현재 위치로 찾기] + 찾기 칸)만 · 예시 동네 목록 0
+  assert.equal(await page.locator(".td-pick .rg-find").count(), 1, `${width}: 첫 칸 [현재 위치로 찾기]`);
+  assert.equal(await page.locator(".td-pick .rg-search input").count(), 1, `${width}: 첫 칸 찾기 칸`);
+  assert.equal(await page.locator(".td-pick .rg-sido, .td-pick .rg-row").count(), 0, `${width}: 첫 칸에는 시·도 칩 · 예시 동네 없음`);
   assert.equal(await page.locator(".td-fail").count(), 0, `${width}: 동네 고르기·실패 안내 없이 점수`);
   assert.doesNotMatch(main, DEAD, `${width}: 막다른 버튼 없음`);
   assert.doesNotMatch(main, EXPLAIN, `${width}: 그림 아래 풀이·범례 글 없음`);
   assert.equal(await page.locator(".sky-rleg, .td-wxleg").count(), 0, `${width}: 범례 칸 없음`);
   assert.equal(await page.locator(".td-coach[open]").count(), 0, `${width}: 코치 말은 눌렀을 때만`);
   // 알약 잘림 0: 점수 카드 알약·1·2·3등 알약 글이 칸 밖으로 넘치거나 말줄임 되지 않음
-  const clipped = await page.evaluate(() => [...document.querySelectorAll(".td-hero .sky-chip, .td-hero .sky-grade, .td-rk3 b, .td-work-chips span, .td-place")].filter((el) => {
+  const clipped = await page.evaluate(() => [...document.querySelectorAll(".td-hero .sky-chip, .td-hero .sky-grade, .td-rk3 b, .td-work-chips span, .td-pick .rg-find")].filter((el) => {
     const box = el.getBoundingClientRect();
     const card = (el.closest("section, header") ?? document.body).getBoundingClientRect();
     return el.scrollWidth > el.clientWidth + 1 || box.right > card.right + 1 || box.left < card.left - 1;
@@ -107,10 +110,16 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   const start = page.locator(".td-start");
   const href = await start.getAttribute("href");
   assert.match(href ?? "", /^\/train\/#[a-z0-9-]+$/, `${width}: 훈련 하는 법은 훈련 사전으로 (${href})`);
-  // 기본 동네 바꾸기 = 동네 고르기 창(위치는 묻지 않음)
-  await page.locator(".td-place").click();
-  await page.waitForSelector("dialog[open]");
-  await page.keyboard.press("Escape");
+  // 첫 칸 찾기: 두 글자 → 줄 → 고르면 내 동네로 고정되고 첫 칸이 사라짐(위치는 묻지 않음)
+  await page.locator(".td-pick .rg-search input").fill("마포");
+  await page.locator(".td-pick .rg-row").first().waitFor();
+  assert.match(await page.locator(".td-pick .rg-row").first().innerText(), /마포구/, `${width}: 마포 → 마포구`);
+  await page.locator(".td-pick .rg-row").first().click();
+  // 동 목록(19-D1)이 있으면 동 줄로 넘어감 → "마포구 전체", 없으면 바로 고정.
+  await page.waitForFunction(() => !document.querySelector(".td-pick") || document.querySelector('.td-pick .rg-row[data-kind="all"]'));
+  if (await page.locator('.td-pick .rg-row[data-kind="all"]').count()) await page.locator('.td-pick .rg-row[data-kind="all"]').click();
+  await page.waitForFunction(() => !document.querySelector(".td-pick"));
+  assert.equal(await page.evaluate(() => localStorage.getItem("robom:region:v1")), "서울 마포구", `${width}: 내 동네로 고정`);
   await countLoc(page);
   // 큰 버튼을 누르면 그 훈련 설명이 열린다(막다른 길 아님)
   await start.click();
