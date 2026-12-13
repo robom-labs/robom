@@ -6,7 +6,7 @@ import { toast } from "../ui/Toast";
 import { openOverlay, type OverlayName } from "./overlay-bus";
 
 export function OverlayButton({ overlay, children, ...rest }: { overlay: OverlayName } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onClick" | "type">) {
-  return <button type="button" onClick={() => openOverlay(overlay)} {...rest}>{children}</button>;
+  return <button type="button" data-overlay={overlay} onClick={() => openOverlay(overlay)} {...rest}>{children}</button>;
 }
 
 /** "앱 받기" 링크. 휴대폰에서는 Google Play 로 바로 가고, 넓은 화면에서는 QR(휴대폰에서 이어 하기)을 띄운다. */
@@ -14,6 +14,7 @@ export function AppLink({ children, className, ...rest }: { children: ReactNode;
   return (
     <a
       className={className}
+      data-overlay="phone"
       href={PLAY_URL}
       target="_blank"
       rel="noopener noreferrer"
