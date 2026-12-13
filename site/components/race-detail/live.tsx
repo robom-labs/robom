@@ -126,7 +126,7 @@ export function RaceHeroDate({ race, year, prevDate, start }: { race: Pick<LiveR
   if (race.date) {
     return <p><IconCalendar size={18} /><b>{formatFullDay(race.date)}</b>{race.status === "tentative" && <span className="rd-hero-tent">예정</span>}<span>{start ? `${start} 출발` : "출발 시각 공개 전"}</span></p>;
   }
-  return <p><IconCalendar size={18} /><b>{year}년 날짜 발표 전</b>{prevDate && <span>작년엔 {formatDay(prevDate)}</span>}</p>;
+  return <p><IconCalendar size={18} /><b>{year}년 날짜 발표 전</b>{prevDate && <span>지난 대회 {formatFullDay(prevDate)}</span>}</p>;
 }
 
 /** 끝난 대회: 머리 위 한 줄. */
