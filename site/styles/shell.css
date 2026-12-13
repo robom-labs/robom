@@ -147,15 +147,6 @@
 .sh-palette-hint { display: flex; gap: 14px; padding: 10px 20px; border-top: 1px solid var(--line); color: var(--sub); font-size: 12px; font-weight: 700; }
 .sh-palette-hint kbd { padding: 1px 6px; border-radius: 6px; background: #f6f1ed; font-family: inherit; font-size: 12px; }
 
-/* ── 동네 고르기 ── */
-.sh-region-sido { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; }
-.sh-region-sido button, .sh-region-city button { min-height: 40px; padding: 0 12px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); font-size: 14px; font-weight: 900; cursor: pointer; white-space: nowrap; }
-.sh-region-sido button:hover, .sh-region-city button:hover { background: var(--hover); }
-.sh-region-sido button[aria-pressed="true"] { background: var(--navy); color: #fff; box-shadow: none; }
-.sh-region-city { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
-.sh-region-city button { font-weight: 700; }
-.sh-region-city button[aria-pressed="true"] { background: var(--coral-tint); color: var(--coral-ink); box-shadow: inset 0 0 0 1.5px var(--coral); font-weight: 900; }
-
 /* ── 휴대폰에서 이어 하기 ── */
 .sh-handoff { display: grid; grid-template-columns: 180px 1fr; gap: 22px; align-items: center; }
 .sh-handoff .ui-qr { width: 180px; }

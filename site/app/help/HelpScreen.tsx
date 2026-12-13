@@ -4,13 +4,16 @@ import { BreadcrumbLd } from "@/components/seo/JsonLd";
 import { IconCheck, IconChevronRight, IconClock, IconMail, IconRefund } from "@/components/icons";
 import { AppShell } from "@/components/shell";
 import { A, Card, CardTitle, PageHeader } from "@/components/ui";
-import { REFUND_PROMISE, SUPPORT_EMAIL } from "@/lib/site";
+import { PREMIUM_VISIBLE, REFUND_PROMISE, SUPPORT_EMAIL } from "@/lib/site";
 import { AskForm } from "./AskForm";
 import { ContactButton } from "./ContactButton";
 import { HelpCenter } from "./HelpCenter";
 import "./help.css";
 
-export const HELP_DESCRIPTION = "로봄 고객센터 · 계정 · 홈 화면에 두기 · 워치 연결 · 플랜 · 프리미엄 결제·환불 · 대회·장소 · 모임 안전 자주 묻는 질문 · 메일 문의 평일 2일 안 답변.";
+/** ㉒ §65-3: open 단계 검색 설명에는 프리미엄 · 결제 · 환불 말이 없다. */
+export const HELP_DESCRIPTION = PREMIUM_VISIBLE
+  ? "로봄 고객센터 · 계정 · 홈 화면에 두기 · 워치 연결 · 플랜 · 프리미엄 결제·환불 · 대회·장소 · 모임 안전 자주 묻는 질문 · 메일 문의 평일 2일 안 답변."
+  : "로봄 고객센터 · 계정 · 홈 화면에 두기 · 워치 연결 · 플랜 · 대회·장소 · 모임 안전 자주 묻는 질문 · 메일 문의 평일 2일 안 답변.";
 
 /** path: 이 화면이 열린 주소(빵 부스러기 끝). /help/ 와 예전 주소 /support/ 가 같은 화면을 쓴다. */
 export function HelpScreen({ path = "/help/" }: { path?: "/help/" | "/support/" }) {
@@ -24,7 +27,7 @@ export function HelpScreen({ path = "/help/" }: { path?: "/help/" | "/support/" 
       <HelpCenter />
 
       <div className="grid hp-more">
-        <Card className="col-7 col-md-12" as="section" id="ask" aria-labelledby="hp-ask">
+        <Card className={PREMIUM_VISIBLE ? "col-7 col-md-12" : "col-12"} as="section" id="ask" aria-labelledby="hp-ask">
           <div className="hp-card-head">
             <span className="hp-ic" aria-hidden="true"><IconMail size={22} /></span>
             <div><CardTitle id="hp-ask" as="h2">문의하기</CardTitle><p className="ui-meta"><IconClock size={14} />평일 2일 안 답변</p></div>
@@ -32,7 +35,8 @@ export function HelpScreen({ path = "/help/" }: { path?: "/help/" | "/support/" 
           <AskForm />
         </Card>
 
-        <Card className="col-5 col-md-12 hp-refund" as="section" id="refund" aria-labelledby="hp-refund">
+        {/* ㉒ §65-3: open 단계에는 결제가 없어 환불 카드 없음(/refund/ 로 들어오는 링크 0). */}
+        {PREMIUM_VISIBLE && <Card className="col-5 col-md-12 hp-refund" as="section" id="refund" aria-labelledby="hp-refund">
           <div className="hp-card-head">
             <span className="hp-ic hp-ic--green" aria-hidden="true"><IconRefund size={22} /></span>
             <div><CardTitle id="hp-refund" as="h2">환불 안내</CardTitle><p className="ui-meta">{REFUND_PROMISE} · 월·연·평생</p></div>
@@ -48,7 +52,7 @@ export function HelpScreen({ path = "/help/" }: { path?: "/help/" | "/support/" 
             <li><IconCheck size={17} />기록·레벨·배지 그대로</li>
           </ul>
           <A className="hp-tlink" href="/refund/">환불 안내 보기<IconChevronRight size={15} /></A>
-        </Card>
+        </Card>}
       </div>
       <BreadcrumbLd items={[{ name: path === "/help/" ? "고객센터" : "고객 지원", path }]} />
     </AppShell>

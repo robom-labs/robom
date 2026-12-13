@@ -112,8 +112,8 @@ export function RunMap({
     let map: NMap;
     try {
       map = new maps.Map(canvas, mini
-        ? { center: new maps.LatLng(37.55, 126.91), zoom: 14, draggable: false, pinchZoom: false, scrollWheel: false, keyboardShortcuts: false, disableDoubleClickZoom: true, disableTwoFingerTapZoom: true, zoomControl: false, mapDataControl: false, scaleControl: false }
-        : { center: new maps.LatLng(37.55, 126.91), zoom: 14, scrollWheel: false, zoomControl: true, zoomControlOptions: { position: maps.Position?.RIGHT_CENTER ?? 6 }, mapDataControl: false, scaleControl: false });
+        ? { center: new maps.LatLng(37.55, 126.91), zoom: 14, draggable: false, pinchZoom: false, scrollWheel: false, keyboardShortcuts: false, disableDoubleClickZoom: true, disableTwoFingerTapZoom: true, zoomControl: false, mapDataControl: true, scaleControl: false }
+        : { center: new maps.LatLng(37.55, 126.91), zoom: 14, scrollWheel: false, zoomControl: true, zoomControlOptions: { position: maps.Position?.RIGHT_CENTER ?? 6 }, mapDataControl: true, scaleControl: false });
     } catch {
       queueMicrotask(() => setBroken(true));
       return;
