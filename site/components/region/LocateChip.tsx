@@ -70,7 +70,7 @@ function FullChip({ loc, className }: { loc: LocState; className: string }) {
   }
   return (
     <div className={`loc-box ${className}`} data-state={loc.status}>
-      <p className="loc-line"><IconPin size={16} /><span>내 위치로 가까운 동네 날씨·대회를 볼까요? 위치는 이 기기 안에서만 쓰고, <b>찾은 동네 이름만</b> 기억해요(대략의 위치는 이 창에서 30분만). <a href="/terms/location/">위치기반서비스 이용약관</a></span></p>
+      <p className="loc-line"><IconPin size={16} /><span>내 위치로 가까운 동네 날씨·대회를 볼까요? 위치는 이 기기 안에서만, <b>찾은 위치는 이 탭에서 30분만</b> 써요 · 내 동네는 [맞아요]·직접 고를 때만 저장 <a href="/terms/location/">위치기반서비스 이용약관</a></span></p>
       <div className="loc-row">
         {loc.status === "off" && found
           ? <button type="button" className="loc-btn loc-btn--main" onClick={resumeLocation}>현재 위치로 돌아가기 · {findRegion(loc.found!)?.city}</button>

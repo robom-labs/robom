@@ -4,13 +4,16 @@
 // §56: 약속 카드("지금은 사전 체험 기간")·"정식 오픈하면 1·2·3" 띠는 히어로 3줄·질문과 같은 말이라 뺐다. "새 로봄 앱" 말 없음(§47 앱은 이미 나와 있음).
 // 결정 2(12/10): 새 앱 전까지 웹으로 끝까지 → "앱에서 프리미엄 보기"·사전 체험 안내 버튼(누르면 "앱에서" 알림만 뜨던 것)은 내렸다. 결제 방법은 정식 오픈 때 안내.
 // 휴대폰은 히어로 → 남은 개수 → 값 → 환불 → 표 → 질문, 주 버튼은 아래 탭 위에 고정(아래 탭·안전 영역과 겹치지 않게).
+// ㉒(REVISION §65-3 나): open 단계(PREMIUM_VISIBLE 거짓)에는 이 화면 대신 넘기는 화면(components/launch) + noindex. 아래 옛 화면은 지우지 않고 그대로 둔다.
 import { BreadcrumbLd } from "@/components/seo/JsonLd";
 import type { Metadata } from "next";
 import { IconCheck, IconChevronRight, IconHelp, IconMail, IconPremium, IconRefund } from "@/components/icons";
+import { LaunchRedirectScreen } from "@/components/launch/LaunchRedirect";
 import { AppShell } from "@/components/shell";
 import { A, Accordion, Card, CardTitle, PageHeader, SectionTitle, buttonClass } from "@/components/ui";
+import { launchRedirectMeta } from "@/lib/launch";
 import { pageMeta } from "@/lib/seo";
-import { PREMIUM_EVENT_CHIP, PREMIUM_NAME, PREMIUM_PERK_LINE, PREMIUM_PLANS, PREMIUM_STATUS, REFUND_PROMISE, SUPPORT_EMAIL, TASTE_LIMIT, TASTE_ROWS, mailto, won, type PremiumPlan } from "@/lib/site";
+import { PREMIUM_EVENT_CHIP, PREMIUM_NAME, PREMIUM_VISIBLE, PREMIUM_PERK_LINE, PREMIUM_PLANS, PREMIUM_STATUS, REFUND_PROMISE, SUPPORT_EMAIL, TASTE_LIMIT, TASTE_ROWS, mailto, won, type PremiumPlan } from "@/lib/site";
 import { NotifyToggle } from "./NotifyToggle";
 import "./premium.css";
 
@@ -21,7 +24,7 @@ const lifetime = plan("lifetime");
 const LIFETIME_LATER = 129000;
 const num = (value: number) => value.toLocaleString("ko-KR");
 
-export const metadata: Metadata = pageMeta({
+export const metadata: Metadata = !PREMIUM_VISIBLE ? launchRedirectMeta("/premium/") : pageMeta({
   title: PREMIUM_NAME,
   description: `${PREMIUM_STATUS}. 지금은 결제 없음. 오픈하면 연 ${won(yearly.price)} · 월 ${won(monthly.price)} · 평생 ${won(lifetime.price)}(첫 1,000명, 그 뒤 ${won(LIFETIME_LATER)}), ${REFUND_PROMISE}.`,
   path: "/premium/",
@@ -71,6 +74,7 @@ function PriceCard({ item, lead }: { item: PremiumPlan; lead?: boolean }) {
 }
 
 export default function PremiumPage() {
+  if (!PREMIUM_VISIBLE) return <LaunchRedirectScreen kind="premium" />;
   return (
     <AppShell active="premium">
       <PageHeader
