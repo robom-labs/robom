@@ -1,12 +1,12 @@
 // Google Play 로봄 앱(옛 러닝봄 등록 정보, kr.robom.runningbom)의 개인정보처리방침. Play 등록 정보·헬스 커넥트 권한 설명 화면이 이 주소를 가리킨다.
 // 앱이 실제로 하는 것만 적는다: 계정(카카오·Google·이메일), 달린 길은 휴대폰 안에만, 앞에서만 위치, 헬스 커넥트 읽기(운동·거리·걸음), 몸 자료·심박은 서버에 안 둠(출생연도는 계정과 함께 서버 — legal.ts 1번과 같게).
-// 기록: 지금은 이 기기에만 저장(앱 저장소 + 앱 안 웹 화면 robom:log:v1, 서버 log_run 을 부르는 화면 없음) · 달린 길·심박은 기기에만. 계정 저장이 실제로 켜지는 날 이 글도 같이 고친다. 헬스 커넥트는 운동·거리·걸음 읽기만.
+// 기록: 이 기기에 저장(앱 저장소 + 앱 안 웹 화면 robom:log:v1) · 계정 저장은 방침 30일 알림 시행일(data/legal.ts ACCOUNT_SAVE_NOTICE.effective)부터 — 그날부터 로그인하면 앱 안 웹 화면이 요약만 log_run 으로 계정에(lib/records/app-upload · 20261212110000_v2s_log_run_app, 앱 출처는 심박 칸을 서버가 거절) · 달린 길·심박은 기기에만. 헬스 커넥트는 운동·거리·걸음 읽기만.
 // Play 에는 아직 예전 판(러닝봄 0.23.8 · 앱 방이 APK 권한·코드로 확인)이 있다: 이메일·네이버 계정, 커뮤니티·크루·고침 제안·저장 항목은 서버, 기록은 휴대폰(동기화 누를 때만 직접 적은 기록을 서버로), 알림 예약·로그인 정보는 휴대폰, 위치·건강 권한 없음.
 // 둘 다 하는 일(계정·커뮤니티)은 표시 없이, 새 판에만 있는 것은 "앱 새 판(1.0)부터"로 표시한다.
 // 웹(robom.kr) 화면에서 입력·저장하는 정보는 공통 처리방침(/privacy/, data/legal.ts)을 따른다. 다른 옛 앱 방침(app-privacy.tsx)과 틀은 같고 글만 따로 둔다.
 import type { Metadata } from "next";
 import { BreadcrumbLd } from "@/components/seo/JsonLd";
-import { LEGAL_EMAIL, LEGAL_NUMBERS, LEGAL_OFFICER } from "@/data/legal";
+import { ACCOUNT_SAVE_NOTICE, LEGAL_EMAIL, LEGAL_NUMBERS, LEGAL_OFFICER, koreanDateOf } from "@/data/legal";
 import { PageShell } from "../../components";
 
 const { deleteMinutes, deleteMaxDays, backupDays, loginLogMonths, meetAge, signupAge } = LEGAL_NUMBERS;
@@ -43,6 +43,7 @@ export default function RobomAppPrivacy() {
             <h2>3. 달리기 기록</h2>
             <p>예전 판은 직접 적은 운동 기록을 휴대폰 안 앱 데이터베이스에 저장합니다. 설정에서 동기화를 누를 때만 그 기록(운동 종류, 시간(분), 거리(km), 끝난 시각, 시간대)을 로봄 서버로 보냅니다. 위치·건강 값은 기록에 없습니다.</p>
             <p>앱 새 판(1.0)부터 달리기를 마치면 기록 한 줄(운동 종류(달리기·걷기·근력), 날짜, 시작 시각, 시간, 거리, 구간 시간·오르막, 케이던스(분당 걸음 수), 고른 훈련, 느낌, 근력 동작·세트 수)을 만듭니다. 이 기록은 휴대폰 안 앱 저장소와 앱 안 로봄 웹 화면의 기록(휴대폰 안 저장소)에 저장하며, 달린 길·심박은 기기에만 둡니다.</p>
+            <p>{`${koreanDateOf(ACCOUNT_SAVE_NOTICE.effective)}부터 로그인하면 이 기록의 요약(끝난 시각, 운동 종류, 거리, 시간, 느낌, 케이던스, 오르막, 블록별 계획·실제 시간)을 로봄 계정에도 저장하고, 달린 길·심박은 보내지 않습니다. 계정에 저장한 기록 요약은 탈퇴할 때까지 보관합니다.`}</p>
             <p>새 판에서 Android 기기 백업이 켜져 있으면 휴대폰 안 기록이 사용자의 Google 계정 백업에 함께 들어갈 수 있습니다. 이 백업은 사용자의 Google 계정에 저장되며 로봄이 받지 않습니다.</p>
           </section>
 
