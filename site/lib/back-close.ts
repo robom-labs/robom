@@ -15,6 +15,8 @@
 // - 같은 순간에 창 A 를 닫고 창 B 를 열면(전체 → 찾기 등) A 의 칸을 B 가 물려받는다(칸이 늘지도 줄지도 않음).
 // - 앞으로 가기로 이미 닫힌 창의 칸(유령 칸)에 오면 곧바로 뒤로 되돌린다. 새로 읽은 쪽이 유령 칸에서 시작해도 같다.
 // - 주소가 바뀐 뒤(화면 안 이동)에는 되돌리지 않는다 — 쪽을 떠나게 만들지 않는다.
+// - 되돌리기(history.go)는 바로 끝나지 않는다(popstate 가 나중에 옴). 그 사이 새 창이 열리면(고르고 곧바로 다시 열기) 칸을 바로 쌓지 않고
+//   기다렸다가 그 popstate 가 온 뒤에 쌓는다. 바로 쌓으면 늦게 온 되돌리기가 막 쌓은 칸을 지나쳐 새 창을 닫아 버린다(12/14 동네 고르기 e2e).
 import { useEffect, useRef } from "react";
 
 export const LAYER_MARK = "__robomLayer";
@@ -22,6 +24,10 @@ export const POP_EVENT = "robom:pop";
 
 type Mark = { doc: string; depth: number };
 type Layer = { close: () => void; alive: boolean; href: string };
+type Pending = { timer: ReturnType<typeof setTimeout> | null };
+
+/** 우리가 부른 history.go 의 popstate 를 이만큼 기다린다. 끝내 안 오면(이동이 끊김 등) 더 기다리지 않고 기다리던 창의 칸을 쌓는다. */
+const BACK_WAIT_MS = 1500;
 
 /** 시험에서 가짜 창을 넣을 수 있게 필요한 것만. */
 export type BackHost = {
@@ -56,7 +62,39 @@ export function createBackStack(host: BackHost, schedule: (run: () => void) => v
   let owedHref = ""; // 그 칸을 쌓을 때 주소
   let queued = false;
 
-  const back = (n: number) => { if (n > 0) host.history.go(-n); };
+  // 부른 되돌리기 중 popstate 가 아직 안 온 것(오는 차례대로) · 그동안 열려 칸을 기다리는 창.
+  const pending: Pending[] = [];
+  const waiting: Layer[] = [];
+  const back = (n: number) => {
+    if (n <= 0) return;
+    const entry: Pending = { timer: null };
+    entry.timer = setTimeout(() => {
+      const at = pending.indexOf(entry);
+      if (at < 0) return;
+      pending.splice(at, 1);
+      settle();
+    }, BACK_WAIT_MS);
+    pending.push(entry);
+    host.history.go(-n);
+  };
+  const answered = () => {
+    const entry = pending.shift();
+    if (entry?.timer != null) clearTimeout(entry.timer);
+  };
+  const pushLayer = (layer: Layer) => {
+    const state = host.history.state;
+    const base = state && typeof state === "object" ? state : {};
+    host.history.pushState({ ...base, [LAYER_MARK]: { doc, depth: layers.length + 1 } }, "", host.location.href);
+    layers.push(layer);
+  };
+  // 되돌리기가 다 끝났으면(오는 popstate · 갚을 칸 0) 기다리던 창의 칸을 이제 쌓는다. 떠나는 중이면 쌓지 않는다(이동을 끊지 않게).
+  const settle = () => {
+    if (pending.length || owed || queued || leaving) return;
+    while (waiting.length) {
+      const layer = waiting.shift()!;
+      if (layer.alive) pushLayer(layer);
+    }
+  };
   const myDepth = (state: unknown) => { const mark = markOf(state); return mark && mark.doc === doc ? mark.depth : 0; };
 
   // 맨 위에 죽은 창(아래 창이 먼저 닫힘)이 있으면 그 칸도 같이 되돌린다.
@@ -72,12 +110,12 @@ export function createBackStack(host: BackHost, schedule: (run: () => void) => v
     queued = false;
     const n = owed;
     owed = 0;
-    if (!n) return;
+    if (!n) { settle(); return; }
     // 창을 닫으며 다른 쪽으로 떠나는 중(location.assign · 링크 · 앱 라우터 이동)이면 되돌리지 않는다: history.go 가 그 이동을 끊는다
     // (12/11 #139 CI — 크루방 만들기 → 방으로 넘어가다 목록으로 되돌아감). 남은 칸은 유령 칸이 되어 뒤로 올 때 onPop 이 건너뛴다.
-    if (leaving) return;
+    if (leaving) { settle(); return; }
     // 지금 칸이 우리 칸이고 주소도 그대로일 때만 되돌린다(화면 안 이동으로 주소가 바뀌었으면 쪽을 떠나게 되므로 하지 않음).
-    if (host.location.href !== owedHref || myDepth(host.history.state) !== layers.length + n) return;
+    if (host.location.href !== owedHref || myDepth(host.history.state) !== layers.length + n) { settle(); return; }
     back(n);
   };
 
@@ -90,7 +128,7 @@ export function createBackStack(host: BackHost, schedule: (run: () => void) => v
   // 떠나는 중인지: beforeunload(문서 이동은 시작할 때 바로 옴) · navigate(Navigation API 가 있으면 다른 주소로 push/replace).
   // 이동이 취소되면(내려받기 등) 다음 작업 틈에 풀고, bfcache 로 돌아오면(pageshow) 푼다.
   let leaving = false;
-  const markLeaving = () => { leaving = true; setTimeout(() => { leaving = false; }, 1500); };
+  const markLeaving = () => { leaving = true; setTimeout(() => { leaving = false; settle(); }, 1500); };
   const onNavigate = (event: Event) => {
     const nav = event as Event & { navigationType?: string; destination?: { url?: string }; downloadRequest?: string | null };
     // 내려받기(a[download] · 그림 저장)도 navigate(push, blob 주소)로 오지만 쪽을 떠나지 않아요 → 떠남으로 보지 않음(12-12 #189).
@@ -101,6 +139,7 @@ export function createBackStack(host: BackHost, schedule: (run: () => void) => v
 
   // 뒤로·앞으로로 칸이 바뀜: 새 칸의 깊이에 맞춘다.
   const onPop = (event: Event) => {
+    answered();
     const state = (event as PopStateEvent).state ?? (event as CustomEvent).detail ?? host.history.state;
     const mark = markOf(state);
     if (mark && mark.doc !== doc) { back(mark.depth); return; } // 예전에 읽은 쪽의 유령 칸
@@ -112,6 +151,7 @@ export function createBackStack(host: BackHost, schedule: (run: () => void) => v
     }
     trimDead();
     if (owed) owe();
+    settle();
   };
 
   host.addEventListener(POP_EVENT, onPop);
@@ -127,23 +167,26 @@ export function createBackStack(host: BackHost, schedule: (run: () => void) => v
   return {
     open(close) {
       const layer: Layer = { close, alive: true, href: host.location.href };
-      if (owed > 0) {
+      if (pending.length) {
+        waiting.push(layer); // 되돌리기가 아직 가는 중: 그 popstate 뒤에 칸을 쌓는다(settle).
+      } else if (owed > 0) {
         owed -= 1; // 같은 순간 닫힌 창의 칸을 물려받는다(지금 칸이 그 칸).
+        layers.push(layer);
       } else {
-        const state = host.history.state;
-        const base = state && typeof state === "object" ? state : {};
-        host.history.pushState({ ...base, [LAYER_MARK]: { doc, depth: layers.length + 1 } }, "", host.location.href);
+        pushLayer(layer);
       }
-      layers.push(layer);
       return () => {
         if (!layer.alive) return; // 뒤로로 이미 닫힘
         layer.alive = false;
+        const wait = waiting.indexOf(layer);
+        if (wait >= 0) { waiting.splice(wait, 1); return; } // 칸을 쌓기 전에 닫힘: 되돌릴 칸 없음
         trimDead();
         if (owed) owe();
       };
     },
-    depth: () => layers.filter((layer) => layer.alive).length,
+    depth: () => layers.filter((layer) => layer.alive).length + waiting.filter((layer) => layer.alive).length,
     dispose() {
+      for (const entry of pending.splice(0)) if (entry.timer != null) clearTimeout(entry.timer);
       host.removeEventListener(POP_EVENT, onPop);
       host.removeEventListener("popstate", onPop);
       host.removeEventListener("beforeunload", markLeaving);
