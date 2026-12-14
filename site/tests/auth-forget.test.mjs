@@ -1,5 +1,6 @@
 // 로그아웃하면 이 브라우저의 "사람에 딸린" 저장을 지운다(lib/auth/session.ts PERSON_KEYS · 방침 8번 표).
 // 계산기 값(robom:tool:<도구>:v1) · 기기 훈련 기록(robom:log:v1) · 날짜별 블록 줄(robom:days:v1) · 멈춘 자리(robom:seq:v1)도.
+// 쉬는 날(robom:rest:v1) · 블록 줄 맞춤 기억(robom:days-sync:v1)도 — 다음 사람 계정으로 앞사람 것이 올라가지 않게.
 import assert from "node:assert/strict";
 import { register } from "node:module";
 import test from "node:test";
@@ -57,4 +58,21 @@ test("방침 8번 표: 근력 자리 · 도구(robom:strength:setup:v1) · 따�
   const rows = (await readFile(new URL("../data/legal.ts", import.meta.url), "utf8")).replace(/",\s+"/g, '","');
   assert.match(rows, /\["robom:strength:setup:v1","[^"]*이 기기에만, 서버로 안 보냄","로그아웃하거나 사이트 데이터를 지울 때"\]/);
   assert.match(rows, /\["robom:kit:recent:v1","[^"]*종류마다 4번[^"]*이 기기에만, 서버로 안 보냄","로그아웃하거나 사이트 데이터를 지울 때"\]/);
+});
+
+test("로그아웃: 쉬는 날 · 블록 줄 맞춤 기억을 지운다(다음 사람이 로그인해도 앞사람 것이 계정으로 안 올라감)", async () => {
+  const local = window.localStorage;
+  local.clear();
+  window.__robomAuthMock = { signedIn: true };
+  // 키 이름은 lib/records/rest.ts REST_STORAGE_KEY · lib/blocks/sync.ts DAYS_SYNC_KEY 와 같은 글자(그 파일들이 들어오면 상수로 바꿔 묶기).
+  const gone = ["robom:rest:v1", "robom:days-sync:v1", "robom:days:v1"];
+  const kept = ["robom:last-provider", "robom:plan-day:v1", "robom:train-fit:v1", "robom:relevel:v1"];
+  local.setItem("robom:rest:v1", JSON.stringify({ v: 1, dates: ["2026-12-13"], pushed: [] }));
+  local.setItem("robom:days-sync:v1", JSON.stringify({ v: 1, since: null, lines: { a: 1 }, gone: {} }));
+  for (const key of ["robom:days:v1", ...kept]) local.setItem(key, "1");
+
+  await signOut();
+
+  for (const key of gone) assert.equal(local.getItem(key), null, `로그아웃 뒤 남음: ${key}`);
+  for (const key of kept) assert.equal(local.getItem(key), "1", `지우면 안 됨: ${key}`);
 });
