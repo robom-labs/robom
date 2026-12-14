@@ -50,6 +50,8 @@ export const SCRIPT_ROUTES = {
   "e2e-page-board.mjs": /^\/(board|meet)\//,
   "e2e-page-board-cert.mjs": /^\/board\//,
   "e2e-page-board-cert-write.mjs": /^\/board\//,
+  // ⑳ 20-P2: 기록 상세 카드 · [저장] · [인증] · 오늘 칩(가짜 로그인 + 가짜 서버).
+  "e2e-page-cert-records.mjs": /^\/(log|today|board)\//,
   // ㉑ 21-P2: 틀 블록 · 근력 칩 → 목록 · 준비 바닥 0 · [다른 동작으로](따라 하기 겹침).
   "e2e-page-kit.mjs": /^\/(train|today)\//,
   "e2e-page-misc.mjs": /^\/($|help\/|places\/$|premium\/|start\/|today\/|404)/,

@@ -55,7 +55,8 @@ test("인라인 스크립트는 머리에서 다른 스크립트보다 먼저 �
 test("OverlayButton 과 앱 받기 링크가 data-overlay 를 단다", () => {
   assert.match(overlayButton, /<button type="button" data-overlay=\{overlay\} onClick=\{\(\) => openOverlay\(overlay\)\} \{\.\.\.rest\}>/);
   assert.match(overlayButton, /data-overlay="phone"\s*\n\s*href=\{PLAY_URL\}/);
-  assert.match(read("app/log/[id]/RunDetailView.tsx"), /data-overlay="phone" onClick=\{send\}>휴대폰으로 보내기</);
+  // 기록 상세의 옛 "공유 카드 만들기" 창(휴대폰으로 보내기)은 20-P2 에서 뺐어요 — 기록 카드 [저장] · [인증]이 대신해요. 앱에서 숨길 보내기 버튼이 남아 있으면 안 돼요.
+  assert.doesNotMatch(read("app/log/[id]/RunDetailView.tsx"), /휴대폰으로 보내기/);
 });
 
 test("CSS: 앱일 때만 왼쪽 메뉴 줄·보내기 버튼을 숨기고 본문을 왼쪽 끝까지", () => {
