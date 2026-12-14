@@ -5,6 +5,7 @@ import { AppShell } from "@/components/shell";
 import { pageMeta } from "@/lib/seo";
 import { PlanBoard } from "./PlanBoard";
 import "./plan.css";
+import "@/components/plan-day/plan-day.css";
 
 export const metadata: Metadata = pageMeta({
   title: "내 플랜",
