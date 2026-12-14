@@ -228,11 +228,11 @@ test("최근 목록 빼기(따라 하기와 같은 robom:kit:recent:v1 · 근력
   assert.match(storeSource, /rememberRecent\("strength", date, STRENGTH_SALT, picks\)/);
 });
 
-test("메뉴: 위 메뉴 \"근력\" = /train/#strength(헬스 탭 #gym 은 근력 탭 맨 아래 [헬스 기록])", () => {
+test("메뉴: 위 메뉴 \"근력\" = /train/strength/(헬스 쪽 /train/gym/ 은 근력 탭 맨 아래 [헬스 기록] · 위 탭, v2 틀 1차 진짜 주소)", () => {
   const nav = readFileSync(new URL("../components/shell/nav.tsx", import.meta.url), "utf8");
-  assert.match(nav, /\{ key: "gym", label: "근력", href: "\/train\/#strength" \}/);
-  assert.doesNotMatch(nav, /href: "\/train\/#gym"/);
+  assert.match(nav, /item\("gym", "근력", "\/train\/strength\/"\)/);
+  assert.doesNotMatch(nav, /"\/train\/(#gym|gym\/)"/);
   const tab = readFileSync(new URL("../components/kit/StrengthTab.tsx", import.meta.url), "utf8");
-  assert.match(tab, /<a className="kt-gym" href="\/train\/#gym">헬스 기록<\/a>/);
+  assert.match(tab, /<a className="kt-gym" href="\/train\/gym\/">헬스 기록<\/a>/);
   assert.match(tab, /kit=\{\{ setup: running\.setup, level \}\}/, "따라 하기 = 21-P2 화면([다른 동작으로] · [쉬운 걸로]) · 수준 = 회원 수준(손님 3)");
 });

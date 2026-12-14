@@ -199,14 +199,14 @@
       "smallTap": 3
     },
     "styles/shell.css": {
-      "pxFont": 37,
+      "pxFont": 32,
       "rawColor": 43,
       "smallTap": 5
     },
     "styles/ui.css": {
       "pxFont": 29,
       "rawColor": 30,
-      "smallTap": 10
+      "smallTap": 9
     }
   }
 }
