@@ -276,7 +276,7 @@ try {
   // ── 회원에게 예시 러너(피리) 자료가 내 것처럼 보이지 않음(QA 2): 훈련 · 프리미엄 · 설정 ──
   await withMember(1440, 1000, async (page) => {
     // 훈련(⑱-1 판 Fit): 회원은 손님 미리 보기의 ★ 오늘 플랜(예시 러너 롱런)이 없고, 수준을 아직 안 골랐으면 "예시"라고 밝혀요.
-    await open(page, "/train/", ".fp-level");
+    await open(page, "/train/run/", ".fp-level");
     await page.waitForFunction(() => !document.querySelector(".fp-star"), null, { timeout: 20_000 });
     const train = await page.locator("main").innerText();
     assert.doesNotMatch(train, /Lv\.23|10K 50분 깨기|4\/10주|피리|오늘 플랜/, "훈련: 예시 러너 값 없음");

@@ -36,8 +36,12 @@ test("플래그가 없거나 1 이면 '카카오·네이버·Google' 순서", ()
 /** 주석을 뺀 코드(글은 남는다). */
 const code = (text) => text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");
 
-test("로그인 화면 글(login · LoginPanel · LoginSheet · MemberGate · ShellAuth)에 로그인 방법 이름을 박지 않는다", async () => {
-  for (const path of ["app/login/page.tsx", "components/auth/LoginPanel.tsx", "components/auth/LoginSheet.tsx", "components/auth/MemberGate.tsx", "components/auth/ShellAuth.tsx"]) {
+test("로그인 화면 글(login · LoginPanel · LoginSheet · 회원 문 로그인 안내 · ShellAuth · 나 메뉴)에 로그인 방법 이름을 박지 않는다", async () => {
+  // 틀 1차 B: 회원 문의 로그인 안내 글은 MemberGate → GateLoginFirst 로 나뉘었다. MemberGate 에는 글이 남지 않았는지만 본다.
+  const gate = code(await readFile(`${site}components/auth/MemberGate.tsx`, "utf8"));
+  assert.doesNotMatch(gate, /네이버/, "MemberGate: '네이버'는 PROVIDER_NAMES 로");
+  assert.doesNotMatch(gate, /카카오\s*·\s*Google/, "MemberGate: 이름 목록은 PROVIDER_NAMES 로");
+  for (const path of ["app/login/page.tsx", "components/auth/LoginPanel.tsx", "components/auth/LoginSheet.tsx", "components/auth/GateLoginFirst.tsx", "components/auth/ShellAuth.tsx", "components/shell/MeMenu.tsx"]) {
     const body = code(await readFile(`${site}${path}`, "utf8"));
     assert.doesNotMatch(body, /네이버/, `${path}: '네이버'는 PROVIDER_NAMES 로`);
     assert.doesNotMatch(body, /카카오\s*·\s*Google/, `${path}: 이름 목록은 PROVIDER_NAMES 로`);
