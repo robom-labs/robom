@@ -11,7 +11,7 @@
 // 9) 오늘 2차 하루 하늘 띠: 누르면 풍선 · 화살표 키 · 화면 읽기 · [숫자] 줄 단추(표 아님) · 고른 시각 = 옷차림 시각 · 챙길 것.
 // 10) 오늘 2차: 폰 360 · 390 · 430 에서 쪽 전체 길이(머리줄 · 하단바 · 바닥글 포함) 2,400px 이하.
 // 12) 하루 하늘 띠 누른 상태: 360 · 390 · 768 · 1440 × 24시각 모두 — 풍선이 알약 줄 · 기온 · 깃발 · 시간 글자와 겹침 0, 화면 · 카드 밖 0.
-//     같은 시각 다시 누름 · 카드 바깥 누름 · Esc · Enter/Space 로 풀림, 알약 · [숫자] 줄도 다시 누르면 풀림(aria-pressed).
+//     카드 바깥 누름은 풍선만 닫음(고른 시각 · 누른 것 그대로), 같은 시각 다시 누름 = 닫혔으면 다시 열기 · 열렸으면 풀기, Esc · Enter/Space 로 풀림, 알약 · [숫자] 줄도 같은 규칙(aria-pressed).
 // v2 1차: 그림 아래 범례·쓰는 법 글 0 · 코치 말은 눌렀을 때만 · 알약 잘림 0(1번 단계에서).
 // 오늘 2차: 하늘 창(점수 한 줄 · 알약 3 · 로봄 러너 · 첫 화면 그림 한 장) · 마네킹 이름표 5 · 챙길 것 3 · 표 · 막대 · 반원 0 · 그림 아래 풀이 줄 0(1번 단계에서).
 // 모든 단계에서 위치 요청 0번. BROWSER=webkit 로 웹킷. E2E_TODAY_PORT 로 포트(기본 5000).
@@ -520,7 +520,7 @@ for (const [width, height] of [[768, 1024], [1440, 900]]) {
 }
 
 // 12) 하루 하늘 띠 누른 상태: 풍선이 띠 위 알약 줄 · 기온 글자 · 깃발 · 시간 글자를 덮지 않고, 화면 · 카드 밖으로 넘치지 않음(모든 시각).
-//     같은 시각을 다시 누르면 · 카드 바깥을 누르면 · Esc · Enter/Space 로 풀림.
+//     카드 바깥 누름은 풍선만 닫고(고른 시각 · 누른 것 그대로), 같은 시각을 다시 누르면 · Esc · Enter/Space 로 풀림.
 const tipHits = (page) => page.evaluate(() => {
   const tip = document.querySelector(".db-tip");
   if (!tip) return ["풍선 없음"];
@@ -554,13 +554,37 @@ for (const [width, height] of [[360, 780], [390, 844], [768, 1024], [1440, 900]]
   assert.equal(await page.locator(".db-tip").count(), 0, `${width}: 같은 시각 다시 누르면 풀림`);
   await hitHour(23);
   assert.equal(await page.locator(".db-tip").count(), 1, `${width}: 다시 누르면 다시 고름`);
-  // 카드 바깥 누름 → 풀림(카드 안 [그림] 단추는 그대로)
+  // 카드 바깥 누름 → 풍선만 닫힘: 누른 것(챙길 것 알약)은 그대로 받히고, 고른 시각은 띠에 남음(카드 안 [그림] 단추는 풍선 그대로)
   await page.locator(".db-seg button", { hasText: "그림" }).click();
   assert.equal(await page.locator(".db-tip").count(), 1, `${width}: 카드 안을 누르면 그대로`);
-  await page.locator("#td-wear-title").click();
-  assert.equal(await page.locator(".db-tip").count(), 0, `${width}: 카드 바깥을 누르면 풀림`);
-  // Esc → 풀림
+  const wearAt = await page.locator(".td-wear-at").innerText();
+  const carryPill = page.locator(".td-carry li:not([data-mine]) .td-carry-pill").first();
+  const carryName = await carryPill.locator("b").innerText();
+  const carryWas = await carryPill.getAttribute("aria-pressed");
+  await carryPill.click();
+  assert.equal(await page.locator(".db-tip").count(), 0, `${width}: 카드 바깥을 누르면 풍선 닫힘`);
+  assert.equal(await page.locator(".td-carry li:not([data-mine]) .td-carry-pill").first().locator("b").innerText(), carryName, `${width}: 바깥 누름 뒤 챙길 것 목록 그대로`);
+  assert.equal(await carryPill.getAttribute("aria-pressed"), carryWas === "true" ? "false" : "true", `${width}: 누른 챙길 것 알약이 받힘`);
+  assert.equal(await page.locator(".td-wear-at").innerText(), wearAt, `${width}: 옷차림 시각 그대로`);
+  assert.equal(await band.getAttribute("aria-valuenow"), "23", `${width}: 고른 시각 그대로`);
+  assert.match(await band.getAttribute("aria-valuetext") ?? "", /^밤 11시 /, `${width}: 화면 읽기도 고른 시각`);
   await band.scrollIntoViewIfNeeded();
+  const mark = await page.evaluate(() => {
+    const el = document.querySelector(".db-pick");
+    if (!el) return null;
+    const r = el.getBoundingClientRect(), b = document.querySelector(".db-band").getBoundingClientRect(), cs = getComputedStyle(el);
+    return { w: r.width, h: r.height, mid: (r.left + r.width / 2 - b.left) / b.width, opacity: Number(cs.opacity), visibility: cs.visibility };
+  });
+  assert.ok(mark && mark.w > 0 && mark.h > 0 && mark.opacity > 0 && mark.visibility === "visible", `${width}: 풍선이 닫혀도 고른 시각 표시가 띠에 보임 (${JSON.stringify(mark)})`);
+  assert.ok(Math.abs(mark.mid - 23.5 / 24) < 0.5 / 24, `${width}: 고른 표시가 23시 칸 (${mark.mid})`);
+  // 닫힌 뒤 같은 시각 누름 = 풍선 다시 열기, 열린 상태에서 같은 시각 = 고름 풀기
+  await hitHour(23);
+  assert.equal(await page.locator(".db-tip").count(), 1, `${width}: 닫힌 뒤 같은 시각을 누르면 풍선 다시 열림`);
+  assert.equal(await band.getAttribute("aria-valuenow"), "23", `${width}: 다시 열어도 같은 시각`);
+  await hitHour(23);
+  assert.equal(await page.locator(".db-tip").count(), 0, `${width}: 열린 풍선의 같은 시각을 다시 누르면 풀림`);
+  assert.equal(await page.locator(".db-pick").count(), 0, `${width}: 풀리면 고른 표시도 없음`);
+  // Esc → 풀림
   await hitHour(12);
   assert.equal(await page.locator(".db-tip").count(), 1, `${width}: 다시 고름`);
   await page.keyboard.press("Escape");

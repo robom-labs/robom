@@ -2,7 +2,8 @@
 // 오늘 2차(T2-W): 하루 하늘 띠 — 0~24시가 한 줄(판 Today "SKYBAND"). 해가 지나가는 하늘(그 동네 해 뜨고 지는 시각),
 // 구름 · 비 · 눈, 좋은 때 깃발 1·2·3, 비 오는 때 아래 파란 줄, 지금 바늘. 누르거나 끌면(또는 화살표 키) 그 시각 풍선(점수 · 기온 · 바람 · 비).
 // [숫자]를 누르면 3시간마다 줄(표가 아닌 줄 단추). 막대 그래프 · 표 · 그림 아래 풀이 글 없음. 계산은 lib/today-sky.
-// 풍선은 띠 아래(알약 줄 · 기온 · 깃발 · 시간 글자를 덮지 않게). 같은 시각을 다시 누름 · 카드 바깥 누름 · Esc · Enter/Space 로 풀림.
+// 풍선은 띠 아래(알약 줄 · 기온 · 깃발 · 시간 글자를 덮지 않게). 카드 바깥 누름은 풍선만 닫음(고른 시각 · 옷차림은 그대로, 누른 것도 그대로 받힘).
+// 고른 시각을 다시 누름: 풍선이 열려 있으면 고름 풀기, 닫혀 있으면 다시 열기(띠 · 알약 · [숫자] 줄 모두). Esc · Enter/Space 도 풀기.
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { bandStops, flagsOf, isDark, numberRows, rainRuns, sunAt, type StripHour, type SunHours } from "@/lib/today-sky";
 import type { Run } from "@/lib/today-model";
@@ -43,7 +44,9 @@ export function DayBand({ strip, sun, ranks, now, selected, onSelect, title, fro
     return (index - start) % 2 === 0;
   });
 
-  const pick = (hour: number) => onSelect(Math.max(0, Math.min(23, hour)));
+  const [tip, setTip] = useState(true);
+  const pick = (hour: number) => { setTip(true); onSelect(Math.max(0, Math.min(23, hour))); };
+  const again = () => (tip ? onSelect(null) : setTip(true));
   // [숫자] 줄: 3시간마다 + 띠에서 고른 시각. 줄을 누를 때는 줄 목록이 그대로(누른 줄 위 칸이 빠지며 밀리지 않게) — 그때 있던 덧칸을 붙들어 둔다.
   const [pinned, setPinned] = useState<number | null>(null);
   const baseRows = numberRows(from, null);
@@ -67,17 +70,23 @@ export function DayBand({ strip, sun, ranks, now, selected, onSelect, title, fro
     if (press.current) press.current.off = false;
     pick(hour);
   };
-  const onUp = () => { if (press.current?.off) onSelect(null); press.current = null; };
-  // 카드 바깥을 누르거나 Esc: 풀림. 고른 시각이 있을 때만 듣는다.
+  const onUp = () => { if (press.current?.off) again(); press.current = null; };
+  // 카드 바깥 누름: 풍선만 닫음(풍선이 열려 있을 때만 들음 · 누른 것은 막지 않음). Esc: 고름 풀기(고른 시각이 있을 때만 들음).
+  // pointerdown 이 아니라 click 에서 닫는다 — 누르는 사이에 풍선 줄이 빠지며 아래가 올라가면 뗀 자리가 달라져 누른 것이 안 받히므로.
   const card = useRef<HTMLElement>(null);
   const open = selected != null;
+  const shown = open && tip;
+  useEffect(() => {
+    if (!shown) return;
+    const away = (event: Event) => { if (!(event.target instanceof Node && card.current?.contains(event.target))) setTip(false); };
+    document.addEventListener("click", away, true);
+    return () => document.removeEventListener("click", away, true);
+  }, [shown]);
   useEffect(() => {
     if (!open) return;
-    const away = (event: Event) => { if (!(event.target instanceof Node && card.current?.contains(event.target))) onSelect(null); };
     const esc = (event: globalThis.KeyboardEvent) => { if (event.key === "Escape") onSelect(null); };
-    document.addEventListener("pointerdown", away);
     document.addEventListener("keydown", esc);
-    return () => { document.removeEventListener("pointerdown", away); document.removeEventListener("keydown", esc); };
+    return () => document.removeEventListener("keydown", esc);
   }, [open, onSelect]);
   const onKey = (event: KeyboardEvent<HTMLDivElement>) => {
     const step: Record<string, number> = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -3, PageUp: 3 };
@@ -100,7 +109,7 @@ export function DayBand({ strip, sun, ranks, now, selected, onSelect, title, fro
       {(flags.length > 0 || rains.length > 0) && (
         <div className="db-pills">
           {flags.map((flag) => (
-            <button key={flag.no} type="button" className="db-rank" data-no={flag.no} aria-pressed={selected != null && selected >= flag.a && selected < flag.b} onClick={() => (selected != null && selected >= flag.a && selected < flag.b ? onSelect(null) : pick(flag.a))} aria-label={`${flag.no}등 ${tipHour(flag.a)}부터 평균 ${flag.avg}점`}>
+            <button key={flag.no} type="button" className="db-rank" data-no={flag.no} aria-pressed={selected != null && selected >= flag.a && selected < flag.b} onClick={() => (selected != null && selected >= flag.a && selected < flag.b ? again() : pick(flag.a))} aria-label={`${flag.no}등 ${tipHour(flag.a)}부터 평균 ${flag.avg}점`}>
               <b>{flag.no}</b>{runText(flag.a, flag.b)}
             </button>
           ))}
@@ -133,7 +142,7 @@ export function DayBand({ strip, sun, ranks, now, selected, onSelect, title, fro
           {now != null && <i className="db-now" style={{ left: pct(now) }} />}
         </div>
         <p className="db-axis" aria-hidden="true">{AXIS.map((hour) => <span key={hour} style={{ left: pct(hour) }}>{hour}시</span>)}</p>
-        {current && (
+        {current && tip && (
           <div className="db-tipline" aria-hidden="true">
             <i className="db-tip-arrow" style={{ "--at": pct(current.hour + 0.5) } as CSSProperties} />
             <div className="db-tip" style={tipLeft}>
@@ -152,7 +161,7 @@ export function DayBand({ strip, sun, ranks, now, selected, onSelect, title, fro
               const cell = at(hour);
               if (!cell) return null;
               return (
-                <button key={hour} type="button" className="db-row" aria-pressed={selected === hour} onClick={() => { setPinned(extraRow); if (selected === hour) onSelect(null); else pick(hour); }} aria-label={hourSay(cell)}>
+                <button key={hour} type="button" className="db-row" aria-pressed={selected === hour} onClick={() => { setPinned(extraRow); if (selected === hour) again(); else pick(hour); }} aria-label={hourSay(cell)}>
                   <b>{hour}시</b><Glyph name={skyGlyph(cell.cond, isDark(hour + 0.5, sun))} size={20} /><span className="num">{Math.round(cell.temp)}°</span><span>{Math.round(cell.wind)}m/s</span><span>{Math.round(cell.pop)}%</span><b className="num" data-level={cell.level}>{cell.score}</b>
                 </button>
               );
