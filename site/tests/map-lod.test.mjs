@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   BUBBLE_PREFIX, CLUSTER_PREFIX, LAYERS, MAX_ZOOM, MIN_ZOOM, clampZoom, clusterPins, colorMix, kmTicks, layerZoomTarget, lodItems,
-  mapMode, modeFeatures, parseViewQuery, placeLabels, ringGradient, scaleBar, spreadCounts, viewQuery, wheelZoomDelta, worldPx, zoomToFit,
+  KOREA_BOUNDS, inBounds, mapMode, modeFeatures, parseViewQuery, placeLabels, ringGradient, scaleBar, searchAreaOf, spreadCounts, viewQuery, wheelZoomDelta, worldPx, zoomToFit,
 } from "../components/map/lod.ts";
 
 const pin = (id, lat, lng, extra = {}) => ({ id, lat, lng, label: id, ...extra });
@@ -158,4 +158,18 @@ test("spreadCounts: 겹치는 숫자 핀은 벌리고, 숫자 없는 핀은 그�
 test("lodItems: 미리 센 숫자 핀(1 이어도)은 숫자 핀", () => {
   const { items } = lodItems([pin("s", 37.5, 127, { count: 1 })], 7, { lod: false });
   assert.equal(items[0].kind, "cluster");
+});
+
+test("searchAreaOf: 옮긴 직후 누르면 지금 자리로 찾음(멈춤 알림은 그 전 자리)", () => {
+  // 마지막 멈춤 = 전국(멈춤 알림은 지도가 멈추고 140ms 뒤라, 막 당긴 자리는 아직 안 옴). 지금 = 서울 한강 근처로 당긴 자리.
+  const stopped = { view: { lat: 35.85, lng: 127.5, zoom: 7 }, bounds: KOREA_BOUNDS };
+  const now = { view: { lat: 37.525, lng: 126.95, zoom: 14 }, bounds: [37.5, 126.9, 37.55, 127.0] };
+  const area = searchAreaOf(now, stopped);
+  assert.equal(area, now, "지금 자리");
+  const inside = ALL.filter((place) => inBounds(place, area.bounds)).map((place) => place.id);
+  assert.deepEqual(inside, ["a", "b", "c", "d"], "부산은 빠짐");
+  assert.ok(inside.length < ALL.filter((place) => inBounds(place, stopped.bounds)).length, "전국보다 적음");
+  // 지도 크기를 아직 못 쟀으면(지금 자리 없음) 마지막 멈춤 자리, 둘 다 없으면 찾지 않음.
+  assert.equal(searchAreaOf(null, stopped), stopped);
+  assert.equal(searchAreaOf(undefined, undefined), null);
 });

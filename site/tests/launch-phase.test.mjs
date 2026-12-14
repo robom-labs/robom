@@ -8,7 +8,7 @@ import { register } from "node:module";
 import test from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import vm from "node:vm";
-import { findForbidden, pendingOver, premiumLinks, scanOpenPages, visibleParts } from "../scripts/lib/open-scan.mjs";
+import { findForbidden, hiddenMarkers, pendingOver, premiumLinks, scanOpenPages, visibleParts } from "../scripts/lib/open-scan.mjs";
 
 register("./support/ts-resolve.mjs", import.meta.url);
 
@@ -272,4 +272,26 @@ test("다른 묶음 몫(OPEN_PENDING)은 세고 · 적어 둔 개수보다 늘�
   // 22-P1(잠금 풀기)이 들어와 그 줄을 지웠다: 훈련 · 플랜 · 기록 · 오늘 · 내 정보는 이제 막는 쪽(찾으면 바로 실패).
   assert.doesNotMatch(e2e, /owner: "22-P1/, "22-P1 줄 지움");
   assert.match(e2e, /pendingOver\(row\.owner, tally\.get\(row\.owner\), row\.max\)/);
+});
+
+test("가린 부품 표시(hiddenMarkers): class 는 이름 하나씩 · 읽어 주는 글은 \"프리미엄 전용\"이 들어 있으면 잡는다", () => {
+  // 라이브에 보였던 둘(12/14): 오늘 준비도 · 내 정보 예상 기록의 흐림 카드. 옛 검사(글자가 똑같을 때만)는 못 잡았다.
+  const today = '<body><div class="ins-rdl" role="group" aria-label="오늘 준비도 · 프리미엄 전용"><p aria-hidden="true" class="ins-blur"><b>준비도 보통</b></p></div></body>';
+  assert.deepEqual(hiddenMarkers(today), ['aria-label="오늘 준비도 · 프리미엄 전용"', 'class="ins-blur"']);
+  const me = '<body><div class="ins-locked ins-skill-body" role="group" aria-label="예상 기록 · 프리미엄 전용"><div class="ins-blur" aria-hidden="true" inert="">52:10</div><p class="ins-unlock"><button>x</button></p></div></body>';
+  assert.deepEqual(hiddenMarkers(me), ['class="ins-locked"', 'aria-label="예상 기록 · 프리미엄 전용"', 'class="ins-blur"', 'class="ins-unlock"']);
+  // 다른 이름과 같이 있어도 · 뒤에 있어도 잡는다
+  assert.deepEqual(hiddenMarkers('<a class="row sh-pm" href="/x/">a</a><span class="ui-chip ui-pchip">b</span>'), ['class="sh-pm"', 'class="ui-pchip"']);
+  assert.deepEqual(hiddenMarkers('<span class="ui-locked" role="img" aria-label="프리미엄 전용 값"><span class="ui-locked-value" aria-hidden="true">4:55</span></span>'),
+    ['aria-label="프리미엄 전용 값"', 'class="ui-locked-value"', 'class="ui-locked"']);
+  assert.deepEqual(hiddenMarkers('<span class="ins-tasting">x</span><img alt="자세 점수 · 프리미엄 전용" src="a.png">'), ['class="ins-tasting"', 'alt="자세 점수 · 프리미엄 전용"']);
+  // 비슷한 이름은 아니다 · 스크립트 · 주석 안 글은 화면이 아니다 · 열린 화면은 0
+  assert.deepEqual(hiddenMarkers('<p class="ins-blurb sh-pmx ui-pchips">a</p><script>const c = "ins-blur";</script><!-- <i class="ins-locked"> -->'), []);
+  assert.deepEqual(hiddenMarkers('<div class="ins-rdl" data-tone="mid"><p><b>준비도 보통 → 그대로</b><small>잠 7시간 10분</small></p></div>'), []);
+  // 훑기: 막는 쪽이면 실패 · 다른 묶음 쪽도 ui-locked 말고는 실패
+  const opts = { pending: [{ routes: /^\/races\//, owner: "D1", max: { pages: 1, words: {}, links: 0 } }] };
+  const meFails = scanOpenPages([{ route: "/me/", html: me }], opts).failures;
+  for (const marker of ['class="ins-locked"', 'aria-label="예상 기록 · 프리미엄 전용"', 'class="ins-blur"', 'class="ins-unlock"']) assert.ok(meFails.includes(`/me/: ${marker}`), `/me/: ${marker}`);
+  const raceFails = scanOpenPages([{ route: "/races/a/", html: '<body><div class="ins-locked" aria-label="내 예상 기록 · 프리미엄 전용"><span class="ui-locked"><span class="ui-locked-value">x</span></span></div></body>' }], opts).failures;
+  assert.deepEqual(raceFails, ['/races/a/: class="ins-locked"', '/races/a/: aria-label="내 예상 기록 · 프리미엄 전용"']);
 });
