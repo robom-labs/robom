@@ -96,7 +96,7 @@ async function checkUnlocked(browser) {
     page.on("pageerror", (error) => errors.push(error.message));
     const tab = (name) => page.locator(`.tr-tabs .ui-seg button:has-text("${name}")`).click();
 
-    // 훈련: 러닝(고르는 표 · 대회 속도 훈련 #id 창 페이스 숫자 · 넣기) · 근력(긴 프로그램 줄 없음) · 식단
+    // 훈련(네 탭 · §64-7): 러닝(고르는 표 · 대회 속도 훈련 #id 창 페이스 숫자 · 넣기) · 근력(#strength 키트 목록) · 헬스(#gym · 긴 프로그램 줄) · 식단
     assert.equal((await openPage(page, "/train/"))?.status(), 200);
     await auditLocks(page, `${width} /train 러닝`);
     await page.goto("about:blank"); // 같은 쪽의 # 만 바꾸면 새로 불러오지 않아서
@@ -108,8 +108,11 @@ async function checkUnlocked(browser) {
     await auditLocks(page, `${width} /train 자세히 보기`, "dialog.tr-sheet[open]");
     await sheet.locator('button[aria-label="설명 닫기"]').click();
     await tab("근력");
-    await page.locator(".tr-pgs").waitFor();
+    await page.locator(".kt-list .kt-item").first().waitFor();
     await auditLocks(page, `${width} /train 근력`);
+    await tab("헬스");
+    await page.locator(".tr-pgs").waitFor();
+    await auditLocks(page, `${width} /train 헬스`);
     await tab("식단");
     await auditLocks(page, `${width} /train 식단`);
 
