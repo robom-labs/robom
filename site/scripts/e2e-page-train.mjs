@@ -254,14 +254,37 @@ try {
           const drawerTitle = async () => (await page.locator(".fp-drawer-head h2").innerText()).trim();
           const focusIn = (sel) => page.evaluate((s) => Boolean(document.activeElement?.closest(s)), sel);
           const focusedLabel = () => page.evaluate(() => document.activeElement?.getAttribute("aria-label") ?? null);
+          // 서랍 · 고른 칸 · 고르기 상자를 같은 순간에 한 번에 잰다(따로 재면 그 사이 화면이 바뀐 것과 가려낼 수 없음 · CI b4r · b8b).
+          // 실패하면 그 순간의 화면 상태(서랍 수 · data-drawer · 비킨 폭 · 폭 조건 · history 칸)를 같이 적는다.
           const clear = async () => {
-            const box = await rect(page, ".fp-drawer");
-            const vw = await page.evaluate(() => document.documentElement.clientWidth);
-            assert.ok(Math.abs(box.w - 304) <= 1 && Math.abs(box.right - vw) <= 1, `${width}: 서랍 304 · 오른쪽 끝 ${JSON.stringify(box)} / ${vw}`);
-            const cell = await rect(page, '.fp-table .fp-cell[aria-pressed="true"]');
+            const s = await page.evaluate(() => {
+              const r = (el) => { if (!el) return null; const b = el.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height, right: b.right, bottom: b.bottom }; };
+              const fp = document.querySelector(".fp");
+              const pressed = [...document.querySelectorAll('.fp-table .fp-cell[aria-pressed="true"]')];
+              return {
+                vw: document.documentElement.clientWidth,
+                box: r(document.querySelector(".fp-drawer")),
+                cell: r(pressed[0]),
+                fp: r(fp),
+                wrap: r(document.querySelector(".fp-tablewrap")),
+                table: r(document.querySelector(".fp-table")),
+                drawers: document.querySelectorAll(".fp-drawer").length,
+                pressed: pressed.length,
+                pickers: document.querySelectorAll(".fp").length,
+                attr: fp ? fp.getAttribute("data-drawer") : null,
+                pad: fp ? getComputedStyle(fp).paddingRight : null,
+                band: window.matchMedia("(min-width: 1440px) and (max-width: 1679px)").matches,
+                layer: window.history.state?.__robomLayer?.depth ?? 0,
+                focus: document.activeElement?.className ?? null,
+              };
+            });
+            const note = JSON.stringify(s);
+            const { box, cell, vw } = s;
+            assert.ok(box && cell, `${width}: 서랍과 고른 칸이 있음 ${note}`);
+            assert.ok(Math.abs(box.w - 304) <= 1 && Math.abs(box.right - vw) <= 1, `${width}: 서랍 304 · 오른쪽 끝 ${note}`);
             const hit = cell.right > box.x && cell.x < box.right && cell.bottom > box.y && cell.y < box.bottom;
-            assert.equal(hit, false, `${width}: 고른 칸이 서랍 밑 ${JSON.stringify(cell)} / ${JSON.stringify(box)}`);
-            assert.ok(cell.x >= 0 && cell.right <= box.x, `${width}: 고른 칸은 서랍 왼쪽에 다 보임 ${JSON.stringify(cell)}`);
+            assert.equal(hit, false, `${width}: 고른 칸이 서랍 밑 ${note}`);
+            assert.ok(cell.x >= 0 && cell.right <= box.x, `${width}: 고른 칸은 서랍 왼쪽에 다 보임 ${note}`);
           };
           assert.equal(await drawer.count(), 0, `${width}: 처음엔 서랍 없음`);
           assert.equal(await shown(page, ".fp-side"), false, `${width}: 늘 열린 자세히 없음`);
@@ -445,9 +468,31 @@ try {
     // 넓은 PC(1680~ · 3단): 폰 미리보기는 오른쪽 칸(304)에 늘 보이고, 접은 단추 · 여는 칸은 없음.
     await page.locator(".tr-phone .pd-phone").waitFor();
     assert.equal(await shown(page, ".tr-phone"), true, `${width}: 폰 칸 보임`);
-    const phoneCol = await rect(page, ".tr-phone");
-    assert.ok(Math.abs(phoneCol.w - 304) <= 1, `${width}: 폰 칸 304 ${phoneCol.w}`);
-    assert.ok(phoneCol.x >= (await rect(page, ".tr-maincol")).right, `${width}: 폰 칸은 본문 오른쪽`);
+    // 폰 칸과 본문을 같은 순간에 한 번에 잰다(따로 재면 그 사이 화면이 바뀐 것과 가려낼 수 없음 · CI b4r). 실패하면 그 순간의 배치를 같이 적는다.
+    const cols = await page.evaluate(() => {
+      const r = (el) => { if (!el) return null; const b = el.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height, right: b.right, bottom: b.bottom }; };
+      const box = document.querySelector(".tr-cols");
+      const main = document.querySelector("main.tr-main");
+      const style = box ? getComputedStyle(box) : null;
+      return {
+        vw: document.documentElement.clientWidth,
+        phone: r(document.querySelector(".tr-phone")),
+        maincol: r(document.querySelector(".tr-maincol")),
+        cols: r(box),
+        page: r(main),
+        attr: box ? box.getAttribute("data-phone") : null,
+        display: style ? style.display : null,
+        tracks: style ? style.gridTemplateColumns : null,
+        kids: box ? [...box.children].map((el) => el.className) : [],
+        max: main ? getComputedStyle(main).maxWidth : null,
+        wide: window.matchMedia("(min-width: 1680px)").matches,
+      };
+    });
+    const colsNote = JSON.stringify(cols);
+    const phoneCol = cols.phone;
+    assert.ok(phoneCol && cols.maincol, `${width}: 폰 칸과 본문이 있음 ${colsNote}`);
+    assert.ok(Math.abs(phoneCol.w - 304) <= 1, `${width}: 폰 칸 304 ${colsNote}`);
+    assert.ok(phoneCol.x >= cols.maincol.right, `${width}: 폰 칸은 본문 오른쪽 ${colsNote}`);
     assert.equal(await page.locator(".tr-phone-fold, .tr-phone-panel").count(), 0, `${width}: 접은 단추 없음`);
     counts.phone += 1;
     const now = await tableSwipe(page);
