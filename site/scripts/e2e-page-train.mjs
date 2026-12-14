@@ -1,9 +1,9 @@
-// 훈련(/train/) 쪽을 실제 배포 결과(dist/static)에서 브라우저로 눌러 본다(⑱-1 판 Fit · ⑱-15).
+// 훈련(/train/run/ · /train/gym/ · /train/diet/, v2 틀 1차 진짜 주소) 쪽을 실제 배포 결과(dist/static)에서 브라우저로 눌러 본다(⑱-1 판 Fit · ⑱-15).
 // 11 폭(320 · 360 · 390 · 430 · 768 · 800 · 820 · 1024 · 1180 · 1280 · 1440): fitcheck 0 · 칩/칸 글자 가운데(1px) · 누르는 곳 44px · 하단바 가림 0 ·
 // 가로 넘침 0 · 보이는 코랄 주 버튼 1 · 트랙 그림 4크기 · 폭마다 배치(폰 카드 / 태블릿 세로 표 4칸 + 첫 칸 붙잡기 / 태블릿 가로 1024~1439 표 60 : 자세히 40 /
 // PC 1440~1679 표가 본문을 다 쓰고 자세히는 칸을 누르면 오른쪽 서랍(304 · 고른 칸을 덮지 않음 · ✕ · Esc · 초점 되돌림) / 1680~ 자세히 늘 보임).
 // 390 · 820 · 1440: 범위 밖 칸 → 가까운 시간 · [+ 넣기] → 새로 고친 뒤 남음 · [오늘 N분] · 걷기 · km/h · 유명 훈련 · 수준 칩 → 쉬운 화면.
-// 옛 주소 /train/#id 창의 [+ 오늘에 넣기] · 근력 · 식단(1차 고침), 접근성(axe) · 콘솔 오류.
+// 옛 주소 /train/ · /train/#gym · /train/#id 넘김, /train/run/#id 창의 [+ 오늘에 넣기] · 근력 · 식단(1차 고침), 접근성(axe) · 콘솔 오류.
 // 먼저 `npm run build && node scripts/prerender-static.mjs` 가 돌아 있어야 한다(`npm run test:e2e` 가 함께 돌린다).
 import assert from "node:assert/strict";
 import { mkdir, readFile } from "node:fs/promises";
@@ -44,10 +44,17 @@ async function axe(page, name) {
 async function open(page, path) {
   const response = await page.goto(`${baseUrl}${path}`, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')].every((link) => link.sheet));
-  await page.waitForFunction(() => { const button = document.querySelector(".fp-level, .tr-tabs button"); return Boolean(button) && Object.keys(button).some((key) => key.startsWith("__react")); });
+  await page.waitForFunction(() => { const button = document.querySelector(".fp-level, .tr-tabs a"); return Boolean(button) && Object.keys(button).some((key) => key.startsWith("__react")); });
   return response;
 }
-const tab = (page, name) => page.locator(`.tr-tabs .ui-seg button:has-text("${name}")`).click();
+// v2 틀 1차: 탭마다 진짜 주소(/train/run|gym|diet/). 탭 = 링크 → 새 쪽이 다 그려질 때까지 기다린다.
+const TAB_PATH = { 러닝: "/train/run/", 근력: "/train/gym/", 식단: "/train/diet/" };
+async function tab(page, name) {
+  await page.locator(`.tr-tabs a:has-text("${name}")`).click();
+  await page.waitForURL(`**${TAB_PATH[name]}`, { waitUntil: "load" });
+  await page.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')].every((link) => link.sheet));
+  await page.waitForFunction(() => { const link = document.querySelector('.tr-tabs a[aria-current="page"]'); return Boolean(link) && Object.keys(link).some((key) => key.startsWith("__react")); });
+}
 const readStore = (page, key) => page.evaluate((name) => JSON.parse(localStorage.getItem(name) || "null"), key);
 /** 저장된 블록 제목(모든 날 · 모든 줄). */
 const savedTitles = async (page) => {
@@ -130,13 +137,13 @@ try {
     await stubKmaWeather(context); // 윗줄 날씨 칩: 기상청 예보 파일(합친 뒤 404 콘솔 오류 막기)
     const page = await context.newPage();
     const errors = watchErrors(page);
-    await open(page, "/train/");
+    await open(page, "/train/run/");
 
     // ── 모든 폭: 겹침 · 잘림 · 글자 가운데 · 하단바 가림 0, 가로 넘침 0, 주 버튼 하나 ──
     assert.equal(await noOverflow(page), true, `${width}: 가로 스크롤`);
     assert.deepEqual(await fit(page, ".tr"), [], `${width}: 글자 맞춤(fitcheck)`);
     const center = [
-      ...(await offCenter(page, ".fp .ui-chip, .fp-mode button, .fp-today, .fp-colbtn, .tr-tabs .ui-seg button")),
+      ...(await offCenter(page, ".fp .ui-chip, .fp-mode button, .fp-today, .fp-colbtn, .tr-tabs .ui-seg a")),
       ...(phone ? [] : await offCenter(page, ".fp-table .fp-cell")),
     ];
     assert.deepEqual(center, [], `${width}: 칩 · 칸 글자 가운데`);
@@ -341,7 +348,7 @@ try {
       assert.equal(line, titles.length, `${width}: 오늘 줄`);
       assert.ok(await page.locator(".fp-todayline li[data-suggested]").count() >= 1, `${width}: 제안은 흐리게`);
       await page.reload({ waitUntil: "domcontentloaded" });
-      await open(page, "/train/");
+      await open(page, "/train/run/");
       assert.equal(await page.locator(".fp-todayline li").count(), line, `${width}: 새로 고친 뒤 남음`);
       assert.deepEqual(await savedTitles(page), titles, `${width}: 저장 그대로`);
       // ── [오늘 N분]: 추천 1 + 다른 것 2 → 넣기 ──
@@ -427,7 +434,7 @@ try {
     await stubKmaWeather(context);
     const page = await context.newPage();
     const errors = watchErrors(page);
-    await open(page, "/train/");
+    await open(page, "/train/run/");
     const now = await tableSwipe(page);
     assert.equal(now.overflowX, "auto", `${width}: 표 상자 overflow-x auto`);
     assert.equal(now.flag, String(now.over), `${width}: 넘침 표시 ${JSON.stringify(now)}`);
@@ -452,13 +459,22 @@ try {
     await context.close();
   }
 
-  // ── 찾기(⌘K)의 옛 주소 /train/#id → 그 훈련법 창, [+ 오늘에 넣기] 진짜 저장 ──
+  // ── 찾기(⌘K)의 주소 /train/run/#id → 그 훈련법 창(옛 /train/#id 는 쪽 안 한 줄이 /train/run/#id 로 넘긴다), [+ 오늘에 넣기] 진짜 저장 ──
   for (const [width, height] of [[1440, 900], [390, 844]]) {
     const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: "reduce", hasTouch: width < 768 });
     await stubKmaWeather(context);
     const page = await context.newPage();
     const errors = watchErrors(page);
-    await open(page, "/train/#yasso-800");
+    if (width === 1440) {
+      // 옛 주소: /train/ → /train/run/ · /train/#gym → /train/gym/ · /train/#yasso-800 → /train/run/#yasso-800(정적 배포라 쪽 안 한 줄이 넘긴다).
+      await page.goto(`${baseUrl}/train/`, { waitUntil: "commit" });
+      await page.waitForURL("**/train/run/", { waitUntil: "load" });
+      await page.goto(`${baseUrl}/train/#gym`, { waitUntil: "commit" });
+      await page.waitForURL("**/train/gym/", { waitUntil: "load" });
+      await page.goto(`${baseUrl}/train/#yasso-800`, { waitUntil: "commit" });
+      await page.waitForURL("**/train/run/#yasso-800", { waitUntil: "load" });
+    }
+    await open(page, "/train/run/#yasso-800");
     const sheet = page.locator("dialog.tr-sheet[open]");
     await sheet.waitFor();
     assert.equal(await sheet.locator("h2").innerText(), "야소 800", `${width}: #id 로 열기`);
@@ -489,11 +505,11 @@ try {
     const sideOpen = width >= 1024 && !(width >= 1440 && width < 1680);
     assert.match(back[0], sideOpen ? /^\+ 오늘에 넣기$/ : /^오늘 \d+분$/, `${width}: 닫은 뒤 고르기 주 버튼 다시 보임`);
     await page.reload({ waitUntil: "domcontentloaded" });
-    await open(page, "/train/");
+    await open(page, "/train/run/");
     assert.ok((await savedTitles(page)).includes("야소 800"), `${width}: 새로 고친 뒤 남음`);
     // 22-P1(§65-1) 대회 속도 훈련 #race-pace-run: 옛 길(paid)은 자물쇠 · 본 훈련 페이스 숫자 없음, 열림은 잠금 없이 [+ 오늘에 넣기].
     await page.goto("about:blank");
-    await open(page, "/train/#race-pace-run");
+    await open(page, "/train/run/#race-pace-run");
     await sheet.waitFor();
     assert.equal(await sheet.locator("h2").innerText(), "레이스 페이스런", `${width}: 대회 속도 훈련 창`);
     if (premiumVisible) {
@@ -517,7 +533,7 @@ try {
     await stubKmaWeather(context);
     const page = await context.newPage();
     const errors = watchErrors(page);
-    await open(page, "/train/");
+    await open(page, "/train/run/");
     await tab(page, "근력");
     await page.waitForSelector(".tr-stage .tr-full");
     assert.equal(await noOverflow(page), true, `${width}: 근력 가로 스크롤`);
@@ -531,6 +547,11 @@ try {
       assert.equal(await page.locator("#tr-part-title").innerText(), "종아리");
       await page.locator(".tr-inset").click();
       await page.waitForSelector(".tr-stage .tr-full");
+      // 동작 자세히는 처음엔 닫힘(정적 HTML 설명 글 0) — 동작을 눌러 열면 같은 틀 7줄.
+      assert.equal(await page.locator(".tr-mdet").count(), 0, "동작 자세히: 누르기 전 닫힘");
+      await page.locator(".tr-movelist button").first().click();
+      await page.locator(".tr-mdet").waitFor();
+      assert.equal(await page.locator(".tr-movelist button[aria-pressed=\"true\"]").count(), 1, "누른 동작 하나 켜짐");
       assert.equal(await page.locator(".tr-mtb tr").count(), 7, "동작 자세히: 같은 틀 7줄");
       await page.locator('.tr-pgs button:has-text("러너 종아리 강화")').click();
       assert.equal(await page.locator(".tr-wk button").count(), 4, "4주 프로그램");

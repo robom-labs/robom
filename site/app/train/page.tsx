@@ -1,23 +1,20 @@
-// 훈련(24판 PcTrain·Train, LAYOUT_MAP §4): 러닝 훈련법 40가지 · 헬스 · 식단. 훈련법은 누구나 보는 공개 지식,
-// 오늘 플랜·내 훈련·예시 페이스는 예시 러너 피리(미리 보기)다.
+// 옛 주소 /train/ → 진짜 주소로 넘김(v2 틀 1차). 정적 배포라 서버 넘김 대신 맨 먼저 도는 한 줄:
+//   /train/#gym → /train/gym/ · /train/#diet → /train/diet/ · /train/#<훈련> → /train/run/#<훈련> · /train/ → /train/run/
+//   물음 줄(?run=<줄 id> 차례대로 진행 등)은 그대로 들고 간다.
+// 자바스크립트가 꺼져 있으면 noscript 새로 고침과 링크 하나. 검색엔진에는 /train/run/ 이 대표(canonical).
 import type { Metadata } from "next";
-import { AppShell } from "@/components/shell";
-import { TrainScreen } from "@/components/train/TrainScreen";
-import { WORKOUT_LIBRARY } from "@/data/train-library";
 import { pageMeta } from "@/lib/seo";
-import "./train.css";
 
-export const metadata: Metadata = pageMeta({
-  title: "훈련",
-  description: `러닝 훈련법 ${WORKOUT_LIBRARY.length}가지(이지런·템포런·야소 800·크루즈 인터벌) · 목적·시간·난이도·장소로 고르기 · 구조 그림과 예시 페이스 · 러너 헬스 · 롱런 날 식단. 로봄 훈련 화면 미리 보기.`,
-  path: "/train/",
-  index: false,
-});
+export const metadata: Metadata = pageMeta({ title: "훈련", description: "로봄 훈련: 러닝 · 근력 · 식단", path: "/train/run/", index: false });
 
-export default function TrainPage() {
+const MOVE = `try{var h=decodeURIComponent(location.hash.slice(1)),q=location.search;location.replace(h==="gym"?"/train/gym/"+q:h==="diet"?"/train/diet/"+q:"/train/run/"+q+(h?"#"+encodeURIComponent(h):""))}catch(e){location.replace("/train/run/"+location.search)}`;
+
+export default function TrainMovedPage() {
   return (
-    <AppShell active="train" preview>
-      <TrainScreen />
-    </AppShell>
+    <>
+      <script dangerouslySetInnerHTML={{ __html: MOVE }} />
+      <noscript dangerouslySetInnerHTML={{ __html: '<meta http-equiv="refresh" content="0;url=/train/run/">' }} />
+      <main id="main"><a href="/train/run/">훈련</a></main>
+    </>
   );
 }

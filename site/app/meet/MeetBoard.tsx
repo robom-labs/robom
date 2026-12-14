@@ -29,7 +29,9 @@ import { flagOn } from "@/data/meet-config";
 import { SIDO, sidoByName } from "@/data/regions";
 import { RAIN_POP_LINE, rainForDay, rainIntensity } from "@/lib/weather/rain-text";
 import { PREVIEW_ANCHOR, type PreviewClock } from "@/lib/preview-clock";
+import { PREMIUM_VISIBLE } from "@/lib/site";
 import { usePreviewClock } from "@/lib/use-preview-clock";
+import { useIsClient } from "@/lib/use-today";
 import { NEAR_KM, byDistance, kmFrom, kmWord, splitByHome, useMeetHome, type MeetHome } from "@/lib/meet-near";
 import { openRoomWindow, roomHref } from "@/lib/meet-room-window";
 
@@ -97,7 +99,8 @@ const courseHref = (place: { id: string; sido: string }) => {
   return slug ? `/places/${slug}/${place.id}/` : null;
 };
 
-export function MeetBoard() {
+/** view: 정모(/meet/) · 피드(/meet/feed/) — v2 틀 1차 진짜 주소. 위 탭은 두 주소를 잇는 링크. */
+export function MeetBoard({ view = "meet" }: { view?: "meet" | "feed" }) {
   const units = useUnits();
   const live = useLiveMeet();
   const clock = usePreviewClock();
@@ -107,7 +110,13 @@ export function MeetBoard() {
   const HOME: MeetHome = useMeetHome(src.home);
   const { local: LOCAL_MEETS, near: NEAR_MEETS, nation: NATION_MEETS } = splitByHome([...src.local, ...src.near, ...src.nation], HOME);
   const homeDefault = LOCAL_MEETS.some((meet) => meet.id === src.defaultId) ? src.defaultId : LOCAL_MEETS[0]?.id ?? NEAR_MEETS[0]?.id ?? NATION_MEETS[0]?.id ?? null;
-  const [tab, setTab] = useState<"meet" | "feed">("meet");
+  const tab = view;
+  // ㉒ open 단계: /meet/feed/(v2 틀 1차로 새로 생긴 쪽)는 정모와 같은 곁칸을 그리되 프리미엄 한도 글 · 이름표는 뺀다(22-M1 몫이 쪽 하나 늘지 않게).
+  const premiumCopy = PREMIUM_VISIBLE || view !== "feed";
+  // /meet/feed/ 정적 HTML 엔 사람이 쓴 글(피드 글 · 톡 미리보기)과 온도 구간 글을 넣지 않는다 — 화면이 뜬 뒤 브라우저에서 그린다
+  // (옛 /meet/ 피드 탭과 같음 · 설명 글 0). 자리는 같은 높이의 빈 틀로 잡아 둔다.
+  const client = useIsClient();
+  const later = view === "feed" && !client;
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("전체");
   const [sido, setSido] = useState<string>("전체");
   const [picked, setSelectedId] = useState<string | null>(null);
@@ -255,8 +264,8 @@ export function MeetBoard() {
       {live && <TempAppeal db={live.db} line={tempAppeal?.ledgerId ? { ledgerId: tempAppeal.ledgerId, label: tempAppeal.label, date: tempAppeal.date, applied: tempAppeal.applied } : null} onClose={() => setTempAppeal(null)} onDone={live.refresh} />}
       {state === "teen" ? <AgeLock>{live && <LiveBirthday live={live} />}</AgeLock> : <>
       <nav className="mt-tabs" aria-label="모임 보기">
-        <button type="button" aria-current={tab === "meet" ? "page" : undefined} onClick={() => setTab("meet")}>정모 <small>{allLocal.length}</small></button>
-        <button type="button" aria-current={tab === "feed" ? "page" : undefined} onClick={() => setTab("feed")}>피드</button>
+        <A href="/meet/" aria-current={tab === "meet" ? "page" : undefined}>정모 <small>{allLocal.length}</small></A>
+        <A href="/meet/feed/" aria-current={tab === "feed" ? "page" : undefined}>피드</A>
       </nav>
 
       <div className="mt-layout">
@@ -317,7 +326,7 @@ export function MeetBoard() {
               <div className="ui-section-head">
                 <h2 className="ui-h2" id="mt-feed-h">피드 <small className="mt-h2-meta">{HOME.city || HOME.label} 근처 · 가까운 순</small></h2>
               </div>
-              {src.live ? <div className="mt-empty"><p>피드 · 새 앱과 함께</p></div> : <FeedList home={HOME} />}
+              {src.live ? <div className="mt-empty"><p>피드 · 새 앱과 함께</p></div> : <FeedList home={HOME} later={later} />}
             </section>
           )}
         </div>
@@ -330,7 +339,7 @@ export function MeetBoard() {
 
           <section className="mt-rooms ui-card" aria-labelledby="mt-rooms-h">
             <div className="mt-side-head"><h2 id="mt-rooms-h">내 톡방</h2><A className="mt-more" href="/meet/chat/">톡방 목록</A></div>
-            <RoomLimit used={src.roomLimit.used ?? myRooms.length} run={src.roomLimit.run} limit={src.roomLimit.limit} runLimit={src.roomLimit.runLimit} />
+            <RoomLimit used={src.roomLimit.used ?? myRooms.length} run={src.roomLimit.run} limit={src.roomLimit.limit} runLimit={src.roomLimit.runLimit} premium={premiumCopy} />
             <ul className="mt-roomlist">
               {myRooms.map((room) => {
                 const next = room.meetId ? findMeet(room.meetId) : undefined;
@@ -340,7 +349,7 @@ export function MeetBoard() {
                       <span className="mt-room-ic" data-type={room.type}>{room.type === "크루" ? <IcUsers size={20} /> : <IcPin size={20} />}</span>
                       <span className="mt-room-t">
                         <b>{room.name}</b>
-                        <small>{room.last.who ? `${room.last.who}: ` : ""}{room.last.text}</small>
+                        {later ? <small aria-hidden="true">{"\u00a0"}</small> : <small>{room.last.who ? `${room.last.who}: ` : ""}{room.last.text}</small>}
                         {next && <small className="mt-room-next"><IcCal size={12} />다음 정모 {whenOf(next).big}</small>}
                       </span>
                       {room.unread > 0 && <span className="mt-badge" aria-label={`안 읽은 톡 ${room.unread}`}>{room.unread}</span>}
@@ -355,7 +364,7 @@ export function MeetBoard() {
           <section className="mt-me ui-card" aria-labelledby="mt-me-h">
             <div className="mt-side-head"><h2 id="mt-me-h">모임에서 보이는 나</h2></div>
             <div className="mt-me-who"><Avatar name={src.me.name} size={44} /><span><b>{src.me.name}</b><small>{src.me.area}{src.me.meets !== null ? ` · 정모 ${src.me.meets}번` : ""}</small></span></div>
-            <TempMeter value={src.me.temp} />
+            <TempMeter value={src.me.temp} later={later} />
             <h3 className="mt-why-h">왜 바뀌었나</h3>
             {src.why.length === 0 && <p className="mt-why-rule">변화 없음 · 처음 {TEMP_START}°</p>}
             <ul className="mt-why">
@@ -376,8 +385,8 @@ export function MeetBoard() {
               <InfoDot label="모임 규칙 더 보기" contentClassName="mt-rulemore">
                 <span><b>정모 열기</b><span>{(live ? live.eligibility?.meetMinTempOn : flagOn("meet.create_min_temp")) ? `러닝 온도 ${MEET_RULES.tempToOpen}° · ` : ""}최소 {MEET_RULES.minPeople}명 · {MEET_RULES.capMin}~{MEET_RULES.capMax}명</span></span>
                 <span><b>모이는 곳</b><span>네이버 지도 공공장소 · {MEET_RULES.openFrom}~{MEET_RULES.openTo}</span></span>
-                <span><b>톡방 참여</b><span>{ROOM_LIMIT}개 · 프리미엄 {ROOM_LIMIT_PREMIUM}개</span></span>
-                <span><b>크루방 운영</b><span>{RUN_LIMIT}개 · 프리미엄 {RUN_LIMIT_PREMIUM}개</span></span>
+                <span><b>톡방 참여</b><span>{ROOM_LIMIT}개{premiumCopy && ` · 프리미엄 ${ROOM_LIMIT_PREMIUM}개`}</span></span>
+                <span><b>크루방 운영</b><span>{RUN_LIMIT}개{premiumCopy && ` · 프리미엄 ${RUN_LIMIT_PREMIUM}개`}</span></span>
                 <span><b>1:1 대화</b><span>없음</span></span>
               </InfoDot>
             </div>
@@ -425,19 +434,22 @@ export function MeetBoard() {
 }
 
 /** 러닝 온도(여기서는 크게). 막대는 30°~45°, 처음 온도 36.5° 눈금. */
-function TempMeter({ value }: { value: number }) {
+function TempMeter({ value, later = false }: { value: number; later?: boolean }) {
   const at = (v: number) => `${((v - 30) / 15) * 100}%`;
   return (
     <div className="mt-meter">
       <div className="mt-meter-top"><TempPill value={value} big label /></div>
-      <p className="mt-meter-band" data-band={tempBand(value).band}>{tempBand(value).word} 구간 · {BAND_RANGE[tempBand(value).band]}</p>
+      {later
+        ? <p className="mt-meter-band" aria-hidden="true">{"\u00a0"}</p>
+        : <p className="mt-meter-band" data-band={tempBand(value).band}>{tempBand(value).word} 구간 · {BAND_RANGE[tempBand(value).band]}</p>}
       <div className="mt-meter-bar" aria-hidden="true"><i style={{ width: at(value) }} /><span style={{ left: at(TEMP_START) }} /></div>
       <p className="mt-meter-start" style={{ paddingLeft: `calc(${at(TEMP_START)} - 28px)` }}>처음 {TEMP_START}°</p>
     </div>
   );
 }
 
-function FeedList({ home }: { home: MeetHome }) {
+/** later: 정적 HTML(브라우저가 그리기 전) — 글 칸은 같은 높이의 빈 틀(.mt-feed-skel)만. */
+function FeedList({ home, later }: { home: MeetHome; later: boolean }) {
   const units = useUnits();
   const [cheered, setCheered] = useState<Set<string>>(() => new Set());
   const { FEED } = meetPreview(usePreviewClock());
@@ -450,7 +462,7 @@ function FeedList({ home }: { home: MeetHome }) {
         return (
           <li key={post.id} className="ui-card">
             <div className="mt-host"><Avatar name={post.who} size={36} /><span><b>{runner.name}</b><small>{post.when} · {post.where}{post.area.startsWith(home.label) ? "" : ` · ${post.area}`}</small></span><TempPill value={runner.temp} /></div>
-            <p className="mt-feed-text">{post.text}</p>
+            {later ? <p className="mt-feed-text mt-feed-skel" aria-hidden="true"><i /><i /></p> : <p className="mt-feed-text">{post.text}</p>}
             <p className="mt-feed-stat"><span><b className="num">{units.km(Number(post.km)).value}</b> {units.km(Number(post.km)).unit}</span><span><b className="num">{units.pace(post.pace).value}</b> {units.pace(post.pace).unit}</span></p>
             <button type="button" className={buttonClass({ size: "sm" })} aria-pressed={on} onClick={() => setCheered((prev) => { const next = new Set(prev); if (on) next.delete(post.id); else next.add(post.id); return next; })}>
               <IcThumb size={15} />{on ? "응원함" : "응원하기"} <b>{post.cheers + (on ? 1 : 0)}</b>

@@ -12,7 +12,7 @@ import { MenuIcon } from "@/components/shell/MenuIcon";
 import { NotifyBell } from "@/components/shell/NotifyBell";
 import { hubMenu } from "@/components/shell/hub-menu";
 import { NAV_ALL, NAV_GROUPS } from "@/components/shell/nav";
-import { PHONE_TABS } from "@/components/shell/phone-tabs";
+import { PHONE_TAB_LINES } from "@/components/shell/phone-tabs";
 import { openSearch } from "@/components/shell/overlay-bus";
 import { AppLink } from "@/components/shell/OverlayButton";
 import { A } from "@/components/ui/A";
@@ -22,9 +22,10 @@ import { LevelFrame } from "./LevelFrame";
 import { memberLevel } from "./level";
 import "./me-hub.css";
 
-const MENU = hubMenu(NAV_GROUPS, PHONE_TABS, { skip: ["me", "settings", "help"], subsOf: ["meet"] });
+// 틀 1차: 메뉴는 13줄 평평한 목록(안 칸 없음) → 아래 탭이 곧바로 여는 줄(주소 같은 줄)만 뺀다.
+const MENU = hubMenu(NAV_GROUPS, PHONE_TAB_LINES, { skip: ["me", "settings", "help"], subsOf: [] });
 /** 게시판(19-B1 이 메뉴 목록에 넣음)이 생기면 "내 글"이 그쪽으로. 그 전에는 칸을 그리지 않는다(없는 쪽으로 보내지 않게). */
-const BOARD = NAV_ALL.flatMap((entry) => [entry, ...(entry.subs ?? [])]).find((entry) => entry.href.startsWith("/board/")) ?? null;
+const BOARD = NAV_ALL.find((entry) => entry.href.startsWith("/board/")) ?? null;
 
 function MenuGlyph({ item }: { item: (typeof MENU)[number] }) {
   if (item.sub === "chat") return <NavIcon name="chat" size={22} />;
