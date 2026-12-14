@@ -161,7 +161,8 @@ test("눈에 띄는 것: 핀에 실어 보냄 · 30자 · 빈칸이면 안 보�
 });
 
 test("손님 개수: 1~2개는 수 없이 '있어요'(null) · 0개 동네는 줄 없음", () => {
-  const rows = [{ region_code: "서울 마포구", meetups: 9, few: false }, { region_code: "경기 광명시", meetups: null, few: true }];
+  // 서버는 0개 동네 줄을 안 주지만, 줘도(meetups 0) 그리지 않는다 — few 로 바꿔 "있어요"가 되면 안 됨.
+  const rows = [{ region_code: "서울 마포구", meetups: 9, few: false }, { region_code: "경기 광명시", meetups: null, few: true }, { region_code: "서울 은평구", meetups: 0, few: false }, { region_code: "서울 중구", meetups: 0, few: true }];
   const db = fakeDb({ meetup_counts_in: { data: rows, error: null } });
   return live.countMeetupsIn(db, ["서울 마포구", "경기 광명시", "서울 중구"]).then((result) => {
     assert.deepEqual(result.data.map((row) => [row.code, row.meetups]), [["서울 마포구", 9], ["경기 광명시", null]]);
