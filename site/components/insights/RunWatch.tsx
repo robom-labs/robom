@@ -10,6 +10,7 @@ import { NOT_GIVEN, SOURCE_NAMES } from "@/lib/insights/devices";
 import { formOfRun } from "@/lib/insights/form";
 import { daysBetween } from "@/lib/insights/stats";
 import type { RunMetrics } from "@/lib/insights/types";
+import { InfoDot } from "@/components/InfoDot";
 import { LockedBody, PremiumState } from "./Premium";
 import { Spark } from "./charts";
 import { useInsights, useInsightsSource } from "./state";
@@ -72,7 +73,7 @@ function FormScoreCard({ run }: { run: RunMetrics }) {
               <p className="ins-st5" aria-hidden="true">{[1, 2, 3, 4, 5].map((n) => <i key={n} data-on={n <= score.level || undefined} />)}</p>
             </div>
             <div className="ins-fx1">
-              <span>고칠 점 · {base}</span>
+              <span>고칠 점<InfoDot label="고칠 점 기준">{base}</InfoDot></span>
               <b>{score.fix ? (score.fix.key === "cadence" && run.cadence ? `케이던스 ${run.cadence} → ${run.cadence + 3}` : score.fix.text) : "지금 자세 유지"}</b>
               <small>{score.fix?.key === "cadence" ? KIND_FIX_SUB : "다음 달리기에서 하나만"}</small>
             </div>
