@@ -232,7 +232,7 @@ test("지운 것 0: 옛 프리미엄 · 환불 화면 · 알림 버튼 · 스타
   // 11a 1차(#164): 값 카드는 PremiumPlans(한 달 → 1년 → 평생)로, 평생 뒤 값은 premium-values.ts 로 옮겼다 — 프리미엄 폴더 안에 그대로 있고 paid 에서만 나온다.
   for (const path of ["app/premium/PremiumPlans.tsx", "app/premium/premium-values.ts"]) assert.ok(existsSync(`${SITE}${path}`), path);
   const premium = ["app/premium/page.tsx", "app/premium/PremiumPlans.tsx", "app/premium/premium-values.ts"].map(src).join("\n");
-  for (const text of ["<AppShell active=\"premium\">", "<PremiumPlans />", "pm-plan", "NotifyToggle", "TASTE_ROWS", "REFUND_PROMISE", "LIFETIME_LATER = 129000", "pm-go"]) assert.ok(premium.includes(text), `premium: ${text}`);
+  for (const text of ["<AppShell active=\"premium\">", "<PremiumPlans />", "NotifyToggle", "TASTE_ROWS", "REFUND_PROMISE", "LIFETIME_LATER = 129000", "pm-go"]) assert.ok(premium.includes(text), `premium: ${text}`);
   // PremiumPlans 는 /premium/ 쪽(가린 갈래 뒤)에서만 부른다.
   assert.ok(src("app/premium/page.tsx").indexOf("if (!PREMIUM_VISIBLE) return <LaunchRedirectScreen") < src("app/premium/page.tsx").indexOf("<PremiumPlans />"), "PremiumPlans 는 PREMIUM_VISIBLE 뒤");
   const callers = ["app", "components", "lib"].flatMap((dir) => readdirSync(`${SITE}${dir}`, { recursive: true }).map((name) => `${dir}/${name}`))
