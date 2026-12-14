@@ -3,7 +3,7 @@
 // /__e2e-supabase/rest/v1/rpc/<함수> · /rest/v1/<표> 로 진짜 요청을 보내서(시험이 받아 줌), 모든 요청 기록에 Supabase 와 같은 꼴로 남는다.
 // 폭 390 · 1440 마다(보통 브라우저):
 //   /plan/ 키보드로 블록 옮기기 · 서랍 ＋ 넣기 → /plan/new/?step=1 플랜 시작(10K · 초급 · 다음 · 오늘부터 시작하기)
-//   → /train/#yasso-800 [+ 오늘에 넣기] · [오늘 N분] 넣기 → /log/ ([오늘은 쉬기] · [되돌리기] · 기록 넣기 · "이 훈련 했어요?" — 회원에게 기록 판이 보일 때) → /today/
+//   → /train/run/#yasso-800 [+ 오늘에 넣기] · [오늘 N분] 넣기 → /log/ ([오늘은 쉬기] · [되돌리기] · 기록 넣기 · "이 훈련 했어요?" — 회원에게 기록 판이 보일 때) → /today/
 // 390 로봄 앱 웹 화면(UA RobomApp/): 안 올린 타이머 · 워치 기록을 심고 /today/ · /plan/ · /train/ · /log/ (앱 기록 올리기 자리).
 // 본다: 아래 WATCH 함수 · 표로 가는 요청 0 · 쪽마다 회원 머리줄(.sh-me[data-member]) · 기기 저장 그대로 · 시험 줄(가짜 창구 → 요청 기록) 살아 있음 · 콘솔 오류 0.
 // 스위치를 켜는 날(방침 30일 알림 시행일) 서버 방은 EXPECT_SERVER_SAVE_ON 과 이 시험을 일부러 고쳐야 한다(tests/save-off-e2e.test.mjs 가 둘을 맞춰 봄).
@@ -214,9 +214,9 @@ async function planFlow(page, width) {
   await page.waitForTimeout(3500);
 }
 
-// ── 훈련: /train/#yasso-800 [+ 오늘에 넣기] · [오늘 N분] ──
+// ── 훈련: /train/run/#yasso-800 [+ 오늘에 넣기] · [오늘 N분] ──
 async function trainFlow(page, width) {
-  await open(page, "/train/#yasso-800", `${width} 훈련`);
+  await open(page, "/train/run/#yasso-800", `${width} 훈련`);
   const sheet = page.locator("dialog.tr-sheet[open]");
   await sheet.waitFor();
   await sheet.locator(".ui-btn--primary").click();
@@ -225,7 +225,7 @@ async function trainFlow(page, width) {
   await sheet.waitFor({ state: "detached" }).catch(() => {});
   await settled(page);
   const before = (await blockTitles(page)).length;
-  await open(page, "/train/", `${width} 훈련`);
+  await open(page, "/train/run/", `${width} 훈련`);
   await page.waitForFunction(() => Object.keys(document.querySelector(".fp-today") ?? {}).some((key) => key.startsWith("__react")));
   await page.locator(".fp-today").click();
   const quick = page.locator("dialog.fp-sheet[open]");
@@ -309,7 +309,7 @@ try {
     await open(page, "/today/", "앱 390");
     assert.match(await page.evaluate(() => navigator.userAgent), /\bRobomApp\/\d/, "앱 UA");
     await probe(page, sent, "앱 390");
-    for (const path of ["/today/", "/plan/", "/train/", "/log/"]) {
+    for (const path of ["/today/", "/plan/", "/train/run/", "/log/"]) {
       await open(page, path, `앱 390 ${path}`);
       await visible(page);
       await page.waitForTimeout(1500);
