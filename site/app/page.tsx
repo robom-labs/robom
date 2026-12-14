@@ -1,7 +1,7 @@
 // robom.kr 첫 화면 "3초 새 판"(대개편 11a · 시안 보드 Home · OVERHAUL_PLAN ⑤ 첫 화면).
 // 처음 온 사람이 3초 안에 "오늘 뛰어도 되는지 알려 주는 곳 → 버튼 하나"를 알게: 앱 틀(손님도 같은 메뉴) 안에
 // ① 오늘 점수 카드 + [오늘 뛰어도 될까? 보기](코랄은 이것 하나) ② 큰 타일 4개(오늘·대회·러닝 코스·훈련)
-// ①-2 초보 입구 "어디서 시작할까요?" 그림 버튼 3개(⑱-2 · 판 Easy ①) ③ 곧 접수하는 대회 3개 ④ "홈 화면에 두기" 한 줄. 로그인은 오른쪽 위 작은 글자 버튼. 결정 2: 앱 받기(Play·QR)는 내렸다.
+// ②-2 타일 아래 초보 입구 "어디서 시작할까요?" 그림 버튼 3개(⑱-2 · 판 Easy ① — 360 첫 화면에 타일이 들게 타일 뒤) ③ 곧 접수하는 대회 3개 ④ "홈 화면에 두기" 한 줄. 로그인은 오른쪽 위 작은 글자 버튼. 결정 2: 앱 받기(Play·QR)는 내렸다.
 // 맨 아래 "지역·달별 대회 모아 보기"는 검색 로봇이 대회·코스 쪽을 찾는 길(§46, 첫 HTML 에 진짜 링크) — 사람 눈엔 접어 둠(v2 11a 1차 · 시안 Home).
 // 로그인했던 브라우저는 /today/ 로 바로 간다(worker/index.ts 가 <head> 바로 뒤에 끼우는 SIGNED_IN_HOME_SCRIPT).
 import type { Metadata } from "next";
@@ -45,7 +45,6 @@ export default function Home() {
       <div className="ld-grid">
         <div className="ld-main">
           <HeroScore />
-          <StartPicks />
           <nav className="ld-tiles" aria-label="바로 가기">
             {TILES.map((tile) => (
               <Card key={tile.href} href={tile.href} className="ld-tile">
@@ -54,6 +53,7 @@ export default function Home() {
               </Card>
             ))}
           </nav>
+          <StartPicks />
         </div>
         <aside className="ld-side" aria-label="곧 접수하는 대회와 홈 화면에 두기">
           <Card as="section" className="ld-soon" aria-labelledby="ld-soon-title">
