@@ -175,8 +175,9 @@ export function MeetFind({
     for (const meet of meets) if (!merged.has(meet.id)) merged.set(meet.id, { ...meet });
     return [...merged.values()].map((meet) => rowOf(meet, going(meet), preview)).filter((row) => row.date.diff >= 0);
   }, [meets, found, going, mode]);
-  /** 이미 시작한 오늘 정모 — 찾기 목록 · 핀에서는 빼고, 내 정모(참석 · 연 정모)에는 오늘 것을 그대로 둔다. */
-  const started = (row: FindRow) => nowMin !== null && row.date.diff === 0 && minutesOf(row.date.time) < nowMin;
+  /** 이미 시작한 오늘 정모 — 회원(서버 정모)의 찾기 목록 · 핀에서만 뺀다. 내 정모(참석 · 연 정모)는 오늘 것을 그대로 두고,
+   *  미리 보기(예시 러너 이야기 · 날짜만 오늘로 밂)는 진짜 시각으로 거르지 않는다(어느 시각에 봐도 같은 예시). */
+  const started = (row: FindRow) => mode === "member" && nowMin !== null && row.date.diff === 0 && minutesOf(row.date.time) < nowMin;
 
   const pool = mine ? all.filter((row) => isJoined(row.meet)) : all.filter((row) => !started(row));
   /** 반경을 뺀 거르기(지도 안 · 가장 가까운 정모). */

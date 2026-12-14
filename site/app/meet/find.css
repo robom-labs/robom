@@ -129,6 +129,8 @@
   .mf[data-view="map"] .mf-map { height: 100%; }
   .mf[data-view="map"] .mf-locate { bottom: calc(96px + var(--sp-3)); }
   .mf[data-view="map"] .mf-sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 7; display: flex; flex-direction: column; height: 96px; padding: 6px var(--sp-3) 0; border-radius: var(--r-card) var(--r-card) 0 0; background: var(--card); box-shadow: var(--elev-2); overflow: hidden; }
+  /* 시트 높이는 바로 바뀐다(움직임 없음). 전역 "움직임 줄이기"(base.css)가 모든 칸에 0.01ms 전환을 걸어 한 프레임 옛 높이가 남던 것 막음. */
+  .mf[data-view="map"] .mf-sheet { transition: none; }
   /* 단마다 높이 — 위 .mf[data-view="map"] .mf-sheet(96px)보다 앞서도록 같은 앞머리를 붙임(없으면 반 · 가득도 96px 그대로). */
   .mf[data-view="map"] .mf-sheet[data-stage="peek"] { height: auto; min-height: 96px; }
   .mf[data-view="map"] .mf-sheet[data-stage="half"] { height: 56%; }
@@ -177,6 +179,8 @@
 .mm-pin--meet[data-on="true"] b { font-size: var(--fs-subtitle); }
 .mm-dd { font-size: var(--fs-sub); font-weight: var(--fw-heavy); }
 .mm-pin--meet[data-hover] { --mm-s: 1.15; }
+/* 움직임 줄이기: 핀 커짐 · 옮김을 바로(전환 없음 — 0.01ms 전환도 한 프레임 옛 크기가 남는다) */
+@media (prefers-reduced-motion: reduce) { .mm-pin--meet { transition: none; } }
 /* 숫자 묶음 */
 .mm-pin--group { justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: var(--navy); box-shadow: 0 0 0 3px var(--card), var(--elev-2); color: var(--c-on-accent); }
 .mm-pin--group b { font-size: var(--fs-subtitle); font-weight: var(--fw-heavy); line-height: 1; }
