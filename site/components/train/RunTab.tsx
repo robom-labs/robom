@@ -11,6 +11,9 @@ import { addWorkoutToDay } from "@/lib/fit";
 import { workoutLocked } from "@/lib/unlock";
 import { useToday } from "@/lib/use-today";
 import { FitPicker } from "./fit/FitPicker";
+import { useDays } from "./fit/hooks";
+import { newMainId, stillIn } from "./phone/phone-list";
+import { useTrainPhone } from "./phone/TrainPhone";
 import { libraryWorkout } from "./fit/library-block";
 import { setHash } from "./stores";
 import { WorkoutDetail } from "./WorkoutDetail";
@@ -24,7 +27,10 @@ const sheetEl = () => document.getElementById("tr-sheet") as HTMLDialogElement |
 export function RunTab({ hash }: { hash: string }) {
   const today = useToday();
   const [minutesFor, setMinutesFor] = useState<Record<string, number>>({});
-  const [added, setAdded] = useState<string | null>(null);
+  const days = useDays();
+  const phone = useTrainPhone();
+  // 넣은 것(id): 폰 미리보기 · 플랜에서 빼면 다시 [+ 오늘에 넣기].
+  const [added, setAdded] = useState<{ key: string; id: string | null } | null>(null);
   const shown = workoutById(hash);
   const minutesOf = (w: Workout) => minutesFor[w.id] ?? w.minutes;
 
@@ -42,9 +48,11 @@ export function RunTab({ hash }: { hash: string }) {
   };
   const add = (w: Workout) => {
     const minutes = minutesOf(w);
-    const edit = addWorkoutToDay(readDays(), { id: "", kind: "run", title: w.name, min: minutes, workout: libraryWorkout(w, minutes) }, today, clock());
-    if (!edit.ok || !writeDays(edit.days)) { toast(edit.ok ? "이 브라우저에 저장이 막혀 있어요" : "그날은 운동이 2개로 꽉 찼어요"); return; }
-    setAdded(`${w.id}:${minutes}`);
+    const before = readDays();
+    const edit = addWorkoutToDay(before, { id: "", kind: "run", title: w.name, min: minutes, workout: libraryWorkout(w, minutes) }, today, clock());
+    if (!edit.ok || !writeDays(edit.days)) { if (edit.ok) phone.failed(); toast(edit.ok ? "이 브라우저에 저장이 막혀 있어요" : "그날은 운동이 2개로 꽉 찼어요"); return; }
+    setAdded({ key: `${w.id}:${minutes}`, id: newMainId(before, edit.days) });
+    phone.landed(null, today);
     toast(`${w.name} · 오늘에 넣었어요`);
   };
   const similarOf = (w: Workout) => WORKOUT_LIBRARY.filter((other) => other.id !== w.id && other.purpose === w.purpose)
@@ -62,7 +70,7 @@ export function RunTab({ hash }: { hash: string }) {
             minutes={minutesOf(shown)}
             setMinutes={(value) => setMinutesFor((now) => ({ ...now, [shown.id]: value }))}
             locked={workoutLocked(shown)}
-            added={added === `${shown.id}:${minutesOf(shown)}`}
+            added={added?.key === `${shown.id}:${minutesOf(shown)}` && stillIn(days, added.id)}
             onAdd={() => add(shown)}
             similar={similarOf(shown)}
             onPick={setHash}
