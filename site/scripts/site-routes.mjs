@@ -26,7 +26,7 @@ export const premiumRoutes = ["/premium/", "/refund/"];
 export const sitemapPremiumVisible = defaultLaunchPhase === "paid";
 
 /** 로봄 새 사이트의 쪽(끝에 / 를 붙인 주소가 실제 주소다). */
-export const publicRoutes = ["/", "/races/", "/places/", "/tools/", "/places/photo-credits/", "/premium/", "/help/", "/refund/", "/account/delete/", "/login/", "/terms/location/"];
+export const publicRoutes = ["/", "/start/", "/races/", "/places/", "/tools/", "/places/photo-credits/", "/premium/", "/help/", "/refund/", "/account/delete/", "/login/", "/terms/location/"];
 /** 열리고 검색도 막지 않지만, 검색으로 찾아올 까닭이 없어 사이트맵에는 넣지 않는 쪽(SEO_PLAN 4-6: 로그인·계정 지우기·환불·위치 약관·사진 출처).
  *  ㉒: open 단계에는 /premium/ 도 뺀다(noindex · 곧바로 넘김). */
 export const sitemapSkipRoutes = ["/places/photo-credits/", "/refund/", "/account/delete/", "/login/", "/terms/location/", ...(sitemapPremiumVisible ? [] : ["/premium/"])];
@@ -51,8 +51,14 @@ export const toolRoutes = ["/races/weekend/", "/tools/pace/", "/guide/what-to-we
 /** 러닝 도구 쪽(대개편 11b): components/tools/tools.ts 목록의 /tools/<도구>/ 를 그대로 읽는다(도구를 더해도 이 파일은 그대로). */
 const toolsSource = await readFile(new URL("components/tools/tools.ts", siteRoot), "utf8");
 export const runningToolRoutes = [...toolsSource.matchAll(/href: "(\/tools\/[a-z-]+\/)"/g)].map((match) => match[1]).filter((path) => !toolRoutes.includes(path));
-export const collectionRoutes = [...toolRoutes, ...runningToolRoutes, ...raceDistanceRoutes, ...raceMonthRoutes, ...raceRegionRoutes];
+/** 러닝 도구 43칸(⑱-9) 가운데 쪽이 열린 것: components/tools/open-pages.ts 의 OPEN_TOOL_SLUGS(위 목록에 이미 있는 주소는 뺌). */
+const openPagesSource = await readFile(new URL("components/tools/open-pages.ts", siteRoot), "utf8");
+const openSlugs = [...(openPagesSource.match(/OPEN_TOOL_SLUGS[^=]*=\s*\[([^\]]*)\]/)?.[1] ?? "").matchAll(/"([a-z0-9-]+)"/g)].map((match) => match[1]);
+export const engineToolRoutes = openSlugs.map((slug) => `/tools/${slug}/`).filter((path) => !toolRoutes.includes(path) && !runningToolRoutes.includes(path));
+export const collectionRoutes = [...toolRoutes, ...runningToolRoutes, ...engineToolRoutes, ...raceDistanceRoutes, ...raceMonthRoutes, ...raceRegionRoutes];
 export const movedPlaceRoutes = movedSidoSlugs.map((slug) => `/places/${slug}/`);
+/** 옛 도구 주소(⑥-4 주소로 옮김): open-pages.ts 의 MOVED_TOOL_PAGES. 쪽은 굽되(canonical 새 주소 · noindex) 사이트맵에서 뺀다(movedPlaceRoutes 와 같은 방식). */
+export const movedToolRoutes = [...(openPagesSource.match(/MOVED_TOOL_PAGES[^=]*=\s*\{([^}]*)\}/)?.[1] ?? "").matchAll(/"(\/tools\/[a-z0-9-]+\/)":/g)].map((match) => match[1]);
 /** 회원 화면 미리 보기(예시 자료). 검색에는 올리지 않는다. */
 export const previewRoutes = ["/today/", "/log/", "/log/new/", "/plan/", "/plan/new/", "/train/", "/meet/", "/meet/chat/", "/me/", "/settings/"];
 /** 그중 내 플랜 판 · 맞춤 플랜 만들기(⑱): 이 기기의 내 값만 그려 손님 · 회원 같은 화면 — 미리 보기 띠(예시 러너)가 없다. */
@@ -96,4 +102,4 @@ export const dictRoutes = ["/dict/", ...dictTermRoutes];
 /** 검색엔진에 알리는 주소(순서 고정). */
 export const sitemapRoutes = [...publicRoutes.filter((path) => !sitemapSkipRoutes.includes(path)), ...collectionRoutes, ...placeRoutes, ...placeDetailRoutes, ...raceRoutes, ...dictRoutes, ...legacyRoutes];
 /** 정적 파일로 만드는 모든 주소. */
-export const prerenderRoutes = [...publicRoutes, ...collectionRoutes, ...placeRoutes, ...placeDetailRoutes, ...movedPlaceRoutes, ...raceRoutes, ...previewRoutes, ...chatRoomRoutes, ...logRoutes, ...welcomeRoutes, ...connectRoutes, ...legacyRoutes, ...oldAppRoutes, ...legacyHiddenRoutes, ...adminRoutes, ...dictRoutes];
+export const prerenderRoutes = [...publicRoutes, ...collectionRoutes, ...placeRoutes, ...placeDetailRoutes, ...movedPlaceRoutes, ...movedToolRoutes, ...raceRoutes, ...previewRoutes, ...chatRoomRoutes, ...logRoutes, ...welcomeRoutes, ...connectRoutes, ...legacyRoutes, ...oldAppRoutes, ...legacyHiddenRoutes, ...adminRoutes, ...dictRoutes];

@@ -519,8 +519,11 @@ function ShareModal({ d, open, onClose }: { d: RunDetail; open: boolean; onClose
           <div className="lgd-designs" role="group" aria-labelledby="lgd-design-l">
             <button type="button" aria-pressed={design === "map"} onClick={() => setDesign("map")}>지도</button>
             <button type="button" aria-pressed={design === "num"} onClick={() => setDesign("num")}>숫자</button>
-            <button type="button" disabled>사진 <PremiumChip /></button>
-            <button type="button" disabled>영상 <PremiumChip /></button>
+            {/* 22-P1(§65-1): 잠금이 꺼져 있으면(지금) 아직 없는 디자인 둘(사진 · 영상)과 그 칩은 그리지 않아요. */}
+            {LOCKS_ON && <>
+              <button type="button" disabled>사진 <PremiumChip /></button>
+              <button type="button" disabled>영상 <PremiumChip /></button>
+            </>}
           </div>
           <p className="ui-label" id="lgd-show-l">넣을 것</p>
           <div className="lgd-shows" role="group" aria-labelledby="lgd-show-l">
