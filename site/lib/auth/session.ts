@@ -114,6 +114,13 @@ const PERSON_KEYS = [
   // 쉬는 날(robom:rest:v1) · 블록 줄 맞춤 기억(robom:days-sync:v1, "robom:days:" 로는 안 잡힘). 남으면 같은 브라우저의 다음 사람이 로그인할 때
   // 앞사람의 안 보낸 쉬는 날이 새 계정으로 올라갈 수 있다(방침 8번 표 · 서버 저장을 켜기 전에 넣음).
   "robom:rest:", "robom:days-sync:",
+  // 내 플랜(robom:plan:v2) · 내 몸 값(robom:me:v1 — 몸무게·나이·심박·최근 기록·수준) · 오늘 끝낸 블록(robom:today-done:v1).
+  // 남으면 같은 기기의 다음 사람에게 앞사람 플랜 · 몸 값이 보인다(방침 8번 표 · tests/storage-keys-policy 가 코드의 모든 키를 본다).
+  "robom:plan:", "robom:me:", "robom:today-done:", "robom:meet-find:",
+  // 초보 길(robom:easy:v1 — 고른 수준 · 시작한 날 · 한 날과 느낌) · 러닝 여권 도장(robom:passport:v1 — 받은 날 · 간 km).
+  "robom:easy:", "robom:passport:",
+  // 옛 이름(코드에서는 안 쓰지만 예전에 이 기기에 남았을 수 있는 사람 값): 사전 체험 분석 칸(지금 robom:insights:taste:v1) · 내 수준(지금 robom:me:v1 fitLevel).
+  "robom:train:taste:", "robom:level:",
 ];
 const isPersonKey = (key: string) => key === SESSION_STORAGE_KEY || PERSON_KEYS.some((prefix) => key.startsWith(prefix));
 
