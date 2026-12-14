@@ -8,7 +8,7 @@
 .pp-days b { font-size: var(--fs-display); line-height: 1; font-weight: var(--fw-heavy); color: var(--c-text); }
 .pp-title { display: flex; align-items: baseline; gap: var(--sp-1); }
 .pp-title b { color: var(--c-accent-strong); }
-.pp-title span { font-size: var(--fs-sub); color: var(--c-text-3); }
+.pp-title span { font-size: var(--fs-sub); color: var(--c-text-2); }
 .pp-ladder { position: relative; display: flex; flex-direction: column; gap: var(--sp-1); margin: 0; padding: 0 0 0 var(--sp-1); list-style: none; }
 .pp-ladder::before { content: ""; position: absolute; top: var(--sp-3); bottom: var(--sp-3); left: calc(var(--sp-1) + 21px); width: 4px; border-radius: var(--rad-pill); background: var(--c-line); }
 .pp-ladder li { position: relative; display: flex; align-items: center; gap: var(--sp-3); min-height: var(--tap); padding-right: var(--sp-2); color: var(--c-text-3); }
