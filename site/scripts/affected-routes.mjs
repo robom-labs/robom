@@ -45,6 +45,8 @@ export const SCRIPT_ROUTES = {
   "e2e-page-board.mjs": /^\/(board|meet)\//,
   "e2e-page-board-cert.mjs": /^\/board\//,
   "e2e-page-board-cert-write.mjs": /^\/board\//,
+  // ⑳ 20-P2: 기록 상세 카드 · [저장] · [인증] · 오늘 칩(가짜 로그인 + 가짜 서버).
+  "e2e-page-cert-records.mjs": /^\/(log|today|board)\//,
   "e2e-page-misc.mjs": /^\/($|help\/|places\/$|premium\/|today\/|404)/,
   "e2e-page-nickname.mjs": /^\/(welcome|settings)\//,
   // ㉒ 22-W0: 빌드한 모든 쪽에서 프리미엄 글을 훑으므로 어느 쪽이든 바뀌면 돈다(브라우저 일은 /premium/ · /refund/ 둘뿐이라 짧음).
