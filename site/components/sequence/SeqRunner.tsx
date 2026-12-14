@@ -427,7 +427,7 @@ function GapBody({ v, total, onAuto }: { v: ReturnType<typeof seqView>; total: n
             {[...new Set(next.phases.filter((phase) => phase.type === "work").map((phase) => moveLook(phase.moveId ?? "")?.name ?? phase.name))].slice(0, 4).map((name) => <li key={name} className="sq-chip">{name}</li>)}
           </ul>
         ) : (
-          <div className="sq-track sq-track--gap"><TrackArt steps={stepsOf(next)} mode="mini" w={220} mid={`${next.min}분`} /></div>
+          <div className="sq-track sq-track--gap"><TrackArt steps={stepsOf(next)} size="card" mid={`${next.min}분`} /></div>
         )}
         {gap.mustPress && <p className="sq-must">{next.kind === "run" || next.kind === "walk" ? "밖으로 나갈 준비가 되면 시작" : "집에 돌아오면 시작"}</p>}
       </section>

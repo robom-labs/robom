@@ -14,5 +14,6 @@ export function moveLook(id: string): MoveLook | undefined {
 /** newSequence · toDayMessage 에 넘기는 모양. */
 export const moveOf = (id: string) => {
   const look = moveLook(id);
-  return look ? { name: look.name, sides: look.sides } : undefined;
+  const tempo = moveById(id)?.dose.tempoSec;
+  return look ? { name: look.name, sides: look.sides, ...(tempo != null ? { repSec: tempo } : {}) } : undefined;
 };
