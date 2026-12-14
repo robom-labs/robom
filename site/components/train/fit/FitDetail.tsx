@@ -7,6 +7,7 @@ import { buttonClass } from "@/components/ui";
 import type { BlockWorkout } from "@/lib/blocks/types";
 import { mainPace, paceText, stepRows } from "@/lib/fit";
 import type { PaceSet } from "@/lib/plan-engine/paces";
+import { useTrainPhone } from "../phone/TrainPhone";
 import { TrackArt } from "../TrackArt";
 
 const DAY_NAME = ["오늘", "내일", "모레"] as const;
@@ -24,14 +25,18 @@ export type FitDetailProps = {
   days: readonly string[];
   /** 넣은 뒤 그날(넣음 표시). */
   addedOn: string | null;
-  onAdd: (date: string) => void;
+  /** from = 누른 단추(폰 미리보기로 날아갈 카드를 찾는 데). */
+  onAdd: (date: string, from: Element) => void;
   headingId: string;
   /** 시트 안(시트 머리가 제목). */
   hideTitle?: boolean;
 };
 
 export function FitDetail({ workout, title, star, paces, breath, speedUnit, mile, days, addedOn, onAdd, headingId, hideTitle }: FitDetailProps) {
-  const [date, setDate] = useState(days[0]);
+  // 넣는 날은 폰 미리보기 머리와 같은 날(다른 칸을 골라도 그대로).
+  const phone = useTrainPhone();
+  const [date, setDate] = useState(() => (days.includes(phone.date) ? phone.date : days[0]));
+  const pickDate = (day: string) => { setDate(day); phone.pick(day); };
   const [showPace, setShowPace] = useState(false);
   const rows = stepRows(workout, paces);
   const pace = paceText(mainPace(workout, paces), speedUnit, mile);
@@ -60,9 +65,9 @@ export function FitDetail({ workout, title, star, paces, breath, speedUnit, mile
         )}
       </div>
       <div className="fp-days" role="group" aria-label="넣을 날">
-        {days.map((day, index) => <button key={day} type="button" className="ui-chip" aria-pressed={day === date} onClick={() => setDate(day)}>{DAY_NAME[index] ?? day}</button>)}
+        {days.map((day, index) => <button key={day} type="button" className="ui-chip" aria-pressed={day === date} onClick={() => pickDate(day)}>{DAY_NAME[index] ?? day}</button>)}
       </div>
-      <button type="button" className={buttonClass({ variant: "primary", size: "lg", block: true, className: "fp-add" })} onClick={() => onAdd(date)} aria-pressed={added}>
+      <button type="button" className={buttonClass({ variant: "primary", size: "lg", block: true, className: "fp-add" })} onClick={(event) => onAdd(date, event.currentTarget)} aria-pressed={added}>
         {added ? <><IconCheck size={18} strokeWidth={2.4} />넣었어요 · 하나 더</> : `+ ${DAY_NAME[days.indexOf(date)] ?? ""}에 넣기`}
       </button>
     </div>
