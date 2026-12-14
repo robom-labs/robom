@@ -4,10 +4,12 @@
 // 기획 방 자료형이 따로 나오면 이 꼴을 그쪽에 맞춰 옮긴다(id 는 그대로 둠 — 내 루틴 저장 키).
 import raw from "./moves.json";
 import type { Muscle, MoveStars } from "../train-gym";
+import type { MovePurpose } from "../../lib/blocks/types";
 
 export type MoveGroup = "warmup" | "drill" | "strength" | "stretch" | "foam";
 export type MoveEquipment = "없음" | "밴드" | "덤벨" | "폼롤러";
-export type MovePurpose = "몸풀기" | "무릎" | "종아리" | "발목" | "엉덩이" | "고관절" | "허벅지" | "코어" | "허리" | "자세" | "박자";
+/** 목적 = 약속 자료형(lib/blocks/types)의 8개 키 그대로(허벅지 → 무릎 · 허리 → 코어 · 고관절 → 엉덩이로 접음). */
+export type { MovePurpose };
 
 /** 자리: 서서 = 발만 땅에 닿음 · 손 · 무릎 · 엉덩이 · 등이 닿으면 바닥. */
 export type MoveStance = "stand" | "floor";
@@ -56,8 +58,11 @@ export type MoveEntry = {
   mistake: string;
   easier: MoveAlt;
   harder: MoveAlt;
+  /** 그림 이름(시작 · 끝 2~3컷). 그림이 나오기 전에는 빈 칸 — 화면은 빈 칸이면 그 자리를 그리지 않음. 사진 · AI 그림은 넣지 않음. */
+  art: string[];
 };
 
+/** 출처 한 줄(문서 머리 sources[]): 무엇에 썼는지(for)까지. 자료에만 두고 화면에는 내지 않음. */
 export type MoveSource = { name: string; url: string; for: string };
 
 type MovesDoc = { version: number; asOf: string; note: string; sources: MoveSource[]; groups: { id: MoveGroup; name: string }[]; moves: MoveEntry[] };

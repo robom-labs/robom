@@ -253,6 +253,23 @@ end $$;
 reset role;
 do $$ begin
   perform pg_temp.ok(pg_temp.nrows('1a1') = 2 and pg_temp.num('1a1', 'comments') = 1, '10 다시 끄면 알림 없음');
+end $$;
+
+-- ===== 11. 글을 지우면(댓글 · 답글이 함께 지워져도 — 20261212180000) 알림은 안 생기고 안 바뀜 =====
+update public.feature_flags set enabled = true where key = 'board.enabled';
+do $$ begin
+  perform pg_temp.put('ntf', (select string_agg(id::text || ':' || kind || ':' || payload::text || ':' || coalesce(read_at::text, '-'), ',' order by id) from public.meet_notifications));
+end $$;
+select pg_temp.login(pg_temp.uid('1a1')::text); set local role authenticated;
+do $$ begin
+  perform pg_temp.ok(public.delete_feed_post(pg_temp.get('pA')::uuid), '11 글쓴이가 글 지움');
+end $$;
+reset role;
+do $$ begin
+  perform pg_temp.ok((select string_agg(id::text || ':' || kind || ':' || payload::text || ':' || coalesce(read_at::text, '-'), ',' order by id) from public.meet_notifications) = pg_temp.get('ntf'),
+                     '11 알림 줄 그대로(새 줄 · 고침 없음)');
+  perform pg_temp.ok((select p.comment_count = (select count(*) from public.comments c where c.post_id = p.id and c.status = 'ACTIVE')
+                        from public.posts p where p.id = pg_temp.get('pA')::uuid), '11 댓글 수 = ACTIVE 댓글 수(함께 지워지면 0)');
   raise notice 'ALL PASS — v2s_board_notify';
 end $$;
 
