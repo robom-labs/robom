@@ -98,7 +98,7 @@ test("프리미엄: 사전 체험 문구·값 3장(한 달 → 1년 → 평생)�
   assert.doesNotMatch(html, /결제하기|구매하기|구독하기|지금 시작/, "결제 버튼 없음");
   // 무료 › 프리미엄(다른 것만): §15-20 한도.
   const perks = html.slice(html.indexOf('class="pm-perks"'));
-  for (const [label, free, premium] of [["톡방 참여", "3개", "30개"], ["크루방 운영", "1개", "5개"], ["동시에 여는 정모", "2개", "7개"], ["진행 중 플랜", "1개", "5개"],
+  for (const [label, free, premium] of [["톡방 참여", "3개", "30개"], ["크루방 운영", "1개", "5개"], ["동시에 여는 정모", "3개", "7개"], ["진행 중 플랜", "1개", "5개"],
     ["장소 추가 요청", "2개", "5개"], ["대회 접수 알림", "3개", "30개"], ["내가 만든 훈련·루틴 저장", "3개씩", "100개씩"]]) {
     assert.match(perks, new RegExp(`<b>${label}</b><span><span class="pm-free">${free}</span>.*?<strong>${premium}</strong>`), label);
   }

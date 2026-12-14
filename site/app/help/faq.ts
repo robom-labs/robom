@@ -5,13 +5,22 @@
 // 프리미엄은 "프리미엄 사전 체험 이벤트 · 곧 정식 오픈 예정"(날짜·D-day 없음). 연결은 갤럭시 워치·삼성 헬스 / 가민 / 애플워치 세 가지뿐.
 // ㉒ §65-3: open 단계에는 "프리미엄·결제" · "환불" 두 묶음과 프리미엄 숫자만 말하는 답(m4)을 숨기고, 섞인 답은 프리미엄 말을 뺀 글로 보인다.
 // 지우지 않는다: PREMIUM_VISIBLE 이 참이면(paid) 옛 목록 그대로(faqFor(true)).
+// ㉒ 22-W1(§65-3 다 · §65-4 · 시안 Free ⑥): open 단계 맨 앞에 "로봄은 무료인가요?" · "이용 한도가 있나요?" 두 질문. 한도 숫자는 lib/limits.ts 한 곳
+// (약관 제11조 ⑥ 이 가리키는 글 · 숫자가 적히는 유일한 곳). 정해 둔 글이라 화면에서 data-copy="fixed"(fixed: true).
+import { helpLimitRows, helpLimitsSameLine, type LimitRow } from "@/lib/limits";
 import { PREMIUM_PLANS, PREMIUM_VISIBLE, REFUND_PROMISE, SUPPORT_EMAIL, won } from "@/lib/site";
 
 const ALL_FAQ_CATS = ["계정·로그인", "기록·기기 연결", "훈련·플랜", "프리미엄·결제", "환불", "대회·장소", "모임·신고"] as const;
 export type FaqCat = (typeof ALL_FAQ_CATS)[number];
 /** 프리미엄이 보일 때만 있는 묶음. */
 export const PREMIUM_FAQ_CATS: readonly FaqCat[] = ["프리미엄·결제", "환불"];
-export type Faq = { id: string; cat: FaqCat; hot?: boolean; q: string; a: string; words?: string; link?: { href: string; label: string } };
+export type Faq = {
+  id: string; cat: FaqCat; hot?: boolean; q: string; a: string; words?: string; link?: { href: string; label: string };
+  /** 답 아래 줄(이름 · 값) — 이용 한도. */
+  rows?: readonly LimitRow[];
+  /** 정해 둔 글(§65-10 ⑩ 예외) — 글 규칙 검사에서 뺀다. */
+  fixed?: boolean;
+};
 
 const price = (id: string) => won(PREMIUM_PLANS.find((plan) => plan.id === id)!.price);
 
@@ -68,11 +77,20 @@ const OPEN_ANSWERS: Readonly<Record<string, string>> = {
 const ALL_FAQ_KEYWORDS = ["환불", "워치", "해지", "플랜", "톡방", "탈퇴"];
 const PREMIUM_FAQ_KEYWORDS: readonly string[] = ["환불", "해지"];
 
+/** 22-W1: open 단계에만 맨 앞에 붙는 두 질문(시안 Free ⑥). freeOpen = 서버 스위치를 켜는 날 갈래(lib/limits LIMITS_FREE_OPEN). */
+export function freeFaqs(freeOpen?: boolean): Faq[] {
+  const same = helpLimitsSameLine(freeOpen);
+  return [
+    { id: "f1", cat: "계정·로그인", hot: true, fixed: true, q: "로봄은 무료인가요?", a: "네. 지금은 로봄의 모든 기능을 무료로 쓸 수 있어요.", words: "무료 요금 가격 값 돈", link: { href: "/terms/", label: "이용약관" } },
+    { id: "f2", cat: "모임·신고", hot: true, fixed: true, q: "이용 한도가 있나요?", a: same ?? "", rows: helpLimitRows(freeOpen), words: "한도 개수 톡방 크루방 정모 도배 몇 개" },
+  ];
+}
+
 /** 단계마다 고객센터 목록. visible = 프리미엄이 보이는가(PREMIUM_VISIBLE). 시험이 두 갈래를 다 본다. */
 export function faqFor(visible: boolean) {
   if (visible) return { cats: [...ALL_FAQ_CATS] as FaqCat[], faqs: ALL_FAQS, keywords: ALL_FAQ_KEYWORDS };
   const cats = ALL_FAQ_CATS.filter((cat) => !PREMIUM_FAQ_CATS.includes(cat));
-  const faqs = ALL_FAQS.filter((item) => !PREMIUM_FAQ_CATS.includes(item.cat) && !PREMIUM_ONLY_IDS.includes(item.id)).map((item) => (OPEN_ANSWERS[item.id] ? { ...item, a: OPEN_ANSWERS[item.id] } : item));
+  const faqs = [...freeFaqs(), ...ALL_FAQS.filter((item) => !PREMIUM_FAQ_CATS.includes(item.cat) && !PREMIUM_ONLY_IDS.includes(item.id)).map((item) => (OPEN_ANSWERS[item.id] ? { ...item, a: OPEN_ANSWERS[item.id] } : item))];
   return { cats, faqs, keywords: ALL_FAQ_KEYWORDS.filter((word) => !PREMIUM_FAQ_KEYWORDS.includes(word)) };
 }
 

@@ -8,7 +8,7 @@ import { register } from "node:module";
 import test from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import vm from "node:vm";
-import { findForbidden, premiumLinks, visibleParts } from "../scripts/lib/open-scan.mjs";
+import { findForbidden, pendingOver, premiumLinks, scanOpenPages, visibleParts } from "../scripts/lib/open-scan.mjs";
 
 register("./support/ts-resolve.mjs", import.meta.url);
 
@@ -112,7 +112,9 @@ test("고객센터: open 은 프리미엄·결제 · 환불 두 묶음과 프리
   // paid = 예전 그대로(값 · 환불 · 숫자 답).
   assert.deepEqual(paid.keywords, ["환불", "워치", "해지", "플랜", "톡방", "탈퇴"]);
   for (const text of ["월 11,900원", "연 59,900원", "평생 99,000원", "결제 후 7일 안 전액 환불", "프리미엄은 매주 내 기록에 맞춰 조정", "무료 3개 · 프리미엄 30개"]) assert.ok(paid.faqText.includes(text), `paid: ${text}`);
-  assert.equal(paid.faqIds.length, open.faqIds.length + 9);
+  // 22-W1: open 맨 앞에 "로봄은 무료인가요?" · "이용 한도가 있나요?"(f1 · f2) — 숨긴 9개 대신 2개(tests/free-notice.test.mjs 가 글을 봄).
+  assert.deepEqual(open.faqIds.slice(0, 2), ["f1", "f2"]);
+  assert.equal(paid.faqIds.length, open.faqIds.length + 9 - 2);
   // faqFor(true) = 숨기기 전 목록과 같다(지우지 않음).
   const faq = await import("../app/help/faq.ts");
   assert.deepEqual(faq.faqFor(true).faqs.map((item) => item.id), paid.faqIds);
@@ -207,14 +209,14 @@ test("가릴 곳(§65-3 다 · 22-W0 표)은 모두 PREMIUM_VISIBLE 하나만 �
     "components/shell/ShellOverlays.tsx": [/PREMIUM_VISIBLE \|\| entry\.key !== "premium"/],
     "components/shell/nav.tsx": [/NAV_EXTRA: readonly NavItem\[\] = PREMIUM_VISIBLE \? \[item\("premium", "프리미엄", "\/premium\/"\)\] : \[\]/],
     "components/ui/Chip.tsx": [/if \(!PREMIUM_VISIBLE\) return null;/, /if \(!PREMIUM_VISIBLE\) return <>\{children\}<\/>;/],
-    "components/settings/SettingsScreen.tsx": [/PREMIUM_VISIBLE \|\| section\.key !== "premium"/, /\{PREMIUM_VISIBLE && <Panel k="premium"/, /\{PREMIUM_VISIBLE && <Row title="프리미엄 오픈 알림"/, /sub=\{PREMIUM_VISIBLE \? "선택 · 새 기능과 할인" : "선택 · 새 기능"\}/, /\{PREMIUM_VISIBLE && <Row title="환불 안내와 요청"/],
+    "components/settings/SettingsScreen.tsx": [/section\.key === "premium" \? PREMIUM_VISIBLE :/, /\{PREMIUM_VISIBLE && <Panel k="premium"/, /\{PREMIUM_VISIBLE && <Row title="프리미엄 오픈 알림"/, /sub=\{PREMIUM_VISIBLE \? "선택 · 새 기능과 할인" : "선택"\}/, /\{PREMIUM_VISIBLE && <Row title="환불 안내와 요청"/],
     "app/account/delete/page.tsx": [/\{PREMIUM_VISIBLE && <li>프리미엄 정기 결제는/],
     "components/auth/AccountActions.tsx": [/PREMIUM_VISIBLE \? "보통 15분 안 삭제 · 되살릴 수 없음 · 프리미엄은 Google Play에서 따로 해지"/],
     "app/help/faq.ts": [/const NOW = faqFor\(PREMIUM_VISIBLE\);/],
     "app/help/HelpScreen.tsx": [/export const HELP_DESCRIPTION = PREMIUM_VISIBLE/, /\{PREMIUM_VISIBLE && <Card className="col-5 col-md-12 hp-refund"/],
     "app/help/AskForm.tsx": [/PREMIUM_VISIBLE \|\| \(kind !== "프리미엄·결제" && kind !== "환불"\)/],
     "components/me/MeLive.tsx": [/\{PREMIUM_VISIBLE && <> <span className="ui-pchip">사전 체험<\/span><\/>\}/],
-    "components/insights/ConnectList.tsx": [/actions = PREMIUM_VISIBLE \? <button[^\n]*\{PREMIUM_NOTIFY\}<\/button> : null;/],
+    "components/insights/ConnectList.tsx": [/actions = PREMIUM_VISIBLE \? <button[^\n]*\{PREMIUM_NOTIFY\}<\/button> : null;\n\s*if \(app\) actions = null;\n[^\n]*\n\s*if \(!PREMIUM_VISIBLE\) \{\n\s*actions = app \? null : <button[^\n]*>앱에서 연결하기<\/button>;/],
     "app/premium/page.tsx": [/!PREMIUM_VISIBLE \? launchRedirectMeta\("\/premium\/"\)/, /if \(!PREMIUM_VISIBLE\) return <LaunchRedirectScreen kind="premium" \/>;/],
     "app/refund/page.tsx": [/!PREMIUM_VISIBLE \? launchRedirectMeta\("\/refund\/"\)/, /if \(!PREMIUM_VISIBLE\) return <LaunchRedirectScreen kind="refund" \/>;/],
     "app/terms/page.tsx": [/PREMIUM_VISIBLE \|\| link\.href !== "\/refund\/"/],
@@ -260,4 +262,42 @@ test("보이는 곳 찾기(open-scan): 글 · alt · aria · title · 검색 설
   assert.deepEqual(premiumLinks(html), ["/premium/", "/refund/"]);
   assert.deepEqual(findForbidden(visibleParts("<body><p>참가비 599,000원 · 1,129,000원 · 지금은 로봄의 모든 기능을 무료로 마음껏 경험해 보세요!</p></body>")), []);
   assert.deepEqual(findForbidden(visibleParts("<body><p>곧 정식 오픈 예정</p></body>")).map((hit) => hit.word), ["곧 오픈"]);
+});
+
+test("다른 묶음 몫(OPEN_PENDING)은 세고 · 적어 둔 개수보다 늘면 걸린다(줄기만) · 대회 쪽만 늘어난 쪽마다 같은 틀 몫 허용", () => {
+  const pending = [
+    { routes: /^\/today\//, owner: "P1", max: { pages: 1, words: { "프리미엄": 2 }, links: 1 } },
+    { routes: /^\/races\//, owner: "D1", max: { pages: 2, words: { "프리미엄": 2 }, links: 2, perExtraPage: { words: { "프리미엄": 1 }, links: 1 } } },
+  ];
+  const race = (id) => ({ route: `/races/${id}/`, html: `<body><p>알림은 프리미엄</p><a href="/premium/">보기</a></body>` });
+  const pages = [
+    { route: "/today/", html: `<body><p>프리미엄 · 프리미엄</p><a href="/premium/">x</a></body>` },
+    race("a"), race("b"),
+    { route: "/admin/", html: "<body>프리미엄 11,900</body>" },
+    { route: "/help/", html: "<body><p>무료</p></body>" },
+  ];
+  const opts = { exempt: [/^\/admin\//], pending };
+  const { failures, tally } = scanOpenPages(pages, opts);
+  assert.deepEqual(failures, [], "몫 쪽 · 예외 쪽은 막지 않음");
+  assert.deepEqual(tally.get("P1"), { pages: 1, words: { "프리미엄": 2 }, links: 1 });
+  assert.deepEqual(tally.get("D1"), { pages: 2, words: { "프리미엄": 2 }, links: 2 });
+  for (const row of pending) assert.deepEqual(pendingOver(row.owner, tally.get(row.owner), row.max), [], `${row.owner}: 지금 개수 = 한도 → 통과`);
+  // 표 밖 쪽에서 찾으면 실패 · 가린 부품 표시는 어디서나 실패.
+  assert.deepEqual(scanOpenPages([{ route: "/help/", html: "<body>사전 체험</body>" }], opts).failures.map((f) => f.split(":")[0]), ["/help/"]);
+  assert.deepEqual(scanOpenPages([{ route: "/today/", html: '<body><span class="ui-pchip">x</span></body>' }], opts).failures, ['/today/: class="ui-pchip"']);
+  // 늘면 걸림: 낱말 · 새 낱말(적지 않은 것은 0) · 링크 · 쪽.
+  const more = scanOpenPages([...pages, { route: "/today/", html: "<body>프리미엄 · 사전 체험 · 59,900원</body>" }], opts).tally.get("P1");
+  assert.deepEqual(pendingOver("P1", more, pending[0].max), ["P1: 쪽 2 > 1", 'P1: "프리미엄" 3 > 2', 'P1: "사전 체험" 1 > 0', 'P1: "59,900" 1 > 0']);
+  assert.deepEqual(pendingOver("P1", { pages: 1, words: { "프리미엄": 2 }, links: 2 }, pending[0].max), ["P1: 링크 2 > 1"]);
+  // 줄면 통과.
+  assert.deepEqual(pendingOver("P1", { pages: 1, words: { "프리미엄": 1 }, links: 0 }, pending[0].max), []);
+  // 대회: 새 대회 쪽(같은 틀)은 허용, 한 쪽에 더 붙으면 걸림.
+  const grown = scanOpenPages([...pages, race("c"), race("d")], opts).tally.get("D1");
+  assert.deepEqual(pendingOver("D1", grown, pending[1].max), [], "대회 쪽 2개 늘어남 → 같은 틀 몫만큼 허용");
+  const heavier = scanOpenPages([...pages, { route: "/races/c/", html: '<body>프리미엄 · 프리미엄 · 사전 체험<a href="/premium/">a</a><a href="/refund/">b</a></body>' }], opts).tally.get("D1");
+  assert.deepEqual(pendingOver("D1", heavier, pending[1].max), ['D1: "프리미엄" 4 > 3', 'D1: "사전 체험" 1 > 0', "D1: 링크 4 > 3"]);
+  // e2e 의 실제 표: 줄마다 한도가 적혀 있다.
+  const e2e = src("scripts/e2e-page-open.mjs");
+  for (const owner of ["22-P1", "22-D1", "22-M1", "22-L1"]) assert.match(e2e, new RegExp(`owner: "${owner}[^"]*",\\s*max: \\{ pages: \\d+, words: \\{`), `${owner} 한도`);
+  assert.match(e2e, /pendingOver\(row\.owner, tally\.get\(row\.owner\), row\.max\)/);
 });
