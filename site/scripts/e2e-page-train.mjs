@@ -1,10 +1,11 @@
 // 훈련(/train/) 쪽을 실제 배포 결과(dist/static)에서 브라우저로 눌러 본다(⑱-1 판 Fit · ⑱-15).
 // 11 폭(320 · 360 · 390 · 430 · 768 · 800 · 820 · 1024 · 1180 · 1280 · 1440): fitcheck 0 · 칩/칸 글자 가운데(1px) · 누르는 곳 44px · 하단바 가림 0 ·
 // 가로 넘침 0 · 보이는 코랄 주 버튼 1 · 트랙 그림 4크기 · 폭마다 배치(폰 카드 / 태블릿 세로 표 4칸 + 첫 칸 붙잡기 / 태블릿 가로 1024~1439 표 60 : 자세히 40 /
-// PC 1440~1679 표가 본문을 다 쓰고 자세히는 칸을 누르면 오른쪽 서랍(304 · 고른 칸을 덮지 않음 · ✕ · Esc · 초점 되돌림) / 1680~ 자세히 늘 보임).
+// PC 1440~1679 표가 본문을 다 쓰고 자세히는 칸을 누르면 오른쪽 서랍(304 · 고른 칸을 덮지 않음 · ✕ · Esc · 초점 되돌림) /
+// 1680 · 1920 3단: 표가 본문을 다 쓰고 오른쪽 곁칸(304) 하나에 자세히(위) + 내 폰(아래)이 늘 보임 · 칸을 누르면 곁칸 자세히만 바뀜).
 // 390 · 820 · 1440: 범위 밖 칸 → 가까운 시간 · [+ 넣기] → 새로 고친 뒤 남음 · [오늘 N분] · 걷기 · km/h · 유명 훈련 · 수준 칩 → 쉬운 화면.
 // 옛 주소 /train/#id 창의 [+ 오늘에 넣기] · 근력 · 식단(1차 고침), 접근성(axe) · 콘솔 오류.
-// 내 폰 미리보기(⑱-4 · ⑱-15): 1680~ 오른쪽 칸(304) · 1024~1679 접은 단추(열고 닫기 · 뒤로 = 닫기, 1440 은 본문 1,120 그대로 · 서랍과 함께) · 820 아래 0,
+// 내 폰 미리보기(⑱-4 · ⑱-15): 1680~ 오른쪽 곁칸(304, 자세히 아래) · 1024~1679 접은 단추(열고 닫기 · 뒤로 = 닫기, 1440 은 본문 1,120 그대로 · 서랍과 함께) · 820 아래 0,
 // 1680 [+ 넣기] → ① ② · 합친 분 · × → [+ 넣기]로 · 새로 고침 · /plan/ 같은 날.
 // 먼저 `npm run build && node scripts/prerender-static.mjs` 가 돌아 있어야 한다(`npm run test:e2e` 가 함께 돌린다).
 import assert from "node:assert/strict";
@@ -69,8 +70,15 @@ const watchErrors = (page) => {
 async function fit(page, selector) {
   await page.evaluate(() => document.fonts?.ready);
   const size = page.viewportSize();
-  const full = await page.evaluate(() => Math.min(document.documentElement.scrollHeight, 16000));
-  if (full > size.height) { await page.setViewportSize({ width: size.width, height: full }); await page.waitForTimeout(300); }
+  // 화면 높이를 따라 길어지는 칸(1680~ 곁칸: 화면 높이까지 · 안에서 밀기)이 있어, 쪽 높이가 멈출 때까지 늘린다(3번까지).
+  let full = size.height;
+  for (let i = 0; i < 3; i += 1) {
+    const next = await page.evaluate(() => Math.min(document.documentElement.scrollHeight, 16000));
+    if (next <= full) break;
+    full = next;
+    await page.setViewportSize({ width: size.width, height: full });
+    await page.waitForTimeout(300);
+  }
   const found = await page.evaluate(({ src, sel }) => { if (!window.__fitcheck) (0, eval)(src); const root = document.querySelector(sel); return root ? window.__fitcheck(root) : [{ kind: "missing", text: sel }]; }, { src: fitcheckSource, sel: selector });
   if (full > size.height) { await page.setViewportSize(size); await page.waitForTimeout(150); }
   return found;
@@ -171,7 +179,7 @@ try {
       // 1440~1679(2단 + 서랍): 늘 보이는 폰 칸 없음 · 본문은 틀 기본 폭(1,120) 그대로(넓히지 않음).
       assert.equal(await page.locator(".tr-phone, .tr-cols[data-phone=col]").count(), 0, `${width}: 폰 칸 없음`);
       const frame = await page.evaluate(() => ({ max: getComputedStyle(document.querySelector("main.tr-main")).maxWidth, body: document.querySelector(".tr").getBoundingClientRect().width }));
-      assert.ok(frame.max !== "1520px" && frame.body <= 1121, `${width}: 본문 넓히지 않음 ${JSON.stringify(frame)}`);
+      assert.ok(frame.max !== "1456px" && frame.body <= 1121, `${width}: 본문 넓히지 않음 ${JSON.stringify(frame)}`);
     }
     counts.phone += 1;
 
@@ -486,18 +494,19 @@ try {
     await context.close();
   }
 
-  // ── 아주 넓은 폭(검사용 1680 · 1920): 넘침 표시가 실제와 같고, 7칸이 다 들어가면 가로 막대 · 밀기 힌트가 없다 ──
-  // 60 : 40 에서도 이제 다 들어가요(PC 칸은 칸 폭에 맞춤). 자세히를 표 아래로 내린 넓은 표에서도 "다 들어감"을 따로 잰다.
+  // ── 넓은 PC(1680 · 1920 · 3단): 왼쪽 메뉴 + 본문(표가 다 씀) + 오른쪽 곁칸 하나(304 · 위 자세히 · 아래 내 폰) ──
+  // 곁칸은 늘 보이고, 칸을 누르면 곁칸 자세히만 바뀌어요(서랍 · 시트 없음). 7칸이 다 들어가니 가로 막대 · 밀기 힌트가 없다.
   for (const [width, height] of [[1680, 1000], [1920, 1080]]) {
     const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: "reduce" });
     await stubKmaWeather(context);
     const page = await context.newPage();
     const errors = watchErrors(page);
     await open(page, "/train/");
-    // 넓은 PC(1680~ · 3단): 폰 미리보기는 오른쪽 칸(304)에 늘 보이고, 접은 단추 · 여는 칸은 없음.
-    await page.locator(".tr-phone .pd-phone").waitFor();
-    assert.equal(await shown(page, ".tr-phone"), true, `${width}: 폰 칸 보임`);
-    // 폰 칸과 본문을 같은 순간에 한 번에 잰다(따로 재면 그 사이 화면이 바뀐 것과 가려낼 수 없음 · CI b4r). 실패하면 그 순간의 배치를 같이 적는다.
+    // 곁칸 하나: 자세히(훈련 고르기가 그려 넣음)와 폰 미리보기가 함께, 접은 단추 · 여는 칸은 없음.
+    await page.locator(".tr-side .pd-phone").waitFor();
+    await page.locator(".tr-side .fp-col").waitFor();
+    assert.equal(await shown(page, ".tr-side"), true, `${width}: 곁칸 보임`);
+    // 곁칸과 본문을 같은 순간에 한 번에 잰다(따로 재면 그 사이 화면이 바뀐 것과 가려낼 수 없음 · CI b4r). 실패하면 그 순간의 배치를 같이 적는다.
     const cols = await page.evaluate(() => {
       const r = (el) => { if (!el) return null; const b = el.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height, right: b.right, bottom: b.bottom }; };
       const box = document.querySelector(".tr-cols");
@@ -505,7 +514,8 @@ try {
       const style = box ? getComputedStyle(box) : null;
       return {
         vw: document.documentElement.clientWidth,
-        phone: r(document.querySelector(".tr-phone")),
+        bar: window.innerWidth - document.documentElement.clientWidth,
+        side: r(document.querySelector(".tr-side")),
         maincol: r(document.querySelector(".tr-maincol")),
         cols: r(box),
         page: r(main),
@@ -518,32 +528,71 @@ try {
       };
     });
     const colsNote = JSON.stringify(cols);
-    const phoneCol = cols.phone;
-    assert.ok(phoneCol && cols.maincol, `${width}: 폰 칸과 본문이 있음 ${colsNote}`);
-    assert.ok(Math.abs(phoneCol.w - 304) <= 1, `${width}: 폰 칸 304 ${colsNote}`);
-    assert.ok(phoneCol.x >= cols.maincol.right, `${width}: 폰 칸은 본문 오른쪽 ${colsNote}`);
+    const sideCol = cols.side;
+    const mainCol = cols.maincol;
+    assert.ok(sideCol && mainCol, `${width}: 곁칸과 본문이 있음 ${colsNote}`);
+    assert.ok(Math.abs(sideCol.w - 304) <= 1, `${width}: 곁칸 304 ${colsNote}`);
+    assert.ok(sideCol.x >= mainCol.right, `${width}: 곁칸은 본문 오른쪽 ${colsNote}`);
+    // 기획서 ⑱-15: 본문은 1680에서 1,056(화면 폭에 맞춤 · 세로 막대가 자리를 먹으면 그만큼 빼요), 1920에서 1,080(더 넓어지지 않음). 본문과 곁칸 사이 24.
+    const want = width === 1680 ? 1056 - cols.bar : 1080;
+    assert.ok(Math.abs(mainCol.w - want) <= 1, `${width}: 본문 폭 ${mainCol.w}(기획 ${want}) ${colsNote}`);
+    assert.ok(Math.abs(sideCol.x - mainCol.right - 24) <= 1, `${width}: 본문과 곁칸 사이 ${sideCol.x - mainCol.right}(기획 24) ${colsNote}`);
+    assert.deepEqual(await page.evaluate(() => ({ side: document.querySelectorAll(".tr-side").length, col: document.querySelectorAll(".tr-side .fp-col").length, phone: document.querySelectorAll(".tr-side .pd-phone").length, track: document.querySelectorAll(".tr-side .fp-col [data-size=large]").length })), { side: 1, col: 1, phone: 1, track: 1 }, `${width}: 곁칸 = 자세히(트랙 크게) + 폰`);
     assert.equal(await page.locator(".tr-phone-fold, .tr-phone-panel").count(), 0, `${width}: 접은 단추 없음`);
+    assert.equal(await shown(page, ".fp-side"), false, `${width}: 본문 안 자세히 없음`);
+    assert.equal(await page.locator(".fp-drawer").count(), 0, `${width}: 처음 서랍 없음`);
+    // 순서: 자세히(위) → 폰(아래).
+    await page.locator(".tr-side").evaluate((el) => { el.scrollTop = 0; });
+    const colBox = await rect(page, ".tr-side .fp-col");
+    const phoneBox = await rect(page, ".tr-side .tr-phone");
+    assert.ok(colBox.bottom <= phoneBox.y + 1 && Math.abs(colBox.y - sideCol.y) <= 1, `${width}: 자세히 위 · 폰 아래 ${JSON.stringify(colBox)} / ${JSON.stringify(phoneBox)}`);
+    assert.ok(colBox.x >= sideCol.x - 1 && colBox.right <= sideCol.right + 1 && phoneBox.x >= sideCol.x - 1 && phoneBox.right <= sideCol.right + 1, `${width}: 자세히 · 폰은 곁칸 안 ${JSON.stringify(sideCol)}`);
     counts.phone += 1;
+    // 표는 본문을 다 쓰고(한 칸), 7칸이 다 들어가요: 넘침 표시 = 실제 · 넘칠 때만 밀기 힌트 · 가로 막대 없음.
+    const body = await rect(page, ".fp-body");
+    const wrap = await rect(page, ".fp-tablewrap");
+    assert.ok(Math.abs(wrap.w - body.w) <= 2, `${width}: 표가 본문을 다 씀 ${wrap.w} / ${body.w}`);
     const now = await tableSwipe(page);
     assert.equal(now.overflowX, "auto", `${width}: 표 상자 overflow-x auto`);
     assert.equal(now.flag, String(now.over), `${width}: 넘침 표시 ${JSON.stringify(now)}`);
     assert.equal(now.hint, now.over, `${width}: 넘칠 때만 밀기 힌트 ${JSON.stringify(now)}`);
-    // 넓은 PC(1680~): 누르지 않아도 표 오른쪽에 자세히(트랙 크게)가 늘 보이고, 칸을 눌러도 서랍 · 시트 없음.
-    assert.equal(await shown(page, ".fp-side"), true, `${width}: 자세히 늘 보임`);
-    assert.equal(await page.locator(".fp-side [data-size=large]").count(), 1, `${width}: 자세히 트랙 크게`);
-    assert.ok((await rect(page, ".fp-side")).x >= (await rect(page, ".fp-pick")).right, `${width}: 자세히는 표 오른쪽`);
+    assert.equal(now.over, false, `${width}: 7칸이 다 들어감 ${JSON.stringify(now)}`);
+    assert.equal(now.hint, false, `${width}: 다 들어가면 밀기 힌트 없음`);
+    assert.ok(now.bar <= 0, `${width}: 다 들어가면 가로 막대 없음 ${now.bar}`);
+    // 보이는 코랄 주 버튼은 곁칸 자세히의 [+ 넣기] 하나([오늘 N분]은 보조).
     assert.deepEqual(await visiblePrimary(page), ["+ 오늘에 넣기"], `${width}: 주 버튼은 자세히의 [넣기]`);
-    await page.locator(".fp-table tbody .fp-cell:not([data-off])").first().click();
+    assert.deepEqual((await sheetPrimary(page, ".tr-side")).inSheet, ["+ 오늘에 넣기"], `${width}: 주 버튼은 곁칸 안`);
+    // 글자 맞춤 · 가운데 · 44px(곁칸 포함).
+    assert.deepEqual(await fit(page, ".tr"), [], `${width}: 글자 맞춤(fitcheck)`);
+    assert.deepEqual(await fit(page, ".tr-side"), [], `${width}: 곁칸 글자 맞춤`);
+    assert.deepEqual([...(await offCenter(page, ".fp .ui-chip, .fp-mode button, .fp-today, .fp-colbtn, .tr-tabs .ui-seg button")), ...(await offCenter(page, ".fp-table .fp-cell"))], [], `${width}: 칩 · 칸 글자 가운데`);
+    assert.deepEqual(await smallTaps(page), [], `${width}: 누르는 곳 44px`);
+    counts.fit += 1;
+    counts.center += 1;
+    // 다른 칸을 누르면 곁칸 자세히만 바뀜(서랍 · 시트 없음).
+    const colTitle = async () => (await page.locator(".tr-side .fp-col-head h2").innerText()).trim();
+    await page.locator(".fp-table tbody td:last-child .fp-cell:not([data-off])").first().click();
+    const before = await colTitle();
+    await page.locator(".fp-table tbody td:nth-child(2) .fp-cell:not([data-off])").first().click();
+    await page.waitForFunction((title) => document.querySelector(".tr-side .fp-col-head h2")?.textContent.trim() !== title, before, { timeout: 3000 }).catch(() => {});
+    assert.notEqual(await colTitle(), before, `${width}: 다른 칸 → 곁칸 자세히 바뀜`);
     assert.equal(await page.locator(".fp-drawer").count(), 0, `${width}: 서랍 없음`);
     assert.equal(await page.locator("dialog.fp-sheet[open]").count(), 0, `${width}: 시트 없음`);
-    assert.equal(await shown(page, ".fp-side"), true, `${width}: 누른 뒤에도 자세히`);
+    assert.equal(await page.locator(".tr-side .fp-col").count(), 1, `${width}: 누른 뒤에도 곁칸 자세히`);
+    assert.equal((await visiblePrimary(page)).length, 1, `${width}: 누른 뒤 주 버튼 1`);
     assert.equal(await noOverflow(page), true, `${width}: 가로 스크롤`);
-    await page.addStyleTag({ content: ".fp-body { grid-template-columns: minmax(0, 1fr) !important; }" });
-    await page.waitForFunction(() => document.querySelector(".fp-tablebox").dataset.overflow === "false");
-    const fits = await tableSwipe(page);
-    assert.equal(fits.over, false, `${width}: 7칸이 다 들어감 ${JSON.stringify(fits)}`);
-    assert.equal(fits.hint, false, `${width}: 다 들어가면 밀기 힌트 없음`);
-    assert.ok(fits.bar <= 0, `${width}: 다 들어가면 가로 막대 없음 ${fits.bar}`);
+    if (width === 1680) await page.screenshot({ path: resolve(outputDir, "train-fit-1680.png") });
+    // 근력 탭: 곁칸은 폰만(빈 자세히 상자 · 빈 제목 없음). 식단 탭: 곁칸 없음.
+    await tab(page, "근력");
+    await page.locator(".tr-side .pd-phone").waitFor();
+    assert.equal(await page.locator(".tr-side .fp-col").count(), 0, `${width}: 근력 곁칸에 자세히 없음`);
+    assert.equal(await shown(page, ".tr-side-slot"), false, `${width}: 근력 곁칸 빈 상자 없음`);
+    assert.equal(await page.locator(".tr-side h2").count(), 1, `${width}: 근력 곁칸 제목은 폰 하나`);
+    await page.locator(".tr-side").evaluate((el) => { el.scrollTop = 0; });
+    const gymSide = await rect(page, ".tr-side");
+    assert.ok(Math.abs(gymSide.w - 304) <= 1 && Math.abs((await rect(page, ".tr-side .tr-phone")).y - gymSide.y) <= 1, `${width}: 근력 곁칸 = 폰이 맨 위 ${JSON.stringify(gymSide)}`);
+    await tab(page, "식단");
+    assert.equal(await page.locator(".tr-side").count(), 0, `${width}: 식단 곁칸 없음`);
     assert.deepEqual(errors, [], `${width}: 콘솔 오류`);
     await context.close();
   }
@@ -654,7 +703,7 @@ try {
     assert.deepEqual(errors, [], `${width}: 콘솔 오류`);
     await context.close();
   }
-  // ── 내 폰 미리보기(⑱-4) · 넓은 PC 1680(오른쪽 칸 · 자세히 늘 보임): [+ 넣기] → ① → ② · 합친 분 · × → 카드가 [+ 넣기]로 · 새로 고침 · /plan/ 같은 날 ──
+  // ── 내 폰 미리보기(⑱-4) · 넓은 PC 1680(곁칸: 위 자세히 · 아래 폰): [+ 넣기] → ① → ② · 합친 분 · × → 카드가 [+ 넣기]로 · 새로 고침 · /plan/ 같은 날 ──
   {
     const context = await browser.newContext({ viewport: { width: 1680, height: 1000 }, deviceScaleFactor: 1, reducedMotion: "no-preference" });
     await stubKmaWeather(context);
@@ -668,7 +717,7 @@ try {
     for (const fake of ["폰과 맞춰짐", "폰에 알림", "전송"]) assert.equal(await page.getByText(fake).count(), 0, `${fake} 없음`);
     // 날아가는 카드(.pd-fly)를 센다.
     await page.evaluate(() => { window.__fly = 0; new MutationObserver((list) => list.forEach((m) => m.addedNodes.forEach((n) => { if (n.classList?.contains("pd-fly")) window.__fly += 1; }))).observe(document.body, { childList: true }); });
-    const add = page.locator(".fp-side .fp-add");
+    const add = page.locator(".tr-side .fp-add");
     const flow = phone.locator(".pd-phone-flow");
     await add.click();
     await flow.waitFor();
@@ -712,7 +761,7 @@ try {
     await open(page, "/train/");
     await page.locator(".tr-phone .pd-phone").waitFor();
     await page.evaluate(() => { window.__fly = 0; new MutationObserver((list) => list.forEach((m) => m.addedNodes.forEach((n) => { if (n.classList?.contains("pd-fly")) window.__fly += 1; }))).observe(document.body, { childList: true }); });
-    await page.locator(".fp-side .fp-add").click();
+    await page.locator(".tr-side .fp-add").click();
     await page.locator(".tr-phone .pd-phone-flow").waitFor();
     assert.equal(await page.evaluate(() => window.__fly), 0, "움직임 줄이기면 날지 않음");
     await context.close();
@@ -794,7 +843,7 @@ try {
     assert.deepEqual(errors, [], `${width}: 서랍 + 폰 칸 콘솔 오류`);
     await context.close();
   }
-  console.log(`train (${browserName}): ${SIZES.map(([w]) => w).join("·")} · 1440 서랍(304 · 고른 칸 안 덮음 · ✕ · Esc · 초점) · 1680 자세히 늘 보임 · fitcheck 0 ×${counts.fit} · 글자 가운데 ×${counts.center} · 트랙 크기 ${counts.sizes}개 · 밀기 힌트는 넘칠 때만(+1680 · 1920 다 들어감) · 범위 밖 → 가까운 시간 · 넣기 → 새로 고침 뒤 남음 · 오늘 N분 · 수준 칩 → 쉬운 화면 · #id 창 넣기 · 근력 · 식단 · 폰 미리보기 ×${counts.phone}(1680 칸 304 · ① ② · 빼기 · 새로 고침 · /plan/ 같음 · 1024~1440 접은 단추 · 1440 서랍 + 폰 칸 Esc 맨 위만) · axe 0 · console error 0`);
+  console.log(`train (${browserName}): ${SIZES.map(([w]) => w).join("·")} · 1440 서랍(304 · 고른 칸 안 덮음 · ✕ · Esc · 초점) · 1680 · 1920 곁칸(304 · 자세히 + 폰 · 칸 → 자세히 바뀜) · fitcheck 0 ×${counts.fit} · 글자 가운데 ×${counts.center} · 트랙 크기 ${counts.sizes}개 · 밀기 힌트는 넘칠 때만(1680 · 1920 표 한 칸 · 다 들어감) · 범위 밖 → 가까운 시간 · 넣기 → 새로 고침 뒤 남음 · 오늘 N분 · 수준 칩 → 쉬운 화면 · #id 창 넣기 · 근력 · 식단 · 폰 미리보기 ×${counts.phone}(1680 곁칸 304 · ① ② · 빼기 · 새로 고침 · /plan/ 같음 · 1024~1440 접은 단추 · 1440 서랍 + 폰 칸 Esc 맨 위만) · axe 0 · console error 0`);
 } finally {
   await browser.close();
   server?.close();

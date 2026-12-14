@@ -95,7 +95,7 @@ test("저장 한 곳: 훈련 화면에서 넣은 것이 플랜 화면 목록(같
   assert.deepEqual(plan, T.phoneItems(back, DATE).map((item) => item.id));
 });
 
-test("소스: 부품 하나(PhonePreview) · 저장 한 곳 · 폭마다(1680 칸 · 1024~1679 접은 단추 · 그보다 좁으면 0)", async () => {
+test("소스: 부품 하나(PhonePreview) · 저장 한 곳 · 폭마다(1680 곁칸 · 1024~1679 접은 단추 · 그보다 좁으면 0)", async () => {
   const screen = await source("components/train/TrainScreen.tsx");
   const phone = await source("components/train/phone/TrainPhone.tsx");
   assert.match(phone, /from "@\/components\/plan-day\/PhonePreview"/, "플랜 화면 부품을 그대로");
@@ -105,7 +105,12 @@ test("소스: 부품 하나(PhonePreview) · 저장 한 곳 · 폭마다(1680 �
   assert.ok(screen.includes('const COL_QUERY = "(min-width: 1680px)";'), "오른쪽 칸은 1680부터");
   assert.match(screen, /const col = useWide\(COL_QUERY\);/);
   assert.match(screen, /\? \(col \? "col" : "fold"\) : null;/, "1024~1679 는 접은 단추");
-  assert.match(screen, /side === "col" \? <div className="tr-phone">/, "1680~ 는 오른쪽 칸");
+  // 1680~ 는 오른쪽 곁칸 하나: 위 자세히 자리(훈련 고르기가 채움) · 아래 폰. 자리는 곁칸이 있을 때만 생겨요.
+  assert.match(screen, /side === "col" \? \(\s*<div className="tr-side">\s*<div className="tr-side-slot" ref=\{setSlot\} \/>\s*<div className="tr-phone">\{phone\}<\/div>\s*<\/div>\s*\) : null/, "1680~ 는 오른쪽 곁칸");
+  assert.match(screen, /const \[slot, setSlot\] = useState<HTMLDivElement \| null>\(null\);/);
+  assert.match(screen, /slot,\s*\}\), \[date, slot\]\);/, "자리는 같은 길(TrainPhoneContext)로");
+  assert.match(phone, /slot: HTMLElement \| null;/);
+  assert.match(phone, /const NONE: TrainPhoneApi = \{.*, slot: null \};/, "곁칸이 없으면 자리 없음");
   assert.match(screen, /side === "fold" \? <PhoneFold/, "1024~1679 는 탭 줄의 접은 단추");
   assert.match(screen, /side === "fold" && open \? <PhonePanel/, "1024~1679 는 열 때만");
   assert.match(phone, /useBackClose\(true, onClose\)/, "뒤로 = 닫기");
@@ -156,7 +161,7 @@ function cssRules(source) {
   return out;
 }
 
-test("폭 규칙(⑱-15): 폰 칸 · 쪽 넓히기는 1680~ 에서만, 1440~1679 는 본문 그대로 + 서랍이 열리면 탭 줄(접은 단추)도 비킴", async () => {
+test("폭 규칙(⑱-15): 곁칸 · 쪽 넓히기는 1680~ 에서만, 1440~1679 는 본문 그대로 + 서랍이 열리면 탭 줄(접은 단추)도 비킴", async () => {
   const rules = cssRules(await source("app/train/train.css"));
   const column = rules.filter((rule) => rule.selector.includes("data-phone"));
   assert.ok(column.length >= 2, "폰 칸 규칙");
@@ -167,7 +172,9 @@ test("폭 규칙(⑱-15): 폰 칸 · 쪽 넓히기는 1680~ 에서만, 1440~1679
   const grid = column.find((rule) => rule.selector === '.tr-cols[data-phone="col"]');
   assert.match(grid.body, /grid-template-columns:\s*minmax\(0, 1fr\) 304px/, "칸 폭 304");
   const widen = column.find((rule) => rule.selector.startsWith(".sh-page.tr-main"));
-  assert.match(widen.body, /max-width:\s*1520px/, "넓히기는 칸이 있을 때만");
+  assert.match(widen.body, /max-width:\s*1456px/, "넓히기는 칸이 있을 때만 · 1456 = 본문 1,080 + 사이 24 + 곁칸 304 + 여백 48(⑱-15)");
+  assert.match(widen.body, /padding-left:\s*var\(--sp-5\);\s*padding-right:\s*var\(--sp-5\)/, "여백 24");
+  assert.match(grid.body, /gap:\s*var\(--sp-5\)/, "사이 24");
   assert.ok(!rules.some((rule) => rule.selector.includes(".sh-page") && rule.media !== "(min-width: 1680px)"), "1680 밖에서 틀 폭을 건드리지 않음");
   // 서랍이 열리면 탭 줄도 서랍 폭(fit.css --fp-drawer-w)만큼 비켜요(접은 단추가 서랍 밑에 숨지 않게).
   const shift = rules.find((rule) => rule.selector.includes(".fp[data-drawer]") && rule.selector.includes(".tr-tabs"));
@@ -176,6 +183,23 @@ test("폭 규칙(⑱-15): 폰 칸 · 쪽 넓히기는 1680~ 에서만, 1440~1679
   const fit = await source("components/train/fit/fit.css");
   assert.match(fit, /--fp-drawer-w: 304px;/, "서랍 폭과 같음");
   assert.match(fit, /\.fp\[data-drawer\] \{ padding-right: calc\(var\(--fp-drawer-w\) \+ 16px\); \}/, "표가 비키는 만큼과 같음");
+  // 곁칸(1680~): 304 · 윗줄 밑에 붙음(sticky) · 화면보다 길면 칸 안에서 밀기 · 순서는 order 한 줄 · 빈 자리는 숨김 · 폰 그림은 칸 안에서 붙지 않음.
+  const side = (selector) => rules.find((rule) => rule.selector === selector);
+  for (const selector of [".tr-side", ".tr-side > .tr-phone", ".tr-side-slot:empty", ".tr-side .pd-phone"]) assert.equal(side(selector)?.media, "(min-width: 1680px)", `${selector}: 1680~ 에서만`);
+  const box = side(".tr-side").body;
+  assert.match(box, /position:\s*sticky/);
+  assert.match(box, /top:\s*calc\(var\(--top-h\) \+ var\(--sp-3\)\)/);
+  assert.match(box, /max-height:\s*calc\(100dvh - var\(--top-h\) - var\(--sp-3\) \* 2\)/);
+  assert.match(box, /overflow-y:\s*auto/);
+  assert.doesNotMatch(box, /position:\s*fixed|(^|;)\s*width:|order:/, "폭은 칸(304)이 정하고, 순서는 한 줄에서");
+  assert.equal(side(".tr-side > .tr-phone").body.trim(), "order: 1;", "순서 한 줄(폰이 아래)");
+  assert.equal(rules.filter((rule) => rule.selector.includes(".tr-side") && /(^|;)\s*order:/.test(rule.body)).length, 1, "곁칸 order 는 한 곳");
+  assert.match(side(".tr-side-slot:empty").body, /display:\s*none/);
+  assert.match(side(".tr-side .pd-phone").body, /position:\s*static/);
+  // 메뉴 폭(248)을 빼서 재는 곳 없음(앱 웹 화면은 메뉴가 없음) · 그리드가 폭을 정함.
+  assert.ok(!/248/.test(await source("app/train/train.css")), "248 빼기 없음");
+  // 부품은 CSS 를 새로 부르지 않음(쪽이 부름).
+  for (const file of ["components/train/TrainScreen.tsx", "components/train/phone/TrainPhone.tsx"]) assert.doesNotMatch(await source(file), /import\s+["'][^"']+\.css["']/, file);
   // 플랜 화면은 그대로 1440~ 3단(화면 꼴 PC 경계는 바꾸지 않음).
   assert.match(await source("components/plan-day/stores.ts"), /const QUERIES = \["\(min-width: 1440px\)", "\(min-width: 1024px\)", "\(min-width: 600px\)"\] as const;/);
 });
