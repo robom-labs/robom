@@ -34,4 +34,6 @@ test("[더보기]: 메뉴 안 버튼 · 접근성 이름 · aria-expanded · ari
   const css = await src("styles/shell.css");
   assert.match(css, /\.sh-fold\[hidden\], \.sh-scroll \[data-fold\] \{ display: none; \}/);
   assert.match(css, /\.sh-side\[data-open\] \{ overflow-y: auto; \}/);
+  // 줄임 동작(base.css 모든 칸 0.01ms 전환)에서도 접기 계산이 바로 바뀐 값을 재게: 목록 · 묶음은 전환 없음(e2e-page-frame ⑥ 다시 접기).
+  assert.ok(css.includes("@media (prefers-reduced-motion: reduce) { .sh-scroll, .sh-grp { transition: none; } }"), "목록 · 묶음 전환 없음");
 });
