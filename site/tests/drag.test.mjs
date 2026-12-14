@@ -359,3 +359,26 @@ test("비켜 주기 · 코랄 선 자리", () => {
 test("index 는 세 모듈을 한 번에", () => {
   for (const name of ["moveItem", "keyStep", "gestureStep", "describeChange", "UNDO_MS", "LONG_PRESS_MS"]) assert.ok(name in all, name);
 });
+
+test("안쪽 가로 스크롤 상자: 끄는 중 스크롤되면 상자만 다시 재서 놓일 곳이 맞고, 끝 가까이면 그 상자를 저절로 밀어요", () => {
+  const lists = { mon: [{ id: "a" }], tue: [], sun: [] };
+  const zone = (id, left) => ({ id, kind: "list", box: { left, top: 0, width: 80, height: 200 }, axis: "y", spans: id === "mon" ? [{ start: 0, size: 40 }] : [] });
+  const zones = [zone("mon", 0), zone("tue", 88), zone("sun", 528)];
+  const drag = { item: { id: "a" }, from: { pos: { list: "mon", index: 0 } }, copy: false };
+  // 상자가 왼쪽으로 440px 밀린 뒤: 재기 전에는 옛 자리(tue)로 잘못 잡힘
+  const x = 120;
+  assert.equal(P.targetAt(zones, x, 20, drag, lists, () => undefined).pos.list, "tue");
+  const moved = P.reboxZones(zones, (z) => ({ ...z.box, left: z.box.left - 440 }));
+  assert.equal(P.targetAt(moved, x, 20, drag, lists, () => undefined).pos.list, "sun");
+  assert.equal(moved[0].spans, zones[0].spans, "칸(spans)은 그대로");
+  assert.deepEqual(P.reboxZones(zones, () => null), zones, "못 재면 그대로");
+  // 끝 가까이: 오른쪽으로 밀고, 다 밀었으면 0, 상자 밖이면 0
+  assert.ok(P.edgeScroll(395, 0, 400, 0, 300) > 0);
+  assert.ok(P.edgeScroll(5, 0, 400, 100, 300) < 0);
+  assert.equal(P.edgeScroll(395, 0, 400, 300, 300), 0);
+  assert.equal(P.edgeScroll(5, 0, 400, 0, 300), 0);
+  assert.equal(P.edgeScroll(200, 0, 400, 0, 300), 0);
+  assert.equal(P.edgeScroll(500, 0, 400, 0, 300), 0);
+  assert.equal(P.edgeScroll(395, 0, 400, 0, 0), 0, "넘치지 않는 상자");
+  assert.ok(P.edgeScroll(399, 0, 400, 295, 300) <= 5, "남은 만큼만");
+});

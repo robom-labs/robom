@@ -94,7 +94,7 @@ test("프리미엄: 사전 체험 문구·승인된 값·표·값 카드·환불
   const tbody = table.slice(0, table.indexOf("</table>"));
   assert.equal(count(tbody, '<th scope="row">'), 19);
   // §15-20 프리미엄 한도: 무료(= 사전 체험) → 프리미엄 숫자.
-  for (const [label, free, premium] of [["톡방 참여", "3개", "30개"], ["크루방 운영", "1개", "5개"], ["동시에 여는 정모", "2개", "7개"], ["진행 중 플랜", "1개", "5개"],
+  for (const [label, free, premium] of [["톡방 참여", "3개", "30개"], ["크루방 운영", "1개", "5개"], ["동시에 여는 정모", "3개", "7개"], ["진행 중 플랜", "1개", "5개"],
     ["장소 추가 요청", "2개", "5개"], ["대회 접수 알림", "3개", "30개"], ["내가 만든 훈련·루틴 저장", "3개씩", "100개씩"]]) {
     assert.match(tbody, new RegExp(`<th scope="row">${label}</th><td>${free}</td><td class="pm-tcol">${free}</td><td>${premium}</td>`), label);
   }
