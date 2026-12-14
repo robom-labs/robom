@@ -40,9 +40,10 @@ const isZeroTime = (value) => /^(0|0s|0ms|none)(\s*!important)?$/.test(value.tri
 const WAIT = /transitionend|transitionrun|transitionstart|transitioncancel|animationend|animationiteration|animationstart|animationcancel|onTransition(?:End|Run|Start|Cancel)|onAnimation(?:End|Iteration|Start)|getAnimations\s*\(|\.onfinish\b|\.finished\s*\.then|await\s+[\w.]+\.finished\b|\.animate\s*\(/;
 const REDUCE = /reducedMotion\s*\(\)|prefers-reduced-motion:\s*reduce/;
 
-// 이 가지를 딸 때 찾은 곳(origin/next 8e52d8990, site/ 의 .ts · .tsx · .mjs · .js 전체). 지금은 WAAPI 날기 하나뿐이고 CSS 이벤트를 기다리는 곳은 0.
+// 찾은 곳(origin/next 8e52d8990 · fc2e4d2b, site/ 의 .ts · .tsx · .mjs · .js 전체). WAAPI 날기 둘뿐이고 CSS 이벤트를 기다리는 곳은 0.
 const FOUND = {
   "components/plan-day/PlanDay.tsx": "fly(): ghost.animate + onfinish — reducedMotion() 이면 아예 안 하고, onfinish 가 안 와도 700ms setTimeout 으로 지움",
+  "components/train/phone/TrainPhone.tsx": "flyInto(): 같은 꼴(#274, next fc2e4d2b) — reducedMotion() 이면 안 함 + 700ms setTimeout 대체",
 };
 
 const sources = () => walk(SITE, [".ts", ".tsx", ".mjs", ".js"]).filter((file) => !file.endsWith(".d.ts"));

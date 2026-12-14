@@ -61,8 +61,33 @@ export function premiumLinks(html) {
   return [...body.matchAll(/\shref="(\/premium\/|\/refund\/)[^"]*"/g)].map((match) => match[1]);
 }
 
-/** 22-W0 이 가린 부품 표시: 어느 쪽에도 없어야 한다(ui-locked 는 다른 묶음 쪽에만 아직 남음). */
-export const HIDDEN_MARKERS = ['class="sh-pm"', 'class="ui-pchip"', 'aria-label="프리미엄 전용 값"', 'class="ui-locked-value"'];
+/** 22-W0 때부터 보던 표시(글자 그대로 · 쪽 HTML 전체에서 찾음). 아래 hiddenMarkers 가 이것도 그대로 본다. */
+const RAW_MARKERS = ['class="sh-pm"', 'class="ui-pchip"', 'aria-label="프리미엄 전용 값"', 'class="ui-locked-value"'];
+/** 가린 부품의 class 이름: 머리줄 프리미엄 버튼 · 프리미엄 칩 · 흐린 값 · 잠긴 분석 칸(흐림 · 사전 체험 줄). */
+export const HIDDEN_CLASSES = ["sh-pm", "ui-pchip", "ui-locked", "ui-locked-value", "ins-locked", "ins-blur", "ins-tasting", "ins-unlock"];
+/** 읽어 주는 글(aria-label · alt · title …)의 잠금 말: "프리미엄 전용 값" · "오늘 준비도 · 프리미엄 전용" · "예상 기록 · 프리미엄 전용". */
+const HIDDEN_LABEL = /프리미엄\s*전용/;
+const ATTR_RE = ATTRS.map((attr) => [attr, new RegExp(`\\s${attr}="([^"]*)"`, "i")]);
+
+/**
+ * 22-W0 · 22-P1 이 가린 부품 표시 → 찾은 것 글 목록(없으면 []). 어느 쪽에도 없어야 한다(ui-locked 는 다른 묶음 쪽에만 아직 남음).
+ * class 는 이름 하나씩 본다 — class="ins-locked ins-fs" 처럼 다른 이름과 같이 있어도 잡는다(옛 검사는 class="…" 글자가 똑같을 때만 잡았다).
+ * 읽어 주는 글은 "프리미엄 전용"이 들어 있으면 잡는다(옛 검사는 "프리미엄 전용 값" 하나만 잡았다).
+ */
+export function hiddenMarkers(html) {
+  const found = new Set(RAW_MARKERS.filter((marker) => html.includes(marker)));
+  const tags = html.replace(/<!--[\s\S]*?-->/g, "").replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, "");
+  for (const [tag] of tags.matchAll(/<[a-z][^>]*>/gi)) {
+    for (const name of tag.match(/\sclass="([^"]*)"/i)?.[1].split(/\s+/) ?? []) {
+      if (HIDDEN_CLASSES.includes(name)) found.add(`class="${name}"`);
+    }
+    for (const [attr, re] of ATTR_RE) {
+      const value = tag.match(re)?.[1];
+      if (value && HIDDEN_LABEL.test(decode(value))) found.add(`${attr}="${decode(value)}"`);
+    }
+  }
+  return [...found];
+}
 
 /**
  * open 훑기 한 번: 쪽마다 찾는 말 · 링크 · 가린 부품 표시를 보고, 다른 묶음 몫(pending 줄)은 묶음별로 센다.
@@ -78,8 +103,8 @@ export function scanOpenPages(pages, { exempt = [], pending = [] } = {}) {
     const hits = findForbidden(visibleParts(html));
     const links = premiumLinks(html);
     const row = pendingOf(route);
-    for (const marker of HIDDEN_MARKERS) {
-      if (html.includes(marker) && !(marker.includes("ui-locked") && row)) failures.push(`${route}: ${marker}`);
+    for (const marker of hiddenMarkers(html)) {
+      if (!(marker.includes("ui-locked") && row)) failures.push(`${route}: ${marker}`);
     }
     if (!hits.length && !links.length) continue;
     if (row) {
