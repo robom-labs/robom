@@ -29,8 +29,11 @@ table { border-collapse: collapse; }
 .prose a, .link { color: var(--coral-ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .muted { color: var(--sub); }
 .nowrap { white-space: nowrap; }
+/* 움직임 줄이기: 전환 · 움직임은 0s(시작조차 안 함). 예전 0.01ms 는 속성을 안 가려 폭 · 여백 · 칸 나눔 같은 자리 값까지 걸려,
+   값이 바뀐 첫 프레임에 옛 값이 남았다(webkit e2e). 늦춤(delay)도 0 — visibility 를 늦게 끄는 줄도 바로.
+   transitionend · animationend 를 기다리는 코드는 없다(tests/reduced-motion-root.test.mjs 가 지킨다). */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  *, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; transition-delay: 0s !important; scroll-behavior: auto !important; }
 }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 /* 닫힌 <details> 안 내용은 그리지 않는다(브라우저는 이미 숨기지만 상자 자리가 남아 글자 맞춤 검사·화면 읽기에서 겹쳐 보였다). */

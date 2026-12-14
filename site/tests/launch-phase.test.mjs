@@ -3,12 +3,12 @@
 // 쪽 전체(빌드 결과)는 rendered-html · misc-pages · me-settings 시험과 scripts/e2e-page-open.mjs 가 같은 갈래로 본다.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { register } from "node:module";
 import test from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import vm from "node:vm";
-import { findForbidden, pendingOver, premiumLinks, scanOpenPages, visibleParts } from "../scripts/lib/open-scan.mjs";
+import { findForbidden, hiddenMarkers, pendingOver, premiumLinks, scanOpenPages, visibleParts } from "../scripts/lib/open-scan.mjs";
 
 register("./support/ts-resolve.mjs", import.meta.url);
 
@@ -44,7 +44,12 @@ function inPhase(phase) {
     out.locked = renderToStaticMarkup(h(chip.LockedValue, null, "4:55"));
     out.lockedPlain = renderToStaticMarkup(h(chip.LockedValue, { chip: false }, "90 → 80분"));
     out.navExtra = nav.NAV_EXTRA.map((item) => item.href);
-    out.navAll = nav.NAV_ALL.map((item) => item.href);` : ""}
+    out.navAll = nav.NAV_ALL.map((item) => item.href);
+    const premiumPage = await import(${JSON.stringify(at("app/premium/page.tsx"))});
+    const premiumRoot = premiumPage.default();
+    out.premiumRoot = typeof premiumRoot.type === "function" ? premiumRoot.type.name : String(premiumRoot.type);
+    out.premiumRobots = premiumPage.metadata.robots ?? null;
+    out.premiumHtml = renderToStaticMarkup(premiumRoot);` : ""}
     process.stdout.write(JSON.stringify(out));
   `;
   const env = { ...process.env, NEXT_PUBLIC_LAUNCH_PHASE: phase };
@@ -160,6 +165,24 @@ test("부품: open 은 프리미엄 칩 0 · 가린 값은 그냥 보임 · 찾�
   assert.ok(paid.navAll.includes("/premium/"));
 });
 
+test("/premium/ 11a 값 3장: open 은 넘기는 화면만(값 · 결제 없음 한 줄 · 프리미엄 글 0) · paid 는 한 달 → 1년 → 평생 · 결제 없음 한 줄", { skip: !CAN_RENDER && "react · esbuild 없음(npm ci 전)" }, () => {
+  for (const phase of [open, notice]) {
+    assert.equal(phase.premiumRoot, "LaunchRedirectScreen", `${phase.phase}: 넘기는 화면`);
+    assert.deepEqual(phase.premiumRobots, { index: false, follow: true }, `${phase.phase}: noindex`);
+    assert.deepEqual(findForbidden(visibleParts(phase.premiumHtml)), [], `${phase.phase}: 프리미엄 글 · 값 0`);
+    for (const gone of ["pm-plan", "pm-perks", "pm-foot", "결제 없음", "11,900", "59,900", "99,000", "129,000", "142,800", "119,800", "무료 › 프리미엄"]) assert.ok(!phase.premiumHtml.includes(gone), `${phase.phase}: ${gone} 없음`);
+  }
+  assert.equal(paid.premiumRoot, "AppShell");
+  assert.equal(paid.premiumRobots, null, "paid: 검색 허용(robots 없음)");
+  const html = paid.premiumHtml;
+  assert.deepEqual([...html.matchAll(/class="pm-plan" data-plan="(\w+)"/g)].map((match) => match[1]), ["monthly", "yearly", "lifetime"], "paid: 값 카드 순서");
+  for (const price of ["11,900", "59,900", "99,000", "142,800", "119,800"]) assert.ok(html.includes(`<span class="num">${price}</span>`), `paid: ${price}`);
+  assert.ok(html.includes("그 뒤 129,000원"), "paid: 평생 그 뒤 값");
+  const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
+  assert.equal(main.replaceAll("자동 결제 없음", "").split("결제 없음").length - 1, 1, "paid: 결제 없음 한 줄");
+  for (const gone of ["남은 개수", "처음 받는 개수", "남은 자리", "pm-left", "pm-dots"]) assert.ok(!html.includes(gone), `paid: 못 세는 숫자 ${gone} 없음`);
+});
+
 test("notice: 프리미엄은 open 과 똑같이 가림 — 칩 · LockedValue · NAV_EXTRA · 고객센터 · 넘기기 · 사이트맵이 open 과 같고 옛 화면이 안 나온다", () => {
   assert.equal(notice.visible, false);
   assert.equal(notice.routesVisible, false);
@@ -206,8 +229,15 @@ test("가릴 곳(§65-3 다 · 22-W0 표)은 모두 PREMIUM_VISIBLE 하나만 �
 
 test("지운 것 0: 옛 프리미엄 · 환불 화면 · 알림 버튼 · 스타일 · 값이 그대로 남아 paid 에서 나온다", () => {
   for (const path of ["app/premium/page.tsx", "app/premium/NotifyToggle.tsx", "app/premium/premium.css", "app/refund/page.tsx", "app/refund/refund.css"]) assert.ok(existsSync(`${SITE}${path}`), path);
-  const premium = src("app/premium/page.tsx");
-  for (const text of ["<AppShell active=\"premium\">", "PriceCard", "NotifyToggle", "TASTE_ROWS", "REFUND_PROMISE", "LIFETIME_LATER = 129000", "pm-dock"]) assert.ok(premium.includes(text), `premium: ${text}`);
+  // 11a 1차(#164): 값 카드는 PremiumPlans(한 달 → 1년 → 평생)로, 평생 뒤 값은 premium-values.ts 로 옮겼다 — 프리미엄 폴더 안에 그대로 있고 paid 에서만 나온다.
+  for (const path of ["app/premium/PremiumPlans.tsx", "app/premium/premium-values.ts"]) assert.ok(existsSync(`${SITE}${path}`), path);
+  const premium = ["app/premium/page.tsx", "app/premium/PremiumPlans.tsx", "app/premium/premium-values.ts"].map(src).join("\n");
+  for (const text of ["<AppShell active=\"premium\">", "<PremiumPlans />", "NotifyToggle", "TASTE_ROWS", "REFUND_PROMISE", "LIFETIME_LATER = 129000", "pm-go"]) assert.ok(premium.includes(text), `premium: ${text}`);
+  // PremiumPlans 는 /premium/ 쪽(가린 갈래 뒤)에서만 부른다.
+  assert.ok(src("app/premium/page.tsx").indexOf("if (!PREMIUM_VISIBLE) return <LaunchRedirectScreen") < src("app/premium/page.tsx").indexOf("<PremiumPlans />"), "PremiumPlans 는 PREMIUM_VISIBLE 뒤");
+  const callers = ["app", "components", "lib"].flatMap((dir) => readdirSync(`${SITE}${dir}`, { recursive: true }).map((name) => `${dir}/${name}`))
+    .filter((path) => /\.(tsx?|mjs)$/.test(path) && src(path).includes("PremiumPlans")).sort();
+  assert.deepEqual(callers, ["app/premium/PremiumPlans.tsx", "app/premium/page.tsx"], "PremiumPlans 를 부르는 곳");
   const refund = src("app/refund/page.tsx");
   for (const text of ["<h1>환불 안내</h1>", "결제 후 7일 안", "LEGAL_NUMBERS.refundBusinessDays"]) assert.ok(refund.includes(text), `refund: ${text}`);
   assert.match(src("app/premium/NotifyToggle.tsx"), /robom:premium-notify:v1/);
@@ -272,4 +302,26 @@ test("다른 묶음 몫(OPEN_PENDING)은 세고 · 적어 둔 개수보다 늘�
   // 22-P1(잠금 풀기)이 들어와 그 줄을 지웠다: 훈련 · 플랜 · 기록 · 오늘 · 내 정보는 이제 막는 쪽(찾으면 바로 실패).
   assert.doesNotMatch(e2e, /owner: "22-P1/, "22-P1 줄 지움");
   assert.match(e2e, /pendingOver\(row\.owner, tally\.get\(row\.owner\), row\.max\)/);
+});
+
+test("가린 부품 표시(hiddenMarkers): class 는 이름 하나씩 · 읽어 주는 글은 \"프리미엄 전용\"이 들어 있으면 잡는다", () => {
+  // 라이브에 보였던 둘(12/14): 오늘 준비도 · 내 정보 예상 기록의 흐림 카드. 옛 검사(글자가 똑같을 때만)는 못 잡았다.
+  const today = '<body><div class="ins-rdl" role="group" aria-label="오늘 준비도 · 프리미엄 전용"><p aria-hidden="true" class="ins-blur"><b>준비도 보통</b></p></div></body>';
+  assert.deepEqual(hiddenMarkers(today), ['aria-label="오늘 준비도 · 프리미엄 전용"', 'class="ins-blur"']);
+  const me = '<body><div class="ins-locked ins-skill-body" role="group" aria-label="예상 기록 · 프리미엄 전용"><div class="ins-blur" aria-hidden="true" inert="">52:10</div><p class="ins-unlock"><button>x</button></p></div></body>';
+  assert.deepEqual(hiddenMarkers(me), ['class="ins-locked"', 'aria-label="예상 기록 · 프리미엄 전용"', 'class="ins-blur"', 'class="ins-unlock"']);
+  // 다른 이름과 같이 있어도 · 뒤에 있어도 잡는다
+  assert.deepEqual(hiddenMarkers('<a class="row sh-pm" href="/x/">a</a><span class="ui-chip ui-pchip">b</span>'), ['class="sh-pm"', 'class="ui-pchip"']);
+  assert.deepEqual(hiddenMarkers('<span class="ui-locked" role="img" aria-label="프리미엄 전용 값"><span class="ui-locked-value" aria-hidden="true">4:55</span></span>'),
+    ['aria-label="프리미엄 전용 값"', 'class="ui-locked-value"', 'class="ui-locked"']);
+  assert.deepEqual(hiddenMarkers('<span class="ins-tasting">x</span><img alt="자세 점수 · 프리미엄 전용" src="a.png">'), ['class="ins-tasting"', 'alt="자세 점수 · 프리미엄 전용"']);
+  // 비슷한 이름은 아니다 · 스크립트 · 주석 안 글은 화면이 아니다 · 열린 화면은 0
+  assert.deepEqual(hiddenMarkers('<p class="ins-blurb sh-pmx ui-pchips">a</p><script>const c = "ins-blur";</script><!-- <i class="ins-locked"> -->'), []);
+  assert.deepEqual(hiddenMarkers('<div class="ins-rdl" data-tone="mid"><p><b>준비도 보통 → 그대로</b><small>잠 7시간 10분</small></p></div>'), []);
+  // 훑기: 막는 쪽이면 실패 · 다른 묶음 쪽도 ui-locked 말고는 실패
+  const opts = { pending: [{ routes: /^\/races\//, owner: "D1", max: { pages: 1, words: {}, links: 0 } }] };
+  const meFails = scanOpenPages([{ route: "/me/", html: me }], opts).failures;
+  for (const marker of ['class="ins-locked"', 'aria-label="예상 기록 · 프리미엄 전용"', 'class="ins-blur"', 'class="ins-unlock"']) assert.ok(meFails.includes(`/me/: ${marker}`), `/me/: ${marker}`);
+  const raceFails = scanOpenPages([{ route: "/races/a/", html: '<body><div class="ins-locked" aria-label="내 예상 기록 · 프리미엄 전용"><span class="ui-locked"><span class="ui-locked-value">x</span></span></div></body>' }], opts).failures;
+  assert.deepEqual(raceFails, ['/races/a/: class="ins-locked"', '/races/a/: aria-label="내 예상 기록 · 프리미엄 전용"']);
 });
