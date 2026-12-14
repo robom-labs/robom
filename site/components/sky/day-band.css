@@ -32,10 +32,13 @@
 .db-good { background: color-mix(in srgb, var(--g-good) 45%, var(--sky-band-ground)); }
 .db-good[data-no="1"] { background: var(--g-good); }
 .db-good[data-no="2"] { background: color-mix(in srgb, var(--g-good) 72%, var(--sky-band-ground)); }
-.db-flag { position: absolute; bottom: 6px; width: 3px; height: 40px; border-radius: 2px; background: var(--g-good); box-shadow: 0 0 0 1.5px var(--c-surface); transform: translateX(-50%); pointer-events: none; }
+/* 깃발: 깃대(3px)는 ::before 로 그린다 — 깃대에 배경을 주면 그 3px 이 숫자 깃발(b · 24px)의 "상자"가 되어 글자 맞춤이 숫자를 상자 밖(spill)으로 잡는다
+   (1440×900 coarse /today/ — 깃발이 있는 시각에만). 깃대 · 깃발 모양 · 글자 크기는 그대로. */
+.db-flag { position: absolute; bottom: 6px; width: 3px; height: 40px; transform: translateX(-50%); pointer-events: none; }
+.db-flag::before { content: ""; position: absolute; inset: 0; border-radius: 2px; background: var(--g-good); box-shadow: 0 0 0 1.5px var(--c-surface); }
 .db-flag b { position: absolute; top: 0; left: 1px; display: grid; place-items: center; width: 24px; height: 18px; padding-right: 5px; background: var(--g-good); color: var(--c-on-accent); font-size: var(--fs-tag); font-weight: var(--fw-heavy); clip-path: polygon(0 0, 100% 0, 75% 50%, 100% 100%, 0 100%); }
-.db-flag[data-no="2"], .db-flag[data-no="2"] b { background: color-mix(in srgb, var(--g-good) 80%, var(--sky-ink)); }
-.db-flag[data-no="3"], .db-flag[data-no="3"] b { background: color-mix(in srgb, var(--g-good) 60%, var(--sky-ink)); }
+.db-flag[data-no="2"]::before, .db-flag[data-no="2"] b { background: color-mix(in srgb, var(--g-good) 80%, var(--sky-ink)); }
+.db-flag[data-no="3"]::before, .db-flag[data-no="3"] b { background: color-mix(in srgb, var(--g-good) 60%, var(--sky-ink)); }
 .db-now { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--sky-tip); transform: translateX(-50%); pointer-events: none; }
 .db-now::after { content: ""; position: absolute; bottom: 0; left: 50%; width: 12px; height: 12px; border-radius: 50%; background: var(--sky-tip); box-shadow: 0 0 0 2px var(--c-surface); transform: translateX(-50%); }
 .db-axis { position: relative; height: 20px; margin: var(--sp-1) 0 0; color: var(--c-text-2); font-size: var(--fs-tag); font-weight: var(--fw-heavy); }
