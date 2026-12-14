@@ -46,6 +46,8 @@ export const SCRIPT_ROUTES = {
   "e2e-page-meet.mjs": /^\/meet\//,
   // 8 모임·톡방 1차: 손님 문 · 마지막 말+안 읽은 수 · 이전 말 · 1명부터 글(가짜 로그인 + 가짜 서버).
   "e2e-page-meet-v2.mjs": /^\/meet\//,
+  // ⑱-19 톡 창 여러 개 · ⑱-20 왕관(모임 · 톡방 화면에 뜸).
+  "e2e-page-talk.mjs": /^\/meet\//,
   // ⑲ 게시판: 목록 · 글 · 글쓰기 · 손님 문 · 스위치 꺼짐 숨김 · 모임 3칸(가짜 로그인 + 가짜 서버).
   "e2e-page-board.mjs": /^\/(board|meet)\//,
   "e2e-page-board-cert.mjs": /^\/board\//,
@@ -281,6 +283,8 @@ const TARGET_SECONDS = 330; // 일 하나가 준비(약 2분) 뒤 5분 남짓에
 SCRIPT_SECONDS["e2e-page-dict.mjs"] = 45;
 // 8(모임) 1차: 3폭 × 손님·회원·스위치 켬.
 SCRIPT_SECONDS["e2e-page-meet-v2.mjs"] = 60;
+// ⑱-19 톡 창: 5폭 손님 + 4폭 회원 + 옛 방식 재기(크로미움만).
+SCRIPT_SECONDS["e2e-page-talk.mjs"] = 90;
 SCRIPT_SECONDS["e2e-page-kit-strength.mjs"] = 60;
 SCRIPT_SECONDS["e2e-page-kit-dict.mjs"] = 40;
 SCRIPT_SECONDS["e2e-page-moves.mjs"] = 40;
