@@ -35,7 +35,7 @@ const TILES = [
 
 export default function Home() {
   return (
-    <AppShell mainClassName="ld">
+    <AppShell mainClassName="ld" termsNotice>
       <header className="ld-head">
         <div>
           <h1>달리기 전에 여는 로봄</h1>

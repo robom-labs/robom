@@ -97,3 +97,9 @@
 
 .hp-faq, .hp-more { text-wrap: pretty; }
 .hp-form-tried { margin: 0; font-size: var(--fs-sub); font-weight: var(--fw-bold); line-height: 1.5; color: var(--c-text-2); }
+
+/* ㉒ 22-W1 "이용 한도가 있나요?" 줄(시안 Free ⑥): 이름 · 값 두 칸. 토큰만. */
+.hp-limits { display: flex; flex-direction: column; margin: var(--sp-2) 0 0; }
+.hp-limits > div { display: flex; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-2) 0; border-top: 1px solid var(--c-line); }
+.hp-limits dt { color: var(--c-text-2); font-weight: 700; }
+.hp-limits dd { margin: 0; color: var(--c-text); font-weight: 900; text-align: right; }

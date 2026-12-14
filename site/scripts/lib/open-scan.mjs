@@ -60,3 +60,58 @@ export function premiumLinks(html) {
   const body = (html.match(/<body[^>]*>([\s\S]*)<\/body>/i)?.[1] ?? html).replace(/<(script|style|template)\b[^>]*>[\s\S]*?<\/\1>/gi, "");
   return [...body.matchAll(/\shref="(\/premium\/|\/refund\/)[^"]*"/g)].map((match) => match[1]);
 }
+
+/** 22-W0 이 가린 부품 표시: 어느 쪽에도 없어야 한다(ui-locked 는 다른 묶음 쪽에만 아직 남음). */
+export const HIDDEN_MARKERS = ['class="sh-pm"', 'class="ui-pchip"', 'aria-label="프리미엄 전용 값"', 'class="ui-locked-value"'];
+
+/**
+ * open 훑기 한 번: 쪽마다 찾는 말 · 링크 · 가린 부품 표시를 보고, 다른 묶음 몫(pending 줄)은 묶음별로 센다.
+ * pages = [{ route, html }], exempt = [RegExp], pending = [{ routes: RegExp, owner, max }].
+ * → { failures: [글], tally: Map(owner → { pages, words: { 낱말: 수 }, links }) }
+ */
+export function scanOpenPages(pages, { exempt = [], pending = [] } = {}) {
+  const pendingOf = (route) => pending.find((row) => row.routes.test(route));
+  const failures = [];
+  const tally = new Map();
+  for (const { route, html } of pages) {
+    if (exempt.some((re) => re.test(route))) continue;
+    const hits = findForbidden(visibleParts(html));
+    const links = premiumLinks(html);
+    const row = pendingOf(route);
+    for (const marker of HIDDEN_MARKERS) {
+      if (html.includes(marker) && !(marker.includes("ui-locked") && row)) failures.push(`${route}: ${marker}`);
+    }
+    if (!hits.length && !links.length) continue;
+    if (row) {
+      const count = tally.get(row.owner) ?? { pages: 0, words: {}, links: 0 };
+      count.pages += 1;
+      count.links += links.length;
+      for (const hit of hits) count.words[hit.word] = (count.words[hit.word] ?? 0) + 1;
+      tally.set(row.owner, count);
+      continue;
+    }
+    for (const hit of hits.slice(0, 5)) failures.push(`${route}: "${hit.word}" (${hit.where}) … ${hit.near}`);
+    for (const link of links) failures.push(`${route}: ${link} 로 가는 링크`);
+  }
+  return { failures, tally };
+}
+
+/**
+ * 다른 묶음 몫이 적어 둔 한도(max)를 넘었는지(줄기만 · 모두 "<="). → 넘은 것 글 목록(없으면 []).
+ * max = { pages, words: { 낱말: 수 }, links, perExtraPage? }. 적지 않은 낱말은 0.
+ * perExtraPage = 쪽 수가 저절로 느는 묶음(대회 상세 · 대회 자료 자동 갱신)만: 늘어난 쪽마다 같은 틀 몫 { words, links } 를 더 허용.
+ * 없으면 쪽 수도 늘 수 없다.
+ */
+export function pendingOver(owner, count, max) {
+  const over = [];
+  const extra = Math.max(0, count.pages - max.pages);
+  if (extra && !max.perExtraPage) over.push(`${owner}: 쪽 ${count.pages} > ${max.pages}`);
+  const per = max.perExtraPage ?? { words: {}, links: 0 };
+  for (const [word, n] of Object.entries(count.words)) {
+    const cap = (max.words[word] ?? 0) + extra * (per.words?.[word] ?? 0);
+    if (n > cap) over.push(`${owner}: "${word}" ${n} > ${cap}`);
+  }
+  const linkCap = max.links + extra * (per.links ?? 0);
+  if (count.links > linkCap) over.push(`${owner}: 링크 ${count.links} > ${linkCap}`);
+  return over;
+}

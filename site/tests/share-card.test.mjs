@@ -105,3 +105,24 @@ test("공유(폰) · 저장(PC) 고르기", () => {
   assert.equal(C.shareWay(null, file), "save");
   assert.equal(C.shareWay(undefined, file), "save");
 });
+
+test("보여 줄 것(⑱-9): 시간만 · 시간 + 거리 · 전부, 지도 선은 켜야만(기본 꺼짐)", () => {
+  const time = C.cardModel(RUN, "square", { show: "time", kind: "걷기" });
+  assert.deepEqual([time.big, time.stats, time.path, time.badge], [{ value: "25:00", unit: "" }, [], [], null]);
+  assert.equal(time.alt, "2026년 12월 6일(일) 걷기 25:00");
+  assert.equal(time.file, "robom-2026-12-06-25-00.png");
+  assert.notEqual(C.cardModel({ ...RUN, km: 0 }, "square", { show: "time" }), null, "거리 없는 걷기 · 근력도 시간만은 돼요");
+  const timeKm = C.cardModel(RUN, "square", { show: "timeKm" });
+  assert.deepEqual(timeKm.stats.map((stat) => stat.label), ["시간"]);
+  assert.equal(timeKm.big.value, "5.00");
+  assert.deepEqual(timeKm.path, [], "선은 기본 꺼짐");
+  const all = C.cardModel(RUN, "square", { show: "all" });
+  assert.deepEqual(all.stats.map((stat) => stat.label), ["시간", "페이스"]);
+  assert.deepEqual(all.path, [], "전부여도 선은 켜야");
+  assert.equal(C.cardModel(RUN, "square", { show: "all", line: true }).path.length, 4);
+  assert.equal(C.cardModel({ ...RUN, km: 0 }, "square", { show: "timeKm" }), null);
+  assert.deepEqual(C.cardShowsFor({ km: 5, sec: 1500 }), ["time", "timeKm", "all"]);
+  assert.deepEqual(C.cardShowsFor({ km: 0, sec: 1500 }), ["time"]);
+  assert.deepEqual(C.cardShowsFor({ km: 5, sec: 0 }), []);
+  for (const text of [time.alt, all.alt]) assert.doesNotMatch(text, /심박|bpm/, "몸 자료는 싣지 않아요");
+});
