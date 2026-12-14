@@ -123,27 +123,36 @@ try {
       if (engine !== "drawn") { console.log(`(${width}: 네이버 지도 열쇠가 있는 빌드 — 그린 지도 시험은 건너뜀)`); return; }
       await page.waitForTimeout(150);
 
-      // ── 핀 한 벌: 요일 · 오전/오후 · 시각 · 24시 0 · 12px 미만 0 ──
+      // ── 보이는 핀 한 벌마다: 겹친 상자 0 · 묶음 수 합 = 지도 안 정모 수 · 단추 밑에 깔린 핀 0 · 24시 0 · 12px 미만 0 ──
+      const checkShown = async (shown, when) => {
+        for (let a = 0; a < shown.length; a += 1) for (let b = a + 1; b < shown.length; b += 1) assert.ok(!overlaps(shown[a].box, shown[b].box), `${width} ${when}: 겹침 "${shown[a].text}" × "${shown[b].text}"`);
+        assert.equal(shown.reduce((total, pin) => total + pin.count, 0), await inViewCount(page), `${width} ${when}: 묶음 수 합 = 지도 안 정모 수`);
+        const controls = await page.evaluate(() => [...document.querySelectorAll(".mf-mapbox .mm-zoom, .mf-mapbox .mf-locate")].map((el) => { const r = el.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom }; }));
+        for (const pin of shown) for (const box of controls) assert.ok(!overlaps(pin.box, box), `${width} ${when}: 단추 밑 핀 "${pin.text}"`);
+        assert.doesNotMatch(await map.innerText(), /\b(0\d|1[3-9]|2[0-3]):[0-5]\d\b/, `${width} ${when}: 24시 표기 0`);
+        const small = await page.evaluate(() => [...document.querySelectorAll(".mf-mapbox .mm-map *")].filter((el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(el).fontSize) < 12).map((el) => el.textContent));
+        assert.deepEqual(small, [], `${width} ${when}: 12px 미만 글 0`);
+      };
       let pins = await readPins(page);
+      await checkShown(pins, "처음");
+      // 폰 첫 맞춤(기준점 + 가까운 8개)은 멀어서 40개가 다 숫자 묶음일 수 있다 — 묶음을 누르면(멀리서) 그 자리로 확대(63-1 가).
+      // 알약 3개가 보일 때까지 묶음을 누름(e2e-page-meet 과 같은 길) · 누를 때마다 위 검사를 다시.
+      for (let i = 0; i < 4 && pins.filter((pin) => pin.kind === "meet").length < 3 && pins.some((pin) => pin.kind === "group"); i += 1) {
+        await page.locator('.mf-mapbox .mm-at[data-kind="group"]').first().click();
+        await page.waitForTimeout(100);
+        pins = await readPins(page);
+        await checkShown(pins, `묶음 ${i + 1}번 확대 뒤`);
+      }
+
+      // ── 핀 한 벌: 요일 · 오전/오후 · 시각 ──
       const meets = pins.filter((pin) => pin.kind === "meet");
       assert.ok(meets.length >= 3, `${width}: 알약 ${meets.length}`);
       for (const pin of meets) assert.match(pin.text, /^(월|화|수|목|금|토|일|오늘)(\d{1,2}\/\d{1,2} ·)?(오전|오후|낮|밤)(1[0-2]|[1-9]):[0-5]\d(\+\d+)?$/, `${width}: 핀 글 "${pin.text}"`);
-      const mapText = await map.innerText();
-      assert.doesNotMatch(mapText, /\b(0\d|1[3-9]|2[0-3]):[0-5]\d\b/, `${width}: 24시 표기 0`);
-      const small = await page.evaluate(() => [...document.querySelectorAll(".mf-mapbox .mm-map *")].filter((el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(el).fontSize) < 12).map((el) => el.textContent));
-      assert.deepEqual(small, [], `${width}: 12px 미만 글 0`);
       // 주말 = 코랄 · 평일 = 남색(요일 동그라미 색이 둘로 갈림)
       const dayColors = await page.evaluate(() => [...new Set([...document.querySelectorAll(".mf-mapbox .mm-pin--meet:not([data-on='true']) .mm-day")].map((el) => `${el.closest(".mm-pin").hasAttribute("data-weekend")}:${getComputedStyle(el).backgroundColor}`))]);
       const weekendColors = new Set(dayColors.filter((v) => v.startsWith("true")).map((v) => v.split(":")[1]));
       const weekdayColors = new Set(dayColors.filter((v) => v.startsWith("false")).map((v) => v.split(":")[1]));
       for (const color of weekendColors) assert.ok(!weekdayColors.has(color), `${width}: 주말 · 평일 색이 다름 ${dayColors}`);
-
-      // ── 겹친 알약 0 · 묶음 수 합 = 지도 안 정모 수 · 단추 밑에 깔린 핀 0 ──
-      for (let a = 0; a < pins.length; a += 1) for (let b = a + 1; b < pins.length; b += 1) assert.ok(!overlaps(pins[a].box, pins[b].box), `${width}: 겹침 "${pins[a].text}" × "${pins[b].text}"`);
-      const sum = pins.reduce((total, pin) => total + pin.count, 0);
-      assert.equal(sum, await inViewCount(page), `${width}: 묶음 수 합 = 지도 안 정모 수`);
-      const controls = await page.evaluate(() => [...document.querySelectorAll(".mf-mapbox .mm-zoom, .mf-mapbox .mf-locate")].map((el) => { const r = el.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom }; }));
-      for (const pin of pins) for (const box of controls) assert.ok(!overlaps(pin.box, box), `${width}: 단추 밑 핀 "${pin.text}"`);
 
       // ── 묶음을 누르면(멀리서) 그 자리로 확대 → 묶음 수 합은 그대로 지도 안 수 ──
       const group = page.locator('.mf-mapbox .mm-at[data-kind="group"]').first();
