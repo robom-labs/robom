@@ -1,7 +1,8 @@
 "use client";
 // 훈련 화면 틀: 맨 위는 러닝·근력·식단 탭 하나뿐(머리 글·날짜 줄은 없앴다, REVISION §50). 탭은 주소 #gym · #diet 로도 열린다.
 // 쪽 제목(h1 "훈련")은 화면 읽기용으로만 둔다.
-// 러닝 · 근력 탭 옆에는 내 폰 미리보기(⑱-4 · ⑱-15): 1680~ 오른쪽 칸(304), 1024~1679 는 접은 단추(1440~1679 는 2단 + 서랍이라 칸 없음), 그보다 좁으면 없음.
+// 러닝 · 근력 탭 옆에는 내 폰 미리보기(⑱-4 · ⑱-15): 1680~ 오른쪽 곁칸(304), 1024~1679 는 접은 단추(1440~1679 는 2단 + 서랍이라 칸 없음), 그보다 좁으면 없음.
+// 곁칸(.tr-side)은 맨 위가 고른 훈련 자세히 자리(.tr-side-slot · 훈련 고르기가 createPortal 로 채움), 그 아래가 폰. 틀(Panes)로 바꾸기 쉽게 그냥 div.
 import { useCallback, useMemo, useRef, useState } from "react";
 import { SequenceHost } from "@/components/sequence/SequenceHost";
 import { useLayout } from "@/components/plan-day/stores";
@@ -16,7 +17,7 @@ import { RunTab } from "./RunTab";
 import { setHash, useHash } from "./stores";
 
 type Tab = "run" | "gym" | "diet";
-/** 폰 미리보기 오른쪽 칸(3단)은 1680부터(train.css 와 같은 경계). 플랜 화면(1440~ 3단)과 따로예요. */
+/** 오른쪽 곁칸(3단)은 1680부터(train.css 와 같은 경계). 플랜 화면(1440~ 3단)과 따로예요. */
 const COL_QUERY = "(min-width: 1680px)";
 const TABS = [{ value: "run", label: "러닝" }, { value: "gym", label: "근력" }, { value: "diet", label: "식단" }] as const;
 
@@ -30,10 +31,11 @@ export function TrainScreen() {
   const [picked, setPicked] = useState<string | null>(null);
   const [save, setSave] = useState<SaveState>("idle");
   const [open, setOpen] = useState(false);
+  const [slot, setSlot] = useState<HTMLDivElement | null>(null);
   const frame = useRef<HTMLDivElement>(null);
   const fold = useRef<HTMLButtonElement>(null);
 
-  // 폰 그림은 넣는 탭(러닝 · 근력)에서만: 1680~ 오른쪽 칸 · 1024~1679 접은 단추. 태블릿 세로 · 폰 · 서버 그림에는 없음(DOM 0).
+  // 폰 그림은 넣는 탭(러닝 · 근력)에서만: 1680~ 오른쪽 곁칸 · 1024~1679 접은 단추. 태블릿 세로 · 폰 · 서버 그림에는 없음(DOM 0).
   const side = tab !== "diet" && (layout === "pc" || layout === "wide") ? (col ? "col" : "fold") : null;
   const date = picked ?? today;
   const onSave = useCallback((ok: boolean) => setSave(ok ? "saved" : "failed"), []);
@@ -46,7 +48,8 @@ export function TrainScreen() {
       flyInto(cardOf(from), frame.current ?? fold.current);
     },
     failed: () => setSave("failed"),
-  }), [date]);
+    slot,
+  }), [date, slot]);
   const close = useCallback(() => setOpen(false), []);
 
   const phone = <TrainPhone days={days} date={date} today={today} save={save} onSave={onSave} frameRef={frame} />;
@@ -63,7 +66,12 @@ export function TrainScreen() {
             </div>
             {tab === "run" ? <RunTab hash={hash} /> : tab === "gym" ? <GymTab /> : <DietTab />}
           </div>
-          {side === "col" ? <div className="tr-phone">{phone}</div> : null}
+          {side === "col" ? (
+            <div className="tr-side">
+              <div className="tr-side-slot" ref={setSlot} />
+              <div className="tr-phone">{phone}</div>
+            </div>
+          ) : null}
         </div>
         {side === "fold" && open ? <PhonePanel onClose={close}>{phone}</PhonePanel> : null}
       </div>
