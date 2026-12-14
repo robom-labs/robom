@@ -35,6 +35,7 @@ export const SCRIPT_ROUTES = {
   "e2e-page-today.mjs": /^\/today\//,
   "e2e-page-gate.mjs": /^\/(today|plan|races|meet|log|me|settings|train)\//,
   "e2e-page-log.mjs": /^\/log\//,
+  "e2e-page-log-sync.mjs": /^\/log\//,
   "e2e-page-map.mjs": /^\/($|places\/)/,
   "e2e-page-me-settings.mjs": /^\/(me|settings)\//,
   "e2e-page-meet.mjs": /^\/meet\//,
@@ -42,6 +43,8 @@ export const SCRIPT_ROUTES = {
   "e2e-page-meet-v2.mjs": /^\/meet\//,
   "e2e-page-misc.mjs": /^\/($|help\/|places\/$|premium\/|today\/|404)/,
   "e2e-page-nickname.mjs": /^\/(welcome|settings)\//,
+  // ㉒ 22-W0: 빌드한 모든 쪽에서 프리미엄 글을 훑으므로 어느 쪽이든 바뀌면 돈다(브라우저 일은 /premium/ · /refund/ 둘뿐이라 짧음).
+  "e2e-page-open.mjs": /./,
   "e2e-page-plan.mjs": /^\/plan\//,
   "e2e-page-seo.mjs": /^\/(guide|places|races|tools)\//,
   "e2e-page-sequence.mjs": /^\/(train|today)\//,
@@ -55,6 +58,8 @@ SCRIPT_ROUTES["e2e-page-region.mjs"] = /^\/(races|places)\//;
 // ⑳ 20-M1 정모 지도 2판: 핀 40개(겹침 · 묶음 합 · 시트 · 가운데) · 다시 찾기 · ◎ · 지도 안 0개 · 손님 개수(좌표 0).
 SCRIPT_ROUTES["e2e-page-meet-map.mjs"] = /^\/meet\//;
 SCRIPT_ROUTES["e2e-page-meet-search.mjs"] = /^\/meet\//;
+// 묶음 4 서버 저장 스위치 꺼짐: 회원이 플랜 · 훈련 · 기록 · 오늘을 눌러도 새 서버 저장 요청 0(lib/live/server-save · blocks · log · records 가 닿는 쪽).
+SCRIPT_ROUTES["e2e-page-save-off.mjs"] = /^\/(plan|train|log|today)\//;
 
 // ── 2. 화면에 닿지 않는 파일(바뀌어도 e2e 를 고르지 않음). 단위 시험·lint·형 검사는 늘 돈다. ──
 const NO_RENDER = [
@@ -252,7 +257,7 @@ export async function affected({ changed, base }) {
 
 // ── CI 일 나누기(matrix): 브라우저 둘 × {공개 쪽 e2e.mjs · e2e-page 스크립트 묶음 · fitcheck 조각} 이 동시에 돈다 ──
 // 스크립트 무게 = 12/9 WebKit 실행 초(guardrails 기록). 크로미움은 약 절반. 모르는 스크립트는 60초로 본다.
-const SCRIPT_SECONDS = { "e2e-page-admin.mjs": 15, "e2e-page-auth.mjs": 49, "e2e-page-coursemap.mjs": 40, "e2e-page-frame.mjs": 45, "e2e-page-gate.mjs": 30, "e2e-page-hash.mjs": 28, "e2e-page-live.mjs": 12, "e2e-page-loc.mjs": 40, "e2e-page-log.mjs": 52, "e2e-page-map.mjs": 12, "e2e-page-me-settings.mjs": 30, "e2e-page-meet.mjs": 60, "e2e-page-misc.mjs": 130, "e2e-page-nickname.mjs": 70, "e2e-page-plan.mjs": 26, "e2e-page-seo.mjs": 26, "e2e-page-today.mjs": 45, "e2e-page-tools.mjs": 60, "e2e-page-train.mjs": 60, "e2e-page-welcome.mjs": 170 };
+const SCRIPT_SECONDS = { "e2e-page-admin.mjs": 15, "e2e-page-auth.mjs": 49, "e2e-page-coursemap.mjs": 40, "e2e-page-frame.mjs": 45, "e2e-page-gate.mjs": 30, "e2e-page-hash.mjs": 28, "e2e-page-live.mjs": 12, "e2e-page-loc.mjs": 40, "e2e-page-log.mjs": 52, "e2e-page-map.mjs": 12, "e2e-page-me-settings.mjs": 30, "e2e-page-meet.mjs": 60, "e2e-page-misc.mjs": 130, "e2e-page-nickname.mjs": 70, "e2e-page-open.mjs": 20, "e2e-page-plan.mjs": 26, "e2e-page-seo.mjs": 26, "e2e-page-today.mjs": 45, "e2e-page-tools.mjs": 60, "e2e-page-train.mjs": 60, "e2e-page-welcome.mjs": 170 };
 // fitcheck 한 쪽(6폭)에 드는 초: 12/9 전체 764쪽 크로미움 1832초·웹킷 3202초(탭 3개) → 쪽당 2.4초·4.2초.
 const FIT_SECONDS = { chromium: 2.4, webkit: 4.2 };
 const TARGET_SECONDS = 330; // 일 하나가 준비(약 2분) 뒤 5분 남짓에 끝나게
@@ -265,6 +270,7 @@ SCRIPT_SECONDS["e2e-page-region.mjs"] = 40;
 // ⑳ 20-M1 정모 지도 2판: 3폭 × 회원 · 2폭 × (다시 찾기 · ◎ · 손님).
 SCRIPT_SECONDS["e2e-page-meet-map.mjs"] = 45;
 SCRIPT_SECONDS["e2e-page-meet-search.mjs"] = 50;
+SCRIPT_SECONDS["e2e-page-save-off.mjs"] = 60;
 
 export async function sampleCount() {
   const r = await import("./site-routes.mjs");

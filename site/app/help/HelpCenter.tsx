@@ -20,7 +20,7 @@ const CATS = CAT_KEYS.map((key) => ({ key, count: FAQS.filter(inCat(key)).length
 function search(query: string) {
   const words = query.trim().split(/\s+/).map(norm).filter(Boolean);
   return FAQS.filter((item) => {
-    const hay = norm(`${item.q}${item.a}${item.cat}${item.words ?? ""}`);
+    const hay = norm(`${item.q}${item.a}${item.cat}${item.words ?? ""}${(item.rows ?? []).map((row) => row.label + row.value).join("")}`);
     return words.every((word) => hay.includes(word));
   });
 }
@@ -66,8 +66,13 @@ export function HelpCenter() {
               {list.map((item, index) => (
                 <Accordion key={`${needle ? "q" : cat}-${item.id}`} question={item.q} open={index === 0}>
                   <span className="hp-cat-tag">{item.cat}</span>
-                  {item.a}
+                  {item.fixed ? item.a && <span data-copy="fixed">{item.a}</span> : item.a}
                   {item.link && <> <A className="hp-ans-link" href={item.link.href}>{item.link.label}</A></>}
+                  {item.rows && (
+                    <dl className="hp-limits">
+                      {item.rows.map((row) => <div key={row.label}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}
+                    </dl>
+                  )}
                 </Accordion>
               ))}
             </div>

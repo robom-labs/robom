@@ -9,6 +9,7 @@ import { chromium } from "playwright";
 import { startStaticServer } from "./serve-static.mjs";
 import { stubKmaWeather } from "./e2e-weather-stub.mjs";
 import { pinPreviewDay } from "./e2e-preview-day.mjs";
+import { premiumVisible } from "./site-routes.mjs";
 
 const externalBase = process.env.BASE_URL;
 const port = Number(process.env.E2E_LIVE_PORT ?? 4197);
@@ -270,12 +271,17 @@ try {
 
   // ── 회원에게 예시 러너(피리) 자료가 내 것처럼 보이지 않음(QA 2): 훈련 · 프리미엄 · 설정 ──
   await withMember(1440, 1000, async (page) => {
-    await open(page, "/train/", "#tr-mine-title");
+    // 훈련(⑱-1 판 Fit): 회원은 손님 미리 보기의 ★ 오늘 플랜(예시 러너 롱런)이 없고, 수준을 아직 안 골랐으면 "예시"라고 밝혀요.
+    await open(page, "/train/", ".fp-level");
+    await page.waitForFunction(() => !document.querySelector(".fp-star"), null, { timeout: 20_000 });
     const train = await page.locator("main").innerText();
     assert.doesNotMatch(train, /Lv\.23|10K 50분 깨기|4\/10주|피리|오늘 플랜/, "훈련: 예시 러너 값 없음");
-    assert.match(await page.locator(".tr-mine .tr-sec-head").innerText(), /담은 0/, "훈련: 내 훈련은 회원만 · 처음엔 0개");
-    await open(page, "/premium/", "#pm-left-title");
-    assert.doesNotMatch(await page.locator("main").innerText(), /안중근/, "프리미엄: 예시 러너 대회 없음");
+    assert.equal((await page.locator(".fp-lv-k").innerText()).trim(), "예시", "훈련: 수준을 안 고른 회원은 예시 표시(내 수준 아님)");
+    // ㉒ §65-3: open 단계에는 /premium/ 화면이 없다(곧바로 넘김). paid 로 구우면 예전 그대로 본다.
+    if (premiumVisible) {
+      await open(page, "/premium/", "#pm-left-title");
+      assert.doesNotMatch(await page.locator("main").innerText(), /안중근/, "프리미엄: 예시 러너 대회 없음");
+    }
     await open(page, "/settings/#account", "#st-account");
     // 닉네임은 이제 "웹에서 바꾸기" 칸(§15-24)의 입력값으로 보인다 → 그 칸이 내 닉네임인지 본다
     await page.waitForFunction(() => document.querySelector("#st-account #st-nick")?.value === "새벽러너");

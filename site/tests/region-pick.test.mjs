@@ -120,6 +120,21 @@ test("맞은 글자 굵게(mark) · 받침 '로/으로' · 거리 글", () => {
   assert.equal(model.tagOf({ kind: "gu", region: REGIONS.find((r) => r.city === "달성군") }), "군");
 });
 
+test("다시 그려짐 없음: 찾기 타이머는 찾을 글자만 맞추고 [더 보기]를 접지 않음 · 줄 key 는 고정 id", async () => {
+  const picker = await readFile(new URL("../components/region/RegionPicker.tsx", import.meta.url), "utf8");
+  const timers = [...picker.matchAll(/setTimeout\(([\s\S]*?), \d+\)/g)].map((m) => m[1]);
+  assert.ok(timers.length >= 1, "찾기 타이머");
+  for (const body of timers) assert.doesNotMatch(body, /setMore|setQuery|setNoCard|setOtherSido/, `타이머가 화면 상태를 되돌리지 않음: ${body}`);
+  assert.match(picker, /onClick=\{\(\) => setMore\(true\)\}/, "더 보기 = 누를 때만 펼침");
+  assert.match(picker, /onChange=\{\(event\) => \{[^}]*setMore\(false\)/, "글자를 바꾸면 접음");
+  // 줄 key: 동 id · 종류:시군구 열쇠(렌더마다 바뀌는 순번 · 시각 없음)
+  assert.match(picker, /<RowButton key=\{row\.kind === "dong" \? row\.dong\.id : `\$\{row\.kind\}:\$\{row\.region\.key\}`\}/);
+  assert.doesNotMatch(picker, /key=\{(?:index|i|Math\.random|Date\.now)/, "흔들리는 key 없음");
+  // 창: <dialog> 를 showModal 로(열린 창 밖이 클릭을 가로채지 않음)
+  const modal = await readFile(new URL("../components/ui/Modal.tsx", import.meta.url), "utf8").catch(() => "");
+  if (modal) assert.match(modal, /showModal\(\)/, "창은 showModal");
+});
+
 test("화면 글: 예시 동네 0 · 설명 글 없음 · 위치는 useHere 한 창구 · 같은 부품을 가입 · 오늘 · 셸이 씀", async () => {
   const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
   const picker = await read("components/region/RegionPicker.tsx");

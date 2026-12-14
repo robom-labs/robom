@@ -7,6 +7,7 @@ import { DATA_NOTES } from "@/data/data-notes";
 import { pageMeta } from "@/lib/seo";
 import "./settings.css";
 import "@/components/auth/nickname.css";
+import "@/components/notice/free-notice.css";
 
 export const metadata: Metadata = pageMeta({
   title: "설정",
