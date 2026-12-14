@@ -46,7 +46,11 @@ test("모임: 정모 찾기(⑲ 19-M1) — 제목 정모 + 기준 칩, 가까운
   assert.match(visible, /role="group" aria-label="보기"/);
   assert.match(text, /가까운 순/);
   // 카드: 날짜 칸(오늘 · 내일 · 요일 날짜) · 오전/오후 시각 · 장소 · 길찾기(네이버 지도 길찾기, 핀 자리) · 예시 꼬리표.
-  const list = visible.slice(visible.indexOf('class="mf-cards"'), visible.indexOf('class="mt-below"'));
+  // 아래 칸은 class="mt-below mt-side" — 앞부분으로 찾고, 두 경계가 다 있어야 목록 칸만 잘린다(없으면 문서 끝까지 잘려 규칙 칸 "22:00" 이 섞임).
+  const listStart = visible.indexOf('class="mf-cards"');
+  const listEnd = visible.indexOf('class="mt-below', listStart);
+  assert.ok(listStart >= 0 && listEnd > listStart, "정모 카드 칸 · 아래 칸 경계");
+  const list = visible.slice(listStart, listEnd);
   assert.ok(count(list, 'class="mf-card"') >= 6, "정모 카드");
   assert.match(list, /class="mf-date"/);
   assert.match(list, /data-weekend="true"/);
