@@ -7,7 +7,7 @@ import { AppShell } from "@/components/shell";
 import { A, Button } from "@/components/ui";
 import { LEGAL_EFFECTIVE, LEGAL_NUMBERS } from "@/data/legal";
 import { pageMeta } from "@/lib/seo";
-import { SUPPORT_EMAIL, mailto } from "@/lib/site";
+import { PREMIUM_VISIBLE, SUPPORT_EMAIL, mailto } from "@/lib/site";
 import "./delete.css";
 
 const { deleteMinutes, deleteMaxDays, backupDays, loginLogMonths } = LEGAL_NUMBERS;
@@ -44,7 +44,7 @@ export default function AccountDeletePage() {
           <h2 id="ad-what">지워지는 것</h2>
           <ul className="ad-list">
             <li><b>프로필</b><span>닉네임, 동네, 출생연도, 설정, 동의 기록</span></li>
-            <li><b>기록·플랜</b><span>달린 기록, 목표 답, 플랜</span></li>
+            <li><b>기록·플랜</b><span>달린 기록, 목표 답, 플랜, 내가 만든 훈련, 훈련 블록 줄, 쉬는 날</span></li>
             <li><b>모임</b><span>톡·이모티콘, 정모 참석, 칭찬, 방장 기록</span></li>
             <li><b>성장·온도</b><span>레벨, 배지, 러닝 온도와 기록, 제재 기록</span></li>
           </ul>
@@ -58,7 +58,8 @@ export default function AccountDeletePage() {
             <li>{`서버 장애 때도 늦어도 ${deleteMaxDays}일 안`}</li>
             <li>되살리기 없음 · 같은 로그인으로 다시 오면 새 빈 계정</li>
             <li>휴대폰 안 앱 기록·달린 길: 앱 지우기 또는 앱 데이터 삭제 때</li>
-            <li>프리미엄 정기 결제는 Google Play › 정기 결제에서 따로 해지</li>
+            {/* ㉒ §65-3: open 단계에는 정기 결제가 없어 이 줄이 없음. */}
+            {PREMIUM_VISIBLE && <li>프리미엄 정기 결제는 Google Play › 정기 결제에서 따로 해지</li>}
           </ul>
         </section>
 
@@ -66,7 +67,8 @@ export default function AccountDeletePage() {
           <h2 id="ad-law">따로 남는 것</h2>
           <ul className="dots">
             <li>{`로그인 기록(접속 일시·IP): 통신비밀보호법 ${loginLogMonths}개월`}</li>
-            <li>결제·환불 기록: 유료 판매 시작 뒤 전자상거래법 5년 · 지금은 결제 없음</li>
+            {/* ㉒ 22-W1: open 단계에는 결제가 없어 남는 결제 기록도 없음(이 줄 없음 · paid 는 옛 줄 그대로). */}
+            {PREMIUM_VISIBLE && <li>결제·환불 기록: 유료 판매 시작 뒤 전자상거래법 5년 · 지금은 결제 없음</li>}
             <li>{`사고 대비 암호화 백업: 최대 ${backupDays}일 뒤 자동 삭제`}</li>
             <li>로그인 연결 끊기: 카카오·Google 계정 설정 › 연결된 서비스 › 로봄</li>
           </ul>

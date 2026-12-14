@@ -5,6 +5,9 @@
 // 내 루틴(고친 루틴)은 여기 값을 바꾸지 않아요.
 import raw from "./routines.json";
 import { MOVE_LIST } from "./index";
+import { DEFAULT_TEMPO_SEC, SEC_PER_METER, repWorkSec } from "./tempo";
+
+export { DEFAULT_TEMPO_SEC, SEC_PER_METER };
 
 export type RoutineKind = "warmup" | "cooldown" | "drill" | "strength" | "release";
 /** lib/kit setupKey: 자리(서서만 · 바닥 OK) × 도구(맨몸 · 밴드). */
@@ -70,8 +73,6 @@ export const ROUTINE_PICK: Readonly<RoutinePick> = doc.pick;
 
 /** 동작 바꾸는 사이(초) · m 동작 1m 당 초(가고 걸어 돌아오기) · 횟수 동작 기본 1회 초. lib/kit dose.ts 와 같음. */
 export const SWITCH_SEC = 10;
-export const SEC_PER_METER = 1;
-export const DEFAULT_TEMPO_SEC = 3;
 
 /** id 로 루틴 찾기 — 옛 id 도 풀려요(이어 준 id 먼저 봄). */
 export const routineById = (id: string) => ROUTINES.find((routine) => routine.id === (ROUTINE_ALIASES[id] ?? id));
@@ -87,7 +88,7 @@ export const moveIdByName = (name: string): string | undefined => doc.names[name
 export function itemSeconds(item: RoutineItem): number {
   const dose = MOVE_LIST.find((move) => move.id === item.move)?.dose;
   const side = dose?.perSide ? 2 : 1;
-  const work = item.sec ?? (item.reps != null ? item.reps * (dose?.tempoSec ?? DEFAULT_TEMPO_SEC) : (item.m ?? 0) * SEC_PER_METER);
+  const work = item.sec ?? (item.reps != null ? repWorkSec(item.reps, dose?.tempoSec) : (item.m ?? 0) * SEC_PER_METER);
   return item.sets * (work * side + (item.restSec ?? 0)) + SWITCH_SEC;
 }
 

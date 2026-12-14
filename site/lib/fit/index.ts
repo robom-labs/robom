@@ -6,3 +6,4 @@ export * from "./pick";
 export * from "./feel";
 export * from "./program";
 export * from "./finish";
+export * from "./grid";

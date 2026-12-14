@@ -29,7 +29,7 @@ export function inline(text: string): ReactNode[] {
   return out;
 }
 
-function Block({ block }: { block: LegalBlock }) {
+export function Block({ block }: { block: LegalBlock }) {
   if (block.kind === "p") return <p>{inline(block.text)}</p>;
   if (block.kind === "note") return <p className="lgl-note">{inline(block.text)}</p>;
   if (block.kind === "list") {
@@ -56,7 +56,8 @@ function Block({ block }: { block: LegalBlock }) {
   );
 }
 
-export function LegalDoc({ doc, related }: { doc: LegalDocument; related: readonly { href: string; label: string }[] }) {
+/** children: 본문 뒤 · 함께 보기 앞에 붙는 칸(예: 약관의 바뀌기 전 약관 접힘). */
+export function LegalDoc({ doc, related, children }: { doc: LegalDocument; related: readonly { href: string; label: string }[]; children?: ReactNode }) {
   return (
     <AppShell>
       <article className="doc lgl" aria-labelledby="lgl-title">
@@ -77,6 +78,7 @@ export function LegalDoc({ doc, related }: { doc: LegalDocument; related: readon
             {section.blocks.map((block, i) => <Block key={i} block={block} />)}
           </section>
         ))}
+        {children}
         {/* 줄 바꿀 자리(빈칸)는 한 줄로 묶은 span 밖에: 안에 두면 WebKit(사파리)이 그 앞에서 못 꺾어 좁은 폭에서 가로로 넘침 */}
         <p className="lgl-foot">함께 보기: {related.map((item, i) => (
           <Fragment key={item.href}>{i > 0 && " "}<span>{i > 0 && "· "}<A href={item.href}>{item.label}</A></span></Fragment>

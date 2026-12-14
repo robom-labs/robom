@@ -527,7 +527,7 @@ function ShareModal({ d, open, onClose }: { d: RunDetail; open: boolean; onClose
           </div>
           <p className="lgd-share-note">출발·도착 200m 가림</p>
           <div className="lgd-share-acts">
-            <button type="button" className={buttonClass({ variant: "primary" })} onClick={send}>휴대폰으로 보내기</button>
+            <button type="button" className={buttonClass({ variant: "primary" })} data-overlay="phone" onClick={send}>휴대폰으로 보내기</button>
             <button type="button" className={buttonClass({ variant: "secondary" })} onClick={() => toast(PREVIEW_NOTE)}>링크 복사</button>
           </div>
         </div>
