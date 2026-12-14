@@ -317,7 +317,7 @@ for (const answer of ["granted", "denied"]) {
 
 // ── ⑤ 배치 틀 Panes(⑱-15): 실제 .sh-page 안에 .ly 를 넣어 잰다(쓰는 화면이 생기면 그 화면 e2e 가 더 잰다).
 //    폰 390 · 태블릿 세로 768 · 820 = 위아래 + 서랍 아래 시트 / 태블릿 가로 1024 · 1180 · 1280 = 60 : 40 + 곁칸 서랍
-//    / PC 1440(기본) = 메뉴 13줄 + 본문 1,080 + 곁칸 서랍 / PC 1440(플랜 옵션) = 아이콘 줄 + 본문 1,040 이상 + 곁칸
+//    / PC 1440(기본) = 메뉴 13줄 + 본문 1,120(.sh-page 안쪽 전체) + 곁칸 서랍 / PC 1440(플랜 옵션) = 아이콘 줄 + 본문 1,040 이상 + 곁칸
 //    / PC 1680 · 1920 = 3단(본문 1,072 이상, 곁칸은 본문 바깥) · 톡 창은 곁칸과 겹침 0 · 가로 넘침 0.
 {
   const SIZES = [[390, 844], [768, 1024], [820, 1180], [1024, 768], [1180, 820], [1280, 800], [1440, 900], [1440, 900, "rail1440"], [1680, 1050], [1920, 1080]];
@@ -362,7 +362,7 @@ for (const answer of ["granted", "denied"]) {
       assert.ok(Math.abs(ratio - 0.6) < 0.02 && m.detail.l > m.main.r, `${at}: 60 : 40 나란히(${ratio.toFixed(3)})`);
       assert.equal(m.asideVis, false, `${at}: 곁칸은 단추로 여는 오른쪽 서랍`);
       assert.equal(m.trayPos, "static", `${at}: 서랍은 왼쪽 칸 안`);
-      if (width >= 1440) { assert.ok(Math.abs(body - 1080) <= 1, `${at}: 본문 1,080(${body})`); assert.equal(m.side, 248, `${at}: 메뉴 13줄`); }
+      if (width >= 1440) { assert.ok(Math.abs(body - 1120) <= 1, `${at}: 본문 1,120(${body})`); assert.equal(m.side, 248, `${at}: 메뉴 13줄`); }
     } else {
       assert.ok(m.detail.t >= m.main.b, `${at}: 위아래`);
       assert.equal(m.trayPos, "fixed", `${at}: 서랍 = 아래 시트`);
@@ -371,7 +371,7 @@ for (const answer of ["granted", "denied"]) {
     }
   }
   await context.close();
-  console.log(`${name}: ⑱-15 배치 틀 10개 — 세로·폰 아래 시트 · 가로 60 : 40 · 1440 본문 1,080 + 서랍 · 1440 플랜 옵션 본문 1,040+ · 1680/1920 3단 본문 1,072+ · 톡 창 겹침 0`);
+  console.log(`${name}: ⑱-15 배치 틀 10개 — 세로·폰 아래 시트 · 가로 60 : 40 · 1440 본문 1,120 + 서랍 · 1440 플랜 옵션 본문 1,040+ · 1680/1920 3단 본문 1,072+ · 톡 창 겹침 0`);
 }
 
 // ── ⑥ 손가락 PC(1440 · hasTouch 로 pointer coarse 흉내, isMobile 아님) ──

@@ -240,7 +240,7 @@ button.ds-week-cell[aria-pressed="true"] { background: var(--c-surface); box-sha
 
 /* ── 배치 틀 Panes(⑱-15 · 판 Layout): 폰 1단 · 태블릿 세로 위아래 + 아래 시트 · 태블릿 가로 60 : 40 + 밀려 나오는 서랍 · PC 3단 ──
    components/ui/ds/Panes.tsx 와 짝. 폭 기준 768 · 1024 · 1440 = PANES_BP. 토큰만 쓴다. */
-/* 배치 칫수: 본문 최대 1,080 · 곁칸 304 · 3단 사이 20 · 톡 창 오른쪽 끝(--frame-right, 아래). */
+/* 배치 칫수: 3단 본문 최대 1,080 · 곁칸 304 · 3단 사이 20 · 톡 창 오른쪽 끝(--frame-right, 아래). 3단이 아닌 PC 본문은 .sh-page 안쪽 전체(1,120). */
 :root { --ly-body-max: 1080px; --ly-aside-w: calc(var(--rail-w) * 4); --ly-gap3: calc(var(--sp-2) + var(--sp-3)); --frame-right: 0px; }
 .ly { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: var(--sp-5); align-content: start; }
 /* 줄 사이는 margin 으로(빈 줄이 생겨도 틈이 늘지 않게). */
@@ -296,9 +296,10 @@ button.ds-week-cell[aria-pressed="true"] { background: var(--c-surface); box-sha
   .ly-aside { position: fixed; top: 0; right: 0; bottom: 0; z-index: var(--z-sheet); width: min(40vw, calc(var(--ly-aside-w) + var(--sp-6))); overflow-y: auto; overscroll-behavior: contain; box-shadow: var(--elev-2); transform: translateX(100%); visibility: hidden; transition: transform var(--dur-open) var(--ease), visibility 0s linear var(--dur-open); }
   .ly-aside[data-open] { transform: none; visibility: visible; transition: transform var(--dur-open) var(--ease); }
 }
-/* PC 1440~: 본문은 가운데 1,080 까지. */
+/* PC 1440~: 본문은 .sh-page 안쪽 전체 = 1,120(틀 max-width 1,192 − 안쪽 여백 72 · ⑱-15).
+   1440–1679 곁칸은 그 위로 밀려 나오는 서랍(304)이라 본문 폭에 더하지 않는다. 본문을 1,080 까지로 줄이는 것은 아래 3단만. */
 @media (min-width: 1440px) {
-  .ly { width: 100%; max-width: var(--ly-body-max); margin-inline: auto; }
+  .ly { width: 100%; margin-inline: auto; }
 }
 /* 3단(곁칸 늘 보임): 1680~ 기본 · 1440–1679 는 compactRailFrom1440(.ly--rail1440, 메뉴가 아이콘 줄로 접힘)일 때만.
    본문(주인공 → 자세히 → 서랍) | 사이 20 | 곁칸 304. 곁칸은 본문 바깥. */

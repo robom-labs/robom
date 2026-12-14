@@ -11,11 +11,13 @@ import { A } from "@/components/ui";
 import { Button } from "@/components/ui/ds";
 import { LOCATION_TERMS_HREF, WEB_CONSENTS, providerInfo, recordConsents, type ConsentId } from "@/lib/auth";
 import { signOut } from "@/lib/auth/session";
+import { PREMIUM_VISIBLE } from "@/lib/site";
 import { useWelcome } from "./context";
 
 /** "보기"로 펼치는 짧은 요약. 전체 문안은 약관 쪽(/terms/ · /privacy/)에 있다. */
 const SUMMARY: Partial<Record<ConsentId, string[]>> = {
-  TERMS: ["로봄 이용 기본 규칙", "모임·톡방 커뮤니티 규칙", "결제는 앱에서만"],
+  // ㉒ 22-W1(#271 새 약관 제11조): open 단계는 모든 기능 지금 무료 · 결제 없음. paid 는 옛 줄 그대로.
+  TERMS: ["로봄 이용 기본 규칙", "모임·톡방 커뮤니티 규칙", PREMIUM_VISIBLE ? "결제는 앱에서만" : "모든 기능 지금 무료"],
   PRIVACY: ["회원 번호 · 이메일 · 닉네임 · 동네 · 출생연도 · 질문 답 · 플랜", "출생연도 · 이메일 비공개", "탈퇴 시 보통 15분 안 삭제"],
   HEALTH_DATA: ["워치 심박 · 직접 쓴 몸무게", "심박 구간 · 훈련 강도 계산", "연결 안 해도 기록 그대로"],
   MARKETING_PUSH: ["대회 접수 · 새 기능 소식", "꺼도 서비스 그대로"],

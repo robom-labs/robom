@@ -49,6 +49,19 @@ test("창 닫기(✕) 누르는 곳 44px 이상", async () => {
   assert.match(ui, /\.ui-modal-close \{[^}]*width: var\(--tap\); height: var\(--tap\)/);
 });
 
+test("PC 1440 기본 본문 = .sh-page 안쪽 1,120(1,192 − 72) · 1,080 은 3단 본문만", () => {
+  assert.match(shell, /\.sh-page \{[^}]*max-width: 1192px;[^}]*padding: 28px 36px 72px;/, "틀 1,192 − 안쪽 36 × 2");
+  const pc = lyCss.slice(lyCss.indexOf("@media (min-width: 1440px) {"));
+  const pcLy = pc.slice(0, pc.indexOf("}\n}") + 3);
+  assert.match(pcLy, /\.ly \{ width: 100%; margin-inline: auto; \}/);
+  assert.doesNotMatch(pcLy, /max-width/, "1440 기본 .ly 는 본문을 따로 줄이지 않는다(곁칸 서랍은 본문 위로)");
+  assert.match(lyCss, /--ly-body-max: 1080px/);
+  for (const rule of [".ly--aside { grid-template-columns", ".ly--rail1440.ly--aside { grid-template-columns"]) {
+    const at = lyCss.indexOf(rule);
+    assert.ok(at > 0 && lyCss.slice(at, lyCss.indexOf("}", at)).includes("max-width: calc(var(--ly-body-max) + var(--ly-gap3) + var(--ly-aside-w))"), `3단 ${rule}`);
+  }
+});
+
 test("플랜 옵션: 1440–1679 에서 아이콘 줄 + 3단, 다른 화면은 13줄 + 곁칸 서랍", () => {
   assert.match(panes, /compactRailFrom1440 && "ly--rail1440"/);
   assert.ok(shell.includes("@media (min-width: 1440px) and (max-width: 1679px) {\n  html:has(.ly--rail1440) .sh-main { margin-left: var(--rail-w); }"));
