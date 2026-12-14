@@ -238,4 +238,6 @@
 .fp-drawer-x:hover { background: var(--hover); color: var(--navy); }
 .fp-drawer-x:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
 @media (prefers-reduced-motion: no-preference) { .fp-drawer { animation: fp-drawer-in .2s ease-out; } }
+/* 움직임 줄이기: 공용 규칙(styles/base.css)이 모든 요소에 0.01ms 전환을 걸어요. 그러면 서랍이 열린 첫 프레임에 비킨 폭 · 숨긴 [오늘 N분]이 옛 값으로 남아 고른 칸이 서랍 밑에 들어가요. 비키는 것은 전환 없이 바로. */
+@media (prefers-reduced-motion: reduce) { .fp, .fp-dock .ui-btn--primary { transition: none; } }
 @keyframes fp-drawer-in { from { transform: translateX(100%); } }
