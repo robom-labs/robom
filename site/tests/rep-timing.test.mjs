@@ -9,6 +9,7 @@ const T = await import("../data/moves/tempo.ts");
 const R = await import("../data/moves/routines.ts");
 const D = await import("../data/moves/index.ts");
 const G = await import("../data/train-v2/gym-routines.ts");
+const KD = await import("../lib/kit/dose.ts");
 const B = await import("../lib/sequence/build.ts");
 const Br = await import("../lib/blocks/bridge.ts");
 const { moveOf } = await import("../components/sequence/moves.ts");
@@ -20,6 +21,9 @@ test("1회 시간: 동작 값이 있으면 그 값, 없으면 3초 · 헬스 루
   assert.equal(G.SEC_PER_REP, T.DEFAULT_TEMPO_SEC);
   assert.equal(R.DEFAULT_TEMPO_SEC, T.DEFAULT_TEMPO_SEC);
   assert.equal(R.SEC_PER_METER, T.SEC_PER_METER);
+  // 따라 하기(lib/kit)도 같은 한 곳에서 가져온 값(따로 든 숫자 없음).
+  assert.equal(KD.DEFAULT_TEMPO_SEC, T.DEFAULT_TEMPO_SEC);
+  assert.equal(KD.SEC_PER_METER, T.SEC_PER_METER);
 });
 
 test("다리 앞뒤 흔들기 10번: 짐작 · 타이머 모두 한쪽 15초(왼 · 오른 따로)", () => {

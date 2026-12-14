@@ -3,9 +3,8 @@
 import { SEC_PER_REP } from "../../data/train-v2/gym-routines";
 import { WALK_KINDS, type Block, type BlockKind, type FitLevel, type MoveRef, type RunKind, type WalkKind } from "../blocks/types";
 import { fitKinds, fitTitle, fitToTime, timeRange, type FitMode } from "../fit/fit";
+import { KIT_ALIASES } from "../blocks/kit-data";
 import { BLOCK_MIN } from "../fit/line";
-import { KIT_DATA } from "../blocks/kit-data";
-import { templateIdOf } from "../blocks/kit";
 
 export type DrawerTab = "run" | "walk" | "warmup" | "drill" | "strength" | "cooldown" | "mine";
 export const DRAWER_TABS: readonly { id: DrawerTab; label: string }[] = [
@@ -44,7 +43,7 @@ export function workoutBlock(mode: FitMode, kind: RunKind | WalkKind, min: numbe
 export type RoutineGroup = "warmup" | "drill" | "strength" | "cooldown";
 export type DrawerRoutine = { id: string; name: string; group: RoutineGroup; min: number; moves: readonly string[] };
 
-/** 옛 제안 블록 자리 id(warmup-5 · strength-10 …)는 그대로 둬요 — 시작할 때 routines.json aliases 로 lib/kit 틀이 돼요(21-P2 · #247). */
+/** 서랍의 루틴 목록. 21-P2 뒤로 제안 블록은 lib/kit 틀 id 를 써요. 여기 옛 자리 id(warmup-5 등)는 routines.json aliases 로 같은 틀에 이어져요. */
 export const ROUTINES: readonly DrawerRoutine[] = [
   { id: "warmup-5", name: "5분 가볍게", group: "warmup", min: 5, moves: ["brisk-walk", "leg-swing-front", "leg-swing-side", "hip-circle", "ankle-circle"] },
   { id: "warmup-8", name: "8분 동적", group: "warmup", min: 8, moves: ["brisk-walk", "leg-swing-front", "leg-swing-side", "walking-lunge", "lunge-twist", "inchworm"] },
@@ -62,9 +61,8 @@ export const ROUTINES: readonly DrawerRoutine[] = [
   { id: "cooldown-long-15", name: "장거리 뒤 15분", group: "cooldown", min: 15, moves: ["roll-calf", "roll-quad", "calf-stretch", "hamstring-stretch", "pigeon", "butterfly", "supine-twist", "childs-pose"] },
   { id: "cooldown-walk-3", name: "걷기 뒤 3분", group: "cooldown", min: 3, moves: ["calf-stretch", "quad-stretch"] },
 ];
-/** id 로 루틴 찾기. 제안 블록은 lib/kit 틀 id(warmup-easy-5 …)를 달고 오므로, 옛 자리 id 의 aliases 가 그 틀이면 같은 루틴이에요. */
-export const routineById = (id: string | undefined) =>
-  (id ? ROUTINES.find((routine) => routine.id === id) ?? ROUTINES.find((routine) => templateIdOf(routine.id, KIT_DATA) === id) : undefined) ?? null;
+/** id 가 같은 루틴. 제안 블록은 lib/kit 틀 id(warmup-easy-5 등)를 담으니, 옛 자리 id 가 aliases 로 그 틀에 이어진 루틴도 같은 루틴으로 봐요. */
+export const routineById = (id: string | undefined) => (id ? ROUTINES.find((routine) => routine.id === id) ?? ROUTINES.find((routine) => KIT_ALIASES[routine.id] === id) ?? null : null);
 
 /** 동작 사전 한 줄에서 쓰는 것만. */
 export type MoveDoseLite = { unit: "reps" | "sec" | "m"; value: number; sets: number; perSide: boolean };

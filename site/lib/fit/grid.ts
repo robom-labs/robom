@@ -9,9 +9,7 @@ import { equivalentTime, formatTime, paceOf, type PaceSet } from "../plan-engine
 import { flatten, type Step, type StepKind } from "../plan-engine/steps";
 import type { Program } from "./program";
 import { FIT_MAX, fitKinds, fitLabel, fitTitle, fitToTime, inRange, levelPaces, nearestTime, timeRange, walkPaceOf, type FitChoice, type FitKind, type FitMode, type WalkRunRatio } from "./fit";
-import { KIT_DATA, KIT_ROUTINES } from "../blocks/kit-data";
-import { templateIdOf } from "../blocks/kit";
-import { BLOCK_MIN, suggestAround } from "./line";
+import { suggestAround } from "./line";
 import { toFitLevel } from "./level";
 
 // ── 수준 ──
@@ -241,13 +239,11 @@ export function addWorkoutToDay(days: Days, input: BlockWorkout | Block, date: s
   return { ok: true, days: { ...out.days, undo: first.days.undo } };
 }
 
+const STRENGTH_ADD_MIN = 10;
 /** "근력 10분 더하기"(오늘 N분에 시간이 남을 때). */
 export function addStrengthToDay(days: Days, date: string, now: number): Edit {
-  // 옛 자리 id "strength-10" → routines.json aliases → 근력 틀(초보 10분). 분은 자료의 틀 분.
-  const id = "strength-10";
-  const template = KIT_ROUTINES.strength.find((item) => item.id === templateIdOf(id, KIT_DATA));
-  const min = template?.minutes ?? BLOCK_MIN.strength;
-  return insertBlock(days, { kind: "strength", title: `근력 ${min}분`, min, routineId: id }, { date }, now);
+  // 21-P2 뒤로 자리 이름 표(ROUTINE_SLOTS)가 없어요. "strength-10" 은 routines.json aliases 로 초보 10분 틀(strength-beginner-10)에 이어져요.
+  return insertBlock(days, { kind: "strength", title: `근력 ${STRENGTH_ADD_MIN}분`, min: STRENGTH_ADD_MIN, routineId: "strength-10" }, { date }, now);
 }
 
 /** 쉬운 화면의 내 프로그램: 시작 수준이 가까운 것부터 3개(걷기 칩이면 걷기 프로그램). */
