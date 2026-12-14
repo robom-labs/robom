@@ -90,3 +90,44 @@ export function groupPins<T>(points: readonly { x: number; y: number; item: T }[
   }
   return groups;
 }
+
+// ── 핀 2판 자리(⑳ 20-M1 · 63-1 가): 핀마다 크기가 다른 상자(알약 · 고른 알약 · 묶음 동그라미)로 겹침 0 ──
+
+/** 가운데 x,y 와 너비 · 높이. */
+export type Box = { x: number; y: number; w: number; h: number };
+/** 두 상자가 겹치나(gap = 사이에 둘 여유 px). */
+export const boxesOverlap = (a: Box, b: Box, gap = 0) => Math.abs(a.x - b.x) < (a.w + b.w) / 2 + gap && Math.abs(a.y - b.y) < (a.h + b.h) / 2 + gap;
+export type PinNode<T> = { x: number; y: number; items: T[] };
+
+/**
+ * 화면 자리로 핀을 놓되, 상자가 겹치면 한 자리로 합친다(앞에 온 핀의 자리 · 앞에 온 핀이 맨 앞 — 고른 핀 · 오늘 · 빠른 시각 순으로 넣어 줌).
+ * boxOf 는 자리마다 그 모양(알약 하나 · "+2" 알약 · 숫자 동그라미)의 상자를 준다. 합치면 모양이 바뀌니, 더 합칠 게 없을 때까지 다시 본다.
+ * 끝나면 어떤 두 상자도 겹치지 않는다(마지막 한 바퀴에서 모든 짝을 지금 상자로 봄) · 자리마다 든 핀 수의 합 = 넣은 핀 수.
+ */
+export function placePins<T>(points: readonly { x: number; y: number; item: T }[], boxOf: (node: PinNode<T>) => Box, gap = 2): PinNode<T>[] {
+  let nodes: PinNode<T>[] = [];
+  for (const point of points) {
+    const node: PinNode<T> = { x: point.x, y: point.y, items: [point.item] };
+    const hit = nodes.find((other) => boxesOverlap(boxOf(other), boxOf(node), gap));
+    if (hit) hit.items.push(point.item);
+    else nodes.push(node);
+  }
+  for (let round = 0; round <= points.length; round += 1) {
+    const next: PinNode<T>[] = [];
+    let changed = false;
+    for (const node of nodes) {
+      const hit = next.find((other) => boxesOverlap(boxOf(other), boxOf(node), gap));
+      if (hit) { hit.items.push(...node.items); changed = true; } else next.push({ x: node.x, y: node.y, items: [...node.items] });
+    }
+    nodes = next;
+    if (!changed) break;
+  }
+  return nodes;
+}
+
+/** 두 점 사이 미터(짧은 거리 · 같은 자리 판정용). */
+export function metersBetween(a: LatLng, b: LatLng) {
+  const dy = (a.lat - b.lat) * 111_320;
+  const dx = (a.lng - b.lng) * 111_320 * Math.cos((((a.lat + b.lat) / 2) * Math.PI) / 180);
+  return Math.hypot(dx, dy);
+}

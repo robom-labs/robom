@@ -77,10 +77,12 @@ try {
       assert.ok(!(await page.locator("main").innerText()).includes("처음 환영"), `${width}: 처음 환영 0`);
       assert.equal(await page.locator(".mf-list .mf-tag--sample").count(), total, `${width}: 예시 꼬리표`);
       assert.deepEqual(await visiblePrimaries(page), ["정모 열기"], `${width}: 산호 주 버튼은 정모 열기 하나`);
-      // 날짜순으로 바꾸기
-      await page.locator(".mf-sort").click();
-      assert.match(await page.locator(".mf-sort").innerText(), /날짜순/);
-      await page.locator(".mf-sort").click();
+      // 날짜순으로 바꾸기(⑳ 20-M1: 지도 아래 시트 머리에도 같은 단추가 있어 목록 머리의 것을 누름 — 둘은 같은 값)
+      const sortBtn = page.locator(".mf-listhead .mf-sort");
+      await sortBtn.click();
+      assert.match(await sortBtn.innerText(), /날짜순/);
+      assert.deepEqual((await page.locator(".mf-sort").allInnerTexts()).map((t) => t.trim()), ["날짜순", "날짜순"], `${width}: 목록 · 시트 정렬 단추 같은 값`);
+      await sortBtn.click();
 
       // PC: 목록과 지도 나란히 · 폰/태블릿: 목록 | 지도
       const wide = width >= 1024;
@@ -95,11 +97,15 @@ try {
         await map.waitFor();
         assert.equal(await page.locator(".mf-list").isVisible(), false, `${width}: 지도 보기에선 목록 숨김`);
       }
-      const pin = page.locator(".mm-hit").first();
-      await pin.waitFor();
+      // ⑳ 20-M1: 멀리서 묶음을 누르면 그 자리로 확대 — 알약(정모 하나)이 보일 때까지
+      await page.locator(".mm-hit").first().waitFor();
+      for (let i = 0; i < 4 && !(await page.locator('.mm-hit[data-kind="meet"]').count()); i += 1) await page.locator('.mm-hit[data-kind="group"]').first().click();
+      const pin = page.locator('.mm-hit[data-kind="meet"]').first();
       await pin.click();
       if (!wide) {
-        await page.locator(".mf-under .mf-card").waitFor();
+        // ⑳ 20-M1: 핀 → 아래 시트가 반으로 · 그 카드가 맨 위(코랄 테두리)
+        await page.locator('.mf-sheet[data-stage="half"] .mf-card').first().waitFor();
+        assert.equal(await page.locator(".mf-sheet .mf-card").first().getAttribute("data-on"), "true", `${width}: 시트 맨 위 = 고른 정모`);
         await page.locator('.mf-seg button:has-text("목록")').click();
       }
       assert.equal(await page.locator('.mf-list .mf-card[data-on="true"]').count(), 1, `${width}: 핀 → 그 카드 고름`);
@@ -131,7 +137,7 @@ try {
       await sheet.locator('.mf-opts--times .mf-opt:has-text("오전")').click();
       await sheet.locator('.mf-opts--times .mf-opt:has-text("밤")').click();
       await sheet.locator(".ui-btn--primary").click();
-      const empty = page.locator(".mf-empty");
+      const empty = page.locator(".mf-list .mf-empty");
       await empty.waitFor();
       assert.deepEqual((await empty.locator("button").allInnerTexts()).map((t) => t.trim()), ["반경 넓히기", "정모 열기"], `${width}: 0개 단추 둘`);
       await empty.locator('button:has-text("반경 넓히기")').click();
