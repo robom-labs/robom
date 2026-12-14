@@ -11,7 +11,7 @@ import { openBrowser, todayKst } from "./e2e-cert-fake.mjs";
 import { logRoutes } from "./site-routes.mjs";
 
 const port = Number(process.env.E2E_CERT_RECORDS_PORT ?? 4226);
-const { withPage, open, axe, noOverflow, calls, noCoords, close } = await openBrowser(port);
+const { withPage, open, axe, noOverflow, sentEver, noCoords, close } = await openBrowser(port);
 const DETAIL = logRoutes[0];
 const BODY = /"(hr|hrAvg|hrMax|kcal|weight|age|start|place|route|pts|lat|lon|lng)"/;
 
@@ -132,7 +132,7 @@ try {
       assert.equal(await page.locator('.bd-catbtn[data-cat="러닝인증"]').getAttribute("aria-checked"), "true", "말머리 = 인증");
       await page.getByRole("button", { name: "올리기" }).click();
       await page.waitForURL(/\/board\/post\/\?id=mine-/);
-      const sent = await calls(page, "create_board_cert_post");
+      const sent = await sentEver(page, "create_board_cert_post");
       assert.equal(sent.length, 1);
       assert.deepEqual(sent[0].args.p_card.faces, ["stats"], "사이트 기록 = 기록 카드만");
       assert.ok(noCoords(JSON.stringify(sent[0].args)) && !BODY.test(JSON.stringify(sent[0].args.p_card)), "올린 카드에 좌표 · 몸 자료 · 길 0");
