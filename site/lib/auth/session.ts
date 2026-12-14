@@ -121,6 +121,8 @@ const PERSON_KEYS = [
   "robom:easy:", "robom:passport:",
   // 옛 이름(코드에서는 안 쓰지만 예전에 이 기기에 남았을 수 있는 사람 값): 사전 체험 분석 칸(지금 robom:insights:taste:v1) · 내 수준(지금 robom:me:v1 fitLevel).
   "robom:train:taste:", "robom:level:",
+  "robom:cert-draft", // ⑳ 인증 글 쓰던 것(카드 · 제목 · 이 기기에만 · 3일)
+  "robom:board-draft", "robom:board-list", // 게시판 글 쓰던 것 · 목록에서 보던 자리(이 탭)
 ];
 const isPersonKey = (key: string) => key === SESSION_STORAGE_KEY || PERSON_KEYS.some((prefix) => key.startsWith(prefix));
 

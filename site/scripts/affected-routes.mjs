@@ -31,6 +31,8 @@ export const SCRIPT_ROUTES = {
   // ㉑ 21-W1: 훈련 › 근력 탭(칩 2 · 목록 · 준비 바닥 0 · 요청에 자리 · 도구 0) · 러닝 사전 › 동작 거르기 · 설정 › 근력.
   "e2e-page-kit-strength.mjs": /^\/(train|settings)\//,
   "e2e-page-kit-dict.mjs": /^\/dict\//,
+  // ⑱-17: 사전 동작 쪽(하는 법 3줄 · 흔한 실수 · 더 쉽게/어렵게 · 빈 그림 칸은 안 그림 · 기록 칸 안 보임).
+  "e2e-page-moves.mjs": /^\/dict\/moves\//,
   "e2e-page-hash.mjs": /^\/(places|races)\//,
   "e2e-page-live.mjs": /^\/(me|meet|premium|train)\//,
   // 0-B: 위치 물음 세기(누르기 전 0번) — 동네 알약·위치 칩이 있는 쪽을 돈다.
@@ -44,6 +46,12 @@ export const SCRIPT_ROUTES = {
   "e2e-page-meet.mjs": /^\/meet\//,
   // 8 모임·톡방 1차: 손님 문 · 마지막 말+안 읽은 수 · 이전 말 · 1명부터 글(가짜 로그인 + 가짜 서버).
   "e2e-page-meet-v2.mjs": /^\/meet\//,
+  // ⑲ 게시판: 목록 · 글 · 글쓰기 · 손님 문 · 스위치 꺼짐 숨김 · 모임 3칸(가짜 로그인 + 가짜 서버).
+  "e2e-page-board.mjs": /^\/(board|meet)\//,
+  "e2e-page-board-cert.mjs": /^\/board\//,
+  "e2e-page-board-cert-write.mjs": /^\/board\//,
+  // ⑳ 20-P2: 기록 상세 카드 · [저장] · [인증] · 오늘 칩(가짜 로그인 + 가짜 서버).
+  "e2e-page-cert-records.mjs": /^\/(log|today|board)\//,
   // ㉑ 21-P2: 틀 블록 · 근력 칩 → 목록 · 준비 바닥 0 · [다른 동작으로](따라 하기 겹침).
   "e2e-page-kit.mjs": /^\/(train|today)\//,
   "e2e-page-misc.mjs": /^\/($|help\/|places\/$|premium\/|start\/|today\/|404)/,
@@ -275,6 +283,7 @@ SCRIPT_SECONDS["e2e-page-dict.mjs"] = 45;
 SCRIPT_SECONDS["e2e-page-meet-v2.mjs"] = 60;
 SCRIPT_SECONDS["e2e-page-kit-strength.mjs"] = 60;
 SCRIPT_SECONDS["e2e-page-kit-dict.mjs"] = 40;
+SCRIPT_SECONDS["e2e-page-moves.mjs"] = 40;
 // ⑲ 19-F1 동네 고르기 3판(region-pick): 2폭 × 확인 카드 · 자동완성 + 처음 온 사람 2.
 SCRIPT_SECONDS["e2e-page-region.mjs"] = 40;
 // ⑳ 20-M1 정모 지도 2판: 3폭 × 회원 · 2폭 × (다시 찾기 · ◎ · 손님).

@@ -184,6 +184,7 @@ const NOT_STORAGE = {
   "robom-mapo": "미리 보기 모임 방 id",
   "robom-seoul": "미리 보기 모임 방 id",
   "robom-…": "공유 그림 파일 이름 · 미리 보기 방 id 머리",
+  "robom.png": "인증 카드 그림 파일 이름(날짜 없을 때 · 저장 키 아님)",
   "robom-site-v": "서비스 워커 캐시 이름 머리(브라우저 저장소 아님 · 지울 때만 씀)",
   "robom-app-handoff": "앱 넘기기 세션의 refresh 자리 표시 글(저장 키 아님)",
   "robom-app-run:…": "앱 기록 올리기 중복 막기 열쇠(서버 요청 머리)",
