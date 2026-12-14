@@ -232,9 +232,10 @@ function WriteOn() {
         <ul className="bd-cards" aria-label="붙인 카드" data-cert-attached={cards.length}>
           {cards.map((item, index) => (
             <li key={index} className="bd-cardthumb rc-box">
-              {/* 132px 작은 카드: 그림은 장식(aria-hidden) · 12px 밑 글은 runcard.css 가 뺌 · 이름은 여기 한 줄 */}
-              <RunCardFace card={item} face={thumbFace(item)} decorative />
-              <span className="sr-only">{cardLabel(item, thumbFace(item))}</span>
+              {/* 132px 작은 카드: 감싼 칸이 그림 이름(role img) · 안의 svg 는 장식 · 12px 밑 글은 runcard.css 가 뺌 */}
+              <span className="bd-cardimg" role="img" aria-label={cardLabel(item, thumbFace(item))}>
+                <RunCardFace card={item} face={thumbFace(item)} decorative />
+              </span>
               {!certEdit && (
                 <button type="button" className="bd-cardx" aria-label={`카드 ${index + 1} 빼기`} onClick={() => removeCard(index)}><IconClose size={18} /></button>
               )}
