@@ -384,7 +384,7 @@ test("방침 표 지우는 때 = 로그아웃 동작: 로그아웃 때 지우지
     assert.ok(row[2].includes("로그아웃"), `${row[0]}: 로그아웃 때 지우는데 표에 "로그아웃" 없음`);
   }
   const row = (name) => [...policyRowOf(name)];
-  assert.deepEqual(row("robom:plan:v2"), ["robom:plan:v2", "내 플랜(목표·기간·주차별 훈련·했어요/못 했어요 표시·바뀐 것) · 이 기기에만, 서버로 안 보냄", "로그아웃하거나 사이트 데이터를 지울 때"]);
+  assert.deepEqual(row("robom:plan:v2"), ["robom:plan:v2", "내 플랜(목표, 기간, 주차별 훈련, 했어요·못 했어요, 바뀐 것) · 이 기기에만, 서버로 안 보냄", "로그아웃하거나 사이트 데이터를 지울 때"]);
   assert.deepEqual(row("robom:me:v1"), ["robom:me:v1", "내 몸 값(몸무게·나이·최대 심박·안정 심박·최근 대회 기록·수준) · 이 기기에만, 서버로 안 보냄(옛 이름 robom:level:v1도 같이 지움)", "로그아웃하거나 사이트 데이터를 지울 때"]);
   // 12/14 정정 줄(전 → 후): 옛 이름 고침 · 신호 이름 뺌 · 지우는 때 바로잡음.
   assert.deepEqual(row("robom:insights:taste:v1"), ["robom:insights:taste:v1", "사전 체험으로 연 분석 칸(옛 이름 robom:train:taste:v1도 같이 지움)", "로그아웃하거나 사이트 데이터를 지울 때"]);

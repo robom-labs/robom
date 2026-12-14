@@ -10,7 +10,9 @@ export type LegalTable = { head: readonly string[]; rows: readonly (readonly str
 export type LegalBlock =
   | { kind: "p"; text: string }
   | { kind: "list"; items: readonly string[]; ordered?: boolean }
-  | { kind: "table"; caption: string; table: LegalTable }
+  /** looseCells: 이 글과 같은 칸만 낱말 안에서도 꺾음(나머지는 낱말 단위) — 긴 덩어리(괄호 묶음)가 이어지는 긴 칸이
+   *  폰에서 줄 끝을 비우지 않게(fitcheck lines · 글꼴 폭이 다른 webkit). components/legal/LegalDoc 이 data-wrap="loose" 를 붙임. */
+  | { kind: "table"; caption: string; table: LegalTable; looseCells?: readonly string[] }
   | { kind: "note"; text: string };
 export type LegalSection = { id: string; title: string; blocks: readonly LegalBlock[]; review?: readonly string[] };
 export type LegalDocument = {
@@ -27,7 +29,7 @@ export type LegalDocument = {
 
 const p = (text: string): LegalBlock => ({ kind: "p", text });
 const list = (items: readonly string[], ordered = false): LegalBlock => ({ kind: "list", items, ordered });
-const table = (caption: string, head: readonly string[], rows: readonly (readonly string[])[]): LegalBlock => ({ kind: "table", caption, table: { head, rows } });
+const table = (caption: string, head: readonly string[], rows: readonly (readonly string[])[], looseCells?: readonly string[]): LegalBlock => ({ kind: "table", caption, table: { head, rows }, ...(looseCells ? { looseCells } : {}) });
 
 /** 동의 판. lib/auth/consents.ts CONSENT_VERSION · 서버 consent_requirements 와 같은 값. */
 export const LEGAL_VERSION = "2026-12-v1";
@@ -66,6 +68,8 @@ const accountSaveNotice = p(`**[공지 ${koreanDate(ACCOUNT_SAVE_NOTICE.posted)}
  *  받는 항목 · 서버로 보내는 것 · 맡기는 곳은 그대로인 정정이고 이용자에게 유리해서 바로 시행해요(총괄 12/14).
  *  TODO(merge-day): main 에 올라가는 날로 서버 방이 이 상수만 고쳐요(7일 전 알림이 필요하면 +7일). */
 export const PRIVACY_FIX_PLAN_ME_POSTED = "2026-12-15";
+/** 15번 "바뀐 기록" 정정 줄 글(확정 글자 · 총괄 12/14). 긴 칸이라 폰에서 이 칸만 낱말 안에서도 꺾어요(표 looseCells). */
+const PRIVACY_FIX_TEXT = "빠진 줄 정정(바로 시행): 이 기기에 두는 것 표에 두 줄 더함(내 플랜 · 내 몸 값 — 이 기기에만, 서버로 안 보냄) · 로그아웃 때 같이 지움(이용자에게 유리) · 받는 항목 · 서버로 보내는 것 · 맡기는 곳은 그대로(같이 빠졌던 이 기기 저장 13줄도 적음: 초보 길·여권 도장, 오늘 끝낸 블록·챙길 것, 내 대회 종목·모임 보기·정모 찾기, 화면 설정, 가민 연결 임시 값 · 옛 이름 고침 · 신호 이름 뺌 · 지우는 때 바로잡음 · 옛 이름 키도 로그아웃 때 지움)";
 
 /** ㉒ 22-L1 이용약관 고침(제11조 이용 요금과 한도 · 제7장 뺌)을 알린 날. 시행일은 이 날 + 7일로 저절로 정해져요(약관 제4조②).
  *  null 이면 아직 안 알린 것 — 약관 화면은 지금 약관(2026-12-v1)을 그대로 보여 주고, 새 약관(TERMS_22)은 준비만 해 둬요.
@@ -361,7 +365,7 @@ export const PRIVACY: LegalDocument = {
           ["robom:days-sync:v1", "블록 줄을 계정과 맞춘 때(줄 번호와 고친 때만) · 이 기기에만", "로그아웃하거나 사이트 데이터를 지울 때"],
           ["robom:rest:v1", `쉬는 날 날짜 · 이 기기에 저장 · ${ACCOUNT_SAVE_FROM}부터 로그인하면 계정에도 저장`, "로그아웃하거나 사이트 데이터를 지울 때"],
           ["robom:seq:v1", "차례대로 진행하다 멈춘 자리(이어 하기) · 이 기기에만, 서버로 안 보냄", "운동을 마치거나 로그아웃하거나 사이트 데이터를 지울 때"],
-          ["robom:plan:v2", "내 플랜(목표·기간·주차별 훈련·했어요/못 했어요 표시·바뀐 것) · 이 기기에만, 서버로 안 보냄", "로그아웃하거나 사이트 데이터를 지울 때"],
+          ["robom:plan:v2", "내 플랜(목표, 기간, 주차별 훈련, 했어요·못 했어요, 바뀐 것) · 이 기기에만, 서버로 안 보냄", "로그아웃하거나 사이트 데이터를 지울 때"],
           ["robom:me:v1", "내 몸 값(몸무게·나이·최대 심박·안정 심박·최근 대회 기록·수준) · 이 기기에만, 서버로 안 보냄(옛 이름 robom:level:v1도 같이 지움)", "로그아웃하거나 사이트 데이터를 지울 때"],
           ["robom:easy:v1", "초보 길(고른 수준·시작한 날·한 날과 느낌) · 이 기기에만, 서버로 안 보냄", "로그아웃하거나 사이트 데이터를 지울 때"],
           ["robom:passport:v1", "러닝 여권 도장(받은 날·간 거리) · 이 기기에만, 서버로 안 보냄", "로그아웃하거나 사이트 데이터를 지울 때"],
@@ -479,9 +483,9 @@ export const PRIVACY: LegalDocument = {
         table("바뀐 기록", ["판", "시행일", "바뀐 것"], [
           ["1판", "2026년 7월 17일(12월 6일 고침)", "사이트 소개용. 회원가입·로그인 없음, 동네는 브라우저에만, 날씨는 기상청 자료(처음에는 Open-Meteo), 문의 메일"],
           [`2판(${LEGAL_VERSION})`, LEGAL_EFFECTIVE, "카카오·Google 로그인(앱은 이메일도)과 가입 시작, 웹·앱 공통 방침, 항목·목적·근거 표, 탈퇴 15분, 만 14세 미만 가입 불가, 모임 만 19세·연락처 가림·러닝 온도, 위탁·국외 이전, 브라우저 저장소, 자동 처리 설명"],
-          ["2판 고침", koreanDate(PRIVACY_FIX_PLAN_ME_POSTED), "빠진 줄 정정(바로 시행): 이 기기에 두는 것 표에 두 줄 더함(내 플랜 · 내 몸 값 — 이 기기에만, 서버로 안 보냄) · 로그아웃 때 같이 지움(이용자에게 유리) · 받는 항목 · 서버로 보내는 것 · 맡기는 곳은 그대로(같이 빠졌던 이 기기 저장 13줄도 적음: 초보 길·여권 도장, 오늘 끝낸 블록·챙길 것, 내 대회 종목·모임 보기·정모 찾기, 화면 설정, 가민 연결 임시 값 · 옛 이름 고침 · 신호 이름 뺌 · 지우는 때 바로잡음 · 옛 이름 키도 로그아웃 때 지움)"],
+          ["2판 고침", koreanDate(PRIVACY_FIX_PLAN_ME_POSTED), PRIVACY_FIX_TEXT],
           ["2판 고침", ACCOUNT_SAVE_FROM, `계정에 저장하는 것이 늘어남: 플랜 진행, 내가 만든 훈련, 앱 기록 요약, 날짜별 훈련 블록 줄, 쉬는 날(${koreanDate(ACCOUNT_SAVE_NOTICE.posted)} 알림)`],
-        ]),
+        ], [PRIVACY_FIX_TEXT]),
       ],
     },
   ],

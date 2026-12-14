@@ -29,6 +29,8 @@ ol.lgl-list { list-style: decimal; }
 .lgl-table td::before { content: attr(data-label); display: block; color: var(--sub); font-size: 12px; font-weight: 800; }
 .lgl-table td:first-child::before { display: none; }
 .lgl-table td + td { margin-top: 6px; }
+/* 긴 칸(data/legal.ts 표 looseCells — 방침 15번 정정 줄): 괄호 묶음 같은 긴 덩어리가 이어져 폰에서 줄 끝이 비지 않게 이 칸만 낱말 안에서도 꺾음(fitcheck lines · webkit 글꼴 폭). */
+.lgl-table td[data-wrap="loose"] { word-break: normal; line-break: strict; }
 /* 글 속 짧은 굵은 말·주소·코드(14자 이하)는 한 줄로(LegalDoc inline 이 lgl-nw 를 붙임), 함께 보기 링크도 한 줄 */
 .lgl .lgl-nw, .lgl-foot > span { white-space: nowrap; }
 /* 15자 넘는 굵은 말은 한 덩어리로 줄을 고르게(마지막 줄 한 낱말·쓸데없는 세 줄 막기) */
