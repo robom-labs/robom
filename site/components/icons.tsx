@@ -45,6 +45,9 @@ export const IconStar = make(<path d="M12 3.2l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9
 
 // ── 그 밖 ──
 export const IconMenu = make(<path d="M4 7h16M4 12h16M4 17h16" />);
+export const IconPlus = make(<path d="M12 5v14M5 12h14" />);
+/** 전체 메뉴(윗줄 ▦): 네 칸. */
+export const IconGrid = make(<><rect x="4" y="4" width="6.5" height="6.5" rx="1.8" /><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8" /><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8" /><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8" /></>);
 /** 러닝 사전(메뉴 · 대개편 0-B). */
 export const IconBook = make(<path d="M5 18.5V5a2 2 0 0 1 2-2h12v15H7a2 2 0 0 0-2 2 2 2 0 0 0 2 2h12v-4M9 7h6M9 10.5h4" />);
 export const IconFlag = make(<path d="M5.5 21V4M5.5 4.5h11.5l-2.5 4 2.5 4H5.5" />);

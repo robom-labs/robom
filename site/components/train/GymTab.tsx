@@ -2,9 +2,11 @@
 // 훈련 › 근력 (REVISION §50, 보드 PcTrain25Gym): 오늘 플랜의 근력 띠 → 몸 지도(앞·뒤, 점 13개, 누르면 확대·빛, + − 1~2.5배)와 고른 부위의 동작
 // → 근력 루틴 만들기([+ 오늘에 넣기] = 블록 줄 저장) → 동작 자세히(모든 동작이 같은 틀) → 러너 근력 프로그램(누르면 주차표, 주차를 누르면 A·B).
 // 그림이 없는 동작은 "사진 준비 중" 대신 그 동작의 근육 그림을 크게 보여 준다. 진짜 사람 사진은 쓰지 않는다.
+// v2 틀 1차(/train/gym/ 정적 쪽): 설명 글 0 — 동작 자세히는 동작을 눌러야 열리고(처음엔 닫힘), 부위 "달릴 때" · 힘 들어가는 곳은 ⓘ 안.
 // 22-P1(§65-1): 잠금이 꺼져 있으면(LOCKS_ON 거짓 · 지금) 긴 프로그램 3개 줄은 숨긴다 — 이름뿐이고 주차표가 아직 없어서.
 /* eslint-disable @next/next/no-img-element -- 정적 배포라 이미지 최적화 런타임이 없다. 미리 줄여 둔 webp 를 그대로 쓴다. */
 import { useState, type MouseEvent } from "react";
+import { InfoDot } from "@/components/InfoDot";
 import { IconLock, IconPhone } from "@/components/icons";
 import { NoticeButton, OverlayButton } from "@/components/shell";
 import { buttonClass, toast } from "@/components/ui";
@@ -105,7 +107,7 @@ function MoveDetail({ move, onMove }: { move: Move; onMove: (id: string) => void
         ) : (
           <figure className="tr-mbig">
             <img src={muscleImg(move.muscle)} alt={`${move.name} · 힘 들어가는 곳 ${main.name}`} width={800} height={800} loading="lazy" decoding="async" />
-            <figcaption>힘 들어가는 곳: {main.name} (+ {muscleOf(move.help).name})</figcaption>
+            <InfoDot label="힘 들어가는 곳" place="map">힘 들어가는 곳: {main.name} (+ {muscleOf(move.help).name})</InfoDot>
           </figure>
         )}
         <ul className="tr-mis">
@@ -135,20 +137,23 @@ export function GymTab() {
   const today = useToday();
   const phone = useTrainPhone();
   const [part, setPart] = useState<Muscle>("gmed");
-  const [moveId, setMoveId] = useState("clamshell");
+  // 동작 자세히는 처음엔 닫힘(null) — 동작을 누르면 열린다.
+  const [moveId, setMoveId] = useState<string | null>(null);
   const [minutes, setMinutes] = useState<number>(20);
   const [progId, setProgId] = useState<string>(TODAY_GYM.program);
   const [week, setWeek] = useState<number>(TODAY_GYM.week - 1);
 
   const p = muscleOf(part);
   const list = movesFor(part);
-  const move = MOVES.find((item) => item.id === moveId) ?? list[0];
+  const move = moveId === null ? null : MOVES.find((item) => item.id === moveId) ?? list[0];
   const routine = routineFor(part, minutes);
   const prog = PROGRAMS.find((item) => item.id === progId)!;
   const [dayA, dayB] = programWeek(prog, week);
   const todayProg = PROGRAMS.find((item) => item.id === TODAY_GYM.program)!;
-  const onPart = (key: Muscle) => { setPart(key); const first = movesFor(key)[0]; if (first) setMoveId(first.id); };
-  const showMove = (id: string) => { setMoveId(id); document.getElementById("tr-move-title")?.scrollIntoView({ block: "start", behavior: "smooth" }); };
+  // 부위를 바꾸면 열려 있던 동작 자세히만 그 부위 첫 동작으로 바꾼다(닫혀 있으면 그대로 닫힘).
+  const onPart = (key: Muscle) => { setPart(key); const first = movesFor(key)[0]; if (first) setMoveId((now) => (now === null ? null : first.id)); };
+  // 열린 뒤 그려진 동작 자세히로 내려 간다.
+  const showMove = (id: string) => { setMoveId(id); requestAnimationFrame(() => document.getElementById("tr-move-title")?.scrollIntoView({ block: "start", behavior: "smooth" })); };
   // 루틴을 오늘 블록 줄에 근력 블록으로(기기 먼저 · ⑱-16).
   // 러닝 다음에 넣으면 그날 줄 아래에 쌓여요(폰 미리보기에 ② 로).
   const addRoutine = (event: MouseEvent<HTMLButtonElement>) => {
@@ -177,13 +182,15 @@ export function GymTab() {
         <BodyMap part={part} onPart={onPart} />
         <section className="ui-card tr-part" aria-labelledby="tr-part-title">
           <p className="tr-small">{p.sci}</p>
-          <h2 id="tr-part-title" className="tr-part-name">{p.name}</h2>
-          <p className="tr-part-role">달릴 때: {p.role}</p>
+          <div className="tr-part-head">
+            <h2 id="tr-part-title" className="tr-part-name">{p.name}</h2>
+            <InfoDot label={`${p.name} · 달릴 때`}>달릴 때: {p.role}</InfoDot>
+          </div>
           <h3 className="tr-h3">이 부위를 키우는 동작 <small>{list.length}개</small></h3>
           <ul className="tr-movelist">
             {list.map((item) => (
               <li key={item.id}>
-                <button type="button" aria-pressed={item.id === move.id} onClick={() => setMoveId(item.id)}>
+                <button type="button" aria-pressed={item.id === move?.id} onClick={() => showMove(item.id)}>
                   <span className="tr-th"><img src={item.photos ? SQUAT_PHOTOS[1].src : muscleImg(item.muscle)} alt="" width={56} height={56} loading="lazy" decoding="async" /></span>
                   <span className="tr-mv-t"><b>{item.name}{item.muscle !== part && <em>돕는 근육</em>}</b><small>{item.tool} · {item.reps}</small></span>
                   <Stars n={item.stars} />
@@ -208,8 +215,12 @@ export function GymTab() {
         <p className="tr-small">동작 <b>{routine.moves.length}개</b> · <b>{routine.sets}세트</b> · 세트 사이 쉼 <b>{routine.rest}</b> · 약 <b>{routine.minutes}분</b></p>
       </section>
 
-      <div className="tr-sec-head"><h2 className="ui-h2">동작 자세히</h2><span className="tr-small">{MOVE_STAR_LABEL[move.stars]}</span></div>
-      <MoveDetail key={move.id} move={move} onMove={showMove} />
+      {move && (
+        <>
+          <div className="tr-sec-head"><h2 className="ui-h2">동작 자세히</h2><span className="tr-small">{MOVE_STAR_LABEL[move.stars]}</span></div>
+          <MoveDetail key={move.id} move={move} onMove={showMove} />
+        </>
+      )}
 
       <div className="tr-sec-head"><h2 className="ui-h2" id="tr-prog-title">러너 근력 프로그램</h2></div>
       <ul className="tr-pgs">
