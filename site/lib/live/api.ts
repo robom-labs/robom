@@ -12,6 +12,15 @@ import type {
 } from "./types";
 
 /** 서버 이름 한곳. */
+/**
+ * 아직 서버에 없는(곧 생길) 읽기 함수. LIVE_RPC 와 따로 둬요 — live-sql 시험이 LIVE_RPC 이름이 모두 SQL 에 있는지 보기 때문.
+ * 서버에 들어오면 LIVE_RPC 로 옮겨요. 부르는 쪽은 없을 때(PGRST202) 다른 길로 넘어가야 해요.
+ */
+export const LIVE_RPC_LATER = {
+  // 내 settings.fit_level 만(읽기만 · 인자 없음 · 본인 값 · 없으면 null). 1차 배포 뒤 서버 방이 만듦(lib/fit/member-level).
+  myFitLevel: "my_fit_level",
+} as const;
+
 export const LIVE_RPC = {
   signupState: "get_signup_state",
   saveQuiz: "save_welcome_quiz",
