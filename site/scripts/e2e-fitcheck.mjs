@@ -170,20 +170,21 @@ try {
   {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
     await context.route((url) => !url.href.startsWith(baseUrl) && /^https?:/.test(url.href), (route) => route.abort());
-    const page = await context.newPage();
     for (const route of REDIRECT_STUBS) {
+      // 쪽마다 새 탭(앞 쪽의 넘김이 다음 goto 를 끊지 않게). 먼저 옛 주소에 닿은 뒤(commit) 주소가 바뀌길 기다린다 —
+      // waitForURL 을 goto 와 같이 걸면 지금 주소(about:blank · 앞 쪽)가 이미 "다른 경로"라 곧바로 풀려, 넘기기 전 옛 주소를 읽고 실패했다(b10 · b10b).
+      const page = await context.newPage();
       let landed = route;
       try {
-        await Promise.all([
-          page.waitForURL((url) => url.pathname !== route, { timeout: 20_000 }),
-          page.goto(`${baseUrl}${route}?fitcheck=1`, { waitUntil: "commit", timeout: 60_000 }),
-        ]);
+        await page.goto(`${baseUrl}${route}?fitcheck=1`, { waitUntil: "commit", timeout: 60_000 });
+        await page.waitForURL((url) => url.pathname !== route, { timeout: 20_000, waitUntil: "commit" });
         landed = new URL(page.url()).pathname;
       } catch { /* 넘어가지 않음 */ }
       const ok = landed !== route && new URL(page.url()).search === "?fitcheck=1";
       if (!ok) failures += 1;
       report.results.push({ route, width: 0, total: ok ? 0 : 1, counts: ok ? {} : { "not-redirect": 1 }, allowed: 0, issues: ok ? [] : [{ kind: "not-redirect", at: route, text: `빼는 목록(REDIRECT_STUBS)에 있는데 다른 주소로 넘어가지 않음(${landed})` }] });
       console.log(`  넘김 확인 ${route} → ${landed} ${ok ? "ok" : "실패"}`);
+      await page.close();
     }
     await context.close();
   }
