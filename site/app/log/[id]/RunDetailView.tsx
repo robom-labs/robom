@@ -2,6 +2,8 @@
 // 기록 상세(24판 PcRunDetail·RunDetail, LAYOUT_MAP §3). 틀 E: 빵부스러기 → 머리(이름·칩·날짜·장소, 코랄 "공유 카드 만들기") →
 // 지도 2/3 + 핵심 숫자 1/3 → 왼쪽(목표와 실제 · 1km마다 · 심박 구간/케이던스 · 더 깊이(프리미엄)) / 오른쪽(코치 · 그때 날씨 · 신발 · 기록 출처).
 // 그래프 세 개(페이스·심박·고도)와 지도 위 점은 같은 위치를 함께 따라간다. 숫자는 예시 러너 피리의 기록(미리 보기)이다.
+// 22-P1(§65-1): 잠금이 꺼져 있으면(LOCKS_ON 거짓 · 지금) "더 깊이" 칸은 숨긴다 — 정해 둔 그림 · 숫자뿐이라 열어도 보여 줄 내용이 없어서.
+// (공유 카드 창은 20-P2 가 통째로 빼요 · 여기서는 손대지 않아요.)
 import { useMemo, useState, type PointerEvent } from "react";
 import { IconChevronLeft, IconChevronRight, IconDownload, IconExternal, IconTrash } from "@/components/icons";
 import { IconRobom, IconShare, IconWatch } from "@/components/log/LogIcons";
@@ -14,6 +16,7 @@ import { HR_ZONES, RUN_TYPES, SHOES, clock, fullDate, shiftDetail, toSec, WEEKDA
 import { dowOf } from "@/lib/preview-clock";
 import { usePreviewClock } from "@/lib/use-preview-clock";
 import { previewRunner } from "@/data/preview-runner";
+import { LOCKS_ON } from "@/lib/unlock";
 import { ChartToggles, ExtraCharts, RunWatchCards } from "@/components/insights/RunWatch";
 
 /** 피리의 연속 주(오늘 화면과 같은 이야기) */
@@ -121,7 +124,7 @@ export function RunDetailView({ detail: storyDetail }: { detail: RunDetail }) {
           {d.target ? <TargetCard d={d} /> : null}
           <SplitsCard d={d} cursor={cursor} setCursor={setCursor} activeSplit={activeSplit} pickSplit={pickSplit} />
           {(d.zones || d.cadence) && <ZonesCard d={d} tab={zoneTab} setTab={setZoneTab} />}
-          <DeeperCard d={d} />
+          {LOCKS_ON && <DeeperCard d={d} />}
         </div>
         <div className="lgd-right">
           <CoachCard d={d} />
@@ -527,7 +530,7 @@ function ShareModal({ d, open, onClose }: { d: RunDetail; open: boolean; onClose
           </div>
           <p className="lgd-share-note">출발·도착 200m 가림</p>
           <div className="lgd-share-acts">
-            <button type="button" className={buttonClass({ variant: "primary" })} onClick={send}>휴대폰으로 보내기</button>
+            <button type="button" className={buttonClass({ variant: "primary" })} data-overlay="phone" onClick={send}>휴대폰으로 보내기</button>
             <button type="button" className={buttonClass({ variant: "secondary" })} onClick={() => toast(PREVIEW_NOTE)}>링크 복사</button>
           </div>
         </div>
