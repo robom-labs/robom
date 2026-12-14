@@ -211,7 +211,7 @@ try {
       assert.equal(await page.locator(".bd-compose textarea").count(), 0, `${width}: 손님 댓글 칸 없음`);
       await page.getByRole("button", { name: "로그인하고 댓글 달기" }).click();
       await expectSheet(page, "댓글을 쓰려면", `${width} 손님 댓글`);
-      await page.getByRole("button", { name: "글 더 보기" }).click();
+      await page.getByRole("button", { name: "글 더 보기", exact: true }).click();
       await expectSheet(page, "신고 · 차단하려면", `${width} 손님 신고`);
       await fit(page, `손님 글 ${width}`);
       assert.equal(await noOverflow(page), true, `${width}: 손님 글 가로 넘침`);
@@ -289,7 +289,7 @@ try {
       assert.equal(await page.locator("#bd-input").inputValue(), "", `${width}: 보내면 칸 비움`);
 
       // ⋯ → 신고 시트(사유 6 · 차단).
-      await page.getByRole("button", { name: "글 더 보기" }).click();
+      await page.getByRole("button", { name: "글 더 보기", exact: true }).click();
       const acts = page.locator("dialog.bd-sheet[open]");
       await acts.getByRole("button", { name: "신고" }).click();
       assert.equal(await acts.locator(".bd-reason").count(), 6, `${width}: 신고 사유 6`);
