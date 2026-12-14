@@ -145,6 +145,8 @@ const NOT_STORAGE = {
   "robom:chat-stealth": "몰래 모드 바뀜 신호",
   "robom:days": "블록 줄 바뀜 신호",
   "robom:display": "화면 표시 설정 바뀜 신호",
+  "robom:easy": "초보 길 바뀜 신호",
+  "robom:passport": "러닝 여권 도장 바뀜 신호",
   "robom:dong-data": "동 자료 받음 신호",
   "robom:forget": "로그아웃 뒤 메모리 비우기 신호",
   "robom:health": "앱 헬스 커넥트 메시지 종류 · 답 신호",
@@ -276,7 +278,7 @@ test("저장 키는 모두 방침 8번에 있음(없으면 NOT_IN_POLICY 에 까
     assert.ok(!inPolicy(name), `NOT_IN_POLICY 의 ${name}: 이미 방침에 있음 — 목록에서 빼요`);
   }
   // 이번 정정의 두 키 · 같이 빠졌던 키.
-  for (const name of ["robom:plan:v2", "robom:me:v1", "robom:today-done:v1", "robom.carry.v1", "robom.outfit.who", "robom:my-race-distance:v1", "robom:chat-stealth:v1", "robom:meet-preview-rooms:v1", "robom:meet-find:v1", "robom:insights:taste:v1", "robom:motion:v1", "robom:seq-sound", "robom:celebrate:v1", "robom:garmin:pkce:v1"]) {
+  for (const name of ["robom:plan:v2", "robom:me:v1", "robom:easy:v1", "robom:passport:v1", "robom:today-done:v1", "robom.carry.v1", "robom.outfit.who", "robom:my-race-distance:v1", "robom:chat-stealth:v1", "robom:meet-preview-rooms:v1", "robom:meet-find:v1", "robom:insights:taste:v1", "robom:motion:v1", "robom:seq-sound", "robom:celebrate:v1", "robom:garmin:pkce:v1"]) {
     assert.ok(storageKeys.includes(name), `코드의 저장 키: ${name}`);
     assert.ok(inPolicy(name), `방침 8번: ${name}`);
   }
@@ -388,7 +390,7 @@ test("방침 표 지우는 때 = 로그아웃 동작: 로그아웃 때 지우지
   assert.deepEqual(row("robom:insights:taste:v1"), ["robom:insights:taste:v1", "사전 체험으로 연 분석 칸(옛 이름 robom:train:taste:v1도 같이 지움)", "로그아웃하거나 사이트 데이터를 지울 때"]);
   assert.deepEqual(row("robom:premium-notify:v1"), ["robom:premium-notify:v1", "오픈 알림 받기 표시", "로그아웃하거나 사이트 데이터를 지울 때"]);
   // 폰 360 글자 맞춤(fitcheck lines): 이번에 더한 줄은 키 이름 칸에 키 하나씩(긴 키 여러 개가 한 칸에서 줄을 버리지 않게).
-  for (const name of ["robom:plan:v2", "robom:me:v1", "robom:today-done:v1", "robom.carry.v1", "robom.outfit.who", "robom:my-race-distance:v1", "robom:chat-stealth:v1", "robom:meet-preview-rooms:v1", "robom:meet-find:v1", "robom:insights:taste:v1", "robom:premium-notify:v1", "robom:motion:v1", "robom:seq-sound", "robom:celebrate:v1", "robom:garmin:pkce:v1"]) {
+  for (const name of ["robom:plan:v2", "robom:me:v1", "robom:easy:v1", "robom:passport:v1", "robom:today-done:v1", "robom.carry.v1", "robom.outfit.who", "robom:my-race-distance:v1", "robom:chat-stealth:v1", "robom:meet-preview-rooms:v1", "robom:meet-find:v1", "robom:insights:taste:v1", "robom:premium-notify:v1", "robom:motion:v1", "robom:seq-sound", "robom:celebrate:v1", "robom:garmin:pkce:v1"]) {
     assert.equal(policyRowOf(name)[0], name, `${name}: 키 이름 칸에 키 하나`);
   }
   assert.deepEqual(row("robom:display:v1"), ["robom:display:v1, robom:me-goals:v1", "화면 표시 설정, 로그인 전 목표 초안", "로그아웃하거나 사이트 데이터를 지울 때"]);
