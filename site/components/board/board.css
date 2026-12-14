@@ -1,4 +1,4 @@
-/* ⑲ 게시판(62-6 · 시안 canvas/check/Board.png). 토큰만(글자 --fs-* · 색 var(--c-*/--t-*) · 누르는 것 44px 넘게). */
+/* ⑲ 게시판(62-6 · 시안 canvas/check/Board.png). 토큰만(글자 --fs-* · 색 var(--c-…) · var(--t-…) · 누르는 것 44px 넘게). */
 .bd { min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
 .bd-skel { margin-top: var(--sp-4); }
 .bd-off { padding: var(--sp-7) 0; }
