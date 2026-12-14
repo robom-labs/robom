@@ -11,7 +11,7 @@ import { TrackArt } from "../TrackArt";
 
 const KINDS: readonly WorkoutKind[] = ["easy", "tempo", "interval", "lsd", "recovery", "race"];
 
-export function FamousRow({ level, paces, picked, onPick }: { level: FitLevel; paces: PaceSet; picked: string | null; onPick: (workout: BlockWorkout, title: string) => void }) {
+export function FamousRow({ level, paces, picked, onPick }: { level: FitLevel; paces: PaceSet; picked: string | null; onPick: (workout: BlockWorkout, title: string, from: HTMLElement) => void }) {
   const [open, setOpen] = useState(false);
   const [kind, setKind] = useState<WorkoutKind | null>(null);
   const mine: MyPaces = useMemo(() => ({ paces, level: engineLevel(level), from: "level" }), [paces, level]);
@@ -32,7 +32,7 @@ export function FamousRow({ level, paces, picked, onPick }: { level: FitLevel; p
                   type="button"
                   className="fp-fam"
                   aria-pressed={picked === card.workout.id}
-                  onClick={() => onPick({ mode: "run", kind: card.workout.kind, min: card.min, level, steps: card.workout.steps, source: "named", ref: card.workout.id }, card.workout.name)}
+                  onClick={(event) => onPick({ mode: "run", kind: card.workout.kind, min: card.min, level, steps: card.workout.steps, source: "named", ref: card.workout.id }, card.workout.name, event.currentTarget)}
                 >
                   <TrackArt size="card" steps={card.workout.steps} paces={paces} still label={card.workout.name} />
                   <b>{card.workout.name}</b>
