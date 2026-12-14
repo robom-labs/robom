@@ -50,6 +50,13 @@ type Props = { initial: SeqState; onClose: () => void; kit?: KitRunCtx | null; p
 
 export function SeqRunner({ initial, onClose, kit, preview }: Props) {
   const [state, setState] = useState(initial);
+  // 시작 전 칩으로 목록을 다시 만들면 부르는 쪽이 같은 id 의 새 initial 을 넘겨요(key 그대로 → 화면을 새로 띄우지 않음).
+  // 아직 시작 전(ready)일 때만 받아요 — 가는 중에는 바뀌지 않아요.
+  const [given, setGiven] = useState(initial);
+  if (given !== initial) {
+    setGiven(initial);
+    if (state.status === "ready" && initial.status === "ready" && initial.id === state.id) setState(initial);
+  }
   const [now, setNow] = useState(() => Date.now());
   const [sound, setSound] = useState(readSound);
   const [listOpen, setListOpen] = useState(false);
@@ -61,6 +68,10 @@ export function SeqRunner({ initial, onClose, kit, preview }: Props) {
   const stopMetro = useRef<(() => void) | null>(null);
   const recorded = useRef(false);
   const dialog = useRef<HTMLDivElement>(null);
+  // 화면 밖에서 받은 상태(위 initial)도 다음 눌림이 그 상태에서 시작하게.
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
 
   useEffect(() => {
     soundRef.current = sound;
