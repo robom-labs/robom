@@ -17,8 +17,8 @@ import { OverlayButton } from "@/components/shell";
 import { A, Button, EmptyState, FilterChip } from "@/components/ui";
 import { KOREA_MAP_CREDIT } from "@/components/KoreaMap";
 import { Skeleton, SkeletonBox } from "@/components/ui/ds";
-import { WebMap, type MapFrame, type MapLine, type MapPin, type MapViewState } from "@/components/WebMap";
-import { boundsOf, inBounds, parseViewQuery, viewQuery, type MapBounds } from "@/components/map/lod";
+import { WebMap, type MapFrame, type MapHandle, type MapLine, type MapPin, type MapViewState } from "@/components/WebMap";
+import { boundsOf, inBounds, parseViewQuery, searchAreaOf, viewQuery, type MapBounds } from "@/components/map/lod";
 import { placeArea, placesOn, type Place } from "@/data/places";
 import { LINE_CREDIT, loadSidoLines, type PlaceLine } from "@/data/place-lines";
 import { distanceKm, REGIONS, SIDO, sidoByName, type SidoName } from "@/data/regions";
@@ -195,6 +195,8 @@ export function PlacesBrowser({ cards, lengths, courseCredit }: PlacesBrowserPro
   const [mapState, setMapState] = useState<MapViewState | null>(null);
   const [moved, setMoved] = useState(false);
   const lastView = useRef<MapViewState | null>(null);
+  // 누르는 순간 지도의 지금 자리를 읽는 길(멈춤 알림은 지도가 멈추고 조금 뒤에 온다).
+  const mapApi = useRef<MapHandle>(null);
   const touched = useRef(false);
   const expectMove = useRef(true);
   // 주소의 ?c=&z=: 들어올 때 한 번 읽는다(공유한 지도 자리 → 그 지역으로 찾기).
@@ -285,10 +287,12 @@ export function PlacesBrowser({ cards, lengths, courseCredit }: PlacesBrowserPro
   const toggleKind = (kind: KindFilterId) => { setKinds((prev) => (prev.includes(kind) ? prev.filter((item) => item !== kind) : [...prev, kind])); setLimit(PAGE); };
 
   // 이 지역에서 다시 찾기: 지금 지도 안 코스로 목록을 바꾼다.
+  // 옮긴 직후 눌러도 그 전 자리가 아니라 지금 보이는 자리로 찾는다.
   const searchHere = useCallback(() => {
-    if (!mapState) return;
-    setMode({ type: "area", bounds: mapState.bounds, center: { lat: mapState.view.lat, lng: mapState.view.lng } });
-    lastView.current = mapState;
+    const area = searchAreaOf(mapApi.current?.view(), mapState);
+    if (!area) return;
+    setMode({ type: "area", bounds: area.bounds, center: { lat: area.view.lat, lng: area.view.lng } });
+    lastView.current = area;
     setMoved(false);
     setLimit(PAGE); setSelectedId(null); setPeekId(null);
   }, [mapState]);
@@ -551,7 +555,7 @@ export function PlacesBrowser({ cards, lengths, courseCredit }: PlacesBrowserPro
         </section>
 
         <section className="pl-map" onPointerDownCapture={userMoves} onWheelCapture={userMoves} onKeyDownCapture={userKeys} aria-label={bigCourse ? `${selected!.place.name} 코스 크게 보기` : "지도"} role={bigCourse ? "dialog" : undefined} aria-modal={bigCourse ? true : undefined}>
-          <WebMap pins={pins} selectedId={selected?.place.id ?? null} onSelect={selectFromMap} sido={mode.type === "sido" ? mode.sido : null} names padding={mapPadding} label={mapLabel} lod wheel="direct" layers frame={frame} onView={onMapView} onHome={() => chooseScope("전국")} lines={lines} bold me={me} />
+          <WebMap pins={pins} selectedId={selected?.place.id ?? null} onSelect={selectFromMap} sido={mode.type === "sido" ? mode.sido : null} names padding={mapPadding} label={mapLabel} lod wheel="direct" layers frame={frame} onView={onMapView} onHome={() => chooseScope("전국")} lines={lines} bold me={me} ref={mapApi} />
           <a className="pl-credit-link" href="#map-credit">지도 출처</a>
           {moved && !bigCourse && (
             <button type="button" className="pl-research" onClick={searchHere}>

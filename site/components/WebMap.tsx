@@ -13,9 +13,9 @@
 //   멀리서 누른 층은 회색으로 막지 않고 그 층이 보이는 배율까지 당긴다.
 // - lines: 코스 선. 선을 그리는 동안 선의 credit(OSM → "코스 © OpenStreetMap 기여자")을 지도 출처 줄에 적는다.
 // - frame: 어디를 보일지(key 가 바뀔 때만 옮긴다), onView: 지도가 멈추면 자리·범위(목록 따라 바꾸기·주소 저장).
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type CSSProperties, type Ref } from "react";
 import { preconnect } from "react-dom";
-import { KoreaMap, sidoBubblePoint, type MapPadding, type MapViewState } from "./KoreaMap";
+import { KoreaMap, sidoBubblePoint, type MapHandle, type MapPadding, type MapViewState } from "./KoreaMap";
 import { AMENITIES, AMENITY_GLYPH, AMENITY_LABEL, type AmenityId } from "./map/glyphs";
 import {
   BUBBLE_PREFIX, KOREA_BOUNDS, LAYERS, MAP_TYPES, boundsOf, meters, metersPerPx, spreadCounts, zoomToFit, kmTicks, layerZoomTarget, lodItems, mapMode, modeFeatures, placeLabels, ringGradient, textWidth, worldPx,
@@ -26,7 +26,7 @@ import { addFlowOverlay } from "./map/flow-overlay";
 import { flowShape } from "@/lib/course-flow";
 import "./web-map.css";
 
-export type { MapPadding, MapViewState } from "./KoreaMap";
+export type { MapHandle, MapPadding, MapViewState } from "./KoreaMap";
 export type { MapFrame, MapLine, MapPin, MapView } from "./map/lod";
 export type { WheelMode } from "./map/ux";
 
@@ -53,6 +53,17 @@ type NaverMapInstance = {
   getProjection?(): { fromCoordToOffset?(coord: NaverLatLng): { x: number; y: number } };
   destroy(): void;
 };
+/** 네이버 지도의 지금 자리·범위(멈춤 알림과 누를 때 읽기가 같은 셈을 쓴다). */
+function naverViewState(map: NaverMapInstance): MapViewState {
+  const center = map.getCenter();
+  const b = map.getBounds();
+  const sw = b.getSW?.();
+  const ne = b.getNE?.();
+  const min = b.getMin?.();
+  const max = b.getMax?.();
+  const bounds: MapBounds = sw && ne ? [sw.lat(), sw.lng(), ne.lat(), ne.lng()] : min && max ? [min.y, min.x, max.y, max.x] : KOREA_BOUNDS;
+  return { view: { lat: center.lat(), lng: center.lng(), zoom: map.getZoom() }, bounds };
+}
 type NaverPolyline = { setMap(map: NaverMapInstance | null): void };
 type NaverLayer = { setMap(map: NaverMapInstance | null): void };
 type NaverMaps = {
@@ -152,7 +163,7 @@ const ICON_LAYERS = "M12 3 3 8l9 5 9-5zM3 12.5l9 5 9-5M3 16.5l9 5 9-5";
 
 export function WebMap({
   pins, selectedId, onSelect, sido, fit = "korea", label, className, names, padding, cluster = false, lod: lodProp, focus = null, lines,
-  wheel = "cooperative", layers = false, frame: frameProp, onView, onHome, bold = false, me = null,
+  wheel = "cooperative", layers = false, frame: frameProp, onView, onHome, bold = false, me = null, ref,
 }: {
   pins: readonly MapPin[];
   selectedId?: string | null;
@@ -188,6 +199,8 @@ export function WebMap({
   bold?: boolean;
   /** 내 위치(파란 점). 브라우저 안에서만 받은 좌표 — 지도에 점만 찍고 어디에도 보내지 않는다. */
   me?: { lat: number; lng: number } | null;
+  /** 지금 자리를 읽는 길(MapHandle): 누르는 순간 보이는 자리(네이버 지도·그린 지도 둘 다). */
+  ref?: Ref<MapHandle>;
 }) {
   const lod = lodProp ?? cluster;
   const rootRef = useRef<HTMLDivElement>(null);
@@ -291,14 +304,7 @@ export function WebMap({
     uxRef.current = ux;
     // 지도가 멈출 때마다 배율·범위를 기억한다(화면 안 핀만 다시 그림, 목록·주소 갱신).
     const report = () => {
-      const center = map.getCenter();
-      const b = map.getBounds();
-      const sw = b.getSW?.();
-      const ne = b.getNE?.();
-      const min = b.getMin?.();
-      const max = b.getMax?.();
-      const bounds: MapBounds = sw && ne ? [sw.lat(), sw.lng(), ne.lat(), ne.lng()] : min && max ? [min.y, min.x, max.y, max.x] : KOREA_BOUNDS;
-      const next = { view: { lat: center.lat(), lng: center.lng(), zoom: map.getZoom() }, bounds };
+      const next = naverViewState(map);
       setState(next);
       onViewRef.current?.(next);
     };
@@ -570,6 +576,11 @@ export function WebMap({
   const lineCredits = useMemo(() => [...new Set(shownLines.flatMap((line) => (line.credit ? [line.credit] : [])))], [shownLines]);
 
   const onDrawnView = useCallback((next: MapViewState) => { setState(next); onViewRef.current?.(next); }, []);
+  // 누르는 순간 지금 자리: 네이버 지도면 지도에서 바로(getCenter·getBounds·getZoom), 아니면 그린 지도에게.
+  const drawnRef = useRef<MapHandle>(null);
+  useImperativeHandle(ref, () => ({
+    view: () => (mapRef.current ? naverViewState(mapRef.current) : drawnRef.current?.view() ?? null),
+  }), []);
 
   const useNaver = Boolean(maps) && !broken;
   const counts = useMemo(() => ({
@@ -592,7 +603,7 @@ export function WebMap({
       {!useNaver && (
         <KoreaMap
           pins={pins} selectedId={selectedId} onSelect={onSelect} sido={sido} fit={fit} label={label} names={names} padding={padding}
-          frame={frame} lod={lod} wheel={wheel} lines={shownLines} amenities={amenOn} onView={onDrawnView} onHome={onHome} credits={lineCredits}
+          frame={frame} lod={lod} wheel={wheel} lines={shownLines} amenities={amenOn} onView={onDrawnView} onHome={onHome} credits={lineCredits} ref={drawnRef}
         />
       )}
       {/* data-fitcheck-skip: 네이버 지도 안(타일·출처 링크)은 우리가 고칠 수 없어 글자 맞춤 검사에서 뺀다. 우리 단추·지도에 더 보기는 이 밖에 둔다. */}
