@@ -8,7 +8,7 @@
 // 1680 [+ 넣기] → ① ② · 합친 분 · × → [+ 넣기]로 · 새로 고침 · /plan/ 같은 날.
 // 먼저 `npm run build && node scripts/prerender-static.mjs` 가 돌아 있어야 한다(`npm run test:e2e` 가 함께 돌린다).
 import assert from "node:assert/strict";
-import { mkdir, readFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium, webkit } from "playwright";
@@ -308,6 +308,19 @@ try {
               await new Promise((done) => setTimeout(done, 600));
               return { rules: seen, sheets, links: [...document.querySelectorAll('link[rel="stylesheet"]')].map((link) => `${link.getAttribute("href").split("/").pop()}${link.sheet ? "" : "(아직)"}`), inline: fp.getAttribute("style"), drawerW: getComputedStyle(fp).getPropertyValue("--fp-drawer-w"), box: getComputedStyle(fp).boxSizing, now, later: read(), attrLater: fp.getAttribute("data-drawer"), drawersLater: document.querySelectorAll(".fp-drawer").length };
             });
+            // 그 순간 브라우저가 읽은 CSS 파일 · 화면 글 · 그림을 CI 가 올리는 곳(screenshots/family-final/)에 남긴다(실패한 일의 빌드 결과를 보려고).
+            if (under) {
+              const keep = fileURLToPath(new URL(`../screenshots/family-final/train-drawer-${browserName}/`, import.meta.url));
+              await mkdir(keep, { recursive: true });
+              const files = await page.evaluate(async () => Promise.all([...document.querySelectorAll('link[rel="stylesheet"]')].map(async (link, index) => {
+                const name = `${String(index).padStart(2, "0")}-${link.getAttribute("href").split("/").pop().split("?")[0]}`;
+                try { return { name, text: await (await fetch(link.href)).text() }; } catch (error) { return { name: `${name}.error.txt`, text: String(error) }; }
+              })));
+              for (const file of files) await writeFile(resolve(keep, file.name), file.text);
+              await writeFile(resolve(keep, "page.html"), await page.content());
+              await writeFile(resolve(keep, "state.json"), JSON.stringify({ ...s, css }, null, 2));
+              await page.screenshot({ path: resolve(keep, "page.png") });
+            }
             const note = JSON.stringify(css ? { ...s, css } : s);
             assert.ok(box && cell, `${width}: 서랍과 고른 칸이 있음 ${note}`);
             assert.ok(Math.abs(box.w - 304) <= 1 && Math.abs(box.right - vw) <= 1, `${width}: 서랍 304 · 오른쪽 끝 ${note}`);
