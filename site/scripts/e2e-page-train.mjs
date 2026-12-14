@@ -4,6 +4,8 @@
 // PC 1440~1679 표가 본문을 다 쓰고 자세히는 칸을 누르면 오른쪽 서랍(304 · 고른 칸을 덮지 않음 · ✕ · Esc · 초점 되돌림) / 1680~ 자세히 늘 보임).
 // 390 · 820 · 1440: 범위 밖 칸 → 가까운 시간 · [+ 넣기] → 새로 고친 뒤 남음 · [오늘 N분] · 걷기 · km/h · 유명 훈련 · 수준 칩 → 쉬운 화면.
 // 옛 주소 /train/#id 창의 [+ 오늘에 넣기] · 근력 · 식단(1차 고침), 접근성(axe) · 콘솔 오류.
+// 내 폰 미리보기(⑱-4 · ⑱-15): 1680~ 오른쪽 칸(304) · 1024~1679 접은 단추(열고 닫기 · 뒤로 = 닫기, 1440 은 본문 1,120 그대로 · 서랍과 함께) · 820 아래 0,
+// 1680 [+ 넣기] → ① ② · 합친 분 · × → [+ 넣기]로 · 새로 고침 · /plan/ 같은 날.
 // 먼저 `npm run build && node scripts/prerender-static.mjs` 가 돌아 있어야 한다(`npm run test:e2e` 가 함께 돌린다).
 import assert from "node:assert/strict";
 import { mkdir, readFile } from "node:fs/promises";
@@ -120,7 +122,7 @@ pinPreviewDay(browser);
 try {
   const SIZES = [[320, 640], [360, 800], [390, 844], [430, 932], [768, 1024], [800, 1280], [820, 1180], [1024, 768], [1180, 820], [1280, 800], [1440, 900]];
   const FLOW = new Set([390, 820, 1440]);
-  const counts = { fit: 0, center: 0, sizes: 0 };
+  const counts = { fit: 0, center: 0, sizes: 0, phone: 0 };
   for (const [width, height] of SIZES) {
     const phone = width < 768;
     const wide = width >= 1024;
@@ -160,6 +162,18 @@ try {
     const level = await rect(page, ".fp-level");
     const top = await rect(page, ".fp-top");
     assert.ok(Math.abs(level.x - top.x) <= 1 && Math.abs(level.y - top.y) <= 1, `${width}: 수준 칩 위 왼쪽`);
+    // 내 폰 미리보기: 넓은 PC 1680~ 칸 하나 · 1024~1679 접은 단추 하나 · 그보다 좁으면 DOM 0.
+    if (width >= 1680) await page.locator(".tr-phone .pd-phone").waitFor();
+    if (width >= 1024 && width < 1680) await page.locator(".tr-phone-fold").waitFor();
+    const phoneUi = await page.evaluate(() => ({ phone: document.querySelectorAll(".pd-phone").length, fold: document.querySelectorAll(".tr-phone-fold").length }));
+    assert.deepEqual(phoneUi, width >= 1680 ? { phone: 1, fold: 0 } : width >= 1024 ? { phone: 0, fold: 1 } : { phone: 0, fold: 0 }, `${width}: 폰 미리보기 ${JSON.stringify(phoneUi)}`);
+    if (drawerBand) {
+      // 1440~1679(2단 + 서랍): 늘 보이는 폰 칸 없음 · 본문은 틀 기본 폭(1,120) 그대로(넓히지 않음).
+      assert.equal(await page.locator(".tr-phone, .tr-cols[data-phone=col]").count(), 0, `${width}: 폰 칸 없음`);
+      const frame = await page.evaluate(() => ({ max: getComputedStyle(document.querySelector("main.tr-main")).maxWidth, body: document.querySelector(".tr").getBoundingClientRect().width }));
+      assert.ok(frame.max !== "1520px" && frame.body <= 1121, `${width}: 본문 넓히지 않음 ${JSON.stringify(frame)}`);
+    }
+    counts.phone += 1;
 
     if (phone) {
       // 폰: 시간 칩 한 줄(가로 밀기) → 종류 카드 6(세로) → [오늘 30분] 하단바 바로 위.
@@ -428,6 +442,14 @@ try {
     const page = await context.newPage();
     const errors = watchErrors(page);
     await open(page, "/train/");
+    // 넓은 PC(1680~ · 3단): 폰 미리보기는 오른쪽 칸(304)에 늘 보이고, 접은 단추 · 여는 칸은 없음.
+    await page.locator(".tr-phone .pd-phone").waitFor();
+    assert.equal(await shown(page, ".tr-phone"), true, `${width}: 폰 칸 보임`);
+    const phoneCol = await rect(page, ".tr-phone");
+    assert.ok(Math.abs(phoneCol.w - 304) <= 1, `${width}: 폰 칸 304 ${phoneCol.w}`);
+    assert.ok(phoneCol.x >= (await rect(page, ".tr-maincol")).right, `${width}: 폰 칸은 본문 오른쪽`);
+    assert.equal(await page.locator(".tr-phone-fold, .tr-phone-panel").count(), 0, `${width}: 접은 단추 없음`);
+    counts.phone += 1;
     const now = await tableSwipe(page);
     assert.equal(now.overflowX, "auto", `${width}: 표 상자 overflow-x auto`);
     assert.equal(now.flag, String(now.over), `${width}: 넘침 표시 ${JSON.stringify(now)}`);
@@ -558,7 +580,147 @@ try {
     assert.deepEqual(errors, [], `${width}: 콘솔 오류`);
     await context.close();
   }
-  console.log(`train (${browserName}): ${SIZES.map(([w]) => w).join("·")} · 1440 서랍(304 · 고른 칸 안 덮음 · ✕ · Esc · 초점) · 1680 자세히 늘 보임 · fitcheck 0 ×${counts.fit} · 글자 가운데 ×${counts.center} · 트랙 크기 ${counts.sizes}개 · 밀기 힌트는 넘칠 때만(+1680 · 1920 다 들어감) · 범위 밖 → 가까운 시간 · 넣기 → 새로 고침 뒤 남음 · 오늘 N분 · 수준 칩 → 쉬운 화면 · #id 창 넣기 · 근력 · 식단 · axe 0 · console error 0`);
+  // ── 내 폰 미리보기(⑱-4) · 넓은 PC 1680(오른쪽 칸 · 자세히 늘 보임): [+ 넣기] → ① → ② · 합친 분 · × → 카드가 [+ 넣기]로 · 새로 고침 · /plan/ 같은 날 ──
+  {
+    const context = await browser.newContext({ viewport: { width: 1680, height: 1000 }, deviceScaleFactor: 1, reducedMotion: "no-preference" });
+    await stubKmaWeather(context);
+    const page = await context.newPage();
+    const errors = watchErrors(page);
+    await open(page, "/train/");
+    const phone = page.locator(".tr-phone .pd-phone");
+    await phone.waitFor();
+    assert.equal(await phone.locator("h2").innerText(), "내 폰 미리보기");
+    assert.equal((await phone.locator(".pd-sync").innerText()).trim(), "", "넣기 전 위 표시 없음");
+    for (const fake of ["폰과 맞춰짐", "폰에 알림", "전송"]) assert.equal(await page.getByText(fake).count(), 0, `${fake} 없음`);
+    // 날아가는 카드(.pd-fly)를 센다.
+    await page.evaluate(() => { window.__fly = 0; new MutationObserver((list) => list.forEach((m) => m.addedNodes.forEach((n) => { if (n.classList?.contains("pd-fly")) window.__fly += 1; }))).observe(document.body, { childList: true }); });
+    const add = page.locator(".fp-side .fp-add");
+    const flow = phone.locator(".pd-phone-flow");
+    await add.click();
+    await flow.waitFor();
+    assert.match(await flow.innerText(), /^①/, "넣으면 ①");
+    assert.equal(await page.evaluate(() => window.__fly), 1, "카드가 폰 그림으로 날아감");
+    assert.match(await phone.locator(".pd-sync").innerText(), /이 기기에 저장됨/);
+    // 다른 칸을 골라 하나 더 → ②
+    await page.locator(".fp-table tbody tr").nth(1).locator(".fp-cell:not([data-off])").first().click();
+    await add.click();
+    await page.waitForFunction(() => document.querySelector(".tr-phone .pd-phone-flow")?.textContent.includes("②"));
+    const mains = await page.evaluate((key) => (JSON.parse(localStorage.getItem(key))?.lines ?? []).flatMap((line) => line.blocks.filter((block) => !block.suggested)), DAYS_KEY);
+    assert.equal(mains.length, 2);
+    assert.equal(Number((await phone.locator(".pd-phone-sum").innerText()).replace(/\D/g, "")), mains[0].min + mains[1].min, "합친 분");
+    assert.equal(await phone.locator(".pd-prow:not([data-suggested])").count(), 2);
+    // × 로 빼기(방금 넣은 ②) → 카드가 다시 [+ 넣기]
+    assert.equal(await add.getAttribute("aria-pressed"), "true");
+    await phone.locator(".pd-prow:not([data-suggested])").nth(1).locator(".drag-remove").click();
+    await page.waitForFunction(() => !document.querySelector(".tr-phone .pd-phone-flow")?.textContent.includes("②"));
+    assert.equal(await add.getAttribute("aria-pressed"), "false", "뺀 훈련은 다시 [+ 넣기]");
+    assert.match(await add.innerText(), /\+ 오늘에 넣기/);
+    const kept = await flow.innerText();
+    // 새로 고쳐도 그대로(이 기기 저장)
+    await open(page, "/train/");
+    await phone.locator(".pd-phone-flow").waitFor();
+    assert.equal(await phone.locator(".pd-phone-flow").innerText(), kept, "새로 고친 뒤 그대로");
+    assert.match(await phone.locator(".pd-sync").innerText(), /이 기기에 저장됨/);
+    await page.screenshot({ path: resolve(outputDir, "train-phone-1680.png") });
+    await axe(page, "폰 미리보기 1680");
+    // 플랜 화면(/plan/)도 같은 날 같은 훈련(자료 한 곳)
+    await page.goto(`${baseUrl}/plan/`, { waitUntil: "domcontentloaded" });
+    await page.locator(".pd-grid .pd-phone .pd-phone-flow").waitFor();
+    assert.equal(await page.locator(".pd-grid .pd-phone .pd-phone-flow").innerText(), kept, "/plan/ 폰 미리보기도 같음");
+    assert.deepEqual(errors, [], "폰 미리보기 1680: 콘솔 오류");
+    await context.close();
+  }
+  // ── 움직임 줄이기(1680 · 오른쪽 칸): 날아가지 않고 바로 나타남 ──
+  {
+    const context = await browser.newContext({ viewport: { width: 1680, height: 1000 }, deviceScaleFactor: 1, reducedMotion: "reduce" });
+    await stubKmaWeather(context);
+    const page = await context.newPage();
+    await open(page, "/train/");
+    await page.locator(".tr-phone .pd-phone").waitFor();
+    await page.evaluate(() => { window.__fly = 0; new MutationObserver((list) => list.forEach((m) => m.addedNodes.forEach((n) => { if (n.classList?.contains("pd-fly")) window.__fly += 1; }))).observe(document.body, { childList: true }); });
+    await page.locator(".fp-side .fp-add").click();
+    await page.locator(".tr-phone .pd-phone-flow").waitFor();
+    assert.equal(await page.evaluate(() => window.__fly), 0, "움직임 줄이기면 날지 않음");
+    await context.close();
+  }
+  // ── 1024 · 1180 · 1280 · 1440(1024~1679): 접은 단추 → 오른쪽에서 열림 · 뒤로 / Esc / × = 닫기 ──
+  for (const [width, height] of [[1024, 768], [1180, 820], [1280, 800], [1440, 900]]) {
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: "reduce" });
+    await stubKmaWeather(context);
+    const page = await context.newPage();
+    const errors = watchErrors(page);
+    await open(page, "/train/");
+    const fold = page.locator(".tr-phone-fold");
+    await fold.waitFor();
+    assert.equal(await page.locator(".pd-phone").count(), 0, `${width}: 접혀 있음`);
+    assert.equal(await page.locator(".tr-phone").count(), 0, `${width}: 늘 보이는 폰 칸 없음`);
+    assert.equal(await fold.getAttribute("aria-expanded"), "false");
+    const panel = page.locator(".tr-phone-panel");
+    await fold.click();
+    await panel.locator(".pd-phone").waitFor();
+    const box = await panel.boundingBox();
+    assert.ok(box && Math.abs(box.x + box.width - width) <= 1, `${width}: 오른쪽에 붙어 열림`);
+    assert.deepEqual(await fit(page, ".tr-phone-panel"), [], `${width}: 폰 미리보기 글자 맞춤`);
+    if (width === 1180 || width === 1440) await page.screenshot({ path: resolve(outputDir, `train-phone-${width}.png`) });
+    await page.goBack();
+    await panel.waitFor({ state: "detached" });
+    assert.equal(new URL(page.url()).pathname, "/train/", `${width}: 뒤로 = 닫기(쪽은 그대로)`);
+    await fold.click();
+    await panel.waitFor();
+    await page.keyboard.press("Escape");
+    await panel.waitFor({ state: "detached" });
+    await fold.click();
+    await panel.waitFor();
+    await panel.locator(".tr-phone-close").click();
+    await panel.waitFor({ state: "detached" });
+    assert.deepEqual(errors, [], `${width}: 콘솔 오류`);
+    await context.close();
+  }
+  // ── 1440~1679: 자세히 서랍과 접은 폰 칸이 함께 — 서랍이 열려도 단추는 서랍 왼쪽에 보임 · [+ 넣기]는 단추로 날아감 · 폰 칸은 서랍 위 · Esc 는 맨 위(폰 칸)만 ──
+  {
+    const width = 1440;
+    const context = await browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: 1, reducedMotion: "no-preference" });
+    await stubKmaWeather(context);
+    const page = await context.newPage();
+    const errors = watchErrors(page);
+    await open(page, "/train/");
+    const fold = page.locator(".tr-phone-fold");
+    const drawer = page.locator(".fp-drawer");
+    const panel = page.locator(".tr-phone-panel");
+    await fold.waitFor();
+    await page.evaluate(() => { window.__fly = 0; new MutationObserver((list) => list.forEach((m) => m.addedNodes.forEach((n) => { if (n.classList?.contains("pd-fly")) window.__fly += 1; }))).observe(document.body, { childList: true }); });
+    await page.locator(".fp-table tbody td:last-child .fp-cell:not([data-off])").first().click();
+    await drawer.waitFor();
+    await page.waitForTimeout(300); // 서랍 미끄러짐(0.2초)이 끝난 자리에서 잰다
+    const box = await rect(page, ".fp-drawer");
+    const button = await rect(page, ".tr-phone-fold");
+    assert.ok(button.right <= box.x + 1, `${width}: 서랍이 열려도 접은 단추는 서랍 왼쪽 ${JSON.stringify(button)} / ${JSON.stringify(box)}`);
+    const onTop = await page.evaluate(({ x, y }) => Boolean(document.elementFromPoint(x, y)?.closest(".tr-phone-fold")), { x: button.x + button.w / 2, y: button.y + button.h / 2 });
+    assert.equal(onTop, true, `${width}: 접은 단추가 가려지지 않음`);
+    // 서랍의 [+ 넣기] → 저장 · 카드는 (칸이 없으니) 접은 단추로 날아감.
+    const title = (await page.locator(".fp-drawer-head h2").innerText()).replace(/^★/, "").trim();
+    await drawer.locator(".fp-add").click();
+    await page.waitForFunction(({ key, title }) => (localStorage.getItem(key) || "").includes(title), { key: DAYS_KEY, title });
+    assert.equal(await page.evaluate(() => window.__fly), 1, `${width}: 카드가 접은 단추로 날아감`);
+    // 서랍을 연 채 폰 칸 열기 → 폰 칸이 서랍 위(같은 자료 ①).
+    await fold.click();
+    await panel.locator(".pd-phone .pd-phone-flow").waitFor();
+    assert.match(await panel.locator(".pd-phone-flow").innerText(), /^①/, `${width}: 폰 칸에 넣은 것 ①`);
+    // 폰 칸이 미끄러져 들어온 뒤: 서랍 가운데를 누르면 폰 칸(위)이 받는다.
+    const cover = await page.waitForFunction(() => { const r = document.querySelector(".fp-drawer").getBoundingClientRect(); return Boolean(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest(".tr-phone-panel")); }, null, { timeout: 3000 }).then(() => true, () => false);
+    assert.equal(cover, true, `${width}: 폰 칸이 서랍 위`);
+    assert.equal(await noOverflow(page), true, `${width}: 서랍 + 폰 칸 가로 스크롤`);
+    // Esc 한 번 = 맨 위 폰 칸만 닫힘(서랍 그대로), 한 번 더 = 서랍 닫힘.
+    await page.keyboard.press("Escape");
+    await panel.waitFor({ state: "detached" });
+    assert.equal(await drawer.count(), 1, `${width}: Esc 한 번에 서랍은 그대로`);
+    await page.keyboard.press("Escape");
+    await drawer.waitFor({ state: "detached" });
+    assert.equal(new URL(page.url()).pathname, "/train/", `${width}: 쪽은 그대로`);
+    assert.deepEqual(errors, [], `${width}: 서랍 + 폰 칸 콘솔 오류`);
+    await context.close();
+  }
+  console.log(`train (${browserName}): ${SIZES.map(([w]) => w).join("·")} · 1440 서랍(304 · 고른 칸 안 덮음 · ✕ · Esc · 초점) · 1680 자세히 늘 보임 · fitcheck 0 ×${counts.fit} · 글자 가운데 ×${counts.center} · 트랙 크기 ${counts.sizes}개 · 밀기 힌트는 넘칠 때만(+1680 · 1920 다 들어감) · 범위 밖 → 가까운 시간 · 넣기 → 새로 고침 뒤 남음 · 오늘 N분 · 수준 칩 → 쉬운 화면 · #id 창 넣기 · 근력 · 식단 · 폰 미리보기 ×${counts.phone}(1680 칸 304 · ① ② · 빼기 · 새로 고침 · /plan/ 같음 · 1024~1440 접은 단추 · 1440 서랍 + 폰 칸 Esc 맨 위만) · axe 0 · console error 0`);
 } finally {
   await browser.close();
   server?.close();
