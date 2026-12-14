@@ -2,7 +2,8 @@
 // 오늘 2차(T2-W): 하루 하늘 띠 — 0~24시가 한 줄(판 Today "SKYBAND"). 해가 지나가는 하늘(그 동네 해 뜨고 지는 시각),
 // 구름 · 비 · 눈, 좋은 때 깃발 1·2·3, 비 오는 때 아래 파란 줄, 지금 바늘. 누르거나 끌면(또는 화살표 키) 그 시각 풍선(점수 · 기온 · 바람 · 비).
 // [숫자]를 누르면 3시간마다 줄(표가 아닌 줄 단추). 막대 그래프 · 표 · 그림 아래 풀이 글 없음. 계산은 lib/today-sky.
-import { useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
+// 풍선은 띠 아래(알약 줄 · 기온 · 깃발 · 시간 글자를 덮지 않게). 같은 시각을 다시 누름 · 카드 바깥 누름 · Esc · Enter/Space 로 풀림.
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { bandStops, flagsOf, isDark, numberRows, rainRuns, sunAt, type StripHour, type SunHours } from "@/lib/today-sky";
 import type { Run } from "@/lib/today-model";
 import { Glyph, skyGlyph } from "./glyphs";
@@ -20,7 +21,7 @@ const AXIS = [0, 6, 12, 18, 24];
 export const hourSay = (cell: StripHour) => `${tipHour(cell.hour)} ${cell.score}점 ${cell.word}, 기온 ${Math.round(cell.temp)}도, 바람 ${cell.wind.toFixed(1)}m/s, 비 ${Math.round(cell.pop)}%`;
 
 export function DayBand({ strip, sun, ranks, now, selected, onSelect, title, from }: {
-  strip: StripHour[]; sun: SunHours; ranks: readonly Run[]; now: number | null; selected: number | null; onSelect: (hour: number) => void; title: string; from: number;
+  strip: StripHour[]; sun: SunHours; ranks: readonly Run[]; now: number | null; selected: number | null; onSelect: (hour: number | null) => void; title: string; from: number;
 }) {
   const [numbers, setNumbers] = useState(false);
   const flags = flagsOf(ranks);
@@ -47,20 +48,48 @@ export function DayBand({ strip, sun, ranks, now, selected, onSelect, title, fro
   const [pinned, setPinned] = useState<number | null>(null);
   const baseRows = numberRows(from, null);
   const extraRow = selected != null && !baseRows.includes(selected) ? selected : pinned;
-  const fromPointer = (event: PointerEvent<HTMLDivElement>) => {
+  const hourOf = (event: PointerEvent<HTMLDivElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
-    pick(Math.floor(((event.clientX - box.left) / Math.max(1, box.width)) * 24));
+    return Math.max(0, Math.min(23, Math.floor(((event.clientX - box.left) / Math.max(1, box.width)) * 24)));
   };
+  // 고른 시각을 다시 누르면(끌지 않고 뗄 때) 풀림. 끌어서 다른 시각으로 가면 그대로 고름.
+  const press = useRef<{ hour: number; off: boolean } | null>(null);
+  const onDown = (event: PointerEvent<HTMLDivElement>) => {
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    const hour = hourOf(event);
+    press.current = { hour, off: hour === selected };
+    if (hour !== selected) pick(hour);
+  };
+  const onMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (!(event.buttons & 1)) return;
+    const hour = hourOf(event);
+    if (press.current?.off && hour === press.current.hour) return;
+    if (press.current) press.current.off = false;
+    pick(hour);
+  };
+  const onUp = () => { if (press.current?.off) onSelect(null); press.current = null; };
+  // 카드 바깥을 누르거나 Esc: 풀림. 고른 시각이 있을 때만 듣는다.
+  const card = useRef<HTMLElement>(null);
+  const open = selected != null;
+  useEffect(() => {
+    if (!open) return;
+    const away = (event: Event) => { if (!(event.target instanceof Node && card.current?.contains(event.target))) onSelect(null); };
+    const esc = (event: globalThis.KeyboardEvent) => { if (event.key === "Escape") onSelect(null); };
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("pointerdown", away); document.removeEventListener("keydown", esc); };
+  }, [open, onSelect]);
   const onKey = (event: KeyboardEvent<HTMLDivElement>) => {
     const step: Record<string, number> = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -3, PageUp: 3 };
     if (event.key in step) { event.preventDefault(); pick(focusHour + step[event.key]); }
+    else if (event.key === "Enter" || event.key === " ") { event.preventDefault(); if (open) onSelect(null); else pick(focusHour); }
     else if (event.key === "Home") { event.preventDefault(); pick(0); }
     else if (event.key === "End") { event.preventDefault(); pick(23); }
   };
   const tipLeft: CSSProperties | undefined = current ? { left: `clamp(0px, calc(${pct(current.hour + 0.5)} - 108px), calc(100% - 216px))` } : undefined;
 
   return (
-    <section className="ui-card db" aria-labelledby="db-title">
+    <section ref={card} className="ui-card db" aria-labelledby="db-title">
       <div className="db-hd">
         <h2 id="db-title" className="ui-card-title td-bh">{title}</h2>
         <div className="db-seg" role="group" aria-label="보기">
@@ -71,7 +100,7 @@ export function DayBand({ strip, sun, ranks, now, selected, onSelect, title, fro
       {(flags.length > 0 || rains.length > 0) && (
         <div className="db-pills">
           {flags.map((flag) => (
-            <button key={flag.no} type="button" className="db-rank" data-no={flag.no} aria-pressed={selected != null && selected >= flag.a && selected < flag.b} onClick={() => pick(flag.a)} aria-label={`${flag.no}등 ${tipHour(flag.a)}부터 평균 ${flag.avg}점`}>
+            <button key={flag.no} type="button" className="db-rank" data-no={flag.no} aria-pressed={selected != null && selected >= flag.a && selected < flag.b} onClick={() => (selected != null && selected >= flag.a && selected < flag.b ? onSelect(null) : pick(flag.a))} aria-label={`${flag.no}등 ${tipHour(flag.a)}부터 평균 ${flag.avg}점`}>
               <b>{flag.no}</b>{runText(flag.a, flag.b)}
             </button>
           ))}
@@ -80,20 +109,12 @@ export function DayBand({ strip, sun, ranks, now, selected, onSelect, title, fro
       )}
 
       <div className="db-wrap">
-        {current && (
-          <>
-            <div className="db-tip" style={tipLeft} aria-hidden="true">
-              <p><b>{tipHour(current.hour)}</b><span className="db-sc" data-level={current.level}>{current.score}점</span></p>
-              <p><span className="num">{Math.round(current.temp)}°</span><span>바람 {Math.round(current.wind)}m/s</span><span>비 {Math.round(current.pop)}%</span></p>
-            </div>
-            <i className="db-tip-arrow" style={{ left: pct(current.hour + 0.5) }} aria-hidden="true" />
-          </>
-        )}
         <div
           className="db-band" role="slider" tabIndex={0}
           aria-label={`${title} 시간별 날씨`} aria-valuemin={0} aria-valuemax={23} aria-valuenow={focusHour} aria-valuetext={focusCell ? hourSay(focusCell) : undefined}
-          onPointerDown={(event) => { event.currentTarget.setPointerCapture?.(event.pointerId); fromPointer(event); }}
-          onPointerMove={(event) => { if (event.buttons & 1) fromPointer(event); }}
+          onPointerDown={onDown}
+          onPointerMove={onMove}
+          onPointerUp={onUp} onPointerCancel={() => { press.current = null; }}
           onKeyDown={onKey}
         >
           <div className="db-sky" style={{ backgroundImage: gradient }}>
@@ -112,6 +133,15 @@ export function DayBand({ strip, sun, ranks, now, selected, onSelect, title, fro
           {now != null && <i className="db-now" style={{ left: pct(now) }} />}
         </div>
         <p className="db-axis" aria-hidden="true">{AXIS.map((hour) => <span key={hour} style={{ left: pct(hour) }}>{hour}시</span>)}</p>
+        {current && (
+          <div className="db-tipline" aria-hidden="true">
+            <i className="db-tip-arrow" style={{ "--at": pct(current.hour + 0.5) } as CSSProperties} />
+            <div className="db-tip" style={tipLeft}>
+              <p><b>{tipHour(current.hour)}</b><span className="db-sc" data-level={current.level}>{current.score}점</span></p>
+              <p><span className="num">{Math.round(current.temp)}°</span><span>바람 {Math.round(current.wind)}m/s</span><span>비 {Math.round(current.pop)}%</span></p>
+            </div>
+          </div>
+        )}
       </div>
 
       {numbers && (
@@ -122,7 +152,7 @@ export function DayBand({ strip, sun, ranks, now, selected, onSelect, title, fro
               const cell = at(hour);
               if (!cell) return null;
               return (
-                <button key={hour} type="button" className="db-row" aria-pressed={selected === hour} onClick={() => { setPinned(extraRow); pick(hour); }} aria-label={hourSay(cell)}>
+                <button key={hour} type="button" className="db-row" aria-pressed={selected === hour} onClick={() => { setPinned(extraRow); if (selected === hour) onSelect(null); else pick(hour); }} aria-label={hourSay(cell)}>
                   <b>{hour}시</b><Glyph name={skyGlyph(cell.cond, isDark(hour + 0.5, sun))} size={20} /><span className="num">{Math.round(cell.temp)}°</span><span>{Math.round(cell.wind)}m/s</span><span>{Math.round(cell.pop)}%</span><b className="num" data-level={cell.level}>{cell.score}</b>
                 </button>
               );

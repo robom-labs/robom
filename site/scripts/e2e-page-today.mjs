@@ -10,6 +10,8 @@
 //    휴대폰 390×844: 사이트 아래 탭과 그 몫 아래 여백 없음. 보통 브라우저는 그대로.
 // 9) 오늘 2차 하루 하늘 띠: 누르면 풍선 · 화살표 키 · 화면 읽기 · [숫자] 줄 단추(표 아님) · 고른 시각 = 옷차림 시각 · 챙길 것.
 // 10) 오늘 2차: 폰 360 · 390 · 430 에서 쪽 전체 길이(머리줄 · 하단바 · 바닥글 포함) 2,400px 이하.
+// 12) 하루 하늘 띠 누른 상태: 360 · 390 · 768 · 1440 × 24시각 모두 — 풍선이 알약 줄 · 기온 · 깃발 · 시간 글자와 겹침 0, 화면 · 카드 밖 0.
+//     같은 시각 다시 누름 · 카드 바깥 누름 · Esc · Enter/Space 로 풀림, 알약 · [숫자] 줄도 다시 누르면 풀림(aria-pressed).
 // v2 1차: 그림 아래 범례·쓰는 법 글 0 · 코치 말은 눌렀을 때만 · 알약 잘림 0(1번 단계에서).
 // 오늘 2차: 하늘 창(점수 한 줄 · 알약 3 · 로봄 러너 · 첫 화면 그림 한 장) · 마네킹 이름표 5 · 챙길 것 3 · 표 · 막대 · 반원 0 · 그림 아래 풀이 줄 0(1번 단계에서).
 // 모든 단계에서 위치 요청 0번. BROWSER=webkit 로 웹킷. E2E_TODAY_PORT 로 포트(기본 5000).
@@ -513,6 +515,75 @@ for (const [width, height] of [[768, 1024], [1440, 900]]) {
   assert.equal(await placed(".td-main .td-work .td-tail"), 1, `${width}: 헬스·식단 원래 자리`);
   assert.equal(await placed(".td-main .td-sum .td-stats"), 1, `${width}: 이번 주 통계 줄 원래 자리`);
   assert.equal(await placed(".td-wear .td-r-hd .td-more[href='/guide/what-to-wear/']"), 1, `${width}: 옷 모두 보기 원래 자리`);
+  await countLoc(page);
+  await context.close();
+}
+
+// 12) 하루 하늘 띠 누른 상태: 풍선이 띠 위 알약 줄 · 기온 글자 · 깃발 · 시간 글자를 덮지 않고, 화면 · 카드 밖으로 넘치지 않음(모든 시각).
+//     같은 시각을 다시 누르면 · 카드 바깥을 누르면 · Esc · Enter/Space 로 풀림.
+const tipHits = (page) => page.evaluate(() => {
+  const tip = document.querySelector(".db-tip");
+  if (!tip) return ["풍선 없음"];
+  const t = tip.getBoundingClientRect();
+  const card = document.querySelector(".db").getBoundingClientRect();
+  const out = [];
+  for (const el of document.querySelectorAll(".db-pills, .db-pills > *, .db-temp, .db-flag, .db-flag b, .db-axis span")) {
+    const r = el.getBoundingClientRect();
+    if (r.width && r.height && t.left < r.right - 0.5 && r.left < t.right - 0.5 && t.top < r.bottom - 0.5 && r.top < t.bottom - 0.5) out.push(`겹침 ${el.className || el.tagName} "${el.textContent}"`);
+  }
+  if (t.left < -0.5 || t.right > innerWidth + 0.5 || t.left < card.left - 1 || t.right > card.right + 1) out.push(`넘침 ${Math.round(t.left)}~${Math.round(t.right)}`);
+  return out;
+});
+for (const [width, height] of [[360, 780], [390, 844], [768, 1024], [1440, 900]]) {
+  const { context, page } = await open({ width, height, clockAt: new Date("2026-12-10T01:10:00Z"), region: "서울 마포구" });
+  await page.goto(`${baseUrl}/today/`, { waitUntil: "load" });
+  await scoreShown(page);
+  const band = page.locator(".db [role=slider]");
+  await band.scrollIntoViewIfNeeded();
+  assert.ok(await page.locator(".db-rank").count() >= 1 && await page.locator(".db-flag").count() >= 1 && await page.locator(".db-temp").count() >= 1, `${width}: 알약 · 깃발 · 기온 글자가 있는 날로 잼`);
+  const hitHour = async (hour) => { const box = await band.boundingBox(); await page.mouse.click(box.x + box.width * ((hour + 0.5) / 24), box.y + box.height / 2); };
+  const bad = [];
+  for (let hour = 0; hour < 24; hour += 1) {
+    await hitHour(hour);
+    if (await band.getAttribute("aria-valuenow") !== String(hour)) bad.push(`${hour}시: 고른 시각 ${await band.getAttribute("aria-valuenow")}`);
+    for (const hit of await tipHits(page)) bad.push(`${hour}시: ${hit}`);
+  }
+  assert.deepEqual(bad, [], `${width}: 누른 상태 풍선 겹침 · 넘침 0`);
+  // 같은 시각 다시 누름 → 풀림, 다시 누르면 다시 고름
+  await hitHour(23);
+  assert.equal(await page.locator(".db-tip").count(), 0, `${width}: 같은 시각 다시 누르면 풀림`);
+  await hitHour(23);
+  assert.equal(await page.locator(".db-tip").count(), 1, `${width}: 다시 누르면 다시 고름`);
+  // 카드 바깥 누름 → 풀림(카드 안 [그림] 단추는 그대로)
+  await page.locator(".db-seg button", { hasText: "그림" }).click();
+  assert.equal(await page.locator(".db-tip").count(), 1, `${width}: 카드 안을 누르면 그대로`);
+  await page.locator("#td-wear-title").click();
+  assert.equal(await page.locator(".db-tip").count(), 0, `${width}: 카드 바깥을 누르면 풀림`);
+  // Esc → 풀림
+  await band.scrollIntoViewIfNeeded();
+  await hitHour(12);
+  assert.equal(await page.locator(".db-tip").count(), 1, `${width}: 다시 고름`);
+  await page.keyboard.press("Escape");
+  assert.equal(await page.locator(".db-tip").count(), 0, `${width}: Esc 로 풀림`);
+  // 키보드: Enter 로 고르고 Space 로 풀기
+  await band.focus();
+  await page.keyboard.press("Enter");
+  assert.equal(await page.locator(".db-tip").count(), 1, `${width}: Enter 로 고름`);
+  await page.keyboard.press(" ");
+  assert.equal(await page.locator(".db-tip").count(), 0, `${width}: Space 로 풀림`);
+  // 알약 · [숫자] 줄: 다시 누르면 풀림(aria-pressed 가 따라감)
+  const rank = page.locator(".db-rank").first();
+  await rank.click();
+  assert.equal(await rank.getAttribute("aria-pressed"), "true", `${width}: 알약 누름`);
+  await rank.click();
+  assert.equal(await rank.getAttribute("aria-pressed"), "false", `${width}: 알약 다시 누르면 풀림`);
+  assert.equal(await page.locator(".db-tip").count(), 0, `${width}: 알약 풀면 풍선도 없음`);
+  await page.locator(".db-seg button", { hasText: "숫자" }).click();
+  const row = page.locator(".db-rows button.db-row").nth(1);
+  await row.click();
+  assert.equal(await row.getAttribute("aria-pressed"), "true", `${width}: 줄 누름`);
+  await row.click();
+  assert.equal(await row.getAttribute("aria-pressed"), "false", `${width}: 줄 다시 누르면 풀림`);
   await countLoc(page);
   await context.close();
 }
