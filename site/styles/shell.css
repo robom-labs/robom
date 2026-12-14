@@ -319,6 +319,9 @@
 /* ⑱-15 PC 3단(1680~): 곁칸이 있는 배치(.ly--aside)는 .sh-page 의 1,120 제한을 풀어 본문(가운데 최대 1,080) 바깥에 곁칸을 붙인다.
    본문 폭 = 1680: 1,076 · 1920: 1,080(곁칸 304 · 사이 20 · 양옆 16). 1440–1679 는 곁칸이 서랍이라 본문 = .sh-page 안쪽 1,120. */
 @media (min-width: 1680px) { .sh-page:has(.ly--aside) { max-width: none; padding-left: var(--sp-4); padding-right: var(--sp-4); } }
+/* 줄임 동작(base.css: 모든 칸 전환 0.01ms · 속성 all)에서 배치 틀이 메뉴 폭 · 본문 여백을 바꾸면(3단 · 플랜 옵션)
+   틀 상자 셋이 옛 값(메뉴 248 · 여백 36)에서 전환을 시작해 같은 순간에 잰 본문이 1,120 − 324 = 796 으로 남는다. 틀 상자는 전환 없이 바로 바뀐다. */
+@media (prefers-reduced-motion: reduce) { .sh-side, .sh-main, .sh-page { transition: none; } }
 /* ⑱-15 플랜 화면 옵션(Panes compactRailFrom1440): 1440–1679 에서도 아이콘 줄 76 → 본문 1,040 + 곁칸 304 · 사이 20 이 들어간다.
    위 768–1439 아이콘 줄 규칙과 같은 줄을 html:has(.ly--rail1440) 아래에 한 번 더(미디어 쿼리에 선택자를 섞을 수 없어서). */
 @media (min-width: 1440px) and (max-width: 1679px) {

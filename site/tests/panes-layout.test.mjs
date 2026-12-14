@@ -62,6 +62,12 @@ test("PC 1440 기본 본문 = .sh-page 안쪽 1,120(1,192 − 72) · 1,080 은 3
   }
 });
 
+test("줄임 동작에서도 틀 상자(메뉴 · 본문 틀 · 본문)는 전환 없이 바로 바뀐다 — 3단 · 플랜 옵션 폭이 옛 값에 남지 않게", async () => {
+  const base = await read("styles/base.css");
+  assert.match(base, /@media \(prefers-reduced-motion: reduce\) \{\s*\*, \*::before, \*::after \{[^}]*transition-duration: \.01ms !important/, "모든 칸 0.01ms 전환(속성 all) — 그래서 틀 상자는 따로 끈다");
+  assert.ok(shell.includes("@media (prefers-reduced-motion: reduce) { .sh-side, .sh-main, .sh-page { transition: none; } }"));
+});
+
 test("플랜 옵션: 1440–1679 에서 아이콘 줄 + 3단, 다른 화면은 13줄 + 곁칸 서랍", () => {
   assert.match(panes, /compactRailFrom1440 && "ly--rail1440"/);
   assert.ok(shell.includes("@media (min-width: 1440px) and (max-width: 1679px) {\n  html:has(.ly--rail1440) .sh-main { margin-left: var(--rail-w); }"));

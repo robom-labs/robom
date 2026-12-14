@@ -29,6 +29,7 @@ import { flagOn } from "@/data/meet-config";
 import { SIDO, sidoByName } from "@/data/regions";
 import { RAIN_POP_LINE, rainForDay, rainIntensity } from "@/lib/weather/rain-text";
 import { PREVIEW_ANCHOR, type PreviewClock } from "@/lib/preview-clock";
+import { PREMIUM_VISIBLE } from "@/lib/site";
 import { usePreviewClock } from "@/lib/use-preview-clock";
 import { NEAR_KM, byDistance, kmFrom, kmWord, splitByHome, useMeetHome, type MeetHome } from "@/lib/meet-near";
 import { openRoomWindow, roomHref } from "@/lib/meet-room-window";
@@ -109,6 +110,8 @@ export function MeetBoard({ view = "meet" }: { view?: "meet" | "feed" }) {
   const { local: LOCAL_MEETS, near: NEAR_MEETS, nation: NATION_MEETS } = splitByHome([...src.local, ...src.near, ...src.nation], HOME);
   const homeDefault = LOCAL_MEETS.some((meet) => meet.id === src.defaultId) ? src.defaultId : LOCAL_MEETS[0]?.id ?? NEAR_MEETS[0]?.id ?? NATION_MEETS[0]?.id ?? null;
   const tab = view;
+  // ㉒ open 단계: /meet/feed/(v2 틀 1차로 새로 생긴 쪽)는 정모와 같은 곁칸을 그리되 프리미엄 한도 글 · 이름표는 뺀다(22-M1 몫이 쪽 하나 늘지 않게).
+  const premiumCopy = PREMIUM_VISIBLE || view !== "feed";
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("전체");
   const [sido, setSido] = useState<string>("전체");
   const [picked, setSelectedId] = useState<string | null>(null);
@@ -331,7 +334,7 @@ export function MeetBoard({ view = "meet" }: { view?: "meet" | "feed" }) {
 
           <section className="mt-rooms ui-card" aria-labelledby="mt-rooms-h">
             <div className="mt-side-head"><h2 id="mt-rooms-h">내 톡방</h2><A className="mt-more" href="/meet/chat/">톡방 목록</A></div>
-            <RoomLimit used={src.roomLimit.used ?? myRooms.length} run={src.roomLimit.run} limit={src.roomLimit.limit} runLimit={src.roomLimit.runLimit} />
+            <RoomLimit used={src.roomLimit.used ?? myRooms.length} run={src.roomLimit.run} limit={src.roomLimit.limit} runLimit={src.roomLimit.runLimit} premium={premiumCopy} />
             <ul className="mt-roomlist">
               {myRooms.map((room) => {
                 const next = room.meetId ? findMeet(room.meetId) : undefined;
@@ -377,8 +380,8 @@ export function MeetBoard({ view = "meet" }: { view?: "meet" | "feed" }) {
               <InfoDot label="모임 규칙 더 보기" contentClassName="mt-rulemore">
                 <span><b>정모 열기</b><span>{(live ? live.eligibility?.meetMinTempOn : flagOn("meet.create_min_temp")) ? `러닝 온도 ${MEET_RULES.tempToOpen}° · ` : ""}최소 {MEET_RULES.minPeople}명 · {MEET_RULES.capMin}~{MEET_RULES.capMax}명</span></span>
                 <span><b>모이는 곳</b><span>네이버 지도 공공장소 · {MEET_RULES.openFrom}~{MEET_RULES.openTo}</span></span>
-                <span><b>톡방 참여</b><span>{ROOM_LIMIT}개 · 프리미엄 {ROOM_LIMIT_PREMIUM}개</span></span>
-                <span><b>크루방 운영</b><span>{RUN_LIMIT}개 · 프리미엄 {RUN_LIMIT_PREMIUM}개</span></span>
+                <span><b>톡방 참여</b><span>{ROOM_LIMIT}개{premiumCopy && ` · 프리미엄 ${ROOM_LIMIT_PREMIUM}개`}</span></span>
+                <span><b>크루방 운영</b><span>{RUN_LIMIT}개{premiumCopy && ` · 프리미엄 ${RUN_LIMIT_PREMIUM}개`}</span></span>
                 <span><b>1:1 대화</b><span>없음</span></span>
               </InfoDot>
             </div>
