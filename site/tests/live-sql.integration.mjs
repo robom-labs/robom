@@ -1041,6 +1041,55 @@ test("lib/live + lib/auth 를 진짜 SQL(저장소 migration 전부)에", { skip
     assert.equal(guest, "42501", "손님은 못 부름");
   });
 
+  await t.test("⑲ 게시판 창구(board-v2): 꺼짐 = BOARD_OFF · 글 · 목록 · 댓글 · 답글 1단 · 추천/취소 · 내 글 추천 거절 · 손님 읽기(사용자 id 없음) · 피드에 안 섞임", async () => {
+    const bv = await import("../lib/live/board-v2.ts");
+    const asGuest = { ...dbFor(P2), async rpc(fn, args = {}) {
+      const named = Object.keys(args).map((key, index) => `${ident(key)} => $${index + 1}`);
+      try { return { data: plain(await guestRows(`select * from public.${ident(fn)}(${named.join(", ")})`, Object.values(args))), error: null }; }
+      catch (error) { return { data: null, error: toDbError(error) }; }
+    } };
+    assert.equal(ok(await bv.boardEnabled(dbFor(P2)), "스위치 읽기"), false);
+    assert.equal((await bv.listBoard(dbFor(P2))).error.code, "BOARD_OFF");
+    assert.equal((await bv.listBoard(asGuest)).error.code, "BOARD_OFF");
+    await pg.query("update public.feature_flags set enabled = true where key = 'board.enabled'");
+    assert.equal(ok(await bv.boardEnabled(dbFor(P2)), "켠 뒤"), true);
+    assert.equal((await bv.createBoardPost(dbFor(P2), { cat: "공지", title: "공지 글", body: "본문" })).error.code, "NOTICE_ADMIN_ONLY");
+    assert.equal((await bv.createBoardPost(dbFor(P2), { cat: "질문", title: "한", body: "본문" })).error.code, "INVALID_INPUT");
+    const saved = ok(await bv.createBoardPost(dbFor(P2), { cat: "질문", title: "첫 하프 페이스", body: "하프 처음인데 페이스 어떻게 잡나요?" }), "글쓰기");
+    assert.equal(saved.masked, false);
+    const list = ok(await bv.listBoard(dbFor(P3)), "목록");
+    assert.equal(list[0].id, saved.id);
+    assert.deepEqual([list[0].cat, list[0].title, list[0].authorId, list[0].mine, list[0].linkOk], ["질문", "첫 하프 페이스", P2, false, true]);
+    assert.equal(ok(await bv.searchBoard(dbFor(P3), "하프"), "찾기").length, 1);
+    assert.equal((await bv.searchBoard(dbFor(P3), "하")).error.code, "SEARCH_TOO_SHORT");
+    const c1 = ok(await bv.addBoardComment(dbFor(P3), saved.id, "5분 30초부터요"), "댓글");
+    const r1 = ok(await bv.addBoardComment(dbFor(P4), saved.id, "@오버피삼 맞아요", c1.id), "답글");
+    const r2 = ok(await bv.addBoardComment(dbFor(P2), saved.id, "고마워요", r1.id), "답글의 답글");
+    assert.deepEqual([r1.parentId, r2.parentId], [c1.id, c1.id], "답글 1단");
+    const comments = ok(await bv.listBoardComments(dbFor(P2), saved.id), "댓글 목록");
+    assert.deepEqual(comments.map((c) => c.parentId), [null, c1.id, c1.id]);
+    assert.equal(comments[2].isPostAuthor, true);
+    assert.equal(bv.nextCommentCursor(comments).afterId, c1.id);
+    assert.equal((await bv.recommendPost(dbFor(P2), saved.id)).error.code, "OWN_POST");
+    assert.deepEqual(ok(await bv.recommendPost(dbFor(P3), saved.id), "추천"), { recommended: true, upCount: 1, best: false });
+    assert.deepEqual(ok(await bv.recommendPost(dbFor(P3), saved.id, false), "취소"), { recommended: false, upCount: 0, best: false });
+    const post = ok(await bv.getBoardPost(dbFor(P3), saved.id), "글 하나");
+    assert.deepEqual([post.body, post.commentCount, post.recommended], ["하프 처음인데 페이스 어떻게 잡나요?", 3, false]);
+    // 손님: 읽기만 · 사용자 id 없음
+    const guestList = ok(await bv.listBoard(asGuest), "손님 목록");
+    assert.deepEqual([guestList[0].id, guestList[0].authorId, guestList[0].authorNickname], [saved.id, null, "오버피이"]);
+    assert.ok(ok(await bv.listBoardComments(asGuest, saved.id), "손님 댓글").every((c) => c.authorId === null));
+    // 피드에 안 섞임
+    assert.ok(!yes(await call(P3, "list_feed", { p_limit: 50 }), "피드").some((row) => row.id === saved.id), "피드에 게시판 글 0");
+    // 고치기 · 지우기 · 신고(지금 함수)
+    assert.equal(ok(await bv.updateBoardPost(dbFor(P2), saved.id, { title: "첫 하프 페이스 질문" }), "고치기").id, saved.id);
+    ok(await bv.reportBoard(dbFor(P4), "COMMENT", c1.id, bv.BOARD_REPORT_REASONS[0]), "댓글 신고");
+    assert.ok(!ok(await bv.listBoardComments(dbFor(P4), saved.id), "신고한 사람").some((c) => c.id === c1.id && !c.deleted), "신고한 댓글은 나에게 자리만");
+    ok(await bv.deleteBoardPost(dbFor(P2), saved.id), "지우기");
+    assert.equal((await bv.getBoardPost(dbFor(P3), saved.id)).error.code, "NOT_FOUND");
+    await pg.query("update public.feature_flags set enabled = false where key = 'board.enabled'");
+  });
+
   await t.test("ov13 탈퇴: 계정 지우기 요청 → 처리 → 새 표의 내 자료가 모두 같이 지워짐", async () => {
     yes(await call(P1, "request_account_deletion", {}), "지우기 요청");
     nope(await call(P1, "log_run", { p: { completed_at: new Date().toISOString(), duration_sec: 900 } }), "AUTH_REQUIRED", "요청 뒤에는 쓰기 막힘");
