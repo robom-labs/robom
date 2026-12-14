@@ -15,20 +15,24 @@ import { exampleOf, useRunner } from "@/lib/runner";
 import { AccountActions } from "@/components/auth/AccountActions";
 import { providerInfo } from "@/lib/auth";
 import { useSession } from "@/lib/auth/session";
-import { useLocation, useRegion } from "@/lib/region-store";
+import { useLocation } from "@/lib/region-store";
+import { fullName, useWhere } from "@/lib/here";
 import { LocateChip } from "@/components/region/LocateChip";
 import { WEB_LOCATE_ENABLED } from "@/lib/site";
-import { PREMIUM_EVENT_CHIP, PREMIUM_STATUS, REFUND_PROMISE, SUPPORT_EMAIL, mailto } from "@/lib/site";
+import { PREMIUM_EVENT_CHIP, PREMIUM_STATUS, PREMIUM_VISIBLE, REFUND_PROMISE, SUPPORT_EMAIL, mailto } from "@/lib/site";
+import { FREE_NOTICE_VISIBLE } from "@/lib/free-notice";
+import { FreeNotice } from "@/components/notice/FreeNotice";
 import type { DataNoteGroup } from "@/data/data-notes";
 import { AppQrModal, type QrTarget } from "./AppQrModal";
 import { NicknameChange } from "./NicknameChange";
 import { ConnectList } from "@/components/insights/ConnectList";
+import { useRobomApp } from "@/components/app/HealthButton";
 import { DEFAULT_DISPLAY, DISPLAY_OPTIONS, samePrefs, saveDisplayPrefs, useDisplayPrefs, type DisplayPrefs } from "./display-prefs";
 
 // 설정 › 근력 그림 4칸(사전 동작 그림)은 그 칸을 열 때만 받아요.
 const SetupTiles = lazy(() => import("@/components/kit/SetupTiles").then((mod) => ({ default: mod.SetupTiles })));
 
-export const SECTIONS = [
+const ALL_SECTIONS = [
   { key: "notify", label: "알림", icon: "M6 16.5V11a6 6 0 1 1 12 0v5.5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0" },
   { key: "connect", label: "기록·연결", icon: "M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM9.5 6.5l.7-4h3.6l.7 4M9.5 17.5l.7 4h3.6l.7-4M12 9.5V12l1.7 1.2" },
   { key: "account", label: "계정", icon: "M12 12.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c.8-4 3.8-6 7.5-6s6.7 2 7.5 6" },
@@ -36,11 +40,15 @@ export const SECTIONS = [
   { key: "display", label: "표시", icon: "M4 6.5h10M18 6.5h2M4 12h3M11 12h9M4 17.5h8M16 17.5h4M16 4.5v4M9 10v4M14 15.5v4" },
   { key: "strength", label: "근력", icon: "M8 12h8M5 8.5v7M8 7v10M16 7v10M19 8.5v7M3 12h2M19 12h2" },
   { key: "premium", label: "프리미엄·결제", icon: "M12 3.2l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.5l6-.8z" },
+  { key: "usage", label: "이용 안내", icon: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5.5M12 7.6v.1" },
   { key: "export", label: "데이터 내보내기", icon: "M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14" },
   { key: "help", label: "고객센터·약관", icon: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.4 9.3a2.7 2.7 0 1 1 3.9 2.4c-.8.5-1.3 1-1.3 2M12 17.2v.1" },
   { key: "leave", label: "로그아웃·탈퇴", icon: "M14 4.5h4.5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H14M10 8l-4 4 4 4M6 12h9.5" },
 ] as const;
-export type SectionKey = (typeof SECTIONS)[number]["key"];
+export type SectionKey = (typeof ALL_SECTIONS)[number]["key"];
+/** ㉒ §65-3: open 단계에는 "프리미엄·결제" 칸을 목차 · 주소(#premium)에서 뺀다(칸은 PREMIUM_VISIBLE 이 참일 때만).
+ *  22-W1 §65-4: 그 자리에 "이용 안내" 칸(안내 글 + [약관 보기]) — 프리미엄이 보이는 단계(paid)에는 없음. */
+export const SECTIONS = ALL_SECTIONS.filter((section) => (section.key === "premium" ? PREMIUM_VISIBLE : section.key === "usage" ? FREE_NOTICE_VISIBLE : true));
 /** 목차 목록에는 없고 목차 맨 아래 작은 글자로만 여는 칸: 자료 안내(§56). */
 const EXTRA_KEYS = ["data"] as const;
 type PanelKey = SectionKey | (typeof EXTRA_KEYS)[number];
@@ -142,11 +150,17 @@ function DisplayPreview({ prefs }: { prefs: DisplayPrefs }) {
 }
 
 export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNoteGroup[] }) {
-  const hash = useSyncExternalStore(subscribeHash, readHash, () => "");
+  // 로봄 앱 웹 화면: 알림 [앱에서 알림 정하기] QR 은 빼고, 내보내기는 맞는 앱 다리가 없어 목차·칸을 통째로 빼고(#export 로 와도 목차로), 계정 고치기는 /account/(앱이 자기 창을 띄움).
+  const app = useRobomApp();
+  const rawHash = useSyncExternalStore(subscribeHash, readHash, () => "");
+  const hash = app && rawHash === "export" ? "" : rawHash;
+  const sections = app ? SECTIONS.filter((section) => section.key !== "export") : SECTIONS;
   const active = (hash || "notify") as PanelKey;
   const [qr, setQr] = useState<QrTarget>(null);
   const [leaveOpen, setLeaveOpen] = useState(false);
-  const region = useRegion();
+  const where = useWhere();
+  // 날씨 동네 글: 내 동네(동까지) · 지금 위치로 보는 중이면 그 동네 · 전국.
+  const region = { label: fullName(where.shown) ?? (where.view === "nation" ? "전국" : "선택 전") };
   const loc = useLocation();
 
   // 표시: 저장된 값 + 고치는 중인 값. 바꾼 것이 있을 때만 코랄 "저장"이 보인다.
@@ -180,7 +194,7 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
         <nav className="ui-card st-toc" aria-labelledby="st-toc-title">
           <h2 className="sr-only" id="st-toc-title" tabIndex={-1}>설정 목차</h2>
           <ul>
-            {SECTIONS.map((section) => (
+            {sections.map((section) => (
               <li key={section.key} data-tone={section.key === "leave" ? "danger" : undefined}>
                 <a
                   href={`#${section.key}`}
@@ -207,7 +221,7 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
 
         <div className="st-content">
           {/* 1 알림 */}
-          <Panel k="notify" active={active} title="알림" head={<><InApp /><button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => openQr("앱에서 알림 정하기", "설정 › 알림")}>앱에서 알림 정하기</button></>}>
+          <Panel k="notify" active={active} title="알림" head={<><InApp />{!app && <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => openQr("앱에서 알림 정하기", "설정 › 알림")}>앱에서 알림 정하기</button>}</>}>
             <Group title="달리기">
               <Row title="달리기 전 비 알림" sub="정한 시각 2시간 전 · 비 가능성 '보통' 이상">{ex ? <State on /> : <AppValue />}</Row>
               <Row title="오늘 훈련 알림" sub="훈련 날 아침">{ex ? <State on /> : <AppValue />}</Row>
@@ -217,8 +231,9 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
               <Row title="톡방·정모" sub={member ? "새 톡 · 정모 하루 전" : (ex ? `참여 중인 톡방 ${ex.chatRooms.length} / ${ex.limits.chatRooms}개 · 정모 하루 전` : "새 톡 · 정모 하루 전")}>{ex ? <State on /> : <AppValue />}</Row>
             </Group>
             <Group title="로봄 소식">
-              <Row title="프리미엄 오픈 알림" sub="오픈 날이 정해지면 2주 전 · 3일 전">{ex ? <State on /> : <AppValue />}</Row>
-              <Row title="소식·혜택" sub="선택 · 새 기능과 할인">{ex ? <State on={false} /> : <AppValue />}</Row>
+              {PREMIUM_VISIBLE && <Row title="프리미엄 오픈 알림" sub="오픈 날이 정해지면 2주 전 · 3일 전">{ex ? <State on /> : <AppValue />}</Row>}
+              {/* ㉒ §65-3 · 22-W1: open 단계에는 "할인" 낱말 없이 "소식 · 새 기능"(시안 Free ②). */}
+              <Row title={PREMIUM_VISIBLE ? "소식·혜택" : "소식 · 새 기능"} sub={PREMIUM_VISIBLE ? "선택 · 새 기능과 할인" : "선택"}>{ex ? <State on={false} /> : <AppValue />}</Row>
               <Row title="방해 금지 시간" sub="소리 없이 모아 두기">{ex ? <span className="st-val">밤 10시 ~ 아침 7시</span> : <AppValue />}</Row>
             </Group>
           </Panel>
@@ -263,7 +278,9 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
           </Panel>
 
           {/* 3 계정 */}
-          <Panel k="account" active={active} title="계정" head={<button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => openQr("앱에서 프로필 고치기", "내 정보 › 프로필 고치기")}>앱에서 고치기</button>}>
+          <Panel k="account" active={active} title="계정" head={app
+            ? <a className="ui-btn ui-btn--secondary ui-btn--sm" href="/account/">내 계정에서 고치기</a>
+            : <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => openQr("앱에서 프로필 고치기", "내 정보 › 프로필 고치기")}>앱에서 고치기</button>}>
             <Group title="로그인">
               <Row title="로그인 방법" sub={ex ? "2024. 9. 7 가입" : "휴대폰 앱과 같은 계정"}><span className="st-val">{ex ? "카카오" : member ? provider : ""}</span></Row>
               <Row title="회원 번호"><span className="st-val">앱에서 확인</span></Row>
@@ -349,8 +366,8 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
             </Group>
           </Panel>
 
-          {/* 6 프리미엄·결제 */}
-          <Panel k="premium" active={active} title="프리미엄·결제" head={<span className="ui-chip ui-chip--coral">{REFUND_PROMISE}</span>}>
+          {/* 6 프리미엄·결제 — ㉒ §65-3: open 단계에는 칸 전체를 그리지 않는다(값 · 7일 환불 칩 · [값·혜택 보기] 포함). */}
+          {PREMIUM_VISIBLE && <Panel k="premium" active={active} title="프리미엄·결제" head={<span className="ui-chip ui-chip--coral">{REFUND_PROMISE}</span>}>
             <div className="st-prem">
               <div>
                 <p className="row"><b className="st-prem-name">무료 회원</b><span className="ui-pchip">{PREMIUM_EVENT_CHIP}</span></p>
@@ -364,10 +381,16 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
               <Row title="결제 내역"><span className="st-val">없음</span></Row>
             </Group>
             <p className="st-links"><A className="st-link" href="/refund/">환불 안내<IconChevronRight size={15} /></A></p>
-          </Panel>
+          </Panel>}
 
-          {/* 7 데이터 내보내기 */}
-          <Panel k="export" active={active} title="데이터 내보내기" head={<button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => openQr("앱에서 내 기록 내려받기", "설정 › 데이터 내보내기")}>앱에서 내보내기</button>}>
+          {/* 6 이용 안내 — ㉒ 22-W1 §65-4: 옛 "프리미엄·결제" 칸 자리. 안내 글 + 다른 칸과 같은 [약관 보기]. 알림 줄 없음(§65-3 다). */}
+          {FREE_NOTICE_VISIBLE && <Panel k="usage" active={active} title="이용 안내">
+            <FreeNotice place="settings" />
+            <p className="st-links"><a className="st-link" href="/terms/">약관 보기<IconChevronRight size={15} /></a></p>
+          </Panel>}
+
+          {/* 7 데이터 내보내기(앱 안에서는 뺌) */}
+          {!app && <Panel k="export" active={active} title="데이터 내보내기" head={<button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => openQr("앱에서 내 기록 내려받기", "설정 › 데이터 내보내기")}>앱에서 내보내기</button>}>
             <Group title="담을 것">
               <Row title="달리기 기록" sub="달린 길·시간·심박 · GPX 묶음 또는 CSV"><span className="st-val">{ex ? "352개" : "앱에서 확인"}</span></Row>
               <Row title="헬스 기록" sub="CSV"><span className="st-val">{ex ? "119개" : "앱에서 확인"}</span></Row>
@@ -377,14 +400,15 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
               <Row title="메일 링크" sub="링크 7일 유지"><span className="st-val">{ex ? "카카오 계정 메일" : member ? `${provider} 계정 메일` : ""}</span></Row>
             </Group>
             <p className="st-links"><A className="st-link" href="/account/delete/">계정 지우기 안내<IconChevronRight size={15} /></A></p>
-          </Panel>
+          </Panel>}
 
           {/* 8 고객센터·약관 */}
           <Panel k="help" active={active} title="고객센터·약관">
             <Group title="고객센터" aside={<span className="ui-meta">평일 2일 안 답변</span>}>
-              <Row title="자주 묻는 질문" sub="기록·연결·결제"><A className="st-link" href="/help/">보기<IconChevronRight size={15} /></A></Row>
+              <Row title="자주 묻는 질문" sub={PREMIUM_VISIBLE ? "기록·연결·결제" : "기록·연결"}><A className="st-link" href="/help/">보기<IconChevronRight size={15} /></A></Row>
               <Row title="문의하기" sub={SUPPORT_EMAIL}><a className="st-link" href={mailto(`설정 문의 · 웹 v${SITE_VERSION}`)}>메일 쓰기<IconChevronRight size={15} /></a></Row>
-              <Row title="환불 안내와 요청" sub={REFUND_PROMISE}><A className="st-link" href="/refund/">보기<IconChevronRight size={15} /></A></Row>
+              {/* ㉒ §65-3: open 단계에는 결제가 없어 환불 줄도 없음(/refund/ 로 들어오는 링크 0). */}
+              {PREMIUM_VISIBLE && <Row title="환불 안내와 요청" sub={REFUND_PROMISE}><A className="st-link" href="/refund/">보기<IconChevronRight size={15} /></A></Row>}
             </Group>
             <Group title="약관·정책">
               <Row title="이용약관"><A className="st-link" href="/terms/">보기<IconChevronRight size={15} /></A></Row>

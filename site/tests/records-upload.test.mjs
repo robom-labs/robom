@@ -28,10 +28,10 @@ test("출처: 타이머 = APP_TIMER · 워치 = HEALTH_CONNECT · 그 밖은 올
   assert.deepEqual([...U.LOG_RUN_SOURCES], ["SELF_LOGGED", "FILE_IMPORT", "APP_TIMER", "HEALTH_CONNECT"]);
 });
 
-test("요약 숫자만: 심박 · 길 · 구간 · 느낌은 싣지 않음", () => {
+test("요약 숫자만: 심박 · 길 · 구간은 싣지 않음 · 느낌은 1~5 눈금으로(총괄 12/12)", () => {
   const input = U.appRunInput(timer({ hrAvg: 150, hrMax: 180, splits: [{ sec: 300, elev: 1 }], line: [[37.5, 127]] }), ID, null, NOW);
-  assert.deepEqual(Object.keys(input).sort(), ["cadence_spm", "completed_at", "distance_km", "duration_sec", "elevation_gain_m", "id", "kind", "source"]);
-  assert.deepEqual(input, { id: ID, source: "APP_TIMER", kind: "run", completed_at: new Date(T0 + 1860_000).toISOString(), duration_sec: 1800, distance_km: 5.012, cadence_spm: 172, elevation_gain_m: 12 });
+  assert.deepEqual(Object.keys(input).sort(), ["cadence_spm", "completed_at", "distance_km", "duration_sec", "elevation_gain_m", "feel", "id", "kind", "source"]);
+  assert.deepEqual(input, { id: ID, source: "APP_TIMER", kind: "run", completed_at: new Date(T0 + 1860_000).toISOString(), duration_sec: 1800, distance_km: 5.012, feel: 3, cadence_spm: 172, elevation_gain_m: 12 });
   const walk = U.appRunInput(watch({ kind: "walk", km: 0, cadence: 20 }), ID, null, NOW);
   assert.equal(walk.kind, "walk");
   assert.equal("distance_km" in walk, false, "거리 0 = 거리 없음");

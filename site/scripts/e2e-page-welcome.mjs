@@ -168,6 +168,10 @@ try {
     assert.equal(await page.locator(".wc-actions .wc-next").isDisabled(), true, `${width}: 닉네임 확인 전 잠김`);
     assert.match(await page.locator("#wc-need").innerText(), /닉네임 중복 확인/, `${width}: 꺼진 이유(닉네임)`);
     assert.match(await page.locator(".wc-loc-say").innerText(), /누를 때만/, `${width}: 프로필 위치 안내도 실제 동작대로`);
+    // ⑲ 62-3: 동네 칸 = 동네 고르기 3판(같은 부품 · 위치 찾기 버튼은 위 "내 위치 확인하기" 하나) — 찾기 칸 + 시·도 칩 · 예시 동네 0
+    assert.equal(await page.locator(".wc-region .rg-find").count(), 0, `${width}: 위치 버튼은 하나`);
+    assert.equal(await page.locator(".wc-region .rg-search input").count(), 1, `${width}: 찾기 칸`);
+    assert.equal(await page.locator(".wc-region .rg-row").count(), 0, `${width}: 예시 동네 목록 없음`);
     await page.fill("#wc-nick", "피리");
     assert.equal(await page.locator('.nk-msg[data-s="idle"]').count(), 1, `${width}: 확인 전`);
     await page.locator(".nk-check").click();
@@ -182,23 +186,30 @@ try {
     assert.equal(await page.locator(".wc-select-wrap svg").count(), 1, `${width}: 출생연도 칸 화살표`);
     // 확인한 닉네임은 오른쪽 미리 보기 카드에 바로(다음 단계 전까지 "?" 아님)
     if (width >= 1024) await page.waitForFunction(() => document.querySelector(".wc-pcard-name b")?.textContent === "새벽러너");
-    // §57: "내 위치 확인하기" → 지금 위치가 든 시·군·구(구로구 고척동 = 양천구청이 더 가까운 자리)로 동네가 채워짐
+    // §57 · ⑲ 62-3: "내 위치 확인하기" → 지금 위치가 든 시·군·구(구로구 고척동 = 양천구청이 더 가까운 자리)로 채워지고 확인 카드 [맞아요]가 눌린 채
     await page.evaluate(() => {
       const geo = { getCurrentPosition(ok) { window.__geoAsks += 1; setTimeout(() => ok({ coords: { latitude: 37.4982, longitude: 126.8672 } }), 50); }, watchPosition() { return 0; }, clearWatch() {} };
       Object.defineProperty(navigator, "geolocation", { configurable: true, get: () => geo });
     });
     await page.locator(".wc-loc-btn").click();
     await page.waitForFunction(() => document.querySelector(".wc-loc-say b")?.textContent === "서울 구로구");
+    await page.locator(".wc-region .rg-card").waitFor();
+    assert.match(await page.locator(".wc-region .rg-card-name").innerText(), /^서울 구로구/, `${width}: 확인 카드 = 서울 구로구(…동)`);
     assert.equal(await page.evaluate(() => window.__geoAsks), 1, `${width}: 누르면 1번`);
-    assert.equal(await page.locator('.wc-sgg .wc-chip[aria-pressed="true"]').innerText(), "구로구", `${width}: 위치로 고른 동네가 눌린 칩`);
+    assert.match(await page.locator(".wc-region-now").innerText(), /^서울 구로구/, `${width}: 위치로 동네가 채워짐`);
+    assert.equal(await page.locator('.wc-region .rg-yes[aria-pressed="true"]').count(), 1, `${width}: 확인 카드 [맞아요]가 눌린 채`);
     assert.doesNotMatch(await page.evaluate(() => JSON.stringify({ ...localStorage })), /(?<!\d\d:\d\d:)37\.49|126\.86/, `${width}: 좌표를 남기지 않음`);
     // 검사가 느슨해지지 않았는지: 시각(hh:mm:37.489Z)만 빼고 진짜 좌표(JSON 숫자 "lat":37.49 포함)는 여전히 잡는다.
     for (const real of ['{"p":"37.4982,126.8672"}', '{"lat":37.49}', '{"lng":126.867}', '"[37.498,126.867]"']) assert.match(real, /(?<!\d\d:\d\d:)37\.49|126\.86/, `좌표 검사: ${real}`);
     assert.doesNotMatch('{"at":"2026-12-11T04:59:37.489Z"}', /(?<!\d\d:\d\d:)37\.49|126\.86/, "좌표 검사: 시각은 좌표 아님");
     await shot(page, "welcome-profile-located");
-    // 직접 고르기도 그대로(위치를 못 쓰는 사람)
-    await page.locator(".wc-sido .wc-chip", { hasText: "인천" }).click();
-    await page.locator(".wc-sgg .wc-chip", { hasText: "제물포구" }).click();
+    // 직접 고르기(위치를 못 쓰는 사람): [아니에요] → 찾기 칸 두 글자 → 구 줄(동 목록이 있으면 "제물포구 전체")
+    await page.locator(".wc-region .rg-no").click();
+    await page.locator(".wc-region .rg-search input").fill("제물포");
+    await page.locator(".wc-region .rg-row", { hasText: "제물포구" }).first().click();
+    await page.waitForFunction(() => /제물포구/.test(document.querySelector(".wc-region-now")?.textContent ?? "") || document.querySelector('.wc-region .rg-row[data-kind="all"]'));
+    if (await page.locator('.wc-region .rg-row[data-kind="all"]').count()) await page.locator('.wc-region .rg-row[data-kind="all"]').click();
+    assert.equal(await page.locator(".wc-region-now").innerText(), "인천 제물포구", `${width}: 찾기로 고른 동네`);
     const boundary = new Date().getFullYear() - 14;
     await page.selectOption("#wc-year", String(boundary));
     await page.waitForSelector(".wc-bday");

@@ -1,16 +1,17 @@
 "use client";
 // 오늘 화면(§57 · Claude Design 시안 "로봄 오늘 화면 새 시안"). 머리줄 추천 한 문장 → 점수 카드(지금 비 mm 먼저) →
 // 옷차림이 주인공(큰 그림 · 비·밤·추위 나눠 보기 · 챙길 것 체크) + 오른쪽 오늘 훈련·이번 주·배지 → 날씨 자세히 보기(전체 폭) → 가까운 코스.
-// 날씨·점수·옷차림은 고른 동네의 진짜 예보(안 골랐으면 기본 동네 서울 마포구 — 위치는 사람이 누를 때만, lib/region-store).
+// 날씨·점수·옷차림은 보이는 동네의 진짜 예보(동네가 없으면 기본 동네 서울 마포구 + 머리 아래 동네 고르기 첫 칸 — lib/region-store · ⑲ 62-1).
 // 내 자료는 useRunner() 하나(대개편 0-B): 손님 = 예시 러너 피리(미리 보기), 회원 = 내 플랜, 확인 중 = 뼈대. 거리·페이스는 useUnits().
 // 대개편 1단계(묶음 1): 밤에는 내일 아침을 권하고, 앱·알림처럼 웹에서 아직 안 되는 버튼(막다른 길)과 저장 안 되는 "몸 상태"는 뺐다.
 import { useState, useSyncExternalStore, type FormEvent } from "react";
 import { IconChevronLeft, IconChevronRight } from "@/components/icons";
 import { UtilIcon } from "@/components/nav-icons";
 import { WebMap } from "@/components/WebMap";
-import { openOverlay } from "@/components/shell/overlay-bus";
+import { SequenceHost } from "@/components/sequence/SequenceHost";
 import { bandLabel, ScoreBand, ScoreGauge, SkyScene, rainLevel, rainStep } from "@/components/sky/Sky";
 import { A, Chip, PremiumChip, buttonClass, toast } from "@/components/ui";
+import { PREMIUM_VISIBLE } from "@/lib/site";
 import { Button } from "@/components/ui/ds";
 import { ReadinessLine } from "@/components/insights/Today";
 import { PLACES, naverMapUrl } from "@/data/places";
@@ -20,7 +21,8 @@ import { weekday } from "@/lib/dates";
 import { PREVIEW_ANCHOR, dowOf, shortDayLabel } from "@/lib/preview-clock";
 import { PREVIEW_WEEK, previewSeason, previewYear } from "@/lib/preview-story";
 import { usePreviewClock } from "@/lib/use-preview-clock";
-import { useRegion } from "@/lib/region-store";
+import { setHome, useRegion } from "@/lib/region-store";
+import { RegionPicker } from "@/components/region/RegionPicker";
 import { exampleOf, useRunner, type RunnerView } from "@/lib/runner";
 import { useUnits } from "@/lib/prefs/display";
 import type { ScoredHour } from "@/lib/score";
@@ -34,6 +36,7 @@ import { OUTFIT_ALWAYS, OUTFIT_CONDITIONS, outfitFor, type Who } from "@/lib/out
 import { useKoreaClock, useToday } from "@/lib/use-today";
 import { useSignupGoals } from "./first-visit";
 import { useCarry } from "./carry-store";
+import { DayCard } from "./DayCard";
 import { useMemberTodaySlots } from "@/components/auth/member-today-slots";
 import { useWeather, weatherFailText, weatherLastText } from "@/lib/use-weather";
 import { rainIntensity, rainShort, rainWindow } from "@/lib/weather/rain-text";
@@ -151,6 +154,8 @@ export function TodayScreen() {
 
   return (
     <div className="td">
+      {/* 이어 하기 카드 + 진행 화면(?run=<줄 id>, ⑱-16) */}
+      <SequenceHost />
       {closingToday.map((race) => race && (
         <p key={race.id} className="td-urgent" role="status"><b>오늘 접수 마감</b><A href={`/races/${race.id}/`}>{race.name}</A><span>{race.regClose && race.regClose.length > 10 ? `${race.regClose.slice(11, 16)}까지` : "오늘까지"}</span><A className="td-urgent-go" href={race.registrationUrl ?? race.officialUrl}>공식 사이트</A></p>
       ))}
@@ -160,8 +165,9 @@ export function TodayScreen() {
         <div>
           <p className="td-dt">
             <span>{dateText}</span>
-            {!picked && <button type="button" className="td-place" onClick={() => openOverlay("region")}>기본 동네 {region.label} · <u>내 동네로 바꾸기</u></button>}
           </p>
+          {/* 동네가 없으면 그 자리에 동네 고르기 3판 첫 칸([현재 위치로 찾기] + 찾기 칸) — ⑲ 62-1 */}
+          {!picked && <RegionPicker variant="first" className="td-pick" onPick={({ key, dong }) => setHome(key, dong)} />}
           <h1 data-night={(tomorrow && nowHour >= NIGHT_FROM) || undefined}><em>{answer.em}</em>{answer.rest}</h1>
         </div>
         {action && (
@@ -214,6 +220,9 @@ export function TodayScreen() {
           )}
         </div>
       </section>
+
+      {/* 오늘 훈련 = 블록 줄 ① ② ③ + 큰 시작(⑱-3 · ⑱-16 · 판 `Day`) */}
+      <DayCard todayIso={todayIso} />
 
       <div className="td-main" data-solo={side ? undefined : true}>
         <Outfit view={view} best={best} tomorrow={tomorrow} pick={pick} todayIso={todayIso} note={failed ? (weather.pending ? "예보가 들어오면 옷차림" : "날씨를 받으면 옷차림") : null} />
@@ -291,7 +300,8 @@ function WeekSummary({ monday, dow, example }: { monday: string; dow: number; ex
         <div><h2 id="td-sum-title" className="ui-card-title">{streak}주 연속 주 3회</h2><p className="ui-meta">{doneRuns >= 3 ? `이번 주 3회 채웠어요 · ${streak + 1}주째` : `이번 주 ${doneRuns}/3 · 3회 채우면 ${streak + 1}주째`}</p></div>
       </div>
       <div className="td-streak" aria-hidden="true">{Array.from({ length: streak + 1 }, (_, index) => <i key={index} data-on={index < streak || undefined} />)}</div>
-      <p className="td-shield"><span>쉬는 날 보호권 1장</span><span className="ui-meta">매달 2장 <PremiumChip /></span></p>
+      {/* ㉒ 22-W1 §65-1: open 은 매달 2장 · 칩 없음(paid 는 옛 줄). */}
+      <p className="td-shield">{PREMIUM_VISIBLE ? <><span>쉬는 날 보호권 1장</span><span className="ui-meta">매달 2장 <PremiumChip /></span></> : <><span>쉬는 날 보호권 2장</span><span className="ui-meta">매달 2장</span></>}</p>
       <dl className="td-stats">
         <div><dt>이번 주 횟수</dt><dd><b className="num">{doneRuns}</b>번</dd></div>
         <div><dt>거리</dt><dd><b className="num">{units.km(doneKm).value}</b>{units.km(doneKm).unit}</dd></div>

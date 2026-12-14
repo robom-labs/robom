@@ -39,3 +39,10 @@
   .nb-panel { position: fixed; left: var(--sp-2); right: var(--sp-2); top: calc(var(--top-h) + var(--sp-2)); width: auto; max-height: calc(100dvh - var(--top-h) - var(--tabs-h) - var(--sp-5)); }
   .nb-panel::before { display: none; }
 }
+/* ⑲ 62-2: "나" 화면(폰) 알림 줄 — 폰 머리줄에는 종이 없다(프로필 동그라미의 코랄 점). 펼친 창은 위 폰 규칙 그대로(화면 폭). */
+.nb--row { display: block; }
+.nb-row { display: flex; align-items: center; gap: var(--sp-3); width: 100%; min-height: var(--btn-lg); padding: 0 var(--sp-3) 0 var(--sp-2); border-radius: var(--rad-lg); background: var(--c-surface); box-shadow: inset 0 0 0 1.5px var(--c-line); color: var(--c-text); font-size: var(--fs-body); text-align: left; cursor: pointer; }
+.nb-row b { flex: 1 1 auto; font-weight: var(--fw-heavy); }
+.nb-row-ic { display: grid; place-items: center; flex: none; width: var(--tap); height: var(--tap); border-radius: var(--rad-md); background: var(--c-accent-tint); color: var(--c-accent); }
+.nb-row-n { display: inline-flex; align-items: center; justify-content: center; min-width: var(--sp-5); height: var(--sp-5); padding: 0 var(--sp-2); border-radius: var(--rad-pill); background: var(--c-accent); color: var(--c-on-accent); font-size: var(--fs-tag); font-weight: var(--fw-heavy); }
+.nb-row > svg:last-child { flex: none; color: var(--c-text-3); }

@@ -19,7 +19,6 @@ import { KitPreview } from "./KitPreview";
 import { FOCUS_CHIPS, MINUTE_CHIPS, SITE_LEVEL, itemDose, musclesOfList, strengthDay, type DayBuilt, type SiteFocus, type SiteMinutes } from "./model";
 import { SetupChips } from "./SetupChips";
 import { rememberKitStrength, toggleKit, useKitSetup, useKitToday, useStrengthRecent } from "./store";
-import "./kit.css";
 
 const musclesOf = (id: string) => moveById(id)?.muscles;
 const nameOf = (id: string) => moveById(id)?.name ?? id;

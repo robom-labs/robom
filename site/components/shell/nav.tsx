@@ -1,6 +1,7 @@
 // 메뉴 한곳 정의(대개편 0-B, OVERHAUL_PLAN ④-6 · 결정 1). 왼쪽 메뉴·아이콘 줄·아래 탭·전체 시트가 모두 이 목록을 쓴다.
 // 묶음: 달리기(오늘·훈련·기록) / 둘러보기(대회·러닝 코스·모임) / 도움(러닝 도구·러닝 사전) / 나(내 정보·설정·고객센터).
 // "플랜"과 "훈련"은 메뉴에서 "훈련" 하나(안에 내 플랜·러닝·근력·식단). 주소 /plan/ /train/ 은 그대로.
+import { PREMIUM_VISIBLE } from "@/lib/site";
 import type { NavIconName } from "../nav-icons";
 
 export type NavKey = "today" | "log" | "train" | "plan" | "races" | "places" | "meet" | "chat" | "tools" | "dict" | "me" | "premium" | "help" | "settings";
@@ -41,8 +42,8 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   { label: "나", items: [item("me", "내 정보", "/me/"), item("settings", "설정", "/settings/"), item("help", "고객센터", "/help/")] },
 ].map((group) => ({ ...group, items: group.items.filter((entry) => !entry.hidden) }));
 
-/** 메뉴 칸은 아니지만 켜짐·찾기에 쓰는 곳: 프리미엄(윗줄 버튼). */
-export const NAV_EXTRA: readonly NavItem[] = [item("premium", "프리미엄", "/premium/")];
+/** 메뉴 칸은 아니지만 켜짐·찾기에 쓰는 곳: 프리미엄(윗줄 버튼). ㉒ §65-3: open 단계에는 빈 목록(아이콘 파일은 그대로 둠). */
+export const NAV_EXTRA: readonly NavItem[] = PREMIUM_VISIBLE ? [item("premium", "프리미엄", "/premium/")] : [];
 
 export const NAV_ALL: readonly NavItem[] = [...NAV_GROUPS.flatMap((group) => group.items), ...NAV_EXTRA];
 /** 예전 이름(앞 두 묶음 / 나). */
