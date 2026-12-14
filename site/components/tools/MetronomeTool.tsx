@@ -1,5 +1,5 @@
 "use client";
-// 메트로놈(⑱-9 공통 · 케이던스 쪽 아래): 달리기 150~220 · 걷기 100~150. Web Audio 로 박자를 미리 예약해서 침(코드로 만든 소리).
+// 케이던스 소리(⑱-9 공통 · 케이던스 쪽 아래, 화면 말은 "메트로놈" 대신 "케이던스" — #226): 달리기 150~220 · 걷기 100~150. Web Audio 로 박자를 미리 예약해서 침(코드로 만든 소리).
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/ds";
 import { metronome } from "@/lib/tools-engine/intro";
@@ -36,10 +36,10 @@ export function MetronomeTool() {
   };
   return (
     <ToolCard
-      title="메트로놈"
+      title="케이던스 소리"
       className="te-metro"
       inputs={<>
-        <Choice label="메트로놈" options={[{ value: "run", label: "달리기" }, { value: "walk", label: "걷기" }]} value={mode} onChange={(next) => change({ mode: next, bpm: next === "walk" ? "120" : "170" })} />
+        <Choice label="케이던스 소리" options={[{ value: "run", label: "달리기" }, { value: "walk", label: "걷기" }]} value={mode} onChange={(next) => change({ mode: next, bpm: next === "walk" ? "120" : "170" })} />
         <NumberField label="박자" hint={mode === "run" ? "150~220" : "100~150"} unit="걸음/분" value={values.bpm} onChange={(bpm) => change({ bpm })} error={made.ok ? undefined : made.error} />
       </>}
       result={made.ok ? <Big label="박자 사이" value={(made.intervalMs / 1000).toFixed(2)} unit="초" /> : <ErrorLine>{made.error}</ErrorLine>}

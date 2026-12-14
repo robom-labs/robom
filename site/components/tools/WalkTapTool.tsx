@@ -1,5 +1,5 @@
 "use client";
-// 내 걷기 빠르기(⑱-9 입문): 걸으며 발 디딜 때마다 두드리기 → 분당 걸음 · 빠르기 3단. 걷기 메트로놈(100~150, Web Audio 똑딱).
+// 내 걷기 빠르기(⑱-9 입문): 걸으며 발 디딜 때마다 두드리기 → 분당 걸음 · 빠르기 3단. 걷기 케이던스 소리(100~150, Web Audio 똑딱).
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/ds";
 import { WALK_SPEED_NAME } from "@/lib/blocks/types";
@@ -53,7 +53,7 @@ export function WalkTapTool() {
       share={shareUrl}
       inputs={<>
         <button type="button" className="te-tap" onClick={tap} aria-label="발 디딜 때 두드리기">두드리기 <span className="tl-num">{count ? ` · ${count}` : ""}</span></button>
-        <NumberField label="걷기 메트로놈" hint="100~150" unit="걸음/분" value={values.bpm} onChange={setBpm} error={beat.ok ? undefined : beat.error} />
+        <NumberField label="걷기 케이던스" hint="100~150" unit="걸음/분" value={values.bpm} onChange={setBpm} error={beat.ok ? undefined : beat.error} />
         <div className="te-btns"><Button variant="secondary" size="md" onClick={toggle} aria-pressed={playing}>{playing ? "소리 끄기" : "소리 켜기"}</Button>{spm && <Button variant="text" size="md" onClick={() => setBpm(String(Math.min(150, Math.max(100, spm))))}>잰 빠르기로</Button>}</div>
       </>}
       result={tapError ? <ErrorLine>{tapError}</ErrorLine>

@@ -1,7 +1,7 @@
 "use client";
 // 새 도구 부품(⑱-15): 오류 한 줄 · 여러 개 고르기 칩 · 시각 칸 · 시간 글. 칸 · 결과 틀은 parts.tsx(ToolCard · Big) 그대로.
 import { useId, type ReactNode } from "react";
-import "./engine.css";
+// engine.css 는 쪽 틀(EngineToolPage) · app/tools/page.tsx · app/tools/cadence/page.tsx 가 부른다(부품이 부르면 CSS 만 든 조각, tests/css-chunk).
 
 /** 오류 한 줄(⑨ 11b). */
 export function ErrorLine({ children }: { children: ReactNode }) {

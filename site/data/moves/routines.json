@@ -1,0 +1,941 @@
+{
+ "version": 1,
+ "asOf": "2026-12-11",
+ "routines": [
+  {
+   "id": "warmup-easy-5",
+   "kind": "warmup",
+   "name": "가볍게",
+   "minutes": 5,
+   "items": [
+    {
+     "move": "brisk-walk",
+     "sec": 120,
+     "sets": 1
+    },
+    {
+     "move": "leg-swing-front",
+     "reps": 10,
+     "sets": 1
+    },
+    {
+     "move": "leg-swing-side",
+     "reps": 10,
+     "sets": 1
+    },
+    {
+     "move": "ankle-circle",
+     "reps": 10,
+     "sets": 1
+    },
+    {
+     "move": "easy-jog",
+     "sec": 60,
+     "sets": 1
+    }
+   ]
+  },
+  {
+   "id": "warmup-dynamic-8",
+   "kind": "warmup",
+   "name": "동적",
+   "minutes": 8,
+   "items": [
+    {
+     "move": "brisk-walk",
+     "sec": 60,
+     "sets": 1
+    },
+    {
+     "move": "ankle-circle",
+     "reps": 10,
+     "sets": 1
+    },
+    {
+     "move": "leg-swing-front",
+     "reps": 10,
+     "sets": 1
+    },
+    {
+     "move": "walking-lunge",
+     "reps": 8,
+     "sets": 1
+    },
+    {
+     "move": "butt-kicks",
+     "sec": 20,
+     "sets": 1
+    },
+    {
+     "move": "squat",
+     "reps": 10,
+     "sets": 1
+    },
+    {
+     "move": "high-knees",
+     "sec": 20,
+     "sets": 1
+    },
+    {
+     "move": "a-skip",
+     "m": 20,
+     "sets": 1
+    },
+    {
+     "move": "easy-jog",
+     "sec": 120,
+     "sets": 1
+    }
+   ]
+  },
+  {
+   "id": "warmup-interval-12",
+   "kind": "warmup",
+   "name": "인터벌 전",
+   "minutes": 12,
+   "items": [
+    {
+     "move": "easy-jog",
+     "sec": 300,
+     "sets": 1
+    },
+    {
+     "move": "leg-swing-front",
+     "reps": 10,
+     "sets": 1
+    },
+    {
+     "move": "leg-swing-side",
+     "reps": 10,
+     "sets": 1
+    },
+    {
+     "move": "walking-lunge",
+     "reps": 8,
+     "sets": 1
+    },
+    {
+     "move": "a-skip",
+     "m": 20,
+     "sets": 2
+    },
+    {
+     "move": "butt-kicks",
+     "sec": 20,
+     "sets": 2
+    },
+    {
+     "move": "strides",
+     "m": 80,
+     "sets": 3
+    }
+   ]
+  },
+  {
+   "id": "warmup-cold-10",
+   "kind": "warmup",
+   "name": "추운 날",
+   "minutes": 10,
+   "items": [
+    {
+     "move": "brisk-walk",
+     "sec": 120,
+     "sets": 1
+    },
+    {
+     "move": "hip-circle",
+     "reps": 8,
+     "sets": 1
+    },
+    {
+     "move": "inchworm",
+     "reps": 5,
+     "sets": 1
+    },
+    {
+     "move": "leg-swing-front",
+     "reps": 10,
+     "sets": 1
+    },
+    {
+     "move": "walking-lunge",
+     "reps": 8,
+     "sets": 1
+    },
+    {
+     "move": "easy-jog",
+     "sec": 180,
+     "sets": 1
+    }
+   ]
+  },
+  {
+   "id": "warmup-walk-3",
+   "kind": "warmup",
+   "name": "걷기 전",
+   "minutes": 3,
+   "items": [
+    {
+     "move": "ankle-circle",
+     "reps": 10,
+     "sets": 1
+    },
+    {
+     "move": "leg-swing-front",
+     "reps": 10,
+     "sets": 1
+    },
+    {
+     "move": "calf-raise",
+     "reps": 10,
+     "sets": 1
+    },
+    {
+     "move": "brisk-walk",
+     "sec": 60,
+     "sets": 1
+    }
+   ]
+  },
+  {
+   "id": "warmup-race-15",
+   "kind": "warmup",
+   "name": "대회 날",
+   "minutes": 15,
+   "items": [
+    {
+     "move": "easy-jog",
+     "sec": 360,
+     "sets": 1
+    },
+    {
+     "move": "leg-swing-front",
+     "reps": 10,
+     "sets": 1
+    },
+    {
+     "move": "leg-swing-side",
+     "reps": 10,
+     "sets": 1
+    },
+    {
+     "move": "worlds-greatest",
+     "reps": 4,
+     "sets": 1
+    },
+    {
+     "move": "a-skip",
+     "m": 20,
+     "sets": 2
+    },
+    {
+     "move": "high-knees",
+     "sec": 20,
+     "sets": 2
+    },
+    {
+     "move": "butt-kicks",
+     "sec": 20,
+     "sets": 2
+    },
+    {
+     "move": "strides",
+     "m": 80,
+     "sets": 4
+    }
+   ]
+  },
+  {
+   "id": "cooldown-stretch-5",
+   "kind": "cooldown",
+   "name": "스트레칭",
+   "minutes": 5,
+   "items": [
+    {
+     "move": "calf-stretch",
+     "sec": 25,
+     "sets": 1
+    },
+    {
+     "move": "quad-stretch",
+     "sec": 25,
+     "sets": 1
+    },
+    {
+     "move": "hamstring-stretch",
+     "sec": 25,
+     "sets": 1
+    },
+    {
+     "move": "hip-flexor-stretch",
+     "sec": 25,
+     "sets": 1
+    },
+    {
+     "move": "figure-four",
+     "sec": 25,
+     "sets": 1
+    }
+   ]
+  },
+  {
+   "id": "cooldown-full-10",
+   "kind": "cooldown",
+   "name": "온몸",
+   "minutes": 10,
+   "items": [
+    {
+     "move": "brisk-walk",
+     "sec": 60,
+     "sets": 1
+    },
+    {
+     "move": "calf-stretch",
+     "sec": 30,
+     "sets": 1
+    },
+    {
+     "move": "soleus-stretch",
+     "sec": 30,
+     "sets": 1
+    },
+    {
+     "move": "quad-stretch",
+     "sec": 30,
+     "sets": 1
+    },
+    {
+     "move": "hamstring-stretch",
+     "sec": 30,
+     "sets": 1
+    },
+    {
+     "move": "hip-flexor-stretch",
+     "sec": 30,
+     "sets": 1
+    },
+    {
+     "move": "figure-four",
+     "sec": 30,
+     "sets": 1
+    },
+    {
+     "move": "supine-twist",
+     "sec": 30,
+     "sets": 1
+    },
+    {
+     "move": "childs-pose",
+     "sec": 30,
+     "sets": 1
+    },
+    {
+     "move": "chest-stretch",
+     "sec": 30,
+     "sets": 1
+    }
+   ]
+  },
+  {
+   "id": "cooldown-foam-8",
+   "kind": "cooldown",
+   "name": "폼롤러",
+   "minutes": 8,
+   "items": [
+    {
+     "move": "roll-calf",
+     "sec": 45,
+     "sets": 1
+    },
+    {
+     "move": "roll-quad",
+     "sec": 45,
+     "sets": 1
+    },
+    {
+     "move": "roll-hams",
+     "sec": 45,
+     "sets": 1
+    },
+    {
+     "move": "roll-glute",
+     "sec": 45,
+     "sets": 1
+    },
+    {
+     "move": "roll-upper-back",
+     "sec": 45,
+     "sets": 1
+    }
+   ]
+  },
+  {
+   "id": "cooldown-calf-foot-6",
+   "kind": "cooldown",
+   "name": "종아리 · 발",
+   "minutes": 6,
+   "items": [
+    {
+     "move": "calf-stretch",
+     "sec": 30,
+     "sets": 1
+    },
+    {
+     "move": "soleus-stretch",
+     "sec": 30,
+     "sets": 1
+    },
+    {
+     "move": "foot-stretch",
+     "sec": 30,
+     "sets": 1
+    },
+    {
+     "move": "shin-stretch",
+     "sec": 20,
+     "sets": 1
+    },
+    {
+     "move": "roll-calf",
+     "sec": 45,
+     "sets": 1
+    }
+   ]
+  },
+  {
+   "id": "cooldown-hip-8",
+   "kind": "cooldown",
+   "name": "고관절",
+   "minutes": 8,
+   "items": [
+    {
+     "move": "hip-flexor-stretch",
+     "sec": 30,
+     "sets": 1
+    },
+    {
+     "move": "figure-four",
+     "sec": 30,
+     "sets": 1
+    },
+    {
+     "move": "pigeon",
+     "sec": 30,
+     "sets": 1
+    },
+    {
+     "move": "butterfly",
+     "sec": 30,
+     "sets": 1
+    },
+    {
+     "move": "adductor-stretch",
+     "sec": 30,
+     "sets": 1
+    },
+    {
+     "move": "roll-glute",
+     "sec": 45,
+     "sets": 1
+    }
+   ]
+  },
+  {
+   "id": "cooldown-long-15",
+   "kind": "cooldown",
+   "name": "장거리 뒤",
+   "minutes": 15,
+   "items": [
+    {
+     "move": "brisk-walk",
+     "sec": 120,
+     "sets": 1
+    },
+    {
+     "move": "calf-stretch",
+     "sec": 30,
+     "sets": 1
+    },
+    {
+     "move": "soleus-stretch",
+     "sec": 30,
+     "sets": 1
+    },
+    {
+     "move": "quad-stretch",
+     "sec": 30,
+     "sets": 1
+    },
+    {
+     "move": "hamstring-stretch",
+     "sec": 30,
+     "sets": 1
+    },
+    {
+     "move": "hip-flexor-stretch",
+     "sec": 30,
+     "sets": 1
+    },
+    {
+     "move": "pigeon",
+     "sec": 30,
+     "sets": 1
+    },
+    {
+     "move": "roll-calf",
+     "sec": 45,
+     "sets": 1
+    },
+    {
+     "move": "roll-quad",
+     "sec": 45,
+     "sets": 1
+    },
+    {
+     "move": "roll-glute",
+     "sec": 45,
+     "sets": 1
+    },
+    {
+     "move": "childs-pose",
+     "sec": 30,
+     "sets": 1
+    }
+   ]
+  },
+  {
+   "id": "drill-basic-6",
+   "kind": "drill",
+   "name": "기본 드릴",
+   "minutes": 6,
+   "items": [
+    {
+     "move": "a-march",
+     "m": 20,
+     "sets": 2
+    },
+    {
+     "move": "a-skip",
+     "m": 20,
+     "sets": 2
+    },
+    {
+     "move": "high-knees",
+     "sec": 20,
+     "sets": 2
+    },
+    {
+     "move": "butt-kicks",
+     "sec": 20,
+     "sets": 2
+    },
+    {
+     "move": "carioca",
+     "m": 20,
+     "sets": 2
+    },
+    {
+     "move": "strides",
+     "m": 60,
+     "sets": 2
+    }
+   ]
+  },
+  {
+   "id": "drill-cadence-5",
+   "kind": "drill",
+   "name": "케이던스",
+   "minutes": 5,
+   "items": [
+    {
+     "move": "ankle-circle",
+     "reps": 10,
+     "sets": 1
+    },
+    {
+     "move": "high-knees",
+     "sec": 15,
+     "sets": 2,
+     "restSec": 20
+    },
+    {
+     "move": "butt-kicks",
+     "sec": 15,
+     "sets": 2,
+     "restSec": 20
+    },
+    {
+     "move": "strides",
+     "m": 60,
+     "sets": 2
+    }
+   ]
+  },
+  {
+   "id": "drill-hill-6",
+   "kind": "drill",
+   "name": "언덕 전",
+   "minutes": 6,
+   "items": [
+    {
+     "move": "leg-swing-front",
+     "reps": 10,
+     "sets": 1
+    },
+    {
+     "move": "a-march",
+     "m": 20,
+     "sets": 2
+    },
+    {
+     "move": "a-skip",
+     "m": 20,
+     "sets": 2
+    },
+    {
+     "move": "high-knees",
+     "sec": 20,
+     "sets": 2
+    },
+    {
+     "move": "calf-raise",
+     "reps": 12,
+     "sets": 1
+    },
+    {
+     "move": "strides",
+     "m": 80,
+     "sets": 2
+    }
+   ]
+  },
+  {
+   "id": "drill-speed-8",
+   "kind": "drill",
+   "name": "스피드 전",
+   "minutes": 8,
+   "items": [
+    {
+     "move": "leg-swing-front",
+     "reps": 10,
+     "sets": 1
+    },
+    {
+     "move": "leg-swing-side",
+     "reps": 10,
+     "sets": 1
+    },
+    {
+     "move": "a-skip",
+     "m": 20,
+     "sets": 2
+    },
+    {
+     "move": "high-knees",
+     "sec": 20,
+     "sets": 2
+    },
+    {
+     "move": "butt-kicks",
+     "sec": 20,
+     "sets": 2
+    },
+    {
+     "move": "strides",
+     "m": 80,
+     "sets": 3
+    }
+   ]
+  },
+  {
+   "id": "strength-beginner-10",
+   "kind": "strength",
+   "name": "초보",
+   "minutes": 10,
+   "items": [
+    {
+     "move": "squat",
+     "reps": 10,
+     "sets": 2,
+     "restSec": 30
+    },
+    {
+     "move": "bridge",
+     "reps": 12,
+     "sets": 2,
+     "restSec": 30
+    },
+    {
+     "move": "calf-raise",
+     "reps": 15,
+     "sets": 2,
+     "restSec": 30
+    },
+    {
+     "move": "plank",
+     "sec": 20,
+     "sets": 2,
+     "restSec": 30
+    }
+   ]
+  },
+  {
+   "id": "strength-core-10",
+   "kind": "strength",
+   "name": "코어",
+   "minutes": 10,
+   "items": [
+    {
+     "move": "plank",
+     "sec": 30,
+     "sets": 2,
+     "restSec": 20
+    },
+    {
+     "move": "side-plank",
+     "sec": 20,
+     "sets": 2,
+     "restSec": 20
+    },
+    {
+     "move": "dead-bug",
+     "reps": 8,
+     "sets": 2,
+     "restSec": 20
+    },
+    {
+     "move": "bird-dog",
+     "reps": 8,
+     "sets": 2,
+     "restSec": 20
+    }
+   ]
+  },
+  {
+   "id": "strength-glute-12",
+   "kind": "strength",
+   "name": "엉덩이",
+   "minutes": 12,
+   "items": [
+    {
+     "move": "bridge",
+     "reps": 12,
+     "sets": 2,
+     "restSec": 30
+    },
+    {
+     "move": "single-leg-bridge",
+     "reps": 8,
+     "sets": 2,
+     "restSec": 30
+    },
+    {
+     "move": "clamshell",
+     "reps": 12,
+     "sets": 2,
+     "restSec": 20
+    },
+    {
+     "move": "side-leg-raise",
+     "reps": 10,
+     "sets": 2,
+     "restSec": 20
+    },
+    {
+     "move": "band-walk",
+     "reps": 10,
+     "sets": 2,
+     "restSec": 20
+    }
+   ]
+  },
+  {
+   "id": "strength-calf-8",
+   "kind": "strength",
+   "name": "종아리",
+   "minutes": 8,
+   "items": [
+    {
+     "move": "calf-raise",
+     "reps": 15,
+     "sets": 2,
+     "restSec": 20
+    },
+    {
+     "move": "bent-knee-calf-raise",
+     "reps": 15,
+     "sets": 2,
+     "restSec": 20
+    },
+    {
+     "move": "single-calf-raise",
+     "reps": 10,
+     "sets": 2,
+     "restSec": 20
+    },
+    {
+     "move": "toe-raise",
+     "reps": 20,
+     "sets": 1
+    }
+   ]
+  },
+  {
+   "id": "strength-ankle-8",
+   "kind": "strength",
+   "name": "발목",
+   "minutes": 8,
+   "items": [
+    {
+     "move": "single-leg-balance",
+     "sec": 30,
+     "sets": 2,
+     "restSec": 15
+    },
+    {
+     "move": "toe-raise",
+     "reps": 15,
+     "sets": 2,
+     "restSec": 20
+    },
+    {
+     "move": "single-calf-raise",
+     "reps": 10,
+     "sets": 2,
+     "restSec": 20
+    },
+    {
+     "move": "ankle-circle",
+     "reps": 10,
+     "sets": 1
+    }
+   ]
+  },
+  {
+   "id": "strength-knee-12",
+   "kind": "strength",
+   "name": "무릎 지킴",
+   "minutes": 12,
+   "items": [
+    {
+     "move": "squat",
+     "reps": 12,
+     "sets": 2,
+     "restSec": 30
+    },
+    {
+     "move": "step-up",
+     "reps": 8,
+     "sets": 2,
+     "restSec": 30
+    },
+    {
+     "move": "side-leg-raise",
+     "reps": 10,
+     "sets": 2,
+     "restSec": 20
+    },
+    {
+     "move": "single-leg-bridge",
+     "reps": 8,
+     "sets": 2,
+     "restSec": 30
+    },
+    {
+     "move": "single-leg-balance",
+     "sec": 30,
+     "sets": 2,
+     "restSec": 15
+    }
+   ]
+  },
+  {
+   "id": "strength-full-20",
+   "kind": "strength",
+   "name": "온몸",
+   "minutes": 20,
+   "items": [
+    {
+     "move": "squat",
+     "reps": 12,
+     "sets": 3,
+     "restSec": 45
+    },
+    {
+     "move": "lunge",
+     "reps": 10,
+     "sets": 2,
+     "restSec": 45
+    },
+    {
+     "move": "single-leg-bridge",
+     "reps": 10,
+     "sets": 2,
+     "restSec": 30
+    },
+    {
+     "move": "calf-raise",
+     "reps": 15,
+     "sets": 2,
+     "restSec": 30
+    },
+    {
+     "move": "plank",
+     "sec": 30,
+     "sets": 2,
+     "restSec": 30
+    },
+    {
+     "move": "side-plank",
+     "sec": 20,
+     "sets": 2,
+     "restSec": 20
+    },
+    {
+     "move": "bird-dog",
+     "reps": 8,
+     "sets": 2,
+     "restSec": 20
+    }
+   ]
+  },
+  {
+   "id": "strength-gear-15",
+   "kind": "strength",
+   "name": "장비 있는 날",
+   "minutes": 15,
+   "items": [
+    {
+     "move": "band-walk",
+     "reps": 10,
+     "sets": 2,
+     "restSec": 30
+    },
+    {
+     "move": "clamshell",
+     "reps": 12,
+     "sets": 2,
+     "restSec": 20
+    },
+    {
+     "move": "rdl",
+     "reps": 10,
+     "sets": 3,
+     "restSec": 40
+    },
+    {
+     "move": "hip-thrust",
+     "reps": 10,
+     "sets": 3,
+     "restSec": 40
+    },
+    {
+     "move": "bulgarian-split-squat",
+     "reps": 8,
+     "sets": 2,
+     "restSec": 30
+    }
+   ]
+  }
+ ]
+}

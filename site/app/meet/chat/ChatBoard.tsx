@@ -3,7 +3,7 @@
 // mode="room" = /meet/chat/room/?room=<id> 방 창(PC는 따로 뜨는 창, 폰은 같은 탭) · 대화 + 방 정보 서랍(다음 정모·규칙·멤버 온도·알림·신고·나가기).
 // 이 화면의 주 버튼은 "보내기" 하나. 다음 정모 띠의 "참석해요"는 흰 바탕 산호 테두리, 참석한 뒤에는 초록 "참석함 ✓".
 import { Fragment, cloneElement, useEffect, useRef, useState, type FormEvent, type CSSProperties, type KeyboardEvent, type ReactElement } from "react";
-import { NoticeButton, OverlayButton } from "@/components/shell/OverlayButton";
+import { OverlayButton } from "@/components/shell/OverlayButton";
 import { A, Modal, buttonClass, toast } from "@/components/ui";
 import {
   AttendButton, Avatar, GoingBar, IcBack, IcCal, IcChat, IcCheck, IcClose, IcExit, IcEyeOff, IcFlag, IcHeart, IcInfo, IcLock, IcMap, IcPhone,
@@ -13,7 +13,7 @@ import {
 import { usePreviewStateParam } from "@/components/meet/preview-state";
 import {
   PREVIEW_JOINED_MEETS, PREVIEW_JOINED_ROOMS, REPORT_REASONS, ROOM_LIMIT, ROOM_LIMIT_PREMIUM, ROOM_MEMBERS, ROOM_RULES, HOME,
-  CREW_CONDITIONS, CREW_OPEN_AT, CREW_RECRUIT_DAYS, RUN_LIMIT, RUN_LIMIT_PREMIUM, findBlocked, meetPlace, meetPreview, whenOf, type ChatItem, type Part, type Room,
+  CREW_CONDITIONS, CREW_RECRUIT_DAYS, RUN_LIMIT, RUN_LIMIT_PREMIUM, findBlocked, meetPlace, meetPreview, whenOf, type ChatItem, type Part, type Room,
 } from "@/data/meet-preview";
 import { MASK_NAMES, maskContacts, maskWarning, type MaskKind } from "@/data/meet-mask";
 import { flagOn } from "@/data/meet-config";
@@ -27,12 +27,15 @@ import { leaveRoomWindow, openRoomWindow, roomHref } from "@/lib/meet-room-windo
 import { ActionLog, BanListModal, ReportActionModal, RoomSettingsModal, actionSentence, previewBans, previewLog, stampWord, type RoomSettingsValue } from "@/components/meet/RoomTools";
 import { SpotMap } from "@/components/meet/SpotMap";
 import { useLiveMeet, useLiveRoom } from "@/components/meet/live";
+import { useGuestAsk } from "@/components/meet/guest-ask";
+import { useRoomMin } from "@/components/meet/room-min";
+import { pollWhileVisible } from "@/lib/live/meet-v2";
 import { useQueryParam } from "@/components/auth/hooks";
 import { LiveAppeal, LiveBirthday, LiveStatus, liveMeetSource, liveState, sanctionInfo } from "@/components/meet/live-source";
 import { SIDO } from "@/data/regions";
 import {
   blockUser, createCrewRoom, errorText, joinRoom, kickMember, leaveRoom, muteMember, pinNotice as pinRoomNotice, reportMessage, reportUser, scheduleRoomClose,
-  atLimit, limitText, sendChat, sendSticker as sendServerSticker, setCoLeader, stickerServerId, transferLeader, KICK_REASONS, ruleLines, type LiveResult, type RoomActionLine,
+  atLimit, sendChat, sendSticker as sendServerSticker, setCoLeader, stickerServerId, transferLeader, KICK_REASONS, ruleLines, type LiveResult, type RoomActionLine,
 } from "@/lib/live";
 import { clockOf, toChatItems, type LiveRoomView } from "@/lib/live/view";
 import { PREMIUM_NOTIFY, PREMIUM_NOTIFY_MESSAGE, PREMIUM_OPEN } from "@/lib/site";
@@ -40,7 +43,6 @@ import { isoPlus } from "@/lib/preview-clock";
 import { usePreviewClock } from "@/lib/use-preview-clock";
 
 const PREVIEW_ME = "피리";
-const APP_ONLY = "새 앱 준비 중";
 
 type ReportTarget = { kind: "msg"; id: string; who: string; text: string; time: string } | { kind: "room"; who: string; roomId?: string };
 
@@ -96,7 +98,6 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
   const [revealed, setRevealed] = useState<Set<string>>(() => new Set());
   const [hidden, setHidden] = useState<Set<string>>(() => new Set());
   const [joinedMeetsPreview, setJoinedMeets] = useState<Set<string>>(() => new Set(PREVIEW_JOINED_MEETS));
-  const [alerts, setAlerts] = useState({ talk: true, meet: true });
   const [regionPick, setRegion] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [report, setReport] = useState<{ target: ReportTarget; step: 1 | 2 | 3; reason: string; detail: string; block: boolean } | null>(null);
@@ -115,6 +116,12 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
   const [stickerPick, setStickerPick] = useState<StickerItem | null>(null);
   const [newBelow, setNewBelow] = useState(false);
   const stickRef = useRef(true);
+  // [이전 말 더 보기]: 누르기 전 "맨 아래에서 떨어진 거리" — 옛 말이 위에 붙은 뒤 보던 자리를 그대로 둔다.
+  const olderGap = useRef<number | null>(null);
+  // 손님 문(3-1 B-9): 로그인 창구가 붙은 빌드에서 손님이 방 만들기 · 들어가기 · 보내기를 누르면 그 자리에서 로그인 시트.
+  const askLogin = useGuestAsk(Boolean(live));
+  // 방이 열리는 인원 = 서버 스위치(meet.room_min_members). 꺼짐·못 읽음 = 옛 3명.
+  const roomMin = useRoomMin(live ? live.roomMin : null);
   // 몰래 모드(§55-2): 방 창에서만. 테마·글자 진하기·배경 숨기기 등은 이 브라우저에만 저장.
   const [stealth, setStealth] = useStealth();
   const [stealthOpen, setStealthOpen] = useState(false);
@@ -188,7 +195,6 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
   const blocked = findBlocked(draft);
   const myRooms = live ? (src?.myRooms ?? []) : joinedRooms.map((id) => roomOf(id)!);
   const unread = myRooms.reduce((sum, item) => sum + (readRooms.has(item.id) ? 0 : item.unread), 0);
-  const weekMeets = new Set(myRooms.map((item) => item.meetId).filter(Boolean)).size;
   const nextMeet = room?.meetId ? findMeetAny(room.meetId) : undefined;
   const going = (id: string, base: number) => (live ? base : base + (joinedMeets.has(id) ? 1 : 0) - (PREVIEW_JOINED_MEETS.includes(id) ? 1 : 0));
   // 한도 null = 무제한(프리미엄 §15-20). 숫자는 서버 값만 쓴다(미리 보기는 무료 한도).
@@ -211,6 +217,7 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
   useEffect(() => {
     const box = scroller();
     if (mode !== "room" || !box || !itemCount) return;
+    if (olderGap.current !== null) { box.scrollTop = box.scrollHeight - olderGap.current; olderGap.current = null; return; }
     if (stickRef.current) box.scrollTop = box.scrollHeight;
     else setNewBelow(true);
   }, [mode, itemCount]);
@@ -234,7 +241,25 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
     window.addEventListener("focus", again);
     return () => window.removeEventListener("focus", again);
   }, [mode, live]);
+  // 목록 창이 보이는 동안 60초마다 안 읽은 수 · 마지막 말만 가볍게(list_room_groups 한 번). 처음 한 번은 위에서 이미 읽음.
+  const refreshRoomsRef = useRef(live?.refreshRooms);
+  useEffect(() => { refreshRoomsRef.current = live?.refreshRooms; });
+  const hasLive = Boolean(live);
+  useEffect(() => {
+    if (mode !== "list" || !hasLive) return;
+    let first = true;
+    return pollWhileVisible(document, () => {
+      if (first) { first = false; return; }
+      void refreshRoomsRef.current?.();
+    }, 60_000);
+  }, [mode, hasLive]);
   useEffect(() => { if (infoOpen) infoCloseRef.current?.focus(); }, [infoOpen]);
+  const loadOlder = async () => {
+    const box = scroller();
+    olderGap.current = box ? box.scrollHeight - box.scrollTop : null;
+    const added = await roomData.loadOlder();
+    if (!added) olderGap.current = null;
+  };
 
   const openRoom = (id: string) => {
     // 목록에서는 방마다 따로 뜨는 창(폰은 같은 탭 꽉 찬 창).
@@ -255,6 +280,7 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
 
   const join = (id: string) => {
     if (joinedRooms.includes(id)) return;
+    if (askLogin("톡방에 들어가려면")) return;
     if (state === "sanction") { toast("제재 중 · 톡방 들어가기 막힘"); return; }
     // 한도는 크루방만 셈(공식 동네방은 안 셈, 서버와 같음).
     const countsLimit = live ? (roomOf(id) as LiveRoomView | undefined)?.kind === "crew" : !roomOf(id)?.official;
@@ -265,7 +291,7 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
   const agreeAndJoin = (id: string) => {
     setRulesFor(null);
     if (live) {
-      void act(() => joinRoom(live.db, id, true), (data) => (data.status === "open" ? `들어감 · ${roomOf(id)?.name}` : "들어감 · 3명 모이면 대화 시작")).then((data) => { if (data) openRoom(id); });
+      void act(() => joinRoom(live.db, id, true), (data) => (data.status === "open" ? `들어감 · ${roomOf(id)?.name}` : `들어감 · ${roomMin}명 모이면 대화 시작`)).then((data) => { if (data) openRoom(id); });
       return;
     }
     setJoinedRooms((prev) => [...prev, id]);
@@ -274,6 +300,7 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
   };
   const runCount = live ? live.eligibility?.limits.crewRoomsOwned.used ?? 0 : myCrews.length;
   const openCrew = () => {
+    if (askLogin("크루방을 만들려면")) return;
     if (state === "sanction") { toast("제재 중 · 크루방 만들기 막힘"); return; }
     setCrewOpen(true);
   };
@@ -281,7 +308,7 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
     const name = maskContacts(crewName.trim()).parts.map((part) => (part.t === "text" ? part.v : part.label)).join("").trim();
     if (live) {
       if (!name || atLimit(runCount, runLimit) || atLimit(crewJoined, roomLimit) || busy) return;
-      void act(() => createCrewRoom(live.db, { title: name, regionCode: live.me.regionKey, rulesAgreed: true }), (data) => `모집 중 1/${CREW_OPEN_AT}명 · ${data.title}`).then((data) => {
+      void act(() => createCrewRoom(live.db, { title: name, regionCode: live.me.regionKey, rulesAgreed: true }), (data) => (data.status === "recruiting" ? `모집 중 1/${roomMin}명 · ${data.title}` : `크루방 열림 · ${data.title}`)).then((data) => {
         if (!data) return;
         setCrewOpen(false);
         setCrewName("");
@@ -290,13 +317,13 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
       return;
     }
     if (!name || runCount >= RUN_LIMIT || crewJoined >= ROOM_LIMIT) return;
-    const crew: MyRoom = { id: `my-crew-${Date.now()}`, name, type: "크루", area: HOME.label, members: 1, host: ME, last: { who: ME, text: "크루방 만듦", time: clock() }, unread: 0, sido: HOME.sido, recruiting: true };
+    const crew: MyRoom = { id: `my-crew-${Date.now()}`, name, type: "크루", area: HOME.label, members: 1, host: ME, last: { who: ME, text: "크루방 만듦", time: clock() }, unread: 0, sido: HOME.sido, recruiting: roomMin > 1 };
     setMyCrews((prev) => [...prev, crew]);
     setJoinedRooms((prev) => [...prev, crew.id]);
     setCrewOpen(false);
     setCrewName("");
     openRoom(crew.id);
-    toast(`모집 중 1/${CREW_OPEN_AT}명 · ${crew.name}`);
+    toast(crew.recruiting ? `모집 중 1/${roomMin}명 · ${crew.name}` : `크루방 열림 · ${crew.name}`);
   };
 
   const leave = (id: string) => {
@@ -335,6 +362,7 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
   })();
   const sendSticker = (sticker: StickerItem) => {
     if (!room || myStreak >= STICKER_STREAK_MAX) return;
+    if (askLogin("톡을 보내려면")) return;
     // 1개 보내면 미리 보기와 고르는 판을 닫고 맨 아래로(카톡처럼).
     setStickerPick(null);
     setPickerOpen(false);
@@ -357,6 +385,7 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
     stickRef.current = true;
     const text = draft.trim();
     if (!room || !text || blocked) return;
+    if (askLogin("톡을 보내려면")) return;
     if (live) {
       // 가림은 서버가 한다(send_chat 이 가린 말과 경고 한 줄을 돌려준다). 답장 표시는 아직 서버에 없음.
       if (busy) return;
@@ -408,7 +437,7 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
             <b className="mc-roombtn-name">{item.name}</b>
             <span className="mc-roombtn-last">{last?.k === "msg" ? `나: ${plain(last.parts)}` : item.last.who ? `${item.last.who}: ${item.last.text}` : item.last.text}</span>
             <span className="mc-roombtn-meta"><span className="mc-type" data-type={item.type}>{item.type}</span>{item.official && <OfficialBadge />}<span>{item.area}{item.official ? "" : ` · ${item.members}명`}</span>{next && <span className="mc-roombtn-next"><IcCal size={12} />정모 {whenOf(next).big}</span>}</span>
-            {(item as MyRoom).recruiting && <span className="mc-recruit">모집 중 {live ? item.members : 1}/{CREW_OPEN_AT}명 · {CREW_RECRUIT_DAYS}일 뒤 자동 닫힘</span>}
+            {(item as MyRoom).recruiting && <span className="mc-recruit">모집 중 {live ? item.members : 1}/{roomMin}명 · {CREW_RECRUIT_DAYS}일 뒤 자동 닫힘</span>}
           </span>
           <span className="mc-roombtn-side">
             {time && <small>{time}</small>}
@@ -470,6 +499,8 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
               <div className="mc-sido" role="group" aria-label="시·도 고르기">
                 {SIDO.map((item) => {
                   const n = allRooms.filter((r) => r.sido === item.name && !joinedRooms.includes(r.id)).length;
+                  // 0개 시·도는 접는다(고른 칩은 남김). 3-1 B-5.
+                  if (n === 0 && region !== item.name) return null;
                   return <button key={item.name} type="button" className="mt-fchip" data-zero={n === 0 || undefined} aria-pressed={region === item.name} onClick={() => setRegion(item.name)}>{item.name} <small>{n}</small></button>;
                 })}
               </div>
@@ -477,7 +508,6 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
             {regionRooms.length > 0 ? <ul className="mc-other">{regionRooms.map((item) => otherRow(item))}</ul> : (
               <div className="mc-none mc-none--col">
                 <span>{q ? `"${q}" 톡방 없음` : `${region} 톡방 0개`}</span>
-                {!q && <NoticeButton className={buttonClass({ size: "sm" })} message="알림: 새 앱 준비 중">생기면 알림</NoticeButton>}
               </div>
             )}
           </section>
@@ -659,7 +689,7 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
           <RoomIcon room={room} size={42} />
           <div className="mc-chat-t">
             <h2 id="mc-room-name">{room.name}</h2>
-            <p><span className="mc-type" data-type={room.type}>{room.type}</span>{room.official && <OfficialBadge />}{room.area}{room.official ? "" : ` · ${room.members}명`}{room.recruiting && <span className="mc-recruit">모집 중 {live ? room.members : 1}/{CREW_OPEN_AT}명</span>}{!joined && <span className="mc-previewtag">{live ? "들어가기 전" : "미리 보기"}</span>}</p>
+            <p><span className="mc-type" data-type={room.type}>{room.type}</span>{room.official && <OfficialBadge />}{room.area}{room.official ? "" : ` · ${room.members}명`}{room.recruiting && <span className="mc-recruit">모집 중 {live ? room.members : 1}/{roomMin}명</span>}{!joined && <span className="mc-previewtag">{live ? "들어가기 전" : "미리 보기"}</span>}</p>
           </div>
           <span className="mc-headtools">{headTools}</span>
           <button type="button" className={`${buttonClass({ size: "sm" })} mc-infobtn`} aria-label="정보" aria-expanded={infoOpen} aria-controls="mc-info" onClick={() => setInfoOpen((value) => !value)}><IcInfo size={16} /><span className="mc-infobtn-t">정보</span></button>
@@ -684,6 +714,7 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
       )}
       <div className="mc-log" role="log" aria-label={`${room.name} 대화`} tabIndex={0}>
         <ol className="mc-list">
+          {live && joined && roomData.hasOlder && <li className="mc-day"><button type="button" className={`${buttonClass({ size: "sm", variant: "quiet" })} mc-older`} onClick={() => void loadOlder()} disabled={roomData.olderBusy}>이전 말 더 보기</button></li>}
           {items.map(renderItem)}
           {live && !joined && <li className="mc-day"><span>들어가면 대화 보임</span></li>}
           {live && joined && roomData.status === "loading" && <li className="mc-day"><span>불러오는 중</span></li>}
@@ -700,17 +731,14 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
         <div className="mc-compose"><p className="mc-readonly"><IcLock size={15} />말 막기 중 · 읽기만 가능</p></div>
       ) : joined && room.recruiting ? (
         <div className="mc-compose mc-compose--recruit">
-          <p className="mc-recruit-big"><b>모집 중 {live ? room.members : 1}/{CREW_OPEN_AT}명</b><small>{CREW_OPEN_AT}명이 되면 대화 시작 · {CREW_RECRUIT_DAYS}일 안에 못 채우면 자동 닫힘</small></p>
+          <p className="mc-recruit-big"><b>모집 중 {live ? room.members : 1}/{roomMin}명</b><small>{roomMin}명이 되면 대화 시작 · {CREW_RECRUIT_DAYS}일 안에 못 채우면 자동 닫힘</small></p>
         </div>
       ) : joined && liveRoom && liveRoom.status === "paused" ? (
         <div className="mc-compose mc-compose--recruit">
-          <p className="mc-recruit-big"><b>{room.members}/{CREW_OPEN_AT}명 · 대화 멈춤</b><small>{CREW_OPEN_AT}명이 되면 대화 시작 · 1:1 대화 없음</small></p>
+          <p className="mc-recruit-big"><b>{room.members}/{roomMin}명 · 대화 멈춤</b><small>{roomMin}명이 되면 대화 시작</small></p>
         </div>
       ) : joined ? (
         <div className="mc-compose">
-          <div className="mc-attach" role="group" aria-label="보내기 더하기">
-            {["사진", "코스", "정모", "투표", "내 기록"].map((label) => <NoticeButton key={label} className="mc-attach-btn" message={`${label}: ${APP_ONLY}`}>{label}</NoticeButton>)}
-          </div>
           {blocked && (
             <p className="mc-blocked" id="mc-blocked" role="alert"><IcShield size={16} />이 말은 보낼 수 없어요<s>{blocked}</s></p>
           )}
@@ -818,18 +846,12 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
           </section>
         )}
 
-        <section className="mc-isec" aria-labelledby="mc-i-rules">
-          <div className="mc-isec-head"><h3 id="mc-i-rules">톡방 규칙</h3>{roomPace && <small className="mc-isec-meta num">페이스 {roomPace}</small>}</div>
-          {roomRules.length > 0 && <ol className="rt-join-list rt-join-list--info" aria-label="이 방 규칙">{roomRules.map((rule, index) => <li key={index}><span className="rt-n" aria-hidden="true">{index + 1}</span>{rule}</li>)}</ol>}
-          <ul className="mc-rules">
-            {ROOM_RULES.map((rule) => (
-              <li key={rule.title}>
-                <span className="mc-rule-ic" data-k={rule.icon}>{rule.icon === "heart" ? <IcHeart size={16} /> : rule.icon === "lock" ? <IcLock size={16} /> : <IcCal size={16} />}</span>
-                <span><b>{rule.title}</b><small>{rule.text}</small></span>
-              </li>
-            ))}
-          </ul>
-        </section>
+        {(roomRules.length > 0 || roomPace) && (
+          <section className="mc-isec" aria-labelledby="mc-i-rules">
+            <div className="mc-isec-head"><h3 id="mc-i-rules">톡방 규칙</h3>{roomPace && <small className="mc-isec-meta num">페이스 {roomPace}</small>}</div>
+            {roomRules.length > 0 && <ol className="rt-join-list rt-join-list--info" aria-label="이 방 규칙">{roomRules.map((rule, index) => <li key={index}><span className="rt-n" aria-hidden="true">{index + 1}</span>{rule}</li>)}</ol>}
+          </section>
+        )}
 
         <section className="mc-isec" aria-labelledby="mc-i-mem">
           <div className="mc-isec-head"><h3 id="mc-i-mem">멤버 {room.members}명</h3></div>
@@ -848,17 +870,6 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
           </ul>
         </section>
 
-        {joined && (
-          <section className="mc-isec" aria-labelledby="mc-i-alert">
-            <div className="mc-isec-head"><h3 id="mc-i-alert">알림</h3></div>
-            {([["talk", "새 톡"], ["meet", "정모 · 공지"]] as const).map(([key, label]) => (
-              <div key={key} className="mc-switch-row">
-                <span id={`mc-sw-${key}`}>{label}</span>
-                <button type="button" role="switch" className="mc-switch" aria-checked={alerts[key]} aria-labelledby={`mc-sw-${key}`} onClick={() => { setAlerts((prev) => ({ ...prev, [key]: !prev[key] })); toast(`${label} 알림 ${alerts[key] ? "끔" : "켬"} · 새 앱 준비 중`); }}><i /></button>
-              </div>
-            ))}
-          </section>
-        )}
 
         {isLeader && (
           <section className="mc-isec" aria-labelledby="mc-i-lead">
@@ -903,7 +914,6 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
       <header className="ui-head mc-uihead">
         <div>
           <h1 id="page-title">톡방</h1>
-          <p className="ui-head-meta">안 읽은 톡 <b>{unread}</b> · 톡방 참여 <b>{limitText(crewJoined, roomLimit)}</b> · 운영 <b>{limitText(runCount, runLimit)}</b>{weekMeets > 0 && <> · 이번 주 정모 <b>{weekMeets}</b></>}</p>
         </div>
         <div className="ui-head-actions">
           <A className={buttonClass({})} href="/meet/"><IcCal size={16} />정모·피드</A>
@@ -1154,10 +1164,11 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
           </ul>}
           <ul className="mc-crew-rules">
             <li>만 19세 이상</li>
-            <li>만든 사람 포함 {CREW_OPEN_AT}명이면 열림</li>
-            <li>{CREW_RECRUIT_DAYS}일 안에 {CREW_OPEN_AT}명 미만이면 자동 닫힘</li>
+            {roomMin > 1 ? <>
+              <li>만든 사람 포함 {roomMin}명이면 열림</li>
+              <li>{CREW_RECRUIT_DAYS}일 안에 {roomMin}명 미만이면 자동 닫힘</li>
+            </> : <li>만들면 바로 열림</li>}
             <li>{runLimit === null ? `운영 무제한 · 지금 ${runCount}개` : `운영 ${runLimit}개 · 프리미엄 ${RUN_LIMIT_PREMIUM}개 · 지금 ${runCount}개`}</li>
-            <li>1:1 대화 없음 · {CREW_OPEN_AT}명 이상 방만</li>
             {live && <li>톡방 규칙 3줄 동의 포함</li>}
             {live && live.eligibility && !live.eligibility.canCreateRoom && live.eligibility.roomBlockers.length > 0 && <li>{live.eligibility.roomBlockers.map(errorText).join(" · ")}</li>}
           </ul>

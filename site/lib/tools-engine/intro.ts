@@ -49,7 +49,7 @@ export function easyPace(breath: Breath, kmh?: number | null): Result<{ verdict:
   return ok({ verdict, easyKmh, pace: easyKmh ? 3600 / easyKmh : null });
 }
 
-// ── 걷기 빠르기(두드려 재기) · 메트로놈 ──
+// ── 걷기 빠르기(두드려 재기) · 케이던스 소리 ──
 /** 분당 걸음 → 걷기 빠르기 3단(CADENCE-Adults: 100걸음 ≈ 보통 세기 · 130걸음 ≈ 센 세기). */
 export const walkBand = (spm: number): WalkSpeed => (spm < 100 ? "easy" : spm < 130 ? "brisk" : "fast");
 /** 두드린 때(ms) → 분당 걸음. 마지막 12번의 간격 가운데 값으로(한 번 늦게 눌러도 덜 흔들림). 4번 넘게 두드려야. */
@@ -63,7 +63,7 @@ export function tapCadence(times: readonly number[]): Result<{ spm: number; band
   if (!num(spm, 40, 250)) return fail("간격이 너무 길거나 짧아요. 다시 두드려 주세요");
   return ok({ spm, band: walkBand(spm), taps: recent.length });
 }
-/** 메트로놈 범위(⑱-9): 달리기 150~220 · 걷기 100~150. */
+/** 케이던스 소리 범위(⑱-9): 달리기 150~220 · 걷기 100~150. */
 export const METRONOME_RANGE = { run: [150, 220], walk: [100, 150] } as const;
 export function metronome(bpm: number, mode: "run" | "walk"): Result<{ intervalMs: number }> {
   const [lo, hi] = METRONOME_RANGE[mode];

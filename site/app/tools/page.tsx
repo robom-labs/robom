@@ -10,6 +10,7 @@ import { TOOL_TIERS, toolsOfTier, type ToolTier } from "@/lib/tools-engine/regis
 import { breadcrumbList, pageMeta } from "@/lib/seo";
 import { SITE_ORIGIN } from "@/lib/site";
 import "@/components/tools/page.css";
+import "@/components/tools/engine.css";
 
 const PATH = "/tools/";
 

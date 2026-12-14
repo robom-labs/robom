@@ -69,7 +69,7 @@ export const TOOL_COPY: Record<string, ToolCopy> = {
   },
   calorie: { glyph: "kcal", sub: "몸무게 · 거리 → kcal" },
   "age-grade": { glyph: "zones", sub: "나이 · 성별 보정" },
-  cadence: { glyph: "cadence", sub: "보폭 · 메트로놈" },
+  cadence: { glyph: "cadence", sub: "보폭 · 박자 소리" },
   treadmill: { glyph: "treadmill", sub: "km/h ↔ 페이스" },
   gap: {
     glyph: "surface", sub: "오르막 페이스 → 평지",
@@ -102,7 +102,7 @@ export const TOOL_COPY: Record<string, ToolCopy> = {
   "walk-tap": {
     glyph: "cadence", sub: "두드려 재는 걸음",
     metaTitle: "내 걷기 빠르기 · 화면을 두드려 분당 걸음 재기",
-    metaDescription: "걸으면서 발 디딜 때마다 화면을 두드리면 분당 걸음 수와 걷기 빠르기(편하게 · 빠르게 · 아주 빠르게)를 알려 줘요. 걷기 메트로놈도 있어요. 가입 없이 무료.",
+    metaDescription: "걸으면서 발 디딜 때마다 화면을 두드리면 분당 걸음 수와 걷기 빠르기(편하게 · 빠르게 · 아주 빠르게)를 알려 줘요. 걷기 케이던스 소리도 있어요. 가입 없이 무료.",
     how: ["분당 걸음: 60초 ÷ 두드린 사이(가운데 값)", "100걸음부터 빠르게 · 130걸음부터 아주 빠르게"],
     basis: [{ label: "Tudor-Locke C 외. CADENCE-Adults. Int J Behav Nutr Phys Act 2019;16:8", href: "https://pubmed.ncbi.nlm.nih.gov/30654810/" }],
   },

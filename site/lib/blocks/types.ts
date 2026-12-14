@@ -117,6 +117,8 @@ export type BlockWorkout = {
   /** 어디서 왔나: 표(fit) · 유명 훈련(named, run-workouts id) · 직접 짜기(custom) · 프로그램(program). */
   source: "fit" | "named" | "custom" | "program";
   ref?: string;
+  /** 거리로 정하는 회차(완주 날, ⑱-2): 있으면 본운동은 이 거리(km)를 채우면 끝이고 min 은 어림 분. */
+  goalKm?: number;
 };
 
 export type Block = {

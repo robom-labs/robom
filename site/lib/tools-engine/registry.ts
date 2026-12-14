@@ -44,7 +44,7 @@ export const TOOLS: readonly ToolDef[] = [
   { slug: "sweat", group: "body", tier: "common", title: "수분 · 땀 손실", inputs: ["달리기 전후 몸무게", "마신 물", "달린 시간"], me: ["weightKg"], ready: true },
   { slug: "calorie", group: "body", tier: "common", title: "칼로리", inputs: ["몸무게", "거리"], me: ["weightKg"], ready: true },
   { slug: "age-grade", group: "body", tier: "pro", title: "나이 · 성별 보정", inputs: ["나이", "성별", "기록"], me: ["age", "race"], ready: false, note: "공개 보정표를 쓰는 조건 확인 뒤(안 되면 뺌 — ⑥-4)" },
-  { slug: "cadence", group: "gear", tier: "common", title: "케이던스 · 메트로놈", inputs: ["케이던스"], me: [], ready: true },
+  { slug: "cadence", group: "gear", tier: "common", title: "케이던스", inputs: ["케이던스"], me: [], ready: true },
   { slug: "treadmill", group: "gear", tier: "common", alsoIn: ["intro"], title: "러닝머신 속도", inputs: ["속도", "경사"], me: [], ready: true },
   { slug: "gap", group: "gear", tier: "pro", title: "언덕 보정", inputs: ["페이스", "경사"], me: [], ready: true },
   { slug: "shoes", group: "gear", tier: "common", title: "러닝화 주행거리", inputs: ["지금까지 km", "한 주에 달리는 km"], me: [], ready: true },

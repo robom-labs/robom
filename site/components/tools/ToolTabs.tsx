@@ -1,14 +1,16 @@
 "use client";
 // 러닝 도구 탭 3개(입문 · 공통 · 고수, ⑱-9). 내 수준 탭이 열린 채(내 값의 최근 기록 → 수준, 없으면 입문). 고른 탭은 주소 ?tab= 에 남김.
 // 세 탭의 칸은 모두 쪽에 그려 두고(검색 · 링크), 고르지 않은 탭은 hidden.
-import { useState, useSyncExternalStore, type KeyboardEvent } from "react";
+// 탭은 주소 ?tab= 가 정본: ? 만 다른 칸으로 뒤로·앞으로 가면 틀(lib/query-nav)이 알려 주고 그 자리에서 탭을 다시 읽는다(새로 읽기 없음, #279).
+import { useReducer, useSyncExternalStore, type KeyboardEvent } from "react";
 import { Glyph, type GlyphName } from "@/components/icons";
 import { A } from "@/components/ui/A";
 import type { FitLevel } from "@/lib/blocks/types";
 import { readMe } from "@/lib/me-values";
 import { levelFromRecord } from "@/lib/plan-engine/levels";
+import { subscribeQueryNav } from "@/lib/query-nav";
 import { TOOL_TIERS, TOOL_TIER_NAME, isToolTier, tierOfLevel, type ToolTier } from "@/lib/tools-engine/registry";
-import "./engine.css";
+// engine.css 는 쪽(app/tools/page.tsx)이 부른다 — 부품이 부르면 CSS 만 든 조각(tests/css-chunk).
 
 export type ToolTile = { slug: string; href: string; title: string; sub: string; glyph: GlyphName; /** 다른 탭 도구(러닝머신 속도 → 입문) */ from?: ToolTier };
 
@@ -24,17 +26,18 @@ function firstTier(): ToolTier {
   const asked = new URLSearchParams(window.location.search).get("tab");
   return isToolTier(asked) ? asked : myTier();
 }
-const noop = () => () => {};
+/** ? 만 바뀐 뒤로·앞으로(틀이 막고 알려 줌) → 주소를 다시 읽음. */
+const subscribeTab = (onChange: () => void) => subscribeQueryNav(() => onChange());
 
 export function ToolTabs({ tiles }: { tiles: Record<ToolTier, readonly ToolTile[]> }) {
-  const [picked, setPicked] = useState<ToolTier | null>(null);
-  const first = useSyncExternalStore(noop, firstTier, () => "intro" as ToolTier);
-  const tab = picked ?? first;
+  // 고르면 주소(?tab=)를 바꾸고 다시 그림 — 그릴 때 firstTier 가 주소를 다시 읽는다.
+  const [, redraw] = useReducer((n: number) => n + 1, 0);
+  const tab = useSyncExternalStore(subscribeTab, firstTier, () => "intro" as ToolTier);
   const choose = (next: ToolTier) => {
-    setPicked(next);
     const url = new URL(window.location.href);
     url.searchParams.set("tab", next);
     window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+    redraw();
   };
   const onKey = (event: KeyboardEvent<HTMLButtonElement>) => {
     const i = TOOL_TIERS.indexOf(tab);

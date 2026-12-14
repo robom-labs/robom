@@ -22,7 +22,7 @@ test("등록부: 42개 도구 + 러닝머신 속도가 입문에도 = 탭 칸 43
   assert.deepEqual(by("intro"), ["걷뛰 타이머", "내 편한 속도 찾기", "내 걷기 빠르기", "주 몇 번 · 무슨 요일", "처음 준비물", "러닝화 고르기", "몇 바퀴", "30분 달리기까지", "내 속도로 5K는", "첫 대회 고르기", "쉬어야 할 신호", "해 지기 전에", "밥 먹고 언제 뛰지", "걷기와 달리기", "만 보는 몇 km", "뛰기 전 · 뒤 5분"]);
   assert.equal(by("common").length, 14);
   assert.equal(by("pro").length, 12);
-  for (const title of ["페이스 3방향", "단위 · 트랙 랩", "기록 예측", "칼로리", "러닝머신 속도", "러닝화 주행거리", "케이던스 · 메트로놈", "제한시간 체크", "D-day · 테이퍼", "수분 · 땀 손실", "물 얼마나", "대회 날 시간표", "응원 시각표", "출발해요"]) assert.ok(by("common").includes(title), title);
+  for (const title of ["페이스 3방향", "단위 · 트랙 랩", "기록 예측", "칼로리", "러닝머신 속도", "러닝화 주행거리", "케이던스", "제한시간 체크", "D-day · 테이퍼", "수분 · 땀 손실", "물 얼마나", "대회 날 시간표", "응원 시각표", "출발해요"]) assert.ok(by("common").includes(title), title);
   for (const title of ["스플릿 · 페이스 밴드", "훈련 페이스", "심박 구간", "VO2max 추정", "주간 거리 · 부하", "보급 계획", "카보로딩", "더위 보정 페이스", "나이 · 성별 보정", "언덕 보정", "목표에서 거꾸로", "트레일 환산 거리"]) assert.ok(by("pro").includes(title), title);
   const cells = T.TOOL_TIERS.reduce((sum, tier) => sum + T.TOOLS.filter((tool) => tool.tier === tier || tool.alsoIn?.includes(tier)).length, 0);
   assert.equal(cells, 43);
@@ -74,7 +74,7 @@ test("걷뛰 타이머: 전체 = 넣은 분 · 달리기/걷기 번갈아 · 틀
   oneLine(T.walkRunPlan(Number.NaN, "1-2"));
 });
 
-test("편한 속도 · 두드려 재기 · 메트로놈", () => {
+test("편한 속도 · 두드려 재기 · 케이던스 소리", () => {
   assert.deepEqual(T.easyPace("talk", 7.5), { ok: true, verdict: "keep", easyKmh: 7.5, pace: 480 });
   assert.equal(T.easyPace("short", 9).verdict, "slower");
   assert.equal(T.easyPace("short", 9).easyKmh, null);

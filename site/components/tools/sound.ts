@@ -47,7 +47,7 @@ export async function keepAwake(): Promise<() => void> {
   } catch { return () => {}; }
 }
 
-/** 메트로놈: 정해진 박자로 미리 예약해서 치기(setInterval 흔들림 없이). 멈출 함수를 돌려줌. */
+/** 케이던스 소리: 정해진 박자로 미리 예약해서 치기(setInterval 흔들림 없이). 멈출 함수를 돌려줌. */
 export function startMetronome(bpm: number, accentEvery = 0): () => void {
   if (!ctx) return () => {};
   const gap = 60 / bpm;

@@ -153,7 +153,7 @@ try {
     const { context, page } = await contextFor();
     const bad = [
       ["/tools/easy-pace/", "그때 속도", "40"],
-      ["/tools/walk-tap/", "걷기 메트로놈", "90"],
+      ["/tools/walk-tap/", "걷기 케이던스", "90"],
       ["/tools/my-5k/", "1km 시간", "1"],
       ["/tools/walk-vs-run/", "시간", "1"],
       ["/tools/walk-vs-run/", "몸무게", "5"],

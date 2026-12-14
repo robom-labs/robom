@@ -2,6 +2,7 @@
 // 새 도구(lib/tools-engine)의 값: 이 기기에 기억 + 주소에 공유할 칸(⑱-9). 순수 규칙은 lib/tools-engine/share.ts.
 // share 에 없는 칸(몸무게 · 키 · 나이 · 심박)은 기기에만 두고 주소에 싣지 않는다.
 import { useCallback, useEffect, useRef, useState } from "react";
+import { subscribeQueryNav } from "@/lib/query-nav";
 import { readStoredState, shapeOf, shareQuery, startState, type ToolState } from "@/lib/tools-engine/share";
 
 export const engineStorageKey = (slug: string) => `robom:tool:${slug}:v1`;
@@ -22,12 +23,17 @@ export function useEngineState<T extends ToolState>(slug: string, defaults: T, s
   }, [values, slug, share, url]);
 
   useEffect(() => {
-    let stored: Partial<T> = {};
-    try { stored = readStoredState(window.localStorage.getItem(engineStorageKey(slug)), shapeOf(first.current)) as Partial<T>; } catch { /* 저장이 막힌 브라우저 */ }
-    const start = startState(first.current, stored, url ? window.location.search : "", share);
-    loaded.current = start;
-    setValues(start);
-    // 처음 한 번만(기억 · 주소 읽기)
+    const read = () => {
+      let stored: Partial<T> = {};
+      try { stored = readStoredState(window.localStorage.getItem(engineStorageKey(slug)), shapeOf(first.current)) as Partial<T>; } catch { /* 저장이 막힌 브라우저 */ }
+      const start = startState(first.current, stored, url ? window.location.search : "", share);
+      loaded.current = start;
+      setValues(start);
+    };
+    read();
+    // ? 만 다른 칸으로 뒤로·앞으로(틀이 막고 알려 줌, lib/query-nav · #279): 새로 읽기 대신 그 자리에서 기억 · 주소를 다시 읽는다.
+    return url ? subscribeQueryNav(read) : undefined;
+    // 처음 한 번만(기억 · 주소 읽기) + 뒤로·앞으로 때
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slug]);
 
