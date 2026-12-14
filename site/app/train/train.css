@@ -323,11 +323,7 @@
 .tr-kcal { font-size: 15px; font-weight: 700; }
 .tr-kcal .num { font-size: 32px; }
 .tr-mac { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
-.tr-mac li { display: grid; grid-template-columns: 48px minmax(0, 1fr) 56px; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; }
-.tr-mac i { height: 8px; border-radius: 4px; background: var(--tr-chip); overflow: hidden; }
-.tr-mac s { display: block; height: 100%; border-radius: 4px; background: var(--tr-lv3); }
-.tr-mac s[data-k="prot"] { background: var(--navy); }
-.tr-mac s[data-k="water"] { background: #5c6b80; }
+.tr-mac li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; }
 .tr-mac b { text-align: right; font-size: 16px; }
 .tr-rcv { display: flex; flex-direction: column; margin-top: 8px; }
 .tr-rcv li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 0; border-top: 1px solid var(--line-soft); }

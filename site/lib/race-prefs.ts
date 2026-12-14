@@ -1,5 +1,5 @@
 "use client";
-// 대회 접수 알림(미리 보기, 3개까지)과 "내 대회"를 이 브라우저에 기억한다(localStorage). 저장이 막혀 있으면 이번 화면에서만 기억한다.
+// 대회 접수 알림(미리 보기 · 숨은 천장은 lib/race-alert-limit)과 "내 대회"를 이 브라우저에 기억한다(localStorage). 저장이 막혀 있으면 이번 화면에서만 기억한다.
 // 진짜 알림은 새 로봄 앱에서 온다. 웹은 고른 것을 기억해 두는 일만 한다.
 // 아직 아무것도 고른 적 없는 손님(미리 보기)은 예시 러너 피리의 내 대회·알림 2개로 시작한다 — 오늘·대회·설정이 같은 값.
 // 예시 러너는 내 자료 한 창구 useRunner()(대개편 0-B)에서만 받는다: 회원·로그인 확인 중에는 피리 값을 쓰지 않는다(12/9 급한 것 4).
@@ -77,14 +77,15 @@ export function setMyRace(id: string) {
 
 const MINE_DISTANCE_KEY = "robom:my-race-distance:v1";
 
-/** 내 대회에서 고른 종목(예: "하프"). 그 대회가 내 대회가 아니면 null. 고른 적 없는 손님은 피리의 종목(안중근 하프). */
+/** 내 대회에서 고른 종목(예: "하프"). 그 대회가 내 대회가 아니면 null.
+ *  고른 적 없는 손님에게는 예시 러너(피리)의 종목을 "내 종목"으로 보이지 않는다(v2 5 대회 2차 · /races/ 와 같은 규칙) —
+ *  손님이 내 대회(예시 러너의 대회 포함)에서 종목 버튼을 눌러 고르면(useGuestDistancePick) 그때부터 그 종목이 내 종목. */
 export function useMyRaceDistance(raceId: string): string | null {
   const mine = useMyRace();
   const raw = useKey(MINE_DISTANCE_KEY);
-  const example = usePreviewExample();
-  if (mine !== raceId) return null;
-  if (raw) { const [id, label] = raw.split("|"); if (id === raceId && label) return label; }
-  return example && raceId === example.myRace.raceId ? example.myRace.distance : null;
+  if (mine !== raceId || !raw) return null;
+  const [id, label] = raw.split("|");
+  return id === raceId && label ? label : null;
 }
 
 export function setMyRaceDistance(raceId: string, label: string) {

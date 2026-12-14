@@ -9,7 +9,7 @@ export const BLOCK_SHORT: Record<BlockKind, string> = { warmup: "준비", run: "
 export const DOT_LABEL_MAX = 5;
 /** 큰 카운트다운: 끝 10초. */
 export const COUNTDOWN_SEC = 10;
-/** 메트로놈 기본 박자(⑱-5). */
+/** 케이던스 소리 기본값(spm, ⑱-5). */
 export const METRO_BPM = 180;
 
 export const isMoveBlock = (kind: BlockKind) => kind !== "run" && kind !== "walk";

@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { chromium, webkit } from "playwright";
 import { startStaticServer } from "./serve-static.mjs";
 import { pinPreviewDay } from "./e2e-preview-day.mjs";
-import { pendingOver, scanOpenPages } from "./lib/open-scan.mjs";
+import { HIDDEN_MARKERS, findForbidden, pendingOver, scanOpenPages, visibleParts } from "./lib/open-scan.mjs";
 import { launchPhase, premiumRoutes, premiumVisible, sitemapPremiumVisible } from "./site-routes.mjs";
 
 const siteRoot = fileURLToPath(new URL("..", import.meta.url));
@@ -23,12 +23,23 @@ const axeSource = await readFile(new URL("../node_modules/axe-core/axe.min.js", 
 const engine = process.env.BROWSER === "webkit" ? webkit : chromium;
 const SESSION_KEY = (await readFile(new URL("../lib/auth/config.ts", import.meta.url), "utf8")).match(/SESSION_STORAGE_KEY = "([^"]+)"/)[1];
 
+/** 22-W1 안내 글(§65-4 · lib/free-notice.ts 와 같은 글자). */
+const NOTICE_SRC = await readFile(new URL("../lib/free-notice.ts", import.meta.url), "utf8");
+const FREE_NOTICE_LEAD = NOTICE_SRC.match(/FREE_NOTICE_LEAD = "([^"]+)"/)[1];
+const FREE_NOTICE_SUB = NOTICE_SRC.match(/FREE_NOTICE_SUB = "([^"]+)"/)[1];
 /** 늘 예외(§65-A ①): 운영 화면. */
 const EXEMPT = [/^\/admin\//];
+/** 22-L1: 이용약관은 고친 약관을 알린 날(data/legal.ts TERMS_22_NOTICE_POSTED)까지만 지금 약관 그대로 둬요(§65-5).
+ *  알린 뒤에는 /terms/ 도 막고, 바뀌기 전 약관 접힘(data-legal-prev)만 예외로 빼고 훑어요(§65-A ①). */
+const TERMS_22_NOTICE_POSTED = (await readFile(new URL("../data/legal.ts", import.meta.url), "utf8")).match(/export const TERMS_22_NOTICE_POSTED: string \| null = (null|"\d{4}-\d{2}-\d{2}");/)?.[1];
+assert.ok(TERMS_22_NOTICE_POSTED, "data/legal.ts 의 TERMS_22_NOTICE_POSTED 줄");
+const PREV_TERMS_FOLD = /<details\b[^>]*\bdata-legal-prev\b[^>]*>[\s\S]*?<\/details>/g;
+const withoutPrevTerms = (route, html) => (route === "/terms/" ? html.replace(PREV_TERMS_FOLD, "") : html);
 /**
  * 다른 묶음이 고칠 쪽(9-8 표). 들어오면 줄을 지운다. 여기 없는 쪽에서 하나라도 찾으면 실패.
  * max = #262 CI(run 48983386917 · chromium · webkit 같음)에서 이 시험이 센 개수. 늘면 실패(줄기만 · "<=") — 줄면 숫자도 줄여 적는다.
  * 대회(22-D1)만 대회 자료가 저절로 늘어 쪽 수가 는다: 늘어난 대회 쪽마다 같은 틀 몫(프리미엄 1 · 링크 1)만 더 허용.
+ * 22-L1 줄의 max 는 약관 · 방침을 함께 센 숫자 — 알린 뒤에는 /terms/ 가 빠져 같은 숫자로 더 좁게 막는다.
  */
 const OPEN_PENDING = [
   { routes: /^\/(today|log|plan|train|me)\//, owner: "22-P1 잠금 풀기(insights · LogAnalysis · RunDetailView · Plan · Train · Today)",
@@ -37,8 +48,11 @@ const OPEN_PENDING = [
     max: { pages: 455, words: { "프리미엄": 456, "사전 체험": 1 }, links: 455, perExtraPage: { words: { "프리미엄": 1 }, links: 1 } } },
   { routes: /^\/meet\//, owner: "22-M1 모임 · 톡 막대(parts · MeetBoard · ChatBoard · meet-preview)",
     max: { pages: 2, words: { "프리미엄": 2, "사전 체험": 2 }, links: 0 } },
-  { routes: /^\/(terms|privacy)\/|^\/welcome\/terms\//, owner: "22-L1 약관 · 방침(data/legal.ts)",
-    max: { pages: 2, words: { "프리미엄": 18, "사전 체험": 6, "11,900": 1, "59,900": 1, "99,000": 1, "129,000": 1 }, links: 3 } },
+  ...(TERMS_22_NOTICE_POSTED === "null"
+    ? [{ routes: /^\/(terms|privacy)\/|^\/welcome\/terms\//, owner: "22-L1 약관 · 방침(data/legal.ts) — 약관은 알린 날(TERMS_22_NOTICE_POSTED)까지 지금 약관 그대로",
+        max: { pages: 2, words: { "프리미엄": 18, "사전 체험": 6, "11,900": 1, "59,900": 1, "99,000": 1, "129,000": 1 }, links: 3 } }]
+    : [{ routes: /^\/privacy\/|^\/welcome\/terms\//, owner: "22-L1 처리방침(#268 · data/legal.ts PRIVACY)",
+        max: { pages: 2, words: { "프리미엄": 18, "사전 체험": 6, "11,900": 1, "59,900": 1, "99,000": 1, "129,000": 1 }, links: 3 } }]),
 ];
 
 async function builtPages() {
@@ -70,7 +84,11 @@ for (const path of premiumRoutes) {
 
 // ── 1. 정적 결과 훑기 ──
 if (!premiumVisible) {
-  const { failures, tally } = scanOpenPages(pages, { exempt: EXEMPT, pending: OPEN_PENDING });
+  const { failures, tally } = scanOpenPages(pages.map(({ route, html }) => ({ route, html: withoutPrevTerms(route, html) })), { exempt: EXEMPT, pending: OPEN_PENDING });
+  // 접힘을 뺀 글만 훑으니, 접힘 안의 가린 부품 표시는 따로 본다(22-W0: 어느 쪽에도 없어야 함).
+  for (const fold of pages.find((item) => item.route === "/terms/")?.html.match(PREV_TERMS_FOLD) ?? []) {
+    for (const marker of HIDDEN_MARKERS) if (fold.includes(marker)) failures.push(`/terms/(바뀌기 전 약관 접힘): ${marker}`);
+  }
   if (tally.size) {
     console.log("다른 묶음 몫(적어 둔 개수보다 늘면 실패 · 그 묶음이 들어오면 OPEN_PENDING 줄을 지움):");
     for (const [owner, row] of tally) console.log(`  ${owner}: ${row.pages}쪽 · ${Object.entries(row.words).map(([w, n]) => `${w} ${n}`).join(" · ")}${row.links ? ` · 링크 ${row.links}` : ""}`);
@@ -87,13 +105,43 @@ if (!premiumVisible) {
     assert.doesNotMatch(html.replace(/<script\b[\s\S]*?<\/script>/g, ""), /11,900|59,900|99,000|129,000|7일 안 전액 환불/, `${path} 값 글 없음`);
   }
   console.log(`open e2e: 정적 ${pages.length}쪽 훑음 · 막는 쪽 찾은 것 0 · 사이트맵 0 · 링크 0`);
+  // 22-W1(§65-10 ⑤): 안내 글은 내 정보 · 설정에만(글자 그대로) · 계정 · 안내 쪽에 "유료 · 30일 전 · 나중에 바뀔" 0.
+  //   러닝 코스 쪽의 "유료"는 주차 · 시설 요금(상품 이야기가 아님)이라 이 눈에서 뺀다 — 약관 · 처리방침은 §65-4 예외.
+  const textOf = (html) => visibleParts(html).map((part) => part.text).join(" ");
+  const withLead = pages.filter(({ html }) => textOf(html).includes(FREE_NOTICE_LEAD)).map(({ route }) => route);
+  assert.deepEqual(withLead, ["/me/", "/settings/"], "안내 글은 내 정보 · 설정에만");
+  for (const route of ["/me/", "/settings/"]) assert.ok(textOf(pages.find((item) => item.route === route).html).includes(FREE_NOTICE_SUB), `${route} 아랫줄`);
+  const LATER = /유료|30일 전|나중에 .*바뀔/;
+  const accountish = pages.filter(({ route }) => /^\/(|today|me|settings|help|support|account\/delete|login|welcome)\/?$/.test(route) || route === "/");
+  assert.ok(accountish.length >= 8, `계정 · 안내 쪽 ${accountish.length}`);
+  const later = accountish.filter(({ html }) => LATER.test(textOf(html))).map(({ route }) => route);
+  assert.deepEqual(later, [], `open: 계정 · 안내 쪽에 유료 · 30일 전 글이 남음\n${later.join("\n")}`);
+  // 고객센터 "이용 한도가 있나요?"(약관 제13 · 14조가 가리키는 글): 정모 · 톡방 · 크루방 숫자가 첫 HTML 에 있다.
+  const help = textOf(pages.find((item) => item.route === "/help/").html);
+  for (const text of ["로봄은 무료인가요?", "이용 한도가 있나요?", "동시에 여는 정모", "들어갈 수 있는 톡방", "운영할 수 있는 크루방", "공식 동네방은 한도 밖"]) assert.ok(help.includes(text), `/help/: ${text}`);
+  // 약관 알림 줄(#271 TERMS_22_NOTICE): 알린 뒤에는 첫 화면 · 오늘에만 한 줄 → /terms/ · 알리기 전에는 어디에도 없음 · ㉒ 금지 낱말 0.
+  const bandOf = (html) => html.match(/<p class="tn-band"[\s\S]*?<\/p>/)?.[0] ?? null;
+  const withBand = pages.filter(({ html }) => bandOf(html)).map(({ route }) => route);
+  assert.deepEqual(withBand, TERMS_22_NOTICE_POSTED === "null" ? [] : ["/", "/today/"], "약관 알림 줄 자리");
+  for (const route of withBand) {
+    const band = bandOf(pages.find((item) => item.route === route).html);
+    assert.match(band, /href="\/terms\/"/, `${route} 알림 줄 → /terms/`);
+    assert.match(textOf(band), /^이용약관이 바뀌어요 · \d{4}년 \d{1,2}월 \d{1,2}일부터$/, `${route} 알림 줄 글`);
+    assert.doesNotMatch(textOf(band), /유료|30일|결제|환불|할인/, `${route} 알림 줄 금지 낱말`);
+    assert.deepEqual(findForbidden(visibleParts(band)), [], `${route} 알림 줄 프리미엄 글 0`);
+  }
+  console.log(`open e2e(22-W1): 약관 알림 줄 ${withBand.join(" · ") || "없음"}`);
+  console.log(`open e2e(22-W1): 안내 글 ${withLead.join(" · ")} · 계정 · 안내 쪽 ${accountish.length}개 유료 · 30일 전 0 · 고객센터 두 질문`);
 } else {
   // paid: 옛 화면이 그대로(§65-10 ⑧).
   const premium = pages.find((item) => item.route === "/premium/")?.html ?? "";
   for (const text of ["11,900", "59,900", "99,000", "129,000", "결제 후 7일 안 전액 환불"]) assert.ok(premium.includes(text), `paid: /premium/ ${text}`);
   assert.doesNotMatch(premium, /<meta name="robots" content="noindex/, "paid: /premium/ 검색 허용");
   assert.ok(pages.find((item) => item.route === "/races/")?.html.includes('class="sh-pm"'), "paid: 머리줄 프리미엄 버튼");
-  console.log("open e2e(paid): /premium/ 값 · 환불 · 머리줄 버튼 그대로");
+  // 22-W1: paid 에는 "모든 기능 무료" 안내 글 · 이용 안내 칸 · 두 질문이 없다(옛 화면 그대로).
+  for (const { route, html } of pages) assert.ok(!html.includes(FREE_NOTICE_LEAD), `paid: ${route} 안내 글 없음`);
+  assert.ok(!pages.find((item) => item.route === "/settings/")?.html.includes('id="st-usage"'), "paid: 이용 안내 칸 없음");
+  console.log("open e2e(paid): /premium/ 값 · 환불 · 머리줄 버튼 그대로 · 안내 글 0");
 }
 
 // ── 2. 브라우저: 넘김(open) 또는 옛 화면(paid) ──
@@ -112,6 +160,21 @@ try {
       await page.waitForURL(`${baseUrl}${want}`, { timeout: 5000 });
       const ms = Date.now() - started;
       console.log(`  ${path} (${member ? "회원" : "손님"}) → ${want} ${ms}ms`);
+      await context.close();
+    }
+    // 약관 알림 줄 높이(폰 390): 한 줄 · 누르는 곳 44px 안에서 가장 낮게(오늘 화면 높이에 더해짐).
+    if (TERMS_22_NOTICE_POSTED !== "null") {
+      const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+      await context.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (route) => route.abort());
+      const page = await context.newPage();
+      for (const path of ["/", "/today/"]) {
+        await page.goto(`${baseUrl}${path}`, { waitUntil: "domcontentloaded" });
+        await page.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')].every((link) => link.sheet));
+        const box = await page.locator(".tn-band").boundingBox();
+        assert.ok(box, `${path} 알림 줄 보임`);
+        assert.ok(box.height <= 44.5, `${path} 알림 줄 높이 ${box.height}px(390 · 한 줄 44px 이하)`);
+        console.log(`  ${path} 약관 알림 줄 390 높이 ${Math.round(box.height)}px`);
+      }
       await context.close();
     }
     // 넘기기 전 화면(스크립트가 꺼진 브라우저 · 글자 맞춤 검사와 같은 눈): 로봄 러너 + [오늘로 가기] 하나, 글 없음.

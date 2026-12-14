@@ -54,7 +54,9 @@ export const runningToolRoutes = [...toolsSource.matchAll(/href: "(\/tools\/[a-z
 export const collectionRoutes = [...toolRoutes, ...runningToolRoutes, ...raceDistanceRoutes, ...raceMonthRoutes, ...raceRegionRoutes];
 export const movedPlaceRoutes = movedSidoSlugs.map((slug) => `/places/${slug}/`);
 /** 회원 화면 미리 보기(예시 자료). 검색에는 올리지 않는다. */
-export const previewRoutes = ["/today/", "/log/", "/plan/", "/plan/new/", "/train/run/", "/train/gym/", "/train/diet/", "/meet/", "/meet/feed/", "/meet/chat/", "/me/", "/settings/"];
+export const previewRoutes = ["/today/", "/log/", "/log/new/", "/plan/", "/plan/new/", "/train/run/", "/train/gym/", "/train/diet/", "/meet/", "/meet/feed/", "/meet/chat/", "/me/", "/settings/"];
+/** 그중 내 플랜 판 · 맞춤 플랜 만들기(⑱): 이 기기의 내 값만 그려 손님 · 회원 같은 화면 — 미리 보기 띠(예시 러너)가 없다. */
+export const ownBoardRoutes = ["/plan/", "/plan/new/"];
 /** v2 틀 1차: 진짜 주소로 옮긴 예전 주소(정적 배포라 쪽 안 한 줄이 넘긴다). /train/ · /train/#gym · /train/#diet → /train/run|gym|diet/. 검색·사이트맵에서 뺀다. */
 export const movedFrameRoutes = ["/train/"];
 /** 톡방 방 창(§55, 공통 틀 없이 꽉 찬 대화 · 방은 ?room=). 검색·사이트맵에서 뺀다. */
