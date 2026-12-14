@@ -6,6 +6,7 @@
 // 무게: 펼친 창만 실시간(use-dock-room), 접힌 띠 · 묶음 · 칩은 방 목록 숫자만 60초에 한 번(lib/talk/poll, 화면이 보일 때만).
 // 창 모양은 이 브라우저에만(lib/talk/store · 기기마다 따로). 끌어서 순서 바꾸기는 기획 방 끌기 부품이 들어오면 store.moveTo 로 붙인다.
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
+import { useIsClient } from "@/lib/use-today";
 import { useBackClose } from "@/lib/back-close";
 import { toast } from "@/components/ui";
 import { IcCal, IcClose, IcEyeOff, IcFlag, IcMap, IcPin, IcSend, IcUsers } from "@/components/meet/parts";
@@ -148,15 +149,21 @@ function markIn(room: DockRoom, name: string, roles: Map<string, RoomMark | null
 
 // ── 화면 크기 ──
 type Viewport = { vw: number; left: number; right: number };
+/** 지금 화면 폭 · 본문 왼쪽 · 오른쪽 곁칸. 브라우저에서만(붙은 뒤 그리는 TalkDockLive 가 첫 그림부터 쓴다). */
+function readViewport(): Viewport {
+  const main = document.querySelector(".sh-main");
+  const left = main ? Math.max(0, Math.round(main.getBoundingClientRect().left)) : 0;
+  const vw = document.documentElement.clientWidth || window.innerWidth;
+  // 오른쪽 곁칸(화면 틀이 내주는 폭, 없으면 0) — 창은 그 왼쪽부터 쌓는다.
+  const right = Math.max(0, Math.round(parseFloat(getComputedStyle(main ?? document.documentElement).getPropertyValue("--frame-right")) || 0));
+  return { vw, left, right };
+}
 function useViewport(): Viewport | null {
-  const [view, setView] = useState<Viewport | null>(null);
+  // 붙은 뒤에만 그려지므로(TalkDock 문) 첫 그림부터 실제 폭을 읽는다 — 칩 · 창이 한 박자 늦게 뜨지 않게.
+  const [view, setView] = useState<Viewport | null>(() => (typeof document === "undefined" ? null : readViewport()));
   useEffect(() => {
     const read = () => {
-      const main = document.querySelector(".sh-main");
-      const left = main ? Math.max(0, Math.round(main.getBoundingClientRect().left)) : 0;
-      const vw = document.documentElement.clientWidth || window.innerWidth;
-      // 오른쪽 곁칸(화면 틀이 내주는 폭, 없으면 0) — 창은 그 왼쪽부터 쌓는다.
-      const right = Math.max(0, Math.round(parseFloat(getComputedStyle(main ?? document.documentElement).getPropertyValue("--frame-right")) || 0));
+      const { vw, left, right } = readViewport();
       setView((prev) => (prev && prev.vw === vw && prev.left === left && prev.right === right ? prev : { vw, left, right }));
     };
     read();
@@ -467,7 +474,14 @@ function BigView({ state, device, source, left }: { state: TalkDockState; device
 }
 
 /** 모든 화면에 따라다니는 톡 창 줄. 지금은 모임 · 톡방 화면 안에서 띄우고, 공용 틀 자리가 생기면 그 자리에 그대로 옮긴다(work/REQUESTS.md). */
+/** 톡 창 자리. 저장된 창 모양은 이 브라우저(localStorage)에만 있어 정적 HTML 에는 늘 빈 자리 — 그래서 화면이 붙는(hydration) 동안은
+ *  아무 일도 하지 않고, 붙은 뒤에 TalkDockLive 를 그린다. 붙는 동안 방 목록 · 미리 보기 계산을 더하지 않아 그 쪽 본문(모임 · 톡방)이
+ *  지금처럼 빨리 붙는다(⑱-19 + 모임 7묶음: /meet/?mine=1 제목이 붙기 전 모습으로 읽히던 틈). */
 export function TalkDock() {
+  return useIsClient() ? <TalkDockLive /> : null;
+}
+
+function TalkDockLive() {
   const state = useDock();
   const view = useViewport();
   const source = useDockSource();

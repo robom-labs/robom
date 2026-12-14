@@ -112,12 +112,15 @@ const server = externalBase ? null : await startStaticServer({ port });
 const browser = await chromium.launch(process.env.PW_EXECUTABLE_PATH ? { executablePath: process.env.PW_EXECUTABLE_PATH } : {});
 pinPreviewDay(browser);
 
-async function withPage(width, height, { signedIn, dock = null, touch = false }, run) {
+async function withPage(width, height, { signedIn, dock = null, touch = false, auth = true }, run) {
   const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: "reduce", hasTouch: touch });
   await ctx.route(/open-meteo\.com/, (route) => route.fulfill({ status: 503, body: "" }));
   await stubKmaWeather(ctx);
-  await ctx.addInitScript((seed) => { window.__robomAuthMock = seed; }, signedIn ? { signedIn: true, state: { termsOk: true, profileOk: true, quizOk: true, appSeen: true } } : { signedIn: false });
-  await ctx.addInitScript(installFakeLiveDb, { me: ME, rooms: LIVE_ROOMS });
+  // auth: false = 로그인 창구가 없는 빌드의 미리 보기 화면(e2e-page-meet 과 같은 꼴 · 모임 정모 카드 · 상세가 보이는 곳).
+  if (auth) {
+    await ctx.addInitScript((seed) => { window.__robomAuthMock = seed; }, signedIn ? { signedIn: true, state: { termsOk: true, profileOk: true, quizOk: true, appSeen: true } } : { signedIn: false });
+    await ctx.addInitScript(installFakeLiveDb, { me: ME, rooms: LIVE_ROOMS });
+  }
   // 처음 한 번만 창 모양을 심는다(다시 읽어도 그 사이 바뀐 모양이 남게).
   if (dock) await ctx.addInitScript(([key, value]) => { if (!sessionStorage.getItem("talk-seeded")) { localStorage.setItem(key, value); sessionStorage.setItem("talk-seeded", "1"); } }, [DOCK_KEY, dock]);
   const page = await ctx.newPage();
@@ -180,6 +183,8 @@ try {
         await Promise.all([page.waitForURL(/\/meet\/chat\/room\/\?room=mapo-hangang$/), row.click()]);
         await page.locator('.tk-chips[data-place="top"] .tk-chip[aria-current="true"]').waitFor();
         await open(page, "/meet/chat/", ".mc-roombtn");
+        // 칩은 이 브라우저에 저장된 창 모양이라 화면이 붙은 뒤 그려진다 — 뜰 때까지 기다린 뒤 개수는 그대로 꼭 1.
+        await page.locator('.tk-dock[data-device="phone"] .tk-chip').first().waitFor();
         assert.equal(await page.locator('.tk-dock[data-device="phone"] .tk-chip').count(), 1, `${width}: 목록 화면에도 열린 방 칩`);
         await Promise.all([page.waitForURL(/room=hapjeong-dawn$/), page.locator(".mc-mine .mc-chatrow", { hasText: "합정 새벽 크루" }).locator(".mc-roombtn").click()]);
         const chips = page.locator('.tk-chips[data-place="top"] .tk-chip');
@@ -200,8 +205,10 @@ try {
         assert.equal(await noOverflow(page), true, `${width}: 칩 줄 가로 넘침 0`);
         await axe(page, `폰 방 창 칩 줄 ${width}`);
         // 모임 화면: 열린 방 칩이 하단바 위에 따라다님 · 누르면 그 방 창.
-        await open(page, "/meet/", ".mf-list .mf-card");
+        // 손님 모임 화면 = 동네별 개수만(⑲ 62-15 ⑩ · .mf--guest, 정모 카드 없음).
+        await open(page, "/meet/", ".mf--guest");
         const dockChips = page.locator('.tk-dock[data-device="phone"] .tk-chip');
+        await dockChips.nth(1).waitFor();
         assert.equal(await dockChips.count(), 2, `${width}: 모임 화면에도 칩 2개`);
         const tabs = await page.locator(".sh-tabs").boundingBox();
         const strip = await page.locator('.tk-dock[data-device="phone"]').boundingBox();
@@ -308,9 +315,15 @@ try {
     const silver = await prof.locator(".rm-mark").innerHTML();
     assert.equal(silver, crownSvg, "③ 금 · 은은 색만 다른 같은 그림");
     await page.keyboard.press("Escape");
-    // 모임 = 정모 찾기(⑲ 19-M1): 카드에는 연 사람이 없어 상세(시트)의 연 사람 줄에 깃발.
+  });
+  // ④ 모임 = 정모 찾기(⑲ 19-M1): 카드에는 연 사람이 없어 상세(시트)의 연 사람 줄에 깃발. 손님은 개수만 보여(62-15 ⑩)
+  //   정모 상세가 열리는 미리 보기 화면(로그인 창구 없는 빌드)에서 본다.
+  await withPage(1440, 1000, { signedIn: false, auth: false }, async (page) => {
     await open(page, "/meet/", ".mf-list .mf-card");
-    await page.locator(".mf-list .mf-card", { hasText: "목요일 저녁 5K" }).locator(".mf-main").click();
+    const pickBtn = page.locator(".mf-list .mf-card", { hasText: "목요일 저녁 5K" }).locator(".mf-main");
+    // 누르기 전에 화면이 붙었는지(hydration) — e2e-page-meet 의 open 과 같은 확인.
+    await pickBtn.evaluate((button) => new Promise((done) => { const tick = () => (Object.keys(button).some((key) => key.startsWith("__react")) ? done() : requestAnimationFrame(tick)); tick(); }));
+    await pickBtn.click();
     const meetSheet = page.locator("dialog.mt-sheet[open]");
     await meetSheet.waitFor();
     assert.equal(await meetSheet.locator('.mt-dd-host .rm-ava[data-role-mark="meetLead"]').count(), 1, "④ 정모 연 사람 줄: 정모 리더 깃발");
