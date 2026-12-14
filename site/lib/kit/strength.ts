@@ -1,6 +1,6 @@
 // 근력 짜기(§64-3 나): buildStrength(분, 자리 · 도구, 초점, 수준, 최근 기록).
 // 오늘 조합 안 동작만 · 칸(부위 · 꼴) · 최근 2번 빼기 · 꼴 번갈아 · 밴드 1/3 이상 · 수준 문 · 목표 분 ±20%.
-import { fitItems, growLow, itemOf, lowLine, lowMaxSets, LOW_MAX_REST, totalSeconds, type ExtraItem } from "./dose";
+import { fitItems, growLow, growToFloor, itemOf, lowLine, lowMaxSets, LOW_MAX_REST, shownMinutes, totalSeconds, type ExtraItem } from "./dose";
 import { byId as sortById, indexMoves, setsFor, strengthOk } from "./filter";
 import { drawOne, freshStep, picksOf, placesOf, prefer, previousAt, type SlotPlace } from "./pick";
 import { kitSeed, seededRandom } from "./rng";
@@ -46,15 +46,16 @@ export type StrengthInput = {
   salt?: string;
 };
 
-export type StrengthRoutine = { focus: string; template: string | null; minutes: number; items: KitItem[]; seconds: number };
+/** minutes = 화면에 보일 분 = 잰 분(shownMinutes · 틀이 없으면 0) · target = 바란 분(가장 짧아도 3분). */
+export type StrengthRoutine = { focus: string; template: string | null; minutes: number; target: number; items: KitItem[]; seconds: number };
 
 /**
- * 초점 · 분 → 근력 틀(그 초점의 틀 중 그 분 이하에서 가장 긴 것, 없으면 가장 짧은 것 · 초점 틀이 없으면 온몸).
+ * 초점 · 분 → 근력 틀(그 초점의 틀 중 그 분 이하에서 가장 긴 것, 없으면 가장 짧은 것 · 초점 틀이 없으면 routines.pick.strength.fallback 초점).
  * band 틀(밴드 15분)은 밴드가 없으면 null.
  */
 export function strengthTableFor(routines: KitRoutines, focus: string, minutes: number, setup: KitSetup): StrengthTemplate | null {
   let tables = routines.strength.filter((table) => table.focus === focus);
-  if (!tables.length) tables = routines.strength.filter((table) => table.focus === "full");
+  if (!tables.length) tables = routines.strength.filter((table) => table.focus === routines.pick.strength.fallback);
   if (!tables.length) return null;
   const under = tables.filter((table) => table.minutes <= minutes);
   const pool = under.length ? under : tables;
@@ -164,7 +165,8 @@ function drawStrength(input: StrengthInput, table: StrengthTemplate, byId: Map<s
       taken.add(next.id);
     }
   });
-  return growLow(fitted, target, byId, { ...limits, extras });
+  // 블록은 가장 짧아도 3분(⑱-1): 그래도 3분 아래면 같은 순서(다음 후보 → 쉬기 60초까지)로 3분까지.
+  return growToFloor(growLow(fitted, target, byId, { ...limits, extras }), target, byId, { ...limits, extras });
 }
 
 /** 근력 한 줄: 칸에 세트 · 쉬기가 있으면 그 값, 없으면 수준 규칙(setsFor) · 동작 기준. */
@@ -179,7 +181,7 @@ export function buildStrength(input: StrengthInput): StrengthRoutine {
   const saved = input.template ? input.routines.strength.find((table) => table.id === input.template) : undefined;
   const table = saved ? (saved.band && !input.setup.band ? null : saved) : strengthTableFor(input.routines, input.focus, minutes, input.setup);
   const focus = saved?.focus ?? input.focus;
-  if (!table) return { focus, template: null, minutes, items: [], seconds: 0 };
+  if (!table) return { focus, template: null, minutes: 0, target: minutes, items: [], seconds: 0 };
   const byId = indexMoves(input.moves);
   const base = input.recent ?? [];
   const run = { ...input, minutes };
@@ -190,5 +192,6 @@ export function buildStrength(input: StrengthInput): StrengthRoutine {
     shown.unshift(picksOf(items));
     items = drawStrength(run, table, byId, [...shown, ...base], r);
   }
-  return { focus, template: table.id, minutes, items, seconds: totalSeconds(items, byId) };
+  const seconds = totalSeconds(items, byId);
+  return { focus, template: table.id, minutes: shownMinutes(seconds), target: minutes, items, seconds };
 }
