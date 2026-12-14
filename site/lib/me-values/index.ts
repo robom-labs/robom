@@ -61,6 +61,7 @@ export function mergeMe(device: MeValues, profile: MeValues | null | undefined):
 
 // ── 기기 저장(브라우저에서만) ──
 const EVENT = "robom:me";
+const FORGET_EVENT = "robom:forget";
 let memory: string | null = null;
 
 export function readMe(): MeValues {
@@ -79,9 +80,12 @@ export function saveMe(values: MeValues): boolean {
 }
 
 export function subscribeMe(onChange: () => void) {
+  // 로그아웃(lib/auth/session forgetThisBrowser → "robom:forget"): 저장을 지운 뒤 이 화면 메모리 값도 비우고 다시 읽는다.
+  const onForget = () => { memory = null; onChange(); };
   window.addEventListener(EVENT, onChange);
   window.addEventListener("storage", onChange);
-  return () => { window.removeEventListener(EVENT, onChange); window.removeEventListener("storage", onChange); };
+  window.addEventListener(FORGET_EVENT, onForget);
+  return () => { window.removeEventListener(EVENT, onChange); window.removeEventListener("storage", onChange); window.removeEventListener(FORGET_EVENT, onForget); };
 }
 
 // ── 내 값에서 나오는 것 ──
