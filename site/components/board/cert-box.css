@@ -1,0 +1,16 @@
+/* ⑳ 기록 → 카드 · [저장] · [인증](20-P2 · 시안 Cert "기록 상세 · 사이트" · "오늘 칩"). 색 · 크기는 토큰만. */
+.cb { display: flex; flex-direction: column; gap: var(--sp-3); }
+.cb-card { width: 100%; max-width: 360px; }
+.cb-acts { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
+/* [인증] = 코랄 테두리 작은 버튼(§63-4 다) */
+.cb .cb-cert { color: var(--c-accent-strong); border-color: var(--c-accent-strong); box-shadow: inset 0 0 0 1px var(--c-accent-strong); background: var(--c-accent-tint); }
+
+/* 같은 날 기록 칩 줄(처음엔 다 켜짐 · 폰에서 옆으로 밀기) */
+.cb-chips { display: flex; gap: var(--sp-2); overflow-x: auto; scrollbar-width: none; }
+.cb-chips::-webkit-scrollbar { display: none; }
+.cb-chip { display: inline-flex; align-items: center; gap: var(--sp-1); flex: none; min-height: var(--tap); padding: 0 var(--sp-3); border: 1.5px solid var(--c-line); border-radius: var(--rad-pill); background: var(--c-surface); color: var(--c-text); font-size: var(--fs-sub); font-weight: var(--fw-bold); }
+.cb-chip[aria-pressed="true"] { border-color: var(--c-text); background: var(--c-text); color: var(--c-bg); }
+
+/* 오늘 칩: [오늘 운동 인증] + ✕ */
+.cb-today { display: flex; align-items: center; gap: var(--sp-1); }
+.cb-x { display: inline-grid; place-items: center; min-width: var(--tap); min-height: var(--tap); border-radius: var(--rad-pill); color: var(--c-text); }

@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 import { APP_UA, openBrowser, recordCard, routeCard, SHEET } from "./e2e-cert-fake.mjs";
 
 const port = Number(process.env.E2E_BOARD_CERT_WRITE_PORT ?? 4224);
-const { withPage, open, axe, fit, noOverflow, calls, noCoords, close } = await openBrowser(port);
+const { withPage, open, axe, fit, noOverflow, calls, sentEver, noCoords, close } = await openBrowser(port);
 const PATH = "/board/write/?tag=cert&from=app";
 const TITLE = "12/12 토 · 템포런 5.2km";
 
@@ -51,7 +51,7 @@ try {
       await page.getByRole("button", { name: "올리기" }).click();
       await page.waitForURL(/\/board\/post\/\?id=mine-/);
       await page.locator("[data-cert-cards]").waitFor();
-      const sent = await calls(page, "create_board_cert_post");
+      const sent = await sentEver(page, "create_board_cert_post");
       assert.equal(sent.length, 1, `${width}: 인증 글 올리기 1번`);
       assert.equal(sent[0].args.p_body, "", `${width}: 본문 0자`);
       assert.equal(sent[0].args.p_title, TITLE);
@@ -105,7 +105,8 @@ try {
       await page.getByRole("button", { name: "올리기" }).click();
       await page.waitForURL(/\/board\/post\/\?id=mine-/);
       await page.locator("[data-cert-cards]").waitFor();
-      const sent = await calls(page, "create_board_cert_post");
+      const sent = await sentEver(page, "create_board_cert_post");
+      assert.equal(sent.length, 1, `${width}: 길 카드 ✕ 뒤 올리기 1번`);
       assert.deepEqual(sent[0].args.p_card.faces, ["stats"], `${width}: 길 카드 ✕ = faces 기록만`);
       assert.doesNotMatch(JSON.stringify(sent[0].args), /"route"|"pts"|"ar"|"trim"/, `${width}: 길 카드 ✕ = route 자료 0`);
       assert.deepEqual(await page.locator(".rc-slide").evaluateAll((els) => els.map((el) => el.dataset.face)), ["record"], `${width}: 글 화면 = 기록 면만`);
@@ -120,7 +121,8 @@ try {
       await page.getByRole("button", { name: "올리기" }).click();
       await page.waitForURL(/\/board\/post\/\?id=mine-/);
       await page.locator("[data-cert-cards]").waitFor();
-      const sent = await calls(page, "create_board_cert_post");
+      const sent = await sentEver(page, "create_board_cert_post");
+      assert.equal(sent.length, 1, `${width}: 기록 카드 한 장 올리기 1번`);
       assert.deepEqual(sent[0].args.p_card.faces, ["stats"], `${width}: 기록 카드 한 장 = 길 카드 아님`);
       assert.equal(sent[0].args.p_card.route, undefined);
       assert.deepEqual(await page.locator(".rc-slide").evaluateAll((els) => els.map((el) => el.dataset.face)), ["record"], `${width}: 길 면 0`);

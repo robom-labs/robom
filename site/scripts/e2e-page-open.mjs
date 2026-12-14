@@ -143,15 +143,6 @@ async function checkUnlocked(browser) {
     assert.equal((await openPage(page, "/log/2026-12-03-tempo/"))?.status(), 200);
     await auditLocks(page, `${width} /log 상세`, ".lgd-cols, .ins-fs, .ins-cp");
     await auditLocks(page, `${width} /log 상세 본문`);
-    // 공유 카드 창(20-P2 가 이 창을 통째로 빼요 — 버튼이 없어지면 이 세 줄도 같이 지워요): 열어서 잠금 칩 0.
-    const share = page.locator('main button:has-text("공유 카드 만들기")').filter({ visible: true }).first();
-    if (await share.count()) {
-      await share.click();
-      await page.locator("dialog[open]").waitFor();
-      await auditLocks(page, `${width} /log 상세 공유 카드 창`, "dialog[open]");
-      await page.keyboard.press("Escape");
-    }
-
     // 오늘: 본문 전체. 준비도 줄(잠겼을 때 "오늘 준비도 · 프리미엄 전용" 흐림 카드이던 자리)이 뜬 뒤에 봐요.
     // 넓은 화면에서는 실내로 바꾼 날만 그 줄이 없어요(e2e-page-today 와 같은 약속). 폰은 [더 보기]에 접혀 있어 펼쳐서 봐요.
     assert.equal((await openPage(page, "/today/"))?.status(), 200);
@@ -173,7 +164,7 @@ async function checkUnlocked(browser) {
     assert.deepEqual(errors, [], `${width}: 쪽 오류`);
     await context.close();
   }
-  console.log("  22-P1: 390·1440 · 훈련(러닝·대회 속도 훈련 창·근력·식단) · 플랜(헬스 6) · 만들기 저장 창 · 기록 · 기록 상세(본문 · 공유 카드 창) · 오늘 본문 · 내 정보 본문 — 잠금 흔적 0");
+  console.log("  22-P1: 390·1440 · 훈련(러닝·대회 속도 훈련 창·근력·식단) · 플랜(헬스 6) · 만들기 저장 창 · 기록 · 기록 상세(본문 · 기록 카드 칸) · 오늘 본문 · 내 정보 본문 — 잠금 흔적 0");
 }
 
 async function builtPages() {
