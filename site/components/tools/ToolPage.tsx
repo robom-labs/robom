@@ -23,6 +23,12 @@ export function toolMeta(id: string): Metadata {
   return pageMeta({ title: tool.metaTitle, description: tool.metaDescription, path: tool.href });
 }
 
+/** 옛 주소 쪽(/tools/training-pace/ 등): canonical 은 새 주소, 검색에서 뺀다(noindex, follow). */
+export function movedToolMeta(id: string): Metadata {
+  const tool = need(id);
+  return pageMeta({ title: tool.metaTitle, description: tool.metaDescription, path: tool.href, index: false });
+}
+
 export function ToolPage({ id, children, after }: { id: string; children: ReactNode; after?: ReactNode }) {
   const tool = need(id);
   return (

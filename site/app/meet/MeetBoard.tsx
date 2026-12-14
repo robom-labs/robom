@@ -3,7 +3,7 @@
 // 정모를 누르면 상세 시트(모든 폭 · 장소 · 눈에 띄는 것 · 길찾기 · 참석). 손님은 동네별 개수만(62-15 ⑩). /meet/?mine=1 = 내 정모.
 // 내 톡방 · 모임에서 보이는 나 · 모임 규칙은 찾기 아래.
 import { useUnits } from "@/lib/prefs/display";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { A, buttonClass, PageHeader, toast } from "@/components/ui";
 import {
   AgeLock, AttendButton, Avatar, IcCal, IcChat, IcMap, IcPin, IcPlus, IcRoute, IcThumb, IcUmbrella, IcUsers, RoomLimit, SanctionBar, TempPill, When,
@@ -339,7 +339,7 @@ function FeedList({ home, later }: { home: MeetHome; later: boolean }) {
         const on = cheered.has(post.id);
         return (
           <li key={post.id} className="ui-card">
-            <div className="mt-host"><Avatar name={post.who} size={36} /><span><b>{runner.name}</b><small>{post.when} · {post.where}{post.area.startsWith(home.label) ? "" : ` · ${post.area}`}</small></span><TempPill value={runner.temp} /></div>
+            <div className="mt-host"><Avatar name={post.who} size={36} /><span><b>{runner.name}</b><small>{[post.when, post.where, ...(post.area.startsWith(home.label) ? [] : [post.area])].map((part, index, list) => <Fragment key={index}>{index > 0 && " "}<span>{part}{index < list.length - 1 && " ·"}</span></Fragment>)}</small></span><TempPill value={runner.temp} /></div>
             {later ? <p className="mt-feed-text mt-feed-skel" aria-hidden="true"><i /><i /></p> : <p className="mt-feed-text">{post.text}</p>}
             <p className="mt-feed-stat"><span><b className="num">{units.km(Number(post.km)).value}</b> {units.km(Number(post.km)).unit}</span><span><b className="num">{units.pace(post.pace).value}</b> {units.pace(post.pace).unit}</span></p>
             <button type="button" className={buttonClass({ size: "sm" })} aria-pressed={on} onClick={() => setCheered((prev) => { const next = new Set(prev); if (on) next.delete(post.id); else next.add(post.id); return next; })}>
