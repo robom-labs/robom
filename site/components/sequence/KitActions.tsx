@@ -2,7 +2,7 @@
 // 따라 하기 근력 · 준비 · 마무리 블록의 [다른 동작으로] · [쉬운 걸로](§64-3 라 · 판 Kit ⑦).
 // 후보는 lib/kit(같은 부위 · 오늘 조합 안 · 수준 안 · 이 블록에 없는 것 3개까지) — 없으면 버튼을 숨겨요(죽은 버튼 0).
 // 바꾸면 지금 동작의 남은 세트만 바뀌어요(lib/sequence/swap). 타이머는 멈추지 않아요.
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { SwapIcon } from "@/components/kit/KitChips";
 import { baseDoseText, gearWord, PART_WORD, placeWord } from "@/components/kit/words";
 import { useBackClose } from "@/lib/back-close";
@@ -32,6 +32,15 @@ export function KitActions({ state, kit, onChange }: Props) {
     [moveId, value, othersKey, kind, kit.setup, kit.level],
   );
   useBackClose(open, () => setOpen(false));
+  // 시트가 열리면 뒤 화면은 그리지 않아요(kit.css) → 초점을 시트 안([닫기])으로 옮기고, 닫히면 연 단추로 돌려요(Esc 가 계속 먹게).
+  const opener = useRef<HTMLButtonElement>(null);
+  const closer = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (open) closer.current?.focus();
+    else if (wasOpen.current) opener.current?.focus();
+    wasOpen.current = open;
+  }, [open]);
   if (!now || !choices || (!choices.swap.length && !choices.easier)) return null;
   const base = KIT_DATA.moves.find((move) => move.id === now.moveId);
   const easier = choices.easier;
@@ -43,7 +52,7 @@ export function KitActions({ state, kit, onChange }: Props) {
     <>
       <div className="kit-acts">
         {choices.swap.length > 0 && (
-          <button type="button" className="kit-act" data-kit-act="swap" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+          <button ref={opener} type="button" className="kit-act" data-kit-act="swap" aria-haspopup="dialog" onClick={() => setOpen(true)}>
             <SwapIcon />
             <span>다른 동작으로</span>
           </button>
@@ -64,7 +73,7 @@ export function KitActions({ state, kit, onChange }: Props) {
                 {base && <span className="sq-chip">{PART_WORD[base.part]}</span>}
                 {block?.kind === "strength" && <span className="sq-chip">{placeWord(kit.setup)} · {gearWord(kit.setup)}</span>}
               </span>
-              <button type="button" className="sq-ibtn" aria-label="닫기" onClick={() => setOpen(false)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+              <button ref={closer} type="button" className="sq-ibtn" aria-label="닫기" onClick={() => setOpen(false)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
             </div>
             <ul className="kit-sheet-list">
               {choices.swap.map((id) => {
