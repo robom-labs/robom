@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from
 import { PLACES, type Place } from "@/data/places";
 import { distanceKm } from "@/data/regions";
 import { dongFromPoint } from "@/lib/dong-data";
+import { locAutoSnapshot } from "@/lib/loc-auto-site";
 import { regionFromPoint } from "@/lib/region-store";
 import { useHere } from "@/lib/here";
 import { PIN_HINT_INPUT_MAX } from "@/lib/live/meet-find";
@@ -41,7 +42,8 @@ export function MeetPlaceStep({ draft, setDraft, hintOn, onNext }: { draft: Plac
     let alive = true;
     void (async () => {
       const region = await regionFromPoint(draft.pin.lat, draft.pin.lng);
-      const dong = region ? await dongFromPoint(region.key, draft.pin.lat, draft.pin.lng) : null;
+      // 동 단계는 동네 자동 찾기 스위치가 켜졌을 때만(lib/region-store 와 같은 문) — 꺼짐이면 동 파일을 묻지 않음(없는 파일 404 0).
+      const dong = region && locAutoSnapshot() ? await dongFromPoint(region.key, draft.pin.lat, draft.pin.lng) : null;
       if (!alive) return;
       setDraft((prev) => {
         const auto = typed ? prev.name : fill ? fill.name : dong?.name ?? "";

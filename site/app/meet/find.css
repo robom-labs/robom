@@ -61,7 +61,7 @@
 .mf-hint::before { content: "· "; }
 .mf-tags { display: flex; flex-wrap: wrap; gap: var(--sp-1); }
 .mf-tag { display: inline-flex; align-items: center; padding: 0 var(--sp-2); border-radius: var(--rad-sm); background: var(--c-sunken); color: var(--navy); font-size: var(--fs-tag); font-weight: var(--fw-bold); line-height: 1.7; }
-.mf-tag--run { background: var(--blue); color: var(--c-on-inverse); }
+.mf-tag--run { background: var(--c-info-tint); color: var(--c-info); } /* 알림 짝: 대비 5.1(다크 6.5) — --blue 위 흰 글자는 3.4 로 AA 안 됨 */
 .mf-tag--easy { background: var(--gold); color: var(--navy); }
 .mf-tag--sample { background: var(--c-sunken); color: var(--sub); }
 .mf-side { display: grid; justify-items: end; align-content: space-between; gap: var(--sp-2); }
