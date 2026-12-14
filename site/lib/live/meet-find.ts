@@ -83,11 +83,13 @@ export async function countMeetupsIn(db: Pick<LiveDb, "rpc">, regionCodes: reado
   if (result.error) return { ok: false, missing: false, error: toLiveError(result.error)! };
   return {
     ok: true,
-    data: (result.data ?? []).map((row) => {
+    // 0개(이하) 줄은 few 표시가 있어도 버림 — "있어요"로 그리면 없는 정모를 있다고 하는 것.
+    data: (result.data ?? []).flatMap((row) => {
       const n = numOrNull(row.meetups);
+      if (n !== null && n <= 0) return [];
       const few = row.few === true || n === null || n < 3;
-      return { code: String(row.region_code), meetups: few ? null : n, few };
-    }).filter((row) => row.few || (row.meetups ?? 0) > 0),
+      return [{ code: String(row.region_code), meetups: few ? null : n, few }];
+    }),
   };
 }
 
