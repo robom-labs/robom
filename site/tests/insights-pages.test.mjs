@@ -17,7 +17,10 @@ const text = (h) => h.replace(/<!--[\s\S]*?-->/g, "").replace(/<[^>]+>/g, " ").r
 test("기록 상세: 달리기 자세(로봄 타이머 케이던스) · 자세 점수(프리미엄, 사전 체험) · 심폐(갤럭시 기준) · 그래프 더 보기", async () => {
   const h = await html("/log/2026-12-03-tempo/");
   const t = text(h);
-  for (const word of ["달리기 자세", "로봄 타이머", "자세 점수 · 고칠 점 1개", "사전 체험하기 (남은 3/3)", "심폐", "VO2max", "잠잘 때 최저 심박", "갤럭시 기준", "그래프 더 보기", "이 기기는 안 줌"]) assert.ok(t.includes(word), word);
+  // 22-P1(§65-1): 열림이면 자세 점수가 흐림 · 버튼 없이 바로 보이고, 옛 길(paid)이면 "사전 체험하기 (남은 3/3)".
+  if (premiumVisible) assert.ok(t.includes("사전 체험하기 (남은 3/3)"), "사전 체험 버튼");
+  else for (const gone of ["사전 체험", "프리미엄 전용", "ins-blur", "ins-locked"]) assert.ok(!h.includes(gone), `열림: ${gone} 없음`);
+  for (const word of ["달리기 자세", "로봄 타이머", "자세 점수 · 고칠 점 1개", "심폐", "VO2max", "잠잘 때 최저 심박", "갤럭시 기준", "그래프 더 보기", "이 기기는 안 줌"]) assert.ok(t.includes(word), word);
   assert.doesNotMatch(t, /부상|위험|진단/);
   // 워치만 쓴 기록: 케이던스도 "이 기기는 안 줌"
   const watch = text(await html("/log/2026-12-01-easy/"));

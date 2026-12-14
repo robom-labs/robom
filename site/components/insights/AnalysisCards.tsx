@@ -3,6 +3,7 @@
 // 위: 실력 예측 · 내 대회 목표 · VO2max 12주 · 달리기 효율 · 대회 준비 점검 · 훈련량 변화 / 개인 기록 · 월 리포트(무료)
 // "더 보기" 안: 페이스별 케이던스 · 자세 점수 · 날씨 영향 · 수면 영향 · 오르막 보정 · 역치 · 내 심박 구간.
 // 기록 숫자는 무료, 엮은 분석·예측은 프리미엄(사전 체험 3번). 위험·진단 말은 쓰지 않는다.
+// 22-P1(§65-1): 잠금이 꺼져 있으면(LOCKS_ON 거짓 · 지금) 모든 칸이 열리고 "무료" 칩도 없어요. 정해 둔 숫자뿐인 줄은 숨겨요.
 import { useState, type ReactNode } from "react";
 import { DistanceChip } from "@/components/ui";
 import { IconChevronRight } from "@/components/icons";
@@ -13,6 +14,7 @@ import { heatAdjustedPace, heatSlowdownPct } from "@/lib/insights/heat";
 import { NOT_GIVEN, SOURCE_NAMES } from "@/lib/insights/devices";
 import { daysBetween } from "@/lib/insights/stats";
 import type { Insights } from "@/lib/insights/build";
+import { LOCKS_ON } from "@/lib/unlock";
 import { InsightCard, LockedBody, PremiumState } from "./Premium";
 import { Meter, RangeBar, Spark } from "./charts";
 import { useInsights, useInsightsSource } from "./state";
@@ -43,7 +45,7 @@ function PredictCard({ ins }: { ins: Insights }) {
       {best && (
         <p className="ins-measured">
           <DistanceChip label={best.label} group={best.meters === 5000 ? "5k" : best.meters === 10000 ? "10k" : best.meters > 30000 ? "full" : "half"} />
-          <b className="num">{clockText(best.sec)}</b><span>잰 기록 · {md(best.date)}</span><span className="ui-chip ui-chip--green">무료</span>
+          <b className="num">{clockText(best.sec)}</b><span>잰 기록 · {md(best.date)}</span>{LOCKS_ON && <span className="ui-chip ui-chip--green">무료</span>}
         </p>
       )}
       <LockedBody id="predict" label="실력 예측">
@@ -220,7 +222,7 @@ function ReportCard({ ins }: { ins: Insights }) {
   return (
     <section className="ui-card ins-card" data-span={8} aria-labelledby="ins-rep-t">
       <div className="ins-head">
-        <h2 id="ins-rep-t" className="ui-card-title">{m}월 리포트<span className="ins-free">무료</span></h2>
+        <h2 id="ins-rep-t" className="ui-card-title">{m}월 리포트{LOCKS_ON && <span className="ins-free">무료</span>}</h2>
         <span className="ui-meta">{m === 12 ? 1 : m + 1}월 리포트 · 진행 중</span>
       </div>
       <div className="ins-rep">
@@ -369,7 +371,8 @@ function ThresholdCard({ ins }: { ins: Insights }) {
       <ul className="ins-rows">
         <Row k="역치 페이스" v={<><b className="num">{paceText(t.paceSec)}</b>/km</>} sub="±5초" />
         {t.hr && <Row k="역치 심박" v={<><b className="num">{t.hr}</b>bpm</>} sub="±3" />}
-        <Row k="템포 목표" v={<b className="num">5:25~5:35</b>} sub="역치보다 조금 느리게" />
+        {/* 내 역치로 계산한 값이 아니라 정해 둔 숫자라 열린 화면에서는 숨겨요(가짜 값 금지). */}
+        {LOCKS_ON && <Row k="템포 목표" v={<b className="num">5:25~5:35</b>} sub="역치보다 조금 느리게" />}
       </ul>
     </InsightCard>
   );
@@ -389,8 +392,8 @@ function ZonesCard({ ins }: { ins: Insights }) {
 
 const MORE_LIST = "페이스별 케이던스 · 자세 점수 · 날씨 · 수면 · 오르막 보정 · 페이스 흐름 · 역치 · 심박 구간";
 
-/** 분석 탭 전체 배치. 기록 탭이 가진 칸(주간 거리·신발·페이스 흐름·심박 구간 분석)은 자리만 받아 끼운다. */
-export function InsightsAnalysis({ weeks, shoes, flow, hrLock }: { weeks: ReactNode; shoes: ReactNode; flow: ReactNode; hrLock: ReactNode }) {
+/** 분석 탭 전체 배치. 기록 탭이 가진 칸(주간 거리·신발·페이스 흐름·심박 구간 분석)은 자리만 받아 끼운다. hrLock 이 없으면 그 자리도 없다. */
+export function InsightsAnalysis({ weeks, shoes, flow, hrLock }: { weeks: ReactNode; shoes: ReactNode; flow: ReactNode; hrLock?: ReactNode }) {
   const ins = useInsights();
   const [more, setMore] = useState(false);
   return (
@@ -419,7 +422,7 @@ export function InsightsAnalysis({ weeks, shoes, flow, hrLock }: { weeks: ReactN
         <div className="ins-slot" data-span={8}>{flow}</div>
         <ThresholdCard ins={ins} />
         <ZonesCard ins={ins} />
-        <div className="ins-slot" data-span={8}>{hrLock}</div>
+        {hrLock ? <div className="ins-slot" data-span={8}>{hrLock}</div> : null}
       </div>
     </div>
   );

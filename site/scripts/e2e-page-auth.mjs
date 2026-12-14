@@ -192,7 +192,7 @@ try {
     await go(page, "/today/");
     await page.waitForSelector(".td-wear");
     assert.equal(await page.locator(".mb-first, .mb-picks").count(), 0, `${width}: 플랜 없는 회원 오늘에 플랜 고르기 없음(§57)`);
-    await page.waitForFunction(() => /^\d+$/.test(document.querySelector(".td-hero .sky-gin .num")?.textContent ?? ""));
+    await page.waitForFunction(() => /^\d+$/.test(document.querySelector(".td-sky .tw-score .num")?.textContent ?? ""));
     await shot(page, "today-first-noplan");
     await ctx.close();
   }
