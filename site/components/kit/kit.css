@@ -36,6 +36,10 @@
 .kit-act svg, .kit-sheet h3 svg { /* not-tap: 단추 안 아이콘 */ width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .kit-sheet h3 { display: inline-flex; align-items: center; gap: var(--sp-1); }
 .kit-sheet-tags { display: inline-flex; flex: 1 1 auto; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-1); }
+/* [다른 동작으로] 시트가 열려 있는 동안 뒤 화면(동작 · 아래 단추)은 그리지 않아요 — 시트 글자가 뒤 단추 글자와 같은 자리에 겹치지 않게, 고를 것만 보이게.
+   시트는 .sq-main 안에 있어서 시트 쪽만 다시 보이게 해요. 초점은 KitActions 가 시트 안으로 옮겨요. */
+.sq:has(.kit-sheet) .sq-main { visibility: hidden; }
+.sq:has(.kit-sheet) .sq-sheet-wrap { visibility: visible; }
 .kit-sheet-list { display: grid; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
 .kit-sheet-item { display: flex; align-items: center; gap: var(--sp-3); width: 100%; min-height: 56px; padding: var(--sp-2) var(--sp-3); border: 0; border-radius: var(--rad-md); background: var(--sq-glass); color: var(--sq-ink); font: inherit; text-align: left; cursor: pointer; }
 .kit-sheet-name { flex: 1 1 auto; min-width: 0; font-size: var(--fs-body); font-weight: var(--fw-heavy); overflow-wrap: anywhere; }
