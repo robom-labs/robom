@@ -120,3 +120,38 @@ test("합치기를 거쳐요: 타이머 + 워치는 카드 하나, 뼈대는 타
   assert.equal(cards[0].run.hrAvg ?? null, null);
   assert.equal(cards[0].distanceChoice.watchKm, 5.3);
 });
+
+// 앱 빌드 19: 블록 줄 하루 = 기록 하나(kind "mixed" + blockResults, #218 block_results 모양).
+const dayBlocks = [
+  { id: "warm-1", kind: "warmup", planned_sec: 600, actual_sec: 610, done: true },
+  { id: "walk-easy-30-5_5", kind: "run", planned_sec: 1800, actual_sec: 1850, done: true },
+  { id: "rest-1", kind: "rest", planned_sec: 120, actual_sec: 120, done: true },
+  { id: "str-1", kind: "strength", planned_sec: 900, actual_sec: 0, done: false },
+];
+const mixed = (over = {}) => timer({ id: "t-seq1", kind: "mixed", blockId: undefined, blockResults: dayBlocks, ...over });
+
+test("블록 줄 하루(mixed): 받아서 블록 결과를 그대로 두고, 기기 기록 종류는 움직인 블록으로(달리기 > 걷기 > 근력)", () => {
+  const run = A.parseAppRecord(mixed(), TODAY, NOW);
+  assert.ok(run);
+  assert.equal(run.kind, "run");
+  assert.deepEqual(run.blockResults, dayBlocks);
+  assert.equal(A.parseAppRecord(mixed({ km: 2, blockResults: [{ ...dayBlocks[1], kind: "walk" }, dayBlocks[0]] }), TODAY, NOW).kind, "walk");
+  assert.equal(A.parseAppRecord(mixed({ km: 0, blockResults: [dayBlocks[0], dayBlocks[3]] }), TODAY, NOW).kind, "strength");
+  // 거절된 뒤 앱이 kind 를 바꿔 다시 보내도 블록 결과는 남아요.
+  assert.deepEqual(A.parseAppRecord(mixed({ kind: "run" }), TODAY, NOW).blockResults, dayBlocks);
+});
+
+test("블록 결과 검사(서버 block_results_ok 와 같음): 틀리면 그 기록만 거절 · mixed 는 블록 결과가 꼭", () => {
+  const bad = [
+    mixed({ blockResults: undefined }),
+    mixed({ blockResults: [] }),
+    mixed({ blockResults: Array.from({ length: 21 }, (_, i) => ({ ...dayBlocks[0], id: `b${i}` })) }),
+    mixed({ blockResults: [{ ...dayBlocks[0], id: "walk-easy-30-5.5" }] }),
+    mixed({ blockResults: [dayBlocks[0], dayBlocks[0]] }),
+    mixed({ blockResults: [{ ...dayBlocks[0], kind: "mixed" }] }),
+    mixed({ blockResults: [{ ...dayBlocks[0], planned_sec: -1 }] }),
+    mixed({ blockResults: [{ ...dayBlocks[0], done: "yes" }] }),
+    mixed({ blockResults: [{ ...dayBlocks[0], hr: 150 }] }),
+  ];
+  for (const [index, item] of bad.entries()) assert.equal(A.parseAppRecord(item, TODAY, NOW), null, `bad ${index}`);
+});

@@ -138,10 +138,9 @@ async function fontAtLeast(page, selector, px, where) {
   await input.fill("lsd");
   await page.locator(".dict-search-x").click();
   assert.equal(await input.inputValue(), "");
-  // 전체 메뉴에 러닝 사전
-  await page.locator(".sh-tab-more").click();
-  await page.locator('dialog[open] a[href="/dict/"]').first().waitFor();
-  await page.keyboard.press("Escape");
+  // "나" 전체 메뉴에 러닝 사전(⑲ 62-2: 옛 "전체" 시트를 "나"로 합침)
+  await go(page, `${baseUrl}/me/`, { waitUntil: "load" });
+  await page.locator('.me-hub-menu a[href="/dict/"]').first().waitFor();
   await leaveReady(page);
   await context.close();
 }

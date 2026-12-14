@@ -1,0 +1,3 @@
+/* ㉒ 22-W1 약관 알림 한 줄(첫 화면 · 오늘 위). 토큰만. 앱 틀(AppShell · 서버 쪽)만 부른다(free-notice.css 머리 줄 참고). */
+.tn-band { margin: 0; padding: 0 var(--sp-4); background: var(--c-accent-tint); }
+.tn-link { display: flex; align-items: center; justify-content: center; gap: var(--sp-1); min-height: 44px; color: var(--c-accent-ink); font-size: var(--fs-sub); font-weight: 900; line-height: 1.3; }
