@@ -10,6 +10,7 @@ import { chromium, webkit } from "playwright";
 import { startStaticServer } from "./serve-static.mjs";
 import { stubKmaWeather } from "./e2e-weather-stub.mjs";
 import { pinPreviewDay } from "./e2e-preview-day.mjs";
+import { pressSteady } from "./lib/press-steady.mjs";
 
 const browserName = process.env.BROWSER === "webkit" ? "webkit" : "chromium";
 const browserType = browserName === "webkit" ? webkit : chromium;
@@ -350,8 +351,8 @@ try {
       assert.match(await page.locator(".mc-warn").innerText(), /연락처는 톡방 안에서만 · 전화번호 가림/);
       assert.ok(await atBottom(page), `${width}: 보낸 뒤 맨 아래`);
       // 이메일·오픈채팅 링크도 가린다.
-      await input.fill("메일 run.club@example.com 이나 open.kakao.com/o/abc123 으로");
-      await input.press("Enter");
+      // [보내기]는 사람처럼 눌러 본다(lib/press-steady): 입력 칸이 blur 돼도 누르는 동안 단추가 그대로 · click 이 단추에.
+      await pressSteady(page, page.locator(".mc-send"), { field: input, text: "메일 run.club@example.com 이나 open.kakao.com/o/abc123 으로", label: `${width}: 방 창 보내기` });
       await page.waitForFunction(() => /이메일 가림/.test(document.querySelector(".mc-msg--mine:last-of-type")?.textContent ?? ""));
       assert.doesNotMatch(await page.locator(".mc-msg--mine").last().innerText(), /example|kakao|abc123/);
       assert.match(await page.locator(".mc-warn").innerText(), /이메일·링크 가림/);

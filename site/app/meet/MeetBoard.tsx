@@ -39,6 +39,7 @@ import { byDistance, useMeetHome, type MeetHome } from "@/lib/meet-near";
 import { roomHref } from "@/lib/meet-room-window";
 import { openRoomTalk } from "@/lib/talk/open";
 import { RoleAvatar } from "@/components/meet/RoleMark";
+import { BoardTabLink } from "@/components/board/parts";
 
 const ME = runnerOf("피리");
 /** 피리의 러닝 온도는 원장에서 계산한다(이야기 날짜 12/6 기준 — 화면의 날짜만 미리 보기 시계로 민다). */
@@ -197,6 +198,7 @@ export function MeetBoard() {
       {!mine && (
         <nav className="mt-tabs" aria-label="모임 보기">
           <button type="button" aria-current={tab === "meet" ? "page" : undefined} onClick={() => setTab("meet")}>정모</button>
+          <BoardTabLink onFeed={() => setTab("feed")} />
           <button type="button" aria-current={tab === "feed" ? "page" : undefined} onClick={() => setTab("feed")}>피드</button>
         </nav>
       )}

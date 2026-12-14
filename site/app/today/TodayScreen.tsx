@@ -46,6 +46,7 @@ import { useCarry } from "./carry-store";
 import { DayCard } from "./DayCard";
 import { useMemberTodaySlots } from "@/components/auth/member-today-slots";
 import { useWeather, weatherFailText, weatherLastText } from "@/lib/use-weather";
+import { TodayCertChip } from "@/components/board/TodayCertChip";
 
 // 지도는 그릴 때만 마운트한다(폰은 [더 보기]를 펼칠 때, PC 는 화면이 뜬 뒤) — 그 전엔 지도 스크립트 · 타일 요청 0.
 // 동적 import 는 쓰지 않는다: 실행 중 CSS 미리 받기(InfoDot css)가 쪽을 떠나며 끊기면 webkit 이 "Unable to preload CSS" 오류를 낸다(b4x).
@@ -177,6 +178,8 @@ export function TodayScreen() {
       {closingToday.map((race) => race && (
         <p key={race.id} className="td-urgent" role="status"><b>오늘 접수 마감</b><A href={`/races/${race.id}/`}>{race.name}</A><span>{race.regClose && race.regClose.length > 10 ? `${race.regClose.slice(11, 16)}까지` : "오늘까지"}</span><A className="td-urgent-go" href={race.registrationUrl ?? race.officialUrl}>공식 사이트</A></p>
       ))}
+      {/* ⑳ 오늘 운동 인증 칩(20-P2 · 오늘 기록이 있고 인증이 켜져 있을 때만) */}
+      <TodayCertChip className="td-cert" />
 
       {/* 머리줄: 추천 한 문장 + 진짜로 갈 곳 버튼 하나 */}
       <header className="td-hd">

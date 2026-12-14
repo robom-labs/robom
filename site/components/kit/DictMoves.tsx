@@ -2,9 +2,11 @@
 // 러닝 사전 › 동작(21-W1 · REVISION §64-7 · 시안 Kit ⑨): 거르기 = 자리 · 도구 · 부위 · 묶음 · 뜀 없음.
 // 내 조합(서서만/바닥 OK × 맨몸/밴드, 기기 안 값)이 미리 골라진 채 열리고 [전체] 한 번으로 풀어요.
 // 카드 = 그림 + 이름 + 아이콘(자리 · 도구 · 짚어도 됨 · 꼭 필요한 것). 맨 아래 "아프면 멈춤" 한 줄.
+// 카드 전체를 누르면 동작 쪽(/dict/moves/<id>/ · 하는 법 3줄 · 흔한 실수 · 더 쉽게/어렵게)으로 가요(이름 링크를 카드 크기로 늘림).
 import { useMemo, useState } from "react";
 import { MoveFigure } from "@/components/moves/MoveFigure";
 import { KIT_MOVES } from "@/lib/blocks/kit-data";
+import { movePath } from "@/lib/moves/path";
 import type { KitMove } from "@/lib/kit";
 import { KitIcon } from "./KitIcon";
 import { ALL_FILTER, DICT_GEARS, DICT_GROUPS, DICT_PARTS, DICT_STANCES, cardIcons, isAllFilter, matchDict, mySetupFilter, toggleIn, type DictFilter } from "./model";
@@ -24,7 +26,7 @@ function MoveCard({ move }: { move: KitMove }) {
   return (
     <li className="kt-card" data-move={move.id}>
       <span className="kt-card-fig" aria-hidden="true"><MoveFigure id={move.id} decorative lite /></span>
-      <b className="kt-card-name">{move.name}</b>
+      <b className="kt-card-name"><a className="kt-card-link" href={movePath(move.id)}>{move.name}</a></b>
       <span className="kt-card-ics">
         {cardIcons(move).map((icon) => <KitIcon key={icon.kind} kind={icon.kind} label={icon.label} className="kt-card-ic" />)}
       </span>
