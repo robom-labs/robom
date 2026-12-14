@@ -50,6 +50,9 @@ async function open(page, path) {
   await page.waitForFunction(() => { const button = document.querySelector(".fp-level, .tr-tabs button"); return Boolean(button) && Object.keys(button).some((key) => key.startsWith("__react")); });
   return response;
 }
+/** 창을 닫으면 lib/back-close 가 쌓았던 history 칸을 스스로 되돌려요(history.go(-1) · 끝은 나중에). 그 되돌리기가 끝나기 전에 새로 고치거나
+ *  다른 쪽으로 가면 늦게 도는 되돌리기가 그 이동을 끊어요 — 닫기가 다 끝난 때(칸 표시 없음)를 기다린 뒤에 간다. e2e-page-log-sync · save-off 와 같음. */
+const settled = (page) => page.waitForFunction(() => !history.state?.__robomLayer);
 const tab = (page, name) => page.locator(`.tr-tabs .ui-seg button:has-text("${name}")`).click();
 const readStore = (page, key) => page.evaluate((name) => JSON.parse(localStorage.getItem(name) || "null"), key);
 /** 저장된 블록 제목(모든 날 · 모든 줄). */
@@ -431,6 +434,7 @@ try {
       const line = await page.locator(".fp-todayline li").count();
       assert.equal(line, titles.length, `${width}: 오늘 줄`);
       assert.ok(await page.locator(".fp-todayline li[data-suggested]").count() >= 1, `${width}: 제안은 흐리게`);
+      await settled(page);
       await page.reload({ waitUntil: "domcontentloaded" });
       await open(page, "/train/");
       assert.equal(await page.locator(".fp-todayline li").count(), line, `${width}: 새로 고친 뒤 남음`);

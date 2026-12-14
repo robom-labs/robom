@@ -3,7 +3,7 @@
 // 정모를 누르면 상세 시트(모든 폭 · 장소 · 눈에 띄는 것 · 길찾기 · 참석). 손님은 동네별 개수만(62-15 ⑩). /meet/?mine=1 = 내 정모.
 // 내 톡방 · 모임에서 보이는 나 · 모임 규칙은 찾기 아래.
 import { useUnits } from "@/lib/prefs/display";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { A, buttonClass, PageHeader, toast } from "@/components/ui";
 import {
   AgeLock, AttendButton, Avatar, IcCal, IcChat, IcMap, IcPin, IcPlus, IcRoute, IcThumb, IcUmbrella, IcUsers, RoomLimit, SanctionBar, TempPill, When,
@@ -113,6 +113,14 @@ export function MeetBoard() {
   const shown = where.shown;
   const baseLabel = shown ? (shown.dong ? `${shown.region.city} ${shown.dong.name}` : shown.region.label) : HOME.label;
   const mine = useQueryParam("mine") === "1";
+  // ?mine 은 정적 HTML 이 모른다(같은 /meet/ 파일 · 제목 "정모"). 붙기 전 첫 그림은 page.tsx 의 MINE_FLAG(<html data-meet-mine>) + meet.css 로
+  // 제목 "내 정모" · 탭·거르기 숨김을 맞추고, 붙은 뒤에는 React 가 그린다. 붙고 ?mine 을 읽은 그림이 들어가면 <html data-meet-view> 로 알린다(e2e 가 이것을 기다림).
+  useEffect(() => {
+    const root = document.documentElement;
+    delete root.dataset.meetMine;
+    root.dataset.meetView = mine ? "mine" : "all";
+    return () => { delete root.dataset.meetView; };
+  }, [mine]);
   const guestView = useGuestView(src.live);
   const liveDb = useLiveDb();
   const [tab, setTab] = useState<"meet" | "feed">("meet");

@@ -13,9 +13,14 @@ export const metadata: Metadata = pageMeta({
   index: false,
 });
 
+// /meet/?mine=1(내 정모)은 같은 정적 HTML 이라 첫 그림 전에 <html data-meet-mine="1"> 을 단다 → meet.css 가 붙기 전 제목을 "내 정모"로(바뀌는 글 0 · 높이 같음).
+// 붙은 뒤 MeetBoard 가 이 표시를 지우고 React 가 그린다.
+const MINE_FLAG = `try{if(new URLSearchParams(location.search).get("mine")==="1")document.documentElement.dataset.meetMine="1"}catch(e){}`;
+
 export default function MeetPage() {
   return (
     <AppShell active="meet" preview>
+      <script dangerouslySetInnerHTML={{ __html: MINE_FLAG }} />
       <MeetBoard />
     </AppShell>
   );
