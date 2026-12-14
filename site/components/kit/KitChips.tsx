@@ -3,7 +3,6 @@
 // 값은 기기 안 한 칸(lib/blocks/kit-store) — 서버로 안 가요.
 import type { KitSetup } from "@/lib/kit";
 import { gearWord, placeWord } from "./words";
-import "./kit.css";
 
 type Props = {
   setup: KitSetup & { today: boolean };

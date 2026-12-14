@@ -8,6 +8,7 @@ import { pageMeta } from "@/lib/seo";
 import "./settings.css";
 import "@/components/auth/nickname.css";
 import "@/components/notice/free-notice.css";
+import "@/components/kit/kit.css"; // ㉑ 키트 CSS 는 쪽에서만 부른다(부품이 여럿 부르면 CSS 만 든 조각 → 배포 404, tests/css-chunk).
 
 export const metadata: Metadata = pageMeta({
   title: "설정",

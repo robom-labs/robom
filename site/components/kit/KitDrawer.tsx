@@ -8,7 +8,6 @@ import type { MoveRef } from "@/lib/blocks/types";
 import type { KitLevel, KitSetup } from "@/lib/kit";
 import { KitChips } from "./KitChips";
 import { baseDoseText, PART_WORD } from "./words";
-import "./kit.css";
 
 type Props = {
   kind: DrawerKind;

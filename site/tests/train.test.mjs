@@ -51,8 +51,8 @@ test("훈련 쪽(⑱-1 판 Fit): 수준 칩 · 달리기|걷기 · 종류 × 시
   assert.equal(count(visible, "<h1"), 1);
   assert.match(visible, /<h1 class="sr-only"[^>]*>훈련<\/h1>/, "쪽 제목은 화면 읽기용");
   assert.match(visible, /class="sh-preview"/, "미리 보기 띠");
-  // 탭 이름은 "근력"(헬스 아님).
-  assert.match(visible, /aria-label="훈련 종류"[\s\S]*?>러닝<[\s\S]*?>근력<[\s\S]*?>식단</, "탭 러닝 · 근력 · 식단");
+  // 탭: 러닝 · 근력(#strength, ㉑ 키트) · 헬스(#gym, 64-7 결정 — 따로 둠) · 식단.
+  assert.match(visible, /aria-label="훈련 종류"[\s\S]*?>러닝<[\s\S]*?>근력<[\s\S]*?>헬스<[\s\S]*?>식단</, "탭 러닝 · 근력 · 헬스 · 식단");
   // 옛 40장 목록 · 거르기 · 막대 그림 · 가짜 버튼은 없앴다.
   for (const gone of ["class=\"tr-card\"", "tr-mini", "tr-rec", "tr-blur", "기본순", "짧은 순", "내 훈련에 담기", "내 플랜에 넣기", "aria-label=\"목적\"", "aria-label=\"장소\""]) assert.ok(!visible.includes(gone), `없앤 것 ${gone}`);
   // 수준 칩(위 왼쪽 · 아직 안 골랐으면 예시 중급 10K 55:00) → 달리기 | 걷기.
