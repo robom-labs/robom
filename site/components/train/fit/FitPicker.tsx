@@ -30,6 +30,7 @@ import { FitDetail } from "./FitDetail";
 import { useDays, useFitView, useLogRuns, useMe, useWide } from "./hooks";
 import { LevelSheet } from "./LevelSheet";
 import { QuickSheet, type QuickAdd } from "./QuickSheet";
+import { tableSwipe } from "./table-end";
 import "./fit.css";
 
 /** 고른 것. stamp = 고른 때의 수준 · 달리기/걷기(바뀌면 버림). */
@@ -383,21 +384,47 @@ export function FitPicker() {
   );
 }
 
-/** 표 상자가 넘치는지 재서 data-overflow · data-end 를 켜고 끈다(상태 없이 · 관찰 콜백 안에서만). React 19 ref 정리 함수. */
+/** 표 상자가 넘치는지 재서 data-overflow · data-end 를 켜고 끈다(상태 없이 · 관찰 콜백 안에서만). React 19 ref 정리 함수.
+ *  끝까지 밀었는지는 scroll 이벤트 한 번에만 맡기지 않아요(webkit 에서 마지막 밀기 뒤 힌트가 남던 것 · e2e-page-train "끝까지 밀면 힌트 없음"):
+ *  scroll · scrollend · 그다음 그림 한 장(rAF) · 표 끝 칸이 보이게 된 때(IntersectionObserver) · 크기 바뀜(ResizeObserver) 모두에서
+ *  그때의 실제 자리로 다시 재요(판정 = table-end.ts). */
 function watchTableOverflow(box: HTMLDivElement | null) {
   const wrap = box?.querySelector<HTMLElement>(".fp-tablewrap");
   if (!box || !wrap) return;
-  const measure = () => {
-    const over = wrap.scrollWidth > wrap.clientWidth + 1;
-    box.dataset.overflow = String(over);
-    box.dataset.end = String(!over || wrap.scrollLeft + wrap.clientWidth >= wrap.scrollWidth - 1);
-  };
-  const observer = new ResizeObserver(measure);
-  observer.observe(wrap);
   const table = wrap.querySelector("table");
-  if (table) observer.observe(table);
-  wrap.addEventListener("scroll", measure, { passive: true });
-  return () => { observer.disconnect(); wrap.removeEventListener("scroll", measure); };
+  const measure = () => {
+    const view = wrap.getBoundingClientRect();
+    const viewRight = view.left + wrap.clientLeft + wrap.clientWidth;
+    const state = tableSwipe({
+      scrollLeft: wrap.scrollLeft, clientWidth: wrap.clientWidth, scrollWidth: wrap.scrollWidth,
+      tableRight: table ? table.getBoundingClientRect().right : viewRight, viewRight,
+    });
+    box.dataset.overflow = String(state.over);
+    box.dataset.end = String(state.end);
+  };
+  let frame = 0;
+  // 밀 때: 바로 한 번 + 다음 그림에서 한 번 더(이벤트가 자리보다 먼저 온 브라우저에서도 마지막 자리로 끝남).
+  const onScroll = () => {
+    measure();
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(measure);
+  };
+  const sizes = new ResizeObserver(measure);
+  sizes.observe(wrap);
+  if (table) sizes.observe(table);
+  // 표의 마지막 열 머리가 상자 안에 들어오거나 나갈 때(scroll 이벤트와 따로 도는 길).
+  const lastHead = table?.querySelector("thead th:last-child");
+  const ends = new IntersectionObserver(measure, { root: wrap, threshold: [0, 0.5, 1] });
+  if (lastHead) ends.observe(lastHead);
+  wrap.addEventListener("scroll", onScroll, { passive: true });
+  wrap.addEventListener("scrollend", measure, { passive: true });
+  return () => {
+    cancelAnimationFrame(frame);
+    sizes.disconnect();
+    ends.disconnect();
+    wrap.removeEventListener("scroll", onScroll);
+    wrap.removeEventListener("scrollend", measure);
+  };
 }
 
 /** 표 칸(inTable)은 시간이 열 머리에 있어 그림 가운데 "N분"을 빼요(PC 에서 그림이 작아져도 글자가 작아지지 않게). */
