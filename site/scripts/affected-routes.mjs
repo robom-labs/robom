@@ -47,7 +47,7 @@ export const SCRIPT_ROUTES = {
   "e2e-page-board-cert-write.mjs": /^\/board\//,
   // ⑳ 20-P2: 기록 상세 카드 · [저장] · [인증] · 오늘 칩(가짜 로그인 + 가짜 서버).
   "e2e-page-cert-records.mjs": /^\/(log|today|board)\//,
-  "e2e-page-misc.mjs": /^\/($|help\/|places\/$|premium\/|today\/|404)/,
+  "e2e-page-misc.mjs": /^\/($|help\/|places\/$|premium\/|start\/|today\/|404)/,
   "e2e-page-nickname.mjs": /^\/(welcome|settings)\//,
   // ㉒ 22-W0: 빌드한 모든 쪽에서 프리미엄 글을 훑으므로 어느 쪽이든 바뀌면 돈다(브라우저: /premium/ · /refund/ + 22-P1 훈련 · 플랜 · 기록 · 오늘 2폭).
   "e2e-page-open.mjs": /./,
@@ -58,6 +58,8 @@ export const SCRIPT_ROUTES = {
   "e2e-page-train.mjs": /^\/(train|plan)\//,
   // 11b: 러닝 도구 모음·도구 쪽 전부(값 기억·공유·마일·회원).
   "e2e-page-tools.mjs": /^\/tools\//,
+  // ⑱-9 러닝 도구 43칸 탭 · 단계 · 옮긴 주소.
+  "e2e-page-tools-tabs.mjs": /^\/tools\//,
   "e2e-page-welcome.mjs": /^\/(login|welcome|auth|today)\//,
 };
 // ⑲ 19-F1 동네 고르기 3판(region-pick): 확인 카드 · 근처 칩 · 자동완성 · 처음 온 사람 · 네트워크 좌표 0(대회 · 코스 쪽에서).
