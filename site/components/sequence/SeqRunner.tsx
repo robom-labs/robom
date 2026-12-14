@@ -50,6 +50,13 @@ type Props = { initial: SeqState; onClose: () => void; kit?: KitRunCtx | null; p
 
 export function SeqRunner({ initial, onClose, kit, preview }: Props) {
   const [state, setState] = useState(initial);
+  // 시작 전 칩으로 목록을 다시 만들면 부르는 쪽이 같은 진행 id 로 새 initial 을 넘겨요 → 화면을 새로 붙이지 않고 상태만 바꿔요
+  // (새로 붙이면 소리 · 화면 꺼짐 막기 · 뒤로 칸 · 초점을 다시 만들어 칩 → 목록이 느려짐). 시작한 뒤에는 받지 않아요.
+  const [given, setGiven] = useState(initial);
+  if (given !== initial) {
+    setGiven(initial);
+    if (state.status === "ready") setState(initial);
+  }
   const [now, setNow] = useState(() => Date.now());
   const [sound, setSound] = useState(readSound);
   const [listOpen, setListOpen] = useState(false);
@@ -106,6 +113,11 @@ export function SeqRunner({ initial, onClose, kit, preview }: Props) {
     }, TICK_MS);
     return () => window.clearInterval(id);
   }, [send]);
+
+  // 위에서 받은 시작 전 상태도 단추 · 시계가 보게 해요(apply 로 바뀐 값은 apply 가 이미 넣음).
+  useEffect(() => {
+    if (state === given) stateRef.current = state;
+  }, [state, given]);
 
   // 저장: 끝나면 기록(한 번) · 아니면 멈춘 자리.
   useEffect(() => {
