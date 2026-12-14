@@ -42,13 +42,13 @@ test("훈련법 자료: 40가지, id 가 겹치지 않고, 별 1~5개, 프리미
 });
 
 test("훈련 쪽(⑱-1 판 Fit): 수준 칩 · 달리기|걷기 · 종류 × 시간 표 · 폰 카드 · [오늘 N분] 하나 · 유명 훈련 접기 · 옛 #id 창", async () => {
-  const response = await render("/train/");
+  const response = await render("/train/run/");
   assert.equal(response.status, 200);
   const html = await response.text();
   const visible = visibleHtml(html);
-  assert.match(html, /<title>훈련 \| 로봄<\/title>|<title>훈련[^<]*<\/title>/);
+  assert.match(html, /<title>러닝 훈련 \| 로봄<\/title>|<title>[^<]*훈련[^<]*<\/title>/);
   assert.match(html, /<meta name="robots" content="noindex, follow"/);
-  assert.match(html, /<link rel="canonical" href="https:\/\/robom\.kr\/train\/"/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/robom\.kr\/train\/run\/"/);
   assert.equal(count(visible, "<h1"), 1);
   assert.match(visible, /<h1 class="sr-only"[^>]*>훈련<\/h1>/, "쪽 제목은 화면 읽기용");
   assert.match(visible, /class="sh-preview"/, "미리 보기 띠");
