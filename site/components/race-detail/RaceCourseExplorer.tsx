@@ -1,6 +1,6 @@
 "use client";
 // 대회 상세 "코스" 칸(MASTER_PLAN §15-23): 종목 버튼 → 그 종목 코스 지도. 주소에 ?course=half 를 남겨 공유·새로고침해도 같은 종목.
-// 기본 종목: 주소 → 내 종목(내 대회로 고른 종목) → 코스가 있는 가장 긴 종목.
+// 기본 종목: 주소 → 내 종목(내 대회로 고른 종목) → 코스가 있는 가장 긴 종목. 손님은 내 대회에서 누른 종목이 내 종목(이 브라우저에 기억).
 // 코스 선이 없는 종목(공식 코스 발표 전·그림이 대략적·트레일 GPX 없음)도 같은 틀: 같은 크기 지도에 출발·도착 장소 핀,
 // 같은 단추(장소 보기·크게 보기), 출처 줄 자리에 이유 + 공식 쪽, 구간 목록 자리에 "공식 코스도 보기"·"코스 공개 알림". 선은 지어내지 않는다.
 // 지도: 끌기·⌘/Ctrl+휠·손가락 모으기·+/−, "코스 전체 보기", "크게 보기"(화면 가득, 휠 바로 확대, Esc로 닫기, 초점 가둠).
@@ -11,7 +11,7 @@ import { createPortal } from "react-dom";
 import type { RaceCourse, VenueBasis, VenueNote } from "@/data/race-detail-courses";
 import { CourseThumb } from "./CourseThumb";
 import { courseCredit, courseOptions, distGroup, kmText, labelKm, pickCourse, radiusKmFor, segmentKms, elevationAt, totalClimb } from "@/lib/race-course";
-import { useMyRaceDistance } from "@/lib/race-prefs";
+import { useGuestDistancePick, useMyRaceDistance } from "@/lib/race-prefs";
 import { A } from "@/components/ui";
 import { InfoDot } from "@/components/InfoDot";
 import { CourseMap, useCourseGeometry, type CourseMapAction, type CourseMapCommand, type CourseRing } from "./CourseMap";
@@ -121,6 +121,7 @@ function useUrlCourse() {
 export function RaceCourseExplorer({ raceId, raceName, officialUrl, distances, courses, live, venue }: Props) {
   const options = useMemo(() => courseOptions(distances, courses), [distances, courses]);
   const mine = useMyRaceDistance(raceId);
+  const pickMine = useGuestDistancePick(raceId);
   const query = useUrlCourse();
   const [picked, setPicked] = useState<string | null>(null);
   const auto = pickCourse(options, { query, mine });
@@ -140,6 +141,9 @@ export function RaceCourseExplorer({ raceId, raceName, officialUrl, distances, c
     if (slug === current?.slug) return;
     setPicked(slug);
     setHoverKm(null);
+    // 손님: 내 대회(예시 러너의 대회 포함)에서 고른 종목이 내 종목이 된다(대회 목록과 같은 저장 · 회원은 그대로).
+    const label = options.find((item) => item.slug === slug)?.label;
+    if (pickMine && label) pickMine(label);
     const url = new URL(window.location.href);
     url.searchParams.set("course", slug);
     window.history.replaceState(window.history.state, "", url);
