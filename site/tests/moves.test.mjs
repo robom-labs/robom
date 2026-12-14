@@ -1,5 +1,5 @@
 // 동작 사전 자료(data/moves/moves.json, ⑱-17 · ㉑ 판 2): 133동작 · 묶음 5개(준비 21 · 드릴 7 · 근력 68 · 스트레칭 29 · 폼롤러 8),
-// id 겹침 없음 · 빈칸 없음 · 기준 숫자 올바름 · 쉬운/센 버전이 있는 동작을 가리킴 · 금지 말끝 없음 · 출처 있음,
+// id 겹침 없음 · 빈칸 없음(하는 법 3줄 · 흔한 실수 · 쉬운/센 버전 · 빈 그림 칸) · 목적은 약속 8개 키 · 기준 숫자 올바름 · 쉬운/센 버전이 있는 동작을 가리킴 · 금지 말끝 없음 · 출처 있음,
 // 꼬리표(§64-A) 값 · 네 조합 × 부위 수(27 · 39 · 46 · 61) · 준비 31 · 마무리 20 후보 = 서서 · 맨몸 · 꼭 필요 없음 · 의료 낱말 0.
 //   node --experimental-strip-types --test tests/moves.test.mjs
 import assert from "node:assert/strict";
@@ -14,7 +14,8 @@ const { MUSCLES, MOVES: GYM_MOVES } = await import("../data/train-gym.ts");
 
 const GROUP_COUNTS = { warmup: 21, drill: 7, strength: 68, stretch: 29, foam: 8 };
 const EQUIPMENT = ["없음", "밴드", "덤벨", "폼롤러"];
-const PURPOSES = ["몸풀기", "무릎", "종아리", "발목", "엉덩이", "고관절", "허벅지", "코어", "허리", "자세", "박자"];
+// 목적 = lib/blocks/types MovePurpose 8개 키.
+const PURPOSES = ["warm", "knee", "calf", "ankle", "hip", "core", "form", "speed"];
 const MUSCLE_KEYS = new Set(MUSCLES.map((part) => part.key));
 const BANNED = /(입니다|있습니다|드려요|수 있어요)/;
 const moves = doc.moves;
@@ -46,6 +47,11 @@ test("동작 사전: 칸이 모두 차 있고 정해진 값만", () => {
     assert.ok(move.purposes.length >= 1 && move.purposes.every((tag) => PURPOSES.includes(tag)), `${at} 목적 ${move.purposes}`);
     assert.ok(EQUIPMENT.includes(move.equipment), `${at} 장비`);
     assert.ok(move.mistake && move.mistake.length <= 30, `${at} 흔한 실수`);
+    assert.equal(move.how.length, 3, `${at} 하는 법 3줄`);
+    for (const step of move.how) assert.ok(step.length >= 4 && step.length <= 24, `${at} 하는 법 한 줄 길이: ${step}`);
+    assert.equal(new Set(move.how).size, 3, `${at} 하는 법 겹침`);
+    assert.deepEqual(move.art, [], `${at} 그림 칸은 있고 비어 있음(사진 · AI 그림 없음)`);
+    assert.ok(!Object.hasOwn(move, "note") && !Object.hasOwn(move, "sources"), `${at} 기록 칸(note · sources)은 문서 머리에만`);
     if (move.group === "foam") assert.equal(move.equipment, "폼롤러", `${at} 폼롤러 묶음`);
     else assert.notEqual(move.equipment, "폼롤러", `${at}`);
   }
