@@ -474,6 +474,24 @@ function BigView({ state, device, source, left }: { state: TalkDockState; device
 }
 
 /** 모든 화면에 따라다니는 톡 창 줄. 지금은 모임 · 톡방 화면 안에서 띄우고, 공용 틀 자리가 생기면 그 자리에 그대로 옮긴다(work/REQUESTS.md). */
+/** 폰: 아래 탭 위에 떠 있는 열린 방 칩 줄. 아래 탭(.sh-main padding-bottom = --tabs-h)과 같은 꼴로, 칩 줄 높이만큼
+ *  .sh-main 아래 여백을 더 비운다(--tk-phone-h) — 쪽 끝 바닥글(고객센터 · 계정 지우기 등)이 칩 줄 밑에 깔리지 않게. 높이는 실제로 잰다. */
+const PHONE_H = "--tk-phone-h";
+function PhoneDock() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const dock = ref.current;
+    const main = document.querySelector<HTMLElement>(".sh-main");
+    if (!dock || !main) return;
+    const put = () => main.style.setProperty(PHONE_H, `${Math.ceil(dock.getBoundingClientRect().height)}px`);
+    put();
+    const watch = new ResizeObserver(put);
+    watch.observe(dock);
+    return () => { watch.disconnect(); main.style.removeProperty(PHONE_H); };
+  }, []);
+  return <div ref={ref} className="tk-dock" data-device="phone"><TalkChips onPick={(id) => { talkStore().focus(id); openRoomWindow(id); }} /></div>;
+}
+
 /** 톡 창 자리. 저장된 창 모양은 이 브라우저(localStorage)에만 있어 정적 HTML 에는 늘 빈 자리 — 그래서 화면이 붙는(hydration) 동안은
  *  아무 일도 하지 않고, 붙은 뒤에 TalkDockLive 를 그린다. 붙는 동안 방 목록 · 미리 보기 계산을 더하지 않아 그 쪽 본문(모임 · 톡방)이
  *  지금처럼 빨리 붙는다(⑱-19 + 모임 7묶음: /meet/?mine=1 제목이 붙기 전 모습으로 읽히던 틈). */
@@ -513,14 +531,7 @@ function TalkDockLive() {
     return room && win ? barBadge({ unread: room.unread, lastBody: room.lastBody, nickname: source.me, seenAt: win.seenAt, countsAt: source.countsAt }) : { count: 0, mention: false };
   };
 
-  if (device === "phone") {
-    return (
-      <>
-        <div className="tk-room" data-device="phone" aria-hidden="true" />
-        <div className="tk-dock" data-device="phone"><TalkChips onPick={(id) => { talkStore().focus(id); openRoomWindow(id); }} /></div>
-      </>
-    );
-  }
+  if (device === "phone") return <PhoneDock />;
 
   const badges = new Map(state.wins.map((win) => [win.roomId, badgeOf(win.roomId)]));
   const overflowRooms = layout.overflow.map((id) => source.room(id)).filter((room): room is DockRoom => room !== null);
