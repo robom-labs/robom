@@ -75,6 +75,16 @@ export function notificationView(item: LiveNotification, now = Date.now()): Noti
       return { title: `이용 제한 · ${STAGE[stage] ?? "제재"}`, sub: stage === 0 ? "경고 · 다음엔 기간 제한" : at ? `${dayWordOf(at, now)} ${clockWordOf(at)}까지 · 이의 신청 1번` : "이의 신청 1번", href: "/meet/", group: "ops", tone: "red", icon: "shield" };
     }
     case "appeal_result": return { title: `이의 신청 결과 · ${p.accepted ? "받아들임" : "거절"}`, sub: p.kind === "temp" ? (p.accepted ? "러닝 온도 되돌림" : "러닝 온도 그대로") : p.accepted ? "제재 풂" : "제재 그대로", href: "/me/", group: "ops", tone: p.accepted ? "green" : "plain", icon: "scale" };
+    // ⑲ 게시판(BOARD_API §7): 내 글에 댓글 · 내 댓글에 답글. 1시간에 한 줄로 묶임 — payload.comments · replies · last_nickname · last_comment_id. ref_id = 글 id.
+    case "board_comment":
+    case "board_reply": {
+      const reply = item.kind === "board_reply";
+      const n = Math.max(1, Number(reply ? p.replies ?? p.comments : p.comments) || 1);
+      const who = text(p.last_nickname);
+      const postId = item.refId ?? text(p.post_id);
+      const spot = text(p.last_comment_id) ? `#c-${encodeURIComponent(text(p.last_comment_id))}` : "#bd-comments";
+      return { title: [reply ? `내 댓글에 답글 ${n}개` : `내 글에 댓글 ${n}개`, who].filter(Boolean).join(" · "), sub: title, href: postId ? `/board/post/?id=${encodeURIComponent(postId)}${spot}` : "/board/", group: "meet", tone: "blue", icon: "chat" };
+    }
     case "place_request_result": return p.approved
       ? { title: `장소 요청 승인 · ${text(p.name)}`, sub: "정모 장소로 추가됨", href: "/meet/", group: "meet", tone: "green", icon: "pin" }
       : { title: `장소 요청 거절 · ${text(p.name)}`, sub: text(p.reason) || "공공장소만", href: "/meet/", group: "meet", tone: "plain", icon: "pin" };
