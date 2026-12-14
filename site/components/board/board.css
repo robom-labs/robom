@@ -122,7 +122,9 @@
 .bd-compose { position: sticky; bottom: 0; z-index: var(--z-sticky); display: grid; gap: var(--sp-1); margin: var(--sp-4) calc(-1 * var(--sp-2)) 0; padding: var(--sp-2); border-top: 1px solid var(--c-line); background: var(--c-surface); }
 .bd-compose-row { display: flex; align-items: flex-end; gap: var(--sp-2); }
 .bd-compose textarea { flex: 1; min-width: 0; min-height: var(--btn-sm); max-height: 40vh; padding: 10px var(--sp-3); border: 1.5px solid var(--c-line); border-radius: var(--rad-md); background: var(--c-bg); color: var(--c-text); font: inherit; font-size: var(--fs-body); resize: none; field-sizing: content; }
-.bd-compose textarea:focus { min-height: 96px; border-color: var(--c-accent); outline: 0; }
+/* 쓴 글이 있으면 칸을 펼친 채로 둠: [보내기]를 누르는 순간 글 칸이 포커스를 잃어 줄면 단추가 눌린 채 자리를 옮겨 누름이 사라졌음(820) */
+.bd-compose textarea:focus, .bd-compose textarea:not(:placeholder-shown) { min-height: 96px; }
+.bd-compose textarea:focus { border-color: var(--c-accent); outline: 0; }
 .bd-send { display: grid; place-items: center; flex: none; min-width: var(--btn-sm); min-height: var(--btn-sm); border-radius: var(--rad-md); background: var(--c-accent-strong); color: var(--c-on-accent); }
 .bd-send:disabled { background: var(--c-sunken); color: var(--c-text-3); }
 .bd-count { display: flex; justify-content: flex-end; gap: var(--sp-2); color: var(--c-text-2); font-family: var(--ff-num); font-size: var(--fs-tag); }
