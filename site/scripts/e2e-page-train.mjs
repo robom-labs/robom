@@ -13,6 +13,7 @@ import { chromium, webkit } from "playwright";
 import { startStaticServer } from "./serve-static.mjs";
 import { stubKmaWeather } from "./e2e-weather-stub.mjs";
 import { pinPreviewDay } from "./e2e-preview-day.mjs";
+import { premiumVisible } from "./site-routes.mjs";
 
 const externalBase = process.env.BASE_URL;
 const port = Number(process.env.E2E_TRAIN_PORT ?? 4197);
@@ -490,6 +491,22 @@ try {
     await page.reload({ waitUntil: "domcontentloaded" });
     await open(page, "/train/");
     assert.ok((await savedTitles(page)).includes("야소 800"), `${width}: 새로 고친 뒤 남음`);
+    // 22-P1(§65-1) 대회 속도 훈련 #race-pace-run: 옛 길(paid)은 자물쇠 · 본 훈련 페이스 숫자 없음, 열림은 잠금 없이 [+ 오늘에 넣기].
+    await page.goto("about:blank");
+    await open(page, "/train/#race-pace-run");
+    await sheet.waitFor();
+    assert.equal(await sheet.locator("h2").innerText(), "레이스 페이스런", `${width}: 대회 속도 훈련 창`);
+    if (premiumVisible) {
+      assert.match(await sheet.locator(".ui-btn--primary").innerText(), /내 대회 페이스로 열기/);
+      assert.match(await sheet.locator(".tr-steps").innerText(), /프리미엄/);
+      assert.doesNotMatch(await sheet.innerText(), /5:00\/km/, `${width}: 잠긴 페이스 숫자 없음`);
+    } else {
+      assert.equal(await sheet.locator("[data-locked], .tr-lock, .tr-locked-t").count(), 0, `${width}: 대회 속도 훈련 잠금 없음`);
+      assert.match(await sheet.locator(".ui-btn--primary").innerText(), /오늘에 넣기/, `${width}: 대회 속도 훈련 넣기 버튼`);
+      assert.doesNotMatch(await sheet.innerText(), /프리미엄/, `${width}: 자세히 보기에 프리미엄 없음`);
+    }
+    await page.keyboard.press("Escape");
+    assert.equal(await page.locator("dialog.tr-sheet[open]").count(), 0, `${width}: 대회 속도 훈련 창 닫기`);
     assert.deepEqual(errors, [], `${width}: 콘솔 오류`);
     await context.close();
   }

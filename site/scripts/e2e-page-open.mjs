@@ -3,6 +3,7 @@
 //               /premium/ · /refund/ 는 noindex + 곧바로 넘김(손님 → / · 회원 → /today/ · 환불 → /help/), 넘기기 전 화면 = 로봄 러너 + [오늘로 가기] 하나.
 //   notice: open 과 같음(한도가 open 과 같아 가림). paid(NEXT_PUBLIC_LAUNCH_PHASE=paid 로 빌드): 옛 프리미엄 화면 · 머리줄 버튼이 그대로 나옴.
 // 예외(§65-A ①): /admin/. 다른 묶음이 고칠 쪽(OPEN_PENDING)은 찾은 것을 보여 주되 막지 않는다 — 그 묶음이 들어오면 줄을 지운다(줄기만).
+// 22-P1(§65-1): 훈련 · 플랜 · 기록 · 분석 · 오늘 · 내 정보는 이제 막는 쪽이에요. 브라우저로도 눌러 열어 잠금 흔적(자물쇠 · 흐림 · 잠긴 카드 · 남은 n/3) 0 을 봐요(3번).
 // 먼저 `npm run build && node scripts/prerender-static.mjs` 가 돌아 있어야 한다(`npm run test:e2e` 가 함께 돌린다).
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
@@ -11,6 +12,7 @@ import { fileURLToPath } from "node:url";
 import { chromium, webkit } from "playwright";
 import { startStaticServer } from "./serve-static.mjs";
 import { pinPreviewDay } from "./e2e-preview-day.mjs";
+import { stubKmaWeather } from "./e2e-weather-stub.mjs";
 import { HIDDEN_MARKERS, findForbidden, pendingOver, scanOpenPages, visibleParts } from "./lib/open-scan.mjs";
 import { launchPhase, premiumRoutes, premiumVisible, sitemapPremiumVisible } from "./site-routes.mjs";
 
@@ -42,8 +44,6 @@ const withoutPrevTerms = (route, html) => (route === "/terms/" ? html.replace(PR
  * 22-L1 줄의 max 는 약관 · 방침을 함께 센 숫자 — 알린 뒤에는 /terms/ 가 빠져 같은 숫자로 더 좁게 막는다.
  */
 const OPEN_PENDING = [
-  { routes: /^\/(today|log|plan|train|me)\//, owner: "22-P1 잠금 풀기(insights · LogAnalysis · RunDetailView · Plan · Train · Today)",
-    max: { pages: 13, words: { "프리미엄": 28, "사전 체험": 16 }, links: 10 } },
   { routes: /^\/races\//, owner: "22-D1 대회 알림(RacesBrowser · race-detail/live)",
     max: { pages: 455, words: { "프리미엄": 456, "사전 체험": 1 }, links: 455, perExtraPage: { words: { "프리미엄": 1 }, links: 1 } } },
   { routes: /^\/meet\//, owner: "22-M1 모임 · 톡 막대(parts · MeetBoard · ChatBoard · meet-preview)",
@@ -54,6 +54,101 @@ const OPEN_PENDING = [
     : [{ routes: /^\/privacy\/|^\/welcome\/terms\//, owner: "22-L1 처리방침(#268 · data/legal.ts PRIVACY)",
         max: { pages: 2, words: { "프리미엄": 18, "사전 체험": 6, "11,900": 1, "59,900": 1, "99,000": 1, "129,000": 1 }, links: 3 } }]),
 ];
+
+// ── 22-P1 잠금 풀기: 브라우저로 눌러 열어 보는 눈(open 만) ──
+/** 잠금 흔적: 자물쇠 그림(IconLock 의 몸통 사각형) · 흐린 칸 · 잠긴 카드 · 잠금 칩 · 사전 체험 버튼 · 견주기 줄 */
+const LOCK_SELECTORS = [
+  'svg rect[x="5"][y="10.5"][width="14"][height="10"]',
+  ".ui-locked", ".ui-locked-value", ".ui-pchip", ".ins-locked", ".ins-blur", ".ins-tasting", ".ins-unlock",
+  "[data-locked]", ".tr-lock", ".tr-locked-t", ".tr-pglk", ".lg-wlock", ".lg-hrlock", ".lgd-deep", ".plan-quota", ".plan-adj-cmp", ".plan-adj-more", ".pn-swap-more",
+];
+/** 막는 글: 프리미엄 낱말 + 한도 글 "남은 n/3" · "n개까지 무료"(대회까지 남은 주 같은 보통 글은 괜찮아요). */
+const LOCK_WORDS = /사전 체험|프리미엄|곧 오픈|오픈하면 알림|남은 \d+\s*\/\s*\d+|\d+개까지 무료|무료 맞춤 플랜/;
+
+async function openPage(page, path) {
+  const response = await page.goto(`${baseUrl}${path}`, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')].every((link) => link.sheet));
+  await page.waitForFunction(() => { const button = document.querySelector("main button"); return Boolean(button) && Object.keys(button).some((key) => key.startsWith("__react")); });
+  return response;
+}
+/** 본문(scope) 안 잠금 흔적 수 · 막는 글(글자 · aria-label · alt · title). */
+async function auditLocks(page, name, scope = "main") {
+  const found = await page.evaluate(({ scope, selectors }) => {
+    const roots = [...document.querySelectorAll(scope)];
+    const hits = selectors.map((sel) => [sel, roots.reduce((n, root) => n + root.querySelectorAll(sel).length + (root.matches(sel) ? 1 : 0), 0)]).filter(([, n]) => n > 0);
+    const text = roots.map((root) => [root.innerText, ...[...root.querySelectorAll("[aria-label],[alt],[title]")].map((el) => `${el.getAttribute("aria-label") ?? ""} ${el.getAttribute("alt") ?? ""} ${el.getAttribute("title") ?? ""}`)].join("\n")).join("\n");
+    return { hits, text, roots: roots.length };
+  }, { scope, selectors: LOCK_SELECTORS });
+  assert.ok(found.roots > 0, `${name}: ${scope} 있음`);
+  assert.deepEqual(found.hits, [], `${name}: 잠금 흔적 ${JSON.stringify(found.hits)}`);
+  const word = found.text.match(LOCK_WORDS);
+  assert.equal(word, null, `${name}: 막는 글 "${word?.[0]}"`);
+}
+
+/** 훈련 · 플랜 · 만들기 · 기록 · 기록 상세 · 오늘 준비도를 390 · 1440 에서 눌러 열어 잠금 흔적 0 · 열린 값이 보이는지. */
+async function checkUnlocked(browser) {
+  for (const [width, height] of [[390, 844], [1440, 1000]]) {
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: "reduce" });
+    await context.route(/open-meteo\.com/, (route) => route.fulfill({ status: 503, body: "" }));
+    await stubKmaWeather(context);
+    const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    const tab = (name) => page.locator(`.tr-tabs .ui-seg button:has-text("${name}")`).click();
+
+    // 훈련: 러닝(고르는 표 · 대회 속도 훈련 #id 창 페이스 숫자 · 넣기) · 근력(긴 프로그램 줄 없음) · 식단
+    assert.equal((await openPage(page, "/train/"))?.status(), 200);
+    await auditLocks(page, `${width} /train 러닝`);
+    await page.goto("about:blank"); // 같은 쪽의 # 만 바꾸면 새로 불러오지 않아서
+    assert.equal((await openPage(page, "/train/#race-pace-run"))?.status(), 200);
+    const sheet = page.locator("dialog.tr-sheet[open]");
+    await sheet.waitFor();
+    assert.match(await sheet.locator(".tr-steps").innerText(), /\d:\d\d/, `${width}: 대회 속도 훈련 페이스 숫자`);
+    assert.match(await sheet.locator(".ui-btn--primary").innerText(), /오늘에 넣기/, `${width}: 오늘에 넣기 버튼`);
+    await auditLocks(page, `${width} /train 자세히 보기`, "dialog.tr-sheet[open]");
+    await sheet.locator('button[aria-label="설명 닫기"]').click();
+    await tab("근력");
+    await page.locator(".tr-pgs").waitFor();
+    await auditLocks(page, `${width} /train 근력`);
+    await tab("식단");
+    await auditLocks(page, `${width} /train 식단`);
+
+    // 플랜: 내 플랜 판 · 헬스 고르기(주차표 있는 6개)
+    assert.equal((await openPage(page, "/plan/"))?.status(), 200);
+    await auditLocks(page, `${width} /plan`);
+    await page.locator('.plan-gfilters .ui-chip:has-text("헬스")').click();
+    assert.equal(await page.locator(".plan-gcard").count(), 6, `${width}: 주차표가 있는 헬스 6개만`);
+    await auditLocks(page, `${width} /plan 헬스 고르기`);
+
+    // 맞춤 플랜 만들기 · 저장 창(이 기기에 플랜이 있어야 "지금 플랜과 바꾸기" 창이 떠서 먼저 한 번 저장)
+    assert.equal((await openPage(page, "/plan/new/"))?.status(), 200);
+    await auditLocks(page, `${width} /plan/new`);
+    await page.locator('.pn-acts button:has-text("저장하기")').click();
+    await page.waitForURL(/\/plan\/$/);
+    assert.equal((await openPage(page, "/plan/new/"))?.status(), 200);
+    await page.locator(".pn-quota").waitFor();
+    await page.locator('.pn-acts button:has-text("저장하기")').click();
+    await page.locator("dialog[open]").waitFor();
+    await auditLocks(page, `${width} /plan/new 저장 창`, "dialog[open]");
+    await page.keyboard.press("Escape");
+
+    // 기록: 이 기기 기록 화면(옛 기록 › 분석 탭은 ⑱-7 에서 없어짐)
+    assert.equal((await openPage(page, "/log/"))?.status(), 200);
+    await auditLocks(page, `${width} /log`);
+
+    // 기록 상세: 더 깊이 칸 없음 · 자세 점수 바로 보임
+    assert.equal((await openPage(page, "/log/2026-12-03-tempo/"))?.status(), 200);
+    await auditLocks(page, `${width} /log 상세`, ".lgd-cols, .ins-fs, .ins-cp");
+
+    // 오늘: 준비도 칩 · 한 줄(이 묶음 칸만)
+    assert.equal((await openPage(page, "/today/"))?.status(), 200);
+    if (await page.locator(".ins-rd, .ins-rdl").count()) await auditLocks(page, `${width} /today 준비도`, ".ins-rd, .ins-rdl");
+
+    assert.deepEqual(errors, [], `${width}: 쪽 오류`);
+    await context.close();
+  }
+  console.log("  22-P1: 390·1440 · 훈련(러닝·대회 속도 훈련 창·근력·식단) · 플랜(헬스 6) · 만들기 저장 창 · 기록 · 기록 상세 · 오늘 준비도 — 잠금 흔적 0");
+}
 
 async function builtPages() {
   const found = [];
@@ -144,7 +239,7 @@ if (!premiumVisible) {
   console.log("open e2e(paid): /premium/ 값 · 환불 · 머리줄 버튼 그대로 · 안내 글 0");
 }
 
-// ── 2. 브라우저: 넘김(open) 또는 옛 화면(paid) ──
+// ── 2. 브라우저: 넘김(open) 또는 옛 화면(paid) · 3. 잠금 풀기(open) ──
 const server = externalBase ? null : await startStaticServer({ port });
 const browser = await engine.launch(process.env.PW_EXECUTABLE_PATH ? { executablePath: process.env.PW_EXECUTABLE_PATH } : {});
 pinPreviewDay(browser);
@@ -219,7 +314,7 @@ try {
         assert.equal(page.url(), `${baseUrl}${path}`, `${label}: 그 쪽에 머묾`);
         assert.equal(await page.locator(".sh-pm").count(), 0, `${label}: 머리줄 프리미엄 버튼 0`);
         assert.equal(await page.locator('a[href^="/premium"]:visible, a[href^="/refund"]:visible').count(), 0, `${label}: 보이는 프리미엄 · 환불 링크 0`);
-        // 틀(머리줄 · 왼쪽 메뉴 · 아래 메뉴 · 손님 윗줄)은 어디서나 0. 쪽 글은 / 는 0, /today/ 는 22-P1 몫(준비도 잠금)이라 틀만 본다(OPEN_PENDING).
+        // 틀(머리줄 · 왼쪽 메뉴 · 아래 메뉴 · 손님 윗줄)은 어디서나 0. 쪽 글은 / 는 0, /today/ 는 여기서 틀만 본다(쪽 글은 1 정적 훑기 · 3 잠금 풀기 눈이 본다).
         const shellText = await page.locator(".sh-top, .sh-side, .sh-tabs, .pub-nav").evaluateAll((nodes) => nodes.map((node) => node.innerText).join("\n"));
         assert.doesNotMatch(shellText, /프리미엄|사전\s*체험|곧\s*오픈|오픈하면\s*알림/, `${label}: 틀에 프리미엄 글 0`);
         if (!member) assert.doesNotMatch(await page.locator("body").innerText(), /프리미엄/, `${label}: 보이는 글 프리미엄 0`);
@@ -227,6 +322,8 @@ try {
         await context.close();
       }
     }
+    // ── 3. 22-P1 잠금 풀기(브라우저로 눌러 열어 봄) ──
+    await checkUnlocked(browser);
   } else {
     const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: "reduce" });
     const page = await context.newPage();
