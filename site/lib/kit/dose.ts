@@ -1,10 +1,11 @@
 // 한 줄의 시간 셈과 분 맞추기(§64-2 라 · 64-3 나): 목표 분 ±20%.
 // 시간 셈은 data/moves/routines.ts 의 itemSeconds 와 같아요(바꾸면 둘 다).
+// 1회 시간 · 1m 시간은 한 곳(data/moves/tempo)에서 가져와요 — 루틴 짐작 = 웹 타이머 = 앱 글과 같은 값.
+import { DEFAULT_TEMPO_SEC, SEC_PER_METER, repSec, repWorkSec } from "../../data/moves/tempo";
 import type { KitDose, KitItem, KitMove } from "./types";
 
+export { DEFAULT_TEMPO_SEC, SEC_PER_METER };
 export const SWITCH_SEC = 10;
-export const SEC_PER_METER = 1;
-export const DEFAULT_TEMPO_SEC = 3;
 /** 목표 분 ± 몫. */
 export const TIME_SLACK = 0.2;
 /** 루틴은 가장 짧아도 3분(12/12 탑 결정 · 걷기 전 3분도 3분 아래로 안 내려감). */
@@ -21,7 +22,7 @@ export const shownMinutes = (seconds: number) => (seconds > 0 ? Math.max(1, Math
 /** 동작 한 줄의 시간(초): 세트 × (일 × 양쪽 + 쉬기) + 바꾸는 사이. */
 export function itemSeconds(item: Pick<KitItem, "reps" | "sec" | "m" | "sets" | "restSec">, dose: KitDose | undefined): number {
   const side = dose?.perSide ? 2 : 1;
-  const work = item.sec ?? (item.reps != null ? item.reps * (dose?.tempoSec ?? DEFAULT_TEMPO_SEC) : (item.m ?? 0) * SEC_PER_METER);
+  const work = item.sec ?? (item.reps != null ? repWorkSec(item.reps, dose?.tempoSec) : (item.m ?? 0) * SEC_PER_METER);
   return item.sets * (work * side + (item.restSec ?? 0)) + SWITCH_SEC;
 }
 
@@ -73,7 +74,7 @@ export function fitItems(source: readonly KitItem[], target: number, byId: Reado
     const sec = Math.min(900, Math.max(30, (target - rest - SWITCH_SEC) / per));
     // 초 동작은 15초 단위, 횟수 동작(팔 벌려 딛기)은 1회 시간으로 나눈 횟수.
     if (fill.sec != null) fill.sec = Math.round(sec / 15) * 15;
-    else fill.reps = Math.max(1, Math.round(sec / (dose?.tempoSec ?? DEFAULT_TEMPO_SEC)));
+    else fill.reps = Math.max(1, Math.round(sec / repSec(dose?.tempoSec)));
   }
   // 넘침: 뒤 칸부터 빼기(걷기 줄 · 앞머리는 남김).
   const keep = opts.keepHead ?? 1;

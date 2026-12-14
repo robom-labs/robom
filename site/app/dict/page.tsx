@@ -13,6 +13,7 @@ import { BEGINNER_TERMS, TERMS } from "@/data/dict/terms";
 import { breadcrumbList } from "@/lib/seo";
 import { SITE_ORIGIN } from "@/lib/site";
 import "@/components/dict/dict.css";
+import "@/components/kit/kit.css"; // ㉑ 키트 CSS 는 쪽에서만 부른다(부품이 여럿 부르면 CSS 만 든 조각 → 배포 404, tests/css-chunk).
 
 export const metadata = dictListMeta();
 

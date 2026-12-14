@@ -6,7 +6,6 @@ import { MoveFigure } from "@/components/moves/MoveFigure";
 import type { KitSetup } from "@/lib/kit";
 import { PLACE_WORD, TOOL_WORD } from "./model";
 import { setKitDefault, useKitSetup } from "./store";
-import "./kit.css";
 
 type Tile = { key: keyof KitSetup; on: boolean; word: string; move: string; cut: number };
 const TILES: readonly Tile[] = [

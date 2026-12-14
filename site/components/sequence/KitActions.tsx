@@ -12,7 +12,6 @@ import type { KitLevel, KitSetup } from "@/lib/kit";
 import type { SeqState, StepResult } from "@/lib/sequence";
 import { currentMove, replaceMove } from "@/lib/sequence/swap";
 import { moveOf } from "./moves";
-import "@/components/kit/kit.css";
 
 export type KitRunCtx = { setup: KitSetup; level: KitLevel };
 

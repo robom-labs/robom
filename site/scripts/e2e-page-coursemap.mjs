@@ -99,9 +99,9 @@ try {
     const engine = await ready(page, ".rcx-map");
     const tabs = section.locator(".rcx-tab");
     assert.deepEqual(await tabs.evaluateAll((nodes) => nodes.map((node) => node.querySelector("b").textContent)), ["하프 21.1km", "10K", "5K"], "종목 버튼 = 대회 종목");
-    // 미리 보기 손님의 내 대회 = 안중근 하프 → 기본은 하프(내 종목 표시)
+    // 기본은 코스가 있는 가장 긴 종목(하프). v2 5 대회 2차: 손님에게는 예시 러너의 "내 종목"을 붙이지 않는다(바뀐 화면에 맞춰 바꾼 단언).
     await page.waitForFunction(() => document.querySelector('.rcx-tab[data-slug="half"]')?.getAttribute("aria-pressed") === "true");
-    assert.match(await tabs.first().innerText(), /내 종목/);
+    assert.doesNotMatch(await tabs.first().innerText(), /내 종목/);
     const lineHalf = await page.locator(mapOf(".rcx-map")).getAttribute("data-line");
     assert.match(lineHalf, /^하프:\d+$/);
     await page.screenshot({ path: resolve(outputDir, `course-half-1440-${engine}.png`) });
@@ -124,6 +124,9 @@ try {
     await page.waitForFunction(() => document.querySelector(".rcx-map .rcm")?.getAttribute("data-line")?.startsWith("10K:"));
     if (engine === "drawn") assert.notEqual(await drawnPath(), d0, "선 모양이 바뀜");
     assert.match(page.url(), /[?&]course=10k(&|$)/, "주소에 ?course=10k");
+    // 손님이 내 대회(예시 러너의 대회)에서 고른 종목 = 내 종목(대회 목록과 같은 저장 lib/race-prefs, 새 키 없음)
+    await page.waitForFunction(() => document.querySelector('.rcx-tab[data-slug="10k"] .rcx-tab-mine') && !document.querySelector('.rcx-tab[data-slug="half"] .rcx-tab-mine'));
+    assert.equal(await page.evaluate(() => window.localStorage.getItem("robom:my-race-distance:v1")), "ahn-jung-geun-peace-marathon|10K", "고른 종목 기억");
     assert.match((await section.locator(".rcx-sum").textContent()).replace(/\s+/g, " "), /반환 4\.\dkm/, "한 줄 요약에 반환점");
     assert.match((await section.locator(".rcx-src").textContent()).replace(/\s+/g, " "), /공식 코스 그림을 따라 그린 선 · 2027 대회 기준 · 12\/7 확인 · © OpenStreetMap 기여자/, "출처 줄");
 
@@ -197,6 +200,7 @@ try {
     await page.waitForFunction(() => document.querySelector('.rcx-tab[data-slug="5k"]')?.getAttribute("aria-pressed") === "true");
     await ready(page, ".rcx-map");
     assert.match(await page.locator(mapOf(".rcx-map")).getAttribute("data-line"), /^5K:/, "?course=5k → 5K 코스");
+    assert.equal(await page.locator('.rcx-tab[data-slug="10k"] .rcx-tab-mine').count(), 1, "다시 열어도 내 종목 = 손님이 고른 10K");
 
     // 선이 없는 종목: 같은 버튼(작은 "장소만") → 같은 지도 상자에 출발·도착 장소 핀 + 이유 + 공식 코스도 + 알림
     await open(page, SPARSE);

@@ -9,6 +9,7 @@ import { resolve } from "node:path";
 import { chromium, webkit } from "playwright";
 import { startStaticServer } from "./serve-static.mjs";
 import { pinPreviewDay } from "./e2e-preview-day.mjs";
+import { premiumVisible } from "./site-routes.mjs";
 
 const port = Number(process.env.E2E_PORT ?? 4197);
 const baseUrl = (process.env.BASE_URL || `http://127.0.0.1:${port}`).replace(/\/$/, "");
@@ -95,7 +96,16 @@ try {
     await page.waitForURL(/#connect$/);
     await page.locator("#st-connect").waitFor({ state: "visible", timeout: 5000 }); // 주소 끝이 바뀐 뒤 그리기까지 기다림(느린 기계)
     assert.equal(await page.locator("#st-connect .st-conn").count(), 2);
-    await page.locator('#st-connect .st-conn:has-text("가민") button').click();
+    const garminRow = page.locator('#st-connect .st-conn:has-text("가민")');
+    // ㉒ 22-W1: open 은 "앱에서 연결하기"(QR 창 · 가민 연결) · paid 는 옛 "오픈하면 알림 받기"(같은 QR 창). 두 갈래 모두 버튼 하나.
+    assert.equal(await garminRow.count(), 1, "가민 줄 하나");
+    assert.equal(await garminRow.locator("button").count(), 1, "가민 줄 버튼 하나");
+    const garminText = await garminRow.innerText();
+    if (!premiumVisible) {
+      assert.match(garminText, /앱에서 연결/);
+      assert.doesNotMatch(garminText, /프리미엄|오픈하면 알림|준비 중/, "open: 가민 줄에 프리미엄 · 오픈 알림 · 준비 중 글 없음");
+    }
+    await garminRow.locator("button").click();
     const dialog = page.locator("dialog[open]");
     await dialog.waitFor();
     assert.match(await dialog.locator("h2").innerText(), /가민 연결/);

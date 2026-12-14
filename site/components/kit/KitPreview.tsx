@@ -6,7 +6,6 @@ import type { KitBuilt } from "@/lib/blocks/kit";
 import type { KitSetup } from "@/lib/kit";
 import { KitChips } from "./KitChips";
 import { doseText } from "./words";
-import "./kit.css";
 
 type Props = {
   built: readonly (KitBuilt & { title: string })[];

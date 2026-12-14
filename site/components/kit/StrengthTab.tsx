@@ -21,7 +21,6 @@ import { FOCUS_CHIPS, MINUTE_CHIPS, itemDose, musclesOfList, strengthDay, type D
 import { useMemberLevel } from "./member-level";
 import { SetupChips } from "./SetupChips";
 import { rememberKitStrength, toggleKit, useKitSetup, useKitToday, useStrengthRecent } from "./store";
-import "./kit.css";
 
 const musclesOf = (id: string) => moveById(id)?.muscles;
 const nameOf = (id: string) => moveById(id)?.name ?? id;

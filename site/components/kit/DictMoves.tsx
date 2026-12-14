@@ -9,7 +9,6 @@ import type { KitMove } from "@/lib/kit";
 import { KitIcon } from "./KitIcon";
 import { ALL_FILTER, DICT_GEARS, DICT_GROUPS, DICT_PARTS, DICT_STANCES, cardIcons, isAllFilter, matchDict, mySetupFilter, toggleIn, type DictFilter } from "./model";
 import { useKitSetup, useKitToday } from "./store";
-import "./kit.css";
 
 type Row<T extends string> = { key: "stance" | "gear" | "part" | "group"; name: string; options: readonly { value: T; label: string }[] };
 const ROWS = [

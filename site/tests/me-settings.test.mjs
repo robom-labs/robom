@@ -2,6 +2,8 @@
 // 먼저 `npm run build` 가 돌아 있어야 한다(`npm test` 가 빌드한 뒤 tests/*.test.mjs 를 돌린다).
 import assert from "node:assert/strict";
 import test from "node:test";
+// ㉒ 22-W0: 여는 단계(open · paid)를 빌드와 같은 값으로 읽어 두 갈래를 다 지킨다(open = 프리미엄 칸 · 줄 없음 · paid = 예전 그대로).
+import { premiumVisible } from "../scripts/site-routes.mjs";
 
 const workerUrl = new URL("../dist/server/index.js", import.meta.url);
 workerUrl.searchParams.set("test", `me-${process.pid}-${Date.now()}`);
@@ -60,6 +62,10 @@ test("/me/ 는 위 띠·왼쪽 2/3·오른쪽 1/3·아래 묶음과 보드 숫�
   assert.ok(!text(main).includes("프로필 고치기"), "프로필 고치기 없음");
   // §56: 프리미엄 안내는 윗줄 버튼 하나 — 내 정보 안 프리미엄 칩·카드 없음.
   assert.ok(!main.includes("me-prem"), "내 정보 프리미엄 카드 없음");
+  // ㉒ 22-W1(§65-4): 맨 아래(아래 묶음 끝) 안내 글 — 피리님 글 그대로 · paid 에는 없음.
+  const bottom = text(block(main, '<div class="me-bottom"'));
+  assert.equal(bottom.includes("지금은 로봄의 모든 기능을 무료로 마음껏 경험해 보세요!") && bottom.includes("달리고, 기록하고, 함께 나누는 모든 걸 열어 두었어요."), !premiumVisible, "내 정보 맨 아래 안내 글");
+  assert.doesNotMatch(all, /유료|30일 전|나중에 .*바뀔/, "내 정보: 나중 이야기 0");
   // 위 띠: 프로필(레벨 테·대표 배지·동네·누적 3개) + 레벨 카드.
   const prof = text(block(main, '<section class="ui-card me-prof"'));
   for (const word of ["피리", "새벽 러너", "서울 마포구", "함께한 지 2년 3개월", "대표 배지", "2,416", "352", "18", "/ 38"]) assert.ok(prof.includes(word), `프로필: ${word}`);
@@ -118,10 +124,11 @@ test("/settings/ 는 목차(알림 먼저)·연결 3줄·표시 저장을 갖춘
   const { main } = await page("/settings/");
   const toc = block(main, '<nav class="ui-card st-toc"');
   const labels = [...toc.matchAll(/<a href="#([a-z]+)"[^>]*>[\s\S]*?<span>([^<]+)<\/span>/g)].map((match) => [match[1], match[2]]);
-  assert.deepEqual(labels.map(([, label]) => label), ["알림", "기록·연결", "계정", "개인정보·공개 범위", "표시", "근력", "프리미엄·결제", "데이터 내보내기", "고객센터·약관", "로그아웃·탈퇴"]);
+  assert.deepEqual(labels.map(([, label]) => label), ["알림", "기록·연결", "계정", "개인정보·공개 범위", "표시", "근력", ...(premiumVisible ? ["프리미엄·결제"] : ["이용 안내"]), "데이터 내보내기", "고객센터·약관", "로그아웃·탈퇴"]);
   assert.match(toc, /<a href="#notify" aria-current="true"/, "처음 열린 칸은 알림");
   // 칸은 모두 그려 두고 지금 칸만 보인다(알림).
-  for (const key of ["notify", "connect", "account", "privacy", "display", "strength", "premium", "export", "help", "leave"]) {
+  if (!premiumVisible) assert.ok(!main.includes('id="st-premium"'), "open: 프리미엄·결제 칸 없음");
+  for (const key of ["notify", "connect", "account", "privacy", "display", "strength", ...(premiumVisible ? ["premium"] : ["usage"]), "export", "help", "leave"]) {
     const panel = block(main, `<section class="ui-card st-panel" id="st-${key}"`);
     const opening = panel.slice(0, panel.indexOf(">"));
     if (key === "notify") assert.doesNotMatch(opening, /hidden/, "알림 칸 보임");
@@ -135,9 +142,11 @@ test("/settings/ 는 목차(알림 먼저)·연결 3줄·표시 저장을 갖춘
   // 갤럭시는 연결됨 · 앱을 열 때마다 자동(웹에서 누를 버튼 없음), 가민은 준비 중 · 열리면 알림, 줄마다 가져오는 항목
   assert.equal(count(rows[0], "<button"), 0, "갤럭시(연결됨)는 버튼 없음");
   assert.match(text(rows[0]), /앱을 열 때마다 자동으로 들어와요/);
-  assert.equal(count(rows[1], "<button"), 1, "가민 버튼 하나");
+  // ㉒: open 단계에는 "오픈하면 알림 받기" 대신 "앱에서 연결하기"(22-W1 · 갤럭시 줄과 같은 꼴) · paid 는 예전처럼 알림 버튼 하나.
+  assert.equal(count(rows[1], "<button"), 1, "가민 버튼");
+  assert.equal(count(rows[1], ">앱에서 연결하기</button>"), premiumVisible ? 0 : 1, "가민: 앱에서 연결");
   assert.equal(count(connect, ">지금 가져오기</button>"), 0);
-  assert.equal(count(connect, ">오픈하면 알림 받기</button>"), 1);
+  assert.equal(count(connect, ">오픈하면 알림 받기</button>"), premiumVisible ? 1 : 0);
   assert.equal(count(text(connect), "가져오는 항목"), 2);
   assert.ok(!text(connect).includes("애플워치"), "애플워치 줄 없음");
   assert.ok(!/가져옴/.test(text(connect)), "받은 시각 없음");
@@ -156,9 +165,23 @@ test("/settings/ 는 목차(알림 먼저)·연결 3줄·표시 저장을 갖춘
   const notify = block(main, '<section class="ui-card st-panel" id="st-notify"');
   assert.equal(count(notify, "ui-chip--green"), 0, "알림: 초록 알약 없음");
   // §56: 프리미엄 값·혜택은 /premium/ 한 곳 — 설정 칸에는 내 상태·구독 관리·환불만, 값 카드 없음.
-  const premium = text(block(main, '<section class="ui-card st-panel" id="st-premium"'));
-  for (const word of ["결제 후 7일 안 전액 환불", "값·혜택 보기", "사전 체험 중", "구독 관리", "환불 안내"]) assert.ok(premium.includes(word), `프리미엄: ${word}`);
-  for (const word of ["11,900", "59,900", "99,000"]) assert.ok(!premium.includes(word), `설정에 값 없음: ${word}`);
+  if (premiumVisible) {
+    const premium = text(block(main, '<section class="ui-card st-panel" id="st-premium"'));
+    for (const word of ["결제 후 7일 안 전액 환불", "값·혜택 보기", "사전 체험 중", "구독 관리", "환불 안내"]) assert.ok(premium.includes(word), `프리미엄: ${word}`);
+    for (const word of ["11,900", "59,900", "99,000"]) assert.ok(!premium.includes(word), `설정에 값 없음: ${word}`);
+    assert.ok(text(notify).includes("프리미엄 오픈 알림"), "paid: 알림 › 프리미엄 오픈 알림");
+    assert.ok(text(notify).includes("새 기능과 할인"), "paid: 알림 › 소식·혜택");
+  } else {
+    // ㉒ §65-3: open 단계 — 칸 · 알림 줄 · 7일 환불 칩 · [값·혜택 보기] · 환불 줄 · "할인" 낱말 없음(자리에는 아무것도 넣지 않음 · 안내 글은 22-W1).
+    for (const word of ["프리미엄", "사전 체험", "곧 오픈", "오픈하면 알림", "결제 후 7일 안 전액 환불", "값·혜택 보기", "환불 안내", "할인"]) assert.ok(!text(main).includes(word), `open: 설정에 "${word}" 없음`);
+    assert.ok(!main.includes('href="/premium/"') && !main.includes('href="/refund/"'), "open: /premium/ · /refund/ 링크 없음");
+    assert.match(text(notify), /소식 · 새 기능\s*선택/, "open: 알림 › 소식 · 새 기능");
+    // 22-W1(§65-4): 옛 프리미엄·결제 자리에 "이용 안내" — 피리님 글 그대로 + [약관 보기] · 알림 줄 없음.
+    const usage = block(main, '<section class="ui-card st-panel" id="st-usage"');
+    assert.ok(text(usage).includes("지금은 로봄의 모든 기능을 무료로 마음껏 경험해 보세요!") && text(usage).includes("달리고, 기록하고, 함께 나누는 모든 걸 열어 두었어요."), "이용 안내: 안내 글");
+    assert.match(usage, /<a class="st-link" href="\/terms\/">약관 보기/, "이용 안내: 약관 보기");
+    assert.doesNotMatch(text(usage), /유료|30일 전|나중에 .*바뀔/, "이용 안내: 나중 이야기 0");
+  }
   // §56: 목차 맨 아래 "자료 안내" → 출처·기준일 모음(날씨 기상청 · 대회 공식 사이트 · 러닝 코스 · 지도 네이버).
   assert.match(main, /<p class="st-toc-data"><a href="#data"[^>]*>자료 안내<\/a>/);
   const data = text(block(main, '<section class="ui-card st-panel" id="st-data"'));
