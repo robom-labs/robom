@@ -28,6 +28,9 @@ export const SCRIPT_ROUTES = {
   "e2e-page-frame.mjs": /^\/(today|races|places)\//,
   // 14: 러닝 사전 모음·낱말 쪽(검색·탭·아픈 낱말 줄·밑줄 팝업·183쪽 세기).
   "e2e-page-dict.mjs": /^\/dict\//,
+  // ㉑ 21-W1: 훈련 › 근력 탭(칩 2 · 목록 · 준비 바닥 0 · 요청에 자리 · 도구 0) · 러닝 사전 › 동작 거르기 · 설정 › 근력.
+  "e2e-page-kit-strength.mjs": /^\/(train|settings)\//,
+  "e2e-page-kit-dict.mjs": /^\/dict\//,
   "e2e-page-hash.mjs": /^\/(places|races)\//,
   "e2e-page-live.mjs": /^\/(me|meet|premium|train)\//,
   // 0-B: 위치 물음 세기(누르기 전 0번) — 동네 알약·위치 칩이 있는 쪽을 돈다.
@@ -43,7 +46,9 @@ export const SCRIPT_ROUTES = {
   "e2e-page-meet-v2.mjs": /^\/meet\//,
   // ⑱-19 톡 창 여러 개 · ⑱-20 왕관(모임 · 톡방 화면에 뜸).
   "e2e-page-talk.mjs": /^\/meet\//,
-  "e2e-page-misc.mjs": /^\/($|help\/|places\/$|premium\/|today\/|404)/,
+  // ㉑ 21-P2: 틀 블록 · 근력 칩 → 목록 · 준비 바닥 0 · [다른 동작으로](따라 하기 겹침).
+  "e2e-page-kit.mjs": /^\/(train|today)\//,
+  "e2e-page-misc.mjs": /^\/($|help\/|places\/$|premium\/|start\/|today\/|404)/,
   "e2e-page-nickname.mjs": /^\/(welcome|settings)\//,
   // ㉒ 22-W0: 빌드한 모든 쪽에서 프리미엄 글을 훑으므로 어느 쪽이든 바뀌면 돈다(브라우저: /premium/ · /refund/ + 22-P1 훈련 · 플랜 · 기록 · 오늘 2폭).
   "e2e-page-open.mjs": /./,
@@ -54,6 +59,8 @@ export const SCRIPT_ROUTES = {
   "e2e-page-train.mjs": /^\/(train|plan)\//,
   // 11b: 러닝 도구 모음·도구 쪽 전부(값 기억·공유·마일·회원).
   "e2e-page-tools.mjs": /^\/tools\//,
+  // ⑱-9 러닝 도구 43칸 탭 · 단계 · 옮긴 주소.
+  "e2e-page-tools-tabs.mjs": /^\/tools\//,
   "e2e-page-welcome.mjs": /^\/(login|welcome|auth|today)\//,
 };
 // ⑲ 19-F1 동네 고르기 3판(region-pick): 확인 카드 · 근처 칩 · 자동완성 · 처음 온 사람 · 네트워크 좌표 0(대회 · 코스 쪽에서).
@@ -270,6 +277,8 @@ SCRIPT_SECONDS["e2e-page-dict.mjs"] = 45;
 SCRIPT_SECONDS["e2e-page-meet-v2.mjs"] = 60;
 // ⑱-19 톡 창: 5폭 손님 + 4폭 회원 + 옛 방식 재기(크로미움만).
 SCRIPT_SECONDS["e2e-page-talk.mjs"] = 90;
+SCRIPT_SECONDS["e2e-page-kit-strength.mjs"] = 60;
+SCRIPT_SECONDS["e2e-page-kit-dict.mjs"] = 40;
 // ⑲ 19-F1 동네 고르기 3판(region-pick): 2폭 × 확인 카드 · 자동완성 + 처음 온 사람 2.
 SCRIPT_SECONDS["e2e-page-region.mjs"] = 40;
 // ⑳ 20-M1 정모 지도 2판: 3폭 × 회원 · 2폭 × (다시 찾기 · ◎ · 손님).

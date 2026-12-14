@@ -1,13 +1,28 @@
-// 동작 사전 1.0(MASTER_PLAN_V2 ⑱-17 · 시안 판 Move ④): 묶음 5개 · 60동작.
+// 동작 사전 2.0(⑱-17 · ㉑ §64-A): 묶음 5개 · 133동작 · 동작마다 꼬리표(자리 · 도구 · 꼭 필요 · 짚기 · 곳 · 뜀 · 부위 · 꼴 · ★).
 // 원본은 data/moves/moves.json. 근육 키는 data/train-gym.ts 의 Muscle(근육 지도 ⑱-6 에 그대로 색칠),
-// 근력 20동작의 id 는 data/train-gym.ts MOVES 의 id 와 같다(같은 동작 = 같은 id).
+// 옛 근력 27동작의 id 는 data/train-gym.ts MOVES 의 id 와 같다(같은 동작 = 같은 id).
 // 기획 방 자료형이 따로 나오면 이 꼴을 그쪽에 맞춰 옮긴다(id 는 그대로 둠 — 내 루틴 저장 키).
 import raw from "./moves.json";
-import type { Muscle } from "../train-gym";
+import type { Muscle, MoveStars } from "../train-gym";
 
 export type MoveGroup = "warmup" | "drill" | "strength" | "stretch" | "foam";
 export type MoveEquipment = "없음" | "밴드" | "덤벨" | "폼롤러";
 export type MovePurpose = "몸풀기" | "무릎" | "종아리" | "발목" | "엉덩이" | "고관절" | "허벅지" | "코어" | "허리" | "자세" | "박자";
+
+/** 자리: 서서 = 발만 땅에 닿음 · 손 · 무릎 · 엉덩이 · 등이 닿으면 바닥. */
+export type MoveStance = "stand" | "floor";
+/** 도구: 묻는 것은 맨몸 · 밴드(고리 밴드 하나)뿐. 덤벨 · 폼롤러는 사전 거르기에만. */
+export type MoveGear = "none" | "band" | "dumbbell" | "foam";
+/** 꼭 필요한 것(계단 · 의자 · 문틀 · 밴드 걸 곳). 있으면 자동 루틴에 안 들어감 — 사전 · 내 루틴에서 직접 넣기만. 없으면 null. */
+export type MoveNeed = "step" | "chair" | "frame" | "anchor";
+/** 곳: 제자리 · 길(20m~) · 둘 다. 근력만 하는 날의 준비는 lane 0. */
+export type MoveSpace = "spot" | "lane" | "both";
+/** 부위 5곳(근력은 쓰는 근육 첫째로 정함) + 온몸(걷기 · 조깅 · 숨 고르기). */
+export type MovePart = "leg" | "hip" | "core" | "upper" | "foot" | "whole";
+/** 움직임 꼴(근력 돌려 뽑기): 앉기 · 접기 · 런지 · 옆 벌리기 · 안으로 모으기 · 뒤로 밀기 · 무릎 올리기 · 앞 버티기 · 옆 버티기 · 돌리기 · 밀기 · 당기기 · 뒤꿈치 들기 · 발끝 들기 · 발 · 균형. */
+export type MovePattern =
+  | "squat" | "hinge" | "lunge" | "abduct" | "adduct" | "extend" | "knee-drive" | "front-hold" | "side-hold"
+  | "rotate" | "push" | "pull" | "heel-raise" | "toe-raise" | "foot" | "balance";
 
 /** 기준: 횟수(reps) · 초(sec) · 거리(m) × 세트. perSide = 한쪽마다 그만큼. tempoSec = 횟수 동작의 1회 시간(초). */
 export type MoveDose = { unit: "reps" | "sec" | "m"; value: number; sets: number; perSide: boolean; tempoSec?: number };
@@ -22,7 +37,21 @@ export type MoveEntry = {
   muscles: Muscle[];
   purposes: MovePurpose[];
   equipment: MoveEquipment;
+  stance: MoveStance;
+  gear: MoveGear;
+  need: MoveNeed | null;
+  /** 벽 · 나무 · 난간을 짚어도 됨(없어도 되는 것만) */
+  aid: boolean;
+  space: MoveSpace;
+  /** 뜀 동작(첫걸음 ~ 입문 자동 루틴에 0) */
+  jump: boolean;
+  part: MovePart;
+  /** 근력만 값이 있음 */
+  pattern: MovePattern | null;
+  stars: MoveStars;
   dose: MoveDose;
+  /** 하는 법 3줄 */
+  how: string[];
   /** 흔한 실수 한 줄 */
   mistake: string;
   easier: MoveAlt;

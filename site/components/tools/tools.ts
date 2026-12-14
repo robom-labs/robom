@@ -46,7 +46,7 @@ export const RUNNING_TOOLS: readonly RunningTool[] = [
     caution: "짧은 거리 기록으로 풀코스를 예측하면 실제보다 빠르게 나와요. 풀코스는 하프 기록과 롱런 훈련이 있을 때만 잘 맞아요.",
   },
   {
-    id: "training", href: "/tools/training-pace/", title: "훈련 페이스", glyph: "pace",
+    id: "training", href: "/tools/vdot/", title: "훈련 페이스", glyph: "pace",
     sub: "쉬운 달리기 · 역치 · 인터벌", about: "최근 대회 기록으로 달리기 실력 숫자(다니엘스 방식)와 훈련 종류별 페이스를 알려 줘요.",
     metaTitle: "훈련 페이스 계산기 · 다니엘스 방식 이지런·역치·인터벌 페이스",
     metaDescription: "최근 5K·10K·하프·풀 기록으로 달리기 실력 숫자(다니엘스 방식, VDOT 와 같은 식)와 쉬운 달리기·마라톤·역치·인터벌·반복 페이스를 계산해요. 가입 없이 무료.",
@@ -100,7 +100,7 @@ export const RUNNING_TOOLS: readonly RunningTool[] = [
     caution: "더운 날은 페이스보다 몸 느낌이 먼저예요. 어지럽거나 오한이 나면 바로 멈추고 그늘에서 쉬세요. 말이 어눌해지면 119.",
   },
   {
-    id: "track", href: "/tools/track/", title: "트랙 한 바퀴", glyph: "interval",
+    id: "track", href: "/tools/convert/", title: "트랙 한 바퀴", glyph: "interval",
     sub: "페이스 → 400m 시각", about: "목표 페이스로 트랙 200m·400m·800m… 몇 초에 돌아야 하는지 알려 줘요.",
     metaTitle: "트랙 랩타임 계산기 · 페이스별 400m·800m·1000m 시각",
     metaDescription: "목표 페이스를 넣으면 트랙 200m·400m·800m·1000m·1200m·1600m 반복 시각을 바로 계산해요. 인터벌 훈련용, 가입 없이 무료.",
@@ -118,7 +118,7 @@ export const RUNNING_TOOLS: readonly RunningTool[] = [
     caution: "'180이 정답'은 아니에요. 키·빠르기마다 달라요. 올린다면 한 번에 말고 조금씩.",
   },
   {
-    id: "calories", href: "/tools/calories/", title: "칼로리", glyph: "kcal",
+    id: "calories", href: "/tools/calorie/", title: "칼로리", glyph: "kcal",
     sub: "몸무게·거리·시간 → kcal", about: "몸무게·거리·시간으로 달리며 쓴 에너지를 어림해요.",
     metaTitle: "러닝 칼로리 계산기 · 몸무게·거리·시간으로 소모 kcal",
     metaDescription: "몸무게·거리·시간을 넣으면 ACSM 달리기 식으로 러닝 소모 칼로리를 어림해요. 몸무게는 이 브라우저에만 저장하고 주소에 넣지 않아요. 가입 없이 무료.",

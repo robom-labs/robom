@@ -9,6 +9,7 @@ const T = await import("../data/moves/tempo.ts");
 const R = await import("../data/moves/routines.ts");
 const D = await import("../data/moves/index.ts");
 const G = await import("../data/train-v2/gym-routines.ts");
+const KD = await import("../lib/kit/dose.ts");
 const B = await import("../lib/sequence/build.ts");
 const Br = await import("../lib/blocks/bridge.ts");
 const { moveOf } = await import("../components/sequence/moves.ts");
@@ -20,6 +21,9 @@ test("1회 시간: 동작 값이 있으면 그 값, 없으면 3초 · 헬스 루
   assert.equal(G.SEC_PER_REP, T.DEFAULT_TEMPO_SEC);
   assert.equal(R.DEFAULT_TEMPO_SEC, T.DEFAULT_TEMPO_SEC);
   assert.equal(R.SEC_PER_METER, T.SEC_PER_METER);
+  // 따라 하기(lib/kit)도 같은 한 곳에서 가져온 값(따로 든 숫자 없음).
+  assert.equal(KD.DEFAULT_TEMPO_SEC, T.DEFAULT_TEMPO_SEC);
+  assert.equal(KD.SEC_PER_METER, T.SEC_PER_METER);
 });
 
 test("다리 앞뒤 흔들기 10번: 짐작 · 타이머 모두 한쪽 15초(왼 · 오른 따로)", () => {
@@ -28,9 +32,25 @@ test("다리 앞뒤 흔들기 10번: 짐작 · 타이머 모두 한쪽 15초(왼
   assert.equal(R.itemSeconds({ move: "leg-swing-front", reps: 10, sets: 1 }) - R.SWITCH_SEC, 30);
 });
 
-test("루틴 24의 모든 횟수 동작: 짐작(itemSeconds)의 일한 초 = 웹 타이머 차례의 초 합", () => {
+// 루틴 틀 판 2(㉑ 21-D2): 드릴 · 풀어 주기는 줄(items)이 정해져 있고, 준비 · 마무리 · 근력은 칸 틀이라 lib/kit 이 뽑은 줄을 본다
+// (틀마다 수준 0 · 4 · 8 × 바닥 · 밴드 됨 — 루틴 모두가 들어감).
+const { KIT_MOVES, bindKit } = await import("./support/kit-data.mjs");
+const K = bindKit(await import("../lib/kit/index.ts"));
+function routineItems(routine) {
+  if (routine.items) return routine.items;
+  const out = [];
+  for (const level of [0, 4, 8]) {
+    const input = { moves: KIT_MOVES, date: "2026-12-12", minutes: routine.minutes, level, template: routine.id };
+    const built = routine.kind === "strength" ? K.buildStrength({ ...input, focus: routine.focus, setup: { floor: true, band: true } })
+      : routine.kind === "warmup" ? K.buildWarmup(input) : K.buildCooldown(input);
+    out.push(...built.items);
+  }
+  return out;
+}
+
+test("루틴 모두(옛 24 + 판 2 틀)의 모든 횟수 동작: 짐작(itemSeconds)의 일한 초 = 웹 타이머 차례의 초 합", () => {
   let checked = 0;
-  for (const routine of R.ROUTINES) for (const item of routine.items) {
+  for (const routine of R.ROUTINES) for (const item of routineItems(routine)) {
     if (item.reps == null) continue;
     const dose = D.moveById(item.move).dose;
     const phases = B.movePhases([{ moveId: item.move, reps: item.reps, sets: item.sets, restSec: item.restSec ?? 0 }], moveOf);
