@@ -88,8 +88,9 @@ test('"나" 화면(폰) 순서 5묶음: 프로필 → 알림 → 내 것 → 찾
   assert.match(read("components/me/MeScreen.tsx"), /<MeHub \/>/);
 });
 
-test("PcSide: 1280×800 · 1440×760 에서 계정 줄이 메뉴를 가리지 않게 촘촘 문턱 · 계정 한 줄", () => {
+test("PcSide(⑱-15: PC 왼쪽 메뉴는 1440 부터): 1440×760 에서 계정 줄이 메뉴를 가리지 않게 촘촘 문턱 · 계정 한 줄", () => {
   const css = read("styles/shell.css");
-  assert.match(css, /@media \(min-width: 1280px\) \{[^}]*\.sh-sfoot \{ display: flex;/, "앱 받기 · 계정을 한 줄로");
-  assert.match(css, /@media \(min-width: 1280px\) and \(max-height: 820px\) \{[\s\S]*?\.sh-cap \{[^}]*display: none/, "낮은 화면은 묶음 제목 대신 줄");
+  assert.match(css, /@media \(min-width: 1440px\) \{[^}]*\.sh-sfoot \{ display: flex;/, "앱 받기 · 계정을 한 줄로");
+  assert.match(css, /@media \(min-width: 1440px\) and \(max-height: 820px\) \{[\s\S]*?\.sh-cap \{[^}]*display: none/, "낮은 화면은 묶음 제목 대신 줄");
+  assert.doesNotMatch(css, /@media \(min-width: 1280px\)/, "1280–1439 는 태블릿 가로(아이콘 줄) — PC 문턱 없음");
 });
