@@ -94,13 +94,19 @@ async function checkUnlocked(browser) {
     const page = await context.newPage();
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    const tab = (name) => page.locator(`.tr-tabs .ui-seg button:has-text("${name}")`).click();
+    // v2 틀 1차: 훈련 탭은 진짜 주소 링크(/train/run|strength|gym|diet/) — 눌러서 새 쪽이 다 그려질 때까지 기다린다.
+    const TAB_PATH = { 근력: "/train/strength/", 헬스: "/train/gym/", 식단: "/train/diet/" };
+    const tab = async (name) => {
+      await page.locator(`.tr-tabs a:has-text("${name}")`).click();
+      await page.waitForURL(`**${TAB_PATH[name]}`, { waitUntil: "load" });
+      await page.waitForFunction(() => { const link = document.querySelector('.tr-tabs a[aria-current="page"]'); return Boolean(link) && Object.keys(link).some((key) => key.startsWith("__react")); });
+    };
 
-    // 훈련(네 탭 · §64-7): 러닝(고르는 표 · 대회 속도 훈련 #id 창 페이스 숫자 · 넣기) · 근력(#strength 키트 목록) · 헬스(#gym · 긴 프로그램 줄) · 식단
-    assert.equal((await openPage(page, "/train/"))?.status(), 200);
+    // 훈련(네 탭 · §64-7): 러닝(고르는 표 · 대회 속도 훈련 #id 창 페이스 숫자 · 넣기) · 근력(/train/strength/ 키트 목록) · 헬스(/train/gym/ · 긴 프로그램 줄) · 식단
+    assert.equal((await openPage(page, "/train/run/"))?.status(), 200);
     await auditLocks(page, `${width} /train 러닝`);
     await page.goto("about:blank"); // 같은 쪽의 # 만 바꾸면 새로 불러오지 않아서
-    assert.equal((await openPage(page, "/train/#race-pace-run"))?.status(), 200);
+    assert.equal((await openPage(page, "/train/run/#race-pace-run"))?.status(), 200);
     const sheet = page.locator("dialog.tr-sheet[open]");
     await sheet.waitFor();
     assert.match(await sheet.locator(".tr-steps").innerText(), /\d:\d\d/, `${width}: 대회 속도 훈련 페이스 숫자`);

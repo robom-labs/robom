@@ -17,6 +17,7 @@ import { dowOf } from "@/lib/preview-clock";
 import { usePreviewClock } from "@/lib/use-preview-clock";
 import { previewRunner } from "@/data/preview-runner";
 import { LOCKS_ON } from "@/lib/unlock";
+import { useEarlyTap } from "@/lib/early-tap";
 import { ChartToggles, ExtraCharts, RunWatchCards } from "@/components/insights/RunWatch";
 
 /** 피리의 연속 주(오늘 화면과 같은 이야기) */
@@ -44,6 +45,7 @@ export function RunDetailView({ detail: storyDetail }: { detail: RunDetail }) {
   const [cursor, setCursor] = useState(() => d.series.km.findIndex((km) => km >= Math.min(3.5, r.km / 2)));
   const [zoneTab, setZoneTab] = useState<"hr" | "cad">(d.zones || !d.cadence ? "hr" : "cad");
   const [share, setShare] = useState(false);
+  useEarlyTap(["share"]); // 붙기 전에 누른 [공유 카드 만들기]도 열리게
 
   const cursorKm = d.series.km[cursor];
   const activeSplit = d.splits.findIndex((s) => cursorKm <= s.to + 1e-9);
@@ -76,7 +78,7 @@ export function RunDetailView({ detail: storyDetail }: { detail: RunDetail }) {
           <p className="ui-head-meta">{meta}</p>
         </div>
         <div className="ui-head-actions">
-          <button type="button" className={buttonClass({ variant: "primary" })} onClick={() => setShare(true)} aria-haspopup="dialog"><IconShare size={18} />공유 카드 만들기</button>
+          <button type="button" className={buttonClass({ variant: "primary" })} onClick={() => setShare(true)} aria-haspopup="dialog" data-early-tap="share"><IconShare size={18} />공유 카드 만들기</button>
         </div>
       </header>
 
@@ -147,7 +149,7 @@ export function RunDetailView({ detail: storyDetail }: { detail: RunDetail }) {
       </div>
 
       {/* 휴대폰: 코랄은 화면 맨 아래 고정 버튼 하나 */}
-      <div className="lgd-fab"><button type="button" className={buttonClass({ variant: "primary", size: "lg", block: true })} onClick={() => setShare(true)} aria-haspopup="dialog"><IconShare size={18} />공유 카드 만들기</button></div>
+      <div className="lgd-fab"><button type="button" className={buttonClass({ variant: "primary", size: "lg", block: true })} onClick={() => setShare(true)} aria-haspopup="dialog" data-early-tap="share"><IconShare size={18} />공유 카드 만들기</button></div>
 
       <ShareModal d={d} open={share} onClose={() => setShare(false)} />
     </div>

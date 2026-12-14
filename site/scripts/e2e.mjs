@@ -186,6 +186,9 @@ try {
       assert.equal(await tabItems.count(), 5, `${width}: 아래 탭 5칸(오늘·훈련·기록·대회·모임)`);
       assert.deepEqual(await tabItems.evaluateAll((nodes) => nodes.map((node) => node.querySelector(".sh-tab-lb").textContent)), ["오늘", "훈련", "기록", "대회", "모임"], `${width}: 아래 탭 이름(⑲ 62-2 · "전체" 없음)`);
       assert.equal(await tabs.locator("button").count(), 0, `${width}: 아래 탭에 시트 여는 단추 없음`);
+      // v2 틀 1차 하단바 A안: 가운데 = ＋기록 코랄 동그라미(.sh-tab-rec), 주소는 틀 1차 진짜 주소(훈련 /plan/ · 모임 /meet/feed/).
+      assert.equal(await tabItems.nth(2).getAttribute("class"), "sh-tab-rec", `${width}: 가운데 = ＋기록`);
+      assert.deepEqual(await tabItems.evaluateAll((nodes) => nodes.map((node) => node.getAttribute("href"))), ["/today/", "/plan/", "/log/", "/races/", "/meet/feed/"], `${width}: 아래 탭 주소`);
       // ⑲ 62-2: 폰 윗줄 = 로고 · 동네 칩 · 프로필 3덩어리만 · 겹침 0 · 잘림 0 · 누르는 칸 48.
       const top = await page.locator(".sh-top").evaluate((bar) => {
         const shown = [...bar.querySelectorAll("a, button")].filter((node) => { const r = node.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(node).visibility !== "hidden"; });
@@ -218,11 +221,25 @@ try {
       assert.equal(sideBox?.width, rail ? 76 : 248, `${width}: ${rail ? "아이콘 줄 76px" : "왼쪽 메뉴 248px"}`);
       assert.equal(await tabs.isVisible(), false, `${width}: 넓은 화면에서는 아래 탭 숨김`);
       assert.equal((await side.locator('a[aria-current="page"]').innerText()).trim(), "대회", `${width}: 지금 메뉴`);
-      // 작은 줄(앱 받기)은 따로. 러닝 사전(14번)이 열려 11칸: "도움" 묶음에서 러닝 도구 바로 다음, "나" 묶음 앞(8번째).
-      const menu = await side.locator(".sh-grp > a").evaluateAll((els) => els.map((el) => el.getAttribute("href")));
-      assert.equal(menu.length, 11, `${width}: 메뉴 11칸(④-6, 러닝 사전 포함)`);
-      assert.deepEqual(menu.slice(6, 9), ["/tools/", "/dict/", "/me/"], `${width}: 러닝 사전은 러닝 도구 다음·내 정보 앞(8번째)`);
-      assert.equal((await side.locator('.sh-grp > a[href="/dict/"]').innerText()).trim(), "러닝 사전", `${width}: 러닝 사전 칸 이름`);
+      // v2 틀 1차: PC 5묶음 13줄(늘 펼침) · 아이패드 8칸(훈련·모임은 누르면 옆으로).
+      const menu = await side.locator(".sh-it:visible").evaluateAll((els) => els.map((el) => el.getAttribute("href") ?? el.textContent.trim()));
+      if (rail) {
+        assert.deepEqual(menu, ["/today/", "/log/", "훈련", "/races/", "/places/", "모임", "/tools/", "/dict/"], `${width}: 아이패드 8칸`);
+        await side.locator(".sh-rail", { hasText: "훈련" }).click();
+        const fly = page.locator(".sh-fly[data-grp=train]");
+        await fly.waitFor({ state: "visible" });
+        assert.deepEqual(await fly.locator("a").evaluateAll((els) => els.map((el) => el.getAttribute("href"))), ["/plan/", "/train/run/", "/train/strength/", "/train/diet/"], `${width}: 훈련 펼침`);
+        const flyBox = await fly.boundingBox();
+        assert.ok(flyBox && flyBox.x >= 76 && flyBox.x + flyBox.width <= width, `${width}: 펼침은 아이콘 줄 오른쪽`);
+        await page.keyboard.press("Escape");
+        await fly.waitFor({ state: "hidden" });
+      } else {
+        assert.equal(menu.length, 13, `${width}: PC 13줄`);
+        assert.equal((await side.locator('.sh-it[href="/dict/"]').innerText()).trim(), "러닝 사전", `${width}: 러닝 사전 칸 이름`);
+        const last = await side.locator('.sh-it[href="/dict/"]').boundingBox();
+        const who = await side.locator(".sh-who").boundingBox();
+        assert.ok(last && who && last.y + last.height <= who.y && who.y + who.height <= height, `${width}×${height}: 13줄 + 나 칸이 스크롤 없이 한 화면에`);
+      }
     }
     // ⑲ §62-4 대회: 띠 · 탭 줄 · "접수 중만" 없이 달력 먼저 → 묶음 8(오늘 → 마감 임박 → 접수 중 → 접수 예정 → 접수 확인 필요 → 접힘 3).
     // 한 대회는 한 묶음에만(합 = 전체 · 겹침 0, 순수 함수는 tests/race-groups.test.mjs) · 0개 묶음 숨김 · 폰 길이 3,000px 이하(접힌 채).
@@ -448,8 +465,10 @@ try {
     await page.waitForFunction(() => /\d+점/.test(document.querySelector(".sh-wx .sc")?.textContent ?? ""));
     await page.reload({ waitUntil: "domcontentloaded" });
     await page.waitForFunction(() => document.querySelector(".sh-wx .wx-place")?.textContent === "해운대구");
-    // 휴대폰에서 이어 하기: QR 모달이 열리고 ✕ 로 닫힌다.
-    await page.locator(".sh-phone").click();
+    // 휴대폰에서 이어 하기: 맨 아래 "나" › 앱 받기 → QR 모달이 열리고 ✕ 로 닫힌다.
+    await page.locator(".sh-who").click();
+    await page.locator("#sh-me-pop").waitFor({ state: "visible" });
+    await page.locator('#sh-me-pop button:has-text("앱 받기")').click();
     const handoff = page.locator("dialog[open]");
     assert.equal(await handoff.locator("img").getAttribute("src"), "/install/qr/runningbom.svg");
     assert.equal(await handoff.locator("h2").innerText(), "휴대폰에서 이어 하기");
@@ -473,8 +492,11 @@ try {
     // 순서 5묶음: 프로필 → 알림 → 내 것 → 찾기 칸 + 전체 메뉴 → 설정 줄
     const order = await hub.evaluate((root) => [...root.children].map((node) => node.className || node.tagName).filter((name) => name !== "sr-only"));
     assert.deepEqual(order.map((name) => String(name).split(" ")[0]), ["me-hub-card", "nb", "me-hub-mine", "sf", "me-hub-menu", "me-hub-foot"], `"나" 순서 ${JSON.stringify(order)}`);
-    for (const label of ["러닝 코스", "톡방", "러닝 도구", "러닝 사전"]) assert.equal(await hub.locator(`.me-hub-menu a:has-text("${label}")`).count(), 1, `전체 메뉴: ${label}`);
-    assert.equal(await hub.locator('.me-hub-menu a[href="/today/"], .me-hub-menu a[href="/races/"], .me-hub-menu a[href="/plan/"], .me-hub-menu a[href="/meet/"], .me-hub-menu a[href="/log/"]').count(), 0, "아래 탭 칸은 전체 메뉴에 없음");
+    // 틀 1차 13줄 중 아래 5칸이 곧바로 여는 줄(오늘 · 내 플랜 · 기록 · 대회 · 피드)만 빼고 메뉴 차례 그대로(옛 ▦ 시트와 같은 칸).
+    assert.deepEqual((await hub.locator(".me-hub-menu a").allInnerTexts()).map((text) => text.trim()), ["러닝", "근력", "식단", "러닝 코스", "톡방", "정모", "러닝 도구", "러닝 사전"], "전체 메뉴 칸");
+    const tabHrefs = await page.locator(".sh-tabs a").evaluateAll((nodes) => nodes.map((node) => node.getAttribute("href")));
+    assert.equal(tabHrefs.length, 5, "아래 탭 5칸");
+    assert.equal(await hub.locator(tabHrefs.map((href) => `.me-hub-menu a[href="${href}"]`).join(", ")).count(), 0, `아래 탭 칸은 전체 메뉴에 없음 ${tabHrefs}`);
     // ㉒ §65-3: open 단계에는 "나" 화면에도 프리미엄 칸이 없다(paid 일 때만).
     for (const href of ["/settings/", "/help/", ...(premiumVisible ? ["/premium/"] : [])]) assert.equal(await hub.locator(`.me-hub-foot a[href="${href}"]`).count(), 1, `설정 줄: ${href}`);
     if (!premiumVisible) assert.equal(await hub.locator('a:has-text("프리미엄"), a[href="/premium/"]').count(), 0, "open: 나 화면에 프리미엄 없음");
@@ -598,7 +620,7 @@ try {
     await page.waitForFunction(() => document.querySelector(".db [role=slider]")?.getAttribute("aria-valuemax") === "23");
     assert.equal(await page.locator(".db-rows, .sky-band, .td-hch, table").count(), 0, "오늘: 띠에 숫자 줄 · 막대 · 표 없음([숫자]를 누르기 전)");
     assert.doesNotMatch(await page.locator("main").innerText(), /받음/, "오늘: 받은 시각 표시 없음");
-    assert.match(await page.locator("footer").last().innerText(), /날씨 자료: 기상청/, "오늘: 바닥글 날씨 출처");
+    assert.match(await page.locator("footer").last().innerText(), /날씨(?: 자료)?: 기상청/, "오늘: 바닥글 날씨 출처");
     // §57: 하늘 창 알약에 지금 비(또는 "비 없음"), "달리기 전 비 알림"·플랜 칸 없음, 옷차림 챙길 것은 내가 더 적을 수 있고 이 브라우저에 남는다.
     await page.waitForSelector(".td-sky .tw-rain");
     const todayText = await page.locator("main").innerText();
@@ -718,6 +740,8 @@ try {
     assert.equal(appAds.status(), 200, "app-ads.txt");
     assert.equal((await appAds.text()).trim(), (await readFile(new URL("../public/app-ads.txt", import.meta.url), "utf8")).trim(), "app-ads.txt 내용");
     for (const path of ["/robots.txt", "/sitemap.xml", "/favicon.ico", "/install/qr/runningbom.svg", "/og-v2.png"]) assert.equal((await context.request.get(`${baseUrl}${path}`)).status(), 200, path);
+    // v2 틀 1차: 옛 SVG(봄 꽃 마크·옛 탭 아이콘) 주소는 없다.
+    for (const path of ["/favicon.svg", "/icons/robom.svg", "/icons/runningbom.svg", "/brand/bom-robom.svg", "/brand/bom-runningbom.svg"]) assert.equal((await context.request.get(`${baseUrl}${path}`)).status(), 404, `옛 SVG ${path}`);
     // 대회 RSS 와 IndexNow 키 파일(공개)도 배포물에 있다.
     const feed = await context.request.get(`${baseUrl}/races/feed.xml`);
     assert.equal(feed.status(), 200, "races/feed.xml");
