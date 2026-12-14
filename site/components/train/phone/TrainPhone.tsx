@@ -1,6 +1,6 @@
 "use client";
 // 훈련 화면 옆 내 폰 미리보기(⑱-4). 부품은 플랜 화면의 PhonePreview 하나, 자료도 같은 한 곳(lib/blocks/store)이에요.
-//   넓은 PC 1680~  : 오른쪽 칸(304)에 늘 보여요(⑱-15 3단).
+//   넓은 PC 1680~  : 오른쪽 곁칸(304)에 늘 보여요(⑱-15 3단 · 위는 고른 훈련 자세히, 아래가 폰).
 //   1024~1679      : 접어 둔 단추 하나 → 누르면 오른쪽에서 열려요(뒤로 = 닫기). 1440~1679 는 2단 + 자세히 서랍이라 칸이 없어요.
 //   태블릿 세로 · 폰: 그리지 않아요(DOM 0).
 // 저장은 이 기기에만(서버로 보내는 값 0). 위 표시는 사실만 — "이 기기에 저장됨".
@@ -26,8 +26,10 @@ export type TrainPhoneApi = {
   /** 넣었어요: 카드가 폰 그림으로 날아가요(움직임 줄이기면 바로). */
   landed: (from: Element | null, date: string) => void;
   failed: () => void;
+  /** 1680~ 곁칸의 자세히 자리(훈련 고르기가 자세히를 createPortal 로 그려 넣어요). 곁칸이 없으면 null. */
+  slot: HTMLElement | null;
 };
-const NONE: TrainPhoneApi = { date: "", pick: () => {}, landed: () => {}, failed: () => {} };
+const NONE: TrainPhoneApi = { date: "", pick: () => {}, landed: () => {}, failed: () => {}, slot: null };
 export const TrainPhoneContext = createContext<TrainPhoneApi>(NONE);
 export const useTrainPhone = () => useContext(TrainPhoneContext);
 
