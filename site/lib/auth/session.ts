@@ -107,6 +107,11 @@ const PERSON_KEYS = [
   "robom:welcome-draft:", "robom:me-goals:", "robom:my-race:", "robom:my-race-distance:", "robom:race-alerts:",
   "robom:chat-stealth:", "robom:meet-preview-rooms:", "robom:display:", "robom:insights:", "robom:premium-notify:",
   "robom:train-pick", "robom:region:", "robom:loc:", "robom:settings-hash", "robom:log-url", "robom.outfit.who", "robom.carry.",
+  // 계산기 값(robom:tool:<도구>:v1 — 몸무게·나이·심박), 기기 훈련 기록 · 날짜별 블록 줄 · 멈춘 자리(방침 8번 표).
+  "robom:tool:", "robom:log:", "robom:days:", "robom:seq:",
+  // 쉬는 날(robom:rest:v1) · 블록 줄 맞춤 기억(robom:days-sync:v1, "robom:days:" 로는 안 잡힘). 남으면 같은 브라우저의 다음 사람이 로그인할 때
+  // 앞사람의 안 보낸 쉬는 날이 새 계정으로 올라갈 수 있다(방침 8번 표 · 서버 저장을 켜기 전에 넣음).
+  "robom:rest:", "robom:days-sync:",
   "robom:cert-draft", // ⑳ 인증 글 쓰던 것(카드 · 제목 · 이 기기에만 · 3일)
 ];
 const isPersonKey = (key: string) => key === SESSION_STORAGE_KEY || PERSON_KEYS.some((prefix) => key.startsWith(prefix));

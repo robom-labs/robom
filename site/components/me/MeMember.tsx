@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/ui";
 import { Button, Card } from "@/components/ui/ds";
 import { A } from "@/components/ui/A";
 import { MemberGoals } from "@/components/auth/MemberGoals";
+import { FreeNotice } from "@/components/notice/FreeNotice";
 import { badgeById } from "@/data/me-preview";
 import type { MemberToday } from "@/lib/auth";
 import { BadgeArt } from "./BadgeArt";
@@ -89,6 +90,8 @@ export function MeMember({ me }: { me: MemberToday }) {
           <Suspense fallback={null}><MemberTemp /></Suspense>
         </div>
       </div>
+      {/* ㉒ 22-W1 §65-4: 맨 아래 안내 글. */}
+      <FreeNotice place="me" />
     </div>
   );
 }

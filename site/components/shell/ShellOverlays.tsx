@@ -8,7 +8,7 @@ import { useBackClose } from "@/lib/back-close";
 import { RegionSheet } from "@/components/region/RegionSheet";
 import type { SearchItem, SearchKind } from "@/data/search-index";
 import { orderByKind } from "@/components/search/order";
-import { INSTALL_QR_SRC, INSTALL_URL, PLAY_URL } from "@/lib/site";
+import { INSTALL_QR_SRC, INSTALL_URL, PLAY_URL, PREMIUM_VISIBLE } from "@/lib/site";
 import { IconExternal, IconPhone, IconPlaces, IconRaces, IconSearch, IconTrain } from "../icons";
 import { A } from "../ui/A";
 import { Modal } from "../ui/Modal";
@@ -137,7 +137,7 @@ const PUBLIC_MENU = [
   { key: "premium", label: "프리미엄", href: "/premium/" },
   { key: "help", label: "고객센터", href: "/help/" },
   { key: "login", label: "로그인", href: "/login/" },
-];
+].filter((entry) => PREMIUM_VISIBLE || entry.key !== "premium"); // ㉒ §65-3: open 단계에는 프리미엄 칸 없음
 
 export function ShellOverlays({ active, variant = "app" }: { active?: NavKey; variant?: "app" | "public" }) {
   const [overlay, setOverlay] = useState<OverlayName | null>(null);
@@ -167,15 +167,17 @@ export function ShellOverlays({ active, variant = "app" }: { active?: NavKey; va
     return () => { window.removeEventListener("keydown", onKey); delete document.documentElement.dataset.shellKeys; };
   }, []);
 
-  const close = () => setOverlay(null);
+  // 창마다 "내가 지금 떠 있을 때만" 닫는다. 창 A 에서 창 B 로 바꿔 열면(동네 → 찾기 등) A 의 <dialog> close 일은 B 가 뜬 뒤에
+  // 오는데, 그때 아무 조건 없이 닫으면 막 뜬 B 까지 닫혀 버린다(칸은 B 가 물려받았으니 B 는 그대로 있어야 한다).
+  const closeOf = (name: OverlayName) => () => setOverlay((now) => (now === name ? null : now));
 
   return (
     <>
-      <SearchPalette key={search.n} open={overlay === "search"} onClose={close} hint={search.hint} />
-      <RegionSheet open={overlay === "region"} onClose={close} />
-      <PhoneHandoff open={overlay === "phone"} onClose={close} />
-      <LoginSheet open={overlay === "login"} onClose={close} />
-      {variant === "public" && <MoreSheet open={overlay === "menu"} onClose={close} active={active} title="메뉴" items={PUBLIC_MENU} />}
+      <SearchPalette key={search.n} open={overlay === "search"} onClose={closeOf("search")} hint={search.hint} />
+      <RegionSheet open={overlay === "region"} onClose={closeOf("region")} />
+      <PhoneHandoff open={overlay === "phone"} onClose={closeOf("phone")} />
+      <LoginSheet open={overlay === "login"} onClose={closeOf("login")} />
+      {variant === "public" && <MoreSheet open={overlay === "menu"} onClose={closeOf("menu")} active={active} title="메뉴" items={PUBLIC_MENU} />}
       <Toaster />
     </>
   );

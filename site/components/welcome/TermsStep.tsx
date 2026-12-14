@@ -1,8 +1,9 @@
 "use client";
 // ① 약관(보드 PcWelcome 1): 모두 동의 + 필수 3줄 + 선택 3줄(건강 정보·소식 알림·밤 알림). 줄마다 "보기"로 요약을 펼치고 전체는 새 창.
 // 위치기반서비스 동의는 웹에서 받지 않는다(REVISION_v24 §32): 앱이 처음 GPS 기록을 할 때 묻는다.
-// 위치 안내(법, 대개편 10): 실제 동작 그대로만 적는다 — 지금 위치는 [내 위치로 찾기]를 누를 때만 브라우저에서 쓰고, 좌표는 보내거나 저장하지 않으며,
-// 다시 묻지 않으려고 찾은 시·군·구 이름만 이 브라우저에 기억한다(로그아웃하면 지움, lib/region-store · data/legal.ts 와 같은 말). 과장·약속은 쓰지 않는다.
+// 위치 안내(법, 대개편 10): 실제 동작 그대로만 적는다(loc.auto 꺼짐 = 지금 동작) — 지금 위치는 [내 위치로 찾기] 등 위치 버튼을 누를 때만 브라우저에서 쓰고,
+// 좌표는 이 기기 안에서만(약 100m 점 · 이 탭 30분 robom:loc:here), [맞아요]·직접 고른 내 동네(시·군·구)는 이 브라우저(robom:region:v1),
+// "위치 쓰지 않기"·거절 기록은 robom:loc:v3, 서버(회원)에는 시·군·구만(키 목록 lib/region-keys KEYS_WHEN_OFF · data/legal.ts 8번 표와 같은 뜻). 쪽을 열 때 묻지 않고 찾는 글은 loc.auto 를 켜는 날(공지 30일 뒤)에만 넣는다. 과장·약속은 쓰지 않는다.
 // 잘못된 계정으로 들어왔으면 "다른 계정으로 시작하기"(이 브라우저에서 로그아웃 → 로그인 화면).
 import { useState } from "react";
 import { IconArrowRight, IconCheck, IconChevronDown } from "@/components/icons";
@@ -10,11 +11,13 @@ import { A } from "@/components/ui";
 import { Button } from "@/components/ui/ds";
 import { LOCATION_TERMS_HREF, WEB_CONSENTS, providerInfo, recordConsents, type ConsentId } from "@/lib/auth";
 import { signOut } from "@/lib/auth/session";
+import { PREMIUM_VISIBLE } from "@/lib/site";
 import { useWelcome } from "./context";
 
 /** "보기"로 펼치는 짧은 요약. 전체 문안은 약관 쪽(/terms/ · /privacy/)에 있다. */
 const SUMMARY: Partial<Record<ConsentId, string[]>> = {
-  TERMS: ["로봄 이용 기본 규칙", "모임·톡방 커뮤니티 규칙", "결제는 앱에서만"],
+  // ㉒ 22-W1(#271 새 약관 제11조): open 단계는 모든 기능 지금 무료 · 결제 없음. paid 는 옛 줄 그대로.
+  TERMS: ["로봄 이용 기본 규칙", "모임·톡방 커뮤니티 규칙", PREMIUM_VISIBLE ? "결제는 앱에서만" : "모든 기능 지금 무료"],
   PRIVACY: ["회원 번호 · 이메일 · 닉네임 · 동네 · 출생연도 · 질문 답 · 플랜", "출생연도 · 이메일 비공개", "탈퇴 시 보통 15분 안 삭제"],
   HEALTH_DATA: ["워치 심박 · 직접 쓴 몸무게", "심박 구간 · 훈련 강도 계산", "연결 안 해도 기록 그대로"],
   MARKETING_PUSH: ["대회 접수 · 새 기능 소식", "꺼도 서비스 그대로"],
@@ -24,7 +27,7 @@ const SUMMARY: Partial<Record<ConsentId, string[]>> = {
 /** 위치 안내 세 줄(약관 화면). data/legal.ts "웹(robom.kr)" 줄과 같은 사실만. */
 const LOCATION_LINES = [
   "지금 위치는 위치 찾기 버튼을 누를 때만 브라우저에서 써요",
-  "좌표는 보내거나 저장하지 않고, 찾은 시·군·구 이름만 이 브라우저에 기억해요(로그아웃하면 지움)",
+  "좌표는 이 기기에서만 · 서버엔 시·군·구만",
   "달린 길 기록은 앱에서 처음 기록할 때 따로 동의를 받아요",
 ] as const;
 

@@ -3,7 +3,10 @@
 @media (max-width: 767px) {
   .me-hub { display: flex; flex-direction: column; gap: var(--sp-3); margin-bottom: var(--sp-5); }
   /* 폰에서는 "나"가 머리 — 아래 내 정보 칸의 제목 줄은 화면에서 감추고(제목 h1 은 읽어 주기로 남김) 설정 버튼은 뺀다(설정은 ⑤ 줄). */
-  .me-hub ~ #me-passport .ui-head:first-child { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  /* 제목 줄 안의 h1 도 저마다 1px 상자로: 바깥 상자만 숨기면 h1 은 제 크기로 남아(.ui-head h1 의 text-wrap: balance 가 물려받은
+     nowrap 을 덮어) 1px 폭에서 꺾이고 아래 칸에 덮인 글로 잡힌다. h1 은 한 줄(nowrap)로 읽어 주기만 남기고, 풀이 줄은 "나" 카드가 대신한다. */
+  .me-hub ~ #me-passport .ui-head:first-child, .me-hub ~ #me-passport .ui-head:first-child > div, .me-hub ~ #me-passport .ui-head:first-child h1 { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; text-wrap: nowrap; }
+  .me-hub ~ #me-passport .ui-head:first-child .ui-head-meta { display: none; }
   .me-hub ~ #me-passport .ui-head:first-child .ui-head-actions { display: none; }
 }
 .me-hub-card { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-4); border-radius: var(--rad-lg); background: var(--c-surface); box-shadow: var(--elev-1), inset 0 0 0 1px var(--c-line); }

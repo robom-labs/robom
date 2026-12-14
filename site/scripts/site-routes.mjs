@@ -11,10 +11,25 @@ export const sidoSlugs = [...regionsSource.matchAll(/slug: "([a-z-]+)"/g)].map((
 /** 행정구역이 바뀌기 전의 시·도 주소(SIDO_ALIASES). 정적 쪽은 만들되 canonical 은 새 주소, 사이트맵에는 넣지 않는다. */
 export const movedSidoSlugs = [...(regionsSource.match(/SIDO_ALIASES[^{]*\{([^}]*)\}/)?.[1] ?? "").matchAll(/([a-z-]+):/g)].map((match) => match[1]);
 
+// ── ㉒ 여는 단계(lib/site.ts 의 LAUNCH_PHASE · REVISION §65-3). 이 파일은 .ts 를 부르지 않으므로 같은 규칙을 글자로 읽는다. ──
+const siteSource = await readFile(new URL("lib/site.ts", siteRoot), "utf8");
+const LAUNCH_PHASES = ["open", "notice", "paid"];
+/** site.ts 에 적힌 기본 단계(배포되는 값). */
+export const defaultLaunchPhase = siteSource.match(/pickLaunchPhase\(process\.env\.NEXT_PUBLIC_LAUNCH_PHASE, "(\w+)"\)/)?.[1] ?? "open";
+const envPhase = (process.env.NEXT_PUBLIC_LAUNCH_PHASE ?? "").trim().toLowerCase();
+/** 이번 빌드의 단계(빌드 값 NEXT_PUBLIC_LAUNCH_PHASE 가 있으면 그것 · 없으면 기본). 시험 · e2e 가 빌드와 같은 갈래를 본다. */
+export const launchPhase = LAUNCH_PHASES.includes(envPhase) ? envPhase : defaultLaunchPhase;
+export const premiumVisible = launchPhase === "paid";
+/** open 단계에 noindex + 곧바로 넘기는 쪽(프리미엄 · 환불). 파일은 그대로 굽는다. */
+export const premiumRoutes = ["/premium/", "/refund/"];
+/** 사이트맵은 저장소에 든 파일(public/sitemap.xml)이라 기본 단계를 따른다 — 시험용 paid 빌드도 같은 파일로 빌드 앞 확인을 지난다. */
+export const sitemapPremiumVisible = defaultLaunchPhase === "paid";
+
 /** 로봄 새 사이트의 쪽(끝에 / 를 붙인 주소가 실제 주소다). */
 export const publicRoutes = ["/", "/races/", "/places/", "/tools/", "/places/photo-credits/", "/premium/", "/help/", "/refund/", "/account/delete/", "/login/", "/terms/location/"];
-/** 열리고 검색도 막지 않지만, 검색으로 찾아올 까닭이 없어 사이트맵에는 넣지 않는 쪽(SEO_PLAN 4-6: 로그인·계정 지우기·환불·위치 약관·사진 출처). */
-export const sitemapSkipRoutes = ["/places/photo-credits/", "/refund/", "/account/delete/", "/login/", "/terms/location/"];
+/** 열리고 검색도 막지 않지만, 검색으로 찾아올 까닭이 없어 사이트맵에는 넣지 않는 쪽(SEO_PLAN 4-6: 로그인·계정 지우기·환불·위치 약관·사진 출처).
+ *  ㉒: open 단계에는 /premium/ 도 뺀다(noindex · 곧바로 넘김). */
+export const sitemapSkipRoutes = ["/places/photo-credits/", "/refund/", "/account/delete/", "/login/", "/terms/location/", ...(sitemapPremiumVisible ? [] : ["/premium/"])];
 export const raceRoutes = raceIds.map((id) => `/races/${id}/`);
 export const placeRoutes = sidoSlugs.map((slug) => `/places/${slug}/`);
 
@@ -39,7 +54,9 @@ export const runningToolRoutes = [...toolsSource.matchAll(/href: "(\/tools\/[a-z
 export const collectionRoutes = [...toolRoutes, ...runningToolRoutes, ...raceDistanceRoutes, ...raceMonthRoutes, ...raceRegionRoutes];
 export const movedPlaceRoutes = movedSidoSlugs.map((slug) => `/places/${slug}/`);
 /** 회원 화면 미리 보기(예시 자료). 검색에는 올리지 않는다. */
-export const previewRoutes = ["/today/", "/log/", "/plan/", "/plan/new/", "/train/", "/meet/", "/meet/chat/", "/me/", "/settings/"];
+export const previewRoutes = ["/today/", "/log/", "/log/new/", "/plan/", "/plan/new/", "/train/", "/meet/", "/meet/chat/", "/me/", "/settings/"];
+/** 그중 내 플랜 판 · 맞춤 플랜 만들기(⑱): 이 기기의 내 값만 그려 손님 · 회원 같은 화면 — 미리 보기 띠(예시 러너)가 없다. */
+export const ownBoardRoutes = ["/plan/", "/plan/new/"];
 /** 톡방 방 창(§55, 공통 틀 없이 꽉 찬 대화 · 방은 ?room=). 검색·사이트맵에서 뺀다. */
 export const chatRoomRoutes = ["/meet/chat/room/"];
 // ⑲ 게시판(62-6): 목록 · 글(?id=) · 글쓰기. 스위치(board.enabled)가 꺼져 있으면 "준비 중"만 · 검색 노출 안 함(sitemap 에 없음).
