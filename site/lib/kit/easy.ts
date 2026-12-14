@@ -1,24 +1,10 @@
 // 준비 운동 · 마무리 운동 짜기(§64-2): 늘 서서 · 맨몸 · 꼭 필요한 것 없음(자리 · 도구 대답과 상관없음).
 // 틀(칸 순서) + 칸마다 후보에서 돌려 뽑기 · 날짜 씨앗 · [↻] 다시 뽑기 · 목표 분 ±20%.
-import { fitItems, growLow, itemOf, lowLine, lowMaxSets, LOW_MAX_REST, totalSeconds, type ExtraItem } from "./dose";
+import { fitItems, growLow, growToFloor, itemOf, lowLine, lowMaxSets, LOW_MAX_REST, shownMinutes, totalSeconds, type ExtraItem } from "./dose";
 import { autoOk, easyOk, indexMoves } from "./filter";
 import { drawOne, freshPool, picksOf, placesOf, previousAt } from "./pick";
 import { kitSeed, seededRandom } from "./rng";
-import {
-  COLD_BELOW_C,
-  COLD_WARMUP,
-  COOLDOWN_LADDER,
-  LONG_COOLDOWN,
-  RACE_WARMUP,
-  SPOT_WARMUP,
-  WALK_LADDER,
-  WARMUP_LADDER,
-  easyTemplateById,
-  slotCandidates,
-  type EasySlot,
-  type EasyTemplate,
-  type KitRoutines,
-} from "./templates";
+import { easyTemplateById, slotCandidates, type EasySlot, type EasyTemplate, type KitRoutines } from "./templates";
 import type { KitItem, KitLevel, KitMove, KitNext, KitRecent } from "./types";
 
 export type EasyInput = {
@@ -51,6 +37,10 @@ export type EasyRoutine = {
   kind: "warmup" | "cooldown";
   items: KitItem[];
   seconds: number;
+  /** 화면에 보일 분 = 잰 분(shownMinutes · 짧은 날도 그대로 "7분") */
+  minutes: number;
+  /** 블록이 바란 분(가장 짧아도 3분) */
+  target: number;
   /** 흐리게 보여 줄 다른 틀(추운 날) */
   suggest: string | null;
 };
@@ -85,24 +75,26 @@ const byKind = (routines: KitRoutines, id: string | undefined, kind: EasyTemplat
   return found?.kind === kind ? found : undefined;
 };
 
-/** 준비 틀 고르기: 블록 틀 id → 근력뿐 = 제자리 → 걷기 = 3분(5분부터는 동적 8분까지) → 대회 날 → 그 분 이하에서 가장 긴 틀. */
+/** 준비 틀 고르기(규칙 = routines.pick.warmup): 블록 틀 id → 근력뿐 = 제자리 → 걷기 = 걷기 사다리 → 대회 날 → 그 분 이하에서 가장 긴 틀. */
 export function warmupTemplateFor(input: TemplateQuery): EasyTemplate {
   const { routines } = input;
+  const rule = routines.pick.warmup;
   const saved = byKind(routines, input.template, "warmup");
   if (saved) return saved;
-  if (input.next === "strength") return byKind(routines, SPOT_WARMUP, "warmup") ?? ladderPick(routines, "warmup", WARMUP_LADDER, input.minutes);
-  if (input.next === "walk") return ladderPick(routines, "warmup", WALK_LADDER, input.minutes);
-  if (input.run === "race") return byKind(routines, RACE_WARMUP, "warmup") ?? ladderPick(routines, "warmup", WARMUP_LADDER, input.minutes);
-  return ladderPick(routines, "warmup", WARMUP_LADDER, input.minutes);
+  if (input.next === "strength") return byKind(routines, rule.strength, "warmup") ?? ladderPick(routines, "warmup", rule.ladder, input.minutes);
+  if (input.next === "walk") return ladderPick(routines, "warmup", rule.walk, input.minutes);
+  if (input.run === "race") return byKind(routines, rule.race, "warmup") ?? ladderPick(routines, "warmup", rule.ladder, input.minutes);
+  return ladderPick(routines, "warmup", rule.ladder, input.minutes);
 }
 
-/** 마무리 틀 고르기: 블록 틀 id → 긴 달리기 = 장거리 뒤 → 그 분 이하에서 가장 긴 틀(걷기 뒤 3분이 맨 아래). */
+/** 마무리 틀 고르기(규칙 = routines.pick.cooldown): 블록 틀 id → 긴 달리기 = 장거리 뒤 → 그 분 이하에서 가장 긴 틀. */
 export function cooldownTemplateFor(input: TemplateQuery): EasyTemplate {
   const { routines } = input;
+  const rule = routines.pick.cooldown;
   const saved = byKind(routines, input.template, "cooldown");
   if (saved) return saved;
-  if (input.run === "long") return byKind(routines, LONG_COOLDOWN, "cooldown") ?? ladderPick(routines, "cooldown", COOLDOWN_LADDER, input.minutes);
-  return ladderPick(routines, "cooldown", COOLDOWN_LADDER, input.minutes);
+  if (input.run === "long") return byKind(routines, rule.long, "cooldown") ?? ladderPick(routines, "cooldown", rule.ladder, input.minutes);
+  return ladderPick(routines, "cooldown", rule.ladder, input.minutes);
 }
 
 /** 인터벌 · 언덕 뒤: 걷기 다음에 종아리 · 발 · 엉덩이 칸(C · K · G)을 먼저. */
@@ -239,7 +231,9 @@ function drawEasyOnce(input: EasyInput, template: EasyTemplate, byId: Map<string
     });
     const fillMove = filler != null ? items[filler]?.move : undefined;
     const limits = low ? { maxSets: lowMaxSets(level), maxRest: LOW_MAX_REST } : { maxSets: 2, maxRest: 0 };
-    fitted = growLow(fitted, target, byId, { ...limits, isFill: (item) => item.move === fillMove, extras });
+    const grow = { ...limits, isFill: (item: KitItem) => item.move === fillMove, extras };
+    // 블록은 가장 짧아도 3분(⑱-1): 그래도 3분 아래면 같은 순서(다음 후보 → 쉬기 60초까지)로 3분까지.
+    fitted = growToFloor(growLow(fitted, target, byId, grow), target, byId, grow);
   }
   const same = (list: readonly { move: string }[] | undefined) => !!list && list.length === fitted.length && list.every((pick, i) => pick.move === fitted[i].move);
   if (same(recent[0])) miss += 1;
@@ -257,8 +251,11 @@ function buildEasy(input: EasyInput, template: EasyTemplate): EasyRoutine {
     shown.unshift(picksOf(items));
     items = drawEasy(input, template, byId, [...shown, ...base], r);
   }
-  const cold = template.kind === "warmup" && !!easyTemplateById(input.routines, COLD_WARMUP) && input.tempC != null && input.tempC < COLD_BELOW_C && !template.spot && template.id !== COLD_WARMUP;
-  return { template: template.id, kind: template.kind, items, seconds: totalSeconds(items, byId), suggest: cold ? COLD_WARMUP : null };
+  // 추운 날(routines.pick.warmup.cold · coldBelowC): 제자리 틀 · 추운 날 틀이 아니면 흐리게 제안.
+  const { cold, coldBelowC } = input.routines.pick.warmup;
+  const chilly = template.kind === "warmup" && !!easyTemplateById(input.routines, cold) && input.tempC != null && input.tempC < coldBelowC && !template.spot && template.id !== cold;
+  const seconds = totalSeconds(items, byId);
+  return { template: template.id, kind: template.kind, items, seconds, minutes: shownMinutes(seconds), target: input.minutes, suggest: chilly ? cold : null };
 }
 
 /** 준비 운동 목록. */
