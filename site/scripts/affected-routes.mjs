@@ -41,6 +41,8 @@ export const SCRIPT_ROUTES = {
   "e2e-page-meet.mjs": /^\/meet\//,
   // 8 모임·톡방 1차: 손님 문 · 마지막 말+안 읽은 수 · 이전 말 · 1명부터 글(가짜 로그인 + 가짜 서버).
   "e2e-page-meet-v2.mjs": /^\/meet\//,
+  // ⑲ 게시판: 목록 · 글 · 글쓰기 · 손님 문 · 스위치 꺼짐 숨김 · 모임 3칸(가짜 로그인 + 가짜 서버).
+  "e2e-page-board.mjs": /^\/(board|meet)\//,
   "e2e-page-misc.mjs": /^\/($|help\/|places\/$|premium\/|today\/|404)/,
   "e2e-page-nickname.mjs": /^\/(welcome|settings)\//,
   // ㉒ 22-W0: 빌드한 모든 쪽에서 프리미엄 글을 훑으므로 어느 쪽이든 바뀌면 돈다(브라우저 일은 /premium/ · /refund/ 둘뿐이라 짧음).
