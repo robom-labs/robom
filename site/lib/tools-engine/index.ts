@@ -7,3 +7,5 @@ export * from "./body";
 export * from "./gear";
 export * from "./share";
 export * from "./registry";
+export * from "./intro";
+export * from "./more";

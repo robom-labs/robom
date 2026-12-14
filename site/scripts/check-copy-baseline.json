@@ -147,10 +147,15 @@
       "caption": 0,
       "hint": 2
     },
-    "/tools/calories/": {
+    "/tools/calorie/": {
       "sentence": 6,
       "caption": 0,
       "hint": 0
+    },
+    "/tools/convert/": {
+      "sentence": 5,
+      "caption": 0,
+      "hint": 3
     },
     "/tools/fuel/": {
       "sentence": 12,
@@ -182,20 +187,15 @@
       "caption": 0,
       "hint": 2
     },
-    "/tools/track/": {
-      "sentence": 5,
-      "caption": 0,
-      "hint": 3
-    },
-    "/tools/training-pace/": {
-      "sentence": 9,
-      "caption": 0,
-      "hint": 2
-    },
     "/tools/treadmill/": {
       "sentence": 9,
       "caption": 0,
       "hint": 1
+    },
+    "/tools/vdot/": {
+      "sentence": 9,
+      "caption": 0,
+      "hint": 2
     },
     "data:corrections/notes.json": {
       "sentence": 1,

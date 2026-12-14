@@ -51,7 +51,7 @@ export function PredictTool({ embed, initial }: PredictToolProps) {
         {!embed && <NextLinks links={[
           { href: `/tools/splits/?d=${target.key}&t=${clockText(row.slow)}`, label: "이 기록으로 구간표 만들기" },
           { href: `/tools/fuel/?t=${clockText(row.slow)}`, label: "이 대회 물·젤 계획" },
-          { href: `/tools/training-pace/?d=${values.d}&t=${values.t}`, label: "같은 기록으로 훈련 페이스" },
+          { href: `/tools/vdot/?d=${values.d}&t=${values.t}`, label: "같은 기록으로 훈련 페이스" },
         ]} />}
       </>}
     />
