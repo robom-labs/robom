@@ -107,7 +107,7 @@ test("앱 안에서는 '앱으로 가라'는 QR·앱 받기·Play 링크가 하�
     [/^components\/shell\/ShellOverlays\.tsx:\d+:.*(INSTALL_QR_SRC|href=\{PLAY_URL\}>Google Play 열기)/, "휴대폰 QR 창 안쪽 — 여는 버튼이 모두 숨음"],
     [/^components\/settings\/AppQrModal\.tsx:/, "설정 QR 창 안쪽 — 여는 버튼은 앱이면 안 그림"],
     [/^components\/welcome\/AppStep\.tsx:/, "가입 마지막 단계 QR·Play 칸 — data-app-off"],
-    [/^app\/log\/LogScreen\.tsx:.*<ConnectList onQr=/, "ConnectList 가 앱이면 onQr 을 안 부름"],
+    [/^components\/settings\/SettingsScreen\.tsx:\d+:.*<ConnectList onQr=/, "ConnectList 가 앱이면 onQr 을 안 부름(기록 화면이 지워진 뒤 ConnectList 는 설정에서만 그림)"],
     [/^app\/log\/\[id\]\/RunDetailView\.tsx:\d+:\s*const send = /, "보내기 버튼(data-overlay=\"phone\")만 부름"],
     [/^components\/insights\/ConnectList\.tsx:\d+:\s*(else actions = on \? null : <button|actions = app \? null : <button)/, "앱이면 다리 버튼 또는 없음"],
     // ㉒ §65-3(#262) 의 정한 줄 "actions = PREMIUM_VISIBLE ? <button … : null;" — 앱 막기는 바로 다음 줄 if (app) actions = null(아래에서 확인).

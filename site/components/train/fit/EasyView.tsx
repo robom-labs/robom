@@ -18,7 +18,7 @@ export function EasyView({ level, min, mode, speed, planKind, paces, speedUnit, 
   paces: PaceSet;
   speedUnit: boolean;
   mile?: boolean;
-  onAdd: (workout: BlockWorkout) => void;
+  onAdd: (workout: BlockWorkout, from: Element) => void;
   onQuick: () => void;
   onProgram: (block: Block) => void;
   onAll: () => void;
@@ -46,7 +46,7 @@ export function EasyView({ level, min, mode, speed, planKind, paces, speedUnit, 
           )}
         </div>
         <div className="fp-one-acts">
-          <button type="button" className={buttonClass({ variant: "primary", size: "lg", className: "fp-add" })} onClick={() => onAdd(workout)}>+ 오늘에 넣기</button>
+          <button type="button" className={buttonClass({ variant: "primary", size: "lg", className: "fp-add" })} onClick={(event) => onAdd(workout, event.currentTarget)}>+ 오늘에 넣기</button>
           <button type="button" className={buttonClass({ variant: "secondary", size: "lg" })} onClick={onQuick}>다른 것</button>
         </div>
       </section>

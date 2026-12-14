@@ -32,7 +32,7 @@ import { dayLabel, fullName, kindColor } from "./parts";
 import { PhonePreview, type SaveState } from "./PhonePreview";
 import { reducedMotion, useDayPrefs, useDays, useLayout, useStoredPlan, useToday, type Layout } from "./stores";
 import { SLOT_NAME, WeekBoard } from "./WeekBoard";
-import "./plan-day.css";
+// plan-day.css 는 쪽(app/plan · app/train)이 불러요. 부품 둘(PlanDay · TrainPhone)이 같이 부르면 CSS 만 든 조각이 생겨 404 가 나요(tests/css-chunk).
 
 
 const REFUSAL: Partial<Record<EditFail, string>> = {

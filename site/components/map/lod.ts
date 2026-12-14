@@ -43,6 +43,11 @@ export type MapView = { lat: number; lng: number; zoom: number };
 export type MapLine = {
   id: string; path: readonly (readonly [number, number])[]; color?: string; credit?: string;
   direction?: "known" | "unknown"; turnarounds?: readonly number[]; laps?: number;
+  /**
+   * 자료로만 있는 선(v2 6+7 2차, 검수 전): 얇고 옅게, 출발 · 1km 표시 없음(달리는 차례가 없는 선). 한 곳이 여러 조각이면 id 를 "<곳 id>~<n>" 로 —
+   * 그 곳을 고르면 조각이 다 보인다.
+   */
+  faint?: boolean;
 };
 /**
  * 지도를 어디로 보낼지. key 가 바뀔 때만 옮긴다(그 사이 사람이 끌고 당긴 자리는 지키고, 걸러도 다시 맞추지 않는다).
@@ -335,6 +340,14 @@ export function parseViewQuery(search: string): MapView | null {
   if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
   if (!inBounds({ lat, lng }, KOREA_BOUNDS, 0.3)) return null;
   return { lat, lng, zoom: clampZoom(z) };
+}
+
+/**
+ * "이 지역에서 다시 찾기"로 찾을 자리: 누르는 순간 지도에서 읽은 지금 자리가 먼저, 못 읽으면 마지막 멈춤 자리.
+ * 멈춤 알림은 지도가 멈추고 조금 뒤에 오므라, 옮긴 직후 누르면 마지막 멈춤은 그 전 자리다.
+ */
+export function searchAreaOf<T extends { view: MapView; bounds: MapBounds }>(now: T | null | undefined, stopped: T | null | undefined): T | null {
+  return now ?? stopped ?? null;
 }
 
 /** 범위를 상자(px)에 담는 배율(메르카토르). */
