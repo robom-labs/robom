@@ -1,7 +1,10 @@
-/* "나" 한 화면(폰 · ⑲ 62-2 · 시안 Top "나"). 태블릿·PC는 숨김 — 그 크기는 왼쪽 메뉴 · 윗줄이 같은 일을 한다. 토큰만. */
-.me-hub { display: none; }
+/* "나" 한 화면(폰 · ⑲ 62-2 · 시안 Top "나"). 태블릿·PC는 숨김 — 그 크기는 왼쪽 메뉴 · 윗줄이 같은 일을 한다. 토큰만.
+   앱 안(data-robom-app)은 왼쪽 메뉴가 모든 폭에서 숨어 윗줄 프로필 → 여기가 메뉴로 가는 길이라 768 이상에서도 보인다. */
+.me-hub { display: flex; flex-direction: column; gap: var(--sp-3); margin-bottom: var(--sp-5); }
+@media (min-width: 768px) {
+  html:not([data-robom-app]) .me-hub { display: none; }
+}
 @media (max-width: 767px) {
-  .me-hub { display: flex; flex-direction: column; gap: var(--sp-3); margin-bottom: var(--sp-5); }
   /* 폰에서는 "나"가 머리 — 아래 내 정보 칸의 제목 줄은 화면에서 감추고(제목 h1 은 읽어 주기로 남김) 설정 버튼은 뺀다(설정은 ⑤ 줄). */
   /* 제목 줄 안의 h1 도 저마다 1px 상자로: 바깥 상자만 숨기면 h1 은 제 크기로 남아(.ui-head h1 의 text-wrap: balance 가 물려받은
      nowrap 을 덮어) 1px 폭에서 꺾이고 아래 칸에 덮인 글로 잡힌다. h1 은 한 줄(nowrap)로 읽어 주기만 남기고, 풀이 줄은 "나" 카드가 대신한다. */

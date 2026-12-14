@@ -5,7 +5,7 @@ import "@/app/globals.css";
 import "./gallery.css";
 import { GLYPH_GROUPS, Glyph, IconBell, IconSearch, IconShare } from "@/components/icons";
 import {
-  Button, Card, Celebrate, Chip, EmptyState, ErrorState, IconButton, LinkTabs, ListGroup, ListRow, OfflineBar, Sheet, Skeleton, SkeletonBox,
+  Button, Card, Celebrate, Chip, EmptyState, ErrorState, IconButton, LinkTabs, ListGroup, ListRow, OfflineBar, Panes, Sheet, Skeleton, SkeletonBox,
   StatNumber, Tabs, TabPanel, Term, ToastHost, ToggleChip, WeekStrip, WorkoutBadge, WORKOUT_ORDER, WORKOUTS, showToast, useReducedMotion, type WeekDay,
 } from "@/components/ui/ds";
 import { formatDistance, formatPace, weekDays } from "@/lib/format";
@@ -123,6 +123,15 @@ function Gallery() {
             <ListRow title="가볍게 20분" sub="이지런으로 바꿔요" lead={<Glyph name="easy" size={20} />} onClick={() => setSheet(false)} />
           </ListGroup>
         </Sheet>
+      </Section>
+
+      <Section id="panes" title="Panes · 폰 1단 · 태블릿 세로 위아래 · 가로 60 : 40 · PC 3단">
+        <Panes
+          main={<Card><StatNumber label="이번 주" value="5" unit="번" /></Card>}
+          detail={<ListGroup label="오늘 순서"><ListRow title="준비 운동" sub="8분" /><ListRow title="템포런" sub="30분" /><ListRow title="마무리 운동" sub="5분" /></ListGroup>}
+          tray={{ title: "넣을 훈련", body: <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}><Chip>이지런 30</Chip><Chip>근력 15</Chip><Chip>준비 10</Chip></div> }}
+          aside={{ title: "내 폰 미리보기", body: <Card><StatNumber label="오늘" value="43" unit="분" /></Card> }}
+        />
       </Section>
 
       <Section id="listrow" title="ListRow · ListGroup">

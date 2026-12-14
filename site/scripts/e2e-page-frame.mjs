@@ -262,6 +262,118 @@ for (const answer of ["granted", "denied"]) {
   console.log(`${name}: 하단바 가림 0 · 앱 안 아래 5칸 숨김 · 프로필 → 나`);
 }
 
+// ── ④ ⑱-15 틀 배치: 폰 320·360·390·430 = 아래 5칸 · 태블릿 세로 768·800·820 · 가로 1024·1180·1280 = 76px 아이콘 줄 · PC 1440 = 13줄.
+//    메뉴 글자 13px 이상 · 칸 안 가운데(1px) · 윗줄 칸끼리 겹침 0 · 가로 넘침 0 — 아이패드·갤럭시 탭 세로·가로 모두.
+{
+  const SIZES = [[320, 640], [360, 800], [390, 844], [430, 932], [768, 1024], [800, 1280], [820, 1180], [1024, 768], [1180, 820], [1280, 800], [1440, 900]];
+  const context = await newContext();
+  const page = await context.newPage();
+  page.on("pageerror", (error) => errors.push(`${name} ${error.message}`));
+  for (const [width, height] of SIZES) {
+    await page.setViewportSize({ width, height });
+    await page.goto(`${baseUrl}/races/`, { waitUntil: "load" });
+    await ready(page);
+    await settle(page, 400);
+    const kind = width < 768 ? "tabs" : width < 1440 ? "rail" : "side";
+    const look = await page.evaluate(() => {
+      const shown = (node) => { const box = node.getBoundingClientRect(); const style = getComputedStyle(node); return box.width > 0 && box.height > 0 && style.visibility !== "hidden" && style.display !== "none"; };
+      const side = document.querySelector(".sh-side");
+      const tabs = document.querySelector(".sh-tabs");
+      const items = [...document.querySelectorAll(".sh-side .sh-it, .sh-tabs a")].filter(shown);
+      const labels = items.flatMap((item) => [...item.querySelectorAll(".sh-lb, .sh-lb-s, .sh-tab-lb")].filter(shown).map((label) => ({ item, label })));
+      const small = labels.map(({ label }) => parseFloat(getComputedStyle(label).fontSize)).filter((size) => size < 13);
+      // 아이콘 줄·아래 5칸은 이름이 칸 가운데(가로), 오차 1px.
+      const offCenter = labels.filter(({ item }) => item.closest(".sh-tabs") || getComputedStyle(item).flexDirection === "column").map(({ item, label }) => {
+        const a = item.getBoundingClientRect(); const b = label.getBoundingClientRect();
+        return Math.abs((a.left + a.width / 2) - (b.left + b.width / 2));
+      }).filter((gap) => gap > 1);
+      const clipped = labels.filter(({ item, label }) => { const a = item.getBoundingClientRect(); const b = label.getBoundingClientRect(); return b.left < a.left - 1 || b.right > a.right + 1; }).map(({ label }) => label.textContent);
+      const top = [...document.querySelectorAll(".sh-top > *, .sh-top-r > *")].filter((node) => shown(node) && node.parentElement.matches(".sh-top, .sh-top-r") && !node.matches(".sh-top-r"));
+      const boxes = top.map((node) => node.getBoundingClientRect());
+      const overlaps = [];
+      for (let i = 0; i < boxes.length; i += 1) for (let j = i + 1; j < boxes.length; j += 1) {
+        const a = boxes[i]; const b = boxes[j];
+        if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) overlaps.push(`${top[i].className} × ${top[j].className}`);
+      }
+      return {
+        side: side && shown(side) ? Math.round(side.getBoundingClientRect().width) : 0,
+        tabs: Boolean(tabs && shown(tabs)),
+        small, offCenter, clipped, overlaps,
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      };
+    });
+    const at = `${name} ${width}×${height}`;
+    assert.equal(look.side, kind === "rail" ? 76 : kind === "side" ? 248 : 0, `${at}: 왼쪽 메뉴 폭(${kind})`);
+    assert.equal(look.tabs, kind === "tabs", `${at}: 아래 5칸은 폰에서만`);
+    assert.deepEqual(look.small, [], `${at}: 메뉴 글자 13px 이상`);
+    assert.deepEqual(look.offCenter, [], `${at}: 메뉴 이름 칸 가운데(1px)`);
+    assert.deepEqual(look.clipped, [], `${at}: 메뉴 이름 잘림 0`);
+    assert.deepEqual(look.overlaps, [], `${at}: 윗줄 겹침 0`);
+    assert.ok(look.overflow <= 0, `${at}: 가로 넘침 ${look.overflow}px`);
+  }
+  await context.close();
+  console.log(`${name}: ⑱-15 틀 배치 11개 크기(폰 4 · 태블릿 세로 3 · 가로 3 · PC 1) — 메뉴 폭 · 13px · 가운데 · 겹침 0`);
+}
+
+// ── ⑤ 배치 틀 Panes(⑱-15): 실제 .sh-page 안에 .ly 를 넣어 잰다(쓰는 화면이 생기면 그 화면 e2e 가 더 잰다).
+//    폰 390 · 태블릿 세로 768 · 820 = 위아래 + 서랍 아래 시트 / 태블릿 가로 1024 · 1180 · 1280 = 60 : 40 + 곁칸 서랍
+//    / PC 1440(기본) = 메뉴 13줄 + 본문 1,120(.sh-page 안쪽 전체) + 곁칸 서랍 / PC 1440(플랜 옵션) = 아이콘 줄 + 본문 1,040 이상 + 곁칸
+//    / PC 1680 · 1920 = 3단(본문 1,072 이상, 곁칸은 본문 바깥) · 톡 창은 곁칸과 겹침 0 · 가로 넘침 0.
+{
+  const SIZES = [[390, 844], [768, 1024], [820, 1180], [1024, 768], [1180, 820], [1280, 800], [1440, 900], [1440, 900, "rail1440"], [1680, 1050], [1920, 1080]];
+  const context = await newContext();
+  const page = await context.newPage();
+  page.on("pageerror", (error) => errors.push(`${name} ${error.message}`));
+  for (const [width, height, option] of SIZES) {
+    await page.setViewportSize({ width, height });
+    await page.goto(`${baseUrl}/tools/`, { waitUntil: "load" });
+    await ready(page);
+    const m = await page.evaluate((rail) => {
+      const main = document.querySelector("main.sh-page");
+      const block = (h) => `<div style="height:${h}px;background:var(--c-surface)"></div>`;
+      main.innerHTML = `<div class="ly ly--detail ly--tray ly--aside${rail ? " ly--rail1440" : ""}"><div class="ly-main">${block(420)}</div><div class="ly-detail">${block(300)}</div><section class="ly-tray"><h2 class="ly-tray-h"><span class="ly-tray-t">서랍</span></h2><div class="ly-tray-body">${block(120)}</div></section><aside class="ly-aside"><div class="ly-aside-body">${block(500)}</div></aside></div>`;
+      // 톡 창 줄(components/talk/TalkDock 과 같은 자리 잡기: 아래 고정 · 오른쪽 = --frame-right + 여백).
+      const dock = document.createElement("div");
+      dock.className = "tk-dock-probe";
+      dock.setAttribute("style", "position:fixed;bottom:0;left:var(--rail-w);right:calc(var(--frame-right, 0px) + 8px);display:flex;justify-content:flex-end;pointer-events:none");
+      dock.innerHTML = '<div style="width:320px;height:420px"></div>';
+      document.body.append(dock);
+      const box = (node) => { const r = node.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width }; };
+      const q = (sel) => document.querySelector(sel);
+      const aside = q(".ly-aside");
+      const shown = (node) => getComputedStyle(node).visibility !== "hidden" && getComputedStyle(node).display !== "none";
+      return { main: box(q(".ly-main")), detail: box(q(".ly-detail")), tray: box(q(".ly-tray")), aside: box(aside), win: box(dock.firstElementChild), asideVis: shown(aside), trayPos: getComputedStyle(q(".ly-tray")).position, side: shown(q(".sh-side")) ? Math.round(q(".sh-side").getBoundingClientRect().width) : 0, overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+    }, option === "rail1440");
+    const at = `${name} ${width}×${height}${option ? ` ${option}` : ""}`;
+    const body = Math.round(Math.max(m.main.r, m.detail.r) - m.main.l);
+    assert.ok(m.overflow <= 0, `${at}: 가로 넘침 ${m.overflow}px`);
+    const three = width >= 1680 || option === "rail1440";
+    if (three) {
+      assert.equal(m.asideVis, true, `${at}: 3단 곁칸 늘 보임`);
+      assert.ok(m.aside.l >= m.main.r + 16 && m.aside.r <= width, `${at}: 곁칸은 본문 바깥 오른쪽(${JSON.stringify([m.main, m.aside])})`);
+      assert.ok(m.detail.t >= m.main.b && m.tray.t >= m.detail.b, `${at}: 본문 안은 주인공 → 자세히 → 서랍`);
+      assert.ok(m.main.w <= 1080 + 1, `${at}: 본문 1,080 까지(${Math.round(m.main.w)})`);
+      assert.ok(m.main.w >= (option ? 1040 : 1072), `${at}: 본문 ${option ? "1,040" : "1,072"} 이상(${Math.round(m.main.w)})`);
+      assert.equal(m.side, option ? 76 : 248, `${at}: 왼쪽 메뉴 ${option ? "아이콘 줄" : "13줄"}`);
+      const hit = m.win.l < m.aside.r && m.aside.l < m.win.r && m.win.t < m.aside.b && m.aside.t < m.win.b;
+      assert.equal(hit, false, `${at}: 톡 창 · 곁칸 겹침 0(${JSON.stringify([m.win, m.aside])})`);
+    } else if (width >= 1024) {
+      const ratio = m.main.w / (m.main.w + m.detail.w);
+      assert.ok(Math.abs(ratio - 0.6) < 0.02 && m.detail.l > m.main.r, `${at}: 60 : 40 나란히(${ratio.toFixed(3)})`);
+      assert.equal(m.asideVis, false, `${at}: 곁칸은 단추로 여는 오른쪽 서랍`);
+      assert.equal(m.trayPos, "static", `${at}: 서랍은 왼쪽 칸 안`);
+      if (width >= 1440) { assert.ok(Math.abs(body - 1120) <= 1, `${at}: 본문 1,120(${body})`); assert.equal(m.side, 248, `${at}: 메뉴 13줄`); }
+    } else {
+      assert.ok(m.detail.t >= m.main.b, `${at}: 위아래`);
+      assert.equal(m.trayPos, "fixed", `${at}: 서랍 = 아래 시트`);
+      assert.ok(Math.abs(m.tray.b - height) <= 1, `${at}: 시트는 화면 아래에 붙음`);
+      assert.equal(m.asideVis, false, `${at}: 곁칸은 단추로 여는 아래 시트`);
+    }
+  }
+  await context.close();
+  console.log(`${name}: ⑱-15 배치 틀 10개 — 세로·폰 아래 시트 · 가로 60 : 40 · 1440 본문 1,120 + 서랍 · 1440 플랜 옵션 본문 1,040+ · 1680/1920 3단 본문 1,072+ · 톡 창 겹침 0`);
+}
+
 // ── ⑥ 손가락 PC(1440 · hasTouch 로 pointer coarse 흉내, isMobile 아님) ──
 // 마우스 촘촘 간격(38)은 pointer: fine 에서만 → 손가락 화면은 줄 44 를 지키고 넘치는 아래 줄을 [더보기]로 접는다.
 // 높이 900: 접힘 + 키보드로 펼치기·접기 · 지금 쪽(러닝 사전)이 접힌 줄이면 처음부터 펼침. 1000·1200: 13줄 그대로. 모두 넘침 0 · 겹침 0.
