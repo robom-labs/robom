@@ -423,12 +423,19 @@
   .tr-main, .tr-cols, .tr-tabs { transition: none; }
 }
 
-/* ── 내 폰 미리보기(⑱-4 · ⑱-15): 1680~ 오른쪽 칸(304, 3단) · 1024~1679 는 접은 단추 → 오른쪽에서 열림(1440~1679 는 2단 + 서랍이라 본문 1,120 그대로).
+/* ── 내 폰 미리보기(⑱-4 · ⑱-15): 1680~ 오른쪽 곁칸(304, 3단 · 위는 훈련 자세히) · 1024~1679 는 접은 단추 → 오른쪽에서 열림(1440~1679 는 2단 + 서랍이라 본문 1,120 그대로).
    폰 그림 모양은 plan-day.css(.pd-phone) 하나. 틀(#175 Panes)이 들어오면 이 칸은 화면 방이 그 부품으로 옮겨요. */
-.tr-maincol, .tr-phone { min-width: 0; }
+.tr-maincol, .tr-side, .tr-phone { min-width: 0; }
 @media (min-width: 1680px) {
-  .sh-page.tr-main:has(.tr-cols[data-phone="col"]) { max-width: 1520px; padding-left: var(--sp-5); padding-right: var(--sp-5); }
+  /* 기획서 ⑱-15: 본문은 1680에서 1,056, 넓어도 1,080까지. 1456 = 본문 1,080 + 사이 24 + 곁칸 304 + 여백 24 × 2. */
+  .sh-page.tr-main:has(.tr-cols[data-phone="col"]) { max-width: 1456px; padding-left: var(--sp-5); padding-right: var(--sp-5); }
   .tr-cols[data-phone="col"] { display: grid; grid-template-columns: minmax(0, 1fr) 304px; gap: var(--sp-5); align-items: start; }
+  /* 곁칸(304): 위 = 고른 훈련 자세히(.tr-side-slot), 아래 = 내 폰. 윗줄 밑에 붙어 있고, 화면보다 길면 칸 안에서 밀어요. */
+  .tr-side { position: sticky; top: calc(var(--top-h) + var(--sp-3)); display: flex; flex-direction: column; gap: var(--sp-4); max-height: calc(100dvh - var(--top-h) - var(--sp-3) * 2); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  /* 순서는 이 한 줄: 1 = 폰이 자세히 아래, -1 = 폰이 위. */
+  .tr-side > .tr-phone { order: 1; }
+  .tr-side-slot:empty { display: none; }
+  .tr-side .pd-phone { position: static; }
 }
 /* 1440~1679: 자세히 서랍(fit.css .fp[data-drawer], 304)이 열리면 탭 줄도 같은 만큼 비켜요 — 접은 단추가 서랍 밑에 숨지 않게. */
 @media (min-width: 1440px) and (max-width: 1679px) {

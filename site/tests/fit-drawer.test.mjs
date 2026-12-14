@@ -1,4 +1,5 @@
-// 훈련 고르기 폭별 자세히 자리: 1024~1439 · 1680~ 는 늘 보이는 옆 칸, 1440~1679 는 칸을 누르면 여는 오른쪽 서랍(304).
+// 훈련 고르기 폭별 자세히 자리: 1024~1439 는 늘 보이는 옆 칸(60:40), 1440~1679 는 칸을 누르면 여는 오른쪽 서랍(304),
+// 1680~ 는 표가 본문을 다 쓰고 자세히는 훈련 화면 곁칸(304) 위쪽에 늘 보임(createPortal).
 // CSS · 소스 글을 읽어 경계를 붙잡아 둬요(나중에 고치다 1440~1679 에 늘 열린 칸이 몰래 돌아오지 않게). 실제 화면은 e2e-page-train(CI).
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -54,14 +55,12 @@ function lastValue(selector, prop, width) {
   return value;
 }
 
-test("자세히 옆 칸: 1024~1439 · 1680~ 는 늘 보임, 1440~1679 는 숨김(서랍)", () => {
-  const expect = { 768: "none", 1023: "none", 1024: "block", 1280: "block", 1439: "block", 1440: "none", 1600: "none", 1679: "none", 1680: "block", 1920: "block" };
+test("자세히 옆 칸(본문 안): 1024~1439 만 늘 보임, 1440~1679 는 서랍 · 1680~ 는 곁칸이라 숨김", () => {
+  const expect = { 768: "none", 1023: "none", 1024: "block", 1280: "block", 1439: "block", 1440: "none", 1600: "none", 1679: "none", 1680: "none", 1920: "none" };
   for (const [width, display] of Object.entries(expect)) assert.equal(lastValue(".fp-side", "display", Number(width)), display, `${width}: .fp-side`);
-  // 1440~1679 표는 한 칸(본문을 다 씀), 그 밖 PC 는 60 : 40.
-  assert.equal(lastValue(".fp-body", "grid-template-columns", 1440), "minmax(0, 1fr)");
-  assert.equal(lastValue(".fp-body", "grid-template-columns", 1679), "minmax(0, 1fr)");
-  assert.equal(lastValue(".fp-body", "grid-template-columns", 1680), "minmax(0, 3fr) minmax(0, 2fr)");
-  assert.equal(lastValue(".fp-body", "grid-template-columns", 1280), "minmax(0, 3fr) minmax(0, 2fr)");
+  // 1440~ 표는 한 칸(본문을 다 씀), 1024~1439 는 60 : 40.
+  for (const width of [1440, 1679, 1680, 1920]) assert.equal(lastValue(".fp-body", "grid-template-columns", width), "minmax(0, 1fr)", `${width}: 표 한 칸`);
+  for (const width of [1024, 1280, 1439]) assert.equal(lastValue(".fp-body", "grid-template-columns", width), "minmax(0, 3fr) minmax(0, 2fr)", `${width}: 60 : 40`);
 });
 
 test("서랍: 폭 304 · 오른쪽에 붙음 · 열리면 고르기가 서랍 폭 + 16 만큼 비켜요", () => {
@@ -118,4 +117,43 @@ test("FitPicker: JS 경계 = CSS 경계 · 칸(유명 훈련 포함)을 누르�
   assert.match(picker, /event\.key !== "Escape"/);
   assert.match(picker, /closeRef\.current\?\.focus\(\)/);
   assert.match(picker, /opener\.current\.focus\(\)/);
+});
+
+test("1680~ 곁칸 자세히: 1680 경계 하나 · 자리가 있을 때만 그 안에 하나 · 서랍과 같은 304 모양(떠 있지 않음) · 주 버튼 하나", () => {
+  const COL = "(min-width: 1680px)";
+  const col = RULES.filter((r) => r.media === COL);
+  assert.deepEqual(col.map((r) => r.selector).sort(), [".fp-body", ".fp-side"], "1680~ 규칙은 표 한 칸 · 본문 안 자세히 숨김만");
+  // 넓히는 다른 경계(1600 · 1700 …)가 없음.
+  for (const rule of RULES) if (rule.media && /min-width/.test(rule.media)) assert.match(rule.media, /\((min|max)-width: (360|768|1024|1440|1680)px\)|\(max-width: (359|767|1023|1679)px\)/, rule.media);
+  // 자세히는 자리(TrainScreen 곁칸 · 1680~ 에만 생김)가 있으면 그 안에만: 본문 안 옆 칸은 그리지 않음(같은 상태 하나).
+  assert.match(picker, /import \{ createPortal \} from "react-dom";/);
+  assert.match(picker, /const slot = phone\.slot;/);
+  assert.match(picker, /\{!slot && <aside className="fp-side" aria-labelledby=\{HEADING\.side\}>\{detailNode\("side"\)\}<\/aside>\}/);
+  assert.match(picker, /\{slot && !easy && detail && createPortal\(\s*<aside className="fp fp-col" aria-labelledby=\{HEADING\.col\}>/);
+  assert.match(picker, /<h2 id=\{HEADING\.col\}>\{detail\.title\}<\/h2>/);
+  assert.match(picker, /\{detailNode\("col"\)\}\s*<\/aside>,\s*slot,\s*\)\}/);
+  assert.equal(picker.match(/detailNode\("col"\)/g).length, 1);
+  assert.match(picker, /hideTitle=\{where !== "side"\}/, "곁칸 · 서랍은 머리가 제목");
+  // 서랍과 같은 안쪽 여백 · 머리 글자 크기 · 칸 안(고정 · 서랍 움직임 없음).
+  assert.equal(lastValue(".fp-col", "padding", 1680), lastValue(".fp-drawer", "padding", 1440));
+  assert.equal(lastValue(".fp-col", "gap", 1680), lastValue(".fp-drawer", "gap", 1440));
+  assert.equal(lastValue(".fp-col-head", "min-height", 1680), lastValue(".fp-drawer-head", "min-height", 1440));
+  assert.equal(lastValue(".fp-col-head h2", "font-size", 1680), lastValue(".fp-drawer-head h2", "font-size", 1440));
+  assert.equal(lastValue(".fp-col", "position", 1680), null);
+  assert.equal(lastValue(".fp-col", "animation", 1680), null);
+  // 주 버튼: 1680~ 도 [오늘 N분]은 보조(side = wide && !band), 코랄은 곁칸 자세히의 [넣기] 하나.
+  for (const width of [1680, 1920]) assert.equal(lastValue(".fp[data-drawer] .fp-dock .ui-btn--primary", "visibility", width), null, `${width}`);
+});
+
+test("1679 아래는 그대로: 서랍 · 60:40 · 시트 규칙이 1680 규칙에 섞이지 않음", () => {
+  for (const width of [1024, 1280, 1439]) assert.equal(lastValue(".fp-side", "position", width), "sticky", `${width}`);
+  assert.equal(lastValue(".fp-side", "padding", 1280), "24px");
+  for (const width of [1440, 1679]) {
+    assert.equal(lastValue(".fp-side", "display", width), "none");
+    assert.equal(lastValue(".fp-drawer", "position", width), "fixed");
+  }
+  // 서랍 · 시트 · 옆 칸의 그림 규칙은 1680 블록과 따로(서랍은 떠 있고, 곁칸 자세히는 칸 안).
+  assert.equal(lastValue(".fp-drawer", "width", 1600), "var(--fp-drawer-w)");
+  assert.equal(lastValue(".fp-drawer-head h2", "font-size", 1600), "var(--fs-subtitle)");
+  assert.match(picker, /if \(!wide\) setSheet\("detail"\);\s*else if \(band\) \{ opener\.current = from; setDrawer\(true\); \}/);
 });
