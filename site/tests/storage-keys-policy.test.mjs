@@ -204,6 +204,9 @@ const NOT_IN_POLICY = {
   "robom:loc:terms:v1": "스위치 loc.auto 켜짐 전용(KEYS_WHEN_ON_ONLY) — 켜는 날 방침에 더함(region-keys-policy)",
   "robom:loc:auto": "스위치 loc.auto 켜짐 전용(KEYS_WHEN_ON_ONLY) — 켜는 날 방침에 더함(region-keys-policy)",
   "robom:guest-move:v1": "손님 것 옮기기 물음 기억 — 아직 부르는 화면 없음(부르기 시작하면 방침 · 로그아웃 목록을 정할 것)",
+  // 게시판(스위치 board.enabled 꺼짐 · 운영 DB 전): 방침에 "게시판" 을 켜는 날까지 안 적는다(legal-pages ⑲-S3). 로그아웃 때는 지금도 지움(PERSON_KEYS).
+  "robom:board-draft": "스위치 board.enabled 켜짐 전용(게시판 글 쓰던 것) — 켜는 날 방침에 더함(legal-pages ⑲-S3)",
+  "robom:board-list": "스위치 board.enabled 켜짐 전용(게시판 목록 보던 자리) — 켜는 날 방침에 더함(legal-pages ⑲-S3)",
 };
 
 // ── 사람과 상관없는 저장(로그아웃 때 남김 · 까닭) ──
@@ -309,6 +312,12 @@ test("NOT_IN_POLICY 까닭이 코드와 맞음", async () => {
   assert.match(read("lib/auth/session.ts"), /window\.localStorage\.setItem\(probe, "1"\);\n\s*window\.localStorage\.removeItem\(probe\);/, "probe 는 쓰고 바로 지움");
   // 손님 것 옮기기(answerMove)를 부르는 화면이 아직 없음 — 부르기 시작하면 이 키를 방침 · 로그아웃 목록에 정해요.
   for (const file of codeFiles().filter((item) => !item.startsWith("lib/plan-store/"))) assert.ok(!/\banswerMove\b|\bGUEST_MOVE_KEY\b/.test(read(file)), `${file}: 손님 것 옮기기를 부름 — robom:guest-move:v1 을 방침에 적어요`);
+  // 게시판 키는 게시판 화면 · 창구에서만 쓴다(꺼짐 스위치 뒤). 다른 곳에서 쓰기 시작하면 그날 방침에 적어요.
+  const boardOnly = (file) => file.startsWith("components/board/") || file.startsWith("app/board/") || /^lib\/live\/board[\w-]*\.ts$/.test(file) || file === "lib/auth/session.ts";
+  for (const file of codeFiles().filter((item) => !boardOnly(item))) assert.ok(!/robom:board-(?:draft|list)\b|\bBOARD_DRAFT_KEY\b/.test(read(file)), `${file}: 게시판 밖에서 게시판 저장 키를 씀 — 방침에 적어요`);
+  assert.match(read("lib/live/board.ts"), /export const BOARD_DRAFT_KEY = "robom:board-draft";/, "글 쓰던 것 키");
+  assert.match(read("components/board/BoardList.tsx"), /const BACK_KEY = "robom:board-list";/, "목록 자리 키");
+  assert.match(read("lib/live/board-v2.ts"), /value: "board\.enabled"/, "게시판은 스위치 board.enabled 뒤");
 });
 
 class MemoryStorage {
