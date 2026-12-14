@@ -21,7 +21,8 @@ export function Modal({ open, onClose, title, children, wide, labelledBy = "moda
       ref={ref}
       className={`ui-modal${wide ? " ui-modal--wide" : ""}${className ? ` ${className}` : ""}`}
       aria-labelledby={labelledBy}
-      onClose={onClose}
+      // close 일은 닫은 뒤 한 박자 늦게 온다. 그 사이 같은 창이 다시 열렸으면(고르고 곧바로 다시 열기) 그 늦은 일로 새로 연 창을 닫지 않는다.
+      onClose={() => { if (!ref.current?.open) onClose(); }}
       onClick={(event) => { if (event.target === ref.current) onClose(); }}
     >
       {open && (

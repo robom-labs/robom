@@ -42,6 +42,10 @@
 .mt-going-bar i { display: block; height: 100%; border-radius: 3px; background: var(--green); }
 
 /* ── 머리·탭 ── */
+/* 붙기 전 첫 그림(정적 HTML 은 ?mine 을 모름 · 제목 "정모"): page.tsx MINE_FLAG 가 단 <html data-meet-mine> 으로 내 정모 모습을 맞춘다
+   — 제목 앞 "내 "(같은 줄 · 높이 같음) · 내 정모에 없는 탭·거르기 숨김. 붙은 뒤엔 MeetBoard 가 표시를 지우고 React 가 "내 정모"를 그린다. */
+html[data-meet-mine="1"] .ui-head h1::before { content: "내 "; }
+html[data-meet-mine="1"] .mt-tabs, html[data-meet-mine="1"] .mf-chips { display: none; }
 .mt-tabs { display: flex; gap: 4px; margin: -8px 0 22px; border-bottom: 1.5px solid var(--line); overflow-x: auto; scrollbar-width: none; }
 .mt-tabs > * { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 16px; font-size: 16px; font-weight: 800; color: var(--sub); white-space: nowrap; }
 .mt-tabs > *:hover { color: var(--navy); }
