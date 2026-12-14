@@ -1,4 +1,4 @@
-/* 훈련 고르기(⑱-1 판 Fit · ⑱-15). 폰 < 768 · 태블릿 세로 768~1023 · 태블릿 가로 · PC ≥ 1024. 간격 8px 단위 · 누르는 곳 44px · 글자 --fs-* 토큰. */
+/* 훈련 고르기(⑱-1 판 Fit · ⑱-15). 폰 < 768 · 태블릿 세로 768~1023 · 태블릿 가로 1024~1439 · PC 1440~1679(서랍) · 넓은 PC ≥ 1680. 간격 8px 단위 · 누르는 곳 44px · 글자 --fs-* 토큰. */
 .fp { --fp-card: 120px; display: flex; flex-direction: column; gap: 16px; }
 .fp button.ui-chip { min-height: 44px; justify-content: center; }
 .fp .num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
@@ -221,3 +221,21 @@
   .fp-body { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 24px; align-items: start; }
   .fp-side { display: block; position: sticky; top: 16px; padding: 24px; border-radius: 24px; background: var(--c-surface); box-shadow: inset 0 0 0 1.5px var(--line-2); }
 }
+
+/* ── PC 1440~1679: 표가 본문을 다 써요. 자세히는 칸을 누르면 오른쪽 서랍(304)으로 ── */
+/* 서랍이 열리면 고르기 전체가 서랍 폭 + 16 만큼 왼쪽으로 비켜서 고른 칸이 서랍 밑에 들어가지 않아요. 뒤의 [오늘 N분](주 버튼)은 자리만 두고 숨겨요. */
+.fp { --fp-drawer-w: 304px; }
+@media (min-width: 1440px) and (max-width: 1679px) {
+  .fp-body { grid-template-columns: minmax(0, 1fr); }
+  .fp-side { display: none; }
+  .fp[data-drawer] { padding-right: calc(var(--fp-drawer-w) + 16px); }
+  .fp[data-drawer] .fp-dock .ui-btn--primary { visibility: hidden; }
+}
+.fp-drawer { position: fixed; top: var(--top-h); right: 0; bottom: 0; z-index: 35; display: flex; flex-direction: column; gap: 8px; width: var(--fp-drawer-w); padding: 12px 16px 24px 20px; overflow-y: auto; overscroll-behavior: contain; background: var(--c-surface); box-shadow: var(--elev-2); }
+.fp-drawer-head { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.fp-drawer-head h2 { flex: 1; min-width: 0; margin: 0; font-size: var(--fs-subtitle); color: var(--navy); }
+.fp-drawer-x { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--c-text-2); cursor: pointer; }
+.fp-drawer-x:hover { background: var(--hover); color: var(--navy); }
+.fp-drawer-x:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) { .fp-drawer { animation: fp-drawer-in .2s ease-out; } }
+@keyframes fp-drawer-in { from { transform: translateX(100%); } }

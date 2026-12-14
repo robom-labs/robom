@@ -5,6 +5,7 @@ import { readinessAdvice, type ReadinessLevel } from "@/lib/insights/readiness";
 import { TASTE_LIMIT } from "@/lib/site";
 import { toast } from "@/components/ui";
 import { openInsightTaste } from "./state";
+import { InfoDot } from "@/components/InfoDot";
 import { useUnlocked } from "./Premium";
 import { useInsights } from "./state";
 
@@ -35,7 +36,11 @@ export function ReadinessLine({ session }: { session: { kind: string; title: str
   return (
     <div className="ins-rdl" data-tone={open ? TONE[r.level] : undefined} role={open ? undefined : "group"} aria-label={open ? undefined : "오늘 준비도 · 프리미엄 전용"}>
       {open ? (
-        <p><b>{text}</b><small>{parts} · {r.basis}</small></p>
+        <>
+          <p><b>{text}</b><small>{parts}</small></p>
+          {/* 무엇으로 잰 값인지(갤럭시 기준 · HRV 포함)는 눌렀을 때만 — 글 규칙 ④-1 */}
+          <InfoDot label="준비도 기준">{r.basis}</InfoDot>
+        </>
       ) : (
         <>
           <p aria-hidden="true" className="ins-blur"><b>{text}</b></p>

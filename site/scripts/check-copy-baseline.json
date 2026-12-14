@@ -4,8 +4,8 @@
   "totals": {
     "groups": 59,
     "pages": 1115,
-    "sentence": 1705,
-    "caption": 1242,
+    "sentence": 1687,
+    "caption": 1241,
     "hint": 3644
   },
   "groups": {
@@ -36,12 +36,12 @@
       "pages": 1
     },
     "/help/": {
-      "sentence": 6,
+      "sentence": 3,
       "caption": 0,
       "hint": 0
     },
     "/log/": {
-      "sentence": 1,
+      "sentence": 0,
       "caption": 0,
       "hint": 0
     },
@@ -94,13 +94,13 @@
       "hint": 3
     },
     "/premium/": {
-      "sentence": 8,
+      "sentence": 0,
       "caption": 0,
       "hint": 0
     },
     "/races/": {
-      "sentence": 3,
-      "caption": 1,
+      "sentence": 0,
+      "caption": 0,
       "hint": 0
     },
     "/races/[slug]/": {
@@ -133,7 +133,7 @@
       "hint": 1
     },
     "/support/": {
-      "sentence": 6,
+      "sentence": 3,
       "caption": 0,
       "hint": 0
     },
