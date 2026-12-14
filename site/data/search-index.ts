@@ -22,7 +22,7 @@ const places: SearchItem[] = (placesRaw as { places: { id: string; name: string;
 
 // 훈련은 /train/ 이 쓰는 훈련법 라이브러리(data/train-library.ts) 그대로.
 const workouts: SearchItem[] = WORKOUT_LIBRARY.map((workout) => ({
-  kind: "workout", title: workout.name, sub: `${PURPOSES[workout.purpose]} · ${workout.desc}`, href: `/train/#${workout.id}`, text: norm(`${workout.name}${PURPOSES[workout.purpose]}`),
+  kind: "workout", title: workout.name, sub: `${PURPOSES[workout.purpose]} · ${workout.desc}`, href: `/train/run/#${workout.id}`, text: norm(`${workout.name}${PURPOSES[workout.purpose]}`),
 }));
 
 export const SEARCH_KIND_LABEL: Record<SearchKind, string> = { race: "대회", place: "장소", workout: "훈련" };

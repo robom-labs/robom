@@ -165,7 +165,11 @@ try {
       assert.equal(await page.locator("dialog.ui-modal[open]").count(), 0, `${width}: 정모 열기 창은 안 열림`);
       assert.equal(await page.getByRole("button", { name: "생기면 알림" }).count(), 0, `${width}: 생기면 알림 없음`);
       assert.ok(!(await page.evaluate(() => JSON.stringify(window.__liveCalls))).match(/\b\d{2,3}\.\d{3,}\b/), `${width}: 손님 서버 부름에 좌표 0`);
-      await page.locator('.mt-tabs button:has-text("피드")').click();
+      // 피드 = 진짜 주소 /meet/feed/(v2 틀 1차): 위 탭은 링크라 눌러서 그 주소로 간다.
+      await page.locator('.mt-tabs a:has-text("피드")').click();
+      await page.waitForURL(/\/meet\/feed\/$/);
+      await page.locator('.mt-tabs a[aria-current="page"]:has-text("피드")').waitFor();
+      await page.locator(".mt-feed").waitFor();
       assert.equal(await page.getByRole("button", { name: /글쓰기/ }).count(), 0, `${width}: 피드 글쓰기(새 앱 알림) 없음`);
       assert.equal(await noOverflow(page), true, `${width}: 손님 모임 가로 넘침`);
       if (width === 1440 || width === 390) await axe(page, `손님 모임 ${width}`);

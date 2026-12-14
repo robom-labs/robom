@@ -185,6 +185,11 @@
 .mt-feedlist .mt-host { width: 100%; }
 .mt-feedlist .mt-host .mt-temp { margin-left: auto; }
 .mt-feed-text { font-size: 15px; line-height: 1.6; }
+/* 피드 글 빈 틀(정적 HTML · 브라우저가 글을 그리기 전): 글 한 줄 = 1.6em. 폰 · 태블릿 두 줄, 넓은 PC 한 줄. */
+.mt-feed-skel { width: 100%; }
+.mt-feed-skel i { display: block; height: 1em; margin: .3em 0; border-radius: var(--rad-sm); background: var(--c-sunken); }
+.mt-feed-skel i + i { width: 62%; }
+@media (min-width: 1024px) { .mt-feed-skel i + i { display: none; } }
 .mt-feed-stat { display: flex; gap: 16px; font-size: 13px; font-weight: 700; color: var(--sub); }
 .mt-feed-stat .num { font-size: 22px; color: var(--navy); }
 .mt-feedlist .ui-btn[aria-pressed="true"] { background: var(--green-tint); color: var(--green-ink); box-shadow: none; }

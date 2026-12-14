@@ -1,29 +1,33 @@
 "use client";
-// 훈련 화면 틀: 맨 위는 러닝·근력·식단 탭 하나뿐(머리 글·날짜 줄은 없앴다, REVISION §50). 탭은 주소 #gym · #diet 로도 열린다.
-// 쪽 제목(h1 "훈련")은 화면 읽기용으로만 둔다.
+// 훈련 화면 틀: 맨 위는 러닝·근력·식단 탭 하나뿐(머리 글·날짜 줄은 없앴다, REVISION §50).
+// v2 틀 1차: 탭마다 진짜 주소 /train/run/ · /train/gym/ · /train/diet/ (옛 /train/#gym · #diet 는 /train/ 이 넘긴다 — app/train/page.tsx).
+// 러닝 탭 안에서 고른 훈련은 여전히 #조각(/train/run/#yasso-800). 차례대로 진행(?run=)은 SequenceHost(#190). 쪽 제목(h1 "훈련")은 화면 읽기용으로만 둔다.
 // 러닝 · 근력 탭 옆에는 내 폰 미리보기(⑱-4 · ⑱-15): 1680~ 오른쪽 곁칸(304), 1024~1679 는 접은 단추(1440~1679 는 2단 + 서랍이라 칸 없음), 그보다 좁으면 없음.
 // 곁칸(.tr-side)은 맨 위가 고른 훈련 자세히 자리(.tr-side-slot · 훈련 고르기가 createPortal 로 채움), 그 아래가 폰. 틀(Panes)로 바꾸기 쉽게 그냥 div.
 import { useCallback, useMemo, useRef, useState } from "react";
+import { A } from "@/components/ui/A";
 import { SequenceHost } from "@/components/sequence/SequenceHost";
 import { useLayout } from "@/components/plan-day/stores";
 import type { SaveState } from "@/components/plan-day/PhonePreview";
-import { Segmented } from "@/components/ui";
 import { useToday } from "@/lib/use-today";
 import { DietTab } from "./DietTab";
 import { useDays, useWide } from "./fit/hooks";
 import { GymTab } from "./GymTab";
 import { PhoneFold, PhonePanel, TrainPhone, TrainPhoneContext, cardOf, flyInto, type TrainPhoneApi } from "./phone/TrainPhone";
 import { RunTab } from "./RunTab";
-import { setHash, useHash } from "./stores";
+import { useHash } from "./stores";
 
-type Tab = "run" | "gym" | "diet";
+export type TrainTab = "run" | "gym" | "diet";
+export const TRAIN_TABS: readonly { value: TrainTab; label: string; href: string }[] = [
+  { value: "run", label: "러닝", href: "/train/run/" },
+  { value: "gym", label: "근력", href: "/train/gym/" },
+  { value: "diet", label: "식단", href: "/train/diet/" },
+];
 /** 오른쪽 곁칸(3단)은 1680부터(train.css 와 같은 경계). 플랜 화면(1440~ 3단)과 따로예요. */
 const COL_QUERY = "(min-width: 1680px)";
-const TABS = [{ value: "run", label: "러닝" }, { value: "gym", label: "근력" }, { value: "diet", label: "식단" }] as const;
 
-export function TrainScreen() {
+export function TrainScreen({ tab }: { tab: TrainTab }) {
   const hash = useHash();
-  const tab: Tab = hash === "gym" || hash === "diet" ? hash : "run";
   const layout = useLayout();
   const col = useWide(COL_QUERY);
   const today = useToday();
@@ -60,10 +64,12 @@ export function TrainScreen() {
         <SequenceHost />
         <div className="tr-cols" data-phone={side ?? undefined}>
           <div className="tr-maincol">
-            <div className="tr-tabs" data-fold={side === "fold" || undefined}>
-              <Segmented label="훈련 종류" value={tab} onChange={(value) => setHash(value === "run" ? "" : value)} options={TABS} />
+            <nav className="tr-tabs" aria-label="훈련 종류" data-fold={side === "fold" || undefined}>
+              <div className="ui-seg">
+                {TRAIN_TABS.map((item) => <A key={item.value} href={item.href} className="ui-seg-btn" aria-current={item.value === tab ? "page" : undefined}>{item.label}</A>)}
+              </div>
               {side === "fold" ? <PhoneFold open={open} onOpen={() => setOpen(true)} buttonRef={fold} /> : null}
-            </div>
+            </nav>
             {tab === "run" ? <RunTab hash={hash} /> : tab === "gym" ? <GymTab /> : <DietTab />}
           </div>
           {side === "col" ? (

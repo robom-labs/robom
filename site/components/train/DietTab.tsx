@@ -4,6 +4,7 @@
 // 시각은 data/train-diet.ts 의 규칙으로 정한다. "달리기 시각" 칩을 바꾸면 시간표가 다시 계산된다(이 화면 안에서만).
 // 22-P1(§65-1): 잠금이 꺼져 있으면(LOCKS_ON 거짓 · 지금) 탄수 채우기는 자물쇠 없이 날마다 g 까지 보여 준다(몸무게로 계산한 값).
 import { useState } from "react";
+import { InfoDot } from "@/components/InfoDot";
 import { IconLock } from "@/components/icons";
 import { NoticeButton } from "@/components/shell";
 import { buttonClass, toast } from "@/components/ui";
@@ -99,7 +100,10 @@ export function DietTab() {
             </ul>
           </section>
           <section className="ui-card" aria-labelledby="tr-rc-title">
-            <h3 id="tr-rc-title" className="tr-h">회복 기준</h3>
+            <div className="tr-dsec-head tr-rc-head">
+              <h3 id="tr-rc-title" className="tr-h">회복</h3>
+              <InfoDot label="회복 기준">회복 기준 · 몸무게 {DIET_WEIGHT_KG}kg</InfoDot>
+            </div>
             <ul className="tr-rcv">
               {RECOVERY_BASICS.map((item) => <li key={item.name}><span>{item.name}<small>{item.when}</small></span><b><span className="num">{item.value}</span>{item.unit}</b></li>)}
             </ul>

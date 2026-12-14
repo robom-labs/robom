@@ -21,7 +21,7 @@
 
 /* ── 탭 ── */
 .tr-tabs { margin-bottom: 18px; }
-.tr-tabs .ui-seg button { min-height: 44px; padding: 0 22px; font-size: 16px; }
+.tr-tabs .ui-seg a { min-height: 44px; padding: 0 22px; font-size: 16px; }
 
 /* ── 칩·별 ── */
 .tr-chips { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 24px; }
@@ -40,7 +40,7 @@
 .tr-fbody { display: flex; flex-direction: column; gap: 2px; margin-top: -44px; }
 .tr-frow { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; padding: 4px 0; }
 .tr-fbody .tr-frow:first-child { padding-right: 260px; }
-.tr-fk { width: 48px; flex: none; color: var(--navy); font-size: 14px; font-weight: 900; }
+.tr-fk { min-width: 48px; flex: none; color: var(--navy); font-size: 14px; font-weight: 900; white-space: nowrap; }
 .tr-fk-gap { margin-left: 12px; }
 .tr-starchip { gap: 3px; }
 .tr-starchip > span:first-child { color: var(--coral-ink); }
@@ -85,6 +85,7 @@
 .tr-dsec { display: flex; flex-direction: column; gap: 10px; }
 .tr-dsec h3 { font-size: 15px; font-weight: 900; }
 .tr-dsec-head { display: flex; align-items: baseline; gap: 6px 12px; flex-wrap: wrap; }
+.tr-rc-head { align-items: center; justify-content: space-between; }
 .tr-by { color: var(--navy); font-weight: 700; }
 
 .tr-detail { display: flex; flex-direction: column; }
@@ -213,7 +214,8 @@
 .tr-pchips { display: flex; gap: 6px; flex-wrap: wrap; }
 .tr-part { display: flex; flex-direction: column; gap: 4px; }
 .tr-part-name { font-size: 26px; font-weight: 900; letter-spacing: -.04em; }
-.tr-part-role { padding: 10px 14px; border-radius: 12px; background: var(--coral-tint); color: var(--coral-ink); font-size: 14px; font-weight: 900; line-height: 1.45; }
+/* 부위 이름 옆 ⓘ(달릴 때 하는 일) — 그림 아래 풀이 글 0. */
+.tr-part-head { display: flex; align-items: center; gap: var(--sp-2); }
 .tr-movelist { display: flex; flex-direction: column; gap: 8px; }
 .tr-movelist button { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 68px; padding: 6px 12px 6px 6px; border-radius: 14px; background: var(--tr-soft); text-align: left; cursor: pointer; }
 .tr-movelist button:hover { background: var(--coral-hover); }
@@ -224,6 +226,16 @@
 .tr-mv-t b { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 15px; font-weight: 900; }
 .tr-mv-t em { padding: 1px 6px; border-radius: 6px; background: var(--tr-chip); color: var(--sub); font-size: 12px; font-style: normal; font-weight: 700; }
 .tr-mv-t small { color: var(--sub); font-size: 13px; font-weight: 700; }
+/* 폰 360~399: 동작 이름이 그림 · 별 사이 칸(≈120)에 안 들어가 꺾이므로(#254 .kt-item 과 같은 꼴) 이름을 위 한 줄 전체 폭으로,
+   그 아래에 그림 · 도구 · 횟수 · 별. 360 에서 줄 안쪽 폭 ≈ 270 ≥ 가장 긴 이름 + "돕는 근육"(≈ 245). 글자 크기 · 이름은 그대로. */
+@media (max-width: 399px) {
+  .tr-movelist button { grid-template-areas: "name name name" "th meta stars"; row-gap: var(--sp-1); }
+  .tr-mv-t { display: contents; }
+  .tr-mv-t b { grid-area: name; }
+  .tr-mv-t small { grid-area: meta; }
+  .tr-movelist .tr-th { grid-area: th; }
+  .tr-movelist .tr-stars { grid-area: stars; }
+}
 .tr-routine { display: flex; flex-direction: column; gap: 12px; }
 .tr-routine .ui-chip[aria-current] { background: var(--navy); color: #fff; }
 .tr-rlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
@@ -246,7 +258,6 @@
 .tr-glow-btn[aria-pressed="true"] { background: var(--navy); color: #fff; }
 .tr-mbig { position: relative; margin: 0; aspect-ratio: 16 / 10; border-radius: 16px; overflow: hidden; background: #f7f2ee; }
 .tr-mbig img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.tr-mbig figcaption { position: absolute; left: 12px; bottom: 10px; padding: 4px 10px; border-radius: 8px; background: rgba(255, 255, 255, .92); color: var(--navy); font-size: 13px; font-weight: 700; }
 .tr-mis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .tr-mis li { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 14px; background: #fff4ef; }
 .tr-mis b { color: var(--coral-ink); font-size: 14px; font-weight: 900; }
@@ -293,7 +304,7 @@
 .tr-dd[data-dow="sun"] { color: #c62828; }
 .tr-dd[data-dow="sat"] { color: #2563eb; }
 .tr-dtr { font-size: 13.5px; font-weight: 700; line-height: 1.35; }
-.tr-dfo { margin-top: auto; padding: 2px 8px; border-radius: 8px; background: var(--tr-chip); color: var(--sub); font-size: 12.5px; font-weight: 900; }
+.tr-dfo { margin-top: auto; padding: 2px 8px; border-radius: 8px; background: var(--tr-chip); color: var(--sub); font-size: 12.5px; font-weight: 900; white-space: nowrap; }
 .tr-dfo[data-f="탄수 많이"] { background: #ffe3d6; color: #7a2410; }
 .tr-dfo[data-f="탄수 조금 더"] { background: #fff0e8; color: #9a3412; }
 .tr-dfo[data-f="단백질"] { background: #eef0f3; color: var(--navy); }
@@ -349,6 +360,8 @@
   .tr-diet { grid-template-columns: minmax(0, 1fr) 320px; }
   .tr-dweek { gap: 6px; }
   .tr-dweek button { padding: 10px; }
+  /* 1440 아래에서는 오른쪽 칸(320) 옆 왼쪽 칸이 좁아 7칸이면 "이지런 40분 · 헬스 B"가 꺾인다 → 4칸. */
+  .tr-dweek { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 /* ── 태블릿 (768~1199): 오른쪽 칸 없음, 카드를 누르면 시트 ── */
@@ -361,7 +374,7 @@
 /* ── 휴대폰 (<768): 한 줄 ── */
 @media (max-width: 767px) {
   .tr-tabs .ui-seg { width: 100%; }
-  .tr-tabs .ui-seg button { flex: 1; justify-content: center; padding: 0 8px; }
+  .tr-tabs .ui-seg a { flex: 1; justify-content: center; padding: 0 8px; }
   .tr-filters { padding: 6px 14px; }
   .tr-fhead { flex-wrap: wrap; }
   .tr-fhead .tr-q { order: 2; width: 100%; margin: 0 0 8px; }
@@ -403,7 +416,7 @@
   .tr-detail-acts > .ui-btn { flex: 1 1 100%; }
   .tr-detail-acts > .tr-save { flex: 1 1 0; min-height: 48px; padding: 0 10px; }
   .tr-routine .tr-frow, .tr-tt .tr-frow { flex-wrap: wrap; overflow: visible; margin: 0; padding: 4px 0; }
-  .tr-pchips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  /* 부위 칩은 옆으로 넘기지 않고 줄을 바꾼다(카드 밖으로 넘쳐 보이지 않게). */
   .tr-pchips .ui-chip { flex: none; min-height: 44px; }
   .tr-gband { padding: 16px; }
   .tr-gband > * { flex: 1; justify-content: center; }
@@ -412,7 +425,8 @@
   .tr-mis, .tr-ab, .tr-pgs { grid-template-columns: minmax(0, 1fr); }
   .tr-mtb th { width: 76px; }
   .tr-dweek { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 4px 10px; margin: -4px -4px 0; }
-  .tr-dweek li { flex: 0 0 31%; scroll-snap-align: start; }
+  /* 한 칸 = 화면의 46%(두 칸 + 다음 칸 끝): 31% 면 360 에서 "이지런 40분 · 헬스 B"·"탄수 조금 더"가 꺾인다. */
+  .tr-dweek li { flex: 0 0 46%; scroll-snap-align: start; }
   .tr-tl li { grid-template-columns: 52px minmax(0, 1fr); gap: 8px; }
   .tr-snack { margin-left: 12px; }
   .tr-glow-btn, .tr-eh button, .tr-view button { min-height: 44px; }
