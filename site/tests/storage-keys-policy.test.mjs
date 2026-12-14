@@ -385,7 +385,12 @@ test("방침 표 지우는 때 = 로그아웃 동작: 로그아웃 때 지우지
   assert.deepEqual(row("robom:plan:v2"), ["robom:plan:v2", "내 플랜(목표·기간·주차별 훈련·했어요/못 했어요 표시·바뀐 것) · 이 기기에만, 서버로 안 보냄", "로그아웃하거나 사이트 데이터를 지울 때"]);
   assert.deepEqual(row("robom:me:v1"), ["robom:me:v1", "내 몸 값(몸무게·나이·최대 심박·안정 심박·최근 대회 기록·수준) · 이 기기에만, 서버로 안 보냄(옛 이름 robom:level:v1도 같이 지움)", "로그아웃하거나 사이트 데이터를 지울 때"]);
   // 12/14 정정 줄(전 → 후): 옛 이름 고침 · 신호 이름 뺌 · 지우는 때 바로잡음.
-  assert.deepEqual(row("robom:insights:taste:v1"), ["robom:insights:taste:v1, robom:premium-notify:v1", "사전 체험으로 연 분석 칸(옛 이름 robom:train:taste:v1도 같이 지움), 오픈 알림 받기 표시", "로그아웃하거나 사이트 데이터를 지울 때"]);
+  assert.deepEqual(row("robom:insights:taste:v1"), ["robom:insights:taste:v1", "사전 체험으로 연 분석 칸(옛 이름 robom:train:taste:v1도 같이 지움)", "로그아웃하거나 사이트 데이터를 지울 때"]);
+  assert.deepEqual(row("robom:premium-notify:v1"), ["robom:premium-notify:v1", "오픈 알림 받기 표시", "로그아웃하거나 사이트 데이터를 지울 때"]);
+  // 폰 360 글자 맞춤(fitcheck lines): 이번에 더한 줄은 키 이름 칸에 키 하나씩(긴 키 여러 개가 한 칸에서 줄을 버리지 않게).
+  for (const name of ["robom:plan:v2", "robom:me:v1", "robom:today-done:v1", "robom.carry.v1", "robom.outfit.who", "robom:my-race-distance:v1", "robom:chat-stealth:v1", "robom:meet-preview-rooms:v1", "robom:meet-find:v1", "robom:insights:taste:v1", "robom:premium-notify:v1", "robom:motion:v1", "robom:seq-sound", "robom:celebrate:v1", "robom:garmin:pkce:v1"]) {
+    assert.equal(policyRowOf(name)[0], name, `${name}: 키 이름 칸에 키 하나`);
+  }
   assert.deepEqual(row("robom:display:v1"), ["robom:display:v1, robom:me-goals:v1", "화면 표시 설정, 로그인 전 목표 초안", "로그아웃하거나 사이트 데이터를 지울 때"]);
   assert.deepEqual(row("robom:my-race:v1"), ["robom:my-race:v1, robom:race-alerts:v1", "로그인 전 찜·알림", "로그아웃하거나 사이트 데이터를 지울 때"]);
   assert.deepEqual(row("robom:race-prefs"), ["robom:race-prefs", "대회 목록 보기 설정", "사이트 데이터를 지울 때"]);
