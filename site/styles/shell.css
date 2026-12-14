@@ -1,5 +1,5 @@
-/* 앱 틀: ≥1280 왼쪽 메뉴 248px · 768–1279 아이콘 줄 76px · <768 아래 탭. components/shell/* 가 쓴다.
-   (오른쪽 칸 경계 1200은 그대로 — 1200–1279는 레일 + 오른쪽 칸이라 본문 칸이 넓다. MASTER_PLAN §3-1, 보드 PcSide) */
+/* 앱 틀(⑱-15 · 판 Layout): ≥1440 왼쪽 메뉴 248px(13줄) · 768–1439 아이콘 줄 76px(태블릿 세로·가로 — 아이패드·갤럭시 탭) · <768 아래 탭.
+   components/shell/* 가 쓴다. 본문 배치(1단 · 위아래 · 60 : 40 · 3단)는 components/ui/ds/Panes + styles/ds.css .ly */
 .sh { min-height: 100vh; min-height: 100dvh; }
 .sh-main { margin-left: var(--side-w); min-width: 0; display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
 .sh-page { flex: 1 0 auto; width: 100%; max-width: 1192px; margin: 0 auto; padding: 28px 36px 72px; }
@@ -28,7 +28,7 @@
 .sh-it:active .sh-ic { transform: scale(.92); }
 .sh-it[aria-current="page"] { background: var(--coral-tint); color: var(--coral-ink); font-weight: 900; box-shadow: inset 0 0 0 1px #ffe2d8; }
 .sh-it[aria-current="page"] .sh-ic { color: var(--coral); }
-/* 0-B: 훈련·모임 묶음 안의 쪽(러닝·톡방 등)에 있으면 큰 칸은 같은 색, 작은 칸이 그 쪽을 가리킨다. PC 왼쪽 메뉴(≥1280)에서만 펼친다. */
+/* 0-B: 훈련·모임 묶음 안의 쪽(러닝·톡방 등)에 있으면 큰 칸은 같은 색, 작은 칸이 그 쪽을 가리킨다. PC 왼쪽 메뉴(≥1440)에서만 펼친다. */
 .sh-it[aria-current="true"] { background: var(--c-accent-tint); color: var(--c-accent-ink); font-weight: var(--fw-heavy); }
 .sh-it[aria-current="true"] .sh-ic { color: var(--c-accent); }
 .sh-sfoot { flex: none; margin: 0 -2px; padding: 12px 2px 0; box-shadow: inset 0 1px 0 var(--line-soft); }
@@ -44,10 +44,10 @@
 .sh-who-t { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .sh-who b { font-size: 14.5px; font-weight: 900; line-height: 1.2; letter-spacing: -.02em; }
 .sh-who small { color: var(--sub); font-size: 12px; font-weight: 700; line-height: 1.3; }
-/* ⑲ 62-14 ② + 틀 1차: PC 왼쪽 메뉴는 1280×800 에 다 든다(아래 "나" 칸이 "러닝 사전"을 가리지 않게).
+/* ⑲ 62-14 ② + 틀 1차: PC 왼쪽 메뉴(≥1440 · ⑱-15)는 1440×760 에 다 든다(아래 "나" 칸이 "러닝 사전"을 가리지 않게).
    ① 아래 줄: 계정("나" 메뉴 단추)을 한 줄로. ② 마우스 ≤1000 · ≤930: 사이 · 칸을 좁힘(13줄). ③ ≤820: 묶음 제목 대신 가는 줄. ④ 마우스 ≤780: 칸 38.
    손가락 화면(pointer: coarse)은 칸 44 를 지키고 넘치는 줄을 [더보기](SideFold)로 접는다. */
-@media (min-width: 1280px) {
+@media (min-width: 1440px) {
   .sh-sfoot { display: flex; align-items: center; gap: var(--sp-1); padding-top: var(--sp-2); }
   /* 한 줄에서 계정 글자 폭을 넉넉히(손님 "로그인 준비 중" · 켜진 방법 이름이 줄임표 없이): 계정 안쪽 · 그림 사이 · 앱 받기 안쪽을 한 단계씩 줄인다. */
   .sh-sfoot .sh-who { order: -1; flex: 1 1 auto; min-width: 0; margin-top: 0; gap: var(--sp-2); padding-inline: var(--sp-1); }
@@ -57,13 +57,13 @@
   .sh-sfoot .sh-slinks { flex: none; }
 }
 /* 0-B: 13줄 기본 간격은 높이 990 이 있어야 다 들어간다 → 마우스 화면 1000 이하에서는 칸 높이(44)는 두고 사이만 좁혀 "나" 칸까지 한 화면에(이때 922 필요). */
-@media (min-width: 1280px) and (max-height: 1000px) and (pointer: fine) {
+@media (min-width: 1440px) and (max-height: 1000px) and (pointer: fine) {
   .sh-cap { height: 22px; }
   .sh-grp { gap: 2px; }
   .sh-grp + .sh-grp { margin-top: 6px; padding-top: 6px; }
 }
 /* v2 틀 1차: 마우스 화면 높이 930 이하 = 13줄 촘촘(칸 38 · 묶음 이름·사이 줄·나 칸을 줄여 800 안에). 920 대에서 "러닝 사전"이 나 칸 밑으로 깔리지 않게. */
-@media (min-width: 1280px) and (max-height: 930px) and (pointer: fine) {
+@media (min-width: 1440px) and (max-height: 930px) and (pointer: fine) {
   .sh-it { height: 38px; }
   .sh-cap { height: 18px; }
   .sh-grp + .sh-grp { margin-top: 4px; padding-top: 4px; }
@@ -71,11 +71,12 @@
   .sh-sfoot { padding-top: 6px; }
   .sh-who { margin-top: 0; padding-top: 4px; padding-bottom: 4px; }
 }
-@media (min-width: 1280px) and (max-height: 820px) {
+@media (min-width: 1440px) and (max-height: 700px) { .sh-who { margin-top: 0; } }
+@media (min-width: 1440px) and (max-height: 820px) {
   .sh-cap { display: none; }
   .sh-grp + .sh-grp { margin-top: 5px; padding-top: 5px; }
 }
-@media (min-width: 1280px) and (max-height: 780px) and (pointer: fine) { .sh-it { height: 38px; } .sh-grp + .sh-grp { margin-top: 4px; padding-top: 4px; } }
+@media (min-width: 1440px) and (max-height: 780px) and (pointer: fine) { .sh-it { height: 38px; } .sh-grp + .sh-grp { margin-top: 4px; padding-top: 4px; } }
 
 /* ── 윗줄(보드 PcTop): 찾기 · 동네·날씨(비 칩)·점수 · 알림 · 프리미엄 곧 오픈 ── */
 .sh-top { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 12px; height: var(--top-h); padding: 0 36px; background: rgba(255, 249, 245, .94); box-shadow: 0 1px 0 var(--line); flex: none; }
@@ -177,8 +178,8 @@
   .sh-wx .wx-place { overflow: visible; text-overflow: clip; }
 }
 
-/* ── 768–1279: 아이콘 줄(76px, 아이콘 + 12px 이름, 켜짐 = 알약). 1200–1279(좁은 PC·배율 125~175%)도 같은 레일 ── */
-@media (max-width: 1279px) {
+/* ── 768–1439: 아이콘 줄(76px, 아이콘 + 짧은 이름, 켜짐 = 알약). 태블릿 세로 768·800·820 · 가로 1024·1180·1280 (⑱-15) ── */
+@media (max-width: 1439px) {
   .sh-main { margin-left: var(--rail-w); }
   .sh-side { width: var(--rail-w); padding: 14px 8px 12px; }
   .sh-brand { justify-content: center; align-items: center; height: 40px; padding: 0; }
@@ -188,14 +189,14 @@
   .sh-cap { display: none; }
   .sh-grp { gap: 2px; }
   .sh-grp + .sh-grp { margin-top: 6px; padding-top: 6px; }
-  .sh-it { flex-direction: column; justify-content: center; gap: 3px; height: 58px; padding: 0 2px; border-radius: 16px; font-size: 12px; letter-spacing: -.04em; text-align: center; }
+  .sh-it { flex-direction: column; justify-content: center; gap: 3px; height: 58px; padding: 0 2px; border-radius: 16px; font-size: var(--fs-tag); letter-spacing: -.04em; text-align: center; }
   .sh-it[aria-current="page"] { font-weight: 800; }
   .sh-sfoot { margin: 0 -8px; padding: 8px 8px 0; }
   .sh-slinks { flex-direction: column; gap: 2px; }
-  .sh-slinks > a, .sh-slinks > button { flex-direction: column; justify-content: center; gap: 2px; min-height: 48px; padding: 0 2px; font-size: 12px; letter-spacing: -.04em; }
+  .sh-slinks > a, .sh-slinks > button { flex-direction: column; justify-content: center; gap: 2px; min-height: 48px; padding: 0 2px; font-size: var(--fs-tag); letter-spacing: -.04em; }
   .sh-who { flex-direction: column; gap: 3px; margin-top: 6px; padding: 6px 0; text-align: center; }
   .sh-who-ava { width: 34px; height: 34px; }
-  .sh-who b { font-size: 12px; font-weight: 700; color: var(--sub); }
+  .sh-who b { font-size: var(--fs-tag); font-weight: 700; color: var(--sub); }
   .sh-who small { display: none; }
 }
 /* ── 768–1199: 태블릿 윗줄·본문 여백 ── */
@@ -214,9 +215,9 @@
   .sh-pm { padding: 0 15px; }
 }
 /* 레일이 낮은 화면(태블릿 가로 1024×768 등)에서 메뉴 11개가 다 보이게: 작은 줄(고객센터는 바닥 줄에도 있음)을 빼고 칸을 조금 낮춘다(48px 이상 유지). */
-@media (min-width: 768px) and (max-width: 1279px) and (max-height: 920px) { .sh-slinks { display: none; } .sh-it { height: 50px; } }
+@media (min-width: 768px) and (max-width: 1439px) and (max-height: 920px) { .sh-slinks { display: none; } .sh-it { height: 52px; } }
 /* ⑲: 게시판 줄이 더해져도(12칸) 1024×768 레일에 다 들게 — 칸 48(누르는 칸 그대로) · 묶음 사이를 좁힌다. */
-@media (min-width: 768px) and (max-width: 1279px) and (max-height: 800px) { .sh-it { height: 48px; } .sh-grp + .sh-grp { margin-top: 3px; padding-top: 3px; } }
+@media (min-width: 768px) and (max-width: 1439px) and (max-height: 800px) { .sh-it { height: 48px; } .sh-grp + .sh-grp { margin-top: 3px; padding-top: 3px; } }
 
 /* ── <768: 아래 탭 5칸(⑲ 62-2 · 시안 Top: 오늘·훈련·기록(가운데 코랄)·대회·모임, 아이콘 28px, 이름 12.5px 600 / 켜짐 800 산호).
    윗줄 = [로고] … [동네 칩] [프로필] 3덩어리(찾기 · 종 · 프리미엄 없음). 칩 · 프로필은 보이는 40 · 누르는 칸 48. ── */
@@ -233,14 +234,6 @@
   .sh-wx > i, .sh-wx em, .sh-wx .wx-tp, .sh-wx .wx-rain, .sh-wx .sc, .sh-wx .wx-here, .sh-wx .wx-sido { display: none; }
   .sh-wx .wx-loc { gap: var(--sp-1); }
   .sh-wx .wx-place { max-width: 84px; font-size: var(--fs-sub); }
-  /* 프로필 동그라미(ProfileButton): 40 그림 + 오른쪽 아래 숫자 딱지 + 오른쪽 위 코랄 점 · 누르는 칸 48. */
-  .sh-me { position: relative; display: grid; place-items: center; flex: none; width: var(--btn-md); height: var(--btn-md); border-radius: var(--rad-pill); -webkit-tap-highlight-color: transparent; }
-  .sh-me-ava { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--rad-pill); }
-  .sh-me[data-guest] .sh-me-ava { background: var(--c-sunken); box-shadow: inset 0 0 0 1.5px var(--c-line); color: var(--c-text-2); }
-  .sh-me .me-frame { display: block; }
-  .sh-me-lv { position: absolute; right: -6px; bottom: -4px; display: flex; align-items: center; height: 17px; padding: 0 var(--sp-1); border-radius: var(--rad-pill); background: var(--c-inverse); color: var(--c-on-inverse); font-family: var(--font-num); font-size: var(--fs-tag); font-style: italic; font-weight: var(--fw-bold); line-height: 1; white-space: nowrap; box-shadow: 0 0 0 2px var(--c-bg); }
-  .sh-me-dot { position: absolute; right: 0; top: 0; width: 10px; height: 10px; border-radius: var(--rad-pill); background: var(--c-accent); box-shadow: 0 0 0 2px var(--c-bg); }
-  .sh-me[aria-current="page"] .sh-me-ava { box-shadow: 0 0 0 2px var(--c-accent-tint); }
   .sh-page { padding: 18px 16px 40px; }
   .sh-page--bleed { padding: 0; }
   .sh-preview { padding: 8px 16px; font-size: 12.5px; }
@@ -250,7 +243,7 @@
   .sh-tabs a, .sh-tabs button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 48px; min-width: 48px; color: #4a5668; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .sh-tab-ic { display: block; width: 28px; height: 28px; transform-origin: 50% 90%; }
   .sh-tab-ic svg { display: block; }
-  .sh-tab-lb { font-size: 12.5px; font-weight: 600; line-height: 17px; letter-spacing: -.03em; white-space: nowrap; }
+  .sh-tab-lb { font-size: var(--fs-tag); font-weight: 600; line-height: 17px; letter-spacing: -.03em; white-space: nowrap; }
   .sh-tabs a[aria-current="page"], .sh-tabs button[data-on] { color: #c4361c; }
   .sh-tabs a[aria-current="page"] .sh-tab-ic, .sh-tabs button[data-on] .sh-tab-ic { color: var(--coral); }
   .sh-tabs a[aria-current="page"] .sh-tab-lb, .sh-tabs button[data-on] .sh-tab-lb { font-weight: 800; }
@@ -261,15 +254,26 @@
   .sh-tabs .sh-tab-rec[aria-current="page"] .sh-tab-ic { color: var(--c-on-accent); background: var(--c-accent-strong); }
   .sh-tabs .sh-tab-rec[aria-current="page"]::after { display: none; }
 }
-/* ⑲ 62-2: 태블릿·PC 윗줄은 그대로 — 프로필 동그라미는 폰에만, 알약 글자는 구 이름("구로구")만(시 · 도 이름은 고르기 창 안). */
+/* 프로필 동그라미(ProfileButton): 40 그림 + 오른쪽 아래 숫자 딱지 + 오른쪽 위 코랄 점 · 누르는 칸 48.
+   폰에서 보이고, 앱 안에서는 폭과 상관없이 보인다(아래 768 이상 규칙). 꼴은 한 곳(여기)에서만 정한다. */
+.sh-me { position: relative; display: grid; place-items: center; flex: none; width: var(--btn-md); height: var(--btn-md); border-radius: var(--rad-pill); -webkit-tap-highlight-color: transparent; }
+.sh-me-ava { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--rad-pill); }
+.sh-me[data-guest] .sh-me-ava { background: var(--c-sunken); box-shadow: inset 0 0 0 1.5px var(--c-line); color: var(--c-text-2); }
+.sh-me .me-frame { display: block; }
+.sh-me-lv { position: absolute; right: -6px; bottom: -4px; display: flex; align-items: center; height: 17px; padding: 0 var(--sp-1); border-radius: var(--rad-pill); background: var(--c-inverse); color: var(--c-on-inverse); font-family: var(--font-num); font-size: var(--fs-tag); font-style: italic; font-weight: var(--fw-bold); line-height: 1; white-space: nowrap; box-shadow: 0 0 0 2px var(--c-bg); }
+.sh-me-dot { position: absolute; right: 0; top: 0; width: 10px; height: 10px; border-radius: var(--rad-pill); background: var(--c-accent); box-shadow: 0 0 0 2px var(--c-bg); }
+.sh-me[aria-current="page"] .sh-me-ava { box-shadow: 0 0 0 2px var(--c-accent-tint); }
+/* ⑲ 62-2: 태블릿·PC 윗줄은 그대로 — 프로필 동그라미는 폰에만, 알약 글자는 구 이름("구로구")만(시 · 도 이름은 고르기 창 안).
+   앱 안(data-robom-app)은 왼쪽 메뉴 · 아래 탭이 모든 폭에서 숨으므로, 메뉴로 가는 길 = 윗줄 프로필(→ "나") 하나를 768 이상에도 둔다. */
 @media (min-width: 768px) {
   .sh-me { display: none; }
   .sh-wx .wx-sido { display: none; }
+  html[data-robom-app] .sh-me { display: grid; }
 }
 @media (max-width: 389px) { .sh-top { padding: 0 8px 0 12px; gap: 6px; } .sh-top-brand .wm { width: 58px; height: auto; } .sh-top-brand .rb-mascot { width: 27px; height: auto; } }
 @keyframes sh-pop { 0% { transform: translateY(0) scale(.84); } 45% { transform: translateY(-4px) scale(1.1); } 100% { transform: translateY(0) scale(1); } }
 @media (prefers-reduced-motion: reduce) { .sh-tabs a[aria-current="page"] .sh-tab-ic { animation: none; } }
-@media (max-width: 359px) { .sh-wx .wx-place { max-width: 56px; } .sh-tab-lb { font-size: 12px; letter-spacing: -.05em; } }
+@media (max-width: 359px) { .sh-wx .wx-place { max-width: 56px; } .sh-tab-lb { letter-spacing: -.05em; } }
 
 /* ── v2 틀 1차(판 Frames): PC 5묶음 13줄 · 아이패드 8칸 + 옆으로 펼침 · "나" 메뉴(PC) · 폰 아래 5칸 A안(가운데 = .sh-tab-rec, 위 ⑲ 규칙) ── */
 .sh-rail, .sh-lb-s { display: none; }
@@ -301,7 +305,7 @@
   .sh-fly[data-grp="meet"] { position-anchor: --sh-fly-meet; }
   .sh-fly { inset: auto; top: anchor(top); left: calc(anchor(right) + var(--sp-2)); }
 }
-@media (min-width: 768px) and (max-width: 1279px) {
+@media (min-width: 768px) and (max-width: 1439px) {
   .sh-full { display: none; }
   .sh-rail { display: flex; width: 100%; }
   .sh-it:has(.sh-lb-s) .sh-lb { display: none; }
@@ -312,6 +316,42 @@
   .sh-main { padding-bottom: calc(var(--tabs-h) + var(--sp-5) + env(safe-area-inset-bottom, 0px)); }
   html[data-robom-app] .sh-main { padding-bottom: env(safe-area-inset-bottom, 0px); }
 }
+/* ⑱-15 PC 3단(1680~): 곁칸이 있는 배치(.ly--aside)는 .sh-page 의 1,120 제한을 풀어 본문(가운데 최대 1,080) 바깥에 곁칸을 붙인다.
+   본문 폭 = 1680: 1,076 · 1920: 1,080(곁칸 304 · 사이 20 · 양옆 16). 1440–1679 는 곁칸이 서랍이라 본문 = .sh-page 안쪽 1,120. */
+@media (min-width: 1680px) { .sh-page:has(.ly--aside) { max-width: none; padding-left: var(--sp-4); padding-right: var(--sp-4); } }
+/* ⑱-15 플랜 화면 옵션(Panes compactRailFrom1440): 1440–1679 에서도 아이콘 줄 76 → 본문 1,040 + 곁칸 304 · 사이 20 이 들어간다.
+   위 768–1439 아이콘 줄 규칙과 같은 줄을 html:has(.ly--rail1440) 아래에 한 번 더(미디어 쿼리에 선택자를 섞을 수 없어서). */
+@media (min-width: 1440px) and (max-width: 1679px) {
+  html:has(.ly--rail1440) .sh-main { margin-left: var(--rail-w); }
+  html:has(.ly--rail1440) .sh-side { width: var(--rail-w); padding: 14px 8px 12px; }
+  html:has(.ly--rail1440) .sh-brand { justify-content: center; align-items: center; height: 40px; padding: 0; }
+  html:has(.ly--rail1440) .sh-brand small, html:has(.ly--rail1440) .sh-brand .wm-full { display: none; }
+  html:has(.ly--rail1440) .sh-brand .wm-rail { display: block; }
+  html:has(.ly--rail1440) .sh-scroll { margin: 8px -8px 0; padding: 0 8px 6px; }
+  html:has(.ly--rail1440) .sh-cap { display: none; }
+  html:has(.ly--rail1440) .sh-grp { gap: 2px; }
+  html:has(.ly--rail1440) .sh-grp + .sh-grp { margin-top: 6px; padding-top: 6px; }
+  html:has(.ly--rail1440) .sh-it { flex-direction: column; justify-content: center; gap: 3px; height: 58px; padding: 0 2px; border-radius: 16px; font-size: var(--fs-tag); letter-spacing: -.04em; text-align: center; }
+  html:has(.ly--rail1440) .sh-it[aria-current="page"] { font-weight: 800; }
+  html:has(.ly--rail1440) .sh-sfoot { margin: 0 -8px; padding: 8px 8px 0; }
+  html:has(.ly--rail1440) .sh-slinks { flex-direction: column; gap: 2px; }
+  html:has(.ly--rail1440) .sh-slinks > a, html:has(.ly--rail1440) .sh-slinks > button { flex-direction: column; justify-content: center; gap: 2px; min-height: 48px; padding: 0 2px; font-size: var(--fs-tag); letter-spacing: -.04em; }
+  html:has(.ly--rail1440) .sh-who { flex-direction: column; gap: 3px; margin-top: 6px; padding: 6px 0; text-align: center; }
+  html:has(.ly--rail1440) .sh-who-ava { width: 34px; height: 34px; }
+  html:has(.ly--rail1440) .sh-who b { font-size: var(--fs-tag); font-weight: 700; color: var(--sub); }
+  html:has(.ly--rail1440) .sh-who small { display: none; }
+  html:has(.ly--rail1440) .sh-full { display: none; }
+  html:has(.ly--rail1440) .sh-rail { display: flex; width: 100%; }
+  html:has(.ly--rail1440) .sh-it:has(.sh-lb-s) .sh-lb { display: none; }
+  html:has(.ly--rail1440) .sh-it .sh-lb-s { display: inline; }
+  html:has(.ly--rail1440) .sh-me-pop { inset: auto auto var(--sp-3) calc(var(--rail-w) + var(--sp-2)); width: auto; min-width: calc(var(--rail-w) * 2.4); }
+  html:has(.ly--rail1440) .sh-page { max-width: none; padding-left: 0; padding-right: 0; }
+}
+@media (min-width: 1440px) and (max-width: 1679px) and (max-height: 920px) {
+  html:has(.ly--rail1440) .sh-slinks { display: none; }
+  html:has(.ly--rail1440) .sh-it { height: 52px; }
+}
+
 /* 로봄 앱 웹 화면(app/layout.tsx 가 UA RobomApp/ 일 때 <html data-robom-app>): 앱이 자기 아래 탭을 가지므로
    폭과 상관없이 왼쪽 메뉴 줄·사이트 아래 탭을 빼고 본문을 왼쪽 끝까지, 휴대폰으로 보내기·앱 받기(QR)는 모두 숨긴다(버튼은 휴대폰 overlay 표시 · 앱으로 가라는 칸은 [data-app-off]). 보통 브라우저는 그대로.
    아래 탭 몫 여백·떠 있는 버튼 높이(.sh-main padding-bottom, 토스트·독·톡 입력칸 등)는 모두 --tabs-h 를 쓰므로 그 값을 0 으로(:root 보다 셈). */

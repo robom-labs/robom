@@ -84,10 +84,11 @@ test("CSS: 앱일 때만 사이트 아래 탭을 숨기고 탭 몫 여백(--tabs
   assert.equal(read("styles/shell.css").match(/--tabs-h\s*:/g).length, 2);
 });
 
-test("보통 규칙(data 없음)은 그대로: 왼쪽 메뉴 248/76, 768 아래에서만 숨김", () => {
+test("보통 규칙(data 없음)은 그대로: 왼쪽 메뉴 248/76(76 = 768–1439), 768 아래에서만 숨김", () => {
   assert.match(shell, /^\.sh-main \{ margin-left: var\(--side-w\);/m);
   assert.match(shell, /^\.sh-side \{ position: fixed; left: 0; top: 0; bottom: 0; z-index: 40; display: flex;/m);
-  assert.match(shell, /@media \(max-width: 1279px\) \{\n  \.sh-main \{ margin-left: var\(--rail-w\); \}\n  \.sh-side \{ width: var\(--rail-w\);/);
+  // ⑱-15: 아이콘 줄은 태블릿 세로·가로 768–1439(PC 왼쪽 메뉴는 1440 부터).
+  assert.match(shell, /@media \(max-width: 1439px\) \{\n  \.sh-main \{ margin-left: var\(--rail-w\); \}\n  \.sh-side \{ width: var\(--rail-w\);/);
   assert.match(shell, /@media \(max-width: 767px\) \{[\s\S]*?\n  \.sh-side \{ display: none; \}/);
   // data-robom-app 없는 규칙이 data-overlay 로 무엇을 숨기지 않는다.
   for (const line of shell.split("\n")) if (line.includes("data-overlay")) assert.ok(line.includes("html[data-robom-app]"), line);
@@ -127,4 +128,70 @@ test("앱 안에서는 '앱으로 가라'는 QR·앱 받기·Play 링크가 하�
   assert.match(sheet, /<a href=\{PLAY_URL\} target="_blank" rel="noopener noreferrer" data-overlay="phone">/);
   // ⑲ 62-2: 앱 틀 "전체" 시트(작은 줄 [앱 받기] 단추)는 "나"로 합쳐 없앴다 — 남은 공개 메뉴의 Play 링크만 위 줄.
   assert.doesNotMatch(sheet, /openOverlay\("phone"\)/, "겹창 모음에 QR 여는 단추 없음");
+});
+
+// ── 앱 안 메뉴로 가는 길(폭마다 정확히 하나) ──
+// shell.css · me-hub.css 를 규칙 단위로 읽어, 폭(min/max-width)과 앱 여부(html[data-robom-app])마다 그 요소의 display 를 셈한다.
+// 같은 요소 규칙끼리는 더 센 선택자(html[…] 앞붙임) → 나중 규칙이 이긴다. 높이 · 포인터 같은 다른 조건이 걸린 규칙이 이 요소들에 있으면 셈이 틀릴 수 있어 실패로 본다.
+function cssRules(text) {
+  const clean = text.replace(/\/\*[\s\S]*?\*\//g, "");
+  const out = [];
+  const stack = [];
+  let buf = "";
+  for (let index = 0; index < clean.length; index += 1) {
+    const ch = clean[index];
+    if (ch === "{") {
+      const head = buf.trim();
+      buf = "";
+      if (head.startsWith("@")) { stack.push(head); continue; }
+      const end = clean.indexOf("}", index);
+      out.push({ media: [...stack], selectors: head.split(",").map((sel) => sel.trim()), body: clean.slice(index + 1, end) });
+      index = end;
+    } else if (ch === "}") { stack.pop(); buf = ""; }
+    else buf += ch;
+  }
+  return out;
+}
+function mediaFits(media, width) {
+  for (const head of media) {
+    if (head.startsWith("@supports")) continue;
+    if (!head.startsWith("@media")) return false;
+    const cond = head.slice(6).trim();
+    const parts = cond.split(/\s+and\s+/);
+    for (const part of parts) {
+      const m = part.match(/^\((min|max)-width: (\d+)px\)$/);
+      if (!m) return "other";
+      if (m[1] === "min" ? width < Number(m[2]) : width > Number(m[2])) return false;
+    }
+  }
+  return true;
+}
+const SHOW_CSS = cssRules(`${shell}\n${read("components/me/me-hub.css")}`);
+function displayOf(target, width, app) {
+  let best = null;
+  for (const rule of SHOW_CSS) {
+    for (const sel of rule.selectors) {
+      const rank = sel === target ? 1 : sel === `html[data-robom-app] ${target}` ? (app ? 2 : 0) : sel === `html:not([data-robom-app]) ${target}` ? (app ? 0 : 2) : 0;
+      if (!rank) continue;
+      const display = [...rule.body.matchAll(/(?:^|;)\s*display:\s*([^;!]+)/g)].map((m) => m[1].trim()).pop();
+      if (!display) continue;
+      const fits = mediaFits(rule.media, width);
+      assert.notEqual(fits, "other", `${target}: 폭 말고 다른 조건이 걸린 display 규칙(${rule.media.join(" / ")})`);
+      if (fits && (!best || rank >= best.rank)) best = { rank, display };
+    }
+  }
+  return best?.display ?? null;
+}
+
+test("앱 안: 폭마다(390 · 768 · 1024 · 1440) 메뉴로 가는 길이 정확히 하나 = 윗줄 프로필 → \"나\"(MeHub) · 앱 바깥 배치는 그대로", () => {
+  const WAYS = [".sh-side", ".sh-tabs", ".sh-me"];
+  for (const width of [390, 768, 1024, 1440]) {
+    const app = WAYS.filter((sel) => { const d = displayOf(sel, width, true); assert.ok(d, `${sel} ${width} 규칙 있음`); return d !== "none"; });
+    assert.deepEqual(app, [".sh-me"], `앱 ${width}: 메뉴로 가는 길 ${JSON.stringify(app)}`);
+    assert.notEqual(displayOf(".me-hub", width, true), "none", `앱 ${width}: 프로필이 여는 "나" 전체 메뉴가 보임`);
+    // 앱 바깥(보통 브라우저): 폰 = 아래 탭 + 프로필(⑲ 62-2), 태블릿 · PC = 왼쪽 메뉴(레일 · 13줄)만 · 프로필 · "나" 화면 숨김(바뀌지 않음).
+    const web = WAYS.filter((sel) => displayOf(sel, width, false) !== "none");
+    assert.deepEqual(web, width < 768 ? [".sh-tabs", ".sh-me"] : [".sh-side"], `웹 ${width}: ${JSON.stringify(web)}`);
+    assert.equal(displayOf(".me-hub", width, false) === "none", width >= 768, `웹 ${width}: "나" 화면은 폰에서만`);
+  }
 });
