@@ -33,7 +33,7 @@ export const TOOLS: readonly ToolDef[] = [
   { slug: "sweat", group: "body", title: "수분 · 땀 손실", inputs: ["달리기 전후 몸무게", "마신 물", "달린 시간"], me: ["weightKg"], ready: true },
   { slug: "calorie", group: "body", title: "칼로리", inputs: ["몸무게", "거리"], me: ["weightKg"], ready: true },
   { slug: "age-grade", group: "body", title: "나이 · 성별 보정", inputs: ["나이", "성별", "기록"], me: ["age", "race"], ready: false, note: "공개 보정표를 쓰는 조건 확인 뒤(안 되면 뺌 — ⑥-4)" },
-  { slug: "cadence", group: "gear", title: "케이던스 · 메트로놈", inputs: ["케이던스"], me: [], ready: true },
+  { slug: "cadence", group: "gear", title: "케이던스", inputs: ["케이던스"], me: [], ready: true },
   { slug: "treadmill", group: "gear", title: "트레드밀 변환", inputs: ["속도", "경사"], me: [], ready: true },
   { slug: "gap", group: "gear", title: "언덕 보정", inputs: ["페이스", "경사"], me: [], ready: true },
   { slug: "shoes", group: "gear", title: "러닝화 주행거리", inputs: ["신발 이름", "처음 km"], me: [], ready: true },

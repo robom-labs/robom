@@ -45,7 +45,7 @@ export default async function InstallLanding({ params }: { params: Promise<{ id:
           <h2 id="gt-steps-title">기기별 방법</h2>
           <HomeSteps />
         </Card>
-        <p className="gt-note">예전 러닝봄 앱(안드로이드)을 쓰던 분은 그대로 써도 돼요.</p>
+        <p className="gt-note">예전 러닝봄 앱(안드로이드) · 그대로 사용</p>
         <Button variant="secondary" size="lg" href="/" iconEnd={<IconArrowRight size={18} />}>로봄 첫 화면으로</Button>
       </section>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdSafe(installLandingStructuredData(app)) }} />

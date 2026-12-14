@@ -209,7 +209,9 @@ jobs:
             test -n "${PREMIUM_HTML}" || ok=false
             if test "${LAUNCH_PHASE_BUILT:-open}" != "paid"; then
               grep -q '<meta name="robots" content="noindex' <<<"${PREMIUM_HTML}" || ok=false
-              grep -Eq '11,900|59,900|99,000|129,000|결제 후 7일 안 전액 환불' <<<"${PREMIUM_HTML}" && ok=false
+              # 값 글은 보이는 곳만 센다(e2e open-scan 과 같게): <script> · <style> · <template> · 주석을 빼고, 앞뒤가 숫자 · 쉼표가 아닌 값만(199,000 · 599,000 은 안 걸림).
+              PRICE_HITS="$(perl -0777 -ne 's/<(script|style|template)\b[^>]*>.*?<\/\1>//gis; s/<!--.*?-->//gs; my $n = () = /(?<![\d,])(?:11,?900|59,?900|99,?000|129,?000)(?!\d)|결제 후 7일 안 전액 환불/g; print $n' <<<"${PREMIUM_HTML}")"
+              test "${PRICE_HITS}" = "0" || ok=false
             else
               grep -q "결제 후 7일 안 전액 환불" <<<"${PREMIUM_HTML}" || ok=false
             fi

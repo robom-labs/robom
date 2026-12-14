@@ -3,6 +3,9 @@
 // 쪽 묶음(app 의 page 틀 하나 = 주소 묶음, 예: /races/[slug]/)마다 두 가지를 센다.
 //   1) sentence — 설명 문장: 마침표·물음표·느낌표 또는 "~요"·"~니다"·"~죠" 로 끝나는 문장 중 글자(빈칸 빼고)가 MIN_CHARS 이상인 것.
 //                 문장을 쓰는 곳은 오류 한 줄 · 법 문구 한 줄 · 빈 화면 한 줄뿐(④-1). 그 셋은 그 칸에 data-copy="error|legal|empty" 를 달면 세지 않는다.
+//                 ㉒ 22-W1(REVISION §65-10 ⑩ "안내 글 · 한도 글 · 고객센터 답은 정해 둔 글이라 예외로 적어 둠"): 피리님이 정한 글은 data-copy="fixed".
+//                 쓰는 곳 = components/notice/FreeNotice(§65-4 안내 글 두 줄 · 내 정보 · 설정) · app/help/HelpCenter 의 fixed 답(§65-4 "로봄은 무료인가요?" ·
+//                 켜는 날의 "모두에게 같게" 한 줄). 다른 글에 달지 않는다(tests/free-notice.test.mjs 가 쓰는 곳을 센다).
 //   2) caption  — 그림·지도(svg · img · picture · canvas · video · iframe · 지도 칸) 바로 아래 풀이 글(범례 · 출처 · "누르면 ○○" · figcaption).
 //                 지도 "위"(지도 칸 안)의 짧은 한 줄(© OpenStreetMap 등)은 세지 않는다 — 바로 아래 형제만 본다.
 //   3) hint     — 어디 있든 풀이 꼴 글 조각(총괄 시안 검사기 v2/canvas/check/copycheck.py 와 같은 눈): 쓰는 법("누르면·눌러서·올리면·밀면"),
