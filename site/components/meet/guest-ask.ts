@@ -18,3 +18,10 @@ export function useGuestAsk(live: boolean): (why: string) => boolean {
     return true;
   }, [guest]);
 }
+
+/** 손님 화면인가(⑲ 62-15 ⑩: 정모 내용 없이 동네별 개수만). 로그인 창구가 붙은 빌드에서 회원 자료가 아직 없고 로그인도 안 된 때. */
+export function useGuestView(live: boolean): boolean {
+  const authOn = useAuthAvailable();
+  const session = useSession();
+  return !live && authOn && session.status !== "signed-in";
+}

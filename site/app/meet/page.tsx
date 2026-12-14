@@ -5,6 +5,7 @@ import { pageMeta } from "@/lib/seo";
 import { TalkDock } from "@/components/talk/TalkDock";
 import { MeetBoard } from "./MeetBoard";
 import "./meet.css";
+import "./find.css";
 
 export const metadata: Metadata = pageMeta({
   title: "모임 · 동네 정모",

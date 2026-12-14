@@ -200,7 +200,7 @@ try {
         assert.equal(await noOverflow(page), true, `${width}: 칩 줄 가로 넘침 0`);
         await axe(page, `폰 방 창 칩 줄 ${width}`);
         // 모임 화면: 열린 방 칩이 하단바 위에 따라다님 · 누르면 그 방 창.
-        await open(page, "/meet/", ".mt-l1 .mt-card");
+        await open(page, "/meet/", ".mf-list .mf-card");
         const dockChips = page.locator('.tk-dock[data-device="phone"] .tk-chip');
         assert.equal(await dockChips.count(), 2, `${width}: 모임 화면에도 칩 2개`);
         const tabs = await page.locator(".sh-tabs").boundingBox();
@@ -308,8 +308,12 @@ try {
     const silver = await prof.locator(".rm-mark").innerHTML();
     assert.equal(silver, crownSvg, "③ 금 · 은은 색만 다른 같은 그림");
     await page.keyboard.press("Escape");
-    await open(page, "/meet/", ".mt-l1 .mt-card");
-    assert.ok(await page.locator('.mt-card .mt-host .rm-ava[data-role-mark="meetLead"]').count() >= 1, "④ 정모 참가자 줄: 정모 리더 깃발");
+    // 모임 = 정모 찾기(⑲ 19-M1): 카드에는 연 사람이 없어 상세(시트)의 연 사람 줄에 깃발.
+    await open(page, "/meet/", ".mf-list .mf-card");
+    await page.locator(".mf-list .mf-card", { hasText: "목요일 저녁 5K" }).locator(".mf-main").click();
+    const meetSheet = page.locator("dialog.mt-sheet[open]");
+    await meetSheet.waitFor();
+    assert.equal(await meetSheet.locator('.mt-dd-host .rm-ava[data-role-mark="meetLead"]').count(), 1, "④ 정모 연 사람 줄: 정모 리더 깃발");
     await axe(page, "왕관 · 깃발 모임");
   });
 
