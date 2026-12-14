@@ -1,0 +1,37 @@
+/* 러닝 여권(⑱-9 · 판 Easy ③) · 완주 날(⑱). 토큰만. */
+.pp { display: flex; flex-direction: column; gap: var(--sp-3); padding: var(--sp-4); border: 1px solid var(--c-line); border-radius: var(--r-card); background: var(--c-surface); box-shadow: var(--elev-1); min-width: 0; }
+.pp[aria-busy] { min-height: 320px; }
+.pp-title { margin: 0; font-size: var(--fs-subtitle); font-weight: var(--fw-bold); color: var(--c-text); }
+
+.pp-days { display: flex; align-items: center; justify-content: space-between; padding: var(--sp-3); border-radius: var(--rad-md); background: var(--c-sunken); }
+.pp-days p { display: flex; align-items: baseline; gap: var(--sp-1); margin: 0; color: var(--c-text-2); font-size: var(--fs-sub); }
+.pp-days b { font-size: var(--fs-display); line-height: 1; font-weight: var(--fw-heavy); color: var(--c-text); }
+.pp-title { display: flex; align-items: baseline; gap: var(--sp-1); }
+.pp-title b { color: var(--c-accent-strong); }
+.pp-title span { font-size: var(--fs-sub); color: var(--c-text-3); }
+.pp-ladder { position: relative; display: flex; flex-direction: column; gap: var(--sp-1); margin: 0; padding: 0 0 0 var(--sp-1); list-style: none; }
+.pp-ladder::before { content: ""; position: absolute; top: var(--sp-3); bottom: var(--sp-3); left: calc(var(--sp-1) + 21px); width: 4px; border-radius: var(--rad-pill); background: var(--c-line); }
+.pp-ladder li { position: relative; display: flex; align-items: center; gap: var(--sp-3); min-height: var(--tap); padding-right: var(--sp-2); color: var(--c-text-3); }
+.pp-ladder li[data-got] { color: var(--c-text); font-weight: var(--fw-bold); }
+.pp-ladder li[data-next] { color: var(--c-accent-strong); font-weight: var(--fw-bold); }
+.pp-medal { position: relative; flex: none; display: flex; align-items: center; justify-content: center; width: 46px; height: 46px; border-radius: 50%; background: var(--c-sunken); border: 3px solid var(--c-line); color: var(--c-text-3); font-size: var(--fs-tag); font-weight: var(--fw-heavy); }
+.pp-ladder li[data-got] .pp-medal { background: var(--t-race-tint); border-color: var(--gold); color: var(--t-race-ink); }
+.pp-ladder li[data-next] .pp-medal { background: var(--c-accent-tint); border-color: var(--c-accent); color: var(--c-accent-ink); }
+.pp-name { flex: 1; min-width: 0; font-size: var(--fs-body); word-break: keep-all; }
+.pp-day { font-size: var(--fs-sub); color: var(--c-text-2); }
+.pp-next { padding: 0 var(--sp-2); border-radius: var(--rad-pill); background: var(--c-accent-tint); color: var(--c-accent-ink); font-size: var(--fs-tag); }
+.pp-me { position: absolute; right: calc(var(--sp-8) + var(--sp-4)); top: 50%; transform: translateY(-50%); pointer-events: none; }
+
+.pp-ladder li[data-kind="km"] .pp-medal { border-style: double; border-width: 4px; }
+.pp-far { display: flex; align-items: center; gap: var(--sp-3); min-height: var(--tap); margin: 0; padding: var(--sp-2) var(--sp-3); border-radius: var(--rad-md); background: var(--t-easy-tint); color: var(--t-easy-ink); font-weight: var(--fw-bold); }
+.pp-far .pp-medal { background: var(--c-surface); border-color: var(--t-easy); color: var(--t-easy-ink); }
+.pp-far .pp-name b { font-size: var(--fs-subtitle); }
+
+/* 완주 날: 남은 거리 큰 숫자 하나 · 편하게 */
+.pp-finish { display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); padding: var(--sp-4) var(--sp-3); border-radius: var(--rad-lg); background: var(--t-race-tint); text-align: center; }
+.pp-finish-name { margin: 0; font-size: var(--fs-body); font-weight: var(--fw-bold); color: var(--t-race-ink); }
+.pp-finish-left { display: flex; align-items: baseline; gap: var(--sp-1); margin: 0; color: var(--c-text); }
+.pp-finish-left b { font-size: var(--fs-display); font-weight: var(--fw-heavy); line-height: 1; }
+.pp-finish-left span { font-size: var(--fs-title); font-weight: var(--fw-bold); }
+.pp-easy { display: inline-flex; align-items: center; min-height: 32px; padding: 0 var(--sp-3); border-radius: var(--rad-pill); background: var(--t-easy-tint); color: var(--t-easy-ink); font-size: var(--fs-sub); font-weight: var(--fw-bold); }
+@media (max-width: 359px) { .pp-me { display: none; } }

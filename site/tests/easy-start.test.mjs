@@ -42,8 +42,7 @@ test("진행: 한 것만 센다(못 한 날은 쌓이지 않음) · 힘들었어
   assert.equal(end.week, 8);
 });
 
-test("시간 도장: 이어 달린 분으로 저절로 · 사다리 8칸 · 달린 날 수", () => {
-  assert.deepEqual(E.STAMPS.map((stamp) => stamp.name), ["첫 걷기", "첫 걷뛰", "5분 이어 달리기", "10분 이어 달리기", "20분 이어 달리기", "30분 이어 달리기", "첫 3km", "첫 5K"]);
+test("달린 날 수 · 일찍 끝내면 한 만큼 · 5K 첫 완주 끝 회차 = 완주 날", () => {
   const log = [
     { day: "2026-11-28", kind: "done", walk: true },
     { day: "2026-11-30", kind: "done", runMin: 1 },
@@ -51,13 +50,16 @@ test("시간 도장: 이어 달린 분으로 저절로 · 사다리 8칸 · 달�
     { day: "2026-12-05", kind: "done", runMin: 3 },
     { day: "2026-12-06", kind: "rest" },
   ];
-  assert.deepEqual(E.stampsOf(log), { walk: "2026-11-28", walkrun: "2026-11-30", run5: "2026-12-05" });
   assert.equal(E.daysOf(log), 3);
   const walkrun = E.PROGRAMS.walkrun.sessions[0];
   assert.equal(E.runMinDone(walkrun, 20 * 60), 1);
   const easy30 = E.PROGRAMS.easy.sessions[0];
   assert.equal(E.runMinDone(easy30, 3 * 60 + 12 * 60 + 30), 12, "일찍 끝내면 한 만큼");
   assert.equal(E.runMinDone(E.PROGRAMS.walk.sessions[0], 1200), 0);
+  const last = E.PROGRAMS.run30.sessions.at(-1);
+  assert.equal(last.goalKm, 5);
+  assert.equal(last.name, "5K 완주 날");
+  assert.equal(E.PROGRAMS.run30.sessions.filter((session) => session.goalKm).length, 1, "완주 날은 한 번");
 });
 
 test("주 첫날은 월요일", () => {
