@@ -40,6 +40,7 @@
 
 /* 대화 */
 .tk-log { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: var(--sp-2); margin: 0; padding: var(--sp-3); list-style: none; }
+.tk-log:focus-visible { outline-offset: -3px; }
 .tk-day, .tk-sys { display: flex; justify-content: center; }
 .tk-day span, .tk-sys span { padding: 0 var(--sp-2); border-radius: var(--rad-pill); font-size: var(--fs-tag); font-weight: var(--fw-bold); color: var(--c-text-2); background: var(--c-sunken); text-align: center; }
 .tk-msg { display: flex; align-items: flex-start; gap: var(--sp-2); }

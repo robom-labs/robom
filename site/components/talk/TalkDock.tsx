@@ -275,6 +275,7 @@ function TalkWindow({ room, source, variant, width, active, canLeft, canRight, b
     <ol
       ref={logRef}
       className="tk-log"
+      tabIndex={0}
       aria-label={`${room.name} 대화`}
       aria-busy={live ? data.status === "loading" : undefined}
       onScroll={(event) => { const box = event.currentTarget; stick.current = box.scrollHeight - box.scrollTop - box.clientHeight < 60; }}
