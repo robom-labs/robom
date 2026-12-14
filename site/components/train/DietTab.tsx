@@ -40,7 +40,7 @@ export function DietTab() {
 
   return (
     <div className="tr-dietp">
-      <div className="tr-sec-head"><h2 className="ui-h2">이번 주</h2><span className="tr-small">{md(week[0].iso)}(일) ~ {md(week[6].iso)}(토) · 칸을 누르면 그날 식단이 아래에 나와요</span></div>
+      <div className="tr-sec-head"><h2 className="ui-h2">이번 주</h2><span className="tr-small">{md(week[0].iso)}(일) ~ {md(week[6].iso)}(토)</span></div>
       <ol className="tr-dweek">
         {week.map((d, i) => (
           <li key={d.iso}>
@@ -54,7 +54,7 @@ export function DietTab() {
         ))}
       </ol>
 
-      <div className="tr-sec-head"><h2 className="ui-h2">하루 시간표</h2><span className="tr-small">밥은 큰 줄, 간식은 들여 쓴 작은 줄이에요</span></div>
+      <div className="tr-sec-head"><h2 className="ui-h2">하루 시간표</h2></div>
       <div className="tr-diet">
         <section className="ui-card tr-tt" aria-labelledby="tr-tt-title">
           <div className="tr-dsec-head"><h3 id="tr-tt-title" className="tr-h">{md(day.iso)} ({DOW[index]}) · {day.name}</h3><span className="tr-small">{day.focus === "평소" ? "평소대로" : day.focus}</span></div>
@@ -62,7 +62,6 @@ export function DietTab() {
             <div className="tr-frow" role="group" aria-label="달리기 시각">
               <span className="tr-fk">{day.kind === "gym" ? "운동 시각" : "달리기 시각"}</span>
               {RUN_TIMES.map(([value, label]) => <button key={value} type="button" className="ui-chip" aria-pressed={value === runAt} onClick={() => setRunAtFor((now) => ({ ...now, [day.iso]: value }))}>{label}</button>)}
-              <span className="tr-small">{runAtFor[day.iso] !== undefined ? "직접 바꾼 시각" : "정한 시각이 없어 저녁 7시 · 설정에서 바꿔요"}</span>
             </div>
           )}
           {day.kind === "rest" && <p className="tr-small">쉬는 날: 밥 세 번 + 간식 한 번</p>}
@@ -89,17 +88,16 @@ export function DietTab() {
         <aside className="tr-diet-side">
           <section className="ui-card tr-goal" aria-labelledby="tr-goal-title">
             <h3 id="tr-goal-title" className="tr-h">그날 목표</h3>
-            <p className="tr-small">몸무게 {DIET_WEIGHT_KG}kg · 여자 기준 예시 · 내 정보에서 바꿔요</p>
+            <p className="tr-small">몸무게 {DIET_WEIGHT_KG}kg</p>
             <p className="tr-kcal"><b className="num">{goal.kcal.toLocaleString("ko-KR")}</b> kcal쯤</p>
             <ul className="tr-mac">
-              <li><span>탄수</span><i><s style={{ width: `${goal.carbShare}%` }} data-k="carb" /></i><b className="num">{goal.carb}g</b></li>
-              <li><span>단백질</span><i><s style={{ width: "70%" }} data-k="prot" /></i><b className="num">{goal.protein}g</b></li>
-              <li><span>물</span><i><s style={{ width: `${Math.min(100, (goal.water / 3.5) * 100)}%` }} data-k="water" /></i><b className="num">{goal.water}L</b></li>
+              <li><span>탄수</span><b className="num">{goal.carb}g</b></li>
+              <li><span>단백질</span><b className="num">{goal.protein}g</b></li>
+              <li><span>물</span><b className="num">{goal.water}L</b></li>
             </ul>
           </section>
           <section className="ui-card" aria-labelledby="tr-rc-title">
             <h3 id="tr-rc-title" className="tr-h">회복 기준</h3>
-            <p className="tr-small">매일 챙기면 좋은 것 · 성별과 몸무게로 바뀌어요</p>
             <ul className="tr-rcv">
               {RECOVERY_BASICS.map((item) => <li key={item.name}><span>{item.name}<small>{item.when}</small></span><b><span className="num">{item.value}</span>{item.unit}</b></li>)}
             </ul>
@@ -116,7 +114,7 @@ export function DietTab() {
       </div>
 
       <div className="tr-sec-head tr-shop-head">
-        <h2 className="ui-h2">이번 주 장보기</h2><span className="tr-small">위 7일 식단에서 모았어요</span>
+        <h2 className="ui-h2">이번 주 장보기</h2>
         <button type="button" className={buttonClass({ variant: "secondary", size: "sm", className: "tr-push" })} onClick={copy}>목록 복사</button>
       </div>
       <section className="ui-card" aria-label="이번 주 장보기 목록">

@@ -1,7 +1,7 @@
 // 워치·건강 분석 화면(MASTER_PLAN §17) 렌더 계약. `npm test` 가 빌드한 워커로 쪽을 그려 본다.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { connectRoutes, prerenderRoutes, sitemapRoutes } from "../scripts/site-routes.mjs";
+import { connectRoutes, premiumVisible, prerenderRoutes, sitemapRoutes } from "../scripts/site-routes.mjs";
 
 const workerUrl = new URL("../dist/server/index.js", import.meta.url);
 workerUrl.searchParams.set("test", `insights-${process.pid}-${Date.now()}`);
@@ -31,7 +31,8 @@ test("오늘·내 정보·설정·대회 상세에 준비도·실력 카드·가
   assert.match(me, /실력 카드/);
   assert.match(me, /52:10/);
   const settings = text(await html("/settings/"));
-  for (const word of ["가져오는 항목", "준비 중 · 열리면 알림", "VO2max", "심박 변이(HRV)"]) assert.ok(settings.includes(word), word);
+  // ㉒ 22-W1: 가민 줄은 open 에서 "앱에서 연결" · paid 는 옛 "준비 중 · 열리면 알림".
+  for (const word of ["가져오는 항목", premiumVisible ? "준비 중 · 열리면 알림" : "앱에서 연결", "VO2max", "심박 변이(HRV)"]) assert.ok(settings.includes(word), word);
   const race = text(await html("/races/ahn-jung-geun-peace-marathon/"));
   assert.match(race, /내 예상 기록/);
   const other = text(await html("/races/" + prerenderRoutes.find((p) => /^\/races\/[^/]+\/$/.test(p) && !p.includes("ahn-jung-geun")).split("/")[2] + "/"));

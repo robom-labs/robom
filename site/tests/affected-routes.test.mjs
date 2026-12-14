@@ -25,6 +25,13 @@ test("한 화면 파일 → 그 화면 주소와 그 화면 시험만", async ()
   assert.ok(!result.scripts.includes("e2e-page-meet.mjs"));
 });
 
+test("묶음 4 서버 저장 스위치 · 앱 기록 올리기 · 쉬는 날 · 플랜 · 훈련 · 오늘 파일 → 꺼짐 e2e(e2e-page-save-off)", async () => {
+  for (const path of ["site/lib/live/server-save.ts", "site/lib/records/rest.ts", "site/components/records/AppRecordsInbox.tsx", "site/components/log/rest-store.ts", "site/app/log/LogSync.tsx", "site/app/plan/page.tsx", "site/components/plan-day/PlanDay.tsx", "site/app/train/page.tsx", "site/app/today/TodayScreen.tsx"]) {
+    const result = await run(path);
+    assert.ok(result.scripts.includes("e2e-page-save-off.mjs"), `${path} → ${result.mode} ${result.scripts.join(",")}`);
+  }
+});
+
 test("대회 상세 틀이 바뀌면 대회 상세 모든 쪽", async () => {
   const result = await run("site/app/races/[slug]/page.tsx");
   const races = (await import("../scripts/site-routes.mjs")).raceRoutes;
