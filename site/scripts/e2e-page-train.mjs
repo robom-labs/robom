@@ -595,18 +595,18 @@ try {
     assert.equal((await visiblePrimary(page)).length, 1, `${width}: 누른 뒤 주 버튼 1`);
     assert.equal(await noOverflow(page), true, `${width}: 가로 스크롤`);
     if (width === 1680) await page.screenshot({ path: resolve(outputDir, "train-fit-1680.png") });
-    // 헬스 탭(#gym — 64-7 로 "근력"에서 이름이 바뀐 그 탭): 곁칸은 폰만(빈 자세히 상자 · 빈 제목 없음). 근력(㉑ 키트) · 식단 탭: 곁칸 없음.
-    await tab(page, "헬스");
-    await page.locator(".tr-side .pd-phone").waitFor();
-    assert.equal(await page.locator(".tr-side .fp-col").count(), 0, `${width}: 헬스 곁칸에 자세히 없음`);
-    assert.equal(await shown(page, ".tr-side-slot"), false, `${width}: 헬스 곁칸 빈 상자 없음`);
-    assert.equal(await page.locator(".tr-side h2").count(), 1, `${width}: 헬스 곁칸 제목은 폰 하나`);
-    await page.locator(".tr-side").evaluate((el) => { el.scrollTop = 0; });
-    const gymSide = await rect(page, ".tr-side");
-    assert.ok(Math.abs(gymSide.w - 304) <= 1 && Math.abs((await rect(page, ".tr-side .tr-phone")).y - gymSide.y) <= 1, `${width}: 헬스 곁칸 = 폰이 맨 위 ${JSON.stringify(gymSide)}`);
-    await tab(page, "근력");
-    await page.locator('.tr-tabs .ui-seg button[aria-pressed="true"]:has-text("근력")').waitFor();
-    assert.equal(await page.locator(".tr-side, .tr-phone-fold, .tr-phone-panel").count(), 0, `${width}: 근력(키트) 곁칸 · 접은 단추 없음`);
+    // 근력(#strength 키트) · 헬스(#gym) 탭(네 탭 · §64-7): 곁칸은 폰만(빈 자세히 상자 · 빈 제목 없음). 식단 탭: 곁칸 없음.
+    for (const name of ["근력", "헬스"]) {
+      await tab(page, name);
+      assert.equal(await page.locator('.tr-tabs .ui-seg button[aria-pressed="true"]').innerText(), name, `${width}: ${name} 탭`);
+      await page.locator(".tr-side .pd-phone").waitFor();
+      assert.equal(await page.locator(".tr-side .fp-col").count(), 0, `${width}: ${name} 곁칸에 자세히 없음`);
+      assert.equal(await shown(page, ".tr-side-slot"), false, `${width}: ${name} 곁칸 빈 상자 없음`);
+      assert.equal(await page.locator(".tr-side h2").count(), 1, `${width}: ${name} 곁칸 제목은 폰 하나`);
+      await page.locator(".tr-side").evaluate((el) => { el.scrollTop = 0; });
+      const gymSide = await rect(page, ".tr-side");
+      assert.ok(Math.abs(gymSide.w - 304) <= 1 && Math.abs((await rect(page, ".tr-side .tr-phone")).y - gymSide.y) <= 1, `${width}: ${name} 곁칸 = 폰이 맨 위 ${JSON.stringify(gymSide)}`);
+    }
     await tab(page, "식단");
     assert.equal(await page.locator(".tr-side").count(), 0, `${width}: 식단 곁칸 없음`);
     assert.deepEqual(errors, [], `${width}: 콘솔 오류`);

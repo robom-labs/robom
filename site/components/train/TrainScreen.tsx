@@ -1,8 +1,8 @@
 "use client";
-// 훈련 화면 틀: 맨 위는 러닝·근력·헬스·식단 탭 하나뿐(머리 글·날짜 줄은 없앴다, REVISION §50). 탭은 주소 #gym · #diet 로도 열린다.
+// 훈련 화면 틀: 맨 위는 러닝·근력·헬스·식단 탭 하나뿐(머리 글·날짜 줄은 없앴다, REVISION §50). 탭은 주소 #strength · #gym · #diet 로도 열린다.
 // 쪽 제목(h1 "훈련")은 화면 읽기용으로만 둔다. 근력(#strength, 21-W1 · Kit ⑧) = 자리 · 도구 칩으로 짜는 맨몸 · 밴드 근력.
 // 헬스(#gym, 몸 지도 · 루틴 · 프로그램)는 64-7 결정대로 따로 둔다(근력 탭 맨 아래 [헬스 기록] · 합칠지는 다음 패치).
-// 러닝 · 헬스 탭 옆에는 내 폰 미리보기(⑱-4 · ⑱-15): 1680~ 오른쪽 곁칸(304), 1024~1679 는 접은 단추(1440~1679 는 2단 + 서랍이라 칸 없음), 그보다 좁으면 없음.
+// 러닝 · 근력 · 헬스 탭 옆에는 내 폰 미리보기(⑱-4 · ⑱-15): 1680~ 오른쪽 곁칸(304), 1024~1679 는 접은 단추(1440~1679 는 2단 + 서랍이라 칸 없음), 그보다 좁으면 없음.
 // 곁칸(.tr-side)은 맨 위가 고른 훈련 자세히 자리(.tr-side-slot · 훈련 고르기가 createPortal 로 채움), 그 아래가 폰. 틀(Panes)로 바꾸기 쉽게 그냥 div.
 import { lazy, Suspense, useCallback, useMemo, useRef, useState } from "react";
 import { SequenceHost } from "@/components/sequence/SequenceHost";
@@ -39,9 +39,8 @@ export function TrainScreen() {
   const frame = useRef<HTMLDivElement>(null);
   const fold = useRef<HTMLButtonElement>(null);
 
-  // 폰 그림은 폰에 넣는 탭(러닝 · 헬스 — 내 폰 미리보기를 쓰는 두 탭)에서만: 1680~ 오른쪽 곁칸 · 1024~1679 접은 단추. 태블릿 세로 · 폰 · 서버 그림에는 없음(DOM 0).
-  // 근력(㉑ 키트)은 자기 화면 폭을 다 써요 — 곁칸 · 접은 단추 없음(붙일지는 따로 정해요). 식단도 없음.
-  const side = (tab === "run" || tab === "gym") && (layout === "pc" || layout === "wide") ? (col ? "col" : "fold") : null;
+  // 폰 그림은 넣는 탭(러닝 · 근력 · 헬스)에서만: 1680~ 오른쪽 곁칸 · 1024~1679 접은 단추. 태블릿 세로 · 폰 · 서버 그림에는 없음(DOM 0).
+  const side = tab !== "diet" && (layout === "pc" || layout === "wide") ? (col ? "col" : "fold") : null;
   const date = picked ?? today;
   const onSave = useCallback((ok: boolean) => setSave(ok ? "saved" : "failed"), []);
   const api = useMemo<TrainPhoneApi>(() => ({
