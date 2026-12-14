@@ -12,6 +12,9 @@ export type MemberView =
 
 let pending: Promise<MemberToday | null> | null = null;
 let pendingFor: string | null = null;
+/** 한 번 받은 결과. 새로 붙는 부품(MemberGate 가 회원 칸으로 바꾸며 다시 그린 화면)이 첫 그림부터 같은 값을 쓰게 —
+ *  부품마다 "확인 중"부터 다시 시작하면 그 한 틈에 손님 칸(오늘 동네 고르기 등)이 떴다 사라지며 아래를 민다(오늘 2차 CLS). */
+let settled: { userId: string; view: MemberView } | null = null;
 
 function load(userId: string) {
   if (!pending || pendingFor !== userId) {
@@ -30,18 +33,19 @@ export function useMemberView(): MemberView {
     if (!userId) return;
     let live = true;
     void load(userId).then((data) => {
-      if (!live) return;
       let view: MemberView;
       if (!data) view = { status: "guest" };
       else if (data.state.deletionPending) view = { status: "incomplete", redirect: "/login/?e=deleted" };
       else if (!signupComplete(data.state)) view = { status: "incomplete", redirect: memberPageRedirect(data.state) ?? "/welcome/terms/" };
       else view = { status: "member", data };
-      setLoaded({ userId, view });
+      settled = { userId, view };
+      if (live) setLoaded({ userId, view });
     });
     return () => { live = false; };
   }, [userId]);
 
   if (session.status === "loading") return { status: "loading" };
   if (!userId) return { status: "guest" };
-  return loaded?.userId === userId ? loaded.view : { status: "loading" };
+  if (loaded?.userId === userId) return loaded.view;
+  return settled?.userId === userId ? settled.view : { status: "loading" };
 }

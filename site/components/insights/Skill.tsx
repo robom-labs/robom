@@ -1,9 +1,11 @@
 "use client";
 // 내 정보의 실력 카드(MASTER_PLAN §17-4): 예상 기록 4개. 잰 거리 1개는 무료, 나머지는 프리미엄(사전 체험으로 열람).
+// 22-P1: 잠금이 꺼져 있으면 4개 모두 그대로 보여요(Premium.tsx).
 import { A, DistanceChip } from "@/components/ui";
 import { IconChevronRight } from "@/components/icons";
 import { clockText, rangeText } from "@/lib/insights/format";
 import { roundFor } from "@/lib/insights/predict";
+import { LOCKS_ON } from "@/lib/unlock";
 import { LockedBody, PremiumState } from "./Premium";
 import { useInsights } from "./state";
 
@@ -22,7 +24,7 @@ export function SkillCard() {
       </div>
       <ul className="ins-skill-list">
         {measured && best && (
-          <li><DistanceChip label={measured.label} group={GROUP[measured.key]} /><b className="num">{clockText(best.sec)}</b><small>잰 기록 · 무료</small></li>
+          <li><DistanceChip label={measured.label} group={GROUP[measured.key]} /><b className="num">{clockText(best.sec)}</b><small>{LOCKS_ON ? "잰 기록 · 무료" : "잰 기록"}</small></li>
         )}
       </ul>
       <LockedBody id="predict" label="예상 기록">

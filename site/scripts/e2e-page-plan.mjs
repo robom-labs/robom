@@ -9,6 +9,7 @@ import { chromium, webkit } from "playwright";
 import { startStaticServer } from "./serve-static.mjs";
 import { stubKmaWeather } from "./e2e-weather-stub.mjs";
 import { pinPreviewDay } from "./e2e-preview-day.mjs";
+import { premiumVisible } from "./site-routes.mjs";
 
 const browserType = process.env.BROWSER === "webkit" ? webkit : chromium;
 const externalBase = process.env.BASE_URL;
@@ -192,6 +193,11 @@ try {
     assert.equal(await page.locator('.plan-g-tags .ui-chip:has-text("내 등급")').count(), 0, `${width}: 내 등급 딱지 0`);
     await fit(page, `/plan ${width}`);
     if (width === 1440 || width === 1920 || width === 390 || width === 820) await axe(page, `/plan ${width}`);
+    // 22-P1(§65-1): 헬스 고르기는 열림이면 주차표가 있는 6개만(이름뿐인 14개 숨김) · 옛 길(paid)이면 20개.
+    await page.locator('.plan-gfilters button:has-text("헬스")').click();
+    assert.equal(await page.locator(".plan-gcard").count(), premiumVisible ? 20 : 6, `${width}: 헬스 고르기`);
+    if (!premiumVisible) assert.equal(await page.locator(".plan-gallery .ui-pchip").count(), 0, `${width}: 헬스 고르기 프리미엄 칩 0`);
+    assert.equal(await noOverflow(page), true, `${width}: 헬스 고르기 뒤 가로 넘침`);
     assert.deepEqual(errors, [], `${width}: 콘솔 오류 · 400 넘는 응답 ${JSON.stringify(http)}`);
     await context.close();
   }
