@@ -7,9 +7,9 @@ import { A } from "@/components/ui";
 import { PROGRAMS } from "@/components/easy/first-steps";
 
 const PICKS = [
-  { id: "walk", name: "걷기부터", line: "처음이에요", steps: PROGRAMS.walk.sessions[0].steps },
-  { id: "walkrun", name: "걷다 뛰다", line: "1~5분 달려요", steps: PROGRAMS.walkrun.sessions[0].steps },
-  { id: "run30", name: "30분 달리기", line: "10~20분 달려요", steps: PROGRAMS.run30.sessions[0].steps },
+  { id: "walk", name: "걷기부터", line: "처음", steps: PROGRAMS.walk.sessions[0].steps },
+  { id: "walkrun", name: "걷다 뛰다", line: "1~5분 달림", steps: PROGRAMS.walkrun.sessions[0].steps },
+  { id: "run30", name: "30분 달리기", line: "10~20분 달림", steps: PROGRAMS.run30.sessions[0].steps },
 ] as const;
 
 function IconNoWatch() {
