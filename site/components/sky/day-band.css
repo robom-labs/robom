@@ -15,7 +15,10 @@
 .db-wrap { position: relative; }
 .db-band { position: relative; padding-top: var(--sp-1); border-radius: var(--rad-md); cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .db-band:focus-visible { outline: 3px solid var(--c-info); outline-offset: 3px; }
-.db-sky { position: relative; height: 72px; overflow: hidden; border-radius: var(--rad-md); }
+.db-sky { position: relative; height: 72px; border-radius: var(--rad-md); }
+/* 그림 칸(해 · 달 · 구름 · 고른 시각)만 하늘 안에서 자른다 — 해가 지평선 아래로 반쯤 지는 모습은 그대로.
+   글자(최저 · 최고 기온)는 이 칸 밖이라 잘리지 않고, 가장자리 시각이어도 하늘 안으로 당겨 놓는다(1440 coarse /today/ clip). */
+.db-art { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
 .db-arc { position: absolute; inset: 0; width: 100%; height: 100%; }
 .db-arc path { fill: none; stroke: var(--sky-star); stroke-width: 1.6; stroke-dasharray: 2 7; stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: .8; }
 .db-sun { position: absolute; width: 20px; height: 20px; border-radius: 50%; background: var(--sky-sun); box-shadow: 0 0 0 6px color-mix(in srgb, var(--sky-sun) 35%, transparent), 0 0 22px 10px color-mix(in srgb, var(--sky-sun) 45%, transparent); transform: translate(-50%, -50%); }
@@ -23,7 +26,8 @@
 .db-mark { position: absolute; top: 48%; display: grid; place-items: center; color: var(--sky-cloud); transform: translate(-50%, -50%); }
 .db-mark[data-cond="overcast"], .db-mark[data-cond="fog"] { color: color-mix(in srgb, var(--sky-cloud) 55%, var(--sky-cloud-rain)); }
 .db-mark[data-cond="rain"] { color: var(--sky-drop); }
-.db-temp { position: absolute; top: var(--sp-1); color: var(--sky-ink); font-size: var(--fs-subtitle); transform: translateX(-50%); }
+.db-temp { --db-th: 1.3em; position: absolute; top: var(--sp-1); left: clamp(var(--db-th), var(--at), calc(100% - var(--db-th))); z-index: 1; display: flex; gap: var(--sp-2); color: var(--sky-ink); font-size: var(--fs-subtitle); white-space: nowrap; transform: translateX(-50%); }
+.db-temp[data-pair] { flex-direction: column; align-items: center; gap: 0; }
 .db-temp[data-dark] { color: var(--sky-ink-on-dark); }
 .db-pick { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--sky-star) 26%, transparent); box-shadow: inset 0 0 0 2px var(--sky-star); }
 .db-ground { position: relative; height: 12px; margin-top: var(--sp-2); border-radius: var(--rad-pill); background: var(--sky-band-ground); }

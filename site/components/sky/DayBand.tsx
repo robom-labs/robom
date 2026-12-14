@@ -34,6 +34,10 @@ export function DayBand({ strip, sun, ranks, now, selected, onSelect, title, fro
   const sunNow = now != null ? sunAt(now, sun) : null;
   const moonAt = Math.min(23.2, sun.set + 3.6);
   const temps = strip.length ? [strip.reduce((a, b) => (b.temp < a.temp ? b : a)), strip.reduce((a, b) => (b.temp > a.temp ? b : a))] : [];
+  // 최저 · 최고 기온 글자: 두 시각이 6시간 안이면(같은 칸이면 하나) 그 가운데에 위아래 두 줄(최고 위) — 좁은 폭에서 두 글자가 겹치지 않게.
+  const tempMarks = temps.length < 2 ? [] : temps[0] === temps[1] ? [{ key: "one", at: temps[0].hour + 0.5, cells: [temps[0]], pair: false }]
+    : Math.abs(temps[0].hour - temps[1].hour) < 6 ? [{ key: "pair", at: (temps[0].hour + temps[1].hour) / 2 + 0.5, cells: [temps[1], temps[0]], pair: true }]
+    : temps.map((cell, index) => ({ key: String(index), at: cell.hour + 0.5, cells: [cell], pair: false }));
   // 구름 · 비 · 눈: 같은 하늘이 이어지는 묶음마다 두 시간에 하나(그림이 빽빽하지 않게).
   const marks = strip.filter((cell, index) => {
     if (cell.cond === "clear") return false;
@@ -97,12 +101,14 @@ export function DayBand({ strip, sun, ranks, now, selected, onSelect, title, fro
           onKeyDown={onKey}
         >
           <div className="db-sky" style={{ backgroundImage: gradient }}>
-            <svg className="db-arc" viewBox="0 0 2400 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d={`M${sun.rise * 100} 100 Q${((sun.rise + sun.set) / 2) * 100} -70 ${sun.set * 100} 100`} /></svg>
-            {sunNow && <i className="db-sun" style={{ left: pct(now ?? 0), top: `${15 + 85 * sunNow.y}%` }} />}
-            {!(at(Math.floor(moonAt))?.cond === "rain") && <i className="db-moon" style={{ left: pct(moonAt) }} />}
-            {marks.map((cell) => <span key={cell.hour} className="db-mark" data-cond={cell.cond} data-dark={isDark(cell.hour + 0.5, sun) || undefined} style={{ left: pct(cell.hour + 0.5) }}><Glyph name={skyGlyph(cell.cond, false)} size={18} strokeWidth={2.2} /></span>)}
-            {temps.map((cell, index) => <span key={index} className="db-temp num" data-dark={isDark(cell.hour + 0.5, sun) || undefined} style={{ left: pct(cell.hour + 0.5) }}>{Math.round(cell.temp)}°</span>)}
-            {current && <i className="db-pick" style={{ left: pct(current.hour), width: pct(1) }} />}
+            <div className="db-art">
+              <svg className="db-arc" viewBox="0 0 2400 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d={`M${sun.rise * 100} 100 Q${((sun.rise + sun.set) / 2) * 100} -70 ${sun.set * 100} 100`} /></svg>
+              {sunNow && <i className="db-sun" style={{ left: pct(now ?? 0), top: `${15 + 85 * sunNow.y}%` }} />}
+              {!(at(Math.floor(moonAt))?.cond === "rain") && <i className="db-moon" style={{ left: pct(moonAt) }} />}
+              {marks.map((cell) => <span key={cell.hour} className="db-mark" data-cond={cell.cond} data-dark={isDark(cell.hour + 0.5, sun) || undefined} style={{ left: pct(cell.hour + 0.5) }}><Glyph name={skyGlyph(cell.cond, false)} size={18} strokeWidth={2.2} /></span>)}
+              {current && <i className="db-pick" style={{ left: pct(current.hour), width: pct(1) }} />}
+            </div>
+            {tempMarks.map((mark) => <span key={mark.key} className="db-temp" data-pair={mark.pair || undefined} data-dark={isDark(mark.at, sun) || undefined} style={{ "--at": pct(mark.at) } as CSSProperties}>{mark.cells.map((cell) => <span key={cell.hour} className="num">{Math.round(cell.temp)}°</span>)}</span>)}
           </div>
           <div className="db-ground">
             {rains.map((run) => <i key={run.a} className="db-wet" style={{ left: pct(run.a), width: pct(run.b - run.a) }} />)}

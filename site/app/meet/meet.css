@@ -94,6 +94,8 @@
 .mt-host b { color: var(--navy); font-weight: 900; }
 .mt-feedlist .mt-host > span:not(.mt-temp):not(.mt-ava) { display: flex; flex-direction: column; min-width: 0; }
 .mt-host small { font-size: 12px; }
+/* 글 머리 작은 줄(언제 · 어디 · 지역): 한 덩어리씩 줄을 바꾼다 — 끝에 "시" 한 글자만 남지 않게(360 /meet/feed/ orphan). 덩어리가 줄보다 길 때만 그 안에서 줄바꿈. */
+.mt-host small > span { display: inline-block; max-width: 100%; }
 .mt-card-foot { display: flex; align-items: flex-end; gap: 12px; margin-top: auto; }
 .mt-card-acts { position: relative; z-index: 1; display: flex; gap: 6px; flex: none; }
 .mt-card-acts .ui-btn { min-height: 40px; }
