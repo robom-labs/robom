@@ -337,6 +337,14 @@ export function parseViewQuery(search: string): MapView | null {
   return { lat, lng, zoom: clampZoom(z) };
 }
 
+/**
+ * "이 지역에서 다시 찾기"로 찾을 자리: 누르는 순간 지도에서 읽은 지금 자리가 먼저, 못 읽으면 마지막 멈춤 자리.
+ * 멈춤 알림은 지도가 멈추고 조금 뒤에 오므라, 옮긴 직후 누르면 마지막 멈춤은 그 전 자리다.
+ */
+export function searchAreaOf<T extends { view: MapView; bounds: MapBounds }>(now: T | null | undefined, stopped: T | null | undefined): T | null {
+  return now ?? stopped ?? null;
+}
+
 /** 범위를 상자(px)에 담는 배율(메르카토르). */
 export function zoomToFit(bounds: MapBounds, width: number, height: number) {
   const [s, w, n, e] = bounds;

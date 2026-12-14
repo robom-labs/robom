@@ -4,7 +4,7 @@
 // 네이버 지도처럼 움직인다(MASTER_PLAN §15-19): 휠 확대(커서 자리 중심) · 끌어서 이동 · 두 번 눌러 확대 · 손가락 모으기 · +/− · 키보드,
 // 배율 6~19, 배율마다 보이는 것(components/map/lod.ts) — 시·도 동그라미 → 묶음 → 핀 → 이름표 → 코스 선 굵게·1km·편의 시설.
 // 핀과 글자는 px 크기로 그린 뒤 배율만큼 줄여(scale) 어느 배율에서도 같은 눈 크기(글자 12~14px)로 또렷하게 보인다.
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useImperativeHandle, useMemo, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent, type ReactNode, type Ref } from "react";
 import map from "@/data/korea-map.json";
 import { AMENITIES, AMENITY_COLOR, AMENITY_GLYPH, type AmenityId } from "./map/glyphs";
 import {
@@ -22,6 +22,8 @@ export type { MapFrame, MapLine, MapPin, MapView } from "./map/lod";
 export type MapPadding = { top?: number; right?: number; bottom?: number; left?: number };
 /** 지도가 멈췄을 때 알려 주는 자리와 보이는 범위. */
 export type MapViewState = { view: MapView; bounds: MapBounds };
+/** 지도에게 묻는 길: view() = 누르는 순간 지금 보이는 자리(멈춤 알림을 기다리지 않음). 아직 크기를 못 쟀으면 null. */
+export type MapHandle = { view(): MapViewState | null };
 /** 지도 위 원 하나(km 반지름). dash = 종목 거리 반지름(장소를 앎), dot = 장소를 모름(시·군·구 둘레, 가운데 "?"). chip 은 원 위 칩 글. */
 export type MapRing = { id: string; lat: number; lng: number; radiusKm: number; tone: "dash" | "dot"; chip?: string };
 
@@ -79,7 +81,7 @@ type Motion = { target: View; sizeKey: string; frameKey: string; from: View | nu
 
 export function KoreaMap({
   pins, selectedId, onSelect, sido, fit = "korea", label, className, names, padding, frame, lod = false, wheel = "cooperative",
-  lines, amenities, onView, onHome, controls = "full", interactive = true, credits, creditInfo, rings,
+  lines, amenities, onView, onHome, controls = "full", interactive = true, credits, creditInfo, rings, ref,
 }: {
   pins: readonly MapPin[];
   selectedId?: string | null;
@@ -114,6 +116,8 @@ export function KoreaMap({
   creditInfo?: ReactNode;
   /** 원(선이 없는 종목의 반지름 · 장소 미정 둘레). */
   rings?: readonly MapRing[];
+  /** 지금 자리를 읽는 길(MapHandle). */
+  ref?: Ref<MapHandle>;
 }) {
   const figureRef = useRef<HTMLElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
@@ -345,6 +349,17 @@ export function KoreaMap({
     const visible = credit && credit.getClientRects().length > 0;
     figureRef.current?.style.setProperty("--kmap-credit-h", visible ? `${credit.offsetHeight + 8}px` : "0px");
   }, [size, creditOpen, extraCredit]);
+
+  // 누르는 순간 지금 자리(사람이 막 옮겨 아직 멈춤을 안 알린 자리도). 휠·끌기·글쇠는 liveRef 를 바로 바꾼다.
+  useImperativeHandle(ref, () => ({
+    view() {
+      const v = liveRef.current.view;
+      if (!v.k) return null;
+      const nw = unproject(v.x, v.y);
+      const se = unproject(v.x + v.w, v.y + v.h);
+      return { view: { ...unproject(v.x + v.w / 2, v.y + v.h / 2), zoom: zoomOfK(v.k) }, bounds: [se.lat, nw.lng, nw.lat, se.lng] };
+    },
+  }), []);
 
   // 지도가 멈추면 자리·범위를 알린다(목록이 지도 안 장소로 따라 바뀌게, 주소에 저장).
   // 사람이 그새 지도를 움직였으면(휠·끌기·글쇠는 liveRef 를 바로 바꾸고, 다시 그리기·이 타이머 지우기는 그 뒤에 온다) 지난 자리는 알리지 않는다:
