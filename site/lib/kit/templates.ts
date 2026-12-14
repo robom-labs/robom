@@ -1,6 +1,6 @@
-// 틀(§64-2 나 · 다 · 64-3 나): 칸 순서 + 칸마다 후보. 표 값은 lib/kit 에 없어요 — 자료 방 routines.json 판 2(21-D2)가 하나뿐인 원본이고,
-// 부르는 쪽이 동작 목록처럼 틀 묶음(KitRoutines)을 넘겨요(이 폴더는 data/ 를 불러오지 않음 · 앱이 그대로 복사).
-// 여기에는 틀의 꼴(자료형)과 틀을 읽는 계산만 있어요.
+// 틀(§64-2 나 · 다 · 64-3 나): 칸 순서 + 칸마다 후보 + 고르는 규칙. 값은 lib/kit 에 없어요 — 자료 방 routines.json 판 2(21-D2)가 하나뿐인 원본이고,
+// 부르는 쪽이 그 문서를 kitRoutinesFrom 으로 틀 묶음(KitRoutines)으로 바꿔 넘겨요(이 폴더는 data/ 를 불러오지 않음 · 앱이 그대로 복사).
+// 여기에는 틀의 꼴(자료형) · 문서 → 틀 묶음 바꾸기 · 틀을 읽는 계산만 있어요.
 import type { KitLevel, KitPart, KitPattern } from "./types";
 
 /** 후보 한 개: id, 또는 [id, 이 수준부터]. */
@@ -24,24 +24,87 @@ export type StrengthSlot = { slot: string; part: KitPart; patterns?: readonly Ki
 /** 근력 틀: 초점(full · core …) · 분 · 칸 · band = 밴드일 때만(칸 전부 밴드 먼저). */
 export type StrengthTemplate = { id: string; name?: string; focus: string; minutes: number; slots: readonly StrengthSlot[]; band?: true };
 
-/** 틀 묶음 — 부르는 쪽이 routines.json 에서 만들어 넘겨요. */
+/**
+ * 고르는 규칙(routines.json pick): 분으로 고르는 사다리(그 분 이하에서 가장 긴 틀) · 걷기 앞 사다리 ·
+ * 근력뿐인 날(제자리) · 대회 날 · 추운 날(coldBelowC ℃ 아래면 흐리게 제안) · 장거리 뒤 틀 id · 초점 틀이 없을 때 쓸 초점.
+ */
+export type KitPickRules = {
+  warmup: { ladder: readonly string[]; walk: readonly string[]; strength: string; race: string; cold: string; coldBelowC: number };
+  cooldown: { ladder: readonly string[]; long: string };
+  strength: { fallback: string };
+};
+
+/** 틀 묶음 — routines.json 판 2 문서를 kitRoutinesFrom 으로 바꿔 넘겨요(사이트 · 앱 같은 함수). */
 export type KitRoutines = {
   slots: { warmup: Readonly<Record<string, KitSlotSpec>>; cooldown: Readonly<Record<string, KitSlotSpec>> };
   easy: readonly EasyTemplate[];
   strength: readonly StrengthTemplate[];
+  pick: KitPickRules;
 };
 
-/** 근력만 하는 날 준비 틀 · 추운 날 틀(5℃ 아래 흐린 제안) · 대회 날 · 장거리 뒤 틀 id(§64-2 나 · 다 고르는 규칙). */
-export const SPOT_WARMUP = "warmup-spot-5";
-export const COLD_WARMUP = "warmup-cold-10";
-export const RACE_WARMUP = "warmup-race-15";
-export const LONG_COOLDOWN = "cooldown-long-15";
-export const COLD_BELOW_C = 5;
-/** 분으로 고르는 사다리(그 분 이하에서 가장 긴 틀). 대회 날 틀은 대회 날에만, 종아리 · 고관절 · 추운 날은 id 로만. */
-export const WARMUP_LADDER = ["warmup-walk-3", "warmup-easy-5", "warmup-dynamic-8", "warmup-interval-12"] as const;
-/** 걷기 앞 준비: 걷기 전 3분 → 가볍게 → 동적(드릴 · 가속 · 조깅 없음). */
-export const WALK_LADDER = ["warmup-walk-3", "warmup-easy-5", "warmup-dynamic-8"] as const;
-export const COOLDOWN_LADDER = ["cooldown-walk-3", "cooldown-stretch-5", "cooldown-full-10", "cooldown-long-15"] as const;
+// ── routines.json 판 2 문서 → KitRoutines(꼴만 바꿔요 · 메우는 값 없음) ──
+
+/** 자료 칸에만 쓰는 값(먼저 쓸 동작 · 옛 동작 · 옛 횟수 · 초)이 붙은 칸. */
+type DocExtra = { prefer?: unknown; from?: string; reps?: number; sec?: number };
+type DocRoutine =
+  | { id: string; kind: "warmup" | "cooldown"; name: string; minutes: number; slots: readonly (EasySlot & DocExtra)[]; spot?: boolean }
+  | { id: string; kind: "strength"; name: string; focus: string; minutes: number; slots: readonly (StrengthSlot & DocExtra)[]; band?: boolean }
+  | { id: string; kind: "drill" | "release"; [key: string]: unknown };
+type DocProgram =
+  | { id: string; kind: "cooldown"; name: string; minutes: number; slots: readonly (EasySlot & DocExtra)[] }
+  | { id: string; kind: "strength"; name: string; minutes: number; phases: readonly Readonly<Record<"A" | "B", readonly (StrengthSlot & DocExtra)[]>>[] };
+/** routines.json 판 2 문서 중 lib/kit 이 읽는 부분(부르는 쪽이 JSON 을 읽어 넘김 · 이 폴더는 data/ 를 불러오지 않음). */
+export type KitRoutinesDoc = {
+  version: number;
+  slots: { warmup: Readonly<Record<string, KitSlotSpec>>; cooldown: Readonly<Record<string, KitSlotSpec>> };
+  routines: readonly DocRoutine[];
+  programs: readonly DocProgram[];
+  pick: KitPickRules;
+};
+
+/** 프로그램 하루 → 근력 틀 초점 이름(program:id:단계:날). */
+export const programFocus = (program: string, phase: number, day: "A" | "B") => `program:${program}:${phase}:${day}`;
+/** 마무리 프로그램 → 마무리 틀 id(program-id). */
+export const programTemplate = (program: string) => `program-${program}`;
+
+/** 자료에만 쓰는 칸 값 빼기. */
+function bare<T extends object>(slot: T & DocExtra): T {
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(slot)) if (key !== "prefer" && key !== "from" && key !== "reps" && key !== "sec") out[key] = value;
+  return out as T;
+}
+
+/**
+ * routines.json 판 2 → 틀 묶음. 하는 일은 꼴 바꾸기뿐: routines 를 종류로 나누고(드릴 · 풀어 주기는 안 씀),
+ * 자료에만 쓰는 칸 값(prefer · from · reps · sec)을 빼고, 프로그램을 틀로 펴요
+ * (마무리 프로그램 = 마무리 틀 program-id · 근력 프로그램 날 = 근력 틀 id:단계날 · 초점 program:id:단계:날). pick 은 그대로.
+ */
+export function kitRoutinesFrom(doc: KitRoutinesDoc): KitRoutines {
+  if (doc.version !== 2) throw new Error(`lib/kit: routines.json 판 ${doc.version} — 판 2가 필요해요`);
+  const spec = (table: Readonly<Record<string, KitSlotSpec>>) => Object.fromEntries(Object.entries(table).map(([slot, item]) => [slot, { parts: item.parts, moves: item.moves }]));
+  const easy: EasyTemplate[] = [];
+  const strength: StrengthTemplate[] = [];
+  for (const routine of doc.routines) {
+    if (routine.kind === "warmup" || routine.kind === "cooldown") {
+      const { id, kind, name, minutes, spot } = routine;
+      easy.push({ id, kind, name, minutes, slots: routine.slots.map((slot) => bare<EasySlot>(slot)), ...(spot ? { spot: true as const } : {}) });
+    } else if (routine.kind === "strength") {
+      const { id, name, focus, minutes, band } = routine;
+      strength.push({ id, name, focus, minutes, slots: routine.slots.map((slot) => bare<StrengthSlot>(slot)), ...(band ? { band: true as const } : {}) });
+    }
+  }
+  for (const program of doc.programs) {
+    if (program.kind === "cooldown") {
+      easy.push({ id: programTemplate(program.id), kind: "cooldown", name: program.name, minutes: program.minutes, slots: program.slots.map((slot) => bare<EasySlot>(slot)) });
+      continue;
+    }
+    program.phases.forEach((phase, i) => {
+      for (const day of ["A", "B"] as const)
+        strength.push({ id: `${program.id}:${i}${day}`, name: program.name, focus: programFocus(program.id, i, day), minutes: program.minutes, slots: phase[day].map((slot) => bare<StrengthSlot>(slot)) });
+    });
+  }
+  return { slots: { warmup: spec(doc.slots.warmup), cooldown: spec(doc.slots.cooldown) }, easy, strength, pick: doc.pick };
+}
 
 export const easyTemplateById = (routines: KitRoutines, id: string) => routines.easy.find((item) => item.id === id);
 export const strengthTemplateById = (routines: KitRoutines, id: string) => routines.strength.find((item) => item.id === id);
