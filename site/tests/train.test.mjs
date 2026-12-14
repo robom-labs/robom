@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { premiumVisible } from "../scripts/site-routes.mjs";
 
 const workerUrl = new URL("../dist/server/index.js", import.meta.url);
 workerUrl.searchParams.set("test", `train-${process.pid}-${Date.now()}`);
@@ -90,6 +91,8 @@ test("훈련 쪽(⑱-1 판 Fit): 수준 칩 · 달리기|걷기 · 종류 × 시
   assert.match(visible, /<details class="fp-famous"><summary><span>유명 훈련<\/span><b class="num">90<\/b><\/summary>/, "유명 훈련 접힘");
   // 구간 띠 · 막대 · 점(●●○)은 쓰지 않는다.
   assert.doesNotMatch(visible, /[●○]/, "점");
+  // 22-P1(§65-1): 열림이면 잠금 흔적 0(옛 카드 40장은 ⑱-1 판에서 없어짐 · 대회 속도 훈련 #id 창은 e2e-page-train 이 연 뒤에 본다).
+  if (!premiumVisible) for (const gone of ['data-locked="true"', "class=\"tr-lock", "tr-pglk", "까지 무료"]) assert.equal(count(visible, gone), 0, `열림: ${gone} 없음`);
   // 찾기(⌘K)의 옛 주소 /train/#id 를 여는 창은 하나.
   assert.equal(count(visible, 'id="tr-sheet"'), 1, "자세히 보기 창 하나");
   assert.match(visible, /<dialog[^>]*id="tr-sheet"[^>]*aria-labelledby="tr-detail-title"/);

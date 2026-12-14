@@ -268,6 +268,8 @@ test("다른 묶음 몫(OPEN_PENDING)은 세고 · 적어 둔 개수보다 늘�
   assert.deepEqual(pendingOver("D1", heavier, pending[1].max), ['D1: "프리미엄" 4 > 3', 'D1: "사전 체험" 1 > 0', "D1: 링크 4 > 3"]);
   // e2e 의 실제 표: 줄마다 한도가 적혀 있다.
   const e2e = src("scripts/e2e-page-open.mjs");
-  for (const owner of ["22-P1", "22-D1", "22-M1", "22-L1"]) assert.match(e2e, new RegExp(`owner: "${owner}[^"]*",\\s*max: \\{ pages: \\d+, words: \\{`), `${owner} 한도`);
+  for (const owner of ["22-D1", "22-M1", "22-L1"]) assert.match(e2e, new RegExp(`owner: "${owner}[^"]*",\\s*max: \\{ pages: \\d+, words: \\{`), `${owner} 한도`);
+  // 22-P1(잠금 풀기)이 들어와 그 줄을 지웠다: 훈련 · 플랜 · 기록 · 오늘 · 내 정보는 이제 막는 쪽(찾으면 바로 실패).
+  assert.doesNotMatch(e2e, /owner: "22-P1/, "22-P1 줄 지움");
   assert.match(e2e, /pendingOver\(row\.owner, tally\.get\(row\.owner\), row\.max\)/);
 });

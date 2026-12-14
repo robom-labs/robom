@@ -2,6 +2,7 @@
 // 훈련 › 근력 (REVISION §50, 보드 PcTrain25Gym): 오늘 플랜의 근력 띠 → 몸 지도(앞·뒤, 점 13개, 누르면 확대·빛, + − 1~2.5배)와 고른 부위의 동작
 // → 근력 루틴 만들기([+ 오늘에 넣기] = 블록 줄 저장) → 동작 자세히(모든 동작이 같은 틀) → 러너 근력 프로그램(누르면 주차표, 주차를 누르면 A·B).
 // 그림이 없는 동작은 "사진 준비 중" 대신 그 동작의 근육 그림을 크게 보여 준다. 진짜 사람 사진은 쓰지 않는다.
+// 22-P1(§65-1): 잠금이 꺼져 있으면(LOCKS_ON 거짓 · 지금) 긴 프로그램 3개 줄은 숨긴다 — 이름뿐이고 주차표가 아직 없어서.
 /* eslint-disable @next/next/no-img-element -- 정적 배포라 이미지 최적화 런타임이 없다. 미리 줄여 둔 webp 를 그대로 쓴다. */
 import { useState, type MouseEvent } from "react";
 import { IconLock, IconPhone } from "@/components/icons";
@@ -15,6 +16,7 @@ import {
   easierHarder, moveText, muscleImg, muscleOf, movesFor, programWeek, routineFor, type Move, type Muscle,
 } from "@/data/train-gym";
 import { PREMIUM_NOTIFY_MESSAGE } from "@/lib/site";
+import { LOCKS_ON } from "@/lib/unlock";
 import { Stars } from "./bits";
 import { useTrainPhone } from "./phone/TrainPhone";
 
@@ -219,7 +221,7 @@ export function GymTab() {
             </button>
           </li>
         ))}
-        <li className="tr-pglk"><NoticeButton className="tr-pglk-btn" message={PREMIUM_NOTIFY_MESSAGE}><IconLock size={15} strokeWidth={2.4} />프리미엄 프로그램 {PREMIUM_PROGRAMS.length}개 · {PREMIUM_PROGRAMS.join(" · ")}</NoticeButton></li>
+        {LOCKS_ON && <li className="tr-pglk"><NoticeButton className="tr-pglk-btn" message={PREMIUM_NOTIFY_MESSAGE}><IconLock size={15} strokeWidth={2.4} />프리미엄 프로그램 {PREMIUM_PROGRAMS.length}개 · {PREMIUM_PROGRAMS.join(" · ")}</NoticeButton></li>}
       </ul>
       <section className="ui-card tr-prog" aria-label={`${prog.name} 주차표`}>
         <div className="tr-prog-head">

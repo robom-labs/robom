@@ -1,7 +1,7 @@
 "use client";
 // 훈련 화면 옆 내 폰 미리보기(⑱-4). 부품은 플랜 화면의 PhonePreview 하나, 자료도 같은 한 곳(lib/blocks/store)이에요.
-//   PC 1440~      : 오른쪽 칸에 늘 보여요.
-//   태블릿 가로    : 접어 둔 단추 하나 → 누르면 오른쪽에서 열려요(뒤로 = 닫기).
+//   넓은 PC 1680~  : 오른쪽 칸(304)에 늘 보여요(⑱-15 3단).
+//   1024~1679      : 접어 둔 단추 하나 → 누르면 오른쪽에서 열려요(뒤로 = 닫기). 1440~1679 는 2단 + 자세히 서랍이라 칸이 없어요.
 //   태블릿 세로 · 폰: 그리지 않아요(DOM 0).
 // 저장은 이 기기에만(서버로 보내는 값 0). 위 표시는 사실만 — "이 기기에 저장됨".
 import { createContext, useCallback, useContext, useEffect, useMemo, type ReactNode, type Ref } from "react";
@@ -97,13 +97,19 @@ export function TrainPhone({ days, date, today, save, onSave, frameRef }: PhoneP
   );
 }
 
-/** 태블릿 가로: 오른쪽에서 열리는 칸. 모달이 아니라 훈련 표를 계속 누를 수 있어요. 뒤로 · Esc · × = 닫기. */
+/** 1024~1679: 오른쪽에서 열리는 칸. 모달이 아니라 훈련 표를 계속 누를 수 있어요. 뒤로 · Esc · × = 닫기.
+ *  자세히 서랍(1440~1679)보다 위에 떠요: Esc 는 먼저 듣고(capture) 이 칸만 닫아요(서랍은 그대로). */
 export function PhonePanel({ onClose, children }: { onClose: () => void; children: ReactNode }) {
   useBackClose(true, onClose);
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape" && !event.defaultPrevented) onClose(); };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      if (event.target instanceof Element && event.target.closest("dialog")) return; // 위에 뜬 창(시트)의 Esc
+      event.preventDefault();
+      onClose();
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
   }, [onClose]);
   return (
     <aside className="tr-phone-panel" aria-labelledby="pd-phone-h">
@@ -115,7 +121,7 @@ export function PhonePanel({ onClose, children }: { onClose: () => void; childre
   );
 }
 
-/** 접어 둔 단추(태블릿 가로). */
+/** 접어 둔 단추(1024~1679). */
 export function PhoneFold({ open, onOpen, buttonRef }: { open: boolean; onOpen: () => void; buttonRef: Ref<HTMLButtonElement> }) {
   return (
     <button ref={buttonRef} type="button" className="tr-phone-fold" aria-expanded={open} onClick={onOpen}>

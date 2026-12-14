@@ -95,16 +95,23 @@ test("저장 한 곳: 훈련 화면에서 넣은 것이 플랜 화면 목록(같
   assert.deepEqual(plan, T.phoneItems(back, DATE).map((item) => item.id));
 });
 
-test("소스: 부품 하나(PhonePreview) · 저장 한 곳 · 폭마다(1440 칸 · 태블릿 가로 접은 단추 · 그보다 좁으면 0)", async () => {
+test("소스: 부품 하나(PhonePreview) · 저장 한 곳 · 폭마다(1680 칸 · 1024~1679 접은 단추 · 그보다 좁으면 0)", async () => {
   const screen = await source("components/train/TrainScreen.tsx");
   const phone = await source("components/train/phone/TrainPhone.tsx");
   assert.match(phone, /from "@\/components\/plan-day\/PhonePreview"/, "플랜 화면 부품을 그대로");
   assert.ok(!/function PhonePreview|pd-phone-frame/.test(phone + screen), "폰 그림을 베끼지 않음");
   assert.match(phone, /from "@\/lib\/blocks\/store"/);
   assert.match(screen, /layout === "pc" \|\| layout === "wide"/, "PC · 태블릿 가로에서만");
-  assert.match(screen, /side === "pc" \? <div className="tr-phone">/, "PC 는 오른쪽 칸");
-  assert.match(screen, /side === "wide" && open \? <PhonePanel/, "태블릿 가로는 열 때만");
+  assert.ok(screen.includes('const COL_QUERY = "(min-width: 1680px)";'), "오른쪽 칸은 1680부터");
+  assert.match(screen, /const col = useWide\(COL_QUERY\);/);
+  assert.match(screen, /\? \(col \? "col" : "fold"\) : null;/, "1024~1679 는 접은 단추");
+  assert.match(screen, /side === "col" \? <div className="tr-phone">/, "1680~ 는 오른쪽 칸");
+  assert.match(screen, /side === "fold" \? <PhoneFold/, "1024~1679 는 탭 줄의 접은 단추");
+  assert.match(screen, /side === "fold" && open \? <PhonePanel/, "1024~1679 는 열 때만");
   assert.match(phone, /useBackClose\(true, onClose\)/, "뒤로 = 닫기");
+  // 서랍(1440~1679)과 함께 열려도 Esc 한 번 = 맨 위(폰 칸)만: 먼저 듣고(capture) 알림(서랍은 defaultPrevented 를 보고 그대로).
+  assert.match(phone, /event\.preventDefault\(\);\s*onClose\(\);/);
+  assert.match(phone, /window\.addEventListener\("keydown", onKey, true\)/);
   assert.match(phone, /reducedMotion\(\)/, "움직임 줄이기면 날지 않음");
   assert.match(phone, /duration: 400/, "0.4초");
   const fitPicker = await source("components/train/fit/FitPicker.tsx");
@@ -125,4 +132,50 @@ test("소스: 위 표시는 사실만 · 서버로 보내는 값 0 · 가짜 단
   // 글은 제목 하나(접은 단추 이름) — 풀이 글 0. "훈련"은 원래 있던 화면 읽기용 h1.
   const texts = [...code.matchAll(/>([^<>{}]*[가-힣][^<>{}]*)</g)].map((match) => match[1].trim()).filter(Boolean);
   assert.deepEqual(texts, ["훈련", "내 폰 미리보기"]);
+});
+
+/** 맨 위 CSS 규칙들: { media, selector, body } (주석 뺌 · 중괄호 짝 맞춤). */
+function cssRules(source) {
+  const text = source.replace(/\/\*[\s\S]*?\*\//g, "");
+  const out = [];
+  const walk = (chunk, media) => {
+    let i = 0;
+    while (i < chunk.length) {
+      const open = chunk.indexOf("{", i);
+      if (open < 0) break;
+      const head = chunk.slice(i, open).trim();
+      let depth = 1, j = open + 1;
+      while (depth && j < chunk.length) { if (chunk[j] === "{") depth += 1; else if (chunk[j] === "}") depth -= 1; j += 1; }
+      const body = chunk.slice(open + 1, j - 1);
+      if (head.startsWith("@media")) walk(body, head.slice(6).trim());
+      else if (!head.startsWith("@keyframes")) out.push({ media, selector: head, body });
+      i = j;
+    }
+  };
+  walk(text, null);
+  return out;
+}
+
+test("폭 규칙(⑱-15): 폰 칸 · 쪽 넓히기는 1680~ 에서만, 1440~1679 는 본문 그대로 + 서랍이 열리면 탭 줄(접은 단추)도 비킴", async () => {
+  const rules = cssRules(await source("app/train/train.css"));
+  const column = rules.filter((rule) => rule.selector.includes("data-phone"));
+  assert.ok(column.length >= 2, "폰 칸 규칙");
+  for (const rule of column) {
+    assert.equal(rule.media, "(min-width: 1680px)", `${rule.selector}: 1680~ 에서만`);
+    assert.match(rule.selector, /data-phone="col"/, `${rule.selector}: 칸 이름`);
+  }
+  const grid = column.find((rule) => rule.selector === '.tr-cols[data-phone="col"]');
+  assert.match(grid.body, /grid-template-columns:\s*minmax\(0, 1fr\) 304px/, "칸 폭 304");
+  const widen = column.find((rule) => rule.selector.startsWith(".sh-page.tr-main"));
+  assert.match(widen.body, /max-width:\s*1520px/, "넓히기는 칸이 있을 때만");
+  assert.ok(!rules.some((rule) => rule.selector.includes(".sh-page") && rule.media !== "(min-width: 1680px)"), "1680 밖에서 틀 폭을 건드리지 않음");
+  // 서랍이 열리면 탭 줄도 서랍 폭(fit.css --fp-drawer-w)만큼 비켜요(접은 단추가 서랍 밑에 숨지 않게).
+  const shift = rules.find((rule) => rule.selector.includes(".fp[data-drawer]") && rule.selector.includes(".tr-tabs"));
+  assert.equal(shift?.media, "(min-width: 1440px) and (max-width: 1679px)");
+  assert.match(shift.body, /padding-right:\s*calc\(304px \+ 16px\)/);
+  const fit = await source("components/train/fit/fit.css");
+  assert.match(fit, /--fp-drawer-w: 304px;/, "서랍 폭과 같음");
+  assert.match(fit, /\.fp\[data-drawer\] \{ padding-right: calc\(var\(--fp-drawer-w\) \+ 16px\); \}/, "표가 비키는 만큼과 같음");
+  // 플랜 화면은 그대로 1440~ 3단(화면 꼴 PC 경계는 바꾸지 않음).
+  assert.match(await source("components/plan-day/stores.ts"), /const QUERIES = \["\(min-width: 1440px\)", "\(min-width: 1024px\)", "\(min-width: 600px\)"\] as const;/);
 });
