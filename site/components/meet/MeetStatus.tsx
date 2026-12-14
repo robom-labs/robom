@@ -7,7 +7,8 @@ import { buttonClass, toast } from "@/components/ui";
 import { PRAISE_CATEGORIES, confirmAttendance, getRunningTemps, praiseRunner, type PraiseCategory, type RecentMeetup } from "@/lib/live";
 import { toMeetView } from "@/lib/live/view";
 import { whenOf } from "@/data/meet-preview";
-import { Avatar, TempPill } from "./parts";
+import { TempPill } from "./parts";
+import { RoleAvatar } from "./RoleMark";
 import { InfoDot } from "@/components/InfoDot";
 import type { LiveMeetState } from "./live";
 
@@ -37,7 +38,7 @@ function AttendanceCard({ live, meetup, n }: { live: LiveMeetState; meetup: Rece
           <ul className="mt-prl" aria-label={`${meetup.title} 출석`}>
             {others.map((member) => (
               <li key={member.userId} className="mt-prr">
-                <Avatar name={member.nickname} size={30} /><span className="mt-pn">{member.nickname}</span>
+                <RoleAvatar name={member.nickname} mark={member.isHost ? "meetLead" : null} size={30} say /><span className="mt-pn">{member.nickname}</span>
                 <span className="mt-pchs" role="group" aria-label={`${member.nickname} 출석`}>
                   {(["attended", "no_show"] as const).map((mark) => (
                     <button key={mark} type="button" className="mt-pch" aria-pressed={marks[member.userId] === mark} onClick={() => setMarks((prev) => ({ ...prev, [member.userId]: mark }))}>{mark === "attended" ? "참석" : "노쇼"}</button>
@@ -87,7 +88,7 @@ function PraiseCard({ live, meetups, n }: { live: LiveMeetState; meetups: Recent
             const done = picked[slot] ?? (meetup.praisedIds.includes(member.userId) ? { key: null, counted: false } : null);
             return (
               <li key={slot} className="mt-prr">
-                <Avatar name={member.nickname} size={30} /><span className="mt-pn">{member.nickname}</span>
+                <RoleAvatar name={member.nickname} mark={member.isHost ? "meetLead" : null} size={30} say /><span className="mt-pn">{member.nickname}</span>
                 <TempPill value={temps.get(member.userId) ?? 36.5} />
                 <span className="mt-pchs" role="group" aria-label={`${member.nickname} 칭찬`}>
                   {PRAISE_CATEGORIES.map((item) => (
