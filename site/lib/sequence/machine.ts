@@ -68,7 +68,7 @@ export type SeqState = {
   paused: { from: "block" | "gap"; by: "user" | "interrupt"; at: number; gapLeftMs: number | null; restLeftMs: number | null } | null;
   /** 저절로 넘어가기 켬(설정, 기본 켬). */
   auto: boolean;
-  /** 메트로놈이 지금 켜져야 하는지(달리기 구간만). */
+  /** 케이던스 소리가 지금 켜져야 하는지(달리기 구간만). */
   metro: boolean;
   startedAt: number | null;
   endedAt: number | null;

@@ -97,23 +97,21 @@ try {
     await page.locator("#st-connect").waitFor({ state: "visible", timeout: 5000 }); // 주소 끝이 바뀐 뒤 그리기까지 기다림(느린 기계)
     assert.equal(await page.locator("#st-connect .st-conn").count(), 2);
     const garminRow = page.locator('#st-connect .st-conn:has-text("가민")');
-    if (premiumVisible) {
-      await garminRow.locator("button").click();
-      const dialog = page.locator("dialog[open]");
-      await dialog.waitFor();
-      assert.match(await dialog.locator("h2").innerText(), /가민 연결/);
-      assert.equal(await dialog.locator('img[src="/install/qr/runningbom.svg"]').isVisible(), true, "QR");
-      await axe(page, "/settings/ QR 창");
-      await dialog.locator(".ui-modal-close").click();
-    } else {
-      // ㉒ §65-3: paid 가 아니면 가민 줄에 "오픈하면 알림 받기" 버튼이 없다(줄 글만 · 새 버튼은 22-W1).
-      assert.equal(await garminRow.count(), 1, "가민 줄 하나");
-      assert.equal(await garminRow.locator("button").count(), 0, "open: 가민 줄 버튼 0");
-      const garminText = await garminRow.innerText();
-      assert.match(garminText, /가민/);
-      assert.match(garminText, /준비 중 · 열리면 알림/);
-      assert.doesNotMatch(garminText, /프리미엄|오픈하면 알림/, "open: 가민 줄에 프리미엄 · 오픈 알림 글 없음");
+    // ㉒ 22-W1: open 은 "앱에서 연결하기"(QR 창 · 가민 연결) · paid 는 옛 "오픈하면 알림 받기"(같은 QR 창). 두 갈래 모두 버튼 하나.
+    assert.equal(await garminRow.count(), 1, "가민 줄 하나");
+    assert.equal(await garminRow.locator("button").count(), 1, "가민 줄 버튼 하나");
+    const garminText = await garminRow.innerText();
+    if (!premiumVisible) {
+      assert.match(garminText, /앱에서 연결/);
+      assert.doesNotMatch(garminText, /프리미엄|오픈하면 알림|준비 중/, "open: 가민 줄에 프리미엄 · 오픈 알림 · 준비 중 글 없음");
     }
+    await garminRow.locator("button").click();
+    const dialog = page.locator("dialog[open]");
+    await dialog.waitFor();
+    assert.match(await dialog.locator("h2").innerText(), /가민 연결/);
+    assert.equal(await dialog.locator('img[src="/install/qr/runningbom.svg"]').isVisible(), true, "QR");
+    await axe(page, "/settings/ QR 창");
+    await dialog.locator(".ui-modal-close").click();
 
     // 표시: 바꾸면 코랄 저장이 나오고, 저장하면 이 브라우저에 남는다.
     await page.locator('.st-toc a[href="#display"]').click();
