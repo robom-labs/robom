@@ -58,12 +58,12 @@ function Pick({ initial, onDone }: { initial: StartPick; onDone: (pick: StartPic
           <path className="ez-road-bed" d="M28 10 C28 70, 72 70, 72 110 S28 170, 28 210 S72 270, 72 310 S28 370, 28 410 S72 470, 72 495" />
           <path className="ez-road-line" d="M28 10 C28 70, 72 70, 72 110 S28 170, 28 210 S72 270, 72 310 S28 370, 28 410 S72 470, 72 495" />
         </svg>
-        <ol className="ez-stops" role="radiogroup" aria-labelledby="ez-pick-title">
+        <div className="ez-stops" role="radiogroup" aria-labelledby="ez-pick-title">
           {PICKS.map((item, index) => {
             const on = item.id === pick;
             const steps: Session["steps"] = item.id === "walk" ? PROGRAMS.walk.sessions[0].steps : item.id === "walkrun" ? PROGRAMS.walkrun.sessions[0].steps : item.id === "run30" ? PROGRAMS.run30.sessions[0].steps : PROGRAMS.easy.sessions[0].steps;
             return (
-              <li key={item.id} className="ez-stop" data-side={index % 2 ? "right" : "left"} data-on={on || undefined}>
+              <div key={item.id} className="ez-stop" data-side={index % 2 ? "right" : "left"} data-on={on || undefined}>
                 <button type="button" role="radio" aria-checked={on} className="ez-stop-btn" onClick={() => setPick(item.id)}>
                   <span className="ez-stop-art" aria-hidden="true"><TrackArt steps={steps} mode="mini" w={64} still /></span>
                   <span className="ez-stop-tx">
@@ -72,10 +72,10 @@ function Pick({ initial, onDone }: { initial: StartPick; onDone: (pick: StartPic
                   </span>
                 </button>
                 <span className="ez-stop-pin" aria-hidden="true">{on && <RobomMascot height={40} />}</span>
-              </li>
+              </div>
             );
           })}
-        </ol>
+        </div>
       </div>
       {pick === "record"
         ? <Button variant="primary" size="lg" block href="/plan/" className="ez-go">내 기록대로 플랜 만들기</Button>
