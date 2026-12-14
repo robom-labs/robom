@@ -65,6 +65,8 @@
 .kt-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); }
 .kt-row { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .kt-pick, .kt-chip { min-height: var(--tap); padding: 0 var(--sp-4); font-size: var(--fs-sub); }
+/* button.ui-chip(36, 0-1-1) 보다 앞서게: 누르는 곳 44(사전 거르기 · 근력 칩 · 폰 포함) */
+.ui-chip.kt-pick, .ui-chip.kt-chip { min-height: var(--tap); }
 .kt-pick[aria-pressed="true"] { background: var(--c-inverse); color: var(--c-on-inverse); box-shadow: none; }
 .kt-pick[aria-pressed="true"]:hover { background: var(--c-inverse); color: var(--c-on-inverse); }
 .kt-min b { font-family: var(--ff-num); font-size: var(--fs-body); }
@@ -91,6 +93,16 @@
 .kt-item-t b { font-size: var(--fs-body); font-weight: var(--fw-heavy); color: var(--c-text); }
 .kt-item-t small { font-family: var(--ff-num); font-size: var(--fs-body); color: var(--c-text-2); }
 .kt-aid { margin-left: auto; color: var(--c-text-2); }
+/* 폰 360~399: 이름이 그림 옆 칸(≈150)에 안 들어가 꺾이므로 이름을 위 한 줄 전체 폭으로, 그 아래에 그림 · 횟수 · 짚어도 됨.
+   360 에서 줄 안쪽 폭 ≈220 ≥ 가장 긴 이름(다리 꼬고 옆으로 기울이기 · 16px 굵게 ≈187). 글자 크기 · 이름은 그대로. */
+@media (max-width: 399px) {
+  .kt-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "name name name" "fig dose aid"; column-gap: var(--sp-3); row-gap: var(--sp-1); }
+  .kt-item-t { display: contents; }
+  .kt-item-t b { grid-area: name; }
+  .kt-item-t small { grid-area: dose; }
+  .kt-figs { grid-area: fig; }
+  .kt-aid { grid-area: aid; margin-left: 0; }
+}
 
 .kt-map { display: none; }
 .kt-map-body { position: relative; aspect-ratio: 1; overflow: hidden; border-radius: var(--rad-lg); background: var(--c-sunken); }

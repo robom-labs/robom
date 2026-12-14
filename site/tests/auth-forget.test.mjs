@@ -35,6 +35,8 @@ const { LOG_STORAGE_KEY } = await import("../lib/records/quick.ts");
 const { DAYS_STORAGE_KEY } = await import("../lib/blocks/store.ts");
 const { SEQ_STORAGE_KEY } = await import("../lib/sequence/saved.ts");
 const { SETUP_STORAGE_KEY, RECENT_STORAGE_KEY } = await import("../lib/blocks/kit-store.ts");
+const { REST_STORAGE_KEY } = await import("../lib/records/rest.ts");
+const { DAYS_SYNC_KEY } = await import("../lib/blocks/sync.ts");
 
 const TOOL_IDS = ["cadence", "calories", "fuel", "heart", "heat", "pace", "predict", "splits", "track", "training", "treadmill"];
 
@@ -64,12 +66,13 @@ test("로그아웃: 쉬는 날 · 블록 줄 맞춤 기억을 지운다(다음 �
   const local = window.localStorage;
   local.clear();
   window.__robomAuthMock = { signedIn: true };
-  // 키 이름은 lib/records/rest.ts REST_STORAGE_KEY · lib/blocks/sync.ts DAYS_SYNC_KEY 와 같은 글자(그 파일들이 들어오면 상수로 바꿔 묶기).
-  const gone = ["robom:rest:v1", "robom:days-sync:v1", "robom:days:v1"];
+  // 키 이름은 쓰는 쪽 상수에서 가져와요. 상수 글자가 바뀌면 PERSON_KEYS 접두어(robom:rest: · robom:days-sync:)와 방침 표도 같이 봐야 해서 글자도 박아 둬요.
+  assert.deepEqual([REST_STORAGE_KEY, DAYS_SYNC_KEY], ["robom:rest:v1", "robom:days-sync:v1"]);
+  const gone = [REST_STORAGE_KEY, DAYS_SYNC_KEY, DAYS_STORAGE_KEY];
   const kept = ["robom:last-provider", "robom:plan-day:v1", "robom:train-fit:v1", "robom:relevel:v1"];
-  local.setItem("robom:rest:v1", JSON.stringify({ v: 1, dates: ["2026-12-13"], pushed: [] }));
-  local.setItem("robom:days-sync:v1", JSON.stringify({ v: 1, since: null, lines: { a: 1 }, gone: {} }));
-  for (const key of ["robom:days:v1", ...kept]) local.setItem(key, "1");
+  local.setItem(REST_STORAGE_KEY, JSON.stringify({ v: 1, dates: ["2026-12-13"], pushed: [] }));
+  local.setItem(DAYS_SYNC_KEY, JSON.stringify({ v: 1, since: null, lines: { a: 1 }, gone: {} }));
+  for (const key of [DAYS_STORAGE_KEY, ...kept]) local.setItem(key, "1");
 
   await signOut();
 
