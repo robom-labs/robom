@@ -1,0 +1,222 @@
+{
+ "_note": "scripts/build-sky-art.mjs 가 만듦. 손으로 고치지 않기.",
+ "weathers": [
+  "clear",
+  "cloud",
+  "overcast",
+  "rain",
+  "snow",
+  "fog"
+ ],
+ "times": [
+  "day",
+  "sunset",
+  "night"
+ ],
+ "widths": {
+  "wide": [
+   960,
+   1280,
+   1920
+  ],
+  "tall": [
+   540,
+   720,
+   1080
+  ]
+ },
+ "budget": {
+  "wide": {
+   "960": 30000,
+   "1280": 40000,
+   "1920": 120000
+  },
+  "tall": {
+   "540": 30000,
+   "720": 40000,
+   "1080": 100000
+  }
+ },
+ "bytes": {
+  "wide/sky-clear-day": [
+   25542,
+   35476,
+   113026
+  ],
+  "wide/sky-clear-sunset": [
+   16018,
+   22992,
+   79788
+  ],
+  "wide/sky-clear-night": [
+   16120,
+   21594,
+   67280
+  ],
+  "wide/sky-cloud-day": [
+   17732,
+   24266,
+   73308
+  ],
+  "wide/sky-cloud-sunset": [
+   20724,
+   29200,
+   92630
+  ],
+  "wide/sky-cloud-night": [
+   16808,
+   23198,
+   70388
+  ],
+  "wide/sky-overcast-day": [
+   11812,
+   16282,
+   48790
+  ],
+  "wide/sky-overcast-sunset": [
+   10570,
+   15242,
+   47198
+  ],
+  "wide/sky-overcast-night": [
+   10850,
+   14950,
+   47128
+  ],
+  "wide/sky-rain-day": [
+   19322,
+   27352,
+   84986
+  ],
+  "wide/sky-rain-sunset": [
+   17674,
+   24908,
+   76492
+  ],
+  "wide/sky-rain-night": [
+   14040,
+   20290,
+   73390
+  ],
+  "wide/sky-snow-day": [
+   13798,
+   18988,
+   56512
+  ],
+  "wide/sky-snow-sunset": [
+   18698,
+   25616,
+   81976
+  ],
+  "wide/sky-snow-night": [
+   21402,
+   28156,
+   86322
+  ],
+  "wide/sky-fog-day": [
+   14080,
+   19414,
+   63852
+  ],
+  "wide/sky-fog-sunset": [
+   13048,
+   18526,
+   58920
+  ],
+  "wide/sky-fog-night": [
+   10026,
+   14874,
+   48642
+  ],
+  "tall/sky-clear-day": [
+   22180,
+   30138,
+   87840
+  ],
+  "tall/sky-clear-sunset": [
+   15394,
+   21628,
+   67498
+  ],
+  "tall/sky-clear-night": [
+   18696,
+   25444,
+   72742
+  ],
+  "tall/sky-cloud-day": [
+   19564,
+   26514,
+   73772
+  ],
+  "tall/sky-cloud-sunset": [
+   23838,
+   32626,
+   95852
+  ],
+  "tall/sky-cloud-night": [
+   19472,
+   26270,
+   72624
+  ],
+  "tall/sky-overcast-day": [
+   15042,
+   20652,
+   60236
+  ],
+  "tall/sky-overcast-sunset": [
+   13762,
+   19234,
+   59842
+  ],
+  "tall/sky-overcast-night": [
+   14416,
+   19894,
+   63118
+  ],
+  "tall/sky-rain-day": [
+   21608,
+   30232,
+   90488
+  ],
+  "tall/sky-rain-sunset": [
+   20258,
+   28270,
+   82566
+  ],
+  "tall/sky-rain-night": [
+   20074,
+   28232,
+   88620
+  ],
+  "tall/sky-snow-day": [
+   11786,
+   16780,
+   48452
+  ],
+  "tall/sky-snow-sunset": [
+   16894,
+   23276,
+   70238
+  ],
+  "tall/sky-snow-night": [
+   23288,
+   31186,
+   88040
+  ],
+  "tall/sky-fog-day": [
+   12214,
+   17122,
+   51374
+  ],
+  "tall/sky-fog-sunset": [
+   13960,
+   19624,
+   58356
+  ],
+  "tall/sky-fog-night": [
+   11756,
+   16894,
+   52800
+  ]
+ }
+}

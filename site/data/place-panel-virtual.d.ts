@@ -1,0 +1,5 @@
+// build/place-panel-plugin.ts 가 만드는 가상 모듈(시·도마다 고른 코스 칸의 사진 · 안내 조각).
+declare module "virtual:place-panel" {
+  const loaders: Readonly<Record<string, () => Promise<{ default: import("./place-panel").PanelSido }>>>;
+  export default loaders;
+}

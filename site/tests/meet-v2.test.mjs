@@ -50,11 +50,16 @@ test("부르는 함수 이름 · 인자 이름이 migration 정의와 맞음(필
   const db = fakeDb({
     [LIVE_RPC.createMeetupAt]: { data: { meetup_id: UUID, status: "recruiting" }, error: null },
     [LIVE_RPC.roomGroups]: { data: [], error: null },
+    [LIVE_RPC.listMeetupsIn]: { data: [], error: null },
+    [LIVE_RPC.meetupCountsIn]: { data: [], error: null },
     [LIVE_RPC.listFeed]: { data: [], error: null },
     [LIVE_RPC.listFeedComments]: { data: [], error: null },
   });
   await v2.createMeetupAt(db, base(), NOW);
   await v2.listRoomGroups(db, "서울 마포구");
+  await v2.listMeetupsIn(db, ["서울 마포구", "서울 서대문구"], { from: "2026-12-11T00:00:00Z", limit: 50 });
+  await v2.createMeetupAt(db, { ...base(), pin: { ...base().pin, hint: "편의점 앞" } }, NOW);
+  await v2.meetupCountsIn(db, ["서울 구로구"]);
   await v2.joinDongRoom(db, "서울 마포구", true);
   await v2.joinRaceRoom(db, "seoul-marathon-2027", true);
   await v2.listFeed(db, { scope: "region", region: "서울", cursor: { before: "2026-12-11T00:00:00Z", beforeId: UUID }, limit: 10 });
@@ -65,7 +70,7 @@ test("부르는 함수 이름 · 인자 이름이 migration 정의와 맞음(필
   await v2.deleteFeedPost(db, UUID);
   await v2.deleteFeedComment(db, UUID);
   const used = new Set(db.calls.map((c) => c.fn));
-  for (const fn of ["create_meetup_at", "list_room_groups", "join_dong_room", "join_race_room", "list_feed", "create_feed_post", "cheer_post", "add_feed_comment", "list_feed_comments", "delete_feed_post", "delete_feed_comment"]) {
+  for (const fn of ["create_meetup_at", "list_meetups_in", "meetup_counts_in", "list_room_groups", "join_dong_room", "join_race_room", "list_feed", "create_feed_post", "cheer_post", "add_feed_comment", "list_feed_comments", "delete_feed_post", "delete_feed_comment"]) {
     assert.ok(used.has(fn), `${fn} 을 부름`);
   }
   for (const { fn, args } of db.calls) {
@@ -281,4 +286,98 @@ test("방 실시간은 보이는 동안만 구독(숨기면 끊고 · 돌아오�
 test("이 파일은 금지 길을 쓰지 않음(표 직접 쓰기 · 서비스 열쇠 · 주소창)", () => {
   const src = readFileSync(fileURLToPath(new URL("../lib/live/meet-v2.ts", import.meta.url)), "utf8").replace(/\/\/[^\n]*/g, "");
   for (const bad of [/\.insert\(/, /\.query\(/, /service_role/i, /location\./, /localStorage/, /console\./]) assert.doesNotMatch(src, bad);
+});
+
+// ── ⑲ 19-S2: 눈에 띄는 것(pin.hint) · 여러 동네 정모 목록 ──
+test("pin.hint: 빈칸 줄여 보냄 · 빈 글이면 안 보냄(옛 모양) · 40자 넘으면 서버와 같은 한 줄", () => {
+  const P = (pin) => v2.meetupV2Problem({ ...base(), pin }, NOW);
+  assert.equal(P({ ...base().pin, hint: "나".repeat(40) }), null);
+  assert.equal(P({ ...base().pin, hint: "나".repeat(41) }).code, "PIN_HINT");
+  assert.equal(P({ ...base().pin, hint: "   " }), null);
+  assert.equal(v2.MEETUP_V2_LIMITS.pinHintMax, 40);
+  assert.ok(SQL.includes("char_length(pin_hint) between 1 and 40") && SQL.includes("char_length(v_hint) > 40"), "40자 = 서버 제약 · 검사");
+  assert.deepEqual(v2.meetupV2Payload({ ...base(), pin: { ...base().pin, hint: "  편의점 앞   ·  2번 출구 " } }).pin,
+    { lat: 37.5501, lon: 126.9101, label: "망원 유수지 입구", hint: "편의점 앞 · 2번 출구" });
+  for (const hint of [undefined, null, "", "   "]) {
+    assert.deepEqual(v2.meetupV2Payload({ ...base(), pin: { ...base().pin, hint } }).pin, { lat: 37.5501, lon: 126.9101, label: "망원 유수지 입구" }, `hint ${JSON.stringify(hint)} → 키 없음`);
+  }
+});
+
+test("createMeetupAt: 돌려받은 pin.hint 는 있을 때만 붙임", async () => {
+  const answer = (pin) => fakeDb({ [LIVE_RPC.createMeetupAt]: { data: { meetup_id: UUID, status: "recruiting", pin }, error: null } });
+  const a = await v2.createMeetupAt(answer({ lat: 37.5501, lon: 126.9101, label: "망원나들목 앞", hint: "편의점 앞" }), base(), NOW);
+  assert.deepEqual(a.ok && a.data.pin, { lat: 37.5501, lon: 126.9101, label: "망원나들목 앞", hint: "편의점 앞" });
+  const b = await v2.createMeetupAt(answer({ lat: 37.5501, lon: 126.9101, label: "망원나들목 앞" }), base(), NOW);
+  assert.deepEqual(b.ok && b.data.pin, { lat: 37.5501, lon: 126.9101, label: "망원나들목 앞" });
+});
+
+test("listMeetupsIn: 동네 이름만 보냄(좌표 0) · 겹침 · 빈 값 빼기 · 30곳 · 200줄 · 줄 → 화면 모양", async () => {
+  const db = fakeDb({ [LIVE_RPC.listMeetupsIn]: { data: [
+    { id: UUID, host_id: UUID, room_id: null, meet_place_id: UUID, region_code: "서울 마포구", title: "망원 새벽", description: "", starts_at: "2026-12-14T22:00:00Z",
+      distance_m: null, pace_label: "5:30", beginner_welcome: true, capacity: 12, going_count: 1, status: "recruiting", masked: false, attendance_checked_at: null,
+      pin_lat: 37.5501, pin_lon: 126.9102, pin_label: "망원나들목 앞", pin_hint: "편의점 앞", pace_groups: ["5:30", "walkrun"], distance_m2: 500, capacity2: 2, min_members2: 2, going_count2: 1,
+      place_name: "망원한강공원", place_category: "park", place_lat: 37.555, place_lon: 126.897, my_status: "going" },
+    { id: UUID, host_id: UUID, room_id: "c-x", meet_place_id: UUID, region_code: "서울 마포구", title: "옛 정모", description: "설명", starts_at: "2026-12-15T22:00:00Z",
+      distance_m: 10000, pace_label: "6:00", beginner_welcome: false, capacity: 10, going_count: 3, status: "confirmed", masked: false, attendance_checked_at: null,
+      pin_lat: null, pin_lon: null, pin_label: null, pin_hint: null, pace_groups: null, distance_m2: null, capacity2: null, min_members2: null, going_count2: null,
+      place_name: "망원한강공원", place_category: "park", place_lat: 37.555, place_lon: 126.897, my_status: null },
+  ], error: null } });
+  const r = await v2.listMeetupsIn(db, [" 서울 마포구 ", "서울 마포구", "", "서울 서대문구"]);
+  assert.ok(r.ok);
+  assert.deepEqual(db.calls[0].args, { p_region_codes: ["서울 마포구", "서울 서대문구"], p_from: null, p_limit: 200 });
+  assert.ok(!JSON.stringify(db.calls[0].args).match(/lat|lon|\d+\.\d{3,}/), "보내는 인자에 좌표 없음");
+  const [a, b] = r.data;
+  assert.deepEqual(a.pin, { lat: 37.5501, lon: 126.9102, label: "망원나들목 앞", hint: "편의점 앞" });
+  assert.equal(a.capacity, 2); assert.equal(a.distanceM, 500); assert.deepEqual(a.paceGroups, ["5:30", "walkrun"]); assert.equal(a.mine, "going");
+  assert.equal(b.pin, null); assert.equal(b.capacity, 10); assert.equal(b.goingCount, 3); assert.equal(b.distanceM, 10000); assert.deepEqual(b.paceGroups, ["6:00"]);
+  assert.deepEqual(b.place, { name: "망원한강공원", category: "park", lat: 37.555, lon: 126.897 });
+  const empty = fakeDb();
+  assert.deepEqual(await v2.listMeetupsIn(empty, ["", " "]), { ok: true, data: [] });
+  assert.equal(empty.calls.length, 0, "동네가 없으면 부르지 않음");
+  const many = Array.from({ length: 31 }, (_, i) => `서울 ${i}구`);
+  assert.equal((await v2.listMeetupsIn(fakeDb(), many)).error.code, "INVALID_INPUT");
+  const big = fakeDb({ [LIVE_RPC.listMeetupsIn]: { data: [], error: null } });
+  await v2.listMeetupsIn(big, ["서울 마포구"], { limit: 999 });
+  assert.equal(big.calls[0].args.p_limit, 200);
+  assert.ok(SQL.includes("cardinality(p_region_codes) not between 1 and 30") && SQL.includes("least(greatest(coalesce(p_limit, 200), 1), 200)"), "30곳 · 200줄 = 서버");
+});
+
+test("장소 고르기 + 눈에 띄는 것: 맨 위 hint 로 보냄 · 핀이면 pin.hint · 입력 30자 / 서버 40자 · 돌려받은 hint", async () => {
+  const place = { ...base(), pin: null, placeId: UUID };
+  assert.deepEqual(v2.meetupV2Payload({ ...place, hint: "  남문   앞 " }).hint, "남문 앞");
+  assert.equal(v2.meetupV2Payload({ ...place, hint: "  " }).hint, undefined, "빈 글이면 안 보냄");
+  assert.equal(v2.meetupV2Payload({ ...base(), hint: "2번 출구 쪽" }).pin.hint, "2번 출구 쪽", "핀이면 pin.hint 로");
+  assert.equal(v2.meetupV2Payload({ ...base(), hint: "2번 출구 쪽" }).hint, undefined, "두 칸에 다 보내지 않음(서버 INVALID_INPUT)");
+  assert.equal(v2.meetupV2Problem({ ...place, hint: "라".repeat(41) }, NOW).code, "PIN_HINT");
+  assert.equal(v2.meetupV2Problem({ ...place, hint: "라".repeat(40) }, NOW), null);
+  assert.equal(v2.MEETUP_V2_LIMITS.pinHintInputMax, 30);
+  assert.ok(SQL.includes("'with_room', 'hint')"), "create_meetup_at 이 hint 칸을 앎");
+  const db = fakeDb({ [LIVE_RPC.createMeetupAt]: { data: { meetup_id: UUID, status: "recruiting", pin: null, hint: "남문 앞" }, error: null } });
+  const r = await v2.createMeetupAt(db, { ...place, hint: "남문 앞" }, NOW);
+  assert.equal(r.ok && r.data.hint, "남문 앞");
+  assert.deepEqual(db.calls[0].args.p.hint, "남문 앞");
+  const row = v2.toMeetupInRegion({ id: UUID, host_id: UUID, meet_place_id: UUID, title: "t", starts_at: "2026-12-14T22:00:00Z", status: "recruiting", capacity: 10, going_count: 1, pin_lat: null, pin_lon: null, pin_hint: "남문 앞" });
+  assert.equal(row.pin, null); assert.equal(row.hint, "남문 앞");
+});
+
+test("meetupCountsIn(손님용): 동네 이름만 보냄(기간 고정) · 동네마다 한 줄 · 1~2 는 수 없이 few", async () => {
+  const db = fakeDb({ [LIVE_RPC.meetupCountsIn]: { data: [
+    { region_code: "서울 구로구", meetups: 5, few: false },
+    { region_code: "서울 양천구", meetups: null, few: true },
+    { region_code: "서울 금천구", meetups: 2, few: false },   // 서버가 실수로 숫자를 줘도 화면엔 안 씀
+  ], error: null } });
+  const r = await v2.meetupCountsIn(db, [" 서울 구로구", "서울 구로구", "서울 양천구", "서울 금천구"]);
+  assert.ok(r.ok);
+  assert.deepEqual(db.calls[0].args, { p_region_codes: ["서울 구로구", "서울 양천구", "서울 금천구"] }, "기간 인자 없음");
+  assert.deepEqual(r.data, { regions: [
+    { code: "서울 구로구", meetups: 5, few: false },
+    { code: "서울 양천구", meetups: null, few: true },
+    { code: "서울 금천구", meetups: null, few: true },
+  ] });
+  const none = fakeDb();
+  assert.deepEqual(await v2.meetupCountsIn(none, []), { ok: true, data: { regions: [] } });
+  assert.equal(none.calls.length, 0);
+  assert.equal((await v2.meetupCountsIn(fakeDb(), Array.from({ length: 31 }, (_, i) => `서울 ${i}구`))).error.code, "INVALID_INPUT");
+  assert.equal(v2.meetupCountsIn.length, 2, "기간 옵션 없음");
+  assert.ok(SQL.includes("function public.meetup_counts_in(p_region_codes text[])\nreturns table (region_code text, meetups integer, few boolean)"), "서버 모양과 같음");
 });
