@@ -155,6 +155,20 @@ test("✕ 로 닫은 되돌리기가 아직 가는 중에 새 창을 열면(고�
   stack.dispose();
 });
 
+test("✕ · Esc 로 닫은 직후엔 칸 표시가 남고, 되돌리기가 끝나야 사라진다 — e2e settled(새로 고침 · 다른 쪽 가기 전)가 기다리는 신호", async () => {
+  const win = fakeHost();
+  const stack = createBackStack(win.host);
+  const release = stack.open(() => {});
+  release();
+  assert.equal(win.state[LAYER_MARK].depth, 1, "닫은 그 순간: 아직 창의 칸(되돌리기 전)");
+  await Promise.resolve();
+  assert.equal(win.state[LAYER_MARK].depth, 1, "history.go 를 불렀어도 끝나기 전엔 그대로 — 이때 새로 고치면 유령 칸에서 시작");
+  await tick(); await tick();
+  assert.equal(win.state?.[LAYER_MARK], undefined, "되돌리기가 끝나면 표시 없음 = 닫기 끝");
+  assert.equal(win.index, 0);
+  stack.dispose();
+});
+
 test("되돌리기를 기다리던 새 창이 칸을 쌓기 전에 닫히면 되돌릴 칸이 없다(쪽을 떠나지 않음)", async () => {
   const win = fakeHost("https://robom.test/races/");
   win.navigate("https://robom.test/today/");
