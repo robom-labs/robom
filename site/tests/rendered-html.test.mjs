@@ -446,6 +446,20 @@ test("앱 틀(v2 틀 1차 · 판 Frames · ⑲ 62-2): PC 5묶음 13줄 · 아이
   assert.match(gym, /<nav class="tr-tabs" aria-label="훈련 종류">[\s\S]*<a href="\/train\/gym\/" class="ui-seg-btn" aria-current="page">근력</);
 });
 
+test("틀 1차 새 쪽(/train/gym/ · /train/diet/ · /meet/feed/) 정적 HTML 설명 글 0 — 동작 자세히 닫힘 · ⓘ · 사람이 쓴 글은 브라우저에서", async () => {
+  const gym = visibleHtml(await (await render("/train/gym/")).text());
+  assert.doesNotMatch(gym, /class="ui-card tr-mdet"|<figcaption|class="tr-part-role"/, "근력: 동작 자세히는 눌러야 열림 · 그림 아래 풀이 없음");
+  assert.equal(countOccurrences(gym, 'aria-pressed="true"><span class="tr-th"'), 0, "근력: 처음엔 고른 동작 없음");
+  assert.match(gym, /class="tr-part-head"[\s\S]*?class="idot-body" hidden="">달릴 때: /, "근력: 달릴 때는 ⓘ 안");
+  const diet = visibleHtml(await (await render("/train/diet/")).text());
+  assert.match(diet, /id="tr-rc-title" class="tr-h">회복<\/h3>[\s\S]*?class="idot-body" hidden="">회복 기준 · /, "식단: 회복 기준은 ⓘ 안");
+  const feed = visibleHtml(await (await render("/meet/feed/")).text());
+  assert.equal(countOccurrences(feed, 'class="mt-feed-text mt-feed-skel" aria-hidden="true"'), 8, "피드: 글 8칸은 빈 틀");
+  assert.doesNotMatch(feed, /class="mt-feed-text">|class="mt-meter-band" data-band/, "피드: 피드 글 · 온도 구간 글 없음");
+  assert.match(feed, /<p class="mt-meter-band" aria-hidden="true">/, "피드: 온도 구간 자리는 빈 줄");
+  assert.doesNotMatch(feed.slice(feed.indexOf('class="mt-roomlist"')), /<small>[^<]*: /, "피드: 톡 미리보기 없음");
+});
+
 test("옛 주소 /train/ 은 진짜 주소로 넘긴다(#gym·#diet·#훈련 포함) · 새 주소는 검색에 올리지 않는다(v2 틀 1차)", async () => {
   assert.deepEqual(movedFrameRoutes, ["/train/"]);
   const html = await (await render("/train/")).text();

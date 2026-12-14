@@ -547,6 +547,11 @@ try {
       assert.equal(await page.locator("#tr-part-title").innerText(), "종아리");
       await page.locator(".tr-inset").click();
       await page.waitForSelector(".tr-stage .tr-full");
+      // 동작 자세히는 처음엔 닫힘(정적 HTML 설명 글 0) — 동작을 눌러 열면 같은 틀 7줄.
+      assert.equal(await page.locator(".tr-mdet").count(), 0, "동작 자세히: 누르기 전 닫힘");
+      await page.locator(".tr-movelist button").first().click();
+      await page.locator(".tr-mdet").waitFor();
+      assert.equal(await page.locator(".tr-movelist button[aria-pressed=\"true\"]").count(), 1, "누른 동작 하나 켜짐");
       assert.equal(await page.locator(".tr-mtb tr").count(), 7, "동작 자세히: 같은 틀 7줄");
       await page.locator('.tr-pgs button:has-text("러너 종아리 강화")').click();
       assert.equal(await page.locator(".tr-wk button").count(), 4, "4주 프로그램");
