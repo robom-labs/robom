@@ -574,6 +574,8 @@ export function KoreaMap({
         ))}
         {drawnLines.map((line) => {
           const d = line.path.map(([lat, lng], index) => { const [x, y] = project(lat, lng); return `${index ? "L" : "M"}${x.toFixed(4)} ${y.toFixed(4)}`; }).join("");
+          // 자료로만 있는 선(검수 전): 얇고 옅게, 출발 · 1km 표시 없음(달리는 차례 없음).
+          if (line.faint) return <path key={line.id} d={d} className="kmap-fline" data-on={line.id.split("~")[0] === selectedId || undefined} strokeWidth={3 * unit} style={line.color ? { stroke: line.color } : undefined} aria-hidden="true" />;
           if (line.direction) {
             // 달리는 방향이 있는 선: 화면 px 로 그려(화살표 간격이 배율과 상관없이 같게) scale(unit) 으로 지도 평면에 얹는다.
             const px = ([lat, lng]: readonly [number, number]) => { const [x, y] = project(lat, lng); return [x / unit, y / unit] as const; };
@@ -593,7 +595,7 @@ export function KoreaMap({
             </g>
           );
         })}
-        {features.kmTicks && drawnLines.flatMap((line) => kmTicks(line.path).map((mark) => {
+        {features.kmTicks && drawnLines.filter((line) => !line.faint).flatMap((line) => kmTicks(line.path).map((mark) => {
           const [x, y] = project(mark.at[0], mark.at[1]);
           return (
             <g key={`${line.id}-${mark.km}`} className="kmap-km" transform={place({ x, y })} aria-hidden="true">
@@ -602,7 +604,7 @@ export function KoreaMap({
             </g>
           );
         }))}
-        {features.start && drawnLines.filter((line) => !line.direction).map((line) => {
+        {features.start && drawnLines.filter((line) => !line.direction && !line.faint).map((line) => {
           const [x, y] = project(line.path[0][0], line.path[0][1]);
           // 출발점이 고른 핀 바로 밑이면(28px 안) 알약을 오른쪽으로 비켜 핀에 가리지 않게.
           const dx = selected && line.id === selectedId && Math.hypot(selected.x - x, selected.y - y) / unit < 28 ? 40 : 0;
