@@ -95,6 +95,18 @@ export const LIVE_RPC = {
   roomGroups: "list_room_groups",
   joinDongRoom: "join_dong_room",
   joinRaceRoom: "join_race_room",
+  // v2s 알림·피드 — 피드 2차(feed-v2.ts) · 알림 바탕 웹 + 앱(notify-v2.ts). 스위치를 안 켜면 옛 동작 그대로
+  listFeed2: "list_feed2",
+  attachFeedPhoto: "attach_feed_photo",
+  removeFeedPhoto: "remove_feed_photo",
+  feedPrefs: "get_feed_prefs",
+  setFeedPrefs: "set_feed_prefs",
+  pushSubscribe: "push_subscribe",
+  pushUnsubscribe: "push_unsubscribe",
+  notifyPrefs: "get_notify_prefs",
+  setNotifyPrefs: "set_notify_prefs",
+  appPushRegister: "app_push_register",
+  appPushUnregister: "app_push_unregister",
   // v2s ⑱ 톡 — 방장 · 권한 · 왕관 · 여러 창(20261212100000_v2s_talk_roles). 쓰는 법: work/v2-server/TALK_API.md · 창구 lib/live/talk-v2.ts
   talkUnreadCounts: "talk_unread_counts",
   talkBadges: "talk_badges",
