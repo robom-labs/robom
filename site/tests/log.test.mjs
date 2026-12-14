@@ -57,7 +57,7 @@ test("기록(⑱-7)은 이 기기의 기록 화면: 서버 그림은 머리 + �
   assert.match(addHtml, /class="sh-preview"/);
 });
 
-test("기록 상세는 빵부스러기·200m 가린 지도·숫자·목표·1km·심박·잠긴 카드 하나·오른쪽 칸 순서·공유 버튼을 그린다", async () => {
+test("기록 상세는 빵부스러기·200m 가린 지도·숫자·목표·1km·심박·잠긴 카드 하나·오른쪽 칸 순서·기록 카드 버튼을 그린다", async () => {
   const titles = new Set();
   for (const path of logRoutes) {
     const response = await render(path);
@@ -75,9 +75,15 @@ test("기록 상세는 빵부스러기·200m 가린 지도·숫자·목표·1km�
     assert.match(visible, /<nav class="ui-crumb"[^>]*><a[^>]*href="\/log\/"[^>]*>기록<\/a>/, `${path}: 빵부스러기`);
     assert.match(visible, /<svg class="lgm"/, `${path}: 지도`);
     assert.match(text, /출발·도착 200m 가림/, `${path}: 집 근처 가림`);
-    // 코랄은 "공유 카드 만들기"(PC 머리 + 휴대폰 맨 아래 고정, 화면마다 하나만 보인다)
+    // 코랄은 "기록 카드"(PC 머리 + 휴대폰 맨 아래 고정, 화면마다 하나만 보인다) — 20-P2: 옛 공유 카드 창 대신 카드 · [저장] 칸(#lgd-cert)으로 간다
     assert.equal(count(visible, "ui-btn--primary"), 2, `${path}: 코랄`);
-    assert.equal(count(text, "공유 카드 만들기"), 2, `${path}: 공유 버튼`);
+    assert.equal(count(visible, 'href="#lgd-cert"'), 2, `${path}: 코랄 둘 다 기록 카드 칸으로`);
+    assert.equal(count(visible, 'id="lgd-cert"'), 1, `${path}: 기록 카드 칸 하나(코랄이 갈 곳)`);
+    assert.equal(count(visible, 'data-cert-box="record"'), 1, `${path}: 기록 카드`);
+    assert.equal(count(visible, "data-cert-save"), 1, `${path}: [저장] 하나`);
+    assert.equal(count(visible, "data-cert-go"), 0, `${path}: 미리 보기 기록 = [인증] 없음`);
+    assert.equal(count(text, "공유 카드 만들기"), 0, `${path}: 옛 공유 버튼 없음`);
+    assert.equal(count(visible, "lgd-share"), 0, `${path}: 옛 공유 카드 창 없음`);
     // 잠긴 카드는 옛 길(paid)에서만 하나 · 열림이면 정해 둔 그림뿐이라 숨김(22-P1)
     assert.equal(count(visible, 'class="ui-card lgd-deep"'), premiumVisible ? 1 : 0, `${path}: 더 깊이 카드`);
     // 오른쪽 칸 순서: 코치 → 날씨 → 신발 → 출처

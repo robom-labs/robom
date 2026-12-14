@@ -215,36 +215,6 @@
 .lgd-pager { display: flex; gap: 8px; flex-wrap: wrap; }
 .lgd-fab { display: none; }
 
-/* 공유 카드 창 */
-.lgd-share { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 24px; align-items: start; }
-.lgd-card-prev { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 18px; min-height: 330px; border-radius: 20px; background: linear-gradient(160deg, var(--dark-1), var(--dark-2)); color: #fff; }
-.lgd-card-top { display: flex; justify-content: space-between; align-items: center; }
-.lgd-card-top b { color: var(--coral); font-size: 18px; font-weight: 900; }
-.lgd-card-top .num { font-size: 14px; color: #dbe3ee; }
-.lgd-card-prev svg { width: 100%; height: auto; }
-.lgd-card-route { fill: none; stroke: var(--coral); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 6px rgba(243, 95, 70, .6)); }
-.lgd-card-big { font-size: 64px; margin: 18px 0 8px; color: var(--coral); }
-.lgd-card-big small { font-size: 18px; color: #dbe3ee; }
-.lgd-card-prev figcaption { margin-top: auto; }
-.lgd-card-prev figcaption > small { color: #dbe3ee; font-size: 12px; font-weight: 700; }
-.lgd-card-km { display: flex; align-items: baseline; gap: 4px; }
-.lgd-card-km b { font-size: 56px; }
-.lgd-card-km span { color: var(--coral); font-weight: 900; }
-.lgd-card-sub { display: flex; align-items: flex-end; gap: 16px; margin-top: 6px; }
-.lgd-card-sub > span { display: flex; flex-direction: column; }
-.lgd-card-sub small { color: #b9c6d8; font-size: 12px; font-weight: 700; }
-.lgd-card-sub b { font-size: 24px; }
-.lgd-card-sub em { margin-left: auto; color: #ffc24a; font-size: 12px; font-weight: 900; }
-.lgd-share-opts { display: flex; flex-direction: column; gap: 10px; }
-.lgd-designs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.lgd-designs button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); font-weight: 900; }
-.lgd-designs button:hover:not(:disabled) { background: var(--hover); }
-.lgd-designs button[aria-pressed="true"] { background: var(--coral-tint); box-shadow: inset 0 0 0 2px var(--coral); color: var(--coral-ink); }
-.lgd-designs button:disabled { cursor: not-allowed; color: var(--sub); background: #faf7f4; }
-.lgd-shows { display: flex; gap: 8px; flex-wrap: wrap; }
-.lgd-share-note { color: var(--sub); font-size: 12.5px; font-weight: 700; }
-.lgd-share-acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
-
 /* 보통 PC */
 @media (max-width: 1439px) {
   .lgd-nums-km b { font-size: 64px; }
@@ -301,8 +271,6 @@
   .lgd-bottom { flex-direction: column; align-items: stretch; }
   .lgd-fab { display: block; position: fixed; left: 16px; right: 16px; bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom, 0px) + 10px); z-index: 25; }
   .lgd-fab .ui-btn { box-shadow: var(--shadow-pop); }
-  .lgd-share { grid-template-columns: 1fr; }
-  .lgd-card-prev { min-height: 0; }
 }
 
 /* 워치만 잰 기록의 케이던스 칸: "이 기기는 안 줌" 한 줄 */

@@ -49,6 +49,13 @@ export function installFakeCert({ me, enabled, cert, routeOn = true, cards }) {
   const load = () => { try { return JSON.parse(sessionStorage.getItem(KEY) ?? "null") ?? seed(); } catch { return seed(); } };
   const save = (state) => sessionStorage.setItem(KEY, JSON.stringify(state));
   const calls = [];
+  // 서버 함수 부름은 탭이 사는 동안 따로도 남겨요(쪽이 통째로 바뀌면 window.__liveCalls 는 새로 시작해요 —
+  // 글쓰기는 올린 뒤 window.location.href 로 글 화면에 가서, 올리기 부름을 글 화면에서 세면 늘 0이었어요).
+  const SENT_KEY = `${KEY}:sent`;
+  const noteRpc = (fn, args) => {
+    calls.push({ rpc: fn, args });
+    try { sessionStorage.setItem(SENT_KEY, JSON.stringify([...JSON.parse(sessionStorage.getItem(SENT_KEY) ?? "[]"), { rpc: fn, args }])); } catch { /* 저장소가 막힌 쪽은 이 쪽 부름만 */ }
+  };
   const ok = (data) => ({ data, error: null });
   const bad = (code, hint) => ({ data: null, error: { message: code, code: "P0001", hint } });
   // 서버(#240)처럼: faces 는 늘 route → stats · 길 스위치 꺼짐 = 길 빼고 faces 에서도 route 뺌 · 손님 = 길 자료 0 + routeLocked(길 저장됨 · 스위치 켜짐 · 동의).
@@ -95,7 +102,7 @@ export function installFakeCert({ me, enabled, cert, routeOn = true, cards }) {
   window.__liveCalls = calls;
   window.__robomLiveDb = {
     async rpc(fn, args = {}) {
-      calls.push({ rpc: fn, args });
+      noteRpc(fn, args);
       const state = load();
       if (!enabled && /board/.test(fn)) return bad("BOARD_OFF");
       const answer = (rpcs[fn] ?? (() => ok(null)))(state, args);
@@ -163,11 +170,13 @@ export async function openBrowser(port) {
   }
   const noOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
   const calls = (page, fn) => page.evaluate((name) => window.__liveCalls.filter((call) => call.rpc === name), fn);
+  /** 이 탭에서 부른 서버 함수 전부(쪽이 통째로 바뀌어도 남음 — 올린 뒤 글 화면에서 "올리기 1번"을 셀 때). calls 는 지금 쪽 것만. */
+  const sentEver = (page, fn) => page.evaluate((name) => JSON.parse(sessionStorage.getItem("__fakeCert:sent") ?? "[]").filter((call) => call.rpc === name), fn);
   /** 네트워크 · 서버 부름에 위도 · 경도 · GPX 0(63-4 합격선). */
   const noCoords = (text) => !/"(lat|lon|lng|latitude|longitude|gpx)"|\b3\d\.\d{4,}|\b12\d\.\d{4,}/i.test(text);
   async function close() {
     await browser.close();
     server?.close?.();
   }
-  return { baseUrl, withPage, open, axe, fit, noOverflow, calls, noCoords, close };
+  return { baseUrl, withPage, open, axe, fit, noOverflow, calls, sentEver, noCoords, close };
 }
