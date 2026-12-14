@@ -26,3 +26,31 @@ export function decodeState<K extends string>(query: string, shape: Record<K, "n
   }
   return out;
 }
+
+/** 기본값 모양 → 받는 칸 모양(숫자 칸은 "n", 글 칸은 "s"). */
+export const shapeOf = <K extends string>(defaults: Record<K, number | string>) =>
+  Object.fromEntries(Object.entries(defaults).map(([key, value]) => [key, typeof value === "number" ? "n" : "s"])) as Record<K, "n" | "s">;
+
+/** 기기에 기억한 글(JSON) → 아는 칸만(숫자는 숫자, 글은 40자까지). 깨진 글이면 {}. */
+export function readStoredState<K extends string>(raw: string | null | undefined, shape: Record<K, "n" | "s">): Partial<Record<K, number | string>> {
+  if (!raw) return {};
+  let data: unknown;
+  try { data = JSON.parse(raw); } catch { return {}; }
+  if (!data || typeof data !== "object") return {};
+  const out: Partial<Record<K, number | string>> = {};
+  for (const key of Object.keys(shape) as K[]) {
+    const value = (data as Record<string, unknown>)[key];
+    if (shape[key] === "n" ? typeof value === "number" && Number.isFinite(value) : typeof value === "string" && value.length <= 40) out[key] = value as number | string;
+  }
+  return out;
+}
+
+/** 열 때 값: 기본 < 기기에 기억한 값 < 주소(받은 링크) 차례. 주소는 share 칸만 읽는다(몸 값은 주소로 안 받음). */
+export function startState<T extends ToolState>(defaults: T, stored: Partial<T>, query: string, share: readonly (keyof T & string)[]): T {
+  const shape = shapeOf(defaults);
+  const fromUrl = decodeState(query, Object.fromEntries(share.map((key) => [key, shape[key]])) as Record<string, "n" | "s">);
+  return { ...defaults, ...stored, ...fromUrl } as T;
+}
+
+/** 공유 주소 뒤 글(share 칸만). */
+export const shareQuery = <T extends ToolState>(values: T, share: readonly (keyof T & string)[]) => encodeState(Object.fromEntries(share.map((key) => [key, values[key]])));

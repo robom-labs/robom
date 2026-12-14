@@ -52,6 +52,8 @@ export const SCRIPT_ROUTES = {
   "e2e-page-train.mjs": /^\/(train|plan)\//,
   // 11b: 러닝 도구 모음·도구 쪽 전부(값 기억·공유·마일·회원).
   "e2e-page-tools.mjs": /^\/tools\//,
+  // ⑱-9 러닝 도구 43칸 탭 · 단계 · 옮긴 주소.
+  "e2e-page-tools-tabs.mjs": /^\/tools\//,
   "e2e-page-welcome.mjs": /^\/(login|welcome|auth|today)\//,
 };
 // ⑲ 19-F1 동네 고르기 3판(region-pick): 확인 카드 · 근처 칩 · 자동완성 · 처음 온 사람 · 네트워크 좌표 0(대회 · 코스 쪽에서).
