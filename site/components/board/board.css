@@ -61,6 +61,13 @@
 /* ⑳ 인증: 칩 줄 옆 [목록 | 모아 보기] · 모아 보기(폰 2열 · 태블릿 3열 · PC 5열) · 목록 줄 작은 카드 */
 .bd-chiprow { display: flex; align-items: flex-start; gap: var(--sp-2); min-width: 0; }
 .bd-chiprow .bd-chips { flex: 1; min-width: 0; }
+/* 보기 바꿈 단추(인증)가 있을 때 칩이 단추 밑에 깔리지 않게(가로 넘김 칸 끝에 반쯤 걸친 칩 = 단추에 덮임 · 폰 390).
+   600 넘게: 칩은 단추 자리만큼 비킨 칸 안에서 줄을 꺾어 아래로. 폰: 칩 줄은 폭 전체 가로 넘김(인증 꺼진 게시판과 같음) · 단추는 아랫줄 오른쪽. */
+.bd-chiprow[data-viewsw] .bd-chips { flex-wrap: wrap; overflow: visible; }
+@media (max-width: 599px) {
+  .bd-chiprow[data-viewsw] { flex-wrap: wrap; justify-content: flex-end; }
+  .bd-chiprow[data-viewsw] .bd-chips { flex: 1 0 100%; flex-wrap: nowrap; overflow-x: auto; }
+}
 .bd-viewsw { display: flex; flex: none; gap: 2px; padding: 2px; border-radius: var(--rad-md); background: var(--c-sunken); }
 .bd-viewsw .bd-icbtn[aria-pressed="true"] { background: var(--c-surface); color: var(--c-text); box-shadow: var(--elev-1); }
 .bd-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4) var(--sp-3); margin: 0; padding: 0; list-style: none; }
