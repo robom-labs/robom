@@ -4,6 +4,7 @@ import { BoardPost } from "@/components/board/BoardPost";
 import { AppShell } from "@/components/shell";
 import { pageMeta } from "@/lib/seo";
 import "@/components/board/board.css";
+import "@/components/board/runcard.css";
 
 export const metadata: Metadata = pageMeta({
   title: "게시판 글",
