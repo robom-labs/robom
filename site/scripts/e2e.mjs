@@ -228,7 +228,7 @@ try {
         await side.locator(".sh-rail", { hasText: "훈련" }).click();
         const fly = page.locator(".sh-fly[data-grp=train]");
         await fly.waitFor({ state: "visible" });
-        assert.deepEqual(await fly.locator("a").evaluateAll((els) => els.map((el) => el.getAttribute("href"))), ["/plan/", "/train/run/", "/train/gym/", "/train/diet/"], `${width}: 훈련 펼침`);
+        assert.deepEqual(await fly.locator("a").evaluateAll((els) => els.map((el) => el.getAttribute("href"))), ["/plan/", "/train/run/", "/train/strength/", "/train/diet/"], `${width}: 훈련 펼침`);
         const flyBox = await fly.boundingBox();
         assert.ok(flyBox && flyBox.x >= 76 && flyBox.x + flyBox.width <= width, `${width}: 펼침은 아이콘 줄 오른쪽`);
         await page.keyboard.press("Escape");

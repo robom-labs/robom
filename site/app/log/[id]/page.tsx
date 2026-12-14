@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { AppShell } from "@/components/shell";
 import { DETAIL_SLUGS, getRunDetail } from "@/data/log";
 import { pageMeta } from "@/lib/seo";
+import { EARLY_TAP_SCRIPT } from "@/lib/early-tap-script";
 import { RunDetailView } from "./RunDetailView";
 import "../log.css";
 import "./run.css";
@@ -32,6 +33,7 @@ export default async function RunDetailPage({ params }: { params: Promise<{ id: 
   if (!detail) notFound();
   return (
     <AppShell active="log" preview>
+      <script dangerouslySetInnerHTML={{ __html: EARLY_TAP_SCRIPT }} />
       <RunDetailView detail={detail} />
     </AppShell>
   );
