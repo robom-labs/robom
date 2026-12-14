@@ -138,7 +138,8 @@ export function clockWord(hhmm: string) {
   const [h, m] = hhmm.split(":").map(Number);
   const hour = ((Number.isFinite(h) ? h : 0) % 24 + 24) % 24;
   const word = hour === 0 ? "밤" : hour === 12 ? "낮" : hour < 12 ? "오전" : "오후";
-  return `${word} ${hour % 12 || 12}:${String(Number.isFinite(m) ? m : 0).padStart(2, "0")}`;
+  const minute = String(Number.isFinite(m) ? m : 0).padStart(2, "0");
+  return `${word} ${hour % 12 || 12}:${minute}`;
 }
 
 /** 정모 날짜 보기(24판 §15-7): 큰 글씨 "토 오전 7:00"(오늘·내일은 "오늘 저녁 7:30"), 작은 글씨 "12월 14일 · 3일 뒤". */
