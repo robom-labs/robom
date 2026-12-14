@@ -24,7 +24,7 @@ import {
 import type { RunCard } from "@/lib/runcard";
 import { BoardGate, CatChip, IcPen } from "./parts";
 import { RulesSheet } from "./RulesSheet";
-import { RunCardFace } from "./RunCardView";
+import { cardLabel, RunCardFace } from "./RunCardView";
 import { useBoardCats, useBoardMe, useBoardSwitch } from "./use-board";
 
 export function BoardWrite() {
@@ -35,6 +35,8 @@ const chars = (text: string) => [...text].length;
 const store = () => { try { return window.localStorage; } catch { return null; } };
 const today = () => todayInKorea(new Date());
 const nowMs = () => Date.now();
+/** 붙인 카드 한 장의 면: 길 자료 있으면 길 · 여러 종목이면 묶음 · 아니면 기록 */
+const thumbFace = (card: RunCard): "route" | "combo" | "record" => (card.route ? "route" : card.items.length > 1 ? "combo" : "record");
 
 function WriteOn() {
   const { db } = useBoardSwitch();
@@ -229,8 +231,10 @@ function WriteOn() {
       {isCert && cards.length > 0 && (
         <ul className="bd-cards" aria-label="붙인 카드" data-cert-attached={cards.length}>
           {cards.map((item, index) => (
-            <li key={index} className="bd-cardthumb">
-              <RunCardFace card={item} face={item.route ? "route" : item.items.length > 1 ? "combo" : "record"} />
+            <li key={index} className="bd-cardthumb rc-box">
+              {/* 132px 작은 카드: 그림은 장식(aria-hidden) · 12px 밑 글은 runcard.css 가 뺌 · 이름은 여기 한 줄 */}
+              <RunCardFace card={item} face={thumbFace(item)} decorative />
+              <span className="sr-only">{cardLabel(item, thumbFace(item))}</span>
               {!certEdit && (
                 <button type="button" className="bd-cardx" aria-label={`카드 ${index + 1} 빼기`} onClick={() => removeCard(index)}><IconClose size={18} /></button>
               )}

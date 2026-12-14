@@ -191,7 +191,7 @@ function Tile({ row, onOpen }: { row: BoardRow; onOpen: () => void }) {
   const card = row.card;
   const face = card ? tileFace(card) : null;
   return (
-    <li className="bd-tile">
+    <li className="bd-tile rc-box">
       <A href={boardPostHref(row.id)} onClick={onOpen} aria-label={`${row.title} · ${row.authorNickname ?? ""} · 댓글 ${row.commentCount} · 추천 ${row.upCount}`}>
         {card && face ? <RunCardFace card={card} face={face} /> : <span className="bd-tile-empty">{row.title}</span>}
         <span className="bd-tile-by" aria-hidden="true">

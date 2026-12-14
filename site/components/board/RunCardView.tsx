@@ -19,6 +19,10 @@ const cardDay = (date: string) => {
 type ShownCard = Omit<RunCard, "faces"> & { faces?: readonly string[]; routeLocked?: boolean };
 const cardName = (card: ShownCard) => (card.items.length > 1 ? [...new Set(card.items.map((item) => KIND_LABEL[item.kind]))].join(" + ") : card.items[0]?.label ?? "");
 const pathOf = (pts: [number, number][]) => pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join("");
+/** 글 크기 묶음(viewBox 단위): 카드를 작게 그리는 칸(.rc-box · 모아 보기 · 글쓰기 붙인 카드)에서 화면 12px 밑이 되는 묶음만 CSS 가 빼요(runcard.css).
+ *  rc-fs1 = 46~54(날짜 · 이름표 · 단위 · 칩 · 로봄) · rc-fs2 = 58~77(이름 · km · 1km마다 숫자 · 작은 기록) · rc-fs3 = 92~108(시간 · 페이스 숫자) · 180 넘는 큰 숫자는 늘 남김.
+ *  기본(큰 카드 · 넘겨 보기)은 그대로 다 그려요. */
+const fs = (size: number) => (size < 56 ? " rc-fs1" : size < 80 ? " rc-fs2" : size < 150 ? " rc-fs3" : "");
 
 /** 거리 · 시간 · 페이스 글(카드 한 벌 표기) */
 function numbers(card: ShownCard) {
@@ -27,11 +31,21 @@ function numbers(card: ShownCard) {
   return { km: km !== undefined && km > 0 ? kmCardText(km) : "", time: timeText(card.total.sec), pace: pace ? paceText(pace) : "" };
 }
 
-function Frame({ card, children, label }: { card: ShownCard; children: ReactNode; label: string }) {
+/** 카드 이름(화면 읽기용): 면마다 한 벌 — 그림 svg 의 aria-label 과 바깥 이름표(decorative 일 때)가 같이 써요. */
+export function cardLabel(card: ShownCard, face: Exclude<CardFaceKind, "locked">): string {
+  const n = numbers(card);
+  if (face === "route" && card.route) return `길 카드 · ${n.km}km · ${n.time}`;
+  if (face === "track") return `트랙 카드 · ${n.time}${n.km ? ` · ${n.km}km` : ""}`;
+  if (face === "combo") return `묶음 카드 · 합계 ${timeText(card.total.sec)}`;
+  return `기록 카드 · ${n.km ? `${n.km}km · ` : ""}${n.time}`;
+}
+
+function Frame({ card, children, label, decorative = false }: { card: ShownCard; children: ReactNode; label: string; decorative?: boolean }) {
   const theme = cardTheme(card.theme);
   const id = `rc${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
+  const name = decorative ? { "aria-hidden": true } : { role: "img", "aria-label": label };
   return (
-    <svg className={`rc rc--${theme}`} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} focusable="false">
+    <svg className={`rc rc--${theme}`} viewBox={`0 0 ${W} ${H}`} {...name} focusable="false">
       <defs>
         <linearGradient id={`${id}-bg`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" className="rc-bg0" />
@@ -47,8 +61,8 @@ function Frame({ card, children, label }: { card: ShownCard; children: ReactNode
 function Head({ card, right }: { card: ShownCard; right?: ReactNode }) {
   return (
     <g>
-      <text x="64" y="112" className="rc-sub rc-t" fontSize="50">{cardDay(card.date)}</text>
-      <text x="64" y="186" className="rc-ink rc-t rc-heavy" fontSize="62">{cardName(card)}</text>
+      <text x="64" y="112" className={`rc-sub rc-t${fs(50)}`} fontSize="50">{cardDay(card.date)}</text>
+      <text x="64" y="186" className={`rc-ink rc-t rc-heavy${fs(62)}`} fontSize="62">{cardName(card)}</text>
       {right}
     </g>
   );
@@ -59,7 +73,7 @@ function Mark({ x, y }: { x: number; y: number }) {
   return (
     <g>
       <image href="/brand/robom-logo-96.png" x={x} y={y} width={MASCOT.w} height={MASCOT.h} preserveAspectRatio="xMidYMid meet" />
-      <text x={x + MASCOT.w + 14} y={y + 70} className="rc-ink rc-t rc-heavy" fontSize="54">로봄</text>
+      <text x={x + MASCOT.w + 14} y={y + 70} className={`rc-ink rc-t rc-heavy${fs(54)}`} fontSize="54">로봄</text>
     </g>
   );
 }
@@ -67,9 +81,9 @@ function Mark({ x, y }: { x: number; y: number }) {
 function Stat({ x, y, label, value, unit, size = 108, anchor = "start", hero = false }: { x: number; y: number; label: string; value: string; unit?: string; size?: number; anchor?: "start" | "end"; hero?: boolean }) {
   return (
     <g>
-      <text x={x} y={y} textAnchor={anchor} className="rc-sub rc-t rc-bold" fontSize="50">{label}</text>
-      <text x={x} y={y + size * 1.02} textAnchor={anchor} className={`${hero ? "rc-hero" : "rc-ink"} rc-n`} fontSize={size}>
-        {value}{unit && <tspan className="rc-sub rc-t rc-bold" fontSize="50" dx="8">{unit}</tspan>}
+      <text x={x} y={y} textAnchor={anchor} className={`rc-sub rc-t rc-bold${fs(50)}`} fontSize="50">{label}</text>
+      <text x={x} y={y + size * 1.02} textAnchor={anchor} className={`${hero ? "rc-hero" : "rc-ink"} rc-n${fs(size)}`} fontSize={size}>
+        {value}{unit && <tspan className={`rc-sub rc-t rc-bold${fs(50)}`} fontSize="50" dx="8">{unit}</tspan>}
       </text>
     </g>
   );
@@ -77,13 +91,13 @@ function Stat({ x, y, label, value, unit, size = 108, anchor = "start", hero = f
 
 function Dist({ x, y, km, size, anchor = "start" }: { x: number; y: number; km: string; size: number; anchor?: "start" | "end" }) {
   return (
-    <text x={x} y={y} textAnchor={anchor} className="rc-hero rc-n" fontSize={size}>
-      {km}<tspan className="rc-ink rc-t rc-heavy" fontSize={Math.max(58, Math.round(size * 0.27))} dx="8">km</tspan>
+    <text x={x} y={y} textAnchor={anchor} className={`rc-hero rc-n${fs(size)}`} fontSize={size}>
+      {km}<tspan className={`rc-ink rc-t rc-heavy${fs(Math.max(58, Math.round(size * 0.27)))}`} fontSize={Math.max(58, Math.round(size * 0.27))} dx="8">km</tspan>
     </text>
   );
 }
 
-function RouteFace({ card }: { card: ShownCard }) {
+function RouteFace({ card, decorative }: { card: ShownCard; decorative?: boolean }) {
   const layout = layoutCard({ face: "route", size: "feed", route: card.route, side: card.side });
   const n = numbers(card);
   const pts = card.route && layout.routeBox ? routeToCard(card.route.pts, layout.routeBox) : [];
@@ -93,7 +107,7 @@ function RouteFace({ card }: { card: ShownCard }) {
   const [s0, s1, s2] = layout.stats;
   const mark = layout.mark ?? { x: 64, y: H - 160, w: 240, h: 64 };
   return (
-    <Frame card={card} label={`길 카드 · ${n.km}km · ${n.time}`}>
+    <Frame card={card} label={cardLabel(card, "route")} decorative={decorative}>
       <path d={pathOf(pts)} className="rc-route-glow" />
       <path d={pathOf(pts)} className="rc-route" />
       <Head card={card} />
@@ -105,15 +119,15 @@ function RouteFace({ card }: { card: ShownCard }) {
   );
 }
 
-function TrackFace({ card }: { card: ShownCard }) {
+function TrackFace({ card, decorative }: { card: ShownCard; decorative?: boolean }) {
   const n = numbers(card);
   // 트랙(길 모양 대신 장식): 한 바퀴 전체를 둥근 띠로. 지도 · 길 0 · 부분 채움 없음.
   const t = { x: 150, y: 300, w: 780, h: 400 };
   const r = t.h / 2;
   const d = `M${t.x + r} ${t.y}H${t.x + t.w - r}A${r} ${r} 0 0 1 ${t.x + t.w - r} ${t.y + t.h}H${t.x + r}A${r} ${r} 0 0 1 ${t.x + r} ${t.y}Z`;
   return (
-    <Frame card={card} label={`트랙 카드 · ${n.time}${n.km ? ` · ${n.km}km` : ""}`}>
-      <Head card={card} right={<g><rect x={W - 64 - 150} y="70" width="150" height="80" rx="40" className="rc-chip" /><text x={W - 64 - 75} y="124" textAnchor="middle" className="rc-ink rc-t rc-heavy" fontSize="46">실내</text></g>} />
+    <Frame card={card} label={cardLabel(card, "track")} decorative={decorative}>
+      <Head card={card} right={<g className={fs(46).trim()}><rect x={W - 64 - 150} y="70" width="150" height="80" rx="40" className="rc-chip" /><text x={W - 64 - 75} y="124" textAnchor="middle" className="rc-ink rc-t rc-heavy" fontSize="46">실내</text></g>} />
       <path d={d} className="rc-lane" />
       <path d={d} className="rc-track-done" />
       <Stat x={64} y={960} label="시간" value={n.time} size={180} hero />
@@ -123,7 +137,7 @@ function TrackFace({ card }: { card: ShownCard }) {
   );
 }
 
-function RecordFace({ card }: { card: ShownCard }) {
+function RecordFace({ card, decorative }: { card: ShownCard; decorative?: boolean }) {
   const n = numbers(card);
   const f = card.fields;
   const laps = (f.laps ?? []).slice(0, 5);
@@ -136,18 +150,18 @@ function RecordFace({ card }: { card: ShownCard }) {
   ].filter((item): item is { label: string; value: string; unit?: string } => item !== null).slice(0, 3);
   const top = n.km ? 500 : 420;
   return (
-    <Frame card={card} label={`기록 카드 · ${n.km ? `${n.km}km · ` : ""}${n.time}`}>
-      <Head card={card} right={f.nick ? <g><rect x={W - 64 - 300} y="70" width="300" height="88" rx="44" className="rc-chip" /><text x={W - 64 - 150} y="128" textAnchor="middle" className="rc-ink rc-t rc-heavy" fontSize="46">{f.nick}</text></g> : undefined} />
-      {n.km ? <Dist x={64} y={440} km={n.km} size={270} /> : <text x={64} y={400} className="rc-hero rc-n" fontSize="230">{n.time}</text>}
+    <Frame card={card} label={cardLabel(card, "record")} decorative={decorative}>
+      <Head card={card} right={f.nick ? <g className={fs(46).trim()}><rect x={W - 64 - 300} y="70" width="300" height="88" rx="44" className="rc-chip" /><text x={W - 64 - 150} y="128" textAnchor="middle" className="rc-ink rc-t rc-heavy" fontSize="46">{f.nick}</text></g> : undefined} />
+      {n.km ? <Dist x={64} y={440} km={n.km} size={270} /> : <text x={64} y={400} className={`rc-hero rc-n${fs(230)}`} fontSize="230">{n.time}</text>}
       {n.km && <Stat x={64} y={top + 20} label="시간" value={n.time} />}
       {n.pace && <Stat x={440} y={top + 20} label="페이스" value={n.pace} unit="/km" />}
       <line x1="64" x2={W - 64} y1={top + 190} y2={top + 190} className="rc-rule" />
       {laps.length > 0 && (
         <g>
-          <text x="64" y={top + 270} className="rc-sub rc-t rc-bold" fontSize="50">1km마다</text>
+          <text x="64" y={top + 270} className={`rc-sub rc-t rc-bold${fs(50)}`} fontSize="50">1km마다</text>
           {laps.map((lap, i) => (
             <text key={i} x={64 + (i * (W - 128)) / Math.max(1, laps.length - 1)} y={top + 350} textAnchor={laps.length === 1 ? "start" : i === 0 ? "start" : i === laps.length - 1 ? "end" : "middle"}
-              className={`${lap === fastest && laps.length > 1 ? "rc-line" : "rc-ink"} rc-n`} fontSize="69">{paceText(lap)}</text>
+              className={`${lap === fastest && laps.length > 1 ? "rc-line" : "rc-ink"} rc-n${fs(69)}`} fontSize="69">{paceText(lap)}</text>
           ))}
         </g>
       )}
@@ -159,33 +173,34 @@ function RecordFace({ card }: { card: ShownCard }) {
   );
 }
 
-function ComboFace({ card }: { card: ShownCard }) {
+function ComboFace({ card, decorative }: { card: ShownCard; decorative?: boolean }) {
   const rows = card.items.slice(0, 4);
   return (
-    <Frame card={card} label={`묶음 카드 · 합계 ${timeText(card.total.sec)}`}>
+    <Frame card={card} label={cardLabel(card, "combo")} decorative={decorative}>
       <Head card={card} />
       {rows.map((item, i) => (
         <g key={i}>
-          <text x="64" y={330 + i * 150} className="rc-ink rc-t rc-heavy" fontSize="62">{KIND_LABEL[item.kind]}</text>
-          <text x={W - 64} y={330 + i * 150} textAnchor="end" className="rc-ink rc-n" fontSize="92">
+          <text x="64" y={330 + i * 150} className={`rc-ink rc-t rc-heavy${fs(62)}`} fontSize="62">{KIND_LABEL[item.kind]}</text>
+          <text x={W - 64} y={330 + i * 150} textAnchor="end" className={`rc-ink rc-n${fs(92)}`} fontSize="92">
             {item.km && item.kind !== "strength" ? `${kmCardText(item.km)}km · ${timeText(item.sec)}` : timeText(item.sec)}
           </text>
         </g>
       ))}
       <line x1="64" x2={W - 64} y1={300 + rows.length * 150} y2={300 + rows.length * 150} className="rc-rule" />
-      <text x="64" y={400 + rows.length * 150} className="rc-sub rc-t rc-bold" fontSize="50">합계</text>
-      <text x="64" y={640 + rows.length * 150} className="rc-hero rc-n" fontSize="246">{timeText(card.total.sec)}</text>
+      <text x="64" y={400 + rows.length * 150} className={`rc-sub rc-t rc-bold${fs(50)}`} fontSize="50">합계</text>
+      <text x="64" y={640 + rows.length * 150} className={`rc-hero rc-n${fs(246)}`} fontSize="246">{timeText(card.total.sec)}</text>
       <Mark x={64} y={H - 150} />
     </Frame>
   );
 }
 
-/** 카드 면 하나(길 · 트랙 · 기록 · 묶음). locked 는 HTML(가입 버튼)이라 LockedFace 로. */
-export function RunCardFace({ card, face }: { card: ShownCard; face: Exclude<CardFaceKind, "locked"> }) {
-  if (face === "route" && card.route) return <RouteFace card={card} />;
-  if (face === "track") return <TrackFace card={card} />;
-  if (face === "combo") return <ComboFace card={card} />;
-  return <RecordFace card={card} />;
+/** 카드 면 하나(길 · 트랙 · 기록 · 묶음). locked 는 HTML(가입 버튼)이라 LockedFace 로.
+ *  decorative: 장식(aria-hidden · 이름은 바깥에 cardLabel 로) — 글쓰기 붙인 카드처럼 이름표를 따로 두는 곳. 기본은 그림(role img + 이름). */
+export function RunCardFace({ card, face, decorative }: { card: ShownCard; face: Exclude<CardFaceKind, "locked">; decorative?: boolean }) {
+  if (face === "route" && card.route) return <RouteFace card={card} decorative={decorative} />;
+  if (face === "track") return <TrackFace card={card} decorative={decorative} />;
+  if (face === "combo") return <ComboFace card={card} decorative={decorative} />;
+  return <RecordFace card={card} decorative={decorative} />;
 }
 
 /** 손님: 길 자리 = 회원만 · [가입하고 보기] */
