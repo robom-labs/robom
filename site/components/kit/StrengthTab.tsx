@@ -151,7 +151,7 @@ export function StrengthTab() {
       <button type="button" className={buttonClass({ variant: "primary", block: true, className: "kt-follow kt-follow--bottom" })} onClick={follow} disabled={!items.length}>
         <KitIcon kind="play" size={15} />따라 하기
       </button>
-      <a className="kt-gym" href="/train/#gym">헬스 기록</a>
+      <a className="kt-gym" href="/train/gym/">헬스 기록</a>
       {running && (
         <SeqRunner
           key={running.seq.id + running.built.map((block) => block.items.map((item) => item.move).join()).join("|")}

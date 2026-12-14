@@ -190,11 +190,16 @@ try {
         await made.locator('button[aria-label="닫기"]').click();
         assert.equal(await page.locator(".mf-list .mf-card", { hasText: "1/4명" }).count(), 1, "새 정모 카드 1/4명");
       }
-      // 피드 탭.
-      await page.locator('.mt-tabs button:has-text("피드")').click();
+      // 피드 = 진짜 주소 /meet/feed/(v2 틀 1차). 위 탭은 두 주소를 잇는 링크.
+      assert.equal(await page.locator('.mt-tabs a[href="/meet/feed/"]').count(), 1, `${width}: 피드 탭 = 링크`);
+      await open(page, "/meet/feed/");
+      assert.equal(await page.locator('.mt-tabs a[aria-current="page"]').innerText(), "피드", `${width}: 피드 주소에서 피드 탭 켜짐`);
+      // 피드 글은 화면이 뜬 뒤 브라우저에서 그린다(정적 HTML 엔 빈 틀 .mt-feed-skel) — 진짜 글이 다 그려진 뒤 센다.
+      await page.waitForFunction(() => document.querySelectorAll(".mt-feedlist .mt-feed-text:not(.mt-feed-skel)").length === 8);
+      assert.equal(await page.locator(".mt-feed-skel").count(), 0, `${width}: 빈 틀 없음`);
       assert.equal(await page.locator(".mt-feedlist li").count(), 8, `${width}: 피드`);
       assert.match(await page.locator(".mt-feedlist li").first().innerText(), /망원|마포|연남|합정/, `${width}: 피드도 내 동네 글 먼저`);
-      await page.locator('.mt-tabs button:has-text("정모")').click();
+      await open(page, "/meet/");
       if (width === 390 || width === 1440) await axe(page, `모임 ${width}`);
       assert.equal(await noOverflow(page), true, `${width}: 모임 가로 스크롤(누른 뒤)`);
       await page.screenshot({ path: resolve(outputDir, `meet-${width}.png`), fullPage: true });
@@ -219,7 +224,8 @@ try {
       await open(page, "/meet/");
       await page.waitForFunction(() => /수영구/.test(document.querySelector(".mf-base")?.textContent ?? ""));
       assert.match(await page.locator(".mf-list .mf-card").first().innerText(), /부산|광안리|수영/, `${width}: 부산 정모가 맨 앞`);
-      await page.locator('.mt-tabs button:has-text("피드")').click();
+      await open(page, "/meet/feed/");
+      await page.locator(".mt-feedlist .mt-feed-text:not(.mt-feed-skel)").first().waitFor();
       assert.match(await page.locator(".mt-feedlist li").first().innerText(), /광안/, `${width}: 피드 부산 글 먼저`);
       await open(page, "/meet/chat/");
       await page.locator('.mc-tabs button:has-text("방 찾기")').click();

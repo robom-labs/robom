@@ -100,7 +100,7 @@ try {
 
     await page.goto(`${baseUrl}/train/#strength`, { waitUntil: "load" });
     await page.locator(".kt-list .kt-item").first().waitFor();
-    assert.equal(await page.locator('.tr-tabs .ui-seg button[aria-pressed="true"]').innerText(), "근력", `${where}: #strength → 근력 탭`);
+    assert.equal(await page.locator('.tr-tabs a[aria-current="page"]').innerText(), "근력", `${where}: #strength → /train/strength/ 근력 탭`);
     // 손님 처음 = 서서만 · 맨몸 · 칩 테두리 빛남 · 저장 칸 아직 없음
     assert.match(await page.locator('.kt-chip[data-k="place"]').innerText(), /서서만/);
     assert.match(await page.locator('.kt-chip[data-k="tool"]').innerText(), /맨몸/);
@@ -111,7 +111,7 @@ try {
     assert.deepEqual(await setupOf(page), { floor: false, band: false });
     for (const id of first) assert.equal(MOVES.get(id).stance, "stand", `${where}: 서서만인데 ${id}`);
     assert.equal(await page.locator(".kt-stop").innerText(), "아프면 멈춤");
-    assert.equal(await page.locator('a.kt-gym[href="/train/#gym"]').innerText(), "헬스 기록", `${where}: [헬스 기록]`);
+    assert.equal(await page.locator('a.kt-gym[href="/train/gym/"]').innerText(), "헬스 기록", `${where}: [헬스 기록]`);
     assert.deepEqual(await visiblePrimary(page), ["따라 하기"], `${where}: 보이는 코랄 1개`);
     assert.equal(await page.locator(".kt-map").isVisible(), width >= 600, `${where}: 근육 지도`);
     if (width >= 600) assert.ok(await page.locator(".kt-map-glow").count() >= 1, `${where}: 근육 빛`);
