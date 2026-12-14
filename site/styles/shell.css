@@ -283,6 +283,9 @@
 .sh-side[data-open] .sh-scroll { flex: none; overflow: visible; }
 .sh-side[data-open] .sh-cap { display: none; }
 .sh-side[data-open] .sh-grp + .sh-grp { margin-top: var(--sp-1); padding-top: var(--sp-1); }
+/* 줄임 동작(base.css: 모든 칸 전환 0.01ms · 속성 all)에서도 접기 계산(side-fold.ts)이 맞게: data-open 을 뗀 그 순간 재는데,
+   메뉴 목록(.sh-scroll flex 0 → 1)과 묶음 사이(.sh-grp 여백)가 옛 값에서 전환을 시작하면 넘침을 못 보고 다시 접어도 13줄이 다 보였다. 이 둘은 바로 바뀐다. */
+@media (prefers-reduced-motion: reduce) { .sh-scroll, .sh-grp { transition: none; } }
 .sh-who { width: 100%; text-align: left; }
 .sh-who[aria-current="true"] { background: var(--c-accent-tint); }
 .sh-fly, .sh-me-pop { margin: 0; padding: var(--sp-2); border: 0; border-radius: var(--rad-md); background: var(--c-surface); color: var(--c-text); box-shadow: var(--shadow-pop); }
