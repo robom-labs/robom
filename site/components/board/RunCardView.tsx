@@ -15,17 +15,19 @@ const cardDay = (date: string) => {
   const day = parseDay(date);
   return day ? `${day[1]}.${day[2]} ${weekdayKo(date)}` : "";
 };
-const cardName = (card: RunCard) => (card.items.length > 1 ? [...new Set(card.items.map((item) => KIND_LABEL[item.kind]))].join(" + ") : card.items[0]?.label ?? "");
+/** 그릴 카드: 앱 카드(RunCard) 또는 서버가 돌려준 글 카드(faces 는 서버가 채움 · 손님은 routeLocked). */
+type ShownCard = Omit<RunCard, "faces"> & { faces?: readonly string[]; routeLocked?: boolean };
+const cardName = (card: ShownCard) => (card.items.length > 1 ? [...new Set(card.items.map((item) => KIND_LABEL[item.kind]))].join(" + ") : card.items[0]?.label ?? "");
 const pathOf = (pts: [number, number][]) => pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join("");
 
 /** 거리 · 시간 · 페이스 글(카드 한 벌 표기) */
-function numbers(card: RunCard) {
+function numbers(card: ShownCard) {
   const km = card.total.km;
   const pace = card.items.length === 1 ? card.items[0].pace ?? (km ? card.total.sec / km : 0) : km ? card.total.sec / km : 0;
   return { km: km !== undefined && km > 0 ? kmCardText(km) : "", time: timeText(card.total.sec), pace: pace ? paceText(pace) : "" };
 }
 
-function Frame({ card, children, label }: { card: RunCard; children: ReactNode; label: string }) {
+function Frame({ card, children, label }: { card: ShownCard; children: ReactNode; label: string }) {
   const theme = cardTheme(card.theme);
   const id = `rc${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   return (
@@ -42,7 +44,7 @@ function Frame({ card, children, label }: { card: RunCard; children: ReactNode; 
   );
 }
 
-function Head({ card, right }: { card: RunCard; right?: ReactNode }) {
+function Head({ card, right }: { card: ShownCard; right?: ReactNode }) {
   return (
     <g>
       <text x="64" y="112" className="rc-sub rc-t" fontSize="50">{cardDay(card.date)}</text>
@@ -81,7 +83,7 @@ function Dist({ x, y, km, size, anchor = "start" }: { x: number; y: number; km: 
   );
 }
 
-function RouteFace({ card }: { card: RunCard }) {
+function RouteFace({ card }: { card: ShownCard }) {
   const layout = layoutCard({ face: "route", size: "feed", route: card.route, side: card.side });
   const n = numbers(card);
   const pts = card.route && layout.routeBox ? routeToCard(card.route.pts, layout.routeBox) : [];
@@ -103,7 +105,7 @@ function RouteFace({ card }: { card: RunCard }) {
   );
 }
 
-function TrackFace({ card }: { card: RunCard }) {
+function TrackFace({ card }: { card: ShownCard }) {
   const n = numbers(card);
   // 트랙(길 모양 대신 장식): 한 바퀴 전체를 둥근 띠로. 지도 · 길 0 · 부분 채움 없음.
   const t = { x: 150, y: 300, w: 780, h: 400 };
@@ -121,7 +123,7 @@ function TrackFace({ card }: { card: RunCard }) {
   );
 }
 
-function RecordFace({ card }: { card: RunCard }) {
+function RecordFace({ card }: { card: ShownCard }) {
   const n = numbers(card);
   const f = card.fields;
   const laps = (f.laps ?? []).slice(0, 5);
@@ -157,7 +159,7 @@ function RecordFace({ card }: { card: RunCard }) {
   );
 }
 
-function ComboFace({ card }: { card: RunCard }) {
+function ComboFace({ card }: { card: ShownCard }) {
   const rows = card.items.slice(0, 4);
   return (
     <Frame card={card} label={`묶음 카드 · 합계 ${timeText(card.total.sec)}`}>
@@ -179,7 +181,7 @@ function ComboFace({ card }: { card: RunCard }) {
 }
 
 /** 카드 면 하나(길 · 트랙 · 기록 · 묶음). locked 는 HTML(가입 버튼)이라 LockedFace 로. */
-export function RunCardFace({ card, face }: { card: RunCard; face: Exclude<CardFaceKind, "locked"> }) {
+export function RunCardFace({ card, face }: { card: ShownCard; face: Exclude<CardFaceKind, "locked"> }) {
   if (face === "route" && card.route) return <RouteFace card={card} />;
   if (face === "track") return <TrackFace card={card} />;
   if (face === "combo") return <ComboFace card={card} />;
@@ -187,7 +189,7 @@ export function RunCardFace({ card, face }: { card: RunCard; face: Exclude<CardF
 }
 
 /** 손님: 길 자리 = 회원만 · [가입하고 보기] */
-function LockedFace({ card, onJoin }: { card: RunCard; onJoin: () => void }) {
+function LockedFace({ card, onJoin }: { card: ShownCard; onJoin: () => void }) {
   return (
     <div className={`rc-lock rc--${cardTheme(card.theme)}`}>
       <span className="rc-lock-ic" aria-hidden="true">
@@ -200,7 +202,7 @@ function LockedFace({ card, onJoin }: { card: RunCard; onJoin: () => void }) {
 }
 
 /** 넘겨 보는 카드(글 화면): 폰 = 한 장씩 옆으로 · PC = 두 장 나란히. 점 표시. */
-export function CardSwipe({ card, onJoin }: { card: RunCard & { faces?: unknown; routeLocked?: boolean }; onJoin: () => void }) {
+export function CardSwipe({ card, onJoin }: { card: ShownCard; onJoin: () => void }) {
   const faces = cardFaces(card);
   const [at, setAt] = useState(0);
   const strip = useRef<HTMLDivElement>(null);
@@ -229,7 +231,7 @@ export function CardSwipe({ card, onJoin }: { card: RunCard & { faces?: unknown;
 }
 
 /** 목록 줄 왼쪽 작은 카드(44px · 자료로 그림): 길 · 트랙 · 시간 숫자 */
-export function CardThumb({ card, size = 44 }: { card: RunCard; size?: number }) {
+export function CardThumb({ card, size = 44 }: { card: ShownCard; size?: number }) {
   const theme = cardTheme(card.theme);
   const box = { x: 12, y: 12, w: 76, h: 76 };
   const ar = card.route?.ar ?? 1;

@@ -5,8 +5,9 @@
 // 4) 표시 설정 마일: 오늘 화면 거리·페이스가 mi.
 // 5) 미세먼지: 자료가 없으면(지금 기상청 파일 pm25: null) 칸이 없고, 자료가 있으면 보인다(가짜 값 없음).
 // 6) 덜컥 밀림: 날씨가 늦게 와도 폰 CLS 0.1 이하.
+// 7) 오늘 훈련 블록 줄 카드: 바로 넣기 → ① ② ③ · 했어요 · 큰 시작(?run=) → 진행 화면.
 // v2 1차: 그림 아래 범례·쓰는 법 글 0 · 코치 말은 눌렀을 때만 · 알약 잘림 0(1번 단계에서).
-// 7) 로봄 앱 웹 화면(UA RobomApp/) 태블릿 800×1280: 왼쪽 메뉴 줄·휴대폰으로 보내기·앱 받기 없이 본문이 왼쪽 끝까지,
+// 8) 로봄 앱 웹 화면(UA RobomApp/) 태블릿 800×1280: 왼쪽 메뉴 줄·휴대폰으로 보내기·앱 받기 없이 본문이 왼쪽 끝까지,
 //    휴대폰 390×844: 사이트 아래 탭과 그 몫 아래 여백 없음. 보통 브라우저는 그대로.
 // 모든 단계에서 위치 요청 0번. BROWSER=webkit 로 웹킷. E2E_TODAY_PORT 로 포트(기본 5000).
 import assert from "node:assert/strict";
@@ -88,14 +89,17 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   await scoreShown(page);
   await page.waitForSelector(".td-wear .td-seg");
   const main = await page.locator("main").innerText();
-  assert.match(await page.locator(".td-place").innerText(), /기본 동네 서울 마포구/, `${width}: 기본 동네로 바로`);
+  // ⑲ 62-1: 동네가 없으면 그 자리에 동네 고르기 3판 첫 칸([현재 위치로 찾기] + 찾기 칸)만 · 예시 동네 목록 0
+  assert.equal(await page.locator(".td-pick .rg-find").count(), 1, `${width}: 첫 칸 [현재 위치로 찾기]`);
+  assert.equal(await page.locator(".td-pick .rg-search input").count(), 1, `${width}: 첫 칸 찾기 칸`);
+  assert.equal(await page.locator(".td-pick .rg-sido, .td-pick .rg-row").count(), 0, `${width}: 첫 칸에는 시·도 칩 · 예시 동네 없음`);
   assert.equal(await page.locator(".td-fail").count(), 0, `${width}: 동네 고르기·실패 안내 없이 점수`);
   assert.doesNotMatch(main, DEAD, `${width}: 막다른 버튼 없음`);
   assert.doesNotMatch(main, EXPLAIN, `${width}: 그림 아래 풀이·범례 글 없음`);
   assert.equal(await page.locator(".sky-rleg, .td-wxleg").count(), 0, `${width}: 범례 칸 없음`);
   assert.equal(await page.locator(".td-coach[open]").count(), 0, `${width}: 코치 말은 눌렀을 때만`);
   // 알약 잘림 0: 점수 카드 알약·1·2·3등 알약 글이 칸 밖으로 넘치거나 말줄임 되지 않음
-  const clipped = await page.evaluate(() => [...document.querySelectorAll(".td-hero .sky-chip, .td-hero .sky-grade, .td-rk3 b, .td-work-chips span, .td-place")].filter((el) => {
+  const clipped = await page.evaluate(() => [...document.querySelectorAll(".td-hero .sky-chip, .td-hero .sky-grade, .td-rk3 b, .td-work-chips span, .td-pick .rg-find")].filter((el) => {
     const box = el.getBoundingClientRect();
     const card = (el.closest("section, header") ?? document.body).getBoundingClientRect();
     return el.scrollWidth > el.clientWidth + 1 || box.right > card.right + 1 || box.left < card.left - 1;
@@ -109,10 +113,16 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   const start = page.locator(".td-start");
   const href = await start.getAttribute("href");
   assert.match(href ?? "", /^\/train\/#[a-z0-9-]+$/, `${width}: 훈련 하는 법은 훈련 사전으로 (${href})`);
-  // 기본 동네 바꾸기 = 동네 고르기 창(위치는 묻지 않음)
-  await page.locator(".td-place").click();
-  await page.waitForSelector("dialog[open]");
-  await page.keyboard.press("Escape");
+  // 첫 칸 찾기: 두 글자 → 줄 → 고르면 내 동네로 고정되고 첫 칸이 사라짐(위치는 묻지 않음)
+  await page.locator(".td-pick .rg-search input").fill("마포");
+  await page.locator(".td-pick .rg-row").first().waitFor();
+  assert.match(await page.locator(".td-pick .rg-row").first().innerText(), /마포구/, `${width}: 마포 → 마포구`);
+  await page.locator(".td-pick .rg-row").first().click();
+  // 동 목록(19-D1)이 있으면 동 줄로 넘어감 → "마포구 전체", 없으면 바로 고정.
+  await page.waitForFunction(() => !document.querySelector(".td-pick") || document.querySelector('.td-pick .rg-row[data-kind="all"]'));
+  if (await page.locator('.td-pick .rg-row[data-kind="all"]').count()) await page.locator('.td-pick .rg-row[data-kind="all"]').click();
+  await page.waitForFunction(() => !document.querySelector(".td-pick"));
+  assert.equal(await page.evaluate(() => localStorage.getItem("robom:region:v1")), "서울 마포구", `${width}: 내 동네로 고정`);
   await countLoc(page);
   // 큰 버튼을 누르면 그 훈련 설명이 열린다(막다른 길 아님)
   await start.click();
@@ -214,7 +224,38 @@ if (browserType === chromium) {
   }
 }
 
-// 7) 로봄 앱 웹 화면: 태블릿 폭에서도 왼쪽 메뉴 줄·보내기 버튼 없음(앱이 자기 아래 탭을 가짐). 같은 폭 보통 브라우저는 그대로.
+// 7) 오늘 훈련 = 블록 줄 카드(⑱-3 · ⑱-16): 빈 날은 초보 바로 넣기 → 블록 ① ② ③ + [했어요] + 큰 [시작](?run=<줄 id>) → 진행 화면
+for (const [width, height] of [[390, 844], [1440, 900]]) {
+  const { context, page } = await open({ width, height });
+  await page.goto(`${baseUrl}/today/`, { waitUntil: "load" });
+  await scoreShown(page);
+  const card = page.locator(".td-day");
+  await card.locator(".td-day-quick button").first().click();
+  await card.locator(".td-day-blocks li").first().waitFor();
+  const kinds = await card.locator(".td-day-blocks li").evaluateAll((items) => items.map((item) => item.getAttribute("data-color")));
+  assert.deepEqual(kinds, ["yellow", "green", "teal"], `${width}: 준비 → 걷기 → 마무리`);
+  assert.deepEqual(await card.locator(".td-day-no").allInnerTexts(), ["1", "2", "3"], `${width}: ① ② ③`);
+  // [했어요] → ✓, 다시 누르면 되돌림(새로 읽어도 남음 · 이 기기)
+  await card.locator(".td-day-act").first().click();
+  assert.equal(await card.locator(".td-day-no").first().innerText(), "✓", `${width}: 끝냄 표시`);
+  await page.reload({ waitUntil: "load" });
+  await card.locator(".td-day-blocks li").first().waitFor();
+  assert.equal(await card.locator(".td-day-no").first().innerText(), "✓", `${width}: 새로 읽어도 끝냄 남음`);
+  // 큰 시작: ?run=<줄 id> → 진행 화면(SequenceHost)
+  const go = card.locator(".td-day-go");
+  const href = await go.getAttribute("href");
+  const lineId = await page.evaluate(() => JSON.parse(localStorage.getItem("robom:days:v1")).lines[0].id);
+  assert.equal(href, `/today/?run=${encodeURIComponent(lineId)}`, `${width}: 시작 = ?run=<줄 id>`);
+  const box = await go.boundingBox();
+  assert.ok(box && box.height >= 48, `${width}: 큰 시작 버튼`);
+  await go.click();
+  await page.waitForSelector(".sq[role=dialog]");
+  assert.doesNotMatch(page.url(), /run=/, `${width}: 진행 화면은 주소에 남지 않음`);
+  await countLoc(page);
+  await context.close();
+}
+
+// 8) 로봄 앱 웹 화면: 태블릿 폭에서도 왼쪽 메뉴 줄·보내기 버튼 없음(앱이 자기 아래 탭을 가짐). 같은 폭 보통 브라우저는 그대로.
 {
   const TABLET_UA = "Mozilla/5.0 (Linux; Android 14; SM-X710N; wv) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
   for (const app of [true, false]) {
