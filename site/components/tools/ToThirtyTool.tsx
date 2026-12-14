@@ -18,7 +18,9 @@ export function ToThirtyTool() {
       title="30분 달리기까지"
       share={shareUrl}
       inputs={<>
-        <Choice label="지금 쉬지 않고" options={(Object.keys(RUN_NOW_NAME) as RunNow[]).map((key) => ({ value: key, label: RUN_NOW_NAME[key] }))} value={now} onChange={(v) => set({ now: v })} />
+        <div className="te-seg4">
+          <Choice label="지금 쉬지 않고" options={(Object.keys(RUN_NOW_NAME) as RunNow[]).map((key) => ({ value: key, label: RUN_NOW_NAME[key] }))} value={now} onChange={(v) => set({ now: v })} />
+        </div>
         <Choice label="주 몇 번" options={[{ value: "2", label: "2번" }, { value: "3", label: "3번" }]} value={values.n} onChange={(n) => set({ n })} />
       </>}
       result={made.ok ? (made.weeks

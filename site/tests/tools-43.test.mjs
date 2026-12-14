@@ -1,6 +1,6 @@
 // 러닝 도구 43칸(⑱-9): 등록부 탭 · 내 수준 탭 · 입문 · 공통 · 고수 새 계산 · 틀린 입력은 오류 한 줄.
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { register } from "node:module";
 import test from "node:test";
 
@@ -57,6 +57,13 @@ test("열린 쪽: 등록부 ready 안에서만 · 쪽 파일이 있음 · 옛 �
   const tiles = T.TOOL_TIERS.reduce((sum, tier) => sum + T.toolsOfTier(tier).filter((tool) => P.isOpenTool(tool.slug)).length, 0);
   assert.equal(tiles, 40, "43칸 가운데 열린 칸");
   assert.equal(P.openToolHref("pace"), "/tools/pace/");
+});
+
+test("옛 도구 주소(training-pace · track · calories): 하이드레이션 없이 쪽 글 안 스크립트로 바로 넘김(값 그대로)", () => {
+  const page = readFileSync(new URL("../components/tools/MovedToolPage.tsx", import.meta.url), "utf8");
+  assert.match(page, /<script dangerouslySetInnerHTML=\{\{ __html: movedToolScript\(tool\.href\) \}\} \/>/);
+  assert.match(page, /location\.replace\(\$\{JSON\.stringify\(to\)\}\+location\.search\+location\.hash\)/);
+  for (const old of ["training-pace", "track", "calories"]) assert.match(readFileSync(new URL(`../app/tools/${old}/page.tsx`, import.meta.url), "utf8"), /<MovedToolPage id=/, old);
 });
 
 test("걷뛰 타이머: 전체 = 넣은 분 · 달리기/걷기 번갈아 · 틀린 입력 한 줄", () => {

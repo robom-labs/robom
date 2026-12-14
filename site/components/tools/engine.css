@@ -1,4 +1,5 @@
-/* 러닝 도구 43칸 · 새 도구(⑱-9 · ⑱-15). 토큰만. 탭 → 칸(폰 2열 · 태블릿 4열 · PC 6열, 본문 1,080px 안). */
+/* 러닝 도구 43칸 · 새 도구(⑱-9 · ⑱-15). 토큰만. 탭 → 칸(폰 2열 · 600~767 3열 · 768~1023 4열 · 1024~1439 5열 · 1440~ 6열, 본문 1,080px 안).
+   칸 하나의 글 폭이 1440 의 6열(약 154px)보다 좁아지지 않게 열 수를 고름 — "주 몇 번 · 무슨 요일" 같은 이름이 한 줄(fitcheck wrap). */
 .tt { display: grid; gap: var(--sp-4); max-width: 1080px; }
 .tt-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-1); max-width: 480px; padding: var(--sp-1); border-radius: var(--rad-md); background: var(--c-sunken); }
 .tt-tab { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-width: 0; min-height: var(--btn-md); padding: 0 var(--sp-2); border: 0; border-radius: var(--rad-sm); background: transparent; color: var(--c-text-2); font: inherit; font-size: var(--fs-body); font-weight: var(--fw-bold); line-height: 1.2; cursor: pointer; }
@@ -13,8 +14,14 @@
 .tt-t { font-size: var(--fs-body); font-weight: var(--fw-heavy); line-height: var(--lh-tight, 1.25); overflow-wrap: anywhere; text-wrap: balance; }
 .tt-s { color: var(--c-text-2); font-size: var(--fs-sub); line-height: 1.35; overflow-wrap: anywhere; }
 .tt-from { /* not-tap */ display: inline-flex; align-items: center; justify-content: center; min-height: 1.5rem; padding: 0 var(--sp-2); border-radius: var(--rad-pill); background: var(--c-sunken); color: var(--c-text-2); font-size: var(--fs-sub); font-weight: var(--fw-bold); }
-@media (min-width: 600px) and (max-width: 1023px) {
+@media (min-width: 1024px) and (max-width: 1439px) {
+  .tl-grid.tt-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
   .tl-grid.tt-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 600px) and (max-width: 767px) {
+  .tl-grid.tt-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 599px) {
   .tl-grid.tt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
@@ -23,6 +30,10 @@
 }
 
 /* 새 도구 쪽 공통 */
+/* 고르기 4칸(아직 · 1~5분 · 10~20분 · 30분 넘게): 폰에서는 한 줄 4칸이면 "30분 넘게"가 꺾여서 2×2 격자로. */
+@media (max-width: 599px) {
+  .te-seg4 .tl-seg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .te-frame { max-width: 1080px; }
 .te-pic { display: block; width: 100%; height: auto; max-width: 520px; }
 .te-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }

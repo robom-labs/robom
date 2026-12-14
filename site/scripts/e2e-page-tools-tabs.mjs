@@ -1,5 +1,5 @@
 // 러닝 도구 43칸(⑱-9 · ⑱-15)을 실제 정적 결과(dist/static)에서 연다.
-// 1) /tools/ 11폭(320~1440): 탭 3개 · 칸 폰 2열 · 태블릿 4열 · PC 6열 · 넘침 0 · 칸 글자 잘림 0 · 탭 이름 가운데(1px) · axe 0
+// 1) /tools/ 11폭(320~1440): 탭 3개 · 칸 폰 2열 · 600~767 3열 · 768~1023 4열 · 1024~1439 5열 · 1440~ 6열 · 넘침 0 · 칸 글자 잘림 0 · 탭 이름 가운데(1px) · axe 0
 // 2) 탭: 내 값 없으면 입문 · ?tab= 로 열림 · 누르면 주소에 남음 · 내 값의 빠른 기록이면 입문이 아님
 // 3) 새 도구 쪽마다(390 · 1440): 200 · 제목 · 넣는 칸 3개 이하 · 처음 오류 0 · 넘침 0 · axe 0
 // 4) 틀린 입력 → 오류 한 줄 · 새로고침 뒤 값 유지 · 몸 값은 주소에 없음 · 걷뛰 타이머 진짜로 감 · 두드려 재기
@@ -72,7 +72,7 @@ try {
     assert.equal(await page.locator(".tt-tab").count(), 3, `${width} 탭 3개`);
     assert.equal(await selectedTab(page), "tt-tab-intro", `${width} 내 값 없으면 입문`);
     const cols = await page.locator("#tt-panel-intro .tt-grid").evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").length);
-    assert.equal(cols, width < 600 ? 2 : width < 1024 ? 4 : 6, `${width} 칸 열 수`);
+    assert.equal(cols, width < 600 ? 2 : width < 768 ? 3 : width < 1024 ? 4 : width < 1440 ? 5 : 6, `${width} 칸 열 수`);
     assert.equal(await noOverflow(page), true, `/tools/ ${width} 넘침`);
     const clipped = await page.evaluate(() => [...document.querySelectorAll('[role="tabpanel"]:not([hidden]) .tt-tile *, .tt-tab *')].filter((el) => el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflow !== "visible").map((el) => el.textContent));
     assert.deepEqual(clipped, [], `${width} 칸 글자 잘림`);
@@ -120,6 +120,7 @@ try {
       const body = await old.text();
       assert.match(body, new RegExp(`<link rel="canonical" href="https://robom.kr${to}"`), `${from} → ${to} canonical`);
       assert.match(body, /<meta name="robots" content="noindex, follow"/, `${from} noindex`);
+      assert.ok(body.includes("location.replace(") && body.includes(JSON.stringify(to)), `${from} 쪽 글 안 넘김 스크립트(하이드레이션 없이)`);
       // 열리자마자 새 주소로 저절로 넘어감(값 그대로, location.replace 라 뒤로 가기에 옛 주소가 안 남음)
       await Promise.all([page.waitForURL(`**${to}?d=10k&t=50:00`), page.goto(`${baseUrl}${from}?d=10k&t=50:00`, { waitUntil: "commit" })]);
       await page.waitForLoadState("domcontentloaded");

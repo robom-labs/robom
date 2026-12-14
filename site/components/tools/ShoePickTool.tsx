@@ -12,7 +12,7 @@ const SHARE = ["s", "n", "w"] as const;
 const CHECK: Record<string, { label: string; glyph: GlyphName }> = {
   comfort: { label: "신어서 편한 것", glyph: "easy" },
   thumb: { label: "앞 엄지 한 마디", glyph: "dist" },
-  evening: { label: "저녁에 신어 보기", glyph: "light" },
+  evening: { label: "저녁에 신기", glyph: "light" },
   wide: { label: "와이드 발볼", glyph: "shoes" },
   width: { label: "발볼 안 끼게", glyph: "shoes" },
 };
