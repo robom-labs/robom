@@ -1,5 +1,5 @@
 /* 동작 그림(⑰ · ⑱-17) — components/moves/MoveFigure.tsx. 색은 토큰만(날 색 없음). 사람 모양의 색은 figure/draw.ts PAINT(토큰 이름). */
-/* 사람 · 소품 색은 테마와 상관없이 고정(코랄 윗옷 · 남색 반바지 · 흰 신발 · 남회색 소품). 다크에서는 바탕만 조금 밝혀 남색이 묻히지 않게. */
+/* 사람 · 소품 색은 테마와 상관없이 고정(코랄 윗옷 · 남색 반바지 · 흰 신발 · 남회색 소품 · 코랄 고리 밴드 = 사진과 같은 밴드). 다크에서는 바탕만 조금 밝혀 남색이 묻히지 않게. */
 .mf {
   --mf-skin: color-mix(in srgb, var(--coral) 24%, color-mix(in srgb, var(--line) 90%, var(--navy)));
   --mf-ink: var(--navy);
@@ -10,7 +10,7 @@
   --mf-prop: color-mix(in srgb, var(--navy) 86%, var(--faint));
   --mf-bg: var(--c-sunken);
   --mf-wall: color-mix(in srgb, var(--navy) 9%, var(--c-sunken));
-  --mf-band: var(--green);
+  --mf-band: var(--coral-strong);
 }
 /* 다크: 바탕은 그대로 어둡게, 남색 부분(반바지 · 머리카락 · 소품)에만 밝은 테두리 — 사람 색은 안 바꿈 */
 [data-theme="dark"] .mf {
