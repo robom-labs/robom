@@ -4,8 +4,9 @@
 // app/layout.tsx 의 HASH_NAV_GUARD 가 경로가 같고 ? 만 다른 popstate 를 라우터보다 먼저 막고, 대신
 //   - 그 경로를 다루는 화면이 있으면(아래 표시) "robom:query-nav" 를 쏜다 → 화면이 주소를 다시 읽어 그 자리에서 바꾼다.
 //   - 없으면 location.reload() — 지금까지와 같은 결과(새로 읽기)지만 .rsc 404 는 없다.
-// 화면 안에서 먼저 막는 곳(예: 플랜 시작 ?step= 의 capture popstate)은 그대로 둔다: 틀은 capture 단계에서 ? 만 다른 칸을
-// 막지 않고, 모든 capture 가 끝난 뒤(라우터보다 먼저 붙인 보통 단계 듣기)에서 막는다.
+// 화면이 window 에 capture popstate 를 따로 붙여 먼저 막으려 하면 안 된다: Chromium 은 window 듣기를 capture 와 상관없이
+// 붙인 차례대로 부르므로, 틀(먼저 붙음)이 화면보다 먼저 돈다(WebKit 만 capture 를 먼저 부른다). ? 를 바꾸는 화면은 이 파일의
+// subscribeQueryNav 하나로만 다룬다.
 //
 // 쓰는 법: useSyncExternalStore(subscribeQueryNav, () => new URLSearchParams(location.search).get("x"), …) 처럼
 // 주소를 읽는 화면의 subscribe 로 그대로 쓴다. 쪽이 떠 있는 동안 그 경로(pathname)에 "다룸" 표시가 붙는다.
