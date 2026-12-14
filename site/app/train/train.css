@@ -419,6 +419,8 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .tr-card, .tr-ftoggle svg, .tr-zimg { transition: none; }
+  /* 공용 규칙(styles/base.css)이 모든 요소에 0.01ms 전환을 걸어, 폰 칸이 붙거나 서랍이 열린 첫 프레임에 본문 폭 · 칸 나눔 · 탭 줄 비킴이 옛 값으로 남아요. 자리를 바꾸는 것은 전환 없이 바로. */
+  .tr-main, .tr-cols, .tr-tabs { transition: none; }
 }
 
 /* ── 내 폰 미리보기(⑱-4 · ⑱-15): 1680~ 오른쪽 칸(304, 3단) · 1024~1679 는 접은 단추 → 오른쪽에서 열림(1440~1679 는 2단 + 서랍이라 본문 1,120 그대로).
