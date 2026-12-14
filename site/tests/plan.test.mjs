@@ -61,10 +61,11 @@ test("/plan 은 머리줄(내 플랜 · 이번 주 분 · 만들기 둘) · 판 
   // ㉒ 22-W0: open 단계에는 가린 값 · 프리미엄 칩이 없다(paid 쪽 잠금 풀기 전체는 22-P1).
   if (!premiumVisible) assert.equal(count(visible, "ui-locked-value") + count(visible, 'class="ui-pchip"'), 0, "open: 가린 값 · 프리미엄 칩 없음");
   // 플랜 고르기: 57개(달리기 37 + 헬스 20). 내 답이 없으면 추천 · 내 등급 딱지 없이 [목표 고르기] + 전체(수준 순서).
-  assert.match(visible, /플랜 고르기 <span class="plan-count num">57<\/span>/);
+  // 22-P1(§65-1): 열림이면 이름뿐인 헬스 14개를 숨겨 43개(헬스 6) · 옛 길(paid)이면 57개(헬스 20).
+  assert.match(visible, new RegExp(`플랜 고르기 <span class="plan-count num">${premiumVisible ? 57 : 43}</span>`));
   assert.match(visible, /<p class="plan-gask"><span data-copy="empty">목표를 고르면 맞는 플랜을 골라 드려요<\/span><a href="\/plan\/new\/" class="ui-btn ui-btn--secondary ui-btn--sm">목표 고르기<\/a><\/p>/);
   const filters = [...visible.matchAll(/<button type="button" class="ui-chip" aria-pressed="(true|false)">([^<]+) <span class="num">(\d+)<\/span><\/button>/g)].map((match) => `${match[2]} ${match[3]}${match[1] === "true" ? " 켜짐" : ""}`);
-  assert.deepEqual(filters, ["전체 37 켜짐", "5K 7", "10K 8", "하프 8", "풀 8", "평소 6", "헬스 20"]);
+  assert.deepEqual(filters, ["전체 37 켜짐", "5K 7", "10K 8", "하프 8", "풀 8", "평소 6", `헬스 ${premiumVisible ? 20 : 6}`]);
   assert.equal(count(visible, 'ui-card plan-gcard"'), 37, "전체 = 달리기 37장");
   assert.equal(count(visible, ">이 플랜으로 만들기</a>"), 37);
   for (const tag of ["추천", "내 등급", "진행 중"]) assert.ok(!visible.includes(tag), `${tag} 딱지 없음`);

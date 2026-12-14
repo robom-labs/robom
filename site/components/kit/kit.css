@@ -65,6 +65,8 @@
 .kt-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); }
 .kt-row { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .kt-pick, .kt-chip { min-height: var(--tap); padding: 0 var(--sp-4); font-size: var(--fs-sub); }
+/* button.ui-chip(36, 0-1-1) 보다 앞서게: 누르는 곳 44(사전 거르기 · 근력 칩 · 폰 포함) */
+.ui-chip.kt-pick, .ui-chip.kt-chip { min-height: var(--tap); }
 .kt-pick[aria-pressed="true"] { background: var(--c-inverse); color: var(--c-on-inverse); box-shadow: none; }
 .kt-pick[aria-pressed="true"]:hover { background: var(--c-inverse); color: var(--c-on-inverse); }
 .kt-min b { font-family: var(--ff-num); font-size: var(--fs-body); }
