@@ -225,10 +225,17 @@ try {
       assert.equal(swipe.flag, String(swipe.over), `${width}: 넘침 표시 ${JSON.stringify(swipe)}`);
       assert.equal(swipe.hint, swipe.over, `${width}: 넘칠 때만 밀기 힌트 ${JSON.stringify(swipe)}`);
       if (swipe.over) {
-        await page.locator(".fp-tablewrap").evaluate((el) => { el.scrollLeft = el.scrollWidth; });
+        // 실패 글에만 찍는 잰 값: 밀고 난 뒤 이 쪽에 온 scroll 이벤트 수 · 그때 자리 · 표 상자 수(판정에는 안 써요).
+        await page.locator(".fp-tablewrap").evaluate((el) => {
+          const probe = { events: 0, lefts: [], boxes: document.querySelectorAll(".fp-tablebox").length };
+          window.__swipeProbe = probe;
+          el.addEventListener("scroll", () => { probe.events += 1; probe.lefts.push(el.scrollLeft); }, { passive: true });
+          el.scrollLeft = el.scrollWidth;
+        });
         await page.waitForTimeout(100);
         const pushed = await tableSwipe(page);
-        assert.equal(pushed.hint, false, `${width}: 끝까지 밀면 힌트 없음 ${JSON.stringify(pushed)}`);
+        const probe = await page.evaluate(() => window.__swipeProbe);
+        assert.equal(pushed.hint, false, `${width}: 끝까지 밀면 힌트 없음 ${JSON.stringify({ ...pushed, probe })}`);
         await page.locator(".fp-tablewrap").evaluate((el) => { el.scrollLeft = 0; });
         await page.waitForTimeout(100);
       }
