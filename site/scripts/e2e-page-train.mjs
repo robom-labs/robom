@@ -286,8 +286,37 @@ try {
                 focus: document.activeElement?.className ?? null,
               };
             });
-            const note = JSON.stringify(s);
             const { box, cell, vw } = s;
+            // 서랍 밑이면 그 순간의 CSS 를 같이 적는다(CI b4s: data-drawer 는 켜졌는데 비킨 폭 0px — 규칙이 왜 안 먹는지 가려내기).
+            // 어느 CSS 파일의 어느 규칙이 .fp 에 닿는지 · 그 @media 가 지금 맞는지 · 변수 값 · 안에 적힌 style · 0.6초 뒤 폭.
+            const under = Boolean(box && cell) && cell.right > box.x && cell.x < box.right && cell.bottom > box.y && cell.y < box.bottom;
+            const css = !under ? null : await page.evaluate(async () => {
+              const fp = document.querySelector(".fp");
+              const seen = [];
+              const sheets = [];
+              const walk = (rules, file, chain) => {
+                for (const rule of rules) {
+                  const cond = rule.media ? rule.media.mediaText : rule.conditionText ?? (rule.name != null && rule.cssRules ? `layer ${rule.name}` : null);
+                  if (rule.cssRules && !rule.selectorText) { walk(rule.cssRules, file, cond ? [...chain, cond] : chain); continue; }
+                  if (!rule.selectorText) continue;
+                  let on = false;
+                  try { on = fp.matches(rule.selectorText); } catch { on = false; }
+                  // .fp 를 가리키는 규칙은 모두 · 그 밖에는 .fp 에 닿으면서 padding 을 정하는 규칙(덮어쓰는 것 찾기)
+                  if (!/(^|[\s,>])\.fp(\[data-drawer\])?(\s*,|$)/.test(rule.selectorText) && !(on && /padding/.test(rule.style.cssText))) continue;
+                  seen.push({ file, sel: rule.selectorText.slice(0, 80), on, media: chain, mediaOk: chain.map((text) => (/^\(|^screen|^all|^not|^only/.test(text) ? window.matchMedia(text).matches : null)), text: rule.style.cssText.slice(0, 120) });
+                }
+              };
+              for (const sheet of document.styleSheets) {
+                const file = (sheet.href ?? "inline").split("/").pop();
+                try { sheets.push(`${file}${sheet.disabled ? "(꺼짐)" : ""}:${sheet.cssRules.length}`); walk(sheet.cssRules, file, sheet.media.mediaText ? [sheet.media.mediaText] : []); }
+                catch (error) { sheets.push(`${file}:못 읽음 ${error.name}`); }
+              }
+              const read = () => { const style = getComputedStyle(fp); return { pad: style.paddingRight, w: fp.getBoundingClientRect().width, table: document.querySelector(".fp-table")?.getBoundingClientRect().width ?? null }; };
+              const now = read();
+              await new Promise((done) => setTimeout(done, 600));
+              return { rules: seen, sheets, links: [...document.querySelectorAll('link[rel="stylesheet"]')].map((link) => `${link.getAttribute("href").split("/").pop()}${link.sheet ? "" : "(아직)"}`), inline: fp.getAttribute("style"), drawerW: getComputedStyle(fp).getPropertyValue("--fp-drawer-w"), box: getComputedStyle(fp).boxSizing, now, later: read(), attrLater: fp.getAttribute("data-drawer"), drawersLater: document.querySelectorAll(".fp-drawer").length };
+            });
+            const note = JSON.stringify(css ? { ...s, css } : s);
             assert.ok(box && cell, `${width}: 서랍과 고른 칸이 있음 ${note}`);
             assert.ok(Math.abs(box.w - 304) <= 1 && Math.abs(box.right - vw) <= 1, `${width}: 서랍 304 · 오른쪽 끝 ${note}`);
             const hit = cell.right > box.x && cell.x < box.right && cell.bottom > box.y && cell.y < box.bottom;
