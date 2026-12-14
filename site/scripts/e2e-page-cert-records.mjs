@@ -1,6 +1,7 @@
 // ⑳ 기록 → 카드 · [저장] · [인증] · 오늘 칩(20-P2 · REVISION_v24 §63-3 라 · §63-4 다)을 브라우저에서 본다(폰 390 · PC 1440).
 // 1) 기록 상세(/log/<id>/): 기록 카드(SVG) · [저장] PC = 그림 내려받기(PNG 1080×1350 · 사진 정보 덩어리 0) · 폰 = 공유 창(그림 파일 하나)
 //    · 이 화면 기록은 미리 보기(예시 러너)라 [인증] 0 — 남의 기록을 내 글로 올리지 않게.
+//    · 예시 기록 화면은 로그인이 없는 빌드에서만 보여요. 로그인이 켜진 빌드는 손님 = 로그인 안내 · 회원 = 내 기록(빈 상태)이라 카드 칸이 없어요(0번 단계).
 // 2) 인증 스위치 꺼짐: [인증] 0 · [저장]은 그대로.
 // 3) 오늘 칩(/today/): 이 기기 오늘 기록 2개(러닝 + 근력) → "오늘 운동 인증" + 칩 2개 → 묶음 카드 · 제목 "러닝 5.2km + 근력 30분" · ✕ 하면 사라짐 · 스위치 꺼짐 = 칩 0.
 //    PC 는 글쓰기(말머리 인증 · 카드 붙음 · 제목 자동) → 올리기까지: 카드 faces = stats · 길 · 좌표 · 몸 자료 0.
@@ -40,10 +41,39 @@ const deviceLog = JSON.stringify({ v: 1, runs: [
   { id: "t-gym", date: today, km: 0, sec: 1800, from: "timer", at: Date.now() + 1, kind: "strength", strength: { moves: 5, sets: 3 } },
 ] });
 
+/**
+ * 기록 상세의 예시 기록 화면은 로그인이 없는 빌드(미리 보기)에서만 보여요(components/auth/page-rules.ts log: guest "login" · member "mine").
+ * 로그인이 켜지면 손님은 로그인 안내, 회원은 내 자료(빈 상태)를 봐요. 그래서 카드 · [저장]을 보는 단계는 가짜 로그인 창구를 빼고 연다.
+ * (심는 순서와 상관없이 빠지게 값 대신 "늘 없음" 칸으로 바꿔 둔다.)
+ */
+const previewBuild = (page) => page.addInitScript(() => { Object.defineProperty(window, "__robomAuthMock", { configurable: true, get: () => undefined, set() {} }); });
+/** 하이드레이션 · 로그인 확인이 끝난 뒤에도 기록 카드가 그대로 있는지(정적 HTML 에만 있다가 사라지는 것을 통과시키지 않게). */
+const cardStays = async (page, name) => {
+  await page.waitForFunction(() => { const link = document.querySelector("#lgd-cert button, a[href]"); return Boolean(link) && Object.keys(link).some((key) => key.startsWith("__react")); });
+  await page.waitForTimeout(800);
+  assert.equal(await page.locator('[data-cert-box="record"] svg.rc').count(), 1, `${name}: 기록 카드 그대로`);
+  assert.equal(await page.locator('[data-cert-box="record"] [data-cert-save]').count(), 1, `${name}: [저장] 하나`);
+};
+
 try {
-  // ── 1) 기록 상세 · PC: [저장] = 내려받기 · 미리 보기 기록이라 [인증] 0(스위치 켜져 있어도) ──
-  await withPage(1440, 1000, { signedIn: true }, async (page) => {
+  // ── 0) 로그인이 켜진 빌드: 예시 기록 화면을 아무도 못 봄 → 카드 · [저장] · [인증] 0(남의 기록을 내 글로 올릴 길이 없음) ──
+  for (const signedIn of [true, false]) {
+    await withPage(1440, 1000, { signedIn }, async (page) => {
+      // 확인이 끝난 화면까지 기다린다: 회원 = 내 기록 빈 상태 · 손님 = 로그인 안내(확인 중 뼈대에서 멈추지 않게).
+      await open(page, DETAIL, signedIn ? '.mb-view[data-page="log"] >> text=아직 기록이 없어요' : '.mb-login-first[data-page="log"]');
+      await page.waitForTimeout(800);
+      const who = signedIn ? "회원" : "손님";
+      assert.equal(await page.locator("[data-cert-box]").count(), 0, `${who}: 예시 기록의 카드 칸 없음`);
+      assert.equal(await page.locator("[data-cert-save], [data-cert-go]").count(), 0, `${who}: [저장] · [인증] 없음`);
+      assert.equal(await page.locator("svg.rc").count(), 0, `${who}: 예시 기록 카드 그림 없음`);
+    });
+  }
+
+  // ── 1) 기록 상세(미리 보기 빌드) · PC: [저장] = 내려받기 · 미리 보기 기록이라 [인증] 0(스위치 켜져 있어도) ──
+  await withPage(1440, 1000, { signedIn: false }, async (page) => {
+    await previewBuild(page);
     await open(page, DETAIL, '[data-cert-box="record"] svg.rc');
+    await cardStays(page, "PC");
     assert.equal(await noOverflow(page), true, "기록 상세 가로 넘침");
     await axe(page, "기록 상세 · 기록 카드");
     const [download] = await Promise.all([page.waitForEvent("download"), page.locator("[data-cert-save]").click()]);
@@ -57,9 +87,11 @@ try {
   });
 
   // ── 1-2) 기록 상세 · 폰: [저장] = 공유 창(그림 파일 하나) ──
-  await withPage(390, 844, { signedIn: true }, async (page) => {
+  await withPage(390, 844, { signedIn: false }, async (page) => {
+    await previewBuild(page);
     await phoneShare(page);
     await open(page, DETAIL, '[data-cert-box="record"] svg.rc');
+    await cardStays(page, "폰");
     await page.locator("[data-cert-save]").click();
     await page.waitForFunction(() => window.__shared.length === 1);
     const shared = await page.evaluate(() => window.__shared[0]);
@@ -71,9 +103,10 @@ try {
   });
 
   // ── 2) 인증 스위치 꺼짐: [인증] 0 · [저장] 있음 ──
-  await withPage(1440, 1000, { signedIn: true, cert: false }, async (page) => {
+  await withPage(1440, 1000, { signedIn: false, cert: false }, async (page) => {
+    await previewBuild(page);
     await open(page, DETAIL, '[data-cert-box="record"] [data-cert-save]');
-    await page.waitForTimeout(800);
+    await cardStays(page, "인증 꺼짐");
     assert.equal(await page.locator("[data-cert-go]").count(), 0, "인증 꺼짐 = [인증] 없음");
   });
 

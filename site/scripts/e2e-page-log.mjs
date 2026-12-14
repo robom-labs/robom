@@ -1,5 +1,5 @@
 // 기록 상세(/log/<id>/) 를 실제 배포물(dist/static)에서 브라우저로 확인한다(기록 목록 /log/ · 기록 넣기 /log/new/ 는 e2e-page-log-sync.mjs).
-// 폭마다 가로 넘침·h1·미리 보기 띠·접근성(axe)·콘솔 오류를 보고, 그래프 따라가기·공유 카드 창을 눌러 본다.
+// 폭마다 가로 넘침·h1·미리 보기 띠·접근성(axe)·콘솔 오류를 보고, 그래프 따라가기·코랄 "기록 카드"(카드 · [저장] 칸으로)를 눌러 본다.
 // 먼저 `npm run build && node scripts/prerender-static.mjs` 가 돌아 있어야 한다(`npm run test:e2e` 가 함께 돌린다).
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -87,17 +87,33 @@ try {
       await page.locator('.lgd-table tbody th button:has-text("1")').first().click();
       assert.match(await page.locator(".lgd-map-now").innerText(), /0\.5/, `${width}: 1km 줄 → 지도`);
     }
-    step("공유 창");
-    // 공유 카드 창
-    await page.locator(".ui-btn--primary:visible").click();
-    const dialog = page.locator("dialog[open]");
-    await dialog.locator("#lgd-share-title").waitFor();
-    assert.equal(await dialog.locator(".ui-btn--primary").count(), 1, `${width}: 창의 코랄 하나`);
-    await dialog.locator('button:has-text("평균 페이스")').click();
-    assert.equal(await dialog.locator('button:has-text("평균 페이스")').getAttribute("aria-pressed"), "false");
-    if (width === 390 || width === 1440) await axe(page, `공유 창 ${width}`);
-    await page.keyboard.press("Escape");
-    await page.waitForFunction(() => !document.querySelector("dialog[open]"));
+    step("기록 카드");
+    // 기록 카드(20-P2): 공유 카드 창은 없어졌고, 코랄 "기록 카드" 하나가 카드 · [저장] 칸(#lgd-cert)으로 데려가요.
+    assert.equal(await page.locator("#lgd-share-title").count(), 0, `${width}: 옛 공유 카드 창 없음`);
+    assert.equal(await page.locator("dialog[open]").count(), 0, `${width}: 열린 창 없음`);
+    const coral = page.locator(".ui-btn--primary:visible, .ds-btn--primary:visible");
+    assert.equal(await coral.count(), 1, `${width}: 쪽의 코랄 하나`);
+    assert.equal(((await coral.innerText()) ?? "").trim(), "기록 카드", `${width}: 코랄 글자`);
+    assert.equal(await coral.getAttribute("href"), "#lgd-cert", `${width}: 코랄은 기록 카드 칸으로`);
+    await coral.click();
+    await page.waitForFunction(() => window.location.hash === "#lgd-cert");
+    const cert = page.locator('#lgd-cert [data-cert-box="record"]');
+    await cert.locator("svg.rc").waitFor();
+    await page.waitForFunction(() => { const box = document.querySelector("#lgd-cert")?.getBoundingClientRect(); return Boolean(box) && box.top < window.innerHeight && box.bottom > 0; });
+    assert.equal(await page.locator("dialog[open]").count(), 0, `${width}: 눌러도 창이 안 뜸`);
+    assert.equal(await cert.locator("[data-cert-save]").count(), 1, `${width}: [저장] 하나`);
+    assert.equal(await cert.locator("[data-cert-go]").count(), 0, `${width}: 미리 보기 기록 = [인증] 없음`);
+    assert.equal(await page.locator(".ui-btn--primary:visible, .ds-btn--primary:visible").count(), 1, `${width}: 기록 카드 칸에 코랄을 더하지 않음`);
+    // 같은 날 기록이 여럿이면 칩으로 묶음을 고른다(하나는 늘 남음).
+    const chips = cert.locator(".cb-chip");
+    if (await chips.count() > 1) {
+      await chips.nth(1).click();
+      assert.equal(await chips.nth(1).getAttribute("aria-pressed"), "false", `${width}: 칩 끄기`);
+      await chips.nth(1).click();
+      assert.equal(await chips.nth(1).getAttribute("aria-pressed"), "true", `${width}: 칩 다시 켜기`);
+    }
+    assert.equal(await noOverflow(page), true, `${width}: 기록 카드 가로 넘침`);
+    if (width === 390 || width === 1440) await axe(page, `기록 카드 ${width}`);
 
     assert.deepEqual(errors, [], `${width}: 콘솔 오류`);
     await context.close();
