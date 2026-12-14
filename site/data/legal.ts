@@ -295,6 +295,7 @@ export const PRIVACY: LegalDocument = {
           ["robom:auth-next, robom:auth-pending", "로그인 뒤 돌아갈 곳, 누른 로그인 방법(이 탭에만)", "로그인이 끝나거나 탭을 닫을 때"],
           ["robom:last-provider", "마지막에 쓴 로그인 방법(\"최근 사용\" 표시)", "사이트 데이터를 지울 때"],
           ["robom:welcome-draft:v1:…", "가입 중 고른 질문 답 초안", "가입을 마치거나 로그아웃할 때"],
+          ["robom:cert-draft", "인증 글 쓰던 것(카드·제목)", "3일 뒤, 로그아웃하거나 사이트 데이터를 지울 때"],
           ["robom:region:v1", "고른 동네", "사이트 데이터를 지울 때"],
           ["robom:weather:v3:…", "날씨 임시 저장(빠르게 보이려고)", "시간이 지나면 새로 받음"],
           ["robom:race-prefs, robom:my-race:v1, robom:race-alerts:v1", "대회 목록 보기 설정, 로그인 전 찜·알림", "사이트 데이터를 지울 때"],

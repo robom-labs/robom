@@ -107,6 +107,7 @@ const PERSON_KEYS = [
   "robom:welcome-draft:", "robom:me-goals:", "robom:my-race:", "robom:my-race-distance:", "robom:race-alerts:",
   "robom:chat-stealth:", "robom:meet-preview-rooms:", "robom:display:", "robom:insights:", "robom:premium-notify:",
   "robom:train-pick", "robom:region:", "robom:loc:", "robom:settings-hash", "robom:log-url", "robom.outfit.who", "robom.carry.",
+  "robom:cert-draft", // ⑳ 인증 글 쓰던 것(카드 · 제목 · 이 기기에만 · 3일)
 ];
 const isPersonKey = (key: string) => key === SESSION_STORAGE_KEY || PERSON_KEYS.some((prefix) => key.startsWith(prefix));
 

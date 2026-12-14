@@ -10,6 +10,8 @@
 //   - 로그인 전이면 초안을 이 기기(localStorage)에만 두고, 로그인 뒤 다시 열어요. 서버로 보내는 것은 [올리기] 때 카드 한 장(서버 posts.card 는 한 칸) + faces.
 //   - 길 카드 = route 자료가 있는 카드(순서로 고르지 않음). 길 없는 기록은 cards = [기록 카드] 한 장.
 import { autoTitle, checkCard, cleanText, clipTitle, forbiddenKey, parseDay, type ItemKind, type RunCard } from "../runcard";
+// 면 이름은 lib/runcard 한 곳(#238 types · check.ts 가 규칙 출처). index 의 CardFace 는 layout 면("route" | "record")이라 types 에서 바로 가져와요.
+import { CARD_FACES, type CardFace } from "../runcard/types";
 
 export const CERT_DRAFT_EVENT = "robom:cert-draft";
 export const CERT_DRAFT_KEY = "robom:cert-draft";
@@ -47,7 +49,8 @@ export function hasForbidden(value: unknown, depth = 0): boolean {
 /** 카드 한 장 검사(서버 #240 과 같은 규칙): checkCard(board: true) + 날짜 2000-01-01 ~ 오늘 + 1일. 통과하면 손질한 카드, 아니면 null. */
 export function certCard(input: unknown, today: string): RunCard | null {
   if (hasForbidden(input)) return null;
-  const checked = checkCard(input, { board: true });
+  // 날짜 범위(2000-01-01 ~ 오늘 + 1일)는 check.ts(#238) 가 서버와 같게 봐요. 오늘을 모르면(틀린 글) 아래 줄이 막아요.
+  const checked = checkCard(input, parseDay(today) ? { board: true, today } : { board: true });
   if (!checked.ok) return null;
   const { date } = checked.card;
   if (date < FIRST_DAY || (parseDay(today) && date > addDays(today, 1))) return null;
@@ -95,8 +98,8 @@ export function parseCertDraft(input: unknown, today: string): CertParse {
 //   - faces 가 없는 옛 카드 = route 칸이 있으면 ["route", "stats"], 없으면 ["stats"].
 //   - faces 에 route 가 없으면 route 칸은 아예 없음(있으면 ROUTE_NOT_CHOSEN). 길 모양 비율 ar 은 route 안에만 있어 같이 빠짐.
 // 길 카드 알아보기 = route 자료가 있는 카드(자리 0번 · 1번이 아님). 앱이 순서를 바꿔 보내도, 길 없는 기록(실내 · 근력 · GPS 꺼짐)이 한 장만 와도 맞게.
-export const CARD_FACES = ["route", "stats"] as const;
-export type CardFace = (typeof CARD_FACES)[number];
+export { CARD_FACES, type CardFace };
+/** 글 카드 = RunCard(#238 부터 faces 가 늘 있음) */
 export type CertPostCard = RunCard & { faces: CardFace[] };
 
 /** faces 읽기: 없으면 route 유무로 · 틀리면(배열 아님 · 빔 · 겹침 · 모르는 이름) null. 맞으면 route → stats 순서. */
@@ -126,12 +129,12 @@ export function postCard(cards: readonly RunCard[]): CertPostCard | null {
   const statsCard = cards.find((card) => !card.route);
   const base = statsCard ?? routeCard;
   if (!base) return null;
-  const out: RunCard = { v: 1, theme: base.theme, items: base.items, total: base.total, date: base.date, fields: base.fields, side: base.side };
-  if (routeCard?.route) out.route = routeCard.route;
   const faces: CardFace[] = [];
   if (routeCard) faces.push("route");
   if (statsCard) faces.push("stats");
-  return { ...out, faces };
+  const out: CertPostCard = { v: 1, theme: base.theme, items: base.items, total: base.total, date: base.date, fields: base.fields, side: base.side, faces };
+  if (routeCard?.route) out.route = routeCard.route;
+  return out;
 }
 
 // ── 이 기기에 남기는 초안(로그인 전 · 쪽을 다시 열 때) ──
