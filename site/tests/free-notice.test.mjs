@@ -200,10 +200,10 @@ test("약관 알림 줄(#271 짝): TERMS_22_NOTICE 가 null 이면 없음 · 날
   if (legal.TERMS_22_NOTICE_POSTED === null) assert.equal(now, null);
   else {
     assert.equal(now, `이용약관이 바뀌어요 · ${legal.koreanDateOf(legal.TERMS_22_NOTICE.effective)}부터`);
-    if (legal.TERMS_22_NOTICE_POSTED === "2026-12-14") assert.equal(now, "이용약관이 바뀌어요 · 2026년 12월 21일부터", "12/14 알림 · 12/21 시행");
+    if (legal.TERMS_22_NOTICE_POSTED === "2026-12-15") assert.equal(now, "이용약관이 바뀌어요 · 2026년 12월 22일부터", "12/15 알림 · 12/22 시행");
   }
   // 알림 줄 글에 ㉒ 금지 낱말 0(§65-A ① · §65-4): 날짜를 여러 개 넣어 봐도 같다.
-  for (const posted of [legal.TERMS_22_NOTICE_POSTED, "2026-12-14", "2027-01-30"].filter(Boolean)) {
+  for (const posted of [legal.TERMS_22_NOTICE_POSTED, "2026-12-15", "2027-01-30"].filter(Boolean)) {
     const line = termsNoticeLine(legal.termsNotice(posted));
     assert.doesNotMatch(line, /유료|30일|프리미엄|사전\s*체험|곧\s*오픈|오픈하면\s*알림|결제|환불|할인|11,900|59,900|99,000|129,000/, `알림 줄 금지 낱말: ${line}`);
   }

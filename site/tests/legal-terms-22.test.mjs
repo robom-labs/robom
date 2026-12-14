@@ -18,23 +18,23 @@ const visibleText = (doc) => [doc.title, doc.lead, doc.description, `시행일 $
 const POSTED = "2026-12-20";
 const announced = terms22(termsNotice(POSTED));
 
-test("알린 날(TERMS_22_NOTICE_POSTED = 2026-12-14): 약관 화면은 새 약관 · 시행 2026년 12월 21일 · 접힘에 지금 약관", () => {
-  assert.equal(TERMS_22_NOTICE_POSTED, "2026-12-14", "이 공지가 main 에 올라간 날");
-  assert.deepEqual(TERMS_22_NOTICE, { title: "이용약관이 바뀌어요", posted: "2026-12-14", effective: "2026-12-21", prevUntil: "2026-12-20" });
+test("알린 날(TERMS_22_NOTICE_POSTED = 2026-12-15): 약관 화면은 새 약관 · 시행 2026년 12월 22일 · 접힘에 지금 약관", () => {
+  assert.equal(TERMS_22_NOTICE_POSTED, "2026-12-15", "이 공지가 main 에 올라간 날");
+  assert.deepEqual(TERMS_22_NOTICE, { title: "이용약관이 바뀌어요", posted: "2026-12-15", effective: "2026-12-22", prevUntil: "2026-12-21" });
   assert.equal(TERMS, TERMS_22, "본문 = 새 약관");
   assert.equal(TERMS_PREV, TERMS_V1, "접힘 = 지금 약관");
   assert.equal(TERMS.version, TERMS_22_VERSION);
-  assert.equal(TERMS.effective, "2026년 12월 21일");
+  assert.equal(TERMS.effective, "2026년 12월 22일");
   assert.equal(TERMS_PREV.version, LEGAL_VERSION);
   const t1 = JSON.stringify(TERMS.sections.find((section) => section.id === "t1").blocks);
-  assert.ok(t1.includes("**[공지 2026년 12월 14일] 이용약관이 바뀌어요** — 시행 2026년 12월 21일."), "알림 글");
-  assert.ok(t1.includes("2026년 12월 20일까지는 바뀌기 전 약관"), "그 전날까지는 바뀌기 전 약관");
+  assert.ok(t1.includes("**[공지 2026년 12월 15일] 이용약관이 바뀌어요** — 시행 2026년 12월 22일."), "알림 글");
+  assert.ok(t1.includes("2026년 12월 21일까지는 바뀌기 전 약관"), "그 전날까지는 바뀌기 전 약관");
   assert.ok(t1.includes("고친 곳 나란히 보기"), "나란히 보기");
   // 지금 약관(접힘)에는 알림 · 나란히 보기가 붙지 않아요.
   const prevJson = JSON.stringify(TERMS_PREV);
   for (const word of ["바뀌어요", "고친 곳 나란히 보기", "[공지"]) assert.ok(!prevJson.includes(word), `${TERMS_PREV.version}: ${word} 없음`);
   const source = readFileSync(new URL("../data/legal.ts", import.meta.url), "utf8");
-  assert.match(source, /TODO\(notice-day\)[^\n]*\n\s*export const TERMS_22_NOTICE_POSTED: string \| null = "2026-12-14";/, "날짜는 한 곳(TODO(notice-day) 바로 아래)에서만");
+  assert.match(source, /TODO\(notice-day\)[^\n]*\n\s*export const TERMS_22_NOTICE_POSTED: string \| null = "2026-12-15";/, "날짜는 한 곳(TODO(notice-day) 바로 아래)에서만");
 });
 
 test("알리지 않았을 때(순수 함수에 null): 알림 없음 · 시행일은 아직 정하지 않음", () => {

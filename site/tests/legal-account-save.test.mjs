@@ -9,33 +9,33 @@ register("./support/ts-resolve.mjs", import.meta.url);
 
 const { ACCOUNT_SAVE_NOTICE, ACCOUNT_SAVE_NOTICE_DAYS, ACCOUNT_SAVE_NOTICE_POSTED, LEGAL_EFFECTIVE, LEGAL_VERSION, PRIVACY } = await import("../data/legal.ts");
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
-const FROM = "2027년 1월 13일";
+const FROM = "2027년 1월 14일";
 const section = (id) => PRIVACY.sections.find((item) => item.id === id);
 const tableOf = (id, caption) => section(id).blocks.find((block) => block.kind === "table" && block.caption === caption);
 const texts = (block) => (block.kind === "list" ? block.items : block.kind === "table" ? [] : [block.text]);
 
-test("알림 날짜: 2026-12-14 알림 · 30일 뒤 2027-01-13 시행 · 동의 판은 그대로", () => {
-  assert.equal(ACCOUNT_SAVE_NOTICE_POSTED, "2026-12-14");
+test("알림 날짜: 2026-12-15 알림 · 30일 뒤 2027-01-14 시행 · 동의 판은 그대로", () => {
+  assert.equal(ACCOUNT_SAVE_NOTICE_POSTED, "2026-12-15");
   assert.equal(ACCOUNT_SAVE_NOTICE_DAYS, 30);
-  assert.deepEqual(ACCOUNT_SAVE_NOTICE, { title: "계정에 저장하는 것이 늘어요", posted: "2026-12-14", effective: "2027-01-13" });
+  assert.deepEqual(ACCOUNT_SAVE_NOTICE, { title: "계정에 저장하는 것이 늘어요", posted: "2026-12-15", effective: "2027-01-14" });
   assert.equal(LEGAL_VERSION, "2026-12-v1");
   assert.equal(LEGAL_EFFECTIVE, "2026년 12월 8일");
   assert.match(read("../lib/auth/consents.ts"), /CONSENT_VERSION = "2026-12-v1"/);
   const source = read("../data/legal.ts");
-  assert.match(source, /이 공지가 main 에 올라간 날이에요\. 배포가 다음 날로 넘어가면 이 날짜도 같이 옮겨요[^\n]*\*\/\nexport const ACCOUNT_SAVE_NOTICE_POSTED = "2026-12-14";/, "날짜는 한 곳에서만");
+  assert.match(source, /이 공지가 main 에 올라간 날이에요\. 배포가 다음 날로 넘어가면 이 날짜도 같이 옮겨요[^\n]*\*\/\nexport const ACCOUNT_SAVE_NOTICE_POSTED = "2026-12-15";/, "날짜는 한 곳에서만");
 });
 
 test("15번 공지: 알린 날 · 시행일 · 다섯 가지 · 그 전엔 이 기기에만 · 길·심박 안 보냄 · 탈퇴하면 삭제", () => {
   const blocks = section("changes").blocks;
-  const at = blocks.findIndex((block) => block.kind === "p" && block.text.startsWith("**[공지 2026년 12월 14일] 계정에 저장하는 것이 늘어요**"));
+  const at = blocks.findIndex((block) => block.kind === "p" && block.text.startsWith("**[공지 2026년 12월 15일] 계정에 저장하는 것이 늘어요**"));
   assert.ok(at > 0, "15번에 공지");
   assert.ok(blocks[at - 1].kind === "p" && blocks[at - 1].text.includes("위치 사용 방식이 바뀌어요"), "위치 공지 바로 뒤");
-  assert.equal(blocks[at].text, `**[공지 2026년 12월 14일] 계정에 저장하는 것이 늘어요** — 시행 ${FROM}. 시행일부터 로그인한 회원의 **플랜 진행**(끝냄·건너뜀·옮김), **내가 만든 훈련**, **앱 기록 요약**(끝난 시각·종류·거리·시간·느낌·케이던스·오르막·블록 결과), **날짜별 훈련 블록 줄**, **쉬는 날**(날짜·쉬기 켬/끔)을 계정에도 저장 · 쓰는 곳은 기기를 바꿔도 이어 쓰기 · 시행일 전에는 지금처럼 이 기기에만 저장 · 달린 길(좌표)·심박은 시행 뒤에도 서버로 보내지 않음 · 탈퇴하면 계정의 이 자료도 함께 삭제.`);
+  assert.equal(blocks[at].text, `**[공지 2026년 12월 15일] 계정에 저장하는 것이 늘어요** — 시행 ${FROM}. 시행일부터 로그인한 회원의 **플랜 진행**(끝냄·건너뜀·옮김), **내가 만든 훈련**, **앱 기록 요약**(끝난 시각·종류·거리·시간·느낌·케이던스·오르막·블록 결과), **날짜별 훈련 블록 줄**, **쉬는 날**(날짜·쉬기 켬/끔)을 계정에도 저장 · 쓰는 곳은 기기를 바꿔도 이어 쓰기 · 시행일 전에는 지금처럼 이 기기에만 저장 · 달린 길(좌표)·심박은 시행 뒤에도 서버로 보내지 않음 · 탈퇴하면 계정의 이 자료도 함께 삭제.`);
   const changes = tableOf("changes", "바뀐 기록").table.rows;
-  assert.deepEqual([...changes.at(-1)], ["2판 고침", FROM, "계정에 저장하는 것이 늘어남: 플랜 진행, 내가 만든 훈련, 앱 기록 요약, 날짜별 훈련 블록 줄, 쉬는 날(2026년 12월 14일 알림)"]);
+  assert.deepEqual([...changes.at(-1)], ["2판 고침", FROM, "계정에 저장하는 것이 늘어남: 플랜 진행, 내가 만든 훈련, 앱 기록 요약, 날짜별 훈련 블록 줄, 쉬는 날(2026년 12월 15일 알림)"]);
 });
 
-test("계정 저장을 말하는 곳은 모두 시행일(2027년 1월 13일)을 같은 칸 · 같은 줄에 적음", () => {
+test("계정 저장을 말하는 곳은 모두 시행일(2027년 1월 14일)을 같은 칸 · 같은 줄에 적음", () => {
   const SAYS = /계정에도?\s*저장/;
   let found = 0;
   for (const { id, blocks } of PRIVACY.sections) {
@@ -131,5 +131,5 @@ test("로봄 앱 방침: 시행일로 시작하는 계정 저장 문장(날짜�
   assert.match(app, /import \{ ACCOUNT_SAVE_NOTICE, [^}]*koreanDateOf \} from "@\/data\/legal";/);
   assert.ok(app.includes("<p>{`${koreanDateOf(ACCOUNT_SAVE_NOTICE.effective)}부터 로그인하면 이 기록의 요약(끝난 시각, 운동 종류, 거리, 시간, 느낌, 케이던스, 오르막, 블록별 계획·실제 시간)을 로봄 계정에도 저장하고, 달린 길·심박은 보내지 않습니다. 계정에 저장한 기록 요약은 탈퇴할 때까지 보관합니다.`}</p>"));
   assert.ok(!app.includes("<p>로그인하면 이 기록의 요약"), "날짜 없는 옛 문장 없음");
-  assert.ok(!/2027년 1월 13일|2027-01-13/.test(app), "날짜를 손으로 적지 않음");
+  assert.ok(!/2027년 1월 14일|2027-01-14/.test(app), "날짜를 손으로 적지 않음");
 });

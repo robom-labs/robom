@@ -55,7 +55,7 @@ const locAutoNotice = p(`**[공지 ${koreanDate(LOC_AUTO_NOTICE.posted)}] ${LOC_
 /** 공지 "계정에 저장하는 것이 늘어요"(플랜 진행 · 내가 만든 훈련 · 앱 기록 요약 · 날짜별 훈련 블록 줄 · 쉬는 날). 방침 15번의 30일 전 알림(총괄 12/13).
  *  시행일 전에는 화면이 이 저장을 부르지 않아요(lib/live/server-save.ts SERVER_SAVE_ON = false). 서버 방이 시행일에 켜요.
  *  이 공지가 main 에 올라간 날이에요. 배포가 다음 날로 넘어가면 이 날짜도 같이 옮겨요(시행일은 이 날 + 30일로 저절로). */
-export const ACCOUNT_SAVE_NOTICE_POSTED = "2026-12-14";
+export const ACCOUNT_SAVE_NOTICE_POSTED = "2026-12-15";
 export const ACCOUNT_SAVE_NOTICE_DAYS = 30;
 export const ACCOUNT_SAVE_NOTICE = { title: "계정에 저장하는 것이 늘어요", posted: ACCOUNT_SAVE_NOTICE_POSTED, effective: isoPlusDays(ACCOUNT_SAVE_NOTICE_POSTED, ACCOUNT_SAVE_NOTICE_DAYS) } as const;
 /** 방침 글에서 "언제부터 계정에" 를 말할 때 늘 이 날짜(시행일)를 붙여요. */
@@ -65,7 +65,7 @@ const accountSaveNotice = p(`**[공지 ${koreanDate(ACCOUNT_SAVE_NOTICE.posted)}
 /** ㉒ 22-L1 이용약관 고침(제11조 이용 요금과 한도 · 제7장 뺌)을 알린 날. 시행일은 이 날 + 7일로 저절로 정해져요(약관 제4조②).
  *  null 이면 아직 안 알린 것 — 약관 화면은 지금 약관(2026-12-v1)을 그대로 보여 주고, 새 약관(TERMS_22)은 준비만 해 둬요.
  *  TODO(notice-day): 이 공지가 main 에 올라간 날이에요. 배포가 다음 날로 넘어가면 이 날짜도 같이 옮겨요(시행일은 이 날 + 7일로 저절로 · 알림보다 시행일이 먼저 오면 안 됨). */
-export const TERMS_22_NOTICE_POSTED: string | null = "2026-12-14";
+export const TERMS_22_NOTICE_POSTED: string | null = "2026-12-15";
 export const TERMS_22_NOTICE_DAYS = 7;
 /** 새 약관의 판 이름(화면 · 부칙 표시). 가입 동의 판(CONSENT_VERSION)은 이 PR 에서 바꾸지 않아요. */
 export const TERMS_22_VERSION = "2026-12-v2";
