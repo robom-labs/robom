@@ -93,7 +93,7 @@ test("서랍 미끄러짐은 움직임 줄이기를 따라요", () => {
 test("움직임 줄이기: 서랍이 열릴 때 비키는 칸 · 숨기는 버튼은 전환 없이 바로(공용 0.01ms 전환 때문에 첫 프레임이 옛 값 · CI b4r~b10c)", async () => {
   // 공용 규칙이 그대로일 때만 필요한 줄이에요 — 그 규칙이 바뀌면 이 시험이 알려 줘요.
   const base = await readFile(new URL("../styles/base.css", import.meta.url), "utf8");
-  assert.match(base, /@media \(prefers-reduced-motion: reduce\) \{\s*\*, \*::before, \*::after \{[^}]*transition-duration: \.01ms !important;/, "공용 규칙: 모든 요소에 0.01ms 전환");
+  assert.match(base, /@media \(prefers-reduced-motion: reduce\) \{\s*\*, \*::before, \*::after \{[^}]*transition-duration: 0s !important;/, "공용 규칙: 모든 요소에 0s 전환");
   const off = RULES.filter((r) => r.media === "(prefers-reduced-motion: reduce)" && /transition\s*:\s*none/.test(r.body));
   const selectors = off.flatMap((r) => r.selector.split(",").map((part) => part.trim()));
   assert.ok(selectors.includes(".fp"), "비키는 칸(.fp · padding-right)");
