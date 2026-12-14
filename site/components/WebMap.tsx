@@ -481,7 +481,7 @@ export function WebMap({
   const shownLines = useMemo(() => {
     const all = (lines ?? []).filter((line) => line.path.length > 1);
     if (!layers) return all;
-    return all.filter((line) => line.id === selectedId || (on.includes("course") && features.lines));
+    return all.filter((line) => line.id === selectedId || (line.faint && line.id.split("~")[0] === selectedId) || (on.includes("course") && features.lines));
   }, [lines, layers, selectedId, on, features.lines]);
   useEffect(() => {
     const map = mapReady;
@@ -498,6 +498,13 @@ export function WebMap({
       const on = line.id === selectedId || !layers;
       const stroke = (strokeColor: string, strokeWeight: number, strokeOpacity: number, zIndex: number) =>
         new maps.Polyline({ map, path, strokeColor, strokeWeight, strokeOpacity, strokeLineCap: "round", strokeLineJoin: "round", zIndex, clickable: false });
+      if (line.faint) {
+        // 자료로만 있는 선(검수 전): 얇고 옅게. 달리는 차례가 없어 출발 · 1km 표시를 두지 않는다.
+        const mine = line.id.split("~")[0] === selectedId;
+        const weight = deep ? 4 : 3;
+        drawn.push(stroke("#ffffff", weight + 2, mine ? 0.9 : 0.6, mine ? 38 : 34), stroke(color, weight, mine ? 0.85 : 0.5, mine ? 39 : 35));
+        continue;
+      }
       if (on) {
         const weight = deep ? (bold ? 8 : 7) : bold ? 6 : 5;
         drawn.push(stroke(color, weight + 12, 0.26, 40));
