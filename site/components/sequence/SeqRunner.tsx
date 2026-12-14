@@ -232,13 +232,15 @@ export function SeqRunner({ initial, onClose, kit, preview }: Props) {
             </div>
           </header>
 
-          {state.status === "ready" && <Ready state={state} onStart={start} top={preview} />}
+          {state.status === "ready" && <Ready state={state} top={preview} />}
           {state.status === "block" && block && v.phase && (isMoveBlock(block.kind) ? <MoveBody v={v} block={block} phaseIndex={state.phase} actions={kit ? <KitActions state={state} kit={kit} onChange={(result) => apply(result, Date.now())} /> : null} /> : <RunBody v={v} block={block} phaseIndex={state.phase} now={blockProgress(block, state.phase, doneInPhase)} reduced={reduced} />)}
           {state.status === "gap" && v.gap && <GapBody v={v} total={total} onAuto={(on) => send({ type: "setAuto", on, now: Date.now() })} />}
           {state.status === "paused" && <PauseBody state={state} v={v} />}
           {state.status === "done" && <DoneBody state={state} record={record} feel={feel} onFeel={(value) => { setFeel(value); if (record) setRunFeel(record.id, value); }} />}
 
           <footer className="sq-ctrl">
+            {/* 시작 단추는 넘겨 보는 칸 밖(아래 고정): 미리보기 목록이 길어도 늘 보여요. */}
+            {state.status === "ready" && <button type="button" className="sq-btn sq-btn--primary sq-btn--big" onClick={start}>▶ 시작</button>}
             {state.status === "block" && block && (
               <>
                 <div className="sq-row3">
@@ -314,8 +316,8 @@ function SoundIcon({ on }: { on: boolean }) {
   );
 }
 
-/** top = 시작 전 미리보기(칩 · 동작 줄). 블록 줄과 한 스크롤 안에 둬요(두 칸이 따로 넘기면 줄이 겹쳐 보임). */
-function Ready({ state, onStart, top }: { state: SeqState; onStart: () => void; top?: ReactNode }) {
+/** top = 시작 전 미리보기(칩 · 동작 줄). 블록 줄과 한 스크롤 안에 둬요(두 칸이 따로 넘기면 줄이 겹쳐 보임). [▶ 시작]은 아래 단추 줄(sq-ctrl)에 있어요. */
+function Ready({ state, top }: { state: SeqState; top?: ReactNode }) {
   return (
     <div className={top ? "sq-body sq-ready sq-ready--pv" : "sq-body sq-ready"}>
       {top}
@@ -328,7 +330,6 @@ function Ready({ state, onStart, top }: { state: SeqState; onStart: () => void; 
           </li>
         ))}
       </ol>
-      <button type="button" className="sq-btn sq-btn--primary sq-btn--big" onClick={onStart}>▶ 시작</button>
     </div>
   );
 }
