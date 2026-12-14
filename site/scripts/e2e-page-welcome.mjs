@@ -317,14 +317,14 @@ try {
     // 오늘 첫 방문
     await page.waitForURL(/\/today\/$/);
     await page.waitForFunction(() => window.localStorage.getItem("robom:region:v1") === "인천 제물포구");
-    await page.waitForSelector(".td-nowrain");
+    await page.waitForSelector(".td-sky .tw-rain");
     assert.doesNotMatch(await page.locator("main").innerText(), /같은 계정으로 로그인/, `${width}: 아직 못 하는 앱 로그인 할 일 없음`);
     assert.equal(await page.locator(".sh-preview").count(), 0, `${width}: 회원에게 미리 보기 띠 없음`);
     await page.waitForSelector(".td-wear");
     assert.doesNotMatch(await page.locator("main").innerText(), /처음 할 일|앱에서 첫 달리기|달리기 전 비 알림/, `${width}: 오늘에 처음 할 일·첫 달리기·비 알림 없음`);
     assert.equal(await page.locator(".mb-first, .mb-picks, .mb-check").count(), 0, `${width}: 플랜 없는 회원은 오늘 할 일 칸·플랜 고르기 없음`);
-    await page.waitForFunction(() => /^\d+$/.test(document.querySelector(".td-hero .sky-gin .num")?.textContent ?? ""));
-    assert.equal(await page.locator(".td-hero .sky-band").count(), 1, `${width}: 24시간 띠`);
+    await page.waitForFunction(() => /^\d+$/.test(document.querySelector(".td-sky .tw-score .num")?.textContent ?? ""));
+    assert.equal(await page.locator(".db [role=slider]").count(), 1, `${width}: 하루 하늘 띠`);
     assert.equal(await noOverflow(page), true, `${width}: 오늘 가로 넘침`);
     await shot(page, "today-first");
     await axe(page, `오늘 첫 방문 ${width}`);
@@ -355,7 +355,7 @@ try {
     await page.waitForURL(/\/today\/$/);
     // 오늘이 다 그려지고 받던 조각이 끝난 뒤에 떠난다: 받는 중에 떠나면 WebKit 이 떠나는 문서에 "Importing a module script failed." 를
     // 남긴다(사람은 못 보는 오류). 기다릴 뿐 콘솔 검사는 그대로.
-    await page.waitForFunction(() => /^\d+$/.test(document.querySelector(".td-hero .sky-gin .num")?.textContent ?? ""));
+    await page.waitForFunction(() => /^\d+$/.test(document.querySelector(".td-sky .tw-score .num")?.textContent ?? ""));
     await page.waitForLoadState("networkidle", { timeout: 10_000 }).catch(() => {});
     await go(page, "/log/");
     // 내 자료를 다 읽은 뒤의 빈 화면까지 기다린다("내 자료 불러오는 중"을 읽고 떨어지던 것 — 12/11 #139 CI). 기대 글은 그대로.
