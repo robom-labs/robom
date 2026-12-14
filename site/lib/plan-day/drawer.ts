@@ -3,7 +3,8 @@
 import { SEC_PER_REP } from "../../data/train-v2/gym-routines";
 import { WALK_KINDS, type Block, type BlockKind, type FitLevel, type MoveRef, type RunKind, type WalkKind } from "../blocks/types";
 import { fitKinds, fitTitle, fitToTime, timeRange, type FitMode } from "../fit/fit";
-import { BLOCK_MIN, ROUTINE_SLOTS } from "../fit/line";
+import { KIT_ALIASES } from "../blocks/kit-data";
+import { BLOCK_MIN } from "../fit/line";
 
 export type DrawerTab = "run" | "walk" | "warmup" | "drill" | "strength" | "cooldown" | "mine";
 export const DRAWER_TABS: readonly { id: DrawerTab; label: string }[] = [
@@ -42,25 +43,26 @@ export function workoutBlock(mode: FitMode, kind: RunKind | WalkKind, min: numbe
 export type RoutineGroup = "warmup" | "drill" | "strength" | "cooldown";
 export type DrawerRoutine = { id: string; name: string; group: RoutineGroup; min: number; moves: readonly string[] };
 
-/** 제안 블록 자리(lib/fit ROUTINE_SLOTS)와 같은 id 는 같은 루틴이에요(제안을 넣으면 동작이 채워짐). */
+/** 서랍의 루틴 목록. 21-P2 뒤로 제안 블록은 lib/kit 틀 id 를 써요. 여기 옛 자리 id(warmup-5 등)는 routines.json aliases 로 같은 틀에 이어져요. */
 export const ROUTINES: readonly DrawerRoutine[] = [
-  { id: "warmup-5", name: ROUTINE_SLOTS["warmup-5"].name, group: "warmup", min: 5, moves: ["brisk-walk", "leg-swing-front", "leg-swing-side", "hip-circle", "ankle-circle"] },
+  { id: "warmup-5", name: "5분 가볍게", group: "warmup", min: 5, moves: ["brisk-walk", "leg-swing-front", "leg-swing-side", "hip-circle", "ankle-circle"] },
   { id: "warmup-8", name: "8분 동적", group: "warmup", min: 8, moves: ["brisk-walk", "leg-swing-front", "leg-swing-side", "walking-lunge", "lunge-twist", "inchworm"] },
   { id: "warmup-12", name: "12분 드릴 포함", group: "warmup", min: 12, moves: ["easy-jog", "leg-swing-front", "leg-swing-side", "worlds-greatest", "a-skip", "high-knees", "strides"] },
-  { id: "warmup-walk-3", name: ROUTINE_SLOTS["warmup-walk-3"].name, group: "warmup", min: 3, moves: ["ankle-circle", "hip-circle", "leg-swing-front"] },
+  { id: "warmup-walk-3", name: "걷기 전 3분", group: "warmup", min: 3, moves: ["ankle-circle", "hip-circle", "leg-swing-front"] },
   { id: "drill-6", name: "기본 드릴 6분", group: "drill", min: 6, moves: ["a-march", "a-skip", "high-knees", "butt-kicks", "carioca"] },
   { id: "drill-cadence", name: "케이던스 드릴", group: "drill", min: 6, moves: ["high-knees", "a-skip", "strides"] },
-  { id: "strength-10", name: ROUTINE_SLOTS["strength-10"].name, group: "strength", min: 10, moves: ["squat", "bridge", "calf-raise", "plank"] },
+  { id: "strength-10", name: "초보 10분", group: "strength", min: 10, moves: ["squat", "bridge", "calf-raise", "plank"] },
   { id: "strength-core-10", name: "코어 10분", group: "strength", min: 10, moves: ["plank", "side-plank", "dead-bug", "bird-dog"] },
   { id: "strength-hip", name: "엉덩이", group: "strength", min: 12, moves: ["bridge", "clamshell", "side-leg-raise", "band-walk", "single-leg-bridge"] },
   { id: "strength-calf", name: "종아리 · 발목", group: "strength", min: 10, moves: ["calf-raise", "single-calf-raise", "toe-raise", "single-leg-balance"] },
-  { id: "cooldown-5", name: ROUTINE_SLOTS["cooldown-5"].name, group: "cooldown", min: 5, moves: ["calf-stretch", "quad-stretch", "hamstring-stretch", "hip-flexor-stretch"] },
-  { id: "cooldown-10", name: ROUTINE_SLOTS["cooldown-10"].name, group: "cooldown", min: 10, moves: ["calf-stretch", "soleus-stretch", "quad-stretch", "hamstring-stretch", "hip-flexor-stretch", "figure-four", "childs-pose"] },
+  { id: "cooldown-5", name: "5분 스트레칭", group: "cooldown", min: 5, moves: ["calf-stretch", "quad-stretch", "hamstring-stretch", "hip-flexor-stretch"] },
+  { id: "cooldown-10", name: "10분 온몸", group: "cooldown", min: 10, moves: ["calf-stretch", "soleus-stretch", "quad-stretch", "hamstring-stretch", "hip-flexor-stretch", "figure-four", "childs-pose"] },
   { id: "cooldown-foam-8", name: "폼롤러 8분", group: "cooldown", min: 8, moves: ["roll-calf", "roll-quad", "roll-hams", "roll-glute"] },
-  { id: "cooldown-long-15", name: ROUTINE_SLOTS["cooldown-long-15"].name, group: "cooldown", min: 15, moves: ["roll-calf", "roll-quad", "calf-stretch", "hamstring-stretch", "pigeon", "butterfly", "supine-twist", "childs-pose"] },
-  { id: "cooldown-walk-3", name: ROUTINE_SLOTS["cooldown-walk-3"].name, group: "cooldown", min: 3, moves: ["calf-stretch", "quad-stretch"] },
+  { id: "cooldown-long-15", name: "장거리 뒤 15분", group: "cooldown", min: 15, moves: ["roll-calf", "roll-quad", "calf-stretch", "hamstring-stretch", "pigeon", "butterfly", "supine-twist", "childs-pose"] },
+  { id: "cooldown-walk-3", name: "걷기 뒤 3분", group: "cooldown", min: 3, moves: ["calf-stretch", "quad-stretch"] },
 ];
-export const routineById = (id: string | undefined) => ROUTINES.find((routine) => routine.id === id) ?? null;
+/** id 가 같은 루틴. 제안 블록은 lib/kit 틀 id(warmup-easy-5 등)를 담으니, 옛 자리 id 가 aliases 로 그 틀에 이어진 루틴도 같은 루틴으로 봐요. */
+export const routineById = (id: string | undefined) => (id ? ROUTINES.find((routine) => routine.id === id) ?? ROUTINES.find((routine) => KIT_ALIASES[routine.id] === id) ?? null : null);
 
 /** 동작 사전 한 줄에서 쓰는 것만. */
 export type MoveDoseLite = { unit: "reps" | "sec" | "m"; value: number; sets: number; perSide: boolean };

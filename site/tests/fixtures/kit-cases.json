@@ -1,5 +1,5 @@
 {
- "note": "lib/kit 시험 값 40개(§64-7 · 64-10 5): 사이트 · 앱이 같은 입력이면 같은 목록. 동작 = data/moves/moves.json 판 2(21-D1 · 133동작) · 틀 = data/moves/routines.json 판 2(21-D2 · 어댑터 tests/support/routines-kit.mjs) — 자료가 바뀌면 scripts/kit-cases-gen.mjs 로 다시 만들어요. 날짜 · 씨앗 · 최근 기록 · [↻] 수는 input 에 다 들어 있어요.",
+ "note": "lib/kit 시험 값 40개(§64-7 · 64-10 5): 사이트 · 앱이 같은 입력이면 같은 목록. 동작 = data/moves/moves.json 판 2(21-D1 · 133동작) · 틀 = data/moves/routines.json 판 2(21-D2 · lib/kit kitRoutinesFrom 으로 바꿔 넘김) — 자료가 바뀌면 scripts/kit-cases-gen.mjs 로 다시 만들어요. 날짜 · 씨앗 · 최근 기록 · [↻] 수는 input 에 다 들어 있어요.",
  "moves": "data/moves/moves.json",
  "routines": "data/moves/routines.json",
  "cases": [

@@ -263,7 +263,7 @@ test("64-2 바: 근력만 있는 줄의 준비 = 제자리 틀 · 길 동작 0",
   for (const level of LEVELS)
     for (let n = 0; n < 100; n += 1) {
       const routine = K.buildWarmup({ moves, date: day(n), minutes: 3 + (n % 15), level, next: "strength" });
-      assert.equal(routine.template, K.SPOT_WARMUP);
+      assert.equal(routine.template, K.routines.pick.warmup.strength);
       for (const item of routine.items) assert.notEqual(byId.get(item.move).space, "lane", `${level} ${item.move}`);
     }
 });
@@ -557,10 +557,77 @@ test("64-3 나: 같은 입력 = 같은 목록 · 동작 순서가 달라도 같�
   assert.notEqual(ids(K.buildStrength({ moves, ...input, reroll: 1 })), ids(a), "[↻]");
 });
 
-test("12/12 분 맞추기: 틀 전부 × 수준 9 × 조합 4 × 14날 → 목표 ±20% · 3분 이상 · 못 닿는 곳 = TIME_SHORT 정확히(모두 수준 0~3)", () => {
+test("12/12 분 맞추기: 틀 전부 × 수준 9 × 조합 4 × 14날 → 목표 ±20% · 3분 이상 · 못 닿는 곳 = TIME_SHORT 정확히(모두 첫걸음 = 수준 0~2)", () => {
   const misses = timeMisses(KIT, KIT_ROUTINES_ALL, moves);
   assert.deepEqual(misses, TIME_SHORT);
-  assert.ok(misses.every(([, level]) => level <= 3), "초급부터는 늘 ±20% 안");
+  for (const row of TIME_SHORT) assert.ok(row[1] <= 2, `입문부터는 늘 ±20% 안: ${row.join(" ")}`);
+});
+
+test("12/12 보이는 분 = 잰 분: 반올림(초 ÷ 60 · 0.5 올림) · 가장 적어도 1분 · 빈 목록 0분", () => {
+  assert.deepEqual([0, 1, 29, 30, 89, 90, 410, 450, 1799].map(KIT.shownMinutes), [0, 1, 1, 1, 1, 2, 7, 8, 30]);
+});
+
+test("12/12 보이는 분 = 잰 분: 틀 전부(프로그램 포함) × 수준 9 × 조합 4 — 결과 minutes = shownMinutes(seconds) · target = 바란 분", () => {
+  const R = KIT_ROUTINES_ALL;
+  let count = 0;
+  const check = (out, target, where) => {
+    assert.equal(out.minutes, KIT.shownMinutes(out.seconds), where);
+    assert.equal(out.target, target, where);
+    assert.ok(out.items.length && out.minutes >= 3, `${where}: ${out.minutes}분`);
+    count += 1;
+  };
+  for (const template of R.easy)
+    for (const level of LEVELS) {
+      const build = template.kind === "warmup" ? KIT.buildWarmup : KIT.buildCooldown;
+      // 준비 · 마무리는 조합과 상관없이 서서 · 맨몸(조합 4 = 같은 목록).
+      check(build({ moves, routines: R, date: day(level), template: template.id, minutes: template.minutes, level }), template.minutes, `${template.id} ${level}`);
+    }
+  for (const template of R.strength)
+    for (const setup of K.KIT_SETUPS)
+      for (const level of LEVELS) {
+        const out = KIT.buildStrength({ moves, routines: R, date: day(level), template: template.id, focus: template.focus, minutes: template.minutes, setup, level });
+        if (template.band && !setup.band) {
+          assert.deepEqual([out.items.length, out.minutes, out.seconds], [0, 0, 0], `${template.id} 밴드 없음`);
+          continue;
+        }
+        check(out, template.minutes, `${template.id} ${K.setupKey(setup)} ${level}`);
+      }
+  assert.ok(count > 1000, `본 수 ${count}`);
+});
+
+// ⑱-1 탑 결정: 블록은 가장 짧아도 3분. 60날 이어 뽑기 — 41날째(2027-01-22) 걷기 전 3분이 수준 4 ~ 8에서 170초였던 날을 잡아요.
+test("⑱-1 블록은 가장 짧아도 3분: 틀 전부(프로그램 포함) × 수준 9 × 조합 4 × 60날 이어 뽑기 → 잰 시간 3분 이상 · 보이는 분 3 이상", () => {
+  const R = KIT_ROUTINES_ALL;
+  let count = 0;
+  const chain = (where, build) => {
+    let recent = [];
+    for (let n = 0; n < 60; n += 1) {
+      const out = build({ date: day(n), recent });
+      assert.ok(out.items.length, `${where} ${day(n)}: 빈 목록`);
+      assert.ok(out.seconds >= 180 && out.minutes >= 3, `${where} ${day(n)}: ${out.seconds}초 · ${out.minutes}분`);
+      recent = [KIT.picksOf(out.items), ...recent].slice(0, 2);
+      count += 1;
+    }
+  };
+  for (const template of R.easy)
+    for (const level of LEVELS) {
+      const build = template.kind === "warmup" ? KIT.buildWarmup : KIT.buildCooldown;
+      chain(`${template.id} ${level}`, (input) => build({ moves, routines: R, template: template.id, minutes: template.minutes, level, ...input }));
+    }
+  for (const template of R.strength)
+    for (const setup of K.KIT_SETUPS) {
+      if (template.band && !setup.band) continue;
+      for (const level of LEVELS)
+        chain(`${template.id} ${K.setupKey(setup)} ${level}`, (input) => KIT.buildStrength({ moves, routines: R, template: template.id, focus: template.focus, minutes: template.minutes, setup, level, ...input }));
+    }
+  // 3분보다 짧게 달라고 해도 블록은 3분(걷기 · 달리기 · 근력 앞 준비 · 마무리 1 ~ 2분).
+  for (const next of ["walk", "run", "strength"])
+    for (const minutes of [1, 2])
+      for (const level of LEVELS) {
+        chain(`준비 ${next} ${minutes}분 ${level}`, (input) => KIT.buildWarmup({ moves, routines: R, minutes, level, next, ...input }));
+        chain(`마무리 ${next} ${minutes}분 ${level}`, (input) => KIT.buildCooldown({ moves, routines: R, minutes, level, next, ...input }));
+      }
+  assert.ok(count > 50000, `본 수 ${count}`);
 });
 
 test("12/12 분 맞추기 순서(첫걸음 ~ 입문): 같은 칸 다음 후보 → 쉬기 60초까지 → 세트(첫걸음 1 · 입문 2) · 위 선은 안 넘김", () => {
