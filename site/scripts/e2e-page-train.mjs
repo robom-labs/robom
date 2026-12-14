@@ -179,7 +179,7 @@ try {
       // 1440~1679(2단 + 서랍): 늘 보이는 폰 칸 없음 · 본문은 틀 기본 폭(1,120) 그대로(넓히지 않음).
       assert.equal(await page.locator(".tr-phone, .tr-cols[data-phone=col]").count(), 0, `${width}: 폰 칸 없음`);
       const frame = await page.evaluate(() => ({ max: getComputedStyle(document.querySelector("main.tr-main")).maxWidth, body: document.querySelector(".tr").getBoundingClientRect().width }));
-      assert.ok(frame.max !== "1520px" && frame.body <= 1121, `${width}: 본문 넓히지 않음 ${JSON.stringify(frame)}`);
+      assert.ok(frame.max !== "1456px" && frame.body <= 1121, `${width}: 본문 넓히지 않음 ${JSON.stringify(frame)}`);
     }
     counts.phone += 1;
 
@@ -456,7 +456,13 @@ try {
     assert.equal(await shown(page, ".tr-side"), true, `${width}: 곁칸 보임`);
     const sideCol = await rect(page, ".tr-side");
     assert.ok(Math.abs(sideCol.w - 304) <= 1, `${width}: 곁칸 304 ${sideCol.w}`);
-    assert.ok(sideCol.x >= (await rect(page, ".tr-maincol")).right, `${width}: 곁칸은 본문 오른쪽`);
+    const mainCol = await rect(page, ".tr-maincol");
+    assert.ok(sideCol.x >= mainCol.right, `${width}: 곁칸은 본문 오른쪽`);
+    // 기획서 ⑱-15: 본문은 1680에서 1,056(화면 폭에 맞춤 · 세로 막대가 자리를 먹으면 그만큼 빼요), 1920에서 1,080(더 넓어지지 않음). 본문과 곁칸 사이 24.
+    const bar = await page.evaluate(() => window.innerWidth - document.documentElement.clientWidth);
+    const want = width === 1680 ? 1056 - bar : 1080;
+    assert.ok(Math.abs(mainCol.w - want) <= 1, `${width}: 본문 폭 ${mainCol.w}(기획 ${want})`);
+    assert.ok(Math.abs(sideCol.x - mainCol.right - 24) <= 1, `${width}: 본문과 곁칸 사이 ${sideCol.x - mainCol.right}(기획 24)`);
     assert.deepEqual(await page.evaluate(() => ({ side: document.querySelectorAll(".tr-side").length, col: document.querySelectorAll(".tr-side .fp-col").length, phone: document.querySelectorAll(".tr-side .pd-phone").length, track: document.querySelectorAll(".tr-side .fp-col [data-size=large]").length })), { side: 1, col: 1, phone: 1, track: 1 }, `${width}: 곁칸 = 자세히(트랙 크게) + 폰`);
     assert.equal(await page.locator(".tr-phone-fold, .tr-phone-panel").count(), 0, `${width}: 접은 단추 없음`);
     assert.equal(await shown(page, ".fp-side"), false, `${width}: 본문 안 자세히 없음`);

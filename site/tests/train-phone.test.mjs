@@ -172,7 +172,9 @@ test("폭 규칙(⑱-15): 곁칸 · 쪽 넓히기는 1680~ 에서만, 1440~1679 
   const grid = column.find((rule) => rule.selector === '.tr-cols[data-phone="col"]');
   assert.match(grid.body, /grid-template-columns:\s*minmax\(0, 1fr\) 304px/, "칸 폭 304");
   const widen = column.find((rule) => rule.selector.startsWith(".sh-page.tr-main"));
-  assert.match(widen.body, /max-width:\s*1520px/, "넓히기는 칸이 있을 때만");
+  assert.match(widen.body, /max-width:\s*1456px/, "넓히기는 칸이 있을 때만 · 1456 = 본문 1,080 + 사이 24 + 곁칸 304 + 여백 48(⑱-15)");
+  assert.match(widen.body, /padding-left:\s*var\(--sp-5\);\s*padding-right:\s*var\(--sp-5\)/, "여백 24");
+  assert.match(grid.body, /gap:\s*var\(--sp-5\)/, "사이 24");
   assert.ok(!rules.some((rule) => rule.selector.includes(".sh-page") && rule.media !== "(min-width: 1680px)"), "1680 밖에서 틀 폭을 건드리지 않음");
   // 서랍이 열리면 탭 줄도 서랍 폭(fit.css --fp-drawer-w)만큼 비켜요(접은 단추가 서랍 밑에 숨지 않게).
   const shift = rules.find((rule) => rule.selector.includes(".fp[data-drawer]") && rule.selector.includes(".tr-tabs"));
