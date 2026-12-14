@@ -96,15 +96,59 @@ const cells = { false: new Map(), true: new Map() }; // 칸 → { 카드 id: 선
 const counts = {};
 const count = (src, what) => { counts[src] ??= { new: 0, attached: 0, skippedReview: 0, skippedHeld: 0, skippedOther: 0, lineCut: 0 }; counts[src][what] += 1; };
 
-// 한강 강변 다리~다리 구간(OSM): 검수한 한강 카드의 선은 바꾸지 않는다(D2 보고: 검수 코스 표와 합치지 않음).
-// 검수한 곳 200m 안이면 그 카드의 "다른 자료" 줄, 아니면 자료 카드(선은 옅게, 방향 없음). "검수 필요"(돌아가는 구간)는 뺀다.
+// 한강 강변 다리~다리 구간(OSM): "검수 필요"(돌아가는 구간)는 뺀다. 강 따라 한 구간은 지도에 한 번만 그린다(12/12 4회차):
+//   검수한 한강 구간 카드("한강 강북/강남 A~B 구간")의 선은 D2 다리 점에서 다리 점까지 다시 잘랐다(courses-more/v2-d2/scripts/s6_hangang_bridges.py).
+//   1) D2 가 붙인 곳(200m 안, attachTo)의 선이 이 구간을 덮으면(점 95% 가 10m 안 — 같은 길) → 그 카드의 "다른 자료" 줄(지금과 같음).
+//   2) 아니면, 검수한 한강 구간 카드의 두 다리 사이에 든 구간 → 그 카드의 "다른 자료" 줄(선은 검수 카드 선이 그림).
+//   3) 아니면 자료 카드(선은 옅게, 방향 없음) — 붙은 곳의 선이 다른 길을 그려 지도에서 빠지던 구간(예: 강남 월드컵대교~성산대교)도 여기.
+const reviewedCourses = JSON.parse(readFileSync(join(root, "data/places-courses.json"), "utf8")).courses;
+function pointToPathM(p, path) {
+  const kx = 111_320 * Math.cos(rad(p[0])), ky = 110_540;
+  let best = Infinity;
+  for (let i = 1; i < path.length; i += 1) {
+    const ax = (path[i - 1][1] - p[1]) * kx, ay = (path[i - 1][0] - p[0]) * ky, bx = (path[i][1] - p[1]) * kx, by = (path[i][0] - p[0]) * ky;
+    const dx = bx - ax, dy = by - ay, len = dx * dx + dy * dy;
+    const t = len ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / len)) : 0;
+    best = Math.min(best, Math.hypot(ax + t * dx, ay + t * dy));
+  }
+  return best;
+}
+const covers = (path, section) => path?.length > 1 && section.filter((p) => pointToPathM(p, path) <= 10).length >= 0.95 * section.length;
+function hangangAttach(records) {
+  const order = {}; // 강변 → 다리 차례(서→동, D2 구간이 이어진 차례)
+  for (const r of records) {
+    const list = (order[r.bank] ??= [r.from]);
+    if (list[list.length - 1] !== r.from) throw new Error(`한강 구간 차례가 끊김: ${r.id}`);
+    list.push(r.to);
+  }
+  const BANK = { 강북: "북단", 강남: "남단" };
+  const spans = [];
+  for (const place of reviewed) {
+    const m = /^한강 (강북|강남) (.+)~(.+) 구간$/.exec(place.name);
+    if (!m) continue;
+    const list = order[BANK[m[1]]] ?? [];
+    const [a, b] = [list.indexOf(m[2]), list.indexOf(m[3])];
+    if (a < 0 || b < 0) throw new Error(`${place.id}: 다리 이름이 D2 구간에 없음`);
+    spans.push({ id: place.id, bank: BANK[m[1]], lo: Math.min(a, b), hi: Math.max(a, b) });
+  }
+  const out = new Map();
+  for (const r of records) {
+    if (r.attachTo && covers(reviewedCourses[r.attachTo]?.path, r.path)) { out.set(r.id, r.attachTo); continue; }
+    const k = order[r.bank].indexOf(r.from);
+    const span = spans.find((s) => s.bank === r.bank && s.lo <= k && k + 1 <= s.hi);
+    out.set(r.id, span?.id);
+  }
+  return out;
+}
 
 for (const source of SOURCES) {
   const path = join(IN, `${source.file}.json`);
   if (!existsSync(path)) continue;
   const data = JSON.parse(readFileSync(path, "utf8"));
+  const hgAttach = source.file === "osm_hangang" ? hangangAttach(data.records) : undefined;
   for (const record of data.records) {
-    const target = record.attachTo ? reviewedById.get(record.attachTo) : undefined;
+    const attachTo = hgAttach ? hgAttach.get(record.id) : record.attachTo;
+    const target = attachTo ? reviewedById.get(attachTo) : undefined;
     const sido = target ? target.sido : record.sido;
     if (!included.has(sido)) continue;
     if (held.has(source.file)) { count(source.src, "skippedHeld"); continue; }
