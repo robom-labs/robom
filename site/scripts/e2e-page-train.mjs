@@ -1,10 +1,10 @@
-// 훈련(/train/run/ · /train/gym/ · /train/diet/, v2 틀 1차 진짜 주소) 쪽을 실제 배포 결과(dist/static)에서 브라우저로 눌러 본다(⑱-1 판 Fit · ⑱-15).
+// 훈련(/train/run/ · /train/strength/ · /train/gym/ · /train/diet/, v2 틀 1차 진짜 주소) 쪽을 실제 배포 결과(dist/static)에서 브라우저로 눌러 본다(⑱-1 판 Fit · ⑱-15).
 // 11 폭(320 · 360 · 390 · 430 · 768 · 800 · 820 · 1024 · 1180 · 1280 · 1440): fitcheck 0 · 칩/칸 글자 가운데(1px) · 누르는 곳 44px · 하단바 가림 0 ·
 // 가로 넘침 0 · 보이는 코랄 주 버튼 1 · 트랙 그림 4크기 · 폭마다 배치(폰 카드 / 태블릿 세로 표 4칸 + 첫 칸 붙잡기 / 태블릿 가로 1024~1439 표 60 : 자세히 40 /
 // PC 1440~1679 표가 본문을 다 쓰고 자세히는 칸을 누르면 오른쪽 서랍(304 · 고른 칸을 덮지 않음 · ✕ · Esc · 초점 되돌림) /
 // 1680 · 1920 3단: 표가 본문을 다 쓰고 오른쪽 곁칸(304) 하나에 자세히(위) + 내 폰(아래)이 늘 보임 · 칸을 누르면 곁칸 자세히만 바뀜).
 // 390 · 820 · 1440: 범위 밖 칸 → 가까운 시간 · [+ 넣기] → 새로 고친 뒤 남음 · [오늘 N분] · 걷기 · km/h · 유명 훈련 · 수준 칩 → 쉬운 화면.
-// 옛 주소 /train/ · /train/#gym · /train/#id 넘김, /train/run/#id 창의 [+ 오늘에 넣기] · 근력 · 식단(1차 고침), 접근성(axe) · 콘솔 오류.
+// 옛 주소 /train/ · /train/#strength · /train/#gym · /train/#id 넘김, /train/run/#id 창의 [+ 오늘에 넣기] · 헬스(/train/gym/) · 식단(1차 고침), 접근성(axe) · 콘솔 오류.
 // 내 폰 미리보기(⑱-4 · ⑱-15): 1680~ 오른쪽 곁칸(304, 자세히 아래) · 1024~1679 접은 단추(열고 닫기 · 뒤로 = 닫기, 1440 은 본문 1,120 그대로 · 서랍과 함께) · 820 아래 0,
 // 1680 [+ 넣기] → ① ② · 합친 분 · × → [+ 넣기]로 · 새로 고침 · /plan/ 같은 날.
 // 먼저 `npm run build && node scripts/prerender-static.mjs` 가 돌아 있어야 한다(`npm run test:e2e` 가 함께 돌린다).
@@ -51,7 +51,7 @@ async function open(page, path) {
   return response;
 }
 // v2 틀 1차: 탭마다 진짜 주소(/train/run|gym|diet/). 탭 = 링크 → 새 쪽이 다 그려질 때까지 기다린다.
-const TAB_PATH = { 러닝: "/train/run/", 근력: "/train/gym/", 식단: "/train/diet/" };
+const TAB_PATH = { 러닝: "/train/run/", 근력: "/train/strength/", 헬스: "/train/gym/", 식단: "/train/diet/" };
 async function tab(page, name) {
   await page.locator(`.tr-tabs a:has-text("${name}")`).click();
   await page.waitForURL(`**${TAB_PATH[name]}`, { waitUntil: "load" });
@@ -606,15 +606,18 @@ try {
     assert.equal((await visiblePrimary(page)).length, 1, `${width}: 누른 뒤 주 버튼 1`);
     assert.equal(await noOverflow(page), true, `${width}: 가로 스크롤`);
     if (width === 1680) await page.screenshot({ path: resolve(outputDir, "train-fit-1680.png") });
-    // 근력 탭: 곁칸은 폰만(빈 자세히 상자 · 빈 제목 없음). 식단 탭: 곁칸 없음.
-    await tab(page, "근력");
-    await page.locator(".tr-side .pd-phone").waitFor();
-    assert.equal(await page.locator(".tr-side .fp-col").count(), 0, `${width}: 근력 곁칸에 자세히 없음`);
-    assert.equal(await shown(page, ".tr-side-slot"), false, `${width}: 근력 곁칸 빈 상자 없음`);
-    assert.equal(await page.locator(".tr-side h2").count(), 1, `${width}: 근력 곁칸 제목은 폰 하나`);
-    await page.locator(".tr-side").evaluate((el) => { el.scrollTop = 0; });
-    const gymSide = await rect(page, ".tr-side");
-    assert.ok(Math.abs(gymSide.w - 304) <= 1 && Math.abs((await rect(page, ".tr-side .tr-phone")).y - gymSide.y) <= 1, `${width}: 근력 곁칸 = 폰이 맨 위 ${JSON.stringify(gymSide)}`);
+    // 근력(/train/strength/ 키트) · 헬스(/train/gym/) 탭(네 탭 · §64-7): 곁칸은 폰만(빈 자세히 상자 · 빈 제목 없음). 식단 탭: 곁칸 없음.
+    for (const name of ["근력", "헬스"]) {
+      await tab(page, name);
+      assert.equal(await page.locator('.tr-tabs a[aria-current="page"]').innerText(), name, `${width}: ${name} 탭`);
+      await page.locator(".tr-side .pd-phone").waitFor();
+      assert.equal(await page.locator(".tr-side .fp-col").count(), 0, `${width}: ${name} 곁칸에 자세히 없음`);
+      assert.equal(await shown(page, ".tr-side-slot"), false, `${width}: ${name} 곁칸 빈 상자 없음`);
+      assert.equal(await page.locator(".tr-side h2").count(), 1, `${width}: ${name} 곁칸 제목은 폰 하나`);
+      await page.locator(".tr-side").evaluate((el) => { el.scrollTop = 0; });
+      const gymSide = await rect(page, ".tr-side");
+      assert.ok(Math.abs(gymSide.w - 304) <= 1 && Math.abs((await rect(page, ".tr-side .tr-phone")).y - gymSide.y) <= 1, `${width}: ${name} 곁칸 = 폰이 맨 위 ${JSON.stringify(gymSide)}`);
+    }
     await tab(page, "식단");
     assert.equal(await page.locator(".tr-side").count(), 0, `${width}: 식단 곁칸 없음`);
     assert.deepEqual(errors, [], `${width}: 콘솔 오류`);
@@ -628,11 +631,13 @@ try {
     const page = await context.newPage();
     const errors = watchErrors(page);
     if (width === 1440) {
-      // 옛 주소: /train/ → /train/run/ · /train/#gym → /train/gym/ · /train/#yasso-800 → /train/run/#yasso-800(정적 배포라 쪽 안 한 줄이 넘긴다).
+      // 옛 주소: /train/ → /train/run/ · /train/#gym → /train/gym/ · /train/#strength → /train/strength/ · /train/#yasso-800 → /train/run/#yasso-800(정적 배포라 쪽 안 한 줄이 넘긴다).
       await page.goto(`${baseUrl}/train/`, { waitUntil: "commit" });
       await page.waitForURL("**/train/run/", { waitUntil: "load" });
       await page.goto(`${baseUrl}/train/#gym`, { waitUntil: "commit" });
       await page.waitForURL("**/train/gym/", { waitUntil: "load" });
+      await page.goto(`${baseUrl}/train/#strength`, { waitUntil: "commit" });
+      await page.waitForURL("**/train/strength/", { waitUntil: "load" });
       await page.goto(`${baseUrl}/train/#yasso-800`, { waitUntil: "commit" });
       await page.waitForURL("**/train/run/#yasso-800", { waitUntil: "load" });
     }
@@ -689,18 +694,19 @@ try {
     await context.close();
   }
 
-  // ── 근력 · 식단(1차 고침: 이름 "근력" · 안 되는 버튼 숨김 · 없는 설정 글 없음) ──
+  // ── 헬스(#gym) · 식단(1차 고침: 안 되는 버튼 숨김 · 없는 설정 글 없음). "근력" 탭은 ㉑ 키트(#strength, e2e-page-kit-strength) — 64-7. ──
   for (const [width, height] of [[1440, 900], [820, 1180], [390, 844]]) {
     const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: "reduce", hasTouch: width < 768 });
     await stubKmaWeather(context);
     const page = await context.newPage();
     const errors = watchErrors(page);
     await open(page, "/train/run/");
-    await tab(page, "근력");
+    await tab(page, "헬스");
+    assert.equal(await page.locator('.tr-tabs a[aria-current="page"]').innerText(), "헬스", `${width}: 헬스 탭(/train/gym/)`);
     await page.waitForSelector(".tr-stage .tr-full");
-    assert.equal(await noOverflow(page), true, `${width}: 근력 가로 스크롤`);
+    assert.equal(await noOverflow(page), true, `${width}: 헬스 가로 스크롤`);
     const gymText = await page.locator(".tr-gym").innerText();
-    for (const gone of ["오늘 플랜의 헬스", "헬스 루틴", "러너 헬스", "이 루틴 시작", "이 프로그램 시작", "누르면", "설정에서"]) assert.ok(!gymText.includes(gone), `${width}: 근력에 ${gone} 없음`);
+    for (const gone of ["오늘 플랜의 헬스", "헬스 루틴", "러너 헬스", "이 루틴 시작", "이 프로그램 시작", "누르면", "설정에서"]) assert.ok(!gymText.includes(gone), `${width}: 헬스에 ${gone} 없음`);
     if (width === 1440) {
       await page.waitForFunction(() => { const img = document.querySelector(".tr-stage .tr-full"); return img.complete && img.naturalWidth > 0; });
       assert.ok(await page.locator(".tr-dot").count() >= 5, "몸 지도 점");
@@ -717,12 +723,12 @@ try {
       assert.equal(await page.locator(".tr-mtb tr").count(), 7, "동작 자세히: 같은 틀 7줄");
       await page.locator('.tr-pgs button:has-text("러너 종아리 강화")').click();
       assert.equal(await page.locator(".tr-wk button").count(), 4, "4주 프로그램");
-      assert.deepEqual(await visiblePrimary(page), ["휴대폰으로 따라 하기"], "근력: 코랄 1개");
+      assert.deepEqual(await visiblePrimary(page), ["휴대폰으로 따라 하기"], "헬스: 코랄 1개");
     }
     // 루틴 [+ 오늘에 넣기]는 진짜 저장.
     await page.locator('.tr-routine button:has-text("+ 오늘에 넣기")').click();
     await page.waitForFunction((key) => (localStorage.getItem(key) || "").includes("근력"), DAYS_KEY);
-    await axe(page, `근력 ${width}`);
+    await axe(page, `헬스 ${width}`);
     await page.screenshot({ path: resolve(outputDir, `train-gym-${width}.png`), fullPage: true });
     await tab(page, "식단");
     assert.equal(await noOverflow(page), true, `${width}: 식단 가로 스크롤`);

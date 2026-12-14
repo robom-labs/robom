@@ -27,7 +27,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     items: [
       item("plan", "내 플랜", "/plan/"),
       item("train", "러닝", "/train/run/"),
-      item("gym", "근력", "/train/gym/"),
+      item("gym", "근력", "/train/strength/"), // ㉑ 근력(키트). 헬스(/train/gym/)는 근력 탭 맨 아래 [헬스 기록] · 위 탭(21-W1 · 64-7)
       item("diet", "식단", "/train/diet/"),
     ],
   },

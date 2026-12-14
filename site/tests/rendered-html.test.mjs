@@ -369,7 +369,7 @@ test("자료로 만드는 새 쪽(러닝 코스 곳마다·대회 모아 보기�
 });
 
 test("회원 화면은 틀 안에서 열리고 검색에 올리지 않는다 · 미리 보기 띠는 내 플랜 판 두 쪽만 없다", async () => {
-  assert.deepEqual(previewRoutes, ["/today/", "/log/", "/log/new/", "/plan/", "/plan/new/", "/train/run/", "/train/gym/", "/train/diet/", "/meet/", "/meet/feed/", "/meet/chat/", "/me/", "/settings/"]);
+  assert.deepEqual(previewRoutes, ["/today/", "/log/", "/log/new/", "/plan/", "/plan/new/", "/train/run/", "/train/strength/", "/train/gym/", "/train/diet/", "/meet/", "/meet/feed/", "/meet/chat/", "/me/", "/settings/"]);
   assert.deepEqual(ownBoardRoutes, ["/plan/", "/plan/new/"]);
   const titles = new Set();
   for (const path of previewRoutes) {
@@ -404,7 +404,7 @@ test("앱 틀(v2 틀 1차 · 판 Frames · ⑲ 62-2): PC 5묶음 13줄 · 아이
   const visible = visibleHtml(await (await render("/races/")).text());
   const side = visible.slice(visible.indexOf('<aside class="sh-side"'), visible.indexOf("</aside>"));
   const order = [...side.matchAll(/<a href="([^"]+)" class="sh-it"/g)].map((match) => match[1]);
-  assert.deepEqual(order, ["/today/", "/log/", "/plan/", "/train/run/", "/train/gym/", "/train/diet/", "/races/", "/places/", "/meet/feed/", "/meet/chat/", "/meet/", "/tools/", "/dict/"], "PC 13줄");
+  assert.deepEqual(order, ["/today/", "/log/", "/plan/", "/train/run/", "/train/strength/", "/train/diet/", "/races/", "/places/", "/meet/feed/", "/meet/chat/", "/meet/", "/tools/", "/dict/"], "PC 13줄");
   assert.match(side, /<a href="\/races\/" class="sh-it" aria-current="page"/);
   assert.deepEqual([...side.matchAll(/<nav class="sh-grp" aria-label="([^"]+)"/g)].map((match) => match[1]), ["달리기", "훈련", "둘러보기", "모임", "도움"]);
   assert.doesNotMatch(side, /class="sh-subs"/, "작은 칸 접기 없음(13줄을 늘 펼침)");
@@ -444,12 +444,15 @@ test("앱 틀(v2 틀 1차 · 판 Frames · ⑲ 62-2): PC 5묶음 13줄 · 아이
   const foot = visible.slice(visible.indexOf('<footer class="sh-foot"'));
   for (const href of ["/terms/", "/privacy/", "/terms/location/", ...toolRoutes]) assert.ok(foot.includes(`href="${href}"`), `바닥글 → ${href}`);
   assert.doesNotMatch(foot.slice(0, foot.indexOf("</footer>")), /mailto:|웹 v\d|build [0-9a-f]{7}/, "바닥글에 메일·버전 없음");
-  // 훈련 › 근력: 큰 칸 "근력"이 지금 쪽, 위 탭은 진짜 주소 링크.
+  // 훈련 › 헬스(/train/gym/): 메뉴 칸 "근력"(= 근력 쪽 /train/strength/, 21-W1)이 켜지고, 헬스는 메뉴에 없이 위 탭 · 근력 탭 맨 아래 [헬스 기록]으로.
   const gym = visibleHtml(await (await render("/train/gym/")).text());
   const gymSide = gym.slice(gym.indexOf('<aside class="sh-side"'), gym.indexOf("</aside>"));
-  assert.match(gymSide, /<a href="\/train\/gym\/" class="sh-it" aria-current="page"/);
+  assert.match(gymSide, /<a href="\/train\/strength\/" class="sh-it" aria-current="page"/, "메뉴 근력 = 근력 쪽(21-W1)");
+  assert.doesNotMatch(gymSide, /<a href="\/train\/gym\/"/, "헬스 쪽은 메뉴에 없고 근력 탭 아래 [헬스 기록]으로");
   assert.match(gymSide, /class="sh-it sh-rail"[^>]*aria-current="true"|aria-current="true"[^>]*class="sh-it sh-rail"/, "아이패드 훈련 칸 켜짐");
-  assert.match(gym, /<nav class="tr-tabs" aria-label="훈련 종류">[\s\S]*<a href="\/train\/gym\/" class="ui-seg-btn" aria-current="page">근력</);
+  assert.match(gym, /<nav class="tr-tabs" aria-label="훈련 종류">[\s\S]*<a href="\/train\/strength\/" class="ui-seg-btn">근력<\/a><a href="\/train\/gym\/" class="ui-seg-btn" aria-current="page">헬스</);
+  const strength = visibleHtml(await (await render("/train/strength/")).text());
+  assert.match(strength, /<a href="\/train\/strength\/" class="ui-seg-btn" aria-current="page">근력</, "근력 쪽 = 근력 탭");
 });
 
 test("틀 1차 새 쪽(/train/gym/ · /train/diet/ · /meet/feed/) 정적 HTML 설명 글 0 — 동작 자세히 닫힘 · ⓘ · 사람이 쓴 글은 브라우저에서", async () => {
@@ -469,12 +472,12 @@ test("틀 1차 새 쪽(/train/gym/ · /train/diet/ · /meet/feed/) 정적 HTML �
 test("옛 주소 /train/ 은 진짜 주소로 넘긴다(#gym·#diet·#훈련 포함) · 새 주소는 검색에 올리지 않는다(v2 틀 1차)", async () => {
   assert.deepEqual(movedFrameRoutes, ["/train/"]);
   const html = await (await render("/train/")).text();
-  assert.match(html, /location\.replace\(h==="gym"\?"\/train\/gym\/"\+q:h==="diet"\?"\/train\/diet\/"\+q:"\/train\/run\/"\+q\+/);
+  assert.match(html, /location\.replace\(h==="strength"\?"\/train\/strength\/"\+q:h==="gym"\?"\/train\/gym\/"\+q:h==="diet"\?"\/train\/diet\/"\+q:"\/train\/run\/"\+q\+/);
   assert.match(html, /q=location\.search/, "?run= 같은 물음 줄은 그대로 넘긴다(#190 차례대로 진행)");
   assert.equal(metadataOf(html).canonical, "https://robom.kr/train/run/");
   assert.match(html, /<meta name="robots" content="noindex, follow"/);
   assert.ok(!sitemapRoutes.includes("/train/") && prerenderRoutes.includes("/train/"));
-  for (const path of ["/train/run/", "/train/gym/", "/train/diet/", "/meet/feed/"]) {
+  for (const path of ["/train/run/", "/train/strength/", "/train/gym/", "/train/diet/", "/meet/feed/"]) {
     const page = await (await render(path)).text();
     assert.equal(metadataOf(page).canonical, `https://robom.kr${path}`, path);
     assert.ok(!sitemapRoutes.includes(path) && prerenderRoutes.includes(path), path);
