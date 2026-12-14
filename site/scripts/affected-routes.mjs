@@ -46,6 +46,10 @@ export const SCRIPT_ROUTES = {
   "e2e-page-meet.mjs": /^\/meet\//,
   // 8 모임·톡방 1차: 손님 문 · 마지막 말+안 읽은 수 · 이전 말 · 1명부터 글(가짜 로그인 + 가짜 서버).
   "e2e-page-meet-v2.mjs": /^\/meet\//,
+  // ⑲ 게시판: 목록 · 글 · 글쓰기 · 손님 문 · 스위치 꺼짐 숨김 · 모임 3칸(가짜 로그인 + 가짜 서버).
+  "e2e-page-board.mjs": /^\/(board|meet)\//,
+  "e2e-page-board-cert.mjs": /^\/board\//,
+  "e2e-page-board-cert-write.mjs": /^\/board\//,
   // ㉑ 21-P2: 틀 블록 · 근력 칩 → 목록 · 준비 바닥 0 · [다른 동작으로](따라 하기 겹침).
   "e2e-page-kit.mjs": /^\/(train|today)\//,
   "e2e-page-misc.mjs": /^\/($|help\/|places\/$|premium\/|start\/|today\/|404)/,
