@@ -125,6 +125,8 @@ test("소스: 부품 하나(PhonePreview) · 저장 한 곳 · 폭마다(1680 �
   assert.match(await source("components/train/GymTab.tsx"), /phone\.landed\(event\.currentTarget, today\)/, "근력 [+ 오늘에 넣기] → 폰 그림");
   const css = await source("app/train/train.css");
   assert.match(css, /prefers-reduced-motion: reduce\) \{ \.tr-phone-panel \{ animation: none; \}/);
+  // 공용 0.01ms 전환(styles/base.css) 때문에 자리를 바꾸는 것(쪽 폭 · 칸 나눔 · 탭 줄 비킴)은 움직임 줄이기에서 전환 없이 바로(CI "1920: 폰 칸은 본문 오른쪽").
+  assert.match(css, /prefers-reduced-motion: reduce\) \{[^}]*\}[^}]*\.tr-main, \.tr-cols, \.tr-tabs \{ transition: none; \}/);
 });
 
 test("소스: 위 표시는 사실만 · 서버로 보내는 값 0 · 가짜 단추 0 · 새 저장 칸 0 · 프리미엄 0", async () => {
