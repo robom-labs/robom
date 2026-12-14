@@ -231,7 +231,7 @@ try {
   }
 
   // ── 프리미엄: 값 3장(한 달 → 1년 → 평생 · 휴대폰은 골라 보기) · 알림 받기 미리 보기(브라우저에만 기억) ──
-  // ㉒ §65-3: open 단계에는 이 화면이 없다(곧바로 넘김 — scripts/e2e-page-open.mjs 가 본다). paid 로 구우면 그대로 본다.
+  // ㉒ §65-3: open 단계에는 이 화면이 없다(곧바로 넘김 — scripts/e2e-page-open.mjs 가 본다). paid 로 구우면 이 화면을 본다.
   for (const [width, height] of premiumVisible ? [[1440, 1000], [390, 844]] : []) {
     const context = await browser.newContext({ viewport: { width, height }, reducedMotion: "reduce" });
     await stubWeather(context); // 윗줄 날씨 칩: 기상청 예보 파일(s4-weather 합친 뒤 없으면 404 콘솔 오류)

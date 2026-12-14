@@ -94,7 +94,7 @@ export const TASTE_ROWS: readonly TasteRow[] = [
   { label: "내가 만든 훈련·루틴 저장", free: "3개씩", taste: "3개씩", premium: "100개씩" },
   { label: "대회 접수 알림", free: "3개", taste: "3개", premium: "30개" },
   { label: "톡방 참여", free: "3개", taste: "3개", premium: "30개" },
-  { label: "동시에 여는 정모", free: "2개", taste: "2개", premium: "7개" },
+  { label: "동시에 여는 정모", free: "3개", taste: "3개", premium: "7개" },
   { label: "진행 중 플랜", free: "1개", taste: "1개", premium: "5개" },
   { label: "장소 추가 요청", free: "2개", taste: "2개", premium: "5개" },
   { label: "공유 카드 디자인", free: "기본 1종", taste: "기본 + 2종", premium: "전부" },

@@ -14,6 +14,7 @@ import { FinishDay } from "@/components/passport/FinishDay";
 import { RunningPassport } from "@/components/passport/RunningPassport";
 import { giveStamp, stampsFromRun } from "@/components/passport/stamps";
 import { finishResult } from "@/lib/fit/finish";
+import { subscribeQueryNav } from "@/lib/query-nav";
 import { Face } from "./Faces";
 import { BREATH, EASY_EVENT, FEELS, PICKS, PROGRAMS, dayOf, daysOf, pickOf, progressOf, readEasy, runMinDone, writeEasy, type EasyState, type Feel, type Session, type StartPick } from "./first-steps";
 import "./easy.css";
@@ -36,7 +37,8 @@ function useEasy() {
   return useSyncExternalStore(subscribe, snapshot, serverSnapshot);
 }
 
-const noSubscribe = () => () => {};
+/** ?from= 을 읽는다. 같은 쪽 ? 만 다른 뒤로 · 앞으로는 틀(layout)이 robom:query-nav 로 알려 준다(#279 · lib/query-nav). */
+const subscribeSearch = (onChange: () => void) => subscribeQueryNav(() => onChange());
 
 const mmss = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
 
@@ -227,7 +229,7 @@ type View = { at: "pick" } | { at: "today" } | { at: "run" } | { at: "done"; sec
 export function StartFlow() {
   const state = useEasy();
   const [view, setView] = useState<View | null>(null);
-  const search = useSyncExternalStore(noSubscribe, () => window.location.search, () => "");
+  const search = useSyncExternalStore(subscribeSearch, () => window.location.search, () => "");
   const [dropFrom, setDropFrom] = useState(false);
   const from = dropFrom ? null : pickOf(new URLSearchParams(search).get("from"));
   const at: View = view ?? (state === undefined ? { at: "today" } : state && !from ? { at: "today" } : { at: "pick" });
