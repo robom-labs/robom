@@ -129,10 +129,11 @@
   .mf[data-view="map"] .mf-map { height: 100%; }
   .mf[data-view="map"] .mf-locate { bottom: calc(96px + var(--sp-3)); }
   .mf[data-view="map"] .mf-sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 7; display: flex; flex-direction: column; height: 96px; padding: 6px var(--sp-3) 0; border-radius: var(--r-card) var(--r-card) 0 0; background: var(--card); box-shadow: var(--elev-2); overflow: hidden; }
-  .mf-sheet[data-stage="peek"] { height: auto; min-height: 96px; }
-  .mf-sheet[data-stage="half"] { height: 56%; }
-  .mf-sheet[data-stage="full"] { height: 100%; border-radius: 0; }
-  .mf-sheet[data-stage="zero"] { height: auto; max-height: 100%; padding-bottom: var(--sp-3); }
+  /* 단마다 높이 — 위 .mf[data-view="map"] .mf-sheet(96px)보다 앞서도록 같은 앞머리를 붙임(없으면 반 · 가득도 96px 그대로). */
+  .mf[data-view="map"] .mf-sheet[data-stage="peek"] { height: auto; min-height: 96px; }
+  .mf[data-view="map"] .mf-sheet[data-stage="half"] { height: 56%; }
+  .mf[data-view="map"] .mf-sheet[data-stage="full"] { height: 100%; border-radius: 0; }
+  .mf[data-view="map"] .mf-sheet[data-stage="zero"] { height: auto; max-height: 100%; padding-bottom: var(--sp-3); }
   .mf-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .mf-reset--row { display: none; }
 }
