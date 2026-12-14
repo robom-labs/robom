@@ -165,6 +165,11 @@ test("방침 30일 알림(2026년 12월 14일 → 2027년 1월 13일): 화면에
   for (const text of ["계정에 저장하는 것이 늘어요", "시행 2027년 1월 13일", "2027년 1월 13일부터 계정에 저장", "robom:days-sync:v1", "robom:rest:v1"]) assert.ok(html.includes(text), `privacy 화면: ${text}`);
 });
 
+test("방침 빠진 줄 정정(바로 시행): 화면 8번 표에 내 플랜 · 내 몸 값 줄 · 15번 바뀐 기록에 정정 줄", async () => {
+  const html = await page("/privacy/");
+  for (const text of ["robom:plan:v2", "robom:me:v1", "내 몸 값(몸무게·나이·최대 심박·안정 심박·최근 대회 기록·수준) · 이 기기에만, 서버로 안 보냄", "robom:today-done:v1", "빠진 줄 정정(바로 시행)", "로그아웃 때 같이 지움(이용자에게 유리)", "robom:meet-find:v1", "(옛 이름 robom:train:taste:v1도 같이 지움)", "(옛 이름 robom:level:v1도 같이 지움)"]) assert.ok(html.includes(text), `privacy 화면: ${text}`);
+});
+
 test("⑲-S3 사실(#237): 웹 위치 키는 lib/region-keys KEYS_WHEN_OFF 와 방침 8번 표가 똑같다 · 저장소·시간·지우는 때가 코드와 같다 · 아직 안 켠 ⑲ 기능은 방침에 없다", async () => {
   const keys = await import("../lib/region-keys.ts");
   const read = (path) => readFile(new URL(path, import.meta.url), "utf8");

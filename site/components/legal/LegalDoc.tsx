@@ -47,7 +47,7 @@ export function Block({ block }: { block: LegalBlock }) {
         {rows.map((row, r) => (
           <tr key={r}>
             {row.map((cell, c) => (
-              <td key={c} data-label={head[c]}>{inline(cell)}</td>
+              <td key={c} data-label={head[c]} data-wrap={block.looseCells?.includes(cell) ? "loose" : undefined}>{inline(cell)}</td>
             ))}
           </tr>
         ))}

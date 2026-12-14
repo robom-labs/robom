@@ -10,7 +10,9 @@ export type LegalTable = { head: readonly string[]; rows: readonly (readonly str
 export type LegalBlock =
   | { kind: "p"; text: string }
   | { kind: "list"; items: readonly string[]; ordered?: boolean }
-  | { kind: "table"; caption: string; table: LegalTable }
+  /** looseCells: 이 글과 같은 칸만 낱말 안에서도 꺾음(나머지는 낱말 단위) — 긴 덩어리(괄호 묶음)가 이어지는 긴 칸이
+   *  폰에서 줄 끝을 비우지 않게(fitcheck lines · 글꼴 폭이 다른 webkit). components/legal/LegalDoc 이 data-wrap="loose" 를 붙임. */
+  | { kind: "table"; caption: string; table: LegalTable; looseCells?: readonly string[] }
   | { kind: "note"; text: string };
 export type LegalSection = { id: string; title: string; blocks: readonly LegalBlock[]; review?: readonly string[] };
 export type LegalDocument = {
@@ -27,7 +29,7 @@ export type LegalDocument = {
 
 const p = (text: string): LegalBlock => ({ kind: "p", text });
 const list = (items: readonly string[], ordered = false): LegalBlock => ({ kind: "list", items, ordered });
-const table = (caption: string, head: readonly string[], rows: readonly (readonly string[])[]): LegalBlock => ({ kind: "table", caption, table: { head, rows } });
+const table = (caption: string, head: readonly string[], rows: readonly (readonly string[])[], looseCells?: readonly string[]): LegalBlock => ({ kind: "table", caption, table: { head, rows }, ...(looseCells ? { looseCells } : {}) });
 
 /** 동의 판. lib/auth/consents.ts CONSENT_VERSION · 서버 consent_requirements 와 같은 값. */
 export const LEGAL_VERSION = "2026-12-v1";
@@ -61,6 +63,13 @@ export const ACCOUNT_SAVE_NOTICE = { title: "계정에 저장하는 것이 늘�
 /** 방침 글에서 "언제부터 계정에" 를 말할 때 늘 이 날짜(시행일)를 붙여요. */
 const ACCOUNT_SAVE_FROM = koreanDate(ACCOUNT_SAVE_NOTICE.effective);
 const accountSaveNotice = p(`**[공지 ${koreanDate(ACCOUNT_SAVE_NOTICE.posted)}] ${ACCOUNT_SAVE_NOTICE.title}** — 시행 ${ACCOUNT_SAVE_FROM}. 시행일부터 로그인한 회원의 **플랜 진행**(끝냄·건너뜀·옮김), **내가 만든 훈련**, **앱 기록 요약**(끝난 시각·종류·거리·시간·느낌·케이던스·오르막·블록 결과), **날짜별 훈련 블록 줄**, **쉬는 날**(날짜·쉬기 켬/끔)을 계정에도 저장 · 쓰는 곳은 기기를 바꿔도 이어 쓰기 · 시행일 전에는 지금처럼 이 기기에만 저장 · 달린 길(좌표)·심박은 시행 뒤에도 서버로 보내지 않음 · 탈퇴하면 계정의 이 자료도 함께 삭제.`);
+
+/** 방침 8번 표 빠진 줄 정정(내 플랜 · 내 몸 값 등 이 기기에만 두는 것 · 로그아웃 때 같이 지움)을 올린 날 = 시행일.
+ *  받는 항목 · 서버로 보내는 것 · 맡기는 곳은 그대로인 정정이고 이용자에게 유리해서 바로 시행해요(총괄 12/14).
+ *  TODO(merge-day): main 에 올라가는 날로 서버 방이 이 상수만 고쳐요(7일 전 알림이 필요하면 +7일). */
+export const PRIVACY_FIX_PLAN_ME_POSTED = "2026-12-15";
+/** 15번 "바뀐 기록" 정정 줄 글(확정 글자 · 총괄 12/14). 긴 칸이라 폰에서 이 칸만 낱말 안에서도 꺾어요(표 looseCells). */
+const PRIVACY_FIX_TEXT = "빠진 줄 정정(바로 시행): 이 기기에 두는 것 표에 두 줄 더함(내 플랜 · 내 몸 값 — 이 기기에만, 서버로 안 보냄) · 로그아웃 때 같이 지움(이용자에게 유리) · 받는 항목 · 서버로 보내는 것 · 맡기는 곳은 그대로(같이 빠졌던 이 기기 저장 13줄도 적음: 초보 길·여권 도장, 오늘 끝낸 블록·챙길 것, 내 대회 종목·모임 보기·정모 찾기, 화면 설정, 가민 연결 임시 값 · 옛 이름 고침 · 신호 이름 뺌 · 지우는 때 바로잡음 · 옛 이름 키도 로그아웃 때 지움)";
 
 /** ㉒ 22-L1 이용약관 고침(제11조 이용 요금과 한도 · 제7장 뺌)을 알린 날. 시행일은 이 날 + 7일로 저절로 정해져요(약관 제4조②).
  *  null 이면 아직 안 알린 것 — 약관 화면은 지금 약관(2026-12-v1)을 그대로 보여 주고, 새 약관(TERMS_22)은 준비만 해 둬요.
@@ -344,9 +353,12 @@ export const PRIVACY: LegalDocument = {
           ["robom:loc:view", "이 탭에서 지금 위치·전국 중 무엇으로 보는지(동네·좌표 없음) · 이 탭에만", "탭을 닫거나 내 동네로 돌아가거나 동네를 고르거나 로그아웃할 때"],
           ["robom:loc:asked", "동네 칸 아래 확인 띠([맞아요]·[바꾸기]·닫기)를 이 탭에서 눌렀는지 · 이 탭에만", "탭을 닫거나 로그아웃할 때"],
           ["robom:weather:v3:…", "날씨 임시 저장(빠르게 보이려고)", "시간이 지나면 새로 받음"],
-          ["robom:race-prefs, robom:my-race:v1, robom:race-alerts:v1", "대회 목록 보기 설정, 로그인 전 찜·알림", "사이트 데이터를 지울 때"],
-          ["robom:display:v1, robom:me-goals:v1, robom:seen:v1, robom:overlay", "화면 표시 설정, 로그인 전 목표 초안, 안내 창 본 여부", "사이트 데이터를 지울 때"],
-          ["robom:train:taste:v1, robom:premium-notify:v1", "사전 체험으로 연 훈련, 오픈 알림 받기 표시", "사이트 데이터를 지울 때"],
+          ["robom:race-prefs", "대회 목록 보기 설정", "사이트 데이터를 지울 때"],
+          ["robom:my-race:v1, robom:race-alerts:v1", "로그인 전 찜·알림", "로그아웃하거나 사이트 데이터를 지울 때"],
+          ["robom:display:v1, robom:me-goals:v1", "화면 표시 설정, 로그인 전 목표 초안", "로그아웃하거나 사이트 데이터를 지울 때"],
+          ["robom:seen:v1", "방문 통계 자리(꺼짐): 이 탭에서 이미 본 적 있는지 · 이 탭에만", "탭을 닫을 때"],
+          ["robom:insights:taste:v1", "사전 체험으로 연 분석 칸(옛 이름 robom:train:taste:v1도 같이 지움)", "로그아웃하거나 사이트 데이터를 지울 때"],
+          ["robom:premium-notify:v1", "오픈 알림 받기 표시", "로그아웃하거나 사이트 데이터를 지울 때"],
           ["robom:plan-day:v1, robom:train-fit:v1, robom:relevel:v1", "내 플랜 판 설정(운동을 저절로 넣을지 · 플랜을 넣은 주), 훈련 화면에서 고른 보기(달리기·걷기 · 걷기 빠르기 등), 수준을 바꿀지 물은 날과 답 · 이 기기에만", "사이트 데이터를 지울 때"],
           ["robom:tool:…:v1", "계산기에 넣은 값(몸무게·나이·심박 포함) · 이 기기에만, 서버로 안 보냄", "로그아웃하거나 사이트 데이터를 지울 때"],
           ["robom:log:v1", `훈련 기록(날짜·종류·거리·시간·느낌 등) · 이 기기에 저장 · ${ACCOUNT_SAVE_FROM}부터 로그인하면 앱 기록의 요약만 계정에도 저장`, "로그아웃하거나 사이트 데이터를 지울 때"],
@@ -354,6 +366,21 @@ export const PRIVACY: LegalDocument = {
           ["robom:days-sync:v1", "블록 줄을 계정과 맞춘 때(줄 번호와 고친 때만) · 이 기기에만", "로그아웃하거나 사이트 데이터를 지울 때"],
           ["robom:rest:v1", `쉬는 날 날짜 · 이 기기에 저장 · ${ACCOUNT_SAVE_FROM}부터 로그인하면 계정에도 저장`, "로그아웃하거나 사이트 데이터를 지울 때"],
           ["robom:seq:v1", "차례대로 진행하다 멈춘 자리(이어 하기) · 이 기기에만, 서버로 안 보냄", "운동을 마치거나 로그아웃하거나 사이트 데이터를 지울 때"],
+          ["robom:plan:v2", "내 플랜(목표, 기간, 주차별 훈련, 했어요·못 했어요, 바뀐 것) · 이 기기에만, 서버로 안 보냄", "로그아웃하거나 사이트 데이터를 지울 때"],
+          ["robom:me:v1", "내 몸 값(몸무게·나이·최대 심박·안정 심박·최근 대회 기록·수준) · 이 기기에만, 서버로 안 보냄(옛 이름 robom:level:v1도 같이 지움)", "로그아웃하거나 사이트 데이터를 지울 때"],
+          ["robom:easy:v1", "초보 길(고른 수준·시작한 날·한 날과 느낌) · 이 기기에만, 서버로 안 보냄", "로그아웃하거나 사이트 데이터를 지울 때"],
+          ["robom:passport:v1", "러닝 여권 도장(받은 날·간 거리) · 이 기기에만, 서버로 안 보냄", "로그아웃하거나 사이트 데이터를 지울 때"],
+          ["robom:today-done:v1", "오늘 끝낸 블록·[오늘은 쉬기] · 이 기기에만, 서버로 안 보냄", "로그아웃하거나 사이트 데이터를 지울 때"],
+          ["robom.carry.v1", "옷차림 챙길 것(내가 적은 것·오늘 챙김) · 이 기기에만, 서버로 안 보냄", "로그아웃하거나 사이트 데이터를 지울 때"],
+          ["robom.outfit.who", "옷차림 그림 고른 것 · 이 기기에만", "로그아웃하거나 사이트 데이터를 지울 때"],
+          ["robom:my-race-distance:v1", "내 대회에서 고른 종목 · 이 기기에만", "로그아웃하거나 사이트 데이터를 지울 때"],
+          ["robom:chat-stealth:v1", "모임 방 가림 설정 · 이 기기에만", "로그아웃하거나 사이트 데이터를 지울 때"],
+          ["robom:meet-preview-rooms:v1", "로그인 전 모임 미리 보기(들어간 방·만든 크루방) · 이 기기에만", "로그아웃하거나 사이트 데이터를 지울 때"],
+          ["robom:meet-find:v1", "정모 찾기에서 고른 거르기(요일·때·페이스·종류·거리·초보 · 좌표 없음) · 이 기기에만", "로그아웃하거나 사이트 데이터를 지울 때"],
+          ["robom:motion:v1", "움직임 줄이기 설정 · 이 기기에만", "사이트 데이터를 지울 때"],
+          ["robom:seq-sound", "차례대로 진행 소리 켬/끔 · 이 기기에만", "사이트 데이터를 지울 때"],
+          ["robom:celebrate:v1", "큰 축하를 보인 날(하루 한 번) · 이 기기에만", "사이트 데이터를 지울 때"],
+          ["robom:garmin:pkce:v1", "가민 연결을 시작할 때 만든 확인용 임시 값 · 이 탭에만", "가민에서 돌아오거나 탭을 닫을 때"],
           ["robom:strength:setup:v1", "근력 자리·도구(서서만·바닥 OK, 맨몸·밴드)와 오늘만 바꾼 것 · 이 기기에만, 서버로 안 보냄", "로그아웃하거나 사이트 데이터를 지울 때"],
           ["robom:kit:recent:v1", "근력·준비·마무리 목록을 돌려 뽑으려고 남긴 최근 목록(종류마다 4번, 고른 칸·동작) · 이 기기에만, 서버로 안 보냄", "로그아웃하거나 사이트 데이터를 지울 때"],
         ]),
@@ -459,8 +486,9 @@ export const PRIVACY: LegalDocument = {
         table("바뀐 기록", ["판", "시행일", "바뀐 것"], [
           ["1판", "2026년 7월 17일(12월 6일 고침)", "사이트 소개용. 회원가입·로그인 없음, 동네는 브라우저에만, 날씨는 기상청 자료(처음에는 Open-Meteo), 문의 메일"],
           [`2판(${LEGAL_VERSION})`, LEGAL_EFFECTIVE, "카카오·Google 로그인(앱은 이메일도)과 가입 시작, 웹·앱 공통 방침, 항목·목적·근거 표, 탈퇴 15분, 만 14세 미만 가입 불가, 모임 만 19세·연락처 가림·러닝 온도, 위탁·국외 이전, 브라우저 저장소, 자동 처리 설명"],
+          ["2판 고침", koreanDate(PRIVACY_FIX_PLAN_ME_POSTED), PRIVACY_FIX_TEXT],
           ["2판 고침", ACCOUNT_SAVE_FROM, `계정에 저장하는 것이 늘어남: 플랜 진행, 내가 만든 훈련, 앱 기록 요약, 날짜별 훈련 블록 줄, 쉬는 날(${koreanDate(ACCOUNT_SAVE_NOTICE.posted)} 알림)`],
-        ]),
+        ], [PRIVACY_FIX_TEXT]),
       ],
     },
   ],
