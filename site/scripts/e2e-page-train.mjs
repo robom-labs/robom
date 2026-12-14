@@ -116,7 +116,10 @@ const tableSwipe = (page) => page.evaluate(() => {
   const box = document.querySelector(".fp-tablebox");
   const wrap = box.querySelector(".fp-tablewrap");
   const hint = box.querySelector(".fp-swipe").getBoundingClientRect();
-  return { over: wrap.scrollWidth > wrap.clientWidth + 1, flag: box.dataset.overflow, hint: hint.width > 0 && hint.height > 0, bar: wrap.offsetHeight - wrap.clientHeight, overflowX: getComputedStyle(wrap).overflowX };
+  // left · client · full · end · gap(표 오른쪽 끝 − 보이는 칸 오른쪽 끝)은 실패 글에 찍는 잰 값(판정에는 안 써요).
+  const view = wrap.getBoundingClientRect();
+  const gap = Math.round((wrap.querySelector("table").getBoundingClientRect().right - (view.left + wrap.clientLeft + wrap.clientWidth)) * 100) / 100;
+  return { over: wrap.scrollWidth > wrap.clientWidth + 1, flag: box.dataset.overflow, hint: hint.width > 0 && hint.height > 0, bar: wrap.offsetHeight - wrap.clientHeight, overflowX: getComputedStyle(wrap).overflowX, left: wrap.scrollLeft, client: wrap.clientWidth, full: wrap.scrollWidth, end: box.dataset.end, gap };
 });
 const shown = (page, selector) => page.locator(selector).first().evaluate((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden"; }).catch(() => false);
 const rect = (page, selector) => page.locator(selector).first().evaluate((el) => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, right: r.right, bottom: r.bottom }; });
@@ -224,7 +227,8 @@ try {
       if (swipe.over) {
         await page.locator(".fp-tablewrap").evaluate((el) => { el.scrollLeft = el.scrollWidth; });
         await page.waitForTimeout(100);
-        assert.equal((await tableSwipe(page)).hint, false, `${width}: 끝까지 밀면 힌트 없음`);
+        const pushed = await tableSwipe(page);
+        assert.equal(pushed.hint, false, `${width}: 끝까지 밀면 힌트 없음 ${JSON.stringify(pushed)}`);
         await page.locator(".fp-tablewrap").evaluate((el) => { el.scrollLeft = 0; });
         await page.waitForTimeout(100);
       }
