@@ -208,7 +208,7 @@
 .ins-st5 i { width: 26px; height: 8px; border-radius: 4px; background: #f1e6de; }
 .ins-st5 i[data-on] { background: var(--green); }
 .ins-fx1 { min-width: 0; padding: 10px 16px; border-radius: 16px; background: #fff6f1; }
-.ins-fx1 span { display: block; color: var(--sub); font-size: 12.5px; font-weight: 700; }
+.ins-fx1 > span { display: flex; align-items: center; gap: 8px; color: var(--sub); font-size: 12.5px; font-weight: 700; }
 .ins-fx1 b { display: block; margin-top: 2px; font-size: 15.5px; font-weight: 900; }
 .ins-fx1 small { display: block; margin-top: 2px; color: var(--sub); font-size: 13px; font-weight: 700; }
 .ins-empty { color: var(--sub); font-size: 13.5px; font-weight: 700; word-break: keep-all; }
