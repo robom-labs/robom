@@ -347,11 +347,14 @@ export function KoreaMap({
   }, [size, creditOpen, extraCredit]);
 
   // 지도가 멈추면 자리·범위를 알린다(목록이 지도 안 장소로 따라 바뀌게, 주소에 저장).
+  // 사람이 그새 지도를 움직였으면(휠·끌기·글쇠는 liveRef 를 바로 바꾸고, 다시 그리기·이 타이머 지우기는 그 뒤에 온다) 지난 자리는 알리지 않는다:
+  // 안 그러면 "사람이 옮긴 멈춤"으로 지난 자리(예: 전국)가 잡혀 "이 지역에서 다시 찾기"가 그 넓은 자리로 찾는다.
   const onViewRef = useRef(onView);
   useEffect(() => { onViewRef.current = onView; });
   useEffect(() => {
     if (moving || !view.k || !bounds) return;
     const timer = window.setTimeout(() => {
+      if (liveRef.current.view !== view) return;
       onViewRef.current?.({ view: { ...unproject(view.x + view.w / 2, view.y + view.h / 2), zoom: zoomOfK(view.k!) }, bounds });
     }, 140);
     return () => window.clearTimeout(timer);
