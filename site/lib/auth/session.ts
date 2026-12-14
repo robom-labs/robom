@@ -114,7 +114,9 @@ const PERSON_KEYS = [
   "robom:rest:", "robom:days-sync:",
   // 내 플랜(robom:plan:v2) · 내 몸 값(robom:me:v1 — 몸무게·나이·심박·최근 기록·수준) · 오늘 끝낸 블록(robom:today-done:v1).
   // 남으면 같은 기기의 다음 사람에게 앞사람 플랜 · 몸 값이 보인다(방침 8번 표 · tests/storage-keys-policy 가 코드의 모든 키를 본다).
-  "robom:plan:", "robom:me:", "robom:today-done:",
+  "robom:plan:", "robom:me:", "robom:today-done:", "robom:meet-find:",
+  // 옛 이름(코드에서는 안 쓰지만 예전에 이 기기에 남았을 수 있는 사람 값): 사전 체험 분석 칸(지금 robom:insights:taste:v1) · 내 수준(지금 robom:me:v1 fitLevel).
+  "robom:train:taste:", "robom:level:",
 ];
 const isPersonKey = (key: string) => key === SESSION_STORAGE_KEY || PERSON_KEYS.some((prefix) => key.startsWith(prefix));
 

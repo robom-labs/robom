@@ -190,9 +190,11 @@ const NOT_STORAGE = {
 const NOT_IN_POLICY = {
   "robom-auth-mock:v1": "시험 · 화면 캡처 전용 가짜 로그인(운영 빌드에서는 묶음에서 빠짐)",
   "robom:probe": "저장이 되는지 보려고 쓰고 바로 지움",
-  "robom:loc:v2": "옛 키: 읽고 옮긴 뒤 지우기만(LOC_OLD_KEYS)",
-  "robom:loc:v1": "옛 키: 읽고 옮긴 뒤 지우기만(LOC_OLD_KEYS)",
-  "robom:loc:v1:asked": "옛 키: 읽고 옮긴 뒤 지우기만(LOC_OLD_KEYS)",
+  // 옛 위치 키: 읽고 옮긴 뒤 지우기만 · "robom:loc:" 라 로그아웃 때도 지움(아래 시험). 방침 글에는 꺼짐 키 말고 동네 · 위치 키 이름을
+  // 적지 않는 규칙(legal-pages ⑲-S3 · region-keys-policy)이라 표에 "옛 이름" 으로도 적지 않는다.
+  "robom:loc:v2": "옛 위치 키(LOC_OLD_KEYS) — 로그아웃 때 지움 · 방침에 이름 안 적음(⑲-S3)",
+  "robom:loc:v1": "옛 위치 키(LOC_OLD_KEYS) — 로그아웃 때 지움 · 방침에 이름 안 적음(⑲-S3)",
+  "robom:loc:v1:asked": "옛 위치 키(LOC_OLD_KEYS) — 로그아웃 때 지움 · 방침에 이름 안 적음(⑲-S3)",
   "robom:region:dong:v1": "스위치 loc.auto 켜짐 전용(KEYS_WHEN_ON_ONLY) — 켜는 날 방침에 더함(region-keys-policy)",
   "robom:loc:terms:v1": "스위치 loc.auto 켜짐 전용(KEYS_WHEN_ON_ONLY) — 켜는 날 방침에 더함(region-keys-policy)",
   "robom:loc:auto": "스위치 loc.auto 켜짐 전용(KEYS_WHEN_ON_ONLY) — 켜는 날 방침에 더함(region-keys-policy)",
@@ -204,7 +206,7 @@ const NOT_PERSON = {
   "robom:last-provider": "지난번 로그인 방법(\"최근 사용\" 표시 · R5 §4-4)",
   "robom:weather:v3:…": "날씨 임시 저장",
   "robom:race-prefs": "대회 목록 보기 설정",
-  "robom:seen:v1": "방문 통계 자리(꺼짐) · 이 탭 본 여부",
+  "robom:seen:v1": "방문 통계 자리(꺼짐) · 이 탭에서 본 적 있는지(탭을 닫으면 사라짐)",
   "robom:analytics-consent:v1": "방문 통계 동의(꺼짐)",
   "robom:anonymous-id:v1": "방문 통계 익명 id(꺼짐)",
   "robom:plan-day:v1": "내 플랜 판 설정(방침 표 · legal-account-save 가 정함)",
@@ -216,8 +218,14 @@ const NOT_PERSON = {
   "robom:garmin:pkce:v1": "가민 연결 확인용 임시 값(이 탭 · 돌아오면 지움)",
   "robom-auth-mock:v1": "시험 전용 가짜 로그인 자료",
   "robom:probe": "쓰고 바로 지움",
-  "robom:loc:v2": "옛 키(읽고 옮긴 뒤 지움 · robom:loc: 라 로그아웃에도 걸림)",
   "robom:guest-move:v1": "손님 것 옮기기 물음 기억 — 아직 부르는 화면 없음(NOT_IN_POLICY 시험이 부르기 시작하면 잡음 · 그때 정함)",
+};
+
+// ── 옛 이름(코드에서는 안 쓰지만 예전 판이 이 기기에 남겼을 수 있는 사람 값) → 지금 이름 ──
+// 로그아웃 때 같이 지우고(PERSON_KEYS), 지금 이름 줄에 "(옛 이름 …도 같이 지움)" 으로 적는다.
+const OLD_NAMES = {
+  "robom:train:taste:v1": "robom:insights:taste:v1",
+  "robom:level:v1": "robom:me:v1",
 };
 
 // ── 방침 8번 ──
@@ -268,9 +276,20 @@ test("저장 키는 모두 방침 8번에 있음(없으면 NOT_IN_POLICY 에 까
     assert.ok(!inPolicy(name), `NOT_IN_POLICY 의 ${name}: 이미 방침에 있음 — 목록에서 빼요`);
   }
   // 이번 정정의 두 키 · 같이 빠졌던 키.
-  for (const name of ["robom:plan:v2", "robom:me:v1", "robom:today-done:v1", "robom.carry.v1", "robom.outfit.who", "robom:my-race-distance:v1", "robom:chat-stealth:v1", "robom:meet-preview-rooms:v1", "robom:insights:taste:v1", "robom:motion:v1", "robom:seq-sound", "robom:celebrate:v1", "robom:garmin:pkce:v1"]) {
+  for (const name of ["robom:plan:v2", "robom:me:v1", "robom:today-done:v1", "robom.carry.v1", "robom.outfit.who", "robom:my-race-distance:v1", "robom:chat-stealth:v1", "robom:meet-preview-rooms:v1", "robom:meet-find:v1", "robom:insights:taste:v1", "robom:motion:v1", "robom:seq-sound", "robom:celebrate:v1", "robom:garmin:pkce:v1"]) {
     assert.ok(storageKeys.includes(name), `코드의 저장 키: ${name}`);
     assert.ok(inPolicy(name), `방침 8번: ${name}`);
+  }
+  // 표 첫 칸은 지금 이름만: 저장 키가 아닌 신호 이름(robom:overlay) · 코드에 없는 옛 이름(robom:train:taste:v1)은 표 이름 칸에 없음.
+  const listed = storageTable.table.rows.flatMap((row) => row[0].split(/,\s*/));
+  for (const name of listed.filter((item) => !item.includes("…"))) assert.ok(storageKeys.includes(name), `방침 표 이름 칸 ${name}: 코드의 저장 키가 아님`);
+  assert.ok(!listed.includes("robom:overlay") && !listed.includes("robom:train:taste:v1"));
+  // 옛 이름은 지금 이름 줄에 "(옛 이름 …도 같이 지움)".
+  for (const [old, now] of Object.entries(OLD_NAMES)) {
+    assert.ok(!found.has(old), `${old}: 코드에서 다시 쓰면 OLD_NAMES 에서 빼요`);
+    const row = policyRowOf(now);
+    assert.ok(row && row[1].includes(`(옛 이름 ${old}도 같이 지움)`), `${now} 줄: 옛 이름 ${old}`);
+    assert.ok(row[2].startsWith("로그아웃하거나"), `${now} 줄: 로그아웃 때 지움`);
   }
 });
 
@@ -314,7 +333,7 @@ test("로그아웃: 사람에 딸린 저장 키는 모두 지우고(PERSON_KEYS)
   const sample = (name) => (name.endsWith("…") ? `${name.slice(0, -1)}x` : name);
   const local = window.localStorage;
   const session = window.sessionStorage;
-  for (const name of storageKeys) { local.setItem(sample(name), "1"); session.setItem(sample(name), "1"); }
+  for (const name of [...storageKeys, ...Object.keys(OLD_NAMES)]) { local.setItem(sample(name), "1"); session.setItem(sample(name), "1"); }
   let forgot = 0;
   window.addEventListener("robom:forget", () => { forgot += 1; });
 
@@ -322,18 +341,21 @@ test("로그아웃: 사람에 딸린 저장 키는 모두 지우고(PERSON_KEYS)
 
   const left = [];
   const gone = [];
-  for (const name of storageKeys) {
+  for (const name of [...storageKeys, ...Object.keys(OLD_NAMES)]) {
     const key = sample(name);
     for (const store of [local, session]) {
       if (store.getItem(key) === null) gone.push(name);
       else left.push(name);
     }
   }
-  const keptPerson = [...new Set(left)].filter((name) => !(name in NOT_PERSON) && name !== "robom:loc:v2");
+  const keptPerson = [...new Set(left)].filter((name) => !(name in NOT_PERSON));
   assert.deepEqual(keptPerson, [], `로그아웃 뒤 남은 사람 저장(PERSON_KEYS 에 넣거나 NOT_PERSON 에 까닭): ${keptPerson.join(", ")}`);
-  const goneKept = [...new Set(gone)].filter((name) => name in NOT_PERSON && !name.startsWith("robom:loc:"));
+  const goneKept = [...new Set(gone)].filter((name) => name in NOT_PERSON);
   assert.deepEqual(goneKept, [], `사람과 상관없다고 한 키가 지워짐 — NOT_PERSON 에서 빼요: ${goneKept.join(", ")}`);
   assert.equal(forgot, 1, "같은 탭 화면에 robom:forget 신호");
+  // 옛 이름 · 옛 위치 키도 실제로 지워짐.
+  const region = await import("../lib/region-keys.ts");
+  for (const key of [...Object.keys(OLD_NAMES), ...region.LOC_OLD_KEYS]) assert.ok(gone.filter((name) => name === key).length === 2, `로그아웃 때 지움(두 저장소): ${key}`);
 
   // 이번에 더한 것: 플랜 · 몸 값 · 오늘 끝낸 블록. 비슷한 이름의 화면 설정(plan-day · me-goals 는 따로)은 그대로 다룸.
   const { PLAN_STORAGE_KEY } = await import("../lib/plan-store/store.ts");
@@ -352,9 +374,22 @@ test("방침 표 지우는 때 = 로그아웃 동작: 로그아웃 때 지우지
     const row = policyRowOf(name);
     if (row) assert.ok(!row[2].includes("로그아웃"), `${name}: 로그아웃 때 안 지우는데 표에 "로그아웃"`);
   }
+  // 거꾸로: 로그아웃 때 지우는 키만 든 줄은 지워지는 때에 "로그아웃"(12/14 정정: 찜·알림 · 표시 설정 · 목표 초안 · 오픈 알림).
+  // 예외 하나: 로그인 흐름 중 이 탭에만 두는 auth-next · auth-pending 줄("로그인이 끝나거나 탭을 닫을 때") — 로그아웃보다 먼저 사라짐.
+  for (const row of storageTable.table.rows) {
+    const names = row[0].split(/,\s*/);
+    if (names.some((name) => name in NOT_PERSON) || row[0] === "robom:auth-next, robom:auth-pending") continue;
+    assert.ok(row[2].includes("로그아웃"), `${row[0]}: 로그아웃 때 지우는데 표에 "로그아웃" 없음`);
+  }
   const row = (name) => [...policyRowOf(name)];
   assert.deepEqual(row("robom:plan:v2"), ["robom:plan:v2", "내 플랜(목표·기간·주차별 훈련·했어요/못 했어요 표시·바뀐 것) · 이 기기에만, 서버로 안 보냄", "로그아웃하거나 사이트 데이터를 지울 때"]);
-  assert.deepEqual(row("robom:me:v1"), ["robom:me:v1", "내 몸 값(몸무게·나이·최대 심박·안정 심박·최근 대회 기록·수준) · 이 기기에만, 서버로 안 보냄", "로그아웃하거나 사이트 데이터를 지울 때"]);
+  assert.deepEqual(row("robom:me:v1"), ["robom:me:v1", "내 몸 값(몸무게·나이·최대 심박·안정 심박·최근 대회 기록·수준) · 이 기기에만, 서버로 안 보냄(옛 이름 robom:level:v1도 같이 지움)", "로그아웃하거나 사이트 데이터를 지울 때"]);
+  // 12/14 정정 줄(전 → 후): 옛 이름 고침 · 신호 이름 뺌 · 지우는 때 바로잡음.
+  assert.deepEqual(row("robom:insights:taste:v1"), ["robom:insights:taste:v1, robom:premium-notify:v1", "사전 체험으로 연 분석 칸(옛 이름 robom:train:taste:v1도 같이 지움), 오픈 알림 받기 표시", "로그아웃하거나 사이트 데이터를 지울 때"]);
+  assert.deepEqual(row("robom:display:v1"), ["robom:display:v1, robom:me-goals:v1", "화면 표시 설정, 로그인 전 목표 초안", "로그아웃하거나 사이트 데이터를 지울 때"]);
+  assert.deepEqual(row("robom:my-race:v1"), ["robom:my-race:v1, robom:race-alerts:v1", "로그인 전 찜·알림", "로그아웃하거나 사이트 데이터를 지울 때"]);
+  assert.deepEqual(row("robom:race-prefs"), ["robom:race-prefs", "대회 목록 보기 설정", "사이트 데이터를 지울 때"]);
+  assert.deepEqual(row("robom:seen:v1"), ["robom:seen:v1", "방문 통계 자리(꺼짐): 이 탭에서 이미 본 적 있는지 · 이 탭에만", "탭을 닫을 때"]);
   // 몸 값 줄은 실제 저장 칸(lib/me-values MeValues)과 같은 것만.
   const me = read("lib/me-values/index.ts").match(/export type MeValues = \{([\s\S]*?)\n\};/)[1];
   assert.deepEqual([...me.matchAll(/^\s*(\w+)\?:/gm)].map((m) => m[1]), ["race", "hrMax", "hrRest", "weightKg", "age", "fitLevel"], "내 몸 값 칸 6개(기록 · 최대 · 안정 심박 · 몸무게 · 나이 · 수준)");
