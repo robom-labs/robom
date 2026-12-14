@@ -231,6 +231,20 @@ export function regionsNear(base: Point & { key?: string | null }, radius: Radiu
   return [...new Set([...first, ...rows])].slice(0, max);
 }
 
+/** 지도 범위가 걸치는 시·군·구(⑳ 20-M1 · 63-1 다 "이 지역에서 다시 찾기"). 범위 · 좌표는 이 기기 안 계산에만 — 돌려주는 건 이름뿐.
+ *  시·군·구 가운데 점이 범위를 slackKm 만큼 넓힌 상자 안에 들면 넣는다(가운데가 화면 밖이어도 땅이 걸치는 곳). 범위 가운데에서 가까운 순 · max 곳까지. */
+export function regionsInBounds(bounds: { south: number; west: number; north: number; east: number }, slackKm = 8, max = REGIONS_MAX * 3): string[] {
+  const midLat = (bounds.north + bounds.south) / 2;
+  const dLat = slackKm / 111;
+  const dLng = slackKm / (111 * Math.cos((midLat * Math.PI) / 180));
+  const center = { lat: midLat, lng: (bounds.east + bounds.west) / 2 };
+  return REGIONS.filter((region) => region.lat >= bounds.south - dLat && region.lat <= bounds.north + dLat && region.lng >= bounds.west - dLng && region.lng <= bounds.east + dLng)
+    .map((region) => ({ key: region.key, km: distanceKm(center, region) }))
+    .sort((a, b) => a.km - b.km)
+    .slice(0, max)
+    .map((row) => row.key);
+}
+
 /** 모든 시·군·구를 30곳씩(전국으로 넓힐 때). */
 export function regionChunks(max = REGIONS_MAX): string[][] {
   const keys = REGIONS.map((region) => region.key);
