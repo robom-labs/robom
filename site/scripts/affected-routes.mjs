@@ -28,6 +28,9 @@ export const SCRIPT_ROUTES = {
   "e2e-page-frame.mjs": /^\/(today|races|places)\//,
   // 14: 러닝 사전 모음·낱말 쪽(검색·탭·아픈 낱말 줄·밑줄 팝업·183쪽 세기).
   "e2e-page-dict.mjs": /^\/dict\//,
+  // ㉑ 21-W1: 훈련 › 근력 탭(칩 2 · 목록 · 준비 바닥 0 · 요청에 자리 · 도구 0) · 러닝 사전 › 동작 거르기 · 설정 › 근력.
+  "e2e-page-kit-strength.mjs": /^\/(train|settings)\//,
+  "e2e-page-kit-dict.mjs": /^\/dict\//,
   "e2e-page-hash.mjs": /^\/(places|races)\//,
   "e2e-page-live.mjs": /^\/(me|meet|premium|train)\//,
   // 0-B: 위치 물음 세기(누르기 전 0번) — 동네 알약·위치 칩이 있는 쪽을 돈다.
@@ -41,20 +44,28 @@ export const SCRIPT_ROUTES = {
   "e2e-page-meet.mjs": /^\/meet\//,
   // 8 모임·톡방 1차: 손님 문 · 마지막 말+안 읽은 수 · 이전 말 · 1명부터 글(가짜 로그인 + 가짜 서버).
   "e2e-page-meet-v2.mjs": /^\/meet\//,
-  "e2e-page-misc.mjs": /^\/($|help\/|places\/$|premium\/|today\/|404)/,
+  // ㉑ 21-P2: 틀 블록 · 근력 칩 → 목록 · 준비 바닥 0 · [다른 동작으로](따라 하기 겹침).
+  "e2e-page-kit.mjs": /^\/(train|today)\//,
+  "e2e-page-misc.mjs": /^\/($|help\/|places\/$|premium\/|start\/|today\/|404)/,
   "e2e-page-nickname.mjs": /^\/(welcome|settings)\//,
   // ㉒ 22-W0: 빌드한 모든 쪽에서 프리미엄 글을 훑으므로 어느 쪽이든 바뀌면 돈다(브라우저: /premium/ · /refund/ + 22-P1 훈련 · 플랜 · 기록 · 오늘 2폭).
   "e2e-page-open.mjs": /./,
   "e2e-page-plan.mjs": /^\/plan\//,
   "e2e-page-seo.mjs": /^\/(guide|places|races|tools)\//,
   "e2e-page-sequence.mjs": /^\/(train|today)\//,
-  "e2e-page-train.mjs": /^\/train\//,
+  // 훈련 옆 내 폰 미리보기(⑱-4)가 플랜 화면 폰 미리보기와 같은지 /plan/ 도 열어 봐요.
+  "e2e-page-train.mjs": /^\/(train|plan)\//,
   // 11b: 러닝 도구 모음·도구 쪽 전부(값 기억·공유·마일·회원).
   "e2e-page-tools.mjs": /^\/tools\//,
+  // ⑱-9 러닝 도구 43칸 탭 · 단계 · 옮긴 주소.
+  "e2e-page-tools-tabs.mjs": /^\/tools\//,
   "e2e-page-welcome.mjs": /^\/(login|welcome|auth|today)\//,
 };
 // ⑲ 19-F1 동네 고르기 3판(region-pick): 확인 카드 · 근처 칩 · 자동완성 · 처음 온 사람 · 네트워크 좌표 0(대회 · 코스 쪽에서).
 SCRIPT_ROUTES["e2e-page-region.mjs"] = /^\/(races|places)\//;
+// ⑳ 20-M1 정모 지도 2판: 핀 40개(겹침 · 묶음 합 · 시트 · 가운데) · 다시 찾기 · ◎ · 지도 안 0개 · 손님 개수(좌표 0).
+SCRIPT_ROUTES["e2e-page-meet-map.mjs"] = /^\/meet\//;
+SCRIPT_ROUTES["e2e-page-meet-search.mjs"] = /^\/meet\//;
 // 묶음 4 서버 저장 스위치 꺼짐: 회원이 플랜 · 훈련 · 기록 · 오늘을 눌러도 새 서버 저장 요청 0(lib/live/server-save · blocks · log · records 가 닿는 쪽).
 SCRIPT_ROUTES["e2e-page-save-off.mjs"] = /^\/(plan|train|log|today)\//;
 
@@ -254,7 +265,7 @@ export async function affected({ changed, base }) {
 
 // ── CI 일 나누기(matrix): 브라우저 둘 × {공개 쪽 e2e.mjs · e2e-page 스크립트 묶음 · fitcheck 조각} 이 동시에 돈다 ──
 // 스크립트 무게 = 12/9 WebKit 실행 초(guardrails 기록). 크로미움은 약 절반. 모르는 스크립트는 60초로 본다.
-const SCRIPT_SECONDS = { "e2e-page-admin.mjs": 15, "e2e-page-auth.mjs": 49, "e2e-page-coursemap.mjs": 40, "e2e-page-frame.mjs": 45, "e2e-page-gate.mjs": 30, "e2e-page-hash.mjs": 28, "e2e-page-live.mjs": 12, "e2e-page-loc.mjs": 40, "e2e-page-log.mjs": 52, "e2e-page-map.mjs": 12, "e2e-page-me-settings.mjs": 30, "e2e-page-meet.mjs": 60, "e2e-page-misc.mjs": 130, "e2e-page-nickname.mjs": 70, "e2e-page-open.mjs": 60, "e2e-page-plan.mjs": 26, "e2e-page-seo.mjs": 26, "e2e-page-today.mjs": 45, "e2e-page-tools.mjs": 60, "e2e-page-train.mjs": 60, "e2e-page-welcome.mjs": 170 };
+const SCRIPT_SECONDS = { "e2e-page-admin.mjs": 15, "e2e-page-auth.mjs": 49, "e2e-page-coursemap.mjs": 40, "e2e-page-frame.mjs": 45, "e2e-page-gate.mjs": 30, "e2e-page-hash.mjs": 28, "e2e-page-live.mjs": 12, "e2e-page-loc.mjs": 40, "e2e-page-log.mjs": 52, "e2e-page-map.mjs": 12, "e2e-page-me-settings.mjs": 30, "e2e-page-meet.mjs": 60, "e2e-page-misc.mjs": 130, "e2e-page-nickname.mjs": 70, "e2e-page-open.mjs": 60, "e2e-page-plan.mjs": 26, "e2e-page-seo.mjs": 26, "e2e-page-today.mjs": 45, "e2e-page-tools.mjs": 60, "e2e-page-train.mjs": 75, "e2e-page-welcome.mjs": 170 };
 // fitcheck 한 쪽(6폭)에 드는 초: 12/9 전체 764쪽 크로미움 1832초·웹킷 3202초(탭 3개) → 쪽당 2.4초·4.2초.
 const FIT_SECONDS = { chromium: 2.4, webkit: 4.2 };
 const TARGET_SECONDS = 330; // 일 하나가 준비(약 2분) 뒤 5분 남짓에 끝나게
@@ -262,8 +273,13 @@ const TARGET_SECONDS = 330; // 일 하나가 준비(약 2분) 뒤 5분 남짓에
 SCRIPT_SECONDS["e2e-page-dict.mjs"] = 45;
 // 8(모임) 1차: 3폭 × 손님·회원·스위치 켬.
 SCRIPT_SECONDS["e2e-page-meet-v2.mjs"] = 60;
+SCRIPT_SECONDS["e2e-page-kit-strength.mjs"] = 60;
+SCRIPT_SECONDS["e2e-page-kit-dict.mjs"] = 40;
 // ⑲ 19-F1 동네 고르기 3판(region-pick): 2폭 × 확인 카드 · 자동완성 + 처음 온 사람 2.
 SCRIPT_SECONDS["e2e-page-region.mjs"] = 40;
+// ⑳ 20-M1 정모 지도 2판: 3폭 × 회원 · 2폭 × (다시 찾기 · ◎ · 손님).
+SCRIPT_SECONDS["e2e-page-meet-map.mjs"] = 45;
+SCRIPT_SECONDS["e2e-page-meet-search.mjs"] = 50;
 SCRIPT_SECONDS["e2e-page-save-off.mjs"] = 60;
 
 export async function sampleCount() {

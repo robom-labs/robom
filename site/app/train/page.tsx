@@ -6,6 +6,8 @@ import { TrainScreen } from "@/components/train/TrainScreen";
 import { WORKOUT_LIBRARY } from "@/data/train-library";
 import { pageMeta } from "@/lib/seo";
 import "./train.css";
+import "@/components/kit/kit.css"; // ㉑ 키트 CSS 는 쪽에서만 부른다(부품이 여럿 부르면 CSS 만 든 조각 → 배포 404, tests/css-chunk).
+import "@/components/plan-day/plan-day.css"; // 내 폰 미리보기(TrainPhone)가 쓰는 모양
 
 export const metadata: Metadata = pageMeta({
   title: "훈련",
@@ -16,7 +18,7 @@ export const metadata: Metadata = pageMeta({
 
 export default function TrainPage() {
   return (
-    <AppShell active="train" preview>
+    <AppShell active="train" preview mainClassName="tr-main">
       <TrainScreen />
     </AppShell>
   );

@@ -2,15 +2,17 @@
 // 훈련 › 러닝 · 걷기 고르기(⑱-1 판 Fit · ⑱-15 ㄹ "훈련 고르기"). 수준은 페이스만, 고르는 것은 종류 × 오늘 쓸 시간.
 //   위: 수준 칩(위 왼쪽) · 달리기 | 걷기 · [오늘 N분] → 걷기 빠르기 3 / 걷뛰 비율 칩 · km/h
 //   폰: 시간 칩 한 줄(가로 밀기) → 종류 카드(세로) → [오늘 N분] 하단바 위 고정 · 자세히는 아래 시트
-//   태블릿 세로: 표(첫 칸 붙잡고 가로 밀기) · 자세히는 아래 시트 / 태블릿 가로(1024~1439) · 넓은 PC(1680~): 표 + 오른쪽 자세히(60:40)
+//   태블릿 세로: 표(첫 칸 붙잡고 가로 밀기) · 자세히는 아래 시트 / 태블릿 가로(1024~1439): 표 + 오른쪽 자세히(60:40)
 //   PC 1440~1679: 표가 본문을 다 쓰고, 칸을 누르면 자세히가 오른쪽 서랍(304)으로 떠요. 서랍이 열리면 표는 서랍 폭만큼 비켜요.
+//   넓은 PC 1680~: 표가 본문을 다 쓰고, 자세히는 훈련 화면 곁칸(304) 위쪽에 늘 보여요(TrainScreen 이 준 자리에 createPortal · 아래는 내 폰 미리보기).
 //   첫걸음 ~ 입문은 쉬운 화면이 기본(EasyView). 넣기는 lib/blocks/store 로 그날 블록 줄에 저장(기기 먼저).
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Modal, buttonClass, toast } from "@/components/ui";
 import { useMemberView } from "@/components/auth/member";
 import { useBackClose } from "@/lib/back-close";
 import { IconChevronDown, IconClose } from "@/components/icons";
-import { dayLines, readDays, writeDays, type Edit } from "@/lib/blocks/store";
+import { dayLines, readDays, writeDays, type Days, type Edit } from "@/lib/blocks/store";
 import { BLOCK_COLOR, RUN_KIND_NAME, TIME_CELLS, WALK_KIND_NAME, WALK_SPEED_NAME, easyScreenDefault, isFirstStep, type Block, type BlockWorkout, type FitLevel, type WalkKind } from "@/lib/blocks/types";
 import {
   WALKRUN_RATIOS, WALK_SPEEDS, addStrengthToDay, addWorkoutToDay, buildGrid, customMin, dayChoices, defaultRatio, fitTitle, gridCell, levelChip, nameLines, pacesFor, resolveLevel, tableLabel, usualMinutes,
@@ -19,6 +21,8 @@ import {
 import { saveMe, type MeValues } from "@/lib/me-values";
 import { saveDisplayPrefs, useDisplayPrefs } from "@/lib/prefs/display";
 import { useToday } from "@/lib/use-today";
+import { newMainId, stillIn } from "../phone/phone-list";
+import { useTrainPhone } from "../phone/TrainPhone";
 import { TrackArt } from "../TrackArt";
 import { EasyView } from "./EasyView";
 import { FamousRow } from "./FamousRow";
@@ -26,6 +30,7 @@ import { FitDetail } from "./FitDetail";
 import { useDays, useFitView, useLogRuns, useMe, useWide } from "./hooks";
 import { LevelSheet } from "./LevelSheet";
 import { QuickSheet, type QuickAdd } from "./QuickSheet";
+import { tableSwipe } from "./table-end";
 import "./fit.css";
 
 /** 고른 것. stamp = 고른 때의 수준 · 달리기/걷기(바뀌면 버림). */
@@ -35,7 +40,7 @@ const CUSTOM_START = 45;
 /** 넣은 때(누른 순간에만 부름). */
 const clock = () => Date.now();
 const DAY_NAME = ["오늘", "내일", "모레"];
-const HEADING = { side: "fp-detail-title", sheet: "fp-sheet-title", drawer: "fp-drawer-title" } as const;
+const HEADING = { side: "fp-detail-title", sheet: "fp-sheet-title", drawer: "fp-drawer-title", col: "fp-col-title" } as const;
 /** 1440~1679: 자세히는 서랍(fit.css 와 같은 경계). */
 const DRAWER_QUERY = "(min-width: 1440px) and (max-width: 1679px)";
 
@@ -52,9 +57,12 @@ export function FitPicker() {
   const guest = useMemberView().status !== "member";
   const [view, setView] = useFitView();
   const wide = useWide("(min-width: 1024px)");
+  const phone = useTrainPhone();
   const band = useWide(DRAWER_QUERY);
-  /** 늘 보이는 오른쪽 자세히(1024~1439 · 1680~). */
+  /** 늘 보이는 오른쪽 자세히(1024~1439 옆 칸 · 1680~ 곁칸). */
   const side = wide && !band;
+  /** 1680~ 곁칸의 자세히 자리(있으면 자세히는 거기에만). */
+  const slot = phone.slot;
 
   const mine = resolveLevel(me);
   const level: FitLevel = view.browse ?? mine ?? 5;
@@ -71,7 +79,8 @@ export function FitPicker() {
   const [custom, setCustom] = useState(CUSTOM_START);
   const [picked, setPicked] = useState<Sel | null>(null);
   const [sheet, setSheet] = useState<"detail" | "level" | "quick" | null>(null);
-  const [added, setAdded] = useState<{ key: string; date: string } | null>(null);
+  // 넣은 것(id): 폰 그림 · 플랜에서 빼면 카드가 다시 [+ 넣기]로 돌아와요.
+  const [added, setAdded] = useState<{ key: string; date: string; id: string | null } | null>(null);
   const [drawer, setDrawer] = useState(false);
   /** 서랍을 연 칸(닫으면 초점이 돌아갈 곳). */
   const opener = useRef<HTMLElement | null>(null);
@@ -142,21 +151,26 @@ export function FitPicker() {
     showDetail(from);
   };
 
-  const save = (edit: Edit, key: string, date: string, title: string) => {
+  const save = (before: Days, edit: Edit, key: string, date: string, title: string, from: Element | null = null) => {
     if (!edit.ok) { toast(edit.reason === "day-full" ? "그날은 운동이 2개로 꽉 찼어요" : "넣지 못했어요"); return false; }
-    if (!writeDays(edit.days)) { toast("이 브라우저에 저장이 막혀 있어요"); return false; }
-    setAdded({ key, date });
+    if (!writeDays(edit.days)) { phone.failed(); toast("이 브라우저에 저장이 막혀 있어요"); return false; }
+    setAdded({ key, date, id: newMainId(before, edit.days) });
+    phone.landed(from, date);
     toast(`${title} · ${DAY_NAME[dayChoices(today).indexOf(date)] ?? date}에 넣었어요`);
     return true;
   };
-  const addBlock = (block: Block, key: string, date: string) => save(addWorkoutToDay(readDays(), block, date, clock()), key, date, block.title);
+  const addBlock = (block: Block, key: string, date: string, from?: Element | null) => {
+    const before = readDays();
+    return save(before, addWorkoutToDay(before, block, date, clock()), key, date, block.title, from);
+  };
   const addQuick = ({ option, strength }: QuickAdd) => {
-    let edit = addWorkoutToDay(readDays(), option.workout, today, clock());
+    const before = readDays();
+    let edit = addWorkoutToDay(before, option.workout, today, clock());
     if (edit.ok && strength) {
       const more = addStrengthToDay(edit.days, today, clock());
       if (more.ok) edit = { ok: true, days: { ...more.days, undo: edit.days.undo } };
     }
-    if (save(edit, cellKey(option.mode, option.kind, option.min), today, fitTitle(option.workout))) setSheet(null);
+    if (save(before, edit, cellKey(option.mode, option.kind, option.min), today, fitTitle(option.workout))) setSheet(null);
   };
   const saveLevel = (next: MeValues) => {
     saveMe(next);
@@ -176,8 +190,8 @@ export function FitPicker() {
       speedUnit={speedUnit}
       mile={mile}
       days={dayChoices(today)}
-      addedOn={added?.key === detail.key ? added.date : null}
-      onAdd={(date) => addBlock(detail.block, detail.key, date)}
+      addedOn={added?.key === detail.key && stillIn(days, added.id) ? added.date : null}
+      onAdd={(date, from) => addBlock(detail.block, detail.key, date, from)}
       headingId={HEADING[where]}
       hideTitle={where !== "side"}
     />
@@ -248,7 +262,7 @@ export function FitPicker() {
           paces={paces}
           speedUnit={speedUnit}
           mile={mile}
-          onAdd={(workout) => addBlock(blockOf(workout), cellKey(workout.mode, workout.kind, workout.min), today)}
+          onAdd={(workout, from) => addBlock(blockOf(workout), cellKey(workout.mode, workout.kind, workout.min), today, from)}
           onQuick={() => setSheet("quick")}
           onProgram={(block) => { setSel({ at: "block", key: `program:${block.program?.id}`, block: { ...block, title: block.title } }); setSheet("detail"); }}
           onAll={() => setView({ screen: "all" })}
@@ -336,7 +350,7 @@ export function FitPicker() {
 
             <FamousRow level={level} paces={paces} picked={current?.at === "block" ? current.key.replace(/^named:/, "") : null} onPick={(workout, title, from) => { setSel({ at: "block", key: `named:${workout.ref}`, block: blockOf(workout, title) }); showDetail(from); }} />
           </div>
-          <aside className="fp-side" aria-labelledby={HEADING.side}>{detailNode("side")}</aside>
+          {!slot && <aside className="fp-side" aria-labelledby={HEADING.side}>{detailNode("side")}</aside>}
         </div>
       )}
 
@@ -350,6 +364,15 @@ export function FitPicker() {
         </div>
       )}
 
+      {/* 1680~: 곁칸 위쪽(서랍과 같은 304 모양 · .fp 를 함께 달아 고르기 글자 · 단추 규칙을 그대로 받음) */}
+      {slot && !easy && detail && createPortal(
+        <aside className="fp fp-col" aria-labelledby={HEADING.col}>
+          <div className="fp-col-head"><h2 id={HEADING.col}>{detail.title}</h2></div>
+          {detailNode("col")}
+        </aside>,
+        slot,
+      )}
+
       {sheet === "detail" && detail && (
         <Modal open onClose={() => setSheet(null)} title={detail.title} labelledBy="fp-sheet-title" className="fp-sheet fp-dsheet" wide>
           {detailNode("sheet")}
@@ -361,21 +384,47 @@ export function FitPicker() {
   );
 }
 
-/** 표 상자가 넘치는지 재서 data-overflow · data-end 를 켜고 끈다(상태 없이 · 관찰 콜백 안에서만). React 19 ref 정리 함수. */
+/** 표 상자가 넘치는지 재서 data-overflow · data-end 를 켜고 끈다(상태 없이 · 관찰 콜백 안에서만). React 19 ref 정리 함수.
+ *  끝까지 밀었는지는 scroll 이벤트 한 번에만 맡기지 않아요(webkit 에서 마지막 밀기 뒤 힌트가 남던 것 · e2e-page-train "끝까지 밀면 힌트 없음"):
+ *  scroll · scrollend · 그다음 그림 한 장(rAF) · 표 끝 칸이 보이게 된 때(IntersectionObserver) · 크기 바뀜(ResizeObserver) 모두에서
+ *  그때의 실제 자리로 다시 재요(판정 = table-end.ts). */
 function watchTableOverflow(box: HTMLDivElement | null) {
   const wrap = box?.querySelector<HTMLElement>(".fp-tablewrap");
   if (!box || !wrap) return;
-  const measure = () => {
-    const over = wrap.scrollWidth > wrap.clientWidth + 1;
-    box.dataset.overflow = String(over);
-    box.dataset.end = String(!over || wrap.scrollLeft + wrap.clientWidth >= wrap.scrollWidth - 1);
-  };
-  const observer = new ResizeObserver(measure);
-  observer.observe(wrap);
   const table = wrap.querySelector("table");
-  if (table) observer.observe(table);
-  wrap.addEventListener("scroll", measure, { passive: true });
-  return () => { observer.disconnect(); wrap.removeEventListener("scroll", measure); };
+  const measure = () => {
+    const view = wrap.getBoundingClientRect();
+    const viewRight = view.left + wrap.clientLeft + wrap.clientWidth;
+    const state = tableSwipe({
+      scrollLeft: wrap.scrollLeft, clientWidth: wrap.clientWidth, scrollWidth: wrap.scrollWidth,
+      tableRight: table ? table.getBoundingClientRect().right : viewRight, viewRight,
+    });
+    box.dataset.overflow = String(state.over);
+    box.dataset.end = String(state.end);
+  };
+  let frame = 0;
+  // 밀 때: 바로 한 번 + 다음 그림에서 한 번 더(이벤트가 자리보다 먼저 온 브라우저에서도 마지막 자리로 끝남).
+  const onScroll = () => {
+    measure();
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(measure);
+  };
+  const sizes = new ResizeObserver(measure);
+  sizes.observe(wrap);
+  if (table) sizes.observe(table);
+  // 표의 마지막 열 머리가 상자 안에 들어오거나 나갈 때(scroll 이벤트와 따로 도는 길).
+  const lastHead = table?.querySelector("thead th:last-child");
+  const ends = new IntersectionObserver(measure, { root: wrap, threshold: [0, 0.5, 1] });
+  if (lastHead) ends.observe(lastHead);
+  wrap.addEventListener("scroll", onScroll, { passive: true });
+  wrap.addEventListener("scrollend", measure, { passive: true });
+  return () => {
+    cancelAnimationFrame(frame);
+    sizes.disconnect();
+    ends.disconnect();
+    wrap.removeEventListener("scroll", onScroll);
+    wrap.removeEventListener("scrollend", measure);
+  };
 }
 
 /** 표 칸(inTable)은 시간이 열 머리에 있어 그림 가운데 "N분"을 빼요(PC 에서 그림이 작아져도 글자가 작아지지 않게). */

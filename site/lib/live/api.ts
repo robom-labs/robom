@@ -12,6 +12,15 @@ import type {
 } from "./types";
 
 /** 서버 이름 한곳. */
+/**
+ * 아직 서버에 없는(곧 생길) 읽기 함수. LIVE_RPC 와 따로 둬요 — live-sql 시험이 LIVE_RPC 이름이 모두 SQL 에 있는지 보기 때문.
+ * 서버에 들어오면 LIVE_RPC 로 옮겨요. 부르는 쪽은 없을 때(PGRST202) 다른 길로 넘어가야 해요.
+ */
+export const LIVE_RPC_LATER = {
+  // 내 settings.fit_level 만(읽기만 · 인자 없음 · 본인 값 · 없으면 null). 1차 배포 뒤 서버 방이 만듦(lib/fit/member-level).
+  myFitLevel: "my_fit_level",
+} as const;
+
 export const LIVE_RPC = {
   signupState: "get_signup_state",
   saveQuiz: "save_welcome_quiz",
@@ -90,9 +99,48 @@ export const LIVE_RPC = {
   unreadByRoom: "count_my_unread_by_room",
   // ── 대개편 v2 서버 2차(v2s) — 쓰는 법: work/13/API.md ⑨~⑪. 스위치를 안 켜면 옛 화면은 그대로 ──
   createMeetupAt: "create_meetup_at",
+  listMeetupsIn: "list_meetups_in",
+  meetupCountsIn: "meetup_counts_in",
   roomGroups: "list_room_groups",
   joinDongRoom: "join_dong_room",
   joinRaceRoom: "join_race_room",
+  // v2s 알림·피드 — 피드 2차(feed-v2.ts) · 알림 바탕 웹 + 앱(notify-v2.ts). 스위치를 안 켜면 옛 동작 그대로
+  listFeed2: "list_feed2",
+  attachFeedPhoto: "attach_feed_photo",
+  removeFeedPhoto: "remove_feed_photo",
+  feedPrefs: "get_feed_prefs",
+  setFeedPrefs: "set_feed_prefs",
+  pushSubscribe: "push_subscribe",
+  pushUnsubscribe: "push_unsubscribe",
+  notifyPrefs: "get_notify_prefs",
+  setNotifyPrefs: "set_notify_prefs",
+  appPushRegister: "app_push_register",
+  appPushUnregister: "app_push_unregister",
+  // v2s ⑱ 톡 — 방장 · 권한 · 왕관 · 여러 창(20261212100000_v2s_talk_roles). 쓰는 법: work/v2-server/TALK_API.md · 창구 lib/live/talk-v2.ts
+  talkUnreadCounts: "talk_unread_counts",
+  talkBadges: "talk_badges",
+  talkRoomInfo: "talk_room_info",
+  talkModLog: "talk_mod_log",
+  talkFindRooms: "talk_find_rooms",
+  talkJoinRequests: "talk_list_join_requests",
+  talkMeetupBoard: "talk_meetup_board",
+  talkHideMessage: "talk_hide_message",
+  talkMute: "talk_mute",
+  talkKick: "talk_kick",
+  talkBan: "talk_ban",
+  talkSetCoLeader: "talk_set_co_leader",
+  talkPinNotice: "talk_pin_notice",
+  talkSetJoinMode: "talk_set_join_mode",
+  talkJoin: "talk_request_join",
+  talkDecideJoin: "talk_decide_join",
+  talkSetSlowMode: "talk_set_slow_mode",
+  talkSetRoomTags: "talk_set_room_tags",
+  talkSetNotify: "talk_set_room_notify",
+  talkSetMeetupLeader: "talk_set_meetup_leader",
+  talkMeetupCheckin: "talk_meetup_checkin",
+  talkSetMeetupNotice: "talk_set_meetup_notice",
+  talkAskReview: "talk_ask_review",
+  talkAnswerLeaderOffer: "talk_answer_leader_offer",
   // v2s ⑱ 맞추기 (20261212090000_v2s_sync · 창구 lib/live/sync-v2.ts)
   syncPull: "sync_pull",
   syncPutLines: "sync_put_lines",
