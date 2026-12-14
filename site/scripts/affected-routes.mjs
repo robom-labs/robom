@@ -28,6 +28,9 @@ export const SCRIPT_ROUTES = {
   "e2e-page-frame.mjs": /^\/(today|races|places)\//,
   // 14: 러닝 사전 모음·낱말 쪽(검색·탭·아픈 낱말 줄·밑줄 팝업·183쪽 세기).
   "e2e-page-dict.mjs": /^\/dict\//,
+  // ㉑ 21-W1: 훈련 › 근력 탭(칩 2 · 목록 · 준비 바닥 0 · 요청에 자리 · 도구 0) · 러닝 사전 › 동작 거르기 · 설정 › 근력.
+  "e2e-page-kit-strength.mjs": /^\/(train|settings)\//,
+  "e2e-page-kit-dict.mjs": /^\/dict\//,
   "e2e-page-hash.mjs": /^\/(places|races)\//,
   "e2e-page-live.mjs": /^\/(me|meet|premium|train)\//,
   // 0-B: 위치 물음 세기(누르기 전 0번) — 동네 알약·위치 칩이 있는 쪽을 돈다.
@@ -41,6 +44,8 @@ export const SCRIPT_ROUTES = {
   "e2e-page-meet.mjs": /^\/meet\//,
   // 8 모임·톡방 1차: 손님 문 · 마지막 말+안 읽은 수 · 이전 말 · 1명부터 글(가짜 로그인 + 가짜 서버).
   "e2e-page-meet-v2.mjs": /^\/meet\//,
+  // ㉑ 21-P2: 틀 블록 · 근력 칩 → 목록 · 준비 바닥 0 · [다른 동작으로](따라 하기 겹침).
+  "e2e-page-kit.mjs": /^\/(train|today)\//,
   "e2e-page-misc.mjs": /^\/($|help\/|places\/$|premium\/|today\/|404)/,
   "e2e-page-nickname.mjs": /^\/(welcome|settings)\//,
   // ㉒ 22-W0: 빌드한 모든 쪽에서 프리미엄 글을 훑으므로 어느 쪽이든 바뀌면 돈다(브라우저: /premium/ · /refund/ + 22-P1 훈련 · 플랜 · 기록 · 오늘 2폭).
@@ -262,6 +267,8 @@ const TARGET_SECONDS = 330; // 일 하나가 준비(약 2분) 뒤 5분 남짓에
 SCRIPT_SECONDS["e2e-page-dict.mjs"] = 45;
 // 8(모임) 1차: 3폭 × 손님·회원·스위치 켬.
 SCRIPT_SECONDS["e2e-page-meet-v2.mjs"] = 60;
+SCRIPT_SECONDS["e2e-page-kit-strength.mjs"] = 60;
+SCRIPT_SECONDS["e2e-page-kit-dict.mjs"] = 40;
 // ⑲ 19-F1 동네 고르기 3판(region-pick): 2폭 × 확인 카드 · 자동완성 + 처음 온 사람 2.
 SCRIPT_SECONDS["e2e-page-region.mjs"] = 40;
 SCRIPT_SECONDS["e2e-page-save-off.mjs"] = 60;

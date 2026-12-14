@@ -3,7 +3,7 @@
 // 가로 넘침 0 · 보이는 코랄 주 버튼 1 · 트랙 그림 4크기 · 폭마다 배치(폰 카드 / 태블릿 세로 표 4칸 + 첫 칸 붙잡기 / 태블릿 가로 1024~1439 표 60 : 자세히 40 /
 // PC 1440~1679 표가 본문을 다 쓰고 자세히는 칸을 누르면 오른쪽 서랍(304 · 고른 칸을 덮지 않음 · ✕ · Esc · 초점 되돌림) / 1680~ 자세히 늘 보임).
 // 390 · 820 · 1440: 범위 밖 칸 → 가까운 시간 · [+ 넣기] → 새로 고친 뒤 남음 · [오늘 N분] · 걷기 · km/h · 유명 훈련 · 수준 칩 → 쉬운 화면.
-// 옛 주소 /train/#id 창의 [+ 오늘에 넣기] · 근력 · 식단(1차 고침), 접근성(axe) · 콘솔 오류.
+// 옛 주소 /train/#id 창의 [+ 오늘에 넣기] · 헬스(#gym) · 식단(1차 고침), 접근성(axe) · 콘솔 오류.
 // 먼저 `npm run build && node scripts/prerender-static.mjs` 가 돌아 있어야 한다(`npm run test:e2e` 가 함께 돌린다).
 import assert from "node:assert/strict";
 import { mkdir, readFile } from "node:fs/promises";
@@ -511,18 +511,19 @@ try {
     await context.close();
   }
 
-  // ── 근력 · 식단(1차 고침: 이름 "근력" · 안 되는 버튼 숨김 · 없는 설정 글 없음) ──
+  // ── 헬스(#gym) · 식단(1차 고침: 안 되는 버튼 숨김 · 없는 설정 글 없음). "근력" 탭은 ㉑ 키트(#strength, e2e-page-kit-strength) — 64-7. ──
   for (const [width, height] of [[1440, 900], [820, 1180], [390, 844]]) {
     const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: "reduce", hasTouch: width < 768 });
     await stubKmaWeather(context);
     const page = await context.newPage();
     const errors = watchErrors(page);
     await open(page, "/train/");
-    await tab(page, "근력");
+    await tab(page, "헬스");
+    assert.equal(await page.locator('.tr-tabs .ui-seg button[aria-pressed="true"]').innerText(), "헬스", `${width}: 헬스 탭(#gym)`);
     await page.waitForSelector(".tr-stage .tr-full");
-    assert.equal(await noOverflow(page), true, `${width}: 근력 가로 스크롤`);
+    assert.equal(await noOverflow(page), true, `${width}: 헬스 가로 스크롤`);
     const gymText = await page.locator(".tr-gym").innerText();
-    for (const gone of ["오늘 플랜의 헬스", "헬스 루틴", "러너 헬스", "이 루틴 시작", "이 프로그램 시작", "누르면", "설정에서"]) assert.ok(!gymText.includes(gone), `${width}: 근력에 ${gone} 없음`);
+    for (const gone of ["오늘 플랜의 헬스", "헬스 루틴", "러너 헬스", "이 루틴 시작", "이 프로그램 시작", "누르면", "설정에서"]) assert.ok(!gymText.includes(gone), `${width}: 헬스에 ${gone} 없음`);
     if (width === 1440) {
       await page.waitForFunction(() => { const img = document.querySelector(".tr-stage .tr-full"); return img.complete && img.naturalWidth > 0; });
       assert.ok(await page.locator(".tr-dot").count() >= 5, "몸 지도 점");
@@ -534,12 +535,12 @@ try {
       assert.equal(await page.locator(".tr-mtb tr").count(), 7, "동작 자세히: 같은 틀 7줄");
       await page.locator('.tr-pgs button:has-text("러너 종아리 강화")').click();
       assert.equal(await page.locator(".tr-wk button").count(), 4, "4주 프로그램");
-      assert.deepEqual(await visiblePrimary(page), ["휴대폰으로 따라 하기"], "근력: 코랄 1개");
+      assert.deepEqual(await visiblePrimary(page), ["휴대폰으로 따라 하기"], "헬스: 코랄 1개");
     }
     // 루틴 [+ 오늘에 넣기]는 진짜 저장.
     await page.locator('.tr-routine button:has-text("+ 오늘에 넣기")').click();
     await page.waitForFunction((key) => (localStorage.getItem(key) || "").includes("근력"), DAYS_KEY);
-    await axe(page, `근력 ${width}`);
+    await axe(page, `헬스 ${width}`);
     await page.screenshot({ path: resolve(outputDir, `train-gym-${width}.png`), fullPage: true });
     await tab(page, "식단");
     assert.equal(await noOverflow(page), true, `${width}: 식단 가로 스크롤`);
