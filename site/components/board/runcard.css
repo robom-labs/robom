@@ -31,6 +31,14 @@
 .rc-lock-ic { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--rc-chip); }
 .rc-join { display: inline-flex; align-items: center; min-height: var(--btn-md); padding: 0 var(--sp-5); border-radius: var(--rad-pill); background: var(--c-accent-strong); color: var(--c-on-accent); font-size: var(--fs-body); font-weight: var(--fw-heavy); }
 
+/* 작게 그리는 칸(.rc-box: 모아 보기 한 칸 · 글쓰기 붙인 카드 132px): 화면에서 12px 밑이 되는 글 묶음만 빼요(큰 숫자 · 길은 남김).
+   카드 폭 1080 칸 → 화면 글 = 글 크기 × 칸 폭 ÷ 1080. 빼는 폭 = 1080 × 12 ÷ 그 묶음의 가장 작은 글.
+   rc-fs1(46~54) 282px · rc-fs2(58~77) 224px · rc-fs3(92~108) 141px · 180 넘는 숫자는 72px 이상이면 늘 12px 넘음. 기본(넘겨 보기 등)은 칸이 아니라 그대로. */
+.rc-box { container: rc-box / inline-size; }
+@container rc-box (width < 282px) { .rc .rc-fs1 { display: none; } }
+@container rc-box (width < 224px) { .rc .rc-fs2 { display: none; } }
+@container rc-box (width < 141px) { .rc .rc-fs3 { display: none; } }
+
 /* 넘겨 보기: 폰 한 장씩(옆 카드 살짝) · PC 두 장 나란히 */
 .rc-swipe { margin: var(--sp-4) 0; }
 .rc-strip { display: grid; grid-auto-flow: column; grid-auto-columns: 82%; gap: var(--sp-3); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
