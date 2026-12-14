@@ -1,7 +1,7 @@
 "use client";
 // 오늘 훈련 카드(⑱-3 · ⑱-16 · 판 `Day` 웹 오늘 화면): 블록 줄 ① ② ③ + 블록마다 [했어요] + 큰 [시작](?run=<줄 id> → SequenceHost 진행 화면).
 // 자료는 기기 블록 줄(lib/blocks/store, 플랜 · 훈련 · 앱과 같은 한 벌). 비어 있으면 초보 바로 넣기 3개, 대회 날이면 대회 블록 + 흐린 준비 · 마무리 제안.
-import { useMemo, useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore, type ReactNode } from "react";
 import { A, toast } from "@/components/ui";
 import { Button } from "@/components/ui/ds";
 import { getRace } from "@/data/races";
@@ -43,7 +43,8 @@ function writeDone(done: DayDone) {
 
 const runHref = (lineId: string) => `/today/?run=${encodeURIComponent(lineId)}`;
 
-export function DayCard({ todayIso }: { todayIso: string }) {
+/** lead: 카드 맨 위에 둘 한 줄(오늘 화면 폰 — 예시 플랜의 오늘 훈련). quiet = 할 블록 줄이 있음(그 줄 [시작]이 주 버튼). */
+export function DayCard({ todayIso, lead }: { todayIso: string; lead?: (quiet: boolean) => ReactNode }) {
   const daysRaw = useSyncExternalStore(subscribeDays, readDaysRaw, () => undefined);
   const doneRaw = useSyncExternalStore(subscribeDone, readDoneRaw, () => undefined);
   const days = useMemo(() => (daysRaw === undefined ? null : parseDays(daysRaw)), [daysRaw]);
@@ -93,6 +94,7 @@ export function DayCard({ todayIso }: { todayIso: string }) {
           <button type="button" className="td-day-fit" onClick={() => fitToday(lines[0])}>⚡ 오늘 {TODAY_MIN}분</button>
         )}
       </div>
+      {lead?.(!done.rest && (lines.some((line) => hasToDo(line, done.ids)) || (lines.length === 0 && Boolean(raceDay && km))))}
       {raceDay && <p className="td-day-race"><A href={`/races/${raceDay.id}/`}>{raceDay.name}</A>{raceLabel && <span>{raceLabel}</span>}</p>}
 
       {days === null ? (

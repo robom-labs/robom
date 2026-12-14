@@ -94,9 +94,9 @@
       "smallTap": 4
     },
     "app/today/today.css": {
-      "pxFont": 79,
-      "rawColor": 64,
-      "smallTap": 3
+      "pxFont": 34,
+      "rawColor": 22,
+      "smallTap": 2
     },
     "app/tools/tools.css": {
       "pxFont": 4,
@@ -169,9 +169,9 @@
       "smallTap": 1
     },
     "components/sky/sky.css": {
-      "pxFont": 13,
-      "rawColor": 129,
-      "smallTap": 3
+      "pxFont": 0,
+      "rawColor": 122,
+      "smallTap": 0
     },
     "components/states/states.css": {
       "pxFont": 9,

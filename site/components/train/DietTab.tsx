@@ -2,6 +2,7 @@
 // 훈련 › 식단 (REVISION §50 8절, 보드 PcTrain25Diet): 이번 주 일~토 칸 → 고른 날의 하루 시간표(밥은 큰 줄, 간식은 들여 쓴 작은 줄)
 // · 오른쪽에 그날 목표 · 회복 기준 · (대회가 14일 안일 때만) 대회 탄수 채우기(프리미엄) → 이번 주 장보기(목록 복사).
 // 시각은 data/train-diet.ts 의 규칙으로 정한다. "달리기 시각" 칩을 바꾸면 시간표가 다시 계산된다(이 화면 안에서만).
+// 22-P1(§65-1): 잠금이 꺼져 있으면(LOCKS_ON 거짓 · 지금) 탄수 채우기는 자물쇠 없이 날마다 g 까지 보여 준다(몸무게로 계산한 값).
 import { useState } from "react";
 import { IconLock } from "@/components/icons";
 import { NoticeButton } from "@/components/shell";
@@ -11,6 +12,7 @@ import { usePreviewClock } from "@/lib/use-preview-clock";
 import { previewRunner } from "@/data/preview-runner";
 import { CARB_LOAD, CARB_LOAD_SHOW_DAYS, DEFAULT_RUN_AT, DIET_WEIGHT_KG, RECOVERY_BASICS, RUN_TIMES, clockText, dayGoal, dayRows, dietWeek, shoppingList, type DietDay } from "@/data/train-diet";
 import { PREMIUM_NOTIFY_MESSAGE } from "@/lib/site";
+import { LOCKS_ON } from "@/lib/unlock";
 
 const DOW = ["일", "월", "화", "수", "목", "금", "토"];
 const md = (iso: string) => `${+iso.slice(5, 7)}/${+iso.slice(8, 10)}`;
@@ -104,10 +106,10 @@ export function DietTab() {
           </section>
           {showCarb && (
             <section className="ui-card tr-carbcard" aria-labelledby="tr-cl-title">
-              <h3 id="tr-cl-title" className="tr-h">대회 탄수 채우기 <span className="tr-lock"><IconLock size={13} strokeWidth={2.4} />프리미엄</span></h3>
+              <h3 id="tr-cl-title" className="tr-h">대회 탄수 채우기 {LOCKS_ON && <span className="tr-lock"><IconLock size={13} strokeWidth={2.4} />프리미엄</span>}</h3>
               <p className="tr-small">{race.name} {race.distance} · {clock.dday(race.date)} · D-3부터 내 몸무게로 g 계산</p>
-              <ul className="tr-carb">{CARB_LOAD.map((item) => <li key={item.label}><b>{item.label}</b><span>{item.note}</span></li>)}</ul>
-              <NoticeButton className={buttonClass({ variant: "secondary", size: "sm", block: true })} message={PREMIUM_NOTIFY_MESSAGE}>내 g 보기 · 프리미엄</NoticeButton>
+              <ul className="tr-carb">{CARB_LOAD.map((item) => <li key={item.label}><b>{item.label}</b><span>{item.note}</span>{!LOCKS_ON && <em className="tr-carb-g">탄수 <span className="num">{item.grams}</span>g</em>}</li>)}</ul>
+              {LOCKS_ON && <NoticeButton className={buttonClass({ variant: "secondary", size: "sm", block: true })} message={PREMIUM_NOTIFY_MESSAGE}>내 g 보기 · 프리미엄</NoticeButton>}
             </section>
           )}
         </aside>
