@@ -93,7 +93,7 @@ test("모임 3칸: 게시판 칸은 스위치 켜짐일 때만 · 정모 화면 
   assert.match(parts, /return state === "on" \? <A href="\/board\/" data-board-tab="">게시판<\/A> : null;/);
   const meet = src("app/meet/MeetBoard.tsx");
   const tabs = meet.slice(meet.indexOf('<nav className="mt-tabs"'), meet.indexOf("</nav>", meet.indexOf('<nav className="mt-tabs"')));
-  assert.ok(tabs.indexOf(">정모 <small>") < tabs.indexOf("<BoardTabLink") && tabs.indexOf("<BoardTabLink") < tabs.indexOf(">피드</button>"), "정모 · 게시판 · 피드 순서");
+  assert.ok(tabs.indexOf(">정모</button>") >= 0 && tabs.indexOf(">정모</button>") < tabs.indexOf("<BoardTabLink") && tabs.indexOf("<BoardTabLink") < tabs.indexOf(">피드</button>"), "정모 · 게시판 · 피드 순서");
 });
 
 test("꺼짐 문: 목록 · 글 · 글쓰기 세 쪽 모두 BoardGate 안", () => {

@@ -118,7 +118,7 @@ function BoardListOn() {
           {bestShown && <button type="button" role="tab" aria-selected={view.tab === "best"} onClick={() => change({ tab: "best" })}>베스트</button>}
         </div>
       )}
-      <div className="bd-chiprow">
+      <div className="bd-chiprow" data-viewsw={cert || undefined}>
         <div className="bd-chips" role="group" aria-label="말머리">
           {filters.map((cat) => (
             <button key={cat} type="button" className="bd-chip" aria-pressed={view.cat === cat} data-cat={cat}
