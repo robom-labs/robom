@@ -42,6 +42,11 @@ export function placeInfo(id: string): PlaceInfo {
 /** 빈 칸에 쓰는 말(모든 장소에 같은 말). */
 export const PLACE_FACT_EMPTY = "공식 안내 없음";
 
+/** 안내 칸 ⓘ 출처 글 한 묶음 + 빈 칸 말. 찾기 화면의 고른 코스 칸은 이 값과 안내 줄을 빌드 때 시·도 조각에 담아 받는다
+ *  (build/place-panel-plugin.ts — 칸이 이 파일 · place-info.json 을 부르지 않게). */
+export type PlaceInfoMeta = { text: string; url: string; license: string; licenseUrl: string; area: string; facility: string; asOf: string; empty: string };
+export const PLACE_INFO_META: PlaceInfoMeta = { text: data.source, url: data.sourceUrl, license: data.license, licenseUrl: data.licenseUrl, area: PLACE_AREA_CREDIT, facility: PLACE_FACILITY_CREDIT, asOf: data.asOf, empty: PLACE_FACT_EMPTY };
+
 /** 고른 장소 칸의 안내 줄. 모든 장소에 같은 줄이 같은 차례로 나온다. empty 면 value 는 "공식 안내 없음"(주소는 시·군·구까지). */
 export type PlaceFact = { key: "address" | "hours" | "closed" | "fee" | "parking" | "toilet" | "tel"; label: string; value: string; empty: boolean; basis?: "area" | "near" };
 
