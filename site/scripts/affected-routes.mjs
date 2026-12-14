@@ -44,6 +44,8 @@ export const SCRIPT_ROUTES = {
   "e2e-page-meet.mjs": /^\/meet\//,
   // 8 모임·톡방 1차: 손님 문 · 마지막 말+안 읽은 수 · 이전 말 · 1명부터 글(가짜 로그인 + 가짜 서버).
   "e2e-page-meet-v2.mjs": /^\/meet\//,
+  // ⑱-19 톡 창 여러 개 · ⑱-20 왕관(모임 · 톡방 화면에 뜸).
+  "e2e-page-talk.mjs": /^\/meet\//,
   // ㉑ 21-P2: 틀 블록 · 근력 칩 → 목록 · 준비 바닥 0 · [다른 동작으로](따라 하기 겹침).
   "e2e-page-kit.mjs": /^\/(train|today)\//,
   "e2e-page-misc.mjs": /^\/($|help\/|places\/$|premium\/|start\/|today\/|404)/,
@@ -273,6 +275,8 @@ const TARGET_SECONDS = 330; // 일 하나가 준비(약 2분) 뒤 5분 남짓에
 SCRIPT_SECONDS["e2e-page-dict.mjs"] = 45;
 // 8(모임) 1차: 3폭 × 손님·회원·스위치 켬.
 SCRIPT_SECONDS["e2e-page-meet-v2.mjs"] = 60;
+// ⑱-19 톡 창: 5폭 손님 + 4폭 회원 + 옛 방식 재기(크로미움만).
+SCRIPT_SECONDS["e2e-page-talk.mjs"] = 90;
 SCRIPT_SECONDS["e2e-page-kit-strength.mjs"] = 60;
 SCRIPT_SECONDS["e2e-page-kit-dict.mjs"] = 40;
 // ⑲ 19-F1 동네 고르기 3판(region-pick): 2폭 × 확인 카드 · 자동완성 + 처음 온 사람 2.
