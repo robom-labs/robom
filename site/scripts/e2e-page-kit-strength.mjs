@@ -138,9 +138,11 @@ try {
     await start.click();
     const runner = page.locator('.sq[role="dialog"]');
     await runner.waitFor();
-    assert.match(await runner.innerText(), /블록 4개/, `${where}: 준비 · 러닝 · 근력 · 마무리`);
+    assert.deepEqual(await runner.locator(".sq-plan > li").evaluateAll((els) => els.map((el) => el.dataset.kind)), ["warmup", "run", "strength", "cooldown"], `${where}: 준비 · 러닝 · 근력 · 마무리`);
     for (const kind of ["warmup", "cooldown"]) {
-      const ids = await runner.locator(`.kit-pv [data-kit-block="${kind}"] li[data-move]`).evaluateAll((els) => els.map((el) => el.dataset.move));
+      // 순서 줄을 눌러야 동작이 펼쳐져요.
+      await runner.locator(`.sq-plan > li[data-kind="${kind}"] .sq-plan-b`).click();
+      const ids = await runner.locator(`.sq-plan > li[data-kind="${kind}"] .sq-plan-more li[data-move]`).evaluateAll((els) => els.map((el) => el.dataset.move));
       assert.ok(ids.length >= 2, `${where}: ${kind} 동작 ${ids.length}`);
       for (const id of ids) {
         const move = MOVES.get(id);

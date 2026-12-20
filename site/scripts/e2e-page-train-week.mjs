@@ -610,7 +610,7 @@ async function runBrowser(name, baseOf) {
     await part(page, "start").first().click();
     const timer = page.locator('.sq[role="dialog"], .sq').first();
     await ok("시작을 누르면 타이머", await soon(() => timer.isVisible(), 10_000), page.url());
-    const plan = timer.locator("ol.sq-plan > li");
+    const plan = timer.locator('ol[aria-label="순서"] > li, ol.sq-plan > li'); // 맨 위에는 오늘 할 것 이름이 따로 있어요
     await soon(async () => (await plan.count()) === 4);
     const said = (await plan.allInnerTexts()).map(clean).join(" → ");
     const order = ["준비", "이지런", "코어", "마무리"].map((word) => said.indexOf(word));
