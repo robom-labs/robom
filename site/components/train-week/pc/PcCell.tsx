@@ -45,7 +45,7 @@ function RunChip({ api, cell, run, take, drag, onPick }: { api: TrainWeekApi; ce
   const moving = active?.kind === "run" && typeof active.from === "object" && active.from.blockId === run.blockId;
   return (
     <div className="twp-run" data-tone={run.item.tone} data-moving={moving || undefined} {...grab}>
-      <button type="button" className="twp-name" onClick={(event) => { event.stopPropagation(); onPick(); }}>{run.item.name}</button>
+      <button type="button" className="twp-name" onClick={(event) => { event.stopPropagation(); onPick(); }}>{run.item.name.replace("× ", "×\u00a0")}</button>
       <span className="twp-min">{run.item.min}분</span>
       {take && <button type="button" className="twp-x" data-nodrag="" aria-label={`${dayLabel(cell)} ${run.item.name} 빼기`} onClick={(event) => { event.stopPropagation(); api.takeOut(payload); }}><Ic name="x" size={14} w={2.2} /></button>}
     </div>
