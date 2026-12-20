@@ -58,7 +58,7 @@ function Lap({ weeks, layout, onPick }: { weeks: readonly LapWeek[]; layout: Lay
   const stripe = (S + 2 * inR) / 20;
   const flagY = cy + outR * 0.5 + 2;
   return (
-    <figure className="tw-prog-lap" role="img" aria-label={now ? `${many}주 가운데 ${now.n}주 차` : `${many}주`}>
+    <figure className="tw-prog-lap" data-part="program-lap" role="img" aria-label={now ? `${many}주 가운데 ${now.n}주 차` : `${many}주`}>
       <svg viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
         <defs><clipPath id={clip}><path d={ring(inR)} /></clipPath></defs>
         <path className="tw-prog-shade" d={ring(outR)} transform={flat(28)} />
@@ -174,11 +174,11 @@ function Chooser({ api, weeks, editing, headRef, onRegister, onCancel }: { api: 
   const end = race ? `대회 ${md(race.date)}` : weeks.length ? `${md(lastDay(weeks))}까지` : "";
   return (
     <section className="tw-card tw-prog-choose" aria-label="프로그램 고르기">
-      <h3 ref={headRef} tabIndex={-1}>목표 거리</h3>
+      <h2 ref={headRef} tabIndex={-1}>목표 거리</h2>
       <div className="tw-chips" role="group" aria-label="목표 거리">
         {DIST.map((item) => <button key={item.key} type="button" className="tw-chip" aria-pressed={draft.dist === item.key} onClick={() => api.setDraft({ dist: item.key })}>{item.name}</button>)}
       </div>
-      <h3>기간</h3>
+      <h2>기간</h2>
       <div className="tw-chips" role="group" aria-label="기간">
         {draft.race ? <button type="button" className="tw-chip" aria-pressed={!!race} onClick={() => api.setDraft({ race: true })}>대회 날짜</button> : <A href="/races/" className="tw-chip">대회 고르기</A>}
         {draft.weekChoices.map((n) => <button key={n} type="button" className="tw-chip" aria-pressed={!race && long === n} onClick={() => api.setDraft({ race: false, weeks: n })}>{n}주</button>)}
@@ -191,10 +191,11 @@ function Chooser({ api, weeks, editing, headRef, onRegister, onCancel }: { api: 
       <div className="tw-prog-name">
         <b>{distName(draft.dist)} {long}주</b>
         {race && <span>{race.name}</span>}
-        {draft.problem ? <span role="status" data-bad="">{draft.problem}</span> : <span>{[`주 ${api.record.perWeek}번`, end].filter(Boolean).join(" · ")}</span>}
+        <span>{[`주 ${api.record.perWeek}번`, end].filter(Boolean).join(" · ")}</span>
       </div>
       <div className="tw-prog-do">
-        <button type="button" className="tw-go" disabled={!!draft.problem} onClick={onRegister}>{editing ? "바꾸기" : "등록"}</button>
+        <p className="tw-prog-why" role="status">{draft.problem}</p>
+        {!draft.problem && <button type="button" className="tw-go" onClick={onRegister}>{editing ? "바꾸기" : "등록"}</button>}
         {editing && <button type="button" className="tw-btn" onClick={onCancel}>취소</button>}
       </div>
     </section>
@@ -317,13 +318,13 @@ export function ProgramPanel({ api, layout }: Base) {
   const onPick = program.on ? setLook : api.setProgramWeek;
   if (program.on && !other) {
     return (
-      <div className="tw-prog" data-layout={layout}>
+      <div className="tw-prog" data-part="program-panel" data-layout={layout}>
         <OnView api={api} layout={layout} headRef={headRef} onOther={() => { focusHead.current = true; setLook(1); setOther(true); }} onStop={() => { focusHead.current = true; api.stopProgram(); }} />
       </div>
     );
   }
   return (
-    <div className="tw-prog" data-layout={layout}>
+    <div className="tw-prog" data-part="program-panel" data-layout={layout}>
       <div className="tw-prog-top2">
         <Chooser api={api} weeks={weeks} editing={!!program.on} headRef={headRef} onRegister={() => { focusHead.current = true; api.register(); setOther(false); }} onCancel={() => { focusHead.current = true; setOther(false); }} />
         {preview && weeks.length > 0 && (
