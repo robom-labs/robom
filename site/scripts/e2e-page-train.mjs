@@ -104,8 +104,8 @@ const offCenter = (page, selector) => page.evaluate((sel) => {
   }
   return { seen, out: out.slice(0, 6) };
 }, selector);
-/** 누르는 곳은 44px 이상 · 글자는 13px 이상(svg 글자는 fitcheck 가 12px 로 잰다). */
-const smallTaps = (page) => page.evaluate(() => [...document.querySelectorAll("main button, main a[href], main summary, main select, main input")].filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden" && !el.closest("dialog:not([open])") && (r.height < 43.5 || r.width < 43.5); }).map((el) => `${el.className} "${(el.getAttribute("aria-label") ?? el.textContent).trim().slice(0, 16)}" ${Math.round(el.getBoundingClientRect().width)}×${Math.round(el.getBoundingClientRect().height)}`).slice(0, 8));
+/** 누르는 곳은 44px 이상(한 줄을 일곱으로 나눈 이번 주 띠만 폭 38px 이상 · 높이 44px) · 글자는 13px 이상(svg 글자는 fitcheck 가 12px 로 잰다). */
+const smallTaps = (page) => page.evaluate(() => [...document.querySelectorAll("main button, main a[href], main summary, main select, main input")].filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden" && !el.closest("dialog:not([open])") && (r.height < 43.5 || r.width < (innerWidth >= 768 && el.closest('[data-tw-drop^="20"], .twp-slot') ? 37.5 : 43.5)); }).map((el) => `${el.className} "${(el.getAttribute("aria-label") ?? el.textContent).trim().slice(0, 16)}" ${Math.round(el.getBoundingClientRect().width)}×${Math.round(el.getBoundingClientRect().height)}`).slice(0, 8));
 const smallText = (page) => page.evaluate(() => [...document.querySelectorAll("main *")].filter((el) => {
   if (el.closest("svg") || el.closest(".sr-only")) return false;
   const own = [...el.childNodes].some((node) => node.nodeType === 3 && node.textContent.trim());

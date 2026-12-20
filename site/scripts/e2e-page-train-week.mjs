@@ -63,7 +63,7 @@ const WEEK = daysOf([
 ]);
 const ME = JSON.stringify({ race: { km: 10, sec: 52 * 60 } });
 const SETTINGS = { v: 1, mode: "rec", dist: "10k", goals: { "10k": 48 }, run: 10, goalRun: 30, perWeek: 3, runMin: 30, gymMin: 10, care: true, warm: 5, cool: 5, pick: null, skip: null, programGym: true, set: true };
-const LOG = JSON.stringify({ v: 1, runs: [{ id: "r-sun", date: SUN, km: 4.5, sec: 1800, from: "hand", at: Date.parse(`${SUN}T09:00:00+09:00`) }] });
+const LOG = JSON.stringify({ v: 1, runs: [{ id: "r-sun", date: SUN, km: 4.5, sec: 1800, from: "quick", at: Date.parse(`${SUN}T09:00:00+09:00`) }] });
 const seedOf = (more = {}) => ({ [DAYS_KEY]: WEEK, [ME_KEY]: ME, [LOG_KEY]: LOG, [SETTINGS_KEY]: JSON.stringify(SETTINGS), ...more });
 const FRESH = {};
 
@@ -191,7 +191,7 @@ async function dragTo(page, fromLocator, toLocator, options) {
   const from = await fromLocator.boundingBox();
   const height = page.viewportSize().height;
   assert.ok(from && from.y >= 0 && from.y + from.height <= height, `끌 것과 놓을 곳이 한 화면에 안 들어옴(끌 것 ${Math.round(from?.y ?? -1)} / 화면 ${height})`);
-  await drag(page, { x: from.x + from.width / 2, y: from.y + from.height / 2 }, to, options);
+  await drag(page, { x: from.x + Math.min(14, from.width / 2), y: from.y + Math.min(12, from.height / 2) }, to, options); // 글 첫머리를 잡음(× 가 글을 덮는지는 따로 봄)
 }
 /** 달력 · 폰 바깥의 빈 자리(놓는 곳이 아닌 점). */
 const outside = (page) => page.evaluate(() => {
@@ -200,6 +200,28 @@ const outside = (page) => page.evaluate(() => {
     if (el && !el.closest("[data-tw-drop]")) return { x, y };
   }
   return null;
+});
+/** 끌 수 있는 것마다 이름 글 위를 짚어 보고, 안에 든 작은 단추(× · ＋)가 대신 눌리는 몫. 이름을 눌렀는데 빠지면 안 됨. */
+const hidden = (page) => page.evaluate(async () => {
+  const out = [];
+  for (const grab of document.querySelectorAll("[data-tw-grab]")) {
+    if (!grab.checkVisibility?.({ checkVisibilityCSS: true }) || !grab.querySelector("[data-nodrag]")) continue;
+    grab.scrollIntoView({ block: "center" });
+    const walk = document.createTreeWalker(grab, NodeFilter.SHOW_TEXT);
+    let all = 0, lost = 0, said = "";
+    for (let node = walk.nextNode(); node; node = walk.nextNode()) {
+      if (!node.data.trim() || node.parentElement.closest("[data-nodrag]")) continue;
+      said += node.data;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      for (const box of range.getClientRects()) for (let x = box.left + 1; x < box.right; x += 2) for (let y = box.top + 2; y < box.bottom - 1; y += 2) {
+        all += 1;
+        if (document.elementFromPoint(x, y)?.closest("[data-nodrag]")) lost += 1;
+      }
+    }
+    if (all && lost / all > 0.1) out.push(`${said.trim().slice(0, 24)} ${Math.round((lost / all) * 100)}%`);
+  }
+  return out;
 });
 /** 날 고르기(담기 · 옮기기)에서 그날을 누른다. 이름은 "12월 24일 목요일" 이나 "목 12/24로 옮기기" 꼴. */
 async function chooseDay(page, iso) {
@@ -231,7 +253,8 @@ async function fit(page) {
   await page.evaluate(fitSource);
   const found = await page.evaluate(() => window.__fitcheck(document.querySelector("main")));
   if (full > size.height) { await page.setViewportSize(size); await page.waitForTimeout(150); }
-  return found.map((item) => JSON.stringify(item).slice(0, 220));
+  // 화면 읽기용 제목(.sr-only h1#page-title)은 1px 로 잘려 눈에 안 보여서, 글자끼리 겹침에서만 뺀다.
+  return found.filter((item) => !(item.kind === "overlap" && [item.at, item.with].includes("h1#page-title"))).map((item) => JSON.stringify(item).slice(0, 220));
 }
 /** 이 화면에서 쓰지 않기로 한 말 · 안내 문장 냄새 · 이모지(BRIEF 4). */
 const BANNED = /걷뛰|기록 없어요|입문|초급|템포런|스트라이드|조깅|프리미엄|곧 오픈|undefined|NaN|\[object/;
@@ -241,7 +264,22 @@ const shape = (page) => page.evaluate(() => {
   const shown = (el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return r.width > 0 && r.height > 0 && s.visibility !== "hidden" && s.display !== "none" && !el.closest("dialog:not([open])"); };
   const label = (el) => (el.getAttribute("aria-label") || el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 24);
   const tap = [...main.querySelectorAll("button, a[href], [role=button], [role=tab], summary, input, select")].filter(shown);
-  const small = tap.filter((el) => { const r = el.getBoundingClientRect(); return r.width < 43.5 || r.height < 43.5; }).map((el) => `${label(el)} ${Math.round(el.getBoundingClientRect().width)}×${Math.round(el.getBoundingClientRect().height)}`);
+  // 눌리는 자리: 상자가 44px 보다 작으면 가운데에서 네 쪽으로 짚어 가며 진짜 눌리는 폭 · 높이를 잰다(::after 로 넓힌 자리, 같은 일을 하는 끌기 줄까지).
+  const reach = (el) => {
+    el.scrollIntoView({ block: "center", inline: "center" });
+    const r = el.getBoundingClientRect();
+    const grab = el.closest("[data-tw-grab]") ?? el.closest(".twp-cell");
+    const mine = (x, y) => { const hit = document.elementFromPoint(x, y); const owner = hit?.closest("button, a[href], [role=button], [role=tab], summary, input, select"); return owner ? owner === el : Boolean(grab && grab.contains(hit)); };
+    const go = (x, y, dx, dy) => { let n = 0; while (n < 60 && mine(x + dx * (n + 1), y + dy * (n + 1))) n += 1; return n; };
+    const x = r.left + Math.min(r.width / 2, 12), y = r.top + r.height / 2;
+    if (!mine(x, y)) return [r.width, r.height];
+    return [go(x, y, -1, 0) + go(x, y, 1, 0) + 1, go(x, y, 0, -1) + go(x, y, 0, 1) + 1];
+  };
+  // 한 줄을 일곱으로 나눈 자리(달력 칸 안 · 이번 주 띠)는 폭이 화면에서 정해져서 폭 38px 이상, 높이는 똑같이 44px.
+  const seventh = (el) => Boolean(el.closest('[data-tw-drop^="20"], .twp-cell, .twt-day, .twp-slot')) && innerWidth >= 768;
+  const spot = scrollY;
+  const small = tap.filter((el) => { const r = el.getBoundingClientRect(); return r.width < 43.5 || r.height < 43.5; }).map((el) => [el, reach(el)]).filter(([el, [w, h]]) => w < (seventh(el) ? 37.5 : 43.5) || h < 43.5).map(([el, [w, h]]) => `${label(el)} ${Math.round(w)}×${Math.round(h)}`);
+  scrollTo(0, spot);
   const noName = tap.filter((el) => !label(el)).map((el) => el.outerHTML.slice(0, 80));
   const tiny = [...main.querySelectorAll("*")].filter((el) => !el.closest("svg") && !el.closest(".sr-only") && shown(el) && el.getBoundingClientRect().width > 2 && [...el.childNodes].some((node) => node.nodeType === 3 && node.textContent.trim()) && parseFloat(getComputedStyle(el).fontSize) < 12.95).map((el) => `${label(el)} ${getComputedStyle(el).fontSize}`);
   const vw = document.documentElement.clientWidth;
@@ -317,7 +355,7 @@ async function runBrowser(name, baseOf) {
     await dragTo(page, grip(row(page, /지속주/), /지속주/), await phone(page));
     await ok("지속주를 폰에 끌어 놓으면 달리기가 바뀜", await soon(async () => /지속주/.test(await phoneText(page)) && !/이지런/.test(await phoneText(page))), () => phoneText(page));
     await ok("근력은 그대로", /코어/.test(await phoneText(page)), () => phoneText(page));
-    await ok("끌고 난 뒤 상세가 엉뚱하게 바뀌거나 쪽이 넘어가지 않음", new URL(page.url()).pathname === "/train/", page.url());
+    await ok("끌고 난 뒤 상세가 엉뚱하게 바뀌거나 쪽이 넘어가지 않음", /^\/train\/?$/.test(new URL(page.url()).pathname), page.url());
     const undo = byName(page, NAME.undo).first();
     await ok("되돌리기가 나옴", await soon(() => undo.isVisible()));
     await undo.click();
@@ -394,7 +432,8 @@ async function runBrowser(name, baseOf) {
     await dragTo(page, grip(await cell(page, TUE), /지속주/), await cell(page, FRI));
     await ok("안 한 화요일 지속주를 금요일로 옮김", await soon(async () => /지속주/.test((await saved(page, FRI)).join())), async () => (await saved(page, FRI)).join());
     // 칸 밖 = 빼기 · 되돌리기
-    const held = await center(grip(await cell(page, WED), /LSD/));
+    const heldBox = await (async () => { const at = grip(await cell(page, WED), /LSD/); await at.scrollIntoViewIfNeeded({ timeout: 4000 }); return at.boundingBox(); })();
+    const held = { x: heldBox.x + 14, y: heldBox.y + 10 };
     await drag(page, held, (await outside(page)) ?? { x: 4, y: 4 });
     await ok("칸 밖으로 끌면 빠짐", await soon(async () => !/LSD/.test((await saved(page, WED)).join())), async () => (await saved(page, WED)).join());
     await byName(page, NAME.undo).first().click();
@@ -571,7 +610,9 @@ async function runBrowser(name, baseOf) {
     await part(page, "start").first().click();
     const timer = page.locator('.sq[role="dialog"], .sq').first();
     await ok("시작을 누르면 타이머", await soon(() => timer.isVisible(), 10_000), page.url());
-    const said = await text(timer);
+    const plan = timer.locator("ol.sq-plan > li");
+    await soon(async () => (await plan.count()) === 4);
+    const said = (await plan.allInnerTexts()).map(clean).join(" → ");
     const order = ["준비", "이지런", "코어", "마무리"].map((word) => said.indexOf(word));
     await ok("준비 운동 → 달리기 → 근력 → 마무리 차례", order.every((at, index) => at >= 0 && (index === 0 || at > order[index - 1])), `${order.join()} ${said.slice(0, 260)}`);
   });
@@ -592,7 +633,8 @@ async function runBrowser(name, baseOf) {
     await page.keyboard.press("Enter");
     await ok("키보드로 담음", await soon(async () => /이지런/.test((await saved(page, NEXT[2])).join())), async () => (await saved(page, NEXT[2])).join());
     // 끌기 없이 옮기기: 칸 → 상세의 [옮기기] → 날
-    await grip(await cell(page, FRI), /인터벌/).click();
+    await ok("담은 뒤에도 초점이 남아 있음(그날 칸 안)", await soon(() => page.evaluate((iso) => Boolean(document.activeElement?.closest(`[data-tw-drop="${iso}"]`)), NEXT[2]), 1500), () => page.evaluate(() => document.activeElement?.tagName));
+    await grip(await cell(page, FRI), /인터벌/).click({ position: { x: 12, y: 8 } });
     await byName(page, NAME.move).first().click();
     await chooseDay(page, THU);
     await ok("누르기만으로 금요일 → 목요일", await soon(async () => /인터벌/.test((await saved(page, THU)).join()) && !/인터벌/.test((await saved(page, FRI)).join())), async () => `${await saved(page, THU)} | ${await saved(page, FRI)}`);
@@ -748,11 +790,13 @@ async function runBrowser(name, baseOf) {
     await ok("넣고 나면 판이 닫힘", await soon(async () => (await part(page, "picker").count()) === 0));
     await reload();
     await ok("새로 고침 뒤에도 남음", /LSD/.test((await saved(page, NEXT[1])).join()) && /인터벌/.test(await cellText(page, THU)), () => cellText(page, THU));
+    await ok("하루를 통째로 옮기면 그날 있던 하체는 금요일로 자리를 바꿈", /하체 기초/.test((await saved(page, FRI)).join()), async () => (await saved(page, FRI)).join());
     // 휴대폰 뒤로 단추: 판만 닫고 쪽은 그대로
-    await byName(await cell(page, FRI), NAME.add).first().click();
-    await ok("비운 금요일에 다시 ＋ → 고르기 판", await soon(() => sheet.isVisible()));
+    await byName(page, NAME.next).first().click();
+    await byName(await cell(page, NEXT[3]), NAME.add).first().click();
+    await ok("빈 날의 ＋ → 고르기 판", await soon(() => sheet.isVisible()));
     await page.goBack();
-    await ok("뒤로 = 판만 닫힘", await soon(async () => (await part(page, "picker").count()) === 0) && new URL(page.url()).pathname === "/plan/", page.url());
+    await ok("뒤로 = 판만 닫힘", await soon(async () => (await part(page, "picker").count()) === 0) && /^\/plan\/?$/.test(new URL(page.url()).pathname), page.url());
   });
 
   await scene("모바일 오늘", "mobile", {}, async ({ page, ok, open }) => {
@@ -799,6 +843,8 @@ async function runBrowser(name, baseOf) {
         await ok(`${where}: 글자 13px 이상`, !found.tiny.length, found.tiny.join(" | "));
         const word = found.words.match(BANNED)?.[0] ?? found.words.match(EMOJI)?.[0];
         await ok(`${where}: 쓰지 않기로 한 말 · 이모지 0`, !word, word);
+        const under = await hidden(page);
+        await ok(`${where}: × · ＋ 의 누르는 자리가 훈련 이름을 안 덮음(10% 아래)`, !under.length, under.slice(0, 4).join(" | "));
         const bad = await fit(page);
         await ok(`${where}: 글자 맞춤`, !bad.length, bad.slice(0, 3).join(" | "));
         if ([1440, 820, 390].includes(width)) { const wrong = await axe(page); await ok(`${where}: 접근성`, !wrong.length, wrong.slice(0, 3).join(" | ")); }
