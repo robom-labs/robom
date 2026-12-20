@@ -75,7 +75,8 @@ test("메뉴 자리: 모임 묶음 맨 위 게시판(gate) · 틀 · 나 메뉴�
   assert.match(nav, /item\("races", "대회", "\/races\/", \{ tabLabel: "대회·코스" \}\)/, "PC · 태블릿 이름은 대회");
   assert.doesNotMatch(src("lib/live/board-site.ts"), /^import /m, "board-site 는 아무것도 부르지 않음");
   const shell = src("components/shell/AppShell.tsx");
-  assert.match(shell, /<GatedLink key=\{sub\.key\} gate=\{sub\.gate\}/, "PC · 태블릿 메뉴 칸이 gate 를 따름");
+  assert.match(shell, /<SubLinks item=\{item\} active=\{active\} \/>/);
+  assert.match(src("components/shell/SubLinks.tsx"), /<GatedLink key=\{sub\.key\} gate=\{sub\.gate\}/, "PC · 태블릿 메뉴 칸이 gate 를 따름");
   assert.match(shell, /<span className="sh-tab-lb">\{phoneTabLabel\(entry\)\}<\/span>/, "폰 아래 탭 = tabLabel ?? label");
   assert.match(src("components/shell/phone-tabs.ts"), /export const phoneTabLabel = \(entry: Pick<NavItem, "label" \| "tabLabel">\) => entry\.tabLabel \?\? entry\.label;/);
   const gate = src("components/shell/board-gate.tsx");
