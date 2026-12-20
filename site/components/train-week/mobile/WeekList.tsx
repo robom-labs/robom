@@ -1,5 +1,5 @@
 "use client";
-// 내 플랜(모바일): 한 주를 하루 한 줄로. 빈 날은 ＋, 든 날은 ⋯(옮기기 · 더 넣기 · 비우기).
+// 내 플랜(모바일): 한 주를 하루 한 줄로. 빈 날은 ＋, 든 날은 ⋯(옮기기 · 더 담기 · 비우기).
 // 줄을 길게 누르면 끌려요 — 다른 날 줄에 놓으면 옮겨지고, 아래 오늘 띠에 놓으면 오늘 할 것이 돼요.
 import { useEffect, useRef, useState } from "react";
 import { IconCheck, IconChevronLeft, IconChevronRight, IconClose, IconMore } from "@/components/icons";
@@ -67,7 +67,7 @@ function DayRow({ api, cell, picking, open, onMenu, onPick }: { api: TrainWeekAp
         <span className="twm-date" aria-hidden="true"><b>{cell.dayName}</b><span className="num">{cell.dayNum}</span></span>
         {cell.empty ? (
           cell.canEdit ? (
-            <button type="button" className="twm-main twm-main--add" onClick={() => onPick(cell.date)} aria-label={`${dayLong(cell.date)} 훈련 넣기`}>
+            <button type="button" className="twm-main twm-main--add" onClick={() => onPick(cell.date)} aria-label={`${dayLong(cell.date)} 훈련 담기`}>
               <ProgramLine cell={cell} />
               <span className="twm-plus" aria-hidden="true"><PlusIcon /></span>
             </button>
@@ -138,7 +138,7 @@ function MovePanel({ id, api, cell, onDone, onPick }: { id: string; api: TrainWe
         </div>
       )}
       <div className="twm-move-end">
-        {cell.canEdit && <button type="button" className="twm-btn twm-btn--dark" onClick={() => { onDone(); onPick(cell.date); }}><PlusIcon size={16} />더 넣기</button>}
+        {cell.canEdit && <button type="button" className="twm-btn twm-btn--dark" onClick={() => { onDone(); onPick(cell.date); }}><PlusIcon size={16} />더 담기</button>}
         <button type="button" className="twm-btn" onClick={() => { api.clearDay(cell.date); onDone(); }}>비우기</button>
       </div>
     </div>
