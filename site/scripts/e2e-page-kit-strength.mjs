@@ -166,10 +166,10 @@ try {
     await page.locator(".kt-follow:visible").click();
     const runner = page.locator('.sq[role="dialog"]');
     await runner.waitFor();
-    assert.match(await runner.innerText(), /블록 3개/, `${where}: 블록 3`);
-    // 21-P2 따라 하기 화면: 시작 전 미리보기(칩 2 + 준비 · 근력 · 마무리)
-    assert.deepEqual(await runner.locator(".kit-pv-block").evaluateAll((els) => els.map((el) => el.dataset.kitBlock)), ["warmup", "strength", "cooldown"], `${where}: 미리보기 블록`);
-    assert.equal(await runner.locator(".kit-pv .kit-chip").count(), 2, `${where}: 미리보기 칩 2`);
+    // 따라 하기 화면: 시작 전 순서 줄(준비 · 근력 · 마무리) · 근력 줄을 펼치면 칩 2
+    assert.deepEqual(await runner.locator(".sq-plan > li").evaluateAll((els) => els.map((el) => el.dataset.kind)), ["warmup", "strength", "cooldown"], `${where}: 순서 줄`);
+    await runner.locator('.sq-plan > li[data-kind="strength"] .sq-plan-b').click();
+    assert.equal(await runner.locator(".sq-plan-more .kit-chip").count(), 2, `${where}: 근력 줄 칩 2`);
     const recent = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), RECENT_KEY);
     assert.ok(recent?.strength?.length >= 1, `${where}: 최근 목록(근력)`);
     for (const entry of recent.strength) {
