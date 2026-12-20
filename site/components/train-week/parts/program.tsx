@@ -191,10 +191,11 @@ function Chooser({ api, weeks, editing, headRef, onRegister, onCancel }: { api: 
       <div className="tw-prog-name">
         <b>{distName(draft.dist)} {long}주</b>
         {race && <span>{race.name}</span>}
-        {draft.problem ? <span role="status" data-bad="">{draft.problem}</span> : <span>{[`주 ${api.record.perWeek}번`, end].filter(Boolean).join(" · ")}</span>}
+        <span>{[`주 ${api.record.perWeek}번`, end].filter(Boolean).join(" · ")}</span>
       </div>
       <div className="tw-prog-do">
-        <button type="button" className="tw-go" disabled={!!draft.problem} onClick={onRegister}>{editing ? "바꾸기" : "등록"}</button>
+        <p className="tw-prog-why" role="status">{draft.problem}</p>
+        {!draft.problem && <button type="button" className="tw-go" onClick={onRegister}>{editing ? "바꾸기" : "등록"}</button>}
         {editing && <button type="button" className="tw-btn" onClick={onCancel}>취소</button>}
       </div>
     </section>

@@ -10,7 +10,7 @@ import { useDragState, useGrab } from "../drag";
 import { DayPicker, IconPlus, Stepper, type Layout } from "./run";
 
 type Base = { api: TrainWeekApi; layout: Layout };
-const HOLD_MS = 450;
+const HOLD_MS = 480;
 const GymTab = lazy(() => import("@/components/train/GymTab").then((mod) => ({ default: mod.GymTab })));
 
 /** PC 는 옆에 폰이 서 있어 "폰", 태블릿 · 모바일은 "오늘". */
