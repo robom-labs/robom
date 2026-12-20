@@ -4,6 +4,7 @@
 .twt-body, .twt-panel { display: flex; flex-direction: column; }
 .twt-body { gap: var(--sp-3); }
 .twt-panel { gap: 10px; min-width: 0; }
+.twt-body > .tw-tabs { width: 100%; }
 /* 아래 띠에 바닥줄이 가리지 않게 */
 .sh-main:has(.twt) { padding-bottom: calc(var(--twt-dock-space, 86px) + env(safe-area-inset-bottom)); }
 .twt [data-tw-grab] { cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
@@ -143,9 +144,17 @@ html[data-tw-dragging] .twt-slot[data-tw-drop]::before { content: ""; position: 
 .twt-now-drop span { font-size: var(--fs-sub); font-weight: 700; line-height: 18px; color: var(--c-text-2); }
 .twt-go { flex: none; display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 50%; background: var(--c-accent-strong); color: var(--c-on-accent); font-size: var(--fs-body); font-weight: 800; box-shadow: 0 6px 14px color-mix(in srgb, var(--c-accent-strong) 30%, transparent); }
 .twt-go[data-done] { background: var(--c-surface); color: var(--c-accent-ink); box-shadow: inset 0 0 0 2px var(--c-accent-strong); }
-.twt-undo { position: fixed; left: calc(50% + var(--rail-w) / 2); bottom: calc(var(--twt-dock) + 12px + env(safe-area-inset-bottom)); z-index: var(--z-sticky); transform: translateX(-50%); border-radius: var(--rad-pill); box-shadow: var(--elev-2); }
-
-html[data-tw-dragging] .twt-undo { display: none; }
+/* 방금 한 것은 띠 안에서 6초만 되돌려요. 세로에서는 그동안 오늘 칸의 점 · 화살표가(768 은 분도) 비키고 이름은 남아요. */
+.twt-dock[data-undo] .twt-now-ic { display: none; }
+@media (max-width: 999px) {
+  .twt-side .tw-steps li { gap: 6px; padding: 8px; }
+  .twt-dock[data-undo] { gap: var(--sp-2); }
+  .twt-dock[data-undo] .twt-now { gap: 10px; padding: 4px 10px; }
+  .twt-dock[data-undo] .twt-now-dot { display: none; }
+  .twt-dock[data-undo] .twt-now-min { padding-right: 10px; }
+  .twt-dock[data-undo] .twt-now-t b { line-height: 18px; letter-spacing: -.03em; }
+  .twt-dock .tw-undo { padding: 0 var(--sp-3); }
+}
 
 /* ── 띠 위로 펼친 오늘 ── */
 .twt-scrim { position: fixed; inset: 0; z-index: calc(var(--z-sticky) - 2); background: var(--c-scrim); touch-action: none; animation: twt-in var(--dur-open) var(--ease); }
@@ -186,8 +195,15 @@ html[data-tw-dragging] .twt-undo { display: none; }
   .twt-day { padding: 8px 4px 6px; border-radius: 16px; }
   .twt-name { font-size: var(--fs-tag); line-height: 18px; }
   .twt-warn { padding: 3px 5px; }
+  /* 본문 644: 기록 판의 셋을 한 줄에, 구간 줄은 이름과 페이스가 한 줄씩 */
+  .twt .tw-rec-set { column-gap: 10px; }
+  .twt .tw-rec-field { gap: 6px; }
+  .twt-side .tw-steps-n { width: 24px; height: 24px; }
+  .twt-side .tw-steps-t b, .twt-split .tw-row-t b { letter-spacing: -.03em; }
+  .twt-side .tw-steps-p { font-size: var(--fs-body); }
   .twt-now { gap: 10px; padding: 4px 10px 4px 12px; }
   .twt-now-min { padding-right: 10px; }
+  .twt-dock[data-undo] .twt-now-min { display: none; }
   .twt-today .tw-steps li { gap: 6px; padding: 6px 8px; }
 }
 /* ── 가로(1024 · 1112): 띠와 칸을 넓게, 목록은 좁고 상세는 넓게 ── */
@@ -209,7 +225,7 @@ html[data-tw-dragging] .twt-undo { display: none; }
   /* 기록 줄과 탭을 한 줄에. 기록이 길거나 고치는 중이면 저절로 두 줄이 돼요. */
   .twt-body { flex-direction: row; flex-wrap: wrap; }
   .twt-body > .tw-rec { flex: 1 1 auto; }
-  .twt-body > .tw-tabs { flex: 1 1 350px; max-width: 520px; }
+  .twt-body > .tw-tabs { flex: 1 1 350px; width: auto; }
   .twt-panel { flex: 1 0 100%; }
   .twt-pick[data-kind="gym"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }

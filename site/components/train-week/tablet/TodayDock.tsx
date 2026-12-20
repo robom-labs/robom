@@ -36,9 +36,10 @@ export function TodayDock({ api, open, setOpen, boxRef, onDay }: { api: TrainWee
   const hot = !!active && !mine;
   const swap = hot && active.kind === "run" && view.run && view.run.key !== active.item.key ? swapText(view.run.name) : "";
   const first = view.run ?? view.gyms[0] ?? null;
+  const undo = api.canUndo && !open && !active; // 펼친 오늘에는 제 머리줄에 있어요
   const restGyms = view.run ? view.gyms.length : view.gyms.length - 1;
   return (
-    <div className="twt-dock" role="region" aria-label="이번 주 · 오늘">
+    <div className="twt-dock" role="region" aria-label="이번 주 · 오늘" data-undo={undo || undefined}>
       <div className="twt-slots">{api.strip.map((cell) => <StripDay key={cell.date} cell={cell} onOpen={() => onDay(cell)} />)}</div>
       <button type="button" ref={boxRef} className="twt-now" data-tw-drop="phone" data-hot={hot || undefined} data-over={(hot && over === "phone") || undefined} aria-expanded={open} aria-controls={open ? "twt-today" : undefined} onClick={() => setOpen(!open)}>
         {hot ? (
@@ -47,11 +48,12 @@ export function TodayDock({ api, open, setOpen, boxRef, onDay }: { api: TrainWee
           <>
             <span className="twt-now-min"><span>오늘</span><span><b className="num">{view.totalMin}</b>분</span></span>
             <i className="twt-now-dot" style={{ background: `var(--t-${view.run ? view.run.tone : "strength"})` }} />
-            <span className="twt-now-t"><b>{first.name}</b>{view.done ? <span>완료</span> : restGyms > 0 && <span data-gym="">근력 {restGyms}</span>}</span>
+            <span className="twt-now-t"><b>{first.name.replace(/ × /g, "\u00a0×\u00a0")}</b>{view.done ? <span>완료</span> : restGyms > 0 && <span data-gym="">근력 {restGyms}</span>}</span>
           </>
         ) : <span className="twt-now-t"><b>훈련 담기</b></span>}
         {!hot && <IconChevronDown size={20} className="twt-now-ic" />}
       </button>
+      {undo && <UndoBar api={api} />}
       {view.startHref && <A className="twt-go" data-tw-drop="phone" href={view.startHref} data-done={view.done || undefined} aria-label={view.done ? "다시 시작" : `시작, 모두 ${view.totalMin}분`}>{view.done ? "다시" : "시작"}</A>}
     </div>
   );
