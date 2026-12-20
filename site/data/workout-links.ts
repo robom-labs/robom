@@ -1,0 +1,48 @@
+// 옛 훈련 주소(/train/#tempo-run 처럼 예전 훈련 사전 id) → 지금 훈련 90 가운데 같은 훈련의 id(lib/train-week/library).
+// 저장해 둔 주소 · 예전 기록이 가리키는 훈련이 빈 화면으로 떨어지지 않게 해요. 새 링크는 새 id 로 바로 걸어요.
+const WORKOUT_LINK: Readonly<Record<string, string>> = {
+  "easy-run": "novice-easy-30",
+  "recovery-run": "novice-recovery-25",
+  "long-run": "novice-long-75",
+  lsd: "novice-lsd-60",
+  "run-walk": "intro-run-walk-3-1",
+  shakeout: "elite-shakeout-20",
+  "treadmill-easy": "mid-easy-45",
+  "interval-vo2max": "mid-800x5",
+  "repeat-1k": "mid-1k-x5",
+  "repeat-800": "mid-800x5",
+  "repeat-400": "novice-400x6",
+  "yasso-800": "adv-yasso-800-x8",
+  "repeat-200": "novice-1min-x8",
+  "repeat-1600": "masters-1600-x5",
+  pyramid: "novice-1min-x8",
+  ladder: "novice-1min-x8",
+  "billat-30-30": "intro-quick-30s",
+  "tabata-run": "intro-quick-30s",
+  strides: "novice-easy-strides-4",
+  "time-trial": "novice-5k-time-trial",
+  fartlek: "novice-1min-x8",
+  "mona-fartlek": "novice-1min-x8",
+  "lamppost-run": "novice-1min-x8",
+  "tempo-run": "mid-tempo-20",
+  "cruise-intervals": "adv-cruise-1600-x4",
+  "threshold-run": "mid-tempo-20",
+  "build-up": "novice-build-30",
+  "progression-run": "mid-progression-45",
+  "negative-split": "mid-progression-45",
+  "race-pace-run": "novice-goal-pace-1k-x3",
+  "marathon-pace-run": "mid-m-pace-6k",
+  "fast-finish-long-run": "mid-long-75-m15",
+  "steady-state": "adv-tempo-25",
+  "norwegian-threshold": "mid-cruise-1k-x4",
+  "over-under": "novice-tempo-5x3",
+  "hill-sprints": "novice-hill-30s-x6",
+  "hill-repeats": "mid-hill-1min-x8",
+  "hilly-long-run": "novice-long-75",
+  "stair-climb": "novice-hill-30s-x6",
+  "trail-run": "mid-easy-45",
+};
+
+/** 옛 id 면 지금 id 로, 나머지는 그대로. */
+export const workoutId = (id: string): string => (Object.hasOwn(WORKOUT_LINK, id) ? WORKOUT_LINK[id] : id);
+export const workoutLink = (id: string) => `/train/#${workoutId(id)}`;

@@ -94,34 +94,42 @@ async function checkUnlocked(browser) {
     const page = await context.newPage();
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    const tab = (name) => page.locator(`.tr-tabs .ui-seg button:has-text("${name}")`).click();
+    const tab = (name) => page.getByRole("tablist", { name: "훈련" }).getByRole("tab", { name, exact: true }).click();
 
-    // 훈련(네 탭 · §64-7): 러닝(고르는 표 · 대회 속도 훈련 #id 창 페이스 숫자 · 넣기) · 근력(#strength 키트 목록) · 헬스(#gym · 긴 프로그램 줄) · 식단
+    // 훈련(네 탭 · 12/20 다섯째 판): 러닝(대회 속도 훈련 #id 상세 페이스 숫자 · 담기) · 근력(헬스 기록까지 펼쳐서) · 프로그램(고르기 · 등록한 뒤) · 내 플랜. 식단은 없어짐.
+    await context.addInitScript(() => { try { if (!localStorage.getItem("robom:me:v1")) localStorage.setItem("robom:me:v1", JSON.stringify({ race: { km: 10, sec: 3120 } })); } catch { /* 없음 */ } });
     assert.equal((await openPage(page, "/train/"))?.status(), 200);
     await auditLocks(page, `${width} /train 러닝`);
     await page.goto("about:blank"); // 같은 쪽의 # 만 바꾸면 새로 불러오지 않아서
     assert.equal((await openPage(page, "/train/#race-pace-run"))?.status(), 200);
-    const sheet = page.locator("dialog.tr-sheet[open]");
-    await sheet.waitFor();
-    assert.match(await sheet.locator(".tr-steps").innerText(), /\d:\d\d/, `${width}: 대회 속도 훈련 페이스 숫자`);
-    assert.match(await sheet.locator(".ui-btn--primary").innerText(), /오늘에 넣기/, `${width}: 오늘에 넣기 버튼`);
-    await auditLocks(page, `${width} /train 자세히 보기`, "dialog.tr-sheet[open]");
-    await sheet.locator('button[aria-label="설명 닫기"]').click();
+    const detail = page.locator(".tw-det").filter({ visible: true }).first();
+    await detail.waitFor();
+    assert.match(await detail.innerText(), /대회 페이스[\s\S]*\d:\d\d/, `${width}: 대회 속도 훈련 페이스 숫자`);
+    assert.equal(await detail.getByRole("button", { name: /^(폰|오늘)에 담기$/ }).count(), 1, `${width}: 담기 버튼`);
+    await auditLocks(page, `${width} /train 상세`);
     await tab("근력");
-    await page.locator(".kt-list .kt-item").first().waitFor();
+    await page.locator(".tw-gym .tw-row").first().waitFor();
     await auditLocks(page, `${width} /train 근력`);
-    await tab("헬스");
+    await page.locator("main").getByRole("button", { name: /^헬스 기록/ }).click();
     await page.locator(".tr-pgs").waitFor();
-    await auditLocks(page, `${width} /train 헬스`);
-    await tab("식단");
-    await auditLocks(page, `${width} /train 식단`);
+    await auditLocks(page, `${width} /train 헬스 기록`);
+    assert.equal(await page.getByRole("tab", { name: "식단" }).count(), 0, `${width}: 식단 탭 없음`);
 
-    // 플랜: 내 플랜 판 · 헬스 고르기(주차표 있는 6개)
+    // 프로그램: 고르기(거리 넷 모두 눌러 열림) → 등록한 뒤에도 잠금 없음
+    await tab("프로그램");
+    for (const name of ["5K", "10K", "하프", "풀코스"]) {
+      await page.getByRole("group", { name: "목표 거리" }).getByRole("button", { name, exact: true }).click();
+      await auditLocks(page, `${width} /train 프로그램 ${name}`);
+      assert.equal(await page.locator("main").getByRole("button", { name: "등록", exact: true }).isEnabled(), true, `${width}: ${name} 등록할 수 있음`);
+    }
+    await page.locator("main").getByRole("button", { name: "등록", exact: true }).click();
+    await page.locator("main").getByRole("button", { name: "그만두기", exact: true }).first().waitFor();
+    await auditLocks(page, `${width} /train 등록한 프로그램`);
+
+    // 플랜: 내 플랜 2주 달력
     assert.equal((await openPage(page, "/plan/"))?.status(), 200);
     await auditLocks(page, `${width} /plan`);
-    await page.locator('.plan-gfilters .ui-chip:has-text("헬스")').click();
-    assert.equal(await page.locator(".plan-gcard").count(), 6, `${width}: 주차표가 있는 헬스 6개만`);
-    await auditLocks(page, `${width} /plan 헬스 고르기`);
+    await page.evaluate(() => localStorage.removeItem("robom:plan:v2")); // 아래는 플랜이 없는 때부터 본다
 
     // 맞춤 플랜 만들기 · 저장 창(이 기기에 플랜이 있어야 "지금 플랜과 바꾸기" 창이 떠서 먼저 한 번 저장)
     assert.equal((await openPage(page, "/plan/new/"))?.status(), 200);
@@ -164,7 +172,7 @@ async function checkUnlocked(browser) {
     assert.deepEqual(errors, [], `${width}: 쪽 오류`);
     await context.close();
   }
-  console.log("  22-P1: 390·1440 · 훈련(러닝·대회 속도 훈련 창·근력·식단) · 플랜(헬스 6) · 만들기 저장 창 · 기록 · 기록 상세(본문 · 기록 카드 칸) · 오늘 본문 · 내 정보 본문 — 잠금 흔적 0");
+  console.log("  22-P1: 390·1440 · 훈련(러닝·대회 속도 훈련 상세·근력·헬스 기록·프로그램 넷) · 플랜 · 만들기 저장 창 · 기록 · 기록 상세(본문 · 기록 카드 칸) · 오늘 본문 · 내 정보 본문 — 잠금 흔적 0");
 }
 
 async function builtPages() {

@@ -114,17 +114,16 @@ for (const path of ["/settings/", "/me/"]) {
 // 3) 표시 설정: 마일
 {
   const { context, page } = await contextFor({ display: { unit: "mile" } });
+  await context.addInitScript(() => { try { localStorage.setItem("robom:me:v1", JSON.stringify({ race: { km: 10, sec: 3120 } })); } catch { /* 없음 */ } });
   await page.goto(`${baseUrl}/train/`, { waitUntil: "load" });
-  // 훈련(⑱-1 판 Fit · 폰): 카드를 누르면 자세히 시트의 페이스가 /mi, 단위 칩도 mph.
-  const card = page.locator(".fp-card:not([data-off])").first();
-  await card.waitFor();
-  await page.waitForFunction(() => { const el = document.querySelector(".fp-card"); return Boolean(el) && Object.keys(el).some((key) => key.startsWith("__react")); });
-  await card.click();
-  const pace = page.locator(".fp-dsheet .fp-pv");
-  await pace.waitFor();
-  await page.waitForFunction(() => /\/mi$/.test(document.querySelector(".fp-dsheet .fp-pv")?.textContent ?? ""));
-  assert.doesNotMatch(await pace.innerText(), /km/, "마일 설정: 훈련 페이스에 km 없음");
-  assert.equal((await page.locator(".fp-kmh").innerText()).trim(), "mph 로 보기", "마일 설정: 단위 칩 mph");
+  // 훈련(12/20 다섯째 판 · 폰): 기록을 넣은 러너의 줄을 누르면 상세의 페이스 · 거리가 /mi · mi.
+  const row = page.locator(".tw-run .tw-row").filter({ hasText: "이지런" }).first();
+  await row.waitFor();
+  await row.locator(".tw-row-t").click();
+  const detail = page.locator(".tw-det").filter({ visible: true }).first();
+  await detail.waitFor();
+  await page.waitForFunction(() => /\d:\d\d\s*\/mi/.test(document.querySelector(".tw-det")?.textContent ?? ""));
+  assert.doesNotMatch(await detail.innerText(), /km/, "마일 설정: 훈련 상세에 km 없음");
   await context.close();
 }
 

@@ -30,6 +30,7 @@ import { usePreviewClock } from "@/lib/use-preview-clock";
 import { setHome, useRegion } from "@/lib/region-store";
 import { RegionPicker } from "@/components/region/RegionPicker";
 import { exampleOf, useRunner, type RunnerView } from "@/lib/runner";
+import { workoutLink } from "@/data/workout-links";
 import { useDisplayPrefs, useUnits } from "@/lib/prefs/display";
 import type { ScoredHour } from "@/lib/score";
 import {
@@ -153,7 +154,7 @@ export function TodayScreen() {
   const dateText = `${+todayIso.slice(5, 7)}월 ${+todayIso.slice(8, 10)}일 ${weekday(todayIso)}요일${clock ? ` · ${clockLabel(clock.hour, clock.minute)}` : ""}`;
   // 머리줄 버튼 하나(주 버튼): 진짜로 갈 곳만. 회원 = 내 플랜·오늘 훈련 하는 법, 가입 중 손님 = 플랜 시작, 예시 = 오른쪽 훈련 카드에 있음.
   const action = checking ? "wait"
-    : isMember ? (mine?.workoutId ? { href: `/train/#${mine.workoutId}`, text: "훈련 하는 법 보기" } : runner.status === "member" && runner.me.plan ? { href: "/plan/", text: "내 플랜 보기" } : { href: "/plan/", text: "플랜 시작하기" })
+    : isMember ? (mine?.workoutId ? { href: workoutLink(mine.workoutId), text: "훈련 하는 법 보기" } : runner.status === "member" && runner.me.plan ? { href: "/plan/", text: "내 플랜 보기" } : { href: "/plan/", text: "플랜 시작하기" })
     : first ? { href: "/plan/", text: "플랜 시작하기" }
     : null;
   // 오른쪽 칸: 손님 미리 보기 = 예시 러너, 회원 = 회원 자료(없으면 옷차림이 전체 폭), 확인 중 = 뼈대.
