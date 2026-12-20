@@ -4,7 +4,8 @@
 /* 앱 안에서는 사이트 아래 탭이 없어요 */
 html[data-robom-app] .twm { --twm-tabs: env(safe-area-inset-bottom, 0px); --twm-lift: var(--sp-2); }
 .twm [hidden] { display: none; }
-.sh-page:has(.twm) { padding-top: 6px; }
+/* 첫 화면은 늘 훈련으로 채워요(긴 화면에서도 바닥 글이 오늘 띠 밑에 깔리지 않게) */
+.sh-page:has(.twm) { padding-top: 6px; min-height: 100svh; }
 /* 화면 읽기용 제목(안 보임)의 글 자리가 바로 아래 기록 줄과 겹치지 않게 위로 */
 .sh-page:has(.twm) #page-title { transform: translateY(-44px); }
 .twm-home, .twm-body, .twm-week, .twm-detail { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); align-content: start; }
