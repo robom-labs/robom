@@ -38,7 +38,7 @@ test("블록 → 차례: 흐린 제안은 빠짐 · 양쪽 동작은 왼 · 오�
   assert.deepEqual(state.blocks[1].phases.map((phase) => [phase.name, phase.sec, phase.m]), [["이지", 600, 1538]]);
   assert.deepEqual(state.blocks[3].phases.map((phase) => [phase.type, phase.sec]), [["work", 300]]);
   assert.equal(state.status, "ready");
-  assert.equal(Q.view(state, T0).minLeft, Math.ceil((165 + 600 + 80 + 300) / 60));
+  assert.equal(Q.view(state, T0).minLeft, 3 + 10 + 2 + 5, "시작 전 남은 분 = 줄에 적힌 분의 합(폰 카드와 같은 수)");
 });
 
 test("끝까지: 준비 → (눌러야) 달리기 → (눌러야) 근력 → (10초 뒤 저절로) 마무리 → 끝", () => {
@@ -141,7 +141,7 @@ test("일시정지 → 저장 → 새로고침(읽기) → 이어 하기: 자리
   const card = Q.resumeCard(back);
   assert.deepEqual(card.blocksLeft.map((block) => block.id), ["warm", "run", "gym", "cool"]);
   assert.deepEqual(card.at, { title: "준비 운동", kind: "warmup", phase: "런지", phaseIndex: 2, sec: 10 });
-  assert.equal(card.minLeft, Math.ceil((165 - 70 + 600 + 80 + 300) / 60));
+  assert.equal(card.minLeft, Math.ceil((3 * (165 - 70)) / 165 + 10 + 2 + 5), "지금 블록은 남은 비율만큼");
   r = go(back, { type: "resume", now: at(5000) }, { type: "tick", now: at(5095) });
   assert.equal(r.state.status, "gap", "남은 95초 뒤 준비 끝");
   assert.equal(Math.round(r.state.runs[0].sec), 165, "멈춘 동안은 안 셈");

@@ -9,7 +9,7 @@ import { KitChips } from "@/components/kit/KitChips";
 import { TrackArt } from "@/components/train/TrackArt";
 import { toast } from "@/components/ui";
 import { useBackClose } from "@/lib/back-close";
-import { BLOCK_COLOR, FEEL_NAME, type BlockKind, type Feel } from "@/lib/blocks/types";
+import { FEEL_NAME, type Feel } from "@/lib/blocks/types";
 import type { DeviceRun } from "@/lib/records/quick";
 import { todayInKorea } from "@/lib/dates";
 import type { KitSetup } from "@/lib/kit";
@@ -18,7 +18,7 @@ import type { SwapPhase } from "@/lib/sequence/swap";
 import { KitActions, type KitRunCtx } from "./KitActions";
 import { moveLook } from "./moves";
 import { cardRunOf, markTodayDone, setRunFeel } from "./record";
-import { BLOCK_SHORT, clock, countdownShow, cueBeep, cueSpeech, dotRow, gapModel, isMoveBlock, METRO_BPM, moveNumbers, phaseTone, planRows, readyModel, runNumbers, blockProgress, stepsOf, summaryValue, type PlanRow } from "./screen";
+import { blockColor, BLOCK_SHORT, clock, countdownShow, cueBeep, cueSpeech, dotRow, gapModel, isMoveBlock, METRO_BPM, moveNumbers, phaseTone, planRows, readyModel, runNumbers, blockProgress, stepsOf, summaryValue, type PlanRow } from "./screen";
 import { shareCard } from "./share";
 import { beep, hush, keepAwake, metronome, say, unlock } from "./sound";
 import "./sequence.css";
@@ -354,7 +354,7 @@ function Ready({ state, run, rowsOf, chips, onMove }: Pick<Props, "rowsOf" | "ch
           const shown = open === block.id;
           const more = `sq-more-${index}`;
           return (
-            <li key={block.id} data-color={dotColor(block.kind)} data-kind={block.kind} data-open={shown || undefined}>
+            <li key={block.id} data-color={blockColor(block)} data-kind={block.kind} data-open={shown || undefined}>
               <button type="button" className="sq-plan-b" aria-expanded={shown} aria-controls={shown ? more : undefined} onClick={() => setOpen(shown ? null : block.id)}>
                 <span className="sq-plan-no">{index + 1}</span>
                 <span className="sq-plan-t">{block.title}</span>
@@ -382,8 +382,6 @@ function Ready({ state, run, rowsOf, chips, onMove }: Pick<Props, "rowsOf" | "ch
     </div>
   );
 }
-
-const dotColor = (kind: BlockKind) => BLOCK_COLOR[kind];
 
 function RunBody({ v, block, phaseIndex, now, reduced }: { v: ReturnType<typeof seqView>; block: SeqState["blocks"][number]; phaseIndex: number; now: number; reduced: boolean }) {
   const steps = useMemo(() => stepsOf(block), [block]);
@@ -477,14 +475,14 @@ function GapBody({ v, total, onAuto }: { v: ReturnType<typeof seqView>; total: n
           <span className="sq-ring-l">더 쉬는 중</span>
         </div>
       ) : null}
-      <section className="sq-next-card" data-color={dotColor(next.kind)}>
+      <section className="sq-next-card" data-color={blockColor(next)}>
         <p className="sq-next-head"><span className="sq-chip">다음 {gap.nextNo}</span><span className="sq-next-title">{gap.nextTitle}</span><span className="sq-next-min">{gap.nextMin}분</span></p>
         {isMoveBlock(next.kind) ? (
           <ul className="sq-chips">
             {[...new Set(next.phases.filter((phase) => phase.type === "work").map((phase) => moveLook(phase.moveId ?? "")?.name ?? phase.name))].slice(0, 4).map((name) => <li key={name} className="sq-chip">{name}</li>)}
           </ul>
         ) : (
-          <div className="sq-track sq-track--gap"><TrackArt steps={stepsOf(next)} size="card" mid={`${next.min}분`} /></div>
+          <div className="sq-track sq-track--gap"><TrackArt steps={stepsOf(next)} size="card" mid={`${next.min}분`} label={`${next.title} 트랙`} /></div>
         )}
         {gap.mustPress && <p className="sq-must">{next.kind === "run" || next.kind === "walk" ? "밖으로 나갈 준비가 되면 시작" : "집에 돌아오면 시작"}</p>}
       </section>
@@ -533,7 +531,7 @@ function DoneBody({ state, record, feel, onFeel }: { state: SeqState; record: De
         {sum.blocks.map((item) => {
           const value = summaryValue(item);
           return (
-            <li key={item.id} data-color={dotColor(item.kind)}>
+            <li key={item.id} data-color={blockColor(state.blocks.find((block) => block.id === item.id) ?? item)}>
               <span className="sq-check" aria-hidden="true">✓</span>
               <span className="sq-sum-t">{item.title}<small>{BLOCK_SHORT[item.kind]} · {clock(item.sec)}{item.partial ? " · 일부" : ""}</small></span>
               <span className="sq-sum-v">{value.value}<small>{value.unit}</small></span>
@@ -559,7 +557,7 @@ function BlockList({ state, onMove }: { state: SeqState; onMove: (from: number, 
         const run = state.runs[index];
         const can = movable(index);
         return (
-          <li key={block.id} data-state={run.state} data-color={dotColor(block.kind)}>
+          <li key={block.id} data-state={run.state} data-color={blockColor(block)}>
             <span className="sq-list-no">{run.state === "done" ? "✓" : index + 1}</span>
             <span className="sq-list-t">{block.title}<small>{BLOCK_SHORT[block.kind]} · {block.min}분</small></span>
             {can && (

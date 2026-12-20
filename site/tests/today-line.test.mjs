@@ -215,3 +215,31 @@ test("시작 화면의 전체 분 = 폰 카드의 전체 분(동작을 채우며
   assert.equal(readyModel(S.newSequence(S.keepMinutes(measured, line), { day: DATE, now: 0 })).min, total);
   assert.equal(total, todayView({ days: readDays(), stored: readPlan(), settings: readSettings(), ability: abilityOf(readSettings(), readMe()), date: DATE }, "/train/").totalMin);
 });
+
+test("타이머 글: 훈련 화면의 모든 러닝에서 옛 말 0 · 거리 훈련은 거리로 · 색은 훈련 화면의 점과 같음", async () => {
+  const { runOptions } = await import("../components/sequence/run-options.ts");
+  const { menuOf } = await import("../lib/train-week/menu.ts");
+  const { runBlock, TAGS } = await import("../lib/train-week/item.ts");
+  const { blockColor, cueSpeech, runNumbers } = await import("../components/sequence/screen.ts");
+  const OLD = /블록|조깅|이지(?!런)|템포|스트라이드|입문|초급|걷뛰|롱런/;
+  const COLOR = { easy: "easy", tempo: "tempo", interval: "fast", lsd: "lsd", race: "race", rest: "rest" };
+  const me = readMe();
+  const base = abilityOf(readSettings(), me);
+  let seen = 0;
+  for (const ability of [base, { ...base, rec: false, cls: 2 }]) for (const min of [20, 30, 45, 60, 90]) for (const item of menuOf(ability, min)) {
+    const line = { id: "today-2026-12-20", date: DATE, slot: null, updatedAt: 1, blocks: [{ ...runBlock(item), id: "r1" }] };
+    const [block] = S.buildBlocks(line, runOptions(ability));
+    assert.equal(blockColor(block), COLOR[TAGS[item.tag].tone], item.name);
+    block.phases.forEach((phase, index) => {
+      const nums = runNumbers({ phase, left: phase.sec, nextPhase: block.phases[index + 1] ?? null }, block, index);
+      const words = [nums.sub, ...nums.small.map((small) => small.value), cueSpeech({ type: "phase", index, phase })];
+      assert.ok(words.every((word) => word && !OLD.test(word)), `${item.name}: ${words.join(" / ")}`);
+      const step = item.steps[phase.group];
+      assert.equal(!!phase.goal, (phase.type === "rest" ? step.rest.m : step.m) != null, `${item.name}: 거리로 정한 구간만 거리 글`);
+      seen += 1;
+    });
+  }
+  assert.ok(seen > 100);
+  const dict = JSON.parse(readFileSync(new URL("../data/moves/moves.json", import.meta.url), "utf8"));
+  assert.deepEqual(dict.moves.map((move) => move.name).filter((name) => OLD.test(name)), [], "동작 이름에도 옛 말 0");
+});
