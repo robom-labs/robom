@@ -17,8 +17,9 @@ export const previewRunner = {
   level: 23,
   xp: { now: 2340, next: 2600 },
   temperature: 38.2,
-  tier: { running: "중급", strength: "중급", toNext: "고급까지 2:10" },
   best10k: "52:10",
+  goal10k: "49:59",
+  toGoal: "2:11",
   paces: { easy: "6:20~6:50", tempo: "5:25~5:35", interval1k: "4:45", half: "5:27", race10k: "5:13" },
   /** 미리 보기 속 '오늘'의 이야기(날짜·요일은 미리 보기 시계 clock.day 를 쓴다). */
   today: { storyDate: PREVIEW_ANCHOR, clock: "오후 2:10", temp: 6, feel: 3, score: 74, bestWindow: "오후 4~6시", bestScore: 87 },
@@ -37,7 +38,7 @@ export const previewRunner = {
     { storyDate: "2026-11-30", title: "헬스 A", state: "done" },
     { storyDate: "2026-12-01", title: "이지런 40분", state: "done" },
     { storyDate: "2026-12-02", title: "쉼", state: "rest" },
-    { storyDate: "2026-12-03", title: "템포런 35분", state: "done" },
+    { storyDate: "2026-12-03", title: "지속주 35분", state: "done" },
     { storyDate: "2026-12-04", title: "쉼", state: "rest" },
     { storyDate: "2026-12-05", title: "옮김", state: "rest" },
     { storyDate: "2026-12-06", title: "롱런 90분", state: "today" },
@@ -87,7 +88,7 @@ export type Session = {
 export const SESSIONS: Record<SessionKind, Session> = {
   long: { kind: "long", title: "롱런 90분", short: "롱런\n90분", run: true, feel: "편하게", pace: "6:20~6:50", km: 13.8, minutes: 90, segs: [{ label: "천천히 5분", min: 5, tone: "warm" }, { label: "롱런 80분", min: 80, tone: "main" }, { label: "마무리 5분", min: 5, tone: "cool" }], coach: "이번 주 가장 긴 날이에요. 말할 수 있는 속도로, 오래 버티는 힘을 쌓아요.", tail: "롱런 전 식사 오후 1시 · 헬스 쉬는 날" },
   easy: { kind: "easy", title: "이지런 40분", short: "이지런\n6.0km", run: true, feel: "편하게", pace: "6:20~6:50", km: 6.0, minutes: 40, segs: [{ label: "천천히 5분", min: 5, tone: "warm" }, { label: "이지 30분", min: 30, tone: "main" }, { label: "마무리 5분", min: 5, tone: "cool" }], coach: "숨이 편한 속도로 다리를 풀어요. 대화가 될 만큼이면 충분해요.", tail: "달린 뒤 단백질 한 끼 · 저녁 헬스 B 25분" },
-  tempo: { kind: "tempo", title: "템포런 35분", short: "템포런\n6.2km", run: true, feel: "조금 힘들게", pace: "5:25~5:35", km: 6.2, minutes: 35, segs: [{ label: "천천히 10분", min: 10, tone: "warm" }, { label: "템포 20분", min: 20, tone: "main" }, { label: "마무리 5분", min: 5, tone: "cool" }], coach: "말은 짧게 할 수 있는 속도예요. 마지막 5분이 제일 중요해요.", tail: "달리기 2시간 전 가벼운 간식 · 헬스 쉬는 날" },
+  tempo: { kind: "tempo", title: "지속주 35분", short: "지속주\n6.2km", run: true, feel: "조금 힘들게", pace: "5:25~5:35", km: 6.2, minutes: 35, segs: [{ label: "천천히 10분", min: 10, tone: "warm" }, { label: "템포 20분", min: 20, tone: "main" }, { label: "마무리 5분", min: 5, tone: "cool" }], coach: "말은 짧게 할 수 있는 속도예요. 마지막 5분이 제일 중요해요.", tail: "달리기 2시간 전 가벼운 간식 · 헬스 쉬는 날" },
   interval: { kind: "interval", title: "인터벌 1km × 5", short: "인터벌\n1km×5", run: true, feel: "힘들게", pace: "4:45", km: 8.0, minutes: 50, segs: [{ label: "천천히 12분", min: 12, tone: "warm" }, { label: "1km × 5", min: 30, tone: "main" }, { label: "마무리 8분", min: 8, tone: "cool" }], coach: "빠르게 1km, 천천히 2분. 다섯 번 모두 같은 속도가 목표예요.", tail: "달린 뒤 단백질 한 끼 · 헬스 쉬는 날" },
   recovery: { kind: "recovery", title: "회복런 30분", short: "회복런\n30분", run: true, feel: "아주 편하게", pace: "6:50~7:20", km: 4.3, minutes: 30, segs: [{ label: "회복 30분", min: 30, tone: "main" }], coach: "어제 롱런의 피로를 푸는 날이에요. 느려도 괜찮아요.", tail: "물 넉넉히 · 헬스 쉬는 날" },
   gymA: { kind: "gymA", title: "헬스 A 25분", short: "헬스 A\n25분", run: false, minutes: 25, segs: [{ label: "준비 5분", min: 5, tone: "warm" }, { label: "엉덩이·다리 15분", min: 15, tone: "gym" }, { label: "스트레칭 5분", min: 5, tone: "cool" }], coach: "러너 엉덩이 6주 · 3주차예요. 무게보다 바른 자세가 먼저예요.", tail: "단백질 한 끼 · 달리기 쉬는 날" },

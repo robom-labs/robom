@@ -24,6 +24,7 @@ html[data-tw-dragging], html[data-tw-dragging] * { cursor: grabbing !important; 
 
 /* ── 단추 ── */
 .tw-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 var(--sp-4); border: 1.5px solid var(--c-line); border-radius: var(--rad-pill); background: var(--c-surface); color: var(--c-text); font-size: var(--fs-sub); font-weight: 800; white-space: nowrap; transition: background var(--dur-press), border-color var(--dur-press); }
+.tw-rec-next { border-color: var(--c-accent-strong); color: var(--c-accent-ink); }
 .tw-go { flex: 1; display: flex; align-items: center; justify-content: center; gap: var(--sp-2); min-height: 54px; padding: 0 var(--sp-4); border: 2px solid var(--c-accent-strong); border-radius: var(--rad-pill); background: var(--c-accent-strong); color: var(--c-on-accent); font-size: 1.0625rem; font-weight: 800; white-space: nowrap; box-shadow: 0 6px 14px color-mix(in srgb, var(--c-accent-strong) 26%, transparent); transition: background var(--dur-press); }
 .tw-go[data-in] { background: var(--c-surface); color: var(--c-accent-ink); box-shadow: none; }
 .tw-chips { display: flex; flex-wrap: wrap; gap: 6px; }

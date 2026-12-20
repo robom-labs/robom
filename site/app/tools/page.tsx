@@ -1,4 +1,4 @@
-// 러닝 도구 모음(/tools/, ⑱-9): 탭 3개(입문 · 공통 · 고수) → 칸. 목록은 lib/tools-engine/registry.ts(쪽이 열린 것만 — components/tools/open-pages.ts).
+// 러닝 도구 모음(/tools/, ⑱-9): 탭 3개(처음 · 공통 · 고수) → 칸. 목록은 lib/tools-engine/registry.ts(쪽이 열린 것만 — components/tools/open-pages.ts).
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { AppShell } from "@/components/shell";
@@ -21,8 +21,8 @@ const TILES = Object.fromEntries(TOOL_TIERS.map((tier) => [tier, toolsOfTier(tie
 const ALL = [...new Map(TOOL_TIERS.flatMap((tier) => TILES[tier]).map((tile) => [tile.href, tile])).values()];
 
 export const metadata: Metadata = pageMeta({
-  title: "러닝 도구 · 걷뛰 타이머 · 페이스 계산기 · 기록 예측 · 심박 구간",
-  description: "처음 달리는 사람을 위한 걷뛰 타이머 · 몇 바퀴 · 해 지기 전에부터 페이스 계산기 · 기록 예측 · 훈련 페이스 · 심박 구간까지. 입문 · 공통 · 고수 탭으로 나눈 로봄 러닝 도구, 가입 없이 무료예요.",
+  title: "러닝 도구 · 걷기·달리기 타이머 · 페이스 계산기 · 기록 예측 · 심박 구간",
+  description: "처음 달리는 사람을 위한 걷기·달리기 타이머 · 몇 바퀴 · 해 지기 전에부터 페이스 계산기 · 기록 예측 · 훈련 페이스 · 심박 구간까지. 처음 · 공통 · 고수 탭으로 나눈 로봄 러닝 도구, 가입 없이 무료예요.",
   path: PATH,
 });
 

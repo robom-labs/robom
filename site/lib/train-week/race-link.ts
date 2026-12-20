@@ -1,4 +1,4 @@
-// 대회 상세의 [이 대회로 플랜 만들기]와 옛 플랜 만들기 주소(/plan/new/)가 훈련 › 프로그램으로 넘기는 값.
+// 대회 상세의 [이 대회로 프로그램 짜기]와 옛 플랜 만들기 주소(/plan/new/)가 훈련 › 프로그램으로 넘기는 값.
 //   새 주소: /train/?race=<대회 id>&dist=full,half,10k#program · 옛 주소: ?dist=10K&date=2027-03-14 도 읽어요.
 import { calendarWeekNumber } from "../dates";
 import { DIST_SLOTS, weekRange } from "../plan-engine";
@@ -8,7 +8,9 @@ const PROGRAM_PATH = "/train/";
 /** 긴 종목부터. */
 const LONG_FIRST: readonly DistKey[] = ["full", "half", "10k", "5k"];
 const OLD_NAME: Record<string, DistKey> = { 풀: "full", 풀코스: "full", 하프: "half", "10K": "10k", "5K": "5k" };
-const minWeeks = (dist: DistKey) => weekRange(DIST_SLOTS.find((slot) => slot.key === dist)!.km).min;
+
+/** 가장 짧은 주 수. 10K 는 기록이 있는 사람(이미 달리는 사람)이면 4주부터. */
+export const minWeeks = (dist: DistKey, rec: boolean) => (dist === "10k" && rec ? 4 : weekRange(DIST_SLOTS.find((slot) => slot.key === dist)!.km).min);
 
 /** 대회 상세가 거는 주소. 종목은 긴 것부터 모두 실어요(고르는 것은 훈련 화면이 내 기록을 보고). */
 export function raceProgramHref(race: { id: string; groups: readonly string[] }): string {
@@ -32,9 +34,9 @@ export function readRaceAsk(search: string): RaceAsk | null {
 }
 
 /** 그 대회에서 달릴 거리: 내 대회에서 고른 종목은 그대로. 없으면 내 기록의 거리 → 긴 종목 순서로, 남은 주에 준비할 수 있는 것부터. */
-export function distForRace(dists: readonly DistKey[], picked: DistKey | null, record: DistKey, today: string, date: string | null): DistKey | null {
+export function distForRace(dists: readonly DistKey[], picked: DistKey | null, record: DistKey, today: string, date: string | null, rec = false): DistKey | null {
   if (picked && dists.includes(picked)) return picked;
   const wanted = dists.includes(record) ? [record, ...dists] : dists;
   const weeks = date ? calendarWeekNumber(today, date) : null;
-  return (weeks === null ? undefined : wanted.find((key) => weeks >= minWeeks(key))) ?? wanted[0] ?? null;
+  return (weeks === null ? undefined : wanted.find((key) => weeks >= minWeeks(key, rec))) ?? wanted[0] ?? null;
 }

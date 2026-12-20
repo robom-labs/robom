@@ -189,7 +189,7 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ slu
               {race.registrationUrl
                 ? <A className="rd-join-link" href={race.registrationUrl}><b>접수 페이지</b><span title={readableHost(race.registrationUrl)}>{readableHost(race.registrationUrl)}</span><IconExternal size={15} /></A>
                 : <A className="rd-join-link" data-empty="" href={race.officialUrl}><b>접수 공개 전</b><span>공식 사이트 확인</span><IconExternal size={15} /></A>}
-              <A className="ui-btn ui-btn--secondary ui-btn--block rd-plan-link" href={raceProgramHref({ id: race.id, groups: race.distances.map((item) => item.group) })}>이 대회로 플랜 만들기</A>
+              <A className="ui-btn ui-btn--secondary ui-btn--block rd-plan-link" href={raceProgramHref({ id: race.id, groups: race.distances.map((item) => item.group) })}>이 대회로 프로그램 짜기</A>
             </section>
           </div>
           <div className="rd-o-together"><TogetherSection raceId={race.id} /></div>

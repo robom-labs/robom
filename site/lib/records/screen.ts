@@ -1,6 +1,6 @@
 // 기록 화면(⑱-7 판 Sync)이 쓰는 순수 계산: 종류 칩 · 큰 글씨 시간 · 넣기 폼 → 기록 · 합치기 단추 · 도장 판 · 오늘 플랜 블록 · 내 수준 카드.
 // 화면(app/log)은 이것만 불러 그려요. 저장 · 읽기는 quick · manual · merge · match · relevel 의 함수 그대로.
-import { FIT_LEVEL_NAME, isFitLevel, type Block, type BlockLine, type Feel, type FitLevel } from "../blocks/types";
+import type { Block, BlockLine, Feel } from "../blocks/types";
 import { addDaysIso, weekSunday } from "../dates";
 import type { StoredPlan } from "../plan-store/store";
 import { ok, type Result } from "../tools-engine/result";
@@ -8,7 +8,8 @@ import { manualEntry, recordFromEntry, type ManualForm } from "./manual";
 import { doneBlocks, matchCandidate, type MatchCandidate } from "./match";
 import type { LogCard } from "./merge";
 import { kindOf, originOf, type DeviceRun, type RecordKind } from "./quick";
-import { relevel, relevelOffer, type Relevel, type RelevelMemory, type RelevelOffer } from "./relevel";
+import { recordOffer, relevel, type RecordOffer, type Relevel, type RelevelMemory } from "./relevel";
+import type { RecordView } from "../train-week/types";
 import type { ImportedRun } from "./types";
 
 // ── 종류 칩(⑱-9 기록: 걷기 · 걷뛰 · 달리기) ──
@@ -16,11 +17,11 @@ export type KindChip = "all" | "walk" | "walkrun" | "run" | "strength";
 export const KIND_CHIPS: readonly { key: KindChip; label: string }[] = [
   { key: "all", label: "전체" },
   { key: "walk", label: "걷기" },
-  { key: "walkrun", label: "걷뛰" },
+  { key: "walkrun", label: "걷기·달리기" },
   { key: "run", label: "달리기" },
   { key: "strength", label: "근력" },
 ];
-export const CHIP_LABEL: Record<Exclude<KindChip, "all">, string> = { walk: "걷기", walkrun: "걷뛰", run: "달리기", strength: "근력" };
+export const CHIP_LABEL: Record<Exclude<KindChip, "all">, string> = { walk: "걷기", walkrun: "걷기·달리기", run: "달리기", strength: "근력" };
 
 /** 기록 한 줄의 칩. 달리기인데 쉬지 않고 달린 분이 전체의 90% 아래면 걷뛰. */
 export function chipOf(run: Pick<DeviceRun, "kind" | "sec" | "nonstopMin">): Exclude<KindChip, "all"> {
@@ -152,14 +153,14 @@ export const ANALYSIS_MIN = 5;
 export const showStampBoard = (count: number) => count < ANALYSIS_MIN;
 
 export type Stamp = { key: string; label: string; got: boolean };
-/** 시간 도장 사다리(⑱-9): 첫 걷기 → 첫 걷뛰 → 5 · 10 · 20 · 30분 이어 달리기 → 첫 3km → 첫 5K. */
+/** 시간 도장 사다리(⑱-9): 첫 걷기 → 첫 걷기·달리기 → 5 · 10 · 20 · 30분 이어 달리기 → 첫 3km → 첫 5K. */
 export function stampLadder(runs: readonly Pick<DeviceRun, "kind" | "sec" | "km" | "nonstopMin">[]): Stamp[] {
   const chips = runs.map((run) => ({ run, chip: chipOf(run) }));
   const nonstop = chips.filter((item) => item.chip === "run" || item.chip === "walkrun").reduce((max, item) => Math.max(max, item.run.nonstopMin ?? Math.floor(item.run.sec / 60)), 0);
   const moved = chips.filter((item) => item.chip === "run" || item.chip === "walkrun").reduce((max, item) => Math.max(max, item.run.km), 0);
   return [
     { key: "walk", label: "첫 걷기", got: chips.some((item) => item.chip === "walk" && item.run.sec > 0) },
-    { key: "walkrun", label: "첫 걷뛰", got: chips.some((item) => item.chip === "walkrun") || nonstop > 0 },
+    { key: "walkrun", label: "첫 걷기·달리기", got: chips.some((item) => item.chip === "walkrun") || nonstop > 0 },
     ...[5, 10, 20, 30].map((min) => ({ key: `run${min}`, label: `${min}분 달리기`, got: nonstop >= min })),
     { key: "3k", label: "첫 3km", got: moved >= 3 },
     { key: "5k", label: "첫 5K", got: moved >= 5 },
@@ -247,39 +248,14 @@ export function matchQuestion(runs: readonly DeviceRun[], lines: readonly BlockL
 /** 오늘 블록을 이미 기록으로 적었나(같은 blockId). */
 export const blockLogged = (runs: readonly Pick<DeviceRun, "blockId">[], blockId: string) => runs.some((run) => run.blockId === blockId);
 
-// ── 내 수준 카드 ──
-// 고른 수준은 내 값(lib/me-values MeValues.fitLevel)에 둬요(훈련 화면과 같은 칸).
+// ── 내 기록 카드 ──
+export type RecordCard = { result: Relevel; view: RecordView; offer: RecordOffer | null };
 
-/** 지금 수준: 고른 수준이 있으면 그것, 없으면 플랜 수준(입문 3 ~), 둘 다 없으면 null. */
-export function currentLevel(saved: FitLevel | null, stored: StoredPlan | null): FitLevel | null {
-  if (saved !== null) return saved;
-  if (stored) {
-    const level = stored.plan.level + 3;
-    return isFitLevel(level) ? level : null;
-  }
-  return null;
-}
-
-const ro = (word: string) => {
-  const code = word.charCodeAt(word.length - 1) - 0xac00;
-  if (code < 0 || code > 11171) return "로";
-  const tail = code % 28;
-  return tail === 0 || tail === 8 ? "로" : "으로";
-};
-
-export type LevelCard = { result: Relevel; current: FitLevel | null; offer: RelevelOffer | null };
-
-/** 최근 6주 → 카드 값 + 다를 때만 한 번 묻기. 지금 수준을 모르면 "○○로 정할까요?". */
-export function levelCard(runs: readonly DeviceRun[], today: string, current: FitLevel | null, memory: RelevelMemory | null): LevelCard {
+/** 최근 6주 → 카드 값 + 적어 둔 기록보다 빨라졌을 때만 한 번 묻기. */
+export function recordCard(runs: readonly DeviceRun[], today: string, view: RecordView, memory: RelevelMemory | null): RecordCard {
   const result = relevel(runs, today);
-  if (current !== null) return { result, current, offer: relevelOffer(result, current, memory, today) };
-  if (result.level === null || (memory && memory.answer !== "yes" && memory.askedAt > addDaysIso(today, -42))) return { result, current, offer: null };
-  const name = FIT_LEVEL_NAME[result.level];
-  return { result, current, offer: { to: result.level, up: true, text: `${name}${ro(name)} 정할까요?` } };
+  return { result, view, offer: recordOffer(result, view, memory, today) };
 }
-
-/** 내 값에 고른 수준을 더한 새 값(다른 칸은 그대로). */
-export const withFitLevel = <T extends { fitLevel?: FitLevel }>(me: T, level: FitLevel): T => ({ ...me, fitLevel: level });
 
 /** 카드 하나를 지우면 빠지는 기기 기록 id(묶인 카드는 타이머 · 워치 둘 다). */
 export function cardRecordIds(card: Pick<LogCard, "run" | "merged" | "timer" | "watch">): string[] {

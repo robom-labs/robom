@@ -142,7 +142,9 @@ export function recordView(settings: Settings, me: MeValues): RecordView {
   if (settings.mode === "min") {
     const { run: now, goalRun } = settings;
     const goal = goalRun != null && goalRun > now ? goalRun : null;
+    const nextGoal = RUN_STEPS.find((step) => step >= Math.max(30, now + 10)) ?? RUN_STEPS[RUN_STEPS.length - 1];
     return {
+      passed: goal == null && goalRun != null && now < RUN_STEPS[RUN_STEPS.length - 1], nextGoal, nextGoalText: minutesText(nextGoal),
       mode: "min", dist: dist.key, distName: dist.name, now, goal, nowText: minutesText(now), goalText: goal == null ? "" : minutesText(goal),
       gapText: goal == null ? "" : `${goal - now}분 남음`, mid: null, midText: "", perWeek: settings.perWeek, fresh,
       canNowDown: now > RUN_STEPS[0], canNowUp: now < RUN_STEPS[RUN_STEPS.length - 1],
@@ -156,7 +158,9 @@ export function recordView(settings: Settings, me: MeValues): RecordView {
   const goal = wanted != null && wanted < now ? wanted : null;
   const far = goal != null && goal < now * 0.92;
   const mid = far ? Math.round(now * 0.96) : null;
+  const nextGoal = Math.round(now * 0.96);
   return {
+    passed: goal == null && typeof saved === "number", nextGoal, nextGoalText: minutesText(nextGoal),
     mode: "rec", dist: dist.key, distName: dist.name, now, goal, nowText: minutesText(now), goalText: goal == null ? "" : minutesText(goal),
     gapText: goal == null ? "" : `${minutesText(now - goal)} 남음`, mid, midText: mid == null ? "" : minutesText(mid), perWeek: settings.perWeek, fresh,
     canNowDown: now > lo, canNowUp: now < hi, canGoalDown: goal != null && goal > Math.round(lo * 0.9), canGoalUp: goal != null && goal < now - 1,

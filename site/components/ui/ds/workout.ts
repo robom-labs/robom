@@ -16,7 +16,7 @@ export const WORKOUTS: Record<WorkoutKind, WorkoutMeta> = {
   easy: { kind: "easy", label: "이지런", band: 4 },
   lsd: { kind: "lsd", label: "LSD", band: 6 },
   strength: { kind: "strength", label: "근력", band: 6 },
-  tempo: { kind: "tempo", label: "템포런", band: 8 },
+  tempo: { kind: "tempo", label: "지속주", band: 8 },
   interval: { kind: "interval", label: "인터벌", band: 10 },
   race: { kind: "race", label: "대회", band: 12 },
 };

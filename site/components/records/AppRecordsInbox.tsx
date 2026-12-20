@@ -3,13 +3,14 @@
 // 로그인한 회원이면 받은 앱 기록(타이머 · 워치)의 요약을 계정에도 올려요(lib/records/app-upload.ts — 조용히, 실패하면 기기에 남김).
 // 단, 새 서버 저장 스위치(lib/live/server-save.ts)가 켜진 뒤에만. 그 전엔 기기에만 두어요.
 import { useEffect } from "react";
+import { useServerSave } from "@/components/account/use-server-save";
 import { useSession } from "@/lib/auth/session";
-import { serverSaveOn } from "@/lib/live/server-save";
 
 const inApp = () => /\bRobomApp\/\d/.test(window.navigator.userAgent);
 
 export default function AppRecordsInbox() {
   const session = useSession();
+  const saving = useServerSave();
   const userId = session.status === "signed-in" ? session.user?.id ?? null : null;
 
   useEffect(() => {
@@ -33,7 +34,7 @@ export default function AppRecordsInbox() {
   // 회원만: 처음 한 번 + 기기 기록이 바뀔 때마다(앱이 새 기록을 넘겼을 때) 올려 봐요. 오류는 화면에 띄우지 않아요.
   // 새 서버 저장 스위치가 꺼져 있으면(시행일 전) 서버 쪽은 아예 열지 않아요 — 기록은 기기에만.
   useEffect(() => {
-    if (!serverSaveOn() || !userId || !inApp()) return;
+    if (!saving || !userId || !inApp()) return;
     let stop: (() => void) | null = null;
     let gone = false;
     void Promise.all([import("@/lib/records/app-upload"), import("@/lib/records/quick"), import("@/lib/live")])
@@ -50,7 +51,7 @@ export default function AppRecordsInbox() {
       gone = true;
       stop?.();
     };
-  }, [userId]);
+  }, [saving, userId]);
 
   return null;
 }

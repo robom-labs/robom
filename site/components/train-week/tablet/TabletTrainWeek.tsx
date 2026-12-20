@@ -11,7 +11,7 @@ import { findGym } from "./bits";
 /** 두 주 아래 상세: 누른 날 → 오늘 → 다음에 할 날. 아무것도 없으면 오늘 시간에 맞는 훈련을 바로 담게 보여요. */
 function PlanDetail({ api, open, cell }: { api: TrainWeekApi; open: OpenDay; cell: DayCell | null }) {
   const gym = cell && (open?.gym && open.date === cell.date ? findGym(api, open.gym) : !cell.run ? findGym(api, cell.gyms[0]?.id ?? null) : null);
-  if (gym) return <GymDetail api={api} layout="tablet" item={gym} />;
+  if (gym) return <GymDetail api={api} layout="tablet" item={gym} date={cell?.date} />;
   if (cell?.run) return <RunDetail key={`${cell.date}${cell.run.blockId}`} api={api} layout="tablet" item={cell.run.item} date={cell.date} />;
   return (
     <section className="twt-first" aria-label="오늘 담을 훈련">

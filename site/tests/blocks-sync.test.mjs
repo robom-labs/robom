@@ -185,8 +185,8 @@ test("스위치: 새 서버 저장은 기본 꺼짐 → 회원이어도 pullDays
 test("스위치: 블록 줄 · 쉬는 날 훅은 꺼져 있으면 서버를 열지 않아요(손님처럼 기기에만)", async () => {
   const { readFile } = await import("node:fs/promises");
   const days = await readFile(new URL("../components/blocks/use-days-sync.ts", import.meta.url), "utf8");
-  assert.ok(days.indexOf("if (!serverSaveOn()) return Promise.resolve();") > 0 && days.indexOf("if (!serverSaveOn()) return Promise.resolve();") < days.indexOf("getLiveDb()"), "runDaysSync: 스위치 먼저");
-  assert.match(days, /const signedIn = session\.status === "signed-in" && serverSaveOn\(\);/);
+  assert.ok(days.indexOf('if (!serverSaveOn()) return Promise.resolve("local");') > 0 && days.indexOf('if (!serverSaveOn()) return Promise.resolve("local");') < days.indexOf("getLiveDb()"), "runDaysSync: 스위치 먼저");
+  assert.match(days, /const saving = useServerSave\(\);\n  const signedIn = session\.status === "signed-in" && saving;/);
   const rest = await readFile(new URL("../components/log/rest-store.ts", import.meta.url), "utf8");
-  assert.match(rest, /const user = serverSaveOn\(\) && session\.status === "signed-in" \? session\.user\?\.id \?\? null : null;/);
+  assert.match(rest, /const saving = useServerSave\(\);\n  const user = saving && session\.status === "signed-in" \? session\.user\?\.id \?\? null : null;/);
 });

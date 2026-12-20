@@ -10,7 +10,7 @@ export const TAGS: Record<TagKey, { name: string; tone: Tone; effort: string; ef
   jog: { name: "이지런", tone: "easy", effort: "편하게", effortN: 1, kind: "easy", main: "easy" },
   tp: { name: "지속주", tone: "tempo", effort: "조금 힘들게", effortN: 2, kind: "tempo", main: "tempo" },
   iv: { name: "인터벌", tone: "interval", effort: "힘들게", effortN: 3, kind: "interval", main: "interval" },
-  ls: { name: "롱런", tone: "lsd", effort: "편하게 길게", effortN: 1, kind: "lsd", main: "long" },
+  ls: { name: "LSD·롱런", tone: "lsd", effort: "편하게 길게", effortN: 1, kind: "lsd", main: "long" },
   rc: { name: "회복런", tone: "rest", effort: "아주 편하게", effortN: 1, kind: "recovery", main: "recovery" },
   rp: { name: "대회 페이스", tone: "race", effort: "대회처럼", effortN: 3, kind: "race", main: "race" },
   wr: { name: "걷기·달리기", tone: "easy", effort: "숨차면 걷기", effortN: 1, kind: "walkrun", main: null },

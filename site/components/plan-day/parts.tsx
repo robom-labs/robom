@@ -9,7 +9,7 @@ import { fitLabel } from "@/lib/fit/fit";
 import { SUNDAY_FIRST, sundayIndex } from "@/lib/dates";
 
 /** 주간 칸 칩에 들어가는 짧은 이름(80px 칸에서 한 줄). */
-const RUN_SHORT: Record<RunKind, string> = { easy: "이지런", tempo: "템포런", interval: "인터벌", lsd: "LSD", recovery: "회복런", race: "대회", walkrun: "걷뛰", walkrunLong: "긴 걷뛰" };
+const RUN_SHORT: Record<RunKind, string> = { easy: "이지런", tempo: "지속주", interval: "인터벌", lsd: "LSD", recovery: "회복런", race: "대회", walkrun: "걷기·달리기", walkrunLong: "길게 걷기·달리기" };
 const WALK_SHORT: Record<WalkKind, string> = { easy: "걷기", brisk: "빠른 걷기", interval: "인터벌", hill: "오르막", long: "긴 걷기", loosen: "풀기" };
 const KIND_SHORT: Record<BlockKind, string> = { warmup: "준비", run: "달리기", walk: "걷기", drill: "드릴", strength: "근력", cooldown: "마무리", rest: "쉬기" };
 

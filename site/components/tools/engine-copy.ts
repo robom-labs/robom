@@ -87,10 +87,10 @@ export const TOOL_COPY: Record<string, ToolCopy> = {
   },
   "walk-run": {
     glyph: "interval", sub: "달리기 : 걷기 번갈아",
-    metaTitle: "걷뛰 타이머 · 1분 뛰고 2분 걷기 웹에서 바로 시작",
-    metaDescription: "전체 시간과 달리기 : 걷기 비율(30초:2분 · 1:2 · 1:1 · 2:1 · 3:1 · 5:1)을 고르면 웹에서 바로 걷뛰 타이머가 시작돼요. 소리로 바뀔 때를 알려 줘요. 가입 없이 무료.",
+    metaTitle: "걷기·달리기 타이머 · 1분 뛰고 2분 걷기 웹에서 바로 시작",
+    metaDescription: "전체 시간과 달리기 : 걷기 비율(30초:2분 · 1:2 · 1:1 · 2:1 · 3:1 · 5:1)을 고르면 웹에서 바로 걷기·달리기 타이머가 시작돼요. 소리로 바뀔 때를 알려 줘요. 가입 없이 무료.",
     how: ["반복 수: 전체 시간 ÷ (달리기 + 걷기)", "남는 시간은 마지막 걷기에"],
-    basis: [{ label: "로봄 초보 프로그램 걷뛰 비율(⑱-2)" }],
+    basis: [{ label: "로봄 걷기·달리기 비율" }],
   },
   "easy-pace": {
     glyph: "easy", sub: "숨으로 찾는 속도",
@@ -111,7 +111,7 @@ export const TOOL_COPY: Record<string, ToolCopy> = {
     metaTitle: "일주일에 몇 번 달리기 · 무슨 요일에 뛸까",
     metaDescription: "주 2 · 3 · 4번과 안 되는 요일을 고르면 이틀 연달아 뛰지 않게 달리는 요일을 골라 줘요. 가입 없이 무료.",
     how: ["이틀 연달아 없음", "사이가 가장 고르게", "주말 하루 넣기"],
-    basis: [{ label: "로봄 초보 프로그램 쉬는 날 규칙(⑱-2)" }],
+    basis: [{ label: "로봄 첫 프로그램 쉬는 날 규칙" }],
   },
   "first-kit": {
     glyph: "outfit", sub: "꼭 · 있으면 · 밤에",
@@ -137,7 +137,7 @@ export const TOOL_COPY: Record<string, ToolCopy> = {
     metaTitle: "30분 달리기까지 몇 주 · 초보 달리기 프로그램",
     metaDescription: "지금 이어 달리는 시간과 주 몇 번을 고르면 쉬지 않고 30분 달리기까지 몇 주 걸리는지 계단 그림으로 보여 줘요. 가입 없이 무료.",
     how: ["아직: 걷기부터 4주 + 처음 달리기 8주", "1~5분: 처음 달리기 8주", "10~20분: 8주의 뒤 절반"],
-    basis: [{ label: "로봄 초보 프로그램 길이(⑱-2)" }],
+    basis: [{ label: "로봄 첫 프로그램 길이" }],
   },
   "my-5k": {
     glyph: "pace", sub: "3K · 5K · 10K 시간",
@@ -151,7 +151,7 @@ export const TOOL_COPY: Record<string, ToolCopy> = {
     metaTitle: "첫 대회 고르기 · 몇 주 뒤 어떤 5K 대회에 나갈까",
     metaDescription: "지금 이어 달리는 시간과 주 몇 번을 고르면 5K 완주 준비까지 몇 주인지와 그 뒤에 열리는 5K 대회 3개를 보여 줘요. 가입 없이 무료.",
     how: ["아직: 걷기부터 4주 + 5K 첫 완주 8주", "1~5분: 5K 첫 완주 8주", "10~20분: 8주의 뒤 절반"],
-    basis: [{ label: "로봄 초보 프로그램 길이(⑱-2) · 로봄 대회 자료" }],
+    basis: [{ label: "로봄 첫 프로그램 길이 · 로봄 대회 자료" }],
   },
   "rest-signs": { glyph: "rest", sub: "오늘 뛰어도 될까" },
   daylight: {
@@ -171,8 +171,8 @@ export const TOOL_COPY: Record<string, ToolCopy> = {
   "walk-vs-run": {
     glyph: "easy", sub: "간 거리 · 쓴 열량",
     metaTitle: "걷기와 달리기 비교 · 30분 걸으면, 뛰면 몇 km · 몇 kcal",
-    metaDescription: "시간을 넣으면 걷기 · 빠른 걷기 · 걷뛰 · 달리기의 간 거리와 쓴 열량을 4칸으로 견줘요. 몸무게는 넣지 않으면 60kg, 넣어도 이 기기에만. 가입 없이 무료.",
-    how: ["열량: MET × 몸무게 × 시간", "걷기 4.8km/h 3.5 · 빠른 걷기 6.4km/h 5.0 · 걷뛰 6.0 · 달리기 8km/h 8.3"],
+    metaDescription: "시간을 넣으면 걷기 · 빠른 걷기 · 걷기·달리기 · 달리기의 간 거리와 쓴 열량을 4칸으로 견줘요. 몸무게는 넣지 않으면 60kg, 넣어도 이 기기에만. 가입 없이 무료.",
+    how: ["열량: MET × 몸무게 × 시간", "걷기 4.8km/h 3.5 · 빠른 걷기 6.4km/h 5.0 · 걷기·달리기 6.0 · 달리기 8km/h 8.3"],
     basis: [{ label: "Ainsworth BE 외. Compendium of Physical Activities 2011", href: "https://pubmed.ncbi.nlm.nih.gov/21681120/" }],
   },
   "steps-km": {

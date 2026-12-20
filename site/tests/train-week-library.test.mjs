@@ -62,7 +62,7 @@ test("이름 짓기: 약속한 꼴", () => {
   assert.deepEqual(of(E.finalRun("풀 대회", E.MARATHON_KM, P, true)), { tag: "rp", name: "풀코스 대회" });
   assert.deepEqual(nameOfSteps([step("easy", { min: 40 })], "easy"), { tag: "jog", name: "40분 이지런" });
   assert.deepEqual(nameOfSteps([step("easy", { min: 40 }), step("stride", { min: 1 / 3 }, { reps: 6, rest: step("jog", { min: 1 }) })], "jog"), { tag: "jog", name: "40분 이지런 + 질주 6회" });
-  assert.deepEqual(nameOfSteps([step("long", { min: 90 })], "long"), { tag: "ls", name: "90분 롱런" });
+  assert.deepEqual(nameOfSteps([step("long", { min: 90 })], "long"), { tag: "ls", name: "90분 LSD" });
   assert.match(of(E.longFinish(18, P, 4, true)).name, /^\d+분 롱런 \+ 대회 페이스 4km$/);
   assert.deepEqual(nameOfSteps([step("recovery", { min: 30 })], "recovery"), { tag: "rc", name: "30분 회복런" });
   assert.deepEqual(nameOfSteps([step("walk", { min: 30 })], "easy"), { tag: "wk", name: "30분 걷기" });

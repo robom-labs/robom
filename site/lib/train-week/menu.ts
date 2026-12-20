@@ -41,12 +41,11 @@ function raceKm({ paces, shelf, record }: Ability): number {
   return Math.min(y0 + (y1 - y0) * clamp((pace - x0) / (x1 - x0), 0, 1), record ? record.km * raceShare(record.km) : Infinity);
 }
 
-/** 본 훈련 main 분 앞뒤에 워밍업 · 쿨다운. 남는 분은 쿨다운 → 워밍업 차례로 한도까지만, 그래도 남으면 훈련이 짧아져요. */
+/** 본 훈련 main 분 앞뒤에 워밍업 · 쿨다운(둘 다 1분 단위). 남는 분은 쿨다운 → 워밍업 차례로 한도까지만, 그래도 남으면 훈련이 짧아져요. */
 function around(M: number, wu: number, main: number): { min: number; steps: (step: Step) => Step[] } {
-  const min = Math.min(M, Math.floor(main + WARM_MAX + COOL_MAX));
-  const cool = min - main - wu;
-  const [w, c] = cool > COOL_MAX ? [whole(min - main - COOL_MAX), COOL_MAX] : [wu, Math.max(2, whole(cool))];
-  return { min, steps: (step) => [WU(w), step, CD(c)] };
+  const cool = Math.round(M - main - wu);
+  const [w, c] = cool > COOL_MAX ? [Math.min(WARM_MAX, wu + cool - COOL_MAX), COOL_MAX] : [wu, Math.max(2, cool)];
+  return { min: Math.min(M, Math.round(w + main + c)), steps: (step) => [WU(w), step, CD(c)] };
 }
 
 function recordMenu(ability: Ability, M: number): RunItem[] {
@@ -177,4 +176,5 @@ function distinct(items: readonly RunItem[]): RunItem[] {
 }
 
 /** 오늘 M분에 맞춘 훈련(여섯 개). */
-export const menuOf = (ability: Ability, minutes: number): RunItem[] => (ability.cls === 3 ? recordMenu(ability, minutes) : minuteMenu(ability, minutes));
+export const menuOf = (ability: Ability, minutes: number): RunItem[] =>
+  (ability.cls === 3 ? recordMenu(ability, minutes) : minuteMenu(ability, minutes)).map((item) => (item.min < minutes ? { ...item, cap: item.min } : item));

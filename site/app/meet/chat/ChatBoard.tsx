@@ -42,7 +42,7 @@ import {
   atLimit, sendChat, sendSticker as sendServerSticker, setCoLeader, stickerServerId, transferLeader, KICK_REASONS, ruleLines, type LiveResult, type RoomActionLine,
 } from "@/lib/live";
 import { clockOf, toChatItems, type LiveRoomView } from "@/lib/live/view";
-import { PREMIUM_NOTIFY, PREMIUM_NOTIFY_MESSAGE, PREMIUM_OPEN } from "@/lib/site";
+import { PREMIUM_NOTIFY, PREMIUM_NOTIFY_MESSAGE, PREMIUM_OPEN, PREMIUM_VISIBLE } from "@/lib/site";
 import { isoPlus } from "@/lib/preview-clock";
 import { usePreviewClock } from "@/lib/use-preview-clock";
 
@@ -1195,11 +1195,11 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
               <li>만든 사람 포함 {roomMin}명이면 열림</li>
               <li>{CREW_RECRUIT_DAYS}일 안에 {roomMin}명 미만이면 자동 닫힘</li>
             </> : <li>만들면 바로 열림</li>}
-            <li>{runLimit === null ? `운영 무제한 · 지금 ${runCount}개` : `운영 ${runLimit}개 · 프리미엄 ${RUN_LIMIT_PREMIUM}개 · 지금 ${runCount}개`}</li>
+            <li>{runLimit === null ? `운영 무제한 · 지금 ${runCount}개` : `운영 ${runLimit}개${PREMIUM_VISIBLE ? ` · 프리미엄 ${RUN_LIMIT_PREMIUM}개` : ""} · 지금 ${runCount}개`}</li>
             {live && <li>톡방 규칙 3줄 동의 포함</li>}
             {live && live.eligibility && !live.eligibility.canCreateRoom && live.eligibility.roomBlockers.length > 0 && <li>{live.eligibility.roomBlockers.map(errorText).join(" · ")}</li>}
           </ul>
-          {atLimit(runCount, runLimit) ? <p className="mt-create-block">운영 {runLimit}개 다 씀 · 프리미엄 {RUN_LIMIT_PREMIUM}개</p>
+          {atLimit(runCount, runLimit) ? <p className="mt-create-block">운영 {runLimit}개 다 씀{PREMIUM_VISIBLE && ` · 프리미엄 ${RUN_LIMIT_PREMIUM}개`}</p>
             : atLimit(crewJoined, roomLimit) ? <p className="mt-create-block">톡방 참여 {roomLimit}개 다 참 · 방 하나 나가기</p> : null}
           <label className="ui-field">
             <span className="ui-label">방 이름 <small>20자 · 연락처 자동 가림</small></span>
@@ -1258,7 +1258,7 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
           <div className="mc-rep">
             <p className="mc-limit-to">들어가려는 방 <b>{limitRoom.name}</b> · {limitRoom.area}</p>
             {/* 한도 팝업(§15-20): 무료는 서버 한도로 "톡방 3/3 · 프리미엄은 30개", 프리미엄(한도가 더 크거나 없음)은 "안 쓰는 방 나가기" */}
-            <p className="mc-limit-pm">{roomLimit !== null && roomLimit <= ROOM_LIMIT ? `톡방 ${crewJoined}/${roomLimit} · 프리미엄은 ${ROOM_LIMIT_PREMIUM}개` : "안 쓰는 방 나가기"}</p>
+            <p className="mc-limit-pm">{roomLimit !== null && roomLimit <= ROOM_LIMIT ? `톡방 ${crewJoined}/${roomLimit}${PREMIUM_VISIBLE ? ` · 프리미엄은 ${ROOM_LIMIT_PREMIUM}개` : ""}` : "안 쓰는 방 나가기"}</p>
             <p className="mc-limit-sub">방 하나 나가기</p>
             <ul className="mc-limit-rooms">
               {myRooms.filter((item) => (live ? (item as LiveRoomView).kind === "crew" : !item.official)).map((item) => (
@@ -1279,9 +1279,9 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
                 </li>
               ))}
             </ul>
-            {PREMIUM_OPEN
+            {PREMIUM_VISIBLE && (PREMIUM_OPEN
               ? <A className="ui-btn ui-btn--primary ui-btn--block ui-btn--lg" href="/premium/">프리미엄 보기</A>
-              : <button type="button" className="ui-btn ui-btn--primary ui-btn--block ui-btn--lg" onClick={() => { toast(PREMIUM_NOTIFY_MESSAGE, 4200); setLimitFor(null); }}>{PREMIUM_NOTIFY}</button>}
+              : <button type="button" className="ui-btn ui-btn--primary ui-btn--block ui-btn--lg" onClick={() => { toast(PREMIUM_NOTIFY_MESSAGE, 4200); setLimitFor(null); }}>{PREMIUM_NOTIFY}</button>)}
           </div>
         )}
       </Modal>

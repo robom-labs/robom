@@ -6,10 +6,11 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { IconChevronRight, IconDownload, IconShare, IconTrash } from "@/components/icons";
 import { IconRobom, IconWatch } from "@/components/log/LogIcons";
-import { levelChanged, useDeviceLog, useDevicePlan, useLevelMemory } from "@/components/log/sync-store";
+import { levelChanged, useDeviceLog, useDevicePlan, useMyRecord } from "@/components/log/sync-store";
 import { useRestDays, type RestWhere } from "@/components/log/rest-store";
-import { Button, Card, Chip, EmptyState, Sheet, Skeleton, ToggleChip } from "@/components/ui/ds";
-import { FEEL_NAME, FIT_LEVEL_NAME } from "@/lib/blocks/types";
+import { Button, Card, EmptyState, Sheet, Skeleton, ToggleChip } from "@/components/ui/ds";
+import { toast } from "@/components/ui";
+import { FEEL_NAME } from "@/lib/blocks/types";
 import { formatDay, todayInKorea } from "@/lib/dates";
 import { clockText } from "@/lib/insights/format";
 import { answerMatch } from "@/lib/records/match";
@@ -19,9 +20,10 @@ import { putRecords, removeRun, type DeviceRun } from "@/lib/records/quick";
 import { logStreak, restCard } from "@/lib/records/rest";
 import { readMe, saveMe } from "@/lib/me-values";
 import {
-  bigTime, CHIP_LABEL, chipOf, chipsFor, currentLevel, filterCards, kmText, levelCard, matchQuestion, mergeButtons, monthCells, monthSummary,
-  cardRecordIds, paceText, planBlockOn, planDateOf, planLines, showStampBoard, withFitLevel, sourceOf, stampLadder, type KindChip,
+  bigTime, CHIP_LABEL, chipOf, chipsFor, filterCards, kmText, matchQuestion, mergeButtons, monthCells, monthSummary,
+  cardRecordIds, paceText, planBlockOn, planDateOf, planLines, recordCard, showStampBoard, sourceOf, stampLadder, type KindChip, type RecordCard,
 } from "@/lib/records/screen";
+import { minutesText, saveSettings } from "@/lib/train-week/settings";
 import { markDone, writePlan, type StoredPlan } from "@/lib/plan-store/store";
 import { LogImport } from "./LogImport";
 import { LogShare } from "./LogShare";
@@ -34,7 +36,7 @@ const noSubscribe = () => () => {};
 export function LogSync() {
   const runs = useDeviceLog();
   const plan = useDevicePlan();
-  const level = useLevelMemory();
+  const my = useMyRecord();
   const rest = useRestDays();
   const [chip, setChip] = useState<KindChip>("all");
   const [picked, setPicked] = useState<string | null>(null);
@@ -54,7 +56,7 @@ export function LogSync() {
   const chips = useMemo(() => chipsFor(cards.map((card) => card.run)), [cards]);
   const selected = shown.find((card) => card.run.id === picked) ?? shown[0] ?? null;
 
-  if (!runs || plan === undefined || !level || !today) {
+  if (!runs || plan === undefined || !my || !today) {
     return (
       <div className="lgs">
         <header className="lgs-head"><h1>기록</h1></header>
@@ -67,7 +69,7 @@ export function LogSync() {
   const streakWeeks = logStreak(runs, restDays, today).weeks;
   const block = planBlockOn(plan, today);
   const ask = matchQuestion(runs, planLines(plan, today));
-  const lv = levelCard(runs, today, currentLevel(level.level, plan), level.memory);
+  const mine = recordCard(runs, today, my.view, my.memory);
   const empty = cards.length === 0;
 
   const open = (card: LogCard) => {
@@ -112,7 +114,7 @@ export function LogSync() {
         <Card className="lgs-empty">
           <EmptyState
             title="아직 기록이 없어요"
-            text="걷기 · 걷뛰 · 달리기 · 근력"
+            text="걷기 · 달리기 · 근력"
             action={(
               <div className="lgs-empty-act">
                 <Button variant="primary" size="lg" href="/log/new/">+ 기록</Button>
@@ -146,7 +148,7 @@ export function LogSync() {
         </>
       )}
 
-      {lv.result.count > 0 && <LevelBox card={lv} today={today} />}
+      {mine.result.count > 0 && <RecordBox card={mine} today={today} />}
 
       <section className="lgs-ana" aria-labelledby="lgs-ana-title">
         {showStampBoard(runs.length) ? <StampBoard runs={runs} /> : <MonthBox runs={runs} today={today} weeks={streakWeeks} />}
@@ -336,23 +338,25 @@ function Detail({ card, inSheet = false, onShare, onRemove }: { card: LogCard; i
   );
 }
 
-function LevelBox({ card, today }: { card: ReturnType<typeof levelCard>; today: string }) {
-  const { result, offer, current } = card;
+function RecordBox({ card, today }: { card: RecordCard; today: string }) {
+  const { result, view, offer } = card;
   const answer = (yes: boolean) => {
     if (!offer) return;
-    if (yes) saveMe(withFitLevel(readMe(), offer.to));
+    if (yes && !(saveMe({ ...readMe(), race: offer.race }) && saveSettings({ set: true }))) toast("저장하지 못했어요. 저장 공간을 확인해 주세요");
     saveRelevelMemory(markAsked(offer, today, yes ? "yes" : "no"));
     levelChanged();
   };
+  const first = view.fresh
+    ? { name: "가장 오래", value: result.nonstopMin ? minutesText(result.nonstopMin) : "–" }
+    : { name: view.mode === "min" ? "쉬지 않고" : view.distName, value: view.nowText };
   return (
     <Card as="section" className="lgs-level" aria-labelledby="lgs-level-title">
       <header className="lgs-level-head">
-        <h2 id="lgs-level-title">내 수준</h2>
-        {current !== null && <Chip tone="accent">{FIT_LEVEL_NAME[current]}</Chip>}
+        <h2 id="lgs-level-title">내 기록</h2>
+        <span className="lgs-level-when">최근 6주</span>
       </header>
-      <p className="lgs-level-when">최근 6주</p>
       <dl className="lgs-stats lgs-stats--3">
-        <div><dt>10K 환산</dt><dd>{result.tenK ? clockText(result.tenK) : "–"}</dd></div>
+        <div><dt>{first.name}</dt><dd>{first.value}</dd></div>
         <div><dt>편한 페이스</dt><dd>{result.easyPace ? `${clockText(result.easyPace)}/km` : "–"}</dd></div>
         <div><dt>주간 거리</dt><dd>{result.weeklyKm}km</dd></div>
       </dl>
@@ -361,7 +365,7 @@ function LevelBox({ card, today }: { card: ReturnType<typeof levelCard>; today: 
           <p>{offer.text}</p>
           <div className="lgs-two">
             <Button variant="secondary" onClick={() => answer(false)}>지금 그대로</Button>
-            <Button variant="secondary" onClick={() => answer(true)}>{offer.text.endsWith("올릴까요?") ? "올릴게요" : offer.text.endsWith("정할까요?") ? "정할게요" : "맞출게요"}</Button>
+            <Button variant="secondary" onClick={() => answer(true)}>{view.fresh ? "정할게요" : "바꿀게요"}</Button>
           </div>
         </div>
       )}
