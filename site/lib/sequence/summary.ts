@@ -3,6 +3,7 @@ import { readLog, writeLog, type DeviceRun } from "../records/quick";
 import type { WorkoutLite } from "../records/types";
 import type { BlockKind } from "../blocks/types";
 import type { SeqState } from "./machine";
+import { todayLineDate } from "./today-line";
 
 export type BlockSummary = {
   id: string;
@@ -61,7 +62,7 @@ export function recordWorkout(summary: WorkoutSummary, store: Store | null = bro
   const all = readLog(store);
   const same = all.find((run) => run.workout?.id === summary.id);
   if (same) return { run: same, duplicate: true };
-  const workout: WorkoutLite = { id: summary.id, title: summary.title, blocks: summary.blocks.map(({ kind, title, sec: blockSec, m, estimated, sets }) => ({ kind, title, sec: blockSec, ...(m !== undefined ? { m } : {}), ...(estimated ? { estimated } : {}), ...(sets !== undefined ? { sets } : {}) })) };
+  const workout: WorkoutLite = { id: summary.id, ...(todayLineDate(summary.lineId) ? { lineId: summary.lineId } : {}), title: summary.title, blocks: summary.blocks.map(({ kind, title, sec: blockSec, m, estimated, sets }) => ({ kind, title, sec: blockSec, ...(m !== undefined ? { m } : {}), ...(estimated ? { estimated } : {}), ...(sets !== undefined ? { sets } : {}) })) };
   const run: DeviceRun = { id: `w-${summary.id}`, date: summary.date, km, sec, from: "timer", at: now, workout };
   return writeLog([run, ...all], store) ? { run, duplicate: false } : null;
 }
