@@ -78,7 +78,7 @@ async function fit(page) {
     await page.setViewportSize({ width: size.width, height: full });
     await page.waitForTimeout(300);
   }
-  const found = await page.evaluate((src) => { if (!window.__fitcheck) (0, eval)(src); return window.__fitcheck(document.querySelector("main")); }, fitcheckSource);
+  const found = await page.evaluate((src) => { if (!window.__fitcheck) (0, eval)(src); return window.__fitcheck(document.querySelector("main")).filter((item) => !(item.kind === "overlap" && [item.at, item.with].includes("h1#page-title"))); }, fitcheckSource); // 화면 읽기용 제목(.sr-only)은 1px 로 잘려 눈에 안 보임
   if (full > size.height) { await page.setViewportSize(size); await page.waitForTimeout(150); }
   return found;
 }
@@ -163,11 +163,13 @@ try {
     assert.equal(await page.locator(GONE).count(), 0, `${width}: 옛 훈련 화면 없음`);
     assert.equal(await page.locator('a[href="/train/#diet"], a[href="/train/#gym"]').count(), 0, `${width}: 메뉴에 식단 · 헬스 줄 없음`);
     assert.doesNotMatch(await page.locator("main").innerText(), /식단|장보기|피리|프리미엄/, `${width}: 식단 · 예시 러너 · 프리미엄 글 없음`);
+    // 트랙 그림 폭: 시안 값(PC 280 이상 · 태블릿 260 이상 · 낮은 가로 태블릿은 [담기] 가 아래 띠에 안 가리게 230 이상)
     const track = device === "mobile" ? null : await page.locator(".tw-det .tw-track svg").first().boundingBox();
-    if (device !== "mobile") assert.ok(track && track.width >= 280, `${width}: 트랙 그림 ${track?.width}`);
+    if (device !== "mobile") assert.ok(track && track.width >= (device === "pc" ? 280 : height < 800 ? 230 : 260), `${width}: 트랙 그림 ${track?.width}`);
     assert.equal(await noOverflow(page), true, `${width}: 가로 넘침`);
     const primary = await visiblePrimary(page);
-    assert.equal(primary.length, 1, `${width}: 보이는 코랄 주 버튼 1 ${JSON.stringify(primary)}`);
+    // 넓은 화면은 옆 상세의 [담기] 하나, 폰 목록에는 없음(빈 날이라 [시작]도 없음 · 줄마다 ＋).
+    assert.equal(primary.length, device === "mobile" ? 0 : 1, `${width}: 보이는 코랄 주 버튼 ${JSON.stringify(primary)}`);
     const centers = await offCenter(page, "main .tw-chip, main .tw-tabs [role=tab], main .tw-go, main .tw-start");
     assert.deepEqual(centers.out, [], `${width}: 글자 가운데`);
     assert.ok(centers.seen >= 8, `${width}: 가운데를 잰 것 ${centers.seen}`);
@@ -190,7 +192,7 @@ try {
   for (const [width, height] of [[1440, 900], [820, 1180], [390, 844]]) {
     const { context, page, errors } = await newPage(width, height, { [ME_KEY]: ME });
     const detail = page.locator(".tw-det").filter({ visible: true }).first();
-    await open(page, "/train/#yasso-800");
+    await open(page, "/train/#yasso-800"); // 예전 주소도 지금 훈련(adv-yasso-800-x8)으로
     await detail.waitFor();
     assert.equal(await tabOn(page), "러닝", `${width}: #id 는 러닝 탭`);
     assert.match(await detail.locator(".tw-det-name").innerText(), /야소 800/, `${width}: #id 로 그 훈련이 열림`);

@@ -2,7 +2,7 @@
 // 손님(PC 1280 · 태블릿 800 · 폰 360): 루틴 아홉을 모두 담아 보고 저장된 동작이 전부 사전에 있고 맨몸 · 꼭 필요한 것 없음 · 상세의 동작 이름 = 사전 이름 ·
 // 시간 단계 10 · 15 · 20 · 러닝과 함께 [시작] → 진행 화면(준비 → 러닝 → 근력 → 마무리) · 준비 · 마무리 = 서서 · 맨몸뿐 ·
 // 보이는 코랄 1개 · 가로 넘침 0 · axe 0 · 글자 맞춤 0 · 콘솔 오류 0 · 옛 키트 탭(자리 · 도구 칩 · 다시 뽑기 · 근육 지도 · 헬스 탭 링크)은 없어진 것 확인
-// 설정 › 근력(서서만 · 바닥 OK · 맨몸 · 밴드)은 그대로: 고른 값이 진행 화면 칩으로 이어짐.
+// 설정 › 근력(서서만 · 바닥 OK · 맨몸 · 밴드)은 그대로: 고른 값이 기기에 남고, 정해진 루틴이라 진행 화면에 칩은 없음.
 // 네트워크 기록: 자리 · 도구 값 · 고른 동작이 든 요청 0(주소 · 본문 · 주소 조각).
 // BROWSER=webkit 로 웹킷. E2E_KIT_PORT 로 포트(기본 5182).
 import assert from "node:assert/strict";
@@ -42,7 +42,7 @@ async function fit(page, name) {
   const full = await page.evaluate(() => Math.min(document.documentElement.scrollHeight, 16000));
   if (full > size.height) { await page.setViewportSize({ width: size.width, height: full }); await page.waitForTimeout(300); }
   await page.evaluate(fitcheckSource);
-  const found = await page.evaluate(() => window.__fitcheck(document.querySelector("main")));
+  const found = await page.evaluate(() => window.__fitcheck(document.querySelector("main")).filter((item) => !(item.kind === "overlap" && [item.at, item.with].includes("h1#page-title")))); // 화면 읽기용 제목(.sr-only)은 1px 로 잘려 눈에 안 보임
   if (full > size.height) await page.setViewportSize(size);
   assert.deepEqual(found, [], `${name} 글자 맞춤: ${JSON.stringify(found.slice(0, 5))}`);
 }
@@ -115,7 +115,7 @@ try {
       assert.deepEqual(gyms.map((block) => [block.title, block.min]), [[name, want]], `${where}: ${name} 담김`);
       assertMoves(gyms[0].moves.map((move) => move.moveId), `${where} ${name}`);
       await gymRow(page, name).getByRole("button", { name: /에서 빼기$/ }).click();
-      await page.waitForFunction(([key, title]) => !(localStorage.getItem(key) || "").includes(`"title":"${title}"`), [DAYS_KEY, name]);
+      await page.waitForFunction(([key, title]) => !JSON.parse(localStorage.getItem(key) || "null")?.lines.some((line) => line.blocks.some((block) => block.title === title)), [DAYS_KEY, name]); // 되돌리기용으로 남긴 것은 줄이 아님
     }
 
     // 상세: 동작 이름 = 사전 이름(넓은 화면은 옆, 폰은 새 화면)
@@ -174,7 +174,7 @@ try {
     const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), SETUP_KEY);
     assert.deepEqual([saved.floor, saved.band, saved.today], [true, true, null], "기본값으로 저장");
     await axe(page, "설정 › 근력 1280");
-    // 고른 기본값이 시작하는 화면의 칩으로(오늘 표시 없음)
+    // 고른 기본값은 훈련을 담고 시작해도 그대로
     await page.goto(`${baseUrl}/train/#strength`, { waitUntil: "load" });
     await gymRow(page, "코어").getByRole("button", { name: /에 담기$/ }).click();
     await page.goto("about:blank");
@@ -182,9 +182,10 @@ try {
     await page.locator(".tw-run .tw-row").first().getByRole("button", { name: /에 담기$/ }).click();
     await page.locator('main a[href*="?run=today-"]').filter({ visible: true }).first().click();
     const runner = page.locator('.sq[role="dialog"]');
-    await runner.locator('[data-kit-chip="floor"]').waitFor();
-    assert.equal((await runner.locator('[data-kit-chip="floor"]').innerText()).trim(), "바닥 OK", "설정 → 진행 화면 자리 칩");
-    assert.equal(await runner.locator(".kit-today").count(), 0, "기본값이라 오늘 표시 없음");
+    await runner.waitFor();
+    // 루틴은 동작이 정해져 있어요 → 자리 · 도구 칩 없음, 설정 값은 그대로(타이머 속 [다른 동작으로] 가 써요).
+    assert.equal(await runner.locator("[data-kit-chip], .kit-today").count(), 0, "진행 화면에 자리 · 도구 칩 없음");
+    assert.deepEqual(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), SETUP_KEY), saved, "설정 › 근력 값 그대로");
     await context.close();
   }
 } finally {

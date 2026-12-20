@@ -34,6 +34,7 @@ const sunday = isoOf(dayNum(today) - new Date(`${today}T00:00:00Z`).getUTCDay())
 const week = Array.from({ length: 7 }, (_, index) => isoOf(dayNum(sunday) + index));
 const other = today === sunday ? week[1] : sunday; // 같은 주 다른 날
 const tomorrow = isoOf(dayNum(today) + 1);
+const emptyDay = tomorrow === other ? isoOf(dayNum(today) + 2) : tomorrow; // 아직 아무것도 없는 가장 가까운 날
 const WD = ["일", "월", "화", "수", "목", "금", "토"];
 const labelOf = (iso) => `${WD[new Date(`${iso}T00:00:00Z`).getUTCDay()]} ${Number(iso.slice(5, 7))}/${Number(iso.slice(8))}`;
 const run = (id, title, kind, min, steps) => ({ id, kind: "run", title, min, workout: { mode: "run", kind, min, steps, source: "custom" } });
@@ -94,6 +95,8 @@ const overlaps = (page) => page.evaluate(() => {
     const a = els[i].getBoundingClientRect();
     for (let j = i + 1; j < els.length; j += 1) {
       if (els[i].contains(els[j]) || els[j].contains(els[i])) continue;
+      const chip = els[i].closest("[data-tw-grab]");
+      if (chip && chip === els[j].closest("[data-tw-grab]")) continue; // 한 훈련 안의 이름과 × — 이름 글을 덮는 몫은 e2e-page-train-week 가 잰다
       const b = els[j].getBoundingClientRect();
       const x = Math.min(a.right, b.right) - Math.max(a.left, b.left);
       const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
@@ -154,7 +157,7 @@ async function fit(page, name) {
     await page.waitForTimeout(300);
   }
   await page.evaluate(fitSource);
-  const found = await page.evaluate(() => window.__fitcheck(document.querySelector("main")));
+  const found = await page.evaluate(() => window.__fitcheck(document.querySelector("main")).filter((item) => !(item.kind === "overlap" && [item.at, item.with].includes("h1#page-title")))); // 화면 읽기용 제목(.sr-only)은 1px 로 잘려 눈에 안 보임
   if (full > size.height) { await page.setViewportSize(size); await page.waitForTimeout(150); }
   assert.deepEqual(found, [], `${name} 글자 맞춤: ${JSON.stringify(found.slice(0, 5))}`);
 }
@@ -225,28 +228,32 @@ try {
     await context.close();
   }
 
-  // ── 2) 키보드만으로 내일에 담기 → 새로고침 뒤 남음 · /train/ 과 같은 자료 ──
+  // ── 2) 키보드만으로 다른 날에 담기 → 새로고침 뒤 남음 · /train/ 과 같은 자료 ──
   for (const [width, height] of [[1440, 900], [820, 1180], [390, 844]]) {
     const { context, page, errors, http } = await newPage(width, height);
+    const target = deviceOf(width) === "mobile" ? emptyDay : tomorrow; // 폰은 든 날의 줄이 ⋯ 라서 빈 날의 ＋ 로
     await openBoard(page);
-    if (dayNum(tomorrow) > dayNum(week[6]) && deviceOf(width) !== "pc") await visibleButton(page, /^(다음 주|뒤 주)$/).first().press("Enter"); // 토요일에는 내일이 다음 주
-    await markDays(page, [tomorrow]);
-    const had = await titlesOn(page, tomorrow);
-    const add = page.locator(`[data-e2e-day="${tomorrow}"]`).getByRole("button", { name: /(담기|넣기)$/ }).filter({ visible: true }).first();
+    if (dayNum(target) > dayNum(week[6]) && deviceOf(width) !== "pc") await visibleButton(page, /^(다음 주|뒤 주)$/).first().press("Enter"); // 한 주 끝에는 다음 주
+    await markDays(page, [target]);
+    const had = await titlesOn(page, target);
+    const add = page.locator(`[data-e2e-day="${target}"]`).getByRole("button", { name: /(담기|넣기)$/ }).filter({ visible: true }).first();
     await add.focus();
     await page.keyboard.press("Enter");
     const picker = page.locator('[role="dialog"], .twt-drawer').filter({ visible: true }).first();
     await picker.waitFor();
+    const run = picker.getByRole("button", { name: "러닝", exact: true }); // 러닝이 든 날의 ＋ 는 근력부터 보여요
+    await run.focus();
+    await page.keyboard.press("Enter");
     const pick = picker.getByRole("button", { name: /지속주.*담기$/ }).filter({ visible: true }).first();
     await pick.focus();
     assert.equal(await pick.evaluate((el) => document.activeElement === el), true, `${width}: 고르기 판 단추에 초점`);
     await page.keyboard.press("Enter");
-    await page.waitForFunction(([key, date]) => (JSON.parse(localStorage.getItem(key) || "null")?.lines ?? []).some((line) => line.date === date && line.blocks.some((block) => /지속주/.test(block.title))), [DAYS_KEY, tomorrow]);
-    const now = await titlesOn(page, tomorrow);
+    await page.waitForFunction(([key, date]) => (JSON.parse(localStorage.getItem(key) || "null")?.lines ?? []).some((line) => line.date === date && line.blocks.some((block) => /지속주/.test(block.title))), [DAYS_KEY, target]);
+    const now = await titlesOn(page, target);
     assert.equal(now.filter((title) => /지속주|이지런/.test(title)).length, 1, `${width}: 하루에 러닝 하나(전 ${had} → 뒤 ${now})`);
     await page.reload({ waitUntil: "domcontentloaded" });
     await tabs(page).waitFor();
-    assert.deepEqual(await titlesOn(page, tomorrow), now, `${width}: 새로고침 뒤 남음`);
+    assert.deepEqual(await titlesOn(page, target), now, `${width}: 새로고침 뒤 남음`);
     // 러닝 화면(/train/)의 내 플랜 탭도 같은 자료
     await openBoard(page, "/train/");
     await tabs(page).getByRole("tab", { name: "내 플랜", exact: true }).click();

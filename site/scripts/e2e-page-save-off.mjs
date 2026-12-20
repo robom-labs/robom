@@ -2,7 +2,7 @@
 // 가짜 로그인(window.__robomAuthMock) + 가짜 서버 창구(window.__robomLiveDb)를 심는다. 가짜 창구는 부를 때마다 같은 출처
 // /__e2e-supabase/rest/v1/rpc/<함수> · /rest/v1/<표> 로 진짜 요청을 보내서(시험이 받아 줌), 모든 요청 기록에 Supabase 와 같은 꼴로 남는다.
 // 폭 390 · 1440 마다(보통 브라우저):
-//   /plan/ 키보드로 내일에 담기 · 되돌리기 · 근력 담기 → /plan/new/?step=1 플랜 시작(10K · 초급 · 다음 · 오늘부터 시작하기) → 프로그램 그만두기 · 다시 등록
+//   /plan/ 키보드로 빈 날에 담기 · 되돌리기 · 근력 담기 → /plan/new/?step=1 플랜 시작(10K · 초급 · 다음 · 오늘부터 시작하기) → 프로그램 그만두기 · 다시 등록
 //   → /train/#yasso-800 [담기] · 오늘 시간 바꾸고 담기 · 내 기록 고치기 → /log/ ([오늘은 쉬기] · [되돌리기] · 기록 넣기 · "이 훈련 했어요?" — 회원에게 기록 판이 보일 때) → /today/
 // 390 로봄 앱 웹 화면(UA RobomApp/): 안 올린 타이머 · 워치 기록을 심고 /today/ · /plan/ · /train/ · /log/ (앱 기록 올리기 자리).
 // 본다: 아래 WATCH 함수 · 표로 가는 요청 0 · 쪽마다 회원 머리줄(.sh-me[data-member]) · 기기 저장 그대로 · 시험 줄(가짜 창구 → 요청 기록) 살아 있음 · 콘솔 오류 0.
@@ -175,15 +175,16 @@ const trainTabs = (page) => page.getByRole("tablist", { name: "훈련" });
 /** 담는 단추는 "담기", 담긴 뒤에는 "빼기" — 자리 이름은 PC 폰 · 나머지 오늘. */
 const rowButton = (page, name, kind) => page.locator("main").getByRole("button", { name: new RegExp(`${name}.*(폰|오늘)에${kind === "put" ? " 담기" : "서 빼기"}$`) }).filter({ visible: true }).first();
 
-// ── 플랜: 키보드로 내일에 담기 · 빼기 · 되돌리기 · 근력 담기 · 플랜 시작 ──
+// ── 플랜: 키보드로 빈 날에 담기 · 빼기 · 되돌리기 · 근력 담기 · 플랜 시작 ──
 async function planFlow(page, width) {
   await open(page, "/plan/", `${width} 플랜`);
   await trainTabs(page).waitFor();
   assert.deepEqual(await blockTitles(page), ["템포런", "근력 10분", "마무리 5분", "이지런"], `${width}: 심은 줄`);
   const cellOf = (date) => page.locator(`main [data-tw-drop="${date}"]`).filter({ visible: true }).first();
-  const tomorrow = isoOf(dayNum(TODAY) + 1);
-  if (dayNum(tomorrow) > dayNum(SUNDAY) + 6 && width < 1180) await page.getByRole("button", { name: /^(다음 주|뒤 주)$/ }).filter({ visible: true }).first().click(); // 토요일에는 내일이 다음 주
-  const add = cellOf(tomorrow).getByRole("button", { name: /(담기|넣기)$/ }).filter({ visible: true }).first();
+  // 이번 주에 남은 빈 날(없으면 다음 주 첫 빈 날)
+  const empty = Array.from({ length: 13 }, (_, index) => isoOf(dayNum(TODAY) + 1 + index)).find((date) => date !== OTHER);
+  if (dayNum(empty) > dayNum(SUNDAY) + 6 && width < 768) await page.getByRole("button", { name: /^(다음 주|뒤 주)$/ }).filter({ visible: true }).first().click(); // 한 주 막바지에는 빈 날이 다음 주
+  const add = cellOf(empty).getByRole("button", { name: /(담기|넣기)$/ }).filter({ visible: true }).first();
   await add.focus();
   await page.keyboard.press("Enter");
   const picker = page.locator('[role="dialog"], .twt-drawer').filter({ visible: true }).first();
@@ -245,7 +246,8 @@ async function trainFlow(page, width) {
   await page.waitForFunction((key) => (localStorage.getItem(key) || "").includes("40분 이지런"), DAYS_KEY);
   // 내 기록(정하기 · 고치기)도 이 기기에만
   const record = page.locator('section[aria-label="내 기록"]');
-  await record.getByRole("button", { name: /^(정하기|고치기)$/ }).click();
+  const edit = record.locator('[aria-controls="tw-rec-form"]');
+  if ((await edit.getAttribute("aria-expanded")) !== "true") await edit.click(); // 아직 안 정한 사람에게는 처음부터 펼쳐져 있어요
   await record.getByRole("button", { name: /^일주일에 달리는 횟수.*늘리기$/ }).click();
   await record.getByRole("button", { name: "닫기", exact: true }).click();
   await visible(page);
