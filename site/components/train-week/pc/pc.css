@@ -53,13 +53,16 @@
 .twp-add:hover i { border-color: var(--c-accent); color: var(--c-accent-ink); }
 .twp-add-big { flex: 1; display: grid; place-items: center; min-height: 100px; border: 2px dashed var(--c-line); border-radius: var(--rad-md); background: none; color: var(--c-text-2); cursor: pointer; }
 .twp-add-big:hover { border-color: var(--c-accent); color: var(--c-accent-ink); }
-/* 칩: 이름 한 줄 + 분. 칩 전체가 이름 단추라 어디를 잡아도 끌려요. */
+/* 칩: 위 44 는 이름 단추, 아래는 분과 ×(누르는 자리가 서로 안 겹침). 칩 어디를 잡아도 끌려요. */
 .twp-chip { position: relative; border-radius: 12px; background: var(--tint); }
 .twp-chip[data-tw-grab] { cursor: grab; user-select: none; -webkit-user-select: none; }
 .twp [data-moving] { opacity: .4; }
-.twp-name { display: grid; align-content: start; width: 100%; min-height: 60px; padding: 7px 2px 6px 6px; border: 0; border-radius: inherit; background: none; text-align: left; cursor: inherit; }
+.twp-name { display: grid; align-content: start; width: 100%; min-height: 60px; padding: 7px 2px 6px 6px; position: relative; border: 0; border-radius: inherit; background: none; text-align: left; cursor: inherit; }
 .twp-name b { font-size: var(--fs-tag); font-weight: var(--fw-heavy); line-height: 18px; letter-spacing: -.03em; }
 .twp-name b span { display: inline-block; }
+.twp-chip:has(.twp-x) { padding-bottom: 38px; }
+.twp-chip:has(.twp-x) .twp-name { position: static; min-height: var(--tap); padding-bottom: 0; }
+.twp-chip:has(.twp-x) .twp-min { position: absolute; left: 6px; bottom: 8px; }
 .twp-min { color: var(--ink); font-size: var(--fs-tag); font-weight: var(--fw-heavy); line-height: 24px; }
 /* × 는 분 줄 오른쪽 끝: 누르는 곳 44 가 이름 줄 아래에서 시작하고, 칸 가장자리 빈 자리까지 써요. */
 .twp-x { position: absolute; right: -6px; bottom: -6px; display: grid; place-items: center end; width: var(--tap); height: var(--tap); padding: 0 14px 4px 0; border: 0; background: none; color: var(--c-text-2); cursor: pointer; }

@@ -749,8 +749,10 @@ async function runBrowser(name, baseOf) {
     await reload();
     await ok("새로 고침 뒤에도 남음", /LSD/.test((await saved(page, NEXT[1])).join()) && /인터벌/.test(await cellText(page, THU)), () => cellText(page, THU));
     // 휴대폰 뒤로 단추: 판만 닫고 쪽은 그대로
-    await byName(await cell(page, FRI), NAME.add).first().click();
-    await ok("비운 금요일에 다시 ＋ → 고르기 판", await soon(() => sheet.isVisible()));
+    // (금요일에는 목요일에 있던 하체 기초가 서로 바뀌어 와 있어서, 다음 주의 비어 있는 화요일로 봐요.)
+    await byName(page, NAME.next).first().click();
+    await byName(await cell(page, NEXT[2]), NAME.add).first().click();
+    await ok("비어 있는 날의 ＋ → 고르기 판", await soon(() => sheet.isVisible()));
     await page.goBack();
     await ok("뒤로 = 판만 닫힘", await soon(async () => (await part(page, "picker").count()) === 0) && new URL(page.url()).pathname === "/plan/", page.url());
   });
