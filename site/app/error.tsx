@@ -21,5 +21,6 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
   // 고칠 수 있게 개발자 도구에는 원인을 남긴다.
   useEffect(() => { console.error(error); }, [error]);
   // 대개편 0-B: 오류가 나도 메뉴·아래 탭이 있는 틀 안에서(막다른 길 없음).
-  return <AppShell>{reopening ? null : <ErrorScreen framed onRetry={isMissingFile(error) ? () => window.location.reload() : reset} />}</AppShell>;
+  if (reopening) return <AppShell>{null}</AppShell>;
+  return <AppShell><ErrorScreen framed onRetry={isMissingFile(error) ? () => window.location.reload() : reset} /></AppShell>;
 }
