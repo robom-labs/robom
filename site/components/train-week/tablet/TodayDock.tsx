@@ -50,7 +50,7 @@ export function TodayDock({ api, open, setOpen, boxRef, onDay }: { api: TrainWee
         ) : <span className="twt-now-t"><b>훈련 담기</b></span>}
         {!hot && <IconChevronDown size={20} className="twt-now-ic" />}
       </button>
-      {view.startHref && <A className="twt-go" href={view.startHref} data-done={view.done || undefined} aria-label={view.done ? "다시 시작" : `시작, 모두 ${view.totalMin}분`}>{view.done ? "다시" : "시작"}</A>}
+      {view.startHref && <A className="twt-go" data-tw-drop="phone" href={view.startHref} data-done={view.done || undefined} aria-label={view.done ? "다시 시작" : `시작, 모두 ${view.totalMin}분`}>{view.done ? "다시" : "시작"}</A>}
     </div>
   );
 }

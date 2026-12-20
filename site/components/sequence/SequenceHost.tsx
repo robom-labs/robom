@@ -1,12 +1,14 @@
 "use client";
 // 훈련 · 오늘 쪽 맨 위에 한 줄로 다는 부품(⑱-16): "이어 하기" 카드 + 진행 화면(?run=<줄 id> 로 열림).
+// ?run=today-<날짜> 는 저장된 줄이 아니라 그때 만든 오늘 할 것(준비 운동 → 러닝 → 근력 → 마무리, lib/train-week/today).
 // 앱 웹뷰 안이면 진행 화면 대신 그날 블록 줄을 앱에 robom:day 로 넘겨요(앱 타이머가 진행).
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { toast } from "@/components/ui";
 import { sendDayToApp, toDayMessage } from "@/lib/blocks/bridge";
 import { dayLines, daysBetween, readDays } from "@/lib/blocks/store";
 import { todayInKorea } from "@/lib/dates";
-import { continueToday, newSequence, parseSeq, resumeCard, SEQ_STORAGE_KEY, stopHere, subscribeSeq, type SeqState } from "@/lib/sequence";
+import { continueToday, lineKey, newSequence, parseSeq, resumeCard, sameLine, SEQ_STORAGE_KEY, stopHere, subscribeSeq, todayLineDate, type SeqState } from "@/lib/sequence";
+import { composeToday } from "@/lib/train-week/today";
 import { moveOf } from "./moves";
 import { BLOCK_SHORT, resumeModel } from "./screen";
 import { SeqRunner } from "./SeqRunner";
@@ -30,6 +32,12 @@ const readRaw = () => {
     return null;
   }
 };
+
+/** 줄 찾기: today-<날짜> = 지금 만든 오늘 할 것, 나머지 = 기기에 저장된 블록 줄. */
+function lineOf(id: string): BlockLine | null {
+  const date = todayLineDate(id);
+  return date ? composeToday(date) : readDays().lines.find((item) => item.id === id) ?? null;
+}
 
 /** 주소 ?run= 을 읽고 지워요(진행 화면은 겹침이라 주소에 남기지 않음 — 뒤로 = 닫기). */
 function takeRunParam() {
@@ -55,7 +63,7 @@ function prepare(line: BlockLine, today: string, member: KitLevel): { seq: SeqSt
   for (const block of made.built) if (block.kind !== "fixed") rememberRecent(block.kind, today, block.blockId, picksOf(block.items));
   const titles = new Map(line.blocks.map((block) => [block.id, block.title]));
   return {
-    seq: newSequence(made.line, { day: today, now: Date.now(), moveOf }),
+    seq: { ...newSequence(made.line, { day: today, now: Date.now(), moveOf }), ...(todayLineDate(line.id) ? { source: lineKey(line) } : {}) },
     ready: { line, built: made.built.map((block) => ({ ...block, title: titles.get(block.blockId) ?? "" })), setup },
     kit: { setup, level },
   };
@@ -63,7 +71,7 @@ function prepare(line: BlockLine, today: string, member: KitLevel): { seq: SeqSt
 
 /** 이어 하기 · 저장된 진행: 그 줄의 수준 · 오늘 자리 · 도구(줄에 수준이 없거나 줄을 못 찾으면 회원 수준 → 입문). */
 function kitFor(lineId: string, today: string, member: KitLevel): KitRunCtx {
-  const line = readDays().lines.find((item) => item.id === lineId);
+  const line = lineOf(lineId);
   return { setup: todaySetup(today), level: line ? kitLevelOf(line, member) : member };
 }
 
@@ -114,20 +122,21 @@ export function SequenceHost() {
     function openFromUrl() {
       const id = takeRunParam();
       if (!id) return;
-      const days = readDays();
-      const line = days.lines.find((item) => item.id === id);
+      const isToday = todayLineDate(id) !== null;
+      const line = lineOf(id);
       const bridge = (window as { ReactNativeWebView?: unknown }).ReactNativeWebView;
-      if (line && bridge && APP_UA.test(window.navigator.userAgent) && sendDayToApp(toDayMessage(line.date, dayLines(days, line.date), moveOf))) {
+      if (line && bridge && APP_UA.test(window.navigator.userAgent) && sendDayToApp(toDayMessage(line.date, isToday ? [line] : dayLines(readDays(), line.date), moveOf))) {
         toast("앱에서 이어서 진행해요");
         return;
       }
       const kept = parseSeq(readRaw());
-      if (kept && kept.lineId === id) {
+      // 오늘 줄은 하루 내내 id 가 같아요: 멈춘 뒤 훈련을 바꿨으면 새로 시작해요.
+      if (kept && kept.lineId === id && (!isToday || !line || sameLine(kept, line))) {
         keep(kept);
         return;
       }
       if (!line || !line.blocks.some((block) => !block.suggested)) {
-        toast("이 운동 줄을 이 기기에서 찾지 못했어요");
+        toast(isToday ? "오늘 담은 훈련 없음" : "이 운동 줄을 이 기기에서 찾지 못했어요");
         return;
       }
       begin(line);

@@ -1,7 +1,9 @@
-// 내 플랜 판(/plan, ⑱-3 · 4 · 16 · 18) · 플랜 만들기(/plan/new)를 정적 결과(dist/static)에서 브라우저로 눌러 본다.
-// 1) 11폭(⑱-15): 화면 꼴(폰 · 태블릿 세로 · 가로 · PC 3단) · 하루 3개(⑱-13) · 가로 넘침 · 겹침 · 잘림(fitcheck) · 글자 가운데 · 하단바 가림 0
-// 2) 키보드로 옮기기 → 새로고침 뒤 남음 · 되돌리기 · 서랍 ＋ → 칸 · 마우스로 서랍 카드 끌어 칸에 놓기 · 폰 미리보기 같은 자료
-// 3) 플랜 1차 고침: 단계 주소(?step=) · 뒤로 · 새로고침 · ✕ · Esc · 기기 저장 → 판에 플랜 블록 · 그만두기(새로고침 뒤에도) · 예시 러너 없음 · 수준 이름
+// 내 플랜(/plan, 12/20 다섯째 판 · 2주 달력) · 플랜 만들기(/plan/new)를 정적 결과(dist/static)에서 브라우저로 눌러 본다.
+// 1) 13폭: 폭에 맞는 화면 한 벌(PC 1180~ · 태블릿 768~1179 · 모바일 ~767) · 이번 주 일곱 칸(모바일은 일곱 줄) · 하루에 러닝 + 근력 ·
+//    가로 넘침 · 겹침 · 잘림(fitcheck) · 글자 가운데 · 하단바 · 오늘 띠 가림 0 · 옛 판(서랍 · 플랜 모음 · 폰 ＋) 없음
+// 2) 키보드만으로 내일에 담기 → 새로고침 뒤 남음 · /train/ 과 같은 자료
+// 3) 플랜 만들기: 단계 주소(?step=) · 뒤로 · 새로고침 · ✕ · Esc · 기기 저장 → 프로그램 탭에 그 프로그램 · 달력 자료에는 안 섞임 · 그만두기(새로고침 뒤에도) · 예시 러너 없음 · 수준 이름
+// 담기 · 끌기 · 되돌리기 · 프로그램 등록은 e2e-page-train-week.mjs 가 본다.
 // `npm run test:e2e` 가 프리렌더와 scripts/e2e.mjs 다음에 돌린다. 축 · 콘솔 오류 0.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -9,7 +11,6 @@ import { chromium, webkit } from "playwright";
 import { startStaticServer } from "./serve-static.mjs";
 import { stubKmaWeather } from "./e2e-weather-stub.mjs";
 import { pinPreviewDay } from "./e2e-preview-day.mjs";
-import { premiumVisible } from "./site-routes.mjs";
 
 const browserType = process.env.BROWSER === "webkit" ? webkit : chromium;
 const externalBase = process.env.BASE_URL;
@@ -21,24 +22,29 @@ const fitSource = await readFile(new URL("./lib/fitcheck.js", import.meta.url), 
 const DAYS_KEY = "robom:days:v1";
 const PLAN_KEY = "robom:plan:v2";
 const SIZES = [[320, 700], [360, 780], [390, 844], [430, 932], [768, 1024], [800, 1100], [820, 1180], [1024, 768], [1180, 820], [1280, 800], [1440, 900], [1680, 1000], [1920, 1080]];
-const layoutOf = (w) => (w >= 1440 ? "pc" : w >= 1024 ? "wide" : w >= 600 ? "tall" : "phone");
+const deviceOf = (w) => (w >= 1180 ? "pc" : w >= 768 ? "tablet" : "mobile");
+/** 옛 판(⑱-3 · 4)의 조각: 하나도 남아 있으면 안 됨. */
+const GONE = ".pd, .pd-grid, .pd-drawer, .pd-fab, .pd-line, .pd-phone, .plan-gallery, .plan-gfilters, .plan-gcard";
 
 // 이번 주(일 ~ 토) · 오늘(한국)
 const today = new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10);
 const dayNum = (iso) => Math.floor(Date.parse(`${iso}T00:00:00Z`) / 86_400_000);
 const isoOf = (n) => new Date(n * 86_400_000).toISOString().slice(0, 10);
 const sunday = isoOf(dayNum(today) - new Date(`${today}T00:00:00Z`).getUTCDay());
-const other = today === sunday ? isoOf(dayNum(sunday) + 1) : sunday; // 같은 주 다른 날
-const tempo = { mode: "run", kind: "tempo", min: 30, steps: [{ kind: "jog", min: 5, effort: 1 }, { kind: "tempo", min: 20, effort: 3 }, { kind: "jog", min: 5, effort: 1 }], source: "fit" };
+const week = Array.from({ length: 7 }, (_, index) => isoOf(dayNum(sunday) + index));
+const other = today === sunday ? week[1] : sunday; // 같은 주 다른 날
+const tomorrow = isoOf(dayNum(today) + 1);
+const WD = ["일", "월", "화", "수", "목", "금", "토"];
+const labelOf = (iso) => `${WD[new Date(`${iso}T00:00:00Z`).getUTCDay()]} ${Number(iso.slice(5, 7))}/${Number(iso.slice(8))}`;
+const run = (id, title, kind, min, steps) => ({ id, kind: "run", title, min, workout: { mode: "run", kind, min, steps, source: "custom" } });
 const SEED = JSON.stringify({
   v: 1,
   lines: [
     { id: "l-today", date: today, slot: null, updatedAt: 1, blocks: [
-      { id: "b-tempo", kind: "run", title: "템포런", min: 30, workout: tempo },
-      { id: "b-gym", kind: "strength", title: "근력 10분", min: 15, moves: [{ moveId: "squat", reps: 12, sets: 2, restSec: 45 }] },
-      { id: "b-cool", kind: "cooldown", title: "마무리 5분", min: 5 },
+      run("b-tempo", "20분 지속주", "tempo", 40, [{ kind: "warmup", min: 10, effort: 1 }, { kind: "tempo", min: 20, effort: 2 }, { kind: "cooldown", min: 10, effort: 1 }]),
+      { id: "b-gym", kind: "strength", title: "코어", min: 10, routineId: "tw:coreA", moves: [{ moveId: "plank", sec: 40, sets: 2, restSec: 20 }, { moveId: "dead-bug", reps: 8, sets: 2, restSec: 20 }] },
     ] },
-    { id: "l-other", date: other, slot: null, updatedAt: 1, blocks: [{ id: "b-easy", kind: "run", title: "이지런", min: 40, workout: { ...tempo, kind: "easy", min: 40, steps: [{ kind: "easy", min: 40, effort: 1 }] } }] },
+    { id: "l-other", date: other, slot: null, updatedAt: 1, blocks: [run("b-easy", "40분 이지런", "easy", 40, [{ kind: "easy", min: 40, effort: 1 }])] },
   ],
   gone: [], mine: [], undo: null,
 });
@@ -56,15 +62,33 @@ async function open(page, path) {
   await page.waitForFunction(() => { const button = document.querySelector("main button, .sh-page button"); return Boolean(button) && Object.keys(button).some((key) => key.startsWith("__react")); });
   return response;
 }
-async function openBoard(page) {
-  const response = await open(page, "/plan/");
-  await page.locator(".pd-grid").waitFor();
+const tabs = (page) => page.getByRole("tablist", { name: "훈련" });
+async function openBoard(page, path = "/plan/") {
+  const response = await open(page, path);
+  await tabs(page).waitFor();
   return response;
 }
-/** 겹침: 누르는 것 · 칩 · 카드끼리 1px 넘게 겹치면 안 됨(안팎 관계는 빼고). */
+/** 그날 칸에 표를 붙여 찾는다: 놓는 곳(data-tw-drop) 가운데 큰 것, 지난날은 이름("화 12/22"). */
+async function markDays(page, dates) {
+  return page.evaluate((list) => {
+    const area = (el) => { const r = el.getBoundingClientRect(); return r.width * r.height; };
+    const big = (els) => [...els].filter((el) => area(el) > 0).sort((a, b) => area(b) - area(a))[0];
+    document.querySelectorAll("[data-e2e-day]").forEach((el) => el.removeAttribute("data-e2e-day"));
+    return list.map(([iso, label]) => {
+      const el = big(document.querySelectorAll(`main [data-tw-drop="${iso}"]`))
+        ?? big([...document.querySelectorAll("main *")].filter((node) => Object.values(node.dataset).includes(iso)))
+        ?? big([...document.querySelectorAll("main [aria-label]")].filter((node) => node.getAttribute("aria-label").startsWith(label)));
+      el?.setAttribute("data-e2e-day", iso);
+      const r = el?.getBoundingClientRect();
+      return r ? { iso, x: r.x, y: r.y, w: r.width, h: r.height } : { iso };
+    });
+  }, dates.map((iso) => [iso, labelOf(iso)]));
+}
+/** 겹침: 누르는 것끼리 1px 넘게 겹치면 안 됨(안팎 관계 · 화면에 떠 있는 띠는 빼고). */
 const overlaps = (page) => page.evaluate(() => {
-  const sel = ".pd-chip, .pd-day-h, .pd-more, .pd-row, .pd-btn, .pd-seg, .pd-icon, .pd-tab, .pd-card, .pd-time, .pd-add, .pd-strip-d, .pd-prow, .pd-day-f, .pd-slot";
-  const els = [...document.querySelectorAll(sel)].filter((el) => { const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return r.width > 0 && r.height > 0 && cs.visibility !== "hidden"; });
+  const floats = (el) => { for (let up = el; up && up !== document.body; up = up.parentElement) if (["fixed", "sticky"].includes(getComputedStyle(up).position)) return true; return false; };
+  const els = [...document.querySelectorAll("main button, main a[href], main [role=switch], main [role=tab]")].filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden" && !floats(el); });
+  const name = (el) => (el.getAttribute("aria-label") || el.textContent).trim().slice(0, 20);
   const out = [];
   for (let i = 0; i < els.length; i += 1) {
     const a = els[i].getBoundingClientRect();
@@ -73,54 +97,67 @@ const overlaps = (page) => page.evaluate(() => {
       const b = els[j].getBoundingClientRect();
       const x = Math.min(a.right, b.right) - Math.max(a.left, b.left);
       const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
-      if (x > 1 && y > 1) out.push(`${els[i].className} × ${els[j].className}`);
+      if (x > 1 && y > 1) out.push(`${name(els[i])} × ${name(els[j])} (${x.toFixed(0)}×${y.toFixed(0)})`);
     }
   }
   return out.slice(0, 5);
 });
-/** 글자 가운데: 칩 · 단추 안 글자 묶음의 가운데가 상자 가운데와 1.5px 안. */
+/** 글자 가운데: 가운데로 맞추는 단추(글자만 든 것)의 글자가 상자 가운데와 1.5px 안. */
 const offCenter = (page) => page.evaluate(() => {
   const out = [];
-  for (const el of document.querySelectorAll(".pd-chip-t, .pd-day-h, .pd-btn, .pd-seg, .pd-time, .pd-tab, .pd-more, .pd-day-f, .pd-phone-start")) {
+  let seen = 0;
+  for (const el of document.querySelectorAll("main button, main a[href]")) {
     const box = el.getBoundingClientRect();
-    if (!box.width || getComputedStyle(el).visibility === "hidden") continue;
+    const cs = getComputedStyle(el);
+    if (!box.width || cs.visibility === "hidden" || el.children.length || !el.textContent.trim()) continue;
+    if (!(cs.display.includes("flex") ? cs.justifyContent === "center" : cs.textAlign === "center")) continue;
     const range = document.createRange();
     range.selectNodeContents(el);
     const text = range.getBoundingClientRect();
     if (!text.width) continue;
+    seen += 1;
     const dx = Math.abs(text.left + text.width / 2 - (box.left + box.width / 2));
     if (dx > 1.5) out.push(`${el.className} "${el.textContent}" ${dx.toFixed(1)}px`);
   }
-  return out.slice(0, 5);
+  return { seen, out: out.slice(0, 5) };
 });
-/** 하단바 · ＋ 가 블록 줄을 덮지 않음: 줄마다 화면 가운데로 굴려 그 점이 줄 안인지 + ＋ 는 하단바 위 + 쪽 끝까지 굴리면 마지막 줄이 하단바 위. */
+/** 하단바 · 오늘 띠가 달력 칸을 덮지 않음: 칸마다 화면 가운데로 굴려 그 점이 칸 안인지 + 쪽 끝까지 굴리면 마지막 줄이 떠 있는 띠 위. */
 const covered = (page) => page.evaluate(async () => {
   const out = [];
   const frame = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
-  for (const row of document.querySelectorAll(".pd-line .pd-row, .pd-line .pd-foot, .pd-day, .pd-strip-d")) {
-    row.scrollIntoView({ block: "center" });
+  for (const cell of document.querySelectorAll("[data-e2e-day]")) {
+    cell.scrollIntoView({ block: "center" });
     await frame();
-    const r = row.getBoundingClientRect();
-    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + Math.min(r.height / 2, 20));
-    if (!hit || !row.contains(hit)) out.push(`${row.className} ← ${hit?.className ?? "없음"}`);
+    const r = cell.getBoundingClientRect();
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + Math.min(r.height / 2, 24));
+    if (!hit || !cell.contains(hit)) out.push(`${cell.dataset.e2eDay} ← ${hit?.className ?? "없음"}`);
   }
-  const tabs = document.querySelector(".sh-tabs");
-  const tabsTop = tabs && getComputedStyle(tabs).display !== "none" ? tabs.getBoundingClientRect().top : innerHeight;
-  const fab = document.querySelector(".pd-fab")?.getBoundingClientRect();
-  if (fab && fab.bottom > tabsTop + 0.5) out.push("＋ 가 하단바에 걸림");
+  const floating = [...document.querySelectorAll("body *")].filter((el) => { const cs = getComputedStyle(el); const r = el.getBoundingClientRect(); return cs.position === "fixed" && cs.visibility !== "hidden" && r.width > innerWidth * 0.6 && r.height > 0 && r.height < innerHeight / 2 && r.bottom > innerHeight - 160; });
   window.scrollTo(0, document.documentElement.scrollHeight);
   await frame();
-  const last = [...document.querySelectorAll("main *")].filter((el) => el.getBoundingClientRect().height > 0).at(-1)?.getBoundingClientRect();
-  if (last && last.bottom > tabsTop + 0.5) out.push("쪽 끝이 하단바 밑");
+  const top = Math.min(innerHeight, ...floating.map((el) => el.getBoundingClientRect().top));
+  const last = Math.max(0, ...[...document.querySelectorAll("main button, main a[href]")].filter((el) => !floating.some((bar) => bar.contains(el)) && el.getBoundingClientRect().height > 0 && getComputedStyle(el).visibility !== "hidden").map((el) => el.getBoundingClientRect().bottom));
+  if (last > top + 0.5) out.push(`쪽 끝이 떠 있는 띠 밑(${last.toFixed(0)} > ${top.toFixed(0)})`);
   window.scrollTo(0, 0);
   return out;
 });
+/** 글자 맞춤(scripts/lib/fitcheck.js): 떠 있는 띠가 본문을 덮지 않게 쪽 전체 높이로 늘려서 main 안을 잰다(거르는 것 없음). */
 async function fit(page, name) {
+  await page.evaluate(() => document.fonts?.ready);
+  const size = page.viewportSize();
+  let full = size.height;
+  for (let i = 0; i < 3; i += 1) {
+    const next = await page.evaluate(() => Math.min(document.documentElement.scrollHeight, 16000));
+    if (next <= full) break;
+    full = next;
+    await page.setViewportSize({ width: size.width, height: full });
+    await page.waitForTimeout(300);
+  }
   await page.evaluate(fitSource);
-  const found = await page.evaluate(() => window.__fitcheck(document.querySelector(".pd")).filter((item) => item.type !== "cover"));
+  const found = await page.evaluate(() => window.__fitcheck(document.querySelector("main")));
+  if (full > size.height) { await page.setViewportSize(size); await page.waitForTimeout(150); }
   assert.deepEqual(found, [], `${name} 글자 맞춤: ${JSON.stringify(found.slice(0, 5))}`);
 }
-const todayCount = (page, layout) => (layout === "phone" ? page.locator(".pd-line .pd-row").count() : page.locator(".pd-day[data-today] .pd-cell > .drag-row").count());
 
 const server = externalBase ? null : await startStaticServer({ port });
 const browser = await browserType.launch(process.env.PW_EXECUTABLE_PATH ? { executablePath: process.env.PW_EXECUTABLE_PATH } : {});
@@ -141,161 +178,91 @@ async function newPage(width, height, { seed = true } = {}) {
   page.on("response", (response) => { if (response.status() >= 400) http.push(`${response.status()} ${response.url()}`); });
   return { context, page, errors, http };
 }
+const store = (page, key) => page.evaluate((name) => JSON.parse(localStorage.getItem(name) ?? "null"), key);
+const titlesOn = async (page, date) => ((await store(page, DAYS_KEY))?.lines ?? []).filter((line) => line.date === date).flatMap((line) => line.blocks).filter((block) => !block.suggested).map((block) => block.title);
+const programBlocks = async (page) => ((await store(page, DAYS_KEY))?.lines ?? []).flatMap((line) => line.blocks).filter((block) => block.program).length;
+/** 탭을 열고 그 안 글이 want 에 맞을 때까지. */
+async function programTab(page, want, name) {
+  await tabs(page).getByRole("tab", { name: "프로그램", exact: true }).click();
+  await page.waitForFunction((source) => new RegExp(source).test(document.querySelector("main")?.innerText ?? ""), want.source, { timeout: 10_000 }).catch(async () => assert.fail(`${name}: 프로그램 탭에 ${want} 없음 — ${(await page.locator("main").innerText()).replace(/\s+/g, " ").slice(0, 300)}`));
+}
+const visibleButton = (page, name) => page.locator("main").getByRole("button", { name, exact: true }).filter({ visible: true });
 
 try {
-  // ── 1) 11폭 화면 꼴 · 하루 3개 · 겹침 · 잘림 · 가운데 · 하단바 ──
+  // ── 1) 13폭 화면 꼴 · 일곱 칸 · 하루에 러닝 + 근력 · 겹침 · 잘림 · 가운데 · 하단바 · 오늘 띠 ──
   for (const [width, height] of SIZES) {
     const { context, page, errors, http } = await newPage(width, height);
-    const layout = layoutOf(width);
+    const device = deviceOf(width);
     assert.equal((await openBoard(page))?.status(), 200);
     assert.equal(await page.locator("h1").innerText(), "내 플랜");
-    assert.equal(await page.locator(".pd-grid").getAttribute("data-layout"), layout, `${width}: 화면 꼴`);
-    assert.equal(await page.locator(".pd-drawer").count(), layout === "pc" ? 1 : 0, `${width}: 왼쪽 서랍은 PC만`);
-    assert.equal(await page.locator(".pd-phone").count(), layout === "pc" || layout === "wide" ? 1 : 0, `${width}: 폰 미리보기(폰 · 태블릿 세로 없음)`);
-    assert.equal(await page.locator(".pd-week").count(), layout === "phone" ? 0 : 1, `${width}: 주간 판`);
-    assert.equal(await page.locator(".pd-strip").count(), layout === "phone" ? 1 : 0, `${width}: 날짜 칩 줄`);
-    assert.equal(await todayCount(page, layout), 3, `${width}: 오늘 블록 3개`);
-    assert.equal(await page.locator(".pd-line .pd-row").count(), 3, `${width}: 오늘 블록 줄 3개`);
-    assert.match(await page.locator(".pd-line-total").innerText(), /50\s*분/, `${width}: 하루 합계 30 + 15 + 5`);
-    if (layout === "pc") {
-      // 3단(⑱-15 ㄹ): 서랍 248 · 주간 판 · 폰 미리보기 304 가 다 보이고, 판은 가로로 넘치지 않아요.
-      const boxes = await page.evaluate(() => [".pd-drawer", ".pd-center", ".pd-phone"].map((sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return { left: r.left, right: r.right, w: r.width }; }));
-      assert.ok(boxes.every((box) => box.left >= 0 && box.right <= width + 0.5), `${width}: 세 칸이 화면 안 ${JSON.stringify(boxes)}`);
-      assert.ok(boxes[0].right <= boxes[1].left && boxes[1].right <= boxes[2].left, `${width}: 세 칸 나란히`);
-      assert.equal(Math.round(boxes[0].w), 248, `${width}: 서랍 248`);
-      assert.equal(Math.round(boxes[2].w), 304, `${width}: 미리보기 304`);
-      assert.equal(await page.evaluate(() => { const el = document.querySelector(".pd-week-scroll"); return el.scrollWidth <= el.clientWidth + 1; }), true, `${width}: 주간 판 가로 넘침 0`);
+    assert.deepEqual(await page.locator("[data-tw-device]").evaluateAll((els) => els.map((el) => el.dataset.twDevice)), [device], `${width}: 폭에 맞는 화면 한 벌만`);
+    assert.deepEqual(await tabs(page).getByRole("tab").allInnerTexts(), ["내 플랜", "러닝", "근력", "프로그램"], `${width}: 탭 넷(식단 없음)`);
+    assert.equal((await tabs(page).locator('[aria-selected="true"]').innerText()).trim(), "내 플랜", `${width}: /plan/ 은 내 플랜이 먼저`);
+    assert.equal(await page.locator(GONE).count(), 0, `${width}: 옛 판 없음`);
+    const days = await markDays(page, week);
+    assert.deepEqual(days.filter((day) => day.w === undefined).map((day) => day.iso), [], `${width}: 이번 주 일곱 칸`);
+    const spread = (values) => Math.max(...values) - Math.min(...values);
+    if (device === "mobile") {
+      assert.ok(spread(days.map((day) => day.x)) <= 1 && days.every((day, index) => !index || day.y >= days[index - 1].y + days[index - 1].h - 1), `${width}: 일~토 일곱 줄이 차례로 ${JSON.stringify(days)}`);
+    } else {
+      assert.ok(days.every((day, index) => !index || day.x >= days[index - 1].x + days[index - 1].w - 1) && spread(days.map((day) => day.y)) <= 1, `${width}: 일~토 일곱 칸이 한 줄로 ${JSON.stringify(days)}`);
+      assert.ok(spread(days.map((day) => day.w)) <= 2, `${width}: 일곱 칸 너비 같음 ${JSON.stringify(days.map((day) => day.w))}`);
+      assert.ok(days.every((day) => day.x >= -0.5 && day.x + day.w <= width + 0.5), `${width}: 일곱 칸이 화면 안`);
     }
-    if (layout !== "phone") {
-      const chips = page.locator(".pd-day[data-today] .pd-chip");
-      for (let i = 0; i < 3; i += 1) assert.equal(await chips.nth(i).isVisible(), true, `${width}: 칩 ${i + 1} 보임`);
-      const art = await chips.first().locator(".pd-art").boundingBox();
-      assert.ok(art && Math.round(art.width) === 56 && Math.round(art.height) === 36, `${width}: 칩 그림 56×36`);
-    }
-    if (layout === "pc" || layout === "wide") {
-      assert.match(await page.locator(".pd-phone-flow").innerText(), /① 템포런 30\s*분 → ② 근력 15\s*분/, `${width}: 폰 미리보기 첫 화면`);
-      assert.equal(await page.locator(".pd-phone-start").isVisible(), true);
-    }
-    assert.equal(await page.locator(".ui-btn--primary:visible").count(), 1, `${width}: 보이는 코랄 단추 하나`);
+    const todayText = await page.locator(`[data-e2e-day="${today}"]`).innerText();
+    assert.match(todayText, /20분 지속주/, `${width}: 오늘 칸에 러닝`);
+    assert.match(todayText, /코어/, `${width}: 오늘 칸에 근력`);
+    assert.match(await page.locator(`[data-e2e-day="${other}"]`).innerText(), /40분 이지런/, `${width}: 다른 날 러닝`);
     assert.equal(await noOverflow(page), true, `${width}: 가로 넘침`);
     assert.deepEqual(await overlaps(page), [], `${width}: 겹침`);
-    assert.deepEqual(await offCenter(page), [], `${width}: 글자 가운데`);
-    assert.deepEqual(await covered(page), [], `${width}: 하단바 · ＋ 가림`);
-    const small = await page.evaluate(() => [...document.querySelectorAll(".pd button, .pd [role='tab'], .pd-fab")].filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && (r.width < 43.5 || r.height < 43.5); }).map((el) => `${el.className} ${Math.round(el.getBoundingClientRect().width)}×${Math.round(el.getBoundingClientRect().height)}`));
-    assert.deepEqual(small, [], `${width}: 누르는 곳 44px`);
-    if (layout === "phone") {
-      const minFont = await page.evaluate(() => Math.min(...[...document.querySelectorAll(".pd *")].filter((el) => el.childNodes.length && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && el.getBoundingClientRect().width > 0).map((el) => parseFloat(getComputedStyle(el).fontSize))));
-      assert.ok(minFont >= 13, `${width}: 폰 글자 13px 이상(${minFont})`);
-    }
-    // 플랜 고르기: 내 답이 없으면 추천 딱지 없이 수준 순서 + [목표 고르기]
-    assert.equal(await page.locator('.plan-gask a[href="/plan/new/"]').count(), 1, `${width}: 목표 고르기`);
-    assert.equal(await page.locator('.plan-gfilters button:has-text("추천")').count(), 0, `${width}: 답이 없으면 추천 없음`);
-    assert.equal(await page.locator('.plan-g-tags .ui-chip:has-text("내 등급")').count(), 0, `${width}: 내 등급 딱지 0`);
-    await fit(page, `/plan ${width}`);
-    if (width === 1440 || width === 1920 || width === 390 || width === 820) await axe(page, `/plan ${width}`);
-    // 22-P1(§65-1): 헬스 고르기는 열림이면 주차표가 있는 6개만(이름뿐인 14개 숨김) · 옛 길(paid)이면 20개.
-    await page.locator('.plan-gfilters button:has-text("헬스")').click();
-    assert.equal(await page.locator(".plan-gcard").count(), premiumVisible ? 20 : 6, `${width}: 헬스 고르기`);
-    if (!premiumVisible) assert.equal(await page.locator(".plan-gallery .ui-pchip").count(), 0, `${width}: 헬스 고르기 프리미엄 칩 0`);
-    assert.equal(await noOverflow(page), true, `${width}: 헬스 고르기 뒤 가로 넘침`);
+    const centers = await offCenter(page);
+    assert.deepEqual(centers.out, [], `${width}: 글자 가운데`);
+    assert.ok(centers.seen >= 1, `${width}: 가운데를 잰 단추 ${centers.seen}`);
+    assert.deepEqual(await covered(page), [], `${width}: 하단바 · 오늘 띠 가림`);
+    await fit(page, `${width}`);
+    if ([320, 390, 820, 1440, 1920].includes(width)) await axe(page, `/plan ${width}`);
     assert.deepEqual(errors, [], `${width}: 콘솔 오류 · 400 넘는 응답 ${JSON.stringify(http)}`);
     await context.close();
   }
 
-  // ── 2) 옮기기 · 되돌리기 · 서랍 넣기 · 마우스 끌기 ──
-  for (const [width, height] of [[1440, 900], [1180, 820], [820, 1180], [390, 844]]) {
+  // ── 2) 키보드만으로 내일에 담기 → 새로고침 뒤 남음 · /train/ 과 같은 자료 ──
+  for (const [width, height] of [[1440, 900], [820, 1180], [390, 844]]) {
     const { context, page, errors, http } = await newPage(width, height);
-    const layout = layoutOf(width);
     await openBoard(page);
-    const names = () => page.locator(".pd-line .pd-row .pd-row-t b").allInnerTexts();
-    assert.deepEqual(await names(), ["템포런", "근력 10분", "마무리 5분"], `${width}: 처음 순서`);
-
-    // 키보드: 첫 블록을 들어 한 칸 아래로 → 놓기(PC · 태블릿은 칩, 폰은 ≡ 손잡이)
-    const handle = layout === "phone" ? page.locator(".pd-line .pd-row .drag-handle").first() : page.locator(".pd-day[data-today] .pd-chip").first();
-    await handle.focus();
-    await page.keyboard.press("Space");
-    await page.keyboard.press("ArrowDown");
-    await page.keyboard.press("Space");
-    await page.waitForFunction(() => document.querySelector(".pd-line .pd-row .pd-row-t b")?.textContent === "근력 10분");
-    assert.deepEqual(await names(), ["근력 10분", "템포런", "마무리 5분"], `${width}: 키보드로 옮김`);
-    if (layout === "pc" || layout === "wide") assert.match(await page.locator(".pd-phone-flow").innerText(), /① 근력 15\s*분 → ② 템포런/, `${width}: 폰 미리보기도 곧바로`);
-    if (layout === "pc" || layout === "wide") assert.match(await page.locator(".pd-sync").innerText(), /이 기기에 저장됨/, `${width}: 사실대로 기기 저장`);
+    if (dayNum(tomorrow) > dayNum(week[6]) && deviceOf(width) !== "pc") await visibleButton(page, /^(다음 주|뒤 주)$/).first().press("Enter"); // 토요일에는 내일이 다음 주
+    await markDays(page, [tomorrow]);
+    const had = await titlesOn(page, tomorrow);
+    const add = page.locator(`[data-e2e-day="${tomorrow}"]`).getByRole("button", { name: /(담기|넣기)$/ }).filter({ visible: true }).first();
+    await add.focus();
+    await page.keyboard.press("Enter");
+    const picker = page.locator('[role="dialog"], .twt-drawer').filter({ visible: true }).first();
+    await picker.waitFor();
+    const pick = picker.getByRole("button", { name: /지속주.*담기$/ }).filter({ visible: true }).first();
+    await pick.focus();
+    assert.equal(await pick.evaluate((el) => document.activeElement === el), true, `${width}: 고르기 판 단추에 초점`);
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(([key, date]) => (JSON.parse(localStorage.getItem(key) || "null")?.lines ?? []).some((line) => line.date === date && line.blocks.some((block) => /지속주/.test(block.title))), [DAYS_KEY, tomorrow]);
+    const now = await titlesOn(page, tomorrow);
+    assert.equal(now.filter((title) => /지속주|이지런/.test(title)).length, 1, `${width}: 하루에 러닝 하나(전 ${had} → 뒤 ${now})`);
     await page.reload({ waitUntil: "domcontentloaded" });
-    await page.locator(".pd-grid").waitFor();
-    assert.deepEqual(await names(), ["근력 10분", "템포런", "마무리 5분"], `${width}: 새로고침 뒤 남음`);
-
-    // 되돌리기(5초 띠)
-    await handle.focus();
-    await page.keyboard.press("Space");
-    await page.keyboard.press("ArrowDown");
-    await page.keyboard.press("Space");
-    await page.waitForFunction(() => document.querySelector(".pd-line .pd-row .pd-row-t b")?.textContent === "템포런");
-    await page.locator(".drag-undo:not(.pd-undo) .drag-undo-btn").click();
-    await page.waitForFunction(() => document.querySelector(".pd-line .pd-row .pd-row-t b")?.textContent === "근력 10분");
-    await page.reload({ waitUntil: "domcontentloaded" });
-    await page.locator(".pd-grid").waitFor();
-    assert.deepEqual(await names(), ["근력 10분", "템포런", "마무리 5분"], `${width}: 되돌린 것이 남음`);
-
-    // 서랍 ＋ → 고른 날(오늘) 끝
-    if (layout === "wide" || layout === "tall") await page.locator('.pd-btn--drawer').click();
-    if (layout === "phone") await page.locator(".pd-fab").click();
-    const drawer = page.locator(layout === "phone" ? "dialog[open]" : layout === "pc" ? ".pd-drawer" : ".pd-panel");
-    await drawer.locator('.pd-tab:text-is("근력")').click();
-    await drawer.locator(".pd-card").first().locator(".pd-add").click();
-    await page.waitForFunction(() => document.querySelectorAll(".pd-line .pd-row").length === 4);
-    if (layout !== "phone") assert.equal(await page.locator(".pd-day[data-today] .pd-more").innerText(), "+1", `${width}: 넘치면 +1`);
-    if (layout === "phone") await page.keyboard.press("Escape");
-    else if (layout !== "pc") await page.locator('.pd-panel [aria-label="닫기"]').click();
-    assert.equal(await page.locator(".pd-panel").count(), 0, `${width}: 서랍 닫힘`);
-
-    // 마우스 끌기: PC 서랍 카드 → 다른 날 칸
-    if (layout === "pc") {
-      const card = page.locator('.pd-drawer .pd-card').first();
-      const before = await page.locator(`.pd-day:not([data-today]) .pd-cell`).first().locator("> .drag-row").count();
-      const target = page.locator(".pd-day:not([data-today]) .pd-cell").first();
-      const a = await card.boundingBox();
-      const b = await target.boundingBox();
-      const [tx, ty] = [b.x + b.width / 2, b.y + Math.min(b.height - 8, 30)];
-      // 실패하면 무엇이 막았는지 남겨요: 끌기 상태 · 칸 테두리(data-drop) · 놓는 점 아래 요소 · 읽어 준 말 · 토스트.
-      const state = () => page.evaluate(([x, y]) => {
-        const cell = document.querySelector(".pd-day:not([data-today]) .pd-cell");
-        const path = [];
-        for (let el = document.elementFromPoint(x, y); el && path.length < 4; el = el.parentElement) path.push(`${el.tagName.toLowerCase()}.${String(el.className).trim().replace(/\s+/g, ".")}`);
-        return {
-          dragging: !!document.querySelector(".drag-board[data-dragging]"), ghost: !!document.querySelector(".drag-ghost"),
-          drop: cell?.getAttribute("data-drop") ?? null, rows: cell?.querySelectorAll(":scope > .drag-row").length ?? -1, at: path.join(" < "),
-          said: document.querySelector('.drag-board p[role="status"]')?.textContent ?? "", toast: [...document.querySelectorAll(".ui-toast")].map((el) => el.textContent).join(" | "),
-          scroll: [window.scrollX, window.scrollY], point: [x, y],
-        };
-      }, [tx, ty]);
-      const step = async (what, fn, arg) => {
-        try { await page.waitForFunction(fn, arg); } catch (error) { throw new Error(`${width}: 마우스 끌기 — ${what}: ${JSON.stringify(await state())}`, { cause: error }); }
-      };
-      await page.mouse.move(a.x + a.width / 3, a.y + a.height / 2);
-      await page.mouse.down();
-      await page.mouse.move(a.x + a.width / 3 + 20, a.y + a.height / 2 + 10, { steps: 4 });
-      // 사람처럼: 카드가 들린 것을 보고 옮기고, 칸이 놓일 곳으로 밝아진 것을 보고 손을 떼요.
-      await step("끌기 시작", () => !!document.querySelector(".drag-board[data-dragging] .drag-ghost"));
-      await page.mouse.move(tx, ty, { steps: 12 });
-      await step("칸 위", () => document.querySelector(".pd-day:not([data-today]) .pd-cell")?.getAttribute("data-drop") === "over");
-      await page.mouse.up();
-      await step("놓은 뒤 한 줄 더", ([n]) => document.querySelector(".pd-day:not([data-today]) .pd-cell").querySelectorAll(":scope > .drag-row").length === n + 1, [before]);
-    }
-    assert.equal(await noOverflow(page), true, `${width}: 넣은 뒤 가로 넘침`);
-    assert.deepEqual(await overlaps(page), [], `${width}: 넣은 뒤 겹침`);
+    await tabs(page).waitFor();
+    assert.deepEqual(await titlesOn(page, tomorrow), now, `${width}: 새로고침 뒤 남음`);
+    // 러닝 화면(/train/)의 내 플랜 탭도 같은 자료
+    await openBoard(page, "/train/");
+    await tabs(page).getByRole("tab", { name: "내 플랜", exact: true }).click();
+    await markDays(page, [today]);
+    assert.match(await page.locator(`[data-e2e-day="${today}"]`).innerText(), /20분 지속주[\s\S]*코어/, `${width}: /train/ 에서도 같은 오늘`);
     assert.deepEqual(errors, [], `${width}: 콘솔 오류 · 400 넘는 응답 ${JSON.stringify(http)}`);
     await context.close();
   }
 
-  // ── 3) 플랜 1차 고침: 단계 주소 · ✕ · Esc · 기기 저장 · 그만두기 · 예시 러너 · 수준 이름 ──
+  // ── 3) 플랜 만들기: 단계 주소 · ✕ · Esc · 기기 저장 → 프로그램 탭 · 그만두기 · 예시 러너 · 수준 이름 ──
   for (const [width, height] of [[1440, 900], [390, 844]]) {
     const { context, page, errors, http } = await newPage(width, height, { seed: false });
-    await openBoard(page);
-    assert.equal(await page.locator(".pd-line .pd-row").count(), 0, `${width}: 빈 판`);
-    await page.locator('.ui-head a:has-text("플랜 시작하기")').click();
-    await page.waitForURL(/\/plan\/new\/\?step=1/);
+    await open(page, "/plan/new/?step=1");
     await page.locator(".plan-go").waitFor();
     assert.equal(await page.locator('.plan-go-opt b:text-is("처음")').count(), 0, "옛 수준 이름 없음");
+    await page.waitForFunction(() => Object.keys(document.querySelector(".plan-go-opt") ?? {}).some((key) => key.startsWith("__react")));
     await page.locator('.plan-go-opt:has(b:text-is("10K"))').click();
     await page.waitForURL(/step=2&dist=10K/);
     assert.deepEqual(await page.locator(".plan-go-opt b").allInnerTexts(), ["입문", "초급", "중급", "고급"], `${width}: 수준 이름 한 벌`);
@@ -319,15 +286,14 @@ try {
     if (width === 390) await axe(page, "/plan/new 시작 4단계 390");
     await page.locator('.plan-go .ui-btn--primary:has-text("오늘부터 시작하기")').click();
     await page.waitForURL(/\/plan\/$/);
-    await page.locator(".pd-grid").waitFor();
-    await page.waitForFunction(() => /10K/.test(document.querySelector(".pd-head-meta")?.textContent ?? ""));
-    const stored = await page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? "null"), PLAN_KEY);
-    await page.locator('.plan-gfilters button:has-text("추천")').waitFor();
-    assert.equal(await page.locator(".plan-gask").count(), 0, `${width}: 내 답이 있으면 추천`);
+    await tabs(page).waitFor();
+    const stored = await store(page, PLAN_KEY);
     assert.equal(stored?.v, 2, `${width}: 기기 플랜 저장`);
-    const programBlocks = await page.evaluate((key) => (JSON.parse(localStorage.getItem(key) ?? "{}").lines ?? []).flatMap((line) => line.blocks).filter((block) => block.program).length, DAYS_KEY);
-    const thisWeek = stored.plan.weeks.find((week) => week.sunday === sunday)?.sessions.length ?? 0;
-    assert.equal(programBlocks, thisWeek, `${width}: 이번 주 플랜 훈련이 판에 들어감`);
+    assert.equal(stored.plan.weeks.length, 10, `${width}: 열 주`);
+    await programTab(page, /10K[\s\S]*10주/, `${width}`);
+    assert.ok(await visibleButton(page, "그만두기").count() >= 1, `${width}: 저장한 플랜 = 등록한 프로그램`);
+    assert.equal(await visibleButton(page, "등록").count(), 0, `${width}: 등록한 뒤에는 고르기 화면이 아님`);
+    assert.equal(await programBlocks(page), 0, `${width}: 프로그램 훈련은 내 달력 자료에 섞지 않음`);
 
     // 맞춤 만들기: 예시 러너 없음 · ✕ · Esc · 저장(바꾸기 창)
     await open(page, "/plan/new/");
@@ -346,21 +312,24 @@ try {
     assert.match(await dialog.locator("h2").innerText(), /지금 플랜과 바꾸기/);
     await dialog.locator('button:has-text("지금 플랜과 바꾸기")').click();
     await page.waitForURL(/\/plan\/$/);
-    await page.waitForFunction(() => /5K/.test(document.querySelector(".pd-head-meta")?.textContent ?? ""));
+    await tabs(page).waitFor();
+    await programTab(page, /5K[\s\S]*8주/, `${width} 바꾼 뒤`);
 
-    // 그만두기 → 새로고침 뒤에도 없음, 플랜 블록도 빠짐
-    await page.locator('.ui-head button:has-text("그만두기")').click();
-    await page.locator('dialog[open] button.pd-quit-go').click();
-    await page.locator('.ui-head a:has-text("플랜 시작하기")').waitFor();
+    // 그만두기(한 번 물음) → 새로고침 뒤에도 없음
+    await visibleButton(page, "그만두기").first().click();
+    await page.getByText("그만둘까요?").waitFor();
+    assert.ok(await store(page, PLAN_KEY), `${width}: 묻는 동안에는 그대로`);
+    await visibleButton(page, "그만두기").first().click();
+    await visibleButton(page, "등록").first().waitFor();
     await page.reload({ waitUntil: "domcontentloaded" });
-    await page.locator(".pd-grid").waitFor();
-    assert.equal(await page.locator('.ui-head button:has-text("그만두기")').count(), 0, `${width}: 그만둔 뒤 새로고침`);
+    await programTab(page, /등록/, `${width} 그만둔 뒤`);
+    assert.equal(await visibleButton(page, "그만두기").count(), 0, `${width}: 그만둔 뒤 새로고침`);
     assert.equal(await page.evaluate((key) => localStorage.getItem(key), PLAN_KEY), null);
-    assert.equal(await page.evaluate((key) => (JSON.parse(localStorage.getItem(key) ?? "{}").lines ?? []).flatMap((line) => line.blocks).filter((block) => block.program).length, DAYS_KEY), 0, `${width}: 플랜 블록 빠짐`);
+    assert.equal(await programBlocks(page), 0, `${width}: 플랜 블록 없음`);
     assert.deepEqual(errors, [], `${width}: 콘솔 오류 · 400 넘는 응답 ${JSON.stringify(http)}`);
     await context.close();
   }
-  console.log("plan e2e: 11폭 화면 꼴 · 하루 3개 · 겹침 · 잘림 · 가운데 · 하단바 0 · 키보드 옮기기 → 새로고침 · 되돌리기 · 서랍 ＋ · 마우스 끌기 · 단계 주소 · ✕ · Esc · 기기 저장 · 그만두기 · axe 0 · console error 0");
+  console.log(`plan e2e: ${SIZES.map(([w]) => w).join("·")} 화면 한 벌 · 일곱 칸 · 러닝 + 근력 · 겹침 · 잘림 · 가운데 · 하단바 · 오늘 띠 0 · 옛 판 없음 · 키보드 담기 → 새로고침 · 단계 주소 · ✕ · Esc · 기기 저장 → 프로그램 탭 · 그만두기 · axe 0 · console error 0`);
 } finally {
   await browser.close();
   server?.close();

@@ -252,12 +252,12 @@ export function exampleIndoor(example: PreviewRunner): Session {
   return INDOOR;
 }
 
-/** 훈련 종류 → 훈련 사전(/train/#id) 이름. 근력은 헬스 탭. */
-const WORKOUT_OF: Partial<Record<SessionKind, string>> = { long: "long-run", easy: "easy-run", tempo: "tempo-run", interval: "repeat-1k", recovery: "recovery-run" };
-/** 오늘 훈련을 하는 법을 보는 주소. 실내(러닝머신)는 treadmill-easy, 헬스는 /train/#gym. */
+/** 훈련 종류 → 훈련 화면(/train/#id)의 훈련. 근력은 근력 탭. */
+const WORKOUT_OF: Partial<Record<SessionKind, string>> = { long: "novice-long-75", easy: "mid-easy-45", tempo: "mid-tempo-20", interval: "mid-1k-x5", recovery: "novice-recovery-25" };
+/** 오늘 훈련을 하는 법을 보는 주소. 실내(러닝머신)는 이지런, 근력은 /train/#strength. */
 export function workoutHref(session: Pick<Session, "kind" | "title" | "run">) {
-  if (session.title.startsWith("러닝머신")) return "/train/#treadmill-easy";
-  if (!session.run) return session.kind === "gymA" || session.kind === "gymB" ? "/train/#gym" : "/train/";
+  if (session.title.startsWith("러닝머신")) return `/train/#${WORKOUT_OF.easy}`;
+  if (!session.run) return session.kind === "gymA" || session.kind === "gymB" ? "/train/#strength" : "/train/";
   const id = WORKOUT_OF[session.kind];
   return id ? `/train/#${id}` : "/train/";
 }

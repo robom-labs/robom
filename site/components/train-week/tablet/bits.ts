@@ -1,5 +1,5 @@
 // 태블릿 훈련 화면이 같이 쓰는 작은 셈(그림에만 쓰는 것). 저장 · 훈련 계산은 하지 않아요.
-import { useEffect, useState, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import type { DayCell, GymItem, Payload, Tone, TrainWeekApi } from "@/lib/train-week/types";
 
 const DAYS = ["일", "월", "화", "수", "목", "금", "토"];
@@ -29,27 +29,6 @@ export const gymPayload = (api: TrainWeekApi, cell: DayCell, gym: DayCell["gyms"
   item: findGym(api, gym.id) ?? { id: gym.id ?? gym.blockId, name: gym.name, group: "rest", min: gym.min, sets: 1, use: "", legs: false, moves: [], refs: [] },
   from: { date: cell.date, blockId: gym.blockId },
 });
-
-const signature = (cell: DayCell) => [cell.run?.blockId, cell.run?.item.key, ...cell.extra.map((run) => run.blockId), ...cell.gyms.map((gym) => gym.blockId)].join("|");
-
-/** 훈련표가 막 바뀌었을 때만 참(되돌리기를 잠깐 띄우는 데 써요). 주를 넘겨 본 것은 바뀐 것이 아니에요. */
-export function useJustChanged(cells: readonly DayCell[], ms = 8000) {
-  const now = Object.fromEntries(cells.map((cell) => [cell.date, signature(cell)]));
-  const key = JSON.stringify(now);
-  const [seen, setSeen] = useState({ key, now });
-  const [stamp, setStamp] = useState(0);
-  const [closed, setClosed] = useState(0);
-  if (seen.key !== key) {
-    setSeen({ key, now });
-    if (Object.entries(now).some(([date, value]) => date in seen.now && seen.now[date] !== value)) setStamp(stamp + 1);
-  }
-  useEffect(() => {
-    if (stamp === closed) return;
-    const timer = window.setTimeout(() => setClosed(stamp), ms);
-    return () => window.clearTimeout(timer);
-  }, [stamp, closed, ms]);
-  return stamp !== closed;
-}
 
 /** "30분 이지런" → "30분 이지런과 바꿈" */
 export function swapText(name: string) {

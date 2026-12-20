@@ -6,7 +6,7 @@ import type { DayCell, Selected, TrainWeekApi } from "@/lib/train-week/types";
 import { GymDetail, GymPanel, ProgramPanel, RecordLine, RunDetail, RunPanel, RunRow, Stepper, TrainTabs, UndoBar } from "../parts";
 import { TodayDock, TodaySheet } from "./TodayDock";
 import { WeekBlock, type OpenDay, type Panel, type PickKind } from "./WeekBlock";
-import { findGym, useJustChanged } from "./bits";
+import { findGym } from "./bits";
 
 /** 두 주 아래 상세: 누른 날 → 오늘 → 다음에 할 날. 아무것도 없으면 오늘 시간에 맞는 훈련을 바로 담게 보여요. */
 function PlanDetail({ api, open, cell }: { api: TrainWeekApi; open: OpenDay; cell: DayCell | null }) {
@@ -29,17 +29,15 @@ export function TabletTrainWeek({ api }: { api: TrainWeekApi }) {
   const [sheet, setSheet] = useState(false);
   const box = useRef<HTMLButtonElement | null>(null);
   const cells = [...strip, ...weeks.flatMap((week) => week.cells)];
-  const changed = useJustChanged(cells);
   const full = (date: string | undefined) => cells.find((cell) => cell.date === date && (cell.run || cell.gyms.length)) ?? null;
   const shown = full(open?.date) ?? full(today) ?? cells.find((cell) => cell.date > today && cell.run) ?? null;
 
   const closeSheet = useCallback(() => { setSheet(false); box.current?.focus({ preventScroll: true }); }, []);
-  const openDay = (next: OpenDay) => setOpen(next);
   /** 띠의 요일을 누르면 내 플랜의 이번 주로 가서 그날을 펼쳐요. 빈 날이면 고르기 판을 열어요. */
   const goDay = (cell: DayCell) => {
     setSheet(false);
     api.setTab("plan");
-    for (let off = api.weekOffset; off < 0; off += 1) api.shiftWeek(1);
+    for (let off = api.weekOffset; off !== 0; off -= Math.sign(off)) api.shiftWeek(off > 0 ? -1 : 1);
     setPanel(cell.empty && cell.canEdit ? { date: cell.date, mode: "pick" } : null);
     if (!cell.empty) setOpen({ date: cell.date, gym: cell.run ? null : cell.gyms[0]?.id ?? null });
   };
@@ -59,7 +57,7 @@ export function TabletTrainWeek({ api }: { api: TrainWeekApi }) {
         <div className="twt-panel" role="tabpanel" aria-labelledby={`tw-tab-${tab}`} data-tab={tab}>
           {tab === "plan" && (
             <>
-              {weeks.map((week, index) => <WeekBlock key={week.sunday} api={api} week={week} first={index === 0} openDay={shown?.date ?? null} onOpen={openDay} panel={panel} setPanel={setPanel} kind={kind} setKind={setKind} />)}
+              {weeks.map((week, index) => <WeekBlock key={week.sunday} api={api} week={week} first={index === 0} openDay={shown?.date ?? null} onOpen={setOpen} panel={panel} setPanel={setPanel} kind={kind} setKind={setKind} />)}
               <PlanDetail api={api} open={open} cell={shown} />
             </>
           )}
@@ -78,7 +76,7 @@ export function TabletTrainWeek({ api }: { api: TrainWeekApi }) {
           {tab === "program" && <ProgramPanel api={api} layout="tablet" />}
         </div>
       </div>
-      {changed && !sheet && api.canUndo && <div className="twt-undo" role="status"><UndoBar api={api} /></div>}
+      {!sheet && api.canUndo && <div className="twt-undo" role="status"><UndoBar api={api} /></div>}
       {sheet && <TodaySheet api={api} onClose={closeSheet} />}
       <TodayDock api={api} open={sheet} setOpen={(next) => (next ? setSheet(true) : closeSheet())} boxRef={box} onDay={goDay} />
     </div>
