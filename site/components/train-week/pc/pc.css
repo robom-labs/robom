@@ -117,8 +117,12 @@
 .twp-ph-head .twp-num b { font-size: var(--fs-display); line-height: 1; }
 .twp-ph-head > small { flex: 1 0 100%; color: var(--c-text-2); font-size: var(--fs-tag); font-weight: var(--fw-bold); text-align: right; }
 /* 남는 자리는 가운데 달리기 칸이 모두 가져가요(run.css 의 tw-hero) */
-.twp-scr > .tw-today { flex: 1 0 auto; }
-.twp-scr :is(.tw-today-empty, .tw-today-drop[data-kind="run"], .tw-today-gym[data-big]) { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; }
+.twp-scr > .twp-ph-body { position: relative; display: flex; flex-direction: column; gap: 6px; flex: 1 0 auto; }
+.twp-ph-body > * { flex: none; }
+.twp-ph-body > .tw-today { flex: 1 0 auto; }
+/* 놓을 자리는 담긴 것 위를 통째로 덮어요: 폰 키가 안 바뀌어 아래 이번 주 칸이 제자리 */
+.twp-ph-body .tw-today-drop { position: absolute; inset: 0; z-index: 2; justify-content: center; }
+.twp-scr :is(.tw-today-empty, .tw-today-gym[data-big]) { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; }
 /* 빈 폰에서 바로 담는 세 줄 */
 .twp-ph-quick { display: grid; gap: 6px; }
 .twp-ph-quick button { display: flex; align-items: center; gap: var(--sp-2); width: 100%; min-height: 50px; padding: 0 var(--sp-3); border: 1px solid var(--c-line); border-radius: var(--rad-md); background: var(--c-surface); font-size: var(--fs-sub); font-weight: var(--fw-heavy); text-align: left; cursor: pointer; }

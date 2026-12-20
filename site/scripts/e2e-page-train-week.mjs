@@ -152,10 +152,11 @@ const tabTo = async (page, key) => {
   const button = seen(tabs.getByRole("button", { name: TAB[key], exact: true }).or(tabs.getByRole("tab", { name: TAB[key], exact: true })).or(tabs.getByRole("link", { name: TAB[key], exact: true })));
   await button.first().click();
 };
-/** 모두 더한 분: [시작 · 50분]. */
+/** 모두 더한 분: 휴대폰은 [시작 · 50분], PC 는 폰 그림 위쪽 큰 숫자(시작은 휴대폰에만 있음). */
 async function total(page) {
   const start = part(page, "start").first();
-  const said = /(\d+)\s*분/.exec(`${await start.getAttribute("aria-label", { timeout: 4000 }).catch(() => "")} ${await text(start)}`);
+  const words = (await start.count()) ? `${await start.getAttribute("aria-label", { timeout: 4000 }).catch(() => "")} ${await text(start)}` : await text(page.locator(".twp-ph-head .twp-num").first());
+  const said = /(\d+)\s*분/.exec(words);
   return said ? Number(said[1]) : -1;
 }
 /** − 값 + 단추. */
@@ -547,7 +548,11 @@ async function runBrowser(name, baseOf) {
     await byName(row(page, /하체/), NAME.put).first().click();
     await ok("＋ 로 근력을 하나 더 담음", await soon(async () => (await outs()) === n + 1), async () => `${n} → ${await outs()}`);
     await ok("달리기는 그대로", /30분 이지런/.test(await phoneText(page)), () => phoneText(page));
-    await dragTo(page, grip(row(page, /코어/), /코어/), await slot(page, FRI));
+    const friday = await slot(page, FRI);
+    const still = (await friday.boundingBox()).y;
+    await dragTo(page, grip(row(page, /코어/), /코어/), friday, { drop: false });
+    await ok("끄는 동안 이번 주 칸이 제자리(셋 담긴 날에도)", Math.abs((await friday.boundingBox()).y - still) < 1, async () => `${still} → ${(await friday.boundingBox()).y}`);
+    await page.mouse.up();
     await ok("근력을 금요일 띠에 끌어 놓음(인터벌은 그대로)", await soon(async () => { const titles = (await saved(page, FRI)).join(); return /코어/.test(titles) && /인터벌/.test(titles); }), async () => (await saved(page, FRI)).join());
     await stepper(panel, "근력 시간", 1).click();
     await ok("한 번에 10 → 15분", await soon(async () => (await text(panel)) !== ten && /15\s*분/.test(await text(panel))), async () => (await text(panel)).slice(0, 160));

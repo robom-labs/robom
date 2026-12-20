@@ -116,13 +116,15 @@ function GymCell({ api, layout, gym, big, onOut }: Base & { gym: TodayGym; big: 
   );
 }
 
-/** 오늘 할 일 줄들(러닝 큰 칸 + 근력 줄 + 빼기). 끌어서 꺼낼 수 있어요. 비었으면 권하는 훈련 하나, 끌어 오는 중이면 놓을 자리. */
+/** 오늘 할 일 줄들(러닝 큰 칸 + 근력 줄 + 빼기). 끌어서 꺼낼 수 있어요. 비었으면 권하는 훈련 하나, 끌어 오는 중이면 놓을 자리.
+    PC 폰은 놓을 자리가 담긴 것 위를 덮어요(폰 키가 그대로라, 끄는 동안 아래 이번 주 칸이 밀리지 않게). */
 export function TodayList({ api, layout }: Base) {
   const { run, gyms, empty, suggest } = api.todayView;
   const { active, over } = useDragState();
   const box = useRef<HTMLUListElement>(null);
   const mine = active?.from === "program-today" || (typeof active?.from === "object" && active.from.date === api.today);
   const coming = active && !mine ? active : null;
+  const swapIn = layout === "pc" ? null : coming;
   const out = (payload: Payload) => { api.takeOut(payload); box.current?.focus({ preventScroll: true }); };
   const swap = coming?.kind === "run" && run && run.key !== coming.item.key ? `${withJosa(run.name)} 바꿈` : "";
   const drop = coming && (
@@ -133,15 +135,16 @@ export function TodayList({ api, layout }: Base) {
   );
   return (
     <ul className="tw-today" data-part="today-list" data-layout={layout} ref={box} tabIndex={-1} aria-label="오늘 할 훈련">
-      {coming?.kind === "run" ? drop : run && <RunCell api={api} layout={layout} item={run} onOut={out} />}
-      {gyms.map((gym, index) => <GymCell key={gym.blockId} api={api} layout={layout} gym={gym} big={!run && !coming && index === 0} onOut={out} />)}
-      {coming?.kind === "gym" && drop}
-      {empty && !coming && (
+      {swapIn?.kind === "run" ? drop : run && <RunCell api={api} layout={layout} item={run} onOut={out} />}
+      {gyms.map((gym, index) => <GymCell key={gym.blockId} api={api} layout={layout} gym={gym} big={!run && !swapIn && index === 0} onOut={out} />)}
+      {swapIn?.kind === "gym" && drop}
+      {empty && !swapIn && (
         <li className="tw-today-empty">
           <b>훈련 담기</b>
           {suggest && <>{layout === "tablet" ? <Track item={suggest} w={TRACK_W[layout]} quiet /> : <RunHero item={suggest} layout={layout} quiet />}<button type="button" className="tw-today-add" onClick={() => api.put({ kind: "run", item: suggest }, api.today)}><IconPlus size={18} />{suggest.name} 담기</button></>}
         </li>
       )}
+      {!swapIn && drop}
     </ul>
   );
 }

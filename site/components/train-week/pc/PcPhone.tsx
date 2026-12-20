@@ -45,9 +45,11 @@ export function PcPhone({ api, onDay }: { api: TrainWeekApi; onDay: (date: strin
             {parts && <small>{parts}</small>}
           </header>
           <SideTabs api={api} layout="pc" />
-          <TodayList api={api} layout="pc" />
-          {!hot && view.empty && <Quick api={api} />}
-          <CareLine api={api} layout="pc" />
+          <div className="twp-ph-body">
+            <TodayList api={api} layout="pc" />
+            {view.empty && <Quick api={api} />}
+            <CareLine api={api} layout="pc" />
+          </div>
         </div>
       </div>
       <section className="twp-strip" aria-label="이번 주">
