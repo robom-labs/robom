@@ -1,5 +1,6 @@
 "use client";
 // 오늘 화면(모바일): 내 훈련표 · 프로그램 고르기, 트랙과 담긴 것, 준비 · 마무리 한 줄, [시작].
+import { useAccountSynced } from "@/components/account/use-server-save";
 import { IconCheck, IconChevronDown } from "@/components/icons";
 import type { TrainWeekApi } from "@/lib/train-week/types";
 import { CareLine, SideTabs, StartButton, TodayList, UndoBar } from "../parts";
@@ -9,11 +10,12 @@ import { PlusIcon } from "./WeekList";
 export function TodayScreen({ api, onClose, onPick }: { api: TrainWeekApi; onClose: () => void; onPick: (date: string) => void }) {
   const view = api.todayView;
   const care = careText(view);
+  const synced = useAccountSynced();
   return (
     <section className="twm-today" aria-label="오늘">
       <div className="twm-today-bar">
         <button type="button" className="twm-back twm-back--icon" data-twm-first="" onClick={onClose} aria-label="닫기"><IconChevronDown size={24} /></button>
-        {api.canUndo ? <UndoBar api={api} /> : <span className="twm-saved">이 폰에만 저장</span>}
+        {api.canUndo ? <UndoBar api={api} /> : <span className="twm-saved">{synced ? "PC와 이어짐" : "이 폰에만 저장"}</span>}
       </div>
       <header className="twm-today-head">
         <div>

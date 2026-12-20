@@ -3,9 +3,9 @@
 // 로그인하면 이 기기에서 아직 안 보낸 날을 한 번 보내고, 화면이 다시 보일 때마다 바뀐 쉬는 날만 받아요.
 // 서버 쪽 쉬는 날은 이 파일의 작은 가게에 두고 useSyncExternalStore 로 읽어요(효과 안에서 setState 안 함).
 import { useEffect, useMemo, useSyncExternalStore } from "react";
+import { useServerSave } from "@/components/account/use-server-save";
 import { useSession } from "@/lib/auth/session";
 import { getLiveDb } from "@/lib/live";
-import { serverSaveOn } from "@/lib/live/server-save";
 import { pullSync, restDates, setRestDay, type SyncRestDay } from "@/lib/live/sync-v2";
 import { addRest, dropRest, mergeRestDays, parseRest, pushDeviceRest, readRest, REST_STORAGE_KEY, restDaysFor, subscribeRest, writeRest } from "@/lib/records/rest";
 
@@ -69,7 +69,8 @@ export type RestDaysView = {
 export function useRestDays(): RestDaysView {
   const session = useSession();
   // 새 서버 저장 스위치가 꺼져 있으면(방침 30일 알림 전) 회원도 손님처럼 이 기기에만 적어요(서버 받기 · 보내기 0).
-  const user = serverSaveOn() && session.status === "signed-in" ? session.user?.id ?? null : null;
+  const saving = useServerSave();
+  const user = saving && session.status === "signed-in" ? session.user?.id ?? null : null;
   const signedIn = user !== null;
   const text = useSyncExternalStore<string | null | undefined>(subscribeRest, rawRest, () => undefined);
   const snapshot = useSyncExternalStore(subscribeServer, () => server, () => null);

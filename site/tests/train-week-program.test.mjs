@@ -20,7 +20,8 @@ const make = (patch = {}) => {
 const opts = { gym: true, gymMin: 10 };
 
 test("고를 수 있는 주: 고른 주는 모두 그 주 수 그대로 만들어짐", () => {
-  assert.deepEqual(DISTS.map(P.weekChoices), [[4, 8, 12], [8, 12], [8, 12], [12]]);
+  assert.deepEqual(DISTS.map((dist) => P.weekChoices(dist, false)), [[4, 8, 12], [8, 12], [8, 12], [12]]);
+  assert.deepEqual(P.weekChoices("10k", true), [4, 8, 12], "기록이 있으면 10K 는 4주부터");
   for (const dist of DISTS) for (const weeks of P.weekChoices(dist)) assert.equal(make({ dist, weeks, nowSec: null, goalSec: null, period: { kind: "weeks", weeks } }).plan.weeks.length, weeks);
 });
 
@@ -51,7 +52,7 @@ test("대회 날에 맞추기: 마지막 날 = 대회 · 짧은 까닭", () => {
   assert.equal(P.programRun(stored, date).name, "10K 대회");
   assert.deepEqual(P.programOn(stored, TODAY), { id: stored.id, title: "10K 48분 깨기", weeks: 11, now: 1, leftDays: 70, raceDate: date });
   assert.equal(P.programRun(make({ dist: "full", nowSec: null, goalSec: null, period: { kind: "race", date: "2027-04-04" } }), "2027-04-04").name, "풀코스 대회");
-  assert.deepEqual(P.makeProgram({ ...base, period: { kind: "race", date: addDaysIso(TODAY, 7) } }), { ok: false, problem: "6주부터" });
+  assert.deepEqual(P.makeProgram({ ...base, period: { kind: "race", date: addDaysIso(TODAY, 7) } }), { ok: false, problem: "4주부터" });
   assert.deepEqual(P.makeProgram({ ...base, period: { kind: "race", date: TODAY } }), { ok: false, problem: "지난 대회" });
   assert.deepEqual(P.makeProgram({ ...base, dist: "full", period: { kind: "weeks", weeks: 8 } }), { ok: false, problem: "12주부터" });
 });

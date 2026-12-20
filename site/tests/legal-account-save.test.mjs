@@ -7,9 +7,11 @@ import test from "node:test";
 
 register("./support/ts-resolve.mjs", import.meta.url);
 
-const { ACCOUNT_SAVE_NOTICE, ACCOUNT_SAVE_NOTICE_DAYS, ACCOUNT_SAVE_NOTICE_POSTED, LEGAL_EFFECTIVE, LEGAL_VERSION, PRIVACY } = await import("../data/legal.ts");
+const { ACCOUNT_SAVE_NOTICE, ACCOUNT_SAVE_NOTICE_DAYS, ACCOUNT_SAVE_NOTICE_POSTED, LEGAL_EFFECTIVE, LEGAL_VERSION, PRIVACY, SAME_ID_NOTICE, SAME_ID_NOTICE_POSTED, koreanDateOf } = await import("../data/legal.ts");
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const FROM = "2027년 1월 13일";
+/** 같은 아이디로 이어 보기(두 번째 공지)의 시행일. */
+const NEXT = koreanDateOf(SAME_ID_NOTICE.effective);
 const section = (id) => PRIVACY.sections.find((item) => item.id === id);
 const tableOf = (id, caption) => section(id).blocks.find((block) => block.kind === "table" && block.caption === caption);
 const texts = (block) => (block.kind === "list" ? block.items : block.kind === "table" ? [] : [block.text]);
@@ -32,10 +34,31 @@ test("15번 공지: 알린 날 · 시행일 · 다섯 가지 · 그 전엔 이 �
   assert.ok(blocks[at - 1].kind === "p" && blocks[at - 1].text.includes("위치 사용 방식이 바뀌어요"), "위치 공지 바로 뒤");
   assert.equal(blocks[at].text, `**[공지 2026년 12월 14일] 계정에 저장하는 것이 늘어요** — 시행 ${FROM}. 시행일부터 로그인한 회원의 **플랜 진행**(끝냄·건너뜀·옮김), **내가 만든 훈련**, **앱 기록 요약**(끝난 시각·종류·거리·시간·느낌·케이던스·오르막·블록 결과), **날짜별 훈련 블록 줄**, **쉬는 날**(날짜·쉬기 켬/끔)을 계정에도 저장 · 쓰는 곳은 기기를 바꿔도 이어 쓰기 · 시행일 전에는 지금처럼 이 기기에만 저장 · 달린 길(좌표)·심박은 시행 뒤에도 서버로 보내지 않음 · 탈퇴하면 계정의 이 자료도 함께 삭제.`);
   const changes = tableOf("changes", "바뀐 기록").table.rows;
-  assert.deepEqual([...changes.at(-1)], ["2판 고침", FROM, "계정에 저장하는 것이 늘어남: 플랜 진행, 내가 만든 훈련, 앱 기록 요약, 날짜별 훈련 블록 줄, 쉬는 날(2026년 12월 14일 알림)"]);
+  assert.deepEqual([...changes.at(-2)], ["2판 고침", FROM, "계정에 저장하는 것이 늘어남: 플랜 진행, 내가 만든 훈련, 앱 기록 요약, 날짜별 훈련 블록 줄, 쉬는 날(2026년 12월 14일 알림)"]);
 });
 
-test("계정 저장을 말하는 곳은 모두 시행일(2027년 1월 13일)을 같은 칸 · 같은 줄에 적음", () => {
+test("15번 두 번째 공지(같은 아이디로 이어 보기): 알린 날 + 30일 · 네 가지 · 몸 값·심박·길 안 보냄 · 스위치는 꺼져 있음", () => {
+  assert.equal(Date.parse(SAME_ID_NOTICE.effective) - Date.parse(SAME_ID_NOTICE_POSTED), 30 * 86_400_000);
+  assert.match(read("../data/legal.ts"), /이 공지가 main 에 올라간 날이에요\. 배포가 다음 날로 넘어가면 이 날짜도 같이 옮겨요[^\n]*\*\/\nexport const SAME_ID_NOTICE_POSTED = "\d{4}-\d{2}-\d{2}";/, "날짜는 한 곳에서만");
+  const blocks = section("changes").blocks;
+  const at = blocks.findIndex((block) => block.kind === "p" && block.text.includes("같은 아이디로 훈련을 이어 봐요"));
+  assert.ok(at > 0 && blocks[at - 1].text.includes("계정에 저장하는 것이 늘어요"), "앞 공지 바로 뒤");
+  const text = blocks[at].text;
+  assert.ok(text.startsWith(`**[공지 ${koreanDateOf(SAME_ID_NOTICE_POSTED)}]`) && text.includes(`시행 ${NEXT}`));
+  for (const word of ["**프로그램**", "**지금 기록과 목표**", "**훈련 화면 설정**", "**훈련 기록 요약**", "시행일 전에는 지금처럼 이 기기에만 저장", "몸무게·나이·심박·달린 길(좌표)은 시행 뒤에도 서버로 보내지 않음", "탈퇴하면 계정의 이 자료도 함께 삭제"]) assert.ok(text.includes(word), word);
+  assert.equal(tableOf("changes", "바뀐 기록").table.rows.at(-1)[1], NEXT);
+  const gate = read("../lib/live/server-save.ts");
+  assert.match(gate, /export const SERVER_SAVE_ON = false;/);
+  assert.match(gate, /export const SAME_ID_ON = false;/);
+  assert.match(gate, /sameIdOn = \(\) => SAME_ID_ON \|\| operator;/);
+  // 운영자 본인 계정만: 서버가 확인한 뒤(is_admin)에만 켜요.
+  const mount = read("../components/account/AccountSync.tsx");
+  assert.ok(mount.indexOf("await checkAdmin(") > 0 && mount.indexOf("await checkAdmin(") < mount.indexOf("setOperatorSave(true)"), "확인 먼저");
+  // 보내는 글에 몸 값 · 심박 · 길이 없음(합치기 쪽 검사는 account-sync.test.mjs).
+  assert.doesNotMatch(read("../lib/account-sync/docs.ts"), /weightKg|hrRest|\bage\b/);
+});
+
+test("계정 저장을 말하는 곳은 모두 시행일(2027년 1월 13일 · 이어 보기는 그 공지의 시행일)을 같은 칸 · 같은 줄에 적음", () => {
   const SAYS = /계정에도?\s*저장/;
   let found = 0;
   for (const { id, blocks } of PRIVACY.sections) {
@@ -44,19 +67,20 @@ test("계정 저장을 말하는 곳은 모두 시행일(2027년 1월 13일)을 
         for (const row of block.table.rows) {
           if (!row.some((cell) => SAYS.test(cell))) continue;
           found += 1;
-          assert.ok(row.some((cell) => cell.includes(FROM)), `${id} 표 "${block.caption}": ${row[0]}`);
+          assert.ok(row.some((cell) => cell.includes(FROM) || cell.includes(NEXT)), `${id} 표 "${block.caption}": ${row[0]}`);
         }
       } else {
         for (const text of texts(block)) {
           if (!SAYS.test(text)) continue;
           found += 1;
-          assert.ok(text.includes(FROM), `${id}: ${text.slice(0, 40)}`);
+          assert.ok(text.includes(FROM) || text.includes(NEXT), `${id}: ${text.slice(0, 40)}`);
         }
       }
     }
   }
   // 15번 공지 · 표 아래 줄 · 기록 문단 · 저장소 표 3줄(log · days · rest) · 바뀐 기록 1줄
-  assert.equal(found, 7, "계정 저장을 말하는 곳 7");
+  // + 이어 보기: 공지 하나 · 저장소 표 3줄(train-week · plan · me)
+  assert.equal(found, 11, "계정 저장을 말하는 곳 11");
   // 날짜 없는 옛 글(④)이 남지 않음.
   assert.ok(!JSON.stringify(PRIVACY).includes("저장 · 로그인하면 앱 기록"), "날짜 없는 기록 문단 없음");
 });
@@ -70,7 +94,7 @@ test("1번 표: 블록 줄 · 쉬는 날 두 줄(코드가 보내는 칸) · 표
   assert.deepEqual(rows[plan + 1], ["날짜별 훈련 블록 줄(날짜·아침/저녁·블록·이름·줄 번호·고친 때)", "훈련 안내, 기기를 바꿔도 이어 쓰기", "계약 이행"]);
   assert.deepEqual(rows[plan + 2], ["쉬는 날(날짜·쉬기 켬/끔·고친 때)", "이어 가기 계산, 기기를 바꿔도 이어 쓰기", "계약 이행"]);
   assert.deepEqual(blocks[at + 1], { kind: "p", text: `**진행** · **내가 만든 훈련** · **날짜별 훈련 블록 줄** · **쉬는 날**은 ${FROM}부터 계정에 저장 · 그 전에는 이 기기에만 둠(15번 공지).` });
-  assert.ok(blocks.some((block) => block.kind === "p" && block.text === `기록은 **이 기기**에 저장 · ${FROM}부터 로그인하면 앱 기록(타이머·워치)의 **요약**(끝난 시각·종류·거리·시간·느낌·케이던스·오르막·블록 결과)을 계정에도 저장 · 달린 길(좌표)·심박은 **기기에만** 둠 · 서버로 안 보냄.`), "기록 문단");
+  assert.ok(blocks.some((block) => block.kind === "p" && block.text === `기록은 **이 기기**에 저장 · ${FROM}부터 로그인하면 앱 기록(타이머·워치)의 **요약**(끝난 시각·종류·거리·시간·느낌·케이던스·오르막·블록 결과)을 계정에도 저장 · 직접 적은 기록의 요약은 ${NEXT}부터 · 달린 길(좌표)·심박은 **기기에만** 둠 · 서버로 안 보냄.`), "기록 문단");
 });
 
 test("표에 적은 칸 = 코드가 보내는 칸: 블록 줄(pushDays · linePayload) · 쉬는 날(setRestDay)", () => {
@@ -85,7 +109,7 @@ test("표에 적은 칸 = 코드가 보내는 칸: 블록 줄(pushDays · linePa
 test("8번 저장소 표: 기록 · 블록 줄은 이 기기 + 시행일부터 계정 · 맞춤 기억 · 쉬는 날 키", () => {
   const rows = tableOf("storage", "브라우저 저장소(이 브라우저 안에 저장 · 계정에도 두는 것은 줄마다 적음)").table.rows.map((row) => [...row]);
   const row = (key) => rows.find(([name]) => name === key);
-  assert.deepEqual(row("robom:log:v1"), ["robom:log:v1", `훈련 기록(날짜·종류·거리·시간·느낌 등) · 이 기기에 저장 · ${FROM}부터 로그인하면 앱 기록의 요약만 계정에도 저장`, "로그아웃하거나 사이트 데이터를 지울 때"]);
+  assert.deepEqual(row("robom:log:v1"), ["robom:log:v1", `훈련 기록(날짜·종류·거리·시간·느낌 등) · 이 기기에 저장 · ${FROM}부터 로그인하면 앱 기록의 요약, ${NEXT}부터는 직접 적은 기록의 요약도 계정에도 저장`, "로그아웃하거나 사이트 데이터를 지울 때"]);
   assert.deepEqual(row("robom:days:v1"), ["robom:days:v1", `날짜별 훈련 블록 줄, 저장한 루틴 · 이 기기에 저장 · ${FROM}부터 로그인하면 블록 줄을 계정에도 저장`, "로그아웃하거나 사이트 데이터를 지울 때"]);
   // 맞춤 기억 · 쉬는 날 키도 로그아웃 목록(lib/auth/session.ts PERSON_KEYS)에 있어요 → "로그아웃하거나 사이트 데이터를 지울 때"(다음 사람 계정으로 앞사람 것이 올라가지 않게).
   assert.deepEqual(row("robom:days-sync:v1"), ["robom:days-sync:v1", "블록 줄을 계정과 맞춘 때(줄 번호와 고친 때만) · 이 기기에만", "로그아웃하거나 사이트 데이터를 지울 때"]);

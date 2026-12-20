@@ -95,7 +95,7 @@ test("기록 상세는 빵부스러기·200m 가린 지도·숫자·목표·1km�
   }
 
   const tempo = textOf(await (await render("/log/2026-12-03-tempo/")).text());
-  for (const value of ["템포런 35분", "12월 3일 템포런", "10K 50분 깨기 · 4주차", "계획대로", "망원한강공원", "6.21", "35:02", "5:39", "156", "174", "372", "+62 XP", "목표와 실제", "5:25~5:35", "심박 구간"]) assert.ok(tempo.includes(value), `템포런 ${value}`);
+  for (const value of ["지속주 35분", "12월 3일 지속주", "10K 50분 깨기 · 4주차", "계획대로", "망원한강공원", "6.21", "35:02", "5:39", "156", "174", "372", "+62 XP", "목표와 실제", "5:25~5:35", "심박 구간"]) assert.ok(tempo.includes(value), `지속주 ${value}`);
   // 기록 출처: 달린 길은 로봄(휴대폰 GPS), 거리·페이스·심박은 워치
   assert.match(tempo, /거리 · 페이스 · 심박 갤럭시 워치/);
   assert.match(tempo, /달린 길 · 휴대폰 GPS 로봄/);
