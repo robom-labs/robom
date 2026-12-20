@@ -1,7 +1,7 @@
 // 멈춘 자리 기기 저장(robom:seq:v1) · 이어 하기 카드 · 날 바뀜(⑱-16 "멈춤 · 나중에 이어 하기").
 // 앱이 꺼지거나 전화로 끊겨도 마지막 저장 때까지 센 자리에서 멈춘 것으로 되살려요.
 import { BLOCK_KINDS, type BlockKind } from "../blocks/types";
-import { secLeft, step, type SeqState } from "./machine";
+import { minLeft, step, type SeqState } from "./machine";
 
 export const SEQ_STORAGE_KEY = "robom:seq:v1";
 export const SEQ_EVENT = "robom:seq";
@@ -96,7 +96,7 @@ export function resumeCard(state: SeqState) {
   return {
     title: state.title,
     blocksLeft: left.map(({ block }) => ({ id: block.id, kind: block.kind, title: block.title, min: block.min })),
-    minLeft: Math.ceil(secLeft(state) / 60 - 1e-9),
+    minLeft: minLeft(state),
     at: current && phase ? { title: current.title, kind: current.kind, phase: phase.name, phaseIndex: state.phase, sec: Math.floor(state.phaseSec) } : null,
     day: state.day,
   };

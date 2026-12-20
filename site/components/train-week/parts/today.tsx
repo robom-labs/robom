@@ -32,7 +32,8 @@ export function SideTabs({ api, layout }: Base) {
   );
 }
 
-/** 준비 운동 5분 · 마무리 5분 · 켬 — 설정 한 줄(누르면 0 · 3 · 5 · 10분). api.todayView.care.show 일 때만. */
+/** 준비 운동 5분 · 마무리 5분 · 켬 — 설정 한 줄(누르면 0 · 3 · 5 · 10분). api.todayView.care.show 일 때만.
+    달리기 전 몸풀기를 담은 날은 그것이 준비 운동이라 마무리만 보여요. */
 export function CareLine({ api, layout }: Base) {
   const { care } = api.todayView;
   if (!care.show) return null;
@@ -41,7 +42,7 @@ export function CareLine({ api, layout }: Base) {
   );
   return (
     <div className="tw-care" data-layout={layout} data-off={!care.on || undefined} role="group" aria-label="준비 운동 · 마무리">
-      {chip("준비 운동", care.warm, (warm) => api.setCare({ warm, on: true }))}
+      {!care.pre && chip("준비 운동", care.warm, (warm) => api.setCare({ warm, on: true }))}
       {chip("마무리", care.cool, (cool) => api.setCare({ cool, on: true }))}
       <button type="button" className="tw-care-on" role="switch" aria-checked={care.on} aria-label="준비 운동 · 마무리" onClick={() => api.setCare({ on: !care.on })}><span>{care.on ? "켬" : "끔"}</span></button>
     </div>

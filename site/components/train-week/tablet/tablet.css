@@ -191,6 +191,7 @@ html[data-tw-dragging] .twt-slot[data-tw-drop]::before { content: ""; position: 
 
 /* ── 좁은 세로(768) ── */
 @media (max-width: 819px) {
+  .tw-det .tw-steps li { gap: 7px; padding: 8px 10px; }
   .twt { --twt-gap: 6px; }
   .twt-day { padding: 8px 4px 6px; border-radius: 16px; }
   .twt-name { font-size: var(--fs-tag); line-height: 18px; }
