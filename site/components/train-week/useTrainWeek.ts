@@ -50,6 +50,9 @@ const subscribeDone = (callback: () => void) => {
   return () => { window.removeEventListener(DONE_EVENT, callback); window.removeEventListener("storage", onStorage); };
 };
 
+/** 이 기기에서 훈련을 담거나 프로그램을 시작한 적이 있나(뺀 것도 세요). */
+const started = () => { const { lines, gone } = readDays(); return gone.length > 0 || lines.some((line) => line.blocks.length > 0) || readKey(PLAN_STORAGE_KEY) !== ""; };
+
 const libraryItem = (item: LibraryRun, ability: Ability): RunItem => runItem({ ability, tag: item.tag, name: item.name, steps: item.steps, min: item.min, source: "named", ref: item.id });
 const distOfLabel = (label: string | null): DistKey | null =>
   !label ? null : /하프|21/.test(label) ? "half" : /풀|42/.test(label) ? "full" : /10/.test(label) ? "10k" : /^5|5k/i.test(label) ? "5k" : null;
@@ -97,6 +100,9 @@ export function useTrainWeek(start: Tab, races: readonly RaceLite[] = []): Train
   useEffect(() => () => tellTrainTab(null), []);
 
   // ── 저장 ──
+  const [openAs, setOpenAs] = useState<boolean | null>(null);
+  /** 처음 담거나 채우면 내 기록 판을 접어요. 직접 펼친 판은 그대로 둬요. */
+  const foldRecord = useCallback(() => setOpenAs((was) => was ?? false), []);
   const [undoOf, setUndoOf] = useState<Undo | null>(null);
   const timer = useRef<number | null>(null);
   useEffect(() => () => { if (timer.current !== null) window.clearTimeout(timer.current); }, []);
@@ -115,8 +121,9 @@ export function useTrainWeek(start: Tab, races: readonly RaceLite[] = []): Train
     if (after === before && !touched) return;
     const ok = (after === before || writeDays(after)) && (!touched || saveSettings(patch));
     if (!ok) failed();
+    else if (after !== before) foldRecord();
     remember({ lines: before.lines, gone: before.gone, pick: old.pick, skip: old.skip, plan: null });
-  }, [failed, remember]);
+  }, [failed, foldRecord, remember]);
   const undo = useCallback(() => {
     if (!undoOf) return;
     writeDays({ ...readDays(), lines: undoOf.lines, gone: undoOf.gone, undo: null });
@@ -127,8 +134,7 @@ export function useTrainWeek(start: Tab, races: readonly RaceLite[] = []): Train
   const keep = useCallback((patch: Partial<Settings>) => { if (!saveSettings(patch)) failed(); }, [failed]);
 
   // ── 내 기록 ──
-  const [firstFresh] = useState(() => typeof window !== "undefined" && recordView(readSettings(), readMe()).fresh);
-  const [openAs, setOpenAs] = useState<boolean | null>(null);
+  const [firstFresh] = useState(() => typeof window !== "undefined" && recordView(readSettings(), readMe()).fresh && !started());
   const recordOpen = openAs ?? firstFresh;
   const setRecordOpen = useCallback((open: boolean) => { setOpenAs(open); if (!open && !readSettings().set) keep({ set: true }); }, [keep]);
   const setRecord = useCallback<TrainWeekApi["setRecord"]>((patch) => {
@@ -136,7 +142,6 @@ export function useTrainWeek(start: Tab, races: readonly RaceLite[] = []): Train
     const mode = patch.mode ?? old.mode;
     const dist = patch.dist ?? old.dist;
     const next: Partial<Settings> = { mode, dist, set: true };
-    setOpenAs((open) => open ?? true);
     if (patch.perWeek !== undefined) next.perWeek = Math.max(WEEK_MIN, Math.min(WEEK_MAX, patch.perWeek));
     if (patch.goal !== undefined) { if (mode === "rec") next.goals = { ...old.goals, [dist]: patch.goal }; else next.goalRun = patch.goal === null ? null : RUN_STEPS.reduce((best, step) => (Math.abs(step - patch.goal!) < Math.abs(best - patch.goal!) ? step : best), RUN_STEPS[0] as number); }
     if (patch.now !== undefined) {
@@ -205,9 +210,10 @@ export function useTrainWeek(start: Tab, races: readonly RaceLite[] = []): Train
     const plan = readKey(PLAN_STORAGE_KEY);
     if (!writePlan(draftView.made.stored)) { failed(); return; }
     saveSettings({ skip: null });
+    foldRecord();
     setPickedWeek(null);
     remember({ lines: before.lines, gone: before.gone, pick: old.pick, skip: old.skip, plan });
-  }, [draftView.made, failed, remember]);
+  }, [draftView.made, failed, foldRecord, remember]);
   const stopProgram = useCallback(() => {
     const old = readSettings();
     const before = readDays();
