@@ -15,6 +15,7 @@ import { kindOf } from "@/lib/records/quick";
 import { gymGroups, gymItem } from "@/lib/train-week/gym";
 import { runItem, TAGS } from "@/lib/train-week/item";
 import { LIBRARY, type LibraryRun } from "@/lib/train-week/library";
+import { workoutId } from "@/data/workout-links";
 import { menuOf } from "@/lib/train-week/menu";
 import { makeProgram, programLap, programOn, programRun, programWeeks, weekChoices } from "@/lib/train-week/program";
 import {
@@ -81,7 +82,7 @@ export function useTrainWeek(start: Tab, races: readonly RaceLite[] = []): Train
   // ── 탭 · 펼친 것(주소의 # 가 바뀌면 그쪽이 먼저) ──
   const hash = useSyncExternalStore(subscribeHash, readHash, none);
   const [picked, setPicked] = useState<{ tab: Tab; hash: string } | null>(null);
-  const linked = useMemo(() => libraryOf(hash), [hash]);
+  const linked = useMemo(() => libraryOf(workoutId(hash)), [hash]);
   const tab = picked && picked.hash === hash ? picked.tab : HASH_TAB[hash] ?? (linked || hash ? "run" : start);
   const [sel, setSel] = useState<{ value: Selected; hash: string } | null>(null);
   const select = useCallback((value: Selected) => setSel({ value, hash: readHash() }), []);

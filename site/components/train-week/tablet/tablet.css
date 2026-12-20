@@ -58,10 +58,10 @@ html[data-tw-dragging] .twt-slot[data-tw-drop]::before { content: ""; position: 
 .twt-day[data-past] .twt-run { background: color-mix(in srgb, var(--tw-tint) 70%, transparent); }
 .twt-day[data-past] .twt-gym { background: color-mix(in srgb, var(--t-strength-tint) 70%, transparent); }
 .twt-open { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; width: 100%; min-height: 44px; border-radius: inherit; color: inherit; text-align: left; }
-.twt-run .twt-open { padding: 8px 6px 7px 8px; }
+.twt-run .twt-open { padding: 8px 4px 7px 7px; }
 .twt-gym .twt-open { padding: 4px 18px 4px 8px; }
-.twt-name { display: block; width: 100%; font-size: var(--fs-sub); font-weight: 800; line-height: 19px; letter-spacing: -.03em; }
-.twt-name span { display: inline-block; max-width: 100%; white-space: pre-wrap; }
+.twt-name { display: block; width: 100%; font-size: var(--fs-sub); font-weight: 800; line-height: 19px; letter-spacing: -.04em; }
+.twt-name span { display: inline-block; max-width: 100%; }
 .twt-gym .twt-name { font-size: var(--fs-tag); line-height: 17px; }
 /* 이름 첫 줄은 × 앞에서 멈춰요. */
 .twt-run:has(.twt-x) .twt-name::before { content: ""; float: right; width: 18px; height: 19px; }
@@ -70,7 +70,7 @@ html[data-tw-dragging] .twt-slot[data-tw-drop]::before { content: ""; position: 
 /* × 의 44 는 오른쪽 모서리 밖으로 걸쳐요. 좁은 칸에서도 이름과 칩 가운데는 × 가 덮지 않아요. */
 .twt-run .twt-x { top: -4px; right: -12px; }
 .twt-gym .twt-x { top: calc(50% - 22px); right: -12px; }
-.twt-warn { align-self: flex-start; padding: 3px 6px; border-radius: 9px; background: var(--t-tempo-tint); color: var(--t-tempo-ink); font-size: var(--fs-tag); font-weight: 800; line-height: 17px; letter-spacing: -.03em; }
+.twt-warn { align-self: flex-start; padding: 3px 6px; border-radius: 9px; background: var(--t-tempo-tint); color: var(--t-tempo-ink); font-size: var(--fs-tag); font-weight: 800; line-height: 17px; letter-spacing: -.03em; white-space: nowrap; }
 .twt-prog { display: flex; flex-direction: column; padding: 5px 2px 0; border-top: 1px dashed var(--c-line); color: var(--c-text-2); font-size: var(--fs-tag); font-weight: 500; line-height: 17px; letter-spacing: -.02em; }
 
 /* 빈 칸 ＋ */

@@ -1,6 +1,6 @@
 "use client";
 // 태블릿 달력 한 주: 머리줄 + 일~토 7칸 + 그 줄 바로 아래에 펼치는 판(고르기 · 옮기기).
-import { useEffect, useRef, type MouseEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, type MouseEvent, type ReactNode } from "react";
 import { IconChevronLeft, IconChevronRight, IconClose, IconMore } from "@/components/icons";
 import type { CellRun, DayCell, TrainWeekApi, WeekView } from "@/lib/train-week/types";
 import { useDragState, useGrab } from "../drag";
@@ -19,18 +19,18 @@ export const PlusMark = ({ size = 16 }: { size?: number }) => (
 
 type CellProps = { api: TrainWeekApi; cell: DayCell; take: boolean; onOpen: (gym: string | null) => void };
 
-const Words = ({ name }: { name: string }) => <span className="twt-name">{words(name).map((word, i) => <span key={i}>{word}{" "}</span>)}</span>;
+const Words = ({ name }: { name: string }) => <span className="twt-name">{words(name).map((word, i) => <Fragment key={i}>{i > 0 && " "}<span>{word}</span></Fragment>)}</span>;
 
 /** 칸 속 훈련 하나: 칩 전체가 단추(누르면 열고 길게 누르면 끌어요), × 는 오른쪽 위 모서리. */
 function RunBlock({ api, cell, take, run, onOpen }: CellProps & { run: CellRun }) {
   const payload = { kind: "run" as const, item: run.item, from: { date: cell.date, blockId: run.blockId } };
   return (
     <div className="twt-run" style={toneVars(run.item.tone)} {...useGrab(take ? payload : null)}>
-      {take && <button type="button" className="twt-x" data-nodrag="" aria-label={`${dayLabel(cell.date)} ${run.item.name} 빼기`} onClick={() => api.takeOut(payload)}><IconClose size={14} strokeWidth={2.2} /></button>}
       <button type="button" className="twt-open" aria-label={`${dayLabel(cell.date)} ${run.item.name} ${run.item.min}분`} onClick={() => onOpen(null)}>
         <Words name={run.item.name} />
         <span className="twt-run-min">{run.item.min}분</span>
       </button>
+      {take && <button type="button" className="twt-x" data-nodrag="" aria-label={`${dayLabel(cell.date)} ${run.item.name} 빼기`} onClick={() => api.takeOut(payload)}><IconClose size={14} strokeWidth={2.2} /></button>}
     </div>
   );
 }
@@ -48,20 +48,20 @@ function GymBlock({ api, cell, take, gym, onOpen }: CellProps & { gym: DayCell["
 function Day({ api, cell, take, on, panel, setPanel, onOpen }: CellProps & { on: boolean; panel: Panel; setPanel: (next: Panel) => void }) {
   const { active, over } = useDragState();
   const from = active && typeof active.from === "object" ? active.from.date : null;
-  const hot = !!active && cell.canEdit && from !== cell.date;
+  const hot = !!active && cell.canEdit && from !== cell.date; // 꺼낸 칸에 도로 놓으면 그대로예요(지난 요일도).
   const open = panel?.date === cell.date ? panel.mode : null;
   const label = dayLabel(cell.date);
   const toggle = (mode: "pick" | "move") => setPanel(open === mode ? null : { date: cell.date, mode });
   // 칸의 빈 곳을 눌러도 아래에 펼쳐요(단추는 제 일을 해요).
   const tap = (event: MouseEvent<HTMLElement>) => { if (!cell.empty && !(event.target as HTMLElement).closest("button")) onOpen(cell.run ? null : cell.gyms[0]?.id ?? null); };
   return (
-    <li className="twt-day" data-twt-day={cell.date} data-tw-drop={cell.canEdit ? cell.date : undefined} onClick={tap}
+    <li className="twt-day" data-twt-day={cell.date} data-tw-drop={cell.canEdit || from === cell.date ? cell.date : undefined} onClick={tap}
       data-today={cell.isToday || undefined} data-past={cell.isPast || undefined} data-on={on || undefined} data-open={open ?? undefined} data-hot={hot || undefined} data-over={(hot && over === cell.date) || undefined}>
       <div className="twt-day-top">
         <span className="twt-day-name">{cell.dayName} <b className="num">{cell.dayNum}</b>{cell.isToday && <span className="sr-only"> 오늘</span>}</span>
         {cell.canEdit && !cell.empty && <button type="button" className="twt-add" data-nodrag="" aria-label={`${label} 더 담기`} aria-expanded={open === "pick"} onClick={() => toggle("pick")}><i><PlusMark size={15} /></i></button>}
       </div>
-      {cell.state === "done" && !cell.empty && <span className="twt-state" data-done="">완료</span>}
+      {cell.state === "done" && (!cell.empty || cell.isPast) && <span className="twt-state" data-done="">완료</span>}
       {cell.state === "missed" && <span className="twt-state">안 함</span>}
       {cell.run && <RunBlock api={api} cell={cell} take={take} run={cell.run} onOpen={onOpen} />}
       {cell.extra.map((run) => <RunBlock key={run.blockId} api={api} cell={cell} take={take} run={run} onOpen={onOpen} />)}
@@ -70,7 +70,7 @@ function Day({ api, cell, take, on, panel, setPanel, onOpen }: CellProps & { on:
       {cell.program && <span className="twt-prog"><span>프로그램</span> <b>{cell.program.name}</b></span>}
       {cell.empty && (cell.canEdit
         ? <button type="button" className="twt-fill-day" aria-label={`${label} 담기`} aria-expanded={open === "pick"} onClick={() => toggle("pick")}><PlusMark size={24} /></button>
-        : <span className="twt-rest">쉼</span>)}
+        : cell.state !== "done" && <span className="twt-rest">쉼</span>)}
       {!cell.empty && (
         <div className="twt-day-foot">
           {take && <button type="button" className="twt-more" data-nodrag="" aria-label={`${label} 옮기기`} aria-expanded={open === "move"} onClick={() => toggle("move")}><IconMore size={20} strokeWidth={2} /></button>}

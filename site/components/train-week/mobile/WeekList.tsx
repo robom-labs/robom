@@ -71,7 +71,7 @@ function DayRow({ api, cell, picking, open, onMenu, onPick }: { api: TrainWeekAp
               <ProgramLine cell={cell} />
               <span className="twm-plus" aria-hidden="true"><PlusIcon /></span>
             </button>
-          ) : <span className="twm-main twm-main--rest">{cell.program ? <ProgramLine cell={cell} /> : <span className="twm-rest">쉼</span>}</span>
+          ) : <span className="twm-main twm-main--rest">{cell.program ? <ProgramLine cell={cell} /> : <span className="twm-rest">{cell.state === "done" ? "완료" : "쉼"}</span>}</span>
         ) : (
           <button type="button" className="twm-main" onClick={openDetail} aria-label={`${dayLong(cell.date)} ${names} ${cell.min}분${cell.state === "done" ? " 완료" : cell.state === "missed" ? " 안 함" : ""}`}>
             <span className="twm-lines">

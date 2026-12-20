@@ -1,5 +1,6 @@
 "use client";
 // 달력 한 칸: 날짜 · 러닝(종류 색) · 근력 · 귀띔 · 프로그램 흐린 한 줄 · 모두 몇 분.
+import { Fragment } from "react";
 import type { CellGym, CellRun, DayCell, TrainWeekApi } from "@/lib/train-week/types";
 import { useDragState, useGrab } from "../drag";
 import { Ic } from "./icons";
@@ -24,17 +25,31 @@ export function PcCell({ api, cell, on, picking, onPick, onAdd }: Props) {
         <span className="twp-date">{cell.dayName} <b>{cell.dayNum}</b></span>
         {cell.canEdit && !cell.empty && <button type="button" className="twp-add" data-nodrag="" aria-label={`${label} 훈련 담기`} aria-expanded={picking} onClick={add}><i><Ic name="plus" size={15} w={2.4} /></i></button>}
       </div>
-      {cell.state === "done" && !cell.empty && <span className="twp-state" data-state="done">완료</span>}
+      {cell.state === "done" && (!cell.empty || cell.isPast) && <span className="twp-state" data-state="done">완료</span>}
       {cell.state === "missed" && <span className="twp-state" data-state="missed">안 함</span>}
       {cell.run && <RunChip api={api} cell={cell} run={cell.run} take={take} drag={take} onPick={onPick} />}
       {cell.extra.map((run) => <RunChip key={run.blockId} api={api} cell={cell} run={run} take={take} drag={false} onPick={onPick} />)}
       {cell.gyms.map((gym) => <GymChip key={gym.blockId} api={api} cell={cell} gym={gym} take={take} onPick={onPick} />)}
       {cell.warn && <span className="twp-warn">{cell.warn}</span>}
       {cell.empty && cell.canEdit && <button type="button" className="twp-add-big" aria-label={`${label} 훈련 담기`} aria-expanded={picking} onClick={add}><Ic name="plus" size={24} w={2.2} /></button>}
-      {cell.empty && !cell.canEdit && cell.isPast && <span className="twp-rest">쉼</span>}
+      {cell.empty && !cell.canEdit && cell.isPast && cell.state !== "done" && <span className="twp-rest">쉼</span>}
       {cell.program && <span className="twp-prog">프로그램 · {cell.program.name}</span>}
       {cell.min > 0 && <span className="twp-tot"><b>{cell.min}</b>분</span>}
     </div>
+  );
+}
+
+/** 이름은 칸 너비에 한 줄로. 길면 "800m 인터벌 / × 4" · "10km / 대회 페이스주" 처럼 뜻이 이어지는 조각끼리만 나눠요. */
+const pieces = (name: string) => name.replace(/ (?=[+×·] )/g, "\n").replace(/(인터벌|페이스) (?=\d)/g, "$1\n").replace(/(\d(?:km|m|분)) (?=대회 페이스주|회복 걷기|쉐이크아웃런)/g, "$1\n").split("\n");
+const Name = ({ name }: { name: string }) => <b>{pieces(name).map((piece, index) => <Fragment key={index}>{index > 0 && " "}<span>{piece}</span></Fragment>)}</b>;
+
+/** 칩 전체가 이름 단추(어디를 잡아도 끌려요). × 는 이름 줄을 덮지 않게 분 줄 오른쪽에. */
+function Chip({ name, min, label, onPick, onOut }: { name: string; min: number; label: string; onPick: () => void; onOut?: () => void }) {
+  return (
+    <>
+      <button type="button" className="twp-name" onClick={(event) => { event.stopPropagation(); onPick(); }}><Name name={name} /><span className="twp-min">{min}분</span></button>
+      {onOut && <button type="button" className="twp-x" data-nodrag="" aria-label={`${label} ${name} 빼기`} onClick={(event) => { event.stopPropagation(); onOut(); }}><Ic name="x" size={14} w={2.2} /></button>}
+    </>
   );
 }
 
@@ -44,10 +59,8 @@ function RunChip({ api, cell, run, take, drag, onPick }: { api: TrainWeekApi; ce
   const { active } = useDragState();
   const moving = active?.kind === "run" && typeof active.from === "object" && active.from.blockId === run.blockId;
   return (
-    <div className="twp-run" data-tone={run.item.tone} data-moving={moving || undefined} {...grab}>
-      <button type="button" className="twp-name" onClick={(event) => { event.stopPropagation(); onPick(); }}>{run.item.name.replace("× ", "×\u00a0")}</button>
-      <span className="twp-min">{run.item.min}분</span>
-      {take && <button type="button" className="twp-x" data-nodrag="" aria-label={`${dayLabel(cell)} ${run.item.name} 빼기`} onClick={(event) => { event.stopPropagation(); api.takeOut(payload); }}><Ic name="x" size={14} w={2.2} /></button>}
+    <div className="twp-chip" data-tone={run.item.tone} data-moving={moving || undefined} {...grab}>
+      <Chip name={run.item.name} min={run.item.min} label={dayLabel(cell)} onPick={onPick} onOut={take ? () => api.takeOut(payload) : undefined} />
     </div>
   );
 }
@@ -58,9 +71,8 @@ function GymChip({ api, cell, gym, take, onPick }: { api: TrainWeekApi; cell: Da
   const { active } = useDragState();
   const moving = active?.kind === "gym" && active.from?.blockId === gym.blockId;
   return (
-    <div className="twp-gym" data-moving={moving || undefined} {...grab}>
-      <button type="button" className="twp-name" onClick={(event) => { event.stopPropagation(); onPick(); }}>{gym.name}</button>
-      {take && <button type="button" className="twp-x" data-nodrag="" aria-label={`${dayLabel(cell)} ${gym.name} 빼기`} onClick={(event) => { event.stopPropagation(); api.takeOut(payload); }}><Ic name="x" size={14} w={2.2} /></button>}
+    <div className="twp-chip" data-tone="strength" data-moving={moving || undefined} {...grab}>
+      <Chip name={gym.name} min={gym.min} label={dayLabel(cell)} onPick={onPick} onOut={take ? () => api.takeOut(payload) : undefined} />
     </div>
   );
 }
