@@ -159,8 +159,22 @@ html[data-tw-dragging] .twt-undo { display: none; }
 .twt-today-head span { font-size: var(--fs-tag); font-weight: 700; line-height: 18px; color: var(--c-text-2); }
 .twt-today-head h2 { font-size: var(--fs-subtitle); font-weight: 800; line-height: 28px; }
 .twt-today-head .twt-close { margin-left: 0; }
-.twt-today-body { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: var(--sp-5); }
-.twt-today-do { display: flex; flex-direction: column; gap: var(--sp-3); }
+.twt-today-body { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: stretch; gap: var(--sp-5); }
+/* 두 쪽 높이를 맞춰요: 왼쪽 큰 칸이 늘고, 오른쪽은 위(시간)에서 아래(시작)까지 고르게. */
+.twt-today-body .tw-today > :is(.tw-today-run, .tw-today-gym[data-big], .tw-today-drop) { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.twt-today-body .tw-today-track { flex: 1; display: flex; align-items: center; }
+.twt-today-body .tw-today-gic { margin: auto; }
+.twt-today-do { display: flex; flex-direction: column; justify-content: space-between; gap: var(--sp-3); }
+.twt-today .tw-steps { gap: 6px; }
+.twt-today .tw-steps li { min-height: 42px; padding: 6px 12px; background: var(--c-surface); }
+.twt-today .tw-steps[data-gym] .tw-steps-n { background: var(--t-strength); color: var(--t-strength-on); }
+.twt-amount { flex: none; font-size: var(--fs-sub); font-weight: 800; color: var(--t-strength-ink); white-space: nowrap; }
+.twt-facts { display: grid; grid-template-columns: auto 1fr; gap: var(--sp-2); }
+.twt-facts > div { padding: 8px 14px; border: 1px solid var(--c-line); border-radius: var(--rad-md); background: var(--c-surface); }
+.twt-facts > div:only-child { grid-column: 1 / -1; }
+.twt-facts dt { font-size: var(--fs-tag); font-weight: 700; line-height: 18px; color: var(--c-text-2); }
+.twt-facts dd { font-size: var(--fs-tag); font-weight: 700; line-height: 30px; white-space: nowrap; }
+.twt-facts .num { margin-right: 3px; font-size: 1.5rem; }
 .twt-total { display: flex; flex-direction: column; align-items: center; font-size: var(--fs-sub); font-weight: 700; color: var(--c-text-2); }
 .twt-total > span:first-child { color: var(--c-text); }
 .twt-total .num { margin-right: 3px; font-size: 3rem; }
@@ -176,6 +190,7 @@ html[data-tw-dragging] .twt-undo { display: none; }
   .twt-run:has(.twt-x) .twt-open::before { width: 18px; height: 18px; }
   .twt-now { gap: 10px; padding: 4px 10px 4px 12px; }
   .twt-now-min { padding-right: 10px; }
+  .twt-today .tw-steps li { gap: 6px; padding: 6px 8px; }
 }
 /* ── 가로(1024 · 1112): 띠와 칸을 넓게, 목록은 좁고 상세는 넓게 ── */
 @media (min-width: 1000px) {

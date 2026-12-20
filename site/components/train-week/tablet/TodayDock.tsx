@@ -3,8 +3,9 @@
 // 7칸과 오늘 칸은 끌어 놓는 곳이에요. 펼친 동안에도 띠는 그대로 있어, 오늘 것을 다른 날로 끌 수 있어요.
 import { useEffect, useRef, type RefObject } from "react";
 import { IconChevronDown, IconClose } from "@/components/icons";
+import { codeOf } from "@/components/train/track-geometry";
 import { A } from "@/components/ui/A";
-import type { DayCell, TrainWeekApi } from "@/lib/train-week/types";
+import type { DayCell, TodayView, TrainWeekApi } from "@/lib/train-week/types";
 import { useDragState } from "../drag";
 import { CareLine, SideTabs, StartButton, TodayList, UndoBar } from "../parts";
 import { dayLabel, swapText } from "./bits";
@@ -55,6 +56,42 @@ export function TodayDock({ api, open, setOpen, boxRef, onDay }: { api: TrainWee
   );
 }
 
+/** 오늘 할 것의 속: 구간이 하나면 거리 · 페이스, 여럿이면 구간 줄(트랙의 번호와 같음), 근력만 있으면 동작 줄. */
+function TodayParts({ view }: { view: TodayView }) {
+  const { run } = view;
+  if (run && run.rows.length === 1 && run.km !== null) {
+    return (
+      <dl className="twt-facts">
+        <div><dt>거리</dt><dd><b className="num">{run.km}</b>km</dd></div>
+        {run.pace && <div><dt>페이스</dt><dd><b className="num">{run.pace.replace("/km", "")}</b>/km</dd></div>}
+      </dl>
+    );
+  }
+  if (run) {
+    return (
+      <ol className="tw-steps">
+        {run.rows.map((row) => {
+          const step = run.steps[row.n - 1];
+          return (
+            <li key={row.n}>
+              <b className="tw-num tw-steps-n">{row.n}</b><i className={step && `ta-k-${codeOf(step.kind, step.effort)}`} style={{ background: `var(--ta-c, var(--t-${row.tone}))` }} />
+              <span className="tw-steps-t"><b>{row.label}</b>{row.sub && <span>{row.sub}</span>}</span>
+              {row.pace ? <span className="tw-num tw-steps-p">{row.pace}</span> : row.effort && <span className="tw-lab">{row.effort}</span>}
+            </li>
+          );
+        })}
+      </ol>
+    );
+  }
+  const moves = view.gyms[0]?.item?.moves ?? [];
+  if (!moves.length) return null;
+  return (
+    <ol className="tw-steps" data-gym="">
+      {moves.map((move) => <li key={`${move.n}-${move.moveId}`}><b className="tw-num tw-steps-n">{move.n}</b><span className="tw-steps-t"><b>{move.name}</b></span><span className="twt-amount">{move.amount}{move.sets > 1 && ` × ${move.sets}`}</span></li>)}
+    </ol>
+  );
+}
+
 /** 띠 위로 펼친 오늘 화면: 왼쪽 할 일(트랙 · 근력) · 오른쪽 시간 · 준비 운동 · [시작]. */
 export function TodaySheet({ api, onClose }: { api: TrainWeekApi; onClose: () => void }) {
   const box = useRef<HTMLDivElement | null>(null);
@@ -73,7 +110,7 @@ export function TodaySheet({ api, onClose }: { api: TrainWeekApi; onClose: () =>
       <div className="twt-scrim" aria-hidden="true" onClick={onClose} />
       <section ref={box} id="twt-today" className="twt-today" data-tw-drop="phone" aria-label="오늘" tabIndex={-1} data-empty={view.empty || undefined}>
         <div className="twt-today-head">
-          <div><span>{view.label}</span><h2>오늘</h2></div>
+          <div><span>{view.label}요일</span><h2>오늘</h2></div>
           <UndoBar api={api} />
           <button type="button" className="twt-close" aria-label="닫기" onClick={onClose}><IconClose size={20} /></button>
         </div>
@@ -82,6 +119,7 @@ export function TodaySheet({ api, onClose }: { api: TrainWeekApi; onClose: () =>
           <div className="twt-today-do">
             <SideTabs api={api} layout="tablet" />
             {!view.empty && <p className="twt-total"><span><b className="num">{view.totalMin}</b>분</span>{split.length > 1 && <span>{split.join(" · ")}</span>}</p>}
+            <TodayParts view={view} />
             <CareLine api={api} layout="tablet" />
             <StartButton api={api} layout="tablet" />
           </div>
