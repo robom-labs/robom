@@ -2,7 +2,7 @@
 // 프로그램 부품(근력 · 프로그램 부품 방): 고르기 · 미리 보기 · 등록한 뒤. 주별 훈련과 km 는 api.program 값만 보여요.
 //   트랙 한 바퀴 = 프로그램 전체. 한 주가 한 구간이고 동그란 핀이 주 번호, 지금 주는 코랄 핀이에요(계산은 components/train/track-geometry).
 import { useId, useRef, useState, type CSSProperties } from "react";
-import { A } from "@/components/ui";
+import { A, toast } from "@/components/ui";
 import { Glyph } from "@/components/icons";
 import { LANES, stadium } from "@/components/train/track-geometry";
 import type { DistKey, Payload, ProgramView, ProgramWeek, RunItem, Tone, TrainWeekApi } from "@/lib/train-week/types";
@@ -187,7 +187,7 @@ function Chooser({ api, weeks, editing, headRef, onRegister, onCancel }: { api: 
       </div>
       <div className="tw-prog-gym">
         <Glyph name="strength" size={20} />
-        <span><b>근력 같이</b><small>주 2번 · 10분</small></span>
+        <span><b>근력 같이</b><small>주 2번</small></span>
         <GymSwitch api={api} />
       </div>
       <div className="tw-prog-name">
@@ -222,8 +222,11 @@ function DoRow({ api, layout, day, payload }: Base & { day: ProgramWeek["days"][
   const tone: Tone = payload.kind === "run" ? payload.item.tone : "strength";
   const run = payload.kind === "run" ? payload.item : null;
   const sub = run ? (run.effort && run.pace ? <><span className="tw-prog-effort">{run.effort} · </span>{run.pace}</> : run.effort || run.pace) : payload.kind === "gym" ? payload.item.use : "";
-  const inside = api.isIn(payload, api.today);
+  // ✓ 와 빼기는 오늘 줄에서만. 다른 요일 줄은 이름이 같아도 다른 날 훈련이라 늘 ＋ 이고, 누르면 오늘에 담겨요.
+  const same = api.isIn(payload, api.today);
+  const inside = day.isToday && same;
   const toggle = () => {
+    if (!day.isToday) { if (same) toast("이미 담겨 있어요"); else api.put(payload, api.today); return; }
     if (payload.kind === "gym") { toggleGym(api, payload.item, api.today); return; }
     const from = inside ? runSpot(api, payload.item) : undefined;
     if (from) api.takeOut({ ...payload, from });
@@ -268,7 +271,7 @@ function OnView({ api, layout, headRef, onOther, onStop }: Base & { headRef: Hea
               : <div><dt>시작</dt><dd>{week?.range.split(" ")[0]} <small>/ {on.weeks}주</small></dd></div>}
             {week && <div><dt>단계</dt><dd>{week.phaseName}</dd></div>}
             <div><dt>{on.raceDate ? "대회" : "마지막"}</dt><dd>{md(on.raceDate ?? lastDay(weeks))} <small data-left="">{on.leftDays > 0 ? `${on.leftDays}일` : "오늘"}</small></dd></div>
-            <div><dt>근력</dt><dd>{gym ? "주 2번 · 10분" : "없음"} <GymSwitch api={api} /></dd></div>
+            <div><dt>근력</dt><dd>{gym ? "주 2번" : "없음"} <GymSwitch api={api} /></dd></div>
           </dl>
           {ask ? (
             <div key="ask" className="tw-prog-ask" role="group" aria-label="그만두기">

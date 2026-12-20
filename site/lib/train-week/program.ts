@@ -105,7 +105,7 @@ function gymDays(plan: Plan, week: PlanWeek): Map<string, string> {
 
 /** '근력 같이' 를 켰는지 · 분 · 자리와 도구. */
 export type ProgramGym = { gym: boolean; gymMin: GymMin; setup?: KitSetup };
-/** '근력 같이 · 주 2번 · 10분': 프로그램 탭 · 달력 · 오늘 · 타이머가 모두 이 값을 써요. */
+/** '근력 같이 · 주 2번': 프로그램 탭 · 달력 · 오늘 · 타이머가 모두 이 값을 써요. */
 export const programGym = (gym: boolean, setup: KitSetup): ProgramGym => ({ gym, gymMin: 10, setup });
 
 /** 주마다 일~토 7칸. km · 분은 엔진이 계산한 값의 합. */
