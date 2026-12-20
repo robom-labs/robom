@@ -27,9 +27,10 @@ const ALSO: Record<TagKey, string> = {
   jog: "조깅 이지 러닝머신 트레드밀", tp: "템포런 역치런 크루즈", iv: "반복 트랙 파틀렉 vo2max", ls: "장거리", rc: "회복 쉐이크아웃", rp: "레이스 페이스런 기록 측정 타임 트라이얼 tt",
   wr: "걷뛰기 런워크", wk: "워킹 산책", bu: "프로그레션런 네거티브 스플릿", hl: "업힐 힐 오르막",
 };
+const hasStride = (workout: (typeof LIBRARY)[number]) => workout.steps.some((step) => step.kind === "stride");
 const workouts: SearchItem[] = LIBRARY.map((workout) => ({
   kind: "workout", title: workout.name, sub: `${TAGS[workout.tag].name} · ${workout.min}분`, href: `/train/#${workout.id}`,
-  text: norm(`${workout.name}${TAGS[workout.tag].name}${ALSO[workout.tag]}${workout.steps.some((step) => step.kind === "stride") ? "스트라이드" : ""}`),
+  text: norm([workout.name, TAGS[workout.tag].name, ALSO[workout.tag], ...(hasStride(workout) ? ["스트라이드"] : [])].join("")),
 }));
 const BASIC = ["novice-easy-30", "novice-recovery-25", "novice-lsd-60"];
 const basics = BASIC.flatMap((id) => workouts.filter((item) => item.href === `/train/#${id}`));
