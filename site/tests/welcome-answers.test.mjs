@@ -66,7 +66,7 @@ test('"다음"이 꺼진 이유: 빠진 것만, 폰은 지금 화면 것만', ()
 
 test("실력 한 줄은 받지 않은 기록을 약속하지 않는다", () => {
   for (const item of plan.LEVELS) assert.doesNotMatch(answers.levelNote(item.key), /기록 기준/);
-  assert.match(answers.levelNote("recent"), /플랜 만들 때/);
+  assert.match(answers.levelNote("recent"), /훈련에서 기록을 넣으면/);
 });
 
 test("옛 길(get_signup_state 없음): profiles 는 본인 줄만 읽는다(13 → 10)", async () => {

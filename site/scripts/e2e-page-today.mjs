@@ -30,7 +30,7 @@ const MEMBER = { signedIn: true, nickname: "새벽러너", regionLabel: "서울 
 /** 예시 러너(피리)의 글자·숫자 — 회원·확인 중에는 하나도 보이면 안 된다. */
 /** 훈련 90 의 id → 이름 표(lib/train-week/library.ts ROWS). */
 const LIBRARY_SOURCE = await readFile(new URL("../lib/train-week/library.ts", import.meta.url), "utf8");
-const PIRI = /피리|롱런 90분|10K 50분 깨기|러너 엉덩이|6:20~6:50|주 연속|Lv\.24/;
+const PIRI = /피리|LSD 90분|롱런 90분|10K 50분 깨기|러너 엉덩이|6:20~6:50|주 연속|Lv\.24/;
 /** 웹에서 아직 안 되는 일로 가던 버튼(막다른 길)·저장 안 되는 몸 상태. */
 const DEAD = /앱에서 시작|앱에서 실내 훈련|휴대폰으로 보내기|실내 훈련 보내기|알림 받기|오늘 몸 어때요|내일로 옮기기/;
 /** 그림 아래 범례·쓰는 법 풀이 글(v2 ④-1 · 1-1 C) — 하나도 없어야 한다. */
