@@ -1,10 +1,10 @@
 // 차례대로 진행 화면(⑱-16 · ⑱-17 · ⑱-5)이 읽는 모양 — 순수 함수만(시험이 바로 부름). 소리 · 화면 코드는 없어요.
-import { BLOCK_COLOR, type BlockKind, type Feel } from "@/lib/blocks/types";
+import { BLOCK_COLOR, type BlockKind, type Feel, type RunKind } from "@/lib/blocks/types";
 import type { Step, StepKind } from "@/lib/plan-engine/steps";
 import type { SeqBlock, SeqCue, SeqPhase, SeqView } from "@/lib/sequence";
 
 /** 위 점 줄 · 넘어가기 창에 쓰는 짧은 이름. */
-export const BLOCK_SHORT: Record<BlockKind, string> = { warmup: "준비", run: "달리기", walk: "걷기", drill: "드릴", strength: "근력", cooldown: "마무리", rest: "쉬기" };
+export const BLOCK_SHORT: Record<BlockKind, string> = { warmup: "준비", run: "러닝", walk: "걷기", drill: "드릴", strength: "근력", cooldown: "마무리", rest: "쉬기" };
 /** 점 줄에 이름까지 넣는 블록 수(넘으면 점만). */
 export const DOT_LABEL_MAX = 5;
 /** 큰 카운트다운: 끝 10초. */
@@ -32,10 +32,15 @@ export function spokenTime(sec: number) {
   return r ? `${m}분 ${r}초` : `${m}분`;
 }
 
+/** 훈련 종류 → 색 이름(훈련 화면의 점과 같은 색: 이지런 초록 · 지속주 주황 · 인터벌 빨강 · LSD 파랑 · 회복런 회색 · 대회 금색). */
+const TRAIN_TONE: Record<RunKind, RunTone> = { easy: "easy", walkrun: "easy", tempo: "tempo", interval: "fast", lsd: "lsd", walkrunLong: "lsd", recovery: "rest", race: "race" };
+/** 블록 색: 달리기는 훈련 종류 색(걷기 = 이지런과 같은 초록), 나머지는 블록 색. */
+export const blockColor = (block: { kind: BlockKind; train?: SeqBlock["train"] }) => (block.train && block.kind === "walk" ? "easy" : (block.train && block.kind === "run" && TRAIN_TONE[block.train]) || BLOCK_COLOR[block.kind]);
+
 export type Dot = { id: string; kind: BlockKind; short: string; title: string; state: "todo" | "now" | "done" | "skipped"; color: string };
 /** 위 점 줄(●●○○). 블록이 많으면 이름 없이 점만. */
 export function dotRow(dots: SeqView["dots"], nowIndex: number) {
-  const items: Dot[] = dots.map((dot, index) => ({ ...dot, short: BLOCK_SHORT[dot.kind], color: BLOCK_COLOR[dot.kind], state: index === nowIndex && dot.state === "todo" ? "now" : dot.state }));
+  const items: Dot[] = dots.map((dot, index) => ({ ...dot, short: BLOCK_SHORT[dot.kind], color: blockColor(dot), state: index === nowIndex && dot.state === "todo" ? "now" : dot.state }));
   const done = items.filter((item) => item.state === "done").length;
   return { labels: items.length <= DOT_LABEL_MAX, items, done, total: items.length, label: `${items.length}개 중 ${done}개 끝` };
 }
@@ -91,22 +96,17 @@ export function countdownShow(view: Pick<SeqView, "status" | "phase" | "left">, 
   return view.left;
 }
 
-export type Tone = "easy" | "tempo" | "fast" | "rest" | "walk" | BlockKind;
-const FAST: readonly StepKind[] = ["interval", "repeat", "stride", "hill", "race"];
-const TEMPO: readonly StepKind[] = ["tempo", "marathon"];
-/** 화면 바탕 색 이름: 달리기는 구간 종류(준비 초록 → 빠르게 빨강 → 쉬기 파랑), 동작 블록은 블록 색 · 쉬는 차례는 파랑. */
-export function phaseTone(block: Pick<SeqBlock, "kind"> | null, phase: Pick<SeqPhase, "type" | "kind"> | null): Tone {
+type RunTone = "easy" | "tempo" | "fast" | "lsd" | "race" | "rest";
+export type Tone = RunTone | "walk" | BlockKind;
+/** 구간 종류 → 색 이름(훈련 화면의 훈련 순서 줄과 같은 색). 없는 종류 = 초록. */
+const STEP_TONE: Partial<Record<StepKind, RunTone>> = { interval: "fast", repeat: "fast", stride: "fast", hill: "fast", tempo: "tempo", race: "race", marathon: "race", long: "lsd", recovery: "rest", jog: "rest", walk: "rest" };
+/** 화면 바탕 색 이름: 달리기는 구간 종류(준비 초록 → 빠르게 빨강 → 쉬기 회색), 동작 블록은 블록 색 · 쉬는 차례는 회색. 넘어가기 창은 다음 블록의 색. */
+export function phaseTone(block: Pick<SeqBlock, "kind" | "train"> | null, phase: Pick<SeqPhase, "type" | "kind"> | null): Tone {
   if (!block) return "rest";
-  if (!phase) return block.kind;
+  if (!phase) return (block.kind === "run" && block.train && TRAIN_TONE[block.train]) || block.kind;
   if (phase.type === "rest") return "rest";
   if (block.kind === "walk") return "walk";
-  if (block.kind === "run") {
-    const kind = phase.kind;
-    if (kind && FAST.includes(kind)) return "fast";
-    if (kind && TEMPO.includes(kind)) return "tempo";
-    if (kind === "walk" || kind === "jog" || kind === "recovery") return "rest";
-    return "easy";
-  }
+  if (block.kind === "run") return (phase.kind && STEP_TONE[phase.kind]) || "easy";
   return block.kind;
 }
 
@@ -131,7 +131,7 @@ export function runNumbers(view: Pick<SeqView, "phase" | "left" | "nextPhase">, 
     big: clock(view.left),
     sub: phase ? `${phase.name}${phase.reps > 1 ? ` ${phase.rep}/${phase.reps}` : ""}` : "",
     small: [
-      { label: "다음", value: view.nextPhase ? `${view.nextPhase.name} ${spokenTime(view.nextPhase.sec)}` : "끝" },
+      { label: "다음", value: view.nextPhase ? `${view.nextPhase.name} ${view.nextPhase.goal ?? spokenTime(view.nextPhase.sec)}` : "끝" },
       { label: "남은 시간", value: clock(view.left + after) },
     ],
   };
@@ -152,6 +152,11 @@ export function moveNumbers(view: Pick<SeqView, "phase" | "left">, block: Pick<S
   };
 }
 
+/** 거리 글 → 말("400m" → "400미터" · "1km" → "1킬로미터"). */
+const spokenGoal = (goal: string) => goal.replace(/km$/, "킬로미터").replace(/mi$/, "마일").replace(/m$/, "미터");
+/** 다음 블록 말: 이름에 같은 분이 있으면 한 번만("30분 이지런"), 다른 분이면 "전체"를 붙여요("10분 지속주, 전체 30분"). */
+const spokenBlock = (block: { title: string; min: number }) => (block.title.includes(`${block.min}분`) ? block.title : /\d분/.test(block.title) ? `${block.title}, 전체 ${spokenTime(block.min * 60)}` : `${block.title} ${spokenTime(block.min * 60)}`);
+
 /** 소리 cue → 음성 글(없으면 null). 예비 안내라 짧게. */
 export function cueSpeech(cue: SeqCue): string | null {
   switch (cue.type) {
@@ -161,7 +166,7 @@ export function cueSpeech(cue: SeqCue): string | null {
       const phase = cue.phase;
       if (phase.type === "rest") return phase.kind ? `${phase.name}, ${spokenTime(phase.sec)}` : `쉬기 ${spokenTime(phase.sec)}`;
       if (phase.count) return `${phase.name}, ${phase.count}번${phase.side === "left" ? ", 왼쪽부터" : ""}`;
-      if (phase.m && phase.kind && FAST.includes(phase.kind)) return `${phase.name}, ${phase.m}미터`;
+      if (phase.goal) return `${phase.name}, ${spokenGoal(phase.goal)}`;
       return `${phase.name}, ${spokenTime(phase.sec)}${phase.side === "left" ? ", 왼쪽부터" : ""}`;
     }
     case "side":
@@ -173,7 +178,7 @@ export function cueSpeech(cue: SeqCue): string | null {
     case "nextUp":
       return `다음은 ${cue.name}`;
     case "blockEnd": {
-      const next = cue.next ? `다음은 ${cue.next.title} ${spokenTime(cue.next.min * 60)}.` : "";
+      const next = cue.next ? `다음은 ${spokenBlock(cue.next)}.` : "";
       return `${cue.done ? `${cue.done.title} 끝. ` : ""}${next}`.trim() || null;
     }
     case "restEnd":
