@@ -410,8 +410,9 @@ try {
     await palette.locator(".sh-palette-item").first().waitFor();
     const kinds = await palette.locator(".sh-palette-group").allInnerTexts();
     assert.ok(kinds.includes("대회") && kinds.includes("장소"), `찾기 결과 묶음: ${kinds.join(",")}`);
+    // 예전 이름으로 쳐도 지금 이름의 훈련이 나온다(템포런 → 지속주).
     await palette.locator("input").fill("템포런");
-    await palette.locator('.sh-palette-item:has-text("템포런")').waitFor();
+    await palette.locator('.sh-palette-item:has-text("지속주")').first().waitFor();
     await palette.locator("input").fill("광안리");
     await palette.locator('.sh-palette-item:has-text("광안리")').waitFor();
     await page.keyboard.press("Enter");
