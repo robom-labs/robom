@@ -453,6 +453,19 @@ async function runBrowser(name, baseOf) {
     await ok("옮긴 것이 새로 고침 뒤에도 남음", /인터벌/.test(await cellText(page, THU)) && /지속주/.test(await cellText(page, FRI)), async () => `${await cellText(page, THU)} | ${await cellText(page, FRI)}`);
   });
 
+  // 밤에 켜 둔 화면: 날이 바뀌면 스스로 새 날로 — 아침에 담은 것이 어제 칸에 들어가지 않게.
+  await scene("날이 바뀔 때", "mobile", { now: `${TODAY}T22:00:00+09:00` }, async ({ page, ok, open }) => {
+    await open("/train/");
+    await row(page, /회복런/).waitFor();
+    const before = (await saved(page, WED)).join();
+    await page.clock.fastForward("09:30:00");
+    await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+    await page.waitForTimeout(300);
+    await byName(row(page, /회복런/), NAME.put).first().click();
+    await ok("아침에 담은 것은 그날(목) 칸에", await soon(async () => /회복런/.test((await saved(page, THU)).join())), async () => `수 ${(await saved(page, WED)).join()} · 목 ${(await saved(page, THU)).join()}`);
+    await ok("어제(수) 칸은 그대로", (await saved(page, WED)).join() === before, async () => `${before} → ${(await saved(page, WED)).join()}`);
+  });
+
   await scene("PC 플랜 채우기", "pc", {}, async ({ page, ok, open, reload }) => {
     await open("/plan/");
     await byName(page, NAME.fill).first().click();
