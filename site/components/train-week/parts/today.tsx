@@ -5,13 +5,13 @@ import { Glyph, IconClose, IconPlay } from "@/components/icons";
 import { A } from "@/components/ui/A";
 import type { GymItem, Payload, RunItem, Side, TodayGym, TrainWeekApi } from "@/lib/train-week/types";
 import { useDragState, useGrab } from "../drag";
-import { IconPlus, Track, runFrom, type Layout } from "./run";
+import { IconPlus, StepRows, Track, runFrom, type Layout } from "./run";
 
 type Base = { api: TrainWeekApi; layout: Layout };
 const SIDES: readonly { key: Side; name: string }[] = [{ key: "mine", name: "내 훈련표" }, { key: "program", name: "프로그램" }];
 const CARE = [0, 3, 5, 10];
 const nextCare = (min: number) => CARE.find((each) => each > min) ?? CARE[0];
-const TRACK_W: Record<Layout, number> = { pc: 272, tablet: 360, mobile: 346 };
+const TRACK_W: Record<Layout, number> = { pc: 288, tablet: 360, mobile: 346 };
 
 /** "이지런" → "이지런과", "지속주" → "지속주와" */
 function withJosa(name: string): string {
@@ -57,18 +57,44 @@ function Out({ name, onOut }: { name: string; onOut: () => void }) {
   return <button type="button" className="tw-out" data-nodrag="" aria-label={`${name} 빼기`} onClick={onOut}><IconClose size={18} strokeWidth={2} /></button>;
 }
 
+/** 구간이 하나뿐인 훈련: 거리 · 페이스를 큰 숫자 둘로. 기록이 없으면(한 번에 몇 분) 시간 · 세기. */
+function Facts({ item }: { item: RunItem }) {
+  return (
+    <dl className="tw-today-facts">
+      <div>{item.km ? <><dt>거리</dt><dd><b className="tw-num">{item.km}</b>km</dd></> : <><dt>시간</dt><dd><b className="tw-num">{item.min}</b>분</dd></>}</div>
+      <div>{item.pace ? <><dt>페이스</dt><dd><b className="tw-num">{item.pace.replace("/km", "")}</b>/km</dd></> : <><dt>세기</dt><dd data-word="">{item.effort}</dd></>}</div>
+    </dl>
+  );
+}
+/** PC 폰 안쪽: 트랙 아래를 구간 줄이나 큰 숫자 둘로 채워요. */
+function RunBody({ item, quiet }: { item: RunItem; quiet?: boolean }) {
+  const one = item.rows.length === 1;
+  return (
+    <>
+      <div className="tw-today-track" data-one={one || undefined} key={item.key}><Track item={item} w={TRACK_W.pc} quiet={quiet} /></div>
+      {one ? <Facts item={item} /> : <StepRows item={item} short />}
+    </>
+  );
+}
+
 function RunCell({ api, layout, item, onOut }: Base & { item: RunItem; onOut: (payload: Payload) => void }) {
   const payload: Payload = { kind: "run", item, from: runFrom(api, item, api.today) };
   const grab = useGrab(payload.from ? payload : null);
+  // PC 폰은 페이스를 아래 줄 · 큰 숫자로 보여 주니 이름 밑에는 세기(와 거리)만.
+  const pc = layout === "pc";
+  const one = item.rows.length === 1;
+  const under = !pc ? [item.effort, item.pace] : one ? [item.pace && item.effort] : [item.effort, item.km ? `${item.km}km` : ""];
+  const line = (
+    <div className="tw-today-line">
+      <i className="tw-dot" style={{ background: `var(--t-${item.tone})` }} />
+      <span className="tw-today-t"><b>{item.name}</b>{under.some(Boolean) && <span>{under.filter(Boolean).join(" · ")}</span>}</span>
+      <span className="tw-min"><b className="tw-num">{item.min}</b>분</span>
+      <Out name={item.name} onOut={() => onOut(payload)} />
+    </div>
+  );
   return (
     <li className="tw-today-run" data-layout={layout} {...grab}>
-      <div className="tw-today-track" key={item.key}><Track item={item} w={TRACK_W[layout]} /></div>
-      <div className="tw-today-line">
-        <i className="tw-dot" style={{ background: `var(--t-${item.tone})` }} />
-        <span className="tw-today-t"><b>{item.name}</b><span>{[item.effort, item.pace].filter(Boolean).join(" · ")}</span></span>
-        <span className="tw-min"><b className="tw-num">{item.min}</b>분</span>
-        <Out name={item.name} onOut={() => onOut(payload)} />
-      </div>
+      {pc ? <>{line}<RunBody item={item} /></> : <><div className="tw-today-track" key={item.key}><Track item={item} w={TRACK_W[layout]} /></div>{line}</>}
     </li>
   );
 }
@@ -77,15 +103,18 @@ function GymCell({ api, layout, gym, big, onOut }: Base & { gym: TodayGym; big: 
   const payload = gymPayload(gym, api.today);
   const grab = useGrab(payload);
   const line = gym.item ? `${gym.item.moves.length}동작 · ${gym.item.sets}세트` : "";
+  // PC 폰에서 러닝 없이 근력만 있으면 동작 이름과 횟수를 줄로 채워요.
+  const moves = layout === "pc" && big ? gym.item?.moves ?? [] : [];
   return (
-    <li className="tw-today-gym" data-layout={layout} data-big={big || undefined} {...grab}>
-      {big && <span className="tw-today-gic"><Glyph name="strength" size={40} /></span>}
+    <li className="tw-today-gym" data-layout={layout} data-big={big || undefined} data-moves={moves.length || undefined} {...grab}>
+      {big && !moves.length && <span className="tw-today-gic"><Glyph name="strength" size={40} /></span>}
       <div className="tw-today-line">
         <i className="tw-dot" style={{ background: "var(--t-strength)" }} />
         <span className="tw-today-t"><b>{gym.name}</b>{big && line && <span>{line}</span>}</span>
         <span className="tw-min"><b className="tw-num">{gym.min}</b>분</span>
         <Out name={gym.name} onOut={() => onOut(payload)} />
       </div>
+      {moves.length > 0 && <ol className="tw-today-moves">{moves.map((move) => <li key={move.n}><b className="tw-num tw-steps-n">{move.n}</b><span>{move.name}</span><em>{move.amount.split(/(\d+)/).map((part, index) => index % 2 ? <b key={index} className="tw-num">{part}</b> : part)}</em></li>)}</ol>}
     </li>
   );
 }
@@ -113,7 +142,7 @@ export function TodayList({ api, layout }: Base) {
       {empty && !coming && (
         <li className="tw-today-empty">
           <b>훈련 담기</b>
-          {suggest && <><Track item={suggest} w={TRACK_W[layout]} quiet /><button type="button" className="tw-today-add" onClick={() => api.put({ kind: "run", item: suggest }, api.today)}><IconPlus size={18} />{suggest.name} 담기</button></>}
+          {suggest && <>{layout === "pc" ? <RunBody item={suggest} quiet /> : <Track item={suggest} w={TRACK_W[layout]} quiet />}<button type="button" className="tw-today-add" onClick={() => api.put({ kind: "run", item: suggest }, api.today)}><IconPlus size={18} />{suggest.name} 담기</button></>}
         </li>
       )}
     </ul>
