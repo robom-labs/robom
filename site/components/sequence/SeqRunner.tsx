@@ -116,7 +116,7 @@ export function SeqRunner({ initial, onClose, kit, preview }: Props) {
       stopMetro.current = null;
       const result = recordWorkout(summarize(state));
       setRecord(result?.run ?? null);
-      markTodayDone(state);
+      markTodayDone(state, result?.run?.id);
       clearSeq();
       return;
     }
