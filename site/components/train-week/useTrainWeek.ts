@@ -21,6 +21,7 @@ import {
   type Ability, type Settings,
 } from "@/lib/train-week/settings";
 import { todayView as viewOfToday } from "@/lib/train-week/today";
+import { tellTrainTab } from "@/lib/train-week/tab-now";
 import type { DistKey, Payload, ProgramDraft, RunItem, Selected, Tab, TagKey, TrainWeekApi } from "@/lib/train-week/types";
 import { blockOfGym, clearDay, copyLastWeek, fillWeek, itemOfBlock, lastDay, moveDay, partsOf, putGym, putRun, takeBlock, weekOf, type CellInput, type DoneMarks } from "@/lib/train-week/week";
 import { useIsClient, useToday } from "@/lib/use-today";
@@ -82,7 +83,15 @@ export function useTrainWeek(start: Tab, races: readonly RaceLite[] = []): Train
   const tab = picked && picked.hash === hash ? picked.tab : HASH_TAB[hash] ?? (linked || hash ? "run" : start);
   const [sel, setSel] = useState<{ value: Selected; hash: string } | null>(null);
   const select = useCallback((value: Selected) => setSel({ value, hash: readHash() }), []);
-  const setTab = useCallback((next: Tab) => { setPicked({ tab: next, hash: readHash() }); setSel({ value: null, hash: readHash() }); }, []);
+  const setTab = useCallback((next: Tab) => {
+    // 새로 고침 · 주소 복사에도 같은 탭이 열리게 주소의 # 만 바꿔요(뒤로 가기 칸은 늘리지 않음).
+    try { window.history.replaceState(window.history.state, "", `#${next}`); } catch { /* 주소를 못 바꿔도 탭은 바뀌어요 */ }
+    const at = readHash();
+    setPicked({ tab: next, hash: at });
+    setSel({ value: null, hash: at });
+  }, []);
+  useEffect(() => { tellTrainTab(tab); }, [tab]);
+  useEffect(() => () => tellTrainTab(null), []);
 
   // ── 저장 ──
   const [undoOf, setUndoOf] = useState<Undo | null>(null);
