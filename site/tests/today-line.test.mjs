@@ -30,10 +30,11 @@ const { readyModel } = await import("../components/sequence/screen.ts");
 const { readLog } = await import("../lib/records/quick.ts");
 const { createStored, readPlan, writePlan } = await import("../lib/plan-store/store.ts");
 const { programBlockId } = await import("../lib/plan-day/adapter.ts");
-const { programRun } = await import("../lib/train-week/program.ts");
+const { programDay, programGym, programGymBlockId, programRun } = await import("../lib/train-week/program.ts");
+const { addDaysIso } = await import("../lib/dates.ts");
 const { startLine } = await import("../lib/blocks/kit.ts");
 const { KIT_DATA } = await import("../lib/blocks/kit-data.ts");
-const { todaySetup } = await import("../lib/blocks/kit-store.ts");
+const { SETUP_STORAGE_KEY, todaySetup } = await import("../lib/blocks/kit-store.ts");
 
 const run = (over = {}) => ({ id: "r1", kind: "run", title: "40분 이지런", min: 40, workout: { mode: "run", kind: "easy", min: 40, level: 3, source: "fit", steps: [{ kind: "easy", min: 40, effort: 1 }] }, ...over });
 const gym = { id: "g1", kind: "strength", title: "코어", min: 10, moves: [{ moveId: "plank", sec: 40, sets: 2, restSec: 20 }] };
@@ -135,6 +136,29 @@ test("프로그램 러닝: 끝까지 하면 프로그램 그날에 완료 + 기�
   const mine = playThrough(start());
   assert.equal(markTodayDone(mine, "x", local), true);
   assert.equal(readPlan(local).marks[date], undefined, "내 훈련표 러닝을 한 날");
+});
+
+test("프로그램 근력 · 자리와 도구: 기기에 저장된 값으로 만든 줄에도 들어가고, 근력만 한 날도 끝낸 것으로 남음", () => {
+  reset();
+  const made = createStored({ km: 10, goal: "finish", goalSec: null, level: 1, mode: "period", weeks: 8, weekdays: [1, 3, 5], today: DATE }, 0);
+  assert.equal(made.ok, true);
+  writePlan(made.stored, local);
+  const dates = made.stored.plan.weeks.slice(0, 2).flatMap((week) => Array.from({ length: 7 }, (_, by) => addDaysIso(week.sunday, by)));
+  const stand = { floor: false, band: false };
+  const date = dates.find((day) => { const { run: their, gym: side } = programDay(made.stored, day, programGym(true, stand)); return !their && side; });
+  assert.ok(date, "근력만 있는 날");
+  const id = programGymBlockId(made.stored.id, date);
+  const line = composeToday(date);
+  assert.deepEqual(line.blocks.map((block) => block.id), [id]);
+  // 설정 › 근력에서 밴드를 고르면 시작하는 줄도 바뀜
+  local.setItem(SETUP_STORAGE_KEY, JSON.stringify({ v: 1, floor: false, band: true, answered: true, closed: 0, today: null, log: [] }));
+  assert.notDeepEqual(composeToday(date).blocks[0].moves, line.blocks[0].moves);
+  assert.deepEqual(composeToday(date).blocks[0].moves, programDay(made.stored, date, programGym(true, { floor: false, band: true })).gym.refs);
+  const done = playThrough({ ...S.newSequence(composeToday(date), { day: date, now: 0, id: "seq3" }), source: "" });
+  assert.equal(markTodayDone(done, undefined, local), true);
+  assert.deepEqual(M.parseDone(local.getItem(M.DONE_STORAGE_KEY), date).ids, [id]);
+  saveSettings({ programGym: false });
+  assert.equal(composeToday(date), null);
 });
 
 test("끝: 중간에 그만둔 블록 · 건너뛴 블록 · 저장된 줄 · 다른 날은 끝낸 것으로 적지 않음 · [했어요]는 남김", () => {

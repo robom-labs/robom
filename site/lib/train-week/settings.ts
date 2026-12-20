@@ -40,8 +40,10 @@ export type Settings = {
   cool: number;
   /** 오늘 고른 쪽(날이 바뀌면 잊어요) */
   pick: { date: string; side: Side } | null;
-  /** 오늘 프로그램 훈련을 폰에서 뺀 날 */
+  /** 오늘 프로그램 러닝을 폰에서 뺀 날 */
   skip: string | null;
+  /** 오늘 프로그램 근력을 폰에서 뺀 날 */
+  skipGym: string | null;
   programGym: boolean;
   /** 기록을 한 번이라도 정했나 */
   set: boolean;
@@ -49,7 +51,7 @@ export type Settings = {
 
 export const START: Settings = {
   v: 1, mode: "rec", dist: "10k", goals: {}, run: 10, goalRun: 30, perWeek: 3, runMin: 30, gymMin: 10,
-  care: true, warm: 5, cool: 5, pick: null, skip: null, programGym: true, set: false,
+  care: true, warm: 5, cool: 5, pick: null, skip: null, skipGym: null, programGym: true, set: false,
 };
 
 const num = (value: unknown, lo: number, hi: number, or: number) => (typeof value === "number" && Number.isFinite(value) && value >= lo && value <= hi ? Math.round(value) : or);
@@ -84,6 +86,7 @@ export function parseSettings(raw: string | null | undefined): Settings {
       cool: one(data.cool, CARE_STEPS as readonly number[], START.cool),
       pick,
       skip: isDate(data.skip) ? data.skip : null,
+      skipGym: isDate(data.skipGym) ? data.skipGym : null,
       programGym: data.programGym !== false,
       set: data.set === true,
     };

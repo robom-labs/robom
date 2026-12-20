@@ -119,3 +119,14 @@ test("달력에 담았다 되읽어도 같은 이름(마지막 날 빼고)", () 
     }
   }
 });
+
+test("그날 훈련(programDay) = 프로그램 탭의 그날 칸, 프로그램 밖은 빈 값", () => {
+  const { stored } = P.makeProgram({ dist: "10k", nowSec: 52 * 60, goalSec: 48 * 60, runMin: 60, perWeek: 3, period: { kind: "weeks", weeks: 8 }, today: TODAY });
+  for (const setup of [{ floor: false, band: false }, { floor: true, band: true }]) for (const on of [true, false]) {
+    const opts = P.programGym(on, setup);
+    const days = P.programWeeks(stored, TODAY, opts).flatMap((week) => week.days);
+    for (const day of days) assert.deepEqual(P.programDay(stored, day.date, opts), { run: day.run, gym: day.gym }, day.date);
+    assert.equal(days.some((day) => day.gym), on);
+  }
+  assert.deepEqual(P.programDay(stored, "2020-01-01", P.programGym(true, { floor: false, band: false })), { run: null, gym: null });
+});
