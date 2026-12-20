@@ -571,7 +571,7 @@ async function runBrowser(name, baseOf) {
     await part(page, "start").first().click();
     const timer = page.locator('.sq[role="dialog"], .sq').first();
     await ok("시작을 누르면 타이머", await soon(() => timer.isVisible(), 10_000), page.url());
-    const said = await text(timer);
+    const said = await text(timer.getByRole("list", { name: "순서" })); // 맨 위에는 오늘 할 것 이름이 따로 있어요
     const order = ["준비", "이지런", "코어", "마무리"].map((word) => said.indexOf(word));
     await ok("준비 운동 → 달리기 → 근력 → 마무리 차례", order.every((at, index) => at >= 0 && (index === 0 || at > order[index - 1])), `${order.join()} ${said.slice(0, 260)}`);
   });
