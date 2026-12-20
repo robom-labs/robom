@@ -10,10 +10,12 @@ import { addDaysIso, calendarWeekNumber, sundayIndex, SUNDAY_FIRST, weekSunday }
 import { readMe, saveMe } from "@/lib/me-values";
 import { clearPlan, parseStored, PLAN_STORAGE_KEY, subscribePlan, writePlan } from "@/lib/plan-store/store";
 import { useMyRace, useMyRaceDistance, useRacePrefsExample } from "@/lib/race-prefs";
+import { useDisplayPrefs } from "@/lib/prefs/display";
 import { kindOf } from "@/lib/records/quick";
 import { gymGroups, gymItem } from "@/lib/train-week/gym";
 import { runItem, TAGS } from "@/lib/train-week/item";
 import { LIBRARY, type LibraryRun } from "@/lib/train-week/library";
+import { workoutId } from "@/data/workout-links";
 import { menuOf } from "@/lib/train-week/menu";
 import { makeProgram, programLap, programOn, programRun, programWeeks, weekChoices } from "@/lib/train-week/program";
 import {
@@ -68,7 +70,8 @@ export function useTrainWeek(start: Tab, races: readonly RaceLite[] = []): Train
   const rawPlan = useSyncExternalStore(subscribePlan, () => readKey(PLAN_STORAGE_KEY), none);
   const stored = useMemo(() => parseStored(rawPlan || null), [rawPlan]);
   const rawDone = useSyncExternalStore(subscribeDone, () => readKey(DONE_STORAGE_KEY), none);
-  const ability = useMemo(() => abilityOf(settings, me), [settings, me]);
+  const { unit, pace: paceLook } = useDisplayPrefs();
+  const ability = useMemo(() => abilityOf(settings, me, { unit, pace: paceLook }), [settings, me, unit, paceLook]);
   const record = useMemo(() => recordView(settings, me), [settings, me]);
   const marks = useMemo<DoneMarks>(() => ({
     runDates: new Set(runs.filter((run) => kindOf(run) !== "strength").map((run) => run.date)),
@@ -79,7 +82,7 @@ export function useTrainWeek(start: Tab, races: readonly RaceLite[] = []): Train
   // ── 탭 · 펼친 것(주소의 # 가 바뀌면 그쪽이 먼저) ──
   const hash = useSyncExternalStore(subscribeHash, readHash, none);
   const [picked, setPicked] = useState<{ tab: Tab; hash: string } | null>(null);
-  const linked = useMemo(() => libraryOf(hash), [hash]);
+  const linked = useMemo(() => libraryOf(workoutId(hash)), [hash]);
   const tab = picked && picked.hash === hash ? picked.tab : HASH_TAB[hash] ?? (linked || hash ? "run" : start);
   const [sel, setSel] = useState<{ value: Selected; hash: string } | null>(null);
   const select = useCallback((value: Selected) => setSel({ value, hash: readHash() }), []);
@@ -188,8 +191,11 @@ export function useTrainWeek(start: Tab, races: readonly RaceLite[] = []): Train
     const weeks = shownPlan ? programWeeks(shownPlan, today, { gym: programGymOn, gymMin: 10 }).map((week) => ({
       ...week, days: week.days.map((day) => ({ ...day, done: day.done || (!!active && !!day.run && day.date <= today && marks.runDates.has(day.date)) })),
     })) : [];
-    return { on, draft: draftView.view, weeks, lap: programLap(weeks), gym: programGymOn };
-  }, [active, draftView.view, marks, on, programGymOn, shownPlan, today]);
+    // 등록한 것이 있어도 [다른 프로그램]에서 고르는 것을 미리 볼 수 있게.
+    const next = active && draftView.made?.ok ? programWeeks(draftView.made.stored, today, { gym: programGymOn, gymMin: 10 }) : null;
+    const preview = next ? { weeks: next, lap: programLap(next) } : null;
+    return { on, draft: draftView.view, weeks, lap: programLap(weeks), gym: programGymOn, preview };
+  }, [active, draftView, marks, on, programGymOn, shownPlan, today]);
   const thisWeek = program.weeks.find((week) => week.now)?.n ?? program.weeks[0]?.n ?? 1;
   const programWeek = pickedWeek !== null && program.weeks.some((week) => week.n === pickedWeek) ? pickedWeek : thisWeek;
   const register = useCallback(() => {

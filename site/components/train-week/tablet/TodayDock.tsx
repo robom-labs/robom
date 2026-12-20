@@ -5,6 +5,7 @@ import { useEffect, useRef, type RefObject } from "react";
 import { IconChevronDown, IconClose } from "@/components/icons";
 import { codeOf } from "@/components/train/track-geometry";
 import { A } from "@/components/ui/A";
+import { paceSplit } from "@/lib/train-week/item";
 import type { DayCell, TodayView, TrainWeekApi } from "@/lib/train-week/types";
 import { useDragState } from "../drag";
 import { CareLine, SideTabs, StartButton, TodayList, UndoBar } from "../parts";
@@ -16,7 +17,7 @@ function StripDay({ cell, onOpen }: { cell: DayCell; onOpen: () => void }) {
   const hot = !!active && cell.canEdit && from !== cell.date;
   const inside = [cell.run?.item.name, ...cell.gyms.map((gym) => gym.name)].filter(Boolean).join(", ");
   return (
-    <button type="button" className="twt-slot" data-tw-drop={cell.canEdit ? cell.date : undefined} data-today={cell.isToday || undefined} data-past={cell.isPast || undefined} data-hot={hot || undefined} data-over={(hot && over === cell.date) || undefined}
+    <button type="button" className="twt-slot" data-tw-drop={cell.canEdit || from === cell.date ? cell.date : undefined} data-today={cell.isToday || undefined} data-past={cell.isPast || undefined} data-hot={hot || undefined} data-over={(hot && over === cell.date) || undefined}
       aria-label={`${cell.isToday ? "오늘, " : ""}${dayLabel(cell.date)} ${inside || "비었음"}`} onClick={onOpen}>
       <span>{cell.dayName}</span>
       <span className="twt-dots">
@@ -62,8 +63,8 @@ function TodayParts({ view }: { view: TodayView }) {
   if (run && run.rows.length === 1 && run.km !== null) {
     return (
       <dl className="twt-facts">
-        <div><dt>거리</dt><dd><b className="num">{run.km}</b>km</dd></div>
-        {run.pace && <div><dt>페이스</dt><dd><b className="num">{run.pace.replace("/km", "")}</b>/km</dd></div>}
+        <div><dt>거리</dt><dd><b className="num">{run.dist?.value}</b>{run.dist?.unit}</dd></div>
+        {run.pace && <div><dt>페이스</dt><dd><b className="num">{paceSplit(run.pace).value}</b>{paceSplit(run.pace).unit}</dd></div>}
       </dl>
     );
   }

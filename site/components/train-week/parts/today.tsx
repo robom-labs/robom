@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { Glyph, IconClose, IconPlay } from "@/components/icons";
 import { A } from "@/components/ui/A";
+import { paceSplit } from "@/lib/train-week/item";
 import type { GymItem, Payload, RunItem, Side, TodayGym, TrainWeekApi } from "@/lib/train-week/types";
 import { useDragState, useGrab } from "../drag";
 import { IconPlus, StepRows, Track, runFrom, type Layout } from "./run";
@@ -61,8 +62,8 @@ function Out({ name, onOut }: { name: string; onOut: () => void }) {
 function Facts({ item }: { item: RunItem }) {
   return (
     <dl className="tw-today-facts">
-      <div>{item.km ? <><dt>거리</dt><dd><b className="tw-num">{item.km}</b>km</dd></> : <><dt>시간</dt><dd><b className="tw-num">{item.min}</b>분</dd></>}</div>
-      <div>{item.pace ? <><dt>페이스</dt><dd><b className="tw-num">{item.pace.replace("/km", "")}</b>/km</dd></> : <><dt>세기</dt><dd data-word="">{item.effort}</dd></>}</div>
+      <div>{item.dist?.value ? <><dt>거리</dt><dd><b className="tw-num">{item.dist.value}</b>{item.dist.unit}</dd></> : <><dt>시간</dt><dd><b className="tw-num">{item.min}</b>분</dd></>}</div>
+      <div>{item.pace ? <><dt>페이스</dt><dd><b className="tw-num">{paceSplit(item.pace).value}</b>{paceSplit(item.pace).unit}</dd></> : <><dt>세기</dt><dd data-word="">{item.effort}</dd></>}</div>
     </dl>
   );
 }
@@ -83,7 +84,7 @@ function RunCell({ api, layout, item, onOut }: Base & { item: RunItem; onOut: (p
   // PC 폰은 페이스를 아래 줄 · 큰 숫자로 보여 주니 이름 밑에는 세기(와 거리)만.
   const pc = layout === "pc";
   const one = item.rows.length === 1;
-  const under = !pc ? [item.effort, item.pace] : one ? [item.pace && item.effort] : [item.effort, item.km ? `${item.km}km` : ""];
+  const under = !pc ? [item.effort, item.pace] : one ? [item.pace && item.effort] : [item.effort, item.dist?.value ? `${item.dist.value}${item.dist.unit}` : ""];
   const line = (
     <div className="tw-today-line">
       <i className="tw-dot" style={{ background: `var(--t-${item.tone})` }} />

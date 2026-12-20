@@ -6,6 +6,7 @@ import { A } from "@/components/ui";
 import { Glyph } from "@/components/icons";
 import { LANES, stadium } from "@/components/train/track-geometry";
 import type { DistKey, Payload, ProgramView, ProgramWeek, RunItem, Tone, TrainWeekApi } from "@/lib/train-week/types";
+import { useUnits } from "@/lib/prefs/display";
 import { useDragState, useGrab } from "../drag";
 import { AddMark, DayMark, placeOf, toggleGym } from "./gym";
 import { DayPicker, type Layout } from "./run";
@@ -128,13 +129,14 @@ function mainRun(week: ProgramWeek): RunItem | null {
 
 function WeekRow({ week, open, now, onOpen, days }: { week: ProgramWeek; open: boolean; now: boolean; onOpen: () => void; days: boolean }) {
   const main = mainRun(week);
+  const { kmText } = useUnits();
   return (
     <li className="tw-prog-week" data-open={open || undefined} data-now={now || undefined} data-wide={(open && days) || undefined}>
       <button type="button" aria-expanded={days ? open : undefined} aria-current={now ? "step" : undefined} aria-label={`${week.n}주 차 ${week.phaseName} ${main?.name ?? ""}`} onClick={onOpen}>
         <span className="tw-prog-no tw-num">{week.n}</span>
         <span className="tw-prog-phase" style={toneVars(week.tone)}>{week.phaseName}</span>
         <b>{main ? tied(main.name) : "쉬는 주"}</b>
-        <span className="tw-prog-km tw-num">{week.km > 0 ? `${Math.round(week.km)}km` : `${week.min}분`}</span>
+        <span className="tw-prog-km tw-num">{week.km > 0 ? kmText(week.km) : `${week.min}분`}</span>
       </button>
       {open && days && (
         <ul className="tw-prog-days">
@@ -218,7 +220,8 @@ function DoRow({ api, layout, day, payload }: Base & { day: ProgramWeek["days"][
   const grab = useGrab(payload);
   const { item } = payload;
   const tone: Tone = payload.kind === "run" ? payload.item.tone : "strength";
-  const sub = payload.kind === "run" ? [payload.item.effort, payload.item.pace].filter(Boolean).join(" · ") : payload.item.use;
+  const run = payload.kind === "run" ? payload.item : null;
+  const sub = run ? (run.effort && run.pace ? <><span className="tw-prog-effort">{run.effort} · </span>{run.pace}</> : run.effort || run.pace) : payload.kind === "gym" ? payload.item.use : "";
   const inside = api.isIn(payload, api.today);
   const toggle = () => {
     if (payload.kind === "gym") { toggleGym(api, payload.item, api.today); return; }
@@ -311,7 +314,7 @@ export function ProgramPanel({ api, layout }: Base) {
   const headRef: HeadRef = (node) => { if (node && focusHead.current) { focusHead.current = false; node.focus(); } };
   const { program } = api;
   // 등록한 뒤 다른 것을 고를 때 쓰는 미리 보기(값이 아직 없으면 고르기 칸만 보여요).
-  const preview = (program as ProgramView & { preview?: Pick<ProgramView, "weeks" | "lap"> }).preview ?? (program.on ? null : program);
+  const preview = program.preview ?? (program.on ? null : program);
   const weeks = preview?.weeks ?? [];
   // 등록한 것이 있을 때의 미리 보기는 주 수가 다를 수 있어 펼친 주를 따로 기억해요.
   const pick = program.on ? look : api.programWeek;
