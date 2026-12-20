@@ -147,7 +147,7 @@ html[data-tw-dragging] .twt-slot[data-tw-drop]::before { content: ""; position: 
 /* 방금 한 것은 띠 안에서 6초만 되돌려요. 세로에서는 그동안 오늘 칸의 점 · 화살표가(768 은 분도) 비키고 이름은 남아요. */
 .twt-dock[data-undo] .twt-now-ic { display: none; }
 @media (max-width: 999px) {
-  .twt-side .tw-steps li { gap: 6px; padding: 8px; }
+  .twt .tw-det .tw-steps li { gap: 6px; padding: 8px; }
   .twt-dock[data-undo] { gap: var(--sp-2); }
   .twt-dock[data-undo] .twt-now { gap: 10px; padding: 4px 10px; }
   .twt-dock[data-undo] .twt-now-dot { display: none; }
@@ -191,7 +191,6 @@ html[data-tw-dragging] .twt-slot[data-tw-drop]::before { content: ""; position: 
 
 /* ── 좁은 세로(768) ── */
 @media (max-width: 819px) {
-  .tw-det .tw-steps li { gap: 7px; padding: 8px 10px; }
   .twt { --twt-gap: 6px; }
   .twt-day { padding: 8px 4px 6px; border-radius: 16px; }
   .twt-name { font-size: var(--fs-tag); line-height: 18px; }
@@ -200,7 +199,9 @@ html[data-tw-dragging] .twt-slot[data-tw-drop]::before { content: ""; position: 
   .twt .tw-rec-set { column-gap: 10px; }
   .twt .tw-rec-field { gap: 6px; }
   .twt-side .tw-steps-n { width: 24px; height: 24px; }
-  .twt-side .tw-steps-t b, .twt-split .tw-row-t b { letter-spacing: -.03em; }
+  .twt-side .tw-steps li > i { width: 4px; }
+  .twt-split .tw-row { gap: 5px; padding-left: 8px; }
+  .twt-side .tw-steps-t b, .twt-split .tw-row-t b { letter-spacing: -.04em; }
   .twt-side .tw-steps-p { font-size: var(--fs-body); }
   .twt-now { gap: 10px; padding: 4px 10px 4px 12px; }
   .twt-now-min { padding-right: 10px; }
