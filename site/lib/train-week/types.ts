@@ -81,7 +81,7 @@ export type DayCell = {
   empty: boolean;
   /** "내일 인터벌" · 없으면 빈 글 */
   warn: string;
-  /** 등록한 프로그램의 그날 훈련(흐린 한 줄). 없으면 null */
+  /** 등록한 프로그램의 그날 훈련(흐린 한 줄 · 근력도 있으면 "이지런, 코어"). 없으면 null */
   program: { name: string; min: number } | null;
 };
 export type WeekView = {
@@ -113,8 +113,8 @@ export type TodayView = {
   run: RunItem | null;
   gyms: readonly TodayGym[];
   done: boolean;
-  /** 준비 운동 · 마무리 줄(러닝이 들었을 때만 show) */
-  care: { show: boolean; on: boolean; warm: number; cool: number };
+  /** 준비 운동 · 마무리 줄(러닝이 들었을 때만 show). pre = 달리기 전 몸풀기를 담아 그것이 준비 운동을 대신함(warm 은 0) */
+  care: { show: boolean; on: boolean; warm: number; cool: number; pre: boolean };
   /** 본 운동 분 · 준비 운동과 마무리까지 더한 분 */
   mainMin: number;
   totalMin: number;

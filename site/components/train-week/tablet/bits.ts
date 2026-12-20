@@ -11,8 +11,8 @@ export const dayLabel = (date: string) => `${DAYS[new Date(`${date}T00:00:00Z`).
 /** 종류 색을 그 칸 안에서 쓰는 이름으로(--tw-c 점 · --tw-ink 글자 · --tw-tint 바탕). */
 export const toneVars = (tone: Tone) => ({ "--tw-c": `var(--t-${tone})`, "--tw-ink": `var(--t-${tone}-ink)`, "--tw-tint": `var(--t-${tone}-tint)` }) as CSSProperties;
 
-/** 이름을 낱말로 나눠요. 좁은 칸에서 낱말 가운데가 끊기지 않게, "× 4" 와 "엉덩이 ·" 는 한 낱말. */
-export const words = (name: string) => name.replace(/× /g, "×\u00a0").replace(/ ·/g, "\u00a0·").split(" ");
+/** 이름을 낱말로 나눠요. 좁은 칸에서 낱말 가운데가 끊기지 않게, "인터벌 × 4" 와 "엉덩이 ·" 는 한 덩이(앞 것은 칸이 더 좁으면 × 앞에서 꺾여요). */
+export const words = (name: string) => name.replace(/× /g, "×\u00a0").replace(/ ·/g, "\u00a0·").split(/ (?!×)/);
 
 /** 빼고 옮길 수 있는 날: 오늘부터 다음 주까지 + 이번 주에 못 한 날. 끝낸 날은 그대로 둬요. */
 export const canTake = (cell: DayCell, thisWeek: boolean) => cell.state !== "done" && !cell.empty && (cell.canEdit || thisWeek);

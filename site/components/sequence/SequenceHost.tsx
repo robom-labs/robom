@@ -8,19 +8,18 @@ import { sendDayToApp, toDayMessage } from "@/lib/blocks/bridge";
 import { dayLines, daysBetween, readDays } from "@/lib/blocks/store";
 import { todayInKorea } from "@/lib/dates";
 import { continueToday, keepMinutes, lineKey, newSequence, parseSeq, resumeCard, sameLine, SEQ_STORAGE_KEY, stopHere, subscribeSeq, todayLineDate, type SeqState } from "@/lib/sequence";
-import { paceOf } from "@/lib/plan-engine/paces";
 import { stepRows } from "@/lib/train-week/item";
 import { abilityOf, readSettings, type Ability } from "@/lib/train-week/settings";
 import { composeToday } from "@/lib/train-week/today";
 import { readMe } from "@/lib/me-values";
 import { readDisplayPrefs } from "@/lib/prefs/display";
 import { moveOf } from "./moves";
-import { BLOCK_SHORT, resumeModel, type PlanRow } from "./screen";
+import { runOptions } from "./run-options";
+import { blockColor, BLOCK_SHORT, resumeModel, type PlanRow } from "./screen";
 import { SeqRunner } from "./SeqRunner";
 import { unlock } from "./sound";
-import { BLOCK_COLOR, type BlockLine } from "@/lib/blocks/types";
+import { type BlockLine } from "@/lib/blocks/types";
 import { kitLevelOf, startLine } from "@/lib/blocks/kit";
-import type { StepKind } from "@/lib/plan-engine/steps";
 import { KIT_DATA } from "@/lib/blocks/kit-data";
 import { readRecent, rememberRecent, todaySetup, toggleKitChip } from "@/lib/blocks/kit-store";
 import { picksOf, type KitLevel } from "@/lib/kit";
@@ -54,12 +53,6 @@ function takeRunParam() {
   return id;
 }
 
-/**
- * 오늘 줄의 달리기 구간: 이름 · 페이스를 훈련 화면과 같은 곳에서(질주 · 지속주 · 내 기록으로 잰 거리 시간).
- * 이름은 훈련 순서 줄(stepRows)의 "이지런 1분"에서 분만 떼요.
- */
-const runOptions = (ability: Ability) => ({ paceOf: paceOf(ability.paces), nameOf: (kind: StepKind) => stepRows([{ kind, min: 1, effort: 1 }], ability)[0].label.replace(/ 1분$/, ""),
-});
 /** 펼친 러닝 줄: 훈련 화면의 훈련 순서와 같은 글(구간 · 사이 · 페이스). */
 const runRows = (line: BlockLine, ability: Ability) => new Map(line.blocks.flatMap((block): [string, PlanRow[]][] => (block.workout?.steps.length ? [[block.id, stepRows(block.workout.steps, ability).map((row) => ({ key: row.n, name: row.label, sub: row.sub, amount: row.pace || row.effort }))]] : [])));
 
@@ -81,8 +74,8 @@ function prepare(line: BlockLine, today: string, member: KitLevel, id?: string):
   // 오늘 줄은 폰 카드에 적힌 분 그대로 보여요(동작을 채우며 다시 잰 분으로 바꾸면 두 곳의 전체 분이 달라짐).
   const shown = isToday ? keepMinutes(made.line, line) : made.line;
   return {
-    seq: { ...newSequence(shown, { day: today, now: Date.now(), moveOf, id, ...(isToday ? runOptions(ability) : {}) }), ...(isToday ? { source: lineKey(line) } : {}) },
-    ready: { line, setup, picked: made.built.filter((block) => block.kind === "strength").map((block) => block.blockId), runs: isToday ? runRows(line, ability) : new Map() },
+    seq: { ...newSequence(shown, { day: today, now: Date.now(), moveOf, id, ...runOptions(ability) }), ...(isToday ? { source: lineKey(line) } : {}) },
+    ready: { line, setup, picked: made.built.filter((block) => block.kind === "strength").map((block) => block.blockId), runs: runRows(line, ability) },
     kit: { setup, level },
   };
 }
@@ -203,7 +196,7 @@ export function ResumeCard({ state, onResume, onStop }: { state: SeqState; onRes
         {state.blocks.map((block, index) => {
           const run = state.runs[index];
           return (
-            <li key={block.id} data-color={BLOCK_COLOR[block.kind]} data-state={index === state.at && run.state !== "done" ? "now" : run.state}>
+            <li key={block.id} data-color={blockColor(block)} data-state={index === state.at && run.state !== "done" ? "now" : run.state}>
               {run.state === "done" ? "✓ " : ""}{BLOCK_SHORT[block.kind]}
             </li>
           );

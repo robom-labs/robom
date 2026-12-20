@@ -36,7 +36,7 @@ test("점 줄: 이름은 5개까지 · 지금 블록 · 끝난 수", () => {
   const s = go(fresh(), { type: "start", now: T0 });
   const row = S.dotRow(Q.view(s, T0).dots, s.at);
   assert.equal(row.labels, true);
-  assert.deepEqual(row.items.map((item) => [item.short, item.state, item.color]), [["준비", "now", "yellow"], ["달리기", "todo", "coral"], ["근력", "todo", "purple"], ["마무리", "todo", "teal"]]);
+  assert.deepEqual(row.items.map((item) => [item.short, item.state, item.color]), [["준비", "now", "yellow"], ["러닝", "todo", "easy"], ["근력", "todo", "purple"], ["마무리", "todo", "teal"]]);
   assert.equal(row.label, "4개 중 0개 끝");
   const many = Array.from({ length: 6 }, (_, index) => ({ id: `b${index}`, kind: "rest", title: "쉬기", state: index < 2 ? "done" : "todo" }));
   const six = S.dotRow(many, 2);
@@ -78,7 +78,7 @@ test("이어 하기 카드 글: 어제 멈춤 · 남은 블록 · 남은 분 · 
   const card = Q.resumeCard(s);
   const model = S.resumeModel(card, "2026-12-11", null, 1);
   assert.deepEqual([model.when, model.dayChanged, model.title, model.from, model.blocks, model.min], ["어제 멈춤", true, "조깅", "이지부터", 3, Math.ceil((600 + 80 + 300) / 60)]);
-  assert.deepEqual(model.chips.map((chip) => chip.short), ["달리기", "근력", "마무리"]);
+  assert.deepEqual(model.chips.map((chip) => chip.short), ["러닝", "근력", "마무리"]);
   const today = S.resumeModel(card, "2026-12-10", null, 0);
   assert.equal(today.when, "오늘 멈춤");
   assert.equal(today.dayChanged, false);
@@ -97,16 +97,25 @@ test("음성 글 · 효과음: 블록 끝 · 동작 · 반대쪽 · 절반 · �
   assert.equal(S.cueSpeech({ type: "count", n: 3 }), "3");
   assert.equal(S.cueSpeech({ type: "finish" }), "오늘 운동 끝. 수고했어요.");
   assert.equal(S.cueSpeech({ type: "metronome", on: true }), null);
-  assert.equal(S.cueSpeech({ type: "phase", index: 0, phase: { type: "work", name: "빠르게", sec: 90, group: 0, rep: 1, reps: 8, kind: "interval", m: 400 } }), "빠르게, 400미터");
+  assert.equal(S.cueSpeech({ type: "phase", index: 0, phase: { type: "work", name: "빠르게", sec: 90, group: 0, rep: 1, reps: 8, kind: "interval", m: 400, goal: "400m" } }), "빠르게, 400미터");
+  assert.equal(S.cueSpeech({ type: "phase", index: 0, phase: { type: "work", name: "빠르게", sec: 90, group: 0, rep: 1, reps: 8, kind: "interval", m: 311 } }), "빠르게, 1분 30초", "시간으로 정한 구간은 거리로 말하지 않음");
+  const ends = (title, min) => S.cueSpeech({ type: "blockEnd", done: { title: "준비 운동", min: 5 }, next: { title, min } });
+  assert.equal(ends("30분 이지런", 30), "준비 운동 끝. 다음은 30분 이지런.", "같은 분은 한 번만");
+  assert.equal(ends("10분 지속주", 30), "준비 운동 끝. 다음은 10분 지속주, 전체 30분.");
   assert.equal(S.cueSpeech({ type: "phase", index: 0, phase: { type: "rest", name: "조깅", sec: 120, group: 0, rep: 1, reps: 8, kind: "jog" } }), "조깅, 2분");
   assert.deepEqual([S.cueBeep({ type: "count", n: 1 }), S.cueBeep({ type: "side" }), S.cueBeep({ type: "finish" }), S.cueBeep({ type: "half" })], ["tick", "start", "end", null]);
 });
 
-test("화면 색 · 숫자: 달리기는 구간 종류 · 동작은 블록 색 · 쉬기 파랑", () => {
+test("화면 색 · 숫자: 달리기는 구간 종류 · 동작은 블록 색 · 쉬기 회색(훈련 화면과 같은 색)", () => {
   assert.equal(S.phaseTone({ kind: "run" }, { type: "work", kind: "interval" }), "fast");
   assert.equal(S.phaseTone({ kind: "run" }, { type: "work", kind: "warmup" }), "easy");
   assert.equal(S.phaseTone({ kind: "run" }, { type: "work", kind: "tempo" }), "tempo");
   assert.equal(S.phaseTone({ kind: "run" }, { type: "rest", kind: "jog" }), "rest");
+  assert.deepEqual(["long", "race", "marathon", "recovery", "stride"].map((kind) => S.phaseTone({ kind: "run" }, { type: "work", kind })), ["lsd", "race", "race", "rest", "fast"]);
+  const trains = ["easy", "tempo", "interval", "lsd", "recovery", "race", "walkrun"];
+  assert.deepEqual(trains.map((train) => S.phaseTone({ kind: "run", train }, null)), ["easy", "tempo", "fast", "lsd", "rest", "race", "easy"], "넘어가기 창 바탕 = 다음 훈련 색");
+  assert.deepEqual(trains.map((train) => S.blockColor({ kind: "run", train })), ["easy", "tempo", "fast", "lsd", "rest", "race", "easy"]);
+  assert.deepEqual([S.blockColor({ kind: "run" }), S.blockColor({ kind: "strength" })], ["coral", "purple"]);
   assert.equal(S.phaseTone({ kind: "strength" }, { type: "work" }), "strength");
   assert.equal(S.phaseTone({ kind: "strength" }, { type: "rest" }), "rest");
   assert.equal(S.phaseTone({ kind: "walk" }, { type: "work", kind: "walk" }), "walk");

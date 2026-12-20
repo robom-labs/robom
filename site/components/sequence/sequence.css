@@ -1,6 +1,6 @@
 /* 차례대로 진행(⑱-16 · ⑱-17 · ⑱-5 · ⑱-15). 폰 = 전체 화면 한 줄(눕혀도 같은 순서) · 태블릿 · PC = 가운데 폭 제한 + 옆에 블록 줄. */
 
-/* 블록 · 구간 색(⑱-16 표 · ⑱-5 준비 초록 → 빠르게 빨강 → 쉬기 파랑) */
+/* 블록 · 구간 색(⑱-16 표 · 달리기 구간은 훈련 화면과 같은 색: 준비 초록 → 빠르게 빨강 → 쉬기 회색) */
 .sq, .sq-resume { --sq-yellow: var(--gold); --sq-coral: var(--coral); --sq-green: var(--green); --sq-orange: var(--t-tempo); --sq-purple: var(--t-strength); --sq-teal: color-mix(in srgb, var(--green) 55%, var(--blue)); --sq-gray: var(--t-rest); }
 [data-color="yellow"] { --sq-c: var(--sq-yellow); }
 [data-color="coral"] { --sq-c: var(--sq-coral); }
@@ -9,6 +9,13 @@
 [data-color="purple"] { --sq-c: var(--sq-purple); }
 [data-color="teal"] { --sq-c: var(--sq-teal); }
 [data-color="gray"] { --sq-c: var(--sq-gray); }
+/* 달리기 블록은 훈련 종류 색(훈련 화면의 점과 같은 색) */
+[data-color="easy"] { --sq-c: var(--t-easy); }
+[data-color="tempo"] { --sq-c: var(--t-tempo); }
+[data-color="fast"] { --sq-c: var(--t-interval); }
+[data-color="lsd"] { --sq-c: var(--t-lsd); }
+[data-color="race"] { --sq-c: var(--t-race); }
+[data-color="rest"] { --sq-c: var(--t-rest); }
 
 .sq {
   --sq-tone: var(--t-easy);
@@ -29,7 +36,9 @@
 .sq[data-tone="easy"], .sq[data-tone="walk"] { --sq-tone: var(--t-easy); }
 .sq[data-tone="tempo"], .sq[data-tone="drill"] { --sq-tone: var(--t-tempo); }
 .sq[data-tone="fast"], .sq[data-tone="run"] { --sq-tone: var(--t-interval); }
-.sq[data-tone="rest"] { --sq-tone: var(--t-lsd); }
+.sq[data-tone="lsd"] { --sq-tone: var(--t-lsd); }
+.sq[data-tone="race"] { --sq-tone: var(--t-race); }
+.sq[data-tone="rest"] { --sq-tone: var(--t-rest); }
 .sq[data-tone="warmup"] { --sq-tone: var(--gold); }
 .sq[data-tone="strength"] { --sq-tone: var(--t-strength); }
 .sq[data-tone="cooldown"] { --sq-tone: var(--sq-teal); }
@@ -71,6 +80,9 @@
 /* 달리기 · 걷기 */
 .sq-track { width: min(100%, 360px); }
 .sq-track .ta-wrap { margin: 0; }
+/* 달리는 중 가운데 글: 구간 이름은 흰 글자(빨간 바탕에서도 읽힘), 출발선의 점에 닿지 않게 조금 위로. */
+.sq-track .ta-live .ta-sub { fill: var(--sq-ink); }
+.sq-track .ta-live :is(.ta-mid, .ta-sub) { transform: translateY(-9px); }
 .sq-small { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); width: 100%; margin: 0; }
 .sq-small > div { display: grid; place-content: center; gap: 2px; min-height: 64px; padding: var(--sp-2); border-radius: var(--rad-md); background: var(--sq-glass); }
 .sq-small dt { color: var(--sq-ink-2); font-size: var(--fs-tag); font-weight: var(--fw-bold); }
@@ -106,6 +118,8 @@
 .sq-next-min { font-family: var(--ff-num); font-size: var(--fs-subtitle); font-weight: 800; }
 /* 다음 블록 그림은 카드 크기(120×76) 그대로: 220 너비로 그려 120에 줄이면 가운데 "N분"이 12px 아래로 작아져요. */
 .sq-track--gap { display: flex; justify-content: center; }
+/* 카드 트랙은 밝은 바탕용이라 가운데 "N분"이 남색 — 어두운 진행 화면에서는 흰 글자로. */
+.sq-track--gap .ta-mid { fill: var(--sq-ink); }
 .sq-must { margin: 0; color: var(--sq-ink-2); font-size: var(--fs-sub); font-weight: var(--fw-bold); }
 .sq-switch { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); width: 100%; min-height: var(--tap); padding: 0 var(--sp-4); border-radius: var(--rad-md); background: var(--sq-glass); font-size: var(--fs-sub); font-weight: var(--fw-bold); cursor: pointer; }
 .sq-switch input { /* not-tap: 누르는 곳은 44px 줄 전체(label) */ width: 44px; height: 28px; margin: 0; accent-color: var(--green); cursor: pointer; }
@@ -202,6 +216,14 @@
 .sq-sheet { display: grid; gap: var(--sp-3); width: 100%; max-width: 480px; max-height: 80%; padding: var(--sp-4) var(--sp-4) max(env(safe-area-inset-bottom), var(--sp-5)); overflow-y: auto; border-radius: var(--rad-lg) var(--rad-lg) 0 0; background: var(--dark-1); }
 .sq-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
 .sq-sheet-head h3 { margin: 0; font-size: var(--fs-subtitle); font-weight: var(--fw-heavy); }
+
+/* 키 작은 폰(360×640): 동그라미를 줄여 "다음 동작" 줄이 넘기지 않아도 보이게. 근육 칩은 그 아래로. */
+@media (max-width: 599px) and (max-height: 720px) {
+  .sq-move { gap: var(--sp-2); padding-bottom: var(--sp-2); }
+  .sq-move .sq-ring { width: min(42vw, 152px); }
+  .sq-move .sq-big { font-size: 3.5rem; }
+  .sq-move > .sq-chips { order: 1; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .sq, .sq-ring-fg { transition: none; }

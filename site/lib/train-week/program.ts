@@ -2,7 +2,9 @@
 import { addDaysIso, calendarWeekNumber, dayNumber, daysUntil, SUNDAY_FIRST, weekSunday } from "../dates";
 import { DAY_SETS, DIST_SLOTS, goalBand, MAX_DAYS, MIN_DAYS, weekRange, type LevelIndex, type PhaseKey, type Plan, type PlanSession, type PlanWeek } from "../plan-engine";
 import { sessionOn } from "../plan-store/adjust";
+import { programBlockId } from "../plan-day/adapter";
 import type { FitLevel } from "../blocks/types";
+import type { KitSetup } from "../kit/types";
 import { createStored, type StoredPlan } from "../plan-store/store";
 import { gymItem, type GymMin } from "./gym";
 import { runItem } from "./item";
@@ -101,8 +103,13 @@ function gymDays(plan: Plan, week: PlanWeek): Map<string, string> {
   return out;
 }
 
+/** '근력 같이' 를 켰는지 · 분 · 자리와 도구. */
+export type ProgramGym = { gym: boolean; gymMin: GymMin; setup?: KitSetup };
+/** '근력 같이 · 주 2번 · 10분': 프로그램 탭 · 달력 · 오늘 · 타이머가 모두 이 값을 써요. */
+export const programGym = (gym: boolean, setup: KitSetup): ProgramGym => ({ gym, gymMin: 10, setup });
+
 /** 주마다 일~토 7칸. km · 분은 엔진이 계산한 값의 합. */
-export function programWeeks(stored: StoredPlan, today: string, opts: { gym: boolean; gymMin: GymMin }): ProgramWeek[] {
+export function programWeeks(stored: StoredPlan, today: string, opts: ProgramGym): ProgramWeek[] {
   const { plan } = stored;
   return plan.weeks.map((week) => {
     const gyms = opts.gym ? gymDays(plan, week) : new Map<string, string>();
@@ -110,7 +117,7 @@ export function programWeeks(stored: StoredPlan, today: string, opts: { gym: boo
       const date = addDaysIso(week.sunday, day);
       const session = week.sessions.find((item) => item.date === date) ?? null;
       const gymId = gyms.get(date);
-      const gym: GymItem | null = gymId ? gymItem(gymId, opts.gymMin) : null;
+      const gym: GymItem | null = gymId ? gymItem(gymId, opts.gymMin, opts.setup) : null;
       return { date, dayName: SUNDAY_FIRST[day], isToday: date === today, run: session ? itemOf(stored, session, week) : null, gym, done: stored.marks[date]?.state === "done" };
     });
     return {
@@ -141,6 +148,16 @@ export function programRun(stored: StoredPlan, date: string): RunItem | null {
   const week = stored.plan.weeks.find((item) => item.sunday === weekSunday(date));
   return session && week ? itemOf(stored, session, week) : null;
 }
+
+/** 그날의 프로그램 훈련(러닝 · 근력). programWeeks 의 그날 칸과 같은 값이에요. */
+export type ProgramDay = { run: RunItem | null; gym: GymItem | null };
+export function programDay(stored: StoredPlan, date: string, opts: ProgramGym): ProgramDay {
+  const week = stored.plan.weeks.find((item) => item.sunday === weekSunday(date));
+  const gymId = week && opts.gym ? gymDays(stored.plan, week).get(date) : undefined;
+  return { run: programRun(stored, date), gym: gymId ? gymItem(gymId, opts.gymMin, opts.setup) : null };
+}
+/** 그날 프로그램 근력의 블록 id(러닝 블록 id 뒤에 -gym). 저장하지 않는 블록이라 날마다 같은 값이어야 끝낸 표시가 남아요. */
+export const programGymBlockId = (planId: string, date: string) => `${programBlockId(planId, date)}-gym`;
 
 /** 등록한 프로그램 머리 줄. 시작 전이면 now = 0, 끝난 뒤(마지막 날 다음 날부터)에는 null. */
 export function programOn(stored: StoredPlan, today: string): ProgramView["on"] {

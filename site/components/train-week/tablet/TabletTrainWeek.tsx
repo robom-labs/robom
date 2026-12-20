@@ -3,7 +3,7 @@
 //   내 플랜 = 두 주 달력(7칸) + 누른 날 상세 · 러닝 / 근력 = 목록과 상세 나란히 · 프로그램 = 공통 판.
 import { useCallback, useRef, useState, type MouseEvent } from "react";
 import type { DayCell, Selected, TrainWeekApi } from "@/lib/train-week/types";
-import { GymDetail, GymPanel, ProgramPanel, RecordLine, RunDetail, RunPanel, RunRow, Stepper, TrainTabs, UndoBar } from "../parts";
+import { GymDetail, GymPanel, ProgramPanel, RecordLine, RunDetail, RunPanel, RunRow, Stepper, TrainTabs } from "../parts";
 import { TodayDock, TodaySheet } from "./TodayDock";
 import { WeekBlock, type OpenDay, type Panel, type PickKind } from "./WeekBlock";
 import { findGym } from "./bits";
@@ -78,7 +78,6 @@ export function TabletTrainWeek({ api }: { api: TrainWeekApi }) {
           {tab === "program" && <ProgramPanel api={api} layout="tablet" />}
         </div>
       </div>
-      {!sheet && api.canUndo && <div className="twt-undo" role="status"><UndoBar api={api} /></div>}
       {sheet && <TodaySheet api={api} onClose={closeSheet} />}
       <TodayDock api={api} open={sheet} setOpen={(next) => (next ? setSheet(true) : closeSheet())} boxRef={box} onDay={goDay} />
     </div>
