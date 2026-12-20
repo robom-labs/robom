@@ -1,6 +1,97 @@
-/* 훈련 화면 공통 부품(클래스 tw-). 색 · 글자 크기 · 여백은 styles/tokens.css 이름만 써요. */
+/* 훈련 화면 공통 부품(클래스 tw-). 색 · 글자 크기 · 여백은 styles/tokens.css 이름만 써요.
+   러닝 · 근력 · 프로그램 · 오늘이 함께 쓰는 낱개: 숫자 · 제목 · 꼬리표 · 칩 · 단추 · 두 칸 고르기 · − 값 + · 목록 한 줄 · 날 고르기 · 카드. */
+
+/* ── 끄는 동안 따라오는 이름표 ── */
 .tw-ghost { position: fixed; left: 0; top: 0; z-index: var(--z-toast); display: flex; align-items: center; gap: var(--sp-2); height: 48px; padding: 0 var(--sp-4); border-radius: var(--rad-md); background: var(--c-surface); border: 2px solid var(--c-accent-strong); box-shadow: var(--elev-2); pointer-events: none; font-size: var(--fs-sub); white-space: nowrap; }
 .tw-ghost i { width: 12px; height: 12px; border-radius: 50%; }
 .tw-ghost span { color: var(--c-text-2); }
 .tw-ghost[data-out] { border-color: var(--c-line); opacity: .8; }
 html[data-tw-dragging], html[data-tw-dragging] * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
+
+/* ── 글자 ── */
+.tw-num { font-family: var(--ff-num); font-style: italic; font-weight: 700; letter-spacing: .2px; line-height: 1; }
+.tw-h { font-size: var(--fs-subtitle); font-weight: 800; line-height: var(--lh-tight); letter-spacing: -.02em; white-space: nowrap; color: var(--c-text); }
+.tw-lab { font-size: var(--fs-sub); font-weight: 700; line-height: 20px; color: var(--c-text-2); white-space: nowrap; }
+.tw-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; }
+.tw-min { flex: none; white-space: nowrap; font-size: var(--fs-tag); font-weight: 700; line-height: 24px; color: var(--c-text); }
+.tw-min .tw-num { font-size: 1.375rem; }
+.tw-min small { margin-right: 3px; font-size: var(--fs-tag); font-weight: 500; color: var(--c-text-2); }
+
+/* ── 꼬리표 · 값 알약(누르지 않음) ── */
+.tw-tag { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: var(--rad-pill); font-size: var(--fs-tag); font-weight: 700; white-space: nowrap; }
+.tw-tag[data-line] { color: var(--c-text); background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-line); }
+.tw-pill { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 var(--sp-3); border-radius: var(--rad-pill); background: var(--c-sunken); color: var(--c-text); font-size: var(--fs-sub); font-weight: 700; white-space: nowrap; /* not-tap */ }
+
+/* ── 단추 ── */
+.tw-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 var(--sp-4); border: 1.5px solid var(--c-line); border-radius: var(--rad-pill); background: var(--c-surface); color: var(--c-text); font-size: var(--fs-sub); font-weight: 800; white-space: nowrap; transition: background var(--dur-press), border-color var(--dur-press); }
+.tw-go { flex: 1; display: flex; align-items: center; justify-content: center; gap: var(--sp-2); min-height: 54px; padding: 0 var(--sp-4); border: 2px solid var(--c-accent-strong); border-radius: var(--rad-pill); background: var(--c-accent-strong); color: var(--c-on-accent); font-size: 1.0625rem; font-weight: 800; white-space: nowrap; box-shadow: 0 6px 14px color-mix(in srgb, var(--c-accent-strong) 26%, transparent); transition: background var(--dur-press); }
+.tw-go[data-in] { background: var(--c-surface); color: var(--c-accent-ink); box-shadow: none; }
+.tw-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.tw-chip { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 var(--sp-4); border: 1.5px solid var(--c-line); border-radius: var(--rad-pill); background: var(--c-surface); color: var(--c-text); font-size: var(--fs-sub); font-weight: 700; white-space: nowrap; transition: background var(--dur-press); }
+.tw-chip[aria-pressed="true"] { border-color: var(--c-text); background: var(--c-text); color: var(--c-surface); }
+
+/* ── 두 칸 고르기 ── */
+.tw-seg { flex: none; display: flex; gap: 4px; padding: 4px; border-radius: var(--rad-lg); background: var(--c-sunken); }
+.tw-seg button { flex: 1; min-height: 44px; padding: 0 var(--sp-3); border-radius: var(--rad-md); color: var(--c-text-2); font-size: var(--fs-sub); font-weight: 700; white-space: nowrap; }
+.tw-seg button[aria-pressed="true"] { background: var(--c-surface); color: var(--c-text); font-weight: 800; box-shadow: 0 1px 3px color-mix(in srgb, var(--navy) 14%, transparent); }
+
+/* ── − 값 + ── */
+.tw-step { flex: none; display: inline-flex; align-items: center; border: 2px solid color-mix(in srgb, var(--c-accent) 45%, var(--c-surface)); border-radius: var(--rad-pill); background: var(--c-accent-tint); color: var(--c-accent-ink); user-select: none; -webkit-user-select: none; }
+.tw-step button { display: flex; align-items: center; justify-content: center; width: 44px; min-height: 44px; border-radius: var(--rad-pill); -webkit-touch-callout: none; }
+.tw-step button[aria-disabled] { opacity: .35; cursor: default; }
+.tw-step-v { min-width: 44px; text-align: center; font-size: var(--fs-body); font-weight: 800; white-space: nowrap; }
+.tw-step[data-size="lg"] button { width: 52px; min-height: 52px; }
+.tw-step[data-size="lg"] .tw-step-v { min-width: 60px; font-size: var(--fs-subtitle); }
+
+/* ── 카드 ── */
+.tw-card { border: 1px solid var(--c-line); border-radius: var(--rad-lg); background: var(--c-surface); box-shadow: var(--elev-1); }
+
+/* ── 목록 한 줄(점 · 이름 · 분 · 달력 · ＋) ── */
+.tw-row-box { display: flex; flex-direction: column; gap: 6px; }
+.tw-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 68px; padding: 8px 8px 8px 14px; border: 2px solid var(--c-line); border-radius: var(--rad-lg); background: var(--c-surface); color: var(--c-text); text-align: left; box-shadow: 0 1px 2px color-mix(in srgb, var(--navy) 5%, transparent); transition: border-color var(--dur-press), background var(--dur-press); }
+.tw-row[data-tw-grab] { cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.tw-row[data-on] { border-color: var(--c-accent-strong); background: color-mix(in srgb, var(--c-accent-tint) 55%, var(--c-surface)); box-shadow: 0 6px 18px color-mix(in srgb, var(--c-accent-strong) 14%, transparent); }
+.tw-row[data-dragged] { opacity: .45; }
+.tw-row-t { flex: 1; min-width: 0; min-height: 48px; display: flex; flex-direction: column; justify-content: center; gap: 2px; text-align: left; border-radius: var(--rad-sm); }
+.tw-row-t b { font-size: var(--fs-body); font-weight: 800; line-height: 22px; letter-spacing: -.02em; }
+.tw-row-t span { font-size: var(--fs-tag); font-weight: 500; line-height: 18px; color: var(--c-text-2); }
+.tw-row-cal { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: 0 -4px; border-radius: var(--rad-md); color: var(--c-text-2); }
+.tw-row-cal[aria-expanded="true"] { background: var(--c-text); color: var(--c-surface); }
+.tw-add { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 2px solid var(--c-accent-strong); border-radius: 50%; background: var(--c-accent-strong); color: var(--c-on-accent); box-shadow: 0 3px 8px color-mix(in srgb, var(--c-accent-strong) 28%, transparent); transition: background var(--dur-press); -webkit-touch-callout: none; }
+.tw-add[data-in] { background: var(--c-surface); color: var(--c-accent-ink); box-shadow: none; }
+.tw-row-pick { min-height: 60px; padding: 6px 14px 6px 12px; border-width: 1.5px; background: var(--c-bg); box-shadow: none; }
+.tw-row-pick .tw-row-t { gap: 1px; }
+.tw-row-pick[data-in] { border-color: var(--c-accent-strong); }
+.tw-row-ok { flex: none; color: var(--c-accent-ink); }
+
+/* ── 날 고르기(요일 자리를 맞춘 두 줄) ── */
+.tw-days { display: flex; flex-direction: column; gap: var(--sp-2); padding: 10px; border: 2px solid var(--c-text); border-radius: var(--rad-lg); background: var(--c-surface); }
+.tw-days-week { display: flex; flex-direction: column; gap: 4px; }
+.tw-days-name { font-size: var(--fs-tag); font-weight: 700; line-height: 18px; color: var(--c-text-2); }
+.tw-days-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.tw-day { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 48px; border: 1.5px solid var(--c-line); border-radius: var(--rad-md); background: var(--c-surface); color: var(--c-text); font-size: var(--fs-sub); font-weight: 800; line-height: 18px; white-space: nowrap; }
+.tw-day[data-today] { border-color: color-mix(in srgb, var(--c-accent) 45%, var(--c-surface)); background: var(--c-accent-tint); color: var(--c-accent-ink); }
+.tw-day[aria-pressed="true"] { border-color: var(--c-text); background: var(--c-sunken); }
+.tw-day-dots { display: flex; gap: 3px; height: 8px; }
+.tw-day-dots i { width: 8px; height: 8px; border-radius: 50%; }
+
+/* ── 되돌리기 ── */
+.tw-undo { flex: none; min-height: 44px; padding: 0 var(--sp-4); border-radius: var(--rad-pill); background: var(--c-text); color: var(--c-surface); font-size: var(--fs-sub); font-weight: 800; white-space: nowrap; }
+
+/* ── 트랙 그림 자리(그림은 components/train/TrackArt) ── */
+.tw-track { width: 100%; margin-inline: auto; }
+.tw-track .ta-size-large { max-width: none; aspect-ratio: auto; }
+.tw-track[data-quiet] { opacity: .55; }
+
+@media (hover: hover) {
+  .tw-btn:hover { background: var(--c-hover); border-color: var(--c-line-strong); }
+  .tw-go:hover, .tw-add:hover { background: var(--c-accent-press); }
+  .tw-go[data-in]:hover, .tw-add[data-in]:hover { background: var(--c-accent-tint); }
+  .tw-chip:not([aria-pressed="true"]):hover, .tw-day:hover { border-color: var(--c-line-strong); }
+  .tw-row:not([data-on]):hover { border-color: var(--c-line-strong); }
+  .tw-row-cal:not([aria-expanded="true"]):hover { background: var(--c-sunken); }
+}
+/* 아주 좁은 폰(360): 날 고르기를 조금 넓혀 한 칸 44px 를 지켜요. */
+@media (max-width: 599px) {
+  .tw-days { margin-inline: -6px; padding: var(--sp-2) 6px; }
+}
