@@ -837,6 +837,24 @@ async function runBrowser(name, baseOf) {
     await ok("뒤로 = 판만 닫힘", await soon(async () => (await part(page, "picker").count()) === 0) && /^\/plan\/?$/.test(new URL(page.url()).pathname), page.url());
   });
 
+  // 근력을 여럿 담은 오늘 화면: 거리 · 페이스 숫자가 다음 줄에 덮이지 않아야 해요.
+  for (const size of [[360, 820], [390, 844], [412, 820]]) {
+    await scene(`모바일 오늘 숫자 ${size.join("×")}`, "mobile", { size, seed: seedOf({ [DAYS_KEY]: daysOf([line(WED, [easy("n-e", 30), core("n-c"), legs("n-l")])]) }) }, async ({ page, ok, open }) => {
+      await open("/train/");
+      await byName(await phone(page), /오늘|이지런/).first().click();
+      await ok("오늘 화면이 열림", await soon(async () => (await part(page, "care").count()) > 0));
+      await page.waitForTimeout(250);
+      const seen = await page.evaluate(() => [/^4\.5/, /^6:04/].map((want) => {
+        const el = [...document.querySelectorAll("main *")].filter((e) => want.test(e.textContent.trim()) && e.checkVisibility() && ![...e.children].some((kid) => want.test(kid.textContent.trim()))).pop();
+        if (!el) return "없음";
+        const box = el.getBoundingClientRect();
+        const hidden = [[0.2, 0.15], [0.5, 0.5], [0.8, 0.85], [0.5, 0.95]].filter(([x, y]) => { const top = document.elementFromPoint(box.left + box.width * x, box.top + box.height * y); return !top || !(top === el || el.contains(top) || top.contains(el)); });
+        return hidden.length ? `${hidden.length}곳 가려짐` : "보임";
+      }));
+      await ok("거리 · 페이스가 다 보임", seen.every((one) => one === "보임"), seen.join(" | "));
+    });
+  }
+
   await scene("모바일 훈련이 든 날", "mobile", {}, async ({ page, ok, open }) => {
     await open("/plan/");
     const day = await cell(page, THU);
