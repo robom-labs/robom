@@ -35,6 +35,7 @@
 .twt-day[data-over] { border-style: solid; border-color: var(--c-accent-strong); background: var(--c-accent-tint); }
 /* 끄는 동안 칸 사이 틈에 놓여도 그 칸이 받아요. */
 html[data-tw-dragging] .twt-day[data-tw-drop]::before { content: ""; position: absolute; inset: -6px; border-radius: inherit; }
+html[data-tw-dragging] .twt-slot[data-tw-drop]::before { content: ""; position: absolute; inset: -8px -5px; }
 
 .twt-day-top { position: relative; display: flex; align-items: center; min-height: 30px; padding-left: 4px; }
 .twt-day-name { font-size: var(--fs-sub); font-weight: 800; white-space: nowrap; }
@@ -109,7 +110,8 @@ html[data-tw-dragging] .twt-day[data-tw-drop]::before { content: ""; position: a
 .twt-first { display: flex; flex-direction: column; gap: var(--sp-2); }
 
 /* ── 러닝 · 근력: 목록과 상세 나란히. 상세는 따라와요 ── */
-.twt-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: var(--sp-4); }
+.twt-split { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 10fr); align-items: start; gap: var(--sp-4); }
+.twt-split .tw-row { gap: 6px; padding-left: 10px; }
 .twt-side { position: sticky; top: calc(var(--top-h) + 12px); min-width: 0; max-height: calc(100dvh - var(--top-h) - var(--twt-dock) - 24px); overflow-y: auto; overscroll-behavior: contain; border-radius: var(--rad-lg); }
 
 /* ── 아래 넓은 띠 ── */
@@ -142,6 +144,8 @@ html[data-tw-dragging] .twt-day[data-tw-drop]::before { content: ""; position: a
 .twt-go { flex: none; display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 50%; background: var(--c-accent-strong); color: var(--c-on-accent); font-size: var(--fs-body); font-weight: 800; box-shadow: 0 6px 14px color-mix(in srgb, var(--c-accent-strong) 30%, transparent); }
 .twt-go[data-done] { background: var(--c-surface); color: var(--c-accent-ink); box-shadow: inset 0 0 0 2px var(--c-accent-strong); }
 .twt-undo { position: fixed; left: calc(50% + var(--rail-w) / 2); bottom: calc(var(--twt-dock) + 12px + env(safe-area-inset-bottom)); z-index: var(--z-sticky); transform: translateX(-50%); border-radius: var(--rad-pill); box-shadow: var(--elev-2); }
+
+html[data-tw-dragging] .twt-undo { display: none; }
 
 /* ── 띠 위로 펼친 오늘 ── */
 .twt-scrim { position: fixed; inset: 0; z-index: calc(var(--z-sticky) - 2); background: var(--c-scrim); touch-action: none; animation: twt-in var(--dur-open) var(--ease); }
@@ -180,8 +184,18 @@ html[data-tw-dragging] .twt-day[data-tw-drop]::before { content: ""; position: a
   .twt-run .twt-x { right: -5px; }
   .twt-gym .twt-x { right: -6px; }
   .twt-split { grid-template-columns: minmax(0, 11fr) minmax(0, 13fr); gap: var(--sp-5); }
+  .twt-split .tw-row { gap: 10px; padding-left: 14px; }
   .twt-slots { grid-template-columns: repeat(7, 54px); gap: 6px; }
+  /* 기록 줄과 탭을 한 줄에. 기록이 길거나 고치는 중이면 저절로 두 줄이 돼요. */
+  .twt-body { flex-direction: row; flex-wrap: wrap; }
+  .twt-body > .tw-rec { flex: 1 1 auto; }
+  .twt-body > .tw-tabs { flex: 1 1 350px; max-width: 520px; }
+  .twt-panel { flex: 1 0 100%; }
   .twt-pick[data-kind="gym"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+/* 낮은 가로(1024×768): 상세의 담기 단추가 띠 위에 다 보이게 트랙을 작게 */
+@media (min-width: 1000px) and (max-height: 800px) {
+  .twt-side .tw-det-track { align-self: center; width: min(100%, 236px); margin: 0; }
 }
 @media (hover: hover) {
   .twt-btn:not([data-strong]):hover, .twt-arrow:not(:disabled):hover, .twt-move-day:not([data-today]):hover { border-color: var(--c-line-strong); background: var(--c-hover); }
