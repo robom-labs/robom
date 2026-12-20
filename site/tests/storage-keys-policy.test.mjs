@@ -173,6 +173,7 @@ const NOT_STORAGE = {
   "robom:settings-hash": "설정 화면 칸 바뀜 신호",
   "robom:today-done": "오늘 끝낸 블록 바뀜 신호",
   "robom:train-fit": "훈련 보기 바뀜 신호",
+  "robom:train-week": "훈련 화면 설정 바뀜 신호",
   "robom:train-pick": "훈련 고름 신호",
   "robom:pop": "뒤로 가기 막음 신호(app/layout)",
   "robom:query-nav": "? 주소 바뀜 신호(lib/query-nav)",
@@ -375,11 +376,12 @@ test("로그아웃: 사람에 딸린 저장 키는 모두 지우고(PERSON_KEYS)
   const { PLAN_STORAGE_KEY } = await import("../lib/plan-store/store.ts");
   const { ME_STORAGE_KEY } = await import("../lib/me-values/index.ts");
   const { DONE_STORAGE_KEY } = await import("../app/today/day-model.ts");
-  assert.deepEqual([PLAN_STORAGE_KEY, ME_STORAGE_KEY, DONE_STORAGE_KEY], ["robom:plan:v2", "robom:me:v1", "robom:today-done:v1"]);
+  const { TRAIN_WEEK_KEY } = await import("../lib/train-week/settings.ts");
+  assert.deepEqual([PLAN_STORAGE_KEY, ME_STORAGE_KEY, DONE_STORAGE_KEY, TRAIN_WEEK_KEY], ["robom:plan:v2", "robom:me:v1", "robom:today-done:v1", "robom:train-week:v1"]);
   local.clear();
-  for (const key of [PLAN_STORAGE_KEY, ME_STORAGE_KEY, DONE_STORAGE_KEY, "robom:plan-day:v1"]) local.setItem(key, "1");
+  for (const key of [PLAN_STORAGE_KEY, ME_STORAGE_KEY, DONE_STORAGE_KEY, TRAIN_WEEK_KEY, "robom:plan-day:v1"]) local.setItem(key, "1");
   forgetThisBrowser(false);
-  for (const key of [PLAN_STORAGE_KEY, ME_STORAGE_KEY, DONE_STORAGE_KEY]) assert.equal(local.getItem(key), null, `로그아웃 뒤 남음: ${key}`);
+  for (const key of [PLAN_STORAGE_KEY, ME_STORAGE_KEY, DONE_STORAGE_KEY, TRAIN_WEEK_KEY]) assert.equal(local.getItem(key), null, `로그아웃 뒤 남음: ${key}`);
   assert.equal(local.getItem("robom:plan-day:v1"), "1", "내 플랜 판 설정은 남김(방침 표: 사이트 데이터를 지울 때)");
 });
 
@@ -398,6 +400,7 @@ test("방침 표 지우는 때 = 로그아웃 동작: 로그아웃 때 지우지
   const row = (name) => [...policyRowOf(name)];
   assert.deepEqual(row("robom:plan:v2"), ["robom:plan:v2", "내 플랜(목표, 기간, 주차별 훈련, 했어요·못 했어요, 바뀐 것) · 이 기기에만, 서버로 안 보냄", "로그아웃하거나 사이트 데이터를 지울 때"]);
   assert.deepEqual(row("robom:me:v1"), ["robom:me:v1", "내 몸 값(몸무게·나이·최대 심박·안정 심박·최근 대회 기록·수준) · 이 기기에만, 서버로 안 보냄(옛 이름 robom:level:v1도 같이 지움)", "로그아웃하거나 사이트 데이터를 지울 때"]);
+  assert.deepEqual(row("robom:train-week:v1"), ["robom:train-week:v1", "훈련 화면 설정(기록 방식·거리마다 목표·한 번에 달리는 분·주 몇 번·오늘 시간·준비 운동과 마무리·오늘 고른 훈련표) · 이 기기에만, 서버로 안 보냄", "로그아웃하거나 사이트 데이터를 지울 때"]);
   // 12/14 정정 줄(전 → 후): 옛 이름 고침 · 신호 이름 뺌 · 지우는 때 바로잡음.
   assert.deepEqual(row("robom:insights:taste:v1"), ["robom:insights:taste:v1", "사전 체험으로 연 분석 칸(옛 이름 robom:train:taste:v1도 같이 지움)", "로그아웃하거나 사이트 데이터를 지울 때"]);
   assert.deepEqual(row("robom:premium-notify:v1"), ["robom:premium-notify:v1", "오픈 알림 받기 표시", "로그아웃하거나 사이트 데이터를 지울 때"]);
@@ -424,8 +427,11 @@ test("방침 15번 바뀐 기록: 빠진 줄 정정 한 줄(바로 시행 · 날
   assert.equal(fix[0], "2판 고침");
   assert.equal(fix[1], "2026년 12월 15일");
   assert.ok(fix[2].startsWith("빠진 줄 정정(바로 시행): 이 기기에 두는 것 표에 두 줄 더함(내 플랜 · 내 몸 값 — 이 기기에만, 서버로 안 보냄) · 로그아웃 때 같이 지움(이용자에게 유리) · 받는 항목 · 서버로 보내는 것 · 맡기는 곳은 그대로"), "정한 글 그대로");
-  // 시행일 차례: 2판 → 이 정정(12/15) → 계정 저장(2027-01-13).
-  assert.deepEqual(changes.map((row) => row[0]), ["1판", `2판(${LEGAL_VERSION})`, "2판 고침", "2판 고침"]);
+  // 훈련 화면 설정 줄은 같은 배포라 같은 날짜 상수를 써요(정정 줄 바로 뒤).
+  const week = changes[changes.indexOf(fix) + 1];
+  assert.deepEqual([...week], ["2판 고침", fix[1], "훈련 화면 설정을 이 기기에 둠: 이 기기에 두는 것 표에 한 줄 더함 · 서버로 안 보냄 · 로그아웃 때 같이 지움 · 받는 항목·맡기는 곳은 그대로"]);
+  // 시행일 차례: 2판 → 이 정정(12/15) · 훈련 화면 설정(같은 날) → 계정 저장(2027-01-13).
+  assert.deepEqual(changes.map((row) => row[0]), ["1판", `2판(${LEGAL_VERSION})`, "2판 고침", "2판 고침", "2판 고침"]);
   assert.equal(changes.indexOf(fix), 2);
   assert.match(read("data/legal.ts"), /\n export const PRIVACY_FIX_PLAN_ME_POSTED = "2026-12-15";|\nexport const PRIVACY_FIX_PLAN_ME_POSTED = "2026-12-15";/, "날짜는 한 곳에서만");
 });

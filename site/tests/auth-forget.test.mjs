@@ -68,11 +68,12 @@ test("로그아웃: 쉬는 날 · 블록 줄 맞춤 기억을 지운다(다음 �
   window.__robomAuthMock = { signedIn: true };
   // 키 이름은 쓰는 쪽 상수에서 가져와요. 상수 글자가 바뀌면 PERSON_KEYS 접두어(robom:rest: · robom:days-sync:)와 방침 표도 같이 봐야 해서 글자도 박아 둬요.
   assert.deepEqual([REST_STORAGE_KEY, DAYS_SYNC_KEY], ["robom:rest:v1", "robom:days-sync:v1"]);
-  const gone = [REST_STORAGE_KEY, DAYS_SYNC_KEY, DAYS_STORAGE_KEY];
+  // 훈련 화면 설정도 같이(목표 · 오늘 고른 훈련표가 다음 사람에게 안 보이게).
+  const gone = [REST_STORAGE_KEY, DAYS_SYNC_KEY, DAYS_STORAGE_KEY, "robom:train-week:v1"];
   const kept = ["robom:last-provider", "robom:plan-day:v1", "robom:train-fit:v1", "robom:relevel:v1"];
   local.setItem(REST_STORAGE_KEY, JSON.stringify({ v: 1, dates: ["2026-12-13"], pushed: [] }));
   local.setItem(DAYS_SYNC_KEY, JSON.stringify({ v: 1, since: null, lines: { a: 1 }, gone: {} }));
-  for (const key of [DAYS_STORAGE_KEY, ...kept]) local.setItem(key, "1");
+  for (const key of [DAYS_STORAGE_KEY, "robom:train-week:v1", ...kept]) local.setItem(key, "1");
 
   await signOut();
 

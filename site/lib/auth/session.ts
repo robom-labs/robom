@@ -117,6 +117,8 @@ const PERSON_KEYS = [
   // 내 플랜(robom:plan:v2) · 내 몸 값(robom:me:v1 — 몸무게·나이·심박·최근 기록·수준) · 오늘 끝낸 블록(robom:today-done:v1).
   // 남으면 같은 기기의 다음 사람에게 앞사람 플랜 · 몸 값이 보인다(방침 8번 표 · tests/storage-keys-policy 가 코드의 모든 키를 본다).
   "robom:plan:", "robom:me:", "robom:today-done:", "robom:meet-find:",
+  // 훈련 화면 설정(robom:train-week:v1 — 기록 방식 · 목표 · 주 몇 번 · 오늘 시간 · 준비 운동과 마무리 · 오늘 고른 훈련표).
+  "robom:train-week:",
   // 초보 길(robom:easy:v1 — 고른 수준 · 시작한 날 · 한 날과 느낌) · 러닝 여권 도장(robom:passport:v1 — 받은 날 · 간 km).
   "robom:easy:", "robom:passport:",
   // 옛 이름(코드에서는 안 쓰지만 예전에 이 기기에 남았을 수 있는 사람 값): 사전 체험 분석 칸(지금 robom:insights:taste:v1) · 내 수준(지금 robom:me:v1 fitLevel).

@@ -1,7 +1,7 @@
 "use client";
 // 탭 두 가지.
 //  Tabs     — 한 화면 안에서 보기 바꾸기(role=tablist, ←→ 키로 옮김). 패널은 TabPanel 로 감싼다.
-//  LinkTabs — 주소가 다른 쪽 사이 옮기기(예: 훈련 › 내 플랜·러닝·근력·식단). 지금 쪽은 aria-current.
+//  LinkTabs — 주소가 다른 쪽 사이 옮기기(예: 훈련 › 내 플랜·러닝·근력·프로그램). 지금 쪽은 aria-current.
 // 누르는 칸은 44 이상. 폰에서 넘치면 옆으로 밀어 본다(줄바꿈 없음).
 import { useId, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { A } from "../A";
