@@ -16,7 +16,7 @@ function StripDay({ cell, onOpen }: { cell: DayCell; onOpen: () => void }) {
   const hot = !!active && cell.canEdit && from !== cell.date;
   const inside = [cell.run?.item.name, ...cell.gyms.map((gym) => gym.name)].filter(Boolean).join(", ");
   return (
-    <button type="button" className="twt-slot" data-tw-drop={cell.canEdit ? cell.date : undefined} data-today={cell.isToday || undefined} data-past={cell.isPast || undefined} data-hot={hot || undefined} data-over={(hot && over === cell.date) || undefined}
+    <button type="button" className="twt-slot" data-tw-drop={cell.canEdit || from === cell.date ? cell.date : undefined} data-today={cell.isToday || undefined} data-past={cell.isPast || undefined} data-hot={hot || undefined} data-over={(hot && over === cell.date) || undefined}
       aria-label={`${cell.isToday ? "오늘, " : ""}${dayLabel(cell.date)} ${inside || "비었음"}`} onClick={onOpen}>
       <span>{cell.dayName}</span>
       <span className="twt-dots">
