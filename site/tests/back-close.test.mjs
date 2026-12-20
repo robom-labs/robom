@@ -132,6 +132,60 @@ test("같은 순간 A 를 닫고 B 를 열면(전체 → 찾기) A 의 칸을 B 
   stack.dispose();
 });
 
+test("✕ 로 닫은 되돌리기가 아직 가는 중에 새 창을 열면(고르고 곧바로 다시 열기) 늦게 온 되돌리기가 새 창을 닫지 않는다", async () => {
+  const win = fakeHost();
+  const stack = createBackStack(win.host);
+  const closed = [];
+  const releaseA = stack.open(() => closed.push("A"));
+  releaseA(); // ✕ → 마이크로태스크에서 history.go(-1) — popstate 는 그 뒤 작업에서 온다
+  await Promise.resolve();
+  assert.equal(win.index, 1, "되돌리기가 아직 안 끝남");
+  stack.open(() => closed.push("B"));
+  assert.equal(stack.depth(), 1);
+  await tick(); await tick();
+  assert.deepEqual(closed, [], "늦게 온 되돌리기가 새 창 B 를 닫지 않음");
+  assert.equal(stack.depth(), 1);
+  assert.equal(win.length, 2, "A 칸은 되돌리고 B 칸 하나만 쌓음");
+  assert.equal(win.index, 1);
+  assert.equal(win.state[LAYER_MARK].depth, 1);
+  await win.back();
+  assert.deepEqual(closed, ["B"], "뒤로 = B 닫힘");
+  assert.equal(win.index, 0);
+  assert.equal(stack.depth(), 0);
+  stack.dispose();
+});
+
+test("✕ · Esc 로 닫은 직후엔 칸 표시가 남고, 되돌리기가 끝나야 사라진다 — e2e settled(새로 고침 · 다른 쪽 가기 전)가 기다리는 신호", async () => {
+  const win = fakeHost();
+  const stack = createBackStack(win.host);
+  const release = stack.open(() => {});
+  release();
+  assert.equal(win.state[LAYER_MARK].depth, 1, "닫은 그 순간: 아직 창의 칸(되돌리기 전)");
+  await Promise.resolve();
+  assert.equal(win.state[LAYER_MARK].depth, 1, "history.go 를 불렀어도 끝나기 전엔 그대로 — 이때 새로 고치면 유령 칸에서 시작");
+  await tick(); await tick();
+  assert.equal(win.state?.[LAYER_MARK], undefined, "되돌리기가 끝나면 표시 없음 = 닫기 끝");
+  assert.equal(win.index, 0);
+  stack.dispose();
+});
+
+test("되돌리기를 기다리던 새 창이 칸을 쌓기 전에 닫히면 되돌릴 칸이 없다(쪽을 떠나지 않음)", async () => {
+  const win = fakeHost("https://robom.test/races/");
+  win.navigate("https://robom.test/today/");
+  const stack = createBackStack(win.host);
+  const releaseA = stack.open(() => {});
+  releaseA();
+  await Promise.resolve();
+  const releaseB = stack.open(() => {});
+  releaseB();
+  await tick(); await tick(); await tick();
+  assert.equal(win.index, 1, "A 칸만 되돌리고 쪽은 그대로");
+  assert.equal(win.url, "https://robom.test/today/");
+  assert.equal(win.state?.[LAYER_MARK], undefined);
+  assert.equal(stack.depth(), 0);
+  stack.dispose();
+});
+
 test("아래 창이 먼저 사라지면(부모가 닫힘) 위 창을 닫을 때 두 칸을 함께 되돌린다", async () => {
   const win = fakeHost();
   const stack = createBackStack(win.host);

@@ -1,8 +1,9 @@
-// 훈련 › 근력(21-W1 · REVISION §64-7 · 시안 Kit ⑧) e2e. 먼저 `npm run build && node scripts/prerender-static.mjs`.
-// 손님(PC 1280 · 태블릿 800 · 폰 360): 처음 = 서서만 · 맨몸 · 칩 한 번 → 300ms 안에 목록이 바뀌고 조합 밖 동작 0 · 작은 "오늘" · [계속 이렇게]
-// · 새로 고쳐도 기억(이 브라우저 안) · 부위 · 분 칩 · [↻] · 준비 블록 = 서서 · 맨몸뿐(바닥 OK · 밴드여도 바닥 동작 0) · 마무리도 같음
-// · PC · 태블릿 근육 지도 빛 · 폰은 지도 없음 · 보이는 코랄 1개 · [따라 하기] → 진행 화면(블록 3) · 가로 넘침 0 · axe 0 · 글자 맞춤 0 · 콘솔 오류 0
-// · 네트워크 기록: 자리 · 도구 값이 든 요청 0(주소 · 본문 · 주소 조각).
+// 훈련 › 근력(12/20 다섯째 판: 달리기 전 · 달린 뒤 · 쉬는 날 · 보강 루틴 아홉) e2e. 먼저 `npm run build && node scripts/prerender-static.mjs`.
+// 손님(PC 1280 · 태블릿 800 · 폰 360): 루틴 아홉을 모두 담아 보고 저장된 동작이 전부 사전에 있고 맨몸 · 꼭 필요한 것 없음 · 상세의 동작 이름 = 사전 이름 ·
+// 시간 단계 10 · 15 · 20 · 러닝과 함께 [시작] → 진행 화면(준비 → 러닝 → 근력 → 마무리) · 준비 · 마무리 = 서서 · 맨몸뿐 ·
+// 보이는 코랄 1개 · 가로 넘침 0 · axe 0 · 글자 맞춤 0 · 콘솔 오류 0 · 옛 키트 탭(자리 · 도구 칩 · 다시 뽑기 · 근육 지도 · 헬스 탭 링크)은 없어진 것 확인
+// 설정 › 근력(서서만 · 바닥 OK · 맨몸 · 밴드)은 그대로: 고른 값이 진행 화면 칩으로 이어짐.
+// 네트워크 기록: 자리 · 도구 값 · 고른 동작이 든 요청 0(주소 · 본문 · 주소 조각).
 // BROWSER=webkit 로 웹킷. E2E_KIT_PORT 로 포트(기본 5182).
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -10,6 +11,7 @@ import { chromium, webkit } from "playwright";
 import { startStaticServer } from "./serve-static.mjs";
 import { pinPreviewDay } from "./e2e-preview-day.mjs";
 import { stubKmaWeather } from "./e2e-weather-stub.mjs";
+import { visibleCoral } from "./lib/coral.mjs";
 
 const browserName = process.env.BROWSER === "webkit" ? "webkit" : "chromium";
 const port = Number(process.env.E2E_KIT_PORT ?? 5182);
@@ -20,12 +22,10 @@ const fitcheckSource = await readFile(new URL("./lib/fitcheck.js", import.meta.u
 const MOVES = new Map(JSON.parse(await readFile(new URL("../data/moves/moves.json", import.meta.url), "utf8")).moves.map((move) => [move.id, move]));
 const SETUP_KEY = "robom:strength:setup:v1";
 
-/** 오늘 조합 안(lib/kit inSetup 과 같은 뜻 · 바닥 OK ⊃ 서서 · 밴드 ⊃ 맨몸). */
-const inSetup = (move, setup) => (setup.floor || move.stance === "stand") && (move.gear === "none" || (setup.band && move.gear === "band"));
+const DAYS_KEY = "robom:days:v1";
 /** 자리 · 도구 값이 요청에 실렸나: 주소의 물음 · 조각 · 본문만 본다(그림 파일 이름은 그대로). */
 const SETUP_WORDS = /floor|band|stand|setup|recent|robom:strength|robom:kit|서서|바닥|맨몸|밴드|%EC%84%9C%EC%84%9C|%EB%B0%94%EB%8B%A5/i;
-const RECENT_KEY = "robom:kit:recent:v1";
-/** 따라 하기로 고른 동작 id(요청에 실리면 안 됨). */
+/** 담은 루틴 · 진행 화면에 나온 동작 id(요청에 실리면 안 됨). */
 const picked = new Set();
 
 const server = externalBase ? null : await startStaticServer({ port });
@@ -43,46 +43,28 @@ async function fit(page, name) {
   const full = await page.evaluate(() => Math.min(document.documentElement.scrollHeight, 16000));
   if (full > size.height) { await page.setViewportSize({ width: size.width, height: full }); await page.waitForTimeout(300); }
   await page.evaluate(fitcheckSource);
-  const found = await page.evaluate(() => window.__fitcheck(document.querySelector(".kt")));
+  const found = await page.evaluate(() => window.__fitcheck(document.querySelector("main")));
   if (full > size.height) await page.setViewportSize(size);
   assert.deepEqual(found, [], `${name} 글자 맞춤: ${JSON.stringify(found.slice(0, 5))}`);
 }
 const noOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
-const visiblePrimary = (page) => page.evaluate(() => [...document.querySelectorAll(".ui-btn--primary")].filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden"; }).map((el) => el.textContent.trim()));
-const listIds = (page) => page.locator(".kt-list .kt-item").evaluateAll((els) => els.map((el) => el.dataset.move));
-const setupOf = async (page) => { const [place, tool] = (await page.locator(".kt-list").getAttribute("data-setup")).split("-"); return { floor: place === "floor", band: tool === "band" }; };
-async function assertInSetup(page, where) {
-  const setup = await setupOf(page);
-  const ids = await listIds(page);
+const tabs = (page) => page.getByRole("tablist", { name: "훈련" });
+const gymRow = (page, name) => page.locator(".tw-gym .tw-row").filter({ visible: true }).filter({ has: page.locator(`b:text-is("${name}")`) }).first();
+/** 오늘에 저장된 근력 블록들. */
+const savedGyms = (page) => page.evaluate((key) => (JSON.parse(localStorage.getItem(key) || "null")?.lines ?? []).flatMap((line) => line.blocks).filter((block) => block.kind === "strength"), DAYS_KEY);
+/** 옛 키트 탭 조각. */
+const GONE = ".kt, .kt-chip, .kt-setup, .kt-list, .kt-reroll, .kt-map, .kt-follow, .kt-easy, .tr-tabs, a[href='/train/#gym']";
+const GROUPS = { "달리기 전": ["달리기 전 몸풀기"], "달린 뒤": ["코어", "종아리 · 발"], "쉬는 날": ["하체 기초", "한 발 안정", "엉덩이 · 햄스트링"], "보강": ["무릎 보강", "발목 · 종아리 보강", "골반 보강"] };
+/** 사전에 있는 동작 · 맨몸 · 꼭 필요한 것 없음. */
+function assertMoves(ids, where) {
   assert.ok(ids.length >= 3, `${where}: 동작 ${ids.length}`);
   for (const id of ids) {
     const move = MOVES.get(id);
     assert.ok(move, `${where}: ${id} 사전에 있음`);
-    assert.ok(inSetup(move, setup), `${where}: ${id} 조합 밖(${JSON.stringify(setup)})`);
+    assert.equal(move.gear, "none", `${where}: ${id} 도구`);
     assert.equal(move.need, null, `${where}: ${id} 꼭 필요한 것`);
+    picked.add(id);
   }
-  return ids;
-}
-/** 칩 한 번 → 목록이 다시 짜일 때까지(쪽 안에서 잰 ms). */
-const clickAndTime = (page, chip, setupKey) => page.evaluate(async ([k, want]) => {
-  const t = performance.now();
-  document.querySelector(`.kt-chip[data-k="${k}"]`).click();
-  await new Promise((done) => { const tick = () => (document.querySelector(`.kt-list[data-setup="${want}"] .kt-item`) ? done() : requestAnimationFrame(tick)); tick(); });
-  return performance.now() - t;
-}, [chip, setupKey]);
-async function easyBlock(page, kind, where) {
-  await page.locator(`.kt-block[data-k="${kind}"]`).click();
-  const ids = await page.locator(`.kt-easy[data-k="${kind}"] li`).evaluateAll((els) => els.map((el) => el.dataset.move));
-  assert.ok(ids.length >= 2, `${where}: ${kind} 동작 ${ids.length}`);
-  for (const id of ids) {
-    const move = MOVES.get(id);
-    assert.equal(move.stance, "stand", `${where}: ${kind} ${id} 바닥 동작`);
-    assert.equal(move.gear, "none", `${where}: ${kind} ${id} 도구`);
-    assert.equal(move.need, null, `${where}: ${kind} ${id} 꼭 필요한 것`);
-    if (kind === "warmup") assert.notEqual(move.space, "lane", `${where}: 준비 ${id} 길 동작(근력만 하는 날 = 제자리)`);
-  }
-  await page.locator(`.kt-block[data-k="${kind}"]`).click();
-  return ids;
 }
 
 const errors = [];
@@ -99,82 +81,78 @@ try {
     page.on("request", (request) => sent.push({ where, url: request.url(), body: request.postData() ?? "" }));
 
     await page.goto(`${baseUrl}/train/#strength`, { waitUntil: "load" });
-    await page.locator(".kt-list .kt-item").first().waitFor();
-    assert.equal(await page.locator('.tr-tabs .ui-seg button[aria-pressed="true"]').innerText(), "근력", `${where}: #strength → 근력 탭`);
-    // 손님 처음 = 서서만 · 맨몸 · 칩 테두리 빛남 · 저장 칸 아직 없음
-    assert.match(await page.locator('.kt-chip[data-k="place"]').innerText(), /서서만/);
-    assert.match(await page.locator('.kt-chip[data-k="tool"]').innerText(), /맨몸/);
-    assert.equal(await page.locator(".kt-setup[data-new]").count(), 1, `${where}: 처음엔 칩이 빛남`);
-    assert.equal(await page.locator(".kt-today").count(), 0);
-    assert.equal(await page.evaluate((key) => localStorage.getItem(key), SETUP_KEY), null);
-    const first = await assertInSetup(page, `${where} 서서만 · 맨몸`);
-    assert.deepEqual(await setupOf(page), { floor: false, band: false });
-    for (const id of first) assert.equal(MOVES.get(id).stance, "stand", `${where}: 서서만인데 ${id}`);
-    assert.equal(await page.locator(".kt-stop").innerText(), "아프면 멈춤");
-    assert.equal(await page.locator('a.kt-gym[href="/train/#gym"]').innerText(), "헬스 기록", `${where}: [헬스 기록]`);
-    assert.deepEqual(await visiblePrimary(page), ["따라 하기"], `${where}: 보이는 코랄 1개`);
-    assert.equal(await page.locator(".kt-map").isVisible(), width >= 600, `${where}: 근육 지도`);
-    if (width >= 600) assert.ok(await page.locator(".kt-map-glow").count() >= 1, `${where}: 근육 빛`);
-    // 준비 · 마무리 = 서서 · 맨몸
-    await easyBlock(page, "warmup", `${where} 서서만`);
-    await easyBlock(page, "cooldown", `${where} 서서만`);
-
-    // 칩 한 번 → 바닥 OK(오늘만) · 300ms 안에 목록이 바뀜 · 조합 밖 0
-    const ms = await clickAndTime(page, "place", "floor-none");
-    if (browserName === "chromium") assert.ok(ms < 300, `${where}: 칩 → 목록 ${Math.round(ms)}ms`);
-    assert.match(await page.locator('.kt-chip[data-k="place"]').innerText(), /바닥 OK/);
-    const floor = await assertInSetup(page, `${where} 바닥 OK · 맨몸`);
-    assert.notDeepEqual(floor, first, `${where}: 칩을 바꾸면 목록이 바뀜`);
-    assert.equal(await page.locator(".kt-today").innerText(), "오늘");
-    assert.equal(await page.locator('.kt-line button:text-is("계속 이렇게")').count(), 1, `${where}: [계속 이렇게]`);
-    await clickAndTime(page, "tool", "floor-band");
-    const both = await assertInSetup(page, `${where} 바닥 OK · 밴드`);
-    assert.notDeepEqual(both, floor);
-    // 바닥 OK · 밴드여도 준비 · 마무리는 서서 · 맨몸(바닥 동작 0)
-    await easyBlock(page, "warmup", `${where} 바닥 OK · 밴드`);
-    await easyBlock(page, "cooldown", `${where} 바닥 OK · 밴드`);
-    const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), SETUP_KEY);
-    assert.equal(saved.floor, false, "기본은 그대로");
-    assert.deepEqual([saved.today.floor, saved.today.band], [true, true], "오늘만 = 바닥 OK · 밴드");
-
-    // 새로 고쳐도 이 브라우저 안에서 기억
-    await page.reload({ waitUntil: "load" });
-    await page.locator('.kt-list[data-setup="floor-band"] .kt-item').first().waitFor();
-    assert.deepEqual(await listIds(page), both, `${where}: 같은 날 · 같은 칩 = 같은 목록`);
-
-    // [↻] · 부위 · 분
-    await page.locator(".kt-reroll").click();
-    await page.waitForFunction((before) => [...document.querySelectorAll(".kt-list .kt-item")].map((el) => el.dataset.move).join() !== before, both.join());
-    await assertInSetup(page, `${where} 다시 뽑기`);
-    await page.locator('.kt-row[aria-label="부위"] button:has-text("코어")').click();
-    const core = await assertInSetup(page, `${where} 코어`);
-    for (const id of core) assert.equal(MOVES.get(id).part, "core", `${where}: 코어 칩인데 ${id}`);
-    await page.locator('.kt-row[aria-label="분"] button:has-text("30")').click();
-    await assertInSetup(page, `${where} 코어 30분`);
-    await page.locator('.kt-row[aria-label="부위"] button:has-text("온몸")').click();
-
-    // 칩을 다시 눌러 기본(서서만 · 맨몸)으로 → 오늘만 사라짐
-    await clickAndTime(page, "place", "stand-band");
-    await clickAndTime(page, "tool", "stand-none");
-    assert.equal(await page.locator(".kt-today").count(), 0, `${where}: 기본과 같으면 오늘 표시 없음`);
-
+    await page.locator(".tw-gym").waitFor();
+    assert.equal((await tabs(page).locator('[aria-selected="true"]').innerText()).trim(), "근력", `${where}: #strength → 근력 탭`);
+    assert.equal(await page.locator(GONE).count(), 0, `${where}: 옛 키트 탭 · 헬스 탭 없음`);
+    assert.equal(await page.evaluate((key) => localStorage.getItem(key), SETUP_KEY), null, `${where}: 열기만 하면 자리 · 도구를 저장하지 않음`);
+    const groups = await page.locator(".tw-gym .tw-gym-group").evaluateAll((els) => Object.fromEntries(els.map((el) => [el.getAttribute("aria-label"), [...el.querySelectorAll(".tw-row .tw-row-t b")].map((name) => name.textContent)])));
+    assert.deepEqual(groups, GROUPS, `${where}: 묶음 넷 · 루틴 아홉`);
+    assert.ok((await visibleCoral(page)).length <= 1, `${where}: 보이는 코랄 1개까지 ${await visibleCoral(page)}`);
     assert.equal(await noOverflow(page), true, `${where}: 가로 넘침`);
     await axe(page, `근력 ${where}`);
     await fit(page, `근력 ${where}`);
 
-    // [따라 하기] → 이 기기 진행 화면(준비 → 근력 → 마무리)
-    await page.locator(".kt-follow:visible").click();
+    // 한 번에 10 · 15 · 20분: 담기는 블록도 그 분
+    const up = page.getByRole("button", { name: "근력 시간 늘리기" }).filter({ visible: true }).first();
+    const down = page.getByRole("button", { name: "근력 시간 줄이기" }).filter({ visible: true }).first();
+    const minOf = async (name) => Number((await gymRow(page, name).locator(".tw-min").innerText()).match(/\d+/)[0]);
+    assert.equal(await minOf("코어"), 10, `${where}: 처음 10분`);
+    await up.click();
+    await page.waitForFunction(() => [...document.querySelectorAll(".tw-gym .tw-row")].some((row) => /코어/.test(row.textContent) && /15/.test(row.querySelector(".tw-min").textContent)));
+    await up.click();
+    await page.waitForFunction(() => [...document.querySelectorAll(".tw-gym .tw-row")].some((row) => /코어/.test(row.textContent) && /20/.test(row.querySelector(".tw-min").textContent)));
+    assert.equal(await up.isDisabled(), true, `${where}: 20분이 끝`);
+    await down.click();
+    await down.click();
+    assert.equal(await minOf("코어"), 10, `${where}: 다시 10분`);
+
+    // 루틴 아홉을 하나씩 담았다 빼며 저장된 동작을 사전과 견줌
+    for (const name of Object.values(GROUPS).flat()) {
+      const want = await minOf(name);
+      await gymRow(page, name).getByRole("button", { name: /에 담기$/ }).click();
+      await page.waitForFunction(([key, title]) => (localStorage.getItem(key) || "").includes(`"${title}"`), [DAYS_KEY, name]);
+      const gyms = await savedGyms(page);
+      assert.deepEqual(gyms.map((block) => [block.title, block.min]), [[name, want]], `${where}: ${name} 담김`);
+      assertMoves(gyms[0].moves.map((move) => move.moveId), `${where} ${name}`);
+      await gymRow(page, name).getByRole("button", { name: /에서 빼기$/ }).click();
+      // 되돌리기 칸(undo)에는 방금 뺀 이름이 남는 것이 맞다 → 훈련 줄(lines)에서 빠졌는지를 본다.
+      await gymRow(page, name).getByRole("button", { name: /에 담기$/ }).waitFor();
+      assert.deepEqual(await savedGyms(page), [], `${where}: ${name} 빠짐`);
+    }
+
+    // 상세: 동작 이름 = 사전 이름(넓은 화면은 옆, 폰은 새 화면)
+    await gymRow(page, "코어").locator(".tw-row-t").click();
+    const detail = page.locator(".tw-gym-detail").filter({ visible: true }).first();
+    await detail.locator('h2:text-is("코어")').waitFor();
+    const names = new Set([...MOVES.values()].map((move) => move.name));
+    for (const name of await detail.locator(".tw-gym-moves li > b").allInnerTexts()) assert.ok(names.has(name), `${where}: 상세 동작 이름 ${name}`);
+    await detail.getByRole("button", { name: /에 담기$/ }).click();
+    await page.waitForFunction((key) => (localStorage.getItem(key) || "").includes('"코어"'), DAYS_KEY);
+    await axe(page, `근력 상세 ${where}`);
+
+    // 러닝도 담고 [시작] → 진행 화면: 준비 → 러닝 → 근력 → 마무리, 준비 · 마무리는 서서 · 맨몸뿐
+    await page.goto("about:blank");
+    await page.goto(`${baseUrl}/train/`, { waitUntil: "load" });
+    await page.locator(".tw-run .tw-row").first().waitFor();
+    await page.locator(".tw-run .tw-row").first().getByRole("button", { name: /에 담기$/ }).click();
+    const start = page.locator('main a[href*="?run=today-"]').filter({ visible: true }).first();
+    await start.waitFor();
+    await start.click();
     const runner = page.locator('.sq[role="dialog"]');
     await runner.waitFor();
-    assert.match(await runner.innerText(), /블록 3개/, `${where}: 블록 3`);
-    // 21-P2 따라 하기 화면: 시작 전 미리보기(칩 2 + 준비 · 근력 · 마무리)
-    assert.deepEqual(await runner.locator(".kit-pv-block").evaluateAll((els) => els.map((el) => el.dataset.kitBlock)), ["warmup", "strength", "cooldown"], `${where}: 미리보기 블록`);
-    assert.equal(await runner.locator(".kit-pv .kit-chip").count(), 2, `${where}: 미리보기 칩 2`);
-    const recent = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), RECENT_KEY);
-    assert.ok(recent?.strength?.length >= 1, `${where}: 최근 목록(근력)`);
-    for (const entry of recent.strength) {
-      assert.deepEqual(Object.keys(entry).sort(), ["date", "picks", "salt"], `${where}: 날 · 블록 · 칸 · 동작 id 만`);
-      for (const pick of entry.picks) picked.add(pick.move);
+    assert.deepEqual(await runner.locator(".sq-plan > li").evaluateAll((els) => els.map((el) => el.dataset.kind)), ["warmup", "run", "strength", "cooldown"], `${where}: 준비 · 러닝 · 근력 · 마무리`);
+    for (const kind of ["warmup", "cooldown"]) {
+      // 순서 줄을 눌러야 동작이 펼쳐져요.
+      await runner.locator(`.sq-plan > li[data-kind="${kind}"] .sq-plan-b`).click();
+      const ids = await runner.locator(`.sq-plan > li[data-kind="${kind}"] .sq-plan-more li[data-move]`).evaluateAll((els) => els.map((el) => el.dataset.move));
+      assert.ok(ids.length >= 2, `${where}: ${kind} 동작 ${ids.length}`);
+      for (const id of ids) {
+        const move = MOVES.get(id);
+        assert.equal(move.stance, "stand", `${where}: ${kind} ${id} 바닥 동작`);
+        assert.equal(move.gear, "none", `${where}: ${kind} ${id} 도구`);
+        assert.equal(move.need, null, `${where}: ${kind} ${id} 꼭 필요한 것`);
+        picked.add(id);
+      }
     }
     await runner.press("Escape");
     await runner.waitFor({ state: "detached" });
@@ -200,10 +178,35 @@ try {
     const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), SETUP_KEY);
     assert.deepEqual([saved.floor, saved.band, saved.today], [true, true, null], "기본값으로 저장");
     await axe(page, "설정 › 근력 1280");
+    // 고른 기본값이 시작하는 화면의 칩으로(오늘 표시 없음). 칩은 이 기기가 동작을 고르는 근력(전에 담은 줄 · 앱이 담은 줄)에만 있고,
+    // 근력 탭에서 담은 루틴은 담은 동작 그대로라 칩이 없다 — 두 가지를 한날에 두고 둘 다 본다.
     await page.goto(`${baseUrl}/train/#strength`, { waitUntil: "load" });
-    await page.locator('.kt-list[data-setup="floor-band"] .kt-item').first().waitFor();
-    assert.equal(await page.locator(".kt-today").count(), 0, "기본값이라 오늘 표시 없음");
-    assert.equal(await page.locator(".kt-setup[data-new]").count(), 0, "고른 뒤엔 칩이 빛나지 않음");
+    await gymRow(page, "코어").getByRole("button", { name: /에 담기$/ }).click();
+    await gymRow(page, "코어").getByRole("button", { name: /서 빼기$/ }).waitFor();
+    const coreMoves = (await savedGyms(page)).find((block) => block.title === "코어").moves.map((move) => move.moveId);
+    await page.evaluate((key) => {
+      const days = JSON.parse(localStorage.getItem(key));
+      days.lines[0].blocks.push({ id: "b-template", kind: "strength", title: "근력 10분", min: 10, routineId: "strength-10" });
+      localStorage.setItem(key, JSON.stringify(days));
+    }, DAYS_KEY);
+    await page.goto("about:blank");
+    await page.goto(`${baseUrl}/train/`, { waitUntil: "load" });
+    await page.locator(".tw-run .tw-row").first().getByRole("button", { name: /에 담기$/ }).click();
+    await page.locator('main a[href*="?run=today-"]').filter({ visible: true }).first().click();
+    const runner = page.locator('.sq[role="dialog"]');
+    const planRow = (title) => runner.locator('.sq-plan > li[data-kind="strength"]').filter({ has: page.locator(`.sq-plan-t:text-is("${title}")`) });
+    const movesOf = (title) => planRow(title).locator(".sq-plan-more li[data-move]").evaluateAll((els) => els.map((el) => el.dataset.move));
+    await planRow("코어").locator(".sq-plan-b").click();
+    await planRow("코어").locator(".sq-plan-more").waitFor();
+    assert.deepEqual(await movesOf("코어"), coreMoves, "근력 탭에서 담은 루틴은 담은 동작 그대로");
+    assert.equal(await runner.locator("[data-kit-chip]").count(), 0, "담은 루틴에는 자리 · 도구 칩 없음");
+    await planRow("근력 10분").locator(".sq-plan-b").click();
+    await runner.locator('[data-kit-chip="floor"]').waitFor();
+    assert.equal((await runner.locator('[data-kit-chip="floor"]').innerText()).trim(), "바닥 OK", "설정 → 진행 화면 자리 칩");
+    assert.equal((await runner.locator('[data-kit-chip="band"]').innerText()).trim(), "밴드", "설정 → 진행 화면 도구 칩");
+    assert.ok((await movesOf("근력 10분")).length >= 2, "고른 동작이 나옴");
+    for (const id of await movesOf("근력 10분")) picked.add(id);
+    assert.equal(await runner.locator(".kit-today").count(), 0, "기본값이라 오늘 표시 없음");
     await context.close();
   }
 } finally {
@@ -214,8 +217,8 @@ try {
 // 네트워크 기록: 자리 · 도구 값이 든 요청 0
 const carries = (text) => SETUP_WORDS.test(text) || [...picked].some((id) => text.includes(id));
 const leaks = sent.filter(({ url, body }) => { const u = new URL(url); return carries(decodeURIComponent(u.search)) || SETUP_WORDS.test(decodeURIComponent(u.hash)) || carries(body); });
-assert.ok(picked.size > 0, "따라 하기로 고른 동작 기록");
+assert.ok(picked.size > 0, "담은 동작 기록");
 assert.deepEqual(leaks, [], `자리 · 도구가 요청에 실림: ${JSON.stringify(leaks.slice(0, 3))}`);
 assert.ok(sent.length > 0, "요청 기록");
 assert.deepEqual(errors, [], "콘솔 오류");
-console.log(`e2e-page-kit-strength 통과 (${browserName}): 1280 · 800 · 360 손님 · 칩 → 목록 · 조합 밖 0 · 준비 · 마무리 바닥 0 · 기억 · [↻] · 부위 · 분 · 근육 지도 · 코랄 1 · 따라 하기 · axe 0 · 글자 맞춤 0 · 요청 ${sent.length}개 중 자리 · 도구 0`);
+console.log(`e2e-page-kit-strength 통과 (${browserName}): 1280 · 800 · 360 손님 · 묶음 넷 · 루틴 아홉(동작 사전 · 맨몸) · 시간 10~20 · 상세 · 시작 → 준비 · 마무리 바닥 0 · 설정 › 근력 · 옛 키트 탭 없음 · axe 0 · 글자 맞춤 0 · 요청 ${sent.length}개 중 자리 · 도구 · 동작 0`);

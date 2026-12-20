@@ -305,7 +305,7 @@ test("끝난 운동 기록 올리기(log_run)에도 동작 id · 자리 · 도�
 });
 
 test("lib/kit · 잇기 · 칩 · 바꾸기 파일에는 네트워크 호출 0(fetch · rpc · supabase)", () => {
-  const files = ["lib/kit/index.ts", "lib/kit/setup.ts", "lib/kit/swap.ts", "lib/blocks/kit.ts", "lib/blocks/kit-data.ts", "lib/blocks/kit-store.ts", "lib/sequence/swap.ts", "components/kit/KitChips.tsx", "components/kit/KitPreview.tsx", "components/kit/KitDrawer.tsx", "components/sequence/KitActions.tsx"];
+  const files = ["lib/kit/index.ts", "lib/kit/setup.ts", "lib/kit/swap.ts", "lib/blocks/kit.ts", "lib/blocks/kit-data.ts", "lib/blocks/kit-store.ts", "lib/sequence/swap.ts", "components/kit/KitChips.tsx", "components/kit/KitDrawer.tsx", "components/sequence/KitActions.tsx"];
   for (const file of files) {
     const text = readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
     assert.ok(!/\bfetch\(|\.rpc\(|supabase|XMLHttpRequest|sendBeacon/.test(text), file);

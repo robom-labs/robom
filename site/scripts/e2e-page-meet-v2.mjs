@@ -126,6 +126,9 @@ async function withPage(width, height, { signedIn, roomMin = 3 }, run) {
   try { await run(page); } finally { await ctx.close(); }
   assert.deepEqual(errors, [], `${width}: 콘솔 오류`);
 }
+/** 창을 닫으면 lib/back-close 가 쌓았던 history 칸을 스스로 되돌려요(history.go(-1) · 끝은 나중에). 그 되돌리기가 끝나기 전에 새로 고치거나
+ *  다른 쪽으로 가면 늦게 도는 되돌리기가 그 이동을 끊어요 — 닫기가 다 끝난 때(칸 표시 없음)를 기다린 뒤에 간다. e2e-page-log-sync · save-off 와 같음. */
+const settled = (page) => page.waitForFunction(() => !history.state?.__robomLayer);
 async function open(page, path, ready) {
   await page.goto(`${baseUrl}${path}`, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')].every((link) => link.sheet));
@@ -237,6 +240,7 @@ try {
       assert.equal(await noOverflow(page), true, `${width}: 회원 톡방 목록 가로 넘침`);
       if (width === 1440 || width === 390) await axe(page, `회원 톡방 목록 ${width}`);
 
+      await settled(page);
       await open(page, "/meet/chat/room/?room=c-mangwondawnlivecrewx", ".mc-log .mc-msg");
       await page.locator(".mc-log").getByText("장갑 챙길게요").waitFor();
       const shown = () => page.locator(".mc-log .mc-msg").count();
@@ -263,6 +267,7 @@ try {
       await crew.locator(".mc-crew-rules", { hasText: "만들면 바로 열림" }).waitFor();
       assert.doesNotMatch(await crew.locator(".mc-crew-rules").innerText(), /3명|1:1/, `${width}: 1명부터면 3명 글 없음`);
       await page.keyboard.press("Escape");
+      await settled(page);
       await open(page, "/meet/chat/room/?room=c-solomangwonlivecrew", ".mc-compose");
       assert.equal(await page.locator(".mc-compose--recruit").count(), 0, `${width}: 혼자인 방도 입력 칸`);
       await page.locator("#mc-input").fill("첫 말이에요");

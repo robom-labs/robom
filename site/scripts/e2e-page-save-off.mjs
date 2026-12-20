@@ -2,8 +2,8 @@
 // 가짜 로그인(window.__robomAuthMock) + 가짜 서버 창구(window.__robomLiveDb)를 심는다. 가짜 창구는 부를 때마다 같은 출처
 // /__e2e-supabase/rest/v1/rpc/<함수> · /rest/v1/<표> 로 진짜 요청을 보내서(시험이 받아 줌), 모든 요청 기록에 Supabase 와 같은 꼴로 남는다.
 // 폭 390 · 1440 마다(보통 브라우저):
-//   /plan/ 키보드로 블록 옮기기 · 서랍 ＋ 넣기 → /plan/new/?step=1 플랜 시작(10K · 초급 · 다음 · 오늘부터 시작하기)
-//   → /train/#yasso-800 [+ 오늘에 넣기] · [오늘 N분] 넣기 → /log/ ([오늘은 쉬기] · [되돌리기] · 기록 넣기 · "이 훈련 했어요?" — 회원에게 기록 판이 보일 때) → /today/
+//   /plan/ 키보드로 내일에 담기 · 되돌리기 · 근력 담기 → /plan/new/?step=1 플랜 시작(10K · 초급 · 다음 · 오늘부터 시작하기) → 프로그램 그만두기 · 다시 등록
+//   → /train/#yasso-800 [담기] · 오늘 시간 바꾸고 담기 · 내 기록 고치기 → /log/ ([오늘은 쉬기] · [되돌리기] · 기록 넣기 · "이 훈련 했어요?" — 회원에게 기록 판이 보일 때) → /today/
 // 390 로봄 앱 웹 화면(UA RobomApp/): 안 올린 타이머 · 워치 기록을 심고 /today/ · /plan/ · /train/ · /log/ (앱 기록 올리기 자리).
 // 본다: 아래 WATCH 함수 · 표로 가는 요청 0 · 쪽마다 회원 머리줄(.sh-me[data-member]) · 기기 저장 그대로 · 시험 줄(가짜 창구 → 요청 기록) 살아 있음 · 콘솔 오류 0.
 // 스위치를 켜는 날(방침 30일 알림 시행일) 서버 방은 EXPECT_SERVER_SAVE_ON 과 이 시험을 일부러 고쳐야 한다(tests/save-off-e2e.test.mjs 가 둘을 맞춰 봄).
@@ -69,7 +69,8 @@ const TODAY = kst(NOW);
 const dayNum = (iso) => Math.floor(Date.parse(`${iso}T00:00:00Z`) / 86_400_000);
 const isoOf = (n) => new Date(n * 86_400_000).toISOString().slice(0, 10);
 const SUNDAY = isoOf(dayNum(TODAY) - new Date(`${TODAY}T00:00:00Z`).getUTCDay());
-const OTHER = TODAY === SUNDAY ? isoOf(dayNum(SUNDAY) + 1) : SUNDAY;
+// 내일은 늘 비워 둬요(planFlow 가 내일에 담음) — 일요일에는 모레에 심어요.
+const OTHER = TODAY === SUNDAY ? isoOf(dayNum(SUNDAY) + 2) : SUNDAY;
 const tempo = { mode: "run", kind: "tempo", min: 30, steps: [{ kind: "jog", min: 5, effort: 1 }, { kind: "tempo", min: 20, effort: 3 }, { kind: "jog", min: 5, effort: 1 }], source: "fit" };
 /** e2e-page-plan 과 같은 블록 줄(오늘 3개 + 같은 주 다른 날 1개). */
 const DAYS_SEED = JSON.stringify({
@@ -170,27 +171,37 @@ function finish(label, { sent, errors, http }) {
   assert.deepEqual(errors, [], `${label}: 콘솔 오류 · 400 넘는 응답 ${JSON.stringify(http)}`);
 }
 
-// ── 플랜: 키보드로 블록 옮기기 · 서랍 ＋ · 플랜 시작 ──
+// ── 훈련 화면 두 쪽(내 플랜 · 러닝)이 함께 쓰는 손잡이 ──
+const trainTabs = (page) => page.getByRole("tablist", { name: "훈련" });
+/** 담는 단추는 "담기", 담긴 뒤에는 "빼기" — 자리 이름은 PC 폰 · 나머지 오늘. */
+const rowButton = (page, name, kind) => page.locator("main").getByRole("button", { name: new RegExp(`${name}.*(폰|오늘)에${kind === "put" ? " 담기" : "서 빼기"}$`) }).filter({ visible: true }).first();
+
+// ── 플랜: 키보드로 내일에 담기 · 빼기 · 되돌리기 · 근력 담기 · 플랜 시작 ──
 async function planFlow(page, width) {
-  const phone = width < 600;
   await open(page, "/plan/", `${width} 플랜`);
-  await page.locator(".pd-grid").waitFor();
-  const names = () => page.locator(".pd-line .pd-row .pd-row-t b").allInnerTexts();
-  assert.deepEqual(await names(), ["템포런", "근력 10분", "마무리 5분"], `${width}: 심은 오늘 줄`);
-  const handle = phone ? page.locator(".pd-line .pd-row .drag-handle").first() : page.locator(".pd-day[data-today] .pd-chip").first();
-  await handle.focus();
-  await page.keyboard.press("Space");
-  await page.keyboard.press("ArrowDown");
-  await page.keyboard.press("Space");
-  await page.waitForFunction(() => document.querySelector(".pd-line .pd-row .pd-row-t b")?.textContent === "근력 10분");
-  if (!phone) assert.match(await page.locator(".pd-sync").innerText(), /이 기기에 저장됨/, `${width}: 회원도 기기 저장만`);
-  // 서랍 ＋ → 오늘 끝
-  if (phone) await page.locator(".pd-fab").click();
-  const drawer = page.locator(phone ? "dialog[open]" : ".pd-drawer");
-  await drawer.locator('.pd-tab:text-is("근력")').click();
-  await drawer.locator(".pd-card").first().locator(".pd-add").click();
-  await page.waitForFunction(() => document.querySelectorAll(".pd-line .pd-row").length === 4);
-  if (phone) { await page.keyboard.press("Escape"); await settled(page); }
+  await trainTabs(page).waitFor();
+  assert.deepEqual(await blockTitles(page), ["템포런", "근력 10분", "마무리 5분", "이지런"], `${width}: 심은 줄`);
+  const cellOf = (date) => page.locator(`main [data-tw-drop="${date}"]`).filter({ visible: true }).first();
+  const tomorrow = isoOf(dayNum(TODAY) + 1);
+  if (dayNum(tomorrow) > dayNum(SUNDAY) + 6 && width < 1180) await page.getByRole("button", { name: /^(다음 주|뒤 주)$/ }).filter({ visible: true }).first().click(); // 토요일에는 내일이 다음 주
+  const add = cellOf(tomorrow).getByRole("button", { name: /(담기|넣기)$/ }).filter({ visible: true }).first();
+  await add.focus();
+  await page.keyboard.press("Enter");
+  const picker = page.locator('[role="dialog"], .twt-drawer').filter({ visible: true }).first();
+  await picker.waitFor();
+  const before = (await blockTitles(page)).length;
+  const pick = picker.getByRole("button", { name: /이지런.*담기$/ }).filter({ visible: true }).first();
+  await pick.focus();
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(([key, n]) => (JSON.parse(localStorage.getItem(key) || "null")?.lines ?? []).flatMap((line) => line.blocks).length === n + 1, [DAYS_KEY, before]);
+  await settled(page);
+  // 되돌리기도 기기에서만
+  await page.getByRole("button", { name: "되돌리기", exact: true }).filter({ visible: true }).first().click();
+  await page.waitForFunction(([key, n]) => (JSON.parse(localStorage.getItem(key) || "null")?.lines ?? []).flatMap((line) => line.blocks).length === n, [DAYS_KEY, before]);
+  // 근력 탭에서 오늘에 하나 더
+  await trainTabs(page).getByRole("tab", { name: "근력", exact: true }).click();
+  await rowButton(page, "종아리 · 발", "put").click();
+  await page.waitForFunction((key) => (localStorage.getItem(key) || "").includes("종아리 · 발"), DAYS_KEY);
   await visible(page);
   // 블록 줄 맞추기는 바뀐 뒤 3초 있다가 불러요(use-days-sync) — 그만큼 기다려도 0.
   await page.waitForTimeout(3500);
@@ -207,33 +218,37 @@ async function planFlow(page, width) {
   await page.waitForURL(/step=4/);
   await page.locator('.plan-go .ui-btn--primary:has-text("오늘부터 시작하기")').click();
   await page.waitForURL(/\/plan\/$/);
-  await page.locator(".pd-grid").waitFor();
-  await page.waitForFunction(() => /10K/.test(document.querySelector(".pd-head-meta")?.textContent ?? ""));
+  await trainTabs(page).waitFor();
   assert.equal(JSON.parse((await store(page, PLAN_KEY)) || "null")?.v, 2, `${width}: 플랜은 기기에 저장`);
+  // 프로그램 탭: 그만두고 다시 등록(둘 다 기기에서만)
+  await trainTabs(page).getByRole("tab", { name: "프로그램", exact: true }).click();
+  const button = (name) => page.locator("main").getByRole("button", { name, exact: true }).filter({ visible: true }).first();
+  await button("그만두기").click();
+  await page.getByText("그만둘까요?").waitFor();
+  await button("그만두기").click();
+  await button("등록").click();
+  await button("그만두기").waitFor();
+  assert.equal(JSON.parse((await store(page, PLAN_KEY)) || "null")?.v, 2, `${width}: 다시 등록한 프로그램도 기기에`);
   await visible(page);
   await page.waitForTimeout(3500);
 }
 
-// ── 훈련: /train/#yasso-800 [+ 오늘에 넣기] · [오늘 N분] ──
+// ── 훈련: /train/#yasso-800 [담기] · 오늘 시간 바꾸고 줄 끝 ＋ · 내 기록 바꾸기 ──
 async function trainFlow(page, width) {
   await open(page, "/train/#yasso-800", `${width} 훈련`);
-  const sheet = page.locator("dialog.tr-sheet[open]");
-  await sheet.waitFor();
-  await sheet.locator(".ui-btn--primary").click();
+  const detail = page.locator(".tw-det").filter({ visible: true }).first();
+  await detail.waitFor();
+  await detail.getByRole("button", { name: /^(폰|오늘)에 담기$/ }).click();
   await page.waitForFunction((key) => (localStorage.getItem(key) || "").includes("야소 800"), DAYS_KEY);
-  await page.keyboard.press("Escape");
-  await sheet.waitFor({ state: "detached" }).catch(() => {});
-  await settled(page);
-  const before = (await blockTitles(page)).length;
   await open(page, "/train/", `${width} 훈련`);
-  await page.waitForFunction(() => Object.keys(document.querySelector(".fp-today") ?? {}).some((key) => key.startsWith("__react")));
-  await page.locator(".fp-today").click();
-  const quick = page.locator("dialog.fp-sheet[open]");
-  await quick.waitFor();
-  await quick.locator(".fp-add").click();
-  await quick.waitFor({ state: "detached" });
-  await settled(page);
-  assert.ok((await blockTitles(page)).length > before, `${width}: [오늘 N분] 기기 블록 줄에 넣음`);
+  await page.getByRole("button", { name: "오늘 달릴 시간 늘리기" }).filter({ visible: true }).first().click();
+  await rowButton(page, "40분 이지런", "put").click();
+  await page.waitForFunction((key) => (localStorage.getItem(key) || "").includes("40분 이지런"), DAYS_KEY);
+  // 내 기록(정하기 · 고치기)도 이 기기에만
+  const record = page.locator('section[aria-label="내 기록"]');
+  await record.getByRole("button", { name: /^(정하기|고치기)$/ }).click(); // 처음엔 펼쳐져 있다가, 훈련을 담으면 접혀요
+  await record.getByRole("button", { name: /^일주일에 달리는 횟수.*늘리기$/ }).click();
+  await record.getByRole("button", { name: "닫기", exact: true }).click();
   await visible(page);
   await page.waitForTimeout(3500);
 }

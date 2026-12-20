@@ -1,16 +1,21 @@
 "use client";
 // 오늘 훈련 카드(⑱-3 · ⑱-16 · 판 `Day` 웹 오늘 화면): 블록 줄 ① ② ③ + 블록마다 [했어요] + 큰 [시작](?run=<줄 id> → SequenceHost 진행 화면).
-// 자료는 기기 블록 줄(lib/blocks/store, 플랜 · 훈련 · 앱과 같은 한 벌). 비어 있으면 초보 바로 넣기 3개, 대회 날이면 대회 블록 + 흐린 준비 · 마무리 제안.
+// 오늘 할 것은 훈련 화면의 폰 · 타이머와 같은 한 줄(lib/train-week/today composeToday: 준비 운동 → 러닝 → 근력 → 마무리).
+// 비어 있으면 초보 바로 넣기 3개, 대회 날이면 대회 블록 + 흐린 준비 · 마무리 제안(저장한 대회 줄 그대로).
 import { useMemo, useSyncExternalStore, type ReactNode } from "react";
 import { A, toast } from "@/components/ui";
 import { Button } from "@/components/ui/ds";
 import { getRace } from "@/data/races";
 import { BLOCK_COLOR, lineMinutes, type BlockLine } from "@/lib/blocks/types";
+import { SETUP_STORAGE_KEY, subscribeKit } from "@/lib/blocks/kit-store";
 import { acceptSuggested, dayLines, DAYS_STORAGE_KEY, parseDays, subscribeDays, writeDays } from "@/lib/blocks/store";
+import { ME_STORAGE_KEY, subscribeMe } from "@/lib/me-values";
+import { PLAN_STORAGE_KEY, subscribePlan } from "@/lib/plan-store";
+import { readSettingsRaw, subscribeSettings } from "@/lib/train-week/settings";
+import { composeToday } from "@/lib/train-week/today";
 import { weekday } from "@/lib/dates";
-import { fitLine } from "@/lib/fit/line";
 import { useMyRace, useMyRaceDistance } from "@/lib/race-prefs";
-import { blockLabel, DONE_EVENT, DONE_STORAGE_KEY, hasToDo, parseDone, QUICK_PICKS, quickLine, quickTitle, raceKm, raceLine, toggleDone, toggleRest, type DayDone } from "./day-model";
+import { blockLabel, DONE_EVENT, DONE_STORAGE_KEY, fitStored, hasToDo, parseDone, QUICK_PICKS, quickLine, quickTitle, raceKm, raceLine, toggleDone, toggleRest, writeDone } from "./day-model";
 
 /** "오늘 N분" 칩이 맞추는 분(판 `Day`). */
 const TODAY_MIN = 30;
@@ -25,21 +30,22 @@ const readKey = (key: string) => () => {
 };
 const readDaysRaw = readKey(DAYS_STORAGE_KEY);
 const readDoneRaw = readKey(DONE_STORAGE_KEY);
+// 오늘 할 것이 읽는 다섯 가지(훈련표 · 훈련 화면 설정 · 프로그램 · 내 기록 · 근력의 자리와 도구) 가운데 하나라도 바뀌면 다시 만들어요.
+const readMeRaw = readKey(ME_STORAGE_KEY);
+const readPlanRaw = readKey(PLAN_STORAGE_KEY);
+const readSetupRaw = readKey(SETUP_STORAGE_KEY);
+const readTodayKey = () => [readDaysRaw(), readSettingsRaw(), readPlanRaw(), readMeRaw(), readSetupRaw()].join("\n");
+const subscribeToday = (callback: () => void) => {
+  const stops = [subscribeDays(callback), subscribeSettings(callback), subscribePlan(callback), subscribeMe(callback), subscribeKit(callback)];
+  return () => stops.forEach((stop) => stop());
+};
 const subscribeDone = (callback: () => void) => {
   const onStorage = (event: StorageEvent) => { if (event.key === null || event.key === DONE_STORAGE_KEY) callback(); };
   window.addEventListener(DONE_EVENT, callback);
   window.addEventListener("storage", onStorage);
-  return () => { window.removeEventListener(DONE_EVENT, callback); window.removeEventListener("storage", onStorage); };
+  window.addEventListener("robom:forget", callback); // 로그아웃 뒤 같은 탭에서도 빈 표시로
+  return () => { window.removeEventListener(DONE_EVENT, callback); window.removeEventListener("storage", onStorage); window.removeEventListener("robom:forget", callback); };
 };
-function writeDone(done: DayDone) {
-  try {
-    window.localStorage.setItem(DONE_STORAGE_KEY, JSON.stringify(done));
-    window.dispatchEvent(new Event(DONE_EVENT));
-    return true;
-  } catch {
-    return false;
-  }
-}
 
 const runHref = (lineId: string) => `/today/?run=${encodeURIComponent(lineId)}`;
 
@@ -49,8 +55,8 @@ export function DayCard({ todayIso, lead }: { todayIso: string; lead?: (quiet: b
   const doneRaw = useSyncExternalStore(subscribeDone, readDoneRaw, () => undefined);
   const days = useMemo(() => (daysRaw === undefined ? null : parseDays(daysRaw)), [daysRaw]);
   const done = useMemo(() => parseDone(doneRaw ?? null, todayIso), [doneRaw, todayIso]);
-  const lines = days ? dayLines(days, todayIso) : [];
-  const total = lines.reduce((sum, line) => sum + lineMinutes(line), 0);
+  const todayKey = useSyncExternalStore(subscribeToday, readTodayKey, () => undefined);
+  const composed = useMemo(() => (todayKey === undefined ? null : composeToday(todayIso)), [todayKey, todayIso]);
 
   // 대회 날(내 대회의 날짜가 오늘): 대회 블록이 주인공, 준비 · 마무리는 흐리게 제안만 · "오늘 N분"으로 줄이지 않음.
   const myRaceId = useMyRace();
@@ -59,6 +65,11 @@ export function DayCard({ todayIso, lead }: { todayIso: string; lead?: (quiet: b
   const raceDay = myRace && myRace.date?.slice(0, 10) === todayIso ? myRace : null;
   const raceLabel = raceDay ? distance ?? raceDay.distances[0]?.label ?? null : null;
   const km = raceKm(raceLabel);
+  // 대회 날에 저장한 줄이 있으면 그 줄 그대로(준비 · 마무리는 제안만), 나머지는 오늘 할 것 한 줄.
+  const stored = days && raceDay ? dayLines(days, todayIso) : [];
+  const lines = stored.length > 0 ? stored : composed ? [composed] : [];
+  const total = lines.reduce((sum, line) => sum + lineMinutes(line), 0);
+  const fitted = days && !raceDay && composed && total !== TODAY_MIN && hasToDo(composed, done.ids) ? fitStored(days, composed, TODAY_MIN) : null;
 
   const save = (next: NonNullable<typeof days>) => {
     if (!writeDays(next)) toast("이 기기에 저장하지 못했어요");
@@ -72,10 +83,9 @@ export function DayCard({ todayIso, lead }: { todayIso: string; lead?: (quiet: b
   const addLine = (line: BlockLine) => {
     if (days) save({ ...days, lines: [...days.lines, line] });
   };
-  const fitToday = (line: BlockLine) => {
-    if (!days) return;
-    const fitted = fitLine(line, TODAY_MIN);
-    save({ ...days, lines: days.lines.map((item) => (item.id === line.id ? fitted : item)), undo: { lines: days.lines, gone: days.gone, at: Date.now(), what: "reorder" } });
+  const fitToday = () => {
+    const now = Date.now();
+    if (days && fitted) save({ ...days, lines: fitted.map((line) => (line.date === todayIso ? { ...line, updatedAt: now } : line)), undo: { lines: days.lines, gone: days.gone, at: now, what: "reorder" } });
   };
   const accept = (blockId: string) => {
     if (!days) return;
@@ -90,8 +100,8 @@ export function DayCard({ todayIso, lead }: { todayIso: string; lead?: (quiet: b
       <div className="td-day-hd">
         <h2 id="td-day-title" className="ui-card-title">{raceDay ? "대회 날" : "오늘 훈련"}</h2>
         <span className="ui-meta">{day}{total > 0 && <> · <b className="num">{total}</b>분</>}</span>
-        {!raceDay && lines.length === 1 && hasToDo(lines[0], done.ids) && lineMinutes(lines[0]) !== TODAY_MIN && (
-          <button type="button" className="td-day-fit" onClick={() => fitToday(lines[0])}>⚡ 오늘 {TODAY_MIN}분</button>
+        {fitted && (
+          <button type="button" className="td-day-fit" onClick={fitToday}>⚡ 오늘 {TODAY_MIN}분</button>
         )}
       </div>
       {lead?.(!done.rest && (lines.some((line) => hasToDo(line, done.ids)) || (lines.length === 0 && Boolean(raceDay && km))))}

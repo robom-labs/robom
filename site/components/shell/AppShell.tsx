@@ -17,7 +17,7 @@ import { A } from "../ui/A";
 import { NAV_ALL, NAV_GROUPS, isOn, type NavItem, type NavKey } from "./nav";
 import { PHONE_TABS, PHONE_TAB_CENTER, phoneTabLabel } from "./phone-tabs";
 import { ProfileButton } from "./ProfileButton";
-import { GatedLink } from "./board-gate";
+import { SubLinks } from "./SubLinks";
 import { MenuIcon } from "./MenuIcon";
 import { NotifyBell } from "./NotifyBell";
 import { OverlayButton, ShortcutHint } from "./OverlayButton";
@@ -38,11 +38,7 @@ function NavLink({ item, active }: { item: NavItem; active?: NavKey }) {
       <A className="sh-it" href={item.href} aria-current={current}>
         <span className="sh-ic"><MenuIcon item={item} on={on} size={22} /></span><span className="sh-lb">{item.label}</span>
       </A>
-      {on && item.subs && (
-        <div className="sh-subs" role="group" aria-label={`${item.label} 안`}>
-          {item.subs.map((sub) => <GatedLink key={sub.key} gate={sub.gate} href={sub.href} aria-current={sub.on && sub.on === active ? "page" : undefined}>{sub.label}</GatedLink>)}
-        </div>
-      )}
+      {on && item.subs && <SubLinks item={item} active={active} />}
     </>
   );
 }
