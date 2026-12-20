@@ -2,7 +2,7 @@
 // 근력 부품(근력 · 프로그램 부품 방): 목록 · 한 줄 · 상세. 루틴 값은 api.gymGroups 것만 쓰고 여기서 계산하지 않아요.
 // 줄 · 단추 · 카드 모양은 러닝과 같은 것(parts.css · run.css)을 쓰고, 근력에만 있는 것만 gym.css 에 있어요.
 //   ＋ 는 오늘(PC 는 폰)에 담기, 담긴 것은 체크(누르면 빼기). 달력 단추(PC · 태블릿)나 ＋ 길게 누르기(모바일)로 날을 골라 담아요.
-//   맨 아래 [헬스 기록]을 펼치면 있던 헬스 화면(components/train/GymTab)이 그대로 나와요. 그 모양(app/train/train.css)은 gym.css 가 불러요.
+//   맨 아래 [헬스 기록] 줄은 지금 숨겨 뒀어요(GYM_LOG_ON). 켜면 있던 헬스 화면(components/train/GymTab)이 나오고, 그 모양(app/train/train.css)은 gym.css 가 불러요.
 import { lazy, Suspense, useEffect, useId, useRef, useState, type MouseEvent, type PointerEvent, type Ref } from "react";
 import { Glyph, IconCalendar, IconCheck, IconChevronDown } from "@/components/icons";
 import type { GymItem, TrainWeekApi } from "@/lib/train-week/types";
@@ -91,6 +91,10 @@ export function GymRow({ api, layout, item, target, onPut }: Base & { item: GymI
   );
 }
 
+/** 헬스 기록 줄을 보일지. 있던 헬스 화면은 예시 진행 값("3주차 A · 25분 · 진행 중")을 내 기록처럼 그려서,
+    실제로 적고 저장하는 칸이 생길 때까지 숨겨 둬요(12/20). 켤 때는 예시 값을 먼저 빼요. */
+const GYM_LOG_ON: boolean = false;
+
 /** 헬스 기록 한 줄. 펼치면 있던 헬스 화면 그대로. */
 function OldGym() {
   const [open, setOpen] = useState(false);
@@ -123,7 +127,7 @@ export function GymPanel({ api, layout }: Base) {
           <ul>{group.items.map((item) => <li key={item.id}><GymRow api={api} layout={layout} item={item} /></li>)}</ul>
         </section>
       ))}
-      <OldGym />
+      {GYM_LOG_ON && <OldGym />}
     </section>
   );
 }

@@ -1,8 +1,9 @@
 // 구간(steps) → 화면이 쓰는 러닝 훈련(RunItem) · 블록. 분 · 거리 · 페이스는 plan-engine 한 곳에서 계산해요.
 import type { Block, BlockWorkout, RunKind } from "../blocks/types";
+import { paceParts } from "../format";
 import { flatten, type Step, type StepKind } from "../plan-engine/steps";
 import { formatPace, paceOf, type PaceSet } from "../plan-engine/paces";
-import type { Ability } from "./settings";
+import type { Ability, Show } from "./settings";
 import type { RunItem, StepRow, TagKey, Tone } from "./types";
 
 export const TAGS: Record<TagKey, { name: string; tone: Tone; effort: string; effortN: 1 | 2 | 3; kind: RunKind; main: StepKind | null }> = {
@@ -41,19 +42,30 @@ export function spanText(min: number) {
   const s = sec % 60;
   return `${m ? `${m}분` : ""}${m && s ? " " : ""}${s ? `${s}초` : ""}` || "0분";
 }
-export const metersText = (m: number) => (m >= 1000 ? `${Math.round(m / 100) / 10}km` : `${Math.round(m)}m`);
-const amountOf = (step: { min?: number; m?: number }) => (step.m != null ? metersText(step.m) : spanText(step.min ?? 0));
+const MILE_M = 1609.344;
+export const metersText = (m: number, show?: Show) =>
+  (m < 1000 ? `${Math.round(m)}m` : show?.unit === "mile" ? `${Math.round((m / MILE_M) * 10) / 10}mi` : `${Math.round(m / 100) / 10}km`);
+const amountOf = (step: { min?: number; m?: number }, show?: Show) => (step.m != null ? metersText(step.m, show) : spanText(step.min ?? 0));
+/** "6:04~7:15/km" → 큰 숫자와 작은 단위. */
+export const paceSplit = (pace: string) => { const at = pace.search(/(\/km|\/mi|km\/h|mph)$/); return at < 0 ? { value: pace, unit: "" } : { value: pace.slice(0, at), unit: pace.slice(at) }; };
 
-/** 구간 종류의 페이스 글("5:50~6:40/km"). 기록으로 맞출 때만, 걷기 · 언덕은 없음. */
-export function paceText(kind: StepKind, ability: Pick<Ability, "rec" | "paces">) {
+const paceOut = (secs: readonly number[], show?: Show) => {
+  if (!show || (show.unit === "km" && show.pace === "per")) return `${secs.map((sec) => formatPace(sec)).join("~")}/km`;
+  const parts = secs.map((sec) => paceParts(sec, show));
+  const values = parts.map((part) => part.value);
+  return `${(show.pace === "speed" ? values.sort((a, b) => Number(a) - Number(b)) : values).join("~")}${parts[0].unit}`;
+};
+
+/** 구간 종류의 페이스 글("5:50~6:40/km" · 마일 설정이면 "/mi"). 기록으로 맞출 때만, 걷기 · 언덕은 없음. */
+export function paceText(kind: StepKind, ability: Pick<Ability, "rec" | "paces" | "show">) {
   if (!ability.rec || kind === "walk" || kind === "hill") return "";
   const { paces } = ability;
-  if (kind === "easy" || kind === "long" || kind === "warmup" || kind === "cooldown") return `${formatPace(paces.easy[0])}~${formatPace(paces.easy[1])}/km`;
-  return `${formatPace(paceOf(paces)(kind))}/km`;
+  if (kind === "easy" || kind === "long" || kind === "warmup" || kind === "cooldown") return paceOut(paces.easy, ability.show);
+  return paceOut([paceOf(paces)(kind)], ability.show);
 }
 
 /** 훈련 순서 줄(트랙 그림의 동그란 번호와 같은 순서). */
-export function stepRows(steps: readonly Step[], ability: Pick<Ability, "rec" | "paces">): StepRow[] {
+export function stepRows(steps: readonly Step[], ability: Pick<Ability, "rec" | "paces" | "show">): StepRow[] {
   return steps.map((step, index) => {
     const look = STEP[step.kind];
     const reps = step.reps ?? 1;
@@ -62,13 +74,15 @@ export function stepRows(steps: readonly Step[], ability: Pick<Ability, "rec" | 
     return {
       n: index + 1,
       tone: look.tone,
-      label: `${name} ${amountOf(step)}${reps > 1 ? ` × ${reps}` : ""}`,
-      sub: step.rest && reps > 1 ? `사이 ${STEP[step.rest.kind].name} ${amountOf(step.rest)}` : "",
+      label: `${name} ${amountOf(step, ability.show)}${reps > 1 ? ` × ${reps}` : ""}`,
+      sub: step.rest && reps > 1 ? `사이 ${STEP[step.rest.kind].name} ${amountOf(step.rest, ability.show)}` : "",
       pace,
       effort: pace ? "" : look.effort,
     };
   });
 }
+
+const distOut = (m: number, show?: Show) => (show?.unit === "mile" ? { value: Math.round((m / MILE_M) * 10) / 10, unit: "mi" } : { value: Math.round(m / 100) / 10, unit: "km" });
 
 /** 같은 훈련인지 가리는 값. */
 export const keyOf = (name: string, min: number) => `${name}|${min}`;
@@ -79,7 +93,7 @@ export type RunItemInput = {
   tag: TagKey;
   name: string;
   steps: readonly Step[];
-  ability: Pick<Ability, "rec" | "paces" | "level">;
+  ability: Pick<Ability, "rec" | "paces" | "level" | "show">;
   /** 화면에 적을 분(없으면 구간을 더한 값) */
   min?: number;
   lock?: number;
@@ -99,6 +113,7 @@ export function runItem({ tag, name, steps, ability, min, lock = 0, source = "cu
     key: keyOf(name, minutes),
     tag, tagName: look.name, tone: look.tone, name, min: minutes,
     km: ability.rec && !walk ? Math.round(m / 100) / 10 : null,
+    dist: ability.rec && !walk ? distOut(m, ability.show) : null,
     pace: main ? paceText(main, ability) : "",
     effort: look.effort, effortN: look.effortN,
     steps: copySteps(steps), rows: stepRows(steps, ability), lock,

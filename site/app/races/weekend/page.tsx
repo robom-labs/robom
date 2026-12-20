@@ -29,7 +29,7 @@ function Weekend({ id, title, weekend, races }: { id: string; title: string; wee
       <SectionTitle id={id}>{title} <span className="cx-when">{span(weekend)}</span> <span className="cx-n">{races.length}개</span></SectionTitle>
       {races.length
         ? <RaceGrid races={races} today={RACES_TODAY} />
-        : <p className="cx-empty">이 주말에 날짜가 나온 대회는 없어요. <A href="/races/">전국 대회 달력</A>에서 다른 날을 찾아보세요.</p>}
+        : <p className="cx-empty" data-copy="empty">이 주말에 날짜가 나온 대회는 없어요. <A href="/races/">전국 대회 달력</A>에서 다른 날을 찾아보세요.</p>}
     </section>
   );
 }

@@ -47,13 +47,20 @@ function useReduced() {
   );
 }
 
-/** kit = 이 기기의 자리 · 도구 · 수준([다른 동작으로] · [쉬운 걸로]) · rowsOf = 시작 전 펼친 줄의 글(없으면 차례에서 만듦) · chips = 자리 · 도구 칩 · openId = 처음부터 펼칠 줄. */
-type Props = { initial: SeqState; onClose: () => void; kit?: KitRunCtx | null; rowsOf?: (blockId: string) => PlanRow[] | undefined; chips?: ReadyChips | null; openId?: string };
+/** kit = 이 기기의 자리 · 도구 · 수준([다른 동작으로] · [쉬운 걸로]) · rowsOf = 시작 전 펼친 줄의 글(없으면 차례에서 만듦) · chips = 자리 · 도구 칩. */
+type Props = { initial: SeqState; onClose: () => void; kit?: KitRunCtx | null; rowsOf?: (blockId: string) => PlanRow[] | undefined; chips?: ReadyChips | null };
 /** 시작 전 근력 줄을 펼쳤을 때 자리 · 도구 칩(ids = 칩으로 동작을 다시 고를 수 있는 줄). */
-type ReadyChips = { ids: readonly string[]; setup: KitSetup & { today: boolean }; onToggle: (which: "floor" | "band", blockId: string) => void };
+type ReadyChips = { ids: readonly string[]; setup: KitSetup & { today: boolean }; onToggle: (which: "floor" | "band") => void };
 
-export function SeqRunner({ initial, onClose, kit, rowsOf, chips, openId }: Props) {
+export function SeqRunner({ initial, onClose, kit, rowsOf, chips }: Props) {
   const [state, setState] = useState(initial);
+  // 시작 전 칩으로 목록을 다시 만들면 부르는 쪽이 같은 진행 id 로 새 initial 을 넘겨요 → 화면을 새로 붙이지 않고 상태만 바꿔요
+  // (새로 붙이면 소리 · 화면 꺼짐 막기 · 뒤로 칸 · 초점을 다시 만들어 칩 → 목록이 느려짐). 시작한 뒤에는 받지 않아요.
+  const [given, setGiven] = useState(initial);
+  if (given !== initial) {
+    setGiven(initial);
+    if (state.status === "ready") setState(initial);
+  }
   const [now, setNow] = useState(() => Date.now());
   const [sound, setSound] = useState(readSound);
   const [listOpen, setListOpen] = useState(false);
@@ -110,6 +117,11 @@ export function SeqRunner({ initial, onClose, kit, rowsOf, chips, openId }: Prop
     }, TICK_MS);
     return () => window.clearInterval(id);
   }, [send]);
+
+  // 위에서 받은 시작 전 상태도 단추 · 시계가 보게 해요(apply 로 바뀐 값은 apply 가 이미 넣음).
+  useEffect(() => {
+    if (state === given) stateRef.current = state;
+  }, [state, given]);
 
   // 저장: 끝나면 기록(한 번) · 아니면 멈춘 자리.
   useEffect(() => {
@@ -243,7 +255,7 @@ export function SeqRunner({ initial, onClose, kit, rowsOf, chips, openId }: Prop
             </div>
           </header>
 
-          {state.status === "ready" && <Ready state={state} run={plan.run} rowsOf={rowsOf} chips={chips} openId={openId} onMove={move} />}
+          {state.status === "ready" && <Ready state={state} run={plan.run} rowsOf={rowsOf} chips={chips} onMove={move} />}
           {state.status === "block" && block && v.phase && (isMoveBlock(block.kind) ? <MoveBody v={v} block={block} phaseIndex={state.phase} actions={kit ? <KitActions state={state} kit={kit} onChange={(result) => apply(result, Date.now())} /> : null} /> : <RunBody v={v} block={block} phaseIndex={state.phase} now={blockProgress(block, state.phase, doneInPhase)} reduced={reduced} />)}
           {state.status === "gap" && v.gap && <GapBody v={v} total={total} onAuto={(on) => send({ type: "setAuto", on, now: Date.now() })} />}
           {state.status === "paused" && <PauseBody state={state} v={v} />}
@@ -330,8 +342,8 @@ function SoundIcon({ on }: { on: boolean }) {
 }
 
 /** 시작 전: 큰 트랙(러닝이 있으면) → 순서 줄. 줄을 누르면 그 줄의 동작 · 구간이 펼쳐지고, 순서는 ↑↓ 로. [▶ 시작]은 아래 단추 줄(sq-ctrl)에 있어요. */
-function Ready({ state, run, rowsOf, chips, openId, onMove }: Pick<Props, "rowsOf" | "chips" | "openId"> & { state: SeqState; run: SeqState["blocks"][number] | null; onMove: (from: number, to: number) => void }) {
-  const [open, setOpen] = useState<string | null>(openId ?? null);
+function Ready({ state, run, rowsOf, chips, onMove }: Pick<Props, "rowsOf" | "chips"> & { state: SeqState; run: SeqState["blocks"][number] | null; onMove: (from: number, to: number) => void }) {
+  const [open, setOpen] = useState<string | null>(null);
   const steps = useMemo(() => (run ? stepsOf(run) : []), [run]);
   const last = state.blocks.length - 1;
   return (
@@ -357,7 +369,7 @@ function Ready({ state, run, rowsOf, chips, openId, onMove }: Pick<Props, "rowsO
               )}
               {shown && (
                 <div className="sq-plan-more" id={more}>
-                  {chips?.ids.includes(block.id) && <KitChips setup={chips.setup} onToggle={(which) => chips.onToggle(which, block.id)} dark />}
+                  {chips?.ids.includes(block.id) && <KitChips setup={chips.setup} onToggle={chips.onToggle} dark />}
                   <ul>
                     {(rowsOf?.(block.id) ?? planRows(block)).map((row) => <li key={row.key} data-move={row.moveId}><span>{row.name}{row.sub && <small>{row.sub}</small>}</span><b>{row.amount}</b></li>)}
                   </ul>

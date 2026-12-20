@@ -161,6 +161,7 @@ export function recordView(settings: Settings, me: MeValues): RecordView {
 }
 
 // ── 실력(훈련을 맞추는 값) ──
+export type Show = { unit: "km" | "mile"; pace: "per" | "speed" };
 export type Ability = {
   rec: boolean;
   /** 1 = 한 번에 3분까지 · 2 = 20분까지 · 3 = 그 위(기록이 있으면 늘 3) */
@@ -174,19 +175,21 @@ export type Ability = {
   perWeek: number;
   record: { km: number; sec: number } | null;
   goalSec: number | null;
+  /** 설정 › 표시에서 고른 거리 단위 · 페이스 꼴(없으면 km · 1km당) */
+  show?: Show;
 };
 
 const shelfOf = (min10k: number): Ability["shelf"] => (min10k >= 70 ? 0 : min10k >= 60 ? 1 : min10k >= 50 ? 2 : min10k >= 43 ? 3 : min10k >= 38 ? 4 : 5);
 
-export function abilityOf(settings: Settings, me: MeValues): Ability {
+export function abilityOf(settings: Settings, me: MeValues, show?: Show): Ability {
   const view = recordView(settings, me);
   if (view.mode === "min") {
     const cls = view.now <= 3 ? 1 : view.now <= 20 ? 2 : 3;
-    return { rec: false, cls, run: view.now, paces: paceSetFor10k((cls === 1 ? 95 : cls === 2 ? 85 : 75) * 60), shelf: view.now >= 30 ? 1 : 0, level: (cls - 1) as FitLevel, perWeek: view.perWeek, record: null, goalSec: null };
+    return { rec: false, cls, run: view.now, paces: paceSetFor10k((cls === 1 ? 95 : cls === 2 ? 85 : 75) * 60), shelf: view.now >= 30 ? 1 : 0, level: (cls - 1) as FitLevel, perWeek: view.perWeek, record: null, goalSec: null, show };
   }
   const { km } = distOf(view.dist);
   const exact = me.race && Math.abs(me.race.km - km) < 0.06 ? me.race.sec : view.now * 60;
   const goalSec = view.goal == null ? null : view.goal * 60;
   const shelf = shelfOf(equivalentTime(exact, km, 10) / 60);
-  return { rec: true, cls: 3, run: 60, paces: paceSetFromRace(km, exact, (goalSec ?? exact) / km), shelf, level: (shelf + 3) as FitLevel, perWeek: view.perWeek, record: { km, sec: exact }, goalSec };
+  return { rec: true, cls: 3, run: 60, paces: paceSetFromRace(km, exact, (goalSec ?? exact) / km), shelf, level: (shelf + 3) as FitLevel, perWeek: view.perWeek, record: { km, sec: exact }, goalSec, show };
 }

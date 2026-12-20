@@ -5,6 +5,7 @@ import { useEffect, useRef, type RefObject } from "react";
 import { IconChevronDown, IconClose } from "@/components/icons";
 import { codeOf } from "@/components/train/track-geometry";
 import { A } from "@/components/ui/A";
+import { paceSplit } from "@/lib/train-week/item";
 import type { DayCell, TodayView, TrainWeekApi } from "@/lib/train-week/types";
 import { useDragState } from "../drag";
 import { CareLine, SideTabs, StartButton, TodayList, UndoBar } from "../parts";
@@ -62,8 +63,8 @@ function TodayParts({ view }: { view: TodayView }) {
   if (run && run.rows.length === 1 && run.km !== null) {
     return (
       <dl className="twt-facts">
-        <div><dt>거리</dt><dd><b className="num">{run.km}</b>km</dd></div>
-        {run.pace && <div><dt>페이스</dt><dd><b className="num">{run.pace.replace("/km", "")}</b>/km</dd></div>}
+        <div><dt>거리</dt><dd><b className="num">{run.dist?.value}</b>{run.dist?.unit}</dd></div>
+        {run.pace && <div><dt>페이스</dt><dd><b className="num">{paceSplit(run.pace).value}</b>{paceSplit(run.pace).unit}</dd></div>}
       </dl>
     );
   }

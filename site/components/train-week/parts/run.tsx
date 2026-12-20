@@ -2,7 +2,7 @@
 // 러닝 부품: 기록 한 줄 · 탭 · 러닝 목록 · 훈련 상세 · 날 고르기(러닝 부품 방).
 // 값 · 저장 · 계산은 모두 api(useTrainWeek)가 해요. 여기서는 그리고, 누르면 api 의 함수만 불러요.
 // 끌기로 되는 일(담기 · 옮기기)은 ＋ 와 달력 단추로도 같은 일을 해요. 모바일 목록 줄은 달력 단추 대신 ＋ 를 길게 눌러요.
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { IconCalendar, IconCheck, IconChevronDown, IconChevronRight, IconClock, IconRoute } from "@/components/icons";
 import { TrackArt } from "@/components/train/TrackArt";
 import { codeOf } from "@/components/train/track-geometry";
@@ -46,9 +46,32 @@ function IconMinus({ size = 18 }: { size?: number }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.8} strokeLinecap="round" aria-hidden="true" focusable="false"><path d="M5 12h14" /></svg>;
 }
 
-/** 트랙 그림 한 장. w 는 그릴 폭이고, 자리가 좁으면 자리에 맞춰 줄어요. */
-export function Track({ item, w, quiet }: { item: RunItem; w: number; quiet?: boolean }) {
-  return <div className="tw-track" style={{ maxWidth: w }} data-quiet={quiet || undefined}><TrackArt steps={item.steps} mode="big" w={w} still={quiet} noPins={quiet} label={`${item.name} 트랙`} /></div>;
+/** 자리에 맞춘 그릴 폭. 큰 그림을 줄여 넣으면 동그란 번호도 작아져서(12px 아래), 줄이는 대신 그 폭으로 다시 그려요.
+ *  low = 높이도 정해진 자리(PC 폰). 그림 높이는 75 + 0.273 × 폭(TrackArt big)이고, 0.82 배까지는 번호가 12px 이상이에요. */
+function useFit(w: number, low: boolean) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [fit, setFit] = useState(w);
+  useLayoutEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    const measure = () => {
+      const { clientWidth, clientHeight } = node;
+      if (!clientWidth) return;
+      const most = low ? Math.min(clientWidth, (clientHeight / 0.82 - 75) / 0.273) : clientWidth;
+      setFit(Math.max(140, Math.floor(Math.min(w, most) / 4) * 4));
+    };
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(node);
+    return () => watch.disconnect();
+  }, [w, low]);
+  return [ref, fit] as const;
+}
+
+/** 트랙 그림 한 장. w 는 가장 넓을 때의 폭이고, 자리가 좁으면 자리에 맞춰 줄어요. */
+export function Track({ item, w, quiet, low = false }: { item: RunItem; w: number; quiet?: boolean; low?: boolean }) {
+  const [ref, fit] = useFit(w, low);
+  return <div className="tw-track" ref={ref} style={{ maxWidth: w }} data-quiet={quiet || undefined}><TrackArt steps={item.steps} mode="big" w={fit} still={quiet} noPins={quiet} label={`${item.name} 트랙`} /></div>;
 }
 
 // ── − 값 + ──
@@ -271,13 +294,13 @@ export function RunPanel({ api, layout }: Base) {
 
 // ── 훈련 상세 ──
 /** 순서 줄: 트랙 그림의 동그란 번호와 같은 번호 · 같은 색(track-art.css 의 구간 색). */
-/** 순서 줄(번호 · 이름 · 페이스). short 면 구간이 넷을 넘을 때 셋까지만 보이고 나머지는 "외 2". */
+/** 순서 줄(번호 · 이름 · 페이스). short(PC 폰)면 구간이 넷을 넘을 때 셋까지만 보이고 나머지는 "외 2". 낮은 창에서는 넷부터 둘만(run.css 가 고름). */
 export function StepRows({ item, short }: { item: RunItem; short?: boolean }) {
   const rows = short && item.rows.length > 4 ? item.rows.slice(0, 3) : item.rows;
   const left = item.rows.length - rows.length;
   const bar = (row: StepRow) => { const step = item.steps[row.n - 1]; return step ? `ta-k-${codeOf(step.kind, step.effort)}` : undefined; };
   return (
-    <ol className="tw-steps">
+    <ol className="tw-steps" data-many={(short && item.rows.length > 3) || undefined}>
       {rows.map((row) => (
         <li key={row.n}>
           <b className="tw-num tw-steps-n">{row.n}</b><i className={bar(row)} style={{ background: `var(--ta-c, var(--t-${row.tone}))` }} />
@@ -286,6 +309,7 @@ export function StepRows({ item, short }: { item: RunItem; short?: boolean }) {
         </li>
       ))}
       {left > 0 && <li className="tw-steps-left">외 {left}</li>}
+      {short && item.rows.length > 3 && <li className="tw-steps-left" data-low="">외 {item.rows.length - 2}</li>}
     </ol>
   );
 }
@@ -309,7 +333,7 @@ export function RunDetail({ api, item, layout, date = null }: Base & { item: Run
       {date && <span className="tw-lab tw-det-day">{dayLabel(date)}</span>}
       <div className="tw-det-tags"><span className="tw-tag" style={{ background: `var(--t-${item.tone}-tint)`, color: `var(--t-${item.tone}-ink)` }}>{item.tagName}</span><span className="tw-tag" data-line="">{fitText(api.record)}</span></div>
       <h2 className="tw-det-name">{item.name}</h2>
-      <div className="tw-det-tags"><span className="tw-pill"><IconClock size={16} />{item.min}분</span>{item.km !== null && <span className="tw-pill"><IconRoute size={16} />{item.km}km</span>}<span className="tw-pill">{item.effort}</span></div>
+      <div className="tw-det-tags"><span className="tw-pill"><IconClock size={16} />{item.min}분</span>{item.dist && <span className="tw-pill"><IconRoute size={16} />{item.dist.value}{item.dist.unit}</span>}<span className="tw-pill">{item.effort}</span></div>
     </div>
   );
   const track = <div className="tw-det-track" {...grab}><Track item={item} w={layout === "mobile" ? 346 : 360} /></div>;
