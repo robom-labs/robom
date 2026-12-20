@@ -8,6 +8,7 @@ const { emptyDays } = await import("../lib/blocks/store.ts");
 const { addDaysIso, weekSunday } = await import("../lib/dates.ts");
 const { flatten } = await import("../lib/plan-engine/steps.ts");
 const { paceOf } = await import("../lib/plan-engine/paces.ts");
+const { qualityFor } = await import("../lib/plan-engine/sessions.ts");
 const { gymItem } = await import("../lib/train-week/gym.ts");
 const { menuOf } = await import("../lib/train-week/menu.ts");
 const { makeProgram, programDay, programGym, programGymBlockId, programRun } = await import("../lib/train-week/program.ts");
@@ -48,7 +49,7 @@ test("설정 글자가 깨져도 틀린 칸만 처음 값", () => {
   assert.deepEqual([value.mode, value.run, value.warm, value.perWeek, value.pick], ["min", START.run, 10, START.perWeek, null]);
 });
 
-test("오늘 시간 20~120분: 여섯 훈련, 구간을 더하면 고른 시간(± 30초), 잠긴 것은 필요한 분", () => {
+test("오늘 시간 20~120분: 여섯 훈련, 구간을 더하면 적힌 분(± 30초), 잠긴 것은 필요한 분", () => {
   for (const ability of [rec(38), rec(45), rec(52), rec(65), rec(80), mins(1), mins(3), mins(10), mins(20), mins(30), mins(60)]) {
     for (let min = 20; min <= 120; min += 10) {
       const menu = menuOf(ability, min);
@@ -61,6 +62,77 @@ test("오늘 시간 20~120분: 여섯 훈련, 구간을 더하면 고른 시간(
         assert.ok(!/걷뛰|템포런|입문|초급/.test(item.name));
       }
     }
+  }
+});
+
+// 시간을 길게 골라도 본 훈련 · 워밍업 · 쿨다운은 한도까지(QA U3: 워밍업 62분 · 대회 페이스 2km × 5 · 1km 인터벌 × 10).
+const TIMES = [30, 45, 60, 80, 90, 120, 180];
+const WHO = [
+  // 이름 · 실력 · 한도 { 인터벌 km · 지속주 분 · 대회 페이스 km } · 120분을 골랐을 때(지속주 · 인터벌 · 대회 페이스)
+  ["10K 45분", rec(45), { iv: 5, tp: 40, rp: 6 }, ["20분 지속주 × 2|73", "1km 인터벌 × 5|63", "대회 페이스 1km × 5|59"]],
+  ["10K 52분", rec(52), { iv: 4, tp: 35, rp: 6 }, ["17분 지속주 × 2|67", "800m 인터벌 × 5|59", "대회 페이스 1km × 4|55"]],
+  ["10K 70분", rec(70), { iv: 2, tp: 25, rp: 6 }, ["12분 지속주 × 2|57", "400m 인터벌 × 5|50", "대회 페이스 1km × 2|45"]],
+  ["기록 없음(처음 값 52분)", abilityOf(START, {}), { iv: 4, tp: 35, rp: 6 }, ["17분 지속주 × 2|67", "800m 인터벌 × 5|59", "대회 페이스 1km × 4|55"]],
+  ["기록 없음(한 번에 30분)", mins(30), { iv: 2, tp: 25, rp: 6 }, ["12분 지속주 × 2|57", "2분 인터벌 × 6|52", "대회 페이스 15분|45"]],
+  ["기록 없음(한 번에 10분)", mins(10), null, null],
+  ["기록 없음(한 번에 1분)", mins(1), null, null],
+];
+const MAIN = { iv: "interval", tp: "tempo", rp: "race" };
+/** 본 훈련만 더한 값(사이 천천히 빼고). */
+const mainOf = (item, ability) => flatten(item.steps, paceOf(ability.paces)).filter((step) => step.kind === MAIN[item.tag] && !step.rest);
+
+test("오늘 시간 30~180분 × 기록: 본 훈련 · 워밍업 · 쿨다운이 한도 안, 남는 시간은 안 채움", () => {
+  for (const [name, ability, limit, longest] of WHO) {
+    const before = new Map();
+    for (const min of TIMES) {
+      const menu = menuOf(ability, min);
+      assert.ok(menu.length >= 5 && menu.length <= 6, `${name} ${min}: ${menu.length}`);
+      menu.forEach((item, index) => {
+        const at = `${name} · ${min}분 · ${item.name}`;
+        assert.ok(Math.abs(seconds(item, ability) - item.min * 60) <= 31, `${at}: 구간을 더하면 적힌 분`);
+        assert.ok(item.lock ? item.min === item.lock : item.min <= min, `${at}: 고른 시간 안`);
+        for (const step of item.steps) {
+          if (["warmup", "cooldown"].includes(step.kind) || (step.kind === "walk" && item.tag !== "wk")) assert.ok(step.min > 0 && step.min <= 15, `${at}: ${step.kind} ${step.min}분`);
+        }
+        if (item.tag === "jog") assert.ok(item.min <= (limit ? 60 : 180), `${at}: 60분을 넘기면 LSD`);
+        if (item.tag === "ls" && limit) assert.equal(item.min, Math.max(60, min), `${at}: LSD 는 고른 만큼`);
+        if (MAIN[item.tag] && limit) {
+          const main = mainOf(item, ability);
+          const total = main.reduce((sum, step) => sum + (item.tag === "tp" ? step.sec / 60 : step.m / 1000), 0);
+          assert.ok(total <= limit[item.tag] + 0.01, `${at}: 본 훈련 ${total}`);
+          if (item.tag === "iv") assert.ok(main.every((step) => step.sec <= 300), `${at}: 한 번에 5분까지`);
+        }
+        // 시간을 늘렸는데 훈련이 도로 짧아지지 않아요(같은 줄끼리, 내림 1분).
+        const key = `${item.tag}${item.tag === "wr" ? index : ""}`;
+        if (!item.lock) { assert.ok(item.min >= (before.get(key) ?? 0) - 1, `${at}: ${before.get(key)}분보다 짧음`); before.set(key, item.min); }
+      });
+      if (longest && min >= 120) assert.deepEqual(["tp", "iv", "rp"].map((tag) => menu.find((item) => item.tag === tag)?.key), longest, `${name} ${min}`);
+    }
+  }
+});
+
+test("대회 페이스: 5K 는 3km, 하프 · 풀코스도 대회 거리의 절반 아래", () => {
+  for (const [dist, km, min, most] of [["5k", 5, 25, 3], ["10k", 10, 52, 6], ["half", 21.0975, 115, 9.5], ["full", 42.195, 240, 10]]) for (const goal of [undefined, null]) {
+    const ability = abilityOf({ ...START, dist, goals: goal === null ? { [dist]: null } : {} }, { race: { km, sec: min * 60 } });
+    for (const time of TIMES) {
+      const item = menuOf(ability, time).find((each) => each.tag === "rp");
+      const total = mainOf(item, ability).reduce((sum, step) => sum + step.m / 1000, 0);
+      assert.ok(total >= 1 - 0.01 && total <= most + 0.01, `${dist} ${time}분 ${item.name}: ${total}km`);
+    }
+  }
+});
+
+test("한도는 플랜 엔진이 그 수준에 주는 가장 긴 강훈련과 같아요", () => {
+  for (const [level, min10k] of [75, 65, 55, 45, 40, 35].entries()) {
+    const ability = rec(min10k);
+    const made = (slot, order) => qualityFor(slot, 0, { km: 10, level, paces: ability.paces, order, hills: false, goalPace: true, budget: 20 });
+    const menu = menuOf(ability, 180);
+    const tempo = Math.max(...[0, 2, 4].map((order) => made("tempo", order).steps.find((step) => step.kind === "tempo").min));
+    const mine = mainOf(menu.find((item) => item.tag === "tp"), ability).reduce((sum, step) => sum + step.sec / 60, 0);
+    assert.ok(mine <= tempo && mine >= Math.min(40, tempo) - 1, `${min10k}분 지속주 ${mine} / 플랜 ${tempo}`);
+    const step = made("speed", 0).steps.find((each) => each.kind === "interval");
+    const km = mainOf(menu.find((item) => item.tag === "iv"), ability).reduce((sum, each) => sum + each.m / 1000, 0);
+    assert.ok(Math.abs(km - (step.m * step.reps) / 1000) <= 0.81, `${min10k}분 인터벌 ${km} / 플랜 ${(step.m * step.reps) / 1000}`);
   }
 });
 
