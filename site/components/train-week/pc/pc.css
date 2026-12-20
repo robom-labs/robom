@@ -139,7 +139,7 @@
   .twp-cell { padding: var(--sp-2) 5px; }
   .twp .twp-run .twp-name { padding-right: 17px; font-size: var(--fs-tag); }
   .twp .twp-run .twp-x { padding-right: 5px; }
-  .twp .twp-day .tw-det-track { flex-basis: 280px; }
+  .twp .twp-day .tw-det[data-day][data-layout] .tw-det-track { flex-basis: 280px; }
   .twp-scr .tw-care { gap: 2px; padding-left: var(--sp-2); }
   .twp-scr .tw-care-one + .tw-care-one { margin-left: 0; }
   .twp-scr .tw-today-line { gap: 6px; padding-left: 10px; }
