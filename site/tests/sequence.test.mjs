@@ -35,7 +35,7 @@ test("블록 → 차례: 흐린 제안은 빠짐 · 양쪽 동작은 왼 · 오�
   const state = fresh();
   assert.deepEqual(state.blocks.map((block) => block.id), ["warm", "run", "gym", "cool"]);
   assert.deepEqual(state.blocks[0].phases.map((phase) => [phase.type, phase.name, phase.sec, phase.side ?? "-"]), [["work", "다리 흔들기", 30, "-"], ["work", "런지", 30, "left"], ["work", "런지", 30, "right"], ["rest", "쉬기", 15, "-"], ["work", "런지", 30, "left"], ["work", "런지", 30, "right"]]);
-  assert.deepEqual(state.blocks[1].phases.map((phase) => [phase.name, phase.sec, phase.m]), [["이지", 600, 1538]]);
+  assert.deepEqual(state.blocks[1].phases.map((phase) => [phase.name, phase.sec, phase.m]), [["이지런", 600, 1538]]);
   assert.deepEqual(state.blocks[3].phases.map((phase) => [phase.type, phase.sec]), [["work", 300]]);
   assert.equal(state.status, "ready");
   assert.equal(Q.view(state, T0).minLeft, 3 + 10 + 2 + 5, "시작 전 남은 분 = 줄에 적힌 분의 합(폰 카드와 같은 수)");

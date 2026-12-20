@@ -26,7 +26,7 @@ export function PredictTool({ embed, initial }: PredictToolProps) {
       title="기록 예측"
       embed={embed}
       share={shareUrl}
-      caution={row && (longJump || target.km > km! * 2) ? "짧은 거리 기록으로 풀코스를 예측하면 실제보다 빠르게 나와요. 풀코스는 하프 기록과 롱런 훈련이 있을 때 잘 맞아요." : undefined}
+      caution={row && (longJump || target.km > km! * 2) ? "짧은 거리 기록으로 풀코스를 예측하면 실제보다 빠르게 나와요. 풀코스는 하프 기록과 LSD 훈련이 있을 때 잘 맞아요." : undefined}
       inputs={<>
         <DistanceField label="최근 대회 거리" value={values.d} onChange={(d) => set({ d })} />
         <TimeField label="그때 기록" sec={sec} onChange={(next) => set({ t: next ? clockText(next) : "" })} hint="6주 안 기록이 좋아요" />

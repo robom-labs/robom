@@ -18,10 +18,10 @@ export const QUESTION_USES = ["플랜 고를 때 써요", "플랜 강도에 써�
 
 /** ② 실력 아래 한 줄. "최근 기록"은 아직 기록 칸이 없어서 "기록 기준"이라고 약속하지 않는다. */
 const LEVEL_NOTE: Record<LevelKey, string> = {
-  none: "걷뛰기부터 시작해요",
-  "10min": "입문 강도로 시작해요",
-  "30min": "초급 강도로 시작해요",
-  recent: "중급 강도로 시작해요 · 기록은 플랜 만들 때 넣어요",
+  none: "걷기·달리기부터 시작해요",
+  "10min": "이지런부터 시작해요",
+  "30min": "이지런에 지속주를 더해요",
+  recent: "훈련에서 기록을 넣으면 거기에 맞춰요",
 };
 export const levelNote = (level: LevelKey) => LEVEL_NOTE[level];
 

@@ -74,9 +74,9 @@ test("workoutHref: 훈련 하는 법은 훈련 사전의 그 훈련으로(막다
 });
 
 test("exampleDay: 예시 러너 자료를 받아야만 훈련을 꺼낸다(오늘 = 일요일 칸 롱런, 내일 = 다음 주 월)", () => {
-  assert.equal(model.exampleDay(previewRunner, 6)[0].title, "롱런 90분");
+  assert.equal(model.exampleDay(previewRunner, 6)[0].title, "LSD 90분");
   assert.equal(model.exampleDay(previewRunner, 7)[0].kind, "gymA");
-  assert.equal(model.exampleIndoor(previewRunner).title, "러닝머신 이지 40분");
+  assert.equal(model.exampleIndoor(previewRunner).title, "러닝머신 이지런 40분");
 });
 
 test("오늘 화면: 예시 러너 파일을 직접 부르지 않고(useRunner), 거리·페이스는 useUnits, 막다른 버튼 없음", async () => {

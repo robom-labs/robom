@@ -339,6 +339,6 @@ export function fitLabel(workout: Pick<BlockWorkout, "steps">): string {
     return `${ratio ?? amount(repeated)} × ${repeated.reps}`;
   }
   const main = inner.reduce<Step | null>((best, step) => (!best || step.effort > best.effort || (step.effort === best.effort && (step.min ?? 0) > (best.min ?? 0)) ? step : best), null) ?? workout.steps[0];
-  const NAME: Partial<Record<StepKind, string>> = { easy: "이지", long: "롱런", recovery: "회복", walk: "걷기", tempo: "템포", interval: "빠르게", race: "목표 페이스", hill: "오르막" };
+  const NAME: Partial<Record<StepKind, string>> = { easy: "이지런", long: "LSD", recovery: "회복", walk: "걷기", tempo: "지속주", interval: "빠르게", race: "목표 페이스", hill: "오르막" };
   return `${NAME[main.kind] ?? main.kind} ${amount(main)}`;
 }
