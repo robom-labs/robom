@@ -55,7 +55,7 @@ html[data-tw-dragging], html[data-tw-dragging] * { cursor: grabbing !important; 
 .tw-row[data-on] { border-color: var(--c-accent-strong); background: color-mix(in srgb, var(--c-accent-tint) 55%, var(--c-surface)); box-shadow: 0 6px 18px color-mix(in srgb, var(--c-accent-strong) 14%, transparent); }
 .tw-row[data-dragged] { opacity: .45; }
 .tw-row-t { flex: 1; min-width: 0; min-height: 48px; display: flex; flex-direction: column; justify-content: center; gap: 2px; text-align: left; border-radius: var(--rad-sm); }
-.tw-row-t b { font-size: var(--fs-body); font-weight: 800; line-height: 22px; letter-spacing: -.02em; }
+.tw-row-t b { text-wrap: balance; font-size: var(--fs-body); font-weight: 800; line-height: 22px; letter-spacing: -.02em; }
 .tw-row-t span { font-size: var(--fs-tag); font-weight: 500; line-height: 18px; color: var(--c-text-2); }
 .tw-row-t em { font-weight: 800; color: var(--c-accent-ink); }
 .tw-row-cal { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: 0 -4px; border-radius: var(--rad-md); color: var(--c-text-2); }
