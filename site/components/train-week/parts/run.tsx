@@ -333,7 +333,7 @@ export function RunDetail({ api, item, layout, date = null }: Base & { item: Run
       {date && <span className="tw-lab tw-det-day">{dayLabel(date)}</span>}
       <div className="tw-det-tags"><span className="tw-tag" style={{ background: `var(--t-${item.tone}-tint)`, color: `var(--t-${item.tone}-ink)` }}>{item.tagName}</span><span className="tw-tag" data-line="">{fitText(api.record)}</span></div>
       <h2 className="tw-det-name">{item.name}</h2>
-      <div className="tw-det-tags"><span className="tw-pill"><IconClock size={16} />{item.min}분</span>{item.km !== null && <span className="tw-pill"><IconRoute size={16} />{item.km}km</span>}<span className="tw-pill">{item.effort}</span></div>
+      <div className="tw-det-tags"><span className="tw-pill"><IconClock size={16} />{item.min}분</span>{item.dist && <span className="tw-pill"><IconRoute size={16} />{item.dist.value}{item.dist.unit}</span>}<span className="tw-pill">{item.effort}</span></div>
     </div>
   );
   const track = <div className="tw-det-track" {...grab}><Track item={item} w={layout === "mobile" ? 346 : 360} /></div>;

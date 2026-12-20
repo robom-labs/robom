@@ -13,6 +13,7 @@ import { stepRows } from "@/lib/train-week/item";
 import { abilityOf, readSettings, type Ability } from "@/lib/train-week/settings";
 import { composeToday } from "@/lib/train-week/today";
 import { readMe } from "@/lib/me-values";
+import { readDisplayPrefs } from "@/lib/prefs/display";
 import { moveOf } from "./moves";
 import { BLOCK_SHORT, resumeModel, type PlanRow } from "./screen";
 import { SeqRunner } from "./SeqRunner";
@@ -62,8 +63,8 @@ const runOptions = (ability: Ability) => ({ paceOf: paceOf(ability.paces), nameO
 /** 펼친 러닝 줄: 훈련 화면의 훈련 순서와 같은 글(구간 · 사이 · 페이스). */
 const runRows = (line: BlockLine, ability: Ability) => new Map(line.blocks.flatMap((block): [string, PlanRow[]][] => (block.workout?.steps.length ? [[block.id, stepRows(block.workout.steps, ability).map((row) => ({ key: row.n, name: row.label, sub: row.sub, amount: row.pace || row.effort }))]] : [])));
 
-/** picked = 이 기기 자리 · 도구로 동작을 고른 근력(칩을 누르면 다시 고름). runs = 펼친 러닝 줄 · open = 칩을 누른 뒤 펼친 채로 둘 줄. */
-type KitReady = { line: BlockLine; picked: string[]; runs: Map<string, PlanRow[]>; setup: ReturnType<typeof todaySetup>; open?: string };
+/** picked = 이 기기 자리 · 도구로 동작을 고른 근력(칩을 누르면 다시 고름). runs = 펼친 러닝 줄. */
+type KitReady = { line: BlockLine; picked: string[]; runs: Map<string, PlanRow[]>; setup: ReturnType<typeof todaySetup> };
 
 /**
  * 시작하는 기기에서 틀 블록의 동작 목록을 만들어 진행 상태를 만들어요(§64-3 다): 이 기기의 자리 · 도구 · 오늘 날짜 · 최근 목록.
@@ -76,7 +77,7 @@ function prepare(line: BlockLine, today: string, member: KitLevel, id?: string):
   const made = startLine(line, { data: KIT_DATA, setup, date: today, level, recent: (kind, salt) => readRecent(kind, today, salt) });
   for (const block of made.built) if (block.kind !== "fixed") rememberRecent(block.kind, today, block.blockId, picksOf(block.items));
   const isToday = todayLineDate(line.id) !== null;
-  const ability = abilityOf(readSettings(), readMe());
+  const ability = abilityOf(readSettings(), readMe(), readDisplayPrefs());
   // 오늘 줄은 폰 카드에 적힌 분 그대로 보여요(동작을 채우며 다시 잰 분으로 바꾸면 두 곳의 전체 분이 달라짐).
   const shown = isToday ? keepMinutes(made.line, line) : made.line;
   return {
@@ -113,9 +114,9 @@ export function SequenceHost() {
     window.setTimeout(() => { for (const run of runs) run(member); }, 0);
   }, [pending, member]);
   /** 새 진행 상태 + 미리보기 + 바꾸기 값(시작 전 칩을 누르면 같은 진행 id 로 다시 만듦 → 진행 화면은 그대로 두고 목록만 바뀜). */
-  const begin = useCallback((line: BlockLine, open?: string, id?: string) => withLevel((level) => {
+  const begin = useCallback((line: BlockLine, id?: string) => withLevel((level) => {
     const made = prepare(line, todayInKorea(), level, id);
-    setReady({ ...made.ready, open });
+    setReady(made.ready);
     setKit(made.kit);
     setRunning(made.seq);
   }), [withLevel]);
@@ -126,10 +127,10 @@ export function SequenceHost() {
     setRunning(state);
   }), [withLevel]);
   /** 시작 전 칩: 오늘만 바꾸고 그 기기 목록을 다시 만들어요(근력 블록만 바뀜). */
-  const toggle = useCallback((which: "floor" | "band", open: string) => {
+  const toggle = useCallback((which: "floor" | "band") => {
     if (!ready) return;
     toggleKitChip(which, todayInKorea());
-    begin(ready.line, open, running?.id);
+    begin(ready.line, running?.id);
   }, [ready, running, begin]);
 
   // 주소 ?run= 으로 열기(effect 안에서 바로 setState 하지 않게 한 틈 뒤에).
@@ -181,7 +182,6 @@ export function SequenceHost() {
           onClose={close}
           kit={kit}
           rowsOf={(id) => ready?.runs.get(id)}
-          openId={ready?.open}
           chips={ready && { ids: ready.picked, setup: ready.setup, onToggle: toggle }}
         />
       )}
