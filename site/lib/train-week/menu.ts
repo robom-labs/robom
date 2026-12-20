@@ -99,12 +99,13 @@ function minuteMenu(ability: Ability, M: number): RunItem[] {
     out.push(make({ tag: "wr", run: R + 2, rest: 1, cap: 12, name: runWalk(1) }));
   } else {
     out.push(make({ tag: "wr", run: R, rest: 1, cap: 10, name: runWalk(1) }));
-    out.push(make({ tag: "wr", run: Math.min(20, R * 2), rest: 2, cap: 6, name: runWalk(2) }));
-    const straight = M - ww - (M >= 30 ? 5 : 2);
-    out.push(runItem({ ability, tag: "jog", name: `${straight}분 쉬지 않고 달리기`, steps: [walk(ww), { kind: "easy", min: straight, effort: 1 }, walk(M - ww - straight)], min: M }));
+    out.push(make({ tag: "wr", run: Math.round(R * 1.2), rest: 2, cap: 6, name: runWalk(2) }));
+    out.push(nonstop(ability, M, ww));
+    out.push(make({ tag: "wr", run: Math.max(2, Math.round(R / 3)), rest: 1, cap: 15, name: runWalk(1) }));
     out.push(make({ tag: "iv", run: 1, rest: 2, cap: 10, easyFirst: 3, name: (n) => `1분 인터벌${times(n)}` }));
   }
-  const longRun = ability.cls === 1 ? R + 1 : Math.min(10, R);
+  // 길게 하는 날은 짧게 끊어 편하게: 한 번에 달리는 분의 반쯤.
+  const longRun = ability.cls === 1 ? R + 1 : Math.max(3, Math.round(R / 2));
   if (M >= LONG_WALK_FROM) out.push(make({ tag: "ls", run: longRun, rest: 1, cap: 20, name: runWalk(1) }));
   else {
     const n = Math.max(2, Math.floor(30 / (longRun + 1)));
@@ -113,7 +114,27 @@ function minuteMenu(ability: Ability, M: number): RunItem[] {
   }
   const easy = Math.min(M, 30);
   out.push(runItem({ ability, tag: "wk", name: `${easy}분 회복 걷기`, steps: [walk(easy)], min: easy }));
-  return out;
+  return distinct(out);
+}
+
+/** 지금 달리는 분보다 조금(3할) 길게 쉬지 않고, 남는 시간은 걷기와 달리기를 섞어요. */
+function nonstop(ability: Ability, M: number, ww: number): RunItem {
+  const room = M - ww - (M >= 30 ? 5 : 2);
+  const straight = Math.min(room, Math.round(ability.run * 1.3));
+  const n = Math.min(10, Math.floor((room - straight - 2 + 1) / 4));
+  const after: Step[] = n > 1 ? [walk(2), { kind: "easy", min: 3, effort: 1, reps: n, rest: walk(1) }] : [];
+  const end = M - ww - straight - (n > 1 ? 2 + n * 4 - 1 : 0);
+  return runItem({ ability, tag: "jog", name: `${straight}분 쉬지 않고 달리기`, steps: [walk(ww), { kind: "easy", min: straight, effort: 1 }, ...after, walk(end)], min: M });
+}
+
+/** 구간이 똑같은 것은 하나만, 걷기 · 달리기 묶음이 넘치면 앞의 여섯 개. */
+function distinct(items: readonly RunItem[]): RunItem[] {
+  const seen = new Set<string>();
+  // 한 번만 달리는 줄이 여럿이면 거의 같은 훈련이라 첫 줄 하나만.
+  const once = (item: RunItem) => item.tag === "wr" && item.steps.every((step) => (step.reps ?? 1) === 1);
+  const only = items.filter((item, index) => { if (index > 0 && once(item)) return false; const key = JSON.stringify(item.steps); if (seen.has(key)) return false; seen.add(key); return true; });
+  while (only.length > 6) only.splice(only.findLastIndex((item) => item.tag === "wr"), 1);
+  return only;
 }
 
 /** 오늘 M분에 맞춘 훈련(여섯 개). */

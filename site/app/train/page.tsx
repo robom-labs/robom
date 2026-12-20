@@ -1,25 +1,30 @@
-// 훈련(24판 PcTrain·Train, LAYOUT_MAP §4): 러닝 훈련법 40가지 · 헬스 · 식단. 훈련법은 누구나 보는 공개 지식,
-// 오늘 플랜·내 훈련·예시 페이스는 예시 러너 피리(미리 보기)다.
+// 훈련: 오늘 시간에 맞춘 러닝이 먼저 열리는 훈련 화면. 내 플랜 · 근력 · 프로그램 탭도 같은 화면이에요. 저장은 이 기기.
 import type { Metadata } from "next";
 import { AppShell } from "@/components/shell";
-import { TrainScreen } from "@/components/train/TrainScreen";
-import { WORKOUT_LIBRARY } from "@/data/train-library";
+import { TrainWeek } from "@/components/train-week/TrainWeek";
+import { RACES, RACES_TODAY, upcomingRaces } from "@/data/races";
 import { pageMeta } from "@/lib/seo";
-import "./train.css";
-import "@/components/kit/kit.css"; // ㉑ 키트 CSS 는 쪽에서만 부른다(부품이 여럿 부르면 CSS 만 든 조각 → 배포 404, tests/css-chunk).
-import "@/components/plan-day/plan-day.css"; // 내 폰 미리보기(TrainPhone)가 쓰는 모양
+import "@/components/train-week/parts/parts.css";
+import "@/components/train-week/parts/run.css";
+import "@/components/train-week/parts/gym.css";
+import "@/components/train-week/pc/pc.css";
+import "@/components/train-week/tablet/tablet.css";
+import "@/components/train-week/mobile/mobile.css";
 
 export const metadata: Metadata = pageMeta({
   title: "훈련",
-  description: `러닝 훈련법 ${WORKOUT_LIBRARY.length}가지(이지런·템포런·야소 800·크루즈 인터벌) · 목적·시간·난이도·장소로 고르기 · 구조 그림과 예시 페이스 · 러너 헬스 · 롱런 날 식단. 로봄 훈련 화면 미리 보기.`,
+  description: "오늘 시간과 내 기록에 맞춘 이지런 · 지속주 · 인터벌 · 롱런, 러너 근력, 5K부터 풀코스까지 프로그램. 로봄 훈련.",
   path: "/train/",
   index: false,
 });
 
+const races = upcomingRaces(RACES, RACES_TODAY).map((race) => ({ id: race.id, name: race.name, date: race.date! }));
+
 export default function TrainPage() {
   return (
-    <AppShell active="train" preview mainClassName="tr-main">
-      <TrainScreen />
+    <AppShell active="train" mainClassName="tw-main">
+      <h1 className="sr-only" id="page-title">훈련</h1>
+      <TrainWeek start="run" races={races} />
     </AppShell>
   );
 }

@@ -1,23 +1,30 @@
-// 내 플랜(⑱-3 · ⑱-4 · ⑱-16 · ⑱-18): 서랍 · 주간 판 · 내 폰 미리보기에서 블록을 넣고 옮겨요. 저장은 이 기기.
-// 손님 · 회원 모두 같은 판(미리 보기 가림 없음 — 회원도 만들기 · 판을 써요, findings 4-1 P3).
+// 내 플랜: 내가 짜는 2주 달력이 먼저 열리는 훈련 화면. 러닝 · 근력 · 프로그램 탭도 같은 화면이에요. 저장은 이 기기.
 import type { Metadata } from "next";
 import { AppShell } from "@/components/shell";
+import { TrainWeek } from "@/components/train-week/TrainWeek";
+import { RACES, RACES_TODAY, upcomingRaces } from "@/data/races";
 import { pageMeta } from "@/lib/seo";
-import { PlanBoard } from "./PlanBoard";
-import "./plan.css";
-import "@/components/plan-day/plan-day.css";
+import "@/components/train-week/parts/parts.css";
+import "@/components/train-week/parts/run.css";
+import "@/components/train-week/parts/gym.css";
+import "@/components/train-week/pc/pc.css";
+import "@/components/train-week/tablet/tablet.css";
+import "@/components/train-week/mobile/mobile.css";
 
 export const metadata: Metadata = pageMeta({
   title: "내 플랜",
-  description: "달리기 · 걷기 · 준비 · 드릴 · 근력 · 마무리 블록을 끌어 놓아 일주일을 짜는 로봄 내 플랜 화면이에요. 고친 하루는 폰 미리보기에 바로 보여요.",
+  description: "내 기록에 맞춰 이번 주와 다음 주 러닝 · 근력을 달력에 담고, 오늘 할 훈련을 바로 시작하는 로봄 내 플랜.",
   path: "/plan/",
   index: false,
 });
 
+const races = upcomingRaces(RACES, RACES_TODAY).map((race) => ({ id: race.id, name: race.name, date: race.date! }));
+
 export default function PlanPage() {
   return (
-    <AppShell active="plan" mainClassName="pd-main">
-      <PlanBoard />
+    <AppShell active="plan" mainClassName="tw-main">
+      <h1 className="sr-only" id="page-title">내 플랜</h1>
+      <TrainWeek start="plan" races={races} />
     </AppShell>
   );
 }
