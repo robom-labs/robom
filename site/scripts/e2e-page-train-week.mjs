@@ -63,7 +63,7 @@ const WEEK = daysOf([
 ]);
 const ME = JSON.stringify({ race: { km: 10, sec: 52 * 60 } });
 const SETTINGS = { v: 1, mode: "rec", dist: "10k", goals: { "10k": 48 }, run: 10, goalRun: 30, perWeek: 3, runMin: 30, gymMin: 10, care: true, warm: 5, cool: 5, pick: null, skip: null, programGym: true, set: true };
-const LOG = JSON.stringify({ v: 1, runs: [{ id: "r-sun", date: SUN, km: 4.5, sec: 1800, from: "hand", at: Date.parse(`${SUN}T09:00:00+09:00`) }] });
+const LOG = JSON.stringify({ v: 1, runs: [{ id: "r-sun", date: SUN, km: 4.5, sec: 1800, from: "quick", at: Date.parse(`${SUN}T09:00:00+09:00`) }] });
 const seedOf = (more = {}) => ({ [DAYS_KEY]: WEEK, [ME_KEY]: ME, [LOG_KEY]: LOG, [SETTINGS_KEY]: JSON.stringify(SETTINGS), ...more });
 const FRESH = {};
 
