@@ -1,1 +1,192 @@
-/* 태블릿 훈련 화면(클래스 twt-) */
+/* 태블릿 훈련 화면(클래스 twt-) · 768~1179. 색 · 글자 · 여백은 styles/tokens.css 이름만. 공통 낱개(tw-)는 parts/*.css 것이에요.
+   볼 폭: 820 · 768(세로) · 1112 · 1024(가로). 왼쪽 메뉴가 76px 라 본문은 696 · 644 · 988 · 900 이에요. */
+.twt { --twt-gap: 8px; --twt-dock: 86px; color: var(--c-text); }
+.twt-body, .twt-panel { display: flex; flex-direction: column; }
+.twt-body { gap: var(--sp-3); }
+.twt-panel { gap: 10px; min-width: 0; }
+/* 아래 띠에 바닥줄이 가리지 않게 */
+.sh-main:has(.twt) { padding-bottom: calc(var(--twt-dock-space, 86px) + env(safe-area-inset-bottom)); }
+.twt [data-tw-grab] { cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+
+/* ── 단추(태블릿에만 있는 것) ── */
+.twt-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 var(--sp-4); border: 1.5px solid var(--c-line); border-radius: var(--rad-pill); background: var(--c-surface); color: var(--c-text); font-size: var(--fs-sub); font-weight: 800; white-space: nowrap; }
+.twt-btn[data-strong] { border-color: var(--c-text); background: var(--c-text); color: var(--c-surface); }
+.twt-arrow { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 1px solid var(--c-line); border-radius: 50%; background: var(--c-surface); color: var(--c-text); }
+.twt-arrow:disabled { opacity: .35; cursor: default; }
+.twt-close { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-left: auto; border-radius: 50%; color: var(--c-text-2); }
+
+/* ── 한 주 머리줄 ── */
+.twt-week { display: flex; flex-direction: column; gap: 10px; }
+.twt-week + .twt-week { margin-top: 4px; }
+.twt-week-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) 10px; min-height: 44px; }
+.twt-week-head h2 { font-size: 1.125rem; font-weight: 800; line-height: var(--lh-tight); letter-spacing: -.02em; white-space: nowrap; }
+.twt-range { font-size: var(--fs-sub); font-weight: 700; color: var(--c-text-2); white-space: nowrap; }
+.twt-sum { display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border-radius: var(--rad-pill); background: var(--c-sunken); font-size: var(--fs-sub); font-weight: 700; white-space: nowrap; }
+.twt-week-do { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--sp-2) 10px; margin-left: auto; }
+
+/* ── 요일 7칸 ── */
+.twt-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--twt-gap); }
+.twt-day { position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 176px; padding: 8px 6px 6px; border: 2px solid var(--c-line); border-radius: var(--rad-lg); background: var(--c-surface); transition: border-color var(--dur-press), background var(--dur-press); }
+.twt-day[data-past] { background: color-mix(in srgb, var(--c-sunken) 55%, var(--c-surface)); }
+.twt-day[data-today] { border-color: var(--c-text); }
+.twt-day[data-on] { border-color: var(--c-accent-strong); background: color-mix(in srgb, var(--c-accent-tint) 55%, var(--c-surface)); }
+.twt-day[data-open] { border-color: var(--c-text); }
+.twt-day[data-hot] { border-style: dashed; border-color: var(--c-accent); background: var(--c-hover); }
+.twt-day[data-over] { border-style: solid; border-color: var(--c-accent-strong); background: var(--c-accent-tint); }
+/* 끄는 동안 칸 사이 틈에 놓여도 그 칸이 받아요. */
+html[data-tw-dragging] .twt-day[data-tw-drop]::before { content: ""; position: absolute; inset: -6px; border-radius: inherit; }
+
+.twt-day-top { position: relative; display: flex; align-items: center; min-height: 30px; padding-left: 4px; }
+.twt-day-name { font-size: var(--fs-sub); font-weight: 800; white-space: nowrap; }
+.twt-day-name .num { font-size: 1.1875rem; }
+.twt-day[data-past] .twt-day-name { color: var(--c-text-2); }
+.twt-day[data-today] .twt-day-name { color: var(--c-accent-ink); }
+/* 보이는 동그라미는 30, 누르는 곳은 44 */
+.twt-add { position: absolute; top: -7px; right: -8px; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; color: var(--c-text-2); border-radius: 50%; }
+.twt-add i { display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border: 1.5px solid var(--c-line); border-radius: 50%; background: var(--c-surface); /* not-tap */ }
+.twt-add[aria-expanded="true"] i { border-color: var(--c-text); background: var(--c-text); color: var(--c-surface); }
+
+.twt-state { align-self: flex-start; display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: var(--rad-pill); background: var(--t-rest-tint); color: var(--t-rest-ink); font-size: var(--fs-tag); font-weight: 800; white-space: nowrap; }
+.twt-state[data-done] { background: var(--c-ok-tint); color: var(--c-ok); }
+.twt-rest { padding-left: 4px; font-size: var(--fs-sub); font-weight: 800; color: var(--c-text-2); }
+
+/* 러닝 칸 */
+.twt-run { position: relative; padding: 8px 6px 7px 8px; border-radius: 12px; background: var(--tw-tint); }
+.twt-day[data-past] .twt-run { background: color-mix(in srgb, var(--tw-tint) 70%, transparent); }
+.twt-open { text-align: left; color: inherit; }
+/* 칸 어디를 눌러도 이름을 누른 것과 같아요(× 는 그 위). */
+.twt-open::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.twt-run .twt-open { display: block; width: 100%; font-size: var(--fs-sub); font-weight: 800; line-height: 19px; letter-spacing: -.03em; }
+.twt-run .twt-open span { display: inline-block; max-width: 100%; white-space: pre-wrap; }
+.twt-run:has(.twt-x) .twt-open::before { content: ""; float: right; width: 20px; height: 19px; }
+.twt-run-min { display: block; margin-top: 2px; font-size: var(--fs-tag); font-weight: 800; line-height: 18px; color: var(--tw-ink); }
+.twt-x { position: absolute; z-index: var(--z-raised); display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; color: var(--c-text-2); }
+.twt-run .twt-x { top: -4px; right: -7px; }
+/* 근력 줄: 줄 38 + 사이 6 = 누르는 곳 44 가 겹치지 않아요. */
+.twt-gym { position: relative; display: flex; align-items: center; min-height: 38px; padding: 2px 24px 2px 8px; border-radius: 10px; background: var(--t-strength-tint); color: var(--t-strength-ink); }
+.twt-day[data-past] .twt-gym { padding-right: 8px; background: color-mix(in srgb, var(--t-strength-tint) 70%, transparent); }
+.twt-gym .twt-open { font-size: var(--fs-tag); font-weight: 800; line-height: 17px; letter-spacing: -.03em; }
+.twt-gym .twt-x { top: 50%; right: -8px; margin-top: -22px; }
+.twt-warn { align-self: flex-start; padding: 3px 7px; border-radius: 9px; background: var(--t-tempo-tint); color: var(--t-tempo-ink); font-size: var(--fs-tag); font-weight: 800; line-height: 17px; letter-spacing: -.03em; }
+.twt-prog { padding: 5px 2px 0; border-top: 1px dashed var(--c-line); color: var(--c-text-2); font-size: var(--fs-tag); font-weight: 500; line-height: 17px; letter-spacing: -.02em; }
+
+/* 빈 칸 ＋ */
+.twt-fill-day { flex: 1; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 92px; border: 2px dashed color-mix(in srgb, var(--c-line) 80%, var(--c-text-3)); border-radius: 12px; color: var(--c-text-2); }
+.twt-fill-day[aria-expanded="true"] { border-style: solid; border-color: var(--c-text); background: var(--c-sunken); color: var(--c-text); }
+.twt-day[data-hot] .twt-fill-day { border-color: transparent; color: var(--c-accent-ink); }
+
+/* 칸 아래: ⋯ 와 모두 몇 분 */
+.twt-day-foot { display: flex; align-items: flex-end; justify-content: space-between; min-height: 32px; margin-top: auto; }
+.twt-more { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: -8px 0 -6px -8px; border-radius: 50%; color: var(--c-text-2); }
+.twt-more[aria-expanded="true"] { color: var(--c-text); }
+.twt-day-min { margin-left: auto; padding: 0 4px 4px 0; font-size: var(--fs-tag); font-weight: 800; line-height: 20px; white-space: nowrap; }
+.twt-day-min .num { font-size: 1.1875rem; }
+
+/* ── 줄 아래 펼치는 판(고르기 · 옮기기). 꼬리는 누른 칸 가운데 ── */
+.twt-drawer { --col: 0; position: relative; display: flex; flex-direction: column; gap: var(--sp-3); margin-top: 6px; padding: 12px 14px 14px; border: 2px solid var(--c-text); border-radius: var(--rad-lg); background: var(--c-surface); scroll-margin: calc(var(--top-h) + 12px) 0 calc(var(--twt-dock) + 16px); }
+.twt-drawer:focus { outline: none; }
+.twt-drawer[data-col="1"] { --col: 1; }
+.twt-drawer[data-col="2"] { --col: 2; }
+.twt-drawer[data-col="3"] { --col: 3; }
+.twt-drawer[data-col="4"] { --col: 4; }
+.twt-drawer[data-col="5"] { --col: 5; }
+.twt-drawer[data-col="6"] { --col: 6; }
+.twt-drawer::before { content: ""; position: absolute; top: -10px; left: calc((100% + 4px + var(--twt-gap)) / 7 * (var(--col) + .5) - 2px - var(--twt-gap) / 2 - 9px); width: 18px; height: 18px; border: 2px solid var(--c-text); border-width: 2px 0 0 2px; border-top-left-radius: 4px; background: var(--c-surface); transform: rotate(45deg); }
+.twt-drawer-head { position: relative; display: flex; align-items: center; gap: var(--sp-3); }
+.twt-drawer-title { font-size: 1.0625rem; font-weight: 800; white-space: nowrap; }
+.twt-seg { flex: none; display: flex; gap: 4px; width: 190px; padding: 4px; border-radius: var(--rad-lg); background: var(--c-sunken); }
+.twt-seg button { flex: 1; min-height: 44px; border-radius: var(--rad-md); color: var(--c-text-2); font-size: .9375rem; font-weight: 700; white-space: nowrap; }
+.twt-seg button[aria-pressed="true"] { background: var(--c-surface); color: var(--c-text); font-weight: 800; box-shadow: 0 1px 3px color-mix(in srgb, var(--navy) 14%, transparent); }
+.twt-pick, .twt-first-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: var(--sp-2); }
+.twt-move { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sp-3) var(--sp-5); }
+.twt-move-week { display: flex; flex-direction: column; gap: 4px; }
+.twt-move-week > span { font-size: var(--fs-tag); font-weight: 700; color: var(--c-text-2); }
+.twt-move-week > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.twt-move-day { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; width: 52px; height: 56px; border: 1.5px solid var(--c-line); border-radius: var(--rad-md); background: var(--c-surface); font-size: var(--fs-sub); font-weight: 800; line-height: 18px; white-space: nowrap; }
+.twt-move-day .num { font-size: 1.0625rem; line-height: 18px; color: var(--c-text-2); }
+.twt-move-day[data-today] { border-color: color-mix(in srgb, var(--c-accent) 45%, var(--c-surface)); background: var(--c-accent-tint); color: var(--c-accent-ink); }
+.twt-move-more { display: flex; gap: var(--sp-2); margin-left: auto; }
+.twt-first { display: flex; flex-direction: column; gap: var(--sp-2); }
+
+/* ── 러닝 · 근력: 목록과 상세 나란히. 상세는 따라와요 ── */
+.twt-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: var(--sp-4); }
+.twt-side { position: sticky; top: calc(var(--top-h) + 12px); min-width: 0; max-height: calc(100dvh - var(--top-h) - var(--twt-dock) - 24px); overflow-y: auto; overscroll-behavior: contain; border-radius: var(--rad-lg); }
+
+/* ── 아래 넓은 띠 ── */
+.twt-dock { position: fixed; left: var(--rail-w); right: 0; bottom: 0; z-index: var(--z-sticky); display: flex; align-items: center; gap: var(--sp-3); padding: 10px 24px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--c-line); background: var(--c-surface); }
+.twt-slots { flex: none; display: grid; grid-template-columns: repeat(7, 44px); gap: 4px; }
+.twt-slot { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; height: 58px; border: 2px solid var(--c-line); border-radius: var(--rad-md); background: var(--c-surface); font-size: var(--fs-tag); font-weight: 800; line-height: 18px; }
+.twt-slot[data-past] { background: color-mix(in srgb, var(--c-sunken) 55%, var(--c-surface)); color: var(--c-text-2); }
+.twt-slot[data-today] { border-color: var(--c-text); color: var(--c-accent-ink); }
+.twt-dots { display: flex; align-items: center; gap: 3px; height: 12px; }
+.twt-dots i { width: 12px; height: 12px; border-radius: 50%; }
+.twt-dots i[data-gym] { background: var(--t-strength); }
+.twt-dots i[data-none] { height: 3px; border-radius: 2px; background: color-mix(in srgb, var(--c-line) 70%, var(--c-text-3)); }
+.twt-now { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--sp-3); min-height: 66px; padding: 4px 14px 4px 16px; border: 2px solid var(--c-line); border-radius: var(--rad-lg); background: var(--c-surface); text-align: left; }
+.twt-now[aria-expanded="true"] { border-color: var(--c-text); }
+.twt-slot[data-hot], .twt-now[data-hot] { border-style: dashed; border-color: var(--c-accent); background: var(--c-hover); }
+.twt-slot[data-over], .twt-now[data-over] { border-style: solid; border-color: var(--c-accent-strong); background: var(--c-accent-tint); }
+.twt-now-min { flex: none; display: flex; flex-direction: column; align-items: center; padding-right: var(--sp-3); border-right: 1px solid var(--c-line); font-size: var(--fs-tag); font-weight: 800; line-height: 18px; white-space: nowrap; }
+.twt-now-min > span:first-child { color: var(--c-accent-ink); }
+.twt-now-min .num { font-size: 1.625rem; line-height: 28px; }
+.twt-now-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; }
+.twt-now-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.twt-now-t b { font-size: .9375rem; font-weight: 800; line-height: 20px; letter-spacing: -.02em; }
+.twt-now-t span { font-size: var(--fs-tag); font-weight: 700; line-height: 18px; color: var(--c-text-2); }
+.twt-now-t span[data-gym] { color: var(--t-strength-ink); }
+.twt-now-ic { flex: none; color: var(--c-text-2); transform: rotate(180deg); transition: transform var(--dur-open); }
+.twt-now[aria-expanded="true"] .twt-now-ic { transform: none; }
+.twt-now-drop { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+.twt-now-drop b { font-size: 1.125rem; font-weight: 800; color: var(--c-accent-ink); white-space: nowrap; }
+.twt-now-drop span { font-size: var(--fs-sub); font-weight: 700; line-height: 18px; color: var(--c-text-2); }
+.twt-go { flex: none; display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 50%; background: var(--c-accent-strong); color: var(--c-on-accent); font-size: var(--fs-body); font-weight: 800; box-shadow: 0 6px 14px color-mix(in srgb, var(--c-accent-strong) 30%, transparent); }
+.twt-go[data-done] { background: var(--c-surface); color: var(--c-accent-ink); box-shadow: inset 0 0 0 2px var(--c-accent-strong); }
+.twt-undo { position: fixed; left: calc(50% + var(--rail-w) / 2); bottom: calc(var(--twt-dock) + 12px + env(safe-area-inset-bottom)); z-index: var(--z-sticky); transform: translateX(-50%); border-radius: var(--rad-pill); box-shadow: var(--elev-2); }
+
+/* ── 띠 위로 펼친 오늘 ── */
+.twt-scrim { position: fixed; inset: 0; z-index: calc(var(--z-sticky) - 2); background: var(--c-scrim); touch-action: none; animation: twt-in var(--dur-open) var(--ease); }
+.twt-today { position: fixed; left: var(--rail-w); right: 0; bottom: calc(var(--twt-dock) + env(safe-area-inset-bottom)); z-index: calc(var(--z-sticky) - 1); display: flex; flex-direction: column; gap: var(--sp-3); max-height: calc(100dvh - var(--top-h) - var(--twt-dock) - 12px); padding: var(--sp-3) 24px var(--sp-5); overflow-y: auto; overscroll-behavior: contain; border-radius: 24px 24px 0 0; background: var(--c-bg); box-shadow: var(--elev-2); animation: twt-up var(--dur-open) var(--ease); }
+.twt-today:focus { outline: none; }
+@keyframes twt-in { from { opacity: 0; } }
+@keyframes twt-up { from { transform: translateY(24px); opacity: 0; } }
+.twt-today-head { display: flex; align-items: center; gap: var(--sp-2); }
+.twt-today-head > div { display: flex; flex-direction: column; margin-right: auto; }
+.twt-today-head span { font-size: var(--fs-tag); font-weight: 700; line-height: 18px; color: var(--c-text-2); }
+.twt-today-head h2 { font-size: var(--fs-subtitle); font-weight: 800; line-height: 28px; }
+.twt-today-head .twt-close { margin-left: 0; }
+.twt-today-body { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: var(--sp-5); }
+.twt-today-do { display: flex; flex-direction: column; gap: var(--sp-3); }
+.twt-total { display: flex; flex-direction: column; align-items: center; font-size: var(--fs-sub); font-weight: 700; color: var(--c-text-2); }
+.twt-total > span:first-child { color: var(--c-text); }
+.twt-total .num { margin-right: 3px; font-size: 3rem; }
+.twt-today[data-empty] .twt-today-body { grid-template-columns: minmax(0, 420px); justify-content: center; }
+.twt-today[data-empty] .twt-today-do:empty { display: none; }
+
+/* ── 좁은 세로(768) ── */
+@media (max-width: 819px) {
+  .twt { --twt-gap: 6px; }
+  .twt-day { padding: 8px 4px 6px; border-radius: 16px; }
+  .twt-run { padding: 8px 5px 7px 7px; }
+  .twt-run .twt-open { font-size: var(--fs-tag); line-height: 18px; }
+  .twt-run:has(.twt-x) .twt-open::before { width: 18px; height: 18px; }
+  .twt-now { gap: 10px; padding: 4px 10px 4px 12px; }
+  .twt-now-min { padding-right: 10px; }
+}
+/* ── 가로(1024 · 1112): 띠와 칸을 넓게, 목록은 좁고 상세는 넓게 ── */
+@media (min-width: 1000px) {
+  .twt { --twt-gap: 10px; }
+  .twt-day { min-height: 168px; padding: 8px 8px 6px; }
+  .twt-run { padding: 8px 6px 8px 10px; }
+  .twt-run .twt-x { right: -5px; }
+  .twt-gym .twt-x { right: -6px; }
+  .twt-split { grid-template-columns: minmax(0, 11fr) minmax(0, 13fr); gap: var(--sp-5); }
+  .twt-slots { grid-template-columns: repeat(7, 54px); gap: 6px; }
+  .twt-pick[data-kind="gym"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (hover: hover) {
+  .twt-btn:not([data-strong]):hover, .twt-arrow:not(:disabled):hover, .twt-move-day:not([data-today]):hover { border-color: var(--c-line-strong); background: var(--c-hover); }
+  .twt-fill-day:hover { border-color: var(--c-line-strong); background: var(--c-hover); }
+  .twt-slot:hover, .twt-now:hover { border-color: var(--c-line-strong); }
+  .twt-x:hover, .twt-more:hover, .twt-close:hover { color: var(--c-text); }
+  .twt-go:not([data-done]):hover { background: var(--c-accent-press); }
+}
