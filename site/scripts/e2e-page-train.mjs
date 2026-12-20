@@ -3,7 +3,7 @@
 //    fitcheck 0 · 칩 · 탭 · 큰 단추 글자 가운데(1px) · 누르는 곳 44px · 글자 13px · 하단바 · 오늘 띠 가림 0 · 가로 넘침 0 · 보이는 코랄 주 버튼 1 · 트랙 그림
 // 2) 없어진 것: 식단 탭 · 고르는 표와 서랍 · 옛 훈련법 창 · 접은 폰 단추 · 막대 그림
 // 3) 390 · 820 · 1440: 찾기(⌘K)의 옛 주소 /train/#id → 그 훈련 상세 · [담기] 진짜 저장 · 새로 고친 뒤 남음 · /plan/ 에도 같은 날 · 옛 주소 조각(#gym · #diet …)
-// 4) 근력 › 헬스 기록(있던 헬스 화면): 몸 지도 · 동작 7줄 · 4주 프로그램 · 루틴 넣기. 접근성(axe) · 콘솔 오류.
+// 4) 근력 › 헬스 기록 줄: 숨긴 동안은 줄 · 예시 진행 값 없음. 켜면(GYM_LOG_ON) 있던 헬스 화면: 몸 지도 · 동작 7줄 · 4주 프로그램 · 루틴 넣기. 접근성(axe) · 콘솔 오류.
 // 담기 · 끌기 · 되돌리기 · 기록 · 프로그램은 e2e-page-train-week.mjs 가 본다.
 // 먼저 `npm run build && node scripts/prerender-static.mjs` 가 돌아 있어야 한다(`npm run test:e2e` 가 함께 돌린다).
 import assert from "node:assert/strict";
@@ -14,6 +14,7 @@ import { chromium, webkit } from "playwright";
 import { startStaticServer } from "./serve-static.mjs";
 import { stubKmaWeather } from "./e2e-weather-stub.mjs";
 import { pinPreviewDay } from "./e2e-preview-day.mjs";
+import { visibleCoral } from "./lib/coral.mjs";
 
 const externalBase = process.env.BASE_URL;
 const port = Number(process.env.E2E_TRAIN_PORT ?? 4197);
@@ -22,17 +23,15 @@ const outputDir = process.env.SHOTS_DIR || fileURLToPath(new URL("../screenshots
 const axeSource = await readFile(new URL("../node_modules/axe-core/axe.min.js", import.meta.url), "utf8");
 const fitcheckSource = await readFile(new URL("./lib/fitcheck.js", import.meta.url), "utf8");
 const DAYS_KEY = "robom:days:v1";
+/** 헬스 기록 줄(있던 헬스 화면)을 켰는지. 끈 동안은 줄이 없어야 하고, 켜면 헬스 화면 시험이 그대로 돈다. */
+const GYM_LOG_ON = (await readFile(new URL("../components/train-week/parts/gym.tsx", import.meta.url), "utf8")).match(/const GYM_LOG_ON: boolean = (true|false);/)[1] === "true";
 const ME_KEY = "robom:me:v1";
 const ME = JSON.stringify({ race: { km: 10, sec: 52 * 60 } });
 const SIZES = [[320, 640], [360, 800], [390, 844], [430, 932], [768, 1024], [800, 1280], [820, 1180], [1024, 768], [1180, 820], [1280, 800], [1440, 900], [1680, 1000], [1920, 1080]];
 const deviceOf = (w) => (w >= 1180 ? "pc" : w >= 768 ? "tablet" : "mobile");
 /** 옛 훈련 화면(⑱-1 판 Fit · 훈련법 창 · 식단 · 폰 서랍)의 조각: 하나도 남아 있으면 안 됨. */
 const GONE = ".fp, .fp-card, .fp-tablebox, .fp-drawer, .fp-level, .fp-today, .fp-star, .tr-tabs, .tr-side, .tr-phone, .tr-dweek, .tr-shop, .tr-mac, .tr-chart, .tr-mini, .tr-big, dialog.tr-sheet";
-/** 코랄로 칠한 큰 단추(담김 · 완료는 흰 바탕이라 빠짐). */
-const CORAL = ".tw-go:not([data-in]), .tw-start:not([data-done]), .ui-btn--primary";
-
 const noOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
-const visiblePrimary = (page) => page.evaluate((sel) => [...document.querySelectorAll(`main :is(${sel})`)].filter((el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return r.width > 0 && r.height > 0 && s.visibility !== "hidden" && !el.closest("dialog:not([open])"); }).map((el) => el.textContent.trim()), CORAL);
 async function axe(page, name) {
   // 칩·버튼 색 바뀜(0.12초)이 끝난 뒤에 잰다(바뀌는 중간 색을 대비 위반으로 읽지 않게).
   await page.waitForTimeout(300);
@@ -166,7 +165,7 @@ try {
     const track = device === "mobile" ? null : await page.locator(".tw-det .tw-track svg").first().boundingBox();
     if (device !== "mobile") assert.ok(track && track.width >= 280, `${width}: 트랙 그림 ${track?.width}`);
     assert.equal(await noOverflow(page), true, `${width}: 가로 넘침`);
-    const primary = await visiblePrimary(page);
+    const primary = await visibleCoral(page);
     assert.equal(primary.length, 1, `${width}: 보이는 코랄 주 버튼 1 ${JSON.stringify(primary)}`);
     const centers = await offCenter(page, "main .tw-chip, main .tw-tabs [role=tab], main .tw-go, main .tw-start");
     assert.deepEqual(centers.out, [], `${width}: 글자 가운데`);
@@ -235,6 +234,14 @@ try {
     await open(page, "/train/#strength");
     const opener = page.locator("main").getByRole("button", { name: /^헬스 기록/ }).filter({ visible: true }).first();
     assert.equal(await page.locator(".tr-gym").count(), 0, `${width}: 펼치기 전에는 헬스 화면을 그리지 않음`);
+    if (!GYM_LOG_ON) {
+      await page.locator(".tw-gym .tw-row").first().waitFor();
+      assert.equal(await opener.count(), 0, `${width}: 헬스 기록 줄은 숨김`);
+      assert.doesNotMatch(await page.locator("main").innerText(), /헬스 기록|진행 중|\d주차 [AB]/, `${width}: 헬스 예시 진행 값 없음`);
+      assert.deepEqual(errors, [], `${width}: 콘솔 오류`);
+      await context.close();
+      continue;
+    }
     await opener.click();
     await page.waitForSelector(".tr-stage .tr-full");
     assert.equal(await opener.getAttribute("aria-expanded"), "true", `${width}: 펼침`);
