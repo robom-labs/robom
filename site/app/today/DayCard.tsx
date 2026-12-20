@@ -29,7 +29,8 @@ const subscribeDone = (callback: () => void) => {
   const onStorage = (event: StorageEvent) => { if (event.key === null || event.key === DONE_STORAGE_KEY) callback(); };
   window.addEventListener(DONE_EVENT, callback);
   window.addEventListener("storage", onStorage);
-  return () => { window.removeEventListener(DONE_EVENT, callback); window.removeEventListener("storage", onStorage); };
+  window.addEventListener("robom:forget", callback); // 로그아웃 뒤 같은 탭에서도 빈 표시로
+  return () => { window.removeEventListener(DONE_EVENT, callback); window.removeEventListener("storage", onStorage); window.removeEventListener("robom:forget", callback); };
 };
 function writeDone(done: DayDone) {
   try {

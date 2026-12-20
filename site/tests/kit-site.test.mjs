@@ -232,6 +232,9 @@ test("메뉴: 위 메뉴 \"근력\" = /train/#strength(헬스 탭 #gym 은 근�
   const nav = readFileSync(new URL("../components/shell/nav.tsx", import.meta.url), "utf8");
   assert.match(nav, /\{ key: "gym", label: "근력", href: "\/train\/#strength" \}/);
   assert.doesNotMatch(nav, /href: "\/train\/#gym"/);
+  // 훈련 화면 다섯째 판: 훈련 아래 = 내 플랜 · 러닝 · 근력 · 프로그램(식단은 자료만 남기고 메뉴에서 뺌).
+  const subs = nav.slice(nav.indexOf('item("train", "훈련"'), nav.indexOf('item("log"'));
+  assert.deepEqual([...subs.matchAll(/label: "([^"]+)", href: "([^"]+)"/g)].map((m) => [m[1], m[2]]), [["내 플랜", "/plan/"], ["러닝", "/train/"], ["근력", "/train/#strength"], ["프로그램", "/train/#program"]]);
   const tab = readFileSync(new URL("../components/kit/StrengthTab.tsx", import.meta.url), "utf8");
   assert.match(tab, /<a className="kt-gym" href="\/train\/#gym">헬스 기록<\/a>/);
   assert.match(tab, /kit=\{\{ setup: running\.setup, level \}\}/, "따라 하기 = 21-P2 화면([다른 동작으로] · [쉬운 걸로]) · 수준 = 회원 수준(손님 3)");
