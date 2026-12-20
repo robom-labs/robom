@@ -61,7 +61,7 @@ function Day({ api, cell, take, on, panel, setPanel, onOpen }: CellProps & { on:
         <span className="twt-day-name">{cell.dayName} <b className="num">{cell.dayNum}</b>{cell.isToday && <span className="sr-only"> 오늘</span>}</span>
         {cell.canEdit && !cell.empty && <button type="button" className="twt-add" data-nodrag="" aria-label={`${label} 더 담기`} aria-expanded={open === "pick"} onClick={() => toggle("pick")}><i><PlusMark size={15} /></i></button>}
       </div>
-      {cell.state === "done" && !cell.empty && <span className="twt-state" data-done="">완료</span>}
+      {cell.state === "done" && (!cell.empty || cell.isPast) && <span className="twt-state" data-done="">완료</span>}
       {cell.state === "missed" && <span className="twt-state">안 함</span>}
       {cell.run && <RunBlock api={api} cell={cell} take={take} run={cell.run} onOpen={onOpen} />}
       {cell.extra.map((run) => <RunBlock key={run.blockId} api={api} cell={cell} take={take} run={run} onOpen={onOpen} />)}
@@ -70,7 +70,7 @@ function Day({ api, cell, take, on, panel, setPanel, onOpen }: CellProps & { on:
       {cell.program && <span className="twt-prog"><span>프로그램</span> <b>{cell.program.name}</b></span>}
       {cell.empty && (cell.canEdit
         ? <button type="button" className="twt-fill-day" aria-label={`${label} 담기`} aria-expanded={open === "pick"} onClick={() => toggle("pick")}><PlusMark size={24} /></button>
-        : <span className="twt-rest">쉼</span>)}
+        : cell.state !== "done" && <span className="twt-rest">쉼</span>)}
       {!cell.empty && (
         <div className="twt-day-foot">
           {take && <button type="button" className="twt-more" data-nodrag="" aria-label={`${label} 옮기기`} aria-expanded={open === "move"} onClick={() => toggle("move")}><IconMore size={20} strokeWidth={2} /></button>}

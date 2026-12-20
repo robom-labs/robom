@@ -25,14 +25,14 @@ export function PcCell({ api, cell, on, picking, onPick, onAdd }: Props) {
         <span className="twp-date">{cell.dayName} <b>{cell.dayNum}</b></span>
         {cell.canEdit && !cell.empty && <button type="button" className="twp-add" data-nodrag="" aria-label={`${label} 훈련 담기`} aria-expanded={picking} onClick={add}><i><Ic name="plus" size={15} w={2.4} /></i></button>}
       </div>
-      {cell.state === "done" && !cell.empty && <span className="twp-state" data-state="done">완료</span>}
+      {cell.state === "done" && (!cell.empty || cell.isPast) && <span className="twp-state" data-state="done">완료</span>}
       {cell.state === "missed" && <span className="twp-state" data-state="missed">안 함</span>}
       {cell.run && <RunChip api={api} cell={cell} run={cell.run} take={take} drag={take} onPick={onPick} />}
       {cell.extra.map((run) => <RunChip key={run.blockId} api={api} cell={cell} run={run} take={take} drag={false} onPick={onPick} />)}
       {cell.gyms.map((gym) => <GymChip key={gym.blockId} api={api} cell={cell} gym={gym} take={take} onPick={onPick} />)}
       {cell.warn && <span className="twp-warn">{cell.warn}</span>}
       {cell.empty && cell.canEdit && <button type="button" className="twp-add-big" aria-label={`${label} 훈련 담기`} aria-expanded={picking} onClick={add}><Ic name="plus" size={24} w={2.2} /></button>}
-      {cell.empty && !cell.canEdit && cell.isPast && <span className="twp-rest">쉼</span>}
+      {cell.empty && !cell.canEdit && cell.isPast && cell.state !== "done" && <span className="twp-rest">쉼</span>}
       {cell.program && <span className="twp-prog">프로그램 · {cell.program.name}</span>}
       {cell.min > 0 && <span className="twp-tot"><b>{cell.min}</b>분</span>}
     </div>
