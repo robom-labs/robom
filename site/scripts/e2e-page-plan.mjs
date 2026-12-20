@@ -32,7 +32,8 @@ const dayNum = (iso) => Math.floor(Date.parse(`${iso}T00:00:00Z`) / 86_400_000);
 const isoOf = (n) => new Date(n * 86_400_000).toISOString().slice(0, 10);
 const sunday = isoOf(dayNum(today) - new Date(`${today}T00:00:00Z`).getUTCDay());
 const week = Array.from({ length: 7 }, (_, index) => isoOf(dayNum(sunday) + index));
-const other = today === sunday ? week[1] : sunday; // 같은 주 다른 날
+// 내일은 늘 비워 둬요(키보드로 내일에 담아 봐요) — 일요일에는 모레에 심어요.
+const other = today === sunday ? week[2] : sunday; // 같은 주 다른 날
 const tomorrow = isoOf(dayNum(today) + 1);
 const WD = ["일", "월", "화", "수", "목", "금", "토"];
 const labelOf = (iso) => `${WD[new Date(`${iso}T00:00:00Z`).getUTCDay()]} ${Number(iso.slice(5, 7))}/${Number(iso.slice(8))}`;
