@@ -246,8 +246,7 @@ async function trainFlow(page, width) {
   await page.waitForFunction((key) => (localStorage.getItem(key) || "").includes("40분 이지런"), DAYS_KEY);
   // 내 기록(정하기 · 고치기)도 이 기기에만
   const record = page.locator('section[aria-label="내 기록"]');
-  await record.getByRole("button", { name: "정하기", exact: true }).click(); // 처음엔 펼쳐져 있고 [정하기]로 닫혀요
-  await record.getByRole("button", { name: "고치기", exact: true }).click();
+  await record.getByRole("button", { name: /^(정하기|고치기)$/ }).click(); // 처음엔 펼쳐져 있다가, 훈련을 담으면 접혀요
   await record.getByRole("button", { name: /^일주일에 달리는 횟수.*늘리기$/ }).click();
   await record.getByRole("button", { name: "닫기", exact: true }).click();
   await visible(page);
