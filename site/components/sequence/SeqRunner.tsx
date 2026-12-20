@@ -15,7 +15,7 @@ import { clearSeq, continueToday, recordWorkout, saveSeq, shouldAutoResume, step
 import type { SwapPhase } from "@/lib/sequence/swap";
 import { KitActions, type KitRunCtx } from "./KitActions";
 import { moveLook } from "./moves";
-import { cardRunOf, setRunFeel } from "./record";
+import { cardRunOf, markTodayDone, setRunFeel } from "./record";
 import { BLOCK_SHORT, clock, countdownShow, cueBeep, cueSpeech, dotRow, gapModel, isMoveBlock, METRO_BPM, moveNumbers, phaseTone, runNumbers, blockProgress, stepsOf, summaryValue } from "./screen";
 import { shareCard } from "./share";
 import { beep, hush, keepAwake, metronome, say, unlock } from "./sound";
@@ -116,6 +116,7 @@ export function SeqRunner({ initial, onClose, kit, preview }: Props) {
       stopMetro.current = null;
       const result = recordWorkout(summarize(state));
       setRecord(result?.run ?? null);
+      markTodayDone(state);
       clearSeq();
       return;
     }
