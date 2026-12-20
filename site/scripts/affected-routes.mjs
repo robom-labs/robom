@@ -80,6 +80,8 @@ SCRIPT_ROUTES["e2e-page-meet-search.mjs"] = /^\/meet\//;
 SCRIPT_ROUTES["e2e-page-save-off.mjs"] = /^\/(plan|train|log|today)\//;
 // 훈련 화면 다섯째 판(내 플랜 · 러닝 · 근력 · 프로그램): 담기 · 끌기 · 기록 · 프로그램 · 타이머. 두 쪽이 같은 부품(components/train-week)을 쓴다.
 SCRIPT_ROUTES["e2e-page-train-week.mjs"] = /^\/(plan|train)\//;
+// 같은 아이디로 이어 보기: PC ↔ 휴대폰 두 브라우저가 가짜 서버 하나로 훈련 · 기록 · 프로그램을 주고받음(lib/account-sync · components/account).
+SCRIPT_ROUTES["e2e-page-account-sync.mjs"] = /^\/(plan|train)\//;
 
 // ── 2. 화면에 닿지 않는 파일(바뀌어도 e2e 를 고르지 않음). 단위 시험·lint·형 검사는 늘 돈다. ──
 const NO_RENDER = [
@@ -296,6 +298,7 @@ SCRIPT_SECONDS["e2e-page-region.mjs"] = 40;
 SCRIPT_SECONDS["e2e-page-meet-map.mjs"] = 45;
 SCRIPT_SECONDS["e2e-page-meet-search.mjs"] = 50;
 SCRIPT_SECONDS["e2e-page-save-off.mjs"] = 60;
+SCRIPT_SECONDS["e2e-page-account-sync.mjs"] = 40;
 
 export async function sampleCount() {
   const r = await import("./site-routes.mjs");
