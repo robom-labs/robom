@@ -13,6 +13,7 @@ import { stepRows } from "@/lib/train-week/item";
 import { abilityOf, readSettings, type Ability } from "@/lib/train-week/settings";
 import { composeToday } from "@/lib/train-week/today";
 import { readMe } from "@/lib/me-values";
+import { readDisplayPrefs } from "@/lib/prefs/display";
 import { moveOf } from "./moves";
 import { BLOCK_SHORT, resumeModel, type PlanRow } from "./screen";
 import { SeqRunner } from "./SeqRunner";
@@ -76,7 +77,7 @@ function prepare(line: BlockLine, today: string, member: KitLevel, id?: string):
   const made = startLine(line, { data: KIT_DATA, setup, date: today, level, recent: (kind, salt) => readRecent(kind, today, salt) });
   for (const block of made.built) if (block.kind !== "fixed") rememberRecent(block.kind, today, block.blockId, picksOf(block.items));
   const isToday = todayLineDate(line.id) !== null;
-  const ability = abilityOf(readSettings(), readMe());
+  const ability = abilityOf(readSettings(), readMe(), readDisplayPrefs());
   // 오늘 줄은 폰 카드에 적힌 분 그대로 보여요(동작을 채우며 다시 잰 분으로 바꾸면 두 곳의 전체 분이 달라짐).
   const shown = isToday ? keepMinutes(made.line, line) : made.line;
   return {
