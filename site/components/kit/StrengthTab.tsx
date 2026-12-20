@@ -67,8 +67,9 @@ export function StrengthTab() {
   const glow = musclesOfList(items.map((item) => item.move), musclesOf) as Muscle[];
 
   // [따라 하기] = 준비(제자리 · 서서 맨몸) → 근력 → 마무리. 21-P2 따라 하기 화면([다른 동작으로] · [쉬운 걸로] · 시작 전 미리보기 칩).
-  const start = (made: NonNullable<typeof day>, at: string, now: KitSetup & { today: boolean }, open?: string) =>
-    setRunning({ seq: newSequence(made.line, { day: at, now: Date.now(), moveOf }), built: made.built, setup: now, open });
+  // id: 시작 전 칩으로 다시 짤 때 같은 진행 id → 진행 화면은 그대로 두고 목록만 바뀜(새로 붙이지 않아 빠름).
+  const start = (made: NonNullable<typeof day>, at: string, now: KitSetup & { today: boolean }, open?: string, id?: string) =>
+    setRunning({ seq: newSequence(made.line, { day: at, now: Date.now(), moveOf, id }), built: made.built, setup: now, open });
   const follow = () => {
     if (!day || !date || !items.length) return;
     unlock();
@@ -82,7 +83,7 @@ export function StrengthTab() {
     const now = setupFor(result.state, date);
     const made = strengthDay({ data: KIT_DATA, moves: KIT_MOVES, routines: KIT_ROUTINES, setup: now, focus, minutes, date, reroll, recent, level });
     rememberKitStrength(date, picksOf(made.routine.items));
-    start(made, date, { ...now, today: true }, open);
+    start(made, date, { ...now, today: true }, open, running?.seq.id);
   };
   const side = open && around ? around[open] ?? null : null;
 
@@ -153,7 +154,7 @@ export function StrengthTab() {
       <a className="kt-gym" href="/train/#gym">헬스 기록</a>
       {running && (
         <SeqRunner
-          key={running.seq.id + running.built.map((block) => block.items.map((item) => item.move).join()).join("|")}
+          key={running.seq.id}
           initial={running.seq}
           onClose={() => setRunning(null)}
           kit={{ setup: running.setup, level }}

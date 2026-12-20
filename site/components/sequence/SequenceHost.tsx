@@ -70,7 +70,7 @@ type KitReady = { line: BlockLine; picked: string[]; runs: Map<string, PlanRow[]
  * 만든 목록은 진행 상태(기기 저장)에만 — 블록 줄(robom:days:v1) · 서버에는 틀 id 만 남아요. 만든 목록은 최근 목록으로 남겨요(돌려 뽑기).
  * 수준: 줄에 적힌 수준 → 회원 fit_level(member) → 입문 3.
  */
-function prepare(line: BlockLine, today: string, member: KitLevel): { seq: SeqState; ready: KitReady; kit: KitRunCtx } {
+function prepare(line: BlockLine, today: string, member: KitLevel, id?: string): { seq: SeqState; ready: KitReady; kit: KitRunCtx } {
   const setup = todaySetup(today);
   const level = kitLevelOf(line, member);
   const made = startLine(line, { data: KIT_DATA, setup, date: today, level, recent: (kind, salt) => readRecent(kind, today, salt) });
@@ -80,7 +80,7 @@ function prepare(line: BlockLine, today: string, member: KitLevel): { seq: SeqSt
   // 오늘 줄은 폰 카드에 적힌 분 그대로 보여요(동작을 채우며 다시 잰 분으로 바꾸면 두 곳의 전체 분이 달라짐).
   const shown = isToday ? keepMinutes(made.line, line) : made.line;
   return {
-    seq: { ...newSequence(shown, { day: today, now: Date.now(), moveOf, ...(isToday ? runOptions(ability) : {}) }), ...(isToday ? { source: lineKey(line) } : {}) },
+    seq: { ...newSequence(shown, { day: today, now: Date.now(), moveOf, id, ...(isToday ? runOptions(ability) : {}) }), ...(isToday ? { source: lineKey(line) } : {}) },
     ready: { line, setup, picked: made.built.filter((block) => block.kind === "strength").map((block) => block.blockId), runs: isToday ? runRows(line, ability) : new Map() },
     kit: { setup, level },
   };
@@ -112,9 +112,9 @@ export function SequenceHost() {
     const runs = waiting.current.splice(0);
     window.setTimeout(() => { for (const run of runs) run(member); }, 0);
   }, [pending, member]);
-  /** 새 진행 상태 + 미리보기 + 바꾸기 값(시작 전 칩을 누르면 다시 만듦). */
-  const begin = useCallback((line: BlockLine, open?: string) => withLevel((level) => {
-    const made = prepare(line, todayInKorea(), level);
+  /** 새 진행 상태 + 미리보기 + 바꾸기 값(시작 전 칩을 누르면 같은 진행 id 로 다시 만듦 → 진행 화면은 그대로 두고 목록만 바뀜). */
+  const begin = useCallback((line: BlockLine, open?: string, id?: string) => withLevel((level) => {
+    const made = prepare(line, todayInKorea(), level, id);
     setReady({ ...made.ready, open });
     setKit(made.kit);
     setRunning(made.seq);
@@ -129,8 +129,8 @@ export function SequenceHost() {
   const toggle = useCallback((which: "floor" | "band", open: string) => {
     if (!ready) return;
     toggleKitChip(which, todayInKorea());
-    begin(ready.line, open);
-  }, [ready, begin]);
+    begin(ready.line, open, running?.id);
+  }, [ready, running, begin]);
 
   // 주소 ?run= 으로 열기(effect 안에서 바로 setState 하지 않게 한 틈 뒤에).
   useEffect(() => {

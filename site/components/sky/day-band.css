@@ -43,12 +43,13 @@
 .db-axis span:first-child { transform: none; }
 .db-axis span:last-child { transform: translateX(-100%); }
 
-/* 그 시각 풍선 */
-.db-tip { position: absolute; bottom: calc(100% + 8px); z-index: 5; display: grid; gap: var(--sp-1); width: 216px; max-width: 100%; padding: var(--sp-2) var(--sp-3); border-radius: var(--rad-md); background: var(--sky-tip); color: var(--sky-ink-on-dark); box-shadow: var(--elev-2); pointer-events: none; }
+/* 그 시각 풍선: 띠 · 시간 글자 아래 제 줄(알약 줄 · 기온 · 깃발 · 시간 글자를 덮지 않음). 처음 · 끝 시각은 카드 안으로 당김. */
+.db-tipline { position: relative; padding-top: var(--sp-3); }
+.db-tip { position: relative; display: grid; gap: var(--sp-1); width: 216px; max-width: 100%; padding: var(--sp-2) var(--sp-3); border-radius: var(--rad-md); background: var(--sky-tip); color: var(--sky-ink-on-dark); box-shadow: var(--elev-2); pointer-events: none; }
 .db-tip p { display: flex; align-items: baseline; gap: var(--sp-2) var(--sp-3); margin: 0; font-size: var(--fs-sub); font-weight: var(--fw-bold); white-space: nowrap; }
 .db-tip p b { font-size: var(--fs-body); font-weight: var(--fw-heavy); }
 .db-tip .num { font-size: var(--fs-subtitle); line-height: 1; }
-.db-tip-arrow { position: absolute; bottom: calc(100% + 3px); z-index: 5; width: 12px; height: 12px; background: var(--sky-tip); transform: translateX(-50%) rotate(45deg); pointer-events: none; }
+.db-tip-arrow { position: absolute; top: 7px; left: clamp(var(--sp-3), var(--at), calc(100% - var(--sp-3))); z-index: 1; width: 12px; height: 12px; background: var(--sky-tip); transform: translateX(-50%) rotate(45deg); pointer-events: none; }
 .db-sc { padding: 0 var(--sp-2); border-radius: var(--rad-pill); font-size: var(--fs-tag); font-weight: var(--fw-heavy); }
 [data-level="best"].db-sc { background: var(--g-best); color: var(--g-best-ink); }
 [data-level="good"].db-sc { background: var(--g-good); color: var(--c-on-accent); }
