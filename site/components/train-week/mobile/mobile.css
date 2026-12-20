@@ -31,6 +31,7 @@ html:has(.twm-sheet) { overflow: hidden; }
 .twm-back { display: inline-flex; align-items: center; gap: var(--sp-1); justify-self: start; min-height: var(--tap); padding: 0 var(--sp-4) 0 10px; border: 1.5px solid var(--c-line); border-radius: var(--rad-pill); background: var(--c-surface); color: var(--c-text); font-size: var(--fs-sub); font-weight: var(--fw-bold); }
 .twm-back--icon { width: var(--btn-md); min-height: var(--btn-md); margin-left: calc(var(--sp-3) * -1); padding: 0; justify-content: center; border: 0; background: none; }
 
+/* 너비 · 높이로 나누는 값은 em: 브라우저 글자를 크게 해 둔 폰은 좁은 폰처럼 그려요 */
 /* ── 내 플랜: 하루 한 줄 ── */
 .twm-week { gap: var(--sp-1); }
 .twm-week-head { display: flex; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-1); }
@@ -55,9 +56,9 @@ html:has(.twm-sheet) { overflow: hidden; }
 .twm-day[data-target] .twm-card { border-style: dashed; border-color: var(--c-accent); }
 .twm-day[data-over] .twm-card { border-style: solid; border-color: var(--c-accent-strong); background: var(--c-accent-tint); }
 .twm-day[data-home] .twm-card { opacity: .5; }
-.twm-date { display: grid; align-content: center; justify-items: center; flex: none; width: 50px; padding-left: var(--sp-1); color: var(--c-text); }
+.twm-date { display: grid; align-content: center; justify-items: center; flex: none; width: 3.125rem; padding-left: var(--sp-1); color: var(--c-text); }
 .twm-date b { font-size: var(--fs-sub); font-weight: 800; line-height: 1.25; }
-.twm-date .num { font-size: var(--fs-subtitle); line-height: 1.1; }
+.twm-date .num { font-size: var(--fs-subtitle); line-height: 1.1; white-space: nowrap; }
 .twm-day[data-slim] .twm-date .num { font-size: 1.0625rem; }
 .twm-day[data-past] .twm-date { color: var(--c-text-2); }
 .twm-day[data-today] .twm-date b { color: var(--c-accent-ink); }
@@ -68,10 +69,11 @@ html:has(.twm-sheet) { overflow: hidden; }
 .twm-plus { display: grid; place-items: center; flex: none; width: var(--tap); height: var(--tap); margin: 0 -2px 0 auto; border: 2px dashed var(--c-line-strong); border-radius: var(--rad-pill); }
 .twm-lines { display: grid; gap: 3px; justify-items: start; flex: 1; min-width: 0; }
 .twm-line { display: flex; align-items: center; gap: 6px; max-width: 100%; }
-.twm-line b { min-width: 0; font-size: .9375rem; font-weight: 800; line-height: 1.34; overflow-wrap: anywhere; word-break: keep-all; }
+.twm-line b { min-width: 0; text-wrap: balance; font-size: .9375rem; font-weight: 800; line-height: 1.34; overflow-wrap: anywhere; word-break: keep-all; }
 .twm-line--gym b { color: var(--t-strength-ink); font-size: var(--fs-sub); font-weight: var(--fw-bold); }
 .twm-warn { padding: 2px 7px; border-radius: var(--rad-sm); background: var(--t-tempo-tint); color: var(--t-tempo-ink); font-size: var(--fs-tag); font-weight: 800; line-height: 1.35; }
 .twm-prog { color: var(--c-text-2); font-size: var(--fs-tag); line-height: 1.35; }
+.twm-log { flex: 1; min-width: 0; font-size: var(--fs-sub); font-weight: 800; }
 .twm-rest { color: var(--t-rest-ink); font-size: var(--fs-sub); font-weight: 800; }
 .twm-dots { display: grid; place-items: center; flex: none; width: 46px; color: var(--c-text-2); }
 
@@ -86,7 +88,7 @@ html:has(.twm-sheet) { overflow: hidden; }
 .twm-day[data-slim] .twm-card { max-height: 60px; }
 
 /* 아주 좁은 폰(320px): 완료 · 안 함을 이름 아래로 내려 이름이 한 줄에 들어가게 */
-@media (max-width: 345px) {
+@media (max-width: 21.5625em) {
   .twm-main:has(.twm-state) { display: grid; grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; }
   .twm-main .twm-state { grid-area: 2 / 1; justify-self: start; margin-left: 18px; }
   .twm-main:has(.twm-state) .twm-min { grid-area: 1 / 2 / 3 / 3; }
@@ -123,7 +125,7 @@ html:has(.twm-sheet) { overflow: hidden; }
 /* 되돌리기는 띠 안에 — 목록을 가리지 않아요. 그동안 작은 글과 화살표는 비켜요 */
 .twm-dock .tw-undo { padding: 0 var(--sp-3); }
 .twm-dock[data-undo] :is(.twm-dock-go, .twm-dock-name > span, .twm-dot) { display: none; }
-@media (max-width: 385px) { .twm-dock[data-undo] :is(.twm-dock-sum, .twm-dock-bar) { display: none; } }
+@media (max-width: 24.0625em) { .twm-dock[data-undo] :is(.twm-dock-sum, .twm-dock-bar) { display: none; } }
 .twm-dock-drop { display: grid; justify-items: center; flex: 1; color: var(--c-accent-ink); }
 .twm-dock-drop b { font-size: 1.125rem; font-weight: 800; line-height: 1.35; }
 .twm-dock-drop span { color: var(--c-text-2); font-size: var(--fs-tag); font-weight: var(--fw-bold); }
@@ -133,14 +135,14 @@ html:has(.twm-sheet) { overflow: hidden; }
 .twm-dock-sum .twm-min .num { font-size: 1.625rem; line-height: 1.1; }
 .twm-dock-bar { flex: none; width: 1px; height: 36px; background: var(--c-line); }
 .twm-dock-name { display: grid; gap: 1px; flex: 1; min-width: 0; }
-.twm-dock-name b { font-size: .9375rem; font-weight: 800; line-height: 1.34; }
+.twm-dock-name b { text-wrap: balance; font-size: .9375rem; font-weight: 800; line-height: 1.34; }
 .twm-dock-name > span { display: flex; flex-wrap: wrap; column-gap: var(--sp-2); color: var(--c-text-2); font-size: var(--fs-tag); font-weight: var(--fw-bold); line-height: 1.35; }
 .twm-dock-name em { color: var(--t-strength-ink); font-style: normal; }
 .twm-dock-name small { font-size: inherit; }
 /* 아주 좁은 폰: 점과 화살표를 비켜 이름이 한 줄에 */
-@media (max-width: 345px) { .twm-dock :is(.twm-dot, .twm-dock-go) { display: none; } }
+@media (max-width: 21.5625em) { .twm-dock :is(.twm-dot, .twm-dock-go) { display: none; } }
 /* 좁은 폰에서 근력까지 있으면 세 줄이 되어 아래 탭의 ＋ 동그라미에 닿아요: 준비 · 마무리는 오늘 화면에서 */
-@media (max-width: 400px) { .twm-dock-name em ~ small { display: none; } }
+@media (max-width: 25em) { .twm-dock-name em ~ small { display: none; } }
 .twm-dock-go { flex: none; color: var(--c-text-2); }
 .twm-start { display: grid; place-items: center; align-content: center; flex: none; width: 56px; height: 56px; border-radius: var(--rad-pill); background: var(--c-accent-strong); color: var(--c-on-accent); box-shadow: 0 6px 14px color-mix(in srgb, var(--c-accent-strong) 30%, transparent); font-size: .9375rem; font-weight: 800; transition: transform var(--dur-press) var(--ease); }
 .twm-start--done { background: var(--c-ok-tint); color: var(--c-ok); box-shadow: none; font-size: var(--fs-tag); line-height: 1.2; }
@@ -173,31 +175,14 @@ html:has(.twm-sheet) { overflow: hidden; }
 .twm-today-sum .twm-min { font-size: var(--fs-sub); }
 .twm-today-sum .num { font-size: var(--fs-display); line-height: 1; margin-right: 3px; }
 .twm-today-split { color: var(--c-text-2); font-size: var(--fs-tag); font-weight: var(--fw-bold); white-space: nowrap; }
-/* 담긴 것이 화면을 채워요: 부품의 PC 모양을 폰에 맞춰요. 높이를 재는 칸(container size)을 풀어 줄이 접히지 않고, 트랙은 카드 너비 · 그림 높이만큼만 */
+/* 달리기가 한가운데(부품 tw-hero), 담긴 줄은 그 아래. 근력만 있으면 동작 줄이 남는 자리를 채워요 */
 .twm-today ul.tw-today { flex: 1 0 auto; gap: var(--sp-2); }
-.twm-today ul.tw-today[data-layout] > li.tw-today-run[data-layout="pc"], .twm-today ul.tw-today[data-layout] > li.tw-today-empty:has(.tw-today-track) { container: none; flex: 1 0 auto; min-height: 0; }
-.twm-today ul.tw-today[data-layout] .tw-today-track { flex: 0 0 auto; height: calc(53vw - 38px); max-height: 240px; }
-.twm-today ul.tw-today[data-layout] .tw-today-track[data-one] { height: calc(53vw - 68px); }
-.twm-today .tw-track { max-width: none !important; } /* 부품이 정한 폭(288)을 카드 너비로 */
-.twm-today .tw-today-facts { flex: 4 0 76px; max-height: 216px; }
-.twm-today .tw-today .tw-steps { flex: 4 0 auto; }
-.twm-today .tw-today .tw-steps li { min-height: 42px; max-height: 88px; }
-.twm-today .tw-today .tw-steps .tw-steps-left { min-height: 20px; }
+.twm-today .tw-hero-name { font-size: var(--fs-title); line-height: 1.875rem; }
 .twm-today ul.tw-today[data-layout] > li.tw-today-gym[data-moves] { display: flex; flex-direction: column; flex: 1 0 auto; }
 .twm-today .tw-today-moves li { flex: 1 0 44px; max-height: 124px; }
-/* 키가 큰 화면에 달리기 하나뿐이면 거리 · 페이스를 두 줄로 눕혀 숫자를 더 크게. 근력이나 달리기가 더 있으면 늘 나란히(아래 줄에 안 덮이게) */
-@media (min-height: 820px) {
-  .twm-today .tw-today .tw-today-facts b { font-size: 1.875rem; }
-  .twm-today .tw-today:not(:has(> .tw-today-gym, > .tw-today-run ~ .tw-today-run)) .tw-today-facts { flex: 4 0 134px; flex-direction: column; max-height: 248px; }
-  .twm-today .tw-today:not(:has(> .tw-today-gym, > .tw-today-run ~ .tw-today-run)) .tw-today-facts > div { flex: 1 0 60px; flex-direction: row; justify-content: space-between; padding: 0 var(--sp-4); }
-  .twm-today .tw-today:not(:has(> .tw-today-gym, > .tw-today-run ~ .tw-today-run)) .tw-today-facts dt { font-size: var(--fs-body); }
-  .twm-today .tw-today:not(:has(> .tw-today-gym, > .tw-today-run ~ .tw-today-run)) .tw-today-facts b { font-size: 2.125rem; line-height: 1.2; }
-  .twm-today .tw-today .tw-steps-t b { font-size: .9375rem; line-height: 21px; }
-  .twm-today .tw-today .tw-steps-p { font-size: 1.0625rem; }
-}
 /* 상세: 번호가 하나뿐인 트랙은 그림 위쪽이 비어 있어 당겨 올려요. 아주 좁은 폰은 순서 줄을 좁혀 말이 안 꺾이게 */
 .twm-detail:has(.tw-steps > li:only-child) .tw-det-track { margin-top: calc(var(--sp-6) * -1); }
-@media (max-width: 345px) {
+@media (max-width: 21.5625em) {
   .twm-detail .tw-steps li { gap: var(--sp-2); padding: var(--sp-2) 10px; }
   .twm-detail .tw-steps-n { width: 24px; height: 24px; font-size: var(--fs-sub); }
   .twm-detail .tw-steps-t b, .twm-detail .tw-steps-p { font-size: var(--fs-sub); }

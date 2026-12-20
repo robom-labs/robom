@@ -14,7 +14,7 @@ import { menuOf } from "./menu";
 import { programDay, programGym, programGymBlockId, programOn, type ProgramDay } from "./program";
 import { abilityOf, readSettings, type Ability, type Settings } from "./settings";
 import type { RunItem, Side, TodayView } from "./types";
-import { doneOn, itemOfBlock, NO_MARKS, partsOf, type DoneMarks } from "./week";
+import { doneOn, itemOfBlock, NO_MARKS, partsOf, type DoneMarks, type ProgramCell } from "./week";
 
 export const TODAY_LINE = "today-";
 export const todayLineId = (date: string) => `${TODAY_LINE}${date}`;
@@ -49,6 +49,19 @@ export function todayPick(input: TodayInput) {
   // 달리기 전 근력(몸풀기)은 러닝 앞에서 준비 운동을 대신해요.
   const pre = gyms.filter((gym) => gymOfBlock(gym, 10)?.group === "pre");
   return { parts, side, canSwitch, run, block, gyms, pre };
+}
+
+/** 달력 칸의 프로그램 한 줄. 폰에 담기는 날(on)은 칸 합계도 폰과 같은 값이 되게 그 분과 수를 같이 줘요. */
+export function programCell(input: TodayInput): ProgramCell | null {
+  const { run, gym } = programToday(input);
+  if (!run && !gym) return null;
+  const pick = todayPick(input);
+  const on = pick.side === "program";
+  const added = on && pick.gyms.length > pick.parts.gyms.length;
+  return {
+    name: [run?.name, gym?.name].filter(Boolean).join(", "), on,
+    min: (run?.min ?? 0) + (gym && (!on || added) ? gym.min : 0), runs: run ? 1 : 0, gyms: added ? 1 : 0,
+  };
 }
 
 const label = (date: string) => `${Number(date.slice(5, 7))}월 ${Number(date.slice(8))}일 ${SUNDAY_FIRST[sundayIndex(date)]}`;

@@ -38,8 +38,9 @@ export function MobileTrainWeek({ api }: { api: TrainWeekApi }) {
   }), [api, view, remember, forget]);
 
   const { tab, selected } = api;
-  // 처음 열었을 때 오늘 줄이 아래 띠에 가리면(주 후반) 보일 만큼만 올려요.
+  // 처음 열었을 때 오늘 줄이 아래 띠에 가리면(주 후반) 보일 만큼만 올려요. 기록 판이 펼쳐진 첫 방문은 맨 위 기록부터.
   useEffect(() => {
+    if (root.current?.querySelector(".tw-rec[data-open]")) return;
     const row = root.current?.querySelector("[data-twm-day][data-today]")?.getBoundingClientRect();
     const dock = root.current?.querySelector(".twm-dock")?.getBoundingClientRect();
     if (row && dock && row.height && window.scrollY === 0 && row.bottom > dock.top) window.scrollTo({ top: row.bottom - dock.top + 4, behavior: "instant" });
@@ -58,7 +59,7 @@ export function MobileTrainWeek({ api }: { api: TrainWeekApi }) {
         {view === "detail" && selected && (
           <div className="twm-detail">
             <button type="button" className="twm-back" data-twm-first="" onClick={closeDetail}><IconChevronLeft size={18} />{today ? "오늘" : BACK[tab]}</button>
-            {selected.kind === "run" ? <RunDetail api={inner} layout="mobile" item={selected.item} date={selected.date} /> : <GymDetail api={inner} layout="mobile" item={selected.item} />}
+            {selected.kind === "run" ? <RunDetail api={inner} layout="mobile" item={selected.item} date={selected.date} /> : <GymDetail api={inner} layout="mobile" item={selected.item} date={selected.date} />}
           </div>
         )}
       </div>

@@ -2,6 +2,7 @@
 // 산호 주 버튼 1개, 러닝 온도는 모임·톡방에서만(레벨과 나란히 두지 않음), 톡방 목록(카톡처럼)과 방 창의 거른 말·전화번호 가림.
 import assert from "node:assert/strict";
 import test from "node:test";
+import { premiumVisible } from "../scripts/site-routes.mjs";
 
 const workerUrl = new URL("../dist/server/index.js", import.meta.url);
 workerUrl.searchParams.set("test", `meet-${process.pid}-${Date.now()}`);
@@ -69,7 +70,7 @@ test("모임: 정모 찾기(⑲ 19-M1) — 제목 정모 + 기준 칩, 가까운
   assert.match(rules, /aria-label="모임 규칙 더 보기"/);
   assert.match(rules, /class="idot-body mt-rulemore" hidden=""/);
   assert.equal(count(rules.slice(rules.indexOf('class="mt-rulelist"')), "<li"), 1, "보이는 규칙은 19세 한 줄");
-  for (const line of ["만 19세 이상", "최소 3명 · 4~30명", "네이버 지도 공공장소 · 05:00~22:00", "3개 · 프리미엄 30개", "1개 · 프리미엄 5개", "1:1 대화 없음"]) assert.ok(text.includes(line), line);
+  for (const line of ["만 19세 이상", "최소 3명 · 4~30명", "네이버 지도 공공장소 · 05:00~22:00", ...(premiumVisible ? ["3개 · 프리미엄 30개", "1개 · 프리미엄 5개"] : ["톡방 참여 3개", "크루방 운영 1개"]), "1:1 대화 없음"]) assert.ok(text.includes(line), line);
   assert.doesNotMatch(text, /러닝 온도 38° · 최소/);
   for (const line of ["따뜻 구간 · 38.0~41.9°", "왜 바뀌었나", "하루 최대 +0.6 · 칭찬 30일 1번 · 제재 중 안 오름"]) assert.ok(text.includes(line), line);
   assert.match(text, /사전 체험 톡방 참여 2 \/ 3개/);

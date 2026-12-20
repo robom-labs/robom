@@ -172,7 +172,10 @@ function GymSwitch({ api }: { api: TrainWeekApi }) {
 function Chooser({ api, weeks, editing, headRef, onRegister, onCancel }: { api: TrainWeekApi; weeks: readonly ProgramWeek[]; editing: boolean; headRef: HeadRef; onRegister: () => void; onCancel: () => void }) {
   const { draft } = api.program;
   const race = draft.period.kind === "race" ? draft.period : null;
-  const long = draft.period.kind === "weeks" ? draft.period.weeks : draft.race?.weeks ?? weeks.length;
+  // 먼 대회는 남은 주를 다 쓰지 않고 알맞은 주 수로 짜요. 그래서 짠 값을 그대로 읽고, 나중에 시작하면 시작 날도 적어요.
+  const long = draft.period.kind === "weeks" ? draft.period.weeks : weeks.length || (draft.race?.weeks ?? 0);
+  const first = weeks[0]?.range.split(" ")[0] ?? "";
+  const later = race && weeks.length > 0 && !weeks[0].days.some((day) => day.date <= api.today) ? `${first} 시작` : "";
   const end = race ? `대회 ${md(race.date)}` : weeks.length ? `${md(lastDay(weeks))}까지` : "";
   return (
     <section className="tw-card tw-prog-choose" aria-label="프로그램 고르기">
@@ -193,7 +196,7 @@ function Chooser({ api, weeks, editing, headRef, onRegister, onCancel }: { api: 
       <div className="tw-prog-name">
         <b>{distName(draft.dist)} {long}주</b>
         {race && <span>{race.name}</span>}
-        <span>{[`주 ${api.record.perWeek}번`, end].filter(Boolean).join(" · ")}</span>
+        <span>{[`주 ${api.record.perWeek}번`, later, end].filter(Boolean).join(" · ")}</span>
       </div>
       <div className="tw-prog-do">
         <p className="tw-prog-why" role="status">{draft.problem}</p>
@@ -310,12 +313,13 @@ function OnView({ api, layout, headRef, onOther, onStop }: Base & { headRef: Hea
 
 /** 프로그램 탭 전체: 등록 전 = 거리 · 기간 · 주별 미리 보기 · [등록] / 등록 뒤 = 트랙 한 바퀴 · 이번 주 줄 · 전체 보기 · 다른 프로그램 · 그만두기 · 근력 같이. */
 export function ProgramPanel({ api, layout }: Base) {
-  const [other, setOther] = useState(false);
+  const [picked, setOther] = useState<boolean | null>(null);
   const [look, setLook] = useState(1);
   const focusHead = useRef(false);
   // 등록 · 바꾸기 · 그만두기로 화면이 바뀌면 새 화면의 제목으로 초점을 옮겨요.
   const headRef: HeadRef = (node) => { if (node && focusHead.current) { focusHead.current = false; node.focus(); } };
   const { program } = api;
+  const other = picked ?? program.asked;
   // 등록한 뒤 다른 것을 고를 때 쓰는 미리 보기(값이 아직 없으면 고르기 칸만 보여요).
   const preview = program.preview ?? (program.on ? null : program);
   const weeks = preview?.weeks ?? [];

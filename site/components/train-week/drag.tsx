@@ -18,9 +18,25 @@ type Ctx = DragState & { down: (event: ReactPointerEvent<HTMLElement>, payload: 
 const DragContext = createContext<Ctx>({ active: null, over: null, down: () => {} });
 
 const dropAt = (x: number, y: number) => document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-tw-drop]")?.dataset.twDrop ?? null;
+/** "이지런" → "이지런과", "지속주" → "지속주와" */
+export function withJosa(name: string): string {
+  const last = name.trim().slice(-1);
+  const code = last.charCodeAt(0);
+  const closed = code >= 0xac00 && code <= 0xd7a3 ? (code - 0xac00) % 28 > 0 : "013678lmnrLMNR".includes(last);
+  return `${name}${closed ? "과" : "와"}`;
+}
 const toneOf = (payload: Payload) => (payload.kind === "gym" ? "strength" : payload.item.tone);
 
-export function TwDragProvider({ api, children }: { api: Pick<TrainWeekApi, "put" | "takeOut" | "today">; children: ReactNode }) {
+/** 놓으면 자리를 바꿀 러닝("이지런과 바꿈"). 손에 든 이름표에 적어서 이름표가 놓는 곳의 글을 가려도 보여요. */
+function swapOf(api: Pick<TrainWeekApi, "today" | "todayView" | "weeks" | "strip">, active: Payload | null, over: string | null): string {
+  if (active?.kind !== "run" || !over) return "";
+  const date = over === "phone" ? api.today : over;
+  if (active.from === "program-today" ? date === api.today : active.from?.date === date) return "";
+  const run = date === api.today ? api.todayView.run : [...api.weeks.flatMap((week) => week.cells), ...api.strip].find((cell) => cell.date === date)?.run?.item;
+  return run && run.key !== active.item.key ? `${withJosa(run.name)} 바꿈` : "";
+}
+
+export function TwDragProvider({ api, children }: { api: Pick<TrainWeekApi, "put" | "takeOut" | "today" | "todayView" | "weeks" | "strip">; children: ReactNode }) {
   const [state, setState] = useState<DragState>({ active: null, over: null });
   const start = useRef<Start | null>(null);
   const ghost = useRef<HTMLDivElement | null>(null);
@@ -117,12 +133,13 @@ export function TwDragProvider({ api, children }: { api: Pick<TrainWeekApi, "put
 
   const value = useMemo(() => ({ ...state, down }), [state, down]);
   const { active, over } = state;
+  const swap = swapOf(api, active, over);
   return (
     <DragContext.Provider value={value}>
       {children}
       {active && createPortal(
         <div ref={ghost} className="tw-ghost" aria-hidden="true" data-out={!over && !!active.from ? "" : undefined}>
-          <i style={{ background: `var(--t-${toneOf(active)})` }} /><b>{active.item.name}</b><span>{!over && active.from ? "빼기" : `${active.item.min}분`}</span>
+          <i style={{ background: `var(--t-${toneOf(active)})` }} /><b>{active.item.name}</b><span>{!over && active.from ? "빼기" : swap || `${active.item.min}분`}</span>
         </div>, document.body)}
     </DragContext.Provider>
   );

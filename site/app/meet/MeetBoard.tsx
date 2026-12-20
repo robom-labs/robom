@@ -20,6 +20,7 @@ import { MeetStatus } from "@/components/meet/MeetStatus";
 import { useGuestAsk, useGuestView } from "@/components/meet/guest-ask";
 import { InfoDot } from "@/components/InfoDot";
 import { atLimit, errorText } from "@/lib/live";
+import { PREMIUM_VISIBLE } from "@/lib/site";
 import { useLiveMeet } from "@/components/meet/live";
 import { MeetCreate } from "@/components/meet/MeetCreate";
 import { Sheet } from "@/components/meet/Sheet";
@@ -274,8 +275,8 @@ export function MeetBoard() {
               <InfoDot label="모임 규칙 더 보기" contentClassName="mt-rulemore">
                 <span><b>정모 열기</b><span>{(live ? live.eligibility?.meetMinTempOn : flagOn("meet.create_min_temp")) ? `러닝 온도 ${MEET_RULES.tempToOpen}° · ` : ""}최소 {MEET_RULES.minPeople}명 · {MEET_RULES.capMin}~{MEET_RULES.capMax}명</span></span>
                 <span><b>모이는 곳</b><span>네이버 지도 공공장소 · {MEET_RULES.openFrom}~{MEET_RULES.openTo}</span></span>
-                <span><b>톡방 참여</b><span>{ROOM_LIMIT}개 · 프리미엄 {ROOM_LIMIT_PREMIUM}개</span></span>
-                <span><b>크루방 운영</b><span>{RUN_LIMIT}개 · 프리미엄 {RUN_LIMIT_PREMIUM}개</span></span>
+                <span><b>톡방 참여</b><span>{ROOM_LIMIT}개{PREMIUM_VISIBLE && ` · 프리미엄 ${ROOM_LIMIT_PREMIUM}개`}</span></span>
+                <span><b>크루방 운영</b><span>{RUN_LIMIT}개{PREMIUM_VISIBLE && ` · 프리미엄 ${RUN_LIMIT_PREMIUM}개`}</span></span>
                 <span><b>1:1 대화</b><span>없음</span></span>
               </InfoDot>
             </div>

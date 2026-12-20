@@ -19,7 +19,7 @@ const oneLine = (made, msg) => {
 test("등록부: 42개 도구 + 러닝머신 속도가 입문에도 = 탭 칸 43 · 입문 16 · 공통 14 · 고수 12 · 이름은 ⑱-9 표", () => {
   assert.equal(T.TOOLS.length, 42);
   const by = (tier) => T.TOOLS.filter((tool) => tool.tier === tier).map((tool) => tool.title);
-  assert.deepEqual(by("intro"), ["걷뛰 타이머", "내 편한 속도 찾기", "내 걷기 빠르기", "주 몇 번 · 무슨 요일", "처음 준비물", "러닝화 고르기", "몇 바퀴", "30분 달리기까지", "내 속도로 5K는", "첫 대회 고르기", "쉬어야 할 신호", "해 지기 전에", "밥 먹고 언제 뛰지", "걷기와 달리기", "만 보는 몇 km", "뛰기 전 · 뒤 5분"]);
+  assert.deepEqual(by("intro"), ["걷기·달리기 타이머", "내 편한 속도 찾기", "내 걷기 빠르기", "주 몇 번 · 무슨 요일", "처음 준비물", "러닝화 고르기", "몇 바퀴", "30분 달리기까지", "내 속도로 5K는", "첫 대회 고르기", "쉬어야 할 신호", "해 지기 전에", "밥 먹고 언제 뛰지", "걷기와 달리기", "만 보는 몇 km", "뛰기 전 · 뒤 5분"]);
   assert.equal(by("common").length, 14);
   assert.equal(by("pro").length, 12);
   for (const title of ["페이스 3방향", "단위 · 트랙 랩", "기록 예측", "칼로리", "러닝머신 속도", "러닝화 주행거리", "케이던스", "제한시간 체크", "D-day · 테이퍼", "수분 · 땀 손실", "물 얼마나", "대회 날 시간표", "응원 시각표", "출발해요"]) assert.ok(by("common").includes(title), title);
@@ -66,7 +66,7 @@ test("옛 도구 주소(training-pace · track · calories): 하이드레이션 
   for (const old of ["training-pace", "track", "calories"]) assert.match(readFileSync(new URL(`../app/tools/${old}/page.tsx`, import.meta.url), "utf8"), /<MovedToolPage id=/, old);
 });
 
-test("걷뛰 타이머: 전체 = 넣은 분 · 달리기/걷기 번갈아 · 틀린 입력 한 줄", () => {
+test("걷기·달리기 타이머: 전체 = 넣은 분 · 달리기/걷기 번갈아 · 틀린 입력 한 줄", () => {
   for (const min of [10, 20, 30, 40]) for (const ratio of T.WALK_RUN_RATIOS) {
     const made = T.walkRunPlan(min, ratio.key);
     assert.ok(made.ok);

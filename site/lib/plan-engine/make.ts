@@ -35,6 +35,8 @@ export type PlanInput = {
   today: string;
   /** 시작 날. 없으면 오늘. 1주차는 이 날 ~ 그 주 토요일. */
   start?: string;
+  /** 짧은 플랜(훈련 › 프로그램): 10K 까지는 4주도 되고, 8주까지는 마지막 줄이기가 한 주. */
+  short?: boolean;
 };
 
 export type PhaseKey = "base" | "speed" | "race" | "taper";
@@ -94,9 +96,12 @@ export const growthCap = (km: number) => Math.max(km * 1.1, km + 1.5);
 const shortDate = (iso: string) => `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}`;
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
+const SHORT_KM = 10.01;
+const SHORT_WEEKS = 8;
+const SHORT_MIN = 4;
 /** 주간 거리: 늘리는 주(한 주 +8%, 4주마다 가벼운 주) → 줄이기 주. */
-function weekVolumes(n: number, km: number, peak: number, raceOnly: boolean) {
-  const base = taperRatios(km);
+function weekVolumes(n: number, km: number, peak: number, raceOnly: boolean, short = false) {
+  const base = short && km <= SHORT_KM && n <= SHORT_WEEKS ? taperRatios(km).slice(-1) : taperRatios(km);
   const ratios = raceOnly ? [...base, 0.3] : base;
   const taper = ratios.slice(-Math.max(1, Math.min(ratios.length, n - 2)));
   const build = n - taper.length;
@@ -176,7 +181,8 @@ export function makePlan(input: PlanInput): PlanResult {
 
   const daySet = stored.map(mondayToSunday).sort((a, b) => a - b);
   const days = daySet.length;
-  const range = weekRange(km);
+  const table = weekRange(km);
+  const range = input.short && km <= SHORT_KM ? { ...table, min: Math.min(table.min, SHORT_MIN) } : table;
   const tags: string[] = [];
 
   let start = input.start ?? input.today;
@@ -208,7 +214,7 @@ export function makePlan(input: PlanInput): PlanResult {
   const scale = Math.pow(days / 4, 0.8) * rule.volume;
   const peak = peakKm(km, level) * scale;
   const raceOnly = sundayIndex(finalDate) <= 1 && n >= 3;
-  const { volumes, lights, build } = weekVolumes(n, km, peak, raceOnly);
+  const { volumes, lights, build } = weekVolumes(n, km, peak, raceOnly, input.short);
   const phases = phasesFor(n, build);
   const phaseAt = (week: number) => phases.find((item) => week >= item.from && week <= item.to)!.key;
 

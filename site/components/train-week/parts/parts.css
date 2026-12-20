@@ -11,9 +11,9 @@ html[data-tw-dragging], html[data-tw-dragging] * { cursor: grabbing !important; 
 /* ── 글자 ── */
 .tw-num { font-family: var(--ff-num); font-style: italic; font-weight: 700; letter-spacing: .2px; line-height: 1; }
 .tw-h { font-size: var(--fs-subtitle); font-weight: 800; line-height: var(--lh-tight); letter-spacing: -.02em; white-space: nowrap; color: var(--c-text); }
-.tw-lab { font-size: var(--fs-sub); font-weight: 700; line-height: 20px; color: var(--c-text-2); white-space: nowrap; }
+.tw-lab { font-size: var(--fs-sub); font-weight: 700; line-height: 1.25rem; color: var(--c-text-2); white-space: nowrap; }
 .tw-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; }
-.tw-min { flex: none; white-space: nowrap; font-size: var(--fs-tag); font-weight: 700; line-height: 24px; color: var(--c-text); }
+.tw-min { flex: none; white-space: nowrap; font-size: var(--fs-tag); font-weight: 700; line-height: 1.5rem; color: var(--c-text); }
 .tw-min .tw-num { font-size: 1.375rem; }
 .tw-min small { margin-right: 3px; font-size: var(--fs-tag); font-weight: 500; color: var(--c-text-2); }
 
@@ -24,6 +24,7 @@ html[data-tw-dragging], html[data-tw-dragging] * { cursor: grabbing !important; 
 
 /* ── 단추 ── */
 .tw-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 var(--sp-4); border: 1.5px solid var(--c-line); border-radius: var(--rad-pill); background: var(--c-surface); color: var(--c-text); font-size: var(--fs-sub); font-weight: 800; white-space: nowrap; transition: background var(--dur-press), border-color var(--dur-press); }
+.tw-rec-next { border-color: var(--c-accent-strong); color: var(--c-accent-ink); }
 .tw-go { flex: 1; display: flex; align-items: center; justify-content: center; gap: var(--sp-2); min-height: 54px; padding: 0 var(--sp-4); border: 2px solid var(--c-accent-strong); border-radius: var(--rad-pill); background: var(--c-accent-strong); color: var(--c-on-accent); font-size: 1.0625rem; font-weight: 800; white-space: nowrap; box-shadow: 0 6px 14px color-mix(in srgb, var(--c-accent-strong) 26%, transparent); transition: background var(--dur-press); }
 .tw-go[data-in] { background: var(--c-surface); color: var(--c-accent-ink); box-shadow: none; }
 .tw-chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -55,8 +56,8 @@ html[data-tw-dragging], html[data-tw-dragging] * { cursor: grabbing !important; 
 .tw-row[data-on] { border-color: var(--c-accent-strong); background: color-mix(in srgb, var(--c-accent-tint) 55%, var(--c-surface)); box-shadow: 0 6px 18px color-mix(in srgb, var(--c-accent-strong) 14%, transparent); }
 .tw-row[data-dragged] { opacity: .45; }
 .tw-row-t { flex: 1; min-width: 0; min-height: 48px; display: flex; flex-direction: column; justify-content: center; gap: 2px; text-align: left; border-radius: var(--rad-sm); }
-.tw-row-t b { text-wrap: balance; font-size: var(--fs-body); font-weight: 800; line-height: 22px; letter-spacing: -.02em; }
-.tw-row-t span { font-size: var(--fs-tag); font-weight: 500; line-height: 18px; color: var(--c-text-2); }
+.tw-row-t b { text-wrap: balance; font-size: var(--fs-body); font-weight: 800; line-height: 1.375rem; letter-spacing: -.02em; }
+.tw-row-t span { font-size: var(--fs-tag); font-weight: 500; line-height: 1.125rem; color: var(--c-text-2); }
 .tw-row-t em { font-weight: 800; color: var(--c-accent-ink); }
 .tw-row-cal { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: 0 -4px; border-radius: var(--rad-md); color: var(--c-text-2); }
 .tw-row-cal[aria-expanded="true"] { background: var(--c-text); color: var(--c-surface); }
@@ -70,15 +71,15 @@ html[data-tw-dragging], html[data-tw-dragging] * { cursor: grabbing !important; 
 @container tw-row (max-width: 350px) {
   .tw-row { gap: 7px; padding-left: 11px; }
   .tw-row .tw-min { text-align: right; }
-  .tw-row .tw-min small { display: block; margin: 0; line-height: 16px; }
+  .tw-row .tw-min small { display: block; margin: 0; line-height: 1rem; }
 }
 
 /* ── 날 고르기(요일 자리를 맞춘 두 줄) ── */
 .tw-days { container: tw-days / inline-size; display: flex; flex-direction: column; gap: var(--sp-2); padding: 10px; border: 2px solid var(--c-text); border-radius: var(--rad-lg); background: var(--c-surface); }
 .tw-days-week { display: flex; flex-direction: column; gap: 4px; }
-.tw-days-name { font-size: var(--fs-tag); font-weight: 700; line-height: 18px; color: var(--c-text-2); }
+.tw-days-name { font-size: var(--fs-tag); font-weight: 700; line-height: 1.125rem; color: var(--c-text-2); }
 .tw-days-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-.tw-day { grid-column: var(--tw-col); position: relative; display: flex; align-items: center; justify-content: center; min-height: 48px; border: 1.5px solid var(--c-line); border-radius: var(--rad-md); background: var(--c-surface); color: var(--c-text); font-size: var(--fs-sub); font-weight: 800; line-height: 18px; white-space: nowrap; }
+.tw-day { grid-column: var(--tw-col); position: relative; display: flex; align-items: center; justify-content: center; min-height: 48px; border: 1.5px solid var(--c-line); border-radius: var(--rad-md); background: var(--c-surface); color: var(--c-text); font-size: var(--fs-sub); font-weight: 800; line-height: 1.125rem; white-space: nowrap; }
 .tw-day[data-today] { border-color: color-mix(in srgb, var(--c-accent) 45%, var(--c-surface)); background: var(--c-accent-tint); color: var(--c-accent-ink); }
 .tw-day[aria-pressed="true"] { border-color: var(--c-text); background: var(--c-sunken); }
 .tw-day-dots { position: absolute; left: 0; right: 0; bottom: 4px; display: flex; justify-content: center; gap: 3px; }

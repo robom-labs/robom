@@ -13,7 +13,7 @@ const kmText = (km: number) => km.toFixed(1);
 const pad = (n: number) => String(n).padStart(2, "0");
 /** 훈련 나눔 순서와 이름(훈련 화면과 같은 이름). */
 const TYPE_ORDER: { key: RunType; name: string }[] = [
-  { key: "easy", name: RUN_TYPES.easy }, { key: "tempo", name: "템포런" }, { key: "long", name: RUN_TYPES.long },
+  { key: "easy", name: RUN_TYPES.easy }, { key: "tempo", name: "지속주" }, { key: "long", name: RUN_TYPES.long },
   { key: "recovery", name: RUN_TYPES.recovery }, { key: "test", name: RUN_TYPES.test },
 ];
 

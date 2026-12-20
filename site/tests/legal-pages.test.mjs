@@ -151,7 +151,7 @@ test("12/12 사실 고침 4 → DB 적용 날: 운영 DB 와 그 함수를 부�
   const runCaptions = PRIVACY.sections.find((section) => section.id === "collect").blocks.filter((block) => block.kind === "table").map((block) => block.caption);
   assert.ok(runCaptions.includes("달리기 기록(새 로봄 앱)") && !runCaptions.some((caption) => caption.includes("이 기기에 저장)")), "달리기 기록 표 이름: 서버에도 둠");
   // 계정 저장은 30일 알림 시행일(2027년 1월 13일)부터 — 날짜 없이 "로그인하면 … 계정에도 저장"이라고 쓰지 않아요.
-  assert.ok(privacy.includes("기록은 **이 기기**에 저장 · 2027년 1월 13일부터 로그인하면 앱 기록(타이머·워치)의 **요약**(끝난 시각·종류·거리·시간·느낌·케이던스·오르막·블록 결과)을 계정에도 저장 · 달린 길(좌표)·심박은 **기기에만** 둠 · 서버로 안 보냄."), "기록 요약은 시행일부터 계정에 · 길·심박은 기기에만");
+  assert.ok(privacy.includes("기록은 **이 기기**에 저장 · 2027년 1월 13일부터 로그인하면 앱 기록(타이머·워치)의 **요약**(끝난 시각·종류·거리·시간·느낌·케이던스·오르막·블록 결과)을 계정에도 저장 · 직접 적은 기록의 요약은 2027년 1월 20일부터 · 달린 길(좌표)·심박은 **기기에만** 둠 · 서버로 안 보냄."), "기록 요약은 시행일부터 계정에 · 길·심박은 기기에만");
   const logRunApp = await readFile(new URL("../../supabase/migrations/20261212110000_v2s_log_run_app.sql", import.meta.url), "utf8");
   assert.match(logRunApp, /activities_app_no_hr_check\s+check \(source not in \('APP_TIMER', 'HEALTH_CONNECT'\) or \(avg_hr is null and max_hr is null\)\)/, "앱 기록 심박은 서버가 거절(방침 \"심박은 기기에만\")");
   const appPrivacy = await readFile(new URL("../app/privacy/runningbom/page.tsx", import.meta.url), "utf8");
@@ -167,7 +167,7 @@ test("방침 30일 알림(2026년 12월 14일 → 2027년 1월 13일): 화면에
 
 test("방침 빠진 줄 정정(바로 시행): 화면 8번 표에 내 플랜 · 내 몸 값 줄 · 15번 바뀐 기록에 정정 줄", async () => {
   const html = await page("/privacy/");
-  for (const text of ["robom:plan:v2", "robom:me:v1", "robom:train-week:v1", "내 몸 값(몸무게·나이·최대 심박·안정 심박·최근 대회 기록·수준) · 이 기기에만, 서버로 안 보냄", "robom:today-done:v1", "빠진 줄 정정(바로 시행)", "로그아웃 때 같이 지움(이용자에게 유리)", "robom:meet-find:v1", "(옛 이름 robom:train:taste:v1도 같이 지움)", "(옛 이름 robom:level:v1도 같이 지움)"]) assert.ok(html.includes(text), `privacy 화면: ${text}`);
+  for (const text of ["robom:plan:v2", "robom:me:v1", "robom:train-week:v1", "내 몸 값(몸무게·나이·최대 심박·안정 심박·최근 대회 기록·수준) · 이 기기에 저장 · 최근 대회 기록만 2027년 1월 20일부터", "robom:today-done:v1", "빠진 줄 정정(바로 시행)", "로그아웃 때 같이 지움(이용자에게 유리)", "robom:meet-find:v1", "(옛 이름 robom:train:taste:v1도 같이 지움)", "(옛 이름 robom:level:v1도 같이 지움)"]) assert.ok(html.includes(text), `privacy 화면: ${text}`);
 });
 
 test("⑲-S3 사실(#237): 웹 위치 키는 lib/region-keys KEYS_WHEN_OFF 와 방침 8번 표가 똑같다 · 저장소·시간·지우는 때가 코드와 같다 · 아직 안 켠 ⑲ 기능은 방침에 없다", async () => {

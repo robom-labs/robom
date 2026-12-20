@@ -98,7 +98,7 @@ const server = externalBase ? null : await startStaticServer({ port });
 const browserName = process.env.BROWSER === "webkit" ? "webkit" : "chromium";
 const browser = await (browserName === "webkit" ? webkit : chromium).launch(process.env.PW_EXECUTABLE_PATH ? { executablePath: process.env.PW_EXECUTABLE_PATH } : {});
 try {
-  for (const [width, height] of [[390, 844], [1440, 900]]) {
+  for (const [width, height] of [[390, 844], [360, 640]]) { // 타이머는 휴대폰에서만
     const tag = `${width}`;
     // ① 칩을 바꾸면 목록이 바뀜.
     {
@@ -152,8 +152,11 @@ try {
       // 근력 줄을 시작해 근력 블록의 [다른 동작으로].
       await openRun(page, STRENGTH_LINE.id);
       await page.getByRole("button", { name: "▶ 시작" }).click();
+      await page.getByRole("button", { name: "바로 시작" }).click();
       await page.waitForFunction(() => document.querySelector(".sq")?.getAttribute("data-status") === "block");
-      await page.locator(".sq-ctrl").getByRole("button", { name: /끝내고 다음으로$/ }).click();
+      // 하나를 통째로 넘기는 단추는 순서 판 안에.
+      await page.locator(".sq-order").click();
+      await page.locator(".sq-sheet").getByRole("button", { name: /끝내고 다음으로$/ }).click();
       await page.getByRole("button", { name: /시작/ }).first().click();
       await page.waitForFunction(() => document.querySelector(".sq")?.getAttribute("data-tone") === "strength" && document.querySelector(".sq")?.getAttribute("data-status") === "block");
       const swap = page.locator('[data-kit-act="swap"]');

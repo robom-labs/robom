@@ -36,7 +36,7 @@ test("앞섬: 대회 날 > 도장 > 훈련 이름 > 그냥 종류", () => {
   assert.equal(RC.autoTitle({ date: D, items, race: "  ", stamp: "첫 5K" }), "12/12 토 · 첫 5K", "빈 대회 이름은 없는 것");
   assert.equal(RC.autoTitle({ date: D, items, race: null, stamp: "" }), "12/12 토 · 템포런 5.2km");
   assert.equal(RC.autoTitle({ date: D, items: [{ kind: "run", label: "  ", km: 5.2, sec: 1650 }] }), "12/12 토 · 러닝 5.2km", "빈 이름 = 종류 이름");
-  assert.equal(RC.autoTitle({ date: D, items: [{ kind: "walkrun", km: 3.1, sec: 1650 }] }), "12/12 토 · 걷뛰 3.1km");
+  assert.equal(RC.autoTitle({ date: D, items: [{ kind: "walkrun", km: 3.1, sec: 1650 }] }), "12/12 토 · 걷기·달리기 3.1km");
 });
 
 test("날짜 = 달린 날 · 한국 요일", () => {

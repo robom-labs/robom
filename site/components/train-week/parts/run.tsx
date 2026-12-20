@@ -22,7 +22,7 @@ const LONG_PRESS = 480;
 
 const weekdayOf = (date: string) => new Date(`${date}T00:00:00`).getDay();
 /** "2026-12-23" → "수 12/23" */
-const dayLabel = (date: string) => `${SUNDAY_FIRST[weekdayOf(date)]} ${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}`;
+export const dayLabel = (date: string) => `${SUNDAY_FIRST[weekdayOf(date)]} ${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}`;
 const spoken = (date: string) => `${Number(date.slice(5, 7))}월 ${Number(date.slice(8, 10))}일 ${SUNDAY_FIRST[weekdayOf(date)]}요일`;
 /** 기록 꼬리표 "10K 52분" · "한 번에 10분" */
 const fitText = (record: RecordView) => `${record.mode === "rec" ? record.distName : "한 번에"} ${record.nowText}`;
@@ -46,31 +46,28 @@ function IconMinus({ size = 18 }: { size?: number }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.8} strokeLinecap="round" aria-hidden="true" focusable="false"><path d="M5 12h14" /></svg>;
 }
 
-/** 자리에 맞춘 그릴 폭. 큰 그림을 줄여 넣으면 동그란 번호도 작아져서(12px 아래), 줄이는 대신 그 폭으로 다시 그려요.
- *  low = 높이도 정해진 자리(PC 폰). 그림 높이는 75 + 0.273 × 폭(TrackArt big)이고, 0.82 배까지는 번호가 12px 이상이에요. */
-function useFit(w: number, low: boolean) {
+/** 자리에 맞춘 그릴 폭. 큰 그림을 줄여 넣으면 동그란 번호도 작아져서(12px 아래), 줄이는 대신 그 폭으로 다시 그려요. */
+function useFit(w: number) {
   const ref = useRef<HTMLDivElement>(null);
   const [fit, setFit] = useState(w);
   useLayoutEffect(() => {
     const node = ref.current;
     if (!node) return;
     const measure = () => {
-      const { clientWidth, clientHeight } = node;
-      if (!clientWidth) return;
-      const most = low ? Math.min(clientWidth, (clientHeight / 0.82 - 75) / 0.273) : clientWidth;
-      setFit(Math.max(140, Math.floor(Math.min(w, most) / 4) * 4));
+      if (!node.clientWidth) return;
+      setFit(Math.max(140, Math.floor(Math.min(w, node.clientWidth) / 4) * 4));
     };
     measure();
     const watch = new ResizeObserver(measure);
     watch.observe(node);
     return () => watch.disconnect();
-  }, [w, low]);
+  }, [w]);
   return [ref, fit] as const;
 }
 
 /** 트랙 그림 한 장. w 는 가장 넓을 때의 폭이고, 자리가 좁으면 자리에 맞춰 줄어요. */
-export function Track({ item, w, quiet, low = false }: { item: RunItem; w: number; quiet?: boolean; low?: boolean }) {
-  const [ref, fit] = useFit(w, low);
+export function Track({ item, w, quiet }: { item: RunItem; w: number; quiet?: boolean }) {
+  const [ref, fit] = useFit(w);
   return <div className="tw-track" ref={ref} style={{ maxWidth: w }} data-quiet={quiet || undefined}><TrackArt steps={item.steps} mode="big" w={fit} still={quiet} noPins={quiet} label={`${item.name} 트랙`} /></div>;
 }
 
@@ -123,7 +120,7 @@ export function RecordLine({ api, layout }: Base) {
   const { record, recordOpen, setRecord } = api;
   const isRec = record.mode === "rec";
   const unit = isRec ? "기록" : "한 번에 달리는 시간";
-  const addGoal = () => setRecord({ goal: isRec ? Math.round(record.now * 0.96) : Math.max(30, record.now + 10) });
+  const addGoal = () => setRecord({ goal: record.nextGoal });
   return (
     <section className="tw-rec" data-layout={layout} data-open={recordOpen || undefined} aria-label="내 기록">
       <div className="tw-rec-line">
@@ -155,7 +152,7 @@ export function RecordLine({ api, layout }: Base) {
             <span className="tw-rec-field"><span className="tw-lab">지금</span><Stepper label={`지금 ${unit}`} value={record.nowText} onDown={() => api.stepNow(-1)} onUp={() => api.stepNow(1)} canDown={record.canNowDown} canUp={record.canNowUp} /></span>
             {record.goal !== null ? (
               <span className="tw-rec-field"><span className="tw-lab">목표</span><Stepper label={`목표 ${unit}`} value={record.goalText} onDown={() => api.stepGoal(-1)} onUp={() => api.stepGoal(1)} canDown={record.canGoalDown} canUp={record.canGoalUp} /><button type="button" className="tw-btn" onClick={() => setRecord({ goal: null })}>목표 빼기</button></span>
-            ) : <button type="button" className="tw-btn" onClick={addGoal}>목표 넣기</button>}
+            ) : <button type="button" className={record.passed ? "tw-btn tw-rec-next" : "tw-btn"} onClick={addGoal}>{record.passed ? `새 목표 ${record.nextGoalText}` : "목표 넣기"}</button>}
             <span className="tw-rec-field"><span className="tw-lab">주</span><Stepper label="일주일에 달리는 횟수" value={`${record.perWeek}번`} onDown={() => setRecord({ perWeek: record.perWeek - 1 })} onUp={() => setRecord({ perWeek: record.perWeek + 1 })} canDown={record.perWeek > 2} canUp={record.perWeek < 6} /></span>
           </div>
           {record.mid !== null && <button type="button" className="tw-rec-mid" onClick={() => setRecord({ goal: record.mid })}>먼저 {record.midText}</button>}
@@ -236,9 +233,9 @@ function useLongPress(run: () => void, on: boolean) {
 function Minutes({ item }: { item: RunItem }) {
   return <span className="tw-min">{isWhole(item) && <small>전체</small>}<b className="tw-num">{item.lock || item.min}</b>분</span>;
 }
-/** 줄 아래 글: 세기 · 페이스. 오늘 시간이 모자란 훈련은 "60분부터". */
+/** 줄 아래 글: 세기 · 페이스. 오늘 시간이 모자란 훈련은 "60분부터", 시간이 남아도 거기까지만 하는 훈련은 "40분까지". */
 function RowText({ item }: { item: RunItem }) {
-  return <><b>{item.name}</b><span>{item.lock > 0 ? <><em>{item.lock}분부터</em> · {item.effort}</> : paceLine(item)}</span></>;
+  return <><b>{item.name}</b><span>{item.lock > 0 ? <><em>{item.lock}분부터</em> · {item.effort}</> : item.cap ? <><em>{item.cap}분까지</em> · {paceLine(item)}</> : paceLine(item)}</span></>;
 }
 
 /** 러닝 한 줄(이름 · 분 · 세기 · 페이스 · [＋] · 달력 단추). 끌 수 있어요. 달력의 고르기 판은 target 날짜를 줘서 그날에 담아요. */
@@ -299,22 +296,18 @@ export function RunPanel({ api, layout }: Base) {
 
 // ── 훈련 상세 ──
 /** 순서 줄: 트랙 그림의 동그란 번호와 같은 번호 · 같은 색(track-art.css 의 구간 색). */
-/** 순서 줄(번호 · 이름 · 페이스). short(PC 폰)면 구간이 넷을 넘을 때 셋까지만 보이고 나머지는 "외 2". 낮은 창에서는 넷부터 둘만(run.css 가 고름). */
-export function StepRows({ item, short }: { item: RunItem; short?: boolean }) {
-  const rows = short && item.rows.length > 4 ? item.rows.slice(0, 3) : item.rows;
-  const left = item.rows.length - rows.length;
+/** 순서 줄(번호 · 이름 · 페이스). */
+function StepRows({ item }: { item: RunItem }) {
   const bar = (row: StepRow) => { const step = item.steps[row.n - 1]; return step ? `ta-k-${codeOf(step.kind, step.effort)}` : undefined; };
   return (
-    <ol className="tw-steps" data-many={(short && item.rows.length > 3) || undefined}>
-      {rows.map((row) => (
+    <ol className="tw-steps">
+      {item.rows.map((row) => (
         <li key={row.n}>
           <b className="tw-num tw-steps-n">{row.n}</b><i className={bar(row)} style={{ background: `var(--ta-c, var(--t-${row.tone}))` }} />
           <span className="tw-steps-t"><b>{row.label}</b>{row.sub && <span>{row.sub}</span>}</span>
           {row.pace ? <span className="tw-num tw-steps-p">{row.pace}</span> : row.effort && <span className="tw-lab">{row.effort}</span>}
         </li>
       ))}
-      {left > 0 && <li className="tw-steps-left">외 {left}</li>}
-      {short && item.rows.length > 3 && <li className="tw-steps-left" data-low="">외 {item.rows.length - 2}</li>}
     </ol>
   );
 }

@@ -154,7 +154,7 @@ test("넣기: 그날 블록 줄에 진짜 저장 — 달리기 + 앞뒤 흐린 �
   const kinds = lines[0].blocks.map((block) => `${block.kind}${block.suggested ? "?" : ""}`);
   assert.deepEqual(kinds, ["warmup?", "run", "cooldown?"]);
   const run = lines[0].blocks[1];
-  assert.equal(run.title, "템포런 40분");
+  assert.equal(run.title, "지속주 40분");
   assert.equal(run.workout.source, "fit");
   assert.deepEqual(run.workout.steps, workout.steps);
   assert.equal(B.lineMinutes(lines[0]), 40, "제안 블록은 분 셈 밖");

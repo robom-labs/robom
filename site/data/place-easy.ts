@@ -12,7 +12,7 @@ const data = raw as unknown as { asOf: string; source: string; labels: EasyLabel
 export const EASY_LABELS = data.labels;
 export const EASY_MODES: readonly { id: EasyMode; name: string }[] = [
   { id: "run", name: "달리기" },
-  { id: "runwalk", name: "걷뛰" },
+  { id: "runwalk", name: "걷기·달리기" },
   { id: "walk", name: "걷기" },
 ];
 export const PLACE_EASY_AS_OF = data.asOf;

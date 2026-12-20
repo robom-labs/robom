@@ -10,7 +10,7 @@ export const TOOL_GROUP_NAME: Record<ToolGroup, string> = { pace: "페이스 · 
 /** 탭(⑱-9): 입문 · 공통 · 고수. */
 export type ToolTier = "intro" | "common" | "pro";
 export const TOOL_TIERS: readonly ToolTier[] = ["intro", "common", "pro"];
-export const TOOL_TIER_NAME: Record<ToolTier, string> = { intro: "입문", common: "공통", pro: "고수" };
+export const TOOL_TIER_NAME: Record<ToolTier, string> = { intro: "처음", common: "공통", pro: "고수" };
 
 export type ToolDef = {
   slug: string;
@@ -49,7 +49,7 @@ export const TOOLS: readonly ToolDef[] = [
   { slug: "gap", group: "gear", tier: "pro", title: "언덕 보정", inputs: ["페이스", "경사"], me: [], ready: true },
   { slug: "shoes", group: "gear", tier: "common", title: "러닝화 주행거리", inputs: ["지금까지 km", "한 주에 달리는 km"], me: [], ready: true },
   // ── 입문 16(⑱-9 새로) ──
-  { slug: "walk-run", group: "first", tier: "intro", title: "걷뛰 타이머", inputs: ["전체 시간", "달리기 : 걷기"], me: [], ready: true },
+  { slug: "walk-run", group: "first", tier: "intro", title: "걷기·달리기 타이머", inputs: ["전체 시간", "달리기 : 걷기"], me: [], ready: true },
   { slug: "easy-pace", group: "first", tier: "intro", title: "내 편한 속도 찾기", inputs: ["숨", "그때 속도"], me: [], ready: true },
   { slug: "walk-tap", group: "first", tier: "intro", title: "내 걷기 빠르기", inputs: ["두드리기"], me: [], ready: true },
   { slug: "week-days", group: "first", tier: "intro", title: "주 몇 번 · 무슨 요일", inputs: ["주 몇 번", "안 되는 요일"], me: [], ready: true },

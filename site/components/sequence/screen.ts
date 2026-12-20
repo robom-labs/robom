@@ -1,7 +1,10 @@
 // 차례대로 진행 화면(⑱-16 · ⑱-17 · ⑱-5)이 읽는 모양 — 순수 함수만(시험이 바로 부름). 소리 · 화면 코드는 없어요.
 import { BLOCK_COLOR, type BlockKind, type Feel, type RunKind } from "@/lib/blocks/types";
 import type { Step, StepKind } from "@/lib/plan-engine/steps";
+import type { Zone } from "@/lib/run-theme";
 import type { SeqBlock, SeqCue, SeqPhase, SeqView } from "@/lib/sequence";
+import { paceSplit } from "@/lib/train-week/item";
+import { codeOf, type TrackCode } from "@/components/train/track-geometry";
 
 /** 위 점 줄 · 넘어가기 창에 쓰는 짧은 이름. */
 export const BLOCK_SHORT: Record<BlockKind, string> = { warmup: "준비", run: "러닝", walk: "걷기", drill: "드릴", strength: "근력", cooldown: "마무리", rest: "쉬기" };
@@ -110,6 +113,23 @@ export function phaseTone(block: Pick<SeqBlock, "kind" | "train"> | null, phase:
   return block.kind;
 }
 
+/** 트랙 구간 글자 → 테마의 구간 색(시안 ⑳-2 LETTER_ZONE). */
+const CODE_ZONE: Record<TrackCode, Zone> = { w: "green", e: "green", c: "green", l: "blue", j: "blue", t: "orange", i: "red", f: "red", k: "teal", r: "gold", R: "gold", x: "gray" };
+const TRAIN_ZONE: Record<RunKind, Zone> = { easy: "green", walkrun: "green", tempo: "orange", interval: "red", lsd: "blue", walkrunLong: "blue", recovery: "blue", race: "gold" };
+/** 위쪽 빛 · 트랙 · 칩에 쓰는 구간 색. 동작(근력 · 준비 · 마무리)은 빛 없이 테마의 고리 색이라 null. */
+export function zoneOf(block: Pick<SeqBlock, "kind" | "train"> | null, phase: Pick<SeqPhase, "kind" | "effort"> | null): Zone | null {
+  if (!block || isMoveBlock(block.kind)) return null;
+  if (phase?.kind) return CODE_ZONE[codeOf(phase.kind, phase.effort ?? 1)];
+  return block.kind === "walk" ? "teal" : (block.train && TRAIN_ZONE[block.train]) || "green";
+}
+
+/** 숫자 글꼴에서 글 너비(글자 크기의 몇 배인지). 큰 숫자를 칸에 꽉 차게 맞출 때 써요(Barlow Condensed 기울임 · 숫자 폭 같음). */
+export function emOf(text: string) {
+  let em = 0.05;
+  for (const ch of text) em += /\d/.test(ch) ? 0.482 : ch === ":" ? 0.266 : ch === "." ? 0.216 : ch === " " ? 0.2 : /[가-힣]/.test(ch) ? 0.95 : 0.5;
+  return Math.round(em * 1000) / 1000;
+}
+
 /** 블록 안 지난 비율(트랙 위 점 자리). */
 export function blockProgress(block: Pick<SeqBlock, "phases">, phaseIndex: number, doneInPhase: number) {
   const total = block.phases.reduce((sum, phase) => sum + phase.sec, 0);
@@ -123,32 +143,44 @@ export function stepsOf(block: Pick<SeqBlock, "phases">): Step[] {
   return block.phases.map((phase) => ({ kind: phase.kind ?? (phase.type === "rest" ? "walk" : "easy"), min: phase.sec / 60, effort: phase.effort ?? 1 }));
 }
 
-/** 달리기 · 걷기 블록: 큰 숫자 하나 + 작은 숫자 둘. */
-export function runNumbers(view: Pick<SeqView, "phase" | "left" | "nextPhase">, block: Pick<SeqBlock, "phases">, phaseIndex: number) {
+export type Cell = { label: string; value: string; skip?: boolean };
+/**
+ * 달리기 · 걷기 블록: 큰 숫자 하나(남은 시간) + 작은 칸 둘.
+ * 왼쪽 = 맞출 페이스(기록이 있을 때) → 전체 남은 시간 → 지난 시간, 오른쪽 = 다음(누르면 건너뛰기) → 끝나는 시각.
+ * 웹은 거리를 재지 않아서 지금 페이스 · 거리는 적지 않아요.
+ */
+export function runNumbers(view: Pick<SeqView, "phase" | "left" | "nextPhase">, block: Pick<SeqBlock, "phases">, phaseIndex: number, after: { next?: BlockKind | null; now?: number } = {}) {
   const phase = view.phase;
-  const after = block.phases.slice(phaseIndex + 1).reduce((sum, item) => sum + item.sec, 0);
-  return {
-    big: clock(view.left),
-    sub: phase ? `${phase.name}${phase.reps > 1 ? ` ${phase.rep}/${phase.reps}` : ""}` : "",
-    small: [
-      { label: "다음", value: view.nextPhase ? `${view.nextPhase.name} ${view.nextPhase.goal ?? spokenTime(view.nextPhase.sec)}` : "끝" },
-      { label: "남은 시간", value: clock(view.left + after) },
-    ],
-  };
+  const rest = block.phases.slice(phaseIndex + 1).reduce((sum, item) => sum + item.sec, 0);
+  const total = block.phases.reduce((sum, item) => sum + item.sec, 0);
+  const many = block.phases.length > 1;
+  const pace = phase?.pace ? paceSplit(phase.pace) : null;
+  const left: Cell = pace ? { label: `목표 페이스 ${pace.unit}`, value: pace.value } : many ? { label: "전체 남은 시간", value: clock(view.left + rest) } : { label: "지난 시간", value: clock(total - rest - view.left) };
+  const next = view.nextPhase ? `${view.nextPhase.name} ${view.nextPhase.goal ?? clock(view.nextPhase.sec)}` : after.next ? BLOCK_SHORT[after.next] : null;
+  const right: Cell = next ? { label: "다음", value: next, skip: true } : { label: "끝나는 시각", value: new Date((after.now ?? 0) + (view.left + rest) * 1000).toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Seoul" }) };
+  return { big: clock(view.left), name: phase?.name ?? "", rep: phase && phase.reps > 1 ? `${phase.rep}/${phase.reps}` : null, goal: phase?.goal ?? null, cells: [left, right] };
 }
 
-/** 동작 블록: 큰 타이머(남은 초 또는 횟수) · 세트 점 · 다음 동작. */
+/** 동작 블록: 큰 타이머(남은 초 또는 횟수) · 세트 · 다음 동작. 쉬는 동안은 이어서 할 동작(up)을 먼저 보여요. */
 export function moveNumbers(view: Pick<SeqView, "phase" | "left">, block: Pick<SeqBlock, "phases">, phaseIndex: number) {
   const phase = view.phase;
   const count = phase?.type === "work" && phase.count ? phase.count : null;
-  const next = block.phases.slice(phaseIndex + 1).find((item) => item.type === "work" && (item.name !== phase?.name || phase?.type === "rest"));
+  const dose = (item: SeqPhase) => (item.count ? `${item.count}회` : spokenTime(item.sec));
+  const later = block.phases.slice(phaseIndex + 1);
+  const upAt = phase?.type === "rest" ? later.findIndex((item) => item.type === "work") : -1;
+  const up = upAt >= 0 ? later[upAt] : null;
+  const shown = up ?? phase;
+  const next = later.slice(upAt + 1).find((item) => item.type === "work" && item.name !== shown?.name);
   return {
     big: count ? String(count) : clock(view.left),
     unit: count ? "회" : null,
     timer: clock(view.left),
-    sets: phase ? Array.from({ length: phase.reps }, (_, index) => (index + 1 < phase.rep ? "done" : index + 1 === phase.rep ? "now" : "todo")) : [],
-    side: phase?.side === "left" ? "왼쪽" : phase?.side === "right" ? "오른쪽" : null,
-    next: next ? { name: next.name, dose: next.count ? `${next.count}회` : spokenTime(next.sec), moveId: next.moveId } : null,
+    name: shown?.name ?? "",
+    up: up ? dose(up) : null,
+    sets: shown ? Array.from({ length: shown.reps }, (_, index) => (index + 1 < shown.rep ? "done" : index + 1 === shown.rep ? "now" : "todo")) : [],
+    set: shown && shown.reps > 1 ? `${shown.rep}/${shown.reps}세트` : null,
+    side: shown?.side === "left" ? "왼쪽" : shown?.side === "right" ? "오른쪽" : null,
+    next: next ? { name: next.name, dose: `${dose(next)}${next.reps > 1 ? ` × ${next.reps}` : ""}`, moveId: next.moveId } : null,
   };
 }
 

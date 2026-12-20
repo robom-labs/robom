@@ -7,7 +7,7 @@
 .tw-gym { container-type: inline-size; display: flex; flex-direction: column; gap: var(--sp-4); min-width: 0; color: var(--c-text); }
 .tw-gym-head { display: flex; align-items: center; gap: 10px; min-height: 48px; }
 .tw-gym-group { display: flex; flex-direction: column; gap: var(--sp-2); }
-.tw-gym-group h3, .tw-prog-choose h2 { font-size: var(--fs-body); font-weight: 800; line-height: 24px; letter-spacing: -.02em; }
+.tw-gym-group h3, .tw-prog-choose h2 { font-size: var(--fs-body); font-weight: 800; line-height: 1.5rem; letter-spacing: -.02em; }
 .tw-gym-group ul { display: grid; gap: var(--sp-2); align-items: start; }
 .tw-gym-group li { min-width: 0; }
 .tw-gym-dot { background: var(--t-strength); }
@@ -34,18 +34,18 @@
 .tw-gym-when { background: var(--t-strength-tint); color: var(--t-strength-ink); }
 .tw-gym-stats { display: flex; gap: var(--sp-2); }
 .tw-gym-stats > div { flex: 1; min-width: 0; padding: var(--sp-2) var(--sp-3); border: 1px solid var(--c-line); border-radius: var(--rad-md); background: var(--c-bg); }
-.tw-gym-stats dt { color: var(--c-text-2); font-size: var(--fs-tag); font-weight: 700; line-height: 18px; }
-.tw-gym-stats dd { font-size: var(--fs-tag); font-weight: 700; line-height: 30px; white-space: nowrap; }
+.tw-gym-stats dt { color: var(--c-text-2); font-size: var(--fs-tag); font-weight: 700; line-height: 1.125rem; }
+.tw-gym-stats dd { font-size: var(--fs-tag); font-weight: 700; line-height: 1.875rem; white-space: nowrap; }
 .tw-gym-stats .tw-num { margin-right: 3px; font-size: 1.625rem; }
 /* 동작 칸: 가장 긴 이름("옆으로 누워 다리 들기")이 한 줄에 드는 폭에서만 칸을 나눠요.
    좁으면(PC 1280 · 태블릿 세로 · 폰 360 아래) 한 줄에 하나: 번호 | 이름 / 짧은 말 … 횟수. */
 .tw-gym-moves { display: grid; gap: var(--sp-2); cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .tw-gym-moves li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 2px 8px; padding: 10px; border-radius: var(--rad-md); background: var(--t-strength-tint); }
-.tw-gym-moves li > b { font-size: var(--fs-body); font-weight: 800; line-height: 21px; letter-spacing: -.02em; }
+.tw-gym-moves li > b { font-size: var(--fs-body); font-weight: 800; line-height: 1.3125rem; letter-spacing: -.02em; }
 .tw-gym-moves li > b { grid-area: 1 / 2 / auto / -1; }
-.tw-gym-moves small { grid-area: 2 / 2; color: var(--c-text-2); font-size: var(--fs-tag); font-weight: 500; line-height: 18px; }
+.tw-gym-moves small { grid-area: 2 / 2; color: var(--c-text-2); font-size: var(--fs-tag); font-weight: 500; line-height: 1.125rem; }
 .tw-gym-no { grid-area: 1 / 1 / 3 / auto; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--t-strength); color: var(--t-strength-on); font-size: var(--fs-body); }
-.tw-gym-amount { grid-area: 2 / 3; white-space: nowrap; font-size: var(--fs-tag); font-weight: 700; line-height: 20px; color: var(--c-text-2); }
+.tw-gym-amount { grid-area: 2 / 3; white-space: nowrap; font-size: var(--fs-tag); font-weight: 700; line-height: 1.25rem; color: var(--c-text-2); }
 .tw-gym-amount b { margin-right: 4px; color: var(--t-strength-ink); font-size: .9375rem; font-weight: 800; }
 @container (min-width: 310px) {
   .tw-gym-moves { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -146,7 +146,7 @@
 .tw-prog-info { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .tw-prog-info h2 { font-size: var(--fs-title); outline-offset: 4px; }
 .tw-prog-info dl > div { display: flex; align-items: center; gap: 10px; min-height: 36px; }
-.tw-prog-info dt { flex: none; width: 44px; color: var(--c-text-2); font-size: var(--fs-sub); font-weight: var(--fw-bold); }
+.tw-prog-info dt { flex: none; width: 2.75rem; color: var(--c-text-2); font-size: var(--fs-sub); font-weight: var(--fw-bold); }
 .tw-prog-info dd { flex: 1; display: flex; align-items: center; gap: 6px; font-size: var(--fs-body); font-weight: var(--fw-heavy); }
 .tw-prog-info small { color: var(--c-text-2); font-size: var(--fs-sub); font-weight: var(--fw-bold); }
 .tw-prog-info small[data-left] { color: var(--c-accent-ink); }
@@ -165,8 +165,8 @@
   .tw-prog-day { grid-area: 1 / 1; }
   .tw-prog-row > .tw-dot { grid-area: 2 / 1; justify-self: center; }
   .tw-prog-row > .tw-row-t { grid-area: 1 / 2 / 3 / 4; }
-  .tw-prog-row > .tw-min { grid-area: 2 / 3; align-self: end; line-height: 18px; }
-  .tw-prog-row > .tw-min .tw-num { font-size: var(--fs-subtitle); line-height: 18px; }
+  .tw-prog-row > .tw-min { grid-area: 2 / 3; align-self: end; line-height: 1.125rem; }
+  .tw-prog-row > .tw-min .tw-num { font-size: var(--fs-subtitle); line-height: 1.125rem; }
   .tw-prog-row > :last-child { grid-area: 1 / 4 / 3 / auto; }
   .tw-prog-effort { display: none; }
 }

@@ -15,6 +15,7 @@ import { exampleOf, useRunner } from "@/lib/runner";
 import { AccountActions } from "@/components/auth/AccountActions";
 import { providerInfo } from "@/lib/auth";
 import { useSession } from "@/lib/auth/session";
+import { usePhone } from "@/lib/use-phone";
 import { useLocation } from "@/lib/region-store";
 import { fullName, useWhere } from "@/lib/here";
 import { LocateChip } from "@/components/region/LocateChip";
@@ -30,6 +31,7 @@ import { useRobomApp } from "@/components/app/HealthButton";
 import { DEFAULT_DISPLAY, DISPLAY_OPTIONS, samePrefs, saveDisplayPrefs, useDisplayPrefs, type DisplayPrefs } from "./display-prefs";
 
 // 설정 › 근력 그림 4칸(사전 동작 그림)은 그 칸을 열 때만 받아요.
+const ThemePicker = lazy(() => import("@/components/sequence/ThemePicker").then((mod) => ({ default: mod.ThemePicker })));
 const SetupTiles = lazy(() => import("@/components/kit/SetupTiles").then((mod) => ({ default: mod.SetupTiles })));
 
 const ALL_SECTIONS = [
@@ -168,6 +170,7 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
   const [draft, setDraft] = useState<DisplayPrefs | null>(null);
   const [saveFailed, setSaveFailed] = useState(false);
   const current = draft ?? saved;
+  const phone = usePhone();
   const dirty = draft !== null && !samePrefs(draft, saved);
   const pick = <K extends keyof DisplayPrefs>(key: K, value: DisplayPrefs[K]) => { setDraft({ ...current, [key]: value }); setSaveFailed(false); };
   const save = () => {
@@ -255,7 +258,7 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
                   <circle cx="22" cy="64" r="4.5" fill="#1fbf75" stroke="#fff" strokeWidth="2" />
                 </svg>
                 <div className="st-merged-t">
-                  <b>템포런 35분</b>
+                  <b>지속주 35분</b>
                   <small><StoryDate iso="2026-12-03" /> 오후 7:12 · 망원한강공원</small>
                   <p className="st-merged-n"><span><b className="num">6.21</b>km</span><span><b className="num">35:02</b></span><span><b className="num">5:39</b>/km</span><span><b className="num">156</b>심박</span></p>
                   <p className="st-merged-src"><span><i style={{ background: "var(--blue)" }} />갤럭시 워치 · 거리·심박·시간</span><span><i style={{ background: "var(--coral)" }} />로봄 · 달린 길·구간·목표 페이스</span></p>
@@ -347,6 +350,8 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
                   </li>
                 );
               })}
+              {/* 타이머는 휴대폰에서만 나와서 테마도 휴대폰에서만 골라요(누르면 바로 저장). */}
+              {phone && <li className="st-row st-row--col"><div className="st-row-t"><b>달리기 화면 테마</b></div>{active === "display" && <Suspense fallback={null}><ThemePicker /></Suspense>}</li>}
               <Row title="날씨 동네" sub="러닝 점수·대회 순서·장소"><span className="st-val">{region.label}</span><OverlayButton overlay="region" className="ui-btn ui-btn--secondary ui-btn--sm">바꾸기</OverlayButton></Row>
               {WEB_LOCATE_ENABLED && loc.status !== "unsupported" && (
                 // 0-B 위치 한 창구: 누를 때만 묻고, 좌표는 이 기기에서만 · 서버엔 시·군·구만. 막혔으면 "허락하는 법".

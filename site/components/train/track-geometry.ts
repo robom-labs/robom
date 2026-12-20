@@ -44,7 +44,7 @@ export function codeOf(kind: StepKind, effort: number): TrackCode {
 }
 
 export type Pt = { x: number; y: number; /** 달리는 방향(도, 화면 기준) */ a: number };
-export type Stadium = { pt: (t: number, r: number) => Pt; arc: (t0: number, t1: number, r: number) => string; L: number };
+export type Stadium = { pt: (t: number, r: number) => Pt; arc: (t0: number, t1: number, r: number) => string; /** 모서리가 둥근 띠(안쪽 줄 · 바깥 줄 · 모서리 반지름). 같은 색 선(2r)을 둘러 둥글게 해요. */ band: (t0: number, t1: number, r0: number, r1: number, round: number) => string; L: number };
 
 const f2 = (n: number) => n.toFixed(2);
 
@@ -83,7 +83,23 @@ export function stadium(cx: number, cy: number, S: number, R0: number): Stadium 
     }
     return out.join(" ");
   };
-  return { pt, arc, L };
+  const band = (t0: number, t1: number, r0: number, r1: number, round: number) => {
+    const [a, b, lo, hi] = [t0 + round / L, t1 - round / L, r0 + round, r1 - round];
+    if (b <= a || hi <= lo) return "";
+    const back: string[] = [];
+    let prev = b * L;
+    const start = pt(b, lo);
+    back.push(`L${f2(start.x)} ${f2(start.y)}`);
+    for (const c of [...cuts.filter((cut) => a * L < cut && cut < b * L).reverse(), a * L]) {
+      const mid = (prev + c) / 2;
+      const p = pt(c / L, lo);
+      const curve = (cuts[0] < mid && mid <= cuts[1]) || (cuts[2] < mid && mid <= cuts[3]);
+      back.push(curve ? `A${f2(lo)} ${f2(lo)} 0 0 1 ${f2(p.x)} ${f2(p.y)}` : `L${f2(p.x)} ${f2(p.y)}`);
+      prev = c;
+    }
+    return `${arc(a, b, hi)} ${back.join(" ")}z`;
+  };
+  return { pt, arc, band, L };
 }
 
 export type Seg = {

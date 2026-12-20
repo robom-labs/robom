@@ -70,7 +70,7 @@ test("/me/ 는 위 띠·왼쪽 2/3·오른쪽 1/3·아래 묶음과 보드 숫�
   const prof = text(block(main, '<section class="ui-card me-prof"'));
   for (const word of ["피리", "새벽 러너", "서울 마포구", "함께한 지 2년 3개월", "대표 배지", "2,416", "352", "18", "/ 38"]) assert.ok(prof.includes(word), `프로필: ${word}`);
   const lv = text(block(main, '<section class="ui-card me-lv"'));
-  for (const word of ["Lv.", "23", "2,340", "/ 2,600 XP", "260 XP", "26km 남음", "달리기 · 플랜 지키기 · 배지", "러닝 실력", "헬스 실력"]) assert.ok(lv.includes(word), `레벨: ${word}`);
+  for (const word of ["Lv.", "23", "2,340", "/ 2,600 XP", "260 XP", "26km 남음", "달리기 · 플랜 지키기 · 배지", "러닝 기록", "헬스 기록"]) assert.ok(lv.includes(word), `레벨: ${word}`);
   // 왼쪽·오른쪽 칸과 순서.
   const left = block(main, '<div class="me-l"');
   const right = block(main, '<div class="me-r"');

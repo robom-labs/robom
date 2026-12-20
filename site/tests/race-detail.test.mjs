@@ -50,7 +50,8 @@ test("대회 상세: 207개 모두 같은 틀로 그려지고 지어낸 숫자�
     // §53(12/8 밤): 자료 기준 띠·"확인한 곳" 은 뺐다(작은 글씨는 자료 안내 모음으로). 플랜 만들기 링크는 모든 대회에 하나.
     assert.doesNotMatch(visible, /자료 기준 \d+월|확인한 곳|rd-source/, `${race.id}: 작은 글씨 없음`);
     assert.equal(count(visible, 'class="ui-btn ui-btn--secondary ui-btn--block rd-plan-link"'), 1, `${race.id}: 플랜 만들기 링크`);
-    assert.match(visible, /href="\/plan\/new\/[^"]*"[^>]*>이 대회로 플랜 만들기</, `${race.id}: 플랜 링크 주소`);
+    assert.ok(new RegExp(`href="/train/\\?race=${race.id}(&amp;dist=[a-z0-9,]+)?#program"[^>]*>이 대회로 프로그램 짜기<`).test(visible), `${race.id}: 플랜 링크 = 훈련 › 프로그램`);
+    assert.doesNotMatch(visible, /\/plan\/new\//, `${race.id}: 옛 플랜 만들기로 가는 길 없음`);
     assert.equal(visible.includes('class="rd-hero-warn"'), Boolean(race.organizerCheck), `${race.id}: 주최 측 확인 줄`);
     assert.ok(visible.includes(`href="${amp(race.officialUrl)}"`), `${race.id}: 공식 사이트`);
     // 산호색 주 버튼은 머리에 하나(휴대폰은 같은 버튼이 아래에 붙고 머리 것은 숨는다).

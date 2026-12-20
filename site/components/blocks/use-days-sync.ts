@@ -3,6 +3,7 @@
 // 저장은 저절로(전송 단추 없음). 상태는 이 파일의 작은 가게에 두고 useSyncExternalStore 로 읽어요(효과 안에서 setState 안 함).
 // "폰과 맞춰짐 ✓"는 lib/blocks/sync 의 daysSyncText(status) 가 synced(pushDays ok · 못 보낸 것 0)일 때만 줘요.
 import { useEffect, useSyncExternalStore } from "react";
+import { useServerSave } from "@/components/account/use-server-save";
 import { useSession } from "@/lib/auth/session";
 import { getLiveDb } from "@/lib/live";
 import { serverSaveOn } from "@/lib/live/server-save";
@@ -13,7 +14,7 @@ export type DaysSyncView = { status: DaysSyncStatus; text: string; busy: boolean
 
 const IDLE: DaysSyncView = { status: "local", text: daysSyncText("local"), busy: false, skipped: 0 };
 let view: DaysSyncView = IDLE;
-let running: Promise<void> | null = null;
+let running: Promise<DaysSyncStatus> | null = null;
 let again = false;
 let writing = false;
 const listeners = new Set<() => void>();
@@ -27,9 +28,9 @@ const subscribe = (listener: () => void) => {
 };
 
 /** 한 번 맞추기(겹치면 끝난 뒤 한 번 더). 기다리는 동안 기기 줄이 바뀌었으면 그 위에 합쳐요(나중 updatedAt 이 남음). */
-export function runDaysSync(): Promise<void> {
+export function runDaysSync(): Promise<DaysSyncStatus> {
   // 새 서버 저장 스위치가 꺼져 있으면(방침 30일 알림 전) 서버를 안 불러요 — 블록 줄은 기기에만.
-  if (!serverSaveOn()) return Promise.resolve();
+  if (!serverSaveOn()) return Promise.resolve("local");
   if (running) {
     again = true;
     return running;
@@ -51,6 +52,7 @@ export function runDaysSync(): Promise<void> {
       }
       setView({ status: result.status, text: daysSyncText(result.status), busy: false, skipped: result.skipped.length });
     } while (again);
+    return view.status;
   })().finally(() => {
     running = null;
   });
@@ -61,7 +63,8 @@ export function runDaysSync(): Promise<void> {
 export function useDaysSync(): DaysSyncView {
   const session = useSession();
   // 스위치가 꺼져 있으면 손님처럼(기기에만 · "이 기기에 저장됨") — "폰과 맞춰짐"은 안 나와요.
-  const signedIn = session.status === "signed-in" && serverSaveOn();
+  const saving = useServerSave();
+  const signedIn = session.status === "signed-in" && saving;
   useEffect(() => {
     if (!signedIn) return;
     void runDaysSync();

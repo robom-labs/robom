@@ -550,8 +550,9 @@ try {
       await page.locator('.mc-join button:has-text("들어가기")').click();
       const limit = page.locator("dialog.ui-modal[open]");
       assert.equal(await limit.locator("h2").innerText(), "톡방 3개가 다 찼어요", `${width}: 한도 창`);
-      assert.match(await limit.locator(".mc-limit-pm").innerText(), /톡방 3\/3 · 프리미엄은 30개/, `${width}: 한도 창 프리미엄 30`);
-      assert.equal(await limit.locator(".ui-btn--primary").innerText(), "오픈하면 알림 받기", `${width}: 오픈 전 주 버튼`);
+      // 프리미엄은 통째로 숨김(PREMIUM_VISIBLE=false): 한도 숫자만 있고 프리미엄 글 · 알림 받기 버튼은 없어요.
+      assert.equal(await limit.locator(".mc-limit-pm").innerText(), "톡방 3/3", `${width}: 한도 창 숫자`);
+      assert.doesNotMatch(await limit.innerText(), /프리미엄|오픈하면 알림 받기/, `${width}: 한도 창에 프리미엄 글 없음`);
       await limit.locator('button[aria-label="닫기"]').click();
       assert.equal(await noOverflow(page), true, `${width}: 방 창 가로 스크롤(누른 뒤)`);
     });

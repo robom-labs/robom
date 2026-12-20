@@ -16,7 +16,7 @@ import { meetPlace, whenOf, type Meet } from "@/data/meet-preview";
 import type { Place } from "@/data/places";
 import { readMe, subscribeMe, mePaces } from "@/lib/me-values";
 import {
-  DAY_OPTIONS, EMPTY_FILTER, FILTER_GROUPS, GROUP_LABEL, PACE_OPTIONS, RADIUS_OPTIONS, RUN_OPTIONS, TIME_OPTIONS,
+  DAY_OPTIONS, EMPTY_FILTER, FILTER_GROUPS, GROUP_LABEL, isWalkRun, PACE_OPTIONS, RADIUS_OPTIONS, RUN_OPTIONS, TIME_OPTIONS, WALKRUN_NAME,
   FIND_STORAGE_KEY, applyFilter, awayText, chipLabel, dateBlock, dateLine, filterCount, filterWords, groupOn, kstDate, paceMark, paceOptionOf, paceRange, parseFilter, regionsInBounds, regionsNear, regionChunks,
   runKmTag, saveFilter, sortItems, timeRange, toggleIn, widerRadius,
   type FilterGroup, type FindItem, type MeetDate, type MeetFilter, type PaceOption, type Sort,
@@ -452,7 +452,7 @@ function FilterSheet({ group, filter, setFilter, onClose, myPace, myPaceSec, tot
       <>
         {myPace && myPaceSec && chip(<><IcUsers size={16} />내 페이스<b className="num">{paceMark(myPaceSec)}</b>{filter.paces.length === 1 && filter.paces[0] === myPace && <IcCheck size={16} />}</>,
           filter.paces.length === 1 && filter.paces[0] === myPace, () => setFilter({ ...filter, paces: filter.paces.length === 1 && filter.paces[0] === myPace ? [] : [myPace] }), "mine", true)}
-        {PACE_OPTIONS.map(({ key }) => chip(key, filter.paces.includes(key), () => setFilter({ ...filter, paces: toggleIn(filter.paces, key) }), key))}
+        {PACE_OPTIONS.map(({ key }) => chip(isWalkRun(key) ? WALKRUN_NAME : key, filter.paces.includes(key), () => setFilter({ ...filter, paces: toggleIn(filter.paces, key) }), key))}
       </>
     );
     if (item === "runs") body = RUN_OPTIONS.map(({ key }) => chip(key, filter.runs.includes(key), () => setFilter({ ...filter, runs: toggleIn(filter.runs, key) }), key));

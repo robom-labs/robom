@@ -1,3 +1,4 @@
+// 옛 주소: 열면 곧바로 훈련 › 프로그램(/train/#program)으로 넘겨요(QA U4 · lib/train-week/race-link). 아래 옛 화면 코드는 지우지 않고 둬요.
 // 맞춤 플랜 만들기(/plan/new): 거리·목표 기록·대회 날·주 횟수·지금 실력을 고르면 브라우저에서 바로 플랜을 짜서 보여 준다.
 // ?step= 이면 플랜 시작하기 4단계. 저장은 이 기기(lib/plan-store) → 내 플랜 판. 회원도 같은 화면(미리 보기 가림 없음).
 import type { Metadata } from "next";
@@ -5,6 +6,7 @@ import { AppShell } from "@/components/shell";
 import { DIST_GROUP, DISTS, type Dist } from "@/data/plan-maker";
 import { RACES, RACES_TODAY, upcomingRaces } from "@/data/races";
 import { pageMeta } from "@/lib/seo";
+import { OLD_PLAN_SCRIPT } from "@/lib/train-week/race-link";
 import type { RacePick } from "./PlanMaker";
 import { PlanNew } from "./PlanNew";
 import "../plan.css";
@@ -23,6 +25,7 @@ const RACE_PICKS = Object.fromEntries(DISTS.map((dist) => [dist, upcoming.filter
 export default function PlanNewPage() {
   return (
     <AppShell active="plan">
+      <script dangerouslySetInnerHTML={{ __html: OLD_PLAN_SCRIPT }} />
       <PlanNew races={RACE_PICKS} />
     </AppShell>
   );

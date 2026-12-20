@@ -14,7 +14,7 @@ import type { ItemKind } from "./types";
 
 export const TITLE_MAX = 60;
 
-export const KIND_LABEL: Record<ItemKind, string> = { run: "러닝", walk: "걷기", walkrun: "걷뛰", strength: "근력" };
+export const KIND_LABEL: Record<ItemKind, string> = { run: "러닝", walk: "걷기", walkrun: "걷기·달리기", strength: "근력" };
 
 /** raceForRun(…) 의 답(#239 RunRace 중 쓰는 두 칸) → 제목의 대회 자리 글. 없으면 null. 이 폴더 밖을 불러오지 않으려고 모양만 받아요. */
 export function raceTitleText(race: { titleName: string; distance?: string | null } | null | undefined): string | null {

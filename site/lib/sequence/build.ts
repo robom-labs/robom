@@ -5,8 +5,8 @@ import type { PaceOf, StepKind } from "../plan-engine/steps";
 import { runPhases, type Phase } from "../train-timer";
 import type { Block, BlockKind, BlockLine, MoveRef, RunKind } from "../blocks/types";
 
-/** 차례 하나: train-timer 의 Phase + 양쪽 동작의 쪽 · 동작 id · [한 번 더]로 더한 것 · 거리로 정한 구간의 거리 글("400m"). */
-export type SeqPhase = Phase & { side?: "left" | "right"; moveId?: string; extra?: boolean; goal?: string };
+/** 차례 하나: train-timer 의 Phase + 양쪽 동작의 쪽 · 동작 id · [한 번 더]로 더한 것 · 거리로 정한 구간의 거리 글("400m") · 맞출 페이스 글("5:50~6:40/km"). */
+export type SeqPhase = Phase & { side?: "left" | "right"; moveId?: string; extra?: boolean; goal?: string; pace?: string };
 
 /** train = 훈련 종류(이지런 · 지속주 …): 훈련 화면과 같은 색을 고를 때 봐요. */
 export type SeqBlock = { id: string; kind: BlockKind; title: string; min: number; phases: SeqPhase[]; train?: RunKind };
@@ -22,6 +22,8 @@ export type BuildOptions = {
   nameOf?: (kind: StepKind) => string;
   /** 거리로 정한 구간의 거리 글(km · 마일 설정). 없으면 "400m". */
   goalOf?: (m: number) => string;
+  /** 구간 종류 → 맞출 페이스 글. 기록이 없으면 빈 글(화면에 안 보여요). */
+  paceTextOf?: (kind: StepKind) => string;
 };
 
 const whole = (sec: number) => Math.max(1, Math.round(sec));
@@ -51,11 +53,12 @@ export function blockPhases(block: Block, options: BuildOptions = {}): SeqPhase[
   if ((block.kind === "run" || block.kind === "walk") && workout && workout.steps.length > 0) {
     const fallback: PaceOf = (kind) => (workout.mode === "walk" || kind === "walk" ? WALK_PACE : DEFAULT_RUN_PACE);
     const phases = runPhases(workout.steps, options.paceOf ?? fallback);
-    const { nameOf, goalOf = (m: number) => `${m}m` } = options;
+    const { nameOf, goalOf = (m: number) => `${m}m`, paceTextOf } = options;
     if (phases.length) return phases.map((phase) => {
       const step = workout.steps[phase.group];
       const m = phase.type === "rest" ? step?.rest?.m : step?.m;
-      return { ...phase, ...(nameOf && phase.kind ? { name: nameOf(phase.kind) } : {}), ...(m != null ? { goal: goalOf(m) } : {}) };
+      const pace = phase.kind ? paceTextOf?.(phase.kind) : "";
+      return { ...phase, ...(nameOf && phase.kind ? { name: nameOf(phase.kind) } : {}), ...(m != null ? { goal: goalOf(m) } : {}), ...(pace ? { pace } : {}) };
     });
   }
   if (block.moves && block.moves.length > 0) {

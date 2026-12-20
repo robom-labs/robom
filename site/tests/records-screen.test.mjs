@@ -202,35 +202,18 @@ test("이 훈련 했어요?: 워치 기록이 그날 블록과 비슷하면 한 
   assert.equal(S.matchQuestion([{ ...watch, sec: block.min * 60 * 2 }], lines), null);
 });
 
-// ── 내 수준 ──
-test("내 수준 카드: 지금 수준 = 고른 것 > 플랜, 다를 때만 묻고 거절은 기억", () => {
-  const stored = plan();
-  assert.equal(S.currentLevel(null, stored), stored.plan.level + 3);
-  assert.equal(S.currentLevel(6, stored), 6);
-  assert.equal(S.currentLevel(null, null), null);
+// ── 내 기록 다시 보기 ──
+test("내 기록 카드: 최근 6주가 적어 둔 기록보다 빠를 때만 묻고 거절은 기억", () => {
+  const view = { mode: "rec", dist: "10k", distName: "10K", now: 50, fresh: false };
   const runs = [rec({ id: "a", date: "2026-12-01", km: 10, sec: 2700 }), rec({ id: "b", date: "2026-12-05", km: 6, sec: 2160 })];
-  const card = S.levelCard(runs, TODAY, 3, null);
-  assert.equal(card.result.weeklyKm > 0, true);
-  assert.ok(card.offer && card.offer.up, "입문보다 빠른 10K 45분 → 올릴까요?");
-  assert.match(card.offer.text, /올릴까요\?$/);
-  const same = S.levelCard(runs, TODAY, card.offer.to, null);
-  assert.equal(same.offer, null, "같으면 안 물음");
-  const no = { askedAt: TODAY, to: card.offer.to, answer: "no" };
-  assert.equal(S.levelCard(runs, TODAY, 3, no).offer, null, "거절은 6주 기억");
-  const unknown = S.levelCard(runs, TODAY, null, null);
-  assert.match(unknown.offer.text, /정할까요\?$/);
-  assert.equal(S.levelCard(runs, TODAY, null, no).offer, null);
-});
-
-test("내 수준 저장: 내 값(me-values) fitLevel 칸, 다른 칸은 그대로 · 틀린 수준은 버림", async () => {
-  const M = await import("../lib/me-values/index.ts");
-  const me = { race: { km: 10, sec: 3000 }, age: 40 };
-  const next = S.withFitLevel(me, 5);
-  assert.deepEqual(M.cleanMe(next), { race: { km: 10, sec: 3000 }, age: 40, fitLevel: 5 });
-  assert.equal(M.cleanMe({ fitLevel: 9 }).fitLevel, undefined);
-  assert.equal(M.cleanMe({ fitLevel: 2.5 }).fitLevel, undefined);
-  assert.equal(M.parseMe(JSON.stringify(S.withFitLevel({}, 0))).fitLevel, 0);
-  assert.equal(S.currentLevel(M.parseMe(JSON.stringify(next)).fitLevel ?? null, null), 5);
+  const card = S.recordCard(runs, TODAY, view, null);
+  assert.ok(card.result.weeklyKm > 0);
+  assert.equal(card.offer.to, 45);
+  assert.equal(card.offer.text, "10K 45분으로 바꿀까요?");
+  assert.equal(S.recordCard(runs, TODAY, { ...view, now: 45 }, null).offer, null, "같으면 안 물음");
+  const no = { askedAt: TODAY, to: 45, answer: "no" };
+  assert.equal(S.recordCard(runs, TODAY, view, no).offer, null, "거절은 6주 기억");
+  assert.equal(S.recordCard(runs, TODAY, { ...view, fresh: true }, null).offer.text, "10K 45분으로 정할까요?");
 });
 
 test("지우기: 카드 하나 = 기기 기록 id(묶이면 둘) → 진짜로 빠지고, 되돌리기로 돌아옴", () => {

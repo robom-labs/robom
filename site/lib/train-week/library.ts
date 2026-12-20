@@ -32,7 +32,7 @@ const ROWS: readonly (readonly [string, TagKey, string, number])[] = [
   ["novice-1min-x8", "iv", "1분 인터벌 × 8", 39],
   ["novice-hill-30s-x6", "hl", "언덕 인터벌 30초 × 6", 31],
   ["novice-lsd-60", "ls", "60분 LSD", 60],
-  ["novice-long-75", "ls", "75분 롱런", 75],
+  ["novice-long-75", "ls", "75분 LSD", 75],
   ["novice-recovery-25", "rc", "25분 회복런", 25],
   ["novice-recovery-run-walk", "rc", "5분 달리기 + 1분 걷기 × 5", 29],
   ["novice-5k-time-trial", "rp", "5K TT", 54],
@@ -168,7 +168,7 @@ export function nameOfSteps(steps: readonly Step[], kind: string): { tag: TagKey
   if (long) {
     const finish = body.find((step) => FAST.has(step.kind));
     const tail = finish ? ` + ${finish.kind === "tempo" ? "지속주" : "대회 페이스"} ${amount(finish)}` : "";
-    return { tag: "ls", name: `${amount(long)} 롱런${tail}` };
+    return { tag: "ls", name: `${amount(long)} ${tail ? "롱런" : "LSD"}${tail}` };
   }
 
   const main = body.find((step) => FAST.has(step.kind));

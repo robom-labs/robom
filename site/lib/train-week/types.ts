@@ -35,6 +35,8 @@ export type RunItem = {
   rows: readonly StepRow[];
   /** 오늘 시간이 모자랄 때 필요한 분(0 = 됨). 누르면 그 분으로 담겨요. */
   lock: number;
+  /** 고른 시간보다 짧게 끝나는 훈련의 가장 긴 분("40분까지"). 시간을 다 쓰면 없음 */
+  cap?: number;
   workout: BlockWorkout;
 };
 
@@ -76,8 +78,10 @@ export type DayCell = {
   /** 예전 화면에서 하루에 두 번 넣은 러닝 등(보이고 뺄 수만 있음) */
   extra: readonly CellRun[];
   gyms: readonly CellGym[];
-  /** 본 운동 분(준비 운동 · 마무리 뺀 값) */
+  /** 본 운동 분(준비 운동 · 마무리 뺀 값). 내 러닝이 없는 날은 프로그램 훈련까지 더한 값(폰에 담기는 것과 같게) */
   min: number;
+  /** 짠 것 없이 기록만 있는 날: "5km · 33분"(없으면 빈 글) */
+  log: string;
   empty: boolean;
   /** "내일 인터벌" · 없으면 빈 글 */
   warn: string;
@@ -95,8 +99,10 @@ export type WeekView = {
   cells: readonly DayCell[];
   /** 비어 있어 [내 기록에 맞게 채우기] · [지난주 그대로]를 보일 주 */
   canFill: boolean;
-  /** 지난주에 옮길 것이 있을 때만 [지난주 그대로] */
+  /** 바로 앞 주에 옮길 것이 있을 때만 [지난주 그대로] */
   canCopy: boolean;
+  /** 그 단추의 이름: 다음 주 줄에서는 "이번 주 그대로" */
+  copyName: string;
 };
 
 // ── 폰(오늘) ──
@@ -138,6 +144,11 @@ export type RecordView = {
   /** "52분" · "1시간 55분" */
   nowText: string;
   goalText: string;
+  /** 적어 둔 목표를 지금 기록이 따라잡음: 새 목표를 권해요 */
+  passed: boolean;
+  /** [목표 넣기]로 들어갈 값 */
+  nextGoal: number;
+  nextGoalText: string;
   /** "4분 남음"(목표 없으면 빈 글) */
   gapText: string;
   /** 목표가 많이 멀 때 중간 목표(분). 없으면 null */
@@ -187,6 +198,8 @@ export type ProgramView = {
   gym: boolean;
   /** 등록한 것이 있을 때 [다른 프로그램]의 미리 보기. 등록 전이거나 만들 수 없는 기간이면 null(등록 전 미리 보기는 weeks · lap). */
   preview: { weeks: readonly ProgramWeek[]; lap: ProgramView["lap"] } | null;
+  /** 대회 상세에서 [이 대회로 프로그램 짜기]로 넘어와 고르는 중(등록한 것이 있어도 고르기 칸부터) */
+  asked: boolean;
 };
 
 // ── 담기 ──
@@ -196,7 +209,7 @@ export type Payload =
   | { kind: "gym"; item: GymItem; from?: { date: string; blockId: string } };
 
 export type Tab = "plan" | "run" | "gym" | "program";
-export type Selected = { kind: "run"; item: RunItem; date: string | null } | { kind: "gym"; item: GymItem } | null;
+export type Selected = { kind: "run"; item: RunItem; date: string | null } | { kind: "gym"; item: GymItem; /** 달력에서 연 날 */ date?: string } | null;
 
 export type TrainWeekApi = {
   /** 브라우저에서 기기 값을 읽은 뒤 true. false 면 뼈대만 그려요. */

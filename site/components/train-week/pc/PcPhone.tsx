@@ -1,8 +1,10 @@
 "use client";
 // 오른쪽에 늘 서 있는 폰(오늘)과 이번 주 일곱 칸. 끌어 놓는 곳이 둘: 폰 = 오늘, 칸 = 그날.
+// 보는 화면이라 [시작]은 없어요(타이머는 휴대폰에서만).
+import { useAccountSynced } from "@/components/account/use-server-save";
 import type { Payload, TrainWeekApi } from "@/lib/train-week/types";
 import { useDragState } from "../drag";
-import { CareLine, SideTabs, StartButton, TodayList, UndoBar } from "../parts";
+import { CareLine, SideTabs, TodayList, UndoBar } from "../parts";
 import { Ic } from "./icons";
 import { dayLabel } from "./payload";
 
@@ -29,6 +31,7 @@ function Quick({ api }: { api: TrainWeekApi }) {
 
 export function PcPhone({ api, onDay }: { api: TrainWeekApi; onDay: (date: string) => void }) {
   const { active, over } = useDragState();
+  const synced = useAccountSynced();
   const view = api.todayView;
   const hot = !!active && !fromPhone(active, api.today);
   const { care } = view;
@@ -44,10 +47,11 @@ export function PcPhone({ api, onDay }: { api: TrainWeekApi; onDay: (date: strin
             {parts && <small>{parts}</small>}
           </header>
           <SideTabs api={api} layout="pc" />
-          <TodayList api={api} layout="pc" />
-          {!hot && view.empty && <Quick api={api} />}
-          <CareLine api={api} layout="pc" />
-          <StartButton api={api} layout="pc" />
+          <div className="twp-ph-body">
+            <TodayList api={api} layout="pc" />
+            {view.empty && <Quick api={api} />}
+            <CareLine api={api} layout="pc" />
+          </div>
         </div>
       </div>
       <section className="twp-strip" aria-label="이번 주">
@@ -69,7 +73,7 @@ export function PcPhone({ api, onDay }: { api: TrainWeekApi; onDay: (date: strin
           ))}
         </div>
       </section>
-      <div className="twp-foot">{api.canUndo ? <UndoBar api={api} /> : <span>이 PC에만 저장</span>}</div>
+      <div className="twp-foot">{api.canUndo ? <UndoBar api={api} /> : <span>{synced ? "폰과 이어짐" : "이 PC에만 저장"}</span>}</div>
     </aside>
   );
 }

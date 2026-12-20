@@ -8,7 +8,8 @@ import { gymBlock, gymItem, gymOfBlock, type GymMin } from "./gym";
 import { runBlock, runItem, TAGS, tagOfWorkout } from "./item";
 import { LIBRARY, nameOfSteps } from "./library";
 import { menuOf } from "./menu";
-import { minutesText, type Ability } from "./settings";
+import { kindOf, type DeviceRun } from "../records/quick";
+import { minutesText, type Ability, type Show } from "./settings";
 import type { CellGym, CellRun, DayCell, GymItem, RunItem, WeekView } from "./types";
 
 const newId = (head: string) => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${head}-${Math.random().toString(36).slice(2, 12)}`);
@@ -40,8 +41,25 @@ export const partsOf = (days: Pick<Days, "lines">, date: string): DayParts => {
 };
 
 /** 한 날이 끝났는지 보는 값: 기록이 있는 날 · 오늘 끝낸 블록. */
-export type DoneMarks = { runDates: ReadonlySet<string>; gymDates: ReadonlySet<string>; blockIds: ReadonlySet<string> };
+export type DoneMarks = { runDates: ReadonlySet<string>; gymDates: ReadonlySet<string>; blockIds: ReadonlySet<string>; /** 그날 기록을 더한 한 줄 */ logs?: ReadonlyMap<string, string> };
 export const NO_MARKS: DoneMarks = { runDates: new Set(), gymDates: new Set(), blockIds: new Set() };
+
+const MILE_KM = 1.609344;
+/** 날마다 기록을 더한 한 줄: "5km · 33분" · 근력만 있으면 "근력 20분". 짠 것 없이 달린 날의 칸에 적어요. */
+export function logLines(runs: readonly Pick<DeviceRun, "date" | "km" | "sec" | "kind">[], show?: Show): Map<string, string> {
+  const days = new Map<string, { km: number; sec: number; gym: number }>();
+  for (const run of runs) {
+    const day = days.get(run.date) ?? { km: 0, sec: 0, gym: 0 };
+    if (kindOf(run) === "strength") day.gym += run.sec;
+    else { day.km += run.km; day.sec += run.sec; }
+    days.set(run.date, day);
+  }
+  return new Map([...days].map(([date, { km, sec, gym }]) => {
+    const far = Math.round((show?.unit === "mile" ? km / MILE_KM : km) * 10) / 10;
+    const run = [far > 0 ? `${far}${show?.unit === "mile" ? "mi" : "km"}` : "", sec >= 30 ? minutesText(sec / 60) : ""].filter(Boolean).join(" · ");
+    return [date, run || (gym >= 30 ? `근력 ${minutesText(gym / 60)}` : "")];
+  }));
+}
 
 export const doneOn = (parts: DayParts, date: string, marks: DoneMarks) => {
   const { runs, gyms } = parts;
@@ -55,10 +73,11 @@ const HARD_NEXT = new Set(["iv", "ls", "hl"]);
 export const lastDay = (today: string) => addDaysIso(weekSunday(today), 13);
 export const canEditDay = (date: string, today: string) => date >= today && date <= lastDay(today);
 
+export type ProgramCell = { name: string; min: number; on?: boolean; runs?: number; gyms?: number };
 export type CellInput = {
   days: Pick<Days, "lines">; today: string; ability: Ability; gymMin: GymMin; marks?: DoneMarks;
-  /** 등록한 프로그램의 그날 훈련 */
-  programOf?: (date: string) => { name: string; min: number } | null;
+  /** 등록한 프로그램의 그날 훈련. on = 폰에 담기는 날(내 러닝이 없거나 오늘 프로그램 쪽을 고름), runs · gyms = 그때 세는 수 */
+  programOf?: (date: string) => ProgramCell | null;
 };
 
 export function dayCell(date: string, input: CellInput): DayCell {
@@ -76,12 +95,15 @@ export function dayCell(date: string, input: CellInput): DayCell {
     const item = next ? itemOfBlock(next, ability) : null;
     if (item && HARD_NEXT.has(item.tag)) warn = `내일 ${item.tagName}`;
   }
+  const program = programOf?.(date) ?? null;
+  const gymMins = gyms.reduce((sum, gym) => sum + gym.min, 0);
   return {
     date, day, dayName: SUNDAY_FIRST[day], dayNum: Number(date.slice(8)), isToday: date === today, isPast, canEdit: canEditDay(date, today),
     state: done ? "done" : isPast ? (empty ? "rest" : "missed") : "open",
     run: runs[0] ?? null, extra: runs.slice(1), gyms,
-    min: runs.reduce((sum, run) => sum + run.item.min, 0) + gyms.reduce((sum, gym) => sum + gym.min, 0),
-    empty, warn, program: programOf?.(date) ?? null,
+    min: gymMins + (program?.on ? program.min : runs.reduce((sum, run) => sum + run.item.min, 0)),
+    log: empty && done ? marks.logs?.get(date) ?? "" : "",
+    empty, warn, program: program && { name: program.name, min: program.min },
   };
 }
 
@@ -90,8 +112,10 @@ export function weekOf(sunday: string, input: CellInput): WeekView {
   const { today } = input;
   const cells = Array.from({ length: 7 }, (_, index) => dayCell(addDaysIso(sunday, index), input));
   const apart = Math.round(daysUntil(sunday, weekSunday(today)) / 7);
-  const runs = cells.reduce((sum, cell) => sum + (cell.run ? 1 : 0) + cell.extra.length, 0);
-  const gyms = cells.reduce((sum, cell) => sum + cell.gyms.length, 0);
+  // 프로그램이 폰에 담기는 날은 그 훈련으로 세요(칸 합계와 같은 값).
+  const programs = cells.map((cell) => { const program = input.programOf?.(cell.date); return program?.on ? program : null; });
+  const runs = cells.reduce((sum, cell, index) => sum + (programs[index] ? programs[index].runs ?? 0 : (cell.run ? 1 : 0) + cell.extra.length), 0);
+  const gyms = cells.reduce((sum, cell, index) => sum + cell.gyms.length + (programs[index]?.gyms ?? 0), 0);
   const min = cells.reduce((sum, cell) => sum + cell.min, 0);
   const open = cells.filter((cell) => cell.canEdit);
   const before = Array.from({ length: 7 }, (_, index) => partsOf(input.days, addDaysIso(sunday, index - 7)));
@@ -102,6 +126,7 @@ export function weekOf(sunday: string, input: CellInput): WeekView {
     sum: [runs ? `러닝 ${runs}` : "", gyms ? `근력 ${gyms}` : "", runs || gyms ? minutesText(min) : ""].filter(Boolean).join(" · "),
     canFill: open.length > 0 && open.every((cell) => cell.empty),
     canCopy: before.some((parts) => parts.runs.length || parts.gyms.length),
+    copyName: apart === 1 ? "이번 주 그대로" : "지난주 그대로",
   };
 }
 
@@ -198,7 +223,7 @@ const fresh = (block: Block): Block => {
   delete copy.program;
   return copy;
 };
-/** [지난주 그대로]: 오늘부터 그 주 토요일까지만 채워요. */
+/** [지난주 그대로](다음 주 줄은 [이번 주 그대로]): 오늘부터 그 주 토요일까지만 채워요. */
 export function copyLastWeek(days: Days, sunday: string, today: string, now: number): Days {
   const edits = Array.from({ length: 7 }, (_, index) => addDaysIso(sunday, index)).filter((date) => canEditDay(date, today)).map((date) => {
     const src = partsOf(days, addDaysIso(date, -7));

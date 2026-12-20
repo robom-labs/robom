@@ -125,7 +125,20 @@ test("화면 색 · 숫자: 달리기는 구간 종류 · 동작은 블록 색 �
   s = go(s, { type: "tick", now: at(135) }, { type: "go", now: at(140) });
   const block = s.blocks[1];
   const run = S.runNumbers(Q.view(s, at(140 + 30)), block, s.phase);
-  assert.deepEqual([run.big, run.sub, run.small[1].value], ["19:30", "이지", "19:30"]);
+  assert.deepEqual([run.big, run.name, run.cells], ["19:30", "이지", [{ label: "지난 시간", value: "0:30" }, { label: "끝나는 시각", value: "9:19" }]], "구간이 하나면 같은 시간을 두 번 적지 않음");
+  assert.deepEqual(S.runNumbers(Q.view(s, at(140 + 30)), block, s.phase, { next: "strength" }).cells[1], { label: "다음", value: "근력", skip: true }, "뒤에 할 것이 있으면 그 이름");
+  assert.deepEqual(S.runNumbers({ phase: { ...block.phases[0], pace: "5:50~6:40/km" }, left: 60, nextPhase: null }, block, 0).cells[0], { label: "목표 페이스 /km", value: "5:50~6:40" }, "기록이 있으면 맞출 페이스");
+  const two = { phases: [block.phases[0], { ...block.phases[0], name: "쿨다운", sec: 300 }] };
+  assert.deepEqual(S.runNumbers({ ...Q.view(s, at(140 + 30)), nextPhase: two.phases[1] }, two, 0).cells.map((item) => [item.label, item.value]), [["전체 남은 시간", "24:30"], ["다음", "쿨다운 5:00"]]);
+  // 쉬는 동안에는 이어서 할 동작을 먼저 보여 줌
+  const gym = { phases: [{ type: "work", name: "스쿼트", sec: 40, count: 15, rep: 1, reps: 2 }, { type: "rest", name: "쉬기", sec: 30, rep: 1, reps: 2 }, { type: "work", name: "스쿼트", sec: 40, count: 15, rep: 2, reps: 2 }, { type: "work", name: "런지", sec: 40, count: 10, rep: 1, reps: 2, moveId: "lunge" }] };
+  const rest = S.moveNumbers({ phase: gym.phases[1], left: 18 }, gym, 1);
+  assert.deepEqual([rest.big, rest.name, rest.up, rest.set, rest.next], ["0:18", "스쿼트", "15회", "2/2세트", { name: "런지", dose: "10회 × 2", moveId: "lunge" }]);
+  // 구간 색(테마) = 트랙의 구간 글자와 같은 색, 동작에는 없음
+  const zone = (kind, effort = 1) => S.zoneOf({ kind: "run", train: "easy" }, { kind, effort });
+  assert.deepEqual(["warmup", "easy", "long", "jog", "tempo", "interval", "stride", "walk", "race"].map((kind) => zone(kind)), ["green", "green", "blue", "blue", "orange", "red", "red", "teal", "gold"]);
+  assert.deepEqual([S.zoneOf({ kind: "strength" }, { kind: undefined }), S.zoneOf({ kind: "run", train: "tempo" }, null), S.zoneOf(null, null)], [null, "orange", null]);
+  assert.ok(S.emOf("1:02:33") > S.emOf("12:34") && S.emOf("12:34") > S.emOf("4:36"), "글이 길수록 글자를 작게");
   assert.equal(S.blockProgress(block, 0, 600), 0.5);
   assert.deepEqual(S.stepsOf(block), [{ kind: "easy", min: 20, effort: 1 }]);
   assert.deepEqual([S.clock(65), S.clock(3796), S.spokenTime(90), S.spokenTime(1200)], ["1:05", "1:03:16", "1분 30초", "20분"]);

@@ -136,6 +136,12 @@ try {
     await page.locator(".tw-run .tw-row").first().waitFor();
     await page.locator(".tw-run .tw-row").first().getByRole("button", { name: /에 담기$/ }).click();
     const start = page.locator('main a[href*="?run=today-"]').filter({ visible: true }).first();
+    if (width >= 768) { // 타이머와 [시작]은 휴대폰에서만
+      await page.locator(".tw-run .tw-row").first().getByRole("button", { name: /빼기$/ }).waitFor();
+      assert.equal(await start.count(), 0, `${where}: 시작 없음`);
+      await context.close();
+      continue;
+    }
     await start.waitFor();
     await start.click();
     const runner = page.locator('.sq[role="dialog"]');
@@ -192,6 +198,7 @@ try {
     await page.goto("about:blank");
     await page.goto(`${baseUrl}/train/`, { waitUntil: "load" });
     await page.locator(".tw-run .tw-row").first().getByRole("button", { name: /에 담기$/ }).click();
+    await page.setViewportSize({ width: 390, height: 844 }); // 시작은 휴대폰 크기에서만
     await page.locator('main a[href*="?run=today-"]').filter({ visible: true }).first().click();
     const runner = page.locator('.sq[role="dialog"]');
     const planRow = (title) => runner.locator('.sq-plan > li[data-kind="strength"]').filter({ has: page.locator(`.sq-plan-t:text-is("${title}")`) });

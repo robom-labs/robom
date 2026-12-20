@@ -223,6 +223,7 @@ const NOT_PERSON = {
   "robom:relevel:v1": "수준 묻기 날과 답(방침 표 · legal-account-save 가 정함)",
   "robom:motion:v1": "움직임 줄이기 설정",
   "robom:seq-sound": "차례대로 진행 소리 켬/끔",
+  "robom:run-theme": "달리기 화면 테마",
   "robom:celebrate:v1": "큰 축하를 보인 날(하루 한 번)",
   "robom:garmin:pkce:v1": "가민 연결 확인용 임시 값(이 탭 · 돌아오면 지움)",
   "robom-auth-mock:v1": "시험 전용 가짜 로그인 자료",
@@ -238,7 +239,8 @@ const OLD_NAMES = {
 };
 
 // ── 방침 8번 ──
-const { PRIVACY, PRIVACY_FIX_PLAN_ME_POSTED, LEGAL_VERSION } = await import("../data/legal.ts");
+const { PRIVACY, PRIVACY_FIX_PLAN_ME_POSTED, LEGAL_VERSION, SAME_ID_NOTICE, koreanDateOf } = await import("../data/legal.ts");
+const NEXT = koreanDateOf(SAME_ID_NOTICE.effective);
 const storageSection = PRIVACY.sections.find((section) => section.id === "storage");
 const storageTable = storageSection.blocks.find((block) => block.kind === "table" && block.caption.startsWith("브라우저 저장소"));
 /** 방침에 적힌 이름: 표 첫 칸(", " 로 여러 개) + 문단에 나온 키. "…" 는 그 자리에 무엇이든. */
@@ -398,9 +400,9 @@ test("방침 표 지우는 때 = 로그아웃 동작: 로그아웃 때 지우지
     assert.ok(row[2].includes("로그아웃"), `${row[0]}: 로그아웃 때 지우는데 표에 "로그아웃" 없음`);
   }
   const row = (name) => [...policyRowOf(name)];
-  assert.deepEqual(row("robom:plan:v2"), ["robom:plan:v2", "내 플랜(목표, 기간, 주차별 훈련, 했어요·못 했어요, 바뀐 것) · 이 기기에만, 서버로 안 보냄", "로그아웃하거나 사이트 데이터를 지울 때"]);
-  assert.deepEqual(row("robom:me:v1"), ["robom:me:v1", "내 몸 값(몸무게·나이·최대 심박·안정 심박·최근 대회 기록·수준) · 이 기기에만, 서버로 안 보냄(옛 이름 robom:level:v1도 같이 지움)", "로그아웃하거나 사이트 데이터를 지울 때"]);
-  assert.deepEqual(row("robom:train-week:v1"), ["robom:train-week:v1", "훈련 화면 설정(기록 방식·거리마다 목표·한 번에 달리는 분·주 몇 번·오늘 시간·준비 운동과 마무리·오늘 고른 훈련표) · 이 기기에만, 서버로 안 보냄", "로그아웃하거나 사이트 데이터를 지울 때"]);
+  assert.deepEqual(row("robom:plan:v2"), ["robom:plan:v2", `내 플랜(목표, 기간, 주차별 훈련, 했어요·못 했어요, 바뀐 것) · 이 기기에 저장 · ${NEXT}부터 로그인하면 계정에도 저장`, "로그아웃하거나 사이트 데이터를 지울 때"]);
+  assert.deepEqual(row("robom:me:v1"), ["robom:me:v1", `내 몸 값(몸무게·나이·최대 심박·안정 심박·최근 대회 기록·수준) · 이 기기에 저장 · 최근 대회 기록만 ${NEXT}부터 로그인하면 계정에도 저장(옛 이름 robom:level:v1도 같이 지움)`, "로그아웃하거나 사이트 데이터를 지울 때"]);
+  assert.deepEqual(row("robom:train-week:v1"), ["robom:train-week:v1", `훈련 화면 설정(기록 방식·거리마다 목표·한 번에 달리는 분·주 몇 번·오늘 시간·준비 운동과 마무리·오늘 고른 훈련표) · 이 기기에 저장 · ${NEXT}부터 로그인하면 계정에도 저장`, "로그아웃하거나 사이트 데이터를 지울 때"]);
   // 12/14 정정 줄(전 → 후): 옛 이름 고침 · 신호 이름 뺌 · 지우는 때 바로잡음.
   assert.deepEqual(row("robom:insights:taste:v1"), ["robom:insights:taste:v1", "사전 체험으로 연 분석 칸(옛 이름 robom:train:taste:v1도 같이 지움)", "로그아웃하거나 사이트 데이터를 지울 때"]);
   assert.deepEqual(row("robom:premium-notify:v1"), ["robom:premium-notify:v1", "오픈 알림 받기 표시", "로그아웃하거나 사이트 데이터를 지울 때"]);
@@ -430,8 +432,8 @@ test("방침 15번 바뀐 기록: 빠진 줄 정정 한 줄(바로 시행 · 날
   // 훈련 화면 설정 줄은 같은 배포라 같은 날짜 상수를 써요(정정 줄 바로 뒤).
   const week = changes[changes.indexOf(fix) + 1];
   assert.deepEqual([...week], ["2판 고침", fix[1], "훈련 화면 설정을 이 기기에 둠: 이 기기에 두는 것 표에 한 줄 더함 · 서버로 안 보냄 · 로그아웃 때 같이 지움 · 받는 항목·맡기는 곳은 그대로"]);
-  // 시행일 차례: 2판 → 이 정정(12/15) · 훈련 화면 설정(같은 날) → 계정 저장(2027-01-13).
-  assert.deepEqual(changes.map((row) => row[0]), ["1판", `2판(${LEGAL_VERSION})`, "2판 고침", "2판 고침", "2판 고침"]);
+  // 시행일 차례: 2판 → 이 정정(12/15) · 훈련 화면 설정(같은 날) → 계정 저장(2027-01-13) → 같은 아이디로 이어 보기(그 공지 + 30일).
+  assert.deepEqual(changes.map((row) => row[0]), ["1판", `2판(${LEGAL_VERSION})`, "2판 고침", "2판 고침", "2판 고침", "2판 고침"]);
   assert.equal(changes.indexOf(fix), 2);
   assert.match(read("data/legal.ts"), /\n export const PRIVACY_FIX_PLAN_ME_POSTED = "2026-12-15";|\nexport const PRIVACY_FIX_PLAN_ME_POSTED = "2026-12-15";/, "날짜는 한 곳에서만");
 });

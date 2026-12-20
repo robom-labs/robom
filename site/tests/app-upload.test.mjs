@@ -178,7 +178,8 @@ test("스위치: 켜면 옛 그대로 올려요(같은 기록 둘 → log_run �
 test("스위치: 앱 기록 받는 부품은 꺼져 있으면 서버 쪽(getLiveDb · 올리기)을 열지 않아요", async () => {
   const { readFile } = await import("node:fs/promises");
   const src = await readFile(new URL("../components/records/AppRecordsInbox.tsx", import.meta.url), "utf8");
-  const guard = src.indexOf("if (!serverSaveOn() || !userId || !inApp()) return;");
+  const guard = src.indexOf("if (!saving || !userId || !inApp()) return;");
+  assert.ok(src.includes("const saving = useServerSave();"), "스위치를 훅으로 봄");
   assert.ok(guard > 0, "스위치 먼저 봄");
   assert.ok(guard < src.indexOf("getLiveDb"), "스위치가 서버 열기보다 먼저");
 });

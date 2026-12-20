@@ -27,6 +27,7 @@ export function PcCell({ api, cell, on, picking, onPick, onAdd }: Props) {
       </div>
       {cell.state === "done" && (!cell.empty || cell.isPast) && <span className="twp-state" data-state="done">완료</span>}
       {cell.state === "missed" && <span className="twp-state" data-state="missed">안 함</span>}
+      {cell.log && <span className="twp-log">{cell.log}</span>}
       {cell.run && <RunChip api={api} cell={cell} run={cell.run} take={take} drag={take} onPick={onPick} />}
       {cell.extra.map((run) => <RunChip key={run.blockId} api={api} cell={cell} run={run} take={take} drag={false} onPick={onPick} />)}
       {cell.gyms.map((gym) => <GymChip key={gym.blockId} api={api} cell={cell} gym={gym} take={take} onPick={onPick} />)}
@@ -34,7 +35,7 @@ export function PcCell({ api, cell, on, picking, onPick, onAdd }: Props) {
       {cell.empty && cell.canEdit && <button type="button" className="twp-add-big" aria-label={`${label} 훈련 담기`} aria-expanded={picking} onClick={add}><Ic name="plus" size={24} w={2.2} /></button>}
       {cell.empty && !cell.canEdit && cell.isPast && cell.state !== "done" && <span className="twp-rest">쉼</span>}
       {cell.program && <span className="twp-prog"><i>프로그램<b className="sr-only"> · </b></i><Name name={cell.program.name} /></span>}
-      {cell.min > 0 && <span className="twp-tot"><b>{cell.min}</b>분</span>}
+      {!cell.empty && cell.min > 0 && <span className="twp-tot"><b>{cell.min}</b>분</span>}
     </div>
   );
 }

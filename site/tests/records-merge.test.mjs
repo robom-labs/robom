@@ -220,74 +220,77 @@ test("이 훈련 했어요?: 대답하면 다시 묻지 않아요", () => {
   assert.ok(R.doneBlocks(R.readLog(store)).has("easy"));
 });
 
-// ── 4. 내 수준 다시 계산 ──
+// ── 4. 내 기록 다시 보기 ──
 const day = (n) => {
   const d = new Date(Date.UTC(2026, 11, 11) - n * 86_400_000);
   return d.toISOString().slice(0, 10);
 };
 
-test("내 수준: 가장 좋은 기록으로 10K 환산 · 편한 페이스는 가운데 값 · 주간 거리", () => {
+test("내 기록: 가장 좋은 기록으로 10K 환산 · 편한 페이스는 가운데 값 · 주간 거리", () => {
   const runs = [
-    { date: day(3), km: 10, sec: 48 * 60, kind: "run" }, // 10K 48분 → 고급(6)
+    { date: day(3), km: 10, sec: 48 * 60, kind: "run" },
     { date: day(5), km: 8, sec: 8 * 400, kind: "run" },
     { date: day(9), km: 6, sec: 6 * 420, kind: "run" },
     { date: day(12), km: 6, sec: 6 * 410, kind: "run" },
     { date: day(15), km: 4, sec: 4 * 600, kind: "walk" },
   ];
   const r = L.relevel(runs, TODAY);
-  assert.equal(r.basis, "race");
-  assert.equal(r.level, 6);
+  assert.deepEqual(r.race, { km: 10, sec: 48 * 60, date: day(3) });
   assert.equal(r.tenK, 48 * 60);
   assert.equal(r.easyPace, 405); // 288 · 400 · 410 · 420 의 가운데
   assert.equal(r.weeklyKm, 5);
   assert.equal(r.count, 5);
 });
 
-test("내 수준: 6주 밖은 무시(41일 전 넣고 42일 전 뺌)", () => {
+test("내 기록: 6주 밖은 무시(41일 전 넣고 42일 전 뺌)", () => {
   const fast = { km: 10, sec: 40 * 60, kind: "run" };
-  assert.equal(L.relevel([{ date: day(41), ...fast }], TODAY).level, 7);
-  const out = L.relevel([{ date: day(42), ...fast }, { date: day(2), km: 10, sec: 58 * 60, kind: "run" }], TODAY);
-  assert.equal(out.level, 5);
-  assert.equal(L.relevel([{ date: day(50), ...fast }], TODAY).level, null);
+  assert.equal(L.relevel([{ date: day(41), ...fast }], TODAY).tenK, 40 * 60);
+  assert.equal(L.relevel([{ date: day(42), ...fast }, { date: day(2), km: 10, sec: 58 * 60, kind: "run" }], TODAY).tenK, 58 * 60);
+  assert.equal(L.relevel([{ date: day(50), ...fast }], TODAY).race, null);
 });
 
-test("내 수준: 편한 달리기가 실력으로 잡히지 않아요(가장 좋은 하나)", () => {
+test("내 기록: 편한 달리기가 실력으로 잡히지 않아요(가장 좋은 하나)", () => {
   const runs = [{ date: day(1), km: 5, sec: 5 * 330, kind: "run" }, ...Array.from({ length: 10 }, (_, i) => ({ date: day(i + 2), km: 8, sec: 8 * 450, kind: "run" }))];
   assert.equal(L.relevel(runs, TODAY).race.km, 5);
 });
 
-test("내 수준: 첫걸음은 쉬지 않고 이어 달린 가장 긴 분", () => {
-  assert.equal(L.relevel([{ date: day(1), km: 2, sec: 1200, kind: "walk" }], TODAY).level, 0);
-  assert.equal(L.relevel([{ date: day(1), km: 0, sec: 1500, kind: "run", nonstopMin: 4 }], TODAY).level, 1);
-  assert.equal(L.relevel([{ date: day(1), km: 0, sec: 900, kind: "run" }], TODAY).level, 2);
-  assert.equal(L.relevel([{ date: day(1), km: 2.5, sec: 1860, kind: "run" }], TODAY).level, 3);
-  assert.equal(L.firstStepLevel(9.9), 1);
-  assert.equal(L.firstStepLevel(10), 2);
-  assert.equal(L.firstStepLevel(30), 3);
+test("내 기록: 쉬지 않고 이어 달린 가장 긴 분(걷기는 빼고)", () => {
+  assert.equal(L.relevel([{ date: day(1), km: 2, sec: 1200, kind: "walk" }], TODAY).nonstopMin, 0);
+  assert.equal(L.relevel([{ date: day(1), km: 0, sec: 1500, kind: "run", nonstopMin: 4 }], TODAY).nonstopMin, 4);
+  assert.equal(L.relevel([{ date: day(1), km: 0, sec: 900, kind: "run" }], TODAY).nonstopMin, 15);
 });
 
-test("내 수준: 다르면 한 번만 묻고, 거절하면 6주 동안 다시 안 물어요", () => {
-  const r = L.relevel([{ date: day(3), km: 10, sec: 48 * 60, kind: "run" }], TODAY);
-  const offer = L.relevelOffer(r, 5, null, TODAY);
-  assert.deepEqual(offer, { to: 6, up: true, text: "고급으로 올릴까요?" });
-  assert.equal(L.relevelOffer(r, 6, null, TODAY), null);
+const rec10 = (now, more = {}) => ({ mode: "rec", dist: "10k", distName: "10K", now, fresh: false, ...more });
+
+test("내 기록: 적어 둔 것보다 1분 넘게 빠르면 한 번만 묻고, [지금 그대로]면 6주 동안 다시 안 물어요", () => {
+  const r = L.relevel([{ date: day(3), km: 10, sec: 48 * 60 + 20, kind: "run" }], TODAY);
+  const offer = L.recordOffer(r, rec10(50), null, TODAY);
+  assert.deepEqual(offer, { to: 48, race: { km: 10, sec: 48 * 60 + 20, date: day(3) }, text: "10K 48분으로 바꿀까요?" });
+  assert.equal(L.recordOffer(r, rec10(48), null, TODAY), null, "같은 분이면 안 물음");
   const store = memStore();
   L.saveRelevelMemory(L.markAsked(offer, TODAY, "no"), store);
   const mem = L.readRelevelMemory(store);
-  assert.equal(L.relevelOffer(r, 5, mem, TODAY), null);
-  assert.equal(L.relevelOffer(r, 5, mem, day(-41)), null); // 41일 뒤도 안 물음
-  assert.ok(L.relevelOffer(r, 5, mem, day(-42))); // 6주가 지나면 다시
-  assert.equal(L.relevelOffer(r, 5, L.markAsked(offer, TODAY, null), TODAY), null); // 닫기만 해도 한 번
-  assert.ok(L.relevelOffer(r, 5, L.markAsked(offer, TODAY, "yes"), TODAY));
+  assert.equal(L.recordOffer(r, rec10(50), mem, TODAY), null);
+  assert.equal(L.recordOffer({ ...r }, rec10(50), mem, day(-41)), null); // 41일 뒤도 안 물음
+  assert.ok(L.recordOffer(r, rec10(50), mem, day(-42))); // 6주가 지나면 다시
+  assert.equal(L.recordOffer(r, rec10(50), L.markAsked(offer, TODAY, null), TODAY), null); // 닫기만 해도 한 번
+  assert.ok(L.recordOffer(r, rec10(50), L.markAsked(offer, TODAY, "yes"), TODAY));
+  // 그 뒤 더 빨라졌으면 6주 안이어도 다시 물음.
+  const faster = L.relevel([{ date: day(1), km: 10, sec: 46 * 60, kind: "run" }], TODAY);
+  assert.equal(L.recordOffer(faster, rec10(50), mem, TODAY).to, 46);
 });
 
-test("내 수준: 멋대로 내리지 않아요", () => {
-  const slow = L.relevel([{ date: day(3), km: 10, sec: 58 * 60, kind: "run" }], TODAY); // 중급(5)
-  assert.equal(L.relevelOffer(slow, 6, null, TODAY), null); // 한 단계 아래는 묻지 않음
-  assert.deepEqual(L.relevelOffer(slow, 7, null, TODAY), { to: 6, up: false, text: "고급으로 맞출까요?" });
+test("내 기록: 느린 쪽으로는 묻지 않고, 시간으로 맞추는 사람에게도 안 물어요 · 아직 안 적었으면 정할지 물어요", () => {
+  const slow = L.relevel([{ date: day(3), km: 10, sec: 58 * 60, kind: "run" }], TODAY);
+  assert.equal(L.recordOffer(slow, rec10(50), null, TODAY), null);
+  assert.equal(L.recordOffer(slow, rec10(70, { mode: "time" }), null, TODAY), null);
+  assert.equal(L.recordOffer(slow, rec10(50, { fresh: true }), null, TODAY).text, "10K 58분으로 정할까요?");
   const walks = L.relevel([{ date: day(3), km: 3, sec: 1800, kind: "walk" }], TODAY);
-  assert.equal(L.relevelOffer(walks, 6, null, TODAY), null);
-  assert.equal(L.relevelOffer(L.relevel([{ date: day(1), km: 0, sec: 900, kind: "run" }], TODAY), 1, null, TODAY).text, "첫걸음 3 · 30분 달리기로 올릴까요?");
+  assert.equal(L.recordOffer(walks, rec10(50), null, TODAY), null);
+  // 5K 로 맞추는 사람은 5K 로 바꿔 물음.
+  const ten = L.relevel([{ date: day(3), km: 10, sec: 50 * 60, kind: "run" }], TODAY);
+  const five = L.recordOffer(ten, { mode: "rec", dist: "5k", distName: "5K", now: 30, fresh: false }, null, TODAY);
+  assert.ok(five.to >= 23 && five.to <= 24 && five.race.km === 5, JSON.stringify(five));
 });
 
 // ── 5. 이어 가기 ──
