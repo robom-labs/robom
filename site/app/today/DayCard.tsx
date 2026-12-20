@@ -7,6 +7,7 @@ import { A, toast } from "@/components/ui";
 import { Button } from "@/components/ui/ds";
 import { getRace } from "@/data/races";
 import { BLOCK_COLOR, lineMinutes, type BlockLine } from "@/lib/blocks/types";
+import { SETUP_STORAGE_KEY, subscribeKit } from "@/lib/blocks/kit-store";
 import { acceptSuggested, dayLines, DAYS_STORAGE_KEY, parseDays, subscribeDays, writeDays } from "@/lib/blocks/store";
 import { ME_STORAGE_KEY, subscribeMe } from "@/lib/me-values";
 import { PLAN_STORAGE_KEY, subscribePlan } from "@/lib/plan-store";
@@ -29,12 +30,13 @@ const readKey = (key: string) => () => {
 };
 const readDaysRaw = readKey(DAYS_STORAGE_KEY);
 const readDoneRaw = readKey(DONE_STORAGE_KEY);
-// 오늘 할 것이 읽는 네 가지(훈련표 · 훈련 화면 설정 · 프로그램 · 내 기록) 가운데 하나라도 바뀌면 다시 만들어요.
+// 오늘 할 것이 읽는 다섯 가지(훈련표 · 훈련 화면 설정 · 프로그램 · 내 기록 · 근력의 자리와 도구) 가운데 하나라도 바뀌면 다시 만들어요.
 const readMeRaw = readKey(ME_STORAGE_KEY);
 const readPlanRaw = readKey(PLAN_STORAGE_KEY);
-const readTodayKey = () => [readDaysRaw(), readSettingsRaw(), readPlanRaw(), readMeRaw()].join("\n");
+const readSetupRaw = readKey(SETUP_STORAGE_KEY);
+const readTodayKey = () => [readDaysRaw(), readSettingsRaw(), readPlanRaw(), readMeRaw(), readSetupRaw()].join("\n");
 const subscribeToday = (callback: () => void) => {
-  const stops = [subscribeDays(callback), subscribeSettings(callback), subscribePlan(callback), subscribeMe(callback)];
+  const stops = [subscribeDays(callback), subscribeSettings(callback), subscribePlan(callback), subscribeMe(callback), subscribeKit(callback)];
   return () => stops.forEach((stop) => stop());
 };
 const subscribeDone = (callback: () => void) => {

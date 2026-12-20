@@ -3,6 +3,7 @@
 import { SUNDAY_FIRST, addDaysIso, daysUntil, sundayIndex, weekSunday } from "../dates";
 import { dayLines, GONE_KEEP, type Days, type EditKind } from "../blocks/store";
 import type { Block, BlockLine } from "../blocks/types";
+import type { KitSetup } from "../kit/types";
 import { gymBlock, gymItem, gymOfBlock, type GymMin } from "./gym";
 import { runBlock, runItem, TAGS, tagOfWorkout } from "./item";
 import { LIBRARY, nameOfSteps } from "./library";
@@ -212,7 +213,7 @@ const WALKRUN_DAYS = [0, 2, 4, 6, 1, 3];
 type DayPick = { index: number; min: number };
 
 /** 주 N번 러닝 + 근력 두 번. 힘든 날 앞에는 하체 근력을 두지 않아요. */
-export function weekPlan(ability: Ability, gymMin: GymMin): { run: RunItem | null; gym: GymItem | null }[] {
+export function weekPlan(ability: Ability, gymMin: GymMin, setup?: KitSetup): { run: RunItem | null; gym: GymItem | null }[] {
   const n = Math.max(2, Math.min(6, ability.perWeek));
   const picks: (DayPick | null)[] = Array(7).fill(null);
   if (ability.cls < 3) WALKRUN_DAYS.slice(0, n).forEach((day) => { picks[day] = { index: 0, min: 30 }; });
@@ -229,20 +230,20 @@ export function weekPlan(ability: Ability, gymMin: GymMin): { run: RunItem | nul
   }
   const runs = picks.map((pick) => (pick ? menuOf(ability, pick.min)[pick.index] : null));
   const gyms: (GymItem | null)[] = Array(7).fill(null);
-  gyms[0] = gymItem("coreA", gymMin);
+  gyms[0] = gymItem("coreA", gymMin, setup);
   let left = 1;
   for (let day = 1; day < 7 && left > 0; day += 1) {
     const next = runs[day + 1];
     if (runs[day] || (next && TAGS[next.tag].effortN + (next.tag === "ls" ? 1 : 0) >= 2)) continue;
-    gyms[day] = gymItem("leg", gymMin);
+    gyms[day] = gymItem("leg", gymMin, setup);
     left -= 1;
   }
-  for (let day = 1; day < 7 && left > 0; day += 1) if ((picks[day]?.index === 0 || picks[day]?.index === 4) && !gyms[day]) { gyms[day] = gymItem("coreA", gymMin); left -= 1; }
+  for (let day = 1; day < 7 && left > 0; day += 1) if ((picks[day]?.index === 0 || picks[day]?.index === 4) && !gyms[day]) { gyms[day] = gymItem("coreA", gymMin, setup); left -= 1; }
   return runs.map((run, day) => ({ run, gym: gyms[day] }));
 }
 
-export function fillWeek(days: Days, sunday: string, ability: Ability, gymMin: GymMin, today: string, now: number): Days {
-  const plan = weekPlan(ability, gymMin);
+export function fillWeek(days: Days, sunday: string, ability: Ability, gymMin: GymMin, today: string, now: number, setup?: KitSetup): Days {
+  const plan = weekPlan(ability, gymMin, setup);
   const edits = plan.map(({ run, gym }, index) => ({ date: addDaysIso(sunday, index), parts: { runs: run ? [blockOfRun(run)] : [], gyms: gym ? [blockOfGym(gym)] : [] } })).filter(({ date }) => canEditDay(date, today));
   return edits.length ? apply(days, edits, "copy-week", now) : days;
 }

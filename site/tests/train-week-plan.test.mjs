@@ -10,12 +10,14 @@ const { flatten } = await import("../lib/plan-engine/steps.ts");
 const { paceOf } = await import("../lib/plan-engine/paces.ts");
 const { gymItem } = await import("../lib/train-week/gym.ts");
 const { menuOf } = await import("../lib/train-week/menu.ts");
-const { makeProgram, programRun } = await import("../lib/train-week/program.ts");
+const { makeProgram, programDay, programGym, programGymBlockId, programRun } = await import("../lib/train-week/program.ts");
 const { abilityOf, parseSettings, recordView, RUN_STEPS, START } = await import("../lib/train-week/settings.ts");
 const { todayLine, todayPick, todayView } = await import("../lib/train-week/today.ts");
 const { clearDay, copyLastWeek, dayCell, fillWeek, lastDay, moveDay, partsOf, putGym, putRun, takeBlock, weekOf, weekPlan } = await import("../lib/train-week/week.ts");
 
 const TODAY = "2026-12-22"; // 화요일
+const STAND = { floor: false, band: false };
+const FLOOR = { floor: true, band: false };
 const NOW = 1_797_000_000_000;
 const me52 = { race: { km: 10, sec: 52 * 60 } };
 const rec = (min10k, patch = {}) => abilityOf({ ...START, ...patch }, { race: { km: 10, sec: min10k * 60 } });
@@ -171,7 +173,7 @@ test("폰: 둘 다 있으면 내 훈련표가 먼저, 고르면 러닝만 바뀌
   const day = [0, 1, 2, 3, 4].map((by) => addDaysIso(TODAY, by)).find((date) => programRun(stored, date));
   const ability = rec(52);
   const days = putGym(putRun(emptyDays(), day, menuOf(ability, 30)[0], day, NOW), day, gymItem("coreA", 10), NOW);
-  const base = { days, stored, settings: START, ability, date: day };
+  const base = { days, stored, settings: START, ability, date: day, setup: STAND };
   assert.equal(todayPick(base).canSwitch, true);
   assert.equal(todayPick(base).side, "mine");
   const other = todayView({ ...base, settings: { ...START, pick: { date: day, side: "program" } } }, "/plan/");
@@ -184,22 +186,133 @@ test("폰: 둘 다 있으면 내 훈련표가 먼저, 고르면 러닝만 바뀌
 
 test("폰 시간 = 본 운동 + 준비 운동 + 마무리, 타이머 줄도 같은 차례 · 같은 분", () => {
   const ability = rec(52);
-  const days = putGym(putGym(putRun(emptyDays(), TODAY, menuOf(ability, 40)[1], TODAY, NOW), TODAY, gymItem("coreA", 10), NOW), TODAY, gymItem("wake", 10), NOW);
-  const base = { days, stored: null, settings: START, ability, date: TODAY };
+  const days = putGym(putRun(emptyDays(), TODAY, menuOf(ability, 40)[1], TODAY, NOW), TODAY, gymItem("coreA", 10), NOW);
+  const base = { days, stored: null, settings: START, ability, date: TODAY, setup: STAND };
   const view = todayView(base, "/plan/");
   assert.equal(view.totalMin, view.mainMin + 10);
+  assert.deepEqual(view.care, { show: true, on: true, warm: 5, cool: 5, pre: false });
   assert.equal(view.startHref, `/plan/?run=today-${TODAY}`);
   const line = todayLine(base);
-  assert.deepEqual(line.blocks.map((block) => block.kind), ["warmup", "strength", "run", "strength", "cooldown"]);
+  assert.deepEqual(line.blocks.map((block) => block.kind), ["warmup", "run", "strength", "cooldown"]);
   assert.equal(line.blocks.reduce((sum, block) => sum + block.min, 0), view.totalMin);
   const off = { ...base, settings: { ...START, care: false } };
   assert.equal(todayView(off, "/plan/").totalMin, view.mainMin);
   assert.ok(todayLine(off).blocks.every((block) => block.kind !== "warmup" && block.kind !== "cooldown"));
 });
 
+test("달리기 전 몸풀기를 담은 날: 몸풀기가 준비 운동 자리를 대신해 한 번만, 빼면 준비 운동이 돌아옴", () => {
+  const ability = rec(52);
+  const plain = putGym(putRun(emptyDays(), TODAY, menuOf(ability, 40)[1], TODAY, NOW), TODAY, gymItem("coreA", 10), NOW);
+  const base = { days: putGym(plain, TODAY, gymItem("wake", 10), NOW), stored: null, settings: START, ability, date: TODAY, setup: STAND };
+  const view = todayView(base, "/plan/");
+  const line = todayLine(base);
+  assert.deepEqual(line.blocks.map((block) => block.title), ["달리기 전 몸풀기", view.run.name, "코어", "마무리"]);
+  assert.equal(line.blocks.filter((block) => block.kind === "warmup").length, 0);
+  assert.deepEqual(view.care, { show: true, on: true, warm: 0, cool: 5, pre: true });
+  assert.equal(view.totalMin, view.mainMin + 5);
+  assert.equal(line.blocks.reduce((sum, block) => sum + block.min, 0), view.totalMin);
+  // 준비 운동 5분이 몸풀기 5분으로 바뀐 것이라 전체 분은 담기 전과 같아요.
+  const before = todayView({ ...base, days: plain }, "/plan/");
+  assert.equal(before.totalMin, view.totalMin);
+  assert.equal(before.care.warm, 5);
+});
+
+/** 러닝 + 근력 · 근력만 있는 날을 프로그램에서 찾아요. */
+const week = (stored, want) => Array.from({ length: 14 }, (_, by) => addDaysIso(TODAY, by)).find((date) => { const day = programDay(stored, date, programGym(true, STAND)); return !!day.run === want.run && !!day.gym === want.gym; });
+
+test("프로그램 근력: 달력 줄 · 폰 · 타이머가 프로그램 탭과 같은 값, 끄면 모두에서 빠짐", () => {
+  const stored = program();
+  const ability = rec(52);
+  const both = week(stored, { run: true, gym: true });
+  assert.ok(both, "러닝과 근력이 같이 있는 날");
+  const { run, gym } = programDay(stored, both, programGym(true, STAND));
+  const base = { days: emptyDays(), stored, settings: START, ability, date: both, setup: STAND };
+  const view = todayView(base, "/plan/");
+  assert.equal(view.side, "program");
+  assert.equal(view.run.key, run.key);
+  assert.deepEqual(view.gyms.map((item) => [item.blockId, item.id, item.min]), [[programGymBlockId(stored.id, both), gym.id, gym.min]]);
+  assert.deepEqual(view.gyms[0].item, gym);
+  const line = todayLine(base);
+  assert.deepEqual(line.blocks.map((block) => block.kind), ["warmup", "run", "strength", "cooldown"]);
+  assert.deepEqual(line.blocks[2].moves, gym.refs.map((ref) => ({ ...ref })));
+  assert.equal(line.blocks.reduce((sum, block) => sum + block.min, 0), view.totalMin);
+  // 달력에는 흐린 한 줄만, 칸에 담기지는 않아요.
+  const programOf = (date) => { const day = programDay(stored, date, programGym(true, STAND)); return { name: [day.run?.name, day.gym?.name].filter(Boolean).join(", "), min: 0 }; };
+  const cell = dayCell(both, { ...input(emptyDays()), programOf });
+  assert.equal(cell.program.name, `${run.name}, ${gym.name}`);
+  assert.equal(cell.empty, true);
+  // '근력 같이' 를 끄면
+  const off = { ...base, settings: { ...START, programGym: false } };
+  assert.equal(todayView(off, "/plan/").gyms.length, 0);
+  assert.deepEqual(todayLine(off).blocks.map((block) => block.kind), ["warmup", "run", "cooldown"]);
+});
+
+test("프로그램 근력만 있는 날: 빈 폰이 아니고 시작할 수 있고, 끝내면 완료", () => {
+  const stored = program();
+  const only = week(stored, { run: false, gym: true });
+  assert.ok(only, "근력만 있는 날");
+  const base = { days: emptyDays(), stored, settings: START, ability: rec(52), date: only, setup: STAND };
+  const view = todayView(base, "/plan/");
+  assert.equal(view.empty, false);
+  assert.equal(view.run, null);
+  assert.equal(view.gyms[0].id, "leg");
+  assert.equal(view.totalMin, view.gyms[0].min);
+  assert.equal(view.done, false);
+  assert.equal(view.startHref, `/plan/?run=today-${only}`);
+  const line = todayLine(base);
+  assert.deepEqual(line.blocks.map((block) => block.id), [programGymBlockId(stored.id, only)]);
+  const marks = { runDates: new Set(), gymDates: new Set(), blockIds: new Set([line.blocks[0].id]) };
+  assert.equal(todayView({ ...base, marks }, "/plan/").done, true);
+  // 오늘 근력을 빼면 빈 폰
+  const out = { ...base, settings: { ...START, skipGym: only } };
+  assert.equal(todayView(out, "/plan/").empty, true);
+  assert.equal(todayLine(out), null);
+});
+
+test("프로그램 근력: 내 훈련표를 고른 날에는 안 섞임 · 같은 루틴을 담았으면 한 번만 · 러닝과 근력은 따로 빠짐", () => {
+  const stored = program();
+  const ability = rec(52);
+  const date = week(stored, { run: true, gym: true });
+  const { gym } = programDay(stored, date, programGym(true, STAND));
+  const mine = putRun(emptyDays(), date, menuOf(ability, 30)[0], date, NOW);
+  const base = { days: mine, stored, settings: START, ability, date, setup: STAND };
+  const view = (patch) => todayView({ ...base, ...patch }, "/plan/");
+  assert.equal(view({}).side, "mine");
+  assert.equal(view({}).gyms.length, 0);
+  assert.deepEqual(todayLine(base).blocks.map((block) => block.kind), ["warmup", "run", "cooldown"]);
+  const theirs = { pick: { date, side: "program" } };
+  assert.deepEqual(view({ settings: { ...START, ...theirs } }).gyms.map((item) => item.id), [gym.id]);
+  // 내가 담은 같은 루틴이 있으면 내 것 하나만
+  const same = view({ days: putGym(mine, date, gymItem(gym.id, 20), NOW), settings: { ...START, ...theirs } });
+  assert.equal(same.gyms.length, 1);
+  assert.equal(same.gyms[0].min, 20);
+  // 하나씩 빼기
+  const noRun = view({ days: emptyDays(), settings: { ...START, skip: date } });
+  assert.equal(noRun.run, null);
+  assert.deepEqual(noRun.gyms.map((item) => item.id), [gym.id]);
+  const noGym = view({ days: emptyDays(), settings: { ...START, skipGym: date } });
+  assert.ok(noGym.run);
+  assert.equal(noGym.gyms.length, 0);
+  assert.equal(view({ settings: { ...START, skip: date, skipGym: date } }).canSwitch, false);
+  assert.equal(parseSettings(JSON.stringify({ ...START, skipGym: date })).skipGym, date);
+  assert.equal(parseSettings(JSON.stringify({ ...START, skipGym: 3 })).skipGym, null);
+});
+
+test("담아 둔 근력도 지금 자리 · 도구로: 폰과 타이머가 같고 저장된 것은 그대로", () => {
+  const ability = rec(52);
+  const days = putGym(emptyDays(), TODAY, gymItem("coreA", 15, FLOOR), NOW);
+  const saved = JSON.stringify(days);
+  const base = { days, stored: null, settings: START, ability, date: TODAY, setup: STAND };
+  const ids = (item) => item.refs.map((ref) => ref.moveId);
+  assert.deepEqual(todayView(base, "/plan/").gyms[0].item, { ...gymItem("coreA", 15, STAND) });
+  assert.deepEqual(todayLine(base).blocks[0].moves.map((ref) => ref.moveId), ids(gymItem("coreA", 15, STAND)));
+  assert.deepEqual(todayLine({ ...base, setup: FLOOR }).blocks[0].moves.map((ref) => ref.moveId), ids(gymItem("coreA", 15, FLOOR)));
+  assert.equal(JSON.stringify(days), saved);
+});
+
 test("빈 폰: 권하는 훈련 하나, 어제 힘들었으면 가벼운 것", () => {
   const ability = rec(52);
-  const base = { days: emptyDays(), stored: null, settings: START, ability, date: TODAY };
+  const base = { days: emptyDays(), stored: null, settings: START, ability, date: TODAY, setup: STAND };
   const view = todayView(base, "/plan/");
   assert.equal(view.empty, true);
   assert.equal(view.startHref, "");
