@@ -111,7 +111,7 @@ function Phases({ weeks }: { weeks: readonly ProgramWeek[] }) {
     if (hit) hit.n += 1;
     else list.push({ key: week.phase, name: week.phaseName, tone: week.tone, n: 1 });
   }
-  return <ul className="tw-prog-phases">{list.map((item) => <li key={item.key} style={toneVars(item.tone)}><i className="tw-prog-dot" />{item.name} <b>{item.n}주</b></li>)}</ul>;
+  return <ul className="tw-prog-phases">{list.map((item) => <li key={item.key} style={toneVars(item.tone)}><i className="tw-dot tw-prog-dot" />{item.name} <b>{item.n}주</b></li>)}</ul>;
 }
 
 // ── 주 한 줄 ──
@@ -127,15 +127,15 @@ function WeekRow({ week, open, now, onOpen, days }: { week: ProgramWeek; open: b
   return (
     <li className="tw-prog-week" data-open={open || undefined} data-now={now || undefined} data-wide={(open && days) || undefined}>
       <button type="button" aria-expanded={days ? open : undefined} aria-current={now ? "step" : undefined} aria-label={`${week.n}주 차 ${week.phaseName} ${mainRun(week)?.name ?? ""}`} onClick={onOpen}>
-        <span className="tw-prog-no num">{week.n}</span>
+        <span className="tw-prog-no tw-num">{week.n}</span>
         <span className="tw-prog-phase" style={toneVars(week.tone)}>{week.phaseName}</span>
         <b>{mainRun(week)?.name ?? "쉬는 주"}</b>
-        <span className="tw-prog-km num">{week.km > 0 ? `${Math.round(week.km)}km` : `${week.min}분`}</span>
+        <span className="tw-prog-km tw-num">{week.km > 0 ? `${Math.round(week.km)}km` : `${week.min}분`}</span>
       </button>
       {open && days && (
         <ul className="tw-prog-days">
           {week.days.flatMap((day) => [day.run, day.gym].flatMap((item) => item ? [{ day, item, tone: "tone" in item ? item.tone : ("strength" as const) }] : [])).map(({ day, item, tone }) => (
-            <li key={`${day.date}-${tone}-${item.name}`} style={toneVars(tone)}><span>{day.dayName}</span><i className="tw-prog-dot" /><b>{item.name}</b><span>{item.min}분</span></li>
+            <li key={`${day.date}-${tone}-${item.name}`} style={toneVars(tone)}><span>{day.dayName}</span><i className="tw-dot tw-prog-dot" /><b>{item.name}</b><span>{item.min}분</span></li>
           ))}
         </ul>
       )}
@@ -160,15 +160,15 @@ function Chooser({ api, weeks, editing, onRegister, onCancel }: { api: TrainWeek
   const long = draft.period.kind === "weeks" ? draft.period.weeks : draft.race?.weeks ?? weeks.length;
   const end = race ? `대회 ${md(race.date)}` : weeks.length ? `${md(lastDay(weeks))}까지` : "";
   return (
-    <section className="tw-prog-card tw-prog-choose" aria-label="프로그램 고르기">
+    <section className="tw-card tw-prog-choose" aria-label="프로그램 고르기">
       <h3>목표 거리</h3>
-      <div className="tw-prog-chips" role="group" aria-label="목표 거리">
-        {DIST.map((item) => <button key={item.key} type="button" aria-pressed={draft.dist === item.key} onClick={() => api.setDraft({ dist: item.key })}>{item.name}</button>)}
+      <div className="tw-chips" role="group" aria-label="목표 거리">
+        {DIST.map((item) => <button key={item.key} type="button" className="tw-chip" aria-pressed={draft.dist === item.key} onClick={() => api.setDraft({ dist: item.key })}>{item.name}</button>)}
       </div>
       <h3>기간</h3>
-      <div className="tw-prog-chips" role="group" aria-label="기간">
-        {draft.race ? <button type="button" aria-pressed={!!race} onClick={() => api.setDraft({ race: true })}>대회 날짜</button> : <A href="/races/">대회 고르기</A>}
-        {draft.weekChoices.map((n) => <button key={n} type="button" aria-pressed={!race && long === n} onClick={() => api.setDraft({ race: false, weeks: n })}>{n}주</button>)}
+      <div className="tw-chips" role="group" aria-label="기간">
+        {draft.race ? <button type="button" className="tw-chip" aria-pressed={!!race} onClick={() => api.setDraft({ race: true })}>대회 날짜</button> : <A href="/races/" className="tw-chip">대회 고르기</A>}
+        {draft.weekChoices.map((n) => <button key={n} type="button" className="tw-chip" aria-pressed={!race && long === n} onClick={() => api.setDraft({ race: false, weeks: n })}>{n}주</button>)}
       </div>
       <div className="tw-prog-gym">
         <Glyph name="strength" size={20} />
@@ -181,8 +181,8 @@ function Chooser({ api, weeks, editing, onRegister, onCancel }: { api: TrainWeek
         {draft.problem ? <span role="status" data-bad="">{draft.problem}</span> : <span>{[`주 ${api.record.perWeek}번`, end].filter(Boolean).join(" · ")}</span>}
       </div>
       <div className="tw-prog-do">
-        <button type="button" className="tw-prog-go" disabled={!!draft.problem} onClick={onRegister}>{editing ? "바꾸기" : "등록"}</button>
-        {editing && <button type="button" className="tw-prog-sub" onClick={onCancel}>취소</button>}
+        <button type="button" className="tw-go" disabled={!!draft.problem} onClick={onRegister}>{editing ? "바꾸기" : "등록"}</button>
+        {editing && <button type="button" className="tw-btn" onClick={onCancel}>취소</button>}
       </div>
     </section>
   );
@@ -199,6 +199,7 @@ function runSpot(api: TrainWeekApi, item: RunItem): { date: string; blockId: str
 
 function DoRow({ api, layout, day, payload }: Base & { day: ProgramWeek["days"][number]; payload: Payload }) {
   const [days, setDays] = useState(false);
+  const wide = layout !== "mobile";
   const { active } = useDragState();
   const grab = useGrab(payload);
   const { item } = payload;
@@ -211,21 +212,21 @@ function DoRow({ api, layout, day, payload }: Base & { day: ProgramWeek["days"][
     if (from) api.takeOut({ ...payload, from });
     else api.put(payload, api.today);
   };
-  const wide = layout !== "mobile";
-  const words = <span className="tw-gym-words"><b>{item.name}</b><span>{sub}</span></span>;
+  const back = useRef<HTMLButtonElement>(null);
+  const close = () => { setDays(false); back.current?.focus({ preventScroll: true }); };
   return (
-    <li className="tw-gym-item">
-      <div className="tw-gym-row tw-prog-row" data-layout={layout} data-dim={(active?.item === item && !active.from) || undefined} style={toneVars(tone)} {...grab}>
+    <li className="tw-row-box">
+      <div className="tw-row tw-prog-row" data-layout={layout} data-dragged={(active?.item === item && !active.from) || undefined} style={toneVars(tone)} {...grab}>
         <span className="tw-prog-day" data-today={day.isToday || undefined}>{day.dayName}</span>
-        <i className="tw-prog-dot" />
-        {wide ? <span className="tw-gym-open">{words}</span> : <button type="button" className="tw-gym-open" aria-expanded={days} aria-label={`${item.name} 날 고르기`} onClick={() => setDays(!days)}>{words}</button>}
-        <span className="tw-gym-min"><b className="num">{item.min}</b>분</span>
-        {wide && <DayMark name={item.name} open={days} onClick={() => setDays(!days)} />}
+        <i className="tw-dot tw-prog-dot" />
+        <span className="tw-row-t"><b>{item.name}</b><span>{sub}</span></span>
+        <span className="tw-min"><b className="tw-num">{item.min}</b>분</span>
+        {wide && <DayMark ref={back} name={item.name} open={days} onClick={() => setDays(!days)} />}
         {payload.kind === "run" && day.done
           ? <span className="tw-prog-done">완료</span>
-          : <AddMark inside={inside} name={item.name} place={placeOf(layout)} onToggle={toggle} onHold={wide ? undefined : () => setDays(true)} />}
+          : <AddMark ref={wide ? undefined : back} inside={inside} name={item.name} place={placeOf(layout)} onToggle={toggle} onHold={wide ? undefined : () => setDays(true)} />}
       </div>
-      {days && <DayPicker api={api} payload={payload} onDone={() => setDays(false)} />}
+      {days && <DayPicker api={api} payload={payload} onDone={close} />}
     </li>
   );
 }
@@ -238,12 +239,14 @@ function OnView({ api, layout, headRef, onOther, onStop }: Base & { headRef: (no
   const week = weeks.find((item) => item.n === on.now) ?? weeks[0];
   return (
     <>
-      <section className="tw-prog-card tw-prog-status" aria-label={on.title}>
+      <section className="tw-card tw-prog-status" aria-label={on.title}>
         <div className="tw-prog-lapbox"><ProgramLap api={api} layout={layout} /><Phases weeks={weeks} /></div>
         <div className="tw-prog-info">
-          <h2 ref={headRef} tabIndex={-1}>{on.title}</h2>
+          <h2 className="tw-det-name" ref={headRef} tabIndex={-1}>{on.title}</h2>
           <dl>
-            <div><dt>지금</dt><dd>{on.now}주 차 <small>/ {on.weeks}주</small></dd></div>
+            {on.now > 0
+              ? <div><dt>지금</dt><dd>{on.now}주 차 <small>/ {on.weeks}주</small></dd></div>
+              : <div><dt>시작</dt><dd>{week?.range.split(" ")[0]} <small>/ {on.weeks}주</small></dd></div>}
             {week && <div><dt>단계</dt><dd>{week.phaseName}</dd></div>}
             <div><dt>{on.raceDate ? "대회" : "마지막"}</dt><dd>{md(on.raceDate ?? lastDay(weeks))} <small data-left="">{on.leftDays > 0 ? `${on.leftDays}일` : "오늘"}</small></dd></div>
             <div><dt>근력</dt><dd>{gym ? "주 2번 · 10분" : "없음"} <GymSwitch api={api} /></dd></div>
@@ -251,13 +254,13 @@ function OnView({ api, layout, headRef, onOther, onStop }: Base & { headRef: (no
           {ask ? (
             <div className="tw-prog-ask" role="group" aria-label="그만두기">
               <b>그만둘까요?</b>
-              <button type="button" className="tw-prog-sub" data-bad="" onClick={onStop}>그만두기</button>
-              <button type="button" className="tw-prog-sub" autoFocus onClick={() => setAsk(false)}>취소</button>
+              <button type="button" className="tw-btn" data-bad="" onClick={onStop}>그만두기</button>
+              <button type="button" className="tw-btn" autoFocus onClick={() => setAsk(false)}>취소</button>
             </div>
           ) : (
             <div className="tw-prog-ask">
-              <button type="button" className="tw-prog-sub" onClick={onOther}>다른 프로그램</button>
-              <button type="button" className="tw-prog-sub" data-quiet="" onClick={() => setAsk(true)}>그만두기</button>
+              <button type="button" className="tw-btn" onClick={onOther}>다른 프로그램</button>
+              <button type="button" className="tw-btn" data-quiet="" onClick={() => setAsk(true)}>그만두기</button>
             </div>
           )}
         </div>
@@ -265,7 +268,7 @@ function OnView({ api, layout, headRef, onOther, onStop }: Base & { headRef: (no
       <div className="tw-prog-two">
         {week && (
           <section aria-labelledby="tw-prog-this">
-            <h2 id="tw-prog-this">이번 주 · {on.now}주 차</h2>
+            <h2 className="tw-h" id="tw-prog-this">{on.now > 0 ? `이번 주 · ${on.now}주 차` : "첫 주"}</h2>
             <ul className="tw-prog-rows">
               {week.days.flatMap((day) => [
                 day.run && <DoRow key={`${day.date}-run`} api={api} layout={layout} day={day} payload={{ kind: "run", item: day.run }} />,
@@ -275,7 +278,7 @@ function OnView({ api, layout, headRef, onOther, onStop }: Base & { headRef: (no
           </section>
         )}
         <section aria-labelledby="tw-prog-all">
-          <h2 id="tw-prog-all">전체</h2>
+          <h2 className="tw-h" id="tw-prog-all">전체</h2>
           <Weeks api={api} weeks={weeks} now={on.now} />
         </section>
       </div>
@@ -304,8 +307,8 @@ export function ProgramPanel({ api, layout }: Base) {
       <div className="tw-prog-top2">
         <Chooser api={api} weeks={weeks} editing={!!program.on} onRegister={() => { focusHead.current = true; api.register(); setOther(false); }} onCancel={() => { focusHead.current = true; setOther(false); }} />
         {preview && weeks.length > 0 && (
-          <section className="tw-prog-card tw-prog-lapbox" aria-label="미리 보기">
-            <Lap weeks={preview.lap} layout={layout} onPick={api.setProgramWeek} /><Phases weeks={weeks} />
+          <section className="tw-card tw-prog-lapbox" aria-label="미리 보기">
+            <Lap weeks={preview.lap.map((week) => ({ ...week, now: false }))} layout={layout} onPick={api.setProgramWeek} /><Phases weeks={weeks} />
           </section>
         )}
       </div>
