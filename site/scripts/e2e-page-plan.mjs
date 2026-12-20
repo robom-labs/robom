@@ -262,6 +262,8 @@ try {
   // ── 3) 플랜 만들기: 단계 주소 · ✕ · Esc · 기기 저장 → 프로그램 탭 · 그만두기 · 예시 러너 · 수준 이름 ──
   for (const [width, height] of [[1440, 900], [390, 844]]) {
     const { context, page, errors, http } = await newPage(width, height, { seed: false });
+    // 옛 주소는 훈련 › 프로그램으로 넘겨요(아래 4). 여기서는 넘김만 멈추고 남겨 둔 옛 화면을 봐요.
+    await context.addInitScript({ content: "window.__robomStay = true;" });
     await open(page, "/plan/new/?step=1");
     await page.locator(".plan-go").waitFor();
     assert.equal(await page.locator('.plan-go-opt b:text-is("처음")').count(), 0, "옛 수준 이름 없음");
@@ -332,7 +334,51 @@ try {
     assert.deepEqual(errors, [], `${width}: 콘솔 오류 · 400 넘는 응답 ${JSON.stringify(http)}`);
     await context.close();
   }
-  console.log(`plan e2e: ${SIZES.map(([w]) => w).join("·")} 화면 한 벌 · 일곱 칸 · 러닝 + 근력 · 겹침 · 잘림 · 가운데 · 하단바 · 오늘 띠 0 · 옛 판 없음 · 키보드 담기 → 새로고침 · 단계 주소 · ✕ · Esc · 기기 저장 → 프로그램 탭 · 그만두기 · axe 0 · console error 0`);
+
+  // ── 4) 대회 → 훈련 › 프로그램: 거리 · 날짜가 골라져 있고 저장해 둔 기록 · 목표로 짬 · 등록한 것이 있어도 고르기부터 · 옛 주소 넘김 ──
+  const weeksTo = (iso) => Math.floor((dayNum(iso) - dayNum(sunday)) / 7) + 1;
+  const { races } = JSON.parse(await readFile(new URL("../data/races.json", import.meta.url), "utf8"));
+  const has = (race, group) => race.distances.some((item) => item.group === group);
+  const goal = races.filter((race) => race.date && weeksTo(race.date) >= 8 && weeksTo(race.date) <= 12 && has(race, "half") && has(race, "10k"))[0];
+  assert.ok(goal, "8~12주 뒤 하프 · 10K 대회");
+  for (const [width, height] of [[1440, 900], [820, 1180], [390, 664], [320, 640]]) {
+    const { context, page, errors, http } = await newPage(width, height, { seed: false });
+    await context.addInitScript(() => { try { if (!localStorage.getItem("robom:me:v1")) { localStorage.setItem("robom:me:v1", JSON.stringify({ race: { km: 10, sec: 3120 } })); localStorage.setItem("robom:train-week:v1", JSON.stringify({ v: 1, dist: "10k", goals: { "10k": 47 }, perWeek: 4, set: true })); } } catch { /* 없음 */ } });
+    const chosen = () => page.locator(".tw-prog-choose [aria-pressed=true]").filter({ visible: true }).allInnerTexts();
+    await open(page, `/races/${goal.id}/`);
+    await page.locator(".rd-plan-link").click();
+    await page.waitForURL(/\/train\/\?race=[^#]+#program$/);
+    await page.locator(".tw-prog-choose").filter({ visible: true }).waitFor();
+    assert.equal(await tabs(page).getByRole("tab", { name: "프로그램", exact: true }).getAttribute("aria-selected"), "true", `${width}: 프로그램 탭`);
+    assert.deepEqual(await chosen(), ["10K", "대회 날짜"], `${width}: 내 기록의 거리 · 그 대회 날짜가 골라져 있음`);
+    const text = (await page.locator(".tw-prog-choose").filter({ visible: true }).innerText()).replace(/\s+/g, " ");
+    assert.ok(text.includes(goal.name) && text.includes(`10K ${weeksTo(goal.date)}주`), `${width}: 대회 이름 · 남은 주 — ${text}`);
+    assert.equal(await noOverflow(page), true, `${width}: 가로 넘침`);
+    await visibleButton(page, "등록").first().click();
+    await visibleButton(page, "그만두기").first().waitFor();
+    const { input, plan } = await store(page, PLAN_KEY);
+    assert.deepEqual([input.km, input.mode, input.raceDate, input.recent?.sec, input.goalSec, input.weekdays.length, plan.weeks.length], [10, "race", goal.date, 3120, 47 * 60, 4, weeksTo(goal.date)], `${width}: 10K 52분 · 목표 47분 · 주 4번 그대로`);
+    assert.equal(new URL(page.url()).search, "", `${width}: 등록하면 주소의 대회 부탁이 지워짐`);
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await visibleButton(page, "그만두기").first().waitFor();
+    // 같은 대회로 다시 오면 등록한 것 그대로, 옛 주소로 다른 거리를 고르고 오면 고르기부터(바꾸기 · 취소)
+    await open(page, `/races/${goal.id}/`);
+    await page.locator(".rd-plan-link").click();
+    await page.waitForURL(/\/train\//);
+    await visibleButton(page, "그만두기").first().waitFor();
+    await page.goto(`${baseUrl}/plan/new/?step=2&dist=5K`, { waitUntil: "commit" });
+    await page.waitForURL(/\/train\/\?step=2&dist=5K#program$/);
+    await visibleButton(page, "바꾸기").first().waitFor();
+    assert.equal((await chosen())[0], "5K", `${width}: 옛 주소의 거리`);
+    await visibleButton(page, "취소").first().click();
+    await visibleButton(page, "그만두기").first().waitFor();
+    await page.goto(`${baseUrl}/plan/new/`, { waitUntil: "commit" });
+    await page.waitForURL(/\/train\/#program$/);
+    await visibleButton(page, "그만두기").first().waitFor();
+    assert.deepEqual(errors, [], `${width}: 대회 → 프로그램 콘솔 오류 ${JSON.stringify(http)}`);
+    await context.close();
+  }
+  console.log(`plan e2e: ${SIZES.map(([w]) => w).join("·")} 화면 한 벌 · 일곱 칸 · 러닝 + 근력 · 겹침 · 잘림 · 가운데 · 하단바 · 오늘 띠 0 · 옛 판 없음 · 키보드 담기 → 새로고침 · 단계 주소 · ✕ · Esc · 기기 저장 → 프로그램 탭 · 그만두기 · 대회 → 프로그램 · 옛 주소 넘김 · axe 0 · console error 0`);
 } finally {
   await browser.close();
   server?.close();

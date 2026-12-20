@@ -75,7 +75,10 @@ test("미리 보기 속 플랜 이야기는 예시 러너 자료와 같다", asy
 });
 
 test("/plan/new 은 고르기 폼과 미리 보기(빈 시작: 10K 완주 · 10주 · 화목토 · 초급)를 그리고 저장은 이 기기 저장 하나다", async () => {
-  const visible = visibleHtml(await (await render("/plan/new/")).text());
+  const html = await (await render("/plan/new/")).text();
+  // 옛 주소: 열면 곧바로 훈련 › 프로그램으로(tests/train-week-race-link.test.mjs · e2e-page-plan). 아래는 넘기기 전 옛 화면 — 코드는 지우지 않고 둔다.
+  assert.ok(html.includes('location.replace("/train/"+location.search+"#program")'), "옛 주소 넘김");
+  const visible = visibleHtml(html);
   assert.match(visible, /<h1 id="page-title">맞춤 플랜 만들기<\/h1>/);
   assert.match(visible, /aria-label="현재 위치"/);
   // ✕ = 그만두고 내 플랜으로(만들던 값은 저장하지 않음).

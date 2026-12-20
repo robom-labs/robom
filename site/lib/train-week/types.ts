@@ -187,6 +187,8 @@ export type ProgramView = {
   gym: boolean;
   /** 등록한 것이 있을 때 [다른 프로그램]의 미리 보기. 등록 전이거나 만들 수 없는 기간이면 null(등록 전 미리 보기는 weeks · lap). */
   preview: { weeks: readonly ProgramWeek[]; lap: ProgramView["lap"] } | null;
+  /** 대회 상세에서 [이 대회로 플랜 만들기]로 넘어와 고르는 중(등록한 것이 있어도 고르기 칸부터) */
+  asked: boolean;
 };
 
 // ── 담기 ──

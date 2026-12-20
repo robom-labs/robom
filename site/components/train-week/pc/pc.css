@@ -104,7 +104,7 @@
 /* ── 폰 ── */
 .twp-phone-col { position: sticky; top: calc(var(--top-h) + 12px); width: var(--phone); }
 .twp-phone-cap { display: flex; align-items: center; gap: 6px; height: 40px; color: var(--c-text-2); font-size: var(--fs-sub); font-weight: var(--fw-bold); }
-/* 낮은 창에서도 [시작]과 이번 주 칸이 함께 보이게 폰 키를 창에 맞춰요 */
+/* 낮은 창에서도 폰 전체와 이번 주 칸이 함께 보이게 폰 키를 창에 맞춰요 */
 .twp-phone { display: grid; min-height: clamp(520px, calc(100vh - var(--top-h) - 222px), 564px); padding: 10px; border-radius: 46px; background: var(--c-inverse); box-shadow: var(--elev-2); transition: background var(--dur-press), transform .15s var(--ease), box-shadow .15s; }
 .twp-phone[data-hot] { background: var(--c-accent); box-shadow: 0 0 0 5px color-mix(in srgb, var(--c-accent-strong) 18%, transparent), var(--elev-2); }
 .twp-phone[data-over] { background: var(--c-accent-strong); box-shadow: 0 0 0 6px color-mix(in srgb, var(--c-accent-strong) 26%, transparent), var(--elev-2); transform: scale(1.02); }
@@ -116,10 +116,13 @@
 .twp-ph-head .twp-num { font-size: var(--fs-sub); }
 .twp-ph-head .twp-num b { font-size: var(--fs-display); line-height: 1; }
 .twp-ph-head > small { flex: 1 0 100%; color: var(--c-text-2); font-size: var(--fs-tag); font-weight: var(--fw-bold); text-align: right; }
-/* 남는 자리는 트랙 칸이 모두 가져가요(가운데가 텅 비지 않게) */
-.twp-scr > .tw-today { flex: 1 0 auto; }
-.twp-scr :is(.tw-today-run, .tw-today-empty, .tw-today-drop[data-kind="run"], .tw-today-gym[data-big]) { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; }
-.twp-scr .tw-today-track { flex: 1 0 auto; display: grid; align-items: center; }
+/* 남는 자리는 가운데 달리기 칸이 모두 가져가요(run.css 의 tw-hero) */
+.twp-scr > .twp-ph-body { position: relative; display: flex; flex-direction: column; gap: 6px; flex: 1 0 auto; }
+.twp-ph-body > * { flex: none; }
+.twp-ph-body > .tw-today { flex: 1 0 auto; }
+/* 놓을 자리는 담긴 것 위를 통째로 덮어요: 폰 키가 안 바뀌어 아래 이번 주 칸이 제자리 */
+.twp-ph-body .tw-today-drop { position: absolute; inset: 0; z-index: 2; justify-content: center; }
+.twp-scr :is(.tw-today-empty, .tw-today-gym[data-big]) { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; }
 /* 빈 폰에서 바로 담는 세 줄 */
 .twp-ph-quick { display: grid; gap: 6px; }
 .twp-ph-quick button { display: flex; align-items: center; gap: var(--sp-2); width: 100%; min-height: 50px; padding: 0 var(--sp-3); border: 1px solid var(--c-line); border-radius: var(--rad-md); background: var(--c-surface); font-size: var(--fs-sub); font-weight: var(--fw-heavy); text-align: left; cursor: pointer; }
@@ -127,10 +130,7 @@
 .twp-ph-quick i { flex: none; width: 12px; aspect-ratio: 1; border-radius: 50%; }
 .twp-ph-quick i + span { flex: 1; min-width: 0; }
 .twp-ph-quick .twp-ic { color: var(--c-accent-ink); }
-/* 큰 트랙 그림의 빈 위쪽이 × 를 덮지 않게 이름 줄을 위로 */
-.twp-scr .tw-today-line { position: relative; z-index: 1; }
-/* 긴 이름은 "40분 이지런 / + 질주 6회" 처럼 고르게 나뉘고, 위 테두리에 붙지 않게 */
-.twp-scr .tw-today-run .tw-today-line { padding-block: 6px 0; }
+/* 긴 이름은 "40분 이지런 / + 질주 6회" 처럼 고르게 나뉘게 */
 .twp-scr .tw-today-t b { text-wrap: balance; }
 .twp-strip { display: grid; gap: 6px; margin-top: 10px; }
 .twp-strip h3 { color: var(--c-text-2); font-size: var(--fs-tag); font-weight: var(--fw-bold); }

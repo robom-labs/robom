@@ -206,7 +206,8 @@ async function planFlow(page, width) {
   // 블록 줄 맞추기는 바뀐 뒤 3초 있다가 불러요(use-days-sync) — 그만큼 기다려도 0.
   await page.waitForTimeout(3500);
 
-  // 플랜 시작(단계 주소로 바로)
+  // 플랜 시작(단계 주소로 바로). 옛 주소라 훈련 › 프로그램으로 넘기므로 넘김만 멈추고 남겨 둔 화면의 저장을 본다.
+  await page.addInitScript({ content: "window.__robomStay = true;" });
   await open(page, "/plan/new/?step=1", `${width} 플랜 시작`);
   await page.locator(".plan-go").waitFor();
   await page.waitForFunction(() => Object.keys(document.querySelector(".plan-go-opt") ?? {}).some((key) => key.startsWith("__react")));
@@ -246,8 +247,15 @@ async function trainFlow(page, width) {
   await page.waitForFunction((key) => (localStorage.getItem(key) || "").includes("40분 이지런"), DAYS_KEY);
   // 내 기록(정하기 · 고치기)도 이 기기에만
   const record = page.locator('section[aria-label="내 기록"]');
-  await record.getByRole("button", { name: /^(정하기|고치기)$/ }).click(); // 처음엔 펼쳐져 있다가, 훈련을 담으면 접혀요
+  const form = record.locator("#tw-rec-form");
+  if (await form.count()) throw new Error(`${width} 훈련을 담은 사람에게 내 기록 칸이 펼쳐져 있어요`);
+  await record.getByRole("button", { name: "정하기", exact: true }).click(); // 훈련을 담은 뒤에는 접혀 있고 [정하기]로 펼쳐요
+  await form.waitFor();
   await record.getByRole("button", { name: /^일주일에 달리는 횟수.*늘리기$/ }).click();
+  await record.getByRole("button", { name: "닫기", exact: true }).click(); // 값을 바꾸면 내 기록이 되어 [닫기] · [고치기]
+  await form.waitFor({ state: "detached" });
+  await record.getByRole("button", { name: "고치기", exact: true }).click();
+  await form.waitFor();
   await record.getByRole("button", { name: "닫기", exact: true }).click();
   await visible(page);
   await page.waitForTimeout(3500);

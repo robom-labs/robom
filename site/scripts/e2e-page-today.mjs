@@ -325,6 +325,12 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   assert.equal(await card.locator(".td-day-no").first().innerText(), "✓", `${width}: 새로 읽어도 끝냄 남음`);
   // 큰 시작: ?run=today-<오늘> (폰 · 타이머와 같은 오늘 할 것 한 줄) → 진행 화면(SequenceHost)
   const go = card.locator(".td-day-go");
+  if (width >= 768) { // 타이머와 [시작]은 휴대폰에서만
+    assert.equal(await go.count(), 0, `${width}: 시작 없음`);
+    await countLoc(page);
+    await context.close();
+    continue;
+  }
   const href = await go.getAttribute("href");
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("robom:days:v1")).lines);
   assert.equal(saved.length, 1, `${width}: 넣은 줄 하나`);

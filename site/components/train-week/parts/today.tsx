@@ -3,16 +3,16 @@
 import { useRef } from "react";
 import { Glyph, IconClose, IconPlay } from "@/components/icons";
 import { A } from "@/components/ui/A";
-import { paceSplit } from "@/lib/train-week/item";
 import type { GymItem, Payload, RunItem, Side, TodayGym, TrainWeekApi } from "@/lib/train-week/types";
+import { usePhone } from "@/lib/use-phone";
 import { useDragState, useGrab } from "../drag";
-import { IconPlus, StepRows, Track, runFrom, type Layout } from "./run";
+import { IconPlus, Track, runFrom, type Layout } from "./run";
 
 type Base = { api: TrainWeekApi; layout: Layout };
 const SIDES: readonly { key: Side; name: string }[] = [{ key: "mine", name: "내 훈련표" }, { key: "program", name: "프로그램" }];
 const CARE = [0, 3, 5, 10];
 const nextCare = (min: number) => CARE.find((each) => each > min) ?? CARE[0];
-const TRACK_W: Record<Layout, number> = { pc: 288, tablet: 360, mobile: 346 };
+const TRACK_W: Record<Layout, number> = { pc: 288, tablet: 360, mobile: 420 };
 
 /** "이지런" → "이지런과", "지속주" → "지속주와" */
 function withJosa(name: string): string {
@@ -59,44 +59,39 @@ function Out({ name, onOut }: { name: string; onOut: () => void }) {
   return <button type="button" className="tw-out" data-nodrag="" aria-label={`${name} 빼기`} onClick={onOut}><IconClose size={18} strokeWidth={2} /></button>;
 }
 
-/** 구간이 하나뿐인 훈련: 거리 · 페이스를 큰 숫자 둘로. 기록이 없으면(한 번에 몇 분) 시간 · 세기. */
-function Facts({ item }: { item: RunItem }) {
+/** 달리기가 화면 한가운데: 큰 트랙 → 이름 → 세기 · 거리 · 페이스. 구간이 여럿이면 트랙 번호가 무엇인지 한 줄로.
+    PC 폰 · 모바일이 같은 모양이에요(시안 TodayM · PlanPC). 빈 폰의 권하는 훈련은 quiet(이름은 단추에). */
+function RunHero({ item, layout, quiet }: { item: RunItem; layout: Layout; quiet?: boolean }) {
+  const facts = [item.effort, item.dist?.value ? `${item.dist.value}${item.dist.unit}` : "", item.pace].filter(Boolean);
   return (
-    <dl className="tw-today-facts">
-      <div>{item.dist?.value ? <><dt>거리</dt><dd><b className="tw-num">{item.dist.value}</b>{item.dist.unit}</dd></> : <><dt>시간</dt><dd><b className="tw-num">{item.min}</b>분</dd></>}</div>
-      <div>{item.pace ? <><dt>페이스</dt><dd><b className="tw-num">{paceSplit(item.pace).value}</b>{paceSplit(item.pace).unit}</dd></> : <><dt>세기</dt><dd data-word="">{item.effort}</dd></>}</div>
-    </dl>
-  );
-}
-/** PC 폰 안쪽: 트랙 아래를 구간 줄이나 큰 숫자 둘로 채워요. */
-function RunBody({ item, quiet }: { item: RunItem; quiet?: boolean }) {
-  const one = item.rows.length === 1;
-  return (
-    <>
-      <div className="tw-today-track" data-one={one || undefined} key={item.key}><Track item={item} w={TRACK_W.pc} quiet={quiet} low /></div>
-      {one ? <Facts item={item} /> : <StepRows item={item} short />}
-    </>
+    <div className="tw-hero" data-layout={layout} key={item.key}>
+      <div className="tw-today-track"><Track item={item} w={TRACK_W[layout]} quiet={quiet} /></div>
+      {!quiet && <b className="tw-hero-name">{item.name}</b>}
+      <span className="tw-hero-sub">{facts.map((fact, index) => <span key={index}>{fact}</span>)}</span>
+      {!quiet && item.rows.length > 1 && (
+        <ol className="tw-hero-steps" aria-label="순서">{item.rows.map((row) => <li key={row.n}><b className="tw-num">{row.n}</b><span>{row.label}</span></li>)}</ol>
+      )}
+    </div>
   );
 }
 
 function RunCell({ api, layout, item, onOut }: Base & { item: RunItem; onOut: (payload: Payload) => void }) {
   const payload: Payload = { kind: "run", item, from: runFrom(api, item, api.today) };
   const grab = useGrab(payload.from ? payload : null);
-  // PC 폰은 페이스를 아래 줄 · 큰 숫자로 보여 주니 이름 밑에는 세기(와 거리)만.
-  const pc = layout === "pc";
-  const one = item.rows.length === 1;
-  const under = !pc ? [item.effort, item.pace] : one ? [item.pace && item.effort] : [item.effort, item.dist?.value ? `${item.dist.value}${item.dist.unit}` : ""];
+  // 태블릿은 오른쪽에 거리 · 구간이 따로 있어 트랙과 이름 줄만. PC 폰 · 모바일은 가운데 큰 트랙 밑에 이름이 있어 줄에는 세기를 안 적어요.
+  const hero = layout !== "tablet";
   const line = (
     <div className="tw-today-line">
       <i className="tw-dot" style={{ background: `var(--t-${item.tone})` }} />
-      <span className="tw-today-t"><b>{item.name}</b>{under.some(Boolean) && <span>{under.filter(Boolean).join(" · ")}</span>}</span>
+      <span className="tw-today-t"><b>{item.name}</b>{!hero && <span>{[item.effort, item.pace].filter(Boolean).join(" · ")}</span>}</span>
       <span className="tw-min"><b className="tw-num">{item.min}</b>분</span>
       <Out name={item.name} onOut={() => onOut(payload)} />
     </div>
   );
   return (
     <li className="tw-today-run" data-layout={layout} {...grab}>
-      {pc ? <>{line}<RunBody item={item} /></> : <><div className="tw-today-track" key={item.key}><Track item={item} w={TRACK_W[layout]} /></div>{line}</>}
+      {hero ? <RunHero item={item} layout={layout} /> : <div className="tw-today-track" key={item.key}><Track item={item} w={TRACK_W[layout]} /></div>}
+      {line}
     </li>
   );
 }
@@ -105,8 +100,8 @@ function GymCell({ api, layout, gym, big, onOut }: Base & { gym: TodayGym; big: 
   const payload = gymPayload(gym, api.today);
   const grab = useGrab(payload);
   const line = gym.item ? `${gym.item.moves.length}동작 · ${gym.item.sets}세트` : "";
-  // PC 폰에서 러닝 없이 근력만 있으면 동작 이름과 횟수를 줄로 채워요.
-  const moves = layout === "pc" && big ? gym.item?.moves ?? [] : [];
+  // PC 폰 · 모바일에서 러닝 없이 근력만 있으면 동작 이름과 횟수를 줄로 채워요.
+  const moves = layout !== "tablet" && big ? gym.item?.moves ?? [] : [];
   return (
     <li className="tw-today-gym" data-layout={layout} data-big={big || undefined} data-moves={moves.length || undefined} {...grab}>
       {big && !moves.length && <span className="tw-today-gic"><Glyph name="strength" size={40} /></span>}
@@ -121,13 +116,15 @@ function GymCell({ api, layout, gym, big, onOut }: Base & { gym: TodayGym; big: 
   );
 }
 
-/** 오늘 할 일 줄들(러닝 큰 칸 + 근력 줄 + 빼기). 끌어서 꺼낼 수 있어요. 비었으면 권하는 훈련 하나, 끌어 오는 중이면 놓을 자리. */
+/** 오늘 할 일 줄들(러닝 큰 칸 + 근력 줄 + 빼기). 끌어서 꺼낼 수 있어요. 비었으면 권하는 훈련 하나, 끌어 오는 중이면 놓을 자리.
+    PC 폰은 놓을 자리가 담긴 것 위를 덮어요(폰 키가 그대로라, 끄는 동안 아래 이번 주 칸이 밀리지 않게). */
 export function TodayList({ api, layout }: Base) {
   const { run, gyms, empty, suggest } = api.todayView;
   const { active, over } = useDragState();
   const box = useRef<HTMLUListElement>(null);
   const mine = active?.from === "program-today" || (typeof active?.from === "object" && active.from.date === api.today);
   const coming = active && !mine ? active : null;
+  const swapIn = layout === "pc" ? null : coming;
   const out = (payload: Payload) => { api.takeOut(payload); box.current?.focus({ preventScroll: true }); };
   const swap = coming?.kind === "run" && run && run.key !== coming.item.key ? `${withJosa(run.name)} 바꿈` : "";
   const drop = coming && (
@@ -138,23 +135,25 @@ export function TodayList({ api, layout }: Base) {
   );
   return (
     <ul className="tw-today" data-part="today-list" data-layout={layout} ref={box} tabIndex={-1} aria-label="오늘 할 훈련">
-      {coming?.kind === "run" ? drop : run && <RunCell api={api} layout={layout} item={run} onOut={out} />}
-      {gyms.map((gym, index) => <GymCell key={gym.blockId} api={api} layout={layout} gym={gym} big={!run && !coming && index === 0} onOut={out} />)}
-      {coming?.kind === "gym" && drop}
-      {empty && !coming && (
+      {swapIn?.kind === "run" ? drop : run && <RunCell api={api} layout={layout} item={run} onOut={out} />}
+      {gyms.map((gym, index) => <GymCell key={gym.blockId} api={api} layout={layout} gym={gym} big={!run && !swapIn && index === 0} onOut={out} />)}
+      {swapIn?.kind === "gym" && drop}
+      {empty && !swapIn && (
         <li className="tw-today-empty">
           <b>훈련 담기</b>
-          {suggest && <>{layout === "pc" ? <RunBody item={suggest} quiet /> : <Track item={suggest} w={TRACK_W[layout]} quiet />}<button type="button" className="tw-today-add" onClick={() => api.put({ kind: "run", item: suggest }, api.today)}><IconPlus size={18} />{suggest.name} 담기</button></>}
+          {suggest && <>{layout === "tablet" ? <Track item={suggest} w={TRACK_W[layout]} quiet /> : <RunHero item={suggest} layout={layout} quiet />}<button type="button" className="tw-today-add" onClick={() => api.put({ kind: "run", item: suggest }, api.today)}><IconPlus size={18} />{suggest.name} 담기</button></>}
         </li>
       )}
+      {!swapIn && drop}
     </ul>
   );
 }
 
-/** [시작 · 50분] 큰 단추(api.todayView.startHref). 비었으면 안 보여요. */
+/** [시작 · 50분] 큰 단추(api.todayView.startHref). 비었거나 휴대폰이 아니면 안 보여요(타이머는 휴대폰에서만). */
 export function StartButton({ api, layout }: Base) {
   const { startHref, totalMin, done, empty } = api.todayView;
-  if (empty || !startHref) return null;
+  const phone = usePhone();
+  if (!phone || empty || !startHref) return null;
   return <A className="tw-start" data-layout={layout} data-done={done || undefined} href={startHref}><IconPlay size={18} strokeWidth={2.2} className="tw-start-ic" /><span>{done ? "다시 시작" : "시작"}</span><span className="tw-start-min">{totalMin}분</span></A>;
 }
 

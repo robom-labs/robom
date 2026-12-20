@@ -26,6 +26,7 @@ import {
   type Ability, type Settings,
 } from "@/lib/train-week/settings";
 import { todayView as viewOfToday } from "@/lib/train-week/today";
+import { distForRace, readRaceAsk } from "@/lib/train-week/race-link";
 import { tellTrainTab } from "@/lib/train-week/tab-now";
 import type { DistKey, Payload, ProgramDraft, RunItem, Selected, Tab, TagKey, TrainWeekApi } from "@/lib/train-week/types";
 import { blockOfGym, clearDay, copyLastWeek, fillWeek, itemOfBlock, lastDay, moveDay, partsOf, putGym, putRun, takeBlock, weekOf, type CellInput, type DoneMarks } from "@/lib/train-week/week";
@@ -43,6 +44,7 @@ const readKey = (key: string) => { try { return window.localStorage.getItem(key)
 
 const subscribeHash = (callback: () => void) => { window.addEventListener("hashchange", callback); return () => window.removeEventListener("hashchange", callback); };
 const readHash = () => { try { return decodeURIComponent(window.location.hash.slice(1)); } catch { return ""; } };
+const readSearch = () => window.location.search;
 const HASH_TAB: Record<string, Tab> = { plan: "plan", run: "run", diet: "run", strength: "gym", gym: "gym", program: "program" };
 const libraryOf = (id: string) => LIBRARY.find((item) => item.id === id) ?? null;
 
@@ -61,7 +63,8 @@ const distOfLabel = (label: string | null): DistKey | null =>
   !label ? null : /하프|21/.test(label) ? "half" : /풀|42/.test(label) ? "full" : /10/.test(label) ? "10k" : /^5|5k/i.test(label) ? "5k" : null;
 
 type Undo = { lines: Days["lines"]; gone: Days["gone"]; plan: string | null } & Pick<Settings, "pick" | "skip" | "skipGym">;
-type Draft = { dist: DistKey | null; weeks: number | null; race: boolean };
+/** race 가 null 이면 아직 안 고른 것: 대회에서 넘어왔으면 그 대회, 아니면 주 수. */
+type Draft = { dist: DistKey | null; weeks: number | null; race: boolean | null };
 
 export function useTrainWeek(start: Tab, races: readonly RaceLite[] = []): TrainWeekApi {
   const ready = useIsClient();
@@ -174,22 +177,36 @@ export function useTrainWeek(start: Tab, races: readonly RaceLite[] = []): Train
   const raceId = useMyRace();
   const raceLabel = useMyRaceDistance(raceId);
   const { mine: exampleRace } = useRacePrefsExample();
+  const search = useSyncExternalStore(subscribeHash, readSearch, none);
+  const ask = useMemo(() => readRaceAsk(search), [search]);
+  // 대회 상세에서 [이 대회로 플랜 만들기]로 넘어왔으면 그 대회가 내 대회보다 먼저예요.
+  const askedRace = useMemo(() => {
+    const known = ask?.race ? races.find((item) => item.id === ask.race) ?? null : null;
+    const race = known ?? (ask && !ask.race && ask.date ? { id: "", name: "", date: ask.date } : null);
+    return race && race.date > today ? { ...race, weeks: calendarWeekNumber(today, race.date) } : null;
+  }, [ask, races, today]);
+  const askedDist = useMemo(
+    () => (ask ? distForRace(ask.dists, raceId === ask.race ? distOfLabel(raceLabel) : null, settings.dist, today, askedRace?.date ?? null) : null),
+    [ask, askedRace, raceId, raceLabel, settings.dist, today],
+  );
   const myRace = useMemo(() => {
+    if (askedRace) return { ...askedRace, dist: askedDist };
     const race = exampleRace ? null : races.find((item) => item.id === raceId) ?? null;
     return race && race.date > today ? { ...race, weeks: calendarWeekNumber(today, race.date), dist: distOfLabel(raceLabel) } : null;
-  }, [exampleRace, raceId, raceLabel, races, today]);
+  }, [askedDist, askedRace, exampleRace, raceId, raceLabel, races, today]);
   const [pickedWeek, setPickedWeek] = useState<number | null>(null);
-  const [draft, setDraftState] = useState<Draft>({ dist: null, weeks: null, race: false });
+  const [draft, setDraftState] = useState<Draft>({ dist: null, weeks: null, race: null });
   const setDraft = useCallback<TrainWeekApi["setDraft"]>((patch) => {
     setDraftState((old) => ({ dist: patch.dist ?? old.dist, weeks: patch.weeks ?? old.weeks, race: patch.race ?? (patch.weeks !== undefined ? false : old.race) }));
     setPickedWeek(null);
   }, []);
   const draftView = useMemo<{ view: ProgramDraft; made: ReturnType<typeof makeProgram> | null }>(() => {
-    const dist = draft.dist ?? (draft.race ? myRace?.dist : null) ?? settings.dist;
+    const byRace = draft.race ?? !!askedRace;
+    const dist = draft.dist ?? askedDist ?? (byRace ? myRace?.dist : null) ?? settings.dist;
     const choices = weekChoices(dist);
     const weeks = draft.weeks !== null && choices.includes(draft.weeks) ? draft.weeks : choices.includes(8) ? 8 : choices[0];
     const race = myRace ? { date: myRace.date, name: myRace.name, weeks: myRace.weeks } : null;
-    const period: ProgramDraft["period"] = draft.race && race ? { kind: "race", date: race.date, name: race.name } : { kind: "weeks", weeks };
+    const period: ProgramDraft["period"] = byRace && race ? { kind: "race", date: race.date, name: race.name } : { kind: "weeks", weeks };
     if (!ready) return { view: { dist, period, weekChoices: choices, race, problem: "" }, made: null };
     const same = settings.dist === dist && ability.rec;
     const made = makeProgram({
@@ -198,7 +215,7 @@ export function useTrainWeek(start: Tab, races: readonly RaceLite[] = []): Train
       goalSec: same ? ability.goalSec : ability.rec ? goalSecOf(settings, me, dist) : null,
     });
     return { view: { dist, period, weekChoices: choices, race, problem: made.ok ? "" : made.problem }, made };
-  }, [ability, draft, me, myRace, ready, settings, today]);
+  }, [ability, askedDist, askedRace, draft, me, myRace, ready, settings, today]);
   const shownPlan = active ?? (draftView.made?.ok ? draftView.made.stored : null);
   const programGymOn = settings.programGym;
   const together = useMemo(() => programGym(programGymOn, setup), [programGymOn, setup]);
@@ -209,8 +226,10 @@ export function useTrainWeek(start: Tab, races: readonly RaceLite[] = []): Train
     // 등록한 것이 있어도 [다른 프로그램]에서 고르는 것을 미리 볼 수 있게.
     const next = active && draftView.made?.ok ? programWeeks(draftView.made.stored, today, together) : null;
     const preview = next ? { weeks: next, lap: programLap(next) } : null;
-    return { on, draft: draftView.view, weeks, lap: programLap(weeks), gym: programGymOn, preview };
-  }, [active, draftView, marks, on, programGymOn, shownPlan, today, together]);
+    // 대회에서 넘어왔는데 그 대회로 등록한 것이 아니면 고르기 칸부터.
+    const asked = !!ask && !(on && askedRace && on.raceDate === askedRace.date);
+    return { on, draft: draftView.view, weeks, lap: programLap(weeks), gym: programGymOn, preview, asked };
+  }, [active, ask, askedRace, draftView, marks, on, programGymOn, shownPlan, today, together]);
   const thisWeek = program.weeks.find((week) => week.now)?.n ?? program.weeks[0]?.n ?? 1;
   const programWeek = pickedWeek !== null && program.weeks.some((week) => week.n === pickedWeek) ? pickedWeek : thisWeek;
   const register = useCallback(() => {
@@ -221,6 +240,8 @@ export function useTrainWeek(start: Tab, races: readonly RaceLite[] = []): Train
     if (!writePlan(draftView.made.stored)) { failed(); return; }
     saveSettings({ skip: null, skipGym: null });
     foldRecord();
+    // 등록했으면 주소에 남은 대회 부탁은 지워요(새로 고쳐도 다시 고르기로 안 가게).
+    try { if (window.location.search) window.history.replaceState(window.history.state, "", `${window.location.pathname}#program`); } catch { /* 주소를 못 바꿔도 등록은 됐어요 */ }
     setPickedWeek(null);
     remember({ lines: before.lines, gone: before.gone, pick: old.pick, skip: old.skip, skipGym: old.skipGym, plan });
   }, [draftView.made, failed, foldRecord, remember]);

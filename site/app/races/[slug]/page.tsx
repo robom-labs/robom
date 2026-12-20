@@ -22,6 +22,7 @@ import { readableHost } from "@/lib/race-host";
 import { raceTitle } from "@/lib/race-seo";
 import { breadcrumbList, jsonLdSafe, pageMeta } from "@/lib/seo";
 import { OG_IMAGE, SITE_ORIGIN, won } from "@/lib/site";
+import { raceProgramHref } from "@/lib/train-week/race-link";
 import "@/components/seo/collections.css";
 import "./race-detail.css";
 
@@ -188,7 +189,7 @@ export default async function RaceDetailPage({ params }: { params: Promise<{ slu
               {race.registrationUrl
                 ? <A className="rd-join-link" href={race.registrationUrl}><b>접수 페이지</b><span title={readableHost(race.registrationUrl)}>{readableHost(race.registrationUrl)}</span><IconExternal size={15} /></A>
                 : <A className="rd-join-link" data-empty="" href={race.officialUrl}><b>접수 공개 전</b><span>공식 사이트 확인</span><IconExternal size={15} /></A>}
-              <A className="ui-btn ui-btn--secondary ui-btn--block rd-plan-link" href={planHref(race)}>이 대회로 플랜 만들기</A>
+              <A className="ui-btn ui-btn--secondary ui-btn--block rd-plan-link" href={raceProgramHref({ id: race.id, groups: race.distances.map((item) => item.group) })}>이 대회로 플랜 만들기</A>
             </section>
           </div>
           <div className="rd-o-together"><TogetherSection raceId={race.id} /></div>
@@ -259,16 +260,6 @@ function NearSection({ race }: { race: Race }) {
       </div>
     </section>
   );
-}
-
-/** 맞춤 플랜 만들기로 넘길 값: 가장 긴 도로 종목(풀·하프·10K·5K)과 1주 넘게 남은 대회 날. 없으면 그냥 플랜 만들기. */
-function planHref(race: Race) {
-  const q = new URLSearchParams();
-  const dist = ([["full", "풀"], ["half", "하프"], ["10k", "10K"], ["5k", "5K"]] as const).find(([group]) => race.distances.some((item) => item.group === group))?.[1];
-  if (dist) q.set("dist", dist);
-  if (race.date && daysUntil(race.date, RACES_TODAY) >= 7) q.set("date", race.date);
-  const text = q.toString();
-  return `/plan/new/${text ? `?${text}` : ""}`;
 }
 
 /** 접은 참가비 줄 오른쪽: 가장 싼 참가비 "30,000원부터"(모르면 비움). */

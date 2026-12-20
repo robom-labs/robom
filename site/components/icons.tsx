@@ -82,7 +82,7 @@ export const IconWifiOff = make(<><path d="M3 3l18 18" /><path d="M8.5 15.5a5 5 
 
 // ── 대개편 새 아이콘 30개(OVERHAUL_PLAN ④-4, 시안 보드 "디자인 규칙 ②" 와 같은 그림). 24판 둥근 선. ──
 // 이름으로 꺼내 쓴다: <Glyph name="easy" size={20} />. 그림만 있는 버튼에는 꼭 이름표(aria-label)를 단다(IconButton 이 강제).
-const GLYPH_PATHS = {
+export const GLYPH_PATHS = {
   // 훈련 7
   easy: "M3 13c2-3 4-3 6 0s4 3 6 0 4-3 6 0",
   tempo: "M4.5 17a8 8 0 1 1 15 0M12 16l3.5-4.5M9 20h6",

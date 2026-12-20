@@ -152,10 +152,11 @@ const tabTo = async (page, key) => {
   const button = seen(tabs.getByRole("button", { name: TAB[key], exact: true }).or(tabs.getByRole("tab", { name: TAB[key], exact: true })).or(tabs.getByRole("link", { name: TAB[key], exact: true })));
   await button.first().click();
 };
-/** 모두 더한 분: [시작 · 50분]. */
+/** 모두 더한 분: 휴대폰은 [시작 · 50분], PC 는 폰 그림 위쪽 큰 숫자(시작은 휴대폰에만 있음). */
 async function total(page) {
   const start = part(page, "start").first();
-  const said = /(\d+)\s*분/.exec(`${await start.getAttribute("aria-label", { timeout: 4000 }).catch(() => "")} ${await text(start)}`);
+  const words = (await start.count()) ? `${await start.getAttribute("aria-label", { timeout: 4000 }).catch(() => "")} ${await text(start)}` : await text(page.locator(".twp-ph-head .twp-num").first());
+  const said = /(\d+)\s*분/.exec(words);
   return said ? Number(said[1]) : -1;
 }
 /** − 값 + 단추. */
@@ -547,7 +548,11 @@ async function runBrowser(name, baseOf) {
     await byName(row(page, /하체/), NAME.put).first().click();
     await ok("＋ 로 근력을 하나 더 담음", await soon(async () => (await outs()) === n + 1), async () => `${n} → ${await outs()}`);
     await ok("달리기는 그대로", /30분 이지런/.test(await phoneText(page)), () => phoneText(page));
-    await dragTo(page, grip(row(page, /코어/), /코어/), await slot(page, FRI));
+    const friday = await slot(page, FRI);
+    const still = (await friday.boundingBox()).y;
+    await dragTo(page, grip(row(page, /코어/), /코어/), friday, { drop: false });
+    await ok("끄는 동안 이번 주 칸이 제자리(셋 담긴 날에도)", Math.abs((await friday.boundingBox()).y - still) < 1, async () => `${still} → ${(await friday.boundingBox()).y}`);
+    await page.mouse.up();
     await ok("근력을 금요일 띠에 끌어 놓음(인터벌은 그대로)", await soon(async () => { const titles = (await saved(page, FRI)).join(); return /코어/.test(titles) && /인터벌/.test(titles); }), async () => (await saved(page, FRI)).join());
     await stepper(panel, "근력 시간", 1).click();
     await ok("한 번에 10 → 15분", await soon(async () => (await text(panel)) !== ten && /15\s*분/.test(await text(panel))), async () => (await text(panel)).slice(0, 160));
@@ -618,7 +623,19 @@ async function runBrowser(name, baseOf) {
     await ok("그만둔 것이 새로 고침 뒤에도 남음", (await part(page, "side-tabs").count()) === 0);
   });
 
-  await scene("PC 시작", "pc", {}, async ({ page, ok, open }) => {
+  // 타이머와 [시작]은 휴대폰에서만: PC · 태블릿은 짜고 보는 화면
+  for (const [name, device] of [["PC", "pc"], ["태블릿", "tablet"]]) await scene(`${name}에는 시작 없음`, device, {}, async ({ page, ok, open }) => {
+    for (const path of ["/train/", "/plan/"]) {
+      await open(path);
+      await ok(`${path} 오늘 훈련이 보임`, await soon(async () => /이지런/.test(await text(page.locator("main")))));
+      await ok(`${path} 시작 없음`, (await page.locator('main a[href*="run="]').count()) === 0 && (await part(page, "start").count()) === 0);
+    }
+    await page.goto(`${baseUrl}/train/?run=today-${WED}`, { waitUntil: "load" });
+    await ok("받은 시작 주소는 휴대폰에서 하라고 알림", await soon(async () => /시작은 휴대폰에서 해요/.test(await text(page.locator("body")))));
+    await ok("타이머는 안 열림", (await page.locator(".sq").count()) === 0 && !/run=/.test(page.url()), page.url());
+  });
+
+  await scene("모바일 시작", "mobile", {}, async ({ page, ok, open }) => {
     await open("/train/");
     await part(page, "start").first().click();
     const timer = page.locator('.sq[role="dialog"], .sq').first();
@@ -660,10 +677,42 @@ async function runBrowser(name, baseOf) {
     await ok("빈 폰에는 시작이 없음", (await part(page, "start").count()) === 0);
     await byName(await phone(page), /담기/).first().click();
     await ok("한 번 눌러 담음", await soon(async () => (await saved(page, WED)).length === 1), async () => (await saved(page, WED)).join());
-    await ok("담으면 시작이 나옴", await soon(async () => (await part(page, "start").count()) > 0));
+    await ok("담으면 폰 한가운데에 큰 트랙과 이름", await soon(async () => /이지런/.test(await text((await phone(page)).locator(".tw-hero-name")))));
     await reload();
     await ok("새로 고침 뒤에도 남음", (await saved(page, WED)).length === 1);
   });
+
+  // 첫 방문은 기록 판이 펼쳐져 길어요. 주 끝에 열어도 화면이 저절로 내려가 맨 위 [정하기]가 머리띠 밑으로 숨으면 안 돼요.
+  await scene("모바일 처음 온 사람 · 주 끝", "mobile", { seed: FRESH, now: `${SAT}T09:00:00+09:00`, size: [360, 640] }, async ({ page, ok, open }) => {
+    await open("/plan/");
+    await byName(part(page, "record").first(), /^지금 기록 줄이기$/).first().waitFor();
+    await page.waitForTimeout(600);
+    await ok("맨 위 기록부터 보임", (await page.evaluate(() => scrollY)) === 0, async () => String(await page.evaluate(() => scrollY)));
+  });
+
+  // 아직 안 정한 사람이 지금 기록만 한 번 고침: 보이던 목표는 그대로여야 해요(같이 내려가면 안 돼요).
+  await scene("PC 처음 고치는 기록", "pc", { seed: FRESH }, async ({ page, ok, open }) => {
+    await open("/plan/");
+    const record = part(page, "record").first();
+    const pair = async () => (await text(record)).match(/지금\s*(\d+)\s*분.*?목표\s*(\d+)\s*분/)?.slice(1, 3).map(Number) ?? [];
+    const [now, goal] = await pair();
+    await byName(record, /^지금 기록 줄이기$/).first().click();
+    await ok("지금 기록만 1분 줄어듦", await soon(async () => (await pair())[0] === now - 1), async () => `${now} → ${(await pair())[0]}`);
+    await ok("목표는 그대로", goal > 0 && (await pair())[1] === goal, async () => `${goal} → ${(await pair())[1]}`);
+  });
+
+  // 저장이 안 되는 브라우저: 못 담은 것을 담은 것처럼 그리지 않음(되돌릴 것도 없음).
+  for (const device of ["pc", "tablet", "mobile"]) {
+    await scene(`${device === "pc" ? "PC" : device === "tablet" ? "태블릿" : "모바일"} 저장이 안 됨`, device, { seed: FRESH }, async ({ page, ok, open }) => {
+      await open("/train/");
+      await row(page, /이지런/).waitFor();
+      await page.evaluate(() => { const own = window.localStorage; Storage.prototype.setItem = function () { if (this === own) throw new DOMException("quota", "QuotaExceededError"); }; });
+      await byName(row(page, /이지런/), NAME.put).first().click();
+      await ok("못 담았다고 알림", await soon(async () => /저장하지 못했어요/.test(await text(page.locator("body")))));
+      await ok("담긴 것이 없음", (await saved(page, WED)).length === 0 && (await part(page, "start").count()) === 0, async () => (await saved(page, WED)).join());
+      await ok("되돌리기가 없음", (await byName(page, NAME.undo).count()) === 0);
+    });
+  }
 
   // 예전 화면에서 만든 것: 옛 이름 · 준비/마무리 블록 · 하루 두 번 · 프로그램이 넣은 블록
   const OLD = daysOf([
@@ -811,6 +860,40 @@ async function runBrowser(name, baseOf) {
     await ok("비어 있는 날의 ＋ → 고르기 판", await soon(() => sheet.isVisible()));
     await page.goBack();
     await ok("뒤로 = 판만 닫힘", await soon(async () => (await part(page, "picker").count()) === 0) && /^\/plan\/?$/.test(new URL(page.url()).pathname), page.url());
+  });
+
+  // 근력을 여럿 담은 오늘 화면: 거리 · 페이스 숫자가 다음 줄에 덮이지 않아야 해요.
+  for (const size of [[360, 820], [390, 844], [412, 820]]) {
+    await scene(`모바일 오늘 숫자 ${size.join("×")}`, "mobile", { size, seed: seedOf({ [DAYS_KEY]: daysOf([line(WED, [easy("n-e", 30), core("n-c"), legs("n-l")])]) }) }, async ({ page, ok, open }) => {
+      await open("/train/");
+      await byName(await phone(page), /오늘|이지런/).first().click();
+      await ok("오늘 화면이 열림", await soon(async () => (await part(page, "care").count()) > 0));
+      await page.waitForTimeout(250);
+      const seen = await page.evaluate(() => [/^4\.5/, /^6:04/].map((want) => {
+        const el = [...document.querySelectorAll("main *")].filter((e) => want.test(e.textContent.trim()) && e.checkVisibility() && ![...e.children].some((kid) => want.test(kid.textContent.trim()))).pop();
+        if (!el) return "없음";
+        const box = el.getBoundingClientRect();
+        const hidden = [[0.2, 0.15], [0.5, 0.5], [0.8, 0.85], [0.5, 0.95]].filter(([x, y]) => { const top = document.elementFromPoint(box.left + box.width * x, box.top + box.height * y); return !top || !(top === el || el.contains(top) || top.contains(el)); });
+        return hidden.length ? `${hidden.length}곳 가려짐` : "보임";
+      }));
+      await ok("거리 · 페이스가 다 보임", seen.every((one) => one === "보임"), seen.join(" | "));
+    });
+  }
+
+  await scene("모바일 훈련이 든 날", "mobile", {}, async ({ page, ok, open }) => {
+    await open("/plan/");
+    const day = await cell(page, THU);
+    await byName(day, NAME.move).first().click();
+    await byName(day, /^더 담기$/).first().click();
+    const sheet = part(page, "picker").first();
+    await ok("⋯ → 더 담기 → 그날(목) 고르기 판", (await soon(() => sheet.isVisible())) && /목 12\/24/.test(await text(sheet)), () => text(sheet));
+    await byName(sheet, /이지런/).first().click();
+    await ok("있던 하체 기초에 이지런을 더함", await soon(async () => /이지런/.test((await saved(page, THU)).join()) && /하체 기초/.test((await saved(page, THU)).join())), async () => (await saved(page, THU)).join());
+    await byName(day, NAME.move).first().click();
+    await day.getByRole("button", { name: "비우기", exact: true }).click();
+    await ok("비우기", await soon(async () => (await saved(page, THU)).length === 0), async () => (await saved(page, THU)).join());
+    await byName(page, NAME.undo).first().click();
+    await ok("되돌리면 둘 다 돌아옴", await soon(async () => /이지런/.test((await saved(page, THU)).join()) && /하체 기초/.test((await saved(page, THU)).join())), async () => (await saved(page, THU)).join());
   });
 
   await scene("모바일 오늘", "mobile", {}, async ({ page, ok, open }) => {

@@ -32,6 +32,8 @@ export type TrackArtProps = {
   mode?: TrackArtMode;
   /** 설계 너비(px). 그림은 부모 너비에 맞춰 늘고 줄지만 비율 · 줄 굵기는 이 값으로 정한다. mini 72 미만 = 고리만. */
   w?: number;
+  /** live: 그림 높이(설계 px). 없으면 너비의 0.62. 폰 전체 화면에서는 더 높게 그려 가운데를 채워요. */
+  h?: number;
   /** 구간 길이(시간)를 잴 페이스. 없으면 중급 기준(10K 55분). */
   paces?: PaceSet;
   /** 가운데 글자. mini 는 없으면 "총 분". live 는 큰 시간("1:12"). */
@@ -172,10 +174,14 @@ function Big({ segs, w, id, noPins, boxH }: { segs: Seg[]; w: number; id: string
   );
 }
 
+/** 달리는 화면에서 띠의 굵기(트랙 폭의 몇 배): 힘들수록 굵게. 한 줄짜리도 또렷하게 보이게 조금 굵게. */
+const LIVE_LANES: Record<1 | 2 | 3 | 4, number> = { 1: 0.4, 2: 0.58, 3: 0.78, 4: 0.96 };
+
 function Flat({ segs, w, h: fixedH, id, live, now, mid, sub }: { segs: Seg[]; w: number; h?: number; id: string; live: boolean; now: number; mid?: string; sub?: string }) {
   const tiny = w < 72;
-  const h = fixedH ?? Math.round(w * (tiny ? 0.66 : 0.62));
-  const m = Math.max(2, w * 0.035);
+  // 달리는 트랙은 실제 운동장처럼 조금 더 길쭉하게(가로 : 세로 = 1.73 : 1), 둘레 여백은 번짐이 들어갈 만큼만.
+  const h = fixedH ?? Math.round(w * (tiny ? 0.66 : live ? 0.59 : 0.62));
+  const m = Math.max(2, w * (live ? 0.016 : 0.035));
   const Ro = h / 2 - m;
   const th = Ro * (live ? 0.44 : tiny ? 0.62 : 0.5);
   const Ri = Ro - th;
@@ -183,16 +189,16 @@ function Flat({ segs, w, h: fixedH, id, live, now, mid, sub }: { segs: Seg[]; w:
   const S = w - 2 * m - 2 * Ro;
   const cx = w / 2;
   const cy = h / 2;
-  const { pt, arc, L } = stadium(cx, cy, S, Ri + th / 2);
-  const gap = Math.max(tiny ? 0.9 : 1.1, w * 0.011) / L;
+  const { pt, arc, band, L } = stadium(cx, cy, S, Ri + th / 2);
+  const gap = Math.max(tiny ? 0.9 : 1.1, w * (live ? 0.0125 : 0.011)) / L;
   const minf = (tiny ? 1.6 : live ? 4 : 2.6) / L;
   const cur = live && now >= 0 ? segAt(segs, now) : -1;
   const lwd = Math.max(1.6, w * 0.013);
   const [num, unit] = mid ? splitMid(mid) : ["", ""];
-  const fs = Math.min(Ri * 1.28, S > 0 ? S * 0.46 : Ri);
+  // 달리는 중에는 안쪽 빈 곳을 꽉 채우게(글자 수에 맞춰), 나머지는 곧은 부분 안에 들어가게.
+  const fs = live ? Math.min(Ri * 1.2, ((S + 2 * Ri) * 0.82) / (Math.max(4, num.length) * 0.48)) : Math.min(Ri * 1.28, S > 0 ? S * 0.46 : Ri);
   const ufs = Math.max(12.5, fs * 0.52);
   const curSeg = cur >= 0 ? segs[cur] : null;
-  const curSpan = curSeg ? drawSpan(curSeg, gap, minf) : null;
   const arrow = th * (live ? 0.15 : 0.21);
   const x0 = cx + lwd * 1.3;
   const ym = cy + Ri + th * 0.5;
@@ -204,15 +210,33 @@ function Flat({ segs, w, h: fixedH, id, live, now, mid, sub }: { segs: Seg[]; w:
         </defs>
       )}
       <path className="ta-ground" d={`${arc(0, 1, Ri + th / 2)}z`} strokeWidth={r2(th)} />
-      {live && Array.from({ length: LANES - 1 }, (_, i) => <path key={i} className="ta-lane-faint" d={`${arc(0, 1, Ri + (i + 1) * lw)}z`} strokeWidth={1} />)}
+      {live && (
+        <>
+          <path className="ta-field" d={`${arc(0, 1, Ri)}z`} />
+          {Array.from({ length: LANES - 1 }, (_, i) => <path key={i} className="ta-lane-faint" d={`${arc(0, 1, Ri + (i + 1) * lw)}z`} strokeWidth={0.8} />)}
+          <path className="ta-edge" d={`${arc(0, 1, Ro - 0.75)}z`} strokeWidth={1.5} />
+          <path className="ta-edge" d={`${arc(0, 1, Ri + 0.75)}z`} strokeWidth={1.5} />
+        </>
+      )}
       {segs.map((seg, index) => {
         const [a, b] = drawSpan(seg, gap, minf);
-        const d = arc(a, b, Ri + (seg.lanes * lw) / 2);
-        const sw = seg.lanes * lw - (live ? 1 : 0.6);
         const state = cur < 0 ? "" : index === cur ? " ta-now" : seg.t1 <= now ? " ta-done" : " ta-next";
+        if (live) {
+          // 달리는 화면: 안쪽 줄에 붙은 띠, 모서리는 둥글게. 지금 구간만 은은하게 번져요.
+          const [r0, r1out] = [Ri + 3, Ri + LIVE_LANES[seg.lanes] * th - 1.4];
+          const round = Math.max(0.5, Math.min(5.5, ((b - a) * L) / 2 - 0.3, (r1out - r0) / 2 - 0.3));
+          const shape = band(a, b, r0, r1out, round);
+          return (
+            <g key={index} className={`ta-k-${seg.code}${state}`} data-no={seg.no}>
+              {index === cur && <path className="ta-b ta-glow" d={shape} strokeWidth={r2(round * 2 + w * 0.02)} filter={`url(#${id}g)`} />}
+              <path className="ta-b" d={shape} strokeWidth={r2(round * 2)} />
+            </g>
+          );
+        }
+        const d = arc(a, b, Ri + (seg.lanes * lw) / 2);
+        const sw = seg.lanes * lw - 0.6;
         return (
           <g key={index} className={`ta-k-${seg.code}${state}`} data-no={seg.no}>
-            {index === cur && <path className="ta-c ta-glow" d={d} strokeWidth={r2(sw + w * 0.03)} filter={`url(#${id}g)`} />}
             <path className="ta-c" d={d} strokeWidth={r2(sw)} />
           </g>
         );
@@ -223,16 +247,14 @@ function Flat({ segs, w, h: fixedH, id, live, now, mid, sub }: { segs: Seg[]; w:
           <path className="ta-ink-fill" d={`M${r1(x0)} ${r1(ym - arrow)} L${r1(x0 + arrow * 1.7)} ${r1(ym)} L${r1(x0)} ${r1(ym + arrow)}z`} strokeWidth={1.2} />
         </>
       )}
-      {curSeg && curSpan && (() => {
-        const R = Ri + (curSeg.lanes * lw) / 2;
-        const p = pt(now, R);
-        const rr = Math.max(lw * 1.25, 6);
-        const tail = Math.max(curSpan[0], now - 0.035);
+      {curSeg && (() => {
+        // 지금 자리: 흰 점 + 테마 색 고리, 바깥에 트랙 색 한 줄을 둘러 같은 색 구간 위에서도 또렷하게.
+        const p = pt(now, Ri + (LIVE_LANES[curSeg.lanes] * th + 1.6) / 2);
+        const rr = Math.max(lw * 1.15, 6);
         return (
           <>
-            <FlowPath d={arc(0, 1, Ri + lw / 2)} L={L} period={L / 10} sw={lw * 0.3} />
-            <path className="ta-tail" d={arc(tail, now, R)} strokeWidth={r1(rr * 1.1)} />
             <circle className="ta-halo" cx={r1(p.x)} cy={r1(p.y)} r={r1(rr * 2.1)} />
+            <circle className="ta-dot-edge" cx={r1(p.x)} cy={r1(p.y)} r={r1(rr * 1.25 + 2.2)} />
             <circle className="ta-dot" cx={r1(p.x)} cy={r1(p.y)} r={r1(rr)} strokeWidth={r1(rr * 0.5)} />
           </>
         );
@@ -250,12 +272,12 @@ function Flat({ segs, w, h: fixedH, id, live, now, mid, sub }: { segs: Seg[]; w:
   );
 }
 
-export function TrackArt({ steps, size, mode, w, paces = DEFAULT_PACES, mid, sub, now, noPins, still, label, className }: TrackArtProps) {
+export function TrackArt({ steps, size, mode, w, h, paces = DEFAULT_PACES, mid, sub, now, noPins, still, label, className }: TrackArtProps) {
   const kind: TrackArtSize = size ?? sizeOf(mode, w);
   const fixed = kind === "live" ? null : TRACK_SIZES[kind];
   // 크기를 주면 정한 px, 옛 mode 로 w 를 준 곳만 그 w 를 그대로(깨지지 않게).
   const width = size || w == null ? fixed?.w ?? w ?? DEFAULT_W.live : w;
-  const height = size || w == null ? fixed?.h : undefined;
+  const height = kind === "live" ? h : size || w == null ? fixed?.h : undefined;
   const { segs, totalSec } = segments(steps, paceOf(paces));
   const id = stableId(steps, `${kind}${width}`);
   const center = (kind === "card" || kind === "chip") && mid === undefined && totalSec > 0 ? `${Math.round(totalSec / 60)}분` : mid;

@@ -1,6 +1,7 @@
 "use client";
 // 훈련 · 오늘 쪽 맨 위에 한 줄로 다는 부품(⑱-16): "이어 하기" 카드 + 진행 화면(?run=<줄 id> 로 열림).
 // ?run=today-<날짜> 는 저장된 줄이 아니라 그때 만든 오늘 할 것(준비 운동 → 러닝 → 근력 → 마무리, lib/train-week/today).
+// 타이머는 휴대폰에서만 열려요(lib/use-phone). 태블릿 · PC 에서는 ?run= 을 지우고 화면만 보여 주고, 남아 있던 진행은 [여기까지 저장]만.
 // 앱 웹뷰 안이면 진행 화면 대신 그날 블록 줄을 앱에 robom:day 로 넘겨요(앱 타이머가 진행).
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { toast } from "@/components/ui";
@@ -13,6 +14,7 @@ import { abilityOf, readSettings, type Ability } from "@/lib/train-week/settings
 import { composeToday } from "@/lib/train-week/today";
 import { readMe } from "@/lib/me-values";
 import { readDisplayPrefs } from "@/lib/prefs/display";
+import { isPhone, usePhone } from "@/lib/use-phone";
 import { moveOf } from "./moves";
 import { runOptions } from "./run-options";
 import { blockColor, BLOCK_SHORT, resumeModel, type PlanRow } from "./screen";
@@ -133,6 +135,10 @@ export function SequenceHost() {
     function openFromUrl() {
       const id = takeRunParam();
       if (!id) return;
+      if (!isPhone()) {
+        toast("시작은 휴대폰에서 해요");
+        return;
+      }
       const isToday = todayLineDate(id) !== null;
       const line = lineOf(id);
       const bridge = (window as { ReactNativeWebView?: unknown }).ReactNativeWebView;
@@ -155,16 +161,17 @@ export function SequenceHost() {
   }, [begin, keep]);
 
   const close = useCallback(() => setRunning(null), []);
+  const phone = usePhone();
 
   return (
     <>
       {saved && !running && (
         <ResumeCard
           state={saved}
-          onResume={() => {
+          onResume={phone ? () => {
             unlock();
             keep(continueToday(saved, todayInKorea(), Date.now()).state);
-          }}
+          } : undefined}
           onStop={() => keep(stopHere(saved, Date.now()).state)}
         />
       )}
@@ -182,8 +189,8 @@ export function SequenceHost() {
   );
 }
 
-/** 이어 하기 카드(남은 블록 · 남은 분). 날이 바뀌었으면 [이어 하기] / [여기까지 저장] 둘 중 고름. */
-export function ResumeCard({ state, onResume, onStop }: { state: SeqState; onResume: () => void; onStop: () => void }) {
+/** 이어 하기 카드(남은 블록 · 남은 분). 날이 바뀌었으면 [이어 하기] / [여기까지 저장] 둘 중 고름. 태블릿 · PC 는 onResume 없이 저장만. */
+export function ResumeCard({ state, onResume, onStop }: { state: SeqState; onResume?: () => void; onStop: () => void }) {
   const today = todayInKorea();
   const model = resumeModel(resumeCard(state), today, state.paused?.at ?? null, daysBetween(state.day, today));
   return (
@@ -211,7 +218,7 @@ export function ResumeCard({ state, onResume, onStop }: { state: SeqState; onRes
         <div><dt>남은 시간</dt><dd>{model.min}<small>분</small></dd></div>
       </dl>
       <div className="sq-resume-acts">
-        <button type="button" className="sq-rbtn sq-rbtn--primary" onClick={onResume}>▶ 이어 하기</button>
+        {onResume && <button type="button" className="sq-rbtn sq-rbtn--primary" onClick={onResume}>▶ 이어 하기</button>}
         <button type="button" className="sq-rbtn" onClick={onStop}>여기까지 저장</button>
       </div>
     </section>

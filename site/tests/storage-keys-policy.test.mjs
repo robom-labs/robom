@@ -223,6 +223,7 @@ const NOT_PERSON = {
   "robom:relevel:v1": "수준 묻기 날과 답(방침 표 · legal-account-save 가 정함)",
   "robom:motion:v1": "움직임 줄이기 설정",
   "robom:seq-sound": "차례대로 진행 소리 켬/끔",
+  "robom:run-theme": "달리기 화면 테마",
   "robom:celebrate:v1": "큰 축하를 보인 날(하루 한 번)",
   "robom:garmin:pkce:v1": "가민 연결 확인용 임시 값(이 탭 · 돌아오면 지움)",
   "robom-auth-mock:v1": "시험 전용 가짜 로그인 자료",
