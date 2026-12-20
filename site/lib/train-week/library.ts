@@ -47,7 +47,7 @@ const ROWS: readonly (readonly [string, TagKey, string, number])[] = [
   ["mid-1k-x5", "iv", "1km 인터벌 × 5", 61],
   ["mid-hill-1min-x8", "hl", "언덕 인터벌 1분 × 8", 47],
   ["mid-lsd-90", "ls", "90분 LSD", 90],
-  ["mid-long-75-m15", "ls", "75분 롱런 + 대회 페이스 15분", 90],
+  ["mid-long-75-m15", "ls", "75분 LSD + 대회 페이스 15분", 90],
   ["mid-recovery-30", "rc", "30분 회복런", 30],
   ["mid-recovery-35", "rc", "35분 회복런", 35],
   ["mid-goal-pace-2k-x3", "rp", "대회 페이스 2km × 3", 65],
@@ -64,7 +64,7 @@ const ROWS: readonly (readonly [string, TagKey, string, number])[] = [
   ["adv-yasso-800-x8", "iv", "야소 800 × 8", 73],
   ["adv-hill-90s-x8", "hl", "언덕 인터벌 90초 × 8", 55],
   ["adv-lsd-120", "ls", "120분 LSD", 120],
-  ["adv-long-90-m20", "ls", "90분 롱런 + 대회 페이스 20분", 110],
+  ["adv-long-90-m20", "ls", "90분 LSD + 대회 페이스 20분", 110],
   ["adv-recovery-40", "rc", "40분 회복런", 40],
   ["adv-recovery-6k", "rc", "6km 회복런", 40],
   ["adv-10k-time-trial", "rp", "10K TT", 72],
@@ -80,7 +80,7 @@ const ROWS: readonly (readonly [string, TagKey, string, number])[] = [
   ["masters-1600-x5", "iv", "1600m 인터벌 × 5", 72],
   ["masters-hill-2min-x8", "hl", "언덕 인터벌 2분 × 8", 67],
   ["masters-lsd-140", "ls", "140분 LSD", 140],
-  ["masters-long-100-m30", "ls", "100분 롱런 + 대회 페이스 30분", 130],
+  ["masters-long-100-m30", "ls", "100분 LSD + 대회 페이스 30분", 130],
   ["masters-recovery-45", "rc", "45분 회복런", 45],
   ["masters-recovery-7k", "rc", "7km 회복런", 42],
   ["masters-m-pace-12k", "rp", "12km 대회 페이스주", 78],
@@ -98,7 +98,7 @@ const ROWS: readonly (readonly [string, TagKey, string, number])[] = [
   ["elite-1600-x6", "iv", "1600m 인터벌 × 6", 82],
   ["elite-hill-2min-x10", "hl", "언덕 인터벌 2분 × 10", 78],
   ["elite-lsd-35k", "ls", "35km LSD", 167],
-  ["elite-long-30k-m-finish", "ls", "22km 롱런 + 대회 페이스 10km", 143],
+  ["elite-long-30k-m-finish", "ls", "22km LSD + 대회 페이스 10km", 143],
   ["elite-recovery-8k", "rc", "8km 회복런", 42],
   ["elite-shakeout-20", "rc", "20분 쉐이크아웃런", 20],
   ["elite-race-pace-16k", "rp", "16km 대회 페이스주", 95],
@@ -168,7 +168,7 @@ export function nameOfSteps(steps: readonly Step[], kind: string): { tag: TagKey
   if (long) {
     const finish = body.find((step) => FAST.has(step.kind));
     const tail = finish ? ` + ${finish.kind === "tempo" ? "지속주" : "대회 페이스"} ${amount(finish)}` : "";
-    return { tag: "ls", name: `${amount(long)} ${tail ? "롱런" : "LSD"}${tail}` };
+    return { tag: "ls", name: `${amount(long)} LSD${tail}` };
   }
 
   const main = body.find((step) => FAST.has(step.kind));

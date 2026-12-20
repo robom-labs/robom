@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { DONE_EVENT, DONE_STORAGE_KEY, parseDone } from "@/app/today/day-model";
 import { useDays, useLogRuns, useMe } from "@/components/train/fit/hooks";
 import { toast } from "@/components/ui";
+import { useAccountSynced } from "@/components/account/use-server-save";
 import { subscribeKit, todaySetup } from "@/lib/blocks/kit-store";
 import { readDays, writeDays, type Days } from "@/lib/blocks/store";
 import { addDaysIso, calendarWeekNumber, sundayIndex, SUNDAY_FIRST, weekSunday } from "@/lib/dates";
@@ -147,9 +148,13 @@ export function useTrainWeek(start: Tab, races: readonly RaceLite[] = []): Train
 
   // ── 내 기록 ──
   const [firstFresh] = useState(() => typeof window !== "undefined" && recordView(readSettings(), readMe()).fresh && !started());
-  const recordOpen = openAs ?? firstFresh;
+  // 처음 여는 기기라도 다른 기기에서 넣은 기록이 계정으로 들어오면 판을 접어요(여기서 직접 넣는 중이면 펼친 그대로).
+  const [typed, setTyped] = useState(false);
+  const synced = useAccountSynced();
+  const recordOpen = openAs ?? (firstFresh && (typed || !synced || record.fresh));
   const setRecordOpen = useCallback((open: boolean) => { setOpenAs(open); if (!open && !readSettings().set) keep({ set: true }); }, [keep]);
   const setRecord = useCallback<TrainWeekApi["setRecord"]>((patch) => {
+    setTyped(true);
     const old = readSettings();
     const mode = patch.mode ?? old.mode;
     const dist = patch.dist ?? old.dist;

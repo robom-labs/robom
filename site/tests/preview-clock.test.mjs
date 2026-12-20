@@ -49,14 +49,14 @@ test("내 대회 날짜는 진짜 날짜라 밀지 않는다: D-91 → D-90 … 
   }
 });
 
-test("어느 날 보아도 오늘은 롱런 90분 날이고 이번 주 숫자는 같다(달리기 2/3회 · 12.2/26km)", () => {
+test("어느 날 보아도 오늘은 LSD 90분 날이고 이번 주 숫자는 같다(달리기 2/3회 · 12.2/26km)", () => {
   assert.deepEqual({ ...story.PREVIEW_WEEK }, { week: 4, runsDone: 2, runsPlanned: 3, kmDone: 12.2, kmPlanned: 26, minutesDone: 75 });
   assert.equal(story.PREVIEW_WEEK_RUNS, "달리기 2/3회");
   for (const day of DAYS) {
     const clock = previewClock(day);
     const week = previewWeek(clock);
     assert.equal(week.length, 7);
-    assert.equal(week[6].title, "롱런 90분", day);
+    assert.equal(week[6].title, "LSD 90분", day);
     assert.equal(week[6].state, "today", day);
     assert.equal(week[6].date, clock.today, day);
     assert.equal(week[0].date, previewClock(day).at("2026-11-30"), day);

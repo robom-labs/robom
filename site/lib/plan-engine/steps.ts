@@ -25,13 +25,13 @@ export const STEP_KINDS: readonly StepKind[] = ["warmup", "cooldown", "easy", "l
 export const STEP_NAME: Record<StepKind, string> = {
   warmup: "워밍업",
   cooldown: "쿨다운",
-  easy: "이지",
-  long: "롱런",
+  easy: "이지런",
+  long: "LSD",
   recovery: "회복",
   jog: "조깅",
   walk: "걷기",
   marathon: "마라톤 페이스",
-  tempo: "템포",
+  tempo: "지속주",
   interval: "인터벌",
   repeat: "반복",
   stride: "스트라이드",
@@ -62,7 +62,7 @@ export type Step = {
 /** 훈련 종류 6가지(⑯-2). 훈련 색 한 벌(--t-*)과 짝. */
 export type WorkoutKind = "easy" | "tempo" | "interval" | "lsd" | "recovery" | "race";
 export const WORKOUT_KINDS: readonly WorkoutKind[] = ["easy", "tempo", "interval", "lsd", "recovery", "race"];
-export const WORKOUT_KIND_NAME: Record<WorkoutKind, string> = { easy: "이지", tempo: "템포", interval: "인터벌", lsd: "LSD", recovery: "회복", race: "대회 연습" };
+export const WORKOUT_KIND_NAME: Record<WorkoutKind, string> = { easy: "이지런", tempo: "지속주", interval: "인터벌", lsd: "LSD", recovery: "회복", race: "대회 연습" };
 
 /** 펼친 구간(반복을 풀어 한 줄로). 트랙 그림 · 타이머가 이것을 읽는다. */
 export type FlatStep = {

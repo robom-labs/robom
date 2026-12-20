@@ -64,7 +64,7 @@ test("넘어가기 창: 달리기 앞 · 뒤는 꼭 눌러야, 집 안끼리는 
 });
 
 test("큰 카운트다운: 끝 10초만 · 짧은 차례 · 움직임 줄이기면 없음", () => {
-  const phase = { type: "work", name: "이지", sec: 1200, group: 0, rep: 1, reps: 1 };
+  const phase = { type: "work", name: "이지런", sec: 1200, group: 0, rep: 1, reps: 1 };
   assert.equal(S.countdownShow({ status: "block", phase, left: 11 }, false), null);
   assert.equal(S.countdownShow({ status: "block", phase, left: 10 }, false), 10);
   assert.equal(S.countdownShow({ status: "block", phase, left: 1 }, false), 1);
@@ -77,7 +77,7 @@ test("이어 하기 카드 글: 어제 멈춤 · 남은 블록 · 남은 분 · 
   let s = go(fresh(), { type: "start", now: T0 }, { type: "tick", now: at(135) }, { type: "go", now: at(140) }, { type: "tick", now: at(140 + 600) }, { type: "pause", now: at(740) });
   const card = Q.resumeCard(s);
   const model = S.resumeModel(card, "2026-12-11", null, 1);
-  assert.deepEqual([model.when, model.dayChanged, model.title, model.from, model.blocks, model.min], ["어제 멈춤", true, "조깅", "이지부터", 3, Math.ceil((600 + 80 + 300) / 60)]);
+  assert.deepEqual([model.when, model.dayChanged, model.title, model.from, model.blocks, model.min], ["어제 멈춤", true, "조깅", "이지런부터", 3, Math.ceil((600 + 80 + 300) / 60)]);
   assert.deepEqual(model.chips.map((chip) => chip.short), ["러닝", "근력", "마무리"]);
   const today = S.resumeModel(card, "2026-12-10", null, 0);
   assert.equal(today.when, "오늘 멈춤");
@@ -125,7 +125,7 @@ test("화면 색 · 숫자: 달리기는 구간 종류 · 동작은 블록 색 �
   s = go(s, { type: "tick", now: at(135) }, { type: "go", now: at(140) });
   const block = s.blocks[1];
   const run = S.runNumbers(Q.view(s, at(140 + 30)), block, s.phase);
-  assert.deepEqual([run.big, run.name, run.cells], ["19:30", "이지", [{ label: "지난 시간", value: "0:30" }, { label: "끝나는 시각", value: "9:19" }]], "구간이 하나면 같은 시간을 두 번 적지 않음");
+  assert.deepEqual([run.big, run.name, run.cells], ["19:30", "이지런", [{ label: "지난 시간", value: "0:30" }, { label: "끝나는 시각", value: "9:19" }]], "구간이 하나면 같은 시간을 두 번 적지 않음");
   assert.deepEqual(S.runNumbers(Q.view(s, at(140 + 30)), block, s.phase, { next: "strength" }).cells[1], { label: "다음", value: "근력", skip: true }, "뒤에 할 것이 있으면 그 이름");
   assert.deepEqual(S.runNumbers({ phase: { ...block.phases[0], pace: "5:50~6:40/km" }, left: 60, nextPhase: null }, block, 0).cells[0], { label: "목표 페이스 /km", value: "5:50~6:40" }, "기록이 있으면 맞출 페이스");
   const two = { phases: [block.phases[0], { ...block.phases[0], name: "쿨다운", sec: 300 }] };

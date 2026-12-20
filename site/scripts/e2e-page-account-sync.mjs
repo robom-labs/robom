@@ -126,6 +126,7 @@ try {
     await phone.until("목표", () => phone.stored(KEY.week), (week) => week?.goals?.["10k"] === 49);
     await phone.until("달린 기록", () => phone.stored(KEY.log), (log) => log?.runs?.some((each) => each.id === RUN.id && each.km === RUN.km && each.hrAvg === undefined));
     assert.ok((await phone.page.locator("main").innerText()).includes(first.replace(/^오늘 /, "")), "휴대폰 화면에 그 훈련 이름");
+    await phone.until("PC 에서 넣은 기록이 오면 내 기록 판이 접힘", () => phone.page.locator("main").innerText(), (text) => /지금\s*52분/.test(text) && text.includes("고치기") && !text.includes("목표 빼기"));
     await phone.page.locator(".twm-dock-main").click();
     await phone.until("휴대폰 글 'PC와 이어짐'", () => phone.page.locator(".twm-today-bar").innerText(), (text) => text.includes("PC와 이어짐"));
 
