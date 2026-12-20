@@ -188,8 +188,11 @@ export function useTrainWeek(start: Tab, races: readonly RaceLite[] = []): Train
     const weeks = shownPlan ? programWeeks(shownPlan, today, { gym: programGymOn, gymMin: 10 }).map((week) => ({
       ...week, days: week.days.map((day) => ({ ...day, done: day.done || (!!active && !!day.run && day.date <= today && marks.runDates.has(day.date)) })),
     })) : [];
-    return { on, draft: draftView.view, weeks, lap: programLap(weeks), gym: programGymOn };
-  }, [active, draftView.view, marks, on, programGymOn, shownPlan, today]);
+    // 등록한 것이 있어도 [다른 프로그램]에서 고르는 것을 미리 볼 수 있게.
+    const next = active && draftView.made?.ok ? programWeeks(draftView.made.stored, today, { gym: programGymOn, gymMin: 10 }) : null;
+    const preview = next ? { weeks: next, lap: programLap(next) } : null;
+    return { on, draft: draftView.view, weeks, lap: programLap(weeks), gym: programGymOn, preview };
+  }, [active, draftView, marks, on, programGymOn, shownPlan, today]);
   const thisWeek = program.weeks.find((week) => week.now)?.n ?? program.weeks[0]?.n ?? 1;
   const programWeek = pickedWeek !== null && program.weeks.some((week) => week.n === pickedWeek) ? pickedWeek : thisWeek;
   const register = useCallback(() => {

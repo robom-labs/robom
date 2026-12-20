@@ -183,6 +183,8 @@ export type ProgramView = {
   lap: readonly { n: number; tone: Tone; weight: number; now: boolean; past: boolean }[];
   /** 등록한 프로그램의 '근력 같이 · 주 2번 · 10분' */
   gym: boolean;
+  /** 등록한 것이 있을 때 [다른 프로그램]의 미리 보기. 등록 전이거나 만들 수 없는 기간이면 null(등록 전 미리 보기는 weeks · lap). */
+  preview: { weeks: readonly ProgramWeek[]; lap: ProgramView["lap"] } | null;
 };
 
 // ── 담기 ──
