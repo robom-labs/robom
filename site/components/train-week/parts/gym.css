@@ -1,3 +1,5 @@
+/* 펼치는 [헬스 기록] = 있던 헬스 화면(components/train/GymTab)의 모양. 훈련 · 내 플랜 두 쪽 모두 여기서 한 번에 받아요. */
+@import "../../../app/train/train.css";
 /* 근력 · 프로그램 부품(클래스 tw-gym- · tw-prog-) — 근력 · 프로그램 부품 방.
    폭은 화면이 아니라 놓인 칸의 폭(@container)으로 바꿔요: 같은 부품이 PC 왼쪽 칸 · 태블릿 · 모바일 어디에 놓여도 맞아요. */
 
@@ -115,7 +117,7 @@
 .tw-prog-days li > span:last-child { color: var(--c-text-2); white-space: nowrap; }
 /* 등록한 뒤 */
 .tw-prog-status { display: grid; gap: var(--sp-4); align-items: center; }
-.tw-prog-info { min-width: 0; }
+.tw-prog-info { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .tw-prog-info h2 { font-size: var(--fs-title); outline-offset: 4px; }
 .tw-prog-info dl > div { display: flex; align-items: center; gap: 10px; min-height: 36px; }
 .tw-prog-info dt { flex: none; width: 44px; color: var(--c-text-2); font-size: var(--fs-sub); font-weight: var(--fw-bold); }
@@ -128,7 +130,8 @@
 .tw-prog-two { display: grid; gap: var(--sp-5) 20px; align-items: start; }
 .tw-prog-two > section { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .tw-prog-rows { display: flex; flex-direction: column; gap: var(--sp-2); }
-.tw-prog-day { flex: none; width: 26px; font-size: var(--fs-sub); font-weight: var(--fw-heavy); }
+.tw-prog-row { gap: var(--sp-2); }
+.tw-prog-day { flex: none; width: 18px; font-size: var(--fs-sub); font-weight: var(--fw-heavy); }
 .tw-prog-day[data-today] { color: var(--c-accent-ink); }
 .tw-prog-done { flex: none; display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border-radius: var(--rad-pill); background: var(--c-ok-tint); color: var(--c-ok); font-size: var(--fs-tag); font-weight: var(--fw-heavy); }
 @container (min-width: 680px) {
@@ -139,7 +142,7 @@
   .tw-prog-two { grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr); }
 }
 /* 혼자 있을 때(미리 보기 없음) 고르기 칸이 한쪽으로 몰리지 않게 */
-.tw-prog-choose:only-child { grid-column: 1 / -1; }
+.tw-prog-choose:only-child { grid-column: 1 / -1; max-width: 480px; }
 
 @media (prefers-reduced-motion: reduce) {
   .tw-gym-logbar svg { transition: none; }
