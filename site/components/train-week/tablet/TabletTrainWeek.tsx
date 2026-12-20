@@ -44,9 +44,11 @@ export function TabletTrainWeek({ api }: { api: TrainWeekApi }) {
   // 길게 눌러 끌 때 안드로이드의 눌러서 여는 메뉴가 끼어들지 않게.
   const noMenu = (event: MouseEvent) => { if ((event.target as HTMLElement).closest("[data-tw-grab]") && window.matchMedia("(pointer: coarse)").matches) event.preventDefault(); };
 
-  const run = api.selected?.kind === "run" ? api.selected.item : api.menu[0] ?? null;
-  const gym = api.selected?.kind === "gym" ? findGym(api, api.selected.item.id) ?? api.selected.item : api.gymGroups.find((group) => group.items.length)?.items[0] ?? null;
-  // 아직 고른 것이 없으면 첫 줄이 켜진 채로 보여요.
+  // 아직 고른 것이 없으면 오늘 담은 것, 그것도 없으면 첫 줄. 상세 자리가 비지 않아요.
+  const now = strip.find((cell) => cell.isToday);
+  const run = api.selected?.kind === "run" ? api.selected.item : now?.run?.item ?? api.menu[0] ?? null;
+  const gym = api.selected?.kind === "gym" ? findGym(api, api.selected.item.id) ?? api.selected.item : findGym(api, now?.gyms[0]?.id ?? null) ?? api.gymGroups.find((group) => group.items.length)?.items[0] ?? null;
+  // 상세에 보이는 줄이 목록에서도 켜져요.
   const withPick = (selected: Selected): TrainWeekApi => ({ ...api, selected });
 
   return (
