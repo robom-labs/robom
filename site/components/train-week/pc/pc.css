@@ -127,7 +127,7 @@
 .twp-dots { display: flex; align-items: center; gap: 3px; height: 12px; }
 .twp-dots i { flex: none; width: 12px; aspect-ratio: 1; border-radius: 50%; background: var(--tone); }
 .twp .twp-dots .twp-nodot { height: 3px; aspect-ratio: auto; border-radius: 2px; background: var(--c-line); }
-.twp-foot { display: flex; align-items: center; justify-content: center; min-height: 48px; color: var(--c-text-2); font-size: var(--fs-tag); font-weight: var(--fw-bold); }
+.twp-foot { display: flex; align-items: center; justify-content: center; min-height: 48px; padding-top: var(--sp-1); color: var(--c-text-2); font-size: var(--fs-tag); font-weight: var(--fw-bold); }
 
 /* 1280 앞뒤: 달력 칸을 넓게 두려고 폰과 사이를 조금 줄여요 */
 @media (max-width: 1399px) {
