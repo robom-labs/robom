@@ -61,7 +61,7 @@ function WeekHead({ api, week, arrows }: { api: TrainWeekApi; week: WeekView; ar
       {week.sum && <span className="twp-sum">{week.sum}</span>}
       <span className="twp-week-do">
         {week.canFill && <button type="button" className="twp-btn twp-btn--navy" onClick={() => api.fillWeek(week.sunday)}>내 기록에 맞게 채우기 · 주 {api.record.perWeek}번</button>}
-        {week.canFill && week.canCopy && <button type="button" className="twp-btn" onClick={() => api.copyLastWeek(week.sunday)}>지난주 그대로</button>}
+        {week.canFill && week.canCopy && <button type="button" className="twp-btn" onClick={() => api.copyLastWeek(week.sunday)}>{week.copyName}</button>}
         {/* 두 주가 늘 다 보이니 이번 주에서는 ▶ 를 못 눌러요(셋째 주는 담을 수 없는 빈 칸뿐). */}
         {arrows && (
           <>

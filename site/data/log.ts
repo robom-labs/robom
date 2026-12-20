@@ -1,5 +1,5 @@
 // 기록(/log/)과 기록 상세(/log/<id>/) 미리 보기 자료. 예시 러너 피리의 2026년 달리기다(진짜 회원 자료가 아니다).
-// 디자인 보드 PcHistory·PcRunDetail 의 이야기와 숫자를 그대로 쓴다: 올해 1,284km·186회, 12월 12.2km, 12월 3일 템포런 6.21km 35:02.
+// 디자인 보드 PcHistory·PcRunDetail 의 이야기와 숫자를 그대로 쓴다: 올해 1,284km·186회, 12월 12.2km, 12월 3일 지속주 6.21km 35:02.
 // 화면은 늘 "미리 보기" 띠와 함께 보여 준다. 새 앱이 나오면 로그인한 사람의 기록으로 바뀐다.
 
 import LOG_ROUTE_DATA from "./log-routes.json";
@@ -20,7 +20,7 @@ export type Source = "watch" | "robom" | "merged";
 export type SceneId = "mangwon" | "mangwon-yeouido" | "gyeongui" | "gapcheon" | "gwangalli";
 export type ShoeId = "daily" | "carbon";
 
-export const RUN_TYPES: Record<RunType, string> = { easy: "이지런", tempo: "템포런·빌드업", long: "롱런", recovery: "회복런", test: "기록 측정" };
+export const RUN_TYPES: Record<RunType, string> = { easy: "이지런", tempo: "지속주·빌드업", long: "롱런", recovery: "회복런", test: "기록 측정" };
 
 export type RunEntry = {
   kind: "run";
@@ -77,13 +77,13 @@ const gym = (id: string, date: string, name: string, minutes: number, program: s
 
 /** 최근 5주(11월 2일 주 ~ 이번 주) 기록. 새것이 먼저. */
 export const LOG_ENTRIES: readonly LogEntry[] = [
-  run({ id: "r1", date: "2026-12-03", start: "오후 7:12", name: "템포런", type: "tempo", km: 6.21, time: "35:02", pace: "5:39", hr: 156, elev: 10, cad: 174, src: "merged", place: "망원한강공원", scene: "mangwon", feel: "1°", plan: true, detail: "2026-12-03-tempo" }),
+  run({ id: "r1", date: "2026-12-03", start: "오후 7:12", name: "지속주", type: "tempo", km: 6.21, time: "35:02", pace: "5:39", hr: 156, elev: 10, cad: 174, src: "merged", place: "망원한강공원", scene: "mangwon", feel: "1°", plan: true, detail: "2026-12-03-tempo" }),
   gym("g1", "2026-12-01", "헬스 B · 러너 엉덩이", 25, "러너 엉덩이 6주 · 3주차", EXB, "오전 7:40"),
   run({ id: "r2", date: "2026-12-01", start: "오전 6:40", name: "이지런", type: "easy", km: 6.0, time: "40:05", pace: "6:41", hr: 138, elev: 8, cad: 168, src: "watch", place: "망원한강공원", scene: "mangwon", feel: "−1°", plan: true, detail: "2026-12-01-easy" }),
   gym("g2", "2026-11-30", "헬스 A · 러너 엉덩이", 25, "러너 엉덩이 6주 · 3주차", EXA, "오후 8:10"),
   run({ id: "r3", date: "2026-11-29", start: "오전 9:20", name: "회복런", type: "recovery", km: 4.3, time: "30:06", pace: "7:00", hr: null, elev: 3, cad: 165, src: "robom", place: "경의선숲길", scene: "gyeongui", feel: "2°", plan: true, detail: "2026-11-29-recovery" }),
   run({ id: "r4", date: "2026-11-28", start: "오후 3:30", name: "롱런", type: "long", km: 12.9, time: "1:25:08", pace: "6:36", hr: 142, elev: 21, cad: 171, src: "watch", place: "망원 ↔ 여의도", scene: "mangwon-yeouido", feel: "7°", plan: true, detail: "2026-11-28-long" }),
-  run({ id: "r5", date: "2026-11-26", start: "오후 7:20", name: "템포런", type: "tempo", km: 5.4, time: "30:14", pace: "5:36", hr: 157, elev: 9, cad: 175, src: "watch", place: "망원한강공원", scene: "mangwon", feel: "4°", plan: true, detail: "2026-11-26-tempo" }),
+  run({ id: "r5", date: "2026-11-26", start: "오후 7:20", name: "지속주", type: "tempo", km: 5.4, time: "30:14", pace: "5:36", hr: 157, elev: 9, cad: 175, src: "watch", place: "망원한강공원", scene: "mangwon", feel: "4°", plan: true, detail: "2026-11-26-tempo" }),
   gym("g3", "2026-11-24", "헬스 B · 러너 엉덩이", 25, "러너 엉덩이 6주 · 2주차", EXB, "오전 7:45"),
   run({ id: "r6", date: "2026-11-24", start: "오전 6:45", name: "이지런", type: "easy", km: 6.0, time: "40:20", pace: "6:43", hr: null, elev: 8, cad: 168, src: "robom", place: "망원한강공원", scene: "mangwon", feel: "0°", plan: true, detail: "2026-11-24-easy" }),
   gym("g4", "2026-11-23", "헬스 A · 러너 엉덩이", 25, "러너 엉덩이 6주 · 2주차", EXA, "오후 8:00"),
@@ -94,7 +94,7 @@ export const LOG_ENTRIES: readonly LogEntry[] = [
   gym("g6", "2026-11-16", "헬스 A · 러너 엉덩이", 25, "러너 엉덩이 6주 · 1주차", EXA, "오후 8:05"),
   run({ id: "r10", date: "2026-11-15", start: "오전 9:10", name: "회복런", type: "recovery", km: 4.0, time: "28:08", pace: "7:02", hr: null, elev: 3, cad: 164, src: "robom", place: "경의선숲길", scene: "gyeongui", feel: "8°", plan: true }),
   run({ id: "r11", date: "2026-11-14", start: "오후 4:00", name: "롱런", type: "long", km: 11.0, time: "1:13:42", pace: "6:42", hr: 139, elev: 18, cad: 170, src: "watch", place: "망원 ↔ 여의도", scene: "mangwon-yeouido", feel: "10°", plan: true, detail: "2026-11-14-long" }),
-  run({ id: "r12", date: "2026-11-12", start: "오후 7:15", name: "템포런", type: "tempo", km: 5.0, time: "28:20", pace: "5:40", hr: 155, elev: 8, cad: 174, src: "watch", place: "망원한강공원", scene: "mangwon", feel: "9°", plan: true }),
+  run({ id: "r12", date: "2026-11-12", start: "오후 7:15", name: "지속주", type: "tempo", km: 5.0, time: "28:20", pace: "5:40", hr: 155, elev: 8, cad: 174, src: "watch", place: "망원한강공원", scene: "mangwon", feel: "9°", plan: true }),
   gym("g7", "2026-11-11", "헬스 · 코어 기본", 20, "기본 프로그램", EXC, "오후 8:30"),
   run({ id: "r13", date: "2026-11-10", start: "오전 6:40", name: "이지런", type: "easy", km: 6.0, time: "40:30", pace: "6:45", hr: 136, elev: 8, cad: 168, src: "watch", place: "망원한강공원", scene: "mangwon", feel: "6°", plan: true }),
   gym("g8", "2026-11-09", "헬스 · 하체 기본", 20, "기본 프로그램", EXL, "오후 8:10"),
@@ -162,7 +162,7 @@ function olderEntries(): LogEntry[] {
       const type: RunType = km >= 10 ? "long" : km < 4.6 ? "recovery" : weekdayOf(day) === 3 && km < 7 ? "tempo" : "easy";
       const paceSec = PACE_BASE[type] + ((day * 7) % 11) - 5;
       out.push(run({
-        id: `a${day}`, date: iso, start: day % 2 ? "오전 6:40" : "오후 7:20", name: type === "tempo" ? "템포런" : RUN_TYPES[type], type, km,
+        id: `a${day}`, date: iso, start: day % 2 ? "오전 6:40" : "오후 7:20", name: type === "tempo" ? "지속주" : RUN_TYPES[type], type, km,
         time: clock(Math.round(km * paceSec)), pace: clock(paceSec), hr: day % 3 ? HR_BASE[type] + (day % 5) - 2 : null, elev: Math.round(km * 1.4), cad: null,
         src: "watch", place: "망원한강공원", scene: "mangwon", feel: degree(FEEL_BY_MONTH[+iso.slice(5, 7) - 1] - 2),
       }));
@@ -204,7 +204,7 @@ type DetailInit = {
 
 const DETAILS: Record<string, DetailInit> = {
   r1: {
-    title: "템포런 35분",
+    title: "지속주 35분",
     splits: [350, 345, 333, 330, 330, 340, 74],
     hr: [138, 149, 158, 161, 163, 160, 151],
     cad: [168, 172, 176, 178, 178, 174, 170],
@@ -227,8 +227,8 @@ const DETAILS: Record<string, DetailInit> = {
     target: { label: "이지 30분", low: 380, high: 410, warm: 0.8, main: 4.7 },
     chip: { text: "계획대로", tone: "green" },
     weather: { temp: 1, wind: "북 2m/s", humidity: 60, sky: "맑음", score: 71, pm: "보통" },
-    coach: "편한 속도를 끝까지 지켰어요. 이틀 뒤 템포런을 위한 좋은 준비예요.",
-    next: { date: "2026-12-03", name: "템포런 35분" },
+    coach: "편한 속도를 끝까지 지켰어요. 이틀 뒤 지속주을 위한 좋은 준비예요.",
+    next: { date: "2026-12-03", name: "지속주 35분" },
   },
   r3: {
     title: "회복런 30분",
@@ -254,7 +254,7 @@ const DETAILS: Record<string, DetailInit> = {
     next: { date: "2026-11-29", name: "회복런 30분" },
   },
   r5: {
-    title: "템포런 30분",
+    title: "지속주 30분",
     splits: [348, 341, 322, 320, 330, 153],
     hr: [140, 150, 160, 163, 162, 152],
     cad: [170, 172, 178, 179, 177, 171],
@@ -274,7 +274,7 @@ const DETAILS: Record<string, DetailInit> = {
     chip: { text: "계획대로", tone: "green" },
     weather: { temp: 2, wind: "북 2m/s", humidity: 63, sky: "흐림", score: 70, pm: "보통" },
     coach: "아침 공기가 찼는데도 편한 속도를 잘 지켰어요.",
-    next: { date: "2026-11-26", name: "템포런 30분" },
+    next: { date: "2026-11-26", name: "지속주 30분" },
   },
   r11: {
     title: "롱런 74분",
@@ -440,7 +440,7 @@ function buildDetail(r: RunEntry): RunDetail {
   const splits = buildSplits(r, init);
   const total = toSec(r.time);
   const series = buildSeries(r, splits);
-  // 정해 둔 심박 구간(템포런)은 5구간(169 위) 시간이 그래프에도 보이게, 템포 끝 무렵 약 0.2km 를 170 위로 올린다.
+  // 정해 둔 심박 구간(지속주)은 5구간(169 위) 시간이 그래프에도 보이게, 템포 끝 무렵 약 0.2km 를 170 위로 올린다.
   if (init?.zones && series.hr && init.zones[4] > 0) {
     const peakTo = (init.target?.warm ?? 0) + (init.target?.main ?? 0);
     series.hr = series.hr.map((h, i) => (series.km[i] > peakTo - 0.2 && series.km[i] <= peakTo ? 170 + Math.round(2 * Math.sin((series.km[i] - peakTo) * 30) ** 2) : h));

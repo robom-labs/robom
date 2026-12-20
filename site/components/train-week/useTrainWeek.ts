@@ -20,16 +20,16 @@ import { runItem, TAGS } from "@/lib/train-week/item";
 import { LIBRARY, type LibraryRun } from "@/lib/train-week/library";
 import { workoutId } from "@/data/workout-links";
 import { menuOf } from "@/lib/train-week/menu";
-import { makeProgram, programDay, programGym, programGymBlockId, programLap, programOn, programRun, programWeeks, weekChoices } from "@/lib/train-week/program";
+import { makeProgram, programGym, programGymBlockId, programLap, programOn, programRun, programWeeks, weekChoices } from "@/lib/train-week/program";
 import {
   abilityOf, distOf, GYM_STEPS, limitsOf, MENU_MAX, MENU_MIN, parseSettings, readSettings, readSettingsRaw, recordView, RUN_STEPS, saveSettings, subscribeSettings, WEEK_MAX, WEEK_MIN,
   type Ability, type Settings,
 } from "@/lib/train-week/settings";
-import { todayView as viewOfToday } from "@/lib/train-week/today";
+import { programCell, todayView as viewOfToday } from "@/lib/train-week/today";
 import { distForRace, readRaceAsk } from "@/lib/train-week/race-link";
 import { tellTrainTab } from "@/lib/train-week/tab-now";
 import type { DistKey, Payload, ProgramDraft, RunItem, Selected, Tab, TagKey, TrainWeekApi } from "@/lib/train-week/types";
-import { blockOfGym, clearDay, copyLastWeek, fillWeek, itemOfBlock, lastDay, moveDay, partsOf, putGym, putRun, takeBlock, weekOf, type CellInput, type DoneMarks } from "@/lib/train-week/week";
+import { blockOfGym, clearDay, copyLastWeek, fillWeek, itemOfBlock, lastDay, logLines, moveDay, partsOf, putGym, putRun, takeBlock, weekOf, type CellInput, type DoneMarks } from "@/lib/train-week/week";
 import { useIsClient, useToday } from "@/lib/use-today";
 
 /** 대회 화면에서 고른 내 대회를 프로그램에 쓰려고 서버가 넘겨 주는 짧은 목록. */
@@ -88,7 +88,8 @@ export function useTrainWeek(start: Tab, races: readonly RaceLite[] = []): Train
     runDates: new Set(runs.filter((run) => kindOf(run) !== "strength").map((run) => run.date)),
     gymDates: new Set(runs.filter((run) => kindOf(run) === "strength").map((run) => run.date)),
     blockIds: new Set(parseDone(rawDone || null, today).ids),
-  }), [runs, rawDone, today]);
+    logs: logLines(runs, { unit, pace: paceLook }),
+  }), [runs, rawDone, today, unit, paceLook]);
 
   // ── 탭 · 펼친 것(주소의 # 가 바뀌면 그쪽이 먼저) ──
   const hash = useSyncExternalStore(subscribeHash, readHash, none);
@@ -179,15 +180,15 @@ export function useTrainWeek(start: Tab, races: readonly RaceLite[] = []): Train
   const { mine: exampleRace } = useRacePrefsExample();
   const search = useSyncExternalStore(subscribeHash, readSearch, none);
   const ask = useMemo(() => readRaceAsk(search), [search]);
-  // 대회 상세에서 [이 대회로 플랜 만들기]로 넘어왔으면 그 대회가 내 대회보다 먼저예요.
+  // 대회 상세에서 [이 대회로 프로그램 짜기]로 넘어왔으면 그 대회가 내 대회보다 먼저예요.
   const askedRace = useMemo(() => {
     const known = ask?.race ? races.find((item) => item.id === ask.race) ?? null : null;
     const race = known ?? (ask && !ask.race && ask.date ? { id: "", name: "", date: ask.date } : null);
     return race && race.date > today ? { ...race, weeks: calendarWeekNumber(today, race.date) } : null;
   }, [ask, races, today]);
   const askedDist = useMemo(
-    () => (ask ? distForRace(ask.dists, raceId === ask.race ? distOfLabel(raceLabel) : null, settings.dist, today, askedRace?.date ?? null) : null),
-    [ask, askedRace, raceId, raceLabel, settings.dist, today],
+    () => (ask ? distForRace(ask.dists, raceId === ask.race ? distOfLabel(raceLabel) : null, settings.dist, today, askedRace?.date ?? null, ability.rec) : null),
+    [ability.rec, ask, askedRace, raceId, raceLabel, settings.dist, today],
   );
   const myRace = useMemo(() => {
     if (askedRace) return { ...askedRace, dist: askedDist };
@@ -203,7 +204,7 @@ export function useTrainWeek(start: Tab, races: readonly RaceLite[] = []): Train
   const draftView = useMemo<{ view: ProgramDraft; made: ReturnType<typeof makeProgram> | null }>(() => {
     const byRace = draft.race ?? !!askedRace;
     const dist = draft.dist ?? askedDist ?? (byRace ? myRace?.dist : null) ?? settings.dist;
-    const choices = weekChoices(dist);
+    const choices = weekChoices(dist, ability.rec);
     const weeks = draft.weeks !== null && choices.includes(draft.weeks) ? draft.weeks : choices.includes(8) ? 8 : choices[0];
     const race = myRace ? { date: myRace.date, name: myRace.name, weeks: myRace.weeks } : null;
     const period: ProgramDraft["period"] = byRace && race ? { kind: "race", date: race.date, name: race.name } : { kind: "weeks", weeks };
@@ -258,11 +259,8 @@ export function useTrainWeek(start: Tab, races: readonly RaceLite[] = []): Train
   const [weekOffset, setWeekOffset] = useState(0);
   const cellInput = useMemo<CellInput>(() => ({
     days, today, ability, gymMin: settings.gymMin, marks,
-    programOf: active ? (date) => {
-      const { run, gym } = programDay(active, date, together);
-      return run || gym ? { name: [run?.name, gym?.name].filter(Boolean).join(", "), min: (run?.min ?? 0) + (gym?.min ?? 0) } : null;
-    } : undefined,
-  }), [ability, active, days, marks, settings.gymMin, today, together]);
+    programOf: active ? (date) => programCell({ days, stored: active, settings, ability, date, setup }) : undefined,
+  }), [ability, active, days, marks, settings, setup, today]);
   const sunday = weekSunday(today);
   const weeks = useMemo(() => [0, 1].map((by) => weekOf(addDaysIso(sunday, (weekOffset + by) * 7), cellInput)), [cellInput, sunday, weekOffset]);
   const strip = useMemo(() => weekOf(sunday, cellInput).cells, [cellInput, sunday]);
@@ -341,7 +339,7 @@ export function useTrainWeek(start: Tab, races: readonly RaceLite[] = []): Train
   const selected = useMemo<Selected>(() => {
     const value = sel && sel.hash === hash ? sel.value : linked ? ({ kind: "run", item: libraryItem(linked, ability), date: null } as const) : null;
     if (!value) return null;
-    if (value.kind === "gym") { const item = gymItem(value.item.id, settings.gymMin, setup); return item ? { kind: "gym", item } : value; }
+    if (value.kind === "gym") { const item = gymItem(value.item.id, settings.gymMin, setup); return item ? { ...value, item } : value; }
     if (value.date) {
       const { date } = value;
       if (date === today && todayView.run?.key === value.item.key) return { ...value, item: todayView.run };

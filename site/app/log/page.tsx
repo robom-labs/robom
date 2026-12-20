@@ -7,7 +7,7 @@ import "./sync.css";
 
 export const metadata: Metadata = pageMeta({
   title: "기록",
-  description: "걷기 · 걷뛰 · 달리기 · 근력 기록을 한 번에 적고, GPX · TCX · FIT 파일을 불러와요. 타이머와 워치 기록이 겹치면 하나로 합쳐요.",
+  description: "걷기 · 달리기 · 근력 기록을 한 번에 적고, GPX · TCX · FIT 파일을 불러와요. 타이머와 워치 기록이 겹치면 하나로 합쳐요.",
   path: "/log/",
   index: false,
 });

@@ -24,7 +24,7 @@ export function LapsTool() {
       inputs={<>
         <ChipRadio label="레인" options={Array.from({ length: 8 }, (_, i) => ({ value: String(i + 1), label: String(i + 1) }))} value={values.lane} onChange={(lane) => set({ lane })} />
         <ChipRadio label="목표" options={GOALS.map((g) => ({ value: g, label: g }))} value={goal} onChange={(g) => set({ g })} />
-        {byTime && <NumberField label="1km 시간" hint="걷뛰 8 · 걷기 12" unit="분" decimal value={values.p} onChange={(p) => set({ p })} error={made.ok ? undefined : made.error} />}
+        {byTime && <NumberField label="1km 시간" hint="걷기·달리기 8 · 걷기 12" unit="분" decimal value={values.p} onChange={(p) => set({ p })} error={made.ok ? undefined : made.error} />}
       </>}
       result={made.ok ? <>
         <Big label={`${values.lane}레인 · 한 바퀴 ${Math.round(made.lapM)}m`} value={made.whole} unit="바퀴" sub={<span className="tl-num">{(made.meters / 1000).toFixed(1)}km</span>} />

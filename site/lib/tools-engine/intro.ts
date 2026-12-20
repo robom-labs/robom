@@ -219,7 +219,7 @@ export const MOVES = [
   { key: "walk", name: "걷기", kmh: 4.8, met: 3.5 },
   { key: "brisk", name: "빠른 걷기", kmh: 6.4, met: 5.0 },
   // 걷뛰 = 1분 뛰고 2분 걷기(8 · 4.8km/h)의 평균 빠르기, MET 는 "jog/walk combination"
-  { key: "walkrun", name: "걷뛰", kmh: (8 + 4.8 * 2) / 3, met: 6.0 },
+  { key: "walkrun", name: "걷기·달리기", kmh: (8 + 4.8 * 2) / 3, met: 6.0 },
   { key: "run", name: "달리기", kmh: 8.0, met: 8.3 },
 ] as const;
 /** 시간(분) + 몸무게(없으면 60kg) → 4가지 간 거리 · 쓴 열량. 살 빠지는 양은 말하지 않음. */

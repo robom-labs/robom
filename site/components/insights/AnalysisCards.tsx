@@ -22,7 +22,7 @@ import { useInsights, useInsightsSource } from "./state";
 export const md = (iso: string) => `${+iso.slice(5, 7)}월 ${+iso.slice(8, 10)}일`;
 const dot = (iso: string) => `${+iso.slice(5, 7)}.${+iso.slice(8, 10)}`;
 const GROUP = { "5k": "5k", "10k": "10k", half: "half", full: "full" } as const;
-const KIND_NAME: Record<string, string> = { easy: "이지런", tempo: "템포런", long: "롱런", recovery: "회복런", interval: "인터벌", test: "기록 측정", race: "대회" };
+const KIND_NAME: Record<string, string> = { easy: "이지런", tempo: "지속주", long: "롱런", recovery: "회복런", interval: "인터벌", test: "기록 측정", race: "대회" };
 
 function Row({ k, v, sub }: { k: ReactNode; v: ReactNode; sub?: ReactNode }) {
   return <li className="ins-row"><span className="ins-row-k">{k}</span><span className="ins-row-v">{v}{sub && <small>{sub}</small>}</span></li>;

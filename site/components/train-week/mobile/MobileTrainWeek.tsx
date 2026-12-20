@@ -58,7 +58,7 @@ export function MobileTrainWeek({ api }: { api: TrainWeekApi }) {
         {view === "detail" && selected && (
           <div className="twm-detail">
             <button type="button" className="twm-back" data-twm-first="" onClick={closeDetail}><IconChevronLeft size={18} />{today ? "오늘" : BACK[tab]}</button>
-            {selected.kind === "run" ? <RunDetail api={inner} layout="mobile" item={selected.item} date={selected.date} /> : <GymDetail api={inner} layout="mobile" item={selected.item} />}
+            {selected.kind === "run" ? <RunDetail api={inner} layout="mobile" item={selected.item} date={selected.date} /> : <GymDetail api={inner} layout="mobile" item={selected.item} date={selected.date} />}
           </div>
         )}
       </div>

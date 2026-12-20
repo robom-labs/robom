@@ -17,7 +17,7 @@ export const READY_MIN: Record<number, number> = { 5: 30, 10: 60 };
 export type FinishChoice = "moreWeek" | "walkrunFinish" | "justTry";
 export const FINISH_CHOICES: readonly { id: FinishChoice; label: string }[] = [
   { id: "moreWeek", label: "한 주 더" },
-  { id: "walkrunFinish", label: "걷뛰로 완주" },
+  { id: "walkrunFinish", label: "걷고 뛰며 완주" },
   { id: "justTry", label: "그냥 해 보기" },
 ];
 

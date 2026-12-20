@@ -45,13 +45,15 @@ export function paceSec(label: string): number | null {
 }
 /** 330 → `5'30"`(63-A ⑤ 표기 한 벌). */
 export const paceMark = (sec: number) => `${Math.floor(sec / 60)}'${String(Math.round(sec % 60)).padStart(2, "0")}"`;
+/** 화면에 적는 이름. 저장 · 서버 값은 "걷뛰" 그대로예요. */
+export const WALKRUN_NAME = "걷기·달리기";
 export const isWalkRun = (label: string) => label === "walkrun" || label === "걷뛰";
-/** 페이스 조 띠: 한 조 `5'30"` · 여러 조 `5'30"~6'30"` · 걷뛰만 "걷뛰". */
+/** 페이스 조 띠: 한 조 `5'30"` · 여러 조 `5'30"~6'30"` · 걷기·달리기 조만 그 이름. */
 export function paceRange(paces: readonly string[]) {
   const secs = paces.map(paceSec).filter((sec): sec is number => sec !== null).sort((a, b) => a - b);
-  if (secs.length === 0) return paces.some(isWalkRun) ? "걷뛰" : "";
+  if (secs.length === 0) return paces.some(isWalkRun) ? WALKRUN_NAME : "";
   const range = secs.length === 1 ? paceMark(secs[0]) : `${paceMark(secs[0])}~${paceMark(secs[secs.length - 1])}`;
-  return paces.some(isWalkRun) ? `${range} · 걷뛰` : range;
+  return paces.some(isWalkRun) ? `${range} · ${WALKRUN_NAME}` : range;
 }
 /** 달리는 거리 칩: 5 → "5K" · 10 → "10K" · 21.1 → "하프" · 42.2 → "풀" · 8.5 → "8.5K". */
 export function runKmTag(km: number) {

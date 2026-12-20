@@ -22,7 +22,7 @@ const LONG_PRESS = 480;
 
 const weekdayOf = (date: string) => new Date(`${date}T00:00:00`).getDay();
 /** "2026-12-23" → "수 12/23" */
-const dayLabel = (date: string) => `${SUNDAY_FIRST[weekdayOf(date)]} ${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}`;
+export const dayLabel = (date: string) => `${SUNDAY_FIRST[weekdayOf(date)]} ${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}`;
 const spoken = (date: string) => `${Number(date.slice(5, 7))}월 ${Number(date.slice(8, 10))}일 ${SUNDAY_FIRST[weekdayOf(date)]}요일`;
 /** 기록 꼬리표 "10K 52분" · "한 번에 10분" */
 const fitText = (record: RecordView) => `${record.mode === "rec" ? record.distName : "한 번에"} ${record.nowText}`;
@@ -120,7 +120,7 @@ export function RecordLine({ api, layout }: Base) {
   const { record, recordOpen, setRecord } = api;
   const isRec = record.mode === "rec";
   const unit = isRec ? "기록" : "한 번에 달리는 시간";
-  const addGoal = () => setRecord({ goal: isRec ? Math.round(record.now * 0.96) : Math.max(30, record.now + 10) });
+  const addGoal = () => setRecord({ goal: record.nextGoal });
   return (
     <section className="tw-rec" data-layout={layout} data-open={recordOpen || undefined} aria-label="내 기록">
       <div className="tw-rec-line">
@@ -152,7 +152,7 @@ export function RecordLine({ api, layout }: Base) {
             <span className="tw-rec-field"><span className="tw-lab">지금</span><Stepper label={`지금 ${unit}`} value={record.nowText} onDown={() => api.stepNow(-1)} onUp={() => api.stepNow(1)} canDown={record.canNowDown} canUp={record.canNowUp} /></span>
             {record.goal !== null ? (
               <span className="tw-rec-field"><span className="tw-lab">목표</span><Stepper label={`목표 ${unit}`} value={record.goalText} onDown={() => api.stepGoal(-1)} onUp={() => api.stepGoal(1)} canDown={record.canGoalDown} canUp={record.canGoalUp} /><button type="button" className="tw-btn" onClick={() => setRecord({ goal: null })}>목표 빼기</button></span>
-            ) : <button type="button" className="tw-btn" onClick={addGoal}>목표 넣기</button>}
+            ) : <button type="button" className={record.passed ? "tw-btn tw-rec-next" : "tw-btn"} onClick={addGoal}>{record.passed ? `새 목표 ${record.nextGoalText}` : "목표 넣기"}</button>}
             <span className="tw-rec-field"><span className="tw-lab">주</span><Stepper label="일주일에 달리는 횟수" value={`${record.perWeek}번`} onDown={() => setRecord({ perWeek: record.perWeek - 1 })} onUp={() => setRecord({ perWeek: record.perWeek + 1 })} canDown={record.perWeek > 2} canUp={record.perWeek < 6} /></span>
           </div>
           {record.mid !== null && <button type="button" className="tw-rec-mid" onClick={() => setRecord({ goal: record.mid })}>먼저 {record.midText}</button>}
@@ -233,9 +233,9 @@ function useLongPress(run: () => void, on: boolean) {
 function Minutes({ item }: { item: RunItem }) {
   return <span className="tw-min">{isWhole(item) && <small>전체</small>}<b className="tw-num">{item.lock || item.min}</b>분</span>;
 }
-/** 줄 아래 글: 세기 · 페이스. 오늘 시간이 모자란 훈련은 "60분부터". */
+/** 줄 아래 글: 세기 · 페이스. 오늘 시간이 모자란 훈련은 "60분부터", 시간이 남아도 거기까지만 하는 훈련은 "40분까지". */
 function RowText({ item }: { item: RunItem }) {
-  return <><b>{item.name}</b><span>{item.lock > 0 ? <><em>{item.lock}분부터</em> · {item.effort}</> : paceLine(item)}</span></>;
+  return <><b>{item.name}</b><span>{item.lock > 0 ? <><em>{item.lock}분부터</em> · {item.effort}</> : item.cap ? <><em>{item.cap}분까지</em> · {paceLine(item)}</> : paceLine(item)}</span></>;
 }
 
 /** 러닝 한 줄(이름 · 분 · 세기 · 페이스 · [＋] · 달력 단추). 끌 수 있어요. 달력의 고르기 판은 target 날짜를 줘서 그날에 담아요. */

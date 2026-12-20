@@ -63,6 +63,7 @@ function Day({ api, cell, take, on, panel, setPanel, onOpen }: CellProps & { on:
       </div>
       {cell.state === "done" && (!cell.empty || cell.isPast) && <span className="twt-state" data-done="">완료</span>}
       {cell.state === "missed" && <span className="twt-state">안 함</span>}
+      {cell.log && <span className="twt-log">{cell.log}</span>}
       {cell.run && <RunBlock api={api} cell={cell} take={take} run={cell.run} onOpen={onOpen} />}
       {cell.extra.map((run) => <RunBlock key={run.blockId} api={api} cell={cell} take={take} run={run} onOpen={onOpen} />)}
       {cell.gyms.map((gym) => <GymBlock key={gym.blockId} api={api} cell={cell} take={take} gym={gym} onOpen={onOpen} />)}
@@ -167,7 +168,7 @@ export function WeekBlock({ api, week, first, openDay, onOpen, panel, setPanel, 
         {week.sum && <span className="twt-sum">{week.sum}</span>}
         <span className="twt-week-do">
           {week.canFill && <button type="button" className="twt-btn" data-strong="" onClick={() => api.fillWeek(week.sunday)}>내 기록에 맞게 채우기 · 주 {api.record.perWeek}번</button>}
-          {week.canFill && week.canCopy && <button type="button" className="twt-btn" onClick={() => api.copyLastWeek(week.sunday)}>지난주 그대로</button>}
+          {week.canFill && week.canCopy && <button type="button" className="twt-btn" onClick={() => api.copyLastWeek(week.sunday)}>{week.copyName}</button>}
           {first && <button type="button" className="twt-arrow" aria-label="지난주" disabled={!api.canPrevWeek} onClick={() => { setPanel(null); api.shiftWeek(-1); }}><IconChevronLeft size={20} /></button>}
           {first && <button type="button" className="twt-arrow" aria-label="다음 주" disabled={!api.canNextWeek} onClick={() => { setPanel(null); api.shiftWeek(1); }}><IconChevronRight size={20} /></button>}
         </span>

@@ -11,6 +11,7 @@ import { A, DistanceChip, buttonClass } from "@/components/ui";
 import type { RaceRow } from "@/data/races";
 import { daysUntil, formatDay } from "@/lib/dates";
 import { won } from "@/lib/site";
+import { raceProgramHref } from "@/lib/train-week/race-link";
 import { checkedInfo, closeText, type Badge } from "./race-status";
 
 /** km: 기준점에서 거리(기준점이 없으면 null) — 시트는 거리를 쓰지 않으니 목록 줄(Item) 그대로 받는다. */
@@ -72,6 +73,7 @@ function Body({ race, today, idp, alertOn, onAlert, mine, onMine, onClose, showM
           <button type="button" className={buttonClass({ variant: "secondary", size: "sm" })} aria-pressed={mine} onClick={onMine}>{mine ? <><IconCheck size={15} />내 대회</> : "내 대회로 정하기"}</button>
           <A className={buttonClass({ variant: "secondary", size: "sm" })} href={`/races/${race.id}/`}>상세 보기<IconChevronRight size={15} /></A>
         </div>
+        {mine && <A className={buttonClass({ variant: "secondary", size: "sm", block: true })} href={raceProgramHref({ id: race.id, groups: race.distances.map((item) => item.group) })}>이 대회로 프로그램 짜기<IconChevronRight size={15} /></A>}
       </div>
     </>
   );

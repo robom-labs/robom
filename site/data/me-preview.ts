@@ -185,9 +185,9 @@ export const meLevel = {
   xp: p.xp,
   toNextKm: 26,
   nextFrame: 30,
-  running: { tier: p.tier.running, best: `10K ${p.best10k}`, step: "3 / 6단계", toNext: `고급까지 ${p.tier.toNext.replace("고급까지 ", "")}` },
+  running: { best: `10K ${p.best10k}`, goal: `10K ${p.goal10k}`, toNext: `${p.toGoal} 남음` },
   /** measuredOn: 이야기 날짜(화면은 "11. 28 측정"처럼 민 날짜). */
-  strength: { tier: p.tier.strength, tests: "측정 6가지", step: "3 / 6단계", measuredOn: "2026-11-28" },
+  strength: { tests: "측정 6가지", measuredOn: "2026-11-28" },
 };
 
 /** 겨울 시즌(진짜 날짜 12/1 ~ 2/28): 달린 거리는 lib/preview-story 의 previewSeason(clock)(12/6 이면 12.2 / 200km). */
@@ -223,7 +223,7 @@ export const meStreak = { weeks: 6, thisWeek: { runs: PREVIEW_WEEK.runsDone, goa
 
 export const meShoes = [
   { name: "데일리 쿠션화", use: "이지런·롱런", km: 588, max: 600 },
-  { name: "대회용 카본화", use: "템포런·대회", km: 142, max: 400 },
+  { name: "대회용 카본화", use: "지속주·대회", km: 142, max: 400 },
 ] as const;
 
 export const meDevices = [

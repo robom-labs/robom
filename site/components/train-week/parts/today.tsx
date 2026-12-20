@@ -5,7 +5,7 @@ import { Glyph, IconClose, IconPlay } from "@/components/icons";
 import { A } from "@/components/ui/A";
 import type { GymItem, Payload, RunItem, Side, TodayGym, TrainWeekApi } from "@/lib/train-week/types";
 import { usePhone } from "@/lib/use-phone";
-import { useDragState, useGrab } from "../drag";
+import { useDragState, useGrab, withJosa } from "../drag";
 import { IconPlus, Track, runFrom, type Layout } from "./run";
 
 type Base = { api: TrainWeekApi; layout: Layout };
@@ -13,14 +13,6 @@ const SIDES: readonly { key: Side; name: string }[] = [{ key: "mine", name: "내
 const CARE = [0, 3, 5, 10];
 const nextCare = (min: number) => CARE.find((each) => each > min) ?? CARE[0];
 const TRACK_W: Record<Layout, number> = { pc: 288, tablet: 360, mobile: 420 };
-
-/** "이지런" → "이지런과", "지속주" → "지속주와" */
-function withJosa(name: string): string {
-  const last = name.trim().slice(-1);
-  const code = last.charCodeAt(0);
-  const closed = code >= 0xac00 && code <= 0xd7a3 ? (code - 0xac00) % 28 > 0 : "013678lmnrLMNR".includes(last);
-  return `${name}${closed ? "과" : "와"}`;
-}
 
 /** 폰 위 두 칸: 내 훈련표 · 프로그램(api.todayView.canSwitch 일 때만). */
 export function SideTabs({ api, layout }: Base) {
@@ -120,6 +112,9 @@ function GymCell({ api, layout, gym, big, onOut }: Base & { gym: TodayGym; big: 
     PC 폰은 놓을 자리가 담긴 것 위를 덮어요(폰 키가 그대로라, 끄는 동안 아래 이번 주 칸이 밀리지 않게). */
 export function TodayList({ api, layout }: Base) {
   const { run, gyms, empty, suggest } = api.todayView;
+  // 달리기 전 몸풀기는 타이머처럼 러닝 앞에.
+  const before = run ? gyms.filter((gym) => gym.item?.group === "pre") : [];
+  const after = gyms.filter((gym) => !before.includes(gym));
   const { active, over } = useDragState();
   const box = useRef<HTMLUListElement>(null);
   const mine = active?.from === "program-today" || (typeof active?.from === "object" && active.from.date === api.today);
@@ -135,8 +130,9 @@ export function TodayList({ api, layout }: Base) {
   );
   return (
     <ul className="tw-today" data-part="today-list" data-layout={layout} ref={box} tabIndex={-1} aria-label="오늘 할 훈련">
+      {before.map((gym) => <GymCell key={gym.blockId} api={api} layout={layout} gym={gym} big={false} onOut={out} />)}
       {swapIn?.kind === "run" ? drop : run && <RunCell api={api} layout={layout} item={run} onOut={out} />}
-      {gyms.map((gym, index) => <GymCell key={gym.blockId} api={api} layout={layout} gym={gym} big={!run && !swapIn && index === 0} onOut={out} />)}
+      {after.map((gym, index) => <GymCell key={gym.blockId} api={api} layout={layout} gym={gym} big={!run && !swapIn && index === 0} onOut={out} />)}
       {swapIn?.kind === "gym" && drop}
       {empty && !swapIn && (
         <li className="tw-today-empty">

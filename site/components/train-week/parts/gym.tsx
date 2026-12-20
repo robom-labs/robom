@@ -7,7 +7,7 @@ import { lazy, Suspense, useEffect, useId, useRef, useState, type MouseEvent, ty
 import { Glyph, IconCalendar, IconCheck, IconChevronDown } from "@/components/icons";
 import type { GymItem, TrainWeekApi } from "@/lib/train-week/types";
 import { useDragState, useGrab } from "../drag";
-import { DayPicker, IconPlus, Stepper, type Layout } from "./run";
+import { dayLabel, DayPicker, IconPlus, Stepper, type Layout } from "./run";
 
 type Base = { api: TrainWeekApi; layout: Layout };
 const HOLD_MS = 480;
@@ -55,7 +55,7 @@ export function DayMark({ name, open, onClick, ref }: { name: string; open: bool
   return <button type="button" className="tw-row-cal" ref={ref} data-nodrag="" aria-expanded={open} aria-label={`${name} 날 고르기`} onClick={onClick}><IconCalendar size={21} /></button>;
 }
 
-/** 근력 한 줄(이름 · 어디에 좋은지 · 분 · 달력 단추 · [＋]). target 을 주면 그날에 담아요(달력의 고르기 판 · 줄 전체가 단추). */
+/** 근력 한 줄(이름 · 동작과 세트 수 · 분 · 달력 단추 · [＋]). target 을 주면 그날에 담아요(달력의 고르기 판 · 줄 전체가 단추). */
 export function GymRow({ api, layout, item, target, onPut }: Base & { item: GymItem; target?: string; onPut?: () => void }) {
   const [days, setDays] = useState(false);
   const back = useRef<HTMLButtonElement>(null);
@@ -64,7 +64,7 @@ export function GymRow({ api, layout, item, target, onPut }: Base & { item: GymI
   const grab = useGrab(target ? null : payload);
   const inside = api.isIn(payload, target ?? api.today);
   const dot = <i className="tw-dot tw-gym-dot" />;
-  const text = <><b>{item.name}</b><span>{item.use}</span></>;
+  const text = <><b>{item.name}</b><span>{item.moves.length}동작 · {item.sets}세트</span></>;
   const min = <span className="tw-min"><b className="tw-num">{item.min}</b>분</span>;
   if (target) {
     return (
@@ -137,7 +137,7 @@ function Stat({ name, value, unit }: { name: string; value: number; unit: string
 }
 
 /** 근력 상세: 시간 · 동작 · 세트 숫자 셋 + 동작 칸 + 큰 단추 · 날 고르기. 사람 그림 없음. 카드 바탕까지 여기서 그려요. */
-export function GymDetail({ api, layout, item }: Base & { item: GymItem }) {
+export function GymDetail({ api, layout, item, date }: Base & { item: GymItem; /** 달력에서 연 날(러닝 상세처럼 "목 12/24") */ date?: string }) {
   const [days, setDays] = useState(false);
   const cal = useRef<HTMLButtonElement>(null);
   const payload = { kind: "gym" as const, item };
@@ -148,6 +148,7 @@ export function GymDetail({ api, layout, item }: Base & { item: GymItem }) {
   const toggle = () => toggleGym(api, item, api.today);
   return (
     <article className="tw-card tw-gym-detail" data-part="gym-detail" data-layout={layout}>
+      {date && <span className="tw-lab tw-det-day">{dayLabel(date)}</span>}
       <div className="tw-det-tags">{when && <span className="tw-tag tw-gym-when">{when}</span>}{item.use && <span className="tw-tag" data-line="">{item.use}</span>}</div>
       <h2 className="tw-det-name">{item.name}</h2>
       <dl className="tw-gym-stats">

@@ -28,7 +28,7 @@ export function WeekList({ api, picking, onPick }: Props) {
       {week.canFill && (
         <div className="twm-fill">
           <button type="button" className="twm-btn twm-btn--dark" onClick={() => api.fillWeek(week.sunday)}>내 기록에 맞게 채우기 · 주 {api.record.perWeek}번</button>
-          {week.canCopy && <button type="button" className="twm-btn" onClick={() => api.copyLastWeek(week.sunday)}>지난주 그대로</button>}
+          {week.canCopy && <button type="button" className="twm-btn" onClick={() => api.copyLastWeek(week.sunday)}>{week.copyName}</button>}
         </div>
       )}
       <ol className="twm-days">
@@ -54,7 +54,7 @@ function DayRow({ api, cell, picking, open, onMenu, onPick }: { api: TrainWeekAp
   const names = [run?.item.name, ...extra.map((one) => one.item.name), ...gyms.map((gym) => gym.name)].filter(Boolean).join(", ");
   const openDetail = () => {
     if (run) api.select({ kind: "run", item: run.item, date: cell.date });
-    else if (gyms[0]) api.select({ kind: "gym", item: gymOf(api, gyms[0]) });
+    else if (gyms[0]) api.select({ kind: "gym", item: gymOf(api, gyms[0]), date: cell.date });
   };
   const panel = `twm-menu-${cell.date}`;
   return (
@@ -71,7 +71,7 @@ function DayRow({ api, cell, picking, open, onMenu, onPick }: { api: TrainWeekAp
               <ProgramLine cell={cell} />
               <span className="twm-plus" aria-hidden="true"><PlusIcon /></span>
             </button>
-          ) : <span className="twm-main twm-main--rest">{cell.program ? <ProgramLine cell={cell} /> : <span className="twm-rest">{cell.state === "done" ? "완료" : "쉼"}</span>}</span>
+          ) : <span className="twm-main twm-main--rest">{cell.log ? <span className="twm-log">{cell.log}</span> : cell.program && cell.state !== "done" ? <ProgramLine cell={cell} /> : cell.state !== "done" && <span className="twm-rest">쉼</span>}{cell.state === "done" && <span className="twm-state" data-state="done"><IconCheck size={14} strokeWidth={2.6} />완료</span>}</span>
         ) : (
           <button type="button" className="twm-main" onClick={openDetail} aria-label={`${dayLong(cell.date)} ${names} ${cell.min}분${cell.state === "done" ? " 완료" : cell.state === "missed" ? " 안 함" : ""}`}>
             <span className="twm-lines">

@@ -1,6 +1,6 @@
 // 프로그램: 플랜 엔진(makePlan)과 저장 모양(StoredPlan)을 그대로 쓰고, 화면이 읽는 주 · 한 바퀴 · 오늘 훈련으로 바꿔요. 저장은 하지 않아요.
 import { addDaysIso, calendarWeekNumber, dayNumber, daysUntil, SUNDAY_FIRST, weekSunday } from "../dates";
-import { DAY_SETS, DIST_SLOTS, goalBand, MAX_DAYS, MIN_DAYS, weekRange, type LevelIndex, type PhaseKey, type Plan, type PlanSession, type PlanWeek } from "../plan-engine";
+import { DAY_SETS, DIST_SLOTS, goalBand, MAX_DAYS, MIN_DAYS, type LevelIndex, type PhaseKey, type Plan, type PlanSession, type PlanWeek } from "../plan-engine";
 import { sessionOn } from "../plan-store/adjust";
 import { programBlockId } from "../plan-day/adapter";
 import type { FitLevel } from "../blocks/types";
@@ -9,6 +9,7 @@ import { createStored, type StoredPlan } from "../plan-store/store";
 import { gymItem, type GymMin } from "./gym";
 import { runItem } from "./item";
 import { nameOfSteps } from "./library";
+import { minWeeks } from "./race-link";
 import type { DistKey, GymItem, ProgramView, ProgramWeek, RunItem, TagKey, Tone } from "./types";
 
 const KM = Object.fromEntries(DIST_SLOTS.map((slot) => [slot.key, slot.km])) as Record<DistKey, number>;
@@ -23,8 +24,8 @@ const shortDay = (iso: string) => `${Number(iso.slice(5, 7))}/${Number(iso.slice
 const fullName = (text: string) => text.replace(/풀(?!코스)(?=\s|$)/g, "풀코스");
 
 /** 고를 수 있는 주: 4 · 8 · 12 가운데 엔진이 되는 것, 없으면 가장 짧은 주부터 셋. */
-export function weekChoices(dist: DistKey): number[] {
-  const { min } = weekRange(KM[dist]);
+export function weekChoices(dist: DistKey, rec: boolean): number[] {
+  const min = minWeeks(dist, rec);
   const fit = [4, 8, 12].filter((weeks) => weeks >= min);
   return fit.length ? fit : [min, min + 2, min + 4];
 }
@@ -43,7 +44,7 @@ export type ProgramInput = {
 /** 프로그램 만들기(저장은 부르는 쪽). 기록 · 목표가 엔진 범위 밖이면 가까운 값으로 당겨요. */
 export function makeProgram(input: ProgramInput): { ok: true; stored: StoredPlan } | { ok: false; problem: string } {
   const km = KM[input.dist];
-  const { min } = weekRange(km);
+  const min = minWeeks(input.dist, input.nowSec != null);
   const { period, today } = input;
   if (period.kind === "race") {
     if (period.date <= today) return { ok: false, problem: "지난 대회" };
@@ -64,6 +65,7 @@ export function makeProgram(input: ProgramInput): { ok: true; stored: StoredPlan
       ...(now != null ? { recent: { km, sec: now } } : { level }),
       ...(period.kind === "race" ? { mode: "race" as const, raceDate: period.date } : { mode: "period" as const, weeks: period.weeks }),
       weekdays: DAY_SETS[perWeek],
+      short: true,
       today,
     },
     // 시계를 읽지 않게 만든 때는 그날 0시(한국)로.

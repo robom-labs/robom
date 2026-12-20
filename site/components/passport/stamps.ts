@@ -21,7 +21,7 @@ export type LadderStamp = { id: LadderStampId; name: string; badge: string; kind
 /** 아래 → 위. */
 export const LADDER: readonly LadderStamp[] = [
   { id: "first-walk", name: "첫 걷기", badge: "1", kind: "time", at: 0 },
-  { id: "first-walkrun", name: "첫 걷뛰", badge: "2", kind: "time", at: 1 },
+  { id: "first-walkrun", name: "첫 걷기·달리기", badge: "2", kind: "time", at: 1 },
   { id: "run-5min", name: "5분 이어 달리기", badge: "5", kind: "time", at: 5 },
   { id: "run-10min", name: "10분 이어 달리기", badge: "10", kind: "time", at: 10 },
   { id: "run-20min", name: "20분 이어 달리기", badge: "20", kind: "time", at: 20 },
