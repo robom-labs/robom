@@ -61,8 +61,8 @@ export const movedPlaceRoutes = movedSidoSlugs.map((slug) => `/places/${slug}/`)
 export const movedToolRoutes = [...(openPagesSource.match(/MOVED_TOOL_PAGES[^=]*=\s*\{([^}]*)\}/)?.[1] ?? "").matchAll(/"(\/tools\/[a-z0-9-]+\/)":/g)].map((match) => match[1]);
 /** 회원 화면 미리 보기(예시 자료). 검색에는 올리지 않는다. */
 export const previewRoutes = ["/today/", "/log/", "/log/new/", "/plan/", "/plan/new/", "/train/", "/meet/", "/meet/chat/", "/me/", "/settings/"];
-/** 그중 내 플랜 판 · 맞춤 플랜 만들기(⑱): 이 기기의 내 값만 그려 손님 · 회원 같은 화면 — 미리 보기 띠(예시 러너)가 없다. */
-export const ownBoardRoutes = ["/plan/", "/plan/new/"];
+/** 그중 내 플랜 · 맞춤 플랜 만들기 · 훈련: 이 기기의 내 값만 그려 손님 · 회원 같은 화면 — 미리 보기 띠(예시 러너)가 없다. */
+export const ownBoardRoutes = ["/plan/", "/plan/new/", "/train/"];
 /** 톡방 방 창(§55, 공통 틀 없이 꽉 찬 대화 · 방은 ?room=). 검색·사이트맵에서 뺀다. */
 export const chatRoomRoutes = ["/meet/chat/room/"];
 // ⑲ 게시판(62-6): 목록 · 글(?id=) · 글쓰기. 스위치(board.enabled)가 꺼져 있으면 "준비 중"만 · 검색 노출 안 함(sitemap 에 없음).
