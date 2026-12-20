@@ -63,7 +63,7 @@ const WEEK = daysOf([
 ]);
 const ME = JSON.stringify({ race: { km: 10, sec: 52 * 60 } });
 const SETTINGS = { v: 1, mode: "rec", dist: "10k", goals: { "10k": 48 }, run: 10, goalRun: 30, perWeek: 3, runMin: 30, gymMin: 10, care: true, warm: 5, cool: 5, pick: null, skip: null, programGym: true, set: true };
-const LOG = JSON.stringify({ v: 1, runs: [{ id: "r-sun", date: SUN, km: 4.5, sec: 1800, from: "hand", at: Date.parse(`${SUN}T09:00:00+09:00`) }] });
+const LOG = JSON.stringify({ v: 1, runs: [{ id: "r-sun", date: SUN, km: 4.5, sec: 1800, from: "quick", at: Date.parse(`${SUN}T09:00:00+09:00`) }] });
 const seedOf = (more = {}) => ({ [DAYS_KEY]: WEEK, [ME_KEY]: ME, [LOG_KEY]: LOG, [SETTINGS_KEY]: JSON.stringify(SETTINGS), ...more });
 const FRESH = {};
 
@@ -571,7 +571,7 @@ async function runBrowser(name, baseOf) {
     await part(page, "start").first().click();
     const timer = page.locator('.sq[role="dialog"], .sq').first();
     await ok("시작을 누르면 타이머", await soon(() => timer.isVisible(), 10_000), page.url());
-    const said = await text(timer);
+    const said = await text(timer.getByRole("list", { name: "순서" })); // 맨 위에는 오늘 할 것 이름이 따로 있어요
     const order = ["준비", "이지런", "코어", "마무리"].map((word) => said.indexOf(word));
     await ok("준비 운동 → 달리기 → 근력 → 마무리 차례", order.every((at, index) => at >= 0 && (index === 0 || at > order[index - 1])), `${order.join()} ${said.slice(0, 260)}`);
   });

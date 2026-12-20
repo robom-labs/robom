@@ -1,6 +1,7 @@
 // 차례대로 진행 화면(components/sequence/screen.ts · record.ts) 시험 — 점 줄 · 넘어가기 창 단추 · 카운트다운 · 이어 하기 카드 글 · 음성 글 · 느낌 기록.
 //   node --experimental-strip-types --test tests/sequence-screen.test.mjs
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { register } from "node:module";
 import test from "node:test";
 
@@ -36,7 +37,7 @@ test("점 줄: 이름은 5개까지 · 지금 블록 · 끝난 수", () => {
   const row = S.dotRow(Q.view(s, T0).dots, s.at);
   assert.equal(row.labels, true);
   assert.deepEqual(row.items.map((item) => [item.short, item.state, item.color]), [["준비", "now", "yellow"], ["달리기", "todo", "coral"], ["근력", "todo", "purple"], ["마무리", "todo", "teal"]]);
-  assert.equal(row.label, "블록 4개 중 0개 끝");
+  assert.equal(row.label, "4개 중 0개 끝");
   const many = Array.from({ length: 6 }, (_, index) => ({ id: `b${index}`, kind: "rest", title: "쉬기", state: index < 2 ? "done" : "todo" }));
   const six = S.dotRow(many, 2);
   assert.equal(six.labels, false, "6개부터는 점만");
@@ -137,4 +138,31 @@ test("끝 → 기록 1개 · 느낌 한 번 · 블록 줄 값", () => {
   assert.equal(L.readLog(store).length, 1, "느낌을 바꿔도 기록은 하나");
   assert.deepEqual(sum.blocks.map(S.summaryValue), [{ value: "2", unit: "세트" }, { value: "3.08", unit: "km 쯤" }]);
   assert.deepEqual(R.cardRunOf(saved.run, "아침 운동"), { date: "2026-12-10", km: 3.08, sec: 1200, title: "아침 운동" });
+});
+
+test("시작 전 화면: 이름은 러닝 → 근력 → 줄 이름 · 전체 분은 줄에 적힌 분의 합 · 트랙은 러닝이 있을 때만", () => {
+  const s = fresh();
+  const plan = S.readyModel(s);
+  assert.deepEqual([plan.title, plan.min, plan.run?.title], ["조깅", s.blocks.reduce((sum, block) => sum + block.min, 0), "조깅"]);
+  const gyms = s.blocks.filter((block) => block.kind === "strength");
+  const only = S.readyModel({ title: "오늘", blocks: gyms });
+  assert.deepEqual([only.title, only.run], [gyms[0].title, null]);
+  assert.equal(S.readyModel({ title: "오늘", blocks: [...gyms, ...gyms] }).title, `${gyms[0].title} 외 1`);
+  assert.equal(S.readyModel({ title: "오늘", blocks: s.blocks.filter((block) => block.kind === "warmup") }).title, "오늘");
+});
+
+test("시작 전 순서 줄을 펼치면: 동작 하나에 한 줄(세트 · 좌우는 값에) · 쉬기 줄 없음", () => {
+  const phase = (over) => ({ type: "work", name: "플랭크", sec: 40, group: 0, rep: 1, reps: 2, moveId: "plank", ...over });
+  const phases = [
+    phase({}), phase({ type: "rest", name: "쉬기", sec: 20 }), phase({ rep: 2 }),
+    phase({ name: "버드독", group: 1, reps: 1, count: 8, side: "left", moveId: "bird-dog" }), phase({ name: "버드독", group: 1, reps: 1, count: 8, side: "right", moveId: "bird-dog" }),
+  ];
+  assert.deepEqual(S.planRows({ phases }).map((row) => [row.name, row.amount, row.moveId]), [["플랭크", "40초 × 2", "plank"], ["버드독", "좌우 8회", "bird-dog"]]);
+});
+
+test("진행 화면 글자 · 화면 읽기 이름에 \"블록\"이 없음", () => {
+  for (const file of ["SeqRunner.tsx", "SequenceHost.tsx", "screen.ts", "KitActions.tsx"]) {
+    const code = readFileSync(new URL(`../components/sequence/${file}`, import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|\s)\/\/.*$/gm, "");
+    assert.ok(!code.includes("블록"), file);
+  }
 });

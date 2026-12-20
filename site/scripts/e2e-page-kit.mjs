@@ -1,6 +1,6 @@
 // ㉑ 21-P2 근력 칩 · 틀 블록을 실제 배포 결과(dist/static)에서 브라우저로 돌려 본다.
 // 블록 줄에는 틀 id 만 넣고(robom:days:v1) /train/?run=<줄 id> 로 열어, 시작하는 기기에서 목록이 만들어지는지 본다.
-// ① 칩을 바꾸면 목록이 바뀜: 시작 전 미리보기의 근력 목록 → [서서만] 칩 → [바닥 OK] · 목록이 다름 · 300ms 안 · 조합 밖 동작 0 · 오늘 표시
+// ① 칩을 바꾸면 목록이 바뀜: 시작 전 순서 줄을 펼친 근력 목록 → [서서만] 칩 → [바닥 OK] · 목록이 다름 · 300ms 안 · 조합 밖 동작 0 · 오늘 표시
 // ② 준비에 바닥 동작 0: 근력 앞 제자리 준비 · 달리기 앞 준비 · 마무리 목록의 동작이 전부 서서 · 맨몸 · 꼭 필요한 것 없음(두 조합 모두)
 //    + 동작 블록에서 [다른 동작으로] 시트 후보가 같은 부위 · 조합 안 · 3개까지 · 고르면 이름이 바뀜
 // 네트워크: 열고 · 칩 누르고 · 시작하는 동안 나간 요청 몸통에 자리 · 도구 · 동작 id 0.
@@ -74,9 +74,18 @@ async function openRun(page, id) {
   await page.goto(`${baseUrl}/train/?run=${id}`, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')].every((link) => link.sheet));
   await page.locator(".sq").waitFor();
-  await page.locator(".kit-pv").waitFor();
+  await page.locator(".sq-plan").waitFor();
+  assert.equal(await page.locator(".sq-plan-more").count(), 0, "시작 전: 동작 목록은 접혀 있음");
 }
-const listOf = (page, kind) => page.locator(`.kit-pv [data-kit-block="${kind}"] li[data-move]`).evaluateAll((items) => items.map((item) => item.getAttribute("data-move")));
+/** 순서 줄을 눌러 펼친 뒤 그 줄의 동작(그 종류 줄이 없으면 빈 목록). */
+async function listOf(page, kind) {
+  const row = page.locator(`.sq-plan > li[data-kind="${kind}"]`);
+  if (!(await row.count())) return [];
+  const button = row.locator(".sq-plan-b");
+  if ((await button.getAttribute("aria-expanded")) !== "true") await button.click();
+  await row.locator(".sq-plan-more li[data-move]").first().waitFor();
+  return row.locator(".sq-plan-more li[data-move]").evaluateAll((items) => items.map((item) => item.getAttribute("data-move")));
+}
 
 async function fit(page, name) {
   await page.evaluate(fitSource);
@@ -105,7 +114,7 @@ try {
       const started = Date.now();
       await page.locator('[data-kit-chip="floor"]').click();
       await page.waitForFunction((old) => {
-        const now = [...document.querySelectorAll('.kit-pv [data-kit-block="strength"] li[data-move]')].map((item) => item.getAttribute("data-move")).join();
+        const now = [...document.querySelectorAll('.sq-plan > li[data-kind="strength"] .sq-plan-more li[data-move]')].map((item) => item.getAttribute("data-move")).join();
         return now && now !== old;
       }, before.join(), { timeout: 3000 });
       const took = Date.now() - started;
@@ -144,7 +153,7 @@ try {
       await openRun(page, STRENGTH_LINE.id);
       await page.getByRole("button", { name: "▶ 시작" }).click();
       await page.waitForFunction(() => document.querySelector(".sq")?.getAttribute("data-status") === "block");
-      await page.locator(".sq-ctrl").getByRole("button", { name: "이 블록 끝내기" }).click();
+      await page.locator(".sq-ctrl").getByRole("button", { name: /끝내고 다음으로$/ }).click();
       await page.getByRole("button", { name: /시작/ }).first().click();
       await page.waitForFunction(() => document.querySelector(".sq")?.getAttribute("data-tone") === "strength" && document.querySelector(".sq")?.getAttribute("data-status") === "block");
       const swap = page.locator('[data-kit-act="swap"]');
