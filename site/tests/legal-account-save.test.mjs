@@ -98,7 +98,7 @@ test("8번 저장소 표: 기록 · 블록 줄은 이 기기 + 시행일부터 �
   // 목록의 글자만 봐요(주석 줄은 빼고) — 표의 "로그아웃" 글과 실제 로그아웃 목록이 같은 말을 해야 해요.
   const prefixes = [...personKeys.replace(/\/\/.*$/gm, "").matchAll(/"([^"]+)"/g)].map((m) => m[1]);
   const clearedAtLogout = (key) => prefixes.some((prefix) => key.startsWith(prefix));
-  for (const key of ["robom:log:v1", "robom:days:v1", "robom:days-sync:v1", "robom:rest:v1"]) {
+  for (const key of ["robom:log:v1", "robom:days:v1", "robom:days-sync:v1", "robom:rest:v1", "robom:train-week:v1"]) {
     assert.ok(clearedAtLogout(key), `로그아웃 때 지움: ${key}`);
     assert.ok(row(key)[2].startsWith("로그아웃하거나"), `${key}: 표에도 로그아웃이라고 씀`);
   }

@@ -2,7 +2,8 @@
 // 블록 줄 자료는 lib/blocks(기기 저장 robom:days:v1) 한 벌 — 여기는 오늘 카드가 쓰는 작은 도우미만.
 import { BLOCK_NAME, type Block, type BlockLine } from "@/lib/blocks/types";
 import { finishWorkout, fitTitle, fitToTime } from "@/lib/fit/fit";
-import { withSuggestions } from "@/lib/fit/line";
+import { fitLine, withSuggestions } from "@/lib/fit/line";
+import { TAGS } from "@/lib/train-week/item";
 
 // ── 블록 끝냄 표시(기기에만 · 오늘 것만) ──
 export const DONE_STORAGE_KEY = "robom:today-done:v1";
@@ -21,6 +22,17 @@ export function parseDone(raw: string | null, today: string): DayDone {
     return { date: today, ids, rest: data.rest === true };
   } catch {
     return emptyDone(today);
+  }
+}
+
+/** 저장 + 같은 탭 알림. 브라우저 저장이 안 되면 false. */
+export function writeDone(done: DayDone, store?: Pick<Storage, "setItem">) {
+  try {
+    (store ?? window.localStorage).setItem(DONE_STORAGE_KEY, JSON.stringify(done));
+    if (typeof window !== "undefined") window.dispatchEvent(new Event(DONE_EVENT));
+    return true;
+  } catch {
+    return false;
   }
 }
 
@@ -62,15 +74,32 @@ function quickBlock(pick: QuickPick, now: number): Block {
     ? fitToTime({ mode: "walk", kind: "brisk", min: 20 })
     : pick === "walkrun" ? fitToTime({ mode: "run", kind: "walkrun", min: 20, level: 1 })
     : fitToTime({ mode: "run", kind: "easy", min: 30, level: 3 });
-  return { id: id("b", now, 0), kind: workout.mode === "walk" ? "walk" : "run", title: fitTitle(workout), min: workout.min, workout };
+  // 이름은 훈련 화면과 같은 말로(걷기·달리기).
+  const title = pick === "walkrun" ? `${TAGS.wr.name} ${workout.min}분` : fitTitle(workout);
+  return { id: id("b", now, 0), kind: workout.mode === "walk" ? "walk" : "run", title, min: workout.min, workout };
 }
 
-/** 바로 넣기 칩 이름("빠르게 걷기 20분"). */
+/** 바로 넣기 칩 이름("빠르게 걷기 20분" · "걷기·달리기 20분"). */
 export const quickTitle = (pick: QuickPick) => quickBlock(pick, 0).title;
 
 /** 바로 넣기 줄: 훈련 하나 + 앞뒤 준비 · 마무리(초보 수준이라 기본으로 들어감, 뺄 수 있음 · ⑱-16). */
 export function quickLine(pick: QuickPick, date: string, now: number): BlockLine {
   return withSuggestions({ id: id("l", now, 0), date, slot: null, blocks: [quickBlock(pick, now)], updatedAt: now }, { auto: true });
+}
+
+/**
+ * "오늘 N분": 오늘 할 것(준비 운동 · 마무리까지 더한 분)이 target 이 되게 저장된 러닝 · 근력만 맞춘 새 줄들.
+ * 준비 운동 · 마무리는 설정이라 그대로 둬요. 프로그램 것처럼 훈련표에 없는 블록이 있거나 바뀔 것이 없으면 null(버튼 없음).
+ */
+export function fitStored(days: { lines: BlockLine[] }, today: BlockLine, target: number): BlockLine[] | null {
+  const main = today.blocks.filter((block) => block.kind !== "warmup" && block.kind !== "cooldown");
+  const care = today.blocks.reduce((sum, block) => sum + (main.includes(block) ? 0 : block.min), 0);
+  const saved = new Map(days.lines.filter((line) => line.date === today.date).flatMap((line) => line.blocks).map((block) => [block.id, block]));
+  const own = main.map((block) => saved.get(block.id)).filter((block): block is Block => !!block);
+  if (!own.length || own.length !== main.length || target <= care) return null;
+  const next = new Map(fitLine({ ...today, blocks: own }, target - care).blocks.map((block) => [block.id, block]));
+  if (own.every((block) => next.get(block.id)?.min === block.min)) return null;
+  return days.lines.map((line) => (line.date === today.date ? { ...line, blocks: line.blocks.map((block) => next.get(block.id) ?? block) } : line));
 }
 
 /** 블록 이름표: 제목이 비면 종류 이름. */
