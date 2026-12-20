@@ -5,7 +5,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { IconChevronLeft } from "@/components/icons";
 import { useBackClose } from "@/lib/back-close";
 import type { Selected, Tab, TrainWeekApi } from "@/lib/train-week/types";
-import { GymDetail, GymPanel, ProgramPanel, RecordLine, RunDetail, RunPanel, TrainTabs, UndoBar } from "../parts";
+import { GymDetail, GymPanel, ProgramPanel, RecordLine, RunDetail, RunPanel, TrainTabs } from "../parts";
 import { PickSheet } from "./PickSheet";
 import { TodayDock } from "./TodayDock";
 import { TodayScreen } from "./TodayScreen";
@@ -18,6 +18,8 @@ const BACK: Record<Tab, string> = { plan: "내 플랜", run: "목록", gym: "목
 export function MobileTrainWeek({ api }: { api: TrainWeekApi }) {
   const [today, setToday] = useState(false);
   const [pick, setPick] = useState<string | null>(null);
+  // 되돌리기는 바꾼 뒤 6초(useTrainWeek). 탭을 바꾸면 바로 접고, 그 뒤 새로 바꾸면(달력 값이 달라지면) 다시 보여요.
+  const [left, setLeft] = useState<TrainWeekApi["strip"] | null>(null);
   const root = useRef<HTMLDivElement>(null);
   // 고른 것이 있으면 상세. 주소(#훈련)로 바로 들어와도 상세부터 열려요.
   const view: View = api.selected ? "detail" : today ? "today" : "home";
@@ -31,7 +33,7 @@ export function MobileTrainWeek({ api }: { api: TrainWeekApi }) {
   const inner = useMemo<TrainWeekApi>(() => ({
     ...api,
     select: (next: Selected) => { if (next && view !== "detail") remember(); api.select(next); },
-    setTab: (tab) => { forget(); setToday(false); api.setTab(tab); },
+    setTab: (tab) => { forget(); setToday(false); setLeft(api.strip); api.setTab(tab); },
   }), [api, view, remember, forget]);
 
   const { tab, selected } = api;
@@ -62,8 +64,7 @@ export function MobileTrainWeek({ api }: { api: TrainWeekApi }) {
       {view === "today" && <div inert={!!pick}><TodayScreen api={inner} onClose={() => setToday(false)} onPick={setPick} /></div>}
       {view !== "today" && !pick && (
         <div className="twm-foot">
-          {api.canUndo && <div className="twm-undo"><UndoBar api={api} /></div>}
-          <TodayDock api={api} onOpen={() => { remember(); setToday(true); api.select(null); }} onPick={setPick} />
+          <TodayDock api={api} undo={api.canUndo && left !== api.strip} onOpen={() => { remember(); setToday(true); api.select(null); }} onPick={setPick} />
         </div>
       )}
       {pick && <PickSheet api={api} date={pick} onClose={() => setPick(null)} />}
