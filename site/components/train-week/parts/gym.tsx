@@ -7,7 +7,7 @@ import { lazy, Suspense, useEffect, useId, useRef, useState, type MouseEvent, ty
 import { Glyph, IconCalendar, IconCheck, IconChevronDown } from "@/components/icons";
 import type { GymItem, TrainWeekApi } from "@/lib/train-week/types";
 import { useDragState, useGrab } from "../drag";
-import { DayPicker, Stepper, type Layout } from "./run";
+import { DayPicker, IconPlus, Stepper, type Layout } from "./run";
 
 type Base = { api: TrainWeekApi; layout: Layout };
 const HOLD_MS = 450;
@@ -30,10 +30,6 @@ export function toggleGym(api: TrainWeekApi, item: GymItem, date: string) {
   else api.put({ kind: "gym", item }, date);
 }
 
-export function PlusMark({ size = 22 }: { size?: number }) {
-  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" /></svg>;
-}
-
 /** 줄 끝 동그란 단추: ＋ 담기 / ✓ 담김(누르면 빼기). onHold 를 주면 길게 눌러 날 고르기. */
 export function AddMark({ inside, name, place, onToggle, onHold, ref }: { inside: boolean; name: string; place: string; onToggle: () => void; onHold?: () => void; ref?: Ref<HTMLButtonElement> }) {
   const timer = useRef(0);
@@ -49,7 +45,7 @@ export function AddMark({ inside, name, place, onToggle, onHold, ref }: { inside
   };
   return (
     <button type="button" className="tw-add" ref={ref} data-nodrag="" data-in={inside || undefined} aria-label={`${name} ${place}에${inside ? "서 빼기" : " 담기"}`} {...hold} onClick={() => { if (held.current) held.current = false; else onToggle(); }}>
-      {inside ? <IconCheck size={20} strokeWidth={2.8} /> : <PlusMark />}
+      {inside ? <IconCheck size={20} strokeWidth={2.8} /> : <IconPlus />}
     </button>
   );
 }
@@ -72,7 +68,7 @@ export function GymRow({ api, layout, item, target, onPut }: Base & { item: GymI
   const min = <span className="tw-min"><b className="tw-num">{item.min}</b>분</span>;
   if (target) {
     return (
-      <button type="button" className="tw-row tw-row-pick" data-layout={layout} data-in={inside || undefined} aria-label={`${item.name} ${item.min}분, ${inside ? "담김" : "담기"}`} onClick={() => { if (!inside) api.put(payload, target); onPut?.(); }}>
+      <button type="button" className="tw-row tw-row-pick" data-part="gym-row" data-layout={layout} data-in={inside || undefined} aria-label={`${item.name} ${item.min}분, ${inside ? "담김" : "담기"}`} onClick={() => { if (!inside) api.put(payload, target); onPut?.(); }}>
         {dot}<span className="tw-row-t">{text}</span>{min}{inside && <IconCheck size={18} strokeWidth={2.8} className="tw-row-ok" />}
       </button>
     );
@@ -83,7 +79,7 @@ export function GymRow({ api, layout, item, target, onPut }: Base & { item: GymI
   const close = () => { setDays(false); back.current?.focus({ preventScroll: true }); };
   return (
     <div className="tw-row-box">
-      <div className="tw-row" data-layout={layout} data-on={on || undefined} data-dragged={dragged || undefined} {...grab}>
+      <div className="tw-row" data-part="gym-row" data-layout={layout} data-on={on || undefined} data-dragged={dragged || undefined} {...grab}>
         {dot}
         <button type="button" className="tw-row-t" aria-current={on || undefined} onClick={() => api.select(payload)}>{text}</button>
         {min}
@@ -116,7 +112,7 @@ function OldGym() {
 /** 근력 목록 전체: '한 번에 − 10분 +' · 달리기 전 / 달린 뒤 / 쉬는 날 / 보강 · 맨 아래 헬스 기록 한 줄. */
 export function GymPanel({ api, layout }: Base) {
   return (
-    <section className="tw-gym" data-layout={layout} aria-label="근력">
+    <section className="tw-gym" data-part="gym-panel" data-layout={layout} aria-label="근력">
       <div className="tw-gym-head">
         <h2 className="tw-h">한 번에</h2>
         <Stepper label="근력 시간" value={`${api.gymMin}분`} onDown={() => api.stepGymMin(-1)} onUp={() => api.stepGymMin(1)} canDown={api.gymMin > 10} canUp={api.gymMin < 20} />
@@ -147,7 +143,7 @@ export function GymDetail({ api, layout, item }: Base & { item: GymItem }) {
   const when = api.gymGroups.find((group) => group.key === item.group)?.name;
   const toggle = () => toggleGym(api, item, api.today);
   return (
-    <article className="tw-card tw-gym-detail" data-layout={layout}>
+    <article className="tw-card tw-gym-detail" data-part="gym-detail" data-layout={layout}>
       <div className="tw-det-tags">{when && <span className="tw-tag tw-gym-when">{when}</span>}{item.use && <span className="tw-tag" data-line="">{item.use}</span>}</div>
       <h2 className="tw-det-name">{item.name}</h2>
       <dl className="tw-gym-stats">
@@ -169,7 +165,7 @@ export function GymDetail({ api, layout, item }: Base & { item: GymItem }) {
         <div className="tw-cta-row">
           {inside
             ? <button type="button" className="tw-go" data-in="" aria-label={`${place}에 담김, 빼기`} onClick={toggle}><IconCheck size={20} strokeWidth={2.8} />{place}에 담김</button>
-            : <button type="button" className="tw-go" onClick={toggle}><PlusMark size={20} />{place}에 담기</button>}
+            : <button type="button" className="tw-go" onClick={toggle}><IconPlus size={20} />{place}에 담기</button>}
           <button type="button" className="tw-cta-cal" ref={cal} aria-label="날 고르기" aria-expanded={days} onClick={() => setDays(!days)}><IconCalendar size={22} /></button>
         </div>
         {days && <DayPicker api={api} payload={payload} onDone={() => { setDays(false); cal.current?.focus({ preventScroll: true }); }} />}

@@ -7,7 +7,7 @@
 .tw-gym { container-type: inline-size; display: flex; flex-direction: column; gap: var(--sp-4); min-width: 0; color: var(--c-text); }
 .tw-gym-head { display: flex; align-items: center; gap: 10px; min-height: 48px; }
 .tw-gym-group { display: flex; flex-direction: column; gap: var(--sp-2); }
-.tw-gym-group h3, .tw-prog h3 { font-size: var(--fs-body); font-weight: 800; line-height: 24px; letter-spacing: -.02em; }
+.tw-gym-group h3, .tw-prog-choose h2 { font-size: var(--fs-body); font-weight: 800; line-height: 24px; letter-spacing: -.02em; }
 .tw-gym-group ul { display: grid; gap: var(--sp-2); align-items: start; }
 .tw-gym-group li { min-width: 0; }
 .tw-gym-dot { background: var(--t-strength); }
