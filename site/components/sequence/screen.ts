@@ -37,7 +37,27 @@ export type Dot = { id: string; kind: BlockKind; short: string; title: string; s
 export function dotRow(dots: SeqView["dots"], nowIndex: number) {
   const items: Dot[] = dots.map((dot, index) => ({ ...dot, short: BLOCK_SHORT[dot.kind], color: BLOCK_COLOR[dot.kind], state: index === nowIndex && dot.state === "todo" ? "now" : dot.state }));
   const done = items.filter((item) => item.state === "done").length;
-  return { labels: items.length <= DOT_LABEL_MAX, items, done, total: items.length, label: `블록 ${items.length}개 중 ${done}개 끝` };
+  return { labels: items.length <= DOT_LABEL_MAX, items, done, total: items.length, label: `${items.length}개 중 ${done}개 끝` };
+}
+
+/** 시작 전 화면: 오늘 할 것 이름(달리기 · 걷기 → 근력 → 줄 이름) · 전체 분(줄에 적힌 분의 합 = 폰 카드와 같은 수) · 큰 트랙에 그릴 것. */
+export function readyModel(state: { title: string; blocks: readonly SeqBlock[] }) {
+  const run = state.blocks.find((block) => !isMoveBlock(block.kind)) ?? null;
+  const gyms = state.blocks.filter((block) => block.kind === "strength");
+  const title = run?.title ?? (gyms.length ? `${gyms[0].title}${gyms.length > 1 ? ` 외 ${gyms.length - 1}` : ""}` : state.title);
+  return { title, min: state.blocks.reduce((sum, block) => sum + block.min, 0), run };
+}
+
+/** 순서 줄을 펼쳤을 때 한 줄: 이름 · 작은 글 · 값(횟수 · 시간 · 페이스). */
+export type PlanRow = { key: number; name: string; sub?: string; amount: string; moveId?: string };
+/** 순서 줄을 누르면 펼치는 것: 동작(또는 달리기 구간) 하나에 한 줄. */
+export function planRows(block: Pick<SeqBlock, "phases">): PlanRow[] {
+  const rows = new Map<number, PlanRow>();
+  for (const phase of block.phases) {
+    if (rows.has(phase.group)) continue;
+    rows.set(phase.group, { key: phase.group, name: phase.name, amount: `${phase.side ? "좌우 " : ""}${phase.count ? `${phase.count}회` : spokenTime(phase.sec)}${phase.reps > 1 ? ` × ${phase.reps}` : ""}`, ...(phase.moveId ? { moveId: phase.moveId } : {}) });
+  }
+  return [...rows.values()];
 }
 
 export type GapAction = "go" | "moreRest" | "skipNext" | "stop";
@@ -111,8 +131,8 @@ export function runNumbers(view: Pick<SeqView, "phase" | "left" | "nextPhase">, 
     big: clock(view.left),
     sub: phase ? `${phase.name}${phase.reps > 1 ? ` ${phase.rep}/${phase.reps}` : ""}` : "",
     small: [
-      { label: "다음", value: view.nextPhase ? `${view.nextPhase.name} ${spokenTime(view.nextPhase.sec)}` : "블록 끝" },
-      { label: "블록 남은", value: clock(view.left + after) },
+      { label: "다음", value: view.nextPhase ? `${view.nextPhase.name} ${spokenTime(view.nextPhase.sec)}` : "끝" },
+      { label: "남은 시간", value: clock(view.left + after) },
     ],
   };
 }

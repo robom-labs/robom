@@ -18,3 +18,9 @@ export const sameLine = (state: Pick<SeqState, "source">, line: Pick<BlockLine, 
 /** 오늘 줄에서 끝까지 한 블록 id(건너뛴 것 · 중간에 그만둔 것은 빼요). 다른 줄이면 빈 목록. */
 export const finishedToday = (state: Pick<SeqState, "lineId" | "runs">) =>
   todayLineDate(state.lineId) ? state.runs.filter((run) => run.state === "done" && !run.partial).map((run) => run.id) : [];
+
+/** 화면에 적는 분은 원래 줄 그대로(동작을 채우며 다시 잰 분 말고) — 폰 카드의 전체 분(todayView.totalMin)과 시작 화면이 같은 수가 되게. */
+export const keepMinutes = (made: BlockLine, line: BlockLine): BlockLine => {
+  const min = new Map(line.blocks.map((block) => [block.id, block.min]));
+  return { ...made, blocks: made.blocks.map((block) => ({ ...block, min: min.get(block.id) ?? block.min })) };
+};

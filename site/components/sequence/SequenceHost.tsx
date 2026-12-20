@@ -7,15 +7,19 @@ import { toast } from "@/components/ui";
 import { sendDayToApp, toDayMessage } from "@/lib/blocks/bridge";
 import { dayLines, daysBetween, readDays } from "@/lib/blocks/store";
 import { todayInKorea } from "@/lib/dates";
-import { continueToday, lineKey, newSequence, parseSeq, resumeCard, sameLine, SEQ_STORAGE_KEY, stopHere, subscribeSeq, todayLineDate, type SeqState } from "@/lib/sequence";
+import { continueToday, keepMinutes, lineKey, newSequence, parseSeq, resumeCard, sameLine, SEQ_STORAGE_KEY, stopHere, subscribeSeq, todayLineDate, type SeqState } from "@/lib/sequence";
+import { paceOf } from "@/lib/plan-engine/paces";
+import { stepRows } from "@/lib/train-week/item";
+import { abilityOf, readSettings, type Ability } from "@/lib/train-week/settings";
 import { composeToday } from "@/lib/train-week/today";
+import { readMe } from "@/lib/me-values";
 import { moveOf } from "./moves";
-import { BLOCK_SHORT, resumeModel } from "./screen";
+import { BLOCK_SHORT, resumeModel, type PlanRow } from "./screen";
 import { SeqRunner } from "./SeqRunner";
 import { unlock } from "./sound";
 import { BLOCK_COLOR, type BlockLine } from "@/lib/blocks/types";
-import { KitPreview } from "@/components/kit/KitPreview";
-import { kitLevelOf, startLine, type KitBuilt } from "@/lib/blocks/kit";
+import { kitLevelOf, startLine } from "@/lib/blocks/kit";
+import type { StepKind } from "@/lib/plan-engine/steps";
 import { KIT_DATA } from "@/lib/blocks/kit-data";
 import { readRecent, rememberRecent, todaySetup, toggleKitChip } from "@/lib/blocks/kit-store";
 import { picksOf, type KitLevel } from "@/lib/kit";
@@ -49,7 +53,17 @@ function takeRunParam() {
   return id;
 }
 
-type KitReady = { line: BlockLine; built: (KitBuilt & { title: string })[]; setup: ReturnType<typeof todaySetup> };
+/**
+ * 오늘 줄의 달리기 구간: 이름 · 페이스를 훈련 화면과 같은 곳에서(질주 · 지속주 · 내 기록으로 잰 거리 시간).
+ * 이름은 훈련 순서 줄(stepRows)의 "이지런 1분"에서 분만 떼요.
+ */
+const runOptions = (ability: Ability) => ({ paceOf: paceOf(ability.paces), nameOf: (kind: StepKind) => stepRows([{ kind, min: 1, effort: 1 }], ability)[0].label.replace(/ 1분$/, ""),
+});
+/** 펼친 러닝 줄: 훈련 화면의 훈련 순서와 같은 글(구간 · 사이 · 페이스). */
+const runRows = (line: BlockLine, ability: Ability) => new Map(line.blocks.flatMap((block): [string, PlanRow[]][] => (block.workout?.steps.length ? [[block.id, stepRows(block.workout.steps, ability).map((row) => ({ key: row.n, name: row.label, sub: row.sub, amount: row.pace || row.effort }))]] : [])));
+
+/** picked = 이 기기 자리 · 도구로 동작을 고른 근력(칩을 누르면 다시 고름). runs = 펼친 러닝 줄 · open = 칩을 누른 뒤 펼친 채로 둘 줄. */
+type KitReady = { line: BlockLine; picked: string[]; runs: Map<string, PlanRow[]>; setup: ReturnType<typeof todaySetup>; open?: string };
 
 /**
  * 시작하는 기기에서 틀 블록의 동작 목록을 만들어 진행 상태를 만들어요(§64-3 다): 이 기기의 자리 · 도구 · 오늘 날짜 · 최근 목록.
@@ -61,10 +75,13 @@ function prepare(line: BlockLine, today: string, member: KitLevel): { seq: SeqSt
   const level = kitLevelOf(line, member);
   const made = startLine(line, { data: KIT_DATA, setup, date: today, level, recent: (kind, salt) => readRecent(kind, today, salt) });
   for (const block of made.built) if (block.kind !== "fixed") rememberRecent(block.kind, today, block.blockId, picksOf(block.items));
-  const titles = new Map(line.blocks.map((block) => [block.id, block.title]));
+  const isToday = todayLineDate(line.id) !== null;
+  const ability = abilityOf(readSettings(), readMe());
+  // 오늘 줄은 폰 카드에 적힌 분 그대로 보여요(동작을 채우며 다시 잰 분으로 바꾸면 두 곳의 전체 분이 달라짐).
+  const shown = isToday ? keepMinutes(made.line, line) : made.line;
   return {
-    seq: { ...newSequence(made.line, { day: today, now: Date.now(), moveOf }), ...(todayLineDate(line.id) ? { source: lineKey(line) } : {}) },
-    ready: { line, built: made.built.map((block) => ({ ...block, title: titles.get(block.blockId) ?? "" })), setup },
+    seq: { ...newSequence(shown, { day: today, now: Date.now(), moveOf, ...(isToday ? runOptions(ability) : {}) }), ...(isToday ? { source: lineKey(line) } : {}) },
+    ready: { line, setup, picked: made.built.filter((block) => block.kind === "strength").map((block) => block.blockId), runs: isToday ? runRows(line, ability) : new Map() },
     kit: { setup, level },
   };
 }
@@ -96,9 +113,9 @@ export function SequenceHost() {
     window.setTimeout(() => { for (const run of runs) run(member); }, 0);
   }, [pending, member]);
   /** 새 진행 상태 + 미리보기 + 바꾸기 값(시작 전 칩을 누르면 다시 만듦). */
-  const begin = useCallback((line: BlockLine) => withLevel((level) => {
+  const begin = useCallback((line: BlockLine, open?: string) => withLevel((level) => {
     const made = prepare(line, todayInKorea(), level);
-    setReady(made.ready);
+    setReady({ ...made.ready, open });
     setKit(made.kit);
     setRunning(made.seq);
   }), [withLevel]);
@@ -109,10 +126,10 @@ export function SequenceHost() {
     setRunning(state);
   }), [withLevel]);
   /** 시작 전 칩: 오늘만 바꾸고 그 기기 목록을 다시 만들어요(근력 블록만 바뀜). */
-  const toggle = useCallback((which: "floor" | "band") => {
+  const toggle = useCallback((which: "floor" | "band", open: string) => {
     if (!ready) return;
     toggleKitChip(which, todayInKorea());
-    begin(ready.line);
+    begin(ready.line, open);
   }, [ready, begin]);
 
   // 주소 ?run= 으로 열기(effect 안에서 바로 setState 하지 않게 한 틈 뒤에).
@@ -163,7 +180,9 @@ export function SequenceHost() {
           initial={running}
           onClose={close}
           kit={kit}
-          preview={ready && running.status === "ready" ? <KitPreview built={ready.built} setup={ready.setup} chips={ready.built.some((block) => block.kind === "strength")} onToggle={toggle} dark /> : null}
+          rowsOf={(id) => ready?.runs.get(id)}
+          openId={ready?.open}
+          chips={ready && { ids: ready.picked, setup: ready.setup, onToggle: toggle }}
         />
       )}
     </>
@@ -180,7 +199,7 @@ export function ResumeCard({ state, onResume, onStop }: { state: SeqState; onRes
         <h2 id="sq-resume-title" className="sq-resume-chip">▶ {model.head}</h2>
         <span className="sq-resume-when">{model.when}</span>
       </div>
-      <ol className="sq-resume-dots" aria-label="블록 줄">
+      <ol className="sq-resume-dots" aria-label="순서">
         {state.blocks.map((block, index) => {
           const run = state.runs[index];
           return (
@@ -195,7 +214,7 @@ export function ResumeCard({ state, onResume, onStop }: { state: SeqState; onRes
         {model.from && <span>{model.from}</span>}
       </p>
       <dl className="sq-resume-stats">
-        <div><dt>남은 블록</dt><dd>{model.blocks}</dd></div>
+        <div><dt>남은 운동</dt><dd>{model.blocks}</dd></div>
         <div><dt>남은 시간</dt><dd>{model.min}<small>분</small></dd></div>
       </dl>
       <div className="sq-resume-acts">
