@@ -9,6 +9,8 @@ import { PlusIcon } from "./WeekList";
 export function TodayScreen({ api, onClose, onPick }: { api: TrainWeekApi; onClose: () => void; onPick: (date: string) => void }) {
   const view = api.todayView;
   const care = careText(view);
+  // 러닝 하나뿐인 날은 트랙의 번호가 무엇인지 아래에 적어요(키가 작은 화면에서는 접혀요).
+  const steps = view.run && !view.gyms.length ? view.run.rows : [];
   return (
     <section className="twm-today" aria-label="오늘">
       <div className="twm-today-bar">
@@ -29,6 +31,11 @@ export function TodayScreen({ api, onClose, onPick }: { api: TrainWeekApi; onClo
       </header>
       <SideTabs api={api} layout="mobile" />
       <TodayList api={api} layout="mobile" />
+      {steps.length > 1 && (
+        <ol className="twm-steps" aria-label="차례">
+          {steps.map((row) => <li key={row.n}><b className="num">{row.n}</b><i style={{ background: `var(--t-${row.tone})` }} /><span>{row.label}</span>{row.pace && <em className="num">{row.pace}</em>}</li>)}
+        </ol>
+      )}
       <button type="button" className="twm-more" onClick={() => onPick(api.today)}><PlusIcon size={18} />{view.empty ? "다른 훈련 고르기" : "더 담기"}</button>
       <CareLine api={api} layout="mobile" />
       {!view.empty && <div className="twm-today-go"><StartButton api={api} layout="mobile" /></div>}

@@ -1,7 +1,8 @@
 /* 모바일 훈련 화면(클래스 twm-, ~767px). 시안 v5 의 PlanM · PickM · RunM · RunDetailM · TodayM.
    아래 탭(--tabs-h) 바로 위에 오늘 띠가 붙고, 고르기 판도 그 자리에서 올라와요. */
-.twm { --twm-dock: 72px; --twm-tabs: calc(var(--tabs-h) + env(safe-area-inset-bottom, 0px)); margin-top: calc(var(--sp-3) * -1); -webkit-tap-highlight-color: transparent; }
-html[data-robom-app] .twm { --twm-tabs: env(safe-area-inset-bottom, 0px); }
+.twm { --twm-dock: 72px; --twm-lift: 22px; --twm-tabs: calc(var(--tabs-h) + env(safe-area-inset-bottom, 0px)); margin-top: calc(var(--sp-3) * -1); -webkit-tap-highlight-color: transparent; }
+/* 앱 안에서는 사이트 아래 탭이 없어요 */
+html[data-robom-app] .twm { --twm-tabs: env(safe-area-inset-bottom, 0px); --twm-lift: var(--sp-2); }
 .twm [hidden] { display: none; }
 .twm-home, .twm-body, .twm-week, .twm-detail { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); align-content: start; }
 /* 오늘 띠가 바닥 글을 가리지 않게 */
@@ -15,6 +16,11 @@ html:has(.twm-sheet) { overflow: hidden; }
 .twm-dot, .twm-line i, .twm-part i { flex: none; width: 12px; height: 12px; border-radius: var(--rad-pill); background: var(--t-strength); }
 .twm-state { display: inline-flex; align-items: center; gap: 3px; flex: none; height: 24px; padding: 0 var(--sp-2); border-radius: var(--rad-pill); background: var(--t-rest-tint); color: var(--t-rest-ink); font-size: var(--fs-tag); font-weight: 800; white-space: nowrap; }
 .twm-state[data-state="done"] { background: var(--c-ok-tint); color: var(--c-ok); }
+
+/* 360px 에서도 날 고르기 일곱 칸이 44px */
+.twm .tw-days { padding-inline: 5px; }
+.twm .tw-days-row { gap: 3px; }
+.twm .tw-days-name { padding-left: var(--sp-1); }
 
 /* ── 단추 ── */
 .twm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--tap); padding: var(--sp-1) var(--sp-4); border: 1.5px solid var(--c-line); border-radius: var(--rad-pill); background: var(--c-surface); color: var(--c-text); font-size: var(--fs-sub); font-weight: 800; line-height: var(--lh-tight); transition: transform var(--dur-press) var(--ease); }
@@ -41,6 +47,10 @@ html:has(.twm-sheet) { overflow: hidden; }
 .twm-day { padding: var(--sp-1) 0; }
 .twm-card { display: flex; align-items: stretch; min-height: 64px; border: 2px solid var(--c-line); border-radius: 18px; background: var(--c-surface); overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transition: border-color var(--dur-press) var(--ease), background-color var(--dur-press) var(--ease); }
 .twm-day[data-past] .twm-card { min-height: 56px; background: color-mix(in srgb, var(--c-sunken) 55%, var(--c-bg)); }
+/* 지난 쉼 날은 얇게 — 오늘 줄이 먼저 보이게 */
+.twm-day[data-slim] { padding: 3px 0; }
+.twm-day[data-slim] .twm-card { min-height: 38px; border-radius: var(--rad-md); }
+.twm-day[data-slim] .twm-date { grid-auto-flow: column; justify-content: center; align-items: center; gap: 5px; }
 .twm-day[data-today] .twm-card { border-color: var(--c-accent-strong); background: color-mix(in srgb, var(--c-accent-tint) 60%, var(--c-surface)); }
 .twm-day[data-picking] .twm-card { border-color: var(--c-inverse); }
 .twm-day[data-target] .twm-card { border-style: dashed; border-color: var(--c-accent); }
@@ -49,6 +59,7 @@ html:has(.twm-sheet) { overflow: hidden; }
 .twm-date { display: grid; align-content: center; justify-items: center; flex: none; width: 50px; padding-left: var(--sp-1); color: var(--c-text); }
 .twm-date b { font-size: var(--fs-sub); font-weight: 800; line-height: 1.25; }
 .twm-date .num { font-size: var(--fs-subtitle); line-height: 1.1; }
+.twm-day[data-slim] .twm-date .num { font-size: 1.0625rem; }
 .twm-day[data-past] .twm-date { color: var(--c-text-2); }
 .twm-day[data-today] .twm-date b { color: var(--c-accent-ink); }
 
@@ -88,8 +99,12 @@ html:has(.twm-sheet) { overflow: hidden; }
 /* ── 아래 오늘 띠 ── */
 .twm-foot { position: fixed; left: 0; right: 0; bottom: var(--twm-tabs); z-index: 25; pointer-events: none; }
 .twm-foot > * { pointer-events: auto; }
-.twm-undo { width: fit-content; margin: 0 var(--sp-3) var(--sp-2) auto; }
-.twm-dock { display: flex; align-items: center; gap: 10px; min-height: var(--twm-dock); padding: 6px var(--sp-3) 6px 10px; border-top: 1px solid var(--c-line); background: var(--c-surface); box-shadow: 0 -6px 18px color-mix(in srgb, var(--c-text) 6%, transparent); }
+/* 오른쪽은 ＋ · ⋯ · 비우기 자리라 왼쪽에 떠요 */
+.twm-undo { width: fit-content; margin: 0 auto var(--sp-2) var(--sp-3); }
+.twm:has(.twm-undo) .twm-move { scroll-margin-bottom: calc(var(--twm-tabs) + var(--twm-dock) + var(--btn-md) + var(--sp-4)); }
+.twm-dock { position: relative; display: flex; align-items: center; gap: 10px; min-height: var(--twm-dock); padding: 6px var(--sp-3) 6px 10px; border-top: 1px solid var(--c-line); background: var(--c-surface); box-shadow: 0 -6px 18px color-mix(in srgb, var(--c-text) 6%, transparent); }
+/* 탭이 없을 때(앱) 안전 영역으로 뒤 글이 비치지 않게 */
+.twm-dock::after, .twm-sheet::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: env(safe-area-inset-bottom, 0px); background: var(--c-surface); }
 .twm-dock[data-target] { outline: 2px dashed var(--c-accent); outline-offset: -5px; background: color-mix(in srgb, var(--c-accent-tint) 50%, var(--c-surface)); }
 .twm-dock[data-over] { outline: 3px solid var(--c-accent-strong); background: var(--c-accent-tint); }
 .twm-dock-drop { display: grid; justify-items: center; flex: 1; color: var(--c-accent-ink); }
@@ -127,7 +142,7 @@ html:has(.twm-sheet) { overflow: hidden; }
 .twm-sheet-rows h3 { margin-top: var(--sp-2); font-size: .9375rem; font-weight: 800; }
 
 /* ── 오늘 화면 ── */
-.twm-today { display: flex; flex-direction: column; gap: var(--sp-2); padding-bottom: 22px; min-height: calc(100vh - var(--top-h) - var(--twm-tabs) - var(--sp-3)); min-height: calc(100dvh - var(--top-h) - var(--twm-tabs) - var(--sp-3)); }
+.twm-today { display: flex; flex-direction: column; gap: var(--sp-2); padding-bottom: var(--twm-lift); min-height: calc(100vh - var(--top-h) - var(--twm-tabs) - var(--sp-3)); min-height: calc(100dvh - var(--top-h) - var(--twm-tabs) - var(--sp-3)); }
 .twm-today-bar { display: flex; align-items: center; justify-content: space-between; min-height: var(--btn-md); }
 .twm-saved { color: var(--c-text-2); font-size: var(--fs-tag); font-weight: var(--fw-bold); }
 .twm-today-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--sp-3); padding: 0 var(--sp-1); }
@@ -142,7 +157,17 @@ html:has(.twm-sheet) { overflow: hidden; }
 .twm-today .tw-today-run, .twm-today .tw-today-empty, .twm-today .tw-today-drop[data-kind="run"], .twm-today .tw-today-gym[data-big] { display: flex; flex-direction: column; justify-content: center; flex: 1 0 auto; }
 .twm-today .tw-today-track { display: grid; align-content: center; flex: 1 0 auto; }
 .twm-more { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--btn-md); border: 1.5px dashed var(--c-line-strong); border-radius: var(--rad-md); color: var(--c-text-2); font-size: var(--fs-sub); font-weight: 800; }
-.twm-today-go { position: sticky; bottom: calc(var(--twm-tabs) + 22px); z-index: 2; }
+.twm-steps { display: grid; gap: 6px; color: var(--c-text); padding: 10px var(--sp-3); border: 1px solid var(--c-line); border-radius: var(--rad-lg); background: var(--c-surface); }
+.twm-steps li { display: flex; align-items: center; gap: var(--sp-2); min-height: 28px; font-size: var(--fs-sub); font-weight: 800; }
+.twm-steps li > b { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: var(--rad-pill); background: var(--c-text); color: var(--c-surface); font-size: var(--fs-sub); }
+.twm-steps li > i { flex: none; width: 5px; height: 20px; border-radius: var(--rad-pill); }
+.twm-steps li > span { flex: 1; min-width: 0; }
+.twm-steps em { flex: none; font-size: 1rem; }
+@media (max-height: 799px) { .twm-steps { display: none; } }
+/* [시작]은 탭 바로 위에 붙고, 뒤로 지나가는 줄이 비치지 않게 바닥을 깔아요 */
+.twm-today-go { position: sticky; bottom: calc(var(--twm-tabs) + var(--twm-lift)); z-index: 2; }
+.twm-today-go::before { content: ""; position: absolute; z-index: -1; inset: -14px calc(var(--sp-4) * -1) calc(var(--twm-lift) * -1); background: linear-gradient(to bottom, transparent, var(--c-bg) 14px); pointer-events: none; }
+
 
 @media (prefers-reduced-motion: no-preference) {
   .twm-sheet { animation: twm-up var(--dur-open) var(--ease); transition: transform var(--dur-press) var(--ease); }
