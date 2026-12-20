@@ -4,6 +4,7 @@
 .cx-n { color: var(--sub); font-size: 14px; font-weight: 700; white-space: nowrap; }
 .cx-lead { max-width: 760px; margin: -4px 0 14px; color: var(--sub); font-size: 14px; font-weight: 500; line-height: 1.6; text-wrap: pretty; }
 .cx-empty { padding: 20px 22px; border-radius: 18px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); color: var(--sub); font-size: 14.5px; font-weight: 700; line-height: 1.6; text-wrap: pretty; }
+.cx-empty a { display: inline-block; white-space: nowrap; }
 .cx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; }
 
 /* 짧은 줄 목록: 넓으면 두 칸, 좁으면 한 칸 */

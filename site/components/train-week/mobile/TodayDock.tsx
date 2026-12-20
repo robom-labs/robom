@@ -4,17 +4,18 @@ import { IconCheck, IconChevronRight } from "@/components/icons";
 import { A } from "@/components/ui/A";
 import type { TrainWeekApi } from "@/lib/train-week/types";
 import { useDragState } from "../drag";
+import { UndoBar } from "../parts";
 import { swapText, todayBrief } from "./model";
 import { PlusIcon } from "./WeekList";
 
-export function TodayDock({ api, onOpen, onPick }: { api: TrainWeekApi; onOpen: () => void; onPick: (date: string) => void }) {
+export function TodayDock({ api, undo, onOpen, onPick }: { api: TrainWeekApi; /** 방금 바꾼 것을 되돌릴 수 있음 */ undo: boolean; onOpen: () => void; onPick: (date: string) => void }) {
   const { active, over } = useDragState();
   const view = api.todayView;
   const brief = todayBrief(view);
   const here = active?.from === "program-today" || (typeof active?.from === "object" && active.from.date === api.today);
   const target = !!active && !here;
   return (
-    <div className="twm-dock" data-tw-drop="phone" data-target={target || undefined} data-over={(target && over === "phone") || undefined}>
+    <div className="twm-dock" data-tw-drop="phone" data-target={target || undefined} data-over={(target && over === "phone") || undefined} data-undo={(undo && !target) || undefined}>
       {target ? (
         <p className="twm-dock-drop"><b>오늘에 놓기</b>{active.kind === "run" && view.run && view.run.key !== active.item.key && <span>{swapText(view.run.name)}</span>}</p>
       ) : (
@@ -33,6 +34,7 @@ export function TodayDock({ api, onOpen, onPick }: { api: TrainWeekApi; onOpen: 
             )}
             <IconChevronRight size={18} className="twm-dock-go" />
           </button>
+          {undo && <UndoBar api={api} />}
           {view.empty
             ? <button type="button" className="twm-start twm-start--add" onClick={() => onPick(api.today)} aria-label="오늘 훈련 담기"><PlusIcon size={24} /></button>
             : view.done

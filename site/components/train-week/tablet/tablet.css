@@ -61,13 +61,14 @@ html[data-tw-dragging] .twt-slot[data-tw-drop]::before { content: ""; position: 
 .twt-run .twt-open { padding: 8px 4px 7px 7px; }
 .twt-gym .twt-open { padding: 4px 18px 4px 8px; }
 .twt-name { display: block; width: 100%; font-size: var(--fs-sub); font-weight: 800; line-height: 19px; letter-spacing: -.04em; }
-.twt-name span { display: inline-block; max-width: 100%; }
+/* 이름 글자는 × 자리보다 위: 글자를 누르면 늘 열리고 끌려요. */
+.twt-name span { position: relative; z-index: var(--z-raised); display: inline-block; max-width: 100%; }
 .twt-gym .twt-name { font-size: var(--fs-tag); line-height: 17px; }
 /* 이름 첫 줄은 × 앞에서 멈춰요. */
 .twt-run:has(.twt-x) .twt-name::before { content: ""; float: right; width: 18px; height: 19px; }
 .twt-run-min { font-size: var(--fs-tag); font-weight: 800; line-height: 18px; color: var(--tw-ink); }
-.twt-x { position: absolute; z-index: var(--z-raised); display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; color: var(--c-text-2); }
-/* × 의 44 는 오른쪽 모서리 밖으로 걸쳐요. 좁은 칸에서도 이름과 칩 가운데는 × 가 덮지 않아요. */
+.twt-x { position: absolute; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; color: var(--c-text-2); }
+/* × 의 44 는 오른쪽 모서리 밖으로 걸쳐요. 좁은 칸에서도 칩 가운데는 × 가 덮지 않아요. */
 .twt-run .twt-x { top: -4px; right: -12px; }
 .twt-gym .twt-x { top: calc(50% - 22px); right: -12px; }
 .twt-warn { align-self: flex-start; padding: 3px 6px; border-radius: 9px; background: var(--t-tempo-tint); color: var(--t-tempo-ink); font-size: var(--fs-tag); font-weight: 800; line-height: 17px; letter-spacing: -.03em; white-space: nowrap; }

@@ -102,14 +102,15 @@ html:has(.twm-sheet) { overflow: hidden; }
 /* ── 아래 오늘 띠 ── */
 .twm-foot { position: fixed; left: 0; right: 0; bottom: var(--twm-tabs); z-index: 25; pointer-events: none; }
 .twm-foot > * { pointer-events: auto; }
-/* 오른쪽은 ＋ · ⋯ · 비우기 자리라 왼쪽에 떠요 */
-.twm-undo { width: fit-content; margin: 0 auto var(--sp-2) var(--sp-3); }
-.twm:has(.twm-undo) .twm-move { scroll-margin-bottom: calc(var(--twm-tabs) + var(--twm-dock) + var(--btn-md) + var(--sp-4)); }
 .twm-dock { position: relative; display: flex; align-items: center; gap: 10px; min-height: var(--twm-dock); padding: 6px var(--sp-3) 6px 10px; border-top: 1px solid var(--c-line); background: var(--c-surface); box-shadow: 0 -6px 18px color-mix(in srgb, var(--c-text) 6%, transparent); }
 /* 탭이 없을 때(앱) 안전 영역으로 뒤 글이 비치지 않게 */
 .twm-dock::after, .twm-sheet::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: env(safe-area-inset-bottom, 0px); background: var(--c-surface); }
 .twm-dock[data-target] { outline: 2px dashed var(--c-accent); outline-offset: -5px; background: color-mix(in srgb, var(--c-accent-tint) 50%, var(--c-surface)); }
 .twm-dock[data-over] { outline: 3px solid var(--c-accent-strong); background: var(--c-accent-tint); }
+/* 되돌리기는 띠 안에 — 목록을 가리지 않아요. 그동안 작은 글과 화살표는 비켜요 */
+.twm-dock .tw-undo { padding: 0 var(--sp-3); }
+.twm-dock[data-undo] :is(.twm-dock-go, .twm-dock-name > span, .twm-dot) { display: none; }
+@media (max-width: 385px) { .twm-dock[data-undo] :is(.twm-dock-sum, .twm-dock-bar) { display: none; } }
 .twm-dock-drop { display: grid; justify-items: center; flex: 1; color: var(--c-accent-ink); }
 .twm-dock-drop b { font-size: 1.125rem; font-weight: 800; line-height: 1.35; }
 .twm-dock-drop span { color: var(--c-text-2); font-size: var(--fs-tag); font-weight: var(--fw-bold); }
@@ -123,6 +124,8 @@ html:has(.twm-sheet) { overflow: hidden; }
 .twm-dock-name > span { display: flex; flex-wrap: wrap; column-gap: var(--sp-2); color: var(--c-text-2); font-size: var(--fs-tag); font-weight: var(--fw-bold); line-height: 1.35; }
 .twm-dock-name em { color: var(--t-strength-ink); font-style: normal; }
 .twm-dock-name small { font-size: inherit; }
+/* 좁은 폰에서 근력까지 있으면 세 줄이 되어 아래 탭의 ＋ 동그라미에 닿아요: 준비 · 마무리는 오늘 화면에서 */
+@media (max-width: 400px) { .twm-dock-name em ~ small { display: none; } }
 .twm-dock-go { flex: none; color: var(--c-text-2); }
 .twm-start { display: grid; place-items: center; align-content: center; flex: none; width: 56px; height: 56px; border-radius: var(--rad-pill); background: var(--c-accent-strong); color: var(--c-on-accent); box-shadow: 0 6px 14px color-mix(in srgb, var(--c-accent-strong) 30%, transparent); font-size: .9375rem; font-weight: 800; transition: transform var(--dur-press) var(--ease); }
 .twm-start--done { background: var(--c-ok-tint); color: var(--c-ok); box-shadow: none; font-size: var(--fs-tag); line-height: 1.2; }
@@ -155,18 +158,28 @@ html:has(.twm-sheet) { overflow: hidden; }
 .twm-today-sum .twm-min { font-size: var(--fs-sub); }
 .twm-today-sum .num { font-size: var(--fs-display); line-height: 1; margin-right: 3px; }
 .twm-today-split { color: var(--c-text-2); font-size: var(--fs-tag); font-weight: var(--fw-bold); white-space: nowrap; }
-/* 담긴 것이 화면을 채워요: 러닝 칸이 남는 높이를 가져가고 트랙은 그 가운데 */
-.twm-today .tw-today { flex: 1 0 auto; }
-.twm-today .tw-today-run, .twm-today .tw-today-empty, .twm-today .tw-today-drop[data-kind="run"], .twm-today .tw-today-gym[data-big] { display: flex; flex-direction: column; justify-content: center; flex: 1 0 auto; }
-.twm-today .tw-today-track { display: grid; align-content: center; flex: 1 0 auto; }
+/* 담긴 것이 화면을 채워요: 부품의 PC 모양을 폰에 맞춰요. 높이를 재는 칸(container size)을 풀어 줄이 접히지 않고, 트랙은 카드 너비 · 그림 높이만큼만 */
+.twm-today ul.tw-today { flex: 1 0 auto; gap: var(--sp-2); }
+.twm-today ul.tw-today[data-layout] > li.tw-today-run[data-layout="pc"], .twm-today ul.tw-today[data-layout] > li.tw-today-empty:has(.tw-today-track) { container: none; flex: 1 0 auto; min-height: 0; }
+.twm-today ul.tw-today[data-layout] .tw-today-track { flex: 1 0 auto; height: calc(53vw - 38px); max-height: 240px; }
+.twm-today ul.tw-today[data-layout] .tw-today-track[data-one] { height: calc(53vw - 68px); }
+.twm-today .tw-track { max-width: none !important; } /* 부품이 정한 폭(288)을 카드 너비로 */
+.twm-today .tw-today-facts { flex: 4 0 76px; max-height: 120px; }
+.twm-today .tw-today .tw-steps { flex: 4 0 auto; }
+.twm-today .tw-today .tw-steps li { min-height: 42px; max-height: 72px; }
+.twm-today .tw-today .tw-steps .tw-steps-left { min-height: 20px; }
+.twm-today ul.tw-today[data-layout] > li.tw-today-gym[data-moves] { display: flex; flex-direction: column; flex: 1 0 auto; }
+.twm-today .tw-today-moves li { flex: 1 0 44px; max-height: 124px; }
+/* 키가 큰 화면: 거리 · 페이스를 두 줄로 눕혀 숫자를 더 크게 */
+@media (min-height: 820px) {
+  .twm-today .tw-today .tw-today-facts { flex-direction: column; max-height: 200px; }
+  .twm-today .tw-today .tw-today-facts > div { flex: 1 0 60px; flex-direction: row; justify-content: space-between; padding: 0 var(--sp-4); }
+  .twm-today .tw-today .tw-today-facts dt { font-size: var(--fs-body); }
+  .twm-today .tw-today .tw-today-facts b { font-size: 2.125rem; line-height: 1.2; }
+  .twm-today .tw-today .tw-steps-t b { font-size: .9375rem; line-height: 21px; }
+  .twm-today .tw-today .tw-steps-p { font-size: 1.0625rem; }
+}
 .twm-more { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--btn-md); border: 1.5px dashed var(--c-line-strong); border-radius: var(--rad-md); color: var(--c-text-2); font-size: var(--fs-sub); font-weight: 800; }
-.twm-steps { display: grid; gap: 6px; color: var(--c-text); padding: 10px var(--sp-3); border: 1px solid var(--c-line); border-radius: var(--rad-lg); background: var(--c-surface); }
-.twm-steps li { display: flex; align-items: center; gap: var(--sp-2); min-height: 28px; font-size: var(--fs-sub); font-weight: 800; }
-.twm-steps li > b { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: var(--rad-pill); background: var(--c-text); color: var(--c-surface); font-size: var(--fs-sub); }
-.twm-steps li > i { flex: none; width: 5px; height: 20px; border-radius: var(--rad-pill); }
-.twm-steps li > span { flex: 1; min-width: 0; }
-.twm-steps em { flex: none; font-size: 1rem; }
-@media (max-height: 799px) { .twm-steps { display: none; } }
 /* [시작]은 탭 바로 위에 붙고, 뒤로 지나가는 줄이 비치지 않게 바닥을 깔아요 */
 .twm-today-go { position: sticky; bottom: calc(var(--twm-tabs) + var(--twm-lift)); z-index: 2; }
 .twm-today-go::before { content: ""; position: absolute; z-index: -1; inset: -14px calc(var(--sp-4) * -1) calc(var(--twm-lift) * -1); background: linear-gradient(to bottom, transparent, var(--c-bg) 14px); pointer-events: none; }
