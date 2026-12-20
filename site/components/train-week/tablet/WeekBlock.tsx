@@ -21,14 +21,14 @@ type CellProps = { api: TrainWeekApi; cell: DayCell; take: boolean; onOpen: (gym
 
 const Words = ({ name }: { name: string }) => <span className="twt-name">{words(name).map((word, i) => <Fragment key={i}>{i > 0 && " "}<span>{word}</span></Fragment>)}</span>;
 
-/** 칸 속 훈련 하나: 칩 전체가 단추(누르면 열고 길게 누르면 끌어요), × 는 오른쪽 위 모서리. */
+/** 칸 속 훈련 하나: 이름 단추(누르면 열고, 칩 어디든 길게 누르면 끌어요)와 × 는 자리가 겹치지 않아요. 세로는 이름 아래 줄, 가로는 이름 옆. */
 function RunBlock({ api, cell, take, run, onOpen }: CellProps & { run: CellRun }) {
   const payload = { kind: "run" as const, item: run.item, from: { date: cell.date, blockId: run.blockId } };
   return (
     <div className="twt-run" style={toneVars(run.item.tone)} {...useGrab(take ? payload : null)}>
       <button type="button" className="twt-open" aria-label={`${dayLabel(cell.date)} ${run.item.name} ${run.item.min}분`} onClick={() => onOpen(null)}>
         <Words name={run.item.name} />
-        <span className="twt-run-min">{run.item.min}분</span>
+        <span className="twt-min">{run.item.min}분</span>
       </button>
       {take && <button type="button" className="twt-x" data-nodrag="" aria-label={`${dayLabel(cell.date)} ${run.item.name} 빼기`} onClick={() => api.takeOut(payload)}><IconClose size={14} strokeWidth={2.2} /></button>}
     </div>
@@ -39,7 +39,7 @@ function GymBlock({ api, cell, take, gym, onOpen }: CellProps & { gym: DayCell["
   const payload = gymPayload(api, cell, gym);
   return (
     <div className="twt-gym" {...useGrab(take ? payload : null)}>
-      <button type="button" className="twt-open" aria-label={`${dayLabel(cell.date)} ${gym.name} ${gym.min}분`} onClick={() => onOpen(gym.id)}><Words name={gym.name} /></button>
+      <button type="button" className="twt-open" aria-label={`${dayLabel(cell.date)} ${gym.name} ${gym.min}분`} onClick={() => onOpen(gym.id)}><Words name={gym.name} /><span className="twt-min">{gym.min}분</span></button>
       {take && <button type="button" className="twt-x" data-nodrag="" aria-label={`${dayLabel(cell.date)} ${gym.name} 빼기`} onClick={() => api.takeOut(payload)}><IconClose size={14} strokeWidth={2.2} /></button>}
     </div>
   );

@@ -43,7 +43,7 @@ html[data-tw-dragging] .twt-slot[data-tw-drop]::before { content: ""; position: 
 .twt-day[data-past] .twt-day-name { color: var(--c-text-2); }
 .twt-day[data-today] .twt-day-name { color: var(--c-accent-ink); }
 /* 보이는 동그라미는 30, 누르는 곳은 44 */
-.twt-add { position: absolute; top: -7px; right: -8px; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; color: var(--c-text-2); border-radius: 50%; }
+.twt-add { position: absolute; top: -8px; right: -8px; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; color: var(--c-text-2); border-radius: 50%; }
 .twt-add i { display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border: 1.5px solid var(--c-line); border-radius: 50%; background: var(--c-surface); /* not-tap */ }
 .twt-add[aria-expanded="true"] i { border-color: var(--c-text); background: var(--c-text); color: var(--c-surface); }
 
@@ -51,26 +51,22 @@ html[data-tw-dragging] .twt-slot[data-tw-drop]::before { content: ""; position: 
 .twt-state[data-done] { background: var(--c-ok-tint); color: var(--c-ok); }
 .twt-rest { padding-left: 4px; font-size: var(--fs-sub); font-weight: 800; color: var(--c-text-2); }
 
-/* 칸 속 훈련: 칩 전체가 단추(높이 44 이상)이고 이름 · 분은 그 안에 있어요. */
+/* 칸 속 훈련: 이름 단추와 × 는 각각 44 이상이고 서로 겹치지 않아요.
+   세로(좁은 칸): 이름이 위에 한 줄을 다 쓰고, 아래 38 에 분과 ×(아래 사이 6 까지 44). */
 .twt-run, .twt-gym { position: relative; border-radius: 12px; }
 .twt-run { background: var(--tw-tint); }
 .twt-gym { background: var(--t-strength-tint); color: var(--t-strength-ink); }
 .twt-day[data-past] .twt-run { background: color-mix(in srgb, var(--tw-tint) 70%, transparent); }
 .twt-day[data-past] .twt-gym { background: color-mix(in srgb, var(--t-strength-tint) 70%, transparent); }
-.twt-open { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; width: 100%; min-height: 44px; border-radius: inherit; color: inherit; text-align: left; }
-.twt-run .twt-open { padding: 8px 4px 7px 7px; }
-.twt-gym .twt-open { padding: 4px 18px 4px 8px; }
+.twt-open { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; width: 100%; min-height: 44px; padding: 7px 4px 5px 7px; border-radius: inherit; color: inherit; text-align: left; }
 .twt-name { display: block; width: 100%; font-size: var(--fs-sub); font-weight: 800; line-height: 19px; letter-spacing: -.04em; }
-/* 이름 글자는 × 자리보다 위: 글자를 누르면 늘 열리고 끌려요. */
-.twt-name span { position: relative; z-index: var(--z-raised); display: inline-block; max-width: 100%; }
+.twt-name span { display: inline-block; max-width: 100%; }
 .twt-gym .twt-name { font-size: var(--fs-tag); line-height: 17px; }
-/* 이름 첫 줄은 × 앞에서 멈춰요. */
-.twt-run:has(.twt-x) .twt-name::before { content: ""; float: right; width: 18px; height: 19px; }
-.twt-run-min { font-size: var(--fs-tag); font-weight: 800; line-height: 18px; color: var(--tw-ink); }
-.twt-x { position: absolute; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; color: var(--c-text-2); }
-/* × 의 44 는 오른쪽 모서리 밖으로 걸쳐요. 좁은 칸에서도 칩 가운데는 × 가 덮지 않아요. */
-.twt-run .twt-x { top: -4px; right: -12px; }
-.twt-gym .twt-x { top: calc(50% - 22px); right: -12px; }
+.twt-min { font-size: var(--fs-tag); font-weight: 800; line-height: 18px; white-space: nowrap; }
+.twt-run .twt-min { color: var(--tw-ink); }
+.twt-x { position: absolute; right: -8px; bottom: -6px; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; color: var(--c-text-2); }
+:is(.twt-run, .twt-gym):has(.twt-x) { padding-bottom: 38px; }
+:is(.twt-run, .twt-gym):has(.twt-x) .twt-min { position: absolute; left: 7px; bottom: 7px; }
 .twt-warn { align-self: flex-start; padding: 3px 6px; border-radius: 9px; background: var(--t-tempo-tint); color: var(--t-tempo-ink); font-size: var(--fs-tag); font-weight: 800; line-height: 17px; letter-spacing: -.03em; white-space: nowrap; }
 .twt-prog { display: flex; flex-direction: column; padding: 5px 2px 0; border-top: 1px dashed var(--c-line); color: var(--c-text-2); font-size: var(--fs-tag); font-weight: 500; line-height: 17px; letter-spacing: -.02em; }
 
@@ -187,11 +183,7 @@ html[data-tw-dragging] .twt-undo { display: none; }
 @media (max-width: 819px) {
   .twt { --twt-gap: 6px; }
   .twt-day { padding: 8px 4px 6px; border-radius: 16px; }
-  .twt-run .twt-open { padding: 8px 5px 7px 7px; }
-  .twt-gym .twt-open { padding: 4px 16px 4px 7px; }
   .twt-name { font-size: var(--fs-tag); line-height: 18px; }
-  .twt-run:has(.twt-x) .twt-name::before { width: 16px; height: 18px; }
-  .twt-x svg { width: 12px; height: 12px; }
   .twt-warn { padding: 3px 5px; }
   .twt-now { gap: 10px; padding: 4px 10px 4px 12px; }
   .twt-now-min { padding-right: 10px; }
@@ -201,9 +193,15 @@ html[data-tw-dragging] .twt-undo { display: none; }
 @media (min-width: 1000px) {
   .twt { --twt-gap: 10px; }
   .twt-day { min-height: 168px; padding: 8px 8px 6px; }
-  .twt-run .twt-open { padding: 8px 6px 8px 10px; }
-  .twt-gym .twt-open { padding: 4px 22px 4px 10px; }
-  .twt-run .twt-x, .twt-gym .twt-x { right: -8px; }
+  /* 가로(넓은 칸): × 는 이름 옆 44. 오른쪽 20 은 칸 밖 사이로 걸쳐요. */
+  .twt-run .twt-open { padding: 8px 0 8px 10px; }
+  .twt-gym .twt-open { padding: 4px 0 4px 10px; }
+  .twt-gym .twt-min { display: none; }
+  :is(.twt-run, .twt-gym):has(.twt-x) { padding-bottom: 0; }
+  :is(.twt-run, .twt-gym):has(.twt-x) .twt-open { width: calc(100% - 24px); }
+  .twt-run:has(.twt-x) .twt-min { position: static; }
+  .twt-x { right: -20px; bottom: auto; top: 0; justify-content: flex-start; padding-left: 5px; }
+  .twt-run .twt-x { padding-bottom: 8px; }
   .twt-split { grid-template-columns: minmax(0, 11fr) minmax(0, 13fr); gap: var(--sp-5); }
   .twt-split .tw-row { gap: 10px; padding-left: 14px; }
   .twt-slots { grid-template-columns: repeat(7, 54px); gap: 6px; }
