@@ -210,10 +210,12 @@ try {
       assert.ok(spread(days.map((day) => day.w)) <= 2, `${width}: 일곱 칸 너비 같음 ${JSON.stringify(days.map((day) => day.w))}`);
       assert.ok(days.every((day) => day.x >= -0.5 && day.x + day.w <= width + 0.5), `${width}: 일곱 칸이 화면 안`);
     }
-    const todayText = await page.locator(`[data-e2e-day="${today}"]`).innerText();
+    // 이름이 두 줄로 나뉘면 사파리 innerText 는 사이 빈칸을 지워요 → textContent 로 읽어요.
+    const dayText = async (iso) => ((await page.locator(`[data-e2e-day="${iso}"]`).textContent()) ?? "").replace(/\s+/g, " ");
+    const todayText = await dayText(today);
     assert.match(todayText, /20분 지속주/, `${width}: 오늘 칸에 러닝`);
     assert.match(todayText, /코어/, `${width}: 오늘 칸에 근력`);
-    assert.match(await page.locator(`[data-e2e-day="${other}"]`).innerText(), /40분 이지런/, `${width}: 다른 날 러닝`);
+    assert.match(await dayText(other), /40분 이지런/, `${width}: 다른 날 러닝`);
     assert.equal(await noOverflow(page), true, `${width}: 가로 넘침`);
     assert.deepEqual(await overlaps(page), [], `${width}: 겹침`);
     const centers = await offCenter(page);
