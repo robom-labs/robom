@@ -16,7 +16,7 @@ export function PcTrainWeek({ api }: { api: TrainWeekApi }) {
     if (api.tab !== "plan") api.setTab("plan");
   };
   const { tab, selected } = api;
-  const run = selected?.kind === "run" ? selected.item : api.todayView.run ?? api.menu[0] ?? null;
+  const run = selected?.kind === "run" ? selected.item : api.menu[0] ?? null;
   const gym = selected?.kind === "gym" ? selected.item : api.gymGroups.find((group) => group.key === "post")?.items[0] ?? api.gymGroups[0]?.items[0] ?? null;
   return (
     <div className="twp" data-tw-device="pc" data-ready={api.ready || undefined}>
