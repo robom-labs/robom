@@ -109,6 +109,60 @@
 .tw-today-drop[data-over] { border-style: solid; border-color: var(--c-accent-strong); background: var(--c-accent-tint); }
 .tw-today-drop[data-over] .tw-track { opacity: 1; }
 
+/* PC 폰 안쪽: 이름 → 트랙 → 구간 줄(하나뿐이면 거리 · 페이스 큰 숫자). 남는 높이는 트랙과 줄이 나눠 가져 비는 곳이 없어요. */
+ul.tw-today[data-layout="pc"] { flex: 1 1 0; min-height: auto; }
+ul.tw-today[data-layout="pc"] > li.tw-today-run[data-layout="pc"] { container: tw-now / size; flex: 1 1 0; min-height: 150px; display: flex; flex-direction: column; justify-content: flex-start; }
+ul.tw-today[data-layout="pc"] .tw-today-run .tw-today-line { flex: none; min-height: 50px; }
+ul.tw-today[data-layout="pc"] .tw-today-track { position: relative; flex: 3 1 110px; min-height: 64px; max-height: 148px; width: 100%; display: block; }
+ul.tw-today[data-layout="pc"] .tw-today-track .tw-track { position: absolute; inset: -8px 0 -12px; }
+ul.tw-today[data-layout="pc"] .tw-today-track[data-one] .tw-track { inset: -38px -4px -12px; }
+ul.tw-today[data-layout="pc"] .tw-today-track .ta-size-large, ul.tw-today[data-layout="pc"] .tw-today-track .ta { height: 100%; }
+.tw-today .tw-steps { flex: 1 1 auto; width: 100%; gap: var(--sp-1); padding: 0 var(--sp-2) var(--sp-2); }
+.tw-today .tw-steps li { flex: 1 1 auto; gap: var(--sp-2); min-height: 32px; max-height: 52px; padding: 2px 10px 2px 6px; }
+.tw-today .tw-steps-n { width: 24px; height: 24px; font-size: var(--fs-sub); }
+.tw-today .tw-steps-t { gap: 0; text-align: left; }
+.tw-today .tw-steps-t b { font-size: var(--fs-sub); line-height: 18px; }
+.tw-today .tw-steps-t span { line-height: 16px; }
+.tw-today .tw-steps-p { font-size: var(--fs-body); }
+.tw-today .tw-steps .tw-steps-left { flex: none; justify-content: center; min-height: 20px; padding: 0; border: 0; background: none; color: var(--c-text-2); font-size: var(--fs-tag); font-weight: 700; }
+.tw-today-facts { flex: 1 1 58px; display: flex; gap: 6px; width: 100%; min-height: 54px; margin: 0; padding: 0 var(--sp-2) var(--sp-2); }
+.tw-today-facts > div { flex: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid var(--c-line); border-radius: var(--rad-md); background: var(--c-bg); }
+.tw-today-facts > div + div { flex: 3; }
+.tw-today-facts dt { font-size: var(--fs-tag); font-weight: 700; line-height: 18px; white-space: nowrap; color: var(--c-text-2); }
+.tw-today-facts dd { margin: 0; font-size: var(--fs-tag); font-weight: 700; line-height: 30px; white-space: nowrap; }
+.tw-today-facts b { margin-right: 2px; font-size: 1.625rem; }
+.tw-today-facts [data-word] { font-size: var(--fs-subtitle); font-weight: 800; }
+/* 자리가 넉넉하면 두 줄로 눕혀 숫자를 더 크게 */
+@container tw-now (min-height: 290px) {
+  .tw-today-facts { flex-direction: column; }
+  .tw-today-facts > div, .tw-today-facts > div + div { flex: 1; flex-direction: row; justify-content: space-between; padding: 0 var(--sp-3); }
+  .tw-today-facts dt { font-size: var(--fs-sub); }
+  .tw-today-facts dd { padding-top: 4px; font-size: var(--fs-sub); line-height: 36px; }
+  .tw-today-facts b { font-size: 2.125rem; }
+  .tw-today-facts [data-word] { font-size: var(--fs-title); }
+}
+/* 아주 낮은 칸(위 두 칸과 근력 줄이 다 있을 때): 작은 글과 줄을 접고 트랙을 크게 */
+@container tw-now (max-height: 289px) {
+  .tw-today .tw-steps { gap: 3px; padding-bottom: 6px; }
+  .tw-today .tw-steps li { min-height: 29px; }
+  .tw-today .tw-steps .tw-steps-left { min-height: 17px; line-height: 17px; }
+  .tw-today .tw-steps-t span { display: none; }
+}
+@container tw-now (max-height: 224px) { .tw-today .tw-steps { display: none; } }
+/* 근력만 있는 날: 동작 이름 · 횟수 줄 */
+ul.tw-today[data-layout="pc"] > li.tw-today-gym[data-moves] { flex: 1 1 auto; justify-content: flex-start; padding: 0; }
+.tw-today-moves { flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--sp-1); padding: 0 var(--sp-2) var(--sp-2); }
+.tw-today-moves li { flex: 1 1 0; display: flex; align-items: center; gap: 10px; min-height: 32px; padding: 2px 12px 2px 8px; border: 1px solid var(--c-line); border-radius: var(--rad-md); background: var(--c-bg); font-size: .9375rem; font-weight: 800; }
+.tw-today-moves .tw-steps-n { background: var(--t-strength); color: var(--t-strength-on); width: 24px; height: 24px; font-size: var(--fs-sub); }
+.tw-today-moves span { flex: 1; min-width: 0; }
+.tw-today-moves em { flex: none; font-size: var(--fs-sub); font-weight: 700; color: var(--c-text-2); }
+.tw-today-moves em b { margin: 0 1px 0 3px; font-size: 1.625rem; line-height: 1; color: var(--c-text); }
+/* 빈 폰: 권하는 훈련도 같은 모양으로 */
+ul.tw-today[data-layout="pc"] > li.tw-today-empty:has(.tw-today-track) { container: tw-now / size; flex: 1 1 0; min-height: 250px; justify-content: flex-start; gap: var(--sp-3); padding: var(--sp-4) var(--sp-2); }
+ul.tw-today[data-layout="pc"] > li.tw-today-empty .tw-today-track { flex: 1 1 110px; }
+ul.tw-today[data-layout="pc"] > li.tw-today-empty .tw-today-track .tw-track { inset: -14px 0; }
+@container tw-now (min-height: 290px) { .tw-today-empty .tw-today-facts b { font-size: 1.875rem; } }
+
 /* ── 준비 운동 · 마무리 ── */
 .tw-care { display: flex; align-items: center; gap: 4px; min-height: 52px; padding: 0 4px 0 10px; border-radius: var(--rad-md); background: var(--c-sunken); color: var(--c-text); font-size: var(--fs-tag); font-weight: 700; white-space: nowrap; }
 .tw-care-one { display: inline-flex; align-items: center; gap: 4px; }

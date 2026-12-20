@@ -9,6 +9,33 @@ import { dayLabel } from "./payload";
 /** 폰에서 꺼낸 것을 다시 폰에 놓는 것은 바뀌는 일이 없어 밝히지 않아요. */
 const fromPhone = (payload: Payload, today: string) => payload.from === "program-today" || (typeof payload.from === "object" && payload.from.date === today);
 
+/** 한 가지만 든 날의 나머지 자리: 러닝이면 트랙 번호와 같은 순서 줄, 근력이면 동작 줄. 둘 다 든 날은 두 줄로 이미 차요. */
+function Rows({ view }: { view: TrainWeekApi["todayView"] }) {
+  const { run, gyms } = view;
+  const gym = !run && gyms.length === 1 ? gyms[0].item : null;
+  if (run && !gyms.length) return <ol className="twp-ph-rows" aria-label="순서">{run.rows.map((row) => <li key={row.n}><b className="twp-ph-n">{row.n}</b><i style={{ background: `var(--t-${row.tone})` }} /><span>{row.label}</span><em>{row.pace || row.effort}</em></li>)}</ol>;
+  if (gym?.moves.length) return <ol className="twp-ph-rows" aria-label="동작" data-kind="gym">{gym.moves.map((move) => <li key={move.n}><b className="twp-ph-n">{move.n}</b><span>{move.name}</span><em>{move.amount}{move.sets > 1 && ` × ${move.sets}`}</em></li>)}</ol>;
+  return null;
+}
+
+/** 빈 폰: 권하는 훈련 밑에 바로 담을 수 있는 세 줄(러닝 둘 · 달린 뒤 근력 하나). */
+function Quick({ api }: { api: TrainWeekApi }) {
+  const gym = api.gymGroups.find((group) => group.key === "post")?.items[0];
+  const list: Payload[] = api.menu.filter((item) => item.key !== api.todayView.suggest?.key && !item.lock).slice(0, 2).map((item) => ({ kind: "run", item }));
+  if (gym) list.push({ kind: "gym", item: gym });
+  return (
+    <ul className="twp-ph-quick">
+      {list.map((payload) => (
+        <li key={payload.item.name}>
+          <button type="button" aria-label={`${payload.item.name} 폰에 담기`} onClick={() => api.put(payload, api.today)}>
+            <i style={{ background: `var(--t-${payload.kind === "run" ? payload.item.tone : "strength"})` }} /><span>{payload.item.name}</span><span className="twp-num"><b>{payload.item.min}</b>분</span><Ic name="plus" size={18} w={2.4} />
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function PcPhone({ api, onDay }: { api: TrainWeekApi; onDay: (date: string) => void }) {
   const { active, over } = useDragState();
   const view = api.todayView;
@@ -27,6 +54,7 @@ export function PcPhone({ api, onDay }: { api: TrainWeekApi; onDay: (date: strin
           </header>
           <SideTabs api={api} layout="pc" />
           <TodayList api={api} layout="pc" />
+          {!hot && (view.empty ? <Quick api={api} /> : <Rows view={view} />)}
           <CareLine api={api} layout="pc" />
           <StartButton api={api} layout="pc" />
         </div>

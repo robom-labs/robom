@@ -62,14 +62,15 @@ html[data-tw-dragging] .twt-slot[data-tw-drop]::before { content: ""; position: 
 .twt-run:has(.twt-x) .twt-open::before { content: ""; float: right; width: 20px; height: 19px; }
 .twt-run-min { display: block; margin-top: 2px; font-size: var(--fs-tag); font-weight: 800; line-height: 18px; color: var(--tw-ink); }
 .twt-x { position: absolute; z-index: var(--z-raised); display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; color: var(--c-text-2); }
-.twt-run .twt-x { top: -4px; right: -7px; }
+/* × 의 44 는 오른쪽 모서리 밖으로 걸쳐요. 좁은 칸에서도 가운데를 누르면 열리고 끌려요. */
+.twt-run .twt-x { top: -4px; right: -12px; }
 /* 근력 줄: 줄 38 + 사이 6 = 누르는 곳 44 가 겹치지 않아요. */
 .twt-gym { position: relative; display: flex; align-items: center; min-height: 38px; padding: 2px 24px 2px 8px; border-radius: 10px; background: var(--t-strength-tint); color: var(--t-strength-ink); }
 .twt-day[data-past] .twt-gym { padding-right: 8px; background: color-mix(in srgb, var(--t-strength-tint) 70%, transparent); }
 .twt-gym .twt-open { font-size: var(--fs-tag); font-weight: 800; line-height: 17px; letter-spacing: -.03em; }
-.twt-gym .twt-x { top: 50%; right: -8px; margin-top: -22px; }
+.twt-gym .twt-x { top: 50%; right: -12px; margin-top: -22px; }
 .twt-warn { align-self: flex-start; padding: 3px 7px; border-radius: 9px; background: var(--t-tempo-tint); color: var(--t-tempo-ink); font-size: var(--fs-tag); font-weight: 800; line-height: 17px; letter-spacing: -.03em; }
-.twt-prog { padding: 5px 2px 0; border-top: 1px dashed var(--c-line); color: var(--c-text-2); font-size: var(--fs-tag); font-weight: 500; line-height: 17px; letter-spacing: -.02em; }
+.twt-prog { display: flex; flex-direction: column; padding: 5px 2px 0; border-top: 1px dashed var(--c-line); color: var(--c-text-2); font-size: var(--fs-tag); font-weight: 500; line-height: 17px; letter-spacing: -.02em; }
 
 /* 빈 칸 ＋ */
 .twt-fill-day { flex: 1; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 92px; border: 2px dashed color-mix(in srgb, var(--c-line) 80%, var(--c-text-3)); border-radius: 12px; color: var(--c-text-2); }
@@ -181,8 +182,7 @@ html[data-tw-dragging] .twt-undo { display: none; }
   .twt { --twt-gap: 10px; }
   .twt-day { min-height: 168px; padding: 8px 8px 6px; }
   .twt-run { padding: 8px 6px 8px 10px; }
-  .twt-run .twt-x { right: -5px; }
-  .twt-gym .twt-x { right: -6px; }
+  .twt-run .twt-x, .twt-gym .twt-x { right: -8px; }
   .twt-split { grid-template-columns: minmax(0, 11fr) minmax(0, 13fr); gap: var(--sp-5); }
   .twt-split .tw-row { gap: 10px; padding-left: 14px; }
   .twt-slots { grid-template-columns: repeat(7, 54px); gap: 6px; }
