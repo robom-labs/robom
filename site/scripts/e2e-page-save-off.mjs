@@ -69,7 +69,8 @@ const TODAY = kst(NOW);
 const dayNum = (iso) => Math.floor(Date.parse(`${iso}T00:00:00Z`) / 86_400_000);
 const isoOf = (n) => new Date(n * 86_400_000).toISOString().slice(0, 10);
 const SUNDAY = isoOf(dayNum(TODAY) - new Date(`${TODAY}T00:00:00Z`).getUTCDay());
-const OTHER = TODAY === SUNDAY ? isoOf(dayNum(SUNDAY) + 1) : SUNDAY;
+// 내일은 늘 비워 둬요(planFlow 가 내일에 담음) — 일요일에는 모레에 심어요.
+const OTHER = TODAY === SUNDAY ? isoOf(dayNum(SUNDAY) + 2) : SUNDAY;
 const tempo = { mode: "run", kind: "tempo", min: 30, steps: [{ kind: "jog", min: 5, effort: 1 }, { kind: "tempo", min: 20, effort: 3 }, { kind: "jog", min: 5, effort: 1 }], source: "fit" };
 /** e2e-page-plan 과 같은 블록 줄(오늘 3개 + 같은 주 다른 날 1개). */
 const DAYS_SEED = JSON.stringify({
@@ -245,7 +246,8 @@ async function trainFlow(page, width) {
   await page.waitForFunction((key) => (localStorage.getItem(key) || "").includes("40분 이지런"), DAYS_KEY);
   // 내 기록(정하기 · 고치기)도 이 기기에만
   const record = page.locator('section[aria-label="내 기록"]');
-  await record.getByRole("button", { name: /^(정하기|고치기)$/ }).click();
+  await record.getByRole("button", { name: "정하기", exact: true }).click(); // 처음엔 펼쳐져 있고 [정하기]로 닫혀요
+  await record.getByRole("button", { name: "고치기", exact: true }).click();
   await record.getByRole("button", { name: /^일주일에 달리는 횟수.*늘리기$/ }).click();
   await record.getByRole("button", { name: "닫기", exact: true }).click();
   await visible(page);
