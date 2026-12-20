@@ -127,7 +127,7 @@ ul.tw-today[data-layout="pc"] .tw-today-track .ta-size-large, ul.tw-today[data-l
 .tw-today .tw-steps-p { font-size: var(--fs-body); }
 .tw-today .tw-steps .tw-steps-left { flex: none; justify-content: center; min-height: 20px; padding: 0; border: 0; background: none; color: var(--c-text-2); font-size: var(--fs-tag); font-weight: 700; }
 .tw-today .tw-steps-left[data-low] { display: none; }
-.tw-today-facts { flex: 1 1 58px; display: flex; gap: 6px; width: 100%; min-height: 54px; margin: 0; padding: 0 var(--sp-2) var(--sp-2); }
+.tw-today-facts { flex: 1 1 64px; display: flex; gap: 6px; width: 100%; min-height: 62px; margin: 0; padding: 0 var(--sp-2) var(--sp-2); }
 .tw-today-facts > div { flex: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid var(--c-line); border-radius: var(--rad-md); background: var(--c-bg); }
 .tw-today-facts > div + div { flex: 3; }
 .tw-today-facts dt { font-size: var(--fs-tag); font-weight: 700; line-height: 18px; white-space: nowrap; color: var(--c-text-2); }
@@ -149,12 +149,25 @@ ul.tw-today[data-layout="pc"] .tw-today-track .ta-size-large, ul.tw-today[data-l
   .tw-today .tw-steps li { min-height: 29px; }
   .tw-today .tw-steps .tw-steps-left { min-height: 17px; line-height: 17px; }
   .tw-today .tw-steps-t span { display: none; }
+}
+@container tw-now (max-height: 269px) {
   .tw-today .tw-steps[data-many] li:nth-child(n + 3) { display: none; }
   .tw-today .tw-steps[data-many] .tw-steps-left[data-low] { display: flex; }
 }
+/* 줄을 다 보이면서 트랙도 크게: 이름 밑 글을 접고 그 자리까지 그림이 올라가요 */
+@container tw-now (min-height: 225px) and (max-height: 249px) {
+  .tw-today .tw-today-line:has(+ .tw-today-track + .tw-steps) .tw-today-t > span { display: none; }
+  ul.tw-today[data-layout="pc"] .tw-today-track:has(+ .tw-steps) .tw-track { top: -18px; }
+  .tw-today .tw-steps li { min-height: 28px; }
+}
 @container tw-now (max-height: 224px) { .tw-today .tw-steps { display: none; } }
+@container tw-now (max-height: 190px) {
+  ul.tw-today[data-layout="pc"] .tw-today-track { min-height: 58px; }
+  .tw-today-facts { min-height: 56px; padding-bottom: 6px; }
+}
 /* 근력만 있는 날: 동작 이름 · 횟수 줄 */
 ul.tw-today[data-layout="pc"] > li.tw-today-gym[data-moves] { flex: 1 1 auto; justify-content: flex-start; padding: 0; }
+ul.tw-today[data-layout="pc"] > li.tw-today-gym[data-moves] .tw-today-line { flex: none; min-height: 50px; }
 .tw-today-moves { flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--sp-1); padding: 0 var(--sp-2) var(--sp-2); }
 .tw-today-moves li { flex: 1 1 0; display: flex; align-items: center; gap: 10px; min-height: 32px; padding: 2px 12px 2px 8px; border: 1px solid var(--c-line); border-radius: var(--rad-md); background: var(--c-bg); font-size: .9375rem; font-weight: 800; }
 .tw-today-moves .tw-steps-n { background: var(--t-strength); color: var(--t-strength-on); width: 24px; height: 24px; font-size: var(--fs-sub); }
@@ -166,6 +179,7 @@ ul.tw-today[data-layout="pc"] > li.tw-today-empty:has(.tw-today-track) { contain
 ul.tw-today[data-layout="pc"] > li.tw-today-empty .tw-today-track { flex: 1 1 110px; }
 ul.tw-today[data-layout="pc"] > li.tw-today-empty .tw-today-track .tw-track { inset: -14px 0; }
 @container tw-now (min-height: 290px) { .tw-today-empty .tw-today-facts b { font-size: 1.875rem; } }
+@container tw-now (max-height: 239px) { .tw-today-empty .tw-today-facts { display: none; } }
 
 /* ── 준비 운동 · 마무리 ── */
 .tw-care { display: flex; align-items: center; gap: 4px; min-height: 52px; padding: 0 4px 0 10px; border-radius: var(--rad-md); background: var(--c-sunken); color: var(--c-text); font-size: var(--fs-tag); font-weight: 700; white-space: nowrap; }

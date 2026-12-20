@@ -135,7 +135,7 @@ export function TodayList({ api, layout }: Base) {
     </li>
   );
   return (
-    <ul className="tw-today" data-layout={layout} ref={box} tabIndex={-1} aria-label="오늘 할 훈련">
+    <ul className="tw-today" data-part="today-list" data-layout={layout} ref={box} tabIndex={-1} aria-label="오늘 할 훈련">
       {coming?.kind === "run" ? drop : run && <RunCell api={api} layout={layout} item={run} onOut={out} />}
       {gyms.map((gym, index) => <GymCell key={gym.blockId} api={api} layout={layout} gym={gym} big={!run && !coming && index === 0} onOut={out} />)}
       {coming?.kind === "gym" && drop}
