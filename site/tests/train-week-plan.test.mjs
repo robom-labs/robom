@@ -1,0 +1,214 @@
+// 훈련 화면 계산: 기록 줄 · 오늘 여섯 훈련 · 2주 달력(담기 · 빼기 · 옮기기 · 채우기 · 지난주 그대로) · 폰의 오늘 한 줄.
+import assert from "node:assert/strict";
+import { register } from "node:module";
+import test from "node:test";
+
+register("./support/ts-resolve.mjs", import.meta.url);
+const { emptyDays } = await import("../lib/blocks/store.ts");
+const { addDaysIso, weekSunday } = await import("../lib/dates.ts");
+const { flatten } = await import("../lib/plan-engine/steps.ts");
+const { paceOf } = await import("../lib/plan-engine/paces.ts");
+const { gymItem } = await import("../lib/train-week/gym.ts");
+const { menuOf } = await import("../lib/train-week/menu.ts");
+const { makeProgram, programRun } = await import("../lib/train-week/program.ts");
+const { abilityOf, parseSettings, recordView, RUN_STEPS, START } = await import("../lib/train-week/settings.ts");
+const { todayLine, todayPick, todayView } = await import("../lib/train-week/today.ts");
+const { clearDay, copyLastWeek, dayCell, fillWeek, lastDay, moveDay, partsOf, putGym, putRun, takeBlock, weekOf, weekPlan } = await import("../lib/train-week/week.ts");
+
+const TODAY = "2026-12-22"; // 화요일
+const NOW = 1_797_000_000_000;
+const me52 = { race: { km: 10, sec: 52 * 60 } };
+const rec = (min10k, patch = {}) => abilityOf({ ...START, ...patch }, { race: { km: 10, sec: min10k * 60 } });
+const mins = (run, patch = {}) => abilityOf({ ...START, mode: "min", run, ...patch }, {});
+const seconds = (item, ability) => flatten(item.steps, paceOf(ability.paces)).reduce((sum, step) => sum + step.sec, 0);
+const input = (days, ability = rec(52), today = TODAY) => ({ days, today, ability, gymMin: 10 });
+
+test("기록 줄: 분까지만, 목표 · 남은 분 · 중간 목표", () => {
+  const view = recordView({ ...START, goals: { "10k": 48 } }, { race: { km: 10, sec: 52 * 60 + 31 } });
+  assert.deepEqual([view.nowText, view.goalText, view.gapText, view.mid], ["52분", "48분", "4분 남음", null]);
+  const far = recordView({ ...START, goals: { "10k": 42 } }, me52);
+  assert.equal(far.mid, 50);
+  assert.equal(recordView({ ...START, goals: { "10k": null } }, me52).goal, null);
+  assert.equal(recordView({ ...START, dist: "half" }, { race: { km: 21.0975, sec: 115 * 60 } }).nowText, "1시간 55분");
+});
+
+test("처음 온 사람은 펼친 줄 · 기본 값, 지금보다 느린 목표는 안 보여요", () => {
+  const view = recordView(START, {});
+  assert.equal(view.fresh, true);
+  assert.equal(view.nowText, "52분");
+  assert.equal(recordView({ ...START, goals: { "10k": 55 } }, me52).goal, null);
+  assert.equal(recordView({ ...START, set: true }, {}).fresh, false);
+});
+
+test("설정 글자가 깨져도 틀린 칸만 처음 값", () => {
+  assert.deepEqual(parseSettings("{"), START);
+  const value = parseSettings(JSON.stringify({ v: 1, mode: "min", run: 7, warm: 10, perWeek: 99, pick: { date: "x", side: "mine" } }));
+  assert.deepEqual([value.mode, value.run, value.warm, value.perWeek, value.pick], ["min", START.run, 10, START.perWeek, null]);
+});
+
+test("오늘 시간 20~120분: 여섯 훈련, 구간을 더하면 고른 시간(± 30초), 잠긴 것은 필요한 분", () => {
+  for (const ability of [rec(38), rec(45), rec(52), rec(65), rec(80), mins(1), mins(3), mins(10), mins(20), mins(30), mins(60)]) {
+    for (let min = 20; min <= 120; min += 10) {
+      const menu = menuOf(ability, min);
+      assert.ok(menu.length >= 5 && menu.length <= 6, `${ability.cls} ${min}: ${menu.length}`);
+      assert.equal(new Set(menu.map((item) => item.key)).size, menu.length, `${min} 같은 훈련 없음: ${menu.map((item) => item.name)}`);
+      for (const item of menu) {
+        assert.ok(Math.abs(seconds(item, ability) - item.min * 60) <= 31, `${item.name} ${min}분: ${seconds(item, ability) / 60}`);
+        assert.ok(item.steps.every((step) => step.min === undefined || step.min > 0), `${item.name} 음수 구간`);
+        assert.ok(item.lock ? item.lock === item.min && item.lock > min : item.min <= min, `${item.name} 잠금`);
+        assert.ok(!/걷뛰|템포런|입문|초급/.test(item.name));
+      }
+    }
+  }
+});
+
+test("페이스 · 거리는 기록으로 맞출 때만", () => {
+  assert.ok(menuOf(rec(52), 40).every((item) => item.km !== null && item.pace));
+  assert.ok(menuOf(mins(10), 40).every((item) => item.km === null && !item.pace && item.rows.every((row) => !row.pace)));
+});
+
+test("담기: 하루 러닝 하나(있으면 바뀜), 근력은 여럿 · 같은 루틴 한 번", () => {
+  const ability = rec(52);
+  const [easy, tempo] = menuOf(ability, 40);
+  let days = putRun(emptyDays(), TODAY, easy, TODAY, NOW);
+  days = putRun(days, TODAY, tempo, TODAY, NOW);
+  days = putGym(putGym(putGym(days, TODAY, gymItem("coreA", 10), NOW), TODAY, gymItem("coreA", 10), NOW), TODAY, gymItem("leg", 10), NOW);
+  const cell = dayCell(TODAY, input(days));
+  assert.equal(cell.run.item.name, tempo.name);
+  assert.equal(cell.run.item.key, tempo.key);
+  assert.equal(cell.extra.length, 0);
+  assert.deepEqual(cell.gyms.map((gym) => gym.id), ["coreA", "leg"]);
+  assert.equal(cell.min, 40 + cell.gyms.reduce((sum, gym) => sum + gym.min, 0));
+});
+
+test("옮기기: 오늘 이후끼리는 자리를 바꾸고, 지난날 것은 가져오기만", () => {
+  const ability = rec(52);
+  const [easy, tempo] = menuOf(ability, 40);
+  const tomorrow = addDaysIso(TODAY, 1);
+  const past = addDaysIso(TODAY, -1);
+  let days = putRun(putRun(emptyDays(), TODAY, easy, TODAY, NOW), tomorrow, tempo, TODAY, NOW);
+  const id = partsOf(days, tomorrow).runs[0].id;
+  const swapped = putRun(days, TODAY, tempo, TODAY, NOW, { date: tomorrow, blockId: id });
+  assert.equal(dayCell(TODAY, input(swapped)).run.item.name, tempo.name);
+  assert.equal(dayCell(tomorrow, input(swapped)).run.item.name, easy.name);
+  days = putRun(emptyDays(), past, tempo, TODAY, NOW);
+  const moved = moveDay(putRun(days, TODAY, easy, TODAY, NOW), past, TODAY, TODAY, NOW);
+  assert.equal(dayCell(TODAY, input(moved)).run.item.name, tempo.name);
+  assert.equal(dayCell(past, input(moved)).empty, true);
+});
+
+test("빼기 · 비우기 뒤에는 빈 줄이 남지 않고 한 번에 되돌릴 값이 남아요", () => {
+  const item = menuOf(rec(52), 30)[0];
+  const days = putRun(emptyDays(), TODAY, item, TODAY, NOW);
+  const out = takeBlock(days, { date: TODAY, blockId: partsOf(days, TODAY).runs[0].id }, NOW + 1);
+  assert.equal(out.lines.length, 0);
+  assert.equal(out.gone.length, 1);
+  assert.deepEqual(out.undo.lines, days.lines);
+  assert.equal(clearDay(days, TODAY, NOW).lines.length, 0);
+  assert.equal(clearDay(out, TODAY, NOW), out);
+});
+
+test("프로그램에서 저절로 들어갔던 옛 블록은 보이지도 지워지지도 않아요", () => {
+  const old = { id: "pg-1", kind: "run", title: "이지 30분", min: 30, workout: { mode: "run", kind: "easy", min: 30, steps: [{ kind: "easy", min: 30, effort: 1 }], source: "program" }, program: { id: "p", week: 1, index: 0 } };
+  const warm = { id: "w1", kind: "warmup", title: "준비", min: 5 };
+  const days = { ...emptyDays(), lines: [{ id: "l1", date: TODAY, slot: null, blocks: [warm, old], updatedAt: 1 }] };
+  assert.equal(dayCell(TODAY, input(days)).empty, true);
+  const next = putRun(days, TODAY, menuOf(rec(52), 30)[0], TODAY, NOW);
+  assert.ok(next.lines[0].blocks.some((block) => block.id === "pg-1"));
+  assert.ok(next.lines[0].blocks.every((block) => block.kind !== "warmup"));
+});
+
+test("채우기: 주 2~6번, 하체 근력 다음 날은 힘든 날이 아니고 지난날은 안 건드려요", () => {
+  for (const ability of [rec(45), rec(52), rec(70), mins(2), mins(10), mins(30), mins(60)]) {
+    for (let perWeek = 2; perWeek <= 6; perWeek += 1) {
+      const plan = weekPlan({ ...ability, perWeek }, 10);
+      assert.equal(plan.filter((day) => day.run).length, perWeek);
+      assert.equal(plan.filter((day) => day.gym).length, 2, `주 ${perWeek}번 근력`);
+      plan.forEach((day, index) => { if (day.gym?.legs && plan[index + 1]?.run) assert.ok(!["iv", "ls", "tp", "rp", "hl"].includes(plan[index + 1].run.tag), `주 ${perWeek}번 ${index}`); });
+      assert.ok(plan.every((day) => !day.run || day.run.lock === 0 || day.run.lock === day.run.min));
+    }
+  }
+  const sunday = weekSunday(TODAY);
+  const days = fillWeek(emptyDays(), sunday, rec(52), 10, TODAY, NOW);
+  assert.ok(days.lines.every((line) => line.date >= TODAY && line.date <= addDaysIso(sunday, 6)));
+  const next = fillWeek(emptyDays(), addDaysIso(sunday, 7), rec(52), 10, TODAY, NOW);
+  const week = weekOf(addDaysIso(sunday, 7), input(next));
+  assert.equal(week.title, "다음 주");
+  assert.equal(week.canFill, false);
+  assert.match(week.sum, /^러닝 3 · 근력 2 · /);
+  assert.ok(week.cells.every((cell) => !cell.warn || !/인터벌|롱런/.test(cell.warn)));
+});
+
+test("지난주 그대로: 새 블록으로 옮겨 적고, 다음 주 토요일까지만 담겨요", () => {
+  const sunday = weekSunday(TODAY);
+  const nextSunday = addDaysIso(sunday, 7);
+  const days = fillWeek(emptyDays(), sunday, rec(52), 10, sunday, NOW);
+  assert.equal(weekOf(nextSunday, input(days)).canCopy, true);
+  const copied = copyLastWeek(days, nextSunday, TODAY, NOW);
+  assert.equal(partsOf(copied, nextSunday).runs.length, partsOf(days, sunday).runs.length);
+  const ids = copied.lines.flatMap((line) => line.blocks.map((block) => block.id));
+  assert.equal(new Set(ids).size, ids.length);
+  assert.equal(lastDay(TODAY), addDaysIso(nextSunday, 6));
+  assert.equal(dayCell(addDaysIso(nextSunday, 7), input(copied)).canEdit, false);
+});
+
+test("내일 인터벌 알림 · 완료 · 안 함", () => {
+  const ability = rec(52);
+  const interval = menuOf(ability, 50)[2];
+  let days = putGym(emptyDays(), TODAY, gymItem("leg", 10), NOW);
+  days = putRun(days, addDaysIso(TODAY, 1), interval, TODAY, NOW);
+  assert.equal(dayCell(TODAY, input(days)).warn, "내일 인터벌");
+  const past = addDaysIso(TODAY, -1);
+  days = putRun(days, past, interval, TODAY, NOW);
+  assert.equal(dayCell(past, input(days)).state, "missed");
+  assert.equal(dayCell(past, { ...input(days), marks: { runDates: new Set([past]), gymDates: new Set(), blockIds: new Set() } }).state, "done");
+});
+
+const program = () => { const made = makeProgram({ dist: "10k", nowSec: 52 * 60, goalSec: 48 * 60, runMin: 60, perWeek: 6, period: { kind: "weeks", weeks: 8 }, today: TODAY }); assert.ok(made.ok); return made.stored; };
+
+test("폰: 둘 다 있으면 내 훈련표가 먼저, 고르면 러닝만 바뀌고 근력은 그대로", () => {
+  const stored = program();
+  const day = [0, 1, 2, 3, 4].map((by) => addDaysIso(TODAY, by)).find((date) => programRun(stored, date));
+  const ability = rec(52);
+  const days = putGym(putRun(emptyDays(), day, menuOf(ability, 30)[0], day, NOW), day, gymItem("coreA", 10), NOW);
+  const base = { days, stored, settings: START, ability, date: day };
+  assert.equal(todayPick(base).canSwitch, true);
+  assert.equal(todayPick(base).side, "mine");
+  const other = todayView({ ...base, settings: { ...START, pick: { date: day, side: "program" } } }, "/plan/");
+  assert.equal(other.side, "program");
+  assert.equal(other.run.key, programRun(stored, day).key);
+  assert.deepEqual(other.gyms.map((gym) => gym.id), ["coreA"]);
+  assert.equal(todayPick({ ...base, settings: { ...START, pick: { date: addDaysIso(day, -1), side: "program" } } }).side, "mine");
+  assert.equal(todayPick({ ...base, settings: { ...START, skip: day } }).canSwitch, false);
+});
+
+test("폰 시간 = 본 운동 + 준비 운동 + 마무리, 타이머 줄도 같은 차례 · 같은 분", () => {
+  const ability = rec(52);
+  const days = putGym(putGym(putRun(emptyDays(), TODAY, menuOf(ability, 40)[1], TODAY, NOW), TODAY, gymItem("coreA", 10), NOW), TODAY, gymItem("wake", 10), NOW);
+  const base = { days, stored: null, settings: START, ability, date: TODAY };
+  const view = todayView(base, "/plan/");
+  assert.equal(view.totalMin, view.mainMin + 10);
+  assert.equal(view.startHref, `/plan/?run=today-${TODAY}`);
+  const line = todayLine(base);
+  assert.deepEqual(line.blocks.map((block) => block.kind), ["warmup", "strength", "run", "strength", "cooldown"]);
+  assert.equal(line.blocks.reduce((sum, block) => sum + block.min, 0), view.totalMin);
+  const off = { ...base, settings: { ...START, care: false } };
+  assert.equal(todayView(off, "/plan/").totalMin, view.mainMin);
+  assert.ok(todayLine(off).blocks.every((block) => block.kind !== "warmup" && block.kind !== "cooldown"));
+});
+
+test("빈 폰: 권하는 훈련 하나, 어제 힘들었으면 가벼운 것", () => {
+  const ability = rec(52);
+  const base = { days: emptyDays(), stored: null, settings: START, ability, date: TODAY };
+  const view = todayView(base, "/plan/");
+  assert.equal(view.empty, true);
+  assert.equal(view.startHref, "");
+  assert.equal(view.suggest.tag, "jog");
+  assert.equal(todayLine(base), null);
+  const hard = putRun(emptyDays(), addDaysIso(TODAY, -1), menuOf(ability, 50)[2], TODAY, NOW);
+  assert.equal(todayView({ ...base, days: hard }, "/plan/").suggest.tag, "rc");
+});
+
+test("한 번에 N분 눈금은 커지는 차례", () => {
+  assert.ok(RUN_STEPS.every((step, index) => index === 0 || step > RUN_STEPS[index - 1]));
+});
