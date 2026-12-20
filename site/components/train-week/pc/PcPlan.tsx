@@ -39,7 +39,7 @@ export function PcPlan({ api, day, onDay }: { api: TrainWeekApi; day: string | n
           </section>
         );
       })}
-      <PcDay api={api} cell={shown} onDay={onDay} />
+      <PcDay api={api} cell={shown} />
     </div>
   );
 }
