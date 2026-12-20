@@ -76,7 +76,7 @@ const NAME = {
   undo: /^되돌리기$/,
   fix: /^(고치기|정하기)$/,
   fill: /내 기록에 맞게 채우기/,
-  copy: /^지난주 그대로$/,
+  copy: /^(지난주|이번 주) 그대로$/,
   prev: /^(지난주|앞 주|한 주 앞으로)$/,
   next: /^(다음 주|뒤 주|한 주 뒤로)$/,
   move: /옮기기/,
@@ -924,7 +924,7 @@ async function runBrowser(name, baseOf) {
     await ok("그만두면 고르기 화면으로", await soon(async () => (await byName(page, NAME.register).count()) > 0));
   });
 
-  // 이번 주 줄: 목 · 토가 같은 "45분 이지런" 인 주의 목요일. 오늘에 든 것과 이름이 같아도 ✓ 와 빼기는 오늘 줄에서만.
+  // 이번 주 줄: 목 · 토가 같은 "40분 이지런" 인 주의 목요일. 오늘에 든 것과 이름이 같아도 ✓ 와 빼기는 오늘 줄에서만.
   for (const [title, device] of [["PC", "pc"], ["태블릿", "tablet"], ["모바일", "mobile"]]) {
     await scene(`${title} 프로그램 이번 주 줄`, device, { now: `${THU}T09:00:00+09:00`, seed: seedOf({ [DAYS_KEY]: daysOf([line(THU, [legs("b-thu")])]) }) }, async ({ page, ok, open }) => {
       await open("/train/");
@@ -937,22 +937,22 @@ async function runBrowser(name, baseOf) {
       const mark = (day, what) => seen(at(day, what).locator(".tw-add")).first();
       const said = async () => (await rows.evaluateAll((list) => list.map((item) => `${item.querySelector(".tw-prog-day").textContent} ${item.querySelector(".tw-row-t b").textContent} ${item.querySelector(".tw-add")?.hasAttribute("data-in") ? "✓" : "＋"}`))).join(" | ");
       const marked = async () => (await said()).split(" | ").filter((item) => item.endsWith("✓")).map((item) => item.slice(0, -2));
-      const RUN = "목 45분 이지런";
+      const RUN = "목 40분 이지런";
       /** 오늘(목) 러닝 줄이 ✓ 이고, ✓ 가 켜진 다른 줄도 모두 오늘 것 */
       const onlyToday = async () => { const list = await marked(); return list.includes(RUN) && list.every((item) => item.startsWith("목 ")); };
       const store0 = async () => JSON.stringify([(await store(page, DAYS_KEY)).lines, await store(page, SETTINGS_KEY)]);
-      await ok("같은 러닝이 목 · 토 두 줄에 있음(이 장면이 보는 주)", /목 45분 이지런/.test(await said()) && /토 45분 이지런/.test(await said()), said);
+      await ok("같은 러닝이 목 · 토 두 줄에 있음(이 장면이 보는 주)", /목 40분 이지런/.test(await said()) && /토 40분 이지런/.test(await said()), said);
       await ok("오늘에 하체 기초가 있어도 다른 요일 하체 기초 줄은 ＋", / 하체 기초 ＋/.test(await said()) && !/[^목] 하체 기초 ✓/.test(await said()), said);
       // 내 훈련표 쪽이면 목 줄도 ＋ 예요. 목 줄을 담아 오늘에 같은 러닝이 있게 해요.
-      if (!(await marked()).includes(RUN)) await mark("목", "45분 이지런").click();
+      if (!(await marked()).includes(RUN)) await mark("목", "40분 이지런").click();
       await ok("오늘 줄만 ✓", await soon(onlyToday), said);
       const before = await store0();
-      await mark("토", "45분 이지런").click();
+      await mark("토", "40분 이지런").click();
       await ok("토 줄을 눌러도 오늘 훈련이 안 빠짐", (await store0()) === before && await onlyToday(), said);
-      await mark("목", "45분 이지런").click();
-      await ok("오늘 줄의 ✓ 를 누르면 빠짐", await soon(async () => !(await marked()).includes(RUN) && !(await saved(page, THU)).includes("45분 이지런")), said);
-      await mark("토", "45분 이지런").click();
-      await ok("그다음 토 줄을 누르면 오늘에 담김", await soon(async () => (await saved(page, THU)).includes("45분 이지런")), async () => (await saved(page, THU)).join());
+      await mark("목", "40분 이지런").click();
+      await ok("오늘 줄의 ✓ 를 누르면 빠짐", await soon(async () => !(await marked()).includes(RUN) && !(await saved(page, THU)).includes("40분 이지런")), said);
+      await mark("토", "40분 이지런").click();
+      await ok("그다음 토 줄을 누르면 오늘에 담김", await soon(async () => (await saved(page, THU)).includes("40분 이지런")), async () => (await saved(page, THU)).join());
       await ok("담은 뒤에도 ✓ 는 오늘 줄에만", await soon(onlyToday), said);
       await ok("근력 같이: 분 없이 주 2번", /주 2번/.test(await text(panel)) && !/주 2번 · 10분/.test(await text(panel)));
     });
