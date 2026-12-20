@@ -295,13 +295,15 @@ async function runBrowser(name, baseOf) {
       const more = typeof extra === "function" ? await Promise.resolve(extra()).catch(() => "") : extra;
       problems.push(`${label}: ${what}${more ? ` — ${String(more).slice(0, 420)}` : ""}  [${await shot(`틀림${problems.length + 1}`)}]`);
     };
+    let stopped = false;
     try {
       await play({ ...made, ok, open: (path) => open(made.page, path), reload: () => reload(made.page), shot });
     } catch (error) {
+      stopped = true;
       problems.push(`${label}: 멈춤 — ${error.message.split("\n").slice(0, 3).join(" ").slice(0, 420)}  [${await shot("멈춤")}]`);
     }
-    if (made.errors.length) problems.push(`${label}: 콘솔 오류 ${made.errors.length} — ${made.errors.slice(0, 3).join(" | ")}`); else passed += 1;
-    if (made.posts.length) problems.push(`${label}: 서버로 보낸 요청 ${made.posts.slice(0, 3).join(" | ")}`); else passed += 1;
+    if (made.errors.length) problems.push(`${label}: 콘솔 오류 ${made.errors.length} — ${made.errors.slice(0, 3).join(" | ")}`); else if (!stopped) passed += 1; // 멈춘 장면은 맞음으로 세지 않음
+    if (made.posts.length) problems.push(`${label}: 서버로 보낸 요청 ${made.posts.slice(0, 3).join(" | ")}`); else if (!stopped) passed += 1;
     await made.context.close();
   }
 
