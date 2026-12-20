@@ -1,9 +1,10 @@
 /* 모바일 훈련 화면(클래스 twm-, ~767px). 시안 v5 의 PlanM · PickM · RunM · RunDetailM · TodayM.
    아래 탭(--tabs-h) 바로 위에 오늘 띠가 붙고, 고르기 판도 그 자리에서 올라와요. */
-.twm { --twm-dock: 72px; --twm-lift: 22px; --twm-tabs: calc(var(--tabs-h) + env(safe-area-inset-bottom, 0px)); margin-top: calc(var(--sp-3) * -1); -webkit-tap-highlight-color: transparent; }
+.twm { --twm-dock: 72px; --twm-lift: 22px; --twm-tabs: calc(var(--tabs-h) + env(safe-area-inset-bottom, 0px)); -webkit-tap-highlight-color: transparent; }
 /* 앱 안에서는 사이트 아래 탭이 없어요 */
 html[data-robom-app] .twm { --twm-tabs: env(safe-area-inset-bottom, 0px); --twm-lift: var(--sp-2); }
 .twm [hidden] { display: none; }
+.sh-page:has(.twm) { padding-top: 6px; }
 .twm-home, .twm-body, .twm-week, .twm-detail { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); align-content: start; }
 /* 오늘 띠가 바닥 글을 가리지 않게 */
 .sh-main:has(.twm-dock) { padding-bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom, 0px) + 72px); }
@@ -16,11 +17,6 @@ html:has(.twm-sheet) { overflow: hidden; }
 .twm-dot, .twm-line i, .twm-part i { flex: none; width: 12px; height: 12px; border-radius: var(--rad-pill); background: var(--t-strength); }
 .twm-state { display: inline-flex; align-items: center; gap: 3px; flex: none; height: 24px; padding: 0 var(--sp-2); border-radius: var(--rad-pill); background: var(--t-rest-tint); color: var(--t-rest-ink); font-size: var(--fs-tag); font-weight: 800; white-space: nowrap; }
 .twm-state[data-state="done"] { background: var(--c-ok-tint); color: var(--c-ok); }
-
-/* 360px 에서도 날 고르기 일곱 칸이 44px */
-.twm .tw-days { padding-inline: 5px; }
-.twm .tw-days-row { gap: 3px; }
-.twm .tw-days-name { padding-left: var(--sp-1); }
 
 /* ── 단추 ── */
 .twm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--tap); padding: var(--sp-1) var(--sp-4); border: 1.5px solid var(--c-line); border-radius: var(--rad-pill); background: var(--c-surface); color: var(--c-text); font-size: var(--fs-sub); font-weight: 800; line-height: var(--lh-tight); transition: transform var(--dur-press) var(--ease); }
@@ -75,6 +71,13 @@ html:has(.twm-sheet) { overflow: hidden; }
 .twm-prog { color: var(--c-text-2); font-size: var(--fs-tag); line-height: 1.35; }
 .twm-rest { color: var(--t-rest-ink); font-size: var(--fs-sub); font-weight: 800; }
 .twm-dots { display: grid; place-items: center; flex: none; width: 46px; color: var(--c-text-2); }
+
+/* 아주 좁은 폰(320px): 완료 · 안 함을 이름 아래로 내려 이름이 한 줄에 들어가게 */
+@media (max-width: 345px) {
+  .twm-main:has(.twm-state) { display: grid; grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; }
+  .twm-main .twm-state { grid-area: 2 / 1; justify-self: start; margin-left: 18px; }
+  .twm-main:has(.twm-state) .twm-min { grid-area: 1 / 2 / 3 / 3; }
+}
 
 /* ⋯ 를 누르면 줄 아래에 열려요: 날 일곱 칸(요일 자리 그대로) · 하나씩 빼기 · 더 넣기 · 비우기 */
 .twm-move { scroll-margin: calc(var(--top-h) + var(--sp-2)) 0 calc(var(--twm-tabs) + var(--twm-dock) + var(--sp-2)); display: grid; gap: var(--sp-2); margin-top: var(--sp-1); padding: 10px var(--sp-1) var(--sp-2); border: 2px solid var(--c-inverse); border-radius: 18px; background: var(--c-surface); }
