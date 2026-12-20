@@ -271,17 +271,21 @@ export function RunPanel({ api, layout }: Base) {
 
 // ── 훈련 상세 ──
 /** 순서 줄: 트랙 그림의 동그란 번호와 같은 번호 · 같은 색(track-art.css 의 구간 색). */
-function StepRows({ item }: { item: RunItem }) {
+/** 순서 줄(번호 · 이름 · 페이스). short 면 구간이 넷을 넘을 때 셋까지만 보이고 나머지는 "외 2". */
+export function StepRows({ item, short }: { item: RunItem; short?: boolean }) {
+  const rows = short && item.rows.length > 4 ? item.rows.slice(0, 3) : item.rows;
+  const left = item.rows.length - rows.length;
   const bar = (row: StepRow) => { const step = item.steps[row.n - 1]; return step ? `ta-k-${codeOf(step.kind, step.effort)}` : undefined; };
   return (
     <ol className="tw-steps">
-      {item.rows.map((row) => (
+      {rows.map((row) => (
         <li key={row.n}>
           <b className="tw-num tw-steps-n">{row.n}</b><i className={bar(row)} style={{ background: `var(--ta-c, var(--t-${row.tone}))` }} />
           <span className="tw-steps-t"><b>{row.label}</b>{row.sub && <span>{row.sub}</span>}</span>
           {row.pace ? <span className="tw-num tw-steps-p">{row.pace}</span> : row.effort && <span className="tw-lab">{row.effort}</span>}
         </li>
       ))}
+      {left > 0 && <li className="tw-steps-left">외 {left}</li>}
     </ol>
   );
 }

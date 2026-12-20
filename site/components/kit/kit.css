@@ -16,6 +16,8 @@
 .kit-dr-list { display: grid; gap: var(--sp-1); margin: 0; padding: 0; list-style: none; }
 .kit-dr-list li[data-outside] { opacity: .6; }
 .kit-dr-item { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); width: 100%; min-height: var(--tap); padding: var(--sp-1) var(--sp-3); border: 0; border-radius: var(--rad-md); background: var(--c-sunken); color: var(--c-text); font: inherit; font-size: var(--fs-sub); text-align: left; cursor: pointer; }
+.kit-pv-name { min-width: 0; font-weight: var(--fw-bold); overflow-wrap: anywhere; }
+.kit-pv-dose { flex: none; color: var(--kit-ink-2); font-family: var(--ff-num); font-weight: 700; font-variant-numeric: tabular-nums; }
 .kit-dot { display: inline-block; width: 8px; height: 8px; margin-left: var(--sp-1); border-radius: 50%; background: var(--c-accent); vertical-align: middle; }
 
 .kit-chip:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }

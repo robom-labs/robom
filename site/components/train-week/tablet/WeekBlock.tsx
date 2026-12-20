@@ -64,7 +64,7 @@ function Day({ api, cell, take, on, panel, setPanel, onOpen }: CellProps & { on:
       {cell.extra.map((run) => <RunBlock key={run.blockId} api={api} cell={cell} take={take} run={run} onOpen={onOpen} />)}
       {cell.gyms.map((gym) => <GymBlock key={gym.blockId} api={api} cell={cell} take={take} gym={gym} onOpen={onOpen} />)}
       {cell.warn && <span className="twt-warn">{cell.warn}</span>}
-      {cell.program && <span className="twt-prog">프로그램 · {cell.program.name}</span>}
+      {cell.program && <span className="twt-prog"><span>프로그램</span> <b>{cell.program.name}</b></span>}
       {cell.empty && (cell.canEdit
         ? <button type="button" className="twt-fill-day" aria-label={`${label} 담기`} aria-expanded={open === "pick"} onClick={() => toggle("pick")}><PlusMark size={24} /></button>
         : <span className="twt-rest">쉼</span>)}
