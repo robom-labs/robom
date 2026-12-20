@@ -310,12 +310,13 @@ function OnView({ api, layout, headRef, onOther, onStop }: Base & { headRef: Hea
 
 /** 프로그램 탭 전체: 등록 전 = 거리 · 기간 · 주별 미리 보기 · [등록] / 등록 뒤 = 트랙 한 바퀴 · 이번 주 줄 · 전체 보기 · 다른 프로그램 · 그만두기 · 근력 같이. */
 export function ProgramPanel({ api, layout }: Base) {
-  const [other, setOther] = useState(false);
+  const [picked, setOther] = useState<boolean | null>(null);
   const [look, setLook] = useState(1);
   const focusHead = useRef(false);
   // 등록 · 바꾸기 · 그만두기로 화면이 바뀌면 새 화면의 제목으로 초점을 옮겨요.
   const headRef: HeadRef = (node) => { if (node && focusHead.current) { focusHead.current = false; node.focus(); } };
   const { program } = api;
+  const other = picked ?? program.asked;
   // 등록한 뒤 다른 것을 고를 때 쓰는 미리 보기(값이 아직 없으면 고르기 칸만 보여요).
   const preview = program.preview ?? (program.on ? null : program);
   const weeks = preview?.weeks ?? [];

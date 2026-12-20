@@ -367,6 +367,8 @@ try {
     // ── 나머지 공개 쪽·미리 보기 쪽: 넘침과 접근성 ──
     // ㉒ §65-3: open 단계의 /premium/ · /refund/ 는 그리자마자 다른 쪽으로 넘긴다 → 여기서 빼고 scripts/e2e-page-open.mjs 가 넘김을 본다.
     const shown = publicRoutes.filter((item) => !["/", "/races/", "/places/"].includes(item) && (premiumVisible || !premiumRoutes.includes(item)));
+    // 옛 플랜 만들기(/plan/new/)도 그리자마자 훈련 › 프로그램으로 넘긴다 → 여기서는 넘김만 멈추고 화면을 잰다(넘김은 e2e-page-plan).
+    await page.addInitScript({ content: "window.__robomStay = true;" });
     for (const path of [...shown, placeRoutes[1], ...previewRoutes, "/support/", "/privacy/"]) {
       const response = await open(page, path);
       assert.equal(response?.status(), 200, `${width}: ${path} 응답`);
