@@ -26,6 +26,9 @@ const { toDayMessage, parseDayMessage } = await import("../lib/blocks/bridge.ts"
 const { lineMinutes } = await import("../lib/blocks/types.ts");
 const { saveSettings } = await import("../lib/train-week/settings.ts");
 const { readLog } = await import("../lib/records/quick.ts");
+const { startLine } = await import("../lib/blocks/kit.ts");
+const { KIT_DATA } = await import("../lib/blocks/kit-data.ts");
+const { todaySetup } = await import("../lib/blocks/kit-store.ts");
 
 const run = (over = {}) => ({ id: "r1", kind: "run", title: "40분 이지런", min: 40, workout: { mode: "run", kind: "easy", min: 40, level: 3, source: "fit", steps: [{ kind: "easy", min: 40, effort: 1 }] }, ...over });
 const gym = { id: "g1", kind: "strength", title: "코어", min: 10, moves: [{ moveId: "plank", sec: 40, sets: 2, restSec: 20 }] };
@@ -113,6 +116,22 @@ test("끝: 중간에 그만둔 블록 · 건너뛴 블록 · 저장된 줄 · �
   M.writeDone({ date: DATE, ids: ["x"], rest: false }, local);
   assert.equal(markTodayDone({ lineId: `today-${DATE}`, runs, startDay: DATE }, local), true);
   assert.deepEqual(M.parseDone(local.getItem(M.DONE_STORAGE_KEY), DATE).ids, ["x", "r1"]);
+});
+
+test("오늘 화면 바로 넣기 셋 모두: 넣으면 오늘 할 것에 나오고, 시작하면 준비 운동 · 마무리에 동작이 채워짐(블록 id 그대로)", () => {
+  for (const pick of M.QUICK_PICKS) {
+    reset();
+    const line = M.quickLine(pick, DATE, 1);
+    writeDays({ ...emptyDays(), lines: [line] });
+    const today = composeToday(DATE);
+    const main = line.blocks.filter((block) => block.kind !== "warmup" && block.kind !== "cooldown").map((block) => block.id);
+    assert.ok(main.length && main.every((id) => today?.blocks.some((block) => block.id === id)), pick);
+    const made = startLine(today, { data: KIT_DATA, setup: todaySetup(DATE), date: DATE, level: 3, recent: () => [] });
+    assert.deepEqual(made.line.blocks.map((block) => block.id), today.blocks.map((block) => block.id), pick);
+    for (const block of made.line.blocks) if (block.kind === "warmup" || block.kind === "cooldown" || block.kind === "strength") assert.ok(block.moves?.length, `${pick} ${block.title}`);
+    // 동작을 채운 뒤에도 같은 훈련으로 알아봐 이어 하기가 됨
+    assert.equal(S.sameLine(started(made.line), today), true, pick);
+  }
 });
 
 test("앱으로 넘길 때도 같은 줄", () => {
