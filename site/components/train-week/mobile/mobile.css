@@ -178,18 +178,19 @@ html:has(.twm-sheet) { overflow: hidden; }
 .twm-today ul.tw-today[data-layout] .tw-today-track { flex: 0 0 auto; height: calc(53vw - 38px); max-height: 240px; }
 .twm-today ul.tw-today[data-layout] .tw-today-track[data-one] { height: calc(53vw - 68px); }
 .twm-today .tw-track { max-width: none !important; } /* 부품이 정한 폭(288)을 카드 너비로 */
-.twm-today .tw-today-facts { flex: 4 0 76px; max-height: 160px; }
+.twm-today .tw-today-facts { flex: 4 0 76px; max-height: 216px; }
 .twm-today .tw-today .tw-steps { flex: 4 0 auto; }
 .twm-today .tw-today .tw-steps li { min-height: 42px; max-height: 88px; }
 .twm-today .tw-today .tw-steps .tw-steps-left { min-height: 20px; }
 .twm-today ul.tw-today[data-layout] > li.tw-today-gym[data-moves] { display: flex; flex-direction: column; flex: 1 0 auto; }
 .twm-today .tw-today-moves li { flex: 1 0 44px; max-height: 124px; }
-/* 키가 큰 화면: 거리 · 페이스를 두 줄로 눕혀 숫자를 더 크게 */
+/* 키가 큰 화면에 달리기 하나뿐이면 거리 · 페이스를 두 줄로 눕혀 숫자를 더 크게. 근력이나 달리기가 더 있으면 늘 나란히(아래 줄에 안 덮이게) */
 @media (min-height: 820px) {
-  .twm-today .tw-today .tw-today-facts { flex-direction: column; max-height: 248px; }
-  .twm-today .tw-today .tw-today-facts > div { flex: 1 0 60px; flex-direction: row; justify-content: space-between; padding: 0 var(--sp-4); }
-  .twm-today .tw-today .tw-today-facts dt { font-size: var(--fs-body); }
-  .twm-today .tw-today .tw-today-facts b { font-size: 2.125rem; line-height: 1.2; }
+  .twm-today .tw-today .tw-today-facts b { font-size: 1.875rem; }
+  .twm-today .tw-today:not(:has(> .tw-today-gym, > .tw-today-run ~ .tw-today-run)) .tw-today-facts { flex: 4 0 134px; flex-direction: column; max-height: 248px; }
+  .twm-today .tw-today:not(:has(> .tw-today-gym, > .tw-today-run ~ .tw-today-run)) .tw-today-facts > div { flex: 1 0 60px; flex-direction: row; justify-content: space-between; padding: 0 var(--sp-4); }
+  .twm-today .tw-today:not(:has(> .tw-today-gym, > .tw-today-run ~ .tw-today-run)) .tw-today-facts dt { font-size: var(--fs-body); }
+  .twm-today .tw-today:not(:has(> .tw-today-gym, > .tw-today-run ~ .tw-today-run)) .tw-today-facts b { font-size: 2.125rem; line-height: 1.2; }
   .twm-today .tw-today .tw-steps-t b { font-size: .9375rem; line-height: 21px; }
   .twm-today .tw-today .tw-steps-p { font-size: 1.0625rem; }
 }
