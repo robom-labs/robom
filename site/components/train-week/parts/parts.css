@@ -1,0 +1,6 @@
+/* 훈련 화면 공통 부품(클래스 tw-). 색 · 글자 크기 · 여백은 styles/tokens.css 이름만 써요. */
+.tw-ghost { position: fixed; left: 0; top: 0; z-index: var(--z-toast); display: flex; align-items: center; gap: var(--sp-2); height: 48px; padding: 0 var(--sp-4); border-radius: var(--rad-md); background: var(--c-surface); border: 2px solid var(--c-accent-strong); box-shadow: var(--elev-2); pointer-events: none; font-size: var(--fs-sub); white-space: nowrap; }
+.tw-ghost i { width: 12px; height: 12px; border-radius: 50%; }
+.tw-ghost span { color: var(--c-text-2); }
+.tw-ghost[data-out] { border-color: var(--c-line); opacity: .8; }
+html[data-tw-dragging], html[data-tw-dragging] * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
