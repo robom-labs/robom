@@ -125,7 +125,9 @@ test("화면 색 · 숫자: 달리기는 구간 종류 · 동작은 블록 색 �
   s = go(s, { type: "tick", now: at(135) }, { type: "go", now: at(140) });
   const block = s.blocks[1];
   const run = S.runNumbers(Q.view(s, at(140 + 30)), block, s.phase);
-  assert.deepEqual([run.big, run.sub, run.small[1].value], ["19:30", "이지", "19:30"]);
+  assert.deepEqual([run.big, run.sub, run.small], ["19:30", "이지", []], "구간이 하나면 같은 시간을 두 번 적지 않음");
+  const two = { phases: [block.phases[0], { ...block.phases[0], name: "쿨다운", sec: 300 }] };
+  assert.deepEqual(S.runNumbers({ ...Q.view(s, at(140 + 30)), nextPhase: two.phases[1] }, two, 0).small.map((item) => item.value), ["쿨다운 5분", "24:30"]);
   assert.equal(S.blockProgress(block, 0, 600), 0.5);
   assert.deepEqual(S.stepsOf(block), [{ kind: "easy", min: 20, effort: 1 }]);
   assert.deepEqual([S.clock(65), S.clock(3796), S.spokenTime(90), S.spokenTime(1200)], ["1:05", "1:03:16", "1분 30초", "20분"]);

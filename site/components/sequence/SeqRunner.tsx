@@ -388,17 +388,17 @@ function RunBody({ v, block, phaseIndex, now, reduced }: { v: ReturnType<typeof 
   const nums = runNumbers(v, block, phaseIndex);
   return (
     <div className="sq-body sq-run">
-      <div className="sq-track">
-        <TrackArt steps={steps} mode="live" w={300} now={now} mid={nums.big} sub={nums.sub} still={reduced} label={`${block.title} 트랙 · ${nums.sub} 남은 ${nums.big}`} />
+      <div className="sq-track sq-track--live">
+        <TrackArt steps={steps} mode="live" w={300} h={228} now={now} mid={nums.big} sub={nums.sub} still={reduced} label={`${block.title} 트랙 · ${nums.sub} 남은 ${nums.big}`} />
       </div>
-      <dl className="sq-small">
+      {nums.small.length > 0 && <dl className="sq-small">
         {nums.small.map((item) => (
           <div key={item.label}>
             <dt>{item.label}</dt>
             <dd>{item.value}</dd>
           </div>
         ))}
-      </dl>
+      </dl>}
     </div>
   );
 }

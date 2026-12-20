@@ -1,6 +1,7 @@
 "use client";
 // 오늘 훈련 카드(⑱-3 · ⑱-16 · 판 `Day` 웹 오늘 화면): 블록 줄 ① ② ③ + 블록마다 [했어요] + 큰 [시작](?run=<줄 id> → SequenceHost 진행 화면).
 // 오늘 할 것은 훈련 화면의 폰 · 타이머와 같은 한 줄(lib/train-week/today composeToday: 준비 운동 → 러닝 → 근력 → 마무리).
+// [시작]은 휴대폰에서만(타이머가 거기서만 열려요). 태블릿 · PC 는 보고 [했어요]만.
 // 비어 있으면 초보 바로 넣기 3개, 대회 날이면 대회 블록 + 흐린 준비 · 마무리 제안(저장한 대회 줄 그대로).
 import { useMemo, useSyncExternalStore, type ReactNode } from "react";
 import { A, toast } from "@/components/ui";
@@ -13,6 +14,7 @@ import { ME_STORAGE_KEY, subscribeMe } from "@/lib/me-values";
 import { PLAN_STORAGE_KEY, subscribePlan } from "@/lib/plan-store";
 import { readSettingsRaw, subscribeSettings } from "@/lib/train-week/settings";
 import { composeToday } from "@/lib/train-week/today";
+import { usePhone } from "@/lib/use-phone";
 import { weekday } from "@/lib/dates";
 import { useMyRace, useMyRaceDistance } from "@/lib/race-prefs";
 import { blockLabel, DONE_EVENT, DONE_STORAGE_KEY, fitStored, hasToDo, parseDone, QUICK_PICKS, quickLine, quickTitle, raceKm, raceLine, toggleDone, toggleRest, writeDone } from "./day-model";
@@ -94,6 +96,7 @@ export function DayCard({ todayIso, lead }: { todayIso: string; lead?: (quiet: b
   };
   const markDone = (blockId: string) => { if (!writeDone(toggleDone(done, blockId))) toast("이 기기에 저장하지 못했어요"); };
 
+  const phone = usePhone();
   const day = `${weekday(todayIso)} ${+todayIso.slice(5, 7)}/${+todayIso.slice(8, 10)}`;
   return (
     <section className="ui-card td-day" aria-labelledby="td-day-title" data-race={raceDay ? true : undefined}>
@@ -117,7 +120,7 @@ export function DayCard({ todayIso, lead }: { todayIso: string; lead?: (quiet: b
       ) : lines.length > 0 ? (
         lines.map((line) => <Line key={line.id} line={line} done={done.ids} many={lines.length > 1} onDone={markDone} onAccept={accept} />)
       ) : raceDay && km ? (
-        <Line line={raceLine({ date: todayIso, now: 0, km, label: raceLabel ?? "" })} done={[]} many={false} preview onStart={() => addAndStart(raceLine({ date: todayIso, now: Date.now(), km, label: raceLabel ?? "" }))} />
+        <Line line={raceLine({ date: todayIso, now: 0, km, label: raceLabel ?? "" })} done={[]} many={false} preview onStart={() => { const line = raceLine({ date: todayIso, now: Date.now(), km, label: raceLabel ?? "" }); if (phone) addAndStart(line); else addLine(line); }} />
       ) : (
         <ul className="td-day-quick" aria-label="오늘 바로 넣기">
           {QUICK_PICKS.map((pick) => (
@@ -141,6 +144,7 @@ function Line({ line, done, many, preview = false, onDone, onAccept, onStart }: 
   // 제안 블록은 번호 없이(＋), 나머지만 ① ② ③.
   const numbers = line.blocks.reduce<number[]>((list, block) => [...list, (list.at(-1) ?? 0) + (block.suggested ? 0 : 1)], []);
   const todo = hasToDo(line, done);
+  const phone = usePhone();
   return (
     <div className="td-day-line">
       {many && line.slot && <p className="td-day-slot">{SLOT_NAME[line.slot]}</p>}
@@ -161,8 +165,8 @@ function Line({ line, done, many, preview = false, onDone, onAccept, onStart }: 
         })}
       </ol>
       {todo && (preview && onStart
-        ? <Button variant="primary" size="lg" block className="td-day-go" onClick={onStart}>▶ 시작</Button>
-        : <Button variant="primary" size="lg" block className="td-day-go" href={runHref(line.id)}>▶ 시작</Button>)}
+        ? <Button variant="primary" size="lg" block className="td-day-go" onClick={onStart}>{phone ? "▶ 시작" : "넣기"}</Button>
+        : phone && <Button variant="primary" size="lg" block className="td-day-go" href={runHref(line.id)}>▶ 시작</Button>)}
     </div>
   );
 }

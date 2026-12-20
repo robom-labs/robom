@@ -2,7 +2,7 @@
 // 진짜 입구(오늘 · 내 플랜의 [시작])가 아직 없으니 기기 저장(robom:days:v1)에 블록 줄을 넣고 /train/?run=<줄 id> 로 연다.
 // ① 흐름(390): 시계를 빠르게 돌려 준비 → (넘어가기 창: 달리기 앞은 눌러야) → 달리기 → 새로 고침 = 저절로 멈춤 · 이어 하기 카드
 //    → 이어 하기 → 끝 10초 큰 카운트다운 → 근력 → (집 안끼리 10초 저절로) → 마무리 → 끝 → 기기 기록 1개 · 느낌 · 이어 하기 지움
-// ② 11 크기(폰 320 · 360 · 390 · 430 / 태블릿 768 · 800 · 820 / 가로 1024 · 1180 · 1280 / PC 1440): 시작 전 · 동작 · 넘어가기 · 달리기 · 멈춤 · 이어 하기 카드 · 끝
+// ② 휴대폰 9 크기(세움 320 · 360 · 390 · 430 · 접는 폰 600 / 눕힘 568 · 740 · 844 · 932). 타이머는 휴대폰에서만 열려요: 시작 전 · 동작 · 넘어가기 · 달리기 · 멈춤 · 이어 하기 카드 · 끝
 //    화면마다 가로 넘침 0 · 글자 겹침 · 잘림 · 상자 밖 · 12px 아래 0(fitcheck) · 단추 겹침 0 · 단추 44px · 단추 글자 가운데(1.5px) · 아래 단추가 본문을 가리지 않음.
 // 먼저 `npm run build && node scripts/prerender-static.mjs` 가 돌아 있어야 한다.
 import assert from "node:assert/strict";
@@ -34,7 +34,7 @@ const LINE = {
   ],
 };
 const DAYS = JSON.stringify({ v: 1, lines: [LINE], gone: [], mine: [], undo: null });
-const SIZES = [[320, 568], [360, 740], [390, 844], [430, 932], [768, 1024], [800, 1280], [820, 1180], [1024, 768], [1180, 820], [1280, 800], [1440, 900]];
+const SIZES = [[320, 568], [360, 740], [390, 844], [430, 932], [600, 960], [568, 320], [740, 360], [844, 390], [932, 430]];
 const HARD = new Set(["clip", "spill", "overlap", "small", "img", "cover"]);
 
 const watchErrors = (page) => {
@@ -45,7 +45,7 @@ const watchErrors = (page) => {
 };
 
 async function newContext(browser, width, height, reducedMotion) {
-  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion, hasTouch: width < 768 });
+  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion, hasTouch: true, isMobile: true });
   await stubKmaWeather(context);
   await context.clock.install({ time: T0 });
   // 블록 줄은 처음 한 번만 넣는다(새로 고침에서 이어 하기 자리를 지우지 않게 days 만).
@@ -123,7 +123,8 @@ async function check(page, name, sel = ".sq") {
       if (Math.abs((t.left + t.right) / 2 - (r.left + r.right) / 2) > 1.5 || Math.abs((t.top + t.bottom) / 2 - (r.top + r.bottom) / 2) > 1.5) out.push(`글자 가운데 아님 ${el.textContent.trim()}`);
     }
     const body = root.querySelector(".sq-body"); const ctrl = root.querySelector(".sq-ctrl");
-    if (body && ctrl && shown(ctrl) && body.getBoundingClientRect().bottom > ctrl.getBoundingClientRect().top + 1) out.push("아래 단추가 본문을 가림");
+    // 눕히면 단추가 옆에 있어요(옆으로도 겹칠 때만 가린 것)
+    if (body && ctrl && shown(ctrl) && body.getBoundingClientRect().right > ctrl.getBoundingClientRect().left + 1 && body.getBoundingClientRect().bottom > ctrl.getBoundingClientRect().top + 1) out.push("아래 단추가 본문을 가림");
     return out;
   }, sel);
   assert.deepEqual(geo, [], `${name}: ${geo.join(" / ")}`);
@@ -212,7 +213,7 @@ try {
     await context.close();
   }
 
-  // ── ② 11 크기 겹침 · 잘림 ──
+  // ── ② 휴대폰 9 크기 겹침 · 잘림 ──
   for (const [width, height] of SIZES) {
     const context = await newContext(browser, width, height, "reduce");
     const page = await context.newPage();
@@ -224,27 +225,42 @@ try {
     await page.getByRole("button", { name: "▶ 시작" }).click();
     await waitStatus(page, "block");
     soft += await check(page, `동작 ${tag}`); checks += 1;
-    if (width === 390 || width === 1440) await page.screenshot({ path: resolve(shotsDir, `move-${tag}.png`) });
+    if (width === 390 || width === 844) await page.screenshot({ path: resolve(shotsDir, `move-${tag}.png`) });
     await forward(page, 21);
     await waitStatus(page, "gap");
     soft += await check(page, `넘어가기 ${tag}`); checks += 1;
-    if (width === 390 || width === 820) await page.screenshot({ path: resolve(shotsDir, `gap-${tag}.png`) });
+    if (width === 390 || width === 844) await page.screenshot({ path: resolve(shotsDir, `gap-${tag}.png`) });
     await page.getByRole("button", { name: "▶ 시작" }).click();
     await waitStatus(page, "block");
     soft += await check(page, `달리기 ${tag}`); checks += 1;
+    // 달리는 중에는 트랙과 남은 시간이 화면 한가운데: 위 제목과 아래 단추 사이의 가운데에서 크게 벗어나지 않고, 글자가 본문 너비의 1/3 이상.
+    const mid = await page.evaluate(() => {
+      const box = (sel) => document.querySelector(sel).getBoundingClientRect();
+      const body = box(".sq-body"); const track = box(".sq-track--live .ta"); const num = box(".sq-track--live .ta-mid");
+      return { off: Math.abs((num.left + num.right) / 2 - (body.left + body.right) / 2), inside: track.top >= body.top - 1 && track.bottom <= body.bottom + 1, big: num.width / Math.min(body.width, track.height * 1.35) };
+    });
+    assert.ok(mid.off < 3 && mid.inside && mid.big > 0.3, `달리기 가운데 ${tag} ${JSON.stringify(mid)}`);
     await page.getByRole("button", { name: "멈춤" }).click();
     await waitStatus(page, "paused");
     soft += await check(page, `멈춤 ${tag}`); checks += 1;
     await reloadSettled(page);
     soft += await check(page, `이어 하기 카드 ${tag}`, ".sq-resume"); checks += 1;
+    if (width === 390) {
+      // 같은 화면을 넓히면(태블릿 · PC 크기) 이어 하기는 없고 저장만
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await page.getByRole("button", { name: "▶ 이어 하기" }).waitFor({ state: "detached" });
+      assert.equal(await page.getByRole("button", { name: "여기까지 저장" }).count(), 1, "PC: 여기까지 저장만");
+      await page.setViewportSize({ width, height });
+      await page.getByRole("button", { name: "▶ 이어 하기" }).waitFor();
+    }
     await page.getByRole("button", { name: "여기까지 저장" }).click();
     await waitStatus(page, "done");
     soft += await check(page, `끝 ${tag}`); checks += 1;
-    if (width === 390 || width === 1440) await page.screenshot({ path: resolve(shotsDir, `done-${tag}.png`) });
+    if (width === 390 || width === 844) await page.screenshot({ path: resolve(shotsDir, `done-${tag}.png`) });
     assert.deepEqual(errors, [], `${tag} 오류: ${errors.join(" / ")}`);
     await context.close();
   }
-  console.log(`sequence (${browserName}): 흐름(준비 → 눌러야 → 달리기 → 새로 고침 · 이어 하기 → 카운트다운 → 근력 → 10초 저절로 → 마무리 → 끝 · 기록 1 · 느낌) · 11 크기 × 7 화면 = ${checks}번 겹침 · 잘림 0 (참고: 짧은 말 줄바꿈 등 ${soft})`);
+  console.log(`sequence (${browserName}): 흐름(준비 → 눌러야 → 달리기 → 새로 고침 · 이어 하기 → 카운트다운 → 근력 → 10초 저절로 → 마무리 → 끝 · 기록 1 · 느낌) · 휴대폰 9 크기 × 7 화면 = ${checks}번 겹침 · 잘림 0 (참고: 짧은 말 줄바꿈 등 ${soft})`);
 } finally {
   await browser.close();
   server?.close();

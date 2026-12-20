@@ -28,8 +28,8 @@ export function TodayScreen({ api, onClose, onPick }: { api: TrainWeekApi; onClo
         )}
       </header>
       <SideTabs api={api} layout="mobile" />
-      {/* PC 폰 안쪽과 같은 모양: 이름 → 큰 트랙 → 거리 · 페이스 큰 숫자(구간이 여럿이면 구간 줄), 근력만 있으면 동작 줄 */}
-      <TodayList api={api} layout="pc" />
+      {/* 시안대로: 달리기가 한가운데(큰 트랙 → 이름 → 세기 · 거리 · 페이스), 담긴 줄은 그 아래 작게. 근력만 있으면 동작 줄 */}
+      <TodayList api={api} layout="mobile" />
       <button type="button" className="twm-more" onClick={() => onPick(api.today)}><PlusIcon size={18} />{view.empty ? "다른 훈련 고르기" : "더 담기"}</button>
       <CareLine api={api} layout="mobile" />
       {!view.empty && <div className="twm-today-go"><StartButton api={api} layout="mobile" /></div>}

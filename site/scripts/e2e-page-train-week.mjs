@@ -618,7 +618,19 @@ async function runBrowser(name, baseOf) {
     await ok("그만둔 것이 새로 고침 뒤에도 남음", (await part(page, "side-tabs").count()) === 0);
   });
 
-  await scene("PC 시작", "pc", {}, async ({ page, ok, open }) => {
+  // 타이머와 [시작]은 휴대폰에서만: PC · 태블릿은 짜고 보는 화면
+  for (const [name, device] of [["PC", "pc"], ["태블릿", "tablet"]]) await scene(`${name}에는 시작 없음`, device, {}, async ({ page, ok, open }) => {
+    for (const path of ["/train/", "/plan/"]) {
+      await open(path);
+      await ok(`${path} 오늘 훈련이 보임`, await soon(async () => /이지런/.test(await text(page.locator("main")))));
+      await ok(`${path} 시작 없음`, (await page.locator('main a[href*="run="]').count()) === 0 && (await part(page, "start").count()) === 0);
+    }
+    await page.goto(`${baseUrl}/train/?run=today-${WED}`, { waitUntil: "load" });
+    await ok("받은 시작 주소는 휴대폰에서 하라고 알림", await soon(async () => /시작은 휴대폰에서 해요/.test(await text(page.locator("body")))));
+    await ok("타이머는 안 열림", (await page.locator(".sq").count()) === 0 && !/run=/.test(page.url()), page.url());
+  });
+
+  await scene("모바일 시작", "mobile", {}, async ({ page, ok, open }) => {
     await open("/train/");
     await part(page, "start").first().click();
     const timer = page.locator('.sq[role="dialog"], .sq').first();
@@ -660,7 +672,7 @@ async function runBrowser(name, baseOf) {
     await ok("빈 폰에는 시작이 없음", (await part(page, "start").count()) === 0);
     await byName(await phone(page), /담기/).first().click();
     await ok("한 번 눌러 담음", await soon(async () => (await saved(page, WED)).length === 1), async () => (await saved(page, WED)).join());
-    await ok("담으면 시작이 나옴", await soon(async () => (await part(page, "start").count()) > 0));
+    await ok("담으면 폰 한가운데에 큰 트랙과 이름", await soon(async () => /이지런/.test(await text((await phone(page)).locator(".tw-hero-name")))));
     await reload();
     await ok("새로 고침 뒤에도 남음", (await saved(page, WED)).length === 1);
   });

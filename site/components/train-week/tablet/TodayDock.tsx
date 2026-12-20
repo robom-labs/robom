@@ -1,5 +1,6 @@
 "use client";
-// 태블릿 아래 넓은 띠(늘 붙어 있음): 이번 주 7칸 + 오늘 할 일 + [시작]. 오늘 할 일을 누르면 띠 위로 오늘 화면이 펼쳐져요.
+// 태블릿 아래 넓은 띠(늘 붙어 있음): 이번 주 7칸 + 오늘 할 일. [시작]은 휴대폰에서만이라, 눕힌 휴대폰이 이 화면을 볼 때만 나와요.
+// 오늘 할 일을 누르면 띠 위로 오늘 화면이 펼쳐져요.
 // 7칸과 오늘 칸은 끌어 놓는 곳이에요. 펼친 동안에도 띠는 그대로 있어, 오늘 것을 다른 날로 끌 수 있어요.
 import { useEffect, useRef, type RefObject } from "react";
 import { IconChevronDown, IconClose } from "@/components/icons";
@@ -7,6 +8,7 @@ import { codeOf } from "@/components/train/track-geometry";
 import { A } from "@/components/ui/A";
 import { paceSplit } from "@/lib/train-week/item";
 import type { DayCell, TodayView, TrainWeekApi } from "@/lib/train-week/types";
+import { usePhone } from "@/lib/use-phone";
 import { useDragState } from "../drag";
 import { CareLine, SideTabs, StartButton, TodayList, UndoBar } from "../parts";
 import { dayLabel, swapText } from "./bits";
@@ -36,6 +38,7 @@ export function TodayDock({ api, open, setOpen, boxRef, onDay }: { api: TrainWee
   const hot = !!active && !mine;
   const swap = hot && active.kind === "run" && view.run && view.run.key !== active.item.key ? swapText(view.run.name) : "";
   const first = view.run ?? view.gyms[0] ?? null;
+  const phone = usePhone();
   const undo = api.canUndo && !open && !active; // 펼친 오늘에는 제 머리줄에 있어요
   const restGyms = view.run ? view.gyms.length : view.gyms.length - 1;
   return (
@@ -54,7 +57,7 @@ export function TodayDock({ api, open, setOpen, boxRef, onDay }: { api: TrainWee
         {!hot && <IconChevronDown size={20} className="twt-now-ic" />}
       </button>
       {undo && <UndoBar api={api} />}
-      {view.startHref && <A className="twt-go" data-tw-drop="phone" href={view.startHref} data-done={view.done || undefined} aria-label={view.done ? "다시 시작" : `시작, 모두 ${view.totalMin}분`}>{view.done ? "다시" : "시작"}</A>}
+      {phone && view.startHref && <A className="twt-go" data-tw-drop="phone" href={view.startHref} data-done={view.done || undefined} aria-label={view.done ? "다시 시작" : `시작, 모두 ${view.totalMin}분`}>{view.done ? "다시" : "시작"}</A>}
     </div>
   );
 }
@@ -95,7 +98,7 @@ function TodayParts({ view }: { view: TodayView }) {
   );
 }
 
-/** 띠 위로 펼친 오늘 화면: 왼쪽 할 일(트랙 · 근력) · 오른쪽 시간 · 준비 운동 · [시작]. */
+/** 띠 위로 펼친 오늘 화면: 왼쪽 할 일(트랙 · 근력) · 오른쪽 시간 · 구간 · 준비 운동. */
 export function TodaySheet({ api, onClose }: { api: TrainWeekApi; onClose: () => void }) {
   const box = useRef<HTMLDivElement | null>(null);
   const { active } = useDragState();

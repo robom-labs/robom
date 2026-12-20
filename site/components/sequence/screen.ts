@@ -123,14 +123,14 @@ export function stepsOf(block: Pick<SeqBlock, "phases">): Step[] {
   return block.phases.map((phase) => ({ kind: phase.kind ?? (phase.type === "rest" ? "walk" : "easy"), min: phase.sec / 60, effort: phase.effort ?? 1 }));
 }
 
-/** 달리기 · 걷기 블록: 큰 숫자 하나 + 작은 숫자 둘. */
+/** 달리기 · 걷기 블록: 큰 숫자 하나 + 작은 숫자 둘. 구간이 하나뿐이면 작은 숫자가 큰 숫자와 같아서 없애고 트랙을 더 크게. */
 export function runNumbers(view: Pick<SeqView, "phase" | "left" | "nextPhase">, block: Pick<SeqBlock, "phases">, phaseIndex: number) {
   const phase = view.phase;
   const after = block.phases.slice(phaseIndex + 1).reduce((sum, item) => sum + item.sec, 0);
   return {
     big: clock(view.left),
     sub: phase ? `${phase.name}${phase.reps > 1 ? ` ${phase.rep}/${phase.reps}` : ""}` : "",
-    small: [
+    small: block.phases.length < 2 ? [] : [
       { label: "다음", value: view.nextPhase ? `${view.nextPhase.name} ${view.nextPhase.goal ?? spokenTime(view.nextPhase.sec)}` : "끝" },
       { label: "남은 시간", value: clock(view.left + after) },
     ],

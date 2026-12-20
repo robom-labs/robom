@@ -32,6 +32,8 @@ export type TrackArtProps = {
   mode?: TrackArtMode;
   /** 설계 너비(px). 그림은 부모 너비에 맞춰 늘고 줄지만 비율 · 줄 굵기는 이 값으로 정한다. mini 72 미만 = 고리만. */
   w?: number;
+  /** live: 그림 높이(설계 px). 없으면 너비의 0.62. 폰 전체 화면에서는 더 높게 그려 가운데를 채워요. */
+  h?: number;
   /** 구간 길이(시간)를 잴 페이스. 없으면 중급 기준(10K 55분). */
   paces?: PaceSet;
   /** 가운데 글자. mini 는 없으면 "총 분". live 는 큰 시간("1:12"). */
@@ -189,7 +191,8 @@ function Flat({ segs, w, h: fixedH, id, live, now, mid, sub }: { segs: Seg[]; w:
   const cur = live && now >= 0 ? segAt(segs, now) : -1;
   const lwd = Math.max(1.6, w * 0.013);
   const [num, unit] = mid ? splitMid(mid) : ["", ""];
-  const fs = Math.min(Ri * 1.28, S > 0 ? S * 0.46 : Ri);
+  // 달리는 중에는 안쪽 빈 곳을 꽉 채우게(글자 수에 맞춰), 나머지는 곧은 부분 안에 들어가게.
+  const fs = live ? Math.min(Ri * 1.2, ((S + 2 * Ri) * 0.82) / (Math.max(4, num.length) * 0.48)) : Math.min(Ri * 1.28, S > 0 ? S * 0.46 : Ri);
   const ufs = Math.max(12.5, fs * 0.52);
   const curSeg = cur >= 0 ? segs[cur] : null;
   const curSpan = curSeg ? drawSpan(curSeg, gap, minf) : null;
@@ -250,12 +253,12 @@ function Flat({ segs, w, h: fixedH, id, live, now, mid, sub }: { segs: Seg[]; w:
   );
 }
 
-export function TrackArt({ steps, size, mode, w, paces = DEFAULT_PACES, mid, sub, now, noPins, still, label, className }: TrackArtProps) {
+export function TrackArt({ steps, size, mode, w, h, paces = DEFAULT_PACES, mid, sub, now, noPins, still, label, className }: TrackArtProps) {
   const kind: TrackArtSize = size ?? sizeOf(mode, w);
   const fixed = kind === "live" ? null : TRACK_SIZES[kind];
   // 크기를 주면 정한 px, 옛 mode 로 w 를 준 곳만 그 w 를 그대로(깨지지 않게).
   const width = size || w == null ? fixed?.w ?? w ?? DEFAULT_W.live : w;
-  const height = size || w == null ? fixed?.h : undefined;
+  const height = kind === "live" ? h : size || w == null ? fixed?.h : undefined;
   const { segs, totalSec } = segments(steps, paceOf(paces));
   const id = stableId(steps, `${kind}${width}`);
   const center = (kind === "card" || kind === "chip") && mid === undefined && totalSec > 0 ? `${Math.round(totalSec / 60)}분` : mid;

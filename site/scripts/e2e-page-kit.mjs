@@ -98,7 +98,7 @@ const server = externalBase ? null : await startStaticServer({ port });
 const browserName = process.env.BROWSER === "webkit" ? "webkit" : "chromium";
 const browser = await (browserName === "webkit" ? webkit : chromium).launch(process.env.PW_EXECUTABLE_PATH ? { executablePath: process.env.PW_EXECUTABLE_PATH } : {});
 try {
-  for (const [width, height] of [[390, 844], [1440, 900]]) {
+  for (const [width, height] of [[390, 844], [360, 640]]) { // 타이머는 휴대폰에서만
     const tag = `${width}`;
     // ① 칩을 바꾸면 목록이 바뀜.
     {
