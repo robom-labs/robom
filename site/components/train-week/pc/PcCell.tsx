@@ -15,7 +15,7 @@ export function PcCell({ api, cell, on, picking, onPick, onAdd }: Props) {
   const add = (event: React.MouseEvent<HTMLButtonElement>) => { event.stopPropagation(); onAdd(event.currentTarget); };
   return (
     <div
-      className="twp-cell" role="group" aria-label={`${label}${cell.isToday ? " 오늘" : ""}`}
+      className="twp-cell" data-date={cell.date} role="group" aria-label={`${label}${cell.isToday ? " 오늘" : ""}`}
       data-tw-drop={cell.canEdit ? cell.date : undefined}
       data-today={cell.isToday || undefined} data-past={cell.isPast || undefined} data-on={(on && !cell.empty) || undefined} data-picking={picking || undefined}
       data-hot={(active && cell.canEdit) || undefined} data-over={(active && over === cell.date) || undefined}
@@ -33,7 +33,7 @@ export function PcCell({ api, cell, on, picking, onPick, onAdd }: Props) {
       {cell.warn && <span className="twp-warn">{cell.warn}</span>}
       {cell.empty && cell.canEdit && <button type="button" className="twp-add-big" aria-label={`${label} 훈련 담기`} aria-expanded={picking} onClick={add}><Ic name="plus" size={24} w={2.2} /></button>}
       {cell.empty && !cell.canEdit && cell.isPast && cell.state !== "done" && <span className="twp-rest">쉼</span>}
-      {cell.program && <span className="twp-prog">프로그램 · {cell.program.name}</span>}
+      {cell.program && <span className="twp-prog"><i>프로그램<b className="sr-only"> · </b></i><Name name={cell.program.name} /></span>}
       {cell.min > 0 && <span className="twp-tot"><b>{cell.min}</b>분</span>}
     </div>
   );
@@ -41,13 +41,13 @@ export function PcCell({ api, cell, on, picking, onPick, onAdd }: Props) {
 
 /** 이름은 칸 너비에 한 줄로. 길면 "800m 인터벌 / × 4" · "10km / 대회 페이스주" 처럼 뜻이 이어지는 조각끼리만 나눠요. */
 const pieces = (name: string) => name.replace(/ (?=[+×·] )/g, "\n").replace(/(인터벌|페이스) (?=\d)/g, "$1\n").replace(/(\d(?:km|m|분)) (?=대회 페이스주|회복 걷기|쉐이크아웃런)/g, "$1\n").split("\n");
-const Name = ({ name }: { name: string }) => <b>{pieces(name).map((piece, index) => <Fragment key={index}>{index > 0 && " "}<span>{piece}</span></Fragment>)}</b>;
+const Name = ({ name }: { name: string }) => pieces(name).map((piece, index) => <Fragment key={index}>{index > 0 && " "}<span>{piece}</span></Fragment>);
 
 /** 칩 전체가 이름 단추(어디를 잡아도 끌려요). × 는 이름 줄을 덮지 않게 분 줄 오른쪽에. */
 function Chip({ name, min, label, onPick, onOut }: { name: string; min: number; label: string; onPick: () => void; onOut?: () => void }) {
   return (
     <>
-      <button type="button" className="twp-name" onClick={(event) => { event.stopPropagation(); onPick(); }}><Name name={name} /><span className="twp-min">{min}분</span></button>
+      <button type="button" className="twp-name" onClick={(event) => { event.stopPropagation(); onPick(); }}><b><Name name={name} /></b><span className="twp-min">{min}분</span></button>
       {onOut && <button type="button" className="twp-x" data-nodrag="" aria-label={`${label} ${name} 빼기`} onClick={(event) => { event.stopPropagation(); onOut(); }}><Ic name="x" size={14} w={2.2} /></button>}
     </>
   );
