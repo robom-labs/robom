@@ -100,11 +100,10 @@
 .twp-phone-col { position: sticky; top: calc(var(--top-h) + 12px); width: var(--phone); }
 .twp-phone-cap { display: flex; align-items: center; gap: 6px; height: 40px; color: var(--c-text-2); font-size: var(--fs-sub); font-weight: var(--fw-bold); }
 /* 낮은 창에서도 [시작]과 이번 주 칸이 함께 보이게 폰 키를 창에 맞춰요 */
-.twp-phone { height: clamp(540px, calc(100vh - var(--top-h) - 222px), 640px); padding: 10px; border-radius: 46px; background: var(--c-inverse); box-shadow: var(--elev-2); transition: background var(--dur-press), transform .15s var(--ease), box-shadow .15s; }
+.twp-phone { display: grid; min-height: clamp(520px, calc(100vh - var(--top-h) - 222px), 564px); padding: 10px; border-radius: 46px; background: var(--c-inverse); box-shadow: var(--elev-2); transition: background var(--dur-press), transform .15s var(--ease), box-shadow .15s; }
 .twp-phone[data-hot] { background: var(--c-accent); box-shadow: 0 0 0 5px color-mix(in srgb, var(--c-accent-strong) 18%, transparent), var(--elev-2); }
 .twp-phone[data-over] { background: var(--c-accent-strong); box-shadow: 0 0 0 6px color-mix(in srgb, var(--c-accent-strong) 26%, transparent), var(--elev-2); transform: scale(1.02); }
-.twp-scr { display: flex; flex-direction: column; gap: 6px; height: 100%; padding: var(--sp-4) 10px 12px; border-radius: 36px; background: var(--c-bg); overflow: hidden auto; scrollbar-width: none; }
-.twp-scr::-webkit-scrollbar { display: none; }
+.twp-scr { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: var(--sp-4) 10px 12px; border-radius: 36px; background: var(--c-bg); overflow: hidden; }
 .twp-scr > * { flex: none; }
 .twp-ph-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 2px var(--sp-2); padding: 0 var(--sp-2); }
 .twp-ph-head > div:first-child span { color: var(--c-text-2); font-size: var(--fs-tag); font-weight: var(--fw-bold); white-space: nowrap; }
@@ -116,6 +115,22 @@
 .twp-scr > .tw-today { flex: 1 0 auto; }
 .twp-scr :is(.tw-today-run, .tw-today-empty, .tw-today-drop[data-kind="run"], .tw-today-gym[data-big]) { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; }
 .twp-scr .tw-today-track { flex: 1 0 auto; display: grid; align-items: center; }
+/* 빈 폰에서 바로 담는 세 줄 */
+.twp-ph-quick { display: grid; gap: 6px; }
+.twp-ph-quick button { display: flex; align-items: center; gap: var(--sp-2); width: 100%; min-height: 50px; padding: 0 var(--sp-3); border: 1px solid var(--c-line); border-radius: var(--rad-md); background: var(--c-surface); font-size: var(--fs-sub); font-weight: var(--fw-heavy); text-align: left; cursor: pointer; }
+.twp-ph-quick button:hover { background: var(--c-hover); }
+.twp-ph-quick i { flex: none; width: 12px; aspect-ratio: 1; border-radius: 50%; }
+.twp-ph-quick i + span { flex: 1; min-width: 0; }
+.twp-ph-quick .twp-ic { color: var(--c-accent-ink); }
+/* 순서 · 동작 줄(트랙 번호와 같은 동그란 번호) */
+.twp-ph-rows { display: grid; gap: 4px; }
+.twp-ph-rows li { display: flex; align-items: center; gap: var(--sp-2); min-height: 42px; padding: 4px var(--sp-3) 4px 10px; border: 1px solid var(--c-line); border-radius: var(--rad-md); background: var(--c-surface); font-size: var(--fs-tag); font-weight: var(--fw-heavy); }
+.twp-ph-n { display: grid; place-items: center; flex: none; width: 24px; aspect-ratio: 1; border-radius: 50%; background: var(--c-text); color: var(--c-surface); font-family: var(--ff-num); font-style: italic; font-size: var(--fs-sub); }
+.twp-ph-rows[data-kind="gym"] .twp-ph-n { background: var(--t-strength); }
+.twp-ph-rows i { flex: none; align-self: stretch; width: 5px; border-radius: 3px; }
+.twp-ph-rows span { flex: 1; min-width: 0; }
+.twp-ph-rows em { flex: none; color: var(--c-text-2); font-family: var(--ff-num); font-size: var(--fs-sub); font-weight: var(--fw-bold); }
+.twp-ph-rows[data-kind="gym"] em { color: var(--t-strength-ink); font-family: inherit; font-size: var(--fs-tag); font-style: normal; }
 .twp-strip { display: grid; gap: 6px; margin-top: 10px; }
 .twp-strip h3 { color: var(--c-text-2); font-size: var(--fs-tag); font-weight: var(--fw-bold); }
 .twp-strip > div { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--sp-1); }
