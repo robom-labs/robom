@@ -124,9 +124,12 @@ export function useTrainWeek(start: Tab, races: readonly RaceLite[] = []): Train
     const after = edit(before);
     const touched = Object.keys(patch).length > 0;
     if (after === before && !touched) return;
-    const ok = (after === before || writeDays(after)) && (!touched || saveSettings(patch));
+    const wrote = after === before || writeDays(after);
+    const ok = wrote && (!touched || saveSettings(patch));
     if (!ok) failed();
-    else if (after !== before) foldRecord();
+    // 하나도 저장되지 않았으면 되돌릴 것도 없어요.
+    if (!wrote || (!ok && after === before)) return;
+    if (ok && after !== before) foldRecord();
     remember({ lines: before.lines, gone: before.gone, pick: old.pick, skip: old.skip, skipGym: old.skipGym, plan: null });
   }, [failed, foldRecord, remember]);
   const undo = useCallback(() => {
@@ -153,9 +156,10 @@ export function useTrainWeek(start: Tab, races: readonly RaceLite[] = []): Train
       if (mode === "rec") {
         const { lo, hi } = limitsOf(dist);
         const now = Math.max(lo, Math.min(hi, Math.round(patch.now)));
+        const goal = recordView(old, readMe()).goal;
         if (!saveMe({ ...readMe(), race: { km: distOf(dist).km, sec: now * 60, date: today } })) failed();
         // 목표는 그대로 두되, 적어 둔 목표가 없으면 지금 보이던 목표를 남겨요(한 칸 누를 때마다 목표가 따라 움직이지 않게).
-        if (old.goals[dist] === undefined) next.goals = { ...old.goals, [dist]: recordView(old, readMe()).goal };
+        if (old.goals[dist] === undefined) next.goals = { ...old.goals, [dist]: goal };
       } else next.run = RUN_STEPS.reduce((best, step) => (Math.abs(step - patch.now!) < Math.abs(best - patch.now!) ? step : best), RUN_STEPS[0] as number);
     }
     keep(next);

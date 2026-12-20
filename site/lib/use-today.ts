@@ -9,8 +9,27 @@ const noop = () => () => {};
 
 export { DATA_AS_OF, RENDER_DAY };
 
+// 날이 바뀌면 스스로 다시 그려요: 밤에 켜 둔 화면에서 아침에 담아도 어제 칸에 들어가지 않게.
+// 화면으로 돌아올 때 바로, 켜 둔 채면 20초 안에. 듣는 곳이 여럿이어도 시계는 하나만 돌아요.
+const dayWatchers = new Set<() => void>();
+let stopDay: (() => void) | null = null;
+const watchDay = () => {
+  let last = todayInKorea();
+  const check = () => { const now = todayInKorea(); if (now !== last) { last = now; dayWatchers.forEach((tell) => tell()); } };
+  const timer = window.setInterval(check, 20_000);
+  document.addEventListener("visibilitychange", check);
+  window.addEventListener("focus", check);
+  window.addEventListener("pageshow", check);
+  return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", check); window.removeEventListener("focus", check); window.removeEventListener("pageshow", check); };
+};
+const subscribeDay = (onChange: () => void) => {
+  dayWatchers.add(onChange);
+  stopDay ??= watchDay();
+  return () => { dayWatchers.delete(onChange); if (dayWatchers.size === 0) { stopDay?.(); stopDay = null; } };
+};
+
 export function useToday() {
-  return useSyncExternalStore(noop, () => todayInKorea(), () => RENDER_DAY);
+  return useSyncExternalStore(subscribeDay, () => todayInKorea(), () => RENDER_DAY);
 }
 
 /** 브라우저에서만 true. 서버 렌더와 첫 하이드레이션에서는 false. */
