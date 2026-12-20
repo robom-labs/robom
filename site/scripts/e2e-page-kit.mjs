@@ -152,8 +152,11 @@ try {
       // 근력 줄을 시작해 근력 블록의 [다른 동작으로].
       await openRun(page, STRENGTH_LINE.id);
       await page.getByRole("button", { name: "▶ 시작" }).click();
+      await page.getByRole("button", { name: "바로 시작" }).click();
       await page.waitForFunction(() => document.querySelector(".sq")?.getAttribute("data-status") === "block");
-      await page.locator(".sq-ctrl").getByRole("button", { name: /끝내고 다음으로$/ }).click();
+      // 하나를 통째로 넘기는 단추는 순서 판 안에.
+      await page.locator(".sq-order").click();
+      await page.locator(".sq-sheet").getByRole("button", { name: /끝내고 다음으로$/ }).click();
       await page.getByRole("button", { name: /시작/ }).first().click();
       await page.waitForFunction(() => document.querySelector(".sq")?.getAttribute("data-tone") === "strength" && document.querySelector(".sq")?.getAttribute("data-status") === "block");
       const swap = page.locator('[data-kit-act="swap"]');

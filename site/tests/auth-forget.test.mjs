@@ -46,7 +46,7 @@ test("로그아웃: 계산기 값 · 기기 훈련 기록 · 날짜별 블록 �
   assert.deepEqual([SETUP_STORAGE_KEY, RECENT_STORAGE_KEY], ["robom:strength:setup:v1", "robom:kit:recent:v1"]);
   assert.deepEqual([LOG_STORAGE_KEY, DAYS_STORAGE_KEY, SEQ_STORAGE_KEY], ["robom:log:v1", "robom:days:v1", "robom:seq:v1"]);
   assert.equal(toolStorageKey("heart"), "robom:tool:heart:v1");
-  const kept = ["robom:last-provider", "robom:seq-sound", "robom:weather:v3:seoul"];
+  const kept = ["robom:last-provider", "robom:seq-sound", "robom:run-theme", "robom:weather:v3:seoul"];
   for (const key of [...gone, ...kept]) local.setItem(key, "1");
 
   await signOut();

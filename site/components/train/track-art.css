@@ -55,11 +55,13 @@
 .ta-live .ta-ink-fill { fill: var(--c-on-accent); stroke: var(--c-on-accent); }
 .ta-live .ta-mid { fill: var(--c-on-accent); }
 .ta-sub { fill: var(--coral); font-family: var(--font); font-weight: var(--fw-heavy); }
-.ta-done .ta-c { opacity: 0.95; }
-.ta-next .ta-c { opacity: 0.3; }
+.ta-b { fill: var(--ta-c); stroke: var(--ta-c); stroke-linejoin: round; }
+.ta-edge { fill: none; stroke: var(--c-on-accent); opacity: 0.22; }
+.ta-field { fill: var(--c-on-accent); opacity: 0.035; }
+.ta-next .ta-b { opacity: 0.34; }
 .ta-glow { opacity: 0.55; }
-.ta-tail { fill: none; stroke: var(--c-on-accent); stroke-linecap: round; opacity: 0.55; }
 .ta-halo { fill: var(--c-on-accent); opacity: 0.2; transform-box: fill-box; transform-origin: center; animation: ta-pulse 1.8s ease-in-out infinite; }
+.ta-dot-edge { fill: var(--dark-1); }
 .ta-dot { fill: var(--c-on-accent); stroke: var(--coral); }
 @keyframes ta-pulse { 0%, 100% { transform: scale(0.78); } 50% { transform: scale(1.24); } }
 

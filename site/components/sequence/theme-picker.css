@@ -1,8 +1,8 @@
 /* 달리기 화면 테마 고르기. 색은 테마 변수(--rt-*, lib/run-theme)와 바깥 글자색만 써요. */
 .rtp { display: grid; gap: var(--sp-3); width: 100%; }
-.rtp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); }
-.rtp-card { display: grid; justify-items: center; gap: var(--sp-2); min-height: var(--tap); padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
-.rtp-phone { position: relative; display: grid; grid-template-rows: auto auto 1fr; justify-items: center; align-items: center; gap: 4%; box-sizing: border-box; width: 100%; max-width: 108px; aspect-ratio: 9 / 15; padding: 14% 10% 10%; overflow: hidden; border-radius: 18px; background: var(--rt-bg); outline: 2px solid color-mix(in srgb, currentColor 18%, transparent); outline-offset: 0; }
+.rtp-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-3); }
+.rtp-card { display: grid; flex: 0 1 calc((100% - 2 * var(--sp-3)) / 3); max-width: 108px; justify-items: center; gap: var(--sp-2); min-height: var(--tap); padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.rtp-phone { container-type: inline-size; position: relative; display: grid; grid-template-rows: auto auto 1fr; justify-items: center; align-items: center; gap: 4%; box-sizing: border-box; width: 100%; max-width: 108px; aspect-ratio: 9 / 15; padding: 14% 10% 10%; overflow: hidden; border-radius: 18px; background: var(--rt-bg); outline: 2px solid color-mix(in srgb, currentColor 18%, transparent); outline-offset: 0; }
 .rtp-card[aria-checked="true"] .rtp-phone { outline: 3px solid currentColor; outline-offset: 2px; }
 .rtp-glow { position: absolute; inset: 0 0 auto; height: 36%; background: linear-gradient(180deg, var(--rt-zone-orange), transparent); opacity: var(--rt-glow); }
 .rtp-track { position: relative; width: 100%; height: auto; overflow: visible; }
@@ -10,7 +10,7 @@
 .rtp-seg { stroke: var(--rt-zone-green); stroke-width: 4; }
 .rtp-seg--now { stroke: var(--rt-zone-orange); stroke-width: 8; }
 .rtp-dot { fill: var(--rt-track-now); stroke: var(--rt-track-nowRing); stroke-width: 2; }
-.rtp-num { position: relative; color: var(--rt-hero); font-family: var(--ff-num); font-size: clamp(1.75rem, 10vw, 2.5rem); font-style: italic; font-weight: 800; line-height: 1; }
+.rtp-num { position: relative; color: var(--rt-hero); font-family: var(--ff-num); font-size: 45cqw; font-style: italic; font-weight: 800; line-height: 1; }
 .rtp-ctrl { position: relative; display: flex; align-items: center; align-self: end; justify-content: space-between; width: 100%; }
 .rtp-ctrl i { width: 12px; height: 12px; border-radius: 50%; background: var(--rt-btn-side); }
 .rtp-ctrl i:nth-child(2) { width: 18px; height: 18px; background: var(--rt-btn-main); }
@@ -19,4 +19,7 @@
 .rtp-name { display: grid; font-size: var(--fs-sub); font-weight: var(--fw-heavy); line-height: 1.3; }
 .rtp-name small { font-size: var(--fs-tag); font-weight: var(--fw-bold); opacity: .78; }
 .rtp-dim { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: var(--tap); font-size: var(--fs-sub); font-weight: var(--fw-bold); cursor: pointer; }
-.rtp-dim input { /* not-tap: 누르는 곳은 줄 전체(label) */ width: 44px; height: 28px; margin: 0; accent-color: var(--green); cursor: pointer; }
+.rtp-dim input { /* not-tap: 누르는 곳은 줄 전체(label) */ appearance: none; flex: none; box-sizing: border-box; width: 52px; height: 32px; margin: 0; padding: 3px; border-radius: 16px; background: color-mix(in srgb, currentColor 26%, transparent); cursor: pointer; transition: background-color .15s var(--ease); }
+.rtp-dim input::before { content: ""; display: block; width: 26px; height: 26px; border-radius: 50%; background: var(--c-surface); transition: transform .15s var(--ease); }
+.rtp-dim input:checked { background: var(--green); }
+.rtp-dim input:checked::before { transform: translateX(20px); }

@@ -19,8 +19,7 @@ export type ReadyChips = { ids: readonly string[]; setup: KitSetup & { today: bo
 export function Hero({ text, unit, label, pop, live }: { text: string; unit?: string | null; label: string; pop?: boolean; live?: boolean }) {
   const size = { "--n": emOf(text) + (unit ? 0.36 * [...unit].length : 0) } as CSSProperties;
   return (
-    <div className="sq-hero" role={live ? "timer" : undefined} aria-label={live ? label : undefined}>
-      {!live && <span className="sr-only">{label}</span>}
+    <div className="sq-hero" role={live ? "timer" : "img"} aria-label={label}>
       <span key={pop ? text : "n"} className={pop ? "sq-hero-n sq-count" : "sq-hero-n"} style={size} aria-hidden="true">
         {[...text].map((ch, index) => <span key={`${text.length - index}${ch}`} className="sq-d">{ch}</span>)}
         {unit && <small>{unit}</small>}
@@ -58,8 +57,10 @@ export function RunBody({ v, block, phaseIndex, now, at, next, still, paused, po
         <TrackArt steps={steps} mode="live" w={330} now={now} still={still || paused} label={`${block.title} 트랙 · ${named}`} />
         <span className="sq-tag"><i aria-hidden="true" />{nums.name}{nums.rep && <b>{nums.rep}</b>}</span>
       </div>
-      <p className="sq-hero-l">{paused ? "멈춤" : nums.goal ? `${nums.goal} · 남은 시간` : "남은 시간"}</p>
-      <Hero text={pop === null ? nums.big : String(pop)} pop={pop !== null} live label={`남은 시간 ${nums.big}`} />
+      <div className="sq-left">
+        <p className="sq-hero-l">{paused ? "멈춤" : nums.goal ? `${nums.goal} · 남은 시간` : "남은 시간"}</p>
+        <Hero text={pop === null ? nums.big : String(pop)} pop={pop !== null} live label={`남은 시간 ${nums.big}`} />
+      </div>
       <Cells cells={nums.cells} onSkip={onSkip} />
     </div>
   );
@@ -152,8 +153,10 @@ export function GapPaused({ v }: { v: SeqView }) {
   return (
     <div className="sq-body sq-run">
       {run ? <div className="sq-track sq-track--live"><TrackArt steps={stepsOf(next)} mode="live" w={330} now={0} still label={`${next.title} 트랙`} /><span className="sq-tag"><i aria-hidden="true" />{next.title}</span></div> : <div className="sq-track sq-track--none"><RobomMascot height={120} /></div>}
-      <p className="sq-hero-l">멈춤</p>
-      <Hero text={String(v.minLeft)} unit="분" label={`남은 시간 ${v.minLeft}분`} />
+      <div className="sq-left">
+        <p className="sq-hero-l">멈춤</p>
+        <Hero text={String(v.minLeft)} unit="분" label={`남은 시간 ${v.minLeft}분`} />
+      </div>
       <Cells cells={[{ label: "남은 운동", value: `${v.dots.filter((dot) => dot.state === "todo").length}개` }, { label: "다음", value: BLOCK_SHORT[next.kind] }]} />
     </div>
   );
@@ -220,10 +223,8 @@ export function DoneBody({ state, saved, feel, confetti, onFeel }: { state: SeqS
       {confetti && <div className="sq-confetti" aria-hidden="true">{Array.from({ length: 22 }, (_, index) => <i key={index} style={{ "--c": confetti[index % confetti.length], "--x": `${(index * 37 + 5) % 100}%`, "--d": `${(index * 7) % 10}`, "--r": `${(index * 53) % 180}deg` } as CSSProperties} />)}</div>}
       <RobomMascot height={112} alt="로봄 러너" className="sq-cheer" />
       <p className="sq-done-t">오늘 운동 끝!</p>
-      <div className={run ? "sq-track sq-track--done" : "sq-track sq-track--ring"}>
-        {run && <TrackArt steps={stepsOf(run)} mode="live" w={330} still label="다 채운 트랙" />}
-        <span className="sq-track-min"><b style={{ "--n": emOf(clock(sum.sec)) } as CSSProperties}>{clock(sum.sec)}</b></span>
-      </div>
+      {run && <div className="sq-track sq-track--done"><TrackArt steps={stepsOf(run)} mode="live" w={330} still label="다 채운 트랙" /></div>}
+      <Hero text={clock(sum.sec)} label={`운동한 시간 ${clock(sum.sec)}`} />
       {saved && <p className="sq-chip--ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>기록에 저장됨</p>}
       <ol className="sq-sum">
         {sum.blocks.map((item) => {

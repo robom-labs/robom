@@ -298,13 +298,13 @@ export function SeqRunner({ initial, onClose, kit, rowsOf, chips }: Props) {
   const lastOne = after === null;
 
   return (
-    <div ref={dialog} className="sq" style={themeVars(theme)} data-run-theme={theme.id} data-tone={tone} data-zone={zone ?? undefined} data-status={state.status} data-cd={cd ?? undefined} role="dialog" aria-modal="true" aria-labelledby="sq-title" tabIndex={-1} onKeyDown={(event) => event.key === "Escape" && (sheet ? setSheet(null) : cd ? setCd(null) : locked ? setLockOn(false) : close())}>
+    <div ref={dialog} className="sq" style={themeVars(theme)} data-run-theme={theme.id} data-tone={tone} data-zone={zone ?? undefined} data-status={state.status} data-cd={cd ?? undefined} data-metro={(v.metronome && sound) || undefined} role="dialog" aria-modal="true" aria-labelledby="sq-title" tabIndex={-1} onKeyDown={(event) => event.key === "Escape" && (sheet ? setSheet(null) : cd ? setCd(null) : locked ? setLockOn(false) : close())}>
       <div className="sq-glow" aria-hidden="true" />
       {onRun && !reduced && <div className="sq-lines" aria-hidden="true"><i /><i /><i /><i /><i /><i /></div>}
       <div className="sq-main">
         <header className="sq-top" inert={locked}>
           {running ? <span className="sq-zicon" aria-hidden="true"><BlockIcon block={block} /></span> : <IconButton label={state.status === "done" ? "닫기" : "닫기 · 나중에 이어 하기"} onClick={close}><path d="M6 6l12 12M18 6L6 18" /></IconButton>}
-          <h2 id="sq-title">{state.status === "gap" && <span className="sq-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>}<span>{title}</span></h2>
+          <h2 id="sq-title" hidden={state.status === "done"}>{state.status === "gap" && <span className="sq-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>}<span>{title}</span></h2>
           {running && v.metronome && sound && <span className="sq-beat" aria-label={`케이던스 ${METRO_BPM}`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={NOTE} /></svg>{METRO_BPM}</span>}
           {(state.status === "ready" || (running && !onRun)) && <IconButton label={sound ? "소리 끄기" : "소리 켜기"} pressed={sound} onClick={toggleSound}><SoundPath on={sound} /></IconButton>}
           {(state.status === "ready" || state.status === "paused") && <button type="button" className="sq-theme" onClick={() => setSheet("theme")}><i aria-hidden="true" />테마</button>}

@@ -256,7 +256,7 @@ test("타이머 글: 훈련 화면의 모든 러닝에서 옛 말 0 · 거리 �
     assert.equal(blockColor(block), COLOR[TAGS[item.tag].tone], item.name);
     block.phases.forEach((phase, index) => {
       const nums = runNumbers({ phase, left: phase.sec, nextPhase: block.phases[index + 1] ?? null }, block, index);
-      const words = [nums.sub, ...nums.small.map((small) => small.value), cueSpeech({ type: "phase", index, phase })];
+      const words = [nums.name, ...nums.cells.map((cell) => cell.value), cueSpeech({ type: "phase", index, phase })];
       assert.ok(words.every((word) => word && !OLD.test(word)), `${item.name}: ${words.join(" / ")}`);
       const step = item.steps[phase.group];
       assert.equal(!!phase.goal, (phase.type === "rest" ? step.rest.m : step.m) != null, `${item.name}: 거리로 정한 구간만 거리 글`);
