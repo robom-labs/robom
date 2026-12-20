@@ -70,6 +70,8 @@ function SearchPalette({ open, onClose, hint }: { open: boolean; onClose: () => 
           enterKeyHint="search"
           onChange={(event) => { setQuery(event.target.value); setActive(0); }}
           onKeyDown={(event) => {
+            // 찾기 칸(type=search)은 글이 있으면 Esc 를 글 지우기에 써 버려서, 한 번에 닫히게 여기서 닫아요(한글 조합 중은 그대로).
+            if (event.key === "Escape" && !event.nativeEvent.isComposing) { event.preventDefault(); dialogRef.current?.close(); }
             if (event.key === "ArrowDown") { event.preventDefault(); setActive(Math.min(current + 1, results.length - 1)); }
             if (event.key === "ArrowUp") { event.preventDefault(); setActive(Math.max(current - 1, 0)); }
             if (event.key === "Enter" && results[current]) { event.preventDefault(); window.location.assign(results[current].href); }
