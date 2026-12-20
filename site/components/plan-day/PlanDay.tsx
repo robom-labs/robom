@@ -56,7 +56,8 @@ function useMeLevel(): FitLevel | null {
     read();
     window.addEventListener("robom:me", read);
     window.addEventListener("storage", read);
-    return () => { window.removeEventListener("robom:me", read); window.removeEventListener("storage", read); };
+    window.addEventListener("robom:forget", read); // 로그아웃 뒤 같은 탭에서도 빈 값으로
+    return () => { window.removeEventListener("robom:me", read); window.removeEventListener("storage", read); window.removeEventListener("robom:forget", read); };
   }, []);
   return useMemo(() => {
     const race = parseMe(raw).race;

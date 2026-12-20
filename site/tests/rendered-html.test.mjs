@@ -436,7 +436,8 @@ test("앱 틀은 묶음 4개(달리기·둘러보기·도움·나)의 메뉴·�
   assert.match(trainSide, /<div class="sh-subs" role="group" aria-label="훈련 안">[\s\S]*<a href="\/train\/" aria-current="page">러닝</);
   assert.match(trainSide, /<a href="\/train\/#strength">근력</, "메뉴 근력 = 근력 탭(21-W1)");
   assert.doesNotMatch(trainSide, /<a href="\/train\/#gym">/, "헬스 탭은 메뉴에 없고 근력 탭 아래 [헬스 기록]으로");
-  assert.match(trainSide, /<a href="\/train\/#diet">식단</);
+  assert.match(trainSide, /<a href="\/train\/#program">프로그램</);
+  assert.doesNotMatch(trainSide, /식단|#diet/, "식단은 메뉴에 없음(훈련 화면 다섯째 판)");
 });
 
 test("약관·404·환불·계정 지우기도 앱 틀(왼쪽 메뉴·아래 탭) 안에서 연다(대개편 0-B)", async () => {
