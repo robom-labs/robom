@@ -48,6 +48,8 @@ export type SeqState = {
   v: 1;
   id: string;
   lineId: string;
+  /** 오늘 줄(today-<날짜>)만: 시작할 때 줄에 든 훈련(today-line lineKey). 멈춘 뒤 훈련이 바뀌었는지 봐요. */
+  source?: string;
   /** 블록 줄의 날짜. */
   date: string;
   /** 처음 시작한 날(기록 날짜) · 지금 이어 하는 날(날 바뀜 확인). */

@@ -5,7 +5,7 @@ import { Glyph, IconClose, IconPlay } from "@/components/icons";
 import { A } from "@/components/ui/A";
 import type { GymItem, Payload, RunItem, Side, TodayGym, TrainWeekApi } from "@/lib/train-week/types";
 import { useDragState, useGrab } from "../drag";
-import { Track, runFrom, type Layout } from "./run";
+import { IconPlus, Track, runFrom, type Layout } from "./run";
 
 type Base = { api: TrainWeekApi; layout: Layout };
 const SIDES: readonly { key: Side; name: string }[] = [{ key: "mine", name: "내 훈련표" }, { key: "program", name: "프로그램" }];
@@ -113,7 +113,7 @@ export function TodayList({ api, layout }: Base) {
       {empty && !coming && (
         <li className="tw-today-empty">
           <b>훈련 담기</b>
-          {suggest && <><Track item={suggest} w={TRACK_W[layout]} quiet /><button type="button" className="tw-today-add" onClick={() => api.put({ kind: "run", item: suggest }, api.today)}>{suggest.name} 담기</button></>}
+          {suggest && <><Track item={suggest} w={TRACK_W[layout]} quiet /><button type="button" className="tw-today-add" onClick={() => api.put({ kind: "run", item: suggest }, api.today)}><IconPlus size={18} />{suggest.name} 담기</button></>}
         </li>
       )}
     </ul>
@@ -122,8 +122,8 @@ export function TodayList({ api, layout }: Base) {
 
 /** [시작 · 50분] 큰 단추(api.todayView.startHref). 비었으면 안 보여요. */
 export function StartButton({ api, layout }: Base) {
-  const { startHref, totalMin, done } = api.todayView;
-  if (!startHref) return null;
+  const { startHref, totalMin, done, empty } = api.todayView;
+  if (empty || !startHref) return null;
   return <A className="tw-start" data-layout={layout} data-done={done || undefined} href={startHref}><IconPlay size={18} strokeWidth={2.2} className="tw-start-ic" /><span>{done ? "다시 시작" : "시작"}</span><span className="tw-start-min">{totalMin}분</span></A>;
 }
 

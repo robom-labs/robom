@@ -61,15 +61,16 @@ test("todayAnswer: 한 문장 — 밤엔 내일 시각, 비엔 실내, 쉬는 �
 });
 
 test("workoutHref: 훈련 하는 법은 훈련 사전의 그 훈련으로(막다른 길 없음)", async () => {
-  const library = await readFile(new URL("../data/train-library.ts", import.meta.url), "utf8");
+  const { LIBRARY } = await import("../lib/train-week/library.ts");
+  const tagOf = new Map(LIBRARY.map((item) => [item.id, item.tag]));
+  const want = { long: "ls", easy: "jog", tempo: "tp", interval: "iv", recovery: "rc" };
   for (const kind of ["long", "easy", "tempo", "interval", "recovery"]) {
     const href = model.workoutHref({ kind, title: "x", run: true });
     const id = href.split("#")[1];
-    assert.ok(id && library.includes(`id: "${id}"`), `${kind} → ${href}`);
+    assert.equal(tagOf.get(id), want[kind], `${kind} → ${href}`);
   }
-  assert.equal(model.workoutHref({ kind: "easy", title: "러닝머신 이지 40분", run: true }), "/train/#treadmill-easy");
-  assert.ok(library.includes('id: "treadmill-easy"'));
-  assert.equal(model.workoutHref({ kind: "gymA", title: "헬스 A 25분", run: false }), "/train/#gym");
+  assert.equal(model.workoutHref({ kind: "easy", title: "러닝머신 이지 40분", run: true }), model.workoutHref({ kind: "easy", title: "x", run: true }), "러닝머신 = 이지런");
+  assert.equal(model.workoutHref({ kind: "gymA", title: "헬스 A 25분", run: false }), "/train/#strength");
 });
 
 test("exampleDay: 예시 러너 자료를 받아야만 훈련을 꺼낸다(오늘 = 일요일 칸 롱런, 내일 = 다음 주 월)", () => {

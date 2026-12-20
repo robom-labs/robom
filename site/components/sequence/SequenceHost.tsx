@@ -7,7 +7,7 @@ import { toast } from "@/components/ui";
 import { sendDayToApp, toDayMessage } from "@/lib/blocks/bridge";
 import { dayLines, daysBetween, readDays } from "@/lib/blocks/store";
 import { todayInKorea } from "@/lib/dates";
-import { continueToday, newSequence, parseSeq, resumeCard, sameLine, SEQ_STORAGE_KEY, stopHere, subscribeSeq, todayLineDate, type SeqState } from "@/lib/sequence";
+import { continueToday, lineKey, newSequence, parseSeq, resumeCard, sameLine, SEQ_STORAGE_KEY, stopHere, subscribeSeq, todayLineDate, type SeqState } from "@/lib/sequence";
 import { composeToday } from "@/lib/train-week/today";
 import { moveOf } from "./moves";
 import { BLOCK_SHORT, resumeModel } from "./screen";
@@ -63,7 +63,7 @@ function prepare(line: BlockLine, today: string, member: KitLevel): { seq: SeqSt
   for (const block of made.built) if (block.kind !== "fixed") rememberRecent(block.kind, today, block.blockId, picksOf(block.items));
   const titles = new Map(line.blocks.map((block) => [block.id, block.title]));
   return {
-    seq: newSequence(made.line, { day: today, now: Date.now(), moveOf }),
+    seq: { ...newSequence(made.line, { day: today, now: Date.now(), moveOf }), ...(todayLineDate(line.id) ? { source: lineKey(line) } : {}) },
     ready: { line, built: made.built.map((block) => ({ ...block, title: titles.get(block.blockId) ?? "" })), setup },
     kit: { setup, level },
   };

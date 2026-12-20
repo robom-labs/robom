@@ -2,9 +2,10 @@
 // 러닝 부품: 기록 한 줄 · 탭 · 러닝 목록 · 훈련 상세 · 날 고르기(러닝 부품 방).
 // 값 · 저장 · 계산은 모두 api(useTrainWeek)가 해요. 여기서는 그리고, 누르면 api 의 함수만 불러요.
 // 끌기로 되는 일(담기 · 옮기기)은 ＋ 와 달력 단추로도 같은 일을 해요. 모바일 목록 줄은 달력 단추 대신 ＋ 를 길게 눌러요.
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { IconCalendar, IconCheck, IconChevronDown, IconChevronRight, IconClock, IconRoute } from "@/components/icons";
 import { TrackArt } from "@/components/train/TrackArt";
+import { codeOf } from "@/components/train/track-geometry";
 import { SUNDAY_FIRST } from "@/lib/dates";
 import type { DayCell, DistKey, Payload, RecordView, RunItem, StepRow, Tab, TrainWeekApi } from "@/lib/train-week/types";
 import { useDragState, useGrab } from "../drag";
@@ -38,7 +39,7 @@ export function runFrom(api: TrainWeekApi, item: RunItem, date: string): From {
   return block ? { date, blockId: block.blockId } : undefined;
 }
 
-function IconPlus({ size = 22, stroke = 2.6 }: { size?: number; stroke?: number }) {
+export function IconPlus({ size = 22, stroke = 2.6 }: { size?: number; stroke?: number }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" /></svg>;
 }
 function IconMinus({ size = 18 }: { size?: number }) {
@@ -173,7 +174,7 @@ export function DayPicker({ api, payload, onDone }: { api: TrainWeekApi; payload
               const inside = api.isIn(payload, day.date);
               const has = [cell?.run?.item.name, ...(cell?.gyms.map((gym) => gym.name) ?? [])].filter(Boolean).join(", ");
               return (
-                <button key={day.date} type="button" className="tw-day" style={{ gridColumn: weekdayOf(day.date) + 1 }} data-today={day.isToday || undefined} aria-pressed={inside} aria-label={`${day.isToday ? "오늘, " : ""}${spoken(day.date)}${has ? `, ${has}` : ""}`} onClick={() => { if (!inside) api.put(payload, day.date); onDone(); }}>
+                <button key={day.date} type="button" className="tw-day" style={{ "--tw-col": weekdayOf(day.date) + 1 } as CSSProperties} data-today={day.isToday || undefined} aria-pressed={inside} aria-label={`${day.isToday ? "오늘, " : ""}${spoken(day.date)}${has ? `, ${has}` : ""}`} onClick={() => { if (!inside) api.put(payload, day.date); onDone(); }}>
                   <span>{day.isToday ? "오늘" : SUNDAY_FIRST[weekdayOf(day.date)]}</span>
                   <span className="tw-day-dots">{cell?.run && <i style={{ background: `var(--t-${cell.run.item.tone})` }} />}{!!cell?.gyms.length && <i style={{ background: "var(--t-strength)" }} />}</span>
                 </button>
@@ -205,7 +206,11 @@ function useLongPress(run: () => void, on: boolean) {
 }
 
 function Minutes({ item }: { item: RunItem }) {
-  return <span className="tw-min">{item.lock > 0 ? <><b className="tw-num">{item.lock}</b>분부터</> : <>{isWhole(item) && <small>전체</small>}<b className="tw-num">{item.min}</b>분</>}</span>;
+  return <span className="tw-min">{isWhole(item) && <small>전체</small>}<b className="tw-num">{item.lock || item.min}</b>분</span>;
+}
+/** 줄 아래 글: 세기 · 페이스. 오늘 시간이 모자란 훈련은 "60분부터". */
+function RowText({ item }: { item: RunItem }) {
+  return <><b>{item.name}</b><span>{item.lock > 0 ? <><em>{item.lock}분부터</em> · {item.effort}</> : paceLine(item)}</span></>;
 }
 
 /** 러닝 한 줄(이름 · 분 · 세기 · 페이스 · [＋] · 달력 단추). 끌 수 있어요. 달력의 고르기 판은 target 날짜를 줘서 그날에 담아요. */
@@ -217,7 +222,7 @@ export function RunRow({ api, item, layout, target, onPut }: Base & { item: RunI
   const { active } = useDragState();
   const long = useLongPress(() => setDays(true), layout === "mobile" && !target);
   const dot = <i className="tw-dot" style={{ background: `var(--t-${item.tone})` }} />;
-  const text = <><b>{item.name}</b><span>{paceLine(item)}</span></>;
+  const text = <RowText item={item} />;
 
   if (target) {
     const inside = api.isIn(payload, target);
@@ -265,13 +270,14 @@ export function RunPanel({ api, layout }: Base) {
 }
 
 // ── 훈련 상세 ──
-/** 순서 줄: 트랙 그림의 동그란 번호와 같은 번호. */
-function StepRows({ rows }: { rows: readonly StepRow[] }) {
+/** 순서 줄: 트랙 그림의 동그란 번호와 같은 번호 · 같은 색(track-art.css 의 구간 색). */
+function StepRows({ item }: { item: RunItem }) {
+  const bar = (row: StepRow) => { const step = item.steps[row.n - 1]; return step ? `ta-k-${codeOf(step.kind, step.effort)}` : undefined; };
   return (
     <ol className="tw-steps">
-      {rows.map((row) => (
+      {item.rows.map((row) => (
         <li key={row.n}>
-          <b className="tw-num tw-steps-n">{row.n}</b><i style={{ background: `var(--t-${row.tone})` }} />
+          <b className="tw-num tw-steps-n">{row.n}</b><i className={bar(row)} style={{ background: `var(--ta-c, var(--t-${row.tone}))` }} />
           <span className="tw-steps-t"><b>{row.label}</b>{row.sub && <span>{row.sub}</span>}</span>
           {row.pace ? <span className="tw-num tw-steps-p">{row.pace}</span> : row.effort && <span className="tw-lab">{row.effort}</span>}
         </li>
@@ -303,7 +309,7 @@ export function RunDetail({ api, item, layout, date = null }: Base & { item: Run
     </div>
   );
   const track = <div className="tw-det-track" {...grab}><Track item={item} w={layout === "mobile" ? 346 : 360} /></div>;
-  const steps = <StepRows rows={item.rows} />;
+  const steps = <StepRows item={item} />;
   const picker = days && <DayPicker api={api} payload={payload} onDone={close} />;
 
   // 달력 칸을 펼친 것: 트랙 옆에 글, 오늘 것이 아니면 [오늘 하기], 다른 날로는 [옮기기].
