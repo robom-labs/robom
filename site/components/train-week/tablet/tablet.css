@@ -115,6 +115,7 @@ html[data-tw-dragging] .twt-slot[data-tw-drop]::before { content: ""; position: 
 .twt-split { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 10fr); align-items: start; gap: var(--sp-4); }
 .twt-split .tw-row { gap: 6px; padding-left: 10px; }
 .twt-side { position: sticky; top: calc(var(--top-h) + 12px); min-width: 0; max-height: calc(100dvh - var(--top-h) - var(--twt-dock) - 24px); overflow-y: auto; overscroll-behavior: contain; border-radius: var(--rad-lg); }
+.twt-side .tw-det-track { margin-inline: calc(var(--sp-2) * -1); } /* 768 에서도 트랙 280 이상 */
 
 /* ── 아래 넓은 띠 ── */
 .twt-dock { position: fixed; left: var(--rail-w); right: 0; bottom: 0; z-index: var(--z-sticky); display: flex; align-items: center; gap: var(--sp-3); padding: 10px 24px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--c-line); background: var(--c-surface); }
@@ -215,7 +216,7 @@ html[data-tw-dragging] .twt-undo { display: none; }
 }
 /* 낮은 가로(1024×768): 상세의 담기 단추가 띠 위에 다 보이게 트랙을 작게 */
 @media (min-width: 1000px) and (max-height: 800px) {
-  .twt-side .tw-det-track { align-self: center; width: min(100%, 236px); margin: 0; }
+  .twt-side .tw-det-track { align-self: center; width: min(100%, 280px); margin: 0; }
 }
 @media (hover: hover) {
   .twt-btn:not([data-strong]):hover, .twt-arrow:not(:disabled):hover, .twt-move-day:not([data-today]):hover { border-color: var(--c-line-strong); background: var(--c-hover); }

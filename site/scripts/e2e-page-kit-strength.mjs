@@ -178,18 +178,34 @@ try {
     const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), SETUP_KEY);
     assert.deepEqual([saved.floor, saved.band, saved.today], [true, true, null], "기본값으로 저장");
     await axe(page, "설정 › 근력 1280");
-    // 고른 기본값이 시작하는 화면의 칩으로(오늘 표시 없음)
+    // 고른 기본값이 시작하는 화면의 칩으로(오늘 표시 없음). 칩은 이 기기가 동작을 고르는 근력(전에 담은 줄 · 앱이 담은 줄)에만 있고,
+    // 근력 탭에서 담은 루틴은 담은 동작 그대로라 칩이 없다 — 두 가지를 한날에 두고 둘 다 본다.
     await page.goto(`${baseUrl}/train/#strength`, { waitUntil: "load" });
     await gymRow(page, "코어").getByRole("button", { name: /에 담기$/ }).click();
+    await gymRow(page, "코어").getByRole("button", { name: /서 빼기$/ }).waitFor();
+    const coreMoves = (await savedGyms(page)).find((block) => block.title === "코어").moves.map((move) => move.moveId);
+    await page.evaluate((key) => {
+      const days = JSON.parse(localStorage.getItem(key));
+      days.lines[0].blocks.push({ id: "b-template", kind: "strength", title: "근력 10분", min: 10, routineId: "strength-10" });
+      localStorage.setItem(key, JSON.stringify(days));
+    }, DAYS_KEY);
     await page.goto("about:blank");
     await page.goto(`${baseUrl}/train/`, { waitUntil: "load" });
     await page.locator(".tw-run .tw-row").first().getByRole("button", { name: /에 담기$/ }).click();
     await page.locator('main a[href*="?run=today-"]').filter({ visible: true }).first().click();
     const runner = page.locator('.sq[role="dialog"]');
-    // 칩은 근력 줄을 펼친 속에 있어요(시작 전 화면: 순서 줄을 눌러야 펼침).
-    await runner.locator('.sq-plan > li[data-kind="strength"] .sq-plan-b').click();
+    const planRow = (title) => runner.locator('.sq-plan > li[data-kind="strength"]').filter({ has: page.locator(`.sq-plan-t:text-is("${title}")`) });
+    const movesOf = (title) => planRow(title).locator(".sq-plan-more li[data-move]").evaluateAll((els) => els.map((el) => el.dataset.move));
+    await planRow("코어").locator(".sq-plan-b").click();
+    await planRow("코어").locator(".sq-plan-more").waitFor();
+    assert.deepEqual(await movesOf("코어"), coreMoves, "근력 탭에서 담은 루틴은 담은 동작 그대로");
+    assert.equal(await runner.locator("[data-kit-chip]").count(), 0, "담은 루틴에는 자리 · 도구 칩 없음");
+    await planRow("근력 10분").locator(".sq-plan-b").click();
     await runner.locator('[data-kit-chip="floor"]').waitFor();
     assert.equal((await runner.locator('[data-kit-chip="floor"]').innerText()).trim(), "바닥 OK", "설정 → 진행 화면 자리 칩");
+    assert.equal((await runner.locator('[data-kit-chip="band"]').innerText()).trim(), "밴드", "설정 → 진행 화면 도구 칩");
+    assert.ok((await movesOf("근력 10분")).length >= 2, "고른 동작이 나옴");
+    for (const id of await movesOf("근력 10분")) picked.add(id);
     assert.equal(await runner.locator(".kit-today").count(), 0, "기본값이라 오늘 표시 없음");
     await context.close();
   }
