@@ -369,8 +369,8 @@ try {
       assert.equal(response?.status(), 200, `${width}: ${path} 응답`);
       assert.equal(await noOverflow(page), true, `${width}: ${path} 가로 스크롤`);
       assert.equal(await page.locator("h1").count(), 1, `${width}: ${path} h1 하나`);
-      // 내 플랜 판 · 만들기는 이 기기의 내 값이라 띠 0개, 나머지 회원 화면은 예시 러너 띠가 보인다.
-      if (ownBoardRoutes.includes(path)) assert.equal(await page.locator(".sh-preview").count(), 0, `${width}: ${path} 미리 보기 띠 없음(내 플랜)`);
+      // 내 플랜 · 만들기 · 훈련은 이 기기의 내 값이라 띠 0개, 나머지 회원 화면은 예시 러너 띠가 보인다.
+      if (ownBoardRoutes.includes(path)) assert.equal(await page.locator(".sh-preview").count(), 0, `${width}: ${path} 미리 보기 띠 없음(내 값만 그리는 쪽)`);
       else if (previewRoutes.includes(path)) assert.equal(await page.locator(".sh-preview").isVisible(), true, `${width}: ${path} 미리 보기 띠`);
       if (width === 390) await axe(page, `${path} 390`);
     }

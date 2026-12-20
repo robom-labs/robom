@@ -21,16 +21,16 @@ const visibleHtml = (html) => html.replace(/<script(?![^>]*type="application\/ld
 const count = (haystack, needle) => haystack.split(needle).length - 1;
 const FORBIDDEN = ["무료 체험", "맛보기", "가오픈", "곧 열려요", "7일 무료", "지금 결제"];
 
-test("내 플랜 판과 맞춤 플랜 만들기는 손님 · 회원 같은 화면(미리 보기 띠 없음)이고 검색에 올리지 않는다", async () => {
+test("내 플랜과 맞춤 플랜 만들기는 손님 · 회원 같은 화면(미리 보기 띠 없음)이고 검색에 올리지 않는다", async () => {
   assert.ok(previewRoutes.includes("/plan/") && previewRoutes.includes("/plan/new/"));
-  assert.deepEqual(ownBoardRoutes, ["/plan/", "/plan/new/"]);
+  assert.deepEqual(ownBoardRoutes, ["/plan/", "/plan/new/", "/train/"]);
   const titles = new Set();
   for (const path of ["/plan/", "/plan/new/"]) {
     const response = await render(path);
     assert.equal(response.status, 200, path);
     const html = await response.text();
     const visible = visibleHtml(html);
-    // 이 기기의 내 값만 그리는 판이라 예시 러너 띠 · 문구가 없다(PlanScreen 을 지움).
+    // 이 기기의 내 값만 그리는 화면이라 예시 러너 띠 · 문구가 없다.
     assert.doesNotMatch(visible, /class="sh-preview"/, `${path}: 미리 보기 띠 없음`);
     assert.doesNotMatch(visible, /예시 러너/, `${path}: 예시 러너 문구 없음`);
     assert.match(html, /<meta name="robots" content="noindex, follow"/, `${path}: noindex`);
@@ -44,43 +44,20 @@ test("내 플랜 판과 맞춤 플랜 만들기는 손님 · 회원 같은 화�
   assert.deepEqual([...titles], ["내 플랜 | 로봄", "맞춤 플랜 만들기 | 로봄"]);
 });
 
-test("/plan 은 머리줄(내 플랜 · 이번 주 분 · 만들기 둘) · 판 자리 · 플랜 고르기(내 답 없음 = 수준 순서)를 순서대로 그린다", async () => {
-  const visible = visibleHtml(await (await render("/plan/")).text());
-  // 머리줄: 정적 HTML 에는 이 기기 플랜이 없어 이름 없이 "이번 주 0분" + 보조 "맞춤 만들기" + 코랄 "플랜 시작하기"(그만두기는 플랜이 있을 때만).
-  assert.match(visible, /<h1 id="page-title">내 플랜<\/h1>/);
-  assert.match(visible, /<span class="pd-head-meta"><span>이번 주 <b class="num">0<\/b>분<\/span><\/span>/);
-  assert.match(visible, /<a href="\/plan\/new\/" class="ui-btn ui-btn--secondary">맞춤 만들기<\/a>/);
-  assert.match(visible, /<a href="\/plan\/new\/\?step=1" class="ui-btn ui-btn--primary">플랜 시작하기<svg/);
-  assert.equal(count(visible, "ui-btn--primary"), 1, "코랄은 플랜 시작하기 하나");
-  assert.ok(!visible.includes(">그만두기<"), "플랜이 없으면 그만두기 없음");
-  // 판(서랍 · 주간 판 · 폰 미리보기)은 이 기기 값과 화면 폭을 읽은 뒤 그린다: 정적 HTML 은 불러오는 중 자리 하나(e2e-page-plan 이 판을 본다).
-  assert.equal(count(visible, '<div class="pd-wait" aria-busy="true" aria-label="내 플랜 불러오는 중"></div>'), 1);
-  assert.ok(!visible.includes('class="pd-grid"'), "판은 하이드레이션 뒤");
-  // 예시 러너 플랜 화면(10주 달력 · 주간 거리 · 고른 날 · 자동 조정 · 내 페이스)은 없다.
-  for (const gone of ["plan-pcard", "plan-cal-card", "plan-chart", "plan-daycard", "plan-adj", "plan-pace", "무료 맞춤 플랜", "휴대폰으로 보내기", "안중근", "4주차"]) assert.ok(!visible.includes(gone), `옛 화면 ${gone} 없음`);
-  // ㉒ 22-W0: open 단계에는 가린 값 · 프리미엄 칩이 없다(paid 쪽 잠금 풀기 전체는 22-P1).
+test("/plan 첫 HTML: 제목 하나 · 왼쪽 메뉴의 탭 넷(내 플랜이 지금 쪽) · 여는 중 자리 하나. 예시 숫자와 옛 판은 없다", async () => {
+  const html = await (await render("/plan/")).text();
+  const visible = visibleHtml(html);
+  assert.match(html, /<link rel="canonical" href="https:\/\/robom\.kr\/plan\/"/);
+  // 본문: 달력은 이 기기 값과 화면 폭을 읽은 뒤 그린다(e2e-page-plan · e2e-page-train-week 이 본다). 그 전에는 제목과 자리뿐 — 지어낸 값이 낄 틈이 없게 통째로 맞춘다.
+  const main = visible.match(/<main id="main"[^>]*>([\s\S]*?)<\/main>/)?.[1];
+  assert.equal(main, '<h1 class="sr-only" id="page-title">내 플랜</h1><div class="tw-wait" role="status" aria-label="훈련 여는 중"></div>');
+  // 탭 넷은 자바스크립트 전에도 왼쪽 메뉴에 진짜 링크로 있다.
+  const subs = visible.match(/<div class="sh-subs" role="group" aria-label="훈련 안">([\s\S]*?)<\/div>/)?.[1] ?? "";
+  assert.deepEqual([...subs.matchAll(/<a href="([^"]+)"( aria-current="page")?>([^<]+)<\/a>/g)].map((match) => `${match[3]} ${match[1]}${match[2] ? " 지금" : ""}`), ["내 플랜 /plan/ 지금", "러닝 /train/", "근력 /train/#strength", "프로그램 /train/#program"]);
+  // 옛 판(서랍 · 주간 판 · 폰 미리보기 · 플랜 고르기)과 예시 러너 화면은 없다.
+  for (const gone of ['class="pd-', 'class="plan-', "플랜 고르기", "플랜 시작하기", "맞춤 만들기", "목표 고르기", "예시", "안중근", "4주차", "이번 주 <b"]) assert.ok(!visible.includes(gone), `옛 화면 ${gone} 없음`);
+  // ㉒ 22-W0: open 단계에는 가린 값 · 프리미엄 칩이 없다.
   if (!premiumVisible) assert.equal(count(visible, "ui-locked-value") + count(visible, 'class="ui-pchip"'), 0, "open: 가린 값 · 프리미엄 칩 없음");
-  // 플랜 고르기: 57개(달리기 37 + 헬스 20). 내 답이 없으면 추천 · 내 등급 딱지 없이 [목표 고르기] + 전체(수준 순서).
-  // 22-P1(§65-1): 열림이면 이름뿐인 헬스 14개를 숨겨 43개(헬스 6) · 옛 길(paid)이면 57개(헬스 20).
-  assert.match(visible, new RegExp(`플랜 고르기 <span class="plan-count num">${premiumVisible ? 57 : 43}</span>`));
-  assert.match(visible, /<p class="plan-gask"><span data-copy="empty">목표를 고르면 맞는 플랜을 골라 드려요<\/span><a href="\/plan\/new\/" class="ui-btn ui-btn--secondary ui-btn--sm">목표 고르기<\/a><\/p>/);
-  const filters = [...visible.matchAll(/<button type="button" class="ui-chip" aria-pressed="(true|false)">([^<]+) <span class="num">(\d+)<\/span><\/button>/g)].map((match) => `${match[2]} ${match[3]}${match[1] === "true" ? " 켜짐" : ""}`);
-  assert.deepEqual(filters, ["전체 37 켜짐", "5K 7", "10K 8", "하프 8", "풀 8", "평소 6", `헬스 ${premiumVisible ? 20 : 6}`]);
-  assert.equal(count(visible, 'ui-card plan-gcard"'), 37, "전체 = 달리기 37장");
-  assert.equal(count(visible, ">이 플랜으로 만들기</a>"), 37);
-  for (const tag of ["추천", "내 등급", "진행 중"]) assert.ok(!visible.includes(tag), `${tag} 딱지 없음`);
-  // 수준 순서: 입문 → 초급 → … → 선수급. 만들기 주소는 플랜 기준 수준 · 기본 요일.
-  const first = visible.indexOf("<h3>처음 30분 달리기</h3>");
-  assert.ok(first > 0 && first < visible.indexOf("<h3>5K 30분 깨기</h3>") && visible.indexOf("<h3>5K 30분 깨기</h3>") < visible.indexOf("<h3>풀 2:45 깨기</h3>"), "수준 순서");
-  assert.equal(visible.indexOf("<h3>"), first, "맨 앞은 입문 플랜");
-  assert.match(visible, /<h3>처음 30분 달리기<\/h3><p class="ui-meta">6주 · 주 3회 · 입문<\/p>/);
-  assert.match(visible, /href="\/plan\/new\/\?dist=5K&amp;goal=none&amp;mode=period&amp;weeks=6&amp;days=1%2C3%2C5&amp;level=0&amp;goals=finish"/);
-  assert.match(visible, /href="\/plan\/new\/\?dist=%ED%92%80&amp;goal=2%3A44%3A59&amp;mode=period&amp;weeks=18&amp;days=0%2C1%2C2%2C3%2C5%2C6&amp;level=3&amp;goals=record"/);
-  for (const sentence of ["해 드려요", "할 수 있어요", "입니다"]) assert.ok(!visible.includes(sentence), sentence);
-  // 순서: 머리줄 → 판 자리 → 플랜 고르기.
-  const order = ['id="page-title"', 'class="pd-wait"', 'class="plan-gallery"'].map((name) => visible.indexOf(name));
-  assert.ok(order.every((at) => at > 0), `모두 있음 ${order}`);
-  assert.deepEqual([...order].sort((a, b) => a - b), order, `순서 ${order}`);
 });
 
 test("미리 보기 속 플랜 이야기는 예시 러너 자료와 같다", async () => {

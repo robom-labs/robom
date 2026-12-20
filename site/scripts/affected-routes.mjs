@@ -78,6 +78,8 @@ SCRIPT_ROUTES["e2e-page-meet-map.mjs"] = /^\/meet\//;
 SCRIPT_ROUTES["e2e-page-meet-search.mjs"] = /^\/meet\//;
 // 묶음 4 서버 저장 스위치 꺼짐: 회원이 플랜 · 훈련 · 기록 · 오늘을 눌러도 새 서버 저장 요청 0(lib/live/server-save · blocks · log · records 가 닿는 쪽).
 SCRIPT_ROUTES["e2e-page-save-off.mjs"] = /^\/(plan|train|log|today)\//;
+// 훈련 화면 다섯째 판(내 플랜 · 러닝 · 근력 · 프로그램): 담기 · 끌기 · 기록 · 프로그램 · 타이머. 두 쪽이 같은 부품(components/train-week)을 쓴다.
+SCRIPT_ROUTES["e2e-page-train-week.mjs"] = /^\/(plan|train)\//;
 
 // ── 2. 화면에 닿지 않는 파일(바뀌어도 e2e 를 고르지 않음). 단위 시험·lint·형 검사는 늘 돈다. ──
 const NO_RENDER = [

@@ -18,13 +18,15 @@ globalThis.window = Object.assign(new EventTarget(), { localStorage: local });
 
 const DATE = "2026-12-20";
 const S = await import("../lib/sequence/index.ts");
-const { composeToday, todayLineId } = await import("../lib/train-week/today.ts");
+const { composeToday, todayLineId, todayView } = await import("../lib/train-week/today.ts");
 const M = await import("../app/today/day-model.ts");
 const { markTodayDone } = await import("../components/sequence/record.ts");
 const { emptyDays, writeDays, readDays } = await import("../lib/blocks/store.ts");
 const { toDayMessage, parseDayMessage } = await import("../lib/blocks/bridge.ts");
 const { lineMinutes } = await import("../lib/blocks/types.ts");
-const { saveSettings } = await import("../lib/train-week/settings.ts");
+const { abilityOf, readSettings, saveSettings } = await import("../lib/train-week/settings.ts");
+const { readMe } = await import("../lib/me-values/index.ts");
+const { readyModel } = await import("../components/sequence/screen.ts");
 const { readLog } = await import("../lib/records/quick.ts");
 const { createStored, readPlan, writePlan } = await import("../lib/plan-store/store.ts");
 const { programBlockId } = await import("../lib/plan-day/adapter.ts");
@@ -200,4 +202,16 @@ test("화면 잇기: 타이머는 today-<날짜>를 composeToday 로 · 저장�
   const card = readFileSync(new URL("../app/today/DayCard.tsx", import.meta.url), "utf8");
   assert.match(card, /composeToday\(todayIso\)/);
   assert.equal(M.quickTitle("walkrun"), "걷기·달리기 20분");
+});
+
+test("시작 화면의 전체 분 = 폰 카드의 전체 분(동작을 채우며 다시 잰 분으로 바뀌지 않음)", () => {
+  reset();
+  put([run(), gym]);
+  const line = composeToday(DATE);
+  const { line: made } = startLine(line, { data: KIT_DATA, setup: todaySetup(DATE), date: DATE, level: 1, recent: () => [] });
+  const measured = { ...made, blocks: made.blocks.map((block) => (block.kind === "warmup" ? { ...block, min: block.min - 1 } : block)) };
+  const total = lineMinutes(line);
+  assert.equal(lineMinutes(measured) === total, false);
+  assert.equal(readyModel(S.newSequence(S.keepMinutes(measured, line), { day: DATE, now: 0 })).min, total);
+  assert.equal(total, todayView({ days: readDays(), stored: readPlan(), settings: readSettings(), ability: abilityOf(readSettings(), readMe()), date: DATE }, "/train/").totalMin);
 });
