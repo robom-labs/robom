@@ -682,6 +682,14 @@ async function runBrowser(name, baseOf) {
     await ok("새로 고침 뒤에도 남음", (await saved(page, WED)).length === 1);
   });
 
+  // 첫 방문은 기록 판이 펼쳐져 길어요. 주 끝에 열어도 화면이 저절로 내려가 맨 위 [정하기]가 머리띠 밑으로 숨으면 안 돼요.
+  await scene("모바일 처음 온 사람 · 주 끝", "mobile", { seed: FRESH, now: `${SAT}T09:00:00+09:00`, size: [360, 640] }, async ({ page, ok, open }) => {
+    await open("/plan/");
+    await byName(part(page, "record").first(), /^지금 기록 줄이기$/).first().waitFor();
+    await page.waitForTimeout(600);
+    await ok("맨 위 기록부터 보임", (await page.evaluate(() => scrollY)) === 0, async () => String(await page.evaluate(() => scrollY)));
+  });
+
   // 아직 안 정한 사람이 지금 기록만 한 번 고침: 보이던 목표는 그대로여야 해요(같이 내려가면 안 돼요).
   await scene("PC 처음 고치는 기록", "pc", { seed: FRESH }, async ({ page, ok, open }) => {
     await open("/plan/");
