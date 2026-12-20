@@ -206,7 +206,8 @@ async function planFlow(page, width) {
   // 블록 줄 맞추기는 바뀐 뒤 3초 있다가 불러요(use-days-sync) — 그만큼 기다려도 0.
   await page.waitForTimeout(3500);
 
-  // 플랜 시작(단계 주소로 바로)
+  // 플랜 시작(단계 주소로 바로). 옛 주소라 훈련 › 프로그램으로 넘기므로 넘김만 멈추고 남겨 둔 화면의 저장을 본다.
+  await page.addInitScript({ content: "window.__robomStay = true;" });
   await open(page, "/plan/new/?step=1", `${width} 플랜 시작`);
   await page.locator(".plan-go").waitFor();
   await page.waitForFunction(() => Object.keys(document.querySelector(".plan-go-opt") ?? {}).some((key) => key.startsWith("__react")));

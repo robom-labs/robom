@@ -136,6 +136,8 @@ async function checkUnlocked(browser) {
     await auditLocks(page, `${width} /plan`);
     await page.evaluate(() => localStorage.removeItem("robom:plan:v2")); // 아래는 플랜이 없는 때부터 본다
 
+    // 옛 플랜 만들기는 훈련 › 프로그램으로 넘기므로(e2e-page-plan 이 봄) 넘김만 멈추고 남겨 둔 화면을 잰다.
+    await page.addInitScript({ content: "window.__robomStay = true;" });
     // 맞춤 플랜 만들기 · 저장 창(이 기기에 플랜이 있어야 "지금 플랜과 바꾸기" 창이 떠서 먼저 한 번 저장)
     assert.equal((await openPage(page, "/plan/new/"))?.status(), 200);
     await auditLocks(page, `${width} /plan/new`);

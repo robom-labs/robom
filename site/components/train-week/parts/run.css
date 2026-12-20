@@ -5,7 +5,7 @@
 .tw-rec-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-height: 44px; }
 .tw-rec-dist { display: inline-flex; align-items: center; height: 30px; padding: 0 var(--sp-3); border-radius: var(--rad-pill); background: var(--c-text); color: var(--c-surface); font-size: var(--fs-sub); font-weight: 800; white-space: nowrap; }
 .tw-rec-pair { display: inline-flex; align-items: center; gap: var(--sp-3); }
-.tw-rec-v { font-size: var(--fs-subtitle); font-weight: 800; line-height: 28px; letter-spacing: -.02em; white-space: nowrap; }
+.tw-rec-v { font-size: var(--fs-subtitle); font-weight: 800; line-height: 1.75rem; letter-spacing: -.02em; white-space: nowrap; }
 .tw-rec-v[data-goal] { color: var(--c-accent-ink); }
 .tw-rec-to { color: var(--c-text-2); }
 .tw-rec-more { display: inline-flex; align-items: center; gap: var(--sp-3); }
@@ -20,7 +20,7 @@
 .tw-rec[data-layout="mobile"] { padding: 8px 8px 8px 12px; }
 .tw-rec[data-layout="mobile"] .tw-rec-line { gap: 4px 8px; }
 .tw-rec[data-layout="mobile"] .tw-rec-pair { gap: 6px; }
-.tw-rec[data-layout="mobile"] .tw-rec-v { font-size: 1.0625rem; line-height: 24px; }
+.tw-rec[data-layout="mobile"] .tw-rec-v { font-size: 1.0625rem; line-height: 1.5rem; }
 .tw-rec[data-layout="mobile"] .tw-rec-more { order: 1; flex-basis: 100%; gap: var(--sp-2); }
 .tw-rec[data-layout="mobile"] .tw-rec-edit { padding: 0 14px; }
 .tw-rec[data-layout="mobile"] .tw-rec-set .tw-seg { width: 100%; }
@@ -53,8 +53,8 @@
 .tw-steps-n { flex: none; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--c-text); color: var(--c-surface); font-size: var(--fs-body); }
 .tw-steps li > i { flex: none; align-self: stretch; width: 6px; border-radius: 3px; }
 .tw-steps-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.tw-steps-t b { font-size: .9375rem; font-weight: 800; line-height: 21px; }
-.tw-steps-t span { font-size: var(--fs-tag); font-weight: 500; line-height: 18px; color: var(--c-text-2); }
+.tw-steps-t b { font-size: .9375rem; font-weight: 800; line-height: 1.3125rem; }
+.tw-steps-t span { font-size: var(--fs-tag); font-weight: 500; line-height: 1.125rem; color: var(--c-text-2); }
 .tw-steps-p { flex: none; font-size: 1.125rem; white-space: nowrap; }
 .tw-cta { display: flex; flex-direction: column; gap: var(--sp-2); margin-top: 14px; }
 .tw-cta-row { display: flex; gap: var(--sp-2); }
@@ -91,10 +91,10 @@
 @keyframes tw-paint { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 .tw-today-line { display: flex; align-items: center; gap: var(--sp-2); min-height: 52px; padding-left: 12px; }
 .tw-today-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.tw-today-t b { font-size: .9375rem; font-weight: 800; line-height: 20px; letter-spacing: -.02em; }
-.tw-today-t span { font-size: var(--fs-tag); font-weight: 500; line-height: 17px; color: var(--c-text-2); }
+.tw-today-t b { font-size: .9375rem; font-weight: 800; line-height: 1.25rem; letter-spacing: -.02em; }
+.tw-today-t span { font-size: var(--fs-tag); font-weight: 500; line-height: 1.0625rem; color: var(--c-text-2); }
 .tw-today-run .tw-today-line { min-height: 60px; }
-.tw-today-run .tw-today-t b { font-size: 1.0625rem; line-height: 23px; }
+.tw-today-run .tw-today-t b { font-size: 1.0625rem; line-height: 1.4375rem; }
 .tw-today[data-layout="pc"] .tw-today-line { min-height: 44px; }
 .tw-today[data-layout="pc"] .tw-today-run .tw-today-line { min-height: 54px; }
 .tw-out { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: var(--rad-md); color: var(--c-text-2); }
@@ -115,15 +115,15 @@ ul.tw-today > li.tw-today-run:not([data-layout="tablet"]) { flex: 1 0 auto; disp
 .tw-hero { flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; padding-bottom: 10px; text-align: center; }
 .tw-hero .tw-today-track { display: block; flex: none; width: 100%; margin-top: -14px; /* 그림 위쪽의 빈 곳만큼 올려 눈으로 보기에 가운데 */ }
 .tw-hero .tw-track { margin: 0 auto; }
-.tw-hero-name { margin-top: 2px; font-size: 1.125rem; font-weight: 800; line-height: 26px; letter-spacing: -.02em; text-wrap: balance; }
-.tw-hero-sub { display: flex; flex-wrap: wrap; justify-content: center; font-size: var(--fs-sub); font-weight: 600; line-height: 20px; color: var(--c-text-2); }
+.tw-hero-name { margin-top: 2px; font-size: 1.125rem; font-weight: 800; line-height: 1.625rem; letter-spacing: -.02em; text-wrap: balance; }
+.tw-hero-sub { display: flex; flex-wrap: wrap; justify-content: center; font-size: var(--fs-sub); font-weight: 600; line-height: 1.25rem; color: var(--c-text-2); }
 .tw-hero-sub > span { white-space: nowrap; }
 .tw-hero-sub > span + span::before { content: "·"; margin: 0 5px; }
 .tw-hero-steps { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; margin-top: 6px; }
-.tw-hero-steps li { display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-tag); font-weight: 700; line-height: 20px; white-space: nowrap; }
+.tw-hero-steps li { display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-tag); font-weight: 700; line-height: 1.25rem; white-space: nowrap; }
 .tw-hero-steps b { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--c-text); color: var(--c-surface); font-size: var(--fs-tag); line-height: 1; }
 ul.tw-today:not([data-layout="tablet"]) .tw-today-run .tw-today-line { flex: none; min-height: 50px; border: 1px solid var(--c-line); border-radius: var(--rad-md); background: var(--c-surface); }
-ul.tw-today:not([data-layout="tablet"]) .tw-today-run .tw-today-t b { font-size: .9375rem; line-height: 20px; }
+ul.tw-today:not([data-layout="tablet"]) .tw-today-run .tw-today-t b { font-size: .9375rem; line-height: 1.25rem; }
 /* 근력만 있는 날: 동작 이름 · 횟수 줄 */
 ul.tw-today:not([data-layout="tablet"]) > li.tw-today-gym[data-moves] { flex: 1 1 auto; justify-content: flex-start; padding: 0; }
 ul.tw-today:not([data-layout="tablet"]) > li.tw-today-gym[data-moves] .tw-today-line { flex: none; min-height: 50px; }
