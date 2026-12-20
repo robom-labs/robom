@@ -117,7 +117,8 @@ export function Stepper({ label, value, onDown, onUp, canDown = true, canUp = tr
 }
 
 // ── 내 기록 ──
-/** 맨 위 기록 한 줄 + 펼친 고치기(api.recordOpen). 네 탭에서 모두 탭 줄 위. */
+/** 맨 위 기록 한 줄 + 펼친 고치기(api.recordOpen). 네 탭에서 모두 탭 줄 위.
+ *  아직 안 정한 사람(fresh)에게는 시작 값을 자기 기록처럼 적지 않고, 펼친 칸을 [정하기]로 닫아요. */
 export function RecordLine({ api, layout }: Base) {
   const { record, recordOpen, setRecord } = api;
   const isRec = record.mode === "rec";
@@ -126,13 +127,17 @@ export function RecordLine({ api, layout }: Base) {
   return (
     <section className="tw-rec" data-layout={layout} data-open={recordOpen || undefined} aria-label="내 기록">
       <div className="tw-rec-line">
-        <span className="tw-rec-dist">{isRec ? record.distName : "한 번에"}</span>
-        <span className="tw-rec-pair"><span className="tw-lab">지금</span><b className="tw-rec-v">{record.nowText}</b></span>
-        {record.goal !== null && (
-          <span className="tw-rec-pair"><IconChevronRight size={16} strokeWidth={2.4} className="tw-rec-to" /><span className="tw-lab">목표</span><b className="tw-rec-v" data-goal="">{record.goalText}</b></span>
+        {record.fresh ? <b className="tw-rec-v">내 기록</b> : (
+          <>
+            <span className="tw-rec-dist">{isRec ? record.distName : "한 번에"}</span>
+            <span className="tw-rec-pair"><span className="tw-lab">지금</span><b className="tw-rec-v">{record.nowText}</b></span>
+            {record.goal !== null && (
+              <span className="tw-rec-pair"><IconChevronRight size={16} strokeWidth={2.4} className="tw-rec-to" /><span className="tw-lab">목표</span><b className="tw-rec-v" data-goal="">{record.goalText}</b></span>
+            )}
+            <span className="tw-rec-more">{record.gapText && <span className="tw-rec-gap">{record.gapText}</span>}<span className="tw-lab">주 {record.perWeek}번</span></span>
+          </>
         )}
-        <span className="tw-rec-more">{record.gapText && <span className="tw-rec-gap">{record.gapText}</span>}<span className="tw-lab">주 {record.perWeek}번</span></span>
-        <button type="button" className="tw-btn tw-rec-edit" aria-expanded={recordOpen} aria-controls="tw-rec-form" onClick={() => api.setRecordOpen(!recordOpen)}>{recordOpen ? "닫기" : record.fresh ? "정하기" : "고치기"}</button>
+        <button type="button" className="tw-btn tw-rec-edit" aria-expanded={recordOpen} aria-controls="tw-rec-form" onClick={() => api.setRecordOpen(!recordOpen)}>{record.fresh ? "정하기" : recordOpen ? "닫기" : "고치기"}</button>
       </div>
       {recordOpen && (
         <div className="tw-rec-form" id="tw-rec-form">

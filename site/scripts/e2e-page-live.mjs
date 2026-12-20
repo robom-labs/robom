@@ -275,13 +275,14 @@ try {
 
   // ── 회원에게 예시 러너(피리) 자료가 내 것처럼 보이지 않음(QA 2): 훈련 · 프리미엄 · 설정 ──
   await withMember(1440, 1000, async (page) => {
-    // 훈련(12/20 다섯째 판): 회원에게도 손님에게도 예시 러너가 없고, 기록을 안 넣었으면 기록 줄이 [정하기]예요(지어낸 기록 없음).
+    // 훈련(12/20 다섯째 판): 회원에게도 손님에게도 예시 러너가 없고, 기록을 안 넣었으면 기록 줄은 숫자 없이 [정하기]이고 고르는 칸이 펼쳐져 있어요(지어낸 기록 없음).
     await open(page, "/train/", 'section[aria-label="내 기록"]');
     const record = page.locator('section[aria-label="내 기록"]');
     const train = await page.locator("main").innerText();
     assert.doesNotMatch(train, /Lv\.23|10K 50분 깨기|4\/10주|피리|오늘 플랜/, "훈련: 예시 러너 값 없음");
     assert.equal(await record.getByRole("button", { name: "정하기", exact: true }).count(), 1, "훈련: 기록을 안 넣은 회원은 [정하기]");
-    assert.doesNotMatch(await record.innerText(), /\d+:\d\d|\d+분 \d+초|5K|10K|하프|풀코스/, "훈련: 지어낸 기록 없음");
+    assert.doesNotMatch(await record.locator(".tw-rec-line").innerText(), /\d|하프|풀코스|남음/, "훈련: 지어낸 기록 없음");
+    assert.equal(await record.getByRole("button", { name: "지금 기록 늘리기", exact: true }).count(), 1, "훈련: 기록을 정하는 칸이 펼쳐져 있음");
     // ㉒ §65-3: open 단계에는 /premium/ 화면이 없다(곧바로 넘김). paid 로 구우면 예전 그대로 본다.
     if (premiumVisible) {
       await open(page, "/premium/", "#pm-perks-title");
