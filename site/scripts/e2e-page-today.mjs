@@ -190,8 +190,10 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   // 큰 버튼을 누르면 그 훈련 설명이 열린다(막다른 길 아님)
   await start.click();
   await page.waitForURL(/\/train\/#/);
-  await page.waitForSelector("dialog[open]");
-  assert.match(await page.locator("dialog[open]").innerText(), /롱런|이지|템포|인터벌|회복|러닝머신/, `${width}: 훈련 설명이 열림`);
+  // 훈련 화면(12/20 다섯째 판): 창 대신 그 훈련 상세(넓은 화면은 옆, 폰은 새 화면)
+  const detail = page.locator(".tw-det").filter({ visible: true }).first();
+  await detail.waitFor();
+  assert.match(await detail.innerText(), /롱런|LSD|이지런|지속주|인터벌|회복|빌드업|언덕|러닝머신/, `${width}: 훈련 설명이 열림`);
   await countLoc(page);
   await context.close();
 }
@@ -312,11 +314,11 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   await page.reload({ waitUntil: "load" });
   await card.locator(".td-day-blocks li").first().waitFor();
   assert.equal(await card.locator(".td-day-no").first().innerText(), "✓", `${width}: 새로 읽어도 끝냄 남음`);
-  // 큰 시작: ?run=<줄 id> → 진행 화면(SequenceHost)
+  // 큰 시작: ?run=today-<오늘> → 진행 화면(SequenceHost). 오늘 할 것을 준비 운동 · 마무리 설정까지 한 줄로 묶은 이름이에요(12/20 다섯째 판).
   const go = card.locator(".td-day-go");
   const href = await go.getAttribute("href");
-  const lineId = await page.evaluate(() => JSON.parse(localStorage.getItem("robom:days:v1")).lines[0].id);
-  assert.equal(href, `/today/?run=${encodeURIComponent(lineId)}`, `${width}: 시작 = ?run=<줄 id>`);
+  const lineDate = await page.evaluate(() => JSON.parse(localStorage.getItem("robom:days:v1")).lines[0].date);
+  assert.equal(href, `/today/?run=today-${lineDate}`, `${width}: 시작 = ?run=today-<오늘>`);
   const box = await go.boundingBox();
   assert.ok(box && box.height >= 48, `${width}: 큰 시작 버튼`);
   await go.click();

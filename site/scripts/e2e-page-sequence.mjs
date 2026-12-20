@@ -205,7 +205,7 @@ try {
     assert.deepEqual([store.log.runs[0].from, store.log.runs[0].feel, store.log.runs[0].workout.blocks.length], ["timer", 3, 4]);
     assert.equal(store.seq, null, "끝나면 이어 하기 자리 지움");
     await page.screenshot({ path: resolve(shotsDir, "flow-done-390.png") });
-    await page.getByRole("button", { name: "닫기", exact: true }).click();
+    await page.locator(".sq").getByRole("button", { name: "닫기", exact: true }).click();
     await page.locator(".sq").waitFor({ state: "detached" });
     assert.equal(await page.locator(".sq-resume").count(), 0);
     assert.deepEqual(errors, [], `오류: ${errors.join(" / ")}`);
