@@ -114,7 +114,8 @@ ul.tw-today[data-layout="pc"] { flex: 1 1 0; min-height: auto; }
 ul.tw-today[data-layout="pc"] > li.tw-today-run[data-layout="pc"] { container: tw-now / size; flex: 1 1 0; min-height: 150px; display: flex; flex-direction: column; justify-content: flex-start; }
 ul.tw-today[data-layout="pc"] .tw-today-run .tw-today-line { flex: none; min-height: 50px; }
 ul.tw-today[data-layout="pc"] .tw-today-track { position: relative; flex: 3 1 110px; min-height: 64px; max-height: 148px; width: 100%; display: block; }
-ul.tw-today[data-layout="pc"] .tw-today-track .tw-track { position: absolute; inset: -8px 0 -12px; }
+/* 그림은 이름 줄 쪽으로 조금 올라가요. × 를 덮지 않게 누르기는 지나가요. */
+ul.tw-today[data-layout="pc"] .tw-today-track .tw-track { position: absolute; inset: -8px 0 -12px; pointer-events: none; }
 ul.tw-today[data-layout="pc"] .tw-today-track[data-one] .tw-track { inset: -38px -4px -12px; }
 ul.tw-today[data-layout="pc"] .tw-today-track .ta-size-large, ul.tw-today[data-layout="pc"] .tw-today-track .ta { height: 100%; }
 .tw-today .tw-steps { flex: 1 1 auto; width: 100%; gap: var(--sp-1); padding: 0 var(--sp-2) var(--sp-2); }
@@ -125,6 +126,7 @@ ul.tw-today[data-layout="pc"] .tw-today-track .ta-size-large, ul.tw-today[data-l
 .tw-today .tw-steps-t span { line-height: 16px; }
 .tw-today .tw-steps-p { font-size: var(--fs-body); }
 .tw-today .tw-steps .tw-steps-left { flex: none; justify-content: center; min-height: 20px; padding: 0; border: 0; background: none; color: var(--c-text-2); font-size: var(--fs-tag); font-weight: 700; }
+.tw-today .tw-steps-left[data-low] { display: none; }
 .tw-today-facts { flex: 1 1 58px; display: flex; gap: 6px; width: 100%; min-height: 54px; margin: 0; padding: 0 var(--sp-2) var(--sp-2); }
 .tw-today-facts > div { flex: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid var(--c-line); border-radius: var(--rad-md); background: var(--c-bg); }
 .tw-today-facts > div + div { flex: 3; }
@@ -147,6 +149,8 @@ ul.tw-today[data-layout="pc"] .tw-today-track .ta-size-large, ul.tw-today[data-l
   .tw-today .tw-steps li { min-height: 29px; }
   .tw-today .tw-steps .tw-steps-left { min-height: 17px; line-height: 17px; }
   .tw-today .tw-steps-t span { display: none; }
+  .tw-today .tw-steps[data-many] li:nth-child(n + 3) { display: none; }
+  .tw-today .tw-steps[data-many] .tw-steps-left[data-low] { display: flex; }
 }
 @container tw-now (max-height: 224px) { .tw-today .tw-steps { display: none; } }
 /* 근력만 있는 날: 동작 이름 · 횟수 줄 */
