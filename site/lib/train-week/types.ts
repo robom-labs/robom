@@ -23,6 +23,8 @@ export type RunItem = {
   min: number;
   /** 거리(기록으로 맞출 때만, 없으면 null) */
   km: number | null;
+  /** 화면에 적는 거리(설정 › 표시의 단위). km 가 없으면 없음 */
+  dist: { value: number; unit: string } | null;
   /** 주 구간 페이스 "5:32/km"(없으면 빈 글) */
   pace: string;
   /** 힘든 정도 글 · 1~3 */

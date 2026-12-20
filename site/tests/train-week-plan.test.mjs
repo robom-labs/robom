@@ -212,3 +212,17 @@ test("빈 폰: 권하는 훈련 하나, 어제 힘들었으면 가벼운 것", (
 test("한 번에 N분 눈금은 커지는 차례", () => {
   assert.ok(RUN_STEPS.every((step, index) => index === 0 || step > RUN_STEPS[index - 1]));
 });
+
+test("설정에서 마일 · 시속을 고르면 거리와 페이스 글이 그 단위로 나온다(저장하는 구간은 그대로)", () => {
+  const me = { race: { km: 10, sec: 52 * 60 } };
+  const km = menuOf(abilityOf(START, me), 30)[0];
+  const mile = menuOf(abilityOf(START, me, { unit: "mile", pace: "per" }), 30)[0];
+  const speed = menuOf(abilityOf(START, me, { unit: "km", pace: "speed" }), 30)[0];
+  assert.match(km.pace, /^\d+:\d\d~\d+:\d\d\/km$/);
+  assert.match(mile.pace, /^\d+:\d\d~\d+:\d\d\/mi$/);
+  assert.match(speed.pace, /^\d+\.\d~\d+\.\dkm\/h$/);
+  assert.equal(mile.dist.unit, "mi");
+  assert.ok(Math.abs(mile.dist.value * 1.609 - km.dist.value) < 0.1);
+  assert.deepEqual(mile.steps, km.steps);
+  assert.equal(mile.key, km.key);
+});

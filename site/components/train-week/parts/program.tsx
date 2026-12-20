@@ -6,6 +6,7 @@ import { A } from "@/components/ui";
 import { Glyph } from "@/components/icons";
 import { LANES, stadium } from "@/components/train/track-geometry";
 import type { DistKey, Payload, ProgramView, ProgramWeek, RunItem, Tone, TrainWeekApi } from "@/lib/train-week/types";
+import { useUnits } from "@/lib/prefs/display";
 import { useDragState, useGrab } from "../drag";
 import { AddMark, DayMark, placeOf, toggleGym } from "./gym";
 import { DayPicker, type Layout } from "./run";
@@ -128,13 +129,14 @@ function mainRun(week: ProgramWeek): RunItem | null {
 
 function WeekRow({ week, open, now, onOpen, days }: { week: ProgramWeek; open: boolean; now: boolean; onOpen: () => void; days: boolean }) {
   const main = mainRun(week);
+  const { kmText } = useUnits();
   return (
     <li className="tw-prog-week" data-open={open || undefined} data-now={now || undefined} data-wide={(open && days) || undefined}>
       <button type="button" aria-expanded={days ? open : undefined} aria-current={now ? "step" : undefined} aria-label={`${week.n}주 차 ${week.phaseName} ${main?.name ?? ""}`} onClick={onOpen}>
         <span className="tw-prog-no tw-num">{week.n}</span>
         <span className="tw-prog-phase" style={toneVars(week.tone)}>{week.phaseName}</span>
         <b>{main ? tied(main.name) : "쉬는 주"}</b>
-        <span className="tw-prog-km tw-num">{week.km > 0 ? `${Math.round(week.km)}km` : `${week.min}분`}</span>
+        <span className="tw-prog-km tw-num">{week.km > 0 ? kmText(week.km) : `${week.min}분`}</span>
       </button>
       {open && days && (
         <ul className="tw-prog-days">

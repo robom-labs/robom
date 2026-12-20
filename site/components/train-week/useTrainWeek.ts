@@ -10,6 +10,7 @@ import { addDaysIso, calendarWeekNumber, sundayIndex, SUNDAY_FIRST, weekSunday }
 import { readMe, saveMe } from "@/lib/me-values";
 import { clearPlan, parseStored, PLAN_STORAGE_KEY, subscribePlan, writePlan } from "@/lib/plan-store/store";
 import { useMyRace, useMyRaceDistance, useRacePrefsExample } from "@/lib/race-prefs";
+import { useDisplayPrefs } from "@/lib/prefs/display";
 import { kindOf } from "@/lib/records/quick";
 import { gymGroups, gymItem } from "@/lib/train-week/gym";
 import { runItem, TAGS } from "@/lib/train-week/item";
@@ -68,7 +69,8 @@ export function useTrainWeek(start: Tab, races: readonly RaceLite[] = []): Train
   const rawPlan = useSyncExternalStore(subscribePlan, () => readKey(PLAN_STORAGE_KEY), none);
   const stored = useMemo(() => parseStored(rawPlan || null), [rawPlan]);
   const rawDone = useSyncExternalStore(subscribeDone, () => readKey(DONE_STORAGE_KEY), none);
-  const ability = useMemo(() => abilityOf(settings, me), [settings, me]);
+  const { unit, pace: paceLook } = useDisplayPrefs();
+  const ability = useMemo(() => abilityOf(settings, me, { unit, pace: paceLook }), [settings, me, unit, paceLook]);
   const record = useMemo(() => recordView(settings, me), [settings, me]);
   const marks = useMemo<DoneMarks>(() => ({
     runDates: new Set(runs.filter((run) => kindOf(run) !== "strength").map((run) => run.date)),
