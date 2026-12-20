@@ -25,6 +25,8 @@ const axeSource = await readFile(new URL("../node_modules/axe-core/axe.min.js", 
 const engine = process.env.BROWSER === "webkit" ? webkit : chromium;
 const SESSION_KEY = (await readFile(new URL("../lib/auth/config.ts", import.meta.url), "utf8")).match(/SESSION_STORAGE_KEY = "([^"]+)"/)[1];
 
+/** 헬스 기록 줄(있던 헬스 화면)을 켰는지. 끈 동안은 줄이 없어야 하고, 켜면 헬스 화면 시험이 그대로 돈다. */
+const GYM_LOG_ON = (await readFile(new URL("../components/train-week/parts/gym.tsx", import.meta.url), "utf8")).match(/const GYM_LOG_ON: boolean = (true|false);/)[1] === "true";
 /** 22-W1 안내 글(§65-4 · lib/free-notice.ts 와 같은 글자). */
 const NOTICE_SRC = await readFile(new URL("../lib/free-notice.ts", import.meta.url), "utf8");
 const FREE_NOTICE_LEAD = NOTICE_SRC.match(/FREE_NOTICE_LEAD = "([^"]+)"/)[1];
@@ -96,7 +98,7 @@ async function checkUnlocked(browser) {
     page.on("pageerror", (error) => errors.push(error.message));
     const tab = (name) => page.getByRole("tablist", { name: "훈련" }).getByRole("tab", { name, exact: true }).click();
 
-    // 훈련(네 탭 · 12/20 다섯째 판): 러닝(대회 속도 훈련 #id 상세 페이스 숫자 · 담기) · 근력(헬스 기록까지 펼쳐서) · 프로그램(고르기 · 등록한 뒤) · 내 플랜. 식단은 없어짐.
+    // 훈련(네 탭 · 12/20 다섯째 판): 러닝(대회 속도 훈련 #id 상세 페이스 숫자 · 담기) · 근력(헬스 기록 줄을 켰으면 펼쳐서) · 프로그램(고르기 · 등록한 뒤) · 내 플랜. 식단은 없어짐.
     await context.addInitScript(() => { try { if (!localStorage.getItem("robom:me:v1")) localStorage.setItem("robom:me:v1", JSON.stringify({ race: { km: 10, sec: 3120 } })); } catch { /* 없음 */ } });
     assert.equal((await openPage(page, "/train/"))?.status(), 200);
     await auditLocks(page, `${width} /train 러닝`);
@@ -110,9 +112,12 @@ async function checkUnlocked(browser) {
     await tab("근력");
     await page.locator(".tw-gym .tw-row").first().waitFor();
     await auditLocks(page, `${width} /train 근력`);
-    await page.locator("main").getByRole("button", { name: /^헬스 기록/ }).click();
-    await page.locator(".tr-pgs").waitFor();
-    await auditLocks(page, `${width} /train 헬스 기록`);
+    const gymLog = page.locator("main").getByRole("button", { name: /^헬스 기록/ });
+    if (GYM_LOG_ON) {
+      await gymLog.click();
+      await page.locator(".tr-pgs").waitFor();
+      await auditLocks(page, `${width} /train 헬스 기록`);
+    } else assert.equal(await gymLog.count(), 0, `${width}: 헬스 기록 줄은 숨김`);
     assert.equal(await page.getByRole("tab", { name: "식단" }).count(), 0, `${width}: 식단 탭 없음`);
 
     // 프로그램: 고르기(거리 넷 모두 눌러 열림) → 등록한 뒤에도 잠금 없음
@@ -172,7 +177,7 @@ async function checkUnlocked(browser) {
     assert.deepEqual(errors, [], `${width}: 쪽 오류`);
     await context.close();
   }
-  console.log("  22-P1: 390·1440 · 훈련(러닝·대회 속도 훈련 상세·근력·헬스 기록·프로그램 넷) · 플랜 · 만들기 저장 창 · 기록 · 기록 상세(본문 · 기록 카드 칸) · 오늘 본문 · 내 정보 본문 — 잠금 흔적 0");
+  console.log("  22-P1: 390·1440 · 훈련(러닝·대회 속도 훈련 상세·근력·프로그램 넷) · 플랜 · 만들기 저장 창 · 기록 · 기록 상세(본문 · 기록 카드 칸) · 오늘 본문 · 내 정보 본문 — 잠금 흔적 0");
 }
 
 async function builtPages() {

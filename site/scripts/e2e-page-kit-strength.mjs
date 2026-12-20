@@ -11,6 +11,7 @@ import { chromium, webkit } from "playwright";
 import { startStaticServer } from "./serve-static.mjs";
 import { pinPreviewDay } from "./e2e-preview-day.mjs";
 import { stubKmaWeather } from "./e2e-weather-stub.mjs";
+import { visibleCoral } from "./lib/coral.mjs";
 
 const browserName = process.env.BROWSER === "webkit" ? "webkit" : "chromium";
 const port = Number(process.env.E2E_KIT_PORT ?? 5182);
@@ -47,7 +48,6 @@ async function fit(page, name) {
   assert.deepEqual(found, [], `${name} 글자 맞춤: ${JSON.stringify(found.slice(0, 5))}`);
 }
 const noOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
-const visiblePrimary = (page) => page.evaluate(() => [...document.querySelectorAll("main :is(.tw-go:not([data-in]), .tw-start:not([data-done]), .ui-btn--primary)")].filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden"; }).map((el) => el.textContent.trim()));
 const tabs = (page) => page.getByRole("tablist", { name: "훈련" });
 const gymRow = (page, name) => page.locator(".tw-gym .tw-row").filter({ visible: true }).filter({ has: page.locator(`b:text-is("${name}")`) }).first();
 /** 오늘에 저장된 근력 블록들. */
@@ -87,7 +87,7 @@ try {
     assert.equal(await page.evaluate((key) => localStorage.getItem(key), SETUP_KEY), null, `${where}: 열기만 하면 자리 · 도구를 저장하지 않음`);
     const groups = await page.locator(".tw-gym .tw-gym-group").evaluateAll((els) => Object.fromEntries(els.map((el) => [el.getAttribute("aria-label"), [...el.querySelectorAll(".tw-row .tw-row-t b")].map((name) => name.textContent)])));
     assert.deepEqual(groups, GROUPS, `${where}: 묶음 넷 · 루틴 아홉`);
-    assert.ok((await visiblePrimary(page)).length <= 1, `${where}: 보이는 코랄 1개까지 ${await visiblePrimary(page)}`);
+    assert.ok((await visibleCoral(page)).length <= 1, `${where}: 보이는 코랄 1개까지 ${await visibleCoral(page)}`);
     assert.equal(await noOverflow(page), true, `${where}: 가로 넘침`);
     await axe(page, `근력 ${where}`);
     await fit(page, `근력 ${where}`);
@@ -115,7 +115,9 @@ try {
       assert.deepEqual(gyms.map((block) => [block.title, block.min]), [[name, want]], `${where}: ${name} 담김`);
       assertMoves(gyms[0].moves.map((move) => move.moveId), `${where} ${name}`);
       await gymRow(page, name).getByRole("button", { name: /에서 빼기$/ }).click();
-      await page.waitForFunction(([key, title]) => !(localStorage.getItem(key) || "").includes(`"title":"${title}"`), [DAYS_KEY, name]);
+      // 되돌리기 칸(undo)에는 방금 뺀 이름이 남는 것이 맞다 → 훈련 줄(lines)에서 빠졌는지를 본다.
+      await gymRow(page, name).getByRole("button", { name: /에 담기$/ }).waitFor();
+      assert.deepEqual(await savedGyms(page), [], `${where}: ${name} 빠짐`);
     }
 
     // 상세: 동작 이름 = 사전 이름(넓은 화면은 옆, 폰은 새 화면)
@@ -184,6 +186,8 @@ try {
     await page.locator(".tw-run .tw-row").first().getByRole("button", { name: /에 담기$/ }).click();
     await page.locator('main a[href*="?run=today-"]').filter({ visible: true }).first().click();
     const runner = page.locator('.sq[role="dialog"]');
+    // 칩은 근력 줄을 펼친 속에 있어요(시작 전 화면: 순서 줄을 눌러야 펼침).
+    await runner.locator('.sq-plan > li[data-kind="strength"] .sq-plan-b').click();
     await runner.locator('[data-kit-chip="floor"]').waitFor();
     assert.equal((await runner.locator('[data-kit-chip="floor"]').innerText()).trim(), "바닥 OK", "설정 → 진행 화면 자리 칩");
     assert.equal(await runner.locator(".kit-today").count(), 0, "기본값이라 오늘 표시 없음");
