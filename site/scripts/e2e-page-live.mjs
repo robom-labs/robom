@@ -151,6 +151,9 @@ async function withMember(width, height, run, seed = {}) {
   try { await run(page); } finally { await ctx.close(); }
   assert.deepEqual(errors, [], `${width}: 콘솔 오류`);
 }
+/** 창을 닫으면 lib/back-close 가 쌓았던 history 칸을 스스로 되돌려요(history.go(-1) · 끝은 나중에). 그 되돌리기가 끝나기 전에 새로 고치거나
+ *  다른 쪽으로 가면 늦게 도는 되돌리기가 그 이동을 끊어요 — 닫기가 다 끝난 때(칸 표시 없음)를 기다린 뒤에 간다. e2e-page-log-sync · save-off 와 같음. */
+const settled = (page) => page.waitForFunction(() => !history.state?.__robomLayer);
 async function open(page, path, ready) {
   await page.goto(`${baseUrl}${path}`, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')].every((link) => link.sheet));
@@ -262,6 +265,7 @@ try {
     const first = (await create.getByRole("option").first().innerText()).trim();
     assert.match(first, /부산|해운대|APEC|대천|동백|수영|송정/, `해운대구 장소 먼저: ${first}`);
     await page.keyboard.press("Escape");
+    await settled(page);
     await open(page, "/meet/chat/", ".mb-live .mc-list");
     assert.match(await page.locator(".mt-where").innerText(), /부산 해운대구\s*기준/, "톡방 맨 위 내 동네");
     await page.locator('.mc-tabs button:has-text("방 찾기")').click();

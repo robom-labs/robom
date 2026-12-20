@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { END_SLACK, tableSwipe } from "../components/train/fit/table-end.ts";
+import { END_SLACK, SETTLE_MAX, SETTLE_MS, SETTLE_START, SETTLE_STILL, settleStep, tableSwipe } from "../components/train/fit/table-end.ts";
 
 const box = (over) => ({ scrollLeft: 0, clientWidth: 600, scrollWidth: 900, tableRight: 900, viewRight: 600, ...over });
 
@@ -31,15 +31,35 @@ test("스크롤 숫자가 반올림으로 어긋나도 실제 자리로 끝을 �
   assert.equal(tableSwipe(box({ scrollLeft: 297, tableRight: 603, viewRight: 600 })).end, false);
 });
 
+test("밀기 멈춤(settle): 같은 자리가 연달아 두 번이면 멈추고, 길어도 SETTLE_MAX 번", () => {
+  assert.deepEqual([SETTLE_MS, SETTLE_STILL], [40, 2], "40ms · 두 번(시험의 100ms 기다림 안에 첫 재기)");
+  let step = settleStep(SETTLE_START, 300);
+  assert.equal(step.done, false, "첫 재기는 멈춤 아님");
+  step = settleStep(step, 415);
+  assert.deepEqual([step.still, step.done], [0, false], "자리가 바뀌면 다시 셈");
+  step = settleStep(step, 415);
+  assert.deepEqual([step.still, step.done], [1, false]);
+  step = settleStep(step, 415);
+  assert.deepEqual([step.still, step.done], [2, true], "같은 자리 두 번 더 = 멈춤");
+  let moving = SETTLE_START;
+  for (let i = 0; i < SETTLE_MAX - 1; i += 1) moving = settleStep(moving, i);
+  assert.equal(moving.done, false);
+  assert.equal(settleStep(moving, 999).done, true, "계속 움직여도 SETTLE_MAX 번에서 멈춤");
+});
+
 test("FitPicker: 끝 판정을 scroll 이벤트 하나에만 맡기지 않는다", () => {
   const source = readFileSync(new URL("../components/train/fit/FitPicker.tsx", import.meta.url), "utf8");
   const body = source.slice(source.indexOf("function watchTableOverflow"), source.indexOf("function CellArt"));
   assert.match(body, /tableSwipe\(\{/, "판정은 table-end.ts");
-  assert.match(body, /addEventListener\("scroll", onScroll/, "밀 때");
+  assert.match(body, /const listen = \{ passive: true, capture: true \}/, "상자에서 잡는 단계로 들음");
+  assert.match(body, /box\.addEventListener\("scroll", onScroll, listen\)/, "밀 때");
   assert.match(body, /requestAnimationFrame\(measure\)/, "밀고 난 다음 그림에서 한 번 더");
-  assert.match(body, /addEventListener\("scrollend", measure/, "밀기가 끝났을 때");
-  assert.match(body, /new IntersectionObserver\(measure, \{ root: wrap/, "표 끝 칸이 보이게 된 때");
+  assert.match(body, /setTimeout\(settleTick, SETTLE_MS\)/, "밀기가 멈출 때까지 시계로 다시");
+  assert.match(body, /settleStep\(settle, /, "멈춤 판정은 table-end.ts");
+  assert.match(body, /box\.addEventListener\("scrollend", measure, listen\)/, "밀기가 끝났을 때");
+  assert.match(body, /new IntersectionObserver\(measure, \{ root: first/, "표 끝 칸이 보이게 된 때");
   assert.match(body, /new ResizeObserver\(measure\)/, "크기 바뀜");
-  for (const off of ['removeEventListener("scroll", onScroll)', 'removeEventListener("scrollend", measure)', "sizes.disconnect()", "ends.disconnect()", "cancelAnimationFrame(frame)"]) assert.ok(body.includes(off), `정리: ${off}`);
+  assert.match(body, /const measure = \(\) => \{\n\s*const wrap = box\.querySelector/, "잴 때마다 안쪽 칸을 새로 찾음");
+  for (const off of ['removeEventListener("scroll", onScroll, listen)', 'removeEventListener("scrollend", measure, listen)', "sizes.disconnect()", "ends.disconnect()", "cancelAnimationFrame(frame)", "clearTimeout(timer)"]) assert.ok(body.includes(off), `정리: ${off}`);
   assert.doesNotMatch(body, /dataset\.end = String\(!over/, "옛 한 줄 판정 없음");
 });

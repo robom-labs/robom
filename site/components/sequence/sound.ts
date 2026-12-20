@@ -39,6 +39,9 @@ export function beep(kind: Beep, at?: number) {
   }
 }
 
+/** 한 번이라도 말했는지. 말한 적 없으면 hush 가 음성 엔진을 건드리지 않아요(어떤 브라우저는 처음 깨우는 데 몇 초 걸려 화면이 멈춤). */
+let spoke = false;
+
 /** 기계 음성(예비). 안 되는 브라우저면 조용히 넘어가요. */
 export function say(text: string) {
   try {
@@ -47,6 +50,7 @@ export function say(text: string) {
     const line = new SpeechSynthesisUtterance(text);
     line.lang = "ko-KR";
     line.rate = 1.05;
+    spoke = true;
     synth.speak(line);
   } catch {
     /* 음성 없음 */
@@ -54,6 +58,7 @@ export function say(text: string) {
 }
 
 export function hush() {
+  if (!spoke) return;
   try {
     window.speechSynthesis?.cancel();
   } catch {

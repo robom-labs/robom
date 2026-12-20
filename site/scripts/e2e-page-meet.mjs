@@ -206,6 +206,9 @@ try {
   for (const [width, height] of [[1440, 1000], [390, 844]]) {
     await withPage(width, height, async (page) => {
       await open(page, "/meet/?mine=1");
+      // 붙는 것(단추에 React 표시)과 ?mine 을 읽은 그림은 다른 때다 — MeetBoard 가 ?mine 을 읽고 그린 뒤 다는 표시를 기다린다.
+      await page.waitForFunction(() => document.documentElement.dataset.meetView === "mine");
+      assert.equal(await page.evaluate(() => document.documentElement.dataset.meetMine), undefined, `${width}: 붙은 뒤 첫 그림 표시 지움`);
       assert.equal((await page.locator("h1").innerText()).trim(), "내 정모", `${width}: 내 정모 제목`);
       assert.equal(await page.locator(".mf-chips").count(), 0, `${width}: 내 정모엔 거르기 없음`);
       assert.deepEqual((await page.locator(".mf-list .mf-title").allInnerTexts()).map((t) => t.trim()), ["일요일 새벽 8K"], `${width}: 참석한 정모만`);

@@ -1,7 +1,7 @@
 // 블록 줄 → 차례대로 진행할 블록 · 차례(⑱-16). 달리기 · 걷기는 train-timer 의 구간, 동작 블록은 동작 · 세트 · 쉬는 초.
 import { repWorkSec } from "../../data/moves/tempo";
 import { WALK_PACE } from "../plan-engine/paces";
-import type { PaceOf } from "../plan-engine/steps";
+import type { PaceOf, StepKind } from "../plan-engine/steps";
 import { runPhases, type Phase } from "../train-timer";
 import type { Block, BlockKind, BlockLine, MoveRef } from "../blocks/types";
 
@@ -17,6 +17,8 @@ export type BuildOptions = {
   paceOf?: PaceOf;
   /** 동작 사전에서 이름 · 양쪽 여부. 없으면 id 를 이름으로. */
   moveOf?: (moveId: string) => MoveInfo | undefined;
+  /** 달리기 구간 종류 → 화면 · 소리에 쓸 이름. 없으면 plan-engine STEP_NAME. */
+  nameOf?: (kind: StepKind) => string;
 };
 
 const whole = (sec: number) => Math.max(1, Math.round(sec));
@@ -46,7 +48,8 @@ export function blockPhases(block: Block, options: BuildOptions = {}): SeqPhase[
   if ((block.kind === "run" || block.kind === "walk") && workout && workout.steps.length > 0) {
     const fallback: PaceOf = (kind) => (workout.mode === "walk" || kind === "walk" ? WALK_PACE : DEFAULT_RUN_PACE);
     const phases = runPhases(workout.steps, options.paceOf ?? fallback);
-    if (phases.length) return phases;
+    const { nameOf } = options;
+    if (phases.length) return nameOf ? phases.map((phase) => (phase.kind ? { ...phase, name: nameOf(phase.kind) } : phase)) : phases;
   }
   if (block.moves && block.moves.length > 0) {
     const phases = movePhases(block.moves, options.moveOf);

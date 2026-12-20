@@ -5,18 +5,20 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { RobomMascot } from "@/components/brand/RobomLogo";
+import { KitChips } from "@/components/kit/KitChips";
 import { TrackArt } from "@/components/train/TrackArt";
 import { toast } from "@/components/ui";
 import { useBackClose } from "@/lib/back-close";
 import { BLOCK_COLOR, FEEL_NAME, type BlockKind, type Feel } from "@/lib/blocks/types";
 import type { DeviceRun } from "@/lib/records/quick";
 import { todayInKorea } from "@/lib/dates";
+import type { KitSetup } from "@/lib/kit";
 import { clearSeq, continueToday, recordWorkout, saveSeq, shouldAutoResume, step, summarize, view as seqView, type SeqCue, type SeqEvent, type SeqState, type StepResult } from "@/lib/sequence";
 import type { SwapPhase } from "@/lib/sequence/swap";
 import { KitActions, type KitRunCtx } from "./KitActions";
 import { moveLook } from "./moves";
 import { cardRunOf, markTodayDone, setRunFeel } from "./record";
-import { BLOCK_SHORT, clock, countdownShow, cueBeep, cueSpeech, dotRow, gapModel, isMoveBlock, METRO_BPM, moveNumbers, phaseTone, runNumbers, blockProgress, stepsOf, summaryValue } from "./screen";
+import { BLOCK_SHORT, clock, countdownShow, cueBeep, cueSpeech, dotRow, gapModel, isMoveBlock, METRO_BPM, moveNumbers, phaseTone, planRows, readyModel, runNumbers, blockProgress, stepsOf, summaryValue, type PlanRow } from "./screen";
 import { shareCard } from "./share";
 import { beep, hush, keepAwake, metronome, say, unlock } from "./sound";
 import "./sequence.css";
@@ -45,11 +47,20 @@ function useReduced() {
   );
 }
 
-/** kit = 이 기기의 자리 · 도구 · 수준([다른 동작으로] · [쉬운 걸로]) · preview = 시작 전 동작 미리보기(칩). */
-type Props = { initial: SeqState; onClose: () => void; kit?: KitRunCtx | null; preview?: ReactNode };
+/** kit = 이 기기의 자리 · 도구 · 수준([다른 동작으로] · [쉬운 걸로]) · rowsOf = 시작 전 펼친 줄의 글(없으면 차례에서 만듦) · chips = 자리 · 도구 칩 · openId = 처음부터 펼칠 줄. */
+type Props = { initial: SeqState; onClose: () => void; kit?: KitRunCtx | null; rowsOf?: (blockId: string) => PlanRow[] | undefined; chips?: ReadyChips | null; openId?: string };
+/** 시작 전 근력 줄을 펼쳤을 때 자리 · 도구 칩(ids = 칩으로 동작을 다시 고를 수 있는 줄). */
+type ReadyChips = { ids: readonly string[]; setup: KitSetup & { today: boolean }; onToggle: (which: "floor" | "band", blockId: string) => void };
 
-export function SeqRunner({ initial, onClose, kit, preview }: Props) {
+export function SeqRunner({ initial, onClose, kit, rowsOf, chips, openId }: Props) {
   const [state, setState] = useState(initial);
+  // 시작 전 칩으로 목록을 다시 만들면 부르는 쪽이 같은 진행 id 로 새 initial 을 넘겨요 → 화면을 새로 붙이지 않고 상태만 바꿔요
+  // (새로 붙이면 소리 · 화면 꺼짐 막기 · 뒤로 칸 · 초점을 다시 만들어 칩 → 목록이 느려짐). 시작한 뒤에는 받지 않아요.
+  const [given, setGiven] = useState(initial);
+  if (given !== initial) {
+    setGiven(initial);
+    if (state.status === "ready") setState(initial);
+  }
   const [now, setNow] = useState(() => Date.now());
   const [sound, setSound] = useState(readSound);
   const [listOpen, setListOpen] = useState(false);
@@ -106,6 +117,11 @@ export function SeqRunner({ initial, onClose, kit, preview }: Props) {
     }, TICK_MS);
     return () => window.clearInterval(id);
   }, [send]);
+
+  // 위에서 받은 시작 전 상태도 단추 · 시계가 보게 해요(apply 로 바뀐 값은 apply 가 이미 넣음).
+  useEffect(() => {
+    if (state === given) stateRef.current = state;
+  }, [state, given]);
 
   // 저장: 끝나면 기록(한 번) · 아니면 멈춘 자리.
   useEffect(() => {
@@ -202,25 +218,31 @@ export function SeqRunner({ initial, onClose, kit, preview }: Props) {
     else send({ type: "resume", now: at });
   };
 
-  const headTitle = state.status === "done" ? "오늘 운동 끝" : state.status === "ready" ? "오늘 운동" : v.gap ? "넘어가기" : block ? block.title : state.title;
-  const headSub = state.status === "block" || (state.status === "paused" && state.paused?.from === "block") ? `${state.at + 1}/${total} 블록 · 남은 ${v.minLeft}분` : state.status === "ready" ? `블록 ${total}개 · ${v.minLeft}분` : null;
+  const plan = readyModel(state);
+  const lastOne = state.runs.every((run, index) => index === state.at || run.state !== "todo");
+  const move = (from: number, to: number) => send({ type: "reorder", from, to, now: Date.now() });
+
+  const headTitle = state.status === "done" ? "오늘 운동 끝" : state.status === "ready" ? plan.title : v.gap ? "넘어가기" : block ? block.title : state.title;
+  const headSub = state.status === "block" || (state.status === "paused" && state.paused?.from === "block") ? `${state.at + 1}/${total} · ${v.minLeft}분 남음` : null;
 
   return (
     <div ref={dialog} className="sq" data-tone={tone} data-status={state.status} role="dialog" aria-modal="true" aria-labelledby="sq-title" tabIndex={-1} onKeyDown={(event) => event.key === "Escape" && (listOpen ? setListOpen(false) : close())}>
       <div className="sq-frame">
         <div className="sq-main">
           <header className="sq-top">
-            <button type="button" className="sq-dots" data-labels={dots.labels || undefined} aria-label={`블록 줄 보기 · ${dots.label}`} aria-expanded={listOpen} onClick={() => setListOpen(true)}>
-              {dots.items.map((dot) => (
-                <span key={dot.id} className="sq-dot" data-state={dot.state} data-color={dot.color}>
-                  {dots.labels && <span className="sq-dot-t">{dot.state === "done" ? "✓ " : ""}{dot.short}</span>}
-                </span>
-              ))}
-            </button>
+            {state.status !== "ready" && (
+              <button type="button" className="sq-dots" data-labels={dots.labels || undefined} aria-label={`순서 보기 · ${dots.label}`} aria-expanded={listOpen} onClick={() => setListOpen(true)}>
+                {dots.items.map((dot) => (
+                  <span key={dot.id} className="sq-dot" data-state={dot.state} data-color={dot.color}>
+                    {dots.labels && <span className="sq-dot-t">{dot.state === "done" ? "✓ " : ""}{dot.short}</span>}
+                  </span>
+                ))}
+              </button>
+            )}
             <div className="sq-head">
               <div className="sq-head-t">
                 <h2 id="sq-title">{headTitle}</h2>
-                {headSub && <p className="sq-head-s">{headSub}</p>}
+                {state.status === "ready" ? <p className="sq-head-min">{plan.min}<small>분</small></p> : headSub && <p className="sq-head-s">{headSub}</p>}
               </div>
               {state.status !== "done" && (
                 <button type="button" className="sq-ibtn" aria-pressed={sound} aria-label={sound ? "소리 끄기" : "소리 켜기"} onClick={toggleSound}>
@@ -233,7 +255,7 @@ export function SeqRunner({ initial, onClose, kit, preview }: Props) {
             </div>
           </header>
 
-          {state.status === "ready" && <Ready state={state} top={preview} />}
+          {state.status === "ready" && <Ready state={state} run={plan.run} rowsOf={rowsOf} chips={chips} openId={openId} onMove={move} />}
           {state.status === "block" && block && v.phase && (isMoveBlock(block.kind) ? <MoveBody v={v} block={block} phaseIndex={state.phase} actions={kit ? <KitActions state={state} kit={kit} onChange={(result) => apply(result, Date.now())} /> : null} /> : <RunBody v={v} block={block} phaseIndex={state.phase} now={blockProgress(block, state.phase, doneInPhase)} reduced={reduced} />)}
           {state.status === "gap" && v.gap && <GapBody v={v} total={total} onAuto={(on) => send({ type: "setAuto", on, now: Date.now() })} />}
           {state.status === "paused" && <PauseBody state={state} v={v} />}
@@ -251,7 +273,7 @@ export function SeqRunner({ initial, onClose, kit, preview }: Props) {
                 </div>
                 <div className="sq-row2">
                   <button type="button" className="sq-btn sq-btn--ghost" onClick={() => act("again")}>한 번 더</button>
-                  <button type="button" className="sq-btn sq-btn--ghost" onClick={() => act("endBlock")}>이 블록 끝내기</button>
+                  <button type="button" className="sq-btn sq-btn--ghost" aria-label={lastOne ? undefined : `${block.title} 끝내고 다음으로`} onClick={() => act("endBlock")}>{lastOne ? "끝내기" : "다음으로"}</button>
                 </div>
               </>
             )}
@@ -286,9 +308,11 @@ export function SeqRunner({ initial, onClose, kit, preview }: Props) {
             )}
           </footer>
         </div>
-        <aside className="sq-side" aria-label="블록 줄">
-          <BlockList state={state} onMove={(from, to) => send({ type: "reorder", from, to, now: Date.now() })} />
-        </aside>
+        {state.status !== "ready" && (
+          <aside className="sq-side" aria-label="순서">
+            <BlockList state={state} onMove={move} />
+          </aside>
+        )}
       </div>
 
       {big !== null && <div className="sq-count" aria-hidden="true" key={big}>{big}</div>}
@@ -297,10 +321,10 @@ export function SeqRunner({ initial, onClose, kit, preview }: Props) {
         <div className="sq-sheet-wrap" onClick={(event) => event.target === event.currentTarget && setListOpen(false)}>
           <section className="sq-sheet" role="dialog" aria-modal="true" aria-labelledby="sq-list-title">
             <div className="sq-sheet-head">
-              <h3 id="sq-list-title">블록 줄</h3>
-              <button type="button" className="sq-ibtn" aria-label="블록 줄 닫기" onClick={() => setListOpen(false)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+              <h3 id="sq-list-title">순서</h3>
+              <button type="button" className="sq-ibtn" aria-label="순서 닫기" onClick={() => setListOpen(false)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
             </div>
-            <BlockList state={state} onMove={(from, to) => send({ type: "reorder", from, to, now: Date.now() })} />
+            <BlockList state={state} onMove={move} />
           </section>
         </div>
       )}
@@ -317,19 +341,43 @@ function SoundIcon({ on }: { on: boolean }) {
   );
 }
 
-/** top = 시작 전 미리보기(칩 · 동작 줄). 블록 줄과 한 스크롤 안에 둬요(두 칸이 따로 넘기면 줄이 겹쳐 보임). [▶ 시작]은 아래 단추 줄(sq-ctrl)에 있어요. */
-function Ready({ state, top }: { state: SeqState; top?: ReactNode }) {
+/** 시작 전: 큰 트랙(러닝이 있으면) → 순서 줄. 줄을 누르면 그 줄의 동작 · 구간이 펼쳐지고, 순서는 ↑↓ 로. [▶ 시작]은 아래 단추 줄(sq-ctrl)에 있어요. */
+function Ready({ state, run, rowsOf, chips, openId, onMove }: Pick<Props, "rowsOf" | "chips" | "openId"> & { state: SeqState; run: SeqState["blocks"][number] | null; onMove: (from: number, to: number) => void }) {
+  const [open, setOpen] = useState<string | null>(openId ?? null);
+  const steps = useMemo(() => (run ? stepsOf(run) : []), [run]);
+  const last = state.blocks.length - 1;
   return (
-    <div className={top ? "sq-body sq-ready sq-ready--pv" : "sq-body sq-ready"}>
-      {top}
-      <ol className="sq-plan">
-        {state.blocks.map((block, index) => (
-          <li key={block.id} data-color={dotColor(block.kind)}>
-            <span className="sq-plan-no">{index + 1}</span>
-            <span className="sq-plan-t">{block.title}</span>
-            <span className="sq-plan-m">{block.min}분</span>
-          </li>
-        ))}
+    <div className="sq-body sq-ready">
+      {run && <div className="sq-track sq-track--ready"><TrackArt steps={steps} mode="big" mid={`${run.min}분`} noPins label={`${run.title} 트랙`} /></div>}
+      <ol className="sq-plan" aria-label="순서">
+        {state.blocks.map((block, index) => {
+          const shown = open === block.id;
+          const more = `sq-more-${index}`;
+          return (
+            <li key={block.id} data-color={dotColor(block.kind)} data-kind={block.kind} data-open={shown || undefined}>
+              <button type="button" className="sq-plan-b" aria-expanded={shown} aria-controls={shown ? more : undefined} onClick={() => setOpen(shown ? null : block.id)}>
+                <span className="sq-plan-no">{index + 1}</span>
+                <span className="sq-plan-t">{block.title}</span>
+                <span className="sq-plan-m">{block.min}<small>분</small></span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+              </button>
+              {last > 0 && (
+                <span className="sq-plan-acts">
+                  <button type="button" className="sq-ibtn" aria-label={`${block.title} 위로`} disabled={index === 0} onClick={() => onMove(index, index - 1)}>↑</button>
+                  <button type="button" className="sq-ibtn" aria-label={`${block.title} 아래로`} disabled={index === last} onClick={() => onMove(index, index + 1)}>↓</button>
+                </span>
+              )}
+              {shown && (
+                <div className="sq-plan-more" id={more}>
+                  {chips?.ids.includes(block.id) && <KitChips setup={chips.setup} onToggle={(which) => chips.onToggle(which, block.id)} dark />}
+                  <ul>
+                    {(rowsOf?.(block.id) ?? planRows(block)).map((row) => <li key={row.key} data-move={row.moveId}><span>{row.name}{row.sub && <small>{row.sub}</small>}</span><b>{row.amount}</b></li>)}
+                  </ul>
+                </div>
+              )}
+            </li>
+          );
+        })}
       </ol>
     </div>
   );
@@ -442,7 +490,7 @@ function GapBody({ v, total, onAuto }: { v: ReturnType<typeof seqView>; total: n
       </section>
       {gap.autoToggle && (
         <label className="sq-switch">
-          <span>집 안 블록은 저절로</span>
+          <span>집 안 운동은 저절로</span>
           <input type="checkbox" role="switch" checked={v.gap!.auto} onChange={(event) => onAuto(event.target.checked)} />
         </label>
       )}
@@ -462,7 +510,7 @@ function PauseBody({ state, v }: { state: SeqState; v: ReturnType<typeof seqView
         <p className="sq-chip sq-chip--ok">✓ 이 자리 저장됨</p>
         <p className="sq-saved-t">{fromGap ? `다음: ${nextBlock?.title ?? ""}` : `${block?.title ?? ""} · ${v.phase?.name ?? ""}`}</p>
         <dl className="sq-small">
-          <div><dt>블록</dt><dd>{Math.max(1, state.at + 1)}/{state.blocks.length}</dd></div>
+          <div><dt>순서</dt><dd>{Math.max(1, state.at + 1)}/{state.blocks.length}</dd></div>
           <div><dt>남은 시간</dt><dd>{v.minLeft}분</dd></div>
         </dl>
       </section>
@@ -480,7 +528,7 @@ function DoneBody({ state, record, feel, onFeel }: { state: SeqState; record: De
         <RobomMascot height={72} alt="로봄 러너" />
         {run && <div className="sq-track sq-track--done"><TrackArt steps={stepsOf(run)} mode="live" w={220} now={1} still label="다 채운 트랙" /></div>}
       </div>
-      <p className="sq-done-sub">블록 {sum.blocks.length}개 · {clock(sum.sec)}</p>
+      <p className="sq-done-sub">{clock(sum.sec)}</p>
       <ol className="sq-sum">
         {sum.blocks.map((item) => {
           const value = summaryValue(item);

@@ -116,17 +116,39 @@
 .sq-saved .sq-chip { justify-self: center; }
 .sq-saved-t { margin: 0; font-size: var(--fs-body); font-weight: var(--fw-bold); overflow-wrap: anywhere; }
 
-/* 시작 전 */
-.sq-ready { justify-content: center; }
-/* 미리보기가 있으면 위에서부터(길면 이 칸 하나만 넘겨 봐요) */
-.sq-ready--pv { justify-content: flex-start; }
+/* 시작 전: 남색 바탕(밝은 · 어두운 화면 같음) · 이름과 전체 분 → 큰 트랙 → 순서 줄. 한 칸에서 같이 넘겨 봐요. */
+.sq[data-status="ready"] { background: var(--dark-1); }
+.sq-head-min { margin: 2px 0 0; font-family: var(--ff-num); font-size: var(--fs-title); font-weight: 800; line-height: 1.1; }
+.sq-head-min small { margin-left: 2px; font-family: var(--ff-text); font-size: var(--fs-sub); font-weight: var(--fw-bold); }
+/* 그림 칸(320×200)의 위아래 빈 곳만큼 당겨요 */
+.sq-track--ready { flex: none; width: min(100%, 420px); margin-block: -4% -9%; }
+.sq-track--ready .ta-size-large { max-width: none; }
 .sq-plan, .sq-list, .sq-sum { display: grid; gap: var(--sp-2); width: 100%; margin: 0; padding: 0; list-style: none; text-align: left; }
-.sq-plan li, .sq-list li, .sq-sum li { display: flex; align-items: center; gap: var(--sp-3); min-height: 52px; padding: var(--sp-2) var(--sp-3); border-left: 4px solid var(--sq-c); border-radius: var(--rad-md); background: var(--sq-glass); }
+.sq-plan > li, .sq-list li, .sq-sum li { display: flex; align-items: center; gap: var(--sp-3); min-height: 52px; padding: var(--sp-2) var(--sp-3); border-left: 4px solid var(--sq-c); border-radius: var(--rad-md); background: var(--sq-glass); }
 .sq-plan-no, .sq-list-no { display: inline-grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--sq-glass-2); font-family: var(--ff-num); font-weight: 800; }
 .sq-plan-t, .sq-list-t, .sq-sum-t { display: grid; flex: 1 1 auto; min-width: 0; font-weight: var(--fw-bold); overflow-wrap: anywhere; }
 .sq-list-t small, .sq-sum-t small { color: var(--sq-ink-2); font-size: var(--fs-tag); font-weight: var(--fw-regular); }
 .sq-plan-m, .sq-sum-v { flex: none; font-family: var(--ff-num); font-size: var(--fs-subtitle); font-weight: 800; }
-.sq-sum-v small { margin-left: 2px; font-size: var(--fs-tag); }
+.sq-sum-v small, .sq-plan-m small { margin-left: 2px; font-size: var(--fs-tag); }
+/* 순서 줄: 줄 전체가 누르는 단추(펼치기) · ↑↓ 는 넓은 화면은 줄 오른쪽, 폰은 펼친 줄 안. */
+.sq-plan > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0; min-height: 0; padding: 0; }
+.sq-plan-b { display: flex; grid-column: 1 / -1; align-items: center; gap: var(--sp-3); width: 100%; min-height: 56px; padding: var(--sp-2) var(--sp-3); border: 0; border-radius: inherit; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.sq-plan-b svg { /* not-tap: 단추 안 그림 */ flex: none; width: 20px; height: 20px; fill: none; stroke: var(--sq-ink-2); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s var(--ease); }
+.sq-plan > li[data-open] .sq-plan-b svg { transform: rotate(180deg); }
+.sq-plan-acts { display: none; grid-column: 2; grid-row: 2; align-content: start; gap: var(--sp-1); padding: 0 var(--sp-2) var(--sp-3) 0; }
+.sq-plan > li[data-open] .sq-plan-acts { display: grid; }
+.sq-plan-more { display: grid; grid-column: 1; grid-row: 2; align-content: start; gap: var(--sp-3); padding: 0 var(--sp-3) var(--sp-3); }
+.sq-plan-more ul { display: grid; margin: 0; padding: 0; list-style: none; }
+.sq-plan-more li { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-2) 0; border-top: 1px solid var(--sq-glass-2); font-size: var(--fs-sub); }
+.sq-plan-more li span { min-width: 0; overflow-wrap: anywhere; }
+.sq-plan-more li small { display: block; color: var(--sq-ink-2); font-size: var(--fs-tag); }
+.sq-plan-more li b { flex: none; color: var(--sq-ink-2); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+/* 근력 줄을 펼쳤을 때 자리 · 도구 칩(서서만 · 맨몸). 훈련 화면은 kit.css 를 안 불러서 어두운 바탕 모양만 여기. */
+.sq .kit-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+.sq .kit-chip { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: var(--tap); padding: 0 var(--sp-3); border: 2px solid var(--sq-glass-2); border-radius: var(--rad-pill); background: var(--sq-glass); color: var(--sq-ink); font: inherit; font-size: var(--fs-sub); font-weight: var(--fw-bold); cursor: pointer; }
+.sq .kit-chip svg { /* not-tap: 단추 안 그림 */ width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sq .kit-chip .kit-swap-i { /* not-tap: 단추 안 그림 */ width: 14px; height: 14px; color: var(--sq-ink-2); }
+.sq .kit-today { /* not-tap: 보기만 하는 표시 */ display: inline-flex; align-items: center; min-height: 24px; padding: 0 var(--sp-2); border-radius: var(--rad-pill); background: var(--c-accent-strong); color: var(--c-on-accent); font-size: var(--fs-tag); font-weight: var(--fw-heavy); }
 .sq-list li[data-state="now"] { background: var(--sq-glass-2); }
 .sq-list li[data-state="skipped"] { opacity: .55; }
 .sq-list-acts { display: flex; flex: none; gap: var(--sp-1); }
@@ -137,6 +159,23 @@
 .sq-done-sub { margin: 0; color: var(--sq-ink-2); font-size: var(--fs-sub); font-weight: var(--fw-bold); }
 .sq-feel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); width: 100%; }
 .sq-feel .sq-btn[aria-pressed="true"] { background: var(--sq-ink); color: var(--dark-2); }
+
+/* 동작 중 [다른 동작으로] · [쉬운 걸로](어두운 바탕) */
+.kit-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); }
+.kit-act { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: var(--tap); padding: 0 var(--sp-3); border: 2px solid var(--sq-glass-2); border-radius: var(--rad-pill); background: var(--sq-glass); color: var(--sq-ink); font: inherit; font-size: var(--fs-sub); font-weight: var(--fw-bold); cursor: pointer; }
+.kit-act svg, .kit-sheet h3 svg { /* not-tap: 단추 안 아이콘 */ width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.kit-sheet h3 { display: inline-flex; align-items: center; gap: var(--sp-1); }
+.kit-sheet-tags { display: inline-flex; flex: 1 1 auto; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-1); }
+/* [다른 동작으로] 시트가 열려 있는 동안 뒤 화면(동작 · 아래 단추)은 그리지 않아요 — 시트 글자가 뒤 단추 글자와 같은 자리에 겹치지 않게, 고를 것만 보이게.
+   시트는 .sq-main 안에 있어서 시트 쪽만 다시 보이게 해요. 초점은 KitActions 가 시트 안으로 옮겨요. */
+.sq:has(.kit-sheet) .sq-main { visibility: hidden; }
+.sq:has(.kit-sheet) .sq-sheet-wrap { visibility: visible; }
+.kit-sheet-list { display: grid; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.kit-sheet-item { display: flex; align-items: center; gap: var(--sp-3); width: 100%; min-height: 56px; padding: var(--sp-2) var(--sp-3); border: 0; border-radius: var(--rad-md); background: var(--sq-glass); color: var(--sq-ink); font: inherit; text-align: left; cursor: pointer; }
+.kit-sheet-name { flex: 1 1 auto; min-width: 0; font-size: var(--fs-body); font-weight: var(--fw-heavy); overflow-wrap: anywhere; }
+.kit-sheet-dose { flex: none; color: var(--sq-ink-2); font-family: var(--ff-num); font-size: var(--fs-sub); font-weight: 700; }
+.kit-sheet-go { /* not-tap: 단추 안 아이콘 */ flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
+.sq-was { margin-right: var(--sp-1); color: var(--sq-ink-2); font-size: .45em; text-decoration-thickness: 3px; }
 
 /* ── 아래 단추 ── */
 .sq-ctrl { display: grid; flex: none; gap: var(--sp-2); padding-top: var(--sp-2); }
@@ -173,6 +212,12 @@
   .sq-frame { grid-template-columns: minmax(0, 480px) minmax(200px, 300px); justify-content: center; gap: var(--sp-5); padding: 0 var(--sp-5); }
   .sq-main { margin: 0; }
   .sq-side { display: block; min-height: 0; padding: var(--sp-6) 0; overflow-y: auto; }
+  /* 시작 전에는 한 칸(순서가 그 안에 있음) */
+  .sq[data-status="ready"] .sq-frame { grid-template-columns: minmax(0, 560px); }
+  .sq[data-status="ready"] .sq-main { max-width: none; }
+  .sq-plan-b { grid-column: 1; }
+  .sq-plan-acts, .sq-plan > li[data-open] .sq-plan-acts { display: flex; grid-row: 1; align-self: center; padding: 0 var(--sp-2) 0 0; }
+  .sq-plan-more { grid-column: 1 / -1; }
 }
 
 /* ── 이어 하기 카드(훈련 · 오늘 맨 위) ── */

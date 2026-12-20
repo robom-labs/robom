@@ -170,7 +170,7 @@ try {
     assert.equal(await page.locator(".sq").count(), 0, "새로 고침 = 멈춤(진행 화면 닫힘)");
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("robom:seq:v1")));
     assert.ok(saved && saved.at === 1 && saved.phaseSec >= 59, `멈춘 자리 저장 ${saved?.at}/${saved?.phaseSec}`);
-    assert.match(await page.locator(".sq-resume").innerText(), /남은 블록\s*3/);
+    assert.match(await page.locator(".sq-resume").innerText(), /남은 운동\s*3/);
     await page.getByRole("button", { name: "▶ 이어 하기" }).click();
     await waitStatus(page, "block");
     assert.equal(await page.locator("#sq-title").innerText(), "조깅");
@@ -205,7 +205,7 @@ try {
     assert.deepEqual([store.log.runs[0].from, store.log.runs[0].feel, store.log.runs[0].workout.blocks.length], ["timer", 3, 4]);
     assert.equal(store.seq, null, "끝나면 이어 하기 자리 지움");
     await page.screenshot({ path: resolve(shotsDir, "flow-done-390.png") });
-    await page.getByRole("button", { name: "닫기", exact: true }).click();
+    await page.locator(".sq").getByRole("button", { name: "닫기", exact: true }).click();
     await page.locator(".sq").waitFor({ state: "detached" });
     assert.equal(await page.locator(".sq-resume").count(), 0);
     assert.deepEqual(errors, [], `오류: ${errors.join(" / ")}`);

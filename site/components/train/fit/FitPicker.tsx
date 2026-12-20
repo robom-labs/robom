@@ -30,7 +30,7 @@ import { FitDetail } from "./FitDetail";
 import { useDays, useFitView, useLogRuns, useMe, useWide } from "./hooks";
 import { LevelSheet } from "./LevelSheet";
 import { QuickSheet, type QuickAdd } from "./QuickSheet";
-import { tableSwipe } from "./table-end";
+import { SETTLE_MS, SETTLE_START, settleStep, tableSwipe } from "./table-end";
 import "./fit.css";
 
 /** 고른 것. stamp = 고른 때의 수준 · 달리기/걷기(바뀌면 버림). */
@@ -386,13 +386,16 @@ export function FitPicker() {
 
 /** 표 상자가 넘치는지 재서 data-overflow · data-end 를 켜고 끈다(상태 없이 · 관찰 콜백 안에서만). React 19 ref 정리 함수.
  *  끝까지 밀었는지는 scroll 이벤트 한 번에만 맡기지 않아요(webkit 에서 마지막 밀기 뒤 힌트가 남던 것 · e2e-page-train "끝까지 밀면 힌트 없음"):
- *  scroll · scrollend · 그다음 그림 한 장(rAF) · 표 끝 칸이 보이게 된 때(IntersectionObserver) · 크기 바뀜(ResizeObserver) 모두에서
- *  그때의 실제 자리로 다시 재요(판정 = table-end.ts). */
+ *  scroll · scrollend · 그다음 그림 한 장(rAF) · 밀기가 멈출 때까지 시계(settle — scrollend 없는 webkit) ·
+ *  표 끝 칸이 보이게 된 때(IntersectionObserver) · 크기 바뀜(ResizeObserver) 모두에서 그때의 실제 자리로 다시 재요(판정 = table-end.ts).
+ *  scroll 은 상자(box)에서 잡는 단계(capture)로 들어요 — 안쪽 표 칸이 새로 그려져도 놓치지 않게. 잴 때마다 안쪽 칸을 새로 찾아요. */
 function watchTableOverflow(box: HTMLDivElement | null) {
-  const wrap = box?.querySelector<HTMLElement>(".fp-tablewrap");
-  if (!box || !wrap) return;
-  const table = wrap.querySelector("table");
+  const first = box?.querySelector<HTMLElement>(".fp-tablewrap");
+  if (!box || !first) return;
   const measure = () => {
+    const wrap = box.querySelector<HTMLElement>(".fp-tablewrap");
+    if (!wrap) return;
+    const table = wrap.querySelector("table");
     const view = wrap.getBoundingClientRect();
     const viewRight = view.left + wrap.clientLeft + wrap.clientWidth;
     const state = tableSwipe({
@@ -403,27 +406,42 @@ function watchTableOverflow(box: HTMLDivElement | null) {
     box.dataset.end = String(state.end);
   };
   let frame = 0;
-  // 밀 때: 바로 한 번 + 다음 그림에서 한 번 더(이벤트가 자리보다 먼저 온 브라우저에서도 마지막 자리로 끝남).
+  let timer = 0;
+  let settle = SETTLE_START;
+  // 밀기가 멈출 때까지: 시계로 다시 재고, 같은 자리가 연달아 보이면 멈춤(table-end.ts settleStep).
+  const settleTick = () => {
+    measure();
+    const step = settleStep(settle, box.querySelector<HTMLElement>(".fp-tablewrap")?.scrollLeft ?? 0);
+    settle = step;
+    timer = step.done ? 0 : window.setTimeout(settleTick, SETTLE_MS);
+  };
+  // 밀 때: 바로 한 번 + 다음 그림에서 한 번 더 + 멈출 때까지 시계(이벤트가 마지막 자리보다 먼저 오거나 마지막 자리에서 안 와도 끝 자리로 끝남).
   const onScroll = () => {
     measure();
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(measure);
+    window.clearTimeout(timer);
+    settle = SETTLE_START;
+    timer = window.setTimeout(settleTick, SETTLE_MS);
   };
   const sizes = new ResizeObserver(measure);
-  sizes.observe(wrap);
-  if (table) sizes.observe(table);
+  sizes.observe(first);
+  const firstTable = first.querySelector("table");
+  if (firstTable) sizes.observe(firstTable);
   // 표의 마지막 열 머리가 상자 안에 들어오거나 나갈 때(scroll 이벤트와 따로 도는 길).
-  const lastHead = table?.querySelector("thead th:last-child");
-  const ends = new IntersectionObserver(measure, { root: wrap, threshold: [0, 0.5, 1] });
+  const lastHead = firstTable?.querySelector("thead th:last-child");
+  const ends = new IntersectionObserver(measure, { root: first, threshold: [0, 0.5, 1] });
   if (lastHead) ends.observe(lastHead);
-  wrap.addEventListener("scroll", onScroll, { passive: true });
-  wrap.addEventListener("scrollend", measure, { passive: true });
+  const listen = { passive: true, capture: true } as const;
+  box.addEventListener("scroll", onScroll, listen);
+  box.addEventListener("scrollend", measure, listen);
   return () => {
     cancelAnimationFrame(frame);
+    window.clearTimeout(timer);
     sizes.disconnect();
     ends.disconnect();
-    wrap.removeEventListener("scroll", onScroll);
-    wrap.removeEventListener("scrollend", measure);
+    box.removeEventListener("scroll", onScroll, listen);
+    box.removeEventListener("scrollend", measure, listen);
   };
 }
 
