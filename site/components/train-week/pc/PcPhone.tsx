@@ -69,12 +69,11 @@ export function PcPhone({ api, onDay }: { api: TrainWeekApi; onDay: (date: strin
               aria-label={`${dayLabel(cell)} ${[cell.run?.item.name, ...cell.gyms.map((gym) => gym.name)].filter(Boolean).join(" · ") || "비어 있음"}`}
               onClick={() => onDay(cell.date)}
             >
-              <span>{cell.dayName}</span>
-              <span className="twp-dots">
+              <span>{cell.dayName}<span className="twp-dots">
                 {cell.run && <i data-tone={cell.run.item.tone} />}
                 {cell.gyms.length > 0 && <i data-tone="strength" />}
                 {cell.empty && <i className="twp-nodot" />}
-              </span>
+              </span></span>
             </button>
           ))}
         </div>
