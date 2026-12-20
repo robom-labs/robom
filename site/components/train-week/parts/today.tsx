@@ -71,7 +71,7 @@ function RunBody({ item, quiet }: { item: RunItem; quiet?: boolean }) {
   const one = item.rows.length === 1;
   return (
     <>
-      <div className="tw-today-track" data-one={one || undefined} key={item.key}><Track item={item} w={TRACK_W.pc} quiet={quiet} /></div>
+      <div className="tw-today-track" data-one={one || undefined} key={item.key}><Track item={item} w={TRACK_W.pc} quiet={quiet} low /></div>
       {one ? <Facts item={item} /> : <StepRows item={item} short />}
     </>
   );
