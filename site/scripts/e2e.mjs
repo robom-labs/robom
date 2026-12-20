@@ -63,6 +63,9 @@ async function axe(page, name) {
   const violations = await page.evaluate(async () => (await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa"] } })).violations.map(({ id, impact, nodes }) => ({ id, impact, targets: nodes.slice(0, 5).map((node) => node.target), why: nodes.slice(0, 2).map((node) => node.any.map((check) => check.message).join(" | ")) })));
   assert.deepEqual(violations, [], `${name} 접근성 위반: ${JSON.stringify(violations)}`);
 }
+/** 창을 닫으면 lib/back-close 가 쌓았던 history 칸을 스스로 되돌려요(history.go(-1) · 끝은 나중에). 그 되돌리기가 끝나기 전에 새로 고치거나
+ *  다른 쪽으로 가면 늦게 도는 되돌리기가 그 이동을 끊어요 — 닫기가 다 끝난 때(칸 표시 없음)를 기다린 뒤에 간다. e2e-page-log-sync · save-off 와 같음. */
+const settled = (page) => page.waitForFunction(() => !history.state?.__robomLayer);
 async function open(page, path) {
   const response = await page.goto(`${baseUrl}${path}`, { waitUntil: "domcontentloaded" });
   // CSS까지 반영된 뒤 위치·넘침을 재고, React 가 붙은 뒤(하이드레이션) 눌러 본다.
@@ -184,7 +187,7 @@ try {
       assert.equal(await side.isVisible(), false, `${width}: 휴대폰에서는 왼쪽 메뉴 숨김`);
       const tabItems = tabs.locator("a, button");
       assert.equal(await tabItems.count(), 5, `${width}: 아래 탭 5칸(오늘·훈련·기록·대회·모임)`);
-      assert.deepEqual(await tabItems.evaluateAll((nodes) => nodes.map((node) => node.querySelector(".sh-tab-lb").textContent)), ["오늘", "훈련", "기록", "대회", "모임"], `${width}: 아래 탭 이름(⑲ 62-2 · "전체" 없음)`);
+      assert.deepEqual(await tabItems.evaluateAll((nodes) => nodes.map((node) => node.querySelector(".sh-tab-lb").textContent)), ["오늘", "훈련", "기록", "대회·코스", "모임"], `${width}: 아래 탭 이름(⑲ 62-2 · "전체" 없음 · 대회 칸은 폰 이름 대회·코스)`);
       assert.equal(await tabs.locator("button").count(), 0, `${width}: 아래 탭에 시트 여는 단추 없음`);
       // ⑲ 62-2: 폰 윗줄 = 로고 · 동네 칩 · 프로필 3덩어리만 · 겹침 0 · 잘림 0 · 누르는 칸 48.
       const top = await page.locator(".sh-top").evaluate((bar) => {
@@ -200,7 +203,7 @@ try {
       assert.equal(await page.locator(".sh-menu").count(), 0, `${width}: 윗줄 메뉴 버튼 없음`);
       for (let index = 0; index < 5; index += 1) { const box = await tabItems.nth(index).boundingBox(); assert.ok(box && box.width >= 48 && box.height >= 48, `${width}: 아래 탭 ${index + 1} 터치 영역`); }
       assert.equal(await tabs.evaluate((element) => getComputedStyle(element).position), "fixed", `${width}: 아래 탭 고정`);
-      assert.equal((await tabs.locator('a[aria-current="page"]').innerText()).trim(), "대회", `${width}: 지금 탭`);
+      assert.equal((await tabs.locator('a[aria-current="page"]').innerText()).trim(), "대회·코스", `${width}: 지금 탭`);
       // 24판 §15: 아이콘 28px, 이름 12px 이상·굵게(꺼짐 600 #4a5668 / 켜짐 800 #c4361c).
       const tabLook = await tabs.evaluate((element) => [...element.querySelectorAll("a, button")].map((item) => {
         const label = getComputedStyle(item.querySelector(".sh-tab-lb"));
@@ -369,8 +372,8 @@ try {
       assert.equal(response?.status(), 200, `${width}: ${path} 응답`);
       assert.equal(await noOverflow(page), true, `${width}: ${path} 가로 스크롤`);
       assert.equal(await page.locator("h1").count(), 1, `${width}: ${path} h1 하나`);
-      // 내 플랜 판 · 만들기는 이 기기의 내 값이라 띠 0개, 나머지 회원 화면은 예시 러너 띠가 보인다.
-      if (ownBoardRoutes.includes(path)) assert.equal(await page.locator(".sh-preview").count(), 0, `${width}: ${path} 미리 보기 띠 없음(내 플랜)`);
+      // 내 플랜 · 만들기 · 훈련은 이 기기의 내 값이라 띠 0개, 나머지 회원 화면은 예시 러너 띠가 보인다.
+      if (ownBoardRoutes.includes(path)) assert.equal(await page.locator(".sh-preview").count(), 0, `${width}: ${path} 미리 보기 띠 없음(내 값만 그리는 쪽)`);
       else if (previewRoutes.includes(path)) assert.equal(await page.locator(".sh-preview").isVisible(), true, `${width}: ${path} 미리 보기 띠`);
       if (width === 390) await axe(page, `${path} 390`);
     }
@@ -410,8 +413,9 @@ try {
     await palette.locator(".sh-palette-item").first().waitFor();
     const kinds = await palette.locator(".sh-palette-group").allInnerTexts();
     assert.ok(kinds.includes("대회") && kinds.includes("장소"), `찾기 결과 묶음: ${kinds.join(",")}`);
+    // 예전 이름으로 쳐도 지금 이름의 훈련이 나온다(템포런 → 지속주).
     await palette.locator("input").fill("템포런");
-    await palette.locator('.sh-palette-item:has-text("템포런")').waitFor();
+    await palette.locator('.sh-palette-item:has-text("지속주")').first().waitFor();
     await palette.locator("input").fill("광안리");
     await palette.locator('.sh-palette-item:has-text("광안리")').waitFor();
     await page.keyboard.press("Enter");
@@ -490,6 +494,7 @@ try {
     await page.locator("dialog.sh-palette input").waitFor({ state: "visible" });
     assert.equal(await page.locator("dialog.sh-palette input").inputValue(), "마라톤", "친 말 그대로 통합 찾기");
     await page.keyboard.press("Escape");
+    await settled(page);
     await open(page, "/");
     // 대개편 11a: 첫 화면도 앱 틀 — 손님도 같은 아래 탭(옛 공개 머리·로고만 윗줄 없음).
     assert.equal(await page.locator(".pub-menu").count(), 0, "옛 공개 머리 없음");
@@ -547,6 +552,7 @@ try {
     assert.equal(await page.evaluate(() => localStorage.getItem("robom:loc:v2")), null, "옛 기록 없음");
     assert.doesNotMatch(await page.evaluate(() => JSON.stringify({ ...localStorage })), /35\.16|129\.16/, "좌표를 브라우저에 남기지 않음");
     // 다른 쪽: 다시 묻지 않고 지금 동네로 바로(알약 = 파란 ◎ 구 이름).
+    await settled(page);
     await open(page, "/races/");
     await page.waitForFunction(() => document.querySelector(".sh-wx .wx-place")?.textContent === "해운대구");
     await page.waitForTimeout(400);
@@ -589,6 +595,7 @@ try {
     await page.waitForSelector('dialog[open] .rg-loc[data-state=denied] button:has-text("켜는 법")');
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("robom:loc:v3")).mode), "denied", "거절 기억");
     await page.keyboard.press("Escape");
+    await settled(page);
     await open(page, "/");
     await page.waitForFunction(() => document.querySelector(".ld-score-line")?.textContent === "서울 구로구 동네 예보");
     await page.waitForTimeout(400);

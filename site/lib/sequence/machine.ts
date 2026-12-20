@@ -48,6 +48,8 @@ export type SeqState = {
   v: 1;
   id: string;
   lineId: string;
+  /** 오늘 줄(today-<날짜>)만: 시작할 때 줄에 든 훈련(today-line lineKey). 멈춘 뒤 훈련이 바뀌었는지 봐요. */
+  source?: string;
   /** 블록 줄의 날짜. */
   date: string;
   /** 처음 시작한 날(기록 날짜) · 지금 이어 하는 날(날 바뀜 확인). */
@@ -444,7 +446,7 @@ export type SeqView = {
   left: number;
   ratio: number;
   /** 화면 위 블록 점 줄 */
-  dots: { id: string; kind: BlockKind; title: string; state: BlockRun["state"] }[];
+  dots: { id: string; kind: BlockKind; title: string; state: BlockRun["state"]; train?: SeqBlock["train"] }[];
   gap: (Gap & { countdown: number | null; restLeft: number | null; nextBlock: SeqBlock; doneBlock: SeqBlock | null }) | null;
   /** 남은 분(지금 블록 남은 것 + 남은 블록) */
   minLeft: number;
@@ -468,7 +470,7 @@ export function view(state: SeqState, now: number): SeqView {
     nextPhase: inBlock ? block.phases[state.phase + 1] ?? null : null,
     left: phase ? Math.ceil(phase.sec - done - 1e-9) : 0,
     ratio: phase ? done / phase.sec : 0,
-    dots: state.blocks.map((item, index) => ({ id: item.id, kind: item.kind, title: item.title, state: state.runs[index].state })),
+    dots: state.blocks.map((item, index) => ({ id: item.id, kind: item.kind, title: item.title, state: state.runs[index].state, ...(item.train ? { train: item.train } : {}) })),
     gap: gap
       ? {
           ...gap,
@@ -478,21 +480,26 @@ export function view(state: SeqState, now: number): SeqView {
           doneBlock: gap.doneId ? state.blocks.find((item) => item.id === gap.doneId) ?? null : null,
         }
       : null,
-    minLeft: Math.ceil(secLeft(state, done) / 60 - 1e-9),
+    minLeft: minLeft(state, done),
     metronome: state.metro,
   };
 }
 
-/** 남은 초: 지금 블록의 남은 차례 + 아직 안 한 블록. */
-export function secLeft(state: SeqState, doneInPhase = state.phaseSec) {
-  let sec = 0;
+/**
+ * 남은 분: 줄에 적힌 분(block.min)으로 세요 — 지금 블록은 남은 비율만큼 + 아직 안 한 블록.
+ * 동작 시간을 더한 값은 적힌 분과 조금 달라서, 그것으로 세면 50분짜리가 시작하자마자 49분이 돼요(폰 카드 · 순서 줄과 어긋남).
+ */
+export function minLeft(state: SeqState, doneInPhase = state.phaseSec) {
+  let min = 0;
   const inBlock = state.status === "block" || (state.status === "paused" && state.paused?.from === "block");
   if (inBlock && state.at >= 0) {
-    const phases = state.blocks[state.at].phases;
-    sec += phases.slice(state.phase).reduce((sum, item) => sum + item.sec, 0) - doneInPhase;
+    const block = state.blocks[state.at];
+    const secOf = (phases: readonly SeqPhase[]) => phases.reduce((sum, item) => sum + item.sec, 0);
+    const all = secOf(block.phases);
+    if (all > 0) min += block.min * Math.max(0, (secOf(block.phases.slice(state.phase)) - doneInPhase) / all);
   }
   state.runs.forEach((runItem, index) => {
-    if (runItem.state === "todo") sec += state.blocks[index].phases.reduce((sum, item) => sum + item.sec, 0);
+    if (runItem.state === "todo") min += state.blocks[index].min;
   });
-  return Math.max(0, sec);
+  return Math.ceil(min - 1e-9);
 }

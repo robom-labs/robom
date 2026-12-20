@@ -151,6 +151,9 @@ async function withMember(width, height, run, seed = {}) {
   try { await run(page); } finally { await ctx.close(); }
   assert.deepEqual(errors, [], `${width}: 콘솔 오류`);
 }
+/** 창을 닫으면 lib/back-close 가 쌓았던 history 칸을 스스로 되돌려요(history.go(-1) · 끝은 나중에). 그 되돌리기가 끝나기 전에 새로 고치거나
+ *  다른 쪽으로 가면 늦게 도는 되돌리기가 그 이동을 끊어요 — 닫기가 다 끝난 때(칸 표시 없음)를 기다린 뒤에 간다. e2e-page-log-sync · save-off 와 같음. */
+const settled = (page) => page.waitForFunction(() => !history.state?.__robomLayer);
 async function open(page, path, ready) {
   await page.goto(`${baseUrl}${path}`, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')].every((link) => link.sheet));
@@ -262,6 +265,7 @@ try {
     const first = (await create.getByRole("option").first().innerText()).trim();
     assert.match(first, /부산|해운대|APEC|대천|동백|수영|송정/, `해운대구 장소 먼저: ${first}`);
     await page.keyboard.press("Escape");
+    await settled(page);
     await open(page, "/meet/chat/", ".mb-live .mc-list");
     assert.match(await page.locator(".mt-where").innerText(), /부산 해운대구\s*기준/, "톡방 맨 위 내 동네");
     await page.locator('.mc-tabs button:has-text("방 찾기")').click();
@@ -271,12 +275,14 @@ try {
 
   // ── 회원에게 예시 러너(피리) 자료가 내 것처럼 보이지 않음(QA 2): 훈련 · 프리미엄 · 설정 ──
   await withMember(1440, 1000, async (page) => {
-    // 훈련(⑱-1 판 Fit): 회원은 손님 미리 보기의 ★ 오늘 플랜(예시 러너 롱런)이 없고, 수준을 아직 안 골랐으면 "예시"라고 밝혀요.
-    await open(page, "/train/", ".fp-level");
-    await page.waitForFunction(() => !document.querySelector(".fp-star"), null, { timeout: 20_000 });
+    // 훈련(12/20 다섯째 판): 회원에게도 손님에게도 예시 러너가 없고, 기록을 안 넣었으면 기록 줄은 숫자 없이 [정하기]이고 고르는 칸이 펼쳐져 있어요(지어낸 기록 없음).
+    await open(page, "/train/", 'section[aria-label="내 기록"]');
+    const record = page.locator('section[aria-label="내 기록"]');
     const train = await page.locator("main").innerText();
     assert.doesNotMatch(train, /Lv\.23|10K 50분 깨기|4\/10주|피리|오늘 플랜/, "훈련: 예시 러너 값 없음");
-    assert.equal((await page.locator(".fp-lv-k").innerText()).trim(), "예시", "훈련: 수준을 안 고른 회원은 예시 표시(내 수준 아님)");
+    assert.equal(await record.getByRole("button", { name: "정하기", exact: true }).count(), 1, "훈련: 기록을 안 넣은 회원은 [정하기]");
+    assert.doesNotMatch(await record.locator(".tw-rec-line").innerText(), /\d|하프|풀코스|남음/, "훈련: 지어낸 기록 없음");
+    assert.equal(await record.getByRole("button", { name: "지금 기록 늘리기", exact: true }).count(), 1, "훈련: 기록을 정하는 칸이 펼쳐져 있음");
     // ㉒ §65-3: open 단계에는 /premium/ 화면이 없다(곧바로 넘김). paid 로 구우면 예전 그대로 본다.
     if (premiumVisible) {
       await open(page, "/premium/", "#pm-perks-title");

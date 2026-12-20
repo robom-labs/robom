@@ -368,9 +368,9 @@ test("자료로 만드는 새 쪽(러닝 코스 곳마다·대회 모아 보기�
   }
 });
 
-test("회원 화면은 틀 안에서 열리고 검색에 올리지 않는다 · 미리 보기 띠는 내 플랜 판 두 쪽만 없다", async () => {
+test("회원 화면은 틀 안에서 열리고 검색에 올리지 않는다 · 미리 보기 띠는 내 플랜 · 만들기 · 훈련 세 쪽만 없다", async () => {
   assert.deepEqual(previewRoutes, ["/today/", "/log/", "/log/new/", "/plan/", "/plan/new/", "/train/", "/meet/", "/meet/chat/", "/me/", "/settings/"]);
-  assert.deepEqual(ownBoardRoutes, ["/plan/", "/plan/new/"]);
+  assert.deepEqual(ownBoardRoutes, ["/plan/", "/plan/new/", "/train/"]);
   const titles = new Set();
   for (const path of previewRoutes) {
     const response = await render(path);
@@ -378,7 +378,7 @@ test("회원 화면은 틀 안에서 열리고 검색에 올리지 않는다 · 
     const html = await response.text();
     const visible = visibleHtml(html);
     if (ownBoardRoutes.includes(path)) {
-      // 내 플랜 판 · 맞춤 플랜 만들기: 이 기기의 내 값만 그려 손님 · 회원 같은 화면(예시 러너 띠 없음).
+      // 내 플랜 · 맞춤 플랜 만들기 · 훈련: 이 기기의 내 값만 그려 손님 · 회원 같은 화면(예시 러너 띠 없음).
       assert.doesNotMatch(visible, /class="sh-preview"/, `${path}: 미리 보기 띠 없음`);
       assert.doesNotMatch(visible, /예시 러너/, `${path}: 예시 러너 문구 없음`);
     } else {
@@ -436,7 +436,8 @@ test("앱 틀은 묶음 4개(달리기·둘러보기·도움·나)의 메뉴·�
   assert.match(trainSide, /<div class="sh-subs" role="group" aria-label="훈련 안">[\s\S]*<a href="\/train\/" aria-current="page">러닝</);
   assert.match(trainSide, /<a href="\/train\/#strength">근력</, "메뉴 근력 = 근력 탭(21-W1)");
   assert.doesNotMatch(trainSide, /<a href="\/train\/#gym">/, "헬스 탭은 메뉴에 없고 근력 탭 아래 [헬스 기록]으로");
-  assert.match(trainSide, /<a href="\/train\/#diet">식단</);
+  assert.match(trainSide, /<a href="\/train\/#program">프로그램</);
+  assert.doesNotMatch(trainSide, /식단|#diet/, "식단은 메뉴에 없음(훈련 화면 다섯째 판)");
 });
 
 test("약관·404·환불·계정 지우기도 앱 틀(왼쪽 메뉴·아래 탭) 안에서 연다(대개편 0-B)", async () => {

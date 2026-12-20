@@ -10,6 +10,7 @@ import { chromium, webkit } from "playwright";
 import { startStaticServer } from "./serve-static.mjs";
 import { stubKmaWeather } from "./e2e-weather-stub.mjs";
 import { pinPreviewDay } from "./e2e-preview-day.mjs";
+import { pressSteady } from "./lib/press-steady.mjs";
 
 const browserName = process.env.BROWSER === "webkit" ? "webkit" : "chromium";
 const browserType = browserName === "webkit" ? webkit : chromium;
@@ -205,6 +206,9 @@ try {
   for (const [width, height] of [[1440, 1000], [390, 844]]) {
     await withPage(width, height, async (page) => {
       await open(page, "/meet/?mine=1");
+      // 붙는 것(단추에 React 표시)과 ?mine 을 읽은 그림은 다른 때다 — MeetBoard 가 ?mine 을 읽고 그린 뒤 다는 표시를 기다린다.
+      await page.waitForFunction(() => document.documentElement.dataset.meetView === "mine");
+      assert.equal(await page.evaluate(() => document.documentElement.dataset.meetMine), undefined, `${width}: 붙은 뒤 첫 그림 표시 지움`);
       assert.equal((await page.locator("h1").innerText()).trim(), "내 정모", `${width}: 내 정모 제목`);
       assert.equal(await page.locator(".mf-chips").count(), 0, `${width}: 내 정모엔 거르기 없음`);
       assert.deepEqual((await page.locator(".mf-list .mf-title").allInnerTexts()).map((t) => t.trim()), ["일요일 새벽 8K"], `${width}: 참석한 정모만`);
@@ -245,12 +249,15 @@ try {
       assert.equal((await page.locator(".mc-chatrow", { hasText: "마포 한강 러너" }).locator(".mc-unread").innerText()).trim(), "12");
       const row = page.locator(".mc-chatrow", { hasText: "마포 한강 러너" }).locator(".mc-roombtn");
       if (!phone) {
-        const [popup] = await Promise.all([page.waitForEvent("popup"), row.click()]);
-        await popup.waitForLoadState("domcontentloaded");
-        assert.match(popup.url(), /\/meet\/chat\/room\/\?room=mapo-hangang$/, `${width}: 따로 뜨는 창`);
-        const size = await popup.evaluate(() => [window.innerWidth, window.innerHeight]);
-        assert.ok(size[0] <= 440, `${width}: 창 폭 ${size}`);
-        await popup.close();
+        // ⑱-19: 따로 뜨는 창 대신 화면 아래 톡 창(자세한 시험은 e2e-page-talk). 다음 시험을 가리지 않게 닫는다.
+        let popup = false;
+        page.on("popup", () => { popup = true; });
+        await row.click();
+        const win = page.locator('.tk-dock .tk-win[data-room="mapo-hangang"]');
+        await win.waitFor();
+        assert.equal(popup, false, `${width}: 따로 뜨는 창 없음`);
+        await win.locator('button[aria-label="마포 한강 러너 닫기"]').click();
+        await win.waitFor({ state: "detached" });
         assert.equal(await page.locator(".mc-chatrow", { hasText: "마포 한강 러너" }).locator(".mc-unread").count(), 0, `${width}: 연 방은 읽음`);
       } else {
         await Promise.all([page.waitForURL(/\/meet\/chat\/room\/\?room=mapo-hangang$/), row.click()]);
@@ -347,8 +354,8 @@ try {
       assert.match(await page.locator(".mc-warn").innerText(), /연락처는 톡방 안에서만 · 전화번호 가림/);
       assert.ok(await atBottom(page), `${width}: 보낸 뒤 맨 아래`);
       // 이메일·오픈채팅 링크도 가린다.
-      await input.fill("메일 run.club@example.com 이나 open.kakao.com/o/abc123 으로");
-      await input.press("Enter");
+      // [보내기]는 사람처럼 눌러 본다(lib/press-steady): 입력 칸이 blur 돼도 누르는 동안 단추가 그대로 · click 이 단추에.
+      await pressSteady(page, page.locator(".mc-send"), { field: input, text: "메일 run.club@example.com 이나 open.kakao.com/o/abc123 으로", label: `${width}: 방 창 보내기` });
       await page.waitForFunction(() => /이메일 가림/.test(document.querySelector(".mc-msg--mine:last-of-type")?.textContent ?? ""));
       assert.doesNotMatch(await page.locator(".mc-msg--mine").last().innerText(), /example|kakao|abc123/);
       assert.match(await page.locator(".mc-warn").innerText(), /이메일·링크 가림/);

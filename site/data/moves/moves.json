@@ -1,7 +1,7 @@
 {
  "version": 2,
- "asOf": "2026-12-12",
- "note": "동작 사전 2.0 · ㉑ 꼬리표 stance · gear · need · aid · space · jump · part · pattern · stars · 로봄이 공개 자료를 보고 새로 쓴 글(옮겨 적지 않음) · 근육 키 data/train-gym.ts Muscle",
+ "asOf": "2026-12-14",
+ "note": "동작 사전 2.0 · ㉑ 꼬리표 stance · gear · need · aid · space · jump · part · pattern · stars · 로봄이 공개 자료를 보고 새로 쓴 글(옮겨 적지 않음) · 근육 키 data/train-gym.ts Muscle · 목적 키 lib/blocks/types MovePurpose · 하는 법 3줄 · art 그림 자리(비움)",
  "sources": [
   {
    "name": "ACSM — Stretching and Flexibility Guidelines Update(2021)",
@@ -92,7 +92,7 @@
     "hipf"
    ],
    "purposes": [
-    "몸풀기"
+    "warm"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -121,11 +121,12 @@
    },
    "harder": {
     "move": "easy-jog"
-   }
+   },
+   "art": []
   },
   {
    "id": "easy-jog",
-   "name": "가볍게 조깅",
+   "name": "천천히 달리기",
    "group": "warmup",
    "muscles": [
     "calf",
@@ -133,7 +134,7 @@
     "gmax"
    ],
    "purposes": [
-    "몸풀기"
+    "warm"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -162,7 +163,8 @@
    },
    "harder": {
     "text": "보폭 그대로 조금 빠르게"
-   }
+   },
+   "art": []
   },
   {
    "id": "leg-swing-front",
@@ -173,8 +175,8 @@
     "hams"
    ],
    "purposes": [
-    "고관절",
-    "몸풀기"
+    "hip",
+    "warm"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -204,7 +206,8 @@
    },
    "harder": {
     "move": "leg-swing-side"
-   }
+   },
+   "art": []
   },
   {
    "id": "leg-swing-side",
@@ -215,8 +218,8 @@
     "gmed"
    ],
    "purposes": [
-    "고관절",
-    "몸풀기"
+    "hip",
+    "warm"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -246,7 +249,8 @@
    },
    "harder": {
     "move": "carioca"
-   }
+   },
+   "art": []
   },
   {
    "id": "hip-circle",
@@ -257,8 +261,7 @@
     "hipf"
    ],
    "purposes": [
-    "고관절",
-    "엉덩이"
+    "hip"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -288,7 +291,8 @@
    },
    "harder": {
     "text": "걸으면서 열기"
-   }
+   },
+   "art": []
   },
   {
    "id": "walking-lunge",
@@ -299,8 +303,7 @@
     "gmax"
    ],
    "purposes": [
-    "허벅지",
-    "무릎"
+    "knee"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -330,7 +333,8 @@
    },
    "harder": {
     "move": "lunge-twist"
-   }
+   },
+   "art": []
   },
   {
    "id": "lunge-twist",
@@ -341,8 +345,8 @@
     "core"
    ],
    "purposes": [
-    "코어",
-    "몸풀기"
+    "core",
+    "warm"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -372,7 +376,8 @@
    },
    "harder": {
     "move": "worlds-greatest"
-   }
+   },
+   "art": []
   },
   {
    "id": "inchworm",
@@ -384,8 +389,8 @@
     "sho"
    ],
    "purposes": [
-    "코어",
-    "몸풀기"
+    "core",
+    "warm"
    ],
    "equipment": "없음",
    "stance": "floor",
@@ -415,7 +420,8 @@
    },
    "harder": {
     "text": "손 걸음 끝에 푸시업 1회"
-   }
+   },
+   "art": []
   },
   {
    "id": "worlds-greatest",
@@ -427,8 +433,8 @@
     "core"
    ],
    "purposes": [
-    "고관절",
-    "몸풀기"
+    "hip",
+    "warm"
    ],
    "equipment": "없음",
    "stance": "floor",
@@ -458,7 +464,8 @@
    },
    "harder": {
     "text": "손을 끝까지 하늘로"
-   }
+   },
+   "art": []
   },
   {
    "id": "ankle-circle",
@@ -469,8 +476,8 @@
     "shin"
    ],
    "purposes": [
-    "발목",
-    "몸풀기"
+    "ankle",
+    "warm"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -500,7 +507,8 @@
    },
    "harder": {
     "text": "한 발로 서서 돌리기"
-   }
+   },
+   "art": []
   },
   {
    "id": "arm-circle",
@@ -511,8 +519,8 @@
     "lats"
    ],
    "purposes": [
-    "몸풀기",
-    "자세"
+    "warm",
+    "form"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -542,7 +550,8 @@
    },
    "harder": {
     "text": "빠르게 · 큰 원으로"
-   }
+   },
+   "art": []
   },
   {
    "id": "torso-twist",
@@ -553,8 +562,8 @@
     "lowb"
    ],
    "purposes": [
-    "몸풀기",
-    "코어"
+    "warm",
+    "core"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -584,7 +593,8 @@
    },
    "harder": {
     "move": "lunge-twist"
-   }
+   },
+   "art": []
   },
   {
    "id": "knee-hug",
@@ -595,8 +605,7 @@
     "hipf"
    ],
    "purposes": [
-    "고관절",
-    "엉덩이"
+    "hip"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -626,7 +635,8 @@
    },
    "harder": {
     "move": "leg-cradle"
-   }
+   },
+   "art": []
   },
   {
    "id": "quad-pull",
@@ -637,8 +647,8 @@
     "hipf"
    ],
    "purposes": [
-    "허벅지",
-    "몸풀기"
+    "knee",
+    "warm"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -668,7 +678,8 @@
    },
    "harder": {
     "text": "반대 팔 위로 뻗기"
-   }
+   },
+   "art": []
   },
   {
    "id": "toy-soldier",
@@ -679,8 +690,8 @@
     "hipf"
    ],
    "purposes": [
-    "허벅지",
-    "몸풀기"
+    "knee",
+    "warm"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -710,7 +721,8 @@
    },
    "harder": {
     "text": "조금 빠른 박자로"
-   }
+   },
+   "art": []
   },
   {
    "id": "side-shuffle",
@@ -721,8 +733,8 @@
     "add"
    ],
    "purposes": [
-    "엉덩이",
-    "몸풀기"
+    "hip",
+    "warm"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -752,7 +764,8 @@
    },
    "harder": {
     "move": "band-walk"
-   }
+   },
+   "art": []
   },
   {
    "id": "calf-pump",
@@ -763,8 +776,8 @@
     "foot"
    ],
    "purposes": [
-    "종아리",
-    "발목"
+    "calf",
+    "ankle"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -794,7 +807,8 @@
    },
    "harder": {
     "move": "calf-raise"
-   }
+   },
+   "art": []
   },
   {
    "id": "leg-cradle",
@@ -805,8 +819,7 @@
     "gmed"
    ],
    "purposes": [
-    "고관절",
-    "엉덩이"
+    "hip"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -836,7 +849,8 @@
    },
    "harder": {
     "text": "발끝으로 서서"
-   }
+   },
+   "art": []
   },
   {
    "id": "lunge-reach",
@@ -848,8 +862,8 @@
     "core"
    ],
    "purposes": [
-    "고관절",
-    "몸풀기"
+    "hip",
+    "warm"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -879,7 +893,8 @@
    },
    "harder": {
     "text": "팔 뻗고 몸통 살짝 옆으로"
-   }
+   },
+   "art": []
   },
   {
    "id": "step-jack",
@@ -891,7 +906,7 @@
     "sho"
    ],
    "purposes": [
-    "몸풀기"
+    "warm"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -921,7 +936,8 @@
    },
    "harder": {
     "text": "조금 빠른 박자로"
-   }
+   },
+   "art": []
   },
   {
    "id": "slow-walk",
@@ -932,7 +948,7 @@
     "quads"
    ],
    "purposes": [
-    "몸풀기"
+    "warm"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -961,7 +977,8 @@
    },
    "harder": {
     "move": "brisk-walk"
-   }
+   },
+   "art": []
   },
   {
    "id": "a-march",
@@ -972,8 +989,8 @@
     "core"
    ],
    "purposes": [
-    "자세",
-    "박자"
+    "form",
+    "speed"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -1002,7 +1019,8 @@
    },
    "harder": {
     "move": "a-skip"
-   }
+   },
+   "art": []
   },
   {
    "id": "a-skip",
@@ -1013,8 +1031,8 @@
     "calf"
    ],
    "purposes": [
-    "자세",
-    "박자"
+    "form",
+    "speed"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -1043,7 +1061,8 @@
    },
    "harder": {
     "text": "B 스킵(다리 뻗었다 끌어내리기)"
-   }
+   },
+   "art": []
   },
   {
    "id": "high-knees",
@@ -1055,8 +1074,8 @@
     "core"
    ],
    "purposes": [
-    "박자",
-    "자세"
+    "speed",
+    "form"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -1085,7 +1104,8 @@
    },
    "harder": {
     "text": "빠른 박자로 앞으로 이동"
-   }
+   },
+   "art": []
   },
   {
    "id": "butt-kicks",
@@ -1096,8 +1116,8 @@
     "calf"
    ],
    "purposes": [
-    "박자",
-    "몸풀기"
+    "speed",
+    "warm"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -1126,7 +1146,8 @@
    },
    "harder": {
     "text": "빠른 박자로 앞으로 이동"
-   }
+   },
+   "art": []
   },
   {
    "id": "carioca",
@@ -1138,8 +1159,8 @@
     "core"
    ],
    "purposes": [
-    "고관절",
-    "발목"
+    "hip",
+    "ankle"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -1168,7 +1189,8 @@
    },
    "harder": {
     "text": "빠르게 · 무릎 높이"
-   }
+   },
+   "art": []
   },
   {
    "id": "strides",
@@ -1180,8 +1202,8 @@
     "gmax"
    ],
    "purposes": [
-    "박자",
-    "자세"
+    "speed",
+    "form"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -1210,7 +1232,8 @@
    },
    "harder": {
     "text": "오르막에서"
-   }
+   },
+   "art": []
   },
   {
    "id": "fast-feet",
@@ -1221,8 +1244,8 @@
     "foot"
    ],
    "purposes": [
-    "박자",
-    "발목"
+    "speed",
+    "ankle"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -1251,7 +1274,8 @@
    },
    "harder": {
     "text": "앞으로 조금씩 나아가며"
-   }
+   },
+   "art": []
   },
   {
    "id": "squat",
@@ -1262,8 +1286,7 @@
     "gmax"
    ],
    "purposes": [
-    "무릎",
-    "허벅지"
+    "knee"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -1293,7 +1316,8 @@
    },
    "harder": {
     "move": "bulgarian-split-squat"
-   }
+   },
+   "art": []
   },
   {
    "id": "lunge",
@@ -1304,8 +1328,7 @@
     "gmax"
    ],
    "purposes": [
-    "무릎",
-    "허벅지"
+    "knee"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -1335,7 +1358,8 @@
    },
    "harder": {
     "move": "bulgarian-split-squat"
-   }
+   },
+   "art": []
   },
   {
    "id": "step-up",
@@ -1346,8 +1370,8 @@
     "gmax"
    ],
    "purposes": [
-    "무릎",
-    "엉덩이"
+    "knee",
+    "hip"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -1377,7 +1401,8 @@
    },
    "harder": {
     "text": "덤벨 들고"
-   }
+   },
+   "art": []
   },
   {
    "id": "bridge",
@@ -1388,8 +1413,8 @@
     "hams"
    ],
    "purposes": [
-    "엉덩이",
-    "허리"
+    "hip",
+    "core"
    ],
    "equipment": "없음",
    "stance": "floor",
@@ -1419,7 +1444,8 @@
    },
    "harder": {
     "move": "single-leg-bridge"
-   }
+   },
+   "art": []
   },
   {
    "id": "single-leg-bridge",
@@ -1430,8 +1456,8 @@
     "gmed"
    ],
    "purposes": [
-    "엉덩이",
-    "무릎"
+    "hip",
+    "knee"
    ],
    "equipment": "없음",
    "stance": "floor",
@@ -1461,7 +1487,8 @@
    },
    "harder": {
     "move": "hip-thrust"
-   }
+   },
+   "art": []
   },
   {
    "id": "clamshell",
@@ -1472,8 +1499,8 @@
     "gmax"
    ],
    "purposes": [
-    "엉덩이",
-    "무릎"
+    "hip",
+    "knee"
    ],
    "equipment": "밴드",
    "stance": "floor",
@@ -1503,7 +1530,8 @@
    },
    "harder": {
     "move": "side-leg-raise"
-   }
+   },
+   "art": []
   },
   {
    "id": "side-leg-raise",
@@ -1514,8 +1542,8 @@
     "core"
    ],
    "purposes": [
-    "엉덩이",
-    "무릎"
+    "hip",
+    "knee"
    ],
    "equipment": "없음",
    "stance": "floor",
@@ -1545,7 +1573,8 @@
    },
    "harder": {
     "text": "발목에 밴드"
-   }
+   },
+   "art": []
   },
   {
    "id": "band-walk",
@@ -1556,8 +1585,8 @@
     "quads"
    ],
    "purposes": [
-    "엉덩이",
-    "무릎"
+    "hip",
+    "knee"
    ],
    "equipment": "밴드",
    "stance": "stand",
@@ -1587,7 +1616,8 @@
    },
    "harder": {
     "text": "밴드를 발목에"
-   }
+   },
+   "art": []
   },
   {
    "id": "hip-thrust",
@@ -1598,7 +1628,7 @@
     "quads"
    ],
    "purposes": [
-    "엉덩이"
+    "hip"
    ],
    "equipment": "덤벨",
    "stance": "floor",
@@ -1628,7 +1658,8 @@
    },
    "harder": {
     "text": "한 발로"
-   }
+   },
+   "art": []
   },
   {
    "id": "rdl",
@@ -1639,8 +1670,8 @@
     "gmax"
    ],
    "purposes": [
-    "허벅지",
-    "허리"
+    "knee",
+    "core"
    ],
    "equipment": "덤벨",
    "stance": "stand",
@@ -1670,7 +1701,8 @@
    },
    "harder": {
     "text": "한 발로"
-   }
+   },
+   "art": []
   },
   {
    "id": "bulgarian-split-squat",
@@ -1681,8 +1713,7 @@
     "gmax"
    ],
    "purposes": [
-    "무릎",
-    "허벅지"
+    "knee"
    ],
    "equipment": "덤벨",
    "stance": "stand",
@@ -1712,7 +1743,8 @@
    },
    "harder": {
     "text": "덤벨 무게 올리기"
-   }
+   },
+   "art": []
   },
   {
    "id": "calf-raise",
@@ -1723,8 +1755,8 @@
     "foot"
    ],
    "purposes": [
-    "종아리",
-    "발목"
+    "calf",
+    "ankle"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -1754,7 +1786,8 @@
    },
    "harder": {
     "move": "single-calf-raise"
-   }
+   },
+   "art": []
   },
   {
    "id": "single-calf-raise",
@@ -1765,8 +1798,8 @@
     "gmed"
    ],
    "purposes": [
-    "종아리",
-    "발목"
+    "calf",
+    "ankle"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -1796,7 +1829,8 @@
    },
    "harder": {
     "text": "계단 끝에서 깊게"
-   }
+   },
+   "art": []
   },
   {
    "id": "bent-knee-calf-raise",
@@ -1807,8 +1841,8 @@
     "foot"
    ],
    "purposes": [
-    "종아리",
-    "발목"
+    "calf",
+    "ankle"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -1838,7 +1872,8 @@
    },
    "harder": {
     "text": "한 발로"
-   }
+   },
+   "art": []
   },
   {
    "id": "toe-raise",
@@ -1849,8 +1884,8 @@
     "foot"
    ],
    "purposes": [
-    "발목",
-    "종아리"
+    "ankle",
+    "calf"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -1880,7 +1915,8 @@
    },
    "harder": {
     "text": "한 발로"
-   }
+   },
+   "art": []
   },
   {
    "id": "single-leg-balance",
@@ -1891,8 +1927,8 @@
     "gmed"
    ],
    "purposes": [
-    "발목",
-    "무릎"
+    "ankle",
+    "knee"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -1921,7 +1957,8 @@
    },
    "harder": {
     "text": "눈 감고"
-   }
+   },
+   "art": []
   },
   {
    "id": "plank",
@@ -1932,8 +1969,8 @@
     "sho"
    ],
    "purposes": [
-    "코어",
-    "자세"
+    "core",
+    "form"
    ],
    "equipment": "없음",
    "stance": "floor",
@@ -1962,7 +1999,8 @@
    },
    "harder": {
     "move": "side-plank"
-   }
+   },
+   "art": []
   },
   {
    "id": "side-plank",
@@ -1973,8 +2011,8 @@
     "gmed"
    ],
    "purposes": [
-    "코어",
-    "엉덩이"
+    "core",
+    "hip"
    ],
    "equipment": "없음",
    "stance": "floor",
@@ -2003,7 +2041,8 @@
    },
    "harder": {
     "text": "위 다리 들기"
-   }
+   },
+   "art": []
   },
   {
    "id": "dead-bug",
@@ -2014,8 +2053,7 @@
     "hipf"
    ],
    "purposes": [
-    "코어",
-    "허리"
+    "core"
    ],
    "equipment": "없음",
    "stance": "floor",
@@ -2045,7 +2083,8 @@
    },
    "harder": {
     "move": "bird-dog"
-   }
+   },
+   "art": []
   },
   {
    "id": "bird-dog",
@@ -2056,9 +2095,8 @@
     "core"
    ],
    "purposes": [
-    "코어",
-    "허리",
-    "자세"
+    "core",
+    "form"
    ],
    "equipment": "없음",
    "stance": "floor",
@@ -2088,7 +2126,8 @@
    },
    "harder": {
     "text": "끝에서 2초 멈춤"
-   }
+   },
+   "art": []
   },
   {
    "id": "reverse-lunge",
@@ -2099,8 +2138,7 @@
     "gmax"
    ],
    "purposes": [
-    "무릎",
-    "허벅지"
+    "knee"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -2130,7 +2168,8 @@
    },
    "harder": {
     "move": "lunge"
-   }
+   },
+   "art": []
   },
   {
    "id": "side-lunge",
@@ -2142,8 +2181,8 @@
     "gmax"
    ],
    "purposes": [
-    "허벅지",
-    "고관절"
+    "knee",
+    "hip"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -2173,7 +2212,8 @@
    },
    "harder": {
     "text": "옆으로 한 걸음 내딛으며"
-   }
+   },
+   "art": []
   },
   {
    "id": "split-squat",
@@ -2184,8 +2224,7 @@
     "gmax"
    ],
    "purposes": [
-    "무릎",
-    "허벅지"
+    "knee"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -2215,7 +2254,8 @@
    },
    "harder": {
     "move": "reverse-lunge"
-   }
+   },
+   "art": []
   },
   {
    "id": "good-morning",
@@ -2227,8 +2267,8 @@
     "lowb"
    ],
    "purposes": [
-    "허벅지",
-    "허리"
+    "knee",
+    "core"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -2258,7 +2298,8 @@
    },
    "harder": {
     "move": "single-leg-rdl"
-   }
+   },
+   "art": []
   },
   {
    "id": "standing-abduction",
@@ -2268,8 +2309,8 @@
     "gmed"
    ],
    "purposes": [
-    "엉덩이",
-    "무릎"
+    "hip",
+    "knee"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -2299,7 +2340,8 @@
    },
    "harder": {
     "move": "band-standing-abduction"
-   }
+   },
+   "art": []
   },
   {
    "id": "standing-kickback",
@@ -2310,7 +2352,7 @@
     "hams"
    ],
    "purposes": [
-    "엉덩이"
+    "hip"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -2340,7 +2382,8 @@
    },
    "harder": {
     "move": "band-kickback"
-   }
+   },
+   "art": []
   },
   {
    "id": "single-leg-rdl",
@@ -2352,8 +2395,8 @@
     "gmed"
    ],
    "purposes": [
-    "엉덩이",
-    "허벅지"
+    "hip",
+    "knee"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -2383,7 +2426,8 @@
    },
    "harder": {
     "text": "끝에서 2초 멈춤"
-   }
+   },
+   "art": []
   },
   {
    "id": "hip-hike",
@@ -2394,8 +2438,8 @@
     "core"
    ],
    "purposes": [
-    "엉덩이",
-    "무릎"
+    "hip",
+    "knee"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -2425,7 +2469,8 @@
    },
    "harder": {
     "text": "끝에서 2초 버티기"
-   }
+   },
+   "art": []
   },
   {
    "id": "standing-knee-elbow",
@@ -2436,7 +2481,7 @@
     "hipf"
    ],
    "purposes": [
-    "코어"
+    "core"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -2466,7 +2511,8 @@
    },
    "harder": {
     "text": "조금 빠른 박자로"
-   }
+   },
+   "art": []
   },
   {
    "id": "knee-drive-hold",
@@ -2478,8 +2524,8 @@
     "gmed"
    ],
    "purposes": [
-    "코어",
-    "자세"
+    "core",
+    "form"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -2508,7 +2554,8 @@
    },
    "harder": {
     "move": "band-overhead-march"
-   }
+   },
+   "art": []
   },
   {
    "id": "standing-side-crunch",
@@ -2519,7 +2566,7 @@
     "gmed"
    ],
    "purposes": [
-    "코어"
+    "core"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -2549,7 +2596,8 @@
    },
    "harder": {
     "text": "끝에서 1초 멈춤"
-   }
+   },
+   "art": []
   },
   {
    "id": "standing-wood-chop",
@@ -2560,7 +2608,7 @@
     "sho"
    ],
    "purposes": [
-    "코어"
+    "core"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -2590,7 +2638,8 @@
    },
    "harder": {
     "text": "물병 하나 들고"
-   }
+   },
+   "art": []
   },
   {
    "id": "arm-swing",
@@ -2601,8 +2650,8 @@
     "lats"
    ],
    "purposes": [
-    "자세",
-    "박자"
+    "form",
+    "speed"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -2631,7 +2680,8 @@
    },
    "harder": {
     "text": "가벼운 물병 들고"
-   }
+   },
+   "art": []
   },
   {
    "id": "ytw-raise",
@@ -2642,7 +2692,7 @@
     "lats"
    ],
    "purposes": [
-    "자세"
+    "form"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -2672,7 +2722,8 @@
    },
    "harder": {
     "text": "끝에서 2초 멈춤"
-   }
+   },
+   "art": []
   },
   {
    "id": "w-pull",
@@ -2683,7 +2734,7 @@
     "sho"
    ],
    "purposes": [
-    "자세"
+    "form"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -2713,7 +2764,8 @@
    },
    "harder": {
     "move": "band-pull-down"
-   }
+   },
+   "art": []
   },
   {
    "id": "palm-press",
@@ -2724,7 +2776,7 @@
     "core"
    ],
    "purposes": [
-    "자세"
+    "form"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -2753,7 +2805,8 @@
    },
    "harder": {
     "move": "push-up"
-   }
+   },
+   "art": []
   },
   {
    "id": "short-foot",
@@ -2763,7 +2816,7 @@
     "foot"
    ],
    "purposes": [
-    "발목"
+    "ankle"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -2793,7 +2846,8 @@
    },
    "harder": {
     "text": "한 발로 서서"
-   }
+   },
+   "art": []
   },
   {
    "id": "toe-yoga",
@@ -2804,7 +2858,7 @@
     "shin"
    ],
    "purposes": [
-    "발목"
+    "ankle"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -2834,7 +2888,8 @@
    },
    "harder": {
     "text": "한 발로 서서"
-   }
+   },
+   "art": []
   },
   {
    "id": "heel-toe-walk",
@@ -2846,8 +2901,8 @@
     "foot"
    ],
    "purposes": [
-    "발목",
-    "종아리"
+    "ankle",
+    "calf"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -2876,7 +2931,8 @@
    },
    "harder": {
     "text": "뒤로 걸어서"
-   }
+   },
+   "art": []
   },
   {
    "id": "pogo",
@@ -2887,8 +2943,8 @@
     "foot"
    ],
    "purposes": [
-    "종아리",
-    "발목"
+    "calf",
+    "ankle"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -2918,7 +2974,8 @@
    },
    "harder": {
     "text": "한 발로"
-   }
+   },
+   "art": []
   },
   {
    "id": "monster-walk",
@@ -2929,8 +2986,8 @@
     "gmax"
    ],
    "purposes": [
-    "엉덩이",
-    "무릎"
+    "hip",
+    "knee"
    ],
    "equipment": "밴드",
    "stance": "stand",
@@ -2960,7 +3017,8 @@
    },
    "harder": {
     "text": "밴드를 발목에"
-   }
+   },
+   "art": []
   },
   {
    "id": "band-standing-abduction",
@@ -2970,8 +3028,8 @@
     "gmed"
    ],
    "purposes": [
-    "엉덩이",
-    "무릎"
+    "hip",
+    "knee"
    ],
    "equipment": "밴드",
    "stance": "stand",
@@ -3001,7 +3059,8 @@
    },
    "harder": {
     "text": "더 센 밴드로"
-   }
+   },
+   "art": []
   },
   {
    "id": "band-kickback",
@@ -3012,7 +3071,7 @@
     "hams"
    ],
    "purposes": [
-    "엉덩이"
+    "hip"
    ],
    "equipment": "밴드",
    "stance": "stand",
@@ -3042,7 +3101,8 @@
    },
    "harder": {
     "text": "더 센 밴드로"
-   }
+   },
+   "art": []
   },
   {
    "id": "band-knee-drive",
@@ -3053,8 +3113,8 @@
     "core"
    ],
    "purposes": [
-    "엉덩이",
-    "자세"
+    "hip",
+    "form"
    ],
    "equipment": "밴드",
    "stance": "stand",
@@ -3084,7 +3144,8 @@
    },
    "harder": {
     "text": "끝에서 2초 버티기"
-   }
+   },
+   "art": []
   },
   {
    "id": "band-squat",
@@ -3096,8 +3157,7 @@
     "gmax"
    ],
    "purposes": [
-    "무릎",
-    "허벅지"
+    "knee"
    ],
    "equipment": "밴드",
    "stance": "stand",
@@ -3127,7 +3187,8 @@
    },
    "harder": {
     "text": "끝에서 2초 멈춤"
-   }
+   },
+   "art": []
   },
   {
    "id": "band-hamstring-curl",
@@ -3138,8 +3199,7 @@
     "calf"
    ],
    "purposes": [
-    "허벅지",
-    "무릎"
+    "knee"
    ],
    "equipment": "밴드",
    "stance": "stand",
@@ -3169,7 +3229,8 @@
    },
    "harder": {
     "text": "끝에서 2초 멈춤"
-   }
+   },
+   "art": []
   },
   {
    "id": "band-overhead-march",
@@ -3181,8 +3242,8 @@
     "sho"
    ],
    "purposes": [
-    "코어",
-    "자세"
+    "core",
+    "form"
    ],
    "equipment": "밴드",
    "stance": "stand",
@@ -3212,7 +3273,8 @@
    },
    "harder": {
     "text": "천천히 · 끝에서 2초"
-   }
+   },
+   "art": []
   },
   {
    "id": "band-pull-apart",
@@ -3223,7 +3285,7 @@
     "sho"
    ],
    "purposes": [
-    "자세"
+    "form"
    ],
    "equipment": "밴드",
    "stance": "stand",
@@ -3253,7 +3315,8 @@
    },
    "harder": {
     "text": "손 간격 좁게"
-   }
+   },
+   "art": []
   },
   {
    "id": "band-pull-down",
@@ -3264,7 +3327,7 @@
     "sho"
    ],
    "purposes": [
-    "자세"
+    "form"
    ],
    "equipment": "밴드",
    "stance": "stand",
@@ -3294,7 +3357,8 @@
    },
    "harder": {
     "text": "손 간격 좁게"
-   }
+   },
+   "art": []
   },
   {
    "id": "band-external-rotation",
@@ -3305,7 +3369,7 @@
     "lats"
    ],
    "purposes": [
-    "자세"
+    "form"
    ],
    "equipment": "밴드",
    "stance": "stand",
@@ -3335,7 +3399,8 @@
    },
    "harder": {
     "text": "끝에서 2초 멈춤"
-   }
+   },
+   "art": []
   },
   {
    "id": "band-row",
@@ -3346,7 +3411,7 @@
     "sho"
    ],
    "purposes": [
-    "자세"
+    "form"
    ],
    "equipment": "밴드",
    "stance": "stand",
@@ -3376,7 +3441,8 @@
    },
    "harder": {
     "text": "끝에서 2초 멈춤"
-   }
+   },
+   "art": []
   },
   {
    "id": "fire-hydrant",
@@ -3387,7 +3453,7 @@
     "core"
    ],
    "purposes": [
-    "엉덩이"
+    "hip"
    ],
    "equipment": "없음",
    "stance": "floor",
@@ -3417,7 +3483,8 @@
    },
    "harder": {
     "text": "발목에 밴드"
-   }
+   },
+   "art": []
   },
   {
    "id": "donkey-kick",
@@ -3428,7 +3495,7 @@
     "hams"
    ],
    "purposes": [
-    "엉덩이"
+    "hip"
    ],
    "equipment": "없음",
    "stance": "floor",
@@ -3458,7 +3525,8 @@
    },
    "harder": {
     "text": "발목에 밴드"
-   }
+   },
+   "art": []
   },
   {
    "id": "bridge-march",
@@ -3470,8 +3538,8 @@
     "hams"
    ],
    "purposes": [
-    "엉덩이",
-    "코어"
+    "hip",
+    "core"
    ],
    "equipment": "없음",
    "stance": "floor",
@@ -3501,7 +3569,8 @@
    },
    "harder": {
     "move": "single-leg-bridge"
-   }
+   },
+   "art": []
   },
   {
    "id": "side-plank-abduction",
@@ -3512,8 +3581,8 @@
     "core"
    ],
    "purposes": [
-    "엉덩이",
-    "코어"
+    "hip",
+    "core"
    ],
    "equipment": "없음",
    "stance": "floor",
@@ -3543,7 +3612,8 @@
    },
    "harder": {
     "text": "끝에서 2초 멈춤"
-   }
+   },
+   "art": []
   },
   {
    "id": "hamstring-walkout",
@@ -3554,8 +3624,8 @@
     "gmax"
    ],
    "purposes": [
-    "허벅지",
-    "엉덩이"
+    "knee",
+    "hip"
    ],
    "equipment": "없음",
    "stance": "floor",
@@ -3585,7 +3655,8 @@
    },
    "harder": {
     "text": "끝에서 2초 버티기"
-   }
+   },
+   "art": []
   },
   {
    "id": "side-lying-adductor",
@@ -3596,8 +3667,8 @@
     "core"
    ],
    "purposes": [
-    "고관절",
-    "허벅지"
+    "hip",
+    "knee"
    ],
    "equipment": "없음",
    "stance": "floor",
@@ -3627,7 +3698,8 @@
    },
    "harder": {
     "text": "끝에서 2초 멈춤"
-   }
+   },
+   "art": []
   },
   {
    "id": "bear-hold",
@@ -3639,8 +3711,8 @@
     "quads"
    ],
    "purposes": [
-    "코어",
-    "자세"
+    "core",
+    "form"
    ],
    "equipment": "없음",
    "stance": "floor",
@@ -3669,7 +3741,8 @@
    },
    "harder": {
     "text": "버티며 손 번갈아 들기"
-   }
+   },
+   "art": []
   },
   {
    "id": "leg-lower",
@@ -3680,7 +3753,7 @@
     "hipf"
    ],
    "purposes": [
-    "코어"
+    "core"
    ],
    "equipment": "없음",
    "stance": "floor",
@@ -3710,7 +3783,8 @@
    },
    "harder": {
     "text": "두 다리 같이"
-   }
+   },
+   "art": []
   },
   {
    "id": "superman",
@@ -3722,8 +3796,8 @@
     "sho"
    ],
    "purposes": [
-    "허리",
-    "자세"
+    "core",
+    "form"
    ],
    "equipment": "없음",
    "stance": "floor",
@@ -3753,7 +3827,8 @@
    },
    "harder": {
     "text": "끝에서 3초 멈춤"
-   }
+   },
+   "art": []
   },
   {
    "id": "push-up",
@@ -3764,8 +3839,8 @@
     "core"
    ],
    "purposes": [
-    "자세",
-    "코어"
+    "form",
+    "core"
    ],
    "equipment": "없음",
    "stance": "floor",
@@ -3795,7 +3870,8 @@
    },
    "harder": {
     "text": "3초 동안 천천히 내리기"
-   }
+   },
+   "art": []
   },
   {
    "id": "prone-y",
@@ -3806,7 +3882,7 @@
     "lats"
    ],
    "purposes": [
-    "자세"
+    "form"
    ],
    "equipment": "없음",
    "stance": "floor",
@@ -3836,7 +3912,8 @@
    },
    "harder": {
     "move": "ytw-raise"
-   }
+   },
+   "art": []
   },
   {
    "id": "shoulder-tap",
@@ -3847,8 +3924,8 @@
     "core"
    ],
    "purposes": [
-    "코어",
-    "자세"
+    "core",
+    "form"
    ],
    "equipment": "없음",
    "stance": "floor",
@@ -3878,7 +3955,8 @@
    },
    "harder": {
     "text": "발 간격 좁게"
-   }
+   },
+   "art": []
   },
   {
    "id": "band-bridge",
@@ -3890,7 +3968,7 @@
     "hams"
    ],
    "purposes": [
-    "엉덩이"
+    "hip"
    ],
    "equipment": "밴드",
    "stance": "floor",
@@ -3920,7 +3998,8 @@
    },
    "harder": {
     "text": "끝에서 2초 멈춤"
-   }
+   },
+   "art": []
   },
   {
    "id": "band-dead-bug",
@@ -3931,8 +4010,7 @@
     "sho"
    ],
    "purposes": [
-    "코어",
-    "허리"
+    "core"
    ],
    "equipment": "밴드",
    "stance": "floor",
@@ -3962,7 +4040,8 @@
    },
    "harder": {
     "text": "팔 · 다리 같이 뻗기"
-   }
+   },
+   "art": []
   },
   {
    "id": "pallof-press",
@@ -3973,7 +4052,7 @@
     "sho"
    ],
    "purposes": [
-    "코어"
+    "core"
    ],
    "equipment": "밴드",
    "stance": "stand",
@@ -4003,7 +4082,8 @@
    },
    "harder": {
     "text": "밀고 2초 버티기"
-   }
+   },
+   "art": []
   },
   {
    "id": "nordic-curl",
@@ -4014,8 +4094,7 @@
     "calf"
    ],
    "purposes": [
-    "허벅지",
-    "무릎"
+    "knee"
    ],
    "equipment": "없음",
    "stance": "floor",
@@ -4045,7 +4124,8 @@
    },
    "harder": {
     "text": "더 천천히 내려가기"
-   }
+   },
+   "art": []
   },
   {
    "id": "copenhagen-plank",
@@ -4056,8 +4136,8 @@
     "core"
    ],
    "purposes": [
-    "고관절",
-    "코어"
+    "hip",
+    "core"
    ],
    "equipment": "없음",
    "stance": "floor",
@@ -4086,7 +4166,8 @@
    },
    "harder": {
     "text": "아래 다리도 들기"
-   }
+   },
+   "art": []
   },
   {
    "id": "calf-stretch",
@@ -4096,8 +4177,8 @@
     "calf"
    ],
    "purposes": [
-    "종아리",
-    "발목"
+    "calf",
+    "ankle"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -4126,7 +4207,8 @@
    },
    "harder": {
     "move": "soleus-stretch"
-   }
+   },
+   "art": []
   },
   {
    "id": "soleus-stretch",
@@ -4137,8 +4219,8 @@
     "foot"
    ],
    "purposes": [
-    "종아리",
-    "발목"
+    "calf",
+    "ankle"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -4167,7 +4249,8 @@
    },
    "harder": {
     "text": "계단 끝에서"
-   }
+   },
+   "art": []
   },
   {
    "id": "quad-stretch",
@@ -4178,8 +4261,7 @@
     "hipf"
    ],
    "purposes": [
-    "허벅지",
-    "무릎"
+    "knee"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -4208,7 +4290,8 @@
    },
    "harder": {
     "move": "hip-flexor-stretch"
-   }
+   },
+   "art": []
   },
   {
    "id": "hamstring-stretch",
@@ -4219,8 +4302,8 @@
     "calf"
    ],
    "purposes": [
-    "허벅지",
-    "허리"
+    "knee",
+    "core"
    ],
    "equipment": "없음",
    "stance": "floor",
@@ -4249,7 +4332,8 @@
    },
    "harder": {
     "text": "수건으로 발끝 당기기"
-   }
+   },
+   "art": []
   },
   {
    "id": "hip-flexor-stretch",
@@ -4260,8 +4344,8 @@
     "quads"
    ],
    "purposes": [
-    "고관절",
-    "자세"
+    "hip",
+    "form"
    ],
    "equipment": "없음",
    "stance": "floor",
@@ -4290,7 +4374,8 @@
    },
    "harder": {
     "text": "같은 쪽 팔 위로 뻗기"
-   }
+   },
+   "art": []
   },
   {
    "id": "figure-four",
@@ -4301,8 +4386,7 @@
     "gmed"
    ],
    "purposes": [
-    "엉덩이",
-    "고관절"
+    "hip"
    ],
    "equipment": "없음",
    "stance": "floor",
@@ -4331,7 +4415,8 @@
    },
    "harder": {
     "move": "pigeon"
-   }
+   },
+   "art": []
   },
   {
    "id": "pigeon",
@@ -4342,8 +4427,7 @@
     "hipf"
    ],
    "purposes": [
-    "엉덩이",
-    "고관절"
+    "hip"
    ],
    "equipment": "없음",
    "stance": "floor",
@@ -4372,7 +4456,8 @@
    },
    "harder": {
     "text": "상체를 앞으로 숙이기"
-   }
+   },
+   "art": []
   },
   {
    "id": "butterfly",
@@ -4382,7 +4467,7 @@
     "add"
    ],
    "purposes": [
-    "고관절"
+    "hip"
    ],
    "equipment": "없음",
    "stance": "floor",
@@ -4411,7 +4496,8 @@
    },
    "harder": {
     "text": "팔꿈치로 무릎 살짝 누르기"
-   }
+   },
+   "art": []
   },
   {
    "id": "adductor-stretch",
@@ -4422,8 +4508,8 @@
     "hams"
    ],
    "purposes": [
-    "고관절",
-    "허벅지"
+    "hip",
+    "knee"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -4452,7 +4538,8 @@
    },
    "harder": {
     "text": "더 깊게 앉기"
-   }
+   },
+   "art": []
   },
   {
    "id": "side-bend-stretch",
@@ -4463,8 +4550,8 @@
     "lats"
    ],
    "purposes": [
-    "자세",
-    "허리"
+    "form",
+    "core"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -4493,7 +4580,8 @@
    },
    "harder": {
     "text": "다리 꼬고 서서"
-   }
+   },
+   "art": []
   },
   {
    "id": "childs-pose",
@@ -4504,8 +4592,8 @@
     "lats"
    ],
    "purposes": [
-    "허리",
-    "자세"
+    "core",
+    "form"
    ],
    "equipment": "없음",
    "stance": "floor",
@@ -4534,7 +4622,8 @@
    },
    "harder": {
     "text": "팔을 옆으로 걸어 옆구리까지"
-   }
+   },
+   "art": []
   },
   {
    "id": "cat-cow",
@@ -4545,8 +4634,8 @@
     "core"
    ],
    "purposes": [
-    "허리",
-    "자세"
+    "core",
+    "form"
    ],
    "equipment": "없음",
    "stance": "floor",
@@ -4576,7 +4665,8 @@
    },
    "harder": {
     "text": "한 마디씩 천천히"
-   }
+   },
+   "art": []
   },
   {
    "id": "supine-twist",
@@ -4587,8 +4677,8 @@
     "gmed"
    ],
    "purposes": [
-    "허리",
-    "엉덩이"
+    "core",
+    "hip"
    ],
    "equipment": "없음",
    "stance": "floor",
@@ -4617,7 +4707,8 @@
    },
    "harder": {
     "text": "다리 쭉 펴서 넘기기"
-   }
+   },
+   "art": []
   },
   {
    "id": "foot-stretch",
@@ -4627,7 +4718,7 @@
     "foot"
    ],
    "purposes": [
-    "발목"
+    "ankle"
    ],
    "equipment": "없음",
    "stance": "floor",
@@ -4656,7 +4747,8 @@
    },
    "harder": {
     "text": "무릎 꿇고 발가락 세워 앉기"
-   }
+   },
+   "art": []
   },
   {
    "id": "shin-stretch",
@@ -4667,7 +4759,7 @@
     "foot"
    ],
    "purposes": [
-    "발목"
+    "ankle"
    ],
    "equipment": "없음",
    "stance": "floor",
@@ -4696,7 +4788,8 @@
    },
    "harder": {
     "text": "무릎 살짝 들기"
-   }
+   },
+   "art": []
   },
   {
    "id": "chest-stretch",
@@ -4707,7 +4800,7 @@
     "lats"
    ],
    "purposes": [
-    "자세"
+    "form"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -4736,7 +4829,8 @@
    },
    "harder": {
     "text": "팔 높이 바꿔 가며"
-   }
+   },
+   "art": []
   },
   {
    "id": "deep-breath",
@@ -4746,7 +4840,7 @@
     "core"
    ],
    "purposes": [
-    "자세"
+    "form"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -4776,7 +4870,8 @@
    },
    "harder": {
     "text": "내쉬는 숨을 더 길게"
-   }
+   },
+   "art": []
   },
   {
    "id": "standing-hamstring-stretch",
@@ -4787,7 +4882,7 @@
     "calf"
    ],
    "purposes": [
-    "허벅지"
+    "knee"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -4816,7 +4911,8 @@
    },
    "harder": {
     "text": "앞발 발끝을 몸 쪽으로"
-   }
+   },
+   "art": []
   },
   {
    "id": "standing-figure-four",
@@ -4827,8 +4923,7 @@
     "gmed"
    ],
    "purposes": [
-    "엉덩이",
-    "고관절"
+    "hip"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -4857,7 +4952,8 @@
    },
    "harder": {
     "text": "상체를 조금 앞으로"
-   }
+   },
+   "art": []
   },
   {
    "id": "standing-hip-flexor-stretch",
@@ -4868,8 +4964,8 @@
     "quads"
    ],
    "purposes": [
-    "고관절",
-    "자세"
+    "hip",
+    "form"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -4898,7 +4994,8 @@
    },
    "harder": {
     "text": "같은 쪽 팔 위로 뻗기"
-   }
+   },
+   "art": []
   },
   {
    "id": "it-band-stretch",
@@ -4909,8 +5006,7 @@
     "core"
    ],
    "purposes": [
-    "엉덩이",
-    "고관절"
+    "hip"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -4939,7 +5035,8 @@
    },
    "harder": {
     "text": "팔을 더 멀리 뻗기"
-   }
+   },
+   "art": []
   },
   {
    "id": "forward-fold",
@@ -4950,8 +5047,8 @@
     "lowb"
    ],
    "purposes": [
-    "허벅지",
-    "허리"
+    "knee",
+    "core"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -4980,7 +5077,8 @@
    },
    "harder": {
     "text": "무릎을 조금 더 펴기"
-   }
+   },
+   "art": []
   },
   {
    "id": "wide-fold",
@@ -4991,8 +5089,8 @@
     "hams"
    ],
    "purposes": [
-    "고관절",
-    "허벅지"
+    "hip",
+    "knee"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -5021,7 +5119,8 @@
    },
    "harder": {
     "text": "손을 바닥 가까이"
-   }
+   },
+   "art": []
   },
   {
    "id": "standing-shin-stretch",
@@ -5032,7 +5131,7 @@
     "foot"
    ],
    "purposes": [
-    "발목"
+    "ankle"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -5061,7 +5160,8 @@
    },
    "harder": {
     "text": "무릎을 조금 더 앞으로"
-   }
+   },
+   "art": []
   },
   {
    "id": "standing-toe-stretch",
@@ -5072,7 +5172,7 @@
     "calf"
    ],
    "purposes": [
-    "발목"
+    "ankle"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -5101,7 +5201,8 @@
    },
    "harder": {
     "text": "두 발 같이 · 뒤꿈치 들고"
-   }
+   },
+   "art": []
   },
   {
    "id": "chest-opener",
@@ -5112,7 +5213,7 @@
     "lats"
    ],
    "purposes": [
-    "자세"
+    "form"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -5141,7 +5242,8 @@
    },
    "harder": {
     "text": "깍지 낀 손을 더 높이"
-   }
+   },
+   "art": []
   },
   {
    "id": "cross-arm-stretch",
@@ -5152,7 +5254,7 @@
     "lats"
    ],
    "purposes": [
-    "자세"
+    "form"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -5181,7 +5283,8 @@
    },
    "harder": {
     "move": "chest-opener"
-   }
+   },
+   "art": []
   },
   {
    "id": "standing-twist",
@@ -5192,8 +5295,7 @@
     "lowb"
    ],
    "purposes": [
-    "허리",
-    "코어"
+    "core"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -5222,7 +5324,8 @@
    },
    "harder": {
     "text": "팔을 어깨 높이로 벌리고"
-   }
+   },
+   "art": []
   },
   {
    "id": "standing-cat-cow",
@@ -5233,8 +5336,8 @@
     "core"
    ],
    "purposes": [
-    "허리",
-    "자세"
+    "core",
+    "form"
    ],
    "equipment": "없음",
    "stance": "stand",
@@ -5264,7 +5367,8 @@
    },
    "harder": {
     "text": "한 마디씩 천천히"
-   }
+   },
+   "art": []
   },
   {
    "id": "roll-calf",
@@ -5274,8 +5378,8 @@
     "calf"
    ],
    "purposes": [
-    "종아리",
-    "발목"
+    "calf",
+    "ankle"
    ],
    "equipment": "폼롤러",
    "stance": "floor",
@@ -5304,7 +5408,8 @@
    },
    "harder": {
     "text": "다리 꼬아 한쪽에 무게"
-   }
+   },
+   "art": []
   },
   {
    "id": "roll-quad",
@@ -5314,8 +5419,7 @@
     "quads"
    ],
    "purposes": [
-    "허벅지",
-    "무릎"
+    "knee"
    ],
    "equipment": "폼롤러",
    "stance": "floor",
@@ -5344,7 +5448,8 @@
    },
    "harder": {
     "text": "한 다리씩"
-   }
+   },
+   "art": []
   },
   {
    "id": "roll-hams",
@@ -5354,7 +5459,7 @@
     "hams"
    ],
    "purposes": [
-    "허벅지"
+    "knee"
    ],
    "equipment": "폼롤러",
    "stance": "floor",
@@ -5383,7 +5488,8 @@
    },
    "harder": {
     "text": "다리 꼬아 한쪽에 무게"
-   }
+   },
+   "art": []
   },
   {
    "id": "roll-glute",
@@ -5394,8 +5500,7 @@
     "gmed"
    ],
    "purposes": [
-    "엉덩이",
-    "고관절"
+    "hip"
    ],
    "equipment": "폼롤러",
    "stance": "floor",
@@ -5424,7 +5529,8 @@
    },
    "harder": {
     "text": "4자 다리로"
-   }
+   },
+   "art": []
   },
   {
    "id": "roll-adductor",
@@ -5434,8 +5540,8 @@
     "add"
    ],
    "purposes": [
-    "고관절",
-    "허벅지"
+    "hip",
+    "knee"
    ],
    "equipment": "폼롤러",
    "stance": "floor",
@@ -5464,7 +5570,8 @@
    },
    "harder": {
     "text": "무게 더 싣기"
-   }
+   },
+   "art": []
   },
   {
    "id": "roll-upper-back",
@@ -5475,7 +5582,7 @@
     "lowb"
    ],
    "purposes": [
-    "자세"
+    "form"
    ],
    "equipment": "폼롤러",
    "stance": "floor",
@@ -5504,7 +5611,8 @@
    },
    "harder": {
     "text": "팔 머리 위로"
-   }
+   },
+   "art": []
   },
   {
    "id": "roll-lats",
@@ -5515,7 +5623,7 @@
     "sho"
    ],
    "purposes": [
-    "자세"
+    "form"
    ],
    "equipment": "폼롤러",
    "stance": "floor",
@@ -5544,7 +5652,8 @@
    },
    "harder": {
     "text": "팔 머리 위로 뻗기"
-   }
+   },
+   "art": []
   },
   {
    "id": "roll-foot",
@@ -5554,7 +5663,7 @@
     "foot"
    ],
    "purposes": [
-    "발목"
+    "ankle"
    ],
    "equipment": "폼롤러",
    "stance": "stand",
@@ -5583,7 +5692,8 @@
    },
    "harder": {
     "text": "서서 무게 싣기"
-   }
+   },
+   "art": []
   }
  ]
 }

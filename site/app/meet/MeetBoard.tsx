@@ -3,7 +3,7 @@
 // 정모를 누르면 상세 시트(모든 폭 · 장소 · 눈에 띄는 것 · 길찾기 · 참석). 손님은 동네별 개수만(62-15 ⑩). /meet/?mine=1 = 내 정모.
 // 내 톡방 · 모임에서 보이는 나 · 모임 규칙은 찾기 아래.
 import { useUnits } from "@/lib/prefs/display";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { A, buttonClass, PageHeader, toast } from "@/components/ui";
 import {
   AgeLock, AttendButton, Avatar, IcCal, IcChat, IcMap, IcPin, IcPlus, IcRoute, IcThumb, IcUmbrella, IcUsers, RoomLimit, SanctionBar, TempPill, When,
@@ -36,7 +36,10 @@ import { RAIN_POP_LINE, rainForDay, rainIntensity } from "@/lib/weather/rain-tex
 import { PREVIEW_ANCHOR, type PreviewClock } from "@/lib/preview-clock";
 import { usePreviewClock } from "@/lib/use-preview-clock";
 import { byDistance, useMeetHome, type MeetHome } from "@/lib/meet-near";
-import { openRoomWindow, roomHref } from "@/lib/meet-room-window";
+import { roomHref } from "@/lib/meet-room-window";
+import { openRoomTalk } from "@/lib/talk/open";
+import { RoleAvatar } from "@/components/meet/RoleMark";
+import { BoardTabLink } from "@/components/board/parts";
 
 const ME = runnerOf("피리");
 /** 피리의 러닝 온도는 원장에서 계산한다(이야기 날짜 12/6 기준 — 화면의 날짜만 미리 보기 시계로 민다). */
@@ -113,6 +116,14 @@ export function MeetBoard() {
   const shown = where.shown;
   const baseLabel = shown ? (shown.dong ? `${shown.region.city} ${shown.dong.name}` : shown.region.label) : HOME.label;
   const mine = useQueryParam("mine") === "1";
+  // ?mine 은 정적 HTML 이 모른다(같은 /meet/ 파일 · 제목 "정모"). 붙기 전 첫 그림은 page.tsx 의 MINE_FLAG(<html data-meet-mine>) + meet.css 로
+  // 제목 "내 정모" · 탭·거르기 숨김을 맞추고, 붙은 뒤에는 React 가 그린다. 붙고 ?mine 을 읽은 그림이 들어가면 <html data-meet-view> 로 알린다(e2e 가 이것을 기다림).
+  useEffect(() => {
+    const root = document.documentElement;
+    delete root.dataset.meetMine;
+    root.dataset.meetView = mine ? "mine" : "all";
+    return () => { delete root.dataset.meetView; };
+  }, [mine]);
   const guestView = useGuestView(src.live);
   const liveDb = useLiveDb();
   const [tab, setTab] = useState<"meet" | "feed">("meet");
@@ -170,7 +181,7 @@ export function MeetBoard() {
           <dt>장소</dt><dd>{place.name}{(selected.hint ?? selected.spot) ? ` · ${selected.hint ?? selected.spot}` : ""}<small>{selected.sido} {selected.city}</small></dd>
           <dt>날짜</dt><dd>{whenOf(selected).big}<small>{whenOf(selected).small}</small></dd>
           {selected.paces.length > 0 && <><dt>페이스</dt><dd><span className="num">{selected.paces.join(" · ")}</span> 페이스 조</dd></>}
-          {selected.host && <><dt>연 사람</dt><dd className="mt-dd-host">{host.name} <TempPill value={host.temp} /></dd></>}
+          {selected.host && <><dt>연 사람</dt><dd className="mt-dd-host"><RoleAvatar name={host.name} mark="meetLead" size={26} />{host.name} <TempPill value={host.temp} /></dd></>}
           {room && <><dt>톡방</dt><dd>{room.name}</dd></>}
           <dt>참석</dt><dd>{going(selected)} / {selected.cap}명<small>최소 {MEET_RULES.minPeople}명 · {MEET_RULES.cancelBeforeHours}시간 전</small></dd>
           {selected.rain && <><dt>날씨</dt><dd className="mt-dd-rain"><RainChip rain={selected.rain} daysAhead={whenOf(selected).diff} /><small>정모 시각 기상청 예보{rainIntensity(selected.rain.mm) ? ` · ${rainIntensity(selected.rain.mm)}` : ""}</small></dd></>}
@@ -195,6 +206,7 @@ export function MeetBoard() {
       {!mine && (
         <nav className="mt-tabs" aria-label="모임 보기">
           <button type="button" aria-current={tab === "meet" ? "page" : undefined} onClick={() => setTab("meet")}>정모</button>
+          <BoardTabLink onFeed={() => setTab("feed")} />
           <button type="button" aria-current={tab === "feed" ? "page" : undefined} onClick={() => setTab("feed")}>피드</button>
         </nav>
       )}
@@ -222,7 +234,7 @@ export function MeetBoard() {
                 const next = room.meetId ? findMeet(room.meetId) : undefined;
                 return (
                   <li key={room.id}>
-                    <A href={roomHref(room.id)} onClick={(event) => { event.preventDefault(); openRoomWindow(room.id); }} className="mt-roomlink">
+                    <A href={roomHref(room.id)} onClick={(event) => { event.preventDefault(); openRoomTalk(room.id); }} className="mt-roomlink">
                       <span className="mt-room-ic" data-type={room.type}>{room.type === "크루" ? <IcUsers size={20} /> : <IcPin size={20} />}</span>
                       <span className="mt-room-t">
                         <b>{room.name}</b>
@@ -291,7 +303,7 @@ export function MeetBoard() {
         title="정모"
         footer={
           <>
-            {selected?.room && <a className={buttonClass({ size: "lg" })} href={roomHref(selected.room)} onClick={(event) => { event.preventDefault(); openRoomWindow(selected.room); }}><IcChat size={17} />톡방</a>}
+            {selected?.room && <a className={buttonClass({ size: "lg" })} href={roomHref(selected.room)} onClick={(event) => { event.preventDefault(); openRoomTalk(selected.room); }}><IcChat size={17} />톡방</a>}
             {selected && <AttendButton joined={joined.has(selected.id)} onClick={() => toggle(selected)} primary size="lg" label="참석해요" name={selected.title} block />}
           </>
         }

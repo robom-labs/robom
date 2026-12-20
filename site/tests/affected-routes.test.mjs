@@ -1,5 +1,6 @@
 // 바뀐 화면 고르기(scripts/affected-routes.mjs)가 시험을 덜 보게 만들지 않는지: 공용 파일은 전체, 화면 파일은 그 화면, 문서는 없음.
 import assert from "node:assert/strict";
+import { readdirSync } from "node:fs";
 import test from "node:test";
 import { affected, buildMatrix, keyedChanges, SCRIPT_ROUTES } from "../scripts/affected-routes.mjs";
 
@@ -26,9 +27,18 @@ test("한 화면 파일 → 그 화면 주소와 그 화면 시험만", async ()
 });
 
 test("묶음 4 서버 저장 스위치 · 앱 기록 올리기 · 쉬는 날 · 플랜 · 훈련 · 오늘 파일 → 꺼짐 e2e(e2e-page-save-off)", async () => {
-  for (const path of ["site/lib/live/server-save.ts", "site/lib/records/rest.ts", "site/components/records/AppRecordsInbox.tsx", "site/components/log/rest-store.ts", "site/app/log/LogSync.tsx", "site/app/plan/page.tsx", "site/components/plan-day/PlanDay.tsx", "site/app/train/page.tsx", "site/app/today/TodayScreen.tsx"]) {
+  for (const path of ["site/lib/live/server-save.ts", "site/lib/records/rest.ts", "site/components/records/AppRecordsInbox.tsx", "site/components/log/rest-store.ts", "site/app/log/LogSync.tsx", "site/app/plan/page.tsx", "site/components/train-week/TrainWeek.tsx", "site/lib/train-week/week.ts", "site/app/train/page.tsx", "site/app/today/TodayScreen.tsx"]) {
     const result = await run(path);
     assert.ok(result.scripts.includes("e2e-page-save-off.mjs"), `${path} → ${result.mode} ${result.scripts.join(",")}`);
+  }
+});
+
+test("훈련 화면 파일(components/train-week · lib/train-week) 하나하나 → 내 플랜 · 훈련 · 훈련 화면 · 꺼짐 e2e 넷 모두", async () => {
+  const files = ["components/train-week", "lib/train-week"].flatMap((dir) => readdirSync(new URL(`../${dir}/`, import.meta.url), { recursive: true }).filter((name) => /\.(tsx?|css)$/.test(name)).map((name) => `site/${dir}/${name}`));
+  assert.ok(files.length >= 40 && files.includes("site/components/train-week/pc/PcPlan.tsx") && files.includes("site/lib/train-week/types.ts"), `파일 ${files.length}개`);
+  for (const path of files) {
+    const result = await run(path);
+    for (const script of ["e2e-page-plan.mjs", "e2e-page-train.mjs", "e2e-page-train-week.mjs", "e2e-page-save-off.mjs"]) assert.ok(result.scripts.includes(script), `${path} → ${result.mode}: ${script} 빠짐`);
   }
 });
 
@@ -74,9 +84,8 @@ test("문서·단위 시험만 바뀌면 e2e 없음", async () => {
   assert.deepEqual((await buildMatrix(result)).include, []);
 });
 
-test("e2e-page 스크립트 자신이 바뀌면 그 스크립트는 돈다", async () => {
-  const result = await run("site/scripts/e2e-page-train.mjs");
-  assert.deepEqual(result.scripts, ["e2e-page-train.mjs"]);
+test("e2e-page 스크립트 자신이 바뀌면 그 스크립트만 돈다(이름 앞부분이 같은 다른 스크립트는 안 고름)", async () => {
+  for (const script of ["e2e-page-train.mjs", "e2e-page-train-week.mjs", "e2e-page-log.mjs", "e2e-page-meet.mjs"]) assert.deepEqual((await run(`site/scripts/${script}`)).scripts, [script]);
 });
 
 test("일 나누기: 두 브라우저 모두, 전체면 모든 스크립트가 어느 일엔가 들어간다", async () => {

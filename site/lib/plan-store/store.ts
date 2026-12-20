@@ -148,8 +148,11 @@ export function subscribePlan(callback: () => void) {
   };
   window.addEventListener(PLAN_EVENT, callback);
   window.addEventListener("storage", onStorage);
+  // 로그아웃(lib/auth/session forgetThisBrowser)이 저장을 지운 뒤 쏘는 신호: 같은 탭 화면도 빈 플랜으로 다시 그린다.
+  window.addEventListener("robom:forget", callback);
   return () => {
     window.removeEventListener(PLAN_EVENT, callback);
     window.removeEventListener("storage", onStorage);
+    window.removeEventListener("robom:forget", callback);
   };
 }

@@ -61,10 +61,12 @@ export const movedPlaceRoutes = movedSidoSlugs.map((slug) => `/places/${slug}/`)
 export const movedToolRoutes = [...(openPagesSource.match(/MOVED_TOOL_PAGES[^=]*=\s*\{([^}]*)\}/)?.[1] ?? "").matchAll(/"(\/tools\/[a-z0-9-]+\/)":/g)].map((match) => match[1]);
 /** 회원 화면 미리 보기(예시 자료). 검색에는 올리지 않는다. */
 export const previewRoutes = ["/today/", "/log/", "/log/new/", "/plan/", "/plan/new/", "/train/", "/meet/", "/meet/chat/", "/me/", "/settings/"];
-/** 그중 내 플랜 판 · 맞춤 플랜 만들기(⑱): 이 기기의 내 값만 그려 손님 · 회원 같은 화면 — 미리 보기 띠(예시 러너)가 없다. */
-export const ownBoardRoutes = ["/plan/", "/plan/new/"];
+/** 그중 내 플랜 · 맞춤 플랜 만들기 · 훈련: 이 기기의 내 값만 그려 손님 · 회원 같은 화면 — 미리 보기 띠(예시 러너)가 없다. */
+export const ownBoardRoutes = ["/plan/", "/plan/new/", "/train/"];
 /** 톡방 방 창(§55, 공통 틀 없이 꽉 찬 대화 · 방은 ?room=). 검색·사이트맵에서 뺀다. */
 export const chatRoomRoutes = ["/meet/chat/room/"];
+// ⑲ 게시판(62-6): 목록 · 글(?id=) · 글쓰기. 스위치(board.enabled)가 꺼져 있으면 "준비 중"만 · 검색 노출 안 함(sitemap 에 없음).
+export const boardRoutes = ["/board/", "/board/post/", "/board/write/"];
 /** 기록 상세 미리 보기(예시 러너의 최근 기록). data/log.ts 의 detail 값을 그대로 읽는다. 검색에는 올리지 않는다. */
 const logSource = await readFile(new URL("data/log.ts", siteRoot), "utf8");
 export const logRoutes = [...logSource.matchAll(/detail: "([a-z0-9-]+)"/g)].map((match) => `/log/${match[1]}/`);
@@ -97,9 +99,11 @@ export const connectRoutes = ["/connect/garmin/callback/"];
 /** 러닝 사전(대개편 14): 모음 쪽과 낱말 쪽 하나씩. data/dict/terms.ts 의 id 를 그대로 읽는다(낱말을 더해도 이 파일은 그대로). */
 const dictSource = await readFile(new URL("data/dict/terms.ts", siteRoot), "utf8");
 export const dictTermRoutes = [...dictSource.matchAll(/^\s+id: "([a-z0-9-]+)", word:/gm)].map((match) => `/dict/${match[1]}/`);
-export const dictRoutes = ["/dict/", ...dictTermRoutes];
+/** 사전 동작 쪽(⑱-17): data/moves/moves.json 의 id 를 그대로 읽는다(동작 목록은 /dict/#moves 칸). */
+export const dictMoveRoutes = (await readJson("data/moves/moves.json")).moves.map((move) => `/dict/moves/${move.id}/`);
+export const dictRoutes = ["/dict/", ...dictTermRoutes, ...dictMoveRoutes];
 
 /** 검색엔진에 알리는 주소(순서 고정). */
 export const sitemapRoutes = [...publicRoutes.filter((path) => !sitemapSkipRoutes.includes(path)), ...collectionRoutes, ...placeRoutes, ...placeDetailRoutes, ...raceRoutes, ...dictRoutes, ...legacyRoutes];
 /** 정적 파일로 만드는 모든 주소. */
-export const prerenderRoutes = [...publicRoutes, ...collectionRoutes, ...placeRoutes, ...placeDetailRoutes, ...movedPlaceRoutes, ...movedToolRoutes, ...raceRoutes, ...previewRoutes, ...chatRoomRoutes, ...logRoutes, ...welcomeRoutes, ...connectRoutes, ...legacyRoutes, ...oldAppRoutes, ...legacyHiddenRoutes, ...adminRoutes, ...dictRoutes];
+export const prerenderRoutes = [...publicRoutes, ...collectionRoutes, ...placeRoutes, ...placeDetailRoutes, ...movedPlaceRoutes, ...movedToolRoutes, ...raceRoutes, ...previewRoutes, ...chatRoomRoutes, ...boardRoutes, ...logRoutes, ...welcomeRoutes, ...connectRoutes, ...legacyRoutes, ...oldAppRoutes, ...legacyHiddenRoutes, ...adminRoutes, ...dictRoutes];
