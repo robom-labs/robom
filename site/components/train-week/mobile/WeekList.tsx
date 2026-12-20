@@ -11,24 +11,19 @@ type Props = { api: TrainWeekApi; /** 고르기 판이 열린 날 */ picking: st
 
 export function WeekList({ api, picking, onPick }: Props) {
   const [menu, setMenu] = useState<string | null>(null);
-  // 값은 두 주씩 와요. 더 넘길 수 없으면 둘째 주(다음 주)를 보여요.
-  const [second, setSecond] = useState(false);
-  const nextHere = !api.canNextWeek && !!api.weeks[1]?.cells.some((cell) => cell.canEdit);
-  const showSecond = second && nextHere;
-  const week = api.weeks[showSecond ? 1 : 0];
+  // 값은 두 주씩 와요. 폰은 첫 주만 보여요.
+  const week = api.weeks[0];
   if (!week) return null;
-  const canNext = api.canNextWeek || (nextHere && !showSecond);
-  const prev = () => { setMenu(null); if (showSecond) setSecond(false); else api.shiftWeek(-1); };
-  const next = () => { setMenu(null); if (api.canNextWeek) api.shiftWeek(1); else setSecond(true); };
+  const go = (by: -1 | 1) => { setMenu(null); api.shiftWeek(by); };
   return (
     <section className="twm-week" aria-label={`${week.title} ${week.range}`}>
       <header className="twm-week-head">
-        <button type="button" className="twm-round" onClick={prev} disabled={!showSecond && !api.canPrevWeek} aria-label="앞 주"><IconChevronLeft size={20} /></button>
+        <button type="button" className="twm-round" onClick={() => go(-1)} disabled={!api.canPrevWeek} aria-label="앞 주"><IconChevronLeft size={20} /></button>
         <div className="twm-week-title" aria-live="polite">
           <h2>{week.title}</h2>
           <p><span>{week.range}</span>{week.sum && <span>{week.sum}</span>}</p>
         </div>
-        <button type="button" className="twm-round" onClick={next} disabled={!canNext} aria-label="뒤 주"><IconChevronRight size={20} /></button>
+        <button type="button" className="twm-round" onClick={() => go(1)} disabled={!api.canNextWeek} aria-label="뒤 주"><IconChevronRight size={20} /></button>
       </header>
       {week.canFill && (
         <div className="twm-fill">
@@ -52,7 +47,10 @@ function DayRow({ api, cell, picking, open, onMenu, onPick }: { api: TrainWeekAp
   const movable = !cell.empty && cell.state !== "done" && (cell.canEdit || cell.state === "missed");
   const home = typeof active?.from === "object" && active.from.date === cell.date;
   const target = !!active && cell.canEdit && !home;
-  const grab = useGrab(movable && run ? { kind: "run", item: run.item, from: { date: cell.date, blockId: run.blockId } } : null);
+  // 줄을 잡으면 러닝이, 러닝이 없는 날은 근력이 끌려요.
+  const grab = useGrab(!movable ? null
+    : run ? { kind: "run", item: run.item, from: { date: cell.date, blockId: run.blockId } }
+      : gyms[0] ? { kind: "gym", item: gymOf(api, gyms[0]), from: { date: cell.date, blockId: gyms[0].blockId } } : null);
   const names = [run?.item.name, ...extra.map((one) => one.item.name), ...gyms.map((gym) => gym.name)].filter(Boolean).join(", ");
   const openDetail = () => {
     if (run) api.select({ kind: "run", item: run.item, date: cell.date });
@@ -62,7 +60,7 @@ function DayRow({ api, cell, picking, open, onMenu, onPick }: { api: TrainWeekAp
   return (
     <li
       className="twm-day" data-twm-day={cell.date} data-tw-drop={cell.canEdit || home ? cell.date : undefined}
-      data-today={cell.isToday || undefined} data-past={cell.isPast || undefined} data-picking={picking || undefined}
+      data-today={cell.isToday || undefined} data-past={cell.isPast || undefined} data-picking={picking || undefined} data-slim={(cell.empty && !cell.canEdit) || undefined}
       data-target={target || undefined} data-over={(target && over === cell.date) || undefined} data-home={home || undefined}
     >
       <div className="twm-card" {...grab}>
@@ -73,7 +71,7 @@ function DayRow({ api, cell, picking, open, onMenu, onPick }: { api: TrainWeekAp
               <ProgramLine cell={cell} />
               <span className="twm-plus" aria-hidden="true"><PlusIcon /></span>
             </button>
-          ) : <span className="twm-main twm-main--rest"><span className="twm-rest">쉼</span><ProgramLine cell={cell} /></span>
+          ) : <span className="twm-main twm-main--rest">{cell.program ? <ProgramLine cell={cell} /> : <span className="twm-rest">쉼</span>}</span>
         ) : (
           <button type="button" className="twm-main" onClick={openDetail} aria-label={`${dayLong(cell.date)} ${names} ${cell.min}분${cell.state === "done" ? " 완료" : cell.state === "missed" ? " 안 함" : ""}`}>
             <span className="twm-lines">

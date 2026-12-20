@@ -27,7 +27,7 @@ export function swapText(name: string) {
 export type Brief = { name: string; tone: string; gyms: string; care: string };
 /** 오늘 띠의 이름과 작은 글. */
 export function todayBrief(view: TodayView): Brief {
-  const { run, gyms, care } = view;
+  const { run, gyms } = view;
   return {
     name: run?.name ?? gyms[0]?.name ?? "",
     tone: run?.tone ?? "strength",

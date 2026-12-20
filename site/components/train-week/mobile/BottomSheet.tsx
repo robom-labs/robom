@@ -30,13 +30,13 @@ export function BottomSheet({ title, tools, onClose, anchor, children }: {
     const row = anchor ? document.querySelector<HTMLElement>(`[data-twm-day="${anchor}"]`) : null;
     if (row && box) {
       const low = row.getBoundingClientRect().bottom - (window.innerHeight - box.offsetHeight - bottomOf(box)) + 8;
-      if (low > 0) window.scrollBy({ top: low });
+      if (low > 0) window.scrollBy({ top: low, behavior: "instant" });
     }
     const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") close.current(); };
     window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("keydown", onKey);
-      window.scrollTo(0, spot);
+      window.scrollTo({ top: spot, behavior: "instant" });
       if (before?.isConnected) before.focus({ preventScroll: true });
     };
   }, [anchor]);
