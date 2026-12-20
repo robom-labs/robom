@@ -19,15 +19,18 @@ export const PlusMark = ({ size = 16 }: { size?: number }) => (
 
 type CellProps = { api: TrainWeekApi; cell: DayCell; take: boolean; onOpen: (gym: string | null) => void };
 
+const Words = ({ name }: { name: string }) => <span className="twt-name">{words(name).map((word, i) => <span key={i}>{word}{" "}</span>)}</span>;
+
+/** 칸 속 훈련 하나: 칩 전체가 단추(누르면 열고 길게 누르면 끌어요), × 는 오른쪽 위 모서리. */
 function RunBlock({ api, cell, take, run, onOpen }: CellProps & { run: CellRun }) {
   const payload = { kind: "run" as const, item: run.item, from: { date: cell.date, blockId: run.blockId } };
   return (
     <div className="twt-run" style={toneVars(run.item.tone)} {...useGrab(take ? payload : null)}>
       {take && <button type="button" className="twt-x" data-nodrag="" aria-label={`${dayLabel(cell.date)} ${run.item.name} 빼기`} onClick={() => api.takeOut(payload)}><IconClose size={14} strokeWidth={2.2} /></button>}
       <button type="button" className="twt-open" aria-label={`${dayLabel(cell.date)} ${run.item.name} ${run.item.min}분`} onClick={() => onOpen(null)}>
-        {words(run.item.name).map((word, i) => <span key={i}>{word}{" "}</span>)}
+        <Words name={run.item.name} />
+        <span className="twt-run-min">{run.item.min}분</span>
       </button>
-      <span className="twt-run-min">{run.item.min}분</span>
     </div>
   );
 }
@@ -36,7 +39,7 @@ function GymBlock({ api, cell, take, gym, onOpen }: CellProps & { gym: DayCell["
   const payload = gymPayload(api, cell, gym);
   return (
     <div className="twt-gym" {...useGrab(take ? payload : null)}>
-      <button type="button" className="twt-open" aria-label={`${dayLabel(cell.date)} ${gym.name} ${gym.min}분`} onClick={() => onOpen(gym.id)}>{gym.name}</button>
+      <button type="button" className="twt-open" aria-label={`${dayLabel(cell.date)} ${gym.name} ${gym.min}분`} onClick={() => onOpen(gym.id)}><Words name={gym.name} /></button>
       {take && <button type="button" className="twt-x" data-nodrag="" aria-label={`${dayLabel(cell.date)} ${gym.name} 빼기`} onClick={() => api.takeOut(payload)}><IconClose size={14} strokeWidth={2.2} /></button>}
     </div>
   );
