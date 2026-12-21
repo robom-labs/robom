@@ -28,6 +28,7 @@ import { PlaceGallery } from "../../PlacePhotos";
 import { PlaceScore } from "../../PlaceScore";
 import { KmAbout, LengthLine } from "../../units";
 import { PlaceMap } from "./PlaceMap";
+import { PlaceKey } from "./PlaceKey";
 import "../../places.css";
 import "@/components/seo/collections.css";
 
@@ -93,6 +94,7 @@ export default async function PlaceDetailPage({ params }: Params) {
             <PlaceMap pin={pin} line={course ? { id: place.id, path: course.path, credit: course.credit } : null} sido={sido.name} label={`${place.name} 지도${course ? " · 코스 선" : ""}`} />
           </Card>
           <p className="pl-note pl-r-credit">{KOREA_MAP_CREDIT}</p>
+          <PlaceKey place={place} />
           <p className="cx-place-say">{placeSummary(place)}</p>
           <CourseBox card={placeCourseCard(place)} />
           <PlaceGallery place={place} slides={gallerySlides(place, course)} eager />

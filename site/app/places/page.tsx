@@ -9,6 +9,7 @@ import { todayInKorea } from "@/lib/dates";
 import { pageMeta } from "@/lib/seo";
 import { placesBrowserData } from "./card-data";
 import { PlacesBrowser } from "./PlacesBrowser";
+import { PlacesV3 } from "./PlacesV3";
 import "./places.css";
 import "../races/race-v3.css";
 import { RaceSeg } from "../races/RaceV3";
@@ -26,7 +27,9 @@ export default function PlacesPage() {
   return (
     <AppShell active="places" bleed>
       <div className="r3-seg-wrap"><RaceSeg on="places" /></div>
-      <PlacesBrowser cards={data.cards} lengths={data.lengths} courseCredit={data.courseCredit} />
+      <PlacesV3 cards={data.cards}>
+        <PlacesBrowser cards={data.cards} lengths={data.lengths} courseCredit={data.courseCredit} />
+      </PlacesV3>
       <BreadcrumbLd items={[{ name: "러닝 코스", path: "/places/" }]} />
     </AppShell>
   );
