@@ -21,6 +21,14 @@ const baseUrl = (externalBase || `http://127.0.0.1:${port}`).replace(/\/$/, "");
 const axeSource = await readFile(new URL("../node_modules/axe-core/axe.min.js", import.meta.url), "utf8");
 
 const noOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
+/** 시안 2판 MeetC: 방 머리의 단추가 보이면(넓은 창) 그것, 아니면 ⋯ → 아래 판 줄. */
+async function viaMore(page, direct, label) {
+  const button = page.locator(direct).filter({ visible: true });
+  if (await button.count()) return button.first().click();
+  await page.locator(".t3k-dots").filter({ visible: true }).first().click();
+  await page.locator(`.t3k-sheet-row:has-text("${label}")`).click();
+}
+
 async function axe(page, name) {
   await page.addScriptTag({ content: axeSource });
   const violations = await page.evaluate(async () => (await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa"] } })).violations.map(({ id, nodes }) => ({ id, targets: nodes.slice(0, 5).map((node) => node.target) })));
@@ -394,8 +402,7 @@ try {
       if ([1440, 390, 360].includes(width)) {
         // 방 안 대화 검색(카톡 돋보기): 찾은 수 · 위로/아래로 · 닫으면 표시 없음.
         // 시안 2판 MeetC: 머리 ⋯ → 아래 판 [대화 검색]
-        await page.locator(".t3k-dots").filter({ visible: true }).first().click();
-        await page.locator('.t3k-sheet-row:has-text("대화 검색")').click();
+await viaMore(page, ".mc-findbtn", "대화 검색");
         await page.locator("#mc-find-in").fill("6:00");
         await page.waitForFunction(() => document.querySelectorAll(".mc-list > li[data-hit]").length >= 2);
         assert.match(await page.locator(".mc-rfind-n").innerText(), /^1\/\d+$/, `${width}: 찾은 수`);
@@ -407,7 +414,7 @@ try {
 
         // 몰래 모드(§55-2): 엑셀 표 테마 → 탭 제목·아이콘이 문서처럼, 글자 진하기, 배경 숨기기, Esc 두 번 가림막, 새로 고쳐도 그대로.
         const title = await page.title();
-        const stealthSet = async () => { await page.locator(".t3k-dots").filter({ visible: true }).first().click(); await page.locator('.t3k-sheet-row:has-text("몰래 모드")').click(); const dlg = page.locator("dialog.ui-modal[open]"); await dlg.waitFor(); return dlg; };
+        const stealthSet = async () => { await viaMore(page, ".mc-stealthbtn", "몰래 모드"); const dlg = page.locator("dialog.ui-modal[open]"); await dlg.waitFor(); return dlg; };
         let set = await stealthSet();
         assert.equal(await set.locator(".ms-theme").count(), 4, `${width}: 테마 4개`);
         await set.locator('.ms-theme[data-theme="excel"]').click();

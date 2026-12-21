@@ -571,6 +571,7 @@ try {
     assert.equal(await page.locator('.sh-wx[data-mode="home"]').count(), 1, "알약 = 내 동네");
     assert.doesNotMatch(await page.evaluate(() => JSON.stringify({ ...localStorage })), /37\.49|126\.86/, "고정해도 좌표 없음");
     // 거절: 기억하고, 다음엔 "켜는 법"으로.
+    await open(page, "/today/");
     await page.locator("main .t3-dong, .sh-wx").filter({ visible: true }).first().click(); // 시안 2판 FrameA: 윗줄 알약 숨김 → 오늘 화면 동네 칩
     await page.locator("dialog[open] .rg-no").click();
     await page.locator("dialog[open] .rg-find").click();
