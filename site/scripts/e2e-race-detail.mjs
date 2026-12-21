@@ -96,7 +96,10 @@ export async function checkRaceDetail({ page, width, open, noOverflow, axe, race
       const before = await cta.getAttribute("aria-pressed");
       const after = before === "true" ? "false" : "true";
       await cta.click();
-      assert.equal(await cta.getAttribute("aria-pressed"), after, `${name}: 알림 미리 보기 바뀜`);
+      if ((await cta.getAttribute("aria-pressed")) !== after) {
+        const why = await page.evaluate(() => JSON.stringify({ toast: document.querySelector("[role=status], .ui-toast, .t3p-toast")?.textContent ?? null, keys: Object.fromEntries(Object.entries(localStorage).filter(([key]) => /alert|race/i.test(key))) }));
+        assert.fail(`${name}: 알림 미리 보기 바뀜 ${before}→? ${why.slice(0, 600)}`);
+      }
       assert.equal(await page.locator(".rd-switch").getAttribute("aria-checked"), after, `${name}: 접수·알림 칸도 같이 바뀜`);
       await cta.click();
     }
