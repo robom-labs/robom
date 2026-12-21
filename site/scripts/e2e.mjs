@@ -258,6 +258,7 @@ try {
     const bell = rows.first().locator(".r3-bell");
     const was = await bell.getAttribute("aria-pressed");
     await bell.click();
+    await bell.evaluate((node, want) => new Promise((done, fail) => { const end = Date.now() + 3000; const tick = () => (node.getAttribute("aria-pressed") === want ? done() : Date.now() > end ? fail(new Error(`${node.getAttribute("aria-pressed")}`)) : requestAnimationFrame(tick)); tick(); }), was === "true" ? "false" : "true").catch(() => {});
     assert.equal(await bell.getAttribute("aria-pressed"), was === "true" ? "false" : "true", `${width}: 종 누르면 바뀜`);
     const undo = page.locator(".t3p-toast").filter({ visible: true });
     await undo.waitFor();

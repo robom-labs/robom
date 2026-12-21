@@ -91,10 +91,14 @@ try {
       }
       // 정모 만들기(MeetB): 판이 열리고 닫힘
       await page.locator(".m3-make").first().click();
-      const make = page.locator(".mk-sheet");
+      const make = page.locator("dialog.ui-modal[open] .mk-form");
       await make.waitFor();
+      await make.locator(".mk-card").first().click(); // 날짜 칸 → 아래 판
+      await page.locator(".mk-sheet").waitFor();
       if (width === 390) await axe(page, "정모 만들기 390");
       await page.locator(".mk-x").click();
+      await page.locator(".mk-sheet").waitFor({ state: "detached" });
+      await page.keyboard.press("Escape");
       await make.waitFor({ state: "detached" });
       await page.screenshot({ path: resolve(outputDir, `meet-list-${width}.png`) });
     });

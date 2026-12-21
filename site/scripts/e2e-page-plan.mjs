@@ -33,7 +33,11 @@ const isoOf = (n) => new Date(n * 86_400_000).toISOString().slice(0, 10);
 const sunday = isoOf(dayNum(today) - new Date(`${today}T00:00:00Z`).getUTCDay());
 const week = Array.from({ length: 7 }, (_, index) => isoOf(dayNum(sunday) + index));
 // 내일은 늘 비워 둬요(키보드로 내일에 담아 봐요) — 일요일에는 모레에 심어요.
-const other = today === sunday ? week[2] : sunday; // 같은 주 다른 날
+// PC(시안 2판 PcA)는 월요일부터 · 휴대폰 · 태블릿은 일요일부터 → 다른 날은 두 주에 다 있는 날로.
+const monday = isoOf(dayNum(today) - ((new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7));
+const pcWeek = Array.from({ length: 7 }, (_, index) => isoOf(dayNum(monday) + index));
+const inBoth = (iso) => week.includes(iso) && pcWeek.includes(iso) && iso !== today && iso !== isoOf(dayNum(today) + 1);
+const other = [2, -1, 3, -2, 4, -3].map((step) => isoOf(dayNum(today) + step)).find(inBoth) ?? (today === sunday ? week[2] : sunday); // 같은 주 다른 날
 const tomorrow = isoOf(dayNum(today) + 1);
 const WD = ["일", "월", "화", "수", "목", "금", "토"];
 const labelOf = (iso) => `${WD[new Date(`${iso}T00:00:00Z`).getUTCDay()]} ${Number(iso.slice(5, 7))}/${Number(iso.slice(8))}`;
@@ -202,7 +206,7 @@ try {
     assert.deepEqual(await tabs(page).getByRole("tab").allInnerTexts(), ["내 플랜", "러닝", "근력", "프로그램"], `${width}: 탭 넷(식단 없음)`);
     assert.equal((await tabs(page).locator('[aria-selected="true"]').innerText()).trim(), "내 플랜", `${width}: /plan/ 은 내 플랜이 먼저`);
     assert.equal(await page.locator(GONE).count(), 0, `${width}: 옛 판 없음`);
-    const days = await markDays(page, week);
+    const days = await markDays(page, device === "pc" ? pcWeek : week);
     assert.deepEqual(days.filter((day) => day.w === undefined).map((day) => day.iso), [], `${width}: 이번 주 일곱 칸`);
     const spread = (values) => Math.max(...values) - Math.min(...values);
     if (device !== "pc") { // 시안 2판 TrainA: 휴대폰 · 태블릿 내 플랜은 같은 세로 줄

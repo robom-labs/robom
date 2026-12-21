@@ -1,7 +1,7 @@
 /* 모임(시안 2판 MeetA). 글자 --fs-* · 색 토큰만. */
 @media (max-width: 1023.98px) {
   .m3-head .ui-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .m3-head .ui-head-action, .m3-head .ui-head-meta { display: none; }
+  .m3-head .ui-head-actions, .m3-head .ui-head-meta { display: none; }
   .mt-below { display: none; }
 }
 .mt-tabs:has(> [href="/meet/chat/"]) { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; margin: 4px 0 8px; padding: 4px; border: 0; border-radius: var(--rad-pill); background: var(--c-sunken); }
@@ -52,7 +52,7 @@ html[data-m3-page] { overflow: hidden; }
 /* PC(시안 2판 PcD): 제목 줄 없이 [정모 톡 피드] · 왼쪽 목록 · 오른쪽 고른 정모 */
 @media (min-width: 1180px) {
   .m3-head .ui-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .m3-head .ui-head-action, .m3-head .ui-head-meta { display: none; }
+  .m3-head .ui-head-actions, .m3-head .ui-head-meta { display: none; }
   .m3-pc { display: grid; grid-template-columns: minmax(380px, 440px) minmax(0, 1fr); gap: 28px; align-items: start; }
   .m3-page[data-inline] { position: sticky; top: 16px; inset: auto; z-index: auto; width: auto; transform: none; box-shadow: none; max-height: calc(100dvh - 32px); overflow: auto; border-radius: var(--rad-lg); background: var(--c-bg); }
   .m3-page[data-inline] .m3-back { display: none; }

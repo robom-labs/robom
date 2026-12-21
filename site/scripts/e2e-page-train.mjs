@@ -190,18 +190,30 @@ try {
   // ── 3) 찾기(⌘K)의 옛 주소 /train/#id → 그 훈련 상세, [담기] 진짜 저장 · 옛 주소 조각 ──
   for (const [width, height] of [[1440, 900], [820, 1180], [390, 844]]) {
     const { context, page, errors } = await newPage(width, height, { [ME_KEY]: ME });
-    const detail = page.locator(".tw-det").filter({ visible: true }).first();
     await open(page, "/train/#yasso-800");
-    await detail.waitFor();
-    assert.equal(await tabOn(page), "러닝", `${width}: #id 는 러닝 탭`);
-    assert.match(await detail.locator(".tw-det-name").innerText(), /야소 800/, `${width}: #id 로 그 훈련이 열림`);
-    assert.equal(await page.locator("dialog[open]").count(), 0, `${width}: 옛 훈련법 창은 안 뜸`);
-    assert.ok((await detail.locator(".tw-track svg").boundingBox())?.width >= 280, `${width}: 트랙 그림 크게`);
-    assert.match(await detail.innerText(), /\d:\d\d\/km/, `${width}: 내 기록에 맞춘 페이스`);
-    assert.equal(await detail.getByText("내 훈련에 담기").count(), 0, `${width}: 안 되는 버튼 없음`);
-    await detail.getByRole("button", { name: /^(폰|오늘)에 담기$/ }).click();
-    await page.waitForFunction((key) => (localStorage.getItem(key) || "").includes("야소 800"), DAYS_KEY);
-    await detail.getByRole("button", { name: /(폰|오늘)에 담김, 빼기$/ }).waitFor();
+    if (width < 1180) {
+      // 휴대폰 · 태블릿(시안 2판 TrainC): 큰 고리 상세 → [요일에 넣기] → 고른 날에 진짜 저장
+      const phoneDetail = page.locator(".t3d").filter({ visible: true }).first();
+      await phoneDetail.waitFor();
+      assert.equal(await page.locator("dialog[open]").count(), 0, `${width}: 옛 훈련법 창은 안 뜸`);
+      assert.ok((await phoneDetail.locator(".t3d-ring svg").first().boundingBox())?.width >= 280, `${width}: 트랙 그림 크게`);
+      assert.match(await phoneDetail.innerText(), /\d:\d\d\/km/, `${width}: 내 기록에 맞춘 페이스`);
+      await phoneDetail.getByRole("button", { name: "요일에 넣기", exact: true }).click();
+      await page.locator('[role="group"][aria-label$="넣을 날"] button:not([disabled])').first().click();
+      await page.waitForFunction((key) => (localStorage.getItem(key) || "").includes("야소 800"), DAYS_KEY);
+    } else {
+      const detail = page.locator(".tw-det").filter({ visible: true }).first();
+      await detail.waitFor();
+      assert.equal(await tabOn(page), "러닝", `${width}: #id 는 러닝 탭`);
+      assert.match(await detail.locator(".tw-det-name").innerText(), /야소 800/, `${width}: #id 로 그 훈련이 열림`);
+      assert.equal(await page.locator("dialog[open]").count(), 0, `${width}: 옛 훈련법 창은 안 뜸`);
+      assert.ok((await detail.locator(".tw-track svg").boundingBox())?.width >= 280, `${width}: 트랙 그림 크게`);
+      assert.match(await detail.innerText(), /\d:\d\d\/km/, `${width}: 내 기록에 맞춘 페이스`);
+      assert.equal(await detail.getByText("내 훈련에 담기").count(), 0, `${width}: 안 되는 버튼 없음`);
+      await detail.getByRole("button", { name: /^(폰|오늘)에 담기$/ }).click();
+      await page.waitForFunction((key) => (localStorage.getItem(key) || "").includes("야소 800"), DAYS_KEY);
+      await detail.getByRole("button", { name: /(폰|오늘)에 담김, 빼기$/ }).waitFor();
+    }
     await axe(page, `훈련 상세 ${width}`);
     await page.reload({ waitUntil: "domcontentloaded" });
     await open(page, "/train/");

@@ -202,8 +202,9 @@ try {
       await axe(page, `회원 모임 ${width}`);
       // 정모 열기(⑲ 19-M1 1단계 = 핀): 찾기 칸에서 로봄 장소 → 핀이 그 자리 · 이름 채움 → [다음] → 열기.
       // 서버에 create_meetup_at 이 아직 없으면(이 가짜 창구) 핀 300m 안 로봄 장소로 옛 create_meetup — 서버 장소 id 로 열림.
-      await page.getByRole("button", { name: "정모 열기" }).first().click();
-      const create = page.locator("dialog[open]", { hasText: "정모 열기" });
+      await page.locator('.ui-head-actions button:has-text("정모 열기"), .m3-make').filter({ visible: true }).first().click();
+      const create = page.locator("dialog.ui-modal[open]");
+      await create.locator(".mk-card-top").click(); // 시안 2판 MeetB: 장소 칸 → 온 화면 지도
       await create.locator(".mc1 .pp-map").waitFor();
       await create.getByRole("textbox", { name: /로봄 코스 · 장소 이름 찾기/ }).fill("망원");
       await create.getByRole("option", { name: /망원한강공원/ }).first().click();
@@ -222,7 +223,7 @@ try {
       // 톡방 목록(§55): 방마다 줄 하나 · 안 읽은 수. 방은 따로 뜨는 창 주소(/meet/chat/room/?room=)로 연다.
       await open(page, "/meet/chat/", ".mb-live .t3k-row-in");
       const roomButton = page.locator(".t3k-row-in", { hasText: "망원 새벽 크루" });
-      assert.equal((await roomButton.locator(".mt-badge").innerText()).trim(), "3", `${width}: 안 읽은 수 3`);
+      assert.equal((await roomButton.locator(".t3k-badge").innerText()).trim(), "3", `${width}: 안 읽은 수 3`);
       assert.match(await roomButton.getAttribute("href"), /^\/meet\/chat\/room\/\?room=c-mangwondawnlivecrewx$/, `${width}: 방 창 주소`);
       await axe(page, `회원 톡방 목록 ${width}`);
       await open(page, await roomButton.getAttribute("href"), ".mb-live .mc-log");
