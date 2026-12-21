@@ -505,19 +505,19 @@ test("대회 자료와 대회 쪽은 공식 출처가 있는 진짜 대회만 �
   const list = await (await render("/races/")).text();
   assert.match(visibleHtml(list), /<h1[^>]*>대회<\/h1>/);
   // §53(12/8 밤): 작은 글씨(자료 기준일)·요일 나누기·"거르기" 말을 뺐다.
-  // ⑲ §62-4(#245): 구운 HTML(자바스크립트 전)에도 고르는 줄 · 달력 · 묶음이 다 있다. 고르는 줄 = [내 주변](안 눌린 채 — 열 때 위치를 묻지 않음)
-  // · 거리 칩 묶음 · 보기 [달력 | 지도 | 목록](달력이 눌린 채). 옛 지역 select · "대회 고르기" 묶음 · 접수 중만 · 탭 줄은 없다.
-  // 날짜 발표 전 대회는 맨 아래 접힌 "날짜 미정" 묶음.
+  // 시안 2판 RaceA(12/21): 구운 HTML(자바스크립트 전)에도 [대회 | 코스] 칸 · 칩 줄 [필터 · 달력 · 지도 · 내 대회] · 해마다 묶은 목록이 다 있다.
+  // 처음 보기는 목록(달력 · 지도 칩은 안 눌린 채). 줄마다 종(알림)이 있고, 날짜 발표 전 대회는 맨 끝 "날짜 발표 전" 묶음.
+  // 옛 지역 select · "대회 고르기" 묶음 · 접수 중만 · 탭 줄 · 거르기 말은 없다.
   const listHtml = visibleHtml(list);
   assert.doesNotMatch(listHtml, /자료 기준일|거르기|모든 요일/);
-  assert.match(listHtml, /class="rc-cal-grid"/);
-  assert.match(listHtml, /class="rc-near" aria-pressed="false">.*?내 주변<\/button>/);
-  assert.match(listHtml, /role="group" aria-label="거리"><button type="button" class="ui-dist rc-dchip" data-g="[a-z]+"/);
-  assert.match(listHtml, /role="group" aria-label="보기 방식"><button type="button" aria-pressed="true">.*?달력<\/button>/);
+  assert.match(listHtml, /<nav class="r3-seg" aria-label="대회와 코스"><a[^>]*href="\/races\/"[^>]*aria-current="page"[^>]*>대회<\/a><a[^>]*href="\/places\/"[^>]*>코스<\/a><\/nav>/);
+  assert.match(listHtml, /class="r3-chips" role="group" aria-label="보기">/);
+  for (const label of ["필터", "달력", "지도", "내 대회"]) assert.match(listHtml, new RegExp(`<button type="button" class="r3-chip"[^>]*>(?:<svg.*?</svg>)?${label}</button>`), `칩 ${label}`);
+  assert.match(listHtml, /class="r3-chip" aria-pressed="false"[^>]*>(?:<svg.*?<\/svg>)?달력<\/button>/);
+  assert.match(listHtml, /<div class="r3-list">/);
+  assert.match(listHtml, /<li class="r3-row"><button type="button" class="r3-row-in">.*?<\/button><button type="button" class="r3-bell" aria-pressed="false" aria-label="[^"]+ 접수 알림 켜기">/);
+  assert.match(listHtml, /<h2 class="r3-year">날짜 발표 전<\/h2>/);
   assert.doesNotMatch(listHtml, /aria-label="지역 고르기"|aria-label="대회 고르기"|class="rc-openonly"|접수 중만|class="rc-tabs"/);
-  assert.match(listHtml, /class="rc-cal-name"/);
-  for (const label of ["접수 중", "마감 임박", "접수 전·확인 필요", "마감·끝"]) assert.match(list, new RegExp(`class="rc-lgd" data-k="[a-z]+">${label}<`), `색 설명 ${label}`);
-  assert.match(listHtml, /<section class="rc-grp" data-g="tba" data-n="[1-9]\d*" data-fold="true"[^>]*><h2 class="rc-grp-h"><button type="button"[^>]*class="rc-grp-fold" aria-expanded="false">.*?날짜 미정(?:<!-- -->)?\s*<b class="num">[1-9]\d*<\/b>/);
   // 모아 보기 쪽(달·지역·거리·이번 주말)도 작은 글씨(자료 기준일)와 "도구" 줄을 뺐다 — 도구는 메뉴 "러닝 도구"(/tools/, §56).
   for (const path of ["/races/weekend/", raceMonthRoutes[0], raceDistanceRoutes[0], raceRegionRoutes[0]]) {
     const page = visibleHtml(await (await render(path)).text());
