@@ -255,7 +255,9 @@ try {
     });
     for (let index = 1; index < keys.length; index += 1) assert.ok(keys[index] >= keys[index - 1], `${width}: 날짜 차례 ${keys[index - 1]} → ${keys[index]}`);
     // 종 → 알림 켬 + 「알림을 켰어요 되돌리기」 → 되돌리면 꺼짐.
-    const bell = rows.first().locator(".r3-bell");
+    // 종을 누르면 줄 차례가 바뀔 수 있어(내 대회가 위로) 대회 이름으로 같은 종을 다시 찾아요.
+    const bellName = (await rows.first().locator(".r3-bell").getAttribute("aria-label")).replace(/ 접수 알림 (켜기|끄기)$/, "");
+    const bell = page.locator(`.r3-bell[aria-label^="${bellName} 접수 알림"]`).filter({ visible: true }).first();
     const was = await bell.getAttribute("aria-pressed");
     await bell.click();
     await bell.evaluate((node, want) => new Promise((done, fail) => { const end = Date.now() + 3000; const tick = () => (node.getAttribute("aria-pressed") === want ? done() : Date.now() > end ? fail(new Error(`${node.getAttribute("aria-pressed")}`)) : requestAnimationFrame(tick)); tick(); }), was === "true" ? "false" : "true").catch(() => {});

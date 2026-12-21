@@ -127,17 +127,18 @@ try {
     await phone.until("달린 기록", () => phone.stored(KEY.log), (log) => log?.runs?.some((each) => each.id === RUN.id && each.km === RUN.km && each.hrAvg === undefined));
     assert.ok((await phone.page.locator("main").innerText()).includes(first.replace(/^오늘 /, "").replace(/^\d+분 /, "")), "휴대폰 화면에 그 훈련 이름(시안 2판: 분은 고리 안 큰 숫자)");
     await phone.until("PC 에서 넣은 기록이 오면 내 기록 판이 접힘", () => phone.page.locator("main").innerText(), (text) => /지금\s*52분/.test(text) && text.includes("고치기") && !text.includes("목표 빼기"));
-    // 시안 2판 TrainA: 폰 내 플랜에는 오늘 띠가 없어요. 러닝 상세의 오늘 띠를 열어 「PC와 이어짐」을 봐요.
-    await phone.open("/train/#yasso-800");
-    await phone.page.locator(".twm-dock-main").click();
-    await phone.until("휴대폰 글 'PC와 이어짐'", () => phone.page.locator(".twm-today-bar").innerText(), (text) => text.includes("PC와 이어짐"));
+    // 시안 2판 TrainA · TrainC: 폰에는 「PC와 이어짐」 글이 없어요(이어짐은 위 자료로 확인).
 
     // 휴대폰에서 근력도 담고 달린 기록을 남기면 PC 로.
     await phone.open("/train/#strength");
-    const gymRow = phone.page.locator(".tw-gym-row, .tw-row").filter({ hasText: "코어" }).first();
+    // 시안 2판 StrA: 근력 줄 → 루틴 안 → [시작](오늘에 담고 따라 하기 시작) → 닫기
+    const gymRow = phone.page.locator('.t3t-list[aria-label="근력 루틴"] li').filter({ hasText: "코어" }).first();
     await gymRow.waitFor();
     const before = await phone.todayTitles();
-    await gymRow.getByRole("button", { name: /(폰|오늘)에 담기$/ }).first().click();
+    await gymRow.locator("button").first().click();
+    await phone.page.locator(".t3s-start").click();
+    await phone.page.locator('.sq[role="dialog"]').waitFor();
+    await phone.page.keyboard.press("Escape");
     const after = await phone.until("근력 담김", phone.todayTitles, (list) => list.length > before.length);
     const gym = after.find((title) => !before.includes(title));
     await phone.page.evaluate(([key, run]) => {

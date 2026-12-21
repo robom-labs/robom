@@ -126,8 +126,10 @@ try {
       const runner = page.locator('.sq[role="dialog"]');
       await runner.waitFor();
       const kinds = await runner.locator(".sq-plan > li").evaluateAll((els) => els.map((el) => el.dataset.kind));
-      assert.deepEqual(kinds.filter((kind) => kind !== "run"), ["warmup", "strength", "cooldown"], `${where}: 준비 · 근력 · 마무리 ${kinds}`);
-      for (const kind of ["warmup", "cooldown"]) {
+      // 근력만 담긴 날은 근력만(tests/today-line 「근력만 한 날」), 러닝이 있는 날은 준비 · 근력 · 마무리.
+      const plain = kinds.filter((kind) => kind !== "run");
+      assert.ok(JSON.stringify(plain) === JSON.stringify(["strength"]) || JSON.stringify(plain) === JSON.stringify(["warmup", "strength", "cooldown"]), `${where}: 근력 차례 ${kinds}`);
+      for (const kind of ["warmup", "cooldown"].filter((each) => plain.includes(each))) {
         await runner.locator(`.sq-plan > li[data-kind="${kind}"] .sq-plan-b`).click();
         const ids = await runner.locator(`.sq-plan > li[data-kind="${kind}"] .sq-plan-more li[data-move]`).evaluateAll((els) => els.map((el) => el.dataset.move));
         assert.ok(ids.length >= 2, `${where}: ${kind} 동작 ${ids.length}`);
