@@ -168,7 +168,9 @@ try {
       assert.equal(await out.locator(".cr-join").getAttribute("aria-pressed"), "false", `${width}: 되돌리면 처음대로`);
       if (width === 390) await axe(page, "모임 찾기 390");
       // 들어간 모임 쪽: ⋯ 알림 끄기 · 모임 나가기(묻고)
-      const inside = items.filter({ has: page.locator('.cr-join[aria-pressed="true"]') }).first();
+      // 모임 찾기에는 안 든 모임만 있어요 → 방금 그 모임에 다시 들어가 그 쪽을 열어요.
+      await out.locator(".cr-join").click();
+      const inside = out;
       const room = (await inside.locator(".cr-name b").innerText()).trim();
       await inside.locator(".cr-name").click();
       const crew = page.locator(`.m3-page[aria-label="${room}"]`);

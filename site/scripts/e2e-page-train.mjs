@@ -250,7 +250,7 @@ try {
     const opener = page.locator("main").getByRole("button", { name: /^헬스 기록/ }).filter({ visible: true }).first();
     assert.equal(await page.locator(".tr-gym").count(), 0, `${width}: 펼치기 전에는 헬스 화면을 그리지 않음`);
     if (!GYM_LOG_ON) {
-      await page.locator(".tw-gym .tw-row").first().waitFor();
+      await page.locator(".tw-gym .tw-row, .t3t-list[aria-label=\"근력 루틴\"] li").filter({ visible: true }).first().waitFor();
       assert.equal(await opener.count(), 0, `${width}: 헬스 기록 줄은 숨김`);
       assert.doesNotMatch(await page.locator("main").innerText(), /헬스 기록|진행 중|\d주차 [AB]/, `${width}: 헬스 예시 진행 값 없음`);
       assert.deepEqual(errors, [], `${width}: 콘솔 오류`);

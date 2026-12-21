@@ -11,7 +11,12 @@ import type { FindMeet } from "@/components/meet/MeetFind";
 const DAY_NAME: Record<string, string> = { 월: "월요일", 화: "화요일", 수: "수요일", 목: "목요일", 금: "금요일", 토: "토요일", 일: "일요일" };
 const MON_FIRST = ["월", "화", "수", "목", "금", "토", "일"];
 const paceText = (paces: string[]) => (paces.length > 1 ? `${paces[0]}~${paces[paces.length - 1]}` : paces[0] ?? "");
-const shortPlace = (name: string) => name.split(" ").pop() ?? name;
+/** 줄에 넣는 짧은 장소: 앞의 시 · 도 · 구 · 군 · 동 이름만 떼요(「망원나들목 앞」은 그대로). */
+const shortPlace = (name: string) => {
+  const words = name.trim().split(/\s+/);
+  while (words.length > 1 && /(특별시|광역시|시|도|구|군|동|읍|면)$/.test(words[0])) words.shift();
+  return words.join(" ");
+};
 
 const Plus = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>;
 

@@ -196,7 +196,7 @@ try {
       const card = page.locator(".m3-list .m3-row", { hasText: "망원 핀 정모 6K" });
       await card.waitFor();
       assert.match(await card.innerText(), /망원나들목/, `${width}: 핀 이름`);
-      assert.match(await card.innerText(), /6'00"/, `${width}: 페이스`);
+      assert.match(await card.innerText(), /6:00/, `${width}: 페이스`);
       assert.doesNotMatch(await page.locator(".m3-list").innerText(), /\b(1[3-9]|2[0-3]):[0-5]\d\b/, `${width}: 24시 표기 0`);
       const lists = await page.evaluate(() => window.__liveCalls.filter((call) => call.rpc === "list_meetups_in").map((call) => call.args));
       assert.ok(lists.length >= 1, `${width}: list_meetups_in 부름`);
