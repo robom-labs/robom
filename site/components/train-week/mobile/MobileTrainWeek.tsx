@@ -8,7 +8,8 @@ import type { Selected, Tab, TrainWeekApi } from "@/lib/train-week/types";
 import { GymDetail, RecordLine, RunDetail, TrainTabs } from "../parts";
 import { PickSheet } from "./PickSheet";
 import { PickTiles, PlanV3 } from "./PlanV3";
-import { GymListV3, ProgramListV3, RunDetailV3, RunListV3 } from "./TabsV3";
+import { GymDetailV3 } from "./GymV3";
+import { GYM_ART, GymListV3, ProgramListV3, RunDetailV3, RunListV3 } from "./TabsV3";
 import { TodayDock } from "./TodayDock";
 import { TodayScreen } from "./TodayScreen";
 
@@ -46,6 +47,8 @@ export function MobileTrainWeek({ api }: { api: TrainWeekApi }) {
   }), [api, view, remember, forget]);
 
   const { tab, selected } = api;
+  // 시안 2판 TrainC · StrA: 러닝 탭의 러닝, 근력 탭의 근력은 그 탭의 새 상세(머리 「<」 · 아래 큰 단추)로 열려요.
+  const own = (selected?.kind === "run" && tab === "run") || (selected?.kind === "gym" && tab === "gym");
   // 처음 열었을 때 오늘 줄이 아래 띠에 가리면(주 후반) 보일 만큼만 올려요. 기록 판이 펼쳐진 첫 방문은 맨 위 기록부터.
   useEffect(() => {
     if (root.current?.querySelector(".tw-rec[data-open]")) return;
@@ -68,8 +71,8 @@ export function MobileTrainWeek({ api }: { api: TrainWeekApi }) {
         </div>
         {view === "detail" && selected && (
           <div className="twm-detail">
-            <button type="button" className="twm-back" data-twm-first="" onClick={closeDetail}><IconChevronLeft size={18} />{today ? "오늘" : BACK[tab]}</button>
-            {selected.kind === "run" ? (tab === "run" ? <RunDetailV3 api={inner} item={selected.item} /> : <RunDetail api={inner} layout="mobile" item={selected.item} date={selected.date} />) : <GymDetail api={inner} layout="mobile" item={selected.item} date={selected.date} />}
+            {!(own && !today) && <button type="button" className="twm-back" data-twm-first="" onClick={closeDetail}><IconChevronLeft size={18} />{today ? "오늘" : BACK[tab]}</button>}
+            {selected.kind === "run" ? (tab === "run" ? <RunDetailV3 api={inner} item={selected.item} onBack={today ? undefined : closeDetail} /> : <RunDetail api={inner} layout="mobile" item={selected.item} date={selected.date} />) : own && !today ? <GymDetailV3 api={inner} item={selected.item} title={GYM_ART[selected.item.id]?.name ?? selected.item.name} onBack={closeDetail} /> : <GymDetail api={inner} layout="mobile" item={selected.item} date={selected.date} />}
           </div>
         )}
       </div>
@@ -77,7 +80,7 @@ export function MobileTrainWeek({ api }: { api: TrainWeekApi }) {
       {put && api.canUndo && !pick && (
         <div className="t3p-toast" role="status"><span>{put}{batchim(put) ? "을" : "를"} 넣었어요</span><button type="button" onClick={() => { api.undo(); setPut(null); }}>되돌리기</button></div>
       )}
-      {view === "detail" && !pick && !(tab === "run" && selected?.kind === "run") && (
+      {view === "detail" && !pick && !(own && !today) && (
         <div className="twm-foot">
           <TodayDock api={api} undo={api.canUndo && left !== api.strip} onOpen={() => { remember(); setToday(true); api.select(null); }} onPick={setPick} />
         </div>

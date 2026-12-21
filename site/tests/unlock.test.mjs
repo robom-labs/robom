@@ -94,7 +94,7 @@ test("화면 파일: 잠금 · 칩 · 사전 체험 · 한도 글은 모두 LOCK
   const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
   const files = {
     "components/insights/Premium.tsx": ["if (!LOCKS_ON) return null;", "LOCKS_ON ? useInsightTaste : () => NO_TASTE", "tasteTryLabel(left)"],
-    "components/insights/AnalysisCards.tsx": ["{LOCKS_ON && <span className=\"ins-free\">무료</span>}", "{LOCKS_ON && <Row k=\"지속주 목표\""],
+    "components/insights/AnalysisCards.tsx": ["{LOCKS_ON && <span className=\"ins-free\">무료</span>}", "{LOCKS_ON && <Row k=\"템포런 목표\""],
     "app/log/[id]/RunDetailView.tsx": ["{LOCKS_ON && <DeeperCard d={d} />}"],
     "components/train/RunTab.tsx": ["locked={workoutLocked(shown)}"],
     "components/train/GymTab.tsx": ["{LOCKS_ON && <li className=\"tr-pglk\">"],

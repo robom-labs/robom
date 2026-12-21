@@ -9,7 +9,8 @@ const WIDE = "(min-width: 1024px)";
 const subscribeWide = (fn: () => void) => { const query = window.matchMedia(WIDE); query.addEventListener("change", fn); return () => query.removeEventListener("change", fn); };
 
 export function DockAnywhere() {
-  const wide = useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE).matches, () => false);
+  // 모임 쪽(/meet/ · /meet/chat/)은 그 화면이 톡 창을 그려요: 두 번 그리지 않게.
+  const wide = useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE).matches && !window.location.pathname.startsWith("/meet"), () => false);
   const any = useSyncExternalStore((fn) => talkStore().subscribe(fn), () => talkStore().get().wins.length > 0, () => false);
   return wide && any ? <Suspense fallback={null}><TalkDock /></Suspense> : null;
 }

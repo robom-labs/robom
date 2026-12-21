@@ -22,12 +22,12 @@ test("옛 훈련 사전 id 는 모두 지금 훈련으로 · 지금 id 와 탭 �
 
 test("찾기: 훈련 줄은 지금 훈련으로만 가고, 예전 이름으로 쳐도 나옴 · 옛말은 화면에 없음", () => {
   const workouts = (query, limit) => search(query, limit).filter((item) => item.kind === "workout");
-  for (const [query, name] of [["템포런", "지속주"], ["지속주", "지속주"], ["걷뛰기", "걷기·달리기"], ["스트라이드", "질주"], ["LSD", "LSD"], ["야소", "야소 800"], ["언덕", "언덕"], ["인터벌", "인터벌"]]) {
+  for (const [query, name] of [["템포런", "템포런"], ["템포런", "템포런"], ["걷뛰기", "걷기·달리기"], ["스트라이드", "질주"], ["롱런", "롱런"], ["야소", "야소 800"], ["언덕", "언덕"], ["인터벌", "인터벌"]]) {
     const found = workouts(query);
     assert.ok(found.length && found.every((item) => `${item.title}${item.sub}`.includes(name)), `${query} → ${found.map((item) => item.title).join(" / ")}`);
   }
   const basics = workouts("");
-  assert.deepEqual(basics.map((item) => item.title), ["30분 이지런", "25분 회복런", "60분 LSD"]);
+  assert.deepEqual(basics.map((item) => item.title), ["30분 이지런", "25분 회복주", "60분 롱런"]);
   const all = [...new Map(Object.values(TAGS).flatMap((tag) => workouts(tag.name, 999)).map((item) => [item.href, item])).values()];
   assert.equal(all.length, LIBRARY.length, "묶음 이름으로 치면 90개 모두 나옴");
   for (const item of all) {

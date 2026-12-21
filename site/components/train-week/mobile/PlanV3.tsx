@@ -5,7 +5,10 @@
 import { useEffect, useState } from "react";
 import { IconCheck } from "@/components/icons";
 import { A } from "@/components/ui/A";
-import type { DayCell, Tone, TrainWeekApi } from "@/lib/train-week/types";
+import type { DayCell, RunItem, TagKey, Tone, TrainWeekApi } from "@/lib/train-week/types";
+import { codeOf, segments, stadium, type TrackCode } from "@/components/train/track-geometry";
+import { paceOf, paceSetFor10k } from "@/lib/plan-engine/paces";
+import type { Step } from "@/lib/plan-engine/steps";
 import { BottomSheet } from "./BottomSheet";
 import { gymOf } from "./model";
 
@@ -13,7 +16,41 @@ const DAYS = ["일", "월", "화", "수", "목", "금", "토"];
 const day = (date: string) => { const [y, m, d] = date.split("-").map(Number); return new Date(y, m - 1, d); };
 
 /** 트랙 고리(경기장 모양). big = 오늘 카드. */
-export function Track({ tone, w = 44, big = false, label }: { tone: Tone; w?: number; big?: boolean; label?: React.ReactNode }) {
+const PACES = paceOf(paceSetFor10k(55 * 60));
+export const SEG_COLOR: Record<TrackCode, string> = {
+  w: "var(--trk-warm)", c: "var(--trk-cool)", e: "var(--t-easy)", l: "var(--trk-long)", t: "var(--t-tempo)", i: "var(--t-interval)", f: "var(--t-interval)",
+  j: "var(--trk-gap)", k: "var(--trk-gap)", x: "var(--trk-gap)", r: "var(--t-race)", R: "var(--t-race)",
+};
+/** 구간 줄의 점 색 = 고리의 그 구간 색(시안 TrainC). */
+export const stepDot = (item: Pick<RunItem, "steps">, n: number) => {
+  const step = item.steps[n - 1];
+  if (!step) return "var(--trk-gap)";
+  const calm = item.steps.every((each) => each.kind === "recovery" || each.kind === "jog" || each.kind === "warmup" || each.kind === "cooldown");
+  return calm ? "var(--trk-cool)" : SEG_COLOR[codeOf(step.kind, step.effort as number)];
+};
+/** 시안 2판 트랙 고리: 한 바퀴 = 훈련 하나, 구간마다 시간만큼 색(아래 가운데에서 출발). 회복주는 하늘색 한 바퀴, 언덕은 올리브 + 산 줄. */
+function StepRing({ steps, w, h, sw, big, hill }: { steps: readonly Step[]; w: number; h: number; sw: number; big: boolean; hill: boolean }) {
+  const { segs } = segments(steps, PACES);
+  const R0 = (h - sw) / 2;
+  const geo = stadium(w / 2, h / 2, Math.max(0, w - sw - 2 * R0), R0);
+  const calm = segs.every((seg) => seg.code === "j" || seg.code === "w" || seg.code === "c");
+  const gap = segs.length > 1 ? (big ? 0.008 : 0.012) : 0;
+  return (
+    <>
+      <rect x={sw / 2} y={sw / 2} width={w - sw} height={h - sw} rx={R0} fill={big ? "var(--t-easy-tint)" : "var(--c-surface)"} stroke="none" />
+      {segs.map((seg, index) => {
+        const a = seg.t0 + gap / 2;
+        const b = Math.max(a + 0.004, seg.t1 - gap / 2);
+        const color = calm ? "var(--trk-cool)" : hill && (seg.code === "i" || seg.code === "f") ? "var(--trk-hill)" : SEG_COLOR[seg.code];
+        const long = seg.code === "l";
+        return <path key={index} d={geo.arc(a, b, R0)} fill="none" stroke={color} strokeWidth={sw} strokeLinecap="butt" strokeDasharray={long ? `${w * 0.1} ${w * 0.035}` : undefined} />;
+      })}
+      {hill && <path d={`M${w * 0.3} ${h * 0.62} L${w * 0.42} ${h * 0.4} L${w * 0.52} ${h * 0.55} L${w * 0.6} ${h * 0.38} L${w * 0.7} ${h * 0.62}`} fill="none" stroke="var(--trk-hill-line)" strokeWidth={big ? 3 : 1.4} strokeLinejoin="round" />}
+    </>
+  );
+}
+
+export function Track({ tone, w = 44, big = false, label, item }: { tone: Tone; w?: number; big?: boolean; label?: React.ReactNode; /** 있으면 구간대로 나눈 고리(시안 2판) */ item?: Pick<RunItem, "steps" | "tag"> | null }) {
   const h = Math.round(w * 0.5);
   const sw = big ? Math.max(7, Math.round(w * 0.077)) : 3.4;
   const dash = tone === "interval" ? `${w * 0.09} ${w * 0.05}` : tone === "tempo" || tone === "lsd" ? `${w * 0.16} ${w * 0.04}` : undefined;
@@ -28,7 +65,8 @@ export function Track({ tone, w = 44, big = false, label }: { tone: Tone; w?: nu
   return (
     <span className="t3-track" style={{ width: w, height: h }} aria-hidden="true">
       <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
-        <rect x={sw / 2} y={sw / 2} width={w - sw} height={h - sw} rx={(h - sw) / 2} fill={big ? `var(--t-${tone}-tint)` : "none"} stroke={`var(--t-${tone})`} strokeWidth={sw} strokeDasharray={dash} />
+        {item?.steps.length ? <StepRing steps={item.steps} w={w} h={h} sw={sw} big={big} hill={item.tag === "hl"} /> :
+        <rect x={sw / 2} y={sw / 2} width={w - sw} height={h - sw} rx={(h - sw) / 2} fill={big ? `var(--t-${tone}-tint)` : "none"} stroke={`var(--t-${tone})`} strokeWidth={sw} strokeDasharray={dash} />}
         <path d={`M${w / 2} ${h - sw * 1.1} V${h}`} stroke="var(--navy)" strokeWidth={big ? 3 : 1.6} />
       </svg>
       {label != null && <span className="t3-track-in">{label}</span>}
@@ -51,7 +89,7 @@ const amount = (cell: DayCell) => {
   return `${cell.min}분`;
 };
 const toneOf = (cell: DayCell): Tone => cell.run?.item.tone ?? (cell.gyms.length ? "strength" : "rest");
-/** 줄 이름은 짧은 이름(이지런 · 지속주 · LSD …). 분은 오른쪽 양에. */
+/** 줄 이름은 짧은 이름(이지런 · 템포런 · 롱런 …). 분은 오른쪽 양에. */
 const nameOf = (cell: DayCell) => cell.run?.item.tagName || cell.run?.item.name || (cell.gyms.length ? "근력" : "");
 
 const batchim = (word: string) => { const code = word.charCodeAt(word.length - 1) - 0xac00; return code >= 0 && code <= 11171 && code % 28 !== 0; };
@@ -87,7 +125,7 @@ export function PlanV3({ api, onPick, start = true }: { api: TrainWeekApi; onPic
           ) : (
             <div className="t3p-today-in">
               <button type="button" className="t3p-ring" onClick={() => today.run ? api.select({ kind: "run", item: today.run.item, date: today.date }) : today.gyms[0] && api.select({ kind: "gym", item: gymOf(api, today.gyms[0]), date: today.date })} aria-label={`${nameOf(today)} ${today.min}분 자세히`}>
-                <Track tone={toneOf(today)} w={156} big label={<><b className="num">{today.min}</b><small>분</small></>} />
+                <Track tone={toneOf(today)} item={today.run?.item} w={156} big label={<><b className="num">{today.min}</b><small>분</small></>} />
               </button>
               <div className="t3p-today-r">
                 <b>{nameOf(today)}{today.gyms.length > 0 && today.run ? <small> + 근력</small> : null}</b>
@@ -110,8 +148,7 @@ export function PlanV3({ api, onPick, start = true }: { api: TrainWeekApi; onPic
         </>
       )}
       {act && (
-        <BottomSheet title={nameOf(act)} onClose={() => setAct(null)} anchor={act.date}>
-          <p className="t3p-act-d">{`${DAYS[day(act.date).getDay()]} ${day(act.date).getDate()}`}</p>
+        <BottomSheet title={nameOf(act)} lead={<Track tone={toneOf(act)} item={act.run?.item} w={44} />} sub={`${DAYS[day(act.date).getDay()]} ${day(act.date).getDate()}`} onClose={() => setAct(null)} anchor={act.date}>
           <ul className="t3p-acts">
             {act.canEdit && <li><button type="button" onClick={() => { setMoving(act); setAct(null); setOpen(true); }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 4v16M4.5 7.5L8 4l3.5 3.5M16 20V4M12.5 16.5L16 20l3.5-3.5" /></svg>옮기기</button></li>}
             {act.canEdit && <li><button type="button" onClick={() => { const date = act.date; setAct(null); onPick(date, true); }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" /></svg>바꾸기</button></li>}
@@ -138,7 +175,7 @@ function Row({ cell, onPick, onAct, moving, onDrop }: { api: TrainWeekApi; cell:
       <li className="t3p-row" data-date={cell.date} data-drop={cell.date === moving ? "from" : cell.empty ? "empty" : "busy"}>
         <button type="button" className="t3p-row-in" onClick={() => onDrop(cell)} aria-label={`${d.getMonth() + 1}월 ${d.getDate()}일로 옮기기`}>
           {date}
-          {cell.empty ? <span className="t3p-rest">쉼</span> : <><Track tone={toneOf(cell)} /><b className="t3p-name">{nameOf(cell)}</b><span className="t3p-amt">{amount(cell)}</span></>}
+          {cell.empty ? <><span className="t3p-rest">쉼</span><span className="t3p-drop-plus" aria-hidden="true">+</span></> : <><Track tone={toneOf(cell)} item={cell.run?.item} /><b className="t3p-name">{nameOf(cell)}</b><span className="t3p-amt">{amount(cell)}</span></>}
         </button>
       </li>
     );
@@ -156,7 +193,7 @@ function Row({ cell, onPick, onAct, moving, onDrop }: { api: TrainWeekApi; cell:
     <li className="t3p-row" data-date={cell.date} data-past={cell.isPast || undefined}>
       <button type="button" className="t3p-row-in" onClick={() => onAct(cell)}>
         {date}
-        <Track tone={toneOf(cell)} />
+        <Track tone={toneOf(cell)} item={cell.run?.item} />
         <b className="t3p-name">{nameOf(cell)}{cell.run && cell.gyms.length > 0 ? <small> + 근력</small> : null}</b>
         {cell.state === "done" ? <span className="t3p-ok"><IconCheck size={16} strokeWidth={2.6} /></span> : <span className="t3p-amt">{amount(cell)}</span>}
       </button>
@@ -168,13 +205,18 @@ function Row({ cell, onPick, onAct, moving, onDrop }: { api: TrainWeekApi; cell:
 export function PickTiles({ api, date, onClose, onGym, onPut, replace = false }: { api: TrainWeekApi; date: string; onClose: () => void; onGym: () => void; onPut: (name: string) => void; replace?: boolean }) {
   const d = day(date);
   const seen = new Set<string>();
-  const runs = api.menu.filter((item) => { const key = item.tagName || item.name; if (seen.has(key)) return false; seen.add(key); return true; }).slice(0, 6);
+  // 시안 2판 TrainA: 이지런 · 롱런 · 템포런 · 인터벌 · 언덕 훈련 · 회복주(내 수준에 맞춘 것 먼저, 없으면 라이브러리에서)
+  const pool = [...api.menu, ...api.kinds, ...api.library];
+  const order: TagKey[] = ["jog", "ls", "tp", "iv", "hl", "rc"];
+  const runs = [...order.map((tag) => pool.find((item) => item.tag === tag)).filter((item): item is RunItem => Boolean(item)),
+    ...pool.filter((item) => !order.includes(item.tag))]
+    .filter((item) => { const key = item.tagName || item.name; if (seen.has(key)) return false; seen.add(key); return true; }).slice(0, 6);
   return (
     <BottomSheet title={`${DAYS[d.getDay()]}요일 ${d.getDate()}`} onClose={onClose} anchor={date}>
       <div className="t3p-tiles">
         {runs.map((item) => (
           <button key={item.key} type="button" className="t3p-tile" onClick={() => { if (replace ? api.swapDay(date, item) : api.put({ kind: "run", item }, date)) onPut(item.tagName || item.name); onClose(); }}>
-            <Track tone={item.tone} w={40} /><span>{item.tagName || item.name}</span>
+            <Track tone={item.tone} item={item} w={40} /><span>{item.tagName || item.name}</span>
           </button>
         ))}
         <button type="button" className="t3p-tile" onClick={onGym}><Track tone="strength" w={40} /><span>근력</span></button>

@@ -15,9 +15,10 @@ import type { DistKey, GymItem, ProgramView, ProgramWeek, RunItem, TagKey, Tone 
 const KM = Object.fromEntries(DIST_SLOTS.map((slot) => [slot.key, slot.km])) as Record<DistKey, number>;
 const PHASE: Record<PhaseKey, { name: string; tone: Tone }> = {
   base: { name: "기초", tone: "easy" },
-  speed: { name: "스피드", tone: "interval" },
-  race: { name: "대회 연습", tone: "race" },
-  taper: { name: "테이퍼", tone: "rest" },
+  // 시안 2판 TrainD: 기초 · 쌓기 · 다지기 · 조절
+  speed: { name: "쌓기", tone: "interval" },
+  race: { name: "다지기", tone: "race" },
+  taper: { name: "조절", tone: "rest" },
 };
 const shortDay = (iso: string) => `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}`;
 /** 엔진의 거리 이름 "풀" → "풀코스". */
@@ -37,6 +38,8 @@ export type ProgramInput = {
   /** 한 번에 달리는 분(기록이 없을 때 수준을 정함) */
   runMin: number;
   perWeek: number;
+  /** 고른 요일(0 = 일 … 6 = 토). 없으면 주 몇 번에 맞춘 기본 요일 */
+  weekdays?: readonly number[];
   period: { kind: "weeks"; weeks: number } | { kind: "race"; date: string };
   today: string;
 };
@@ -64,7 +67,7 @@ export function makeProgram(input: ProgramInput): { ok: true; stored: StoredPlan
       goalSec: goal,
       ...(now != null ? { recent: { km, sec: now } } : { level }),
       ...(period.kind === "race" ? { mode: "race" as const, raceDate: period.date } : { mode: "period" as const, weeks: period.weeks }),
-      weekdays: DAY_SETS[perWeek],
+      weekdays: input.weekdays && input.weekdays.length >= MIN_DAYS ? [...input.weekdays].sort((a, b) => a - b) : DAY_SETS[perWeek],
       short: true,
       today,
     },

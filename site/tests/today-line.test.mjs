@@ -80,7 +80,7 @@ test("멈춘 진행: 같은 훈련이면 이어 하고, 멈춘 뒤 훈련을 바
   assert.equal(S.sameLine(kept, composeToday(DATE)), false, "준비 운동 시간을 바꿈");
   saveSettings({ warm: 5 });
   assert.equal(S.sameLine(kept, composeToday(DATE)), true);
-  put([run({ id: "r2", title: "20분 지속주" }), gym]);
+  put([run({ id: "r2", title: "20분 템포런" }), gym]);
   assert.equal(S.sameLine(kept, composeToday(DATE)), false, "다른 러닝");
   put([run({ min: 30 }), gym]);
   assert.equal(S.sameLine(kept, composeToday(DATE)), false, "같은 러닝, 다른 시간");

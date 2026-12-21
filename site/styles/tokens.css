@@ -4,7 +4,7 @@
   --bg: #fffdf9;
   /* 시안 2판(아침 트랙) 더한 것 */
   --c-sun: #e8a21a;
-  --c-dim: #667080;
+  --c-dim: #5c6b80;            /* 눌린 칸 위에서도 대비 4.5 이상 */
   --c-veil: rgba(255, 253, 249, .96);
   --sh-run: 0 6px 16px rgba(217, 61, 34, .32);
   --c-dash: #c9c2ba;
@@ -14,7 +14,7 @@
   --line-soft: #f4ece6;
   --hover: #fffaf7;
   --navy: #1c2533;
-  --sub: #667080;
+  --sub: #5c6b80;
   /* 꾸밈·자리표시용. 읽어야 하는 글에는 쓰지 않는다(대비 부족). */
   --faint: #9aa7b8;
   --coral: #f35f46;
@@ -99,6 +99,10 @@
   --t-rest: #8a96a8;     --t-rest-ink: #5d6b7e;     --t-rest-tint: #eef0f3;     --t-rest-band: 2px;
   --t-strength: #7b4fd6; --t-strength-ink: #6a3fd0; --t-strength-tint: #efe8fc; --t-strength-band: 6px;
   --t-race: #c99a1e;     --t-race-ink: #7a5c00;     --t-race-tint: #fbf1d3;     --t-race-band: 12px;
+  /* 시안 2판 트랙 고리: 준비 운동 노랑 · 마무리 운동 파랑 · 롱런 진초록 · 회복(사이) 회색 · 언덕 올리브 · 회복주 하늘 */
+  /* 프로그램 단계(시안 TrainD): 기초 → 쌓기 → 다지기 → 조절, 밝은 회색에서 먹색으로 */
+  --ph-1: #b8c2d0; --ph-2: #8693a6; --ph-3: #3e5170; --ph-4: #1c2533;
+  --trk-warm: #f2b84b; --trk-cool: #5aa7e6; --trk-long: #1f7a4f; --trk-gap: #a3acb9; --trk-hill: #b8962e; --trk-hill-line: #5b4a12;
 
   /* 훈련 색 칸 위 아이콘 색(그림 대비 3:1 이상): 밝은 주황·금색 칸은 먹색 아이콘 */
   --t-easy-on: #fff; --t-tempo-on: #1d3047; --t-interval-on: #fff; --t-lsd-on: #fff;

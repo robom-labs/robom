@@ -44,7 +44,7 @@ export function PcCell({ api, cell, on, picking, onPick, onAdd }: Props) {
 const pieces = (name: string) => name.replace(/ (?=[+×·] )/g, "\n").replace(/(인터벌|페이스) (?=\d)/g, "$1\n").replace(/(\d(?:km|m|분)) (?=대회 페이스주|회복 걷기|쉐이크아웃런)/g, "$1\n").split("\n");
 const Name = ({ name }: { name: string }) => pieces(name).map((piece, index) => <Fragment key={index}>{index > 0 && " "}<span>{piece}</span></Fragment>);
 
-/** 시안 2판 PcB: 칸에는 종류 이름만(분은 아래 줄에). "20분 지속주" → "지속주", "70분 LSD" → "LSD". 낱말마다 한 덩이라 좁은 칸에서도 낱말 안에서 끊기지 않아요. */
+/** 시안 2판 PcB: 칸에는 종류 이름만(분은 아래 줄에). "20분 템포런" → "템포런", "70분 롱런" → "롱런". 낱말마다 한 덩이라 좁은 칸에서도 낱말 안에서 끊기지 않아요. */
 const short = (name: string) => name.replace(/^\d+분 /, "").replace(/ /g, "\n");
 
 /** 칩 전체가 이름 단추(어디를 잡아도 끌려요). × 는 이름 줄을 덮지 않게 분 줄 오른쪽에. */

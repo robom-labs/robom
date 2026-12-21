@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 import { IconChevronLeft } from "@/components/icons";
 import type { DistKey, GymItem, RunItem, TagKey, TrainWeekApi } from "@/lib/train-week/types";
-import { ProgramPanel } from "../parts";
 import { BottomSheet } from "./BottomSheet";
-import { Track } from "./PlanV3";
+import { Track, stepDot } from "./PlanV3";
+import { DIST_NAME, PhaseRing, ProgramDetailV3, ProgramOnV3, ProgramStartV3, phaseSplit } from "./ProgramV3";
 
 const Chevron = () => <svg className="t3t-go" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>;
 
@@ -13,18 +13,24 @@ const Chevron = () => <svg className="t3t-go" width="20" height="20" viewBox="0 
 export function RunListV3({ api }: { api: TrainWeekApi }) {
   const seen = new Set<TagKey>();
   const rows: RunItem[] = [];
-  for (const item of [...api.menu, ...api.library]) {
+  for (const item of [...api.menu, ...api.kinds]) {
     if (seen.has(item.tag)) continue;
     seen.add(item.tag);
     rows.push(item);
   }
+  // 시안 2판 TrainC 차례: 이지런 · 롱런 · 템포런 · 인터벌 · 언덕 훈련 · 회복주, 그다음 나머지
+  const ORDER: TagKey[] = ["jog", "ls", "tp", "iv", "hl", "rc"];
+  const rank = (tag: TagKey) => { const at = ORDER.indexOf(tag); return at < 0 ? ORDER.length : at; };
+  rows.sort((a, b) => rank(a.tag) - rank(b.tag));
+  // 시안 I9 「다른 이름 0」: 여섯 종류만 보여요.
+  const shown = rows.filter((item) => ORDER.includes(item.tag));
   const name = (item: RunItem) => api.families.find((family) => family.key === item.tag)?.name ?? item.tagName;
   return (
     <ul className="t3t-list" aria-label="러닝 훈련">
-      {rows.map((item) => (
+      {shown.map((item) => (
         <li key={item.tag}>
           <button type="button" className="t3t-row" onClick={() => api.select({ kind: "run", item, date: null })}>
-            <Track tone={item.tone} w={96} big />
+            <Track tone={item.tone} item={item} w={96} big />
             <b>{name(item)}</b>
             <Chevron />
           </button>
@@ -35,7 +41,7 @@ export function RunListV3({ api }: { api: TrainWeekApi }) {
 }
 
 /** 근력: 그림이 있는 루틴 셋(하체 · 코어 · 종아리)을 크게, 나머지는 아래 작은 줄로. */
-const GYM_ART: Record<string, { img: string; name: string }> = {
+export const GYM_ART: Record<string, { img: string; name: string }> = {
   leg: { img: "/train/mq/legs.webp", name: "하체" },
   coreA: { img: "/train/mq/core.webp", name: "코어" },
   calfA: { img: "/train/mq/calf.webp", name: "종아리" },
@@ -81,26 +87,25 @@ const GOALS: readonly { dist: DistKey; weeks: number; title: string; badge: stri
   { dist: "full", weeks: 16, title: "풀코스", badge: "풀", unit: "" },
 ];
 export function ProgramListV3({ api }: { api: TrainWeekApi }) {
-  const [open, setOpen] = useState(api.program.asked);
+  // 시안 2판 TrainD: 목록 → 상세 → 시작할 때 → 진행 중. 대회에서 넘어오면 시작할 때부터.
+  const [view, setView] = useState<"list" | "detail" | "start" | "on">(api.program.asked ? "start" : "list");
   const on = api.program.on;
-  if (open) {
-    return (
-      <div className="t3t-prog">
-        <button type="button" className="twm-back" onClick={() => setOpen(false)}><IconChevronLeft size={18} />프로그램</button>
-        <ProgramPanel api={api} layout="mobile" />
-      </div>
-    );
-  }
+  const draft = api.program.draft;
+  const draftWeeks = (on ? api.program.preview?.weeks : api.program.weeks) ?? [];
+  const draftTitle = `${DIST_NAME[draft.dist]} ${draft.period.kind === "race" ? draft.race?.weeks ?? draftWeeks.length : draft.period.weeks}주`;
+  if (view === "on" && on) return <ProgramOnV3 api={api} onBack={() => setView("list")} />;
+  if (view === "detail") return <ProgramDetailV3 title={draftTitle} weeks={draftWeeks} onBack={() => setView("list")} onStart={() => setView("start")} />;
+  if (view === "start") return <ProgramStartV3 api={api} title={draftTitle} weeks={draftWeeks} onClose={() => setView(api.program.asked ? "list" : "detail")} onDone={() => setView("on")} />;
   const pick = (goal: (typeof GOALS)[number]) => {
     const weeks = api.program.draft.weekChoices.includes(goal.weeks) ? goal.weeks : undefined;
     api.setDraft({ dist: goal.dist, ...(weeks ? { weeks } : {}) });
-    setOpen(true);
+    setView("detail");
   };
   return (
     <>
       {on && (
-        <button type="button" className="t3t-now" onClick={() => setOpen(true)}>
-          <Track tone="race" w={132} big label={<><b className="num">{on.now}</b><small>주째</small></>} />
+        <button type="button" className="t3t-now" onClick={() => setView("on")}>
+          <PhaseRing phases={api.program.weeks.map((week) => week.phase)} done={on.now - 1} w={132} label={<><b className="num">{on.now}</b><small>주째</small></>} />
           <b>{on.title}</b>
           <Chevron />
         </button>
@@ -109,7 +114,7 @@ export function ProgramListV3({ api }: { api: TrainWeekApi }) {
         {GOALS.map((goal) => (
           <li key={goal.title}>
             <button type="button" className="t3t-row" onClick={() => pick(goal)}>
-              <Track tone="rest" w={124} big label={<><b className="num">{goal.badge}</b>{goal.unit && <small>{goal.unit}</small>}</>} />
+              <PhaseRing phases={phaseSplit(goal.weeks)} w={124} label={<><b className="num">{goal.badge}</b>{goal.unit && <small>{goal.unit}</small>}</>} />
               <span className="t3t-name"><b>{goal.title}</b><small>{`${goal.weeks}주`}</small></span>
               <Chevron />
             </button>
@@ -121,7 +126,7 @@ export function ProgramListV3({ api }: { api: TrainWeekApi }) {
 }
 
 /** 러닝 상세(시안 2판 TrainC 인터벌): 큰 고리(분) · 순서 줄(점 · 이름 · 거리나 시간 · 페이스) · 아래 [요일에 넣기] [오늘 하기]. */
-export function RunDetailV3({ api, item }: { api: TrainWeekApi; item: RunItem }) {
+export function RunDetailV3({ api, item, onBack }: { api: TrainWeekApi; item: RunItem; /** 있으면 머리에 「< 이름」(시안 TrainC) */ onBack?: () => void }) {
   const [days, setDays] = useState(false);
   const [go, setGo] = useState(false);
   const [note, setNote] = useState<string | null>(null);
@@ -132,12 +137,17 @@ export function RunDetailV3({ api, item }: { api: TrainWeekApi; item: RunItem })
   const today = () => { if (api.isIn(payload, api.today) || api.put(payload, api.today)) setGo(true); };
   return (
     <div className="t3d">
-      <h1 className="t3d-title">{item.tagName || item.name}</h1>
-      <div className="t3d-ring"><Track tone={item.tone} w={320} big label={<><b className="num">{item.min}</b><small>분</small></>} /></div>
+      {onBack ? (
+        <div className="t3d-head">
+          <button type="button" className="twm-back twm-back--icon" data-twm-first="" onClick={onBack} aria-label="러닝 목록으로"><IconChevronLeft size={22} /></button>
+          <h1 className="t3d-title">{item.tagName || item.name}</h1>
+        </div>
+      ) : <h1 className="t3d-title">{item.tagName || item.name}</h1>}
+      <div className="t3d-ring"><Track tone={item.tone} item={item} w={320} big label={<><b className="num">{item.min}</b><small>분</small></>} /></div>
       <ol className="t3d-rows">
         {item.rows.map((row) => (
           <li key={row.n}>
-            <i style={{ background: `var(--t-${row.tone})` }} aria-hidden="true" />
+            <i style={{ background: stepDot(item, row.n) }} aria-hidden="true" />
             <b>{row.label}</b>
             {row.sub && <small>{row.sub}</small>}
             <span className="num">{row.pace || row.effort}</span>

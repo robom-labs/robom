@@ -204,3 +204,4 @@ html:has(.twm-sheet) { overflow: hidden; }
 @keyframes twm-lift { from { opacity: 0; translate: 0 14px; } }
 @keyframes twm-bump { 35% { transform: translateY(-7px); } }
 @media (prefers-reduced-motion: reduce) { .twm-btn, .twm-round, .twm-start, .twm-card { transition: none; } }
+.twm-sheet-sub { margin-left: 8px; color: var(--c-text-2); font-size: var(--fs-sub); font-weight: 500; }

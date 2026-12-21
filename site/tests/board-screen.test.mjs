@@ -150,11 +150,11 @@ test("목록 시간 · 링크 · 쓰던 글 · 오류 한 줄", () => {
 
 test("알림: board_comment · board_reply → 짧은 한 줄 + 그 글의 댓글 자리", () => {
   const item = (kind, payload) => ({ id: 1, kind, refId: "p-1", payload, createdAt: "2026-12-12T00:00:00Z", readAt: null });
-  const c = notify.notificationView(item("board_comment", { post_id: "p-1", title: "첫 하프 LSD", comments: 3, replies: 0, last_nickname: "봄길러너", last_comment_id: "c-9" }));
+  const c = notify.notificationView(item("board_comment", { post_id: "p-1", title: "첫 하프 롱런", comments: 3, replies: 0, last_nickname: "봄길러너", last_comment_id: "c-9" }));
   assert.equal(c.title, "내 글에 댓글 3개 · 봄길러너");
-  assert.equal(c.sub, "첫 하프 LSD");
+  assert.equal(c.sub, "첫 하프 롱런");
   assert.equal(c.href, "/board/post/?id=p-1#c-c-9");
-  const r = notify.notificationView(item("board_reply", { post_id: "p-1", title: "첫 하프 LSD", comments: 4, replies: 2, last_nickname: "달팽이런" }));
+  const r = notify.notificationView(item("board_reply", { post_id: "p-1", title: "첫 하프 롱런", comments: 4, replies: 2, last_nickname: "달팽이런" }));
   assert.equal(r.title, "내 댓글에 답글 2개 · 달팽이런");
   assert.equal(r.href, "/board/post/?id=p-1#bd-comments");
   for (const view of [c, r]) assert.doesNotMatch(`${view.title} ${view.sub}`, /[.!?]$|요$/, "설명 문장 없음");

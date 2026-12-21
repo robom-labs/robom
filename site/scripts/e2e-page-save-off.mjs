@@ -303,7 +303,7 @@ async function logFlow(page, width) {
 // ── 오늘 ──
 async function todayFlow(page, width) {
   await open(page, "/today/", `${width} 오늘`);
-  await page.locator(".mb-view .td-hd").waitFor();
+  await page.locator(".t3-head").waitFor();
   await visible(page);
   await page.waitForTimeout(1500);
 }

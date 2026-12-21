@@ -1,7 +1,7 @@
 "use client";
 // 낱말 팝업: 러닝 용어에 점선 밑줄 → 누르면 한 줄 뜻 + "사전에서 자세히". 폰은 아래 시트처럼, PC 는 낱말 아래 말풍선.
 // 낱말 자료는 14번 묶음이 site/data/dict/ 에 만든다. 이 부품은 그 모양 중 {id, word, short, long?, topic} 만 쓴다.
-//   <Term entry={dict.lsd}>LSD</Term>   (children 이 없으면 entry.word 를 보여 준다)
+//   <Term entry={dict.lsd}>롱런</Term>   (children 이 없으면 entry.word 를 보여 준다)
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Glyph, IconArrowRight, IconClose, type GlyphName } from "../../icons";
 import { A } from "../A";

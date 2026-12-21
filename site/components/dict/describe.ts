@@ -7,7 +7,7 @@ export function firstSentence(text: string): string {
   return (match ? match[0] : text).trim();
 }
 
-/** 검색 결과 제목(뒤에 " | 로봄" 이 붙는다): "LSD(장거리 천천히 달리기) 뜻 · 러닝 사전". */
+/** 검색 결과 제목(뒤에 " | 로봄" 이 붙는다): "롱런(장거리 천천히 달리기) 뜻 · 러닝 사전". */
 export function termTitle(term: Pick<DictTerm, "word" | "aliases">): string {
   return `${term.word}${term.aliases[0] ? `(${term.aliases[0]})` : ""} 뜻 · 러닝 사전`;
 }

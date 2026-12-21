@@ -321,7 +321,9 @@ const isLine = (value: unknown): value is BlockLine => {
   const line = value as Record<string, unknown>;
   return typeof line.id === "string" && isDate(line.date) && (line.slot === "am" || line.slot === "pm" || line.slot === null) && Array.isArray(line.blocks) && typeof line.updatedAt === "number";
 };
-const cleanLine = (line: BlockLine): BlockLine => ({ ...line, blocks: line.blocks.filter(isBlock) });
+/** 예전 이름으로 저장된 훈련을 시안 2판 용어로 읽음(지속주 → 템포런, LSD → 롱런, 회복런 → 회복주). 저장값은 다음에 쓸 때 바뀜. */
+export const newTerm = (title: string) => title.replace(/지속주/g, "템포런").replace(/LSD/g, "롱런").replace(/회복런/g, "회복주");
+const cleanLine = (line: BlockLine): BlockLine => ({ ...line, blocks: line.blocks.filter(isBlock).map((block) => ({ ...block, title: newTerm(block.title) })) });
 
 /** 저장된 글자 → Days. 틀린 줄 · 블록은 버리고, 모양이 아예 틀리면 빈 것. */
 export function parseDays(raw: string | null): Days {

@@ -64,7 +64,10 @@ export function TodayV3() {
     if (!view) return null;
     const top = topWindows(view.days, view.now.hour);
     const a = top.ranks[0]?.a;
-    return a == null ? null : view.days[top.tomorrow ? 1 : 0]?.find((item) => item.hour === a) ?? null;
+    const day: 0 | 1 = top.tomorrow ? 1 : 0;
+    const w = a == null ? null : view.days[day]?.find((item) => item.hour === a) ?? null;
+    // 밤에는 내일 아침이 가장 좋을 수 있어요: 날(day)까지 들고 있어야 눌렀을 때 그 시각이 열려요.
+    return w ? ({ hour: w.hour, day, w } as Cell) : null;
   }, [view]);
   const bestPhone = cells.phone.slice(1).reduce<Cell | null>((acc, c) => (!acc || c.w.score > acc.w.score ? c : acc), null);
 
@@ -88,7 +91,7 @@ export function TodayV3() {
     <div className={`t3-hours${wide ? " t3-hours--pc" : ""}`} role="group" aria-label="시간마다 날씨">
       {list.map((c, i) => {
         const on = pick ? pick.hour === c.hour && pick.day === c.day : i === 0;
-        const isBest = wide ? best?.hour === c.hour : bestPhone?.hour === c.hour && bestPhone.day === c.day;
+        const isBest = wide ? best?.hour === c.hour && best.day === c.day : bestPhone?.hour === c.hour && bestPhone.day === c.day;
         return (
           <button key={`${c.day}-${c.hour}`} type="button" className="t3-h" aria-pressed={on} data-best={isBest || undefined} data-picked={(pick && on) || undefined} onClick={() => setPick(i === 0 ? null : c)}>
             <span>{cellLabel(c, i)}</span>
@@ -150,10 +153,10 @@ export function TodayV3() {
         <div className="t3-top">
           {hero}
           {best && (
-            <button type="button" className="t3-best" onClick={() => { const c = cells.pc.find((x) => x.hour === best.hour); if (c) setPick(c); }}>
-              <Glyph name={iconOf(skyCond(best), false)} size={28} />
+            <button type="button" className="t3-best" onClick={() => setPick(best.day === 0 && best.hour === view.now.hour ? null : best)}>
+              <Glyph name={iconOf(skyCond(best.w), false)} size={28} />
               <span><small>달리기 좋은 때</small><b>{best.hour}시</b></span>
-              <b className="t3-best-t">{t0(best.temp)}</b>
+              <b className="t3-best-t">{t0(best.w.temp)}</b>
             </button>
           )}
           <ul className="t3-vals">

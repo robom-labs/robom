@@ -35,7 +35,7 @@ export function spokenTime(sec: number) {
   return r ? `${m}분 ${r}초` : `${m}분`;
 }
 
-/** 훈련 종류 → 색 이름(훈련 화면의 점과 같은 색: 이지런 초록 · 지속주 주황 · 인터벌 빨강 · LSD 파랑 · 회복런 회색 · 대회 금색). */
+/** 훈련 종류 → 색 이름(훈련 화면의 점과 같은 색: 이지런 초록 · 템포런 주황 · 인터벌 빨강 · 롱런 파랑 · 회복주 회색 · 대회 금색). */
 const TRAIN_TONE: Record<RunKind, RunTone> = { easy: "easy", walkrun: "easy", tempo: "tempo", interval: "fast", lsd: "lsd", walkrunLong: "lsd", recovery: "rest", race: "race" };
 /** 블록 색: 달리기는 훈련 종류 색(걷기 = 이지런과 같은 초록), 나머지는 블록 색. */
 export const blockColor = (block: { kind: BlockKind; train?: SeqBlock["train"] }) => (block.train && block.kind === "walk" ? "easy" : (block.train && block.kind === "run" && TRAIN_TONE[block.train]) || BLOCK_COLOR[block.kind]);
@@ -186,7 +186,7 @@ export function moveNumbers(view: Pick<SeqView, "phase" | "left">, block: Pick<S
 
 /** 거리 글 → 말("400m" → "400미터" · "1km" → "1킬로미터"). */
 const spokenGoal = (goal: string) => goal.replace(/km$/, "킬로미터").replace(/mi$/, "마일").replace(/m$/, "미터");
-/** 다음 블록 말: 이름에 같은 분이 있으면 한 번만("30분 이지런"), 다른 분이면 "전체"를 붙여요("10분 지속주, 전체 30분"). */
+/** 다음 블록 말: 이름에 같은 분이 있으면 한 번만("30분 이지런"), 다른 분이면 "전체"를 붙여요("10분 템포런, 전체 30분"). */
 const spokenBlock = (block: { title: string; min: number }) => (block.title.includes(`${block.min}분`) ? block.title : /\d분/.test(block.title) ? `${block.title}, 전체 ${spokenTime(block.min * 60)}` : `${block.title} ${spokenTime(block.min * 60)}`);
 
 /** 소리 cue → 음성 글(없으면 null). 예비 안내라 짧게. */

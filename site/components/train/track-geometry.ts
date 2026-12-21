@@ -11,8 +11,8 @@ export type TrackCode = "w" | "e" | "l" | "t" | "i" | "f" | "j" | "k" | "r" | "R
 export const TRK: Record<TrackCode, { lanes: 1 | 2 | 3 | 4; name: string }> = {
   w: { lanes: 1, name: "워밍업" },
   e: { lanes: 2, name: "이지런" },
-  l: { lanes: 2, name: "LSD" },
-  t: { lanes: 3, name: "지속주" },
+  l: { lanes: 2, name: "롱런" },
+  t: { lanes: 3, name: "템포런" },
   i: { lanes: 4, name: "빠르게" },
   f: { lanes: 3, name: "질주" },
   j: { lanes: 1, name: "천천히" },

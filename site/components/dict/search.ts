@@ -1,5 +1,5 @@
 // 러닝 사전 검색(대개편 14). 새 의존성 없이 직접 짠 한글 초성 검색.
-//   "ㅍㅇㅅ" → 페이스 · "페ㅇ" → 페이스 · "lsd" → LSD · "근력운동" → 근력 운동 · "잠" → 수면(searchOnly).
+//   "ㅍㅇㅅ" → 페이스 · "페ㅇ" → 페이스 · "lsd" → 롱런 · "근력운동" → 근력 운동 · "잠" → 수면(searchOnly).
 // 이 파일은 값 import 를 하지 않는다(시험에서 node 로 바로 읽는다). 낱말 목록은 부르는 쪽이 넘긴다.
 import type { DictCare, DictLevel, DictTerm, DictTopic } from "../../data/dict/types";
 

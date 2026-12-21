@@ -17,7 +17,7 @@ export function gymOf(api: Pick<TrainWeekApi, "gymGroups">, gym: CellGym): GymIt
     : { id: gym.id ?? gym.blockId, name: gym.name, group: "post", min: gym.min, sets: 0, use: "", legs: false, moves: [], refs: [] };
 }
 
-/** "이지런과 바꿈" · "지속주와 바꿈" */
+/** "이지런과 바꿈" · "템포런와 바꿈" */
 export function swapText(name: string) {
   const last = name.charCodeAt(name.length - 1);
   const closed = last >= 0xac00 && last <= 0xd7a3 ? (last - 0xac00) % 28 > 0 : /[013678lmnLMNR]$/.test(name);

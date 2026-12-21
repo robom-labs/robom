@@ -18,7 +18,7 @@ type Ctx = DragState & { down: (event: ReactPointerEvent<HTMLElement>, payload: 
 const DragContext = createContext<Ctx>({ active: null, over: null, down: () => {} });
 
 const dropAt = (x: number, y: number) => document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-tw-drop]")?.dataset.twDrop ?? null;
-/** "이지런" → "이지런과", "지속주" → "지속주와" */
+/** "이지런" → "이지런과", "템포런" → "템포런와" */
 export function withJosa(name: string): string {
   const last = name.trim().slice(-1);
   const code = last.charCodeAt(0);

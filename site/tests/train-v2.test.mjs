@@ -63,11 +63,11 @@ test("선수급: 세게(강도 3) 구간이 3개 이상인 훈련이 2개 이상
   assert.ok(hard.length >= 2, `${hard.length}개`);
 });
 
-test("달리기 훈련: 시간 15~240분 · LSD 60~180분(초급부터) · 회복 20~45분", () => {
+test("달리기 훈련: 시간 15~240분 · 롱런 60~180분(초급부터) · 회복 20~45분", () => {
   for (const workout of RUN_WORKOUTS) {
     const minutes = minutesOf(workout);
     assert.ok(minutes >= 15 && minutes <= 240, `${workout.id}: ${minutes.toFixed(1)}분`);
-    if (workout.kind === "lsd" && workout.level > 0) assert.ok(minutes >= 60 && minutes <= 180, `${workout.id}: LSD ${minutes.toFixed(1)}분`);
+    if (workout.kind === "lsd" && workout.level > 0) assert.ok(minutes >= 60 && minutes <= 180, `${workout.id}: 롱런 ${minutes.toFixed(1)}분`);
     if (workout.kind === "recovery") assert.ok(minutes >= 20 && minutes <= 45, `${workout.id}: 회복 ${minutes.toFixed(1)}분`);
   }
 });

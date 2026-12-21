@@ -72,7 +72,7 @@ export function PcPlanV3({ api, day, onDay, pick, setPick }: { api: TrainWeekApi
 function ChipRail({ api }: { api: TrainWeekApi }) {
   const seen = new Set<TagKey>();
   const runs: RunItem[] = [];
-  for (const item of [...api.menu, ...api.library]) { if (seen.has(item.tag)) continue; seen.add(item.tag); runs.push(item); }
+  for (const item of [...api.menu, ...api.kinds, ...api.library]) { if (seen.has(item.tag)) continue; seen.add(item.tag); runs.push(item); }
   const gym = api.gymGroups.find((group) => group.key === "rest")?.items[0] ?? api.gymGroups[0]?.items[0] ?? null;
   const name = (item: RunItem) => api.families.find((family) => family.key === item.tag)?.name ?? item.tagName;
   return (

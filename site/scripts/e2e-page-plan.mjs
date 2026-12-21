@@ -42,7 +42,7 @@ const SEED = JSON.stringify({
   v: 1,
   lines: [
     { id: "l-today", date: today, slot: null, updatedAt: 1, blocks: [
-      run("b-tempo", "20분 지속주", "tempo", 40, [{ kind: "warmup", min: 10, effort: 1 }, { kind: "tempo", min: 20, effort: 2 }, { kind: "cooldown", min: 10, effort: 1 }]),
+      run("b-tempo", "20분 템포런", "tempo", 40, [{ kind: "warmup", min: 10, effort: 1 }, { kind: "tempo", min: 20, effort: 2 }, { kind: "cooldown", min: 10, effort: 1 }]),
       { id: "b-gym", kind: "strength", title: "코어", min: 10, routineId: "tw:coreA", moves: [{ moveId: "plank", sec: 40, sets: 2, restSec: 20 }, { moveId: "dead-bug", reps: 8, sets: 2, restSec: 20 }] },
     ] },
     { id: "l-other", date: other, slot: null, updatedAt: 1, blocks: [run("b-easy", "40분 이지런", "easy", 40, [{ kind: "easy", min: 40, effort: 1 }])] },
@@ -213,7 +213,7 @@ try {
       assert.ok(days.every((day) => day.x >= -0.5 && day.x + day.w <= width + 0.5), `${width}: 일곱 칸이 화면 안`);
     }
     const todayText = await dayText(page, today);
-    assert.match(todayText, /20분 지속주/, `${width}: 오늘 칸에 러닝`);
+    assert.match(todayText, /20분 템포런/, `${width}: 오늘 칸에 러닝`);
     assert.match(todayText, /코어/, `${width}: 오늘 칸에 근력`);
     assert.match(await dayText(page, other), /40분 이지런/, `${width}: 다른 날 러닝`);
     assert.equal(await noOverflow(page), true, `${width}: 가로 넘침`);
@@ -240,13 +240,13 @@ try {
     await page.keyboard.press("Enter");
     const picker = page.locator('[role="dialog"], .twt-drawer').filter({ visible: true }).first();
     await picker.waitFor();
-    const pick = picker.getByRole("button", { name: /지속주.*담기$/ }).filter({ visible: true }).first();
+    const pick = picker.getByRole("button", { name: /템포런.*담기$/ }).filter({ visible: true }).first();
     await pick.focus();
     assert.equal(await pick.evaluate((el) => document.activeElement === el), true, `${width}: 고르기 판 단추에 초점`);
     await page.keyboard.press("Enter");
-    await page.waitForFunction(([key, date]) => (JSON.parse(localStorage.getItem(key) || "null")?.lines ?? []).some((line) => line.date === date && line.blocks.some((block) => /지속주/.test(block.title))), [DAYS_KEY, tomorrow]);
+    await page.waitForFunction(([key, date]) => (JSON.parse(localStorage.getItem(key) || "null")?.lines ?? []).some((line) => line.date === date && line.blocks.some((block) => /템포런/.test(block.title))), [DAYS_KEY, tomorrow]);
     const now = await titlesOn(page, tomorrow);
-    assert.equal(now.filter((title) => /지속주|이지런/.test(title)).length, 1, `${width}: 하루에 러닝 하나(전 ${had} → 뒤 ${now})`);
+    assert.equal(now.filter((title) => /템포런|이지런/.test(title)).length, 1, `${width}: 하루에 러닝 하나(전 ${had} → 뒤 ${now})`);
     await page.reload({ waitUntil: "domcontentloaded" });
     await tabs(page).waitFor();
     assert.deepEqual(await titlesOn(page, tomorrow), now, `${width}: 새로고침 뒤 남음`);
@@ -254,7 +254,7 @@ try {
     await openBoard(page, "/train/");
     await tabs(page).getByRole("tab", { name: "내 플랜", exact: true }).click();
     await markDays(page, [today]);
-    assert.match(await dayText(page, today), /20분 지속주[\s\S]*코어/, `${width}: /train/ 에서도 같은 오늘`);
+    assert.match(await dayText(page, today), /20분 템포런[\s\S]*코어/, `${width}: /train/ 에서도 같은 오늘`);
     assert.deepEqual(errors, [], `${width}: 콘솔 오류 · 400 넘는 응답 ${JSON.stringify(http)}`);
     await context.close();
   }

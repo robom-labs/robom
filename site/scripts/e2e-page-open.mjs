@@ -158,17 +158,9 @@ async function checkUnlocked(browser) {
     assert.equal((await openPage(page, "/log/2026-12-03-tempo/"))?.status(), 200);
     await auditLocks(page, `${width} /log 상세`, ".lgd-cols, .ins-fs, .ins-cp");
     await auditLocks(page, `${width} /log 상세 본문`);
-    // 오늘: 본문 전체. 준비도 줄(잠겼을 때 "오늘 준비도 · 프리미엄 전용" 흐림 카드이던 자리)이 뜬 뒤에 봐요.
-    // 넓은 화면에서는 실내로 바꾼 날만 그 줄이 없어요(e2e-page-today 와 같은 약속). 폰은 [더 보기]에 접혀 있어 펼쳐서 봐요.
+    // 오늘(시안 2판 TodayA): 본문 전체. 날씨가 그려진 뒤에 봐요(잠긴 칸 · 흐림 카드가 없어야 함).
     assert.equal((await openPage(page, "/today/"))?.status(), 200);
-    if (width < 768) {
-      const more = page.locator(".td-fold-btn");
-      await more.waitFor();
-      if ((await more.getAttribute("aria-expanded")) !== "true") await more.click();
-      await page.locator("#td-fold-in").waitFor();
-    }
-    await page.locator(".td-work").first().waitFor();
-    if (!(await page.locator(".td-work[data-indoor], .td-day-lead[data-indoor]").count())) await page.locator(".ins-rdl").first().waitFor();
+    await page.locator(".t3-hero").first().waitFor();
     await auditLocks(page, `${width} /today`);
 
     // 내 정보: 본문 전체. 실력 카드(잠겼을 때 "예상 기록 · 프리미엄 전용" 흐림 카드이던 자리)가 뜬 뒤에 봐요.
@@ -253,7 +245,7 @@ if (!premiumVisible) {
   for (const route of withBand) {
     const band = bandOf(pages.find((item) => item.route === route).html);
     assert.match(band, /href="\/terms\/"/, `${route} 알림 줄 → /terms/`);
-    assert.match(textOf(band), /^이용약관이 바뀌어요 · \d{4}년 \d{1,2}월 \d{1,2}일부터$/, `${route} 알림 줄 글`);
+    assert.match(textOf(band), /^\d{4}년 \d{1,2}월 \d{1,2}일부터 이용약관이 바뀌어요$/, `${route} 알림 줄 글`);
     assert.doesNotMatch(textOf(band), /유료|30일|결제|환불|할인/, `${route} 알림 줄 금지 낱말`);
     assert.deepEqual(findForbidden(visibleParts(band)), [], `${route} 알림 줄 프리미엄 글 0`);
   }

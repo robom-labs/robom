@@ -8,7 +8,7 @@ export type Place = "track" | "park" | "mill" | "any";
 /** 난이도 별 1 아주 가볍게 ~ 5 아주 힘들게 */
 export type Stars = 1 | 2 | 3 | 4 | 5;
 /** 페이스 단계(초/km 표는 PACE). */
-export type Zone = "E" | "RC" | "JOG" | "LSD" | "M" | "SS" | "TP" | "T" | "GOAL" | "G10" | "CV" | "I" | "R" | "F" | "HILL";
+export type Zone = "E" | "RC" | "JOG" | "롱런" | "M" | "SS" | "TP" | "T" | "GOAL" | "G10" | "CV" | "I" | "R" | "F" | "HILL";
 
 /** 구조 그림을 만드는 방법(train-compose.ts). */
 export type Shape =
@@ -54,9 +54,9 @@ export const STAR_LABEL = ["", "아주 가볍게", "편하게", "조금 힘들�
 export const WORKOUT_LIBRARY: readonly Workout[] = [
   // ── 기초·회복 ──
   { id: "easy-run", name: "이지런", purpose: "base", place: "any", stars: 2, minutes: 40, min: 20, max: 60, desc: "대화하며 달릴 만큼 편하게", who: "매일 꾸준히 달리고 싶은 분", shape: { kind: "easy", z: "E" } },
-  { id: "recovery-run", name: "회복런", purpose: "rec", place: "any", stars: 1, minutes: 30, min: 20, max: 40, desc: "힘든 훈련 다음 날, 아주 천천히", who: "어제 세게 달려 다리가 무거운 분", shape: { kind: "easy", z: "RC" } },
+  { id: "recovery-run", name: "회복주", purpose: "rec", place: "any", stars: 1, minutes: 30, min: 20, max: 40, desc: "힘든 훈련 다음 날, 아주 천천히", who: "어제 세게 달려 다리가 무거운 분", shape: { kind: "easy", z: "RC" } },
   { id: "long-run", name: "롱런", purpose: "endu", place: "park", stars: 2, minutes: 90, min: 60, max: 150, desc: "평소보다 길게, 편한 속도로", who: "10K·하프 완주 체력을 키울 분", shape: { kind: "easy", z: "E" } },
-  { id: "lsd", name: "LSD", purpose: "endu", place: "park", stars: 3, minutes: 120, min: 75, max: 180, desc: "아주 느리게, 아주 오래 (Long Slow Distance)", who: "첫 하프·풀코스를 준비하는 분", shape: { kind: "easy", z: "LSD" } },
+  { id: "lsd", name: "롱런", purpose: "endu", place: "park", stars: 3, minutes: 120, min: 75, max: 180, desc: "아주 느리게, 아주 오래 (Long Slow Distance)", who: "첫 하프·풀코스를 준비하는 분", shape: { kind: "easy", z: "롱런" } },
   { id: "run-walk", name: "걷뛰기", purpose: "base", place: "any", stars: 1, minutes: 30, min: 20, max: 45, desc: "달리기 4분, 걷기 1분을 번갈아", who: "막 시작했거나 쉬다 돌아온 분", by: "제프 갤러웨이 방식", shape: { kind: "runwalk" } },
   { id: "shakeout", name: "쉐이크아웃 런", purpose: "rec", place: "any", stars: 1, minutes: 20, min: 15, max: 30, desc: "대회 전날·아침, 가볍게 달리고 20초씩 몇 번 빠르게", who: "대회를 하루 앞둔 분", shape: { kind: "stride", n: 4, on: 20, off: 40 } },
   { id: "treadmill-easy", name: "트레드밀 이지", purpose: "base", place: "mill", stars: 2, minutes: 30, min: 20, max: 45, desc: "러닝머신 경사 1%로 편하게", who: "비·추위로 밖에 못 나가는 날", shape: { kind: "easy", z: "E" } },
@@ -108,7 +108,7 @@ export const workoutById = (id: string) => WORKOUT_LIBRARY.find((workout) => wor
  * 편하게 6:20~6:50(가운데 6:27) · 회복 7:06 · 템포 5:25~5:35(가운데 5:30) · 역치 5:16 · 10K 5:13 · 인터벌 4:45.
  */
 export const PACE: Record<Zone | "WU" | "CD" | "QW" | "QC" | "REST", number> = {
-  E: 387, RC: 426, JOG: 440, LSD: 444, WU: 420, CD: 440, QW: 390, QC: 410, M: 344, SS: 336, TP: 330, T: 316, GOAL: 300, G10: 313, CV: 300, I: 285, R: 277, F: 266, HILL: 330, REST: 460,
+  E: 387, RC: 426, JOG: 440, 롱런: 444, WU: 420, CD: 440, QW: 390, QC: 410, M: 344, SS: 336, TP: 330, T: 316, GOAL: 300, G10: 313, CV: 300, I: 285, R: 277, F: 266, HILL: 330, REST: 460,
 };
 /** 화면에 범위로 보여 주는 페이스(예시 러너 자료). */
 export const PACE_BAND: Partial<Record<Zone, string>> = { E: previewRunner.paces.easy, TP: previewRunner.paces.tempo };
@@ -117,13 +117,13 @@ type Advice = { why: string[]; warn: string[] };
 /** 좋은 점 · 주의할 점 (훈련 종류별) */
 export const ADVICE: Record<string, Advice> = {
   easy: { why: ["같은 속도가 점점 편해짐", "근육·힘줄이 거리에 천천히 적응", "힘든 훈련 사이 회복"], warn: ["숨이 차면 속도 낮추기", "시계보다 ‘대화 가능’ 기준"] },
-  long: { why: ["오래 달리는 힘이 가장 크게 늚", "지방을 연료로 쓰는 몸", "10K 후반 자세 유지"], warn: ["첫 30분은 답답할 만큼 천천히", "45분 넘으면 물 꼭 마시기", "다음 날은 회복런 또는 쉬기"] },
+  long: { why: ["오래 달리는 힘이 가장 크게 늚", "지방을 연료로 쓰는 몸", "10K 후반 자세 유지"], warn: ["첫 30분은 답답할 만큼 천천히", "45분 넘으면 물 꼭 마시기", "다음 날은 회복주 또는 쉬기"] },
   rec: { why: ["뭉친 다리가 빨리 풀림", "다음 훈련 날 가벼운 몸", "주간 거리를 무리 없이 채움"], warn: ["평소보다 1km에 30초 넘게 느려도 괜찮음", "숨이 차면 바로 걷기"] },
   runwalk: { why: ["숨이 덜 차서 더 오래 움직임", "다리 충격을 나눠 부상 위험 줄임", "쉬다 돌아올 때 안전한 첫걸음"], warn: ["걷는 1분 건너뛰지 않기", "아픈 곳이 있으면 걷기 늘리기"] },
   stride: { why: ["빠른 발놀림 유지", "힘을 덜 쓰는 빠른 자세", "피로는 거의 없음"], warn: ["전력 질주 말고 80% 힘", "몸이 데워진 뒤, 이지런 끝에만"] },
   hillspr: { why: ["헬스처럼 다리 힘이 늚", "무릎을 높이 드는 자세", "평지 전력보다 낮은 부상 위험"], warn: ["내려올 때는 반드시 걷기", "종아리·아킬레스가 당기면 그날은 그만"] },
   steady: { why: ["숨이 차기 시작하는 선이 높아짐", "같은 속도를 더 오래 버팀", "10K 기록에 가장 바로 이어짐"], warn: ["목표보다 빨라지면 다음 날까지 피로", "일주일에 한 번이면 충분"] },
-  reps: { why: ["숨 쉬는 힘(최대 산소 섭취량) 향상", "빠른 속도에 익숙해져 대회 속도가 쉬워짐", "쉬는 구간 덕에 빠른 거리를 많이 쌓음"], warn: ["첫 반복을 가장 느리게", "자세가 무너지면 남은 개수는 버리기", "다음 날은 쉬기 또는 회복런"] },
+  reps: { why: ["숨 쉬는 힘(최대 산소 섭취량) 향상", "빠른 속도에 익숙해져 대회 속도가 쉬워짐", "쉬는 구간 덕에 빠른 거리를 많이 쌓음"], warn: ["첫 반복을 가장 느리게", "자세가 무너지면 남은 개수는 버리기", "다음 날은 쉬기 또는 회복주"] },
   threshold: { why: ["숨이 차기 시작하는 선이 높아짐", "끊어 달려 역치 속도를 더 오래 쌓음", "하프·10K 후반이 강해짐"], warn: ["빨리 가고 싶어도 정한 속도 지키기", "쉬는 1분 줄이지 않기"] },
   hill: { why: ["오르막에 쓰는 엉덩이·종아리 힘", "평지에서 시원한 보폭", "평지보다 적은 무릎 충격"], warn: ["내리막은 걷거나 아주 천천히", "무릎이 아프면 바로 멈춤"] },
   seq: { why: ["길이가 바뀌어도 속도를 지키는 감각", "짧게 나뉘어 지루하지 않음", "숨 쉬는 힘 향상"], warn: ["짧은 구간에서 달려들지 않기", "쉬는 시간 줄이지 않기"] },

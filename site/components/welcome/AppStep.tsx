@@ -14,7 +14,7 @@ import { INSTALL_QR_SRC, PLAY_URL } from "@/lib/site";
 import { finishTarget, useWelcome } from "./context";
 
 /** 초보 먼저 볼 낱말 몇 개(사전 data/dict/terms.ts 의 beginner 낱말 — tests/welcome-answers.test.mjs 가 있는지 지킨다). */
-export const BEGINNER_WORDS = ["이지런", "LSD", "페이스"] as const;
+export const BEGINNER_WORDS = ["이지런", "롱런", "페이스"] as const;
 /** 사전 초보 묶음으로 가는 주소(14 사전 화면이 같은 이름으로 받는다 — REQUESTS). */
 export const BEGINNER_DICT_HREF = "/dict/#beginner";
 

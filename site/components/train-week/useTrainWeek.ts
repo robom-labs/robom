@@ -9,6 +9,7 @@ import { toast } from "@/components/ui";
 import { useAccountSynced } from "@/components/account/use-server-save";
 import { subscribeKit, todaySetup } from "@/lib/blocks/kit-store";
 import { readDays, writeDays, type Days } from "@/lib/blocks/store";
+import { DAY_SETS, MAX_DAYS, MIN_DAYS } from "@/lib/plan-engine";
 import { addDaysIso, calendarWeekNumber, sundayIndex, SUNDAY_FIRST, weekSunday } from "@/lib/dates";
 import { KIT_SETUPS, setupKey, STAND_NONE } from "@/lib/kit/filter";
 import { readMe, saveMe } from "@/lib/me-values";
@@ -65,7 +66,7 @@ const distOfLabel = (label: string | null): DistKey | null =>
 
 type Undo = { lines: Days["lines"]; gone: Days["gone"]; plan: string | null } & Pick<Settings, "pick" | "skip" | "skipGym">;
 /** race 가 null 이면 아직 안 고른 것: 대회에서 넘어왔으면 그 대회, 아니면 주 수. */
-type Draft = { dist: DistKey | null; weeks: number | null; race: boolean | null };
+type Draft = { dist: DistKey | null; weeks: number | null; race: boolean | null; days: number[] | null };
 
 export function useTrainWeek(start: Tab, races: readonly RaceLite[] = []): TrainWeekApi {
   const ready = useIsClient();
@@ -202,9 +203,9 @@ export function useTrainWeek(start: Tab, races: readonly RaceLite[] = []): Train
     return race && race.date > today ? { ...race, weeks: calendarWeekNumber(today, race.date), dist: distOfLabel(raceLabel) } : null;
   }, [askedDist, askedRace, exampleRace, raceId, raceLabel, races, today]);
   const [pickedWeek, setPickedWeek] = useState<number | null>(null);
-  const [draft, setDraftState] = useState<Draft>({ dist: null, weeks: null, race: null });
+  const [draft, setDraftState] = useState<Draft>({ dist: null, weeks: null, race: null, days: null });
   const setDraft = useCallback<TrainWeekApi["setDraft"]>((patch) => {
-    setDraftState((old) => ({ dist: patch.dist ?? old.dist, weeks: patch.weeks ?? old.weeks, race: patch.race ?? (patch.weeks !== undefined ? false : old.race) }));
+    setDraftState((old) => ({ dist: patch.dist ?? old.dist, weeks: patch.weeks ?? old.weeks, race: patch.race ?? (patch.weeks !== undefined ? false : old.race), days: patch.days ?? old.days }));
     setPickedWeek(null);
   }, []);
   const draftView = useMemo<{ view: ProgramDraft; made: ReturnType<typeof makeProgram> | null }>(() => {
@@ -214,14 +215,15 @@ export function useTrainWeek(start: Tab, races: readonly RaceLite[] = []): Train
     const weeks = draft.weeks !== null && choices.includes(draft.weeks) ? draft.weeks : choices.includes(8) ? 8 : choices[0];
     const race = myRace ? { date: myRace.date, name: myRace.name, weeks: myRace.weeks } : null;
     const period: ProgramDraft["period"] = byRace && race ? { kind: "race", date: race.date, name: race.name } : { kind: "weeks", weeks };
-    if (!ready) return { view: { dist, period, weekChoices: choices, race, problem: "" }, made: null };
+    const days = draft.days ?? [...DAY_SETS[Math.max(MIN_DAYS, Math.min(MAX_DAYS, settings.perWeek))]];
+    if (!ready) return { view: { dist, period, weekChoices: choices, race, problem: "", days }, made: null };
     const same = settings.dist === dist && ability.rec;
     const made = makeProgram({
-      dist, period: period.kind === "race" ? { kind: "race", date: period.date } : period, today, perWeek: settings.perWeek, runMin: ability.run,
+      dist, period: period.kind === "race" ? { kind: "race", date: period.date } : period, today, perWeek: days.length, weekdays: days, runMin: ability.run,
       nowSec: ability.record ? Math.round(recordView({ ...settings, dist }, me).now * 60) : null,
       goalSec: same ? ability.goalSec : ability.rec ? goalSecOf(settings, me, dist) : null,
     });
-    return { view: { dist, period, weekChoices: choices, race, problem: made.ok ? "" : made.problem }, made };
+    return { view: { dist, period, weekChoices: choices, race, problem: made.ok ? "" : made.problem, days }, made };
   }, [ability, askedDist, askedRace, draft, me, myRace, ready, settings, today]);
   const shownPlan = active ?? (draftView.made?.ok ? draftView.made.stored : null);
   const programGymOn = settings.programGym;
@@ -285,6 +287,7 @@ export function useTrainWeek(start: Tab, races: readonly RaceLite[] = []): Train
   const family = families.some((item) => item.key === familyPick) ? familyPick : "all";
   const chosen = useMemo(() => shelf.filter((item) => family === "all" || item.tag === family), [family, shelf]);
   const library = useMemo(() => (more ? chosen : chosen.slice(0, LIBRARY_SHORT)).map((item) => libraryItem(item, ability)), [ability, chosen, more]);
+  const kinds = useMemo(() => FAMILY_ORDER.map((key) => shelf.find((item) => item.tag === key)).filter((item): item is LibraryRun => Boolean(item)).map((item) => libraryItem(item, ability)), [ability, shelf]);
   const groups = useMemo(() => gymGroups(settings.gymMin, setup), [settings.gymMin, setup]);
 
   // ── 폰(오늘) ──
@@ -369,7 +372,7 @@ export function useTrainWeek(start: Tab, races: readonly RaceLite[] = []): Train
     runMin: settings.runMin,
     stepRunMin: (by) => keep({ runMin: Math.max(MENU_MIN, Math.min(MENU_MAX, settings.runMin + by * 10)) }),
     canRunDown: settings.runMin > MENU_MIN, canRunUp: settings.runMin < MENU_MAX,
-    menu, family, families, setFamily: (key) => { setFamily(key); setMore(false); }, library, libraryAll: chosen.length, more, setMore,
+    menu, family, families, setFamily: (key) => { setFamily(key); setMore(false); }, library, kinds, libraryAll: chosen.length, more, setMore,
     gymMin: settings.gymMin,
     stepGymMin: (by) => keep({ gymMin: GYM_STEPS[Math.max(0, Math.min(GYM_STEPS.length - 1, gymAt + by))] }),
     gymGroups: groups,

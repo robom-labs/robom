@@ -66,7 +66,7 @@ function installFakeLiveDb(me) {
   };
   const ledger = [
     { id: 11, delta: -0.3, reason: "meetup_late_cancel", label: "늦은 취소", note: "수요일 퇴근 6K", day_key: iso(-5 * 24 * H).slice(0, 10), created_at: iso(-5 * 24 * H), appealable: true },
-    { id: 10, delta: 0.2, reason: "meetup_attend", label: "정모 참석", note: "일요일 LSD", day_key: iso(-9 * 24 * H).slice(0, 10), created_at: iso(-9 * 24 * H), appealable: false },
+    { id: 10, delta: 0.2, reason: "meetup_attend", label: "정모 참석", note: "일요일 롱런", day_key: iso(-9 * 24 * H).slice(0, 10), created_at: iso(-9 * 24 * H), appealable: false },
   ];
   const calls = [];
   const listeners = [];

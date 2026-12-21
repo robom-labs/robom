@@ -43,7 +43,7 @@ export const RUNNING_TOOLS: readonly RunningTool[] = [
     metaDescription: "5K·10K·하프 기록을 넣으면 리겔 식과 다니엘스 방식으로 다른 거리의 예상 기록을 범위로 보여 줘요. 가입 없이 무료, 브라우저 안에서만 계산해요.",
     how: ["리겔: 예상 기록 = 기록 × (알고 싶은 거리 ÷ 달린 거리)^1.06", "다니엘스: 같은 '달리기 실력 숫자'가 나오는 기록을 거꾸로 찾아요", "두 값 중 빠른 값 ~ 느린 값을 범위로 보여 줘요"],
     sources: [{ label: "Riegel PS. Athletic records and human endurance. American Scientist 1981;69(3):285–290" }, { label: "Daniels J, Gilbert J. Oxygen Power: Performance Tables for Distance Runners. 1979" }],
-    caution: "짧은 거리 기록으로 풀코스를 예측하면 실제보다 빠르게 나와요. 풀코스는 하프 기록과 LSD 훈련이 있을 때만 잘 맞아요.",
+    caution: "짧은 거리 기록으로 풀코스를 예측하면 실제보다 빠르게 나와요. 풀코스는 하프 기록과 롱런 훈련이 있을 때만 잘 맞아요.",
   },
   {
     id: "training", href: "/tools/vdot/", title: "훈련 페이스", glyph: "pace",
@@ -79,7 +79,7 @@ export const RUNNING_TOOLS: readonly RunningTool[] = [
     metaDescription: "예상 완주 시간과 젤 한 개의 탄수화물로 대회 날 젤 개수·먹는 시각·물 양을 어림해요. ACSM 영양·수분 지침 숫자를 써요. 가입 없이 무료.",
     how: ["45분 안쪽: 달리는 중 탄수화물 필요 없음(물만)", "1~2.5시간: 시간당 30~60g · 2.5시간 넘게: 시간당 60~90g(먹어 본 양까지만)", "젤 수 = 올림((시간 − 45분) × 시간당 g ÷ 젤 g) · 첫 젤 45분 · 물 시간당 0.4~0.8L"],
     sources: [{ label: "Thomas DT 외. ACSM/AND/DC Nutrition and Athletic Performance. MSSE 2016;48(3):543–568", href: "https://pubmed.ncbi.nlm.nih.gov/26891166/" }, { label: "Sawka MN 외. ACSM Exercise and Fluid Replacement. MSSE 2007;39(2):377–390", href: "https://pubmed.ncbi.nlm.nih.gov/17277604/" }],
-    caution: "대회 날 처음 먹는 젤은 배탈이 날 수 있어요. LSD에서 미리 먹어 보세요. 몸무게가 늘 만큼 마시지 마세요. 신장·심장 질환, 당뇨가 있으면 의사와 정하세요.",
+    caution: "대회 날 처음 먹는 젤은 배탈이 날 수 있어요. 롱런에서 미리 먹어 보세요. 몸무게가 늘 만큼 마시지 마세요. 신장·심장 질환, 당뇨가 있으면 의사와 정하세요.",
   },
   {
     id: "treadmill", href: "/tools/treadmill/", title: "러닝머신 속도", glyph: "treadmill",

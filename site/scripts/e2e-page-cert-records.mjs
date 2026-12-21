@@ -140,7 +140,7 @@ try {
     });
   }
   await withPage(390, 844, { signedIn: true, cert: false, storage: { "robom:log:v1": deviceLog } }, async (page) => {
-    await open(page, "/today/", ".td-hd");
+    await open(page, "/today/", ".t3-head");
     await page.waitForTimeout(800);
     assert.equal(await page.locator('[data-cert-box="today"]').count(), 0, "인증 꺼짐 = 오늘 칩 없음");
   });

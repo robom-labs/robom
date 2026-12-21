@@ -94,7 +94,7 @@ export function MeetPage({ meet, joined, going, onToggle, onClose, inline = fals
     <div className="m3-page" data-inline={inline || undefined} role={inline ? "region" : "dialog"} aria-modal={inline ? undefined : true} aria-label={meet.title}>
       <div className="m3-bar">
         <button type="button" className="m3-back" onClick={onClose} aria-label="뒤로"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
-        <h1>{meet.title}</h1>
+        {inline ? <h2 className="m3-h">{meet.title}</h2> : <h1>{meet.title}</h1>}
       </div>
       <div className="m3-body">
         <p className="m3-day">{`${meet.month}월 ${meet.day}일 ${DAY_NAME[meet.weekday]}`}</p>

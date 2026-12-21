@@ -43,7 +43,7 @@ export function installFakeCert({ me, enabled, cert, routeOn = true, cards }) {
     const posts = [];
     const certs = [["a", cards.route, "템포런 5.2km"], ["b", cards.mid, "러닝 10.0km"], ["c", cards.combo, "러닝 5.2km + 근력 30분"], ["d", cards.route2, "첫 5K"], ["e", cards.record, "이지런 6.0km"], ["a", cards.peach, "러닝 5.2km"]];
     certs.forEach(([author, card, tail], i) => posts.push({ id: `cert-${i + 1}`, cat: "러닝인증", title: `12/12 토 · ${tail}`, body: i === 0 ? "처음으로 템포 구간 페이스 지켰어요" : "", author, card, created_at: iso(-(i + 1) * 23 * M), up: 8 + i, comments: i % 3, status: "ACTIVE" }));
-    ["첫 하프 앞두고 LSD 몇 km까지 가요", "오늘 새벽 영하 5도 다들 나가셨어요", "인터벌 400m 8개 페이스 이게 맞나요"].forEach((title, i) => posts.push({ id: `post-${i + 1}`, cat: ["질문", "잡담", "훈련"][i], title, body: "본문", author: ["b", "c", "d"][i], card: null, created_at: iso(-(i * 2 + 1) * 31 * M), up: 3, comments: 1, status: "ACTIVE" }));
+    ["첫 하프 앞두고 롱런 몇 km까지 가요", "오늘 새벽 영하 5도 다들 나가셨어요", "인터벌 400m 8개 페이스 이게 맞나요"].forEach((title, i) => posts.push({ id: `post-${i + 1}`, cat: ["질문", "잡담", "훈련"][i], title, body: "본문", author: ["b", "c", "d"][i], card: null, created_at: iso(-(i * 2 + 1) * 31 * M), up: 3, comments: 1, status: "ACTIVE" }));
     return { posts, seq: 1, consent: true };
   };
   const load = () => { try { return JSON.parse(sessionStorage.getItem(KEY) ?? "null") ?? seed(); } catch { return seed(); } };

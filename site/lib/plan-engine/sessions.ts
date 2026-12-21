@@ -43,7 +43,7 @@ export function easyRun(km: number, paces: PaceSet): Made {
 }
 
 export function recoveryRun(km: number, paces: PaceSet): Made {
-  return build("recovery", "recovery", false, "회복런", [{ kind: "recovery", min: minutesFor(km, paces.recovery), effort: 1 }], paces);
+  return build("recovery", "recovery", false, "회복주", [{ kind: "recovery", min: minutesFor(km, paces.recovery), effort: 1 }], paces);
 }
 
 /** 이지런 + 스트라이드 20초 × n(사이 1분 조깅). strideEffort: 입문은 2. */

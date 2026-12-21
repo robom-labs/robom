@@ -91,7 +91,7 @@ export const LOCAL_MEETS: Meet[] = [
 
 /** 같은 시·도 다른 구. */
 export const NEAR_MEETS: Meet[] = [
-  { id: "ydp-sun-lsd", title: "일요일 LSD 15K", month: 12, day: 6, weekday: "일", time: "08:00", placeId: "yeouido-hangang", spot: "여의나루역 2번 출구 앞", sido: "서울", city: "영등포구", km: 15, paces: ["6:00", "6:30"], host: "여의도물개", going: 8, cap: 15, room: "", tags: ["주말"], away: "4.1km", rain: { pop: 10, mm: 0 } },
+  { id: "ydp-sun-lsd", title: "일요일 롱런 15K", month: 12, day: 6, weekday: "일", time: "08:00", placeId: "yeouido-hangang", spot: "여의나루역 2번 출구 앞", sido: "서울", city: "영등포구", km: 15, paces: ["6:00", "6:30"], host: "여의도물개", going: 8, cap: 15, room: "", tags: ["주말"], away: "4.1km", rain: { pop: 10, mm: 0 } },
   { id: "dongjak-wed-6k", title: "수요일 퇴근 6K", month: 12, day: 9, weekday: "수", time: "19:30", placeId: "boramae-park", spot: "보라매공원 정문", sido: "서울", city: "동작구", km: 6, paces: ["6:00", "6:30"], host: "보라매토끼", going: 6, cap: 12, room: "", tags: ["평일 저녁"], away: "7.2km", rain: { pop: 20, mm: 0 } },
   { id: "eunpyeong-fri-5k", title: "불광천 금요일 5K", month: 12, day: 11, weekday: "금", time: "20:00", placeId: "bulgwangcheon", spot: "응암역 쪽 산책로", sido: "서울", city: "은평구", km: 5, paces: ["6:30"], host: "불광천러너", going: 5, cap: 10, room: "", tags: ["평일 저녁", "초보 환영"], away: "3.9km", rain: { pop: 10, mm: 0 } },
   { id: "seongdong-sun-first", title: "서울숲 처음 5K", month: 12, day: 13, weekday: "일", time: "09:00", placeId: "seoul-forest", spot: "서울숲 방문자센터 앞", sido: "서울", city: "성동구", km: 5, paces: ["7:00", "7:30"], host: "숲길산책", going: 14, cap: 25, room: "", tags: ["주말", "초보 환영"], away: "9.8km", rain: { pop: 30, mm: 0.4 } },
@@ -108,7 +108,7 @@ export const NATION_MEETS: Meet[] = [
   nation("daegu-sincheon", "신천 둔치 저녁 7K", 9, "수", "19:30", "sincheon", "수성교 아래", "대구", "수성구", 7, 7, 12, ["평일 저녁"]),
   nation("daegu-suseongmot", "수성못 두 바퀴", 12, "토", "07:00", "suseongmot", "상화동산 앞", "대구", "수성구", 4, 10, 15, ["주말", "초보 환영"]),
   nation("incheon-songdo", "송도 센트럴파크 5K", 12, "토", "08:00", "songdo-central-park", "센트럴파크역 4번 출구", "인천", "연수구", 5, 11, 20, ["주말", "초보 환영"]),
-  nation("daejeon-gapcheon", "갑천 LSD 18K", 12, "토", "07:30", "gapcheon", "엑스포다리 아래", "대전", "유성구", 18, 11, 16, ["주말"]),
+  nation("daejeon-gapcheon", "갑천 롱런 18K", 12, "토", "07:30", "gapcheon", "엑스포다리 아래", "대전", "유성구", 18, 11, 16, ["주말"]),
   nation("ulsan-taehwa", "태화강 국가정원 7K", 13, "일", "08:00", "taehwagang", "십리대숲 입구", "울산", "중구", 7, 8, 15, ["주말"]),
   nation("sejong-lake", "세종호수공원 저녁 5K", 10, "목", "19:30", "sejong-lake", "수상무대 앞", "세종", "세종시", 5, 9, 15, ["평일 저녁", "초보 환영"]),
   nation("goyang-ilsan", "일산호수공원 10K", 13, "일", "07:30", "ilsan-lake", "한울광장 앞", "경기", "고양시", 10, 13, 20, ["주말"]),
@@ -117,7 +117,7 @@ export const NATION_MEETS: Meet[] = [
   nation("jeonju-jeonjucheon", "전주천 새벽 8K", 13, "일", "07:00", "jeonjucheon", "남천교 아래", "전북", "전주시", 8, 6, 12, ["주말"]),
   nation("jeonju-deokjin", "덕진공원 한 바퀴", 9, "수", "20:00", "deokjin-park", "연못 둘레길 입구", "전북", "전주시", 3, 7, 12, ["평일 저녁", "초보 환영"]),
   nation("gwangju-pungam", "풍암호수 두 바퀴", 10, "목", "19:30", "pungam-lake", "호수 산책로 입구", "전남광주", "서구", 5, 8, 15, ["평일 저녁"]),
-  nation("gwangju-yeongsan", "영산강 LSD 15K", 13, "일", "07:30", "yeongsangang-gwangju", "자전거길 쉼터", "전남광주", "광산구", 15, 6, 12, ["주말"]),
+  nation("gwangju-yeongsan", "영산강 롱런 15K", 13, "일", "07:30", "yeongsangang-gwangju", "자전거길 쉼터", "전남광주", "광산구", 15, 6, 12, ["주말"]),
   nation("gyeongju-bomun", "보문호 한 바퀴 8K", 12, "토", "08:00", "bomunho", "물너울교 앞", "경북", "경주시", 8, 9, 15, ["주말"]),
   nation("changwon-yongji", "용지호수 저녁 5K", 11, "금", "19:30", "yongji-lake", "호수 분수 앞", "경남", "창원시", 5, 7, 12, ["평일 저녁", "초보 환영"]),
   nation("jeju-aewol", "애월 해안 6K", 13, "일", "07:00", "aewol-coast", "한담해안산책로 입구", "제주", "제주시", 6, 6, 10, ["주말"]),
@@ -184,7 +184,7 @@ export const FEED = [
   { id: "f4", who: "여의도물개", when: "2시간 전", where: "여의도한강공원", area: "서울 영등포구", text: "물빛광장에서 반환해서 8km. 저녁엔 자전거가 많아서 안쪽 길로 뛰었어요.", km: "8.1", pace: "5:48", cheers: 11 },
   { id: "f5", who: "호수공원달리기", when: "4시간 전", where: "일산호수공원", area: "경기 고양시", text: "호수 두 바퀴 하고 왔어요. 한 바퀴 4.7km라 롱런 거리 맞추기 좋아요.", km: "9.4", pace: "6:15", cheers: 9 },
   { id: "f6", who: "광안새벽", when: "어제", where: "광안리해변", area: "부산 수영구", text: "해 뜨는 거 보면서 5km. 모래 말고 산책로 쪽이 훨씬 편해요.", km: "5.0", pace: "6:30", cheers: 14 },
-  { id: "f7", who: "갑천물총새", when: "어제", where: "갑천", area: "대전 유성구", text: "엑스포다리까지 갔다 오는 LSD 했어요. 다음 주 정모도 같은 길이에요.", km: "15.2", pace: "6:48", cheers: 6 },
+  { id: "f7", who: "갑천물총새", when: "어제", where: "갑천", area: "대전 유성구", text: "엑스포다리까지 갔다 오는 롱런 했어요. 다음 주 정모도 같은 길이에요.", km: "15.2", pace: "6:48", cheers: 6 },
   { id: "f8", who: "수성못오리", when: "2일 전", where: "수성못", area: "대구 수성구", text: "못 둘레가 2km쯤이라 인터벌 하기 좋아요. 처음 오시는 분 환영해요.", km: "6.0", pace: "5:55", cheers: 7 },
 ] as const;
 
@@ -221,7 +221,7 @@ export const ROOMS: Room[] = [
   { id: "busan-oncheon-room", name: "온천천 저녁 런", type: "동네", area: "부산 동래구", members: 29, host: "온천천물결", last: { who: "온천천물결", text: "수요일 7시 반에 봬요", time: "어제" }, unread: 0, sido: "부산" },
   { id: "daegu-room", name: "수성못 러너", type: "동네", area: "대구 수성구", members: 33, host: "수성못오리", last: { who: "수성못오리", text: "토요일 두 바퀴 같이 돌아요", time: "오전 8:40" }, unread: 0, sido: "대구" },
   { id: "incheon-room", name: "송도 주말 러너", type: "동네", area: "인천 연수구", members: 41, host: "송도갈매기", last: { who: "송도갈매기", text: "센트럴파크 한 바퀴가 2km쯤이에요", time: "어제" }, unread: 0, sido: "인천" },
-  { id: "daejeon-room", name: "갑천 러너", type: "동네", area: "대전 유성구", members: 52, host: "갑천물총새", last: { who: "갑천물총새", text: "LSD 끝나고 같이 아침 먹어요", time: "오전 7:55" }, unread: 0, sido: "대전" },
+  { id: "daejeon-room", name: "갑천 러너", type: "동네", area: "대전 유성구", members: 52, host: "갑천물총새", last: { who: "갑천물총새", text: "롱런 끝나고 같이 아침 먹어요", time: "오전 7:55" }, unread: 0, sido: "대전" },
   { id: "ulsan-room", name: "태화강 러너", type: "동네", area: "울산 중구", members: 26, host: "대숲바람", last: { who: "대숲바람", text: "십리대숲 길 정비 끝났대요", time: "어제" }, unread: 0, sido: "울산" },
   { id: "sejong-room", name: "세종 호수 러너", type: "동네", area: "세종 세종시", members: 30, host: "호수한바퀴", last: { who: "호수한바퀴", text: "목요일 저녁 처음 오시는 분 환영해요", time: "오후 12:30" }, unread: 0, sido: "세종" },
   { id: "goyang-room", name: "일산 호수 러너", type: "동네", area: "경기 고양시", members: 58, host: "호수공원달리기", last: { who: "호수공원달리기", text: "일요일 10K 페이스 조 나눴어요", time: "오전 9:18" }, unread: 0, sido: "경기" },

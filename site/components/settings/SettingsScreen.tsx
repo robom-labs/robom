@@ -271,7 +271,7 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
                   <circle cx="22" cy="64" r="4.5" fill="#1fbf75" stroke="#fff" strokeWidth="2" />
                 </svg>
                 <div className="st-merged-t">
-                  <b>지속주 35분</b>
+                  <b>템포런 35분</b>
                   <small><StoryDate iso="2026-12-03" /> 오후 7:12 · 망원한강공원</small>
                   <p className="st-merged-n"><span><b className="num">6.21</b>km</span><span><b className="num">35:02</b></span><span><b className="num">5:39</b>/km</span><span><b className="num">156</b>심박</span></p>
                   <p className="st-merged-src"><span><i style={{ background: "var(--blue)" }} />갤럭시 워치 · 거리·심박·시간</span><span><i style={{ background: "var(--coral)" }} />로봄 · 달린 길·구간·목표 페이스</span></p>
