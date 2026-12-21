@@ -10,6 +10,7 @@ import "@/components/train-week/parts/gym.css";
 import "@/components/train-week/pc/pc.css";
 import "@/components/train-week/tablet/tablet.css";
 import "@/components/train-week/mobile/mobile.css";
+import "@/components/train-week/mobile/plan-v3.css";
 
 export const metadata: Metadata = pageMeta({
   title: "내 플랜",

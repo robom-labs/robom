@@ -101,12 +101,12 @@ export function TodayV3() {
   const head = (
     <div className="t3-head">
       <p className="t3-date">{dateText}</p>
-      {pick && <button type="button" className="t3-now" onClick={() => setPick(null)}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" /></svg>지금</button>}
-      <button type="button" className="t3-dong" onClick={() => openOverlay("region")} aria-label={`동네 ${dongName}, 바꾸기`}>
+      {pick && <button type="button" className="t3-now" onClick={() => setPick(null)}><span className="t3-pill"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" /></svg>지금</span></button>}
+      <button type="button" className="t3-dong" onClick={() => openOverlay("region")} aria-label={`동네 ${dongName}, 바꾸기`}><span className="t3-pill">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 21c-4.5-5-6.5-8-6.5-11a6.5 6.5 0 0 1 13 0c0 3-2 6-6.5 11z" /><circle cx="12" cy="10" r="2.3" /></svg>
         <span>{dongName}</span>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
-      </button>
+      </span></button>
     </div>
   );
 

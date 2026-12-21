@@ -404,17 +404,18 @@ test("앱 틀은 묶음 4개(달리기·둘러보기·도움·나)의 메뉴·�
   const visible = visibleHtml(await (await render("/races/")).text());
   const side = visible.slice(visible.indexOf('<aside class="sh-side"'), visible.indexOf("</aside>"));
   const order = [...side.matchAll(/<a href="([^"]+)" class="sh-it"/g)].map((match) => match[1]);
-  // 결정 1: 플랜·훈련은 메뉴에서 "훈련" 하나(주소 /plan/ /train/ 그대로), 톡방은 모임 안, 고객센터는 "나" 묶음. 러닝 사전은 쪽이 생기면(14번) 도움에.
-  assert.deepEqual(order, ["/today/", "/plan/", "/log/", "/races/", "/places/", "/meet/", "/tools/", "/dict/", "/me/", "/settings/", "/help/"]);
+  // 시안 2판(PcA): 맨 위 내 사진 · 이름, 오늘 · 훈련 · 대회 · 모임 · 기록, 줄 하나, 도구 · 설정. 코스는 대회 안, 사전은 도구 안, 고객센터는 설정 안.
+  assert.deepEqual(order, ["/today/", "/plan/", "/races/", "/meet/", "/log/", "/tools/", "/settings/"]);
+  assert.match(side, /<a href="\/login\/" class="sh-sme" aria-label="로그인"/, "맨 위 내 사진(손님 = 로그인)");
   assert.match(side, /<a href="\/races\/" class="sh-it" aria-current="page"/);
-  assert.deepEqual([...side.matchAll(/<nav class="sh-grp" aria-label="([^"]+)"/g)].map((match) => match[1]), ["달리기", "둘러보기", "도움", "나"]);
+  assert.deepEqual([...side.matchAll(/<nav class="sh-grp" aria-label="([^"]+)"/g)].map((match) => match[1]), ["메뉴", "도움"]);
   assert.doesNotMatch(side, /class="sh-subs"/, "대회 쪽에서는 훈련·모임 안 칸을 펼치지 않음");
   const tabs = visible.slice(visible.indexOf('<nav class="sh-tabs"'));
   const tabBar = tabs.slice(0, tabs.indexOf("</nav>"));
-  assert.deepEqual([...tabBar.matchAll(/<a href="([^"]+)"/g)].map((match) => match[1]), ["/today/", "/plan/", "/log/", "/races/", "/meet/"], "아래 탭 5칸(가운데 기록)");
-  assert.match(tabBar, /<a href="\/log\/" class="sh-tab-rec"/, "가운데 = 기록(코랄)");
+  assert.deepEqual([...tabBar.matchAll(/<a href="([^"]+)"/g)].map((match) => match[1]), ["/today/", "/plan/", "/plan/?run=today", "/races/", "/meet/"], "아래 탭 5칸(가운데 ▶, 시안 2판)");
+  assert.match(tabBar, /<a href="\/plan\/\?run=today" class="sh-tab-run" aria-label="오늘 훈련 시작"/, "가운데 = ▶ 오늘 훈련 시작(코랄)");
   assert.doesNotMatch(tabBar, /<button|>전체</, '"전체" 칸 없음(⑲ — "나"로 합침)');
-  assert.equal(countOccurrences(tabBar, 'width="28" height="28"'), 5, "아래 탭 아이콘 28px");
+  assert.equal(countOccurrences(tabBar, 'width="24" height="24"'), 4, "아래 탭 아이콘 24px(시안 2판)");
   assert.doesNotMatch(visible, /class="sh-menu"/, "윗줄 메뉴 버튼은 없앰");
   assert.match(visible, /<a href="\/login\/" class="sh-me" aria-label="로그인" data-guest/, "윗줄 프로필(손님 = 로그인)");
   assert.match(visible, /aria-label="대회·장소·훈련 찾기"/);
@@ -756,7 +757,7 @@ test("QR·글꼴·아이콘 자산과 모바일 접근성 계약이 존재하며
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
   assert.match(css, /:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--coral\)/);
   // 디자인 토큰(PC_BRIEF §3)과 세 가지 틀 모양.
-  for (const token of ["--bg: #fff9f5", "--navy: #1d3047", "--sub: #5c6b80", "--coral: #f35f46", "--coral-strong: #d93d22", "--side-w: 248px", "--rail-w: 76px"]) assert.ok(css.includes(token), token);
+  for (const token of ["--bg: #fffdf9", "--navy: #1c2533", "--sub: #667080", "--coral: #f35f46", "--coral-strong: #d93d22", "--side-w: 248px", "--rail-w: 76px"]) assert.ok(css.includes(token), token);
   assert.match(css, /@media \(max-width: 1199px\)/);
   assert.match(css, /@media \(max-width: 767px\)/);
   assert.doesNotMatch(css, /\.ad-placeholder/);

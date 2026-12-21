@@ -2,6 +2,12 @@
 :root {
   color-scheme: light;
   --bg: #fffdf9;
+  /* 시안 2판(아침 트랙) 더한 것 */
+  --c-sun: #e8a21a;
+  --c-dim: #667080;
+  --c-veil: rgba(255, 253, 249, .96);
+  --sh-run: 0 6px 16px rgba(217, 61, 34, .32);
+  --c-dash: #c9c2ba;
   --card: #fff;
   --line: #ebe5de;
   --line-2: #efe6df;
@@ -63,15 +69,15 @@
   --c-on-accent: #fff;          /* 주 버튼 위 글자 */
 
   /* ── 글자 3단계 ── 옅은 회색은 큰 글자(20 이상)·꾸밈에만 */
-  --c-text: #1d3047;
+  --c-text: #1c2533;
   --c-text-2: #4a5a70;          /* 본문 회색, 종이 위 대비 6.7 */
   --c-text-3: #7a8799;          /* 옅은 회색 — 본문 금지 */
 
   /* ── 바탕 3단계 + 선 ── */
-  --c-bg: #fff9f5;              /* 종이 */
+  --c-bg: #fffdf9;              /* 종이 */
   --c-surface: #fff;            /* 카드 */
-  --c-sunken: #f3ebe5;          /* 눌린 칸·뼈대·꺼진 칸 */
-  --c-line: #eadfd6;
+  --c-sunken: #f5f0ea;          /* 눌린 칸·뼈대·꺼진 칸 */
+  --c-line: #ebe5de;
   --c-line-strong: #e7b7a9;     /* 보조 버튼 테두리(코랄 계열) */
   --c-hover: #fffaf7;
   --c-scrim: rgba(15, 26, 43, .5); /* 창 뒤 어둡게 */

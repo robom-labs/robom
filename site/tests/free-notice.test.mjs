@@ -193,13 +193,13 @@ test("open 에서 유료 · 결제 낱말 0: /support/ 설명 · 계정 지우�
 test("약관 알림 줄(#271 짝): TERMS_22_NOTICE 가 null 이면 없음 · 날짜가 있으면 한 줄 → /terms/ · 첫 화면 · 오늘에만", async () => {
   const { termsNoticeLine } = await import("../components/notice/terms-notice.ts");
   const legal = await import("../data/legal.ts");
-  // 두 갈래: 알리기 전(null) = 안 그림 · 알린 날이 있으면 "제목 · 시행일부터" 한 줄(시행일 = 알린 날 + 7일).
+  // 두 갈래: 알리기 전(null) = 안 그림 · 알린 날이 있으면 "시행일부터 제목" 한 줄(가운뎃점 없음)(시행일 = 알린 날 + 7일).
   assert.equal(termsNoticeLine(null), null, "알리기 전에는 아무것도 안 보임");
-  assert.equal(termsNoticeLine(legal.termsNotice("2026-12-20")), "이용약관이 바뀌어요 · 2026년 12월 27일부터");
+  assert.equal(termsNoticeLine(legal.termsNotice("2026-12-20")), "2026년 12월 27일부터 이용약관이 바뀌어요");
   const now = termsNoticeLine(legal.TERMS_22_NOTICE);
   if (legal.TERMS_22_NOTICE_POSTED === null) assert.equal(now, null);
   else {
-    assert.equal(now, `이용약관이 바뀌어요 · ${legal.koreanDateOf(legal.TERMS_22_NOTICE.effective)}부터`);
+    assert.equal(now, `${legal.koreanDateOf(legal.TERMS_22_NOTICE.effective)}부터 이용약관이 바뀌어요`);
     if (legal.TERMS_22_NOTICE_POSTED === "2026-12-14") assert.equal(now, "이용약관이 바뀌어요 · 2026년 12월 21일부터", "12/14 알림 · 12/21 시행");
   }
   // 알림 줄 글에 ㉒ 금지 낱말 0(§65-A ① · §65-4): 날짜를 여러 개 넣어 봐도 같다.

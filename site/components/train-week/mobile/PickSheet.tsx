@@ -8,8 +8,8 @@ import { dayTitle } from "./model";
 
 const KINDS = [["run", "러닝"], ["gym", "근력"]] as const;
 
-export function PickSheet({ api, date, onClose }: { api: TrainWeekApi; date: string; onClose: () => void }) {
-  const [kind, setKind] = useState<"run" | "gym">("run");
+export function PickSheet({ api, date, onClose, start = "run" }: { api: TrainWeekApi; date: string; onClose: () => void; start?: "run" | "gym" }) {
+  const [kind, setKind] = useState<"run" | "gym">(start);
   const tools = (
     <div className="twm-seg" role="group" aria-label="종류">
       {KINDS.map(([key, name]) => <button key={key} type="button" aria-pressed={kind === key} onClick={() => setKind(key)}>{name}</button>)}

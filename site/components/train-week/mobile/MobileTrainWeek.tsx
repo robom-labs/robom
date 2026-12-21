@@ -7,9 +7,9 @@ import { useBackClose } from "@/lib/back-close";
 import type { Selected, Tab, TrainWeekApi } from "@/lib/train-week/types";
 import { GymDetail, GymPanel, ProgramPanel, RecordLine, RunDetail, RunPanel, TrainTabs } from "../parts";
 import { PickSheet } from "./PickSheet";
+import { PickTiles, PlanV3 } from "./PlanV3";
 import { TodayDock } from "./TodayDock";
 import { TodayScreen } from "./TodayScreen";
-import { WeekList } from "./WeekList";
 
 type View = "home" | "today" | "detail";
 const DEPTH: Record<View, number> = { home: 0, today: 1, detail: 2 };
@@ -18,6 +18,11 @@ const BACK: Record<Tab, string> = { plan: "내 플랜", run: "목록", gym: "목
 export function MobileTrainWeek({ api }: { api: TrainWeekApi }) {
   const [today, setToday] = useState(false);
   const [pick, setPick] = useState<string | null>(null);
+  // 시안 2판: 내 플랜의 빈 날 ＋ → 여덟 칸(tiles), 근력을 고르면 근력 목록(list). 넣으면 아래 「○○를 넣었어요 되돌리기」.
+  const [pickMode, setPickMode] = useState<"tiles" | "list">("tiles");
+  const [put, setPut] = useState<string | null>(null);
+  useEffect(() => { if (!put) return; const timer = window.setTimeout(() => setPut(null), 6000); return () => window.clearTimeout(timer); }, [put]);
+  const openPick = useCallback((date: string | null) => { setPickMode("tiles"); setPick(date); }, []);
   // 되돌리기는 바꾼 뒤 6초(useTrainWeek). 탭을 바꾸면 바로 접고, 그 뒤 새로 바꾸면(달력 값이 달라지면) 다시 보여요.
   const [left, setLeft] = useState<TrainWeekApi["strip"] | null>(null);
   const root = useRef<HTMLDivElement>(null);
@@ -48,10 +53,11 @@ export function MobileTrainWeek({ api }: { api: TrainWeekApi }) {
   return (
     <div ref={root} className="twm" data-tw-device="mobile" data-ready={api.ready || undefined} data-view={view} onClickCapture={holdTabs}>
       <div className="twm-home" hidden={view === "today"} inert={!!pick}>
-        <RecordLine api={inner} layout="mobile" />
+        {tab !== "plan" && <RecordLine api={inner} layout="mobile" />}
         <TrainTabs api={inner} layout="mobile" />
         <div className="twm-body" hidden={view !== "home"}>
-          {tab === "plan" && <WeekList api={inner} picking={pick} onPick={setPick} />}
+          {tab === "plan" && <PlanV3 api={inner} onPick={openPick} />}
+          {tab === "plan" && <div className="t3p-rec"><RecordLine api={inner} layout="mobile" /></div>}
           {tab === "run" && <RunPanel api={inner} layout="mobile" />}
           {tab === "gym" && <GymPanel api={inner} layout="mobile" />}
           {tab === "program" && <ProgramPanel api={inner} layout="mobile" />}
@@ -64,12 +70,17 @@ export function MobileTrainWeek({ api }: { api: TrainWeekApi }) {
         )}
       </div>
       {view === "today" && <div inert={!!pick}><TodayScreen api={inner} onClose={() => setToday(false)} onPick={setPick} /></div>}
-      {view !== "today" && !pick && (
+      {put && api.canUndo && !pick && (
+        <div className="t3p-toast" role="status"><span>{put}{batchim(put) ? "을" : "를"} 넣었어요</span><button type="button" onClick={() => { api.undo(); setPut(null); }}>되돌리기</button></div>
+      )}
+      {view !== "today" && !pick && tab !== "plan" && (
         <div className="twm-foot">
           <TodayDock api={api} undo={api.canUndo && left !== api.strip} onOpen={() => { remember(); setToday(true); api.select(null); }} onPick={setPick} />
         </div>
       )}
-      {pick && <PickSheet api={api} date={pick} onClose={() => setPick(null)} />}
+      {pick && (tab === "plan" && pickMode === "tiles"
+        ? <PickTiles api={api} date={pick} onClose={() => setPick(null)} onGym={() => setPickMode("list")} onPut={setPut} />
+        : <PickSheet api={api} date={pick} start={tab === "plan" ? "gym" : "run"} onClose={() => setPick(null)} />)}
     </div>
   );
 }
@@ -116,3 +127,6 @@ function useScrollSpots(view: View, root: RefObject<HTMLDivElement | null>) {
   }, [view, root]);
   return { remember, forget };
 }
+
+/** 받침이 있으면 을, 없으면 를 */
+const batchim = (word: string) => { const code = word.charCodeAt(word.length - 1) - 0xac00; return code >= 0 && code <= 11171 && code % 28 !== 0; };

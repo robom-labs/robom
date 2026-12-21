@@ -52,7 +52,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
  *  러닝 코스는 대회 안(코스), 러닝 사전은 도구 안, 고객센터는 설정 안, 내 정보는 맨 위 사진. "나" 전체 메뉴(MeHub)는 NAV_GROUPS 그대로. */
 const byKey = (key: NavKey) => NAV_GROUPS.flatMap((group) => group.items).find((entry) => entry.key === key);
 export const NAV_SIDE: readonly (readonly NavItem[])[] = [
-  (["today", "train", "races", "meet", "log"] as const).map((key) => byKey(key)).filter((entry): entry is NavItem => Boolean(entry)).map((entry) => ({ ...entry, subs: undefined })),
+  (["today", "train", "races", "meet", "log"] as const).map((key) => byKey(key)).filter((entry): entry is NavItem => Boolean(entry)),
   [{ ...byKey("tools")!, label: "도구", also: ["dict"] }, { ...byKey("settings")!, also: ["help"] }],
 ];
 

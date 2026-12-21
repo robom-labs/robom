@@ -368,6 +368,7 @@ export const PRIVACY: LegalDocument = {
           ["robom:race-prefs", "대회 목록 보기 설정", "사이트 데이터를 지울 때"],
           ["robom:my-race:v1, robom:race-alerts:v1", "로그인 전 찜·알림", "로그아웃하거나 사이트 데이터를 지울 때"],
           ["robom:display:v1, robom:me-goals:v1", "화면 표시 설정, 로그인 전 목표 초안", "로그아웃하거나 사이트 데이터를 지울 때"],
+          ["robom.me.photo", "내가 고른 내 사진(이 기기에만 두고 서버로 보내지 않음)", "로그아웃하거나 사진을 지우거나 사이트 데이터를 지울 때"],
           ["robom:seen:v1", "방문 통계 자리(꺼짐): 이 탭에서 이미 본 적 있는지 · 이 탭에만", "탭을 닫을 때"],
           ["robom:insights:taste:v1", "사전 체험으로 연 분석 칸(옛 이름 robom:train:taste:v1도 같이 지움)", "로그아웃하거나 사이트 데이터를 지울 때"],
           ["robom:premium-notify:v1", "오픈 알림 받기 표시", "로그아웃하거나 사이트 데이터를 지울 때"],

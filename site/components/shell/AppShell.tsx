@@ -9,6 +9,7 @@ import "@/components/auth/auth.css";
 import "@/components/notice/terms-notice.css";
 import { MemberGate } from "@/components/auth/MemberGate";
 import { ShellAccount } from "@/components/auth/ShellAuth";
+import { MemberHint } from "@/components/auth/SessionHint";
 import { PREMIUM_STATUS_SHORT, PREMIUM_VISIBLE, SUPPORT_EMAIL } from "@/lib/site";
 import { RobomLogo, RobomMascot } from "../brand/RobomLogo";
 import { NavIcon, UtilIcon } from "../nav-icons";
@@ -23,6 +24,7 @@ import { NotifyBell } from "./NotifyBell";
 import { OverlayButton, ShortcutHint } from "./OverlayButton";
 import { OfflineBand } from "@/components/states/States";
 import { TermsNoticeBand } from "@/components/notice/TermsNoticeBand";
+import { PreviewBanner } from "./PreviewBanner";
 import { RegionPill } from "./RegionPill";
 import { ShellOverlays } from "./ShellOverlays";
 import AccountSync from "@/components/account/AccountSync";
@@ -102,7 +104,9 @@ export function AppShell({ active, children, preview = false, bleed = false, mai
             {PREMIUM_VISIBLE && <A className="sh-pm" href="/premium/" aria-label={`프리미엄 · ${PREMIUM_STATUS_SHORT}`} aria-current={active === "premium" ? "page" : undefined}><NavIcon name="premium" on size={17} />프리미엄<span>{PREMIUM_STATUS_SHORT}</span></A>}
           </div>
         </header>
-        {/* 시안 2판: 미리 보기 띠는 그리지 않는다(손님은 왼쪽 위 사람 동그라미 → 로그인). */}
+        {/* 시안 2판은 로그인한 회원 화면이라 띠가 없다. 손님(예시 러너를 보는 중)에게만 미리 보기 띠. */}
+        {preview && <MemberHint />}
+        {preview && <PreviewBanner />}
         <OfflineBand />
         {termsNotice && <TermsNoticeBand />}
         <main id="main" className={`sh-page${bleed ? " sh-page--bleed" : ""}${mainClassName ? ` ${mainClassName}` : ""}`}>{preview && active ? <MemberGate page={active}>{children}</MemberGate> : children}</main>

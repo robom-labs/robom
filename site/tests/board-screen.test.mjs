@@ -67,12 +67,12 @@ test("판정 한 곳(board-site): 첫 그림 = 숨김 · 서버 켜짐을 알면
   delete process.env.NEXT_PUBLIC_BOARD;
 });
 
-test("메뉴 자리: 모임 묶음 맨 위 게시판(gate) · 틀 · 나 메뉴가 gate 를 따름 · 폰 탭 이름만 대회·코스", () => {
+test("메뉴 자리: 모임 묶음 맨 위 게시판(gate) · 틀 · 나 메뉴가 gate 를 따름 · 탭 이름 대회", () => {
   const nav = src("components/shell/nav.tsx");
   assert.match(nav, /import \{ BOARD_SITE_OFF, type BoardGateName \} from "@\/lib\/live\/board-site";/, "메뉴는 작은 조각만 부름(모든 쪽에 실림)");
   assert.match(nav, /const BOARD_SUBS: readonly NavSub\[\] = !BOARD_SITE_OFF \? \[\{ key: "board", label: "게시판", href: "\/board\/", on: "board", gate: "board" \}\] : \[\];/);
   assert.match(nav, /item\("meet", "모임", "\/meet\/", \{ also: \["chat", "board"\], subs: \[\.\.\.BOARD_SUBS, \{ key: "meet"/, "게시판이 모임 묶음 맨 위");
-  assert.match(nav, /item\("races", "대회", "\/races\/", \{ tabLabel: "대회·코스" \}\)/, "PC · 태블릿 이름은 대회");
+  assert.match(nav, /item\("races", "대회", "\/races\/", \{ also: \["places"\] \}\)/, "폰 · PC 모두 이름은 대회(시안 2판), 코스는 대회 안");
   assert.doesNotMatch(src("lib/live/board-site.ts"), /^import /m, "board-site 는 아무것도 부르지 않음");
   const shell = src("components/shell/AppShell.tsx");
   assert.match(shell, /<SubLinks item=\{item\} active=\{active\} \/>/);
