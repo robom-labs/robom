@@ -35,7 +35,7 @@ test("묶음 4 서버 저장 스위치 · 앱 기록 올리기 · 쉬는 날 · 
 
 test("훈련 화면 파일(components/train-week · lib/train-week) 하나하나 → 내 플랜 · 훈련 · 훈련 화면 · 꺼짐 e2e 넷 모두", async () => {
   const files = ["components/train-week", "lib/train-week"].flatMap((dir) => readdirSync(new URL(`../${dir}/`, import.meta.url), { recursive: true }).filter((name) => /\.(tsx?|css)$/.test(name)).map((name) => `site/${dir}/${name}`));
-  assert.ok(files.length >= 40 && files.includes("site/components/train-week/pc/PcPlan.tsx") && files.includes("site/lib/train-week/types.ts"), `파일 ${files.length}개`);
+  assert.ok(files.length >= 40 && files.includes("site/components/train-week/pc/PcPlanV3.tsx") && files.includes("site/lib/train-week/types.ts"), `파일 ${files.length}개`);
   for (const path of files) {
     const result = await run(path);
     for (const script of ["e2e-page-plan.mjs", "e2e-page-train.mjs", "e2e-page-train-week.mjs", "e2e-page-save-off.mjs"]) assert.ok(result.scripts.includes(script), `${path} → ${result.mode}: ${script} 빠짐`);

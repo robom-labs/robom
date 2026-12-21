@@ -4,12 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import type { Selected, TrainWeekApi } from "@/lib/train-week/types";
 import { GymDetail, GymPanel, ProgramPanel, RecordLine, RunDetail, RunPanel, TrainTabs } from "../parts";
 import { PcPhone } from "./PcPhone";
-import { PcPlan } from "./PcPlan";
+import { PcPlanV3, PcSideV3 } from "./PcPlanV3";
 import { findGym } from "./payload";
 
 export function PcTrainWeek({ api }: { api: TrainWeekApi }) {
   /** 내 플랜에서 고른 날(없으면 오늘부터 훈련이 든 첫 날) */
   const [day, setDay] = useState<{ date: string } | null>(null);
+  const [pick, setPick] = useState<string | null>(null);
   const box = useRef<HTMLDivElement>(null);
   // 날을 누를 때마다(같은 날을 다시 눌러도) 그날 상세가 보이는 데까지만 굴려요.
   useEffect(() => { if (day) box.current?.querySelector(`.twp-day[data-date="${day.date}"]`)?.scrollIntoView({ block: "nearest" }); }, [day]);
@@ -33,11 +34,11 @@ export function PcTrainWeek({ api }: { api: TrainWeekApi }) {
     },
   });
   return (
-    <div ref={box} className="twp" data-tw-device="pc" data-ready={api.ready || undefined}>
+    <div ref={box} className="twp" data-tw-device="pc" data-ready={api.ready || undefined} data-tab={tab}>
       <div className="twp-main">
-        <RecordLine api={api} layout="pc" />
+        {tab === "run" && <RecordLine api={api} layout="pc" />}
         <TrainTabs api={api} layout="pc" />
-        {tab === "plan" && <PcPlan api={api} day={day?.date ?? null} onDay={(date) => setDay({ date })} />}
+        {tab === "plan" && <PcPlanV3 api={api} day={day?.date ?? null} onDay={(date) => { api.select(null); setDay({ date }); }} pick={pick} setPick={setPick} />}
         {tab === "run" && (
           <div className="twp-two">
             <div className="twp-list"><RunPanel api={listApi(run && { kind: "run", item: run, date: null })} layout="pc" /></div>
@@ -52,7 +53,7 @@ export function PcTrainWeek({ api }: { api: TrainWeekApi }) {
         )}
         {tab === "program" && <ProgramPanel api={api} layout="pc" />}
       </div>
-      <PcPhone api={api} onDay={pickDay} />
+      {tab === "plan" ? <PcSideV3 api={api} day={day?.date ?? null} onChange={(date) => setPick(date)} /> : <PcPhone api={api} onDay={pickDay} />}
     </div>
   );
 }
