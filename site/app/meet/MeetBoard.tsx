@@ -11,7 +11,10 @@ import {
 } from "@/components/meet/parts";
 import { OverlayButton } from "@/components/shell/OverlayButton";
 import { useQueryParam } from "@/components/auth/hooks";
-import { MeetFind, type FindMeet } from "@/components/meet/MeetFind";
+import { MeetFind, foundToMeet, type FindMeet } from "@/components/meet/MeetFind";
+import { listMeetupsNear, type FoundMeetup } from "@/lib/live/meet-find";
+import { regionsNear } from "@/lib/meet-find";
+import { findRegion } from "@/data/regions";
 import { useLiveDb } from "@/components/meet/live-db";
 import { useWhere } from "@/lib/here";
 import { usePreviewStateParam } from "@/components/meet/preview-state";
@@ -170,7 +173,19 @@ export function MeetBoard() {
   const seen = new Set<string>();
   const allMeets: FindMeet[] = [...created, ...src.local, ...src.near, ...src.nation].filter((meet) => (seen.has(meet.id) ? false : (seen.add(meet.id), true)));
   // 시안 목록: 내가 만든 것 · 내 동네 · 가까운 동네만(다른 시·도는 빼요).
-  const listMeets = allMeets.filter((meet) => !cancelled.includes(meet.id)).filter((meet) => created.some((item) => item.id === meet.id) || src.local.some((item) => item.id === meet.id) || src.near.some((item) => item.id === meet.id));
+  // 회원(시안 2판 MeetA): 내 동네 둘레 시·군·구 이름만 보내 list_meetups_in → 목록에 더함(좌표는 안 보냄).
+  const findDb = live?.db ?? liveDb ?? null;
+  const homeKey = live ? live.me.regionKey : "";
+  const [found, setFound] = useState<FoundMeetup[]>([]);
+  useEffect(() => {
+    const home = src.live && findDb && homeKey ? findRegion(homeKey) : null;
+    if (!home || !findDb) return;
+    let alive = true;
+    void listMeetupsNear(findDb, regionsNear({ lat: home.lat, lng: home.lng, key: home.key }, null)).then((result) => { if (alive && result.ok) setFound(result.data); });
+    return () => { alive = false; };
+  }, [src.live, findDb, homeKey]);
+  const foundMeets = found.filter((row) => row.status === "recruiting" || row.status === "confirmed").map((row) => foundToMeet(row)).filter((meet) => !allMeets.some((item) => item.id === meet.id));
+  const listMeets = [...allMeets.filter((meet) => created.some((item) => item.id === meet.id) || src.local.some((item) => item.id === meet.id) || src.near.some((item) => item.id === meet.id)), ...foundMeets].filter((meet) => !cancelled.includes(meet.id));
   const sideMeet = opened ?? listMeets[0] ?? null;
   const isJoined = (meet: FindMeet) => joined.has(meet.id) || meet.mine === "going" || meet.mine === "host" || created.some((item) => item.id === meet.id);
   const openMeet = (meet: FindMeet) => { setOpened(meet); setSheetOpen(true); };

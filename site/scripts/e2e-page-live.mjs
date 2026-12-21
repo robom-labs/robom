@@ -259,8 +259,10 @@ try {
     await open(page, "/meet/", ".mb-live .m3-list");
     assert.doesNotMatch(await page.locator("main").innerText(), /피리/, "회원 정모: 예시 러너 없음");
     await page.locator(".m3-make").first().click();
+    await page.locator("dialog.ui-modal[open] .mk-card").first().click();
     await page.locator(".mk-sheet").waitFor();
     await page.locator(".mk-x").click();
+    await page.keyboard.press("Escape");
     await settled(page);
     await open(page, "/meet/chat/", ".mb-live .t3k");
     assert.equal((await page.locator('.mt-tabs a[aria-current="page"]').innerText()).replace(/\d+/g, "").trim(), "톡", "톡 탭 켜짐");

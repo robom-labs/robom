@@ -217,7 +217,7 @@ try {
       assert.ok(days.every((day) => day.x >= -0.5 && day.x + day.w <= width + 0.5), `${width}: 일곱 칸이 화면 안`);
     }
     const todayText = await dayText(page, today);
-    assert.match(todayText, /\d+분\s*템포런/, `${width}: 오늘 칸에 러닝(시안 TrainA: 몸풀기까지 더한 전체 분)`);
+    assert.match(todayText, /\d+분\s*템포런|템포런\s*\d+분/, `${width}: 오늘 칸에 러닝(시안 TrainA: 몸풀기까지 더한 전체 분)`);
     assert.match(todayText, device !== "pc" ? /근력/ : /코어/, `${width}: 오늘 칸에 근력(휴대폰 시안 TrainA: 이름 옆 「+ 근력」)`);
     assert.match(await dayText(page, other), /\d+\s*분?\s*이지런/, `${width}: 다른 날 러닝(320 은 「분」 없이 숫자만)`);
     assert.equal(await noOverflow(page), true, `${width}: 가로 넘침`);

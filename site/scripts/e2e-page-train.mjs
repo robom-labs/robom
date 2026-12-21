@@ -191,8 +191,8 @@ try {
   for (const [width, height] of [[1440, 900], [820, 1180], [390, 844]]) {
     const { context, page, errors } = await newPage(width, height, { [ME_KEY]: ME });
     await open(page, "/train/#yasso-800");
-    if (width < 1180) {
-      // 휴대폰 · 태블릿(시안 2판 TrainC): 큰 고리 상세 → [요일에 넣기] → 고른 날에 진짜 저장
+    if (width < 768) {
+      // 휴대폰(시안 2판 TrainC): 큰 고리 상세 → [요일에 넣기] → 고른 날에 진짜 저장
       const phoneDetail = page.locator(".t3d").filter({ visible: true }).first();
       await phoneDetail.waitFor();
       assert.equal(await page.locator("dialog[open]").count(), 0, `${width}: 옛 훈련법 창은 안 뜸`);
@@ -225,13 +225,13 @@ try {
     // 22-P1(§65-1) 대회 속도 훈련: 잠금 · 프리미엄 글 없이 페이스 숫자와 [담기].
     await page.goto("about:blank"); // 같은 쪽의 # 만 바꾸면 새로 불러오지 않아서
     await open(page, "/train/#race-pace-run");
-    const detail = page.locator(width < 1180 ? ".t3d" : ".tw-det").filter({ visible: true }).first();
+    const detail = page.locator(width < 768 ? ".t3d" : ".tw-det").filter({ visible: true }).first();
     await detail.waitFor();
     assert.match(await detail.innerText(), /대회 페이스/, `${width}: 대회 속도 훈련이 열림`);
     assert.equal(await page.locator("main [data-locked], main .tr-lock, main .tr-locked-t").count(), 0, `${width}: 대회 속도 훈련 잠금 없음`);
     assert.match(await detail.innerText(), /\d:\d\d\/km/, `${width}: 대회 속도 훈련 페이스 숫자`);
     assert.doesNotMatch(await detail.innerText(), /프리미엄/, `${width}: 상세에 프리미엄 없음`);
-    assert.equal(await detail.getByRole("button", { name: width < 1180 ? /^오늘 하기$/ : /^(폰|오늘)에 담기$/ }).count(), 1, `${width}: 대회 속도 훈련 담기`);
+    assert.equal(await detail.getByRole("button", { name: width < 768 ? /^오늘 하기$/ : /^(폰|오늘)에 담기$/ }).count(), 1, `${width}: 대회 속도 훈련 담기`);
 
     // 옛 주소 조각: 탭 이름이 바뀌었어도 제자리로, 모르는 조각은 러닝
     for (const [hash, name] of [["#strength", "근력"], ["#gym", "근력"], ["#program", "프로그램"], ["#diet", "러닝"], ["#없는-훈련", "러닝"]]) {

@@ -158,8 +158,9 @@ try {
       const items = find.locator(".cr-list li");
       assert.equal(await items.count(), 3, `${width}: 가까운 모임 셋`);
       assert.equal(await find.locator(".cr-map").count(), 1, `${width}: 모임 지도`);
-      const out = items.filter({ has: page.locator('.cr-join[aria-pressed="false"]') }).first();
-      const name = (await out.locator(".cr-name b").innerText()).trim();
+      const first = items.filter({ has: page.locator('.cr-join[aria-pressed="false"]') }).first();
+      const name = (await first.locator(".cr-name b").innerText()).trim();
+      const out = items.filter({ hasText: name }).first(); // 누른 뒤에도 같은 줄(눌림 조건으로 다시 찾지 않게)
       await out.locator(".cr-join").click();
       assert.equal(await out.locator(".cr-join").getAttribute("aria-pressed"), "true", `${width}: 들어감`);
       assert.match(await page.locator(".cr-toast").innerText(), new RegExp(`${name}에 들어갔어요`), `${width}: 들어갔어요 알림`);
