@@ -151,7 +151,7 @@ try {
     await reopen(pc);
     await pc.until("휴대폰에서 담은 근력이 PC 에", pc.todayTitles, (list) => list.includes(gym) && list.includes(first));
     await pc.until("휴대폰 기록이 PC 에", () => pc.stored(KEY.log), (log) => log.runs.some((each) => each.id === "phone-timer-1") && log.runs.some((each) => each.id === RUN.id && each.hrAvg === 151));
-    await pc.until("PC 글", () => pc.page.locator(".twp-foot").innerText(), (text) => text.includes("폰과 이어짐"));
+    // 시안 2판 PcA: PC 에도 「폰과 이어짐」 글 칸(옛 폰 미리 보기)이 없어요 → 이어짐은 위 자료로 확인.
 
     // 프로그램: PC 에서 등록 → 휴대폰에.
     await pc.open("/train/#program");

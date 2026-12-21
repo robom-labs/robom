@@ -113,7 +113,7 @@ export function CrewPage({ crew, joined, onJoin, onLeave, onTalk, onClose }: {
         <div className="cr-pic"><Scene i={sceneOf(room.name)} size={96} /></div>
         <h2 className="cr-h">{room.name}</h2>
         <p className="cr-area">{shortPlace(place.name)}</p>
-        <div className="cr-people" aria-label={`${room.members}명`}>
+        <div className="cr-people" role="img" aria-label={`${room.members}명`}>
           {Array.from({ length: people }, (_, index) => <Scene key={index} i={index + sceneOf(room.id)} size={36} round />)}
         </div>
         {meet && (

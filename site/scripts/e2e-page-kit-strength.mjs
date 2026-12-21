@@ -264,6 +264,7 @@ try {
     await page.goto(`${baseUrl}/train/`, { waitUntil: "load" });
     await page.locator(".tw-run .tw-row").first().getByRole("button", { name: /에 담기$/ }).click();
     await page.setViewportSize({ width: 390, height: 844 }); // 시작은 휴대폰 크기에서만
+    await page.goto(`${baseUrl}/plan/`, { waitUntil: "load" }); // 시안 2판 TrainA: 휴대폰 [시작]은 내 플랜 오늘 칸에
     await page.locator('main a[href*="?run=today-"]').filter({ visible: true }).first().click();
     const runner = page.locator('.sq[role="dialog"]');
     const planRow = (title) => runner.locator('.sq-plan > li[data-kind="strength"]').filter({ has: page.locator(`.sq-plan-t:text-is("${title}")`) });

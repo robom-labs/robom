@@ -394,7 +394,9 @@ try {
     // 찾기 두 글자부터("분당" → 성남시) · "부산" → 구·군 → 해운대구(동 목록이 있으면 "해운대구 전체") → 바로 고정 · 알약 = 구 이름 · 새로 열어도 유지.
     // 시안 2판 FrameA: 윗줄 알약은 숨김 → 오늘 화면의 동네 칩으로 연다(윗줄 알약은 숨은 채 글만 따라 바뀜).
     await open(page, "/today/");
-    await page.locator('main .t3-dong, main [data-overlay="region"]').filter({ visible: true }).first().click();
+    const dongChip = page.locator('main .t3-dong, main [data-overlay="region"]').filter({ visible: true }).first();
+    await dongChip.waitFor({ timeout: 15000 }).catch(async () => { throw new Error(`동네 칩 없음 ${page.url()} :: ${(await page.locator("main").innerText().catch(() => "")).slice(0, 200)}`); });
+    await dongChip.click();
     const picker = page.locator("dialog[open]");
     await picker.locator(".rg-find").waitFor();
     const pop = await picker.boundingBox();
