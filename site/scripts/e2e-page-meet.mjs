@@ -407,7 +407,7 @@ try {
 
         // 몰래 모드(§55-2): 엑셀 표 테마 → 탭 제목·아이콘이 문서처럼, 글자 진하기, 배경 숨기기, Esc 두 번 가림막, 새로 고쳐도 그대로.
         const title = await page.title();
-        const stealthSet = async () => { await page.locator(".mc-stealthbtn").click(); const dlg = page.locator("dialog.ui-modal[open]"); await dlg.waitFor(); return dlg; };
+        const stealthSet = async () => { await page.locator(".t3k-dots").filter({ visible: true }).first().click(); await page.locator('.t3k-sheet-row:has-text("몰래 모드")').click(); const dlg = page.locator("dialog.ui-modal[open]"); await dlg.waitFor(); return dlg; };
         let set = await stealthSet();
         assert.equal(await set.locator(".ms-theme").count(), 4, `${width}: 테마 4개`);
         await set.locator('.ms-theme[data-theme="excel"]').click();
