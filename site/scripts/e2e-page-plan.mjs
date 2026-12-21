@@ -244,7 +244,7 @@ try {
     await page.keyboard.press("Enter");
     const picker = page.locator('[role="dialog"], .twt-drawer').filter({ visible: true }).first();
     await picker.waitFor();
-    const pick = picker.getByRole("button", { name: /템포런.*담기$/ }).filter({ visible: true }).first();
+    const pick = picker.getByRole("button", { name: /템포런(.*담기)?$/ }).filter({ visible: true }).first(); // 폰 · 태블릿(TrainA 고르기 판)은 이름 칸
     await pick.focus();
     assert.equal(await pick.evaluate((el) => document.activeElement === el), true, `${width}: 고르기 판 단추에 초점`);
     await page.keyboard.press("Enter");

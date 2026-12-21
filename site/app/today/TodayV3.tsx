@@ -133,9 +133,11 @@ export function TodayV3() {
     </button>
   );
 
+  // 기다림 → 날씨 화면은 key 를 달리해 통째로 갈아요. 같은 자리의 같은 태그(동네 칩 button ↔ 옷차림 띠 button)를
+  // React 가 이어 쓰면 브라우저가 그 단추가 크게 움직였다고 재서(CLS) 화면은 그대로인데 밀림 점수가 올라가요.
   if (!view) {
     return (
-      <div className="t3">
+      <div className="t3" key="wait">
         <h1 className="sr-only">오늘</h1>
         <SequenceHost />
         {head}
@@ -147,7 +149,7 @@ export function TodayV3() {
   }
 
   return (
-    <div className="t3">
+    <div className="t3" key="ready">
       <h1 className="sr-only">오늘</h1>
       <SequenceHost />
       <div className="t3-main">
