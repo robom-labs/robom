@@ -454,7 +454,7 @@ try {
     const order = await hub.evaluate((root) => [...root.children].map((node) => node.className || node.tagName).filter((name) => name !== "sr-only"));
     assert.deepEqual(order.map((name) => String(name).split(" ")[0]), ["me-hub-card", "nb", "me-hub-mine", "sf", "me-hub-menu", "me-hub-foot"], `"나" 순서 ${JSON.stringify(order)}`);
     for (const label of ["러닝 코스", "톡방", "러닝 도구", "러닝 사전"]) assert.equal(await hub.locator(`.me-hub-menu a:has-text("${label}")`).count(), 1, `전체 메뉴: ${label}`);
-    assert.equal(await hub.locator('.me-hub-menu a[href="/today/"], .me-hub-menu a[href="/races/"], .me-hub-menu a[href="/plan/"], .me-hub-menu a[href="/meet/"], .me-hub-menu a[href="/log/"]').count(), 0, "아래 탭 칸은 전체 메뉴에 없음");
+    assert.equal(await hub.locator('.me-hub-menu a[href="/today/"], .me-hub-menu a[href="/train/"], .me-hub-menu a[href="/races/"], .me-hub-menu a[href="/meet/"]').count(), 0, "(시안 2판 TabA: 오늘 · 훈련 · 대회 · 모임) 아래 탭 칸은 전체 메뉴에 없음");
     // ㉒ §65-3: open 단계에는 "나" 화면에도 프리미엄 칸이 없다(paid 일 때만).
     for (const href of ["/settings/", "/help/", ...(premiumVisible ? ["/premium/"] : [])]) assert.equal(await hub.locator(`.me-hub-foot a[href="${href}"]`).count(), 1, `설정 줄: ${href}`);
     if (!premiumVisible) assert.equal(await hub.locator('a:has-text("프리미엄"), a[href="/premium/"]').count(), 0, "open: 나 화면에 프리미엄 없음");

@@ -499,8 +499,7 @@ try {
       // 목록은 미리 그린 HTML(처음 2개)로 먼저 뜨고, 붙은 뒤 이 브라우저에 둔 "들어간 방"으로 바뀐다.
       await page.waitForFunction(() => document.querySelectorAll(".t3k-list .t3k-row").length === 1, null, { timeout: 10_000 });
       assert.equal(await page.locator(".t3k-list .t3k-row", { hasText: "마포 한강 러너" }).count(), 0, `${width}: 나간 방`);
-      // 머리 설명 줄은 지움(3-1 C) — 참여 수는 내 톡방 아래 한도 막대.
-      assert.match(await page.locator('section[aria-label="내 톡방"] .mt-limit').innerText(), /톡방 참여[\s\S]*1 \/ 3개/);
+      // 시안 2판 MeetC: 목록에 한도 막대 없음(한도는 넘칠 때 창으로, 아래 한도 창 시험).
 
       // 방 창에서 들어가기(규칙 동의). 추천 대회방 하나 들어가면 2개, 공식 동네방은 한도에 안 셈, 크루방 하나 더(3개) 뒤 하나 더는 한도 창.
       const joinRoom = async (id) => {

@@ -238,7 +238,7 @@ try {
       assert.ok(await rpcCalls(page, "list_room_groups") >= 1, `${width}: 목록은 list_room_groups`);
       assert.equal(await page.evaluate(() => window.__liveCalls.filter((call) => call.from === "chat_messages").length), 0, `${width}: 안 읽은 수를 방마다 따로 세지 않음`);
       assert.equal(await page.locator(".mc-head .ui-head-meta").count(), 0, `${width}: 톡방 머리 설명 줄 없음`);
-      await page.locator('.ui-head-actions button:has-text("방 만들기")').click();
+      await page.locator(".t3k-new").filter({ visible: true }).first().click(); // 시안 2판 MeetC: 위 [+]
       const crew = page.locator("dialog.ui-modal[open]");
       await crew.waitFor();
       assert.match(await crew.locator(".mc-crew-rules").innerText(), /만든 사람 포함 3명이면 열림/, `${width}: 스위치 꺼짐 = 옛 3명`);
@@ -269,7 +269,7 @@ try {
     // ── 3) 회원 · 스위치 켜짐(min 1): 글이 서버 값을 따라감 · 혼자인 방에서 말하기 ──
     await withPage(width, height, { signedIn: true, roomMin: 1 }, async (page) => {
       await open(page, "/meet/chat/", ".t3k-row-in");
-      await page.locator('.ui-head-actions button:has-text("방 만들기")').click();
+      await page.locator(".t3k-new").filter({ visible: true }).first().click(); // 시안 2판 MeetC: 위 [+]
       const crew = page.locator("dialog.ui-modal[open]");
       await crew.locator(".mc-crew-rules", { hasText: "만들면 바로 열림" }).waitFor();
       assert.doesNotMatch(await crew.locator(".mc-crew-rules").innerText(), /3명|1:1/, `${width}: 1명부터면 3명 글 없음`);
