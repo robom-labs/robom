@@ -172,6 +172,7 @@ try {
     await putRun(pc, 0);
     await pc.page.waitForTimeout(3500);
     await reopen(pc);
+    await pc.open("/train/"); // 시안 2판 PcA: 오른쪽 폰 칸(글 줄)은 러닝 · 근력 탭에서만
     await pc.until("PC 글 '이 PC에만 저장'", () => pc.page.locator(".twp-foot").innerText(), (text) => text.includes("이 PC에만 저장"));
     assert.ok(backend.calls.includes("is_admin"), "운영자인지만 물어봄");
     assert.deepEqual(backend.writes(), [], "서버로 보내는 것 0");

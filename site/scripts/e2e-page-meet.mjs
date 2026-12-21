@@ -493,9 +493,9 @@ try {
 
       // 나가기 확인 → 같은 탭이면 톡방 목록으로, 그 방이 빠지고 1개 참여.
       await page.locator('.mc-info button:has-text("나가기")').click();
-      const leave = page.locator("dialog.ui-modal[open]");
-      assert.match(await leave.locator("h2").innerText(), /마포 한강 러너에서 나갈까요\?/);
-      await Promise.all([page.waitForURL(/\/meet\/chat\/$/), leave.locator('.ui-btn--primary:has-text("나가기")').click()]);
+      const leave = page.locator('.t3k-ask-wrap [role="alertdialog"]'); // 시안 2판 MeetC: 묻는 판 「방에서 나갈까요」
+      assert.match(await leave.locator("h2").innerText(), /방에서 나갈까요/);
+      await Promise.all([page.waitForURL(/\/meet\/chat\/$/), leave.locator('.m3-ask-yes').click()]);
       // 목록은 미리 그린 HTML(처음 2개)로 먼저 뜨고, 붙은 뒤 이 브라우저에 둔 "들어간 방"으로 바뀐다.
       await page.waitForFunction(() => document.querySelectorAll(".t3k-list .t3k-row").length === 1, null, { timeout: 10_000 });
       assert.equal(await page.locator(".t3k-list .t3k-row", { hasText: "마포 한강 러너" }).count(), 0, `${width}: 나간 방`);

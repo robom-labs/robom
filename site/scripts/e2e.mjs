@@ -396,7 +396,10 @@ try {
     await open(page, "/today/");
     const dongChip = page.locator('main .t3-dong, main [data-overlay="region"]').filter({ visible: true }).first();
     await dongChip.waitFor({ timeout: 15000 }).catch(async () => { throw new Error(`동네 칩 없음 ${page.url()} :: ${(await page.locator("main").innerText().catch(() => "")).slice(0, 200)}`); });
-    await dongChip.click();
+    await dongChip.click({ timeout: 10000 }).catch(async (error) => {
+      const moves = await dongChip.evaluate(async (node) => { const out = []; for (let n = 0; n < 8; n += 1) { await new Promise((ok) => requestAnimationFrame(ok)); const box = node.getBoundingClientRect(); out.push(`${Math.round(box.x)},${Math.round(box.y)} sh${document.documentElement.scrollHeight} sy${Math.round(scrollY)}`); } return out.join(" | "); });
+      throw new Error(`동네 칩이 멈추지 않음 ${page.url()} :: ${moves}\n${error.message.slice(0, 200)}`);
+    });
     const picker = page.locator("dialog[open]");
     await picker.locator(".rg-find").waitFor();
     const pop = await picker.boundingBox();

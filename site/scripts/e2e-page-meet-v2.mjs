@@ -233,7 +233,7 @@ try {
       await open(page, "/meet/chat/", ".t3k-row-in");
       const row = page.locator(".t3k-list .t3k-row", { hasText: "망원 새벽 크루" });
       await row.locator(".t3k-t small", { hasText: "장갑 챙길게요" }).waitFor();
-      assert.equal((await row.locator(".t3k-t small").innerText()).trim(), "연남토끼: 장갑 챙길게요", `${width}: 마지막 말 한 줄`);
+      assert.equal((await row.locator(".t3k-t small").innerText()).trim(), "장갑 챙길게요", `${width}: 마지막 말 한 줄(시안 2판 MeetC: 말만)`);
       assert.equal((await row.locator(".t3k-badge").innerText()).trim(), "3", `${width}: 안 읽은 수(서버 묶음)`);
       assert.ok(await rpcCalls(page, "list_room_groups") >= 1, `${width}: 목록은 list_room_groups`);
       assert.equal(await page.evaluate(() => window.__liveCalls.filter((call) => call.from === "chat_messages").length), 0, `${width}: 안 읽은 수를 방마다 따로 세지 않음`);
