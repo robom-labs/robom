@@ -147,10 +147,10 @@ export function MiniMap({ place, spot, height = 132 }: { place: Place; spot: str
         <path d="M0 2 C -10 -10, -13 -14, -13 -22 a13 13 0 0 1 26 0 c0 8-3 12-13 24z" fill="#e2401f" stroke="#fff" strokeWidth="2.5" />
         <circle cx="0" cy="-22" r="4.6" fill="#fff" />
       </g>
-      <g transform="translate(12 112)">
+      {spot && <g transform="translate(12 112)">
         <rect width={Math.min(200, 30 + spot.length * 14.5)} height="20" rx="10" fill="#fff" />
         <text x="12" y="14" fontSize="13.5" fontWeight="800" fill="#1d3047">{spot}</text>
-      </g>
+      </g>}
     </svg>
   );
 }

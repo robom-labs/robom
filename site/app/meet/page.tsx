@@ -6,6 +6,8 @@ import { TalkDock } from "@/components/talk/TalkDock";
 import { MeetBoard } from "./MeetBoard";
 import "./meet.css";
 import "./find.css";
+import "./meet-v3.css";
+import "@/components/train-week/mobile/plan-v3.css";
 
 export const metadata: Metadata = pageMeta({
   title: "모임 · 동네 정모",

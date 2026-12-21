@@ -25,6 +25,7 @@ import { useLiveMeet } from "@/components/meet/live";
 import { MeetCreate } from "@/components/meet/MeetCreate";
 import { Sheet } from "@/components/meet/Sheet";
 import { SpotMap } from "@/components/meet/SpotMap";
+import { MeetList, MeetPage } from "@/components/meet/MeetV3";
 import {
   DEFAULT_MEET, HOME, PREVIEW_UNREAD, MEET_RULES, PREVIEW_JOINED_MEETS, PREVIEW_JOINED_ROOMS, ROOM_LIMIT, ROOM_LIMIT_PREMIUM,
   RUN_LIMIT, RUN_LIMIT_PREMIUM, meetPlace, meetPreview, whenOf, type Meet,
@@ -87,13 +88,14 @@ function useJoin(src: MeetSource) {
     };
     return { joined: mine, toggle, going: (meet: Meet) => meet.going };
   }
-  const toggle = (meet: Meet) => {
+  // quiet: 정모 상세(시안 2판)는 「참석을 뺐어요 되돌리기」를 스스로 띄우므로 옛 한 줄 알림을 겹치지 않는다.
+  const toggle = (meet: Meet, quiet = false) => {
     setJoined((prev) => {
       const next = new Set(prev);
       if (next.has(meet.id)) next.delete(meet.id); else next.add(meet.id);
       return next;
     });
-    toast(joined.has(meet.id) ? `참석 취소 · ${meet.title}` : `참석 · ${meet.title}`);
+    if (!quiet) toast(joined.has(meet.id) ? `참석 취소 · ${meet.title}` : `참석 · ${meet.title}`);
   };
   const going = (meet: Meet) => meet.going + (joined.has(meet.id) ? 1 : 0) - (PREVIEW_JOINED_MEETS.includes(meet.id) ? 1 : 0);
   return { joined, toggle, going };
@@ -141,7 +143,7 @@ export function MeetBoard() {
   const { joined, toggle: toggleJoin, going } = useJoin(src);
   // 손님 문(3-1 B-9): 로그인 창구가 붙은 빌드에서 손님이 정모 열기 · 참석을 누르면 그 자리에서 로그인 시트.
   const askLogin = useGuestAsk(src.live);
-  const toggle = (meet: Meet) => { if (askLogin("정모에 참석하려면")) return; toggleJoin(meet); };
+  const toggle = (meet: Meet, quiet = false) => { if (askLogin("정모에 참석하려면")) return; toggleJoin(meet, quiet); };
   const selected: FindMeet | undefined = opened ?? undefined;
   const seen = new Set<string>();
   const allMeets: FindMeet[] = [...created, ...src.local, ...src.near, ...src.nation].filter((meet) => (seen.has(meet.id) ? false : (seen.add(meet.id), true)));
@@ -193,11 +195,14 @@ export function MeetBoard() {
 
   return (
     <>
+      {/* 시안 2판: 폰은 제목 줄 없이 [정모 | 톡 | 피드] 칸부터. 제목 · 동네 · 정모 열기 줄은 PC(1024~)와 내 정모에서만. */}
+      <div className={mine ? "m3-head-mine" : "m3-head"}>
       <PageHeader
         title={mine ? "내 정모" : tab === "meet" ? "정모" : "피드"}
         meta={<OverlayButton overlay="region" className="mf-base" aria-label={`기준 ${baseLabel} · 바꾸기`}><IcPin size={15} /><span className="nowrap">{baseLabel}</span></OverlayButton>}
         action={<button type="button" className={buttonClass({ variant: "primary" })} onClick={openCreate} disabled={state !== "normal"}><IcPlus size={16} />정모 열기</button>}
       />
+      </div>
 
       {live && <LiveStatus live={live} />}
       {state === "sanction" && <SanctionBar appealed={appealed} info={live ? sanctionInfo(live) : meetPreview(clock).SANCTION_PREVIEW} onAppeal={() => { if (live) { setAppealOpen(true); return; } setAppealed(true); toast("이의 신청 · 7일 안 결과 알림"); }} />}
@@ -207,12 +212,15 @@ export function MeetBoard() {
       {!mine && (
         <nav className="mt-tabs" aria-label="모임 보기">
           <button type="button" aria-current={tab === "meet" ? "page" : undefined} onClick={() => setTab("meet")}>정모</button>
+          <A href="/meet/chat/">톡{unreadTotal > 0 && <span className="mt-badge" aria-label={`안 읽은 톡 ${unreadTotal}`}>{unreadTotal}</span>}</A>
           <BoardTabLink onFeed={() => setTab("feed")} />
           <button type="button" aria-current={tab === "feed" ? "page" : undefined} onClick={() => setTab("feed")}>피드</button>
         </nav>
       )}
 
-      {tab === "meet" || mine ? (
+      {tab === "meet" && !mine && !guestView ? (
+        <MeetList meets={allMeets.filter((meet) => created.some((item) => item.id === meet.id) || src.local.some((item) => item.id === meet.id) || src.near.some((item) => item.id === meet.id))} isJoined={isJoined} onOpen={openMeet} onCreate={openCreate} canCreate={state === "normal"} />
+      ) : tab === "meet" || mine ? (
         <MeetFind mode={src.live ? "member" : guestView ? "guest" : "preview"} meets={allMeets} going={going} isJoined={isJoined}
           db={live?.db ?? liveDb ?? null} homeKey={live ? live.me.regionKey : `${src.home.sido} ${src.home.city}`} mine={mine}
           onOpen={openMeet} onCreate={openCreate} canCreate={state === "normal"} />
@@ -298,8 +306,11 @@ export function MeetBoard() {
         toast(`정모 열림 · 모집 중 1/${meet.cap} · ${MEET_RULES.minPeople}명부터 진행`);
       }} />
 
+      {sheetOpen && selected && !mine && (
+        <MeetPage meet={selected} joined={isJoined(selected)} going={going(selected)} onToggle={() => toggle(selected, true)} onClose={() => setSheetOpen(false)} />
+      )}
       <Sheet
-        open={sheetOpen}
+        open={sheetOpen && mine}
         onClose={() => setSheetOpen(false)}
         title="정모"
         footer={

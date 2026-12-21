@@ -21,7 +21,7 @@ const textOf = (html) => visibleHtml(html).replace(/<!-- -->/g, "").replace(/<[^
 const count = (haystack, needle) => haystack.split(needle).length - 1;
 const FORBIDDEN = ["맛보기", "가오픈", "무료 체험", "곧 열려요", "Lv."];
 
-test("모임: 정모 찾기(⑲ 19-M1) — 제목 정모 + 기준 칩, 가까운 순 카드, 거르기 6, 목록 | 지도, 산호 '정모 열기' 하나", async () => {
+test("모임: 시안 2판 정모 — 제목 정모 + 기준 칩(PC), [정모 | 톡 | 피드], 이번 주 목록, 산호 '정모 열기' 하나", async () => {
   const response = await render("/meet/");
   assert.equal(response.status, 200);
   const html = await response.text();
@@ -34,31 +34,24 @@ test("모임: 정모 찾기(⑲ 19-M1) — 제목 정모 + 기준 칩, 가까운
   assert.equal(count(visible, "<h1"), 1);
   // 기준 칩(📍 동네 → 동네 고르기 창). 손님 미리 보기는 예시 동네.
   assert.match(visible, /aria-label="기준 서울 마포구 · 바꾸기"/);
-  // 탭은 정모 · 피드 둘(톡방은 아래 "내 톡방" 칸 · 톡방 목록).
+  // 시안 2판 MeetA(12/21): 탭은 [정모 | 톡 16 | 피드] 칸(톡 = 톡방 목록으로 가는 길, 안 읽은 수).
   const tabs = visible.slice(visible.indexOf('class="mt-tabs"'), visible.indexOf("</nav>", visible.indexOf('class="mt-tabs"')));
   for (const label of ["정모", "피드"]) assert.ok(tabs.includes(label), `탭 ${label}`);
+  assert.match(tabs, /<a [^>]*href="\/meet\/chat\/"[^>]*>톡<span class="mt-badge" aria-label="안 읽은 톡 16">16<\/span><\/a>/, "톡 칸");
   for (const label of ["톡방", "장소"]) assert.ok(!tabs.includes(label), `탭 ${label} 없음`);
-  // 거르기 6 칩(62-5 나): 요일 · 시간대 · 페이스 · 거리 · 반경 · 초보 환영. "처음 환영"은 0번(62-14 ④).
-  const chipRow = visible.slice(visible.indexOf('aria-label="정모 거르기"'), visible.indexOf("</div>", visible.indexOf('aria-label="정모 거르기"')));
-  assert.equal(count(chipRow, 'class="mf-fchip"'), 6, "거르기 6");
-  for (const label of ["요일", "시간대", "페이스", "거리", "반경", "초보 환영"]) assert.ok(chipRow.includes(label), `거르기 ${label}`);
-  assert.ok(!text.includes("처음 환영"), "처음 환영 0");
-  // 목록 | 지도 · 가까운 순.
-  assert.match(visible, /role="group" aria-label="보기"/);
-  assert.match(text, /가까운 순/);
-  // 카드: 날짜 칸(오늘 · 내일 · 요일 날짜) · 오전/오후 시각 · 장소 · 길찾기(네이버 지도 길찾기, 핀 자리) · 예시 꼬리표.
-  // 아래 칸은 class="mt-below mt-side" — 앞부분으로 찾고, 두 경계가 다 있어야 목록 칸만 잘린다(없으면 문서 끝까지 잘려 규칙 칸 "22:00" 이 섞임).
-  const listStart = visible.indexOf('class="mf-cards"');
+  // 정모 목록: 이번 주 · [+ 정모 만들기] · 줄마다 풍경 사진(둥근 네모) · 큰 날짜 · 옅은 페이스(/km) · 요일 시각 · 장소. 거르기 칩 줄과 카드는 없다.
+  const listStart = visible.indexOf('class="m3-list"');
   const listEnd = visible.indexOf('class="mt-below', listStart);
-  assert.ok(listStart >= 0 && listEnd > listStart, "정모 카드 칸 · 아래 칸 경계");
+  assert.ok(listStart >= 0 && listEnd > listStart, "정모 목록 칸 · 아래 칸 경계");
   const list = visible.slice(listStart, listEnd);
-  assert.ok(count(list, 'class="mf-card"') >= 6, "정모 카드");
-  assert.match(list, /class="mf-date"/);
-  assert.match(list, /data-weekend="true"/);
-  assert.match(textOf(list), /(오전|오후|낮|밤) \d{1,2}:\d{2}/);
+  assert.match(list, /<span class="m3-wk">이번 주<\/span><button type="button" class="m3-make">(?:<svg[\s\S]*?<\/svg>)?정모 만들기<\/button>/);
+  assert.ok(count(list, 'class="m3-row"') >= 4, "정모 줄");
+  assert.ok(count(list, 'class="mscn"') >= 4, "풍경 사진");
+  assert.match(list, /<b>\d{1,2}월 \d{1,2}일<\/b>/);
+  assert.match(list, /class="m3-pace">[0-9:~]+<em>\/km<\/em>/);
+  assert.match(textOf(list), /[월화수목금토일]요일 (오전|오후|낮|밤) \d{1,2}:\d{2}/);
   assert.doesNotMatch(textOf(list), /\b(1[3-9]|2[0-3]):[0-5]\d\b/, "24시 표기 0");
-  assert.match(list, /class="mf-way" href="https:\/\/map\.naver\.com\/p\/directions\//);
-  assert.ok(count(list, "mf-tag--sample") >= 6, "예시 꼬리표");
+  assert.doesNotMatch(visible, /aria-label="정모 거르기"|class="mf-card"/, "거르기 칩 줄 · 카드 없음");
   assert.doesNotMatch(text, /생기면 알림/);
   assert.ok(!text.includes("미리 보기 화면"), "미리 보기 화면 상태 칸 없음");
   // 산호 채움은 머리줄 "정모 열기" 하나(참석은 상세 시트).

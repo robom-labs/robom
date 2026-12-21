@@ -1,5 +1,4 @@
 // 모임 사진 자리(시안 2판 9 모임 SCN 그대로): 사람 얼굴 없는 풍경 여섯 장. 사람은 동그라미, 모임은 둥근 네모.
-/* eslint-disable */
 const SCN: { g: [string, string]; d: string }[] = [
 {
 "g": [
