@@ -170,7 +170,7 @@ try {
       await page.locator('.mf--guest button:has-text("가입하고 보기")').click();
       await expectSheet(page, "정모를 보려면", "/meet/", `${width} 가입하고 보기`);
       const make = page.locator('.ui-head-actions button:has-text("정모 열기")').first();
-      if (width >= 1024) { // 폰 · 태블릿(시안 2판 MeetA)은 머리줄이 글 읽개에만 있어 누를 단추 없음
+      if (width >= 1024 && width < 1180) { // PC(PcD) · 폰 · 태블릿(시안 2판 MeetA)은 머리줄이 글 읽개에만 있어 누를 단추 없음
         await make.click();
         await expectSheet(page, "정모를 열려면", "/meet/", `${width} 정모 열기`);
         assert.equal(await page.locator("dialog.ui-modal[open]").count(), 0, `${width}: 정모 열기 창은 안 열림`);

@@ -206,7 +206,7 @@ try {
     assert.deepEqual(await tabs(page).getByRole("tab").allInnerTexts(), ["내 플랜", "러닝", "근력", "프로그램"], `${width}: 탭 넷(식단 없음)`);
     assert.equal((await tabs(page).locator('[aria-selected="true"]').innerText()).trim(), "내 플랜", `${width}: /plan/ 은 내 플랜이 먼저`);
     assert.equal(await page.locator(GONE).count(), 0, `${width}: 옛 판 없음`);
-    const days = await markDays(page, device === "pc" ? pcWeek : week);
+    const days = await markDays(page, device === "pc" ? pcWeek : week.filter((iso) => iso >= today || iso === other)); // 폰 · 태블릿은 지난 빈 날을 접어 둬요
     assert.deepEqual(days.filter((day) => day.w === undefined).map((day) => day.iso), [], `${width}: 이번 주 일곱 칸`);
     const spread = (values) => Math.max(...values) - Math.min(...values);
     if (device !== "pc") { // 시안 2판 TrainA: 휴대폰 · 태블릿 내 플랜은 같은 세로 줄

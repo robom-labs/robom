@@ -190,14 +190,16 @@ try {
       assert.equal((await sol.locator(".mt-pplus").innerText()).trim(), "+0.1", `${width}: +0.1`);
       assert.equal(await sol.getByRole("button", { name: "길 안내" }).isDisabled(), true, `${width}: 한 사람 1번`);
       assert.deepEqual((await calls(page, "praise_runner")).at(-1), { p_meetup_id: "u-done", p_receiver: "00000000-0000-4000-8000-0000000000b3", p_categories: ["kind"] });
-      // 온도 이의 신청(내린 줄)
-      await page.locator(".mt-why-ap").first().click();
-      const appeal = page.locator("dialog[open]", { hasText: "온도 이의 신청" });
-      await appeal.waitFor();
-      await appeal.locator("textarea").fill("그날은 출발 3시간 전에 취소했어요");
-      await appeal.getByRole("button", { name: "보내기" }).click();
-      await appeal.waitFor({ state: "detached" }).catch(() => appeal.waitFor({ state: "hidden" }));
-      assert.deepEqual(await calls(page, "appeal_temp_change"), [{ p_ledger_id: 11, p_body: "그날은 출발 3시간 전에 취소했어요" }]);
+      // 온도 이의 신청(내린 줄): 시안 2판 MeetA 는 폰 · 태블릿에서 옆 칸(내 온도)을 숨겨 PC 에서만(폰 자리는 내 정보로 옮길 일 · PLAN_r6 §11)
+      if (width >= 1024) {
+        await page.locator(".mt-why-ap").first().click();
+        const appeal = page.locator("dialog[open]", { hasText: "온도 이의 신청" });
+        await appeal.waitFor();
+        await appeal.locator("textarea").fill("그날은 출발 3시간 전에 취소했어요");
+        await appeal.getByRole("button", { name: "보내기" }).click();
+        await appeal.waitFor({ state: "detached" }).catch(() => appeal.waitFor({ state: "hidden" }));
+        assert.deepEqual(await calls(page, "appeal_temp_change"), [{ p_ledger_id: 11, p_body: "그날은 출발 3시간 전에 취소했어요" }]);
+      }
       assert.equal(await noOverflow(page), true, `${width}: 모임 가로 넘침`);
       await axe(page, `회원 모임 ${width}`);
       // 정모 열기(⑲ 19-M1 1단계 = 핀): 찾기 칸에서 로봄 장소 → 핀이 그 자리 · 이름 채움 → [다음] → 열기.
