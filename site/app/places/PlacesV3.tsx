@@ -3,7 +3,7 @@
 // 줄을 누르면 그 코스 쪽(/places/<시·도>/<id>/). [지도]를 누르면 예전 지도 찾기(PlacesBrowser)를 그대로 보여 준다.
 // PC · 태블릿(768 이상)은 지도 찾기를 늘 그대로 쓴다(이 목록은 CSS 로 숨김).
 // 기준점은 지도 찾기와 같다(lib/here useBasePoint → 고른 동네 → 서울). 좌표는 이 화면 메모리에만.
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { A } from "@/components/ui";
 import { IconChevronRight, IconMap } from "@/components/icons";
 import { openOverlay } from "@/components/shell/overlay-bus";
@@ -21,6 +21,11 @@ const STEP = 20;
 export function PlacesV3({ cards, children }: { cards: Readonly<Record<string, PlaceCardData>>; children: ReactNode }) {
   const [map, setMap] = useState(false);
   const [shown, setShown] = useState(STEP);
+  // 지도 자리를 담은 주소(?c=위도,경도&z=배율 — 지도에서 나눈 링크)로 오면 폰도 지도부터.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- 주소는 브라우저에서만 읽을 수 있다(정적 내보내기).
+    if (new URLSearchParams(window.location.search).has("c")) setMap(true);
+  }, []);
   const today = useToday();
   const region = useRegion();
   const base = useBasePoint();
