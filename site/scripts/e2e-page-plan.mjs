@@ -327,13 +327,24 @@ try {
     await programTab(page, /5K[\s\S]*8주/, `${width} 바꾼 뒤`);
 
     // 그만두기(한 번 물음) → 새로고침 뒤에도 없음
-    await visibleButton(page, "그만두기").first().click();
-    await page.getByText("그만둘까요?").waitFor();
-    assert.ok(await store(page, PLAN_KEY), `${width}: 묻는 동안에는 그대로`);
-    await visibleButton(page, "그만두기").first().click();
-    await visibleButton(page, "등록").first().waitFor();
+    if (await visibleButton(page, "그만두기").count()) {
+      await visibleButton(page, "그만두기").first().click();
+      await page.getByText("그만둘까요?").waitFor();
+      assert.ok(await store(page, PLAN_KEY), `${width}: 묻는 동안에는 그대로`);
+      await visibleButton(page, "그만두기").first().click();
+      await visibleButton(page, "등록").first().waitFor();
+    } else {
+      // 폰 TrainD: 진행 중 칸 → ⋯ → [그만두기] → 아래 판 「…를 그만둘까요」 [그만두기]
+      await page.locator("main .t3t-now").filter({ visible: true }).first().click();
+      await page.locator("main .t3g-more-btn").filter({ visible: true }).first().click();
+      await page.locator(".t3g-menu button", { hasText: "그만두기" }).click();
+      await page.getByText(/그만둘까요/).waitFor();
+      assert.ok(await store(page, PLAN_KEY), `${width}: 묻는 동안에는 그대로`);
+      await page.locator(".t3g-ask button", { hasText: "그만두기" }).click();
+      await page.locator("main .t3t-now").waitFor({ state: "detached" });
+    }
     await page.reload({ waitUntil: "domcontentloaded" });
-    await programTab(page, /등록/, `${width} 그만둔 뒤`);
+    await programTab(page, /등록|처음 5km/, `${width} 그만둔 뒤`);
     assert.equal(await visibleButton(page, "그만두기").count(), 0, `${width}: 그만둔 뒤 새로고침`);
     assert.equal(await page.evaluate((key) => localStorage.getItem(key), PLAN_KEY), null);
     assert.equal(await programBlocks(page), 0, `${width}: 플랜 블록 없음`);

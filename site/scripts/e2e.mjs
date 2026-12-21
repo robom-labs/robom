@@ -573,7 +573,7 @@ try {
     // 거절: 기억하고, 다음엔 "켜는 법"으로.
     await open(page, "/today/");
     await page.locator("main .t3-dong, .sh-wx").filter({ visible: true }).first().click(); // 시안 2판 FrameA: 윗줄 알약 숨김 → 오늘 화면 동네 칩
-    await page.locator("dialog[open] .rg-no").click();
+    await page.locator("dialog[open] .rg-no").click({ timeout: 10000 }).catch(async () => { throw new Error(`동네 창 ${page.url()} :: ${(await page.locator("dialog[open]").innerText().catch(() => "창 없음")).slice(0, 300)}`); });
     await page.locator("dialog[open] .rg-find").click();
     await page.waitForFunction(() => window.__locAsks === 1); // 오늘 화면을 새로 열어 세는 값이 0 에서 다시 시작
     await page.evaluate(() => window.__locAsk.fail({ code: 1, PERMISSION_DENIED: 1 }));
