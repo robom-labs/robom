@@ -73,7 +73,7 @@ test("자리(§65-4 표): 내 정보 맨 아래(손님 · 회원) · 설정 이�
   assert.match(me, /<Shortcuts \/>\s*\{\/\*[^}]*\*\/\}\s*<FreeNotice place="me" \/>\s*<\/div>/, "손님 미리 보기: 맨 아래");
   assert.match(src("components/me/MeMember.tsx"), /<FreeNotice place="me" \/>\s*<\/div>\s*\);\s*\}\s*$/, "회원: 맨 아래");
   const settings = src("components/settings/SettingsScreen.tsx");
-  assert.match(settings, /\{ key: "premium", label: "프리미엄·결제"[^\n]*\n {2}\{ key: "usage", label: "이용 안내"/, "옛 프리미엄·결제 칸 자리");
+  assert.match(settings, /\{ key: "premium", label: "프리미엄 결제"[^\n]*\n {2}\{ key: "usage", label: "이용 안내"/, "옛 프리미엄 결제 칸 자리(시안 2판 이름, 가운뎃점 없음)");
   assert.match(settings, /section\.key === "premium" \? PREMIUM_VISIBLE : section\.key === "usage" \? FREE_NOTICE_VISIBLE : true/);
   assert.match(settings, /\{FREE_NOTICE_VISIBLE && <Panel k="usage" active=\{active\} title="이용 안내">\s*<FreeNotice place="settings" \/>\s*<p className="st-links"><a className="st-link" href="\/terms\/">약관 보기<IconChevronRight size=\{15\} \/><\/a><\/p>\s*<\/Panel>\}/);
   // 알림 줄 없음(§65-3 다 · 2078줄): open 의 알림 칸은 "소식 · 새 기능"만(할인 낱말 0).
