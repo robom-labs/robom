@@ -100,6 +100,7 @@ export function PlanV3({ api, onPick, start = true }: { api: TrainWeekApi; onPic
   const [act, setAct] = useState<DayCell | null>(null);
   const [moving, setMoving] = useState<DayCell | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  const [size, setSize] = useState<DayCell | null>(null);
   useEffect(() => { if (!note) return; const id = window.setTimeout(() => setNote(null), 6000); return () => window.clearTimeout(id); }, [note]);
   const detail = (cell: DayCell) => (cell.run ? api.select({ kind: "run", item: cell.run.item, date: cell.date }) : cell.gyms[0] && api.select({ kind: "gym", item: gymOf(api, cell.gyms[0]), date: cell.date }));
   const drop = (to: DayCell) => {
@@ -115,6 +116,25 @@ export function PlanV3({ api, onPick, start = true }: { api: TrainWeekApi; onPic
   const week = api.weeks[0];
   return (
     <section className="t3p" aria-label="이번 주">
+      {api.missed.length > 0 && !moving && (
+        <>
+          <p className="t3p-cap">지난주</p>
+          <ol className="t3p-days" aria-label="지난주 못 한 훈련">
+            {api.missed.map((miss) => {
+              const d = day(miss.date);
+              const name = miss.item.tagName || miss.item.name;
+              return (
+                <li key={miss.date} className="t3p-row t3p-miss" data-date={miss.date}>
+                  <span className="t3p-date"><b>{DAYS[d.getDay()]}</b><span>{d.getDate()}</span></span>
+                  <Track tone={miss.item.tone} item={miss.item} />
+                  <b className="t3p-name">{name}</b>
+                  {miss.to && <button type="button" className="t3p-late" aria-label={`${d.getMonth() + 1}월 ${d.getDate()}일 ${name}, ${miss.toName}로 옮기기`} onClick={() => { api.moveDay(miss.date, miss.to!); setNote(`${objOf(name)} ${miss.toName}로 옮겼어요`); }}>{miss.toName}로</button>}
+                </li>
+              );
+            })}
+          </ol>
+        </>
+      )}
       <p className="t3p-cap">이번 주</p>
       {week?.canFill && <button type="button" className="t3p-fill" onClick={() => api.fillWeek(week.sunday)}>내 기록에 맞게 채우기</button>}
       {today && (
@@ -124,11 +144,11 @@ export function PlanV3({ api, onPick, start = true }: { api: TrainWeekApi; onPic
             <button type="button" className="t3p-today-add" onClick={() => onPick(today.date)}><span className="t3p-plus" aria-hidden="true">+</span>오늘 훈련 넣기</button>
           ) : (
             <div className="t3p-today-in">
-              <button type="button" className="t3p-ring" onClick={() => today.run ? api.select({ kind: "run", item: today.run.item, date: today.date }) : today.gyms[0] && api.select({ kind: "gym", item: gymOf(api, today.gyms[0]), date: today.date })} aria-label={`${nameOf(today)} ${today.min}분 자세히`}>
+              <button type="button" className="t3p-ring" onClick={() => today.run ? setSize(today) : today.gyms[0] && api.select({ kind: "gym", item: gymOf(api, today.gyms[0]), date: today.date })} aria-label={today.run ? `${nameOf(today)} ${today.min}분, 길이 바꾸기` : `${nameOf(today)} ${today.min}분 자세히`}>
                 <Track tone={toneOf(today)} item={today.run?.item} w={156} big label={<><b className="num">{today.min}</b><small>분</small></>} />
               </button>
               <div className="t3p-today-r">
-                <b>{nameOf(today)}{today.gyms.length > 0 && today.run ? <small> + 근력</small> : null}</b>
+                <button type="button" className="t3p-today-n" onClick={() => detail(today)}>{nameOf(today)}{today.gyms.length > 0 && today.run ? <small> + 근력</small> : null}</button>
                 {!start ? null : view.done
                   ? <span className="t3p-done"><IconCheck size={18} strokeWidth={2.6} />완료</span>
                   : <A className="t3p-go" href={view.startHref}><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l11-7z" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round" /></svg>시작</A>}
@@ -157,6 +177,7 @@ export function PlanV3({ api, onPick, start = true }: { api: TrainWeekApi; onPic
           </ul>
         </BottomSheet>
       )}
+      {size?.run && <LengthSheet api={api} cell={size} onClose={() => setSize(null)} onDone={(text) => { setSize(null); setNote(text); }} />}
       {moving && (
         <div className="t3p-toast" role="status"><span>{`${nameOf(moving)} 옮기는 중`}</span><button type="button" onClick={() => setMoving(null)}>취소</button></div>
       )}
@@ -198,6 +219,26 @@ function Row({ cell, onPick, onAct, moving, onDrop }: { api: TrainWeekApi; cell:
         {cell.state === "done" ? <span className="t3p-ok"><IconCheck size={16} strokeWidth={2.6} /></span> : <span className="t3p-amt">{amount(cell)}</span>}
       </button>
     </li>
+  );
+}
+
+/** 길이(시안 2판 TrainB): − 고리(분) + → [확인]. 같은 종류를 그 분에 맞춘 러닝으로 바꿔요(되돌리기 한 번). */
+function LengthSheet({ api, cell, onClose, onDone }: { api: TrainWeekApi; cell: DayCell; onClose: () => void; onDone: (note: string) => void }) {
+  const base = cell.run!.item;
+  const [want, setWant] = useState(base.min);
+  const item = want === base.min ? base : api.runFor(base.tag, want) ?? base;
+  const d = day(cell.date);
+  const step = (by: number) => setWant((now) => Math.max(10, Math.min(180, now + by)));
+  return (
+    <BottomSheet title={base.tagName || base.name} sub={`${DAYS[d.getDay()]} ${d.getDate()}`} onClose={onClose} anchor={cell.date}>
+      <div className="t3p-len">
+        <button type="button" className="t3p-len-b" aria-label="5분 줄이기" disabled={want <= 10} onClick={() => step(-5)}>−</button>
+        <Track tone={item.tone} item={item} w={200} big label={<><b className="num">{item.min}</b><small>분</small></>} />
+        <button type="button" className="t3p-len-b" aria-label="5분 늘리기" disabled={want >= 180} onClick={() => step(5)}>+</button>
+      </div>
+      <p className="sr-only" role="status">{`${item.min}분`}</p>
+      <button type="button" className="t3p-len-ok" onClick={() => { if (item.min === base.min && item.name === base.name) { onClose(); return; } if (api.swapDay(cell.date, item)) onDone(`${item.min}분으로 바꿨어요`); else onClose(); }}>확인</button>
+    </BottomSheet>
   );
 }
 

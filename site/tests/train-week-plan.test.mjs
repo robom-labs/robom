@@ -59,7 +59,7 @@ test("오늘 시간 20~120분: 여섯 훈련, 구간을 더하면 적힌 분(± 
         assert.ok(Math.abs(seconds(item, ability) - item.min * 60) <= 31, `${item.name} ${min}분: ${seconds(item, ability) / 60}`);
         assert.ok(item.steps.every((step) => step.min === undefined || step.min > 0), `${item.name} 음수 구간`);
         assert.ok(item.lock ? item.lock === item.min && item.lock > min : item.min <= min, `${item.name} 잠금`);
-        assert.ok(!/걷뛰|템포런|입문|초급/.test(item.name));
+        assert.ok(!/걷뛰|지속주|LSD|회복런|입문|초급/.test(item.name));
       }
     }
   }

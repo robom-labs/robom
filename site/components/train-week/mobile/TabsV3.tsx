@@ -2,6 +2,8 @@
 // 훈련 › 러닝 · 근력 · 프로그램(모바일, 시안 2판 TrainC). 줄마다 큰 그림 하나 + 이름 + ›. 누르면 상세(러닝 · 근력) 또는 고르기(프로그램).
 import { useEffect, useState } from "react";
 import { IconChevronLeft } from "@/components/icons";
+import { IconPlus } from "../parts/run";
+import { BuildV3 } from "./BuildV3";
 import type { DistKey, GymItem, RunItem, TagKey, TrainWeekApi } from "@/lib/train-week/types";
 import { BottomSheet } from "./BottomSheet";
 import { Track, stepDot } from "./PlanV3";
@@ -11,6 +13,9 @@ const Chevron = () => <svg className="t3t-go" width="20" height="20" viewBox="0 
 
 /** 러닝: 훈련 종류마다 한 줄(이지런 · 롱런 · 템포런 · 인터벌 · …). 대표 훈련의 상세로. */
 export function RunListV3({ api }: { api: TrainWeekApi }) {
+  const [build, setBuild] = useState(false);
+  const [saved, setSaved] = useState<string | null>(null);
+  useEffect(() => { if (!saved) return; const id = window.setTimeout(() => setSaved(null), 6000); return () => window.clearTimeout(id); }, [saved]);
   const seen = new Set<TagKey>();
   const rows: RunItem[] = [];
   for (const item of [...api.menu, ...api.kinds]) {
@@ -18,25 +23,44 @@ export function RunListV3({ api }: { api: TrainWeekApi }) {
     seen.add(item.tag);
     rows.push(item);
   }
-  // 시안 2판 TrainC 차례: 이지런 · 롱런 · 템포런 · 인터벌 · 언덕 훈련 · 회복주, 그다음 나머지
+  // 시안 2판 TrainC 차례: 이지런 · 롱런 · 템포런 · 인터벌 · 언덕 훈련 · 회복주
   const ORDER: TagKey[] = ["jog", "ls", "tp", "iv", "hl", "rc"];
   const rank = (tag: TagKey) => { const at = ORDER.indexOf(tag); return at < 0 ? ORDER.length : at; };
   rows.sort((a, b) => rank(a.tag) - rank(b.tag));
   // 시안 I9 「다른 이름 0」: 여섯 종류만 보여요.
   const shown = rows.filter((item) => ORDER.includes(item.tag));
   const name = (item: RunItem) => api.families.find((family) => family.key === item.tag)?.name ?? item.tagName;
+  if (build) return <BuildV3 api={api} onBack={() => setBuild(false)} onSaved={(run) => { setBuild(false); setSaved(run.id); window.scrollTo({ top: 0, behavior: "instant" }); }} />;
+  const row = (item: RunItem, label: string, key: string) => (
+    <li key={key}>
+      <button type="button" className="t3t-row" onClick={() => api.select({ kind: "run", item, date: null })}>
+        <Track tone={item.tone} item={item} w={96} big />
+        <b>{label}</b>
+        <Chevron />
+      </button>
+    </li>
+  );
   return (
-    <ul className="t3t-list" aria-label="러닝 훈련">
-      {shown.map((item) => (
-        <li key={item.tag}>
-          <button type="button" className="t3t-row" onClick={() => api.select({ kind: "run", item, date: null })}>
-            <Track tone={item.tone} item={item} w={96} big />
-            <b>{name(item)}</b>
-            <Chevron />
+    <>
+      {api.mine.length > 0 && (
+        <>
+          <p className="t3p-cap">내 훈련</p>
+          <ul className="t3t-list" aria-label="내 훈련">{api.mine.map(({ run, item }) => row(item, run.name, run.id))}</ul>
+        </>
+      )}
+      <ul className="t3t-list" aria-label="러닝 훈련">
+        {shown.map((item) => row(item, name(item), item.tag))}
+        <li>
+          <button type="button" className="t3t-row t3t-make" onClick={() => setBuild(true)}>
+            <span className="t3t-make-i" aria-hidden="true"><IconPlus size={20} /></span>
+            <b>훈련 만들기</b>
           </button>
         </li>
-      ))}
-    </ul>
+      </ul>
+      {saved && (
+        <div className="t3p-toast" role="status"><span>저장했어요</span><button type="button" onClick={() => { api.dropMine(saved); setSaved(null); }}>되돌리기</button></div>
+      )}
+    </>
   );
 }
 

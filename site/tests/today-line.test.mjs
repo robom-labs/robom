@@ -245,7 +245,7 @@ test("타이머 글: 훈련 화면의 모든 러닝에서 옛 말 0 · 거리 �
   const { menuOf } = await import("../lib/train-week/menu.ts");
   const { runBlock, TAGS } = await import("../lib/train-week/item.ts");
   const { blockColor, cueSpeech, runNumbers } = await import("../components/sequence/screen.ts");
-  const OLD = /블록|조깅|이지(?!런)|템포|스트라이드|입문|초급|걷뛰|롱런/;
+  const OLD = /블록|조깅|이지(?!런)|지속주|LSD|회복런|템포(?!런)|스트라이드|입문|초급|걷뛰/; // 시안 2판 이름(롱런 · 템포런)은 새 이름
   const COLOR = { easy: "easy", tempo: "tempo", interval: "fast", lsd: "lsd", race: "race", rest: "rest" };
   const me = readMe();
   const base = abilityOf(readSettings(), me);

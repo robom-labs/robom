@@ -22,6 +22,7 @@ import { runItem, TAGS } from "@/lib/train-week/item";
 import { LIBRARY, type LibraryRun } from "@/lib/train-week/library";
 import { workoutId } from "@/data/workout-links";
 import { menuOf } from "@/lib/train-week/menu";
+import { myRunItem } from "@/lib/train-week/mine";
 import { makeProgram, programGym, programGymBlockId, programLap, programOn, programRun, programWeeks, weekChoices } from "@/lib/train-week/program";
 import {
   abilityOf, distOf, GYM_STEPS, limitsOf, MENU_MAX, MENU_MIN, parseSettings, readSettings, readSettingsRaw, recordView, RUN_STEPS, saveSettings, subscribeSettings, WEEK_MAX, WEEK_MIN,
@@ -272,6 +273,17 @@ export function useTrainWeek(start: Tab, races: readonly RaceLite[] = []): Train
   const sunday = weekSunday(today);
   const weeks = useMemo(() => [0, 1].map((by) => weekOf(addDaysIso(sunday, (weekOffset + by) * 7), cellInput)), [cellInput, sunday, weekOffset]);
   const strip = useMemo(() => weekOf(sunday, cellInput).cells, [cellInput, sunday]);
+  // 못 한 훈련: 폰 「이번 주」(월요일부터) 바로 앞 7일 중 러닝을 못 한 날. 옮길 곳 = 오늘부터 빈 날 차례대로.
+  const missed = useMemo(() => {
+    const start = sundayIndex(today) === 0 ? today : addDaysIso(sunday, 1);
+    const from = addDaysIso(start, -7);
+    const cells = [-7, 0, 7].flatMap((by) => weekOf(addDaysIso(sunday, by), cellInput).cells);
+    const free = cells.filter((cell) => cell.date >= today && cell.canEdit && cell.empty).map((cell) => cell.date);
+    return cells.filter((cell) => cell.date >= from && cell.date < start && cell.state === "missed" && cell.run).map((cell, at) => {
+      const to = free[at] ?? null;
+      return { date: cell.date, item: cell.run!.item, to, toName: to ? `${SUNDAY_FIRST[sundayIndex(to)]}요일` : "" };
+    });
+  }, [cellInput, sunday, today]);
   const dayChoices = useMemo(() => {
     const out: { date: string; name: string; isToday: boolean; nextWeek: boolean }[] = [];
     for (let date = today; date <= lastDay(today); date = addDaysIso(date, 1)) out.push({ date, name: date === today ? "오늘" : SUNDAY_FIRST[sundayIndex(date)], isToday: date === today, nextWeek: weekSunday(date) !== sunday });
@@ -287,6 +299,7 @@ export function useTrainWeek(start: Tab, races: readonly RaceLite[] = []): Train
   const family = families.some((item) => item.key === familyPick) ? familyPick : "all";
   const chosen = useMemo(() => shelf.filter((item) => family === "all" || item.tag === family), [family, shelf]);
   const library = useMemo(() => (more ? chosen : chosen.slice(0, LIBRARY_SHORT)).map((item) => libraryItem(item, ability)), [ability, chosen, more]);
+  const mine = useMemo(() => settings.mine.flatMap((run) => { const item = myRunItem(run, ability); return item ? [{ run, item }] : []; }), [ability, settings.mine]);
   const kinds = useMemo(() => FAMILY_ORDER.map((key) => shelf.find((item) => item.tag === key)).filter((item): item is LibraryRun => Boolean(item)).map((item) => libraryItem(item, ability)), [ability, shelf]);
   const groups = useMemo(() => gymGroups(settings.gymMin, setup), [settings.gymMin, setup]);
 
@@ -372,7 +385,11 @@ export function useTrainWeek(start: Tab, races: readonly RaceLite[] = []): Train
     runMin: settings.runMin,
     stepRunMin: (by) => keep({ runMin: Math.max(MENU_MIN, Math.min(MENU_MAX, settings.runMin + by * 10)) }),
     canRunDown: settings.runMin > MENU_MIN, canRunUp: settings.runMin < MENU_MAX,
-    menu, family, families, setFamily: (key) => { setFamily(key); setMore(false); }, library, kinds, libraryAll: chosen.length, more, setMore,
+    mine,
+    previewMine: (run) => myRunItem(run, ability),
+    saveMine: (run) => { const ok = saveSettings({ mine: [run, ...readSettings().mine.filter((item) => item.id !== run.id)].slice(0, 20) }); if (!ok) failed(); return ok; },
+    dropMine: (id) => keep({ mine: readSettings().mine.filter((item) => item.id !== id) }),
+    missed, menu, family, families, setFamily: (key) => { setFamily(key); setMore(false); }, library, kinds, libraryAll: chosen.length, more, setMore,
     gymMin: settings.gymMin,
     stepGymMin: (by) => keep({ gymMin: GYM_STEPS[Math.max(0, Math.min(GYM_STEPS.length - 1, gymAt + by))] }),
     gymGroups: groups,
@@ -385,6 +402,7 @@ export function useTrainWeek(start: Tab, races: readonly RaceLite[] = []): Train
     clearDay: (date) => change((value) => clearDay(value, date, Date.now())),
     // 바꾸기: 비우고 넣기를 한 번에(되돌리기 한 번이면 원래대로).
     swapDay: (date, item) => change((value) => putRun(clearDay(value, date, Date.now()), date, item, today, Date.now())),
+    runFor: (tag, min) => menuOf(ability, min).find((item) => item.tag === tag) ?? null,
     isIn, dayChoices,
     canUndo: undoOf !== null, undo,
     selected, select,

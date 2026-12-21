@@ -8,7 +8,8 @@ const { LIBRARY, nameOfSteps } = await import("../lib/train-week/library.ts");
 const { RUN_WORKOUTS } = await import("../data/train-v2/run-workouts.ts");
 const E = await import("../lib/plan-engine/index.ts");
 
-const OLD = /걷뛰|뛰고|뛰기|조깅|템포|스트라이드|이지(?!런)|역치|프로그레션|꾸준히|빠르게|롱런 \d|롱런 \d|회복 \d|목표 페이스|마라톤|M 페이스|기록 측정|입문|초급/;
+// 시안 2판(12/21): 이름은 이지런 · 롱런 · 템포런 · 인터벌 · 언덕 훈련 · 회복주. 옛 이름(지속주 · LSD · 회복런)이 옛말.
+const OLD = /걷뛰|뛰고|뛰기|조깅|지속주|LSD|회복런|템포(?!런)|스트라이드|이지(?!런)|역치|프로그레션|꾸준히|빠르게|롱런 \d|롱런 \d|회복 \d|목표 페이스|마라톤|M 페이스|기록 측정|입문|초급/;
 const step = (kind, value, extra = {}) => ({ kind, effort: 1, ...value, ...extra });
 
 test("훈련 90: run-workouts 와 하나씩 짝 · 같은 구간 · 같은 순서", () => {
