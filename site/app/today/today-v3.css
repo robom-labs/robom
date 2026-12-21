@@ -103,3 +103,5 @@
   .t3-temp { font-size: 7.5rem; }
   .t3-main > .t3-top { grid-template-columns: minmax(0, 1fr) 240px; }
 }
+/* 글자 맞춤(PC 시간 띠): 띠가 옆으로 넘칠 때 칸 줄 자체가 같은 바탕을 가져서 글자가 바탕 밖으로 나가지 않게. */
+@media (min-width: 1024px) { .t3-hours--pc { width: max-content; min-width: 100%; background: var(--c-sunken); } }

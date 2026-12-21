@@ -89,3 +89,6 @@
 .rp-x { display: grid; place-items: center; width: var(--tap); height: var(--tap); margin-right: -10px; border: 0; background: none; color: var(--c-text); cursor: pointer; }
 .rp-plan .rp-go { width: 100%; margin-top: 8px; }
 .rp-plan-track { stroke: var(--c-accent-strong); }
+/* 글자 맞춤: 「접수 중」 꼬리표는 한 줄로, 긴 대회 이름은 마지막 줄에 한 낱말만 남지 않게. */
+.r3-open { white-space: nowrap; }
+.r3-name b { text-wrap: pretty; }

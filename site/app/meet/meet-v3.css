@@ -245,3 +245,11 @@ html[data-m3-page] { overflow: hidden; }
 .mt-npin[data-on] { background: var(--c-accent-strong); }
 .mt-npin b { transform: rotate(45deg); color: var(--c-on-inverse); font-size: var(--fs-tag); font-weight: 800; }
 .mf-guest-empty { margin: 8px 0 16px; color: var(--c-dim); font-size: var(--fs-body); line-height: 1.5; }
+/* 글자 맞춤: 숨긴 머리 제목은 제목 글자 자체도 1px(화면 읽기 전용) · 좁은 폰의 공지 줄은 줄임표 대신 두 줄. */
+.m3-head .ui-head h1 { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (min-width: 1024px) and (max-width: 1179px) { .m3-head .ui-head h1 { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; white-space: normal; } }
+@media (max-width: 419px) {
+  .mc-win .mc-pin { flex-wrap: wrap; border-radius: 18px; padding: 8px 8px 8px 14px; }
+  .mc-win .mc-pin .mc-pin-t { flex: 1 1 100%; white-space: normal; text-overflow: clip; }
+  .mc-win .mc-pin .ui-btn { margin-left: auto; }
+}
