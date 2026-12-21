@@ -185,9 +185,11 @@ try {
     const tabs = page.locator(".sh-tabs");
     if (phone) {
       assert.equal(await side.isVisible(), false, `${width}: 휴대폰에서는 왼쪽 메뉴 숨김`);
-      const tabItems = tabs.locator("a, button");
-      assert.equal(await tabItems.count(), 5, `${width}: 아래 탭 5칸(오늘·훈련·기록·대회·모임)`);
-      assert.deepEqual(await tabItems.evaluateAll((nodes) => nodes.map((node) => node.querySelector(".sh-tab-lb").textContent)), ["오늘", "훈련", "기록", "대회·코스", "모임"], `${width}: 아래 탭 이름(⑲ 62-2 · "전체" 없음 · 대회 칸은 폰 이름 대회·코스)`);
+      // 시안 2판 FrameA: 오늘 · 훈련 · (가운데 달리기) · 대회 · 모임
+      const tabItems = tabs.locator("a:not(.sh-tab-run), button:not(.sh-tab-run)");
+      assert.equal(await tabItems.count(), 4, `${width}: 아래 탭 4칸 + 가운데 달리기`);
+      assert.equal(await tabs.locator(".sh-tab-run").count(), 1, `${width}: 가운데 달리기 단추 하나`);
+      assert.deepEqual(await tabItems.evaluateAll((nodes) => nodes.map((node) => node.querySelector(".sh-tab-lb").textContent)), ["오늘", "훈련", "대회", "모임"], `${width}: 아래 탭 이름(시안 2판)`);
       assert.equal(await tabs.locator("button").count(), 0, `${width}: 아래 탭에 시트 여는 단추 없음`);
       // ⑲ 62-2: 폰 윗줄 = 로고 · 동네 칩 · 프로필 3덩어리만 · 겹침 0 · 잘림 0 · 누르는 칸 48.
       const top = await page.locator(".sh-top").evaluate((bar) => {
@@ -201,20 +203,20 @@ try {
       assert.equal(top[2].label, "로그인", `${width}: 손님 프로필 = 로그인(레벨 · 닉네임 0)`);
       assert.equal(await page.locator(".sh-top .sh-me .me-frame, .sh-top .sh-me-lv").count(), 0, `${width}: 손님 머리줄에 레벨 그림 · 딱지 0`);
       assert.equal(await page.locator(".sh-menu").count(), 0, `${width}: 윗줄 메뉴 버튼 없음`);
-      for (let index = 0; index < 5; index += 1) { const box = await tabItems.nth(index).boundingBox(); assert.ok(box && box.width >= 48 && box.height >= 48, `${width}: 아래 탭 ${index + 1} 터치 영역`); }
+      for (let index = 0; index < 4; index += 1) { const box = await tabItems.nth(index).boundingBox(); assert.ok(box && box.width >= 48 && box.height >= 48, `${width}: 아래 탭 ${index + 1} 터치 영역`); }
       assert.equal(await tabs.evaluate((element) => getComputedStyle(element).position), "fixed", `${width}: 아래 탭 고정`);
-      assert.equal((await tabs.locator('a[aria-current="page"]').innerText()).trim(), "대회·코스", `${width}: 지금 탭`);
-      // 24판 §15: 아이콘 28px, 이름 12px 이상·굵게(꺼짐 600 #4a5668 / 켜짐 800 #c4361c).
-      const tabLook = await tabs.evaluate((element) => [...element.querySelectorAll("a, button")].map((item) => {
+      assert.equal((await tabs.locator('a[aria-current="page"]').innerText()).trim(), "대회", `${width}: 지금 탭`);
+      // 시안 2판 FrameA: 아이콘 24px, 이름 13px 이상(꺼짐 500 글자색 / 켜짐 800 강조색).
+      const tabLook = await tabs.evaluate((element) => [...element.querySelectorAll("a:not(.sh-tab-run), button:not(.sh-tab-run)")].map((item) => {
         const label = getComputedStyle(item.querySelector(".sh-tab-lb"));
         const icon = item.querySelector("svg").getBoundingClientRect();
         return { on: item.getAttribute("aria-current") === "page", size: parseFloat(label.fontSize), weight: Number(label.fontWeight), color: label.color, icon: Math.round(icon.width) };
       }));
       for (const look of tabLook) {
-        assert.equal(look.icon, 28, `${width}: 탭 아이콘 28px`);
-        assert.ok(look.size >= 12, `${width}: 탭 글자 ${look.size}px`);
-        assert.equal(look.weight, look.on ? 800 : 600, `${width}: 탭 글자 굵기`);
-        assert.equal(look.color, look.on ? "rgb(196, 54, 28)" : "rgb(74, 86, 104)", `${width}: 탭 글자 색`);
+        assert.equal(look.icon, 24, `${width}: 탭 아이콘 24px`);
+        assert.ok(look.size >= 13, `${width}: 탭 글자 ${look.size}px`);
+        assert.equal(look.weight, look.on ? 800 : 500, `${width}: 탭 글자 굵기`);
+        assert.equal(look.color, look.on ? "rgb(194, 50, 26)" : "rgb(28, 37, 51)", `${width}: 탭 글자 색`);
       }
     } else {
       const sideBox = await side.boundingBox();

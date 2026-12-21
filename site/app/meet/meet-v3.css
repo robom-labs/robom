@@ -58,3 +58,6 @@ html[data-m3-page] { overflow: hidden; }
   .m3-page[data-inline] .m3-back { display: none; }
   .m3-page[data-inline] .m3-dock { position: static; padding: 16px 0 0; background: none; }
 }
+.m3-empty { display: grid; gap: 16px; padding: 20px; border-radius: var(--rad-lg); background: var(--c-sunken); }
+.m3-empty h2 { margin: 0; font-size: var(--fs-subtitle); font-weight: 700; color: var(--c-text); }
+.m3-empty-go { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; border: 0; border-radius: var(--rad-pill); background: var(--c-accent); color: var(--c-on-accent); font-size: var(--fs-body); font-weight: 800; cursor: pointer; }

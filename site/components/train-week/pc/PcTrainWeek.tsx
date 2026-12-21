@@ -29,8 +29,9 @@ export function PcTrainWeek({ api }: { api: TrainWeekApi }) {
   const listApi = (shown: Selected): TrainWeekApi => ({
     ...api, selected: shown,
     put: (payload, date) => {
-      api.put(payload, date);
-      if (date === api.today) api.select(payload.kind === "run" ? { kind: "run", item: payload.item, date: null } : { kind: "gym", item: payload.item });
+      const saved = api.put(payload, date);
+      if (saved && date === api.today) api.select(payload.kind === "run" ? { kind: "run", item: payload.item, date: null } : { kind: "gym", item: payload.item });
+      return saved;
     },
   });
   return (
@@ -53,7 +54,7 @@ export function PcTrainWeek({ api }: { api: TrainWeekApi }) {
         )}
         {tab === "program" && <ProgramPanel api={api} layout="pc" />}
       </div>
-      {tab === "plan" ? <PcSideV3 api={api} day={day?.date ?? null} onChange={(date) => setPick(date)} /> : <PcPhone api={api} onDay={pickDay} />}
+      {tab === "plan" ? <PcSideV3 api={api} day={day?.date ?? null} onChange={(date) => setPick(date)} onDay={(date) => { api.select(null); setDay({ date }); }} /> : <PcPhone api={api} onDay={pickDay} />}
     </div>
   );
 }

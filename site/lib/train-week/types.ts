@@ -272,10 +272,13 @@ export type TrainWeekApi = {
   setCare: (patch: Partial<{ on: boolean; warm: number; cool: number }>) => void;
 
   // 담기 · 빼기 · 옮기기(모두 한 번 되돌릴 수 있어요)
-  put: (payload: Payload, date: string) => void;
+  /** 저장했으면 true(못 했으면 「저장하지 못했어요」를 띄우고 false). */
+  put: (payload: Payload, date: string) => boolean;
   takeOut: (payload: Payload) => void;
   moveDay: (from: string, to: string) => void;
   clearDay: (date: string) => void;
+  /** 그날을 이 러닝 하나로 바꿈(비우기 + 넣기를 한 번에 저장 · 되돌리기 한 번). */
+  swapDay: (date: string, item: RunItem) => boolean;
   /** 이미 그날 든 것인지(오늘 = 폰) */
   isIn: (payload: Payload, date: string) => boolean;
   /** 담을 수 있는 날(오늘부터 다음 주 토요일까지) */

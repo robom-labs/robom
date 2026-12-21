@@ -54,7 +54,13 @@ export function MeetList({ meets, isJoined, onOpen, onCreate, canCreate }: {
           </ul>
         </section>
       ))}
-      {rows.length === 0 && <p className="m3-none">다가오는 정모가 없어요</p>}
+      {/* 시안 2판 PcG2: 정모가 없을 때 = 큰 「정모 만들기」 하나 */}
+      {rows.length === 0 && (
+        <section className="m3-empty" aria-label="정모 없음">
+          <h2>이번 주 정모가 없어요</h2>
+          {canCreate && <button type="button" className="m3-empty-go" onClick={onCreate}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>정모 만들기</button>}
+        </section>
+      )}
     </div>
   );
 }

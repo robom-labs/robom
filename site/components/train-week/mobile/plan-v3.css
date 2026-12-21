@@ -3,13 +3,13 @@
 .t3p-cap { margin: 8px 4px 0; font-size: var(--fs-tag); color: var(--c-dim); }
 .t3p-fill { height: var(--btn-md); border-radius: var(--rad-pill); background: var(--c-text); color: var(--c-on-inverse); font-size: var(--fs-body); font-weight: 700; }
 .t3p-today { display: flex; flex-direction: column; gap: 8px; padding: 16px 16px 18px; border-radius: var(--rad-lg); background: var(--c-sunken); }
-.t3p-today-d { margin: 0; font-size: var(--fs-sub); color: var(--c-dim); }
+.t3p-today-d { margin: 0; font-size: var(--fs-sub); color: var(--c-text-2); }
 .t3p-today-d b { color: var(--c-accent-ink); font-weight: 800; }
 .t3p-today-in { display: flex; align-items: center; gap: 16px; }
 .t3p-ring { flex: none; padding: 0; background: none; }
 .t3p-today-r { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-width: 0; flex: 1; }
 .t3p-today-r > b { font-size: var(--fs-subtitle); font-weight: 800; color: var(--c-text); }
-.t3p-today-r > b small { font-size: var(--fs-sub); font-weight: 600; color: var(--c-dim); }
+.t3p-today-r > b small { font-size: var(--fs-sub); font-weight: 600; color: var(--c-text-2); white-space: nowrap; }
 .t3p-go { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; max-width: 132px; height: var(--btn-md); border-radius: var(--rad-pill); background: var(--c-accent-strong); color: var(--c-on-accent); font-size: var(--fs-body); font-weight: 800; }
 .t3p-done { display: inline-flex; align-items: center; gap: 6px; height: var(--btn-md); color: var(--c-ok); font-weight: 800; }
 .t3p-today-add { display: flex; align-items: center; justify-content: center; gap: 8px; height: 96px; border-radius: var(--rad-md); background: var(--c-surface); color: var(--c-text); font-size: var(--fs-body); font-weight: 700; }
@@ -22,11 +22,13 @@
 .t3-gym { position: relative; display: inline-grid; place-items: center; flex: none; border-radius: var(--rad-pill); background: var(--t-strength-tint); color: var(--t-strength); }
 .t3p-days { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
 .t3p-row { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 4px; border-radius: var(--rad-md); }
-.t3p-row[data-past] { opacity: .6; }
+/* 지난날: 글은 흐린 회색(대비 지킴), 그림만 옅게 */
+.t3p-row[data-past] .t3p-date b, .t3p-row[data-past] .t3p-name, .t3p-row[data-past] .t3p-rest { color: var(--c-text-2); }
+.t3p-row[data-past] svg { opacity: .55; }
 .t3p-row-in { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 0; background: none; color: var(--c-text); text-align: left; }
 .t3p-date { display: inline-flex; align-items: baseline; gap: 4px; width: 44px; flex: none; }
 .t3p-date b { font-size: var(--fs-body); font-weight: 800; }
-.t3p-date span { font-size: var(--fs-tag); color: var(--c-dim); }
+.t3p-date span { font-size: var(--fs-tag); color: var(--c-text-2); }
 .t3p-name { flex: 1; min-width: 0; font-size: var(--fs-body); font-weight: 600; }
 .t3p-name small { font-size: var(--fs-tag); color: var(--c-dim); font-weight: 500; }
 .t3p-amt { font-size: var(--fs-sub); color: var(--c-text); }
@@ -58,7 +60,7 @@
 .t3t-row > b, .t3t-name b { font-size: var(--fs-subtitle); font-weight: 700; }
 .t3t-name { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
 .t3t-row > b { flex: 1; min-width: 0; }
-.t3t-name small { font-size: var(--fs-sub); color: var(--c-dim); }
+.t3t-name small { font-size: var(--fs-sub); color: var(--c-text-2); }
 .t3t-go { flex: none; color: var(--c-dim); }
 .t3t-gym { min-height: 168px; }
 .t3t-gym .t3t-name b { font-size: 1.5rem; }
@@ -91,3 +93,7 @@
 .t3d-day, .t3d-go { min-height: 56px; border-radius: var(--rad-pill); font-size: var(--fs-body); font-weight: 700; }
 .t3d-day { flex: 0 0 40%; background: var(--c-surface); box-shadow: inset 0 0 0 1.5px var(--c-line); color: var(--c-text); }
 .t3d-go { flex: 1; background: var(--c-accent-strong); color: var(--c-on-accent); }
+
+/* 좁은 폰(~359): 프로그램 이름 한 줄 */
+@media (max-width: 359.98px) { .t3t-row { gap: 10px; } .t3t-row > b, .t3t-name b { font-size: var(--fs-body); } }
+.t3t-more small { color: var(--c-text-2); }

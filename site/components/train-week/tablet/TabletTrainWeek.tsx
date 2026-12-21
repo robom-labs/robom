@@ -45,7 +45,7 @@ export function TabletTrainWeek({ api }: { api: TrainWeekApi }) {
           {/* 시안 2판 TabA: 내 플랜 = 왼쪽 한 주 줄(PlanV3) · 오른쪽 고른 날 상세(PcSideV3). */}
           {tab === "plan" && (
             <div className="twt-split">
-              <PlanV3 api={api} onPick={(date, swap = false) => { setPickKind("tiles"); setSwap(swap); setPickDate(date); }} />
+              <PlanV3 api={api} start={false} onPick={(date, swap = false) => { setPickKind("tiles"); setSwap(swap); setPickDate(date); }} />
               <div className="twt-side"><PcSideV3 api={api} day={null} onChange={(date) => { setPickKind("tiles"); setSwap(true); setPickDate(date); }} /></div>
             </div>
           )}

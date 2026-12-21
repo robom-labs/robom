@@ -57,7 +57,7 @@ const nameOf = (cell: DayCell) => cell.run?.item.tagName || cell.run?.item.name 
 const batchim = (word: string) => { const code = word.charCodeAt(word.length - 1) - 0xac00; return code >= 0 && code <= 11171 && code % 28 !== 0; };
 const objOf = (word: string) => `${word}${batchim(word) ? "을" : "를"}`;
 
-export function PlanV3({ api, onPick }: { api: TrainWeekApi; onPick: (date: string, replace?: boolean) => void }) {
+export function PlanV3({ api, onPick, start = true }: { api: TrainWeekApi; onPick: (date: string, replace?: boolean) => void; /** 시작(타이머)은 휴대폰에서만: 태블릿은 false */ start?: boolean }) {
   const [open, setOpen] = useState(false);
   const [act, setAct] = useState<DayCell | null>(null);
   const [moving, setMoving] = useState<DayCell | null>(null);
@@ -80,7 +80,7 @@ export function PlanV3({ api, onPick }: { api: TrainWeekApi; onPick: (date: stri
       <p className="t3p-cap">이번 주</p>
       {week?.canFill && <button type="button" className="t3p-fill" onClick={() => api.fillWeek(week.sunday)}>내 기록에 맞게 채우기</button>}
       {today && (
-        <div className="t3p-today">
+        <div className="t3p-today" data-date={today.date}>
           <p className="t3p-today-d"><b>오늘</b> {DAYS[day(today.date).getDay()]} {day(today.date).getDate()}</p>
           {today.empty ? (
             <button type="button" className="t3p-today-add" onClick={() => onPick(today.date)}><span className="t3p-plus" aria-hidden="true">+</span>오늘 훈련 넣기</button>
@@ -91,7 +91,7 @@ export function PlanV3({ api, onPick }: { api: TrainWeekApi; onPick: (date: stri
               </button>
               <div className="t3p-today-r">
                 <b>{nameOf(today)}{today.gyms.length > 0 && today.run ? <small> + 근력</small> : null}</b>
-                {view.done
+                {!start ? null : view.done
                   ? <span className="t3p-done"><IconCheck size={18} strokeWidth={2.6} />완료</span>
                   : <A className="t3p-go" href={view.startHref}><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l11-7z" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round" /></svg>시작</A>}
               </div>
@@ -135,7 +135,7 @@ function Row({ cell, onPick, onAct, moving, onDrop }: { api: TrainWeekApi; cell:
   const date = <span className="t3p-date"><b>{DAYS[d.getDay()]}</b><span>{d.getDate()}</span></span>;
   if (moving && cell.canEdit) {
     return (
-      <li className="t3p-row" data-drop={cell.date === moving ? "from" : cell.empty ? "empty" : "busy"}>
+      <li className="t3p-row" data-date={cell.date} data-drop={cell.date === moving ? "from" : cell.empty ? "empty" : "busy"}>
         <button type="button" className="t3p-row-in" onClick={() => onDrop(cell)} aria-label={`${d.getMonth() + 1}월 ${d.getDate()}일로 옮기기`}>
           {date}
           {cell.empty ? <span className="t3p-rest">쉼</span> : <><Track tone={toneOf(cell)} /><b className="t3p-name">{nameOf(cell)}</b><span className="t3p-amt">{amount(cell)}</span></>}
@@ -145,7 +145,7 @@ function Row({ cell, onPick, onAct, moving, onDrop }: { api: TrainWeekApi; cell:
   }
   if (cell.empty) {
     return (
-      <li className="t3p-row" data-past={cell.isPast || undefined}>
+      <li className="t3p-row" data-date={cell.date} data-past={cell.isPast || undefined}>
         {date}
         <span className="t3p-rest">{cell.log || (cell.state === "done" ? "완료" : "쉼")}</span>
         {cell.canEdit && <button type="button" className="t3p-add" onClick={() => onPick(cell.date)} aria-label={`${d.getMonth() + 1}월 ${d.getDate()}일 훈련 넣기`}>+</button>}
@@ -153,7 +153,7 @@ function Row({ cell, onPick, onAct, moving, onDrop }: { api: TrainWeekApi; cell:
     );
   }
   return (
-    <li className="t3p-row" data-past={cell.isPast || undefined}>
+    <li className="t3p-row" data-date={cell.date} data-past={cell.isPast || undefined}>
       <button type="button" className="t3p-row-in" onClick={() => onAct(cell)}>
         {date}
         <Track tone={toneOf(cell)} />
@@ -173,7 +173,7 @@ export function PickTiles({ api, date, onClose, onGym, onPut, replace = false }:
     <BottomSheet title={`${DAYS[d.getDay()]}요일 ${d.getDate()}`} onClose={onClose} anchor={date}>
       <div className="t3p-tiles">
         {runs.map((item) => (
-          <button key={item.key} type="button" className="t3p-tile" onClick={() => { if (replace) api.clearDay(date); api.put({ kind: "run", item }, date); onPut(item.tagName || item.name); onClose(); }}>
+          <button key={item.key} type="button" className="t3p-tile" onClick={() => { if (replace ? api.swapDay(date, item) : api.put({ kind: "run", item }, date)) onPut(item.tagName || item.name); onClose(); }}>
             <Track tone={item.tone} w={40} /><span>{item.tagName || item.name}</span>
           </button>
         ))}

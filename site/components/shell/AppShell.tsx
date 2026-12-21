@@ -27,6 +27,7 @@ import { TermsNoticeBand } from "@/components/notice/TermsNoticeBand";
 import { PreviewBanner } from "./PreviewBanner";
 import { RegionPill } from "./RegionPill";
 import { ShellOverlays } from "./ShellOverlays";
+import { DockAnywhere } from "@/components/talk/DockAnywhere";
 import AccountSync from "@/components/account/AccountSync";
 import AppRecordsInbox from "@/components/records/AppRecordsInbox";
 
@@ -128,6 +129,8 @@ export function AppShell({ active, children, preview = false, bleed = false, mai
         })}
       </nav>
       <ShellOverlays active={active} />
+      {/* 모임 화면은 스스로 톡 창을 그려요. 다른 화면은 열어 둔 창이 있을 때만(PC · 태블릿 가로). */}
+      {active !== "meet" && <DockAnywhere />}
       {/* 앱 → 웹 기록 받기: 앱 UA(RobomApp/)일 때만 묶음을 불러요. 보통 브라우저는 아무 일도 안 해요. */}
       <AppRecordsInbox />
       <AccountSync />

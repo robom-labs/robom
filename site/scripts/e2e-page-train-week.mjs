@@ -94,8 +94,8 @@ const PART = {
   tabs: '[data-part="tabs"], [role="tablist"][aria-label="훈련"]',
   picker: '[role="dialog"], .twt-drawer',
   "run-panel": '[data-part="run-panel"], .tw-run',
-  "run-row": '[data-part="run-row"], .tw-row',
-  "run-detail": '[data-part="run-detail"], .tw-det',
+  "run-row": '[data-part="run-row"], .tw-row, .t3t-row',
+  "run-detail": '[data-part="run-detail"], .tw-det, .t3d',
   "gym-panel": '[data-part="gym-panel"], section[aria-label="근력"]',
   "gym-row": '[data-part="gym-row"], .tw-gym-row',
   "gym-detail": '[data-part="gym-detail"], .tw-gym-detail',
@@ -145,6 +145,25 @@ async function mark(page, iso, small) {
 const cell = (page, iso) => mark(page, iso, false);
 const slot = (page, iso) => mark(page, iso, true);
 const cellText = async (page, iso) => text(await cell(page, iso));
+/** 시안 2판 휴대폰 · 태블릿 내 플랜: 그날 줄을 누르면 아래 판(옮기기 · 바꾸기 · 빼기 · 자세히). */
+const rowActs = async (page, iso) => { await (await cell(page, iso)).getByRole("button").first().click(); return part(page, "picker").first(); };
+/** 휴대폰 · 태블릿 「다음 주」 펼치기(옮기는 중이면 이미 펼쳐져 있어 닫히지 않게). */
+async function openNext(page) {
+  const toggle = byName(page, NAME.next).first();
+  if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
+}
+/** 휴대폰 오늘 화면: 내 플랜의 오늘 고리 → 상세 → 아래 오늘 띠. */
+async function openToday(page) {
+  await seen(page.locator(".t3p-ring")).first().click();
+  const opener = byName(await phone(page), /오늘|이지런/).first();
+  if (await opener.count()) await opener.click(); else await (await phone(page)).click();
+}
+/** 프로그램 탭: 휴대폰은 목표 줄을 먼저 눌러 고르기 판을 열어요(시안 2판 TrainE). */
+async function openProgram(page, goal = /10km 완주/) {
+  await tabTo(page, "program");
+  const pickRow = seen(page.locator(".t3t-row").filter({ hasText: goal })).first();
+  if (await soon(async () => (await pickRow.count()) > 0, 1500)) await pickRow.click();
+}
 const phoneText = async (page) => text(await phone(page));
 const row = (page, name) => seen(page.locator(`${PART["run-row"]}, ${PART["gym-row"]}`).filter({ hasText: name })).first();
 const tabTo = async (page, key) => {
@@ -386,7 +405,7 @@ async function runBrowser(name, baseOf) {
     await chooseDay(page, THU);
     await ok("달력 단추로 목요일에 담음", await soon(async () => /30분 이지런/.test((await saved(page, THU)).join())), async () => (await saved(page, THU)).join());
     await tabTo(page, "plan");
-    await ok("내 플랜 달력에도 같은 것", await soon(async () => /회복런/.test(await cellText(page, SAT)) && /30분 이지런/.test(await cellText(page, THU))), async () => `${await cellText(page, THU)} | ${await cellText(page, SAT)}`);
+    await ok("내 플랜 달력에도 같은 것", await soon(async () => /회복런/.test(await cellText(page, SAT)) && /이지런\s*30\s*분/.test(await cellText(page, THU))), async () => `${await cellText(page, THU)} | ${await cellText(page, SAT)}`);
   });
 
   await scene("PC 준비 운동", "pc", {}, async ({ page, ok, open, reload }) => {
@@ -416,38 +435,44 @@ async function runBrowser(name, baseOf) {
 
   await scene("PC 플랜", "pc", {}, async ({ page, ok, open, reload }) => {
     await open("/plan/");
-    const days = async () => { let n = 0; for (const iso of [...THIS, ...NEXT]) if (await (await cell(page, iso)).count()) n += 1; return n; };
-    await ok("이번 주 7칸 · 다음 주 7칸", (await days()) === 14, async () => String(await days()));
-    await ok("일요일 완료 · 화요일 안 함", /완료/.test(await cellText(page, SUN)) && /안 함/.test(await cellText(page, TUE)), async () => `${await cellText(page, SUN)} | ${await cellText(page, TUE)}`);
+    // 시안 2판 PcB: 월요일부터 두 줄(이번 주 월~일 · 다음 주 월~토)
+    const shown = [...THIS.slice(1), ...NEXT.slice(0, 7)];
+    const days = async () => { let n = 0; for (const iso of shown) if (await (await cell(page, iso)).count()) n += 1; return n; };
+    await ok("월요일부터 두 줄(13칸)", (await days()) === 13, async () => String(await days()));
+    await ok("화요일 안 함", /안 함/.test(await cellText(page, TUE)), () => cellText(page, TUE));
     await ok("인터벌 전날 하체에 귀띔", /내일 인터벌/.test(await cellText(page, THU)), () => cellText(page, THU));
-    await ok("칸에 본 운동 분(40분)", /40\s*분/.test(await cellText(page, WED)), () => cellText(page, WED));
+    await ok("칸에 훈련마다 분(이지런 30분 · 코어 10분)", /이지런\s*30\s*분/.test(await cellText(page, WED)) && /코어\s*10\s*분/.test(await cellText(page, WED)), () => cellText(page, WED));
     // 칸 → 칸
     await dragTo(page, grip(await cell(page, FRI), /인터벌/), await cell(page, THU));
     await ok("금요일 인터벌을 목요일로 끌어 옮김", await soon(async () => /인터벌/.test((await saved(page, THU)).join()) && !/인터벌/.test((await saved(page, FRI)).join())), async () => `${await saved(page, THU)} | ${await saved(page, FRI)}`);
-    await ok("목요일 하체는 그대로", /하체 기초/.test(await cellText(page, THU)), () => cellText(page, THU));
-    // 다른 날 → 폰 = 오늘 하기
-    await dragTo(page, grip(await cell(page, SAT), /LSD/), await phone(page));
-    await ok("토요일 LSD를 폰에 놓으면 오늘 훈련", await soon(async () => /LSD/.test(await phoneText(page)) && /LSD/.test(await cellText(page, WED))), () => phoneText(page));
-    await ok("토요일에는 LSD가 남지 않음", !/LSD/.test(await cellText(page, SAT)), () => cellText(page, SAT));
+    await ok("목요일 하체는 그대로", /하체/.test(await cellText(page, THU)), () => cellText(page, THU));
+    // 칸을 누르면 오른쪽 상세 · [빼기] · 되돌리기
+    await grip(await cell(page, SAT), /LSD/).click();
+    const side = page.locator('aside[aria-label="고른 날"]');
+    await ok("칸을 누르면 오른쪽에 그날 상세(큰 고리)", await soon(async () => /LSD/.test(await text(side)) && (await side.locator("svg").count()) > 0), () => text(side));
+    await byName(side, /^빼기$/).first().click();
+    await ok("상세의 [빼기]로 그날을 비움", await soon(async () => !/LSD/.test((await saved(page, SAT)).join())), async () => (await saved(page, SAT)).join());
+    await byName(page, NAME.undo).first().click();
+    await ok("되돌리면 돌아옴", await soon(async () => /LSD/.test((await saved(page, SAT)).join())), async () => (await saved(page, SAT)).join());
     // 못 한 날 → 앞으로의 날
     await dragTo(page, grip(await cell(page, TUE), /지속주/), await cell(page, FRI));
     await ok("안 한 화요일 지속주를 금요일로 옮김", await soon(async () => /지속주/.test((await saved(page, FRI)).join())), async () => (await saved(page, FRI)).join());
     // 칸 밖 = 빼기 · 되돌리기
-    const heldBox = await (async () => { const at = grip(await cell(page, WED), /LSD/); await at.scrollIntoViewIfNeeded({ timeout: 4000 }); return at.boundingBox(); })();
+    const heldBox = await (async () => { const at = grip(await cell(page, SAT), /LSD/); await at.scrollIntoViewIfNeeded({ timeout: 4000 }); return at.boundingBox(); })();
     const held = { x: heldBox.x + 14, y: heldBox.y + 10 };
     await drag(page, held, (await outside(page)) ?? { x: 4, y: 4 });
-    await ok("칸 밖으로 끌면 빠짐", await soon(async () => !/LSD/.test((await saved(page, WED)).join())), async () => (await saved(page, WED)).join());
+    await ok("칸 밖으로 끌면 빠짐", await soon(async () => !/LSD/.test((await saved(page, SAT)).join())), async () => (await saved(page, SAT)).join());
     await byName(page, NAME.undo).first().click();
-    await ok("뺀 것을 되돌림", await soon(async () => /LSD/.test((await saved(page, WED)).join())), async () => (await saved(page, WED)).join());
+    await ok("뺀 것을 되돌림", await soon(async () => /LSD/.test((await saved(page, SAT)).join())), async () => (await saved(page, SAT)).join());
     // 끌다가 Esc = 아무 일도 없음
     const before = JSON.stringify((await store(page, DAYS_KEY)).lines);
-    await dragTo(page, grip(await cell(page, WED), /LSD/), await cell(page, SAT), { drop: false });
+    await dragTo(page, grip(await cell(page, SAT), /LSD/), await cell(page, NEXT[2]), { drop: false });
     await page.keyboard.press("Escape");
     await page.mouse.up();
     await page.waitForTimeout(200);
     await ok("끌다가 Esc 를 누르면 그대로", JSON.stringify((await store(page, DAYS_KEY)).lines) === before);
     // 지난날에는 못 놓음
-    await dragTo(page, grip(await cell(page, WED), /LSD/), await cell(page, MON));
+    await dragTo(page, grip(await cell(page, SAT), /LSD/), await cell(page, MON));
     await page.waitForTimeout(250);
     await ok("지난 월요일에는 들어가지 않음", (await saved(page, MON)).length === 0, async () => (await saved(page, MON)).join());
     await reload();
@@ -462,7 +487,11 @@ async function runBrowser(name, baseOf) {
     await page.clock.fastForward("09:30:00");
     await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
     await page.waitForTimeout(300);
-    await byName(row(page, /회복런/), NAME.put).first().click();
+    await row(page, /회복런/).click();
+    await byName(part(page, "run-detail").first(), /^요일에 넣기$/).first().click();
+    const first = seen(page.locator(PART["day-picker"]).getByRole("button")).first();
+    await ok("날이 바뀌면 맨 앞 날이 그날(목)", await soon(async () => /12월 24일/.test((await first.getAttribute("aria-label")) ?? "")), async () => (await first.getAttribute("aria-label")) ?? "");
+    await first.click();
     await ok("아침에 담은 것은 그날(목) 칸에", await soon(async () => /회복런/.test((await saved(page, THU)).join())), async () => `수 ${(await saved(page, WED)).join()} · 목 ${(await saved(page, THU)).join()}`);
     await ok("어제(수) 칸은 그대로", (await saved(page, WED)).join() === before, async () => `${before} → ${(await saved(page, WED)).join()}`);
   });
@@ -498,16 +527,16 @@ async function runBrowser(name, baseOf) {
     await ok("러닝이 든 날에 근력을 더함(러닝은 그대로)", await soon(async () => /인터벌/.test(await cellText(page, FRI)) && /코어/.test(await cellText(page, FRI))), () => cellText(page, FRI));
     // 지난주 보기
     await byName(page, NAME.prev).first().click();
-    await ok("◀ 로 지난주를 봄", await soon(async () => /지난주\s*12\/13/.test(await text(page.locator("main")))), async () => (await text(page.locator("main"))).slice(0, 260));
+    await ok("◀ 로 지난주를 봄", await soon(async () => (await (await cell(page, "2026-12-15")).count()) > 0), async () => (await text(page.locator("main"))).slice(0, 260));
     await ok("지난주는 보기만(담기 없음)", (await byName(await cell(page, "2026-12-15"), NAME.add).count()) === 0);
     await byName(page, NAME.next).first().click();
-    await ok("▶ 로 이번 주에 돌아옴", await soon(async () => /다음 주/.test(await text(page.locator("main")))));
+    await ok("▶ 로 이번 주에 돌아옴", await soon(async () => (await (await cell(page, NEXT[6])).count()) > 0 && (await (await cell(page, "2026-12-15")).count()) === 0));
     await reload();
     await ok("새로 고침 뒤에도 남음", (await filled(page, NEXT)) === 6, async () => String(await filled(page, NEXT)));
   });
 
   await scene("PC 기록", "pc", {}, async ({ page, ok, open, reload }) => {
-    await open("/plan/");
+    await open("/train/");
     const record = part(page, "record").first();
     await ok("지금 52분 · 목표 48분 · 4분 남음", /52분/.test(await text(record)) && /48분/.test(await text(record)) && /4분 남음/.test(await text(record)), () => text(record));
     await byName(record, NAME.fix).first().click();
@@ -523,7 +552,7 @@ async function runBrowser(name, baseOf) {
     await tabTo(page, "run");
     const pace = async () => text(row(page, /지속주/));
     const at51 = await pace();
-    await ok("네 탭 모두 같은 자리에 기록 줄", (await part(page, "record").count()) === 1);
+    await ok("기록 줄은 러닝 탭에 하나", (await part(page, "record").count()) === 1);
     await byName(record, NAME.fix).first().click();
     for (let i = 0; i < 4; i += 1) await stepper(record, "지금", 1).click();
     await ok("지금 기록을 바꾸면 훈련 페이스가 바뀜", await soon(async () => (await pace()) !== at51), async () => `${at51} → ${await pace()}`);
@@ -636,7 +665,7 @@ async function runBrowser(name, baseOf) {
   });
 
   await scene("모바일 시작", "mobile", {}, async ({ page, ok, open }) => {
-    await open("/train/");
+    await open("/plan/");
     await part(page, "start").first().click();
     const timer = page.locator('.sq[role="dialog"], .sq').first();
     await ok("시작을 누르면 타이머", await soon(() => timer.isVisible(), 10_000), page.url());
@@ -665,13 +694,13 @@ async function runBrowser(name, baseOf) {
     // 끌기 없이 옮기기: 칸 → 상세의 [옮기기] → 날
     await ok("담은 뒤에도 초점이 남아 있음(그날 칸 안)", await soon(() => page.evaluate((iso) => Boolean(document.activeElement?.closest(`[data-tw-drop="${iso}"]`)), NEXT[2]), 1500), () => page.evaluate(() => document.activeElement?.tagName));
     await grip(await cell(page, FRI), /인터벌/).click({ position: { x: 12, y: 8 } });
-    await byName(page, NAME.move).first().click();
+    await byName(page.locator('aside[aria-label="고른 날"]'), /^다른 날로 옮기기$/).first().click();
     await chooseDay(page, THU);
     await ok("누르기만으로 금요일 → 목요일", await soon(async () => /인터벌/.test((await saved(page, THU)).join()) && !/인터벌/.test((await saved(page, FRI)).join())), async () => `${await saved(page, THU)} | ${await saved(page, FRI)}`);
   });
 
   await scene("PC 처음 온 사람", "pc", { seed: FRESH }, async ({ page, ok, open, reload }) => {
-    await open("/plan/");
+    await open("/train/");
     await ok("기록 줄이 펼쳐져 있음", await soon(async () => (await byName(part(page, "record").first(), /^지금.*늘리기$/).count()) > 0), () => text(part(page, "record").first()));
     await ok("빈 폰에 훈련 담기와 권하는 훈련 하나", /훈련 담기/.test(await phoneText(page)) && /이지런|지속주|달리기/.test(await phoneText(page)), () => phoneText(page));
     await ok("빈 폰에는 시작이 없음", (await part(page, "start").count()) === 0);
@@ -684,7 +713,7 @@ async function runBrowser(name, baseOf) {
 
   // 첫 방문은 기록 판이 펼쳐져 길어요. 주 끝에 열어도 화면이 저절로 내려가 맨 위 [정하기]가 머리띠 밑으로 숨으면 안 돼요.
   await scene("모바일 처음 온 사람 · 주 끝", "mobile", { seed: FRESH, now: `${SAT}T09:00:00+09:00`, size: [360, 640] }, async ({ page, ok, open }) => {
-    await open("/plan/");
+    await open("/train/");
     await byName(part(page, "record").first(), /^지금 기록 줄이기$/).first().waitFor();
     await page.waitForTimeout(600);
     await ok("맨 위 기록부터 보임", (await page.evaluate(() => scrollY)) === 0, async () => String(await page.evaluate(() => scrollY)));
@@ -692,7 +721,7 @@ async function runBrowser(name, baseOf) {
 
   // 아직 안 정한 사람이 지금 기록만 한 번 고침: 보이던 목표는 그대로여야 해요(같이 내려가면 안 돼요).
   await scene("PC 처음 고치는 기록", "pc", { seed: FRESH }, async ({ page, ok, open }) => {
-    await open("/plan/");
+    await open("/train/");
     const record = part(page, "record").first();
     const pair = async () => (await text(record)).match(/지금\s*(\d+)\s*분.*?목표\s*(\d+)\s*분/)?.slice(1, 3).map(Number) ?? [];
     const [now, goal] = await pair();
@@ -704,10 +733,14 @@ async function runBrowser(name, baseOf) {
   // 저장이 안 되는 브라우저: 못 담은 것을 담은 것처럼 그리지 않음(되돌릴 것도 없음).
   for (const device of ["pc", "tablet", "mobile"]) {
     await scene(`${device === "pc" ? "PC" : device === "tablet" ? "태블릿" : "모바일"} 저장이 안 됨`, device, { seed: FRESH }, async ({ page, ok, open }) => {
-      await open("/train/");
-      await row(page, /이지런/).waitFor();
+      const phoneOnly = device === "mobile";
+      await open(phoneOnly ? "/plan/" : "/train/");
+      if (phoneOnly) await byName(page, /^오늘 훈련 넣기$/).first().waitFor(); else await row(page, /이지런/).waitFor();
       await page.evaluate(() => { const own = window.localStorage; Storage.prototype.setItem = function () { if (this === own) throw new DOMException("quota", "QuotaExceededError"); }; });
-      await byName(row(page, /이지런/), NAME.put).first().click();
+      if (phoneOnly) {
+        await byName(page, /^오늘 훈련 넣기$/).first().click();
+        await byName(part(page, "picker").first(), /이지런/).first().click();
+      } else await byName(row(page, /이지런/), NAME.put).first().click();
       await ok("못 담았다고 알림", await soon(async () => /저장하지 못했어요/.test(await text(page.locator("body")))));
       await ok("담긴 것이 없음", (await saved(page, WED)).length === 0 && (await part(page, "start").count()) === 0, async () => (await saved(page, WED)).join());
       await ok("되돌리기가 없음", (await byName(page, NAME.undo).count()) === 0);
@@ -766,24 +799,28 @@ async function runBrowser(name, baseOf) {
 
   await scene("태블릿 플랜", "tablet", {}, async ({ page, ok, open, reload }) => {
     await open("/plan/");
-    await ok("일곱 칸이 가로로 나란히", (await Promise.all(THIS.map(async (iso) => Math.round((await (await cell(page, iso)).boundingBox())?.y ?? -1)))).every((y, _, all) => Math.abs(y - all[0]) <= 2));
-    await dragTo(page, grip(await cell(page, FRI), /인터벌/), await cell(page, THU));
-    await ok("요일 칸끼리 끌어 옮김", await soon(async () => /인터벌/.test((await saved(page, THU)).join())), async () => (await saved(page, THU)).join());
-    await dragTo(page, grip(await cell(page, SAT), /LSD/), await phone(page));
-    await ok("토요일 것을 오늘 띠에 놓으면 오늘 훈련", await soon(async () => /LSD/.test((await saved(page, WED)).join())), async () => (await saved(page, WED)).join());
+    // 시안 2판 TabA: 왼쪽 한 주 줄(위에서 아래로) · 오른쪽 고른 날 상세
+    const ys = await Promise.all([THU, FRI, SAT].map(async (iso) => Math.round((await (await cell(page, iso)).boundingBox())?.y ?? -1)));
+    await ok("요일 줄이 위에서 아래로", ys.every((y, i) => y > 0 && (i === 0 || y > ys[i - 1])), ys.join());
+    await ok("오른쪽에 그날 상세", await soon(async () => /분/.test(await text(page.locator('aside[aria-label="고른 날"]')))));
+    const acts = await rowActs(page, FRI);
+    await byName(acts, /^옮기기$/).first().click();
+    await chooseDay(page, THU);
+    await ok("줄 → 옮기기 → 목요일", await soon(async () => /인터벌/.test((await saved(page, THU)).join())), async () => (await saved(page, THU)).join());
+    await openNext(page);
     await byName(await cell(page, NEXT[1]), NAME.add).first().click();
-    await byName(part(page, "picker").first(), /회복런/).first().click();
-    await ok("＋ 로 골라 넣음", await soon(async () => /회복런/.test(await cellText(page, NEXT[1]))), () => cellText(page, NEXT[1]));
+    await byName(part(page, "picker").first(), /LSD/).first().click();
+    await ok("＋ 로 골라 넣음", await soon(async () => /LSD/.test((await saved(page, NEXT[1])).join())), async () => (await saved(page, NEXT[1])).join());
     await reload();
-    await ok("새로 고침 뒤에도 남음", /회복런/.test(await cellText(page, NEXT[1])) && /인터벌/.test(await cellText(page, THU)));
+    await ok("새로 고침 뒤에도 남음", /LSD/.test((await saved(page, NEXT[1])).join()) && /인터벌/.test(await cellText(page, THU)));
     // 가로로 돌리면(1180) PC 그림, 자료는 그대로
     await page.setViewportSize({ width: 1180, height: 820 });
-    await ok("가로로 돌려도 자료가 그대로", await soon(async () => /회복런/.test(await cellText(page, NEXT[1]))), () => cellText(page, NEXT[1]));
+    await ok("가로로 돌려도 자료가 그대로", await soon(async () => /LSD/.test(await cellText(page, NEXT[1]))), () => cellText(page, NEXT[1]));
   });
 
   // 손가락: 짧게 밀면 화면이 굴러가고, 0.35초 누르고 끌면 담겨요(chromium 만 진짜 손가락 신호를 보낼 수 있음).
   if (name === "chromium") {
-    for (const device of ["tablet", "mobile"]) {
+    for (const device of ["tablet"]) {
       await scene(`${device === "tablet" ? "태블릿" : "모바일"} 손가락`, device, {}, async ({ page, context: made, ok, open }) => {
         await open(device === "tablet" ? "/train/" : "/plan/");
         const cdp = await made.newCDPSession(page);
@@ -816,37 +853,37 @@ async function runBrowser(name, baseOf) {
   // ════ 모바일 ════
   await scene("모바일 러닝", "mobile", {}, async ({ page, ok, open }) => {
     await open("/train/");
-    await byName(row(page, /지속주/), NAME.put).first().click();
-    await ok("＋ 로 오늘에 담김(오늘 띠가 바뀜)", await soon(async () => /지속주/.test(await phoneText(page))), () => phoneText(page));
-    await ok("오늘 띠가 아래 탭 바로 위", await (async () => {
-      const bar = await (await phone(page)).evaluate((el) => { let up = el; while (up && !["fixed", "sticky"].includes(getComputedStyle(up).position)) up = up.parentElement; return (up ?? el).getBoundingClientRect().bottom; });
-      const tabs = await page.locator(".sh-tabs").boundingBox();
-      return Math.abs(bar - tabs.y) <= 2;
-    })());
-    await grip(row(page, /LSD/), /LSD/).click();
-    await ok("줄을 누르면 훈련 상세", await soon(async () => /LSD/.test(await text(part(page, "run-detail").first()))));
+    // 시안 2판 TrainC: 러닝 종류마다 큰 고리 줄 → 누르면 상세 → [요일에 넣기] [오늘 하기]
+    await ok("러닝 종류 줄이 여섯 개 넘게", await soon(async () => (await part(page, "run-row").count()) >= 6), async () => String(await part(page, "run-row").count()));
+    await row(page, /LSD/).click();
+    const detail = part(page, "run-detail").first();
+    await ok("줄을 누르면 훈련 상세(큰 고리)", await soon(async () => /LSD/.test(await text(detail)) && (await detail.locator("svg").count()) > 0), () => text(detail));
     await byName(page.locator("main"), NAME.back).first().click();
     await ok("목록으로 돌아옴", await soon(async () => (await part(page, "run-row").count()) >= 6));
-    // 상세에서 날 골라 담기
-    await grip(row(page, /회복런/), /회복런/).click();
-    await byName(part(page, "run-detail").first(), NAME.day).first().click();
+    await row(page, /회복런/).click();
+    await byName(part(page, "run-detail").first(), /^요일에 넣기$/).first().click();
     await chooseDay(page, SAT);
-    await ok("상세의 달력 단추로 토요일에 담음", await soon(async () => /회복런/.test((await saved(page, SAT)).join())), async () => (await saved(page, SAT)).join());
+    await ok("상세의 [요일에 넣기]로 토요일에 담음", await soon(async () => /회복런/.test((await saved(page, SAT)).join())), async () => (await saved(page, SAT)).join());
+    await ok("넣었다고 알리고 되돌리기", await soon(async () => (await byName(page, NAME.undo).count()) > 0));
+    await byName(page, NAME.undo).first().click();
+    await ok("되돌리면 원래(LSD)", await soon(async () => !/회복런/.test((await saved(page, SAT)).join()) && /LSD/.test((await saved(page, SAT)).join())), async () => (await saved(page, SAT)).join());
   });
 
   await scene("모바일 플랜", "mobile", {}, async ({ page, ok, open, reload }) => {
     await open("/plan/");
     let rows = 0;
-    for (const iso of THIS) if (await (await cell(page, iso)).count()) rows += 1;
-    await ok("요일 7줄", rows === 7, String(rows));
-    await byName(await cell(page, FRI), NAME.move).first().click();
+    for (const iso of [...THIS.slice(1), NEXT[0]]) if (await (await cell(page, iso)).count()) rows += 1; // 시안 2판: 월~일
+    await ok("요일 7줄(월~일)", rows === 7, String(rows));
+    const acts = await rowActs(page, FRI);
+    await ok("줄을 누르면 옮기기 · 바꾸기 · 빼기", await soon(async () => /옮기기/.test(await text(acts)) && /바꾸기/.test(await text(acts)) && /빼기/.test(await text(acts))), () => text(acts));
+    await byName(acts, /^옮기기$/).first().click();
+    await ok("옮기는 중 띠", await soon(async () => /옮기는 중/.test(await text(page.locator("main")))));
     await chooseDay(page, THU);
-    await ok("⋯ 로 금요일 인터벌을 목요일로 옮김", await soon(async () => /인터벌/.test((await saved(page, THU)).join()) && !/인터벌/.test((await saved(page, FRI)).join())), async () => `${await saved(page, THU)} | ${await saved(page, FRI)}`);
-    await byName(page, NAME.next).first().click();
-    await ok("▶ 로 다음 주", await soon(async () => /다음 주/.test(await text(page.locator("main")))));
+    await ok("누르기만으로 금요일 인터벌을 목요일로", await soon(async () => /인터벌/.test((await saved(page, THU)).join()) && !/인터벌/.test((await saved(page, FRI)).join())), async () => `${await saved(page, THU)} | ${await saved(page, FRI)}`);
+    await openNext(page);
     await byName(await cell(page, NEXT[1]), NAME.add).first().click();
     const sheet = part(page, "picker").first();
-    await ok("줄의 ＋ → 아래에서 고르기 판", await soon(() => sheet.isVisible()));
+    await ok("빈 날 ＋ → 아래에서 고르기 판", await soon(() => sheet.isVisible()));
     await byName(sheet, /LSD/).first().click();
     await ok("골라 넣음", await soon(async () => /LSD/.test((await saved(page, NEXT[1])).join())), async () => (await saved(page, NEXT[1])).join());
     await ok("넣고 나면 판이 닫힘", await soon(async () => (await part(page, "picker").count()) === 0));
@@ -854,8 +891,7 @@ async function runBrowser(name, baseOf) {
     await ok("새로 고침 뒤에도 남음", /LSD/.test((await saved(page, NEXT[1])).join()) && /인터벌/.test(await cellText(page, THU)), () => cellText(page, THU));
     await ok("하루를 통째로 옮기면 그날 있던 하체는 금요일로 자리를 바꿈", /하체 기초/.test((await saved(page, FRI)).join()), async () => (await saved(page, FRI)).join());
     // 휴대폰 뒤로 단추: 판만 닫고 쪽은 그대로
-    // (금요일에는 목요일에 있던 하체 기초가 서로 바뀌어 와 있어서, 다음 주의 비어 있는 화요일로 봐요.)
-    await byName(page, NAME.next).first().click();
+    await openNext(page);
     await byName(await cell(page, NEXT[2]), NAME.add).first().click();
     await ok("비어 있는 날의 ＋ → 고르기 판", await soon(() => sheet.isVisible()));
     await page.goBack();
@@ -865,8 +901,8 @@ async function runBrowser(name, baseOf) {
   // 근력을 여럿 담은 오늘 화면: 거리 · 페이스 숫자가 다음 줄에 덮이지 않아야 해요.
   for (const size of [[360, 820], [390, 844], [412, 820]]) {
     await scene(`모바일 오늘 숫자 ${size.join("×")}`, "mobile", { size, seed: seedOf({ [DAYS_KEY]: daysOf([line(WED, [easy("n-e", 30), core("n-c"), legs("n-l")])]) }) }, async ({ page, ok, open }) => {
-      await open("/train/");
-      await byName(await phone(page), /오늘|이지런/).first().click();
+      await open("/plan/");
+      await openToday(page);
       await ok("오늘 화면이 열림", await soon(async () => (await part(page, "care").count()) > 0));
       await page.waitForTimeout(250);
       const seen = await page.evaluate(() => [/^4\.5/, /^6:04/].map((want) => {
@@ -882,24 +918,23 @@ async function runBrowser(name, baseOf) {
 
   await scene("모바일 훈련이 든 날", "mobile", {}, async ({ page, ok, open }) => {
     await open("/plan/");
-    const day = await cell(page, THU);
-    await byName(day, NAME.move).first().click();
-    await byName(day, /^더 담기$/).first().click();
+    const acts = await rowActs(page, THU);
+    await byName(acts, /^바꾸기$/).first().click();
     const sheet = part(page, "picker").first();
-    await ok("⋯ → 더 담기 → 그날(목) 고르기 판", (await soon(() => sheet.isVisible())) && /목 12\/24/.test(await text(sheet)), () => text(sheet));
+    await ok("줄 → 바꾸기 → 그날(목) 고르기 판", (await soon(() => sheet.isVisible())) && /목/.test(await text(sheet)), () => text(sheet));
     await byName(sheet, /이지런/).first().click();
-    await ok("있던 하체 기초에 이지런을 더함", await soon(async () => /이지런/.test((await saved(page, THU)).join()) && /하체 기초/.test((await saved(page, THU)).join())), async () => (await saved(page, THU)).join());
-    await byName(day, NAME.move).first().click();
-    await day.getByRole("button", { name: "비우기", exact: true }).click();
-    await ok("비우기", await soon(async () => (await saved(page, THU)).length === 0), async () => (await saved(page, THU)).join());
+    await ok("하체 기초를 이지런으로 바꿈", await soon(async () => /이지런/.test((await saved(page, THU)).join()) && !/하체 기초/.test((await saved(page, THU)).join())), async () => (await saved(page, THU)).join());
     await byName(page, NAME.undo).first().click();
-    await ok("되돌리면 둘 다 돌아옴", await soon(async () => /이지런/.test((await saved(page, THU)).join()) && /하체 기초/.test((await saved(page, THU)).join())), async () => (await saved(page, THU)).join());
+    await ok("되돌리기 한 번이면 원래(하체 기초)", await soon(async () => (await saved(page, THU)).join() === "하체 기초"), async () => (await saved(page, THU)).join());
+    await byName(await rowActs(page, THU), /^빼기$/).first().click();
+    await ok("빼기", await soon(async () => (await saved(page, THU)).length === 0), async () => (await saved(page, THU)).join());
+    await byName(page, NAME.undo).first().click();
+    await ok("되돌리면 돌아옴", await soon(async () => /하체 기초/.test((await saved(page, THU)).join())), async () => (await saved(page, THU)).join());
   });
 
   await scene("모바일 오늘", "mobile", {}, async ({ page, ok, open }) => {
-    await open("/train/");
-    const opener = byName(await phone(page), /오늘|이지런/).first();
-    if (await opener.count()) await opener.click(); else await (await phone(page)).click();
+    await open("/plan/");
+    await openToday(page);
     await ok("오늘 띠를 누르면 오늘 화면", await soon(async () => (await part(page, "care").count()) > 0));
     await ok("이 폰에만 저장", /이 폰에만 저장/.test(await text(page.locator("body"))));
     const before = await total(page);
@@ -915,7 +950,7 @@ async function runBrowser(name, baseOf) {
 
   await scene("모바일 프로그램", "mobile", {}, async ({ page, ok, open }) => {
     await open("/train/");
-    await tabTo(page, "program");
+    await openProgram(page);
     await byName(page, NAME.register).first().click();
     await ok("등록하면 진행 화면", await soon(async () => /그만두기/.test(await text(part(page, "program-panel").first()))), async () => (await text(part(page, "program-panel").first())).slice(0, 200));
     await byName(part(page, "program-panel").first(), NAME.quit).first().click();
@@ -928,7 +963,7 @@ async function runBrowser(name, baseOf) {
   for (const [title, device] of [["PC", "pc"], ["태블릿", "tablet"], ["모바일", "mobile"]]) {
     await scene(`${title} 프로그램 이번 주 줄`, device, { now: `${THU}T09:00:00+09:00`, seed: seedOf({ [DAYS_KEY]: daysOf([line(THU, [legs("b-thu")])]) }) }, async ({ page, ok, open }) => {
       await open("/train/");
-      await tabTo(page, "program");
+      await openProgram(page);
       const panel = part(page, "program-panel").first();
       await byName(panel, NAME.register).first().click();
       const rows = panel.locator(".tw-prog-row");

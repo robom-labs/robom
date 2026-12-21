@@ -123,19 +123,20 @@ export function useTrainWeek(start: Tab, races: readonly RaceLite[] = []): Train
   }, []);
   const failed = useCallback(() => toast("저장하지 못했어요. 저장 공간을 확인해 주세요"), []);
   /** 달력 · 오늘 고른 쪽을 같이 바꾸고 바로 전 것을 한 번 기억해요. */
-  const change = useCallback((edit: (days: Days) => Days, patch: Partial<Pick<Settings, "pick" | "skip" | "skipGym">> = {}) => {
+  const change = useCallback((edit: (days: Days) => Days, patch: Partial<Pick<Settings, "pick" | "skip" | "skipGym">> = {}): boolean => {
     const before = readDays();
     const old = readSettings();
     const after = edit(before);
     const touched = Object.keys(patch).length > 0;
-    if (after === before && !touched) return;
+    if (after === before && !touched) return true;
     const wrote = after === before || writeDays(after);
     const ok = wrote && (!touched || saveSettings(patch));
     if (!ok) failed();
     // 하나도 저장되지 않았으면 되돌릴 것도 없어요.
-    if (!wrote || (!ok && after === before)) return;
+    if (!wrote || (!ok && after === before)) return false;
     if (ok && after !== before) foldRecord();
     remember({ lines: before.lines, gone: before.gone, pick: old.pick, skip: old.skip, skipGym: old.skipGym, plan: null });
+    return ok;
   }, [failed, foldRecord, remember]);
   const undo = useCallback(() => {
     if (!undoOf) return;
@@ -295,27 +296,25 @@ export function useTrainWeek(start: Tab, races: readonly RaceLite[] = []): Train
   const programGymId = active ? programGymBlockId(active.id, today) : null;
 
   // ── 담기 · 빼기 · 옮기기 ──
-  const put = useCallback((payload: Payload, date: string) => {
+  const put = useCallback((payload: Payload, date: string): boolean => {
     const now = Date.now();
     const from = typeof payload.from === "object" ? payload.from : undefined;
     const toToday = date === today || from?.date === today;
     if (payload.kind === "run") {
-      if (payload.from === "program-today" && date === today) return;
+      if (payload.from === "program-today" && date === today) return true;
       const patch: Partial<Pick<Settings, "pick" | "skip">> = toToday ? { pick: { date: today, side: "mine" } } : {};
       if (payload.from === "program-today") patch.skip = today;
-      change((value) => {
+      return change((value) => {
         const same = partsOf(value, date).runs[0];
         const item = same ? itemOfBlock(same, ability) : null;
         return !from && item?.key === payload.item.key ? value : putRun(value, date, payload.item, today, now, from);
       }, patch);
-      return;
     }
     if (from && from.blockId === programGymId) {
       // 폰의 프로그램 근력을 다른 날로: 그날에 담고 오늘 폰에서는 빼요.
-      if (date !== today) change((value) => putGym(value, date, payload.item, now), { skipGym: today });
-      return;
+      return date === today || change((value) => putGym(value, date, payload.item, now), { skipGym: today });
     }
-    change((value) => putGym(value, date, payload.item, now, from));
+    return change((value) => putGym(value, date, payload.item, now, from));
   }, [ability, change, programGymId, today]);
   const takeOut = useCallback((payload: Payload) => {
     const { from } = payload;
@@ -381,6 +380,8 @@ export function useTrainWeek(start: Tab, races: readonly RaceLite[] = []): Train
     put, takeOut,
     moveDay: (from, to) => change((value) => moveDay(value, from, to, today, Date.now()), toMine(from, to)),
     clearDay: (date) => change((value) => clearDay(value, date, Date.now())),
+    // 바꾸기: 비우고 넣기를 한 번에(되돌리기 한 번이면 원래대로).
+    swapDay: (date, item) => change((value) => putRun(clearDay(value, date, Date.now()), date, item, today, Date.now())),
     isIn, dayChoices,
     canUndo: undoOf !== null, undo,
     selected, select,

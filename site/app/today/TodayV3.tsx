@@ -73,7 +73,9 @@ export function TodayV3() {
   const night = isDark(shownHour + 0.5, sun);
   const cond = shown ? skyCond(shown) : "clear";
   const items: WearKey[] = shown ? wearFor({ feel: shown.feel, rainy: cond === "rain" || cond === "snow", night }, sense) : [];
-  const dateText = `${+todayIso.slice(5, 7)}월 ${+todayIso.slice(8, 10)}일 ${pick ? `${pick.day ? "내일 " : ""}${pick.hour}시` : `${weekday(todayIso)}요일`}`;
+  // 고른 시각이 내일이면 날짜도 내일(시안 TodayA: "12월 21일 15시").
+  const shownIso = pick?.day ? new Date(Date.parse(`${todayIso}T12:00:00Z`) + 864e5).toISOString().slice(0, 10) : todayIso;
+  const dateText = `${+shownIso.slice(5, 7)}월 ${+shownIso.slice(8, 10)}일 ${pick ? `${pick.hour}시` : `${weekday(todayIso)}요일`}`;
   const dust = shown ? pmWord(shown.pm25 ?? null) : null;
   const values: [GlyphName, string, string][] = shown ? [
     ["wind", "바람", `${Math.round(shown.wind)}m/s`],

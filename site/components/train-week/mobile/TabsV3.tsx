@@ -129,7 +129,7 @@ export function RunDetailV3({ api, item }: { api: TrainWeekApi; item: RunItem })
   useEffect(() => { if (go && href) window.location.assign(href); }, [go, href]);
   useEffect(() => { if (!note) return; const id = window.setTimeout(() => setNote(null), 6000); return () => window.clearTimeout(id); }, [note]);
   const payload = { kind: "run", item } as const;
-  const today = () => { if (!api.isIn(payload, api.today)) api.put(payload, api.today); setGo(true); };
+  const today = () => { if (api.isIn(payload, api.today) || api.put(payload, api.today)) setGo(true); };
   return (
     <div className="t3d">
       <h1 className="t3d-title">{item.tagName || item.name}</h1>
@@ -150,10 +150,10 @@ export function RunDetailV3({ api, item }: { api: TrainWeekApi; item: RunItem })
       </div>
       {days && (
         <BottomSheet title="요일에 넣기" onClose={() => setDays(false)} anchor={item.key}>
-          <ul className="t3p-acts">
+          <ul className="t3p-acts" role="group" aria-label={`${item.tagName || item.name} 넣을 날`}>
             {api.dayChoices.map((choice) => (
               <li key={choice.date}>
-                <button type="button" disabled={api.isIn(payload, choice.date)} onClick={() => { api.put(payload, choice.date); setDays(false); setNote(choice.isToday ? "오늘에 넣었어요" : `${choice.name}요일에 넣었어요`); }}>
+                <button type="button" aria-label={`${Number(choice.date.slice(5, 7))}월 ${Number(choice.date.slice(8))}일 ${choice.name}요일`} disabled={api.isIn(payload, choice.date)} onClick={() => { const saved = api.put(payload, choice.date); setDays(false); if (saved) setNote(choice.isToday ? "오늘에 넣었어요" : `${choice.name}요일에 넣었어요`); }}>
                   {choice.isToday ? "오늘" : `${choice.nextWeek ? "다음 주 " : ""}${choice.name} ${Number(choice.date.slice(8))}`}
                 </button>
               </li>

@@ -1,7 +1,7 @@
 "use client";
 // 내 플랜(PC, 시안 2판 PcB): 위 [탭 · 달 ‹ ›] → 월요일부터 두 주 달력(칸 = 날짜 · 점 · 이름 · 양) → 아래 끌어 넣는 칩 줄.
 // 오른쪽은 고른 날 상세(큰 고리 · 순서 줄 · [바꾸기] [빼기]) + 프로그램 카드. 칸의 ＋ · 끌기 · × 는 PcCell 그대로.
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { DayCell, Payload, RunItem, TagKey, TrainWeekApi } from "@/lib/train-week/types";
 import { useGrab } from "../drag";
 import { Track } from "../mobile/PlanV3";
@@ -13,9 +13,11 @@ import { PcPicker } from "./PcPicker";
 const DAYS = ["월", "화", "수", "목", "금", "토", "일"];
 
 /** 일요일부터 오는 두 주를 월요일부터 두 줄로. */
-function mondayRows(api: TrainWeekApi): DayCell[][] {
+function mondayRows(api: TrainWeekApi): (DayCell | null)[][] {
   const cells = api.weeks.flatMap((week) => week.cells);
-  const rows: DayCell[][] = [];
+  const rows: (DayCell | null)[][] = [];
+  // 오늘이 일요일이면 그 칸이 첫 줄 맨 끝(월~토는 지난 날이라 빈 자리).
+  if (cells[0] && cells[0].date === api.today) rows.push([null, null, null, null, null, null, cells[0]]);
   // 둘째 줄은 다음 주 월~토(일요일 칸은 셋째 주라 담을 수 없어 빈 자리).
   for (let at = 1; at < cells.length; at += 7) rows.push(cells.slice(at, at + 7));
   if (!rows.length && cells.length) rows.push(cells.slice(0, 7));
@@ -25,7 +27,13 @@ function mondayRows(api: TrainWeekApi): DayCell[][] {
 export function PcPlanV3({ api, day, onDay, pick, setPick }: { api: TrainWeekApi; day: string | null; onDay: (date: string) => void; /** ＋ · 오른쪽 [바꾸기]로 고르기 판을 연 날 */ pick: string | null; setPick: (next: string | null | ((prev: string | null) => string | null)) => void }) {
   const box = useRef<HTMLDivElement>(null);
   const rows = mondayRows(api);
-  const first = rows[0]?.[0]?.date ?? api.today;
+  const first = rows.flat().find((cell) => cell)?.date ?? api.today;
+  const closePick = () => {
+    const at = pick;
+    setPick(null);
+    // 판을 닫으면 초점은 그날 ＋ 로(키보드로 쓰는 사람이 길을 잃지 않게).
+    requestAnimationFrame(() => box.current?.querySelector<HTMLElement>(`[data-tw-drop="${at}"] button[aria-expanded]`)?.focus());
+  };
   const month = Number(first.slice(5, 7));
   const fill = api.weeks.find((week) => week.canFill);
   useEffect(() => { if (pick) box.current?.querySelector(".twp-pick")?.scrollIntoView({ block: "nearest" }); }, [pick]);
@@ -35,20 +43,22 @@ export function PcPlanV3({ api, day, onDay, pick, setPick }: { api: TrainWeekApi
         <h2 className="tp3-month">{`${month}월`}</h2>
         <button type="button" className="twp-round" aria-label="한 주 앞으로" disabled={!api.canPrevWeek} onClick={() => api.shiftWeek(-1)}><Ic name="left" /></button>
         <button type="button" className="twp-round" aria-label="한 주 뒤로" disabled={api.weekOffset >= 0} onClick={() => api.shiftWeek(1)}><Ic name="right" /></button>
+        {fill?.canCopy && <button type="button" className="twp-btn tp3-copy" onClick={() => api.copyLastWeek(fill.sunday)}>{fill.copyName}</button>}
         {fill && <button type="button" className="twp-btn twp-btn--navy tp3-fill" onClick={() => api.fillWeek(fill.sunday)}>내 기록에 맞게 채우기</button>}
       </div>
       <div className="tp3-head" aria-hidden="true">{DAYS.map((name) => <span key={name}>{name}</span>)}</div>
       {rows.map((row) => {
-        const column = row.findIndex((cell) => cell.date === pick && cell.canEdit);
+        const column = row.findIndex((cell) => cell?.date === pick && cell.canEdit);
+        const lead = row.find((cell) => cell)!;
         return (
-          <section key={row[0].date} className="tp3-row" aria-label={`${Number(row[0].date.slice(5, 7))}월 ${Number(row[0].date.slice(8))}일부터 한 주`}>
+          <section key={lead.date} className="tp3-row" aria-label={`${Number(lead.date.slice(5, 7))}월 ${Number(lead.date.slice(8))}일부터 한 주`}>
             <div className="twp-days">
-              {row.map((cell) => (
+              {row.map((cell, index) => !cell ? <span key={index} className="tp3-gap tp3-gap--past" aria-hidden="true" /> : (
                 <PcCell key={cell.date} api={api} cell={cell} on={day === cell.date} picking={pick === cell.date} onPick={() => onDay(cell.date)} onAdd={() => setPick((prev) => (prev === cell.date ? null : cell.date))} />
               ))}
               {row.length < 7 && <span className="tp3-gap" aria-hidden="true" />}
             </div>
-            {column >= 0 && <PcPicker key={pick} api={api} cell={row[column]} column={column} onClose={() => setPick(null)} />}
+            {column >= 0 && <PcPicker key={pick} api={api} cell={row[column]!} column={column} onClose={closePick} />}
           </section>
         );
       })}
@@ -83,7 +93,8 @@ function RailChip({ payload, tone, label, onPick }: { payload: Payload; tone: st
 }
 
 /** 오른쪽: 고른 날(없으면 오늘 · 첫 훈련 날) 상세 + 프로그램 카드. */
-export function PcSideV3({ api, day, onChange }: { api: TrainWeekApi; day: string | null; onChange: (date: string) => void }) {
+export function PcSideV3({ api, day, onChange, onDay }: { api: TrainWeekApi; day: string | null; onChange: (date: string) => void; /** 옮긴 뒤 그날을 골라 둠 */ onDay?: (date: string) => void }) {
+  const [move, setMove] = useState<string | null>(null);
   const cells = api.weeks.flatMap((week) => week.cells);
   const cell = cells.find((each) => each.date === day && !each.empty)
     ?? cells.find((each) => each.isToday && !each.empty)
@@ -117,6 +128,19 @@ export function PcSideV3({ api, day, onChange }: { api: TrainWeekApi; day: strin
             <div className="tp3-acts">
               <button type="button" onClick={() => onChange(date)}><Ic name="edit" size={16} />바꾸기</button>
               <button type="button" onClick={() => api.clearDay(date)}><Ic name="trash" size={16} />빼기</button>
+            </div>
+          )}
+          {/* 끌기 없이(키보드) 옮기기: 작은 글자 단추 → 날 고르기 */}
+          {date && cell?.canEdit && (
+            <div className="tp3-move">
+              <button type="button" className="tp3-move-btn" aria-expanded={move === date} onClick={() => setMove(move === date ? null : date)}>다른 날로 옮기기</button>
+              {move === date && (
+                <div className="tp3-move-days" role="group" aria-label="옮길 날">
+                  {api.dayChoices.filter((choice) => choice.date !== date).map((choice) => (
+                    <button key={choice.date} type="button" onClick={() => { api.moveDay(date, choice.date); setMove(null); onDay?.(choice.date); }}>{`${choice.name} ${Number(choice.date.slice(5, 7))}/${Number(choice.date.slice(8))}로 옮기기`}</button>
+                  ))}
+                </div>
+              )}
             </div>
           )}
           {!date && run && (

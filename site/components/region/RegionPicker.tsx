@@ -13,7 +13,7 @@ import { locAutoServerSnapshot, locAutoSnapshot, subscribeLocAuto } from "@/lib/
 import { fullName, useHere, useWhere } from "@/lib/here";
 import { WEB_LOCATE_ENABLED } from "@/lib/site";
 import { DongShape } from "./DongShape";
-import { IconCheck, IconChevronDown, IconChevronRight, IconClose, IconSearch } from "../icons";
+import { IconCheck, IconChevronDown, IconChevronRight, IconClose, IconPin, IconSearch } from "../icons";
 import { FIRST_SIDO, OTHER_SIDO, PAGE, SEARCH_MIN, fillFor, kmText, mark, searchPlaces, sortSido, tagOf, type Point, type Row } from "./region-model";
 import "./region.css";
 
@@ -91,8 +91,8 @@ export function RegionPicker({ onPick, value = null, variant = "full", findButto
   onPick: (choice: RegionChoice) => void;
   /** 골라 둔 것(가입 단계처럼 부르는 쪽이 들고 있을 때) — 그 줄 · 칩이 눌린 채로. */
   value?: RegionChoice | null;
-  /** full = 창 · 가입, first = 오늘의 첫 칸([현재 위치로 찾기] + 찾기 칸만). */
-  variant?: "full" | "first";
+  /** full = 창 · 가입, first = 오늘의 첫 칸([현재 위치로 찾기] + 찾기 칸만), sheet = 동네 바꾸기 시트(시안 TodayA: 찾기 칸 · 내 동네와 이웃 동 · 맨 아래 [현재 위치로]). */
+  variant?: "full" | "first" | "sheet";
   /** false = [현재 위치로 찾기]를 부르는 쪽이 따로 둠(가입: "내 위치 확인하기"). 찾으면 확인 카드는 그대로 나옴. */
   findButton?: boolean;
   className?: string;
@@ -135,6 +135,17 @@ export function RegionPicker({ onPick, value = null, variant = "full", findButto
   const asking = here.status === "asking";
   const find = (fresh?: boolean) => { setNoCard(false); void here.locate({ fresh }); };
   const card = located && !noCard ? { region: located, dong: here.dong } : null;
+  const sheet = variant === "sheet";
+  // 시트: 내 동네 + 같은 구에서 가까운 동 둘(시안 TodayA 「성산동 ✓ · 망원동 · 합정동」). 동 목록이 없으면 내 동네 하나.
+  const home = where.home;
+  const homeDong = home?.dong && dongs.list ? dongs.list.find((dong) => dong.id === home.dong?.id) ?? null : null;
+  const mine = sheet && home ? [
+    { key: home.region.key, dong: home.dong, name: home.dong?.name ?? home.region.label },
+    ...(homeDong && dongs.list ? dongs.list.filter((dong) => dong.key === home.region.key && dong.id !== homeDong.id)
+      .sort((a, b) => Math.hypot(a.lat - homeDong.lat, a.lng - homeDong.lng) - Math.hypot(b.lat - homeDong.lat, b.lng - homeDong.lng))
+      .slice(0, 2).map((dong) => ({ key: dong.key, dong: { id: dong.id, name: dong.name }, name: dong.name })) : []),
+  ] : [];
+  useEffect(() => { if (sheet) askList(); }, [sheet]);
 
   return (
     <div className={`rg rg--${variant}${className ? ` ${className}` : ""}`}>
@@ -152,7 +163,8 @@ export function RegionPicker({ onPick, value = null, variant = "full", findButto
             <button type="button" className="rg-yes" aria-pressed={isValue(card.region.key, card.dong?.id ?? null) || undefined} onClick={() => onPick({ key: card.region.key, dong: card.dong })}><IconCheck size={20} />맞아요</button>
           </div>
         </section>
-      ) : canLocate && (
+      ) : canLocate && !sheet && (
+
         here.status === "denied" ? (
           <div className="rg-loc" data-state="denied" role="status">
             <span className="rg-loc-off"><IconLocate size={16} />위치 꺼짐</span>
@@ -196,13 +208,43 @@ export function RegionPicker({ onPick, value = null, variant = "full", findButto
         </div>
       ) : null}
 
-      {variant === "full" && !card && (!searching || rows.length === 0) && (
+      {sheet && !searching && mine.length > 0 && (
+        <ul className="rg-mine" aria-label="내 동네">
+          {mine.map((item) => {
+            const on = isValue(item.key, item.dong?.id ?? null);
+            return (
+              <li key={item.dong?.id ?? item.key}>
+                <button type="button" aria-pressed={on || undefined} onClick={() => onPick({ key: item.key, dong: item.dong ?? null })}>
+                  <IconPin size={18} /><span>{item.name}</span>{on && <IconCheck size={18} />}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      {(variant === "full" || (sheet && mine.length === 0)) && !card && (!searching || rows.length === 0) && (
         <div className="rg-sido" role="group" aria-label="시·도에서 고르기">
           {[...FIRST_SIDO, ...(otherSido ? sortSido(OTHER_SIDO, from) : [])].map((name: SidoName) => (
             <button key={name} type="button" className="rg-chip" onClick={() => fill(`${name} `)}>{name}</button>
           ))}
           {!otherSido && <button type="button" className="rg-chip" aria-expanded={false} onClick={() => setOtherSido(true)}>그 외<IconChevronDown size={16} /></button>}
         </div>
+      )}
+
+      {sheet && canLocate && !card && (
+        here.status === "denied" ? (
+          <div className="rg-loc" data-state="denied" role="status">
+            <span className="rg-loc-off"><IconLocate size={16} />위치 꺼짐</span>
+            <AllowHelp />
+            <button type="button" className="rg-link" onClick={() => find(true)}>다시 해 보기</button>
+          </div>
+        ) : (
+          <div className="rg-loc rg-loc--end" data-state={here.status}>
+            <button type="button" className="rg-find" onClick={() => find(located ? true : undefined)} disabled={asking} aria-busy={asking || undefined}><IconLocate size={20} />{asking ? "위치 찾는 중" : "현재 위치로"}</button>
+            {SAY[here.status] && <span className="rg-say" role="status">{SAY[here.status]}</span>}
+          </div>
+        )
       )}
     </div>
   );
