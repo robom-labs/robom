@@ -9,24 +9,22 @@
 import { useMemo, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { Button, EmptyState } from "@/components/ui/ds";
-import { IconCalendar, IconCheck, IconChevronDown, IconChevronLeft, IconChevronRight, IconClock, IconClose, IconExternal, IconFlag, IconInfo, IconList, IconMap, IconPin, IconStar } from "@/components/icons";
+import { IconCalendar, IconCheck, IconChevronDown, IconChevronLeft, IconChevronRight, IconClock, IconClose, IconExternal, IconFlag, IconInfo, IconPin } from "@/components/icons";
 import { sidoLabelPoint } from "@/components/KoreaMap";
 import { WebMap, type MapPin } from "@/components/WebMap";
-import { A, Card, DistanceChip, Segmented, toast } from "@/components/ui";
-import { SearchField } from "@/components/search/SearchField";
-import { DISTANCE_GROUPS, ORGANIZER_CHECK_NOTE, type DistanceGroup, type RaceRow } from "@/data/races";
+import { A, Card, DistanceChip, toast } from "@/components/ui";
+import { ORGANIZER_CHECK_NOTE, type DistanceGroup, type RaceRow } from "@/data/races";
 import { distanceKm, type SidoName } from "@/data/regions";
-import { openOverlay } from "@/components/shell/overlay-bus";
-import { useSession } from "@/lib/auth/session";
 import { daysUntil, formatDotDay, monthKey, monthLabel, weekday } from "@/lib/dates";
-import { useBasePoint, useHere } from "@/lib/here";
+import { useBasePoint } from "@/lib/here";
 import { useUnits } from "@/lib/prefs/display";
 import { FREE_RACE_ALERTS, raceAlertFull, raceAlertLimitText } from "@/lib/race-alert-limit";
 import { setMyRace, setRaceAlerts, useMyRace, useRaceAlerts, useRacePrefsExample } from "@/lib/race-prefs";
 import { raceCellName, raceCellTiny } from "@/lib/race-short-name";
-import { PREMIUM_LIMITS, PREMIUM_VISIBLE, WEB_LOCATE_ENABLED, premiumHas } from "@/lib/site";
+import { PREMIUM_LIMITS, PREMIUM_VISIBLE, premiumHas } from "@/lib/site";
 import { useToday } from "@/lib/use-today";
 import { RaceSheet } from "./RacePanel";
+import { ChipBar, DdayCard, FilterSheet, RaceList, RaceSeg, UndoToast, inArea } from "./RaceV3";
 import { RACE_GROUPS, SIDE_GROUPS, groupOf, groupRaces, monthScope, type GroupDef, type GroupKey } from "./race-groups";
 import { raceBadge, type Badge } from "./race-status";
 
@@ -43,11 +41,6 @@ const CELL_NAMES = 3;
 /** 접힌 묶음을 펼쳤을 때 처음 보이는 줄(날짜 미정 300여 개를 한 번에 그리지 않음). */
 const FOLD_FIRST = 10;
 const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
-const VIEWS = [
-  { value: "calendar", label: "달력", icon: <IconCalendar size={16} /> },
-  { value: "map", label: "지도", icon: <IconMap size={16} /> },
-  { value: "list", label: "목록", icon: <IconList size={16} /> },
-] as const;
 const GROUP_ICON: Record<GroupKey, ReactNode> = {
   today: <IconFlag size={16} />, closing: <IconClock size={16} />, open: <IconCheck size={16} />, soon: <IconCalendar size={16} />,
   check: <IconInfo size={16} />, closed: null, tba: null, ended: null,
@@ -66,13 +59,6 @@ const isEnded = (race: Item) => race.badge.key === "ended";
 const sink = (race: Item) => (race.badge.key === "ended" ? 3 : race.badge.key === "closed" ? 2 : race.badge.key === "open" || race.badge.key === "closing" ? 1 : 0);
 const byCell = (a: Item, b: Item) => sink(b) - sink(a) || (a.km ?? 0) - (b.km ?? 0) || a.name.localeCompare(b.name);
 /** 위치를 못 찾았을 때 한 줄(알림으로만 — 화면에 남기지 않음). */
-const LOC_SAY: Record<string, string> = {
-  far: "위치는 국내에서만 찾을 수 있어요",
-  error: "위치를 못 찾았어요",
-  off: "위치를 쓰지 않게 되어 있어요",
-  unsupported: "이 브라우저는 위치를 못 찾아요",
-  denied: "브라우저에서 위치가 막혀 있어요",
-};
 /** ?mine=1 로 열면 ☆내 대회를 켠 채로(주소만 읽고 다시 쓰지 않음). */
 const noop = () => () => {};
 const readMineUrl = () => new URLSearchParams(window.location.search).get("mine") === "1";
@@ -160,13 +146,16 @@ export function RacesBrowser({ rows }: { rows: BrowserRow[] }) {
   const today = useToday();
   const units = useUnits();
   const example = useRacePrefsExample();
-  const signedIn = useSession().status === "signed-in";
-  const hereApi = useHere();
   // 기준점 4단(⑲ 62-A ③): 지금 위치로 보는 중 → 내 동의 가운데 → 시·군·구 가운데. 없으면 [내 주변]을 누를 때만 위치를 묻고 이 화면 메모리에만 둔다.
   const basePoint = useBasePoint();
-  const [found, setFound] = useState<{ lat: number; lng: number } | null>(null);
+  const [found] = useState<{ lat: number; lng: number } | null>(null);
   const spot = basePoint ?? found;
-  const [view, setView] = useState<View>("calendar");
+  // 시안 2판: 처음은 목록. [달력] · [지도] 칩으로 바꾼다.
+  const [view, setView] = useState<View>("list");
+  const [area, setArea] = useState<string | null>(null);
+  const [months, setMonths] = useState<string[]>([]);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [undo, setUndo] = useState<{ text: string; back: () => void } | null>(null);
   const [monthPick, setMonthPick] = useState<string | null>(null);
   const [day, setDay] = useState<string | null>(null);
   const [dists, setDists] = useState<DistanceGroup[]>([]);
@@ -205,52 +194,36 @@ export function RacesBrowser({ rows }: { rows: BrowserRow[] }) {
   const okSido = (race: Item) => !sido || race.sido === sido;
   const okMine = (race: Item) => !mineOn || mineIds.has(race.id);
   const okDists = (race: Item, value: DistanceGroup[] = dists) => !value.length || race.distances.some((item) => value.includes(item.group));
-  const pass = (race: Item) => okNear(race) && okSido(race) && okMine(race) && okDists(race);
+  const okArea = (race: Item) => inArea(area, race.sido);
+  const okMonths = (race: Item) => !months.length || Boolean(race.date && months.includes(monthKey(race.date)));
+  const pass = (race: Item) => okNear(race) && okSido(race) && okMine(race) && okDists(race) && okArea(race) && okMonths(race);
 
   // 묶음: 이번 달이면 전부, 달을 넘기면 그 달 대회만(① 오늘 대회는 이번 달에서만).
   const inScope = monthScope(items, month, thisMonth);
   const scope = inScope.filter(pass);
   const grouped = groupRaces(scope, today);
   const total = scope.length;
-  const filtered = near || Boolean(sido) || mineOn || dists.length > 0;
-  const distChips = DISTANCE_GROUPS.map((group) => ({ ...group, n: inScope.filter((race) => okNear(race) && okSido(race) && okMine(race) && okDists(race, [group.key])).length }))
-    .filter((group) => group.n > 0 || dists.includes(group.key));
 
-  const resetAll = () => { setDists([]); setNear(false); setSido(null); setMinePick(false); setMonthPick(null); setDay(null); setMore({}); };
+  const resetAll = () => { setDists([]); setNear(false); setSido(null); setArea(null); setMonths([]); setMinePick(false); setMonthPick(null); setDay(null); setMore({}); };
   const widen = () => { setNear(false); setSido(null); };
   const chooseView = (next: View) => { setView(next); setDay(null); };
   const goMonth = (next: string) => { setMonthPick(next === thisMonth ? null : next); setDay(null); setMore({}); };
 
   const toggleAlert = (race: Item) => {
-    if (alerts.includes(race.id)) { setRaceAlerts(alerts.filter((id) => id !== race.id)); toast(`알림 끔 · ${race.name}`); return; }
+    const before = alerts;
+    if (alerts.includes(race.id)) { setRaceAlerts(alerts.filter((id) => id !== race.id)); setUndo({ text: "알림을 껐어요", back: () => setRaceAlerts(before) }); return; }
     // ㉒ open: 접수 알림은 한도를 보여 주지 않는다 · 숨은 천장(lib/race-alert-limit)에 닿았을 때만 한 줄.
     //    paid(PREMIUM_VISIBLE): 옛 화면 그대로 — 무료 3개까지 · n/3 · 프리미엄 안내(웹은 미리 보기: 이 브라우저에만 기억, 진짜 알림은 앱).
     const full = raceAlertFull(alerts.length);
     if (full !== null) { toast(PREMIUM_VISIBLE ? `무료 알림 ${full}개까지 · ${premiumHas(PREMIUM_LIMITS.raceAlerts)}(곧 오픈)` : raceAlertLimitText(full)); return; }
     setRaceAlerts([...alerts, race.id]);
-    toast(PREMIUM_VISIBLE ? `접수 알림 ${alerts.length + 1}/${FREE_RACE_ALERTS} · 실제 알림은 앱에서` : "접수 알림 켬 · 실제 알림은 앱에서");
+    if (PREMIUM_VISIBLE) toast(`접수 알림 ${alerts.length + 1}/${FREE_RACE_ALERTS} · 실제 알림은 앱에서`);
+    else setUndo({ text: "알림을 켰어요", back: () => setRaceAlerts(before) });
   };
   const toggleMine = (race: Item) => {
     if (myRace === race.id) { setMyRace(""); toast("내 대회 지움"); return; }
     setMyRace(race.id);
     toast(`내 대회 · ${race.name}`);
-  };
-
-  // [내 주변]: 기준점이 있으면 바로 50km. 없으면 그때만 위치를 한 번 묻는다(열 때 묻지 않음). 막혀 있으면 동네 고르기 창.
-  const asking = hereApi.status === "asking";
-  const toggleNear = () => {
-    if (near) { setNear(false); return; }
-    if (spot) { setNear(true); return; }
-    if (!WEB_LOCATE_ENABLED || hereApi.status === "unsupported" || hereApi.status === "denied") {
-      toast(LOC_SAY[!WEB_LOCATE_ENABLED ? "off" : hereApi.status]);
-      openOverlay("region");
-      return;
-    }
-    void hereApi.locate().then((result) => {
-      if (result.ok) { setFound(result.point); setNear(true); return; }
-      toast(LOC_SAY[result.reason] ?? LOC_SAY.error);
-      if (result.reason === "denied") openOverlay("region");
-    });
   };
 
   // 달력 칸(일요일 시작). 접으면 고른 날(없으면 오늘, 그것도 아니면 첫 대회 날)이 있는 한 주만.
@@ -309,6 +282,11 @@ export function RacesBrowser({ rows }: { rows: BrowserRow[] }) {
     if (race) pick(race);
   };
 
+  // 시안 목록: 끝나지 않은 대회를 날짜 순(날짜 발표 전은 맨 뒤).
+  const listRaces = items.filter((race) => pass(race) && (!race.date || daysUntil(race.date, today) >= 0)).sort((a, b) => (a.date ?? "9999").localeCompare(b.date ?? "9999"));
+  const dday = items.find((race) => race.id === myRace && race.date && daysUntil(race.date, today) >= 0)
+    ?? items.filter((race) => alerts.includes(race.id) && race.date && daysUntil(race.date, today) >= 0).sort((a, b) => a.date!.localeCompare(b.date!))[0] ?? null;
+  const monthChoices = Array.from({ length: 6 }, (_, index) => addMonth(thisMonth, index));
   const kmText = (race: Item) => (race.km == null ? null : race.km < 5 ? "내 동네" : units.kmText(race.km));
   const ctx: RowCtx = { today, kmText, onPick: pick };
   const groupView = (def: GroupDef) => (grouped[def.key].length > 0
@@ -323,19 +301,9 @@ export function RacesBrowser({ rows }: { rows: BrowserRow[] }) {
     <>
       <h1 id="page-title" className="sr-only">대회</h1>
 
-      <div className="rc-tools">
-        <SearchField className="rc-sf" kind="race" placeholder="대회 이름 · 지역" />
-        <button type="button" className="rc-near" aria-pressed={near} aria-busy={asking || undefined} onClick={toggleNear}><IconPin size={16} />내 주변</button>
-        <div className="rc-chips" role="group" aria-label="거리">
-          {distChips.map((group) => (
-            <button key={group.key} type="button" className="ui-dist rc-dchip" data-g={group.key} data-zero={!group.n || undefined} aria-pressed={dists.includes(group.key)} onClick={() => setDists((now) => (now.includes(group.key) ? now.filter((key) => key !== group.key) : [...now, group.key]))}>{group.label}</button>
-          ))}
-          {sido && <button type="button" className="rc-sido" aria-label={`${sido}만 보기 풀기`} onClick={() => setSido(null)}>{sido}<IconClose size={14} /></button>}
-          {filtered && <button type="button" className="rc-reset" onClick={resetAll}>처음대로</button>}
-        </div>
-        <div className="rc-views"><Segmented label="보기 방식" options={VIEWS} value={view} onChange={chooseView} /></div>
-        {(signedIn || mineOn) && <button type="button" className="rc-mine" aria-pressed={mineOn} onClick={() => setMinePick(!mineOn)}><IconStar size={16} />내 대회</button>}
-      </div>
+      <RaceSeg on="races" />
+      <DdayCard race={dday} today={today} />
+      <ChipBar view={view} onView={chooseView} filtered={Boolean(area) || dists.length > 0 || months.length > 0 || near || Boolean(sido)} onFilter={() => setFilterOpen(true)} mine={mineOn} onMine={() => setMinePick(!mineOn)} />
 
       <div className="rc-layout" data-view={view} data-side={sideEmpty ? "empty" : undefined} data-total={total}>
         {view !== "list" && (
@@ -403,7 +371,10 @@ export function RacesBrowser({ rows }: { rows: BrowserRow[] }) {
           </div>
         )}
 
-        {total > 0 ? (
+        {view === "list" ? (listRaces.length > 0
+          ? <RaceList races={listRaces} alerts={alerts} onBell={toggleAlert} onPick={pick} today={today} />
+          : <EmptyState className="rc-empty" headingLevel={2} icon={<IconFlag size={26} />} title="맞는 대회가 없어요" action={<Button variant="primary" onClick={resetAll}>처음대로</Button>} />
+        ) : total > 0 ? (
           <>
             {!sideEmpty && <div className="rc-side">{side.map(groupView)}</div>}
             <div className="rc-rest">
@@ -420,6 +391,8 @@ export function RacesBrowser({ rows }: { rows: BrowserRow[] }) {
         )}
       </div>
 
+      {filterOpen && <FilterSheet area={area} dists={dists} months={months} monthChoices={monthChoices} onApply={(next) => { setArea(next.area); setDists(next.dists); setMonths(next.months); setSido(null); }} onClose={() => setFilterOpen(false)} />}
+      {undo && <UndoToast text={undo.text} onUndo={undo.back} onDone={() => setUndo(null)} />}
       <RaceSheet open={sheet} race={picked} today={today} alertOn={picked ? alerts.includes(picked.id) : false} onAlert={() => picked && toggleAlert(picked)} mine={Boolean(picked && myRace === picked.id)} onMine={() => picked && toggleMine(picked)} onClose={() => setSheet(false)} />
     </>
   );

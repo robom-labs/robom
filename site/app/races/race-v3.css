@@ -1,0 +1,34 @@
+/* 대회(시안 2판 RaceA). 글자 --fs-* · 색 토큰만. */
+.r3-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: var(--rad-pill); background: var(--c-sunken); }
+.r3-seg a { display: grid; place-items: center; min-height: var(--tap); border-radius: var(--rad-pill); font-size: var(--fs-sub); font-weight: 500; color: var(--c-dim); }
+.r3-seg a[aria-current="page"] { background: var(--c-surface); color: var(--c-text); font-weight: 800; box-shadow: 0 1px 3px var(--c-scrim); }
+.r3-dday { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding: 18px 18px; border-radius: var(--rad-lg); background: var(--c-sunken); color: var(--c-text); }
+.r3-dday-l { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.r3-dday-l b { font-size: var(--fs-subtitle); font-weight: 800; }
+.r3-dday-l small { font-size: var(--fs-sub); color: var(--c-dim); }
+.r3-dday-n { flex: none; font-size: 3.25rem; line-height: 1; white-space: nowrap; }
+.r3-open { margin-left: 8px; padding: 2px 8px; border-radius: var(--rad-pill); background: var(--green-tint); color: var(--green-ink); font-size: var(--fs-tag); font-style: normal; font-weight: 700; vertical-align: 3px; }
+.r3-chips { display: flex; gap: 8px; margin: 12px 0 4px; overflow-x: auto; scrollbar-width: none; }
+.r3-chip { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); padding: 0 14px; border-radius: var(--rad-pill); background: var(--c-sunken); color: var(--c-text); font-size: var(--fs-sub); font-weight: 600; }
+.r3-chip[aria-pressed="true"], .r3-chip[data-on] { background: var(--c-text); color: var(--c-on-inverse); }
+.r3-list { display: flex; flex-direction: column; }
+.r3-list ul { margin: 0; padding: 0; list-style: none; }
+.r3-year { margin: 12px 4px 4px; font-size: var(--fs-tag); font-weight: 500; color: var(--c-dim); }
+.r3-row { display: flex; align-items: center; gap: 4px; }
+.r3-row-in { flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 6px 4px; background: none; color: var(--c-text); text-align: left; }
+.r3-date { display: flex; flex-direction: column; align-items: center; width: 40px; flex: none; }
+.r3-date small { font-size: var(--fs-tag); color: var(--c-dim); }
+.r3-date b { font-size: 1.75rem; line-height: 1; }
+.r3-name { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.r3-name b { font-size: var(--fs-body); font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.r3-name small { font-size: var(--fs-sub); color: var(--c-dim); }
+.r3-bell { flex: none; display: grid; place-items: center; width: var(--tap); height: var(--tap); border-radius: 50%; background: none; color: var(--c-text-3); }
+.r3-bell[aria-pressed="true"] { color: var(--c-accent-strong); }
+.r3-fs { display: flex; flex-direction: column; gap: 10px; padding-bottom: 8px; }
+.r3-fs > p { margin: 6px 0 0; font-size: var(--fs-sub); color: var(--c-dim); }
+.r3-fs-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.r3-pick { min-height: var(--tap); min-width: var(--tap); padding: 0 14px; border-radius: var(--rad-pill); background: var(--c-surface); box-shadow: inset 0 0 0 1.5px var(--c-line); color: var(--c-text); font-size: var(--fs-sub); font-weight: 600; }
+.r3-pick[aria-pressed="true"] { background: var(--c-text); color: var(--c-on-inverse); box-shadow: none; }
+.r3-go { margin-top: 12px; min-height: var(--btn-lg); border-radius: var(--rad-pill); background: var(--c-accent-strong); color: var(--c-on-accent); font-size: var(--fs-body); font-weight: 800; }
+@media (min-width: 1024px) { .r3-seg { max-width: 360px; } }
+.r3-seg-wrap { padding: 12px max(16px, env(safe-area-inset-left, 0px)) 0; }
