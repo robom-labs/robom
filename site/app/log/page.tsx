@@ -4,6 +4,8 @@ import { AppShell } from "@/components/shell";
 import { pageMeta } from "@/lib/seo";
 import { LogSync } from "./LogSync";
 import "./sync.css";
+import "@/components/train-week/mobile/plan-v3.css";
+import "./log-v3.css";
 
 export const metadata: Metadata = pageMeta({
   title: "기록",

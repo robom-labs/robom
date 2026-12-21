@@ -4,11 +4,11 @@
 // 기록 5개 전에는 분석 자리에 도장 판. 못 한 날 빨간 표시 · "실패" 글은 없어요(⑱-2).
 // [오늘은 쉬기]: 오늘 기록이 없을 때만. 쉬는 날도 이어 간 주에 한 것으로 쳐요(activeStreak).
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { IconChevronRight, IconDownload, IconShare, IconTrash } from "@/components/icons";
+import { IconDownload, IconShare, IconTrash } from "@/components/icons";
 import { IconRobom, IconWatch } from "@/components/log/LogIcons";
 import { levelChanged, useDeviceLog, useDevicePlan, useMyRecord } from "@/components/log/sync-store";
 import { useRestDays, type RestWhere } from "@/components/log/rest-store";
-import { Button, Card, EmptyState, Sheet, Skeleton, ToggleChip } from "@/components/ui/ds";
+import { Button, Card, EmptyState, Sheet, Skeleton } from "@/components/ui/ds";
 import { toast } from "@/components/ui";
 import { FEEL_NAME } from "@/lib/blocks/types";
 import { formatDay, todayInKorea } from "@/lib/dates";
@@ -17,20 +17,20 @@ import { answerMatch } from "@/lib/records/match";
 import { chooseWatchDistance, keepApart, mergeLog, type LogCard } from "@/lib/records/merge";
 import { markAsked, saveRelevelMemory } from "@/lib/records/relevel";
 import { putRecords, removeRun, type DeviceRun } from "@/lib/records/quick";
-import { logStreak, restCard } from "@/lib/records/rest";
+import { restCard } from "@/lib/records/rest";
 import { readMe, saveMe } from "@/lib/me-values";
 import {
-  bigTime, CHIP_LABEL, chipOf, chipsFor, filterCards, kmText, matchQuestion, mergeButtons, monthCells, monthSummary,
+  bigTime, CHIP_LABEL, chipOf, filterCards, kmText, matchQuestion, mergeButtons,
   cardRecordIds, paceText, planBlockOn, planDateOf, planLines, recordCard, showStampBoard, sourceOf, stampLadder, type KindChip, type RecordCard,
 } from "@/lib/records/screen";
 import { minutesText, saveSettings } from "@/lib/train-week/settings";
 import { markDone, writePlan, type StoredPlan } from "@/lib/plan-store/store";
 import { LogImport } from "./LogImport";
 import { LogShare } from "./LogShare";
+import { LogMonth, LogSeg } from "./LogV3";
 
 const WIDE = "(min-width: 1024px)";
 const SOURCE_NAME = { manual: "손으로 적음", timer: "로봄 타이머", watch: "워치", file: "파일", merged: "타이머 + 워치" } as const;
-const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
 const noSubscribe = () => () => {};
 
 export function LogSync() {
@@ -38,12 +38,14 @@ export function LogSync() {
   const plan = useDevicePlan();
   const my = useMyRecord();
   const rest = useRestDays();
-  const [chip, setChip] = useState<KindChip>("all");
+  const chip: KindChip = "all";
   const [picked, setPicked] = useState<string | null>(null);
   const [sheet, setSheet] = useState(false);
   const [importing, setImporting] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [undo, setUndo] = useState<DeviceRun[] | null>(null);
+  // 시안 2판: [달린 날 | 최고 기록].
+  const [view, setView] = useState<"days" | "best">("days");
   useEffect(() => {
     if (!undo) return;
     const timer = window.setTimeout(() => setUndo(null), 5000);
@@ -53,7 +55,6 @@ export function LogSync() {
 
   const cards = useMemo(() => (runs ? mergeLog(runs) : []), [runs]);
   const shown = useMemo(() => filterCards(cards, chip), [cards, chip]);
-  const chips = useMemo(() => chipsFor(cards.map((card) => card.run)), [cards]);
   const selected = shown.find((card) => card.run.id === picked) ?? shown[0] ?? null;
 
   if (!runs || plan === undefined || !my || !today) {
@@ -66,7 +67,6 @@ export function LogSync() {
   }
 
   const restDays = rest.dates ?? [];
-  const streakWeeks = logStreak(runs, restDays, today).weeks;
   const block = planBlockOn(plan, today);
   const ask = matchQuestion(runs, planLines(plan, today));
   const mine = recordCard(runs, today, my.view, my.memory);
@@ -126,21 +126,9 @@ export function LogSync() {
         </Card>
       ) : (
         <>
-          <div className="lgs-chips" role="group" aria-label="종류">
-            {chips.map((item) => (
-              <ToggleChip key={item.key} className="lgs-chip" pressed={chip === item.key} onChange={() => setChip(item.key)}>
-                {item.label}<span className="lgs-chip-n">{item.count}</span>
-              </ToggleChip>
-            ))}
-          </div>
-          <div className="lgs-body">
-            <ul className="lgs-list" aria-label="기록 목록">
-              {shown.map((card) => (
-                <li key={card.run.id}>
-                  <RunCard card={card} on={selected?.run.id === card.run.id} onOpen={() => open(card)} />
-                </li>
-              ))}
-            </ul>
+          <LogSeg on={view} onChange={setView} />
+          <div className="lgs-body" hidden={view !== "days"}>
+            <LogMonth cards={cards} today={today} onOpen={open} />
             <aside className="lgs-side" aria-label="고른 기록">
               {selected && <Detail card={selected} onShare={share} onRemove={() => remove(selected)} />}
             </aside>
@@ -148,21 +136,24 @@ export function LogSync() {
         </>
       )}
 
-      {mine.result.count > 0 && <RecordBox card={mine} today={today} />}
+      {(empty || view === "best") && mine.result.count > 0 && <RecordBox card={mine} today={today} />}
+      {!empty && view === "best" && mine.result.count === 0 && <p className="l3-none">달리기 기록이 쌓이면 최고 기록이 보여요</p>}
 
-      <section className="lgs-ana" aria-labelledby="lgs-ana-title">
-        {showStampBoard(runs.length) ? <StampBoard runs={runs} /> : <MonthBox runs={runs} today={today} weeks={streakWeeks} />}
-      </section>
+      {showStampBoard(runs.length) && (
+        <section className="lgs-ana" aria-labelledby="lgs-ana-title">
+          <StampBoard runs={runs} />
+        </section>
+      )}
 
       <LogImport open={importing} onClose={() => setImporting(false)} />
-      <Sheet open={sheet && !!selected} onClose={() => setSheet(false)} title={selected ? `${CHIP_LABEL[chipOf(selected.run)]} · ${formatDay(selected.run.date)}` : "기록"} className="lgs-sheet">
+      <Sheet open={sheet && !!selected} onClose={() => setSheet(false)} title={selected ? formatDay(selected.run.date) : "기록"} className="lgs-sheet">
         {selected && <Detail card={selected} inSheet onShare={share} onRemove={() => remove(selected)} />}
       </Sheet>
       {selected && sharing && <LogShare key={selected.run.id} run={selected.run} kind={CHIP_LABEL[chipOf(selected.run)]} open={sharing} onClose={() => setSharing(false)} />}
       {undo && (
-        <div className="lgs-undo" role="status">
-          <span>지웠어요</span>
-          <Button variant="text" onClick={restore}>되돌리기</Button>
+        <div className="lgs-undo t3p-toast" role="status">
+          <span>기록을 지웠어요</span>
+          <button type="button" onClick={restore}>되돌리기</button>
         </div>
       )}
     </div>
@@ -255,35 +246,7 @@ function MatchAsk({ ask, plan }: { ask: NonNullable<ReturnType<typeof matchQuest
   );
 }
 
-function SourceIcon({ card }: { card: LogCard }) {
-  const source = sourceOf(card);
-  // 숨은 글(sr-only) 대신 aria-label: 숨은 글 네모가 날짜 글자와 겹친다고 잡혀서요.
-  if (source === "merged" || source === "watch") return <span className="lgs-src" role="img" aria-label={SOURCE_NAME[source]} title={SOURCE_NAME[source]}><IconWatch size={16} /></span>;
-  return null;
-}
 
-function RunCard({ card, on, onOpen }: { card: LogCard; on: boolean; onOpen: () => void }) {
-  const run = card.run;
-  const chip = chipOf(run);
-  const pace = paceText(run);
-  return (
-    <button type="button" className="lgs-card" data-kind={chip} aria-pressed={on} onClick={onOpen}>
-      <span className="lgs-card-top">
-        <span className="lgs-dot" aria-hidden="true" />
-        <span className="lgs-card-kind">{CHIP_LABEL[chip]}</span>
-        <SourceIcon card={card} />
-        <span className="lgs-card-day">{formatDay(run.date)}</span>
-      </span>
-      <span className="lgs-card-big">{bigTime(run.sec)}</span>
-      <span className="lgs-card-sub">
-        {run.km > 0 && <span>{kmText(run.km)}km</span>}
-        {pace && <span>{pace}/km</span>}
-        {run.strength && <span>{run.strength.moves}동작 · {run.strength.sets}세트</span>}
-      </span>
-      <IconChevronRight size={18} className="lgs-card-go" aria-hidden="true" />
-    </button>
-  );
-}
 
 function Detail({ card, inSheet = false, onShare, onRemove }: { card: LogCard; inSheet?: boolean; onShare: () => void; onRemove: () => void }) {
   const run = card.run;
@@ -291,7 +254,8 @@ function Detail({ card, inSheet = false, onShare, onRemove }: { card: LogCard; i
   const buttons = mergeButtons(card);
   const pace = paceText(run);
   const stats: [string, string][] = [];
-  if (run.km > 0) stats.push(["거리", `${kmText(run.km)}km`]);
+  // 시안 2판 LogA: 거리가 있으면 큰 숫자 = km, 옆에 시간 · 페이스.
+  if (run.km > 0) stats.push(["시간", bigTime(run.sec)]);
   if (pace) stats.push(["페이스", `${pace}/km`]);
   if (run.laps) stats.push(["바퀴", `${run.laps}바퀴`]);
   if (run.hrAvg) stats.push(["심박", `${run.hrAvg}`]);
@@ -307,12 +271,24 @@ function Detail({ card, inSheet = false, onShare, onRemove }: { card: LogCard; i
           <span>{formatDay(run.date)}</span>
         </header>
       )}
-      <p className="lgs-detail-big">{bigTime(run.sec)}</p>
+      <p className="l3-kind" data-kind={chip}><i aria-hidden="true" />{CHIP_LABEL[chip]}</p>
+      {run.km > 0 ? <p className="l3-big"><b className="num">{run.km.toFixed(1)}</b><span>km</span></p> : <p className="lgs-detail-big">{bigTime(run.sec)}</p>}
       {stats.length > 0 && (
         <dl className="lgs-stats">
           {stats.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
         </dl>
       )}
+      {run.splits && run.splits.length > 1 && (() => {
+        const fast = Math.min(...run.splits.map((split) => split.sec));
+        return (
+          <>
+            <h3 className="l3-lab">km마다</h3>
+            <ol className="l3-splits">
+              {run.splits.map((split, index) => <li key={index} data-fast={split.sec === fast || undefined}><small>{index + 1}</small>{`${Math.floor(split.sec / 60)}:${String(Math.round(split.sec % 60)).padStart(2, "0")}`}</li>)}
+            </ol>
+          </>
+        );
+      })()}
       <ul className="lgs-from" aria-label="어디서 온 값">
         {card.merged && card.timer && card.watch ? (
           <>
@@ -391,35 +367,4 @@ function StampBoard({ runs }: { runs: Parameters<typeof stampLadder>[0] }) {
   );
 }
 
-function MonthBox({ runs, today, weeks }: { runs: Parameters<typeof monthCells>[0] & Parameters<typeof monthSummary>[0]; today: string; weeks: number }) {
-  const key = today.slice(0, 7);
-  const cells = monthCells(runs, key);
-  const sum = monthSummary(runs, key);
-  return (
-    <Card className="lgs-month">
-      <h2 id="lgs-ana-title">{Number(key.slice(5))}월</h2>
-      <dl className="lgs-stats lgs-stats--3">
-        <div><dt>움직인 날</dt><dd>{sum.days}일</dd></div>
-        <div><dt>시간</dt><dd>{bigTime(sum.sec)}</dd></div>
-        <div><dt>이어 간 주</dt><dd>{weeks}주</dd></div>
-      </dl>
-      <table className="lgs-cal">
-        <caption className="sr-only">{Number(key.slice(5))}월 움직인 날</caption>
-        <thead><tr>{WEEK.map((day) => <th key={day} scope="col">{day}</th>)}</tr></thead>
-        <tbody>
-          {Array.from({ length: Math.ceil(cells.length / 7) }, (_, row) => (
-            <tr key={row}>
-              {Array.from({ length: 7 }, (_, col) => {
-                const cell = cells[row * 7 + col];
-                // 움직인 날은 동그라미 하나가 "7일 달리기" 한 마디(role=img + aria-label). 숨은 글(sr-only)을 따로 두면
-                // 숫자 가운데 맞춤이 흔들리고, 옆 칸 숨은 글끼리 자리가 겹쳐요.
-                return <td key={col}>{cell && <span className="lgs-cal-day" data-kind={cell.chip ?? undefined} data-today={cell.date === today || undefined} {...(cell.chip ? { role: "img", "aria-label": `${cell.day}일 ${CHIP_LABEL[cell.chip]}` } : {})}>{cell.day}</span>}</td>;
-              })}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </Card>
-  );
-}
 

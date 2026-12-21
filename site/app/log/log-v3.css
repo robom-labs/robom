@@ -1,0 +1,44 @@
+/* 기록(시안 2판 LogA). 글자 --fs-* · 색 토큰만. 종류 색은 sync.css 의 [data-kind] 값을 쓴다. */
+.l3-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: var(--rad-pill); background: var(--c-sunken); }
+.l3-seg button { /* not-tap: 칸 전체가 44px(4px 안쪽 여백) */ min-height: 36px; border-radius: var(--rad-pill); background: none; font-size: var(--fs-sub); font-weight: 500; color: var(--c-dim); }
+.l3-seg button[aria-pressed="true"] { background: var(--c-surface); color: var(--c-text); font-weight: 800; box-shadow: 0 1px 3px var(--c-scrim); }
+.l3-month { display: flex; flex-direction: column; min-width: 0; }
+.l3-mhead { display: flex; align-items: center; gap: 4px; margin-top: 12px; }
+.l3-mhead h2 { flex: 1; font-size: var(--fs-subtitle); font-weight: 800; }
+.l3-mhead h2 small { margin-left: 6px; font-size: var(--fs-sub); font-weight: 500; color: var(--c-dim); }
+.l3-arrow { display: grid; place-items: center; width: var(--tap); height: var(--tap); background: none; color: var(--c-text); }
+.l3-arrow:disabled { color: var(--c-line); }
+.l3-km { display: flex; align-items: baseline; gap: 6px; }
+.l3-km b { font-size: 4.25rem; line-height: 1; }
+.l3-km span { font-size: var(--fs-body); color: var(--c-dim); }
+.l3-cal { display: flex; flex-direction: column; gap: 4px; margin-top: 16px; }
+.l3-row { display: grid; grid-template-columns: repeat(7, 1fr); justify-items: center; }
+.l3-row [role="columnheader"] { font-size: var(--fs-tag); color: var(--c-dim); }
+.l3-day { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; font-size: var(--fs-sub); color: var(--c-text); }
+.l3-day[data-after] { color: var(--c-text-3); }
+.l3-day[data-kind] { background: var(--kind-c); color: var(--c-on-accent); font-weight: 800; }
+.l3-day[data-today] { box-shadow: inset 0 0 0 1.5px var(--c-text); }
+.l3-lgd { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 8px; margin: 16px 0 0; padding: 0; list-style: none; font-size: var(--fs-sub); }
+.l3-lgd li, .l3-line i { display: flex; align-items: center; gap: 8px; }
+.l3-lgd li::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--kind-c); }
+.l3-lab { margin: 16px 0 4px; font-size: var(--fs-tag); font-weight: 500; color: var(--c-dim); }
+.l3-recent { margin: 0; padding: 0; list-style: none; }
+.l3-line { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; background: none; color: var(--c-text); text-align: left; }
+.l3-line i { width: 10px; height: 10px; border-radius: 50%; background: var(--kind-c); flex: none; }
+.l3-line > b { font-size: var(--fs-body); font-weight: 600; white-space: nowrap; }
+.l3-line small { flex: 1; font-size: var(--fs-sub); color: var(--c-dim); white-space: nowrap; }
+.l3-line-km { font-size: var(--fs-sub); color: var(--c-dim); white-space: nowrap; }
+.l3-line-km b { margin-right: 2px; font-size: var(--fs-body); font-weight: 800; color: var(--c-text); }
+.l3-line svg { color: var(--c-dim); flex: none; }
+.l3-none { padding: 24px 0; font-size: var(--fs-body); color: var(--c-dim); text-align: center; }
+.lgs-body[hidden] { display: none; }
+.l3-kind { display: flex; align-items: center; gap: 8px; font-size: var(--fs-sub); color: var(--c-text); }
+.l3-kind i { width: 10px; height: 10px; border-radius: 50%; background: var(--kind-c); }
+.l3-big { display: flex; align-items: baseline; gap: 6px; margin: 4px 0 8px; }
+.l3-big b { font-size: 4rem; line-height: 1; }
+.l3-big span { font-size: var(--fs-body); color: var(--c-dim); }
+.l3-splits { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 0 0 12px; padding: 0; list-style: none; }
+.l3-splits li { display: flex; flex-direction: column; align-items: center; padding: 8px 0; border-radius: var(--rad-md); background: var(--c-sunken); font-size: var(--fs-sub); font-variant-numeric: tabular-nums; }
+.l3-splits li small { font-size: var(--fs-tag); color: var(--c-dim); }
+.l3-splits li[data-fast] { background: var(--c-accent-tint); color: var(--c-accent-strong); font-weight: 700; }
+.lgs-undo.t3p-toast { left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); max-width: none; transform: none; gap: 12px; }
