@@ -1,7 +1,8 @@
 "use client";
 // 내 플랜(모바일, 시안 2판 TrainA): 이번 주 → 오늘 카드(트랙 고리 · 분 · 이름 · [시작]) → 남은 날 한 줄씩(월요일부터) → 다음 주(접힘).
 // 빈 날 ＋ → 고르기 판(여덟 칸). 넣으면 아래에 「○○를 넣었어요 되돌리기」.
-import { useState } from "react";
+// 훈련 줄을 누르면(시안 2판 TrainB) 판: 옮기기 · 바꾸기 · 빼기 · 자세히. 옮기는 중에는 날마다 놓을 자리가 되고 아래 「○○ 옮기는 중 취소」.
+import { useEffect, useState } from "react";
 import { IconCheck } from "@/components/icons";
 import { A } from "@/components/ui/A";
 import type { DayCell, Tone, TrainWeekApi } from "@/lib/train-week/types";
@@ -14,7 +15,7 @@ const day = (date: string) => { const [y, m, d] = date.split("-").map(Number); r
 /** 트랙 고리(경기장 모양). big = 오늘 카드. */
 export function Track({ tone, w = 44, big = false, label }: { tone: Tone; w?: number; big?: boolean; label?: React.ReactNode }) {
   const h = Math.round(w * 0.5);
-  const sw = big ? 12 : 3.4;
+  const sw = big ? Math.max(7, Math.round(w * 0.077)) : 3.4;
   const dash = tone === "interval" ? `${w * 0.09} ${w * 0.05}` : tone === "tempo" || tone === "lsd" ? `${w * 0.16} ${w * 0.04}` : undefined;
   if (tone === "strength") {
     return (
@@ -53,8 +54,22 @@ const toneOf = (cell: DayCell): Tone => cell.run?.item.tone ?? (cell.gyms.length
 /** 줄 이름은 짧은 이름(이지런 · 지속주 · LSD …). 분은 오른쪽 양에. */
 const nameOf = (cell: DayCell) => cell.run?.item.tagName || cell.run?.item.name || (cell.gyms.length ? "근력" : "");
 
-export function PlanV3({ api, onPick }: { api: TrainWeekApi; onPick: (date: string) => void }) {
+const batchim = (word: string) => { const code = word.charCodeAt(word.length - 1) - 0xac00; return code >= 0 && code <= 11171 && code % 28 !== 0; };
+const objOf = (word: string) => `${word}${batchim(word) ? "을" : "를"}`;
+
+export function PlanV3({ api, onPick }: { api: TrainWeekApi; onPick: (date: string, replace?: boolean) => void }) {
   const [open, setOpen] = useState(false);
+  const [act, setAct] = useState<DayCell | null>(null);
+  const [moving, setMoving] = useState<DayCell | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  useEffect(() => { if (!note) return; const id = window.setTimeout(() => setNote(null), 6000); return () => window.clearTimeout(id); }, [note]);
+  const detail = (cell: DayCell) => (cell.run ? api.select({ kind: "run", item: cell.run.item, date: cell.date }) : cell.gyms[0] && api.select({ kind: "gym", item: gymOf(api, cell.gyms[0]), date: cell.date }));
+  const drop = (to: DayCell) => {
+    if (!moving) return;
+    if (to.date !== moving.date) { api.moveDay(moving.date, to.date); setNote(`${objOf(nameOf(moving))} 옮겼어요`); }
+    setMoving(null);
+  };
+  const rowProps = { api, onPick, onAct: setAct, moving: moving?.date ?? null, onDrop: drop };
   const { now, next } = mondayWeeks(api);
   const today = now.find((cell) => cell.isToday) ?? null;
   const rest = now.filter((cell) => !cell.isToday);
@@ -84,23 +99,50 @@ export function PlanV3({ api, onPick }: { api: TrainWeekApi; onPick: (date: stri
           )}
         </div>
       )}
-      <ol className="t3p-days">{rest.map((cell) => <Row key={cell.date} api={api} cell={cell} onPick={onPick} />)}</ol>
+      <ol className="t3p-days" data-moving={moving ? "" : undefined}>{rest.map((cell) => <Row key={cell.date} cell={cell} {...rowProps} />)}</ol>
       {next.length > 0 && (
         <>
           <button type="button" className="t3p-next" aria-expanded={open} onClick={() => setOpen(!open)}>
             <span>다음 주</span>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true" style={{ transform: open ? "rotate(180deg)" : undefined }}><path d="M6 9l6 6 6-6" /></svg>
           </button>
-          {open && <ol className="t3p-days">{next.map((cell) => <Row key={cell.date} api={api} cell={cell} onPick={onPick} />)}</ol>}
+          {(open || moving) && <ol className="t3p-days" data-moving={moving ? "" : undefined}>{next.map((cell) => <Row key={cell.date} cell={cell} {...rowProps} />)}</ol>}
         </>
+      )}
+      {act && (
+        <BottomSheet title={nameOf(act)} onClose={() => setAct(null)} anchor={act.date}>
+          <p className="t3p-act-d">{`${DAYS[day(act.date).getDay()]} ${day(act.date).getDate()}`}</p>
+          <ul className="t3p-acts">
+            {act.canEdit && <li><button type="button" onClick={() => { setMoving(act); setAct(null); setOpen(true); }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 4v16M4.5 7.5L8 4l3.5 3.5M16 20V4M12.5 16.5L16 20l3.5-3.5" /></svg>옮기기</button></li>}
+            {act.canEdit && <li><button type="button" onClick={() => { const date = act.date; setAct(null); onPick(date, true); }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" /></svg>바꾸기</button></li>}
+            {act.canEdit && <li><button type="button" onClick={() => { api.clearDay(act.date); setNote(`${objOf(nameOf(act))} 뺐어요`); setAct(null); }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13" /></svg>빼기</button></li>}
+            <li><button type="button" onClick={() => { const cell = act; setAct(null); detail(cell); }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 11v5.5M12 7.8v.1" /></svg>자세히</button></li>
+          </ul>
+        </BottomSheet>
+      )}
+      {moving && (
+        <div className="t3p-toast" role="status"><span>{`${nameOf(moving)} 옮기는 중`}</span><button type="button" onClick={() => setMoving(null)}>취소</button></div>
+      )}
+      {!moving && note && (
+        <div className="t3p-toast" role="status"><span>{note}</span><button type="button" onClick={() => { api.undo(); setNote(null); }}>되돌리기</button></div>
       )}
     </section>
   );
 }
 
-function Row({ api, cell, onPick }: { api: TrainWeekApi; cell: DayCell; onPick: (date: string) => void }) {
+function Row({ cell, onPick, onAct, moving, onDrop }: { api: TrainWeekApi; cell: DayCell; onPick: (date: string, replace?: boolean) => void; onAct: (cell: DayCell) => void; moving: string | null; onDrop: (cell: DayCell) => void }) {
   const d = day(cell.date);
   const date = <span className="t3p-date"><b>{DAYS[d.getDay()]}</b><span>{d.getDate()}</span></span>;
+  if (moving && cell.canEdit) {
+    return (
+      <li className="t3p-row" data-drop={cell.date === moving ? "from" : cell.empty ? "empty" : "busy"}>
+        <button type="button" className="t3p-row-in" onClick={() => onDrop(cell)} aria-label={`${d.getMonth() + 1}월 ${d.getDate()}일로 옮기기`}>
+          {date}
+          {cell.empty ? <span className="t3p-rest">쉼</span> : <><Track tone={toneOf(cell)} /><b className="t3p-name">{nameOf(cell)}</b><span className="t3p-amt">{amount(cell)}</span></>}
+        </button>
+      </li>
+    );
+  }
   if (cell.empty) {
     return (
       <li className="t3p-row" data-past={cell.isPast || undefined}>
@@ -110,10 +152,9 @@ function Row({ api, cell, onPick }: { api: TrainWeekApi; cell: DayCell; onPick: 
       </li>
     );
   }
-  const open = () => (cell.run ? api.select({ kind: "run", item: cell.run.item, date: cell.date }) : cell.gyms[0] && api.select({ kind: "gym", item: gymOf(api, cell.gyms[0]), date: cell.date }));
   return (
     <li className="t3p-row" data-past={cell.isPast || undefined}>
-      <button type="button" className="t3p-row-in" onClick={open}>
+      <button type="button" className="t3p-row-in" onClick={() => onAct(cell)}>
         {date}
         <Track tone={toneOf(cell)} />
         <b className="t3p-name">{nameOf(cell)}{cell.run && cell.gyms.length > 0 ? <small> + 근력</small> : null}</b>
@@ -124,7 +165,7 @@ function Row({ api, cell, onPick }: { api: TrainWeekApi; cell: DayCell; onPick: 
 }
 
 /** 빈 날 ＋ → 여덟 칸(러닝 종류 + 근력 + 쉼). 근력은 근력 목록으로. */
-export function PickTiles({ api, date, onClose, onGym, onPut }: { api: TrainWeekApi; date: string; onClose: () => void; onGym: () => void; onPut: (name: string) => void }) {
+export function PickTiles({ api, date, onClose, onGym, onPut, replace = false }: { api: TrainWeekApi; date: string; onClose: () => void; onGym: () => void; onPut: (name: string) => void; replace?: boolean }) {
   const d = day(date);
   const seen = new Set<string>();
   const runs = api.menu.filter((item) => { const key = item.tagName || item.name; if (seen.has(key)) return false; seen.add(key); return true; }).slice(0, 6);
@@ -132,7 +173,7 @@ export function PickTiles({ api, date, onClose, onGym, onPut }: { api: TrainWeek
     <BottomSheet title={`${DAYS[d.getDay()]}요일 ${d.getDate()}`} onClose={onClose} anchor={date}>
       <div className="t3p-tiles">
         {runs.map((item) => (
-          <button key={item.key} type="button" className="t3p-tile" onClick={() => { api.put({ kind: "run", item }, date); onPut(item.tagName || item.name); onClose(); }}>
+          <button key={item.key} type="button" className="t3p-tile" onClick={() => { if (replace) api.clearDay(date); api.put({ kind: "run", item }, date); onPut(item.tagName || item.name); onClose(); }}>
             <Track tone={item.tone} w={40} /><span>{item.tagName || item.name}</span>
           </button>
         ))}

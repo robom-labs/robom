@@ -42,3 +42,52 @@
 .t3p-toast button { min-height: var(--tap); padding: 0 10px; background: none; color: var(--c-accent); font-weight: 800; font-size: var(--fs-sub); }
 .t3-gym[data-big] { place-items: start center; padding-top: 10px; }
 .t3-gym[data-big] .t3-track-in { padding-top: 26px; }
+/* 훈련 줄 판(시안 2판 TrainB): 옮기기 · 바꾸기 · 빼기 · 자세히. 옮기는 중에는 날마다 놓을 자리. */
+.t3p-act-d { margin: -4px 0 4px; font-size: var(--fs-sub); color: var(--c-dim); }
+.t3p-acts { margin: 0; padding: 0; list-style: none; }
+.t3p-acts li + li { border-top: 1px solid var(--c-line); }
+.t3p-acts button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; background: none; color: var(--c-text); font-size: var(--fs-body); text-align: left; }
+.t3p-row[data-drop] { margin: 4px 0; border-radius: var(--rad-md); background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-line); }
+.t3p-row[data-drop="empty"] { background: var(--c-accent-tint); box-shadow: inset 0 0 0 1px var(--c-accent); }
+.t3p-row[data-drop="from"] { box-shadow: inset 0 0 0 2px var(--c-accent-strong); }
+.t3p-row[data-drop] .t3p-row-in { padding: 0 10px; }
+/* 러닝 · 근력 · 프로그램 목록(시안 2판 TrainC): 큰 그림 + 이름 + › */
+.t3t-list { margin: 4px 0 0; padding: 0; list-style: none; }
+.t3t-list li + li { border-top: 1px solid var(--c-line); }
+.t3t-row { display: flex; align-items: center; gap: 18px; width: 100%; min-height: 88px; padding: 10px 0; background: none; color: var(--c-text); text-align: left; }
+.t3t-row > b, .t3t-name b { font-size: var(--fs-subtitle); font-weight: 700; }
+.t3t-name { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.t3t-row > b { flex: 1; min-width: 0; }
+.t3t-name small { font-size: var(--fs-sub); color: var(--c-dim); }
+.t3t-go { flex: none; color: var(--c-dim); }
+.t3t-gym { min-height: 168px; }
+.t3t-gym .t3t-name b { font-size: 1.5rem; }
+.t3t-art { flex: none; width: 140px; height: 140px; overflow: hidden; border-radius: var(--rad-lg); background: var(--c-inverse); }
+.t3t-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.t3t-more { margin: 16px 0 0; padding: 4px 16px; list-style: none; border-radius: var(--rad-lg); background: var(--c-sunken); }
+.t3t-more li + li { border-top: 1px solid var(--c-line); }
+.t3t-more button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; background: none; color: var(--c-text); text-align: left; }
+.t3t-more b { flex: 1; font-weight: 600; }
+.t3t-more small { color: var(--c-dim); font-size: var(--fs-sub); }
+.t3t-now { display: flex; align-items: center; gap: 18px; width: 100%; margin-top: 4px; padding: 14px 16px; border-radius: var(--rad-lg); background: var(--c-sunken); color: var(--c-text); text-align: left; }
+.t3t-now > b { flex: 1; font-size: var(--fs-subtitle); }
+.t3t-prog .twm-back { margin-bottom: 8px; }
+.t3t-row .t3-track-in, .t3t-now .t3-track-in { padding-top: 10px; }
+.t3t-row .t3-track-in b, .t3t-now .t3-track-in b { font-size: 1.625rem; }
+/* 러닝 상세(시안 2판 TrainC 인터벌) */
+.t3d { padding-bottom: 96px; }
+.t3d-title { margin: 4px 0 12px; font-size: var(--fs-subtitle); }
+.t3d-ring { display: flex; justify-content: center; margin: 8px 0 20px; }
+.t3d-ring .t3-track-in { padding-top: 46px; }
+.t3d-ring .t3-track-in b { font-size: 4rem; }
+.t3d-rows { margin: 0; padding: 0; list-style: none; }
+.t3d-rows li { display: flex; align-items: center; gap: 10px; min-height: 52px; border-top: 1px solid var(--c-line); }
+.t3d-rows li:first-child { border-top: 0; }
+.t3d-rows i { flex: none; width: 10px; height: 10px; border-radius: 50%; }
+.t3d-rows b { font-weight: 600; }
+.t3d-rows small { color: var(--c-dim); font-size: var(--fs-sub); }
+.t3d-rows .num { margin-left: auto; font-weight: 600; }
+.t3d-dock { position: fixed; z-index: 30; left: 0; right: 0; bottom: calc(var(--twm-tabs, 76px) + 8px); display: flex; gap: 10px; padding: 0 16px; }
+.t3d-day, .t3d-go { min-height: 56px; border-radius: var(--rad-pill); font-size: var(--fs-body); font-weight: 700; }
+.t3d-day { flex: 0 0 40%; background: var(--c-surface); box-shadow: inset 0 0 0 1.5px var(--c-line); color: var(--c-text); }
+.t3d-go { flex: 1; background: var(--c-accent-strong); color: var(--c-on-accent); }

@@ -5,9 +5,10 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { IconChevronLeft } from "@/components/icons";
 import { useBackClose } from "@/lib/back-close";
 import type { Selected, Tab, TrainWeekApi } from "@/lib/train-week/types";
-import { GymDetail, GymPanel, ProgramPanel, RecordLine, RunDetail, RunPanel, TrainTabs } from "../parts";
+import { GymDetail, RecordLine, RunDetail, TrainTabs } from "../parts";
 import { PickSheet } from "./PickSheet";
 import { PickTiles, PlanV3 } from "./PlanV3";
+import { GymListV3, ProgramListV3, RunDetailV3, RunListV3 } from "./TabsV3";
 import { TodayDock } from "./TodayDock";
 import { TodayScreen } from "./TodayScreen";
 
@@ -22,7 +23,9 @@ export function MobileTrainWeek({ api }: { api: TrainWeekApi }) {
   const [pickMode, setPickMode] = useState<"tiles" | "list">("tiles");
   const [put, setPut] = useState<string | null>(null);
   useEffect(() => { if (!put) return; const timer = window.setTimeout(() => setPut(null), 6000); return () => window.clearTimeout(timer); }, [put]);
-  const openPick = useCallback((date: string | null) => { setPickMode("tiles"); setPick(date); }, []);
+  // replace: 훈련 줄 판의 [바꾸기] = 그날 것을 빼고 새로 고른 것을 넣음.
+  const [replace, setReplace] = useState(false);
+  const openPick = useCallback((date: string | null, swap = false) => { setPickMode("tiles"); setReplace(swap); setPick(date); }, []);
   // 되돌리기는 바꾼 뒤 6초(useTrainWeek). 탭을 바꾸면 바로 접고, 그 뒤 새로 바꾸면(달력 값이 달라지면) 다시 보여요.
   const [left, setLeft] = useState<TrainWeekApi["strip"] | null>(null);
   const root = useRef<HTMLDivElement>(null);
@@ -53,19 +56,20 @@ export function MobileTrainWeek({ api }: { api: TrainWeekApi }) {
   return (
     <div ref={root} className="twm" data-tw-device="mobile" data-ready={api.ready || undefined} data-view={view} onClickCapture={holdTabs}>
       <div className="twm-home" hidden={view === "today"} inert={!!pick}>
-        {tab !== "plan" && <RecordLine api={inner} layout="mobile" />}
         <TrainTabs api={inner} layout="mobile" />
         <div className="twm-body" hidden={view !== "home"}>
           {tab === "plan" && <PlanV3 api={inner} onPick={openPick} />}
           {tab === "plan" && <div className="t3p-rec"><RecordLine api={inner} layout="mobile" /></div>}
-          {tab === "run" && <RunPanel api={inner} layout="mobile" />}
-          {tab === "gym" && <GymPanel api={inner} layout="mobile" />}
-          {tab === "program" && <ProgramPanel api={inner} layout="mobile" />}
+          {/* 시안 2판 TrainC: 러닝 · 근력 · 프로그램은 큰 그림 줄. 내 기록 판은 러닝 목록 아래. */}
+          {tab === "run" && <RunListV3 api={inner} />}
+          {tab === "run" && <div className="t3p-rec"><RecordLine api={inner} layout="mobile" /></div>}
+          {tab === "gym" && <GymListV3 api={inner} />}
+          {tab === "program" && <ProgramListV3 api={inner} />}
         </div>
         {view === "detail" && selected && (
           <div className="twm-detail">
             <button type="button" className="twm-back" data-twm-first="" onClick={closeDetail}><IconChevronLeft size={18} />{today ? "오늘" : BACK[tab]}</button>
-            {selected.kind === "run" ? <RunDetail api={inner} layout="mobile" item={selected.item} date={selected.date} /> : <GymDetail api={inner} layout="mobile" item={selected.item} date={selected.date} />}
+            {selected.kind === "run" ? (tab === "run" ? <RunDetailV3 api={inner} item={selected.item} /> : <RunDetail api={inner} layout="mobile" item={selected.item} date={selected.date} />) : <GymDetail api={inner} layout="mobile" item={selected.item} date={selected.date} />}
           </div>
         )}
       </div>
@@ -73,13 +77,13 @@ export function MobileTrainWeek({ api }: { api: TrainWeekApi }) {
       {put && api.canUndo && !pick && (
         <div className="t3p-toast" role="status"><span>{put}{batchim(put) ? "을" : "를"} 넣었어요</span><button type="button" onClick={() => { api.undo(); setPut(null); }}>되돌리기</button></div>
       )}
-      {view !== "today" && !pick && tab !== "plan" && (
+      {view === "detail" && !pick && !(tab === "run" && selected?.kind === "run") && (
         <div className="twm-foot">
           <TodayDock api={api} undo={api.canUndo && left !== api.strip} onOpen={() => { remember(); setToday(true); api.select(null); }} onPick={setPick} />
         </div>
       )}
       {pick && (tab === "plan" && pickMode === "tiles"
-        ? <PickTiles api={api} date={pick} onClose={() => setPick(null)} onGym={() => setPickMode("list")} onPut={setPut} />
+        ? <PickTiles api={api} date={pick} replace={replace} onClose={() => setPick(null)} onGym={() => setPickMode("list")} onPut={setPut} />
         : <PickSheet api={api} date={pick} start={tab === "plan" ? "gym" : "run"} onClose={() => setPick(null)} />)}
     </div>
   );
