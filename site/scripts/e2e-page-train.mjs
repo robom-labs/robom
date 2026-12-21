@@ -208,7 +208,7 @@ try {
     assert.ok((await savedTitles(page)).some((title) => /야소 800/.test(title)), `${width}: 새로 고친 뒤 남음`);
     // 내 플랜(/plan/) 오늘 칸에도 같은 훈련
     await open(page, "/plan/");
-    assert.match(await page.locator("main").innerText(), /야소 800/, `${width}: /plan/ 에도 같은 오늘`);
+    assert.match(await page.locator("main").innerText(), width >= 1180 ? /야소 800/ : /야소 800|인터벌/, `${width}: /plan/ 에도 같은 오늘(휴대폰 · 태블릿 시안 TrainA 는 종류 이름)`);
 
     // 22-P1(§65-1) 대회 속도 훈련: 잠금 · 프리미엄 글 없이 페이스 숫자와 [담기].
     await page.goto("about:blank"); // 같은 쪽의 # 만 바꾸면 새로 불러오지 않아서

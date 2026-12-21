@@ -127,6 +127,8 @@ try {
     await phone.until("달린 기록", () => phone.stored(KEY.log), (log) => log?.runs?.some((each) => each.id === RUN.id && each.km === RUN.km && each.hrAvg === undefined));
     assert.ok((await phone.page.locator("main").innerText()).includes(first.replace(/^오늘 /, "").replace(/^\d+분 /, "")), "휴대폰 화면에 그 훈련 이름(시안 2판: 분은 고리 안 큰 숫자)");
     await phone.until("PC 에서 넣은 기록이 오면 내 기록 판이 접힘", () => phone.page.locator("main").innerText(), (text) => /지금\s*52분/.test(text) && text.includes("고치기") && !text.includes("목표 빼기"));
+    // 시안 2판 TrainA: 폰 내 플랜에는 오늘 띠가 없어요. 러닝 상세의 오늘 띠를 열어 「PC와 이어짐」을 봐요.
+    await phone.open("/train/#yasso-800");
     await phone.page.locator(".twm-dock-main").click();
     await phone.until("휴대폰 글 'PC와 이어짐'", () => phone.page.locator(".twm-today-bar").innerText(), (text) => text.includes("PC와 이어짐"));
 

@@ -38,8 +38,10 @@
 .t3-h[data-picked] span { color: var(--c-surface); }
 .t3-wait { display: grid; gap: 12px; }
 .t3-wait i { display: block; height: 120px; border-radius: 18px; background: var(--c-sunken); }
+.t3-wait i:nth-child(5) { display: none; }
 /* 폰: 날씨가 오면 들어설 세 덩어리(날씨 · 옷걸이 줄 · 시간 띠) 높이를 미리 잡아 밀림 0 */
-@media (max-width: 767px) { .t3-wait i:nth-child(2) { height: 225px; } .t3-wait i:nth-child(3) { height: 133px; } .t3-wait i:nth-child(4) { height: 112px; } }
+/* 폰: 날씨가 오면 그 자리에 오는 칸과 같은 높이(위 136 · 띠 139 · 시간 줄 112 · 값 72) → 밀림 0 */
+@media (max-width: 767px) { .t3-wait i:nth-child(2) { height: 136px; } .t3-wait i:nth-child(3) { height: 139px; } .t3-wait i:nth-child(4) { height: 112px; } .t3-wait i:nth-child(5) { display: block; height: 72px; } }
 .t3-fail { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 20px; border-radius: 18px; background: var(--c-sunken); font-size: var(--fs-body); }
 .t3-retry { height: 44px; padding: 0 18px; border-radius: 22px; background: var(--c-surface); box-shadow: inset 0 0 0 1.5px var(--line); font-weight: 700; }
 /* 옷차림 자세히 */

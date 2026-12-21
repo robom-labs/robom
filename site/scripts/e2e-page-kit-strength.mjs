@@ -101,7 +101,7 @@ try {
         await row.click();
         const detail = page.locator(".t3s");
         await detail.locator(".t3s-moves").waitFor();
-        const moves = await detail.locator(".t3s-name b").allInnerTexts();
+        const moves = await detail.locator(".t3s-name > b").allInnerTexts();
         assert.ok(moves.length >= 3, `${where}: 루틴 ${index + 1} 동작 ${moves.length}`);
         for (const name of moves) assert.ok(names.has(name), `${where}: 동작 이름 ${name}`);
         if (index === 1) {

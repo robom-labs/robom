@@ -141,7 +141,7 @@ export function TodayV3() {
         {head}
         {weather.status === "error"
           ? <div className="t3-fail" role="status" data-copy="error"><b>{weatherFailText(weather, "날씨를 못 불러왔어요")}</b>{!weather.pending && <button type="button" className="t3-retry" onClick={weather.retry}>다시 시도</button>}</div>
-          : <div className="t3-wait" role="status" aria-busy="true"><span className="sr-only">날씨 불러오는 중</span><i /><i /><i /></div>}
+          : <div className="t3-wait" role="status" aria-busy="true"><span className="sr-only">날씨 불러오는 중</span><i /><i /><i /><i /></div>}
       </div>
     );
   }

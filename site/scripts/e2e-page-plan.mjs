@@ -205,7 +205,7 @@ try {
     const days = await markDays(page, week);
     assert.deepEqual(days.filter((day) => day.w === undefined).map((day) => day.iso), [], `${width}: 이번 주 일곱 칸`);
     const spread = (values) => Math.max(...values) - Math.min(...values);
-    if (device === "mobile") {
+    if (device !== "pc") { // 시안 2판 TrainA: 휴대폰 · 태블릿 내 플랜은 같은 세로 줄
       assert.ok(spread(days.map((day) => day.x)) <= 1 && days.every((day, index) => !index || day.y >= days[index - 1].y + days[index - 1].h - 1), `${width}: 일~토 일곱 줄이 차례로 ${JSON.stringify(days)}`);
     } else {
       assert.ok(days.every((day, index) => !index || day.x >= days[index - 1].x + days[index - 1].w - 1) && spread(days.map((day) => day.y)) <= 1, `${width}: 일~토 일곱 칸이 한 줄로 ${JSON.stringify(days)}`);
@@ -214,7 +214,7 @@ try {
     }
     const todayText = await dayText(page, today);
     assert.match(todayText, /\d+분\s*템포런/, `${width}: 오늘 칸에 러닝(시안 TrainA: 몸풀기까지 더한 전체 분)`);
-    assert.match(todayText, device === "mobile" ? /근력/ : /코어/, `${width}: 오늘 칸에 근력(휴대폰 시안 TrainA: 이름 옆 「+ 근력」)`);
+    assert.match(todayText, device !== "pc" ? /근력/ : /코어/, `${width}: 오늘 칸에 근력(휴대폰 시안 TrainA: 이름 옆 「+ 근력」)`);
     assert.match(await dayText(page, other), /\d+\s*분?\s*이지런/, `${width}: 다른 날 러닝(320 은 「분」 없이 숫자만)`);
     assert.equal(await noOverflow(page), true, `${width}: 가로 넘침`);
     assert.deepEqual(await overlaps(page), [], `${width}: 겹침`);
