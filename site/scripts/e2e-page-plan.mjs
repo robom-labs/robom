@@ -301,7 +301,7 @@ try {
     assert.equal(stored.plan.weeks.length, 10, `${width}: 열 주`);
     await programTab(page, /(\d+\s*주째[\s\S]*10K|10K[\s\S]*10주)/, `${width}`); // 폰 TrainD: 「1 주째 · 10K」
     // 폰 TrainD: 진행 중 칸의 ⋯(더 보기) 안에 [그만두기]
-    if (!(await visibleButton(page, "그만두기").count())) await page.locator("main .t3g-more-btn").filter({ visible: true }).first().click();
+    if (!(await visibleButton(page, "그만두기").count())) { await page.locator("main .t3t-now").filter({ visible: true }).first().click(); await page.locator("main .t3g-more-btn").filter({ visible: true }).first().click(); }
     assert.ok(await visibleButton(page, "그만두기").count() >= 1, `${width}: 저장한 플랜 = 등록한 프로그램`);
     assert.equal(await visibleButton(page, "등록").count(), 0, `${width}: 등록한 뒤에는 고르기 화면이 아님`);
     assert.equal(await programBlocks(page), 0, `${width}: 프로그램 훈련은 내 달력 자료에 섞지 않음`);
