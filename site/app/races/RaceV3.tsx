@@ -109,7 +109,7 @@ export function FilterSheet({ area, dists, months, monthChoices, onApply, onClos
   const [m, setM] = useState(months);
   const flip = <T,>(list: T[], value: T) => (list.includes(value) ? list.filter((item) => item !== value) : [...list, value]);
   return (
-    <div className="twm">
+    <div className="twm r3-fwrap">
     <BottomSheet title="필터" onClose={onClose}>
       <div className="r3-fs">
         <p>지역</p>

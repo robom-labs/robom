@@ -136,6 +136,7 @@ export function TodayV3() {
   if (!view) {
     return (
       <div className="t3">
+        <h1 className="sr-only">오늘</h1>
         <SequenceHost />
         {head}
         {weather.status === "error"
@@ -147,6 +148,7 @@ export function TodayV3() {
 
   return (
     <div className="t3">
+      <h1 className="sr-only">오늘</h1>
       <SequenceHost />
       <div className="t3-main">
         {head}

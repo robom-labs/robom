@@ -1,5 +1,5 @@
 // 모임(/meet/)·톡방 목록(/meet/chat/)·방 창(/meet/chat/room/)을 정적 결과(dist/static)에서 브라우저로 확인한다(§55).
-// 정모 찾기(⑲ 19-M1: 가까운 순 · 거르기 6 · 0개 · 목록 | 지도 · 상세 길찾기 · 정모 열기 1단계 핀) · 내 정모, 톡방 목록 → 따로 뜨는 방 창(폰은 같은 탭), 이모티콘 두 번 = 1개, 참석 버튼 색 규칙, 나쁜 말 막기, 전화번호 가림,
+// 시안 2판 MeetA~D(정모 목록 · 상세 참석 · 만들기 · 피드 · 모임 찾기 · 모임 쪽) · 내 정모, 톡방 목록 → 따로 뜨는 방 창(폰은 같은 탭), 이모티콘 두 번 = 1개, 참석 버튼 색 규칙, 나쁜 말 막기, 전화번호 가림,
 // 거른 말 보기, 신고 6가지 흐름, 나가기 확인, 가로 넘침·접근성(axe)·콘솔 오류를 본다.
 // 먼저 `npm run build && node scripts/prerender-static.mjs` 가 돌아 있어야 한다(`npm run test:e2e` 가 함께 돌린다).
 import assert from "node:assert/strict";
@@ -19,7 +19,6 @@ const externalBase = process.env.BASE_URL;
 const port = Number(process.env.E2E_MEET_PORT ?? 4194);
 const baseUrl = (externalBase || `http://127.0.0.1:${port}`).replace(/\/$/, "");
 const axeSource = await readFile(new URL("../node_modules/axe-core/axe.min.js", import.meta.url), "utf8");
-const ADMIN_ORDER = ["부산", "대구", "인천", "대전", "울산", "세종", "경기", "강원", "충북", "충남", "전북", "전남광주", "경북", "경남", "제주"];
 
 const noOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
 async function axe(page, name) {
@@ -28,13 +27,19 @@ async function axe(page, name) {
   assert.deepEqual(violations, [], `${name} 접근성 위반: ${JSON.stringify(violations)}`);
 }
 // ready: 붙었는지(hydration) 볼 단추. 만 19세 잠김 화면은 본문에 단추가 없어 윗줄 단추로 본다.
+/** 방 정보(참여자) 열기: 시안 2판 MeetC 는 머리줄 ⋯ → 「참여자」, 몰래 모드 머리줄은 「정보」 단추. */
+async function openInfo(page) {
+  const dots = page.locator(".t3k-dots").first();
+  if (await dots.isVisible()) { await dots.click(); await page.locator('.t3k-sheet-row:has-text("참여자")').click(); }
+  else await page.locator(".mc-infobtn").first().click();
+}
 async function open(page, path, { ready = "main button" } = {}) {
   const response = await page.goto(`${baseUrl}${path}`, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')].every((link) => link.sheet));
   await page.waitForFunction((selector) => { const button = document.querySelector(selector); return Boolean(button) && Object.keys(button).some((key) => key.startsWith("__react")); }, ready);
   return response;
 }
-const visiblePrimaries = (page) => page.evaluate(() => [...document.querySelectorAll(".ui-btn--primary")].filter((el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden").map((el) => el.textContent.trim()));
+const visiblePrimaries = (page) => page.evaluate(() => [...document.querySelectorAll(".ui-btn--primary")].filter((el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden").map((el) => el.textContent.trim() || (el.getAttribute("aria-label") ?? "")));
 
 const server = externalBase ? null : await startStaticServer({ port });
 await mkdir(outputDir, { recursive: true });
@@ -54,151 +59,128 @@ async function withPage(width, height, run) {
 }
 
 try {
-  // ── 모임 = 정모 찾기(⑲ 19-M1 · REVISION_v24 §62-5 나 · 62-14 ④) ──
-  // 가까운 순 카드 · 거르기 6(묶음끼리 겹쳐 걸림) · 요일+시간대+페이스 4번 안 · 0개 = [반경 넓히기][정모 열기] · 목록 | 지도(PC 나란히) · 상세 [길찾기] = 네이버 핀.
-  const kmOf = (text) => { const m = /([\d.]+)km/.exec(text); return m ? Number(m[1]) : NaN; };
-  for (const [width, height] of [[1440, 1000], [1280, 800], [1024, 768], [834, 1112], [390, 844], [360, 800]]) {
+  // ── 모임 = 시안 2판 MeetA(정모 목록) · MeetB(만들기) · MeetD(피드 · 모임 찾기 · 모임 쪽) ──
+  for (const [width, height] of [[1440, 1000], [1024, 768], [390, 844], [360, 800]]) {
     await withPage(width, height, async (page) => {
       await open(page, "/meet/");
       assert.equal(await noOverflow(page), true, `${width}: 모임 가로 스크롤`);
       assert.equal(await page.locator(".sh-preview").isVisible(), true, `${width}: 미리 보기 띠`);
-      assert.equal((await page.locator("h1").innerText()).trim(), "정모", `${width}: 제목 정모`);
-      assert.match(await page.locator(".mf-base").innerText(), /마포구/, `${width}: 기준 칩`);
-      assert.deepEqual((await page.locator(".mt-tabs button, .mt-tabs a").allInnerTexts()).map((t) => t.trim()), ["정모", "피드"], `${width}: 탭 정모·피드`);
-      assert.equal(await page.locator(".mf-chips .mf-fchip").count(), 6, `${width}: 거르기 6`);
-      const cards = page.locator(".mf-list .mf-card");
-      const total = await cards.count();
-      assert.ok(total >= 8, `${width}: 정모 카드 ${total}`);
-      // 가까운 순(기준점에서 km 가 늘어남) · 24시 표기 0 · "처음 환영" 0 · 예시 꼬리표
-      const kms = (await page.locator(".mf-list .mf-where b").allInnerTexts()).map(kmOf);
-      assert.ok(kms.every((km, i) => i === 0 || km >= kms[i - 1]), `${width}: 가까운 순 ${kms}`);
-      const listText = await page.locator(".mf-list").innerText();
+      assert.deepEqual((await page.locator(".mt-tabs button, .mt-tabs a").allInnerTexts()).map((t) => t.replace(/\d+/g, "").trim()).filter((t) => t !== "게시판"), ["정모", "톡", "피드"], `${width}: 탭 정모 · 톡 · (게시판 스위치) · 피드`);
+      const rows = page.locator(".m3-list .m3-row");
+      assert.ok((await rows.count()) >= 4, `${width}: 정모 줄 ${await rows.count()}`);
+      const listText = await page.locator(".m3-list").innerText();
       assert.doesNotMatch(listText, /\b(1[3-9]|2[0-3]):[0-5]\d\b/, `${width}: 24시 표기 0`);
       assert.match(listText, /(오전|오후)\s*\d{1,2}:\d{2}/, `${width}: 오전/오후 시각`);
-      assert.ok(!(await page.locator("main").innerText()).includes("처음 환영"), `${width}: 처음 환영 0`);
-      assert.equal(await page.locator(".mf-list .mf-tag--sample").count(), total, `${width}: 예시 꼬리표`);
-      assert.deepEqual(await visiblePrimaries(page), ["정모 열기"], `${width}: 산호 주 버튼은 정모 열기 하나`);
-      // 날짜순으로 바꾸기(⑳ 20-M1: 지도 아래 시트 머리에도 같은 단추가 있어 목록 머리의 것을 누름 — 둘은 같은 값)
-      const sortBtn = page.locator(".mf-listhead .mf-sort");
-      await sortBtn.click();
-      assert.match(await sortBtn.innerText(), /날짜순/);
-      assert.deepEqual((await page.locator(".mf-sort").allInnerTexts()).map((t) => t.trim()), ["날짜순", "날짜순"], `${width}: 목록 · 시트 정렬 단추 같은 값`);
-      await sortBtn.click();
-
-      // PC: 목록과 지도 나란히 · 폰/태블릿: 목록 | 지도
-      const wide = width >= 1024;
-      const map = page.locator(".mf-mapbox .mm-map");
-      if (wide) {
-        assert.equal(await page.locator(".mf-seg").isVisible(), false, `${width}: PC 는 목록 | 지도 칸 없음`);
-        assert.equal(await map.isVisible(), true, `${width}: PC 지도`);
-        assert.ok((await map.boundingBox()).x > (await page.locator(".mf-list").boundingBox()).x, `${width}: 지도는 목록 오른쪽`);
+      assert.match(listText, /이번 주/, `${width}: 이번 주 묶음`);
+      if (width === 1440 || width === 390) await axe(page, `정모 목록 ${width}`);
+      // 정모 상세: PC 넓은 폭은 목록 옆에 늘 펼침(PcD) · 그 밖은 온 화면(MeetA) → [참석] ↔ [참석 빼기]
+      if (width >= 1180) {
+        assert.equal(await page.locator(".m3-page[data-inline]").count(), 1, `${width}: 목록 옆 상세`);
       } else {
-        assert.equal(await map.isVisible(), false, `${width}: 목록 보기에선 지도 숨김`);
-        await page.locator('.mf-seg button:has-text("지도")').click();
-        await map.waitFor();
-        assert.equal(await page.locator(".mf-list").isVisible(), false, `${width}: 지도 보기에선 목록 숨김`);
+        await rows.first().click();
+        const detail = page.locator('.m3-page[role="dialog"]');
+        await detail.waitFor();
+        const go = detail.locator(".m3-go");
+        const before = (await go.innerText()).trim();
+        await go.click();
+        assert.notEqual((await go.innerText()).trim(), before, `${width}: 참석 누르면 바뀜`);
+        await go.click();
+        assert.equal((await go.innerText()).trim(), before, `${width}: 다시 누르면 처음대로`);
+        await detail.locator(".m3-back").click();
+        await detail.waitFor({ state: "detached" });
       }
-      // ⑳ 20-M1: 멀리서 묶음을 누르면 그 자리로 확대 — 알약(정모 하나)이 보일 때까지
-      await page.locator(".mm-hit").first().waitFor();
-      for (let i = 0; i < 4 && !(await page.locator('.mm-hit[data-kind="meet"]').count()); i += 1) await page.locator('.mm-hit[data-kind="group"]').first().click();
-      const pin = page.locator('.mm-hit[data-kind="meet"]').first();
-      await pin.click();
-      if (!wide) {
-        // ⑳ 20-M1: 핀 → 아래 시트가 반으로 · 그 카드가 맨 위(코랄 테두리)
-        await page.locator('.mf-sheet[data-stage="half"] .mf-card').first().waitFor();
-        assert.equal(await page.locator(".mf-sheet .mf-card").first().getAttribute("data-on"), "true", `${width}: 시트 맨 위 = 고른 정모`);
-        await page.locator('.mf-seg button:has-text("목록")').click();
-      }
-      assert.equal(await page.locator('.mf-list .mf-card[data-on="true"]').count(), 1, `${width}: 핀 → 그 카드 고름`);
+      // 정모 만들기(MeetB): 판이 열리고 닫힘
+      await page.locator(".m3-make").first().click();
+      const make = page.locator(".mk-sheet");
+      await make.waitFor();
+      if (width === 390) await axe(page, "정모 만들기 390");
+      await page.locator(".mk-x").click();
+      await make.waitFor({ state: "detached" });
+      await page.screenshot({ path: resolve(outputDir, `meet-list-${width}.png`) });
+    });
+  }
 
-      // 요일 + 시간대 + 페이스: 4번 안(칩 1 · 주말 1 · 오전 1 · 페이스 1) — 시트 안에서 바로 걸림
-      await page.locator('.mf-chips .mf-fchip:has-text("요일")').click();
-      const sheet = page.locator("dialog.mt-sheet[open]");
-      await sheet.waitFor();
-      await sheet.locator('.mf-opts--days .mf-opt:has-text("주말")').click();
-      await sheet.locator('.mf-opts--times .mf-opt:has-text("오전")').click();
-      const mine = sheet.locator(".mf-opts--paces .mf-opt--wide");
-      if (await mine.count()) await mine.click(); else await sheet.locator('.mf-opts--paces .mf-opt:has-text("6:30~7:30")').click();
-      const shown = Number((await sheet.locator(".ui-btn--primary").innerText()).match(/\d+/)[0]);
-      if (width === 390 || width === 1440) await axe(page, `거르기 시트 ${width}`);
-      await sheet.locator(".ui-btn--primary").click();
-      await sheet.waitFor({ state: "detached" }).catch(() => sheet.waitFor({ state: "hidden" }));
-      assert.match(await page.locator(".mf-sum").innerText(), /주말 · 오전/, `${width}: 요약 줄`);
-      assert.equal(await page.locator(".mf-list .mf-card").count(), shown, `${width}: 시트 개수 = 목록 개수`);
-      for (const card of await page.locator(".mf-list .mf-card").all()) {
-        assert.equal(await card.locator(".mf-date").getAttribute("data-weekend"), "true", `${width}: 주말만`);
-        assert.match(await card.locator(".mf-date-time").innerText(), /오전/, `${width}: 오전만`);
-      }
-      // 맞는 정모 0개 → [반경 넓히기][정모 열기]
-      await page.locator('.mf-chips .mf-fchip:has-text("반경")').click();
-      await sheet.waitFor();
-      await sheet.locator('.mf-opts--radius .mf-opt:has-text("5km")').click();
-      await sheet.locator('.mf-opts--days .mf-opt:has-text("주말")').click();
-      await sheet.locator('.mf-opts--days .mf-opt:has-text("월")').click();
-      await sheet.locator('.mf-opts--times .mf-opt:has-text("오전")').click();
-      await sheet.locator('.mf-opts--times .mf-opt:has-text("밤")').click();
-      await sheet.locator(".ui-btn--primary").click();
-      const empty = page.locator(".mf-list .mf-empty");
-      await empty.waitFor();
-      assert.deepEqual((await empty.locator("button").allInnerTexts()).map((t) => t.trim()), ["반경 넓히기", "정모 열기"], `${width}: 0개 단추 둘`);
-      await empty.locator('button:has-text("반경 넓히기")').click();
-      assert.match(await page.locator('.mf-chips .mf-fchip:has-text("km")').innerText(), /10km/, `${width}: 반경 5 → 10km`);
-      await page.locator(".mf-sum .mf-reset").click();
-      assert.equal(await page.locator(".mf-list .mf-card").count(), total, `${width}: 처음대로`);
-
-      // 상세: 장소 · 눈에 띄는 것 · [길찾기] = 네이버 지도 길찾기(핀 자리) · 참석
-      await page.locator(".mf-list .mf-card", { hasText: "목요일 저녁 5K" }).locator(".mf-main").click();
-      const detail = page.locator("dialog.mt-sheet[open]");
-      await detail.waitFor();
-      assert.match(await detail.innerText(), /목요일 저녁 5K[\s\S]*평화의공원 난지연못 앞/);
-      assert.match(await detail.locator(".mt-maplink--way").getAttribute("href"), /^https:\/\/map\.naver\.com\/p\/directions\/-\/[\d.]+,[\d.]+,/, `${width}: 길찾기 = 네이버 핀`);
-      await detail.locator(".ui-btn--primary").click();
-      assert.equal(await detail.locator(".mt-att--on").count(), 1, `${width}: 시트 참석함`);
-      if (width === 390 || width === 1440) await axe(page, `정모 상세 ${width}`);
-      await detail.locator('button[aria-label="닫기"]').click();
-      assert.equal(await page.locator("dialog.mt-sheet[open]").count(), 0, `${width}: 시트 닫기`);
-
-      if (width === 1440 || width === 390) {
-        // 정모 열기 1단계(장소): 가운데 핀 · 장소 이름 꼭(2~20자 · 없으면 [다음] 못 누름 + 이유 한 줄) · 눈에 띄는 것(30자) · 공공장소만
-        await page.locator('.ui-head-actions button:has-text("정모 열기")').click();
-        const create = page.locator("dialog.ui-modal[open]");
-        await create.locator(".mc1 .pp-map").waitFor();
-        assert.match(await create.locator(".mc1-chips").innerText(), /공공장소만/);
-        const name = create.getByLabel("장소 이름", { exact: true });
-        await name.fill("");
-        assert.equal(await create.locator(".mc1-next").isDisabled(), true, "이름 없으면 [다음] 못 누름");
-        assert.match(await create.locator("#mc1-name-why").innerText(), /장소 이름 2~20자/);
-        await name.fill("망원나들목 앞");
-        await create.getByLabel("눈에 띄는 것", { exact: true }).fill("파란 벤치");
-        assert.equal(await create.getByLabel("눈에 띄는 것", { exact: true }).getAttribute("maxlength"), "30");
-        await create.locator(".mc1-next").click();
-        // 2단계: 2주 날짜 타일 · 시각 칩 · 05~22시 · 인원 4~30
-        assert.equal(await create.locator(".mt-tile").count(), 14, "날짜 타일 2주");
-        await create.locator('input[type="time"]').fill("23:00");
-        assert.equal(await create.locator(".ui-btn--primary").isDisabled(), true, "22시 넘으면 못 엶");
-        await create.locator('input[type="time"]').fill("");
-        await create.locator('.mt-chiprow button:has-text("오후 7")').click();
-        await create.locator('.mt-tile[aria-label="12월 9일 수요일"]').click();
-        await create.locator('button[aria-label="인원 줄이기"]').click({ clickCount: 10 });
-        assert.match(await create.locator(".mt-stepper").innerText(), /4명/, "인원 최소 4");
-        assert.match(await create.locator(".mt-create-sum").innerText(), /수 오후 7:00\s*12월 9일 · 3일 뒤/);
-        assert.match(await create.locator(".mt-create-sum").innerText(), /망원나들목 앞 · 파란 벤치/);
-        if (width === 1440) await axe(page, "정모 열기 1440");
-        await create.locator(".ui-btn--primary").click();
-        const made = page.locator("dialog.mt-sheet[open]");
-        await made.waitFor();
-        assert.match(await made.innerText(), /망원나들목 앞 · 파란 벤치/, "연 정모 상세");
-        await made.locator('button[aria-label="닫기"]').click();
-        assert.equal(await page.locator(".mf-list .mf-card", { hasText: "1/4명" }).count(), 1, "새 정모 카드 1/4명");
-      }
-      // 피드 탭.
+  // ── 피드(MeetD): 카드 · 좋아요 · 피드에 올리기(한마디 · 공개) · 내 글 ⋯ 고치기/지우기 + 되돌리기 ──
+  for (const [width, height] of [[1440, 1000], [390, 844]]) {
+    await withPage(width, height, async (page) => {
+      await open(page, "/meet/");
       await page.locator('.mt-tabs button:has-text("피드")').click();
-      assert.equal(await page.locator(".mt-feedlist li").count(), 8, `${width}: 피드`);
-      assert.match(await page.locator(".mt-feedlist li").first().innerText(), /망원|마포|연남|합정/, `${width}: 피드도 내 동네 글 먼저`);
-      await page.locator('.mt-tabs button:has-text("정모")').click();
-      if (width === 390 || width === 1440) await axe(page, `모임 ${width}`);
-      assert.equal(await noOverflow(page), true, `${width}: 모임 가로 스크롤(누른 뒤)`);
-      await page.screenshot({ path: resolve(outputDir, `meet-${width}.png`), fullPage: true });
+      const cards = page.locator(".f3-list > .f3-card");
+      await cards.first().waitFor();
+      const total = await cards.count();
+      assert.ok(total >= 4, `${width}: 피드 카드 ${total}`);
+      assert.match(await cards.first().locator(".f3-km").innerText(), /\d/, `${width}: 큰 거리 숫자`);
+      assert.equal(await cards.first().locator("svg.f3-route").count(), 1, `${width}: 작은 길 그림`);
+      const like = cards.first().locator(".f3-like");
+      const n0 = Number((await like.innerText()).replace(/\D/g, "") || 0);
+      await like.click();
+      assert.equal(await like.getAttribute("aria-pressed"), "true", `${width}: 좋아요 켬`);
+      assert.equal(Number((await like.innerText()).replace(/\D/g, "")), n0 + 1, `${width}: 좋아요 +1`);
+      await like.click();
+      await page.locator('.m3-make:has-text("피드에 올리기")').click();
+      const write = page.locator('.f3-write[role="dialog"]');
+      await write.waitFor();
+      await write.locator("#f3-text").fill("한강 바람 좋았어요");
+      await write.locator('[role="radio"]:has-text("모임")').click();
+      assert.equal(await write.locator('[role="radio"][aria-checked="true"]').innerText(), "모임", `${width}: 공개 모임`);
+      if (width === 390) await axe(page, "피드에 올리기 390");
+      await write.locator(".f3-go").click();
+      await write.waitFor({ state: "detached" });
+      assert.equal(await cards.count(), total + 1, `${width}: 올린 글 한 장 더`);
+      assert.match(await cards.first().locator(".f3-text").innerText(), /한강 바람 좋았어요/, `${width}: 내 글이 맨 위`);
+      assert.match(await cards.first().locator(".f3-who small").innerText(), /모임/, `${width}: 공개 모임 표시`);
+      await cards.first().locator('button[aria-label="내 글 더 보기"]').click();
+      await page.locator('.f3-pop [role="menuitem"]:has-text("고치기")').click();
+      await write.waitFor();
+      assert.equal(await write.locator("#f3-text").inputValue(), "한강 바람 좋았어요", `${width}: 고치기 = 쓴 글 그대로`);
+      await write.locator("#f3-text").fill("바람 잔잔");
+      await write.locator(".f3-go").click();
+      assert.match(await cards.first().locator(".f3-text").innerText(), /바람 잔잔/, `${width}: 고친 글`);
+      await cards.first().locator('button[aria-label="내 글 더 보기"]').click();
+      await page.locator('.f3-pop [role="menuitem"]:has-text("지우기")').click();
+      assert.equal(await cards.count(), total, `${width}: 지움`);
+      await page.locator('.f3-toast button:has-text("되돌리기")').click();
+      assert.equal(await cards.count(), total + 1, `${width}: 되돌림`);
+      assert.equal(await noOverflow(page), true, `${width}: 피드 가로 스크롤`);
+    });
+  }
+
+  // ── 모임 찾기 · 모임 쪽(MeetD) ──
+  for (const [width, height] of [[1440, 1000], [390, 844]]) {
+    await withPage(width, height, async (page) => {
+      await open(page, "/meet/?find=1");
+      const find = page.locator('.m3-page[aria-label="모임 찾기"]');
+      await find.waitFor();
+      const items = find.locator(".cr-list li");
+      assert.equal(await items.count(), 3, `${width}: 가까운 모임 셋`);
+      assert.equal(await find.locator(".cr-map").count(), 1, `${width}: 모임 지도`);
+      const out = items.filter({ has: page.locator('.cr-join[aria-pressed="false"]') }).first();
+      const name = (await out.locator(".cr-name b").innerText()).trim();
+      await out.locator(".cr-join").click();
+      assert.equal(await out.locator(".cr-join").getAttribute("aria-pressed"), "true", `${width}: 들어감`);
+      assert.match(await page.locator(".cr-toast").innerText(), new RegExp(`${name}에 들어갔어요`), `${width}: 들어갔어요 알림`);
+      await page.locator('.cr-toast button:has-text("되돌리기")').click();
+      assert.equal(await out.locator(".cr-join").getAttribute("aria-pressed"), "false", `${width}: 되돌리면 처음대로`);
+      if (width === 390) await axe(page, "모임 찾기 390");
+      // 들어간 모임 쪽: ⋯ 알림 끄기 · 모임 나가기(묻고)
+      const inside = items.filter({ has: page.locator('.cr-join[aria-pressed="true"]') }).first();
+      const room = (await inside.locator(".cr-name b").innerText()).trim();
+      await inside.locator(".cr-name").click();
+      const crew = page.locator(`.m3-page[aria-label="${room}"]`);
+      await crew.waitFor();
+      assert.equal((await crew.locator(".cr-h").innerText()).trim(), room, `${width}: 모임 이름`);
+      assert.ok((await crew.locator(".cr-people > *").count()) >= 3, `${width}: 사람들 사진`);
+      await crew.locator('button[aria-label="모임 더 보기"]').click();
+      await crew.locator('[role="menuitem"]:has-text("알림 끄기")').click();
+      assert.equal(await page.evaluate(() => (localStorage.getItem("robom.talk.quiet.v1") ?? "").length > 2), true, `${width}: 알림 끈 방 기억`);
+      await crew.locator('button[aria-label="모임 더 보기"]').click();
+      await crew.locator('[role="menuitem"]:has-text("모임 나가기")').click();
+      const ask = page.locator('[role="alertdialog"]');
+      assert.match(await ask.innerText(), /모임에서 나갈까요/);
+      await ask.locator('button:has-text("나가기")').click();
+      assert.equal(await crew.locator('.m3-go:has-text("들어가기")').count(), 1, `${width}: 나가면 들어가기`);
+      if (width === 390) await axe(page, "모임 쪽 390");
+      assert.equal(await noOverflow(page), true, `${width}: 모임 찾기 가로 스크롤`);
     });
   }
 
@@ -216,73 +198,55 @@ try {
     });
   }
 
-  // ── 내 위치(§55): 고른 동네가 부산 수영구면 정모·피드·톡방 모두 부산 먼저 ──
+
+  // ── 내 위치(§55): 고른 동네가 부산 수영구면 피드 · 톡 찾기 모두 부산 먼저 ──
   for (const [width, height] of [[1440, 1000], [390, 844]]) {
     await withPage(width, height, async (page) => {
       await page.context().addInitScript(() => { try { localStorage.setItem("robom:region:v1", "부산 수영구"); } catch {} });
       await open(page, "/meet/");
-      await page.waitForFunction(() => /수영구/.test(document.querySelector(".mf-base")?.textContent ?? ""));
-      assert.match(await page.locator(".mf-list .mf-card").first().innerText(), /부산|광안리|수영/, `${width}: 부산 정모가 맨 앞`);
       await page.locator('.mt-tabs button:has-text("피드")').click();
-      assert.match(await page.locator(".mt-feedlist li").first().innerText(), /광안/, `${width}: 피드 부산 글 먼저`);
+      await page.waitForFunction(() => /광안/.test(document.querySelector(".f3-list > .f3-card")?.textContent ?? ""));
       await open(page, "/meet/chat/");
-      await page.locator('.mc-tabs button:has-text("방 찾기")').click();
-      assert.match(await page.locator(".mc-sec-head", { hasText: "내 주변" }).innerText(), /부산 수영구 기준/);
-      assert.match(await page.locator(".mc-sec", { hasText: "내 주변" }).locator(".mc-orow-name").first().innerText(), /광안리 새벽 러너/, `${width}: 내 주변 방 부산 먼저`);
+      await page.locator("#mc-find").fill("러너");
+      assert.match(await page.locator(".t3k").innerText(), /광안리 새벽 러너/, `${width}: 찾은 방에 부산 방`);
       assert.equal(await noOverflow(page), true, `${width}: 부산 기준 가로 스크롤`);
     });
   }
 
-  // ── 톡방 목록(§55, 카톡 채팅 목록처럼): 내 톡방 · 방 찾기 · 방 만들기. 방을 누르면 PC는 따로 뜨는 창, 폰은 같은 탭. ──
+  // ── 톡(시안 2판 MeetC): 정모 · 톡 · 게시판 · 피드 탭, 검색 + 방 만들기, 내 방 줄(사진 · 마지막 말 · 시각 · 안 읽은 수). 방을 누르면 PC 는 아래 톡 창, 폰은 같은 탭. ──
   for (const [width, height] of [[1440, 1000], [1024, 768], [390, 844], [360, 800]]) {
     await withPage(width, height, async (page) => {
       await open(page, "/meet/chat/");
       const phone = width < 768;
-      assert.equal(await noOverflow(page), true, `${width}: 톡방 목록 가로 스크롤`);
-      assert.match(await page.locator(".mt-where").innerText(), /서울 마포구\s*기준/, `${width}: 맨 위 내 위치 줄`);
-      assert.deepEqual(await visiblePrimaries(page), ["방 만들기"], `${width}: 산호 주 버튼은 방 만들기 하나`);
-      // v2 8 1차(3-1 C): 머리 설명 줄 지움 — 안 읽은 수는 "내 톡방" 탭 배지.
-      assert.equal(await page.locator(".mc-head .ui-head-meta").count(), 0, `${width}: 톡방 머리 설명 줄 없음`);
-      assert.equal(await page.locator('.mc-tabs .mt-badge[aria-label="안 읽은 톡 16"]').count(), 1, `${width}: 내 톡방 탭 안 읽은 톡 16`);
-      assert.equal(await page.locator(".mc-mine .mc-chatrow").count(), 2, `${width}: 내 톡방 2개`);
+      assert.equal(await noOverflow(page), true, `${width}: 톡 목록 가로 스크롤`);
+      assert.equal((await page.locator('.mt-tabs a[aria-current="page"]').innerText()).replace(/\d+/g, "").trim(), "톡", `${width}: 톡 탭 켜짐`);
+      assert.equal((await page.locator(".mt-tabs .mt-badge").innerText()).trim(), "16", `${width}: 톡 탭 안 읽은 16`);
+      assert.equal(await page.locator(".t3k-list .t3k-row").count() >= 2, true, `${width}: 내 톡방 줄`);
       assert.equal(await page.locator(".mc-info, .mc-chat").count(), 0, `${width}: 목록에는 대화 칸 없음`);
-      assert.equal((await page.locator(".mc-chatrow", { hasText: "마포 한강 러너" }).locator(".mc-unread").innerText()).trim(), "12");
-      const row = page.locator(".mc-chatrow", { hasText: "마포 한강 러너" }).locator(".mc-roombtn");
+      const mapo = page.locator(".t3k-row", { hasText: "마포 한강 러너" });
+      assert.equal((await mapo.locator(".t3k-badge").innerText()).trim(), "12");
       if (!phone) {
-        // ⑱-19: 따로 뜨는 창 대신 화면 아래 톡 창(자세한 시험은 e2e-page-talk). 다음 시험을 가리지 않게 닫는다.
         let popup = false;
         page.on("popup", () => { popup = true; });
-        await row.click();
+        await mapo.locator(".t3k-row-in").click();
         const win = page.locator('.tk-dock .tk-win[data-room="mapo-hangang"]');
         await win.waitFor();
         assert.equal(popup, false, `${width}: 따로 뜨는 창 없음`);
         await win.locator('button[aria-label="마포 한강 러너 닫기"]').click();
         await win.waitFor({ state: "detached" });
-        assert.equal(await page.locator(".mc-chatrow", { hasText: "마포 한강 러너" }).locator(".mc-unread").count(), 0, `${width}: 연 방은 읽음`);
+        assert.equal(await mapo.locator(".t3k-badge").count(), 0, `${width}: 연 방은 읽음`);
       } else {
-        await Promise.all([page.waitForURL(/\/meet\/chat\/room\/\?room=mapo-hangang$/), row.click()]);
+        await Promise.all([page.waitForURL(/\/meet\/chat\/room\/\?room=mapo-hangang$/), mapo.locator(".t3k-row-in").click()]);
         await open(page, "/meet/chat/");
       }
-      // 방 찾기: 내 주변(가까운 순) · 검색 · 전국 시·도 칩(행정 순서, 서울 포함).
-      await page.locator('.mc-tabs button:has-text("방 찾기")').click();
-      const near = page.locator(".mc-sec", { hasText: "내 주변" });
-      assert.match(await near.locator(".mc-sec-head").innerText(), /서울 마포구 기준 · 가까운 순/);
-      assert.equal(await near.locator(".mc-orow").first().locator(".mc-orow-name").innerText().then((t) => t.startsWith("로봄 마포 러너")), true, `${width}: 내 동네 방이 맨 위`);
-      const sido = (await page.locator('.mc-sido .mt-fchip').allInnerTexts()).map((text) => text.replace(/\s*\d+$/, "").trim());
-      // v2 8 1차(3-1 B-5): 0개 시·도는 접음(고른 칩만 남김) · 남은 칩은 행정 순서.
-      const order = ["서울", ...ADMIN_ORDER];
-      assert.ok(sido.length >= 2 && sido.every((name, index) => order.includes(name) && (index === 0 || order.indexOf(sido[index - 1]) < order.indexOf(name))), `${width}: 시·도 행정 순서 ${sido}`);
-      const zeroChips = await page.locator('.mc-sido .mt-fchip[data-zero]:not([aria-pressed="true"])').count();
-      assert.equal(zeroChips, 0, `${width}: 0개 시·도 접힘`);
       await page.locator("#mc-find").fill("광안리");
-      assert.equal(await page.locator(".mc-orow", { hasText: "광안리 새벽 러너" }).count(), 1, `${width}: 검색`);
+      assert.equal(await page.locator(".t3k-row", { hasText: "광안리 새벽 러너" }).count(), 1, `${width}: 검색`);
       await page.locator("#mc-find").fill("");
-      if (width === 1440 || width === 390) await axe(page, `톡방 목록 ${width}`);
-      // 방 만들기(조건 꺼짐, 안전 규칙만) → 내 톡방에 모집 중 1/3명 · 운영 1/1.
-      await page.locator('.ui-head-actions button:has-text("방 만들기")').click();
+      if (width === 1440 || width === 390) await axe(page, `톡 목록 ${width}`);
+      // 방 만들기(+): 안전 규칙만 · 만들면 내 방에 들어옴
+      await page.locator('.t3k-new[aria-label="방 만들기"]').click();
       const crew = page.locator("dialog.ui-modal[open]");
       assert.equal(await crew.locator(".mc-conds").count(), 0, `${width}: 크루방 만들기 조건 꺼짐`);
-      // 방이 열리는 인원은 서버 스위치 값(못 읽음 = 옛 3명). "1:1 대화 없음 · 3명 이상 방만" 줄은 지움(3-1 C).
       assert.match(await crew.locator(".mc-crew-rules").innerText(), /만 19세 이상[\s\S]*3명이면 열림/);
       assert.doesNotMatch(await crew.locator(".mc-crew-rules").innerText(), /1:1/);
       await crew.locator("input").fill("망원 토요 새벽런");
@@ -296,10 +260,8 @@ try {
         await page.locator(".mc-compose--recruit").waitFor();
         await open(page, "/meet/chat/");
       }
-      await page.locator('.mc-tabs button:has-text("내 톡방")').click();
-      assert.match(await page.locator(".mc-chatrow", { hasText: "망원 토요 새벽런" }).innerText(), /모집 중 1\/3명/, `${width}: 목록에 새 방`);
-      assert.match(await page.locator(".mt-limit-run").innerText(), /운영 1 \/ 1개/);
-      assert.equal(await noOverflow(page), true, `${width}: 톡방 목록 가로 스크롤(누른 뒤)`);
+      assert.equal(await page.locator(".t3k-list .t3k-row", { hasText: "망원 토요 새벽런" }).count(), 1, `${width}: 목록에 새 방`);
+      assert.equal(await noOverflow(page), true, `${width}: 톡 목록 가로 스크롤(누른 뒤)`);
       await page.screenshot({ path: resolve(outputDir, `chat-list-${width}.png`), fullPage: true });
     });
   }
@@ -308,7 +270,7 @@ try {
   const atBottom = (page) => page.evaluate(() => { const box = document.scrollingElement; return box.scrollHeight - box.scrollTop - box.clientHeight < 4; });
   for (const [width, height] of [[420, 760], [1440, 1000], [834, 1112], [390, 844], [360, 800]]) {
     await withPage(width, height, async (page) => {
-      const room = (id, query = "") => open(page, `/meet/chat/room/?room=${id}${query}`, { ready: ".mc-infobtn" });
+      const room = (id, query = "") => open(page, `/meet/chat/room/?room=${id}${query}`, { ready: ".t3k-dots, .mc-infobtn" });
       await room("mapo-hangang");
       await page.waitForFunction(() => document.querySelector("#mc-room-name")?.textContent === "마포 한강 러너");
       const vis = (sel) => page.locator(sel).first().isVisible();
@@ -407,7 +369,7 @@ try {
         await other.hover();
         await other.locator('button[aria-label="공지 고정"]').click();
         assert.match(await page.locator(".mc-notice").innerText(), /따뜻한 국물/);
-        await page.locator(".mc-infobtn").click();
+        await openInfo(page);
         await page.locator('.mc-members button[aria-label="성산거북 관리"]').click();
         const manage = page.locator("dialog.ui-modal[open]");
         await manage.locator('button:has-text("내보내기")').click();
@@ -498,7 +460,7 @@ try {
       assert.match(await filtered.innerText(), /가리기/);
 
       // 방 정보 서랍.
-      await page.locator(".mc-infobtn").click();
+      await openInfo(page);
       await page.locator(".mc-info").waitFor({ state: "visible" });
       // v2 8 1차(3-1 C): 공통 규칙 3줄은 들어갈 때 한 번(동의 창, 아래 joinRoom 에서 확인) — 서랍에는 없음. 저장 안 되는 알림 스위치도 없음.
       assert.equal(await page.locator(".mc-info .mc-rule-ic").count(), 0, `${width}: 서랍에 공통 규칙 없음`);
@@ -519,7 +481,7 @@ try {
       assert.equal(await modal.locator("h2").innerText(), "신고했어요");
       if (width === 390) await axe(page, "신고 390");
       await modal.locator('button:has-text("확인")').click();
-      if (!(await vis(".mc-info"))) await page.locator(".mc-infobtn").click();
+      if (!(await vis(".mc-info"))) await openInfo(page);
       await page.screenshot({ path: resolve(outputDir, `room-${width}.png`), fullPage: false });
 
       // 나가기 확인 → 같은 탭이면 톡방 목록으로, 그 방이 빠지고 1개 참여.
@@ -528,8 +490,8 @@ try {
       assert.match(await leave.locator("h2").innerText(), /마포 한강 러너에서 나갈까요\?/);
       await Promise.all([page.waitForURL(/\/meet\/chat\/$/), leave.locator('.ui-btn--primary:has-text("나가기")').click()]);
       // 목록은 미리 그린 HTML(처음 2개)로 먼저 뜨고, 붙은 뒤 이 브라우저에 둔 "들어간 방"으로 바뀐다.
-      await page.waitForFunction(() => document.querySelectorAll(".mc-chatrow").length === 1, null, { timeout: 10_000 });
-      assert.equal(await page.locator(".mc-chatrow", { hasText: "마포 한강 러너" }).count(), 0, `${width}: 나간 방`);
+      await page.waitForFunction(() => document.querySelectorAll(".t3k-list .t3k-row").length === 1, null, { timeout: 10_000 });
+      assert.equal(await page.locator(".t3k-list .t3k-row", { hasText: "마포 한강 러너" }).count(), 0, `${width}: 나간 방`);
       // 머리 설명 줄은 지움(3-1 C) — 참여 수는 내 톡방 아래 한도 막대.
       assert.match(await page.locator('section[aria-label="내 톡방"] .mt-limit').innerText(), /톡방 참여[\s\S]*1 \/ 3개/);
 

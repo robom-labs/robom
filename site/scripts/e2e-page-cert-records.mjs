@@ -110,33 +110,14 @@ try {
     assert.equal(await page.locator("[data-cert-go]").count(), 0, "인증 꺼짐 = [인증] 없음");
   });
 
-  // ── 3) 오늘 칩 ──
+  // ── 3) 오늘 화면(시안 2판 TodayA · PcB)에는 인증 칩이 없다: 인증은 기록 상세의 카드에서만(위 1 · 2). ──
   for (const [width, height] of [[390, 844], [1440, 1000]]) {
     await withPage(width, height, { signedIn: true, storage: { "robom:log:v1": deviceLog } }, async (page, { requests }) => {
-      await open(page, "/today/", '[data-cert-box="today"]');
-      assert.equal(await page.locator('[data-cert-box="today"] .cb-chip').count(), 2, `${width}: 오늘 기록 칩 2개`);
-      assert.equal(await page.locator('[data-cert-box="today"] .cb-chip[aria-pressed="true"]').count(), 2, `${width}: 처음엔 다 켜짐`);
+      await open(page, "/today/", ".t3-head");
+      await page.waitForTimeout(800);
+      assert.equal(await page.locator("[data-cert-box]").count(), 0, `${width}: 오늘 화면에 인증 칩 0(시안)`);
       assert.equal(await noOverflow(page), true, `${width}: 오늘 가로 넘침`);
-      await page.getByRole("button", { name: "오늘 운동 인증 닫기" }).click();
-      assert.equal(await page.locator('[data-cert-box="today"]').count(), 0, `${width}: ✕ = 칩 사라짐`);
-      await page.reload({ waitUntil: "domcontentloaded" });
-      await page.locator('[data-cert-box="today"]').waitFor();
-      await page.locator('[data-cert-box="today"] [data-cert-go]').click();
-      await page.waitForURL(/\/board\/write\/\?tag=cert$/);
-      await page.locator('.bd-cards[data-cert-attached="1"]').waitFor();
-      assert.match(await page.locator("#bd-title").inputValue(), / · 러닝 5\.2km \+ 근력 30분$/, `${width}: 묶음 제목`);
-      const draft = await page.evaluate(() => localStorage.getItem("robom:cert-draft") ?? "");
-      assert.ok(!BODY.test(draft) && !/151/.test(draft), `${width}: 기기 기록의 심박은 카드에 0`);
-      assert.ok(noCoords(draft), `${width}: 기기 초안에 좌표 · 길 0`);
-      if (width < 1000) return;
-      assert.equal(await page.locator('.bd-catbtn[data-cat="러닝인증"]').getAttribute("aria-checked"), "true", "말머리 = 인증");
-      await page.getByRole("button", { name: "올리기" }).click();
-      await page.waitForURL(/\/board\/post\/\?id=mine-/);
-      const sent = await sentEver(page, "create_board_cert_post");
-      assert.equal(sent.length, 1);
-      assert.deepEqual(sent[0].args.p_card.faces, ["stats"], "사이트 기록 = 기록 카드만");
-      assert.ok(noCoords(JSON.stringify(sent[0].args)) && !BODY.test(JSON.stringify(sent[0].args.p_card)), "올린 카드에 좌표 · 몸 자료 · 길 0");
-      assert.ok(requests.every(noCoords), "네트워크에 위도 · 경도 0");
+      assert.ok(requests.every(noCoords), `${width}: 네트워크에 위도 · 경도 0`);
     });
   }
   await withPage(390, 844, { signedIn: true, cert: false, storage: { "robom:log:v1": deviceLog } }, async (page) => {

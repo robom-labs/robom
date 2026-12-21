@@ -90,7 +90,7 @@ try {
     if (shotDir) await page.screenshot({ path: resolve(shotDir, "e2e-me-1440.png"), fullPage: true });
 
     await open(page, "/settings/");
-    assert.equal(await page.locator("#st-notify").isVisible(), true, "처음은 알림");
+    assert.equal(await page.locator("#st-account").isVisible(), true, "처음은 프로필(시안 2판 SetA)");
     assert.equal(await page.locator(".ui-btn--primary").count(), 0, "바꾼 것 없으면 코랄 없음");
     await page.locator('.st-toc a[href="#connect"]').click();
     await page.waitForURL(/#connect$/);
@@ -198,7 +198,7 @@ try {
       await page.locator("#st-connect .st-back").click();
       assert.equal(await page.locator(".st-toc").isVisible(), true, "뒤로 → 목차");
     } else {
-      assert.equal(await page.locator("#st-notify").isVisible(), true, `${width}: 알림 먼저`);
+      assert.equal(await page.locator("#st-account").isVisible(), true, `${width}: 처음은 프로필(시안 2판 SetA)`);
     }
     assert.deepEqual(errors, [], `${width}: 콘솔 오류`);
     await context.close();

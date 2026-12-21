@@ -9,7 +9,7 @@ import { Modal } from "@/components/ui";
 import type { Place } from "@/data/places";
 import { SpotMap } from "./SpotMap";
 import {
-  DISTANCE_CHOICES, MEET_RULES, TIME_CHOICES, meetPlace, meetPreview, whenOf, type Meet,
+  DISTANCE_CHOICES, MEET_RULES, TIME_CHOICES, meetPlace, meetPreview, type Meet,
 } from "@/data/meet-preview";
 import { maskContacts } from "@/data/meet-mask";
 import { flagOn } from "@/data/meet-config";
@@ -124,7 +124,6 @@ export function MeetCreate({ open, onClose, onCreate, temp, live, edit }: { open
   // 러닝 온도 조건은 서버 스위치 meet.create_min_temp 가 켜졌을 때만(처음엔 꺼짐).
   const tempOk = !(live ? live.eligibility?.meetMinTempOn : flagOn("meet.create_min_temp")) || temp >= MEET_RULES.tempToOpen;
   const ready = placeName.length >= 2 && tempOk && timeOk && distanceOk && paces.length > 0 && !busy;
-  const preview = whenOf({ month: tile.month, day: tile.day, weekday: tile.weekday, time: pickedTime, diff: tile.diff });
   const hint = hintOn ? draft.hint.trim().replace(/\s+/g, " ") : "";
   const region = draft.regionKey ? findRegion(draft.regionKey) ?? null : null;
 

@@ -225,136 +225,97 @@ try {
       assert.equal(sideBox?.width, rail ? 76 : 248, `${width}: ${rail ? "아이콘 줄 76px" : "왼쪽 메뉴 248px"}`);
       assert.equal(await tabs.isVisible(), false, `${width}: 넓은 화면에서는 아래 탭 숨김`);
       assert.equal((await side.locator('a[aria-current="page"]').innerText()).trim(), "대회", `${width}: 지금 메뉴`);
-      // 작은 줄(앱 받기)은 따로. 러닝 사전(14번)이 열려 11칸: "도움" 묶음에서 러닝 도구 바로 다음, "나" 묶음 앞(8번째).
-      const menu = await side.locator(".sh-grp > a").evaluateAll((els) => els.map((el) => el.getAttribute("href")));
-      assert.equal(menu.length, 11, `${width}: 메뉴 11칸(④-6, 러닝 사전 포함)`);
-      assert.deepEqual(menu.slice(6, 9), ["/tools/", "/dict/", "/me/"], `${width}: 러닝 사전은 러닝 도구 다음·내 정보 앞(8번째)`);
-      assert.equal((await side.locator('.sh-grp > a[href="/dict/"]').innerText()).trim(), "러닝 사전", `${width}: 러닝 사전 칸 이름`);
+      // 시안 2판 PcA 왼쪽 메뉴: 오늘 · 훈련 · 대회 · 모임 · 기록 | 도구 · 설정(사전은 도구 안).
+      const menu = await side.locator("a[href]").evaluateAll((els) => els.map((el) => el.getAttribute("href")).filter((href) => ["/today/", "/plan/", "/races/", "/meet/", "/log/", "/tools/", "/settings/", "/dict/", "/me/"].includes(href)));
+      assert.deepEqual(menu, ["/today/", "/plan/", "/races/", "/meet/", "/log/", "/tools/", "/settings/"], `${width}: 왼쪽 메뉴 일곱 칸 ${menu}`);
     }
-    // ⑲ §62-4 대회: 띠 · 탭 줄 · "접수 중만" 없이 달력 먼저 → 묶음 8(오늘 → 마감 임박 → 접수 중 → 접수 예정 → 접수 확인 필요 → 접힘 3).
-    // 한 대회는 한 묶음에만(합 = 전체 · 겹침 0, 순수 함수는 tests/race-groups.test.mjs) · 0개 묶음 숨김 · 폰 길이 3,000px 이하(접힌 채).
-    const layout = page.locator(".rc-layout");
-    const groupTotal = async () => Number(await layout.getAttribute("data-total"));
-    const hydrated = (locator) => locator.evaluate((element) => new Promise((done) => { const ready = () => Object.keys(element).some((key) => key.startsWith("__react")); const tick = () => (ready() ? done() : setTimeout(tick, 50)); tick(); }));
-    const waitTotal = (n) => page.waitForFunction((want) => Number(document.querySelector(".rc-layout")?.dataset.total) === want, n, { timeout: 5_000 }).catch(() => {});
-    assert.equal(await page.locator(".rc-cal-grid").isVisible(), true, `${width}: 달력이 먼저`);
-    assert.equal(await page.locator(".rc-todayband, .rc-tabs, .rc-openonly, select[aria-label=\"지역 고르기\"]").count(), 0, `${width}: 띠 · 탭 줄 · 접수 중만 · 지역 상자 없음`);
-    const calHead = await page.locator("#rc-cal-title").boundingBox();
-    assert.ok(calHead && calHead.y + calHead.height <= height, `${width}: 첫 화면(스크롤 전)에 달 이름 ${JSON.stringify(calHead)}`);
-    assert.equal(await page.evaluate(() => { const top = document.querySelector(".rc-cal").getBoundingClientRect().top; return [...document.querySelectorAll(".rc-row")].filter((row) => row.getBoundingClientRect().bottom <= top).length; }), 0, `${width}: 달력 위에 대회 줄 0`);
-    await hydrated(page.locator(".rc-near"));
-    const total = await groupTotal();
+    // 시안 2판 RaceA: [대회 | 코스] → D-day 카드 → [필터] [달력] [지도] [내 대회] → 해마다 묶은 목록(날짜 · 이름 · 거리 · 종).
+    assert.equal((await page.locator('.r3-seg a[aria-current="page"]').innerText()).trim(), "대회", `${width}: 대회 | 코스 중 대회`);
+    assert.deepEqual((await page.locator(".r3-chips .r3-chip").filter({ visible: true }).allInnerTexts()).map((text) => text.trim()), ["필터", "달력", "지도", "내 대회"], `${width}: 칩 넷`);
+    assert.equal(await page.locator(".rc-todayband, .rc-tabs, .rc-openonly, select[aria-label=\"지역 고르기\"]").count(), 0, `${width}: 옛 띠 · 탭 줄 · 접수 중만 · 지역 상자 없음`);
+    const rows = page.locator(".r3-row").filter({ visible: true });
+    const total = await rows.count();
     assert.ok(total > 0, `${width}: 대회 ${total}`);
+    const names = await rows.locator(".r3-name b").allInnerTexts();
+    assert.ok(names.every((name) => name.trim().length > 1), `${width}: 줄 이름`);
+    // 날짜 차례(미정은 맨 뒤): 줄의 「N월 / 일」 을 해 머리와 함께 읽어 오름차순.
+    const keys = await page.locator(".r3-list").filter({ visible: true }).first().evaluate((list) => {
+      let year = Number(document.documentElement.dataset.today?.slice(0, 4)) || new Date(Date.now() + 9 * 3600000).getUTCFullYear();
+      const out = [];
+      for (const section of list.querySelectorAll("section")) {
+        const head = section.querySelector(".r3-year")?.textContent ?? "";
+        if (/\d{4}/.test(head)) year = Number(head.match(/\d{4}/)[0]);
+        for (const row of section.querySelectorAll(".r3-row")) {
+          const m = row.querySelector(".r3-date small")?.textContent.match(/(\d+)월/);
+          const d = row.querySelector(".r3-date b")?.textContent;
+          if (m && d) out.push(year * 10000 + Number(m[1]) * 100 + Number(d));
+        }
+      }
+      return out;
+    });
+    for (let index = 1; index < keys.length; index += 1) assert.ok(keys[index] >= keys[index - 1], `${width}: 날짜 차례 ${keys[index - 1]} → ${keys[index]}`);
+    // 종 → 알림 켬 + 「알림을 켰어요 되돌리기」 → 되돌리면 꺼짐.
+    const bell = rows.first().locator(".r3-bell");
+    const was = await bell.getAttribute("aria-pressed");
+    await bell.click();
+    assert.equal(await bell.getAttribute("aria-pressed"), was === "true" ? "false" : "true", `${width}: 종 누르면 바뀜`);
+    const undo = page.locator(".t3p-toast").filter({ visible: true });
+    await undo.waitFor();
+    assert.match(await undo.innerText(), was === "true" ? /알림을 껐어요/ : /알림을 켰어요/, `${width}: 되돌리기 알림`);
+    await undo.getByRole("button", { name: "되돌리기" }).click();
+    assert.equal(await bell.getAttribute("aria-pressed"), was, `${width}: 되돌리기`);
+    // 필터: 지역 · 종목 · 달 → [보기]. 서울만 → 줄 수가 줄거나 같고, 전국으로 되돌리면 처음대로.
+    await page.locator(".r3-chip", { hasText: "필터" }).filter({ visible: true }).click();
+    const fsheet = page.locator(".r3-fs");
+    await fsheet.waitFor();
+    assert.deepEqual((await fsheet.locator("p").allInnerTexts()).map((text) => text.trim()), ["지역", "종목", "달"], `${width}: 필터 세 줄`);
+    await fsheet.locator(".r3-pick", { hasText: "서울" }).click();
+    await fsheet.locator(".r3-go").click();
+    await fsheet.waitFor({ state: "detached" });
+    const seoul = await rows.count();
+    assert.ok(seoul <= total, `${width}: 서울만 ${seoul}/${total}`);
+    assert.equal(await page.locator(".r3-chip[data-on]", { hasText: "필터" }).filter({ visible: true }).count(), 1, `${width}: 필터 켜짐 표시`);
+    await page.locator(".r3-chip", { hasText: "필터" }).filter({ visible: true }).click();
+    await fsheet.locator(".r3-pick", { hasText: "전국" }).click();
+    await fsheet.locator(".r3-go").click();
+    await fsheet.waitFor({ state: "detached" });
+    assert.equal(await rows.count(), total, `${width}: 전국으로 되돌림`);
+    // 줄을 누르면 고른 대회 시트(접수 알림 · 내 대회는 시트에서).
+    await rows.first().locator(".r3-row-in").click();
+    await page.locator("dialog.rp-sheet[open]").waitFor();
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => !document.querySelector("dialog.rp-sheet[open]"));
+    // [달력] → 달력(칸을 누르면 바로 아래 그날 줄 · ✕로 풀기) · 묶음은 순서대로 · 합 = 전체.
+    await page.locator(".r3-chip", { hasText: "달력" }).filter({ visible: true }).click();
+    await page.locator(".rc-cal-grid").waitFor();
+    const layout = page.locator(".rc-layout");
+    const calTotal = Number(await layout.getAttribute("data-total"));
     const ORDER = ["today", "closing", "open", "soon", "check", "closed", "tba", "ended"];
-    const FIRST = { today: Infinity, closing: 5, open: 5, soon: 5, check: 3, closed: 0, tba: 0, ended: 0 };
-    const groups = await page.locator(".rc-grp").evaluateAll((nodes) => nodes.map((node) => ({ g: node.dataset.g, n: Number(node.dataset.n), rows: node.querySelectorAll(".rc-row").length })));
+    const groups = await page.locator(".rc-grp").evaluateAll((nodes) => nodes.map((node) => ({ g: node.dataset.g, n: Number(node.dataset.n) })));
     assert.deepEqual(groups.map((item) => item.g), ORDER.filter((key) => groups.some((item) => item.g === key)), `${width}: 묶음 순서 ${groups.map((item) => item.g)}`);
-    assert.ok(groups.every((item) => item.n > 0), `${width}: 0개 묶음 숨김`);
-    assert.equal(groups.reduce((sum, item) => sum + item.n, 0), total, `${width}: 묶음 합 = 전체`);
-    for (const item of groups) assert.equal(item.rows, Math.min(item.n, FIRST[item.g]), `${width}: ${item.g} 처음 보이는 줄`);
-    const hrefs = await page.locator(".rc-grp .rc-row-name").evaluateAll((links) => links.map((link) => link.getAttribute("href")));
-    assert.equal(new Set(hrefs).size, hrefs.length, `${width}: 같은 대회가 두 묶음에 없음`);
-    for (const href of hrefs) assert.match(href, /^\/races\/[a-z0-9-]+\/$/, `${width}: 줄 이름 링크 ${href}`);
-    const todayIso = await page.evaluate(() => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10));
-    for (const iso of await page.locator('.rc-grp:not([data-g="ended"]) .rc-row[data-date]').evaluateAll((rows) => rows.map((row) => row.dataset.date))) assert.ok(iso >= todayIso, `${width}: 끝난 대회 묶음 밖은 오늘부터 (${iso})`);
-    if (phone) {
-      const pageHeight = await page.evaluate(() => document.documentElement.scrollHeight);
-      assert.ok(pageHeight <= 3000, `${width}: 폰 길이 ${pageHeight}px ≤ 3,000(접힌 채)`);
-    }
-    if (width >= 1280 && await page.locator(".rc-side").count()) {
-      // PC: 오른쪽 칸 = ① 오늘 대회 · ② 마감 임박(달력 오른쪽), 달력 아래 = ③부터.
-      const cal = await page.locator(".rc-cal").boundingBox();
-      const sideBox = await page.locator(".rc-side").boundingBox();
-      assert.ok(sideBox.x >= cal.x + cal.width - 1 && sideBox.y < cal.y + cal.height, `${width}: 오른쪽 칸이 달력 옆`);
-      assert.deepEqual(await page.locator(".rc-side .rc-grp").evaluateAll((nodes) => nodes.map((node) => node.dataset.g).filter((key) => !["today", "closing"].includes(key))), [], `${width}: 오른쪽 칸 = 오늘 · 마감 임박만`);
-      const rest = await page.locator(".rc-rest").boundingBox();
-      assert.ok(rest.y >= cal.y + cal.height - 1, `${width}: 접수 중부터는 달력 아래`);
-    }
-    // [더 보기 N] → 그 묶음 전부.
-    const moreGroup = page.locator(".rc-grp:not([data-fold]):has(> .rc-grp-h .rc-more)").first();
-    if (await moreGroup.count()) {
-      const n = Number(await moreGroup.getAttribute("data-n"));
-      await moreGroup.locator(".rc-more").click();
-      assert.equal(await moreGroup.locator(".rc-row").count(), n, `${width}: 더 보기 → ${n}줄`);
-      await moreGroup.locator(".rc-more").click();
-    }
-    // 접힌 묶음(날짜 미정 등): 펼치면 10줄 + 더 보기.
-    const fold = page.locator(".rc-grp[data-fold]").first();
-    if (await fold.count()) {
-      const n = Number(await fold.getAttribute("data-n"));
-      await fold.locator(".rc-grp-fold").click();
-      assert.equal(await fold.locator(".rc-row").count(), Math.min(n, 10), `${width}: 접힌 묶음 펼치기`);
-      await fold.locator(".rc-grp-fold").click();
-      assert.equal(await fold.locator(".rc-row").count(), 0, `${width}: 접힌 묶음 다시 접기`);
-    }
-    const racesText = (await page.locator(".rc-tools, .rc-layout, .rc-index").allInnerTexts()).join("\n");
-    assert.doesNotMatch(racesText, /자료 기준일|거르기|모든 요일|지우기|접수 중만|오늘 열리는 대회/, `${width}: 뺀 말`);
-    for (const href of ["/tools/pace/", "/guide/what-to-wear/"]) assert.equal(await page.locator(`.rc-index a[href="${href}"]`).count(), 0, `${width}: 도구 링크 ${href} 없음`);
-    if (!phone) {
-      // 칸 안 이름 누르기 → 그 대회 시트 + 달력 바로 아래 그날 줄(✕로 풀기).
-      const calName = page.locator(".rc-cal-name").first();
-      assert.equal(await calName.isVisible(), true, `${width}: 칸 안 대회 이름`);
-      const title = await calName.getAttribute("title");
-      const cellN = Number((await calName.locator("xpath=ancestor::*[contains(@class,'rc-cal-day')]").locator(".rc-cal-hit").getAttribute("aria-label")).match(/대회 (\d+)개/)[1]);
-      await calName.click();
-      const sheet = page.locator("dialog.rp-sheet[open]");
-      await sheet.waitFor();
-      assert.equal((await sheet.locator(".rp-name a").innerText()).trim(), title, `${width}: 시트 = 고른 대회`);
-      assert.match(await sheet.locator(".rp-name a").getAttribute("href"), /^\/races\/[a-z0-9-]+\/$/, `${width}: 시트 이름 = 상세 링크`);
-      await page.keyboard.press("Escape");
-      await page.waitForFunction(() => !document.querySelector("dialog.rp-sheet[open]"));
-      assert.equal(await page.locator("#rc-day .rc-row").count(), cellN, `${width}: 고른 날 줄`);
-      assert.equal(await page.locator(".rc-cal-name[data-sel]").count(), 1, `${width}: 칸 안 고른 이름`);
-    } else {
-      // 휴대폰: 칸 안 짧은 이름을 보고 칸을 누르면 달력 바로 아래 그날 줄.
-      const hit = page.locator(".rc-cal-day[data-has] .rc-cal-hit").first();
-      assert.equal(await hit.locator(".rc-cal-tiny i").first().isVisible(), true, `${width}: 칸 안 짧은 이름`);
-      const cellN = Number((await hit.getAttribute("aria-label")).match(/대회 (\d+)개/)[1]);
-      await hit.click();
-      await page.locator("#rc-day").waitFor();
-      assert.equal(await page.locator("#rc-day .rc-row").count(), cellN, `${width}: 고른 날 줄`);
-    }
+    assert.equal(groups.reduce((sum, item) => sum + item.n, 0), calTotal, `${width}: 묶음 합 = 전체`);
+    const hit = page.locator(".rc-cal-day[data-has] .rc-cal-hit").first();
+    const cellN = Number((await hit.getAttribute("aria-label")).match(/대회 (\d+)개/)[1]);
+    await hit.click({ position: { x: 6, y: 6 } }); // 날짜 숫자 자리(PC 는 가운데에 대회 이름 단추가 얹혀 있음)
+    await page.locator("#rc-day").waitFor();
+    assert.equal(await page.locator("#rc-day .rc-row").count(), cellN, `${width}: 고른 날 줄`);
     const cal = await page.locator(".rc-cal").boundingBox();
     const dayBox = await page.locator("#rc-day").boundingBox();
     assert.ok(dayBox.y >= cal.y + cal.height - 1 && dayBox.y - (cal.y + cal.height) <= 40, `${width}: 그날 줄은 달력 바로 아래`);
     await page.locator(".rc-day-x").click();
     assert.equal(await page.locator("#rc-day").count(), 0, `${width}: ✕로 풀기`);
-    // 거리 칩 → 합이 줄거나 같음 · "처음대로"로 돌아온다(처음대로는 고른 게 있을 때만).
-    const dchip = page.locator(".rc-dchip:not([data-zero])").first();
-    await dchip.click();
-    assert.equal(await dchip.getAttribute("aria-pressed"), "true", `${width}: 거리 칩 눌림`);
-    const chipTotal = await groupTotal();
-    assert.ok(chipTotal > 0 && chipTotal <= total, `${width}: 거리 칩 ${chipTotal}/${total}`);
-    await page.locator(".rc-tools .rc-reset").click();
-    await waitTotal(total);
-    assert.equal(await groupTotal(), total, `${width}: 처음대로`);
-    assert.equal(await page.locator(".rc-tools .rc-reset").count(), 0, `${width}: 처음대로는 고른 게 있을 때만`);
-    assert.equal(await page.locator(".rc-mine").count(), 0, `${width}: 손님에게 ☆내 대회 칩 없음`);
-    // 줄을 누르면 고른 대회 시트(접수 알림 · 내 대회는 시트에서).
-    await page.locator(".rc-grp .rc-row .rc-row-d").first().click();
-    await page.locator("dialog.rp-sheet[open]").waitFor();
-    await page.keyboard.press("Escape");
-    await page.waitForFunction(() => !document.querySelector("dialog.rp-sheet[open]"));
-    // 찾기 칸 = 통합 찾기 창(대회 먼저).
-    await page.locator(".rc-sf").click();
-    await page.waitForSelector("dialog.sh-palette[open]");
-    await page.keyboard.press("Escape");
-    await page.waitForFunction(() => !document.querySelector("dialog[open]"));
-    // 맨 아래 접은 목록: 날짜 발표 전 대회.
-    const tbaFold = page.locator(".rc-index details").first();
-    const tbaCount = Number(await tbaFold.locator("summary b").innerText());
-    await tbaFold.locator("summary").click();
-    assert.equal(await tbaFold.locator("li").count(), tbaCount, `${width}: 날짜 발표 전 대회`);
     if (phone) {
-      // 휴대폰: 주로 접기 → 한 주만.
       await page.locator(".rc-fold").click();
       assert.equal(await page.locator(".rc-cal-week:not(.rc-cal-wds):visible").count(), 1, `${width}: 주로 접기`);
       await page.locator(".rc-fold").click();
-    } else {
-      await page.locator('.rc-views .ui-seg button:has-text("지도")').click();
-      assert.equal(await page.locator(".rc-map svg").first().isVisible(), true, `${width}: 지도 보기`);
-      await page.locator('.rc-views .ui-seg button:has-text("달력")').click();
     }
+    if (width === 390 || width === 1440) await axe(page, `대회 달력 ${width}`);
+    // [지도] → 지도, 다시 누르면 목록.
+    await page.locator(".r3-chip", { hasText: "지도" }).filter({ visible: true }).click();
+    await page.locator(".rc-map").waitFor();
+    await page.locator(".r3-chip", { hasText: "지도" }).filter({ visible: true }).click();
+    await page.locator(".r3-row").first().waitFor();
+    assert.equal(await noOverflow(page), true, `${width}: 대회 가로 스크롤(돌아온 뒤)`);
     if (width === 390 || width === 1440) await axe(page, `대회 ${width}`);
     await shot(page, resolve(outputDir, `races-${width}x${height}.png`));
 
@@ -428,8 +389,9 @@ try {
     await page.waitForURL(/\/places\/busan\/#gwangalli-beach$/);
     // 동네 고르기 3판(⑲ 62-3 · 판 Locate): PC = 가운데 창 · 같은 부품. 위치를 모르면 [현재 위치로 찾기] + 찾기 칸 + 시·도 칩(서울 · 경기 · 그 외).
     // 찾기 두 글자부터("분당" → 성남시) · "부산" → 구·군 → 해운대구(동 목록이 있으면 "해운대구 전체") → 바로 고정 · 알약 = 구 이름 · 새로 열어도 유지.
-    await open(page, "/races/");
-    await page.locator(".sh-wx").click();
+    // 시안 2판 FrameA: 윗줄 알약은 숨김 → 오늘 화면의 동네 칩으로 연다(윗줄 알약은 숨은 채 글만 따라 바뀜).
+    await open(page, "/today/");
+    await page.locator('main .t3-dong, main [data-overlay="region"]').filter({ visible: true }).first().click();
     const picker = page.locator("dialog[open]");
     await picker.locator(".rg-find").waitFor();
     const pop = await picker.boundingBox();

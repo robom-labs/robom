@@ -145,7 +145,9 @@ export function RegionPicker({ onPick, value = null, variant = "full", findButto
       .sort((a, b) => Math.hypot(a.lat - homeDong.lat, a.lng - homeDong.lng) - Math.hypot(b.lat - homeDong.lat, b.lng - homeDong.lng))
       .slice(0, 2).map((dong) => ({ key: dong.key, dong: { id: dong.id, name: dong.name }, name: dong.name })) : []),
   ] : [];
-  useEffect(() => { if (sheet) askList(); }, [sheet]);
+  // 가까운 동 두 곳은 내 동(洞)을 고정한 사람에게만 필요하다 → 그때만 동 목록을 받는다(처음 여는 사람은 받는 파일 0).
+  const homeDongId = home?.dong?.id;
+  useEffect(() => { if (sheet && homeDongId) askList(); }, [sheet, homeDongId]);
 
   return (
     <div className={`rg rg--${variant}${className ? ` ${className}` : ""}`}>

@@ -86,7 +86,7 @@ const NAME = {
   quit: /^그만두기$/,
   mine: /^내 훈련표$/,
   program: /^프로그램$/,
-  back: /^(목록|뒤로|닫기|러닝|근력|프로그램|내 플랜)$/,
+  back: /^(목록|뒤로|닫기|러닝|근력|프로그램|내 플랜|러닝 목록으로|근력 목록으로)$/,
 };
 /** 화면 조각: 역할과 이름표로 찾고, 둘 다 없는 목록 줄 · 상세만 부품 방이 붙인 이름으로. data-part 가 붙으면 그것도 됨. */
 const PART = {
@@ -154,7 +154,8 @@ async function openNext(page) {
 }
 /** 휴대폰 오늘 화면: 내 플랜의 오늘 고리 → 상세 → 아래 오늘 띠. */
 async function openToday(page) {
-  await seen(page.locator(".t3p-ring")).first().click();
+  // 시안 2판 TrainA: 고리는 길이 판, 이름을 누르면 그 훈련 → 아래 오늘 띠로 오늘 화면.
+  await seen(page.locator(".t3p-today-n")).first().click();
   const opener = byName(await phone(page), /오늘|이지런/).first();
   if (await opener.count()) await opener.click(); else await (await phone(page)).click();
 }
@@ -277,7 +278,7 @@ async function fit(page) {
   return found.filter((item) => !(item.kind === "overlap" && [item.at, item.with].includes("h1#page-title"))).map((item) => JSON.stringify(item).slice(0, 220));
 }
 /** 이 화면에서 쓰지 않기로 한 말 · 안내 문장 냄새 · 이모지(BRIEF 4). */
-const BANNED = /걷뛰|기록 없어요|입문|초급|템포런|스트라이드|조깅|프리미엄|곧 오픈|undefined|NaN|\[object/;
+const BANNED = /걷뛰|기록 없어요|입문|초급|지속주|LSD|회복런|스트라이드|조깅|프리미엄|곧 오픈|undefined|NaN|\[object/;
 const EMOJI = /\p{Extended_Pictographic}/u;
 const shape = (page) => page.evaluate(() => {
   const main = document.querySelector("main");
@@ -751,7 +752,7 @@ async function runBrowser(name, baseOf) {
   const OLD = daysOf([
     { id: "l-old-am", date: WED, slot: "am", updatedAt: 1, blocks: [
       { id: "o-warm", kind: "warmup", title: "준비 운동", min: 5, moves: [] },
-      { id: "o-tempo", kind: "run", title: "템포런", min: 30, workout: { mode: "run", kind: "tempo", min: 30, steps: [step("jog", 5), step("tempo", 20, 3), step("jog", 5)], source: "fit", level: 4 } },
+      { id: "o-tempo", kind: "run", title: "지속주", min: 30, workout: { mode: "run", kind: "tempo", min: 30, steps: [step("jog", 5), step("tempo", 20, 3), step("jog", 5)], source: "fit", level: 4 } },
       { id: "o-cool", kind: "cooldown", title: "마무리 5분", min: 5 },
     ] },
     { id: "l-old-pm", date: WED, slot: "pm", updatedAt: 2, blocks: [{ id: "o-easy", kind: "run", title: "이지런", min: 40, workout: { mode: "run", kind: "easy", min: 40, steps: [step("easy", 40)], source: "fit", level: 4 } }] },
@@ -760,7 +761,7 @@ async function runBrowser(name, baseOf) {
   await scene("PC 옛 자료", "pc", { seed: seedOf({ [DAYS_KEY]: OLD }) }, async ({ page, ok, open }) => {
     await open("/plan/");
     const said = await text(page.locator("main"));
-    await ok("옛 이름이 새 이름으로(템포런 → 템포런)", /템포런/.test(await cellText(page, WED)) && !/템포런|걷뛰/.test(said), () => cellText(page, WED));
+    await ok("옛 이름이 새 이름으로(지속주 → 템포런)", /템포런/.test(await cellText(page, WED)) && !/지속주|걷뛰/.test(said), () => cellText(page, WED));
     await ok("하루 두 번 넣은 러닝도 보임", /이지런/.test(await cellText(page, WED)), () => cellText(page, WED));
     await ok("준비 · 마무리 블록이 칸에 안 보임", !/준비 운동|마무리/.test(await cellText(page, WED)), () => cellText(page, WED));
     const outs = byName(await cell(page, WED), NAME.out);
@@ -815,7 +816,7 @@ async function runBrowser(name, baseOf) {
     await ok("새로 고침 뒤에도 남음", /롱런/.test((await saved(page, NEXT[1])).join()) && /인터벌/.test(await cellText(page, THU)));
     // 가로로 돌리면(1180) PC 그림, 자료는 그대로
     await page.setViewportSize({ width: 1180, height: 820 });
-    await ok("가로로 돌려도 자료가 그대로", await soon(async () => /롱런/.test(await cellText(page, NEXT[1]))), () => cellText(page, NEXT[1]));
+    await ok("가로로 돌려도 자료가 그대로", await soon(async () => /롱런/.test(await cellText(page, NEXT[1])), 10000), () => cellText(page, NEXT[1])); // PC 그림으로 다시 그리는 데 4초 넘게 걸릴 때가 있음
   });
 
   // 손가락: 짧게 밀면 화면이 굴러가고, 0.35초 누르고 끌면 담겨요(chromium 만 진짜 손가락 신호를 보낼 수 있음).
@@ -960,6 +961,8 @@ async function runBrowser(name, baseOf) {
     await ok("4일을 고르면 요일 넷", await soon(async () => (await panel().getByRole("group", { name: "달리는 요일" }).locator('button[aria-pressed="true"]').count()) === 4));
     await byName(panel(), /^시작$/).first().click();
     await ok("시작하면 n주째 진행 화면", await soon(async () => /1\s*주째/.test(await text(panel()))), async () => (await text(panel())).slice(0, 200));
+    // 1주째는 오늘부터 — 지난 요일은 비어요. 꽉 찬 2주째로 봐요.
+    await byName(panel(), /^2주$/).first().click();
     await ok("고른 요일 넷에 러닝", await soon(async () => (await panel().locator(".t3g-days li").filter({ has: page.locator("i") }).count()) >= 4), async () => (await text(panel())).slice(0, 300));
     await byName(panel(), /^더 보기$/).first().click();
     await byName(panel(), NAME.quit).first().click();

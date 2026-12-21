@@ -242,7 +242,7 @@ async function fontAtLeast(page, selector, px, where) {
   assert.equal(await page.locator(".mb-login-first").count(), 0);
   assert.equal(await visibleRows(page).count(), beginnerCount, "회원도 같은 목록");
   await go(page, `${baseUrl}/dict/hyponatremia/`, { waitUntil: "load" });
-  assert.equal(await page.locator('.sh-side a[href="/dict/"][aria-current="page"]').count(), 1, "낱말 쪽에서도 메뉴 켜짐");
+  assert.equal(await page.locator('.sh-side a[href="/tools/"][aria-current="page"]').count(), 1, "낱말 쪽에서도 도구 메뉴 켜짐");
   await leaveReady(page);
   await context.close();
 }

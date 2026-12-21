@@ -192,7 +192,8 @@ export function ProgramOnV3({ api, onBack }: { api: TrainWeekApi; onBack: () => 
                     {group.weeks.map((week) => <button key={week.n} type="button" aria-pressed={week.n === shown.n} onClick={() => setPick(week.n)}>{week.n}주</button>)}
                   </div>
                   <ol className="t3g-days">
-                    {MON_FIRST.map((weekday) => {
+                    {/* 그 주 날짜 차례대로(프로그램 주가 일요일에 시작하면 일요일이 맨 앞 — 지난 일요일이 맨 뒤에 붙어 "일 쉼"으로 보이던 것). */}
+                    {(shown.days.length === 7 ? [...shown.days].sort((a, b) => a.date.localeCompare(b.date)).map((each) => dayOf(each.date)) : MON_FIRST).map((weekday) => {
                       const day = shown.days.find((each) => dayOf(each.date) === weekday);
                       const run = day?.run;
                       const gym = day?.gym;

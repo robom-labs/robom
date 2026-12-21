@@ -81,12 +81,14 @@ for (const path of ["/settings/", "/me/"]) {
     const html = await page.locator("main").innerHTML();
     assert.equal(html.match(PIRI)?.[0] ?? null, null, `${path} 회원: 숨은 칸까지 예시 러너 숫자 없음`);
     if (path === "/me/") assert.match(await page.locator("main").innerText(), /새벽러너/, "내 정보: 내 닉네임");
-    // ⑲ 62-2: 회원 머리줄 프로필 = 내 레벨 숫자 딱지(내 정보의 레벨과 같음) → "나"(1번) → 설정(2번).
+    // ⑲ 62-2: 회원 머리줄 프로필(레벨은 내 정보의 레벨과 같음) → "나"(1번) → 설정(2번).
     const me = page.locator(".sh-top .sh-me[data-member]");
     await me.waitFor();
     assert.equal(await me.getAttribute("href"), "/me/", "프로필 한 번 = 나");
-    const tab = (await me.locator(".sh-me-lv").innerText()).trim();
-    assert.match(tab, /^\d+$/, "40px 딱지는 숫자만");
+    // 시안 2판 FrameA: 40px 동그라미는 내 사진(숫자 딱지 없음) · 레벨은 읽어 주는 이름에.
+    assert.equal(await me.locator(".sh-me-ava").count(), 1, "머리줄 프로필 = 내 사진");
+    const tab = (/Lv(\d+)/.exec((await me.getAttribute("aria-label")) ?? "") ?? [])[1] ?? "";
+    assert.match(tab, /^\d+$/, "읽어 주는 이름에 레벨 숫자");
     if (path === "/me/") {
       assert.match(await page.locator("main").innerText(), new RegExp(`Lv\\. ${tab}\\b`), "머리줄 레벨 = 내 정보 레벨");
       assert.equal(await page.locator('.me-hub-foot a[href="/settings/"]').count(), 1, "나 → 설정(2번)");
@@ -116,14 +118,14 @@ for (const path of ["/settings/", "/me/"]) {
   const { context, page } = await contextFor({ display: { unit: "mile" } });
   await context.addInitScript(() => { try { localStorage.setItem("robom:me:v1", JSON.stringify({ race: { km: 10, sec: 3120 } })); } catch { /* 없음 */ } });
   await page.goto(`${baseUrl}/train/`, { waitUntil: "load" });
-  // 훈련(12/20 다섯째 판 · 폰): 기록을 넣은 러너의 줄을 누르면 상세의 페이스 · 거리가 /mi · mi.
-  const row = page.locator(".tw-run .tw-row").filter({ hasText: "이지런" }).first();
+  // 훈련(시안 2판 TrainC · 폰): 기록을 넣은 러너가 이지런 줄을 누르면 상세의 페이스가 /mi.
+  const row = page.locator(".t3t-row").filter({ hasText: "이지런" }).first();
   await row.waitFor();
-  await row.locator(".tw-row-t").click();
-  const detail = page.locator(".tw-det").filter({ visible: true }).first();
+  await row.click();
+  const detail = page.locator(".t3d").filter({ visible: true }).first();
   await detail.waitFor();
-  await page.waitForFunction(() => /\d:\d\d\s*\/mi/.test(document.querySelector(".tw-det")?.textContent ?? ""));
-  assert.doesNotMatch(await detail.innerText(), /km/, "마일 설정: 훈련 상세에 km 없음");
+  await page.waitForFunction(() => /\d:\d\d\s*\/mi/.test(document.querySelector(".t3d-rows")?.textContent ?? ""));
+  assert.doesNotMatch(await detail.innerText(), /\/km/, "마일 설정: 훈련 상세에 /km 없음");
   await context.close();
 }
 

@@ -167,8 +167,8 @@ try {
       await open(page, "/meet/", ".mb-live .mt-sts");
       const body = await page.locator("main").innerText();
       assert.doesNotMatch(body, /미리 보기 화면|피리/, `${width}: 회원 화면에 미리 보기 상태·예시 러너 없음`);
-      await page.locator(".mf-list .mf-card", { hasText: "일요일 새벽 8K" }).waitFor();
-      assert.match(await page.locator(".mf-list").innerText(), /일요일 새벽 8K/, `${width}: 정모 찾기 목록(서버)`);
+      await page.locator(".m3-list .m3-row", { hasText: "일요일 새벽 8K" }).waitFor();
+      assert.match(await page.locator(".m3-list").innerText(), /일요일 새벽 8K/, `${width}: 정모 목록(서버)`);
       assert.match(await page.locator(".mt-rooms").innerText(), /망원 새벽 크루/, `${width}: 내 톡방(서버)`);
       assert.equal((await page.locator(".mt-rooms .mt-badge").first().innerText()).trim(), "3", `${width}: 안 읽은 수`);
       // 출석 확인(연 사람): 둘 다 고르기 전에는 저장 잠김
@@ -220,8 +220,8 @@ try {
     // ── 톡방 ──
     await withMember(width, height, async (page) => {
       // 톡방 목록(§55): 방마다 줄 하나 · 안 읽은 수. 방은 따로 뜨는 창 주소(/meet/chat/room/?room=)로 연다.
-      await open(page, "/meet/chat/", ".mb-live .mc-roombtn");
-      const roomButton = page.locator(".mc-roombtn", { hasText: "망원 새벽 크루" });
+      await open(page, "/meet/chat/", ".mb-live .t3k-row-in");
+      const roomButton = page.locator(".t3k-row-in", { hasText: "망원 새벽 크루" });
       assert.equal((await roomButton.locator(".mt-badge").innerText()).trim(), "3", `${width}: 안 읽은 수 3`);
       assert.match(await roomButton.getAttribute("href"), /^\/meet\/chat\/room\/\?room=c-mangwondawnlivecrewx$/, `${width}: 방 창 주소`);
       await axe(page, `회원 톡방 목록 ${width}`);
@@ -252,25 +252,15 @@ try {
 
   // ── 내 동네가 부산 해운대구인 회원(QA 9): 머리줄·정모 열기 장소·추천 톡방이 내 동네 기준 ──
   await withMember(1280, 900, async (page) => {
-    await open(page, "/meet/", ".mb-live .mf-list");
-    assert.match(await page.locator(".mf-base").innerText(), /해운대구/, "맨 위 기준 칩 = 회원 동네(§55)");
-    const mapo = page.locator(".mf-list .mf-card", { hasText: "일요일 새벽 8K" });
-    await mapo.waitFor();
-    assert.ok(Number((await mapo.locator(".mf-where b").innerText()).replace(/km$/, "")) > 200, "마포 정모는 멀리(가까운 순 뒤)");
-    await page.getByRole("button", { name: "정모 열기" }).first().click();
-    const create = page.locator("dialog[open]", { hasText: "정모 열기" });
-    await create.locator(".mc1 .pp-map").waitFor();
-    // 첫 핀 = 내 동네(해운대구) 가운데 → 찾기 결과도 가까운 순: 해운대구 장소가 마포보다 먼저
-    await create.getByRole("textbox", { name: /로봄 코스 · 장소 이름 찾기/ }).fill("공원");
-    const first = (await create.getByRole("option").first().innerText()).trim();
-    assert.match(first, /부산|해운대|APEC|대천|동백|수영|송정/, `해운대구 장소 먼저: ${first}`);
-    await page.keyboard.press("Escape");
+    // 시안 2판 MeetA: 정모 목록(기준 칩 · 거리 없음) → 정모 만들기 판. MeetC: 톡 찾기는 내 시·도 방부터.
+    await open(page, "/meet/", ".mb-live .m3-list");
+    assert.doesNotMatch(await page.locator("main").innerText(), /피리/, "회원 정모: 예시 러너 없음");
+    await page.locator(".m3-make").first().click();
+    await page.locator(".mk-sheet").waitFor();
+    await page.locator(".mk-x").click();
     await settled(page);
-    await open(page, "/meet/chat/", ".mb-live .mc-list");
-    assert.match(await page.locator(".mt-where").innerText(), /부산 해운대구\s*기준/, "톡방 맨 위 내 동네");
-    await page.locator('.mc-tabs button:has-text("방 찾기")').click();
-    assert.match(await page.locator(".mc-sec-head", { hasText: "내 주변" }).innerText(), /부산 해운대구 기준 · 가까운 순/, "내 주변 방 머리 내 동네");
-    assert.equal(await page.locator('.mc-sido .mt-fchip[aria-pressed="true"]').innerText().then((t) => t.replace(/\s*\d+$/, "").trim()), "부산", "전국 칩은 내 시·도부터");
+    await open(page, "/meet/chat/", ".mb-live .t3k");
+    assert.equal((await page.locator('.mt-tabs a[aria-current="page"]').innerText()).replace(/\d+/g, "").trim(), "톡", "톡 탭 켜짐");
   }, { regionLabel: "부산 해운대구" });
 
   // ── 회원에게 예시 러너(피리) 자료가 내 것처럼 보이지 않음(QA 2): 훈련 · 프리미엄 · 설정 ──

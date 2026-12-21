@@ -115,7 +115,7 @@ const smallText = (page) => page.evaluate(() => [...document.querySelectorAll("m
 const covered = (page) => page.evaluate(async () => {
   const out = [];
   const frame = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
-  const rows = [...document.querySelectorAll("main .tw-row")].filter((el) => el.getBoundingClientRect().height > 0);
+  const rows = [...document.querySelectorAll("main .tw-row, main .t3t-row")].filter((el) => el.getBoundingClientRect().height > 0); // 휴대폰 = 시안 2판 TrainC 큰 그림 줄
   for (const row of rows) {
     row.scrollIntoView({ block: "center" });
     await frame();
@@ -166,7 +166,9 @@ try {
     if (device !== "mobile") assert.ok(track && track.width >= 280, `${width}: 트랙 그림 ${track?.width}`);
     assert.equal(await noOverflow(page), true, `${width}: 가로 넘침`);
     const primary = await visibleCoral(page);
-    assert.equal(primary.length, 1, `${width}: 보이는 코랄 주 버튼 1 ${JSON.stringify(primary)}`);
+    // 시안 2판 TrainC: 휴대폰 러닝 목록은 큰 그림 줄만(코랄 단추 없음) · PC · 태블릿은 상세의 주 단추 하나.
+    if (device === "mobile") assert.ok(primary.length <= 1, `${width}: 보이는 코랄 주 버튼 1개 이하 ${JSON.stringify(primary)}`);
+    else assert.equal(primary.length, 1, `${width}: 보이는 코랄 주 버튼 1 ${JSON.stringify(primary)}`);
     const centers = await offCenter(page, "main .tw-chip, main .tw-tabs [role=tab], main .tw-go, main .tw-start");
     assert.deepEqual(centers.out, [], `${width}: 글자 가운데`);
     assert.ok(centers.seen >= 8, `${width}: 가운데를 잰 것 ${centers.seen}`);

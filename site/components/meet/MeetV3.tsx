@@ -16,8 +16,10 @@ const shortPlace = (name: string) => name.split(" ").pop() ?? name;
 const Plus = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>;
 
 /** 정모 목록: 이번 주(월~일) · 다음 주 · 그 뒤. 내가 참석한 정모는 날짜 옆에 내 사진. */
-export function MeetList({ meets, isJoined, onOpen, onCreate, canCreate }: {
+export function MeetList({ meets, isJoined, onOpen, onCreate, canCreate, onFind }: {
   meets: FindMeet[]; isJoined: (meet: FindMeet) => boolean; onOpen: (meet: FindMeet) => void; onCreate: () => void; canCreate: boolean;
+  /** 시안 2판 MeetD: 정모가 없을 때 「모임 찾기」 */
+  onFind?: () => void;
 }) {
   const rows = meets.map((meet) => ({ meet, diff: whenOf(meet).diff })).filter((item) => item.diff >= 0).sort((a, b) => a.diff - b.diff || a.meet.time.localeCompare(b.meet.time));
   // 오늘 요일 = 가장 가까운 정모의 요일 - diff 로 거꾸로 셈(미리 보기 시계와 서버 정모가 같은 기준).
@@ -57,7 +59,9 @@ export function MeetList({ meets, isJoined, onOpen, onCreate, canCreate }: {
       {/* 시안 2판 PcG2: 정모가 없을 때 = 큰 「정모 만들기」 하나 */}
       {rows.length === 0 && (
         <section className="m3-empty" aria-label="정모 없음">
+          <div className="m3-empty-pics" aria-hidden="true"><Scene i={0} size={56} round /><Scene i={3} size={56} round /><span><Plus /></span></div>
           <h2>이번 주 정모가 없어요</h2>
+          {onFind && <button type="button" className="m3-empty-find" onClick={onFind}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4 4" /></svg>모임 찾기</button>}
           {canCreate && <button type="button" className="m3-empty-go" onClick={onCreate}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>정모 만들기</button>}
         </section>
       )}
@@ -133,7 +137,7 @@ export function MeetPage({ meet, joined, going, onToggle, onClose, inline = fals
           </div>
         </>}
         <h2 className="m3-lab">참석</h2>
-        <div className="m3-who" aria-label={`참석 ${going}명`}>
+        <div className="m3-who" role="group" aria-label={`참석 ${going}명`}>
           {joined && <MyPhoto size={36} ring />}
           {Array.from({ length: Math.min(others, 6) }, (_, index) => <Scene key={index} i={index + sceneOf(meet.id)} size={36} round />)}
           {others > 6 && <span className="m3-more">+{others - 6}</span>}

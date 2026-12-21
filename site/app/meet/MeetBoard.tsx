@@ -6,7 +6,7 @@ import { useUnits } from "@/lib/prefs/display";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { A, buttonClass, PageHeader, toast } from "@/components/ui";
 import {
-  AgeLock, AttendButton, Avatar, IcCal, IcChat, IcMap, IcPin, IcPlus, IcRoute, IcThumb, IcUmbrella, IcUsers, RoomLimit, SanctionBar, TempPill, When,
+  AgeLock, AttendButton, Avatar, IcCal, IcChat, IcMap, IcPin, IcPlus, IcRoute, IcUmbrella, IcUsers, RoomLimit, SanctionBar, TempPill, When,
   naverDirectionsUrl, runnerOf, type PreviewState,
 } from "@/components/meet/parts";
 import { OverlayButton } from "@/components/shell/OverlayButton";
@@ -26,6 +26,9 @@ import { MeetCreate } from "@/components/meet/MeetCreate";
 import { Sheet } from "@/components/meet/Sheet";
 import { SpotMap } from "@/components/meet/SpotMap";
 import { MeetList, MeetPage } from "@/components/meet/MeetV3";
+import { FeedV3, type FeedPost } from "@/components/meet/FeedV3";
+import { CrewFind, CrewPage, crewOf, type Crew } from "@/components/meet/CrewV3";
+import { usePreviewRooms } from "@/components/meet/preview-rooms";
 import {
   DEFAULT_MEET, HOME, PREVIEW_UNREAD, MEET_RULES, PREVIEW_JOINED_MEETS, PREVIEW_JOINED_ROOMS, ROOM_LIMIT, ROOM_LIMIT_PREMIUM,
   RUN_LIMIT, RUN_LIMIT_PREMIUM, meetPlace, meetPreview, whenOf, type Meet,
@@ -134,6 +137,18 @@ export function MeetBoard() {
   const liveDb = useLiveDb();
   const [tab, setTab] = useState<"meet" | "feed">("meet");
   const [opened, setOpened] = useState<FindMeet | null>(null);
+  // 시안 2판 MeetD: 모임 찾기 · 모임 쪽(미리 보기 판만 — 서버 모임 가입은 아직 없어서 가짜 동작을 만들지 않아요).
+  const [previewRooms, setPreviewRooms] = usePreviewRooms(CREW_START);
+  const findParam = useQueryParam("find") === "1";
+  const [crewView, setCrewView] = useState<"find" | "closed" | Crew | null>(null);
+  const preview = meetPreview(clock);
+  const crews: Crew[] = src.live ? [] : byDistance(preview.ROOMS.filter((room) => (room.type === "크루" || room.type === "동네") && !room.official), HOME, (room) => room.area)
+    .map(({ item }) => crewOf(item, preview.findMeet)).filter((crew): crew is Crew => crew !== null).slice(0, 3);
+  const crewJoined = (id: string) => previewRooms.joined.includes(id);
+  const crewJoin = (id: string) => { if (askLogin("모임에 들어가려면")) return; setPreviewRooms((prev) => ({ ...prev, joined: prev.joined.includes(id) ? prev.joined : [...prev.joined, id] })); };
+  const crewLeave = (id: string) => setPreviewRooms((prev) => ({ ...prev, joined: prev.joined.filter((item) => item !== id) }));
+  const showFind = crews.length > 0 && (crewView === "find" || (findParam && crewView === null));
+  const crewOpen = crewView && typeof crewView === "object" ? crewView : null;
   const [sheetOpen, setSheetOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [created, setCreated] = useState<FindMeet[]>([]);
@@ -243,7 +258,7 @@ export function MeetBoard() {
 
       {tab === "meet" && !mine && !guestView ? (
         <div className="m3-pc">
-          <MeetList meets={listMeets} isJoined={isJoined} onOpen={openMeet} onCreate={openCreate} canCreate={state === "normal"} />
+          <MeetList meets={listMeets} isJoined={isJoined} onOpen={openMeet} onCreate={openCreate} canCreate={state === "normal"} onFind={crews.length ? () => setCrewView("find") : undefined} />
           {/* PC(1180~, 시안 2판 PcD): 고른 정모(없으면 첫 정모)를 목록 옆에 늘 펼쳐 둠. */}
           {wide && sideMeet && <MeetPage key={sideMeet.id} inline meet={sideMeet} joined={isJoined(sideMeet)} going={going(sideMeet)} onToggle={() => toggle(sideMeet, true)} onClose={() => setOpened(null)} host={hostOf(sideMeet)} />}
         </div>
@@ -253,9 +268,7 @@ export function MeetBoard() {
           onOpen={openMeet} onCreate={openCreate} canCreate={state === "normal"} />
       ) : (
         <section className="mt-feed" aria-labelledby="mt-feed-h">
-          <div className="ui-section-head">
-            <h2 className="ui-h2" id="mt-feed-h">피드 <small className="mt-h2-meta">{HOME.city || HOME.label} 근처 · 가까운 순</small></h2>
-          </div>
+          <h2 className="sr-only" id="mt-feed-h">피드</h2>
           {src.live ? <div className="mt-empty"><p>피드 · 새 앱과 함께</p></div> : <FeedList home={HOME} />}
         </section>
       )}
@@ -337,6 +350,11 @@ export function MeetBoard() {
         <div className="t3p-toast m3-undo" role="status"><span>정모를 취소했어요</span><button type="button" onClick={() => { setCancelled((prev) => prev.filter((item) => item !== undoCancel.id)); setUndoCancel(null); }}>되돌리기</button></div>
       )}
 
+      {showFind && <CrewFind crews={crews} joined={crewJoined} onJoin={crewJoin} onLeave={crewLeave} onOpen={(crew) => setCrewView(crew)} onClose={() => setCrewView("closed")} />}
+      {crewOpen && (
+        <CrewPage crew={crewOpen} joined={crewJoined(crewOpen.room.id)} onJoin={() => crewJoin(crewOpen.room.id)} onLeave={() => crewLeave(crewOpen.room.id)}
+          onTalk={() => openRoomTalk(crewOpen.room.id)} onClose={() => setCrewView("find")} />
+      )}
       {sheetOpen && selected && !mine && !wide && (
         <MeetPage meet={selected} joined={isJoined(selected)} going={going(selected)} onToggle={() => toggle(selected, true)} onClose={() => setSheetOpen(false)} host={hostOf(selected)} />
       )}
@@ -370,29 +388,16 @@ function TempMeter({ value }: { value: number }) {
   );
 }
 
+const MY_RUN = { km: 5.2, sec: 1786, when: "오늘" };
+const CREW_START = { joined: PREVIEW_JOINED_ROOMS, crews: [] };
 function FeedList({ home }: { home: MeetHome }) {
-  const units = useUnits();
-  const [cheered, setCheered] = useState<Set<string>>(() => new Set());
+  // 시안 2판 MeetD 피드: 가까운 동네 글부터. 글의 페이스 × 거리로 걸린 시간을 셈.
   const { FEED } = meetPreview(usePreviewClock());
-  const posts = byDistance(FEED, home, (post) => post.area).map((entry) => entry.item);
-  return (
-    <ul className="mt-feedlist">
-      {posts.map((post) => {
-        const runner = runnerOf(post.who);
-        const on = cheered.has(post.id);
-        return (
-          <li key={post.id} className="ui-card">
-            <div className="mt-host"><Avatar name={post.who} size={36} /><span><b>{runner.name}</b><small>{post.when} · {post.where}{post.area.startsWith(home.label) ? "" : ` · ${post.area}`}</small></span><TempPill value={runner.temp} /></div>
-            <p className="mt-feed-text">{post.text}</p>
-            <p className="mt-feed-stat"><span><b className="num">{units.km(Number(post.km)).value}</b> {units.km(Number(post.km)).unit}</span><span><b className="num">{units.pace(post.pace).value}</b> {units.pace(post.pace).unit}</span></p>
-            <button type="button" className={buttonClass({ size: "sm" })} aria-pressed={on} onClick={() => setCheered((prev) => { const next = new Set(prev); if (on) next.delete(post.id); else next.add(post.id); return next; })}>
-              <IcThumb size={15} />{on ? "응원함" : "응원하기"} <b>{post.cheers + (on ? 1 : 0)}</b>
-            </button>
-          </li>
-        );
-      })}
-    </ul>
-  );
+  const posts: FeedPost[] = byDistance(FEED, home, (post) => post.area).map(({ item }) => {
+    const [m, sec] = item.pace.split(":").map(Number);
+    return { id: item.id, who: runnerOf(item.who).name, when: item.when, km: Number(item.km), sec: Math.round((m * 60 + sec) * Number(item.km)), text: item.text, likes: item.cheers };
+  });
+  return <FeedV3 posts={posts} me="나" myRun={MY_RUN} />;
 }
 
 /** 정모 시각 예보 칩(§15-18): 비 확률이 RAIN_POP_LINE 이상이면 코랄(.mt-rain), 아니면 회색(.mt-fc).

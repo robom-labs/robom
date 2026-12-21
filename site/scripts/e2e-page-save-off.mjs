@@ -190,7 +190,7 @@ async function planFlow(page, width) {
   const picker = page.locator('[role="dialog"], .twt-drawer').filter({ visible: true }).first();
   await picker.waitFor();
   const before = (await blockTitles(page)).length;
-  const pick = picker.getByRole("button", { name: /이지런.*담기$/ }).filter({ visible: true }).first();
+  const pick = picker.getByRole("button", { name: /^이지런$|이지런.*담기$/ }).filter({ visible: true }).first(); // 폰(시안 2판 TrainA)은 종류 이름 단추
   await pick.focus();
   await page.keyboard.press("Enter");
   await page.waitForFunction(([key, n]) => (JSON.parse(localStorage.getItem(key) || "null")?.lines ?? []).flatMap((line) => line.blocks).length === n + 1, [DAYS_KEY, before]);
@@ -198,10 +198,12 @@ async function planFlow(page, width) {
   // 되돌리기도 기기에서만
   await page.getByRole("button", { name: "되돌리기", exact: true }).filter({ visible: true }).first().click();
   await page.waitForFunction(([key, n]) => (JSON.parse(localStorage.getItem(key) || "null")?.lines ?? []).flatMap((line) => line.blocks).length === n, [DAYS_KEY, before]);
-  // 근력 탭에서 오늘에 하나 더
-  await trainTabs(page).getByRole("tab", { name: "근력", exact: true }).click();
-  await rowButton(page, "종아리 · 발", "put").click();
-  await page.waitForFunction((key) => (localStorage.getItem(key) || "").includes("종아리 · 발"), DAYS_KEY);
+  // 근력 탭에서 오늘에 하나 더(PC · 태블릿 — 폰 근력 루틴은 e2e-page-train-week 이 봄)
+  if (width >= 768) {
+    await trainTabs(page).getByRole("tab", { name: "근력", exact: true }).click();
+    await rowButton(page, "종아리 · 발", "put").click();
+    await page.waitForFunction((key) => (localStorage.getItem(key) || "").includes("종아리 · 발"), DAYS_KEY);
+  }
   await visible(page);
   // 블록 줄 맞추기는 바뀐 뒤 3초 있다가 불러요(use-days-sync) — 그만큼 기다려도 0.
   await page.waitForTimeout(3500);
@@ -221,6 +223,7 @@ async function planFlow(page, width) {
   await page.waitForURL(/\/plan\/$/);
   await trainTabs(page).waitFor();
   assert.equal(JSON.parse((await store(page, PLAN_KEY)) || "null")?.v, 2, `${width}: 플랜은 기기에 저장`);
+  if (width < 768) { await visible(page); await page.waitForTimeout(3500); return; } // 폰 프로그램(시안 2판 TrainD)은 e2e-page-train-week 이 봄
   // 프로그램 탭: 그만두고 다시 등록(둘 다 기기에서만)
   await trainTabs(page).getByRole("tab", { name: "프로그램", exact: true }).click();
   const button = (name) => page.locator("main").getByRole("button", { name, exact: true }).filter({ visible: true }).first();
@@ -237,6 +240,17 @@ async function planFlow(page, width) {
 // ── 훈련: /train/#yasso-800 [담기] · 오늘 시간 바꾸고 줄 끝 ＋ · 내 기록 바꾸기 ──
 async function trainFlow(page, width) {
   await open(page, "/train/#yasso-800", `${width} 훈련`);
+  if (width < 768) {
+    // 폰(시안 2판 TrainC): 상세 [요일에 넣기] → 고른 날 → 기기에만
+    const phone = page.locator(".t3d").filter({ visible: true }).first();
+    await phone.waitFor();
+    await phone.getByRole("button", { name: "요일에 넣기", exact: true }).click();
+    await page.locator('[role="group"][aria-label$="넣을 날"] button:not([disabled])').first().click();
+    await page.waitForFunction((key) => (localStorage.getItem(key) || "").includes("야소 800"), DAYS_KEY);
+    await visible(page);
+    await page.waitForTimeout(3500);
+    return;
+  }
   const detail = page.locator(".tw-det").filter({ visible: true }).first();
   await detail.waitFor();
   await detail.getByRole("button", { name: /^(폰|오늘)에 담기$/ }).click();

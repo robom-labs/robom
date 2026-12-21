@@ -160,8 +160,9 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
 
 // 2) 밤 10시 반: 달리기 좋은 때는 내일 아침, 누르면 내일 날짜 · 그 시각
 {
+  // 「달리기 좋은 때」 카드는 PC 판(시안 2판 PcB). 폰은 시간 띠의 좋은 칸 테두리(TodayA)라 넓은 화면에서 본다.
   const clockAt = new Date("2026-12-21T22:30:00+09:00");
-  const { context, page } = await open({ clockAt });
+  const { context, page } = await open({ clockAt, width: 1440, height: 900 });
   await page.goto(`${baseUrl}/today/`, { waitUntil: "load" });
   await scoreShown(page);
   const best = page.locator(".t3-best");

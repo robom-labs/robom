@@ -104,32 +104,51 @@ async function checkUnlocked(browser) {
     await auditLocks(page, `${width} /train 러닝`);
     await page.goto("about:blank"); // 같은 쪽의 # 만 바꾸면 새로 불러오지 않아서
     assert.equal((await openPage(page, "/train/#race-pace-run"))?.status(), 200);
-    const detail = page.locator(".tw-det").filter({ visible: true }).first();
-    await detail.waitFor();
-    assert.match(await detail.innerText(), /대회 페이스[\s\S]*\d:\d\d/, `${width}: 대회 속도 훈련 페이스 숫자`);
-    assert.equal(await detail.getByRole("button", { name: /^(폰|오늘)에 담기$/ }).count(), 1, `${width}: 담기 버튼`);
-    await auditLocks(page, `${width} /train 상세`);
-    await tab("근력");
-    await page.locator(".tw-gym .tw-row").first().waitFor();
-    await auditLocks(page, `${width} /train 근력`);
-    const gymLog = page.locator("main").getByRole("button", { name: /^헬스 기록/ });
-    if (GYM_LOG_ON) {
-      await gymLog.click();
-      await page.locator(".tr-pgs").waitFor();
-      await auditLocks(page, `${width} /train 헬스 기록`);
-    } else assert.equal(await gymLog.count(), 0, `${width}: 헬스 기록 줄은 숨김`);
-    assert.equal(await page.getByRole("tab", { name: "식단" }).count(), 0, `${width}: 식단 탭 없음`);
+    if (width < 768) {
+      // 휴대폰(시안 2판 TrainC · TrainD): #id → 러닝 상세(큰 고리 · 순서 줄 · [요일에 넣기] [오늘 하기]) · 근력 목록 · 프로그램 고르기
+      const detail = page.locator(".t3d").filter({ visible: true }).first();
+      await detail.waitFor();
+      assert.match(await detail.innerText(), /대회 페이스[\s\S]*\d:\d\d/, `${width}: 대회 속도 훈련 페이스 숫자`);
+      assert.equal(await detail.getByRole("button", { name: "오늘 하기", exact: true }).count(), 1, `${width}: 오늘 하기 버튼`);
+      await auditLocks(page, `${width} /train 상세`);
+      await detail.getByRole("button", { name: "러닝 목록으로" }).click();
+      await tab("근력");
+      await page.locator('.t3t-list[aria-label="근력 루틴"] li').first().waitFor();
+      await auditLocks(page, `${width} /train 근력`);
+      assert.equal(await page.getByRole("tab", { name: "식단" }).count(), 0, `${width}: 식단 탭 없음`);
+      await tab("프로그램");
+      await page.locator('.t3t-list[aria-label="프로그램"] .t3t-row').first().click();
+      await page.waitForTimeout(400);
+      await auditLocks(page, `${width} /train 프로그램 고르기`);
+    } else {
+      const detail = page.locator(".tw-det").filter({ visible: true }).first();
+      await detail.waitFor();
+      assert.match(await detail.innerText(), /대회 페이스[\s\S]*\d:\d\d/, `${width}: 대회 속도 훈련 페이스 숫자`);
+      assert.equal(await detail.getByRole("button", { name: /^(폰|오늘)에 담기$/ }).count(), 1, `${width}: 담기 버튼`);
+      await auditLocks(page, `${width} /train 상세`);
+      await tab("근력");
+      await page.locator(".tw-gym .tw-row").first().waitFor();
+      await auditLocks(page, `${width} /train 근력`);
+      const gymLog = page.locator("main").getByRole("button", { name: /^헬스 기록/ });
+      if (GYM_LOG_ON) {
+        await gymLog.click();
+        await page.locator(".tr-pgs").waitFor();
+        await auditLocks(page, `${width} /train 헬스 기록`);
+      } else assert.equal(await gymLog.count(), 0, `${width}: 헬스 기록 줄은 숨김`);
+      assert.equal(await page.getByRole("tab", { name: "식단" }).count(), 0, `${width}: 식단 탭 없음`);
 
-    // 프로그램: 고르기(거리 넷 모두 눌러 열림) → 등록한 뒤에도 잠금 없음
-    await tab("프로그램");
-    for (const name of ["5K", "10K", "하프", "풀코스"]) {
-      await page.getByRole("group", { name: "목표 거리" }).getByRole("button", { name, exact: true }).click();
-      await auditLocks(page, `${width} /train 프로그램 ${name}`);
-      assert.equal(await page.locator("main").getByRole("button", { name: "등록", exact: true }).isEnabled(), true, `${width}: ${name} 등록할 수 있음`);
+      // 프로그램: 고르기(거리 넷 모두 눌러 열림) → 등록한 뒤에도 잠금 없음
+      await tab("프로그램");
+      for (const name of ["5K", "10K", "하프", "풀코스"]) {
+        await page.getByRole("group", { name: "목표 거리" }).getByRole("button", { name, exact: true }).click();
+        await auditLocks(page, `${width} /train 프로그램 ${name}`);
+        assert.equal(await page.locator("main").getByRole("button", { name: "등록", exact: true }).isEnabled(), true, `${width}: ${name} 등록할 수 있음`);
+      }
+      await page.locator("main").getByRole("button", { name: "등록", exact: true }).click();
+      await page.locator("main").getByRole("button", { name: "그만두기", exact: true }).first().waitFor();
+      await auditLocks(page, `${width} /train 등록한 프로그램`);
+
     }
-    await page.locator("main").getByRole("button", { name: "등록", exact: true }).click();
-    await page.locator("main").getByRole("button", { name: "그만두기", exact: true }).first().waitFor();
-    await auditLocks(page, `${width} /train 등록한 프로그램`);
 
     // 플랜: 내 플랜 2주 달력
     assert.equal((await openPage(page, "/plan/"))?.status(), 200);

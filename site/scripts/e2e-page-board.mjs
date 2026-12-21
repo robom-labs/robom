@@ -221,7 +221,7 @@ try {
       await open(page, "/meet/", ".mt-tabs");
       await page.locator('.mt-tabs a[href="/meet/chat/"]').waitFor();
       const tabs = await page.locator(".mt-tabs > *").allInnerTexts();
-      assert.deepEqual(tabs.map((label) => label.replace(/\s*\d+$/, "").trim()), ["정모", "톡", "피드"], `${width}: 모임 탭 줄`);
+      assert.deepEqual(tabs.map((label) => label.replace(/\s*\d+$/, "").trim()), ["정모", "톡", "게시판", "피드"], `${width}: 모임 탭 줄(게시판이 켜진 빌드)`);
       await open(page, "/board/", ".bd-meetsw");
       await page.locator('.bd-meetsw a:has-text("피드")').click();
       await page.waitForURL(/\/meet\/#feed$/);
@@ -317,11 +317,11 @@ try {
 
     });
   }
-  // 폰 320: 아래 탭 이름(대회·코스 포함)이 잘리지 않음.
+  // 폰 320: 아래 탭 이름(시안 2판 TabA: 오늘 · 훈련 · ▶ · 대회 · 모임)이 잘리지 않음.
   await withPage(320, 640, { signedIn: false, enabled: true }, async (page) => {
     await open(page, "/board/", ".bd-row");
     const clipped = await page.evaluate(() => [...document.querySelectorAll(".sh-tabs .sh-tab-lb")].filter((el) => el.scrollWidth > el.clientWidth + 1 || el.getBoundingClientRect().right > window.innerWidth).map((el) => el.textContent));
-    assert.ok((await page.locator(".sh-tabs .sh-tab-lb").allInnerTexts()).includes("대회·코스"), "320: 폰 아래 탭 이름 대회·코스");
+    assert.ok((await page.locator(".sh-tabs .sh-tab-lb").allInnerTexts()).includes("대회"), "320: 폰 아래 탭 이름 대회");
     assert.deepEqual(clipped, [], "320: 아래 탭 글자 잘림 0");
     assert.equal(await noOverflow(page), true, "320: 게시판 가로 넘침");
   });

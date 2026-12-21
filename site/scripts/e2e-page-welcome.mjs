@@ -320,7 +320,7 @@ try {
     await page.waitForSelector(".t3-hero");
     assert.doesNotMatch(await page.locator("main").innerText(), /같은 계정으로 로그인/, `${width}: 아직 못 하는 앱 로그인 할 일 없음`);
     assert.equal(await page.locator(".sh-preview").count(), 0, `${width}: 회원에게 미리 보기 띠 없음`);
-    await page.waitForSelector(".t3-rail");
+    await page.locator(".t3-rail").filter({ visible: true }).first().waitFor();
     assert.doesNotMatch(await page.locator("main").innerText(), /처음 할 일|앱에서 첫 달리기|달리기 전 비 알림/, `${width}: 오늘에 처음 할 일·첫 달리기·비 알림 없음`);
     assert.equal(await page.locator(".mb-first, .mb-picks, .mb-check").count(), 0, `${width}: 플랜 없는 회원은 오늘 할 일 칸·플랜 고르기 없음`);
     await page.waitForFunction(() => /^-?\d+°$/.test(document.querySelector(".t3-hero .t3-temp")?.textContent ?? ""));

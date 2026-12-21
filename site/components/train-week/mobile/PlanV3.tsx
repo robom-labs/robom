@@ -203,7 +203,7 @@ function Row({ cell, onPick, onAct, moving, onDrop }: { api: TrainWeekApi; cell:
   }
   if (cell.empty) {
     return (
-      <li className="t3p-row" data-date={cell.date} data-past={cell.isPast || undefined}>
+      <li className="t3p-row" data-date={cell.date} data-tw-drop={cell.date} data-past={cell.isPast || undefined}>
         {date}
         <span className="t3p-rest">{cell.log || (cell.state === "done" ? "완료" : "쉼")}</span>
         {cell.canEdit && <button type="button" className="t3p-add" onClick={() => onPick(cell.date)} aria-label={`${d.getMonth() + 1}월 ${d.getDate()}일 훈련 넣기`}>+</button>}
@@ -211,7 +211,7 @@ function Row({ cell, onPick, onAct, moving, onDrop }: { api: TrainWeekApi; cell:
     );
   }
   return (
-    <li className="t3p-row" data-date={cell.date} data-past={cell.isPast || undefined}>
+    <li className="t3p-row" data-date={cell.date} data-tw-drop={cell.date} data-past={cell.isPast || undefined}>
       <button type="button" className="t3p-row-in" onClick={() => onAct(cell)}>
         {date}
         <Track tone={toneOf(cell)} item={cell.run?.item} />

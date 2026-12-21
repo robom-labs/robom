@@ -7,7 +7,7 @@ import { OverlayButton } from "@/components/shell/OverlayButton";
 import { A, Modal, buttonClass, toast } from "@/components/ui";
 import {
   AttendButton, Avatar, GoingBar, IcBack, IcCal, IcChat, IcCheck, IcClose, IcExit, IcEyeOff, IcFlag, IcHeart, IcInfo, IcLock, IcMap, IcPhone,
-  IcPin, IcPlus, IcReply, IcRoute, IcSearch, IcSmile, IcSend, IcShield, IcThumb, IcUsers, OfficialBadge, RoomLimit, SanctionBar, TempPill, When, AgeLock,
+  IcPin, IcPlus, IcReply, IcRoute, IcSearch, IcSend, IcShield, IcThumb, IcUsers, SanctionBar, TempPill, When, AgeLock,
   naverDirectionsUrl, runnerOf, type PreviewState,
 } from "@/components/meet/parts";
 import { usePreviewStateParam } from "@/components/meet/preview-state";
@@ -19,10 +19,9 @@ import { MASK_NAMES, maskContacts, maskWarning, type MaskKind } from "@/data/mee
 import { flagOn } from "@/data/meet-config";
 import { STICKER_SIZE, STICKER_STREAK_MAX, findSticker, type Sticker as StickerItem, type StickerSetId } from "@/data/meet-stickers";
 import { StickerArt, StickerPicker } from "@/components/meet/Sticker";
-import { WhereBar } from "@/components/meet/WhereBar";
 import { usePreviewRooms } from "@/components/meet/preview-rooms";
 import { StealthChrome, StealthCover, StealthFoot, StealthSettings, useStealth, useStealthDocument, useStealthKeys } from "@/components/meet/Stealth";
-import { byDistance, kmWord, useMeetHome } from "@/lib/meet-near";
+import { byDistance, useMeetHome } from "@/lib/meet-near";
 import { leaveRoomWindow, openRoomWindow, roomHref } from "@/lib/meet-room-window";
 import { ActionLog, BanListModal, ReportActionModal, RoomSettingsModal, actionSentence, previewBans, previewLog, stampWord, type RoomSettingsValue } from "@/components/meet/RoomTools";
 import { SpotMap } from "@/components/meet/SpotMap";
@@ -36,7 +35,6 @@ import { TalkChips } from "@/components/talk/TalkDock";
 import { RoleAvatar, RoleTag, markOfWord, type RoomMark } from "@/components/meet/RoleMark";
 import { useQueryParam } from "@/components/auth/hooks";
 import { LiveAppeal, LiveBirthday, LiveStatus, liveMeetSource, liveState, sanctionInfo } from "@/components/meet/live-source";
-import { SIDO } from "@/data/regions";
 import {
   blockUser, createCrewRoom, errorText, joinRoom, kickMember, leaveRoom, muteMember, pinNotice as pinRoomNotice, reportMessage, reportUser, scheduleRoomClose,
   atLimit, sendChat, sendSticker as sendServerSticker, setCoLeader, stickerServerId, transferLeader, KICK_REASONS, ruleLines, type LiveResult, type RoomActionLine,
@@ -45,6 +43,9 @@ import { clockOf, toChatItems, type LiveRoomView } from "@/lib/live/view";
 import { PREMIUM_NOTIFY, PREMIUM_NOTIFY_MESSAGE, PREMIUM_OPEN, PREMIUM_VISIBLE } from "@/lib/site";
 import { isoPlus } from "@/lib/preview-clock";
 import { usePreviewClock } from "@/lib/use-preview-clock";
+import { Scene, sceneOf } from "@/components/meet/Scene";
+import { BoardTabLink } from "@/components/board/parts";
+import { setRoomQuiet, useQuietRooms } from "@/lib/talk/quiet";
 
 const PREVIEW_ME = "피리";
 
@@ -87,7 +88,6 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
   // 방 창: 주소 ?room= 의 방(정적 쪽이라 붙은 뒤에 읽는다 — 서버 그림은 첫 방). 목록: 고른 방 없음(나가기 창에서만 씀).
   const roomParam = useQueryParam("room");
   const [pickedId, setActiveId] = useState<string | null>(null);
-  const [tab, setTab] = useState<"mine" | "find">("mine");
   const [rowMenu, setRowMenu] = useState<string | null>(null);
   // 방 창에서 고른 방이 없으면 주소의 방 → 내 첫 방.
   const activeId = pickedId ?? (mode === "room" ? roomParam ?? (live ? live.myRooms[0]?.id ?? null : PREVIEW_JOINED_ROOMS[0]) : null);
@@ -102,10 +102,10 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
   const [revealed, setRevealed] = useState<Set<string>>(() => new Set());
   const [hidden, setHidden] = useState<Set<string>>(() => new Set());
   const [joinedMeetsPreview, setJoinedMeets] = useState<Set<string>>(() => new Set(PREVIEW_JOINED_MEETS));
-  const [regionPick, setRegion] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [report, setReport] = useState<{ target: ReportTarget; step: 1 | 2 | 3; reason: string; detail: string; block: boolean } | null>(null);
   const [leaveOpen, setLeaveOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [limitFor, setLimitFor] = useState<string | null>(null);
   const [rulesFor, setRulesFor] = useState<string | null>(null);
   const [crewOpen, setCrewOpen] = useState(false);
@@ -203,7 +203,8 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
   const items = room ? (live ? [...toChatItems(roomData.messages, roomData.names, roomData.events), ...(sent[room.id] ?? [])] : [...chatOf(room), ...(sent[room.id] ?? [])]) : [];
   const blocked = findBlocked(draft);
   const myRooms = live ? (src?.myRooms ?? []) : joinedRooms.map((id) => roomOf(id)!);
-  const unread = myRooms.reduce((sum, item) => sum + (readRooms.has(item.id) ? 0 : item.unread), 0);
+  const quiet = useQuietRooms();
+  const unread = myRooms.reduce((sum, item) => sum + (readRooms.has(item.id) || quiet.includes(item.id) ? 0 : item.unread), 0);
   const nextMeet = room?.meetId ? findMeetAny(room.meetId) : undefined;
   const going = (id: string, base: number) => (live ? base : base + (joinedMeets.has(id) ? 1 : 0) - (PREVIEW_JOINED_MEETS.includes(id) ? 1 : 0));
   // 한도 null = 무제한(프리미엄 §15-20). 숫자는 서버 값만 쓴다(미리 보기는 무료 한도).
@@ -435,7 +436,7 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
   // ── 톡방 목록(카톡 채팅 목록처럼, §55): 내 톡방 · 방 찾기. 방을 누르면 따로 뜨는 창. ──
   const HOME_NOW = useMeetHome(live ? { sido: live.me.sido, city: live.me.city, label: live.me.label } : HOME);
 
-  const region = regionPick ?? HOME_NOW.sido;
+  const region = HOME_NOW.sido;
   const allRooms: Room[] = src?.allRooms ?? ROOMS;
   const q = query.trim();
   // 내 주변: 기준 동네에서 가까운 순(지역 글로 계산, 좌표는 브라우저 안에서만). 대회 방처럼 지역이 없는 방은 뒤로.
@@ -445,94 +446,54 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
   // 안 읽은 방이 위로(카톡처럼), 같으면 원래 순서.
   const sortedMine = myRooms.map((item, index) => ({ item, index, n: readRooms.has(item.id) ? 0 : item.unread })).sort((a, b) => Number(b.n > 0) - Number(a.n > 0) || a.index - b.index);
 
-  const mineRow = ({ item, n }: { item: Room; n: number }) => {
-    const next = item.meetId ? findMeetAny(item.meetId) : undefined;
+  // 시안 2판 MeetC 톡: [검색 ＋] → 내 톡방 줄(그림 · 이름 · 마지막 말 · 때 · 안 읽은 수). 찾기 글을 넣으면 들어가지 않은 방도 함께.
+  const mineShown = q ? sortedMine.filter(({ item }) => item.name.includes(q) || item.area.includes(q)) : sortedMine;
+  const tkRow = ({ item, n }: { item: Room; n: number }) => {
     const last = sent[item.id]?.at(-1);
     const time = last?.k === "msg" ? last.time : item.last.time;
+    const lastText = last?.k === "msg" ? `나: ${plain(last.parts)}` : item.last.text;
+    const hush = quiet.includes(item.id);
     return (
-      <li key={item.id} className="mc-chatrow">
-        <a className="mc-roombtn" href={roomHref(item.id)} onClick={(event) => { event.preventDefault(); openRoom(item.id); }} aria-label={`${item.name} 열기${n > 0 ? ` · 안 읽은 톡 ${n}` : ""}`}>
-          <RoomIcon room={item} size={52} />
-          <span className="mc-roombtn-t">
-            <b className="mc-roombtn-name">{item.name}</b>
-            <span className="mc-roombtn-last">{last?.k === "msg" ? `나: ${plain(last.parts)}` : item.last.who ? `${item.last.who}: ${item.last.text}` : item.last.text}</span>
-            <span className="mc-roombtn-meta"><span className="mc-type" data-type={item.type}>{item.type}</span>{item.official && <OfficialBadge />}<span>{item.area}{item.official ? "" : ` · ${item.members}명`}</span>{next && <span className="mc-roombtn-next"><IcCal size={12} />정모 {whenOf(next).big}</span>}</span>
-            {(item as MyRoom).recruiting && <span className="mc-recruit">모집 중 {live ? item.members : 1}/{roomMin}명 · {CREW_RECRUIT_DAYS}일 뒤 자동 닫힘</span>}
-          </span>
-          <span className="mc-roombtn-side">
+      <li key={item.id} className="t3k-row">
+        <a className="t3k-row-in" href={roomHref(item.id)} onClick={(event) => { event.preventDefault(); openRoom(item.id); }} aria-label={`${item.name} 열기${n > 0 ? ` · 안 읽은 톡 ${n}` : ""}${hush ? " · 알림 꺼짐" : ""}`}>
+          <Scene i={sceneOf(item.id)} size={52} />
+          <span className="t3k-t"><b>{item.name}</b><small>{lastText}</small></span>
+          <span className="t3k-side">
             {time && <small>{time}</small>}
-            {n > 0 && <span className="mt-badge mc-unread" aria-hidden="true">{n > 99 ? "99+" : n}</span>}
+            {n > 0 && <em className="t3k-badge" data-quiet={hush || undefined} aria-hidden="true">{n > 99 ? "99+" : n}</em>}
           </span>
         </a>
-        <button type="button" className="mc-rowmore" aria-label={`${item.name} 관리`} aria-expanded={rowMenu === item.id} onClick={() => setRowMenu(item.id)}>⋯</button>
       </li>
     );
   };
-
-  function otherRow(item: Room, km?: number) {
-    return (
-      <li key={item.id}>
-        <a className="mc-orow" href={roomHref(item.id)} onClick={(event) => { event.preventDefault(); openRoom(item.id); }}>
-          <RoomIcon room={item} size={44} />
-          <span className="mc-orow-name">{item.name}{item.official && <OfficialBadge />}</span>
-          <span className="mc-orow-go">{live ? "보기" : "미리 보기"}</span>
-          <small className="mc-orow-meta">{item.area}{item.official ? " · 조건 없이 참여" : ` · ${item.members}명`}{km !== undefined && Number.isFinite(km) ? ` · ${kmWord(km)}` : ""}</small>
-        </a>
-      </li>
-    );
-  }
-
+  const tkOther = (item: Room) => (
+    <li key={item.id} className="t3k-row">
+      <a className="t3k-row-in" href={roomHref(item.id)} onClick={(event) => { event.preventDefault(); openRoom(item.id); }}>
+        <Scene i={sceneOf(item.id)} size={52} />
+        <span className="t3k-t"><b>{item.name}</b><small>{item.area}{item.official ? "" : ` · ${item.members}명`}</small></span>
+        <span className="t3k-side"><span className="t3k-go">{live ? "보기" : "미리 보기"}</span></span>
+      </a>
+    </li>
+  );
   const left = (
-    <div className="mc-list">
-      <nav className="mt-tabs mc-tabs" aria-label="톡방 보기">
-        <button type="button" aria-current={tab === "mine" ? "page" : undefined} onClick={() => setTab("mine")}>내 톡방 <small>{myRooms.length}</small>{unread > 0 && <span className="mt-badge" aria-label={`안 읽은 톡 ${unread}`}>{unread}</span>}</button>
-        <button type="button" aria-current={tab === "find" ? "page" : undefined} onClick={() => setTab("find")}>방 찾기</button>
-      </nav>
-      {tab === "mine" ? (
-        <section aria-label="내 톡방">
-          {sortedMine.length > 0 ? <ul className="mc-mine">{sortedMine.map(mineRow)}</ul> : (
-            <div className="mc-none mc-none--col"><IcChat size={22} /><span>들어간 톡방 없음</span><button type="button" className={buttonClass({ size: "sm" })} onClick={() => setTab("find")}>내 주변 방 찾기</button></div>
-          )}
-          <RoomLimit used={crewJoined} run={runCount} limit={roomLimit} runLimit={runLimit} />
-          {!atLimit(crewJoined, roomLimit) && (
-            <button type="button" className="mc-slot" onClick={() => setTab("find")}>
-              <span><IcPlus size={18} /></span><b>{roomLimit === null ? "무제한" : `빈자리 ${roomLimit - crewJoined}개`}</b><small>내 주변 방 찾기</small>
-            </button>
-          )}
-        </section>
-      ) : (
-        <section aria-label="방 찾기">
-          <label className="mc-find">
-            <IcSearch size={16} />
-            <span className="sr-only">톡방 찾기</span>
-            <input id="mc-find" type="search" placeholder="방 이름·지역으로 찾기" value={query} onChange={(event) => setQuery(event.target.value)} />
-          </label>
-          {!q && (
-            <section className="mc-sec" aria-labelledby="mc-rec">
-              <div className="mc-sec-head"><h3 id="mc-rec">내 주변</h3><small>{HOME_NOW.label} 기준 · 가까운 순</small></div>
-              {nearRooms.length > 0 ? <ul className="mc-other">{nearRooms.map((entry) => otherRow(entry.item, entry.km))}</ul> : <p className="mc-none"><IcPin size={16} />40km 안 방 없음 · 방 만들기로 시작</p>}
-            </section>
-          )}
-          <section className="mc-sec" aria-labelledby="mc-region">
-            <div className="mc-sec-head"><h3 id="mc-region">{q ? `"${q}" 찾은 방` : "전국"}</h3><small>{q ? `${regionRooms.length}개` : "시·도 고르기"}</small></div>
-            {!q && (
-              <div className="mc-sido" role="group" aria-label="시·도 고르기">
-                {SIDO.map((item) => {
-                  const n = allRooms.filter((r) => r.sido === item.name && !joinedRooms.includes(r.id)).length;
-                  // 0개 시·도는 접는다(고른 칩은 남김). 3-1 B-5.
-                  if (n === 0 && region !== item.name) return null;
-                  return <button key={item.name} type="button" className="mt-fchip" data-zero={n === 0 || undefined} aria-pressed={region === item.name} onClick={() => setRegion(item.name)}>{item.name} <small>{n}</small></button>;
-                })}
-              </div>
-            )}
-            {regionRooms.length > 0 ? <ul className="mc-other">{regionRooms.map((item) => otherRow(item))}</ul> : (
-              <div className="mc-none mc-none--col">
-                <span>{q ? `"${q}" 톡방 없음` : `${region} 톡방 0개`}</span>
-              </div>
-            )}
-          </section>
+    <div className="t3k">
+      <div className="t3k-find">
+        <label className="t3k-search">
+          <IcSearch size={18} />
+          <span className="sr-only">톡방 찾기</span>
+          <input id="mc-find" type="search" placeholder="검색" value={query} onChange={(event) => setQuery(event.target.value)} />
+        </label>
+        <button type="button" className="t3k-new" aria-label="방 만들기" onClick={openCrew} disabled={state !== "normal"}><IcPlus size={20} /></button>
+      </div>
+      {mineShown.length > 0 && <ul className="t3k-list" aria-label="내 톡방">{mineShown.map(tkRow)}</ul>}
+      {!q && sortedMine.length === 0 && <p className="t3k-none">들어간 톡방이 없어요</p>}
+      {q && regionRooms.length > 0 && (
+        <section aria-labelledby="t3k-found">
+          <h2 id="t3k-found" className="t3k-cap">찾은 방</h2>
+          <ul className="t3k-list">{regionRooms.map(tkOther)}</ul>
         </section>
       )}
+      {q && mineShown.length + regionRooms.length === 0 && <p className="t3k-none">&ldquo;{q}&rdquo; 톡방이 없어요</p>}
     </div>
   );
   // ── 가운데: 대화 ──
@@ -705,15 +666,15 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
           extra={findBar}
         />
       ) : (
-        <header className="mc-chat-head">
+        <header className="mc-chat-head t3k-rhead">
           <button type="button" className="mc-back" onClick={leaveRoomWindow} aria-label="톡방 목록"><IcBack size={22} /></button>
-          <RoomIcon room={room} size={42} />
           <div className="mc-chat-t">
             <h2 id="mc-room-name">{room.name}</h2>
-            <p><span className="mc-type" data-type={room.type}>{room.type}</span>{room.official && <OfficialBadge />}{room.area}{room.official ? "" : ` · ${room.members}명`}{room.recruiting && <span className="mc-recruit">모집 중 {live ? room.members : 1}/{roomMin}명</span>}{!joined && <span className="mc-previewtag">{live ? "들어가기 전" : "미리 보기"}</span>}</p>
+            {room.recruiting && <p><span className="mc-recruit">모집 중 {live ? room.members : 1}/{roomMin}명 · {CREW_RECRUIT_DAYS}일 뒤 자동 닫힘</span></p>}
           </div>
-          <span className="mc-headtools">{headTools}</span>
-          <button type="button" className={`${buttonClass({ size: "sm" })} mc-infobtn`} aria-label="정보" aria-expanded={infoOpen} aria-controls="mc-info" onClick={() => setInfoOpen((value) => !value)}><IcInfo size={16} /><span className="mc-infobtn-t">정보</span></button>
+          <button type="button" className="t3k-dots" aria-label="더 보기" aria-haspopup="dialog" aria-expanded={moreOpen} onClick={() => setMoreOpen(true)}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9" /><circle cx="12" cy="12" r="1.9" /><circle cx="19" cy="12" r="1.9" /></svg>
+          </button>
           {findBar}
         </header>
       )}
@@ -778,7 +739,7 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
           )}
           {pickerOpen && <StickerPicker recent={recent} selected={stickerPick} onSelect={setStickerPick} onPick={sendSticker} onClose={() => { setPickerOpen(false); setStickerPick(null); }} blockedNote={myStreak >= STICKER_STREAK_MAX ? `이모티콘 연속 ${STICKER_STREAK_MAX}개까지 · 말 한 줄 뒤 다시` : undefined} />}
           <form className="mc-form" onSubmit={send}>
-            <button type="button" className="mc-emo" aria-expanded={pickerOpen} aria-label="이모티콘" title="이모티콘" onClick={() => { setPickerOpen((value) => !value); if (pickerOpen) setStickerPick(null); }}><IcSmile size={22} /></button>
+            <button type="button" className="mc-emo" aria-expanded={pickerOpen} aria-label="이모티콘" title="이모티콘" onClick={() => { setPickerOpen((value) => !value); if (pickerOpen) setStickerPick(null); }}><IcPlus size={22} /></button>
             <label className="sr-only" htmlFor="mc-input">{room.name}에 보낼 말</label>
             <input
               id="mc-input"
@@ -792,7 +753,7 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
               aria-invalid={blocked ? true : undefined}
               aria-describedby={blocked ? "mc-blocked" : undefined}
             />
-            <button type="submit" className="ui-btn ui-btn--primary mc-send" disabled={Boolean(blocked) || (Boolean(live) && busy) || (!draft.trim() && !stickerPick)} aria-label="보내기"><IcSend size={17} />{stealthOn ? "입력" : "보내기"}</button>
+            <button type="submit" className="ui-btn ui-btn--primary mc-send" disabled={Boolean(blocked) || (Boolean(live) && busy) || (!draft.trim() && !stickerPick)} aria-label="보내기"><IcSend size={20} />{stealthOn && "입력"}</button>
           </form>
         </div>
       ) : (
@@ -934,17 +895,14 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
 
   // ── 머리줄 ──
   const head = (
-    <div className="mc-head">
-      <WhereBar home={HOME_NOW} live={Boolean(live)} what="방" />
-      <header className="ui-head mc-uihead">
-        <div>
-          <h1 id="page-title">톡방</h1>
-        </div>
-        <div className="ui-head-actions">
-          <A className={buttonClass({})} href="/meet/"><IcCal size={16} />정모·피드</A>
-          <button type="button" className={buttonClass({ variant: "primary" })} onClick={openCrew} disabled={state !== "normal"}><IcPlus size={16} />방 만들기</button>
-        </div>
-      </header>
+    <div className="mc-head t3k-head">
+      <h1 id="page-title" className="sr-only">톡</h1>
+      <nav className="mt-tabs" aria-label="모임 보기">
+        <A href="/meet/">정모</A>
+        <A href="/meet/chat/" aria-current="page">톡{unread > 0 && <span className="mt-badge" aria-label={`안 읽은 톡 ${unread}`}>{unread}</span>}</A>
+        <BoardTabLink />
+        <A href="/meet/#feed">피드</A>
+      </nav>
       {live && <LiveStatus live={live} />}
     </div>
   );
@@ -1241,17 +1199,30 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
       <ReportActionModal target={reportAction} onClose={() => { setReportAction(null); setReportUrlDone(true); }} db={live ? live.db : null} onDone={() => setLogReload((n) => n + 1)} />
       {live && <LiveAppeal live={live} open={appealOpen} onClose={() => setAppealOpen(false)} />}
 
-      <Modal open={leaveOpen} onClose={() => setLeaveOpen(false)} title={room ? `${room.name}에서 나갈까요?` : "나가기"} labelledBy="mc-leave-title">
-        <ul className="mc-leave">
-          <li>내 목록에서 빠짐</li>
-          <li>정모 참석 유지</li>
-          <li>다시 들어오기 가능</li>
-        </ul>
-        <div className="mc-rep-acts">
-          <button type="button" className={buttonClass({ size: "lg" })} onClick={() => setLeaveOpen(false)}>취소</button>
-          <button type="button" className="ui-btn ui-btn--primary ui-btn--lg" onClick={() => { if (room) leave(room.id); setLeaveOpen(false); }}>나가기</button>
+      {moreOpen && room && (
+        <div className="t3k-sheet-wrap" onClick={(event) => { if (event.target === event.currentTarget) setMoreOpen(false); }}>
+          <div className="t3k-sheet" role="dialog" aria-modal="true" aria-label={`${room.name} 더 보기`} onKeyDown={(event) => { if (event.key === "Escape") setMoreOpen(false); }}>
+            <span className="t3k-grab" aria-hidden="true" />
+            <button type="button" className="t3k-sheet-x" aria-label="닫기" autoFocus onClick={() => setMoreOpen(false)}><IcClose size={20} /></button>
+            <button type="button" className="t3k-sheet-row" aria-pressed={quiet.includes(room.id)} onClick={() => { const on = !quiet.includes(room.id); setRoomQuiet(room.id, on); setMoreOpen(false); toast(on ? "알림을 껐어요" : "알림을 켰어요"); }}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6.25 16.25V11a5.75 5.75 0 1 1 11.5 0v5.25l1.5 1.75H4.75zM10 20.25a2 2 0 0 0 4 0" />{!quiet.includes(room.id) && <path d="M3.5 3.5l17 17" />}</svg>
+              {quiet.includes(room.id) ? "알림 켜기" : "알림 끄기"}
+            </button>
+            <button type="button" className="t3k-sheet-row" onClick={() => { setMoreOpen(false); setInfoOpen(true); }}><IcUsers size={20} />참여자<svg className="t3k-sheet-go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></button>
+            <button type="button" className="t3k-sheet-row" onClick={() => { setMoreOpen(false); setFindOpen(true); setFindQ(""); setFindAt(0); }}><IcSearch size={20} />대화 검색</button>
+            <button type="button" className="t3k-sheet-row" onClick={() => { setMoreOpen(false); setStealthOpen(true); }}><IcEyeOff size={20} />몰래 모드</button>
+            {joined && <button type="button" className="t3k-sheet-row t3k-sheet-out" onClick={() => { setMoreOpen(false); setLeaveOpen(true); }}><IcExit size={20} />방 나가기</button>}
+          </div>
         </div>
-      </Modal>
+      )}
+      {leaveOpen && room && (
+        <div className="m3-ask-wrap t3k-ask-wrap">
+          <div className="m3-ask" role="alertdialog" aria-modal="true" aria-labelledby="t3k-ask-h">
+            <h2 id="t3k-ask-h">방에서 나갈까요</h2>
+            <div><button type="button" className="m3-ask-yes" onClick={() => { leave(room.id); setLeaveOpen(false); }}>나가기</button><button type="button" className="m3-ask-no" autoFocus onClick={() => setLeaveOpen(false)}>취소</button></div>
+          </div>
+        </div>
+      )}
 
       <Modal open={Boolean(limitRoom)} onClose={() => setLimitFor(null)} title={`톡방 ${roomLimit}개가 다 찼어요`} labelledBy="mc-limit-title">
         {limitRoom && (
