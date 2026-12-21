@@ -327,6 +327,12 @@ try {
 
     // ── 장소 ──
     await open(page, "/places/");
+    if (width < 768) {
+      // 시안 2판 RaceC: 폰 코스 = 가까운 코스 줄(그림 · 이름 · 길이), 줄은 그 코스 쪽으로.
+      await page.locator(".pl3-row").first().waitFor();
+      assert.match(await page.locator(".pl3-row").first().getAttribute("href"), /^\/places\/[a-z-]+\/[^/]+\/$/, `${width}: 코스 줄 → 코스 쪽`);
+      assert.equal(await noOverflow(page), true, `${width}: 코스 목록 가로 스크롤`);
+    } { const mapBtn = page.locator(".pl3-map-btn").filter({ visible: true }); if (await mapBtn.count()) await mapBtn.click(); } // 시안 2판 RaceC: 폰은 목록 먼저 → [지도]
     assert.equal(await page.locator("svg[role='img']").first().isVisible(), true, `${width}: 장소 지도`);
     assert.equal(await noOverflow(page), true, `${width}: 장소 가로 스크롤`);
     if (width === 390 || width === 1440) await axe(page, `장소 ${width}`);
@@ -443,7 +449,7 @@ try {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
     await stubWeather(context);
     const page = await context.newPage();
-    await open(page, "/places/");
+    await open(page, "/places/"); { const mapBtn = page.locator(".pl3-map-btn").filter({ visible: true }); if (await mapBtn.count()) await mapBtn.click(); } // 시안 2판 RaceC: 폰은 목록 먼저 → [지도]
     assert.equal(await page.locator(".sh-tabs").getByText("전체").count(), 0, "아래 탭에 전체 없음");
     // 손님: 프로필 동그라미 = 로그인. "나" 화면은 주소로 바로(회원은 프로필 한 번).
     assert.equal(await page.locator('.sh-top .sh-me[href="/login/"]').count(), 1, "손님 프로필 → 로그인");

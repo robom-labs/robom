@@ -81,7 +81,7 @@ async function withPage(width, height, run, { naver = "off" } = {}) {
 try {
   // ── 장소: 휠 바로 확대 · 끌기 · 두 번 눌러 · 단추 · 키보드 · 배율별 보기 · 목록 따라 바뀜 · 주소 저장 ──
   await withPage(1440, 900, async (page) => {
-    await open(page, "/places/");
+    await open(page, "/places/"); { const mapBtn = page.locator(".pl3-map-btn").filter({ visible: true }); if (await mapBtn.count()) await mapBtn.click(); } // 시안 2판 RaceC: 폰은 목록 먼저 → [지도]
     await page.waitForSelector(".pl-map .kmap[data-zoom]");
     // §54 내 위치 먼저: 위치를 못 받으면(시험 브라우저는 위치 권한 없음) 서울 근처 코스부터, 지도도 서울 가까이.
     await page.waitForFunction(() => /서울 근처/.test(document.querySelector(".pl-count")?.textContent ?? ""));
@@ -285,7 +285,7 @@ try {
 
   // ── 휴대폰: 깨지지 않음(가로 넘침 없음, 단추 보임) ──
   await withPage(390, 844, async (page) => {
-    await open(page, "/places/");
+    await open(page, "/places/"); { const mapBtn = page.locator(".pl3-map-btn").filter({ visible: true }); if (await mapBtn.count()) await mapBtn.click(); } // 시안 2판 RaceC: 폰은 목록 먼저 → [지도]
     await page.waitForSelector(".pl-map .kmap[data-zoom]");
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true, "390 가로 넘침");
     assert.equal(await page.locator('.pl-map .mapux-btn[aria-label="확대"]').isVisible(), true, "390 확대 단추");

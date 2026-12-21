@@ -92,3 +92,4 @@
 /* 글자 맞춤: 「접수 중」 꼬리표는 한 줄로, 긴 대회 이름은 마지막 줄에 한 낱말만 남지 않게. */
 .r3-open { white-space: nowrap; }
 .r3-name b { text-wrap: pretty; }
+.r3-name small { text-wrap: pretty; }
