@@ -142,7 +142,7 @@ export function MeetBoard() {
   const findParam = useQueryParam("find") === "1";
   const [crewView, setCrewView] = useState<"find" | "closed" | Crew | null>(null);
   const preview = meetPreview(clock);
-  const crews: Crew[] = src.live ? [] : byDistance(preview.ROOMS.filter((room) => (room.type === "크루" || room.type === "동네") && !room.official), HOME, (room) => room.area)
+  const crews: Crew[] = src.live ? [] : byDistance(preview.ROOMS.filter((room) => (room.type === "크루" || room.type === "동네") && !room.official && !PREVIEW_JOINED_ROOMS.includes(room.id)), HOME, (room) => room.area)
     .map(({ item }) => crewOf(item, preview.findMeet)).filter((crew): crew is Crew => crew !== null).slice(0, 3);
   const crewJoined = (id: string) => previewRooms.joined.includes(id);
   const crewJoin = (id: string) => { if (askLogin("모임에 들어가려면")) return; setPreviewRooms((prev) => ({ ...prev, joined: prev.joined.includes(id) ? prev.joined : [...prev.joined, id] })); };
