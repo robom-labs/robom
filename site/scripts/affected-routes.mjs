@@ -265,7 +265,7 @@ export async function affected({ changed, base }) {
   }
 
   const known = Object.keys(SCRIPT_ROUTES);
-  const present = walk("scripts", /^e2e-page-[\w-]+\.mjs$/).map((path) => path.slice("scripts/".length)).sort();
+  const present = walk("scripts", /^e2e-page-[\w-]+\.mjs$/).filter((path) => !path.startsWith("scripts/retired/")).map((path) => path.slice("scripts/".length)).sort();
   if (full) return { mode: "full", reason: reasons.slice(0, 5).join(" · "), changed, routes: [], scripts: present, templates: [] };
   if (!renders || (!routes.size && !scripts.size)) return { mode: "none", reason: "화면에 닿는 변경 없음", changed, routes: [], scripts: [], templates: [] };
   for (const script of present) {
