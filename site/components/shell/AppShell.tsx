@@ -8,14 +8,14 @@ import { SITE_BUILD_SHA, SITE_VERSION } from "@/app/app-data";
 import "@/components/auth/auth.css";
 import "@/components/notice/terms-notice.css";
 import { MemberGate } from "@/components/auth/MemberGate";
-import { MemberHint } from "@/components/auth/SessionHint";
 import { ShellAccount } from "@/components/auth/ShellAuth";
 import { PREMIUM_STATUS_SHORT, PREMIUM_VISIBLE, SUPPORT_EMAIL } from "@/lib/site";
 import { RobomLogo, RobomMascot } from "../brand/RobomLogo";
 import { NavIcon, UtilIcon } from "../nav-icons";
 import { A } from "../ui/A";
-import { NAV_ALL, NAV_GROUPS, isOn, type NavItem, type NavKey } from "./nav";
-import { PHONE_TABS, PHONE_TAB_CENTER, phoneTabLabel } from "./phone-tabs";
+import { NAV_ALL, NAV_SIDE, isOn, type NavItem, type NavKey } from "./nav";
+import { PHONE_RUN_AT, PHONE_RUN_HREF, PHONE_TABS, phoneTabLabel } from "./phone-tabs";
+import { SideMe } from "./SideMe";
 import { ProfileButton } from "./ProfileButton";
 import { SubLinks } from "./SubLinks";
 import { MenuIcon } from "./MenuIcon";
@@ -23,7 +23,6 @@ import { NotifyBell } from "./NotifyBell";
 import { OverlayButton, ShortcutHint } from "./OverlayButton";
 import { OfflineBand } from "@/components/states/States";
 import { TermsNoticeBand } from "@/components/notice/TermsNoticeBand";
-import { PreviewBanner } from "./PreviewBanner";
 import { RegionPill } from "./RegionPill";
 import { ShellOverlays } from "./ShellOverlays";
 import AccountSync from "@/components/account/AccountSync";
@@ -69,20 +68,19 @@ export function AppShell({ active, children, preview = false, bleed = false, mai
   return (
     <div className="sh">
       <aside className="sh-side" aria-label="로봄 메뉴">
-        <A className="sh-brand" href="/" aria-label="로봄 첫 화면">
-          <RobomLogo className="wm-full" width={98} title={null} />
-          <RobomMascot className="wm-rail" height={40} />
-          <small>러닝 코치</small>
-        </A>
+        <SideMe current={active === "me"} />
         <div className="sh-scroll">
-          {NAV_GROUPS.map((group) => (
-            <nav key={group.label} className="sh-grp" aria-label={group.label}>
-              <div className="sh-cap" aria-hidden="true">{group.label}</div>
-              {group.items.map((entry) => <NavLink key={entry.key} item={entry} active={active} />)}
+          {NAV_SIDE.map((group, index) => (
+            <nav key={index} className="sh-grp" aria-label={index === 0 ? "메뉴" : "도움"}>
+              {group.map((entry) => <NavLink key={entry.key} item={entry} active={active} />)}
             </nav>
           ))}
         </div>
         <div className="sh-sfoot">
+          <A className="sh-brand" href="/" aria-label="로봄 첫 화면">
+            <RobomLogo className="wm-full" width={76} title={null} />
+            <RobomMascot className="wm-rail" height={32} />
+          </A>
           <nav className="sh-slinks" aria-label="앱">
             <OverlayButton overlay="phone" className="sh-phone" aria-label="로봄 앱 받기: QR 보기"><UtilIcon name="phone" size={16} /><span>앱 받기</span></OverlayButton>
           </nav>
@@ -104,8 +102,7 @@ export function AppShell({ active, children, preview = false, bleed = false, mai
             {PREMIUM_VISIBLE && <A className="sh-pm" href="/premium/" aria-label={`프리미엄 · ${PREMIUM_STATUS_SHORT}`} aria-current={active === "premium" ? "page" : undefined}><NavIcon name="premium" on size={17} />프리미엄<span>{PREMIUM_STATUS_SHORT}</span></A>}
           </div>
         </header>
-        {preview && <MemberHint />}
-        {preview && <PreviewBanner />}
+        {/* 시안 2판: 미리 보기 띠는 그리지 않는다(손님은 왼쪽 위 사람 동그라미 → 로그인). */}
         <OfflineBand />
         {termsNotice && <TermsNoticeBand />}
         <main id="main" className={`sh-page${bleed ? " sh-page--bleed" : ""}${mainClassName ? ` ${mainClassName}` : ""}`}>{preview && active ? <MemberGate page={active}>{children}</MemberGate> : children}</main>
@@ -114,15 +111,16 @@ export function AppShell({ active, children, preview = false, bleed = false, mai
 
       {/* 휴대폰 아래 5칸(⑲ 62-2 · 시안 Top): 오늘 · 훈련 · 기록(가운데 코랄) · 대회 · 모임. "전체"는 머리줄 프로필 → "나"로 합쳤다. 손님도 다섯 칸 모두 열린다. */}
       <nav className="sh-tabs" aria-label="아래 메뉴">
-        {tabs.map((entry) => {
+        {tabs.flatMap((entry, index) => {
           const on = isOn(entry, active);
-          const center = entry.key === PHONE_TAB_CENTER;
-          return (
-            <A key={entry.key} href={entry.href} aria-current={on ? "page" : undefined} className={center ? "sh-tab-rec" : undefined}>
-              <span className="sh-tab-ic">{center ? <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true" focusable="false"><path d="M12 5.5v13M5.5 12h13" /></svg> : <MenuIcon item={entry} on={on} size={28} />}</span>
+          const link = (
+            <A key={entry.key} href={entry.href} aria-current={on ? "page" : undefined}>
+              <span className="sh-tab-ic"><MenuIcon item={entry} on={on} size={24} /></span>
               <span className="sh-tab-lb">{phoneTabLabel(entry)}</span>
             </A>
           );
+          // 가운데 ▶: 오늘 할 것 시작(휴대폰 타이머)
+          return index === PHONE_RUN_AT ? [<A key="run" href={PHONE_RUN_HREF} className="sh-tab-run" aria-label="오늘 훈련 시작"><span className="sh-tab-ic"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /></svg></span></A>, link] : [link];
         })}
       </nav>
       <ShellOverlays active={active} />

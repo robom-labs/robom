@@ -2,8 +2,9 @@
 import type { Metadata } from "next";
 import { AppShell } from "@/components/shell";
 import { pageMeta } from "@/lib/seo";
-import { TodayScreen } from "./TodayScreen";
+import { TodayV3 } from "./TodayV3";
 import "./today.css";
+import "./today-v3.css";
 import "@/components/kit/kit.css"; // ㉑ 키트 CSS 는 쪽에서만 부른다(부품이 여럿 부르면 CSS 만 든 조각 → 배포 404, tests/css-chunk).
 
 export const metadata: Metadata = pageMeta({
@@ -16,7 +17,7 @@ export const metadata: Metadata = pageMeta({
 export default function TodayPage() {
   return (
     <AppShell active="today" preview termsNotice>
-      <TodayScreen />
+      <TodayV3 />
     </AppShell>
   );
 }

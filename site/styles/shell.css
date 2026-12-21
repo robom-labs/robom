@@ -274,3 +274,47 @@ html[data-robom-app] .sh-tabs { display: none; }
 html[data-robom-app] .sh-side { display: none; }
 html[data-robom-app] .sh-main { margin-left: 0; }
 html[data-robom-app] [data-overlay="phone"], html[data-robom-app] [data-app-off], html[data-robom-app] .rd-phone, html[data-robom-app] .plan-send-note { display: none !important; }
+
+/* ══ 시안 2판(아침 트랙, 12/21) 틀 ══
+   폰: 왼쪽 위 내 사진 · 가운데 로봄 · 오른쪽 종 / 아래 탭 오늘 · 훈련 · ▶ · 대회 · 모임.
+   PC · 태블릿: 왼쪽 메뉴 맨 위 큰 내 사진 · 이름, 묶음 이름 없음, 아래 로고 · 앱 받기. 윗줄은 종 하나(날짜 · 동네는 각 화면 머리에). */
+:root { --sunk: #f5f0ea; }
+.mp { position: relative; display: inline-grid; place-items: center; flex: none; border-radius: 50%; overflow: hidden; background: #fff; }
+.mp img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mp[data-ring] { overflow: visible; }
+.mp[data-ring] > svg, .mp[data-ring] > img { border-radius: 50%; box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--coral-strong); }
+.mp-guest { box-shadow: inset 0 0 0 1.5px var(--line); color: var(--navy); }
+.sh-sme { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 14px 12px 18px; border-radius: 16px; flex: none; }
+.sh-sme b { font-size: 20px; line-height: 28px; font-weight: 800; color: var(--navy); letter-spacing: -.02em; }
+.sh-sme:hover { background: #f8f3ef; }
+.sh-side .sh-grp + .sh-grp { margin-top: 12px; padding-top: 12px; box-shadow: inset 0 1px 0 var(--line); }
+.sh-side .sh-it { border-radius: 14px; font-size: 16px; font-weight: 500; color: var(--navy); }
+.sh-side .sh-it[aria-current="page"], .sh-side .sh-it[aria-current="true"] { background: var(--coral-tint); color: var(--coral-ink); font-weight: 800; box-shadow: none; }
+.sh-sfoot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sh-sfoot .sh-brand { height: 40px; padding: 0 6px; }
+.sh-sfoot .sh-who { display: none; }
+@media (min-width: 768px) {
+  .sh-top { background: transparent; box-shadow: none; justify-content: flex-end; }
+  @supports (backdrop-filter: blur(8px)) { .sh-top { backdrop-filter: none; } }
+  .sh-top-brand, .sh-find, .sh-wx, .sh-me { display: none !important; }
+  .sh-top .nb { display: block; }
+}
+@media (min-width: 768px) and (max-width: 1279px) { .sh-sme { align-items: center; padding: 10px 0 14px; } .sh-sme b { display: none; } .sh-sme .mp { width: 44px !important; height: 44px !important; } .sh-sme .mp svg, .sh-sme .mp img { width: 44px; height: 44px; } .sh-sfoot .sh-slinks { display: none; } }
+@media (max-width: 767px) {
+  .sh-top { height: 56px; padding: 0 6px 0 12px; justify-content: space-between; background: rgba(255, 253, 249, .96); box-shadow: none; }
+  .sh-top-r { display: contents; }
+  .sh-top .sh-me { order: -1; }
+  .sh-top-brand { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+  .sh-top .sh-wx { display: none; }
+  .sh-top .nb { display: block; }
+  .sh-tabs { background: #fffdf9; box-shadow: 0 -1px 0 var(--line); }
+  .sh-tabs a { color: var(--navy); }
+  .sh-tab-ic { width: 24px; height: 24px; }
+  .sh-tab-lb { font-size: 13px; font-weight: 500; }
+  .sh-tabs a[aria-current="page"]::after { display: none; }
+  .sh-tabs a[aria-current="page"] { color: var(--coral-ink); }
+  .sh-tabs .sh-tab-run { justify-content: flex-start; }
+  .sh-tabs .sh-tab-run .sh-tab-ic { display: grid; place-items: center; width: 56px; height: 56px; margin-top: -14px; border-radius: 50%; background: var(--coral-strong); color: #fff; box-shadow: 0 6px 16px rgba(217, 61, 34, .32), 0 0 0 4px #fffdf9; }
+}
+/* 시안 2판: 종은 테두리 없이 아이콘만 */
+.sh-top .sh-bell { background: transparent; box-shadow: none; border: 0; width: 44px; height: 44px; color: var(--navy); }

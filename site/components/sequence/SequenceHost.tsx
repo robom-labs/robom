@@ -11,7 +11,7 @@ import { todayInKorea } from "@/lib/dates";
 import { continueToday, keepMinutes, lineKey, newSequence, parseSeq, resumeCard, sameLine, SEQ_STORAGE_KEY, stopHere, subscribeSeq, todayLineDate, type SeqState } from "@/lib/sequence";
 import { stepRows } from "@/lib/train-week/item";
 import { abilityOf, readSettings, type Ability } from "@/lib/train-week/settings";
-import { composeToday } from "@/lib/train-week/today";
+import { composeToday, todayLineId } from "@/lib/train-week/today";
 import { readMe } from "@/lib/me-values";
 import { readDisplayPrefs } from "@/lib/prefs/display";
 import { isPhone, usePhone } from "@/lib/use-phone";
@@ -52,7 +52,8 @@ function takeRunParam() {
   if (!id) return null;
   url.searchParams.delete("run");
   window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
-  return id;
+  // 아래 탭 가운데 ▶ 는 날짜 없이 ?run=today 로 와요 → 오늘 할 것.
+  return id === "today" ? todayLineId(todayInKorea()) : id;
 }
 
 /** 펼친 러닝 줄: 훈련 화면의 훈련 순서와 같은 글(구간 · 사이 · 페이스). */

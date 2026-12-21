@@ -1,14 +1,14 @@
 /* 로봄 디자인 토큰 (PC_BRIEF §3). 색·그림자·둥글기는 여기 값만 쓴다. */
 :root {
   color-scheme: light;
-  --bg: #fff9f5;
+  --bg: #fffdf9;
   --card: #fff;
-  --line: #f1e6de;
+  --line: #ebe5de;
   --line-2: #efe6df;
   --line-soft: #f4ece6;
   --hover: #fffaf7;
-  --navy: #1d3047;
-  --sub: #5c6b80;
+  --navy: #1c2533;
+  --sub: #667080;
   /* 꾸밈·자리표시용. 읽어야 하는 글에는 쓰지 않는다(대비 부족). */
   --faint: #9aa7b8;
   --coral: #f35f46;

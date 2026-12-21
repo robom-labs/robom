@@ -1,0 +1,92 @@
+/* 오늘(시안 2판 TodayA · TodayB · PcA). 글자 6단계(13 · 14 · 16 · 20 · 24 · 큰 숫자)만. 가운뎃점 · 풀이 글 없음. */
+.t3 { --t3-sunk: #f5f0ea; display: flex; flex-direction: column; gap: 12px; color: var(--navy); }
+.t3-main { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.t3-head { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.t3-date { margin: 0; font-size: 14px; line-height: 20px; color: var(--sub); }
+.t3-now { display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 12px; border-radius: 18px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line); font-size: 14px; font-weight: 700; color: var(--navy); }
+.t3-dong { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 10px 0 8px; border-radius: 18px; background: var(--t3-sunk); font-size: 14px; font-weight: 700; color: var(--navy); }
+.t3-top { display: flex; flex-direction: column; gap: 12px; }
+.t3-hero { display: flex; align-items: flex-end; justify-content: space-between; padding: 0 4px 8px; }
+.t3-temp { font-size: 128px; line-height: 1; color: var(--navy); letter-spacing: -2px; }
+.t3-sky { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; padding-bottom: 10px; }
+.t3-sky-ic { color: #e8a21a; }
+.t3-sky b { font-size: 20px; line-height: 28px; font-weight: 800; }
+.t3-sky span { font-size: 14px; line-height: 20px; color: var(--sub); }
+.t3-best { display: none; }
+.t3-vals { order: 3; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.t3-vals li { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; height: 72px; border-radius: 18px; background: var(--t3-sunk); }
+.t3-vals li span { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; line-height: 18px; color: var(--sub); }
+.t3-vals li b { font-size: 16px; line-height: 24px; font-weight: 700; }
+.t3-vals li b[data-good] { color: var(--green-ink); }
+.t3-main > .t3-top { display: contents; }
+.t3-main > .t3-head { order: 0; } .t3-hero { order: 1; } .t3-rail--phone { order: 2; } .t3-strip-phone { order: 3; } .t3-vals { order: 4; }
+.t3-rail { position: relative; display: flex; align-items: center; width: 100%; padding: 16px 32px 12px 18px; border-radius: 18px; background: var(--t3-sunk); text-align: left; cursor: pointer; }
+.t3-rail-art { flex: 1; min-width: 0; display: flex; justify-content: center; }
+.t3-rail-go { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: var(--sub); }
+.t3-rail--pc, .t3-strip-pc, .t3-side { display: none; }
+.t3-hours { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.t3-h { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; height: 112px; border-radius: 18px; background: var(--t3-sunk); color: var(--navy); box-shadow: inset 0 0 0 2px transparent; }
+.t3-h span { font-size: 13px; line-height: 18px; color: var(--sub); }
+.t3-h svg { color: #e8a21a; }
+.t3-h b { font-size: 16px; line-height: 24px; font-weight: 700; }
+.t3-h[aria-pressed="true"] span { color: var(--navy); font-weight: 800; }
+.t3-h[data-best] { box-shadow: inset 0 0 0 2px var(--coral-strong); background: #fff; }
+.t3-h[data-picked] { background: var(--navy); color: #fff; box-shadow: none; }
+.t3-h[data-picked] span { color: #fff; }
+.t3-wait { display: grid; gap: 12px; }
+.t3-wait i { display: block; height: 120px; border-radius: 18px; background: var(--t3-sunk); }
+.t3-fail { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 20px; border-radius: 18px; background: var(--t3-sunk); font-size: 16px; }
+.t3-retry { height: 44px; padding: 0 18px; border-radius: 22px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line); font-weight: 700; }
+/* 옷차림 자세히 */
+.t3-sheet { position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; background: var(--bg); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.t3-sheet-top { display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 16px 0 6px; padding-top: env(safe-area-inset-top, 0px); }
+.t3-sheet-top b { font-size: 20px; font-weight: 800; }
+.t3-back { display: grid; place-items: center; width: 44px; height: 44px; color: var(--navy); }
+.t3-sheet-t { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 16px; font-weight: 700; }
+.t3-sheet-t svg { color: #e8a21a; }
+.t3-sheet-in { flex: 1; overflow: auto; padding: 8px 16px 24px; display: flex; flex-direction: column; gap: 8px; max-width: 560px; width: 100%; margin: 0 auto; }
+.t3-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 124px; border-radius: 18px; background: var(--t3-sunk); font-size: 14px; color: var(--navy); }
+.t3-tile--big { min-height: 220px; font-size: 16px; font-weight: 700; }
+.t3-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+/* PC · 태블릿 */
+@media (min-width: 1024px) {
+  .t3 { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: start; }
+  .t3-main > .t3-top { display: grid; grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: auto auto; gap: 12px 24px; align-items: center; }
+  .t3-top .t3-hero { grid-row: 1 / span 2; justify-content: flex-start; gap: 16px; align-items: center; }
+  .t3-temp { font-size: 168px; }
+  .t3-sky { align-items: flex-start; }
+  .t3-best { display: flex; align-items: center; gap: 12px; height: 80px; padding: 0 20px; border-radius: 18px; background: #fff; box-shadow: inset 0 0 0 2px var(--coral-strong); color: var(--navy); text-align: left; }
+  .t3-best svg { color: #e8a21a; }
+  .t3-best span { display: flex; flex-direction: column; }
+  .t3-best small { font-size: 13px; color: var(--sub); }
+  .t3-best b { font-size: 20px; font-weight: 800; }
+  .t3-best .t3-best-t { margin-left: auto; }
+  .t3-top .t3-vals { grid-template-columns: 1fr; gap: 0; padding: 4px 16px; border-radius: 18px; background: var(--t3-sunk); }
+  .t3-top .t3-vals li { flex-direction: row; justify-content: space-between; height: 40px; background: none; }
+  .t3-rail--phone, .t3-strip-phone { display: none; }
+  .t3-rail--pc { display: flex; order: 5; padding: 28px 48px 20px 28px; }
+  .t3-strip-pc { display: block; order: 6; padding: 12px; border-radius: 18px; background: var(--t3-sunk); overflow-x: auto; }
+  .t3-hours--pc { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(48px, 1fr); gap: 4px; }
+  .t3-hours--pc .t3-h { height: 88px; background: transparent; gap: 4px; }
+  .t3-hours--pc .t3-h[data-best] { background: #fff; }
+  .t3-hours--pc .t3-h[data-picked] { background: var(--navy); }
+  .t3-side { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 72px; }
+  .t3-card { display: flex; flex-direction: column; gap: 12px; padding: 18px 16px; border-radius: 18px; background: var(--t3-sunk); color: var(--navy); }
+  .t3-card > small { font-size: 13px; color: var(--sub); }
+  .t3-week ol { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; }
+  .t3-week li { display: grid; grid-template-columns: 22px 28px 12px 1fr auto; align-items: center; gap: 6px; height: 40px; padding: 0 10px; border-radius: 12px; font-size: 14px; }
+  .t3-week li[data-today] { background: #fff; }
+  .t3-week li b { font-weight: 800; }
+  .t3-week .t3-d { color: var(--sub); font-size: 13px; }
+  .t3-week i { width: 10px; height: 10px; border-radius: 50%; }
+  .t3-week i[data-rest] { box-shadow: inset 0 0 0 1.5px #c9c2ba; }
+  .t3-week .t3-k { font-size: 16px; font-weight: 700; }
+  .t3-week .t3-a { color: var(--sub); font-size: 13px; }
+  .t3-race > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .t3-race .num { font-size: 48px; line-height: 1; white-space: nowrap; flex: none; }
+  .t3-race span { min-width: 0; text-align: right; }
+  .t3-race span { display: flex; flex-direction: column; align-items: flex-end; }
+  .t3-race span b { font-size: 16px; font-weight: 800; }
+  .t3-race span small { font-size: 13px; color: var(--sub); }
+}
+@media (max-width: 389px) { .t3-temp { font-size: 108px; } .t3-h { height: 100px; } }
