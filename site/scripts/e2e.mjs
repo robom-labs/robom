@@ -499,8 +499,12 @@ try {
     assert.equal(await asks(), 0, "첫 화면: 들어와도 위치를 묻지 않음");
     assert.equal(await page.locator(".loc-notice").count(), 0, "물음창 옆 안내 띠 없음");
     assert.equal(await page.locator(".ld-score .loc-chip").count(), 0, "점수 카드에 위치 줄 없음(⑯ — 위치는 윗줄 알약)");
+    // 시안 2판 FrameA: 윗줄 알약은 숨김 → 오늘 화면으로 가서 동네 칩으로 연다(첫 화면 · 오늘 모두 위치를 묻지 않음).
+    await open(page, "/today/");
+    await page.waitForTimeout(600);
+    assert.equal(await asks(), 0, "오늘 화면: 들어와도 위치를 묻지 않음");
     // 윗줄 알약 → 동네 고르기 3판. 설명 글은 맨 아래 "위치 약관 ⓘ" 안에만(무엇을 기억하는지 · 약관). 열어도 아직 묻지 않음.
-    await page.locator(".sh-wx").click();
+    await page.locator("main .t3-dong, .sh-wx").filter({ visible: true }).first().click(); // 시안 2판 FrameA: 윗줄 알약 숨김 → 오늘 화면 동네 칩
     await page.waitForSelector("dialog[open] .rg-find");
     assert.equal(await asks(), 0, "창을 열어도 묻지 않음");
     assert.equal(await page.locator("dialog[open] .rg-info-pop").count(), 0, "설명 글은 눌렀을 때만");
@@ -563,7 +567,7 @@ try {
     assert.equal(await page.locator('.sh-wx[data-mode="home"]').count(), 1, "알약 = 내 동네");
     assert.doesNotMatch(await page.evaluate(() => JSON.stringify({ ...localStorage })), /37\.49|126\.86/, "고정해도 좌표 없음");
     // 거절: 기억하고, 다음엔 "켜는 법"으로.
-    await page.locator(".sh-wx").click();
+    await page.locator("main .t3-dong, .sh-wx").filter({ visible: true }).first().click(); // 시안 2판 FrameA: 윗줄 알약 숨김 → 오늘 화면 동네 칩
     await page.locator("dialog[open] .rg-no").click();
     await page.locator("dialog[open] .rg-find").click();
     await page.waitForFunction(() => window.__locAsks === 2);

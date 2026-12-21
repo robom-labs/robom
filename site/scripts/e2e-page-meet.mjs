@@ -393,7 +393,9 @@ try {
       }
       if ([1440, 390, 360].includes(width)) {
         // 방 안 대화 검색(카톡 돋보기): 찾은 수 · 위로/아래로 · 닫으면 표시 없음.
-        await page.locator(".mc-findbtn").click();
+        // 시안 2판 MeetC: 머리 ⋯ → 아래 판 [대화 검색]
+        await page.locator(".t3k-dots").filter({ visible: true }).first().click();
+        await page.locator('.t3k-sheet-row:has-text("대화 검색")').click();
         await page.locator("#mc-find-in").fill("6:00");
         await page.waitForFunction(() => document.querySelectorAll(".mc-list > li[data-hit]").length >= 2);
         assert.match(await page.locator(".mc-rfind-n").innerText(), /^1\/\d+$/, `${width}: 찾은 수`);

@@ -258,7 +258,7 @@ try {
     await openBoard(page, "/train/");
     await tabs(page).getByRole("tab", { name: "내 플랜", exact: true }).click();
     await markDays(page, [today]);
-    assert.match(await dayText(page, today), /(\d+분 템포런|템포런\s*\d+분)[\s\S]*(코어|근력)/, `${width}: /train/ 에서도 같은 오늘`);
+    assert.match(await dayText(page, today), /(\d+분\s*템포런|템포런\s*\d+분)[\s\S]*(코어|근력)/, `${width}: /train/ 에서도 같은 오늘`);
     assert.deepEqual(errors, [], `${width}: 콘솔 오류 · 400 넘는 응답 ${JSON.stringify(http)}`);
     await context.close();
   }
