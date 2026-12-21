@@ -402,7 +402,7 @@ test("방침 표 지우는 때 = 로그아웃 동작: 로그아웃 때 지우지
   const row = (name) => [...policyRowOf(name)];
   assert.deepEqual(row("robom:plan:v2"), ["robom:plan:v2", `내 플랜(목표, 기간, 주차별 훈련, 했어요·못 했어요, 바뀐 것) · 이 기기에 저장 · ${NEXT}부터 로그인하면 계정에도 저장`, "로그아웃하거나 사이트 데이터를 지울 때"]);
   assert.deepEqual(row("robom:me:v1"), ["robom:me:v1", `내 몸 값(몸무게·나이·최대 심박·안정 심박·최근 대회 기록·수준) · 이 기기에 저장 · 최근 대회 기록만 ${NEXT}부터 로그인하면 계정에도 저장(옛 이름 robom:level:v1도 같이 지움)`, "로그아웃하거나 사이트 데이터를 지울 때"]);
-  assert.deepEqual(row("robom:train-week:v1"), ["robom:train-week:v1", `훈련 화면 설정(기록 방식·거리마다 목표·한 번에 달리는 분·주 몇 번·오늘 시간·준비 운동과 마무리·오늘 고른 훈련표) · 이 기기에 저장 · ${NEXT}부터 로그인하면 계정에도 저장`, "로그아웃하거나 사이트 데이터를 지울 때"]);
+  assert.deepEqual(row("robom:train-week:v1"), ["robom:train-week:v1", `훈련 화면 설정(기록 방식·거리마다 목표·한 번에 달리는 분·주 몇 번·오늘 시간·준비 운동과 마무리·오늘 고른 훈련표·내가 만든 훈련) · 이 기기에 저장 · ${NEXT}부터 로그인하면 계정에도 저장`, "로그아웃하거나 사이트 데이터를 지울 때"]);
   // 12/14 정정 줄(전 → 후): 옛 이름 고침 · 신호 이름 뺌 · 지우는 때 바로잡음.
   assert.deepEqual(row("robom:insights:taste:v1"), ["robom:insights:taste:v1", "사전 체험으로 연 분석 칸(옛 이름 robom:train:taste:v1도 같이 지움)", "로그아웃하거나 사이트 데이터를 지울 때"]);
   assert.deepEqual(row("robom:premium-notify:v1"), ["robom:premium-notify:v1", "오픈 알림 받기 표시", "로그아웃하거나 사이트 데이터를 지울 때"]);

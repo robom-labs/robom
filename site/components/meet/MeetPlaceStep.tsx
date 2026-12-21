@@ -28,7 +28,7 @@ export function placesNear(pin: LatLng, km: number, list: readonly Place[] = PLA
 }
 export const nameOk = (name: string) => { const n = [...name.trim()].length; return n >= PLACE_NAME_MIN && n <= PLACE_NAME_MAX; };
 
-export function MeetPlaceStep({ draft, setDraft, hintOn, onNext }: { draft: PlaceDraft; setDraft: Dispatch<SetStateAction<PlaceDraft>>; hintOn: boolean; onNext: () => void }) {
+export function MeetPlaceStep({ draft, setDraft, hintOn, onNext, nextLabel = "다음" }: { draft: PlaceDraft; setDraft: Dispatch<SetStateAction<PlaceDraft>>; hintOn: boolean; onNext: () => void; nextLabel?: string }) {
   const here = useHere();
   const [query, setQuery] = useState("");
   // 이름을 사람이 썼나(2단계에서 돌아오면 쓴 이름 그대로 — 핀이 멈춰도 덮지 않음).
@@ -118,7 +118,7 @@ export function MeetPlaceStep({ draft, setDraft, hintOn, onNext }: { draft: Plac
         </label>
       )}
       {!ok && <p id="mc1-name-why" className="mt-create-block" role="status">장소 이름 {PLACE_NAME_MIN}~{PLACE_NAME_MAX}자</p>}
-      <button type="button" className="ui-btn ui-btn--primary ui-btn--lg ui-btn--block mc1-next" disabled={!ok} onClick={onNext}>다음</button>
+      <button type="button" className="ui-btn ui-btn--primary ui-btn--lg ui-btn--block mc1-next" disabled={!ok} onClick={onNext}>{nextLabel}</button>
     </div>
   );
 }

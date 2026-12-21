@@ -217,11 +217,11 @@ try {
       assert.equal(await noOverflow(page), true, `${width}: 손님 글 가로 넘침`);
       if (width !== 820) await axe(page, `손님 글 ${width}`);
 
-      // 모임 화면 탭 줄: 정모 · 게시판 · 피드 · 3칸 [피드] → 모임 피드 탭.
+      // 모임 화면 탭 줄(시안 2판 MeetA): 정모 · 톡 · 피드 3칸. 게시판에서 [피드] → 모임 피드 탭.
       await open(page, "/meet/", ".mt-tabs");
-      await page.locator('.mt-tabs a[href="/board/"]').waitFor();
+      await page.locator('.mt-tabs a[href="/meet/chat/"]').waitFor();
       const tabs = await page.locator(".mt-tabs > *").allInnerTexts();
-      assert.deepEqual(tabs.map((label) => label.replace(/\s+\d+$/, "").trim()), ["정모", "게시판", "피드"], `${width}: 모임 탭 줄`);
+      assert.deepEqual(tabs.map((label) => label.replace(/\s*\d+$/, "").trim()), ["정모", "톡", "피드"], `${width}: 모임 탭 줄`);
       await open(page, "/board/", ".bd-meetsw");
       await page.locator('.bd-meetsw a:has-text("피드")').click();
       await page.waitForURL(/\/meet\/#feed$/);

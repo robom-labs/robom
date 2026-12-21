@@ -191,16 +191,18 @@ try {
       assert.equal(await tabs.locator(".sh-tab-run").count(), 1, `${width}: 가운데 달리기 단추 하나`);
       assert.deepEqual(await tabItems.evaluateAll((nodes) => nodes.map((node) => node.querySelector(".sh-tab-lb").textContent)), ["오늘", "훈련", "대회", "모임"], `${width}: 아래 탭 이름(시안 2판)`);
       assert.equal(await tabs.locator("button").count(), 0, `${width}: 아래 탭에 시트 여는 단추 없음`);
-      // ⑲ 62-2: 폰 윗줄 = 로고 · 동네 칩 · 프로필 3덩어리만 · 겹침 0 · 잘림 0 · 누르는 칸 48.
+      // 폰 윗줄 = 프로필 · 로고 · 종 3덩어리만 · 겹침 0 · 잘림 0 · 누르는 칸 44 이상.
       const top = await page.locator(".sh-top").evaluate((bar) => {
         const shown = [...bar.querySelectorAll("a, button")].filter((node) => { const r = node.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(node).visibility !== "hidden"; });
         return shown.map((node) => { const r = node.getBoundingClientRect(); return { cls: node.className, x: r.x, right: r.right, w: r.width, h: r.height, label: node.getAttribute("aria-label") }; });
       });
-      assert.deepEqual(top.map((item) => item.cls.split(" ")[0]), ["sh-top-brand", "sh-wx", "sh-me"], `${width}: 윗줄 3덩어리(찾기 · 종 · ▦ 없음) ${JSON.stringify(top)}`);
+      // 시안 2판 FrameA: 왼쪽 프로필 · 가운데 로고 · 오른쪽 종(찾기 · ▦ 없음). 화면 차례(왼쪽부터)로 본다.
+      top.sort((a, b) => a.x - b.x);
+      assert.deepEqual(top.map((item) => item.cls.split(" ")[0]), ["sh-me", "sh-top-brand", "sh-bell"], `${width}: 윗줄 3덩어리(프로필 · 로고 · 종) ${JSON.stringify(top)}`);
       for (let index = 1; index < top.length; index += 1) assert.ok(top[index].x >= top[index - 1].right, `${width}: 윗줄 겹침 0 ${JSON.stringify(top)}`);
       assert.ok(top.every((item) => item.x >= 0 && item.right <= width), `${width}: 윗줄 잘림 0`);
-      for (const item of top.slice(1)) assert.ok(item.w >= 48 && item.h >= 48, `${width}: ${item.cls} 누르는 칸 48 (${item.w}×${item.h})`);
-      assert.equal(top[2].label, "로그인", `${width}: 손님 프로필 = 로그인(레벨 · 닉네임 0)`);
+      for (const item of [top[0], top[2]]) assert.ok(item.w >= 48 && item.h >= 48, `${width}: ${item.cls} 누르는 칸 48 (${item.w}×${item.h})`);
+      assert.equal(top[0].label, "로그인", `${width}: 손님 프로필 = 로그인(레벨 · 닉네임 0)`);
       assert.equal(await page.locator(".sh-top .sh-me .me-frame, .sh-top .sh-me-lv").count(), 0, `${width}: 손님 머리줄에 레벨 그림 · 딱지 0`);
       assert.equal(await page.locator(".sh-menu").count(), 0, `${width}: 윗줄 메뉴 버튼 없음`);
       for (let index = 0; index < 4; index += 1) { const box = await tabItems.nth(index).boundingBox(); assert.ok(box && box.width >= 48 && box.height >= 48, `${width}: 아래 탭 ${index + 1} 터치 영역`); }

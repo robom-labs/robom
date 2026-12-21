@@ -237,7 +237,8 @@ async function fontAtLeast(page, selector, px, where) {
   const { context, page } = await open({ width: 1440, height: 900, seed: MEMBER });
   await go(page, `${baseUrl}/dict/`, { waitUntil: "load" });
   await ready(page);
-  assert.equal(await page.locator('.sh-side a[href="/dict/"][aria-current="page"]').count(), 1, "왼쪽 메뉴 러닝 사전 켜짐");
+  // 시안 2판 PC 왼쪽 메뉴: 사전은 「도구」 안이라 도구가 켜져요.
+  assert.equal(await page.locator('.sh-side a[href="/tools/"][aria-current="page"]').count(), 1, "왼쪽 메뉴 도구 켜짐(사전은 도구 안)");
   assert.equal(await page.locator(".mb-login-first").count(), 0);
   assert.equal(await visibleRows(page).count(), beginnerCount, "회원도 같은 목록");
   await go(page, `${baseUrl}/dict/hyponatremia/`, { waitUntil: "load" });

@@ -66,8 +66,10 @@ export function MeetList({ meets, isJoined, onOpen, onCreate, canCreate }: {
 }
 
 /** 정모 상세(온 화면). */
-export function MeetPage({ meet, joined, going, onToggle, onClose, inline = false }: {
+export function MeetPage({ meet, joined, going, onToggle, onClose, inline = false, host }: {
   meet: FindMeet; joined: boolean; going: number; onToggle: () => void; onClose: () => void;
+  /** 내가 연 정모(시안 2판 MeetB2): ⋯ → 고치기 · 정모 취소(묻고) */
+  host?: { onEdit?: () => void; onCancel: () => void };
   /** PC(시안 2판 PcD): 목록 옆에 늘 펼친 상세(창이 아님) */
   inline?: boolean;
 }) {
@@ -75,6 +77,8 @@ export function MeetPage({ meet, joined, going, onToggle, onClose, inline = fals
   const mid = meet.paces.length ? meet.paces[Math.floor((meet.paces.length - 1) / 2)] : null;
   const [pace, setPace] = useState<string | null>(joined ? mid : null);
   const [undo, setUndo] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const [ask, setAsk] = useState(false);
   const [hh, mm] = clockWord(meet.time).split(" ");
   useEffect(() => {
     if (inline) return;
@@ -95,7 +99,28 @@ export function MeetPage({ meet, joined, going, onToggle, onClose, inline = fals
       <div className="m3-bar">
         <button type="button" className="m3-back" onClick={onClose} aria-label="뒤로"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
         {inline ? <h2 className="m3-h">{meet.title}</h2> : <h1>{meet.title}</h1>}
+        {host && (
+          <div className="m3-menu">
+            <button type="button" className="m3-dots" aria-label="정모 더 보기" aria-expanded={menu} onClick={() => setMenu((value) => !value)}>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg>
+            </button>
+            {menu && (
+              <div className="m3-pop" role="menu">
+                {host.onEdit && <button type="button" role="menuitem" onClick={() => { setMenu(false); host.onEdit?.(); }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" /></svg>고치기</button>}
+                <button type="button" role="menuitem" onClick={() => { setMenu(false); setAsk(true); }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>정모 취소</button>
+              </div>
+            )}
+          </div>
+        )}
       </div>
+      {ask && host && (
+        <div className="m3-ask-wrap">
+          <div className="m3-ask" role="alertdialog" aria-modal="true" aria-labelledby="m3-ask-h">
+            <h2 id="m3-ask-h">정모를 취소할까요</h2>
+            <div><button type="button" className="m3-ask-yes" onClick={() => { setAsk(false); host.onCancel(); }}>정모 취소</button><button type="button" className="m3-ask-no" autoFocus onClick={() => setAsk(false)}>닫기</button></div>
+          </div>
+        </div>
+      )}
       <div className="m3-body">
         <p className="m3-day">{`${meet.month}월 ${meet.day}일 ${DAY_NAME[meet.weekday]}`}</p>
         <p className="m3-time"><span>{hh}</span><b className="num">{mm}</b></p>

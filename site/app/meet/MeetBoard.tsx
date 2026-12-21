@@ -19,7 +19,7 @@ import { LiveAppeal, LiveBirthday, LiveStatus, TempAppeal, liveMeetSource, sanct
 import { MeetStatus } from "@/components/meet/MeetStatus";
 import { useGuestAsk, useGuestView } from "@/components/meet/guest-ask";
 import { InfoDot } from "@/components/InfoDot";
-import { atLimit, errorText } from "@/lib/live";
+import { atLimit, cancelMeetup, errorText } from "@/lib/live";
 import { PREMIUM_VISIBLE } from "@/lib/site";
 import { useLiveMeet } from "@/components/meet/live";
 import { MeetCreate } from "@/components/meet/MeetCreate";
@@ -137,6 +137,10 @@ export function MeetBoard() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [created, setCreated] = useState<FindMeet[]>([]);
+  // 시안 2판 MeetB2: 내가 연 정모 고치기 · 취소(취소는 6초 되돌리기 뒤에 서버로).
+  const [editing, setEditing] = useState<FindMeet | null>(null);
+  const [cancelled, setCancelled] = useState<string[]>([]);
+  const [undoCancel, setUndoCancel] = useState<FindMeet | null>(null);
   const previewState = usePreviewStateParam();
   const state: PreviewState = src.state ?? previewState;
   const [appealedPreview, setAppealed] = useState(false);
@@ -151,10 +155,22 @@ export function MeetBoard() {
   const seen = new Set<string>();
   const allMeets: FindMeet[] = [...created, ...src.local, ...src.near, ...src.nation].filter((meet) => (seen.has(meet.id) ? false : (seen.add(meet.id), true)));
   // 시안 목록: 내가 만든 것 · 내 동네 · 가까운 동네만(다른 시·도는 빼요).
-  const listMeets = allMeets.filter((meet) => created.some((item) => item.id === meet.id) || src.local.some((item) => item.id === meet.id) || src.near.some((item) => item.id === meet.id));
+  const listMeets = allMeets.filter((meet) => !cancelled.includes(meet.id)).filter((meet) => created.some((item) => item.id === meet.id) || src.local.some((item) => item.id === meet.id) || src.near.some((item) => item.id === meet.id));
   const sideMeet = opened ?? listMeets[0] ?? null;
   const isJoined = (meet: FindMeet) => joined.has(meet.id) || meet.mine === "going" || meet.mine === "host" || created.some((item) => item.id === meet.id);
   const openMeet = (meet: FindMeet) => { setOpened(meet); setSheetOpen(true); };
+  const isHost = (meet: FindMeet) => meet.mine === "host" || created.some((item) => item.id === meet.id && item.mine === "host");
+  const cancelMeet = (meet: FindMeet) => { setSheetOpen(false); setOpened(null); setCancelled((prev) => [...prev, meet.id]); setUndoCancel(meet); };
+  useEffect(() => {
+    if (!undoCancel) return;
+    const meet = undoCancel;
+    const id = window.setTimeout(() => {
+      setUndoCancel(null);
+      if (live && !meet.id.startsWith("my-")) void cancelMeetup(live.db, meet.id).then((result) => { if (!result.ok) { toast(result.error.text); setCancelled((prev) => prev.filter((item) => item !== meet.id)); } else void live.refresh(); });
+    }, 6000);
+    return () => window.clearTimeout(id);
+  }, [undoCancel, live]);
+  const hostOf = (meet: FindMeet) => (isHost(meet) ? { onEdit: live ? undefined : () => { setEditing(meet); setCreateOpen(true); }, onCancel: () => cancelMeet(meet) } : undefined);
   const wide = useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE).matches, () => false);
 
   const openCreate = () => {
@@ -229,7 +245,7 @@ export function MeetBoard() {
         <div className="m3-pc">
           <MeetList meets={listMeets} isJoined={isJoined} onOpen={openMeet} onCreate={openCreate} canCreate={state === "normal"} />
           {/* PC(1180~, 시안 2판 PcD): 고른 정모(없으면 첫 정모)를 목록 옆에 늘 펼쳐 둠. */}
-          {wide && sideMeet && <MeetPage key={sideMeet.id} inline meet={sideMeet} joined={isJoined(sideMeet)} going={going(sideMeet)} onToggle={() => toggle(sideMeet, true)} onClose={() => setOpened(null)} />}
+          {wide && sideMeet && <MeetPage key={sideMeet.id} inline meet={sideMeet} joined={isJoined(sideMeet)} going={going(sideMeet)} onToggle={() => toggle(sideMeet, true)} onClose={() => setOpened(null)} host={hostOf(sideMeet)} />}
         </div>
       ) : tab === "meet" || mine ? (
         <MeetFind mode={src.live ? "member" : guestView ? "guest" : "preview"} meets={allMeets} going={going} isJoined={isJoined}
@@ -309,16 +325,20 @@ export function MeetBoard() {
 
       </>}
 
-      <MeetCreate open={createOpen} onClose={() => setCreateOpen(false)} temp={src.me.temp} live={live ?? undefined} onCreate={(meet) => {
+      <MeetCreate open={createOpen} edit={editing} onClose={() => { setCreateOpen(false); setEditing(null); }} temp={src.me.temp} live={live ?? undefined} onCreate={(meet) => {
         // 방금 연 정모는 목록에 바로(회원은 서버 목록이 다시 올 때까지) · 상세 시트.
         setCreated((prev) => [{ ...meet, mine: "host" }, ...prev.filter((item) => item.id !== meet.id)]);
         openMeet({ ...meet, mine: "host" });
         setCreateOpen(false);
-        toast(`정모 열림 · 모집 중 1/${meet.cap} · ${MEET_RULES.minPeople}명부터 진행`);
+        toast(editing ? "정모를 고쳤어요" : `정모 열림 · 모집 중 1/${meet.cap} · ${MEET_RULES.minPeople}명부터 진행`);
+        setEditing(null);
       }} />
+      {undoCancel && (
+        <div className="t3p-toast m3-undo" role="status"><span>정모를 취소했어요</span><button type="button" onClick={() => { setCancelled((prev) => prev.filter((item) => item !== undoCancel.id)); setUndoCancel(null); }}>되돌리기</button></div>
+      )}
 
       {sheetOpen && selected && !mine && !wide && (
-        <MeetPage meet={selected} joined={isJoined(selected)} going={going(selected)} onToggle={() => toggle(selected, true)} onClose={() => setSheetOpen(false)} />
+        <MeetPage meet={selected} joined={isJoined(selected)} going={going(selected)} onToggle={() => toggle(selected, true)} onClose={() => setSheetOpen(false)} host={hostOf(selected)} />
       )}
       <Sheet
         open={sheetOpen && mine}
