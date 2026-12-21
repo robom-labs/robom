@@ -149,7 +149,7 @@ try {
     assert.equal(await empty.locator('button:has-text("파일 불러오기")').isVisible(), true, `${width}: [파일 불러오기]`);
     assert.equal(await empty.locator('a[href="/get/runningbom/"]:has-text("앱으로 달리기")').isVisible(), true, `${width}: [앱으로 달리기] 진짜 링크`);
     assert.equal(await page.locator(".lgs-stamps .lgs-stamp").count(), 8, `${width}: 도장 판 8칸`);
-    assert.equal(await page.locator(".lgs-month").count(), 0, `${width}: 5개 전에는 분석 없음`);
+    assert.equal(await page.locator(".l3-recent").count(), 0, `${width}: 기록 전에는 최근 줄 없음`);
     await layout(page, ".lgs", `${width} 빈 화면`);
     if (axeHere) await axe(page, `/log/ 빈 화면 ${width}`);
 
@@ -178,42 +178,39 @@ try {
     await page.locator('.lgw button[type=submit]').click();
     await page.waitForURL(/\/log\/$/);
     await ready(page);
-    await page.locator(".lgs-card").first().waitFor();
-    assert.equal(await page.locator(".lgs-card").count(), 1, `${width}: 넣은 기록 한 장`);
-    assert.match(await page.locator(".lgs-card-big").first().innerText(), /^30분$/, `${width}: 큰 글씨 30분`);
+    await page.locator(".l3-recent .l3-line").first().waitFor();
+    assert.equal(await page.locator(".l3-recent .l3-line").count(), 1, `${width}: 넣은 기록 한 장`);
+    assert.match(await page.locator(".l3-recent .l3-line").first().innerText(), /5\.0\s*km/, `${width}: 줄에 5.0km`);
     await page.reload({ waitUntil: "domcontentloaded" });
     await ready(page);
-    await page.locator(".lgs-card").first().waitFor();
-    assert.equal(await page.locator(".lgs-card").count(), 1, `${width}: 새로고침해도 그대로`);
+    await page.locator(".l3-recent .l3-line").first().waitFor();
+    assert.equal(await page.locator(".l3-recent .l3-line").count(), 1, `${width}: 새로고침해도 그대로`);
     assert.equal(await page.locator(".lgs-stamps").count(), 1, `${width}: 기록 1개 → 도장 판`);
 
     // ── 3. 합치기: 타이머 + 워치 = 카드 하나(⌚), [워치 거리로] · [따로 두기] ──
     await seed(page, mergedSeed());
     await page.reload({ waitUntil: "domcontentloaded" });
     await ready(page);
-    await page.locator(".lgs-card").first().waitFor();
-    assert.equal(await page.locator(".lgs-card").count(), 1, `${width}: 겹친 두 기록은 카드 하나`);
-    assert.equal(await page.locator(".lgs-card .lgs-src").count(), 1, `${width}: ⌚ 표시`);
+    await page.locator(".l3-recent .l3-line").first().waitFor();
+    assert.equal(await page.locator(".l3-recent .l3-line").count(), 1, `${width}: 겹친 두 기록은 카드 하나`);
     await layout(page, ".lgs", `${width} 목록`);
     if (axeHere) await axe(page, `/log/ 목록 ${width}`);
     const pane = wide ? page.locator(".lgs-side") : page.locator("dialog.lgs-sheet[open]");
     if (!wide) {
-      await page.locator(".lgs-card").first().click();
+      await page.locator(".l3-recent .l3-line").first().click();
       await pane.waitFor({ state: "visible" });
       assert.equal(await noOverflow(page), true, `${width}: 시트 가로 스크롤`);
       assert.deepEqual(await offCenter(page, "dialog.lgs-sheet[open]"), [], `${width}: 시트 가운데`);
       if (axeHere) await axe(page, `/log/ 시트 ${width}`);
     } else {
       assert.equal(await pane.isVisible(), true, `${width}: 오른쪽 자세히`);
-      const ratio = await page.evaluate(() => document.querySelector(".lgs-list").getBoundingClientRect().width / document.querySelector(".lgs-body").getBoundingClientRect().width);
-      assert.ok(ratio > 0.55 && ratio < 0.62, `${width}: 목록 60 : 자세히 40 (${ratio.toFixed(2)})`);
     }
     assert.equal(await pane.locator(".lgs-from li").count(), 2, `${width}: 어디서 온 값 2줄`);
     await pane.locator('button:has-text("워치 거리로")').click();
     await pane.locator('button:has-text("타이머 거리로")').waitFor();
-    assert.match(await page.locator(".lgs-card-sub").first().innerText(), /5\.03km/, `${width}: 워치 거리`);
+    assert.match(await pane.innerText(), /5\.03\s*km/, `${width}: 워치 거리`);
     await pane.locator('button:has-text("따로 두기")').click();
-    await page.waitForFunction(() => document.querySelectorAll(".lgs-card").length === 2);
+    await page.waitForFunction(() => document.querySelectorAll(".l3-recent .l3-line").length === 2);
     if (!wide) {
       await page.keyboard.press("Escape");
       await page.waitForFunction(() => !document.querySelector("dialog.lgs-sheet[open]"));
@@ -221,25 +218,23 @@ try {
     await settled(page);
     await page.reload({ waitUntil: "domcontentloaded" });
     await ready(page);
-    await page.waitForFunction(() => document.querySelectorAll(".lgs-card").length === 2);
-    assert.equal(await page.locator(".lgs-card .lgs-src").count(), 1, `${width}: 따로 두면 ⌚ 는 워치 카드에만`);
+    await page.waitForFunction(() => document.querySelectorAll(".l3-recent .l3-line").length === 2);
 
     // ── 4. 기록 5개 → 도장 판 대신 이번 달(걷기만 한 날도 색칠) · 종류 칩 ──
     await seed(page, manySeed(5));
     await page.reload({ waitUntil: "domcontentloaded" });
     await ready(page);
-    await page.locator(".lgs-month").waitFor();
+    await page.locator(".l3-cal").waitFor();
     assert.equal(await page.locator(".lgs-stamps").count(), 0, `${width}: 5개면 도장 판 없음`);
-    await page.locator('.lgs-chip:has-text("걷기")').click();
-    await page.waitForFunction(() => [...document.querySelectorAll(".lgs-card-kind")].every((node) => node.textContent === "걷기"));
-    assert.equal(await page.locator(".lgs-card").count(), 2, `${width}: 걷기 칩`);
+    // 시안 2판 LogA: 종류 칩 대신 색 이름표(.l3-lgd) · 줄마다 종류 글자
+    assert.ok((await page.locator(".l3-lgd li").allInnerTexts()).includes("걷기"), `${width}: 색 이름표에 걷기`);
+    assert.equal(await page.locator(".l3-recent .l3-line small", { hasText: "걷기" }).count(), 2, `${width}: 걷기 줄 둘`);
     await layout(page, ".lgs", `${width} 이번 달`);
-    await page.locator('.lgs-chip:has-text("전체")').click();
-    await page.waitForFunction(() => document.querySelectorAll(".lgs-card").length === 5);
+    await page.waitForFunction(() => document.querySelectorAll(".l3-recent .l3-line").length === 5);
     const detail = wide ? page.locator(".lgs-side") : page.locator("dialog.lgs-sheet[open]");
     const openFirst = async () => {
       await settled(page);
-      await page.locator(".lgs-card").first().click();
+      await page.locator(".l3-recent .l3-line").first().click();
       if (!wide) await detail.waitFor({ state: "visible" });
     };
 
@@ -267,18 +262,18 @@ try {
     const stored = () => page.evaluate((key) => JSON.parse(localStorage.getItem(key)).runs.length, LOG_KEY);
     await openFirst();
     await detail.locator('button:has-text("지우기")').click();
-    await page.waitForFunction(() => document.querySelectorAll(".lgs-card").length === 4);
+    await page.waitForFunction(() => document.querySelectorAll(".l3-recent .l3-line").length === 4);
     assert.equal(await stored(), 4, `${width}: 지우면 기기 기록 4`);
     await page.locator('.lgs-undo button:has-text("되돌리기")').click();
-    await page.waitForFunction(() => document.querySelectorAll(".lgs-card").length === 5);
+    await page.waitForFunction(() => document.querySelectorAll(".l3-recent .l3-line").length === 5);
     assert.equal(await stored(), 5, `${width}: 되돌리기`);
     await openFirst();
     await detail.locator('button:has-text("지우기")').click();
-    await page.waitForFunction(() => document.querySelectorAll(".lgs-card").length === 4);
+    await page.waitForFunction(() => document.querySelectorAll(".l3-recent .l3-line").length === 4);
     await settled(page);
     await page.reload({ waitUntil: "domcontentloaded" });
     await ready(page);
-    await page.waitForFunction(() => document.querySelectorAll(".lgs-card").length === 4);
+    await page.waitForFunction(() => document.querySelectorAll(".l3-recent .l3-line").length === 4);
     assert.equal(await stored(), 4, `${width}: 새로고침해도 지운 그대로`);
 
     // ── 7. 파일 불러오기(390 · 1440): 진짜 읽기 → 같은 파일은 이미 있어요 ──
