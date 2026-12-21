@@ -587,22 +587,10 @@ try {
     assert.equal(await asks(), 0, "거절한 뒤에는 쪽을 열어도 묻지 않음");
     // 오늘 화면도 같은 날씨(§47·§48 "연장선"): 하루 하늘 띠(0~23시 한 줄) · 숫자 줄 · 막대 없음, 받은 시각 글자 없음, 출처는 바닥글 한 줄.
     await open(page, "/today/");
-    await page.waitForFunction(() => document.querySelector(".db [role=slider]")?.getAttribute("aria-valuemax") === "23");
-    assert.equal(await page.locator(".db-rows, .sky-band, .td-hch, table").count(), 0, "오늘: 띠에 숫자 줄 · 막대 · 표 없음([숫자]를 누르기 전)");
+    // 시안 2판 TodayA: 기다림 뼈대(.t3-wait)가 날씨 화면으로 바뀜. 옛 하루 띠 · 챙길 것 칸은 없음(오늘 화면 시험은 e2e-page-today).
+    await page.waitForFunction(() => document.querySelector("main .t3") && !document.querySelector("main .t3-wait"));
     assert.doesNotMatch(await page.locator("main").innerText(), /받음/, "오늘: 받은 시각 표시 없음");
     assert.match(await page.locator("footer").last().innerText(), /날씨 자료: 기상청/, "오늘: 바닥글 날씨 출처");
-    // §57: 하늘 창 알약에 지금 비(또는 "비 없음"), "달리기 전 비 알림"·플랜 칸 없음, 옷차림 챙길 것은 내가 더 적을 수 있고 이 브라우저에 남는다.
-    await page.waitForSelector(".td-sky .tw-rain");
-    const todayText = await page.locator("main").innerText();
-    assert.doesNotMatch(todayText, /달리기 전 비 알림|처음 할 일|앱에서 첫 달리기/, "오늘: 뺀 칸 없음");
-    assert.equal(await page.locator(".td-plan, .td-phone, .td-links").count(), 0, "오늘: 플랜 칸·휴대폰 칸·바로가기 없음");
-    await page.locator(".td-carry-plus").click();
-    await page.locator("#td-carry-in").fill("이어폰");
-    await page.locator(".td-carry-add button").click();
-    await page.waitForFunction(() => [...document.querySelectorAll(".td-carry li[data-mine] b")].some((item) => item.textContent === "이어폰"));
-    await page.locator(".td-carry li[data-mine] .td-carry-pill").click();
-    assert.equal(await page.locator(".td-carry li[data-mine] .td-carry-pill").getAttribute("aria-pressed"), "true", "오늘: 내가 적은 것도 챙김 표시");
-    assert.match(await page.evaluate(() => localStorage.getItem("robom.carry.v1") ?? ""), /이어폰/, "오늘: 챙길 것 이 브라우저에 기억");
     assert.deepEqual(sent, [], "좌표를 서버로 보내지 않음");
     await context.close();
   }
@@ -620,10 +608,8 @@ try {
     assert.match(await page.locator(".ld-score-line").innerText(), /날씨를 불러오지 못했어요/);
     // 오늘(§4-1·§4-18): 안내는 히어로 칸 한 곳만 — 큰 "–점"·같은 문장 되풀이 없음, 윗줄 칩은 동네 이름만(QA 14).
     await open(page, "/today/");
-    await page.waitForFunction(() => document.querySelector(".td-fail")?.textContent?.includes("날씨를 못 불러왔어요"));
+    await page.waitForFunction(() => document.querySelector(".t3-fail")?.textContent?.includes("날씨를 못 불러왔어요"));
     assert.equal((await page.locator("body").innerText()).split("날씨를 못 불러왔어요").length - 1, 1, "오늘: 실패 안내 한 번");
-    assert.equal(await page.locator(".td-sky .tw-score").count(), 0, "오늘: 점수 없이 점수 줄 숨김");
-    assert.equal(await page.locator(".td-sky .tw-rain, .db [role=slider]").count(), 0, "오늘: 비 알약 · 하루 띠 대신 하늘 창 안내");
     await open(page, "/races/");
     // ⑲ 62-1: 머리줄 알약 = 구 이름(REVISION §62 "동네 칩 '구로구'"). 날씨를 못 받아도 같은 이름.
     await page.waitForFunction(() => document.querySelector(".sh-wx .wx-place")?.textContent === "마포구");
@@ -646,10 +632,10 @@ try {
     await page.waitForFunction(() => document.querySelector(".ld-score-line")?.textContent?.includes("날씨 준비 중"));
     assert.equal(await page.locator(".ld-score-line button").count(), 0, "준비 중에는 다시 시도 버튼 없음");
     await open(page, "/today/");
-    await page.waitForFunction(() => document.querySelector(".td-fail")?.textContent?.includes("날씨 준비 중"));
-    assert.doesNotMatch(await page.locator(".td-sky").innerText(), /보는 중|불러오는 중/, "오늘: 준비 중인데 '보는 중'으로 남지 않는다");
-    assert.equal(await page.locator(".td-sky .tw-wait").count(), 0, "오늘: 준비 중에는 받는 중 뼈대 대신 안내");
-    assert.equal(await page.locator(".td-fail button").count(), 0, "오늘: 준비 중에는 다시 시도 버튼 없음");
+    await page.waitForFunction(() => document.querySelector(".t3-fail")?.textContent?.includes("날씨 준비 중"));
+    assert.doesNotMatch(await page.locator("main").innerText(), /보는 중|불러오는 중/, "오늘: 준비 중인데 '보는 중'으로 남지 않는다");
+    assert.equal(await page.locator("main .t3-wait").count(), 0, "오늘: 준비 중에는 받는 중 뼈대 대신 안내");
+    assert.equal(await page.locator(".t3-fail button").count(), 0, "오늘: 준비 중에는 다시 시도 버튼 없음");
     await open(page, "/races/");
     await page.waitForFunction(() => document.querySelector(".sh-wx")?.textContent?.includes("날씨 준비 중"));
     assert.deepEqual(fallbackCalls, [], "운영 빌드는 Open-Meteo 를 부르지 않는다");

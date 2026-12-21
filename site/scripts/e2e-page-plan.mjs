@@ -365,6 +365,24 @@ try {
     await open(page, `/races/${goal.id}/`);
     await page.locator(".rd-plan-link").click();
     await page.waitForURL(/\/train\/\?race=[^#]+#program$/);
+    if (width < 768) {
+      // 폰 TrainD: 대회에서 넘어오면 바로 「시작할 때」 — 그 대회가 골라져 있고(D-day · 날짜), [시작] 한 번이면 진행 중.
+      const race = page.locator(".t3g-race").filter({ visible: true });
+      await race.waitFor();
+      assert.equal(await race.getAttribute("aria-pressed"), "true", `${width}: 대회 날짜로 골라짐`);
+      assert.ok((await race.innerText()).includes(goal.name), `${width}: 대회 이름`);
+      assert.equal(await noOverflow(page), true, `${width}: 가로 넘침`);
+      await page.locator(".t3g-wide").filter({ visible: true }).click();
+      await page.locator(".t3g-now").filter({ visible: true }).waitFor();
+      const { input } = await store(page, PLAN_KEY);
+      assert.deepEqual([input.km, input.mode, input.raceDate], [10, "race", goal.date], `${width}: 내 기록 거리 · 대회 날짜로 저장`);
+      assert.equal(new URL(page.url()).search, "", `${width}: 시작하면 주소의 대회 부탁이 지워짐`);
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await page.locator("main .t3t-now").filter({ visible: true }).waitFor();
+      assert.deepEqual(errors, [], `${width}: 대회 → 프로그램 콘솔 오류 ${JSON.stringify(http)}`);
+      await context.close();
+      continue;
+    }
     await page.locator(".tw-prog-choose").filter({ visible: true }).waitFor();
     assert.equal(await tabs(page).getByRole("tab", { name: "프로그램", exact: true }).getAttribute("aria-selected"), "true", `${width}: 프로그램 탭`);
     assert.deepEqual(await chosen(), ["10K", "대회 날짜"], `${width}: 내 기록의 거리 · 그 대회 날짜가 골라져 있음`);
