@@ -32,3 +32,12 @@
 .r3-go { margin-top: 12px; min-height: var(--btn-lg); border-radius: var(--rad-pill); background: var(--c-accent-strong); color: var(--c-on-accent); font-size: var(--fs-body); font-weight: 800; }
 @media (min-width: 1024px) { .r3-seg { max-width: 360px; } }
 .r3-seg-wrap { padding: 12px max(16px, env(safe-area-inset-left, 0px)) 0; }
+
+/* PC(시안 2판 PcC): 왼쪽 목록 · 오른쪽 지도(화면 높이만큼 붙어 있음) */
+.r3-pc { display: grid; grid-template-columns: minmax(420px, 480px) minmax(0, 1fr); gap: 24px; align-items: start; }
+.r3-pc-l { display: grid; gap: 12px; min-width: 0; }
+.r3-pc-map { position: sticky; top: 16px; height: calc(100dvh - 32px); min-height: 520px; overflow: hidden; border-radius: var(--rad-lg); background: var(--c-sunken); }
+.r3-pc-map > :first-child { height: 100%; }
+.r3-pc-card { position: absolute; z-index: 2; top: 16px; right: 72px; width: min(380px, 70%); }
+.r3-pc .r3-open { white-space: nowrap; }
+.r3-pc-card .r3-dday { box-shadow: 0 8px 24px var(--c-veil); background: var(--c-surface); }

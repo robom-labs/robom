@@ -3,7 +3,7 @@
 // 정모를 누르면 상세 시트(모든 폭 · 장소 · 눈에 띄는 것 · 길찾기 · 참석). 손님은 동네별 개수만(62-15 ⑩). /meet/?mine=1 = 내 정모.
 // 내 톡방 · 모임에서 보이는 나 · 모임 규칙은 찾기 아래.
 import { useUnits } from "@/lib/prefs/display";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { A, buttonClass, PageHeader, toast } from "@/components/ui";
 import {
   AgeLock, AttendButton, Avatar, IcCal, IcChat, IcMap, IcPin, IcPlus, IcRoute, IcThumb, IcUmbrella, IcUsers, RoomLimit, SanctionBar, TempPill, When,
@@ -107,6 +107,9 @@ const courseHref = (place: { id: string; sido: string }) => {
   return slug ? `/places/${slug}/${place.id}/` : null;
 };
 
+const WIDE = "(min-width: 1180px)";
+const subscribeWide = (fn: () => void) => { const query = window.matchMedia(WIDE); query.addEventListener("change", fn); return () => query.removeEventListener("change", fn); };
+
 export function MeetBoard() {
   const units = useUnits();
   const live = useLiveMeet();
@@ -147,8 +150,12 @@ export function MeetBoard() {
   const selected: FindMeet | undefined = opened ?? undefined;
   const seen = new Set<string>();
   const allMeets: FindMeet[] = [...created, ...src.local, ...src.near, ...src.nation].filter((meet) => (seen.has(meet.id) ? false : (seen.add(meet.id), true)));
+  // 시안 목록: 내가 만든 것 · 내 동네 · 가까운 동네만(다른 시·도는 빼요).
+  const listMeets = allMeets.filter((meet) => created.some((item) => item.id === meet.id) || src.local.some((item) => item.id === meet.id) || src.near.some((item) => item.id === meet.id));
+  const sideMeet = opened ?? listMeets[0] ?? null;
   const isJoined = (meet: FindMeet) => joined.has(meet.id) || meet.mine === "going" || meet.mine === "host" || created.some((item) => item.id === meet.id);
   const openMeet = (meet: FindMeet) => { setOpened(meet); setSheetOpen(true); };
+  const wide = useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE).matches, () => false);
 
   const openCreate = () => {
     if (askLogin("정모를 열려면")) return;
@@ -219,7 +226,11 @@ export function MeetBoard() {
       )}
 
       {tab === "meet" && !mine && !guestView ? (
-        <MeetList meets={allMeets.filter((meet) => created.some((item) => item.id === meet.id) || src.local.some((item) => item.id === meet.id) || src.near.some((item) => item.id === meet.id))} isJoined={isJoined} onOpen={openMeet} onCreate={openCreate} canCreate={state === "normal"} />
+        <div className="m3-pc">
+          <MeetList meets={listMeets} isJoined={isJoined} onOpen={openMeet} onCreate={openCreate} canCreate={state === "normal"} />
+          {/* PC(1180~, 시안 2판 PcD): 고른 정모(없으면 첫 정모)를 목록 옆에 늘 펼쳐 둠. */}
+          {wide && sideMeet && <MeetPage key={sideMeet.id} inline meet={sideMeet} joined={isJoined(sideMeet)} going={going(sideMeet)} onToggle={() => toggle(sideMeet, true)} onClose={() => setOpened(null)} />}
+        </div>
       ) : tab === "meet" || mine ? (
         <MeetFind mode={src.live ? "member" : guestView ? "guest" : "preview"} meets={allMeets} going={going} isJoined={isJoined}
           db={live?.db ?? liveDb ?? null} homeKey={live ? live.me.regionKey : `${src.home.sido} ${src.home.city}`} mine={mine}
@@ -306,7 +317,7 @@ export function MeetBoard() {
         toast(`정모 열림 · 모집 중 1/${meet.cap} · ${MEET_RULES.minPeople}명부터 진행`);
       }} />
 
-      {sheetOpen && selected && !mine && (
+      {sheetOpen && selected && !mine && !wide && (
         <MeetPage meet={selected} joined={isJoined(selected)} going={going(selected)} onToggle={() => toggle(selected, true)} onClose={() => setSheetOpen(false)} />
       )}
       <Sheet

@@ -42,3 +42,12 @@
 .l3-splits li small { font-size: var(--fs-tag); color: var(--c-dim); }
 .l3-splits li[data-fast] { background: var(--c-accent-tint); color: var(--c-accent-strong); font-weight: 700; }
 .lgs-undo.t3p-toast { left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); max-width: none; transform: none; gap: 12px; }
+
+/* PC(시안 2판 PcG): 세 칸 = 큰 km와 달력 | 최근 | 고른 기록 */
+@media (min-width: 1280px) {
+  .lgs-body { grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr); }
+  .l3-month { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 28px; align-items: start; }
+  .l3-month > * { grid-column: 1; }
+  .l3-month > .l3-lab { grid-column: 2; grid-row: 1; margin-top: 0; }
+  .l3-month > .l3-recent { grid-column: 2; grid-row: 2 / span 4; }
+}

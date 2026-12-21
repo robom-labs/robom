@@ -93,3 +93,9 @@
   .t3-race span small { font-size: var(--fs-tag); color: var(--c-dim); }
 }
 @media (max-width: 389px) { .t3-temp { font-size: 6.75rem; } .t3-h { height: 100px; } }
+/* 큰 기온은 늘 한 줄(-2° 가 두 줄로 갈라지지 않게). 태블릿 가로는 칸이 좁아 조금 작게. */
+.t3-temp { white-space: nowrap; }
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .t3-temp { font-size: 7.5rem; }
+  .t3-main > .t3-top { grid-template-columns: minmax(0, 1fr) 240px; }
+}

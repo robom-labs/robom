@@ -30,6 +30,9 @@ import { raceBadge, type Badge } from "./race-status";
 
 type View = "list" | "calendar" | "map";
 /** 목록 한 줄: 가벼운 대회 칸 + 공식 사이트에서 확인한 날(자료의 checked). */
+const WIDE = "(min-width: 1180px)";
+const subscribeWide = (fn: () => void) => { const query = window.matchMedia(WIDE); query.addEventListener("change", fn); return () => query.removeEventListener("change", fn); };
+
 export type BrowserRow = RaceRow & { checked: string };
 type Item = BrowserRow & { badge: Badge; km: number | null; short: string; tiny: string };
 
@@ -173,6 +176,7 @@ export function RacesBrowser({ rows }: { rows: BrowserRow[] }) {
   const alerts = example.alerts ? NO_ALERTS : savedAlerts;
   const myRace = example.mine ? "" : savedMine;
   const [sel, setSel] = useState<string | null>(null);
+  const wide = useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE).matches, () => false);
   const [sheet, setSheet] = useState(false);
 
   const thisMonth = monthKey(today);
@@ -301,6 +305,22 @@ export function RacesBrowser({ rows }: { rows: BrowserRow[] }) {
     <>
       <h1 id="page-title" className="sr-only">대회</h1>
 
+      {/* PC(1180~, 시안 2판 PcC): 왼쪽 목록 · 오른쪽 네이버 지도. 지도 위 카드 = 고른 대회(없으면 내 대회). */}
+      {wide && view === "list" ? (
+        <div className="r3-pc">
+          <div className="r3-pc-l">
+            <RaceSeg on="races" />
+            <ChipBar view={view} onView={chooseView} filtered={Boolean(area) || dists.length > 0 || months.length > 0 || near || Boolean(sido)} onFilter={() => setFilterOpen(true)} mine={mineOn} onMine={() => setMinePick(!mineOn)} />
+            {listRaces.length > 0
+              ? <RaceList races={listRaces} alerts={alerts} onBell={toggleAlert} onPick={pick} today={today} />
+              : <EmptyState className="rc-empty" headingLevel={2} icon={<IconFlag size={26} />} title="맞는 대회가 없어요" action={<Button variant="primary" onClick={resetAll}>처음대로</Button>} />}
+          </div>
+          <aside className="r3-pc-map" aria-label="대회 지도">
+            <WebMap pins={spots} selectedId={bySido ? null : sel} onSelect={onSpot} fit={bySido ? "korea" : "pins"} sido={sido} label={`대회 지도. ${spots.length}곳에서 대회 ${mapRaces.length}개`} />
+            <div className="r3-pc-card"><DdayCard race={items.find((race) => race.id === sel) ?? dday ?? listRaces[0] ?? null} today={today} /></div>
+          </aside>
+        </div>
+      ) : (<>
       <RaceSeg on="races" />
       <DdayCard race={dday} today={today} />
       <ChipBar view={view} onView={chooseView} filtered={Boolean(area) || dists.length > 0 || months.length > 0 || near || Boolean(sido)} onFilter={() => setFilterOpen(true)} mine={mineOn} onMine={() => setMinePick(!mineOn)} />
@@ -390,6 +410,7 @@ export function RacesBrowser({ rows }: { rows: BrowserRow[] }) {
           </>} />
         )}
       </div>
+      </>)}
 
       {filterOpen && <FilterSheet area={area} dists={dists} months={months} monthChoices={monthChoices} onApply={(next) => { setArea(next.area); setDists(next.dists); setMonths(next.months); setSido(null); }} onClose={() => setFilterOpen(false)} />}
       {undo && <UndoToast text={undo.text} onUndo={undo.back} onDone={() => setUndo(null)} />}

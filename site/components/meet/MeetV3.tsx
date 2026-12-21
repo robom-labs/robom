@@ -60,8 +60,10 @@ export function MeetList({ meets, isJoined, onOpen, onCreate, canCreate }: {
 }
 
 /** 정모 상세(온 화면). */
-export function MeetPage({ meet, joined, going, onToggle, onClose }: {
+export function MeetPage({ meet, joined, going, onToggle, onClose, inline = false }: {
   meet: FindMeet; joined: boolean; going: number; onToggle: () => void; onClose: () => void;
+  /** PC(시안 2판 PcD): 목록 옆에 늘 펼친 상세(창이 아님) */
+  inline?: boolean;
 }) {
   const place = meetPlace(meet);
   const mid = meet.paces.length ? meet.paces[Math.floor((meet.paces.length - 1) / 2)] : null;
@@ -69,11 +71,12 @@ export function MeetPage({ meet, joined, going, onToggle, onClose }: {
   const [undo, setUndo] = useState(false);
   const [hh, mm] = clockWord(meet.time).split(" ");
   useEffect(() => {
+    if (inline) return;
     const key = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
     window.addEventListener("keydown", key);
     document.documentElement.dataset.m3Page = "1";
     return () => { window.removeEventListener("keydown", key); delete document.documentElement.dataset.m3Page; };
-  }, [onClose]);
+  }, [onClose, inline]);
   useEffect(() => { if (!undo) return; const id = window.setTimeout(() => setUndo(false), 6000); return () => window.clearTimeout(id); }, [undo]);
   const others = Math.max(0, going - (joined ? 1 : 0));
   const toggle = () => {
@@ -82,7 +85,7 @@ export function MeetPage({ meet, joined, going, onToggle, onClose }: {
     onToggle();
   };
   return (
-    <div className="m3-page" role="dialog" aria-modal="true" aria-label={meet.title}>
+    <div className="m3-page" data-inline={inline || undefined} role={inline ? "region" : "dialog"} aria-modal={inline ? undefined : true} aria-label={meet.title}>
       <div className="m3-bar">
         <button type="button" className="m3-back" onClick={onClose} aria-label="뒤로"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
         <h1>{meet.title}</h1>
