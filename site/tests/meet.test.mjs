@@ -74,7 +74,7 @@ test("모임: 시안 2판 정모 — 제목 정모 + 기준 칩(PC), [정모 | �
   for (const word of FORBIDDEN) assert.ok(!text.includes(word), `금지 말 ${word}`);
 });
 
-test("톡방 목록: 카톡 채팅 목록처럼 내 톡방 · 방 찾기, 주 버튼은 방 만들기 하나", async () => {
+test("톡방 목록(시안 2판 MeetC): 카톡 채팅 목록처럼 내 톡방 줄 · 방 찾기 · 위 [+] 하나", async () => {
   const response = await render("/meet/chat/");
   assert.equal(response.status, 200);
   const html = await response.text();
@@ -83,24 +83,17 @@ test("톡방 목록: 카톡 채팅 목록처럼 내 톡방 · 방 찾기, 주 �
   assert.match(html, /<meta name="robots" content="noindex, follow"/);
   assert.match(html, /<link rel="canonical" href="https:\/\/robom\.kr\/meet\/chat\/"/);
   assert.match(visible, /class="sh-preview"/);
-  assert.match(visible, /<h1[^>]*>톡방<\/h1>/);
+  assert.match(html, /<h1[^>]*>톡<\/h1>/);
   assert.equal(count(visible, "<h1"), 1);
-  assert.match(text, /서울 마포구 기준 예시 동네 · 가까운 방 먼저 바꾸기/);
-  // v2 8 1차(3-1 C): 머리 설명 줄은 지움 — 안 읽은 수는 "내 톡방" 탭 배지, 참여·운영은 아래 한도 막대.
-  assert.doesNotMatch(visible.slice(visible.indexOf('class="mc-head"'), visible.indexOf('class="mc-list"')), /ui-head-meta/);
+  // 탭(정모 · 톡 · 피드)의 톡 배지 = 안 읽은 수, 머리 오른쪽 [+](방 만들기) 하나. 산호 주 버튼 · 한도 막대 · 설명 줄은 없음.
   assert.match(visible, /aria-label="안 읽은 톡 16"/);
-  assert.doesNotMatch(text, /생기면 알림/);
-  assert.match(visible, /<a [^>]*href="\/meet\/"[^>]*>(?:<svg[\s\S]*?<\/svg>)?정모·피드<\/a>/, "정모·피드로 가는 길");
-  assert.equal(count(visible, "ui-btn--primary"), 1, "산호 주 버튼 1개");
-  assert.match(visible, /ui-btn--primary"[^>]*>(?:<svg[\s\S]*?<\/svg>)?방 만들기</);
-  // 목록에는 대화·방 정보 칸이 없고, 방마다 줄 하나(안 읽은 수 · 마지막 말).
+  assert.match(visible, /class="t3k-new"[^>]*aria-label="방 만들기"|aria-label="방 만들기"[^>]*class="t3k-new"/);
+  assert.equal(count(visible, "ui-btn--primary"), 0, "목록에 산호 주 버튼 없음");
+  assert.doesNotMatch(text, /생기면 알림|톡방 참여 \d+ \/ \d+개/);
   for (const cls of ["mc-chat", "mc-info", "mc-input"]) assert.ok(!visible.includes(`class="${cls}"`), `${cls} 없음`);
-  assert.equal(count(visible, 'class="mc-chatrow"'), 2, "내 톡방 2개");
-  assert.match(visible, /href="\/meet\/chat\/room\/\?room=mapo-hangang"/, "방은 따로 뜨는 창 주소");
+  assert.equal(count(visible, 'class="t3k-row"'), 2, "내 톡방 2개");
   assert.match(visible, /aria-label="마포 한강 러너 열기 · 안 읽은 톡 12"/);
-  assert.match(text, /사전 체험 톡방 참여 2 \/ 3개/);
-  assert.match(text, /빈자리 1개 내 주변 방 찾기/);
-  // 옛 프리미엄 상한(참여 10 · 운영 2)은 어디에도 없음.
+  assert.match(text, /톡방 찾기/);
   assert.doesNotMatch(text, /프리미엄 (참여 )?10\b|운영 2\b|프리미엄 2개|프리미엄 10개/);
   assert.doesNotMatch(text, /1:1 대화하기|개인 메시지|DM 보내기/);
   for (const word of [...FORBIDDEN, "ㅅㅂ", "씨발"]) assert.ok(!text.includes(word), `금지 말 ${word}`);

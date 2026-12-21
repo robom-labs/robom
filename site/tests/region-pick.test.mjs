@@ -129,7 +129,7 @@ test("다시 그려짐 없음: 찾기 타이머는 찾을 글자만 맞추고 [�
   assert.match(picker, /onChange=\{\(event\) => \{[^}]*setMore\(false\)/, "글자를 바꾸면 접음");
   // 줄 key: 동 id · 종류:시군구 열쇠(렌더마다 바뀌는 순번 · 시각 없음)
   assert.match(picker, /<RowButton key=\{row\.kind === "dong" \? row\.dong\.id : `\$\{row\.kind\}:\$\{row\.region\.key\}`\}/);
-  assert.doesNotMatch(picker, /key=\{(?:index|i|Math\.random|Date\.now)/, "흔들리는 key 없음");
+  assert.doesNotMatch(picker, /key=\{(?:index|i|Math\.random|Date\.now)\b/, "흔들리는 key 없음");
   // 창: <dialog> 를 showModal 로(열린 창 밖이 클릭을 가로채지 않음)
   const modal = await readFile(new URL("../components/ui/Modal.tsx", import.meta.url), "utf8").catch(() => "");
   if (modal) assert.match(modal, /showModal\(\)/, "창은 showModal");

@@ -299,7 +299,7 @@ export function SettingsScreen({ dataNotes = [] }: { dataNotes?: readonly DataNo
             : <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => openQr("앱에서 프로필 고치기", "내 정보 › 프로필 고치기")}>앱에서 고치기</button>}>
             <PhotoPick />
             <Group title="로그인">
-              <Row title="로그인 방법" sub={ex ? "2024. 9. 7 가입" : "휴대폰 앱과 같은 계정"}><span className="st-val">{ex ? "카카오" : member ? provider : ""}</span></Row>
+              <Row title="로그인 방법" sub={ex ? "2024년 9월 7일 가입" : "휴대폰 앱과 같은 계정"}><span className="st-val">{ex ? "카카오" : member ? provider : ""}</span></Row>
               <Row title="회원 번호"><span className="st-val">앱에서 확인</span></Row>
             </Group>
             {/* 닉네임은 웹에서도 바꿈(§15-24): 중복 확인 · 30일에 한 번 */}

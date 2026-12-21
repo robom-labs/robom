@@ -32,7 +32,7 @@ test("찾기: 훈련 줄은 지금 훈련으로만 가고, 예전 이름으로 �
   assert.equal(all.length, LIBRARY.length, "묶음 이름으로 치면 90개 모두 나옴");
   for (const item of all) {
     assert.ok(ids.has(item.href.split("#")[1]), item.href);
-    assert.doesNotMatch(`${item.title}${item.sub}`, /걷뛰|템포런|스트라이드|입문|초급/, item.title);
+    assert.doesNotMatch(`${item.title}${item.sub}`, /걷뛰|스트라이드|입문|초급/, item.title); // 시안 2판: 「템포런」은 지금 이름(이름 6가지)
   }
 });
 

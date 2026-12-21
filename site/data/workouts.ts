@@ -17,7 +17,7 @@ export const WORKOUTS: readonly Workout[] = [
   { id: "easy-run", name: "이지런", group: "기초 체력", effort: "편하게", minutes: 40, gist: "말할 수 있는 속도로" },
   { id: "recovery-run", name: "회복주", group: "기초 체력", effort: "편하게", minutes: 30, gist: "힘든 날 다음에 아주 가볍게" },
   { id: "run-walk", name: "걷뛰기(런앤워크)", group: "기초 체력", effort: "편하게", minutes: 30, gist: "달리기와 걷기를 번갈아" },
-  { id: "lsd", name: "롱런", group: "기초 체력", effort: "편하게", minutes: 100, gist: "길고 천천히" },
+  { id: "lsd", name: "느린 롱런", group: "기초 체력", effort: "편하게", minutes: 100, gist: "길고 천천히" },
   { id: "long-run", name: "롱런", group: "기초 체력", effort: "편하게", minutes: 90, gist: "한 주에서 가장 긴 달리기" },
   { id: "interval-vo2max", name: "인터벌(VO2max)", group: "스피드", effort: "힘들게", minutes: 45, gist: "빠르게 3~5분, 쉬고 다시" },
   { id: "repeat-400", name: "400m 반복", group: "스피드", effort: "힘들게", minutes: 40, gist: "트랙 한 바퀴를 빠르게 여러 번" },

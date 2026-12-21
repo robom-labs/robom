@@ -72,8 +72,8 @@ export function NicknameChange({ current, member }: { current: string; member: b
   }
 
   const rule = locked
-    ? `다음 변경은 ${nicknameDateText(nextAt!)}부터 · 예전 닉네임은 그때까지 다른 분이 못 써요`
-    : `${NICKNAME_CHANGE_DAYS}일에 한 번 바꿀 수 있어요 · 예전 닉네임은 ${NICKNAME_CHANGE_DAYS}일 동안 다른 분이 못 써요`;
+    ? `다음 변경 ${nicknameDateText(nextAt!)}부터 · 예전 닉네임 그때까지 보호`
+    : `${NICKNAME_CHANGE_DAYS}일에 한 번 변경 · 예전 닉네임 ${NICKNAME_CHANGE_DAYS}일 보호`;
 
   return (
     <li className="st-row st-row--col st-nick">

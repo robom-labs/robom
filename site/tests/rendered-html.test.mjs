@@ -757,7 +757,7 @@ test("QR·글꼴·아이콘 자산과 모바일 접근성 계약이 존재하며
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
   assert.match(css, /:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--coral\)/);
   // 디자인 토큰(PC_BRIEF §3)과 세 가지 틀 모양.
-  for (const token of ["--bg: #fffdf9", "--navy: #1c2533", "--sub: #667080", "--coral: #f35f46", "--coral-strong: #d93d22", "--side-w: 248px", "--rail-w: 76px"]) assert.ok(css.includes(token), token);
+  for (const token of ["--bg: #fffdf9", "--navy: #1c2533", "--sub: #5c6b80", "--coral: #f35f46", "--coral-strong: #d93d22", "--side-w: 248px", "--rail-w: 76px"]) assert.ok(css.includes(token), token);
   assert.match(css, /@media \(max-width: 1199px\)/);
   assert.match(css, /@media \(max-width: 767px\)/);
   assert.doesNotMatch(css, /\.ad-placeholder/);

@@ -186,7 +186,7 @@ try {
     assert.equal(await page.locator(".nk-check").isDisabled(), true, `${tag}: 지금 이름은 확인 안 함`);
     const change = page.locator(".st-nick-foot .ui-btn");
     assert.equal(await change.isDisabled(), true);
-    assert.match(await page.locator(".st-nick-rule").innerText(), /30일에 한 번 바꿀 수 있어요 · 예전 닉네임은 30일 동안 다른 분이 못 써요/);
+    assert.match(await page.locator(".st-nick-rule").innerText(), /30일에 한 번 변경 · 예전 닉네임 30일 보호/);
     await check(page, `settings-guest-${width}`);
     await typeNick(page, "#st-nick", "시험러너비");
     await page.locator(".nk-check").click();
@@ -205,7 +205,7 @@ try {
     await page.waitForSelector(".ui-toast");
     assert.match(await page.locator(".ui-toast").last().innerText(), /미리 보기 · 실제 저장 안 함/);
     await page.waitForSelector('.st-nick-rule[data-lock="true"]');
-    assert.match(await page.locator(".st-nick-rule").innerText(), /다음 변경은 \d{4}\. \d{1,2}\. \d{1,2}부터 · 예전 닉네임은 그때까지 다른 분이 못 써요/);
+    assert.match(await page.locator(".st-nick-rule").innerText(), /다음 변경 \d{4}\. \d{1,2}\. \d{1,2}부터 · 예전 닉네임 그때까지 보호/);
     assert.equal(await msg(page), "지금 쓰는 닉네임 · 아직 못 바꿔요");
     assert.equal(await page.locator("#st-nick").getAttribute("readonly"), "", `${tag}: 30일 안은 칸 잠김`);
     await page.waitForSelector(".ui-toast", { state: "detached", timeout: 6000 });   // 떠 있는 알림(잠깐)이 사라진 뒤 글자 맞춤

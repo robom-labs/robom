@@ -56,7 +56,7 @@ export const WORKOUT_LIBRARY: readonly Workout[] = [
   { id: "easy-run", name: "이지런", purpose: "base", place: "any", stars: 2, minutes: 40, min: 20, max: 60, desc: "대화하며 달릴 만큼 편하게", who: "매일 꾸준히 달리고 싶은 분", shape: { kind: "easy", z: "E" } },
   { id: "recovery-run", name: "회복주", purpose: "rec", place: "any", stars: 1, minutes: 30, min: 20, max: 40, desc: "힘든 훈련 다음 날, 아주 천천히", who: "어제 세게 달려 다리가 무거운 분", shape: { kind: "easy", z: "RC" } },
   { id: "long-run", name: "롱런", purpose: "endu", place: "park", stars: 2, minutes: 90, min: 60, max: 150, desc: "평소보다 길게, 편한 속도로", who: "10K·하프 완주 체력을 키울 분", shape: { kind: "easy", z: "E" } },
-  { id: "lsd", name: "롱런", purpose: "endu", place: "park", stars: 3, minutes: 120, min: 75, max: 180, desc: "아주 느리게, 아주 오래 (Long Slow Distance)", who: "첫 하프·풀코스를 준비하는 분", shape: { kind: "easy", z: "롱런" } },
+  { id: "lsd", name: "느린 롱런", purpose: "endu", place: "park", stars: 3, minutes: 120, min: 75, max: 180, desc: "아주 느리게, 아주 오래 (Long Slow Distance)", who: "첫 하프·풀코스를 준비하는 분", shape: { kind: "easy", z: "롱런" } },
   { id: "run-walk", name: "걷뛰기", purpose: "base", place: "any", stars: 1, minutes: 30, min: 20, max: 45, desc: "달리기 4분, 걷기 1분을 번갈아", who: "막 시작했거나 쉬다 돌아온 분", by: "제프 갤러웨이 방식", shape: { kind: "runwalk" } },
   { id: "shakeout", name: "쉐이크아웃 런", purpose: "rec", place: "any", stars: 1, minutes: 20, min: 15, max: 30, desc: "대회 전날·아침, 가볍게 달리고 20초씩 몇 번 빠르게", who: "대회를 하루 앞둔 분", shape: { kind: "stride", n: 4, on: 20, off: 40 } },
   { id: "treadmill-easy", name: "트레드밀 이지", purpose: "base", place: "mill", stars: 2, minutes: 30, min: 20, max: 45, desc: "러닝머신 경사 1%로 편하게", who: "비·추위로 밖에 못 나가는 날", shape: { kind: "easy", z: "E" } },
