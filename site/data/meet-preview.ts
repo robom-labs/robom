@@ -37,6 +37,10 @@ export type MeetTag = "주말" | "평일 저녁" | "초보 환영";
 
 export type Meet = {
   id: string;
+  /** 지난번 같은 정모 사진(시안 2판 새 기능 「정모 사진」 · 서버 자리 없음 → 미리 보기에만). 그림 번호. */
+  photos?: number[];
+  /** 대기 명단(시안 2판 새 기능 · 서버 자리 없음 → 미리 보기에만). 다 찬 정모에서 기다리는 러너. */
+  wait?: string[];
   title: string;
   /** 예시 날짜(이야기 날짜 12월, 미리 보기 속 오늘은 12월 6일 일요일). 화면은 meetPreview(clock)이 민 값. */
   month: number;
@@ -85,7 +89,7 @@ export const HOME = { sido: "서울" as SidoName, city: "마포구", label: "서
 export const LOCAL_MEETS: Meet[] = [
   { id: "mapo-sun-8k", title: "일요일 새벽 8K", month: 12, day: 6, weekday: "일", time: "07:00", placeId: "mangwon-hangang", spot: "망원나들목 앞", sido: "서울", city: "마포구", km: 8, paces: ["6:30"], host: "연남새벽", going: 9, cap: 15, room: "hapjeong-dawn", tags: ["주말"], away: "0.8km", rain: { pop: 10, mm: 0 } },
   { id: "mapo-thu-5k", title: "목요일 저녁 5K", month: 12, day: 10, weekday: "목", time: "20:00", placeId: "pyeonghwa-park", spot: "평화의공원 난지연못 앞", sido: "서울", city: "마포구", km: 5, paces: ["6:30", "7:00"], host: "상암바람", going: 7, cap: 12, room: "mapo-hangang", tags: ["평일 저녁"], away: "3.4km", rain: { pop: 60, mm: 2 } },
-  { id: "mapo-sat-10k", title: "토요일 한강 10K 정모", month: 12, day: 12, weekday: "토", time: "07:00", placeId: "mangwon-hangang", spot: "망원나들목 앞", sido: "서울", city: "마포구", km: 10, paces: ["5:30", "6:00", "6:30"], host: "망원달팽이", going: 12, cap: 20, room: "mapo-hangang", tags: ["주말"], away: "0.8km", rain: { pop: 20, mm: 0 } },
+  { id: "mapo-sat-10k", photos: [2, 5, 7, 9], title: "토요일 한강 10K 정모", month: 12, day: 12, weekday: "토", time: "07:00", placeId: "mangwon-hangang", spot: "망원나들목 앞", sido: "서울", city: "마포구", km: 10, paces: ["5:30", "6:00", "6:30"], host: "망원달팽이", going: 12, cap: 20, room: "mapo-hangang", tags: ["주말"], away: "0.8km", rain: { pop: 20, mm: 0 } },
   { id: "mapo-sun-first5k", title: "경의선숲길 처음 5K", month: 12, day: 13, weekday: "일", time: "09:00", placeId: "gyeongui-forest", spot: "연남동 구간 입구", sido: "서울", city: "마포구", km: 5, paces: ["7:00", "7:30"], host: "도화동곰", going: 6, cap: 15, room: "mapo-hangang", tags: ["주말", "초보 환영"], away: "1.6km", rain: { pop: 30, mm: 0.4 } },
 ];
 
@@ -93,7 +97,7 @@ export const LOCAL_MEETS: Meet[] = [
 export const NEAR_MEETS: Meet[] = [
   { id: "ydp-sun-lsd", title: "일요일 롱런 15K", month: 12, day: 6, weekday: "일", time: "08:00", placeId: "yeouido-hangang", spot: "여의나루역 2번 출구 앞", sido: "서울", city: "영등포구", km: 15, paces: ["6:00", "6:30"], host: "여의도물개", going: 8, cap: 15, room: "", tags: ["주말"], away: "4.1km", rain: { pop: 10, mm: 0 } },
   { id: "dongjak-wed-6k", title: "수요일 퇴근 6K", month: 12, day: 9, weekday: "수", time: "19:30", placeId: "boramae-park", spot: "보라매공원 정문", sido: "서울", city: "동작구", km: 6, paces: ["6:00", "6:30"], host: "보라매토끼", going: 6, cap: 12, room: "", tags: ["평일 저녁"], away: "7.2km", rain: { pop: 20, mm: 0 } },
-  { id: "eunpyeong-fri-5k", title: "불광천 금요일 5K", month: 12, day: 11, weekday: "금", time: "20:00", placeId: "bulgwangcheon", spot: "응암역 쪽 산책로", sido: "서울", city: "은평구", km: 5, paces: ["6:30"], host: "불광천러너", going: 5, cap: 10, room: "", tags: ["평일 저녁", "초보 환영"], away: "3.9km", rain: { pop: 10, mm: 0 } },
+  { id: "eunpyeong-fri-5k", title: "불광천 금요일 5K", month: 12, day: 11, weekday: "금", time: "20:00", placeId: "bulgwangcheon", spot: "응암역 쪽 산책로", sido: "서울", city: "은평구", km: 5, paces: ["6:30"], host: "불광천러너", going: 10, cap: 10, wait: ["불광천바람", "하늘계단"], room: "", tags: ["평일 저녁", "초보 환영"], away: "3.9km", rain: { pop: 10, mm: 0 } },
   { id: "seongdong-sun-first", title: "서울숲 처음 5K", month: 12, day: 13, weekday: "일", time: "09:00", placeId: "seoul-forest", spot: "서울숲 방문자센터 앞", sido: "서울", city: "성동구", km: 5, paces: ["7:00", "7:30"], host: "숲길산책", going: 14, cap: 25, room: "", tags: ["주말", "초보 환영"], away: "9.8km", rain: { pop: 30, mm: 0.4 } },
 ];
 
@@ -177,8 +181,8 @@ export const DATE_TILES = dateTiles(CLOCK_TODAY);
 
 /** 피드 예시 글. */
 export const FEED = [
-  { id: "f1", who: "합정페이서", when: "1시간 전", where: "망원한강공원", area: "서울 마포구", text: "오늘 아침 6:00 페이스로 10km 다녀왔어요. 바람이 생각보다 잔잔해서 뛰기 좋았어요.", km: "10.0", pace: "6:02", cheers: 8 },
-  { id: "f2", who: "서교발걸음", when: "3시간 전", where: "경의선숲길", area: "서울 마포구", text: "처음으로 쉬지 않고 5km 뛰었어요! 다음 주 처음 5K 정모에서 뵐게요.", km: "5.0", pace: "7:24", cheers: 21 },
+  { id: "f1", comments: [{ who: "망원달팽이", text: "멋져요" }, { who: "상암바람", text: "저도 갈래요" }], who: "합정페이서", when: "1시간 전", where: "망원한강공원", area: "서울 마포구", text: "오늘 아침 6:00 페이스로 10km 다녀왔어요. 바람이 생각보다 잔잔해서 뛰기 좋았어요.", km: "10.0", pace: "6:02", cheers: 8 },
+  { id: "f2", comments: [{ who: "연남새벽", text: "대단해요" }], who: "서교발걸음", when: "3시간 전", where: "경의선숲길", area: "서울 마포구", text: "처음으로 쉬지 않고 5km 뛰었어요! 다음 주 처음 5K 정모에서 뵐게요.", km: "5.0", pace: "7:24", cheers: 21 },
   { id: "f3", who: "도화동곰", when: "어제", where: "평화의공원", area: "서울 마포구", text: "목요일 저녁 정모 코스 미리 돌아봤어요. 연못 쪽 길이 밝아서 저녁에도 괜찮아요.", km: "5.2", pace: "6:41", cheers: 5 },
   // 다른 동네 러너(내 위치 기준 피드 §55 — 위치가 바뀌면 그 근처 글이 먼저).
   { id: "f4", who: "여의도물개", when: "2시간 전", where: "여의도한강공원", area: "서울 영등포구", text: "물빛광장에서 반환해서 8km. 저녁엔 자전거가 많아서 안쪽 길로 뛰었어요.", km: "8.1", pace: "5:48", cheers: 11 },
@@ -288,6 +292,8 @@ export type ChatItem =
   | { k: "filtered"; id: string; who: string; shown: string; time: string }
   | { k: "meet"; id: string; who: string; meetId: string; time: string }
   | { k: "sticker"; id: string; who: string; set: StickerSetId; n: number; time: string }
+  /** 톡 투표(시안 2판 새 기능 · 서버 자리 없음 → 미리 보기에만). votes = 나를 뺀 표 수. */
+  | { k: "poll"; id: string; who: string; q: string; options: { label: string; votes: number }[]; time: string }
   /** 방 알림 한 줄(내보내기·말 막기·방장 넘기기·방 닫기 예고). leaderNote 는 방장·운영자만 보는 이유. */
   | { k: "sys"; id: string; text: string; leaderNote?: string };
 
@@ -315,6 +321,8 @@ const chatsFor = (clock: PreviewClock): Record<string, ChatItem[]> => ({
     say("h3", "연남새벽", "네, 망원나들목 앞이에요. 끝나고 따뜻한 국물 먹으러 가요", "오전 10:45", 5),
     say("h4", "성산거북", "내일 장갑 꼭 챙길게요", "오후 1:59"),
     { k: "sticker", id: "h5", who: "도화동곰", set: "meetup", n: 1, time: "오후 2:01" },
+    { k: "poll", id: "h6", who: "연남새벽", q: "다음 정모 날", options: [{ label: "토요일 7시", votes: 7 }, { label: "일요일 7시", votes: 3 }, { label: "토요일 19시", votes: 2 }], time: "오후 2:10" },
+    say("h7", "도화동곰", "저도 첫 번째로 했어요", "오후 2:12"),
   ],
   "ahn-half": [
     { k: "date", id: "d1", text: chatDayLabel(isoPlus(clock.today, -1), clock) },

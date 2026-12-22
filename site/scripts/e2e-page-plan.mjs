@@ -65,6 +65,7 @@ async function open(page, path) {
   const response = await page.goto(`${baseUrl}${path}`, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')].every((link) => link.sheet));
   await page.waitForFunction(() => { const button = document.querySelector("main button, .sh-page button"); return Boolean(button) && Object.keys(button).some((key) => key.startsWith("__react")); });
+  await page.waitForFunction(() => !document.querySelector(".sh-main") || document.documentElement.dataset.shellKeys === "ready"); // 틀까지 살아난 뒤(붙이는 중에 누르면 사라짐)
   return response;
 }
 const tabs = (page) => page.getByRole("tablist", { name: "훈련" });

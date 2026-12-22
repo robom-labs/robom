@@ -25,6 +25,8 @@ export type PlaceCardData = {
   indoor: string | null;
   amen?: Place["amenities"];
   thumb: PlaceThumbData;
+  /** 폰 목록 그림(시안 2판 RaceC): 96×64 칸에 맞춘 코스 선. 선이 없으면 없음. */
+  art?: { d: string; start: [number, number]; end: [number, number]; loop: boolean };
 };
 
 const MILE_KM = 1.609344;

@@ -40,6 +40,7 @@ async function open(page, path) {
   const response = await page.goto(`${baseUrl}${path}`, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')].every((link) => link.sheet));
   await page.waitForFunction(() => { const node = document.querySelector(".rcx button, main button"); return Boolean(node) && Object.keys(node).some((key) => key.startsWith("__react")); });
+  await page.waitForFunction(() => !document.querySelector(".sh-main") || document.documentElement.dataset.shellKeys === "ready"); // 틀까지 살아난 뒤(붙이는 중에 누르면 사라짐)
   return response;
 }
 const noOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
@@ -283,6 +284,8 @@ try {
     const placeZoom = () => page.evaluate(() => Number(document.querySelector(".pl-map .kmap")?.getAttribute("data-zoom") ?? document.querySelector(".pl-map .wmap")?.getAttribute("data-zoom")));
     await open(page, `/places/?c=${PLACE.lat},${PLACE.lng}&z=17`);
     await page.waitForSelector(".pl-map .wmap[data-zoom], .pl-map .kmap[data-zoom]");
+    // 주소의 배율(z=17)이 지도에 닿은 뒤부터 잼(그 전에 재면 "넓어짐"을 견줄 값이 아님).
+    await page.waitForFunction(() => Number(document.querySelector(".pl-map .kmap")?.getAttribute("data-zoom") ?? document.querySelector(".pl-map .wmap")?.getAttribute("data-zoom")) >= 16.5, null, { timeout: 8000 });
     const card = page.locator(".pl-card", { hasText: PLACE.name }).first();
     await card.click();
     assert.equal(await card.getAttribute("aria-pressed"), "true", "코스 있는 장소 고름");
@@ -291,7 +294,10 @@ try {
     await page.waitForTimeout(600);
     const z0 = await placeZoom();
     await fit.click();
-    await page.waitForFunction((z) => { const now = Number(document.querySelector(".pl-map .kmap")?.getAttribute("data-zoom") ?? document.querySelector(".pl-map .wmap")?.getAttribute("data-zoom")); return now < z - 0.5; }, z0, { timeout: 6000 });
+    await page.waitForFunction((z) => { const now = Number(document.querySelector(".pl-map .kmap")?.getAttribute("data-zoom") ?? document.querySelector(".pl-map .wmap")?.getAttribute("data-zoom")); return now < z - 0.5; }, z0, { timeout: 6000 }).catch(async (error) => { // 맥에서 드물게 걸림(12/22, 원인 못 찾음): 그때 상태를 남긴다
+      console.error("코스 전체 보기 뒤 배율 그대로", { z0, now: await placeZoom(), url: page.url(), button: await fit.innerText().catch(() => "없음"), panel: (await page.locator(".pl-panel").innerText().catch(() => "없음")).slice(0, 80) });
+      throw error;
+    });
     // 선 전체가 지도 안(고른 장소 칸을 비운 왼쪽)에 들어옴
     if (await page.locator(".pl-map .kmap-line").count()) {
       await page.waitForTimeout(500);

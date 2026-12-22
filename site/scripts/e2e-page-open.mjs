@@ -183,7 +183,7 @@ async function checkUnlocked(browser) {
     await auditLocks(page, `${width} /today`);
 
     // 내 정보: 본문 전체. 실력 카드(잠겼을 때 "예상 기록 · 프리미엄 전용" 흐림 카드이던 자리)가 뜬 뒤에 봐요.
-    assert.equal((await openPage(page, "/me/"))?.status(), 200);
+    assert.equal((await openPage(page, "/me/#me-passport"))?.status(), 200); // 폰은 [배지]를 펼친 주소로(시안 2판 FrameA — 접힌 채로는 카드가 안 보임)
     await page.locator(".ins-skill").first().waitFor();
     await auditLocks(page, `${width} /me`);
 

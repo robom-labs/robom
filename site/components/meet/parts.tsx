@@ -1,5 +1,6 @@
 // 모임·톡방에서 같이 쓰는 작은 부품: 선 아이콘, 러닝 온도 알약, 날짜 칸, 얼굴 동그라미, 참석 버튼, 그린 작은 지도.
 // 러닝 온도는 모임·톡방(사람을 만나는 곳)에서만 보이고, 레벨과 나란히 두지 않는다(24판 §7).
+import { Scene, sceneOf } from "./Scene";
 import type { ReactNode, SVGProps } from "react";
 import type { Place } from "@/data/places";
 import { tempBand } from "@/data/meet-temp";
@@ -68,9 +69,9 @@ export function TempPill({ value, big = false, label = false, word = true }: { v
   );
 }
 
+/** 러너 얼굴 자리(시안 2판): 글자 대신 풍경 그림 동그라미. 같은 사람은 늘 같은 그림. */
 export function Avatar({ name, size = 32 }: { name: string; size?: number }) {
-  const runner = runnerOf(name);
-  return <span className="mt-ava" style={{ width: size, height: size, background: runner.color, fontSize: Math.max(12, Math.round(size * 0.42)) }} aria-hidden="true">{runner.initial}</span>;
+  return <span className="mt-ava" style={{ width: size, height: size }} aria-hidden="true"><Scene i={sceneOf(name)} size={size} round /></span>;
 }
 
 const WEEKEND = new Set(["토", "일"]);

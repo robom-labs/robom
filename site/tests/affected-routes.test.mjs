@@ -102,3 +102,10 @@ test("일 나누기: 두 브라우저 모두, 전체면 모든 스크립트가 �
     assert.deepEqual(shards, Array.from({ length: count }, (_, i) => `${i + 1}/${count}`));
   }
 });
+
+test("전체로 볼 때도 은퇴한 시험(scripts/retired)은 안 돌림", async () => {
+  const { pageScripts } = await import("../scripts/affected-routes.mjs");
+  const list = pageScripts();
+  assert.ok(list.includes("e2e-page-meet-v2.mjs") && list.length > 30, `${list.length}`);
+  assert.deepEqual(list.filter((name) => name.includes("/")), []);
+});

@@ -43,6 +43,7 @@ async function open(page, path) {
   assert.equal(response?.status(), 200, `${path} 200`);
   await page.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')].every((link) => link.sheet));
   await page.waitForFunction(() => { const el = document.querySelector(".tl-tool button, .tt-tab"); return Boolean(el) && Object.keys(el).some((key) => key.startsWith("__react")); });
+  await page.waitForFunction(() => !document.querySelector(".sh-main") || document.documentElement.dataset.shellKeys === "ready"); // 틀까지 살아난 뒤(붙이는 중에 누르면 사라짐)
   await page.waitForTimeout(200);
 }
 const noOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);

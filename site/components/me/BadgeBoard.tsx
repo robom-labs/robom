@@ -32,6 +32,7 @@ export function BadgeBoard() {
         {BADGE_FAMILIES.map((family) => {
           const items = BADGES.filter((badge) => badge.family === family.key);
           const got = items.filter((badge) => badge.date).length;
+          const next = items.find((badge) => !badge.date && badge.progress?.left);
           return (
             <div key={family.key} className="me-fam" style={{ "--fw": `${items.length * 82 + (items.length - 1) * 2}px` } as CSSProperties}>
               <h3 className="me-fam-hd">{family.name} <span>{got} / {items.length}</span></h3>
@@ -56,6 +57,7 @@ export function BadgeBoard() {
                   );
                 })}
               </ul>
+              {next && <p className="me-fam-next">{next.progress?.left}</p>}
             </div>
           );
         })}

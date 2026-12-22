@@ -98,7 +98,12 @@ export function MeetPage({ meet, joined, going, onToggle, onClose, inline = fals
   }, [onClose, inline]);
   useEffect(() => { if (!undo) return; const id = window.setTimeout(() => setUndo(false), 6000); return () => window.clearTimeout(id); }, [undo]);
   const others = Math.max(0, going - (joined ? 1 : 0));
+  // 대기 명단(미리 보기 자료에만 있음): 다 찼고 내가 참석이 아니면 [대기]로 줄을 서요.
+  const [waiting, setWaiting] = useState(false);
+  const full = Boolean(meet.wait) && !joined && going >= meet.cap;
+  const waitNames = [...(meet.wait ?? []), ...(waiting ? ["나"] : [])];
   const toggle = () => {
+    if (full) { setWaiting((on) => !on); return; }
     if (joined) setUndo(true);
     else { setUndo(false); if (!pace) setPace(mid); }
     onToggle();
@@ -147,12 +152,24 @@ export function MeetPage({ meet, joined, going, onToggle, onClose, inline = fals
           {Array.from({ length: Math.min(others, 6) }, (_, index) => <Scene key={index} i={index + sceneOf(meet.id)} size={36} round />)}
           {others > 6 && <span className="m3-more">+{others - 6}</span>}
         </div>
+        {meet.photos && meet.photos.length > 0 && <>
+          <h2 className="m3-lab">지난주 사진</h2>
+          <ul className="m3-photos" aria-label={`지난주 사진 ${meet.photos.length}장`}>
+            {meet.photos.map((n) => <li key={n}><Scene i={n} size={120} /></li>)}
+          </ul>
+        </>}
+        {full && waitNames.length > 0 && <>
+          <h2 className="m3-lab">대기 <b className="m3-wait-n">{waitNames.length}</b></h2>
+          <ul className="m3-wait" aria-label={`대기 ${waitNames.length}명`}>
+            {waitNames.map((name, index) => <li key={name}>{name === "나" ? <MyPhoto size={30} ring /> : <Scene i={index + 3 + sceneOf(meet.id)} size={30} round />}<span>{name}</span></li>)}
+          </ul>
+        </>}
       </div>
       <div className="m3-dock">
         {undo && !joined && (
           <div className="t3p-toast m3-toast" role="status"><span>참석을 뺐어요</span><button type="button" onClick={() => { setUndo(false); onToggle(); }}>되돌리기</button></div>
         )}
-        <button type="button" className="m3-go" data-on={joined || undefined} onClick={toggle}>{joined ? "참석 빼기" : "참석"}</button>
+        <button type="button" className="m3-go" data-on={joined || waiting || undefined} onClick={toggle}>{full ? (waiting ? "대기 빼기" : "다 찼어요 · 대기") : joined ? "참석 빼기" : "참석"}</button>
       </div>
     </div>
   );

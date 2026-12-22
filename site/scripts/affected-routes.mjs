@@ -137,6 +137,9 @@ function walk(dir, name, found = []) {
   return found;
 }
 
+/** 화면 시험 전부(은퇴한 scripts/retired/ 는 뺌 — 그 화면이 이제 없음). 바뀐 것만 볼 때도 전체로 볼 때도 이 목록 하나. */
+export const pageScripts = () => walk("scripts", /^e2e-page-[\w-]+\.mjs$/).filter((path) => !path.startsWith("scripts/retired/")).map((path) => path.slice("scripts/".length)).sort();
+
 /** app/races/[slug]/page.tsx → /^\/races\/[^/]+\/$/ (모임 괄호 폴더는 주소에 없음). */
 function templateRegex(pageFile) {
   const parts = dirname(pageFile).split("/").slice(1).filter((part) => !/^\(.*\)$/.test(part));
@@ -265,7 +268,7 @@ export async function affected({ changed, base }) {
   }
 
   const known = Object.keys(SCRIPT_ROUTES);
-  const present = walk("scripts", /^e2e-page-[\w-]+\.mjs$/).filter((path) => !path.startsWith("scripts/retired/")).map((path) => path.slice("scripts/".length)).sort();
+  const present = pageScripts();
   if (full) return { mode: "full", reason: reasons.slice(0, 5).join(" · "), changed, routes: [], scripts: present, templates: [] };
   if (!renders || (!routes.size && !scripts.size)) return { mode: "none", reason: "화면에 닿는 변경 없음", changed, routes: [], scripts: [], templates: [] };
   for (const script of present) {
@@ -326,7 +329,7 @@ if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith
   const base = args.base ?? "origin/next";
   let result;
   if (args.mode === "full" || args.mode === "none") {
-    result = { mode: args.mode, reason: args.reason ?? `${args.mode} 지정`, changed: [], routes: [], scripts: args.mode === "full" ? walk("scripts", /^e2e-page-[\w-]+\.mjs$/).map((path) => path.slice("scripts/".length)).sort() : [], templates: [] };
+    result = { mode: args.mode, reason: args.reason ?? `${args.mode} 지정`, changed: [], routes: [], scripts: args.mode === "full" ? pageScripts() : [], templates: [] };
   } else {
     const changed = args.files
       ? args.files.split(",").map((path) => path.trim()).filter(Boolean)

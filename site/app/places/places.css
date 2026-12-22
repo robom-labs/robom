@@ -415,8 +415,7 @@ main.sh-page--bleed:has(> .pl, > .pl3 > .pl3-browser > .pl) { padding: 0; }
 .pl-skel:is([data-skel="panel"], [data-skel="sheet"]) { position: absolute; z-index: 3; padding: var(--sp-4) var(--sp-5); border-radius: var(--sp-5); background: var(--c-surface); box-shadow: var(--shadow-pop); }
 .pl-skel[data-skel="panel"] { top: var(--sp-4); right: var(--sp-4); bottom: var(--sp-4); width: 360px; }
 .pl-skel[data-skel="sheet"] { left: var(--sp-4); right: var(--sp-4); bottom: var(--sp-4); max-height: min(440px, calc(100% - 140px)); overflow: hidden; }
-/* 코스 상세: 휴대폰 첫 화면은 사진 첫 장이 먼저(지도는 그 아래, 보일 때 받음). 넓은 화면은 오른쪽 칸(점수·안내)이 따라 내려온다(12/9 점검 "오른쪽 아래가 빔"). */
-@media (max-width: 767px) { .cx-place-main > .pl-gal { order: -1; } }
+/* 코스 상세(시안 2판 RaceC): 휴대폰은 지도 → 큰 길이 → 편의 시설 → 길찾기 → 사진. 넓은 화면은 오른쪽 칸(점수·안내)이 따라 내려온다(12/9 점검 "오른쪽 아래가 빔"). */
 @media (min-width: 1280px) { .cx-place-side { position: sticky; top: calc(var(--top-h) + var(--sp-4)); } }
 
 /* v2 6+7 2차 두 등급: 검수한 코스 · 자료로만 있는 곳(검수 전). 같은 카드 틀, 자료 카드는 사진 · 설명 없이 가볍게. */
@@ -475,4 +474,15 @@ main.sh-page--bleed:has(> .pl, > .pl3 > .pl3-browser > .pl) { padding: 0; }
   .pl3-amen { display: flex; gap: 22px; margin: 0; padding: 0; list-style: none; }
   .pl3-amen li { display: grid; justify-items: center; gap: 6px; color: var(--c-text-2); font-size: var(--fs-tag); }
   .pl3-amen svg { box-sizing: content-box; padding: 14px; border-radius: 50%; background: var(--c-sunken); color: var(--c-text); }
+}
+
+/* 코스 안(시안 2판 RaceC · 휴대폰): 이름 바로 아래 끝까지 넓은 지도, 길찾기는 큰 길이 아래 한 번만. */
+@media (max-width: 767px) {
+  .sh-page:has(.cx-place) .ui-head .ui-head-actions { display: none; }
+  .cx-place-main > .cx-place-map { height: 300px; margin-inline: calc(var(--sp-4) * -1); border-radius: 0; box-shadow: none; }
+  .cx-place-main > :not(.cx-place-map, .pl3-key) { order: 2; }
+  .cx-place-main > .pl-gal { order: 1; }
+  .cx-place-main > .pl-r-credit { order: 3; }
+  .pl3-go { width: 100%; min-height: 56px; border-radius: var(--rad-pill); font-size: var(--fs-body); }
+  .pl3-art { background: var(--green-tint); }
 }

@@ -12,7 +12,6 @@ import { Button, Card, EmptyState, Sheet, Skeleton } from "@/components/ui/ds";
 import { toast } from "@/components/ui";
 import { FEEL_NAME } from "@/lib/blocks/types";
 import { formatDay, todayInKorea } from "@/lib/dates";
-import { clockText } from "@/lib/insights/format";
 import { answerMatch } from "@/lib/records/match";
 import { chooseWatchDistance, keepApart, mergeLog, type LogCard } from "@/lib/records/merge";
 import { markAsked, saveRelevelMemory } from "@/lib/records/relevel";
@@ -23,10 +22,12 @@ import {
   bigTime, CHIP_LABEL, chipOf, filterCards, kmText, matchQuestion, mergeButtons,
   cardRecordIds, paceText, planBlockOn, planDateOf, planLines, recordCard, showStampBoard, sourceOf, stampLadder, type KindChip, type RecordCard,
 } from "@/lib/records/screen";
-import { minutesText, saveSettings } from "@/lib/train-week/settings";
+import { saveSettings } from "@/lib/train-week/settings";
 import { markDone, writePlan, type StoredPlan } from "@/lib/plan-store/store";
 import { LogImport } from "./LogImport";
 import { LogShare } from "./LogShare";
+import { YearPoster } from "./YearPoster";
+import { BestV3 } from "./BestV3";
 import { LogMonth, LogSeg } from "./LogV3";
 
 const WIDE = "(min-width: 1024px)";
@@ -108,7 +109,6 @@ export function LogSync() {
 
       {block && <PlanDone title={block.title} min={block.min} />}
       {ask && <MatchAsk ask={ask} plan={plan} />}
-      {rest.dates && <RestToday key={today} today={today} state={restCard(runs, restDays, today)} onRest={rest.rest} onUndo={rest.unrest} />}
 
       {empty ? (
         <Card className="lgs-empty">
@@ -136,8 +136,11 @@ export function LogSync() {
         </>
       )}
 
-      {(empty || view === "best") && mine.result.count > 0 && <RecordBox card={mine} today={today} />}
-      {!empty && view === "best" && mine.result.count === 0 && <p className="l3-none">달리기 기록이 쌓이면 최고 기록이 보여요</p>}
+      {/* 시안 2판 LogB: 거리별 네 줄 + 훈련 페이스. 최근 6주로 더 빨라졌을 때 묻는 것만 아래에 남김. */}
+      {(empty || view === "best") && <BestV3 runs={runs} today={today} />}
+      {(empty || view === "best") && mine.offer && <RecordBox card={mine} today={today} />}
+      {!empty && view === "best" && <YearPoster runs={runs} today={today} />}
+      {(empty || view === "days") && rest.dates && <RestToday key={today} today={today} state={restCard(runs, restDays, today)} onRest={rest.rest} onUndo={rest.unrest} />}
 
       {showStampBoard(runs.length) && (
         <section className="lgs-ana" aria-labelledby="lgs-ana-title">
@@ -149,7 +152,7 @@ export function LogSync() {
       <Sheet open={sheet && !!selected} onClose={() => setSheet(false)} title={selected ? formatDay(selected.run.date) : "기록"} className="lgs-sheet">
         {selected && <Detail card={selected} inSheet onShare={share} onRemove={() => remove(selected)} />}
       </Sheet>
-      {selected && sharing && <LogShare key={selected.run.id} run={selected.run} kind={CHIP_LABEL[chipOf(selected.run)]} open={sharing} onClose={() => setSharing(false)} />}
+      {selected && sharing && <LogShare key={selected.run.id} run={selected.run} open={sharing} onClose={() => setSharing(false)} />}
       {undo && (
         <div className="lgs-undo t3p-toast" role="status">
           <span>기록을 지웠어요</span>
@@ -315,27 +318,19 @@ function Detail({ card, inSheet = false, onShare, onRemove }: { card: LogCard; i
 }
 
 function RecordBox({ card, today }: { card: RecordCard; today: string }) {
-  const { result, view, offer } = card;
+  const { view, offer } = card;
   const answer = (yes: boolean) => {
     if (!offer) return;
     if (yes && !(saveMe({ ...readMe(), race: offer.race }) && saveSettings({ set: true }))) toast("저장하지 못했어요. 저장 공간을 확인해 주세요");
     saveRelevelMemory(markAsked(offer, today, yes ? "yes" : "no"));
     levelChanged();
   };
-  const first = view.fresh
-    ? { name: "가장 오래", value: result.nonstopMin ? minutesText(result.nonstopMin) : "–" }
-    : { name: view.mode === "min" ? "쉬지 않고" : view.distName, value: view.nowText };
   return (
     <Card as="section" className="lgs-level" aria-labelledby="lgs-level-title">
       <header className="lgs-level-head">
         <h2 id="lgs-level-title">내 기록</h2>
         <span className="lgs-level-when">최근 6주</span>
       </header>
-      <dl className="lgs-stats lgs-stats--3">
-        <div><dt>{first.name}</dt><dd>{first.value}</dd></div>
-        <div><dt>편한 페이스</dt><dd>{result.easyPace ? `${clockText(result.easyPace)}/km` : "–"}</dd></div>
-        <div><dt>주간 거리</dt><dd>{result.weeklyKm}km</dd></div>
-      </dl>
       {offer && (
         <div className="lgs-level-ask">
           <p>{offer.text}</p>

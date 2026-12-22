@@ -34,6 +34,7 @@ async function open(page, path) {
   const response = await page.goto(`${baseUrl}${path}`, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')].every((link) => link.sheet));
   await page.waitForFunction(() => { const node = document.querySelector("main button, main a[href]"); return Boolean(node) && Object.keys(node).some((key) => key.startsWith("__react")); });
+  await page.waitForFunction(() => !document.querySelector(".sh-main") || document.documentElement.dataset.shellKeys === "ready"); // 틀까지 살아난 뒤(붙이는 중에 누르면 사라짐)
   return response;
 }
 const zoomOf = (page, scope = ".pl-map") => page.locator(`${scope} .kmap`).getAttribute("data-zoom").then(Number);

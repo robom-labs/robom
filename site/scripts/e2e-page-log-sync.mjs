@@ -56,6 +56,7 @@ async function open(page, path) {
   const response = await page.goto(`${baseUrl}${path}`, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')].every((link) => link.sheet));
   await page.waitForFunction(() => { const link = document.querySelector("a[href]"); return Boolean(link) && Object.keys(link).some((key) => key.startsWith("__react")); });
+  await page.waitForFunction(() => !document.querySelector(".sh-main") || document.documentElement.dataset.shellKeys === "ready"); // 틀까지 살아난 뒤(붙이는 중에 누르면 사라짐)
   return response;
 }
 /** 기기 기록 화면이 다 그려질 때까지(뼈대가 빠짐). */
@@ -238,19 +239,20 @@ try {
       if (!wide) await detail.waitFor({ state: "visible" });
     };
 
-    // ── 5. 공유 카드: 시간만 · 시간 + 거리 · 전부, 지도 선 기본 꺼짐 → 그림 저장(진짜 파일) ──
+    // ── 5. 공유 카드 → 그림 저장(진짜 파일) ──
     // 시험 브라우저마다 Web Share 가 다르니 "그림 저장" 길로 맞춰 본다(공유 길 고르기는 tests/share-card 의 shareWay).
     await page.evaluate(() => Object.defineProperty(navigator, "canShare", { value: undefined, configurable: true }));
     await openFirst();
     await detail.locator('button:has-text("공유 카드")').click();
     const share = page.locator("dialog.lgs-share[open]");
     await share.waitFor({ state: "visible" });
-    for (const name of ["시간만", "시간 + 거리", "전부"]) assert.equal(await share.locator(`.lgs-chip:has-text("${name}")`).count(), 1, `${width}: 공유 ${name}`);
-    assert.equal(await share.locator('.lgs-chip:has-text("지도 선")').count(), 0, `${width}: 선 없는 기록은 지도 선 칩 없음`);
-    await share.locator('.lgs-chip:has-text("시간만")').click();
-    await share.locator(".lgs-share-art img").waitFor();
-    assert.match(await share.locator(".lgs-share-art img").getAttribute("alt"), /\d+:\d{2}$/, `${width}: 시간만 카드`);
-    const [download] = await Promise.all([page.waitForEvent("download"), share.locator('.ds-sheet-foot button:has-text("그림 저장")').click()]);
+    // 시안 2판 LogC: 모양 셋(숫자 · 지도 · 사진). 선 없는 기록은 지도 없음 → 처음은 숫자(선이 나가는 것은 고를 때만).
+    await share.locator(".sc-art img").waitFor();
+    assert.deepEqual((await share.locator(".sc-look").allInnerTexts()).map((text) => text.trim()), ["숫자", "사진"], `${width}: 공유 모양`);
+    assert.match(await share.locator(".sc-art img").getAttribute("alt"), /^숫자 카드 \d+월 \d+일/, `${width}: 처음은 숫자`);
+    await share.locator('.sc-look:has-text("사진")').click();
+    assert.equal(await share.locator('.sc-cam[aria-label="내 사진 고르기"]').isVisible(), true, `${width}: 내 사진 고르기`);
+    const [download] = await Promise.all([page.waitForEvent("download"), share.locator('.ds-sheet-foot button:has-text("저장")').click()]);
     assert.match(download.suggestedFilename(), /^robom-\d{4}-\d{2}-\d{2}-.+\.png$/, `${width}: 저장 파일 이름`);
     assert.deepEqual(await offCenter(page, "dialog.lgs-share[open]"), [], `${width}: 공유 창 가운데`);
     if (axeHere) await axe(page, `공유 창 ${width}`);
