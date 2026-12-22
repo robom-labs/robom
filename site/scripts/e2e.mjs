@@ -53,7 +53,12 @@ async function stubWeather(context) {
   await context.route(KMA_MID_FILE, (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(midFixture(route.request().url())) }));
 }
 
-const noOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
+const noOverflow = async (page) => { // 넘치면 어느 칸이 오른쪽 끝을 넘는지 함께 찍는다(리눅스 CI 에서만 넘칠 때 원인 찾기)
+  const [ok, who] = await page.evaluate(() => { const d = document.documentElement; const W = d.clientWidth; if (d.scrollWidth <= W + 1) return [true, []];
+    return [false, [...document.querySelectorAll("body *")].filter((e) => e.getBoundingClientRect().right > W + 1).slice(0, 8).map((e) => `${e.tagName.toLowerCase()}.${[...e.classList].join(".")} ${Math.round(e.getBoundingClientRect().left)}~${Math.round(e.getBoundingClientRect().right)} ${getComputedStyle(e).position}`)]; });
+  if (!ok) console.error(`가로 넘침 ${page.url()} ${page.viewportSize().width}: ${who.join(" | ")}`);
+  return ok;
+};
 // 보관용 전체 화면 사진: WebKit 은 32767px 넘는 사진을 못 찍는다 → 그보다 길면 첫 화면만.
 const shot = async (page, path) => page.screenshot({ path, fullPage: (await page.evaluate(() => document.documentElement.scrollHeight)) < 32000 });
 async function axe(page, name) {

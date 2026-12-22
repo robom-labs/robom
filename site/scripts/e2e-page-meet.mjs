@@ -20,7 +20,12 @@ const port = Number(process.env.E2E_MEET_PORT ?? 4194);
 const baseUrl = (externalBase || `http://127.0.0.1:${port}`).replace(/\/$/, "");
 const axeSource = await readFile(new URL("../node_modules/axe-core/axe.min.js", import.meta.url), "utf8");
 
-const noOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
+const noOverflow = async (page) => { // 넘치면 어느 칸이 오른쪽 끝을 넘는지 함께 찍는다(리눅스 CI 에서만 넘칠 때 원인 찾기)
+  const [ok, who] = await page.evaluate(() => { const d = document.documentElement; const W = d.clientWidth; if (d.scrollWidth <= W + 1) return [true, []];
+    return [false, [...document.querySelectorAll("body *")].filter((e) => e.getBoundingClientRect().right > W + 1).slice(0, 8).map((e) => `${e.tagName.toLowerCase()}.${[...e.classList].join(".")} ${Math.round(e.getBoundingClientRect().left)}~${Math.round(e.getBoundingClientRect().right)} ${getComputedStyle(e).position}`)]; });
+  if (!ok) console.error(`가로 넘침 ${page.url()} ${page.viewportSize().width}: ${who.join(" | ")}`);
+  return ok;
+};
 /** 시안 2판 MeetC: 방 머리의 단추가 보이면(넓은 창) 그것, 아니면 ⋯ → 아래 판 줄. */
 async function viaMore(page, direct, label) {
   const button = page.locator(direct).filter({ visible: true });
