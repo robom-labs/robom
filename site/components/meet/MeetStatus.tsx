@@ -9,6 +9,7 @@ import { toMeetView } from "@/lib/live/view";
 import { whenOf } from "@/data/meet-preview";
 import { TempPill } from "./parts";
 import { RoleAvatar } from "./RoleMark";
+import { MeetRecord, meetRecord } from "./MeetRecord";
 import { InfoDot } from "@/components/InfoDot";
 import type { LiveMeetState } from "./live";
 
@@ -126,7 +127,8 @@ export function MeetStatus({ live }: { live: LiveMeetState }) {
   const attendance = live.recent.filter((meetup) => meetup.needsAttendance);
   const praise = live.recent.filter((meetup) => meetup.canPraise && meetup.members.some((member) => member.userId !== live.me.id && member.status === "attended"));
   const recruiting = live.meetups.filter((meetup) => meetup.mine === "going" && meetup.goingCount < 3 && meetup.status === "recruiting");
-  if (!attendance.length && !praise.length && !recruiting.length) return null;
+  const record = live.recent.find((meetup) => meetRecord(meetup, live.me.id));
+  if (!attendance.length && !praise.length && !recruiting.length && !record) return null;
   return (
     <section className="mt-sts" aria-labelledby="mt-sts-h">
       <h2 className="ui-h2" id="mt-sts-h">정모 상태</h2>
@@ -135,6 +137,7 @@ export function MeetStatus({ live }: { live: LiveMeetState }) {
         {recruiting.map((meetup, index) => <RecruitCard key={meetup.id} meetup={meetup} n={attendance.length + index + 1} />)}
         {praise.length > 0 && <PraiseCard live={live} meetups={praise} n={attendance.length + recruiting.length + 1} />}
       </div>
+      {record && <MeetRecord meetup={record} meId={live.me.id} />}
     </section>
   );
 }

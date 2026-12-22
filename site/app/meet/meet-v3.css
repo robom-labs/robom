@@ -253,3 +253,17 @@ html[data-m3-page] { overflow: hidden; }
   .mc-win .mc-pin .mc-pin-t { flex: 1 1 100%; white-space: normal; text-overflow: clip; }
   .mc-win .mc-pin .ui-btn { margin-left: auto; }
 }
+
+/* 정모 기록 한 장(시안 2판 새 기능): 짙은 남색 카드 + 공유 */
+.mr { display: grid; gap: var(--sp-2); margin-top: var(--sp-3); justify-items: start; }
+.mr-card { display: grid; gap: var(--sp-2); width: 100%; padding: var(--sp-4) var(--sp-5); border-radius: var(--rad-lg); background: var(--navy); color: var(--c-on-accent); }
+.mr-title { margin: 0; font-size: var(--fs-sub); font-weight: var(--fw-heavy); opacity: .8; text-wrap: pretty; word-break: keep-all; }
+.mr-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--sp-3); }
+.mr-num { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--sp-1); margin: 0; }
+.mr-num b { font-size: calc(var(--fs-display) * 1.2); font-style: italic; font-weight: 900; line-height: 1; }
+.mr-num span { font-weight: var(--fw-heavy); opacity: .8; }
+.mr-num small { flex-basis: 100%; font-size: var(--fs-sub); opacity: .75; }
+.mr-people { display: inline-flex; align-items: center; }
+.mr-people > * + * { margin-left: -8px; }
+.mr-more { display: inline-grid; place-items: center; min-width: 36px; height: 36px; padding: 0 6px; border-radius: var(--rad-pill); background: color-mix(in srgb, var(--c-on-accent) 18%, transparent); font-size: var(--fs-sub); font-weight: var(--fw-heavy); }
+.mr-note:empty { display: none; }
