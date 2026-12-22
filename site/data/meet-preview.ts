@@ -37,6 +37,8 @@ export type MeetTag = "주말" | "평일 저녁" | "초보 환영";
 
 export type Meet = {
   id: string;
+  /** 대기 명단(시안 2판 새 기능 · 서버 자리 없음 → 미리 보기에만). 다 찬 정모에서 기다리는 러너. */
+  wait?: string[];
   title: string;
   /** 예시 날짜(이야기 날짜 12월, 미리 보기 속 오늘은 12월 6일 일요일). 화면은 meetPreview(clock)이 민 값. */
   month: number;
@@ -93,7 +95,7 @@ export const LOCAL_MEETS: Meet[] = [
 export const NEAR_MEETS: Meet[] = [
   { id: "ydp-sun-lsd", title: "일요일 롱런 15K", month: 12, day: 6, weekday: "일", time: "08:00", placeId: "yeouido-hangang", spot: "여의나루역 2번 출구 앞", sido: "서울", city: "영등포구", km: 15, paces: ["6:00", "6:30"], host: "여의도물개", going: 8, cap: 15, room: "", tags: ["주말"], away: "4.1km", rain: { pop: 10, mm: 0 } },
   { id: "dongjak-wed-6k", title: "수요일 퇴근 6K", month: 12, day: 9, weekday: "수", time: "19:30", placeId: "boramae-park", spot: "보라매공원 정문", sido: "서울", city: "동작구", km: 6, paces: ["6:00", "6:30"], host: "보라매토끼", going: 6, cap: 12, room: "", tags: ["평일 저녁"], away: "7.2km", rain: { pop: 20, mm: 0 } },
-  { id: "eunpyeong-fri-5k", title: "불광천 금요일 5K", month: 12, day: 11, weekday: "금", time: "20:00", placeId: "bulgwangcheon", spot: "응암역 쪽 산책로", sido: "서울", city: "은평구", km: 5, paces: ["6:30"], host: "불광천러너", going: 5, cap: 10, room: "", tags: ["평일 저녁", "초보 환영"], away: "3.9km", rain: { pop: 10, mm: 0 } },
+  { id: "eunpyeong-fri-5k", title: "불광천 금요일 5K", month: 12, day: 11, weekday: "금", time: "20:00", placeId: "bulgwangcheon", spot: "응암역 쪽 산책로", sido: "서울", city: "은평구", km: 5, paces: ["6:30"], host: "불광천러너", going: 10, cap: 10, wait: ["불광천바람", "하늘계단"], room: "", tags: ["평일 저녁", "초보 환영"], away: "3.9km", rain: { pop: 10, mm: 0 } },
   { id: "seongdong-sun-first", title: "서울숲 처음 5K", month: 12, day: 13, weekday: "일", time: "09:00", placeId: "seoul-forest", spot: "서울숲 방문자센터 앞", sido: "서울", city: "성동구", km: 5, paces: ["7:00", "7:30"], host: "숲길산책", going: 14, cap: 25, room: "", tags: ["주말", "초보 환영"], away: "9.8km", rain: { pop: 30, mm: 0.4 } },
 ];
 

@@ -267,3 +267,9 @@ html[data-m3-page] { overflow: hidden; }
 .mr-people > * + * { margin-left: -8px; }
 .mr-more { display: inline-grid; place-items: center; min-width: 36px; height: 36px; padding: 0 6px; border-radius: var(--rad-pill); background: color-mix(in srgb, var(--c-on-accent) 18%, transparent); font-size: var(--fs-sub); font-weight: var(--fw-heavy); }
 .mr-note:empty { display: none; }
+
+/* 대기 명단(시안 2판 새 기능 · 미리 보기에만) */
+.m3-wait-n { display: inline-grid; place-items: center; min-width: 22px; height: 22px; margin-left: 4px; padding: 0 6px; border-radius: var(--rad-pill); background: color-mix(in srgb, var(--c-accent) 14%, var(--card)); color: var(--c-accent); font-size: var(--fs-sub); }
+.m3-wait { display: grid; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.m3-wait li { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; font-weight: var(--fw-heavy); }
+.m3-wait li span { min-width: 0; overflow-wrap: anywhere; }
