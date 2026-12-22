@@ -709,7 +709,7 @@ export function ChatBoard({ mode = "list" }: { mode?: "list" | "room" }) {
       {nextMeet && (
         <div className="mc-pin">
           <span className="mc-pin-tag"><IcPin size={14} />다음 정모</span>
-          <span className="mc-pin-t"><b>{whenOf(nextMeet).big}</b> · {whenOf(nextMeet).small} · {meetPlace(nextMeet).name} {nextMeet.spot}</span>
+          <span className="mc-pin-t"><b>{whenOf(nextMeet).big}</b><span className="mc-pin-day"> · {whenOf(nextMeet).small}</span> · {meetPlace(nextMeet).name}<span className="mc-pin-day"> {nextMeet.spot}</span></span>
           <span className="mc-pin-go">참석 <b>{going(nextMeet.id, nextMeet.going)}</b>/{nextMeet.cap}</span>
           <AttendButton joined={joinedMeets.has(nextMeet.id)} onClick={() => toggleMeet(nextMeet.id, nextMeet.title)} label="참석해요" name={nextMeet.title} />
         </div>

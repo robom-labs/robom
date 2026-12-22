@@ -40,7 +40,7 @@ function draw(model: MeetRecordModel) {
   ctx.fillText(model.title, 80, 150);
   ctx.fillStyle = "#ffffff";
   if (model.km) {
-    ctx.font = `italic 900 240px ${font}`;
+    ctx.font = `italic 700 260px ${css.getPropertyValue("--font-num").trim() || font}`;
     ctx.fillText(model.km, 72, 450);
     const w = ctx.measureText(model.km).width;
     ctx.font = `700 64px ${font}`;
@@ -86,7 +86,7 @@ export function MeetRecord({ meetup, meId }: { meetup: RecentMeetup; meId: strin
         <p className="mr-title">{model.title}</p>
         <div className="mr-row">
           <p className="mr-num">
-            {model.km && <><b>{model.km}</b><span>km</span></>}
+            {model.km && <><b className="num">{model.km}</b><span>km</span></>}
             {model.pace && <small>{model.pace}</small>}
           </p>
           <span className="mr-people" role="group" aria-label={`함께 달린 ${model.people.length}명`}>

@@ -152,7 +152,7 @@ export function LogSync() {
       <Sheet open={sheet && !!selected} onClose={() => setSheet(false)} title={selected ? formatDay(selected.run.date) : "기록"} className="lgs-sheet">
         {selected && <Detail card={selected} inSheet onShare={share} onRemove={() => remove(selected)} />}
       </Sheet>
-      {selected && sharing && <LogShare key={selected.run.id} run={selected.run} kind={CHIP_LABEL[chipOf(selected.run)]} open={sharing} onClose={() => setSharing(false)} />}
+      {selected && sharing && <LogShare key={selected.run.id} run={selected.run} open={sharing} onClose={() => setSharing(false)} />}
       {undo && (
         <div className="lgs-undo t3p-toast" role="status">
           <span>기록을 지웠어요</span>

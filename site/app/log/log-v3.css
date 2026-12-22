@@ -101,3 +101,17 @@
 @media (max-width: 767px) {
   .lgs-head-act .ds-btn { min-height: var(--tap); padding: 0 14px; border: 0; border-radius: var(--rad-pill); background: var(--c-sunken); box-shadow: none; color: var(--c-text); font-size: var(--fs-sub); }
 }
+
+/* 공유(시안 2판 LogC) */
+.sc { display: grid; justify-items: center; gap: var(--sp-4); }
+.sc-art { position: relative; width: min(100%, 272px); }
+.sc-art img, .sc-art .sc-wait { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; border-radius: var(--rad-lg); background: var(--c-sunken); box-shadow: var(--elev-2); }
+.sc-cam { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: var(--tap); height: var(--tap); border-radius: 50%; background: var(--c-surface); color: var(--c-text); box-shadow: var(--elev-1); }
+.sc-looks { display: flex; gap: var(--sp-3); }
+.sc-look { display: grid; justify-items: center; gap: 6px; padding: 0; background: none; color: var(--c-text-2); font-size: var(--fs-sub); }
+.sc-look img, .sc-look .sc-wait { display: block; width: 76px; height: 95px; border-radius: var(--rad-md); background: var(--c-sunken); }
+.sc-look[aria-pressed="true"] { color: var(--c-text); font-weight: 700; }
+.sc-look[aria-pressed="true"] img { outline: 2.5px solid var(--c-accent-strong); outline-offset: 2px; }
+.sc-note { min-height: 1.5em; margin: 0; color: var(--c-text-2); font-size: var(--fs-sub); }
+.sc-foot { display: flex; gap: var(--sp-2); width: 100%; }
+.sc-foot .ds-btn { flex: 1; }
