@@ -30,7 +30,7 @@ export function ReverseGoalTool() {
       extra={made.ok && (
         <ul className="te-list" aria-label="훈련 페이스">
           <li className="te-item"><span>이지런</span><b>{dur(made.easy[1])}~{dur(made.easy[0])}/km</b></li>
-          <li className="te-item"><span>지속주</span><b>{dur(made.tempo)}/km</b></li>
+          <li className="te-item"><span>템포런</span><b>{dur(made.tempo)}/km</b></li>
           <li className="te-item"><span>인터벌</span><b>{dur(made.interval)}/km</b></li>
         </ul>
       )}

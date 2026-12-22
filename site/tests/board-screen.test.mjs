@@ -67,12 +67,12 @@ test("판정 한 곳(board-site): 첫 그림 = 숨김 · 서버 켜짐을 알면
   delete process.env.NEXT_PUBLIC_BOARD;
 });
 
-test("메뉴 자리: 모임 묶음 맨 위 게시판(gate) · 틀 · 나 메뉴가 gate 를 따름 · 폰 탭 이름만 대회·코스", () => {
+test("메뉴 자리: 모임 묶음 맨 위 게시판(gate) · 틀 · 나 메뉴가 gate 를 따름 · 탭 이름 대회", () => {
   const nav = src("components/shell/nav.tsx");
   assert.match(nav, /import \{ BOARD_SITE_OFF, type BoardGateName \} from "@\/lib\/live\/board-site";/, "메뉴는 작은 조각만 부름(모든 쪽에 실림)");
   assert.match(nav, /const BOARD_SUBS: readonly NavSub\[\] = !BOARD_SITE_OFF \? \[\{ key: "board", label: "게시판", href: "\/board\/", on: "board", gate: "board" \}\] : \[\];/);
   assert.match(nav, /item\("meet", "모임", "\/meet\/", \{ also: \["chat", "board"\], subs: \[\.\.\.BOARD_SUBS, \{ key: "meet"/, "게시판이 모임 묶음 맨 위");
-  assert.match(nav, /item\("races", "대회", "\/races\/", \{ tabLabel: "대회·코스" \}\)/, "PC · 태블릿 이름은 대회");
+  assert.match(nav, /item\("races", "대회", "\/races\/", \{ also: \["places"\] \}\)/, "폰 · PC 모두 이름은 대회(시안 2판), 코스는 대회 안");
   assert.doesNotMatch(src("lib/live/board-site.ts"), /^import /m, "board-site 는 아무것도 부르지 않음");
   const shell = src("components/shell/AppShell.tsx");
   assert.match(shell, /<SubLinks item=\{item\} active=\{active\} \/>/);
@@ -150,11 +150,11 @@ test("목록 시간 · 링크 · 쓰던 글 · 오류 한 줄", () => {
 
 test("알림: board_comment · board_reply → 짧은 한 줄 + 그 글의 댓글 자리", () => {
   const item = (kind, payload) => ({ id: 1, kind, refId: "p-1", payload, createdAt: "2026-12-12T00:00:00Z", readAt: null });
-  const c = notify.notificationView(item("board_comment", { post_id: "p-1", title: "첫 하프 LSD", comments: 3, replies: 0, last_nickname: "봄길러너", last_comment_id: "c-9" }));
+  const c = notify.notificationView(item("board_comment", { post_id: "p-1", title: "첫 하프 롱런", comments: 3, replies: 0, last_nickname: "봄길러너", last_comment_id: "c-9" }));
   assert.equal(c.title, "내 글에 댓글 3개 · 봄길러너");
-  assert.equal(c.sub, "첫 하프 LSD");
+  assert.equal(c.sub, "첫 하프 롱런");
   assert.equal(c.href, "/board/post/?id=p-1#c-c-9");
-  const r = notify.notificationView(item("board_reply", { post_id: "p-1", title: "첫 하프 LSD", comments: 4, replies: 2, last_nickname: "달팽이런" }));
+  const r = notify.notificationView(item("board_reply", { post_id: "p-1", title: "첫 하프 롱런", comments: 4, replies: 2, last_nickname: "달팽이런" }));
   assert.equal(r.title, "내 댓글에 답글 2개 · 달팽이런");
   assert.equal(r.href, "/board/post/?id=p-1#bd-comments");
   for (const view of [c, r]) assert.doesNotMatch(`${view.title} ${view.sub}`, /[.!?]$|요$/, "설명 문장 없음");

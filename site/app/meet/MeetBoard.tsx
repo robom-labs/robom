@@ -3,15 +3,18 @@
 // 정모를 누르면 상세 시트(모든 폭 · 장소 · 눈에 띄는 것 · 길찾기 · 참석). 손님은 동네별 개수만(62-15 ⑩). /meet/?mine=1 = 내 정모.
 // 내 톡방 · 모임에서 보이는 나 · 모임 규칙은 찾기 아래.
 import { useUnits } from "@/lib/prefs/display";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { A, buttonClass, PageHeader, toast } from "@/components/ui";
 import {
-  AgeLock, AttendButton, Avatar, IcCal, IcChat, IcMap, IcPin, IcPlus, IcRoute, IcThumb, IcUmbrella, IcUsers, RoomLimit, SanctionBar, TempPill, When,
+  AgeLock, AttendButton, Avatar, IcCal, IcChat, IcMap, IcPin, IcPlus, IcRoute, IcUmbrella, IcUsers, RoomLimit, SanctionBar, TempPill, When,
   naverDirectionsUrl, runnerOf, type PreviewState,
 } from "@/components/meet/parts";
 import { OverlayButton } from "@/components/shell/OverlayButton";
 import { useQueryParam } from "@/components/auth/hooks";
-import { MeetFind, type FindMeet } from "@/components/meet/MeetFind";
+import { MeetFind, foundToMeet, type FindMeet } from "@/components/meet/MeetFind";
+import { listMeetupsNear, type FoundMeetup } from "@/lib/live/meet-find";
+import { regionsNear } from "@/lib/meet-find";
+import { findRegion } from "@/data/regions";
 import { useLiveDb } from "@/components/meet/live-db";
 import { useWhere } from "@/lib/here";
 import { usePreviewStateParam } from "@/components/meet/preview-state";
@@ -19,12 +22,16 @@ import { LiveAppeal, LiveBirthday, LiveStatus, TempAppeal, liveMeetSource, sanct
 import { MeetStatus } from "@/components/meet/MeetStatus";
 import { useGuestAsk, useGuestView } from "@/components/meet/guest-ask";
 import { InfoDot } from "@/components/InfoDot";
-import { atLimit, errorText } from "@/lib/live";
+import { atLimit, cancelMeetup, errorText } from "@/lib/live";
 import { PREMIUM_VISIBLE } from "@/lib/site";
 import { useLiveMeet } from "@/components/meet/live";
 import { MeetCreate } from "@/components/meet/MeetCreate";
 import { Sheet } from "@/components/meet/Sheet";
 import { SpotMap } from "@/components/meet/SpotMap";
+import { MeetList, MeetPage } from "@/components/meet/MeetV3";
+import { FeedV3, type FeedPost } from "@/components/meet/FeedV3";
+import { CrewFind, CrewPage, crewOf, type Crew } from "@/components/meet/CrewV3";
+import { usePreviewRooms } from "@/components/meet/preview-rooms";
 import {
   DEFAULT_MEET, HOME, PREVIEW_UNREAD, MEET_RULES, PREVIEW_JOINED_MEETS, PREVIEW_JOINED_ROOMS, ROOM_LIMIT, ROOM_LIMIT_PREMIUM,
   RUN_LIMIT, RUN_LIMIT_PREMIUM, meetPlace, meetPreview, whenOf, type Meet,
@@ -87,13 +94,14 @@ function useJoin(src: MeetSource) {
     };
     return { joined: mine, toggle, going: (meet: Meet) => meet.going };
   }
-  const toggle = (meet: Meet) => {
+  // quiet: 정모 상세(시안 2판)는 「참석을 뺐어요 되돌리기」를 스스로 띄우므로 옛 한 줄 알림을 겹치지 않는다.
+  const toggle = (meet: Meet, quiet = false) => {
     setJoined((prev) => {
       const next = new Set(prev);
       if (next.has(meet.id)) next.delete(meet.id); else next.add(meet.id);
       return next;
     });
-    toast(joined.has(meet.id) ? `참석 취소 · ${meet.title}` : `참석 · ${meet.title}`);
+    if (!quiet) toast(joined.has(meet.id) ? `참석 취소 · ${meet.title}` : `참석 · ${meet.title}`);
   };
   const going = (meet: Meet) => meet.going + (joined.has(meet.id) ? 1 : 0) - (PREVIEW_JOINED_MEETS.includes(meet.id) ? 1 : 0);
   return { joined, toggle, going };
@@ -104,6 +112,9 @@ const courseHref = (place: { id: string; sido: string }) => {
   const slug = PLACES.some((item) => item.id === place.id) ? sidoByName(place.sido)?.slug : undefined;
   return slug ? `/places/${slug}/${place.id}/` : null;
 };
+
+const WIDE = "(min-width: 1180px)";
+const subscribeWide = (fn: () => void) => { const query = window.matchMedia(WIDE); query.addEventListener("change", fn); return () => query.removeEventListener("change", fn); };
 
 export function MeetBoard() {
   const units = useUnits();
@@ -129,9 +140,25 @@ export function MeetBoard() {
   const liveDb = useLiveDb();
   const [tab, setTab] = useState<"meet" | "feed">("meet");
   const [opened, setOpened] = useState<FindMeet | null>(null);
+  // 시안 2판 MeetD: 모임 찾기 · 모임 쪽(미리 보기 판만 — 서버 모임 가입은 아직 없어서 가짜 동작을 만들지 않아요).
+  const [previewRooms, setPreviewRooms] = usePreviewRooms(CREW_START);
+  const findParam = useQueryParam("find") === "1";
+  const [crewView, setCrewView] = useState<"find" | "closed" | Crew | null>(null);
+  const preview = meetPreview(clock);
+  const crews: Crew[] = src.live ? [] : byDistance(preview.ROOMS.filter((room) => (room.type === "크루" || room.type === "동네") && !room.official && !PREVIEW_JOINED_ROOMS.includes(room.id)), HOME, (room) => room.area)
+    .map(({ item }) => crewOf(item, preview.findMeet)).filter((crew): crew is Crew => crew !== null).slice(0, 3);
+  const crewJoined = (id: string) => previewRooms.joined.includes(id);
+  const crewJoin = (id: string) => { if (askLogin("모임에 들어가려면")) return; setPreviewRooms((prev) => ({ ...prev, joined: prev.joined.includes(id) ? prev.joined : [...prev.joined, id] })); };
+  const crewLeave = (id: string) => setPreviewRooms((prev) => ({ ...prev, joined: prev.joined.filter((item) => item !== id) }));
+  const showFind = crews.length > 0 && (crewView === "find" || (findParam && crewView === null));
+  const crewOpen = crewView && typeof crewView === "object" ? crewView : null;
   const [sheetOpen, setSheetOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [created, setCreated] = useState<FindMeet[]>([]);
+  // 시안 2판 MeetB2: 내가 연 정모 고치기 · 취소(취소는 6초 되돌리기 뒤에 서버로).
+  const [editing, setEditing] = useState<FindMeet | null>(null);
+  const [cancelled, setCancelled] = useState<string[]>([]);
+  const [undoCancel, setUndoCancel] = useState<FindMeet | null>(null);
   const previewState = usePreviewStateParam();
   const state: PreviewState = src.state ?? previewState;
   const [appealedPreview, setAppealed] = useState(false);
@@ -141,12 +168,40 @@ export function MeetBoard() {
   const { joined, toggle: toggleJoin, going } = useJoin(src);
   // 손님 문(3-1 B-9): 로그인 창구가 붙은 빌드에서 손님이 정모 열기 · 참석을 누르면 그 자리에서 로그인 시트.
   const askLogin = useGuestAsk(src.live);
-  const toggle = (meet: Meet) => { if (askLogin("정모에 참석하려면")) return; toggleJoin(meet); };
+  const toggle = (meet: Meet, quiet = false) => { if (askLogin("정모에 참석하려면")) return; toggleJoin(meet, quiet); };
   const selected: FindMeet | undefined = opened ?? undefined;
   const seen = new Set<string>();
   const allMeets: FindMeet[] = [...created, ...src.local, ...src.near, ...src.nation].filter((meet) => (seen.has(meet.id) ? false : (seen.add(meet.id), true)));
+  // 시안 목록: 내가 만든 것 · 내 동네 · 가까운 동네만(다른 시·도는 빼요).
+  // 회원(시안 2판 MeetA): 내 동네 둘레 시·군·구 이름만 보내 list_meetups_in → 목록에 더함(좌표는 안 보냄).
+  const findDb = live?.db ?? liveDb ?? null;
+  const homeKey = live ? live.me.regionKey : "";
+  const [found, setFound] = useState<FoundMeetup[]>([]);
+  useEffect(() => {
+    const home = src.live && findDb && homeKey ? findRegion(homeKey) : null;
+    if (!home || !findDb) return;
+    let alive = true;
+    void listMeetupsNear(findDb, regionsNear({ lat: home.lat, lng: home.lng, key: home.key }, null)).then((result) => { if (alive && result.ok) setFound(result.data); });
+    return () => { alive = false; };
+  }, [src.live, findDb, homeKey]);
+  const foundMeets = found.filter((row) => row.status === "recruiting" || row.status === "confirmed").map((row) => foundToMeet(row)).filter((meet) => !allMeets.some((item) => item.id === meet.id));
+  const listMeets = [...allMeets.filter((meet) => created.some((item) => item.id === meet.id) || src.local.some((item) => item.id === meet.id) || src.near.some((item) => item.id === meet.id)), ...foundMeets].filter((meet) => !cancelled.includes(meet.id));
+  const sideMeet = opened ?? listMeets[0] ?? null;
   const isJoined = (meet: FindMeet) => joined.has(meet.id) || meet.mine === "going" || meet.mine === "host" || created.some((item) => item.id === meet.id);
   const openMeet = (meet: FindMeet) => { setOpened(meet); setSheetOpen(true); };
+  const isHost = (meet: FindMeet) => meet.mine === "host" || created.some((item) => item.id === meet.id && item.mine === "host");
+  const cancelMeet = (meet: FindMeet) => { setSheetOpen(false); setOpened(null); setCancelled((prev) => [...prev, meet.id]); setUndoCancel(meet); };
+  useEffect(() => {
+    if (!undoCancel) return;
+    const meet = undoCancel;
+    const id = window.setTimeout(() => {
+      setUndoCancel(null);
+      if (live && !meet.id.startsWith("my-")) void cancelMeetup(live.db, meet.id).then((result) => { if (!result.ok) { toast(result.error.text); setCancelled((prev) => prev.filter((item) => item !== meet.id)); } else void live.refresh(); });
+    }, 6000);
+    return () => window.clearTimeout(id);
+  }, [undoCancel, live]);
+  const hostOf = (meet: FindMeet) => (isHost(meet) ? { onEdit: live ? undefined : () => { setEditing(meet); setCreateOpen(true); }, onCancel: () => cancelMeet(meet) } : undefined);
+  const wide = useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE).matches, () => false);
 
   const openCreate = () => {
     if (askLogin("정모를 열려면")) return;
@@ -193,11 +248,14 @@ export function MeetBoard() {
 
   return (
     <>
+      {/* 시안 2판: 폰은 제목 줄 없이 [정모 | 톡 | 피드] 칸부터. 제목 · 동네 · 정모 열기 줄은 PC(1024~)와 내 정모에서만. */}
+      <div className={mine ? "m3-head-mine" : "m3-head"}>
       <PageHeader
         title={mine ? "내 정모" : tab === "meet" ? "정모" : "피드"}
         meta={<OverlayButton overlay="region" className="mf-base" aria-label={`기준 ${baseLabel} · 바꾸기`}><IcPin size={15} /><span className="nowrap">{baseLabel}</span></OverlayButton>}
         action={<button type="button" className={buttonClass({ variant: "primary" })} onClick={openCreate} disabled={state !== "normal"}><IcPlus size={16} />정모 열기</button>}
       />
+      </div>
 
       {live && <LiveStatus live={live} />}
       {state === "sanction" && <SanctionBar appealed={appealed} info={live ? sanctionInfo(live) : meetPreview(clock).SANCTION_PREVIEW} onAppeal={() => { if (live) { setAppealOpen(true); return; } setAppealed(true); toast("이의 신청 · 7일 안 결과 알림"); }} />}
@@ -207,20 +265,25 @@ export function MeetBoard() {
       {!mine && (
         <nav className="mt-tabs" aria-label="모임 보기">
           <button type="button" aria-current={tab === "meet" ? "page" : undefined} onClick={() => setTab("meet")}>정모</button>
+          <A href="/meet/chat/">톡{unreadTotal > 0 && <span className="mt-badge" aria-label={`안 읽은 톡 ${unreadTotal}`}>{unreadTotal}</span>}</A>
           <BoardTabLink onFeed={() => setTab("feed")} />
           <button type="button" aria-current={tab === "feed" ? "page" : undefined} onClick={() => setTab("feed")}>피드</button>
         </nav>
       )}
 
-      {tab === "meet" || mine ? (
+      {tab === "meet" && !mine && !guestView ? (
+        <div className="m3-pc">
+          <MeetList meets={listMeets} isJoined={isJoined} onOpen={openMeet} onCreate={openCreate} canCreate={state === "normal"} onFind={crews.length ? () => setCrewView("find") : undefined} />
+          {/* PC(1180~, 시안 2판 PcD): 고른 정모(없으면 첫 정모)를 목록 옆에 늘 펼쳐 둠. */}
+          {wide && sideMeet && <MeetPage key={sideMeet.id} inline meet={sideMeet} joined={isJoined(sideMeet)} going={going(sideMeet)} onToggle={() => toggle(sideMeet, true)} onClose={() => setOpened(null)} host={hostOf(sideMeet)} />}
+        </div>
+      ) : tab === "meet" || mine ? (
         <MeetFind mode={src.live ? "member" : guestView ? "guest" : "preview"} meets={allMeets} going={going} isJoined={isJoined}
           db={live?.db ?? liveDb ?? null} homeKey={live ? live.me.regionKey : `${src.home.sido} ${src.home.city}`} mine={mine}
           onOpen={openMeet} onCreate={openCreate} canCreate={state === "normal"} />
       ) : (
         <section className="mt-feed" aria-labelledby="mt-feed-h">
-          <div className="ui-section-head">
-            <h2 className="ui-h2" id="mt-feed-h">피드 <small className="mt-h2-meta">{HOME.city || HOME.label} 근처 · 가까운 순</small></h2>
-          </div>
+          <h2 className="sr-only" id="mt-feed-h">피드</h2>
           {src.live ? <div className="mt-empty"><p>피드 · 새 앱과 함께</p></div> : <FeedList home={HOME} />}
         </section>
       )}
@@ -290,16 +353,28 @@ export function MeetBoard() {
 
       </>}
 
-      <MeetCreate open={createOpen} onClose={() => setCreateOpen(false)} temp={src.me.temp} live={live ?? undefined} onCreate={(meet) => {
+      <MeetCreate open={createOpen} edit={editing} onClose={() => { setCreateOpen(false); setEditing(null); }} temp={src.me.temp} live={live ?? undefined} onCreate={(meet) => {
         // 방금 연 정모는 목록에 바로(회원은 서버 목록이 다시 올 때까지) · 상세 시트.
         setCreated((prev) => [{ ...meet, mine: "host" }, ...prev.filter((item) => item.id !== meet.id)]);
         openMeet({ ...meet, mine: "host" });
         setCreateOpen(false);
-        toast(`정모 열림 · 모집 중 1/${meet.cap} · ${MEET_RULES.minPeople}명부터 진행`);
+        toast(editing ? "정모를 고쳤어요" : `정모 열림 · 모집 중 1/${meet.cap} · ${MEET_RULES.minPeople}명부터 진행`);
+        setEditing(null);
       }} />
+      {undoCancel && (
+        <div className="t3p-toast m3-undo" role="status"><span>정모를 취소했어요</span><button type="button" onClick={() => { setCancelled((prev) => prev.filter((item) => item !== undoCancel.id)); setUndoCancel(null); }}>되돌리기</button></div>
+      )}
 
+      {showFind && <CrewFind crews={crews} joined={crewJoined} onJoin={crewJoin} onLeave={crewLeave} onOpen={(crew) => setCrewView(crew)} onClose={() => setCrewView("closed")} />}
+      {crewOpen && (
+        <CrewPage crew={crewOpen} joined={crewJoined(crewOpen.room.id)} onJoin={() => crewJoin(crewOpen.room.id)} onLeave={() => crewLeave(crewOpen.room.id)}
+          onTalk={() => openRoomTalk(crewOpen.room.id)} onClose={() => setCrewView("find")} />
+      )}
+      {sheetOpen && selected && !mine && !wide && (
+        <MeetPage meet={selected} joined={isJoined(selected)} going={going(selected)} onToggle={() => toggle(selected, true)} onClose={() => setSheetOpen(false)} host={hostOf(selected)} />
+      )}
       <Sheet
-        open={sheetOpen}
+        open={sheetOpen && mine}
         onClose={() => setSheetOpen(false)}
         title="정모"
         footer={
@@ -328,29 +403,16 @@ function TempMeter({ value }: { value: number }) {
   );
 }
 
+const MY_RUN = { km: 5.2, sec: 1786, when: "오늘" };
+const CREW_START = { joined: PREVIEW_JOINED_ROOMS, crews: [] };
 function FeedList({ home }: { home: MeetHome }) {
-  const units = useUnits();
-  const [cheered, setCheered] = useState<Set<string>>(() => new Set());
+  // 시안 2판 MeetD 피드: 가까운 동네 글부터. 글의 페이스 × 거리로 걸린 시간을 셈.
   const { FEED } = meetPreview(usePreviewClock());
-  const posts = byDistance(FEED, home, (post) => post.area).map((entry) => entry.item);
-  return (
-    <ul className="mt-feedlist">
-      {posts.map((post) => {
-        const runner = runnerOf(post.who);
-        const on = cheered.has(post.id);
-        return (
-          <li key={post.id} className="ui-card">
-            <div className="mt-host"><Avatar name={post.who} size={36} /><span><b>{runner.name}</b><small>{post.when} · {post.where}{post.area.startsWith(home.label) ? "" : ` · ${post.area}`}</small></span><TempPill value={runner.temp} /></div>
-            <p className="mt-feed-text">{post.text}</p>
-            <p className="mt-feed-stat"><span><b className="num">{units.km(Number(post.km)).value}</b> {units.km(Number(post.km)).unit}</span><span><b className="num">{units.pace(post.pace).value}</b> {units.pace(post.pace).unit}</span></p>
-            <button type="button" className={buttonClass({ size: "sm" })} aria-pressed={on} onClick={() => setCheered((prev) => { const next = new Set(prev); if (on) next.delete(post.id); else next.add(post.id); return next; })}>
-              <IcThumb size={15} />{on ? "응원함" : "응원하기"} <b>{post.cheers + (on ? 1 : 0)}</b>
-            </button>
-          </li>
-        );
-      })}
-    </ul>
-  );
+  const posts: FeedPost[] = byDistance(FEED, home, (post) => post.area).map(({ item }) => {
+    const [m, sec] = item.pace.split(":").map(Number);
+    return { id: item.id, who: runnerOf(item.who).name, when: item.when, km: Number(item.km), sec: Math.round((m * 60 + sec) * Number(item.km)), text: item.text, likes: item.cheers };
+  });
+  return <FeedV3 posts={posts} me="나" myRun={MY_RUN} />;
 }
 
 /** 정모 시각 예보 칩(§15-18): 비 확률이 RAIN_POP_LINE 이상이면 코랄(.mt-rain), 아니면 회색(.mt-fc).

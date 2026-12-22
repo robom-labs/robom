@@ -190,9 +190,9 @@ try {
   for (const [width, height] of [[1440, 1000], [1280, 800], [1920, 1080], [1024, 768], [768, 1024], [360, 800]]) {
     const { ctx, page } = await context({ width, height, mock: { signedIn: true, provider: "naver", nickname: "주말러너", regionLabel: "전남광주 순천시", state: { termsOk: true, profileOk: true } } });
     await go(page, "/today/");
-    await page.waitForSelector(".td-wear");
+    await page.locator(".t3-rail").filter({ visible: true }).first().waitFor();
     assert.equal(await page.locator(".mb-first, .mb-picks").count(), 0, `${width}: 플랜 없는 회원 오늘에 플랜 고르기 없음(§57)`);
-    await page.waitForFunction(() => /^\d+$/.test(document.querySelector(".td-sky .tw-score .num")?.textContent ?? ""));
+    await page.waitForFunction(() => /^-?\d+°$/.test(document.querySelector(".t3-hero .t3-temp")?.textContent ?? ""));
     await shot(page, "today-first-noplan");
     await ctx.close();
   }

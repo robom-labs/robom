@@ -33,7 +33,11 @@ const isoOf = (n) => new Date(n * 86_400_000).toISOString().slice(0, 10);
 const sunday = isoOf(dayNum(today) - new Date(`${today}T00:00:00Z`).getUTCDay());
 const week = Array.from({ length: 7 }, (_, index) => isoOf(dayNum(sunday) + index));
 // 내일은 늘 비워 둬요(키보드로 내일에 담아 봐요) — 일요일에는 모레에 심어요.
-const other = today === sunday ? week[2] : sunday; // 같은 주 다른 날
+// PC(시안 2판 PcA)는 월요일부터 · 휴대폰 · 태블릿은 일요일부터 → 다른 날은 두 주에 다 있는 날로.
+const monday = isoOf(dayNum(today) - ((new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7));
+const pcWeek = Array.from({ length: 7 }, (_, index) => isoOf(dayNum(monday) + index));
+const inBoth = (iso) => week.includes(iso) && pcWeek.includes(iso) && iso !== today && iso !== isoOf(dayNum(today) + 1);
+const other = [2, -1, 3, -2, 4, -3].map((step) => isoOf(dayNum(today) + step)).find(inBoth) ?? (today === sunday ? week[2] : sunday); // 같은 주 다른 날
 const tomorrow = isoOf(dayNum(today) + 1);
 const WD = ["일", "월", "화", "수", "목", "금", "토"];
 const labelOf = (iso) => `${WD[new Date(`${iso}T00:00:00Z`).getUTCDay()]} ${Number(iso.slice(5, 7))}/${Number(iso.slice(8))}`;
@@ -42,7 +46,7 @@ const SEED = JSON.stringify({
   v: 1,
   lines: [
     { id: "l-today", date: today, slot: null, updatedAt: 1, blocks: [
-      run("b-tempo", "20분 지속주", "tempo", 40, [{ kind: "warmup", min: 10, effort: 1 }, { kind: "tempo", min: 20, effort: 2 }, { kind: "cooldown", min: 10, effort: 1 }]),
+      run("b-tempo", "20분 템포런", "tempo", 40, [{ kind: "warmup", min: 10, effort: 1 }, { kind: "tempo", min: 20, effort: 2 }, { kind: "cooldown", min: 10, effort: 1 }]),
       { id: "b-gym", kind: "strength", title: "코어", min: 10, routineId: "tw:coreA", moves: [{ moveId: "plank", sec: 40, sets: 2, restSec: 20 }, { moveId: "dead-bug", reps: 8, sets: 2, restSec: 20 }] },
     ] },
     { id: "l-other", date: other, slot: null, updatedAt: 1, blocks: [run("b-easy", "40분 이지런", "easy", 40, [{ kind: "easy", min: 40, effort: 1 }])] },
@@ -202,10 +206,10 @@ try {
     assert.deepEqual(await tabs(page).getByRole("tab").allInnerTexts(), ["내 플랜", "러닝", "근력", "프로그램"], `${width}: 탭 넷(식단 없음)`);
     assert.equal((await tabs(page).locator('[aria-selected="true"]').innerText()).trim(), "내 플랜", `${width}: /plan/ 은 내 플랜이 먼저`);
     assert.equal(await page.locator(GONE).count(), 0, `${width}: 옛 판 없음`);
-    const days = await markDays(page, week);
+    const days = await markDays(page, device === "pc" ? pcWeek : week.filter((iso) => iso >= today || iso === other)); // 폰 · 태블릿은 지난 빈 날을 접어 둬요
     assert.deepEqual(days.filter((day) => day.w === undefined).map((day) => day.iso), [], `${width}: 이번 주 일곱 칸`);
     const spread = (values) => Math.max(...values) - Math.min(...values);
-    if (device === "mobile") {
+    if (device !== "pc") { // 시안 2판 TrainA: 휴대폰 · 태블릿 내 플랜은 같은 세로 줄
       assert.ok(spread(days.map((day) => day.x)) <= 1 && days.every((day, index) => !index || day.y >= days[index - 1].y + days[index - 1].h - 1), `${width}: 일~토 일곱 줄이 차례로 ${JSON.stringify(days)}`);
     } else {
       assert.ok(days.every((day, index) => !index || day.x >= days[index - 1].x + days[index - 1].w - 1) && spread(days.map((day) => day.y)) <= 1, `${width}: 일~토 일곱 칸이 한 줄로 ${JSON.stringify(days)}`);
@@ -213,9 +217,9 @@ try {
       assert.ok(days.every((day) => day.x >= -0.5 && day.x + day.w <= width + 0.5), `${width}: 일곱 칸이 화면 안`);
     }
     const todayText = await dayText(page, today);
-    assert.match(todayText, /20분 지속주/, `${width}: 오늘 칸에 러닝`);
-    assert.match(todayText, /코어/, `${width}: 오늘 칸에 근력`);
-    assert.match(await dayText(page, other), /40분 이지런/, `${width}: 다른 날 러닝`);
+    assert.match(todayText, /\d+분\s*템포런|템포런\s*\d+분/, `${width}: 오늘 칸에 러닝(시안 TrainA: 몸풀기까지 더한 전체 분)`);
+    assert.match(todayText, device !== "pc" ? /근력/ : /코어/, `${width}: 오늘 칸에 근력(휴대폰 시안 TrainA: 이름 옆 「+ 근력」)`);
+    assert.match(await dayText(page, other), /\d+\s*분?\s*이지런/, `${width}: 다른 날 러닝(320 은 「분」 없이 숫자만)`);
     assert.equal(await noOverflow(page), true, `${width}: 가로 넘침`);
     assert.deepEqual(await overlaps(page), [], `${width}: 겹침`);
     const centers = await offCenter(page);
@@ -240,13 +244,13 @@ try {
     await page.keyboard.press("Enter");
     const picker = page.locator('[role="dialog"], .twt-drawer').filter({ visible: true }).first();
     await picker.waitFor();
-    const pick = picker.getByRole("button", { name: /지속주.*담기$/ }).filter({ visible: true }).first();
+    const pick = picker.getByRole("button", { name: /템포런(.*담기)?$/ }).filter({ visible: true }).first(); // 폰 · 태블릿(TrainA 고르기 판)은 이름 칸
     await pick.focus();
     assert.equal(await pick.evaluate((el) => document.activeElement === el), true, `${width}: 고르기 판 단추에 초점`);
     await page.keyboard.press("Enter");
-    await page.waitForFunction(([key, date]) => (JSON.parse(localStorage.getItem(key) || "null")?.lines ?? []).some((line) => line.date === date && line.blocks.some((block) => /지속주/.test(block.title))), [DAYS_KEY, tomorrow]);
+    await page.waitForFunction(([key, date]) => (JSON.parse(localStorage.getItem(key) || "null")?.lines ?? []).some((line) => line.date === date && line.blocks.some((block) => /템포런/.test(block.title))), [DAYS_KEY, tomorrow]);
     const now = await titlesOn(page, tomorrow);
-    assert.equal(now.filter((title) => /지속주|이지런/.test(title)).length, 1, `${width}: 하루에 러닝 하나(전 ${had} → 뒤 ${now})`);
+    assert.equal(now.filter((title) => /템포런|이지런/.test(title)).length, 1, `${width}: 하루에 러닝 하나(전 ${had} → 뒤 ${now})`);
     await page.reload({ waitUntil: "domcontentloaded" });
     await tabs(page).waitFor();
     assert.deepEqual(await titlesOn(page, tomorrow), now, `${width}: 새로고침 뒤 남음`);
@@ -254,7 +258,7 @@ try {
     await openBoard(page, "/train/");
     await tabs(page).getByRole("tab", { name: "내 플랜", exact: true }).click();
     await markDays(page, [today]);
-    assert.match(await dayText(page, today), /20분 지속주[\s\S]*코어/, `${width}: /train/ 에서도 같은 오늘`);
+    assert.match(await dayText(page, today), /(\d+분\s*템포런|템포런\s*\d+분)[\s\S]*(코어|근력)/, `${width}: /train/ 에서도 같은 오늘`);
     assert.deepEqual(errors, [], `${width}: 콘솔 오류 · 400 넘는 응답 ${JSON.stringify(http)}`);
     await context.close();
   }
@@ -295,7 +299,9 @@ try {
     const stored = await store(page, PLAN_KEY);
     assert.equal(stored?.v, 2, `${width}: 기기 플랜 저장`);
     assert.equal(stored.plan.weeks.length, 10, `${width}: 열 주`);
-    await programTab(page, /10K[\s\S]*10주/, `${width}`);
+    await programTab(page, /(\d+\s*주째[\s\S]*10K|10K[\s\S]*10주)/, `${width}`); // 폰 TrainD: 「1 주째 · 10K」
+    // 폰 TrainD: 진행 중 칸의 ⋯(더 보기) 안에 [그만두기]
+    if (!(await visibleButton(page, "그만두기").count())) { await page.locator("main .t3t-now").filter({ visible: true }).first().click(); await page.locator("main .t3g-more-btn").filter({ visible: true }).first().click(); }
     assert.ok(await visibleButton(page, "그만두기").count() >= 1, `${width}: 저장한 플랜 = 등록한 프로그램`);
     assert.equal(await visibleButton(page, "등록").count(), 0, `${width}: 등록한 뒤에는 고르기 화면이 아님`);
     assert.equal(await programBlocks(page), 0, `${width}: 프로그램 훈련은 내 달력 자료에 섞지 않음`);
@@ -321,13 +327,24 @@ try {
     await programTab(page, /5K[\s\S]*8주/, `${width} 바꾼 뒤`);
 
     // 그만두기(한 번 물음) → 새로고침 뒤에도 없음
-    await visibleButton(page, "그만두기").first().click();
-    await page.getByText("그만둘까요?").waitFor();
-    assert.ok(await store(page, PLAN_KEY), `${width}: 묻는 동안에는 그대로`);
-    await visibleButton(page, "그만두기").first().click();
-    await visibleButton(page, "등록").first().waitFor();
+    if (await visibleButton(page, "그만두기").count()) {
+      await visibleButton(page, "그만두기").first().click();
+      await page.getByText("그만둘까요?").waitFor();
+      assert.ok(await store(page, PLAN_KEY), `${width}: 묻는 동안에는 그대로`);
+      await visibleButton(page, "그만두기").first().click();
+      await visibleButton(page, "등록").first().waitFor();
+    } else {
+      // 폰 TrainD: 진행 중 칸 → ⋯ → [그만두기] → 아래 판 「…를 그만둘까요」 [그만두기]
+      await page.locator("main .t3t-now").filter({ visible: true }).first().click();
+      await page.locator("main .t3g-more-btn").filter({ visible: true }).first().click();
+      await page.locator(".t3g-menu button", { hasText: "그만두기" }).click();
+      await page.getByText(/그만둘까요/).waitFor();
+      assert.ok(await store(page, PLAN_KEY), `${width}: 묻는 동안에는 그대로`);
+      await page.locator(".t3g-ask button", { hasText: "그만두기" }).click();
+      await page.locator("main .t3t-now").waitFor({ state: "detached" });
+    }
     await page.reload({ waitUntil: "domcontentloaded" });
-    await programTab(page, /등록/, `${width} 그만둔 뒤`);
+    await programTab(page, /등록|처음 5km/, `${width} 그만둔 뒤`);
     assert.equal(await visibleButton(page, "그만두기").count(), 0, `${width}: 그만둔 뒤 새로고침`);
     assert.equal(await page.evaluate((key) => localStorage.getItem(key), PLAN_KEY), null);
     assert.equal(await programBlocks(page), 0, `${width}: 플랜 블록 없음`);
@@ -348,6 +365,24 @@ try {
     await open(page, `/races/${goal.id}/`);
     await page.locator(".rd-plan-link").click();
     await page.waitForURL(/\/train\/\?race=[^#]+#program$/);
+    if (width < 768) {
+      // 폰 TrainD: 대회에서 넘어오면 바로 「시작할 때」 — 그 대회가 골라져 있고(D-day · 날짜), [시작] 한 번이면 진행 중.
+      const race = page.locator(".t3g-race").filter({ visible: true });
+      await race.waitFor();
+      assert.equal(await race.getAttribute("aria-pressed"), "true", `${width}: 대회 날짜로 골라짐`);
+      assert.ok((await race.innerText()).includes(goal.name), `${width}: 대회 이름`);
+      assert.equal(await noOverflow(page), true, `${width}: 가로 넘침`);
+      await page.locator(".t3g-wide").filter({ visible: true }).click();
+      await page.locator(".t3g-now").filter({ visible: true }).waitFor();
+      const { input } = await store(page, PLAN_KEY);
+      assert.deepEqual([input.km, input.mode, input.raceDate], [10, "race", goal.date], `${width}: 내 기록 거리 · 대회 날짜로 저장`);
+      assert.equal(new URL(page.url()).search, "", `${width}: 시작하면 주소의 대회 부탁이 지워짐`);
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await page.locator("main .t3t-now").filter({ visible: true }).waitFor();
+      assert.deepEqual(errors, [], `${width}: 대회 → 프로그램 콘솔 오류 ${JSON.stringify(http)}`);
+      await context.close();
+      continue;
+    }
     await page.locator(".tw-prog-choose").filter({ visible: true }).waitFor();
     assert.equal(await tabs(page).getByRole("tab", { name: "프로그램", exact: true }).getAttribute("aria-selected"), "true", `${width}: 프로그램 탭`);
     assert.deepEqual(await chosen(), ["10K", "대회 날짜"], `${width}: 내 기록의 거리 · 그 대회 날짜가 골라져 있음`);

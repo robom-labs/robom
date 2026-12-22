@@ -17,7 +17,7 @@ export const topicLabel = (term: Pick<DictTerm, "topic">) => DICT_TOPICS.find((t
 export function dictListMeta(): Metadata {
   return pageMeta({
     title: "러닝 사전 · 러닝 용어 쉬운 뜻",
-    description: "페이스·LSD·인터벌·케이던스·하프·족저근막염… 달리기 용어를 쉬운 한국어로 풀었어요. 초성으로 찾고, 초보 먼저 볼 낱말과 훈련·기록·장비·대회·몸 주제별로 봐요.",
+    description: "페이스·롱런·인터벌·케이던스·하프·족저근막염… 달리기 용어를 쉬운 한국어로 풀었어요. 초성으로 찾고, 초보 먼저 볼 낱말과 훈련·기록·장비·대회·몸 주제별로 봐요.",
     path: DICT_PATH,
   });
 }

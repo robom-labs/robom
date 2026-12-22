@@ -13,6 +13,9 @@ import { monthLabel } from "@/lib/dates";
 import { RACE_DISTANCES, RACE_MONTHS, splitRaces } from "@/lib/race-collections";
 import { RacesBrowser } from "./RacesBrowser";
 import "./races.css";
+import "./race-v3.css";
+import "@/components/train-week/mobile/mobile.css";
+import "@/components/train-week/mobile/plan-v3.css";
 
 const dated = RACES.filter((race) => race.date);
 // 굽는 날 기준 숫자(사이트를 3시간마다 다시 구워 접수 상태만 새로 계산한다 — 대회 정보는 공식 사이트에서 확인한 날짜 그대로).

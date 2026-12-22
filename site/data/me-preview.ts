@@ -223,7 +223,7 @@ export const meStreak = { weeks: 6, thisWeek: { runs: PREVIEW_WEEK.runsDone, goa
 
 export const meShoes = [
   { name: "데일리 쿠션화", use: "이지런·롱런", km: 588, max: 600 },
-  { name: "대회용 카본화", use: "지속주·대회", km: 142, max: 400 },
+  { name: "대회용 카본화", use: "템포런·대회", km: 142, max: 400 },
 ] as const;
 
 export const meDevices = [

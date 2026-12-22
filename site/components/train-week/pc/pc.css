@@ -172,3 +172,61 @@
   .twp-phone, .twp-cell { transition: none; }
   .twp-phone[data-over] { transform: none; }
 }
+
+/* ── 내 플랜 PC(시안 2판 PcB): 월요일부터 두 주 · 칩 줄 · 오른쪽 상세와 프로그램 ── */
+.twp[data-tab="plan"] { --phone: 360px; }
+.tp3 { display: grid; gap: 10px; min-width: 0; }
+.tp3-bar { display: flex; align-items: center; gap: 8px; min-height: var(--tap); }
+.tp3-month { margin-right: 6px; font-size: var(--fs-subtitle); font-weight: var(--fw-heavy); }
+.tp3-copy { margin-left: auto; }
+.tp3-fill { margin-left: auto; }
+.tp3-copy + .tp3-fill { margin-left: 0; }
+.tp3-head { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--sp-2); padding: 0 12px; color: var(--c-dim); font-size: var(--fs-sub); }
+.tp3-row { display: grid; gap: 10px; min-width: 0; }
+.tp3 .twp-cell { min-height: 132px; border-color: transparent; background: var(--c-sunken); }
+.tp3 .twp-cell[data-past] { background: none; }
+.tp3 .twp-cell[data-today] { border-color: var(--c-text); background: var(--c-surface); }
+.tp3 .twp-cell[data-on] { border-color: var(--c-accent); background: var(--c-surface); }
+.tp3-rail { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.tp3-chip { display: inline-flex; align-items: center; gap: 8px; min-height: var(--tap); padding: 0 16px 0 12px; border-radius: var(--rad-pill); background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-line); color: var(--c-text); font-size: var(--fs-sub); font-weight: 600; cursor: grab; touch-action: none; }
+.tp3-chip i { /* not-tap */ width: 9px; height: 9px; border-radius: 50%; }
+.tp3-grip { color: var(--c-dim); }
+.tp3-side { position: sticky; top: 16px; display: grid; gap: 16px; }
+.tp3-card { display: grid; gap: 6px; padding: 20px; border-radius: var(--rad-lg); background: var(--c-sunken); color: var(--c-text); }
+.tp3-when { color: var(--c-text-2); font-size: var(--fs-sub); }
+.tp3-det h2 { font-size: var(--fs-subtitle); font-weight: var(--fw-heavy); }
+.tp3-ring { display: flex; justify-content: center; margin: 10px 0 8px; }
+.tp3-ring .t3-track-in { padding-top: 44px; }
+.tp3-ring .t3-track-in b { font-size: 3.5rem; }
+.tp3-acts { display: flex; gap: 10px; margin-top: 10px; }
+.tp3-acts button { display: inline-flex; flex: 1; align-items: center; justify-content: center; gap: 6px; min-height: 52px; border-radius: var(--rad-pill); background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-line); color: var(--c-text); font-weight: 700; }
+.tp3-prog { grid-template-columns: minmax(0, 1fr) auto; align-items: center; text-align: left; }
+.tp3-prog .tp3-cap { grid-column: 1 / -1; color: var(--c-text-2); font-size: var(--fs-sub); }
+.tp3-prog b { font-size: var(--fs-subtitle); }
+.tp3-prog small { grid-column: 1; color: var(--c-text-2); font-size: var(--fs-sub); }
+.tp3-prog .twp-ic { grid-column: 2; grid-row: 2 / 4; color: var(--c-dim); }
+.tp3-gap { min-height: 132px; border-radius: var(--rad-lg); border: 1.5px dashed var(--c-line); }
+.tp3 .twp-chip { padding-left: 14px; background: none; }
+.tp3 .twp-chip::before { content: ""; position: absolute; left: 3px; top: 12px; width: 9px; height: 9px; border-radius: 50%; background: var(--dot, var(--c-dim)); }
+.tp3 .twp-chip[data-tone="easy"] { --dot: var(--t-easy); }
+.tp3 .twp-chip[data-tone="tempo"] { --dot: var(--t-tempo); }
+.tp3 .twp-chip[data-tone="interval"] { --dot: var(--t-interval); }
+.tp3 .twp-chip[data-tone="lsd"] { --dot: var(--t-lsd); }
+.tp3 .twp-chip[data-tone="race"] { --dot: var(--t-race); }
+.tp3 .twp-chip[data-tone="rest"] { --dot: var(--t-rest); }
+.tp3 .twp-chip[data-tone="strength"] { --dot: var(--t-strength); }
+.tp3 .twp-name b { font-size: var(--fs-body); }
+.tp3 .twp-min { color: var(--c-text-2); font-weight: 500; }
+.tp3 .twp-tot { display: none; }
+/* ＋ 는 날짜 옆 제자리(좁은 칸에서 날짜를 덮지 않게) */
+.tp3 .twp-add { position: static; flex: none; margin-right: -8px; }
+.tp3 .twp-x { opacity: 0; }
+.tp3 .twp-cell:hover .twp-x, .tp3 .twp-x:focus-visible { opacity: 1; }
+.tp3 .twp-add-big { border-color: transparent; opacity: 0; }
+.tp3 .twp-cell:hover .twp-add-big, .tp3 .twp-add-big:focus-visible, .tp3 .twp-cell[data-hot] .twp-add-big { opacity: 1; border-color: var(--c-line); }
+.tp3-toast.t3p-toast { position: sticky; left: auto; right: auto; bottom: 24px; width: min(420px, 100%); margin-left: auto; }
+.tp3-gap--past { border: 0; }
+.tp3-move { display: grid; gap: 8px; }
+.tp3-move-btn { justify-self: center; min-height: var(--tap); padding: 0 12px; border: 0; background: none; color: var(--c-text-2); font-size: var(--fs-sub); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.tp3-move-days { display: flex; flex-wrap: wrap; gap: 6px; }
+.tp3-move-days button { min-height: var(--tap); padding: 0 12px; border: 0; border-radius: var(--rad-pill); background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-line); color: var(--c-text); font-size: var(--fs-sub); cursor: pointer; }

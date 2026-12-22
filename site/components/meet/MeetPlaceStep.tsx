@@ -3,7 +3,7 @@
 // 네이버 지도 가운데 핀(지도를 움직여 맞춤 · 한 번 누르면 그 점이 가운데) + 지도 위 찾기 칸(로봄 코스 · 장소 이름만 — 네이버 장소 검색은 쓰지 않음)
 // + 그 자리의 구 · 동 칩(기기 안 판정) · "공공장소만" + 장소 이름(꼭 · 2~20자 · 로봄 장소 300m 안이면 채워 둠 · 500m 안 3곳 칩) + 눈에 띄는 것(골라서 · 30자).
 // 핀 좌표는 정모 장소(사람 위치가 아님). 구 · 동 판정 파일은 시·군·구 코드로만 받는다.
-import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from "react";
+import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { PLACES, type Place } from "@/data/places";
 import { distanceKm } from "@/data/regions";
 import { dongFromPoint } from "@/lib/dong-data";
@@ -28,11 +28,14 @@ export function placesNear(pin: LatLng, km: number, list: readonly Place[] = PLA
 }
 export const nameOk = (name: string) => { const n = [...name.trim()].length; return n >= PLACE_NAME_MIN && n <= PLACE_NAME_MAX; };
 
-export function MeetPlaceStep({ draft, setDraft, hintOn, onNext }: { draft: PlaceDraft; setDraft: Dispatch<SetStateAction<PlaceDraft>>; hintOn: boolean; onNext: () => void }) {
+export function MeetPlaceStep({ draft, setDraft, hintOn, onNext, nextLabel = "다음" }: { draft: PlaceDraft; setDraft: Dispatch<SetStateAction<PlaceDraft>>; hintOn: boolean; onNext: () => void; nextLabel?: string }) {
   const here = useHere();
   const [query, setQuery] = useState("");
   // 이름을 사람이 썼나(2단계에서 돌아오면 쓴 이름 그대로 — 핀이 멈춰도 덮지 않음).
-  const [typed, setTyped] = useState(() => draft.name.trim() !== "");
+  const [typed, setTypedState] = useState(() => draft.name.trim() !== "");
+  // 동네 찾기가 늦게 끝나도 그 사이 손으로 쓴 이름을 덮지 않게 지금 값을 ref 로도 들고 있어요.
+  const typedRef = useRef(typed);
+  const setTyped = (value: boolean) => { typedRef.current = value; setTypedState(value); };
   const [jump, setJump] = useState<LatLng | null>(null);
   const near = useMemo(() => placesNear(draft.pin, CHIP_KM).slice(0, 3), [draft.pin]);
   const fill = near.find((row) => row.km <= FILL_KM)?.place ?? null;
@@ -46,8 +49,9 @@ export function MeetPlaceStep({ draft, setDraft, hintOn, onNext }: { draft: Plac
       const dong = region && locAutoSnapshot() ? await dongFromPoint(region.key, draft.pin.lat, draft.pin.lng) : null;
       if (!alive) return;
       setDraft((prev) => {
-        const auto = typed ? prev.name : fill ? fill.name : dong?.name ?? "";
-        return { ...prev, regionKey: region?.key ?? null, dong: dong?.name ?? null, place: typed ? prev.place : fill, name: [...auto].slice(0, PLACE_NAME_MAX).join("") };
+        const mine = typedRef.current;
+        const auto = mine ? prev.name : fill ? fill.name : dong?.name ?? "";
+        return { ...prev, regionKey: region?.key ?? null, dong: dong?.name ?? null, place: mine ? prev.place : fill, name: [...auto].slice(0, PLACE_NAME_MAX).join("") };
       });
     })();
     return () => { alive = false; };
@@ -118,7 +122,7 @@ export function MeetPlaceStep({ draft, setDraft, hintOn, onNext }: { draft: Plac
         </label>
       )}
       {!ok && <p id="mc1-name-why" className="mt-create-block" role="status">장소 이름 {PLACE_NAME_MIN}~{PLACE_NAME_MAX}자</p>}
-      <button type="button" className="ui-btn ui-btn--primary ui-btn--lg ui-btn--block mc1-next" disabled={!ok} onClick={onNext}>다음</button>
+      <button type="button" className="ui-btn ui-btn--primary ui-btn--lg ui-btn--block mc1-next" disabled={!ok} onClick={onNext}>{nextLabel}</button>
     </div>
   );
 }

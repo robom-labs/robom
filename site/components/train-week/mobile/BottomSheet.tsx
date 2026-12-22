@@ -7,8 +7,11 @@ import { useBackClose } from "@/lib/back-close";
 
 const CLOSE_AT = 80;
 
-export function BottomSheet({ title, tools, onClose, anchor, children }: {
+export function BottomSheet({ title, lead, sub, tools, onClose, anchor, children }: {
   title: string;
+  /** 제목 앞 그림(시안 TrainB: 트랙 고리) · 제목 뒤 작은 글(날짜) */
+  lead?: ReactNode;
+  sub?: string;
   /** 제목 옆 전환 칸 */
   tools?: ReactNode;
   onClose: () => void;
@@ -64,7 +67,8 @@ export function BottomSheet({ title, tools, onClose, anchor, children }: {
         <div className="twm-sheet-top" {...grip}>
           <i className="twm-sheet-grip" aria-hidden="true" />
           <div className="twm-sheet-head">
-            <h2>{title}</h2>
+            {lead}
+            <h2>{title}{sub && <small className="twm-sheet-sub">{sub}</small>}</h2>
             {tools}
             <button type="button" className="twm-sheet-x" onClick={onClose} aria-label="닫기"><IconClose size={20} /></button>
           </div>

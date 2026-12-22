@@ -95,7 +95,7 @@ export function gridCell(input: Omit<GridInput, "mins" | "planKind">, choice: Fi
 
 /** 표 칸 글: 줄 머리에 종류가 있으니 앞 종류 말(이지 · 템포 · 회복 · 롱런 · 걷기 · 목표 페이스)은 빼고 "×" 둘레 빈칸도 붙여요. 폰 카드 · 읽어 주는 말은 원래 글 그대로. */
 export function tableLabel(label: string): string {
-  return label.replace(/^(?:이지런|이지|지속주|템포|회복|LSD|롱런|걷기|목표 페이스) (?=\S)/, "").replace(/ × /g, "×");
+  return label.replace(/^(?:이지런|이지|템포런|템포|회복|롱런|롱런|걷기|목표 페이스) (?=\S)/, "").replace(/ × /g, "×");
 }
 
 /** 종류 이름을 두 줄로 나눌 자리(마지막 빈칸): "오르막 · 계단 걷기" → ["오르막 · 계단", "걷기"]. 빈칸 없으면 한 덩이. */
@@ -138,7 +138,7 @@ export function usualMinutes(runs: readonly { date: string; sec: number }[], tod
 
 const SIMPLE: Record<StepKind, string> = {
   warmup: "준비", cooldown: "마무리", easy: "편하게", long: "길게 편하게", recovery: "회복", jog: "천천히", walk: "걷기",
-  marathon: "마라톤 페이스", tempo: "지속주", interval: "빠르게", repeat: "빠르게", stride: "질주", hill: "오르막", race: "목표 페이스",
+  marathon: "마라톤 페이스", tempo: "템포런", interval: "빠르게", repeat: "빠르게", stride: "질주", hill: "오르막", race: "목표 페이스",
 };
 export const stepName = (kind: StepKind) => SIMPLE[kind];
 

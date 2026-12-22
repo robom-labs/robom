@@ -137,7 +137,7 @@ export function GoalCard() {
         <span className="ui-label">이번 주</span>
         <span className="me-dots" aria-hidden="true">{Array.from({ length: g.weekGoalRuns }, (_, index) => <i key={index} data-on={index < g.weekRuns || undefined} />)}</span>
         <span className="me-goal-wk-t"><b>달리기 {g.weekRuns}/{g.weekGoalRuns}회</b> · {d.value(PREVIEW_WEEK.kmDone, PREVIEW_WEEK.kmDone.toFixed(1))}/{d.value(g.weekGoalKm)}{d.unit}</span>
-        <A className="ui-btn ui-btn--secondary ui-btn--sm" href="/plan/">오늘 LSD 90분<IconChevronRight size={15} /></A>
+        <A className="ui-btn ui-btn--secondary ui-btn--sm" href="/plan/">오늘 롱런 90분<IconChevronRight size={15} /></A>
       </div>
     </section>
   );

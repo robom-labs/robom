@@ -9,6 +9,7 @@ import { toast } from "@/components/ui";
 import { useAccountSynced } from "@/components/account/use-server-save";
 import { subscribeKit, todaySetup } from "@/lib/blocks/kit-store";
 import { readDays, writeDays, type Days } from "@/lib/blocks/store";
+import { DAY_SETS, MAX_DAYS, MIN_DAYS } from "@/lib/plan-engine";
 import { addDaysIso, calendarWeekNumber, sundayIndex, SUNDAY_FIRST, weekSunday } from "@/lib/dates";
 import { KIT_SETUPS, setupKey, STAND_NONE } from "@/lib/kit/filter";
 import { readMe, saveMe } from "@/lib/me-values";
@@ -21,6 +22,7 @@ import { runItem, TAGS } from "@/lib/train-week/item";
 import { LIBRARY, type LibraryRun } from "@/lib/train-week/library";
 import { workoutId } from "@/data/workout-links";
 import { menuOf } from "@/lib/train-week/menu";
+import { myRunItem } from "@/lib/train-week/mine";
 import { makeProgram, programGym, programGymBlockId, programLap, programOn, programRun, programWeeks, weekChoices } from "@/lib/train-week/program";
 import {
   abilityOf, distOf, GYM_STEPS, limitsOf, MENU_MAX, MENU_MIN, parseSettings, readSettings, readSettingsRaw, recordView, RUN_STEPS, saveSettings, subscribeSettings, WEEK_MAX, WEEK_MIN,
@@ -65,7 +67,7 @@ const distOfLabel = (label: string | null): DistKey | null =>
 
 type Undo = { lines: Days["lines"]; gone: Days["gone"]; plan: string | null } & Pick<Settings, "pick" | "skip" | "skipGym">;
 /** race 가 null 이면 아직 안 고른 것: 대회에서 넘어왔으면 그 대회, 아니면 주 수. */
-type Draft = { dist: DistKey | null; weeks: number | null; race: boolean | null };
+type Draft = { dist: DistKey | null; weeks: number | null; race: boolean | null; days: number[] | null };
 
 export function useTrainWeek(start: Tab, races: readonly RaceLite[] = []): TrainWeekApi {
   const ready = useIsClient();
@@ -123,19 +125,20 @@ export function useTrainWeek(start: Tab, races: readonly RaceLite[] = []): Train
   }, []);
   const failed = useCallback(() => toast("저장하지 못했어요. 저장 공간을 확인해 주세요"), []);
   /** 달력 · 오늘 고른 쪽을 같이 바꾸고 바로 전 것을 한 번 기억해요. */
-  const change = useCallback((edit: (days: Days) => Days, patch: Partial<Pick<Settings, "pick" | "skip" | "skipGym">> = {}) => {
+  const change = useCallback((edit: (days: Days) => Days, patch: Partial<Pick<Settings, "pick" | "skip" | "skipGym">> = {}): boolean => {
     const before = readDays();
     const old = readSettings();
     const after = edit(before);
     const touched = Object.keys(patch).length > 0;
-    if (after === before && !touched) return;
+    if (after === before && !touched) return true;
     const wrote = after === before || writeDays(after);
     const ok = wrote && (!touched || saveSettings(patch));
     if (!ok) failed();
     // 하나도 저장되지 않았으면 되돌릴 것도 없어요.
-    if (!wrote || (!ok && after === before)) return;
+    if (!wrote || (!ok && after === before)) return false;
     if (ok && after !== before) foldRecord();
     remember({ lines: before.lines, gone: before.gone, pick: old.pick, skip: old.skip, skipGym: old.skipGym, plan: null });
+    return ok;
   }, [failed, foldRecord, remember]);
   const undo = useCallback(() => {
     if (!undoOf) return;
@@ -201,9 +204,9 @@ export function useTrainWeek(start: Tab, races: readonly RaceLite[] = []): Train
     return race && race.date > today ? { ...race, weeks: calendarWeekNumber(today, race.date), dist: distOfLabel(raceLabel) } : null;
   }, [askedDist, askedRace, exampleRace, raceId, raceLabel, races, today]);
   const [pickedWeek, setPickedWeek] = useState<number | null>(null);
-  const [draft, setDraftState] = useState<Draft>({ dist: null, weeks: null, race: null });
+  const [draft, setDraftState] = useState<Draft>({ dist: null, weeks: null, race: null, days: null });
   const setDraft = useCallback<TrainWeekApi["setDraft"]>((patch) => {
-    setDraftState((old) => ({ dist: patch.dist ?? old.dist, weeks: patch.weeks ?? old.weeks, race: patch.race ?? (patch.weeks !== undefined ? false : old.race) }));
+    setDraftState((old) => ({ dist: patch.dist ?? old.dist, weeks: patch.weeks ?? old.weeks, race: patch.race ?? (patch.weeks !== undefined ? false : old.race), days: patch.days ?? old.days }));
     setPickedWeek(null);
   }, []);
   const draftView = useMemo<{ view: ProgramDraft; made: ReturnType<typeof makeProgram> | null }>(() => {
@@ -213,14 +216,15 @@ export function useTrainWeek(start: Tab, races: readonly RaceLite[] = []): Train
     const weeks = draft.weeks !== null && choices.includes(draft.weeks) ? draft.weeks : choices.includes(8) ? 8 : choices[0];
     const race = myRace ? { date: myRace.date, name: myRace.name, weeks: myRace.weeks } : null;
     const period: ProgramDraft["period"] = byRace && race ? { kind: "race", date: race.date, name: race.name } : { kind: "weeks", weeks };
-    if (!ready) return { view: { dist, period, weekChoices: choices, race, problem: "" }, made: null };
+    const days = draft.days ?? [...DAY_SETS[Math.max(MIN_DAYS, Math.min(MAX_DAYS, settings.perWeek))]];
+    if (!ready) return { view: { dist, period, weekChoices: choices, race, problem: "", days }, made: null };
     const same = settings.dist === dist && ability.rec;
     const made = makeProgram({
-      dist, period: period.kind === "race" ? { kind: "race", date: period.date } : period, today, perWeek: settings.perWeek, runMin: ability.run,
+      dist, period: period.kind === "race" ? { kind: "race", date: period.date } : period, today, perWeek: days.length, weekdays: days, runMin: ability.run,
       nowSec: ability.record ? Math.round(recordView({ ...settings, dist }, me).now * 60) : null,
       goalSec: same ? ability.goalSec : ability.rec ? goalSecOf(settings, me, dist) : null,
     });
-    return { view: { dist, period, weekChoices: choices, race, problem: made.ok ? "" : made.problem }, made };
+    return { view: { dist, period, weekChoices: choices, race, problem: made.ok ? "" : made.problem, days }, made };
   }, [ability, askedDist, askedRace, draft, me, myRace, ready, settings, today]);
   const shownPlan = active ?? (draftView.made?.ok ? draftView.made.stored : null);
   const programGymOn = settings.programGym;
@@ -269,6 +273,17 @@ export function useTrainWeek(start: Tab, races: readonly RaceLite[] = []): Train
   const sunday = weekSunday(today);
   const weeks = useMemo(() => [0, 1].map((by) => weekOf(addDaysIso(sunday, (weekOffset + by) * 7), cellInput)), [cellInput, sunday, weekOffset]);
   const strip = useMemo(() => weekOf(sunday, cellInput).cells, [cellInput, sunday]);
+  // 못 한 훈련: 폰 「이번 주」(월요일부터) 바로 앞 7일 중 러닝을 못 한 날. 옮길 곳 = 오늘부터 빈 날 차례대로.
+  const missed = useMemo(() => {
+    const start = sundayIndex(today) === 0 ? today : addDaysIso(sunday, 1);
+    const from = addDaysIso(start, -7);
+    const cells = [-7, 0, 7].flatMap((by) => weekOf(addDaysIso(sunday, by), cellInput).cells);
+    const free = cells.filter((cell) => cell.date >= today && cell.canEdit && cell.empty).map((cell) => cell.date);
+    return cells.filter((cell) => cell.date >= from && cell.date < start && cell.state === "missed" && cell.run).map((cell, at) => {
+      const to = free[at] ?? null;
+      return { date: cell.date, item: cell.run!.item, to, toName: to ? `${SUNDAY_FIRST[sundayIndex(to)]}요일` : "" };
+    });
+  }, [cellInput, sunday, today]);
   const dayChoices = useMemo(() => {
     const out: { date: string; name: string; isToday: boolean; nextWeek: boolean }[] = [];
     for (let date = today; date <= lastDay(today); date = addDaysIso(date, 1)) out.push({ date, name: date === today ? "오늘" : SUNDAY_FIRST[sundayIndex(date)], isToday: date === today, nextWeek: weekSunday(date) !== sunday });
@@ -284,6 +299,8 @@ export function useTrainWeek(start: Tab, races: readonly RaceLite[] = []): Train
   const family = families.some((item) => item.key === familyPick) ? familyPick : "all";
   const chosen = useMemo(() => shelf.filter((item) => family === "all" || item.tag === family), [family, shelf]);
   const library = useMemo(() => (more ? chosen : chosen.slice(0, LIBRARY_SHORT)).map((item) => libraryItem(item, ability)), [ability, chosen, more]);
+  const mine = useMemo(() => settings.mine.flatMap((run) => { const item = myRunItem(run, ability); return item ? [{ run, item }] : []; }), [ability, settings.mine]);
+  const kinds = useMemo(() => FAMILY_ORDER.map((key) => shelf.find((item) => item.tag === key)).filter((item): item is LibraryRun => Boolean(item)).map((item) => libraryItem(item, ability)), [ability, shelf]);
   const groups = useMemo(() => gymGroups(settings.gymMin, setup), [settings.gymMin, setup]);
 
   // ── 폰(오늘) ──
@@ -295,27 +312,25 @@ export function useTrainWeek(start: Tab, races: readonly RaceLite[] = []): Train
   const programGymId = active ? programGymBlockId(active.id, today) : null;
 
   // ── 담기 · 빼기 · 옮기기 ──
-  const put = useCallback((payload: Payload, date: string) => {
+  const put = useCallback((payload: Payload, date: string): boolean => {
     const now = Date.now();
     const from = typeof payload.from === "object" ? payload.from : undefined;
     const toToday = date === today || from?.date === today;
     if (payload.kind === "run") {
-      if (payload.from === "program-today" && date === today) return;
+      if (payload.from === "program-today" && date === today) return true;
       const patch: Partial<Pick<Settings, "pick" | "skip">> = toToday ? { pick: { date: today, side: "mine" } } : {};
       if (payload.from === "program-today") patch.skip = today;
-      change((value) => {
+      return change((value) => {
         const same = partsOf(value, date).runs[0];
         const item = same ? itemOfBlock(same, ability) : null;
         return !from && item?.key === payload.item.key ? value : putRun(value, date, payload.item, today, now, from);
       }, patch);
-      return;
     }
     if (from && from.blockId === programGymId) {
       // 폰의 프로그램 근력을 다른 날로: 그날에 담고 오늘 폰에서는 빼요.
-      if (date !== today) change((value) => putGym(value, date, payload.item, now), { skipGym: today });
-      return;
+      return date === today || change((value) => putGym(value, date, payload.item, now), { skipGym: today });
     }
-    change((value) => putGym(value, date, payload.item, now, from));
+    return change((value) => putGym(value, date, payload.item, now, from));
   }, [ability, change, programGymId, today]);
   const takeOut = useCallback((payload: Payload) => {
     const { from } = payload;
@@ -370,7 +385,11 @@ export function useTrainWeek(start: Tab, races: readonly RaceLite[] = []): Train
     runMin: settings.runMin,
     stepRunMin: (by) => keep({ runMin: Math.max(MENU_MIN, Math.min(MENU_MAX, settings.runMin + by * 10)) }),
     canRunDown: settings.runMin > MENU_MIN, canRunUp: settings.runMin < MENU_MAX,
-    menu, family, families, setFamily: (key) => { setFamily(key); setMore(false); }, library, libraryAll: chosen.length, more, setMore,
+    mine,
+    previewMine: (run) => myRunItem(run, ability),
+    saveMine: (run) => { const ok = saveSettings({ mine: [run, ...readSettings().mine.filter((item) => item.id !== run.id)].slice(0, 20) }); if (!ok) failed(); return ok; },
+    dropMine: (id) => keep({ mine: readSettings().mine.filter((item) => item.id !== id) }),
+    missed, menu, family, families, setFamily: (key) => { setFamily(key); setMore(false); }, library, kinds, libraryAll: chosen.length, more, setMore,
     gymMin: settings.gymMin,
     stepGymMin: (by) => keep({ gymMin: GYM_STEPS[Math.max(0, Math.min(GYM_STEPS.length - 1, gymAt + by))] }),
     gymGroups: groups,
@@ -381,6 +400,9 @@ export function useTrainWeek(start: Tab, races: readonly RaceLite[] = []): Train
     put, takeOut,
     moveDay: (from, to) => change((value) => moveDay(value, from, to, today, Date.now()), toMine(from, to)),
     clearDay: (date) => change((value) => clearDay(value, date, Date.now())),
+    // 바꾸기: 비우고 넣기를 한 번에(되돌리기 한 번이면 원래대로).
+    swapDay: (date, item) => change((value) => putRun(clearDay(value, date, Date.now()), date, item, today, Date.now())),
+    runFor: (tag, min) => menuOf(ability, min).find((item) => item.tag === tag) ?? null,
     isIn, dayChoices,
     canUndo: undoOf !== null, undo,
     selected, select,

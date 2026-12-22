@@ -5,7 +5,7 @@
 // 예시 러너는 내 자료 한 창구 useRunner()(대개편 0-B)에서만 받는다: 회원·로그인 확인 중에는 피리 값을 쓰지 않는다(12/9 급한 것 4).
 // 대회 상세에서 손님이 내 대회의 종목 버튼을 누르면 그 종목이 내 종목(useGuestDistancePick · 같은 저장).
 // 화면은 useRacePrefsExample() 로 "지금 보이는 내 대회·알림이 예시인지"를 알고 '예시' 표시를 붙인다(12/9 대회 4번).
-import { useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import { exampleOf, useRunner } from "@/lib/runner";
 import { useSession } from "@/lib/auth/session";
 import { remembersDistancePick } from "@/lib/race-course";
@@ -98,4 +98,19 @@ export function useGuestDistancePick(raceId: string): ((label: string) => void) 
   const session = useSession().status;
   if (!remembersDistancePick(session, mine, raceId)) return null;
   return (label: string) => setMyRaceDistance(raceId, label);
+}
+
+// 시안 2판 RaceB 알림 판: 대회마다 세 가지(접수 마감 3일 전 · 접수 마감 전날 · 대회 전날). 켠 대회(ALERTS_KEY)는 그대로이고,
+// 고른 적이 없으면 셋 다 켬. 값: "대회id|110,대회id|011" — 이 기기에만(로그인 전 찜 · 알림과 같은 자리, PERSON_KEYS "robom:race-alerts:").
+const KINDS_KEY = "robom:race-alerts:kinds:v1";
+export const RACE_ALERT_KINDS = ["접수 마감 3일 전", "접수 마감 전날", "대회 전날"] as const;
+const ALL_ON = [true, true, true];
+export function useRaceAlertKinds(raceId: string): boolean[] {
+  const raw = useKey(KINDS_KEY);
+  const hit = (raw ?? "").split(",").find((item) => item.startsWith(`${raceId}|`));
+  return useMemo(() => (hit ? [...hit.slice(raceId.length + 1).padEnd(3, "1").slice(0, 3)].map((ch) => ch === "1") : ALL_ON), [hit, raceId]);
+}
+export function setRaceAlertKinds(raceId: string, kinds: boolean[]) {
+  const rest = (read(KINDS_KEY) ?? "").split(",").filter((item) => item && !item.startsWith(`${raceId}|`));
+  write(KINDS_KEY, [...rest, `${raceId}|${kinds.map((on) => (on ? "1" : "0")).join("")}`].slice(-200).join(","));
 }

@@ -1,6 +1,6 @@
-// 오늘 시간(분)에 맞춘 여섯 훈련. 기록으로 맞출 때(이지런 · 지속주 · 인터벌 · 롱런 · 회복런 · 대회 페이스)와
+// 오늘 시간(분)에 맞춘 여섯 훈련. 기록으로 맞출 때(이지런 · 템포런 · 인터벌 · 롱런 · 회복주 · 대회 페이스)와
 // "한 번에 N분"으로 맞출 때(걷기·달리기부터)로 나뉘어요. 구간을 모두 더하면 그 훈련에 적힌 분이 돼요.
-// 적힌 분은 고른 시간까지예요. 본 훈련이 위쪽 한도에 닿으면 남는 시간을 채우지 않고 그 종류의 가장 긴 것을 보여요(LSD 만 고른 시간만큼 길게).
+// 적힌 분은 고른 시간까지예요. 본 훈련이 위쪽 한도에 닿으면 남는 시간을 채우지 않고 그 종류의 가장 긴 것을 보여요(롱런 만 고른 시간만큼 길게).
 import type { Step } from "../plan-engine/steps";
 import { runItem } from "./item";
 import type { Ability } from "./settings";
@@ -32,7 +32,7 @@ const RACE_KM = [6, 8, 10, 14, 16, 18] as const;
 /** 대회 거리의 몇 할까지 대회 속도로 달리나(플랜 엔진: 10K 까지 6할 · 하프 4할 5푼 · 풀코스 3할 4푼). */
 const raceShare = (km: number) => (km <= 10.1 ? 0.6 : km <= 21.2 ? 0.45 : 0.34);
 
-/** 대회 페이스로 달리는 km 한도: 대회 속도가 인터벌만큼 빠르면 인터벌 한도, 지속주만 하면 지속주 한도, 풀코스만 하면 RACE_KM(사이는 고르게). */
+/** 대회 페이스로 달리는 km 한도: 대회 속도가 인터벌만큼 빠르면 인터벌 한도, 템포런만 하면 템포런 한도, 풀코스만 하면 RACE_KM(사이는 고르게). */
 function raceKm({ paces, shelf, record }: Ability): number {
   const pace = paces.race ?? paces.tempo;
   const marks = [[paces.interval, INTERVAL_KM[shelf]], [paces.tempo, (TEMPO_MIN[shelf] * 60) / paces.tempo], [paces.marathon, RACE_KM[shelf]]] as const;
@@ -64,10 +64,10 @@ function recordMenu(ability: Ability, M: number): RunItem[] {
 
   if (av >= 30) {
     const t = Math.min(20, Math.floor(TEMPO_MIN[shelf] / 2), Math.floor((av - 3) / 2));
-    add("tp", `${t}분 지속주 × 2`, 2 * t + 3, { kind: "tempo", min: t, effort: 2, reps: 2, rest: jog(3) });
+    add("tp", `${t}분 템포런 × 2`, 2 * t + 3, { kind: "tempo", min: t, effort: 2, reps: 2, rest: jog(3) });
   } else {
     const t = Math.min(av, TEMPO_MIN[shelf]);
-    add("tp", `${t}분 지속주`, t, { kind: "tempo", min: t, effort: 2 });
+    add("tp", `${t}분 템포런`, t, { kind: "tempo", min: t, effort: 2 });
   }
 
   const most = INTERVAL_KM[shelf] * 1000;
@@ -86,16 +86,16 @@ function recordMenu(ability: Ability, M: number): RunItem[] {
   }
 
   const long = Math.max(M, LONG_FROM);
-  out.push(runItem({ ability, tag: "ls", name: `${long}분 LSD`, steps: [{ kind: "long", min: long, effort: 1 }], min: long, lock: M >= LONG_FROM ? 0 : LONG_FROM }));
+  out.push(runItem({ ability, tag: "ls", name: `${long}분 롱런`, steps: [{ kind: "long", min: long, effort: 1 }], min: long, lock: M >= LONG_FROM ? 0 : LONG_FROM }));
   const rc = Math.min(M, 40);
-  out.push(runItem({ ability, tag: "rc", name: `${rc}분 회복런`, steps: [{ kind: "recovery", min: rc, effort: 1 }], min: rc }));
+  out.push(runItem({ ability, tag: "rc", name: `${rc}분 회복주`, steps: [{ kind: "recovery", min: rc, effort: 1 }], min: rc }));
 
   const p = (ability.paces.race ?? ability.paces.tempo) / 60;
   if (!ability.rec || av < p) {
     const t = ability.rec ? av : clamp(av, 5, 15);
     add("rp", `대회 페이스 ${t}분`, t, { kind: "race", min: t, effort: 2 });
   } else {
-    // 2km 씩은 지속주보다 느긋한 대회 속도일 때만(더 빠르면 한 번이 너무 길어요).
+    // 2km 씩은 템포런보다 느긋한 대회 속도일 때만(더 빠르면 한 번이 너무 길어요).
     const limit = raceKm(ability);
     const two = p * 60 >= ability.paces.tempo && limit >= 4 && av >= 4 * p + 3;
     const d = two ? 2 : 1;

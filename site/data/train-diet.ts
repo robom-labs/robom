@@ -32,7 +32,7 @@ const KIND: Record<string, { name: string; kind: DayKind; minutes: number; focus
   "easy+gymB": { name: "이지런 40분 · 헬스 B", kind: "run", minutes: 40, focus: "단백질" },
   tempo: { name: "템포런 35분", kind: "run", minutes: 35, focus: "탄수 조금 더" },
   interval: { name: "인터벌 1km × 5", kind: "run", minutes: 50, focus: "탄수 조금 더" },
-  recovery: { name: "회복런 30분", kind: "run", minutes: 30, focus: "평소" },
+  recovery: { name: "회복주 30분", kind: "run", minutes: 30, focus: "평소" },
   gymA: { name: "헬스 A 25분", kind: "gym", minutes: 25, focus: "단백질" },
   rest: { name: "쉬는 날", kind: "rest", minutes: 0, focus: "평소" },
   moved: { name: "쉬는 날 (롱런 옮김)", kind: "rest", minutes: 0, focus: "탄수 조금 더" },

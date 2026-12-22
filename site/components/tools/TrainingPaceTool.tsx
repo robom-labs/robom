@@ -40,7 +40,7 @@ export function TrainingPaceTool({ embed, initial }: TrainingPaceToolProps) {
           rows={[
             { key: "easy", cells: [<WorkoutBadge key="b" size={28} kind="easy" label="쉬운 달리기" />, range(result.paces.easy.slow, result.paces.easy.fast)] },
             { key: "marathon", cells: [<WorkoutBadge key="b" size={28} kind="lsd" label="마라톤 페이스" />, paceText(result.paces.marathon).text] },
-            { key: "threshold", cells: [<WorkoutBadge key="b" size={28} kind="tempo" label="역치(지속주)" />, paceText(result.paces.threshold).text] },
+            { key: "threshold", cells: [<WorkoutBadge key="b" size={28} kind="tempo" label="역치(템포런)" />, paceText(result.paces.threshold).text] },
             { key: "interval", cells: [<WorkoutBadge key="b" size={28} kind="interval" label="인터벌" />, paceText(result.paces.interval).text] },
             { key: "repetition", cells: [<WorkoutBadge key="b" size={28} kind="interval" label="반복(짧고 빠르게)" />, paceText(result.paces.repetition).text] },
           ]}

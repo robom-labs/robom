@@ -404,17 +404,18 @@ test("앱 틀은 묶음 4개(달리기·둘러보기·도움·나)의 메뉴·�
   const visible = visibleHtml(await (await render("/races/")).text());
   const side = visible.slice(visible.indexOf('<aside class="sh-side"'), visible.indexOf("</aside>"));
   const order = [...side.matchAll(/<a href="([^"]+)" class="sh-it"/g)].map((match) => match[1]);
-  // 결정 1: 플랜·훈련은 메뉴에서 "훈련" 하나(주소 /plan/ /train/ 그대로), 톡방은 모임 안, 고객센터는 "나" 묶음. 러닝 사전은 쪽이 생기면(14번) 도움에.
-  assert.deepEqual(order, ["/today/", "/plan/", "/log/", "/races/", "/places/", "/meet/", "/tools/", "/dict/", "/me/", "/settings/", "/help/"]);
+  // 시안 2판(PcA): 맨 위 내 사진 · 이름, 오늘 · 훈련 · 대회 · 모임 · 기록, 줄 하나, 도구 · 설정. 코스는 대회 안, 사전은 도구 안, 고객센터는 설정 안.
+  assert.deepEqual(order, ["/today/", "/plan/", "/races/", "/meet/", "/log/", "/tools/", "/settings/"]);
+  assert.match(side, /<a href="\/login\/" class="sh-sme" aria-label="로그인"/, "맨 위 내 사진(손님 = 로그인)");
   assert.match(side, /<a href="\/races\/" class="sh-it" aria-current="page"/);
-  assert.deepEqual([...side.matchAll(/<nav class="sh-grp" aria-label="([^"]+)"/g)].map((match) => match[1]), ["달리기", "둘러보기", "도움", "나"]);
+  assert.deepEqual([...side.matchAll(/<nav class="sh-grp" aria-label="([^"]+)"/g)].map((match) => match[1]), ["메뉴", "도움"]);
   assert.doesNotMatch(side, /class="sh-subs"/, "대회 쪽에서는 훈련·모임 안 칸을 펼치지 않음");
   const tabs = visible.slice(visible.indexOf('<nav class="sh-tabs"'));
   const tabBar = tabs.slice(0, tabs.indexOf("</nav>"));
-  assert.deepEqual([...tabBar.matchAll(/<a href="([^"]+)"/g)].map((match) => match[1]), ["/today/", "/plan/", "/log/", "/races/", "/meet/"], "아래 탭 5칸(가운데 기록)");
-  assert.match(tabBar, /<a href="\/log\/" class="sh-tab-rec"/, "가운데 = 기록(코랄)");
+  assert.deepEqual([...tabBar.matchAll(/<a href="([^"]+)"/g)].map((match) => match[1]), ["/today/", "/plan/", "/plan/?run=today", "/races/", "/meet/"], "아래 탭 5칸(가운데 ▶, 시안 2판)");
+  assert.match(tabBar, /<a href="\/plan\/\?run=today" class="sh-tab-run" aria-label="오늘 훈련 시작"/, "가운데 = ▶ 오늘 훈련 시작(코랄)");
   assert.doesNotMatch(tabBar, /<button|>전체</, '"전체" 칸 없음(⑲ — "나"로 합침)');
-  assert.equal(countOccurrences(tabBar, 'width="28" height="28"'), 5, "아래 탭 아이콘 28px");
+  assert.equal(countOccurrences(tabBar, 'width="24" height="24"'), 4, "아래 탭 아이콘 24px(시안 2판)");
   assert.doesNotMatch(visible, /class="sh-menu"/, "윗줄 메뉴 버튼은 없앰");
   assert.match(visible, /<a href="\/login\/" class="sh-me" aria-label="로그인" data-guest/, "윗줄 프로필(손님 = 로그인)");
   assert.match(visible, /aria-label="대회·장소·훈련 찾기"/);
@@ -504,19 +505,19 @@ test("대회 자료와 대회 쪽은 공식 출처가 있는 진짜 대회만 �
   const list = await (await render("/races/")).text();
   assert.match(visibleHtml(list), /<h1[^>]*>대회<\/h1>/);
   // §53(12/8 밤): 작은 글씨(자료 기준일)·요일 나누기·"거르기" 말을 뺐다.
-  // ⑲ §62-4(#245): 구운 HTML(자바스크립트 전)에도 고르는 줄 · 달력 · 묶음이 다 있다. 고르는 줄 = [내 주변](안 눌린 채 — 열 때 위치를 묻지 않음)
-  // · 거리 칩 묶음 · 보기 [달력 | 지도 | 목록](달력이 눌린 채). 옛 지역 select · "대회 고르기" 묶음 · 접수 중만 · 탭 줄은 없다.
-  // 날짜 발표 전 대회는 맨 아래 접힌 "날짜 미정" 묶음.
+  // 시안 2판 RaceA(12/21): 구운 HTML(자바스크립트 전)에도 [대회 | 코스] 칸 · 칩 줄 [필터 · 달력 · 지도 · 내 대회] · 해마다 묶은 목록이 다 있다.
+  // 처음 보기는 목록(달력 · 지도 칩은 안 눌린 채). 줄마다 종(알림)이 있고, 날짜 발표 전 대회는 맨 끝 "날짜 발표 전" 묶음.
+  // 옛 지역 select · "대회 고르기" 묶음 · 접수 중만 · 탭 줄 · 거르기 말은 없다.
   const listHtml = visibleHtml(list);
   assert.doesNotMatch(listHtml, /자료 기준일|거르기|모든 요일/);
-  assert.match(listHtml, /class="rc-cal-grid"/);
-  assert.match(listHtml, /class="rc-near" aria-pressed="false">.*?내 주변<\/button>/);
-  assert.match(listHtml, /role="group" aria-label="거리"><button type="button" class="ui-dist rc-dchip" data-g="[a-z]+"/);
-  assert.match(listHtml, /role="group" aria-label="보기 방식"><button type="button" aria-pressed="true">.*?달력<\/button>/);
+  assert.match(listHtml, /<nav class="r3-seg" aria-label="대회와 코스"><a[^>]*href="\/races\/"[^>]*aria-current="page"[^>]*>대회<\/a><a[^>]*href="\/places\/"[^>]*>코스<\/a><\/nav>/);
+  assert.match(listHtml, /class="r3-chips" role="group" aria-label="보기">/);
+  for (const label of ["필터", "달력", "지도", "내 대회"]) assert.match(listHtml, new RegExp(`<button type="button" class="r3-chip"[^>]*>(?:<svg.*?</svg>)?${label}</button>`), `칩 ${label}`);
+  assert.match(listHtml, /class="r3-chip" aria-pressed="false"[^>]*>(?:<svg.*?<\/svg>)?달력<\/button>/);
+  assert.match(listHtml, /<div class="r3-list">/);
+  assert.match(listHtml, /<li class="r3-row"><button type="button" class="r3-row-in">.*?<\/button><button type="button" class="r3-bell" aria-pressed="false" aria-label="[^"]+ 접수 알림 켜기">/);
+  assert.match(listHtml, /<h2 class="r3-year">날짜 발표 전<\/h2>/);
   assert.doesNotMatch(listHtml, /aria-label="지역 고르기"|aria-label="대회 고르기"|class="rc-openonly"|접수 중만|class="rc-tabs"/);
-  assert.match(listHtml, /class="rc-cal-name"/);
-  for (const label of ["접수 중", "마감 임박", "접수 전·확인 필요", "마감·끝"]) assert.match(list, new RegExp(`class="rc-lgd" data-k="[a-z]+">${label}<`), `색 설명 ${label}`);
-  assert.match(listHtml, /<section class="rc-grp" data-g="tba" data-n="[1-9]\d*" data-fold="true"[^>]*><h2 class="rc-grp-h"><button type="button"[^>]*class="rc-grp-fold" aria-expanded="false">.*?날짜 미정(?:<!-- -->)?\s*<b class="num">[1-9]\d*<\/b>/);
   // 모아 보기 쪽(달·지역·거리·이번 주말)도 작은 글씨(자료 기준일)와 "도구" 줄을 뺐다 — 도구는 메뉴 "러닝 도구"(/tools/, §56).
   for (const path of ["/races/weekend/", raceMonthRoutes[0], raceDistanceRoutes[0], raceRegionRoutes[0]]) {
     const page = visibleHtml(await (await render(path)).text());
@@ -756,7 +757,7 @@ test("QR·글꼴·아이콘 자산과 모바일 접근성 계약이 존재하며
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
   assert.match(css, /:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--coral\)/);
   // 디자인 토큰(PC_BRIEF §3)과 세 가지 틀 모양.
-  for (const token of ["--bg: #fff9f5", "--navy: #1d3047", "--sub: #5c6b80", "--coral: #f35f46", "--coral-strong: #d93d22", "--side-w: 248px", "--rail-w: 76px"]) assert.ok(css.includes(token), token);
+  for (const token of ["--bg: #fffdf9", "--navy: #1c2533", "--sub: #5c6b80", "--coral: #f35f46", "--coral-strong: #d93d22", "--side-w: 248px", "--rail-w: 76px"]) assert.ok(css.includes(token), token);
   assert.match(css, /@media \(max-width: 1199px\)/);
   assert.match(css, /@media \(max-width: 767px\)/);
   assert.doesNotMatch(css, /\.ad-placeholder/);

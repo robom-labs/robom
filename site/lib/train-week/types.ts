@@ -3,7 +3,7 @@
 import type { Block, BlockLine, BlockWorkout, MoveRef } from "../blocks/types";
 import type { Step } from "../plan-engine/steps";
 
-/** 훈련 묶음: 이지런 · 지속주 · 인터벌 · 롱런 · 회복런 · 대회 페이스 · 걷기·달리기 · 걷기 · 빌드업 · 언덕 */
+/** 훈련 묶음: 이지런 · 템포런 · 인터벌 · 롱런 · 회복주 · 대회 페이스 · 걷기·달리기 · 걷기 · 빌드업 · 언덕 */
 export type TagKey = "jog" | "tp" | "iv" | "ls" | "rc" | "rp" | "wr" | "wk" | "bu" | "hl";
 /** 색 이름 = styles/tokens.css 의 --t-<tone> · --t-<tone>-ink · --t-<tone>-tint · --t-<tone>-on */
 export type Tone = "easy" | "tempo" | "interval" | "lsd" | "rest" | "race" | "strength";
@@ -185,6 +185,8 @@ export type ProgramDraft = {
   race: { date: string; name: string; weeks: number } | null;
   /** 만들 수 없을 때 짧은 까닭(예: "6주부터") */
   problem: string;
+  /** 달리는 요일(0 = 일 … 6 = 토), 시안 TrainD 「시작할 때」 */
+  days: readonly number[];
 };
 export type ProgramView = {
   /** 등록한 것(없으면 null) */
@@ -235,6 +237,8 @@ export type TrainWeekApi = {
   weeks: readonly WeekView[];
   /** 폰 아래 · 태블릿 아래의 이번 주 7칸(늘 이번 주) */
   strip: readonly DayCell[];
+  /** 지난주에 못 한 러닝(시안 2판 TrainB 「못 한 훈련」): 그날 · 러닝 · 옮길 빈 날(오늘부터) */
+  missed: readonly { date: string; item: RunItem; to: string | null; toName: string }[];
   fillWeek: (sunday: string) => void;
   copyLastWeek: (sunday: string) => void;
 
@@ -248,6 +252,14 @@ export type TrainWeekApi = {
   families: readonly { key: "all" | TagKey; name: string }[];
   setFamily: (key: "all" | TagKey) => void;
   library: readonly RunItem[];
+  /** 내가 만든 러닝(시안 2판 TrainE) */
+  mine: readonly { run: import("./settings").MyRun; item: RunItem }[];
+  /** 만든 것을 미리 보기(트랙 · 분) */
+  previewMine: (run: Pick<import("./settings").MyRun, "parts" | "reps" | "name">) => RunItem | null;
+  saveMine: (run: import("./settings").MyRun) => boolean;
+  dropMine: (id: string) => void;
+  /** 이 수준 선반의 종류마다 첫 훈련 하나(시안 2판 TrainC 러닝 목록: 여섯 종류가 늘 다 보이게) */
+  kinds: readonly RunItem[];
   libraryAll: number;
   more: boolean;
   setMore: (more: boolean) => void;
@@ -259,7 +271,7 @@ export type TrainWeekApi = {
 
   // 프로그램
   program: ProgramView;
-  setDraft: (patch: Partial<{ dist: DistKey; weeks: number; race: boolean }>) => void;
+  setDraft: (patch: Partial<{ dist: DistKey; weeks: number; race: boolean; days: number[] }>) => void;
   register: () => void;
   stopProgram: () => void;
   setProgramGym: (on: boolean) => void;
@@ -272,10 +284,15 @@ export type TrainWeekApi = {
   setCare: (patch: Partial<{ on: boolean; warm: number; cool: number }>) => void;
 
   // 담기 · 빼기 · 옮기기(모두 한 번 되돌릴 수 있어요)
-  put: (payload: Payload, date: string) => void;
+  /** 저장했으면 true(못 했으면 「저장하지 못했어요」를 띄우고 false). */
+  put: (payload: Payload, date: string) => boolean;
   takeOut: (payload: Payload) => void;
   moveDay: (from: string, to: string) => void;
   clearDay: (date: string) => void;
+  /** 그날을 이 러닝 하나로 바꿈(비우기 + 넣기를 한 번에 저장 · 되돌리기 한 번). */
+  swapDay: (date: string, item: RunItem) => boolean;
+  /** 같은 종류를 M분에 맞춘 러닝(시안 2판 TrainB 「길이」). 그 종류가 그 길이로 없으면 null */
+  runFor: (tag: TagKey, min: number) => RunItem | null;
   /** 이미 그날 든 것인지(오늘 = 폰) */
   isIn: (payload: Payload, date: string) => boolean;
   /** 담을 수 있는 날(오늘부터 다음 주 토요일까지) */

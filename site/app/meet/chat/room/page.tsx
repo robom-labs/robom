@@ -7,6 +7,7 @@ import { ShellOverlays } from "@/components/shell/ShellOverlays";
 import { pageMeta } from "@/lib/seo";
 import { ChatBoard } from "../ChatBoard";
 import "../../meet.css";
+import "../../meet-v3.css";
 import "../chat.css";
 
 export const metadata: Metadata = pageMeta({

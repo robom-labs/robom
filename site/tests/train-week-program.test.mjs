@@ -35,10 +35,10 @@ test("거리 · 횟수 · 기록 · 요일을 바꿔도 다 만들어짐: 이름
     for (const week of weeks) {
       assert.equal(week.days.length, 7);
       assert.equal(sundayIndex(week.days[0].date), 0);
-      assert.ok(["기초", "스피드", "대회 연습", "테이퍼"].includes(week.phaseName));
+      assert.ok(["기초", "쌓기", "다지기", "조절"].includes(week.phaseName)); // 시안 2판 TrainD
       const runs = week.days.flatMap((day) => (day.run ? [day.run] : []));
       assert.equal(runs.length, stored.plan.weeks[week.n - 1].sessions.length);
-      for (const run of runs) assert.doesNotMatch(run.name, /걷뛰|템포|스트라이드|조깅|목표 페이스|마라톤|풀(?!코스)|NaN|undefined/, run.name);
+      for (const run of runs) assert.doesNotMatch(run.name, /걷뛰|지속주|LSD|회복런|템포(?!런)|스트라이드|조깅|목표 페이스|마라톤|풀(?!코스)|NaN|undefined/, run.name);
       assert.ok(Math.abs(runs.reduce((sum, run) => sum + run.min, 0) - week.min) <= runs.length, "훈련 분의 합 = 주 분");
       if (nowSec != null) assert.ok(Math.abs(runs.reduce((sum, run) => sum + run.km, 0) - week.km) <= runs.length * 0.31, "훈련 거리의 합 = 주 거리");
     }

@@ -10,10 +10,11 @@ import "@/components/train-week/parts/gym.css";
 import "@/components/train-week/pc/pc.css";
 import "@/components/train-week/tablet/tablet.css";
 import "@/components/train-week/mobile/mobile.css";
+import "@/components/train-week/mobile/plan-v3.css";
 
 export const metadata: Metadata = pageMeta({
   title: "훈련",
-  description: "오늘 시간과 내 기록에 맞춘 이지런 · 지속주 · 인터벌 · LSD, 러너 근력, 5K부터 풀코스까지 프로그램. 로봄 훈련.",
+  description: "오늘 시간과 내 기록에 맞춘 이지런 · 템포런 · 인터벌 · 롱런, 러너 근력, 5K부터 풀코스까지 프로그램. 로봄 훈련.",
   path: "/train/",
   index: false,
 });

@@ -32,7 +32,7 @@ test("넣기 → 폰 그림 ①, 하나 더 → ② · 합친 분 · 러닝 다�
   assert.deepEqual(T.phoneItems(empty, DATE), []);
   const one = ok(F.addWorkoutToDay(empty, tempo(), DATE, 1000));
   const first = T.phoneItems(one, DATE);
-  assert.deepEqual(first.map((item) => [item.no, item.title, item.min]), [[1, "지속주 30분", 30]], "흐린 준비 · 마무리는 번호 밖");
+  assert.deepEqual(first.map((item) => [item.no, item.title, item.min]), [[1, "템포런 30분", 30]], "흐린 준비 · 마무리는 번호 밖");
   assert.deepEqual(kinds(one), ["warmup?", "run", "cooldown?"]);
   const two = ok(gym(one, 2000));
   const items = T.phoneItems(two, DATE);

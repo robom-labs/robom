@@ -27,9 +27,8 @@ test("기록 상세: 달리기 자세(로봄 타이머 케이던스) · 자세 �
   assert.match(watch, /케이던스 이 기기는 안 줌/);
 });
 
-test("오늘·내 정보·설정·대회 상세에 준비도·실력 카드·가져오는 항목·내 예상 기록", async () => {
-  const today = text(await html("/today/"));
-  assert.match(today, /준비도/);
+test("내 정보·설정·대회 상세에 실력 카드·가져오는 항목·내 예상 기록", async () => {
+  // 시안 2판 오늘은 날씨 · 옷 · 시간 칸뿐(준비도 카드 없음) — 준비도는 내 정보 쪽에서 본다.
   const me = text(await html("/me/"));
   assert.match(me, /실력 카드/);
   assert.match(me, /52:10/);

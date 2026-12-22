@@ -104,32 +104,51 @@ async function checkUnlocked(browser) {
     await auditLocks(page, `${width} /train 러닝`);
     await page.goto("about:blank"); // 같은 쪽의 # 만 바꾸면 새로 불러오지 않아서
     assert.equal((await openPage(page, "/train/#race-pace-run"))?.status(), 200);
-    const detail = page.locator(".tw-det").filter({ visible: true }).first();
-    await detail.waitFor();
-    assert.match(await detail.innerText(), /대회 페이스[\s\S]*\d:\d\d/, `${width}: 대회 속도 훈련 페이스 숫자`);
-    assert.equal(await detail.getByRole("button", { name: /^(폰|오늘)에 담기$/ }).count(), 1, `${width}: 담기 버튼`);
-    await auditLocks(page, `${width} /train 상세`);
-    await tab("근력");
-    await page.locator(".tw-gym .tw-row").first().waitFor();
-    await auditLocks(page, `${width} /train 근력`);
-    const gymLog = page.locator("main").getByRole("button", { name: /^헬스 기록/ });
-    if (GYM_LOG_ON) {
-      await gymLog.click();
-      await page.locator(".tr-pgs").waitFor();
-      await auditLocks(page, `${width} /train 헬스 기록`);
-    } else assert.equal(await gymLog.count(), 0, `${width}: 헬스 기록 줄은 숨김`);
-    assert.equal(await page.getByRole("tab", { name: "식단" }).count(), 0, `${width}: 식단 탭 없음`);
+    if (width < 768) {
+      // 휴대폰(시안 2판 TrainC · TrainD): #id → 러닝 상세(큰 고리 · 순서 줄 · [요일에 넣기] [오늘 하기]) · 근력 목록 · 프로그램 고르기
+      const detail = page.locator(".t3d").filter({ visible: true }).first();
+      await detail.waitFor();
+      assert.match(await detail.innerText(), /대회 페이스[\s\S]*\d:\d\d/, `${width}: 대회 속도 훈련 페이스 숫자`);
+      assert.equal(await detail.getByRole("button", { name: "오늘 하기", exact: true }).count(), 1, `${width}: 오늘 하기 버튼`);
+      await auditLocks(page, `${width} /train 상세`);
+      await detail.getByRole("button", { name: "러닝 목록으로" }).click();
+      await tab("근력");
+      await page.locator('.t3t-list[aria-label="근력 루틴"] li').first().waitFor();
+      await auditLocks(page, `${width} /train 근력`);
+      assert.equal(await page.getByRole("tab", { name: "식단" }).count(), 0, `${width}: 식단 탭 없음`);
+      await tab("프로그램");
+      await page.locator('.t3t-list[aria-label="프로그램"] .t3t-row').first().click();
+      await page.waitForTimeout(400);
+      await auditLocks(page, `${width} /train 프로그램 고르기`);
+    } else {
+      const detail = page.locator(".tw-det").filter({ visible: true }).first();
+      await detail.waitFor();
+      assert.match(await detail.innerText(), /대회 페이스[\s\S]*\d:\d\d/, `${width}: 대회 속도 훈련 페이스 숫자`);
+      assert.equal(await detail.getByRole("button", { name: /^(폰|오늘)에 담기$/ }).count(), 1, `${width}: 담기 버튼`);
+      await auditLocks(page, `${width} /train 상세`);
+      await tab("근력");
+      await page.locator(".tw-gym .tw-row").first().waitFor();
+      await auditLocks(page, `${width} /train 근력`);
+      const gymLog = page.locator("main").getByRole("button", { name: /^헬스 기록/ });
+      if (GYM_LOG_ON) {
+        await gymLog.click();
+        await page.locator(".tr-pgs").waitFor();
+        await auditLocks(page, `${width} /train 헬스 기록`);
+      } else assert.equal(await gymLog.count(), 0, `${width}: 헬스 기록 줄은 숨김`);
+      assert.equal(await page.getByRole("tab", { name: "식단" }).count(), 0, `${width}: 식단 탭 없음`);
 
-    // 프로그램: 고르기(거리 넷 모두 눌러 열림) → 등록한 뒤에도 잠금 없음
-    await tab("프로그램");
-    for (const name of ["5K", "10K", "하프", "풀코스"]) {
-      await page.getByRole("group", { name: "목표 거리" }).getByRole("button", { name, exact: true }).click();
-      await auditLocks(page, `${width} /train 프로그램 ${name}`);
-      assert.equal(await page.locator("main").getByRole("button", { name: "등록", exact: true }).isEnabled(), true, `${width}: ${name} 등록할 수 있음`);
+      // 프로그램: 고르기(거리 넷 모두 눌러 열림) → 등록한 뒤에도 잠금 없음
+      await tab("프로그램");
+      for (const name of ["5K", "10K", "하프", "풀코스"]) {
+        await page.getByRole("group", { name: "목표 거리" }).getByRole("button", { name, exact: true }).click();
+        await auditLocks(page, `${width} /train 프로그램 ${name}`);
+        assert.equal(await page.locator("main").getByRole("button", { name: "등록", exact: true }).isEnabled(), true, `${width}: ${name} 등록할 수 있음`);
+      }
+      await page.locator("main").getByRole("button", { name: "등록", exact: true }).click();
+      await page.locator("main").getByRole("button", { name: "그만두기", exact: true }).first().waitFor();
+      await auditLocks(page, `${width} /train 등록한 프로그램`);
+
     }
-    await page.locator("main").getByRole("button", { name: "등록", exact: true }).click();
-    await page.locator("main").getByRole("button", { name: "그만두기", exact: true }).first().waitFor();
-    await auditLocks(page, `${width} /train 등록한 프로그램`);
 
     // 플랜: 내 플랜 2주 달력
     assert.equal((await openPage(page, "/plan/"))?.status(), 200);
@@ -158,17 +177,9 @@ async function checkUnlocked(browser) {
     assert.equal((await openPage(page, "/log/2026-12-03-tempo/"))?.status(), 200);
     await auditLocks(page, `${width} /log 상세`, ".lgd-cols, .ins-fs, .ins-cp");
     await auditLocks(page, `${width} /log 상세 본문`);
-    // 오늘: 본문 전체. 준비도 줄(잠겼을 때 "오늘 준비도 · 프리미엄 전용" 흐림 카드이던 자리)이 뜬 뒤에 봐요.
-    // 넓은 화면에서는 실내로 바꾼 날만 그 줄이 없어요(e2e-page-today 와 같은 약속). 폰은 [더 보기]에 접혀 있어 펼쳐서 봐요.
+    // 오늘(시안 2판 TodayA): 본문 전체. 날씨가 그려진 뒤에 봐요(잠긴 칸 · 흐림 카드가 없어야 함).
     assert.equal((await openPage(page, "/today/"))?.status(), 200);
-    if (width < 768) {
-      const more = page.locator(".td-fold-btn");
-      await more.waitFor();
-      if ((await more.getAttribute("aria-expanded")) !== "true") await more.click();
-      await page.locator("#td-fold-in").waitFor();
-    }
-    await page.locator(".td-work").first().waitFor();
-    if (!(await page.locator(".td-work[data-indoor], .td-day-lead[data-indoor]").count())) await page.locator(".ins-rdl").first().waitFor();
+    await page.locator(".t3-hero").first().waitFor();
     await auditLocks(page, `${width} /today`);
 
     // 내 정보: 본문 전체. 실력 카드(잠겼을 때 "예상 기록 · 프리미엄 전용" 흐림 카드이던 자리)가 뜬 뒤에 봐요.
@@ -253,7 +264,7 @@ if (!premiumVisible) {
   for (const route of withBand) {
     const band = bandOf(pages.find((item) => item.route === route).html);
     assert.match(band, /href="\/terms\/"/, `${route} 알림 줄 → /terms/`);
-    assert.match(textOf(band), /^이용약관이 바뀌어요 · \d{4}년 \d{1,2}월 \d{1,2}일부터$/, `${route} 알림 줄 글`);
+    assert.match(textOf(band), /^\d{4}년 \d{1,2}월 \d{1,2}일부터 이용약관이 바뀌어요$/, `${route} 알림 줄 글`);
     assert.doesNotMatch(textOf(band), /유료|30일|결제|환불|할인/, `${route} 알림 줄 금지 낱말`);
     assert.deepEqual(findForbidden(visibleParts(band)), [], `${route} 알림 줄 프리미엄 글 0`);
   }

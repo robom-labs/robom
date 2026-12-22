@@ -143,7 +143,7 @@ function DictBrowserInner({ items, todayId }: { items: DictListItem[]; todayId: 
             enterKeyHint="search"
             autoComplete="off"
             spellCheck={false}
-            placeholder="예: 페이스, ㅍㅇㅅ, LSD"
+            placeholder="예: 페이스, ㅍㅇㅅ, 롱런"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             aria-describedby={hintId}

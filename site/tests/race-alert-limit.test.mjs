@@ -106,7 +106,8 @@ test("대회 · 코스 화면 소스: 프리미엄 · 옛 한도 글은 PREMIUM_
 test("paid 갈래 = 옛 화면 그대로: 안내 · n/3 · 막대 · 프리미엄 30개 길이 PREMIUM_VISIBLE 쪽에 남아 있다(지운 것 0)", () => {
   const list = src("app/races/RacesBrowser.tsx");
   assert.match(list, /toast\(PREMIUM_VISIBLE \? `무료 알림 \$\{full\}개까지 · \$\{premiumHas\(PREMIUM_LIMITS\.raceAlerts\)\}\(곧 오픈\)` : raceAlertLimitText\(full\)\)/, "목록: 한도 안내");
-  assert.match(list, /toast\(PREMIUM_VISIBLE \? `접수 알림 \$\{alerts\.length \+ 1\}\/\$\{FREE_RACE_ALERTS\} · 실제 알림은 앱에서` : "접수 알림 켬 · 실제 알림은 앱에서"\)/, "목록: n/3 켬 안내");
+  // 시안 2판(12/21): open 은 「알림을 켰어요 되돌리기」, paid 는 n/3 안내 그대로.
+  assert.match(list, /if \(PREMIUM_VISIBLE\) toast\(`접수 알림 \$\{alerts\.length \+ 1\}\/\$\{FREE_RACE_ALERTS\} · 실제 알림은 앱에서`\);\s*else setUndo\(\{ text: "알림을 켰어요"/, "목록: n/3 켬 안내");
   const live = src("components/race-detail/live.tsx");
   assert.match(live, /toast\(PREMIUM_VISIBLE \? `무료 알림 \$\{full\}개까지 · 프리미엄 무제한\(곧 오픈\)` : raceAlertLimitText\(full\)\)/, "상세: 한도 안내");
   assert.match(live, /PREMIUM_VISIBLE \? `\$\{race\.name\} 알림 미리 보기 \$\{alerts\.length \+ 1\}\/\$\{FREE_RACE_ALERTS\} · 실제 알림은 새 로봄 앱`/, "상세: n/3 켬 안내");

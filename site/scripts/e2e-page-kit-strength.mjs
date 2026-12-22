@@ -81,6 +81,71 @@ try {
     page.on("request", (request) => sent.push({ where, url: request.url(), body: request.postData() ?? "" }));
 
     await page.goto(`${baseUrl}/train/#strength`, { waitUntil: "load" });
+    if (width < 600) {
+      // 휴대폰(시안 2판 StrA): 큰 그림 루틴 셋 + 다른 루틴 줄 → 누르면 루틴 안(동작 줄 · [시작]).
+      const big = page.locator('.t3t-list[aria-label="근력 루틴"] .t3t-gym');
+      await big.first().waitFor();
+      assert.equal((await tabs(page).locator('[aria-selected="true"]').innerText()).trim(), "근력", `${where}: #strength → 근력 탭`);
+      assert.equal(await page.locator(GONE).count(), 0, `${where}: 옛 키트 탭 · 헬스 탭 없음`);
+      assert.equal(await page.evaluate((key) => localStorage.getItem(key), SETUP_KEY), null, `${where}: 열기만 하면 자리 · 도구를 저장하지 않음`);
+      assert.deepEqual(await big.locator(".t3t-name b").allInnerTexts(), ["하체", "코어", "종아리"], `${where}: 그림 루틴 셋`);
+      const more = page.locator('.t3t-more[aria-label="다른 근력 루틴"] button');
+      assert.deepEqual(await more.locator("b").allInnerTexts(), ["달리기 전 몸풀기", "한 발 안정", "엉덩이 · 햄스트링", "무릎 보강", "발목 · 종아리 보강", "골반 보강"], `${where}: 다른 루틴 여섯(모두 아홉)`);
+      assert.equal(await noOverflow(page), true, `${where}: 가로 넘침`);
+      await axe(page, `근력 ${where}`);
+      await fit(page, `근력 ${where}`);
+      // 아홉 루틴을 하나씩 열어 동작 이름이 사전 이름인지 본다.
+      const names = new Set([...MOVES.values()].map((move) => move.name));
+      for (let index = 0; index < 9; index += 1) {
+        const row = index < 3 ? big.nth(index) : more.nth(index - 3);
+        await row.click();
+        const detail = page.locator(".t3s");
+        await detail.locator(".t3s-moves").waitFor();
+        const moves = await detail.locator(".t3s-name > b").allInnerTexts();
+        assert.ok(moves.length >= 3, `${where}: 루틴 ${index + 1} 동작 ${moves.length}`);
+        for (const name of moves) assert.ok(names.has(name), `${where}: 동작 이름 ${name}`);
+        if (index === 1) {
+          // 동작 하나를 누르면 아래 판(그림 · 근육)
+          await detail.locator(".t3s-move").first().click();
+          await page.locator(".t3s-sheet").waitFor();
+          await axe(page, `근력 동작 판 ${where}`);
+          await page.keyboard.press("Escape");
+          await page.locator(".t3s-sheet").waitFor({ state: "detached" });
+          await axe(page, `근력 루틴 안 ${where}`);
+        }
+        await page.getByRole("button", { name: "근력 목록으로" }).click();
+        await big.first().waitFor();
+      }
+      // 코어 [시작] → 오늘에 담기고(사전 동작 · 맨몸) 진행 화면: 준비 → 근력 → 마무리, 준비 · 마무리는 서서 · 맨몸뿐
+      await big.nth(1).click();
+      await page.locator(".t3s-start").click();
+      await page.waitForFunction((key) => (localStorage.getItem(key) || "").includes('"strength"'), DAYS_KEY);
+      const gyms = await savedGyms(page);
+      assert.equal(gyms.length, 1, `${where}: 근력 하나 담김`);
+      assertMoves(gyms[0].moves.map((move) => move.moveId), `${where} 코어`);
+      const runner = page.locator('.sq[role="dialog"]');
+      await runner.waitFor();
+      const kinds = await runner.locator(".sq-plan > li").evaluateAll((els) => els.map((el) => el.dataset.kind));
+      // 근력만 담긴 날은 근력만(tests/today-line 「근력만 한 날」), 러닝이 있는 날은 준비 · 근력 · 마무리.
+      const plain = kinds.filter((kind) => kind !== "run");
+      assert.ok(JSON.stringify(plain) === JSON.stringify(["strength"]) || JSON.stringify(plain) === JSON.stringify(["warmup", "strength", "cooldown"]), `${where}: 근력 차례 ${kinds}`);
+      for (const kind of ["warmup", "cooldown"].filter((each) => plain.includes(each))) {
+        await runner.locator(`.sq-plan > li[data-kind="${kind}"] .sq-plan-b`).click();
+        const ids = await runner.locator(`.sq-plan > li[data-kind="${kind}"] .sq-plan-more li[data-move]`).evaluateAll((els) => els.map((el) => el.dataset.move));
+        assert.ok(ids.length >= 2, `${where}: ${kind} 동작 ${ids.length}`);
+        for (const id of ids) {
+          const move = MOVES.get(id);
+          assert.equal(move.stance, "stand", `${where}: ${kind} ${id} 바닥 동작`);
+          assert.equal(move.gear, "none", `${where}: ${kind} ${id} 도구`);
+          assert.equal(move.need, null, `${where}: ${kind} ${id} 꼭 필요한 것`);
+          picked.add(id);
+        }
+      }
+      await runner.press("Escape");
+      await runner.waitFor({ state: "detached" });
+      await context.close();
+      continue;
+    }
     await page.locator(".tw-gym").waitFor();
     assert.equal((await tabs(page).locator('[aria-selected="true"]').innerText()).trim(), "근력", `${where}: #strength → 근력 탭`);
     assert.equal(await page.locator(GONE).count(), 0, `${where}: 옛 키트 탭 · 헬스 탭 없음`);
@@ -199,6 +264,7 @@ try {
     await page.goto(`${baseUrl}/train/`, { waitUntil: "load" });
     await page.locator(".tw-run .tw-row").first().getByRole("button", { name: /에 담기$/ }).click();
     await page.setViewportSize({ width: 390, height: 844 }); // 시작은 휴대폰 크기에서만
+    await page.goto(`${baseUrl}/plan/`, { waitUntil: "load" }); // 시안 2판 TrainA: 휴대폰 [시작]은 내 플랜 오늘 칸에
     await page.locator('main a[href*="?run=today-"]').filter({ visible: true }).first().click();
     const runner = page.locator('.sq[role="dialog"]');
     const planRow = (title) => runner.locator('.sq-plan > li[data-kind="strength"]').filter({ has: page.locator(`.sq-plan-t:text-is("${title}")`) });

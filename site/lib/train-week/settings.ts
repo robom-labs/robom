@@ -47,11 +47,37 @@ export type Settings = {
   programGym: boolean;
   /** 기록을 한 번이라도 정했나 */
   set: boolean;
+  /** 내가 만든 러닝(시안 2판 TrainE 「훈련 만들기」, 이 기기에만 · 20개까지) */
+  mine: readonly MyRun[];
 };
+
+/** 내가 만든 러닝: 구간(질주 · 회복 · 이지런 · 템포런, 거리 m 또는 초) 줄 × 반복. */
+export type MyPartKind = "fast" | "rest" | "easy" | "tempo";
+export type MyPart = { kind: MyPartKind; m?: number; sec?: number };
+export type MyRun = { id: string; name: string; parts: readonly MyPart[]; reps: number };
+export const MY_PART_KINDS: readonly MyPartKind[] = ["fast", "rest", "easy", "tempo"];
+export const MY_PART_NAME: Record<MyPartKind, string> = { fast: "질주", rest: "회복", easy: "이지런", tempo: "템포런" };
+const cleanPart = (value: unknown): MyPart | null => {
+  const part = value as Partial<MyPart> | null;
+  if (!part || !MY_PART_KINDS.includes(part.kind as MyPartKind)) return null;
+  const m = typeof part.m === "number" && part.m >= 50 && part.m <= 42_195 ? Math.round(part.m) : undefined;
+  const sec = typeof part.sec === "number" && part.sec >= 10 && part.sec <= 4 * 3600 ? Math.round(part.sec) : undefined;
+  if (!m === !sec) return null;
+  return { kind: part.kind as MyPartKind, ...(m ? { m } : { sec }) };
+};
+export function cleanMine(value: unknown): MyRun[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item: Partial<MyRun> | null) => {
+    if (!item || typeof item.id !== "string" || typeof item.name !== "string" || !Array.isArray(item.parts)) return [];
+    const parts = item.parts.map(cleanPart).filter((part): part is MyPart => part !== null).slice(0, 8);
+    const reps = typeof item.reps === "number" && item.reps >= 1 && item.reps <= 30 ? Math.round(item.reps) : 1;
+    return parts.length ? [{ id: item.id.slice(0, 40), name: item.name.trim().slice(0, 30) || "내 훈련", parts, reps }] : [];
+  }).slice(0, 20);
+}
 
 export const START: Settings = {
   v: 1, mode: "rec", dist: "10k", goals: {}, run: 10, goalRun: 30, perWeek: 3, runMin: 30, gymMin: 10,
-  care: true, warm: 5, cool: 5, pick: null, skip: null, skipGym: null, programGym: true, set: false,
+  care: true, warm: 5, cool: 5, pick: null, skip: null, skipGym: null, programGym: true, set: false, mine: [],
 };
 
 const num = (value: unknown, lo: number, hi: number, or: number) => (typeof value === "number" && Number.isFinite(value) && value >= lo && value <= hi ? Math.round(value) : or);
@@ -89,6 +115,7 @@ export function parseSettings(raw: string | null | undefined): Settings {
       skipGym: isDate(data.skipGym) ? data.skipGym : null,
       programGym: data.programGym !== false,
       set: data.set === true,
+      mine: cleanMine(data.mine),
     };
   } catch {
     return START;

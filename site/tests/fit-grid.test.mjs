@@ -51,7 +51,7 @@ test("표 줄: 입문부터 6종류, 첫걸음은 그 단계 종류만, 걷기�
   assert.deepEqual(grid.filter((row) => row.star).map((row) => row.kind), ["tempo"]);
 });
 
-test("범위 밖 칸: LSD 60분부터(입문 40분부터) · 회복 40분까지 → 흐린 칸, 누르면 가장 가까운 시간", () => {
+test("범위 밖 칸: 롱런 60분부터(입문 40분부터) · 회복 40분까지 → 흐린 칸, 누르면 가장 가까운 시간", () => {
   const mid = F.buildGrid({ level: 5, mode: "run" });
   const lsd = mid.find((row) => row.kind === "lsd");
   assert.deepEqual(lsd.cells.map((cell) => cell.ok), [false, false, false, false, true, true]);
@@ -62,7 +62,7 @@ test("범위 밖 칸: LSD 60분부터(입문 40분부터) · 회복 40분까지 
   assert.equal(rec.cells[5].label, "40분까지");
   assert.equal(rec.cells[5].near, 40);
   const intro = F.buildGrid({ level: 3, mode: "run" }).find((row) => row.kind === "lsd");
-  assert.equal(intro.cells[2].ok, true, "입문 LSD 40분");
+  assert.equal(intro.cells[2].ok, true, "입문 롱런 40분");
   assert.equal(intro.cells[1].near, 40);
   // 범위 밖 칸의 가까운 시간으로 다시 만들면 훈련이 나와요.
   const again = F.gridCell({ level: 5, mode: "run" }, { mode: "run", kind: "lsd" }, lsd.cells[1].near);
@@ -154,7 +154,7 @@ test("넣기: 그날 블록 줄에 진짜 저장 — 달리기 + 앞뒤 흐린 �
   const kinds = lines[0].blocks.map((block) => `${block.kind}${block.suggested ? "?" : ""}`);
   assert.deepEqual(kinds, ["warmup?", "run", "cooldown?"]);
   const run = lines[0].blocks[1];
-  assert.equal(run.title, "지속주 40분");
+  assert.equal(run.title, "템포런 40분");
   assert.equal(run.workout.source, "fit");
   assert.deepEqual(run.workout.steps, workout.steps);
   assert.equal(B.lineMinutes(lines[0]), 40, "제안 블록은 분 셈 밖");
@@ -194,7 +194,7 @@ test("표 칸 글 · 줄 머리 이름: 종류 말은 줄 머리에 있으니 �
   assert.equal(F.tableLabel("60분부터"), "60분부터");
   assert.equal(F.tableLabel("1:2 × 4"), "1:2×4");
   assert.deepEqual(F.nameLines("오르막 · 계단 걷기"), ["오르막 · 계단", "걷기"]);
-  assert.deepEqual(F.nameLines("LSD"), ["LSD"]);
+  assert.deepEqual(F.nameLines("롱런"), ["롱런"]);
   // 표에 나오는 모든 칸 글이 짧아요(PC 좁은 칸 · 1024 에서 한 줄, 숫자 글꼴 기준 "1.2km×27" 이 가장 긴 꼴): 8글자 · 한글 4자까지.
   const mins = Array.from({ length: 46 }, (_, i) => 15 + i * 5); // 직접 15 ~ 240분
   for (const mode of ["run", "walk"]) for (const level of [0, 1, 2, 3, 4, 5, 6, 7, 8]) {

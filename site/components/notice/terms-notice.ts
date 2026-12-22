@@ -2,5 +2,5 @@
 import { koreanDateOf, type TermsNotice } from "@/data/legal";
 
 export function termsNoticeLine(notice: TermsNotice | null): string | null {
-  return notice ? `${notice.title} · ${koreanDateOf(notice.effective)}부터` : null;
+  return notice ? `${koreanDateOf(notice.effective)}부터 ${notice.title}` : null;
 }
