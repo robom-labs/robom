@@ -8,7 +8,7 @@ import { Scene, sceneOf } from "@/components/meet/Scene";
 import { useUnits } from "@/lib/prefs/display";
 import { LOG_EVENT, LOG_STORAGE_KEY, kindOf, parseLog } from "@/lib/records/quick";
 
-export type FeedPost = { id: string; who: string; when: string; km: number; sec: number; text: string; likes: number; mine?: boolean; open?: Open };
+export type FeedPost = { id: string; who: string; when: string; km: number; sec: number; text: string; likes: number; mine?: boolean; open?: Open; comments?: { who: string; text: string }[] };
 type Open = "all" | "crew" | "me";
 const OPEN_NAME: Record<Open, string> = { all: "모두", crew: "모임", me: "나만" };
 
@@ -75,6 +75,9 @@ export function FeedV3({ posts: start, me, myRun }: { posts: FeedPost[]; me: str
   const [menu, setMenu] = useState<string | null>(null);
   const [write, setWrite] = useState<{ id: string | null; text: string; open: Open } | null>(null);
   const [undo, setUndo] = useState<FeedPost[] | null>(null);
+  // 피드 댓글(시안 2판 새 기능): 펼친 글 하나 · 쓴 댓글은 이 화면에서만(피드 글과 같음).
+  const [talk, setTalk] = useState<string | null>(null);
+  const [said, setSaid] = useState("");
   const run = useMyRun(myRun);
   useEffect(() => { if (!undo) return; const id = window.setTimeout(() => setUndo(null), 5000); return () => window.clearTimeout(id); }, [undo]);
 
@@ -137,9 +140,28 @@ export function FeedV3({ posts: start, me, myRun }: { posts: FeedPost[]; me: str
                 <RouteArt seed={post.id} />
               </div>
               {post.text && <p className="f3-text">{post.text}</p>}
+              <div className="f3-acts">
               <button type="button" className="f3-like" aria-pressed={on} onClick={() => setLiked((now) => { const next = new Set(now); if (on) next.delete(post.id); else next.add(post.id); return next; })}>
                 <Heart on={on} />좋아요{post.likes + (on ? 1 : 0) > 0 && <b className="num">{post.likes + (on ? 1 : 0)}</b>}
               </button>
+              <button type="button" className="f3-like f3-talk-btn" aria-expanded={talk === post.id} onClick={() => { setTalk(talk === post.id ? null : post.id); setSaid(""); }}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M20 12a7.5 7.5 0 0 1-10.9 6.7L4 20l1.3-4.4A7.5 7.5 0 1 1 20 12z" /></svg>댓글{(post.comments?.length ?? 0) > 0 && <b className="num">{post.comments?.length}</b>}
+              </button>
+              </div>
+              {talk === post.id && (
+                <div className="f3-talk">
+                  {(post.comments ?? []).length > 0 && (
+                    <ul className="f3-talk-list">
+                      {(post.comments ?? []).map((item, index) => <li key={index}><Scene i={sceneOf(item.who)} size={28} round /><span><b>{item.who}</b>{item.text}</span></li>)}
+                    </ul>
+                  )}
+                  <form className="f3-talk-form" onSubmit={(event) => { event.preventDefault(); const text = said.trim().slice(0, 100); if (!text) return; setPosts((now) => now.map((item) => (item.id === post.id ? { ...item, comments: [...(item.comments ?? []), { who: me, text }] } : item))); setSaid(""); }}>
+                    <label className="sr-only" htmlFor={`f3-talk-${post.id}`}>댓글</label>
+                    <input id={`f3-talk-${post.id}`} value={said} onChange={(event) => setSaid(event.target.value)} placeholder="댓글" maxLength={100} autoComplete="off" />
+                    <button type="submit" disabled={!said.trim()}>올리기</button>
+                  </form>
+                </div>
+              )}
             </li>
           );
         })}

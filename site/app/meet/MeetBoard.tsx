@@ -410,7 +410,7 @@ function FeedList({ home }: { home: MeetHome }) {
   const { FEED } = meetPreview(usePreviewClock());
   const posts: FeedPost[] = byDistance(FEED, home, (post) => post.area).map(({ item }) => {
     const [m, sec] = item.pace.split(":").map(Number);
-    return { id: item.id, who: runnerOf(item.who).name, when: item.when, km: Number(item.km), sec: Math.round((m * 60 + sec) * Number(item.km)), text: item.text, likes: item.cheers };
+    return { id: item.id, who: runnerOf(item.who).name, when: item.when, km: Number(item.km), sec: Math.round((m * 60 + sec) * Number(item.km)), text: item.text, likes: item.cheers, comments: "comments" in item ? [...item.comments] : undefined };
   });
   return <FeedV3 posts={posts} me="나" myRun={MY_RUN} />;
 }

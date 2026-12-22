@@ -273,3 +273,15 @@ html[data-m3-page] { overflow: hidden; }
 .m3-wait { display: grid; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
 .m3-wait li { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; font-weight: var(--fw-heavy); }
 .m3-wait li span { min-width: 0; overflow-wrap: anywhere; }
+
+/* 피드 댓글(시안 2판 새 기능) */
+.f3-acts { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.f3-talk { display: grid; gap: var(--sp-2); }
+.f3-talk-list { display: grid; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.f3-talk-list li { display: flex; align-items: flex-start; gap: var(--sp-2); min-width: 0; }
+.f3-talk-list li > span { min-width: 0; padding: 6px 12px; border-radius: 16px; background: var(--c-sunken); font-size: var(--fs-sub); overflow-wrap: anywhere; }
+.f3-talk-list b { margin-right: 6px; font-weight: 800; }
+.f3-talk-form { display: flex; gap: var(--sp-2); min-width: 0; }
+.f3-talk-form input { flex: 1 1 auto; min-width: 0; min-height: var(--tap); padding: 0 14px; border: 0; border-radius: var(--rad-pill); background: var(--c-sunken); color: var(--c-text); font: inherit; }
+.f3-talk-form button { flex: none; min-height: var(--tap); padding: 0 16px; border: 0; border-radius: var(--rad-pill); background: var(--c-accent-strong); color: var(--c-on-accent); font: inherit; font-weight: 800; }
+.f3-talk-form button:disabled { opacity: .45; }
