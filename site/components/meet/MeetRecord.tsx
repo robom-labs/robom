@@ -22,7 +22,7 @@ export function meetRecord(meetup: RecentMeetup, meId: string): MeetRecordModel 
   const km = meetup.distanceM ? (meetup.distanceM / 1000).toFixed(1) : null;
   const pace = meetup.paceLabel?.trim() || null;
   const people = meetup.members.filter((member) => member.status === "attended").map((member) => member.nickname);
-  return { title, km, pace, people, file: `robom-meet-${meetup.startsAt.slice(0, 10)}.png`, alt: [title, km && `${km}km`, pace, `${people.length}명`].filter(Boolean).join(", ") };
+  return { title, km, pace, people, file: `meet-record-${meetup.startsAt.slice(0, 10)}.png`, alt: [title, km && `${km}km`, pace, `${people.length}명`].filter(Boolean).join(", ") };
 }
 
 function draw(model: MeetRecordModel) {

@@ -182,7 +182,7 @@ export const DATE_TILES = dateTiles(CLOCK_TODAY);
 /** 피드 예시 글. */
 export const FEED = [
   { id: "f1", comments: [{ who: "망원달팽이", text: "멋져요" }, { who: "상암바람", text: "저도 갈래요" }], who: "합정페이서", when: "1시간 전", where: "망원한강공원", area: "서울 마포구", text: "오늘 아침 6:00 페이스로 10km 다녀왔어요. 바람이 생각보다 잔잔해서 뛰기 좋았어요.", km: "10.0", pace: "6:02", cheers: 8 },
-  { id: "f2", comments: [{ who: "연남새벽", text: "처음 5K 정모에서 봬요" }], who: "서교발걸음", when: "3시간 전", where: "경의선숲길", area: "서울 마포구", text: "처음으로 쉬지 않고 5km 뛰었어요! 다음 주 처음 5K 정모에서 뵐게요.", km: "5.0", pace: "7:24", cheers: 21 },
+  { id: "f2", comments: [{ who: "연남새벽", text: "대단해요" }], who: "서교발걸음", when: "3시간 전", where: "경의선숲길", area: "서울 마포구", text: "처음으로 쉬지 않고 5km 뛰었어요! 다음 주 처음 5K 정모에서 뵐게요.", km: "5.0", pace: "7:24", cheers: 21 },
   { id: "f3", who: "도화동곰", when: "어제", where: "평화의공원", area: "서울 마포구", text: "목요일 저녁 정모 코스 미리 돌아봤어요. 연못 쪽 길이 밝아서 저녁에도 괜찮아요.", km: "5.2", pace: "6:41", cheers: 5 },
   // 다른 동네 러너(내 위치 기준 피드 §55 — 위치가 바뀌면 그 근처 글이 먼저).
   { id: "f4", who: "여의도물개", when: "2시간 전", where: "여의도한강공원", area: "서울 영등포구", text: "물빛광장에서 반환해서 8km. 저녁엔 자전거가 많아서 안쪽 길로 뛰었어요.", km: "8.1", pace: "5:48", cheers: 11 },
@@ -321,7 +321,7 @@ const chatsFor = (clock: PreviewClock): Record<string, ChatItem[]> => ({
     say("h3", "연남새벽", "네, 망원나들목 앞이에요. 끝나고 따뜻한 국물 먹으러 가요", "오전 10:45", 5),
     say("h4", "성산거북", "내일 장갑 꼭 챙길게요", "오후 1:59"),
     { k: "sticker", id: "h5", who: "도화동곰", set: "meetup", n: 1, time: "오후 2:01" },
-    { k: "poll", id: "h6", who: "연남새벽", q: "다음 정모 언제가 좋아요", options: [{ label: "토요일 7시", votes: 7 }, { label: "일요일 7시", votes: 3 }, { label: "토요일 19시", votes: 2 }], time: "오후 2:10" },
+    { k: "poll", id: "h6", who: "연남새벽", q: "다음 정모 날", options: [{ label: "토요일 7시", votes: 7 }, { label: "일요일 7시", votes: 3 }, { label: "토요일 19시", votes: 2 }], time: "오후 2:10" },
     say("h7", "도화동곰", "저도 첫 번째로 했어요", "오후 2:12"),
   ],
   "ahn-half": [

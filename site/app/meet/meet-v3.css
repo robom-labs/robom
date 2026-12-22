@@ -265,7 +265,7 @@ html[data-m3-page] { overflow: hidden; }
 .mr-num small { flex-basis: 100%; font-size: var(--fs-sub); opacity: .75; }
 .mr-people { display: inline-flex; align-items: center; }
 .mr-people > * + * { margin-left: -8px; }
-.mr-more { display: inline-grid; place-items: center; min-width: 36px; height: 36px; padding: 0 6px; border-radius: var(--rad-pill); background: color-mix(in srgb, var(--c-on-accent) 18%, transparent); font-size: var(--fs-sub); font-weight: var(--fw-heavy); }
+.mr-more { /* not-tap */ display: inline-grid; place-items: center; min-width: 36px; height: 36px; padding: 0 6px; border-radius: var(--rad-pill); background: color-mix(in srgb, var(--c-on-accent) 18%, transparent); font-size: var(--fs-sub); font-weight: var(--fw-heavy); }
 .mr-note:empty { display: none; }
 
 /* 대기 명단(시안 2판 새 기능 · 미리 보기에만) */
