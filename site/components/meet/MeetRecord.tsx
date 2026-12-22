@@ -89,7 +89,7 @@ export function MeetRecord({ meetup, meId }: { meetup: RecentMeetup; meId: strin
             {model.km && <><b>{model.km}</b><span>km</span></>}
             {model.pace && <small>{model.pace}</small>}
           </p>
-          <span className="mr-people" aria-label={`함께 달린 ${model.people.length}명`}>
+          <span className="mr-people" role="group" aria-label={`함께 달린 ${model.people.length}명`}>
             {shown.map((name, index) => <RoleAvatar key={`${name}-${index}`} name={name} mark={null} size={36} />)}
             {model.people.length > shown.length && <span className="mr-more">+{model.people.length - shown.length}</span>}
           </span>

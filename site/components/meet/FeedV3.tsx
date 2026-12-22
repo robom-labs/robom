@@ -144,7 +144,7 @@ export function FeedV3({ posts: start, me, myRun }: { posts: FeedPost[]; me: str
               <button type="button" className="f3-like" aria-pressed={on} onClick={() => setLiked((now) => { const next = new Set(now); if (on) next.delete(post.id); else next.add(post.id); return next; })}>
                 <Heart on={on} />좋아요{post.likes + (on ? 1 : 0) > 0 && <b className="num">{post.likes + (on ? 1 : 0)}</b>}
               </button>
-              <button type="button" className="f3-like f3-talk-btn" aria-expanded={talk === post.id} onClick={() => { setTalk(talk === post.id ? null : post.id); setSaid(""); }}>
+              <button type="button" className="f3-talk-btn" aria-expanded={talk === post.id} onClick={() => { setTalk(talk === post.id ? null : post.id); setSaid(""); }}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M20 12a7.5 7.5 0 0 1-10.9 6.7L4 20l1.3-4.4A7.5 7.5 0 1 1 20 12z" /></svg>댓글{(post.comments?.length ?? 0) > 0 && <b className="num">{post.comments?.length}</b>}
               </button>
               </div>
