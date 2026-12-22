@@ -37,6 +37,8 @@ export type MeetTag = "주말" | "평일 저녁" | "초보 환영";
 
 export type Meet = {
   id: string;
+  /** 지난번 같은 정모 사진(시안 2판 새 기능 「정모 사진」 · 서버 자리 없음 → 미리 보기에만). 그림 번호. */
+  photos?: number[];
   /** 대기 명단(시안 2판 새 기능 · 서버 자리 없음 → 미리 보기에만). 다 찬 정모에서 기다리는 러너. */
   wait?: string[];
   title: string;
@@ -87,7 +89,7 @@ export const HOME = { sido: "서울" as SidoName, city: "마포구", label: "서
 export const LOCAL_MEETS: Meet[] = [
   { id: "mapo-sun-8k", title: "일요일 새벽 8K", month: 12, day: 6, weekday: "일", time: "07:00", placeId: "mangwon-hangang", spot: "망원나들목 앞", sido: "서울", city: "마포구", km: 8, paces: ["6:30"], host: "연남새벽", going: 9, cap: 15, room: "hapjeong-dawn", tags: ["주말"], away: "0.8km", rain: { pop: 10, mm: 0 } },
   { id: "mapo-thu-5k", title: "목요일 저녁 5K", month: 12, day: 10, weekday: "목", time: "20:00", placeId: "pyeonghwa-park", spot: "평화의공원 난지연못 앞", sido: "서울", city: "마포구", km: 5, paces: ["6:30", "7:00"], host: "상암바람", going: 7, cap: 12, room: "mapo-hangang", tags: ["평일 저녁"], away: "3.4km", rain: { pop: 60, mm: 2 } },
-  { id: "mapo-sat-10k", title: "토요일 한강 10K 정모", month: 12, day: 12, weekday: "토", time: "07:00", placeId: "mangwon-hangang", spot: "망원나들목 앞", sido: "서울", city: "마포구", km: 10, paces: ["5:30", "6:00", "6:30"], host: "망원달팽이", going: 12, cap: 20, room: "mapo-hangang", tags: ["주말"], away: "0.8km", rain: { pop: 20, mm: 0 } },
+  { id: "mapo-sat-10k", photos: [2, 5, 7, 9], title: "토요일 한강 10K 정모", month: 12, day: 12, weekday: "토", time: "07:00", placeId: "mangwon-hangang", spot: "망원나들목 앞", sido: "서울", city: "마포구", km: 10, paces: ["5:30", "6:00", "6:30"], host: "망원달팽이", going: 12, cap: 20, room: "mapo-hangang", tags: ["주말"], away: "0.8km", rain: { pop: 20, mm: 0 } },
   { id: "mapo-sun-first5k", title: "경의선숲길 처음 5K", month: 12, day: 13, weekday: "일", time: "09:00", placeId: "gyeongui-forest", spot: "연남동 구간 입구", sido: "서울", city: "마포구", km: 5, paces: ["7:00", "7:30"], host: "도화동곰", going: 6, cap: 15, room: "mapo-hangang", tags: ["주말", "초보 환영"], away: "1.6km", rain: { pop: 30, mm: 0.4 } },
 ];
 

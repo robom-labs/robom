@@ -285,3 +285,8 @@ html[data-m3-page] { overflow: hidden; }
 .f3-talk-form input { flex: 1 1 auto; min-width: 0; min-height: var(--tap); padding: 0 14px; border: 0; border-radius: var(--rad-pill); background: var(--c-sunken); color: var(--c-text); font: inherit; }
 .f3-talk-form button { flex: none; min-height: var(--tap); padding: 0 16px; border: 0; border-radius: var(--rad-pill); background: var(--c-accent-strong); color: var(--c-on-accent); font: inherit; font-weight: 800; }
 .f3-talk-form button:disabled { opacity: .45; }
+
+/* 정모 사진(시안 2판 새 기능 · 미리 보기에만): 2 × 2 */
+.m3-photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); max-width: 320px; margin: 0; padding: 0; list-style: none; }
+.m3-photos li { aspect-ratio: 1; min-width: 0; }
+.m3-photos .mscn { width: 100% !important; height: 100% !important; }

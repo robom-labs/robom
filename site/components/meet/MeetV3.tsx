@@ -152,6 +152,12 @@ export function MeetPage({ meet, joined, going, onToggle, onClose, inline = fals
           {Array.from({ length: Math.min(others, 6) }, (_, index) => <Scene key={index} i={index + sceneOf(meet.id)} size={36} round />)}
           {others > 6 && <span className="m3-more">+{others - 6}</span>}
         </div>
+        {meet.photos && meet.photos.length > 0 && <>
+          <h2 className="m3-lab">지난주 사진</h2>
+          <ul className="m3-photos" aria-label={`지난주 사진 ${meet.photos.length}장`}>
+            {meet.photos.map((n) => <li key={n}><Scene i={n} size={96} /></li>)}
+          </ul>
+        </>}
         {full && waitNames.length > 0 && <>
           <h2 className="m3-lab">대기 <b className="m3-wait-n">{waitNames.length}</b></h2>
           <ul className="m3-wait" aria-label={`대기 ${waitNames.length}명`}>
