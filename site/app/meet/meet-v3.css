@@ -287,6 +287,6 @@ html[data-m3-page] { overflow: hidden; }
 .f3-talk-form button:disabled { opacity: .45; }
 
 /* 정모 사진(시안 2판 새 기능 · 미리 보기에만): 2 × 2 */
-.m3-photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); max-width: 320px; margin: 0; padding: 0; list-style: none; }
-.m3-photos li { aspect-ratio: 1; min-width: 0; }
-.m3-photos .mscn { width: 100% !important; height: 100% !important; }
+.m3-photos { display: grid; grid-template-columns: repeat(2, 120px); gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.m3-photos li { display: flex; }
+.f3-talk-list .mscn { flex: none; }

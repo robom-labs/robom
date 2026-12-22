@@ -155,7 +155,7 @@ export function MeetPage({ meet, joined, going, onToggle, onClose, inline = fals
         {meet.photos && meet.photos.length > 0 && <>
           <h2 className="m3-lab">지난주 사진</h2>
           <ul className="m3-photos" aria-label={`지난주 사진 ${meet.photos.length}장`}>
-            {meet.photos.map((n) => <li key={n}><Scene i={n} size={96} /></li>)}
+            {meet.photos.map((n) => <li key={n}><Scene i={n} size={120} /></li>)}
           </ul>
         </>}
         {full && waitNames.length > 0 && <>
